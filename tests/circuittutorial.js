@@ -1,11 +1,14 @@
-// THE CIRCUIT'S TUTORIAL, beats 1 and 2 (js/circuittutorial.js; docs/FACILITY-CIRCUIT.md §0, §4 R6). ASKED (the owner, 2026-12-05): "let's try to work on the new tutorial, and it's going to
-// take place, it's going to be the way we implement the new hexagon tile map. It'll be hosted there, and it will bridge the gap between the two games, making it whole"; "Old facility + Circuit";
-// "Beat by beat"; of the evolve lines, "Yes lines good"; the first follower at level 8.
-// Checked: without ?hexfloor nothing of it; with &tutorial=skip the hexagon floor as it was (three followers, the Main Hallway). A new game on the hexagon floor: no follower, no blackout, no
-// class picker, no cards screen; you by the Crystal, its opening lines in order, the walk hint on screen only, the quest box; the lit ring; there, once the lines are read, three creatures hop out
-// of the Crystal, one of each class, in none of your lists and held from the followers' AI; one hops over and lands by you: yours at level 8, unevolved, the other two back into the Crystal and gone;
-// the approved lines word for word and FEED IT with its card; fed, it takes its element's form (with EVOLVING BY SACRIFICE the card given and spent, without it the form at once), then the Fire
-// Carrier's hint and lines; the Fire Carrier beaten ends it. Saved and loaded at each beat; an old save has it passed. In a real browser (no Chromium: it says so and passes) the same, with no error.
+// THE CIRCUIT'S TUTORIAL (js/circuittutorial.js; docs/FACILITY-CIRCUIT.md §0, §4 R6). ASKED (the owner, 2026-12-05): "let's try to work on the new tutorial, and it's going to take place, it's
+// going to be the way we implement the new hexagon tile map. It'll be hosted there, and it will bridge the gap between the two games, making it whole"; "Old facility + Circuit"; "Beat by beat";
+// the first follower at level 8. Then the Carriers' eggs (2026-12-06: "the carriers are the ones that give you followers"; "Move it after battle 2", "Split across both", "Beat a Carrier, get its
+// egg", "It spends an energy card"; 2026-12-11: "Fire, then the next", "Your choice", "Match your follower"; 2026-12-12: "Let's build out the tutorial more the carriers reward followers").
+// Checked: with &tutorial=skip the hexagon floor as it was (three followers, the Main Hallway). A new game on the hexagon floor: no follower, no blackout, no class picker, no cards screen; you by
+// the Crystal, its opening lines in order, the walk hint on screen only, the quest box; the lit ring; there, once the lines are read, three creatures hop out of the Crystal, one of each class, in
+// none of your lists and held from the followers' AI; one hops over and lands by you: yours at level 8, unevolved, the other two back into the Crystal and gone. No evolve before battle 1. Battle 1:
+// the Fire Carrier's one egg at your follower's level against your one follower; won, its box with the three classes (walked away from, it closes, the Carrier waiting where it is); the class chosen,
+// a fire egg at that level hops to you. Battle 2: the Ice Carrier's two eggs against your two followers, one evolved by an energy card as round 2 begins; won, its egg. Then, at the Crystal, "Feed it
+// this." and CHOOSE ITS EVOLUTION with the Crystal's cards; the form chosen; "Better...". Saved and loaded at each beat; old saves (the superseded evolve, the old end, no record) handled. In a real
+// browser (no Chromium: it says so and passes) the opening, the pick and battle 1's egg drawn, with no error.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -33,7 +36,9 @@ async function boot(search, store, pre) {
         gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); canvas.width = 1280; canvas.height = 860; innerWidth = 1100;
         globalThis.__tick = function (n, npc) { for (let i = 0; i < n; i++) { frame++; facilityTutorialTick(); if (npc) actors.slice().forEach(a => { if (!a.dead) updateNPC(a); }); } };
         globalThis.__at = function (s) { player.x = player.targetX = player.visualX = s[0]; player.y = player.targetY = player.visualY = s[1]; player.fpPath = null; };
-        globalThis.__ctLines = function () { return dialogueLines().filter(l => /^ctut/.test(l.group || '')).map(l => l.who + ':' + l.text); };`);
+        globalThis.__ctLines = function () { return dialogueLines().filter(l => /^ctut/.test(l.group || '')).map(l => l.who + ':' + l.text); };
+        globalThis.__challenge = function (id) { CARD_BATTLE.force3d = true; dialogueClear(); const r = circuitRobots().find(q => q.id === id); __at(_ctStand(r.x + 1.5, r.y)); circuitChallenge(id); for (let i = 0; i < 3000 && !(_ci.active && _ci.active.battle); i++) { frame++; facilityTutorialTick(); } return r; };   // (a Carrier challenged from by it, its battle begun: NOT IN HERE leads you out first)
+        globalThis.__win = function (r) { r.forms.forEach(f => { f.health = 0; f.dead = true; }); for (let i = 0; i < 5; i++) { frame++; facilityTutorialTick(); } cardBattleEnd(); for (let i = 0; i < 5; i++) { frame++; facilityTutorialTick(); } };   // (every form of it down: the Circuit's win, then the battle ended)`);
     return { run, J, store: sb.localStorage };
 }
 const SAVE = 'conduit_fp_save';
@@ -100,116 +105,158 @@ function toPick(G, rnd) {
         const r = G.J(`(function(){ const f = circuitTutorialPicked(); __tick(60, true); return { pk: __pk, beat: circuitTutorialBeat(), n: followers.length, mine: followers[0] === f, squad: partyMembers().indexOf(f) >= 0, level: f.level, evolved: f.evolved || null, hp: f.health === f.maxHealth,
             show: actors.filter(a => a._ctShow).length, gone: actors.filter(a => a.isFollower && a !== f && !a.isRival).length, held: circuitTutorialHolds(f) }; })()`);
         ok(r.pk, 'none picked you'); ok(r.pk.d <= 1.8, 'it landed ' + r.pk.d.toFixed(2) + ' tiles from you'); ok(r.pk.stand, 'it landed where it cannot stand');
-        same(JSON.stringify([r.beat, r.n, r.mine, r.squad, r.level, r.evolved, r.hp]), '["evolve",1,true,true,8,null,true]', 'the beat, yours, level, form, health');
+        same(JSON.stringify([r.beat, r.n, r.mine, r.squad, r.level, r.evolved, r.hp]), '["carrier",1,true,true,8,null,true]', 'the beat (on to the Fire Carrier), yours, level, form, health');
         same(JSON.stringify([r.show, r.gone, r.held]), '[0,0,false]', 'the ones on show, the other two left in the world, the AI holding yours');
     });
-    check('the approved lines word for word (the owner: "Yes lines good"), then FEED IT with its card in the Crystal\'s box; the quest box (FEED IT or a pack\'s card); the save holds the beat, the card and who picked you', () => {
-        const r = G.J(`(function(){ const F = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:feed'); return { lines: __ctLines(), ch: F && F.choices.map(c => c.label + '|' + c.sub), hold: F && F.hold, obj: objectiveCurrent().key, ob: [objectiveCurrent().body, objectiveCurrent().hint], shop: STATION_KINDS.card_shop.name, save: facilitySaveCollect().ctut, el: circuitTutorialSave().el,
-            label: energyLabel(circuitTutorialSave().el), uid: followerUid(circuitTutorialPicked()), fits: !!evolutionForElement(circuitTutorialPicked(), circuitTutorialSave().el), stored: JSON.parse(localStorage.getItem('${SAVE}') || 'null') }; })()`);
-        same(r.lines.join(' | '), 'crystal:It picked you. Good instinct. But nobody walks onto my stage in their first form. | crystal:Feed it this.', 'the lines');
-        same((r.ch || []).join(), 'FEED IT|◆ ' + r.label + ' ENERGY CARD', 'the choice'); same(r.hold, true, 'the line waits for the tap');
-        same(r.obj, 'ct:evolve', 'the quest box'); same(r.fits, true, 'the card\'s element has a form for its class');
-        same(r.ob.join(' / '), "FEED IT THE CRYSTAL'S CARD, OR A CARD FROM A PACK. / TAP FEED IT, OR BUY A PACK AT THE CARD SHOP.", 'the quest box\'s words (either way: the owner, 2026-12-07)'); ok(r.ob[1].indexOf(r.shop) >= 0, 'the shop named as the game names it: ' + r.shop);
-        same(JSON.stringify(r.save), JSON.stringify({ beat: 'evolve', el: r.el, uid: r.uid }), 'the save'); same(JSON.stringify(r.stored && r.stored.ctut), JSON.stringify(r.save), 'written to storage at the beat');
+    check('NO EVOLVE BEFORE BATTLE 1 (the owner, 2026-12-06: "Move it after battle 2"): no "Feed it this.", no FEED IT, no card from the Crystal; the line at the pick, then the way to the Fire Carrier; it stays in its first form; the save holds the beat and who picked you', () => {
+        const r = G.J(`(function(){ const f = circuitTutorialPicked(), st = energyHeldElements().length; __tick(120, true); return { lines: __ctLines(), feed: dialogueLines().some(l => /^ctut:feed/.test(l.key || '')), ev: f.evolved || null, st, st1: energyHeldElements().length, gift: circuitTutorialGift(f).length, choose: circuitTutorialChoose(),
+            opts: _sfEvolveOpts(f, energyHeldElements()).length, obj: objectiveCurrent().key, ob: [objectiveCurrent().body, objectiveCurrent().hint], hint: circuitTutorialHint(), save: facilitySaveCollect().ctut, uid: followerUid(f), stored: JSON.parse(localStorage.getItem('${SAVE}') || 'null') }; })()`);
+        same(r.lines.join(' | '), 'crystal:' + L.picked + ' | crystal:' + L.go, 'the lines'); same(L.picked, 'It picked you. Good instinct.', 'the line at the pick (the approved line\'s first two sentences)');
+        same(JSON.stringify([r.feed, r.ev, r.st, r.st1, r.gift, r.choose, r.opts]), '[false,null,0,0,0,false,0]', 'no box to feed it, its form, no card given, none after, the Crystal\'s cards, CHOOSE ITS EVOLUTION, its roster card\'s choices');
+        same(JSON.stringify([r.obj, r.hint]), '["ct:carrier","CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM"]', 'the quest box, the hint'); same(r.ob.join(' / '), 'CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM. / ONE EGG AGAINST ONE. WALK UP TO IT AND TAP IT.', 'its words');
+        same(JSON.stringify(r.save), JSON.stringify({ beat: 'carrier', uid: r.uid }), 'the save'); same(JSON.stringify(r.stored && r.stored.ctut), JSON.stringify(r.save), 'written to storage at the beat');
     });
-    check('FEED IT with EVOLVING BY SACRIFICE: the card given and spent (none left), the form of its element and class; a flash; then "Better…", the way to the Fire Carrier, its hint and quest box', () => {
-        const r = G.J(`(function(){ const f = circuitTutorialPicked(), el = circuitTutorialSave().el, d = evolutionForElement(f, el), want = Object.keys(EVOLUTIONS).find(k => EVOLUTIONS[k] === d), s0 = energyCount(el);
-            for (let i = 0; i < 6 && !(_dlgCur && _dlgCur.key === 'ctut:feed'); i++) { dialogueTick(); if (_dlgCur && _dlgCur.key !== 'ctut:feed') { _dlgCur.shown = 999; dialogueAdvance(); dialogueAdvance(); } }   // (the line before it read, as a player would)
-            const F = _dlgCur && _dlgCur.key === 'ctut:feed' ? _dlgCur : null; if (!F) return { noFeed: __ctLines() }; const fed = F.choices[0].fn(); __tick(1);
-            return { sac: energySacrificeOn(), s0, s1: energyCount(el), fed, want, form: f.evolved, el: f.element === el, beat: circuitTutorialBeat(), lines: __ctLines(), hint: circuitTutorialHint(), obj: objectiveCurrent().key, again: circuitTutorialFeed() }; })()`);
-        ok(!r.noFeed, 'FEED IT never came up: ' + JSON.stringify(r.noFeed)); same(JSON.stringify([r.sac, r.s0, r.fed, r.s1]), '[true,0,true,0]', 'sacrifice on, the stock before, fed, the stock after'); same(r.form, r.want, 'its form'); same(r.el, true, 'its element');
-        same(r.lines.join(' | '), 'crystal:' + L.better + ' | crystal:' + L.go, 'the lines'); same(r.lines[0], 'crystal:Better. Now you look like a contestant.', 'the approved line');
-        same(JSON.stringify([r.beat, r.hint, r.obj, r.again]), '["carrier","CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM","ct:carrier",false]', 'the beat, the hint, the quest box, a second feed');
+    const storeCarrier = { [SAVE]: G.store.getItem(SAVE) };
+
+    group('BATTLE 1 · THE FIRE CARRIER: EGGS, 1 AGAINST 1, AT YOUR FOLLOWER\'S LEVEL (the owner: "Fire, then the next", "Match your follower")');
+    check('what it sends out in this beat: one egg of its own form\'s (QUILLSTONE\'s: a fire Brawler), at your first follower\'s level, none evolving; the Ice Carrier\'s is its own forms (not its match yet); its CHALLENGE? card says so', () => {
+        const r = G.J(`(function(){ const R = id => circuitRobots().find(q => q.id === id), U = circuitLineup(R('carrier_fire')), I = circuitLineup(R('carrier_ice')); circuitPrompt(R('carrier_fire')); const txt = document.getElementById('circuitPrompt') ? document.getElementById('circuitPrompt').innerHTML : ''; circuitPrompt(null);
+            return { U, I: [I.tut, I.eggs, I.forms.join()], lv: circuitTutorialPicked().level, txt }; })()`);
+        same(JSON.stringify([r.U.forms, r.U.eggs, r.U.level, r.U.evolve, r.U.tut]), JSON.stringify([['quillstone'], true, r.lv, null, true]), 'the Fire Carrier\'s line-up'); same(r.lv, 8, 'your follower\'s level');
+        same(r.I.join('|'), 'false|false|maw,rimestar', 'the Ice Carrier\'s, outside its match');
+        ok(!r.txt || /SENDS OUT 1 EGG AT LEVEL 8: FIRE BRAWLER EGG · A WIN: ONE OF ITS EGGS/.test(r.txt), 'the CHALLENGE? card: ' + r.txt.slice(0, 200));
     });
-    check('the Fire Carrier beaten ends it: no beat running, no hint, the quest box no longer the Circuit\'s; the save says it is passed', () => {
-        const r = G.J(`(function(){ dialogueClear(); circuitRobots().find(q => q.id === 'carrier_fire').beaten = true; __tick(1); return { beat: circuitTutorialBeat(), on: circuitTutorialOn(), hint: circuitTutorialHint(), obj: (objectiveCurrent() || {}).key || '', save: circuitTutorialSave() }; })()`);
-        same(JSON.stringify([r.beat, r.on, r.hint]), '["won",false,""]', 'the beat'); ok(!/^ct:/.test(r.obj), 'the quest box: ' + r.obj); same(r.save && r.save.beat, 'won', 'the save');
+    const b1 = G.J(`(function(){ const r = __challenge('carrier_fire'), f = circuitTutorialPicked(); return { on: cardBattleActive(), foes: _cb.foes.map(a => [a.isRival, a.evolved || null, a.level, a.element, a.role, a.circuitEggOf, a.circuitRobot].join()), squad: _cbSquad().filter(u => u && u.isFollower).length, mine: _cbSquad().indexOf(f) >= 0, rob: !!_cb.rob, ev: _cb.rob ? _cb.rob.evolve : 'none' }; })()`);
+    check('challenged: a card battle with its one egg (unevolved, level 8, fire, a Brawler, of the robot\'s side) against your one follower; the robot\'s cards in play, nothing to evolve', () => {
+        same(b1.on, true, 'the battle'); same(b1.foes.join(' / '), 'true,,8,fire,brawler,quillstone,carrier_fire', 'its egg'); same(JSON.stringify([b1.squad, b1.mine, b1.rob, b1.ev]), '[1,true,true,null]', 'your followers in it, yours among them, its cards, no egg to evolve');
+    });
+    const w1 = G.J(`(function(){ const r = circuitRobots().find(q => q.id === 'carrier_fire'), st = energyHeldElements().length; __win(r); const B = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:gift:carrier_fire');
+        return { beat: circuitTutorialBeat(), beaten: r.beaten, lines: dialogueLines().filter(l => l.who === 'robot').map(l => l.text), ch: B && B.choices.map(c => c.label + '|' + c.sub).join(), hold: B && B.hold, who: B && B.name, obj: [objectiveCurrent().key, objectiveCurrent().body, objectiveCurrent().hint].join(' / '), held: circuitTutorialHoldsRobot(r), save: circuitTutorialSave().beat, stored: JSON.parse(localStorage.getItem('${SAVE}')).ctut.beat }; })()`);
+    const storeEgg1 = { [SAVE]: G.store.getItem(SAVE) };
+    check('won: on to its egg; the Fire Carrier\'s line, then its box with BRAWLER, MAGE and TECHNICIAN, each a fire egg at level 8 (the owner: "Your choice"), waiting; it stays where it is; the quest box; saved at the beat', () => {
+        same(JSON.stringify([w1.beat, w1.beaten, w1.save, w1.stored]), '["egg1",true,"egg1","egg1"]', 'the beat, beaten, the save, in storage');
+        ok(w1.lines.indexOf("A deal's a deal. One of my eggs is yours. Pick its class.") > w1.lines.indexOf('Ha! You hit harder than you look. Take the pack. You earned it.'), 'its lines: ' + JSON.stringify(w1.lines));
+        same(w1.ch, 'BRAWLER|◆ FIRE EGG · LV 8,MAGE|◆ FIRE EGG · LV 8,TECHNICIAN|◆ FIRE EGG · LV 8', 'the choices'); same(JSON.stringify([w1.hold, w1.who, w1.held]), '[true,"FIRE CARRIER",true]', 'it waits, its speaker, held where it is');
+        same(w1.obj, "ct:egg1 / CHOOSE YOUR FIRE EGG'S CLASS. / TAP BRAWLER, MAGE OR TECHNICIAN.", 'the quest box');
+    });
+    G.run(`globalThis.__gift = function () { const B = [_dlgCur].concat(_dlgQueue).find(l => l && /^ctut:gift/.test(l.key || '')); return B ? B.choices.map(c => c.label).join() : null; };
+        globalThis.__ob = function () { const o = objectiveCurrent(); return [o.key, o.body, o.hint].join(' / '); };`);
+    const wa = G.J(`(function(){ const r = circuitRobots().find(q => q.id === 'carrier_fire'), x = r.x, y = r.y, back = [player.x, player.y]; __at(circuitTutorialSpots().stage); __tick(1); const a = { gift: __gift(), ob: __ob() }; __tick(900); a.still = r.x === x && r.y === y; a.gone = __gift();
+        const C = CIRCUIT_TUTORIAL, dx = back[0] - r.x, dy = back[1] - r.y, d = Math.hypot(dx, dy) || 1; __at([r.x + dx / d * (C.talk - C.talkBack / 2), r.y + dy / d * (C.talk - C.talkBack / 2)]); __tick(1); a.edge = __gift(); __at(back); __tick(1); a.back = __gift(); a.obBack = __ob(); return a; })()`);
+    check('walked away from the Fire Carrier: its box closes, the quest box says GO TALK TO THE FIRE CARRIER; it does not stroll off (15 seconds); within the margin still closed; back by it the box comes up again', () => {
+        same(JSON.stringify([wa.gift, wa.gone, wa.still]), '[null,null,true]', 'the box away, a while later, the robot where it was');
+        same(wa.ob, 'ct:egg1:talk / GO TALK TO THE FIRE CARRIER: IT HAS AN EGG FOR YOU. / IT WAITS WHERE YOU BEAT IT.', 'the quest box away');
+        same(JSON.stringify([wa.edge, wa.back]), '[null,"BRAWLER,MAGE,TECHNICIAN"]', 'at the edge, back'); same(wa.obBack, w1.obj, 'the quest box back');
     });
 
-    group('THE GAME WITHOUT EVOLVING BY SACRIFICE');
+    group('ITS EGG: YOUR CHOICE OF CLASS (follower 2)');
+    const e1 = G.J(`(function(){ const st = energyCount('fire'), B = [_dlgCur].concat(_dlgQueue).find(l => l && /^ctut:gift/.test(l.key || '')), a = B.choices[1].fn(), mid = { hop: !!a._ctHop, held: circuitTutorialHolds(a) }; __tick(60, true);
+        return { mid, n: followers.length, f: [a.role, a.level, a.evolved || null, followers.indexOf(a) >= 0, partyMembers().indexOf(a) >= 0, a.health === a.maxHealth, !!a._ctHop].join(), d: Math.hypot(a.x - player.x, a.y - player.y), stand: facilityStandOk(a.x, a.y), card: energyCount('fire') - st, sac: energySacrificeOn(),
+            beat: circuitTutorialBeat(), lines: __ctLines(), hint: circuitTutorialHint(), obj: __ob(), save: JSON.parse(localStorage.getItem('${SAVE}')).ctut.beat, nsaved: JSON.parse(localStorage.getItem('${SAVE}')).followers.length, gift: __gift(), held: circuitTutorialHoldsRobot(circuitRobots()[0]) }; })()`);
+    const storeNext = { [SAVE]: G.store.getItem(SAVE) };
+    check('MAGE chosen: a fire egg, a Mage, at level 8, unevolved, yours and in your squad; it hops from the Carrier to you (held from the AI on the way) and lands by you; with EVOLVING BY SACRIFICE its fire card comes with it into your stock, as any egg of an element\'s does', () => {
+        same(JSON.stringify(e1.mid), '{"hop":true,"held":true}', 'on its hop'); same(e1.n, 2, 'your followers'); same(e1.f, 'sniper,8,,true,true,true,false', 'its class, level, form, yours, in the squad, full health, landed');
+        ok(e1.d <= 2.6 && e1.stand, 'it landed ' + e1.d.toFixed(2) + ' tiles from you, standing: ' + e1.stand); same(JSON.stringify([e1.sac, e1.card]), '[true,1]', 'sacrifice on, its fire card');
+    });
+    check('then on to the next Carrier: the Crystal\'s line, the hint and quest box to the Ice Carrier in the Experiment Lab; the Fire Carrier\'s box gone and it free to stroll; saved at the beat, both followers in the save', () => {
+        same(e1.lines.join(' | '), 'crystal:' + L.next, 'the lines'); same(JSON.stringify([e1.beat, e1.hint, e1.gift, e1.held, e1.save, e1.nsaved]), '["next","CHALLENGE THE ICE CARRIER IN THE EXPERIMENT LAB",null,false,"next",2]', 'the beat, the hint, the box, the robot, the save');
+        same(e1.obj, 'ct:next / CHALLENGE THE ICE CARRIER IN THE EXPERIMENT LAB. / TWO EGGS AGAINST TWO. WALK UP TO IT AND TAP IT.', 'the quest box');
+    });
+
+    group('BATTLE 2 · THE ICE CARRIER: EGGS, 2 AGAINST 2, ONE EVOLVED MID-FIGHT BY AN ENERGY CARD (the owner: "It spends an energy card")');
+    const b2 = G.J(`(function(){ const q = circuitRobots().find(r => r.id === 'carrier_ice'), U = circuitLineup(q); __challenge('carrier_ice');
+        const o = { U: [U.forms.join(), U.eggs, U.level, JSON.stringify(U.evolve)].join('|'), on: cardBattleActive(), foes: _cb.foes.map(a => [a.evolved || null, a.level, a.element, a.role, a.circuitEggOf].join()), squad: _cbSquad().filter(u => u && u.isFollower).length, ev: JSON.stringify(_cb.rob && _cb.rob.evolve) };
+        for (let i = 0; i < 3000 && _cb.phase !== 'on'; i++) _simStep(false); o.phase = _cb.phase; o.round = _cb.round; o.r1 = q.forms.map(a => a.evolved || null).join();
+        const R = _cb.rob; R.en.hand = ['ice']; o.early = (_cb.round = 1, circuitCardsPlan(), q.forms.map(a => a.evolved || null).join());
+        q.forms[0].health = Math.round(q.forms[0].maxHealth / 2); const u0 = R.en.used.length; R.en.hand = ['ice']; _cb.round = 2; circuitCardsPlan();
+        o.r2 = q.forms.map(a => a.evolved || null).join(); o.hp = q.forms[0].health / q.forms[0].maxHealth; o.paid = R.en.used.length - u0; o.log = _cb.log.some(L => /ICE CARRIER · ICE ENERGY CARD · .* EVOLVES INTO FROST MAW/.test(L.text));
+        o.said = dialogueLines().some(l => l.who === 'crystal' && l.text === CIRCUIT_TUTORIAL.lines.evolving); o.te = circuitTutorialRobotEvolve();
+        R.en.hand = ['ice', 'ice']; _cb.round = 3; circuitCardsPlan(); o.r3 = q.forms.map(a => a.evolved || null).join(); return o; })()`);
+    check('what it sends out in this beat: two eggs (FROST MAW\'s and RIMESTAR\'s: an ice Brawler and an ice Mage) at your first follower\'s level, one to evolve from round 2 (the agent\'s, provisional); challenged (it leads you out of the lab, NOT IN HERE), a card battle of its two eggs against your two followers', () => {
+        same(b2.U, 'maw,rimestar|true|8|{"round":2}', 'the line-up'); same(b2.on, true, 'the battle'); same(b2.foes.join(' / '), ',8,ice,brawler,maw / ,8,ice,sniper,rimestar', 'its eggs');
+        same(b2.squad, 2, 'your followers in it'); same(b2.ev, '{"round":2,"done":null}', 'its cards: an egg to evolve');
+    });
+    check('mid-fight: in round 1 no egg evolves; as round 2 begins the robot gives up an ice energy card from its hand and its first egg evolves into FROST MAW, keeping its share of health; said in the log, and by the Crystal; not again in round 3 (one egg only)', () => {
+        same(JSON.stringify([b2.phase, b2.round, b2.r1, b2.early]), '["on",1,",",","]', 'the battle under way, round 1, the eggs as they came, the plan of round 1');
+        same(b2.r2, 'maw,', 'round 2: the first egg evolved'); same(b2.paid, 1, 'one card paid (to its used pile)'); ok(Math.abs(b2.hp - 0.5) < 0.05, 'its share of health: ' + b2.hp);
+        same(JSON.stringify([b2.log, b2.said, b2.te && b2.te.form, b2.te && b2.te.round]), '[true,true,"maw",2]', 'the log, the Crystal\'s line, the record'); same(b2.r3, 'maw,', 'round 3: no second');
+    });
+    const w2 = G.J(`(function(){ const q = circuitRobots().find(r => r.id === 'carrier_ice'); __win(q); const B = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:gift:carrier_ice'); return { beat: circuitTutorialBeat(), ch: B && B.choices.map(c => c.label + '|' + c.sub).join(), who: B && B.name, obj: __ob(), save: JSON.parse(localStorage.getItem('${SAVE}')).ctut.beat }; })()`);
+    const storeEgg2 = { [SAVE]: G.store.getItem(SAVE) };
+    check('won: on to its egg; the Ice Carrier\'s box with the three classes, each an ice egg at level 8; saved at the beat', () => {
+        same(JSON.stringify([w2.beat, w2.save, w2.who]), '["egg2","egg2","ICE CARRIER"]', 'the beat, the save, its speaker');
+        same(w2.ch, 'BRAWLER|◆ ICE EGG · LV 8,MAGE|◆ ICE EGG · LV 8,TECHNICIAN|◆ ICE EGG · LV 8', 'the choices'); same(w2.obj, "ct:egg2 / CHOOSE YOUR ICE EGG'S CLASS. / TAP BRAWLER, MAGE OR TECHNICIAN.", 'the quest box');
+    });
+
+    group('ITS EGG (follower 3), THEN YOUR FIRST FOLLOWER EVOLVES, THE FORM YOUR CHOICE');
+    const e2 = G.J(`(function(){ dialogueClear(); const st = energyCount('ice'), a = circuitTutorialEgg('camper'); __tick(60, true); return { n: followers.length, f: [a.role, a.level, a.evolved || null, partyMembers().indexOf(a) >= 0].join(), card: energyCount('ice') - st, beat: circuitTutorialBeat(), lines: __ctLines(), hint: circuitTutorialHint(), obj: __ob(), save: JSON.parse(localStorage.getItem('${SAVE}')).ctut.beat }; })()`);
+    const storeChoose = { [SAVE]: G.store.getItem(SAVE) };
+    check('TECHNICIAN chosen: an ice egg, a Technician, level 8, in your squad (three followers); then the Crystal calls you back to its hall; away from it, the hint GO BACK TO THE CRYSTAL and the quest box GO TALK TO THE CRYSTAL; saved at the beat', () => {
+        same(JSON.stringify([e2.n, e2.f, e2.card]), '[3,"camper,8,,true",1]', 'your followers, the egg, its ice card');
+        same(e2.lines.join(' | '), 'crystal:' + L.back + ' | crystal:' + L.ready, 'the lines'); same(JSON.stringify([e2.beat, e2.hint, e2.save]), '["choose","GO BACK TO THE CRYSTAL","choose"]', 'the beat, the hint, the save');
+        same(e2.obj, 'ct:choose:talk / GO TALK TO THE CRYSTAL: IT HAS A CARD FOR YOUR FOLLOWER. / OR EVOLVE IT WITH A CARD OF YOUR OWN, ON ITS ROSTER CARD.', 'the quest box');
+    });
+    const ch = G.J(`(function(){ dialogueClear(); __at(circuitTutorialSpots().stage); __tick(1); const f = circuitTutorialPicked(), F = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:feed'), gift = circuitTutorialGift(f);
+        const o = { lines: __ctLines(), ch: F && F.choices.map(c => c.label + '|' + c.sub).join(), hold: F && F.hold, obj: __ob(), hint: circuitTutorialHint(), gift, forms: gift.every(el => !!evolutionForElement(f, el)), all: elementsFound().filter(el => energyElementOk(el) && !!evolutionForElement(f, el)).join(),
+            opts: _sfEvolveOpts(f, energyHeldElements()).filter(o => o.gift).map(o => o.el).join(), mine: _sfEvolveOpts(f, energyHeldElements()).filter(o => !o.gift && gift.indexOf(o.el) >= 0).length, twice: _sfEvolveOpts(f, energyHeldElements()).length - new Set(_sfEvolveOpts(f, energyHeldElements()).map(o => o.el)).size, other: circuitTutorialGift(followers.find(u => u !== f)).length, ready: !energyEvolveWhyNot(f, null) };
+        __at(hexFloorHallSpot()); __tick(1); o.away = [!!dialogueLines().find(l => l.key === 'ctut:feed'), circuitTutorialGift(f).length, circuitTutorialHint()].join(); __at(circuitTutorialSpots().stage); __tick(1); o.back = !!dialogueLines().find(l => l.key === 'ctut:feed'); return o; })()`);
+    check('back at the Crystal: "Feed it this." (approved, word for word, moved here) with CHOOSE ITS EVOLUTION; the quest box; the Crystal\'s cards on the follower\'s roster card (one of each element found with a form for its class, marked THE CRYSTAL\'S CARD), and on no one else\'s; away, the box closes and the cards go; back, the box again', () => {
+        same(ch.lines.join(' | '), 'crystal:Feed it this.', 'the line'); same(ch.ch, "CHOOSE ITS EVOLUTION|◆ THE CRYSTAL'S ENERGY CARD · ITS FORM YOUR CHOICE", 'the button'); same(ch.hold, true, 'it waits');
+        same(JSON.stringify([ch.obj, ch.hint]), JSON.stringify(['ct:choose / CHOOSE YOUR FIRST FOLLOWER\'S EVOLUTION. / TAP CHOOSE ITS EVOLUTION, THEN A FORM.', '']), 'the quest box, the hint');
+        same(ch.gift.join(), ch.all, 'the Crystal\'s cards: every element with a form for its class'); ok(ch.gift.length >= 2 && ch.forms, 'a choice: ' + ch.gift.join()); same(ch.opts, ch.all, 'on its roster card\'s CHOOSE ITS EVOLUTION');
+        same(JSON.stringify([ch.mine, ch.twice]), '[0,0]', 'a card you hold of an element the Crystal offers is shown once, as the Crystal\'s'); same(JSON.stringify([ch.other, ch.ready]), '[0,true]', 'on another follower, ready');
+        same(ch.away, 'false,0,GO BACK TO THE CRYSTAL', 'away: the box, the cards, the hint'); same(ch.back, true, 'back: the box');
+    });
+    const ev = G.J(`(function(){ const f = circuitTutorialPicked(), sums = () => energyHeldElements().map(e => e + energyCount(e)).join(), s0 = sums(), choose = circuitTutorialChoose(), el = circuitTutorialGift(f).find(e => e !== 'fire' && e !== 'ice') || circuitTutorialGift(f)[0], want = evolutionForElement(f, el).id;
+        const done = circuitTutorialGiftEvolve(f, el), s1 = sums(); __tick(1); return { choose, done, want, form: f.evolved, el: f.element === el, s0, s1, again: circuitTutorialGiftEvolve(f, el), beat: circuitTutorialBeat(), on: circuitTutorialOn(), lines: __ctLines(), hint: circuitTutorialHint(), obj: (objectiveCurrent() || {}).key || '',
+            save: JSON.parse(localStorage.getItem('${SAVE}')).ctut, feed: dialogueLines().some(l => /^ctut:feed/.test(l.key || '')) }; })()`);
+    const storeDone = { [SAVE]: G.store.getItem(SAVE) };
+    check('one chosen: it evolves into that element\'s form for its class, the Crystal\'s card given and spent, the others never given (your stock as it was); "Better. Now you look like a contestant." (approved); the part built ends: no beat running, no hint, the save says done', () => {
+        same(JSON.stringify([ev.choose, ev.done, ev.form === ev.want, ev.el, ev.s1 === ev.s0, ev.again]), '[true,true,true,true,true,false]', 'the choice showing, evolved, its form, its element, the stock, a second');
+        same(ev.lines.join(' | '), 'crystal:' + L.better, 'the line'); same(L.better, 'Better. Now you look like a contestant.', 'the approved line');
+        same(JSON.stringify([ev.beat, ev.on, ev.hint, ev.feed]), '["done",false,"",false]', 'the beat, running, the hint, the box'); ok(!/^ct:/.test(ev.obj), 'the quest box: ' + ev.obj); same(ev.save && ev.save.beat, 'done', 'the save');
+    });
+
+    group('THE GAME WITHOUT EVOLVING BY SACRIFICE (not the players\' game)');
     const N = await boot('?hexfloor');
-    check('without EVOLVING BY SACRIFICE (the 2D rules): FEED IT gives the form at once, no card kept', () => {
+    check('without EVOLVING BY SACRIFICE: picked, on to the Fire Carrier unevolved; at the evolve CHOOSE ITS EVOLUTION gives the forms as the box\'s own buttons, a tap the form at once', () => {
         toPick(N, [0.1, 0.7, 0.3, 0.2]);
-        const r = N.J(`(function(){ const f = circuitTutorialPicked(), el = circuitTutorialSave().el, d = evolutionForElement(f, el), want = Object.keys(EVOLUTIONS).find(k => EVOLUTIONS[k] === d);
-            return { pk: __pk, sac: energySacrificeOn(), lv: f.level, fed: circuitTutorialFeed(), want, form: f.evolved, el: f.element === el, stock: energyCount(el), beat: circuitTutorialBeat() }; })()`);
+        const r = N.J(`(function(){ const f = circuitTutorialPicked(), a = { pk: __pk, sac: energySacrificeOn(), lv: f.level, ev: f.evolved || null, beat: circuitTutorialBeat() }; dialogueClear(); __at(circuitTutorialSpots().stage); _ctGo('choose'); __tick(1);
+            a.choose = circuitTutorialChoose(); const F = _dlgCur && _dlgCur.key === 'ctut:feed:forms' ? _dlgCur : null; a.n = F ? F.choices.length : 0; a.want = circuitTutorialGift(f).length; a.tap = F ? F.choices[0].fn() : null; __tick(1); a.form = !!f.evolved; a.after = circuitTutorialBeat(); return a; })()`);
         ok(r.pk && r.pk.d <= 1.8 && r.pk.stand, 'the landing: ' + JSON.stringify(r.pk));
-        same(JSON.stringify([r.sac, r.lv, r.fed, r.el, r.stock, r.beat]), '[false,8,true,true,0,"carrier"]', 'sacrifice, level, fed, element, cards kept, beat'); same(r.form, r.want, 'its form');
+        same(JSON.stringify([r.sac, r.lv, r.ev, r.beat]), '[false,8,null,"carrier"]', 'sacrifice, level, form, beat'); same(JSON.stringify([r.choose, r.n === r.want && r.n > 1, r.tap, r.form, r.after]), '[true,true,true,true,"done"]', 'the box\'s buttons, a tap, evolved, the end');
     });
 
-    group('EVOLVED ANOTHER WAY: A CARD OF YOUR OWN, FROM A PACK (the owner, 2026-12-07: "You don\'t need to do that [...] that text bubble should go away")');
+    group('EVOLVED ANOTHER WAY: A CARD OF YOUR OWN (the owner, 2026-12-07: "You don\'t need to do that")');
     const P = await boot('?hexfloor&engine=3d&battles=cards&instinct');
     toPick(P, [0.7, 0.1, 0.4, 0.8]);
-    const atPack = P.J(`(function(){ const f = circuitTutorialPicked(), el = circuitTutorialSave().el, els = elementsFound().filter(e => energyElementOk(e) && !!evolutionForElement(f, e)), el2 = els.find(e => e !== el) || el;
-        const box0 = !!dialogueLines().find(l => l.key === 'ctut:feed'); dialogueClear(); _ctFeedLine();   // (the lines before it read: the box with FEED IT showing, as when you walk off to the shop)
-        energyAdd(el2, 1); const ev = energyEvolve(f, el2), saved = localStorage.getItem('${SAVE}'); __tick(1);
-        return { box0, ev, other: el2 !== el, form: f.evolved, el2: f.element === el2, beat: circuitTutorialBeat(), feed: dialogueLines().some(l => l.key === 'ctut:feed'), lines: __ctLines(), hint: circuitTutorialHint(), obj: objectiveCurrent().key,
-            gift: energyCount(el), spent: energyCount(el2), again: circuitTutorialFeed(), saved }; })()`);
-    check('the box with FEED IT up, the follower evolved with a pack\'s card instead (another element): the beat passed, the box gone, "Better…" and the way to the Fire Carrier, its hint and quest box; the Crystal\'s card never given', () => {
-        same(JSON.stringify([atPack.box0, atPack.ev, atPack.other, !!atPack.form, atPack.el2]), '[true,true,true,true,true]', 'the box before, evolved, another element than the Crystal\'s card, its form, its element');
-        same(JSON.stringify([atPack.beat, atPack.feed, atPack.hint, atPack.obj]), '["carrier",false,"CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM","ct:carrier"]', 'the beat, the box, the hint, the quest box');
-        same(atPack.lines.join(' | '), 'crystal:' + L.better + ' | crystal:' + L.go, 'the lines');
-        same(JSON.stringify([atPack.gift, atPack.spent, atPack.again]), '[0,0,false]', 'the Crystal\'s card (never given), the pack\'s card (spent), FEED IT after');
-    });
-    const LP = await boot('?hexfloor&engine=3d&battles=cards&instinct', { [SAVE]: atPack.saved });
-    check('a game saved the moment it evolved another way (the save still at the evolve) comes back past it: on the way to the Fire Carrier, no box, no line said again', () => {
-        same(JSON.parse(atPack.saved).ctut.beat, 'evolve', 'the save it was written with');
-        const r = LP.J(`({ beat: circuitTutorialBeat(), feed: dialogueLines().some(l => l.key === 'ctut:feed'), lines: __ctLines(), hint: circuitTutorialHint(), forms: followers.map(f => !!f.evolved) })`);
-        same(JSON.stringify([r.beat, r.feed, r.lines.length, r.hint, r.forms.join()]), '["carrier",false,0,"CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM","true"]', 'the beat, the box, the lines, the hint, the follower');
+    check('evolved with a card of your own on the way (outside a battle, the game\'s rule): the tutorial goes on; given the second Carrier\'s egg, there is no evolve beat: the part built ends, no "Feed it this."', () => {
+        const r = P.J(`(function(){ const f = circuitTutorialPicked(); dialogueClear(); energyAdd('fire', 1); const ev = energyEvolve(f, 'fire'); __tick(1); const b0 = circuitTutorialBeat(); _ctGo('egg2'); dialogueClear(); const a = circuitTutorialEgg('brawler'); __tick(60, true);
+            return { ev, b0, egg: !!a, beat: circuitTutorialBeat(), lines: __ctLines(), n: followers.length }; })()`);
+        same(JSON.stringify([r.ev, r.b0, r.egg, r.beat, r.n]), '[true,"carrier",true,"done",2]', 'evolved, the beat after it, the egg, the end, your followers'); ok(!r.lines.some(l => /Feed it this|Better/.test(l)), 'the lines: ' + r.lines.join(' | '));
     });
 
-    group('WALKED AWAY FROM THE CRYSTAL (the owner, 2026-12-11: "If you walk away from somebody for a quest, it should close [...] whenever you go back the quest for the dialog box comes back up")');
-    const W = await boot('?hexfloor&engine=3d&battles=cards&instinct');
-    toPick(W, [0.4, 0.9, 0.2, 0.6]);
-    W.run(`globalThis.__feed = function () { const F = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:feed'); return F ? F.choices.map(c => c.label).join() : null; };
-        globalThis.__dC = function () { return Math.hypot(player.x - crystal.x, player.y - crystal.y); };
-        globalThis.__ob = function () { const o = objectiveCurrent(); return [o.key, o.body, o.hint].join(' / '); };`);
-    const w0 = W.J(`({ beat: circuitTutorialBeat(), feed: __feed(), d: __dC(), C: [CIRCUIT_TUTORIAL.talk, CIRCUIT_TUTORIAL.talkBack], ob: __ob() })`);
-    check('by the Crystal at the ring: its box with FEED IT is up, the quest box says to feed it or use a pack\'s card', () => {
-        same(JSON.stringify([w0.beat, w0.feed]), '["evolve","FEED IT"]', 'the beat, the box'); ok(w0.d < w0.C[0] - w0.C[1], 'the ring is ' + w0.d.toFixed(2) + ' tiles from the Crystal, past its talk range');
-        same(w0.ob, "ct:evolve / FEED IT THE CRYSTAL'S CARD, OR A CARD FROM A PACK. / TAP FEED IT, OR BUY A PACK AT THE CARD SHOP.", 'the quest box');
+    group('SAVED AND LOADED AT EACH BEAT');
+    const T = { carrier: storeCarrier, egg1: storeEgg1, next: storeNext, egg2: storeEgg2, choose: storeChoose, done: storeDone }, LD = {};
+    for (const k of Object.keys(T)) LD[k] = await boot('?hexfloor&engine=3d&battles=cards&instinct', T[k]);
+    const q = `({ beat: circuitTutorialBeat(), on: circuitTutorialOn(), n: followers.length, ev: followers.filter(f => f.evolved).length, lv: followers.map(f => f.level).join(), hint: circuitTutorialHint(), lines: __ctLines().filter(l => /^crystal:/.test(l)), cards: __runStart, dark: facilityBlackout() })`;
+    check('a game saved at each new beat comes back at it, its followers back, no line of the Crystal\'s said again, no cards screen, no blackout: carrier (1), egg1 (1), next (2), egg2 (2), choose (3), done (3, the first evolved)', () => {
+        const got = Object.keys(T).map(k => { const r = LD[k].J(q); return [k, r.beat, r.n, !!r.ev, r.lv, r.lines.length, r.cards, r.dark].join(); });
+        same(got.join(' / '), ['carrier,carrier,1,false,8,0,0,false', 'egg1,egg1,1,false,8,0,0,false', 'next,next,2,false,8,8,0,0,false', 'egg2,egg2,2,false,8,8,0,0,false', 'choose,choose,3,false,8,8,8,0,0,false', 'done,done,3,true,8,8,8,0,0,false'].join(' / '), 'each beat');
     });
-    const w1 = W.J(`(function(){ const h = hexFloorHallSpot(); __at(h); __tick(1); const a = { d: __dC(), feed: __feed(), ob: __ob(), beat: circuitTutorialBeat() }; __tick(30); a.still = __feed();
-        const C = CIRCUIT_TUTORIAL, u = circuitTutorialSpots().dir; __at([crystal.x + u[0] * (C.talk - C.talkBack / 2), crystal.y + u[1] * (C.talk - C.talkBack / 2)]); __tick(1); a.edge = __feed();
-        const fl = floatingTexts.length; __at(circuitTutorialSpots().stage); __tick(1); a.back = __feed(); a.obBack = __ob();
-        for (let i = 0; i < 6 && !(_dlgCur && _dlgCur.key === 'ctut:feed'); i++) { dialogueTick(); if (_dlgCur && _dlgCur.key !== 'ctut:feed') { _dlgCur.shown = 999; dialogueAdvance(); dialogueAdvance(); } }   // (the line before it read, as a player would)
-        a.cur = dialogueCurrent() && dialogueCurrent().key; a.drop = floatingTexts.length - fl; return a; })()`);
-    check('walked away (the Main Hallway): the box closes at once and stays closed; the quest box says GO TALK TO THE CRYSTAL (or a pack\'s card); the beat still the evolve', () => {
-        ok(w1.d > w0.C[0], 'the Main Hallway is only ' + w1.d.toFixed(2) + ' tiles from the Crystal');
-        same(JSON.stringify([w1.feed, w1.still, w1.beat]), '[null,null,"evolve"]', 'the box, a moment later, the beat');
-        same(w1.ob, 'ct:evolve:talk / GO TALK TO THE CRYSTAL: IT HAS A CARD FOR YOUR FOLLOWER. / OR EVOLVE IT WITH A CARD FROM A PACK, AT THE CARD SHOP.', 'the quest box');
+    check('loaded at the egg: by the Carrier its box comes up with the three classes; loaded at the evolve: by the Crystal "Feed it this." with CHOOSE ITS EVOLUTION; the hints of the matches and the end', () => {
+        const g = LD.egg1.J(`(function(){ const r = circuitRobots().find(q => q.id === 'carrier_fire'); __at(_ctStand(r.x + 1.5, r.y)); __tick(1); const B = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:gift:carrier_fire'); return B ? B.choices.map(c => c.label).join() : null; })()`);
+        const c = LD.choose.J(`(function(){ __at(circuitTutorialSpots().stage); __tick(1); const F = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:feed'); return F ? F.pages.join(' ') + '|' + F.choices[0].label : null; })()`);
+        same(g, 'BRAWLER,MAGE,TECHNICIAN', 'the egg'); same(c, 'Feed it this.|CHOOSE ITS EVOLUTION', 'the evolve');
+        same([LD.carrier.J('circuitTutorialHint()'), LD.next.J('circuitTutorialHint()'), LD.done.J('circuitTutorialHint()')].join(' / '), 'CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM / CHALLENGE THE ICE CARRIER IN THE EXPERIMENT LAB / ', 'the hints');
     });
-    check('coming back: just inside the range the box stays closed (the margin, no flicker on the edge); back at the ring it comes up again with FEED IT, the quest box as before, the card not dropped again', () => {
-        same(w1.edge, null, 'at the edge, within the margin'); same(JSON.stringify([w1.back, w1.cur, w1.drop]), '["FEED IT","ctut:feed",0]', 'the box back, showing, no second drop');
-        same(w1.obBack, w0.ob, 'the quest box');
-    });
-    const w2 = W.J(`(function(){ const f = circuitTutorialPicked(), F = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:feed'); const fed = F.choices[0].fn(); __tick(1);
-        __at(hexFloorHallSpot()); __tick(1); __at(circuitTutorialSpots().stage); __tick(1); return { fed, form: !!f.evolved, beat: circuitTutorialBeat(), feed: __feed(), ob: objectiveCurrent().key }; })()`);
-    check('FEED IT after coming back evolves it as ever; past the evolve, walking away and back brings no box', () => {
-        same(JSON.stringify([w2.fed, w2.form, w2.beat, w2.feed, w2.ob]), '[true,true,"carrier",null,"ct:carrier"]', 'fed, evolved, the beat, the box, the quest box');
-    });
-
-    group('SAVED AND LOADED');
-    const E = await boot('?hexfloor&engine=3d&battles=cards&instinct');
-    toPick(E, [0.2, 0.6, 0.95, 0.4]);
-    const atEvolve = E.J(`({ beat: circuitTutorialBeat(), uid: followerUid(circuitTutorialPicked()), el: circuitTutorialSave().el, role: circuitTutorialPicked().role, pk: __pk })`);
-    const storeEvolve = { [SAVE]: E.store.getItem(SAVE) };
-    check('the picked one is any of the three (a third roll): picked, yours, the beat to evolve', () => {
-        same(atEvolve.beat, 'evolve', 'the beat'); ok(atEvolve.pk && atEvolve.pk.d <= 1.8 && atEvolve.pk.stand, 'the landing: ' + JSON.stringify(atEvolve.pk)); ok(storeEvolve[SAVE], 'nothing saved');
-    });
-    const LE = await boot('?hexfloor&engine=3d&battles=cards&instinct', storeEvolve);
-    check('a game saved at the evolve comes back at it: the same follower (level 8, unevolved), the same card, you at the ring; only "Feed it this." and its button (the line before it not said again)', () => {
-        const r = LE.J(`(function(){ const f = circuitTutorialPicked(), S = circuitTutorialSpots(); return { beat: circuitTutorialBeat(), n: followers.length, uid: f && followerUid(f), lv: f && f.level, ev: f && (f.evolved || null), el: circuitTutorialSave().el,
-            at: Math.hypot(player.x - S.stage[0], player.y - S.stage[1]) < 0.01, lines: __ctLines(), cards: __runStart, dark: facilityBlackout() }; })()`);
-        same(JSON.stringify([r.beat, r.n, r.uid, r.lv, r.ev, r.el, r.at]), JSON.stringify(['evolve', 1, atEvolve.uid, 8, null, atEvolve.el, true]), 'the beat, the follower, the card, where you are');
-        same(r.lines.join(' | '), 'crystal:Feed it this.', 'the lines'); same(JSON.stringify([r.cards, r.dark]), '[0,false]', 'no cards screen, no blackout');
-    });
-    LE.run(`circuitTutorialFeed(); __tick(1);`);
-    const atCarrier = LE.J(`({ beat: circuitTutorialBeat(), form: circuitTutorialPicked().evolved })`);
-    const LC = await boot('?hexfloor&engine=3d&battles=cards&instinct', { [SAVE]: LE.store.getItem(SAVE) });
-    check('a game saved on the way to the Fire Carrier comes back on it: its hint and quest box, the evolved follower, no line said again', () => {
-        const r = LC.J(`({ beat: circuitTutorialBeat(), hint: circuitTutorialHint(), obj: objectiveCurrent().key, lines: __ctLines(), forms: followers.map(f => f.evolved || null) })`);
-        same(atCarrier.beat, 'carrier', 'fed after the load'); ok(atCarrier.form, 'it did not evolve after the load');
-        same(JSON.stringify([r.beat, r.hint, r.obj, r.lines.length, r.forms.join()]), JSON.stringify(['carrier', 'CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM', 'ct:carrier', 0, atCarrier.form]), 'the beat, the hint, the quest box, the lines, the follower');
+    const oldEvolve = JSON.parse(storeCarrier[SAVE]); oldEvolve.ctut = { beat: 'evolve', el: 'fire', uid: oldEvolve.ctut.uid };
+    const oldWon = JSON.parse(storeCarrier[SAVE]); oldWon.ctut = { beat: 'won', el: null, uid: oldWon.ctut.uid };
+    const LE = await boot('?hexfloor&engine=3d&battles=cards&instinct', { [SAVE]: JSON.stringify(oldEvolve) }), LW = await boot('?hexfloor&engine=3d&battles=cards&instinct', { [SAVE]: JSON.stringify(oldWon) });
+    check('a game saved at the old evolve (FEED IT before the first match: superseded) comes back on the way to the Fire Carrier, its follower unevolved, no box; one saved at the old end ("won") stays passed (untouched)', () => {
+        const e = LE.J(`({ beat: circuitTutorialBeat(), ev: followers.map(f => f.evolved || null).join(), feed: dialogueLines().some(l => /^ctut:feed/.test(l.key || '')), hint: circuitTutorialHint() })`), w = LW.J(q);
+        same(JSON.stringify(e), JSON.stringify({ beat: 'carrier', ev: '', feed: false, hint: 'CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM' }), 'the old evolve');
+        same(JSON.stringify([w.beat, w.on, w.n, w.hint]), '["won",false,1,""]', 'the old end');
     });
     const OLD = JSON.parse(SKIP.J(`(function(){ facilitySaveWrite(); return localStorage.getItem('${SAVE}'); })()`) || 'null');
     const LO = OLD ? await boot('?hexfloor', { [SAVE]: JSON.stringify(OLD) }) : null;
@@ -238,11 +285,13 @@ function toPick(G, rnd) {
     out.shown = dry(200, function () { return actors.filter(function (a) { return a._ctShow && !a._flight; }).length === 3; });
     out.drawn = actors.filter(function (a) { return a._ctShow; }).map(function (a) { return V.has ? V.has(a) : null; }).join();
     CIRCUIT_TUTORIAL.rnd = function () { return 0.5; };
-    out.picked = dry(600, function () { if (circuitTutorialBeat() === 'three') dialogueClear(); return circuitTutorialBeat() === 'evolve'; });
+    out.picked = dry(600, function () { if (circuitTutorialBeat() === 'three') dialogueClear(); return circuitTutorialBeat() === 'carrier'; });
     var f = circuitTutorialPicked(); out.f = f ? [f.level, f.evolved || null, partyMembers().indexOf(f) >= 0, Math.hypot(f.x - player.x, f.y - player.y) <= 1.8, V.has ? V.has(f) : null].join() : null; out.d = f ? Math.hypot(f.x - player.x, f.y - player.y).toFixed(2) : null;
-    var cs = [dialogueCurrent()].concat(_dlgQueue).filter(Boolean), F = cs.filter(function (l) { return l.key === 'ctut:feed'; })[0]; out.feed = F ? F.choices.map(function (c) { return c.label; }).join() : null;
-    var elx = circuitTutorialSave().el; out.fed = F ? F.choices[0].fn() : null; dry(40);
-    out.after = [circuitTutorialBeat(), !!f.evolved, energyCount(elx), el()].join();
+    var cs = [dialogueCurrent()].concat(_dlgQueue).filter(Boolean); out.feed = cs.some(function (l) { return /^ctut:feed/.test(l.key || ''); });
+    dry(40); out.after = [circuitTutorialBeat(), !!f.evolved, el()].join();
+    var r = circuitRobots().filter(function (q) { return q.id === 'carrier_fire'; })[0], at = _ctStand(r.x + 1.5, r.y); dialogueClear();
+    player.x = player.targetX = player.visualX = at[0]; player.y = player.targetY = player.visualY = at[1]; player.fpPath = null; dry(3); circuitChallenge('carrier_fire');
+    out.b1 = dry(600, function () { return _cb.phase === 'on'; }) < 600 ? _cb.foes.map(function (a) { return [a.evolved || null, a.level, a.circuitEggOf, V.has ? V.has(a) : null].join(); }).join('/') + '|' + _cbSquad().filter(function (u) { return u && u.isFollower; }).length : 'no battle';
   } catch (e) { out.threw = String(e && e.stack || e).slice(0, 600); }
   out.errs = window.__errs.slice(0, 6); var pre = document.createElement('pre'); pre.id = '__ci'; pre.style.display = 'none'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
 })(0);`);
@@ -252,11 +301,11 @@ function toPick(G, rnd) {
         ok(!R.none, 'the page left no result'); same(R.threw || '', '', 'it threw'); same((R.errs || []).join(), '', 'page errors'); same(R.start + ',' + R.view, 'done,ready', 'the start and the view (' + R.error + ')');
         same(R.open, 'open,0,TAP THE FLOOR TO WALK,false,false', 'the beat, the followers, the hint, the blackout, the cards screen');
     });
-    check('at the ring the three hop out and the 3D view draws them; one picks you: yours at level 8, by you, drawn; FEED IT evolves it and spends the card; the hint to the Fire Carrier', () => {
+    check('at the ring the three hop out and the 3D view draws them; one picks you: yours at level 8, unevolved, by you, drawn; no FEED IT; the hint to the Fire Carrier; its match: one egg, level 8, drawn, against your one follower', () => {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
         same(R.three, 'three', 'the beat at the ring'); ok(R.shown < 200, 'the three never landed'); same(R.drawn, 'true,true,true', 'drawn');
-        ok(R.picked < 600, 'none picked you'); same(R.f, '8,,true,true,true', 'its level, form, in your squad, by you (' + R.d + ' tiles), drawn'); same(R.feed, 'FEED IT', 'the button');
-        same(R.fed, true, 'fed'); same(R.after, 'carrier,true,0,CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM', 'the beat, evolved, the card spent, the hint');
+        ok(R.picked < 600, 'none picked you'); same(R.f, '8,,true,true,true', 'its level, form, in your squad, by you (' + R.d + ' tiles), drawn'); same(R.feed, false, 'no box to feed it');
+        same(R.after, 'carrier,false,CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM', 'the beat, its form, the hint'); same(R.b1, ',8,quillstone,true|1', 'battle 1: its egg (form, level, what it grows into, drawn), your followers');
     });
 
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');

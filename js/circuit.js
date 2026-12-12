@@ -336,7 +336,7 @@ function circuitPrompt(r) {
     if (!r) { _ci.el.classList.remove("open"); return true; }
     const U = circuitLineup(r), n = U.forms.length, names = U.forms.map(id => { const d = EVOLUTIONS[id]; return d ? (U.eggs ? (typeof energyLabel === "function" ? energyLabel(d.element) : String(d.element).toUpperCase()) + " " + (typeof roleLabel === "function" ? roleLabel(d.role) : d.role) + " EGG" : d.name) : String(id).toUpperCase(); });   /* (an egg: its element and class; js/circuittutorial.js) */
     const prize = U.tut ? " · A WIN: ONE OF ITS EGGS" + (r.beaten ? "" : " AND A BOOSTER PACK") : r.beaten ? "" : " · A WIN: A BOOSTER PACK";
-    _ci.el.style.setProperty("--ci", r.col);
+    if (_ci.el.style && typeof _ci.el.style.setProperty === "function") _ci.el.style.setProperty("--ci", r.col);
     _ci.el.innerHTML = "<h3>" + r.def.name + (r.beaten ? " · BEATEN" : "") + "</h3><p>SENDS OUT " + n + (U.eggs ? (n === 1 ? " EGG" : " EGGS") : (n === 1 ? " FORM" : " FORMS")) + " AT LEVEL " + U.level + ": " + names.join(", ") + prize + (typeof marketLine === "function" ? " · " + marketLine(marketRobotKey(r.id)) : "") + "</p>" +   /* (THE CARD MARKET: its rating and record, js/cardmarket.js) */
         '<button class="go" data-act="go" data-id="' + r.id + '">CHALLENGE</button><button data-act="no">NOT NOW</button>';
     _ci.el.classList.add("open"); return true;
