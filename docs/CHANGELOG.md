@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-12
 
+### Build `2026-11-17kc` · branch `claude/friendly-thompson-w581x0` (over main's `kb`) · NO ULTIMATE METER ON THE SQUAD CARDS WHERE ENERGY PAYS FOR IT
+- **The ask** (the owner, 2026-12-12): "Need to remove the ultimate at the bottom on the roster menu thing that doesn't charge idly anymore."
+- **In the players' game** (card battles with energy): the ULT bar is gone from every squad card in the Command Center (the roster menu), and the Ultimate's tab no longer rises behind a card on the field's strip. A follower's INFO card says "In a card battle it is paid in energy: play its ULTIMATE card." with no CHARGE. `?instinct=off` and `?engine=2d` keep the meter and tab (`js/party.js` `partyUltShown`, `js/unitinfo.js`; `UI-STYLE.md`).
+- **Not changed:** the charge itself (still kept and moved as before); the cube's own ULTIMATE by its portrait.
+- **Verified:** `tests/secondattacks.js` (2 new checks: the INFO card, and on a real page the meter in the Command Center's squad box and on the strip, and the tab, hidden with energy and back without); before-and-after pictures. **Not verified:** on an iPad.
+
 ### Build `2026-11-17kb` · branch `claude/zen-cerf-3m8mq5` (over main's `jz`; first stamped `jz` on the branch, that letter taken on main by the removal's answers) · THE ROBOTS PLAY CARDS
 - **The ask** (the owner, 2026-12-12): "I'm tired of hearing the robot doesn't do something. Create Robot cards battles with all instincts and class cards just no class users now."
 - **A Circuit robot's side in a card battle** (`js/circuitcards.js`, new; hooks in `js/cardbattle.js` that act only in a robot's battle): its own deck (the Fire Carrier's and the Ice Carrier's, the agent's), a hand drawn each round, energy on its forms that pays for its cards (a Mage form's basic hit costs 1, as yours), class cards by the class-card rule, MODIFY cards on its forms' hits, ACTION cards (MARK, ON A ROLL) as a form's turn, HOLD THE LINE played by the robot itself, and an Instinct meter of its own whose levels give it more cards a round. It chooses in its style (VANGUARD never blocks and stacks its damage cards; HUNTER goes for the slowed or weakest). Its plays are planned unseen and said as they happen (the log, the card over the form).

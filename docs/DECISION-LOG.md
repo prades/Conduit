@@ -4753,3 +4753,9 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Affected: `js/circuitcards.js` (new), `js/cardbattle.js`, `game.html`; `tests/cardbattle.js`; `FACILITY-CIRCUIT.md` §4, `CARD-SET-3-VETTING.md` §10, `OPEN-QUESTIONS.md`.
 - Status: Implemented and verified (named tests); not played by hand.
 
+## DECISION: No Ultimate meter on the squad cards where an Ultimate is paid in energy (2026-12-12, branch `claude/friendly-thompson-w581x0`, build `2026-11-17kc`)
+- Context: the owner, 2026-12-12: "Need to remove the ultimate at the bottom on the roster menu thing that doesn't charge idly anymore." In the players' game an Ultimate is a card paid in energy (`INSTINCT-BATTLES.md`, rule 7), but each squad card in the Command Center still showed ULT and a charge, and a tab still rose on the field's strip when the charge was full.
+- Decision: in the card battles with energy (`CARD_BATTLE.energy`) neither the meter nor the tab shows, on any squad card; the INFO card says to play its ULTIMATE card, with no CHARGE. `?instinct=off` and `?engine=2d`, where the charge still fires an Ultimate, keep both.
+- The agent's reading, provisional: both the roster menu's meter and the field strip's tab are "the ultimate ... that doesn't charge idly"; the rule is "where energy pays for it", not "only in a battle". The charge itself is not touched (no rule changed).
+- Affected: `js/party.js` (`partyUltShown`), `js/unitinfo.js`; `tests/secondattacks.js`; `UI-STYLE.md`, `FACILITY-CIRCUIT.md` §4.
+- Status: Implemented and verified (named tests, before-and-after pictures); not seen on an iPad.
