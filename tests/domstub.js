@@ -138,4 +138,13 @@ function fnSource(relFile, name) {
     return src.slice(at, i + 1);
 }
 
-module.exports = { ROOT, scriptOrder, makeBrowserSandbox, stubEl, stubCtx, configNums, fnSource };
+// the same for a suite's real page (a copy of game.html opened in the browser): its address gets '?tutorial=skip' unless it names the tutorial, the old floor, the website's background, a test room
+// or the catalog's stage itself (2026-12-12, the switch to the hexagon floor)
+function testPage(url) {
+    const u = String(url), q = u.indexOf('?') >= 0 ? u.slice(u.indexOf('?')) : '';
+    if (/[?&](tutorial=|hexfloor=off|attract|fluxlab|testchamber)/.test(q)) return u;
+    return u + (q && q !== '?' ? '&' : q === '?' ? '' : '?') + 'tutorial=skip';
+}
+// a suite of the old ground floor's (its rooms, relays, old tutorial or old Sewers: kept, with ?hexfloor=off, as the way back still has them): its real page's address with the old floor named
+function oldFloorPage(url) { const u = String(url); return /[?&]hexfloor=off/.test(u) ? u : u + (u.indexOf('?') >= 0 ? (/\?$/.test(u) ? '' : '&') : '?') + 'hexfloor=off'; }
+module.exports = { ROOT, scriptOrder, makeBrowserSandbox, testPage, oldFloorPage, stubEl, stubCtx, configNums, fnSource };
