@@ -38860,6 +38860,9 @@ function objectiveCurrent() {
     const ct = typeof circuitTutorialObjective === "function" ? circuitTutorialObjective() : null;
     if (ct)
         return ct;
+    const ce = typeof circuitEggObjective === "function" ? circuitEggObjective() : null;
+    if (ce)
+        return ce;
     const S = _fp && _fp.tut && _fp.tut.script;
     if (!S)
         return null;
@@ -43062,6 +43065,7 @@ function facilitySaveCollect() {
         crystal: crystal.health, at: (function () { const b = typeof battleStageSaveAt === "function" ? battleStageSaveAt() : null, x = b ? b[0] : player.x, y = b ? b[1] : player.y; return [Math.round(x * 100) / 100, Math.round(y * 100) / 100]; })(),
         moved: typeof fluxSnapshot === "function" ? fluxSnapshot() : undefined,
         ctut: typeof circuitTutorialSave === "function" ? circuitTutorialSave() : undefined,
+        cegg: typeof circuitEggSave === "function" ? circuitEggSave() : undefined,
     };
 }
 function facilitySaveWrite() {
@@ -44546,6 +44550,8 @@ function facilityPlayStart() {
         hexFloorStart(F);
     if (typeof circuitPlace === "function")
         circuitPlace(F);
+    if (saved && typeof circuitEggApply === "function")
+        circuitEggApply(saved.cegg);
     if (ctut && typeof circuitTutorialStart === "function")
         circuitTutorialStart(F, saved);
     if (away)
@@ -48248,9 +48254,10 @@ const CIRCUIT = {
     stroll: { pace: 0.022, waitMin: 240, waitMax: 600, near: 2, far: 7, stopNear: 4 },
     fightRoom: 3.5, leadPace: 0.05,
     reward: { pack: "pack1" },
+    egg: { under: 3, classes: ["brawler", "sniper", "camper"], line: "One of my eggs is yours. Pick its class." },
     base: null,
 };
-const _ci = { robots: [], placed: false, active: null, prompt: null, el: null };
+const _ci = { robots: [], placed: false, active: null, prompt: null, el: null, egg: null, hops: [] };
 function circuitOn() { return typeof HEX_FLOOR_ON !== "undefined" && !!HEX_FLOOR_ON && typeof facilityPlay !== "undefined" && !!facilityPlay; }
 function circuitRobots() { return _ci.robots; }
 function circuitActive() { return !!_ci.active; }
@@ -48576,6 +48583,7 @@ function circuitTick() {
                 _ciTalk(q, "hello");
             }
         }
+    _ciEggTick();
     const A = _ci.active;
     if (!A)
         return;
@@ -48619,8 +48627,9 @@ function circuitTick() {
         _ciTalk(r, "lose");
         if (first)
             circuitReward(r);
-        if (typeof circuitTutorialRobotLost === "function")
-            circuitTutorialRobotLost(r, A.lineup || null);
+        const tut = typeof circuitTutorialRobotLost === "function" && circuitTutorialRobotLost(r, A.lineup || null);
+        if (!tut)
+            circuitEggWon(r, A.lineup || null);
         return;
     }
     if (!on && f0 - A.started > 30) {
@@ -48667,7 +48676,7 @@ function _ciStroll(r) {
     const S = CIRCUIT.stroll, f0 = _ciF();
     if (!r.zone || r.goal || _ci.active || r.walk || r.lead || f0 < r.rest)
         return;
-    if (typeof circuitTutorialHoldsRobot === "function" && circuitTutorialHoldsRobot(r))
+    if (_ciHeld(r))
         return;
     if (typeof player !== "undefined" && player && Math.hypot(player.x - r.x, player.y - r.y) <= S.stopNear)
         return;
@@ -48683,7 +48692,7 @@ function _ciStroll(r) {
     r.walk = { pts: way, i: 0 };
 }
 function _ciGlide(r) {
-    if (!_ci.active && typeof circuitTutorialHoldsRobot === "function" && circuitTutorialHoldsRobot(r) && !circuitOnBay(r.x, r.y)) {
+    if (!_ci.active && _ciHeld(r) && !circuitOnBay(r.x, r.y)) {
         r.walk = null;
         r.goal = null;
         if (typeof player !== "undefined" && player)
@@ -48778,6 +48787,128 @@ function circuitWardPrize(r) {
         floatingTexts.push({ world: true, x: r.x, y: r.y + 0.6, text: "AND " + c.name + "!", color: circuitColour(r.def.style), life: 130, vy: -0.03 });
     return id;
 }
+function circuitRosterLevels() {
+    const out = [], live = typeof followers !== "undefined" ? followers : [], mine = a => a && !a.dead && !a.sacrificed && a.isFollower && a.team === "green" && !a.isRival && !a._ctShow;
+    for (const a of live)
+        if (mine(a))
+            out.push(a.level || 1);
+    if (typeof actors !== "undefined")
+        for (const a of actors)
+            if (mine(a) && a.returningToCrystal && live.indexOf(a) < 0)
+                out.push(a.level || 1);
+    if (typeof respawnQueue !== "undefined")
+        for (const e of respawnQueue)
+            if (e && !e.sacrificed)
+                out.push(e.level || 1);
+    return out;
+}
+function circuitEggLevel(r) { const L = circuitRosterLevels(); if (!L.length)
+    return Math.max(1, (r && r.def && r.def.level) || 1); return Math.max(1, Math.round(L.reduce((s, v) => s + v, 0) / L.length)); }
+function circuitEggDue(r, U) {
+    if (!r || !r.def || !circuitOn() || (U && U.tut) || _ci.egg)
+        return false;
+    if (typeof circuitTutorialOn === "function" && circuitTutorialOn())
+        return false;
+    return circuitRosterLevels().length < CIRCUIT.egg.under;
+}
+function circuitEggPending() { return _ci.egg ? _ci.egg.robot : null; }
+function _ciEggRobot() { return _ci.egg ? _ci.robots.find(q => q.id === _ci.egg.robot) || null : null; }
+function _ciHeld(r) { return !!r && ((_ci.egg && _ci.egg.robot === r.id) || (typeof circuitTutorialHoldsRobot === "function" && circuitTutorialHoldsRobot(r))); }
+function circuitEggWon(r, U) { if (!circuitEggDue(r, U))
+    return false; _ci.egg = { robot: r.id, away: undefined }; if (typeof facilitySaveWrite === "function")
+    facilitySaveWrite(); return true; }
+function _ciEggLine() {
+    const r = _ciEggRobot();
+    if (!r || typeof dialogueSay !== "function")
+        return;
+    const el = r.def.style, lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(), lv = circuitEggLevel(r), G = typeof CIRCUIT_TUTORIAL !== "undefined" && CIRCUIT_TUTORIAL.lines && CIRCUIT_TUTORIAL.lines.gift;
+    dialogueSay(circuitSpeaker(r), (G && G[r.id]) || CIRCUIT.egg.line, { key: "circuit:egg:" + r.id, group: "circuit:egg", hold: true,
+        choices: CIRCUIT.egg.classes.map(role => ({ label: typeof roleLabel === "function" ? roleLabel(role) : role, sub: "◆ " + lab + " EGG · LV " + lv, col: r.col, fn: () => circuitEggChoose(role) })) });
+}
+function circuitEggChoose(role) {
+    const r = _ciEggRobot();
+    if (!r || CIRCUIT.egg.classes.indexOf(role) < 0 || typeof spawnFollowerAtCrystal !== "function")
+        return null;
+    const el = r.def.style, lv = circuitEggLevel(r), a = spawnFollowerAtCrystal(el, role);
+    if (!a)
+        return null;
+    a.level = lv;
+    if (typeof xpForLevel === "function")
+        a.xp = xpForLevel(lv);
+    if (typeof _applyFollowerLevel === "function")
+        _applyFollowerLevel(a, true);
+    a.health = a.maxHealth;
+    a.x = a.targetX = r.x;
+    a.y = a.targetY = r.y;
+    a._fpPath = null;
+    a.stance = "follow";
+    if (typeof _ctFly === "function" && typeof player !== "undefined" && player) {
+        const C = CIRCUIT_TUTORIAL, dx = player.x - r.x, dy = player.y - r.y, d = Math.hypot(dx, dy), land = d > 1e-6 && typeof _ctStand === "function" ? _ctStand(player.x - dx / d * C.near, player.y - dy / d * C.near) : [r.x, r.y];
+        a._ctHop = true;
+        _ci.hops = (_ci.hops || []).concat([a]);
+        _ctFly(a, land[0], land[1], C.hop + 10, C.peak * 1.4);
+    }
+    if (typeof floatingTexts !== "undefined")
+        floatingTexts.push({ world: true, x: r.x, y: r.y, text: "◆ " + (typeof energyLabel === "function" ? energyLabel(el) : el) + " " + (typeof roleLabel === "function" ? roleLabel(role) : role) + " EGG · LV " + lv, color: r.col, size: 14, life: 120, vy: -0.03 });
+    if (typeof elementEffects !== "undefined")
+        elementEffects.push({ type: "ring", x: r.x, y: r.y, radius: 0.9, color: r.col, life: 30 });
+    _ci.egg = null;
+    if (typeof dialogueDismiss === "function")
+        dialogueDismiss("circuit:egg");
+    if (typeof facilitySaveWrite === "function")
+        facilitySaveWrite();
+    return a;
+}
+function _ciEggTick() {
+    if (_ci.hops && _ci.hops.length)
+        for (const a of _ci.hops.slice()) {
+            if (a._flight && typeof _ctStep === "function")
+                _ctStep(a);
+            if (!a._flight || a.dead) {
+                delete a._ctHop;
+                _ci.hops.splice(_ci.hops.indexOf(a), 1);
+            }
+        }
+    const E = _ci.egg;
+    if (!E)
+        return;
+    const r = _ciEggRobot();
+    if (!r) {
+        _ci.egg = null;
+        return;
+    }
+    if (_ci.active || (typeof cardBattleActive === "function" && cardBattleActive()) || typeof player === "undefined" || !player)
+        return;
+    const T = typeof CIRCUIT_TUTORIAL !== "undefined" ? CIRCUIT_TUTORIAL : { talk: 7, talkBack: 0.6 }, d = Math.hypot(player.x - r.x, player.y - r.y), away = d > (E.away ? T.talk - T.talkBack : T.talk);
+    if (away !== E.away) {
+        E.away = away;
+        if (away) {
+            if (typeof dialogueDismiss === "function")
+                dialogueDismiss("circuit:egg");
+        }
+        else
+            _ciEggLine();
+    }
+}
+function circuitEggObjective() {
+    const r = _ciEggRobot();
+    if (!r)
+        return null;
+    const lab = typeof energyLabel === "function" ? energyLabel(r.def.style) : String(r.def.style).toUpperCase();
+    if (_ci.egg.away !== false)
+        return { key: "ci:egg:" + r.id + ":talk", title: "THE CIRCUIT · AN EGG FOR YOU", body: "GO TALK TO THE " + r.def.name + ": IT HAS AN EGG FOR YOU.", hint: "IT WAITS WHERE YOU BEAT IT.", col: r.col };
+    return { key: "ci:egg:" + r.id, title: "THE CIRCUIT · AN EGG FOR YOU", body: "CHOOSE YOUR " + lab + " EGG'S CLASS.", hint: "TAP BRAWLER, MAGE OR TECHNICIAN.", col: r.col };
+}
+function circuitEggSave() { return _ci.egg ? { robot: _ci.egg.robot } : undefined; }
+function circuitEggApply(d) {
+    _ci.egg = null;
+    if (!d || typeof d !== "object" || typeof d.robot !== "string")
+        return false;
+    if (!_ci.robots.some(q => q.id === d.robot))
+        return false;
+    _ci.egg = { robot: d.robot, away: undefined };
+    return true;
+}
 function circuitFoePrey(a, t) { return !(a && a.isRival && typeof player !== "undefined" && t === player); }
 function circuitRivalAct(a) {
     if (!a || !a.isRival || a.dead)
@@ -48840,7 +48971,7 @@ function circuitPrompt(r) {
         return true;
     }
     const U = circuitLineup(r), n = U.forms.length, names = U.forms.map(id => { const d = EVOLUTIONS[id]; return d ? (U.eggs ? (typeof energyLabel === "function" ? energyLabel(d.element) : String(d.element).toUpperCase()) + " " + (typeof roleLabel === "function" ? roleLabel(d.role) : d.role) + " EGG" : d.name) : String(id).toUpperCase(); });
-    const prize = U.tut ? " · A WIN: ONE OF ITS EGGS" + (r.beaten ? "" : " AND A BOOSTER PACK") : r.beaten ? "" : " · A WIN: A BOOSTER PACK";
+    const egg = U.tut || circuitEggDue(r, U), prize = egg ? " · A WIN: ONE OF ITS EGGS" + (r.beaten ? "" : " AND A BOOSTER PACK") : r.beaten ? "" : " · A WIN: A BOOSTER PACK";
     if (_ci.el.style && typeof _ci.el.style.setProperty === "function")
         _ci.el.style.setProperty("--ci", r.col);
     _ci.el.innerHTML = "<h3>" + r.def.name + (r.beaten ? " · BEATEN" : "") + "</h3><p>SENDS OUT " + n + (U.eggs ? (n === 1 ? " EGG" : " EGGS") : (n === 1 ? " FORM" : " FORMS")) + " AT LEVEL " + U.level + ": " + names.join(", ") + prize + (typeof marketLine === "function" ? " · " + marketLine(marketRobotKey(r.id)) : "") + "</p>" +

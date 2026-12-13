@@ -2,6 +2,15 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-13
+
+### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over `2026-11-17kl`) · THE CARRIERS REWARD FOLLOWERS
+- **The ask** (the owner, 2026-12-13): "It looks good, the carriers need to reward followers"; asked: "Followers, under 3", "All Carriers", "Your squad's average".
+- **A win's egg** (`js/circuit.js` A WIN'S EGG: `circuitEggWon`, `circuitEggChoose`, `_ciEggTick`, `circuitEggObjective`, `circuitEggSave`/`circuitEggApply`; `_ciHeld`): outside the Circuit's tutorial, any Carrier beaten while you own fewer than 3 followers gives one of its eggs: its box with BRAWLER, MAGE, TECHNICIAN, an egg of its element, unevolved, at your followers' average level (rounded half up, provisional), hopping to you. With 3 or more, no egg. The first win's pack and ward as before; its CHALLENGE? card says A WIN: ONE OF ITS EGGS when one is due. The Carrier waits where it stands (off the healing bay); its box closes when you walk away and comes back when you return; the quest box says GO TALK TO it (`js/tutorial.js`). None while the tutorial runs: its own two eggs stay as built.
+- **Saved** (`js/facilitysave.js` `cegg`, put back in `js/facilityplay.js` after the robots are placed): the Carrier whose egg waits; a game saved before has none.
+- **The agent's, provisional:** `FACILITY-CIRCUIT.md` §0; `OPEN-QUESTIONS.md` ("A win's egg after the tutorial").
+- **Verified:** `tests/circuit.js` (A WIN'S EGG: 1 and 2 followers give the box, 3 none, the egg's element, class and average level, the Ice Carrier's ice egg, away and back, the save and load, none in the tutorial); `tests/circuittutorial.js` passing unchanged. Seen in a real browser at 1024×768. Not seen on an iPad; not playtested.
+
 ## 2026-12-12
 
 ### Build `2026-11-17kl` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17ki`, merged with main's `kk`; first stamped `kj`) · THE BATTLE STAGE: EVERY CARD BATTLE CUT AWAY TO A FIELD OF ITS OWN
