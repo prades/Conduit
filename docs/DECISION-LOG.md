@@ -21,6 +21,14 @@ This is the index for significant approved design and technical decisions. Detai
 - **Docs/code:** `CARD-BATTLES.md` §2.95, `BATTLE-STAGE.md` §4 and §6; `js/cardbattle.js`, `js/cardfan.js`, `js/battleview.js`, `js/abilities.js`, `js/showcase.js`, `game.html`; `tests/cardbattle.js`, `tests/cardfan.js`.
 - **Status:** Implemented; verified by the named tests and pictures at the iPad's size; not on an iPad; not stamped.
 
+## DECISION: REFRESH, a Mages-only card that ends the Secondary cooldown of the allies beside it (2026-12-13, build `2026-11-17kp`, branch `claude/zen-cerf-3m8mq5`)
+- **The owner:** "I want a card that will refresh the user nearby followers secondary attack. If it's on cooldown. This would be for mages only." Asked in a question box: "Beside it", "Uses its turn", "1 energy", "Packs".
+- **Decision:** a tactic card only a Mage plays, costing 1 energy of any element and taking the Mage's turn (an ACTION card); every ally in the six hexes beside the Mage has its Secondary's cooldown ended at once. Found in packs, not in a new game's starting deck.
+- **The agent's, provisional:** the name REFRESH, the words, its element electric, not on the Mage itself, a Technician's Secondary still charging left as it is, refused when no ally beside it is cooling down, not taken back once placed.
+- **Alternatives (the question box):** within 2 or 3 hexes; free, the Mage still acting; 2 or 3 energy; in the starting deck as well.
+- **Docs/code:** `INSTINCT-BATTLES.md` §9.34; `FACILITY-CIRCUIT.md` §4 RI (the robots' gap); `js/cardbattle.js`, `js/cardicons.js`; `tests/cardbattle.js`, `tests/cardface.js`.
+- **Status:** Implemented and verified (named tests); not seen on an iPad.
+
 ## DECISION: The Carriers reward followers after the tutorial too (2026-12-13, branch `claude/start-game-project-HSh7Z` after `2026-11-17kl`, not stamped)
 - **The owner:** "It looks good, the carriers need to reward followers". Asked in question boxes: when, "Give an egg if you have less than 2", clarified as "Followers, under 3"; which, "All Carriers"; the egg's level outside the tutorial, "Your squad's average".
 - **Decision:** outside the Circuit's tutorial, any Carrier beaten while you have fewer than 3 followers gives one of its eggs: your choice of class (the tutorial's box), of the Carrier's element, unevolved, at your followers' average level, rounded. With 3 or more, no egg; the first win's pack and ward stay as they are. The Carrier waits where it stands (never on the healing bay); its box closes when you walk away and comes back when you return; the egg waiting is saved. Inside the tutorial the decided rule stays: its eggs after battles 1 and 2, at your first follower's level; no second.

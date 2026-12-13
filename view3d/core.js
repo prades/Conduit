@@ -114,6 +114,9 @@ function view3dCore(opts) {
     for (const id of world.order) mergeStill(world.rooms[id].g, { chunk: CHUNK, from: world.rooms[id].rec.bb, copy: true }); for (const G of world.groups) mergeStill(G.g, { chunk: CHUNK * 2, copy: true }); for (const q of world.sentries) mergeStill(q.head); mergeStill(world.rest, { copy: true });
     for (const d of world.doors) if (d.leaves) for (const lf of d.leaves) mergeStill(lf.g);   // (a door's leaf slides: one mesh of its own)
     for (const p of Object.values(world.props || {})) if (p.states) for (const k of Object.keys(p.states)) { const sg = p.states[k], v = sg.visible; sg.visible = true; mergeStill(sg); sg.visible = v; }   // (a prop with states, the sewer kit's: each state's model one mesh a material, the hidden ones too)
+    // the world's merged meshes stand where they were made, in their holder's own space (what moves, a door's leaf, a wall that sinks, a prop that is carried, moves its holder): their own
+    // matrix is made once, not again every frame (their place in the world still follows their holder's). 2026-12-13, measured: docs/VIEW-3D.md §9
+    world.g.traverse(o => { if (o.userData.merged) { o.updateMatrix(); o.matrixAutoUpdate = false; } });
     return world;
   }
   // the walls in front of a room sink (the room that is opened), the others stand: eased over `dt` seconds of the wall's clock (0: at once)
@@ -130,36 +133,51 @@ function view3dCore(opts) {
   // (not in linear light, turned at the end): eight bits of linear light are too few in the dark, and an iPad showed the glow round the Crystal as a ring of dots ──
   const target = () => { const r = new T.WebGLRenderTarget(4, 4, { minFilter: T.NearestFilter, magFilter: T.NearestFilter }); if (depthOK) { r.depthTexture = new T.DepthTexture(4, 4); r.depthTexture.type = T.UnsignedIntType; } return r; };
   const rtMain = target(), rtId = target(); rtMain.texture.minFilter = rtMain.texture.magFilter = T.LinearFilter; rtMain.texture.encoding = T.sRGBEncoding;
-  const comp = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { tMain: { value: rtMain.texture }, tId: { value: rtId.texture }, tDepth: { value: depthOK ? rtId.depthTexture : null }, res: { value: new T.Vector2(4, 4) }, ink: { value: new T.Color('#16303a') }, thick: { value: 1.6 }, near: { value: 1 }, far: { value: 100 }, dK: { value: opts.dK || 0.02 }, useDepth: { value: depthOK ? 1 : 0 }, isOrtho: { value: 0 }, tFx: { value: null }, useFx: { value: 0 }, floorId: { value: new T.Vector3() }, dOff: { value: 0 }, fxWorld: { value: 0 }, invPV: { value: new T.Matrix4() }, fxP: { value: new T.Vector2() }, fxS: { value: new T.Vector2() }, fxC: { value: new T.Vector2() } },
+  const comp = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { tMain: { value: rtMain.texture }, tId: { value: rtId.texture }, tDepth: { value: depthOK ? rtId.depthTexture : null }, res: { value: new T.Vector2(4, 4) }, ink: { value: new T.Color('#16303a') }, thick: { value: 1.6 }, near: { value: 1 }, far: { value: 100 }, dK: { value: opts.dK || 0.02 }, useDepth: { value: depthOK ? 1 : 0 }, isOrtho: { value: 0 }, tFx: { value: null }, useFx: { value: 0 }, floorId: { value: new T.Vector3() }, dOff: { value: 0 }, fxWorld: { value: 0 }, invPV: { value: new T.Matrix4() }, fxP: { value: new T.Vector2() }, fxS: { value: new T.Vector2() }, fxC: { value: new T.Vector2() }, tEdge: { value: null }, edgeK: { value: 0 }, edgeR: { value: new T.Vector2(0.28, 0.6) } },
     vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-    fragmentShader: `uniform sampler2D tMain, tId, tDepth, tFx; uniform vec2 res; uniform vec3 ink, floorId; uniform float thick, near, far, dK, useDepth, isOrtho, useFx, dOff, fxWorld; uniform mat4 invPV; uniform vec2 fxP, fxS, fxC; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D tMain, tId, tDepth, tFx, tEdge; uniform vec2 res, edgeR; uniform vec3 ink, floorId; uniform float thick, near, far, dK, useDepth, isOrtho, useFx, dOff, fxWorld, edgeK; uniform mat4 invPV; uniform vec2 fxP, fxS, fxC; varying vec2 vUv;
     float lin(vec2 uv) { float z = texture2D(tDepth, uv).x; return isOrtho > 0.5 ? near + z * (far - near) : (2.0 * near * far) / (far + near - (z * 2.0 - 1.0) * (far - near)); }
     void main() { vec2 e = thick / res, uA = vUv + e, uB = vUv - e, uC = vUv + e * vec2(1.0, -1.0), uD = vUv - e * vec2(1.0, -1.0); vec3 c = texture2D(tMain, vUv).rgb;
       if (useFx > 0.5) { vec2 fu = vUv; if (fxWorld > 0.5) { vec4 wp = invPV * vec4(vUv * 2.0 - 1.0, texture2D(tDepth, vUv).x * 2.0 - 1.0, 1.0); vec2 dd = wp.xz / wp.w - fxP; fu = vec2(fxC.x + (dd.x - dd.y) * fxS.x, fxC.y - (dd.x + dd.y) * fxS.y); }
         vec4 f = texture2D(tFx, fu); float on = 1.0 - step(0.02, length(texture2D(tId, vUv).rgb - floorId)); c = mix(c, f.rgb, f.a * on); }
       float k = step(0.004, length(texture2D(tId, uA).rgb - texture2D(tId, uB).rgb) + length(texture2D(tId, uC).rgb - texture2D(tId, uD).rgb));
       if (useDepth > 0.5) { float dA = lin(uA) - dOff, dB = lin(uB) - dOff, dC = lin(uC) - dOff, dD = lin(uD) - dOff; k = max(k, smoothstep(dK, dK * 2.2, (abs(dA - dB) + abs(dC - dD)) / min(min(dA, dB), min(dC, dD)))); }
-      gl_FragColor = vec4(mix(c, ink, k), 1.0); }` });
+      c = mix(c, ink, k); if (edgeK > 0.0) { float r = length(vUv - 0.5); c = mix(c, texture2D(tEdge, vUv).rgb, edgeK * clamp((r - edgeR.x) / (edgeR.y - edgeR.x), 0.0, 1.0)); }
+      gl_FragColor = vec4(c, 1.0); }` });
   const quadScene = new T.Scene(), quadCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new T.Mesh(new T.PlaneGeometry(2, 2), comp); quad.frustumCulled = false; quadScene.add(quad);
+  // A CARD BATTLE'S EDGES ON THE GRAPHICS CARD (?edge=gl, the agent's, provisional, for the owner to compare: docs/VIEW-3D.md §9, OPEN-QUESTIONS.md): the battle's soft edges (js/cardbattle.js
+  // cardBattlePost) are made there from a copy of this canvas read back into the page's 2D canvas, a quarter the size, then a fourteenth; here the same two small copies are made on the graphics
+  // card (the finished picture drawn into a quarter-size target, that into a fourteenth-size one, each smoothed as the page's canvas smooths a drawImage) and laid on the picture by the pass over
+  // the screen, towards the edges as the page's mask lays them (edgeR: from 0.28 to 0.6 of the way across, an ellipse of the screen's shape: js/battleview.js _bvRing). No reading back
+  const rtE1 = new T.WebGLRenderTarget(4, 4, { minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false }), rtE2 = new T.WebGLRenderTarget(4, 4, { minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false });
+  const copyMat = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { tSrc: { value: rtE1.texture } }, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: 'uniform sampler2D tSrc; varying vec2 vUv; void main() { gl_FragColor = vec4(texture2D(tSrc, vUv).rgb, 1.0); }' });
+  const copyScene = new T.Scene(), copyQuad = new T.Mesh(quad.geometry, copyMat); copyQuad.frustumCulled = false; copyScene.add(copyQuad); let edgeK = 0;   // (its strength the next frame: edge(k))
   let pxW = 4, pxH = 4, cssW = 4, cssH = 4, sized = '';
   // the picture's size follows the canvas's (and SHARP); true when it changed. The camera is its owner's to fit to it (cssW, cssH)
   function resize() { const w = canvas.clientWidth || 4, h = canvas.clientHeight || 4, pr = Math.min(state.sharp, Math.max(1, window.devicePixelRatio || 1)), k = w + 'x' + h + '@' + pr; if (k === sized) return false; sized = k;
-    renderer.setPixelRatio(pr); renderer.setSize(w, h, false); cssW = w; cssH = h; pxW = Math.round(w * pr); pxH = Math.round(h * pr); rtMain.setSize(pxW, pxH); rtId.setSize(pxW, pxH); comp.uniforms.res.value.set(pxW, pxH); comp.uniforms.thick.value = Math.max(1, pxW / 940); return true; }
+    renderer.setPixelRatio(pr); renderer.setSize(w, h, false); cssW = w; cssH = h; pxW = Math.round(w * pr); pxH = Math.round(h * pr); rtMain.setSize(pxW, pxH); rtId.setSize(pxW, pxH); rtE1.setSize(Math.max(1, Math.ceil(pxW / 4)), Math.max(1, Math.ceil(pxH / 4))); rtE2.setSize(Math.max(1, Math.ceil(pxW / 14)), Math.max(1, Math.ceil(pxH / 14))); comp.uniforms.res.value.set(pxW, pxH); comp.uniforms.thick.value = Math.max(1, pxW / 940); return true; }
 
   // ── ONE FRAME'S DRAWING: with the ink line, the room twice (as it is; then in its solids' flat colours) and one pass over the screen; without it, the room once, straight to
   // the screen. Then `over` (a scene of bars and numbers, say), on the finished picture, so no ink line crosses it. The shadows are drawn every other frame.
   // more.fx (the game's view; with the ink line only): a picture the size of the screen (a canvas, its alpha as it is) laid on the FLOOR alone, where the floor shows: under
   // everything that stands on it ──
   const SEE = c => { c.layers.set(0); c.layers.enable(1); c.layers.enable(2); };   // (layers: 0 what moves, 1 what stands still, 2 what carries no ink line; 3 is the still things' plain copies, for the line's drawing and the shadows')
-  function draw(camera, over, more) { cam = camera; renderer.info.reset(); if (key && key.castShadow !== state.shadows) key.castShadow = state.shadows; renderer.shadowMap.needsUpdate = !!key && state.shadows && (drawn++ % 2 === 0 || !!opts.test || !!(more && more.fresh));   // (fresh: the frames before this one were not drawn, view3d/gameview.js noPic: the shadows are a frame's own whatever their turn)
-    if (state.ink) { SEE(cam); renderer.setRenderTarget(rtMain); renderer.render(scene, cam);
-      const bg = scene.background; scene.background = null; scene.overrideMaterial = idMat; cam.layers.set(0); cam.layers.enable(3); renderer.setRenderTarget(rtId); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, cam); scene.overrideMaterial = null; scene.background = bg;
+  // THE READOUT's 3D parts (js/game.js perfParts; the owner, 2026-12-13: "Measure first"): this frame's shadows' pass, the picture's pass less them, the ink line's pass, and the pass over the screen (ms)
+  const times = { shadow: 0, scene: 0, ink: 0, comp: 0, edge: false }, now = () => performance.now();
+  { const sm = renderer.shadowMap, smr = sm.render; sm.render = function () { const t = now(); try { return smr.apply(this, arguments); } finally { times.shadow += now() - t; } }; }
+  function draw(camera, over, more) { const t0 = now(); times.shadow = 0; times.ink = 0; times.edge = false; let t1 = t0, t2 = t0; cam = camera; renderer.info.reset(); if (key && key.castShadow !== state.shadows) key.castShadow = state.shadows; renderer.shadowMap.needsUpdate = !!key && state.shadows && (drawn++ % 2 === 0 || !!opts.test || !!(more && more.fresh));   // (fresh: the frames before this one were not drawn, view3d/gameview.js noPic: the shadows are a frame's own whatever their turn)
+    if (state.ink) { SEE(cam); renderer.setRenderTarget(rtMain); renderer.render(scene, cam); t1 = now();
+      const bg = scene.background; scene.background = null; scene.overrideMaterial = idMat; cam.layers.set(0); cam.layers.enable(3); renderer.setRenderTarget(rtId); renderer.setClearColor(0x000000, 1); renderer.clear(); scene.autoUpdate = false; renderer.render(scene, cam); scene.autoUpdate = true; scene.overrideMaterial = null; scene.background = bg; t2 = now();   // (autoUpdate off for the ink line's pass: nothing has moved since the picture's pass brought every matrix up to date a moment ago, and that walk of the whole world was a third of the view's script a frame. 2026-12-13, measured: docs/VIEW-3D.md §9)
       const fx = more && more.fx && keyIds.floor ? more.fx : null; comp.uniforms.tFx.value = fx; comp.uniforms.useFx.value = fx ? 1 : 0; if (fx) { const c = idCol(keyIds.floor); comp.uniforms.floorId.value.set(c[0], c[1], c[2]); }
-      comp.uniforms.near.value = cam.near; comp.uniforms.far.value = cam.far; comp.uniforms.isOrtho.value = cam.isOrthographicCamera ? 1 : 0; renderer.setRenderTarget(null); renderer.render(quadScene, quadCam); }
-    else { SEE(cam); renderer.setRenderTarget(null); renderer.render(scene, cam); }
-    if (over) { cam.layers.set(0); renderer.autoClear = false; renderer.render(over, cam); renderer.autoClear = true; } SEE(cam); }
+      comp.uniforms.near.value = cam.near; comp.uniforms.far.value = cam.far; comp.uniforms.isOrtho.value = cam.isOrthographicCamera ? 1 : 0;
+      const ek = edgeK; comp.uniforms.edgeK.value = 0; times.edge = ek > 0;
+      if (ek > 0) { renderer.setRenderTarget(rtE1); renderer.render(quadScene, quadCam); renderer.setRenderTarget(rtE2); renderer.render(copyScene, quadCam); comp.uniforms.tEdge.value = rtE2.texture; comp.uniforms.edgeK.value = ek; }   // (the battle's edges: above)
+      renderer.setRenderTarget(null); renderer.render(quadScene, quadCam); comp.uniforms.edgeK.value = 0; }
+    else { SEE(cam); renderer.setRenderTarget(null); renderer.render(scene, cam); t1 = t2 = now(); }
+    if (over) { cam.layers.set(0); renderer.autoClear = false; renderer.render(over, cam); renderer.autoClear = true; } SEE(cam);
+    const t3 = now(); times.scene = Math.max(0, t1 - t0 - times.shadow); times.ink = t2 - t1; times.comp = t3 - t2; }
   const size = () => ({ w: cssW, h: cssH, pxW, pxH });
   return { opts, state, renderer, scene, P, ctx, gl2, depthOK, SEE, mergeStill, tagInk, mergeRigid, Batch, antBody, idCol, newInk: () => ++idCount * 3, countMeshes, buildWorld, openRoom, aimLight, resize, size, draw,
-    built: () => built, solids: () => idCount, key: () => key, resized() { sized = ''; },
+    built: () => built, solids: () => idCount, key: () => key, resized() { sized = ''; }, times, edge(k) { edgeK = k > 0 ? Math.min(1, k) : 0; },
     idMat, inkU: comp.uniforms };   // (THE LOW CAMERA's, view3d/lowcam.js: the ink line's drawing bent too; its edges by depth told the floor is seen at a slant; dOff: depth counted from there, a long lens's)
 }

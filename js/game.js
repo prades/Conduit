@@ -763,6 +763,7 @@ function clearFrame() {
 // a follower's shot's landing and hit: as the robots' side when it is a robot's form's (js/circuit.js, js/helpers.js sideAct); else as ever
 function _shotSide(red, fn) { return red ? sideAct("red", fn) : fn(); }
 function render() {
+    const _domT0 = _simGhost ? 0 : _perfNow();   // (THE READOUT's DOM: the page's own controls brought up to date in this frame, before its clock starts: perfPartAdd below)
     if (typeof toolboxTick === "function" && typeof frame !== "undefined" && frame % 30 === 0) toolboxTick();
     if (typeof mixToolRender === "function" && typeof frame !== "undefined" && frame % 6 === 0) mixToolRender(false);   // the battle tool follows its flag (js/mixtool.js)
     if (typeof partyTick === "function" && typeof frame !== "undefined" && frame % 6 === 0) partyTick();   // the squad of three and its bar (js/party.js)
@@ -771,6 +772,7 @@ function render() {
     if (typeof checkVisibleArea === "function" && (typeof frame === "undefined" || frame % VISIBLE_AREA_POLL_FRAMES === 0)) checkVisibleArea();   // the browser's real visible size, polled (js/config.js)
     if (!gameState.running) { return; } // skip all logic while paused (game over)
     perfFrameStart();
+    if (!_simGhost) perfPartAdd("dom", _perfNow() - _domT0);
 
     frame++;
 
@@ -1014,7 +1016,7 @@ function render() {
 
     // The pools of material evolved followers stand in (js/evolution.js GROUND): painted by the floor tiles below.
     if (!_simGhost && typeof evoGroundBegin === "function") evoGroundBegin();
-    if (_v3) view3dDraw(_v3tiles);   // (everyone is where this step left them: the 3D picture of it, with the floor's marks below laid on its floor)
+    if (_v3) { const _t3 = _perfNow(); view3dDraw(_v3tiles); perfPartAdd("v3", _perfNow() - _t3); }   // (the readout's 3D: js/view3d.js gives its parts)   // (everyone is where this step left them: the 3D picture of it, with the floor's marks below laid on its floor)
 
     // ── DRAW EACH OBJECT ──
     drawList.forEach(obj=>{
@@ -1369,8 +1371,10 @@ function render() {
     if (typeof drawFollowerPoisonMarks === "function") drawFollowerPoisonMarks();   // green bubbles over a poisoned follower (js/combat.js)
     if (typeof techDrawOverlay === "function") techDrawOverlay();   // a launcher site's highlight and label, the arc a launcher throws on, the aim's rings, a flyer's shadow (js/techabilities.js)
     if (typeof view3dWorldEnd === "function" && view3dWorldEnd()) drawFacilityNetworkHUD();   // THE 3D VIEW: the zoom off; while it swings round a turn the 2D over it is wiped (it lines up only at a quarter turn); the network panel, held back from the world pass, unzoomed (js/view3d.js)
-    if (typeof battleViewPost === "function") battleViewPost();   if (typeof cardBattlePost === "function") cardBattlePost();   // CARD BATTLES: the 3D picture's edges blurred and darkened (js/cardbattle.js)
+    const _te = _simGhost ? 0 : _perfNow();   // (the readout's EDGES: the two below)
+    if (typeof battleViewPost === "function") battleViewPost();   if (typeof cardBattlePost === "function") cardBattlePost();   if (!_simGhost) perfPartAdd("edge", _perfNow() - _te);   // CARD BATTLES: the 3D picture's edges blurred and darkened (js/cardbattle.js)
     drawFloatingTexts();
+    perfWorldEnd();   // (the readout: the world and what is over it drawn; from here on the HUD's panels)
     if (typeof showcaseOn === "function" && showcaseOn()) { perfFrameEnd(); return; }   // THE CATALOG'S STAGE: the picture and its numbers, no panel or button over it (js/showcase.js)
     if (typeof dialogueDraw === "function") dialogueDraw();   // the dialogue box: who is talking, their picture, what they said (js/dialogue.js); the panels below draw over it
     drawRadialMenu();
@@ -1390,7 +1394,7 @@ function render() {
 // per frame (smoothed), the worst frame in the last second, and how much is
 // on the map. The browser's own painting happens after the frame, so a low
 // FPS with small logic and draw times points at the painting, not the game.
-const _perf = { last: 0, fps: 0, logic: 0, draw: 0, ghost: 0, worst: 0, shownWorst: 0, winAt: 0, t0: 0, tDraw: 0, loops: 0, denied: 0, gaps: null, gapN: 0, pct: null, pctAt: 0 };   // (ghost: what the steps with no picture cost a refresh; loops, denied: clocks started, and starts refused; gaps: the last PERF_WINDOW refresh gaps, kept only while the readout is on)
+const _perf = { last: 0, fps: 0, logic: 0, draw: 0, ghost: 0, worst: 0, shownWorst: 0, winAt: 0, t0: 0, tDraw: 0, tWorld: 0, loops: 0, denied: 0, gaps: null, gapN: 0, pct: null, pctAt: 0, acc: null, parts: null };   // (ghost: what the steps with no picture cost a refresh; loops, denied: clocks started, and starts refused; gaps: the last PERF_WINDOW refresh gaps, kept only while the readout is on)
 const PERF_WINDOW = 120;
 function _perfNow() { return (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now(); }
 function perfFrameStart() {
@@ -1409,15 +1413,43 @@ function _perfPct() {
     return { n, p50: at(0.5), p95: at(0.95), p99: at(0.99), max: s[n - 1] };
 }
 function perfDrawStart() { if (!_simGhost) _perf.tDraw = _perfNow(); }
+// THE DRAW SPLIT (the owner, 2026-12-13, on a 2020 iPad Pro: "Measure first"): the frame's draw in its parts, smoothed as logic and draw are, so the readout can say where it goes.
+//   v3      THE 3D VIEW's whole frame (js/view3d.js view3dDraw), and in it, from the view (view3d/gameview.js stats.t, view3d/core.js): prep (the bodies, the walls, the attacks' effects placed,
+//           and the floor's marks drawn into their layer), shadow (the shadows' pass), scene (the picture's pass, less its shadows), ink (the room again in flat colours for the ink line),
+//           comp (the one pass over the screen that lays the ink line and the floor's marks on the picture)
+//   o2d     the game's own 2D canvas over the picture: the bars and plates over everyone, the effects, the floor's marks in 2D, the words (the world's drawing less v3 and edge)
+//   edge    a card battle's edges blurred and darkened, and the battle view's (js/cardbattle.js cardBattlePost, js/battleview.js battleViewPost)
+//   hud     the panels drawn on the canvas after the world: the dialogue box, the menus, the camera's buttons, the quest box, Settings
+//   dom     the page's own controls brought up to date in the frame (the dock, the squad's bar, the battle screen and its card fan, the deck gauge): js/game.js render's first lines, js/cardbattle.js _cbDom
+// Cheap: a few clock readings round big blocks a frame, a handful of numbers kept; shown only with the readout on.
+const PERF_PARTS = ["v3", "v3prep", "v3shadow", "v3scene", "v3ink", "v3comp", "o2d", "edge", "hud", "dom"];
+function perfPartAdd(k, ms) { if (_simGhost || !(ms >= 0)) return; const a = _perf.acc || (_perf.acc = {}); a[k] = (a[k] || 0) + ms; }
+function perfWorldEnd() { if (!_simGhost) _perf.tWorld = _perfNow(); }
+// the split, smoothed (ms a frame): { v3, v3prep, ..., dom }; every key there, 0 for a part this frame did not have
+function perfParts() { const o = {}; for (const k of PERF_PARTS) o[k] = _perf.parts ? _perf.parts[k] || 0 : 0; return o; }
 function perfFrameEnd() {
     if (_simGhost) return;
     const n = _perfNow();
     if (!_perf.tDraw) _perf.tDraw = n;
     const L = _perf.tDraw - _perf.t0, D = n - _perf.tDraw;
     _perf.logic += (L - _perf.logic) * 0.05; _perf.draw += (D - _perf.draw) * 0.05;
+    { const a = _perf.acc || (_perf.acc = {}), P = _perf.parts || (_perf.parts = {}), tw = _perf.tWorld >= _perf.tDraw ? _perf.tWorld : n;
+      a.o2d = Math.max(0, (tw - _perf.tDraw) - (a.v3 || 0) - (a.edge || 0)); a.hud = (a.hud || 0) + Math.max(0, n - tw);
+      for (const k of PERF_PARTS) { P[k] = (P[k] || 0) + ((a[k] || 0) - (P[k] || 0)) * 0.05; a[k] = 0; }
+      _perf.tWorld = 0; }
     _perf.worst = Math.max(_perf.worst, L + D);
     if (n - _perf.winAt > 1000) { _perf.shownWorst = _perf.worst; _perf.worst = 0; _perf.winAt = n; }
     if (perfReadout) drawPerfReadout();
+}
+// the readout's lines for the draw split (above): the draw's four parts, the 3D view's own, and the DOM work (which is in the logic or before the clock, not in the draw)
+function perfSplitLines() {
+    const P = perfParts(), f = v => v.toFixed(1);
+    return [
+        "draw: 3D " + f(P.v3) + " 2D " + f(P.o2d) + " edge " + f(P.edge) + " HUD " + f(P.hud),
+        "  3D: prep " + f(P.v3prep) + " shad " + f(P.v3shadow) + " scene " + f(P.v3scene),
+        "      ink " + f(P.v3ink) + " comp " + f(P.v3comp),
+        "DOM " + f(P.dom) + " (not in draw)",
+    ];
 }
 function drawPerfReadout() {
     // Where a frame goes: the game's logic and the drawing of the step that is shown, the steps with no picture a slow refresh owes, and the rest (the browser painting, the page's own controls, waiting for the screen).
@@ -1426,6 +1458,7 @@ function drawPerfReadout() {
         "FPS " + Math.round(_perf.fps) + "   GAME " + (_simStepsShown || "-") + "/s   GFX " + (gfxLow ? "LOW" : "HIGH"),
         "frame " + gap.toFixed(0) + " ms = logic " + _perf.logic.toFixed(1) + " + draw " + _perf.draw.toFixed(1),
         "      + catch-up " + _perf.ghost.toFixed(1) + " + browser " + other.toFixed(1),
+        ...perfSplitLines(),
         "steps/frame " + (_simStepsShown && _perf.fps ? (_simStepsShown / _perf.fps).toFixed(1) : "-") + "   canvas " + canvas.width + "x" + canvas.height + "  (" + resizeCount + " sizings)",
         (typeof facilityBlackout === "function" && facilityBlackout() ? "DARK" : "LIT") + "   " + (typeof facilityZoneName === "function" ? facilityZoneName() : ""),
         "worst frame " + _perf.shownWorst.toFixed(0) + " ms",
