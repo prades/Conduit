@@ -215,6 +215,14 @@ Asked after ADOBE's look was approved and the other two were left as drafts. Ask
 - Its team. (Offered: all three, "DUSTJAW, ADOBE and DUST FEELER; its level my number, a little above the Ice Carrier's 6"; two; DUSTJAW alone.) The owner: **"GROUND robot: all three (Recommended)"**.
 - Its name. (Offered: GROUND CARRIER, named as the others; its own name.) The owner typed **"Brak"**.
 
+**Brak, after the build (2026-12-13, the owner: "Interview me abt it"; by question box, each question and option naming Brak).** Every choice the agent made is approved as built (§5.9):
+- Its body. (Offered: keep the Carrier body; a Carrier made earthy; a body of its own.) The owner: **"Brak: keep the Carrier body"**.
+- Its level. (Offered: 7; 10; 6.) The owner: **"Brak: level 7 (Recommended)"**.
+- How bunched before its SINKHOLE. (Offered: 2 or more; 3 or more; any once all are slowed.) The owner: **"Brak: 2 or more (Recommended)"**.
+- Its four lines. (Offered: keep; a different voice; the owner writes them.) The owner: **"Brak: keep the lines"**.
+- Its colour. (Offered: the light tan; GROUND's own tan; a darker brown.) The owner: **"Brak: keep light tan (Recommended)"**.
+- Its deck. (Offered: keep; more slowing; more hitting.) The owner: **"Brak: keep the deck (Recommended)"**.
+
 ## 4. Non-goals (now)
 - ROCK's and METAL's creatures (next, each by its own interview); LIGHT ("No light yet"); WATER stays got by its code.
 - No change to the element chart.
@@ -523,7 +531,7 @@ The owner's answers (§3.5): a player first gets GROUND by **beating its robot**
    - **ADOBE's boulder** defeats outright whatever stands on its tile, bosses and your own followers included: a new kind of rule. **What the enemy's creatures do in its shadow is answered** (2026-12-12, §3.5: they step off if they can). **Who its ring of Earthquake damage hurts is answered** (2026-12-12, §3.5: "ADOBE: enemies only"). **The cube under it:** the owner answered with a wider direction ("Cubes should be out of the fight they should roll. Robots should be on the sidelines may be visible, but not interfere.", §3.5; `BATTLE-STAGE.md` §5); for ADOBE, the boulder never hurts the cube. **Built** (§5.5); its cost and reach are the agent's (2 energy, 7 hexes); a robot's form steps off a shadow as any enemy does, except in a turn its robot plays an ACTION card for it, and a robot's ADOBE does not play the boulder (`FACILITY-CIRCUIT.md` §4).
    - **ADOBE's fort wall** is placed by the game (2026-12-12, §3.5: "ADOBE: the game places it", halfway between your followers and the enemies). **Built** (§5.5). Where "between" is when the two sides are mixed up, as built (the agent's): square to the line between the middle of your squad and the middle of the enemies, through its halfway point, leaving open a hex where a fighter stands, and of five lines near the middle the first with none, else the one with fewest; when the two middles are under three quarters of a hex apart (in real time, of a tile), square to the line from ADOBE to its nearest enemy.
 4. **The Technician rule** (the owner, 2026-12-06: a Technician's primary does no damage and gives utility; not built). DUST FEELER's everyday move is a small rubble blast that SLOWS; whether it does damage once that rule is built is that rule's question.
-5. ~~**How a GROUND creature is got, and met as an enemy.**~~ *Answered 2026-12-13 (§3.5): beat Brak, GROUND's robot in the Underground, for a GROUND egg; built, §5.9.* GROUND's forms are met as Brak's. **From stage 5, for the owner:** Brak's level (7), its lines, its colour, its deck and QUAKE's rules as built (§5.9), and its body (a Carrier).
+5. ~~**How a GROUND creature is got, and met as an enemy.**~~ *Answered 2026-12-13 (§3.5): beat Brak, GROUND's robot in the Underground, for a GROUND egg; built, §5.9.* GROUND's forms are met as Brak's. **From stage 5:** Brak's body (a Carrier), level 7, its lines, its light tan, its deck and SINKHOLE at 2 or more bunched are **approved** (2026-12-13, §3.5). Still the agent's: QUAKE's way of picking its prey (one not slowed, one it can strike first).
 6. **GROUND's archetype name** (MAGNETIC's was LODESTONE; the owner: "Decide later").
 7. **Standing in a floor that is not earth.** DUSTJAW stands in a ring of rubble and DUST FEELER under mounds of dirt; how that reads on the lab's tiles and the grating is to be shown in the look pictures.
 8. **From stage 2, each for the owner:**
