@@ -65,11 +65,11 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             __ticks(CARD_BATTLE.walk); o.p1 = cardBattlePhase(); __ticks(CARD_BATTLE.blackIn); o.p2 = cardBattlePhase(); o.black = cardBattleBlack();
             o.dist = Math.hypot(player.x - a.x, player.y - a.y); o.sees = facilitySeesFrom(player.x, player.y, a.x, a.y); o.room = facilityRoomAt(player.x, player.y, _fp.F).id === facilityRoomAt(a.x, a.y, _fp.F).id;
             o.squad = partyMembers().map(f => +Math.hypot(f.x - player.x, f.y - player.y).toFixed(1)); o.moved = Math.hypot(player.x - x0, player.y - y0) > 3; o.onSquares = _cb.slots.size > 0 && [..._cb.slots].every(([x, s]) => Math.hypot(x.x - s.x, x.y - s.y) < 1e-6 && facilityRoomAt(s.x, s.y, _fp.F).id === facilityRoomAt(a.x, a.y, _fp.F).id);
-            __ticks(CARD_BATTLE.blackHold + 1); o.p3 = cardBattlePhase(); __ticks(CARD_BATTLE.easeIn + 2); const cam = cardBattleCam(); o.k = cam ? +cam.k.toFixed(2) : 0; o.zoom = cam && cam.zoom; o.pitch = cam && cam.pitch > Math.PI / 4;
+            __ticks(CARD_BATTLE.blackHold + 1); o.p3 = cardBattlePhase(); __ticks(CARD_BATTLE.easeIn + 2); const cam = cardBattleCam(); o.k = cam ? +cam.k.toFixed(2) : 0; o.zoom = cam && cam.zoom; o.pitch = cam && Math.abs(cam.pitch - CARD_BATTLE.pitch * Math.PI / 180) < 1e-9 && cam.pitch < Math.PI / 4 && cam.pitch > Math.PI / 6;
             cardBattleReset(); return o; } finally { BATTLE_STAGE.on = true; } })()`);
         same(r.chose, true, 'chose'); same(r.p0, 'walk', 'first'); same(r.walking, true, 'you are not walking towards it'); same(r.p1, 'black', 'after the walk'); same(r.p2, 'black', 'in the black'); ok(r.black > 0.9, 'the black: ' + r.black);
         same(r.moved, true, 'not moved'); same(r.room, true, 'in its room'); same(r.onSquares, true, 'everyone on its square in its room, in the same black (the line-up, §2.31)');
-        same(r.p3, 'on', 'then'); same(r.k, 1, 'the camera in'); ok(r.zoom > 1, 'nearer'); same(r.pitch, true, 'nearly top down (over 45°; the owner, 2026-11-17: the tiles nearly square)');
+        same(r.p3, 'on', 'then'); same(r.k, 1, 'the camera in'); ok(r.zoom > 1, 'nearer'); same(r.pitch, true, 'its angle CARD_BATTLE.pitch, more tilted than half way (under 45°, over the game\'s own 30°; the owner, 2026-12-13: "I\'d like a more tilted camera"; nearly top down before, over 45°, the owner, 2026-11-17: the tiles nearly square)');
     });
     check('a creature hitting you or your squad starts one at once (§2.5), cut away to THE BATTLE STAGE (2026-12-12)', () => {
         const r = J(`(function(){ __fresh(3); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __ant(player.x + 1.5, player.y); const x0 = player.x; applyDamage(followers[0], 1, a); const o = { phase: cardBattlePhase(), has: cardBattleFoes().indexOf(a) >= 0, room: facilityRoomIdAt(player.x, player.y) }; cardBattleReset(); o.back = player.x === x0; return o; })()`);
@@ -97,6 +97,24 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             __ticks(CARD_BATTLE.easeOut + 2); o.off = cardBattlePhase(); o.cam = cardBattleCam(); return o; })()`);
         same(r.ran, true, 'ran'); same(r.p, 'end', 'phase'); same(r.after, 'end', 'its last blow started one again');
         same(r.off, 'off', 'phase, after the camera is out'); same(r.cam, null, 'the camera');
+    });
+    check('THE IDLE CAMERA (the owner, 2026-12-13: "if idle zoom in on the creatures and pairings"): in your planning turn with nothing touched for idleCam.wait frames, the camera moves in close, shot after shot: each of yours with the enemy it is set against (its order\'s target, else the nearest), then each enemy alone; a touch brings it back; never while the round plays out. And the battle camera more tilted ("I\'d like a more tilted camera"): 36 degrees, the catalog\'s stage keeping its 50', () => {
+        const r = J(`(function(){ __fresh(2); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __ant(player.x + 2, player.y), b = __ant(player.x + 2.5, player.y + 1); cardBattleChoose(a);
+            for (let i = 0; i < 200 && !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you'); i++) { frame++; cardBattleTick(); } __ticks(CARD_BATTLE.easeIn + 2);
+            const C = CARD_BATTLE.idleCam, o = {}, sq = _cbSquad().filter(_cbAlive), nm = u => _cb.foes.indexOf(u) >= 0 ? 'foe' + _cb.foes.indexOf(u) : 'mine';
+            o.shots = cardBattleIdleShots().map(s => s.map(nm).join('+')).join(' ');
+            const f = sq[0], far = [a, b].sort((p, q) => Math.hypot(q.x - f.x, q.y - f.y) - Math.hypot(p.x - f.x, p.y - f.y))[0]; _cb.orders.push({ f, kind: 'basic', target: far }); o.ordered = true; o.pair = nm(cardBattleIdleShots()[0][1]) === nm(far); _cb.orders.length = 0;   /* (an order as THE PLANNED TURN holds it, taken away again) */
+            _cbTouchAt = frame; __ticks(C.wait - 5); o.early = _cb.idle.a; __ticks(45); o.on = _cb.idle.a > 0.5; const cam = cardBattleCam(); o.nearer = cam.zoom > _cb.idle.base * 1.1;
+            __ticks(C.hold); o.next = _cb.idle.shot >= 1;
+            _cbTouchAt = frame; __ticks(25); o.back = _cb.idle.a < 0.05;
+            _cbTouchAt = frame - C.wait - 10; _cb.playing = true; __ticks(40); o.playing = _cb.idle.a; _cb.playing = false;
+            o.pitch = CARD_BATTLE.pitch; o.show = CARD_BATTLE.showcasePitch; cardBattleReset(); return o; })()`);
+        same(/^(mine\+foe\d )+foe\d foe\d$/.test(r.shots), true, 'each of yours paired with an enemy, then the two enemies: ' + r.shots);
+        same(r.pair, true, 'a follower ordered on an enemy (THE PLANNED TURN: held till END TURN) is paired with that enemy, not the nearest');
+        same(r.early, 0, 'not before the wait'); same(r.on, true, 'after it, in close'); same(r.nearer, true, 'nearer than the battle\'s own camera'); same(r.next, true, 'the next shot after a hold');
+        same(r.back, true, 'a touch brings it straight back'); same(r.playing, 0, 'never while the round plays out');
+        same(r.pitch, 36, 'the battle camera at 36 degrees (50 before)'); same(r.show, 50, 'the catalog\'s stage keeps its own');
+        same(/showcasePitch/.test(rd('js/showcase.js')), true, 'the catalog\'s stage reads its own angle');
     });
     check('ON THE STAGE none is let go: an enemy put far from you stays in the battle (THE BATTLE STAGE, 2026-12-12: nothing is ever "away" there)', () => {
         const r = J(`(function(){ __fresh(2); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __ant(player.x + 2, player.y), b = __ant(player.x + 2.5, player.y + 1); cardBattleChoose(a);

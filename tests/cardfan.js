@@ -267,6 +267,32 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
         same(TM.marks, TM.n, 'a shield on each body'); same(TM.after, 'team:power_share-', 'POWER SHARE waits for energy in the hand');
     });
 
+    // A CARD DRAGGED (the owner, 2026-12-13, of a picture where an enemy stood under the risen card while one was dragged: "Cards drop while dragging"): the hand slides down, its tops in sight;
+    // let go over where it was, that is the fight now; its tops and the squad's plates are still the hand's place; let go (or cancelled), it comes back. And an attack card's words read
+    // (the old fade over the one card face's words, seen in the same picture, gone)
+    const DR = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
+    var H = innerHeight, tops = function () { return QA('#cbFan .cf-card').map(function (c) { return Math.round(c.getBoundingClientRect().top); }); };
+    out.before = tops().join(); out.n = QA('#cbFan .cf-card').length;
+    var fc = card('focus'), at = mid(fc); ptr('pointerdown', at, fc); ptr('pointerup', at); step(1); fc = card('focus'); at = mid(fc); out.risen = fc.classList.contains('cf-up');
+    ptr('pointerdown', at, fc); ptr('pointermove', [at[0], at[1] - 40]); ptr('pointermove', [at[0], at[1] - 90]);
+    out.drag = !!_cbDrag && Q('#cbFan').classList.contains('cf-dragging'); out.low = tops().every(function (t) { return t >= H - CARD_FAN.peek - 3; }); out.gone = getComputedStyle(card('focus')).opacity;
+    out.shadow = getComputedStyle(Q('#cbFan'), '::before').opacity;
+    out.mid = _cbOverBand({ clientX: innerWidth / 2, clientY: H - 160 }); out.peek = _cbOverBand({ clientX: innerWidth / 2, clientY: H - 12 });
+    var ch = Q('#cbFan .cf-chip[data-i]'), cm = mid(ch); out.chip = _cbOverBand({ clientX: cm[0], clientY: cm[1] }); out.above = _cbOverBand({ clientX: innerWidth / 2, clientY: 200 });
+    var h0 = _cb.tc.hand.join(); ptr('pointercancel', [at[0], at[1] - 90]); step(1);
+    out.back = !_cbDrag && !Q('#cbFan').classList.contains('cf-dragging') && tops().join() === out.before; out.kept = _cb.tc.hand.join() === h0; out.bandAgain = _cbOverBand({ clientX: innerWidth / 2, clientY: H - 160 });
+    out.keep = (function () { var d = document.createElement('div'); d.dataset.kind = 'basic'; var b = document.createElement('div'); b.dataset.kind = 'energy'; return [_cfKeep(d, { kind: 'chance', id: 'heavy_blow' }), _cfKeep(b, { kind: 'chance', id: 'heavy_blow' }), _cfKeep(d, { kind: 'energy', id: 'fire' })].join(); })();
+    var bi = (_cb.squad || []).findIndex(function (f) { return f.role === 'brawler'; }); var bch = QA('#cbFan .cf-chip').filter(function (c) { return c.getAttribute('data-i') === String(bi); })[0]; bch.click(); step(2); cardBattleScreen();
+    var arts = QA('#cbFan .cf-own.art.cf-faced'); out.arts = arts.length; out.fade = arts.map(function (c) { return getComputedStyle(c, '::after').content; }).join();`));
+    if (DR) check('A CARD DRAGGED (the owner, 2026-12-13: "Cards drop while dragging"): the hand slides down, its tops in sight, the one dragged gone from it and the shadow at the bottom too; the middle of where it stood is the fight, its tops and the squad\'s plates still the hand\'s place; cancelled, it comes back as it was, nothing played. A follower\'s attack card with a picture has no fade over its face\'s words (the owner\'s picture of 2026-12-13)', () => {
+        same(DR.threw, undefined, 'threw'); same((DR.errs || []).length, 0, 'page errors: ' + (DR.errs || []).join(' | ')); ok(DR.n >= 5, DR.n + ' cards');
+        same(DR.risen, true, 'risen first, as in the picture'); same(DR.drag, true, 'dragged'); same(DR.low, true, 'every card down, its top within ' + 'CARD_FAN.peek of the bottom'); same(DR.gone, '0', 'the one dragged not in the hand'); same(DR.shadow, '0', 'no shadow over the fight\'s foot');
+        same([DR.mid, DR.peek, DR.chip, DR.above].join(), 'false,true,true,false', 'where it stood: the fight; its tops and a plate: the hand\'s place; above: the fight');
+        same(DR.back, true, 'cancelled: back as it was'); same(DR.kept, true, 'nothing played'); same(DR.bandAgain, true, 'and its place the hand\'s again');
+        same(DR.keep, 'true,false,false', 'a MODIFY card keeps a follower\'s attack card up (to be let go on: js/cardbattle.js _cbModAt), nothing else');
+        ok(DR.arts > 0, 'the Brawler\'s attack cards with a picture: ' + DR.arts); same(DR.fade, Array(DR.arts).fill('none').join(), 'no fade over their words');
+    });
+
     console.log('\n' + (failures ? failures + ' FAILED' : 'all passed'));
     process.exit(failures ? 1 : 0);
 })();

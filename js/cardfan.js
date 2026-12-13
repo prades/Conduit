@@ -28,7 +28,9 @@ const CARD_FAN = {
     pop: 70,               // shown anew: each card rises this many ms after the one before (game.html cfPop, 340 ms each)
     flipOff: [34, 14],     // THE SWITCH sits this far right and down of its place in the fan, apart from the cards it is not (points), in the screen's shadowed corner (game.html .cf-shade)
     left: 300, right: 30,  // the room the fan leaves at the left (the squad's chips, and RESET's icon at their right side: 262 before it) and the right (points)
-    tap: 8                 // a touch that moves less than this (points) is a tap: the card rises and stays up
+    tap: 8,                // a touch that moves less than this (points) is a tap: the card rises and stays up
+    peek: 46               // A CARD DRAGGED (the owner, 2026-12-13: "Cards drop while dragging"): the hand slides down, this much of each card's top left in sight at the bottom (points); let go
+                           // there, or on the squad's plates, as before over the hand. A MODIFY card's attack cards stay up, to be let go on. The agent's size, provisional
 };
 function cardFanOn() { return typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && !(typeof location !== "undefined" && /[?&]fan=off(&|$)/.test(location.search || "")); }
 let _cf = null;   // { el, key, up, html, view, who, popAt }: the fan's layer (#cbFan, in the battle screen), what it was made from, the card risen, the column, which set is shown
@@ -198,17 +200,33 @@ function _cfBuild(html) {
     if (_cf.up && ![...el.children].some(c => c._cfKey === _cf.up)) _cf.up = null;
     _cfLayout();
 }
-// each card's place: fanned along the bottom, the middle one highest, each turned a little from the middle; the one touched straight, bigger and risen
+// A CARD DRAGGED (the owner, 2026-12-13, of a picture where an enemy stood under the risen card while one was dragged: "Cards drop while dragging"): while a card of the fan is dragged
+// (js/cardbattle.js _cbDrag) the hand slides down out of the fight, its tops in sight; it comes back when the card is let go. cardFanLow: that drag, or null. _cfKeep: a card that stays up, an
+// attack card (or a follower's BLOCK) a MODIFY card is dragged to (js/cardbattle.js _cbModAt). cardFanDragged: called as the drag starts and ends. cardFanHolds: a point over what stays the
+// hand's place while the cards are down (their tops, the squad's plates, a card kept up): let go there as over the hand (js/cardbattle.js _cbOverBand)
+function cardFanLow() { const D = typeof _cbDrag !== "undefined" ? _cbDrag : null; return D && D.card && D.card.closest && D.card.closest("#cbFan") ? D : null; }
+function _cfKeep(c, D) {
+    if (!D || D.kind !== "chance" || !c || !c.dataset || typeof CARD_CHANCE === "undefined") return false; const C = CARD_CHANCE[D.id], k = c.dataset.kind; if (!C) return false;
+    return C.guard ? k === "block" : !!C.attack && (k === "basic" || k === "move" || k === "ult");
+}
+function cardFanDragged() { if (!_cf || !_cf.el) return; _cf.el.classList.toggle("cf-dragging", !!cardFanLow()); _cfLayout(); }
+function cardFanHolds(ev) {
+    if (!_cf || !_cf.el || !ev || !cardFanLow()) return false; const H = typeof innerHeight === "number" ? innerHeight : 768; if (ev.clientY >= H - CARD_FAN.peek - 8) return true;
+    const sq = _cf.el.querySelector(".cf-squad"), r = sq && sq.getBoundingClientRect ? sq.getBoundingClientRect() : null; if (r && r.width && ev.clientX <= r.right + 8 && ev.clientY >= r.top - 8) return true;
+    const D = cardFanLow(); return [..._cf.el.children].some(c => c.classList && c.classList.contains("cf-card") && _cfKeep(c, D) && (r2 => r2 && ev.clientX >= r2.left && ev.clientX <= r2.right && ev.clientY >= r2.top && ev.clientY <= r2.bottom)(c.getBoundingClientRect && c.getBoundingClientRect()));
+}
+// each card's place: fanned along the bottom, the middle one highest, each turned a little from the middle; the one touched straight, bigger and risen; down, its top in sight, while a card is dragged
 function _cfLayout() {
     const el = _cf && _cf.el; if (!el) return; const cs = [...el.children].filter(c => c.classList && c.classList.contains("cf-card")), n = cs.length; if (!n) return;
     const F = CARD_FAN, W = typeof innerWidth === "number" ? innerWidth : 1024, H = typeof innerHeight === "number" ? innerHeight : 768;
     const sc = Math.max(F.min, Math.min(F.max, H * F.scale / F.h)), cw = F.w * sc, x0 = F.left, x1 = W - F.right, avail = Math.max(cw, x1 - x0);
     const pos = cs.map((c, i) => i), last = n - 1;
     const span = last > 0 ? Math.min(F.span, (avail - cw) / last) : 0, k = span / F.span, cx = (x0 + x1) / 2;
+    const D = cardFanLow();
     cs.forEach((c, i) => {
-        const t = pos[i] - last / 2, up = !!_cf.up && c._cfKey === _cf.up, s = up ? sc * F.up : sc;
+        const low = !!D && !_cfKeep(c, D), t = pos[i] - last / 2, up = !low && !!_cf.up && c._cfKey === _cf.up, s = up ? sc * F.up : sc;
         const fo = c._cfKey === "flip" ? F.flipOff : null, mx = fo ? Math.min(cx + t * span + fo[0], W - F.w * s / 2 - 12) : cx + t * span;   // (THE SWITCH a little apart, upright at the middle card's height, kept on the screen)
-        const foot = up ? H - F.raise : fo ? H + F.sink : H + F.sink + t * t * F.drop * k * k, rot = up || fo ? 0 : t * F.tilt * k;
+        const foot = low ? H - F.peek + F.h * s : up ? H - F.raise : fo ? H + F.sink : H + F.sink + t * t * F.drop * k * k, rot = up || fo || low ? 0 : t * F.tilt * k;   // (down: upright, its top F.peek above the bottom)
         c.style.transform = "translate(" + Math.round(mx - F.w / 2) + "px," + Math.round(foot - F.h + (fo ? fo[1] : 0)) + "px) rotate(" + rot.toFixed(2) + "deg) scale(" + s.toFixed(3) + ")";
         c.style.zIndex = String(up ? 60 : 10 + i); if (c.classList) c.classList.toggle("cf-up", up);
     });

@@ -30,7 +30,8 @@ const CARD_BATTLE = {
     blackIn: 14, blackHold: 8, blackOut: 22,   // frames: the black coming, held (the move is made in it), going
     land: 2.2,                  // tiles in front of the creature where you land
     easeIn: 40, easeOut: 36,    // frames: the camera to the battle and back
-    pitch: 50,                  // degrees down (the game's own camera is 30): nearly top down, the tiles nearly square to lay the cards on (the owner, 2026-11-17: "still top down so I can lay the cards down on the almost completed tiles")
+    pitch: 36,                  // degrees down (the game's own camera is 30). 50 till 2026-12-13, nearly top down, the tiles nearly square to lay the cards on (the owner, 2026-11-17: "still top down so I can lay the cards down on the almost completed tiles"); then "I'd like a more tilted camera" (the owner, 2026-12-13): 36, the agent's, provisional
+    showcasePitch: 50,          // the catalog's stage (js/showcase.js) keeps the angle it was made with
     yaw: 0.6,                   // radians turned to the side
     zoom: 1.55,                 // nearer than the game's own camera
     intro: { frames: 110, pitch: 9, zoom: 3.4, bars: 0.11 },   /* THE ATTACK'S MOMENT (the owner, 2026-11-23: "a dramatic cutscene or whatever whenever a creature or predator attacks the player"; of four offered: "Battle intro"): when an enemy's blow starts the battle, before the first turn: frames it lasts, how low the camera looks at the attacker (degrees down: from the ground), how near, the dark bars' height (of the screen's). Its first try, a white flash and a red edge, was not it: the owner, the same day: "I was not imagining a red flash at all. I was more imagining a 3D view of the predator as a camera would be like on the ground looking at the predator itself". The agent's numbers, provisional */
@@ -159,7 +160,7 @@ function _cbSettle() {
 }
 function _cbBegin(foe, far) {
     _cb.mkRan = false; if (typeof marketBattleBegin === "function") marketBattleBegin();   // (THE CARD MARKET: what this battle uses, from nothing: js/cardmarket.js)
-    _cb.res = null; _cb.inst = _cbInstFresh(); _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null; _cbEnBegin(); _cbTcPlacedClear();   // (INSTINCT: every battle from nothing, §6.4.9; the planned turn's orders too)
+    _cb.res = null; _cb.idle = null; _cb.inst = _cbInstFresh(); _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null; _cbEnBegin(); _cbTcPlacedClear();   // (INSTINCT: every battle from nothing, §6.4.9; the planned turn's orders too)
     _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.squad = _cbSquadNow(); _cb.out = new Set(); _cb.slots = new Map(); _cb.lay = null; _cb.snap = false; _cb.grudge = new Map(); _cb.pushQ = [];
     _cb.foes = _cbGroup(foe); _cb.target = foe; _cb.t = _cbF(); _cb.startHit = false; _cbCentre(); _cbSettle();
     if (typeof circuitCardsBegin === "function") circuitCardsBegin();   // (A CIRCUIT ROBOT'S CARDS: its deck, hand and Instinct, js/circuitcards.js)
@@ -259,6 +260,7 @@ function cardBattleTick() {
     if (f % 15 === 0) _cbModeButton();   /* (THE MODE BUTTON: shown, its word) */
     if (typeof battleStageTick === "function") battleStageTick();   /* (THE BATTLE STAGE's flash fading: js/battlestage.js) */
     if (_cb.phase !== "off") {
+        _cbIdleTick();   // (THE IDLE CAMERA: in close on the creatures and pairings while you are idle)
         _cbKillText();   // (a creature of the battle down: its +N XP rises from it)
         const live = _cb.foes.some(_cbFoeIn);   // (one held inside one of yours is still in it: §2.64)
         if (cardBattleActive()) {
@@ -1784,7 +1786,59 @@ function cardBattleCam() {
     { const T = _cb.turn, a = _cb.playing && T && T.who === "act" && T.f ? T.f : null, want = a ? CARD_BATTLE.planCam.k : 0;   // (THE PLANNED TURN: in a play-out the aim is drawn toward the one acting, and in a little)
       _cb.camA = _cb.camA === undefined ? 0 : _cb.camA + (want - _cb.camA) * CARD_BATTLE.planCam.ease; if (a) { _cb.camAt = [a.x, a.y]; }
       if (_cb.camA > 0.001 && _cb.camAt) { x += (_cb.camAt[0] - x) * _cb.camA; y += (_cb.camAt[1] - y) * _cb.camA; zoom *= 1 + (CARD_BATTLE.planCam.zoom - 1) * _cb.camA; } }
+    { const I = _cb.idle; if (I) { I.base = zoom; if (I.a > 0.001 && I.aim) { x += (I.aim[0] - x) * I.a; y += (I.aim[1] - y) * I.a; zoom *= Math.pow(Math.max(1, I.aim[2]), I.a); } I.last = [x, y, zoom]; } }   // (THE IDLE CAMERA: in close on its shot; what was asked for kept, to place the next)
     return { k: _cbSmooth(_cb.k), x, y, pitch: CARD_BATTLE.pitch * Math.PI / 180, yaw: CARD_BATTLE.yaw, zoom, dir: L ? _cbCamDir(L) : undefined, side: !!L && L.dir !== undefined };
+}
+// THE IDLE CAMERA (the owner, 2026-12-13: "if idle zoom in on the creatures and pairings"): in your planning turn, when nothing has been touched for idleCam.wait frames (no card risen or
+// held), the camera moves in close on one shot after another, each held idleCam.hold frames: each of your followers with the enemy it is set against (the target of its order this round, else
+// the enemy nearest it), then each enemy alone. A touch anywhere, a key or the wheel brings it straight back (idleCam.back a frame), and it waits again. Looks only: nothing of play reads it.
+// pair: a pairing fills about this share of the open part of the screen (_cbIdleOpen); one: how much nearer for a creature alone; min, max: how much nearer at least and at most. The agent's reading of "pairings"
+// (a follower and its enemy) and its times and sizes, provisional
+CARD_BATTLE.idleCam = { wait: 360, hold: 240, ease: 0.035, back: 0.18, pair: 0.7, one: 2.2, min: 1.15, max: 2.6 };
+let _cbTouchAt = 0;   // the frame of the last touch, key or wheel
+if (typeof window !== "undefined" && window.addEventListener) for (const n of ["pointerdown", "pointermove", "wheel", "keydown", "touchstart"]) window.addEventListener(n, () => { _cbTouchAt = _cbF(); }, { capture: true, passive: true });
+function _cbIdleOk() {   // your planning turn, the battle's camera in place, nothing risen or held
+    const T = _cb.turn; if (_cb.phase !== "on" || !T || T.who !== "you" || _cb.playing || (_cb.intro && _cb.intro.foe) || _cbDrag || _cb.k < 0.99) return false;
+    return !(typeof _cf !== "undefined" && _cf && _cf.up);   // (a card risen to be read)
+}
+function cardBattleIdleShots() {   // [[follower, enemy], ..., [enemy], ...]
+    const foes = (_cb.foes || []).filter(_cbFoeOk), out = []; if (!foes.length) return out;
+    for (const f of _cbSquad()) { if (!_cbAlive(f)) continue; const o = (_cb.orders || []).find(q => q.f === f && q.target && foes.indexOf(q.target) >= 0);
+        out.push([f, o ? o.target : foes.reduce((b, a) => !b || Math.hypot(a.x - f.x, a.y - f.y) < Math.hypot(b.x - f.x, b.y - f.y) ? a : b, null)]); }
+    for (const e of foes) out.push([e]);
+    return out;
+}
+function _cbIdleOpen() {   // the open part of the screen, canvas px: [left, top, right, bottom], right of the squad's plates, left of the enemies' panel, under the turn's banner, above the cards
+    const W = canvas.width, H = canvas.height, r = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.width ? W / r.width : 1, ox = r ? r.left : 0, oy = r ? r.top : 0;
+    const box = sel => { const e = typeof document !== "undefined" && document.querySelector ? document.querySelector(sel) : null, b = e && e.getBoundingClientRect ? e.getBoundingClientRect() : null; return b && b.width && b.height ? b : null; };
+    const sq = box("#cbFan .cf-squad"), pan = box("#cbScreen .cb-side") || box("#cbScreen .cb-foes"), top = box("#cbScreen .cb-inst") || box("#cbScreen .cb-turn");
+    let foot = H * 0.66; if (typeof document !== "undefined" && document.querySelectorAll) { let m = Infinity; for (const c of document.querySelectorAll("#cbFan .cf-card")) { const b = c.getBoundingClientRect(); if (b.height) m = Math.min(m, b.top); } if (m < Infinity) foot = (m - oy) * k; }
+    const L = sq ? (sq.right - ox) * k + 12 : W * 0.2, R = pan ? (pan.left - ox) * k - 12 : W * 0.78, T = top ? (top.bottom - oy) * k + 10 : H * 0.1;
+    return R - L > W * 0.25 && foot - T > H * 0.2 ? [L, T, R, foot] : [W * 0.2, H * 0.1, W * 0.8, H * 0.66];
+}
+function _cbIdleAim(sh) {   // [x, y, how much nearer] for a shot: worked out from the camera's last picture (its projection is flat, so exact), the shot in the middle of the open part of the screen
+    const C = CARD_BATTLE.idleCam, a = sh[0], b = sh[1] || null, I = _cb.idle, V = typeof VIEW3D !== "undefined" && VIEW3D.showing ? VIEW3D.view : null;
+    const P = b ? [(a.x + b.x) / 2, (a.y + b.y) / 2] : [a.x, a.y];
+    if (!V || typeof V.screenNow !== "function" || !I || !I.last || !I.base || typeof canvas === "undefined" || !canvas.width) return [P[0], P[1], b ? C.min : C.one];
+    const [lx, ly, lz] = I.last, S = (x, y) => V.screenNow(x, y, cardBattleLift(x, y)), c = S(lx, ly), e1 = S(lx + 1, ly), e2 = S(lx, ly + 1); if (!c || !e1 || !e2) return [P[0], P[1], b ? C.min : C.one];
+    const O = _cbIdleOpen(), ow = O[2] - O[0], oh = O[3] - O[1], d = [(O[0] + O[2]) / 2, (O[1] + O[3]) / 2 + oh * 0.12];   // (the floor point a little below the middle: the bodies rise above it)
+    let m = C.one;
+    if (b) { const p = S(a.x, a.y), q = S(b.x, b.y); if (p && q) m = Math.min(C.pair * ow / (Math.abs(q[0] - p[0]) + 70), C.pair * oh / (Math.abs(q[1] - p[1]) + 110)) * lz / I.base; }
+    m = Math.max(1, Math.min(C.max, Math.max(b ? C.min : 1, m)));
+    const r = I.base * m / lz, W2 = canvas.width / 2, H2 = canvas.height / 2, cz = [W2 + (c[0] - W2) * r, H2 + (c[1] - H2) * r];   // (at the new nearness: the aim's point on the screen, and a tile's step on it)
+    const j11 = (e1[0] - c[0]) * r, j21 = (e1[1] - c[1]) * r, j12 = (e2[0] - c[0]) * r, j22 = (e2[1] - c[1]) * r, det = j11 * j22 - j12 * j21; if (!(Math.abs(det) > 1e-6)) return [P[0], P[1], m];
+    const dx = d[0] - cz[0], dy = d[1] - cz[1];   // (P to land at d: the aim P less the floor step that carries the aim's point to d)
+    return [P[0] - (j22 * dx - j12 * dy) / det, P[1] - (-j21 * dx + j11 * dy) / det, m];
+}
+function _cbIdleTick() {
+    const C = CARD_BATTLE.idleCam, f = _cbF(), I = _cb.idle || (_cb.idle = { a: 0, n: 0, at: 0, aim: null, who: null, from: 0 }), who = _cb.turn ? _cb.turn.who : null;
+    if (who !== I.who) { I.who = who; if (who === "you") I.from = f; }   // (it waits from the start of your turn)
+    const S = _cbIdleOk() && f - Math.max(_cbTouchAt, I.from) >= C.wait ? cardBattleIdleShots() : null;
+    if (!S || !S.length) { I.n = 0; I.at = 0; I.a += -I.a * C.back; if (I.a < 0.002) { I.a = 0; I.aim = null; } return; }
+    if (!I.at || f - I.at >= C.hold) { I.at = f; I.shot = I.n++; }
+    const want = _cbIdleAim(S[I.shot % S.length]);
+    if (!I.aim) I.aim = want.slice(); else for (let i = 0; i < 3; i++) I.aim[i] += (want[i] - I.aim[i]) * C.ease;   // (from one shot to the next, a pan)
+    I.a += (1 - I.a) * C.ease;
 }
 // THE EDGES (js/game.js render, after the battle view's): the 3D picture's edges blurred (HIGH) and darkened, at the battle's strength. Built as the battle view builds its own (js/battleview.js:
 // a small copy scaled up, kept towards the edges by a ring), from the 3D view's canvas: drawn in the same frame the view drew it, so its picture is still there to copy.
@@ -3382,7 +3436,7 @@ function _cbDragStart(ev) {
     if (typeof requestAnimationFrame === "function") requestAnimationFrame(shrink); else setTimeout(shrink, 0);   // (it is seen shrinking from the card to a tile)
     (_cbEls.scr || document.body).appendChild(g); card.classList.add("lifted");   // (in the battle screen, so it keeps the card's look)
     _cbDrag = { f, kind: card.dataset.kind, id: card.dataset.id || null, g, card, dx: w / 2, dy: h / 2, up: h / 2 + CARD_BATTLE.dragUp, foe: null, aim: null, col: (card.style.getPropertyValue ? card.style.getPropertyValue("--k") : "") || "#19e6c1" };
-    _cbDrag.pid = ev.pointerId;
+    _cbDrag.pid = ev.pointerId; if (typeof cardFanDragged === "function") cardFanDragged();   // (A CARD DRAGGED: the hand slides down out of the fight, js/cardfan.js)
     if (typeof window !== "undefined" && window.addEventListener) { window.addEventListener("pointermove", _cbDragMove, true); window.addEventListener("pointerup", _cbDragEnd, true); window.addEventListener("pointercancel", _cbDragCancel, true); }
 }
 // DRAG THE ROSTER PLATE TO MOVE (the owner, 2026-12-05: "whenever you want to move your creature, it's all you have to do is drag the roster card to the tile that you want it to go, and it will
@@ -3438,7 +3492,8 @@ function _cbDragFlask(ev, f) {
     }
     const t = typeof hazardTargetAtScreen === "function" ? hazardTargetAtScreen(p[0], p[1]) : null; return t && list.indexOf(t) >= 0 ? t : null;
 }
-function _cbOverBand(ev) { const b = _cbEls && _cbEls.band && _cbEls.band.getBoundingClientRect ? _cbEls.band.getBoundingClientRect() : null; return !!b && ev.clientY >= b.top; }
+function _cbOverBand(ev) { const b = _cbEls && _cbEls.band && _cbEls.band.getBoundingClientRect ? _cbEls.band.getBoundingClientRect() : null; if (!b || ev.clientY < b.top) return false;
+    return typeof cardFanLow === "function" && cardFanLow() ? cardFanHolds(ev) : true; }   // (A CARD OF THE FAN DRAGGED: the hand is down, so only its tops, the squad's plates and a card kept up are its place; the rest is the fight: js/cardfan.js)
 // what a card dragged to this point of the screen is let go on (§2.48, js/cardshapes.js): an enemy under it; for a blast or the decoy, that enemy's square or the floor square under it; for a ring
 // or a move needing no target, anywhere (true); over the band, nothing
 // THE ENEMY'S SQUARE LIT (the owner, 2026-11-18: "whenever you are dragging a tile or a card to an enemy, it lights up the tile that the enemy is on"): while a card is dragged over an enemy of the
@@ -3559,7 +3614,7 @@ function _cbDragEnd(ev) {
     if (off || D.kind === "pass") cardBattlePlay(D.f, D.kind, D.id, aim === true ? null : aim);   // (let go over the fight: on what is under it, else the nearest enemy to the follower: §11.4; HOLD FIRE, §2.66, is played by a tap too)
 }
 function _cbDragCancel() { const D = _cbDrag; if (!D) return; _cbDrag = null;
-    if (typeof window !== "undefined" && window.removeEventListener) { window.removeEventListener("pointermove", _cbDragMove, true); window.removeEventListener("pointerup", _cbDragEnd, true); window.removeEventListener("pointercancel", _cbDragCancel, true); } if (D.g && D.g.remove) D.g.remove(); if (D.tell && D.tell.remove) D.tell.remove(); if (D.card && D.card.classList) D.card.classList.remove("lifted"); }
+    if (typeof window !== "undefined" && window.removeEventListener) { window.removeEventListener("pointermove", _cbDragMove, true); window.removeEventListener("pointerup", _cbDragEnd, true); window.removeEventListener("pointercancel", _cbDragCancel, true); } if (D.g && D.g.remove) D.g.remove(); if (D.tell && D.tell.remove) D.tell.remove(); if (D.card && D.card.classList) D.card.classList.remove("lifted"); if (typeof cardFanDragged === "function") cardFanDragged(); }   // (the hand back up: js/cardfan.js)
 // the cube's picture in its column's head: its monitor face in its class's colour (a small glyph: the 3D cube itself stands in the fight)
 function _cbYouThumb(cv, col) {
     const g = cv.getContext && cv.getContext("2d"); if (!g) return; const w = cv.width, h = cv.height; g.clearRect(0, 0, w, h);
