@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-13
 
-### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over `2026-11-17km`, merged with main's `kp`) · THE FRAME MEASURED, AND MADE CHEAPER
+### Build `2026-11-17kq` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17km`, merged with main's `kp`) · THE FRAME MEASURED, AND MADE CHEAPER
 - **The ask** (the owner, 2026-12-13, on a 2020 iPad Pro in Chrome: 28 fps walking the hexagon floor, 19 in a card battle, nearly all of it "draw"; the goal a steady 60 with the look unchanged): "Measure first".
 - **The readout's draw split** (`js/game.js` `PERF_PARTS`, `perfParts`, `perfSplitLines`; `js/view3d.js`; `view3d/core.js` `times`; `view3d/gameview.js` `stats.t`; `js/cardbattle.js`): Settings → PERFORMANCE now says the draw as 3D (prep, shadows, scene, ink line, the pass over the screen), the 2D canvas, a battle's edges and the HUD, and the DOM work beside it (`VIEW-3D.md` §9.2).
 - **Profiled** in headless Chromium (CDP profiler through Playwright; shares only, no graphics card): walking, three.js walked the whole world's matrices in each of the frame's two passes and the light map asked every tile's light every frame; in a battle, the soft edges read the 3D picture back every frame (`VIEW-3D.md` §9.3).
