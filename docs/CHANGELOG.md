@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-13
 
+### Build `2026-11-17ku` · branch `claude/friendly-thompson-w581x0` (over `2026-11-17ks`) · NO ENEMIES' PANEL; RUN, END TURN AND THE LOG IN THE BOTTOM RIGHT CORNER
+- **The ask** (the owner, 2026-12-13): "remove that feature on the right side that shows the [enemies], [RUN, END TURN], move those to the very bottom right if that area is free, and the log should be hidden or down there as well. Now that frees up the top right, so these new health bars can be more towards the right side." `CARD-BATTLES.md` §2.97.
+- **Gone:** the top-right panel of a card battle (ENEMIES with names, health numbers and bars, BLOCKING; RUN, END TURN and the log's last lines under it). An enemy's name and health are on its pin (§2.96), its block its red shield. An enemy's health as a number is shown nowhere now (`OPEN-QUESTIONS.md`).
+- **The bottom right corner** (`js/cardbattle.js` `_cbMake`, `game.html` `.cb-acts`): BATTLE LOG, RUN and END TURN in a column, END TURN at the foot, keeping its place while away. BATTLE LOG opens the whole log (CLOSE at its foot); HIDE and the three lines are gone.
+- **The hand** (`js/cardfan.js` `CARD_FAN.right` 30 → 226) stops short of the column. **The open part of the screen** (`_cbIdleOpen`) runs to the right edge: the camera's fit and the pins' labels use the top right. **The talk box** (`js/dialogue.js`) keeps clear of the column.
+- **Tests:** `tests/cardfan.js` (the corner, the hand, the open part, in a real browser), `tests/cardbattle.js` (no enemy list; an enemy's block by its shield; the log's button and CLOSE).
+
 ### Build `2026-11-17ks` · branch `claude/friendly-thompson-w581x0` (over `2026-11-17kr`) · AN ENEMY'S NAME AND HEALTH ON A PIN, KEPT OFF THE FORMATION
 - **The ask** (the owner, 2026-12-13): after an upright bar on the hex's back side was built and seen, "scrap what I said about the vertical bar in general. Let's do something where there's a fine pin like element that connects the back of the creature to a sort of straight line that draws the title of the creature and the health bar in a horizontal fashion with elemental or status indicators, and make the prime initiative to be not to interfere with the other creatures in the formation"; then "the little pins, they're going to slant to the side". `CARD-BATTLES.md` §2.96.
 - **The pin** (`CARD_BATTLE.look` "pin", `CARD_BATTLE.pin`; `js/cardbattle.js` `cardBattlePins`, `_cbPinFoot`, `_cbPinTopAt`; `view3d/fields.js` `battlePinsMake`, `view3d/gameview.js`, `view3d/gamemap.js` `battlePins`): for each enemy, a fine dark line from behind its body, leaning 20° to its label's side.

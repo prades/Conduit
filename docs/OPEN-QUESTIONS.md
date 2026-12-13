@@ -124,7 +124,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
-## The battle's camera, the idle shots and the bars (2026-12-13, branch `claude/friendly-thompson-w581x0`, builds `2026-11-17kr` and `ks`; `CARD-BATTLES.md` §2.95 and §2.96)
+## The battle's camera, the idle shots and the bars (2026-12-13, branch `claude/friendly-thompson-w581x0`, builds `2026-11-17kr`, `ks` and `ku`; `CARD-BATTLES.md` §2.95 to §2.97)
 1. **The idle camera's shots** (the agent's): close and 10° down; for a follower and its target the camera behind the follower looking past it, 15° off the line; an enemy alone from your side; each shot 4 seconds. Closer, lower, longer, or other shots (each follower alone too)?
 2. **The finger's zoom in a battle:** the fit sets the zoom, so pinching does not change it. Keep, or let a pinch zoom out further than the fit?
 3. **The frame rate on the stage** with the blur off: the owner checks the readout on the iPad (it read 23 frames a second before).
@@ -132,6 +132,8 @@ The first version of this file listed fifteen choices I had made that the briefs
 5. **The pin and its label** (the agent's, §2.96): the pin a fine dark line leaning 20°; the name 10 to 15 points, the line 70 to 130 px as a tile is on the screen; red on dark. Steeper or straighter, thicker, or another colour (the element's)?
 6. **A crowded formation:** where one enemy stands right in front of another, its pin passes over the one behind, and a label can climb to the sixth height (a tall pin) to stay off the others. Allow labels lower (beside the body), shorter lines, or more heights?
 7. **The conditions' symbols** (§2.96): each a card symbol in its status's colour (ASLEEP a Z, BLINDED a ?), four at most: the agent's picks.
+8. **An enemy's health as a number** (§2.97): with the enemies' panel gone, a card battle shows an enemy's health only as its pin's bar. Put the numbers (19/31) on the label, or is the bar enough?
+9. **The bottom right corner** (the agent's, §2.97): BATTLE LOG, RUN, END TURN in a column 188 points wide, END TURN at the foot and biggest. Another order (RUN apart from END TURN, so it is not tapped by mistake), or sizes?
 
 ## The frame's cost on the iPad (2026-12-13, branch `claude/start-game-project-HSh7Z` after `2026-11-17km`, not stamped; `VIEW-3D.md` §9)
 The owner chose "Measure first"; the readout now splits the draw, and what could be made cheaper without changing the picture is built. These are the trade-offs left for the owner:

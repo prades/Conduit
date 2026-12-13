@@ -520,9 +520,11 @@ function cardBattleSpeedTier(u) {
 // THE BATTLE LOG (the owner, 2026-12-06: "some sort of battle log [...] somewhere that is viewable"; of the drafts, "A · Right, under END TURN", then "that battle log is in the way of a lot of
 // stuff, and it doesn't have a bottom [...] buttons on the bottom to hide it"; design/battle/battle-log-a2.png): under END TURN, the last CB_LOG.show things that happened, see-through, and a bar at its
 // foot: HIDE folds it to a BATTLE LOG tab (kept, per browser), FULL LOG opens every line of the fight with CLOSE at its foot. A line: a round's start, a card played (yours as it plays out), a tactic card,
-// a block, a move, a turn lost, a hit (the hits of one blow on one target are one line), DOWN. THE AGENT'S, PROVISIONAL: the lines' words, the 3, the 200 kept, the colours.
-const CB_LOG = { show: 3, keep: 200, merge: 90 };
-_cb.log = []; let _cbLogHidden = false, _cbLogFull = false; try { _cbLogHidden = typeof localStorage !== "undefined" && localStorage.getItem("conduit_cblog_hidden") === "1"; } catch (e) { _cbLogHidden = false; }
+// a block, a move, a turn lost, a hit (the hits of one blow on one target are one line), DOWN. THE AGENT'S, PROVISIONAL: the lines' words, the 200 kept, the colours.
+// Since build 2026-11-17ku (the owner, 2026-12-13: "the log should be hidden or down there as well"): no lines in sight; a BATTLE LOG button at the bottom right, over RUN and END TURN, opens the whole
+// of it (FULL LOG, as before), CLOSE at its foot
+const CB_LOG = { keep: 200, merge: 90 };
+_cb.log = []; let _cbLogFull = false;
 function _cbLogName(u) { if (!u) return "IT"; if (typeof player !== "undefined" && u === player) return "YOU"; return typeof unitTypeLabel === "function" ? String(unitTypeLabel(u)) : "IT"; }
 function _cbLogAdd(text, kind, m) { const L = _cb.log || (_cb.log = []); L.push(Object.assign({ text, kind: kind || "", round: _cb.round, at: _cbF() }, m || {})); if (L.length > CB_LOG.keep) L.splice(0, L.length - CB_LOG.keep); _cbRefresh(); return L[L.length - 1]; }
 function cardBattleLog() { return (_cb.log || []).map(e => e.text + (e.fx ? " \u2014 " + e.fx : "")); }
@@ -538,10 +540,8 @@ function _cbLogStatus() {
         const now = on.join(","); if (now === was) continue; _cbLogSt.set(u, now);
         const old = was ? was.split(",") : []; for (const w of on) if (old.indexOf(w) < 0) _cbLogAdd(_cbLogName(u) + " \u00b7 " + w, _cb.foes.indexOf(u) >= 0 ? "stfoe" : "stmine"); }
 }
-function cardBattleLogHidden() { return _cbLogHidden; }
 function cardBattleLogFull() { return _cbLogFull; }
-function cardBattleLogShow(how) {   // "hide", "show", "full", "close"
-    if (how === "hide" || how === "show") { _cbLogHidden = how === "hide"; try { localStorage.setItem("conduit_cblog_hidden", _cbLogHidden ? "1" : "0"); } catch (e) { /* (a private window: not kept) */ } }
+function cardBattleLogShow(how) {   // "full" or "close"
     if (how === "full" || how === "close") _cbLogFull = how === "full";
     _cbRefresh(); return true;
 }
@@ -559,13 +559,13 @@ function cardBattleLogBlast(target, dmg) {
     _cbLogAdd("BLAST \u2192 " + _cbLogName(target) + " \u2212" + Math.max(1, Math.round(dmg)) + (target.health <= 0 ? " \u00b7 DOWN" : ""), "hit", { src: null, tgt: target, dmg, bad: !onFoe });
 }
 function _cbLogDom(E) {
-    if (!E || !E.log) return; const L = _cb.log || [], full = _cbLogFull && cardBattleShown();
-    if (E.log.classList.contains("hid") !== _cbLogHidden) E.log.classList.toggle("hid", _cbLogHidden);
+    if (!E || !E.logFull) return; const L = _cb.log || [], full = _cbLogFull && cardBattleShown();
     if (E.logFull.classList.contains("on") !== full) E.logFull.classList.toggle("on", full);
-    const sig = L.length + "|" + (L.length ? L[L.length - 1].text : "") + "|" + full; if (E.logSig === sig) return; E.logSig = sig;
-    const fill = (box, list) => { box.textContent = ""; for (const e of list) { const d = document.createElement("div"); d.className = "cb-ll " + (e.kind === "hit" ? (e.bad ? "bad" : "hit") : e.kind); d.textContent = e.text; if (e.fx) { const x = document.createElement("span"); x.className = "cb-lfx"; x.textContent = " \u2014 " + e.fx; d.appendChild(x); } box.appendChild(d); } };
-    fill(E.logLines, L.slice(-CB_LOG.show)); if (!L.length) { const d = document.createElement("div"); d.className = "cb-ll none"; d.textContent = "NOTHING YET"; E.logLines.appendChild(d); }
-    if (full) { fill(E.logScroll, L); E.logScroll.scrollTop = 1e9; }
+    const sig = L.length + "|" + (L.length ? L[L.length - 1].text : "") + "|" + full; if (E.logSig === sig) return; E.logSig = sig; if (!full) return;   // (filled only while it is open)
+    const box = E.logScroll; box.textContent = "";
+    for (const e of L) { const d = document.createElement("div"); d.className = "cb-ll " + (e.kind === "hit" ? (e.bad ? "bad" : "hit") : e.kind); d.textContent = e.text; if (e.fx) { const x = document.createElement("span"); x.className = "cb-lfx"; x.textContent = " \u2014 " + e.fx; d.appendChild(x); } box.appendChild(d); }
+    if (!L.length) { const d = document.createElement("div"); d.className = "cb-ll none"; d.textContent = "NOTHING YET"; box.appendChild(d); }
+    box.scrollTop = 1e9;
 }
 // A TACTIC CARD'S SYMBOL (the owner, 2026-12-06: "when the tactic is used or executed on the battlefield, you can just have the icon or the symbol for it show up and the name of the card"; "also
 // have it like shake or rumble. And the text for it looks whack. It looks too formal"; design/battle/tactic-symbol-draft.png): its symbol on its six-sided plate, shaking, and its name in loose
@@ -1990,16 +1990,17 @@ function cardBattleIdleShots() {   // [[follower, enemy], ..., [enemy], ...]
     for (const e of foes) out.push([e]);
     return out;
 }
-// the open part of the screen, canvas px: [left, top, right, bottom], right of the squad's plates, left of the enemies' panel, under the turn's banner, above the cards at rest (not a card risen to be
-// read, nor the hand dropped while one is dragged). Read from the page every 20 frames, not every frame (a page's boxes are dear to read)
+// the open part of the screen, canvas px: [left, top, right, bottom], right of the squad's plates, to the screen's right edge (the enemies' panel gone from there in build 2026-11-17ku: RUN and
+// END TURN are in the bottom right corner, under the cards' tops), under the turn's banner, above the cards at rest (not a card risen to be read, nor the hand dropped while one is dragged). Read from
+// the page every 20 frames, not every frame (a page's boxes are dear to read)
 function _cbIdleOpen() {
     const f0 = _cbF(); if (_cb.openAt && f0 - _cb.openAt.t < 20 && f0 >= _cb.openAt.t) return _cb.openAt.r;
     const W = canvas.width, H = canvas.height, r = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.width ? W / r.width : 1, ox = r ? r.left : 0, oy = r ? r.top : 0;
     const box = sel => { const e = typeof document !== "undefined" && document.querySelector ? document.querySelector(sel) : null, b = e && e.getBoundingClientRect ? e.getBoundingClientRect() : null; return b && b.width && b.height ? b : null; };
-    const sq = box("#cbFan .cf-squad"), pan = box("#cbScreen .cb-side") || box("#cbScreen .cb-foes"), top = box("#cbScreen .cb-inst") || box("#cbScreen .cb-turn");
+    const sq = box("#cbFan .cf-squad"), top = box("#cbScreen .cb-inst") || box("#cbScreen .cb-turn");
     let foot = H * 0.66; const low = typeof cardFanLow === "function" && cardFanLow();
     if (!low && typeof document !== "undefined" && document.querySelectorAll) { let m = Infinity; for (const c of document.querySelectorAll("#cbFan .cf-card:not(.cf-up):not(.lifted)")) { const b = c.getBoundingClientRect(); if (b.height) m = Math.min(m, b.top); } if (m < Infinity) foot = (m - oy) * k; }
-    const L = sq ? (sq.right - ox) * k + 12 : W * 0.2, R = pan ? (pan.left - ox) * k - 12 : W * 0.78, T = top ? (top.bottom - oy) * k + 10 : H * 0.1;
+    const L = sq ? (sq.right - ox) * k + 12 : W * 0.2, R = W - 12 * k, T = top ? (top.bottom - oy) * k + 10 : H * 0.1;
     const out = R - L > W * 0.25 && foot - T > H * 0.2 ? [L, T, R, foot] : [W * 0.2, H * 0.1, W * 0.8, H * 0.66];
     if (!low) _cb.openAt = { t: f0, r: out };
     return out;
@@ -2105,22 +2106,23 @@ let _cbEls = null;
 function _cbMake() {
     if (_cbEls || typeof document === "undefined" || !document.createElement || !document.body) return _cbEls;
     const black = document.createElement("div"); black.id = "cbBlack"; black.style.cssText = "position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:60;";
-    // THE BATTLE SCREEN (step 2, build 2026-11-17l; §2.9 SQUAD ROWS): the enemy list at the top right (their names and health; not their next moves, §2.15) with RUN under it, and the band along
-    // the bottom, a column for each member of the squad (cardBattleScreen fills them)
+    // THE BATTLE SCREEN (step 2, build 2026-11-17l; §2.9 SQUAD ROWS): the band along the bottom, a column for each member of the squad (cardBattleScreen fills them). The enemy list that stood at
+    // the top right, RUN, END TURN and the log under it, went in build 2026-11-17ku (the owner, 2026-12-13: "remove that feature on the right side [...] move those to the very bottom right [...] the
+    // log should be hidden or down there as well. Now that frees up the top right, so these new health bars can be more towards the right side"): an enemy's name and health are on its pin (§2.96),
+    // and BATTLE LOG, RUN and END TURN stand in a column in the bottom right corner (.cb-acts), END TURN at the foot
     const scr = document.createElement("div"); scr.id = "cbScreen"; scr.setAttribute("aria-label", "Battle");
-    scr.innerHTML = '<div class="cb-turn"></div><div class="cb-inst"></div><div class="cb-res"></div><div class="cb-speed" aria-label="Order of play"></div><div class="cb-pick"><b></b><button type="button" class="cb-pk" data-pick="energy"><i>ENERGY</i><span>EVERY ULTIMATE METER +' + INSTINCT.energy + '%</span></button><button type="button" class="cb-pk" data-pick="tactic"><i>TACTIC</i><span>ONE MORE CARD A ROUND</span></button></div><div class="cb-foes"><h4>ENEMIES</h4><div class="cb-foelist"></div></div><div class="cb-band"><div class="cb-row"></div></div>';
+    scr.innerHTML = '<div class="cb-turn"></div><div class="cb-inst"></div><div class="cb-res"></div><div class="cb-speed" aria-label="Order of play"></div><div class="cb-pick"><b></b><button type="button" class="cb-pk" data-pick="energy"><i>ENERGY</i><span>EVERY ULTIMATE METER +' + INSTINCT.energy + '%</span></button><button type="button" class="cb-pk" data-pick="tactic"><i>TACTIC</i><span>ONE MORE CARD A ROUND</span></button></div><div class="cb-acts"></div><div class="cb-band"><div class="cb-row"></div></div>';
     const run = document.createElement("button"); run.id = "cbRun"; run.type = "button"; run.textContent = "RUN"; run.setAttribute("aria-label", "Run from the battle");
     run.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); cardBattleRun(); });
-    scr.querySelector(".cb-foes").appendChild(run);
     const end = document.createElement("button"); end.id = "cbEnd"; end.type = "button"; end.textContent = "END TURN"; end.setAttribute("aria-label", "End your turn: the orders play out");
-    end.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); cardBattleEndTurn(); }); scr.querySelector(".cb-foes").appendChild(end);   // (THE PLANNED TURN)
-    // THE BATTLE LOG under END TURN, and the whole of it on FULL LOG (above: CB_LOG)
-    const log = document.createElement("div"); log.className = "cb-log"; log.innerHTML = '<div class="cb-loglines"></div><div class="cb-logbar"><button type="button" data-log="hide">HIDE</button><button type="button" data-log="full">FULL LOG</button></div><button type="button" class="cb-logtab" data-log="show">BATTLE LOG</button>';
-    scr.querySelector(".cb-foes").appendChild(log);
+    end.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); cardBattleEndTurn(); });   // (THE PLANNED TURN)
+    // THE BATTLE LOG: its button over RUN, the whole of it on a tap (above: CB_LOG)
+    const log = document.createElement("button"); log.type = "button"; log.className = "cb-logtab"; log.setAttribute("data-log", "full"); log.textContent = "BATTLE LOG";
+    { const acts = scr.querySelector(".cb-acts"); acts.appendChild(log); acts.appendChild(run); acts.appendChild(end); }
     const logFull = document.createElement("div"); logFull.className = "cb-logfull"; logFull.setAttribute("aria-label", "Battle log"); logFull.innerHTML = '<h4>BATTLE LOG</h4><div class="cb-logscroll"></div><div class="cb-logbar"><button type="button" data-log="close">CLOSE</button></div>';
     scr.appendChild(logFull);
     for (const b of scr.querySelectorAll("[data-log]")) b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); cardBattleLogShow(b.getAttribute("data-log")); _cbLogDom(_cbEls); });
-    document.body.appendChild(black); document.body.appendChild(scr); _cbEls = { black, run, scr, log, logFull, logLines: log.querySelector(".cb-loglines"), logScroll: logFull.querySelector(".cb-logscroll"), logSig: null, foes: scr.querySelector(".cb-foelist"), row: scr.querySelector(".cb-row"), turn: scr.querySelector(".cb-turn"), end, inst: scr.querySelector(".cb-inst"), res: scr.querySelector(".cb-res"), speed: scr.querySelector(".cb-speed"), pick: scr.querySelector(".cb-pick"), band: scr.querySelector(".cb-band"), sig: "", at: -1e9 };
+    document.body.appendChild(black); document.body.appendChild(scr); _cbEls = { black, run, scr, log, logFull, logScroll: logFull.querySelector(".cb-logscroll"), logSig: null, acts: scr.querySelector(".cb-acts"), row: scr.querySelector(".cb-row"), turn: scr.querySelector(".cb-turn"), end, inst: scr.querySelector(".cb-inst"), res: scr.querySelector(".cb-res"), speed: scr.querySelector(".cb-speed"), pick: scr.querySelector(".cb-pick"), band: scr.querySelector(".cb-band"), sig: "", at: -1e9 };
     for (const b of scr.querySelectorAll(".cb-pk")) b.addEventListener("click", () => instinctPick(b.getAttribute("data-pick")));   // (INSTINCT's choice)
     // STEP 3, THE DRAG (§2.17): a ready card, on your turn, is pressed, dragged out of the band and let go over an enemy; let go over the band, it goes back
     const row = _cbEls.row; if (row && row.addEventListener) row.addEventListener("pointerdown", _cbDragStart);
@@ -3616,17 +3618,15 @@ function _cbCardHTML(c) {
     const typ = has && c.dtype && cardIconHas("type:" + c.dtype) ? '<i class="cb-type" title="' + _cbEsc(String(c.dtype).toUpperCase()) + '">' + cardIconSvg("type:" + c.dtype) + '</i>' : "";
     return '<div class="cb-card cb-' + c.kind + (c.ready ? " ready" : " wait") + (c.done ? " done" : "") + (c.queued ? " queued" : "") + (c.placed ? " placed" : "") + (c.art ? " art" : "") + (typ ? " typed" : "") + (c.ttype ? " tt-" + c.ttype : "") + (c.mods ? " modded" : "") + '" data-kind="' + c.kind + '" data-id="' + _cbEsc(c.id || "") + (typeof c.cost === "number" ? '" data-cost="' + c.cost : "") + '" style="--k:' + (c.kind === "ult" ? "#ffcc44" : c.col) + '">' + (c.mods ? _CB_LIQUID : "") + (c.art ? '<i class="cb-art" style="background-image:url(\'' + _cbEsc(c.art) + '\')"></i>' : "") + typ + '<i class="cb-tag">' + _cbEsc(c.tag) + '</i><b class="cb-nm">' + _cbEsc(c.name) + '</b>' + ico + '<span class="cb-fx">' + _cbEsc(c.fx) + '</span>' + (c.mods ? '<i class="cb-mods">+ ' + c.mods.map(_cbEsc).join(" + ") + '</i>' : "") + meta + '<span class="cb-st">' + _cbEsc(st) + '</span></div>';
 }
-// fills the screen: the enemy list and the band's columns, rebuilt when what they show has changed (a signature), the portraits drawn once a column
+// fills the screen: the band's columns, rebuilt when what they show has changed (a signature), the portraits drawn once a column
 function cardBattleScreen() {
     const E = _cbEls; if (!E || !E.scr) return;
-    const foes = _cb.foes.filter(a => a && !a.dead && a.health > 0), all = _cb.squad ? _cb.squad.slice() : _cbSquadNow(), cur = _cbCurrent(), T0 = _cb.turn, you = _cbYouIn() ? player : null;
+    const all = _cb.squad ? _cb.squad.slice() : _cbSquadNow(), cur = _cbCurrent(), T0 = _cb.turn, you = _cbYouIn() ? player : null;
     if (you && (_cbConduitIds().length || cardBattleDeckOn())) all.unshift(you); else if (you) all.push(you);   // (the Gunslinger has its turn after them, §2.66: its chip last, its cards in the pop-up at its turn; with the deck, YOU first: rule 13a)
     // (one at a time: the pop-up holds the follower whose turn it is; out of your turn it is away, still holding the last one, so it does not flicker)
     if (planOn() && !_cb.playing && _cb.popPick && all.indexOf(_cb.popPick) >= 0 && (_cb.popPick === you || _cbAlive(_cb.popPick))) E.popF = _cb.popPick; else if (cur) E.popF = cur;   // (THE PLANNED TURN: a tapped chip picks whose cards; else the next to order)
     const shown = E.popF && all.indexOf(E.popF) >= 0 ? E.popF : (all.find(_cbAlive) || null), squad = shown ? [shown] : [];
     const chips = '<div class="cb-chips">' + all.map(f => f === you ? '<i data-you="1" class="cb-chip ' + (_cbYouKind() === "serum" && !(_cbSerums() > 0) && !_cbConduitIds().length && !cardBattleDeckOn() ? "down" : _cb.youActed && T0 ? "done" : f === shown ? "now" : "next") + '">YOU</i>' : '<i data-i="' + (_cb.squad ? _cb.squad.indexOf(f) : all.indexOf(f)) + '" class="cb-chip ' + (!_cbAlive(f) ? "down" : _cb.charge.has(f) ? "charge" : planOn() && !_cb.playing && _cb.orders.some(o => o.f === f) && _cbSpent(f) ? "held" : _cbSpent(f) && T0 ? "done" : f === shown ? "now" : "next") + '">' + _cbEsc(typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "") + '</i>').join("") + '</div>';
-    const fh = foes.map(a => { const k = Math.max(0, Math.min(1, a.health / (a.maxHealth || 1))); return '<div class="cb-foe"><b>' + _cbEsc((typeof targetName === "function" ? targetName(a) : "ENEMY") + (a._cbBlock ? " \u00b7 BLOCKING" : "")) + '</b><span class="cb-hp">' + _cbHpShown(a.health) + "/" + Math.round(a.maxHealth || 0) + '</span><i class="cb-bar"><u style="width:' + Math.round(k * 100) + '%"></u></i></div>'; }).join("");
-    if (E.foes._h !== fh) { E.foes._h = fh; E.foes.innerHTML = fh; }
     const cols = squad.map(f => { if (f === you) {   // (the cube's own column: its bars as its health, its gun and its level, its two cards)
             const mx = typeof PLAYER_HITS === "number" ? PLAYER_HITS : 3, hp = Math.max(0, Math.min(mx, typeof health === "number" ? health : mx)), W = typeof weaponDef === "function" ? weaponDef() : null, col = typeof classColour === "function" ? classColour(playerClassKey) : "#ffb347";
             return { f, you: true, key: "you|" + (W ? W.id : ""), html: '<div class="cb-head"><canvas class="cb-pt" width="52" height="52"></canvas><div class="cb-hw"><b class="cb-name">YOU</b><i class="cb-sub">' + _cbEsc((typeof className === "function" ? className(playerClassKey) : "GAMBLER") + (W ? " · " + W.name + " LV " + (typeof weaponLevelOf === "function" ? weaponLevelOf(W.id) : 1) : _cbYouKind() === "serum" ? " · " + _cbSerums() + (_cbSerums() === 1 ? " SERUM" : " SERUMS") : "") + (typeof cubeOptionsWords === "function" ? cubeOptionsWords() : "")) + '</i><i class="cb-hbar"><u style="width:' + Math.round(hp / mx * 100) + '%"></u></i></div><span class="cb-hpn">' + hp + "/" + mx + '</span></div>' + (cardBattleDeckOn() ? _cbEnHandHTML(f) : "") + '<div class="cb-cards">' + cardBattleCards(f).map(_cbCardHTML).join("") + '</div>', col, down: false }; }
@@ -3638,7 +3638,7 @@ function cardBattleScreen() {
       const lesson = typeof circuitTutorialLessonHint === "function" ? circuitTutorialLessonHint() : "";   // (THE CIRCUIT'S TUTORIAL: the lesson's hint, the card the Crystal names, in the banner in your round: js/circuittutorial.js)
       const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : lesson && !_cb.playing ? "\u25c6 " + lesson : planOn() && !_cb.playing && E.popF && E.popF !== you && !_cbSpent(E.popF) && cardBattleChargedLine(E.popF) ? (typeof unitTypeLabel === "function" ? unitTypeLabel(E.popF) + " \u00b7 " : "") + cardBattleChargedLine(E.popF) : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cbSpent(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.kind === "conduit" && CARD_CONDUIT[T.id] ? CARD_CONDUIT[T.id].name : (T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && _cbMv(T.id) ? _cbMv(T.id).name : "BASIC ATTACK") + (T.focused ? " \u00b7 FOCUSED \u00d7" + T.focused : ""))) : T.run ? "RUNNING · " + nm(T.a) + "'S LAST HIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : T.who === "pick" ? "INSTINCT \u00b7 LEVEL " + _cb.inst.level + " \u00b7 CHOOSE" : "ENEMY TURN · " + nm(T.a) + mv;
       if (E.turn && E.turn._t !== txt) { E.turn._t = txt; E.turn.textContent = txt; if (E.turn.classList) E.turn.classList.toggle("yours", !!T && T.who === "you"); }
-      if (E.end) { const on = planOn() && !_cb.playing && !!T && T.who === "you"; if (E.end._on !== on) { E.end._on = on; E.end.style.display = on ? "block" : "none"; } }
+      if (E.end) { const on = planOn() && !_cb.playing && !!T && T.who === "you"; if (E.end._on !== on) { E.end._on = on; E.end.style.visibility = on ? "visible" : "hidden"; } }   // (away, its place kept: RUN over it does not move, game.html .cb-acts)
       if (E.inst) { const I = _cb.inst, on = instinctOn(), it = on && I.level >= INSTINCT.top ? "INSTINCT \u00b7 LV " + I.level + " \u00b7 TOP" + (CARD_BATTLE.noPoints ? "" : " \u00b7 " + (_cb.instAp > 0 ? "+1 ACTION THIS ROUND" : "+1 ACTION USED")) : on ? "INSTINCT \u00b7 LV " + I.level + " \u00b7 " + "\u25cf".repeat(Math.floor(I.ticks)) + (I.ticks % 1 ? "\u25d0" : "") + "\u25cb".repeat(Math.max(0, INSTINCT.perLevel - Math.ceil(I.ticks))) : ""; if (E.inst._t !== it) { E.inst._t = it; E.inst.textContent = it; } }
       if (E.res) { const R = cardBattleResonance(), rt = R ? "RESONANCE \u00b7 " + R.name + " \u00b7 " + R.line + " \u00b7 BOTH SIDES" : ""; if (E.res._t !== rt) { E.res._t = rt; E.res.innerHTML = R ? "<b>RESONANCE \u00b7 " + _cbEsc(R.name) + "</b><span>" + _cbEsc(R.line) + " \u00b7 BOTH SIDES</span>" : ""; } }   // (RESONANCE: the one on the field, while it lasts; its words in two lines, between the camera's buttons and the enemies)
       if (E.speed) { const on = !!_cb.playing && _cb.sqAll.length > 0, cur = _cb.slot;   // (BY SPEED: the round's order while it plays out, both sides mixed, the one acting lit; nothing of it while you plan)

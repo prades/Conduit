@@ -27,7 +27,8 @@ const CARD_FAN = {
     sink: 2,               // the middle card's foot this far below the screen's bottom (points): its name and words in sight
     pop: 70,               // shown anew: each card rises this many ms after the one before (game.html cfPop, 340 ms each)
     flipOff: [34, 14],     // THE SWITCH sits this far right and down of its place in the fan, apart from the cards it is not (points), in the screen's shadowed corner (game.html .cf-shade)
-    left: 300, right: 30,  // the room the fan leaves at the left (the squad's chips, and RESET's icon at their right side: 262 before it) and the right (points)
+    left: 300, right: 226, // the room the fan leaves at the left (the squad's chips, and RESET's icon at their right side: 262 before it) and the right (points): BATTLE LOG, RUN and END TURN's column
+                           // in the bottom right corner (188 wide, 12 from the edge: game.html .cb-acts) and a gap; 30 before build 2026-11-17ku, when they stood at the top right
     tap: 8,                // a touch that moves less than this (points) is a tap: the card rises and stays up
     peek: 46               // A CARD DRAGGED (the owner, 2026-12-13: "Cards drop while dragging"): the hand slides down, this much of each card's top left in sight at the bottom (points); let go
                            // there, or on the squad's plates, as before over the hand. A MODIFY card's attack cards stay up, to be let go on. The agent's size, provisional
@@ -225,7 +226,7 @@ function _cfLayout() {
     const D = cardFanLow();
     cs.forEach((c, i) => {
         const low = !!D && !_cfKeep(c, D), t = pos[i] - last / 2, up = !low && !!_cf.up && c._cfKey === _cf.up, s = up ? sc * F.up : sc;
-        const fo = c._cfKey === "flip" ? F.flipOff : null, mx = fo ? Math.min(cx + t * span + fo[0], W - F.w * s / 2 - 12) : cx + t * span;   // (THE SWITCH a little apart, upright at the middle card's height, kept on the screen)
+        const fo = c._cfKey === "flip" ? F.flipOff : null, mx = fo ? Math.min(cx + t * span + fo[0], W - F.right - F.w * s / 2 + 18) : cx + t * span;   // (THE SWITCH a little apart, upright at the middle card's height, kept on the screen, clear of the corner's buttons)
         const foot = low ? H - F.peek + F.h * s : up ? H - F.raise : fo ? H + F.sink : H + F.sink + t * t * F.drop * k * k, rot = up || fo || low ? 0 : t * F.tilt * k;   // (down: upright, its top F.peek above the bottom)
         c.style.transform = "translate(" + Math.round(mx - F.w / 2) + "px," + Math.round(foot - F.h + (fo ? fo[1] : 0)) + "px) rotate(" + rot.toFixed(2) + "deg) scale(" + s.toFixed(3) + ")";
         c.style.zIndex = String(up ? 60 : 10 + i); if (c.classList) c.classList.toggle("cf-up", up);
