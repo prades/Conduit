@@ -80,6 +80,7 @@ function facilitySaveCollect() {
         climbs: typeof techClimbsSnapshot === "function" ? techClimbsSnapshot() : [],       // REEF's climbs standing, each with its coral crab (js/techabilities.js; a game saved before has none)
         reefTip: typeof techReefTipSeen !== "undefined" && techReefTipSeen ? 1 : 0,          // REEF's tip has been shown (js/techabilities.js: once a game; a game saved before shows it once)
         rubble: typeof techRubbleSnapshot === "function" ? techRubbleSnapshot() : {},
+        had: typeof elementsHad !== "undefined" ? [...elementsHad] : [],   // the elements the game has given you (Brak's GROUND egg: js/config.js elementsHad; a game saved before has none)
         caches: typeof groundCachesSnapshot === "function" ? groundCachesSnapshot() : undefined,   // the buried spots DUST FEELER has dug up, once only (js/groundmoves.js; a game saved before has none dug)
         chests: typeof chestsSnapshot === "function" ? chestsSnapshot() : [],          // the chests opened (js/chests.js)           // the hits the rubble has taken from a Thermite Drill (drilled through: a hole, for good)
         blight: typeof techBlightSnapshot === "function" ? techBlightSnapshot() : null,          // the play clock, and the Blight Spider's pools on it
@@ -135,6 +136,7 @@ function facilitySaveApply(d) {
     // the supply cases: a class's own are there once the class is, and the ones that were taken are gone
     for (const p of (F.pickups || [])) if (p.class && classSeen.has(p.class) && !_fp.items.some(i => i.fp === "pickup" && i.id === p.id)) _fp.items.push(_fpPickupItem(p));   // (every class you have been: its cases came then)
     if (typeof techRubbleApply === "function") techRubbleApply(d.rubble);
+    if (typeof elementHadAdd === "function") { elementsHad = new Set(); for (const id of (Array.isArray(d.had) ? d.had : [])) elementHadAdd(id); }   // the elements had (js/config.js; a bad entry dropped)
     if (typeof groundCachesApply === "function") groundCachesApply(d.caches);   // the buried spots dug up (js/groundmoves.js)
     if (typeof chestsApply === "function") chestsApply(d.chests);   // the chests opened (a game saved before has none)   // the rubble (drilled through: its hole, and its rocks, which `taken` puts away next if they were picked up)
     const taken = new Set(d.taken || []); for (const it of _fp.items) if (it.fp === "pickup" && taken.has(it.id)) it.taken = true;

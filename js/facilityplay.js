@@ -505,6 +505,7 @@ function facilityResetState() {
     if (typeof activeFireEruption !== "undefined") activeFireEruption = null;
     if (typeof fireBombs !== "undefined") { fireBombs = []; fireTiles = new Map(); }
     if (typeof hazardsReset === "function") hazardsReset();   // the hazard containers' fuses, comebacks, acid pools and blasts (js/hazards.js)
+    if (typeof elementsHad !== "undefined") elementsHad = new Set();   // no element given yet (Brak's GROUND egg: js/config.js)
     if (typeof groundCachesReset === "function") groundCachesReset();   // every buried spot full (a save keeps the dug ones: js/groundmoves.js)
     if (typeof chestsReset === "function") chestsReset();   // every chest shut and full (a save keeps the opened ones: js/chests.js)
     frame = 0; shake = 0; shardCount = STARTING_SHARDS; unlockedElements = new Set(elementsFound()); lifetimeKills = 0;

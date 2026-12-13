@@ -287,6 +287,33 @@ function groundUltFire(f, S) {
     if (typeof _ultSay === "function") _ultSay(f, "SINKHOLE", GROUND_MOVES.col.dust);
     return true;
 }
+// SINKHOLE ON YOUR SIDE (GROUND's stage 5, docs/GROUND-LINE.md §5.9: a Circuit robot's DUSTJAW, Brak's, js/circuitcards.js; the owner, 2026-12-13: "GROUND robot: quake", slow them all first, then
+// sink them while they're bunched up). Its hole by the same rules as yours: one of your followers within GROUND_MOVES.sink.reach hexes of it, and every one of yours on the hexes touching that one's;
+// each hurt as Earthquake and ROOTED a turn (every time). THE AGENT'S, PROVISIONAL: the hole picked is the one holding most of yours (a tie: more of them slowed, then less health between them), and
+// only when it holds at least `min` of them (2), or all of yours where you have fewer.
+function groundFoeSinkAim(f, min) {
+    if (!f || typeof _cb === "undefined" || typeof _cbSquad !== "function" || typeof cardHexDisc !== "function") return null;
+    const C = GROUND_MOVES.sink, A = _csSq(f), mine = _cbSquad().filter(g => g && !g.dead && g.health > 0 && g.isFollower); let best = null;
+    for (const g of mine) {
+        const c = _csSq(g); if (Math.hypot(c[0] - A[0], c[1] - A[1]) > C.reach + 0.05) continue;
+        const hexes = cardHexDisc(c[0], c[1], C.r), keys = new Set(hexes.map(h => cardHexKey(h[0], h[1])));
+        const hit = mine.filter(q => { const s = _csSq(q); return keys.has(cardHexKey(s[0], s[1])); }), slowed = hit.filter(q => q.slowed > 0).length, hp = hit.reduce((n, q) => n + q.health, 0);
+        if (!best || hit.length > best.hit.length || (hit.length === best.hit.length && (slowed > best.slowed || (slowed === best.slowed && hp < best.hp)))) best = { at: c, hexes, hit, slowed, hp };
+    }
+    return best && best.hit.length >= Math.min(min || 2, mine.length) ? best : null;
+}
+function groundFoeSinkhole(f, min) {
+    const B = groundFoeSinkAim(f, min); if (!B || typeof applyDamage !== "function") return false;
+    const C = GROUND_MOVES.sink, amt = (f.power || 10) * C.mult, held = [];
+    for (const g of B.hit) {
+        applyDamage(g, amt, f, f.element || "ground", false, false, DMG_HIT_SINKHOLE);
+        if (g.dead || !(g.health > 0)) continue;
+        if (typeof techSecondRootMine === "function" && techSecondRootMine(g)) { held.push(g); _gmWord(g, "ROOTED", _gmRootCol()); if (typeof _cbLogAdd === "function") _cbLogAdd(_cbLogName(g) + " · ROOTED", "foe"); }
+    }
+    _gmPit(f, B.at[0], B.at[1], B.hexes.map(c => [c[0], c[1]]), held, 0, C.under);
+    if (typeof _ultSay === "function") _ultSay(f, "SINKHOLE", GROUND_MOVES.col.dust);
+    return true;
+}
 // FORT in a card battle: a wall of the Technicians' kind on its hexes (js/techsecond.js, GLACIER WALL's: _cbGrid's taken hexes, techSecondBlocks, techSecondWallBite), in GROUND's colours, for
 // GROUND_MOVES.fort.turns turns, each hex GROUND_MOVES.fort.hp health
 function _gmFortFire(f, S) {

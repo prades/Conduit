@@ -204,6 +204,8 @@ function techSecondClear() {
 function techSecondRooted(a) { return !!a && !!a._tsRoot; }
 // ROOTED put on an enemy of the battle by another line's move (js/groundmoves.js: DUSTJAW's SINKHOLE): the state alone, none of TAPROOT's own look; true when it is rooted now
 function techSecondRoot(t) { if (!_tsFoe(t)) return false; t._tsRoot = true; _ts.rooted.add(t); return true; }
+// ROOTED put on one of YOUR followers by a robot's form (js/groundmoves.js groundFoeSinkhole: Brak's DUSTJAW, GROUND's stage 5): the same state, let go of through its next turn as any (js/cardbattle.js _cbStatusTick)
+function techSecondRootMine(g) { if (!_tsMine(g)) return false; g._tsRoot = true; _ts.rooted.add(g); return true; }
 function techSecondUnroot(list) { let n = 0; for (const a of list) if (a && a._tsRoot) { a._tsRoot = false; _ts.rooted.delete(a); n++; } if (n) _tsFxSync(); }
 // ITS PACE (js/cardbattle.js _cbTiles): rooted, none; in a PHASE FIELD, 1; by an ION ORB this round, a hex more
 function techSecondTiles(u, n) {
