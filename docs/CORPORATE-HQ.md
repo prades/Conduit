@@ -38,3 +38,10 @@ Concept pictures made from the game itself: the players' game (`game.html?engine
 
 - **In the plaza drafts** the arena's rock walls are drawn as the building's walls, and everything of the arena (the truck, the tanks, the floodlights, the barriers, the flasks, the rubble, the floor's marks) is left out, as are the catwalks and the spur. Its doorways are where they are today (the steps up to the Main Hallway, the Cold Storage door, the way down to the Underground, the Armory): how they should look and connect is open (§3).
 - **For the owner to choose:** gallery A or B (or a mix); the plaza A or B; the floor's colours (near-white, light-wood base band) and whether the floor becomes light wood anywhere; the statues' material (bronze here) and which followers; what the screens show; the logo wall's places (the shop, the plaza front); whether the catwalks go with the arena; the Lounge (untouched here).
+
+## 5. The owner on the drafts (2026-12-13, question boxes)
+- **The floor's look: "Yes, as drafted"**: near-white floor, a light-wood band at the base of the walls; the vending machines, coolers, bins and pot plants taken out. **Approved.**
+- **The Card Shop: "Approve"**: its shelves kept; the islands, boxes and cut-outs taken out; a logo wall, two statues on plinths, three glass display tables, a screen stand. **Approved.**
+- **The Main Hallway gallery: neither take.** "Think larger displays… look at actual campuses and take real notes."
+- **The plaza garden: neither layout.** "Taller features, I should feel small, and no I don't like either. Look at real campus."
+- So round 2 of the gallery and the plaza starts from notes on real headquarters and campuses (§6), with larger displays and tall features at the player's scale.
