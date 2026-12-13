@@ -512,6 +512,8 @@ The owner's answers (§3.5): a player first gets GROUND by **beating its robot**
 - **GROUND found by play** (`js/config.js` `hadFound`, `elementCardsFound`): once a save has had GROUND (the egg, or any GROUND follower of yours not the test chamber's), packs and the card shop deal GROUND's energy card and RUBBLE GUARD in that save. GROUND stays `unfound` for everything else: no recruit, creature or random egg is GROUND (not asked).
 - **Not in it:** a GROUND tactic card (UPHEAVAL, TREMOR STEP: `CARD-SET-3-VETTING.md`); the index page's "ground (not yet)"; Brak's own body (it is a Carrier); its battle on the old floor (the Circuit is the hexagon floor's).
 
+**Picture from the game** (the 3D view with card battles): `../design/evolutions/ground/stage5-brak.jpg`, Brak in the Southwest Storage with its hello and its card, and its DUSTJAW's SINKHOLE on two of your followers in a battle (both ROOTED, 21 to 14 health).
+
 **Tests:** `tests/circuit.js` (BRAK: its room, by the spot, its forms and level, colour, lines, its card, the egg once, GROUND then in packs and the shop, RUBBLE GUARD, saved; the three robots strolling); `tests/cardbattle.js` (QUAKE: the prey not slowed, PIERCE first, DUSTJAW saving and taking the leftover energy, SINKHOLE planned and paid, both hurt and ROOTED with no MOVE, the pit; none in reach, none); `tests/wards.js`, `tests/healbay.js` (three robots).
 
 ## 6. Open questions (the owner's)
