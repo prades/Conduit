@@ -93,6 +93,7 @@ function facilitySaveCollect() {
         crystal: crystal.health, at: (function () { const b = typeof battleStageSaveAt === "function" ? battleStageSaveAt() : null, x = b ? b[0] : player.x, y = b ? b[1] : player.y; return [Math.round(x * 100) / 100, Math.round(y * 100) / 100]; })(),   // (on THE BATTLE STAGE: where you stood, js/battlestage.js)
         moved: typeof fluxSnapshot === "function" ? fluxSnapshot() : undefined,         // the objects a flux technician's FLUX MOVE has moved: each one's place and turn (js/fluxmove.js)
         ctut: typeof circuitTutorialSave === "function" ? circuitTutorialSave() : undefined,   // THE CIRCUIT'S TUTORIAL on the hexagon floor: its beat and who picked you (js/circuittutorial.js; a game saved without it has it passed)
+        cegg: typeof circuitEggSave === "function" ? circuitEggSave() : undefined,   // THE CIRCUIT: the Carrier whose egg waits for your choice of class (js/circuit.js circuitEggWon; a game saved before has none waiting)
     };
 }
 function facilitySaveWrite() {

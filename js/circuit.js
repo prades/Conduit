@@ -18,6 +18,8 @@
 //   EGGS (the owner, 2026-12-06: "the carriers [...] have only egg followers"; FACILITY-CIRCUIT.md §0): in the Circuit's tutorial a Carrier sends out eggs (circuitRivalEgg), as many and at the
 //                           level the tutorial asks (circuitLineup, js/circuittutorial.js circuitTutorialLineup); one may be evolved mid-fight by an energy card it plays (circuitRivalEvolve,
 //                           paid in js/circuitcards.js); beaten in its match, it gives you one of its eggs (circuitTutorialRobotLost) and waits for your choice (circuitTutorialHoldsRobot).
+//   A WIN'S EGG (the owner, 2026-12-13: "the carriers need to reward followers"; "Followers, under 3", "All Carriers", "Your squad's average"): outside the tutorial, any Carrier beaten while you
+//                           own fewer than three followers gives you one of its eggs, your choice of class, at your followers' average level (circuitEggWon); it waits for your choice.
 // Every number, place, form and level here is the agent's, provisional.
 
 const CIRCUIT = {
@@ -53,9 +55,12 @@ const CIRCUIT = {
     // open floor round it, a robot says so and leads the way to the nearest spot that has, and the battle starts there; after it, it walks back. The agent's numbers, provisional
     fightRoom: 3.5, leadPace: 0.05,
     reward: { pack: "pack1" },   // a first win's booster pack (opened free)
+    // A WIN'S EGG (the owner, 2026-12-13: "Followers, under 3", "All Carriers"; circuitEggWon below): given while you own fewer than `under` followers; its class your choice of `classes`; `line` a
+    // Carrier's words with its box when the tutorial has none for it (the agent's, PROVISIONAL)
+    egg: { under: 3, classes: ["brawler", "sniper", "camper"], line: "One of my eggs is yours. Pick its class." },
     base: null,             // its forms' base stats: the catalog's and the balance page's when present (js/showcase.js SHOWCASE.base)
 };
-const _ci = { robots: [], placed: false, active: null, prompt: null, el: null };
+const _ci = { robots: [], placed: false, active: null, prompt: null, el: null, egg: null, hops: [] };
 function circuitOn() { return typeof HEX_FLOOR_ON !== "undefined" && !!HEX_FLOOR_ON && typeof facilityPlay !== "undefined" && !!facilityPlay; }
 function circuitRobots() { return _ci.robots; }
 function circuitActive() { return !!_ci.active; }   // (a challenge under way: its forms popping out or its battle on)
@@ -213,6 +218,7 @@ function circuitTick() {
     if (!_ci.placed && _fp && _fp.F) circuitPlace(_fp.F);
     for (const q of _ci.robots) { _ciStroll(q); _ciGlide(q); }
     if (!_ci.active) for (const q of _ci.robots) { const near = Math.hypot(player.x - q.x, player.y - q.y) <= CIRCUIT.reach; if (near && !q.greeted) { q.greeted = true; _ciTalk(q, "hello"); } }   // (walked up to: its hello, once a visit)
+    _ciEggTick();   // (A WIN'S EGG: its box near the Carrier, its hop to you)
     const A = _ci.active; if (!A) return;
     const r = A.r, f0 = _ciF();
     if (!A.battle) {   // the forms popping out, then the battle
@@ -232,7 +238,8 @@ function circuitTick() {
         const first = !r.beaten; r.beaten = true; r.wins++; r.forms = []; r.full = 0; _ci.active = null; r.goal = null;
         _ciSay(r, first ? r.def.name + " BEATEN" : "BEATEN AGAIN"); _ciTalk(r, "lose");
         if (first) circuitReward(r);
-        if (typeof circuitTutorialRobotLost === "function") circuitTutorialRobotLost(r, A.lineup || null);   // (THE CIRCUIT'S TUTORIAL: a Carrier beaten in its match gives you one of its eggs, js/circuittutorial.js)
+        const tut = typeof circuitTutorialRobotLost === "function" && circuitTutorialRobotLost(r, A.lineup || null);   // (THE CIRCUIT'S TUTORIAL: a Carrier beaten in its match gives you one of its eggs, js/circuittutorial.js)
+        if (!tut) circuitEggWon(r, A.lineup || null);   // (outside it: one of its eggs while you have fewer than three followers, the owner, 2026-12-13)
         return;
     }
     if (!on && f0 - A.started > 30) { const beat = typeof partyMembers === "function" && !partyMembers().some(f => f && !f.dead && f.health > 0) || (typeof player !== "undefined" && player && player.dead);   // (your squad all down: it won; else you ran)
@@ -259,7 +266,7 @@ function _ciBehind(r) {
 function _ciStroll(r) {
     const S = CIRCUIT.stroll, f0 = _ciF();
     if (!r.zone || r.goal || _ci.active || r.walk || r.lead || f0 < r.rest) return;
-    if (typeof circuitTutorialHoldsRobot === "function" && circuitTutorialHoldsRobot(r)) return;   // (its egg waits for you: it stays)
+    if (_ciHeld(r)) return;   // (its egg waits for you: it stays)
     if (typeof player !== "undefined" && player && Math.hypot(player.x - r.x, player.y - r.y) <= S.stopNear) return;   // (you are near: it stays for you)
     const cs = _ciCells(r.zone);
     const ok = cs.filter(c => { const d = Math.hypot(c[0] - r.x, c[1] - r.y); return d >= S.near && d <= S.far && _ciClear(c[0], c[1]) && _ciOpen(c[0], c[1], _ciSettle(r.zone)) && (typeof facilitySolidAt !== "function" || !facilitySolidAt(c[0], c[1], _fp.F)) && !_ci.robots.some(q => q !== r && Math.hypot(q.homeX - c[0], q.homeY - c[1]) < 3) && !circuitOnBay(c[0], c[1]) && !(typeof cardHex === "function" && circuitOnBay(...cardHex(c[0], c[1]))); });   // (never THE HEALING BAY)
@@ -271,7 +278,7 @@ function _ciStroll(r) {
     r.walk = { pts: way, i: 0 };
 }
 function _ciGlide(r) {
-    if (!_ci.active && typeof circuitTutorialHoldsRobot === "function" && circuitTutorialHoldsRobot(r) && !circuitOnBay(r.x, r.y)) { r.walk = null; r.goal = null; if (typeof player !== "undefined" && player) r.dir = Math.atan2(player.y - r.y, player.x - r.x); return; }   // (THE CIRCUIT'S TUTORIAL: a Carrier whose egg waits for you stays where it is, so you can come back to it)
+    if (!_ci.active && _ciHeld(r) && !circuitOnBay(r.x, r.y)) { r.walk = null; r.goal = null; if (typeof player !== "undefined" && player) r.dir = Math.atan2(player.y - r.y, player.x - r.x); return; }   // (THE CIRCUIT'S TUTORIAL: a Carrier whose egg waits for you stays where it is, so you can come back to it)
     if (r.walk && !r.goal) {   // STROLLING: along its waypoints; it stops while you are near; at the end the spot is its own (its home, where a battle sends it back). LEADING the way out: on, faster, and the challenge at the end
         if (r.lead) { const p = r.walk.pts[r.walk.i], dx = p[0] - r.x, dy = p[1] - r.y, d = Math.hypot(dx, dy), step = CIRCUIT.leadPace;
             if (d <= step) { r.x = p[0]; r.y = p[1]; if (++r.walk.i >= r.walk.pts.length) { r.walk = null; r.lead = false; if (typeof player !== "undefined" && player) r.dir = Math.atan2(player.y - r.y, player.x - r.x); circuitChallenge(r.id, true); } return; }
@@ -304,6 +311,82 @@ function circuitWardPrize(r) {
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y + 0.6, text: "AND " + c.name + "!", color: circuitColour(r.def.style), life: 130, vy: -0.03 });
     return id;
 }
+// ── THE CARRIERS REWARD FOLLOWERS (the owner, 2026-12-13: "It looks good, the carriers need to reward followers"; asked: "Followers, under 3", "All Carriers", "Your squad's average";
+// FACILITY-CIRCUIT.md §0 and §4) ──
+// Beaten outside the Circuit's tutorial while you have fewer than CIRCUIT.egg.under followers, any Carrier gives you one of its eggs: your choice of class (the tutorial's box: BRAWLER, MAGE,
+// TECHNICIAN), an egg of its element, unevolved, at your followers' average level, rounded. With that many or more, no egg: the win pays as before (the first win's pack and ward stay as they are).
+// It waits where it stands while the egg waits (never on the healing bay: _ciHeld); its box closes when you walk away and comes back when you return; the egg waiting is saved (circuitEggSave).
+// Inside the tutorial its own eggs come after battles 1 and 2 (js/circuittutorial.js): while it runs, none here.
+// THE AGENT'S, PROVISIONAL: what counts as a follower (every one you own: the roster, the fallen waiting to come back among them; not only the squad); the rounding (half up: Math.round); none while
+// the tutorial runs, whichever Carrier is beaten; the average taken when the box is shown and the egg made; with no follower at all, the Carrier's own level; the line in its box (a Carrier's
+// approved tutorial line, CIRCUIT_TUTORIAL.lines.gift, else CIRCUIT.egg.line); one egg waiting at a time (a second Carrier beaten meanwhile gives none); the quest box's words.
+// every follower you own (the roster as the save keeps it, js/facilitysave.js followerRosterSnapshot): its level
+function circuitRosterLevels() {
+    const out = [], live = typeof followers !== "undefined" ? followers : [], mine = a => a && !a.dead && !a.sacrificed && a.isFollower && a.team === "green" && !a.isRival && !a._ctShow;
+    for (const a of live) if (mine(a)) out.push(a.level || 1);
+    if (typeof actors !== "undefined") for (const a of actors) if (mine(a) && a.returningToCrystal && live.indexOf(a) < 0) out.push(a.level || 1);
+    if (typeof respawnQueue !== "undefined") for (const e of respawnQueue) if (e && !e.sacrificed) out.push(e.level || 1);
+    return out;
+}
+function circuitEggLevel(r) { const L = circuitRosterLevels(); if (!L.length) return Math.max(1, (r && r.def && r.def.level) || 1); return Math.max(1, Math.round(L.reduce((s, v) => s + v, 0) / L.length)); }
+// would a win over `r` give an egg now? (U: the lineup it sends out; one the tutorial asked for gives the tutorial's egg, not this)
+function circuitEggDue(r, U) {
+    if (!r || !r.def || !circuitOn() || (U && U.tut) || _ci.egg) return false;
+    if (typeof circuitTutorialOn === "function" && circuitTutorialOn()) return false;
+    return circuitRosterLevels().length < CIRCUIT.egg.under;
+}
+function circuitEggPending() { return _ci.egg ? _ci.egg.robot : null; }
+function _ciEggRobot() { return _ci.egg ? _ci.robots.find(q => q.id === _ci.egg.robot) || null : null; }
+// a robot waits where it is: its egg waits for you (here, or in the tutorial)
+function _ciHeld(r) { return !!r && ((_ci.egg && _ci.egg.robot === r.id) || (typeof circuitTutorialHoldsRobot === "function" && circuitTutorialHoldsRobot(r))); }
+// a win (circuitTick): the egg offered when it is due. True when it was
+function circuitEggWon(r, U) { if (!circuitEggDue(r, U)) return false; _ci.egg = { robot: r.id, away: undefined }; if (typeof facilitySaveWrite === "function") facilitySaveWrite(); return true; }
+function _ciEggLine() {
+    const r = _ciEggRobot(); if (!r || typeof dialogueSay !== "function") return;
+    const el = r.def.style, lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(), lv = circuitEggLevel(r), G = typeof CIRCUIT_TUTORIAL !== "undefined" && CIRCUIT_TUTORIAL.lines && CIRCUIT_TUTORIAL.lines.gift;
+    dialogueSay(circuitSpeaker(r), (G && G[r.id]) || CIRCUIT.egg.line, { key: "circuit:egg:" + r.id, group: "circuit:egg", hold: true,
+        choices: CIRCUIT.egg.classes.map(role => ({ label: typeof roleLabel === "function" ? roleLabel(role) : role, sub: "◆ " + lab + " EGG · LV " + lv, col: r.col, fn: () => circuitEggChoose(role) })) });
+}
+// THE EGG CHOSEN: made as the tutorial's is (js/helpers.js spawnFollowerAtCrystal, of the Carrier's element and your class), levelled to your followers' average; it hops from the Carrier to you
+function circuitEggChoose(role) {
+    const r = _ciEggRobot(); if (!r || CIRCUIT.egg.classes.indexOf(role) < 0 || typeof spawnFollowerAtCrystal !== "function") return null;
+    const el = r.def.style, lv = circuitEggLevel(r), a = spawnFollowerAtCrystal(el, role); if (!a) return null;
+    a.level = lv; if (typeof xpForLevel === "function") a.xp = xpForLevel(lv); if (typeof _applyFollowerLevel === "function") _applyFollowerLevel(a, true); a.health = a.maxHealth;
+    a.x = a.targetX = r.x; a.y = a.targetY = r.y; a._fpPath = null; a.stance = "follow";
+    if (typeof _ctFly === "function" && typeof player !== "undefined" && player) {
+        const C = CIRCUIT_TUTORIAL, dx = player.x - r.x, dy = player.y - r.y, d = Math.hypot(dx, dy), land = d > 1e-6 && typeof _ctStand === "function" ? _ctStand(player.x - dx / d * C.near, player.y - dy / d * C.near) : [r.x, r.y];
+        a._ctHop = true; _ci.hops = (_ci.hops || []).concat([a]); _ctFly(a, land[0], land[1], C.hop + 10, C.peak * 1.4);   // (js/npc.js moves it by its hop alone: circuitTutorialHolds)
+    }
+    if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y, text: "◆ " + (typeof energyLabel === "function" ? energyLabel(el) : el) + " " + (typeof roleLabel === "function" ? roleLabel(role) : role) + " EGG · LV " + lv, color: r.col, size: 14, life: 120, vy: -0.03 });
+    if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: r.x, y: r.y, radius: 0.9, color: r.col, life: 30 });
+    _ci.egg = null; if (typeof dialogueDismiss === "function") dialogueDismiss("circuit:egg");
+    if (typeof facilitySaveWrite === "function") facilitySaveWrite();
+    return a;
+}
+// each frame (circuitTick): the eggs on their hop land; the box closes when you walk away from the Carrier and comes back when you return (the tutorial's distances: CIRCUIT_TUTORIAL.talk)
+function _ciEggTick() {
+    if (_ci.hops && _ci.hops.length) for (const a of _ci.hops.slice()) { if (a._flight && typeof _ctStep === "function") _ctStep(a); if (!a._flight || a.dead) { delete a._ctHop; _ci.hops.splice(_ci.hops.indexOf(a), 1); } }
+    const E = _ci.egg; if (!E) return;
+    const r = _ciEggRobot(); if (!r) { _ci.egg = null; return; }
+    if (_ci.active || (typeof cardBattleActive === "function" && cardBattleActive()) || typeof player === "undefined" || !player) return;
+    const T = typeof CIRCUIT_TUTORIAL !== "undefined" ? CIRCUIT_TUTORIAL : { talk: 7, talkBack: 0.6 }, d = Math.hypot(player.x - r.x, player.y - r.y), away = d > (E.away ? T.talk - T.talkBack : T.talk);
+    if (away !== E.away) { E.away = away; if (away) { if (typeof dialogueDismiss === "function") dialogueDismiss("circuit:egg"); } else _ciEggLine(); }
+}
+// THE QUEST BOX (js/tutorial.js objectiveCurrent, after the tutorial's): the egg waiting
+function circuitEggObjective() {
+    const r = _ciEggRobot(); if (!r) return null;
+    const lab = typeof energyLabel === "function" ? energyLabel(r.def.style) : String(r.def.style).toUpperCase();
+    if (_ci.egg.away !== false) return { key: "ci:egg:" + r.id + ":talk", title: "THE CIRCUIT · AN EGG FOR YOU", body: "GO TALK TO THE " + r.def.name + ": IT HAS AN EGG FOR YOU.", hint: "IT WAITS WHERE YOU BEAT IT.", col: r.col };
+    return { key: "ci:egg:" + r.id, title: "THE CIRCUIT · AN EGG FOR YOU", body: "CHOOSE YOUR " + lab + " EGG'S CLASS.", hint: "TAP BRAWLER, MAGE OR TECHNICIAN.", col: r.col };
+}
+// THE SAVE (js/facilitysave.js `cegg`): the Carrier whose egg waits; put back after the robots are placed (js/facilityplay.js). A Carrier the game no longer has: nothing waits
+function circuitEggSave() { return _ci.egg ? { robot: _ci.egg.robot } : undefined; }
+function circuitEggApply(d) {
+    _ci.egg = null; if (!d || typeof d !== "object" || typeof d.robot !== "string") return false;
+    if (!_ci.robots.some(q => q.id === d.robot)) return false;
+    _ci.egg = { robot: d.robot, away: undefined }; return true;
+}
+
 // ── R3 · A ROBOT'S FORM FIGHTS BACK (the owner, 2026-12-04: "Real forms, properly"; "Next step") ──
 // Its turn in a card battle is an enemy's turn (js/cardbattle.js _cbNextFoe): the battle picks whom it goes for (the one in front of it, as for any creature), walks it into reach if it must,
 // and takes its turn away when a status holds it. In its turn it does what that form does every day, its own code under the robots' side (js/npc.js updateRTSNPC calls this inside sideAct("red")):
@@ -344,7 +427,7 @@ function circuitPrompt(r) {
     _ci.prompt = r || null;
     if (!r) { _ci.el.classList.remove("open"); return true; }
     const U = circuitLineup(r), n = U.forms.length, names = U.forms.map(id => { const d = EVOLUTIONS[id]; return d ? (U.eggs ? (typeof energyLabel === "function" ? energyLabel(d.element) : String(d.element).toUpperCase()) + " " + (typeof roleLabel === "function" ? roleLabel(d.role) : d.role) + " EGG" : d.name) : String(id).toUpperCase(); });   /* (an egg: its element and class; js/circuittutorial.js) */
-    const prize = U.tut ? " · A WIN: ONE OF ITS EGGS" + (r.beaten ? "" : " AND A BOOSTER PACK") : r.beaten ? "" : " · A WIN: A BOOSTER PACK";
+    const egg = U.tut || circuitEggDue(r, U), prize = egg ? " · A WIN: ONE OF ITS EGGS" + (r.beaten ? "" : " AND A BOOSTER PACK") : r.beaten ? "" : " · A WIN: A BOOSTER PACK";   /* (outside the tutorial: an egg while you have fewer than three followers) */
     if (_ci.el.style && typeof _ci.el.style.setProperty === "function") _ci.el.style.setProperty("--ci", r.col);
     _ci.el.innerHTML = "<h3>" + r.def.name + (r.beaten ? " · BEATEN" : "") + "</h3><p>SENDS OUT " + n + (U.eggs ? (n === 1 ? " EGG" : " EGGS") : (n === 1 ? " FORM" : " FORMS")) + " AT LEVEL " + U.level + ": " + names.join(", ") + prize + (typeof marketLine === "function" ? " · " + marketLine(marketRobotKey(r.id)) : "") + "</p>" +   /* (THE CARD MARKET: its rating and record, js/cardmarket.js) */
         '<button class="go" data-act="go" data-id="' + r.id + '">CHALLENGE</button><button data-act="no">NOT NOW</button>';
