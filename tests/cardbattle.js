@@ -665,14 +665,55 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
                 fillText(s, x, y){ texts.push({ s, M }); }, measureText(s){ return { width: String(s).length * 7 }; }, drawImage(){} };
             ctx = fake; const V = { screenNow: (x, y, h) => [x * 40 - y * 40, (x + y) * 20 - (h || 0)], top: () => 20 };   /* (a 2:1 floor, as the 2D's, seen from the camera) */
             const a = { x: 25, y: 10, health: 30, maxHealth: 60, level: 7, element: 'fire' };
-            try { _cbGroundBar(V, a); } finally { ctx = saved; }
+            const look0 = CARD_BATTLE.look; CARD_BATTLE.look = 'floor';   /* (the players' look till build 2026-11-17ks; still a body's the 3D view has no pin for) */
+            try { _cbGroundBar(V, a); } finally { ctx = saved; CARD_BATTLE.look = look0; }
             const bar = rects.filter(q => q.style === '#e8443a'), back = rects.find(q => String(q.style).indexOf('rgba(5,7,14') === 0), feet = V.screenNow(a.x, a.y, 0);
-            return { look: CARD_BATTLE.look, half: bar.length && back ? +(bar[0].w / (back.w - 4)).toFixed(2) : null, lv: texts.map(t => t.s), ahead: mats.length ? mats[mats.length - 1][5] > feet[1] : null,
+            return { look: look0, half: bar.length && back ? +(bar[0].w / (back.w - 4)).toFixed(2) : null, lv: texts.map(t => t.s), ahead: mats.length ? mats[mats.length - 1][5] > feet[1] : null,
                 flat: mats.length ? +(mats[mats.length - 1][1] / mats[mats.length - 1][0]).toFixed(2) : null }; })()`);
-        same(r.look, 'floor', 'the players\' look'); same(r.half, 0.5, 'half its health, half the bar'); same(r.lv.join(), 'LV7', 'its level at the bar\'s end'); same(r.ahead, true, 'on the floor in front of it (nearer the camera)');
+        same(r.look, 'pin', 'the players\' look since build 2026-11-17ks: the name and health on a pin (its own check); this one the way back'); same(r.half, 0.5, 'half its health, half the bar'); same(r.lv.join(), 'LV7', 'its level at the bar\'s end'); same(r.ahead, true, 'on the floor in front of it (nearer the camera)');
         same(r.flat, -0.5, 'lying on the floor, running up and to the right as the 2D\'s');
-        same(/function _cbGroundBar\(V, a\) \{\n    if \(CARD_BATTLE\.look !== "callout"\) \{ _cbFloorBar\(V, a\); return; \}/.test(rd('js/cardbattle.js')), true, 'the floor bar in the callout\'s place');
+        same(/function _cbGroundBar\(V, a\) \{\n    if \(CARD_BATTLE\.look === "pin" && _cbPin\.has\(a\)\) \{ _cbPinQ\.push\(a\); return; \}.*\n    if \(CARD_BATTLE\.look !== "callout"\) \{ _cbFloorBar\(V, a\); return; \}/.test(rd('js/cardbattle.js')), true, 'the floor bar in the callout\'s place, the pinned label before it');
         same(/battleFloorBar\(a, f, 0, \(\) =>/.test(rd('js/battleview.js')), true, 'the 2D\'s own bar drawn by the same hand (js/battleview.js battleFloorBar)');
+    });
+    check('AN ENEMY\'S NAME AND HEALTH ON A PIN (§2.96; the owner, 2026-12-13: "a fine pin like element that connects the back of the creature to a sort of straight line that draws the title of the creature and the health bar in a horizontal fashion with elemental or status indicators, and make the prime initiative to be not to interfere with the other creatures in the formation"; then "the little pins, they\'re going to slant to the side"): the players\' look; a pin for each enemy and none for yours, its foot behind its body, its top over its body, leaning to its label\'s side; the label level, its name, its element\'s badge and a hexagon for each condition; kept off another\'s body; a hit\'s number goes to where its line is cut', () => {
+        const r = J(`(function(){ __fresh(2); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __ant(player.x + 2, player.y), b = __ant(player.x + 2.5, player.y + 1);
+            const V0 = VIEW3D.view, S0 = VIEW3D.showing, saved = ctx, o = { look: CARD_BATTLE.look }, C = CARD_BATTLE.pin;
+            const W = canvas.width, H = canvas.height, V = { screenNow: (x, y, h) => [W / 2 + (x - y) * 40, H / 2 + (x + y - 40) * 20 - (h || 0)], top: () => 20, has: () => true };   /* (a 2:1 floor seen from the camera, the screen's right the floor's (1, -1); (20, 20) in the screen's middle) */
+            const gb = canvas.getBoundingClientRect; canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: W, height: H, right: W, bottom: H });   /* (the page's own size: a screen pixel a pixel of the picture) */
+            try {
+                cardBattleChoose(a); for (let i = 0; i < 200 && !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you'); i++) { frame++; cardBattleTick(); } VIEW3D.view = V; VIEW3D.showing = true;
+                a.x = 20; a.y = 20; b.x = 20; b.y = 18; _cbPin.clear(); _cbPinAt = -1;   /* (b behind a and to its right on the screen, where a's label would go on the right) */
+                let L = null; for (let i = 0; i < 80; i++) { frame++; L = cardBattlePins(); }
+                o.n = L ? L.length : -1; o.foes = _cb.foes.filter(_cbFoeOk).length; o.mine = !L || L.some(q => _cb.foes.indexOf(q.u) < 0);
+                const Lift = u => cardBattleLift(u.x, u.y), sz = _cbBodySize(V, a);
+                o.behind = !!L && L.every(q => V.screenNow(q.x, q.y, Lift(q.u))[1] < V.screenNow(q.u.x, q.u.y, Lift(q.u))[1]);
+                o.over = !!L && L.every(q => q.h >= _cbBodySize(V, q.u).h + C.over - 1e-9 && q.foot < q.h);
+                o.lean = !!L && L.every(q => { const S = _cbPin.get(q.u), f = V.screenNow(q.x, q.y, Lift(q.u) + q.h * _cbUpx()), t = V.screenNow(q.tx, q.ty, Lift(q.u) + q.h * _cbUpx()), want = (q.h - q.foot) * Math.tan(C.lean * Math.PI / 180);
+                    return Math.sign(t[0] - f[0]) === S.side && Math.abs(t[1] - f[1]) < 1e-6 && Math.abs(Math.hypot(q.tx - q.x, q.ty - q.y) - want) < 1e-3; });
+                const X = _cbPinCands(V), box = u => X.bodies.find(B => B.u === u).r, S = _cbPin.get(a), G = _cbPinGeo(V, a, S.side, S.h, S.l);
+                o.clear = _cbArea(G.rect, box(b)); o.levelLine = G.b1 !== G.b0 && G.P[1] === G.P[1];
+                a.health = a.maxHealth / 2; for (let i = 0; i < 3; i++) { frame++; cardBattlePins(); } o.half = +_cbPin.get(a).f.toFixed(2);
+                const said = []; let fills = 0;
+                const fake = { save(){}, restore(){}, setTransform(){}, beginPath(){}, moveTo(){}, lineTo(){}, closePath(){}, fill(){ fills++; }, stroke(){}, fillRect(){}, strokeRect(){}, fillText(s){ said.push(String(s)); }, strokeText(){}, measureText(s){ return { width: String(s).length * 7 }; }, drawImage(){}, createLinearGradient(){ return { addColorStop(){} }; }, rotate(){ o.turned = true; } };
+                ctx = fake; _cbPinLabel(V, a); o.fills0 = fills; fills = 0; a.burning = 999; a.soaked = 999; _cbPinLabel(V, a); o.fills = fills; a.burning = a.soaked = 0;
+                o.said = said[said.length - 1]; o.name = String(targetName(a)).toUpperCase();
+                const G2 = _cbPinGeo(V, a, S.side, S.h, S.l), cut = _cbPinCut(V, a, a.maxHealth / 4);
+                o.cut = !!cut && cut.F === null && cut.at[1] === G2.P[1] && Math.abs(cut.at[0] - (G2.b0 + (G2.b1 - G2.b0) * 0.25)) < 1e-6;
+                CARD_BATTLE.look = 'floor'; o.other = cardBattlePins(); CARD_BATTLE.look = o.look;
+            } finally { ctx = saved; VIEW3D.view = V0; VIEW3D.showing = S0; CARD_BATTLE.look = o.look; canvas.getBoundingClientRect = gb; }
+            return o; })()`);
+        same(r.look, 'pin', 'the players\' look'); same(r.n, r.foes, 'a pin for each enemy (' + r.foes + ')'); ok(r.n >= 2, 'both enemies in the battle: ' + r.n); same(r.mine, false, 'none for one of yours');
+        same(r.behind, true, 'its foot behind its body (up the screen from its feet)'); same(r.over, true, 'its top over its body, its foot under its top');
+        same(r.lean, true, 'leaning to its label\'s side on the screen, by its slant ("the little pins, they\'re going to slant to the side"), its top level with its foot\'s way across');
+        same(r.clear, 0, 'the label kept off the other enemy\'s body, standing where it would go ("not to interfere with the other creatures in the formation")'); same(r.levelLine, true, 'the line level');
+        same(r.half, 0.5, 'half its health, half its line');
+        same(r.said, r.name, 'its name over its line'); same(r.fills0, 2, 'its element\'s badge (two hexagons)'); same(r.fills, 6, 'and a hexagon (two) for each of two conditions'); same(r.turned, undefined, 'nothing of it turned');
+        same(r.cut, true, 'a hit\'s number goes to where its line is cut (a quarter of its health from half: a quarter along from the pin), not laid on the floor');
+        same(r.other, null, 'no pins in another look');
+        const v = rd('view3d/fields.js'), g = rd('view3d/gameview.js');
+        ok(/stats\.pins = PINS\.step\(battling\(\) \? GM\.battlePins : null, pinShown\)/.test(g) && /get battlePins\(\) \{ return typeof cardBattlePins === "function" \? cardBattlePins\(\) : null; \}/.test(rd('view3d/gamemap.js')), 'the 3D view stands the pins, each frame it draws');
+        ok(/setFromUnitVectors\(UP, D/.test(v.slice(v.indexOf('function battlePinsMake'))) && !/GreaterDepth/.test(v.slice(v.indexOf('function battlePinsMake'))), 'each pin turned to its top; nothing of it drawn through a body');
+        ok(/size\(a\) \{ const b = live\.get\(a\);/.test(g) && /sizeOf, tinted/.test(rd('view3d/statuses.js')), 'the layout reads each body\'s real size from the 3D view');
     });
 
     group('ROUND EVERYONE, NEVER THROUGH (the owner, 2026-11-18: "Whenever creatures have to pass through other creatures for their attack, the game freezes up. Make sure that they avoid interactions with their teammates")');

@@ -30,6 +30,7 @@ const VIEW3D_GAME = (0, eval)(`({
   roomOf(x, y) { return typeof facilityRoomIdAt === "function" ? facilityRoomIdAt(x, y) : null; },   // CARD BATTLES: everyone in the battle, for the view to keep in sight (view3d/gameview.js seeThrough)
   get meteor() { return typeof cardUltNumbers === "function" ? cardUltNumbers() : null; },   // (METEOR RAIN's own timings, for its rocks in 3D: view3d/fields.js)
   get battleMarks() { return typeof cardBattleStateMarks === "function" ? cardBattleStateMarks() : null; },   // CARD BATTLES: who blocks and who charges, for the view to mark on their bodies (view3d/fields.js battleMarksMake)
+  get battlePins() { return typeof cardBattlePins === "function" ? cardBattlePins() : null; },   // CARD BATTLES: each enemy's pin, for the view to stand behind it (view3d/fields.js battlePinsMake)
   statusMask(u) { return typeof statusLookMask === "function" ? statusLookMask(u) : 0; },   // STATUS LOOKS: which statuses a unit carries now, a bit each (js/combat.js STATUS_LOOKS), for the view to draw on its body (view3d/statuses.js)
   get comboFlashes() { return typeof statusComboNow === "function" ? statusComboNow() : null; },   // A COMBO LANDS: the flashes of the combos now (js/combat.js statusComboSay), for the view to draw on their bodies (view3d/statuses.js)
   get battleFields() { return typeof cardUltFields === "function" ? cardUltFields() : null; },   // CARD BATTLES: the fields the Ultimates left, for the view to draw (view3d/fields.js)

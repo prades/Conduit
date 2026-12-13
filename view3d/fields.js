@@ -216,3 +216,23 @@ function battleMarksMake(scene, liftAt) {
   }
   return { step, get shields() { return liveS.size; }, get auras() { return liveA.size; } };
 }
+// AN ENEMY'S PIN (build 2026-11-17ks; docs/CARD-BATTLES.md §2.96). The owner, 2026-12-13: "a fine pin like element that connects the back of the creature to a sort of straight line that draws
+// the title of the creature and the health bar in a horizontal fashion with elemental or status indicators". Each pin of the battle's list (js/cardbattle.js cardBattlePins) is a fine stem,
+// dark, standing behind its enemy (`x`, `y`: its foot on the floor's plan; `foot`: how far up its body it starts; `h`: its top, tiles over the floor; `tx`, `ty`: its top on the floor's plan,
+// leaning to its label's side: the owner, "the little pins, they're going to slant to the side"), so its body hides its foot and it rises out from behind it. Its top is where the game draws its label (its element's badge, the line that is its health bar, its name, its conditions: js/cardbattle.js _cbPinLabel). Not outlined
+// by the ink line, so it stays fine. Its width the agent's (provisional). In scope: T. liftAt(x, y): the floor's height.
+function battlePinsMake(scene, liftAt) {
+  const live = new Map(), G = new T.CylinderGeometry(0.012, 0.012, 1, 6, 1, true), UP = new T.Vector3(0, 1, 0), D = new T.Vector3(); G.translate(0, 0.5, 0);   // (a stem a unit tall, standing on its foot)
+  const make = () => { const m = new T.MeshBasicMaterial({ color: new T.Color('#0d1430').convertSRGBToLinear() }); m.userData.op = 1; m.userData.noInk = true; const o = new T.Mesh(G, m); o.userData.noInk = true; scene.add(o); return o; };
+  // ONE FRAME: `list` the battle's pins (or null: none), shown(u): its body is drawn this frame
+  function step(list, shown) {
+    const seen = new Set();
+    if (list) for (const p of list) { const u = p.u; if (!u || !Number.isFinite(p.x) || !Number.isFinite(p.y) || !Number.isFinite(p.h) || (shown && !shown(u))) continue;
+      let o = live.get(u); if (!o) { o = make(); live.set(u, o); } seen.add(u);
+      const f = Math.max(0, p.foot || 0), y0 = liftAt(u.x, u.y); o.position.set(p.x, y0 + f, p.y);
+      D.set((Number.isFinite(p.tx) ? p.tx : p.x) - p.x, Math.max(0.01, p.h - f), (Number.isFinite(p.ty) ? p.ty : p.y) - p.y); const n = D.length(); o.quaternion.setFromUnitVectors(UP, D.multiplyScalar(1 / n)); o.scale.set(1, n, 1); }   // (turned to its top)
+    for (const [u, o] of live) if (!seen.has(u)) { scene.remove(o); o.material.dispose(); live.delete(u); }
+    return live.size;
+  }
+  return { step, get size() { return live.size; } };
+}

@@ -52,7 +52,13 @@ const CARD_BATTLE = {
        kept as a way back (the agent's). ahead: tiles from the creature to its bar's middle, towards the camera; word: tiles to where WEAK! and STUNNED are written; size: the numbers and words against
        the 2D's at the same scale of floor (the agent's, provisional). len, stack: the bar inside the creature's own hex (the owner, 2026-12-13, of bars that ran into the next enemy on the stage: "Fit in
        its own hex"): its length (60 before, a tile, the 2D's), its level and element over it, not before it; ahead 0.62 before. The sizes the agent's, provisional */
-    look: "floor", floorLook: { ahead: 0.22, word: 1.15, size: 1, len: 40, stack: true },
+    look: "pin", floorLook: { ahead: 0.22, word: 1.15, size: 1, len: 40, stack: true },
+    // AN ENEMY'S NAME AND HEALTH ON A PIN (§2.96; the owner, 2026-12-13): back: how far behind its middle its pin's foot stands, of its body's size; foot: how far up its body; over: its
+    // pin's top over its body, tiles; step: a height's step up; levels: the heights tried; len: its line [least px, most px, of a tile on the screen]; font: its name [least, most, of a tile];
+    // rise, swap: the layout's cost of a step up, of changing side; keep: how much better a new set of places must be; ease: its pin going up or down; icons: the conditions shown at most;
+    // every: the layout's frames; nodes: the most sets it tries; stem: the cost of its pin crossing another's body all the way (a label's share; through another's label at all, three times); lean: its pin's slant towards its label's side, degrees from upright (the owner, 2026-12-13, of
+    // the pins standing straight up: "the little pins, they're going to slant to the side"). The agent's
+    pin: { lean: 20, stem: 0.5, back: 0.55, foot: 0.45, over: 0.5, step: 0.3, levels: 6, len: [70, 130, 1.25], font: [10, 15, 0.15], rise: 0.04, swap: 0.03, keep: 0.05, ease: 0.15, icons: 4, every: 10, nodes: 20000 },
     num: { pop: 32, glide: 28, rise: 34, chip: 26, foe: 30, mine: 26, word: 1.7, miss: 30, edge: 5 },   /* (foe, mine: a hit's number on an enemy and on one of yours, screen points, 20 and 17 till build 2026-11-17cx; word: how much larger a word, a status or WEAK!, is than it was written; miss: MISS's own size; edge: the dark line round them. The owner, 2026-11-23: "need to make these numbers or words bigger". The agent's sizes, provisional) */   // frames: a hit's number popping at the creature, flying into its bar, rising off one of yours; the piece lost flashing   // screen points: an enemy's health callout (the bar's width, height, underside, slant; how far out and up from the creature; the line's run under it; its numbers)
     byClass: true,              // the charge and the cooldown by class (the owner, 2026-11-18); off, every attack at once and every second attack cooling (the tests of other things turn it off)
     tileCard: 56,
@@ -161,7 +167,7 @@ function _cbSettle() {
 }
 function _cbBegin(foe, far) {
     _cb.mkRan = false; if (typeof marketBattleBegin === "function") marketBattleBegin();   // (THE CARD MARKET: what this battle uses, from nothing: js/cardmarket.js)
-    _cb.res = null; _cb.idle = null; _cb.fit = _cb.fitNow = _cb.fitJ = _cb.camLast = _cb.camDrawn = _cb.openAt = null; _cb.inst = _cbInstFresh(); _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null; _cbEnBegin(); _cbTcPlacedClear();   // (INSTINCT: every battle from nothing, §6.4.9; the planned turn's orders too)
+    _cb.res = null; _cb.idle = null; _cb.fit = _cb.fitNow = _cb.fitJ = _cb.camLast = _cb.camDrawn = _cb.openAt = null; _cbPin.clear(); _cbPinAt = -1; _cb.inst = _cbInstFresh(); _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null; _cbEnBegin(); _cbTcPlacedClear();   // (INSTINCT: every battle from nothing, §6.4.9; the planned turn's orders too)
     _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.squad = _cbSquadNow(); _cb.out = new Set(); _cb.slots = new Map(); _cb.lay = null; _cb.snap = false; _cb.grudge = new Map(); _cb.pushQ = [];
     _cb.foes = _cbGroup(foe); _cb.target = foe; _cb.t = _cbF(); _cb.startHit = false; _cbCentre(); _cbSettle();
     if (typeof circuitCardsBegin === "function") circuitCardsBegin();   // (A CIRCUIT ROBOT'S CARDS: its deck, hand and Instinct, js/circuitcards.js)
@@ -1068,6 +1074,7 @@ function cardBattleReticles() {
         for (const [sx, sy] of _CB_CORNERS) { ctx.beginPath(); ctx.moveTo(x + sx * R, y + sy * (R - k)); ctx.lineTo(x + sx * R, y + sy * R); ctx.lineTo(x + sx * (R - k), y + sy * R); ctx.stroke(); }
         if (V) _cbGroundBar(V, a);
     }
+    if (_cbPinQ.length) { const y = u => { const p = V.screenNow(u.x, u.y, cardBattleLift(u.x, u.y)); return p ? p[1] : 0; }; _cbPinQ.sort((p, q) => y(p) - y(q)); for (const u of _cbPinQ) _cbPinLabel(V, u); _cbPinQ.length = 0; }   // (THE PINS' LABELS, far to near: a nearer one over a farther one, §2.96)
     ctx.restore(); return true;
 }
 // ITS HEALTH, A CALLOUT (the owner, 2026-11-18: first "the health bars are visible somehow on the ground near each enemy", then "a more 3D looking health bar that kind of like has a line drawn
@@ -1089,6 +1096,7 @@ function _cbShown(a) {
     return { v: S.v, chip: S.chipT > 0 ? S.chipFrom : 0 };
 }
 function _cbGroundBar(V, a) {
+    if (CARD_BATTLE.look === "pin" && _cbPin.has(a)) { _cbPinQ.push(a); return; }   // (AN ENEMY ON A PIN, §2.96: the 3D view stands its pin, view3d/fields.js; here its label. One the view has no pin for, a body it does not draw: the floor's bar)
     if (CARD_BATTLE.look !== "callout") { _cbFloorBar(V, a); return; }   // (the 2D battle's bar on the floor: build 2026-11-17kf)
     const G = _cbBarGeom(V, a); if (!G) return;
     const { B, k, p, side, w, h, d, sk, ex, ey, x0, y0 } = G, mx = a.maxHealth || 1, sh = _cbShown(a), k1 = Math.max(0, Math.min(1, sh.v / mx)), kc = Math.max(k1, Math.min(1, sh.chip / mx));
@@ -1142,6 +1150,155 @@ function _cbCut(V, u, val) {
     const S = _cbHp.get(u), L = CARD_BATTLE.floorLook.len || BATTLE_VIEW.bar.len, cut = Math.max(0, Math.min(1, ((S ? S.want : u.health) - val) / (u.maxHealth || 1))), lx = -L / 2 + L * cut;
     return { F, at: [F.P[0] + F.ju[0] * lx, F.P[1] + F.ju[1] * lx] };
 }
+// ── AN ENEMY'S NAME AND HEALTH ON A PIN (build 2026-11-17ks; CARD_BATTLE.look "pin"; docs/CARD-BATTLES.md §2.96) ──
+// The owner, 2026-12-13: "Let's do something where there's a fine pin like element that connects the back of the creature to a sort of straight line that draws the title of the creature and
+// the health bar in a horizontal fashion with elemental or status indicators, and make the prime initiative to be not to interfere with the other creatures in the formation" (an upright bar on
+// the back side of its hex, tried in pictures the same day, scrapped: "scrap what I said about the vertical bar in general").
+// Each enemy has a fine pin: a thin stem rising from behind its body (the 3D view's, view3d/fields.js battlePinsMake, so its body hides its foot) to its head in the air, its element's badge.
+// From the badge a straight line runs level to one side: the line is its health bar (red from the pin out, the piece just lost pale), its name over it, its conditions hanging under its far end.
+// WHERE IT GOES (the first rule: never over the others in the formation): each label can go to the right or to the left of its pin, at four heights; all the enemies' are chosen together, the
+// set that covers the least of every fighter's body (yours, the cube, the enemies, its own) and of each other, and keeps in the open part of the screen; when two sets are as good, the lower
+// and the sides they were on. A label moves only for a clearly better set, so it does not flicker; its pin eases up or down to it.
+const _cbPin = new Map(), _cbPinQ = [];   // an enemy → { side: 1 right, -1 left; lvl: its height's step; h: its pin's top, tiles over the floor (eased); f, chip: the health shown; at: the frame }
+let _cbPinAt = -1;
+// px up the screen a tile of height, as the 3D view has it (view3d/gameview.js UPX)
+function _cbUpx() { const W = typeof TILE_W !== "undefined" ? TILE_W : 60, H = typeof TILE_H !== "undefined" ? TILE_H : 30; return W * Math.SQRT2 * Math.cos(Math.asin(H / W)); }
+// its pin's foot: behind its body (the floor's way up the screen, from its middle), part way up it; tiles
+// a body's size in tiles, { h: its height, r: its half breadth }: the 3D view's measure of the body drawn (view3d/gameview.js size), else the game's guess; eased once a frame, so a body
+// that bobs or swells (a hit, a hover) does not move its label, and every ask in a frame gets the same
+const _cbSize = new WeakMap();
+function _cbBodySize(V, a) {
+    const f0 = _cbF(); let S = _cbSize.get(a); if (S && S.f === f0) return S;
+    const m = V && typeof V.size === "function" ? V.size(a) : null, w = m && m.h > 0 && m.r > 0 ? m : { h: (V && typeof V.top === "function" ? V.top(a) : 22) / _cbUpx(), r: Math.max(0.32, (a.bodyR || 0.4) * 0.85) };
+    if (!S || !(f0 > S.f) || f0 - S.f > 30) { S = { h: w.h, r: w.r, f: f0 }; _cbSize.set(a, S); return S; }
+    S.h += (w.h - S.h) * 0.04; S.r += (w.r - S.r) * 0.04; S.f = f0; return S;
+}
+function _cbPinFoot(V, a) {
+    const F = _cbFloor(V, a.x, a.y), C = CARD_BATTLE.pin, B = _cbBodySize(V, a), top = B.h, r = Math.max(0.08, Math.min(0.35, B.r * C.back));
+    const b = F ? [-F.dn[0], -F.dn[1]] : [0, -1]; return { x: a.x + b[0] * r, y: a.y + b[1] * r, h: top * C.foot, top };
+}
+// the floor's way to the right on the screen at (x, y) (L: the floor's height there, px), a tile long; null where the camera cannot say
+function _cbScreenRight(V, x, y, L) {
+    const O = V.screenNow(x, y, L), E1 = V.screenNow(x + 1, y, L), E2 = V.screenNow(x, y + 1, L); if (!O || !E1 || !E2) return null;
+    const a = E1[0] - O[0], b = E2[0] - O[0], c = E1[1] - O[1], d = E2[1] - O[1], det = a * d - b * c; if (!(Math.abs(det) > 1e-9)) return null;
+    const vx = d / det, vy = -c / det, n = Math.hypot(vx, vy); return n > 0 && Number.isFinite(n) ? [vx / n, vy / n] : null;
+}
+// its pin's top on the floor's plan, the pin at height h (tiles) leaning `l` of the way to the right (1) or the left (-1) of the screen, `lean` from upright
+function _cbPinTopAt(V, a, ft, h, l) {
+    const R = _cbScreenRight(V, ft.x, ft.y, cardBattleLift(a.x, a.y)), d = Math.max(0, h - ft.h) * Math.tan((CARD_BATTLE.pin.lean || 0) * Math.PI / 180) * (Number.isFinite(l) ? l : 0);
+    return R ? [ft.x + R[0] * d, ft.y + R[1] * d] : [ft.x, ft.y];
+}
+// its label's shape on the screen with its pin's top at height h (tiles), on `side` (1 right, -1 left), its pin leaning `l` of the way (side when not given); null where the camera cannot say
+function _cbPinGeo(V, a, side, h, l) {
+    const C = CARD_BATTLE.pin, ft = _cbPinFoot(V, a), L = cardBattleLift(a.x, a.y), T = _cbPinTopAt(V, a, ft, h, l === undefined ? side : l), P = V.screenNow(T[0], T[1], L + h * _cbUpx()), F = V.screenNow(ft.x, ft.y, L + ft.h * _cbUpx()), O = V.screenNow(a.x, a.y, L), E1 = V.screenNow(a.x + 1, a.y, L), E2 = V.screenNow(a.x, a.y + 1, L);
+    if (!P || !F || !O || !E1 || !E2 || !Number.isFinite(P[0] + P[1] + F[0] + F[1] + O[0] + O[1] + E1[0] + E1[1] + E2[0] + E2[1])) return null;
+    const r = typeof canvas !== "undefined" && canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.width ? canvas.width / r.width : 1;
+    const tile = Math.max(Math.hypot(E1[0] - O[0], E1[1] - O[1]), Math.hypot(E2[0] - O[0], E2[1] - O[1])), px = Math.max(C.font[0] * k, Math.min(C.font[1] * k, tile * C.font[2]));
+    const q = px * 0.72, bar = Math.max(3 * k, px * 0.36), len = Math.max(C.len[0] * k, Math.min(C.len[1] * k, tile * C.len[2])), b0 = P[0] + side * q * 0.95, b1 = b0 + side * len;
+    const m = typeof statusLookMask === "function" ? statusLookMask(a) : 0, iq = q * 0.62, under = m ? bar / 2 + 2 * k + iq * 2 : bar / 2;
+    return { P, F, k, px, q, bar, len, b0, b1, side, m, iq, rect: [Math.min(P[0] - q, b1), P[1] - bar / 2 - 3 * k - px * 1.05, Math.max(P[0] + q, b1), P[1] + Math.max(q * 0.9, under)] };
+}
+const _cbPinTop = (a, lvl, top) => top + CARD_BATTLE.pin.over + lvl * CARD_BATTLE.pin.step;
+// how much of the line s ([x0, y0, x1, y1]) lies in the box r, px (cut to the box: Liang and Barsky's way)
+function _cbSegIn(s, r) {
+    const dx = s[2] - s[0], dy = s[3] - s[1]; let t0 = 0, t1 = 1;
+    for (const [p, q] of [[-dx, s[0] - r[0]], [dx, r[2] - s[0]], [-dy, s[1] - r[1]], [dy, r[3] - s[1]]]) { if (p === 0) { if (q < 0) return 0; continue; } const t = q / p; if (p < 0) { if (t > t1) return 0; if (t > t0) t0 = t; } else { if (t < t0) return 0; if (t < t1) t1 = t; } }
+    return t1 > t0 ? (t1 - t0) * Math.hypot(dx, dy) : 0;
+}
+const _cbArea = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+// every enemy's places to choose from, each with its own cost, cheapest first, and the cost of two places together (pair): the layout's terms (below); bodies: each fighter's box on the screen
+function _cbPinCands(V) {
+    const C = CARD_BATTLE.pin, O = _cbIdleOpen(), bodies = [];
+    for (const u of cardBattleFighters()) { const L = cardBattleLift(u.x, u.y), B = _cbBodySize(V, u), p = V.screenNow(u.x, u.y, L), q = V.screenNow(u.x, u.y, L + B.h * _cbUpx()), e = V.screenNow(u.x + 1, u.y, L), e2 = V.screenNow(u.x, u.y + 1, L);
+        if (!p || !q || !e || !e2 || !Number.isFinite(p[0] + p[1] + q[0] + q[1] + e[0] + e[1] + e2[0] + e2[1])) continue;
+        const hw = Math.max(Math.max(Math.hypot(e[0] - p[0], e[1] - p[1]), Math.hypot(e2[0] - p[0], e2[1] - p[1])) * B.r, 8);   // (its breadth on the screen; seen from above at a slant, its depth about 0.6 of it)
+        bodies.push({ u, r: [Math.min(p[0], q[0]) - hw, q[1] - hw * 0.6, Math.max(p[0], q[0]) + hw, p[1] + hw * 0.6] }); }
+    const foes = [..._cbPin.keys()], cands = foes.map(a => { const S = _cbPin.get(a), top = _cbPinFoot(V, a).top, list = [];
+        for (let lvl = 0; lvl < C.levels; lvl++) for (const side of [1, -1]) { const G = _cbPinGeo(V, a, side, _cbPinTop(a, lvl, top)); if (!G) continue; const R = G.rect, area = Math.max(1, (R[2] - R[0]) * (R[3] - R[1]));
+            const pin = [G.F[0], G.F[1], G.P[0], G.P[1]];   // (its pin on the screen, foot to head)
+            let own = 0, stem = 0; for (const B of bodies) { own += _cbArea(R, B.r) * (B.u === a ? 0.6 : 2); if (B.u !== a) stem += Math.min(1, _cbSegIn(pin, B.r) / Math.max(1, B.r[3] - B.r[1])); }
+            own += (area - _cbArea(R, O)) * 2; own += stem * C.stem * area;
+            list.push({ side, lvl, R, area, pin, own: own / area + lvl * C.rise + (side === S.side ? 0 : C.swap), cur: side === S.side && lvl === S.lvl }); }
+        return list.sort((p, q) => p.own - q.own); });
+    const pair = (A, B) => { const o = _cbArea(A.R, B.R); return (o > 0 ? o * 4 * (1 / A.area + 1 / B.area) : 0) + ((_cbSegIn(A.pin, B.R) > 0) + (_cbSegIn(B.pin, A.R) > 0)) * C.stem * 3; };   // (two labels over each other; a pin through the other's label, at all)
+    return { foes, cands, pair, bodies };
+}
+// THE LAYOUT: every enemy's side and height chosen together, the set that covers the least (each label's cost: the share of it over another fighter's body, twice, its own a little, out of
+// the open part of the screen, twice; its pin over another's body or through another's label, by how much of it; a step up and a change of side a little; two labels over each other, the share of each, four times), searched through all of them with the worst cut
+// off early (at most `nodes` tried). The set it has is kept unless another is better by `keep`. Every `every` frames, and at once for a new label.
+function _cbPinLayout(V) {
+    const C = CARD_BATTLE.pin, f0 = _cbF(), fresh = [..._cbPin.values()].some(S => !(S.lvl >= 0));
+    if (!fresh && _cbPinAt >= 0 && f0 >= _cbPinAt && f0 - _cbPinAt < C.every) return; _cbPinAt = f0;
+    const { foes, cands, pair } = _cbPinCands(V), n = foes.length, pick = new Array(n);
+    let best = Infinity, bestPick = null, nodes = 0;
+    const cur = cands.map(l => l.find(c => c.cur)); if (cur.every(Boolean)) { let t = 0; for (let i = 0; i < n; i++) { t += cur[i].own; for (let j = 0; j < i; j++) t += pair(cur[i], cur[j]); } best = t - C.keep; bestPick = cur; }   // (to beat: the set it has)
+    const dfs = (i, sum) => { if (sum >= best || nodes++ > C.nodes) return; if (i === n) { best = sum; bestPick = pick.slice(); return; }
+        for (const c of cands[i]) { let t = sum + c.own; for (let j = 0; j < i && t < best; j++) t += pair(c, pick[j]); if (t < best) { pick[i] = c; dfs(i + 1, t); } } };
+    if (cands.every(l => l.length)) dfs(0, 0);
+    if (bestPick) for (let i = 0; i < n; i++) { const S = _cbPin.get(foes[i]); if (bestPick[i]) { S.side = bestPick[i].side; S.lvl = bestPick[i].lvl; } }
+    for (const S of _cbPin.values()) if (!(S.lvl >= 0)) { S.side = 1; S.lvl = 0; }
+}
+// THE PINS, for the 3D view (view3d/gamemap.js battlePins), asked once a frame it draws: each enemy of the battle in sight, its pin's foot and top; its health as its numbers have brought it
+// (_cbShown: asked here once a frame, it eases). Null while the look is another or no battle shows.
+function cardBattlePins() {
+    const V = typeof VIEW3D !== "undefined" && VIEW3D.view && typeof VIEW3D.view.screenNow === "function" ? VIEW3D.view : null;
+    if (CARD_BATTLE.look !== "pin" || !V || !cardBattleAiming() || _cb.phase === "black") { if (_cbPin.size) _cbPin.clear(); return null; }
+    const C = CARD_BATTLE.pin, f0 = _cbF(), out = [];
+    for (const a of _cb.foes) {
+        if (!_cbFoeOk(a) || a.showcase || a.showcaseDummy || !Number.isFinite(a.x) || !Number.isFinite(a.y)) continue;   // (THE CATALOG'S STAGE: none on its two, js/showcase.js)
+        let S = _cbPin.get(a); if (!S) { S = { side: 1, lvl: -1, h: NaN, f: 1, chip: 0, at: f0 }; _cbPin.set(a, S); } S.at = f0;
+        const mx = a.maxHealth || 1, sh = _cbShown(a); S.f = Math.max(0, Math.min(1, sh.v / mx)); S.chip = Math.max(S.f, Math.min(1, sh.chip / mx));
+    }
+    for (const [a, S] of _cbPin) if (S.at !== f0) _cbPin.delete(a);
+    _cbPinLayout(V);
+    for (const [a, S] of _cbPin) { const ft = _cbPinFoot(V, a), want = _cbPinTop(a, S.lvl, ft.top); S.h = Number.isFinite(S.h) ? S.h + (want - S.h) * C.ease : want;
+        S.l = Number.isFinite(S.l) ? S.l + (S.side - S.l) * C.ease : S.side;   // (its lean swings over when its label changes side)
+        const T = _cbPinTopAt(V, a, ft, S.h, S.l); out.push({ u: a, x: ft.x, y: ft.y, foot: ft.h, h: S.h, tx: T[0], ty: T[1] }); }
+    return out;
+}
+// where an enemy's bar will be cut once a number of `val` lands, on the screen (no floor frame: the number does not lie down)
+function _cbPinCut(V, u, val) { const S = _cbPin.get(u); if (!S || !Number.isFinite(S.h)) return null; const G = _cbPinGeo(V, u, S.side, S.h, S.l); if (!G) return null; const H = _cbHp.get(u), cut = Math.max(0, Math.min(1, ((H ? H.want : u.health) - val) / (u.maxHealth || 1))); return { F: null, at: [G.b0 + (G.b1 - G.b0) * cut, G.P[1]] }; }
+// ITS CONDITIONS, AS ICONS (the owner's "status indicators"): js/combat.js statusLookMask's bits, each a small hexagon in the status's colour (the 3D view's, view3d/statuses.js) with a card symbol
+// on it (js/cardicons.js; the pairs the agent's, provisional), or a letter where none fits
+const CB_PIN_COND = [["burning", "#ff5a10", "cinderbrand"], ["poisoned", "#5cff2a", "venom_gland"], ["soaked", "#3a8fff", "dewburst"], ["stunned", "#ffd84a", "shatter"], ["slowed", "#8fdcff", "speed_trial"],
+    ["asleep", "#bcd0ff", null, "Z"], ["glitched", "#2bf0ff", "prototype_x"], ["shredded", "#ff3a1a", "faultline_talon"], ["blinded", "#c9ced6", null, "?"]];
+const _cbPinIcons = new Map();
+function _cbPinIcon(id) {
+    if (!id) return null; if (_cbPinIcons.has(id)) return _cbPinIcons.get(id); _cbPinIcons.set(id, null);
+    try { const url = typeof cardIconUrl === "function" ? cardIconUrl(id, "#ffffff") : ""; if (url && typeof Image !== "undefined") { const im = new Image(); im.onload = () => _cbPinIcons.set(id, im); im.src = url; } } catch (e) { /* its colour alone */ }
+    return null;
+}
+// a flat-topped hexagon (the squad plates', game.html .cf-hex) round (cx, cy), r its half width
+function _cbHexPath(cx, cy, r) { ctx.beginPath(); ctx.moveTo(cx - r, cy); ctx.lineTo(cx - r * 0.5, cy - r * 0.9); ctx.lineTo(cx + r * 0.5, cy - r * 0.9); ctx.lineTo(cx + r, cy); ctx.lineTo(cx + r * 0.5, cy + r * 0.9); ctx.lineTo(cx - r * 0.5, cy + r * 0.9); ctx.closePath(); }
+// THE LABEL at its pin's top: the element's badge, the line that is its health bar, its name over it, its conditions under its far end; a number landing shakes it a little
+function _cbPinLabel(V, a) {
+    const S = _cbPin.get(a); if (!S || !Number.isFinite(S.h)) return; const G = _cbPinGeo(V, a, S.side, S.h, S.l); if (!G) return;
+    const { P, k, px, q, bar, len, side, m, iq } = G, H = _cbHp.get(a), j = H && H.hitAt ? _cbF() - H.hitAt : 1e9, sx = j >= 0 && j < 8 ? Math.sin(j * 2.6) * 2 * k * (1 - j / 8) : 0, b0 = G.b0 + sx, b1 = G.b1 + sx, y = P[1];
+    const el = a.element && a.element !== "none" && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(e => e.id === a.element) : null, col = el && !el.none ? el.color : "#ff4a3a", face = '"DejaVu Sans", "Segoe UI", system-ui, sans-serif';
+    const lo = Math.min(b0, b1), f = Math.max(0, Math.min(1, S.f)), c = Math.max(f, Math.min(1, S.chip)), seg = t => side > 0 ? [lo, t * len] : [b1 + len * (1 - t), t * len];   // (from the pin out)
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineJoin = "round";
+    // the line: a dark bed, the piece just lost, its health, a pale edge
+    ctx.fillStyle = "rgba(5,8,18,0.9)"; ctx.fillRect(lo - k, y - bar / 2 - k, len + 2 * k, bar + 2 * k);
+    if (c > f) { const s = seg(c); ctx.fillStyle = "#ffe6dc"; ctx.fillRect(s[0], y - bar / 2, s[1], bar); }
+    if (f > 0) { const s = seg(f), g = ctx.createLinearGradient(0, y - bar / 2, 0, y + bar / 2); g.addColorStop(0, "#ff8a5a"); g.addColorStop(0.5, "#ff4a1c"); g.addColorStop(1, "#b8260c"); ctx.fillStyle = g; ctx.fillRect(s[0], y - bar / 2, s[1], bar); }
+    ctx.strokeStyle = "rgba(230,240,255,0.75)"; ctx.lineWidth = Math.max(1, k); ctx.strokeRect(lo - k, y - bar / 2 - k, len + 2 * k, bar + 2 * k);
+    // its name over the line, from the pin out (made smaller to fit, then cut short)
+    let name = String(typeof targetName === "function" ? targetName(a) || "" : "").toUpperCase(); const full = name, room = len - 2 * k; let fs = px;
+    const font = n => { ctx.font = "italic 900 " + Math.round(n) + "px " + face; }; font(fs); let tw = ctx.measureText(name).width;
+    if (tw > room && tw > 0) { fs = Math.max(px * 0.78, px * room / tw); font(fs); tw = ctx.measureText(name).width; while (tw > room && name.length > 2) { name = name.slice(0, -1); tw = ctx.measureText(name + "…").width; } if (name !== full) name += "…"; }
+    const tx = b0 + side * 2 * k, ty = y - bar / 2 - 3 * k; ctx.textAlign = side > 0 ? "left" : "right"; ctx.textBaseline = "bottom";
+    ctx.lineWidth = Math.max(2, 3 * k); ctx.strokeStyle = "rgba(5,8,18,0.9)"; ctx.strokeText(name, tx, ty); ctx.fillStyle = "#ffffff"; ctx.fillText(name, tx, ty);
+    // its conditions: small hexagons hanging under the line's far end, coming back towards the pin
+    if (m) { let n = 0; for (let i = 0; i < CB_PIN_COND.length && n < CARD_BATTLE.pin.icons; i++) { if (!(m & (1 << i))) continue; const [, cc, icon, letter] = CB_PIN_COND[i], cx = b1 - side * (iq + n * iq * 2.15), cy = y + bar / 2 + 2 * k + iq;
+        _cbHexPath(cx, cy, iq * 1.14); ctx.fillStyle = "#05070f"; ctx.fill(); _cbHexPath(cx, cy, iq); ctx.fillStyle = cc; ctx.fill();
+        const ic = _cbPinIcon(icon); if (ic) ctx.drawImage(ic, cx - iq * 0.72, cy - iq * 0.72, iq * 1.44, iq * 1.44);
+        else if (letter) { ctx.font = "900 " + Math.round(iq * 1.3) + "px " + face; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#05070f"; ctx.fillText(letter, cx, cy + iq * 0.05); }
+        n++; } }
+    // its element's badge, the pin's head: a hexagon in its colour, its symbol on a dark middle
+    _cbHexPath(P[0], y, q); ctx.fillStyle = col; ctx.fill(); _cbHexPath(P[0], y, q * 0.78); ctx.fillStyle = "#0b1124"; ctx.fill();
+    const im = el && typeof _bvGlyph === "function" ? _bvGlyph(el.id) : null; if (im) ctx.drawImage(im, P[0] - q * 0.6, y - q * 0.6, q * 1.2, q * 1.2);
+    ctx.restore();
+}
 // A HIT'S NUMBER, the 2D battle's way (js/battleview.js _bvNumPart): in its damage type's face (BV_FACES), knocked off the way the blow went; on an enemy it then goes back into its bar to where it is cut,
 // fitting itself to the floor as it comes, lies there flat and goes (the bar is cut as it lands: _cbNumLand); on one of yours, "−N", it just goes. `base`: where it starts on the screen.
 function _cbNumFloor(V, t, n, base, f0) {
@@ -1153,8 +1310,8 @@ function _cbNumFloor(V, t, n, base, f0) {
     if (age < N.knock) { const e = 1 - Math.pow(1 - age / N.knock, 3); x = base[0] + (K0[0] - base[0]) * e; y = base[1] + (K0[1] - base[1]) * e; sc = 0.7 + 0.3 * e; }   // knocked off
     else if (!n.foe) { x = K0[0]; y = K0[1]; alpha = Math.max(0, 1 - (age - N.knock) / N.fade); }   // one of yours: it just goes
     else {
-        const C = _cbCut(V, u, n.val); if (!C) { if (!n.landed) _cbNumLand(n); return; }
-        const W = Math.hypot(C.F.ju[0], C.F.ju[1]) / 1.118 || 1; M = [C.F.ju[0] / W, C.F.ju[1] / W, C.F.jv[0] / W, C.F.jv[1] / W];   // (the floor's frame, at the 2D's size: to lie in it)
+        const C = CARD_BATTLE.look === "pin" && _cbPin.has(u) ? _cbPinCut(V, u, n.val) : _cbCut(V, u, n.val); if (!C) { if (!n.landed) _cbNumLand(n); return; }   // (AN ENEMY ON A PIN: to where its line is cut, §2.96)
+        if (C.F) { const W = Math.hypot(C.F.ju[0], C.F.ju[1]) / 1.118 || 1; M = [C.F.ju[0] / W, C.F.ju[1] / W, C.F.jv[0] / W, C.F.jv[1] / W]; }   // (the floor's frame, at the 2D's size: to lie in it)
         if (age < N.glide) { const q = (age - N.knock) / (N.glide - N.knock), e = q < 0.5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2; x = K0[0] + (C.at[0] - K0[0]) * e; y = K0[1] + (C.at[1] - K0[1]) * e; fit = Math.max(0, (q - 0.5) / 0.5); sc = 1 - 0.15 * fit; }   // back to its bar, fitting in
         else { x = C.at[0]; y = C.at[1]; fit = 1; sc = 0.85; alpha = Math.max(0, 1 - (age - N.glide) / N.gone); if (!n.landed) _cbNumLand(n); }   // lying flat in the cut, then gone
     }
@@ -1857,7 +2014,8 @@ function _cbAimAt(us, fill, zmax, pad) {
     const tile = Math.max(Math.hypot(e1[0] - c[0], e1[1] - c[1]), Math.hypot(e2[0] - c[0], e2[1] - c[1]));   // (a tile's step on the screen, at its longest: about a body's width)
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const u of us) { const p = S(u.x, u.y), q = S(u.x, u.y, typeof V.top === "function" ? V.top(u) : 22); if (!p || !q) continue; const hw = tile * Math.max(0.5, (u.bodyR || 0) * 0.9);
-        x0 = Math.min(x0, p[0] - hw, q[0] - hw); x1 = Math.max(x1, p[0] + hw, q[0] + hw); y0 = Math.min(y0, q[1] - tile * 0.15, p[1]); y1 = Math.max(y1, p[1] + (pad || tile * 0.35), q[1]); }
+        x0 = Math.min(x0, p[0] - hw, q[0] - hw); x1 = Math.max(x1, p[0] + hw, q[0] + hw); y0 = Math.min(y0, q[1] - tile * 0.15, p[1]); y1 = Math.max(y1, p[1] + (pad || tile * 0.35), q[1]);
+        const PS = _cbPin.get(u), G = PS && Number.isFinite(PS.h) ? _cbPinGeo(V, u, PS.side, PS.h, PS.l) : null; if (G) { x0 = Math.min(x0, G.rect[0]); x1 = Math.max(x1, G.rect[2]); y0 = Math.min(y0, G.rect[1]); } }   // (AN ENEMY ON A PIN: its label in the picture too, §2.96)
     if (!(x1 > x0) || !(y1 > y0)) return null;
     const O = _cbIdleOpen(), ow = O[2] - O[0], oh = O[3] - O[1], d = [(O[0] + O[2]) / 2, (O[1] + O[3]) / 2];
     const zoom = Math.max(1e-3, Math.min(zmax, lz * Math.min(fill * ow / (x1 - x0), fill * oh / (y1 - y0)))), r = zoom / lz, W2 = canvas.width / 2, H2 = canvas.height / 2;
