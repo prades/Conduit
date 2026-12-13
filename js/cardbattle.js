@@ -50,8 +50,9 @@ const CARD_BATTLE = {
     /* THE 2D BATTLE'S WORDS AND BARS (build 2026-11-17kf; the owner, 2026-12-12, of a picture of the 2D game's fight: "I want this in the players game", "It's the text and health bars"): "floor", each
        enemy's health a bar lying on the floor in front of it with its level, the numbers and words in the 2D battle's faces (_cbFloorBar, cardBattleNumbers); "callout", the look before (§2.50, §2.51),
        kept as a way back (the agent's). ahead: tiles from the creature to its bar's middle, towards the camera; word: tiles to where WEAK! and STUNNED are written; size: the numbers and words against
-       the 2D's at the same scale of floor (the agent's, provisional). */
-    look: "floor", floorLook: { ahead: 0.62, word: 1.15, size: 1 },
+       the 2D's at the same scale of floor (the agent's, provisional). len, stack: the bar inside the creature's own hex (the owner, 2026-12-13, of bars that ran into the next enemy on the stage: "Fit in
+       its own hex"): its length (60 before, a tile, the 2D's), its level and element over it, not before it; ahead 0.62 before. The sizes the agent's, provisional */
+    look: "floor", floorLook: { ahead: 0.22, word: 1.15, size: 1, len: 40, stack: true },
     num: { pop: 32, glide: 28, rise: 34, chip: 26, foe: 30, mine: 26, word: 1.7, miss: 30, edge: 5 },   /* (foe, mine: a hit's number on an enemy and on one of yours, screen points, 20 and 17 till build 2026-11-17cx; word: how much larger a word, a status or WEAK!, is than it was written; miss: MISS's own size; edge: the dark line round them. The owner, 2026-11-23: "need to make these numbers or words bigger". The agent's sizes, provisional) */   // frames: a hit's number popping at the creature, flying into its bar, rising off one of yours; the piece lost flashing   // screen points: an enemy's health callout (the bar's width, height, underside, slant; how far out and up from the creature; the line's run under it; its numbers)
     byClass: true,              // the charge and the cooldown by class (the owner, 2026-11-18); off, every attack at once and every second attack cooling (the tests of other things turn it off)
     tileCard: 56,
@@ -160,7 +161,7 @@ function _cbSettle() {
 }
 function _cbBegin(foe, far) {
     _cb.mkRan = false; if (typeof marketBattleBegin === "function") marketBattleBegin();   // (THE CARD MARKET: what this battle uses, from nothing: js/cardmarket.js)
-    _cb.res = null; _cb.idle = null; _cb.inst = _cbInstFresh(); _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null; _cbEnBegin(); _cbTcPlacedClear();   // (INSTINCT: every battle from nothing, §6.4.9; the planned turn's orders too)
+    _cb.res = null; _cb.idle = null; _cb.fit = _cb.fitNow = _cb.fitJ = _cb.camLast = _cb.camDrawn = _cb.openAt = null; _cb.inst = _cbInstFresh(); _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null; _cbEnBegin(); _cbTcPlacedClear();   // (INSTINCT: every battle from nothing, §6.4.9; the planned turn's orders too)
     _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.squad = _cbSquadNow(); _cb.out = new Set(); _cb.slots = new Map(); _cb.lay = null; _cb.snap = false; _cb.grudge = new Map(); _cb.pushQ = [];
     _cb.foes = _cbGroup(foe); _cb.target = foe; _cb.t = _cbF(); _cb.startHit = false; _cbCentre(); _cbSettle();
     if (typeof circuitCardsBegin === "function") circuitCardsBegin();   // (A CIRCUIT ROBOT'S CARDS: its deck, hand and Instinct, js/circuitcards.js)
@@ -260,7 +261,7 @@ function cardBattleTick() {
     if (f % 15 === 0) _cbModeButton();   /* (THE MODE BUTTON: shown, its word) */
     if (typeof battleStageTick === "function") battleStageTick();   /* (THE BATTLE STAGE's flash fading: js/battlestage.js) */
     if (_cb.phase !== "off") {
-        _cbIdleTick();   // (THE IDLE CAMERA: in close on the creatures and pairings while you are idle)
+        _cbFitTick(); _cbIdleTick();   // (THE IDLE CAMERA: in close on the creatures and pairings while you are idle)
         _cbKillText();   // (a creature of the battle down: its +N XP rises from it)
         const live = _cb.foes.some(_cbFoeIn);   // (one held inside one of yours is still in it: §2.64)
         if (cardBattleActive()) {
@@ -1131,12 +1132,13 @@ function _cbAhead(V, x, y, ahead) { const F0 = _cbFloor(V, x, y); if (!F0) retur
 function _cbFloorBar(V, a) {
     const F = _cbAhead(V, a.x, a.y, CARD_BATTLE.floorLook.ahead); if (!F || typeof battleFloorBar !== "function") return;
     const mx = a.maxHealth || 1, sh = _cbShown(a), f = Math.max(0, Math.min(1, sh.v / mx)), chip = Math.max(f, Math.min(1, sh.chip / mx)), S = _cbHp.get(a), j = S && S.hitAt ? _cbF() - S.hitAt : 1e9, K = typeof BATTLE_VIEW !== "undefined" ? BATTLE_VIEW.num.shake : 6;
-    _cbOnFloor(F, F.P, () => { if (j >= 0 && j < K) ctx.translate(Math.sin(j * 2.6) * 1.2 * (1 - j / K), 0); ctx.globalAlpha = 0.95; battleFloorBar(a, f, chip, null); });
+    const I = _cb.idle, fade = I && I.a > 0 ? 1 - I.a : 1; if (fade < 0.02) return;   // (THE IDLE CAMERA down near the ground: the floor's bars go while it is in, lying flat they would be long smears)
+    _cbOnFloor(F, F.P, () => { if (j >= 0 && j < K) ctx.translate(Math.sin(j * 2.6) * 1.2 * (1 - j / K), 0); ctx.globalAlpha = 0.95 * fade; battleFloorBar(a, f, chip, null, CARD_BATTLE.floorLook); });
 }
 // where an enemy's bar will be cut once a number of `val` lands: on the screen, and the floor's frame there
 function _cbCut(V, u, val) {
     const F = _cbAhead(V, u.x, u.y, CARD_BATTLE.floorLook.ahead); if (!F) return null;
-    const S = _cbHp.get(u), L = BATTLE_VIEW.bar.len, cut = Math.max(0, Math.min(1, ((S ? S.want : u.health) - val) / (u.maxHealth || 1))), lx = -L / 2 + L * cut;
+    const S = _cbHp.get(u), L = CARD_BATTLE.floorLook.len || BATTLE_VIEW.bar.len, cut = Math.max(0, Math.min(1, ((S ? S.want : u.health) - val) / (u.maxHealth || 1))), lx = -L / 2 + L * cut;
     return { F, at: [F.P[0] + F.ju[0] * lx, F.P[1] + F.ju[1] * lx] };
 }
 // A HIT'S NUMBER, the 2D battle's way (js/battleview.js _bvNumPart): in its damage type's face (BV_FACES), knocked off the way the blow went; on an enemy it then goes back into its bar to where it is cut,
@@ -1770,7 +1772,7 @@ function _cbCamDir(L) {
 // everyone in the battle (its creatures still up, your squad still up, you): the 3D view keeps them in sight (view3d/gameview.js seeThrough)
 function cardBattleFighters() { if (_cb.phase === "off") return []; const out = _cb.foes.filter(_cbFoeOk).concat(_cbSquad()); if (typeof player !== "undefined" && player) out.push(player); return out; }
 // THE CAMERA, for the 3D view (view3d/gameview.js): null out of a battle; else how far in (k, eased), where it looks, how low, how turned, how near
-function cardBattleCam() {
+function cardBattleCam(view) {   // view: asked by the 3D view as it places its camera (view3d/gamemap.js): what it is given is kept, _cb.camDrawn
     if (_cb.k <= 0.0001) return null;
     { const SC = typeof showcaseCam === "function" ? showcaseCam() : null; if (SC) return { k: _cbSmooth(_cb.k), x: SC.x, y: SC.y, pitch: SC.pitch, yaw: CARD_BATTLE.yaw, zoom: SC.zoom, dir: SC.dir, side: true }; }   // (THE CATALOG'S STAGE: on the two, turned and zoomed by the finger, js/showcase.js)
     if (_cb.intro && _cb.intro.foe && (!_cb.lay || (typeof battleStageOn === "function" && battleStageOn()))) {   /* (THE BATTLE STAGE: lined up at the cut, the attack's moment still first) */ const a = _cb.intro.foe; const P = typeof player !== "undefined" && player ? player : a; return { k: _cbSmooth(_cb.k), x: a.x, y: a.y, pitch: CARD_BATTLE.intro.pitch * Math.PI / 180, yaw: CARD_BATTLE.yaw, zoom: CARD_BATTLE.intro.zoom, dir: Math.atan2(P.y - a.y, P.x - a.x) + 0.35, side: true }; }   /* (the attack's moment: a camera down on the ground, near, on the side the attacker came at you from, looking up at it) */
@@ -1783,18 +1785,31 @@ function cardBattleCam() {
         if (Number.isFinite(t)) { x += Math.cos(dir) * t * CARD_BATTLE.raise; y += Math.sin(dir) * t * CARD_BATTLE.raise; }
     }
     let zoom = L && L.zoom ? L.zoom : CARD_BATTLE.zoom;
+    if (L && _cb.fitNow) { x = _cb.fitNow[0]; y = _cb.fitNow[1]; zoom = _cb.fitNow[2]; }   // (THE FIT: everyone in the open part of the screen, _cbFitTick)
     { const T = _cb.turn, a = _cb.playing && T && T.who === "act" && T.f ? T.f : null, want = a ? CARD_BATTLE.planCam.k : 0;   // (THE PLANNED TURN: in a play-out the aim is drawn toward the one acting, and in a little)
       _cb.camA = _cb.camA === undefined ? 0 : _cb.camA + (want - _cb.camA) * CARD_BATTLE.planCam.ease; if (a) { _cb.camAt = [a.x, a.y]; }
       if (_cb.camA > 0.001 && _cb.camAt) { x += (_cb.camAt[0] - x) * _cb.camA; y += (_cb.camAt[1] - y) * _cb.camA; zoom *= 1 + (CARD_BATTLE.planCam.zoom - 1) * _cb.camA; } }
-    { const I = _cb.idle; if (I) { I.base = zoom; if (I.a > 0.001 && I.aim) { x += (I.aim[0] - x) * I.a; y += (I.aim[1] - y) * I.a; zoom *= Math.pow(Math.max(1, I.aim[2]), I.a); } I.last = [x, y, zoom]; } }   // (THE IDLE CAMERA: in close on its shot; what was asked for kept, to place the next)
-    return { k: _cbSmooth(_cb.k), x, y, pitch: CARD_BATTLE.pitch * Math.PI / 180, yaw: CARD_BATTLE.yaw, zoom, dir: L ? _cbCamDir(L) : undefined, side: !!L && L.dir !== undefined };
+    let pitch = CARD_BATTLE.pitch;
+    { const I = _cb.idle; if (I) { I.base = zoom; if (I.a > 0.001 && I.aim) { x += (I.aim[0] - x) * I.a; y += (I.aim[1] - y) * I.a; zoom *= Math.pow(Math.max(1, I.aim[2]), I.a); pitch += (CARD_BATTLE.idleCam.pitch - pitch) * I.a; } } }   // (THE IDLE CAMERA: in close on its shot, and down near the ground)
+    let dir = L ? _cbCamDir(L) : undefined, side = !!L && L.dir !== undefined;
+    { const I = _cb.idle; if (I && I.a > 0.001 && I.aim && Number.isFinite(I.dir0) && Number.isFinite(I.aim[3])) { dir = I.dir0 + _cbWrap(I.aim[3] - I.dir0) * I.a; side = true; } }   // (THE IDLE CAMERA: swung round to its shot, from the way it was)
+    _cb.camLast = [x, y, zoom]; if (view) _cb.camDrawn = _cb.camLast;   // (what the view was given, kept: its picture is drawn with it, and the fit and the idle camera's next shot are worked out from that picture. A step with no picture draws no view, js/game.js: the picture and what drew it stay together)
+    return { k: _cbSmooth(_cb.k), x, y, pitch: pitch * Math.PI / 180, yaw: CARD_BATTLE.yaw, zoom, dir, side };
 }
-// THE IDLE CAMERA (the owner, 2026-12-13: "if idle zoom in on the creatures and pairings"): in your planning turn, when nothing has been touched for idleCam.wait frames (no card risen or
-// held), the camera moves in close on one shot after another, each held idleCam.hold frames: each of your followers with the enemy it is set against (the target of its order this round, else
-// the enemy nearest it), then each enemy alone. A touch anywhere, a key or the wheel brings it straight back (idleCam.back a frame), and it waits again. Looks only: nothing of play reads it.
-// pair: a pairing fills about this share of the open part of the screen (_cbIdleOpen); one: how much nearer for a creature alone; min, max: how much nearer at least and at most. The agent's reading of "pairings"
-// (a follower and its enemy) and its times and sizes, provisional
-CARD_BATTLE.idleCam = { wait: 360, hold: 240, ease: 0.035, back: 0.18, pair: 0.7, one: 2.2, min: 1.15, max: 2.6 };
+// THE IDLE CAMERA (the owner, 2026-12-13: "if idle zoom in on the creatures and pairings"; then, of its shots: "6 seconds is fine but I want real close up and near ground lvl cams"): in your
+// planning turn, when nothing has been touched for idleCam.wait frames (no card risen or held), the camera goes in close and down near the ground on one shot after another, each held idleCam.hold
+// frames: each of your followers with the enemy it is set against (the target of its order this round, else the enemy nearest it: the owner's pick, "Follower + its target"), then each enemy alone.
+// A touch anywhere, a key or the wheel brings it straight back (idleCam.back a frame), and it waits again. Looks only: nothing of play reads it.
+// pitch: degrees down while idle (the battle camera's 36, the attack's moment's 9); pair, one: the share of the open part of the screen (_cbIdleOpen) a pairing, a creature alone fills, the tighter of
+// across and up; max: the nearest the camera comes (its zoom). The camera swings round for each shot: for a pairing behind your follower, looking past it at its enemy, pairTurn degrees off the
+// line between them so both are seen (the two one behind the other, so both fit close); for an enemy alone from your side, oneTurn degrees off; never more than swing degrees from the battle
+// camera's own way (the room's near walls are left out for that way: swung further, they stand in front at so low an angle). The times are the owner's ("6 seconds is fine"); the angles and the
+// sizes the agent's, provisional
+CARD_BATTLE.idleCam = { wait: 360, hold: 240, ease: 0.035, back: 0.18, pitch: 10, pair: 0.94, one: 0.86, max: 9, pairTurn: 15, oneTurn: 20, swing: 60 };
+// THE FIT (the owner, 2026-12-13, of enemies hidden under the cards and the squad's plates when the camera was turned their way: "Always fit everyone"): lined up, whichever way the camera is turned,
+// it aims and zooms so every fighter, its body and its bar, sits in the open part of the screen: right of the squad's plates, left of the enemies' panel, under the banner, above the cards.
+// fill: the share of that space everyone takes, the tighter of across and up; max: never nearer than this (two left close together); ease: a frame, towards it. The agent's, provisional
+CARD_BATTLE.fit = { fill: 0.94, max: 2.6, ease: 0.12 };
 let _cbTouchAt = 0;   // the frame of the last touch, key or wheel
 if (typeof window !== "undefined" && window.addEventListener) for (const n of ["pointerdown", "pointermove", "wheel", "keydown", "touchstart"]) window.addEventListener(n, () => { _cbTouchAt = _cbF(); }, { capture: true, passive: true });
 function _cbIdleOk() {   // your planning turn, the battle's camera in place, nothing risen or held
@@ -1808,37 +1823,82 @@ function cardBattleIdleShots() {   // [[follower, enemy], ..., [enemy], ...]
     for (const e of foes) out.push([e]);
     return out;
 }
-function _cbIdleOpen() {   // the open part of the screen, canvas px: [left, top, right, bottom], right of the squad's plates, left of the enemies' panel, under the turn's banner, above the cards
+// the open part of the screen, canvas px: [left, top, right, bottom], right of the squad's plates, left of the enemies' panel, under the turn's banner, above the cards at rest (not a card risen to be
+// read, nor the hand dropped while one is dragged). Read from the page every 20 frames, not every frame (a page's boxes are dear to read)
+function _cbIdleOpen() {
+    const f0 = _cbF(); if (_cb.openAt && f0 - _cb.openAt.t < 20 && f0 >= _cb.openAt.t) return _cb.openAt.r;
     const W = canvas.width, H = canvas.height, r = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.width ? W / r.width : 1, ox = r ? r.left : 0, oy = r ? r.top : 0;
     const box = sel => { const e = typeof document !== "undefined" && document.querySelector ? document.querySelector(sel) : null, b = e && e.getBoundingClientRect ? e.getBoundingClientRect() : null; return b && b.width && b.height ? b : null; };
     const sq = box("#cbFan .cf-squad"), pan = box("#cbScreen .cb-side") || box("#cbScreen .cb-foes"), top = box("#cbScreen .cb-inst") || box("#cbScreen .cb-turn");
-    let foot = H * 0.66; if (typeof document !== "undefined" && document.querySelectorAll) { let m = Infinity; for (const c of document.querySelectorAll("#cbFan .cf-card")) { const b = c.getBoundingClientRect(); if (b.height) m = Math.min(m, b.top); } if (m < Infinity) foot = (m - oy) * k; }
+    let foot = H * 0.66; const low = typeof cardFanLow === "function" && cardFanLow();
+    if (!low && typeof document !== "undefined" && document.querySelectorAll) { let m = Infinity; for (const c of document.querySelectorAll("#cbFan .cf-card:not(.cf-up):not(.lifted)")) { const b = c.getBoundingClientRect(); if (b.height) m = Math.min(m, b.top); } if (m < Infinity) foot = (m - oy) * k; }
     const L = sq ? (sq.right - ox) * k + 12 : W * 0.2, R = pan ? (pan.left - ox) * k - 12 : W * 0.78, T = top ? (top.bottom - oy) * k + 10 : H * 0.1;
-    return R - L > W * 0.25 && foot - T > H * 0.2 ? [L, T, R, foot] : [W * 0.2, H * 0.1, W * 0.8, H * 0.66];
+    const out = R - L > W * 0.25 && foot - T > H * 0.2 ? [L, T, R, foot] : [W * 0.2, H * 0.1, W * 0.8, H * 0.66];
+    if (!low) _cb.openAt = { t: f0, r: out };
+    return out;
 }
-function _cbIdleAim(sh) {   // [x, y, how much nearer] for a shot: worked out from the camera's last picture (its projection is flat, so exact), the shot in the middle of the open part of the screen
-    const C = CARD_BATTLE.idleCam, a = sh[0], b = sh[1] || null, I = _cb.idle, V = typeof VIEW3D !== "undefined" && VIEW3D.showing ? VIEW3D.view : null;
-    const P = b ? [(a.x + b.x) / 2, (a.y + b.y) / 2] : [a.x, a.y];
-    if (!V || typeof V.screenNow !== "function" || !I || !I.last || !I.base || typeof canvas === "undefined" || !canvas.width) return [P[0], P[1], b ? C.min : C.one];
-    const [lx, ly, lz] = I.last, S = (x, y) => V.screenNow(x, y, cardBattleLift(x, y)), c = S(lx, ly), e1 = S(lx + 1, ly), e2 = S(lx, ly + 1); if (!c || !e1 || !e2) return [P[0], P[1], b ? C.min : C.one];
-    const O = _cbIdleOpen(), ow = O[2] - O[0], oh = O[3] - O[1], d = [(O[0] + O[2]) / 2, (O[1] + O[3]) / 2 + oh * 0.12];   // (the floor point a little below the middle: the bodies rise above it)
-    let m = C.one;
-    if (b) { const p = S(a.x, a.y), q = S(b.x, b.y); if (p && q) m = Math.min(C.pair * ow / (Math.abs(q[0] - p[0]) + 70), C.pair * oh / (Math.abs(q[1] - p[1]) + 110)) * lz / I.base; }
-    m = Math.max(1, Math.min(C.max, Math.max(b ? C.min : 1, m)));
-    const r = I.base * m / lz, W2 = canvas.width / 2, H2 = canvas.height / 2, cz = [W2 + (c[0] - W2) * r, H2 + (c[1] - H2) * r];   // (at the new nearness: the aim's point on the screen, and a tile's step on it)
-    const j11 = (e1[0] - c[0]) * r, j21 = (e1[1] - c[1]) * r, j12 = (e2[0] - c[0]) * r, j22 = (e2[1] - c[1]) * r, det = j11 * j22 - j12 * j21; if (!(Math.abs(det) > 1e-6)) return [P[0], P[1], m];
-    const dx = d[0] - cz[0], dy = d[1] - cz[1];   // (P to land at d: the aim P less the floor step that carries the aim's point to d)
-    return [P[0] - (j22 * dx - j12 * dy) / det, P[1] - (-j21 * dx + j11 * dy) / det, m];
+// THE CAMERA'S AIM FOR A SET OF BODIES: [x, y, zoom] for the battle's camera that puts their bodies (feet to tops, a body's width about them) in the middle of the open part of the screen, filling
+// `fill` of it, at a zoom of at most zmax. Worked out from the camera's last picture (_cb.camDrawn drew it; the camera is flat, so a step on the floor is the same step on the screen anywhere, and
+// a zoom scales about the screen's middle): exact for the picture's angle. Null where the 3D view cannot say. pad: px under the feet, at today's nearness, for what is drawn there (an enemy's bar)
+function _cbAimAt(us, fill, zmax, pad) {
+    const V = typeof VIEW3D !== "undefined" && VIEW3D.showing ? VIEW3D.view : null, cl = _cb.camDrawn;
+    if (!V || typeof V.screenNow !== "function" || !cl || !(cl[2] > 0) || typeof canvas === "undefined" || !canvas.width || !us.length) return null;
+    const [lx, ly, lz] = cl, S = (x, y, h) => V.screenNow(x, y, cardBattleLift(x, y) + (h || 0)), c = S(lx, ly), e1 = S(lx + 1, ly), e2 = S(lx, ly + 1); if (!c || !e1 || !e2) return null;
+    const tile = Math.max(Math.hypot(e1[0] - c[0], e1[1] - c[1]), Math.hypot(e2[0] - c[0], e2[1] - c[1]));   // (a tile's step on the screen, at its longest: about a body's width)
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const u of us) { const p = S(u.x, u.y), q = S(u.x, u.y, typeof V.top === "function" ? V.top(u) : 22); if (!p || !q) continue; const hw = tile * Math.max(0.5, (u.bodyR || 0) * 0.9);
+        x0 = Math.min(x0, p[0] - hw, q[0] - hw); x1 = Math.max(x1, p[0] + hw, q[0] + hw); y0 = Math.min(y0, q[1] - tile * 0.15, p[1]); y1 = Math.max(y1, p[1] + (pad || tile * 0.35), q[1]); }
+    if (!(x1 > x0) || !(y1 > y0)) return null;
+    const O = _cbIdleOpen(), ow = O[2] - O[0], oh = O[3] - O[1], d = [(O[0] + O[2]) / 2, (O[1] + O[3]) / 2];
+    const zoom = Math.max(1e-3, Math.min(zmax, lz * Math.min(fill * ow / (x1 - x0), fill * oh / (y1 - y0)))), r = zoom / lz, W2 = canvas.width / 2, H2 = canvas.height / 2;
+    const cz = [W2 + (c[0] - W2) * r, H2 + (c[1] - H2) * r], bc = [(x0 + x1) / 2, (y0 + y1) / 2];   // (at the new nearness: the aim's point on the screen; the bodies' middle as it is today)
+    const j11 = (e1[0] - c[0]) * r, j21 = (e1[1] - c[1]) * r, j12 = (e2[0] - c[0]) * r, j22 = (e2[1] - c[1]) * r, det = j11 * j22 - j12 * j21; if (!(Math.abs(det) > 1e-6)) return null;
+    const dx = cz[0] + (bc[0] - c[0]) * r - d[0], dy = cz[1] + (bc[1] - c[1]) * r - d[1];   // (where the bodies' middle would be at the new nearness, less where it should be: the aim moves by the floor's step for that)
+    const out = [lx + (j22 * dx - j12 * dy) / det, ly + (-j21 * dx + j11 * dy) / det, zoom]; return Number.isFinite(out[0] + out[1] + out[2]) ? out : null;
+}
+const _cbWrap = d => Math.atan2(Math.sin(d), Math.cos(d));
+function _cbIdleDir(sh, now, from) {   // the camera's way for a shot (on the floor, towards the camera), of its two turns the one nearer the camera's way now; at most idleCam.swing from `from`
+    const C = CARD_BATTLE.idleCam, a = sh[0], b = sh[1] || null; let vx, vy, t;
+    if (b) { vx = a.x - b.x; vy = a.y - b.y; t = C.pairTurn; }   // (from the enemy to your follower: the camera beyond your follower)
+    else { const sq = _cbSquad().filter(_cbAlive), mx = sq.length ? sq.reduce((s, f) => s + f.x, 0) / sq.length : typeof player !== "undefined" && player ? player.x : a.x - 1, my = sq.length ? sq.reduce((s, f) => s + f.y, 0) / sq.length : typeof player !== "undefined" && player ? player.y : a.y; vx = mx - a.x; vy = my - a.y; t = C.oneTurn; }
+    const base = Math.hypot(vx, vy) > 1e-3 ? Math.atan2(vy, vx) : (Number.isFinite(now) ? now : 0), k = t * Math.PI / 180, d1 = base + k, d2 = base - k;
+    const d = Number.isFinite(now) && Math.abs(_cbWrap(d2 - now)) < Math.abs(_cbWrap(d1 - now)) ? d2 : d1, m = C.swing * Math.PI / 180;
+    if (!Number.isFinite(from)) return d; const w = _cbWrap(d - from); return from + Math.max(-m, Math.min(m, w));
+}
+function _cbIdleAim(sh, dir) {   // [x, y, how much nearer than the battle's camera, the camera's way] for a shot
+    const C = CARD_BATTLE.idleCam, a = sh[0], b = sh[1] || null, I = _cb.idle, P = b ? [(a.x + b.x) / 2, (a.y + b.y) / 2] : [a.x, a.y];
+    const A = I && I.base ? _cbAimAt(b ? [a, b] : [a], b ? C.pair : C.one, C.max, 1) : null;
+    return A ? [A[0], A[1], Math.max(1, A[2] / I.base), dir] : [P[0], P[1], b ? 1.4 : 2.4, dir];   // (no 3D view to measure: on them, nearer)
+}
+function _cbCamWay() {   // the battle camera's way on the floor (towards the camera) as the last picture drew it: the screen's right on the floor is (sin a, -cos a)
+    const V = typeof VIEW3D !== "undefined" && VIEW3D.showing ? VIEW3D.view : null, cl = _cb.camDrawn; if (!V || typeof V.screenNow !== "function" || !cl) return NaN;
+    const S = (x, y) => V.screenNow(x, y, cardBattleLift(x, y)), c = S(cl[0], cl[1]), e1 = S(cl[0] + 1, cl[1]), e2 = S(cl[0], cl[1] + 1);
+    return c && e1 && e2 ? Math.atan2(e1[0] - c[0], -(e2[0] - c[0])) : NaN;
 }
 function _cbIdleTick() {
     const C = CARD_BATTLE.idleCam, f = _cbF(), I = _cb.idle || (_cb.idle = { a: 0, n: 0, at: 0, aim: null, who: null, from: 0 }), who = _cb.turn ? _cb.turn.who : null;
     if (who !== I.who) { I.who = who; if (who === "you") I.from = f; }   // (it waits from the start of your turn)
     const S = _cbIdleOk() && f - Math.max(_cbTouchAt, I.from) >= C.wait ? cardBattleIdleShots() : null;
-    if (!S || !S.length) { I.n = 0; I.at = 0; I.a += -I.a * C.back; if (I.a < 0.002) { I.a = 0; I.aim = null; } return; }
-    if (!I.at || f - I.at >= C.hold) { I.at = f; I.shot = I.n++; }
-    const want = _cbIdleAim(S[I.shot % S.length]);
-    if (!I.aim) I.aim = want.slice(); else for (let i = 0; i < 3; i++) I.aim[i] += (want[i] - I.aim[i]) * C.ease;   // (from one shot to the next, a pan)
+    if (!S || !S.length) { I.n = 0; I.at = 0; I.a += -I.a * C.back; if (I.a < 0.002) { I.a = 0; I.aim = null; I.dir0 = NaN; } return; }
+    if (!I.aim) I.dir0 = _cbCamWay();   // (the battle camera's own way as it begins: it swings from it, and back to it)
+    if (!I.at || f - I.at >= C.hold) { I.at = f; I.shot = I.n++; I.dirTo = _cbIdleDir(S[I.shot % S.length], I.aim ? I.aim[3] : I.dir0, I.dir0); }
+    const want = _cbIdleAim(S[I.shot % S.length], I.dirTo);
+    if (!I.aim) I.aim = want.slice(); else { for (let i = 0; i < 3; i++) I.aim[i] += (want[i] - I.aim[i]) * C.ease; I.aim[3] = Number.isFinite(I.aim[3]) ? I.aim[3] + _cbWrap(want[3] - I.aim[3]) * C.ease : want[3]; }   // (from one shot to the next, a pan and a swing)
     I.a += (1 - I.a) * C.ease;
+}
+// THE FIT, worked out a frame from the last picture, only when that picture is the battle camera's own at rest: the battle's ease done, not idle (the idle camera's angle is lower), nothing risen
+// or held, no attack's moment, and the camera's angle the same two frames running (not in the middle of a turn round). Else the last fit is kept
+function _cbFitTick() {
+    const L = _cb.lay, V = typeof VIEW3D !== "undefined" && VIEW3D.showing ? VIEW3D.view : null;
+    if (!L || _cb.phase === "off") { _cb.fit = _cb.fitNow = _cb.fitJ = null; return; }
+    const I = _cb.idle, cl = _cb.camDrawn, ok = V && cl && typeof V.screenNow === "function" && _cb.k >= 0.999 && !(I && I.a > 0) && !(_cb.intro && _cb.intro.foe) && !_cbDrag && !(typeof _cf !== "undefined" && _cf && _cf.up) && !_cb.playing && !(_cb.camA > 0.002);   // (not while a round plays out: the camera's draw toward the one acting is eased each time it is asked, so the picture lags what was asked)
+    if (ok) {
+        const S = (x, y) => V.screenNow(x, y, cardBattleLift(x, y)), c = S(cl[0], cl[1]), e1 = S(cl[0] + 1, cl[1]), e2 = S(cl[0], cl[1] + 1);
+        const n = c && e1 ? Math.hypot(e1[0] - c[0], e1[1] - c[1]) : 0, J = n > 1e-6 && e2 ? [(e1[0] - c[0]) / n, (e1[1] - c[1]) / n, (e2[0] - c[0]) / n, (e2[1] - c[1]) / n] : null;   // (the angle, whatever the nearness)
+        const still = J && _cb.fitJ && J.every((v, i) => Math.abs(v - _cb.fitJ[i]) < 1e-4); _cb.fitJ = J;
+        if (still) { const A = _cbAimAt(cardBattleFighters(), CARD_BATTLE.fit.fill, CARD_BATTLE.fit.max); if (A) _cb.fit = A; }
+    } else _cb.fitJ = null;
+    if (_cb.fit) { if (!_cb.fitNow) _cb.fitNow = cl ? [cl[0], cl[1], cl[2]] : _cb.fit.slice(); const e = CARD_BATTLE.fit.ease; for (let i = 0; i < 3; i++) _cb.fitNow[i] += (_cb.fit[i] - _cb.fitNow[i]) * e; }
 }
 // THE EDGES (js/game.js render, after the battle view's): the 3D picture's edges blurred (HIGH) and darkened, at the battle's strength. Built as the battle view builds its own (js/battleview.js:
 // a small copy scaled up, kept towards the edges by a ring), from the 3D view's canvas: drawn in the same frame the view drew it, so its picture is still there to copy.
@@ -1848,8 +1908,8 @@ function cardBattlePost() {
     const W = canvas.width, H = canvas.height, e = _cbSmooth(_cb.k), W2 = Math.max(1, Math.ceil(W / 2)), H2 = Math.max(1, Math.ceil(H / 2));
     const src = typeof document !== "undefined" && document.getElementById ? document.getElementById("view3dCanvas") : null;
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-    const low = typeof gfxLow !== "undefined" && gfxLow;
-    if (!low && src && src.width) {
+    const low = typeof gfxLow !== "undefined" && gfxLow, stage = typeof battleStageOn === "function" && battleStageOn();   // (ON THE BATTLE STAGE no blur, only the dark: the owner, 2026-12-13, of a battle there at 23 frames a second, "Off on the stage"; the copy of the picture a frame was the dearest part)
+    if (!low && !stage && src && src.width) {
         const s1 = _bvCv("cbS1", Math.max(1, Math.ceil(W / 4)), Math.max(1, Math.ceil(H / 4))), s2 = _bvCv("cbS2", Math.max(1, Math.ceil(W / 14)), Math.max(1, Math.ceil(H / 14))), ed = _bvCv("cbEdge", W2, H2);
         const mask = _bvRing("cbMask", W2, H2, 0.28, 0.6, "rgba(0,0,0,0)", "rgba(0,0,0,1)");
         if (s1 && s2 && ed && mask) {

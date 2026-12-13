@@ -104,17 +104,28 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const C = CARD_BATTLE.idleCam, o = {}, sq = _cbSquad().filter(_cbAlive), nm = u => _cb.foes.indexOf(u) >= 0 ? 'foe' + _cb.foes.indexOf(u) : 'mine';
             o.shots = cardBattleIdleShots().map(s => s.map(nm).join('+')).join(' ');
             const f = sq[0], far = [a, b].sort((p, q) => Math.hypot(q.x - f.x, q.y - f.y) - Math.hypot(p.x - f.x, p.y - f.y))[0]; _cb.orders.push({ f, kind: 'basic', target: far }); o.ordered = true; o.pair = nm(cardBattleIdleShots()[0][1]) === nm(far); _cb.orders.length = 0;   /* (an order as THE PLANNED TURN holds it, taken away again) */
-            _cbTouchAt = frame; __ticks(C.wait - 5); o.early = _cb.idle.a; __ticks(45); o.on = _cb.idle.a > 0.5; const cam = cardBattleCam(); o.nearer = cam.zoom > _cb.idle.base * 1.1;
+            _cbTouchAt = frame; __ticks(C.wait - 5); o.early = _cb.idle.a; __ticks(45); o.on = _cb.idle.a > 0.5; const cam = cardBattleCam(); o.nearer = cam.zoom > _cb.idle.base * 1.1; o.low = cam.pitch < (CARD_BATTLE.pitch - 10) * Math.PI / 180 && CARD_BATTLE.idleCam.pitch < 15;
             __ticks(C.hold); o.next = _cb.idle.shot >= 1;
             _cbTouchAt = frame; __ticks(25); o.back = _cb.idle.a < 0.05;
             _cbTouchAt = frame - C.wait - 10; _cb.playing = true; __ticks(40); o.playing = _cb.idle.a; _cb.playing = false;
             o.pitch = CARD_BATTLE.pitch; o.show = CARD_BATTLE.showcasePitch; cardBattleReset(); return o; })()`);
         same(/^(mine\+foe\d )+foe\d foe\d$/.test(r.shots), true, 'each of yours paired with an enemy, then the two enemies: ' + r.shots);
         same(r.pair, true, 'a follower ordered on an enemy (THE PLANNED TURN: held till END TURN) is paired with that enemy, not the nearest');
-        same(r.early, 0, 'not before the wait'); same(r.on, true, 'after it, in close'); same(r.nearer, true, 'nearer than the battle\'s own camera'); same(r.next, true, 'the next shot after a hold');
+        same(r.early, 0, 'not before the wait'); same(r.on, true, 'after it, in close'); same(r.nearer, true, 'nearer than the battle\'s own camera'); same(r.low, true, 'and down near the ground ("near ground lvl cams")'); same(r.next, true, 'the next shot after a hold');
         same(r.back, true, 'a touch brings it straight back'); same(r.playing, 0, 'never while the round plays out');
         same(r.pitch, 36, 'the battle camera at 36 degrees (50 before)'); same(r.show, 50, 'the catalog\'s stage keeps its own');
         same(/showcasePitch/.test(rd('js/showcase.js')), true, 'the catalog\'s stage reads its own angle');
+    });
+    check('A FOLLOWER WITH NO FACING YET (one loaded from a save that has not walked) turned to face across in a battle faces a number, not NaN: an evolved form drawn with NaN went missing from the 3D view (2026-12-13, two of three followers in a battle on the stage)', () => {
+        const r = J(`(function(){ const u = { x: 0, y: 0 }; faceToward(u, 3, 0, 0.3); const v = { x: 0, y: 0, dirX: NaN, dirY: NaN }; faceToward(v, 0, 2, 1); return [u.dirX, u.dirY, v.dirX, v.dirY].map(n => Number.isFinite(n) ? Math.round(n * 100) / 100 : String(n)).join(); })()`);
+        same(r, '1,0,0,1', 'facing the way wanted');
+    });
+    check('THE BARS IN THEIR OWN HEX ("Fit in its own hex"): a card battle\'s bar shorter than the 2D\'s, nearer the creature, its level and element over it; the 2D\'s unchanged. NO BLUR ON THE STAGE ("Off on the stage"): the dark edges only. THE FIT ("Always fit everyone") worked out from the picture the camera drew, held while a round plays out', () => {
+        const r = J(`(function(){ return { F: CARD_BATTLE.floorLook, L: BATTLE_VIEW.bar.len }; })()`), F = r.F, c = rd('js/cardbattle.js'), b = rd('js/battleview.js');
+        ok(F.len <= 45 && F.len < r.L && r.L === 60 && F.ahead <= 0.3 && F.stack === true, 'the sizes: ' + JSON.stringify(r));
+        ok(/battleFloorBar\(a, f, chip, null, CARD_BATTLE\.floorLook\)/.test(c) && /function battleFloorBar\(a, f, chip, more, opt\)/.test(b) && /opt && opt\.len \? opt\.len : BATTLE_VIEW\.bar\.len/.test(b), 'the card battle\'s own bar; the 2D\'s as it was');
+        ok(/stage = typeof battleStageOn === "function" && battleStageOn\(\)/.test(c) && /if \(!low && !stage && src && src\.width\)/.test(c), 'the blur left out on the stage');
+        ok(/function _cbFitTick\(\)/.test(c) && /_cbFitTick\(\); _cbIdleTick\(\);/.test(c) && /!_cb\.playing && !\(_cb\.camA > 0\.002\)/.test(c), 'the fit, each frame, held in a play-out');
     });
     check('ON THE STAGE none is let go: an enemy put far from you stays in the battle (THE BATTLE STAGE, 2026-12-12: nothing is ever "away" there)', () => {
         const r = J(`(function(){ __fresh(2); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __ant(player.x + 2, player.y), b = __ant(player.x + 2.5, player.y + 1); cardBattleChoose(a);

@@ -9,6 +9,7 @@ const ROOT = path.join(__dirname, '..');
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 let failures = 0;
+const CARD_BATTLE_FLOOR_SLACK = 8;   // (a hex 60 of the floor's units across, a tile; the bar's words at most this much narrower, so a little floor shows round them)
 function group(n) { console.log('\n' + n); }
 function check(name, fn) { try { fn(); console.log('  ok   ' + name); } catch (e) { failures++; console.log('  FAIL ' + name + ' — ' + e.message); } }
 function ok(c, m) { if (!c) throw new Error(m); }
@@ -273,6 +274,7 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
     const DR = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
     var H = innerHeight, tops = function () { return QA('#cbFan .cf-card').map(function (c) { return Math.round(c.getBoundingClientRect().top); }); };
     out.before = tops().join(); out.n = QA('#cbFan .cf-card').length;
+    var calm2 = document.createElement('style'); calm2.textContent = '#cbScreen #cbFan::before, #cbScreen #cbFan .cf-shade { transition: none !important; }'; document.head.appendChild(calm2);   /* (the shade where it stands, not easing) */
     var fc = card('focus'), at = mid(fc); ptr('pointerdown', at, fc); ptr('pointerup', at); step(1); fc = card('focus'); at = mid(fc); out.risen = fc.classList.contains('cf-up');
     ptr('pointerdown', at, fc); ptr('pointermove', [at[0], at[1] - 40]); ptr('pointermove', [at[0], at[1] - 90]);
     out.drag = !!_cbDrag && Q('#cbFan').classList.contains('cf-dragging'); out.low = tops().every(function (t) { return t >= H - CARD_FAN.peek - 3; }); out.gone = getComputedStyle(card('focus')).opacity;
@@ -291,6 +293,30 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
         same(DR.back, true, 'cancelled: back as it was'); same(DR.kept, true, 'nothing played'); same(DR.bandAgain, true, 'and its place the hand\'s again');
         same(DR.keep, 'true,false,false', 'a MODIFY card keeps a follower\'s attack card up (to be let go on: js/cardbattle.js _cbModAt), nothing else');
         ok(DR.arts > 0, 'the Brawler\'s attack cards with a picture: ' + DR.arts); same(DR.fade, Array(DR.arts).fill('none').join(), 'no fade over their words');
+    });
+
+    // THE BATTLE'S CAMERA ON THE STAGE (the owner, 2026-12-13, of a picture where the enemies stood under the cards and the squad's plates: "Always fit everyone"; of the idle camera: "if idle zoom
+    // in on the creatures and pairings", "6 seconds is fine but I want real close up and near ground lvl cams"; the bars: "Fit in its own hex"; the frame rate: "Off on the stage"); and every
+    // follower's body drawn (two of three were missing in a battle: a follower with no facing yet was turned to face across from NaN, js/abilities.js _turnBody)
+    const FT = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
+    var inside = function () { _cb.openAt = null; var o = _cbIdleOpen(), bad = []; cardBattleFighters().forEach(function (u) { var L = cardBattleLift(u.x, u.y), p = V.screenNow(u.x, u.y, L), q = V.screenNow(u.x, u.y, L + V.top(u));
+      [p, q].forEach(function (c) { if (!(c[0] >= o[0] && c[0] <= o[2] && c[1] >= o[1] && c[1] <= o[3])) bad.push((u.evolved || u.name || 'cube') + '@' + c.map(Math.round).join(',')); }); }); return bad.join(' ') || 'all'; };
+    var stepV = function (k) { for (var i = 0; i < k; i++) { V.dry(true); _simStep(true); } };   /* (frames the 3D view places its camera in, with no picture: a step with none, step(), draws no view, so the camera would not move) */
+    out.stage = typeof battleStageOn === 'function' && battleStageOn(); var C = CARD_BATTLE.idleCam, wait0 = C.wait; C.wait = 1e9;
+    stepV(90); out.fit = !!_cb.fit; out.in0 = inside(); _cb.openAt = null; out.open0 = _cbIdleOpen().map(Math.round).join(); view3dTurnBy(2); stepV(50); out.in2 = inside(); view3dTurnBy(1); stepV(50); out.in3 = inside(); view3dTurnBy(1); stepV(5);
+    out.bodies = _cbSquad().map(function (f) { var b = V.bodyOf(f); return !!b && V.has(f) && Number.isFinite(b.rotation.y) && Number.isFinite(f.dirX) && Number.isFinite(f.dirY); }).join();
+    var nb = 0, cv = _bvCv; _bvCv = function (k) { if (k === 'cbS1') nb++; return cv.apply(this, arguments); }; V.dry(false); _simStep(true); _bvCv = cv; out.blur = nb;
+    ctx.save(); ctx.font = '12px ' + BV_FLOOR_FACE; out.label = Math.round(ctx.measureText('LV10').width + 20); ctx.restore();
+    C.wait = 60; _cbTouchAt = _cbF(); stepV(C.wait - 10); out.early = _cb.idle.a;   /* (its wait cut short here: steps are dear in a browser with no graphics card; the wait itself is tests/cardbattle.js's) */
+    stepV(130); var cam = cardBattleCam(); out.on = +_cb.idle.a.toFixed(2); out.nearer = +(cam.zoom / _cb.idle.base).toFixed(2); out.pitch = +(cam.pitch * 180 / Math.PI).toFixed(1); out.shots = cardBattleIdleShots().length;
+    ptr('pointerdown', [5, 5]); ptr('pointerup', [5, 5]); stepV(40); out.back = _cb.idle.a; out.pitchBack = +(cardBattleCam().pitch * 180 / Math.PI).toFixed(1); C.wait = wait0;`));
+    if (FT) check('THE BATTLE\'S CAMERA ON THE STAGE: every fighter, feet and top, in the open part of the screen (right of the plates, left of the panel, under the banner, above the cards) at every turn ("Always fit everyone"); every follower\'s body drawn, its facing a number; no blurred edges on the stage ("Off on the stage"); the bar\'s level and element as narrow as a hex; idle, the camera close and down near the ground ("real close up and near ground lvl cams"), back on a touch', () => {
+        same(FT.threw, undefined, 'threw'); same((FT.errs || []).length, 0, 'page errors: ' + (FT.errs || []).join(' | ')); same(FT.stage, true, 'on the stage');
+        same(FT.fit, true, 'the fit worked out'); same([FT.in0, FT.in2, FT.in3].join(' | '), 'all | all | all', 'everyone in the open part, turned three ways');
+        ok(/^(true,?)+$/.test(FT.bodies), 'every follower\'s body drawn, facing a number: ' + FT.bodies); same(FT.blur, 0, 'no blur copied on the stage');
+        ok(FT.label <= 60 - CARD_BATTLE_FLOOR_SLACK, 'the level and the element over the bar, ' + FT.label + ' wide (a hex is 60 across)');
+        same(FT.early, 0, 'not before the wait'); ok(FT.on > 0.95, 'in close after it: ' + FT.on); ok(FT.nearer >= 1.8, 'close: ' + FT.nearer + ' times the battle camera'); ok(FT.pitch < 11, 'down near the ground: ' + FT.pitch + ' degrees');
+        ok(FT.shots >= 5, 'its shots: ' + FT.shots); ok(FT.back < 0.05, 'a touch brings it back: ' + FT.back); same(FT.pitchBack, 36, 'the battle camera\'s angle again');
     });
 
     console.log('\n' + (failures ? failures + ' FAILED' : 'all passed'));

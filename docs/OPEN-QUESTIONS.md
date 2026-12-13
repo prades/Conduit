@@ -124,6 +124,12 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## The battle's camera, the idle shots and the bars (2026-12-13, branch `claude/friendly-thompson-w581x0` over `2026-11-17ko`, not stamped; `CARD-BATTLES.md` §2.95)
+1. **The idle camera's shots** (the agent's): close and 10° down; for a follower and its target the camera behind the follower looking past it, 15° off the line; an enemy alone from your side; each shot 4 seconds. Closer, lower, longer, or other shots (each follower alone too)?
+2. **The finger's zoom in a battle:** the fit sets the zoom, so pinching does not change it. Keep, or let a pinch zoom out further than the fit?
+3. **The frame rate on the stage** with the blur off: the owner checks the readout on the iPad (it read 23 frames a second before).
+4. **The floor's words** (WEAK!, STUNNED) are still written 1.15 tiles in front of the creature, past its hex: bring them in too?
+
 ## The Carriers' eggs in the Circuit's tutorial (2026-12-12, the working tree after build `2026-11-17kh`, not stamped; `FACILITY-CIRCUIT.md` §0 "Built: the Carriers' eggs", §4 RI)
 1. ~~**The draft lines** (ten, listed one by one in `FACILITY-CIRCUIT.md` §0): keep, change or cut each; including the cut of the approved "It picked you…" line at the pick, and the button's words CHOOSE ITS EVOLUTION · ◆ THE CRYSTAL'S ENERGY CARD · ITS FORM YOUR CHOICE.~~ **Answered (the owner, 2026-12-12):** lines 1 ("Keep all 3 sentences"), 2, 4, 5, 6 and 7 approved word for word; 3 and 10 cut; 8 and 9 approved before. Still open: the button's words CHOOSE ITS EVOLUTION · ◆ THE CRYSTAL'S ENERGY CARD · ITS FORM YOUR CHOICE (the agent's; not asked).
 2. **An egg "of the Carrier's element" in the players' game.** With EVOLVING BY SACRIFICE an unevolved follower has no element; the egg is made as any egg of an element (its element's energy card into your stock, the egg neutral until it evolves). Keep that, or give the egg no card, or something else?
