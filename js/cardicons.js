@@ -166,7 +166,7 @@ const CARD_ICON_BORROW = { crushing_tide: "type:crushing", seep: "venom_gland", 
     // THE DEC 9-10 SET (docs/CARD-SET-3-VETTING.md): BACKLASH borrows COUNTER's (a shield sending the blow back; the agent's pick)
     backlash: "counter",
     // the rest of its first part (built 2026-12-11): the nearest in meaning, the agent's picks
-    raw_power: "impact_studs", honed_edge: "type:slashing", affinity: "attuned_core", amped: "overclock_chip", handoff: "tag_team", on_a_roll: "berserk", dead_mans_switch: "seared_charge",
+    raw_power: "impact_studs", honed_edge: "type:slashing", affinity: "attuned_core", amped: "overclock_chip", handoff: "tag_team", on_a_roll: "berserk", dead_mans_switch: "seared_charge", refresh: "capacitor_bank",
     overclock: "speed_trial", blast_shield: "bulwark", for_the_fallen: "last_stand", spiked_plating: "thorn_band",
     // THE WARDS (docs/WARD-CARDS.md, build 2026-11-17ju): COVER's ringed shield, one symbol for all eight, coloured by the element each resists (the agent's pick)
     ward_fire: "cover", ward_electric: "cover", ward_ice: "cover", ward_flux: "cover", ward_core: "cover", ward_toxic: "cover", ward_blossom: "cover", ward_water: "cover", ward_ground: "cover",

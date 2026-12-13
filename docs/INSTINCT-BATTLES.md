@@ -868,6 +868,19 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
   - **A consequence:** WARP FIELD (ACTION cards cost 1 less) no longer cheapens the five, which are MODIFY cards now. **Kept so** (the owner, 2026-12-11, "Yes" to keeping it as it is); the five's "Its block:" words kept the same way.
   - **Tests:** `tests/ownblock.js` (new, 7 checks); the checks of `tests/cardbattle.js`, `cardface.js`, `cardfan.js`, `cardmarket.js` and `market.js` that used the BLOCK card now use another card or the own block.
 
+### 9.34 REFRESH: a Mage resets the Secondary cooldown of the allies beside it (decided 2026-12-13; built in `2026-11-17kp`, branch `claude/zen-cerf-3m8mq5`)
+- **The ask** (the owner, 2026-12-13): "I want a card that will refresh the user nearby followers secondary attack. If it's on cooldown. This would be for mages only."
+- **Decided** (a question box the same day, of the agent's options):
+  1. **Nearby is beside it** ("Beside it"): the allies in the six hexes touching the Mage (as SHIELD WALL and WASH AWAY reach).
+  2. **It uses the Mage's turn** ("Uses its turn"): an ACTION card, as FOCUS is.
+  3. **1 energy** ("1 energy"), any element: Unrefined by its cost.
+  4. **Found in the packs** ("Packs"), not in a new game's starting deck. Like every tactic card a run can own, it is also on the card shop's shelf and priced by the card market.
+- **What a cooldown is here** (§2.55 of `CARD-BATTLES.md`): a Brawler's and a Technician's Secondary sit out their RECHARGE after they fire; a Mage's own cards never cool down. So REFRESH serves the Brawlers and Technicians next to a Mage.
+- **The agent's, provisional:** the name REFRESH; its words ("Each ally beside it: its Secondary's cooldown ends. Ready now."); its element electric (the Mages' archetype, which also colours it; any energy pays); not the Mage itself (its own Secondary has no cooldown; ADOBE's BOULDER is the one Mage attack that recharges, and REFRESH leaves it be); a Technician's Secondary still **charging** (not yet fired) is not a cooldown and is left as it is; refused with nothing paid when no ally beside it is cooling down ("NO ALLY BESIDE IT IS COOLING DOWN", the playtest's "nothing wasted", §9.26); done at once, so it cannot be taken back once placed (as WASH AWAY); its symbol the CAPACITOR BANK's.
+- **As built** (`js/cardbattle.js` `CARD_CHANCE.refresh`, `_cbRefreshMates`, `_cbTcPlace`; `js/cardicons.js`): placed on a Mage holding it in the hand, it pays 1 energy, clears every cooldown of each live ally beside it (`_cb.cd`), shows READY over each and "REFRESH · n ALLY'S SECONDARY READY", and is the Mage's turn. Another class's follower cannot play it ("A MAGE'S CARD"). With the deck on (the players' game), a Secondary whose cooldown ends is ready in the ally's row of attacks that same round; in the old deal (no deck) it is dealt from the next hand.
+- **The robots** (`FACILITY-CIRCUIT.md` §4 RI): their forms do not play Secondaries yet (stage R4), so nothing of theirs cools down and no robot deck holds REFRESH. *(Gap noted.)*
+- **Tests:** `tests/cardbattle.js` ("REFRESH"), and the counts of the cards and the packs in `tests/cardbattle.js` and `tests/cardface.js`.
+
 ## 10. Verification record
 | Check | Result | Evidence / notes |
 |---|---|---|
