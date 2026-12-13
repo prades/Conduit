@@ -206,6 +206,15 @@ Asked after ADOBE's look was approved and the other two were left as drafts. Ask
 - The ward's name. (Offered: keep RUBBLE GUARD; rename it.) The owner: **"GROUND: keep RUBBLE GUARD"**.
 - What next. (Offered: stage 5; Merge; pause.) The owner: **"GROUND: Merge"**: stages 1 to 4 go to main, stamped `2026-11-17kk` (`kj` was taken by another session's branch).
 
+**GROUND, stage 5's questions (2026-12-13, the owner: "Go for it"; by question box, each question and option naming GROUND or its robot).**
+- How a player first gets GROUND. (Offered: beat its robot, "a new GROUND robot challenger; beat it and win a GROUND egg"; a code, as WATER; the conversion apparatus; DUST FEELER digs one up.) The owner: **"GROUND: beat its robot"**.
+- GROUND in packs once had. (Offered: yes, in packs, "once someone has GROUND it counts as found: packs deal GROUND energy and RUBBLE GUARD, and the shop sells them"; not yet.) The owner: **"GROUND: yes, in packs (Recommended)"**.
+- The robot. (Offered: yes, a new one; an existing robot gets GROUND forms.) The owner: **"GROUND: yes, a new one (Recommended)"**.
+- The GROUND robot's style. (Offered: burrower, "its creatures tunnel up behind your weakest follower and bite"; fortress, "walls up and drops boulders from behind cover"; quake, "slows all of your followers first, then sinkholes them while they're bunched up".) The owner: **"GROUND robot: quake"**.
+- Where the GROUND robot stands. (Offered: the Underground, "near DUST FEELER's buried spot there"; the Crystal Chamber; the Lounge; the Card Shop.) The owner: **"GROUND robot: the Underground"**.
+- Its team. (Offered: all three, "DUSTJAW, ADOBE and DUST FEELER; its level my number, a little above the Ice Carrier's 6"; two; DUSTJAW alone.) The owner: **"GROUND robot: all three (Recommended)"**.
+- Its name. (Offered: GROUND CARRIER, named as the others; its own name.) The owner typed **"Brak"**.
+
 ## 4. Non-goals (now)
 - ROCK's and METAL's creatures (next, each by its own interview); LIGHT ("No light yet"); WATER stays got by its code.
 - No change to the element chart.
