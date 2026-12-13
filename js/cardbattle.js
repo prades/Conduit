@@ -1802,7 +1802,7 @@ function cardBattleCam() {
 // below is made from the 3D view's canvas drawn into this 2D canvas, which makes the browser read the picture back from the graphics card every frame of a battle (the readout's "edge"). With
 // ?edge=gl the 3D view makes the same blurred copy itself and lays it on its own picture (view3d/core.js), and only the darkening is drawn here. The same look where nothing is drawn on this canvas
 // under it (on your turn nothing is); where something is (a fighter the view has no body for, an effect in 2D) it is now over the blur, not under it
-const CB_EDGE_GL = typeof location !== "undefined" && /[?&]edge=gl(&|$)/.test(location.search || "");
+const CB_EDGE_GL = typeof EDGE_GL_ON !== "undefined" && EDGE_GL_ON === true;   // (?edge=gl, read with the address's other switches: js/config.js)
 // the strength the 3D view lays the edges on at this frame (0: none, or the page's own way below)
 function cardBattleEdgeGL() { return CB_EDGE_GL && _cb.k > 0.001 && !(typeof gfxLow !== "undefined" && gfxLow) && !(typeof _simGhost !== "undefined" && _simGhost) ? _cbSmooth(_cb.k) : 0; }
 function cardBattlePost() {

@@ -46640,6 +46640,9 @@ const GAMEVIEW = (function () {
         bodyKey(a) { const b = live.get(a); return b ? b.key : null; }, bodyOf(a) { const b = live.get(a); return b ? b.holder : null; },
         draw, has(a) { return shown.has(a); }, top(a) { const b = live.get(a); return (b && b.top) || 22; },
         lightAt(x, y) { return ldata[at4(Math.round(x), Math.round(y))] / 255; },
+        lightFresh() { const was = ldata.slice(); lSnapLen = -1; lights(); let n = 0; for (let i = 0; i < was.length; i++)
+            if (was[i] !== ldata[i])
+                n++; return n; },
         keeps(it) {
             if (OWN.has(it.fp) && !(it.fp === 'wdecor' && !WDECOR.has(it.kind)))
                 return false;

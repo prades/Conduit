@@ -1371,9 +1371,8 @@ function render() {
     if (typeof drawFollowerPoisonMarks === "function") drawFollowerPoisonMarks();   // green bubbles over a poisoned follower (js/combat.js)
     if (typeof techDrawOverlay === "function") techDrawOverlay();   // a launcher site's highlight and label, the arc a launcher throws on, the aim's rings, a flyer's shadow (js/techabilities.js)
     if (typeof view3dWorldEnd === "function" && view3dWorldEnd()) drawFacilityNetworkHUD();   // THE 3D VIEW: the zoom off; while it swings round a turn the 2D over it is wiped (it lines up only at a quarter turn); the network panel, held back from the world pass, unzoomed (js/view3d.js)
-    { const _te = _simGhost ? 0 : _perfNow();
-    if (typeof battleViewPost === "function") battleViewPost();   if (typeof cardBattlePost === "function") cardBattlePost();   // CARD BATTLES: the 3D picture's edges blurred and darkened (js/cardbattle.js)
-    if (!_simGhost) perfPartAdd("edge", _perfNow() - _te); }   // (the readout's EDGES)
+    const _te = _simGhost ? 0 : _perfNow();   // (the readout's EDGES: the two below)
+    if (typeof battleViewPost === "function") battleViewPost();   if (typeof cardBattlePost === "function") cardBattlePost();   if (!_simGhost) perfPartAdd("edge", _perfNow() - _te);   // CARD BATTLES: the 3D picture's edges blurred and darkened (js/cardbattle.js)
     drawFloatingTexts();
     perfWorldEnd();   // (the readout: the world and what is over it drawn; from here on the HUD's panels)
     if (typeof showcaseOn === "function" && showcaseOn()) { perfFrameEnd(); return; }   // THE CATALOG'S STAGE: the picture and its numbers, no panel or button over it (js/showcase.js)

@@ -31,6 +31,7 @@ function enginePlan(protocol, search) {
     return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam, instinct, hexfloor, capsule };
 }
 const ENGINE_PLAN = enginePlan(typeof location !== "undefined" && location ? location.protocol : "", typeof location !== "undefined" && location ? location.search : "");
+const EDGE_GL_ON = typeof location !== "undefined" && !!location && /[?&]edge=gl(&|$)/.test(location.search || "");
 if (ENGINE_PLAN.capsule)
     try {
         location.replace(location.pathname.replace(/[^/]*$/, "") + "capsule/play.html" + location.search + location.hash);
@@ -27919,7 +27920,7 @@ function cardBattleCam() {
     }
     return { k: _cbSmooth(_cb.k), x, y, pitch: CARD_BATTLE.pitch * Math.PI / 180, yaw: CARD_BATTLE.yaw, zoom, dir: L ? _cbCamDir(L) : undefined, side: !!L && L.dir !== undefined };
 }
-const CB_EDGE_GL = typeof location !== "undefined" && /[?&]edge=gl(&|$)/.test(location.search || "");
+const CB_EDGE_GL = typeof EDGE_GL_ON !== "undefined" && EDGE_GL_ON === true;
 function cardBattleEdgeGL() { return CB_EDGE_GL && _cb.k > 0.001 && !(typeof gfxLow !== "undefined" && gfxLow) && !(typeof _simGhost !== "undefined" && _simGhost) ? _cbSmooth(_cb.k) : 0; }
 function cardBattlePost() {
     if (_cb.k <= 0.001 || typeof ctx === "undefined" || typeof canvas === "undefined" || !canvas.width || typeof _bvCv !== "function" || typeof _bvRing !== "function")
@@ -67954,15 +67955,13 @@ function render() {
         techDrawOverlay();
     if (typeof view3dWorldEnd === "function" && view3dWorldEnd())
         drawFacilityNetworkHUD();
-    {
-        const _te = _simGhost ? 0 : _perfNow();
-        if (typeof battleViewPost === "function")
-            battleViewPost();
-        if (typeof cardBattlePost === "function")
-            cardBattlePost();
-        if (!_simGhost)
-            perfPartAdd("edge", _perfNow() - _te);
-    }
+    const _te = _simGhost ? 0 : _perfNow();
+    if (typeof battleViewPost === "function")
+        battleViewPost();
+    if (typeof cardBattlePost === "function")
+        cardBattlePost();
+    if (!_simGhost)
+        perfPartAdd("edge", _perfNow() - _te);
     drawFloatingTexts();
     perfWorldEnd();
     if (typeof showcaseOn === "function" && showcaseOn()) {

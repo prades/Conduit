@@ -90,6 +90,8 @@ function enginePlan(protocol, search) {
     return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam, instinct, hexfloor, capsule };
 }
 const ENGINE_PLAN = enginePlan(typeof location !== "undefined" && location ? location.protocol : "", typeof location !== "undefined" && location ? location.search : "");
+// A CARD BATTLE'S EDGES ON THE GRAPHICS CARD (?edge=gl; the agent's, provisional, for the owner to compare: docs/VIEW-3D.md §9, js/cardbattle.js cardBattleEdgeGL)
+const EDGE_GL_ON = typeof location !== "undefined" && !!location && /[?&]edge=gl(&|$)/.test(location.search || "");
 // the send-on to the capsule (beside this page: game.html and play.html sit at the site's top, capsule/ under it); js/init.js starts nothing while it goes (ENGINE_PLAN.capsule)
 if (ENGINE_PLAN.capsule) try { location.replace(location.pathname.replace(/[^/]*$/, "") + "capsule/play.html" + location.search + location.hash); } catch (e) {}
 // THE MODE BUTTON's choice (js/cardbattle.js cardBattleModeSet; the owner, 2026-11-23: "HUD button"), kept on this device: it wins over the plain address, not over one that names the fights (?battles=, ?cards)

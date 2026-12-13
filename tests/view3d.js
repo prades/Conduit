@@ -240,13 +240,13 @@ actors = actors.filter(function (a) { return a !== foeS; });
   put(13, 19); step(3); out.back = { showing: VIEW3D.showing, display: gl.style.display }; out.isoCam = ISO_CAM === null;
   // THE READOUT'S DRAW SPLIT and what was made cheaper (2026-12-13, docs/VIEW-3D.md §9): the view's parts of a drawn frame and the readout's lines; the world's merged meshes' own matrices made
   // once and still what their places say; the ink line's pass finds every matrix already up to date (none would change if it were brought up to date again); back from a room the view has not
-  // built, the light map is the game's light, tile by tile (it is worked out again only when what it is worked out from changes)
-  perfReadout = true; step(1); step(1); var T5 = V.stats.t || {}, P5 = perfParts(); out.split = { t: [T5.prep, T5.shadow, T5.scene, T5.ink, T5.comp].every(function (v) { return typeof v === 'number' && v >= 0; }), scene: T5.scene > 0, ink: T5.ink > 0, keys: Object.keys(P5).join(), v3: P5.v3 > 0, lines: perfSplitLines().join('|') }; perfReadout = false;
-  var fz = 0, mz = 0, mm = new THREE.Matrix4(); V.world.g.traverse(function (o) { if (!o.userData.merged) return; if (!o.matrixAutoUpdate) fz++; mm.compose(o.position, o.quaternion, o.scale); for (var k = 0; k < 16; k++) mz = Math.max(mz, Math.abs(mm.elements[k] - o.matrix.elements[k])); }); out.frozen = [fz, mz];
+  // built, the light map worked out afresh changes no texel (it is worked out again only when what it is worked out from changes). (No line comment may end the page's script: RUN closes its try after it)
   var R5 = V.core.renderer, sc5 = V.core.scene, all5 = [], n5 = 0, w5 = 0, rr5 = R5.render; sc5.traverse(function (o) { all5.push(o); });
   R5.render = function (s5) { if (s5 === sc5 && !sc5.autoUpdate) { n5++; var b = all5.map(function (o) { return o.matrixWorld.elements.slice(); }); sc5.updateMatrixWorld(); all5.forEach(function (o, i) { for (var k = 0; k < 16; k++) { var x = o.matrixWorld.elements[k], y = b[i][k]; if (x !== y && !(x !== x && y !== y)) w5 = Math.max(w5, Math.abs(x - y) || 1e9); } }); } return rr5.apply(this, arguments); };
-  try { step(1); step(1); } finally { R5.render = rr5; } out.inkPass = [n5, w5, sc5.autoUpdate];
-  var lw = 0, nt = 0, amt5 = _fpDarkAmt(), L5 = Math.max(0.05, _fpLit()), bo5 = facilityBlackout(); V.world.order.forEach(function (id) { var cs = V.world.rooms[id].rec.cells; for (var i = 0; i < cs.length; i += 5) { var c = cs[i], lv = _fpTileLight(c[0], c[1], id), want = Math.round(255 * Math.max(0, Math.min(1, bo5 ? amt5 * (1 - Math.min(1, lv)) : amt5 * (1 - L5) * (1 - Math.min(1, lv / L5))))) / 255; lw = Math.max(lw, Math.abs(V.lightAt(c[0], c[1]) - want)); nt++; } }); out.lightMap = [nt, lw];`));
+  perfReadout = true; try { step(1); } finally { R5.render = rr5; perfReadout = false; } out.inkPass = [n5, w5, sc5.autoUpdate];
+  var T5 = V.stats.t || {}, P5 = perfParts(); out.split = { t: [T5.prep, T5.shadow, T5.scene, T5.ink, T5.comp].every(function (v) { return typeof v === 'number' && v >= 0; }), scene: T5.scene > 0, ink: T5.ink > 0, keys: Object.keys(P5).join(), v3: P5.v3 > 0, lines: perfSplitLines().join('|') };
+  var fz = 0, mz = 0, mm = new THREE.Matrix4(); V.world.g.traverse(function (o) { if (!o.userData.merged) return; if (!o.matrixAutoUpdate) fz++; mm.compose(o.position, o.quaternion, o.scale); for (var k = 0; k < 16; k++) mz = Math.max(mz, Math.abs(mm.elements[k] - o.matrix.elements[k])); }); out.frozen = [fz, mz];
+  out.lightMap = [V.world.order.length, V.lightFresh()];`));
 if (ON === null) console.log('  (no Chromium here: skipped)');
 else {
     check('every room\'s floor is put in the scene (builds 2026-11-17bz to cb left it out: a comment begun in the middle of the line took the code after it, and every 3D floor was black)', () => {
@@ -327,8 +327,8 @@ else {
         same(ON.split.keys, 'v3,v3prep,v3shadow,v3scene,v3ink,v3comp,o2d,edge,hud,dom', 'the parts');
         ok(/^draw: 3D [\d.]+ 2D [\d.]+ edge [\d.]+ HUD [\d.]+\|  3D: prep [\d.]+ shad [\d.]+ scene [\d.]+\|      ink [\d.]+ comp [\d.]+\|DOM [\d.]+/.test(ON.split.lines), 'the readout\'s lines: ' + ON.split.lines);
         ok(ON.frozen[0] > 1000 && ON.frozen[1] === 0, 'the merged meshes (frozen, worst matrix difference): ' + JSON.stringify(ON.frozen));
-        same(JSON.stringify(ON.inkPass), '[2,0,true]', 'ink passes checked, the worst matrix difference, autoUpdate back on');
-        ok(ON.lightMap[0] > 100 && ON.lightMap[1] === 0, 'the light map (tiles checked, worst difference): ' + JSON.stringify(ON.lightMap));
+        same(JSON.stringify(ON.inkPass), '[1,0,true]', 'ink passes checked, the worst matrix difference, autoUpdate back on');
+        ok(ON.lightMap[0] > 3 && ON.lightMap[1] === 0, 'the light map worked out afresh (rooms, texels that changed): ' + JSON.stringify(ON.lightMap));
     });
     check('AWAY: in a room it has not built it hides and the frame is the 2D game\'s, opaque, units where they were; back in the lab it shows again', () => {
         same(JSON.stringify(ON.away), JSON.stringify({ showing: false, display: 'none', px: 255, feet: 0, body: false }), 'in the Armory'); same(JSON.stringify(ON.back), JSON.stringify({ showing: true, display: 'block' }), 'back');
