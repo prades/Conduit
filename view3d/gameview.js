@@ -180,7 +180,16 @@ const GAMEVIEW = (function () {
   // way it is I think the facilities should be more lit up"; in 3D it supersedes "Definitely liking the dark mode more", build 2026-11-16b): the room you are in at full light (the game's
   // lit level counts as full), a room you are not in as dark as the room you are in was (the game's night, js/facilitystyle.js _fpDarkTileOver, laid on at amt * (1 - lit)), a pool at a
   // door in between; a blackout as dark as the game's own (amt * (1 - lv)): it is play
-  function lights() { if (!GM.lightOn) return; const amt = GM.darkAmt, L = Math.max(0.05, GM.lit), bo = GM.blackout, own = {}; let changed = false;
+  // THE SAME LIGHT AS LAST FRAME? What the texel of every tile is worked out from (the game's darkness, its lit level, each room's light, the pools of light at the doors) as last frame:
+  // then every texel is what it was, and the walk over every tile of the world (a few thousand, each asking the game its light) is not made again. In a blackout the lamps' and the emergency
+  // lights' glow moves with the frame, so it is worked out every frame there. 2026-12-13, measured: docs/VIEW-3D.md §9
+  const lSnapN = [], lSnapR = []; let lSnapLen = -1;
+  function lightSame(amt, L, bo) {
+    const fp = GM.fp; if (bo || !fp || !fp.light) { lSnapLen = -1; return false; }
+    let i = 0, j = 0, same = lSnapLen >= 0; const n = (v) => { if (same && lSnapN[i] !== v) same = false; lSnapN[i++] = v; }, r = (v) => { if (same && lSnapR[j] !== v) same = false; lSnapR[j++] = v; };
+    n(amt); n(L); r(fp.light); for (const [k, v] of fp.light) { r(k); n(v); } n(fp.pools ? fp.pools.length : -1); if (fp.pools) for (const q of fp.pools) { n(q.x); n(q.y); n(q.s); n(q.r); n(q.k); r(q.rooms); }
+    if (i + j !== lSnapLen) same = false; lSnapLen = i + j; return same; }
+  function lights() { if (!GM.lightOn) return; const amt = GM.darkAmt, L = Math.max(0.05, GM.lit), bo = GM.blackout, own = {}; let changed = false; if (lightSame(amt, L, bo)) return;
     const dk = lv => Math.round(255 * Math.max(0, Math.min(1, bo ? amt * (1 - Math.min(1, lv)) : amt * (1 - L) * (1 - Math.min(1, lv / L))))), put = (i, v) => { if (ldata[i] !== v) { ldata[i] = v; changed = true; } };
     for (const t of lit) put(t.i, dk(GM.tileLight(t.x, t.y, t.room)));
     for (const t of wallLit) put(t.i, own[t.own] !== undefined ? own[t.own] : (own[t.own] = dk(GM.roomLight(t.own))));
@@ -378,9 +387,10 @@ const GAMEVIEW = (function () {
     stats.fields = FIELDS.step(battling() ? GM.battleFields : null, f0, GM.meteor);   // (the Ultimates' fields in a battle, in 3D: view3d/fields.js; after ATT.draw, so a field the registry drew this frame is left to it)
     stats.marks = MARKS.step(battling() ? GM.battleMarks : null, f0, u => { const b = live.get(u); return ((b && b.top) || 22) / UPX; }, cam);   // (who blocks, who charges, on their bodies: a hologram shield, an aura; view3d/fields.js battleMarksMake)
     stats.statuses = LOOKS.step(shown, looksMask, looksBody, f0, cam, GM.comboFlashes);   // (the statuses on their bodies: view3d/statuses.js; after the faints, so a body put away this frame is its own colour again)
-    if (noPic) { stale = true; snap = false; stats.frames++; stats.dry = (stats.dry || 0) + 1; stats.bodies = shown.size; stats.fx3d = ATT.stats; stats.ms = performance.now() - t0; return; }   // (a frame with no picture: above)
+    if (noPic) { stale = true; snap = false; stats.frames++; stats.dry = (stats.dry || 0) + 1; stats.bodies = shown.size; stats.fx3d = ATT.stats; stats.ms = performance.now() - t0; { const o = stats.t || (stats.t = {}); o.prep = stats.ms; o.shadow = o.scene = o.ink = o.comp = 0; } return; }   // (a frame with no picture: above)
     if (LOW && stats.frames % 30 === 0) LOW.wrap(scene);   // (THE LOW CAMERA: whatever was made since, an attack's effect, bent too)
-    const fx = turning() || battling() || (LOW && !CORE.depthOK) ? null : marks(floorMarks); if (LOW) { lowLight(); if (fx) lowMarks(); } else CORE.aimLight(at.x, at.z, Math.max(game.width, game.height) / UNIT / (GM.viewZoom || 1)); CORE.draw(cam, null, { fx, fresh: stale }); stale = false;   // (the floor's marks are laid out for a quarter turn: none while it swings)
+    const fx = turning() || battling() || (LOW && !CORE.depthOK) ? null : marks(floorMarks); if (LOW) { lowLight(); if (fx) lowMarks(); } else CORE.aimLight(at.x, at.z, Math.max(game.width, game.height) / UNIT / (GM.viewZoom || 1)); const tPre = performance.now(); CORE.draw(cam, null, { fx, fresh: stale }); stale = false;   // (the floor's marks are laid out for a quarter turn: none while it swings)
+    { const T = CORE.times, o = stats.t || (stats.t = {}); o.prep = tPre - t0; o.shadow = T.shadow; o.scene = T.scene; o.ink = T.ink; o.comp = T.comp; }   // (the readout's 3D parts: js/view3d.js view3dDraw)
     snap = false; stats.frames++; stats.bodies = shown.size; stats.fx3d = ATT.stats; stats.fx = !!fx; stats.draws = CORE.renderer.info.render.calls; stats.tris = CORE.renderer.info.render.triangles; stats.ms = performance.now() - t0; }
   // THE LOW CAMERA's walls that sink (stage 3): besides the walls in front of the room you are in (the game's camera's rule, by its quarter turn, as ever), any wall that covers a body there
   // from where this camera is: a line from the body (its feet and its middle: 0.15 and 0.6 of a tile up) to the camera, bent as the picture is, that passes through one of the wall's faces or tops.

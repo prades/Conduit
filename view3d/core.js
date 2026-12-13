@@ -114,6 +114,9 @@ function view3dCore(opts) {
     for (const id of world.order) mergeStill(world.rooms[id].g, { chunk: CHUNK, from: world.rooms[id].rec.bb, copy: true }); for (const G of world.groups) mergeStill(G.g, { chunk: CHUNK * 2, copy: true }); for (const q of world.sentries) mergeStill(q.head); mergeStill(world.rest, { copy: true });
     for (const d of world.doors) if (d.leaves) for (const lf of d.leaves) mergeStill(lf.g);   // (a door's leaf slides: one mesh of its own)
     for (const p of Object.values(world.props || {})) if (p.states) for (const k of Object.keys(p.states)) { const sg = p.states[k], v = sg.visible; sg.visible = true; mergeStill(sg); sg.visible = v; }   // (a prop with states, the sewer kit's: each state's model one mesh a material, the hidden ones too)
+    // the world's merged meshes stand where they were made, in their holder's own space (what moves, a door's leaf, a wall that sinks, a prop that is carried, moves its holder): their own
+    // matrix is made once, not again every frame (their place in the world still follows their holder's). 2026-12-13, measured: docs/VIEW-3D.md §9
+    world.g.traverse(o => { if (o.userData.merged) { o.updateMatrix(); o.matrixAutoUpdate = false; } });
     return world;
   }
   // the walls in front of a room sink (the room that is opened), the others stand: eased over `dt` seconds of the wall's clock (0: at once)
@@ -151,15 +154,19 @@ function view3dCore(opts) {
   // more.fx (the game's view; with the ink line only): a picture the size of the screen (a canvas, its alpha as it is) laid on the FLOOR alone, where the floor shows: under
   // everything that stands on it ──
   const SEE = c => { c.layers.set(0); c.layers.enable(1); c.layers.enable(2); };   // (layers: 0 what moves, 1 what stands still, 2 what carries no ink line; 3 is the still things' plain copies, for the line's drawing and the shadows')
-  function draw(camera, over, more) { cam = camera; renderer.info.reset(); if (key && key.castShadow !== state.shadows) key.castShadow = state.shadows; renderer.shadowMap.needsUpdate = !!key && state.shadows && (drawn++ % 2 === 0 || !!opts.test || !!(more && more.fresh));   // (fresh: the frames before this one were not drawn, view3d/gameview.js noPic: the shadows are a frame's own whatever their turn)
-    if (state.ink) { SEE(cam); renderer.setRenderTarget(rtMain); renderer.render(scene, cam);
-      const bg = scene.background; scene.background = null; scene.overrideMaterial = idMat; cam.layers.set(0); cam.layers.enable(3); renderer.setRenderTarget(rtId); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, cam); scene.overrideMaterial = null; scene.background = bg;
+  // THE READOUT's 3D parts (js/game.js perfParts; the owner, 2026-12-13: "Measure first"): this frame's shadows' pass, the picture's pass less them, the ink line's pass, and the pass over the screen (ms)
+  const times = { shadow: 0, scene: 0, ink: 0, comp: 0 }, now = () => performance.now();
+  { const sm = renderer.shadowMap, smr = sm.render; sm.render = function () { const t = now(); try { return smr.apply(this, arguments); } finally { times.shadow += now() - t; } }; }
+  function draw(camera, over, more) { const t0 = now(); times.shadow = 0; times.ink = 0; let t1 = t0, t2 = t0; cam = camera; renderer.info.reset(); if (key && key.castShadow !== state.shadows) key.castShadow = state.shadows; renderer.shadowMap.needsUpdate = !!key && state.shadows && (drawn++ % 2 === 0 || !!opts.test || !!(more && more.fresh));   // (fresh: the frames before this one were not drawn, view3d/gameview.js noPic: the shadows are a frame's own whatever their turn)
+    if (state.ink) { SEE(cam); renderer.setRenderTarget(rtMain); renderer.render(scene, cam); t1 = now();
+      const bg = scene.background; scene.background = null; scene.overrideMaterial = idMat; cam.layers.set(0); cam.layers.enable(3); renderer.setRenderTarget(rtId); renderer.setClearColor(0x000000, 1); renderer.clear(); scene.autoUpdate = false; renderer.render(scene, cam); scene.autoUpdate = true; scene.overrideMaterial = null; scene.background = bg; t2 = now();   // (autoUpdate off for the ink line's pass: nothing has moved since the picture's pass brought every matrix up to date a moment ago, and that walk of the whole world was a third of the view's script a frame. 2026-12-13, measured: docs/VIEW-3D.md §9)
       const fx = more && more.fx && keyIds.floor ? more.fx : null; comp.uniforms.tFx.value = fx; comp.uniforms.useFx.value = fx ? 1 : 0; if (fx) { const c = idCol(keyIds.floor); comp.uniforms.floorId.value.set(c[0], c[1], c[2]); }
       comp.uniforms.near.value = cam.near; comp.uniforms.far.value = cam.far; comp.uniforms.isOrtho.value = cam.isOrthographicCamera ? 1 : 0; renderer.setRenderTarget(null); renderer.render(quadScene, quadCam); }
-    else { SEE(cam); renderer.setRenderTarget(null); renderer.render(scene, cam); }
-    if (over) { cam.layers.set(0); renderer.autoClear = false; renderer.render(over, cam); renderer.autoClear = true; } SEE(cam); }
+    else { SEE(cam); renderer.setRenderTarget(null); renderer.render(scene, cam); t1 = t2 = now(); }
+    if (over) { cam.layers.set(0); renderer.autoClear = false; renderer.render(over, cam); renderer.autoClear = true; } SEE(cam);
+    const t3 = now(); times.scene = Math.max(0, t1 - t0 - times.shadow); times.ink = t2 - t1; times.comp = t3 - t2; }
   const size = () => ({ w: cssW, h: cssH, pxW, pxH });
   return { opts, state, renderer, scene, P, ctx, gl2, depthOK, SEE, mergeStill, tagInk, mergeRigid, Batch, antBody, idCol, newInk: () => ++idCount * 3, countMeshes, buildWorld, openRoom, aimLight, resize, size, draw,
-    built: () => built, solids: () => idCount, key: () => key, resized() { sized = ''; },
+    built: () => built, solids: () => idCount, key: () => key, resized() { sized = ''; }, times,
     idMat, inkU: comp.uniforms };   // (THE LOW CAMERA's, view3d/lowcam.js: the ink line's drawing bent too; its edges by depth told the floor is seen at a slant; dOff: depth counted from there, a long lens's)
 }

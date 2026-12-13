@@ -34263,6 +34263,10 @@ function view3dCore(opts) {
                     mergeStill(sg);
                     sg.visible = v;
                 }
+        world.g.traverse(o => { if (o.userData.merged) {
+            o.updateMatrix();
+            o.matrixAutoUpdate = false;
+        } });
         return world;
     }
     function openRoom(world, room, dt, turn, more) {
@@ -34337,7 +34341,21 @@ function view3dCore(opts) {
         return true;
     }
     const SEE = c => { c.layers.set(0); c.layers.enable(1); c.layers.enable(2); };
+    const times = { shadow: 0, scene: 0, ink: 0, comp: 0 }, now = () => performance.now();
+    {
+        const sm = renderer.shadowMap, smr = sm.render;
+        sm.render = function () { const t = now(); try {
+            return smr.apply(this, arguments);
+        }
+        finally {
+            times.shadow += now() - t;
+        } };
+    }
     function draw(camera, over, more) {
+        const t0 = now();
+        times.shadow = 0;
+        times.ink = 0;
+        let t1 = t0, t2 = t0;
         cam = camera;
         renderer.info.reset();
         if (key && key.castShadow !== state.shadows)
@@ -34347,6 +34365,7 @@ function view3dCore(opts) {
             SEE(cam);
             renderer.setRenderTarget(rtMain);
             renderer.render(scene, cam);
+            t1 = now();
             const bg = scene.background;
             scene.background = null;
             scene.overrideMaterial = idMat;
@@ -34355,9 +34374,12 @@ function view3dCore(opts) {
             renderer.setRenderTarget(rtId);
             renderer.setClearColor(0x000000, 1);
             renderer.clear();
+            scene.autoUpdate = false;
             renderer.render(scene, cam);
+            scene.autoUpdate = true;
             scene.overrideMaterial = null;
             scene.background = bg;
+            t2 = now();
             const fx = more && more.fx && keyIds.floor ? more.fx : null;
             comp.uniforms.tFx.value = fx;
             comp.uniforms.useFx.value = fx ? 1 : 0;
@@ -34375,6 +34397,7 @@ function view3dCore(opts) {
             SEE(cam);
             renderer.setRenderTarget(null);
             renderer.render(scene, cam);
+            t1 = t2 = now();
         }
         if (over) {
             cam.layers.set(0);
@@ -34383,10 +34406,14 @@ function view3dCore(opts) {
             renderer.autoClear = true;
         }
         SEE(cam);
+        const t3 = now();
+        times.scene = Math.max(0, t1 - t0 - times.shadow);
+        times.ink = t2 - t1;
+        times.comp = t3 - t2;
     }
     const size = () => ({ w: cssW, h: cssH, pxW, pxH });
     return { opts, state, renderer, scene, P, ctx, gl2, depthOK, SEE, mergeStill, tagInk, mergeRigid, Batch, antBody, idCol, newInk: () => ++idCount * 3, countMeshes, buildWorld, openRoom, aimLight, resize, size, draw,
-        built: () => built, solids: () => idCount, key: () => key, resized() { sized = ''; },
+        built: () => built, solids: () => idCount, key: () => key, resized() { sized = ''; }, times,
         idMat, inkU: comp.uniforms };
 }
 ;
@@ -45669,11 +45696,47 @@ const GAMEVIEW = (function () {
                 halo.set(i, h = []);
             h.push(at4(b.x, b.y));
         }
+    const lSnapN = [], lSnapR = [];
+    let lSnapLen = -1;
+    function lightSame(amt, L, bo) {
+        const fp = GM.fp;
+        if (bo || !fp || !fp.light) {
+            lSnapLen = -1;
+            return false;
+        }
+        let i = 0, j = 0, same = lSnapLen >= 0;
+        const n = (v) => { if (same && lSnapN[i] !== v)
+            same = false; lSnapN[i++] = v; }, r = (v) => { if (same && lSnapR[j] !== v)
+            same = false; lSnapR[j++] = v; };
+        n(amt);
+        n(L);
+        r(fp.light);
+        for (const [k, v] of fp.light) {
+            r(k);
+            n(v);
+        }
+        n(fp.pools ? fp.pools.length : -1);
+        if (fp.pools)
+            for (const q of fp.pools) {
+                n(q.x);
+                n(q.y);
+                n(q.s);
+                n(q.r);
+                n(q.k);
+                r(q.rooms);
+            }
+        if (i + j !== lSnapLen)
+            same = false;
+        lSnapLen = i + j;
+        return same;
+    }
     function lights() {
         if (!GM.lightOn)
             return;
         const amt = GM.darkAmt, L = Math.max(0.05, GM.lit), bo = GM.blackout, own = {};
         let changed = false;
+        if (lightSame(amt, L, bo))
+            return;
         const dk = lv => Math.round(255 * Math.max(0, Math.min(1, bo ? amt * (1 - Math.min(1, lv)) : amt * (1 - L) * (1 - Math.min(1, lv / L))))), put = (i, v) => { if (ldata[i] !== v) {
             ldata[i] = v;
             changed = true;
@@ -46322,6 +46385,11 @@ const GAMEVIEW = (function () {
             stats.bodies = shown.size;
             stats.fx3d = ATT.stats;
             stats.ms = performance.now() - t0;
+            {
+                const o = stats.t || (stats.t = {});
+                o.prep = stats.ms;
+                o.shadow = o.scene = o.ink = o.comp = 0;
+            }
             return;
         }
         if (LOW && stats.frames % 30 === 0)
@@ -46334,8 +46402,17 @@ const GAMEVIEW = (function () {
         }
         else
             CORE.aimLight(at.x, at.z, Math.max(game.width, game.height) / UNIT / (GM.viewZoom || 1));
+        const tPre = performance.now();
         CORE.draw(cam, null, { fx, fresh: stale });
         stale = false;
+        {
+            const T = CORE.times, o = stats.t || (stats.t = {});
+            o.prep = tPre - t0;
+            o.shadow = T.shadow;
+            o.scene = T.scene;
+            o.ink = T.ink;
+            o.comp = T.comp;
+        }
         snap = false;
         stats.frames++;
         stats.bodies = shown.size;

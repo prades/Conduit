@@ -154,6 +154,7 @@ function view3dPropState(id, state) { return !!VIEW3D.view && typeof VIEW3D.view
 function view3dDraw(tiles) {
     if (!VIEW3D.showing) return;
     try { VIEW3D.view.draw(g => _view3dFloorMarks(g, tiles || visibleTilesForDraw())); VIEW3D.shown++; } catch (e) { _view3dFail(e); }
+    { const t = VIEW3D.view && VIEW3D.view.stats && VIEW3D.view.stats.t; if (t && typeof perfPartAdd === "function") { perfPartAdd("v3prep", t.prep); perfPartAdd("v3shadow", t.shadow); perfPartAdd("v3scene", t.scene); perfPartAdd("v3ink", t.ink); perfPartAdd("v3comp", t.comp); } }   // (the readout's 3D, in its parts: view3d/gameview.js, view3d/core.js; js/game.js perfParts)
     _v3iso.x = NaN;   // (THE LOW CAMERA has moved: the last point asked of it is asked again)
 }
 // The floor's marks on those tiles, as js/game.js draws them on its own floor (drawFloorTileMarks), drawn into the view's layer g: the game's drawing context is g meanwhile.
@@ -255,7 +256,11 @@ const _V3BTN = { r: 17, y0: 80, y: 80, xs: [28, 70, 122, 164], acts: [() => view
 // drawn over it (nor take its taps), and two fingers, the wheel and the keys leave the camera alone
 function _v3panelUp() { return (typeof _lastPanelOpen !== "undefined" && _lastPanelOpen) || (typeof infoPanelOpen !== "undefined" && infoPanelOpen) || (typeof settingsPanelOpen !== "undefined" && settingsPanelOpen); }
 // (with THE DECK GAUGE up, the map and the room tag stand under QUESTS: the buttons go under them, game.html body.deckgauge)
-function _v3btnTop() { try { if (document.body && document.body.classList.contains("deckgauge")) { const z = document.getElementById("zoneLine"), r = z && z.getBoundingClientRect(); if (r && r.height > 0) return Math.round(r.bottom) + 8 + _V3BTN.r; } } catch (e) {} return _V3BTN.y0; }
+// (asked once a refresh: the room tag's box is a layout read, which in the middle of a frame makes the browser lay the page out again; a step with no picture, before the refresh's drawn
+// step, keeps the last drawn frame's answer, which is the one its taps were laid out by. 2026-12-13, measured: docs/VIEW-3D.md §9)
+let _v3btnAt = -1, _v3btnV = 0;
+function _v3btnTop() { const at = typeof _perf !== "undefined" && _perf ? _perf.t0 : -1; if (at > 0 && at === _v3btnAt) return _v3btnV; _v3btnAt = at; return (_v3btnV = _v3btnTop0()); }
+function _v3btnTop0() { try { if (document.body && document.body.classList.contains("deckgauge")) { const z = document.getElementById("zoneLine"), r = z && z.getBoundingClientRect(); if (r && r.height > 0) return Math.round(r.bottom) + 8 + _V3BTN.r; } } catch (e) {} return _V3BTN.y0; }
 function view3dDrawButtons() {
     _V3BTN.shown = false;
     if (!VIEW3D.showing || _v3panelUp() || (typeof showcaseOn === "function" && showcaseOn())) return;   // (the catalog's stage turns and zooms by its own touch: js/showcase.js)

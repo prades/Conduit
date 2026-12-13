@@ -280,7 +280,8 @@ function cardBattleTick() {
     const want = _cb.phase === "on" ? 1 : 0;
     if (want > _cb.k) _cb.k = Math.min(1, _cb.k + 1 / CARD_BATTLE.easeIn); else if (want < _cb.k) _cb.k = Math.max(0, _cb.k - 1 / CARD_BATTLE.easeOut);
     if (_cb.phase === "end" && _cb.k <= 0) { _cb.phase = "off"; _cb.foes = []; _cb.target = null; }
-    _cbDom(); _cbLogStatus();
+    { const t = typeof perfPartAdd === "function" ? _perfNow() : 0; _cbDom(); if (t) perfPartAdd("dom", _perfNow() - t); }   // (the readout's DOM: js/game.js perfParts)
+    _cbLogStatus();
 }
 // THE CREATURES IN A BATTLE KEEP AT IT (the owner, 2026-11-17: a battle on, "the creature was not attacking. It was drifting away [...] Might have been because [...] the follower had died. But in that
 // instance, the creature should keep attacking. But whatever happens, it shouldn't continue to keep the camera locked onto him."): the game's own rule calms a creature whose prey is gone (js/predator.js);
