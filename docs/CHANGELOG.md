@@ -4,6 +4,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-13
 
+### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over `2026-11-17kq`) · LOW WITHOUT SHADOWS; WHAT IS OUT OF SIGHT NOT WALKED
+- **The ask** (the owner's answers, 2026-12-13, to `VIEW-3D.md` §9's questions): GRAPHICS: LOW **"Shadows off"**; the world walked whole every frame **"Yes, do it next"**. The faster blur ("Yes, faster blur") was then replaced by **"No blur on the stage"**, which another session's build (`claude/friendly-thompson-w581x0`, `2026-11-17kr`) does: nothing of the edges is changed here.
+- **LOW draws no shadows** (`view3d/gameview.js` `gfxLow`, `view3d/core.js` `draw`, `js/view3d.js` `view3dDraw`): the shadow map and the key light's casting off, switched the frame LOW or HIGH is chosen, no reload; HIGH as before. A toggle makes three compile the view's materials again once.
+- **Out of sight, not walked** (`view3d/gameview.js` OUT OF SIGHT): the 2,445 empty groups merging left taken out; the world cut into 1,257 pieces, each with its box grown 2.5 tiles (the agent's, *provisional*) and the way its shadow falls; every frame a piece out of the camera's sight is neither drawn nor walked by three. Not with `?cam=low`; `?cull=0` turns it off.
+- **The battle stage's furniture merged** as a room's things are (draws in a battle about 520 → 290 to 420); **the battle's see-through lines** not cast again while nothing has moved.
+- **Measured** (headless, software WebGL; shares): the 3D view's JavaScript a drawn frame 14.1 → 6.9 ms walking and 16.7 → 6.4 ms in a battle (`?edge=gl`); the readout's 3D 15–18 → 8–8.5 ms walking, 19.7 → 8.1 ms in a battle; LOW walking 5.5–5.9 ms (`VIEW-3D.md` §9.8).
+- **The same picture:** before and after, walking and in a battle, the 3D picture differs only where two runs of the same code do; with the far pieces left out or not, the same to the pixel at 22 views (turned, twisted, zoomed).
+- **Verified:** `tests/view3d.js` (THE FRAME MADE CHEAPER, on the hexagon floor: LOW's shadows off and back; the pieces, none in sight left out across the floor; the same picture in four areas; the stage's merged furniture; the see-through's lines kept), `tests/view3ddry.js`; see the commit for the full run.
+
 ### Build `2026-11-17kq` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17km`, merged with main's `kp`) · THE FRAME MEASURED, AND MADE CHEAPER
 - **The ask** (the owner, 2026-12-13, on a 2020 iPad Pro in Chrome: 28 fps walking the hexagon floor, 19 in a card battle, nearly all of it "draw"; the goal a steady 60 with the look unchanged): "Measure first".
 - **The readout's draw split** (`js/game.js` `PERF_PARTS`, `perfParts`, `perfSplitLines`; `js/view3d.js`; `view3d/core.js` `times`; `view3d/gameview.js` `stats.t`; `js/cardbattle.js`): Settings → PERFORMANCE now says the draw as 3D (prep, shadows, scene, ink line, the pass over the screen), the 2D canvas, a battle's edges and the HUD, and the DOM work beside it (`VIEW-3D.md` §9.2).
