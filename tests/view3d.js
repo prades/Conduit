@@ -335,6 +335,53 @@ else {
     });
 }
 
+group('THE FRAME MADE CHEAPER, ON THE HEXAGON FLOOR (the owner, 2026-12-13: GRAPHICS: LOW "Shadows off"; "Yes, do it next": what is out of sight not walked; docs/VIEW-3D.md §9.8)');
+// The players' game (off the web: ?engine=3d&battles=cards&instinct). LOW: the shadow map and the light's casting off the frame it is chosen, on again the frame HIGH is (its shadows that frame's
+// own). OUT OF SIGHT: the world cut into pieces, each with its box; those out of the camera's sight (grown by the margin and the way the shadows fall) neither drawn nor walked, and no mesh in
+// the camera's sight is in one left out, over the floor in every quarter turn, zoomed out and in, twisted off a turn; the picture with them left out is the picture with everything drawn (the
+// clock held, each drawn and read in one go); the empty groups merging left gone. THE STAGE: in a battle its pieces drawn, merged, and the see-through's lines not cast again while nothing moves.
+const SIGHT = realPage('dev&tutorial=skip&engine=3d&battles=cards&instinct', RUN(SETUP + `var V = VIEW3D.view, R = V.core.renderer, key = null; window.requestAnimationFrame = function () { return 0; }; gfxLow = false; _fp.gfxSaved = 'high';
+  V.core.scene.traverse(function (o) { if (o.isDirectionalLight && o.shadow && o.castShadow) key = key || o; });
+  var area = function (id) { var r = _fp.F.byId.get('lab_hallway'), A = r.raw.areas.find(function (a) { return a.id === id; }), S = facilityScale(), mx = 0, my = 0; A.poly.forEach(function (q) { mx += q[0] / S + 0.5; my += q[1] / S + 0.5; }); return cardHexStand(mx / A.poly.length, my / A.poly.length, 3); };
+  var c0 = area('show_room'); put(c0[0], c0[1]); step(3);
+  out.high = [R.shadowMap.enabled, !!key && key.castShadow]; gfxLow = true; step(1); out.low = [R.shadowMap.enabled, key.castShadow, V.stats.t.shadow, V.stats.draws]; gfxLow = false; step(1); out.high2 = [R.shadowMap.enabled, key.castShadow, V.stats.t.shadow > 0];
+  var ci = V.cullInfo(), all = 0, empty = 0; V.core.scene.traverse(function (o) { all++; if ((o.type === 'Group' || o.type === 'Object3D') && !o.children.length) empty++; });
+  out.cull = { on: ci.on, units: ci.units, out: ci.out, dropped: ci.dropped, all: all, empty: empty, missed: V.cullMissed().missed };
+  var cells = V.world.rooms.lab_hallway.rec.cells, n = 0, miss = 0, outs = 0; V.dry(true);
+  for (var i = 0; i < cells.length; i += 97) { var c = cells[i]; put(c[0], c[1]); for (var t = 0; t < 4; t++) { var z = [VIEW3D_CAM.zoomMin, VIEW3D_CAM.zoomMax][t % 2]; VIEW3D.turn = t; VIEW3D.zoom = z; VIEW3D.twist = t === 3 ? 0.6 : 0; render(); var m = V.cullMissed(); miss += m.missed; outs += V.cullInfo().out; n++; } }
+  V.dry(false); VIEW3D.turn = 0; VIEW3D.zoom = 1; VIEW3D.twist = 0; out.sweep = { n: n, miss: miss, avgOut: n ? outs / n : 0 };
+  var clk = performance.now(), pn = performance.now, gl = document.getElementById('view3dCanvas'), f9 = frame, pic = function (on) { V.cullSet(on); frame = f9; V.dry(false); render(); return gl.toDataURL(); };
+  performance.now = function () { return clk; }; out.same = [];
+  [['show_room', 0, VIEW3D_CAM.zoomMin], ['front_lobby', 1, 1], ['lounge', 2, VIEW3D_CAM.zoomMax], ['crystal_chamber', 3, VIEW3D_CAM.zoomMin]].forEach(function (q) { var c = area(q[0]); if (!c) { out.same.push(q[0] + ': no spot'); return; } put(c[0], c[1]); VIEW3D.turn = q[1]; VIEW3D.zoom = q[2]; V.dry(true); for (var k = 0; k < 40; k++) { frame++; render(); } f9 = frame;
+    pic(true); var a = pic(true), b = pic(false), a2 = pic(true); out.same.push(a === b && a === a2 && a.length > 5000 ? 'same' : q[0] + ': ' + (a === a2 ? 'differs' : 'not steady')); });
+  performance.now = pn; V.cullSet(true); VIEW3D.turn = 0; VIEW3D.zoom = 1;
+  put(c0[0], c0[1]); var Rb = circuitRobots().find(function (q) { return q.id === 'carrier_fire'; }), st = cardHexStand(Rb.x - 1.5, Rb.y + 0.5, 1.5) || [Rb.x - 1.5, Rb.y]; put(st[0], st[1]); circuitChallenge(Rb.id, true);
+  for (var j = 0; j < 6000 && !(cardBattleActive() && _cb.turn && _cb.turn.who === 'you' && !_cb.playing && _cb.k >= 1); j++) _simStep(false);
+  step(2); var si = V.stageInfo(), mg = 0; V.core.scene.traverse(function (o) { if (o.userData && o.userData.stageSet) o.traverse(function (q) { if (q.isMesh && q.userData.merged) mg++; }); });
+  var s0 = V.seeDebug().same; V.dry(true); for (var k2 = 0; k2 < 40; k2++) render(); V.dry(false); step(1); var sd = V.seeDebug();
+  out.stage = { room: facilityRoomIdAt(player.x, player.y), pieces: si.pieces, shown: si.shown, broke: si.broke, merged: mg, draws: V.stats.draws, missed: V.cullMissed().missed, out: V.cullInfo().out, same: sd.same - s0, seeBroke: sd.broke };`));
+if (SIGHT === null) console.log('  (no Chromium here: skipped)');
+else {
+    check('the page ran with no error, the view on the hexagon floor', () => { same(SIGHT.threw, undefined, 'threw'); same(SIGHT.state, 'ready', 'the view'); same((SIGHT.errs || []).join(' | '), '', 'errors'); });
+    check('GRAPHICS: LOW draws no shadows (the shadow map and the light\'s casting off, no shadows\' pass), switched the frame it is chosen; HIGH keeps them, and back on HIGH they are drawn that frame', () => {
+        same(JSON.stringify(SIGHT.high), '[true,true]', 'HIGH: the shadow map, the light casting'); same(JSON.stringify(SIGHT.low.slice(0, 3)), '[false,false,0]', 'LOW: the shadow map, the light casting, the shadows\' pass (ms)');
+        same(JSON.stringify(SIGHT.high2), '[true,true,true]', 'HIGH again: the shadow map, the light casting, the shadows\' pass drawn');
+    });
+    check('OUT OF SIGHT: the world in pieces, most of them left out walking in the Card Shop, none holding a mesh the camera sees; the empty groups merging left are gone', () => {
+        const C = SIGHT.cull; same(C.on, true, 'on'); ok(C.units > 500 && C.out > C.units / 2, 'pieces, left out: ' + JSON.stringify(C)); same(C.missed, 0, 'meshes in sight left out'); ok(C.dropped > 2000 && C.empty < 200, 'empty groups taken out, left: ' + JSON.stringify(C));
+    });
+    check('OUT OF SIGHT, ACROSS THE FLOOR: in every quarter turn, zoomed all the way out and in, twisted off a turn, no mesh in the camera\'s sight is left out', () => {
+        ok(SIGHT.sweep.n >= 40, 'views measured: ' + SIGHT.sweep.n); same(SIGHT.sweep.miss, 0, 'meshes in sight left out'); ok(SIGHT.sweep.avgOut > 100, 'pieces left out on average: ' + SIGHT.sweep.avgOut);
+    });
+    check('OUT OF SIGHT, THE SAME PICTURE: in four areas, turned and zoomed, the frame drawn with the far pieces left out is the frame drawn with everything (shadows and the ink line too)', () => {
+        same(SIGHT.same.join(' | '), 'same | same | same | same', 'the pictures');
+    });
+    check('THE STAGE in a battle: on it, its furniture drawn and merged, nothing in sight left out, and the see-through\'s lines not cast again while nothing moves', () => {
+        const S = SIGHT.stage; same(JSON.stringify([S.room, S.shown, S.broke]), '["battle_stage",true,null]', 'the room, the set shown, broken'); ok(S.pieces > 0 && S.merged > 0, 'pieces and their merged meshes: ' + JSON.stringify(S));
+        same(S.missed, 0, 'meshes in sight left out'); ok(S.out > 500, 'pieces of the world left out on the stage: ' + S.out); ok(S.same > 0 && S.seeBroke === false, 'the lines kept: ' + JSON.stringify(S)); ok(S.draws < 450, 'draws on the stage: ' + S.draws);
+    });
+}
+
 group('STAGE 5, THE ATTACKS IN 3D (the owner, 2026-11-18: "I need to begin work animating every single attack in the new battle phase"; the Frost Maw\'s three first)');
 // The Frost Maw beside an ant in the Crystal Chamber; his bite (the game's own ice hit), CHOMP and ABSOLUTE ZERO made by the game's own functions; the view's registry draws them in 3D, and the game
 // leaves out its 2D drawing of exactly those effects. snap(): every unit's and effect's own plain values (not the 2D drawing's own memory of a form's walk, _evo and _hd), to show drawing writes nothing.

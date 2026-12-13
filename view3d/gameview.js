@@ -247,6 +247,9 @@ const GAMEVIEW = (function () {
       try { const B = fam.build(s.variant); B.g.traverse(o => { if (o.isSprite) o.visible = false; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); if (typeof s.stretch === 'number') B.g.scale.x = s.stretch;
         const H = new T.Group(); H.add(B.g); H.position.set(p.x, GM.liftPx(p.x, p.y) / UPX, p.y); H.rotation.y = p.face; H.userData.inkGroup = true; H.userData.stagePiece = p.id; toonify(H, look.grad); tagInk(H);
         H.traverse(o => { if (o.isMesh) for (const mm of [].concat(o.material)) if (mm && !mm.isShaderMaterial) mm.onBeforeCompile = lightPatch; }); G.add(H); } catch (e) { /* one piece that will not build is left out */ } }
+    // the set's still meshes merged as a room's are (one mesh a material, one plain copy for the ink line and the shadows; each piece keeps its own ink colour): a battle drew some 520 draws
+    // against 310 walking, most of them these pieces' parts (2026-12-13, the owner: "Yes, do it next"; docs/VIEW-3D.md §9.8). A failure leaves the pieces as they were built
+    try { G.visible = true; CORE.mergeStill(G, { copy: true }); G.traverse(o => { if (o.isMesh && o.userData.merged) for (const mm of [].concat(o.material)) if (mm && !mm.isShaderMaterial) mm.onBeforeCompile = lightPatch; }); } catch (e) { /* unmerged */ } G.visible = false;
     scene.add(G); STAGE.sets.set(key, G); return G; }
   function stageTick() { if (STAGE.broke) return; try { const S = GM.stage, stamp = S ? S.stamp : -1; if (stamp === STAGE.seen) return; STAGE.seen = stamp;
       if (STAGE.set) { STAGE.set.visible = false; STAGE.set = null; } STAGE.look = null; if (!S) return;
@@ -406,7 +409,7 @@ const GAMEVIEW = (function () {
   // a thing's visibility as the game set it, whatever the sight (the battle's see-through and the tests ask this)
   const ownShown = o => { const u = o.userData && o.userData.cull; return u ? u.own : o.visible; };
   // every drawn frame, with the camera placed: each piece in or out of its sight
-  function cullStep() { if (!CULL.on) return; cam.updateMatrixWorld(); CULL.pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); CULL.fr.setFromProjectionMatrix(CULL.pm); let n = 0;
+  function cullStep() { if (!CULL.on) { if (CULL.out) { for (const u of CULL.units) u.out = false; CULL.out = 0; } return; } cam.updateMatrixWorld(); CULL.pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); CULL.fr.setFromProjectionMatrix(CULL.pm); let n = 0;
     for (const u of CULL.units) { u.out = !CULL.fr.intersectsBox(u.box); if (u.out) n++; } CULL.out = n; }
   tagInk(scene); warm();
   let lastF = null, snap = true, roomWas = null;
@@ -431,7 +434,7 @@ const GAMEVIEW = (function () {
     stats.fields = FIELDS.step(battling() ? GM.battleFields : null, f0, GM.meteor);   // (the Ultimates' fields in a battle, in 3D: view3d/fields.js; after ATT.draw, so a field the registry drew this frame is left to it)
     stats.marks = MARKS.step(battling() ? GM.battleMarks : null, f0, u => { const b = live.get(u); return ((b && b.top) || 22) / UPX; }, cam);   // (who blocks, who charges, on their bodies: a hologram shield, an aura; view3d/fields.js battleMarksMake)
     stats.statuses = LOOKS.step(shown, looksMask, looksBody, f0, cam, GM.comboFlashes);   // (the statuses on their bodies: view3d/statuses.js; after the faints, so a body put away this frame is its own colour again)
-    if (noPic) { stale = true; snap = false; stats.frames++; stats.dry = (stats.dry || 0) + 1; stats.bodies = shown.size; stats.fx3d = ATT.stats; stats.ms = performance.now() - t0; dryParts(); return; }   // (a frame with no picture: above)
+    if (noPic) { cullStep(); stale = true; snap = false; stats.frames++; stats.dry = (stats.dry || 0) + 1; stats.bodies = shown.size; stats.fx3d = ATT.stats; stats.ms = performance.now() - t0; dryParts(); return; }   // (a frame with no picture: above)
     if (LOW && stats.frames % 30 === 0) LOW.wrap(scene);   // (THE LOW CAMERA: whatever was made since, an attack's effect, bent too)
     const fx = turning() || battling() || (LOW && !CORE.depthOK) ? null : marks(floorMarks); if (LOW) { lowLight(); if (fx) lowMarks(); } else CORE.aimLight(at.x, at.z, Math.max(game.width, game.height) / UNIT / (GM.viewZoom || 1)); cullStep(); const tPre = performance.now(); CORE.draw(cam, null, { fx, fresh: stale }); stale = false; stats.edge = CORE.times.edge;   // (the floor's marks are laid out for a quarter turn: none while it swings)
     { const T = CORE.times, o = stats.t || (stats.t = {}); o.prep = tPre - t0; o.shadow = T.shadow; o.scene = T.scene; o.ink = T.ink; o.comp = T.comp; }   // (the readout's 3D parts: js/view3d.js view3dDraw)
@@ -518,13 +521,14 @@ const GAMEVIEW = (function () {
     shown(id) { const p = world.props && world.props[id]; return p ? !!ownShown(p.g) : null; },   // (whether a prop is drawn: a flask gone off is not, hazardSync; for the tests)
     props(id) { const p = world.props && world.props[id]; if (!p || !p.states) return null; const o = {}; for (const k of Object.keys(p.states)) o[k] = p.states[k].visible; return o; },   // (which of a prop's states is shown: for the tests)
     seeingThrough() { return faded.size + cut.size; },
+    cullSet(on) { CULL.on = !LOW && !!on && CULL.units.length > 0; return CULL.on; },   // (for the tests: the culling off and on, to compare the picture)
     cullInfo() { return { on: CULL.on, units: CULL.units.length, out: CULL.out, dropped: CULL.dropped, margin: CULL.margin }; },   // (OUT OF SIGHT: for the tests and the agent's measures)
     // for the tests: is any mesh of the world whose box the camera, as the last frame placed it, sees left out by the culling? (none may be)
     cullMissed() { const fr = new T.Frustum(), pm = new T.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse), b = new T.Box3(), im = new T.Matrix4(); fr.setFromProjectionMatrix(pm); let missed = 0, seen = 0;
       for (const u of CULL.units) { if (!u.out) continue; u.o.traverse(o => { const g = o.geometry; if (!o.isMesh || !g || !g.boundingBox) return; for (let q = o; q; q = q.parent) { if (q === u.o) break; if (!q.visible) return; } if (!u.own) return;
         if (o.isInstancedMesh) { for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, im); im.premultiply(o.matrixWorld); b.copy(g.boundingBox).applyMatrix4(im); if (fr.intersectsBox(b)) { missed++; break; } } } else { b.copy(g.boundingBox).applyMatrix4(o.matrixWorld); if (fr.intersectsBox(b)) missed++; } seen++; }); }
       return { missed, seen }; },
-    stageInfo() { stageTick(); const F = STAGE.floor, G = STAGE.set; return { look: STAGE.look, floor: !!F, fieldHexes: F ? F.field.geometry.attributes.position.count / 18 : 0, floorMat: F ? F.field.material.uuid : null, floorColor: F ? F.field.material.color.getHexString() : null, apronColor: F ? F.apron.material.color.getHexString() : null, pieces: G ? G.children.length : 0, shown: G ? G.visible : false, sets: STAGE.sets.size, broke: STAGE.broke, at: G ? G.children.map(h => [h.userData.stagePiece, +h.position.x.toFixed(2), +h.position.z.toFixed(2)]) : [] }; },   // (THE BATTLE STAGE's look: for the tests)
+    stageInfo() { stageTick(); const F = STAGE.floor, G = STAGE.set; return { look: STAGE.look, floor: !!F, fieldHexes: F ? F.field.geometry.attributes.position.count / 18 : 0, floorMat: F ? F.field.material.uuid : null, floorColor: F ? F.field.material.color.getHexString() : null, apronColor: F ? F.apron.material.color.getHexString() : null, pieces: G ? G.children.filter(h => h.userData.stagePiece).length : 0, shown: G ? G.visible : false, sets: STAGE.sets.size, broke: STAGE.broke, at: G ? G.children.filter(h => h.userData.stagePiece).map(h => [h.userData.stagePiece, +h.position.x.toFixed(2), +h.position.z.toFixed(2)]) : [] }; },   // (THE BATTLE STAGE's look: for the tests)
     fainting() { return faints.length; },   // (how many bodies are fainting now: for the tests)
     seeDebug() { return { same: seeSame, broke: seeBroke, faded: faded.size, cut: cut.size, list: seeList ? seeList.length : 0, boxes: seeBoxes ? seeBoxes.length : 0, sets: seeSets ? seeSets.map(S => S.boxes.length) : [] }; },   // (for the tests)
     screenOf(x, y, hPx) { place(); if (LOW) return LOW.toScreen(cam, x, (hPx || 0) / UPX, y, game.width, game.height).slice(0, 2); const v = new T.Vector3(x, (hPx || 0) / UPX, y).project(cam); return [(v.x + 1) / 2 * game.width, (1 - v.y) / 2 * game.height]; },

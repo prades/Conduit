@@ -34368,9 +34368,13 @@ function view3dCore(opts) {
         let t1 = t0, t2 = t0;
         cam = camera;
         renderer.info.reset();
-        if (key && key.castShadow !== state.shadows)
+        let back = false;
+        if (key && key.castShadow !== state.shadows) {
             key.castShadow = state.shadows;
-        renderer.shadowMap.needsUpdate = !!key && state.shadows && (drawn++ % 2 === 0 || !!opts.test || !!(more && more.fresh));
+            renderer.shadowMap.enabled = state.shadows;
+            back = state.shadows;
+        }
+        renderer.shadowMap.needsUpdate = !!key && state.shadows && (drawn++ % 2 === 0 || back || !!opts.test || !!(more && more.fresh));
         if (state.ink) {
             SEE(cam);
             renderer.setRenderTarget(rtMain);
@@ -45338,6 +45342,7 @@ const GAMEVIEW = (function () {
     const GM = VIEW3D_GAME, game = opts.game, canvas = opts.canvas, TAU = Math.PI * 2, K = cellKey, JOBS = VIEW3D_JOBS;
     const q = String((typeof location !== 'undefined' && location.search) || ''), arg = (k, d) => { const m = new RegExp('[?&]' + k + '=([\\d.]+)').exec(q); return m ? parseFloat(m[1]) : d; };
     const state = { ink: arg('ink', 1) !== 0, shadows: arg('shadows', 1) !== 0, sharp: Math.max(1, Math.min(2, arg('sharp', 1))) };
+    const SHADOWS = state.shadows;
     const CORE = view3dCore({ canvas, state, map, dK: 0.008 }), { scene, ctx: look, tagInk, mergeRigid, antBody } = CORE;
     const world = CORE.buildWorld(map.lab, { live: true });
     const LOW = GM.camLow ? view3dLowCam() : null;
@@ -45437,7 +45442,7 @@ const GAMEVIEW = (function () {
     const SEE_UP = [0.15, 0.55, 0.95], SEE_ALPHA = 0.2, seeFeet = new T.Vector3(), seeDir = new T.Vector3(), seeRay = new T.Ray(), seeM = new T.Matrix4(), ZERO = new T.Matrix4().makeScale(0, 0, 0);
     function seeable(o) { if (!o.layers.test(cam.layers))
         return false; for (let p = o; p && p !== scene; p = p.parent) {
-        if (!p.visible)
+        if (!ownShown(p))
             return false;
         if (p.userData && (p.userData.body || p.userData.fx3d))
             return false;
@@ -45496,7 +45501,7 @@ const GAMEVIEW = (function () {
         o.material = m; faded.clear(); for (const [k, v] of cut) {
         v.o.setMatrixAt(v.i, v.m);
         v.o.instanceMatrix.needsUpdate = true;
-    } cut.clear(); seeList = seeSets = seeBoxes = null; }
+    } cut.clear(); seeList = seeSets = seeBoxes = null; seeSig = null; }
     let seeBroke = false;
     let fluxSeen = -1;
     let hazIds = null;
@@ -45542,7 +45547,7 @@ const GAMEVIEW = (function () {
         if (typeof console !== 'undefined' && console.warn)
             console.warn('the battle\'s see-through is off: ' + ((e && e.stack) || e));
     } }
-    let seeRoom = null;
+    let seeRoom = null, seeSig = null, seeSame = 0;
     function seeThroughStep(f0) {
         const list = battling() ? GM.battleFighters : GM.focusSeen;
         if (!list || !list.length) {
@@ -45554,6 +45559,18 @@ const GAMEVIEW = (function () {
         if (f0 - seeAt < 15)
             return;
         seeAt = f0;
+        if (battling() && seeList) {
+            let sig = DIR.x.toFixed(5) + ',' + DIR.z.toFixed(5) + ',' + cam.position.x.toFixed(4) + ',' + cam.position.y.toFixed(4) + ',' + cam.position.z.toFixed(4);
+            for (const a of list)
+                sig += a && Number.isFinite(a.x) ? '|' + a.x.toFixed(4) + ',' + a.y.toFixed(4) + (a.dead ? 'd' : '') : '|-';
+            if (sig === seeSig) {
+                seeSame++;
+                return;
+            }
+            seeSig = sig;
+        }
+        else
+            seeSig = null;
         if (!battling()) {
             const r = list[0] ? GM.roomOf(list[0].x, list[0].y) : null;
             if (r !== seeRoom) {
@@ -45932,6 +45949,16 @@ const GAMEVIEW = (function () {
             }
             catch (e) { }
         }
+        try {
+            G.visible = true;
+            CORE.mergeStill(G, { copy: true });
+            G.traverse(o => { if (o.isMesh && o.userData.merged)
+                for (const mm of [].concat(o.material))
+                    if (mm && !mm.isShaderMaterial)
+                        mm.onBeforeCompile = lightPatch; });
+        }
+        catch (e) { }
+        G.visible = false;
         scene.add(G);
         STAGE.sets.set(key, G);
         return G;
@@ -46324,6 +46351,117 @@ const GAMEVIEW = (function () {
     }
     const OWN = new Set(['wall', 'door', 'prop', 'fixture', 'wdecor', 'fill', 'pillar', 'rigpad', 'tank', 'stair', 'rockbend']);
     const WDECOR = BUILT_WALL_DECOR;
+    const CULL = { on: !LOW && arg('cull', 1) !== 0, margin: 2.5, units: [], out: 0, fr: new T.Frustum(), pm: new T.Matrix4(), dropped: 0 };
+    (function cullPrep() {
+        const named = new Set(), seen = new Set(), look = (v, d) => {
+            if (!v || typeof v !== 'object' || seen.has(v) || d > 5)
+                return;
+            seen.add(v);
+            if (v.isObject3D) {
+                named.add(v);
+                return;
+            }
+            if (v instanceof Map) {
+                for (const x of v.values())
+                    look(x, d + 1);
+                return;
+            }
+            if (Array.isArray(v)) {
+                for (const x of v)
+                    look(x, d + 1);
+                return;
+            }
+            if (Object.getPrototypeOf(v) === Object.prototype)
+                for (const k of Object.keys(v))
+                    look(v[k], d + 1);
+        };
+        for (const k of Object.keys(world))
+            if (k !== 'g')
+                look(world[k], 0);
+        const drop = o => { for (const c of o.children.slice())
+            drop(c); if (o !== world.g && !o.children.length && (o.type === 'Group' || o.type === 'Object3D') && !named.has(o) && o.parent) {
+            o.parent.remove(o);
+            CULL.dropped++;
+        } };
+        drop(world.g);
+        if (!CULL.on)
+            return;
+        const bx = new T.Box3(), tb = new T.Box3(), im = new T.Matrix4(), M = CULL.margin;
+        const boxOf = root => {
+            bx.makeEmpty();
+            root.updateMatrixWorld(true);
+            let light = false;
+            root.traverse(o => {
+                if (o.isLight)
+                    light = true;
+                const g = o.geometry;
+                if (!g || !g.attributes || !g.attributes.position)
+                    return;
+                if (!g.boundingBox) {
+                    if (!g.attributes.position.array)
+                        return;
+                    g.computeBoundingBox();
+                }
+                if (o.isInstancedMesh) {
+                    for (let i = 0; i < o.count; i++) {
+                        o.getMatrixAt(i, im);
+                        im.premultiply(o.matrixWorld);
+                        tb.copy(g.boundingBox).applyMatrix4(im);
+                        bx.union(tb);
+                    }
+                }
+                else {
+                    tb.copy(g.boundingBox).applyMatrix4(o.matrixWorld);
+                    bx.union(tb);
+                }
+            });
+            return light ? null : bx.isEmpty() ? false : bx.clone();
+        };
+        const grow = b => { const h = Math.max(0, b.max.y - b.min.y) + 1; b.min.x -= M + h * 8 / 14; b.min.z -= M + h * 3 / 14; b.max.x += M; b.max.z += M; b.min.y -= 5; b.max.y += M; return b; };
+        const add = (o, depth) => {
+            const b = boxOf(o);
+            if (b === null)
+                return;
+            if (b === false)
+                return;
+            const big = Math.max(b.max.x - b.min.x, b.max.z - b.min.z) > 24;
+            if (big && depth < 3 && o.children.length > 1 && !o.isMesh) {
+                for (const c of o.children)
+                    add(c, depth + 1);
+                return;
+            }
+            const u = { o, box: grow(b), own: o.visible, out: false };
+            Object.defineProperty(o, 'visible', { configurable: true, enumerable: true, get() { return u.own && !u.out; }, set(v) { u.own = v; } });
+            const umw = o.updateMatrixWorld;
+            o.updateMatrixWorld = function (force) { if (!u.out)
+                umw.call(this, force); };
+            o.userData.cull = u;
+            CULL.units.push(u);
+        };
+        for (const c of world.g.children.slice())
+            add(c, 0);
+    })();
+    const ownShown = o => { const u = o.userData && o.userData.cull; return u ? u.own : o.visible; };
+    function cullStep() {
+        if (!CULL.on) {
+            if (CULL.out) {
+                for (const u of CULL.units)
+                    u.out = false;
+                CULL.out = 0;
+            }
+            return;
+        }
+        cam.updateMatrixWorld();
+        CULL.pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+        CULL.fr.setFromProjectionMatrix(CULL.pm);
+        let n = 0;
+        for (const u of CULL.units) {
+            u.out = !CULL.fr.intersectsBox(u.box);
+            if (u.out)
+                n++;
+        }
+        CULL.out = n;
+    }
     tagInk(scene);
     warm();
     let lastF = null, snap = true, roomWas = null;
@@ -46401,6 +46539,7 @@ const GAMEVIEW = (function () {
         stats.marks = MARKS.step(battling() ? GM.battleMarks : null, f0, u => { const b = live.get(u); return ((b && b.top) || 22) / UPX; }, cam);
         stats.statuses = LOOKS.step(shown, looksMask, looksBody, f0, cam, GM.comboFlashes);
         if (noPic) {
+            cullStep();
             stale = true;
             snap = false;
             stats.frames++;
@@ -46421,6 +46560,7 @@ const GAMEVIEW = (function () {
         }
         else
             CORE.aimLight(at.x, at.z, Math.max(game.width, game.height) / UNIT / (GM.viewZoom || 1));
+        cullStep();
         const tPre = performance.now();
         CORE.draw(cam, null, { fx, fresh: stale });
         stale = false;
@@ -46609,6 +46749,7 @@ const GAMEVIEW = (function () {
         owns(o, k) { return ATT.owns(o, k); },
         covers(id) { return !!world.rooms[id]; },
         edge(k) { CORE.edge(k); },
+        gfxLow(on) { state.shadows = SHADOWS && !on; },
         show(on) { canvas.style.display = on ? 'block' : 'none'; if (on) {
             snap = true;
             fitAt = -1e9;
@@ -46657,14 +46798,56 @@ const GAMEVIEW = (function () {
         propState(id, st) { const p = world.props && world.props[id]; if (!p || !p.states || !p.states[st])
             return false; for (const k of Object.keys(p.states))
             p.states[k].visible = k === st; p.s.state = st; return true; },
-        shown(id) { const p = world.props && world.props[id]; return p ? !!p.g.visible : null; },
+        shown(id) { const p = world.props && world.props[id]; return p ? !!ownShown(p.g) : null; },
         props(id) { const p = world.props && world.props[id]; if (!p || !p.states)
             return null; const o = {}; for (const k of Object.keys(p.states))
             o[k] = p.states[k].visible; return o; },
         seeingThrough() { return faded.size + cut.size; },
-        stageInfo() { stageTick(); const F = STAGE.floor, G = STAGE.set; return { look: STAGE.look, floor: !!F, fieldHexes: F ? F.field.geometry.attributes.position.count / 18 : 0, floorMat: F ? F.field.material.uuid : null, floorColor: F ? F.field.material.color.getHexString() : null, apronColor: F ? F.apron.material.color.getHexString() : null, pieces: G ? G.children.length : 0, shown: G ? G.visible : false, sets: STAGE.sets.size, broke: STAGE.broke, at: G ? G.children.map(h => [h.userData.stagePiece, +h.position.x.toFixed(2), +h.position.z.toFixed(2)]) : [] }; },
+        cullSet(on) { CULL.on = !LOW && !!on && CULL.units.length > 0; return CULL.on; },
+        cullInfo() { return { on: CULL.on, units: CULL.units.length, out: CULL.out, dropped: CULL.dropped, margin: CULL.margin }; },
+        cullMissed() {
+            const fr = new T.Frustum(), pm = new T.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse), b = new T.Box3(), im = new T.Matrix4();
+            fr.setFromProjectionMatrix(pm);
+            let missed = 0, seen = 0;
+            for (const u of CULL.units) {
+                if (!u.out)
+                    continue;
+                u.o.traverse(o => {
+                    const g = o.geometry;
+                    if (!o.isMesh || !g || !g.boundingBox)
+                        return;
+                    for (let q = o; q; q = q.parent) {
+                        if (q === u.o)
+                            break;
+                        if (!q.visible)
+                            return;
+                    }
+                    if (!u.own)
+                        return;
+                    if (o.isInstancedMesh) {
+                        for (let i = 0; i < o.count; i++) {
+                            o.getMatrixAt(i, im);
+                            im.premultiply(o.matrixWorld);
+                            b.copy(g.boundingBox).applyMatrix4(im);
+                            if (fr.intersectsBox(b)) {
+                                missed++;
+                                break;
+                            }
+                        }
+                    }
+                    else {
+                        b.copy(g.boundingBox).applyMatrix4(o.matrixWorld);
+                        if (fr.intersectsBox(b))
+                            missed++;
+                    }
+                    seen++;
+                });
+            }
+            return { missed, seen };
+        },
+        stageInfo() { stageTick(); const F = STAGE.floor, G = STAGE.set; return { look: STAGE.look, floor: !!F, fieldHexes: F ? F.field.geometry.attributes.position.count / 18 : 0, floorMat: F ? F.field.material.uuid : null, floorColor: F ? F.field.material.color.getHexString() : null, apronColor: F ? F.apron.material.color.getHexString() : null, pieces: G ? G.children.filter(h => h.userData.stagePiece).length : 0, shown: G ? G.visible : false, sets: STAGE.sets.size, broke: STAGE.broke, at: G ? G.children.filter(h => h.userData.stagePiece).map(h => [h.userData.stagePiece, +h.position.x.toFixed(2), +h.position.z.toFixed(2)]) : [] }; },
         fainting() { return faints.length; },
-        seeDebug() { return { broke: seeBroke, faded: faded.size, cut: cut.size, list: seeList ? seeList.length : 0, boxes: seeBoxes ? seeBoxes.length : 0, sets: seeSets ? seeSets.map(S => S.boxes.length) : [] }; },
+        seeDebug() { return { same: seeSame, broke: seeBroke, faded: faded.size, cut: cut.size, list: seeList ? seeList.length : 0, boxes: seeBoxes ? seeBoxes.length : 0, sets: seeSets ? seeSets.map(S => S.boxes.length) : [] }; },
         screenOf(x, y, hPx) { place(); if (LOW)
             return LOW.toScreen(cam, x, (hPx || 0) / UPX, y, game.width, game.height).slice(0, 2); const v = new T.Vector3(x, (hPx || 0) / UPX, y).project(cam); return [(v.x + 1) / 2 * game.width, (1 - v.y) / 2 * game.height]; },
         screenNow(x, y, hPx) { const v = SCR.set(x, (hPx || 0) / UPX, y); if (LOW)
