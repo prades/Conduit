@@ -4,12 +4,20 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-13
 
-### Build `2026-11-17km` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17kl`) · THE CARRIERS REWARD FOLLOWERS
+### Build `2026-11-17ko` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17kl`, merged with main's `kn`; first stamped `km`) · THE CARRIERS REWARD FOLLOWERS
 - **The ask** (the owner, 2026-12-13): "It looks good, the carriers need to reward followers"; asked: "Followers, under 3", "All Carriers", "Your squad's average".
 - **A win's egg** (`js/circuit.js` A WIN'S EGG: `circuitEggWon`, `circuitEggChoose`, `_ciEggTick`, `circuitEggObjective`, `circuitEggSave`/`circuitEggApply`; `_ciHeld`): outside the Circuit's tutorial, any Carrier beaten while you own fewer than 3 followers gives one of its eggs: its box with BRAWLER, MAGE, TECHNICIAN, an egg of its element, unevolved, at your followers' average level (rounded half up, provisional), hopping to you. With 3 or more, no egg. The first win's pack and ward as before; its CHALLENGE? card says A WIN: ONE OF ITS EGGS when one is due. The Carrier waits where it stands (off the healing bay); its box closes when you walk away and comes back when you return; the quest box says GO TALK TO it (`js/tutorial.js`). None while the tutorial runs: its own two eggs stay as built.
 - **Saved** (`js/facilitysave.js` `cegg`, put back in `js/facilityplay.js` after the robots are placed): the Carrier whose egg waits; a game saved before has none.
 - **The agent's, provisional:** `FACILITY-CIRCUIT.md` §0; `OPEN-QUESTIONS.md` ("A win's egg after the tutorial").
 - **Verified:** `tests/circuit.js` (A WIN'S EGG: 1 and 2 followers give the box, 3 none, the egg's element, class and average level, the Ice Carrier's ice egg, away and back, the save and load, none in the tutorial); `tests/circuittutorial.js` passing unchanged. Seen in a real browser at 1024×768. Not seen on an iPad; not playtested.
+### Build `2026-11-17kn` · branch `claude/element-chart` (over main's `2026-11-17kl`) · THE GROUND LINE, STAGE 5, ON MAIN: BRAK AND THE GROUND EGG
+- The owner, 2026-12-13: **"Merge"**. Stage 5 (below: Brak, GROUND's robot in the Underground, its QUAKE style and SINKHOLE on your followers, its GROUND egg once a save, GROUND's cards dealt after) goes to main. `km` was taken by another session's branch (`claude/start-game-project-HSh7Z`). Full run on `kn`: 133 of 135 suites passed; the QUAKE check's own fault fixed (the one PIERCE goes to whichever form plans first) and passing 3 runs of 3; the collection's slide check failed once and passed 3 runs of 3 after; "THE NEXT ONE AND RESET" still fails now and then, as on main before.
+
+### No build of its own · branch `claude/element-chart` (over main's `24c43b5c`, after `2026-11-17kk`) · GROUND, stage 5: Brak, the GROUND robot, and the GROUND egg
+- **Brak** (the owner, 2026-12-13: "GROUND: beat its robot", "GROUND: yes, a new one", "Brak", "GROUND robot: the Underground", "all three", "quake"): a new Circuit robot in the Underground's Southwest Storage, by DUST FEELER's buried spot, sending out DUSTJAW, ADOBE and DUST FEELER at level 7 (the agent's). Its lines, colour and deck are the agent's, provisional (`GROUND-LINE.md` §5.9).
+- **QUAKE**, its style: its forms go for your followers not slowed yet, PIERCE first; its DUSTJAW saves its energy and plays **SINKHOLE on your followers** when 2 or more are bunched in its hole (hurt as Earthquake, ROOTED a turn). The first Ultimate a robot plays (`FACILITY-CIRCUIT.md` §4: the rest of R4 still a gap).
+- **The GROUND egg:** Brak's defeat gives a GROUND egg beside you, once a save (kept with the save); from then on **packs and the card shop deal GROUND's energy card and RUBBLE GUARD** (the owner: "GROUND: yes, in packs"), and Brak's first defeat gives RUBBLE GUARD too. GROUND stays unfound for recruits and creatures.
+- Tests: `tests/circuit.js` (BRAK), `tests/cardbattle.js` (QUAKE), `tests/wards.js` and `tests/healbay.js` (three robots). Found, not changed: `tests/cardbattle.js` "THE NEXT ONE AND RESET" fails about half the time on main's `24c43b5c` without this change too (a follower's basic hit lost to its enemy moved off; unseeded dice). "HEAVY BLOW" failed once in five runs here, and passed in the other four.
 
 ## 2026-12-12
 

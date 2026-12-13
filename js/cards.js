@@ -169,7 +169,7 @@ function _equipWardCut() { return 1 - (typeof DMG_RESIST === "number" ? DMG_RESI
 function equipWardText(el) { const L = _equipElementLabel(el); return "RESISTS " + L + ": THE " + L + " PART OF A HIT ON IT DOES " + _equipPct(_equipWardCut()) + " LESS"; }
 EQUIP_WARDS.forEach(([id, name, el]) => { EQUIP_CARDS[id] = { id, name, kind: "ward", match: el, ward: el, rarity: EQUIP_WARD.rarity, pack: "pack1" }; Object.defineProperty(EQUIP_CARDS[id], "text", { get: () => equipWardText(el), enumerable: true, configurable: true }); });
 // is the ward's element in the game yet (not WATER while nothing is of it)? Every other card: true
-function equipWardReady(c) { if (!c || c.kind !== "ward") return true; const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === c.match) : null; return !!e && !e.unfound && !e.none; }
+function equipWardReady(c) { if (!c || c.kind !== "ward") return true; const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === c.match) : null; return !!e && !e.none && (!e.unfound || (typeof elementCardsFoundBy === "function" && elementCardsFoundBy(e))); }   // (GROUND's once a save has had GROUND: js/config.js, its stage 5)
 // the multiplier a follower's wards put on the element's part of a hit of element `el` on it: DMG_RESIST for each ward of that element it wears that fits (one card a follower: so one), else 1
 function equipWardMult(f, el) {
     const c = f && f.cards; if (!el || !Array.isArray(c) || f.isFollower !== true) return 1;

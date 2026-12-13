@@ -6,7 +6,7 @@
 
 // The build this file belongs to — the same as window.__PAGE_BUILD and the
 // ?v= on every script tag in game.html (the boot check compares them).
-const BUILD_VERSION = "2026-11-17km";
+const BUILD_VERSION = "2026-11-17kn";
 // The address a picture is loaded from, by its .png path (build 2026-11-11c; tools/images.js): the one js/imgmap.js names (the picture's lossless WebP copy where that is smaller) with a
 // fingerprint of the picture, so a new build does not make a player download every picture again; a picture the map does not have yet: its path and the build.
 function imgSrc(p) { const m = typeof IMG_MAP !== "undefined" ? IMG_MAP[p] : undefined; return m || p + "?v=" + BUILD_VERSION; }
@@ -35,7 +35,9 @@ const ELEMENTS = [
     // `unfound`, as WATER: nothing makes it: no recruit, egg, creature or pack card is GROUND; its three forms (stage 2) are made only in the test chamber. Its colour, a dusty tan, is the agent's, PROVISIONAL.
     // Its cards since its stage 4 (docs/GROUND-LINE.md §5.8, 2026-12-12): a GROUND energy card can be held, decked and saved, as WATER's; none is dealt (a pack's pool is elementsFound) and its ward
     // is not dealt or sold (js/cards.js equipWardReady) while it is `unfound`. (`nocard`, which kept its cards out from stage 1 to stage 4, is gone from it: js/energy.js still reads the flag.)
-    { id:"ground",   label:"GROUND",   color:"#b9925e", unfound: true },
+    // FOUND BY PLAY since its stage 5 (docs/GROUND-LINE.md §5.9; the owner, 2026-12-13: "GROUND: beat its robot", "GROUND: yes, in packs"): `hadFound`: once a save has had a GROUND follower
+    // (Brak's GROUND egg, js/circuit.js), its cards count as found in that save: packs and the card shop deal its energy card and its ward (elementCardsFound, below). Nothing else: no recruit or creature is GROUND.
+    { id:"ground",   label:"GROUND",   color:"#b9925e", unfound: true, hadFound: true },
     // NO ELEMENT (docs/ENERGY-CARDS.md; build 2026-11-09s): an unevolved follower without an energy card in its slot (js/energy.js ENERGY_NONE). `none`: it is no element at all: never found, never dealt as a card,
     // never a creature's; its egg is the clear, unlit crystal (js/hdsprites.js); its hits are plain, ×1 against everything (js/damage.js); its name is its role alone (js/levels.js unitTypeLabel).
     // NEUTRAL since the owner's answers of 2026-12-07 (docs/INSTINCT-BATTLES.md §9.31: "Yes, and call them NEUTRAL"): its word is NEUTRAL, and it has an energy card of its own, NEUTRAL ENERGY
@@ -44,6 +46,15 @@ const ELEMENTS = [
 ];
 // the elements a follower or a creature can be found or made with (every one but BLOOM, WATER, GROUND and NO ELEMENT): the pool of every random pick (js/helpers.js, js/npc.js, js/clone.js modulationPick)
 function elementsFound() { return ELEMENTS.filter(e => !e.converted && !e.unfound && !e.none).map(e => e.id); }
+// THE ELEMENTS A SAVE HAS HAD (GROUND's stage 5, docs/GROUND-LINE.md §5.9): an element given to the player by the game (Brak's GROUND egg: elementHadAdd), kept for good with the save
+// (js/facilitysave.js `had`), cleared by a new game (js/facilityplay.js). Only the game's gift counts: a follower made GROUND by a GROUND card it holds does not
+let elementsHad = new Set();
+function elementHadAdd(id) { if (typeof id === "string" && ELEMENTS.some(e => e.id === id)) elementsHad.add(id); }
+function elementHad(id) { return elementsHad.has(id); }
+// an element still `unfound` whose cards are found in this save all the same (`hadFound` and had: GROUND once you have had GROUND)
+function elementCardsFoundBy(e) { return !!e && !!e.unfound && !!e.hadFound && elementHad(e.id); }
+// the elements whose cards packs and the card shop deal (js/energy.js energyPackPool): every element found, and an `unfound` one with `hadFound` once had
+function elementCardsFound() { return ELEMENTS.filter(e => !e.converted && !e.none && (!e.unfound || elementCardsFoundBy(e))).map(e => e.id); }
 // an element's word in a follower's name ("FIRE" of "FIRE BRAWLER"; BLOOM's id is "blossom"); NO ELEMENT's is none: such a follower is named by its role alone
 function elementWord(id) { const e = ELEMENTS.find(x => x.id === id); return e ? (e.none ? "" : e.label) : String(id || "").toUpperCase(); }
 // the elements to filter your followers by (the roster's ELEMENT drop-down): every element found, and BLOOM or NO ELEMENT once one of yours is

@@ -160,9 +160,10 @@ function energyEvolve(f, el) {
 }
 
 // ── PACKS: a pack's `energy` cards (2 in Pack 1 and Series 2: js/cards.js), each of an element found, each element as likely; BLOOM's too once the purification module is installed and has run
+//    (GROUND too once a save has had it: js/config.js elementCardsFound, GROUND's stage 5)
 //    (build 2026-11-09vv; the owner, 2026-11-10: "Need to add Bloom energy cards ASAP": as BLOOM's other cards, js/cards.js equipBloomReady, and its breeding; until then BLOOM's came only with a bred egg or a conversion) ──
 function energyPackPool() {
-    const pool = typeof elementsFound === "function" ? elementsFound().filter(energyElementOk) : [], bloom = typeof CONVERT !== "undefined" ? CONVERT.to : "blossom";
+    const pool = typeof elementCardsFound === "function" ? elementCardsFound().filter(energyElementOk) : typeof elementsFound === "function" ? elementsFound().filter(energyElementOk) : [], bloom = typeof CONVERT !== "undefined" ? CONVERT.to : "blossom";
     if (typeof convertReady === "function" && convertReady() && energyElementOk(bloom) && pool.indexOf(bloom) < 0) pool.push(bloom);
     return pool;
 }
