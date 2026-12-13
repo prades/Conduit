@@ -176,7 +176,7 @@ function showcaseTick() {
 function showcaseCam() {
     if (!showcaseOn() || !_sc.subj || typeof _cb === "undefined" || !_cb.lay) return null;
     const L = _cb.lay, base = Math.atan2(L.ux, -L.uy), s = _sc.portrait && _cb.slots ? _cb.slots.get(_sc.subj) : null;
-    return { x: s ? s.x : (L.sx + L.ex) / 2, y: s ? s.y : (L.sy + L.ey) / 2, dir: base + _sc.yaw, zoom: _sc.zoom, pitch: (typeof CARD_BATTLE !== "undefined" ? CARD_BATTLE.pitch : 50) * Math.PI / 180 };
+    return { x: s ? s.x : (L.sx + L.ex) / 2, y: s ? s.y : (L.sy + L.ey) / 2, dir: base + _sc.yaw, zoom: _sc.zoom, pitch: (typeof CARD_BATTLE !== "undefined" && CARD_BATTLE.showcasePitch ? CARD_BATTLE.showcasePitch : 50) * Math.PI / 180 };   // (its own angle: the battles' was tilted on 2026-12-13, js/cardbattle.js)
 }
 // A PICTURE (tools/catalogshots.js takes the catalog's): the subject alone (the dummy not drawn), the camera close on it, turned and zoomed as asked; off, the stage as it was
 function showcasePortrait(on, zoom, yaw) { _sc.portrait = !!on; if (on) { if (Number.isFinite(zoom)) _sc.zoom = zoom; if (Number.isFinite(yaw)) _sc.yaw = yaw; } else { _sc.zoom = SHOWCASE.cam.zoom; _sc.yaw = SHOWCASE.cam.yaw; } return true; }

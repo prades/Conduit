@@ -65,11 +65,11 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             __ticks(CARD_BATTLE.walk); o.p1 = cardBattlePhase(); __ticks(CARD_BATTLE.blackIn); o.p2 = cardBattlePhase(); o.black = cardBattleBlack();
             o.dist = Math.hypot(player.x - a.x, player.y - a.y); o.sees = facilitySeesFrom(player.x, player.y, a.x, a.y); o.room = facilityRoomAt(player.x, player.y, _fp.F).id === facilityRoomAt(a.x, a.y, _fp.F).id;
             o.squad = partyMembers().map(f => +Math.hypot(f.x - player.x, f.y - player.y).toFixed(1)); o.moved = Math.hypot(player.x - x0, player.y - y0) > 3; o.onSquares = _cb.slots.size > 0 && [..._cb.slots].every(([x, s]) => Math.hypot(x.x - s.x, x.y - s.y) < 1e-6 && facilityRoomAt(s.x, s.y, _fp.F).id === facilityRoomAt(a.x, a.y, _fp.F).id);
-            __ticks(CARD_BATTLE.blackHold + 1); o.p3 = cardBattlePhase(); __ticks(CARD_BATTLE.easeIn + 2); const cam = cardBattleCam(); o.k = cam ? +cam.k.toFixed(2) : 0; o.zoom = cam && cam.zoom; o.pitch = cam && cam.pitch > Math.PI / 4;
+            __ticks(CARD_BATTLE.blackHold + 1); o.p3 = cardBattlePhase(); __ticks(CARD_BATTLE.easeIn + 2); const cam = cardBattleCam(); o.k = cam ? +cam.k.toFixed(2) : 0; o.zoom = cam && cam.zoom; o.pitch = cam && Math.abs(cam.pitch - CARD_BATTLE.pitch * Math.PI / 180) < 1e-9 && cam.pitch < Math.PI / 4 && cam.pitch > Math.PI / 6;
             cardBattleReset(); return o; } finally { BATTLE_STAGE.on = true; } })()`);
         same(r.chose, true, 'chose'); same(r.p0, 'walk', 'first'); same(r.walking, true, 'you are not walking towards it'); same(r.p1, 'black', 'after the walk'); same(r.p2, 'black', 'in the black'); ok(r.black > 0.9, 'the black: ' + r.black);
         same(r.moved, true, 'not moved'); same(r.room, true, 'in its room'); same(r.onSquares, true, 'everyone on its square in its room, in the same black (the line-up, §2.31)');
-        same(r.p3, 'on', 'then'); same(r.k, 1, 'the camera in'); ok(r.zoom > 1, 'nearer'); same(r.pitch, true, 'nearly top down (over 45°; the owner, 2026-11-17: the tiles nearly square)');
+        same(r.p3, 'on', 'then'); same(r.k, 1, 'the camera in'); ok(r.zoom > 1, 'nearer'); same(r.pitch, true, 'its angle CARD_BATTLE.pitch, more tilted than half way (under 45°, over the game\'s own 30°; the owner, 2026-12-13: "I\'d like a more tilted camera"; nearly top down before, over 45°, the owner, 2026-11-17: the tiles nearly square)');
     });
     check('a creature hitting you or your squad starts one at once (§2.5), cut away to THE BATTLE STAGE (2026-12-12)', () => {
         const r = J(`(function(){ __fresh(3); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __ant(player.x + 1.5, player.y); const x0 = player.x; applyDamage(followers[0], 1, a); const o = { phase: cardBattlePhase(), has: cardBattleFoes().indexOf(a) >= 0, room: facilityRoomIdAt(player.x, player.y) }; cardBattleReset(); o.back = player.x === x0; return o; })()`);
@@ -97,6 +97,35 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             __ticks(CARD_BATTLE.easeOut + 2); o.off = cardBattlePhase(); o.cam = cardBattleCam(); return o; })()`);
         same(r.ran, true, 'ran'); same(r.p, 'end', 'phase'); same(r.after, 'end', 'its last blow started one again');
         same(r.off, 'off', 'phase, after the camera is out'); same(r.cam, null, 'the camera');
+    });
+    check('THE IDLE CAMERA (the owner, 2026-12-13: "if idle zoom in on the creatures and pairings"): in your planning turn with nothing touched for idleCam.wait frames, the camera moves in close, shot after shot: each of yours with the enemy it is set against (its order\'s target, else the nearest), then each enemy alone; a touch brings it back; never while the round plays out. And the battle camera more tilted ("I\'d like a more tilted camera"): 36 degrees, the catalog\'s stage keeping its 50', () => {
+        const r = J(`(function(){ __fresh(2); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __ant(player.x + 2, player.y), b = __ant(player.x + 2.5, player.y + 1); cardBattleChoose(a);
+            for (let i = 0; i < 200 && !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you'); i++) { frame++; cardBattleTick(); } __ticks(CARD_BATTLE.easeIn + 2);
+            const C = CARD_BATTLE.idleCam, o = {}, sq = _cbSquad().filter(_cbAlive), nm = u => _cb.foes.indexOf(u) >= 0 ? 'foe' + _cb.foes.indexOf(u) : 'mine';
+            o.shots = cardBattleIdleShots().map(s => s.map(nm).join('+')).join(' ');
+            const f = sq[0], far = [a, b].sort((p, q) => Math.hypot(q.x - f.x, q.y - f.y) - Math.hypot(p.x - f.x, p.y - f.y))[0]; _cb.orders.push({ f, kind: 'basic', target: far }); o.ordered = true; o.pair = nm(cardBattleIdleShots()[0][1]) === nm(far); _cb.orders.length = 0;   /* (an order as THE PLANNED TURN holds it, taken away again) */
+            _cbTouchAt = frame; __ticks(C.wait - 5); o.early = _cb.idle.a; __ticks(45); o.on = _cb.idle.a > 0.5; const cam = cardBattleCam(); o.nearer = cam.zoom > _cb.idle.base * 1.1; o.low = cam.pitch < (CARD_BATTLE.pitch - 10) * Math.PI / 180 && CARD_BATTLE.idleCam.pitch < 15;
+            __ticks(C.hold); o.next = _cb.idle.shot >= 1;
+            _cbTouchAt = frame; __ticks(25); o.back = _cb.idle.a < 0.05;
+            _cbTouchAt = frame - C.wait - 10; _cb.playing = true; __ticks(40); o.playing = _cb.idle.a; _cb.playing = false;
+            o.pitch = CARD_BATTLE.pitch; o.show = CARD_BATTLE.showcasePitch; cardBattleReset(); return o; })()`);
+        same(/^(mine\+foe\d )+foe\d foe\d$/.test(r.shots), true, 'each of yours paired with an enemy, then the two enemies: ' + r.shots);
+        same(r.pair, true, 'a follower ordered on an enemy (THE PLANNED TURN: held till END TURN) is paired with that enemy, not the nearest');
+        same(r.early, 0, 'not before the wait'); same(r.on, true, 'after it, in close'); same(r.nearer, true, 'nearer than the battle\'s own camera'); same(r.low, true, 'and down near the ground ("near ground lvl cams")'); same(r.next, true, 'the next shot after a hold');
+        same(r.back, true, 'a touch brings it straight back'); same(r.playing, 0, 'never while the round plays out');
+        same(r.pitch, 36, 'the battle camera at 36 degrees (50 before)'); same(r.show, 50, 'the catalog\'s stage keeps its own');
+        same(/showcasePitch/.test(rd('js/showcase.js')), true, 'the catalog\'s stage reads its own angle');
+    });
+    check('A FOLLOWER WITH NO FACING YET (one loaded from a save that has not walked) turned to face across in a battle faces a number, not NaN: an evolved form drawn with NaN went missing from the 3D view (2026-12-13, two of three followers in a battle on the stage)', () => {
+        const r = J(`(function(){ const u = { x: 0, y: 0 }; faceToward(u, 3, 0, 0.3); const v = { x: 0, y: 0, dirX: NaN, dirY: NaN }; faceToward(v, 0, 2, 1); return [u.dirX, u.dirY, v.dirX, v.dirY].map(n => Number.isFinite(n) ? Math.round(n * 100) / 100 : String(n)).join(); })()`);
+        same(r, '1,0,0,1', 'facing the way wanted');
+    });
+    check('THE BARS IN THEIR OWN HEX ("Fit in its own hex"): a card battle\'s bar shorter than the 2D\'s, nearer the creature, its level and element over it; the 2D\'s unchanged. NO BLUR ON THE STAGE ("Off on the stage"): the dark edges only. THE FIT ("Always fit everyone") worked out from the picture the camera drew, held while a round plays out', () => {
+        const r = J(`(function(){ return { F: CARD_BATTLE.floorLook, L: BATTLE_VIEW.bar.len }; })()`), F = r.F, c = rd('js/cardbattle.js'), b = rd('js/battleview.js');
+        ok(F.len <= 45 && F.len < r.L && r.L === 60 && F.ahead <= 0.3 && F.stack === true, 'the sizes: ' + JSON.stringify(r));
+        ok(/battleFloorBar\(a, f, chip, null, CARD_BATTLE\.floorLook\)/.test(c) && /function battleFloorBar\(a, f, chip, more, opt\)/.test(b) && /opt && opt\.len \? opt\.len : BATTLE_VIEW\.bar\.len/.test(b), 'the card battle\'s own bar; the 2D\'s as it was');
+        ok(/stage = typeof battleStageOn === "function" && battleStageOn\(\)/.test(c) && /if \(!low && !stage && src && src\.width && !onGL\)/.test(c), 'the blur left out on the stage');
+        ok(/function _cbFitTick\(\)/.test(c) && /_cbFitTick\(\); _cbIdleTick\(\);/.test(c) && /!_cb\.playing && !\(_cb\.camA > 0\.002\)/.test(c), 'the fit, each frame, held in a play-out');
     });
     check('ON THE STAGE none is let go: an enemy put far from you stays in the battle (THE BATTLE STAGE, 2026-12-12: nothing is ever "away" there)', () => {
         const r = J(`(function(){ __fresh(2); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __ant(player.x + 2, player.y), b = __ant(player.x + 2.5, player.y + 1); cardBattleChoose(a);
@@ -286,14 +315,14 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(JSON.stringify([r.played, r.wind > 0, r.fired, r.windEnd]), JSON.stringify([true, true, true, 0]), 'its own turn: played, wound up, STATIC VORTEX fired; nothing left after the battle');
     });
 
-    check('health as a number is never 0 on one still standing (build 2026-11-17ge; the owner: "an enemy right now who has 0 HP in a card battle"): a sliver under half a point shows 1 in the enemy list and on a follower\'s column, and the fan\'s chips and the squad bar read it the same way', () => {
+    check('health as a number is never 0 on one still standing (build 2026-11-17ge; the owner: "an enemy right now who has 0 HP in a card battle"): a sliver under half a point shows 1 on a follower\'s column, and the fan\'s chips and the squad bar read it the same way (the enemy list that showed it too is gone since build 2026-11-17ku: an enemy\'s health is its pin\'s bar)', () => {
         const r = J(`(function(){ __fresh(2); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const o = { fn: [0.3, 0.6, 1, 39.5, 40, 0, -2].map(h => _cbHpShown(h)) };
             const a = __ant(player.x + 2, player.y); a.maxHealth = 40; cardBattleHit(player, a); const f = partyMembers()[0]; f.maxHealth = 50;
             let n = 0; while (!cardBattleTurn() && n < 900) { __live(1); n++; } a.health = 0.3; f.health = 0.2; cardBattleScreen(); o.turn = cardBattleTurn(); o.foeOk = _cbFoeOk(a); o.alive = _cbAlive(f);   /* (the slivers set once the turns begin: the chamber's turrets fire at a creature in the intro's frames, and a sliver would not survive a shot) */
-            const E = _cbEls || {}; o.foes = E.foes ? String(E.foes.innerHTML) : ''; o.foeHp = (o.foes.match(/class="cb-hp">([^<]*)</) || [])[1] || null; return o; })()`);   /* (the enemy list is one element the stub keeps; a follower's column is an element of its own, read in the source below) */
+            const E = _cbEls || {}; o.noList = !!_cbEls && !('foes' in E) && 'acts' in E; return o; })()`);   /* (a follower's column is an element of its own, read in the source below) */
         same(JSON.stringify(r.fn), JSON.stringify([1, 1, 1, 40, 40, 0, 0]), '_cbHpShown: a sliver is 1, a half rounds up, whole stays, nothing is 0');
         same(JSON.stringify([r.turn, r.foeOk, r.alive]), JSON.stringify(['you', true, true]), 'the battle on, the enemy still in it, the follower still up');
-        same(r.foeHp, '1/40', 'the enemy list\'s number for 0.3 health');
+        same(r.noList, true, 'no enemy list on the battle screen (build 2026-11-17ku)'); ok(!/cb-foelist|cb-foes/.test(rd('js/cardbattle.js')), 'nothing in the battle\'s code makes or fills it');
         ok(/hp = _cbHpShown\(f\.health\), mx = /.test(rd('js/cardbattle.js')) && /_cbHpShown\(f\.health\)/.test(rd('js/cardfan.js')) && /_cbHpShown\(now\)/.test(rd('js/party.js')), 'a follower\'s column, the fan\'s chips and the squad bar read health the same way');
     });
 
@@ -636,14 +665,55 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
                 fillText(s, x, y){ texts.push({ s, M }); }, measureText(s){ return { width: String(s).length * 7 }; }, drawImage(){} };
             ctx = fake; const V = { screenNow: (x, y, h) => [x * 40 - y * 40, (x + y) * 20 - (h || 0)], top: () => 20 };   /* (a 2:1 floor, as the 2D's, seen from the camera) */
             const a = { x: 25, y: 10, health: 30, maxHealth: 60, level: 7, element: 'fire' };
-            try { _cbGroundBar(V, a); } finally { ctx = saved; }
+            const look0 = CARD_BATTLE.look; CARD_BATTLE.look = 'floor';   /* (the players' look till build 2026-11-17ks; still a body's the 3D view has no pin for) */
+            try { _cbGroundBar(V, a); } finally { ctx = saved; CARD_BATTLE.look = look0; }
             const bar = rects.filter(q => q.style === '#e8443a'), back = rects.find(q => String(q.style).indexOf('rgba(5,7,14') === 0), feet = V.screenNow(a.x, a.y, 0);
-            return { look: CARD_BATTLE.look, half: bar.length && back ? +(bar[0].w / (back.w - 4)).toFixed(2) : null, lv: texts.map(t => t.s), ahead: mats.length ? mats[mats.length - 1][5] > feet[1] : null,
+            return { look: look0, half: bar.length && back ? +(bar[0].w / (back.w - 4)).toFixed(2) : null, lv: texts.map(t => t.s), ahead: mats.length ? mats[mats.length - 1][5] > feet[1] : null,
                 flat: mats.length ? +(mats[mats.length - 1][1] / mats[mats.length - 1][0]).toFixed(2) : null }; })()`);
-        same(r.look, 'floor', 'the players\' look'); same(r.half, 0.5, 'half its health, half the bar'); same(r.lv.join(), 'LV7', 'its level at the bar\'s end'); same(r.ahead, true, 'on the floor in front of it (nearer the camera)');
+        same(r.look, 'pin', 'the players\' look since build 2026-11-17ks: the name and health on a pin (its own check); this one the way back'); same(r.half, 0.5, 'half its health, half the bar'); same(r.lv.join(), 'LV7', 'its level at the bar\'s end'); same(r.ahead, true, 'on the floor in front of it (nearer the camera)');
         same(r.flat, -0.5, 'lying on the floor, running up and to the right as the 2D\'s');
-        same(/function _cbGroundBar\(V, a\) \{\n    if \(CARD_BATTLE\.look !== "callout"\) \{ _cbFloorBar\(V, a\); return; \}/.test(rd('js/cardbattle.js')), true, 'the floor bar in the callout\'s place');
+        same(/function _cbGroundBar\(V, a\) \{\n    if \(CARD_BATTLE\.look === "pin" && _cbPin\.has\(a\)\) \{ _cbPinQ\.push\(a\); return; \}.*\n    if \(CARD_BATTLE\.look !== "callout"\) \{ _cbFloorBar\(V, a\); return; \}/.test(rd('js/cardbattle.js')), true, 'the floor bar in the callout\'s place, the pinned label before it');
         same(/battleFloorBar\(a, f, 0, \(\) =>/.test(rd('js/battleview.js')), true, 'the 2D\'s own bar drawn by the same hand (js/battleview.js battleFloorBar)');
+    });
+    check('AN ENEMY\'S NAME AND HEALTH ON A PIN (§2.96; the owner, 2026-12-13: "a fine pin like element that connects the back of the creature to a sort of straight line that draws the title of the creature and the health bar in a horizontal fashion with elemental or status indicators, and make the prime initiative to be not to interfere with the other creatures in the formation"; then "the little pins, they\'re going to slant to the side"): the players\' look; a pin for each enemy and none for yours, its foot behind its body, its top over its body, leaning to its label\'s side; the label level, its name, its element\'s badge and a hexagon for each condition; kept off another\'s body; a hit\'s number goes to where its line is cut', () => {
+        const r = J(`(function(){ __fresh(2); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __ant(player.x + 2, player.y), b = __ant(player.x + 2.5, player.y + 1);
+            const V0 = VIEW3D.view, S0 = VIEW3D.showing, saved = ctx, o = { look: CARD_BATTLE.look }, C = CARD_BATTLE.pin;
+            const W = canvas.width, H = canvas.height, V = { screenNow: (x, y, h) => [W / 2 + (x - y) * 40, H / 2 + (x + y - 40) * 20 - (h || 0)], top: () => 20, has: () => true };   /* (a 2:1 floor seen from the camera, the screen's right the floor's (1, -1); (20, 20) in the screen's middle) */
+            const gb = canvas.getBoundingClientRect; canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: W, height: H, right: W, bottom: H });   /* (the page's own size: a screen pixel a pixel of the picture) */
+            try {
+                cardBattleChoose(a); for (let i = 0; i < 200 && !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you'); i++) { frame++; cardBattleTick(); } VIEW3D.view = V; VIEW3D.showing = true;
+                a.x = 20; a.y = 20; b.x = 20; b.y = 18; _cbPin.clear(); _cbPinAt = -1;   /* (b behind a and to its right on the screen, where a's label would go on the right) */
+                let L = null; for (let i = 0; i < 80; i++) { frame++; L = cardBattlePins(); }
+                o.n = L ? L.length : -1; o.foes = _cb.foes.filter(_cbFoeOk).length; o.mine = !L || L.some(q => _cb.foes.indexOf(q.u) < 0);
+                const Lift = u => cardBattleLift(u.x, u.y), sz = _cbBodySize(V, a);
+                o.behind = !!L && L.every(q => V.screenNow(q.x, q.y, Lift(q.u))[1] < V.screenNow(q.u.x, q.u.y, Lift(q.u))[1]);
+                o.over = !!L && L.every(q => q.h >= _cbBodySize(V, q.u).h + C.over - 1e-9 && q.foot < q.h);
+                o.lean = !!L && L.every(q => { const S = _cbPin.get(q.u), f = V.screenNow(q.x, q.y, Lift(q.u) + q.h * _cbUpx()), t = V.screenNow(q.tx, q.ty, Lift(q.u) + q.h * _cbUpx()), want = (q.h - q.foot) * Math.tan(C.lean * Math.PI / 180);
+                    return Math.sign(t[0] - f[0]) === S.side && Math.abs(t[1] - f[1]) < 1e-6 && Math.abs(Math.hypot(q.tx - q.x, q.ty - q.y) - want) < 1e-3; });
+                const X = _cbPinCands(V), box = u => X.bodies.find(B => B.u === u).r, S = _cbPin.get(a), G = _cbPinGeo(V, a, S.side, S.h, S.l);
+                o.clear = _cbArea(G.rect, box(b)); o.levelLine = G.b1 !== G.b0 && G.P[1] === G.P[1];
+                a.health = a.maxHealth / 2; for (let i = 0; i < 3; i++) { frame++; cardBattlePins(); } o.half = +_cbPin.get(a).f.toFixed(2);
+                const said = []; let fills = 0;
+                const fake = { save(){}, restore(){}, setTransform(){}, beginPath(){}, moveTo(){}, lineTo(){}, closePath(){}, fill(){ fills++; }, stroke(){}, fillRect(){}, strokeRect(){}, fillText(s){ said.push(String(s)); }, strokeText(){}, measureText(s){ return { width: String(s).length * 7 }; }, drawImage(){}, createLinearGradient(){ return { addColorStop(){} }; }, rotate(){ o.turned = true; } };
+                ctx = fake; _cbPinLabel(V, a); o.fills0 = fills; fills = 0; a.burning = 999; a.soaked = 999; _cbPinLabel(V, a); o.fills = fills; a.burning = a.soaked = 0;
+                o.said = said[said.length - 1]; o.name = String(targetName(a)).toUpperCase();
+                const G2 = _cbPinGeo(V, a, S.side, S.h, S.l), cut = _cbPinCut(V, a, a.maxHealth / 4);
+                o.cut = !!cut && cut.F === null && cut.at[1] === G2.P[1] && Math.abs(cut.at[0] - (G2.b0 + (G2.b1 - G2.b0) * 0.25)) < 1e-6;
+                CARD_BATTLE.look = 'floor'; o.other = cardBattlePins(); CARD_BATTLE.look = o.look;
+            } finally { ctx = saved; VIEW3D.view = V0; VIEW3D.showing = S0; CARD_BATTLE.look = o.look; canvas.getBoundingClientRect = gb; }
+            return o; })()`);
+        same(r.look, 'pin', 'the players\' look'); same(r.n, r.foes, 'a pin for each enemy (' + r.foes + ')'); ok(r.n >= 2, 'both enemies in the battle: ' + r.n); same(r.mine, false, 'none for one of yours');
+        same(r.behind, true, 'its foot behind its body (up the screen from its feet)'); same(r.over, true, 'its top over its body, its foot under its top');
+        same(r.lean, true, 'leaning to its label\'s side on the screen, by its slant ("the little pins, they\'re going to slant to the side"), its top level with its foot\'s way across');
+        same(r.clear, 0, 'the label kept off the other enemy\'s body, standing where it would go ("not to interfere with the other creatures in the formation")'); same(r.levelLine, true, 'the line level');
+        same(r.half, 0.5, 'half its health, half its line');
+        same(r.said, r.name, 'its name over its line'); same(r.fills0, 2, 'its element\'s badge (two hexagons)'); same(r.fills, 6, 'and a hexagon (two) for each of two conditions'); same(r.turned, undefined, 'nothing of it turned');
+        same(r.cut, true, 'a hit\'s number goes to where its line is cut (a quarter of its health from half: a quarter along from the pin), not laid on the floor');
+        same(r.other, null, 'no pins in another look');
+        const v = rd('view3d/fields.js'), g = rd('view3d/gameview.js');
+        ok(/stats\.pins = PINS\.step\(battling\(\) \? GM\.battlePins : null, pinShown\)/.test(g) && /get battlePins\(\) \{ return typeof cardBattlePins === "function" \? cardBattlePins\(\) : null; \}/.test(rd('view3d/gamemap.js')), 'the 3D view stands the pins, each frame it draws');
+        ok(/setFromUnitVectors\(UP, D/.test(v.slice(v.indexOf('function battlePinsMake'))) && !/GreaterDepth/.test(v.slice(v.indexOf('function battlePinsMake'))), 'each pin turned to its top; nothing of it drawn through a body');
+        ok(/size\(a\) \{ const b = live\.get\(a\);/.test(g) && /sizeOf, tinted/.test(rd('view3d/statuses.js')), 'the layout reads each body\'s real size from the 3D view');
     });
 
     group('ROUND EVERYONE, NEVER THROUGH (the owner, 2026-11-18: "Whenever creatures have to pass through other creatures for their attack, the game freezes up. Make sure that they avoid interactions with their teammates")');
@@ -2020,17 +2090,17 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.held, true, 'on: taken'); same(r.who, 'you', 'still your turn'); same(r.hit, false, 'nothing landed'); same(r.orders, '2:basic:1', 'the third follower\'s order, first'); same(r.acted, true, 'its action point spent'); same(r.card, 1, 'its card reads ORDER 1'); same(r.ready, false, 'not to be dragged again');
         same(r.again, false, 'a second order to it: refused'); same(r.stillOne, 1, 'one order'); same(r.first, true, 'the first follower after it: taken'); same(r.two, '2 0', 'in the order given'); same(r.back, true, 'taken back'); same(r.afterBack, '0|false|0', 'its order gone, its action point back, its card plain'); same(r.backAgain, false, 'nothing to take back'); same(r.whoStill, 'you', 'still yours'); same(r.hitStill, false, 'still nothing landed');
     });
-    check('THE BATTLE LOG (the owner, 2026-12-06): a round\'s start, each card as it plays out, each hit (one line a blow on a target, its damage summed), what each card does, each status put on, then the enemies\' turn; HIDE and FULL LOG; a new battle starts it again', () => {
+    check('THE BATTLE LOG (the owner, 2026-12-06): a round\'s start, each card as it plays out, each hit (one line a blow on a target, its damage summed), what each card does, each status put on, then the enemies\' turn; BATTLE LOG (since build 2026-11-17ku its button in the bottom right corner, no lines in sight) and CLOSE; a new battle starts it again', () => {
         const r = J(`(function(){ const o = {}; const { f, a } = __plan(3); const h = followers[2]; for (const u of followers) __nextTo(u, a); a.canAct = false; a.health = a.maxHealth = 500; a.stats.defense = 0;
             o.start = cardBattleLog().slice(); cardBattlePlay(h, 'basic', null, a, true); cardBattlePlay(f, 'basic', null, a, true); cardBattleEndTurn(); __playOut(); o.log = cardBattleLog().slice();
-            o.hidden0 = cardBattleLogHidden(); cardBattleLogShow('hide'); o.hidden1 = cardBattleLogHidden(); cardBattleLogShow('show'); o.hidden2 = cardBattleLogHidden(); cardBattleLogShow('full'); o.full = cardBattleLogFull(); cardBattleLogShow('close'); o.full2 = cardBattleLogFull();
+            cardBattleLogShow('full'); o.full = cardBattleLogFull(); cardBattleLogShow('close'); o.full2 = cardBattleLogFull();
             o.lab = [unitTypeLabel(h), unitTypeLabel(f), unitTypeLabel(a)]; o.dmg = a.maxHealth - a.health; o.fx = (cardBattleCards(h).find(c => c.kind === 'basic') || {}).fx;
             const n0 = cardBattleLog().length; _cbLogStatus(); a.stunned = 60; a.poisoned = 90; _cbLogStatus(); _cbLogStatus(); o.st = cardBattleLog().slice(n0); a.stunned = 0; _cbLogStatus(); a.stunned = 30; _cbLogStatus(); o.st2 = cardBattleLog().slice(n0 + o.st.length); return o; })()`);
         same(r.start.join('|'), 'ROUND 1', 'a new battle: its first line'); const L = r.log, lab = r.lab;
         same(L[0], 'ROUND 1', 'the round'); same(L[1], lab[0] + ' \u00b7 BASIC ATTACK', 'the third follower\'s card, first as ordered (a plain basic hit: no words of what it does): ' + L.join(' / '));
         ok(new RegExp('^' + lab[0] + ' \u2192 ' + lab[2] + ' \u2212\\d+$').test(L[2]), 'its hit: ' + L[2]); ok(L[3].indexOf(lab[1] + ' \u00b7 BASIC ATTACK') === 0, 'then the first\'s: ' + L[3]);
         const sum = L.filter(x => x.indexOf(' \u2192 ') > 0 && (x.indexOf(lab[0] + ' \u2192') === 0 || x.indexOf(lab[1] + ' \u2192') === 0)).reduce((n, x) => n + Number(x.split('\u2212')[1]), 0); ok(Math.abs(sum - r.dmg) <= 2, 'the hits\' damage summed (yours on it): ' + sum + ' of ' + r.dmg + ': ' + L.join(' / '));
-        same([r.hidden1, r.hidden2, r.full, r.full2].join(), 'true,false,true,false', 'HIDE, the tab, FULL LOG, CLOSE');
+        same([r.full, r.full2].join(), 'true,false', 'BATTLE LOG opens all of it, CLOSE shuts it'); ok(/\.cb-acts/.test(rd('js/dialogue.js')) && !/cb-foes/.test(rd('js/dialogue.js')), 'the talk box keeps clear of the corner\'s column, not of the panel that is gone');
         same(r.st.join('|'), lab[2] + ' \u00b7 POISONED|' + lab[2] + ' \u00b7 STUNNED', 'a status put on is a line, once (the owner: "what poison and status conditions happened")'); same(r.st2.join('|'), lab[2] + ' \u00b7 STUNNED', 'put on again after it wore off: a line again');
     });
     check('END TURN plays the orders out one after another in the order given, each as the turn it would have been, then the enemies\' turn; the moment every follower has its order the turn ends on its own; Instinct counts as the orders play, not as they are given', () => {
@@ -2186,13 +2256,13 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             a.baseMoveSpeed = a.moveSpeed = 0.001; b.baseMoveSpeed = b.moveSpeed = 0.05; a.currentTarget = null; b.currentTarget = null; CARD_BATTLE.foeBlock.on = true;
             __spRound([{ kind: 'block', id: null }, { kind: 'basic', id: null }, { kind: 'basic', id: null }]); const vals = [0, 0.99]; let k = 0; CARD_BATTLE.deal.rnd = () => k < vals.length ? vals[k++] : 0.5; _cbFoePlan(); _cb.foePlan.get(b).prey = g;   /* (a's roll a block, b's not; b goes for the one that will block) */
             o.planned = [_cb.foePlan.has(a), _cb.foePlan.has(b), !!_cb.foePlan.get(a).prey].join(); o.during = [!!a._cbBlock, !!b._cbBlock, cardBattleSpeedOrder().length, a.currentTarget === null && b.currentTarget === null, cardBattleTurnInfo().who].join();
-            _cbMake(); cardBattleScreen(); o.list = _cbEls.foes.innerHTML.indexOf('BLOCKING') < 0; o.strip = _cbEls.speed.innerHTML;
+            _cbMake(); cardBattleScreen(); o.list = !cardBattleStateMarks().some(m => m.u === a && m.kind === 'shield'); o.strip = _cbEls.speed.innerHTML;
             o.gOrd = cardBattlePlay(g, 'block', null, null, true); o.fOrd = cardBattlePlay(f, 'basic', null, a, true); o.gBefore = !!g._cbBlock;
             let atB = null; const keep = _cbNextFoe; _cbNextFoe = function () { const T = _cb.turn; if (T && T.speed && T.queue && T.queue[0] === b && atB === null) atB = [!!g._cbBlock, !!a._cbBlock].join(); return keep.apply(this, arguments); };
-            o.r0 = _cb.round; try { o.end = cardBattleEndTurn(); o.upNow = [!!g._cbBlock, !!a._cbBlock].join(); o.order = cardBattleSpeedOrder().map(s => (s.u === a ? 'a' : s.u === b ? 'b' : s.u === f ? 'f' : '?') + (s.word ? ':' + s.word : '')).join(' '); cardBattleScreen(); o.stripOn = _cbEls.speed.innerHTML.indexOf('BY SPEED') >= 0; o.listOn = _cbEls.foes.innerHTML.indexOf('BLOCKING') >= 0; const out = __spOut(); o.seq = out.seq.map(u => u === a ? 'a' : u === b ? 'b' : u === f ? 'f' : u === g ? 'g' : '?').join(' '); } finally { _cbNextFoe = keep; CARD_BATTLE.foeBlock.on = false; }
+            o.r0 = _cb.round; try { o.end = cardBattleEndTurn(); o.upNow = [!!g._cbBlock, !!a._cbBlock].join(); o.order = cardBattleSpeedOrder().map(s => (s.u === a ? 'a' : s.u === b ? 'b' : s.u === f ? 'f' : '?') + (s.word ? ':' + s.word : '')).join(' '); cardBattleScreen(); o.stripOn = _cbEls.speed.innerHTML.indexOf('BY SPEED') >= 0; o.listOn = cardBattleStateMarks().some(m => m.u === a && m.kind === 'shield'); const out = __spOut(); o.seq = out.seq.map(u => u === a ? 'a' : u === b ? 'b' : u === f ? 'f' : u === g ? 'g' : '?').join(' '); } finally { _cbNextFoe = keep; CARD_BATTLE.foeBlock.on = false; }
             o.atB = atB; o.log = cardBattleLog().filter(x => /BLOCKS|BY SPEED/.test(x)).join(' / '); o.next = cardBattleTurnInfo().who + ':' + (_cb.round - o.r0); o.cleared = !a._cbBlock; return o; })()`);
         same(r.planned, 'true,true,true', 'each enemy has a plan with a target'); same(r.during, 'false,false,0,true,you', 'while you plan: no block up, no order of play, no target set, your turn');
-        same(r.list, true, 'the enemy list says no BLOCKING'); same(r.strip, '', 'no order of play shown'); same(r.gOrd && r.fOrd, true, 'a BLOCK and an attack ordered'); same(r.gBefore, false, 'the BLOCK is an order till END TURN');
+        same(r.list, true, 'no enemy\'s shield shown'); same(r.strip, '', 'no order of play shown'); same(r.gOrd && r.fOrd, true, 'a BLOCK and an attack ordered'); same(r.gBefore, false, 'the BLOCK is an order till END TURN');
         same(r.end, true, 'END TURN'); same(r.upNow, 'true,true', 'at END TURN, before anyone acts: your BLOCK and the enemy\'s planned block are up'); same(r.order, 'b f a:BLOCKS', 'by speed: the fast enemy, your follower, the slow blocking one (marked)'); same(r.stripOn && r.listOn, true, 'the order of play and the block shown once it plays out');
         same(r.atB, 'true,true', 'the fastest enemy\'s slot: the follower it goes for is already blocking'); same(r.seq, 'b f', 'the slots that act: the fast enemy, then yours; the blocker none'); ok(/ · BLOCKS/.test(r.log) && /BY SPEED/.test(r.log), 'the log: ' + r.log);
         same(r.next, 'you:1', 'then your next round'); same(r.cleared, true, 'the enemy\'s block down as the next round begins, its plan unseen again');

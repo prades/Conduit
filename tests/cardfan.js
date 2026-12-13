@@ -9,6 +9,7 @@ const ROOT = path.join(__dirname, '..');
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 let failures = 0;
+const CARD_BATTLE_FLOOR_SLACK = 8;   // (a hex 60 of the floor's units across, a tile; the bar's words at most this much narrower, so a little floor shows round them)
 function group(n) { console.log('\n' + n); }
 function check(name, fn) { try { fn(); console.log('  ok   ' + name); } catch (e) { failures++; console.log('  FAIL ' + name + ' — ' + e.message); } }
 function ok(c, m) { if (!c) throw new Error(m); }
@@ -265,6 +266,70 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
         same(TM.lit, TM.n, 'picked up: every follower lit'); same(TM.tell, 'HOLD THE LINE · EVERY FOLLOWER SHIELDED', 'what letting it go does');
         same(TM.played, Array(TM.n).fill('true').join() + '||power_share|YOU · HOLD THE LINE · ' + TM.n + ' FOLLOWERS SHIELDED', 'played by the cube: each shielded, the hand\'s energy spent, the card gone');
         same(TM.marks, TM.n, 'a shield on each body'); same(TM.after, 'team:power_share-', 'POWER SHARE waits for energy in the hand');
+    });
+
+    // A CARD DRAGGED (the owner, 2026-12-13, of a picture where an enemy stood under the risen card while one was dragged: "Cards drop while dragging"): the hand slides down, its tops in sight;
+    // let go over where it was, that is the fight now; its tops and the squad's plates are still the hand's place; let go (or cancelled), it comes back. And an attack card's words read
+    // (the old fade over the one card face's words, seen in the same picture, gone)
+    const DR = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
+    var H = innerHeight, tops = function () { return QA('#cbFan .cf-card').map(function (c) { return Math.round(c.getBoundingClientRect().top); }); };
+    out.before = tops().join(); out.n = QA('#cbFan .cf-card').length;
+    var calm2 = document.createElement('style'); calm2.textContent = '#cbScreen #cbFan::before, #cbScreen #cbFan .cf-shade { transition: none !important; }'; document.head.appendChild(calm2);   /* (the shade where it stands, not easing) */
+    var fc = card('focus'), at = mid(fc); ptr('pointerdown', at, fc); ptr('pointerup', at); step(1); fc = card('focus'); at = mid(fc); out.risen = fc.classList.contains('cf-up');
+    ptr('pointerdown', at, fc); ptr('pointermove', [at[0], at[1] - 40]); ptr('pointermove', [at[0], at[1] - 90]);
+    out.drag = !!_cbDrag && Q('#cbFan').classList.contains('cf-dragging'); out.low = tops().every(function (t) { return t >= H - CARD_FAN.peek - 3; }); out.gone = getComputedStyle(card('focus')).opacity;
+    out.shadow = getComputedStyle(Q('#cbFan'), '::before').opacity;
+    out.mid = _cbOverBand({ clientX: innerWidth / 2, clientY: H - 160 }); out.peek = _cbOverBand({ clientX: innerWidth / 2, clientY: H - 12 });
+    var ch = Q('#cbFan .cf-chip[data-i]'), cm = mid(ch); out.chip = _cbOverBand({ clientX: cm[0], clientY: cm[1] }); out.above = _cbOverBand({ clientX: innerWidth / 2, clientY: 200 });
+    var h0 = _cb.tc.hand.join(); ptr('pointercancel', [at[0], at[1] - 90]); step(1);
+    out.back = !_cbDrag && !Q('#cbFan').classList.contains('cf-dragging') && tops().join() === out.before; out.kept = _cb.tc.hand.join() === h0; out.bandAgain = _cbOverBand({ clientX: innerWidth / 2, clientY: H - 160 });
+    out.keep = (function () { var d = document.createElement('div'); d.dataset.kind = 'basic'; var b = document.createElement('div'); b.dataset.kind = 'energy'; return [_cfKeep(d, { kind: 'chance', id: 'heavy_blow' }), _cfKeep(b, { kind: 'chance', id: 'heavy_blow' }), _cfKeep(d, { kind: 'energy', id: 'fire' })].join(); })();
+    var bi = (_cb.squad || []).findIndex(function (f) { return f.role === 'brawler'; }), bf = _cb.squad[bi]; bf.evolved = 'jellyram'; bf.element = 'core';   /* (an evolved one: the chamber's squad is not, and only an evolved form's attack cards have pictures) */ var bch = QA('#cbFan .cf-chip').filter(function (c) { return c.getAttribute('data-i') === String(bi); })[0]; bch.click(); step(2); cardBattleScreen();
+    var arts = QA('#cbFan .cf-own.art.cf-faced'); out.arts = arts.length; out.fade = arts.map(function (c) { return getComputedStyle(c, '::after').content; }).join();`));
+    if (DR) check('A CARD DRAGGED (the owner, 2026-12-13: "Cards drop while dragging"): the hand slides down, its tops in sight, the one dragged gone from it and the shadow at the bottom too; the middle of where it stood is the fight, its tops and the squad\'s plates still the hand\'s place; cancelled, it comes back as it was, nothing played. A follower\'s attack card with a picture has no fade over its face\'s words (the owner\'s picture of 2026-12-13)', () => {
+        same(DR.threw, undefined, 'threw'); same((DR.errs || []).length, 0, 'page errors: ' + (DR.errs || []).join(' | ')); ok(DR.n >= 5, DR.n + ' cards');
+        same(DR.risen, true, 'risen first, as in the picture'); same(DR.drag, true, 'dragged'); same(DR.low, true, 'every card down, its top within ' + 'CARD_FAN.peek of the bottom'); same(DR.gone, '0', 'the one dragged not in the hand'); same(DR.shadow, '0', 'no shadow over the fight\'s foot');
+        same([DR.mid, DR.peek, DR.chip, DR.above].join(), 'false,true,true,false', 'where it stood: the fight; its tops and a plate: the hand\'s place; above: the fight');
+        same(DR.back, true, 'cancelled: back as it was'); same(DR.kept, true, 'nothing played'); same(DR.bandAgain, true, 'and its place the hand\'s again');
+        same(DR.keep, 'true,false,false', 'a MODIFY card keeps a follower\'s attack card up (to be let go on: js/cardbattle.js _cbModAt), nothing else');
+        ok(DR.arts > 0, 'the Brawler\'s attack cards with a picture: ' + DR.arts); same(DR.fade, Array(DR.arts).fill('none').join(), 'no fade over their words');
+    });
+
+    // THE BATTLE'S CAMERA ON THE STAGE (the owner, 2026-12-13, of a picture where the enemies stood under the cards and the squad's plates: "Always fit everyone"; of the idle camera: "if idle zoom
+    // in on the creatures and pairings", "6 seconds is fine but I want real close up and near ground lvl cams"; the bars: "Fit in its own hex"; the frame rate: "Off on the stage"); and every
+    // follower's body drawn (two of three were missing in a battle: a follower with no facing yet was turned to face across from NaN, js/abilities.js _turnBody)
+    const FT = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
+    var inside = function () { _cb.openAt = null; var o = _cbIdleOpen(), bad = []; cardBattleFighters().forEach(function (u) { var L = cardBattleLift(u.x, u.y), p = V.screenNow(u.x, u.y, L), q = V.screenNow(u.x, u.y, L + V.top(u));
+      [p, q].forEach(function (c) { if (!(c[0] >= o[0] && c[0] <= o[2] && c[1] >= o[1] && c[1] <= o[3])) bad.push((u.evolved || u.name || 'cube') + '@' + c.map(Math.round).join(',')); }); }); return bad.join(' ') || 'all'; };
+    var stepV = function (k) { for (var i = 0; i < k; i++) { V.dry(true); _simStep(true); } };   /* (frames the 3D view places its camera in, with no picture: a step with none, step(), draws no view, so the camera would not move) */
+    out.stage = typeof battleStageOn === 'function' && battleStageOn(); var C = CARD_BATTLE.idleCam, wait0 = C.wait; C.wait = 1e9;
+    /* (THE PINS, §2.96: one for each enemy, its foot behind its body, leaning to its label's side; no label over another's body more than a sliver, turned three ways) */
+    var pins = function () { var P = cardBattlePins() || [], X = _cbPinCands(V), worst = 0, lean = true; P.forEach(function (q) { var S = _cbPin.get(q.u), G = _cbPinGeo(V, q.u, S.side, S.h, S.l), A = (G.rect[2] - G.rect[0]) * (G.rect[3] - G.rect[1]);
+      X.bodies.forEach(function (B) { if (B.u !== q.u) worst = Math.max(worst, _cbArea(G.rect, B.r) / A); }); var L = cardBattleLift(q.u.x, q.u.y), f = V.screenNow(q.x, q.y, L + q.h * _cbUpx()), t = V.screenNow(q.tx, q.ty, L + q.h * _cbUpx()); if (Math.sign(t[0] - f[0]) !== S.side) lean = false; });
+      return { n: [V.stats.pins, P.length, _cb.foes.filter(_cbFoeOk).length].join(), behind: P.every(function (q) { var L = cardBattleLift(q.u.x, q.u.y); return V.screenNow(q.x, q.y, L)[1] < V.screenNow(q.u.x, q.u.y, L)[1]; }), worst: +worst.toFixed(3), lean: lean }; };
+    stepV(90); out.fit = !!_cb.fit; var rests = function () { return !!_cb.fit && !!_cb.fitNow && _cb.fit.every(function (v, i) { return v === _cb.fitNow[i]; }); }; out.rest = 0; while (out.rest < 60 && !rests()) { stepV(1); out.rest++; } out.restAfter = 0; for (var q9 = 0; q9 < 30; q9++) { stepV(1); if (!rests()) out.restAfter++; } out.in0 = inside(); out.pins0 = pins();
+     _cb.openAt = null; out.open0 = _cbIdleOpen().map(Math.round).join();
+    /* (THE BOTTOM RIGHT CORNER, build 2026-11-17ku: no enemies' panel; BATTLE LOG, RUN, END TURN down the corner; the hand stops short of them; the open part runs to the screen's right edge) */
+    out.corner = (function () { var r = function (s) { var e = document.querySelector(s); return e ? e.getBoundingClientRect() : null; }, A = r('#cbScreen .cb-acts'), Lg = r('#cbScreen .cb-logtab'), Rn = r('#cbRun'), En = r('#cbEnd'), W = innerWidth, H = innerHeight, o = _cbIdleOpen(), cv = canvas.getBoundingClientRect(), k = canvas.width / cv.width;
+      return { panel: !!document.querySelector('#cbScreen .cb-foes'), at: !!A && W - A.right <= 20 && H - A.bottom <= 20 && A.top > H * 0.66, order: !!(Lg && Rn && En) && Lg.bottom <= Rn.top && Rn.bottom <= En.top && En.bottom <= A.bottom + 0.5, clear: !!A && W - CARD_FAN.right <= A.left - 8, right: Math.round(canvas.width - o[2]) <= 20 * k, end: getComputedStyle(document.querySelector('#cbEnd')).visibility }; })();
+    view3dTurnBy(2); stepV(50); out.in2 = inside(); out.pins2 = pins(); view3dTurnBy(1); stepV(50); out.in3 = inside(); out.pins3 = pins(); view3dTurnBy(1); stepV(5);
+    out.bodies = _cbSquad().map(function (f) { var b = V.bodyOf(f); return !!b && V.has(f) && Number.isFinite(b.rotation.y) && Number.isFinite(f.dirX) && Number.isFinite(f.dirY); }).join();
+    var nb = 0, cv = _bvCv; _bvCv = function (k) { if (k === 'cbS1') nb++; return cv.apply(this, arguments); }; V.dry(false); _simStep(true); _bvCv = cv; out.blur = nb;
+    ctx.save(); ctx.font = '12px ' + BV_FLOOR_FACE; out.label = Math.round(ctx.measureText('LV10').width + 20); ctx.restore();
+    C.wait = 60; _cbTouchAt = _cbF(); stepV(C.wait - 10); out.early = _cb.idle.a;   /* (its wait cut short here: steps are dear in a browser with no graphics card; the wait itself is tests/cardbattle.js's) */
+    stepV(130); var cam = cardBattleCam(); out.on = +_cb.idle.a.toFixed(2); out.nearer = +(cam.zoom / _cb.idle.base).toFixed(2); out.pitch = +(cam.pitch * 180 / Math.PI).toFixed(1); out.shots = cardBattleIdleShots().length;
+    ptr('pointerdown', [5, 5]); ptr('pointerup', [5, 5]); stepV(40); out.back = _cb.idle.a; out.pitchBack = +(cardBattleCam().pitch * 180 / Math.PI).toFixed(1); C.wait = wait0;`));
+    if (FT) check('THE BATTLE\'S CAMERA ON THE STAGE: the enemies\' pins, off the others\' bodies (§2.96); every fighter, feet and top, in the open part of the screen (right of the plates, to the screen\'s right edge, under the banner, above the cards) at every turn; no enemies\' panel, BATTLE LOG, RUN and END TURN down the bottom right corner, the hand short of them ("Always fit everyone"); every follower\'s body drawn, its facing a number; no blurred edges on the stage ("Off on the stage"); the bar\'s level and element as narrow as a hex; idle, the camera close and down near the ground ("real close up and near ground lvl cams"), back on a touch', () => {
+        same(FT.threw, undefined, 'threw'); same((FT.errs || []).length, 0, 'page errors: ' + (FT.errs || []).join(' | ')); same(FT.stage, true, 'on the stage');
+        same(FT.fit, true, 'the fit worked out'); ok(FT.rest < 60, 'the camera at rest on it, exactly, within a second (the 3D view then casts no see-through lines again: main\'s build kt): ' + FT.rest + ' frames more'); same(FT.restAfter, 0, 'and it stays at rest'); [FT.pins0, FT.pins2, FT.pins3].forEach(function (P, i) { var w = ['', ', turned half round', ', turned again'][i];
+            ok(/^(\d+),\1,\1$/.test(P.n) && P.n !== '0,0,0', 'a pin for each enemy, drawn by the 3D view (drawn, listed, enemies)' + w + ': ' + P.n); same(P.behind, true, 'each pin\'s foot behind its enemy' + w); same(P.lean, true, 'each leaning to its label\'s side' + w);
+            ok(P.worst <= 0.15, 'no label over another\'s body more than a sliver ("not to interfere with the other creatures in the formation")' + w + ': ' + P.worst); }); same([FT.in0, FT.in2, FT.in3].join(' | '), 'all | all | all', 'everyone in the open part, turned three ways');
+        { const K = FT.corner || {}; same(K.panel, false, 'no enemies\' panel at the top right ("remove that feature on the right side")'); same(K.at, true, 'the buttons\' column in the bottom right corner ("the very bottom right")');
+          same(K.order, true, 'BATTLE LOG, RUN, END TURN down it, END TURN at the foot'); same(K.end, 'visible', 'END TURN shown in your round'); same(K.clear, true, 'the hand stops short of the column'); same(K.right, true, 'the open part runs to the screen\'s right edge ("frees up the top right")'); }
+        ok(/^(true,?)+$/.test(FT.bodies), 'every follower\'s body drawn, facing a number: ' + FT.bodies); same(FT.blur, 0, 'no blur copied on the stage');
+        ok(FT.label <= 60 - CARD_BATTLE_FLOOR_SLACK, 'the level and the element over the bar, ' + FT.label + ' wide (a hex is 60 across)');
+        same(FT.early, 0, 'not before the wait'); ok(FT.on > 0.95, 'in close after it: ' + FT.on); ok(FT.nearer >= 1.8, 'close: ' + FT.nearer + ' times the battle camera'); ok(FT.pitch < 11, 'down near the ground: ' + FT.pitch + ' degrees');
+        ok(FT.shots >= 5, 'its shots: ' + FT.shots); ok(FT.back < 0.05, 'a touch brings it back: ' + FT.back); same(FT.pitchBack, 36, 'the battle camera\'s angle again');
     });
 
     console.log('\n' + (failures ? failures + ' FAILED' : 'all passed'));
