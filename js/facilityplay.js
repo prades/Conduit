@@ -696,7 +696,7 @@ function _fpPlaceStatics(F) {
     for (const f of F.fixtures) items.push({ type: "fp", fp: "fixture", room: f.room, base: facilityRoomHeight(f.room, F) * FP_ELEV_PX, x: (f.a[0] + f.b[0]) / 2, y: (f.a[1] + f.b[1]) / 2, a: f.a, b: f.b, kind: f.type });
     // STAIRWELLS: a portal's stairs standing in a floor (not in an alcove): down into it (the main hallway's, to the Cold Storage) or up out of it (the Cold Storage's): drawn after the floor under them (js/facilitydecor.js)
     for (const d of (F.decor || [])) if (d.kind === "stairwell" && d.rect) items.push({ type: "fp", fp: "stairwell", room: d.room, base: facilityRoomHeight(d.room, F) * FP_ELEV_PX, x: (d.rect[0] + d.rect[2]) / 2, y: (d.rect[1] + d.rect[3]) / 2, rect: d.rect, dir: d.dir || "n", up: !!d.up, colour: d.colour, depth: d.rect[2] + d.rect[3] + 0.02, seed: _fpHash(Math.round(d.rect[0] * 2), Math.round(d.rect[1] * 2)) });
-    if (typeof facilitySewerItems === "function") for (const it of facilitySewerItems(F)) items.push(it);   // THE SEWERS' water, bridge rails, broken bridge, gates, and the arena's overflow grates (js/facilitysewers.js)
+    if (typeof facilitySewerItems === "function") for (const it of facilitySewerItems(F)) items.push(it);   // THE SEWERS' water, bridge rails, broken bridge, gates (js/facilitysewers.js; the arena's overflow grates went with its tanks, 2026-12-13)
     for (const it of _fpWallPlace(F)) items.push(it);   // wall decor (js/facilitydecor.js)
     for (const it of _fpStylePillars(F)) items.push(it);   // the corner posts of a styled room (js/facilitystyle.js)
     for (const it of _fpStyleRigs(F)) items.push(it);      // the crystal's pad and its tank (js/facilitystyle.js)
@@ -876,11 +876,10 @@ function _fpDrawProp(it) {
         for (let k = 0; k < 2; k++) { const bt = _fpP(it.x + (k ? 0.12 : -0.1), it.y + 0.05, 14 + ((f * 0.6 + seed * 7 + k * 25) % 34)); ctx.fillStyle = "rgba(255,255,255,0.65)"; ctx.beginPath(); ctx.arc(bt[0], bt[1], 1.8, 0, 6.2832); ctx.fill(); }   // bubbles
     } else if (kind === "reception_desk") {
         _fpPrism(it, 36, "#8a6a3a", "#5a4224", "#463318");
-    } else if (kind === "semi_truck") {
-        _fpPrism(it, 52, "#7a8aa8", "#4a566e", "#3a455c");
-        if (it.cargo && Math.round(it.x * 3 + it.y * 5) % 4 === 0) { const q = _fpP(it.x, it.y, 58); ctx.fillStyle = "#d8dce8"; ctx.beginPath(); ctx.ellipse(q[0], q[1], 14, 6, 0, 0, 6.2832); ctx.fill(); ctx.fillStyle = "#ff4a1c"; ctx.beginPath(); ctx.ellipse(q[0] + 8, q[1] - 1, 6, 4, 0, 0, 6.2832); ctx.fill(); }
-    } else {   // liquid reserves, the lab's big tank, anything else
-        const tank = kind === "liquid_reserve" || kind === "tank", liq = kind === "liquid_reserve";
+    } else if (kind === "boulder") {   // THE ARENA'S BOULDERS (2026-12-13): a block of brown rock
+        _fpPrism(it, 24, "#8a7458", "#5a4a38", "#4a3c2e");
+    } else {   // the lab's big tank, anything else (the arena's liquid reserves went on 2026-12-13)
+        const tank = kind === "tank", liq = false;
         const h = tank ? 78 : 40, top = liq ? "#7a4acf" : tank ? "#3acfa0" : "#6a7a9a", sy = liq ? "#4a2a8a" : tank ? "#1f8a6a" : "#3e4a64";
         const pr = _fpPrism(it, h, top, sy, sy); ctx.fillStyle = "rgba(0,0,0,0.2)"; if (it.sx) { _fpQuad([pr.c[2], pr.c[1], pr.b[1], pr.b[2]], "rgba(0,0,0,0.22)", null); }
         if (tank) { const c = _fpP(it.x, it.y, h); ctx.fillStyle = "rgba(255,255,255," + (0.12 + 0.06 * Math.sin(f * 0.05 + it.x)) + ")"; ctx.beginPath(); ctx.ellipse(c[0], c[1], 18, 8, 0, 0, 6.2832); ctx.fill(); }

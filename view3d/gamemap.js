@@ -102,11 +102,17 @@ const VIEW3D_ROOMS = VIEW3D_LAB.concat(['experiment_lab', 'teleport_stair_room',
 // game's px ([x, y, h]: a floor off the ground floor's level, a staircase's tread), and the room its floor's (base)
 function view3dRoomRecord(F, R, lab, live) {
   const G = VIEW3D_GAME, room = F.rooms.find(r => r.id === R);
+  // THE ARENA'S BOWL (js/facilitymap.js r_arena_bowl): a room's sunk floor, its height (the game's px, as a tile's) and its middle; null for a room with none
+  const bowlOf = id => { const r = (F.ramps || []).find(q => q.zone && q.zone.bowl && (q.rooms || []).includes(id)); if (!r) return null; const B = r.zone.bowl; return { h: r.zone.hB * G.elevPx, c: [(B.x0 + B.x1) / 2, (B.y0 + B.y1) / 2] }; };
   const strip = o => JSON.parse(JSON.stringify(o, (k, v) => k === 'raw' || k === 'note' ? undefined : v));
   const solid = s => {   // a prop, with the family and the variant of its model the game draws it from (js/propsprites.js)
     const circle = s.shape === 'circle', c = circle ? [s.at[0], s.at[1]] : Array.isArray(s.at) ? [s.at[0], s.at[1]] : [(s.bb[0] + s.bb[2]) / 2, (s.bb[1] + s.bb[3]) / 2];   // (at: a piece's own origin, a corner unit's on its corner)
-    const dk = G.psKind(s), fam = G.psFamily[dk] || null, seed = G.psHash(String(s.id)), dims = circle ? 'r' + Math.round(s.r * 100) : s.size || (Math.round(s.bb[2] - s.bb[0]) + 'x' + Math.round(s.bb[3] - s.bb[1]));   // (size: a turned piece's own, js/facility.js)
-    let variant = null;
+    const dk = G.psKind(s), seed = G.psHash(String(s.id)), dims = circle ? 'r' + Math.round(s.r * 100) : s.size || (Math.round(s.bb[2] - s.bb[0]) + 'x' + Math.round(s.bb[3] - s.bb[1]));   // (size: a turned piece's own, js/facility.js)
+    let variant = null, fam = G.psFamily[dk] || null;
+    // THE ARENA'S BOWL KIT (2026-12-13; design/props/models/_arena.js): its boulders and its stadium lamps (the floodlights marked `mast`), the lamps turned to the bowl's middle
+    const kit = s.kind === 'boulder' && circle ? 'boulder.' + Math.round(s.r * 100) + '.' + (seed % 6) : s.kind === 'floodlight' && s.mast ? 'mast' : null;
+    if (kit) { const bz = bowlOf(s.room); const o = { id: s.id, kind: s.kind, room: s.room, bb: s.bb, c, fam: 'arenakit', variant: kit, cover: !!s.cover, low: !!s.low };
+      if (kit === 'mast' && bz) o.face = Math.atan2(bz.c[0] - c[0], bz.c[1] - c[1]); if (lab && circle) o.r = s.r; return o; }
     if (s.kind === 'plant') variant = seed % 3 === 0 ? 'd' + (seed % 2) : 'p' + (seed % 4);
     else if (fam) variant = G.psResolve(fam, dk, dims, s.kind === 'relay' || s.kind === 'charger' ? 'on' : null, seed);   // (dk: the kind it is drawn as, six-sided for the cargo FLUX MOVE can move)
     // (a prop of THE SEWER KIT that has states: every state's model is built, and the one the game last set is the one shown: design/style-evolution/round2/chamber.js, view3d/gameview.js propState)
@@ -125,6 +131,7 @@ function view3dRoomRecord(F, R, lab, live) {
   if (room.raw && room.raw.hex_floor) rec.hex = true;
   if (room.raw && room.raw.hex_tiles) rec.hexTiles = true;   // (THE UNDERGROUND's: the hex tiles over its dressed floor, view3d/sewerdress.js; its walls as traced)   // (THE HEXAGON GROUND FLOOR's: its slanted walls built straight, design/style-evolution/live/floor.js)
   if (lab) rec.label = room.label || R; if (live) rec.base = G.roomHeight(R, F) * G.elevPx;
+  if (live && bowlOf(R)) rec.bowl = bowlOf(R);   // (THE ARENA'S BOWL: its floor's height, where its marks lie and what stands on it is set: design/style-evolution/live/floor.js)
   if (live && (rec.solids.some(s => s.kind === 'river' || s.kind === 'pool') || rec.decor.some(d => d.kind === 'egg_cluster' || d.kind === 'junk'))) {   // (the Nest's eggs, the dam's junk and its rim, where the 2D puts them: js/facilitysewers.js)
     rec.nest = G.sewerItems(F).filter(it => it.room === R && (it.what === 'egg' || it.what === 'junk' || it.what === 'rim')).map(it => ({ what: it.what, x: it.x, y: it.y, s: it.s, seed: it.seed, u: it.u, w: it.w, half: it.half }));
     rec.dam = G.damPools.filter(id => rec.solids.some(s => s.id === id)); }

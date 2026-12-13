@@ -19253,6 +19253,93 @@ fx(948, "THE MANTA RAY, the electric technician from the owner's concept sheet (
 if (!T.Pass) T.Pass = class {};
 const px = h => h / 73.48469228349533, PROPS = {};
 (function () {
+/* design/props/models/_arena.js */
+PROPS.arenakit = { variants: ['mast', 'boulder.100.0'], canvas: [600, 900], build(name) {
+        const g = new T.Group(), marks = {};
+        const lin = h => { const c = new T.Color(h); c.convertSRGBToLinear(); return c; };
+        const mat = (h, o) => new T.MeshStandardMaterial(Object.assign({ color: lin(h), roughness: 0.85, metalness: 0.05, flatShading: true }, o || {}));
+        const glow = h => new T.MeshBasicMaterial({ color: lin(h), toneMapped: false });
+        const put = (m, x, y, z) => { m.position.set(x, y, z); g.add(m); return m; };
+        const box = (w, h, d, m, x, y, z) => put(new T.Mesh(new T.BoxGeometry(w, h, d), m), x, y, z);
+        const rod = (a, b, r, m) => {
+            const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz), q = new T.Mesh(new T.BoxGeometry(r, L, r), m);
+            q.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
+            q.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(dx / L, dy / L, dz / L));
+            g.add(q);
+            return q;
+        };
+        const parts = String(name || '').split('.');
+        if (parts[0] === 'boulder') {
+            const R = Math.max(0.3, (+parts[1] || 100) / 100), s = (+parts[2] || 0) % 6;
+            let sd = 977 + s * 7919;
+            const rnd = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
+            const ROCK = ['#7a6248', '#6b553e', '#836a4e', '#5f4c38', '#735b42', '#8a7052'];
+            const lump = (r, x, z, sq, col) => {
+                const geo = new T.IcosahedronGeometry(1, 0), p = geo.attributes.position, seen = new Map();
+                for (let i = 0; i < p.count; i++) {
+                    const k = p.getX(i).toFixed(3) + ',' + p.getY(i).toFixed(3) + ',' + p.getZ(i).toFixed(3);
+                    let f = seen.get(k);
+                    if (f === undefined) {
+                        f = 0.78 + rnd() * 0.4;
+                        seen.set(k, f);
+                    }
+                    p.setXYZ(i, p.getX(i) * f, p.getY(i) * f * sq, p.getZ(i) * f);
+                }
+                geo.computeVertexNormals();
+                const m = new T.Mesh(geo, mat(col));
+                m.scale.set(r, r, r);
+                m.rotation.y = rnd() * 6.283;
+                m.position.set(x, r * sq * 0.72, z);
+                g.add(m);
+                return m;
+            };
+            lump(R, 0, 0, 0.72 + rnd() * 0.16, ROCK[s]);
+            const n = 1 + (s % 2);
+            for (let i = 0; i < n; i++) {
+                const a = rnd() * 6.283, r2 = R * (0.38 + rnd() * 0.18);
+                lump(r2, Math.cos(a) * R * 0.78, Math.sin(a) * R * 0.78, 0.7, ROCK[(s + 2 + i) % ROCK.length]);
+            }
+            return { g, marks };
+        }
+        const H = 3.6, B = 0.24, Tt = 0.11;
+        const steel = mat('#8b97a3', { roughness: 0.45, metalness: 0.55 }), dark = mat('#2b3139', { roughness: 0.6, metalness: 0.4 }), back = mat('#69757f', { roughness: 0.5, metalness: 0.5 }), conc = mat('#8f8a80', { roughness: 0.95 }), amber = mat('#e0a12a', { roughness: 0.55 });
+        box(0.74, 0.22, 0.74, conc, 0, 0.11, 0);
+        box(0.6, 0.05, 0.6, amber, 0, 0.245, 0);
+        const at = (t, sx, sz) => { const w = B + (Tt - B) * t; return [sx * w, 0.27 + t * (H - 0.27), sz * w]; };
+        const C = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+        for (const [sx, sz] of C)
+            rod(at(0, sx, sz), at(1, sx, sz), 0.05, steel);
+        const N = 6;
+        for (let i = 0; i < N; i++)
+            for (let k = 0; k < 4; k++) {
+                const [ax, az] = C[k], [bx, bz] = C[(k + 1) % 4], t0 = i / N, t1 = (i + 1) / N;
+                rod(at(t0, ax, az), at(t1, bx, bz), 0.026, steel);
+            }
+        box(0.08, 0.5, 0.08, dark, 0, H + 0.2, -0.05);
+        const head = new T.Group();
+        head.position.set(0, H + 0.5, 0.05);
+        head.rotation.x = 0.42;
+        g.add(head);
+        const hb = (w, h, d, m, x, y, z) => { const q = new T.Mesh(new T.BoxGeometry(w, h, d), m); q.position.set(x, y, z); head.add(q); return q; };
+        hb(1.24, 0.76, 0.1, back, 0, 0, -0.04);
+        for (const x of [-0.42, 0, 0.42])
+            hb(0.05, 0.7, 0.05, dark, x, 0, -0.11);
+        hb(1.2, 0.05, 0.05, dark, 0, 0, -0.11);
+        hb(1.32, 0.05, 0.32, steel, 0, 0.42, 0.06);
+        const lit = glow('#fff3cf'), rim = glow('#ffd88a');
+        for (let r = 0; r < 2; r++)
+            for (let c = 0; c < 3; c++) {
+                const x = (c - 1) * 0.4, y = (r - 0.5) * 0.36;
+                hb(0.34, 0.3, 0.16, dark, x, y, 0.07);
+                const f = hb(0.27, 0.23, 0.02, lit, x, y, 0.155);
+                f.userData.noInk = true;
+                const e = hb(0.31, 0.02, 0.02, rim, x, y + 0.13, 0.156);
+                e.userData.noInk = true;
+            }
+        marks.lamp = [0, H + 0.5, 0.2];
+        return { g, marks };
+    } };
+;
 /* design/props/models/_hexstairdata.js */
 const HEX_WEDGE = [];
 const HEX_STAIR = { "w": 2.4, "flights": [{ "a": [-4.9, 5.896], "b": [0.4167, 5.896], "n": [0.0, -1.0], "h0": 0, "h1": 1.295 }, { "a": [2.5633, 4.5693], "b": [4.2771, 1.1417], "n": [-0.89443, -0.44721], "h0": 1.295, "h1": 2.2283 }, { "a": [4.1274, -1.2629], "b": [2.37, -3.8991], "n": [-0.83205, 0.5547], "h0": 2.2283, "h1": 3.0 }], "lands": [{ "poly": [[1.9, 5.896], [0.4167, 5.896], [0.4167, 3.496], [2.5633, 4.5693]], "h": 1.295, "top": false }, { "poly": [[4.9, -0.104], [4.2771, 1.1417], [2.1305, 0.0684], [4.1274, -1.2629]], "h": 2.2283, "top": false }, { "poly": [[2.37, -3.8991], [1.0387, -5.896], [-0.9582, -4.5647], [0.373, -2.5678]], "h": 3.0, "top": true }], "door": { "at": [1.5878, -4.8199], "n": [-0.83205, 0.5547] } };
@@ -27634,11 +27721,23 @@ const VIEW3D_ROOMS = VIEW3D_LAB.concat(['experiment_lab', 'teleport_stair_room',
     .concat((VIEW3D_GAME.fp && VIEW3D_GAME.fp.F ? VIEW3D_GAME.fp.F.rooms : []).filter(r => r.id === 'battle_stage').map(r => r.id));
 function view3dRoomRecord(F, R, lab, live) {
     const G = VIEW3D_GAME, room = F.rooms.find(r => r.id === R);
+    const bowlOf = id => { const r = (F.ramps || []).find(q => q.zone && q.zone.bowl && (q.rooms || []).includes(id)); if (!r)
+        return null; const B = r.zone.bowl; return { h: r.zone.hB * G.elevPx, c: [(B.x0 + B.x1) / 2, (B.y0 + B.y1) / 2] }; };
     const strip = o => JSON.parse(JSON.stringify(o, (k, v) => k === 'raw' || k === 'note' ? undefined : v));
     const solid = s => {
         const circle = s.shape === 'circle', c = circle ? [s.at[0], s.at[1]] : Array.isArray(s.at) ? [s.at[0], s.at[1]] : [(s.bb[0] + s.bb[2]) / 2, (s.bb[1] + s.bb[3]) / 2];
-        const dk = G.psKind(s), fam = G.psFamily[dk] || null, seed = G.psHash(String(s.id)), dims = circle ? 'r' + Math.round(s.r * 100) : s.size || (Math.round(s.bb[2] - s.bb[0]) + 'x' + Math.round(s.bb[3] - s.bb[1]));
-        let variant = null;
+        const dk = G.psKind(s), seed = G.psHash(String(s.id)), dims = circle ? 'r' + Math.round(s.r * 100) : s.size || (Math.round(s.bb[2] - s.bb[0]) + 'x' + Math.round(s.bb[3] - s.bb[1]));
+        let variant = null, fam = G.psFamily[dk] || null;
+        const kit = s.kind === 'boulder' && circle ? 'boulder.' + Math.round(s.r * 100) + '.' + (seed % 6) : s.kind === 'floodlight' && s.mast ? 'mast' : null;
+        if (kit) {
+            const bz = bowlOf(s.room);
+            const o = { id: s.id, kind: s.kind, room: s.room, bb: s.bb, c, fam: 'arenakit', variant: kit, cover: !!s.cover, low: !!s.low };
+            if (kit === 'mast' && bz)
+                o.face = Math.atan2(bz.c[0] - c[0], bz.c[1] - c[1]);
+            if (lab && circle)
+                o.r = s.r;
+            return o;
+        }
         if (s.kind === 'plant')
             variant = seed % 3 === 0 ? 'd' + (seed % 2) : 'p' + (seed % 4);
         else if (fam)
@@ -27697,6 +27796,8 @@ function view3dRoomRecord(F, R, lab, live) {
         rec.label = room.label || R;
     if (live)
         rec.base = G.roomHeight(R, F) * G.elevPx;
+    if (live && bowlOf(R))
+        rec.bowl = bowlOf(R);
     if (live && (rec.solids.some(s => s.kind === 'river' || s.kind === 'pool') || rec.decor.some(d => d.kind === 'egg_cluster' || d.kind === 'junk'))) {
         rec.nest = G.sewerItems(F).filter(it => it.room === R && (it.what === 'egg' || it.what === 'junk' || it.what === 'rim')).map(it => ({ what: it.what, x: it.x, y: it.y, s: it.s, seed: it.seed, u: it.u, w: it.w, half: it.half }));
         rec.dam = G.damPools.filter(id => rec.solids.some(s => s.id === id));
@@ -30192,6 +30293,67 @@ function grateTexture(fa, fb) {
             }
     });
 }
+function dirtTexture(fa, fb) {
+    const S = 128, W = S * 3, H = Math.round(W * Math.sqrt(3));
+    return canvasTex(W, H, (g, w, h) => {
+        const r = (i, k) => { const q = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return q - Math.floor(q); };
+        g.fillStyle = hexMix(fa, fb, 0.5);
+        g.fillRect(0, 0, w, h);
+        for (let i = 0; i < 160; i++) {
+            const x = r(i, 1) * w, y = r(i, 2) * h, R = 14 + r(i, 3) * 44;
+            for (const [dx, dy] of [[0, 0], [w, 0], [-w, 0], [0, h], [0, -h]]) {
+                const gr = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, R);
+                const c = r(i, 4) < 0.5 ? hexMix(fa, '#ffffff', 0.1) : hexMix(fb, '#000000', 0.14);
+                gr.addColorStop(0, c);
+                gr.addColorStop(1, 'rgba(0,0,0,0)');
+                g.globalAlpha = 0.55;
+                g.fillStyle = gr;
+                g.fillRect(x + dx - R, y + dy - R, R * 2, R * 2);
+            }
+        }
+        g.globalAlpha = 1;
+        for (let i = 0; i < 420; i++) {
+            const x = r(i, 5) * w, y = r(i, 6) * h, R = 0.9 + r(i, 7) * 2.8;
+            g.fillStyle = r(i, 8) < 0.5 ? hexMix(fa, '#ffffff', 0.28) : hexMix(fb, '#000000', 0.35);
+            g.beginPath();
+            g.ellipse(x, y, R * 1.3, R, r(i, 9) * 3, 0, 6.2832);
+            g.fill();
+        }
+        g.strokeStyle = hexMix(fb, '#000000', 0.4);
+        g.lineWidth = 1.2;
+        g.globalAlpha = 0.45;
+        for (let i = 0; i < 16; i++) {
+            let x = r(i, 10) * w, y = r(i, 11) * h;
+            g.beginPath();
+            g.moveTo(x, y);
+            for (let k = 0; k < 5; k++) {
+                x += (r(i, 12 + k) - 0.5) * 44;
+                y += (r(i, 20 + k) - 0.5) * 44;
+                g.lineTo(x, y);
+            }
+            g.stroke();
+        }
+        g.globalAlpha = 0.5;
+        g.strokeStyle = hexMix(fb, '#000000', 0.45);
+        g.lineWidth = 2.4;
+        const R = S / Math.sqrt(3), hs = S * Math.sqrt(3);
+        for (let a = 0; a <= 3; a++)
+            for (let b = 0; b <= 3; b++)
+                for (const [cx, cy] of [[a * S, b * hs], [(a + 0.5) * S, (b + 0.5) * hs]]) {
+                    g.beginPath();
+                    for (let q = 0; q < 6; q++) {
+                        const t = Math.PI / 6 + q * Math.PI / 3;
+                        g[q ? 'lineTo' : 'moveTo'](cx + Math.cos(t) * R, cy + Math.sin(t) * R);
+                    }
+                    g.closePath();
+                    g.stroke();
+                }
+        g.globalAlpha = 1;
+    }, { repeat: true });
+}
+function dirtUV(geo) { const pos = geo.attributes.position, uv = geo.attributes.uv; if (!pos || !uv)
+    return; const H3 = 3 * Math.sqrt(3); for (let i = 0; i < pos.count; i++)
+    uv.setXY(i, pos.getX(i) / 3, pos.getZ(i) / H3); uv.needsUpdate = true; }
 function moreFittings(P, acc) {
     const box = (w, h, d, mat) => new T.Mesh(new T.BoxGeometry(w, h, d), mat), glow = (w, h, hex, k) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), glowMat(hex, k === undefined ? 1 : k)); m.userData.noInk = true; return m; };
     const paint = hex => std(hex, { roughness: 0.6 });
@@ -31203,7 +31365,7 @@ function buildLabFloor(lab, P0, how) {
             }
     for (const rec of recs) {
         const rm = rooms[rec.id], st = rm.style, kind = (rec.floor && rec.floor.style) || 'plate', own = kind === 'wood' || kind === 'grate', top = quads(), side = quads(), base = live && isSd(rec.id) && rec.floor && rec.floor.colour ? lin(rec.floor.colour) : lin(hexMix(st.fa, st.fb, 0.4)), cliff = { rface: quads() };
-        const mat = own ? (floorMats[rec.id] = new T.MeshStandardMaterial({ map: kind === 'wood' ? plankTexture(st.fa, st.fb) : grateTexture(st.fa, st.fb), roughness: 0.5, metalness: 0.05, vertexColors: true })) : plate, k = own ? [1, 1, 1] : [base.r / F0.r, base.g / F0.g, base.b / F0.b];
+        const dirt = live && kind === 'dirt', mat = dirt ? (floorMats[rec.id] = new T.MeshStandardMaterial({ map: dirtTexture(st.fa, st.fb), roughness: 0.95, metalness: 0, vertexColors: true })) : own ? (floorMats[rec.id] = new T.MeshStandardMaterial({ map: kind === 'wood' ? plankTexture(st.fa, st.fb) : grateTexture(st.fa, st.fb), roughness: 0.5, metalness: 0.05, vertexColors: true })) : plate, k = own || dirt ? [1, 1, 1] : [base.r / F0.r, base.g / F0.g, base.b / F0.b];
         const cut = new Map();
         if (live && slants(rec.id) && rec.poly && !(rec.cells.length && rec.cells.every(c => wet.has(K(c[0], c[1]))))) {
             const P = rec.poly;
@@ -31274,6 +31436,8 @@ function buildLabFloor(lab, P0, how) {
                     const h2 = roomAt.has(q) ? hAt(c[0] + dx, c[1] + dy) : 0, low = roomAt.get(q);
                     if (h2 < h - 0.6 && low && low !== rec.id && rocky.has(low) && rec.structure !== 'scaffold')
                         rockFace(cliff, { x: c[0], y: c[1], hi: h, own: low }, dx, dy, h2 + B0, h2, h);
+                    else if (h2 < h - 1e-4 && low === rec.id && rec.bowl)
+                        rockFace(cliff, { x: c[0], y: c[1], hi: h, own: rec.id, flat: true }, dx, dy, h2 - 0.02, h2, h);
                     else if (h2 < h - 1e-4)
                         sideQuad(side, c[0], c[1], dx, dy, h2, h, WHITE, 0, 1);
                     continue;
@@ -31286,6 +31450,8 @@ function buildLabFloor(lab, P0, how) {
         const fm = quadMesh([{ q: top, mat }, { q: side, mat: rec.id.slice(0, 3) === 'sd_' ? (P0.sdSide || (P0.sdSide = std('#3b4448', { roughness: 0.8 }))) : P0.floorSide }]);
         if (mat === plate)
             hexFloorUV(fm.geometry);
+        else if (dirt)
+            dirtUV(fm.geometry);
         fm.receiveShadow = true;
         fm.userData.inkKey = 'floor';
         rm.g.add(fm);
@@ -31452,6 +31618,18 @@ function buildLabFloor(lab, P0, how) {
         rm.parts = B.parts;
         rm.g.add(B.g);
         B.g.position.y = baseOf(rec.id);
+        if (live && rec.bowl) {
+            const b0 = baseOf(rec.id);
+            B.parts.marks.position.y = rec.bowl.h / UH - b0;
+            for (const id of Object.keys(B.parts.props)) {
+                const p = B.parts.props[id], c = p.s.c, k = K(Math.round(c[0]), Math.round(c[1]));
+                if (!roomAt.has(k))
+                    continue;
+                const dy = hAt(Math.round(c[0]), Math.round(c[1])) - b0;
+                if (Math.abs(dy) > 1e-4)
+                    p.g.position.y += dy;
+            }
+        }
         for (const f of B.parts.fittings.children.slice()) {
             const w = f.userData.wall, b = w && band.get(K(Math.round(f.position.x + w.n[0] * 0.56), Math.round(f.position.z + w.n[1] * 0.56)));
             if (b) {
@@ -45566,6 +45744,9 @@ const GAMEVIEW = (function () {
                 continue;
             p.g.position.x = fp.x;
             p.g.position.z = fp.y;
+            const rm = world.rooms[p.s.room];
+            if (rm && rm.rec.bowl)
+                p.g.position.y = (GM.liftPx(fp.x, fp.y) - (rm.rec.base || 0)) / UPX;
             p.g.rotation.y = -(fp.two ? fp.dir : 0) * Math.PI / 3 + (p.s.along ? Math.PI / 2 : 0);
             p.g.updateMatrixWorld(true);
         }
@@ -45872,7 +46053,7 @@ const GAMEVIEW = (function () {
             patched.add(m);
             m.onBeforeCompile = lightPatch;
         } });
-    const STAGE = { floor: null, mats: new Map(), sets: new Map(), seen: -1, set: null, solids: null, broke: null, look: null };
+    const STAGE = { floor: null, mats: new Map(), sets: new Map(), seen: -1, set: null, solids: null, broke: null, look: null, rim: undefined };
     function stageSolid(id) { if (!STAGE.solids) {
         STAGE.solids = new Map();
         for (const r of map.lab.rooms)
@@ -45884,12 +46065,15 @@ const GAMEVIEW = (function () {
         let m = STAGE.mats.get(key);
         if (m)
             return m;
-        const tex = L.kind === 'wood' ? plankTexture(L.fa, L.fb) : L.kind === 'grate' ? grateTexture(L.fa, L.fb) : hexFloorTexture();
+        const tex = L.kind === 'wood' ? plankTexture(L.fa, L.fb) : L.kind === 'grate' ? grateTexture(L.fa, L.fb) : L.kind === 'dirt' ? dirtTexture(L.fa, L.fb) : hexFloorTexture();
         if (L.kind !== 'plate') {
             tex.wrapS = tex.wrapT = T.RepeatWrapping;
-            tex.repeat.set(1, Math.sqrt(3));
+            if (L.kind === 'dirt')
+                tex.repeat.set(1 / 3, 1 / 3);
+            else
+                tex.repeat.set(1, Math.sqrt(3));
         }
-        const raw = new T.MeshStandardMaterial({ map: tex, roughness: L.kind === 'plate' ? 0.42 : 0.5, metalness: L.kind === 'plate' ? 0.08 : 0.05 });
+        const raw = new T.MeshStandardMaterial({ map: tex, roughness: L.kind === 'plate' ? 0.42 : L.kind === 'dirt' ? 0.95 : 0.5, metalness: L.kind === 'plate' ? 0.08 : L.kind === 'dirt' ? 0 : 0.05 });
         if (L.kind === 'plate') {
             const base = lin(L.colour || hexMix(L.fa, L.fb, 0.4)), F0 = lin('#c9dce1');
             raw.color.setRGB(base.r / F0.r, base.g / F0.g, base.b / F0.b);
@@ -45971,7 +46155,7 @@ const GAMEVIEW = (function () {
                     B.g.scale.x = s.stretch;
                 const H = new T.Group();
                 H.add(B.g);
-                H.position.set(p.x, GM.liftPx(p.x, p.y) / UPX, p.y);
+                H.position.set(p.x, GM.liftPx(p.x, p.y) / UPX + (S.look.bowl && S.centre ? stageRimH(Math.hypot(p.x - S.centre[0], p.y - S.centre[1])) : 0), p.y);
                 H.rotation.y = p.face;
                 H.userData.inkGroup = true;
                 H.userData.stagePiece = p.id;
@@ -45999,6 +46183,68 @@ const GAMEVIEW = (function () {
         STAGE.sets.set(key, G);
         return G;
     }
+    const STAGE_RIM = { steps: [[4.85, 0.32], [5.5, 0.64]], seg: 72, wob: 0.09 };
+    function stageRimH(d) { let h = 0; for (const [r, y] of STAGE_RIM.steps)
+        if (d >= r - 0.05)
+            h = y; return h; }
+    function stageRim(S) {
+        if (STAGE.rim !== undefined)
+            return STAGE.rim;
+        STAGE.rim = null;
+        const rm = world.rooms[GM.stageRoom];
+        if (!rm || !S.centre)
+            return null;
+        let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+        for (const c of rm.rec.cells) {
+            x0 = Math.min(x0, c[0] - 0.5);
+            x1 = Math.max(x1, c[0] + 0.5);
+            z0 = Math.min(z0, c[1] - 0.5);
+            z1 = Math.max(z1, c[1] + 0.5);
+        }
+        const cx = S.centre[0], cz = S.centre[1], y0 = GM.liftPx(cx, cz) / UPX, Rout = Math.max(STAGE_RIM.steps[STAGE_RIM.steps.length - 1][0] + 0.6, Math.min(cx - x0, x1 - cx, cz - z0, z1 - cz)), N = STAGE_RIM.seg;
+        const st = S.look, shades = [0.86, 1.0, 0.78, 0.93, 1.08, 0.82].map(k => { const c = lin(hexMix(st.fa, st.fb, 0.5)); return [c.r * k * 1.35, c.g * k * 1.3, c.b * k * 1.25]; });
+        const wob = (k, i) => { const q = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return (q - Math.floor(q) - 0.5) * 2 * STAGE_RIM.wob; };
+        const pos = [], col = [], tri = (a, b, c, k) => { for (const v of [a, b, c]) {
+            pos.push(v[0], v[1], v[2]);
+            col.push(k[0], k[1], k[2]);
+        } };
+        const ring = (r, k) => { const out = []; for (let i = 0; i < N; i++) {
+            const a = i / N * Math.PI * 2, rr = r + wob(k, i);
+            out.push([cx + Math.cos(a) * rr, cz + Math.sin(a) * rr]);
+        } return out; };
+        let lo = 0;
+        const rings = STAGE_RIM.steps.map(([r], k) => ring(r, k + 1));
+        rings.push(ring(Rout, 9));
+        STAGE_RIM.steps.forEach(([, h], k) => {
+            const R0 = rings[k], R1 = rings[k + 1];
+            for (let i = 0; i < N; i++) {
+                const j = (i + 1) % N, a = R0[i], b = R0[j], sh = shades[(i + k * 3) % shades.length], sh2 = shades[(i * 7 + k) % shades.length];
+                tri([a[0], y0 + lo, a[1]], [a[0], y0 + h, a[1]], [b[0], y0 + h, b[1]], sh);
+                tri([a[0], y0 + lo, a[1]], [b[0], y0 + h, b[1]], [b[0], y0 + lo, b[1]], sh);
+                const c = R1[i], d = R1[j];
+                tri([a[0], y0 + h, a[1]], [c[0], y0 + h, c[1]], [d[0], y0 + h, d[1]], sh2);
+                tri([a[0], y0 + h, a[1]], [d[0], y0 + h, d[1]], [b[0], y0 + h, b[1]], sh2);
+            }
+            lo = h;
+        });
+        const g = new T.BufferGeometry();
+        g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+        g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+        g.computeVertexNormals();
+        const m = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0.02, flatShading: true, side: T.DoubleSide }));
+        m.receiveShadow = true;
+        m.castShadow = false;
+        toonify(m, look.grad);
+        m.userData.inkKey = 'wall';
+        tagInk(m);
+        for (const mm of [].concat(m.material))
+            if (mm && !mm.isShaderMaterial)
+                mm.onBeforeCompile = lightPatch;
+        m.visible = false;
+        scene.add(m);
+        STAGE.rim = m;
+        return m;
+    }
     function stageTick() {
         if (STAGE.broke)
             return;
@@ -46011,9 +46257,16 @@ const GAMEVIEW = (function () {
                 STAGE.set.visible = false;
                 STAGE.set = null;
             }
+            if (STAGE.rim)
+                STAGE.rim.visible = false;
             STAGE.look = null;
             if (!S)
                 return;
+            if (S.look.bowl) {
+                const R = stageRim(S);
+                if (R)
+                    R.visible = true;
+            }
             const F = stageFloor(S);
             if (F) {
                 F.field.material = stageMat(S.look);
@@ -46895,7 +47148,7 @@ const GAMEVIEW = (function () {
             }
             return { missed, seen };
         },
-        stageInfo() { stageTick(); const F = STAGE.floor, G = STAGE.set; return { look: STAGE.look, floor: !!F, fieldHexes: F ? F.field.geometry.attributes.position.count / 18 : 0, floorMat: F ? F.field.material.uuid : null, floorColor: F ? F.field.material.color.getHexString() : null, apronColor: F ? F.apron.material.color.getHexString() : null, pieces: G ? G.children.filter(h => h.userData.stagePiece).length : 0, shown: G ? G.visible : false, sets: STAGE.sets.size, broke: STAGE.broke, at: G ? G.children.filter(h => h.userData.stagePiece).map(h => [h.userData.stagePiece, +h.position.x.toFixed(2), +h.position.z.toFixed(2)]) : [] }; },
+        stageInfo() { stageTick(); const F = STAGE.floor, G = STAGE.set; return { look: STAGE.look, rim: !!(STAGE.rim && STAGE.rim.visible), rimTop: STAGE.rim ? STAGE_RIM.steps[STAGE_RIM.steps.length - 1][1] : 0, floorMap: F && F.field.material.map ? F.field.material.map.image && F.field.material.map.image.width : 0, floor: !!F, fieldHexes: F ? F.field.geometry.attributes.position.count / 18 : 0, floorMat: F ? F.field.material.uuid : null, floorColor: F ? F.field.material.color.getHexString() : null, apronColor: F ? F.apron.material.color.getHexString() : null, pieces: G ? G.children.filter(h => h.userData.stagePiece).length : 0, shown: G ? G.visible : false, sets: STAGE.sets.size, broke: STAGE.broke, at: G ? G.children.filter(h => h.userData.stagePiece).map(h => [h.userData.stagePiece, +h.position.x.toFixed(2), +h.position.z.toFixed(2)]) : [] }; },
         fainting() { return faints.length; },
         seeDebug() { return { same: seeSame, broke: seeBroke, faded: faded.size, cut: cut.size, list: seeList ? seeList.length : 0, boxes: seeBoxes ? seeBoxes.length : 0, sets: seeSets ? seeSets.map(S => S.boxes.length) : [] }; },
         screenOf(x, y, hPx) { place(); if (LOW)

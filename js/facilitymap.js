@@ -35,6 +35,7 @@ const FACILITY_MAP = {
     // (the floor, walls and units rise and fall with them); movement is still flat, and the only way between two heights is a ramp below.
     levels: [
         ...(typeof SEWER_DUNGEON_MAP !== "undefined" && SEWER_DUNGEON_ON ? SEWER_DUNGEON_MAP.levels : []),   // THE SEWER DUNGEON's own heights: short flights, not storeys (tools/sewerdungeon.js)
+        { id: -3, label: "bowl", height: -3.6 },     // (THE ARENA'S BOWL's floor, 2026-12-13: no room stands on it; the bowl's ramp, r_arena_bowl, slopes the arena's middle down to it. Its depth is the agent's, provisional)
         { id: -2, label: "deep", height: -3.0 },     // (the subway's track bed; the Ant Nest's way down and the electrical domain's circuitry till they were deleted, 2026-12-11)
         { id: -1, label: "sunken", height: -1.8 },
         { id: 0, label: "ground", height: 0 },
@@ -216,7 +217,7 @@ const FACILITY_MAP = {
           note: "The stairs back up to the Sewers, in an alcove in the platform's north wall." },
     ],
 
-    // Solid things standing in a room. Collision is on for all of them; the arena's two circular structures are giant reserves of ooze or liquid (solid tanks).
+    // Solid things standing in a room. Collision is on for all of them. (The arena's two circular structures, giant reserves of ooze or liquid, were removed with its truck on 2026-12-13.)
     props: [
         ...(typeof SEWER_DUNGEON_MAP !== "undefined" && SEWER_DUNGEON_ON ? SEWER_DUNGEON_MAP.props : []),   // THE SEWER DUNGEON (docs/SEWER-DUNGEON.md): made from its trace, js/sewerdungeonmap.js
         { id: "lab_tank", room: "experiment_lab", shape: "circle", at: [70, 710], radius: 25, status: "placed", kind: "tank", note: "The old lab's own glass tank, at the east end of the new lab's south row of tanks (build 2026-11-13a)." },
@@ -249,12 +250,8 @@ const FACILITY_MAP = {
         { id: "holdtank_4", room: "experiment_lab", shape: "rect", rect: [-190, 690, -150, 730], status: "placed", kind: "holding_tank", note: "A giant holding tank, the south row (a row off the south wall, so the wall hides no more than its plinth)." },
         { id: "holdtank_5", room: "experiment_lab", shape: "rect", rect: [-110, 690, -70, 730], status: "placed", kind: "holding_tank" },
         { id: "holdtank_6", room: "experiment_lab", shape: "rect", rect: [-30, 690, 10, 730], status: "placed", kind: "holding_tank" },
-        { id: "arena_truck", room: "arena", shape: "rect", rect: [410, 850, 500, 1070], status: "traced", kind: "semi_truck", cargo: [{ type: "missile", count: 3 }],
-          note: "A semi-truck carrying three missiles, parked along the arena's west side. Solid." },
-        { id: "arena_structure_01", room: "arena", shape: "circle", at: [824, 905], radius: 45, status: "traced", kind: "liquid_reserve", contents: "ooze_or_liquid (type to be decided)",
-          note: "A giant reserve of ooze or liquid. Solid, but sized to leave walkways round it (about 3 tiles between the two, 5 to the right-hand wall): the player walks between them toward the zone on the right. Stairs are drawn on its west side." },
-        { id: "arena_structure_02", room: "arena", shape: "circle", at: [842, 1060], radius: 45, status: "traced", kind: "liquid_reserve", contents: "ooze_or_liquid (type to be decided)",
-          note: "A giant reserve of ooze or liquid. Solid, with walkways round it. Stairs are drawn on its west side." },
+        // THE ARENA'S TRUCK AND ITS TWO TANKS OF LIQUID are gone (the owner, 2026-12-13: "no truck keep it the way it is and remove the tanks of liquid too"; docs/FACILITY.md, "The arena's bowl"): the
+        // missile truck (arena_truck, semi_truck) along the west side and the two liquid reserves (arena_structure_01, arena_structure_02) on the east, with their overflow grates and violet runoff.
 
         // ── THE DRESSING: furniture and clutter that fill the rooms out (solid pieces: they are collision like the rest; each stands clear of the doors, the aisles and the stairs). Drawn by js/facilitydecor.js.
         { id: "generator_1", room: "crystal_chamber", shape: "rect", rect: [190, 290, 210, 330], status: "placed", kind: "generator" },
@@ -321,22 +318,36 @@ const FACILITY_MAP = {
         { id: "cooler_4", room: "observation_deck", shape: "rect", rect: [190, 930, 210, 950], status: "placed", kind: "cooler" },
         // THE FLUX TECHNICIAN'S OBJECTS (FLUX MOVE, js/fluxmove.js; docs/FLUX-MOVEMENT.md): `flux` marks a prop the tool can move: `range` tiles a move (the owner: 2, diagonals counting as one), `turn` when it can be
         // turned (a two-tile object with art for both ways round). The arena's loose crates, barrels and barriers (the owner, 2026-11-06: "Test room + arena"); nothing else moves.
-        { id: "floodlight_1", room: "arena", shape: "rect", rect: [530, 801.38, 550, 821.38], status: "placed", kind: "floodlight" },
-        { id: "floodlight_3", room: "arena", shape: "rect", rect: [910, 1147.79, 930, 1167.79], status: "placed", kind: "floodlight" },
-        { id: "floodlight_4", room: "arena", shape: "rect", rect: [530, 1147.79, 550, 1167.79], status: "placed", kind: "floodlight" },
+        // THE STADIUM LAMPS (the owner, 2026-12-13: "a lowered sunken in bowl area with stadium lamps around it"): the arena's eight floodlights stand on the bowl's rim, each drawn in 3D as a tall light
+        // mast turned to the bowl (`mast`: design/props/models/_arena.js; in 2D, the fallback, still the floodlight). Their places on the rim are the agent's, provisional.
+        { id: "floodlight_1", room: "arena", shape: "rect", rect: [530, 801.38, 550, 821.38], status: "placed", kind: "floodlight", mast: true },
+        { id: "floodlight_3", room: "arena", shape: "rect", rect: [910, 1147.79, 930, 1167.79], status: "placed", kind: "floodlight", mast: true },
+        { id: "floodlight_4", room: "arena", shape: "rect", rect: [530, 1147.79, 550, 1167.79], status: "placed", kind: "floodlight", mast: true },
         // (build 2026-11-17ec: the arena's cargo that FLUX MOVE can move stands on the middles of the floor's hexes, as the free-standing props since 2026-11-17dp, and is drawn six-sided: js/propsprites.js psKind)
-        { id: "barrier_1", room: "arena", shape: "rect", rect: [590, 905.31, 630, 925.31], status: "placed", kind: "barrier", flux: { range: 2, turn: true } },
+        // (2026-12-13, the bowl: what stands on its floor stands wholly on it, what stands on the rim wholly on the rim; the north barrier two hex rows south, the drums from the truck's foot onto the floor's south-west)
+        { id: "barrier_1", room: "arena", shape: "rect", rect: [590, 939.95, 630, 959.95], status: "placed", kind: "barrier", flux: { range: 2, turn: true } },
         { id: "barrier_2", room: "arena", shape: "rect", rect: [670, 1043.87, 710, 1063.87], status: "placed", kind: "barrier", flux: { range: 2, turn: true } },
-        { id: "barrel_5", room: "arena", shape: "rect", rect: [480, 1095.83, 500, 1115.83], status: "placed", kind: "barrel", flux: { range: 2 } },   // (the three FLUX drums stood in the north-east corner until build 2026-11-12v: the Catwalk Spur is there now; they stand south of the truck, west of the Nest's rubble)
-        { id: "barrel_6", room: "arena", shape: "rect", rect: [500, 1095.83, 520, 1115.83], status: "placed", kind: "barrel", flux: { range: 2 } },
-        { id: "barrel_7", room: "arena", shape: "rect", rect: [490, 1113.15, 510, 1133.15], status: "placed", kind: "barrel", flux: { range: 2 } },
+        { id: "barrel_5", room: "arena", shape: "rect", rect: [500, 1026.55, 520, 1046.55], status: "placed", kind: "barrel", flux: { range: 2 } },   // (the three FLUX drums stood in the north-east corner until build 2026-11-12v: the Catwalk Spur is there now; then south of the truck, west of the Nest's rubble; since 2026-12-13 on the bowl's floor)
+        { id: "barrel_6", room: "arena", shape: "rect", rect: [520, 1026.55, 540, 1046.55], status: "placed", kind: "barrel", flux: { range: 2 } },
+        { id: "barrel_7", room: "arena", shape: "rect", rect: [510, 1043.87, 530, 1063.87], status: "placed", kind: "barrel", flux: { range: 2 } },
         { id: "crate_4", room: "arena", shape: "rect", rect: [950, 1113.15, 970, 1133.15], status: "placed", kind: "crate", flux: { range: 2 } },
         { id: "crate_5", room: "arena", shape: "rect", rect: [970, 1113.15, 990, 1133.15], status: "placed", kind: "crate", flux: { range: 2 } },
         { id: "crate_6", room: "arena", shape: "rect", rect: [960, 1130.47, 980, 1150.47], status: "placed", kind: "crate", flux: { range: 2 } },
         { id: "crate_stack_3", room: "arena", shape: "rect", rect: [970, 974.59, 990, 994.59], status: "placed", kind: "crate_stack", flux: { range: 2 } },
         // THE HAZARD CONTAINERS (build 2026-11-09yy; the owner, 2026-11-10: "two explosive ones in the arena"; js/hazards.js): flasks in hex armour that FLUX MOVE carries like a crate; a shot sets one off
-        { id: "hazard_x1", room: "arena", shape: "rect", rect: [690, 905.31, 710, 925.31], status: "placed", kind: "hazard_explosive", flux: { range: 2 }, note: "An explosive flask on the open floor between the north barrier and the north reserve." },
-        { id: "hazard_x2", room: "arena", shape: "rect", rect: [750, 1043.87, 770, 1063.87], status: "placed", kind: "hazard_explosive", flux: { range: 2 }, note: "An explosive flask on the open floor between the south barrier and the south reserve." },
+        { id: "hazard_x1", room: "arena", shape: "rect", rect: [690, 939.95, 710, 959.95], status: "placed", kind: "hazard_explosive", flux: { range: 2 }, note: "An explosive flask on the open floor of the bowl, east of the north barrier." },
+        { id: "hazard_x2", room: "arena", shape: "rect", rect: [750, 1043.87, 770, 1063.87], status: "placed", kind: "hazard_explosive", flux: { range: 2 }, note: "An explosive flask on the open floor of the bowl, east of the south barrier." },
+        // THE BOULDERS ROUND THE BOWL'S RIM (the owner, 2026-12-13: "Rock and dirt", a rocky, earthy bowl with boulders at the rim): solid, cover and seen over (js/facility.js FAC_COVER, FAC_LOW), on the rim
+        // clear of every doorway's way in and of the paths along the walls. Drawn in 3D from design/props/models/_arena.js; in 2D, the fallback, a plain rock. Their places and sizes: the agent's, provisional.
+        { id: "boulder_arena_1", room: "arena", shape: "circle", at: [395, 930], radius: 13, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_2", room: "arena", shape: "circle", at: [470, 838], radius: 12, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_3", room: "arena", shape: "circle", at: [765, 832], radius: 11, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_4", room: "arena", shape: "circle", at: [902, 898], radius: 15, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_5", room: "arena", shape: "circle", at: [905, 1060], radius: 15, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_6", room: "arena", shape: "circle", at: [860, 1120], radius: 14, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_7", room: "arena", shape: "circle", at: [680, 1152], radius: 14, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_8", room: "arena", shape: "circle", at: [440, 1122], radius: 14, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_9", room: "arena", shape: "circle", at: [400, 1030], radius: 12, status: "placed", kind: "boulder" },
         { id: "console_4", room: "catwalks", shape: "rect", rect: [1030, 810, 1090, 830], status: "placed", kind: "console" },
         { id: "chair_1", room: "catwalks", shape: "rect", rect: [1050, 830, 1070, 850], status: "placed", kind: "chair" },
         { id: "toolbox_1", room: "catwalks", shape: "rect", rect: [1090, 810, 1110, 830], status: "placed", kind: "toolbox" },
@@ -360,11 +371,11 @@ const FACILITY_MAP = {
         { id: "floodlight_hall_6", room: "lab_hallway", shape: "rect", rect: [350, 648.18, 370, 668.18], status: "placed", kind: "floodlight" },
         { id: "floodlight_hall_7", room: "lab_hallway", shape: "rect", rect: [830, 440.33, 850, 460.33], status: "placed", kind: "floodlight" },
         { id: "floodlight_hall_8", room: "lab_hallway", shape: "rect", rect: [800, 734.78, 820, 754.78], status: "placed", kind: "floodlight" },
-        { id: "floodlight_arena_1", room: "arena", shape: "rect", rect: [690, 1078.51, 710, 1098.51], status: "placed", kind: "floodlight" },
-        { id: "floodlight_arena_2", room: "arena", shape: "rect", rect: [640, 853.35, 660, 873.35], status: "placed", kind: "floodlight" },
-        { id: "floodlight_arena_3", room: "arena", shape: "rect", rect: [370, 974.59, 390, 994.59], status: "placed", kind: "floodlight" },
-        { id: "floodlight_arena_4", room: "arena", shape: "rect", rect: [970, 1009.23, 990, 1029.23], status: "placed", kind: "floodlight" },
-        { id: "floodlight_arena_5", room: "arena", shape: "rect", rect: [370, 870.67, 390, 890.67], status: "placed", kind: "floodlight" },
+        { id: "floodlight_arena_1", room: "arena", shape: "rect", rect: [750, 1147.79, 770, 1167.79], status: "placed", kind: "floodlight", mast: true },   // (the arena's: stadium lamps on the bowl's rim since 2026-12-13, above; this one and the next were on the open floor)
+        { id: "floodlight_arena_2", room: "arena", shape: "rect", rect: [710, 801.38, 730, 821.38], status: "placed", kind: "floodlight", mast: true },
+        { id: "floodlight_arena_3", room: "arena", shape: "rect", rect: [370, 974.59, 390, 994.59], status: "placed", kind: "floodlight", mast: true },
+        { id: "floodlight_arena_4", room: "arena", shape: "rect", rect: [970, 1009.23, 990, 1029.23], status: "placed", kind: "floodlight", mast: true },
+        { id: "floodlight_arena_5", room: "arena", shape: "rect", rect: [370, 870.67, 390, 890.67], status: "placed", kind: "floodlight", mast: true },
         // ── THE ELECTRICAL NETWORK (docs/TUTORIAL.md, phase 5): the charging station (the sentries went on 2026-12-11). (The relays are small nodes on the walls since build 2026-11-07qq: decor `relay_node`, below.) ──
         { id: "mech_bay", room: "show_room", shape: "rect", rect: [970, 390, 1010, 430], status: "placed", kind: "mech_bay", note: "The mech bay: a build pad in the warehouse where the Technomancer assembles the four-legged spider mech." },
         // ── THE WAREHOUSE (the owner, 2026-11-07: "convert that into a little warehouse"; it was the show room): pallet racks along the walls and down the middle, crate stacks, barrels, a cart and a run of lockers.
@@ -481,7 +492,7 @@ const FACILITY_MAP = {
         { id: "pk_hall_cell", room: "lab_hallway", at: [650, 450], items: [["power_cell", 1]], note: "A cell on the hallway floor." },
         { id: "pk_show_cells", room: "show_room", at: [1010, 320], items: [["power_cell", 2]], note: "Two cells in the warehouse, by the racks." },
         { id: "pk_armory_cell", room: "armory", at: [250, 990], items: [["power_cell", 1]], note: "A cell in the Armory." },
-        { id: "pk_arena_cells", room: "arena", at: [700, 880], items: [["power_cell", 2]], note: "Two cells left in the arena." },
+        { id: "pk_arena_cells", room: "arena", at: [700, 960], items: [["power_cell", 2]], note: "Two cells left in the arena." },
         { id: "pk_chamber_cell", room: "crystal_chamber", at: [260, 440], items: [["power_cell", 1]], note: "A cell in the Crystal Chamber. (It held the relay kit until build 2026-11-07qq: no relay is repaired now.)" },
         // THE POWER MODULE (the tutorial, build 2026-11-07qq; the owner: "you need to obtain a module to repair it somewhere on the map ... the item could be in the catwalks, and side quest's ability is to fly"): on the
         // catwalks over the arena, out of the player's reach (`fetch`: it is not taken by walking up to it). Side Quest, waiting under the catwalks, flies up and brings it down (js/sidequest.js).
@@ -602,7 +613,7 @@ const FACILITY_MAP = {
         { room: "observation_deck", style: "wood" },
         { room: "catwalks", style: "grate" },
         { room: "catwalk_spur", style: "grate" },
-        { room: "arena", style: "sand" },
+        { room: "arena", style: "dirt" },   // (rock and dirt since 2026-12-13, the owner: "Rock and dirt"; it was "sand", which nothing drew differently: in 3D its own packed earth, design/style-evolution/live/floor.js dirtTexture)
         { room: "armory", style: "concrete", colour: "#5a5648" },
         { room: "cold_storage", style: "plate", colour: "#cfe6f0" },
         { room: "cold_tunnel", style: "sand", colour: "#b8cfda" },   // (icy rock underfoot)
@@ -819,13 +830,11 @@ const FACILITY_MAP = {
         { id: "light_28", room: "catwalks", kind: "light", at: [1060, 920], radius: 68, colour: "#ff4a3a", a: 0.18, flicker: true },
         { id: "light_29", room: "catwalks", kind: "light", at: [1060, 1100], radius: 68, colour: "#ff4a3a", a: 0.16 },
         { id: "hazard_13", room: "catwalks", kind: "hazard", rect: [1010, 810, 1110, 830] },
-        { id: "ring_12", room: "arena", kind: "ring", at: [650, 990], radius: 124, colour: "#ff4a3a", a: 0.55, w: 3 },
-        { id: "ring_13", room: "arena", kind: "ring", at: [650, 990], radius: 72, colour: "#ff4a3a", a: 0.5, w: 2, dashed: true },
+        { id: "ring_12", room: "arena", kind: "ring", at: [650, 990], radius: 76, colour: "#ff4a3a", a: 0.55, w: 3 },
+        { id: "ring_13", room: "arena", kind: "ring", at: [650, 990], radius: 46, colour: "#ff4a3a", a: 0.5, w: 2, dashed: true },
         { id: "ring_14", room: "arena", kind: "ring", at: [650, 990], radius: 16, colour: "#ffd21a", a: 0.6, w: 2 },
         { id: "lane_6", room: "arena", kind: "lane", a: [530, 990], b: [770, 990], colour: "#ffd21a", dashed: true, w: 2 },
-        { id: "lane_7", room: "arena", kind: "lane", a: [650, 870], b: [650, 1110], colour: "#ffd21a", dashed: true, w: 2 },
-        { id: "ring_15", room: "arena", kind: "ring", at: [830, 910], radius: 62, colour: "#ffd21a", a: 0.6, w: 2, dashed: true },
-        { id: "ring_16", room: "arena", kind: "ring", at: [850, 1070], radius: 62, colour: "#ffd21a", a: 0.6, w: 2, dashed: true },
+        { id: "lane_7", room: "arena", kind: "lane", a: [650, 920], b: [650, 1060], colour: "#ffd21a", dashed: true, w: 2 },
         { id: "pipe_13", room: "arena", kind: "pipe", a: [450, 790], b: [530, 790], colour: "#7d8aa6", z: 64 },
         { id: "banner_3", room: "arena", kind: "banner", a: [450, 790], b: [490, 790], colour: "#8a1f2a" },
         { id: "wall_light_15", room: "arena", kind: "wall_light", a: [490, 790], b: [530, 790], h: 1, colour: "#ffe9a0" },
@@ -844,10 +853,6 @@ const FACILITY_MAP = {
         { id: "scorch_5", room: "arena", kind: "scorch", at: [720, 1040], radius: 24, colour: "#0c0c10" },
         { id: "scorch_6", room: "arena", kind: "scorch", at: [560, 1080], radius: 20, colour: "#0c0c10" },
         { id: "scorch_7", room: "arena", kind: "scorch", at: [680, 880], radius: 18, colour: "#0c0c10" },
-        { id: "puddle_7", room: "arena", kind: "puddle", at: [780, 950], radius: 20, colour: "#a64dff" },
-        { id: "puddle_8", room: "arena", kind: "puddle", at: [800, 1020], radius: 26, colour: "#a64dff" },
-        { id: "puddle_9", room: "arena", kind: "puddle", at: [880, 1120], radius: 20, colour: "#a64dff" },
-        { id: "puddle_10", room: "arena", kind: "puddle", at: [760, 860], radius: 18, colour: "#a64dff" },
         { id: "stain_15", room: "arena", kind: "stain", at: [620, 940], radius: 18, colour: "#8a1f2a" },
         { id: "stain_16", room: "arena", kind: "stain", at: [680, 1060], radius: 20, colour: "#8a1f2a" },
         { id: "stain_17", room: "arena", kind: "stain", at: [540, 980], radius: 16, colour: "#8a1f2a" },
@@ -944,12 +949,9 @@ const FACILITY_MAP = {
         { id: "tunnel_light", room: "cold_tunnel", kind: "light", at: [860, 800], radius: 110, colour: "#8fdcff", a: 0.12, flicker: true },
         { id: "tunnel_ice", room: "cold_tunnel", kind: "ice_sheet", path: [[810, 790], [830, 790], [832, 772], [870, 770], [888, 778], [886, 806], [860, 830], [836, 826], [828, 812], [810, 810]],
           note: "The ice tunnel's floor at its cave end: glassy ice over the rock, thinning out towards the intact part (the look only)." },
-        // ── the way down to the Sewers: the culvert in the arena's north rock (portal_door, `culvert`: an arched concrete mouth, its grating raised, a SEWER plate over it), and the tanks' RUNOFF: a small overflow
-        //    grate where each tank's pipe goes into the floor (the north tank's fat manifold, the south tank's small line with its valve), the violet runoff glowing under the bars and seen running down a sight glass in
-        //    the pipe (decor `overflow_grate`: `at` the grate, `pipe` the pipe's foot, `glass` the sight glass's [bottom, top, half-width] in px). Subtle: no words on the floor.
+        // ── the way down to the Sewers: the culvert in the arena's north rock (portal_door, `culvert`: an arched concrete mouth, its grating raised, a SEWER plate over it). (The tanks' RUNOFF, an overflow grate at each
+        //    tank's foot, decor `overflow_grate`, went with the tanks on 2026-12-13.)
         { id: "arena_sewer_door", room: "arena", kind: "portal_door", a: [780, 760], b: [840, 760], colour: "#c08aff", culvert: true },
-        { id: "overflow_grate_1", room: "arena", kind: "overflow_grate", at: [835, 962], pipe: [835, 954], glass: [22, 34, 7], note: "Under the north tank's fat manifold, where it goes into the floor." },
-        { id: "overflow_grate_2", room: "arena", kind: "overflow_grate", at: [902, 1076], pipe: [894, 1075], glass: [13, 26, 5], note: "Under the south tank's small line, past its valve." },
         // ── THE SEWERS: the culvert up to the arena (the inside of the arena's), the OUTFALL where the runoff pours into the head of the river, the bridge's grating and the broken bridge's two stumps, the collapsed
         //    tunnel and the sealed hatch (ways in for later), pipes, lights, damp ──
         { id: "sewer_culvert_up", room: "sewers", kind: "portal_door", a: [280, 860], b: [280, 900], colour: "#c08aff", culvert: true },
@@ -1140,6 +1142,14 @@ const FACILITY_MAP = {
         { id: "r_arena_steps", rooms: ["lab_hallway", "arena"], shape: "steps", between_levels: [0, -1], descends_toward: "arena", position_status: "approximate",
           zone: { rect: [360, 715, 450, 835], axis: "y", c0: 725, c1: 825, steps: 5 },
           note: "A staircase (5 steps) down from the main hallway into the arena, at the arena's door." },
+        // THE ARENA'S BOWL (the owner, 2026-12-13: "let's make the arena an actual arena [...] a lowered sunken in bowl area with stadium lamps around it"; docs/FACILITY.md, "The arena's bowl"): the middle of
+        // the arena is a bowl sunk under its rim, stepped down in rock terraces all round, so it is walked into from every side and every doorway (movement stays flat: the heights are drawing). `bowl`:
+        // its flat floor (a rectangle in sketch px; `r` would round its corners, 0 keeps the terraces square on the tiles), and `steps` drops, a tile apart, round it down from the rim (between_levels[0], the arena's own level) to the floor
+        // (between_levels[1]); c0 to c1 is one side's slope, for the checks. The arena's level is the rim, so every doorway, the steps from the hallway, the spur and the launcher keep their floor.
+        // Its size, depth and terraces: the agent's, provisional.
+        { id: "r_arena_bowl", rooms: ["arena"], shape: "bowl", between_levels: [-1, -3], descends_toward: "arena", position_status: "placed",
+          zone: { rect: [420, 850, 880, 1130], axis: "x", c0: 420, c1: 480, steps: 3, bowl: { rect: [480, 910, 820, 1070], r: 0 } },
+          note: "The arena's sunken bowl: a flat floor of packed dirt, two rock terraces round it, straight on the tiles, the rim at the arena's floor level with boulders and stadium lamps." },
         { id: "r_deck_door_steps", rooms: ["teleport_room_1", "observation_deck"], shape: "steps", between_levels: [0, 2], descends_toward: "teleport_room_1", position_status: "approximate",
           zone: { rect: [235, 715, 305, 835], axis: "y", c0: 725, c1: 825, steps: 5 },
           note: "A staircase (5 steps) UP from Teleport Room 1 onto the raised Observation Deck, at the deck's door." },
@@ -1163,10 +1173,7 @@ const FACILITY_MAP = {
             { id: "c_catwalks_arena", rooms: ["catwalks", "arena"], at: [1000, 960], evidence: "railing posts along the catwalks' west side" },
             { id: "c_deck_arena", rooms: ["observation_deck", "arena"], at: [340, 860], evidence: "the deck wall is drawn with breaks" },
         ],
-        ramps: [
-            { id: "r_structure_01_stairs", at: [745, 905], between_levels: [0, 1], evidence: "stairs up the side of the upper liquid reserve (to its rim?)" },
-            { id: "r_structure_02_stairs", at: [759, 1060], between_levels: [0, 1], evidence: "stairs up the side of the lower liquid reserve (to its rim?)" },
-        ],
+        ramps: [],   // (the two stairs up the sides of the arena's liquid reserves went with the reserves, 2026-12-13)
     },
 
     // Where the sketch points off the map. Neither is a connection.
@@ -1180,7 +1187,6 @@ const FACILITY_MAP = {
         "The scale (20 px a tile) and the room sizes: the main hallway is 6 tiles wide (the strip's lane) with the lab and the other rooms pushed outward to fit it; the rooms may need tuning in play",
         "Every other door (they will be sliding access doors): the doors listed under `openings` are confirmed and their positions on the walls are approximate",
         "Elevation heights (only the ORDER ground < raised is known) and every ramp or stair",
-        "What the two liquid reserves contain (ooze or another liquid), and whether the stairs lead onto their rims",
         "The zone to the right of the arena (the catwalks) is blocked off for now and not being developed",
         "The teleport feature itself (to be added later): Teleport Room 1 and 2 are placeholders",
         "What goes in the show room (blank for now); the lobby sign's wording; where exactly the power pack sits on the chamber wall",
