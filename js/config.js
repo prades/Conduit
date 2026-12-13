@@ -47,10 +47,10 @@ const ELEMENTS = [
 // the elements a follower or a creature can be found or made with (every one but BLOOM, WATER, GROUND and NO ELEMENT): the pool of every random pick (js/helpers.js, js/npc.js, js/clone.js modulationPick)
 function elementsFound() { return ELEMENTS.filter(e => !e.converted && !e.unfound && !e.none).map(e => e.id); }
 // THE ELEMENTS A SAVE HAS HAD (GROUND's stage 5, docs/GROUND-LINE.md §5.9): an element given to the player by the game (Brak's GROUND egg: elementHadAdd), kept for good with the save
-// (js/facilitysave.js `had`), cleared by a new game (js/facilityplay.js). A follower of yours of it counts too (not a test chamber's)
+// (js/facilitysave.js `had`), cleared by a new game (js/facilityplay.js). Only the game's gift counts: a follower made GROUND by a GROUND card it holds does not
 let elementsHad = new Set();
 function elementHadAdd(id) { if (typeof id === "string" && ELEMENTS.some(e => e.id === id)) elementsHad.add(id); }
-function elementHad(id) { return elementsHad.has(id) || (typeof followers !== "undefined" && followers.some(f => f && !f.dead && f.isFollower && !f.testChamber && f.element === id)); }
+function elementHad(id) { return elementsHad.has(id); }
 // an element still `unfound` whose cards are found in this save all the same (`hadFound` and had: GROUND once you have had GROUND)
 function elementCardsFoundBy(e) { return !!e && !!e.unfound && !!e.hadFound && elementHad(e.id); }
 // the elements whose cards packs and the card shop deal (js/energy.js energyPackPool): every element found, and an `unfound` one with `hadFound` once had

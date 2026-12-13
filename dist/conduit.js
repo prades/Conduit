@@ -18,7 +18,7 @@ function elementsFound() { return ELEMENTS.filter(e => !e.converted && !e.unfoun
 let elementsHad = new Set();
 function elementHadAdd(id) { if (typeof id === "string" && ELEMENTS.some(e => e.id === id))
     elementsHad.add(id); }
-function elementHad(id) { return elementsHad.has(id) || (typeof followers !== "undefined" && followers.some(f => f && !f.dead && f.isFollower && !f.testChamber && f.element === id)); }
+function elementHad(id) { return elementsHad.has(id); }
 function elementCardsFoundBy(e) { return !!e && !!e.unfound && !!e.hadFound && elementHad(e.id); }
 function elementCardsFound() { return ELEMENTS.filter(e => !e.converted && !e.none && (!e.unfound || elementCardsFoundBy(e))).map(e => e.id); }
 function elementWord(id) { const e = ELEMENTS.find(x => x.id === id); return e ? (e.none ? "" : e.label) : String(id || "").toUpperCase(); }
