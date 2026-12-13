@@ -324,9 +324,9 @@ const FACILITY_MAP = {
         { id: "floodlight_3", room: "arena", shape: "rect", rect: [910, 1147.79, 930, 1167.79], status: "placed", kind: "floodlight", mast: true },
         { id: "floodlight_4", room: "arena", shape: "rect", rect: [530, 1147.79, 550, 1167.79], status: "placed", kind: "floodlight", mast: true },
         // (build 2026-11-17ec: the arena's cargo that FLUX MOVE can move stands on the middles of the floor's hexes, as the free-standing props since 2026-11-17dp, and is drawn six-sided: js/propsprites.js psKind)
-        // (2026-12-13, the bowl: what stands on its floor stands wholly on it, what stands on the rim wholly on the rim; the north barrier two hex rows south, the drums from the truck's foot onto the floor's south-west)
+        // (2026-12-13, the bowl: what stands on its floor stands wholly on it, what stands on the rim wholly on the rim; the north barrier two hex rows south and the south one two north, so either turns where it stands, the drums from the truck's foot onto the floor's south-west)
         { id: "barrier_1", room: "arena", shape: "rect", rect: [590, 939.95, 630, 959.95], status: "placed", kind: "barrier", flux: { range: 2, turn: true } },
-        { id: "barrier_2", room: "arena", shape: "rect", rect: [670, 1043.87, 710, 1063.87], status: "placed", kind: "barrier", flux: { range: 2, turn: true } },
+        { id: "barrier_2", room: "arena", shape: "rect", rect: [670, 1009.23, 710, 1029.23], status: "placed", kind: "barrier", flux: { range: 2, turn: true } },
         { id: "barrel_5", room: "arena", shape: "rect", rect: [500, 1026.55, 520, 1046.55], status: "placed", kind: "barrel", flux: { range: 2 } },   // (the three FLUX drums stood in the north-east corner until build 2026-11-12v: the Catwalk Spur is there now; then south of the truck, west of the Nest's rubble; since 2026-12-13 on the bowl's floor)
         { id: "barrel_6", room: "arena", shape: "rect", rect: [520, 1026.55, 540, 1046.55], status: "placed", kind: "barrel", flux: { range: 2 } },
         { id: "barrel_7", room: "arena", shape: "rect", rect: [510, 1043.87, 530, 1063.87], status: "placed", kind: "barrel", flux: { range: 2 } },
@@ -344,7 +344,7 @@ const FACILITY_MAP = {
         { id: "boulder_arena_3", room: "arena", shape: "circle", at: [765, 832], radius: 11, status: "placed", kind: "boulder" },
         { id: "boulder_arena_4", room: "arena", shape: "circle", at: [902, 898], radius: 15, status: "placed", kind: "boulder" },
         { id: "boulder_arena_5", room: "arena", shape: "circle", at: [905, 1060], radius: 15, status: "placed", kind: "boulder" },
-        { id: "boulder_arena_6", room: "arena", shape: "circle", at: [860, 1120], radius: 14, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_6", room: "arena", shape: "circle", at: [840, 1140], radius: 13, status: "placed", kind: "boulder" },
         { id: "boulder_arena_7", room: "arena", shape: "circle", at: [680, 1152], radius: 14, status: "placed", kind: "boulder" },
         { id: "boulder_arena_8", room: "arena", shape: "circle", at: [440, 1122], radius: 14, status: "placed", kind: "boulder" },
         { id: "boulder_arena_9", room: "arena", shape: "circle", at: [400, 1030], radius: 12, status: "placed", kind: "boulder" },

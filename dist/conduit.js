@@ -35582,9 +35582,10 @@ function _bsArea(room, x, y) {
 function battleStageLook(x, y) {
     const room = typeof facilityRoomIdAt === "function" ? facilityRoomIdAt(x, y) : null, F = _fp && _fp.F, S = typeof FP_ROOM_STYLE !== "undefined" ? FP_ROOM_STYLE : {};
     const st = (room && S[room]) || (room && room.slice(0, 3) === "sd_" ? S.sewers : room && room.slice(0, 3) === "hx_" ? S[room.slice(3)] || S.lab_hallway : null) || S.lab_hallway || { fa: "#d6e0e3", fb: "#b2c2c8" };
-    const fl = F && F.floors ? F.floors.find(f => f.room === room) : null, kind = fl && (fl.style === "wood" || fl.style === "grate") ? fl.style : "plate", colour = room && room.slice(0, 3) === "sd_" && fl && fl.colour ? fl.colour : null;
+    const fl = F && F.floors ? F.floors.find(f => f.room === room) : null, kind = fl && (fl.style === "wood" || fl.style === "grate" || fl.style === "dirt") ? fl.style : "plate", colour = room && room.slice(0, 3) === "sd_" && fl && fl.colour ? fl.colour : null;
     const ar = room ? _bsArea(room, x, y) : null, label = ar ? ar.label : room && typeof facilityRoomName === "function" ? facilityRoomName(room) : room;
-    return { key: [room, kind, st.fa, st.fb, colour || ""].join("|"), room, area: ar ? ar.id : null, label: label || null, kind, fa: st.fa, fb: st.fb, colour };
+    const bowl = !!(F && room && (F.ramps || []).some(r => r.zone && r.zone.bowl && (r.rooms || []).includes(room)));
+    return { key: [room, kind, st.fa, st.fb, colour || "", bowl ? "bowl" : ""].join("|"), room, area: ar ? ar.id : null, label: label || null, kind, fa: st.fa, fb: st.fb, colour, bowl };
 }
 function battleStageFurniture(look, turn) {
     const H = battleStageHexes(), F = _fp && _fp.F, R = F && F.byId ? F.byId.get(BATTLE_STAGE.room) : null;
@@ -35596,6 +35597,7 @@ function battleStageFurniture(look, turn) {
     const mid = s => s.shape === "circle" && s.at ? [s.at[0], s.at[1]] : s.bb ? [(s.bb[0] + s.bb[2]) / 2, (s.bb[1] + s.bb[3]) / 2] : null;
     const size = s => s.shape === "circle" ? [2 * (s.r || 0.5), 2 * (s.r || 0.5)] : s.bb ? [s.bb[2] - s.bb[0], s.bb[3] - s.bb[1]] : [1, 1];
     const pool = (F.solids || []).filter(s => { if (!s || s.room !== look.room || !s.kind || BATTLE_STAGE.skip.test(s.kind))
+        return false; if (look.bowl && !(s.kind === "boulder" || s.mast))
         return false; const m = mid(s), z = size(s); if (!m || Math.max(z[0], z[1]) > BATTLE_STAGE.big)
         return false; return !polys || facilityPointInPoly(m[0], m[1], polys.poly); });
     const byKind = new Map();
@@ -40713,6 +40715,7 @@ const FACILITY_MAP = {
     theme: { era: "2010s tech startup headquarters", condition: "rundown" },
     levels: [
         ...(typeof SEWER_DUNGEON_MAP !== "undefined" && SEWER_DUNGEON_ON ? SEWER_DUNGEON_MAP.levels : []),
+        { id: -3, label: "bowl", height: -3.6 },
         { id: -2, label: "deep", height: -3.0 },
         { id: -1, label: "sunken", height: -1.8 },
         { id: 0, label: "ground", height: 0 },
@@ -40864,12 +40867,6 @@ const FACILITY_MAP = {
         { id: "holdtank_4", room: "experiment_lab", shape: "rect", rect: [-190, 690, -150, 730], status: "placed", kind: "holding_tank", note: "A giant holding tank, the south row (a row off the south wall, so the wall hides no more than its plinth)." },
         { id: "holdtank_5", room: "experiment_lab", shape: "rect", rect: [-110, 690, -70, 730], status: "placed", kind: "holding_tank" },
         { id: "holdtank_6", room: "experiment_lab", shape: "rect", rect: [-30, 690, 10, 730], status: "placed", kind: "holding_tank" },
-        { id: "arena_truck", room: "arena", shape: "rect", rect: [410, 850, 500, 1070], status: "traced", kind: "semi_truck", cargo: [{ type: "missile", count: 3 }],
-            note: "A semi-truck carrying three missiles, parked along the arena's west side. Solid." },
-        { id: "arena_structure_01", room: "arena", shape: "circle", at: [824, 905], radius: 45, status: "traced", kind: "liquid_reserve", contents: "ooze_or_liquid (type to be decided)",
-            note: "A giant reserve of ooze or liquid. Solid, but sized to leave walkways round it (about 3 tiles between the two, 5 to the right-hand wall): the player walks between them toward the zone on the right. Stairs are drawn on its west side." },
-        { id: "arena_structure_02", room: "arena", shape: "circle", at: [842, 1060], radius: 45, status: "traced", kind: "liquid_reserve", contents: "ooze_or_liquid (type to be decided)",
-            note: "A giant reserve of ooze or liquid. Solid, with walkways round it. Stairs are drawn on its west side." },
         { id: "generator_1", room: "crystal_chamber", shape: "rect", rect: [190, 290, 210, 330], status: "placed", kind: "generator" },
         { id: "crate_stack_1", room: "crystal_chamber", shape: "rect", rect: [190, 450, 210, 470], status: "placed", kind: "crate_stack" },
         { id: "crate_1", room: "crystal_chamber", shape: "rect", rect: [190, 430, 210, 450], status: "placed", kind: "crate" },
@@ -40930,20 +40927,29 @@ const FACILITY_MAP = {
         { id: "plant_12", room: "observation_deck", shape: "rect", rect: [330, 810, 350, 830], status: "placed", kind: "plant" },
         { id: "plant_13", room: "observation_deck", shape: "rect", rect: [190, 790, 210, 810], status: "placed", kind: "plant" },
         { id: "cooler_4", room: "observation_deck", shape: "rect", rect: [190, 930, 210, 950], status: "placed", kind: "cooler" },
-        { id: "floodlight_1", room: "arena", shape: "rect", rect: [530, 801.38, 550, 821.38], status: "placed", kind: "floodlight" },
-        { id: "floodlight_3", room: "arena", shape: "rect", rect: [910, 1147.79, 930, 1167.79], status: "placed", kind: "floodlight" },
-        { id: "floodlight_4", room: "arena", shape: "rect", rect: [530, 1147.79, 550, 1167.79], status: "placed", kind: "floodlight" },
-        { id: "barrier_1", room: "arena", shape: "rect", rect: [590, 905.31, 630, 925.31], status: "placed", kind: "barrier", flux: { range: 2, turn: true } },
-        { id: "barrier_2", room: "arena", shape: "rect", rect: [670, 1043.87, 710, 1063.87], status: "placed", kind: "barrier", flux: { range: 2, turn: true } },
-        { id: "barrel_5", room: "arena", shape: "rect", rect: [480, 1095.83, 500, 1115.83], status: "placed", kind: "barrel", flux: { range: 2 } },
-        { id: "barrel_6", room: "arena", shape: "rect", rect: [500, 1095.83, 520, 1115.83], status: "placed", kind: "barrel", flux: { range: 2 } },
-        { id: "barrel_7", room: "arena", shape: "rect", rect: [490, 1113.15, 510, 1133.15], status: "placed", kind: "barrel", flux: { range: 2 } },
+        { id: "floodlight_1", room: "arena", shape: "rect", rect: [530, 801.38, 550, 821.38], status: "placed", kind: "floodlight", mast: true },
+        { id: "floodlight_3", room: "arena", shape: "rect", rect: [910, 1147.79, 930, 1167.79], status: "placed", kind: "floodlight", mast: true },
+        { id: "floodlight_4", room: "arena", shape: "rect", rect: [530, 1147.79, 550, 1167.79], status: "placed", kind: "floodlight", mast: true },
+        { id: "barrier_1", room: "arena", shape: "rect", rect: [590, 939.95, 630, 959.95], status: "placed", kind: "barrier", flux: { range: 2, turn: true } },
+        { id: "barrier_2", room: "arena", shape: "rect", rect: [670, 1009.23, 710, 1029.23], status: "placed", kind: "barrier", flux: { range: 2, turn: true } },
+        { id: "barrel_5", room: "arena", shape: "rect", rect: [500, 1026.55, 520, 1046.55], status: "placed", kind: "barrel", flux: { range: 2 } },
+        { id: "barrel_6", room: "arena", shape: "rect", rect: [520, 1026.55, 540, 1046.55], status: "placed", kind: "barrel", flux: { range: 2 } },
+        { id: "barrel_7", room: "arena", shape: "rect", rect: [510, 1043.87, 530, 1063.87], status: "placed", kind: "barrel", flux: { range: 2 } },
         { id: "crate_4", room: "arena", shape: "rect", rect: [950, 1113.15, 970, 1133.15], status: "placed", kind: "crate", flux: { range: 2 } },
         { id: "crate_5", room: "arena", shape: "rect", rect: [970, 1113.15, 990, 1133.15], status: "placed", kind: "crate", flux: { range: 2 } },
         { id: "crate_6", room: "arena", shape: "rect", rect: [960, 1130.47, 980, 1150.47], status: "placed", kind: "crate", flux: { range: 2 } },
         { id: "crate_stack_3", room: "arena", shape: "rect", rect: [970, 974.59, 990, 994.59], status: "placed", kind: "crate_stack", flux: { range: 2 } },
-        { id: "hazard_x1", room: "arena", shape: "rect", rect: [690, 905.31, 710, 925.31], status: "placed", kind: "hazard_explosive", flux: { range: 2 }, note: "An explosive flask on the open floor between the north barrier and the north reserve." },
-        { id: "hazard_x2", room: "arena", shape: "rect", rect: [750, 1043.87, 770, 1063.87], status: "placed", kind: "hazard_explosive", flux: { range: 2 }, note: "An explosive flask on the open floor between the south barrier and the south reserve." },
+        { id: "hazard_x1", room: "arena", shape: "rect", rect: [690, 939.95, 710, 959.95], status: "placed", kind: "hazard_explosive", flux: { range: 2 }, note: "An explosive flask on the open floor of the bowl, east of the north barrier." },
+        { id: "hazard_x2", room: "arena", shape: "rect", rect: [750, 1043.87, 770, 1063.87], status: "placed", kind: "hazard_explosive", flux: { range: 2 }, note: "An explosive flask on the open floor of the bowl, east of the south barrier." },
+        { id: "boulder_arena_1", room: "arena", shape: "circle", at: [395, 930], radius: 13, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_2", room: "arena", shape: "circle", at: [470, 838], radius: 12, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_3", room: "arena", shape: "circle", at: [765, 832], radius: 11, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_4", room: "arena", shape: "circle", at: [902, 898], radius: 15, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_5", room: "arena", shape: "circle", at: [905, 1060], radius: 15, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_6", room: "arena", shape: "circle", at: [840, 1140], radius: 13, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_7", room: "arena", shape: "circle", at: [680, 1152], radius: 14, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_8", room: "arena", shape: "circle", at: [440, 1122], radius: 14, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_9", room: "arena", shape: "circle", at: [400, 1030], radius: 12, status: "placed", kind: "boulder" },
         { id: "console_4", room: "catwalks", shape: "rect", rect: [1030, 810, 1090, 830], status: "placed", kind: "console" },
         { id: "chair_1", room: "catwalks", shape: "rect", rect: [1050, 830, 1070, 850], status: "placed", kind: "chair" },
         { id: "toolbox_1", room: "catwalks", shape: "rect", rect: [1090, 810, 1110, 830], status: "placed", kind: "toolbox" },
@@ -40966,11 +40972,11 @@ const FACILITY_MAP = {
         { id: "floodlight_hall_6", room: "lab_hallway", shape: "rect", rect: [350, 648.18, 370, 668.18], status: "placed", kind: "floodlight" },
         { id: "floodlight_hall_7", room: "lab_hallway", shape: "rect", rect: [830, 440.33, 850, 460.33], status: "placed", kind: "floodlight" },
         { id: "floodlight_hall_8", room: "lab_hallway", shape: "rect", rect: [800, 734.78, 820, 754.78], status: "placed", kind: "floodlight" },
-        { id: "floodlight_arena_1", room: "arena", shape: "rect", rect: [690, 1078.51, 710, 1098.51], status: "placed", kind: "floodlight" },
-        { id: "floodlight_arena_2", room: "arena", shape: "rect", rect: [640, 853.35, 660, 873.35], status: "placed", kind: "floodlight" },
-        { id: "floodlight_arena_3", room: "arena", shape: "rect", rect: [370, 974.59, 390, 994.59], status: "placed", kind: "floodlight" },
-        { id: "floodlight_arena_4", room: "arena", shape: "rect", rect: [970, 1009.23, 990, 1029.23], status: "placed", kind: "floodlight" },
-        { id: "floodlight_arena_5", room: "arena", shape: "rect", rect: [370, 870.67, 390, 890.67], status: "placed", kind: "floodlight" },
+        { id: "floodlight_arena_1", room: "arena", shape: "rect", rect: [750, 1147.79, 770, 1167.79], status: "placed", kind: "floodlight", mast: true },
+        { id: "floodlight_arena_2", room: "arena", shape: "rect", rect: [710, 801.38, 730, 821.38], status: "placed", kind: "floodlight", mast: true },
+        { id: "floodlight_arena_3", room: "arena", shape: "rect", rect: [370, 974.59, 390, 994.59], status: "placed", kind: "floodlight", mast: true },
+        { id: "floodlight_arena_4", room: "arena", shape: "rect", rect: [970, 1009.23, 990, 1029.23], status: "placed", kind: "floodlight", mast: true },
+        { id: "floodlight_arena_5", room: "arena", shape: "rect", rect: [370, 870.67, 390, 890.67], status: "placed", kind: "floodlight", mast: true },
         { id: "mech_bay", room: "show_room", shape: "rect", rect: [970, 390, 1010, 430], status: "placed", kind: "mech_bay", note: "The mech bay: a build pad in the warehouse where the Technomancer assembles the four-legged spider mech." },
         { id: "rack_w1", room: "show_room", shape: "rect", rect: [930, 330, 950, 390], status: "placed", kind: "pallet_rack", note: "Pallet racks along the west wall (the Security Room side)." },
         { id: "rack_n1", room: "show_room", shape: "rect", rect: [950, 275, 1010, 295], status: "placed", kind: "pallet_rack" },
@@ -41052,7 +41058,7 @@ const FACILITY_MAP = {
         { id: "pk_hall_cell", room: "lab_hallway", at: [650, 450], items: [["power_cell", 1]], note: "A cell on the hallway floor." },
         { id: "pk_show_cells", room: "show_room", at: [1010, 320], items: [["power_cell", 2]], note: "Two cells in the warehouse, by the racks." },
         { id: "pk_armory_cell", room: "armory", at: [250, 990], items: [["power_cell", 1]], note: "A cell in the Armory." },
-        { id: "pk_arena_cells", room: "arena", at: [700, 880], items: [["power_cell", 2]], note: "Two cells left in the arena." },
+        { id: "pk_arena_cells", room: "arena", at: [700, 960], items: [["power_cell", 2]], note: "Two cells left in the arena." },
         { id: "pk_chamber_cell", room: "crystal_chamber", at: [260, 440], items: [["power_cell", 1]], note: "A cell in the Crystal Chamber. (It held the relay kit until build 2026-11-07qq: no relay is repaired now.)" },
         { id: "pk_power_module", room: "catwalks", at: [1030, 1060], items: [["power_module", 1]], fetch: "sidequest", note: "The power module the junction needs, glowing on the catwalks." },
         { id: "pk_armory_flare", room: "armory", at: [240, 1100], items: [["flare", 2]], class: "gunslinger", note: "Flares in the Armory (Gambler)." },
@@ -41127,7 +41133,7 @@ const FACILITY_MAP = {
         { room: "observation_deck", style: "wood" },
         { room: "catwalks", style: "grate" },
         { room: "catwalk_spur", style: "grate" },
-        { room: "arena", style: "sand" },
+        { room: "arena", style: "dirt" },
         { room: "armory", style: "concrete", colour: "#5a5648" },
         { room: "cold_storage", style: "plate", colour: "#cfe6f0" },
         { room: "cold_tunnel", style: "sand", colour: "#b8cfda" },
@@ -41334,13 +41340,11 @@ const FACILITY_MAP = {
         { id: "light_28", room: "catwalks", kind: "light", at: [1060, 920], radius: 68, colour: "#ff4a3a", a: 0.18, flicker: true },
         { id: "light_29", room: "catwalks", kind: "light", at: [1060, 1100], radius: 68, colour: "#ff4a3a", a: 0.16 },
         { id: "hazard_13", room: "catwalks", kind: "hazard", rect: [1010, 810, 1110, 830] },
-        { id: "ring_12", room: "arena", kind: "ring", at: [650, 990], radius: 124, colour: "#ff4a3a", a: 0.55, w: 3 },
-        { id: "ring_13", room: "arena", kind: "ring", at: [650, 990], radius: 72, colour: "#ff4a3a", a: 0.5, w: 2, dashed: true },
+        { id: "ring_12", room: "arena", kind: "ring", at: [650, 990], radius: 76, colour: "#ff4a3a", a: 0.55, w: 3 },
+        { id: "ring_13", room: "arena", kind: "ring", at: [650, 990], radius: 46, colour: "#ff4a3a", a: 0.5, w: 2, dashed: true },
         { id: "ring_14", room: "arena", kind: "ring", at: [650, 990], radius: 16, colour: "#ffd21a", a: 0.6, w: 2 },
         { id: "lane_6", room: "arena", kind: "lane", a: [530, 990], b: [770, 990], colour: "#ffd21a", dashed: true, w: 2 },
-        { id: "lane_7", room: "arena", kind: "lane", a: [650, 870], b: [650, 1110], colour: "#ffd21a", dashed: true, w: 2 },
-        { id: "ring_15", room: "arena", kind: "ring", at: [830, 910], radius: 62, colour: "#ffd21a", a: 0.6, w: 2, dashed: true },
-        { id: "ring_16", room: "arena", kind: "ring", at: [850, 1070], radius: 62, colour: "#ffd21a", a: 0.6, w: 2, dashed: true },
+        { id: "lane_7", room: "arena", kind: "lane", a: [650, 920], b: [650, 1060], colour: "#ffd21a", dashed: true, w: 2 },
         { id: "pipe_13", room: "arena", kind: "pipe", a: [450, 790], b: [530, 790], colour: "#7d8aa6", z: 64 },
         { id: "banner_3", room: "arena", kind: "banner", a: [450, 790], b: [490, 790], colour: "#8a1f2a" },
         { id: "wall_light_15", room: "arena", kind: "wall_light", a: [490, 790], b: [530, 790], h: 1, colour: "#ffe9a0" },
@@ -41358,10 +41362,6 @@ const FACILITY_MAP = {
         { id: "scorch_5", room: "arena", kind: "scorch", at: [720, 1040], radius: 24, colour: "#0c0c10" },
         { id: "scorch_6", room: "arena", kind: "scorch", at: [560, 1080], radius: 20, colour: "#0c0c10" },
         { id: "scorch_7", room: "arena", kind: "scorch", at: [680, 880], radius: 18, colour: "#0c0c10" },
-        { id: "puddle_7", room: "arena", kind: "puddle", at: [780, 950], radius: 20, colour: "#a64dff" },
-        { id: "puddle_8", room: "arena", kind: "puddle", at: [800, 1020], radius: 26, colour: "#a64dff" },
-        { id: "puddle_9", room: "arena", kind: "puddle", at: [880, 1120], radius: 20, colour: "#a64dff" },
-        { id: "puddle_10", room: "arena", kind: "puddle", at: [760, 860], radius: 18, colour: "#a64dff" },
         { id: "stain_15", room: "arena", kind: "stain", at: [620, 940], radius: 18, colour: "#8a1f2a" },
         { id: "stain_16", room: "arena", kind: "stain", at: [680, 1060], radius: 20, colour: "#8a1f2a" },
         { id: "stain_17", room: "arena", kind: "stain", at: [540, 980], radius: 16, colour: "#8a1f2a" },
@@ -41456,8 +41456,6 @@ const FACILITY_MAP = {
         { id: "tunnel_ice", room: "cold_tunnel", kind: "ice_sheet", path: [[810, 790], [830, 790], [832, 772], [870, 770], [888, 778], [886, 806], [860, 830], [836, 826], [828, 812], [810, 810]],
             note: "The ice tunnel's floor at its cave end: glassy ice over the rock, thinning out towards the intact part (the look only)." },
         { id: "arena_sewer_door", room: "arena", kind: "portal_door", a: [780, 760], b: [840, 760], colour: "#c08aff", culvert: true },
-        { id: "overflow_grate_1", room: "arena", kind: "overflow_grate", at: [835, 962], pipe: [835, 954], glass: [22, 34, 7], note: "Under the north tank's fat manifold, where it goes into the floor." },
-        { id: "overflow_grate_2", room: "arena", kind: "overflow_grate", at: [902, 1076], pipe: [894, 1075], glass: [13, 26, 5], note: "Under the south tank's small line, past its valve." },
         { id: "sewer_culvert_up", room: "sewers", kind: "portal_door", a: [280, 860], b: [280, 900], colour: "#c08aff", culvert: true },
         { id: "sewer_pipe_in_door", room: "sewers", kind: "portal_door", a: [280, 1040], b: [280, 1080], colour: "#c08aff", culvert: true, portal: "portal_sewer_pipe_in" },
         { id: "sewer_pipe_out_door", room: "sewers", kind: "portal_door", a: [300, 840], b: [340, 840], colour: "#c08aff", culvert: true, portal: "portal_sewer_pipe_out" },
@@ -41623,6 +41621,9 @@ const FACILITY_MAP = {
         { id: "r_arena_steps", rooms: ["lab_hallway", "arena"], shape: "steps", between_levels: [0, -1], descends_toward: "arena", position_status: "approximate",
             zone: { rect: [360, 715, 450, 835], axis: "y", c0: 725, c1: 825, steps: 5 },
             note: "A staircase (5 steps) down from the main hallway into the arena, at the arena's door." },
+        { id: "r_arena_bowl", rooms: ["arena"], shape: "bowl", between_levels: [-1, -3], descends_toward: "arena", position_status: "placed",
+            zone: { rect: [420, 850, 880, 1130], axis: "x", c0: 420, c1: 480, steps: 3, bowl: { rect: [480, 910, 820, 1070], r: 0 } },
+            note: "The arena's sunken bowl: a flat floor of packed dirt, two rock terraces round it, straight on the tiles, the rim at the arena's floor level with boulders and stadium lamps." },
         { id: "r_deck_door_steps", rooms: ["teleport_room_1", "observation_deck"], shape: "steps", between_levels: [0, 2], descends_toward: "teleport_room_1", position_status: "approximate",
             zone: { rect: [235, 715, 305, 835], axis: "y", c0: 725, c1: 825, steps: 5 },
             note: "A staircase (5 steps) UP from Teleport Room 1 onto the raised Observation Deck, at the deck's door." },
@@ -41644,10 +41645,7 @@ const FACILITY_MAP = {
             { id: "c_catwalks_arena", rooms: ["catwalks", "arena"], at: [1000, 960], evidence: "railing posts along the catwalks' west side" },
             { id: "c_deck_arena", rooms: ["observation_deck", "arena"], at: [340, 860], evidence: "the deck wall is drawn with breaks" },
         ],
-        ramps: [
-            { id: "r_structure_01_stairs", at: [745, 905], between_levels: [0, 1], evidence: "stairs up the side of the upper liquid reserve (to its rim?)" },
-            { id: "r_structure_02_stairs", at: [759, 1060], between_levels: [0, 1], evidence: "stairs up the side of the lower liquid reserve (to its rim?)" },
-        ],
+        ramps: [],
     },
     external_exits: [
         { id: "further_dungeons", at: [1100, 975], room: "catwalks", status: "indicated_by_arrow", walkable: false, note: "an arrow leaves the catwalks to the east" },
@@ -41658,7 +41656,6 @@ const FACILITY_MAP = {
         "The scale (20 px a tile) and the room sizes: the main hallway is 6 tiles wide (the strip's lane) with the lab and the other rooms pushed outward to fit it; the rooms may need tuning in play",
         "Every other door (they will be sliding access doors): the doors listed under `openings` are confirmed and their positions on the walls are approximate",
         "Elevation heights (only the ORDER ground < raised is known) and every ramp or stair",
-        "What the two liquid reserves contain (ooze or another liquid), and whether the stairs lead onto their rims",
         "The zone to the right of the arena (the catwalks) is blocked off for now and not being developed",
         "The teleport feature itself (to be added later): Teleport Room 1 and 2 are placeholders",
         "What goes in the show room (blank for now); the lobby sign's wording; where exactly the power pack sits on the chamber wall",
@@ -42082,6 +42079,10 @@ function undergroundApply(M) {
             r.zone = { rect: [360, 715, 450, 855], axis: "y", c0: 725, c1: 825, steps: 5 };
         else if (r.id === "r_deck_door_steps")
             r.zone = HEXR.size ? { rect: [80, 660, 270, 855], axis: "y", c0: 660, c1: 780, steps: 6, square: { cx: 210, hw: 0.5 }, poly: [[60, 640], [198, 640], [267, 761], [267, 860], [60, 860]] } : { rect: [215, 715, 285, 855], axis: "y", c0: 725, c1: 825, steps: 5 };
+        else if (r.id === "r_arena_bowl") {
+            const t = sh("arena"), z = r.zone, m4 = q => [q[0] + t[0] * G, q[1] + t[1] * G, q[2] + t[0] * G, q[3] + t[1] * G];
+            r.zone = Object.assign({}, z, { rect: m4(z.rect), c0: z.c0 + t[0] * G, c1: z.c1 + t[0] * G, bowl: Object.assign({}, z.bowl, { rect: m4(z.bowl.rect) }) });
+        }
         else if (r.id === "r_teleport_stairs") {
             r.centre = mv(r.centre, [0, 1]);
             r.zone = Object.assign({}, r.zone, { rect: [870, 620, 945, 760] });
@@ -42226,7 +42227,7 @@ function _facilityBuild(ex) {
             return { id: pr.id, room: pr.room, shape: "rect", poly: pr.poly.map(q => _facSnap ? [q[0] / s + 0.5, q[1] / s + 0.5] : [q[0] / s, q[1] / s]), provisional: false, status: pr.status, kind: pr.kind || null, cargo: pr.cargo || null, tilted: true, face: typeof pr.face === "number" ? pr.face : null, size: typeof pr.size === "string" ? pr.size : null, stretch: typeof pr.stretch === "number" ? pr.stretch : null, at: Array.isArray(pr.at) ? (_facSnap ? [pr.at[0] / s + 0.5, pr.at[1] / s + 0.5] : [pr.at[0] / s, pr.at[1] / s]) : null };
         const [x0, y0, x1, y1] = pr.rect;
         return { id: pr.id, room: pr.room, shape: "rect", poly: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(_facP), provisional: false, status: pr.status, kind: pr.kind || null, cargo: pr.cargo || null,
-            flux: pr.flux ? { range: Math.max(1, pr.flux.range | 0 || 2), turn: !!pr.flux.turn, turned: false } : null };
+            flux: pr.flux ? { range: Math.max(1, pr.flux.range | 0 || 2), turn: !!pr.flux.turn, turned: false } : null, ...(pr.mast ? { mast: true } : {}) };
     });
     for (const so of solids) {
         so.cover = FAC_COVER.has(so.kind);
@@ -42261,6 +42262,10 @@ function _facilityBuild(ex) {
             if (r.zone.round) {
                 const c = _facP(r.zone.round.c);
                 o.zone.round = { cx: c[0], cy: c[1], r0: r.zone.round.r0, r1: r.zone.round.r1 };
+            }
+            if (r.zone.bowl) {
+                const B = r.zone.bowl, p0 = _facP([B.rect[0], B.rect[1]]), p1 = _facP([B.rect[2], B.rect[3]]);
+                o.zone.bowl = { x0: Math.min(p0[0], p1[0]), y0: Math.min(p0[1], p1[1]), x1: Math.max(p0[0], p1[0]), y1: Math.max(p0[1], p1[1]), r: (B.r || 0) / s };
             }
         }
         return o;
@@ -42501,6 +42506,13 @@ function facilityHeightAt(x, y, F) {
         const z = r.zone;
         if (!z || x < z.x0 || x > z.x1 || y < z.y0 || y > z.y1 || (z.poly && !facilityPointInPoly(x, y, z.poly)))
             continue;
+        if (z.bowl) {
+            const B = z.bowl, cx = Math.max(B.x0 + B.r, Math.min(B.x1 - B.r, x)), cy = Math.max(B.y0 + B.r, Math.min(B.y1 - B.r, y)), d = B.r > 0 ? Math.max(0, Math.hypot(x - cx, y - cy) - B.r) : Math.max(Math.abs(x - cx), Math.abs(y - cy)), n = Math.max(1, z.steps || 1);
+            const k = Math.ceil(d - 1e-6);
+            if (k >= n)
+                continue;
+            return z.hB + (z.hA - z.hB) * k / n;
+        }
         if (z.round) {
             const d = Math.hypot(x - z.round.cx, y - z.round.cy), r0 = z.round.r0;
             if (d >= r0)
@@ -45846,22 +45858,11 @@ function _fpDrawProp(it) {
     else if (kind === "reception_desk") {
         _fpPrism(it, 36, "#8a6a3a", "#5a4224", "#463318");
     }
-    else if (kind === "semi_truck") {
-        _fpPrism(it, 52, "#7a8aa8", "#4a566e", "#3a455c");
-        if (it.cargo && Math.round(it.x * 3 + it.y * 5) % 4 === 0) {
-            const q = _fpP(it.x, it.y, 58);
-            ctx.fillStyle = "#d8dce8";
-            ctx.beginPath();
-            ctx.ellipse(q[0], q[1], 14, 6, 0, 0, 6.2832);
-            ctx.fill();
-            ctx.fillStyle = "#ff4a1c";
-            ctx.beginPath();
-            ctx.ellipse(q[0] + 8, q[1] - 1, 6, 4, 0, 0, 6.2832);
-            ctx.fill();
-        }
+    else if (kind === "boulder") {
+        _fpPrism(it, 24, "#8a7458", "#5a4a38", "#4a3c2e");
     }
     else {
-        const tank = kind === "liquid_reserve" || kind === "tank", liq = kind === "liquid_reserve";
+        const tank = kind === "tank", liq = false;
         const h = tank ? 78 : 40, top = liq ? "#7a4acf" : tank ? "#3acfa0" : "#6a7a9a", sy = liq ? "#4a2a8a" : tank ? "#1f8a6a" : "#3e4a64";
         const pr = _fpPrism(it, h, top, sy, sy);
         ctx.fillStyle = "rgba(0,0,0,0.2)";
@@ -46118,6 +46119,10 @@ const FP_FLOOR_STYLES = {
     wood: { base: "#6d4a30", a: 0.62, mark: (h, o) => { for (const v of [-0.3, 0, 0.3])
             o.push({ t: "L", c: "rgba(30,16,8,0.5)", w: 1, p: [-0.5, v, 0.5, v] }); o.push({ t: "L", c: "rgba(30,16,8,0.55)", w: 1, p: [((h % 7) - 3) / 7, -0.3, ((h % 7) - 3) / 7, 0] }); } },
     sand: { base: "#84714c", a: 0.4, mark: (h, o) => { for (let k = 0; k < 2; k++)
+            o.push({ t: "C", c: "rgba(255,235,190,0.16)", u: (((h >>> (k * 3)) % 9) - 4) / 10, v: (((h >>> (k * 3 + 2)) % 9) - 4) / 10, r: 0.035 }); if (h % 8 === 0)
+            o.push({ t: "L", c: "rgba(40,28,14,0.35)", w: 1, p: [-0.35, 0.1, 0.25, 0.2] }); if (h % 17 === 0)
+            o.push({ t: "C", c: "rgba(60,45,28,0.5)", u: 0.1, v: -0.1, r: 0.11 }); } },
+    dirt: { base: "#6a553c", a: 0.4, mark: (h, o) => { for (let k = 0; k < 2; k++)
             o.push({ t: "C", c: "rgba(255,235,190,0.16)", u: (((h >>> (k * 3)) % 9) - 4) / 10, v: (((h >>> (k * 3 + 2)) % 9) - 4) / 10, r: 0.035 }); if (h % 8 === 0)
             o.push({ t: "L", c: "rgba(40,28,14,0.35)", w: 1, p: [-0.35, 0.1, 0.25, 0.2] }); if (h % 17 === 0)
             o.push({ t: "C", c: "rgba(60,45,28,0.5)", u: 0.1, v: -0.1, r: 0.11 }); } },
@@ -51164,7 +51169,7 @@ const PS_FAMILY = {
     teleporter: "tech", charger: "tech", relay: "tech", mech_bay: "tech", locker: "tech", cabinet: "tech", display_case: "tech", telescope: "tech", junction: "tech",
     crate: "cargo", crate_stack: "cargo", barrel: "cargo", floodlight: "cargo", barrier: "cargo", pallet_rack: "cargo",
     hexcrate: "hexcargo", hexcrate_stack: "hexcargo", hexbarrel: "hexcargo", hexbarrier: "hexcargo",
-    freezer_bank: "cold", toppled_rack: "cold", plant: "plant", semi_truck: "truck", liquid_reserve: "tank", tank: "tank", bridge: "bridge",
+    freezer_bank: "cold", toppled_rack: "cold", plant: "plant", tank: "tank", bridge: "bridge",
     hazard_explosive: "hazard", hazard_corrosive: "hazard", chest: "chest",
     healbay: "healbay",
     holding_tank: "holdtank", whiteboard_stand: "whiteboard",
@@ -51292,10 +51297,8 @@ function facilitySpriteDraw(it, whole) {
     }
     if (!S)
         return false;
-    if (k === "semi_truck")
-        return !!_psBlit("truck", "truck", S.c[0], S.c[1], whole ? null : [it.x, it.y]);
-    if (k === "liquid_reserve" || k === "tank")
-        return !!_psBlit("tank", k === "tank" ? "lab" : "reserve", S.c[0], S.c[1], whole ? null : [it.x, it.y]);
+    if (k === "tank")
+        return !!_psBlit("tank", "lab", S.c[0], S.c[1], whole ? null : [it.x, it.y]);
     const state = k === "junction" ? (typeof junctionRepaired === "function" && junctionRepaired() ? "on" : "off") : k === "charger" ? (typeof facilityFeedOn === "function" && facilityFeedOn(it.id) ? "on" : "off") : k === "chest" ? (typeof chestSpriteState === "function" ? chestSpriteState(it.id) : null) : fam === "sewer" ? facilityPropState(it.id) : null;
     const name = _psResolve(fam, k, S.dims, state, seed);
     if (!name)
@@ -51344,7 +51347,7 @@ function facilitySpriteOnly(it) { return !!it.spriteOnly; }
 function _psRimItems(F, items) {
     const out = [];
     for (const s of F.solids) {
-        const round = s.shape === "circle" && (s.kind === "liquid_reserve" || s.kind === "tank");
+        const round = s.shape === "circle" && s.kind === "tank";
         if (s.walk || (!round && !(s.tilted && PS_FAMILY[s.kind])))
             continue;
         const have = new Set(items.filter(i => i.fp === "prop" && i.id === s.id).map(i => i.x + "," + i.y)), R = round ? s.r + 0.9 : 1.2;
@@ -52772,7 +52775,7 @@ const FP_ROOM_STYLE = {
     lounge: { acc: FP_ACC.amber, wain: "#a0606e", fa: "#efe3da", fb: "#d9c6b8" },
     lab_passage: { acc: FP_ACC.cyan, wain: "#3d93a0", fa: "#cfdadd", fb: "#a9bcc2" },
     observation_deck: { acc: FP_ACC.blue, wain: "#4a7fb0", fa: "#dae5ef", fb: "#b8c9da" },
-    arena: { acc: FP_ACC.amber, wain: "#3a3532", fa: "#4a4540", fb: "#3f3a36", dark: true },
+    arena: { acc: FP_ACC.amber, wain: "#3d332a", fa: "#5c4a38", fb: "#4c3d2f", dark: true },
     catwalks: { acc: FP_ACC.amber, wain: "#6d8791", fa: "#9db1ba", fb: "#869ba5" },
     catwalk_spur: { acc: FP_ACC.amber, wain: "#6d8791", fa: "#9db1ba", fb: "#869ba5" },
     cold_storage: { acc: "#9be8ff", wain: "#5f93ad", fa: "#dcedf4", fb: "#c2dbe7", ice: true },
@@ -52956,8 +52959,8 @@ function _fpStylePropMore(it) {
         }
         _fpGlow(g.c1[0], g.c1[1] + 20, 26, col, 0.22);
     }
-    else if (k === "tank" || k === "liquid_reserve") {
-        const col = k === "tank" ? FP_ACC.mint : A.violet;
+    else if (k === "tank") {
+        const col = FP_ACC.mint;
         _fpSPrism(it, 78, _fpRgba(col, 0.8), _fpShade(col, 0.7), _fpShade(col, 0.95), 4);
         const c = P(x, y, 78);
         ctx.fillStyle = "rgba(255,255,255," + (0.2 + 0.08 * Math.sin(f * 0.05 + x)) + ")";
@@ -52983,26 +52986,8 @@ function _fpStylePropMore(it) {
         }
         _fpSBox(x - 0.4, y - 0.05, x + 0.4, y + 0.05, 30, 74, "#f4f8fb", "#dfe7ee", "#c9d4de", 3);
     }
-    else if (k === "semi_truck") {
-        _fpSPrism(it, 52, "#d2dde2", "#8fa3ad", "#aebdc5", 3.5);
-        if (it.sy)
-            _fpFaceY(it, 0, 1, 20, 26, A.cyan, null);
-        if (it.sx)
-            _fpFaceX(it, 0, 1, 20, 26, _fpShade(A.cyan, 0.7), null);
-        if (it.cargo && Math.round(x * 3 + y * 5) % 4 === 0) {
-            const q = P(x, y, 58);
-            _fpBlob(q[0], q[1], 14, 6, A.cap, 2.5);
-            ctx.fillStyle = A.amber;
-            ctx.beginPath();
-            ctx.moveTo(q[0] + 14, q[1]);
-            ctx.lineTo(q[0] + 24, q[1] + 2);
-            ctx.lineTo(q[0] + 14, q[1] + 4);
-            ctx.closePath();
-            ctx.fill();
-            ctx.strokeStyle = A.ink;
-            ctx.lineWidth = 2;
-            ctx.stroke();
-        }
+    else if (k === "boulder") {
+        _fpSPrism(it, 24, "#9a8162", "#5e4c3a", "#7a644c", 3);
     }
     else if (k === "pingpong") {
         _fpSPrism(it, 26, A.tealLit, A.tealDark, A.teal, 3.5);
@@ -54055,15 +54040,6 @@ function facilitySewerItems(F) {
             items.push({ type: "fp", fp: "sewer", what: "stump", room: d.room, base: base(d.room), x: (r[0] + r[2]) / 2, y: r[1] + L / 2, rect: [r[0], r[1], r[2], r[1] + L], dir: 1, depth: r[2] + r[1] + L + 0.05, seed: _fpHash(Math.round(r[0] * 3), Math.round(r[1] * 3)) });
             items.push({ type: "fp", fp: "sewer", what: "stump", room: d.room, base: base(d.room), x: (r[0] + r[2]) / 2, y: r[3] - L / 2, rect: [r[0], r[3] - L, r[2], r[3]], dir: -1, depth: r[2] + r[3] + 0.05, seed: _fpHash(Math.round(r[2] * 3), Math.round(r[3] * 3)) });
         }
-        else if (k === "overflow_grate" && d.at) {
-            const h = 0.45, e = h + 0.12, x0 = d.at[0] - e, y0 = d.at[1] - e, x1 = d.at[0] + e, y1 = d.at[1] + e;
-            for (let x = Math.round(x0); x <= Math.round(x1); x++)
-                for (let y = Math.round(y0); y <= Math.round(y1); y++)
-                    items.push({ type: "fp", fp: "sewer", what: "grate", room: d.room, base: base(d.room), x, y, at: d.at, h, cell: [x, y], depth: x + y + 0.004 });
-            if (d.pipe && d.glass)
-                items.push({ type: "fp", fp: "sewer", what: "glass", room: d.room, base: base(d.room), x: d.pipe[0], y: d.pipe[1], at: d.pipe, glass: d.glass, depth: d.pipe[0] + d.pipe[1] + 1.5 });
-            items.push({ type: "fp", fp: "sewer", what: "mist", room: d.room, base: base(d.room), x: d.at[0], y: d.at[1], at: d.at, r: h, depth: d.at[0] + d.at[1] + 0.9 });
-        }
         else if ((k === "egg_cluster" || k === "junk") && d.at) {
             const n = d.n || 5, R = d.radius || 0.8, seed = _fpHash(Math.round(d.at[0] * 7), Math.round(d.at[1] * 7));
             for (let i = 0; i < n; i++) {
@@ -54202,12 +54178,6 @@ function facilitySewerDraw(it) {
         _fpSewerStump(it, f);
     else if (it.what === "gate")
         _fpSewerGate(it, f);
-    else if (it.what === "grate")
-        _fpOverflowGrate(it, f);
-    else if (it.what === "glass")
-        _fpSightGlass(it, f);
-    else if (it.what === "mist")
-        _fpSewerMist(it, f);
     else if (it.what === "egg")
         _fpNestEgg(it, f);
     else if (it.what === "junk")
@@ -54518,97 +54488,6 @@ function _fpSewerGate(it, f) {
                     _fpGlow(q[0], q[1], 22, lc, 0.35);
             }
         }
-}
-function _fpOverflowGrate(it, f) {
-    const P = _fpP, cx = it.at[0], cy = it.at[1], h = it.h, c = it.cell, low = typeof gfxLow !== "undefined" && gfxLow;
-    ctx.save();
-    _fpSwPath([P(c[0] - 0.5, c[1] - 0.5, 0), P(c[0] + 0.5, c[1] - 0.5, 0), P(c[0] + 0.5, c[1] + 0.5, 0), P(c[0] - 0.5, c[1] + 0.5, 0)]);
-    ctx.closePath();
-    ctx.clip();
-    const sq = (e, z) => [P(cx - e, cy - e, z), P(cx + e, cy - e, z), P(cx + e, cy + e, z), P(cx - e, cy + e, z)];
-    _fpQuad(sq(h + 0.1, 0), "#4b5662", "#a4b2c0", 1.2);
-    const m = P(cx, cy, -8), e = P(cx + h, cy - h, 0), g = ctx.createRadialGradient(m[0], m[1], 1, m[0], m[1], Math.abs(e[0] - m[0]) * 1.4);
-    const pul = 0.85 + 0.15 * Math.sin(f * 0.05 + cx);
-    g.addColorStop(0, "rgba(226,186,255," + pul.toFixed(2) + ")");
-    g.addColorStop(0.35, "rgba(150,70,240,1)");
-    g.addColorStop(1, "rgba(16,7,26,1)");
-    _fpQuad(sq(h, 0), g, null);
-    ctx.save();
-    _fpSwPath(sq(h, 0));
-    ctx.closePath();
-    ctx.clip();
-    ctx.lineCap = "round";
-    for (let k = 0; k < (low ? 3 : 6); k++) {
-        const s = ((k * 0.37 + f * 0.012) % 2.2) - 1.1;
-        ctx.strokeStyle = "rgba(240,220,255,0.5)";
-        ctx.lineWidth = 1.3;
-        _fpSwLine(P(cx + s - 0.25, cy - h + 0.15 + k * 0.12, -8), P(cx + s + 0.05, cy - h + 0.15 + k * 0.12, -8));
-    }
-    ctx.lineCap = "butt";
-    for (let u = -h + 0.12; u < h; u += 0.17) {
-        const p = P(cx + u, cy - h, 0), q = P(cx + u, cy + h, 0);
-        ctx.strokeStyle = "#1d232b";
-        ctx.lineWidth = 3.5;
-        _fpSwLine(p, q);
-        ctx.strokeStyle = "#8e9cab";
-        ctx.lineWidth = 1.1;
-        _fpSwLine([p[0], p[1] - 1.1], [q[0], q[1] - 1.1]);
-    }
-    ctx.restore();
-    if (!low) {
-        ctx.globalCompositeOperation = "lighter";
-        const gc = P(cx, cy, 0), gg = ctx.createRadialGradient(gc[0], gc[1], 2, gc[0], gc[1], h * 190);
-        gg.addColorStop(0, "rgba(166,77,255,0.2)");
-        gg.addColorStop(1, "rgba(166,77,255,0)");
-        ctx.fillStyle = gg;
-        ctx.beginPath();
-        ctx.ellipse(gc[0], gc[1], h * 190, h * 95, 0, 0, 6.2832);
-        ctx.fill();
-        ctx.globalCompositeOperation = "source-over";
-    }
-    ctx.restore();
-}
-function _fpSightGlass(it, f) {
-    const g = it.glass, a = _fpP(it.at[0], it.at[1], g[1]), b = _fpP(it.at[0], it.at[1], g[0]), w = g[2], hgt = b[1] - a[1];
-    ctx.fillStyle = "#12081d";
-    ctx.fillRect(a[0] - w, a[1], w * 2, hgt);
-    const gr = ctx.createLinearGradient(a[0] - w, 0, a[0] + w, 0);
-    gr.addColorStop(0, "rgba(90,30,170,1)");
-    gr.addColorStop(0.45, "rgba(190,120,255,1)");
-    gr.addColorStop(1, "rgba(80,25,160,1)");
-    ctx.fillStyle = gr;
-    ctx.fillRect(a[0] - w + 2, a[1], w * 2 - 4, hgt);
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(a[0] - w + 2, a[1], w * 2 - 4, hgt);
-    ctx.clip();
-    for (let k = 0; k < 6; k++) {
-        const yy = a[1] + ((k * 7 + f * 0.9) % (hgt + 10)) - 5;
-        ctx.fillStyle = "rgba(245,230,255,0.55)";
-        ctx.fillRect(a[0] - w + 3 + (k % 3) * 3, yy, 2, 4);
-    }
-    ctx.restore();
-    ctx.strokeStyle = "rgba(255,255,255,0.35)";
-    ctx.lineWidth = 1;
-    ctx.strokeRect(a[0] - w + 1.5, a[1], w * 2 - 3, hgt);
-    if (typeof gfxLow === "undefined" || !gfxLow)
-        _fpGlow(a[0], (a[1] + b[1]) / 2, 30, FP_SEWER.violet, 0.25);
-}
-function _fpSewerMist(it, f) {
-    if (typeof gfxLow !== "undefined" && gfxLow)
-        return;
-    ctx.globalCompositeOperation = "lighter";
-    for (let k = 0; k < 4; k++) {
-        const ph = ((f * 0.006 + _fpSwHash(k * 7.3 + it.x)) % 1), z = 6 + ph * 70, al = Math.sin(ph * 3.1416) * 0.11, q = _fpP(it.at[0] + (_fpSwHash(k) - 0.5) * it.r, it.at[1] + (_fpSwHash(k + 9) - 0.5) * it.r, z), R = 14 + ph * 22;
-        const g = ctx.createRadialGradient(q[0], q[1], 1, q[0], q[1], R);
-        g.addColorStop(0, "rgba(214,170,255," + al.toFixed(3) + ")");
-        g.addColorStop(1, "rgba(214,170,255,0)");
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(q[0], q[1], R, 0, 6.2832);
-        ctx.fill();
-    }
-    ctx.globalCompositeOperation = "source-over";
 }
 function _fpCulvertDoor(it, f) {
     const P = (u, z) => _fpWP(it, u, z), ink = _FPW.ink, pul = 0.6 + 0.4 * Math.sin(f * 0.05 + it.seed), H = 92, h0 = 48;

@@ -47148,6 +47148,30 @@ const GAMEVIEW = (function () {
             }
             return { missed, seen };
         },
+        bowlInfo() {
+            const rm = world.rooms.arena;
+            if (!rm || !rm.rec.bowl)
+                return null;
+            const B = new T.Box3(), out = { masts: [], boulders: [], floorY: rm.rec.bowl.h / UPX, rimY: (rm.rec.base || 0) / UPX, marksY: null, dirt: !!(rm.floor && [].concat(rm.floor.material).some(m => m && m.map && m.map.image && m.map.image.width === 384)) };
+            if (rm.parts && rm.parts.marks) {
+                rm.parts.marks.updateMatrixWorld(true);
+                out.marksY = +rm.parts.marks.getWorldPosition(new T.Vector3()).y.toFixed(3);
+            }
+            const tall = {};
+            for (const [id, p] of Object.entries(rm.parts && rm.parts.props || {})) {
+                if (!p || !p.s || p.s.fam !== 'arenakit')
+                    continue;
+                p.g.updateMatrixWorld(true);
+                const y = p.g.getWorldPosition(new T.Vector3()).y, ground = GM.liftPx(p.s.c[0], p.s.c[1]) / UPX;
+                if (tall[p.s.variant] === undefined) {
+                    B.setFromObject(PROPS.arenakit.build(p.s.variant).g);
+                    tall[p.s.variant] = [B.min.y, B.max.y];
+                }
+                const e = [id, +(y + tall[p.s.variant][0] - ground).toFixed(3), +(y + tall[p.s.variant][1] - ground).toFixed(3), p.s.variant];
+                (p.s.variant === 'mast' ? out.masts : out.boulders).push(e);
+            }
+            return out;
+        },
         stageInfo() { stageTick(); const F = STAGE.floor, G = STAGE.set; return { look: STAGE.look, rim: !!(STAGE.rim && STAGE.rim.visible), rimTop: STAGE.rim ? STAGE_RIM.steps[STAGE_RIM.steps.length - 1][1] : 0, floorMap: F && F.field.material.map ? F.field.material.map.image && F.field.material.map.image.width : 0, floor: !!F, fieldHexes: F ? F.field.geometry.attributes.position.count / 18 : 0, floorMat: F ? F.field.material.uuid : null, floorColor: F ? F.field.material.color.getHexString() : null, apronColor: F ? F.apron.material.color.getHexString() : null, pieces: G ? G.children.filter(h => h.userData.stagePiece).length : 0, shown: G ? G.visible : false, sets: STAGE.sets.size, broke: STAGE.broke, at: G ? G.children.filter(h => h.userData.stagePiece).map(h => [h.userData.stagePiece, +h.position.x.toFixed(2), +h.position.z.toFixed(2)]) : [] }; },
         fainting() { return faints.length; },
         seeDebug() { return { same: seeSame, broke: seeBroke, faded: faded.size, cut: cut.size, list: seeList ? seeList.length : 0, boxes: seeBoxes ? seeBoxes.length : 0, sets: seeSets ? seeSets.map(S => S.boxes.length) : [] }; },
