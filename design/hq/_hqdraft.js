@@ -27,6 +27,7 @@
 //                                         discs: [[x, z, r, kind]], at: [x, z] } in the room's tiles, the piece standing at `at`
 (function () {
   if (typeof PROPS === 'undefined' || typeof STY === 'undefined') return;
+  try { window.__HQ_FORMS = { f2: typeof FORMS2 !== 'undefined' ? Object.keys(FORMS2) : null, f: typeof FORMS !== 'undefined' ? Object.keys(FORMS) : null }; } catch (e) {}
   const S = STY, mt = S.mat, WH = px(122);
   const at = (m, x, y, z) => { m.position.set(x, y, z); return m; };
   const BX = (w, h, d, m) => new T.Mesh(new T.BoxGeometry(w, h, d), m);
@@ -36,7 +37,7 @@
   const C = {
     white: S.std('#f5f8f9', 0.02, 0.32), whiteDk: S.std('#dbe3e6', 0.03, 0.4), oak: S.std('#dcb88c', 0.02, 0.6), oakDk: S.std('#c39a6c', 0.02, 0.62), oakLt: S.std('#e8cda8', 0.02, 0.58),
     steel: mt.steel, graphite: mt.graphite, glass: mt.glass, glow: S.glow('#eaffff', 0.95), cyan: S.glow('#6ff2ff', 0.9), cyanDim: S.glow('#31e8ff', 0.6),
-    marble: S.std('#f1eee8', 0.02, 0.45), bronze: S.std('#a8743c', 0.35, 0.5), stone: S.std('#e6e1d6', 0.02, 0.8), stoneDk: S.std('#cfc8b9', 0.02, 0.85), paving: S.std('#ece7dd', 0.02, 0.85),
+    marble: S.std('#f1eee8', 0.02, 0.45), bronze: S.std('#a8743c', 0.35, 0.5), bronze2: S.std('#9a6a36', 0.55, 0.32), stone: S.std('#e6e1d6', 0.02, 0.8), stoneDk: S.std('#cfc8b9', 0.02, 0.85), paving: S.std('#ece7dd', 0.02, 0.85),
     grass: S.std('#7fb565', 0.0, 0.95), grassDk: S.std('#6aa456', 0.0, 0.95), hedge: S.std('#4f8f4a', 0.0, 0.9), leaf: S.std('#5f9f55', 0.0, 0.9), leafLt: S.std('#78b866', 0.0, 0.9), bark: S.std('#8a6a4a', 0.0, 0.9),
     water: new T.MeshStandardMaterial({ color: S.col('#5fc4dc'), metalness: 0.1, roughness: 0.08, transparent: true, opacity: 0.88 }), waterLt: S.glow('#bff4ff', 0.8), soil: S.std('#6b5a48', 0.0, 0.95),
   };
@@ -49,8 +50,8 @@
   const cardMats = {}; const cardMat = i => { const n = CARDS[((i % CARDS.length) + CARDS.length) % CARDS.length]; return cardMats[n] || (cardMats[n] = new T.MeshBasicMaterial({ map: tex('img/cards/attack/' + n + '.png'), toneMapped: false })); };
   const PORTRAITS = ['maw', 'embercowl', 'coralcrab', 'rimestar', 'voidstar', 'thunderhead', 'quillstone', 'mimic', 'hornshell', 'thermite', 'igloo', 'jellyram'];
   // a screen's picture, drawn on a canvas: the match (two forms, VS as a shape, their bars) or the rankings (rows: a form, a bar; no names)
-  function screenTex(kind, seed) {
-    const W = 512, H = 288, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4;
+  function screenTex(kind, seed, k) {
+    k = k || 1; const W = 512, H = 288, c = document.createElement('canvas'); c.width = W * k; c.height = H * k; const g = c.getContext('2d'); g.scale(k, k); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4;
     const imgs = []; const n = kind === 'match' ? 2 : 4;
     const draw = () => {
       const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0e2a3a'); gr.addColorStop(1, '#123f55'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
@@ -71,13 +72,13 @@
   function framedCard(i, h) { const g = G(), w = h * 450 / 630; g.add(at(cbox(w + 0.06, h + 0.06, 0.03, 0.008, C.white), 0, h / 2, 0)); const p = new T.Mesh(new T.PlaneGeometry(w, h), cardMat(i)); p.userData.noInk = true; g.add(at(p, 0, h / 2, 0.017)); return g; }
   // a follower's form as a statue in bronze (the game's own model: design/evolutions), stood on 0 and scaled to `h` tall
   const statueCache = {};
-  function statue(id, h) {
+  function statue(id, h, own) {
     const g = G(); let B = null;
-    try { const num = +id; const def = Number.isFinite(num) ? (typeof FORMS2 !== 'undefined' ? FORMS2[num] : null) : (typeof FORMS !== 'undefined' ? FORMS[id] : null); if (def) { if (typeof setElementColour === 'function') setElementColour('#ffffff'); B = def.build(); } } catch (e) { B = null; }
+    try { const num = +id; const def = Number.isFinite(num) ? (typeof FORMS2 !== 'undefined' ? FORMS2[num] : null) : (typeof FORMS !== 'undefined' ? FORMS[id] : null); if (def) { if (typeof setElementColour === 'function') setElementColour('#ffffff'); B = def.build(); } else (window.__HQ_ERR = window.__HQ_ERR || []).push(id + ': no such form'); } catch (e) { B = null; (window.__HQ_ERR = window.__HQ_ERR || []).push(id + ': ' + e.message); }
     if (!B) { g.add(at(cbox(0.3, h, 0.3, 0.05, C.marble), 0, h / 2, 0)); return g; }
     const drop = []; B.g.traverse(o => { if (o.isSprite || o.isLight || (o.isMesh && [].concat(o.material)[0] && [].concat(o.material)[0].transparent)) drop.push(o); if (o.userData && o.userData.ground) drop.push(o); });
     for (const o of drop) if (o.parent) o.parent.remove(o);
-    B.g.traverse(o => { if (o.isMesh) { o.material = C.bronze; o.castShadow = o.receiveShadow = true; } });
+    B.g.traverse(o => { if (o.isMesh) { if (!own) o.material = C.bronze; o.castShadow = o.receiveShadow = true; } });   // (own: in its own colours, a painted figure: round 2)
     B.g.updateMatrixWorld(true); const bb = new T.Box3().setFromObject(B.g), sz = bb.getSize(new T.Vector3()), k = h / Math.max(0.01, sz.y), w = Math.max(sz.x, sz.z) * k; const s = Math.min(k, (h * 0.95) / Math.max(0.01, sz.x, sz.z));
     const hold = G(); hold.add(B.g); B.g.position.set(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2); hold.scale.setScalar(s); hold.rotation.y = 0.5; g.add(hold); return g;
   }
@@ -165,14 +166,146 @@
   function lamp() { const g = G(); g.add(at(CY(0.09, 0.11, 0.06, C.graphite, 10), 0, 0.03, 0)); g.add(at(CY(0.03, 0.03, 1.5, C.white, 8), 0, 0.78, 0)); g.add(at(cbox(0.2, 0.06, 0.2, 0.01, C.white), 0, 1.56, 0)); const l = at(BX(0.16, 0.02, 0.16, C.glow), 0, 1.525, 0); l.userData.noInk = true; g.add(l); return { g }; }
   function ground(key) { const g = G(), spec = (typeof window !== 'undefined' && window.__HQ_GROUND && window.__HQ_GROUND[key]) || { rects: [], discs: [] };
     const [ox, oz] = spec.at || [0, 0];
-    const M = { lawn: [C.grass, 0.06], lawn2: [C.grassDk, 0.064], path: [C.paving, 0.075], bed: [C.soil, 0.07], kerb: [C.stoneDk, 0.09], deck: [C.oak, 0.085] };
+    const M = { stone: [STONE2, 0.08], dark: [C.stoneDk, 0.092], lawn: [C.grass, 0.06], lawn2: [C.grassDk, 0.064], path: [C.paving, 0.075], bed: [C.soil, 0.07], kerb: [C.stoneDk, 0.09], deck: [C.oak, 0.085] };
     for (const [x0, z0, x1, z1, kind] of spec.rects || []) { const [m, h] = M[kind] || M.lawn; const b = BX(Math.abs(x1 - x0), h, Math.abs(z1 - z0), m); b.position.set((x0 + x1) / 2 - ox, h / 2, (z0 + z1) / 2 - oz); b.receiveShadow = true; g.add(b); }
     for (const [xa, za, xb, zb, w, kind] of spec.segs || []) { const [m, h] = M[kind] || M.path, L = Math.hypot(xb - xa, zb - za); const b = BX(L, h - 0.002, w, m); b.position.set((xa + xb) / 2 - ox, (h - 0.002) / 2, (za + zb) / 2 - oz); b.rotation.y = Math.atan2(-(zb - za), xb - xa); b.receiveShadow = true; g.add(b); }
     for (const [x, z, r, kind] of spec.discs || []) { const [m, h] = M[kind] || M.path; const d = CY(r, r, h + 0.004, m, 40); d.position.set(x - ox, (h + 0.004) / 2, z - oz); d.receiveShadow = true; g.add(d); }
     return { g }; }
+  // ── ROUND 2 (docs/CORPORATE-HQ.md §7; the owner, 2026-12-13: "Think larger displays", "Taller features, I should feel small"): pieces at the scale of a real headquarters' lobby and
+  // plaza (§6), the player's cube about a tile tall. Every size the agent's, provisional.
+  //   giant:<form>:<h>:<mat>       a giant statue of a follower's form, h tiles tall, on a stone plinth with a lit ring (mat: bronze or stone)
+  //   monument:<form>:<h>          the same on a stepped three-tier plinth, for the middle of a plaza
+  //   atrium:<w>:<h>               a double-height wall: light wood to the first storey, a mezzanine with a glass balustrade, wall-sized screens above it, a lit cornice
+  //   led:<w>x<h>                  a wall-sized screen standing on a white base (a match on it)
+  //   bigcards:<w>x<h>             a full-height card wall: light wood, huge framed cards in rows, each lit
+  //   champion:<form>              a hall-of-champions bay: a white plinth, a larger-than-life bronze statue, a tall glass fin behind with a lit band
+  //   bannerpole:<h>               a tall white pole with a long hanging banner (the placeholder logo, nothing written)
+  //   facade:<w>:<h>:<gap>         the building's glass front, storeys of tinted glass in white frames, a gap at <gap> (tiles from its middle) for a door; the logo high on it
+  //   canopy:<w>x<d>:<h>           a thin white entry canopy at h tiles on four slim columns, light wood under it, downlights
+  //   pilotis:<w>x<d>:<h>          the building's upper storeys carried out over the walk on tall slim columns (a deep slab from h to the top)
+  //   talltree:<seed>:<h>          a tall tree (a long trunk, a broad crown), in a round stone bed
+  //   mast:<h>                     a tall lighting mast
+  //   waterwall:<w>:<h>            a tall stone wall with a sheet of water down its face into a long basin
+  //   terrace:<w>x<d>x<h>          a raised lawn with a stone retaining edge
+  //   steps:<w>x<n>x<rise>x<run>   a flight of wide stone steps going up toward the piece's back
+  //   cardfan:<h>                  a monumental hand of three giant cards fanned on a stepped hexagonal base
+  function canvasMat(w, h, paint, opts) { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4; return new T.MeshBasicMaterial(Object.assign({ map: t, toneMapped: false }, opts || {})); }
+  const STONE2 = S.std('#d9d3c6', 0.02, 0.75), WOOD_UNDER = S.std('#e2c296', 0.02, 0.6), TINT = S.std('#9fc6d4', 0.55, 0.12), TINT2 = S.std('#b7d7e2', 0.5, 0.14);
+  function giant(form, h, mat) {
+    const g = G(), pw = Math.max(2.2, h * 0.55), ph = Math.max(0.7, h * 0.16);
+    g.add(at(CY(pw * 0.62, pw * 0.66, 0.12, C.stoneDk, 6), 0, 0.06, 0));
+    g.add(at(cbox(pw, ph, pw, 0.03, STONE2), 0, 0.12 + ph / 2, 0)); g.add(at(BX(pw + 0.01, 0.05, pw + 0.01, C.oak), 0, 0.12 + ph - 0.12, 0));
+    const ring = new T.Mesh(new T.TorusGeometry(pw * 0.6, 0.03, 4, 6), C.cyan); ring.rotation.x = PI / 2; ring.position.y = 0.13; ring.userData.noInk = true; g.add(ring);
+    g.add(at(BX(pw * 0.45, 0.02, 0.02, C.glow), 0, 0.12 + ph * 0.45, pw / 2 + 0.005));
+    const s = statue(form, h, mat === 'own'); if (mat === 'stone') s.traverse(o => { if (o.isMesh && o.material === C.bronze) o.material = C.marble; }); s.children[0] && (s.children[0].rotation.y = 0); g.add(at(s, 0, 0.12 + ph, 0)); return { g };
+  }
+  function monument(form, h) {
+    const g = G(); let y = 0; for (const [r, t] of [[3.0, 0.4], [2.35, 0.4], [1.7, 0.9]]) { g.add(at(CY(r, r * 1.02, t, STONE2, 6), 0, y + t / 2, 0)); y += t; }
+    const ring = new T.Mesh(new T.TorusGeometry(1.72, 0.035, 4, 6), C.cyan); ring.rotation.x = PI / 2; ring.position.y = y - 0.08; ring.userData.noInk = true; g.add(ring);
+    const s = statue(form, h); s.children[0] && (s.children[0].rotation.y = 0); g.add(at(s, 0, y, 0)); return { g };
+  }
+  function bigScreen(kind, seed, w, h) { const g = G(); g.add(at(cbox(w + 0.16, h + 0.16, 0.12, 0.02, C.white), 0, 0, 0)); const p = new T.Mesh(new T.PlaneGeometry(w, h), screenTex(kind, seed, 2)); p.userData.noInk = true; g.add(at(p, 0, 0, 0.065)); g.add(at(BX(w * 0.7, 0.03, 0.03, C.cyanDim), 0, -h / 2 - 0.05, 0.065)); return g; }
+  function atrium(w, h) {
+    const g = G(), D = 0.3, F1 = WH, MZ = 2.75;
+    g.add(at(BX(w, h, D, C.white), 0, h / 2, -D / 2));
+    const n = Math.round(w / 0.16); for (let i = 0; i < n; i++) g.add(at(BX(w / n * 0.74, F1 - 0.06, 0.05, i % 3 === 1 ? C.oakLt : C.oak), -w / 2 + (i + 0.5) * w / n, F1 / 2, 0.02));
+    // the mezzanine: a slab out over the walk, its edge white, light wood under, a glass balustrade, downlights
+    const md = 1.1; g.add(at(cbox(w, 0.22, md, 0.02, C.white), 0, MZ, md / 2)); g.add(at(BX(w - 0.04, 0.02, md - 0.06, WOOD_UNDER), 0, MZ - 0.12, md / 2));
+    const bal = noInk(at(BX(w, 0.62, 0.03, C.glass), 0, MZ + 0.42, md - 0.02)); bal.renderOrder = 3; g.add(bal); g.add(at(BX(w, 0.04, 0.06, C.steel), 0, MZ + 0.74, md - 0.02));
+    for (let x = -w / 2 + 1; x < w / 2; x += 2) g.add(at(BX(0.14, 0.01, 0.14, C.glow), x, MZ - 0.135, md * 0.55));
+    // the slim fins and the wall-sized screens of the upper storey
+    const sw = Math.min(3.8, (w - 2) / 3), sh = sw * 0.56, sy = MZ + 0.6 + (h - MZ - 0.9) / 2 + 0.15; const kinds = ['match', 'rank', 'match'];
+    for (let i = 0; i < 3; i++) { const sc = bigScreen(kinds[i], i * 5 + 1, sw, sh); sc.position.set((i - 1) * (w / 3), sy, 0.08); g.add(sc); }
+    for (let i = 0; i <= 3; i++) g.add(at(BX(0.08, h - MZ - 0.2, 0.12, C.whiteDk), -w / 2 + i * w / 3, MZ + (h - MZ) / 2, 0.06));
+    g.add(at(BX(w, 0.12, D + 0.1, C.white), 0, h, -D / 2 + 0.05)); g.add(at(BX(w, 0.03, 0.03, C.cyan), 0, h - 0.1, 0.03));
+    return { g };
+  }
+  function led(w, h) { const g = G(), base = 0.75; g.add(at(cbox(w * 0.9, base, 0.9, 0.02, C.white), 0, base / 2, 0)); g.add(at(BX(w * 0.9 + 0.004, 0.06, 0.904, C.oak), 0, base - 0.1, 0));
+    g.add(at(cbox(w + 0.1, h + 0.1, 0.3, 0.02, C.graphite), 0, base + h / 2 + 0.05, -0.1)); const sc = bigScreen('match', 3, w, h); sc.position.set(0, base + h / 2 + 0.05, 0.06); g.add(sc);
+    g.add(at(BX(w + 0.1, 0.04, 0.04, C.cyan), 0, base + h + 0.14, 0.03)); return { g }; }
+  function bigCards(w, h) {
+    const g = G(), D = 0.22; g.add(at(cbox(w, h, D, 0.02, C.oak), 0, h / 2, -D / 2)); g.add(at(BX(w + 0.04, 0.1, D + 0.04, C.white), 0, 0.05, -D / 2)); g.add(at(BX(w + 0.04, 0.1, D + 0.04, C.white), 0, h, -D / 2));
+    const ch = (h - 0.9) / 2 - 0.3, cw = ch * 450 / 630, cols = Math.max(1, Math.floor(w / (cw + 0.35))), gap = w / cols; let i = 3;
+    for (let r = 0; r < 2; r++) for (let c = 0; c < cols; c++) { const f = framedCard(i++, ch); f.position.set(-w / 2 + gap * (c + 0.5), 0.45 + r * (ch + 0.45), 0.01); g.add(f);
+      g.add(at(BX(cw * 0.6, 0.02, 0.05, C.glow), -w / 2 + gap * (c + 0.5), 0.45 + r * (ch + 0.45) + ch + 0.14, 0.04)); }
+    return { g };
+  }
+  function champion(form) {
+    const g = G(), w = 1.0, h = 0.55; g.add(at(cbox(w, h, w, 0.02, C.white), 0, h / 2, 0)); g.add(at(BX(w + 0.004, 0.06, w + 0.004, C.oak), 0, h - 0.04, 0));
+    g.add(at(BX(0.4, 0.012, 0.02, C.cyanDim), 0, 0.2, w / 2 + 0.003));
+    const fin = noInk(at(BX(1.5, 3.4, 0.04, C.glass), 0, 1.7, -0.62)); fin.renderOrder = 3; g.add(fin);
+    for (const sx of [-1, 1]) g.add(at(BX(0.04, 3.4, 0.06, C.steel), sx * 0.75, 1.7, -0.62)); g.add(at(BX(1.5, 0.08, 0.08, C.cyan), 0, 3.42, -0.62)); g.add(at(BX(1.5, 0.05, 0.08, C.steel), 0, 0.03, -0.62));
+    const s = statue(form, 2.1, true); s.children[0] && (s.children[0].rotation.y = 0); g.add(at(s, 0, h, 0)); return { g };
+  }
+  const bannerMat = canvasMat(256, 640, (g, w, h) => { g.fillStyle = '#f6fafb'; g.fillRect(0, 0, w, h); g.fillStyle = '#31d6ee'; g.fillRect(0, 0, w, 70); g.fillRect(0, h - 24, w, 24);
+    const cx = w / 2, cy = 250, R = 78, hex = (r) => { g.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + Math.PI / 6; g.lineTo(cx + Math.sin(a) * r, cy + Math.cos(a) * r); } g.closePath(); };
+    hex(R); g.fillStyle = '#1b3a4a'; g.fill(); hex(R * 0.78); g.fillStyle = '#f6fafb'; g.fill(); hex(R * 0.4); g.fillStyle = '#31d6ee'; g.fill();
+    for (let i = 0; i < 3; i++) { g.fillStyle = i ? '#c7dde5' : '#1b3a4a'; g.fillRect(48, 400 + i * 46, w - 96, i ? 16 : 22); } }, { side: T.DoubleSide });
+  function bannerPole(h) { const g = G(); g.add(at(CY(0.16, 0.2, 0.08, C.graphite, 12), 0, 0.04, 0)); g.add(at(CY(0.045, 0.05, h, C.white, 10), 0, h / 2, 0));
+    g.add(at(BX(1.3, 0.05, 0.05, C.white), 0.6, h - 0.1, 0)); const b = new T.Mesh(new T.PlaneGeometry(1.15, 2.9), bannerMat); b.userData.noInk = true; g.add(at(b, 0.62, h - 0.15 - 1.45, 0)); g.add(at(BX(1.2, 0.04, 0.04, C.white), 0.62, h - 0.15 - 2.9, 0)); return { g }; }
+  // ── round 2's plaza ──
+  function facade(w, h, gap) {
+    const g = G(), D = 0.35, st = WH, gw = 3.2;
+    const panel = (x0, x1, y0, y1) => { const b = BX(x1 - x0, y1 - y0, 0.05, TINT); b.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0); g.add(b); };
+    const hasGap = typeof gap === 'number' && Number.isFinite(gap), g0 = hasGap ? gap - gw / 2 : 0, g1 = hasGap ? gap + gw / 2 : 0;
+    g.add(at(BX(w, h, D - 0.06, C.whiteDk), 0, h / 2, -D / 2 - 0.02));   // (the body behind the glass)
+    for (let y = 0; y < h - 0.3; y += st) { const y1 = Math.min(h - 0.3, y + st); if (hasGap && y < st) { panel(-w / 2, g0, y, y1); panel(g1, w / 2, y, y1); } else panel(-w / 2, w / 2, y, y1); }
+    for (let y = st; y < h - 0.2; y += st) g.add(at(BX(w, 0.16, 0.14, C.white), 0, y, 0.04));     // the storeys' slab edges
+    for (let x = -w / 2; x <= w / 2 + 1e-6; x += w / Math.round(w / 1.4)) { if (hasGap && x > g0 + 0.05 && x < g1 - 0.05) { g.add(at(BX(0.07, h - st, 0.12, C.white), x, st + (h - st) / 2, 0.04)); continue; } g.add(at(BX(0.07, h, 0.12, C.white), x, h / 2, 0.04)); }
+    g.add(at(BX(w + 0.1, 0.3, D + 0.1, C.white), 0, h - 0.15, -D / 2 + 0.05)); g.add(at(BX(w, 0.03, 0.03, C.cyan), 0, h - 0.33, 0.08));
+    if (hasGap) { g.add(at(BX(gw, 0.3, 0.6, C.oak), gap, st - 0.1, 0.3)); const dg = noInk(at(BX(gw - 0.2, st - 0.3, 0.04, C.glass), gap, (st - 0.3) / 2, -0.1)); dg.renderOrder = 3; g.add(dg); }
+    // the logo high on the glass: the placeholder hexagon (nothing written)
+    const R = Math.min(1.25, h * 0.16), lx = hasGap ? gap : 0, ly = h - st * 0.5 - 0.3, ring = hexShape(R); ring.holes.push(hexShape(R * 0.78));
+    const rm = new T.Mesh(new T.ExtrudeGeometry(ring, { depth: 0.08, bevelEnabled: false }), C.white); rm.position.set(lx, ly, 0.1); g.add(rm);
+    const cm = new T.Mesh(new T.ExtrudeGeometry(hexShape(R * 0.5), { depth: 0.06, bevelEnabled: false }), C.cyan); cm.position.set(lx, ly, 0.1); cm.userData.noInk = true; g.add(cm);
+    return { g };
+  }
+  function canopy(w, d, h) { const g = G(), t = 0.2;
+    g.add(at(cbox(w, t, d, 0.03, C.white), 0, h, 0)); g.add(at(BX(w - 0.1, 0.02, d - 0.1, WOOD_UNDER), 0, h - t / 2 - 0.005, 0)); g.add(at(BX(w, 0.03, 0.03, C.cyan), 0, h - 0.06, d / 2 + 0.01));
+    for (const [sx, sz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) g.add(at(CY(0.08, 0.1, h, C.white, 10), sx * (w / 2 - 0.9), h / 2, sz * (d / 2 - 0.9)));
+    for (let x = -w / 2 + 1.2; x < w / 2; x += 1.8) for (let z = -d / 2 + 1.2; z < d / 2; z += 1.8) g.add(at(BX(0.18, 0.012, 0.18, C.glow), x, h - t / 2 - 0.02, z));
+    return { g }; }
+  function pilotis(w, d, h) { const g = G(), top = h + 2.2;
+    g.add(at(cbox(w, top - h, d, 0.02, C.white), 0, (h + top) / 2, 0)); g.add(at(BX(w - 0.06, 0.02, d - 0.06, WOOD_UNDER), 0, h - 0.01, 0));
+    const bandH = (top - h) * 0.5; g.add(at(BX(w - 0.3, bandH, 0.03, TINT2), 0, h + (top - h) * 0.5, d / 2 + 0.005)); for (let x = -w / 2 + 0.15; x <= w / 2; x += 1.4) g.add(at(BX(0.06, bandH, 0.05, C.white), x, h + (top - h) * 0.5, d / 2 + 0.02));
+    g.add(at(BX(w, 0.03, 0.03, C.cyan), 0, h + 0.08, d / 2 + 0.02));
+    const n = Math.max(2, Math.round(w / 3.6)); for (let i = 0; i <= n; i++) g.add(at(CY(0.12, 0.12, h, C.white, 12), -w / 2 + 0.4 + i * (w - 0.8) / n, h / 2, d / 2 - 0.5));
+    for (let x = -w / 2 + 1; x < w / 2; x += 1.6) for (let z = -d / 2 + 0.8; z < d / 2 - 0.4; z += 1.6) g.add(at(BX(0.16, 0.012, 0.16, C.glow), x, h - 0.03, z));
+    return { g }; }
+  function tallTree(seed, h) { const g = G(); let s = seed * 9301 + 49297; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+    g.add(at(CY(0.75, 0.8, 0.16, C.stone, 6), 0, 0.08, 0)); g.add(at(CY(0.66, 0.66, 0.02, C.soil, 6), 0, 0.16, 0));
+    const tr = h * 0.42; g.add(at(CY(0.11, 0.17, tr + 0.4, C.bark, 7), 0, (tr + 0.4) / 2, 0));
+    const R = Math.max(0.9, h * 0.2), cy = tr + R * 0.95;
+    const crowns = [[0, cy, 0, R], [R * 0.55, cy - R * 0.25, R * 0.2, R * 0.7], [-R * 0.5, cy - R * 0.2, -R * 0.25, R * 0.72], [R * 0.1, cy + R * 0.65, -R * 0.1, R * 0.62], [-R * 0.2, cy - R * 0.1, R * 0.55, R * 0.6]];
+    for (const [x, y, z, rr] of crowns) { const m = new T.Mesh(new T.IcosahedronGeometry(rr * (0.9 + r() * 0.2), 0), r() > 0.5 ? C.leaf : C.leafLt); m.position.set(x, y, z); m.rotation.set(r() * 3, r() * 3, r() * 3); m.castShadow = true; g.add(m); }
+    return { g }; }
+  function mast(h) { const g = G(); g.add(at(CY(0.22, 0.26, 0.12, C.graphite, 10), 0, 0.06, 0)); g.add(at(CY(0.06, 0.1, h, C.white, 10), 0, h / 2, 0));
+    g.add(at(BX(1.1, 0.07, 0.07, C.white), 0, h - 0.05, 0)); for (const sx of [-1, 1]) { g.add(at(cbox(0.34, 0.12, 0.26, 0.02, C.white), sx * 0.45, h - 0.14, 0)); const l = at(BX(0.28, 0.02, 0.2, C.glow), sx * 0.45, h - 0.21, 0); l.userData.noInk = true; g.add(l); }
+    g.add(at(BX(0.04, h * 0.5, 0.012, C.cyanDim), 0, h * 0.4, 0.1)); return { g }; }
+  const sheetMat = canvasMat(128, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#dffaff'); gr.addColorStop(1, '#7fd3e6'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 46; i++) { const x = (i * 37) % w, a = 0.25 + ((i * 13) % 7) / 14; g.fillStyle = 'rgba(255,255,255,' + a.toFixed(2) + ')'; g.fillRect(x, 0, 1 + (i % 3), h); } }, { transparent: true, opacity: 0.88 });
+  sheetMat.map.wrapS = T.RepeatWrapping;
+  function waterWall(w, h) { const g = G(), D = 0.8;
+    g.add(at(cbox(w, h, D, 0.03, STONE2), 0, h / 2, -D / 2)); for (let y = 0.9; y < h; y += 0.9) g.add(at(BX(w + 0.01, 0.02, D + 0.01, C.stoneDk), 0, y, -D / 2));
+    g.add(at(BX(w + 0.1, 0.12, D + 0.3, C.white), 0, h + 0.06, -D / 2 + 0.1)); g.add(at(BX(w, 0.03, 0.03, C.cyan), 0, h - 0.04, 0.27));
+    const sheet = new T.Mesh(new T.PlaneGeometry(w - 0.2, h - 0.1), sheetMat); sheetMat.map.repeat.set(w / 3, 1); sheet.userData.noInk = true; g.add(at(sheet, 0, (h - 0.1) / 2 + 0.1, 0.02));
+    const bd = 1.4; g.add(at(cbox(w, 0.3, bd, 0.02, STONE2), 0, 0.15, bd / 2)); const wa = at(BX(w - 0.3, 0.02, bd - 0.3, C.water), 0, 0.29, bd / 2 - 0.05); wa.userData.noInk = true; g.add(wa);
+    for (let x = -w / 2 + 0.6; x < w / 2; x += 1.2) { const f = new T.Mesh(new T.TorusGeometry(0.22, 0.015, 4, 16), C.waterLt); f.rotation.x = PI / 2; f.position.set(x, 0.31, 0.3); f.userData.noInk = true; g.add(f); }
+    return { g }; }
+  function terrace(w, d, h) { const g = G(); g.add(at(cbox(w, h, d, 0.02, STONE2), 0, h / 2, 0)); g.add(at(BX(w - 0.3, 0.04, d - 0.3, C.grass), 0, h + 0.01, 0)); g.add(at(BX(w, 0.03, 0.03, C.glow), 0, h - 0.08, d / 2 + 0.005)); return { g }; }
+  function steps(w, n, rise, run) { const g = G(); for (let i = 0; i < n; i++) { const t = (i + 1) * rise; g.add(at(BX(w, t, run, i % 2 ? C.paving : STONE2), 0, t / 2, n * run / 2 - (i + 0.5) * run)); } return { g }; }
+  function cardFan(h) {
+    const g = G(); let y = 0; for (const [r, t] of [[2.7, 0.35], [2.1, 0.35], [1.5, 0.3]]) { g.add(at(CY(r, r, t, STONE2, 6), 0, y + t / 2, 0)); y += t; }
+    const ring = new T.Mesh(new T.TorusGeometry(1.52, 0.03, 4, 6), C.cyan); ring.rotation.x = PI / 2; ring.position.y = y - 0.06; ring.userData.noInk = true; g.add(ring);
+    const ch = h - y - 0.2, cw = ch * 450 / 630;
+    [-0.42, 0, 0.42].forEach((rz, i) => { const p = G(), c = G(); c.add(at(cbox(cw + 0.12, ch + 0.12, 0.1, 0.02, C.white), 0, ch / 2, 0));
+      for (const side of [1, -1]) { const pl = new T.Mesh(new T.PlaneGeometry(cw, ch), cardMat(i * 4 + 2 + (side < 0 ? 1 : 0))); pl.userData.noInk = true; pl.position.set(0, ch / 2, side * 0.056); if (side < 0) pl.rotation.y = PI; c.add(pl); }
+      c.position.set(0, 0, (i - 1) * 0.14); p.add(c); p.rotation.z = rz; p.position.y = y - 0.1; g.add(p); });
+    return { g }; }
   const VARIANTS = ['case.card', 'case.pack', 'case.statue', 'screen.match', 'screen.rank', 'totem.match', 'totem.rank', 'table', 'tree', 'fountain', 'lamp'];
   PROPS.hqdraft = { variants: VARIANTS, canvas: [900, 600], exposure: 0.85, draft: DRAFT, build(name) {
-    const [head, arg] = String(name).split(':'), seed = (String(name).length * 7 + (arg ? parseFloat(arg) * 13 : 0)) | 0, num = arg ? parseFloat(arg) : 0;
+    const lift = String(name).split('^'); name = lift[0]; const y0 = parseFloat(lift[1]) || 0;   // (round 2: name^y, the piece stood y tiles up, on a terrace)
+    const parts = String(name).split(':'), [head, arg] = parts, seed = (String(name).length * 7 + (arg ? parseFloat(arg) * 13 : 0)) | 0, num = arg ? parseFloat(arg) : 0;
     let out;
     if (head.startsWith('case.')) out = displayCase(head.slice(5), seed + (arg ? +arg : 0));
     else if (head.startsWith('screen.')) out = screen(head.slice(7), seed + (arg ? +arg : 0), false);
@@ -190,7 +323,24 @@
     else if (head === 'pool') { const [w, d] = String(arg || '12x2').split('x').map(Number); out = pool(w, d); }
     else if (head === 'lamp') out = lamp();
     else if (head === 'ground') out = ground(arg);
+    else if (head === 'giant') out = giant(arg, parseFloat(parts[2]) || 4, parts[3] || 'bronze');
+    else if (head === 'monument') out = monument(arg, parseFloat(parts[2]) || 5);
+    else if (head === 'atrium') out = atrium(num || 12, parseFloat(parts[2]) || 5);
+    else if (head === 'led') { const [w, h] = String(arg || '6x3.4').split('x').map(Number); out = led(w, h); }
+    else if (head === 'bigcards') { const [w, h] = String(arg || '12x4.4').split('x').map(Number); out = bigCards(w, h); }
+    else if (head === 'champion') out = champion(arg);
+    else if (head === 'bannerpole') out = bannerPole(num || 5.5);
+    else if (head === 'facade') out = facade(num || 20, parseFloat(parts[2]) || 7, parts[3] === undefined ? NaN : parseFloat(parts[3]));
+    else if (head === 'canopy') { const [w, d] = String(arg || '9x6').split('x').map(Number); out = canopy(w, d, parseFloat(parts[2]) || 4.5); }
+    else if (head === 'pilotis') { const [w, d] = String(arg || '20x3.5').split('x').map(Number); out = pilotis(w, d, parseFloat(parts[2]) || 4); }
+    else if (head === 'talltree') out = tallTree(num || 1, parseFloat(parts[2]) || 6);
+    else if (head === 'mast') out = mast(num || 6);
+    else if (head === 'waterwall') out = waterWall(num || 12, parseFloat(parts[2]) || 5);
+    else if (head === 'terrace') { const [w, d, h] = String(arg || '8x4x0.5').split('x').map(Number); out = terrace(w, d, h); }
+    else if (head === 'steps') { const [w, n, r, t] = String(arg || '6x3x0.4x0.6').split('x').map(Number); out = steps(w, n, r, t); }
+    else if (head === 'cardfan') out = cardFan(num || 6);
     else throw new Error('hqdraft: unknown piece ' + name);
+    if (y0) { const up = G(); up.add(out.g); out.g.position.y = y0; out.g = up; }
     out.g.userData.draft = DRAFT; return out;
   } };
 })();
