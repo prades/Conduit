@@ -34309,19 +34309,26 @@ function view3dCore(opts) {
     const rtMain = target(), rtId = target();
     rtMain.texture.minFilter = rtMain.texture.magFilter = T.LinearFilter;
     rtMain.texture.encoding = T.sRGBEncoding;
-    const comp = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { tMain: { value: rtMain.texture }, tId: { value: rtId.texture }, tDepth: { value: depthOK ? rtId.depthTexture : null }, res: { value: new T.Vector2(4, 4) }, ink: { value: new T.Color('#16303a') }, thick: { value: 1.6 }, near: { value: 1 }, far: { value: 100 }, dK: { value: opts.dK || 0.02 }, useDepth: { value: depthOK ? 1 : 0 }, isOrtho: { value: 0 }, tFx: { value: null }, useFx: { value: 0 }, floorId: { value: new T.Vector3() }, dOff: { value: 0 }, fxWorld: { value: 0 }, invPV: { value: new T.Matrix4() }, fxP: { value: new T.Vector2() }, fxS: { value: new T.Vector2() }, fxC: { value: new T.Vector2() } },
+    const comp = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { tMain: { value: rtMain.texture }, tId: { value: rtId.texture }, tDepth: { value: depthOK ? rtId.depthTexture : null }, res: { value: new T.Vector2(4, 4) }, ink: { value: new T.Color('#16303a') }, thick: { value: 1.6 }, near: { value: 1 }, far: { value: 100 }, dK: { value: opts.dK || 0.02 }, useDepth: { value: depthOK ? 1 : 0 }, isOrtho: { value: 0 }, tFx: { value: null }, useFx: { value: 0 }, floorId: { value: new T.Vector3() }, dOff: { value: 0 }, fxWorld: { value: 0 }, invPV: { value: new T.Matrix4() }, fxP: { value: new T.Vector2() }, fxS: { value: new T.Vector2() }, fxC: { value: new T.Vector2() }, tEdge: { value: null }, edgeK: { value: 0 }, edgeR: { value: new T.Vector2(0.28, 0.6) } },
         vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-        fragmentShader: `uniform sampler2D tMain, tId, tDepth, tFx; uniform vec2 res; uniform vec3 ink, floorId; uniform float thick, near, far, dK, useDepth, isOrtho, useFx, dOff, fxWorld; uniform mat4 invPV; uniform vec2 fxP, fxS, fxC; varying vec2 vUv;
+        fragmentShader: `uniform sampler2D tMain, tId, tDepth, tFx, tEdge; uniform vec2 res, edgeR; uniform vec3 ink, floorId; uniform float thick, near, far, dK, useDepth, isOrtho, useFx, dOff, fxWorld, edgeK; uniform mat4 invPV; uniform vec2 fxP, fxS, fxC; varying vec2 vUv;
     float lin(vec2 uv) { float z = texture2D(tDepth, uv).x; return isOrtho > 0.5 ? near + z * (far - near) : (2.0 * near * far) / (far + near - (z * 2.0 - 1.0) * (far - near)); }
     void main() { vec2 e = thick / res, uA = vUv + e, uB = vUv - e, uC = vUv + e * vec2(1.0, -1.0), uD = vUv - e * vec2(1.0, -1.0); vec3 c = texture2D(tMain, vUv).rgb;
       if (useFx > 0.5) { vec2 fu = vUv; if (fxWorld > 0.5) { vec4 wp = invPV * vec4(vUv * 2.0 - 1.0, texture2D(tDepth, vUv).x * 2.0 - 1.0, 1.0); vec2 dd = wp.xz / wp.w - fxP; fu = vec2(fxC.x + (dd.x - dd.y) * fxS.x, fxC.y - (dd.x + dd.y) * fxS.y); }
         vec4 f = texture2D(tFx, fu); float on = 1.0 - step(0.02, length(texture2D(tId, vUv).rgb - floorId)); c = mix(c, f.rgb, f.a * on); }
       float k = step(0.004, length(texture2D(tId, uA).rgb - texture2D(tId, uB).rgb) + length(texture2D(tId, uC).rgb - texture2D(tId, uD).rgb));
       if (useDepth > 0.5) { float dA = lin(uA) - dOff, dB = lin(uB) - dOff, dC = lin(uC) - dOff, dD = lin(uD) - dOff; k = max(k, smoothstep(dK, dK * 2.2, (abs(dA - dB) + abs(dC - dD)) / min(min(dA, dB), min(dC, dD)))); }
-      gl_FragColor = vec4(mix(c, ink, k), 1.0); }` });
+      c = mix(c, ink, k); if (edgeK > 0.0) { float r = length(vUv - 0.5); c = mix(c, texture2D(tEdge, vUv).rgb, edgeK * clamp((r - edgeR.x) / (edgeR.y - edgeR.x), 0.0, 1.0)); }
+      gl_FragColor = vec4(c, 1.0); }` });
     const quadScene = new T.Scene(), quadCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new T.Mesh(new T.PlaneGeometry(2, 2), comp);
     quad.frustumCulled = false;
     quadScene.add(quad);
+    const rtE1 = new T.WebGLRenderTarget(4, 4, { minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false }), rtE2 = new T.WebGLRenderTarget(4, 4, { minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false });
+    const copyMat = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { tSrc: { value: rtE1.texture } }, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: 'uniform sampler2D tSrc; varying vec2 vUv; void main() { gl_FragColor = vec4(texture2D(tSrc, vUv).rgb, 1.0); }' });
+    const copyScene = new T.Scene(), copyQuad = new T.Mesh(quad.geometry, copyMat);
+    copyQuad.frustumCulled = false;
+    copyScene.add(copyQuad);
+    let edgeK = 0;
     let pxW = 4, pxH = 4, cssW = 4, cssH = 4, sized = '';
     function resize() {
         const w = canvas.clientWidth || 4, h = canvas.clientHeight || 4, pr = Math.min(state.sharp, Math.max(1, window.devicePixelRatio || 1)), k = w + 'x' + h + '@' + pr;
@@ -34336,12 +34343,14 @@ function view3dCore(opts) {
         pxH = Math.round(h * pr);
         rtMain.setSize(pxW, pxH);
         rtId.setSize(pxW, pxH);
+        rtE1.setSize(Math.max(1, Math.ceil(pxW / 4)), Math.max(1, Math.ceil(pxH / 4)));
+        rtE2.setSize(Math.max(1, Math.ceil(pxW / 14)), Math.max(1, Math.ceil(pxH / 14)));
         comp.uniforms.res.value.set(pxW, pxH);
         comp.uniforms.thick.value = Math.max(1, pxW / 940);
         return true;
     }
     const SEE = c => { c.layers.set(0); c.layers.enable(1); c.layers.enable(2); };
-    const times = { shadow: 0, scene: 0, ink: 0, comp: 0 }, now = () => performance.now();
+    const times = { shadow: 0, scene: 0, ink: 0, comp: 0, edge: false }, now = () => performance.now();
     {
         const sm = renderer.shadowMap, smr = sm.render;
         sm.render = function () { const t = now(); try {
@@ -34355,6 +34364,7 @@ function view3dCore(opts) {
         const t0 = now();
         times.shadow = 0;
         times.ink = 0;
+        times.edge = false;
         let t1 = t0, t2 = t0;
         cam = camera;
         renderer.info.reset();
@@ -34390,8 +34400,20 @@ function view3dCore(opts) {
             comp.uniforms.near.value = cam.near;
             comp.uniforms.far.value = cam.far;
             comp.uniforms.isOrtho.value = cam.isOrthographicCamera ? 1 : 0;
+            const ek = edgeK;
+            comp.uniforms.edgeK.value = 0;
+            times.edge = ek > 0;
+            if (ek > 0) {
+                renderer.setRenderTarget(rtE1);
+                renderer.render(quadScene, quadCam);
+                renderer.setRenderTarget(rtE2);
+                renderer.render(copyScene, quadCam);
+                comp.uniforms.tEdge.value = rtE2.texture;
+                comp.uniforms.edgeK.value = ek;
+            }
             renderer.setRenderTarget(null);
             renderer.render(quadScene, quadCam);
+            comp.uniforms.edgeK.value = 0;
         }
         else {
             SEE(cam);
@@ -34413,7 +34435,7 @@ function view3dCore(opts) {
     }
     const size = () => ({ w: cssW, h: cssH, pxW, pxH });
     return { opts, state, renderer, scene, P, ctx, gl2, depthOK, SEE, mergeStill, tagInk, mergeRigid, Batch, antBody, idCol, newInk: () => ++idCount * 3, countMeshes, buildWorld, openRoom, aimLight, resize, size, draw,
-        built: () => built, solids: () => idCount, key: () => key, resized() { sized = ''; }, times,
+        built: () => built, solids: () => idCount, key: () => key, resized() { sized = ''; }, times, edge(k) { edgeK = k > 0 ? Math.min(1, k) : 0; },
         idMat, inkU: comp.uniforms };
 }
 ;
@@ -46306,6 +46328,7 @@ const GAMEVIEW = (function () {
     warm();
     let lastF = null, snap = true, roomWas = null;
     let noPic = false, stale = false;
+    function dryParts() { const o = stats.t || (stats.t = {}); o.prep = stats.ms; o.shadow = o.scene = o.ink = o.comp = 0; stats.edge = false; }
     const stats = { frames: 0, draws: 0, tris: 0, bodies: 0, ms: 0, fx: false, built: CORE.built(), webgl: CORE.gl2 ? 2 : 1 };
     const SEWER_GM = { col: h => GM.sewerCol(h), tone: (a, b) => GM.sewerTone(a, b), nest: f => GM.nestTone(f), culvert: id => GM.culvertShut(id), waterLow: id => GM.waterLow(id) };
     function draw(floorMarks) {
@@ -46385,11 +46408,7 @@ const GAMEVIEW = (function () {
             stats.bodies = shown.size;
             stats.fx3d = ATT.stats;
             stats.ms = performance.now() - t0;
-            {
-                const o = stats.t || (stats.t = {});
-                o.prep = stats.ms;
-                o.shadow = o.scene = o.ink = o.comp = 0;
-            }
+            dryParts();
             return;
         }
         if (LOW && stats.frames % 30 === 0)
@@ -46405,6 +46424,7 @@ const GAMEVIEW = (function () {
         const tPre = performance.now();
         CORE.draw(cam, null, { fx, fresh: stale });
         stale = false;
+        stats.edge = CORE.times.edge;
         {
             const T = CORE.times, o = stats.t || (stats.t = {});
             o.prep = tPre - t0;
@@ -46588,6 +46608,7 @@ const GAMEVIEW = (function () {
             return false; const h = GM.liftPx(x, y) / UPX; return LOW.below(x, h, y, up || 0) || LOW.far(x, y, rm) || lowOccluded(x, y, h + (up || 0)); },
         owns(o, k) { return ATT.owns(o, k); },
         covers(id) { return !!world.rooms[id]; },
+        edge(k) { CORE.edge(k); },
         show(on) { canvas.style.display = on ? 'block' : 'none'; if (on) {
             snap = true;
             fitAt = -1e9;

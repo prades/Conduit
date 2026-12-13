@@ -24776,7 +24776,12 @@ function cardBattleTick() {
         _cb.foes = [];
         _cb.target = null;
     }
-    _cbDom();
+    {
+        const t = typeof perfPartAdd === "function" ? _perfNow() : 0;
+        _cbDom();
+        if (t)
+            perfPartAdd("dom", _perfNow() - t);
+    }
     _cbLogStatus();
 }
 function _cbKeepAtIt() {
@@ -27864,6 +27869,17 @@ function _cbCamDir(L) {
 function cardBattleFighters() { if (_cb.phase === "off")
     return []; const out = _cb.foes.filter(_cbFoeOk).concat(_cbSquad()); if (typeof player !== "undefined" && player)
     out.push(player); return out; }
+const _cbCamM = { at: -1, band: 250, rw: 0 };
+function _cbCamBox() {
+    const at = typeof _perf !== "undefined" && _perf ? _perf.t0 : -1;
+    if (at > 0 && at === _cbCamM.at)
+        return _cbCamM;
+    _cbCamM.at = at;
+    _cbCamM.band = _cbEls && _cbEls.band && _cbEls.band.getBoundingClientRect ? _cbEls.band.getBoundingClientRect().height : 250;
+    const r = typeof canvas !== "undefined" && canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
+    _cbCamM.rw = r && r.width ? r.width : 0;
+    return _cbCamM;
+}
 function cardBattleCam() {
     if (_cb.k <= 0.0001)
         return null;
@@ -27881,8 +27897,8 @@ function cardBattleCam() {
     let x = _cb.cx, y = _cb.cy;
     if (L) {
         const dir = _cbCamDir(L), z = L.zoom || CARD_BATTLE.zoom;
-        const band = _cbEls && _cbEls.band && _cbEls.band.getBoundingClientRect ? _cbEls.band.getBoundingClientRect().height : 250, r = typeof canvas !== "undefined" && canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
-        const px = band / 2 * (r && r.width ? canvas.width / r.width : 1), t = px / ((typeof TILE_W !== "undefined" ? TILE_W : 60) * Math.SQRT2 * z * Math.sin(CARD_BATTLE.pitch * Math.PI / 180));
+        const m = _cbCamBox(), band = m.band, rw = m.rw;
+        const px = band / 2 * (rw ? canvas.width / rw : 1), t = px / ((typeof TILE_W !== "undefined" ? TILE_W : 60) * Math.SQRT2 * z * Math.sin(CARD_BATTLE.pitch * Math.PI / 180));
         if (Number.isFinite(t)) {
             x += Math.cos(dir) * t * CARD_BATTLE.raise;
             y += Math.sin(dir) * t * CARD_BATTLE.raise;
@@ -27903,6 +27919,8 @@ function cardBattleCam() {
     }
     return { k: _cbSmooth(_cb.k), x, y, pitch: CARD_BATTLE.pitch * Math.PI / 180, yaw: CARD_BATTLE.yaw, zoom, dir: L ? _cbCamDir(L) : undefined, side: !!L && L.dir !== undefined };
 }
+const CB_EDGE_GL = typeof location !== "undefined" && /[?&]edge=gl(&|$)/.test(location.search || "");
+function cardBattleEdgeGL() { return CB_EDGE_GL && _cb.k > 0.001 && !(typeof gfxLow !== "undefined" && gfxLow) && !(typeof _simGhost !== "undefined" && _simGhost) ? _cbSmooth(_cb.k) : 0; }
 function cardBattlePost() {
     if (_cb.k <= 0.001 || typeof ctx === "undefined" || typeof canvas === "undefined" || !canvas.width || typeof _bvCv !== "function" || typeof _bvRing !== "function")
         return;
@@ -27913,7 +27931,8 @@ function cardBattlePost() {
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const low = typeof gfxLow !== "undefined" && gfxLow;
-    if (!low && src && src.width) {
+    const onGL = CB_EDGE_GL && typeof VIEW3D !== "undefined" && VIEW3D.view && VIEW3D.view.stats && VIEW3D.view.stats.edge === true;
+    if (!low && src && src.width && !onGL) {
         const s1 = _bvCv("cbS1", Math.max(1, Math.ceil(W / 4)), Math.max(1, Math.ceil(H / 4))), s2 = _bvCv("cbS2", Math.max(1, Math.ceil(W / 14)), Math.max(1, Math.ceil(H / 14))), ed = _bvCv("cbEdge", W2, H2);
         const mask = _bvRing("cbMask", W2, H2, 0.28, 0.6, "rgba(0,0,0,0)", "rgba(0,0,0,1)");
         if (s1 && s2 && ed && mask) {
@@ -67225,6 +67244,7 @@ function clearFrame() {
 }
 function _shotSide(red, fn) { return red ? sideAct("red", fn) : fn(); }
 function render() {
+    const _domT0 = _simGhost ? 0 : _perfNow();
     if (typeof toolboxTick === "function" && typeof frame !== "undefined" && frame % 30 === 0)
         toolboxTick();
     if (typeof mixToolRender === "function" && typeof frame !== "undefined" && frame % 6 === 0)
@@ -67241,6 +67261,8 @@ function render() {
         return;
     }
     perfFrameStart();
+    if (!_simGhost)
+        perfPartAdd("dom", _perfNow() - _domT0);
     frame++;
     if (isPressing && !longHoldFired && !touchMoved && !_gunPressed && !_targetPressed && !commandPendingTap) {
         if (performance.now() - pressStartTime > LONG_HOLD_MS) {
@@ -67484,8 +67506,11 @@ function render() {
         drawList = drawList.filter(o => !view3dHidesItem(o));
     if (!_simGhost && typeof evoGroundBegin === "function")
         evoGroundBegin();
-    if (_v3)
+    if (_v3) {
+        const _t3 = _perfNow();
         view3dDraw(_v3tiles);
+        perfPartAdd("v3", _perfNow() - _t3);
+    }
     drawList.forEach(obj => {
         const _v3lo = _v3 && typeof view3dLow === "function" && view3dLow() && obj.type !== 'crystal';
         if (_v3lo)
@@ -67929,11 +67954,17 @@ function render() {
         techDrawOverlay();
     if (typeof view3dWorldEnd === "function" && view3dWorldEnd())
         drawFacilityNetworkHUD();
-    if (typeof battleViewPost === "function")
-        battleViewPost();
-    if (typeof cardBattlePost === "function")
-        cardBattlePost();
+    {
+        const _te = _simGhost ? 0 : _perfNow();
+        if (typeof battleViewPost === "function")
+            battleViewPost();
+        if (typeof cardBattlePost === "function")
+            cardBattlePost();
+        if (!_simGhost)
+            perfPartAdd("edge", _perfNow() - _te);
+    }
     drawFloatingTexts();
+    perfWorldEnd();
     if (typeof showcaseOn === "function" && showcaseOn()) {
         perfFrameEnd();
         return;
@@ -67964,7 +67995,7 @@ function render() {
         drawQuestBox();
     perfFrameEnd();
 }
-const _perf = { last: 0, fps: 0, logic: 0, draw: 0, ghost: 0, worst: 0, shownWorst: 0, winAt: 0, t0: 0, tDraw: 0, loops: 0, denied: 0, gaps: null, gapN: 0, pct: null, pctAt: 0 };
+const _perf = { last: 0, fps: 0, logic: 0, draw: 0, ghost: 0, worst: 0, shownWorst: 0, winAt: 0, t0: 0, tDraw: 0, tWorld: 0, loops: 0, denied: 0, gaps: null, gapN: 0, pct: null, pctAt: 0, acc: null, parts: null };
 const PERF_WINDOW = 120;
 function _perfNow() { return (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now(); }
 function perfFrameStart() {
@@ -67991,6 +68022,13 @@ function _perfPct() {
 }
 function perfDrawStart() { if (!_simGhost)
     _perf.tDraw = _perfNow(); }
+const PERF_PARTS = ["v3", "v3prep", "v3shadow", "v3scene", "v3ink", "v3comp", "o2d", "edge", "hud", "dom"];
+function perfPartAdd(k, ms) { if (_simGhost || !(ms >= 0))
+    return; const a = _perf.acc || (_perf.acc = {}); a[k] = (a[k] || 0) + ms; }
+function perfWorldEnd() { if (!_simGhost)
+    _perf.tWorld = _perfNow(); }
+function perfParts() { const o = {}; for (const k of PERF_PARTS)
+    o[k] = _perf.parts ? _perf.parts[k] || 0 : 0; return o; }
 function perfFrameEnd() {
     if (_simGhost)
         return;
@@ -68000,6 +68038,16 @@ function perfFrameEnd() {
     const L = _perf.tDraw - _perf.t0, D = n - _perf.tDraw;
     _perf.logic += (L - _perf.logic) * 0.05;
     _perf.draw += (D - _perf.draw) * 0.05;
+    {
+        const a = _perf.acc || (_perf.acc = {}), P = _perf.parts || (_perf.parts = {}), tw = _perf.tWorld >= _perf.tDraw ? _perf.tWorld : n;
+        a.o2d = Math.max(0, (tw - _perf.tDraw) - (a.v3 || 0) - (a.edge || 0));
+        a.hud = (a.hud || 0) + Math.max(0, n - tw);
+        for (const k of PERF_PARTS) {
+            P[k] = (P[k] || 0) + ((a[k] || 0) - (P[k] || 0)) * 0.05;
+            a[k] = 0;
+        }
+        _perf.tWorld = 0;
+    }
     _perf.worst = Math.max(_perf.worst, L + D);
     if (n - _perf.winAt > 1000) {
         _perf.shownWorst = _perf.worst;
@@ -68009,12 +68057,22 @@ function perfFrameEnd() {
     if (perfReadout)
         drawPerfReadout();
 }
+function perfSplitLines() {
+    const P = perfParts(), f = v => v.toFixed(1);
+    return [
+        "draw: 3D " + f(P.v3) + " 2D " + f(P.o2d) + " edge " + f(P.edge) + " HUD " + f(P.hud),
+        "  3D: prep " + f(P.v3prep) + " shad " + f(P.v3shadow) + " scene " + f(P.v3scene),
+        "      ink " + f(P.v3ink) + " comp " + f(P.v3comp),
+        "DOM " + f(P.dom) + " (not in draw)",
+    ];
+}
 function drawPerfReadout() {
     const gap = _perf.fps > 0 ? 1000 / _perf.fps : 0, other = Math.max(0, gap - _perf.logic - _perf.draw - _perf.ghost);
     const lines = [
         "FPS " + Math.round(_perf.fps) + "   GAME " + (_simStepsShown || "-") + "/s   GFX " + (gfxLow ? "LOW" : "HIGH"),
         "frame " + gap.toFixed(0) + " ms = logic " + _perf.logic.toFixed(1) + " + draw " + _perf.draw.toFixed(1),
         "      + catch-up " + _perf.ghost.toFixed(1) + " + browser " + other.toFixed(1),
+        ...perfSplitLines(),
         "steps/frame " + (_simStepsShown && _perf.fps ? (_simStepsShown / _perf.fps).toFixed(1) : "-") + "   canvas " + canvas.width + "x" + canvas.height + "  (" + resizeCount + " sizings)",
         (typeof facilityBlackout === "function" && facilityBlackout() ? "DARK" : "LIT") + "   " + (typeof facilityZoneName === "function" ? facilityZoneName() : ""),
         "worst frame " + _perf.shownWorst.toFixed(0) + " ms",
@@ -68245,11 +68303,23 @@ function view3dDraw(tiles) {
     if (!VIEW3D.showing)
         return;
     try {
+        if (typeof VIEW3D.view.edge === "function")
+            VIEW3D.view.edge(typeof cardBattleEdgeGL === "function" ? cardBattleEdgeGL() : 0);
         VIEW3D.view.draw(g => _view3dFloorMarks(g, tiles || visibleTilesForDraw()));
         VIEW3D.shown++;
     }
     catch (e) {
         _view3dFail(e);
+    }
+    {
+        const t = VIEW3D.view && VIEW3D.view.stats && VIEW3D.view.stats.t;
+        if (t && typeof perfPartAdd === "function") {
+            perfPartAdd("v3prep", t.prep);
+            perfPartAdd("v3shadow", t.shadow);
+            perfPartAdd("v3scene", t.scene);
+            perfPartAdd("v3ink", t.ink);
+            perfPartAdd("v3comp", t.comp);
+        }
     }
     _v3iso.x = NaN;
 }
@@ -68368,7 +68438,10 @@ function view3dTop(a) { return VIEW3D.view.top(a); }
 function view3dOwnsFx(o, k) { return VIEW3D.showing && !!o && !!VIEW3D.view && typeof VIEW3D.view.owns === "function" && VIEW3D.view.owns(o, k); }
 const _V3BTN = { r: 17, y0: 80, y: 80, xs: [28, 70, 122, 164], acts: [() => view3dTurnBy(-1), () => view3dTurnBy(1), () => view3dZoomBy(-1), () => view3dZoomBy(1)], shown: false };
 function _v3panelUp() { return (typeof _lastPanelOpen !== "undefined" && _lastPanelOpen) || (typeof infoPanelOpen !== "undefined" && infoPanelOpen) || (typeof settingsPanelOpen !== "undefined" && settingsPanelOpen); }
-function _v3btnTop() { try {
+let _v3btnAt = -1, _v3btnV = 0;
+function _v3btnTop() { const at = typeof _perf !== "undefined" && _perf ? _perf.t0 : -1; if (at > 0 && at === _v3btnAt)
+    return _v3btnV; _v3btnAt = at; return (_v3btnV = _v3btnTop0()); }
+function _v3btnTop0() { try {
     if (document.body && document.body.classList.contains("deckgauge")) {
         const z = document.getElementById("zoneLine"), r = z && z.getBoundingClientRect();
         if (r && r.height > 0)

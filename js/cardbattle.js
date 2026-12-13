@@ -1769,6 +1769,15 @@ function _cbCamDir(L) {
 // everyone in the battle (its creatures still up, your squad still up, you): the 3D view keeps them in sight (view3d/gameview.js seeThrough)
 function cardBattleFighters() { if (_cb.phase === "off") return []; const out = _cb.foes.filter(_cbFoeOk).concat(_cbSquad()); if (typeof player !== "undefined" && player) out.push(player); return out; }
 // THE CAMERA, for the 3D view (view3d/gameview.js): null out of a battle; else how far in (k, eased), where it looks, how low, how turned, how near
+// the band's height and the canvas's width on the page, for the camera's aim (cardBattleCam): read once a refresh. The camera is asked some thirty times a frame (the view, the battle view, the
+// panels), and each read of the page's layout in the middle of a frame, after the battle screen was written, made the browser lay the page out again. A step with no picture, before the refresh's
+// drawn step, keeps the last drawn frame's (2026-12-13, measured: docs/VIEW-3D.md §9)
+const _cbCamM = { at: -1, band: 250, rw: 0 };
+function _cbCamBox() {
+    const at = typeof _perf !== "undefined" && _perf ? _perf.t0 : -1; if (at > 0 && at === _cbCamM.at) return _cbCamM; _cbCamM.at = at;
+    _cbCamM.band = _cbEls && _cbEls.band && _cbEls.band.getBoundingClientRect ? _cbEls.band.getBoundingClientRect().height : 250; const r = typeof canvas !== "undefined" && canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null; _cbCamM.rw = r && r.width ? r.width : 0;
+    return _cbCamM;
+}
 function cardBattleCam() {
     if (_cb.k <= 0.0001) return null;
     { const SC = typeof showcaseCam === "function" ? showcaseCam() : null; if (SC) return { k: _cbSmooth(_cb.k), x: SC.x, y: SC.y, pitch: SC.pitch, yaw: CARD_BATTLE.yaw, zoom: SC.zoom, dir: SC.dir, side: true }; }   // (THE CATALOG'S STAGE: on the two, turned and zoomed by the finger, js/showcase.js)
@@ -1777,8 +1786,8 @@ function cardBattleCam() {
     let x = _cb.cx, y = _cb.cy;
     if (L) {   // (the fight in the middle of the screen above the cards: the camera's aim moved towards it by half the band's height, on the floor)
         const dir = _cbCamDir(L), z = L.zoom || CARD_BATTLE.zoom;
-        const band = _cbEls && _cbEls.band && _cbEls.band.getBoundingClientRect ? _cbEls.band.getBoundingClientRect().height : 250, r = typeof canvas !== "undefined" && canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
-        const px = band / 2 * (r && r.width ? canvas.width / r.width : 1), t = px / ((typeof TILE_W !== "undefined" ? TILE_W : 60) * Math.SQRT2 * z * Math.sin(CARD_BATTLE.pitch * Math.PI / 180));
+        const m = _cbCamBox(), band = m.band, rw = m.rw;
+        const px = band / 2 * (rw ? canvas.width / rw : 1), t = px / ((typeof TILE_W !== "undefined" ? TILE_W : 60) * Math.SQRT2 * z * Math.sin(CARD_BATTLE.pitch * Math.PI / 180));
         if (Number.isFinite(t)) { x += Math.cos(dir) * t * CARD_BATTLE.raise; y += Math.sin(dir) * t * CARD_BATTLE.raise; }
     }
     let zoom = L && L.zoom ? L.zoom : CARD_BATTLE.zoom;
@@ -1789,6 +1798,13 @@ function cardBattleCam() {
 }
 // THE EDGES (js/game.js render, after the battle view's): the 3D picture's edges blurred (HIGH) and darkened, at the battle's strength. Built as the battle view builds its own (js/battleview.js:
 // a small copy scaled up, kept towards the edges by a ring), from the 3D view's canvas: drawn in the same frame the view drew it, so its picture is still there to copy.
+// THE EDGES ON THE GRAPHICS CARD (?edge=gl; the agent's, provisional, for the owner to try: docs/VIEW-3D.md §9, OPEN-QUESTIONS.md "The battle's soft edges"): the blurred copy of the 3D picture
+// below is made from the 3D view's canvas drawn into this 2D canvas, which makes the browser read the picture back from the graphics card every frame of a battle (the readout's "edge"). With
+// ?edge=gl the 3D view makes the same blurred copy itself and lays it on its own picture (view3d/core.js), and only the darkening is drawn here. The same look where nothing is drawn on this canvas
+// under it (on your turn nothing is); where something is (a fighter the view has no body for, an effect in 2D) it is now over the blur, not under it
+const CB_EDGE_GL = typeof location !== "undefined" && /[?&]edge=gl(&|$)/.test(location.search || "");
+// the strength the 3D view lays the edges on at this frame (0: none, or the page's own way below)
+function cardBattleEdgeGL() { return CB_EDGE_GL && _cb.k > 0.001 && !(typeof gfxLow !== "undefined" && gfxLow) && !(typeof _simGhost !== "undefined" && _simGhost) ? _cbSmooth(_cb.k) : 0; }
 function cardBattlePost() {
     if (_cb.k <= 0.001 || typeof ctx === "undefined" || typeof canvas === "undefined" || !canvas.width || typeof _bvCv !== "function" || typeof _bvRing !== "function") return;
     if (typeof _simGhost !== "undefined" && _simGhost) return;
@@ -1796,7 +1812,8 @@ function cardBattlePost() {
     const src = typeof document !== "undefined" && document.getElementById ? document.getElementById("view3dCanvas") : null;
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     const low = typeof gfxLow !== "undefined" && gfxLow;
-    if (!low && src && src.width) {
+    const onGL = CB_EDGE_GL && typeof VIEW3D !== "undefined" && VIEW3D.view && VIEW3D.view.stats && VIEW3D.view.stats.edge === true;   // (the 3D view laid them on this frame: above)
+    if (!low && src && src.width && !onGL) {
         const s1 = _bvCv("cbS1", Math.max(1, Math.ceil(W / 4)), Math.max(1, Math.ceil(H / 4))), s2 = _bvCv("cbS2", Math.max(1, Math.ceil(W / 14)), Math.max(1, Math.ceil(H / 14))), ed = _bvCv("cbEdge", W2, H2);
         const mask = _bvRing("cbMask", W2, H2, 0.28, 0.6, "rgba(0,0,0,0)", "rgba(0,0,0,1)");
         if (s1 && s2 && ed && mask) {
