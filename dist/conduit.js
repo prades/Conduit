@@ -28280,7 +28280,7 @@ function cardBattleCam(view) {
     return { k: _cbSmooth(_cb.k), x, y, pitch: pitch * Math.PI / 180, yaw: CARD_BATTLE.yaw, zoom, dir, side };
 }
 CARD_BATTLE.idleCam = { wait: 360, hold: 240, ease: 0.035, back: 0.18, pitch: 10, pair: 0.94, one: 0.86, max: 9, pairTurn: 15, oneTurn: 20, swing: 60 };
-CARD_BATTLE.fit = { fill: 0.94, max: 2.6, ease: 0.12 };
+CARD_BATTLE.fit = { fill: 0.94, max: 2.6, ease: 0.12, dead: [0.02, 0.005], rest: [0.002, 0.0005] };
 let _cbTouchAt = 0;
 if (typeof window !== "undefined" && window.addEventListener)
     for (const n of ["pointerdown", "pointermove", "wheel", "keydown", "touchstart"])
@@ -28450,8 +28450,8 @@ function _cbFitTick() {
         const still = J && _cb.fitJ && J.every((v, i) => Math.abs(v - _cb.fitJ[i]) < 1e-4);
         _cb.fitJ = J;
         if (still) {
-            const A = _cbAimAt(cardBattleFighters(), CARD_BATTLE.fit.fill, CARD_BATTLE.fit.max);
-            if (A)
+            const A = _cbAimAt(cardBattleFighters(), CARD_BATTLE.fit.fill, CARD_BATTLE.fit.max), F = _cb.fit, D = CARD_BATTLE.fit.dead;
+            if (A && (!F || Math.abs(A[0] - F[0]) > D[0] || Math.abs(A[1] - F[1]) > D[0] || Math.abs(A[2] - F[2]) > D[1] * F[2]))
                 _cb.fit = A;
         }
     }
@@ -28460,9 +28460,14 @@ function _cbFitTick() {
     if (_cb.fit) {
         if (!_cb.fitNow)
             _cb.fitNow = cl ? [cl[0], cl[1], cl[2]] : _cb.fit.slice();
-        const e = CARD_BATTLE.fit.ease;
+        const e = CARD_BATTLE.fit.ease, N = _cb.fitNow, F = _cb.fit, R = CARD_BATTLE.fit.rest;
         for (let i = 0; i < 3; i++)
-            _cb.fitNow[i] += (_cb.fit[i] - _cb.fitNow[i]) * e;
+            N[i] += (F[i] - N[i]) * e;
+        if (Math.abs(F[0] - N[0]) < R[0] && Math.abs(F[1] - N[1]) < R[0] && Math.abs(F[2] - N[2]) < R[1] * F[2]) {
+            N[0] = F[0];
+            N[1] = F[1];
+            N[2] = F[2];
+        }
     }
 }
 const CB_EDGE_GL = typeof EDGE_GL_ON !== "undefined" && EDGE_GL_ON === true;

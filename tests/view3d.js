@@ -359,6 +359,8 @@ const SIGHT = realPage('dev&tutorial=skip&engine=3d&battles=cards&instinct&hexfl
   put(c0[0], c0[1]); var Rb = circuitRobots().find(function (q) { return q.id === 'carrier_fire'; }), st = cardHexStand(Rb.x - 1.5, Rb.y + 0.5, 1.5) || [Rb.x - 1.5, Rb.y]; put(st[0], st[1]); circuitChallenge(Rb.id, true);
   for (var j = 0; j < 6000 && !(cardBattleActive() && _cb.turn && _cb.turn.who === 'you' && !_cb.playing && _cb.k >= 1); j++) _simStep(false);
   step(2); var si = V.stageInfo(), mg = 0; V.core.scene.traverse(function (o) { if (o.userData && o.userData.stageSet) o.traverse(function (q) { if (q.isMesh && q.userData.merged) mg++; }); });
+  /* (the battle's camera first comes to rest, its fit eased in: build 2026-11-17ku, js/cardbattle.js _cbFitTick; while it eases the camera moves, and the lines are cast again rightly) */
+  V.dry(true); for (var w2 = 0; w2 < 300 && !(_cb.fit && _cb.fitNow && _cb.fit.every(function (v, i) { return v === _cb.fitNow[i]; })); w2++) render(); V.dry(false); step(1);
   var s0 = V.seeDebug().same; V.dry(true); for (var k2 = 0; k2 < 40; k2++) render(); V.dry(false); step(1); var sd = V.seeDebug();
   out.stage = { room: facilityRoomIdAt(player.x, player.y), pieces: si.pieces, shown: si.shown, broke: si.broke, merged: mg, draws: V.stats.draws, missed: V.cullMissed().missed, out: V.cullInfo().out, same: sd.same - s0, seeBroke: sd.broke };`));
 if (SIGHT === null) console.log('  (no Chromium here: skipped)');
