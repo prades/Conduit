@@ -534,5 +534,5 @@ Settings → PERFORMANCE: ON, then the same two places. Walking: *3D* and its *i
 ### 9.7 Tests
 
 - `tests/perf.js` (in the sandbox): the readout's ten parts; a stand-in view's five parts carried into it; a step with no picture adds nothing; the four lines said, each fitting the box.
-- `tests/view3d.js` (real browser, the ON page): a drawn frame's five parts and the readout's lines; the world's merged meshes frozen with their matrices right; the ink line's pass with every matrix already up to date (bringing them up to date again changes none) and `autoUpdate` back on after; the light map the game's light, tile by tile, back from the Armory.
+- `tests/view3d.js` (real browser, the ON page): a drawn frame's five parts and the readout's lines; the world's merged meshes frozen with their matrices right; the ink line's pass with every matrix already up to date (bringing them up to date again changes none) and `autoUpdate` back on after; the light map, back from the Armory, worked out afresh changes no texel.
 - `tests/view3ddry.js`, `tests/ghost.js` (the layout reads kept for a refresh are drawing state: allow-listed).
