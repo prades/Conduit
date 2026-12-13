@@ -99,6 +99,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const ant = __ant(c[0] - 1.2, c[1]), ant2 = __ant(c[0] - 1.0, c[1] + 1.4); const o = { chose: cardBattleChoose(ant) }; o.round = __yourRound();
         const t = hazardTarget(s), acid = hazardTarget(__flask('hazard_c1'));
         o.flasks = cardBattleFlasks().map(x => x.solid.id).sort(); o.mage = cardBattleFlask(mage, t); o.brawler = cardBattleFlask(brawler, t); o.acid = cardBattleFlask(mage, acid); o.you = cardBattleFlask(player, t);
+        { const q = cardHexStand(c[0] + 3, c[1], 1.2) || [c[0] + 3, c[1]]; mage.x = q[0]; mage.y = q[1]; _cb.slots.set(mage, { x: q[0], y: q[1] }); }   /* (the Mage on a hex three tiles from the flask: since 2026-12-13 the flask stands a row south, on the arena's bowl's floor, and the line-up put it a little farther) */
         o.preview = cardBattlePreview(mage, 'basic', null, t); o.previewB = cardBattlePreview(brawler, 'basic', null, t);
         _cbEls && (_cbEls.popF = mage); o.aura = _caList({ kind: 'basic', id: null }).filter(u => u.isHazardTarget).map(u => u.solid.id).sort();
         o.wrongCard = cardBattlePlay(brawler, 'basic', null, t);

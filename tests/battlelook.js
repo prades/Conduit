@@ -58,12 +58,7 @@ window.addEventListener('load', function(){ setTimeout(function(){
     out.faces = Object.keys(BV_FACES).filter(function(k){ return !document.fonts.check(battleFace(k, 20)); });
     var foeHit = floatingTexts.length; applyDamage(ant, 20, player, null, false, false, { type: 'crushing', player: true }); var nt = floatingTexts[floatingTexts.length - 1];
     step(BATTLE_VIEW.num.glide + 2); var ln = _bvDraw.land.get(nt); out.landed = !!(ln && ln.main); out.numErrs = window.__errs.length;
-    // THE TRUCK BEHIND THE FIGHT (build 2026-11-11r; build 2026-11-11l had it flat in any fight): beside it with everyone in front of it, it is itself; made to fade (as if it hid someone), the same frame's zoom shows it see-through, and it comes back
-    var T = _fp.F.solids.find(function(s){ return s.kind === 'semi_truck'; }); player.x = player.targetX = player.visualX = T.bb[2] + 3; player.y = player.targetY = player.visualY = (T.bb[1] + T.bb[3]) / 2; player.fpPath = null;
-    ant.x = player.x + 2; ant.y = player.y; ant.currentTarget = player; step(BATTLE_VIEW.easeIn + BATTLE_VIEW.fade + 6);
-    var tc = _bvScr(T.bb[0] + 1.5, (T.bb[1] + T.bb[3]) / 2, 40), lumBox = function(){ var d = ctx.getImageData(Math.round(tc[0]) - 40, Math.round(tc[1]) - 40, 80, 80).data, s2 = 0; for (var i = 0; i < d.length; i += 4) s2 += (d[i] + d[i + 1] + d[i + 2]) / 3; return Math.round(s2 / (d.length / 4)); };
-    out.truckSolid = lumBox(); out.truckHides = _bvDraw.hideIds.has(T.id); var keepH = battleHides; battleHides = function(it){ return !!it && it.fp === 'prop' && it.id === T.id; }; step(BATTLE_VIEW.fade + 4); out.truckGhost = lumBox();
-    battleHides = keepH; step(BATTLE_VIEW.fade + 4); out.truckBack = lumBox(); out.truckOn = battleViewOn();
+    // (THE TRUCK BEHIND THE FIGHT, see-through in the zoom: retired 2026-12-13 with the truck, below)
   } catch (err) { out.err = String(err && err.stack || err); }
   out.errs = window.__errs.slice(0, 3);
   var pre = document.createElement('pre'); pre.id = '__bv'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
@@ -282,26 +277,7 @@ function realPage() {
         same(r.stops[0], r.stops[1], 'a shot through it in the fight'); ok(r.stops[0] !== 'through', 'the shot went through'); same(r.hides, false, 'faded out of a fight');
     });
 
-    check('a big object fades whole (build 2026-11-11i): one of its tiles hiding a fighter fades every tile of it, stepped once a frame; its outline goes round it, not between its tiles; an inner tile has the nearest floor under it', () => {
-        const r = J(`(function(){ __calm(); __mid(); const o = {}, S = _fp.items.filter(i => i.fp === 'prop' && i.kind === 'semi_truck'), id = S.length && S[0].id; o.n = S.length; o.oneId = S.every(i => i.id === id);
-            if (!S.length) return o; const xs = S.map(i => i.x), ys = S.map(i => i.y), x0 = Math.min(...xs), y0 = Math.min(...ys), x1 = Math.max(...xs), y1 = Math.max(...ys);
-            __put(x1 + 3, y0 + 1); const foe = __foe(0, 0); foe.x = x1 - 0.5; foe.y = y0 - 1.5; __on(); frame++;   // (behind its front tile, near you)
-            const front = S.find(i => i.x === x1 && i.y === y0), box = _bvUnitBox(foe.x, foe.y); for (const i of S) _bvDraw.rects.set(i, { at: frame, r: i === front ? box.slice() : [-9e3, -9e3, -8.9e3, -8.9e3] });
-            const list = S.slice(); battleViewDecals(list); o.hides = _bvDraw.hideIds.has(id);
-            const keep = _fpDrawProp, alphas = []; _fpDrawProp = () => alphas.push(+ctx.globalAlpha.toFixed(3)); ctx.globalAlpha = 1;
-            try { for (const i of S) drawFacilityItem(i); } finally { _fpDrawProp = keep; } o.alphas = [...new Set(alphas)]; o.drawn = alphas.length; o.fade = +battleFadeOf(front).toFixed(4);
-            const stamps = list.filter(i => i.fp === 'bvdecal' && i.depth < BV_DECAL0); let edges = 0; const keepM = ctx.moveTo, keepO = _fpDrawOps, keys = []; ctx.moveTo = () => edges++; _fpDrawOps = (ops, cx, cy, k) => keys.push(k);
-            try { for (const st of stamps) st.draw(); } finally { ctx.moveTo = keepM; _fpDrawOps = keepO; }
-            const set = new Set(S.map(i => i.x + ',' + i.y)); o.perimeter = S.reduce((n, i) => n + [[i.x, i.y - 1], [i.x + 1, i.y], [i.x, i.y + 1], [i.x - 1, i.y]].filter(q => !set.has(q[0] + ',' + q[1])).length, 0);
-            o.edges = edges - stamps.length; o.stamps = stamps.length; o.floors = keys.length; o.ownFloor = keys.some(k => set.has(k));
-            const inner = S.find(i => i.x > x0 && i.x < x1 && i.y > y0 && i.y < y1), k = inner ? _bvFloorKey(inner.x, inner.y) : null, kx = k ? k.split(',').map(Number) : null;
-            o.inner = !!k && !set.has(k) && Math.max(Math.abs(kx[0] - inner.x), Math.abs(kx[1] - inner.y)) <= 6;
-            for (const i of S) _bvDraw.rects.delete(i); _bvDraw.fade.delete(id); __calm(); __off(); __mid(); return o; })()`);
-        ok(r.n > 4 && r.oneId, 'the semi truck is not one object of many tiles: ' + JSON.stringify(r)); same(r.hides, true, 'one tile over a fighter does not count');
-        same(r.drawn, r.n, 'not every tile was drawn once'); same(r.alphas.length, 1, 'its tiles at different strengths: ' + r.alphas); ok(r.alphas[0] < 1, 'not fading');
-        same(r.fade, +(1 / J('BATTLE_VIEW.fade')).toFixed(4), 'the fade stepped more than once in a frame'); same(r.stamps, r.n, 'a tile without its floor'); same(r.floors, r.n, 'a tile without a floor');
-        same(r.ownFloor, false, 'a floor taken from under the object itself'); same(r.edges, r.perimeter, 'the outline is not round it (edges drawn, the edges round it)'); same(r.inner, true, 'an inner tile has no floor near');
-    });
+    // (Retired 2026-12-13: "a big object fades whole (build 2026-11-11i)...": the arena's truck, the big object of many tiles these were tried on, went on 2026-12-13 (the owner: "no truck"), and no other big object on the floor is a plain rectangle of tiles; the 2D game's real-time fights are the capsule's since 2026-12-12, so the checks were retired, not moved.)
     check('what is noted of an object\'s picture as it is drawn (js/propsprites.js _psBlit): the whole sprite for a one-tile object, its own column for a tile of a big one; nothing out of the view', () => {
         const r = J(`(function(){ const keep = { i: _psImg, c: _psCell, s: _psSlice }, o = {}; _psImg = () => ({}); _psCell = () => ({ x: 0, y: 0, w: 100, h: 200, ax: 50, ay: 180 }); _psSlice = () => ({ cv: { width: 30, height: 150 }, dx: -15, dy: -140 });
             const A = { fp: 'prop', x: 30, y: 45 }, B = { fp: 'prop', x: 31, y: 45 };
@@ -386,30 +362,8 @@ function realPage() {
     });
 
     group('IN FRONT OF THE FIGHT (build 2026-11-11r; build 2026-11-11l had the big objects and the walls flat in any fight): an object or a wall piece fades only while it stands in front of someone in the fight');
-    check('an object, big or small, fades only while it stands in front of someone in the fight: the truck, both tanks and a barrel hiding nobody stay themselves; the truck with a tile over the player, nearer the camera, fades whole; out of a fight, never', () => {
-        const r = J(`(function(){ __calm(); __mid(); __on(); frame++; const truck = _fp.items.filter(i => i.fp === 'prop' && i.kind === 'semi_truck'), tanks = _fp.items.filter(i => i.fp === 'prop' && i.kind === 'liquid_reserve' && !i.spriteOnly),
-                small = _fp.items.find(i => i.fp === 'prop' && i.kind === 'barrel'); for (const i of [...truck, ...tanks, small]) _bvDraw.rects.set(i, { at: frame, r: [-9e3, -9e3, -8.9e3, -8.9e3] });
-            battleViewDecals([...truck, ...tanks, small]); const o = { none: [...new Set([...truck, ...tanks].map(i => i.id))].map(id => _bvDraw.hideIds.has(id)), small: _bvDraw.hideIds.has(small.id), kinds: [truck.length, tanks.length] };
-            const front = truck.slice().sort((a, b) => b.x + b.y - a.x - a.y)[0], px = player.visualX, py = player.visualY; player.visualX = front.x - 1; player.visualY = front.y - 1;
-            const bx = _bvUnitBox(player.visualX, player.visualY); _bvDraw.rects.set(front, { at: frame, r: bx.slice() }); frame++; battleViewDecals(truck.slice()); o.front = _bvDraw.hideIds.has(front.id);
-            player.visualX = px; player.visualY = py; __off(); frame++; battleViewDecals(truck.slice()); o.off = battleViewOn() && _bvDraw.hideIds.has(front.id);
-            for (const i of [...truck, ...tanks, small]) _bvDraw.rects.delete(i); _bvDraw.fade = new Map(); return o; })()`);
-        ok(r.kinds[0] > 4 && r.kinds[1] > 4, 'no truck or tanks in the arena: ' + r.kinds); same(r.none.join(), 'false,false,false', 'the truck and both tanks, hiding nobody'); same(r.small, false, 'a barrel that hides nobody');
-        same(r.front, true, 'the truck in front of the player'); same(r.off, false, 'out of a fight');
-    });
-    check('a big object\'s ghost is its whole picture, drawn once a frame by its farthest tile, unclipped, at the ghost\'s strength (each tile\'s column of it overlapping the next stacked it back up to nearly solid); out of a fight, tile by tile as ever', () => {
-        const r = J(`(function(){ __calm(); __mid(); const truck = _fp.items.filter(i => i.fp === 'prop' && i.kind === 'semi_truck').sort((a, b) => a.x + a.y - b.x - b.y), id = truck[0].id, keep = { i: _psImg, c: _psCell, s: _psSlice, b: _psBlit }, calls = [];
-            _psImg = () => ({}); _psCell = () => ({ x: 0, y: 0, w: 100, h: 200, ax: 50, ay: 180 }); _psSlice = () => ({ cv: { width: 30, height: 150 }, dx: -15, dy: -140 });
-            _psBlit = function (fam, name, x, y, clip) { calls.push([fam, clip ? 'clip' : 'whole', +ctx.globalAlpha.toFixed(2)]); return [0, 0, { w: 100, h: 200, ax: 50, ay: 180 }]; };
-            const o = {}; ctx.globalAlpha = 1;
-            try { __on(); frame++; _bvDraw.fade.set(id, { f: 1, at: frame }); battleViewDecals(truck.slice()); for (const it of truck) drawFacilityItem(it); o.on = calls.splice(0);
-                frame++; battleViewDecals(truck.slice()); for (const it of truck) drawFacilityItem(it); o.next = calls.splice(0).length;
-                __off(); _bvDraw.fade = new Map(); frame++; for (const it of truck) drawFacilityItem(it); o.off = calls.splice(0); }
-            finally { _psImg = keep.i; _psCell = keep.c; _psSlice = keep.s; _psBlit = keep.b; _bvDraw.fade = new Map(); __off(); }
-            o.n = truck.length; o.offClip = o.off.every(c => c[1] === 'clip' && c[2] === 1); o.off = o.off.length; return o; })()`);
-        same(JSON.stringify(r.on), JSON.stringify([['truck', 'whole', J('BATTLE_VIEW.ghost')]]), 'in a fight (its pictures drawn: family, clipped or whole, how strong)'); same(r.next, 1, 'drawn more than once in the next frame');
-        same(r.off, r.n, 'out of a fight, one column a tile'); same(r.offClip, true, 'out of a fight, its columns at full strength');
-    });
+    // (Retired 2026-12-13: "an object, big or small, fades only while it stands in front of someon...": the arena's truck, the big object of many tiles these were tried on, went on 2026-12-13 (the owner: "no truck"), and no other big object on the floor is a plain rectangle of tiles; the 2D game's real-time fights are the capsule's since 2026-12-12, so the checks were retired, not moved.)
+    // (Retired 2026-12-13: "a big object's ghost is its whole picture...": the arena's truck, the big object of many tiles these were tried on, went on 2026-12-13 (the owner: "no truck"), and no other big object on the floor is a plain rectangle of tiles; the 2D game's real-time fights are the capsule's since 2026-12-12, so the checks were retired, not moved.)
     check('a wall piece goes faint (the ghost\'s strength) only while it stands in front of someone in the fight, and comes back when they are in front of it, over the fade\'s frames; out of a fight as ever; a wall still stops a shot', () => {
         const r = J(`(function(){ __calm(); __mid(); const W = _fp.items.find(i => i.fp === 'wall' && i.kind !== 'rock' && i.kind !== 'open' && i.kind !== 'glass' && i.a && i.b && !i.support && !i.scaffold), seen = [];
             const keep = _fpDrawWall, px = player.x, py = player.y; _fpDrawWall = it => seen.push(+ctx.globalAlpha.toFixed(2)); ctx.globalAlpha = 1;
@@ -445,7 +399,7 @@ function realPage() {
     group('THE REAL PAGE (game.html in Chromium)');
     const real = realPage();
     if (real === null) console.log('  (no Chromium on this machine: the real page is not checked)');
-    else check('the copy puts a point where bvZoomPt says; the edges darker than the middle (LOW: darkened only; HIGH: blurred and darkened); a fight in the arena turns the view on and is drawn with no errors; the seven faces load; a hit\'s number lands on its bar; the truck beside a fight is see-through', () => {
+    else check('the copy puts a point where bvZoomPt says; the edges darker than the middle (LOW: darkened only; HIGH: blurred and darkened); a fight in the arena turns the view on and is drawn with no errors; the seven faces load; a hit\'s number lands on its bar (the truck beside a fight, see-through, retired 2026-12-13)', () => {
         ok(real, 'the page did not report'); ok(!real.err, 'it threw: ' + real.err); same((real.errs || []).length, 0, 'errors on the page: ' + JSON.stringify(real.errs));
         ok(real.low.dot > 230 && real.high.dot > 230, 'the dot is not where bvZoomPt puts it: ' + JSON.stringify([real.low.dot, real.high.dot]));
         ok(Math.abs(real.low.was - 128) < 12, 'the picture was not zoomed (the dot still where it was): ' + real.low.was);
@@ -454,7 +408,7 @@ function realPage() {
         same(real.low.blur, false, 'LOW made the blur'); same(real.high.blur, true, 'HIGH made no blur');
         same(real.on, true, 'the view is not on in the fight'); same(real.z, 1.25, 'the zoom'); same(real.still, true, 'the view went out'); ok(real.fighters >= 1, 'no fighter');
         same((real.faces || ['?']).join(), '', 'faces that did not load'); same(real.landed, true, 'a hit\'s number did not land on its bar');
-        same(real.truckOn, true, 'the view went out beside the truck'); same(real.truckHides, false, 'the truck faded with everyone in front of it'); ok(real.truckGhost <= real.truckSolid * 0.85, 'made to fade, the truck is not see-through (its middle\'s brightness, faded and itself): ' + JSON.stringify([real.truckGhost, real.truckSolid])); ok(Math.abs(real.truckBack - real.truckSolid) <= 3, 'it did not come back: ' + JSON.stringify([real.truckBack, real.truckSolid]));
+        // (the truck beside a fight, see-through: retired 2026-12-13, the arena's truck, the big object of many tiles these were tried on, went on 2026-12-13 (the owner: "no truck"), and no other big object on the floor is a plain rectangle of tiles; the 2D game's real-time fights are the capsule's since 2026-12-12, so the checks were retired, not moved)
     });
 
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');
