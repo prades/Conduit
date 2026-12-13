@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-13
 
-### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over `2026-11-17kq`) · LOW WITHOUT SHADOWS; WHAT IS OUT OF SIGHT NOT WALKED
+### Build `2026-11-17kt` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17kq`) · LOW WITHOUT SHADOWS; WHAT IS OUT OF SIGHT NOT WALKED
 - **The ask** (the owner's answers, 2026-12-13, to `VIEW-3D.md` §9's questions): GRAPHICS: LOW **"Shadows off"**; the world walked whole every frame **"Yes, do it next"**. The faster blur ("Yes, faster blur") was then replaced by **"No blur on the stage"**, which another session's build (`claude/friendly-thompson-w581x0`, `2026-11-17kr`) does: nothing of the edges is changed here.
 - **LOW draws no shadows** (`view3d/gameview.js` `gfxLow`, `view3d/core.js` `draw`, `js/view3d.js` `view3dDraw`): the shadow map and the key light's casting off, switched the frame LOW or HIGH is chosen, no reload; HIGH as before. A toggle makes three compile the view's materials again once.
 - **Out of sight, not walked** (`view3d/gameview.js` OUT OF SIGHT): the 2,445 empty groups merging left taken out; the world cut into 1,257 pieces, each with its box grown 2.5 tiles (the agent's, *provisional*) and the way its shadow falls; every frame a piece out of the camera's sight is neither drawn nor walked by three. Not with `?cam=low`; `?cull=0` turns it off.
