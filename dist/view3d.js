@@ -45343,6 +45343,7 @@ const GAMEVIEW = (function () {
     const q = String((typeof location !== 'undefined' && location.search) || ''), arg = (k, d) => { const m = new RegExp('[?&]' + k + '=([\\d.]+)').exec(q); return m ? parseFloat(m[1]) : d; };
     const state = { ink: arg('ink', 1) !== 0, shadows: arg('shadows', 1) !== 0, sharp: Math.max(1, Math.min(2, arg('sharp', 1))) };
     const SHADOWS = state.shadows;
+    let lowWas = null;
     const CORE = view3dCore({ canvas, state, map, dK: 0.008 }), { scene, ctx: look, tagInk, mergeRigid, antBody } = CORE;
     const world = CORE.buildWorld(map.lab, { live: true });
     const LOW = GM.camLow ? view3dLowCam() : null;
@@ -46351,7 +46352,7 @@ const GAMEVIEW = (function () {
     }
     const OWN = new Set(['wall', 'door', 'prop', 'fixture', 'wdecor', 'fill', 'pillar', 'rigpad', 'tank', 'stair', 'rockbend']);
     const WDECOR = BUILT_WALL_DECOR;
-    const CULL = { on: !LOW && arg('cull', 1) !== 0, margin: 2.5, units: [], out: 0, fr: new T.Frustum(), pm: new T.Matrix4(), dropped: 0 };
+    const CULL = { on: !LOW && arg('cull', 1) !== 0, margin: 2.5, units: [], out: 0, fr: new T.Frustum(), pm: new T.Matrix4(), dropped: 0, keys: {} };
     (function cullPrep() {
         const named = new Set(), seen = new Set(), look = (v, d) => {
             if (!v || typeof v !== 'object' || seen.has(v) || d > 5)
@@ -46382,6 +46383,9 @@ const GAMEVIEW = (function () {
             drop(c); if (o !== world.g && !o.children.length && (o.type === 'Group' || o.type === 'Object3D') && !named.has(o) && o.parent) {
             o.parent.remove(o);
             CULL.dropped++;
+            const k = o.userData.inkKey;
+            if (k)
+                CULL.keys[k] = (CULL.keys[k] || 0) + 1;
         } };
         drop(world.g);
         if (!CULL.on)
@@ -46749,7 +46753,8 @@ const GAMEVIEW = (function () {
         owns(o, k) { return ATT.owns(o, k); },
         covers(id) { return !!world.rooms[id]; },
         edge(k) { CORE.edge(k); },
-        gfxLow(on) { state.shadows = SHADOWS && !on; },
+        gfxLow(on) { on = !!on; if (on === lowWas)
+            return; lowWas = on; state.shadows = SHADOWS && !on; },
         show(on) { canvas.style.display = on ? 'block' : 'none'; if (on) {
             snap = true;
             fitAt = -1e9;
@@ -46804,7 +46809,7 @@ const GAMEVIEW = (function () {
             o[k] = p.states[k].visible; return o; },
         seeingThrough() { return faded.size + cut.size; },
         cullSet(on) { CULL.on = !LOW && !!on && CULL.units.length > 0; return CULL.on; },
-        cullInfo() { return { on: CULL.on, units: CULL.units.length, out: CULL.out, dropped: CULL.dropped, margin: CULL.margin }; },
+        cullInfo() { return { on: CULL.on, units: CULL.units.length, out: CULL.out, dropped: CULL.dropped, keys: CULL.keys, margin: CULL.margin }; },
         cullMissed() {
             const fr = new T.Frustum(), pm = new T.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse), b = new T.Box3(), im = new T.Matrix4();
             fr.setFromProjectionMatrix(pm);

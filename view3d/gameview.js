@@ -25,7 +25,7 @@ const GAMEVIEW = (function () {
   const GM = VIEW3D_GAME, game = opts.game, canvas = opts.canvas, TAU = Math.PI * 2, K = cellKey, JOBS = VIEW3D_JOBS;
   const q = String((typeof location !== 'undefined' && location.search) || ''), arg = (k, d) => { const m = new RegExp('[?&]' + k + '=([\\d.]+)').exec(q); return m ? parseFloat(m[1]) : d; };
   const state = { ink: arg('ink', 1) !== 0, shadows: arg('shadows', 1) !== 0, sharp: Math.max(1, Math.min(2, arg('sharp', 1))) };   // (?ink=0 ?shadows=0 ?sharp=1.5, as the test page; the game's own canvas is drawn at one pixel a point)
-  const SHADOWS = state.shadows;   // (?shadows=0 as the address asks; GRAPHICS: LOW takes them away too, gfxLow below)
+  const SHADOWS = state.shadows; let lowWas = null;   // (?shadows=0 as the address asks; GRAPHICS: LOW takes them away too, gfxLow below)
   const CORE = view3dCore({ canvas, state, map, dK: 0.008 }), { scene, ctx: look, tagInk, mergeRigid, antBody } = CORE;
   const world = CORE.buildWorld(map.lab, { live: true });
   // THE LOW CAMERA (view3d/lowcam.js; docs/VIEW-3D.md §8; the owner, 2026-11-23: "B"): with its switch (?cam=low), the camera is a perspective one behind and above the player and the ground bends
@@ -380,12 +380,12 @@ const GAMEVIEW = (function () {
   // grown by CULL.margin tiles all round and stretched the way its shadow falls, is out of the camera's sight is neither drawn nor walked (its own `visible` is kept as it was set: a piece
   // is drawn only when both say so). Not with the low camera (?cam=low: its world bends, and it already leaves far rooms out). ?cull=0 turns it off, for comparing. First, the empty groups
   // merging left behind (2,341: a thing's holder whose meshes went into its room's) are taken out, unless the world's records name them.
-  const CULL = { on: !LOW && arg('cull', 1) !== 0, margin: 2.5, units: [], out: 0, fr: new T.Frustum(), pm: new T.Matrix4(), dropped: 0 };
+  const CULL = { on: !LOW && arg('cull', 1) !== 0, margin: 2.5, units: [], out: 0, fr: new T.Frustum(), pm: new T.Matrix4(), dropped: 0, keys: {} };   // (keys: how many of those taken out stood for each kind of solid, inkKey: the tests count the stairs by them)
   (function cullPrep() {
     const named = new Set(), seen = new Set(), look = (v, d) => { if (!v || typeof v !== 'object' || seen.has(v) || d > 5) return; seen.add(v); if (v.isObject3D) { named.add(v); return; }
       if (v instanceof Map) { for (const x of v.values()) look(x, d + 1); return; } if (Array.isArray(v)) { for (const x of v) look(x, d + 1); return; } if (Object.getPrototypeOf(v) === Object.prototype) for (const k of Object.keys(v)) look(v[k], d + 1); };
     for (const k of Object.keys(world)) if (k !== 'g') look(world[k], 0);
-    const drop = o => { for (const c of o.children.slice()) drop(c); if (o !== world.g && !o.children.length && (o.type === 'Group' || o.type === 'Object3D') && !named.has(o) && o.parent) { o.parent.remove(o); CULL.dropped++; } };
+    const drop = o => { for (const c of o.children.slice()) drop(c); if (o !== world.g && !o.children.length && (o.type === 'Group' || o.type === 'Object3D') && !named.has(o) && o.parent) { o.parent.remove(o); CULL.dropped++; const k = o.userData.inkKey; if (k) CULL.keys[k] = (CULL.keys[k] || 0) + 1; } };
     drop(world.g);
     if (!CULL.on) return;
     // a piece's box in the world (an instanced set's every tile), then grown: the margin all round, its shadow's reach (the key light, view3d/core.js aimLight, comes from (8, 14, 3): a thing's
@@ -495,7 +495,7 @@ const GAMEVIEW = (function () {
     covers(id) { return !!world.rooms[id]; },
     edge(k) { CORE.edge(k); },
     // GRAPHICS: LOW (js/config.js gfxLow; the owner, 2026-12-13: "Shadows off"): no shadows drawn, the shadow map and the light's casting off (view3d/core.js draw), switched the frame it is chosen; HIGH as ever
-    gfxLow(on) { state.shadows = SHADOWS && !on; },   // (a card battle's edges on the graphics card at that strength, the next frame drawn (?edge=gl): view3d/core.js; stats.edge says the frame drawn had them)
+    gfxLow(on) { on = !!on; if (on === lowWas) return; lowWas = on; state.shadows = SHADOWS && !on; },   // (only as it changes: a test's own state.shadows = false stands till then)   // (a card battle's edges on the graphics card at that strength, the next frame drawn (?edge=gl): view3d/core.js; stats.edge says the frame drawn had them)
     show(on) { canvas.style.display = on ? 'block' : 'none'; if (on) { snap = true; fitAt = -1e9; } },
     fieldKinds: FIELDS.kinds,   // (the fields this view draws in a battle: js/cardults.js keeps the faint squares for the rest)
     swinging() { return turning() || battling() || (!LOW && !!GM.focusCam); },   // (THE FOLLOWER'S CLOSE-UP with the game's own camera too: the 2D is laid out round you, js/view3d.js)   // (swinging round to a quarter turn, or swiped off one: js/view3d.js view3dSwinging)
@@ -522,7 +522,7 @@ const GAMEVIEW = (function () {
     props(id) { const p = world.props && world.props[id]; if (!p || !p.states) return null; const o = {}; for (const k of Object.keys(p.states)) o[k] = p.states[k].visible; return o; },   // (which of a prop's states is shown: for the tests)
     seeingThrough() { return faded.size + cut.size; },
     cullSet(on) { CULL.on = !LOW && !!on && CULL.units.length > 0; return CULL.on; },   // (for the tests: the culling off and on, to compare the picture)
-    cullInfo() { return { on: CULL.on, units: CULL.units.length, out: CULL.out, dropped: CULL.dropped, margin: CULL.margin }; },   // (OUT OF SIGHT: for the tests and the agent's measures)
+    cullInfo() { return { on: CULL.on, units: CULL.units.length, out: CULL.out, dropped: CULL.dropped, keys: CULL.keys, margin: CULL.margin }; },   // (OUT OF SIGHT: for the tests and the agent's measures)
     // for the tests: is any mesh of the world whose box the camera, as the last frame placed it, sees left out by the culling? (none may be)
     cullMissed() { const fr = new T.Frustum(), pm = new T.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse), b = new T.Box3(), im = new T.Matrix4(); fr.setFromProjectionMatrix(pm); let missed = 0, seen = 0;
       for (const u of CULL.units) { if (!u.out) continue; u.o.traverse(o => { const g = o.geometry; if (!o.isMesh || !g || !g.boundingBox) return; for (let q = o; q; q = q.parent) { if (q === u.o) break; if (!q.visible) return; } if (!u.own) return;
