@@ -96,3 +96,9 @@ Made as in §4, with the same tools extended (`node design/hq/shots.js r2`, the 
 
 - **Known limits of the pictures:** the 3D view has no ceiling and its walls are 1.66 tiles tall, so the double height reads from the atrium wall and the tall pieces, and the low shots show the view's dark backdrop above them. A tall piece on the south or east side would hide the room in the iso view, so the tall pieces stand on the north and west sides. The statues are the forms' own models scaled up; a wide form is limited by its width, so it stands less tall than asked.
 - **For the owner to choose:** gallery A or B, or a mix (for example the giant statue at the west end and the card wall and champions along the sides); the plaza A or B, or a mix (for example A's avenue and monument with B's water wall and raised building); which follower the giant statue and the monument are, and in bronze or their own colours (both shown); how tall (the statue 4.8 tiles, the monument 5.6, the glass front 7.2 to 8.6); what the big screens and the card wall show; whether the champions are the trophies (§3); the plaza's doors, still open (§3).
+
+## 8. The owner on round 2 (2026-12-13, question boxes)
+- **The Main Hallway: "Fens shui"** (feng shui). Asked which parts matter: **"Calm, open flow", "Nature inside", "The five elements"** (not chosen: balance and symmetry).
+- **The displays: "Fewer, calmer"**: one or two meaningful pieces; mostly calm space, plants and water. (Superseded: round 2's larger-displays takes, 1A and 1B.)
+- **The reach: "The whole HQ"**: the hallway, the floor's other areas and the plaza all follow feng shui.
+- **Not answered:** the plaza's round-2 layouts (2A, 2B) and the statues' material (bronze or their own colours). The owner's earlier wish for the plaza stands: "Taller features, I should feel small".
