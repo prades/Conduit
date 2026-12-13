@@ -69031,6 +69031,8 @@ function view3dDraw(tiles) {
     if (!VIEW3D.showing)
         return;
     try {
+        if (typeof VIEW3D.view.gfxLow === "function")
+            VIEW3D.view.gfxLow(typeof gfxLow !== "undefined" && !!gfxLow);
         if (typeof VIEW3D.view.edge === "function")
             VIEW3D.view.edge(typeof cardBattleEdgeGL === "function" ? cardBattleEdgeGL() : 0);
         VIEW3D.view.draw(g => _view3dFloorMarks(g, tiles || visibleTilesForDraw()));
