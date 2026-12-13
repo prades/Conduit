@@ -166,10 +166,14 @@
   function lamp() { const g = G(); g.add(at(CY(0.09, 0.11, 0.06, C.graphite, 10), 0, 0.03, 0)); g.add(at(CY(0.03, 0.03, 1.5, C.white, 8), 0, 0.78, 0)); g.add(at(cbox(0.2, 0.06, 0.2, 0.01, C.white), 0, 1.56, 0)); const l = at(BX(0.16, 0.02, 0.16, C.glow), 0, 1.525, 0); l.userData.noInk = true; g.add(l); return { g }; }
   function ground(key) { const g = G(), spec = (typeof window !== 'undefined' && window.__HQ_GROUND && window.__HQ_GROUND[key]) || { rects: [], discs: [] };
     const [ox, oz] = spec.at || [0, 0];
-    const M = { stone: [STONE2, 0.08], dark: [C.stoneDk, 0.092], lawn: [C.grass, 0.06], lawn2: [C.grassDk, 0.064], path: [C.paving, 0.075], bed: [C.soil, 0.07], kerb: [C.stoneDk, 0.09], deck: [C.oak, 0.085] };
+    const M = { stone: [STONE2, 0.08], dark: [C.stoneDk, 0.092], lawn: [C.grass, 0.06], lawn2: [C.grassDk, 0.064], path: [C.paving, 0.075], bed: [C.soil, 0.07], kerb: [C.stoneDk, 0.09], deck: [C.oak, 0.085],
+      // round 3: water, pebbles, a raised boardwalk, an island, a rug, a gravel band; spec.low: an inlay in a floor, every height a third
+      pebble: [R3.pebble, 0.072], water: [C.water, 0.086], dwater: [R3.dwater, 0.086], deck2: [C.oak, 0.11], island: [R3.sand, 0.1], rug: [R3.rug, 0.03], gravel: [R3.sand, 0.07], oakLt: [C.oakLt, 0.08] };
+    if (spec.low) for (const k of Object.keys(M)) M[k] = [M[k][0], M[k][1] / 3];
     for (const [x0, z0, x1, z1, kind] of spec.rects || []) { const [m, h] = M[kind] || M.lawn; const b = BX(Math.abs(x1 - x0), h, Math.abs(z1 - z0), m); b.position.set((x0 + x1) / 2 - ox, h / 2, (z0 + z1) / 2 - oz); b.receiveShadow = true; g.add(b); }
     for (const [xa, za, xb, zb, w, kind] of spec.segs || []) { const [m, h] = M[kind] || M.path, L = Math.hypot(xb - xa, zb - za); const b = BX(L, h - 0.002, w, m); b.position.set((xa + xb) / 2 - ox, (h - 0.002) / 2, (za + zb) / 2 - oz); b.rotation.y = Math.atan2(-(zb - za), xb - xa); b.receiveShadow = true; g.add(b); }
     for (const [x, z, r, kind] of spec.discs || []) { const [m, h] = M[kind] || M.path; const d = CY(r, r, h + 0.004, m, 40); d.position.set(x - ox, (h + 0.004) / 2, z - oz); d.receiveShadow = true; g.add(d); }
+    g.traverse(o => { if (o.isMesh && (o.material === C.water || o.material === R3.dwater || spec.noInk)) o.userData.noInk = true; });
     return { g }; }
   // ── ROUND 2 (docs/CORPORATE-HQ.md §7; the owner, 2026-12-13: "Think larger displays", "Taller features, I should feel small"): pieces at the scale of a real headquarters' lobby and
   // plaza (§6), the player's cube about a tile tall. Every size the agent's, provisional.
@@ -302,6 +306,117 @@
       for (const side of [1, -1]) { const pl = new T.Mesh(new T.PlaneGeometry(cw, ch), cardMat(i * 4 + 2 + (side < 0 ? 1 : 0))); pl.userData.noInk = true; pl.position.set(0, ch / 2, side * 0.056); if (side < 0) pl.rotation.y = PI; c.add(pl); }
       c.position.set(0, 0, (i - 1) * 0.14); p.add(c); p.rotation.z = rz; p.position.y = y - 0.1; g.add(p); });
     return { g }; }
+  // ── ROUND 3 (docs/CORPORATE-HQ.md §9, §10; the owner, 2026-12-13: feng shui for the whole HQ: "Calm, open flow", "Nature inside", "The five elements"; displays "Fewer,
+  // calmer"; the plaza "Taller features, I should feel small"). Rounded, natural pieces; the five elements in materials and colour (wood: light wood, living plants, tall narrow
+  // forms; fire: warm light, red-leaved maples, pointed lantern roofs; earth: stone, terracotta, square flat slabs; metal: round forms, brass rims, white; water: basins, a quiet
+  // water wall, streams, ponds). Every size, form and colour the agent's, provisional.
+  //   bed:<rx>x<rz>:<seed>[:wood]   a rounded planting bed: a low stone (or light-wood) kerb, soil, ferns, grasses and shrubs
+  //   tree3:<seed>:<h>:<leaf>[:bed]  a tree (leaf: green, maple (red), olive), optionally in its own round stone bed
+  //   pine:<seed>:<h>                a tall narrow conifer
+  //   basin:<r>                      a low round stone basin, a brass rim, still water, a quiet bubbler in the middle
+  //   qwall:<w>:<h>[:card]           a quiet water wall: dark slate, a thin sheet of water down it into a long low basin, a light-wood cap; card: a lit niche with one framed card
+  //   moongate:<r>                   a round gate of pale stone with a brass inner ring, standing across a path
+  //   lantern:<h>                    a stone lantern, warm light behind light-wood bars, a pointed roof
+  //   gstatue:<form>:<h>[:own]       a follower's form, life-size, on a rough round stone (in bronze, or own: in its own colours)
+  //   rbench:<r>:<a0>:<a1>           a curved light-wood bench on stone feet, on an arc round the piece's middle (degrees; 0 east, 90 south), facing the middle
+  //   sofaarc:<r>:<a0>:<a1>          a curved sofa on an arc, facing the middle
+  //   rtable:<r>                     a round low light-wood table on a stone foot, a small plant on it
+  //   livingwall:<w>:<h>             a living wall: plants in a light-wood frame, a trough under it
+  //   pot:<h>                        a round terracotta planter with tall grasses
+  //   sbench:<w>                     a flat square stone bench with a light-wood seat
+  //   cascade:<w>:<h>                a tall rock cascade: stacked rock, water falling over its ledges into a pool at its foot
+  //   tallstone:<h>:<seed>           a tall standing stone on a pebble bed
+  //   boulder:<s>:<seed>             a low boulder
+  //   wcolumn:<h>                    a tall slate column with water sheeting down its faces into a round brass-rimmed basin
+  //   bridge:<len>:<w>               a gently arched light-wood bridge with rails
+  const R3 = {
+    warm: S.glow('#ffc070', 0.95), maple: S.std('#c8502e', 0, 0.9), maple2: S.std('#e07a3a', 0, 0.9), olive: S.std('#8aa86a', 0, 0.9), olive2: S.std('#a3bd84', 0, 0.9),
+    pine: S.std('#3f7a4a', 0, 0.9), pine2: S.std('#4d8a52', 0, 0.9), terra: S.std('#c27a4f', 0.02, 0.85), sand: S.std('#e9dcc2', 0.02, 0.9), fabric: S.std('#e6dac4', 0.0, 0.95),
+    slate: S.std('#4b5258', 0.05, 0.6), slateDk: S.std('#3a4046', 0.05, 0.6), rock: S.std('#9a958c', 0.02, 0.9), rockLt: S.std('#b8b2a6', 0.02, 0.9), pebble: S.std('#cfc8ba', 0.02, 0.95),
+    brass: S.std('#c9a24e', 0.6, 0.35), moss: S.std('#4f8a44', 0, 0.95), fern: S.std('#4f9150', 0, 0.9), grassT: S.std('#8db86a', 0, 0.9), rug: S.std('#e8dcc4', 0, 0.95),
+    dwater: new T.MeshStandardMaterial({ color: S.col('#3f8fa8'), metalness: 0.15, roughness: 0.06, transparent: true, opacity: 0.92 }),
+  };
+  const rnd = seed => { let s = (seed | 0) * 9301 + 49297; return () => (s = (s * 9301 + 49297) % 233280) / 233280; };
+  function rockGeo(seed) { const r = rnd(seed), geo = new T.DodecahedronGeometry(1, 0), p = geo.attributes.position, cache = {};
+    for (let i = 0; i < p.count; i++) { const k = Math.round(p.getX(i) * 50) + ',' + Math.round(p.getY(i) * 50) + ',' + Math.round(p.getZ(i) * 50); if (!(k in cache)) cache[k] = 0.8 + r() * 0.38; const f = cache[k]; p.setXYZ(i, p.getX(i) * f, p.getY(i) * f, p.getZ(i) * f); }
+    geo.computeVertexNormals(); return geo; }
+  function rock(sx, sy, sz, seed, m) { const o = new T.Mesh(rockGeo(seed), m || R3.rock); o.scale.set(sx, sy, sz); o.castShadow = o.receiveShadow = true; return o; }
+  const sheetMat2 = canvasMat(128, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#cfeff7'); gr.addColorStop(1, '#6fb8cc'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 40; i++) { const x = (i * 41) % w, a = 0.18 + ((i * 11) % 7) / 16; g.fillStyle = 'rgba(255,255,255,' + a.toFixed(2) + ')'; g.fillRect(x, 0, 1 + (i % 2), h); } }, { transparent: true, opacity: 0.55, side: T.DoubleSide });
+  function plantsIn(g, rx, rz, seed, clear) { const r = rnd(seed), n = Math.max(4, Math.round(rx * rz * 3.2));
+    for (let k = 0; k < n; k++) { const a = r() * PI * 2, rr = 0.25 + Math.sqrt(r()) * 0.62, x = Math.cos(a) * rx * rr, z = Math.sin(a) * rz * rr; if (clear && Math.hypot(x, z) < clear) continue; const t = r();
+      if (t < 0.4) { const m = new T.Mesh(new T.IcosahedronGeometry(0.2 + r() * 0.16, 0), r() > 0.5 ? C.leaf : R3.fern); m.position.set(x, 0.3, z); m.scale.y = 0.8; m.rotation.set(r() * 3, r() * 3, r() * 3); m.castShadow = true; g.add(m); }
+      else if (t < 0.8) { for (let j = 0; j < 5; j++) { const h = 0.35 + r() * 0.35, b = new T.Mesh(new T.ConeGeometry(0.035, h, 3), r() > 0.5 ? R3.grassT : C.leafLt); b.position.set(x + (r() - 0.5) * 0.14, 0.22 + h / 2, z + (r() - 0.5) * 0.14); b.rotation.set((r() - 0.5) * 0.6, 0, (r() - 0.5) * 0.6); g.add(b); } }
+      else { for (let j = 0; j < 4; j++) { const f = new T.Mesh(new T.ConeGeometry(0.09, 0.42, 4), R3.fern); f.position.set(x, 0.36, z); f.rotation.set(Math.cos(j * 1.6) * 0.7, 0, Math.sin(j * 1.6) * 0.7); g.add(f); } } } }
+  function bed(rx, rz, seed, wood) { const g = G(), k = CY(1, 1.04, 0.22, wood ? C.oak : STONE2, 40); k.scale.set(rx, 1, rz); k.position.y = 0.11; k.receiveShadow = true; g.add(k);
+    const s = CY(1, 1, 0.02, C.soil, 40); s.scale.set(rx - 0.12, 1, rz - 0.12); s.position.y = 0.225; g.add(s); plantsIn(g, rx - 0.1, rz - 0.1, seed, 0); return { g }; }
+  function tree3(seed, h, leaf, withBed) { const g = G(), r = rnd(seed), L = { maple: [R3.maple, R3.maple2], olive: [R3.olive, R3.olive2] }[leaf] || [C.leaf, C.leafLt];
+    if (withBed) { g.add(at(CY(0.75, 0.8, 0.2, C.stone, 24), 0, 0.1, 0)); g.add(at(CY(0.66, 0.66, 0.02, C.soil, 24), 0, 0.2, 0)); }
+    const tr = h * 0.42, lean = (r() - 0.5) * 0.12; const tk = CY(0.07 + h * 0.012, 0.1 + h * 0.018, tr + 0.4, C.bark, 7); tk.position.y = (tr + 0.4) / 2; tk.rotation.z = lean; g.add(tk);
+    const R = Math.max(0.55, h * 0.2), cy = tr + R * 0.9, crowns = [[0, cy, 0, R], [R * 0.55, cy - R * 0.25, R * 0.2, R * 0.7], [-R * 0.5, cy - R * 0.2, -R * 0.25, R * 0.72], [R * 0.1, cy + R * 0.6, -R * 0.1, R * 0.6], [-R * 0.2, cy - R * 0.1, R * 0.55, R * 0.6]];
+    for (const [x, y, z, rr] of crowns) { const m = new T.Mesh(new T.IcosahedronGeometry(rr * (0.9 + r() * 0.2), 0), r() > 0.5 ? L[0] : L[1]); m.position.set(x + lean * y * -1, y, z); m.rotation.set(r() * 3, r() * 3, r() * 3); m.castShadow = true; g.add(m); }
+    return { g }; }
+  function pine(seed, h) { const g = G(), r = rnd(seed); g.add(at(CY(0.1 + h * 0.01, 0.16 + h * 0.015, h * 0.4, C.bark, 7), 0, h * 0.2, 0));
+    const n = 5; for (let i = 0; i < n; i++) { const rr = (1 - i / n) * h * 0.17 + 0.25, ch = h * 0.3, c = new T.Mesh(new T.ConeGeometry(rr, ch, 7), i % 2 ? R3.pine : R3.pine2); c.position.y = h * 0.28 + i * h * 0.145 + ch / 2; c.rotation.y = r() * 3; c.castShadow = true; g.add(c); }
+    return { g }; }
+  function basin(r) { const g = G(); g.add(at(CY(r + 0.35, r + 0.42, 0.05, R3.pebble, 36), 0, 0.025, 0)); g.add(at(CY(r, r * 1.06, 0.42, C.stone, 36), 0, 0.21, 0));
+    const rim = new T.Mesh(new T.TorusGeometry(r - 0.03, 0.045, 6, 48), R3.brass); rim.rotation.x = PI / 2; rim.position.y = 0.44; g.add(rim);
+    const w = at(CY(r - 0.07, r - 0.07, 0.02, R3.dwater, 36), 0, 0.43, 0); w.userData.noInk = true; g.add(w);
+    g.add(at(rock(0.2, 0.12, 0.18, 11, R3.rockLt), 0, 0.45, 0));
+    for (let i = 0; i < 3; i++) { const q = new T.Mesh(new T.TorusGeometry(0.25 + i * r * 0.22, 0.012, 4, 32), C.waterLt); q.rotation.x = PI / 2; q.position.y = 0.445; q.userData.noInk = true; g.add(q); }
+    return { g }; }
+  function qwall(w, h, card) { const g = G(), D = 0.35;
+    g.add(at(cbox(w, h, D, 0.02, R3.slate), 0, h / 2, -D / 2)); g.add(at(BX(w + 0.12, 0.1, D + 0.16, C.oak), 0, h + 0.05, -D / 2 + 0.04)); g.add(at(BX(w - 0.1, 0.025, 0.03, R3.warm), 0, h - 0.06, 0.02));
+    const nw = card ? 1.1 : 0, side = (w - nw) / 2;
+    for (const sx of card ? [-1, 1] : [0]) { const sw = card ? side - 0.2 : w - 0.2, cx = card ? sx * (nw / 2 + side / 2) : 0, sh = new T.Mesh(new T.PlaneGeometry(sw, h - 0.3), sheetMat2); sh.userData.noInk = true; g.add(at(sh, cx, (h - 0.3) / 2 + 0.3, 0.012)); }
+    if (card) { g.add(at(BX(nw, h * 0.62, 0.06, R3.slateDk), 0, h * 0.52, 0.02)); const f = framedCard(7, h * 0.42); g.add(at(f, 0, h * 0.27, 0.06)); g.add(at(BX(nw * 0.6, 0.02, 0.04, C.glow), 0, h * 0.27 + h * 0.42 + 0.1, 0.07)); }
+    const bd = 0.7; g.add(at(cbox(w, 0.3, bd, 0.02, R3.slateDk), 0, 0.15, bd / 2)); const wa = at(BX(w - 0.16, 0.02, bd - 0.16, R3.dwater), 0, 0.29, bd / 2); wa.userData.noInk = true; g.add(wa);
+    return { g }; }
+  function moongate(r) { const g = G(), ring = new T.Mesh(new T.TorusGeometry(r, 0.24, 10, 56), STONE2); ring.position.y = r * 0.93; ring.castShadow = true; g.add(ring);
+    const b = new T.Mesh(new T.TorusGeometry(r - 0.2, 0.035, 6, 56), R3.brass); b.position.y = r * 0.93; g.add(b);
+    for (const sx of [-1, 1]) g.add(at(rock(0.55, 0.16, 0.5, sx > 0 ? 3 : 5, R3.rockLt), sx * r * 0.72, 0.06, 0)); return { g }; }
+  function lantern(h) { const g = G(), post = h - 0.62; g.add(at(cbox(0.46, 0.12, 0.46, 0.02, C.stoneDk), 0, 0.06, 0)); g.add(at(CY(0.08, 0.11, post, C.stoneDk, 8), 0, 0.12 + post / 2, 0));
+    const y = 0.12 + post; g.add(at(cbox(0.42, 0.05, 0.42, 0.01, C.stoneDk), 0, y, 0)); const box = at(BX(0.26, 0.3, 0.26, R3.warm), 0, y + 0.18, 0); box.userData.noInk = true; g.add(box);
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) g.add(at(BX(0.04, 0.32, 0.04, C.oakDk), sx * 0.15, y + 0.18, sz * 0.15));
+    const roof = new T.Mesh(new T.ConeGeometry(0.4, 0.3, 4), R3.slate); roof.rotation.y = PI / 4; roof.position.y = y + 0.48; g.add(roof); g.add(at(CY(0.03, 0.05, 0.12, R3.slate, 6), 0, y + 0.66, 0)); return { g }; }
+  function gstatue(form, h, own) { const g = G(); g.add(at(rock(0.75, 0.32, 0.7, 21, R3.rockLt), 0, 0.18, 0)); const s = statue(form, h, own); s.children[0] && (s.children[0].rotation.y = 0); g.add(at(s, 0, 0.42, 0)); return { g }; }
+  function arc(r, a0, a1, step, fn) { const A0 = a0 * PI / 180, A1 = a1 * PI / 180, n = Math.max(2, Math.ceil(Math.abs(A1 - A0) * r / step)); for (let i = 0; i < n; i++) { const a = A0 + (A1 - A0) * (i + 0.5) / n; fn(Math.cos(a), Math.sin(a), a, (A1 - A0) * r / n, i); } }
+  function rbench(r, a0, a1) { const g = G(); arc(r, a0, a1, 0.36, (cx, sz, a, len, i) => { const s = G(); s.add(at(BX(len * 1.02, 0.06, 0.46, C.oak), 0, 0.42, 0)); if (i % 3 === 1) s.add(at(cbox(0.3, 0.39, 0.4, 0.02, STONE2), 0, 0.195, 0)); s.position.set(cx * r, 0, sz * r); s.rotation.y = -a - PI / 2; g.add(s); }); return { g }; }
+  function sofaArc(r, a0, a1) { const g = G(); arc(r, a0, a1, 0.4, (cx, sz, a, len, i) => { const s = G(); s.add(at(BX(len * 1.03, 0.36, 0.78, R3.fabric), 0, 0.18, 0)); s.add(at(BX(len * 1.03, 0.4, 0.2, R3.fabric), 0, 0.56, 0.32));
+      s.add(at(BX(len * 0.9, 0.1, 0.62, i % 3 === 1 ? R3.terra : R3.sand), 0, 0.41, -0.05)); s.add(at(BX(len * 1.03, 0.06, 0.8, C.oak), 0, 0.03, 0)); s.position.set(cx * (r + 0.1), 0, sz * (r + 0.1)); s.rotation.y = -a + PI / 2; g.add(s); }); return { g }; }
+  function rtable(r) { const g = G(); g.add(at(CY(0.18, 0.26, 0.36, STONE2, 16), 0, 0.18, 0)); g.add(at(CY(r, r, 0.07, C.oak, 36), 0, 0.395, 0)); g.add(at(CY(0.16, 0.12, 0.14, R3.terra, 12), 0.1, 0.5, 0.05));
+    const m = new T.Mesh(new T.IcosahedronGeometry(0.15, 0), R3.fern); m.position.set(0.1, 0.65, 0.05); g.add(m); return { g }; }
+  function livingWall(w, h) { const g = G(), r = rnd(w * 13 + h); g.add(at(cbox(w + 0.14, h + 0.14, 0.12, 0.02, C.oak), 0, h / 2 + 0.3, -0.06)); g.add(at(BX(w, h, 0.04, R3.moss), 0, h / 2 + 0.3, 0.01));
+    const n = Math.round(w * h * 9); for (let i = 0; i < n; i++) { const m = new T.Mesh(new T.IcosahedronGeometry(0.07 + r() * 0.09, 0), [C.leaf, C.leafLt, R3.fern, R3.olive][(r() * 4) | 0]); m.position.set((r() - 0.5) * (w - 0.1), 0.35 + r() * (h - 0.1), 0.05); m.scale.z = 0.6; g.add(m); }
+    g.add(at(cbox(w + 0.14, 0.3, 0.32, 0.02, C.oak), 0, 0.15, 0.08)); return { g }; }
+  function pot(h) { const g = G(), r = rnd(h * 31); g.add(at(CY(0.32, 0.24, 0.5, R3.terra, 16), 0, 0.25, 0)); g.add(at(CY(0.29, 0.29, 0.02, C.soil, 16), 0, 0.49, 0));
+    for (let j = 0; j < 14; j++) { const bh = h * (0.6 + r() * 0.4), b = new T.Mesh(new T.ConeGeometry(0.04, bh, 3), r() > 0.5 ? R3.grassT : C.leafLt); b.position.set((r() - 0.5) * 0.3, 0.5 + bh / 2, (r() - 0.5) * 0.3); b.rotation.set((r() - 0.5) * 0.35, 0, (r() - 0.5) * 0.35); g.add(b); } return { g }; }
+  function sbench(w) { const g = G(); for (const sx of [-1, 1]) g.add(at(cbox(0.42, 0.36, 0.46, 0.02, STONE2), sx * (w / 2 - 0.3), 0.18, 0)); g.add(at(cbox(w, 0.1, 0.52, 0.02, STONE2), 0, 0.41, 0)); g.add(at(BX(w - 0.12, 0.03, 0.4, C.oak), 0, 0.475, 0)); return { g }; }
+  function cascade(w, h) { const g = G();
+    g.add(at(rock(w * 0.4, h * 0.5, 0.8, 40, R3.rock), 0, h * 0.47, -1.55));                                  // the rock behind the fall
+    const rows = Math.max(2, Math.round(h / 2)), rh = h / rows;
+    for (let r = 0; r < rows; r++) for (const c of [-1, 1]) { const sz = 1 - r * 0.12; g.add(at(rock(w * 0.2 * sz, rh * 0.62, 0.95 * sz, 41 + r * 2 + (c > 0 ? 1 : 0), (r + c) % 2 ? R3.rock : R3.rockLt), c * (w * 0.27 - r * 0.08), rh * (r + 0.5), -0.75 - r * 0.15)); }
+    g.add(at(rock(0.9, 0.42, 0.75, 49, R3.rockLt), 0, h - 0.1, -0.85));                                     // the lip the water falls from
+    const sh = new T.Mesh(new T.PlaneGeometry(1.0, h - 0.35), sheetMat); sh.userData.noInk = true; g.add(at(sh, 0, (h - 0.35) / 2 + 0.15, -0.55));
+    for (const [x, z, s, sd] of [[-w * 0.42, 0.7, 0.7, 71], [w * 0.42, 0.9, 0.8, 72], [-w * 0.22, 1.6, 0.45, 73], [w * 0.3, 1.8, 0.4, 74]]) g.add(at(rock(s, s * 0.6, s * 0.9, sd, R3.rockLt), x, s * 0.3, z));
+    const p = CY(1, 1, 0.03, C.water, 32); p.scale.set(w * 0.38, 1, 1.1); p.position.set(0, 0.09, 0.5); p.userData.noInk = true; g.add(p);
+    for (let k = 0; k < 3; k++) { const q = new T.Mesh(new T.TorusGeometry(0.3 + k * 0.35, 0.015, 4, 24), C.waterLt); q.rotation.x = PI / 2; q.position.set(0, 0.11, 0.1); q.userData.noInk = true; g.add(q); }
+    return { g }; }
+  function tallStone(h, seed) { const g = G(); g.add(at(CY(1.3, 1.4, 0.06, R3.pebble, 28), 0, 0.03, 0)); const lo = rock(1.05, h * 0.3, 0.85, seed || 7, R3.rock); lo.position.y = h * 0.26; lo.rotation.y = 0.6; g.add(lo);   // (rounded, no sharp point: two rocks, the upper narrower)
+    const up = rock(0.8, h * 0.27, 0.66, (seed || 7) + 1, R3.rockLt); up.position.set(0.08, h * 0.7, -0.04); up.rotation.set(0.05, 1.1, -0.05); g.add(up);
+    g.add(at(rock(0.45, 0.25, 0.4, (seed || 7) + 3, R3.rockLt), 0.9, 0.12, 0.5)); g.add(at(rock(0.3, 0.18, 0.28, (seed || 7) + 5, R3.rockLt), -0.8, 0.08, 0.7)); return { g }; }
+  function boulder(s, seed) { const g = G(); g.add(at(rock(s, s * 0.6, s * 0.85, seed || 9, seed % 2 ? R3.rock : R3.rockLt), 0, s * 0.25, 0)); return { g }; }
+  function wcolumn(h) { const g = G(), R = 1.5; g.add(at(CY(R, R * 1.05, 0.45, C.stone, 40), 0, 0.225, 0)); const rim = new T.Mesh(new T.TorusGeometry(R - 0.03, 0.05, 6, 56), R3.brass); rim.rotation.x = PI / 2; rim.position.y = 0.47; g.add(rim);
+    const w = at(CY(R - 0.08, R - 0.08, 0.02, R3.dwater, 40), 0, 0.455, 0); w.userData.noInk = true; g.add(w);
+    const cw = 0.7; g.add(at(cbox(cw, h, cw, 0.02, R3.slate), 0, h / 2, 0)); g.add(at(BX(cw + 0.12, 0.1, cw + 0.12, R3.brass), 0, h, 0));
+    for (let i = 0; i < 4; i++) { const sh = new T.Mesh(new T.PlaneGeometry(cw - 0.08, h - 0.5), sheetMat2), a = i * PI / 2; sh.position.set(Math.sin(a) * (cw / 2 + 0.012), (h - 0.5) / 2 + 0.45, Math.cos(a) * (cw / 2 + 0.012)); sh.rotation.y = a; sh.userData.noInk = true; g.add(sh); }
+    for (let k = 0; k < 3; k++) { const q = new T.Mesh(new T.TorusGeometry(0.6 + k * 0.28, 0.014, 4, 32), C.waterLt); q.rotation.x = PI / 2; q.position.y = 0.47; q.userData.noInk = true; g.add(q); }
+    return { g }; }
+  function bridge(len, w) { const g = G(), n = 12, rise = 0.42, yAt = x => 0.12 + rise * (1 - Math.pow(2 * x / len, 2));
+    for (let i = 0; i < n; i++) { const x0 = -len / 2 + i * len / n, x1 = x0 + len / n, xm = (x0 + x1) / 2, sl = Math.atan2(yAt(x1) - yAt(x0), x1 - x0); const p = BX(len / n * 1.04, 0.07, w, i % 2 ? C.oak : C.oakLt); p.position.set(xm, yAt(xm), 0); p.rotation.z = sl; g.add(p); }
+    for (const sz of [-1, 1]) { for (let i = 0; i <= 4; i++) { const x = -len / 2 + 0.15 + i * (len - 0.3) / 4; g.add(at(BX(0.07, 0.5, 0.07, C.oakDk), x, yAt(x) + 0.25, sz * (w / 2 - 0.04))); }
+      for (let i = 0; i < 8; i++) { const x0 = -len / 2 + 0.15 + i * (len - 0.3) / 8, x1 = x0 + (len - 0.3) / 8, xm = (x0 + x1) / 2, sl = Math.atan2(yAt(x1) - yAt(x0), x1 - x0); const rl = BX((len - 0.3) / 8 * 1.05, 0.06, 0.08, C.oak); rl.position.set(xm, yAt(xm) + 0.5, sz * (w / 2 - 0.04)); rl.rotation.z = sl; g.add(rl); } }
+    return { g }; }
   const VARIANTS = ['case.card', 'case.pack', 'case.statue', 'screen.match', 'screen.rank', 'totem.match', 'totem.rank', 'table', 'tree', 'fountain', 'lamp'];
   PROPS.hqdraft = { variants: VARIANTS, canvas: [900, 600], exposure: 0.85, draft: DRAFT, build(name) {
     const lift = String(name).split('^'); name = lift[0]; const y0 = parseFloat(lift[1]) || 0;   // (round 2: name^y, the piece stood y tiles up, on a terrace)
@@ -339,6 +454,25 @@
     else if (head === 'terrace') { const [w, d, h] = String(arg || '8x4x0.5').split('x').map(Number); out = terrace(w, d, h); }
     else if (head === 'steps') { const [w, n, r, t] = String(arg || '6x3x0.4x0.6').split('x').map(Number); out = steps(w, n, r, t); }
     else if (head === 'cardfan') out = cardFan(num || 6);
+    else if (head === 'bed') { const [rx, rz] = String(arg || '1.5x1').split('x').map(Number); out = bed(rx, rz, parseFloat(parts[2]) || 1, parts[3] === 'wood'); }
+    else if (head === 'tree3') out = tree3(num || 1, parseFloat(parts[2]) || 3, parts[3] || 'green', parts[4] === 'bed');
+    else if (head === 'pine') out = pine(num || 1, parseFloat(parts[2]) || 7);
+    else if (head === 'basin') out = basin(num || 0.9);
+    else if (head === 'qwall') out = qwall(num || 5, parseFloat(parts[2]) || 2, parts[3] === 'card');
+    else if (head === 'moongate') out = moongate(num || 1.6);
+    else if (head === 'lantern') out = lantern(num || 1.3);
+    else if (head === 'gstatue') out = gstatue(arg, parseFloat(parts[2]) || 1.4, parts[3] === 'own');
+    else if (head === 'rbench') out = rbench(num || 2, parseFloat(parts[2]) || 0, parseFloat(parts[3]) || 90);
+    else if (head === 'sofaarc') out = sofaArc(num || 2, parseFloat(parts[2]) || 0, parseFloat(parts[3]) || 180);
+    else if (head === 'rtable') out = rtable(num || 0.7);
+    else if (head === 'livingwall') out = livingWall(num || 3, parseFloat(parts[2]) || 1.2);
+    else if (head === 'pot') out = pot(num || 1);
+    else if (head === 'sbench') out = sbench(num || 1.6);
+    else if (head === 'cascade') out = cascade(num || 5, parseFloat(parts[2]) || 6);
+    else if (head === 'tallstone') out = tallStone(num || 5, parseFloat(parts[2]) || 7);
+    else if (head === 'boulder') out = boulder(num || 0.6, parseFloat(parts[2]) || 9);
+    else if (head === 'wcolumn') out = wcolumn(num || 5);
+    else if (head === 'bridge') out = bridge(num || 3, parseFloat(parts[2]) || 1.6);
     else throw new Error('hqdraft: unknown piece ' + name);
     if (y0) { const up = G(); up.add(out.g); out.g.position.y = y0; out.g = up; }
     out.g.userData.draft = DRAFT; return out;
