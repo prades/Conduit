@@ -1,6 +1,8 @@
 # The corporate headquarters
 
-Status: **Decided in part** (the owner, 2026-12-12 and 2026-12-13). Drafts made (§4, the agent's, for approval); round 2 of the gallery and the plaza from notes on real headquarters (§6, §7, the agent's, for approval); round 3 in feng shui from notes on its basics (§9, §10, the agent's, for approval). Nothing built.
+> **Superseded 2026-12-13.** The owner, in question boxes after three rounds of drafts: "Forget it", "Drop it all", and of the plaza, "Yes, no plaza". The headquarters restyle is dropped entirely: no gallery, no plaza, no restyle of the floor. **The arena is no longer scrapped for a campus**: it becomes a real battle arena, a sunken bowl of rock and dirt with stadium lamps (`FACILITY.md`, "The arena's bowl"; `DECISION-LOG.md`). This document and the drafts in `../design/hq/` are kept as history only; nothing here is a requirement.
+
+Status: **Superseded 2026-12-13** (above). Before that: **Decided in part** (the owner, 2026-12-12 and 2026-12-13). Drafts made (§4, the agent's, for approval); round 2 of the gallery and the plaza from notes on real headquarters (§6, §7, the agent's, for approval); round 3 in feng shui from notes on its basics (§9, §10, the agent's, for approval). Nothing built.
 
 ## 1. The ask
 - The owner, 2026-12-12: "The arena is scrapped for a large corporate campus."
@@ -14,7 +16,7 @@ Status: **Decided in part** (the owner, 2026-12-12 and 2026-12-13). Drafts made 
 - **The plaza garden replaces the arena** and has a **fountain**, **lawns and trees** (trimmed lawns, hedges, trees in neat beds), and **benches and paths**.
 - **Drafts first**: concept pictures of the new look, made from the game's own 3D models, are approved before anything is built.
 
-## 3. Open
+## 3. Open (**closed 2026-12-13 as Superseded**: the restyle was dropped, so none of these is asked any more; the arena's battles, objects and tests stay with the arena, `FACILITY.md`)
 - **How the plaza connects to Cold Storage and the Underground.** Today both are reached from the arena. The owner skipped the question, so nothing is decided.
 - **The name and logo.**
 - **Whether trophies are shown.** Not chosen for the gallery.

@@ -38,12 +38,19 @@ Later the same day, asked about a battle that laid itself out in the Main Hallwa
 - **The hexes out of a battle** (`hexWalkOn`, `cardHexStand`): a room's battle hexes are all its walkable tiles now (`_cbRoomTiles`), not the Main Hallway's area alone, so a tap or a follower stands on a hex's middle in every area of the floor. This was the cause of the bug the stage replaces.
 - **Not on the stage**: the catalog's stage (`?testchamber&showcase`) lays its own two out in the test chamber, as before; the old floor (`?hexfloor=off`) has no stage.
 
+### 4b. The arena's look (2026-12-13; the owner, of the arena made a real arena: "Battles happen there"; `FACILITY.md`, "The arena's bowl")
+- **What it is:** a card battle started in the arena is fought on the stage in the arena's bowl look. Its floor's kind is the arena's packed earth (`battleStageLook` gives `kind: "dirt"` for a room whose floor style is `dirt`, the arena's since 2026-12-13), with the floor's hex grid faint over it so the field's hexes read; and `bowl: true` (a room with a bowl, `r_arena_bowl`), with its own key, so the view makes its own materials.
+- **The rim** (`view3d/gameview.js` `stageRim`, `STAGE_RIM`): round the field, never on it, a ring of the arena's rock in two terraces (0.32 and 0.64 of a tile up, from 4.85 and 5.5 tiles from the field's middle out to the room's edge), its strata the arena's earth browns. One mesh, made the first time and kept, shown only for the bowl's look. The field itself is the bowl's floor.
+- **Its pieces** (`battleStageFurniture`): only the arena's **boulders** and **stadium lamps** (the floodlights marked `mast`), as many as the rule allows (eight), each standing on the rim (lifted to the rim's height at its distance) and facing the field. Their models are `design/props/models/_arena.js`, the same as in the arena.
+- **Tests:** `tests/battlestage.js` A BATTLE IN THE ARENA (the look, the pieces' kinds, off the field, RUN and back) and THE ARENA'S BOWL IN 3D (a real browser: the rim shown, the earth, pieces round the field).
+- **The agent's, provisional:** the rim's two terraces, radii and heights, its colours, and that the earth carries the faint hex grid.
+
 ## 5. What does not work on the stage yet
 - **The arena's explosive flasks** (`CARD-BATTLES.md` §2.89, a Mage's basic attack on a flask in the battle's room): the field is clear, so no flask is in a battle on the stage. The rule is kept for a battle on the map (checked with the stage off, `tests/mageflask.js`).
 - **Cover, walls and sight in a battle** (`COMBAT.md` §8; low cover a shot passes over in a battle's room): nothing stands on the field, so every shot is clear. Kept for a battle on the map (`tests/cardbattle.js`, with the stage off).
 - **Water and pools**: none on the field. Nothing in the card battles reads water today (the Underground's water is the map's; SURGE's mines and FLOOD are not built).
 - **FLUX MOVE**: nothing on the field to move.
-- **The 2D frame's look of the stage**: the 2D frame (the 3D view's fallback; a card battle needs the view) draws the stage's own plain floor, not the place's look, and no furniture.
+- **The 2D frame's look of the stage**: the 2D frame (the 3D view's fallback; a card battle needs the view) draws the stage's own plain floor, not the place's look, and no furniture. (The arena's bowl and rim are the 3D view's only, too.)
 - **The crowd**: not drawn ("Empty for now").
 
 ## 6. The agent's choices, provisional
