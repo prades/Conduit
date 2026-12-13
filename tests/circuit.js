@@ -57,21 +57,42 @@ function onePage(query, post) {
     group('WITH ?hexfloor: THE ROBOTS AND THEIR FORMS');
     check('two Carriers stand on the floor\'s walkable ground, each in its style\'s colour (fire orange, ice blue), its three capsules\' count its forms\', and no health (the owner: "they are just comrades")', () => {
         const r = HEX.J(`(function(){ circuitTick(); return circuitRobots().map(q => ({ id: q.id, col: q.col === circuitColour(q.def.style), style: q.def.style, full: q.full === q.def.forms.length, walk: facilityWalkable(Math.round(q.x), Math.round(q.y), _fp.F), hp: 'health' in q || 'maxHealth' in q, unit: actors.indexOf(q) >= 0 })); })()`);
-        same(r.map(q => q.id).join(), 'carrier_fire,carrier_ice', 'the robots'); same(r.map(q => q.style).join(), 'fire,ice', 'their styles');
+        same(r.map(q => q.id).join(), 'carrier_fire,carrier_ice,brak', 'the robots (Brak, GROUND\'s robot, since its stage 5)'); same(r.map(q => q.style).join(), 'fire,ice,ground', 'their styles');
         ok(r.every(q => q.col && q.full && q.walk), 'a colour, its capsules, its ground: ' + JSON.stringify(r)); ok(r.every(q => !q.hp && !q.unit), 'a robot has health or is a unit of the world');
     });
     check('STROLL AND PAUSE (the owner, 2026-12-06: "the carriers are movable. They move around and hang out around the server room and the experiment lab"; "Fire: Server Room"; "Stroll and pause"): the Fire Carrier in the Server Room and the Ice Carrier in the Experiment Lab, from the start; with you far away each walks to another spot in its own area and makes it its home; with you near it stops and faces you', () => {
-        const r = HEX.J(`(function(){ circuitTick(); const o = {}; const R = circuitRobots(); o.zones = R.map(q => !!q.zone && _ciIn(q.zone, q.x, q.y)).join(); o.areas = R.map(q => q.def.area).join();
+        const r = HEX.J(`(function(){ circuitTick(); const o = {}; const R = circuitRobots(); o.zones = R.map(q => !!q.zone && _ciIn(q.zone, q.x, q.y)).join(); o.areas = R.map(q => q.def.area || q.def.room).join();
             const p0 = [player.x, player.y]; player.x = -999; player.y = -999; const s0 = R.map(q => [q.x, q.y]); for (const q of R) q.rest = 0;
-            let moved = [false, false], inside = true; for (let i = 0; i < 4000 && !(moved[0] && moved[1] && !R.some(q => q.walk)); i++) { frame++; circuitTick(); R.forEach((q, k) => { if (Math.hypot(q.x - s0[k][0], q.y - s0[k][1]) > 1) moved[k] = true; if (!_ciIn(q.zone, q.x, q.y)) inside = false; }); }
+            let moved = R.map(() => false), inside = true; for (let i = 0; i < 4000 && !(moved.every(Boolean) && !R.some(q => q.walk)); i++) { frame++; circuitTick(); R.forEach((q, k) => { if (Math.hypot(q.x - s0[k][0], q.y - s0[k][1]) > 1) moved[k] = true; if (!_ciIn(q.zone, q.x, q.y)) inside = false; }); }
             o.moved = moved.join(); o.inside = inside; o.home = R.map(q => !q.walk && Math.hypot(q.homeX - q.x, q.homeY - q.y) < 0.01).join();
             const F = R[0]; F.rest = 0; F.walk = null; frame++; circuitTick(); const w = !!F.walk; player.x = F.x + 2; player.y = F.y; const x0 = F.x, y0 = F.y; for (let i = 0; i < 60; i++) { frame++; circuitTick(); }
             o.stops = w + ':' + (Math.hypot(F.x - x0, F.y - y0) < 0.001) + ':' + (Math.abs(F.dir - Math.atan2(player.y - F.y, player.x - F.x)) < 0.01);
             player.x = p0[0]; player.y = p0[1]; return o; })()`);
-        same(r.areas, 'front_lobby,hx_lab', 'their areas'); same(r.zones, 'true,true', 'each starts in its own area');
-        same(r.moved, 'true,true', 'with you away, each strolls'); same(r.inside, true, 'never out of its area'); same(r.home, 'true,true', 'each new spot its home');
+        same(r.areas, 'front_lobby,hx_lab,sd_sw_storage', 'their areas (Brak: the Underground\'s Southwest Storage)'); same(r.zones, 'true,true,true', 'each starts in its own area');
+        same(r.moved, 'true,true,true', 'with you away, each strolls'); same(r.inside, true, 'never out of its area'); same(r.home, 'true,true,true', 'each new spot its home');
         same(r.stops, 'true:true:true', 'you near: it stops and faces you');
         ok(HEX.J('circuitRobots().every(q => _ciClear(q.homeX, q.homeY) && _ciOpen(q.homeX, q.homeY))'), 'every spot a Carrier settles on has room for a battle round it and no stairwell near');
+    });
+    check('BRAK, the GROUND robot (GROUND\'s stage 5; the owner, 2026-12-13: "GROUND: beat its robot", "Brak", "the Underground", "all three"): in the Underground\'s Southwest Storage near DUST FEELER\'s buried spot, never on it; DUSTJAW, ADOBE and DUST FEELER at level 7; its card says A GROUND EGG; its first defeat gives a GROUND egg beside you, once a save, and with it GROUND is found for packs and the shop and its ward RUBBLE GUARD comes too', () => {
+        const r = HEX.J(`(function(){ circuitTick(); const o = {}; const q = circuitRobots().find(x => x.id === 'brak'); if (!q) return { none: true };
+            const s = GROUND_CACHES.spots.find(x => x.id === 'bur_underground').at; o.room = partyRoomAt(Math.round(q.x), Math.round(q.y)) === 'sd_sw_storage' || partyRoomCells('sd_sw_storage').some(c => Math.hypot(c[0] - q.x, c[1] - q.y) < 0.8);
+            o.near = Math.hypot(q.x - s[0], q.y - s[1]); o.forms = q.def.forms.join() + ':' + q.def.level; o.col = q.col; o.lines = ['hello', 'challenge', 'lose', 'win'].every(k => !!CIRCUIT.lines.brak[k]);
+            circuitPrompt(q); o.card = _ci.el ? String(_ci.el.innerHTML) : ''; circuitPrompt(null);
+            o.pool0 = energyPackPool().indexOf('ground') >= 0; o.ward0 = equipWardReady(equipCard('ward_ground'));
+            const n0 = followers.length; equipOwnedSet().delete('ward_ground'); player.x = q.x + 2; player.y = q.y;
+            const e = circuitEggPrize(q); o.egg = !!e && e.element + ':' + !e.evolved + ':' + (followers.length === n0 + 1) + ':' + (Math.hypot(e.x - player.x, e.y - player.y) < 3);
+            o.again = circuitEggPrize(q); o.had = [...elementsHad].join(); o.pool1 = energyPackPool().indexOf('ground') >= 0; o.ward1 = equipWardReady(equipCard('ward_ground'));
+            o.prize = circuitWardPrize(q); o.ownWard = equipOwns('ward_ground'); o.shop = shopSinglesKeys().some(k => /ground/.test(k));
+            o.save = JSON.stringify(facilitySaveCollect ? facilitySaveCollect().had : null);
+            circuitPrompt(q); o.card2 = _ci.el ? String(_ci.el.innerHTML) : ''; circuitPrompt(null);
+            const i = followers.indexOf(e); if (i >= 0) { followers.splice(i, 1); e.dead = true; } elementsHad = new Set(); o.pool2 = energyPackPool().indexOf('ground') >= 0; return o; })()`);
+        ok(!r.none, 'Brak is on the floor'); same(r.room, true, 'in the Southwest Storage'); ok(r.near >= 2.4 && r.near <= 9, 'by the buried spot, not on it: ' + r.near);
+        same(r.forms, 'dustjaw,adobe,dustfeeler:7', 'all three, at 7'); same(r.col, '#d2a86e', 'its colour'); same(r.lines, true, 'its four lines');
+        ok(/BRAK/.test(r.card) && /A GROUND EGG AND A BOOSTER PACK/.test(r.card), 'its card: ' + r.card);
+        same(r.pool0 + ':' + r.ward0, 'false:false', 'before: no GROUND in packs, its ward not ready');
+        same(r.egg, 'ground:true:true:true', 'a GROUND egg, a new follower beside you'); same(r.again, null, 'once a save'); same(r.had, 'ground', 'GROUND had');
+        same(r.pool1 + ':' + r.ward1, 'true:true', 'after: GROUND in packs, its ward ready'); same(r.prize + ':' + r.ownWard, 'ward_ground:true', 'RUBBLE GUARD given'); same(r.shop, true, 'the shop sells GROUND');
+        same(r.save, '["ground"]', 'kept with the save'); ok(!/GROUND EGG/.test(r.card2), 'its card after: no egg owed: ' + r.card2); same(r.pool2, false, 'a save without it: none');
     });
     check('a robot\'s form is a real follower form on the red side: the form and level asked, in the world\'s units, never in your followers or your squad; an enemy to yours, and while its side acts your followers are its enemies, its own side not, you yourself never', () => {
         const r = HEX.J(`(function(){ const R = circuitRobots()[0], n0 = followers.length, f = circuitRival('quillstone', 4, [R.x + 1.5, R.y]); if (!f) return null;
@@ -184,7 +205,7 @@ function onePage(query, post) {
     check('it starts with no error, the view ready, the two Carriers placed', () => {
         if (R === null) { console.log('       (no Chromium here: not run)'); return; }
         ok(!R.none, 'the page left no result'); same(R.threw || '', '', 'it threw'); same((R.errs || []).join(), '', 'page errors'); same(R.start + ',' + R.view, 'done,ready', 'the start and the view (' + R.error + ')');
-        same(R.robots, 'carrier_fire,carrier_ice', 'the robots');
+        same(R.robots, 'carrier_fire,carrier_ice,brak', 'the robots');
     });
     check('the fire Carrier challenged: its QUILLSTONE pops out, a card battle with it (red, the robot\'s, in none of your lists, its capsules dark), the 3D view draws it; the robot steps back behind it, facing the fight (the owner: "move the robot back behind the fire brawler"), no health', () => {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }

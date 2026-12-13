@@ -17,19 +17,26 @@
 //                 of yours with least health, MARK and FINISH on it. Every robot's way of choosing below is the agent's, provisional
 //   ITS EGG       in the Circuit's tutorial (js/circuittutorial.js), an egg of its evolved mid-fight by an energy card of its element it gives up (_ccEvolve), as you evolve yours out of a battle
 // NOT HERE ("just no class users now"): a robot has no class of its own, so none of the Challengers' own options (§2.11). Its forms' Secondaries and Ultimates come next (stage R4 with energy):
-// until then a form's every attack is its everyday hit. The decks are the agent's (built from §2.9's drafts with today's cards), provisional.
+// until then a form's every attack is its everyday hit, but Brak's DUSTJAW's SINKHOLE (QUAKE, GROUND's stage 5: js/groundmoves.js groundFoeSinkhole), the first Ultimate on the robots' side. The decks are the agent's (built from §2.9's drafts with today's cards), provisional.
 
 const CIRCUIT_DECKS = {
     // the Fire Carrier (VANGUARD; one QUILLSTONE, a Brawler): every card a hit or a hit after a walk; the two class cards free on its Brawler
     carrier_fire: { energy: { fire: 10 }, tactics: { heavy_blow: 2, guard_break: 1, charge: 2, inferno_lash: 2, breakthrough: 1, raw_power: 1, on_a_roll: 1 } },
     // the Ice Carrier (HUNTER; FROST MAW a Brawler, RIMESTAR a Mage): slows (PIERCE), then MARK, FINISH and SHATTER on the slowed or weakest; ELEMENTAL SURGE free on its Mage; HOLD THE LINE its TEAM card
     carrier_ice: { energy: { ice: 10 }, tactics: { mark: 2, pierce: 2, finish: 2, shatter_tc: 1, backlash: 1, elem_surge: 1, hold_the_line: 1 } },
+    // Brak (QUAKE; DUSTJAW a Brawler, ADOBE a Mage, DUST FEELER a Technician; GROUND's stage 5): PIERCE to slow (first on one not slowed), a few hits, ELEMENTAL SURGE free on ADOBE, HOLD THE LINE its
+    // TEAM card; its GROUND energy saved up on DUSTJAW for its SINKHOLE. The agent's, PROVISIONAL (no GROUND tactic card exists yet)
+    brak: { energy: { ground: 10 }, tactics: { pierce: 3, heavy_blow: 1, guard_break: 1, backlash: 1, finish: 1, elem_surge: 1, hold_the_line: 1 } },
 };
 // how each style chooses (docs/FACILITY-CIRCUIT.md §2.8, approved; the rules here the agent's, provisional). blocks: whether its forms block (by their class's chance, js/cardbattle.js _cbFoeBlockP);
 // prey: whom every form goes for ("front": the plan's own, the one in front of it; "hunt": a slowed one of yours, else the one with least health); pick: Instinct's levels in order, then the last again
 const CIRCUIT_PLAY = {
     fire: { blocks: false, prey: "front", pick: ["tactic", "energy"], roll: true },
     ice: { blocks: true, prey: "hunt", pick: ["energy", "tactic"], mark: true },
+    // QUAKE (Brak, GROUND's stage 5; the owner, 2026-12-13: "slows all of your followers first, then sinkholes them while they're bunched up"): every form goes for one of yours not slowed yet
+    // (one it can strike this round first, else the nearest), PIERCE first on it; once all are slowed, the plan's own. Its energy saved on its DUSTJAW (`sink`) for SINKHOLE, played when its
+    // hole holds 2 or more of yours (js/groundmoves.js groundFoeSinkAim); DUSTJAW puts no MODIFY card on its hits meanwhile. The rules the agent's, PROVISIONAL
+    ground: { blocks: true, prey: "quake", pick: ["energy", "tactic"], sink: true, slowFirst: true },
     other: { blocks: true, prey: "front", pick: ["energy", "tactic"] },
 };
 const CIRCUIT_CARDS = { draw: { energy: 1, tactic: 1 }, max: 6, teamHurt: 1 };   // (a round's draw and the hand's most: yours, ENERGY_HAND and DECK_HAND; HOLD THE LINE played whenever it is paid for: teamHurt 1)
@@ -109,6 +116,13 @@ function _ccHunt(yours) {   // HUNTER's prey: a slowed one of yours, else the on
     const slowed = yours.filter(t => t.slowed > 0 && !(t.slowFactor >= 1)); const L = slowed.length ? slowed : yours;
     return L.slice().sort((p, q) => (p.health - q.health) || (p.maxHealth - q.maxHealth))[0] || null;
 }
+function _ccQuake(a, yours) {   // QUAKE's prey for its form a: one of yours not slowed (one it can strike this round first, else the nearest), else null (the plan's own)
+    const L = yours.filter(t => !(t.slowed > 0 && !(t.slowFactor >= 1)) && (typeof _cbFoePreyOk !== "function" || _cbFoePreyOk(a, t))); if (!L.length) return null;
+    const near = t => typeof _cbHexDist === "function" ? _cbHexDist(a, t) : Math.hypot(t.x - a.x, t.y - a.y), can = L.filter(t => typeof _cbCanHit === "function" && _cbCanHit(a, t, "basic"));
+    return (can.length ? can : L).slice().sort((p, q) => (near(p) - near(q)) || (p.health - q.health))[0] || null;
+}
+function _ccSinker(a) { return !!a && typeof GROUND_MOVES !== "undefined" && GROUND_MOVES.ult[a.evolved] === "sinkhole" && typeof groundFoeSinkhole === "function"; }   // (a form whose Ultimate is SINKHOLE: DUSTJAW)
+function _ccUltCost(a) { return typeof ENERGY_COSTS !== "undefined" && ENERGY_COSTS[a.evolved] ? ENERGY_COSTS[a.evolved][1] : Infinity; }
 function _ccUse(id) { const R = _ccRob(), i = R.tc.hand.indexOf(id); if (i < 0) return false; R.tc.hand.splice(i, 1); R.tc.used.push(id); if (typeof _cbMarketUse === "function" && typeof marketTacticKey === "function") { try { _cbMarketUse(marketTacticKey(id), 1); } catch (e) {} } return true; }
 function _ccTell(a, id, what) { const R = _ccRob(), C = CARD_CHANCE[id]; R.played.push({ round: _cb.round, id, form: a ? _cbLogName(a) : null }); _cbLogAdd(R.name + " · " + C.name + (a ? " · " + _cbLogName(a) : "") + (what ? " · " + what : ""), "foe"); if (typeof cardBattleTacticPop === "function" && a) cardBattleTacticPop(a, id, true); }
 function circuitCardsPlan() {
@@ -117,7 +131,7 @@ function circuitCardsPlan() {
     const forms = _ccForms(), yours = _ccYours(); if (!forms.length) return;
     // whom it goes for (its style), and whether its forms block
     const hunt = R.P.prey === "hunt" ? _ccHunt(yours.filter(t => typeof _cbFoePreyOk !== "function" || _cbFoePreyOk(forms[0], t))) : null;
-    for (const a of forms) { const P = _cb.foePlan && _cb.foePlan.get(a); if (!P) continue; if (hunt) P.prey = hunt; if (!R.P.blocks) P.u = 1; }   // (P.u 1: no block roll can come up)
+    for (const a of forms) { const P = _cb.foePlan && _cb.foePlan.get(a); if (!P) continue; if (hunt) P.prey = hunt; else if (R.P.prey === "quake") { const q = _ccQuake(a, yours); if (q) P.prey = q; } if (!R.P.blocks) P.u = 1; }   // (P.u 1: no block roll can come up)
     { const S = typeof circuitTutorialRobotScript === "function" ? circuitTutorialRobotScript(R) : null; if (S && S.calm) return; }   // (THE CIRCUIT'S TUTORIAL'S SCRIPT: battle 1's Carrier plays no card while the Crystal teaches; its egg's plain hit, VANGUARD's: js/circuittutorial.js)
     // a TEAM card: the robot plays it itself, paid from its hand alone (HOLD THE LINE: every form shielded till its next round)
     for (const id of R.tc.hand.slice()) { const C = CARD_CHANCE[id]; if (!C || !C.team) continue; const n = typeof tacticCost === "function" ? tacticCost(id) : C.cost || 0; if (R.en.hand.length < n || (C.teamEl && R.en.hand.indexOf(C.teamEl) < 0)) continue;
@@ -127,6 +141,8 @@ function circuitCardsPlan() {
     const order = forms.slice().sort((p, q) => (typeof cardBattleSpeedOf === "function" ? cardBattleSpeedOf(q) - cardBattleSpeedOf(p) : 0));
     for (const a of order) {
         const P = _cb.foePlan && _cb.foePlan.get(a), prey = P && P.prey; const play = { mods: [], act: null, paid: [] }; R.plays.set(a, play);
+        // QUAKE's SINKHOLE: its DUSTJAW holding its Ultimate's cost in energy, with 2 or more of yours in reach to sink: its turn this round (paid now, as yours; no block)
+        if (R.P.sink && _ccSinker(a) && P && (R.en.on.get(a) || []).length >= _ccUltCost(a) && groundFoeSinkAim(a, 2)) { const paid = _ccPay(a, _ccUltCost(a), null); if (paid) { play.ult = true; play.paid = paid; P.u = 1; continue; } }
         if (!prey || (P.u < (typeof _cbFoeBlockP === "function" ? _cbFoeBlockP(a) : 0) && R.P.blocks)) continue;   // (its turn will be its block: nothing on it this round)
         const reach = typeof _cbCanHit === "function" && _cbCanHit(a, prey, "basic"), keep = a.role === "sniper" ? (typeof MAGE_BASIC_COST !== "undefined" ? MAGE_BASIC_COST : 1) : 0;
         const afford = id => { const n = _ccCost(a, id), el = _ccOwn(id); return _ccCan(a, n + (reach ? keep : 0), el) ? n : -1; };
@@ -135,7 +151,9 @@ function circuitCardsPlan() {
         if (R.P.roll && !reach && !(a._cbRoll > 0) && R.tc.hand.indexOf("on_a_roll") >= 0 && afford("on_a_roll") >= 0) { const paid = _ccPay(a, _ccCost(a, "on_a_roll"), _ccOwn("on_a_roll")); if (paid) { _ccUse("on_a_roll"); play.act = "on_a_roll"; play.paid = paid; continue; } }
         if (!reach) continue;   // (it walks this turn: a MODIFY card would be wasted, as yours is refused)
         // MODIFY cards on its attack: every one it can pay for whose enemy it pays off on (a condition met now), the strongest first
-        const cands = R.tc.hand.filter(id => { const C = CARD_CHANCE[id]; return C && C.attack && !play.mods.some(m => m.id === id) && _ccModOk(a, prey, C); }).sort((p, q) => (CARD_CHANCE[q].mult || 1) - (CARD_CHANCE[p].mult || 1));
+        if (R.P.sink && _ccSinker(a) && (R.en.on.get(a) || []).length < _ccUltCost(a)) continue;   // (QUAKE: DUSTJAW saves its energy for SINKHOLE)
+        const first = R.P.slowFirst && !(prey.slowed > 0) ? "pierce" : null;   // (QUAKE: PIERCE first on one not slowed)
+        const cands = R.tc.hand.filter(id => { const C = CARD_CHANCE[id]; return C && C.attack && !play.mods.some(m => m.id === id) && _ccModOk(a, prey, C); }).sort((p, q) => ((q === first) - (p === first)) || (CARD_CHANCE[q].mult || 1) - (CARD_CHANCE[p].mult || 1));
         for (const id of cands) { if (afford(id) < 0) continue; const paid = _ccPay(a, _ccCost(a, id), _ccOwn(id)); if (!paid) continue; _ccUse(id); play.mods.push({ id, C: CARD_CHANCE[id] }); play.paid = play.paid.concat(paid); }
     }
 }
@@ -148,6 +166,7 @@ function _ccModOk(a, t, C) {   // a MODIFY card worth putting on a's hit at t no
 // ── AT ITS SLOT (js/cardbattle.js _cbNextFoe, its prey chosen and not held): an ACTION card is its turn (a word, the turn lost to it); else its MODIFY cards go on the hit it is about to make ──
 function circuitCardsSlot(a, prey, glitch) {
     const R = _ccRob(); if (!circuitCardsOn() || !_ccMine(a)) return null; const play = R.plays.get(a); if (!play) return null;
+    if (play.ult) { play.ult = false; if (!glitch && groundFoeSinkhole(a, 1)) { R.played.push({ round: _cb.round, id: "sinkhole", form: _cbLogName(a) }); return "SINKHOLE"; } _ccBack(a, play.paid); play.paid = []; }   // (QUAKE's SINKHOLE: its turn; none of yours in reach now, its energy back and its hit as usual)
     if (play.act) { const id = play.act, C = CARD_CHANCE[id]; play.act = null; let what = "";
         if (id === "mark" && prey && _cbCanHit(a, prey, "basic")) { _cbTcStatus(prey, C.status, C.turns, a); what = _cbLogName(prey) + " SHREDDED"; }
         else if (C.roll) { a._cbRoll = C.roll; a._cbRollN = a._cbRollN || 0; what = "EACH KNOCKOUT: ITS ATTACKS +" + Math.round(C.roll * 100) + "%"; }
@@ -162,7 +181,8 @@ function circuitCardsSlotEnd() { if (!_ccRob()) return; for (const a of _cb.foes
 function circuitCardsRoundEnd() {
     const R = _ccRob(); if (!R) return; circuitCardsSlotEnd();
     for (const id of R.tc.hand) R.tc.used.push(id); R.tc.hand = [];
-    for (const el of R.en.hand.slice()) { const L = _ccForms().sort((p, q) => ((R.en.on.get(p) || []).length - (R.en.on.get(q) || []).length))[0]; if (!L) break; R.en.hand.splice(R.en.hand.indexOf(el), 1); let on = R.en.on.get(L); if (!on) { on = []; R.en.on.set(L, on); } on.push(el); }
+    for (const el of R.en.hand.slice()) { const S = R.P.sink ? _ccForms().find(a => _ccSinker(a) && a.element === el && (R.en.on.get(a) || []).length < _ccUltCost(a)) : null;   // (QUAKE: to its DUSTJAW till it holds its SINKHOLE's cost)
+        const L = S || _ccForms().sort((p, q) => ((R.en.on.get(p) || []).length - (R.en.on.get(q) || []).length))[0]; if (!L) break; R.en.hand.splice(R.en.hand.indexOf(el), 1); let on = R.en.on.get(L); if (!on) { on = []; R.en.on.set(L, on); } on.push(el); }
     for (const el of R.en.hand) R.en.used.push(el); R.en.hand = [];
     for (const [a, L] of R.en.on) { if (!a || a.dead || !(a.health > 0)) { for (const el of L) R.en.used.push(el); R.en.on.delete(a); continue; } const keep = L.filter(el => el === a.element); for (const el of L) if (el !== a.element) R.en.used.push(el); if (keep.length) R.en.on.set(a, keep); else R.en.on.delete(a); }
 }
