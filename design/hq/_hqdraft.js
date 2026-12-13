@@ -91,7 +91,7 @@
     for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) g.add(at(BX(0.025, gh, 0.025, C.steel), sx * (W / 2 - 0.03), base + gh / 2, sz * (D / 2 - 0.03)));
     g.add(at(cbox(W, 0.05, D, 0.012, C.white), 0, base + gh + 0.025, 0));                         // the lid
     g.add(at(BX(W - 0.2, 0.012, 0.04, C.cyan), 0, base + gh - 0.01, 0));                          // the light inside the lid
-    if (what === 'card') { const st = framedCard(seed, 0.52); st.rotation.x = -0.14; g.add(at(st, 0, base + 0.04, -0.08)); g.add(at(BX(0.18, 0.04, 0.12, C.oak), 0, base + 0.04, 0.02)); }
+    if (what === 'card') { const st = framedCard(seed + 2, 0.54), sp = G(); st.rotation.x = -0.12; sp.add(st); sp.rotation.y = PI / 4; g.add(at(sp, 0, base + 0.04, -0.04)); g.add(at(BX(0.18, 0.04, 0.12, C.oak), 0, base + 0.04, 0.02)); }
     else if (what === 'pack') { const cols = ['#19e6c1', '#b36bff']; for (let i = -1; i <= 1; i++) { const p = G(), m = S.std(cols[(i + 2 + seed) % 2], 0.25, 0.7); p.add(at(BX(0.17, 0.25, 0.02, m), 0, 0.125, 0)); p.add(at(BX(0.11, 0.045, 0.004, S.glow(cols[(i + 2 + seed) % 2], 0.8)), 0, 0.15, 0.012)); p.position.set(i * 0.2, base + 0.03, -0.04 + Math.abs(i) * 0.06); p.rotation.y = -i * 0.25; p.rotation.x = -0.12; g.add(p); } }
     else if (what === 'statue') { g.add(at(CY(0.16, 0.16, 0.05, C.oak, 20), 0, base + 0.045, 0)); g.add(at(statue(STATUES[seed % STATUES.length], 0.42), 0, base + 0.07, 0)); }
     return { g };
