@@ -5,7 +5,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 ## 2026-12-13
 
 ### Build `2026-11-17kn` · branch `claude/element-chart` (over main's `2026-11-17kl`) · THE GROUND LINE, STAGE 5, ON MAIN: BRAK AND THE GROUND EGG
-- The owner, 2026-12-13: **"Merge"**. Stage 5 (below: Brak, GROUND's robot in the Underground, its QUAKE style and SINKHOLE on your followers, its GROUND egg once a save, GROUND's cards dealt after) goes to main. `km` was taken by another session's branch (`claude/start-game-project-HSh7Z`).
+- The owner, 2026-12-13: **"Merge"**. Stage 5 (below: Brak, GROUND's robot in the Underground, its QUAKE style and SINKHOLE on your followers, its GROUND egg once a save, GROUND's cards dealt after) goes to main. `km` was taken by another session's branch (`claude/start-game-project-HSh7Z`). Full run on `kn`: 133 of 135 suites passed; the QUAKE check's own fault fixed (the one PIERCE goes to whichever form plans first) and passing 3 runs of 3; the collection's slide check failed once and passed 3 runs of 3 after; "THE NEXT ONE AND RESET" still fails now and then, as on main before.
 
 ### No build of its own · branch `claude/element-chart` (over main's `24c43b5c`, after `2026-11-17kk`) · GROUND, stage 5: Brak, the GROUND robot, and the GROUND egg
 - **Brak** (the owner, 2026-12-13: "GROUND: beat its robot", "GROUND: yes, a new one", "Brak", "GROUND robot: the Underground", "all three", "quake"): a new Circuit robot in the Underground's Southwest Storage, by DUST FEELER's buried spot, sending out DUSTJAW, ADOBE and DUST FEELER at level 7 (the agent's). Its lines, colour and deck are the agent's, provisional (`GROUND-LINE.md` §5.9).
