@@ -39156,9 +39156,30 @@ function _bjEnd() {
 function bjState() { return _bj; }
 function casinoSnapshot() { return { credits: casinoCredits }; }
 function casinoApply(d) { casinoCredits = d && Number.isFinite(d.credits) ? Math.max(0, d.credits | 0) : 0; }
+const RL = { pay: 5, house: "house" };
+let rlOpen = false, _rl = null;
+function rlSlots() { return bjSuits().concat([RL.house]); }
+function rlSpin(el, bet, rnd) {
+    rnd = rnd || Math.random;
+    const have = typeof shardCount === "number" ? shardCount : 0, slots = rlSlots();
+    if (!BJ.bets.includes(bet))
+        return { ok: false, why: "NO SUCH BET" };
+    if (el === RL.house || !slots.includes(el))
+        return { ok: false, why: "NO SUCH ELEMENT" };
+    if (have < bet)
+        return { ok: false, why: "NEED ◆" + bet };
+    const land = slots[Math.floor(rnd() * slots.length) % slots.length], win = land === el, credits = win ? bet * RL.pay : 0;
+    shardCount = have - bet + (win ? bet : 0);
+    casinoCredits += credits;
+    _rl = { el, bet, land, win, credits, at: Date.now() };
+    return { ok: true, land, win, credits };
+}
 if (typeof STATION_KINDS !== "undefined")
     STATION_KINDS.blackjack = { name: "JACKPOT'S TABLE", verb: "PLAY BLACKJACK", classes: null,
         use: () => bjOpenTable() ? { ok: true, msg: "", quiet: true } : { ok: false, why: "THE TABLE IS SHUT" } };
+if (typeof STATION_KINDS !== "undefined")
+    STATION_KINDS.roulette = { name: "THE ROULETTE WHEEL", verb: "PLAY ROULETTE", classes: null,
+        use: () => rlOpenTable() ? { ok: true, msg: "", quiet: true } : { ok: false, why: "THE WHEEL IS SHUT" } };
 function bjOpenTable() {
     if (typeof document === "undefined" || !document.body)
         return false;
@@ -39169,6 +39190,8 @@ function bjOpenTable() {
         root.id = "bjRoot";
         document.body.appendChild(root);
     }
+    rlOpen = false;
+    clearTimeout(_rlTimer);
     _bj = null;
     bjOpen = true;
     root.classList.add("open");
@@ -39202,7 +39225,7 @@ function _bjCard(c, hidden) {
     e.appendChild(_bjEl("i", "", el ? el.label : c.s.toUpperCase()));
     return e;
 }
-function _bjBtn(text, fn, off) { const b = _bjEl("button", "bj-btn", text); b.disabled = !!off; b.addEventListener("click", () => { fn(); bjRender(); }); return b; }
+function _bjBtn(text, fn, off, after) { const b = _bjEl("button", "bj-btn", text); b.disabled = !!off; b.addEventListener("click", () => { fn(); (after || bjRender)(); }); return b; }
 function bjRender() {
     const root = typeof document !== "undefined" && document.getElementById("bjRoot");
     if (!root || !bjOpen)
@@ -39274,9 +39297,114 @@ function _bjStyle() {
 #bjRoot .bj-btn { min-width: 96px; min-height: 52px; font: italic 900 20px var(--neo-font, sans-serif); color: #05070f; background: #ffcf3a; border: 0; border-radius: 6px; box-shadow: 3px 3px 0 rgba(0,0,0,0.55); cursor: pointer; touch-action: manipulation; }
 #bjRoot .bj-btn:disabled { opacity: 0.35; cursor: default; } #bjRoot .bj-head .bj-btn { background: #26324f; color: #fff; min-width: 84px; }
 #bjRoot .bj-note { font-weight: 900; color: #b9e6c8; letter-spacing: 0.06em; } #bjRoot .bj-note.big { font-size: 22px; }
+#bjRoot .rl-wrap { position: relative; width: 280px; height: 280px; }
+#bjRoot .rl-wheel { position: absolute; inset: 0; border-radius: 50%; border: 6px solid #ffcf3a; box-shadow: 0 0 24px rgba(255,207,58,0.5), inset 0 0 0 60px rgba(0,0,0,0.25); transition: none; }
+#bjRoot .rl-wheel.spin { animation: rlSpin 1.8s cubic-bezier(0.15, 0.6, 0.2, 1); }
+@keyframes rlSpin { from { transform: rotate(0deg); } }
+#bjRoot .rl-wheel::after { content: ""; position: absolute; left: 50%; top: 50%; width: 70px; height: 70px; margin: -35px; border-radius: 50%; background: radial-gradient(circle, #3a2a0a, #120c02); border: 4px solid #ffcf3a; }
+#bjRoot .rl-lab { position: absolute; left: 50%; top: 50%; width: 80px; margin-left: -40px; margin-top: -7px; text-align: center; font: 900 12px var(--neo-font, sans-serif); color: #05070f; text-shadow: 0 0 3px rgba(255,255,255,0.7); transform-origin: 50% 50%; }
+#bjRoot .rl-pointer { position: absolute; left: 50%; top: -14px; margin-left: -12px; width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 26px solid #fff; filter: drop-shadow(0 2px 3px #000); }
+#bjRoot .bj-btn.rl-el { min-width: 0; padding: 0 14px; font-size: 16px; background: #0d1630; color: var(--c); border: 3px solid var(--c); } #bjRoot .bj-btn.rl-el.on { background: var(--c); color: #05070f; }
 #bjRoot .bj-end { font-size: 24px; font-weight: 900; font-style: italic; } #bjRoot .bj-end.win { color: #ffcf3a; } #bjRoot .bj-end.lose { color: #ff6b6b; } #bjRoot .bj-end.push { color: #d8f5e0; }`;
     document.head.appendChild(st);
 }
+const RL_SPIN_MS = 1800;
+let _rlPick = null, _rlTimer = 0;
+function _rlInfo(id) { if (id === RL.house)
+    return { label: "HOUSE", color: "#ffcf3a" }; const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === id) : null; return e ? { label: e.label, color: e.color } : { label: String(id).toUpperCase(), color: "#ccc" }; }
+function rlOpenTable() {
+    if (typeof document === "undefined" || !document.body)
+        return false;
+    let root = document.getElementById("bjRoot");
+    if (!root) {
+        _bjStyle();
+        root = document.createElement("div");
+        root.id = "bjRoot";
+        document.body.appendChild(root);
+    }
+    bjOpen = false;
+    _bj = null;
+    _rl = null;
+    _rlPick = null;
+    rlOpen = true;
+    root.classList.add("open");
+    rlRender();
+    return true;
+}
+function rlClose() { rlOpen = false; _rl = null; clearTimeout(_rlTimer); const root = typeof document !== "undefined" && document.getElementById("bjRoot"); if (root) {
+    root.classList.remove("open");
+    root.textContent = "";
+} }
+function rlRender() {
+    const root = typeof document !== "undefined" && document.getElementById("bjRoot");
+    if (!root || !rlOpen)
+        return;
+    root.textContent = "";
+    const slots = rlSlots(), spinning = !!_rl && Date.now() - _rl.at < RL_SPIN_MS;
+    const head = _bjEl("div", "bj-head");
+    const tb = _bjEl("div", "bj-titlebox");
+    tb.appendChild(_bjEl("div", "bj-title", "THE ROULETTE WHEEL"));
+    tb.appendChild(_bjEl("div", "bj-sub", "PICK AN ELEMENT · BET · THE BALL PAYS " + RL.pay + "× YOUR BET IN CREDITS · HOUSE TAKES ALL"));
+    head.appendChild(tb);
+    const purse = _bjEl("div", "bj-purse");
+    purse.appendChild(_bjEl("div", "", "◆ " + (typeof shardCount === "number" ? shardCount - (spinning && _rl.win ? _rl.bet : 0) : 0)));
+    purse.appendChild(_bjEl("div", "bj-cr", "CREDITS " + (casinoCredits - (spinning ? _rl.credits : 0))));
+    head.appendChild(purse);
+    head.appendChild(_bjBtn("LEAVE", rlClose, false, rlRender));
+    root.appendChild(head);
+    const felt = _bjEl("div", "bj-felt");
+    const n = slots.length, seg = 360 / n, grad = slots.map((s, i) => _rlInfo(s).color + " " + (i * seg) + "deg " + ((i + 1) * seg) + "deg").join(", ");
+    const wrap = _bjEl("div", "rl-wrap"), wheel = _bjEl("div", "rl-wheel");
+    wheel.style.background = "conic-gradient(" + grad + ")";
+    slots.forEach((s, i) => { const l = _bjEl("div", "rl-lab", _rlInfo(s).label); l.style.transform = "rotate(" + (i * seg + seg / 2) + "deg) translateY(-104px)"; wheel.appendChild(l); });
+    if (_rl) {
+        const i = slots.indexOf(_rl.land), stop = 360 * 4 - (i * seg + seg / 2);
+        wheel.style.transform = "rotate(" + stop + "deg)";
+        if (spinning)
+            wheel.classList.add("spin");
+    }
+    wrap.appendChild(wheel);
+    wrap.appendChild(_bjEl("div", "rl-pointer"));
+    felt.appendChild(wrap);
+    if (_rl && !spinning) {
+        const L = _rlInfo(_rl.land);
+        felt.appendChild(_bjEl("div", "bj-end " + (_rl.win ? "win" : "lose"), "THE BALL LANDS ON " + L.label + (_rl.win ? " · +" + _rl.credits + " CREDITS" : " · YOUR ◆" + _rl.bet + " IS THE HOUSE'S")));
+    }
+    if (!spinning) {
+        const picks = _bjEl("div", "bj-bets");
+        picks.appendChild(_bjEl("div", "bj-note", "ELEMENT"));
+        for (const s of slots) {
+            if (s === RL.house)
+                continue;
+            const I = _rlInfo(s), b = _bjBtn(I.label, () => { _rlPick = s; }, false, rlRender);
+            b.classList.add("rl-el");
+            if (_rlPick === s)
+                b.classList.add("on");
+            if (b.style && b.style.setProperty)
+                b.style.setProperty("--c", I.color);
+            picks.appendChild(b);
+        }
+        felt.appendChild(picks);
+        const bets = _bjEl("div", "bj-bets");
+        bets.appendChild(_bjEl("div", "bj-note", _rlPick ? "BET ON " + _rlInfo(_rlPick).label : "PICK AN ELEMENT, THEN BET"));
+        const have = typeof shardCount === "number" ? shardCount : 0;
+        for (const b of BJ.bets)
+            bets.appendChild(_bjBtn("◆" + b, () => { if (rlSpin(_rlPick, b).ok) {
+                clearTimeout(_rlTimer);
+                _rlTimer = setTimeout(rlRender, RL_SPIN_MS + 30);
+            } }, !_rlPick || have < b, rlRender));
+        felt.appendChild(bets);
+    }
+    else
+        felt.appendChild(_bjEl("div", "bj-note big", "◆" + _rl.bet + " ON " + _rlInfo(_rl.el).label + " · SPINNING…"));
+    root.appendChild(felt);
+}
+try {
+    if (typeof window !== "undefined" && window.addEventListener)
+        window.addEventListener("keydown", e => { if (e && e.key === "Escape" && rlOpen)
+            rlClose(); });
+}
+catch (e) { }
 try {
     if (typeof window !== "undefined" && window.addEventListener)
         window.addEventListener("keydown", e => { if (e && e.key === "Escape" && bjOpen)
@@ -42111,6 +42239,8 @@ function undergroundApply(M) {
             r.powers = r.powers.map(id => id === OLD ? "sd_west_walk_n" : id);
     if (M.props.some(p => p.id === "sd_casino_counter") && !M.stations.some(s => s.id === "st_casino_blackjack"))
         M.stations.push({ id: "st_casino_blackjack", room: "sd_nw_gallery", prop: "sd_casino_counter", kind: "blackjack" });
+    if (M.props.some(p => p.id === "sd_casino_roulette") && !M.stations.some(s => s.id === "st_casino_roulette"))
+        M.stations.push({ id: "st_casino_roulette", room: "sd_nw_gallery", prop: "sd_casino_roulette", kind: "roulette" });
     const props = new Set(M.props.map(p => p.id));
     M.stations = M.stations.filter(s => !s.prop || props.has(s.prop));
     M._underground = true;

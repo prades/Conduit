@@ -4,6 +4,9 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-18
 
+### No build of its own · branch `claude/sharp-meitner-whvn59` · THE CASINO'S ROULETTE
+- **The roulette table in The Underground's casino is a station: PLAY ROULETTE** (the owner: "Go for it"; `FACILITY-CIRCUIT.md` §0). A wheel of the six elements found and a HOUSE slot spins by itself; bet shards on one element; a win gives the shards back and pays 5× the bet in casino credits. The numbers are the agent's, provisional. `js/casino.js`, the station in `js/facilitygrow.js`. Tested: `tests/underground.js`, `tests/facilityplay.js` (eleven stations).
+
 ### No build of its own · branch `claude/sharp-meitner-whvn59` · THE CASINO'S BLACKJACK
 - **JACKPOT's counter in The Underground's casino is a station: PLAY BLACKJACK** (the owner: "have playable games in the casino too"; `FACILITY-CIRCUIT.md` §0). Bet shards, hit or stand against JACKPOT (he hits to 17), a deck of 1 to 11 in element suits; a win pays casino credits (a hand of one suit double), kept with the save. The numbers are the agent's, provisional. New: `js/casino.js`; the station in `js/facilitygrow.js`; the credits in `js/facilitysave.js` and a new game's reset in `js/facilityplay.js`. Tested: `tests/underground.js`.
 
