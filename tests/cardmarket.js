@@ -179,7 +179,7 @@ function realShop() {
 
     group('5. A CIRCUIT BATTLE (?hexfloor)');
     const HEX = await boot('?hexfloor&tutorial=skip');
-    check('a Circuit battle won: the other side is its forms, by form, and the robot (the owner, 2026-12-11: "The card market rates by form"): their ratings down, the squad up; its CHALLENGE? card shows the robot\'s rating and record', () => {
+    check('a Circuit battle won: the other side is its forms, by form, and the robot (the owner, 2026-12-11: "The card market rates by form"): their ratings down, the squad up; its line, the robot\'s rating and record (not on its challenge since 2026-12-18, the owner: "don\'t need all that extra jazz")', () => {
         const r = HEX.J(`(function(){ marketReset(); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; CARD_BATTLE.foeBlock.on = false; circuitTick(); const R = circuitRobots()[0]; if (!R) return { err: 'no robot' };
             player.x = player.targetX = R.x - 2.5; player.y = player.targetY = R.y; player.fpPath = null; partyMembers().forEach((f, i) => { f.x = player.x - 1; f.y = player.y + 0.6 * (i - 1); f.health = f.maxHealth = 1e6; });
             const o = { squad: partyMembers().length, chose: circuitChallenge(R.id) };
@@ -189,7 +189,7 @@ function realShop() {
             o.wild = Object.keys(_mk.r).filter(k => k.indexOf('wild:') === 0); o.card = marketLine(marketRobotKey(R.id)); return o; })()`);
         ok(!r.err, r.err); same(r.chose, true, 'challenged'); same(r.on, 'on', 'the battle on'); ok(r.e, 'no log entry');
         same(r.e.result, 'win', 'won'); same(r.e.robot, 'robot:carrier_fire', 'the robot'); sameJ(r.e.foes, r.keys, 'its forms, by form'); same(r.robot, 995, 'the robot\'s rating'); ok(r.forms.length && r.forms.every(v => v === 1005), 'the squad\'s forms: ' + r.forms); ok(r.theirs.every(v => v === 995), 'its forms\' ratings down: ' + r.theirs); sameJ(r.wild, [], 'no wild kind');
-        same(r.card, 'RATED 995 · 0-1', 'its line'); ok(/marketLine\(marketRobotKey\(r\.id\)\)/.test(rd('js/circuit.js').split('function circuitPrompt')[1] || ''), 'its CHALLENGE? card says it');
+        same(r.card, 'RATED 995 · 0-1', 'its line'); 
     });
 
     group('6. SHOWN');

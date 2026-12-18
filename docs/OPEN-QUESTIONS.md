@@ -129,6 +129,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 2. **The robot's picture** is the dialogue's, 160 pixels, so it is a little soft that big. A sharper one would be a new bake of the robot's model. Wanted?
 3. **Your bar** shows the cube, your class if any, and how many followers you have; its right half is empty. Should it show more (your record, your rating)?
 4. **A robot's own challenge** holds its bars 1.4 s with no buttons while its forms come out. Longer, shorter?
+5. **The prize is not said before a battle any more** (the line under the robot's name taken off, the owner, 2026-12-18: "don't need all that extra jazz"): what a win gives (a booster pack, an egg owed, a GROUND egg, the arena's shards) and the robot's rating are said nowhere until the win. Should any of it be said somewhere else, or is the surprise right?
 
 ## The arena's robots (2026-12-18, branch `claude/start-game-project-HSh7Z` over `2026-11-17kz`, not stamped; `FACILITY-CIRCUIT.md` §2.12)
 
