@@ -93,7 +93,7 @@ function onePage(query, post) {
         same(r.pool1 + ':' + r.ward1, 'true:true', 'after: GROUND in packs, its ward ready'); same(r.prize + ':' + r.ownWard, 'ward_ground:true', 'RUBBLE GUARD given'); same(r.shop, true, 'the shop sells GROUND');
         same(r.save, '["ground"]', 'kept with the save'); same(r.pool2, false, 'a save without it: none');
     });
-    check('THE CHALLENGE, TWO BARS (build 2026-11-17le; the owner, 2026-12-18: "more like Pokémon [...] two different bars [...] the pictures of [...] the challengers"): the robot\'s bar (its picture, element and name; no line-up, prize or rating, the owner, 2026-12-18) and yours (the cube\'s picture, YOU, your squad), VS, CHALLENGE and NOT NOW; a robot\'s own challenge the same bars, CHALLENGES YOU!, no buttons; shut, nothing asked', () => {
+    check('THE CHALLENGE, TWO BARS (build 2026-11-17lg; the owner, 2026-12-18: "more like Pokémon [...] two different bars [...] the pictures of [...] the challengers"): the robot\'s bar (its picture, element and name; no line-up, prize or rating, the owner, 2026-12-18) and yours (the cube\'s picture, YOU, your squad), VS, CHALLENGE and NOT NOW; a robot\'s own challenge the same bars, CHALLENGES YOU!, no buttons; shut, nothing asked', () => {
         const r = HEX.J(`(function(){ const q = circuitRobots().find(x => x.id === 'carrier_fire'), o = {};
             circuitPrompt(q); const h = String(_ci.el.innerHTML); o.asked = _ci.prompt === q;
             o.bars = ['vs-bar them', 'vs-bar you', 'class="vs-vs"', 'class="vs-flash"'].map(k => h.indexOf(k) >= 0).join();

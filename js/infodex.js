@@ -132,7 +132,7 @@ function infoEntries() {
         add("el_" + el.id, "elements", el.label.toUpperCase(), el.color, "Beats " + elNames(beats(el.id)).toLowerCase() + ", weak to " + elNames(beatenBy(el.id)).toLowerCase(),
             ["A " + el.label.toUpperCase() + " follower hits " + elNames(beats(el.id)) + " for ×" + mult(el.id, beats(el.id)[0]) + " and " + elNames(beatenBy(el.id)) + " for ×" + mult(el.id, beatenBy(el.id)[0]) + "; they hit it the other way round.",
              "Its move, " + (a.physical || "—") + " (1 WILL), is the everyday hit of its evolved Brawlers and Technicians; before it evolves a follower makes a plain hit (a Mage shoots). No element has an ultimate: each evolved form has its own. Its hits can " + (a.proc || "proc") + " the target. (Elements have no special attack: a follower's attacks are its primary, an alternate, a card's special attack and its ultimate.)"],
-            wheelRows(el.id).concat([["EVOLVED HIT", a.physical || "—"], ["PROC", (proc !== undefined ? Math.round(proc * 100) + "% " : "") + (a.proc || "")]]));
+            wheelRows(el.id).concat([["EVOLVED HIT", a.physical || "—"], ["PROC", (proc !== undefined ? (typeof CARD_BATTLE !== "undefined" ? Math.round(CARD_BATTLE.chances.primary * 100) + "% " : "") + (a.proc || "") + " (" + Math.round(proc * 100) + "% in real time)" : (a.proc || ""))]]));
     });
 
     // ── RULES ──

@@ -124,7 +124,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
-## The challenge's VS bars (2026-12-18, build `2026-11-17le`; `FACILITY-CIRCUIT.md` §4, R2)
+## The challenge's VS bars (2026-12-18, build `2026-11-17lg`; `FACILITY-CIRCUIT.md` §4, R2)
 1. **The look:** slanted bars, the robot's from the right and yours from the left, a white flash, VS between, the room dimmed (the agent's). Right, or another shape?
 2. **The robot's picture** is the dialogue's, 160 pixels, so it is a little soft that big. A sharper one would be a new bake of the robot's model. Wanted?
 3. **Your bar** shows the cube, your class if any, and how many followers you have; its right half is empty. Should it show more (your record, your rating)?
@@ -164,7 +164,7 @@ The owner: "Remove that launcher site on the arena floor, launcher sites don't e
 2. **The look:** the plate slides out and glows; the hex filled gold or red, breathing (the agent's).
 3. **A long press on one that cannot move** shows nothing (the tap says why). Should it show where it could walk, greyed?
 5. *(Resolved 2026-12-18, build `2026-11-17lb`: not a hang. A Core basic hit's own BASH! knockback moved the enemy out of the next follower's reach, and that order was lost by the rule. Its line now says ITS TARGET MOVED OUT OF REACH.)* **Was: a turn left hanging** (on main before `la`): `tests/cardbattle.js` "THE NEXT ONE AND RESET" failed about half the time.
-6. **The element's own rolls in a card battle** (found 2026-12-18, build `2026-11-17lb`): a basic hit's element still rolls its own effect at the real-time odds (fire's burn 30%, electric's 40%, ice's freeze 8%, flux's 15%, Core's BASH! knockback 30%: `js/elements.js` `ELEMENT_PROC_CHANCE`), on top of the card battles' "Primary 15%" (the owner, 2026-12-06: "Same basic chance as all"). Should they roll at the battles' 15% too?
+6. *(Resolved 2026-12-18, the owner: "Yes, drop the elements to 15%"; built in `2026-11-17le`.)* **The element's own rolls in a card battle** (found 2026-12-18, build `2026-11-17lb`): a basic hit's element still rolls its own effect at the real-time odds (fire's burn 30%, electric's 40%, ice's freeze 8%, flux's 15%, Core's BASH! knockback 30%: `js/elements.js` `ELEMENT_PROC_CHANCE`), on top of the card battles' "Primary 15%" (the owner, 2026-12-06: "Same basic chance as all"). Should they roll at the battles' 15% too?
 4. **A picked follower** stays picked until a hex or something else is tapped, or its MOVE is no longer free. Should it drop after a few seconds?
 
 ## The round arena (2026-12-18, branch `claude/start-game-project-HSh7Z` after `2026-11-17kv`, stamped `2026-11-17kw`; `FACILITY.md`, "The round arena"; `BATTLE-STAGE.md` §4b)

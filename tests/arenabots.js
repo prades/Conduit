@@ -97,7 +97,7 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
         __at([q.x + 30, q.y]); __tick(3); const closed = _ci.prompt === null; return { tap, open, html, held, closed }; })()`);
     check('a tap on one opens its challenge: its name and STAGE 1 OF 4, no line-up or prize under it (the owner, 2026-12-18); it stands still while the card is open, and the card closes when you walk off', () => {
         same(JSON.stringify([card.tap, card.open, card.held, card.closed]), '[true,true,true,true]', 'tapped, open, held, closed');
-        ok(/CORE \u00b7 CHALLENGER \u00b7 STAGE 1 OF 4<\/i><h3>CORE CARRIER</.test(card.html), 'its stage over its name (the challenge\'s two bars, build 2026-11-17le): ' + card.html); ok(!/SENDS OUT|A WIN|SHARDS/.test(card.html), 'nothing under its name: ' + card.html);
+        ok(/CORE \u00b7 CHALLENGER \u00b7 STAGE 1 OF 4<\/i><h3>CORE CARRIER</.test(card.html), 'its stage over its name (the challenge\'s two bars, build 2026-11-17lg): ' + card.html); ok(!/SENDS OUT|A WIN|SHARDS/.test(card.html), 'nothing under its name: ' + card.html);
         ok(/data-act="go" data-id="carrier_core"/.test(card.html), 'its CHALLENGE button');
     });
     const duel = A.J(`(function(){ const q = __bot('carrier_core'), o = {}; circuitArenaPut('carrier_core', 0.5); const rx = q.x, ry = q.y; __at([q.x + 1.2, q.y]); __tick(2); const px = player.x, py = player.y, sq = followers.map(f => [f, f.x, f.y]), others = circuitArenaRobots().filter(z => z !== q).map(z => [z, z.x, z.y]);

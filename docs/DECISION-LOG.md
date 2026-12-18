@@ -12,11 +12,17 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
-## DECISION: A Circuit challenge is two VS bars with the challengers' pictures (2026-12-18, build `2026-11-17le`, branch `claude/friendly-thompson-w581x0`)
+## DECISION: A Circuit challenge is two VS bars with the challengers' pictures (2026-12-18, build `2026-11-17lg`, branch `claude/friendly-thompson-w581x0`)
 - **The owner:** "whenever the player is challenging or is challenged by a follower, it has a really boring UI at the bottom it should be more like Pokémon whenever you get into battle or it flashes on the side with two different bars and it has the pictures of the followers inside not the followers, but the challengers".
 - **Rule:** a robot's challenge, asked by your tap or its own, is two slanted bars over the dimmed room: the robot's from the right in its style's colour, with its picture and its element over its name, nothing under it (the owner, the same day: "don't need all that extra jazz about sends out one form at level 4"; the words along the bar's slant beside the picture: "aligned more correctly on those bars"); yours from the left in your class's colour, with the cube's picture and your squad; a white flash and VS between them; CHALLENGE and NOT NOW below (none on a robot's own challenge, whose bars sweep out by themselves). The pictures are the challengers', never their forms.
 - **Supersedes:** the plain CHALLENGE? card at the bottom of the screen (stage R2). **The agent's, provisional:** the look, the slant, the timings, the hold of a robot's own challenge (1.4 s). Conduit's own look, not another game's: only the genre's two bars and VS.
 - **Canonical:** `FACILITY-CIRCUIT.md` §4, R2. **Code:** `js/circuit.js` (`circuitPrompt`, `CIRCUIT.vs`). **Status:** implemented; checked in a real browser at the iPad's size with all three robots; the suites that use it pass (`circuit`, `circuittutorial`, `cardmarket`, `battlestage`).
+
+## DECISION: The elements' own rolls at the card battles' 15% (2026-12-18, build `2026-11-17le`, branch `claude/zen-cerf-3m8mq5`)
+- **The owner:** asked whether the elements' own extra effects in card battles (fire 30%, electric 40%, ice 8%, flux 15%, Core's knockback 30%, toxic 50%) should drop to the "Primary 15%" rule of 2026-12-06: "Yes, drop the elements to 15%".
+- **Decision:** in a card battle every element's own roll on a hit is the battles' primary chance, 15%, for every element, on its primary and its special, for your followers and the robots' forms. Fights in real time keep each element's own.
+- **Docs/code:** `INSTINCT-BATTLES.md` §9.23 item 10; `js/elements.js` `elementProcChance`; `js/infodex.js`; `tests/cardbattle.js` "THE ELEMENTS AT 15%".
+- **Status:** Implemented and verified (named test); not playtested.
 
 ## DECISION: The arena's basic tier: four roaming Carriers in four stages (2026-12-18, branch `claude/start-game-project-HSh7Z` over `2026-11-17kz`, not stamped)
 - **The owner:** "create a basic tier of interactable, duelable robots within the circuit and arena." By question boxes: "One per missing element"; "Arena rim, they roam"; "Scalable they get tougher decks as you beat them until they get final deck form 4 stages"; "Tougher deck", "Higher level", "More forms"; "When you beat all four"; "By stage: 10/20/30/40"; "Pack + ward, first win", "Shards on every win"; "Build from the drafts".
@@ -39,6 +45,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **The agent's, provisional:** the launcher's chip hidden and its INFO card's words, since the ability has nothing left to do on the map; the old Sewers' sample puzzle's launcher route taken out with its site.
 - **Open:** which form bounces (the code's `hovershell` is named MANTA RAY), the bounce's details, what becomes of the Kinetic Launcher, the catwalks (`OPEN-QUESTIONS.md`, "The launcher sites removed, the bounce").
 - **Docs:** `TECHNICIANS.md` ("The Kinetic Launcher"), `FOLLOWER-UTILITIES.md` §3.4, `FACILITY.md`, `CHANGELOG.md`.
+
 ## DECISION: A card over a follower lights its plate and hex; tap, or press and drag, a follower on the map to move it; a long press shows where it can walk (2026-12-18, build `2026-11-17la`, branch `claude/zen-cerf-3m8mq5`)
 - **The owner:** "So the battle phase, whenever you're applying the cards, like modify and everything, or the energy cards to the followers, I want to make it to where you move the card over to the creature tile or the creature roster menu tab, and that creature tab or tile lights up, indicating that it's will be applied to it. And also make it to where you can click on the creature to move it. Or long press on it to see its moves on the map." Asked in a question box: "Plate and hex together", "Light up red", "Both ways", "Where it can walk".
 - **Decision:** a card held over one of your followers (its plate, its chip or its body on the floor) lights that follower's plate and hex together, gold when it can take the card, red (with the reason) when it cannot. A tap on your follower picks it and lights where it can walk; a tap on a lit hex is its MOVE. A press dragged from it is its plate's drag. A long press lights where it can walk, and gives no order.
