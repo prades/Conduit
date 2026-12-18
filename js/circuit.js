@@ -40,6 +40,7 @@ const CIRCUIT = {
     reach: 6,               // how near you are to it for a tap to challenge (tiles)
     popOut: 1.6,            // how far in front of it its forms land (tiles), a hex apart
     popEvery: 14,           // frames between one form and the next popping out
+    vs: { hold: 1400, out: 380 },   // THE CHALLENGE'S BARS (circuitPrompt): ms a robot's own challenge holds its bars (no buttons), ms the bars take to sweep out. The agent's, provisional
     // WHAT EACH ROBOT SAYS, in the talking box with its picture (js/dialogue.js; the owner, 2026-12-05: "I want different creatures to talk, and even the robots", at four moments: "When you walk up,
     // On the challenge, When it loses, When it wins"). Each in its style's voice (§2.8: fire VANGUARD presses forward, ice HUNTER picks off the weak). The agent's lines, approved (the owner, 2026-12-05: "Push and approve").
     lines: {
@@ -211,6 +212,7 @@ function circuitChallenge(id, led) {
     for (let i = 0; i < n; i++) { const off = (i - (n - 1) / 2) * 1.1, x = r.x + ux * CIRCUIT.popOut + px * off, y = r.y + uy * CIRCUIT.popOut + py * off, h = typeof cardHexStand === "function" ? cardHexStand(x, y, 1.2) : null; spots.push(h || [x, y]); }
     _ci.active = { r, t0: _ciF(), spots, made: 0, battle: false, n, lineup };
     _ciSay(r, r.def.name + " · " + n + (lineup.eggs ? (n === 1 ? " EGG" : " EGGS") : (n === 1 ? " FORM" : " FORMS"))); _ciTalk(r, "challenge");
+    if (led) circuitPrompt(r, "auto");   // (its own challenge, at the end of the way it led you: the two bars, no buttons, CIRCUIT.vs.hold)
     return true;
 }
 // THE ROBOT TALKS (js/dialogue.js): its line for a moment (hello, challenge, lose, win), once a moment until something else happens; its picture and its style's colour in the box
@@ -441,28 +443,80 @@ function circuitRivalAct(a) {
     return true;
 }
 
-// ── THE CHALLENGE CARD: the robot's name, what it sends out, CHALLENGE and NOT NOW (plain controls in the game's colours; the agent's, provisional) ──
-const _CI_CSS = "#circuitPrompt{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:46;display:none;min-width:280px;max-width:92vw;padding:12px 16px 14px;background:rgba(7,13,31,.94);border:2px solid var(--ci,#19e6c1);color:#e8f4ff;font:700 13px var(--neo-font,monospace);text-transform:uppercase;letter-spacing:.06em;text-align:center}" +
-    "#circuitPrompt.open{display:block}#circuitPrompt h3{margin:0 0 4px;font:italic 900 18px var(--neo-font,monospace);color:var(--ci,#19e6c1)}#circuitPrompt p{margin:0 0 10px;color:#9fb6c9;font-weight:500;font-size:11px}" +
-    "#circuitPrompt button{min-height:44px;min-width:120px;margin:0 4px;font:italic 900 14px var(--neo-font,monospace);text-transform:uppercase;color:#e8f4ff;background:#0f1b33;border:1px solid #3c5a7a;cursor:pointer}#circuitPrompt button.go{background:var(--ci,#19e6c1);color:#05070f;border-color:var(--ci,#19e6c1)}";
-function circuitPrompt(r) {
+// ── THE CHALLENGE: TWO BARS (the owner, 2026-12-18: "whenever the player is challenging or is challenged [...] it has a really boring UI at the bottom it should be more like Pokémon whenever you
+// get into battle or it flashes on the side with two different bars and it has the pictures of [...] the challengers"). In place of the plain card at the bottom (CHALLENGE? till build 2026-11-17lb):
+// the screen darkens, the robot's bar sweeps in from the right across the top, its picture at its end in its style's colour, its name, what it sends out and what a win gives; yours from the left
+// across the bottom, your cube's picture, YOU and your squad; a flash, VS between them; CHALLENGE and NOT NOW under them. CHALLENGE sweeps the bars out the way they were going as its forms pop out.
+// A robot's own challenge (it led you to its fight: circuitChallenge's `led`) shows the bars without buttons for CIRCUIT.vs.hold and goes on by itself. The pictures are the challengers', not their
+// forms (the robot's the talking box's, js/dialogue.js _dlgRobotPic; yours the hand's YOU plate's, js/cardfan.js _cfYouModel). Its look, sizes and timings: the agent's, provisional
+const _CI_CSS = "#circuitPrompt{position:fixed;inset:0;z-index:46;display:none;overflow:hidden;pointer-events:auto;color:#e8f4ff;font:700 13px var(--neo-font,monospace);text-transform:uppercase;letter-spacing:.06em;--ci:#19e6c1;--you:#19e6c1}" +
+    "#circuitPrompt.open{display:block}#circuitPrompt.auto,#circuitPrompt.leave{pointer-events:none}" +
+    "#circuitPrompt .vs-dim{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,rgba(3,6,14,.3),rgba(3,6,14,.84) 75%),repeating-linear-gradient(-4deg,transparent 0 26px,rgba(255,255,255,.045) 26px 28px);animation:ciDim .26s ease-out both}" +
+    "#circuitPrompt .vs-bar{position:absolute;left:-10vw;right:-10vw;height:clamp(118px,20vh,180px);display:flex;align-items:center;background:#0a1124;border-top:5px solid var(--c);border-bottom:5px solid var(--c);box-shadow:0 10px 30px rgba(0,0,0,.55)}" +
+    "#circuitPrompt .vs-bar::before{content:'';position:absolute;inset:0;background:linear-gradient(var(--to),var(--c) 0%,transparent 58%);opacity:.5}" +
+    "#circuitPrompt .vs-bar::after{content:'';position:absolute;left:0;right:0;top:22%;height:2px;background:linear-gradient(var(--to),rgba(255,255,255,.7),transparent 70%)}" +
+    "#circuitPrompt .vs-bar.them{--c:var(--ci);--to:270deg;top:17vh;flex-direction:row-reverse;transform:rotate(-4deg);animation:ciInR .34s cubic-bezier(.2,.9,.25,1) both}" +
+    "#circuitPrompt .vs-bar.you{--c:var(--you);--to:90deg;top:58vh;transform:rotate(-4deg);animation:ciInL .34s .08s cubic-bezier(.2,.9,.25,1) both}" +
+    "#circuitPrompt .vs-face{position:relative;z-index:1;flex:none;width:clamp(150px,27vh,236px);height:clamp(150px,27vh,236px);margin:-7vh calc(10vw + 2.5vw) 0}" +
+    "#circuitPrompt .vs-face::before{content:'';position:absolute;inset:6%;background:radial-gradient(circle at 50% 42%,var(--c),#0a1124 72%);clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);opacity:.85}" +
+    "#circuitPrompt .vs-pic{position:relative;width:100%;height:100%;transform:rotate(4deg)}" +
+    "#circuitPrompt .vs-words{position:relative;z-index:1;flex:1;min-width:0;transform:rotate(4deg)}#circuitPrompt .them .vs-words{text-align:right}" +
+    "#circuitPrompt .vs-tag{display:block;font:italic 900 clamp(12px,1.8vh,15px)/1.1 var(--neo-font,monospace);letter-spacing:.14em;color:var(--c)}" +
+    "#circuitPrompt h3{margin:2px 0 4px;font:italic 900 clamp(32px,6.2vh,58px)/1 var(--neo-font,monospace);letter-spacing:.04em;color:#fff;text-shadow:3px 3px 0 rgba(0,0,0,.6)}" +
+    "#circuitPrompt .vs-words p{margin:0;max-width:58vw;color:#c4d3e4;font:600 clamp(11px,1.6vh,14px)/1.35 var(--neo-font,monospace)}#circuitPrompt .them .vs-words p{margin-left:auto}" +
+    "#circuitPrompt .vs-vs{position:absolute;left:50%;top:49vh;transform:translate(-50%,-50%) skewX(-10deg);font:italic 900 clamp(72px,14vh,132px)/1 var(--neo-font,monospace);letter-spacing:-.02em;color:#fff;text-shadow:5px 5px 0 var(--ci),-5px -5px 0 var(--you),0 0 30px rgba(255,255,255,.5);animation:ciVs .42s .3s cubic-bezier(.2,1.5,.4,1) both}" +
+    "#circuitPrompt .vs-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:ciFlash .45s .3s ease-out forwards}" +
+    "#circuitPrompt .vs-acts{position:absolute;left:0;right:0;bottom:calc(6vh + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:16px;animation:ciUp .3s .55s ease-out both}" +
+    "#circuitPrompt button{min-height:54px;min-width:190px;padding:0 22px;font:italic 900 19px var(--neo-font,monospace);letter-spacing:.1em;text-transform:uppercase;color:#e8f4ff;background:#0f1b33;border:2px solid #3c5a7a;transform:skewX(-12deg);cursor:pointer;touch-action:manipulation}" +
+    "#circuitPrompt button.go{background:var(--ci);color:#05070f;border-color:#fff;box-shadow:0 0 22px var(--ci)}#circuitPrompt button:active{filter:brightness(1.3)}" +
+    "#circuitPrompt.leave .vs-bar.them{animation:ciOutL .34s ease-in forwards}#circuitPrompt.leave .vs-bar.you{animation:ciOutR .34s ease-in forwards}#circuitPrompt.leave .vs-vs{animation:ciVsOut .3s ease-in forwards}" +
+    "#circuitPrompt.leave .vs-dim{animation:ciDimOut .36s ease-in forwards}#circuitPrompt.leave .vs-acts{display:none}" +
+    "@keyframes ciDim{from{opacity:0}to{opacity:1}}@keyframes ciDimOut{from{opacity:1}to{opacity:0}}" +
+    "@keyframes ciInR{0%{transform:translateX(115%) rotate(-4deg)}80%{transform:translateX(-1.5%) rotate(-4deg)}100%{transform:translateX(0) rotate(-4deg)}}" +
+    "@keyframes ciInL{0%{transform:translateX(-115%) rotate(-4deg)}80%{transform:translateX(1.5%) rotate(-4deg)}100%{transform:translateX(0) rotate(-4deg)}}" +
+    "@keyframes ciOutL{from{transform:translateX(0) rotate(-4deg)}to{transform:translateX(-120%) rotate(-4deg)}}@keyframes ciOutR{from{transform:translateX(0) rotate(-4deg)}to{transform:translateX(120%) rotate(-4deg)}}" +
+    "@keyframes ciVs{0%{opacity:0;transform:translate(-50%,-50%) skewX(-10deg) scale(2.6)}100%{opacity:1;transform:translate(-50%,-50%) skewX(-10deg) scale(1)}}@keyframes ciVsOut{to{opacity:0;transform:translate(-50%,-50%) skewX(-10deg) scale(1.8)}}" +
+    "@keyframes ciFlash{0%{opacity:.9}100%{opacity:0}}@keyframes ciUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}" +
+    "@media (prefers-reduced-motion:reduce){#circuitPrompt *{animation-duration:.01s!important;animation-delay:0s!important}}";
+// `how`: "auto" for a robot's own challenge (no buttons; it sweeps out by itself)
+function circuitPrompt(r, how) {
     if (typeof document === "undefined" || !document.createElement || !document.body) return false;
     if (!_ci.el) {
         const st = document.createElement("style"); st.textContent = _CI_CSS; (document.head || document.body).appendChild(st);
         const el = document.createElement("div"); el.id = "circuitPrompt"; el.setAttribute("role", "dialog"); document.body.appendChild(el); _ci.el = el;
-        el.addEventListener("click", ev => { const b = ev.target && ev.target.closest ? ev.target.closest("button") : null; if (!b) return; ev.stopPropagation(); if (b.dataset.act === "go") circuitChallenge(b.dataset.id); else circuitPrompt(null); });
+        el.addEventListener("click", ev => { const b = ev.target && ev.target.closest ? ev.target.closest("button") : null; ev.stopPropagation(); if (!b) return; const id = b.dataset.id; _ciVsLeave(); if (b.dataset.act === "go") circuitChallenge(id); });   // (CHALLENGE: the bars sweep out as its forms pop out; NOT NOW: they sweep out)
         el.addEventListener("pointerdown", ev => ev.stopPropagation());
     }
-    _ci.prompt = r || null;
-    if (!r) { _ci.el.classList.remove("open"); return true; }
+    if (!r) { _ci.prompt = null; if (!_ci.leaving) { _ci.el.classList.remove("open"); _ci.el.classList.remove("auto"); } return true; }   // (sweeping out: its own timer shuts it, _ciVsLeave)
+    _ciVsStop(); _ci.prompt = r; const auto = how === "auto";
     const U = circuitLineup(r), n = U.forms.length, names = U.forms.map(id => { const d = EVOLUTIONS[id]; return d ? (U.eggs ? (typeof energyLabel === "function" ? energyLabel(d.element) : String(d.element).toUpperCase()) + " " + (typeof roleLabel === "function" ? roleLabel(d.role) : d.role) + " EGG" : d.name) : String(id).toUpperCase(); });   /* (an egg: its element and class; js/circuittutorial.js) */
     const egg = r.def.prize && r.def.prize.egg && !(typeof elementsHad !== "undefined" && elementsHad.has(r.def.prize.egg)) ? (typeof energyLabel === "function" ? energyLabel(r.def.prize.egg) : String(r.def.prize.egg).toUpperCase()) + " EGG" : "";   // (Brak's GROUND egg, once a save)
     const due = !U.tut && !egg && circuitEggDue(r, U);   /* (outside the tutorial: one of its eggs while you have fewer than three followers, the owner, 2026-12-13) */
     const prize = U.tut || due ? " · A WIN: ONE OF ITS EGGS" + (r.beaten ? "" : " AND A BOOSTER PACK") : r.beaten ? (egg ? " · A WIN: A " + egg : "") : " · A WIN: " + (egg ? "A " + egg + " AND " : "") + "A BOOSTER PACK";
-    if (_ci.el.style && typeof _ci.el.style.setProperty === "function") _ci.el.style.setProperty("--ci", r.col);
-    _ci.el.innerHTML = "<h3>" + r.def.name + (r.beaten ? " · BEATEN" : "") + "</h3><p>SENDS OUT " + n + (U.eggs ? (n === 1 ? " EGG" : " EGGS") : (n === 1 ? " FORM" : " FORMS")) + " AT LEVEL " + U.level + ": " + names.join(", ") + prize + (typeof marketLine === "function" ? " · " + marketLine(marketRobotKey(r.id)) : "") + "</p>" +   /* (THE CARD MARKET: its rating and record, js/cardmarket.js) */
-        '<button class="go" data-act="go" data-id="' + r.id + '">CHALLENGE</button><button data-act="no">NOT NOW</button>';
-    _ci.el.classList.add("open"); return true;
+    const ys = typeof partyMembers === "function" ? partyMembers().length : 0, yt = (typeof playerClassKey !== "undefined" && playerClassKey && typeof className === "function" ? className(playerClassKey) + " \u00b7 " : "") + (ys ? "YOUR SQUAD \u00b7 " + ys + (ys === 1 ? " FOLLOWER" : " FOLLOWERS") : "CHALLENGER");
+    const tag = (typeof energyLabel === "function" ? energyLabel(r.def.style) : String(r.def.style || "").toUpperCase()) + " \u00b7 " + (auto ? "CHALLENGES YOU!" : "CHALLENGER");
+    if (_ci.el.style && typeof _ci.el.style.setProperty === "function") { _ci.el.style.setProperty("--ci", r.col); _ci.el.style.setProperty("--you", typeof playerClassKey !== "undefined" && playerClassKey && typeof classColour === "function" ? classColour(playerClassKey) : "#19e6c1"); }
+    _ci.el.innerHTML = '<div class="vs-dim"></div><div class="vs-bar them"><div class="vs-face"><canvas class="vs-pic" width="240" height="240"></canvas></div><div class="vs-words"><i class="vs-tag">' + tag + "</i><h3>" + r.def.name + (r.beaten ? " · BEATEN" : "") + "</h3><p>SENDS OUT " + n + (U.eggs ? (n === 1 ? " EGG" : " EGGS") : (n === 1 ? " FORM" : " FORMS")) + " AT LEVEL " + U.level + ": " + names.join(", ") + prize + (typeof marketLine === "function" ? " · " + marketLine(marketRobotKey(r.id)) : "") + "</p></div></div>" +   /* (THE CARD MARKET: its rating and record, js/cardmarket.js) */
+        '<div class="vs-bar you"><div class="vs-face"><canvas class="vs-pic" width="240" height="240"></canvas></div><div class="vs-words"><i class="vs-tag">' + yt + '</i><h3>YOU</h3></div></div><b class="vs-vs">VS</b><div class="vs-flash"></div>' +
+        (auto ? "" : '<div class="vs-acts"><button class="go" data-act="go" data-id="' + r.id + '">CHALLENGE</button><button data-act="no">NOT NOW</button></div>');
+    _ci.el.classList.add("open"); if (auto) _ci.el.classList.add("auto"); else _ci.el.classList.remove("auto");
+    _ciVsPics(r, 0); if (auto && typeof setTimeout === "function") _ci.holdT = setTimeout(_ciVsLeave, CIRCUIT.vs.hold);
+    return true;
+}
+// the two pictures: the robot's (its style's colour on its accents) and your cube's; again a little later while a picture is still loading
+function _ciVsPics(r, n) {
+    const el = _ci.el, cs = el && el.querySelectorAll ? el.querySelectorAll("canvas.vs-pic") : null; if (!cs || cs.length < 2 || _ci.prompt !== r) return;
+    let done = 0; const R = typeof _dlgRobotPic === "function" ? _dlgRobotPic(r.col) : null, g = cs[0].getContext ? cs[0].getContext("2d") : null;
+    if (R && g) { g.clearRect(0, 0, cs[0].width, cs[0].height); g.drawImage(R, 0, 0, cs[0].width, cs[0].height); done++; }
+    try { if (typeof _cfYouModel === "function" && _cfYouModel(cs[1])) done++; else if (typeof _cbYouThumb === "function") _cbYouThumb(cs[1], "#19e6c1"); } catch (e) { /* (no picture: the plate alone) */ }
+    if (done < 2 && n < 20 && typeof setTimeout === "function") setTimeout(() => _ciVsPics(r, n + 1), 250);
+}
+// the bars sweep out the way they came in going on, then it shuts
+function _ciVsStop() { if (_ci.holdT) clearTimeout(_ci.holdT); if (_ci.doneT) clearTimeout(_ci.doneT); _ci.holdT = _ci.doneT = 0; _ci.leaving = false; if (_ci.el) _ci.el.classList.remove("leave"); }
+function _ciVsLeave() {
+    const el = _ci.el; if (!el || _ci.leaving) return; if (_ci.holdT) clearTimeout(_ci.holdT); _ci.holdT = 0; _ci.leaving = true; _ci.prompt = null; el.classList.add("leave");
+    const done = () => { _ci.doneT = 0; _ci.leaving = false; el.classList.remove("leave"); el.classList.remove("open"); el.classList.remove("auto"); };
+    if (typeof setTimeout === "function") _ci.doneT = setTimeout(done, CIRCUIT.vs.out); else done();
 }
 // for the 3D view (view3d/gamemap.js): each robot's place, turn, colour and how many of its capsules are full
 function circuitView() { return circuitOn() ? _ci.robots : null; }

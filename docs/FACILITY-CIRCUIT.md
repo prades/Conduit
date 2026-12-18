@@ -504,6 +504,12 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
 2. **R2 · The Carrier and the challenge:**
    - Carriers stand on the hexagon floor, each in its style's colour (`view3d/robot.js`).
    - A tap asks CHALLENGE?; challenged, its capsules go dark one by one as its forms pop out in front of it, and a card battle begins.
+   - **The challenge is two bars, VS** (build `2026-11-17lc`; the owner, 2026-12-18: "it has a really boring UI at the bottom it should be more like Pokémon whenever you get into battle or it flashes on the side with two different bars and it has the pictures of the followers inside not the followers, but the challengers"; `js/circuit.js` `circuitPrompt`). **Superseded:** the plain CHALLENGE? card at the bottom of the screen (since R2). Now, over the dimmed room:
+     - **The robot's bar** sweeps in from the right, in its style's colour: its picture in a hexagon (the Carrier with its accents in its colour, the dialogue's picture, `_dlgRobotPic`), its element and CHALLENGER, its name, and the same line as before: what it sends out, at what level, what a win gives, its card-market rating and record.
+     - **Your bar** sweeps in from the left a moment after, in your class's colour (the cube's green with no class): the cube's picture (the roster's, `_cfYouModel`), your class if you have one, YOUR SQUAD and how many followers, YOU.
+     - Then **a white flash** and **VS** in the middle; then **CHALLENGE** (in the robot's colour) and **NOT NOW**. Either sweeps the bars out the way they came; CHALLENGE starts the battle as before (its forms pop out, the cut to the battle stage).
+     - **A robot's own challenge** (it leads you out of a room too small, then turns, `circuitChallenge(id, true)`): the same bars with **CHALLENGES YOU!** and no buttons, held 1.4 s (`CIRCUIT.vs.hold`) while its forms pop out, then swept out by themselves.
+     - The pictures are of the challengers, never their forms (the owner's words). The look, the timings (sweep 0.34 s, flash and VS at 0.3 s, out 0.38 s) and the slant are the agent's, provisional; reduced motion skips the sweeps.
    - Your squad's cards strike them.
    - **Win:** a booster pack opened free, and the robot marked beaten. **Lose or run:** the forms go back into it, nothing lost.
    - Its forms do not act yet: their turn passes.

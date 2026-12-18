@@ -94,6 +94,18 @@ function onePage(query, post) {
         same(r.pool1 + ':' + r.ward1, 'true:true', 'after: GROUND in packs, its ward ready'); same(r.prize + ':' + r.ownWard, 'ward_ground:true', 'RUBBLE GUARD given'); same(r.shop, true, 'the shop sells GROUND');
         same(r.save, '["ground"]', 'kept with the save'); ok(!/GROUND EGG/.test(r.card2), 'its card after: no egg owed: ' + r.card2); same(r.pool2, false, 'a save without it: none');
     });
+    check('THE CHALLENGE, TWO BARS (build 2026-11-17lc; the owner, 2026-12-18: "more like Pokémon [...] two different bars [...] the pictures of [...] the challengers"): the robot\'s bar (its picture, element, name, what it sends out) and yours (the cube\'s picture, YOU, your squad), VS, CHALLENGE and NOT NOW; a robot\'s own challenge the same bars, CHALLENGES YOU!, no buttons; shut, nothing asked', () => {
+        const r = HEX.J(`(function(){ const q = circuitRobots().find(x => x.id === 'carrier_fire'), o = {};
+            circuitPrompt(q); const h = String(_ci.el.innerHTML); o.asked = _ci.prompt === q;
+            o.bars = ['vs-bar them', 'vs-bar you', 'class="vs-vs"', 'class="vs-flash"'].map(k => h.indexOf(k) >= 0).join();
+            o.pics = (h.match(/<canvas class="vs-pic"/g) || []).length; o.them = /FIRE \\u00b7 CHALLENGER<\\/i><h3>FIRE CARRIER/.test(h) && /SENDS OUT 1 FORM AT LEVEL \\d+: QUILLSTONE/.test(h);
+            o.you = /<h3>YOU<\\/h3>/.test(h) && /YOUR SQUAD \\u00b7 3 FOLLOWERS/.test(h); o.btns = /data-act="go" data-id="carrier_fire">CHALLENGE</.test(h) + ':' + /data-act="no">NOT NOW</.test(h);
+            circuitPrompt(q, 'auto'); const a = String(_ci.el.innerHTML); o.auto = /CHALLENGES YOU!/.test(a) + ':' + /<button/.test(a);
+            _ciVsLeave(); o.leave = _ci.leaving + ':' + (_ci.prompt === null); _ciVsStop(); circuitPrompt(null); o.shut = _ci.prompt === null; return o; })()`);
+        same(r.asked, true, 'asked'); same(r.bars, 'true,true,true,true', 'the robot\'s bar, yours, VS, the flash'); same(r.pics, 2, 'two pictures, the challengers\'');
+        same(r.them, true, 'its bar: FIRE · CHALLENGER, its name, what it sends out'); same(r.you, true, 'yours: YOU, your squad of 3'); same(r.btns, 'true:true', 'CHALLENGE and NOT NOW');
+        same(r.auto, 'true:false', 'its own challenge: CHALLENGES YOU!, no buttons'); same(r.leave, 'true:true', 'going: the bars sweep out, nothing asked'); same(r.shut, true, 'shut');
+    });
     check('a robot\'s form is a real follower form on the red side: the form and level asked, in the world\'s units, never in your followers or your squad; an enemy to yours, and while its side acts your followers are its enemies, its own side not, you yourself never', () => {
         const r = HEX.J(`(function(){ const R = circuitRobots()[0], n0 = followers.length, f = circuitRival('quillstone', 4, [R.x + 1.5, R.y]); if (!f) return null;
             const mine = partyMembers()[0], out = { team: f.team, rival: f.isRival === true, isR: isRivalFollower(f), form: f.evolved, level: f.level, hp: f.health > 0 && f.health === f.maxHealth, inActors: actors.indexOf(f) >= 0, inFollowers: followers.indexOf(f) >= 0, inSquad: partyMembers().indexOf(f) >= 0, n: followers.length - n0,

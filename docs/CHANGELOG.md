@@ -4,6 +4,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-18
 
+### Build `2026-11-17lc` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17lb`) · A CIRCUIT CHALLENGE IS TWO VS BARS
+- **The ask** (the owner, 2026-12-18): "whenever the player is challenging or is challenged by a follower, it has a really boring UI at the bottom it should be more like Pokémon whenever you get into battle or it flashes on the side with two different bars and it has the pictures of the followers inside not the followers, but the challengers".
+- **Replaced:** the plain CHALLENGE? card at the bottom of the screen (`js/circuit.js` `circuitPrompt`).
+- **Now:** over the dimmed room, the robot's bar sweeps in from the right in its style's colour (its picture in a hexagon, its element and CHALLENGER, its name, and the old card's line: what it sends out, at what level, what a win gives, its rating and record); yours from the left in your class's colour (the cube's picture, your class if any, YOUR SQUAD and how many); a white flash and VS between them; then CHALLENGE (in the robot's colour) and NOT NOW. Either sweeps the bars out; CHALLENGE starts the battle as before.
+- **A robot's own challenge** (it leads you out of a room too small, then turns): the same bars, CHALLENGES YOU!, no buttons, held 1.4 s (`CIRCUIT.vs.hold`) while its forms come out, then gone by themselves.
+- The look, the slant and the timings are the agent's, provisional; reduced motion skips the sweeps. The robot's picture is the dialogue's (160 pixels), a little soft at this size (`OPEN-QUESTIONS.md`).
+- **The robots:** nothing to match (how a challenge is asked, not a battle rule).
+- **Tests:** `tests/circuit.js`, a new check "THE CHALLENGE, TWO BARS". The suites that use the challenge pass (`circuit`, `circuittutorial`, `cardmarket`, `battlestage`). Seen in a real browser at 1366 × 886 with all three robots, the sweep frozen at four moments; CHALLENGE leads into the battle with no error. The full run: in progress.
+
 ### Build `2026-11-17lb` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17la`) · THE "SKIPPED ORDER" EXPLAINED: A KNOCKBACK, NOT A HANG; ITS LINE SAYS SO
 - **The ask** (the owner, 2026-12-18, of the bug reported with `la`): "Fix it".
 - **What it was** (traced in `tests/cardbattle.js` "THE NEXT ONE AND RESET", which failed about half the time): not a hanging turn, as `la`'s entry said. The first follower's basic hit, the JELLY RAM's (a Core form), sometimes knocked the enemy a hex away: the Core element's own **BASH!** knockback, a 30% roll on a Core basic hit (`js/elements.js` `ELEMENT_PROC_CHANCE`). The next follower, QUILLSTONE, ordered in reach, was then out of reach, and its order was lost with its energy back, **by the rule** (`CARD-BATTLES.md` §2.15; an attack ordered in reach whose target is no longer in reach finds another in reach, else is lost). The turn did not hang: the last order played and the round went on.
