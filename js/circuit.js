@@ -49,9 +49,9 @@ const CIRCUIT = {
     // `forms` and `levels`: how many forms a robot sends out and at what level, by stage (THE AGENT'S, PROVISIONAL: a ladder beside the Fire Carrier's one form at level 4, the Ice Carrier's two
     // at 6 and Brak's three at 7); its deck by stage: js/circuitcards.js CIRCUIT_DECKS. `rim`: how they roam (all the agent's, provisional; _ciRimBuild below): the net of points they walk on,
     // every `deg` degrees and every `ring` tiles from `in` to `out` tiles outside the terraces' edge, `clear` tiles of open floor round each, `door` tiles from a doorway, the ledge's landing and
-    // the stairs; its pace (tiles a frame), how long it pauses (frames), how many joins of the net a walk is; it stops while you are within `stopNear` tiles
+    // the stairs; `gap` angles left free at each end of a robot's stretch; its pace (tiles a frame), how long it pauses (frames), how many joins of the net a walk is; it stops while you are within `stopNear` tiles
     arena: { room: "arena", ramp: "r_arena_bowl", stages: 4, forms: [1, 2, 2, 3], levels: [4, 6, 8, 10], shards: [10, 20, 30, 40],
-        rim: { in: 0.2, out: 3.2, ring: 0.3, clear: 0.6, door: 3.5, deg: 4, pace: 0.016, waitMin: 150, waitMax: 420, legMin: 4, legMax: 12, stopNear: 4 } },
+        rim: { in: 0.2, out: 3.2, ring: 0.3, clear: 0.6, door: 3.5, deg: 4, gap: 2, pace: 0.016, waitMin: 150, waitMax: 420, legMin: 4, legMax: 12, stopNear: 4 } },
     colours: { fire: "#ff8a3a", ice: "#7fd8ff", electric: "#ffe733", toxic: "#8cff5a", flux: "#c07bff", core: "#ffd27a", blossom: "#ff8fd0", water: "#4fb6ff", ground: "#d2a86e" },   // the style's colour (its band, eye, capsules)
     room: 2.4,              // tiles of open floor round a robot's spot
     reach: 6,               // how near you are to it for a tap to challenge (tiles)
@@ -480,9 +480,10 @@ function circuitArenaWon(r) {
     const all = CIRCUIT.robots.filter(R => R.rim !== undefined);
     if (S < A.stages && all.every(R => _ci.rec.beat[R.id])) {
         _ci.rec.stage = S + 1; _ci.rec.beat = {};
-        for (const q of circuitArenaRobots()) if (!q.forms.length) q.full = circuitLineup(q).forms.length;
+        for (const q of circuitArenaRobots()) q.full = circuitLineup(q).forms.length;
         _ciNotice("THE ARENA \u00b7 STAGE " + (S + 1) + " OF " + A.stages + " \u00b7 ITS ROBOTS GROW STRONGER", "#ffd27a", 34);
     }
+    r.full = circuitLineup(r).forms.length;   // (its capsules lit again: a robot of the arena can always be fought again)
     return pay;
 }
 // THE RIM WALK: where a robot of the arena may walk, made once a map: a net of points on the rim round the bowl. A point every `deg` degrees round the bowl's middle and every `ring` tiles out,
@@ -522,14 +523,14 @@ function circuitArenaRing() { return _ci.ring; }
 // joined-up part of its stretch's points, and it starts in the middle of it, turned to the bowl
 function _ciRimPlace(s) {
     _ci.ring = null; const L = CIRCUIT.robots.filter(R => R.rim !== undefined).sort((p, q) => p.rim - q.rim); if (!L.length) return 0;
-    const G = _ciRimBuild(); if (!G) return 0;
+    const G = _ciRimBuild(), R = CIRCUIT.arena.rim; if (!G) return 0;
     const has = new Array(G.n).fill(false); for (const p of G.nodes) has[p.k] = true;
     let g0 = 0, gl = -1; for (let i = 0; i < G.n; i++) { if (has[i]) continue; let l = 1; while (l < G.n && !has[(i + l) % G.n]) l++; if (l > gl) { gl = l; g0 = i; } }   // (the widest gap: the north side, between the doorways)
     const ks = []; for (let i = 0; i < G.n; i++) { const k = (g0 + Math.max(gl, 0) + i) % G.n; if (has[k]) ks.push(k); }
-    if (ks.length < L.length * 3) return 0;
+    if (ks.length < L.length * (2 * R.gap + 3)) return 0;
     _ci.ring = G; const per = ks.length / L.length;
     L.forEach((D, i) => {
-        const mine = new Set(ks.slice(Math.round(i * per), Math.round((i + 1) * per))), idx = []; G.nodes.forEach((p, q) => { if (mine.has(p.k)) idx.push(q); });
+        const mine = new Set(ks.slice(Math.round(i * per) + R.gap, Math.round((i + 1) * per) - R.gap)), idx = [];   /* (`gap` angles left free at each end: two robots never meet) */ G.nodes.forEach((p, q) => { if (mine.has(p.k)) idx.push(q); });
         let best = [], seen = new Set();   // (the largest joined-up part of its stretch)
         for (const q0 of idx) { if (seen.has(q0)) continue; const comp = [q0]; seen.add(q0); for (let h = 0; h < comp.length; h++) for (const nb of G.nodes[comp[h]].nb) if (mine.has(G.nodes[nb].k) && !seen.has(nb)) { seen.add(nb); comp.push(nb); } if (comp.length > best.length) best = comp; }
         if (!best.length) return;

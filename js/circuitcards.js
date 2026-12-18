@@ -44,12 +44,12 @@ const CIRCUIT_DECKS = {
         { energy: { toxic: 10 }, tactics: { seep: 3, fester: 3, corrode: 1, contagion: 1 } },
         { energy: { toxic: 10 }, tactics: { seep: 3, fester: 3, corrode: 2, contagion: 1, noxious_cloud: 1 } } ] },
     // ELECTRIC · CHANNELER (ELECTRO SKINK a Brawler, THUNDERHEAD a Mage, MANTA RAY a Technician): nothing for two rounds, then every card at once: AMPED, ATTUNE, its Mage's ELEMENTAL SURGE and
-    // OVERCHARGE, JOLT (the tactic card that was STATIC FIELD: yours within 2 hexes GLITCHED)
+    // OVERCHARGE, its Brawler's HEAVY BLOW. (Not JOLT, the tactic card that was STATIC FIELD: a GLITCH takes on no follower, js/combat.js applyGlitch, "Creatures only": §4, stage RI)
     carrier_electric: { stages: [
         { energy: { electric: 10 }, tactics: { amped: 2, attune: 2 } },
         { energy: { electric: 10 }, tactics: { amped: 2, attune: 2, elem_surge: 2 } },
-        { energy: { electric: 10 }, tactics: { amped: 2, attune: 2, elem_surge: 2, overcharge: 1, static_field: 1 } },
-        { energy: { electric: 10 }, tactics: { amped: 2, attune: 2, elem_surge: 2, overcharge: 2, static_field: 2 } } ] },
+        { energy: { electric: 10 }, tactics: { amped: 2, attune: 2, elem_surge: 2, overcharge: 2 } },
+        { energy: { electric: 10 }, tactics: { amped: 3, attune: 2, elem_surge: 2, overcharge: 2, heavy_blow: 1 } } ] },
     // FLUX · TRICKSTER (RIFT MIMIC a Brawler, VOIDSTAR a Mage, GOO PROXY a Technician): VOID PULL drags one of yours out, HEAVY BLOW and BREAKTHROUGH knock it further, CHARGE after its own walk
     carrier_flux: { stages: [
         { energy: { flux: 10 }, tactics: { heavy_blow: 2, charge: 2 } },
@@ -74,8 +74,8 @@ const CIRCUIT_PLAY = {
     // (`spread`: one it can strike first, else the nearest), else the plan's own; a status card only on one that has not that status (`fresh`); CONTAGION and NOXIOUS CLOUD as its turn (`area`)
     toxic: { blocks: true, prey: "spread", pick: ["tactic", "energy"], fresh: true, area: true },
     // CHANNELER (electric): "Saves up for a turn or two, then a surge [...] stuns the strongest of yours first": no card for two rounds (its energy gathers on its forms), every card it can pay
-    // for on each third round (`surge`); each form goes for the strongest of yours not stunned (`strong`: the highest level, then the most health; its forms' own hits stun), JOLT as its turn
-    electric: { blocks: true, prey: "strong", pick: ["energy", "tactic"], surge: 3, area: true },
+    // for on each third round (`surge`); each form goes for the strongest of yours not stunned (`strong`: the highest level, then the most health; its forms' own hits stun)
+    electric: { blocks: true, prey: "strong", pick: ["energy", "tactic"], surge: 3 },
     // TRICKSTER (flux): "pulls one of yours away from the others and strikes the one out of position": each form goes for the one of yours farthest from its nearest ally (`stray`); VOID PULL as
     // its turn on that one when it cannot strike it yet (`pull`)
     flux: { blocks: true, prey: "stray", pick: ["tactic", "energy"], pull: true },
@@ -208,7 +208,7 @@ function circuitCardsPlan() {
         if (R.P.mark && reach && R.tc.hand.indexOf("mark") >= 0 && !(prey.defenseShredded > 0) && forms.some(b => b !== a && _cbCanHit(b, prey, "basic")) && afford("mark") >= 0) { const paid = _ccPay(a, _ccCost(a, "mark"), _ccOwn("mark")); if (paid) { _ccUse("mark"); play.act = "mark"; play.paid = paid; continue; } }
         if (R.P.roll && !reach && !(a._cbRoll > 0) && R.tc.hand.indexOf("on_a_roll") >= 0 && afford("on_a_roll") >= 0) { const paid = _ccPay(a, _ccCost(a, "on_a_roll"), _ccOwn("on_a_roll")); if (paid) { _ccUse("on_a_roll"); play.act = "on_a_roll"; play.paid = paid; continue; } }
         if (R.P.surge && _cb.round % R.P.surge !== 0) continue;   // (CHANNELER: it saves up; every card on each third round, its surge)
-        // THE ARENA'S STYLES' ACTION CARDS (2026-12-18), each its form's turn as MARK is: CONTAGION on a poisoned one of yours with another, not poisoned, beside it; NOXIOUS CLOUD or JOLT with two
+        // THE ARENA'S STYLES' ACTION CARDS (2026-12-18), each its form's turn as MARK is: CONTAGION on a poisoned one of yours with another, not poisoned, beside it; NOXIOUS CLOUD (or any card of its shape) with two
         // of yours in its hexes (one, when one is all you have standing) and one of them without its status; VOID PULL on its prey out of its reach, within the card's range
         if (R.P.area || R.P.pull) { let done = false;
             for (const id of R.tc.hand.slice()) { const C = CARD_CHANCE[id]; if (!C || C.attack || C.team || (C.elOnly && C.elOnly !== a.element) || afford(id) < 0) continue; let tgt = null;

@@ -1,0 +1,231 @@
+// THE ARENA'S ROBOTS, THE BASIC TIER (js/circuit.js, js/circuitcards.js; docs/FACILITY-CIRCUIT.md §2.12). ASKED (the owner, 2026-12-18): "create a basic tier of interactable, duelable robots
+// within the circuit and arena."; "One per missing element" (core BULWARK, toxic BLIGHT, electric CHANNELER, flux TRICKSTER); "Arena rim, they roam"; "Scalable they get tougher decks as you beat
+// them until they get final deck form 4 stages" ("Tougher deck", "Higher level", "More forms"); "When you beat all four"; "By stage: 10/20/30/40"; "Pack + ward, first win", "Shards on every win".
+// Checked: the four are in the arena in their styles; they roam its rim and stay on it (never the bowl, a prop, a doorway, a wall), stop for you, hold still while a panel is open, are no
+// obstacle; the CHALLENGE? card says the stage and the shards; a win pays the stage's shards every time and the pack and ward once; all four beaten moves all up, to 4 and no further; each
+// stage sends more forms at a higher level with a larger deck of cards the robots' side can play; the save keeps the stage and who is beaten (every robot's first win too: a reload pays no second
+// pack), an old save loads at stage 1; a duel is fought on the battle stage's round court and everyone comes back; each style plays its cards in a battle.
+const fs = require('fs');
+const vm = require('vm');
+const path = require('path');
+const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
+const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+
+let failures = 0;
+function group(n) { console.log('\n' + n); }
+function check(name, fn) { try { fn(); console.log('  ok   ' + name); } catch (e) { failures++; console.log('  FAIL ' + name + ' — ' + e.message); } }
+function ok(c, m) { if (!c) throw new Error(m); }
+function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); }
+const SAVE = 'conduit_fp_save', IDS = 'carrier_core,carrier_toxic,carrier_electric,carrier_flux';
+
+async function boot(search, store) {
+    const sb = makeBrowserSandbox(store || {}); sb.location.search = search || '';
+    const context = vm.createContext(sb);
+    const run = s => vm.runInContext(s, context);
+    const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
+    for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
+    run(`gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); canvas.width = 1280; canvas.height = 860; innerWidth = 1100; CARD_BATTLE.on = true; CARD_BATTLE.force3d = true;
+        globalThis.__tick = function (n) { for (let i = 0; i < n; i++) { frame++; facilityTutorialTick(); } };
+        globalThis.__at = function (s) { player.x = player.targetX = player.visualX = s[0]; player.y = player.targetY = player.visualY = s[1]; player.fpPath = null; };
+        globalThis.__bot = function (id) { return circuitRobots().find(q => q.id === id); };
+        globalThis.__packs = 0; { const cr = circuitReward; circuitReward = function () { __packs++; return cr.apply(this, arguments); }; }
+        globalThis.__pays = []; { const aw = circuitArenaWon; circuitArenaWon = function () { const n = aw.apply(this, arguments); if (n) __pays.push(n); return n; }; }   /* (a win's shards, as the arena pays them: a pack's duplicate cards pay shards of their own) */
+        globalThis.__challenge = function (id) { if (typeof dialogueClear === 'function') dialogueClear(); const r = __bot(id); __at([r.x + 1.2, r.y]); __tick(2); circuitChallenge(id); for (let i = 0; i < 3000 && !(_ci.active && _ci.active.battle); i++) __tick(1); return r; };
+        globalThis.__win = function (r) { r.forms.forEach(f => { f.health = 0; f.dead = true; }); __tick(5); cardBattleEnd(); __tick(CARD_BATTLE.easeOut + 8); };   // (every form of it down: the Circuit's win, then the battle ended)
+        globalThis.__beat = function (id) { const r = __challenge(id); __win(r); return r; };
+        globalThis.__step = function () { _simStep(false); const T = cardBattleTurnInfo(); if (T && T.who === 'pick') instinctPick('energy'); };   /* (a step with no picture; your own Instinct level, when one is due, taken at once) */
+        __tick(2);`);
+    return { run, J, store: sb.localStorage };
+}
+const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: the card market's record is in it)
+
+(async () => {
+    const Q = '?hexfloor&tutorial=skip&battles=cards&instinct';
+    const A = await boot(Q);
+
+    group('THE FOUR, IN THE ARENA, EACH IN ITS STYLE');
+    check('four Carriers of the arena: core, toxic, electric and flux, named as the Carriers are, each in its style\'s colour, three forms of its own element (a Brawler, a Mage, a Technician), a way of playing of its own, four lines', () => {
+        const r = A.J(`circuitArenaRobots().map(q => ({ id: q.id, name: q.def.name, style: q.def.style, room: facilityRoomIdAt(q.x, q.y), col: q.col === CIRCUIT.colours[q.def.style], els: q.def.forms.map(f => EVOLUTIONS[f] && !EVOLUTIONS[f].legacy ? EVOLUTIONS[f].element : '?').join(), roles: q.def.forms.map(f => EVOLUTIONS[f].role).join(), play: CIRCUIT_PLAY[q.def.style] ? CIRCUIT_PLAY[q.def.style].prey : null, lines: Object.keys(CIRCUIT.lines[q.id] || {}).join(), hp: 'health' in q, unit: actors.indexOf(q) >= 0 }))`);
+        same(r.map(q => q.id).join(), IDS, 'the four'); same(r.map(q => q.name).join(), 'CORE CARRIER,TOXIC CARRIER,ELECTRIC CARRIER,FLUX CARRIER', 'their names');
+        same(r.map(q => q.play).join(), 'avenge,spread,strong,stray', 'BULWARK, BLIGHT, CHANNELER, TRICKSTER: whom each goes for');
+        for (const q of r) { same(q.room, 'arena', q.id + ' is in'); ok(q.col, q.id + ': its style\'s colour'); same(q.els, [q.style, q.style, q.style].join(), q.id + ': its forms\' elements'); same(q.roles, 'brawler,sniper,camper', q.id + ': its forms\' classes'); same(q.lines, 'hello,challenge,lose,win', q.id + ': its lines'); ok(!q.hp && !q.unit, q.id + ' has health or is a unit'); }
+        same(A.J('circuitRobots().slice(0, 3).map(q => q.id).join()'), 'carrier_fire,carrier_ice,brak', 'the three there were, as they were');
+    });
+
+    group('THEY ROAM THE RIM');
+    const walk = A.J(`(function(){ const G = circuitArenaRing(), R = circuitArenaRobots(), F = _fp.F, rp = F.ramps.find(q => q.id === 'r_arena_bowl').zone, r0 = (rp.x1 - rp.x0) / 2, doors = _fp.portals.filter(p => p.room === 'arena').map(p => [p.x, p.y]).concat(F.ledges.filter(l => l.toRoom === 'arena').map(l => l.to));
+        const p0 = [player.x, player.y], s0 = R.map(q => [q.x, q.y]), far = R.map(() => 0), bad = [], solids = F.solids.length; let minR = 1e9, maxR = 0, minDoor = 1e9, minGap = 1e9, steps = 0, maxStep = 0; __at([-999, -999]);
+        const t0 = Date.now();
+        for (let i = 0; i < 60000; i++) { const was = R.map(q => [q.x, q.y]); frame++; circuitTick();
+            R.forEach((q, k) => { const st = Math.hypot(q.x - was[k][0], q.y - was[k][1]); maxStep = Math.max(maxStep, st); if (st > 0) steps++; });
+            if (i % 4) continue;
+            R.forEach((q, k) => { const d = Math.hypot(q.x - G.cx, q.y - G.cy); minR = Math.min(minR, d); maxR = Math.max(maxR, d); far[k] = Math.max(far[k], Math.hypot(q.x - s0[k][0], q.y - s0[k][1]));
+                for (const D of doors) minDoor = Math.min(minDoor, Math.hypot(D[0] - q.x, D[1] - q.y));
+                for (const o of R) if (o !== q) minGap = Math.min(minGap, Math.hypot(o.x - q.x, o.y - q.y));
+                let why = facilityRoomIdAt(q.x, q.y) !== 'arena' ? 'out of the arena' : facilityHeightAt(q.x, q.y, F) < rp.hA - 0.01 ? 'down a terrace' : null;
+                for (let a = 0; a < 8 && !why; a++) { const x = q.x + Math.cos(a * Math.PI / 4) * 0.4, y = q.y + Math.sin(a * Math.PI / 4) * 0.4; if (!facilityStandOk(x, y)) why = 'by a wall'; else if (facilitySolidAt(x, y, F)) why = 'on a ' + facilitySolidAt(x, y, F).kind; }
+                if (why && bad.length < 6) bad.push(q.id + ' ' + why + ' at ' + q.x.toFixed(1) + ',' + q.y.toFixed(1)); }); }
+        const ms = Date.now() - t0;
+        const ports = _fp.portals.filter(p => p.room === 'arena'), ways = []; for (let i = 0; i < ports.length; i++) for (let j = i + 1; j < ports.length; j++) ways.push(!!facilityPath(ports[i].ax !== undefined ? ports[i].ax : ports[i].x, ports[i].ay !== undefined ? ports[i].ay : ports[i].y, ports[j].ax !== undefined ? ports[j].ax : ports[j].x, ports[j].ay !== undefined ? ports[j].ay : ports[j].y));
+        const o = { n: G.nodes.length, r0, minR, maxR, minDoor, minGap, far, bad, steps, maxStep, ms, ways: ways.join(), nPorts: ports.length, solidsSame: F.solids.length === solids, noSolid: R.every(q => !facilitySolidAt(q.x, q.y, F)), dirs: R.every(q => isFinite(q.dir)) };
+        /* near: it stops and faces you; the game stopped or a panel open: nobody moves; the test hook */
+        const q = R[0]; q.rim.rest = 0; __tick(30); const moving = Math.hypot(q.x - (o._x = q.x), 0) === 0; __at([q.x + 2, q.y]); const x0 = q.x, y0 = q.y; __tick(120); o.stops = Math.hypot(q.x - x0, q.y - y0) < 1e-9; o.faces = Math.abs(q.dir - Math.atan2(player.y - q.y, player.x - q.x)) < 1e-6; delete o._x;
+        __at([-999, -999]); for (const z of R) { z.rim.rest = 0; } const still = fn => { const b = R.map(z => [z.x, z.y]); fn(); __tick(300); return R.every((z, k) => z.x === b[k][0] && z.y === b[k][1]); };
+        o.moves = !still(() => {}); for (const z of R) z.rim.rest = 0;
+        invPanelOpen = true; o.panel = still(() => {}); invPanelOpen = false; gameState.running = false; o.stopped = still(() => {}); gameState.running = true;
+        circuitArenaFreeze(true); o.frozen = still(() => {}); circuitArenaFreeze(false); o.put = circuitArenaPut('carrier_flux', 0) && Math.hypot(__bot('carrier_flux').x - G.nodes[__bot('carrier_flux').rim.order[0]].x, 0) < 1e-9;
+        __at(p0); return o; })()`);
+    check('over 60000 steps with you away each of the four walks its own stretch of the rim: always the arena\'s floor at the rim\'s height (never down a terrace into the bowl), never on or against a lamp, boulder, drum, crate or wall, 3 tiles or more from every doorway and the ledge\'s landing, never on top of another robot', () => {
+        same(walk.bad.join(' | '), '', 'off the rim'); ok(walk.minR >= walk.r0 + 0.1 && walk.maxR <= walk.r0 + 3.6, 'tiles from the bowl\'s middle: ' + walk.minR.toFixed(2) + ' to ' + walk.maxR.toFixed(2) + ' (the terraces end at ' + walk.r0 + ')');
+        ok(walk.minDoor >= 3, 'nearest a doorway or the landing: ' + walk.minDoor.toFixed(2)); ok(walk.minGap >= 1.5, 'nearest two robots came: ' + walk.minGap.toFixed(2));
+        ok(walk.far.every(d => d > 2), 'how far each went from its start: ' + walk.far.map(d => d.toFixed(1)).join()); ok(walk.maxStep <= 0.0161, 'its pace, tiles a step: ' + walk.maxStep); ok(walk.dirs, 'a turn that is no number');
+    });
+    check('it is cheap: the rim\'s net is made once (' + walk.n + ' points), and 60000 steps of all four took ' + walk.ms + ' ms here', () => { ok(walk.n > 100, 'the net: ' + walk.n); ok(walk.ms < 20000, walk.ms + ' ms'); });
+    check('a robot is no obstacle and blocks no doorway: it adds no solid, where it stands is open floor, and there is a way between every two of the arena\'s doorways', () => {
+        ok(walk.solidsSame && walk.noSolid, 'a solid'); ok(walk.nPorts >= 3, 'the arena\'s doorways: ' + walk.nPorts); ok(walk.ways.split(',').every(w => w === 'true'), 'ways between doorways: ' + walk.ways);
+    });
+    check('with you near it stops and turns to you; while a panel is open or the game is stopped nobody moves; the test hook holds them and puts one on a point', () => {
+        same(JSON.stringify([walk.stops, walk.faces]), '[true,true]', 'near: stopped, facing you'); same(walk.moves, true, 'left alone they move');
+        same(JSON.stringify([walk.panel, walk.stopped, walk.frozen, walk.put]), '[true,true,true,true]', 'a panel, the game stopped, frozen, put');
+    });
+
+    group('THE CHALLENGE CARD, A WIN, THE STAGES');
+    const card = A.J(`(function(){ const q = __bot('carrier_core'); __at([q.x + 1.2, q.y]); __tick(2); const p = _ciScreen(q, 40), tap = circuitTap(p[0], p[1]), open = _ci.prompt === q, html = _ci.el ? String(_ci.el.innerHTML) : ''; const x0 = q.x; __tick(60); const held = q.x === x0;
+        __at([q.x + 30, q.y]); __tick(3); const closed = _ci.prompt === null; return { tap, open, html, held, closed }; })()`);
+    check('a tap on one opens its CHALLENGE? card: its name, STAGE 1 OF 4, one form at level 4, a win\'s booster pack and ◆10 SHARDS; it stands still while the card is open, and the card closes when you walk off', () => {
+        same(JSON.stringify([card.tap, card.open, card.held, card.closed]), '[true,true,true,true]', 'tapped, open, held, closed');
+        ok(/CORE CARRIER \u00b7 STAGE 1 OF 4</.test(card.html), 'its name and stage: ' + card.html); ok(/SENDS OUT 1 FORM AT LEVEL 4: JELLY RAM/.test(card.html), 'what it sends: ' + card.html);
+        ok(/A WIN: A BOOSTER PACK AND \u25c610 SHARDS/.test(card.html), 'the prize: ' + card.html); ok(/data-act="go" data-id="carrier_core"/.test(card.html), 'its CHALLENGE button');
+    });
+    const duel = A.J(`(function(){ const q = __bot('carrier_core'), o = {}; circuitArenaPut('carrier_core', 0.5); const rx = q.x, ry = q.y; __at([q.x + 1.2, q.y]); __tick(2); const px = player.x, py = player.y, sq = followers.map(f => [f, f.x, f.y]), others = circuitArenaRobots().filter(z => z !== q).map(z => [z, z.x, z.y]);
+        const sh = shardCount; circuitChallenge('carrier_core'); for (let i = 0; i < 3000 && !(_ci.active && _ci.active.battle); i++) __tick(1); __tick(30);
+        o.battle = cardBattlePhase(); o.room = facilityRoomIdAt(player.x, player.y); const st = battleStageState(); o.look = st.look ? [st.look.room, st.look.bowl].join() : null; o.forms = q.forms.map(f => f.evolved + ':' + f.level).join(); o.robotOn = facilityRoomIdAt(q.x, q.y); o.rob = _cb.rob ? [_cb.rob.id, _cb.rob.style, _cb.rob.P.prey].join() : null;
+        o.deck = _cb.rob ? _cb.rob.en.pool.length + _cb.rob.en.hand.length + ':' + (_cb.rob.tc.pool.length + _cb.rob.tc.hand.length) : null;
+        o.othersStill = others.every(([z, x, y]) => z.x === x && z.y === y); o.ward0 = equipOwns('ward_core');
+        __win(q); o.after = cardBattlePhase(); o.back = +Math.hypot(player.x - px, player.y - py).toFixed(4); o.robotBack = +Math.hypot(q.x - rx, q.y - ry).toFixed(4); o.squadBack = sq.every(([f, x, y]) => f.dead || Math.hypot(f.x - x, f.y - y) < 0.01);
+        o.paid = __pays.join(); o.packs = __packs; o.ward = equipOwns('ward_core'); o.beaten = [q.beaten, circuitArenaBeat('carrier_core'), circuitArenaStage()].join(); o.notice = floatingTexts.some(t => /\\+\\u25c610 SHARDS/.test(t.text));
+        o.mk = marketRecord(marketRobotKey('carrier_core')); o.saved = JSON.parse(localStorage.getItem('${SAVE}')).crob;
+        __at([-999, -999]); q.rim.rest = 0; const x1 = q.x, y1 = q.y; __tick(200); o.reveal = [typeof cardsPanelOpen !== 'undefined' && !!cardsPanelOpen, q.x === x1 && q.y === y1].join(); cardsPanelOpen = false;   /* (the pack's reveal is a panel: nobody moves under it) */ __tick(400); o.roamsOn = Math.hypot(q.x - x1, q.y - y1) > 0.5 && facilityRoomIdAt(q.x, q.y) === 'arena';
+        circuitArenaPut('carrier_core', 0.5); __pays.length = 0; __beat('carrier_core'); o.again = [__pays.join(), __packs, circuitArenaStage()].join();
+        circuitPrompt(q); o.card2 = String(_ci.el.innerHTML); circuitPrompt(null); return o; })()`);
+    check('a duel with one is a card battle on the battle stage\'s round court (the arena\'s look), its one form out at level 4 with its stage 1 deck (10 energy, 4 tactic cards), the robot on the stage, the other three held still; won, everyone is back where they stood and it roams on', () => {
+        same(JSON.stringify([duel.battle, duel.room, duel.look, duel.robotOn]), '["on","battle_stage","arena,true","battle_stage"]', 'on, on the stage, the arena\'s bowl look, the robot there');
+        same(duel.forms, 'jellyram:4', 'its form'); same(duel.rob, 'carrier_core,core,avenge', 'its cards\' side'); same(duel.deck, '10:4', 'its deck'); same(duel.othersStill, true, 'the others moved during the battle');
+        same(JSON.stringify([duel.back, duel.robotBack, duel.squadBack, duel.reveal, duel.roamsOn]), '[0,0,true,"true,true",true]', 'you, it and your squad back; held while the pack\'s reveal is open; then it roams on');
+    });
+    check('the first win pays ◆10 (said on the screen), the booster pack and CORE\'s ward once, is kept in the save at once and rated by the card market; a rematch pays ◆10 again and nothing else, its card then says BEATEN and no pack', () => {
+        same(JSON.stringify([duel.ward0, duel.paid, duel.packs, duel.ward, duel.beaten, duel.notice]), '[false,"10",1,true,"true,true,1",true]', 'no ward before; 10 shards, one pack, the ward; beaten at stage 1; the notice');
+        same(JSON.stringify(duel.saved), JSON.stringify({ beaten: ['carrier_core'], stage: 1, beat: ['carrier_core'] }), 'the save'); ok(duel.mk && duel.mk.l === 1, 'the market\'s record: ' + JSON.stringify(duel.mk));
+        same(duel.again, '10,1,1', 'the rematch: 10 shards, still one pack, still stage 1'); ok(/STAGE 1 OF 4 \u00b7 BEATEN</.test(duel.card2) && /A WIN: \u25c610 SHARDS/.test(duel.card2) && !/BOOSTER/.test(duel.card2), 'its card after: ' + duel.card2);
+    });
+    const stages = A.J(`(function(){ const o = { rows: [] }, ids = '${IDS}'.split(',');
+        const row = () => ({ stage: circuitArenaStage(), pay: circuitArenaShards(), bots: ids.map(id => { const U = circuitLineup(__bot(id)), D = circuitDeckOf(id); return { n: U.forms.length, lv: U.level, forms: U.forms.join('+'), full: __bot(id).full, en: D.energy.length, tc: D.tactics.length, cards: D.tactics.slice().sort().join() }; }) });
+        o.rows.push(row()); o.three = []; __beat('carrier_toxic'); __beat('carrier_electric'); o.three = [circuitArenaStage(), ids.map(circuitArenaBeat).join()];
+        __pays.length = 0; __beat('carrier_flux'); o.up = [circuitArenaStage(), ids.map(circuitArenaBeat).join(), __pays.join(), floatingTexts.some(t => /THE ARENA \\u00b7 STAGE 2 OF 4/.test(t.text))]; o.rows.push(row());
+        const q = __challenge('carrier_toxic'); o.s2 = q.forms.map(f => f.evolved + ':' + f.level).join(); o.s2deck = _cb.rob.tc.pool.length + _cb.rob.tc.hand.length; __win(q);
+        __pays.length = 0; for (let s = 2; s <= 4; s++) { for (const id of ids) { if (circuitArenaBeat(id)) continue; __beat(id); } if (s < 4) o.rows.push(row()); } o.pays = __pays.slice(); o.packs = __packs; o.wards = ['core', 'toxic', 'electric', 'flux'].map(e => equipOwns('ward_' + e)).join();
+        __pays.length = 0; for (const id of ids) __beat(id); o.last = [circuitArenaStage(), ids.map(circuitArenaBeat).join(), __pays.join('+'), __packs];
+        const q4 = __challenge('carrier_flux'); o.s4 = q4.forms.map(f => f.evolved + ':' + f.level).join(); __win(q4);
+        o.playable = ids.every(id => CIRCUIT_DECKS[id].stages.length === 4 && CIRCUIT_DECKS[id].stages.every(S => Object.keys(S.tactics).every(t => { const C = CARD_CHANCE[t]; return !!C && Object.values(S.tactics).every(n => n <= 3) && (C.attack || C.teamShield || t === 'mark' || C.contagion || C.cloud || C.field || (C.pull && C.target)); }) && Object.keys(S.energy).join() === __bot(id).def.style));
+        o.saved = facilitySaveCollect().crob; return o; })()`);
+    check('three of the four beaten: still stage 1; the fourth: ALL move up to stage 2 together (said on the screen), nobody beaten at it yet, the win paid at stage 1\'s rate', () => {
+        same(JSON.stringify(stages.three), '[1,"true,true,true,false"]', 'three beaten'); same(JSON.stringify(stages.up), '[2,"false,false,false,false","10",true]', 'the fourth');
+        same(stages.s2 + ' / ' + stages.s2deck, 'seeper:6,rotshard:6 / 6', 'the Toxic Carrier at stage 2: two forms at level 6, 6 tactic cards');
+    });
+    check('each stage sends more forms at a higher level with a larger deck, and pays more: 1 form at level 4 with 4 tactic cards for ◆10; 2 at 6 with 6 for ◆20; 2 at 8 with 8 for ◆30; 3 at 10 with 10 for ◆40; 10 energy of its own element throughout; every card one the game has, at most 3 of it, and one the robots\' side can play', () => {
+        same(stages.rows.map(r => r.stage + ':' + r.pay).join(), '1:10,2:20,3:30,4:40', 'the stages and their shards');
+        stages.rows.forEach((r, i) => { for (const b of r.bots) same([b.n, b.lv, b.en, b.tc, b.full].join(), [[1, 2, 2, 3][i], [4, 6, 8, 10][i], 10, [4, 6, 8, 10][i], [1, 2, 2, 3][i]].join(), 'stage ' + r.stage + ': forms, level, energy, tactic cards, capsules lit (' + b.forms + ')'); });
+        same(stages.rows[3].bots.map(b => b.forms).join(), 'jellyram+hornshell+hammerslug,seeper+rotshard+blightspider,electroskink+thunderhead+hovershell,mimic+voidstar+gooproxy', 'stage 4\'s forms');
+        same(stages.s4, 'mimic:10,voidstar:10,gooproxy:10', 'the Flux Carrier\'s three out at stage 4'); same(stages.playable, true, 'a deck with a card the robots cannot play, more than 3 of one, or another element\'s energy');
+        for (const r of stages.rows) for (const b of r.bots) ok(stages.rows.indexOf(r) === 0 || b.cards !== stages.rows[stages.rows.indexOf(r) - 1].bots[r.bots.indexOf(b)].cards, 'a stage whose deck did not change');
+    });
+    check('wins at stage 2, 3 and 4 pay ◆20, ◆30 and ◆40; the pack and ward were paid once a robot (four packs, four wards); at stage 4 all four beaten again stay at stage 4, each win ◆40', () => {
+        same(stages.pays.join(), '20,20,20,30,30,30,30,40,40,40,40', 'the wins\' shards (the Toxic Carrier\'s stage 2 win was the check above)'); same(stages.packs + '|' + stages.wards, '4|true,true,true,true', 'packs and wards');
+        same(JSON.stringify(stages.last), '[4,"true,true,true,true","40+40+40+40",4]', 'stage 4, all beaten, 160 shards, no more packs'); same(JSON.stringify(stages.saved), JSON.stringify({ beaten: IDS.split(','), stage: 4, beat: IDS.split(',') }), 'the save');
+    });
+
+    group('THE SAVE');
+    const B = await boot(Q), fire = B.J(`(function(){ __beat('carrier_core'); __beat('carrier_toxic'); const r = __bot('carrier_fire'); const b = __packs; circuitChallenge('carrier_fire', true); for (let i = 0; i < 3000 && !(_ci.active && _ci.active.battle); i++) __tick(1); __win(r); facilitySaveWrite();
+        return { packs: __packs - b, beaten: r.beaten, save: JSON.parse(localStorage.getItem('${SAVE}')).crob, key: /^conduit_fp_/.test('${SAVE}'), fields: Object.keys(facilitySaveCollect()).length }; })()`);
+    const store = snap(B), L = await boot(Q, Object.assign({}, store));
+    const load = L.J(`(function(){ const o = { stage: circuitArenaStage(), beat: '${IDS}'.split(',').map(circuitArenaBeat).join(), beaten: circuitRobots().map(q => q.id + ':' + q.beaten).join(), n: circuitRobots().length };
+        const r = __bot('carrier_fire'), b = __packs, w = equipOwns('ward_fire'); circuitChallenge('carrier_fire', true); for (let i = 0; i < 3000 && !(_ci.active && _ci.active.battle); i++) __tick(1); __win(r); o.firePacks = __packs - b;
+        __pays.length = 0; __beat('carrier_core'); o.core = [__packs - b, __pays.join()].join(); __beat('carrier_electric'); o.el = __packs - b; __beat('carrier_flux'); o.up = circuitArenaStage(); return o; })()`);
+    check('the save keeps every robot beaten once, the arena\'s stage and who is beaten at it, in one field (crob) of the game\'s own save (42 fields)', () => {
+        same(JSON.stringify(fire.save), JSON.stringify({ beaten: ['carrier_core', 'carrier_toxic', 'carrier_fire'], stage: 1, beat: ['carrier_core', 'carrier_toxic'] }), 'the save'); same(JSON.stringify([fire.packs, fire.beaten, fire.key, fire.fields]), '[1,true,true,42]', 'the Fire Carrier\'s first win, the key, the fields');
+    });
+    check('loaded, the stage and the beaten are as they were; THE FIRST WIN IS NOT PAID TWICE (until 2026-12-18 a robot\'s `beaten` was not saved, and a reload paid its pack and ward again): the Fire Carrier and the Core Carrier, beaten again, give no pack, the Core Carrier its ◆10; the two not yet beaten give theirs, and the fourth moves all up', () => {
+        same(JSON.stringify([load.n, load.stage, load.beat]), '[7,1,"true,true,false,false"]', 'loaded'); ok(/carrier_fire:true/.test(load.beaten) && /carrier_ice:false/.test(load.beaten) && /carrier_core:true/.test(load.beaten) && /carrier_flux:false/.test(load.beaten), 'beaten once: ' + load.beaten);
+        same(JSON.stringify([load.firePacks, load.core, load.el, load.up]), '[0,"0,10",1,2]', 'no pack for the two beaten before, one for the Electric Carrier, stage 2 after the Flux Carrier');
+    });
+    const old = JSON.parse(store[SAVE]); delete old.crob; const O = await boot(Q, Object.assign({}, store, { [SAVE]: JSON.stringify(old) }));
+    const bad = JSON.parse(store[SAVE]); bad.crob = { beaten: 'x', stage: 99, beat: [3, null, 'carrier_fire', 'carrier_flux', 'nobody'] }; const M = await boot(Q, Object.assign({}, store, { [SAVE]: JSON.stringify(bad) }));
+    const all = JSON.parse(store[SAVE]); all.crob = { beaten: [], stage: 2, beat: IDS.split(',') }; const U = await boot(Q, Object.assign({}, store, { [SAVE]: JSON.stringify(all) }));
+    const N = await boot(Q);
+    check('a game saved before (no crob) loads at stage 1 with nobody beaten at it, and a robot the card market\'s record says you have beaten counts as beaten once (no second pack); a new game: stage 1, nobody beaten', () => {
+        const o = O.J(`({ stage: circuitArenaStage(), beat: '${IDS}'.split(',').map(circuitArenaBeat).join(), beaten: circuitRobots().filter(q => q.beaten).map(q => q.id).join(), n: circuitArenaRobots().length })`);
+        same(JSON.stringify(o), JSON.stringify({ stage: 1, beat: 'false,false,false,false', beaten: 'carrier_fire,carrier_core,carrier_toxic', n: 4 }), 'the old save');
+        same(JSON.stringify(N.J(`({ stage: circuitArenaStage(), beaten: circuitRobots().filter(q => q.beaten).length, beat: Object.keys(_ci.rec.beat).length })`)), '{"stage":1,"beaten":0,"beat":0}', 'a new game');
+    });
+    check('a malformed crob loads as far as it makes sense and throws nothing (a stage out of range: 1; a list that is no list: none; ids that are no arena robot\'s: dropped); all four beaten at a stage below the last and not moved up: moved up on load', () => {
+        same(JSON.stringify(M.J(`({ stage: circuitArenaStage(), beat: Object.keys(_ci.rec.beat).join(), beaten: Object.keys(_ci.rec.beaten).length, n: circuitRobots().length })`)), '{"stage":1,"beat":"carrier_flux","beaten":0,"n":7}', 'the malformed one');
+        same(JSON.stringify(U.J(`({ stage: circuitArenaStage(), beat: Object.keys(_ci.rec.beat).length, full: circuitArenaRobots().map(q => q.full).join() })`)), '{"stage":3,"beat":0,"full":"2,2,2,2"}', 'all four beaten at 2');
+    });
+
+    group('EACH STYLE PLAYS ITS CARDS (the robots by the player\'s rules: the same battle, deck, hand, energy and Instinct as the other robots\')');
+    const P = await boot(Q);
+    const play = P.J(`(function(){ const out = {}; _ci.rec.stage = 4; for (const q of circuitArenaRobots()) q.full = 3;
+        for (const f of followers) { f.health = f.maxHealth = 1e6; }
+        for (const id of '${IDS}'.split(',')) { const o = out[id] = { threw: '' }; try { const q = __challenge(id); o.n = q.forms.length; for (const f of q.forms) f.health = f.maxHealth = 1e6; const R = _cb.rob; o.style = R.style; o.deck = R.en.pool.length + R.en.hand.length + ':' + (R.tc.pool.length + R.tc.hand.length);
+                let rounds = 0; o.statuses = new Set(); for (let k = 0; k < 9 && cardBattleActive(); k++) { for (let i = 0; i < 400 && !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you' && !_cb.playing); i++) __step(); try { _cbOrder(followers.find(f => !f.dead && _cb.squad.indexOf(f) >= 0), 'block'); cardBattleEndTurn(); } catch (e) {} for (let i = 0; i < 1500 && (i < 6 || !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you' && !_cb.playing)); i++) { __step(); for (const f of followers) { if (f.poisoned > 0) o.statuses.add('poison'); if (f.stunned > 0) o.statuses.add('stun'); if (f.blinded > 0) o.statuses.add('blind'); if (f.glitched > 0) o.statuses.add('glitch'); } } rounds = _cb.round; }
+                o.rounds = rounds; o.played = [...new Set(R.played.map(p => p.id))].sort().join(); o.surge = id === 'carrier_electric' ? R.played.every(p => p.round % 3 === 0) : null; o.inst = R.inst.level + R.inst.ticks > 0; o.statuses = [...o.statuses].sort().join(); o.on = cardBattlePhase();
+                __win(q); o.stage = circuitArenaStage(); } catch (e) { o.threw = String(e && e.stack || e).slice(0, 400); try { cardBattleEnd(); cardBattleReset(); } catch (x) {} } }
+        return out; })()`);
+    for (const id of IDS.split(',')) check(id + ' at stage 4: three forms, a deck of 10 and 10, nine rounds (one of yours blocking, the rest standing) without an error, cards played from its hand', () => {
+        const o = play[id]; same(o.threw, '', 'it threw'); same([o.n, o.deck].join(), '3,10:10', 'its forms and deck'); ok(o.rounds >= 6, 'rounds played: ' + o.rounds); ok(o.played.length > 0, 'it played no card in ' + o.rounds + ' rounds');
+        console.log('         (' + o.style + ' played: ' + o.played + '; statuses on yours: ' + (o.statuses || 'none') + ')');
+    });
+    check('BLIGHT poisons yours; the CHANNELER plays cards only on each third round (its surge) and its forms stun; every robot earns Instinct', () => {
+        ok(/poison/.test(play.carrier_toxic.statuses), 'the Toxic Carrier poisoned nobody: ' + play.carrier_toxic.statuses); same(play.carrier_electric.surge, true, 'a card outside a third round');
+        ok(IDS.split(',').some(id => play[id].inst), 'no Instinct earned by any');
+    });
+    const unit = P.J(`(function(){ const o = {}, a = { x: 0, y: 0 }, mk = (x, y, more) => Object.assign({ x, y, health: 50, maxHealth: 100, level: 5 }, more || {}); const hd = _cbHexDist, pk = _cbFoePreyOk, ch = _cbCanHit; _cbHexDist = (p, q) => Math.round(Math.hypot(p.x - q.x, p.y - q.y)); _cbFoePreyOk = () => true; _cbCanHit = () => false;
+        try { const A1 = mk(1, 0), B1 = mk(2, 0), C1 = mk(9, 0); o.stray = _ccStray(a, [A1, B1, C1]) === C1; o.strayAlone = _ccStray(a, [A1]) === null;
+            const S1 = mk(1, 0, { level: 9, stunned: 30 }), S2 = mk(2, 0, { level: 7 }), S3 = mk(3, 0, { level: 3 }); o.strong = _ccStrong(a, [S3, S1, S2]) === S2; o.strongAll = _ccStrong(a, [S1]) === S1;
+            const P1 = mk(1, 0, { toxicWeakened: 60 }), P2 = mk(5, 0), P3 = mk(3, 0, { slowed: 10 }); o.spread = _ccSpread(a, [P1, P2, P3]) === P2; o.spreadNone = _ccSpread(a, [P1, P3]) === null;
+            const H = mk(4, 0); o.avenge = _ccAvenge(Object.assign({}, a, { _cbHitBy: H }), [A1, H]) === H; o.avengeNone = _ccAvenge(a, [A1]) === null; o.avengeGone = _ccAvenge(Object.assign({}, a, { _cbHitBy: H }), [A1]) === null;
+        } finally { _cbHexDist = hd; _cbFoePreyOk = pk; _cbCanHit = ch; } return o; })()`);
+    check('whom each style goes for: the TRICKSTER the one of yours farthest from its nearest ally; the CHANNELER the strongest not stunned; BLIGHT one with no harmful status; the BULWARK the one that struck it last (else, each, the battle\'s own choice)', () => {
+        same(JSON.stringify(unit), JSON.stringify({ stray: true, strayAlone: true, strong: true, strongAll: true, spread: true, spreadNone: true, avenge: true, avengeNone: true, avengeGone: true }), 'the picks');
+    });
+    const acts = P.J(`(function(){ const o = {}; const sq = followers.filter(f => !f.dead);
+        const fight = (id, stage) => { _ci.rec.stage = stage; const q = __challenge(id); for (const f of q.forms.concat(sq)) f.health = f.maxHealth = 1e6; for (let i = 0; i < 400 && !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you' && !_cb.playing); i++) __step(); return [q, _cb.rob]; };
+        /* its plan made again with this hand until the card is some form's turn (a form's block roll may take its turn instead), then that form's slot, as the battle calls it */
+        const plan = (R, card, el, pre) => { for (let k = 0; k < 40; k++) { R.tc.pool = [card]; R.tc.hand = []; R.en.pool = []; R.en.hand = [el, el, el, el]; if (pre) pre(); _cbFoePlan(); for (const [a, pl] of R.plays) if (pl.act === card) return [a, pl]; } return [null, null]; };
+        const at = f => { const s = _cb.slots.get(f); return s.x.toFixed(2) + ',' + s.y.toFixed(2); };
+        /* the hexes between two fighters, set for the check (a battle begins with the two sides four hexes and more apart): yours 0 and 1 one and two hexes from every form, yours 0 and 1 beside each other, anyone else far */
+        const hd = _cbHexDist, near = (p, q) => { const ip = sq.indexOf(p), iq = sq.indexOf(q); if (ip >= 0 && iq >= 0) return ip + iq === 1 ? 1 : 7; const i = ip >= 0 ? ip : iq; return i === 0 ? 1 : i === 1 ? 2 : 7; };
+        try { let [q, R] = fight('carrier_toxic', 4); _cbHexDist = near; let [a, pl] = plan(R, 'noxious_cloud', 'toxic', () => { for (const f of sq) f.poisoned = 0; });
+            o.cloud = !!a && a.element === 'toxic'; o.cloudWord = a ? circuitCardsSlot(a, _cb.foePlan.get(a).prey, false) : null; o.cloudHit = sq[0].poisoned > 0 && sq[1].poisoned > 0 && sq.slice(2).every(f => !(f.poisoned > 0));
+            o.ticks = sq[0].poisonDamage > 0; o.spent = R.tc.used.indexOf('noxious_cloud') >= 0 && R.played.some(p => p.id === 'noxious_cloud');
+            [a, pl] = plan(R, 'contagion', 'toxic', () => { for (const f of sq) f.poisoned = f === sq[0] ? 600 : 0; }); o.contagion = !!a && pl.tgt === sq[0]; if (a) { circuitCardsSlot(a, _cb.foePlan.get(a).prey, false); o.contagion = o.contagion && sq[1].poisoned > 0 && sq.slice(2).every(f => !(f.poisoned > 0)); }
+            _cbHexDist = hd; __win(q);
+            [q, R] = fight('carrier_electric', 4); _cbHexDist = near; o.noJolt = !CIRCUIT_DECKS.carrier_electric.stages.some(S => S.tactics.static_field) && applyGlitch(sq[0], 60) === false;
+            const surge = n => { _cb.round = n; R.tc.pool = ['amped', 'attune']; R.tc.hand = []; R.en.pool = []; R.en.hand = ['electric', 'electric', 'electric', 'electric']; for (let k = 0; k < 40; k++) { _cbFoePlan(); if ([...R.plays.values()].some(p => p.mods.length)) return true; R.tc.pool = R.tc.pool.concat(R.tc.hand, R.tc.used).slice(0, 2); R.tc.hand = []; R.tc.used = []; } return false; };
+            { const ch = _cbCanHit; _cbCanHit = () => true;   /* (every one of yours in its reach, for the check) */ try { o.saves = [surge(4), surge(5), surge(6)].join(); } finally { _cbCanHit = ch; } } _cbHexDist = hd; __win(q);
+            [q, R] = fight('carrier_flux', 1); [a, pl] = plan(R, 'void_pull', 'flux'); o.pull = !!a; if (a) { const t = pl.tgt, b0 = at(t), d0 = _cbHexDist(a, t); o.pullAim = t === _cb.foePlan.get(a).prey && d0 <= 4 && !_cbCanHit(a, t, 'basic'); o.pullWord = circuitCardsSlot(a, t, false); o.blind = t.blinded > 0; for (let i = 0; i < 200; i++) __step(); o.movedYours = at(t) !== b0 && _cbHexDist(a, t) < d0; } __win(q);
+            [q, R] = fight('carrier_core', 4); const forms = q.forms.slice(); forms[0].health = forms[0].maxHealth * 0.3; R.tc.pool = []; _cbFoePlan(); o.hurt = forms.map(f => _cb.foePlan.get(f).u).join(); __win(q);
+        } catch (e) { o.threw = String(e && e.stack || e).slice(0, 500); try { cardBattleEnd(); cardBattleReset(); } catch (x) {} } finally { _cbHexDist = hd; } return o; })()`);
+    check('the new ACTION cards on the robots\' side, each its form\'s turn as MARK is, paid from its energy: BLIGHT\'s NOXIOUS CLOUD poisons every one of yours within 2 hexes of its toxic form and no other (the followers\' own poison, with a tick of damage), CONTAGION those beside a poisoned one; the CHANNELER puts no card on a hit in rounds 4 and 5 and its cards on the hits of round 6, its surge (JOLT is not in its deck: a GLITCH takes on no follower); the TRICKSTER\'s VOID PULL blinds its prey out of reach and drags it nearer', () => {
+        same(acts.threw || '', '', 'it threw'); same(JSON.stringify([acts.cloud, acts.cloudWord, acts.cloudHit, acts.ticks, acts.spent]), '[true,"NOXIOUS CLOUD",true,true,true]', 'NOXIOUS CLOUD: a toxic form\'s, its turn\'s word, yours in its hexes poisoned, the poison has a tick, the card used');
+        same(acts.contagion, true, 'CONTAGION'); same(JSON.stringify([acts.noJolt, acts.saves]), '[true,"false,false,true"]', 'no JOLT in its decks (a glitch takes on no follower); cards on its hits in rounds 4, 5, 6');
+        same(JSON.stringify([acts.pull, acts.pullAim, acts.pullWord, acts.blind, acts.movedYours]), '[true,true,"VOID PULL",true,true]', 'VOID PULL: planned, on its prey out of reach within 4 hexes, its turn\'s word, blinded, pulled nearer');
+    });
+    check('the BULWARK\'s most hurt form (under half its health) is set to block and the other two to strike', () => { same(acts.hurt, '-1,1,1', 'their block rolls'); });
+
+    console.log(failures ? `\n${failures} FAILING` : '\nALL PASS');
+    failLoudExit(failures);
+})().catch(failLoudCatch);
