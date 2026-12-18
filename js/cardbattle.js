@@ -3673,7 +3673,7 @@ function _cbDragStart(ev) {
     if (card && f && T && T.who === "you" && card.classList.contains("queued")) { ev.preventDefault(); ev.stopPropagation(); cardBattleUnorder(f); return; }   // (THE PLANNED TURN: its order taken back)
     if (card && f && T && T.who === "you" && card.classList.contains("placed")) { ev.preventDefault(); ev.stopPropagation(); cardBattleTcRefund(f, card.dataset.id || null); return; }   // (TAKING A TACTIC CARD BACK)
     if (!card || !f || !T || T.who !== "you" || !card.classList.contains("ready")) return;
-    ev.preventDefault(); ev.stopPropagation(); _cbDragCancel();
+    ev.preventDefault(); ev.stopPropagation(); _cbDragCancel(); _cb.sel = null;   // (a card picked up: the follower picked to move put down)
     // (the owner, 2026-11-17: "the cards that get dragged need to get smaller and tile sized": picked up, it shrinks to a floor tile as the picture shows one, under the finger)
     const r = card.getBoundingClientRect(), g = card.cloneNode(true), t = _cbTilePx(), w = t, h = Math.round(t * 1.3); g.classList.add("cb-ghost");
     g.style.cssText = "position:fixed;left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;z-index:70;pointer-events:none;--k:" + (card.style.getPropertyValue ? card.style.getPropertyValue("--k") : "");
@@ -3701,6 +3701,64 @@ function cardBattleDragUnit(ev, f, el) {
     _cbDrag.pid = ev.pointerId;
     if (typeof window !== "undefined" && window.addEventListener) { window.addEventListener("pointermove", _cbDragMove, true); window.addEventListener("pointerup", _cbDragEnd, true); window.addEventListener("pointercancel", _cbDragCancel, true); }
     _cbDragMove(ev); return true;
+}
+// YOUR FOLLOWER ON THE MAP (the owner, 2026-12-18: "make it to where you can click on the creature to move it. Or long press on it to see its moves on the map"; asked: "Both ways" (tap it then
+// tap a hex, or press and drag it), "Where it can walk"). In your round, nothing being played out, a press on one of yours in the fight (the 3D view's floor; not a page control) is the battle's:
+//   A TAP        it is picked to move: every hex it can walk to this round lit (js/cardshapes.js _csDrawWalk), its own hex ringed gold. A tap on a lit hex is its MOVE order (as its plate dragged
+//                there, cardBattleDragUnit); a tap anywhere else puts it down; a tap on it again too; a tap on another of yours picks that one. One that cannot move now says why.
+//   A DRAG       pressed and moved, it is dragged as its plate is (cardBattleDragUnit): the hexes lit, the one under the finger gold; let go there, its MOVE order.
+//   A LONG PRESS held still, the hexes it can walk to lit while the finger stays down, nothing ordered; moved after, it is a drag.
+// The times and distances the agent's, provisional.
+const CARD_BATTLE_PRESS = { long: 450, slop: 12 };   // ms held still for a long press; points a finger may move and still tap
+let _cbPress = null;   // { f (null: a press while one is picked), pid, x0, y0, moved, long, timer }
+_cb.sel = null; _cb.peek = null;   // the follower picked to move (a tap); the one shown while a long press is held
+function _cbMayWalk(f) { const T = _cb.turn; if (!T || T.who !== "you" || _cb.playing || !f || !_cbConduitOk(f)) return false; const mv = cardBattleCards(f).find(c => c.kind === "walk"); return !!(mv && mv.ready); }
+function _cbWalkWhy(f) { const mv = f ? cardBattleCards(f).find(c => c.kind === "walk") : null; return mv && mv.why ? mv.why : _cbSpent(f) ? _cbTurnSay(f) : "IT CANNOT MOVE NOW"; }
+function _cbOnMap(e) { const t = e && e.target; return typeof canvas !== "undefined" && !!canvas && !!t && (t === canvas || t.id === "view3dCanvas"); }
+function _cbPressStop(e) { if (e.stopImmediatePropagation) e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); }
+function _cbPressTile(e) {   // the floor hex under a point of the screen, { x, y, tile }, or null
+    const V = typeof VIEW3D !== "undefined" && VIEW3D.showing && VIEW3D.view ? VIEW3D.view : null; if (!V || typeof toCanvas !== "function" || typeof cardShapeTileAt !== "function") return null;
+    const p = toCanvas(e.clientX, e.clientY); return cardShapeTileAt(p[0], p[1], V);
+}
+function cardBattlePressDown(e) {
+    if (_cbPress || _cbDrag || !cardBattleActive() || !_cb.turn || _cb.turn.who !== "you" || _cb.playing || !_cbOnMap(e) || e.isPrimary === false) return false;
+    const f = _cbDragAlly(e);
+    if (!f) { if (!_cb.sel) return false; _cbPressStop(e); _cbPress = { f: null, pid: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false, long: false, timer: null }; return true; }   // (one is picked: this press is for its hex)
+    _cbPressStop(e); const P = _cbPress = { f, pid: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false, long: false, timer: null };
+    if (typeof setTimeout === "function") P.timer = setTimeout(() => _cbPressLong(P), CARD_BATTLE_PRESS.long);
+    return true;
+}
+function _cbPressLong(P) { if (_cbPress === P && P && P.f && !P.moved) { P.long = true; _cb.peek = P.f; } }   // (held still long enough: where it can walk, shown while the finger stays down)
+function cardBattlePressMove(e) {
+    const P = _cbPress; if (!P || e.pointerId !== P.pid) return false; _cbPressStop(e);
+    if (P.moved || Math.hypot(e.clientX - P.x0, e.clientY - P.y0) <= CARD_BATTLE_PRESS.slop) return true;
+    P.moved = true; if (P.timer && typeof clearTimeout === "function") clearTimeout(P.timer);
+    if (P.f && _cbMayWalk(P.f)) { const f = P.f, i = (_cb.squad || []).indexOf(f), el = typeof document !== "undefined" && document.querySelector ? document.querySelector('#cbFan .cf-chip[data-i="' + i + '"]') : null;
+        _cbPress = null; _cb.peek = null; _cb.sel = null; cardBattleDragUnit(e, f, el && el.nodeType === 1 ? el : null); }   // (A DRAG: its plate's drag takes over, the hexes lit, let go on one for its MOVE order)
+    return true;
+}
+function cardBattlePressUp(e, cancel) {
+    const P = _cbPress; if (!P || e.pointerId !== P.pid) return false; _cbPressStop(e); if (P.timer && typeof clearTimeout === "function") clearTimeout(P.timer); _cbPress = null;
+    if (P.long || cancel) { if (_cb.peek === P.f) _cb.peek = null; return true; }   // (A LONG PRESS: shown while it was held, nothing ordered)
+    if (!P.f) { const f = _cb.sel; _cb.sel = null; if (P.moved || !f || !_cbMayWalk(f)) return true;   // (a tap with one picked: on a lit hex, its MOVE order; elsewhere, it is put down)
+        const t = _cbPressTile(e); if (t && _cbStepPath(f, t.x, t.y)) cardBattlePlay(f, "walk", null, t); _cbRefresh(); return true; }
+    if (P.moved) return true;
+    if (_cb.sel === P.f) { _cb.sel = null; _cbRefresh(); return true; }   // (tapped again: put down)
+    if (!_cbMayWalk(P.f)) { _cb.sel = null; _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(P.f) : "IT") + " \u00b7 " + _cbWalkWhy(P.f), until: _cbF() + 120 }; _cbRefresh(); return true; }
+    _cb.sel = P.f; _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(P.f) : "IT") + " \u00b7 TAP A LIT HEX TO MOVE", until: _cbF() + 120 }; _cbRefresh(); return true;
+}
+// what the floor shows for it now: { f, col, picked } while one is picked or a long press is held, else null (js/cardshapes.js cardShapeDraw)
+function cardBattleMapWalk() {
+    const f = _cb.peek || _cb.sel; if (!f) return null;
+    if (!cardBattleActive() || !_cbConduitOk(f) || !_cb.turn || _cb.turn.who !== "you" || _cb.playing) { _cb.sel = null; _cb.peek = null; return null; }
+    if (!_cb.peek && (_cb._selChk || 0) <= _cbF()) { _cb._selChk = _cbF() + 15; if (!_cbMayWalk(f)) { _cb.sel = null; return null; } }   // (picked: still free to move, looked at every 15 frames)
+    return { f, col: !f.element || f.element === "none" ? "#19e6c1" : _cbCol(f), aim: null, picked: f === _cb.sel };   // (a neutral one's grey is lost on the pale floor: teal)
+}
+if (typeof window !== "undefined" && window.addEventListener) {   // (capture, ahead of the canvas's own: js/input.js; only a press that is the battle's is taken)
+    window.addEventListener("pointerdown", e => { cardBattlePressDown(e); }, { capture: true, passive: false });
+    window.addEventListener("pointermove", e => { cardBattlePressMove(e); }, { capture: true, passive: false });
+    window.addEventListener("pointerup", e => { cardBattlePressUp(e, false); }, { capture: true, passive: false });
+    window.addEventListener("pointercancel", e => { cardBattlePressUp(e, true); }, { capture: true, passive: false });
 }
 // the enemy of the battle under a point of the screen: where the 3D view draws it (its battle camera is lower and turned, so the 2D's own reckoning would miss), else the 2D's (findEnemyAtScreen)
 // a floor tile's width on the page, as the 3D view draws one at the middle of the fight (screen points; 56 without the view)
@@ -3750,8 +3808,8 @@ function _cbFoeOnTileAt(ev) {
     for (const a of _cb.foes) { if (!_cbFoeOk(a)) continue; const q = _cbSq(a); if (cardHexKey(q[0], q[1]) === cardHexKey(t.x, t.y)) return a; }
     return null;
 }
-function _cbFoeTileDraw(V) {
-    const D = typeof _cbDrag !== "undefined" ? _cbDrag : null, a = D && (D.foe || D.ally); if (!a || !(D.ally ? _cbAlive(a) : _cbFoeOk(a) || (a.isHazardTarget && !a.dead)) || typeof V.screenNow !== "function" || typeof ctx === "undefined") return;
+function _cbFoeTileDraw(V) {   // (not while a card is over one of yours that cannot take it: its red then, js/cardshapes.js _csDrawOnto)
+    const D = typeof _cbDrag !== "undefined" ? _cbDrag : null, a = D && !(D.onto && D.ontoWhy) && (D.foe || D.ally); if (!a || !(D.ally ? _cbAlive(a) : _cbFoeOk(a) || (a.isHazardTarget && !a.dead)) || typeof V.screenNow !== "function" || typeof ctx === "undefined") return;
     const q = _cbSq(a), hc = cardHex(q[0], q[1]), x = hc[0], y = hc[1], L = cardBattleLift(x, y), P = cardHexCorners(x, y, 0.02).map(c => V.screenNow(c[0], c[1], L));
     if (!P.every(c => Number.isFinite(c[0]) && Number.isFinite(c[1]))) return;
     const path = () => { ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length; i++) ctx.lineTo(P[i][0], P[i][1]); ctx.closePath(); }, pulse = 0.5 + 0.5 * Math.sin(_cbF() * 0.2);
@@ -3765,6 +3823,7 @@ function _cbDragAim(D, ev) {
     if ((D.kind === "shuffle" || D.kind === "team") && cardBattleDeckOn()) { D.foe = null; return _cbOverBand(ev) ? null : true; }   // (SHUFFLE, nobody's card, and a TEAM card, the cube's: anywhere over the fight)
     if (cardBattleDeckOn() && (D.kind === "chance" || D.kind === "shuffle")) {   /* (THE DECK: a tactic card let go on one of yours is played by that one; on an enemy, by the one shown; BLOCK is each follower's own since 2026-12-11) */
         const ally = _cbOverBand(ev) ? _cbBandAlly(ev) : (_cbDragFoe(ev) || _cbFoeOnTileAt(ev)) ? null : _cbDragAlly(ev); if (ally && ally !== D.f) { D.foe = null; D.ally = ally; return ally; }
+        if (ally && ally === D.f && _cbChipAlly(ev) === D.f) { D.foe = null; D.ally = ally; return ally; }   /* (ITS OWN PLATE, 2026-12-18: let go on the shown follower's own plate, that one plays it; over the rest of the hand, nothing, as before) */
         if (typeof player !== "undefined" && D.f === player) { D.foe = null; return null; } }   /* (from your own column, rule 13a: a tactic card goes onto one of yours, nowhere else) */
     if (_cbOverBand(ev)) { D.foe = null; return null; }
     if (D.kind === "option" && typeof CUBE_OPTIONS !== "undefined" && CUBE_OPTIONS[D.id]) { const aim = CUBE_OPTIONS[D.id].aim; if (aim === "ally") { D.foe = null; D.ally = _cbDragAlly(ev); return D.ally; } D.foe = aim === "foe" ? (_cbDragFoe(ev) || _cbFoeOnTileAt(ev)) : null; return aim === "foe" ? (D.foe || true) : true; }   /* (THE CUBE'S OPTIONS: on one of yours, on an enemy (let go elsewhere: the nearest), or anywhere) */
@@ -3833,16 +3892,47 @@ function _cbTellShow(D, ev) {
     let P = null; try { P = D.aim ? cardBattlePreview(D.f, D.kind, D.id, D.aim === true ? null : D.aim) : null; } catch (e) { P = null; }
     { const mk = _cbModAt(D, ev); if (mk) P = { text: CARD_CHANCE[D.id].name + " \u2192 ON ITS " + _CB_ON_WORDS[mk.on], ok: "now" }; }   // (CARD TYPES: over an attack card, it goes on that attack)
     if (!P && D.kind !== "energy" && typeof player !== "undefined" && D.f === player && cardBattleDeckOn() && !_cbOverBand(ev)) P = { text: "DROP IT ON ONE OF YOURS", ok: "no" };   // (a tactic card from your column over the fight: rule 13a)
+    if (D.onto && D.ontoWhy) P = { text: D.ontoWhy, ok: "no" };   // (the follower it is over cannot take it: why, in red as its plate and hex)
     let el = D.tell; if (!P) { if (el) el.style.display = "none"; D.tellP = null; return; }
     if (!el && typeof document !== "undefined") { el = D.tell = document.createElement("div"); el.className = "cb-tell"; (_cbEls.scr || document.body).appendChild(el); }
     if (!el) return; D.tellP = P;
     if (el.textContent !== P.text) el.textContent = P.text; el.style.display = ""; el.style.setProperty && el.style.setProperty("--t", CARD_BATTLE_TELL[P.ok] || "#fff");
     el.style.left = ev.clientX + "px"; el.style.top = (ev.clientY - D.dy * 2 - (CARD_BATTLE.dragUp || 0) - 8) + "px";
 }
+// THE FOLLOWER A CARD GOES ONTO, LIT (the owner, 2026-12-18: "whenever you're applying the cards, like modify and everything, or the energy cards to the followers [...] you move the card
+// over to the creature tile or the creature roster menu tab, and that creature tab or tile lights up, indicating that it will be applied to it"; asked: "Plate and hex together", "Light up red"):
+// while a card that goes on one of yours is dragged (an energy card, a tactic card, a MODIFY card over an attack card, a cube's option or Conduit card aimed at an ally), the follower it would go
+// onto has its plate on the squad's column (.cf-chip, .cb-chip) and its hex on the floor (js/cardshapes.js _csDrawOnto) lit together: gold when it can take the card, red when it cannot (the
+// line over the card says why). The look the agent's, provisional.
+function _cbChipAlly(ev) {   // the follower whose plate is under the finger, or null (no fallback to the one shown)
+    const d = typeof document !== "undefined" && document.elementFromPoint ? document.elementFromPoint(ev.clientX, ev.clientY) : null, sq = _cb.squad || [];
+    const ch = d && d.closest ? d.closest(".cf-chip[data-i], .cb-chip[data-i]") : null; if (!ch) return null; const f = sq[+ch.getAttribute("data-i")]; return f && _cbConduitOk(f) ? f : null;
+}
+function _cbOntoOf(D, ev) {   // { f, why } the follower the dragged card would go onto, else null
+    const T = (f, why) => f && _cbConduitOk(f) ? { f, why: why || null } : null;
+    if (D.kind === "energy" || D.kind === "conduit") return T(D.ally && D.aim === D.ally ? D.ally : null);
+    if (D.kind === "option") return D.ally && D.aim === D.ally ? T(D.ally) : null;
+    if (D.kind !== "chance" || !cardBattleDeckOn()) return null;
+    { const mk = _cbModAt(D, ev); if (mk) return T(mk.f); }   // (a MODIFY card over one of a follower's attack cards: that follower)
+    let f = D.ally && D.aim === D.ally ? D.ally : null;
+    if (!f && typeof player !== "undefined" && D.f !== player) { const C = CARD_CHANCE[D.id]; if (C && !C.target && !_cbOverBand(ev) && !(_cbDragFoe(ev) || _cbFoeOnTileAt(ev)) && _cbDragAlly(ev) === D.f) f = D.f; }   // (over its own follower on the floor: it plays it)
+    if (!f) return null;
+    const c = cardBattleCards(f).find(x => x.kind === "chance" && x.id === D.id && x.hand); return T(f, !c ? "NOT IN THE HAND" : c.ready ? null : (c.why || c.st || "NOT NOW"));
+}
+function _cbOntoSet(D, ev) { let o = null; try { o = _cbOntoOf(D, ev); } catch (e) { o = null; } D.onto = o ? o.f : null; D.ontoWhy = o ? o.why : null; _cbOntoMark(D.onto, !D.ontoWhy); }
+let _cbOntoK = null;   // the plate lit now (its follower and gold or red), so the page is touched only when it changes
+function _cbOntoMark(f, ok) {
+    const k = f ? (_cb.squad || []).indexOf(f) + (ok ? "+" : "-") : null; if (k === null && _cbOntoK === null) return; _cbOntoK = k; if (typeof document === "undefined" || !document.querySelectorAll) return;   // (done again on each move while one is lit: the fan may have been made anew under it)
+    for (const el of document.querySelectorAll(".cb-onto, .cb-onto-no")) { el.classList.remove("cb-onto"); el.classList.remove("cb-onto-no"); }
+    if (!f) return; const i = (_cb.squad || []).indexOf(f); if (i < 0) return;
+    for (const el of document.querySelectorAll('.cf-chip[data-i="' + i + '"], .cb-chip[data-i="' + i + '"]')) el.classList.add(ok ? "cb-onto" : "cb-onto-no");
+}
+function cardBattleOnto() { const D = _cbDrag; return D && D.onto ? { f: D.onto, ok: !D.ontoWhy, why: D.ontoWhy || null } : null; }   // (js/cardshapes.js draws its hex; the tests read it)
 function _cbDragMove(ev) {
     const D = _cbDrag; if (!D || (D.pid !== undefined && ev.pointerId !== D.pid)) return; ev.preventDefault(); ev.stopPropagation();
     D.g.style.left = (ev.clientX - D.dx) + "px"; D.g.style.top = (ev.clientY - D.dy - (D.up || 0)) + "px";   /* (it rides just above the finger: the enemy and its lit square under the finger stay in sight) */ D.g.style.width = (D.dx * 2) + "px"; D.g.style.height = (D.dy * 2) + "px";
     D.aim = _cbDragAim(D, ev); D.g.classList.toggle("on", !!D.aim);   // (its squares are lit while it is over the fight: js/cardshapes.js cardShapeDraw)
+    _cbOntoSet(D, ev);   // (the follower it would go onto: its plate and its hex lit, gold or red)
     _cbTellShow(D, ev);   // (what letting go here does, said over the card)
 }
 function _cbDragEnd(ev) {
@@ -3854,11 +3944,11 @@ function _cbDragEnd(ev) {
     if (D.kind === "shuffle" && cardBattleDeckOn()) { if (off) cardBattleShuffle(); return; }   // (SHUFFLE, nobody's card: let go anywhere over the fight)
     if (D.kind === "team" && cardBattleDeckOn()) { if (off) cardBattleTeam(D.id); return; }   // (A TEAM CARD: the cube plays it, let go anywhere over the fight)
     { const mk = _cbModAt(D, ev); if (mk) { cardBattleModify(mk.f, D.id, mk.on); return; } }   // (CARD TYPES: a MODIFY card let go on one of a follower's attack cards: on that attack)
-    if (D.ally && aim === D.ally && D.ally !== D.f) { cardBattlePlay(D.ally, D.kind, D.id, null); return; }   // (THE DECK: a tactic card let go on another of yours: that one plays it, on the nearest enemy)
+    if (D.ally && aim === D.ally && (D.ally !== D.f || D.kind === "chance")) { cardBattlePlay(D.ally, D.kind, D.id, null); return; }   // (a tactic card on the shown one's own plate: _cbDragAim)   // (THE DECK: a tactic card let go on another of yours: that one plays it, on the nearest enemy)
     if (typeof player !== "undefined" && D.f === player && cardBattleDeckOn()) return;   // (from your own column: let go anywhere else, nothing; rule 13a)
     if (off || D.kind === "pass") cardBattlePlay(D.f, D.kind, D.id, aim === true ? null : aim);   // (let go over the fight: on what is under it, else the nearest enemy to the follower: §11.4; HOLD FIRE, §2.66, is played by a tap too)
 }
-function _cbDragCancel() { const D = _cbDrag; if (!D) return; _cbDrag = null;
+function _cbDragCancel() { const D = _cbDrag; if (!D) return; _cbDrag = null; _cbOntoMark(null, true);
     if (typeof window !== "undefined" && window.removeEventListener) { window.removeEventListener("pointermove", _cbDragMove, true); window.removeEventListener("pointerup", _cbDragEnd, true); window.removeEventListener("pointercancel", _cbDragCancel, true); } if (D.g && D.g.remove) D.g.remove(); if (D.tell && D.tell.remove) D.tell.remove(); if (D.card && D.card.classList) D.card.classList.remove("lifted"); if (typeof cardFanDragged === "function") cardFanDragged(); }   // (the hand back up: js/cardfan.js)
 // the cube's picture in its column's head: its monitor face in its class's colour (a small glyph: the 3D cube itself stands in the fight)
 function _cbYouThumb(cv, col) {
@@ -3867,4 +3957,4 @@ function _cbYouThumb(cv, col) {
     g.fillStyle = "#3dffb0"; g.fillRect(w * 0.28, h * 0.42, w * 0.16, h * 0.07); g.fillRect(w * 0.56, h * 0.42, w * 0.16, h * 0.07);   // (its two eyes)
     g.fillStyle = col || "#ffb347"; g.fillRect(w * 0.4, h * 0.78, w * 0.2, h * 0.08);   // (its neck)
 }
-function cardBattleReset() { if (typeof battleStageLeave === "function") battleStageLeave(true); _cbSpeedClear(); _cb.res = null; _cb.fights = (_cb.fights || 0) + 1; _cb.conduitPick = null; _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.intro = null; _cb.youActed = false; _cb.shooting = false; _cb.serums = []; _cb.snap = false; if (typeof cardShapeStays === "function") cardShapeStays("end"); if (typeof cardUltEnd === "function") cardUltEnd(); _cbActEnd(); _cb.turn = null; _cb.pushQ = []; _cb.grudge = new Map(); _cb.cd.clear(); _cb.round = 0; if (_cb.acted) _cb.acted.clear(); if (_cb.charge) _cb.charge.clear(); _cb.slots = new Map(); _cb.lay = null; _cb.squad = null; _cb.out = new Set(); _cb.phase = "off"; _cb.foes = []; _cb.k = 0; _cb.black = 0; _cb.target = null; _cbDom(); }
+function cardBattleReset() { _cb.sel = null; _cb.peek = null; if (_cbPress && _cbPress.timer && typeof clearTimeout === "function") clearTimeout(_cbPress.timer); _cbPress = null; if (typeof battleStageLeave === "function") battleStageLeave(true); _cbSpeedClear(); _cb.res = null; _cb.fights = (_cb.fights || 0) + 1; _cb.conduitPick = null; _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.intro = null; _cb.youActed = false; _cb.shooting = false; _cb.serums = []; _cb.snap = false; if (typeof cardShapeStays === "function") cardShapeStays("end"); if (typeof cardUltEnd === "function") cardUltEnd(); _cbActEnd(); _cb.turn = null; _cb.pushQ = []; _cb.grudge = new Map(); _cb.cd.clear(); _cb.round = 0; if (_cb.acted) _cb.acted.clear(); if (_cb.charge) _cb.charge.clear(); _cb.slots = new Map(); _cb.lay = null; _cb.squad = null; _cb.out = new Set(); _cb.phase = "off"; _cb.foes = []; _cb.k = 0; _cb.black = 0; _cb.target = null; _cbDom(); }

@@ -12,6 +12,14 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: A card over a follower lights its plate and hex; tap, or press and drag, a follower on the map to move it; a long press shows where it can walk (2026-12-18, build `2026-11-17la`, branch `claude/zen-cerf-3m8mq5`)
+- **The owner:** "So the battle phase, whenever you're applying the cards, like modify and everything, or the energy cards to the followers, I want to make it to where you move the card over to the creature tile or the creature roster menu tab, and that creature tab or tile lights up, indicating that it's will be applied to it. And also make it to where you can click on the creature to move it. Or long press on it to see its moves on the map." Asked in a question box: "Plate and hex together", "Light up red", "Both ways", "Where it can walk".
+- **Decision:** a card held over one of your followers (its plate, its chip or its body on the floor) lights that follower's plate and hex together, gold when it can take the card, red (with the reason) when it cannot. A tap on your follower picks it and lights where it can walk; a tap on a lit hex is its MOVE. A press dragged from it is its plate's drag. A long press lights where it can walk, and gives no order.
+- **The agent's, provisional:** 450 ms for the long press and a 12-point slop; the gold and red; the plate's slide; a neutral follower's walk hexes in teal; a tactic card let go on its own follower's plate is played on it.
+- **Alternatives (the question box):** only the plate, or only the hex; a card that cannot go on lighting nothing; tap only, or drag only; a long press showing its attacks' reach, or its info card.
+- **Docs/code:** `INSTINCT-BATTLES.md` §9.35; `js/cardbattle.js`, `js/cardshapes.js`, `game.html`; `tests/cardbattle.js`.
+- **Status:** Implemented and verified (named tests and a real browser with the mouse); not playtested; not seen on an iPad.
+
 ## DECISION: The arena round: a curved south wall, a circular court, ring terraces (2026-12-18, branch `claude/start-game-project-HSh7Z` after `2026-11-17kv`, not stamped)
 - **The owner** (on seeing the sunken bowl's first build): "Let's make the back wall or the southern wall have a sort of rounded look. And that will be the wall for the circular enclosure for the arena. I don't like the rectangle look, and then it steps down into the circular court during the battle."
 - **Decision:** the arena's south wall is a curve of rock, the wall of a round enclosure; the bowl and its terraces are round (a circular court, ring terraces down to it); a battle started in the arena is fought on a round court under ring steps, the same 61 hexes, lamps and boulders round the circle. The north side keeps its doorways. This answers the open question of 2026-12-13 ("bigger, deeper, more terraces, or a rounder bowl?"): rounder. The rectangular bowl with square terraces is **Superseded**.

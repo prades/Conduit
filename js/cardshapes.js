@@ -462,7 +462,10 @@ function cardShapeStays(at) {
 }
 // THE LOOK, while a card is dragged (js/cardbattle.js cardBattleReticles): its squares lit on the floor where the 3D view draws them, in its colour; an effect's dashed; a blast's square in gold
 function cardShapeDraw(V) {
-    const D = typeof _cbDrag !== "undefined" ? _cbDrag : null; if (!D || !D.aim || !V || typeof V.screenNow !== "function" || typeof ctx === "undefined") return;
+    const D = typeof _cbDrag !== "undefined" ? _cbDrag : null; if (!V || typeof V.screenNow !== "function" || typeof ctx === "undefined") return;
+    if (D && D.onto) return _csDrawOnto(V, D);   // (a card over one of yours: that follower's hex, gold or red, js/cardbattle.js cardBattleOnto)
+    if (!D) { const M = typeof cardBattleMapWalk === "function" ? cardBattleMapWalk() : null; if (M) _csDrawWalk(V, M); return; }   // (YOUR FOLLOWER ON THE MAP: picked by a tap, or a long press held: where it can walk)
+    if (!D.aim) return;
     if (D.kind === "walk") return _csDrawWalk(V, D);
     const S = cardShapeFor(D.f, D.kind === "chance" ? "basic" : D.kind, D.kind === "chance" ? null : D.id, D.aim === true ? null : D.aim); if (!S) return;
     const col = D.col || "#19e6c1", quad = _csHexPath(V);
@@ -480,7 +483,17 @@ function _csDrawWalk(V, D) {
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineJoin = "round"; _csGrid(V, quad); ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = 1.5;
     const br = 0.85 + 0.15 * Math.sin((typeof _cbF === "function" ? _cbF() : 0) * 0.12);   // (DRAG THE ROSTER PLATE TO MOVE, the owner: "it will light up all the tiles that the creature can go to": lit plainly, breathing a little)
     for (const c of sq) { quad(c[0], c[1], 0.08); ctx.globalAlpha = 0.38 * br; ctx.fill(); ctx.globalAlpha = 0.25; ctx.lineWidth = 7; ctx.stroke(); ctx.globalAlpha = 0.95; ctx.lineWidth = 2.5; ctx.stroke(); }   // (a wide faint stroke under the line for its glow: no shadowBlur, too dear on an old iPad, tests/effectsplan.js)
+    if (D.picked) { const s = typeof _cbSq === "function" ? _cbSq(D.f) : [D.f.x, D.f.y], h = typeof cardHex === "function" ? cardHex(s[0], s[1]) : s; ctx.globalAlpha = 1; ctx.strokeStyle = "#ffe733"; ctx.lineWidth = 3; quad(h[0], h[1], 0.02); ctx.stroke(); }   // (picked by a tap: its own hex ringed gold)
     if (T) { const ok = sq.some(c => _csK(c[0], c[1]) === _csK(T[0], T[1])); ctx.globalAlpha = ok ? 1 : 0.55; ctx.strokeStyle = ok ? "#ffe733" : "#ff4a3a"; ctx.lineWidth = 3; quad(T[0], T[1], 0.02); ctx.stroke(); if (ok) { ctx.globalAlpha = 0.35; ctx.fillStyle = "#ffe733"; ctx.fill(); } }
+    ctx.restore();
+}
+// THE FOLLOWER A CARD GOES ONTO (js/cardbattle.js cardBattleOnto; the owner, 2026-12-18: "that creature tab or tile lights up"): its hex filled and outlined, gold when it can take the card, red
+// when it cannot, breathing a little; the hexes round it faint as for any card dragged
+function _csDrawOnto(V, D) {
+    const s = typeof _cbSq === "function" ? _cbSq(D.onto) : [D.onto.x, D.onto.y], h = typeof cardHex === "function" ? cardHex(s[0], s[1]) : s, col = D.ontoWhy ? "#ff4a3a" : "#ffe733", quad = _csHexPath(V);
+    const br = 0.85 + 0.15 * Math.sin((typeof _cbF === "function" ? _cbF() : 0) * 0.15);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineJoin = "round"; _csGrid(V, quad); quad(h[0], h[1], 0.04);
+    ctx.fillStyle = col; ctx.globalAlpha = (D.ontoWhy ? 0.72 : 0.42) * br; ctx.fill();   // (the red the stronger: it can lie on the gold of the one whose turn is next) ctx.strokeStyle = col; ctx.globalAlpha = 0.3; ctx.lineWidth = 9; ctx.stroke(); ctx.globalAlpha = 1; ctx.lineWidth = 3; ctx.stroke();
     ctx.restore();
 }
 // a hex's outline on the floor, as the 3D view draws it: a path on ctx (k: that much smaller)

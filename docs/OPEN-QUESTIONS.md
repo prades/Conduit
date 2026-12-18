@@ -124,6 +124,12 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## A card over a follower lit; a follower moved from the map (2026-12-18, build `2026-11-17la`; `INSTINCT-BATTLES.md` §9.35)
+1. **The long press:** 450 ms held, within 12 points (the agent's). Right on an iPad?
+2. **The look:** the plate slides out and glows; the hex filled gold or red, breathing (the agent's).
+3. **A long press on one that cannot move** shows nothing (the tap says why). Should it show where it could walk, greyed?
+4. **A picked follower** stays picked until a hex or something else is tapped, or its MOVE is no longer free. Should it drop after a few seconds?
+
 ## The round arena (2026-12-18, branch `claude/start-game-project-HSh7Z` after `2026-11-17kv`, stamped `2026-11-17kw`; `FACILITY.md`, "The round arena"; `BATTLE-STAGE.md` §4b)
 
 **Answered 2026-12-18 (the owner, shown build `2026-11-17kw` and asked the first four below: "Keep"):** the wide room with the circular bowl in an oval wall is kept, with the 3-tile depth, the six-tile court, the new places of the Armory door and the catwalks' ledge, and the two dark south corners as built. Questions 5, 7 and 8 below were not asked and stay open.
