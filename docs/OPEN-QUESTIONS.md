@@ -124,6 +124,18 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## The robots' rewards and every robot's stages (2026-12-18, over `2026-11-17lb`, not stamped; `FACILITY-CIRCUIT.md` §2.13)
+
+The owner: "So, no, I don't think the carriers should give followers or eggs. They can give maybe an energy card of their type [...] Yeah, they should definitely have stages. And maybe higher rewards you can get, cards of that type." Built from his answers. The decks are not to be vetted now ("I'd like to just play them first").
+1. **Brak's GROUND egg: kept, the owner was not asked about Brak's egg.** "No Carrier" was the answer, and Brak is no Carrier; its egg (once a save) is how GROUND is met. Keep it?
+2. **Shards for the Fire Carrier, the Ice Carrier and Brak:** the arena's ◆10, ◆20, ◆30, ◆40 applied by each one's own stage. To confirm.
+3. **The stage 3 and stage 4 cards**, the agent's picks (the table in §2.13). Flux has no MODIFY card, so the Flux Carrier's stage 4 card is PHASE SWAP, an ACTION card. GROUND has no tactic card, so Brak gives none: something else at its stages 3 and 4?
+4. **The older three's stages:** +2 levels a stage; the Fire Carrier's EMBER HOOD at stage 2 and THERMITE BURROWER at stage 4; the Ice Carrier's IGLOO SKATER at stage 3; two tactic cards more a stage (which ones: §2.13). One win moves a robot up: too fast?
+5. **The seven energy-card lines** (`js/circuit.js` `CIRCUIT.lines`, `energy`), one by one. Said on every win: every time, or only the first?
+6. **In the tutorial** a Carrier pays no shards and no energy card, and has no stage. After it the Fire and Ice Carriers start at stage 1, already beaten once (no second pack).
+7. **A beaten older robot's capsules stay dark** until it is challenged again (as before). The arena's light again after a win. Same for all?
+8. Answered by this work: item 11 and item 12 of "The arena's robots" below (the older robots get stages and shards; no egg from any Carrier).
+
 ## The arena's robots (2026-12-18, branch `claude/start-game-project-HSh7Z` over `2026-11-17kz`, not stamped; `FACILITY-CIRCUIT.md` §2.12)
 
 The owner: "create a basic tier of interactable, duelable robots within the circuit and arena." Built from his answers; everything below is the agent's, provisional, **for the owner to vet**.

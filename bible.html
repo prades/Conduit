@@ -221,8 +221,8 @@
         <li><b>You challenge a robot.</b> Walk up to a Carrier and tap it. Its followers pop out, the screen flashes, and the fight is on <a href="#battles-stage">the battle stage</a>.</li>
         <li><b>You plan a round, then it plays out.</b> Each follower does one thing a round: a MOVE, an attack, a block, or an ACTION card. You attach energy and lay tactic cards from your hand.
           The robot plans too, unseen. Then everyone acts, fastest first (<a href="#battles-turn">a round</a>).</li>
-        <li><b>You win cards and followers.</b> A robot's first defeat pays a booster pack and its element's ward; while you own fewer than <span class="n" data-k="CIRCUIT.egg.under">3</span>
-          followers a beaten Carrier also gives you one of its eggs (<a href="#circuit-prizes">prizes</a>).</li>
+        <li><b>You win cards and shards.</b> A robot's first defeat pays a booster pack and its element's ward; every win pays shards and an energy card of its element, and the robot grows a
+          stage stronger (<a href="#circuit-prizes">prizes</a>).</li>
         <li><b>You build the deck.</b> Every card you get is yours for good. Decks hold energy cards and tactic cards; the card shop sells packs and singles, and its prices move with how the cards do
           in battle (<a href="#cards">the cards</a>, <a href="#cards-market">the market</a>).</li>
         <li><b>You evolve.</b> At level <span class="n" data-k="EVOLVE_LEVEL">8</span> a follower given an element's energy card takes that element's form for its class, with a Secondary attack and an Ultimate.</li>
@@ -792,9 +792,38 @@
           <td><span class="n" data-k="CIRCUIT_DECKS.brak.energy.ground">10</span> ground energy, <span class="n" data-k="Object.values(CIRCUIT_DECKS.brak.tactics).reduce(function (a, b) { return a + b; }, 0)">9</span> tactic cards</td>
           <td><b>QUAKE.</b> It slows all of yours first, then sinks them with SINKHOLE while they are bunched (the owner, 2026-12-13). It stands in The Underground.</td></tr>
       </table></div>
+      <p><b>The arena's four</b> (the owner, 2026-12-18: “create a basic tier of interactable, duelable robots within the circuit and arena.”; “One per missing element”, “Arena rim, they roam”).
+        They roam the rim of <a href="#world-arena">the arena</a>'s bowl, each a stretch of its own. Their decks are the agent's, provisional; the owner plays them first.</p>
+      <div class="tw"><table>
+        <tr><th>Robot</th><th>Element</th><th>Its three followers</th><th>Its style, as coded</th></tr>
+        <tr><td><span class="n" data-k="CIRCUIT.robots[3].name">CORE CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[3].style)">CORE</span></td>
+          <td><span class="n" data-k="CIRCUIT.robots[3].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">JELLY RAM, HORNSHELL, HAMMER SLUG</span></td>
+          <td><b>BULWARK.</b> Each follower goes for the one of yours that struck it last. Its most hurt follower blocks while the others strike.</td></tr>
+        <tr><td><span class="n" data-k="CIRCUIT.robots[4].name">TOXIC CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[4].style)">TOXIC</span></td>
+          <td><span class="n" data-k="CIRCUIT.robots[4].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">SEEPER, ROTSHARD, BLIGHT SPIDER</span></td>
+          <td><b>BLIGHT.</b> It goes for one of yours with no status, poisons as many as it can (SEEP, CONTAGION, NOXIOUS CLOUD), then wears them down.</td></tr>
+        <tr><td><span class="n" data-k="CIRCUIT.robots[5].name">ELECTRIC CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[5].style)">ELECTRIC</span></td>
+          <td><span class="n" data-k="CIRCUIT.robots[5].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">ELECTRO SKINK, THUNDERHEAD, MANTA RAY</span></td>
+          <td><b>CHANNELER.</b> It plays no card for two rounds, then every card it can pay for on each round <span class="n" data-k="CIRCUIT_PLAY.electric.surge">3</span>. It goes for your strongest.</td></tr>
+        <tr><td><span class="n" data-k="CIRCUIT.robots[6].name">FLUX CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[6].style)">FLUX</span></td>
+          <td><span class="n" data-k="CIRCUIT.robots[6].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">RIFT MIMIC, VOIDSTAR, GOO PROXY</span></td>
+          <td><b>TRICKSTER.</b> It goes for the one of yours farthest from the others and drags it out with VOID PULL.</td></tr>
+      </table></div>
+      <p><b>Stages</b> (the owner, 2026-12-18: “Scalable they get tougher decks as you beat them until they get final deck form 4 stages”; “Yeah, they should definitely have stages”). Every robot has
+        <span class="n" data-k="CIRCUIT.arena.stages">4</span>. <b>Implemented</b>; the numbers are the agent's, provisional.</p>
+      <ul>
+        <li><b>The arena's four share one stage.</b> Beat all four at it and all four move up together (“When you beat all four”). They send out
+          <span class="n" data-k="CIRCUIT.arena.forms.join(&quot;, &quot;)">1, 2, 2, 3</span> followers at levels <span class="n" data-k="CIRCUIT.arena.levels.join(&quot;, &quot;)">4, 6, 8, 10</span>,
+          with 4, 6, 8 and 10 tactic cards.</li>
+        <li><b>The Fire Carrier, the Ice Carrier and Brak each move up on their own</b> (“Each on its own”): one win, one stage. Stage 1 is the table above. Each stage after adds
+          <span class="n" data-k="CIRCUIT.solo.level">2</span> levels, two tactic cards, and a follower of its element until it has three (the Fire Carrier: EMBER HOOD, then THERMITE BURROWER; the Ice
+          Carrier: IGLOO SKATER).</li>
+        <li><b>Stage 4 is the last.</b> A robot there can be fought again for ever. In the tutorial no robot has a stage.</li>
+        <li>The CHALLENGE? card says STAGE n OF 4 and what a win pays.</li>
+      </ul>
       <ul>
         <li><b>Stroll and pause.</b> A Carrier walks to a spot in its area, lingers, and wanders on; it stops while you are near.</li>
-        <li><b>It talks</b>, in its style's voice, at four moments: when you walk up, on the challenge, when it loses, when it wins.
+        <li><b>It talks</b>, in its style's voice: when you walk up, on the challenge, when it loses, when it wins, and with a win's energy card.
           The Fire Carrier: “<span class="n" data-k="CIRCUIT.lines.carrier_fire.challenge">Straight at you. No tricks, no waiting!</span>”</li>
         <li><b>Its rating and record</b> are on its CHALLENGE? card (<a href="#cards-market">the market</a>).</li>
       </ul>
@@ -823,13 +852,20 @@
         until Instinct is rewritten. <code>docs/FACILITY-CIRCUIT.md</code> §0.</p>
 
       <h3 id="circuit-prizes">Prizes: packs, wards and eggs</h3>
+      <p>The owner, 2026-12-18: “I don't think the carriers should give followers or eggs. They can give maybe an energy card of their type and say something like, encourage you to try out my element
+        sometime. Yeah, they should definitely have stages. And maybe higher rewards you can get, cards of that type.” <b>Implemented</b>; every number and pick is the agent's, provisional.</p>
       <ul>
         <li><b>A first win:</b> a booster pack (<span class="n" data-k="EQUIP_PACKS.find(function (p) { return p.id === CIRCUIT.reward.pack; }).name">PACK 1</span>), opened free, and the robot's
           element's ward, yours for good.</li>
-        <li><b>An egg, while you are short of followers</b> (the owner, 2026-12-13: “the carriers need to reward followers”; “Followers, under 3”, “All Carriers”, “Your squad's average”): beaten while
-          you own fewer than <span class="n" data-k="CIRCUIT.egg.under">3</span> followers, a Carrier gives you one of its eggs. You choose its class. It is an egg of the Carrier's element, not
-          evolved, at your followers' average level. The Carrier: “<span class="n" data-k="CIRCUIT.egg.line">One of my eggs is yours. Pick its class.</span>”</li>
-        <li><b>Shards for a win: Designed, not built.</b> The crowd's purse (<a href="#betting-designed">betting</a>).</li>
+        <li><b>Every win: shards</b>, by the stage the robot is on: ◆<span class="n" data-k="CIRCUIT.arena.shards.join(&quot;, ◆&quot;)">10, ◆20, ◆30, ◆40</span> (“By stage: 10/20/30/40”, “Shards on
+          every win”). A stand-in until the crowd's purse is built (<a href="#betting-designed">betting</a>).</li>
+        <li><b>Every win: <span class="n" data-k="CIRCUIT.energy.n">1</span> energy card of its element</b> (“Every win”). The Fire Carrier:
+          “<span class="n" data-k="CIRCUIT.lines.carrier_fire.energy">Here, a fire energy card. Try my element sometime. It hits first.</span>” Brak gives a GROUND card too, once GROUND is met.</li>
+        <li><b>The first win at stage 3: a tactic card of its element. The first win at stage 4: a MODIFY card of it</b> (“Stages 3 and 4 only”). Once a robot a stage. Fire: ON A ROLL, INFERNO LASH.
+          Ice: MARK, SHATTER. Core: QUAKE, ELEMENTAL BLOCK. Toxic: CONTAGION, CORRODE. Electric: JOLT, AMPED. Flux: VOID PULL, PHASE SWAP (flux has no MODIFY card). Brak: none (GROUND has no tactic
+          card).</li>
+        <li><b>No Carrier gives an egg after the tutorial</b> (“No Carrier, tutorial kept”). The tutorial's two eggs stay (<a href="#circuit-tutorial">the tutorial</a>); so does Brak's GROUND egg.
+          <span class="muted">Superseded: the rule of 2026-12-13, an egg while you own fewer than three followers.</span></li>
       </ul>
 
       <h3 id="circuit-brak">Brak and GROUND</h3>
@@ -868,7 +904,7 @@
       <h2>Betting and prediction <small>06</small></h2>
       <p>The owner wants the game to predict fights and let them be bet on (2026-12-07: “a poly market or Kalshi like situation where there's betting on a platform like that, and there's odds”;
         2026-12-12: “the crowd bets on the games, and then you get a payout depending on how many people bet on your game”). <b>Two pieces of it are in the code. There is no betting in the game yet:
-        nothing can be staked, and no fight pays shards.</b></p>
+        nothing can be staked.</b> A win over a robot pays a fixed number of shards by its stage (<a href="#circuit-prizes">prizes</a>): a stand-in for the crowd's purse, with no crowd and no odds.</p>
 
       <h3 id="betting-built">What is built</h3>
       <ul>
@@ -942,6 +978,8 @@
         <li><b>Stadium lamps and boulders</b> stand in a ring on the rim. The boulders are solid.</li>
         <li><b>Its doorways:</b> the steps down from the floor, the Armory's door in the west wall, the Cold Storage's freezer door, the catwalks' ledge, the culvert down to The Underground.</li>
         <li><b>A battle started here</b> is on the stage's round court (<a href="#battles-stage">the battle stage</a>).</li>
+        <li><b>Four Carriers roam its rim</b>: the Core, Toxic, Electric and Flux Carriers, each on a stretch of its own, clear of the lamps, boulders and doorways, never down a terrace. You walk
+          past them and through them (<a href="#circuit-robots">the robots</a>).</li>
         <li><b>No launcher. Removed</b> 2026-12-18 (the owner: “the kinetic launcher is just removed”): no launcher site stands anywhere. The catwalks over the arena are reached only by BLOOM's REEF climb.</li>
         <li><b>The bounce: Designed, not built.</b> The Hover Shell is the METAL Technician, a creature not made yet. It stands still near a ledge and bounces only you up; the catwalks are one of its
           new areas (the owner, 2026-12-18).</li>
@@ -968,7 +1006,7 @@
 
       <h3 id="world-save">What is saved</h3>
       <ul>
-        <li>The game saves by itself to the browser's storage: where you are, your followers with their levels, forms and names, your shards, the robots beaten, the market, an egg still waiting.</li>
+        <li>The game saves by itself to the browser's storage: where you are, your followers with their levels, forms and names, your shards, the robots beaten, their stages and the cards they have given, the market.</li>
         <li>Your cards are kept apart from the run so a NEW GAME keeps them: equip cards at <code><span class="n" data-k="EQUIP.key">conduit_fp_cards</span></code>, tactic and energy cards and decks at
           <code><span class="n" data-k="DECKS.keepKey">conduit_fp_keep</span></code>.</li>
         <li>A battle is not saved mid-fight. A save made on the stage is a save where you stood.</li>
@@ -1062,7 +1100,7 @@
       <h3 id="followers-levels">Levels and evolving</h3>
       <ul>
         <li>Levels run from 1 to <span class="n" data-k="LEVEL_CAP">10</span>. Stats = base × (level + 10) / 20: a follower at the cap is exactly its base numbers (the owner, 2026-12-05).</li>
-        <li>An egg comes at level <span class="n" data-k="LEVEL_START">5</span>, or at your followers' average from a Carrier. The tutorial's first follower comes at
+        <li>An egg comes at level <span class="n" data-k="LEVEL_START">5</span>. The tutorial's first follower comes at
           <span class="n" data-k="CIRCUIT_TUTORIAL.level">8</span>.</li>
         <li>XP comes from the enemies your squad knocks out in battles. A follower that falls loses nothing.</li>
         <li><b>Evolving:</b> at level <span class="n" data-k="EVOLVE_LEVEL">8</span>, give it an element's energy card. It takes the form for that element and its class; the card is used up.
@@ -1180,7 +1218,7 @@
       <h3 id="followers-getting">Getting followers</h3>
       <ul>
         <li><b>The Crystal's pick:</b> your first, in the tutorial.</li>
-        <li><b>A Carrier's egg:</b> two in the tutorial, your choice of class; after it, one from any Carrier you beat while you own fewer than <span class="n" data-k="CIRCUIT.egg.under">3</span>.</li>
+        <li><b>A Carrier's egg:</b> two in the tutorial, your choice of class; none after it (the owner, 2026-12-18).</li>
         <li><b>Brak's GROUND egg:</b> once a save.</li>
       </ul>
       <p class="muted">The earlier game's other ways (a recruit bought at the Crystal, breeding a bonded pair) are still in the code; whether they stay in this game is <b>open</b>. Eggs on pads,
@@ -1203,7 +1241,7 @@
         <li><b>The clay style: Designed, behind a switch.</b> The owner, 2026-12-18: every follower in Play-Doh-like clay with real-looking accessories (glass, plastic crystals, water); the cube
           in beige clay with a real glass CRT screen. Approved in clay so far: the cube, DUSTJAW, ADOBE, DUST FEELER and HYDRA STONE. With <code>?clay</code> those are drawn in clay in the game;
           players see nothing new. <code>docs/CLAY-STYLE.md</code>.</li>
-        <li><b>The robots' designs</b> wait for the owner; the Carrier's look stands in for all three.</li>
+        <li><b>The robots' designs</b> wait for the owner; the Carrier's look stands in for all seven.</li>
         <li><b>Pictures are made from models and code</b>, baked to PNG; the players' WebP copies are made by a tool. <code>docs/ART-PROCESS.md</code>.</li>
       </ul>
     </section>
