@@ -63,8 +63,8 @@ function player(S,C){
  const em=new T.MeshStandardMaterial({color:lin(0x00ff88),emissive:lin(0x00ff88),emissiveIntensity:.9,roughness:.5,toneMapped:false});
  for(const x of[-.2,.2]){const e=snake([[x-.1,0,0],[x+.1,0,0]],.035,em);e.position.set(0,mcy-.03,BD/2+.139+.039+.02);e.traverse(o=>o.castShadow=false);S.add(e);}   // the green dashes, two rolled pills
  const gl=new T.Mesh(bulged(sw-.02,sh-.02,.05),new T.MeshPhysicalMaterial({color:0xffffff,roughness:.04,transparent:true,opacity:.14,clearcoat:1,envMapIntensity:2.2,depthWrite:false}));gl.position.set(0,mcy,BD/2+.17);S.add(gl);
- const tray=slab(.5,.13,.07,.03,doh(C.frame));tray.position.set(0,1.13,BD/2+.02);S.add(tray);   // the disk tray, pressed on
- const slot=snake([[-.17,0,0],[.17,0,0]],.02,doh(0x3a3633));slot.position.set(0,1.13,BD/2+.065);S.add(slot);
+ const tray=slab(.5,.13,.07,.03,doh(C.frame));tray.position.set(.375,1.19,BD/2+.02);S.add(tray);   // the disk tray, pressed on
+ const slot=snake([[-.17,0,0],[.17,0,0]],.02,doh(0x3a3633));slot.position.set(.375,1.19,BD/2+.065);S.add(slot);
  const v=slab(.1,.46,.5,.045,doh(C.vent));v.position.set(BW/2+.02,mcy-.04,.12);S.add(v);
  for(let i=0;i<3;i++){const l=snake([[0,0,-.17],[0,0,.17]],.024,doh(C.vent2));l.position.set(BW/2+.085,mcy-.16+i*.12,.12);S.add(l);}
  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz])=>{const x=sx*BW*.24,z=sz*BD*.22;S.add(snake([[x,under+.02,z],[x+.01*sx,under-.22,z],[x+.04*sx,under-.44,z+.01]],.07,doh(C.cable)));});
