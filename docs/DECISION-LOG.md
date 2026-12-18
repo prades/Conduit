@@ -4967,3 +4967,7 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - JACKPOT's first-meeting scene approved word for word the same day (draft B, "temper first"; `FACILITY-CIRCUIT.md` §0).
 - JACKPOT's first job decided the same day: collect a debt from **IOU**, a nervous small-time gambler robot hiding by the levee, tracked down then battled (Carrier-style); it pays a sealed pack.
 - The IOU job's lines approved word for word the same day (`FACILITY-CIRCUIT.md` §0).
+
+## 2026-12-18 · The Underground: a permanent bridge, and the casino in the Northwest Gallery (branch `claude/sharp-meitner-whvn59`, over main's build `2026-11-17kx`)
+- The owner: "We need to add a permanent bridge to help players cross the underground channel. Also beginning adding a casino in the room directly to the left of the main entrance." Asked over a plan: the bridge across the West Channel's middle stretch ("2: the middle"; passed over: by the entrance, at the mouth); the casino in the Northwest Gallery ("A"; passed over: the West Cell, a new room west), "Grow the room north", "Room and scenery".
+- Affected: `design/sewer-dungeon/trace.js`, `tools/sewerdungeon.js`, `js/sewerdungeonmap.js`, `design/props/models/casino.js`, `js/propsprites.js`, `js/facilityplay.js`; `SEWER-DUNGEON.md` §7, `FACILITY-CIRCUIT.md` §0. Status: **Implemented and verified by the suites**; not stamped, not on main, not seen on an iPad.

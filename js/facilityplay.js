@@ -965,7 +965,7 @@ function sewerDungeonStart(F) { if (!undergroundOn()) return false; _fp.sdShut =
 // save as it stands (js/facilitysave.js, `underground`).
 const SEWER_DRAIN = { solids: ["sd_low_drain_water", "sd_drain_pool_water"], rooms: ["sd_low_drain", "sd_drain_pool"], valve: "sd_valve_drain", also: ["sd_floor_drain_1", "sd_floor_drain_2"] };
 const SEWER_CULVERTS = [{ id: "sd_culvert_north", sw: "sd_valve_north", name: "THE CENTRAL CHANNEL", waters: ["sd_central_channel_water", "sd_junction_nest_water"] },
-    { id: "sd_culvert_west", sw: "sd_valve_west", name: "THE WEST CHANNEL", waters: ["sd_west_channel_water", "sd_west_channel2_water", "sd_west_channel3_water"] },
+    { id: "sd_culvert_west", sw: "sd_valve_west", name: "THE WEST CHANNEL", waters: ["sd_west_channel_water", "sd_west_channel2_water", "sd_west_channel2b_water", "sd_west_channel3_water"] },
     { id: "sd_culvert_drain", sw: "sd_valve_pool", name: "THE POOL ROOM'S CHANNEL", waters: ["sd_low_drain_water", "sd_drain_pool_water"], also: ["sd_floor_drain_1", "sd_floor_drain_2"] }];
 // a dungeon room's name: its map's label (js/sewerdungeonmap.js; a piece with no place name is "The Underground"). Here, not with the other room names (js/facilitynet.js): only the facility's own files read the map.
 const _fpSdNames = {};
