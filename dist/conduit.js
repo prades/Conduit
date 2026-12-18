@@ -49334,6 +49334,7 @@ function circuitTick() {
             }
         }
     _ciEggTick();
+    _ciNotesTick();
     const A = _ci.active;
     if (!A)
         return;
@@ -49689,8 +49690,16 @@ function circuitArenaRobots() { return _ci.robots.filter(circuitArenaIs); }
 function circuitArenaStage() { const n = _ci.rec.stage | 0; return Math.max(1, Math.min(CIRCUIT.arena.stages, n || 1)); }
 function circuitArenaBeat(id) { return !!_ci.rec.beat[id]; }
 function circuitArenaShards(stage) { const L = CIRCUIT.arena.shards; return L[Math.max(1, Math.min(L.length, stage || circuitArenaStage())) - 1] || 0; }
-function _ciNotice(text, col, up) { if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas)
-    floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80 - (up || 0), text, color: col || "#e8f4ff", size: 16, life: 200, vy: -0.15 }); }
+function _ciNotice(text, col, up) { (_ci.notes = _ci.notes || []).push({ text, color: col || "#e8f4ff", up: up || 0 }); }
+function _ciNotesTick() {
+    const L = _ci.notes;
+    if (!L || !L.length || (typeof dialoguePaused === "function" && dialoguePaused()) || (typeof cardBattleActive === "function" && cardBattleActive()) || (typeof battleStageOn === "function" && battleStageOn()))
+        return;
+    if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas)
+        for (const n of L)
+            floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80 - n.up, text: n.text, color: n.color, size: 16, life: 200, vy: -0.15 });
+    L.length = 0;
+}
 function circuitArenaWon(r) {
     if (!circuitArenaIs(r))
         return 0;

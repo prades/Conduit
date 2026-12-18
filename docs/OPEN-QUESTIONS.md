@@ -133,7 +133,7 @@ The owner: "create a basic tier of interactable, duelable robots within the circ
 4. **The lines**, four each (hello, challenge, lose, win: `js/circuit.js` `CIRCUIT.lines`), one by one.
 5. **The ladder:** levels 4, 6, 8, 10 and 1, 2, 2, 3 forms. Should stage 3 send three forms? Should the levels follow your squad's instead?
 6. **Which forms and their order:** the Brawler first, then the Mage, then the Technician; electric's Brawler the ELECTRO SKINK, not the STATIC ORB.
-7. **The roaming:** its pace (0.016 tiles a step, slower than the older Carriers' 0.022), its pauses (2.5 to 9.5 seconds), each robot keeping to a stretch of its own (east, south-east, south-west, west), none on the north side between the two doorways. The east stretch is partly hidden behind the catwalks' deck from the game's camera.
+7. **The roaming:** its pace (0.016 tiles a step, slower than the older Carriers' 0.022), its pauses (2.5 to 7 seconds), each robot keeping to a stretch of its own (east, south-east, south-west, west), none on the north side between the two doorways. The east stretch is partly hidden behind the catwalks' deck from the game's camera.
 8. **A drum, crate or barrier moved by FLUX MOVE onto a robot's walk:** the robot walks through it (it is no obstacle and has no collision). Should it go round?
 9. **Each style's rules** (`FACILITY-CIRCUIT.md` §2.12, "How each plays"): BULWARK's hurt form blocking under half its health; the CHANNELER's surge every third round; whom each goes for.
 10. **A GLITCH takes on no follower**, so the CHANNELER has no JOLT. The owner's idea for a glitch on yours ("Glitching is like losing an energy", §4 R3) is still to build; with it JOLT goes into its deck.
