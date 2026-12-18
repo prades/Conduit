@@ -114,7 +114,7 @@ function _facilityBuild(ex) {
         if (pr.shape === "circle") return { id: pr.id, room: pr.room, shape: "circle", at: _facP(pr.at), r: pr.radius / s, cargo: pr.cargo || null, provisional: !!pr.provisional_collision, status: pr.status, kind: pr.kind || null };
         if (pr.shape === "poly") return { id: pr.id, room: pr.room, shape: "rect", poly: pr.poly.map(q => _facSnap ? [q[0] / s + 0.5, q[1] / s + 0.5] : [q[0] / s, q[1] / s]), provisional: false, status: pr.status, kind: pr.kind || null, cargo: pr.cargo || null, tilted: true, face: typeof pr.face === "number" ? pr.face : null, size: typeof pr.size === "string" ? pr.size : null, stretch: typeof pr.stretch === "number" ? pr.stretch : null, at: Array.isArray(pr.at) ? (_facSnap ? [pr.at[0] / s + 0.5, pr.at[1] / s + 0.5] : [pr.at[0] / s, pr.at[1] / s]) : null };   /* (stretch: a run of shelving made the model nearest its length, stretched along it; at: where its model's origin stands, a corner unit's on its corner: the Gift Shop, 2026-11-29) */   /* (face: the way its front looks, radians from +y towards +x, for the 3D view: a piece set against a slanted wall; size: its model's, "4x1", where its outline's box is not: a straight rack turned to a slanted wall) */   // an outline as drawn (a toppled rack): not snapped, but in the snapped grid's frame
         const [x0, y0, x1, y1] = pr.rect; return { id: pr.id, room: pr.room, shape: "rect", poly: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(_facP), provisional: false, status: pr.status, kind: pr.kind || null, cargo: pr.cargo || null,
-            flux: pr.flux ? { range: Math.max(1, pr.flux.range | 0 || 2), turn: !!pr.flux.turn, turned: false } : null };   // (flux: the Flux technician can move it, js/fluxmove.js; `turned` is its state in play, along the other axis)
+            flux: pr.flux ? { range: Math.max(1, pr.flux.range | 0 || 2), turn: !!pr.flux.turn, turned: false } : null, ...(pr.mast ? { mast: true } : {}) };   // (mast: one of THE ARENA'S STADIUM LAMPS, a floodlight the 3D view draws as a tall light mast, 2026-12-13)   // (flux: the Flux technician can move it, js/fluxmove.js; `turned` is its state in play, along the other axis)
     });
     for (const so of solids) { so.cover = FAC_COVER.has(so.kind); so.low = FAC_LOW.has(so.kind); so.water = so.kind === "river" || so.kind === "pool"; }   // (what it does besides blocking walking: FAC_COVER, FAC_LOW below; water can freeze: facilityIced)
     const bridges = (M.bridges || []).map(b => ({ id: b.id, from: b.from, to: b.to, note: b.note }));
@@ -139,7 +139,9 @@ function _facilityBuild(ex) {
             o.zone = { x0: Math.min(a[0], b[0]), y0: Math.min(a[1], b[1]), x1: Math.max(a[0], b[0]), y1: Math.max(a[1], b[1]), axis: r.zone.axis, c0: one(r.zone.c0), c1: one(r.zone.c1), steps: r.zone.steps | 0, hA: levelH.get(bl[0]) || 0, hB: levelH.get(bl[1]) || 0 };
             if (r.zone.poly) o.zone.poly = r.zone.poly.map(q => [q[0] / s + 0.5, q[1] / s + 0.5]);   /* (poly: the slope only inside this outline, sketch px: a staircase that is not a rectangle, the hexagon ground floor's triangle of stairs) */
             if (r.zone.square) o.zone.square = { cx: r.zone.square.cx / s + 0.5, hw: r.zone.square.hw };   /* (square: the treads wrap round the top, see facilityHeightAt) */
-            if (r.zone.round) { const c = _facP(r.zone.round.c); o.zone.round = { cx: c[0], cy: c[1], r0: r.zone.round.r0, r1: r.zone.round.r1 }; } }   // (a BOWL: the height goes by how far from a centre, not along an axis: the sewer dungeon's round pool, docs/SEWER-DUNGEON.md)
+            if (r.zone.round) { const c = _facP(r.zone.round.c); o.zone.round = { cx: c[0], cy: c[1], r0: r.zone.round.r0, r1: r.zone.round.r1 }; }   // (a BOWL: the height goes by how far from a centre, not along an axis: the sewer dungeon's round pool, docs/SEWER-DUNGEON.md)
+            if (r.zone.bowl && r.zone.bowl.c) { const B = r.zone.bowl, cx = B.c[0] / s, cy = B.c[1] / s, R = (B.r || 0) / s; o.zone.bowl = { x0: cx - R, y0: cy - R, x1: cx + R, y1: cy + R, r: R, round: true, cx, cy }; }   // (THE ROUND ARENA, 2026-12-18: a CIRCLE, its middle `c` (sketch px, not put on the grid: the same in the sketch's copy and the game's) and its court's radius; the terraces rings round it)
+            else if (r.zone.bowl) { const B = r.zone.bowl, p0 = _facP([B.rect[0], B.rect[1]]), p1 = _facP([B.rect[2], B.rect[3]]); o.zone.bowl = { x0: Math.min(p0[0], p1[0]), y0: Math.min(p0[1], p1[1]), x1: Math.max(p0[0], p1[0]), y1: Math.max(p0[1], p1[1]), r: (B.r || 0) / s }; } }   // (THE ARENA'S BOWL: its flat floor, a rectangle, its corners rounded by r (none: square terraces); terraces of a tile each round it, see facilityHeightAt)
         return o; });
     const candRamps = ((M.candidates && M.candidates.ramps) || []).map(r => Object.assign({}, r, { at: _facP(r.at) }));
     // bounding boxes, so a query only looks at the walls and rooms near it (the validator walks thousands of steps)
@@ -147,6 +149,7 @@ function _facilityBuild(ex) {
     for (const r of rooms) r.bb = bbox(r.poly);
     for (const w of walls) w.bb = bbox([w.a, w.b]);
     for (const so of solids) so.bb = so.shape === "circle" ? [so.at[0] - so.r, so.at[1] - so.r, so.at[0] + so.r, so.at[1] + so.r] : bbox(so.poly);
+    for (const so of solids) { const w = FAC_WALK_ON[so.kind]; if (w) { so.walk = true; so.post = { at: [(so.bb[0] + so.bb[2]) / 2 + w.post[0], (so.bb[1] + so.bb[3]) / 2 + w.post[1]], r: w.r }; } }   // (WALKED ON: FAC_WALK_ON below)
     if (outer) outer.bb = bbox(outer.poly);
     const b = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
     for (const poly of rooms.map(r => r.poly).concat(outer ? [outer.poly] : [])) for (const q of poly) { b.minX = Math.min(b.minX, q[0]); b.minY = Math.min(b.minY, q[1]); b.maxX = Math.max(b.maxX, q[0]); b.maxY = Math.max(b.maxY, q[1]); }
@@ -182,7 +185,7 @@ function facilityRoomAt(x, y, F) {
 }
 function facilitySolidAt(x, y, F) {
     F = F || facilityGet();
-    const ix = _facIndex(F); for (const s of _facNear(ix.solids, ix, x, y)) if (!s.open && !(s.water && facilityIced(F, x, y)) && _facIn(x, y, s.bb) && (s.shape === "circle" ? Math.hypot(x - s.at[0], y - s.at[1]) < s.r : facilityPointInPoly(x, y, s.poly))) return s;   // (open: a gate or a choke taken away in play, js/facilityplay.js facilitySolidOpen: no longer in the way)
+    const ix = _facIndex(F); for (const s of _facNear(ix.solids, ix, x, y)) if (!s.open && !(s.water && facilityIced(F, x, y)) && (s.walk ? Math.hypot(x - s.post.at[0], y - s.post.at[1]) < s.post.r : _facIn(x, y, s.bb) && (s.shape === "circle" ? Math.hypot(x - s.at[0], y - s.at[1]) < s.r : facilityPointInPoly(x, y, s.poly)))) return s;   // (open: a gate or a choke taken away in play, js/facilityplay.js facilitySolidOpen: no longer in the way)
     return null;
 }
 // Walkable: inside a room, outside every solid, and not ON a wall (a body exactly on a wall line could slip along it into the next room).
@@ -211,6 +214,7 @@ function facilityCanStep(x0, y0, x1, y1, F) {
             if (walls) for (const w of walls) if (near(w.bb) && facilitySegmentsCross(a, b, w.a, w.b)) return false;
             if (solids) for (const s of solids) {
                 if (s.open || !near(s.bb)) continue;   // (open: taken away in play, js/facilityplay.js facilitySolidOpen)
+                if (s.walk) { if (_facSegPointDist(a, b, s.post.at[0], s.post.at[1]) < s.post.r) return false; continue; }   // (walked on: only its post stops a step, FAC_WALK_ON)
                 if (s.shape === "circle") { if (_facSegPointDist(a, b, s.at[0], s.at[1]) < s.r) return false; }
                 else for (let i = 0; i < s.poly.length; i++) {
                     const c = s.poly[i], d = s.poly[(i + 1) % s.poly.length]; if (!facilitySegmentsCross(a, b, c, d)) continue;
@@ -236,8 +240,12 @@ function _facSegHit(a, b, c, d) {   // where segment ab crosses segment cd, or n
 //          a teleporter, a rubble pile) stops a shot too ("Yes, they stop shots"), and it is nobody's own cover. A low object that gives no cover (a table, a cart, water, a barred gate) is passed over.
 //   LOW    sight passes over it ("See over low ones"): waist high or less by its 3D model (design/props/models; the player is about 70 px tall), a barred gate (seen through) or water (seen across).
 //          Everything else blocks sight as it always did, the middle heights too (a crate stack, a console's screens, a generator). The heights are a reading: docs/OPEN-QUESTIONS.md §1x.
+// WALKED ON (build 2026-11-17jo; the owner, 2026-12-11, of the healing bay: "Stand it to heal"): a prop of these kinds is drawn like any other, but bodies walk on it and sight and shots pass
+// over it; only its POST is solid, a round spot `r` tiles across from `post` (tiles from the middle of the prop's box; the prop turned by no face): THE HEALING BAY's pylon, at the left hex's far
+// edge (design/props/models/healbay.js PYLON; move the two together). r the agent's: the pylon's foot is 0.2 across, and a body's middle keeps off it by its own size.
+const FAC_WALK_ON = { healbay: { post: [-1.36, 0.05], r: 0.28 } };
 const FAC_COVER = new Set(["barrier", "crate", "crate_stack", "barrel", "desk", "computer_desk", "reception_desk", "console", "lab_bench", "pump", "valve", "hazard_explosive", "hazard_corrosive", "chest", "boulder"]);   // (the Nest's chest and boulder, build 2026-11-12a: cover, and seen over;) (a pump: the sewer's machinery, Milestone Four; the hazard containers, build 2026-11-09yy: a shot stops on one and sets it off, js/hazards.js)
-const FAC_LOW = new Set(["barrier", "crate", "barrel", "pump", "valve", "hazard_explosive", "hazard_corrosive", "desk", "computer_desk", "reception_desk", "lab_bench", "cart", "table", "couch", "sentry", "river", "pool", "gate", "boss_gate", "chest", "boulder"]);
+const FAC_LOW = new Set(["barrier", "crate", "barrel", "pump", "valve", "hazard_explosive", "hazard_corrosive", "desk", "computer_desk", "reception_desk", "lab_bench", "cart", "table", "couch", "river", "pool", "gate", "boss_gate", "chest", "boulder"]);
 // the first wall line the segment (x0,y0)-(x1,y1) crosses, or null: the walls are every room's outline but its openings, so this is a band between rooms and a thin wall (glass) alike
 function _facWallCrossed(x0, y0, x1, y1, F) {
     const ix = _facIndex(F), B = FAC_BUCKET, a = [x0, y0], b = [x1, y1], seen = new Set();
@@ -253,7 +261,7 @@ function facilitySees(x0, y0, x1, y1, F) {
     for (let i = 1; i < n; i++) {
         const t = i / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t;
         if (!facilityRoomAt(x, y, F)) return false;   // (a wall's band, or outside the building)
-        const so = facilitySolidAt(x, y, F); if (so && !so.low && so !== e0 && so !== e1) return false;
+        const so = facilitySolidAt(x, y, F); if (so && !so.low && !so.walk && so !== e0 && so !== e1) return false;
     }
     return !_facWallCrossed(x0, y0, x1, y1, F);
 }
@@ -268,7 +276,7 @@ function facilityShotStop(x0, y0, x1, y1, ox, oy, F) {
     const ix = _facIndex(F), a = [x0, y0], b = [x1, y1], seen = new Set(), own = so => { const dx = Math.max(so.bb[0] - ox, 0, ox - so.bb[2]), dy = Math.max(so.bb[1] - oy, 0, oy - so.bb[3]); return Math.hypot(dx, dy) <= FAC_SHOT.own; };
     const over = typeof cardBattleOverLow === "function" && cardBattleOverLow(ox, oy);   // (a shot fired in a card battle passes over every LOW object, cover too: js/cardbattle.js)
     for (const q of [[x0, y0], [x1, y1]]) for (const so of _facNear(ix.solids, ix, q[0], q[1])) {
-        if (seen.has(so)) continue; seen.add(so); if (so.open || !(so.cover || !so.low) || (so.cover && own(so)) || (over && so.low)) continue;
+        if (seen.has(so)) continue; seen.add(so); if (so.open || so.walk || !(so.cover || !so.low) || (so.cover && own(so)) || (over && so.low)) continue;
         if (facilitySolidAt(x1, y1, F) === so) return { x: x1, y: y1, solid: so };
         if (so.shape !== "circle") for (let i = 0; i < so.poly.length; i++) if (facilitySegmentsCross(a, b, so.poly[i], so.poly[(i + 1) % so.poly.length])) return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, solid: so };
     }
@@ -295,6 +303,8 @@ function facilityHeightAt(x, y, F) {
     F = F || facilityGet();
     for (const r of F.ramps) {
         const z = r.zone; if (!z || x < z.x0 || x > z.x1 || y < z.y0 || y > z.y1 || (z.poly && !facilityPointInPoly(x, y, z.poly))) continue;
+        if (z.bowl) { const B = z.bowl, cx = Math.max(B.x0 + B.r, Math.min(B.x1 - B.r, x)), cy = Math.max(B.y0 + B.r, Math.min(B.y1 - B.r, y)), d = B.r > 0 ? Math.max(0, Math.hypot(x - cx, y - cy) - B.r) : Math.max(Math.abs(x - cx), Math.abs(y - cy)), n = Math.max(1, z.steps || 1);   /* (r 0: square terraces, straight on the tiles) */   // (THE ARENA'S BOWL: flat inside its floor; a tile out of it, a terrace a drop up, and so on to the rim, the level above)
+            const k = Math.ceil(d - 1e-6); if (k >= n) continue; return z.hB + (z.hA - z.hB) * k / n; }
         if (z.round) { const d = Math.hypot(x - z.round.cx, y - z.round.cy), r0 = z.round.r0; if (d >= r0) continue; const D = Math.max(1e-6, z.hA - z.hB), R = (r0 * r0 + D * D) / (2 * D); return z.hB + R - Math.sqrt(R * R - d * d); }   // (a bowl: a cap of a sphere, as deep in its middle as the two levels are apart, up to the higher level at its rim)
         // (SQUARE: treads that wrap round the top: the height goes by how far a point is from the top's middle, sideways or along, whichever is more, so each tread is a band round the one
         //  above and the top a small piece: the hexagon ground floor's stairs up to the Observation Deck. The owner, 2026-11-29: "It should wrap around the entire staircase and then the next one
@@ -510,10 +520,10 @@ function facilityValidate(F) {
     }
     for (const i of F.interiors) {
         const room = F.byId.get(i.id); if (!room) { errors.push("interior " + i.id + " is not a room"); continue; }
-        // (an interior of several rooms, the electrical domain's: they share one offset; a door or steps may join them to each other, never to a room outside, and a doorway into any of them does for all)
+        // (an interior of several rooms, the subway's: they share one offset; a door or steps may join them to each other, never to a room outside, and a doorway into any of them does for all)
         const mine = F.interiors.filter(j => j.offset[0] === i.offset[0] && j.offset[1] === i.offset[1]).map(j => j.id);
         if (F.openings.some(o => (o.rooms || []).includes(i.id) && (o.rooms || []).some(r => !mine.includes(r)))) errors.push("interior " + i.id + " has a door onto another room: it is reached through its portal only");
-        if (!F.portals.some(p => mine.includes(p.room))) errors.push("interior " + i.id + " has no portal");
+        if (!F.portals.some(p => mine.includes(p.room)) && !(room.raw && room.raw.stage)) errors.push("interior " + i.id + " has no portal");   // (THE BATTLE STAGE has none: the battle's cut carries everyone there and back, js/battlestage.js)
         if (i.under && !F.byId.has(i.under)) errors.push("interior " + i.id + " is under a room that does not exist");
     }
     for (const r of F.ramps) if (!r.between_levels || r.between_levels[0] === r.between_levels[1]) errors.push("ramp " + r.id + " does not join two different levels");

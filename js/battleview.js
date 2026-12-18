@@ -6,7 +6,7 @@
 //   THE ZOOM       a copy of the finished world picture (the world pass and its overlays), scaled about the centre, made just before the floating words (js/game.js render: battleViewPost).
 //                  So nothing that draws the world changes. What is drawn after it and sits on the world goes through bvZoomPt (the floating words: js/drops.js floatingTextScreen; the
 //                  lock-on and the dial's brackets: js/gunfire.js _gunScreen; a follower's pick point: js/input.js followerPickPoint); a tap on the world comes back through bvUnzoom
-//                  (the pickers that work out the world from the screen: js/input.js, js/techabilities.js, js/fluxmove.js, js/mutator.js, js/stations.js, js/specimen.js).
+//                  (the pickers that work out the world from the screen: js/input.js, js/techabilities.js, js/fluxmove.js, js/stations.js).
 //                  The HUD the world pass draws (the network panel) is held back and drawn after the copy, so it stays where it is.
 //   THE FLOOR      drawn first (the tiles on your floor's level), then what is written on it, then all that stands on it (js/game.js drawDepthOf: battleFloorFirst). Written on it:
 //                  each fighter's tile lit (green yours, red theirs); a creature's health on the floor before it, its level and its element's tag by the bar (your followers' health is
@@ -60,13 +60,13 @@ function bvUnzoom(x, y) { const z = _bv.z * (typeof view3dZoom === "function" ? 
     if (z === 1 || typeof canvas === "undefined") return [x, y]; const cx = canvas.width / 2, cy = canvas.height / 2; return [cx + (x - cx) / z, cy + (y - cy) / z]; }
 
 // ── WHEN: a creature engages you or your squad ──
-function _bvGreen(u) { return !!u && (u === (typeof player !== "undefined" ? player : null) || u.team === "green" || u.isFollower === true); }
+function _bvGreen(u) { return !!u && (u === (typeof player !== "undefined" ? player : null) || u.team === "green" || (u.isFollower === true && u.team !== "red")); }   // (a robot's form is a follower of the red side: not yours)
 function battleEngaged() {
     if (typeof facilityPlay === "undefined" || !facilityPlay || typeof player === "undefined" || !player || typeof actors === "undefined") return false;
     if (typeof attractOn === "function" && attractOn()) return false;   // (the website's background has no player)
     const R = BATTLE_VIEW.reach, fol = typeof followers !== "undefined" ? followers : [], f = _bvF();
     for (const a of actors) {
-        if (!a || a.dead || a.isClone || a.team === "green" || !(typeof Predator === "undefined" || a instanceof Predator)) continue;
+        if (!a || a.dead || a.team === "green" || !(typeof isRivalFollower === "function" && isRivalFollower(a))) continue;
         if (a.asleep > 0) continue;
         const dx = a.x - player.x, dy = a.y - player.y; if (dx * dx + dy * dy > R * R) continue;
         if (!(_bvGreen(a.currentTarget) || _bvGreen(a.biteTarget) || (_bvGreen(a.lastAttacker) && f - (a._lagAt === undefined ? -1e9 : a._lagAt) <= BATTLE_VIEW.hit) || fol.some(f => f && !f.dead && f.attackOrder && f.attackOrder.target === a))) continue;
@@ -146,7 +146,7 @@ function _bvFighters() {
     if (typeof actors === "undefined" || typeof player === "undefined" || !player) return out;
     for (const a of actors) {
         if (!a || a.dead || !(a.health > 0) || a._swallowedBy) continue;
-        const mine = a.isFollower === true || (a.isClone && a.team === "green"), theirs = !mine && a.team !== "green" && !a.isClone && (typeof Predator === "undefined" || a instanceof Predator);
+        const mine = a.isFollower === true && a.team === "green", theirs = !mine && a.team !== "green" && typeof isRivalFollower === "function" && isRivalFollower(a);
         if (!mine && !theirs) continue;
         if (Math.hypot(a.x - player.x, a.y - player.y) > 9) continue;
         out.push({ a, mine });
@@ -238,13 +238,7 @@ const BV_FLOOR0 = -1e6, BV_STAMP0 = -9e5, BV_DECAL0 = -5e5;
 // (x, y) in the facility's floor coordinates (js/facilityplay.js _fpP); local x runs up-right along the floor, local y towards the camera
 function _bvOnFloor(x, y, fn) { _fpBase = facilityLiftPx(x, y); const o = _fpP(x, y, 0); ctx.save(); ctx.translate(o[0], o[1]); ctx.transform(1, -0.5, 1, 0.5, 0, 0); ctx.globalAlpha *= _bv.k; try { fn(); } finally { ctx.restore(); } }
 const BV_FLOOR_FACE = '"BV Titan", "Arial Black", Impact, sans-serif';   // the floor's one face (Titan One: fonts/battle, docs/BATTLE-LOOK.md)
-function _bvFloorWord(text, x, y, col, shake, alpha) {
-    _bvOnFloor(x, y, () => {
-        ctx.globalAlpha *= alpha; ctx.font = "19px " + BV_FLOOR_FACE; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
-        const f = _bvF(), sx = shake ? Math.sin(f * 2.1) * shake : 0, sy = shake ? Math.cos(f * 2.9) * shake * 0.6 : 0;
-        ctx.lineWidth = 5; ctx.strokeStyle = "rgba(5,6,12,0.85)"; ctx.strokeText(text, sx, sy); ctx.fillStyle = col; ctx.fillText(text, sx, sy);
-    });
-}
+function _bvFloorWord(text, x, y, col, shake, alpha) { _bvOnFloor(x, y, () => battleFloorText(text, col, shake, alpha)); }
 // an element's symbol (the energy cards' glyphs, js/energy.js ENERGY_GLYPHS), in its colour, made once
 function _bvGlyph(id) {
     if (_bvDraw.glyphs[id] !== undefined) return _bvDraw.glyphs[id];
@@ -259,20 +253,38 @@ function _bvGlyph(id) {
 }
 // a creature's bar on the floor before it, its level and its element's tag at the bar's left end
 function _bvCreatureBar(a, bx, by) {
-    const L = BATTLE_VIEW.bar.len, T = BATTLE_VIEW.bar.thick, f = Math.max(0, Math.min(1, battleBarHealth(a) / (a.maxHealth || 1))), f0 = _bvF(), at = _bvDraw.unitHit.get(a), k = at === undefined ? 1e9 : f0 - at, S = BATTLE_VIEW.num.shake;
+    const f = Math.max(0, Math.min(1, battleBarHealth(a) / (a.maxHealth || 1))), f0 = _bvF(), at = _bvDraw.unitHit.get(a), k = at === undefined ? 1e9 : f0 - at, S = BATTLE_VIEW.num.shake;
     _bvOnFloor(bx, by, () => {
         if (k >= 0 && k < S) ctx.translate(Math.sin(k * 2.6) * 1.2 * (1 - k / S), 0);   // a number landing shakes it, a little (the owner: less jumping)
-        ctx.fillStyle = "rgba(5,7,14,0.8)"; ctx.fillRect(-L / 2 - 2, -T / 2 - 2, L + 4, T + 4); ctx.fillStyle = "#e8443a"; ctx.fillRect(-L / 2, -T / 2, L * f, T);
-        ctx.fillStyle = "rgba(255,255,255,0.25)"; ctx.fillRect(-L / 2, -T / 2, L * f, 3); ctx.strokeStyle = "rgba(230,240,255,0.7)"; ctx.lineWidth = 1.2; ctx.strokeRect(-L / 2 - 2, -T / 2 - 2, L + 4, T + 4);
-        for (const c of _bvDraw.chunks) { if (c.a !== a) continue; const j = f0 - c.at; if (j < 0 || j > 18) continue;   // the piece a number knocked off: white for a moment, then falling away
-            ctx.save(); ctx.globalAlpha *= 1 - j / 18; ctx.translate(-L / 2 + L * c.f1, j * 1.1); ctx.rotate(j * 0.035); ctx.fillStyle = j < 3 ? "#ffffff" : "#e8443a"; ctx.fillRect(0, -T / 2, L * (c.f0 - c.f1), T); ctx.restore(); }
-        const el = a.element && a.element !== "none" && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(e => e.id === a.element) : null, lv = "LV" + (a.level || 1);
-        let x = -L / 2 - 6; ctx.font = "12px " + BV_FLOOR_FACE; ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.lineJoin = "round"; ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(5,6,12,0.9)";
-        ctx.strokeText(lv, x, 0.5); ctx.fillStyle = "#eef3fa"; ctx.fillText(lv, x, 0.5);
-        x -= ctx.measureText(lv).width + 5;
-        const im = el && !el.none ? _bvGlyph(el.id) : null;
-        if (el && !el.none) { const q = 15; ctx.fillStyle = "rgba(5,7,14,0.85)"; ctx.fillRect(x - q, -q / 2, q, q); ctx.strokeStyle = el.color; ctx.lineWidth = 1.3; ctx.strokeRect(x - q, -q / 2, q, q); if (im) ctx.drawImage(im, x - q + 2, -q / 2 + 2, q - 4, q - 4); }
+        battleFloorBar(a, f, 0, () => {
+            for (const c of _bvDraw.chunks) { if (c.a !== a) continue; const j = f0 - c.at; if (j < 0 || j > 18) continue;   // the piece a number knocked off: white for a moment, then falling away
+                const L = BATTLE_VIEW.bar.len, T = BATTLE_VIEW.bar.thick; ctx.save(); ctx.globalAlpha *= 1 - j / 18; ctx.translate(-L / 2 + L * c.f1, j * 1.1); ctx.rotate(j * 0.035); ctx.fillStyle = j < 3 ? "#ffffff" : "#e8443a"; ctx.fillRect(0, -T / 2, L * (c.f0 - c.f1), T); ctx.restore(); }
+        });
     });
+}
+// THE BAR ITSELF, in the floor's own frame (local x along it, from its middle; a unit is 1/60 of a tile, as everything the 2D writes on its floor): its dark back, the piece just lost (pale, to `chip`
+// of its length: a card battle's), its health (`f` of its length, from the left), its light top and edge, then `more` (the 2D's falling pieces), then its level and its element's tag at its left end.
+// The 2D's (_bvCreatureBar) and, since build 2026-11-17kf, a card battle's where the 3D view draws the fight (js/cardbattle.js _cbFloorBar: the owner, 2026-12-12, "I want this in the players game").
+function battleFloorBar(a, f, chip, more, opt) {   // opt (a card battle's, js/cardbattle.js _cbFloorBar): { len: the bar's length, stack: its level and element over the bar, not before it }
+    const L = opt && opt.len ? opt.len : BATTLE_VIEW.bar.len, T = BATTLE_VIEW.bar.thick;
+    ctx.fillStyle = "rgba(5,7,14,0.8)"; ctx.fillRect(-L / 2 - 2, -T / 2 - 2, L + 4, T + 4);
+    if (chip > f) { ctx.fillStyle = "#ffe6dc"; ctx.fillRect(-L / 2, -T / 2, L * chip, T); }
+    ctx.fillStyle = "#e8443a"; ctx.fillRect(-L / 2, -T / 2, L * f, T);
+    ctx.fillStyle = "rgba(255,255,255,0.25)"; ctx.fillRect(-L / 2, -T / 2, L * f, 3); ctx.strokeStyle = "rgba(230,240,255,0.7)"; ctx.lineWidth = 1.2; ctx.strokeRect(-L / 2 - 2, -T / 2 - 2, L + 4, T + 4);
+    if (more) more();
+    const el = a.element && a.element !== "none" && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(e => e.id === a.element) : null, lv = "LV" + (a.level || 1);
+    ctx.font = "12px " + BV_FLOOR_FACE; ctx.textBaseline = "middle"; ctx.lineJoin = "round"; ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(5,6,12,0.9)";
+    const lw = ((ctx.measureText ? ctx.measureText(lv) : null) || { width: lv.length * 7 }).width, has = !!(el && !el.none), q = 15, im = has ? _bvGlyph(el.id) : null;
+    let x, y = 0.5; if (opt && opt.stack) { x = (lw + (has ? q + 5 : 0)) / 2; y = -T / 2 - 4 - q / 2; } else x = -L / 2 - 6;   // (stacked: the two over the bar's middle; else before its left end)
+    ctx.textAlign = "right"; ctx.strokeText(lv, x, y); ctx.fillStyle = "#eef3fa"; ctx.fillText(lv, x, y);
+    x -= lw + 5;
+    if (has) { ctx.fillStyle = "rgba(5,7,14,0.85)"; ctx.fillRect(x - q, y - q / 2, q, q); ctx.strokeStyle = el.color; ctx.lineWidth = 1.3; ctx.strokeRect(x - q, y - q / 2, q, q); if (im) ctx.drawImage(im, x - q + 2, y - q / 2 + 2, q - 4, q - 4); }
+}
+// a word written on the floor (WEAK!, STUNNED), in the floor's own frame: shaking, in the floor's face. The 2D's (_bvFloorWord) and a card battle's (js/cardbattle.js)
+function battleFloorText(text, col, shake, alpha) {
+    ctx.globalAlpha *= alpha; ctx.font = "19px " + BV_FLOOR_FACE; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+    const f = _bvF(), sx = shake ? Math.sin(f * 2.1) * shake : 0, sy = shake ? Math.cos(f * 2.9) * shake * 0.6 : 0;
+    ctx.lineWidth = 5; ctx.strokeStyle = "rgba(5,6,12,0.85)"; ctx.strokeText(text, sx, sy); ctx.fillStyle = col; ctx.fillText(text, sx, sy);
 }
 // js/facilityplay.js facilityDrawItems: what is written on the floor joins the draw list, over the floor and under all that stands on it
 function battleViewDecals(drawList) {
@@ -342,12 +354,12 @@ function battleDrawResist(t, tx, ty) {
 const BV_FACES = { slashing: ["normal", "400", "BV Bangers"], piercing: ["italic", "900", "BV Barlow"], projectile: ["italic", "700", "BV Chakra"], crushing: ["normal", "400", "BV Titan"],
     earthquake: ["normal", "400", "BV Dirt"], elemental: ["normal", "900", "BV Cinzel"], status: ["normal", "700", "BV Pixelify"] };
 function battleFace(kind, px) { const F = BV_FACES[kind] || BV_FACES.status; return F[0] + " " + F[1] + " " + px + 'px "' + F[2] + '", "Arial Black", Impact, sans-serif'; }
-function _bvMine(u) { return !!u && (u.isFollower === true || (!!u.isClone && u.team === "green")); }
-function _bvFoe(u) { return !!u && !u.isClone && !u.isFollower && u.team !== "green" && (typeof Predator === "undefined" || u instanceof Predator); }
+function _bvMine(u) { return !!u && u.isFollower === true && u.team === "green"; }
+function _bvFoe(u) { return !!u && u.team !== "green" && typeof isRivalFollower === "function" && isRivalFollower(u); }
 // a hit's damage type: its own, else a follower's form's for that attack (js/damage.js dmgFormType); none (a burn's or a poison's tick, a pool, a card's echo): the status face
 function _bvKindOf(hit, source) {
     let k = hit && hit.type ? hit.type : null;
-    if (!k && hit && hit.which && source && source.isFollower && !source.isClone && typeof dmgFormType === "function") k = dmgFormType(source, hit.which);
+    if (!k && hit && hit.which && source && source.isFollower && typeof dmgFormType === "function") k = dmgFormType(source, hit.which);
     return k && BV_FACES[k] ? k : "status";
 }
 // js/helpers.js applyDamage, once a hit's number is up: whom it hit, its face, the way the blow went (from the attacker through the target, on the screen), and the bonus in it (`share`: the

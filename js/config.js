@@ -2,11 +2,11 @@
 //  CONFIG  —  the constants and the shared state every file reads
 // ============================================================
 // The game is THE FACILITY (js/facilityplay.js boots it; docs/FACILITY.md, docs/TUTORIAL.md). What is here is what more than one file needs: the elements, the canvas, the tile size, the lists of
-// everything alive, the alarm, the Crystal, the player, the input and command state, the player's ultimate, the settings. A constant that one file alone uses lives in that file.
+// everything alive, the Crystal, the player, the input and command state, the player's ultimate, the settings. A constant that one file alone uses lives in that file.
 
 // The build this file belongs to — the same as window.__PAGE_BUILD and the
 // ?v= on every script tag in game.html (the boot check compares them).
-const BUILD_VERSION = "2026-11-17jd";
+const BUILD_VERSION = "2026-11-17kx";
 // The address a picture is loaded from, by its .png path (build 2026-11-11c; tools/images.js): the one js/imgmap.js names (the picture's lossless WebP copy where that is smaller) with a
 // fingerprint of the picture, so a new build does not make a player download every picture again; a picture the map does not have yet: its path and the build.
 function imgSrc(p) { const m = typeof IMG_MAP !== "undefined" ? IMG_MAP[p] : undefined; return m || p + "?v=" + BUILD_VERSION; }
@@ -31,14 +31,30 @@ const ELEMENTS = [
     // `unfound`: nothing makes it yet: no recruit, egg, creature, energy card or form is WATER (elementsFound, below; js/energy.js energyElementOk) until the line's later stages are built. Its colour,
     // the water's light of its approved models (design/evolutions/water/), is the agent's, PROVISIONAL.
     { id:"water",    label:"WATER",    color:"#2f8cff", unfound: true },
+    // GROUND, the ninth (docs/GROUND-LINE.md; the owner, 2026-12-11: "Start building"; stage 1: on the element chart since build 2026-11-17jn, js/elements.js; its status is the game's SLOWED).
+    // `unfound`, as WATER: nothing makes it: no recruit, egg, creature or pack card is GROUND; its three forms (stage 2) are made only in the test chamber. Its colour, a dusty tan, is the agent's, PROVISIONAL.
+    // Its cards since its stage 4 (docs/GROUND-LINE.md §5.8, 2026-12-12): a GROUND energy card can be held, decked and saved, as WATER's; none is dealt (a pack's pool is elementsFound) and its ward
+    // is not dealt or sold (js/cards.js equipWardReady) while it is `unfound`. (`nocard`, which kept its cards out from stage 1 to stage 4, is gone from it: js/energy.js still reads the flag.)
+    // FOUND BY PLAY since its stage 5 (docs/GROUND-LINE.md §5.9; the owner, 2026-12-13: "GROUND: beat its robot", "GROUND: yes, in packs"): `hadFound`: once a save has had a GROUND follower
+    // (Brak's GROUND egg, js/circuit.js), its cards count as found in that save: packs and the card shop deal its energy card and its ward (elementCardsFound, below). Nothing else: no recruit or creature is GROUND.
+    { id:"ground",   label:"GROUND",   color:"#b9925e", unfound: true, hadFound: true },
     // NO ELEMENT (docs/ENERGY-CARDS.md; build 2026-11-09s): an unevolved follower without an energy card in its slot (js/energy.js ENERGY_NONE). `none`: it is no element at all: never found, never dealt as a card,
     // never a creature's; its egg is the clear, unlit crystal (js/hdsprites.js); its hits are plain, ×1 against everything (js/damage.js); its name is its role alone (js/levels.js unitTypeLabel).
     // NEUTRAL since the owner's answers of 2026-12-07 (docs/INSTINCT-BATTLES.md §9.31: "Yes, and call them NEUTRAL"): its word is NEUTRAL, and it has an energy card of its own, NEUTRAL ENERGY
     // (js/energy.js energyCardOk), dealt as a card in the Instinct game; still never found and never a creature's. Its grey is NO ELEMENT's (the agent's, provisional).
     { id:"none",     label:"NEUTRAL", color:"#b4bcc8", none: true }
 ];
-// the elements a follower or a creature can be found or made with (every one but BLOOM, WATER and NO ELEMENT): the pool of every random pick (js/helpers.js, js/npc.js, js/clone.js modulationPick)
+// the elements a follower or a creature can be found or made with (every one but BLOOM, WATER, GROUND and NO ELEMENT): the pool of every random pick (js/helpers.js, js/npc.js, js/clone.js modulationPick)
 function elementsFound() { return ELEMENTS.filter(e => !e.converted && !e.unfound && !e.none).map(e => e.id); }
+// THE ELEMENTS A SAVE HAS HAD (GROUND's stage 5, docs/GROUND-LINE.md §5.9): an element given to the player by the game (Brak's GROUND egg: elementHadAdd), kept for good with the save
+// (js/facilitysave.js `had`), cleared by a new game (js/facilityplay.js). Only the game's gift counts: a follower made GROUND by a GROUND card it holds does not
+let elementsHad = new Set();
+function elementHadAdd(id) { if (typeof id === "string" && ELEMENTS.some(e => e.id === id)) elementsHad.add(id); }
+function elementHad(id) { return elementsHad.has(id); }
+// an element still `unfound` whose cards are found in this save all the same (`hadFound` and had: GROUND once you have had GROUND)
+function elementCardsFoundBy(e) { return !!e && !!e.unfound && !!e.hadFound && elementHad(e.id); }
+// the elements whose cards packs and the card shop deal (js/energy.js energyPackPool): every element found, and an `unfound` one with `hadFound` once had
+function elementCardsFound() { return ELEMENTS.filter(e => !e.converted && !e.none && (!e.unfound || elementCardsFoundBy(e))).map(e => e.id); }
 // an element's word in a follower's name ("FIRE" of "FIRE BRAWLER"; BLOOM's id is "blossom"); NO ELEMENT's is none: such a follower is named by its role alone
 function elementWord(id) { const e = ELEMENTS.find(x => x.id === id); return e ? (e.none ? "" : e.label) : String(id || "").toUpperCase(); }
 // the elements to filter your followers by (the roster's ELEMENT drop-down): every element found, and BLOOM or NO ELEMENT once one of yours is
@@ -55,7 +71,7 @@ const canvas  = document.getElementById('cavernCanvas');
 // owner, 2026-11-16: "The real game in 3D", js/view3d.js, docs/VIEW-3D.md; ?cards with it, js/cardbattle.js, docs/CARD-BATTLES.md) and the plain address was the 2D game with its fights
 // in real time. WHAT AN ADDRESS GETS is decided here, once (enginePlan), and the two read its answers (VIEW3D_ON; ENGINE_PLAN.cards):
 //   - the plain address OVER THE WEB (https, as game.html's own send-on to play.html has "the web"): the 3D view and card battles. That is the game players get.
-//   - ?engine=2d: the game as it was, drawn in 2D, its fights in real time (the way back, to compare or if a device cannot run the view).
+//   - ?engine=2d: the game as it was, drawn in 2D, its fights in real time. Over the web since 2026-12-12 it is sent to THE CAPSULE (below; capsule/README.md); off the web it is read here as before.
 //   - ?engine=3d: the 3D view; its fights card battles only with ?cards (which also brings the test cards, js/cards.js) or ?battles=cards. What is spelled out is what you get, as before.
 //   - ?battles=cards, ?battles=live: the fights, said outright. Card battles need the 3D view: with ?engine=2d there are none.
 //   - the website's background (?attract) and anything OFF THE WEB (the tests, a file on disk, a local server) with no word in the address: 2D, as before. (?engine=3d&battles=cards is the
@@ -73,9 +89,22 @@ function enginePlan(protocol, search) {
     // ?instinct turned its steps on. THE GAME'S BATTLES since build 2026-11-17fu (the owner, 2026-12-04: "Instinct in main no switch"): the plain address over the web has them, ?instinct names
     // them anywhere (?engine=3d&battles=cards&instinct is the players' game off the web), and ?instinct=off is the card battles as they were, the way back.
     const instinct = !/[?&]instinct=off(?:&|$)/.test(s) && (plain || /[?&]instinct\b/.test(s));
-    return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam, instinct };
+    // THE HEXAGON GROUND FLOOR (docs/FACILITY.md, "The hexagon ground floor"; docs/HEXAGON-SWITCH-PLAN.md): EVERY ADDRESS GETS IT since the switch (the owner, 2026-12-11: "Yes, everything"; 2026-12-12:
+    // "Switch now"): the players' 3D game, ?engine=2d, the plain address off the web and the website's background (?attract). ?hexfloor=off is the old ground floor: over the web since 2026-12-12
+    // it is sent to THE CAPSULE (below); off the web it is still read here, for the tests that remain (the agent's, PROVISIONAL). js/facilitymap.js HEX_FLOOR_ON reads it from here. (?hexfloor, its builder's switch until then, still names it and changes nothing.)
+    const hexfloor = !/[?&]hexfloor=off(?:&|$)/.test(s);
+    // THE CAPSULE (capsule/README.md; the owner, 2026-12-12: "Save the game as a capsule for now. We can't afford usage on its future development along side the circuit/underground story";
+    // which: "Both", the 2D game and the old ground floor; how: "Separate copy"): OVER THE WEB, ?engine=2d and ?hexfloor=off are sent to the capsule, a frozen copy of build 2026-11-17ke
+    // (capsule/play.html, the same words after it, so each means there what it meant). Off the web (the tests, a file on disk, a local server) and for the website's background (?attract)
+    // they are read here as before: the 2D frame stays the 3D view's fallback and the tests' engine. (Which addresses go, and that ?attract stays, the agent's, PROVISIONAL.)
+    const capsule = protocol === "https:" && !/[?&]attract\b/.test(s) && (eng === "2d" || !hexfloor);
+    return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam, instinct, hexfloor, capsule };
 }
 const ENGINE_PLAN = enginePlan(typeof location !== "undefined" && location ? location.protocol : "", typeof location !== "undefined" && location ? location.search : "");
+// A CARD BATTLE'S EDGES ON THE GRAPHICS CARD (?edge=gl; the agent's, provisional, for the owner to compare: docs/VIEW-3D.md §9, js/cardbattle.js cardBattleEdgeGL)
+const EDGE_GL_ON = typeof location !== "undefined" && !!location && /[?&]edge=gl(&|$)/.test(location.search || "");
+// the send-on to the capsule (beside this page: game.html and play.html sit at the site's top, capsule/ under it); js/init.js starts nothing while it goes (ENGINE_PLAN.capsule)
+if (ENGINE_PLAN.capsule) try { location.replace(location.pathname.replace(/[^/]*$/, "") + "capsule/play.html" + location.search + location.hash); } catch (e) {}
 // THE MODE BUTTON's choice (js/cardbattle.js cardBattleModeSet; the owner, 2026-11-23: "HUD button"), kept on this device: it wins over the plain address, not over one that names the fights (?battles=, ?cards)
 try { if (ENGINE_PLAN.view3d && typeof location !== "undefined" && location && !/[?&](battles=|cards(?:&|$))/.test(location.search || "")) { const v = localStorage.getItem("conduit_fp_card_battles"); if (v === "on" || v === "off") ENGINE_PLAN.cards = v === "on"; } } catch (e) {}
 const VIEW3D_ON = ENGINE_PLAN.view3d;
@@ -189,7 +218,7 @@ const RADIAL_RADIUS = 60;
 const FOLLOW_STOP  = 2.0;
 
 // ── GAME STATE ────────────────────────────────────────────
-// running: false once the Crystal has fallen (js/alarm.js showGameOver); NEW GAME reloads the page (js/facilitysave.js).
+// running: false once the Crystal has fallen (js/crystalpower.js showGameOver); NEW GAME reloads the page (js/facilitysave.js).
 let gameState = { running: true };
 
 // ── WORLD / ACTOR LISTS ───────────────────────────────────
@@ -207,16 +236,10 @@ let _lastUltState   = '';    // last ready/surging class written
 let _lastSiphonOn   = null;  // last siphon state written to siphonBtn
 let _lastShardCount = -1;    // last shard count written to shardUI
 let _lastPanelOpen  = false;  // a canvas panel (Clone Bay, Settings, the pack, the INFO panel) is up
-let _lastAlarmOn    = false;  // the alarm triangle's state (game.js)
 let _lastZoneName   = null;  // the room name last written to the room tag (js/facilitynet.js)
 let _zoneEl         = null;  // cached zoneInfo element (fetched once on first use)
 
-// ── THE ALARM (js/alarm.js) ───────────────────────────────
-let alertActive = false;   // true while alarm is sounding
-let alertTimer  = 0;       // frames remaining in current alarm
-let alertType   = null;    // null | "proximity" | "facility"
-let alertSource = null;    // { x, y } where alarm was triggered
-const ALERT_DURATION = 600; // 10 seconds at 60fps
+// (THE ALARM, its state and the red triangle, went on 2026-12-11 with the turrets: the owner, "Remove the turrets and the alarms entirely".)
 
 // ── THE EFFECTS PLAN ─────────────────────────────────────
 // REPORTED: "the graphics and the atmospheric effects get way too crazy ...
@@ -293,20 +316,6 @@ const PLAYER_AMMO_START = 12;
 // exactly 0 a unit standing on its target produces NaN, which is permanent.
 const NPC_MIN_DIST = 0.001;
 
-// ── CLONES (js/clone.js) ──────────────────────────────────
-// A clone is the same creature fighting for you, and it is meant to be a
-// better one: four times the health its species has, and more power. It
-// costs crystals and DNA that came from killing one, so it should feel like
-// an upgrade rather than a copy. Every way a clone is made goes through
-// makeClone(), so every one of them gets this.
-// THE POWER WAS NEVER USED until the Mutator's clone (docs/MUTATOR.md): a clone struck with a follower's plain swing (1.25 a hit) whatever its power. Now that it bites with it, four times (the old number)
-// killed a creature of its own kind and level in ONE bite; 1.5 takes three, so a fight can be read (docs/COMBAT.md) and the clone's upgrades have room to make it a "super soldier". TENTATIVE: a knob, not a decision.
-const CLONE_POWER_MULT  = 1.5;
-const CLONE_HEALTH_MULT = 4;
-// Followers respawn in 3 seconds. A clone is worth far more than that, so
-// losing one has to cost something — it comes back, slowly, and the Crystal
-// shows the countdown.
-const CLONE_RESPAWN_FRAMES = 1200;   // 20 seconds
 let _ATKCHIP = { x: 0, y: 0, w: 0, h: 0 };   // the ammo icon by the dial (js/targeting.js), tap to disarm
 
 // ── COMMAND / RADIAL STATE (js/commands.js, js/input.js, js/draw.js) ──
@@ -318,7 +327,6 @@ let commandShiftX = 0, commandShiftY = 0;
 let commandTarget = null;
 let commandEnemyTarget = null;  // creature under a long press, if any
 let commandFollowerTarget = null;  // own follower under a long press, if any
-let commandBodyTarget = null;  // a fallen clone's body under a long press, if any (js/mutator.js)
 let commandTechTarget = null;  // rubble a fire technician can drill under a long press, if any (js/techabilities.js)
 let selectedRadialAction = null;
 let commandPendingTap    = false;  // true = menu open, waiting for button tap
@@ -333,10 +341,11 @@ let infoPanelSubject = null;  // what the press hit besides the tile: { follower
 let squadMode    = "selected"; // "all" | "selected" (the facility starts it on "all")
 let selectedRole = null;       // "brawler"|"sniper"|"camper"|null  ("sniper" is shown to the player as MAGE and "camper" as TECHNICIAN: see roleLabel)
 let crystalMenuOpen  = false;      // the battle tool is open (a phone; js/mixtool.js)
-let crystalCloneSort = "species";  // the Clone Bay's sort: "species"|"combat"|"defense"|"hp"|"specials"
 // THE BATTLE CONTROLS (js/mixtool.js): the enemy class your followers go for first (null = whoever is nearest), and how long a RETREAT keeps them out of the fight.
+// BY A ROBOT'S FORM'S CLASS (the owner, 2026-12-11, of FOCUS: it picks "by role or class as robots' forms have them"): Brawler, Mage ("sniper") or Technician ("camper"), its form's
+// (js/npc.js _focusClassOf). The creatures' classes (striker, tank, scout, boss) went with them on 2026-12-11.
 let battleFocus = null;
-const BATTLE_FOCUS_CLASSES = ["striker", "tank", "scout", "boss"];
+const BATTLE_FOCUS_CLASSES = ["brawler", "sniper", "camper"];
 const BATTLE_RETREAT_FRAMES = 360;   // six seconds
 const BATTLE_FOCUS_REACH = 10;        // tiles: a focus target further than this is not chased
 // AN ATTACK ORDER (the enemy card in the battle tool, js/mixtool.js): the picked units go for that ONE creature, whatever is nearer, until it is dead, this long has passed, it is further from you than the leash (you have moved on), or they are given another order.
@@ -355,8 +364,6 @@ const BATTLE_ATTACK_LEASH = 22;       // tiles from the player
 // near it, a weak player above all (your three hits are your health bar). It chases you and bites in the bite's two beats: it rears back (the telegraph, over you), then
 // the bite is ONE of your three hits (the grace after it, PLAYER_HIT_GRACE, spaces them out), and you are pushed PLAYER_KNOCKBACK tiles away from it. Step out of its reach
 // while it rears back and the bite misses (DODGED). Its shots and specials still pass you by. Burning ground (js/firebombs.js) still costs a hit.
-const PREDATORS_ATTACK_PLAYER = true;
-const PLAYER_BITE_RANGE    = 0.9;   // tiles
 const PLAYER_KNOCKBACK     = 0.7;   // tiles you are pushed per hit
 
 // ── PLAYER ULTIMATE (js/helpers.js) ───────────────────────

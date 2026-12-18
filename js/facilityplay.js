@@ -22,8 +22,7 @@ const FP_WALL_H = 122;            // px: how tall a wall stands on screen (a doo
 const FP_DOOR_H = 108;            // px: how tall a door is
 const FP_WALL_X = FP_WALL_H - 74;
 const FP_WALL_T = 1.0;            // tiles: a wall's thickness = the gap the building was spaced out by (js/facilitygrow.js) // px: how much taller the walls are than when the decor was laid out
-const FP_ROOM_COL = { crystal_chamber: "#2b6a8a", teleport_room_1: "#5a3a8a", teleport_room_2: "#5a3a8a", front_lobby: "#8a6a2a", security_room: "#2a7a6a", show_room: "#3a8aa0", lab_hallway: "#2a4a8a", experiment_lab: "#2a8a7a", lounge: "#8a4a6a", lab_passage: "#2a8a7a", observation_deck: "#6a5a3a", armory: "#6a5a2a", arena: "#8a3a2a", catwalks: "#7a6a2a", catwalk_spur: "#7a6a2a", nest_area: "#6a2a4a", teleport_stair_room: "#6a4a9a", cold_storage: "#3a7a9a", cold_tunnel: "#3a7a9a", cold_annex: "#3a7a9a", sewers: "#4a3a6a", elec_servers: "#2a4a6a", elec_circuitry: "#1f3a5a", subway_platform: "#6a6233", subway_tracks: "#4a3f2a" };
-for (const id of FP_NEST_ROOMS) if (!FP_ROOM_COL[id]) FP_ROOM_COL[id] = FP_ROOM_COL.nest_area;   // (the Nest grown out: its rooms the cavern's colour on the map)
+const FP_ROOM_COL = { crystal_chamber: "#2b6a8a", teleport_room_1: "#5a3a8a", teleport_room_2: "#5a3a8a", front_lobby: "#8a6a2a", security_room: "#2a7a6a", show_room: "#3a8aa0", lab_hallway: "#2a4a8a", experiment_lab: "#2a8a7a", lounge: "#8a4a6a", lab_passage: "#2a8a7a", observation_deck: "#6a5a3a", armory: "#6a5a2a", arena: "#8a3a2a", catwalks: "#7a6a2a", catwalk_spur: "#7a6a2a", teleport_stair_room: "#6a4a9a", cold_storage: "#3a7a9a", cold_tunnel: "#3a7a9a", cold_annex: "#3a7a9a", sewers: "#4a3a6a", subway_platform: "#6a6233", subway_tracks: "#4a3f2a" };
 
 // ── the world ──
 function _fpFloorTile(x, y, room) { return { x, y, type: "floor", facility: true, room }; }
@@ -305,7 +304,6 @@ function _fpGoals(a) {
 }
 function facilityReroute(a, px, py) {
     if (!_fp || !a || a.dead) return;
-    if (a.team !== "green" && typeof Predator !== "undefined" && a instanceof Predator && (a.state === "wander" || a.state === "hunt")) return;   // (a wandering or hunting creature walks the route by itself, js/predator.js: its goal is its own, not the player or the Crystal)
     const dx = a.x - px, dy = a.y - py, d = Math.hypot(dx, dy);
     if (d < 1e-4 || d > 1.5) return;
     // The goal the step points at best. A step that points straight at a goal (within 28 degrees) with a wall in between is rerouted. A step that runs into a wall is a unit pushing at a goal it cannot walk
@@ -320,7 +318,7 @@ function facilityReroute(a, px, py) {
 }
 // The facility is big: a squad walking at its own pace would be a minute behind you. A follower or clone far from you (and not on an order of its own) hurries, up to about four times, and eases back to its own speed as it closes in.
 function facilityCatchUp(a, px, py) {
-    if (!_fp || !a || a.team !== "green" || a.dead || a.job || a.post || a.returningToCrystal || a.pounce || a.asleep > 0 || (a.isClone && a.abilityPhase === "active")) return;   // (a posted follower holds its room; one asleep stays where it fell, js/combat.js applySleep; a clone in the air, pouncing or leaping, is not hurried along: js/mutator.js)
+    if (!_fp || !a || a.team !== "green" || a.dead || a.job || a.post || a.returningToCrystal || a.pounce || a.asleep > 0) return;   // (a posted follower holds its room; one asleep stays where it fell, js/combat.js applySleep; a clone in the air, pouncing or leaping, is not hurried along: js/mutator.js)
     const d = Math.hypot(player.x - a.x, player.y - a.y); if (d <= 8) return;
     const k = Math.min(4, 1 + (d - 8) / 6); a.x = px + (a.x - px) * k; a.y = py + (a.y - py) * k;
 }
@@ -402,8 +400,7 @@ function facilityShowsActor(a) {
     if (_fpSeen.f !== f || _fpSeen.x !== player.x || _fpSeen.y !== player.y) { _fpSeen.f = f; _fpSeen.x = player.x; _fpSeen.y = player.y; _fpSeen.room = facilityRoomIdAt(player.x, player.y); }
     const here = _fpSeen.room; if (!here) return true;
     if (typeof cardBattleHas === "function" && cardBattleHas(a)) return true;
-    const there = facilityRoomIdAt(a.x, a.y); if (!there || there === here) return true;
-    return typeof FP_NEST_ROOMS !== "undefined" && FP_NEST_ROOMS.has(here) && FP_NEST_ROOMS.has(there);
+    const there = facilityRoomIdAt(a.x, a.y); return !there || there === here;
 }
 // NEXT-DOOR ROOMS (the owner, 2026-11-27: "You need to make it to where you can walk into other rooms [...] right now it blocks you from walking into other rooms"; asked how far a tap should reach:
 // "Next-door rooms"; superseding 2026-11-01's "a little way into the next", FP_MOVE.doorReach): a tap anywhere in a room that shares a doorway with the room you are in walks you there; a room farther off
@@ -418,7 +415,6 @@ function facilityTapAllowed(gx, gy) {
     const c = _fpNearestCell(gx, gy); if (!c || Math.hypot(c[0] - gx, c[1] - gy) > 1.6) return true;
     const here = facilityRoomIdAt(player.x, player.y), there = facilityRoomIdAt(c[0], c[1]);
     if (!here || !there || here === there) return true;
-    if (typeof FP_NEST_ROOMS !== "undefined" && FP_NEST_ROOMS.has(here) && FP_NEST_ROOMS.has(there)) return true;   // (the Nest grown out, build 2026-11-12a: its tunnels and caves are one place, a tap reaches across them)
     return facilityNextDoor(here, there);   // (anywhere in a room next door: 2026-11-27)
 }
 // a refused tap: a small ✕ where it landed (now and then, not for every tap of a flurry)
@@ -432,8 +428,7 @@ function facilityEnemyNear() {
     if (typeof actors === "undefined" || typeof player === "undefined") return null;
     let best = null, bd = Infinity;
     for (const a of actors) {
-        if (!a || a.dead || a === player || a.team === "green" || a.isClone || a.isFollower || !Number.isFinite(a.x)) continue;
-        if (a.bossAsleep || a.bossCalm || (typeof spiderLurking === "function" && spiderLurking(a))) continue;   // (not after you: a boss asleep at her post or calm, a spider hidden at its cover)
+        if (!a || a.dead || a === player || a.team !== "red" || (a.isFollower && !a.isRival) || !Number.isFinite(a.x)) continue;   // (an enemy: a robot's form, the creatures gone since 2026-12-11)
         const d = Math.hypot(a.x - player.x, a.y - player.y); if (d >= bd) continue;
         const chasing = a.provoked && (a.state === "attack" || a.state === "hunt");
         if ((chasing && d <= FP_MOVE.chase) || (d <= FP_MOVE.near && facilitySeesFrom(player.x, player.y, a.x, a.y))) { best = a; bd = d; }
@@ -506,14 +501,12 @@ function _fpNoStorage() {
 function facilityResetState() {
     world = []; worldTileMap = new Map(); actors = []; followers = []; ELEMENTS.forEach(el => { followerByElement[el.id] = []; });
     projectiles = []; fragments = []; smoke = []; shards = []; elementEffects = []; floatingTexts = []; followerProjectiles = []; respawnQueue = [];
-    if (typeof clearDNA === "function") clearDNA();
-    if (typeof mutatorReset === "function") mutatorReset();   // any fallen clone's body (js/mutator.js)
-    if (typeof specimenReset === "function") specimenReset();   // the capsules carried, a preservation under way (js/specimen.js)
     if (typeof equipReset === "function") equipReset();   // the hand of equip cards and the player's slots (the collection of unlocked cards stays: js/cards.js)
     if (typeof activeFireEruption !== "undefined") activeFireEruption = null;
     if (typeof fireBombs !== "undefined") { fireBombs = []; fireTiles = new Map(); }
     if (typeof hazardsReset === "function") hazardsReset();   // the hazard containers' fuses, comebacks, acid pools and blasts (js/hazards.js)
-    if (typeof nestWaysReset === "function") nestWaysReset();   // the Nest's cracked wall and resin seal whole again (a save puts back what was opened: js/nestways.js)
+    if (typeof elementsHad !== "undefined") elementsHad = new Set();   // no element given yet (Brak's GROUND egg: js/config.js)
+    if (typeof groundCachesReset === "function") groundCachesReset();   // every buried spot full (a save keeps the dug ones: js/groundmoves.js)
     if (typeof chestsReset === "function") chestsReset();   // every chest shut and full (a save keeps the opened ones: js/chests.js)
     frame = 0; shake = 0; shardCount = STARTING_SHARDS; unlockedElements = new Set(elementsFound()); lifetimeKills = 0;
     // (after the clock is back at 0: these count from it)
@@ -525,9 +518,8 @@ function facilityResetState() {
     crystal = { x: 0, y: 2, health: 300, maxHealth: 300, radius: 0.8 };
     player = { x: 2, y: 1, visualX: 2, visualY: 1, targetX: 2, targetY: 1, rotY: Math.PI * 0.75, baseRot: Math.PI * 0.75, angryTimer: 0, selectedElement: "fire", siphonHold: 0, attackCooldown: 0, invuln: 0 };
     gameState = { running: true };
-    alertActive = false; alertTimer = 0; alertType = null; alertSource = null;
-    cloneMenuOpen = false; crystalMenuOpen = false; infoPanelOpen = false; infoPanelTarget = null; infoPanelPage = null; infoPanelSubject = null;
-    commandMode = false; commandPendingTap = false; commandTarget = null; selectedRadialAction = null; commandEnemyTarget = null; commandFollowerTarget = null; commandBodyTarget = null; if (typeof commandTechTarget !== "undefined") commandTechTarget = null;
+    crystalMenuOpen = false; infoPanelOpen = false; infoPanelTarget = null; infoPanelPage = null; infoPanelSubject = null;
+    commandMode = false; commandPendingTap = false; commandTarget = null; selectedRadialAction = null; commandEnemyTarget = null; commandFollowerTarget = null; if (typeof commandTechTarget !== "undefined") commandTechTarget = null;
     playerAttackMode = false; if (typeof gunStow === "function") gunStow();
     isPressing = false; longHoldFired = false; touchMoved = false;
     health = PLAYER_HITS; playerAmmo = PLAYER_AMMO_START; if (typeof playerCombatReset === "function") playerCombatReset();   // (the guard down: js/playercombat.js)
@@ -571,12 +563,12 @@ function facilityPlayStart() {
     if (typeof sewerDungeonStart === "function") sewerDungeonStart(F);   // THE UNDERGROUND's water as it is found (below), before a saved game's is put back
     if (saved && typeof facilitySaveApply === "function") { try { facilitySaveApply(saved); } catch (e) { console.error("the saved game could not be put back", e); } }   // (the pack, class, cases, relays, tutorial and place it was left in)
     if (chamber && typeof testChamberStart === "function") testChamberStart(F);   // the test chamber: the tutorial over, the player and the squad in the room, every energy card in stock (js/testchamber.js)
-    if (lab && typeof fluxLabStart === "function") fluxLabStart(F);   // the test room: the tutorial over, the player and the squad in the room, its creatures (js/fluxlab.js)
-    if (typeof hexFloorStart === "function") hexFloorStart(F);
-    if (typeof circuitPlace === "function") circuitPlace(F);   // THE CIRCUIT's robots on the hexagon floor (js/circuit.js; nothing without ?hexfloor)   // the hexagon ground floor while it is built (?hexfloor): you start in its Main Hallway (hexFloorStart, below)
+    if (lab && typeof fluxLabStart === "function") fluxLabStart(F);   // the test room: the tutorial over, the player and the squad in the room (js/fluxlab.js)
+    if (typeof hexFloorStart === "function") hexFloorStart(F);   // THE HEXAGON GROUND FLOOR: the old opening retired, the power on, where you start (below)
+    if (typeof circuitPlace === "function") circuitPlace(F);   // THE CIRCUIT's robots on the hexagon floor (js/circuit.js; nothing with ?hexfloor=off)
+    if (saved && typeof circuitEggApply === "function") circuitEggApply(saved.cegg);   // THE CIRCUIT: a Carrier's egg that waited for your choice of class waits again (js/circuit.js)
     if (ctut && typeof circuitTutorialStart === "function") circuitTutorialStart(F, saved);   // THE CIRCUIT'S TUTORIAL: you by the Crystal in its hall, its opening (or the beat a game was saved at)
-    if (away) attractStart(F);                       // the background: the camera, and the searchers that come now and again (js/attract.js)
-    else facilitySpawnInitial();                     // the arena's creatures (js/facilityspawn.js)
+    if (away) attractStart(F);                       // the background: the camera, and the searchers that come now and again (js/attract.js)   (the arena's creatures came here, till 2026-12-11)
     if (chamber && typeof showcaseStart === "function") showcaseStart(F);   // the catalog's stage (?testchamber&showcase, js/showcase.js): nothing of the facility's in the way
     document.body.classList && document.body.classList.add("facility-play");
     if (typeof facilityPropsPreload === "function") facilityPropsPreload();   // the 3D prop sheets start loading now (js/propsprites.js)
@@ -646,6 +638,10 @@ function _fpWallLightRoom(w, a, b, F) {
     for (const t of [0.4, 0.9, 1.5, 2.2, 3.0]) { const r = facilityRoomAt((a[0] + b[0]) / 2 + nx * t, (a[1] + b[1]) / 2 + ny * t, F); if (r) return r.id; }   // (the room that shows its face; the pocket of void behind the arena's rock belongs to the arena)
     return w.room;
 }
+// a prop WALKED ON (js/facility.js FAC_WALK_ON: the healing bay, build 2026-11-17jo) lies on the floor, which is drawn under it as floor: it is drawn WHOLE, once (a tile's column of it at a time
+// would draw the plates and the halo over a body standing on it), after the floor it lies on, as if it stood FP_WALK_DEPTH (of x + y) in front of its middle (its seven hexes reach 1.9 in
+// front of it, the floor tiles they lie on 3); what stands on it is drawn after it (js/game.js drawDepthOf, js/npc.js healBayDepth)
+const FP_WALK_DEPTH = 3.5;
 const FP_DRAWN_SOLIDS = new Set(["pump", "valve"]);   // furniture drawn in code, not from a sprite sheet: the sewer's machinery (js/facilitydecor.js; Milestone Four, build 2026-11-07b). A baked 3D sprite for them is open.
 const FP_SELF_SOLIDS = new Set(["river", "pool", "gate", "boss_gate", "rubble", "cracked_wall", "resin_seal"]);   // (the Nest's cracked wall and resin seal, build 2026-11-12a: js/nestways.js)   // solids that are not furniture: they draw themselves (js/facilitysewers.js; a choke of rubble: js/techabilities.js techDrawRubbleOn), and have no sprite
 // the cells a solid stands on: the tile centres inside its outline ("x,y"; a small round chamber is at least one cell)
@@ -661,6 +657,7 @@ function _fpSolidCells(s) {
 function _fpPropItems(s) {
     if (s.kind === "rubble") return [];   // (a choke of rubble is drawn by the rubble it is the solid of: js/techabilities.js techDrawRubbleOn; no prop piece, no sprite)
     if (FP_SELF_SOLIDS.has(s.kind)) return [];   // (the sewers' water and gates draw themselves: js/facilitysewers.js)
+    if (s.walk) { const cx = (s.bb[0] + s.bb[2]) / 2, cy = (s.bb[1] + s.bb[3]) / 2; return [{ type: "fp", fp: "prop", room: s.room, base: facilityLiftPx(cx, cy), x: cx, y: cy, kind: s.kind, id: s.id, depth: cx + cy + FP_WALK_DEPTH, seed: 0, spriteOnly: true, walk: true }]; }   // (WALKED ON: FP_WALK_DEPTH)
     const cells = _fpSolidCells(s), out = [];
     let whole = null; if (s.tilted) for (const k of cells) { const [x, y] = k.split(",").map(Number); if (!whole || x + y > whole[0] + whole[1]) whole = [x, y]; }   // (a prop lying at an angle: its flat drawing, before its sprite has arrived, is drawn whole from the cell drawn last; its sprite is drawn a tile's column at a time, like any other)
     for (const k of cells) {
@@ -693,13 +690,14 @@ function _fpPlaceStatics(F) {
         const z = r.zone; if (!z || !z.steps) continue; const lo = Math.min(z.hA, z.hB), ax = z.axis === "x" ? -Math.sign((z.hB - z.hA) / ((z.c1 - z.c0) || 1)) : 0;   // (ax: the way down along x, -1 west: the Experiment Lab's staircase, build 2026-11-13a; 0 for one down along y)
         for (let x = Math.ceil(z.x0 - 0.5); x <= z.x1 - 0.5; x++) for (let y = Math.ceil(z.y0 - 0.5); y <= z.y1 - 0.5; y++) {
             const h = facilityHeightAt(x, y, F); if (h - lo < 0.02) continue;
+            if (z.bowl && z.bowl.round && Math.abs(h - Math.max(z.hA, z.hB)) < 1e-6 && facilityHeightAt(x + 1, y, F) >= h - 1e-6 && facilityHeightAt(x, y + 1, F) >= h - 1e-6) continue;   // (THE ROUND ARENA, 2026-12-18: a round bowl's zone is a square round a circle, and a tile of the rim in its corners is the room's own floor: no prism, unless a step drops from it on a side the camera sees, whose riser it is)
             items.push({ type: "fp", fp: "stair", room: (facilityRoomAt(x, y, F) || {}).id, x, y, base: lo * FP_ELEV_PX, h: (h - lo) * FP_ELEV_PX, sx: true, sy: true, ax });
         }
     }
     for (const f of F.fixtures) items.push({ type: "fp", fp: "fixture", room: f.room, base: facilityRoomHeight(f.room, F) * FP_ELEV_PX, x: (f.a[0] + f.b[0]) / 2, y: (f.a[1] + f.b[1]) / 2, a: f.a, b: f.b, kind: f.type });
     // STAIRWELLS: a portal's stairs standing in a floor (not in an alcove): down into it (the main hallway's, to the Cold Storage) or up out of it (the Cold Storage's): drawn after the floor under them (js/facilitydecor.js)
     for (const d of (F.decor || [])) if (d.kind === "stairwell" && d.rect) items.push({ type: "fp", fp: "stairwell", room: d.room, base: facilityRoomHeight(d.room, F) * FP_ELEV_PX, x: (d.rect[0] + d.rect[2]) / 2, y: (d.rect[1] + d.rect[3]) / 2, rect: d.rect, dir: d.dir || "n", up: !!d.up, colour: d.colour, depth: d.rect[2] + d.rect[3] + 0.02, seed: _fpHash(Math.round(d.rect[0] * 2), Math.round(d.rect[1] * 2)) });
-    if (typeof facilitySewerItems === "function") for (const it of facilitySewerItems(F)) items.push(it);   // THE SEWERS' water, bridge rails, broken bridge, gates, and the arena's overflow grates (js/facilitysewers.js)
+    if (typeof facilitySewerItems === "function") for (const it of facilitySewerItems(F)) items.push(it);   // THE SEWERS' water, bridge rails, broken bridge, gates (js/facilitysewers.js; the arena's overflow grates went with its tanks, 2026-12-13)
     for (const it of _fpWallPlace(F)) items.push(it);   // wall decor (js/facilitydecor.js)
     for (const it of _fpStylePillars(F)) items.push(it);   // the corner posts of a styled room (js/facilitystyle.js)
     for (const it of _fpStyleRigs(F)) items.push(it);      // the crystal's pad and its tank (js/facilitystyle.js)
@@ -728,7 +726,7 @@ function facilityDrawItems(drawList) {
 // The arena is sunk a little below the hallway, the observation deck and the catwalks stand above it, and a short flight of steps joins each at its door. Every drawn thing is lifted by the
 // height of the floor under it relative to the camera, which follows the player's floor, so the player stays at the centre of the screen as the ground goes up and down.
 let _fpCam = 0, _fpBase = 0;
-function facilityLiftPx(x, y) { return _fp ? facilityHeightAt(x, y, _fp.F) * FP_ELEV_PX : 0; }
+function facilityLiftPx(x, y) { return _fp ? (facilityHeightAt(x, y, _fp.F) + (typeof battleStageLift === "function" ? battleStageLift(x, y) : 0)) * FP_ELEV_PX : 0; }   // (battleStageLift: THE ROUND COURT's ring steps on the battle stage, js/battlestage.js)
 function facilityLiftRel(x, y) { return facilityLiftPx(x, y) - _fpCam; }
 // What to add to a screen y so a tap lands on the tile DRAWN there (the tile's own lift moves it up the screen): found by trying the tile under the tap and correcting.
 function facilityPickLift(ex, ey) {
@@ -842,7 +840,7 @@ const FP_AMBER = "#ffb347";
 function _fpDrawProp(it) {
     const kind = it.kind, seed = it.seed || 0, f = typeof frame !== "undefined" ? frame : 0;
     if ((kind === "hazard_explosive" || kind === "hazard_corrosive") && typeof hazardDrawProp === "function" && hazardDrawProp(it)) return;
-    if (kind === "boulder" && typeof nestBoulderDraw === "function" && nestBoulderDraw(it)) return;   // the Nest's boulder (js/nestways.js)   // a hazard container: its sprite and its glow, or nothing while it is away (js/hazards.js)
+   // a hazard container: its sprite and its glow, or nothing while it is away (js/hazards.js)
     if (typeof facilitySpriteDraw === "function") { if (facilitySpriteDraw(it, typeof battleDrawsWhole === "function" && battleDrawsWhole(it))) return; if (it.spriteOnly || kind === "bridge") return; }   // every prop in 3D (js/propsprites.js); a rim cell or a bridge piece is nothing without its sprite
     if (_fpDecorProp(it)) return;   // the dressing's furniture (js/facilitydecor.js)
     if (kind === "computer_desk") {
@@ -879,11 +877,10 @@ function _fpDrawProp(it) {
         for (let k = 0; k < 2; k++) { const bt = _fpP(it.x + (k ? 0.12 : -0.1), it.y + 0.05, 14 + ((f * 0.6 + seed * 7 + k * 25) % 34)); ctx.fillStyle = "rgba(255,255,255,0.65)"; ctx.beginPath(); ctx.arc(bt[0], bt[1], 1.8, 0, 6.2832); ctx.fill(); }   // bubbles
     } else if (kind === "reception_desk") {
         _fpPrism(it, 36, "#8a6a3a", "#5a4224", "#463318");
-    } else if (kind === "semi_truck") {
-        _fpPrism(it, 52, "#7a8aa8", "#4a566e", "#3a455c");
-        if (it.cargo && Math.round(it.x * 3 + it.y * 5) % 4 === 0) { const q = _fpP(it.x, it.y, 58); ctx.fillStyle = "#d8dce8"; ctx.beginPath(); ctx.ellipse(q[0], q[1], 14, 6, 0, 0, 6.2832); ctx.fill(); ctx.fillStyle = "#ff4a1c"; ctx.beginPath(); ctx.ellipse(q[0] + 8, q[1] - 1, 6, 4, 0, 0, 6.2832); ctx.fill(); }
-    } else {   // liquid reserves, the lab's big tank, anything else
-        const tank = kind === "liquid_reserve" || kind === "tank", liq = kind === "liquid_reserve";
+    } else if (kind === "boulder") {   // THE ARENA'S BOULDERS (2026-12-13): a block of brown rock
+        _fpPrism(it, 24, "#8a7458", "#5a4a38", "#4a3c2e");
+    } else {   // the lab's big tank, anything else (the arena's liquid reserves went on 2026-12-13)
+        const tank = kind === "tank", liq = false;
         const h = tank ? 78 : 40, top = liq ? "#7a4acf" : tank ? "#3acfa0" : "#6a7a9a", sy = liq ? "#4a2a8a" : tank ? "#1f8a6a" : "#3e4a64";
         const pr = _fpPrism(it, h, top, sy, sy); ctx.fillStyle = "rgba(0,0,0,0.2)"; if (it.sx) { _fpQuad([pr.c[2], pr.c[1], pr.b[1], pr.b[2]], "rgba(0,0,0,0.22)", null); }
         if (tank) { const c = _fpP(it.x, it.y, h); ctx.fillStyle = "rgba(255,255,255," + (0.12 + 0.06 * Math.sin(f * 0.05 + it.x)) + ")"; ctx.beginPath(); ctx.ellipse(c[0], c[1], 18, 8, 0, 0, 6.2832); ctx.fill(); }
@@ -913,12 +910,20 @@ function initFacilityPlay() {
 }
 try { initFacilityPlay(); } catch (e) { /* no page (the test sandbox) */ }
 
-// THE HEXAGON GROUND FLOOR, WHILE IT IS BUILT (docs/FACILITY.md, "The hexagon ground floor"): with ?hexfloor in the address its rooms are in the map (js/facilitymap.js HEX_FLOOR_ON) and the game starts you
-//   in the middle of its Main Hallway, with the tutorial passed, as the sewer dungeon's start does. Stage 1: walls and floor only; its stairs go down to the Experiment Lab and up to the Observation Deck.
+// THE HEXAGON GROUND FLOOR (docs/FACILITY.md, "The hexagon ground floor"): every address's since the switch (2026-12-12; js/config.js enginePlan, js/facilitymap.js HEX_FLOOR_ON; ?hexfloor=off the
+// old floor). Each start on it (docs/HEXAGON-SWITCH-PLAN.md, the owner's decisions of 2026-12-11 and 2026-12-12):
+//   THE OLD OPENING IS RETIRED ("Retire it"): no blackout, the old tutorial counted as passed (it never runs: its steps, the relays' repair, the junction's), and no class picker (a new game has
+//     no class: "No class yet"; a saved game keeps the class it had: "Keep everything"). The Circuit's tutorial is the opening (js/circuittutorial.js).
+//   THE FLOOR IS POWERED FROM THE START: every relay online, quietly; the MAIN POWER JUNCTION is decoration for now (no station: js/facilitygrow.js hexFloorApply).
+//   WHERE YOU START: a loaded game where it was saved, when that spot is floor (js/facilitysave.js puts you there and says so, _fp.loadedAt); otherwise the middle of the Main Hallway. (Until the
+//     switch every load landed in the Main Hallway.) The test chamber and the Flux test room keep their own starts.
 function hexFloorStart(F) {
     if (typeof HEX_FLOOR_ON === "undefined" || !HEX_FLOOR_ON || !_fp || !F || !F.byId || !(F.byId.get("lab_hallway") && F.byId.get("lab_hallway").raw && F.byId.get("lab_hallway").raw.hex_floor) || typeof partyRoomCells !== "function") return false;
     if (typeof facilityBlackoutSet === "function") facilityBlackoutSet(false);
-    const S = _fp.tut && _fp.tut.script; if (S && typeof TUT_STEPS !== "undefined") { S.step = TUT_STEPS.length; S.doneAt = Math.max(1, typeof frame !== "undefined" ? frame : 1); }
+    const S = _fp.tut && _fp.tut.script; if (S && typeof TUT_STEPS !== "undefined") { S.step = TUT_STEPS.length; S.doneAt = S.doneAt || Math.max(1, typeof frame !== "undefined" ? frame : 1); }
+    if (typeof classPickerOpen !== "undefined" && typeof classPickerMode !== "undefined" && classPickerMode !== "switch") classPickerOpen = false;   // (a save left with the old picker open: no class until The Underground's holders)
+    if (_fp.relays && typeof facilityJunctionRepair === "function" && !(typeof junctionRepaired === "function" && junctionRepaired())) facilityJunctionRepair(true);
+    if (_fp.loadedAt || (typeof testChamberOn === "function" && testChamberOn()) || (typeof fluxLabOn === "function" && fluxLabOn())) return true;   // (a loaded game where it was saved; a test room in its room)
     const cs = partyRoomCells("lab_hallway"), s = hexFloorHallSpot(); if (!cs.length || !s) return false;
     player.x = player.targetX = player.visualX = s[0]; player.y = player.targetY = player.visualY = s[1]; player.fpPath = null;
     followers.forEach((f, i) => { const c = cs.find(q => Math.hypot(q[0] - s[0] - 1 - i, q[1] - s[1]) < 0.6) || s; f.x = c[0]; f.y = c[1]; f.returningToCrystal = false; f._fpPath = null; f._fpGoalAt = null; f._fpStuck = 0; });

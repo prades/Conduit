@@ -7,7 +7,7 @@
 //   THE REFILL      out of danger (no creature near you: js/facilityplay.js facilityEnemyNear; no hit) for `refill.after` frames, a bar comes back, then one every `refill.every`, up to PLAYER_HITS.
 //                   The owner chose "Slow": 10 s, then a bar every 8 s. A hit, or a creature coming near, starts the wait again. The knockout is as it was (three gone: back at the Crystal).
 //   THE REPAIR KIT  an item of the pack (js/inventory.js ITEMS.repair_kit): one bar back, mid-fight too; refused when the bars are full. Used from the pack, the KIT pill by the dial, or H.
-//                   Creatures sometimes drop one (`drop.chance`; it lies there `drop.life` frames, as the scrap does); some lie at spots in the facility (js/facilitymap.js pickups with `respawn`), back a while
+//                   Some lie at spots in the facility (creatures dropped them too, till they went on 2026-12-11) (js/facilitymap.js pickups with `respawn`), back a while
 //                   after they are taken (js/facilitytutorial.js facilityPickupTick).
 // STEP 2 (build 2026-11-11f): GUARD and STUN DIVE (the owner chose "Guard stance" and "Chip, then tap").
 //   GUARD           the GUARD button by the dial (or G) holds up a guard, on until pressed again: a creature's shot that would hit one of your squad within `guard.reach` tiles of you stops at your
@@ -18,7 +18,6 @@
 const PLAYER_COMBAT = {
     refill: { after: 600, every: 480 },          // the owner: "Slow": after 10 s out of danger, one bar every 8 s
     kit: { item: "repair_kit", key: "h" },
-    drop: { chance: 0.08, life: 3600 },           // (provisional) one kill in twelve or so drops a kit; it lies there a minute
     nearEvery: 15,                                // the danger test is asked every quarter second, not every frame (it is a sight test for each creature near)
     guard: { reach: 2.5, speed: 0.5, key: "g" },  // (provisional) how near you a squad member is guarded (tiles); the owner: half speed while guarding
     dive: { reach: 5, frames: 12, stun: 90, rest: 720, stop: 0.9, key: "v" },   // (provisional) reach (tiles), the swoop (frames), the stun (1.5 s), the rest (12 s), how far from the creature you stop
@@ -51,17 +50,9 @@ function playerKitUse() {
     health = Math.min(PLAYER_HITS, health + 1); _pcSay("+1 BAR", "#7dffa8");
     return { ok: true, msg: "REPAIRED: +1 BAR (" + health + " / " + PLAYER_HITS + ")" };
 }
-// a creature killed sometimes drops one where it fell (js/drops.js onPredatorDeath), as the scrap does (js/facilityspawn.js facilityScrapDrop): it lies there a while, then it is gone
-function playerKitDrop(p) {
-    if (typeof facilityPlay === "undefined" || !facilityPlay || typeof _fp === "undefined" || !_fp || !_fp.items || !p || p.team === "green" || p.isClone || p.noReward) return null;
-    if (Math.random() >= PLAYER_COMBAT.drop.chance) return null;
-    const room = facilityRoomAt(p.x, p.y, _fp.F); if (!room) return null;
-    const f = _pcFrame(), it = _fpPickupItem({ id: "kitdrop_" + (_fp.dropN = (_fp.dropN || 0) + 1), room: room.id, at: [p.x, p.y], items: [[PLAYER_COMBAT.kit.item, 1]] });
-    it.temp = true; it.expires = f + PLAYER_COMBAT.drop.life; it.arrive = f; _fp.items.push(it); return it;
-}
 function _pcKitUseNow() {
     if (typeof invCount !== "function" || typeof invUse !== "function") return false;
-    if (invCount(PLAYER_COMBAT.kit.item) > 0) invUse(PLAYER_COMBAT.kit.item); else if (typeof invSay === "function") invSay("NO REPAIR KIT: CREATURES DROP THEM, AND SOME LIE AROUND THE FACILITY", false);
+    if (invCount(PLAYER_COMBAT.kit.item) > 0) invUse(PLAYER_COMBAT.kit.item); else if (typeof invSay === "function") invSay("NO REPAIR KIT: SOME LIE AROUND THE FACILITY", false);
     return true;
 }
 // THE KIT PILL: beside the dial's other pills (js/targeting.js _tgAmmoIcon), while you carry a kit; a tap uses one. Returns the width it took.
@@ -94,7 +85,7 @@ function playerGuardToggle(on) {
 function playerGuardSpeed() { return playerGuardOn ? PLAYER_COMBAT.guard.speed : 1; }
 // a creature's shot about to hit `a` (js/game.js, the shots' hit test): stopped by your guard when `a` is one of your squad near you, and you take the hit
 function playerGuardBlocks(p, a) {
-    if (!playerGuardOn || !p || !p.targetsGreen || !a || typeof player === "undefined" || a === player || !(a.isFollower || a.isClone)) return false;
+    if (!playerGuardOn || !p || !p.targetsGreen || !a || typeof player === "undefined" || a === player || !a.isFollower) return false;
     if (Math.hypot(a.x - player.x, a.y - player.y) > PLAYER_COMBAT.guard.reach) return false;
     if (typeof hurtPlayer === "function") hurtPlayer(1, 0, null);   // (one bar; inside the grace after a hit, nothing: one a second at most; no push)
     if (typeof elementEffects !== "undefined") elementEffects.push({ type: "impact", x: p.x, y: p.y, color: "#7dffa8", radius: 0.45, life: 14 });
@@ -110,7 +101,7 @@ function playerDiveArm() {
 function playerDiveCancel() { playerDiveArmed = false; }
 function playerDiveAt(foe) {
     playerDiveArmed = false; const f = _pcFrame(), D = PLAYER_COMBAT.dive;
-    if (!foe || foe.dead || foe.team === "green" || foe.isClone || typeof player === "undefined") return { ok: false, why: "NOT A CREATURE" };
+    if (!foe || foe.dead || foe.team === "green" || typeof player === "undefined") return { ok: false, why: "NOT A CREATURE" };
     if (f < _pcDiveReady || _pcDive) return { ok: false, why: "RESTING" };
     const d = Math.hypot(foe.x - player.x, foe.y - player.y), body = foe.bodyR || 0;   // (a huge body, THE ANT QUEEN's, is reached at its edge, and you stop outside it: js/bosses.js)
     if (d - body > D.reach) { _pcSay("TOO FAR TO DIVE", "#ff9c8a"); return { ok: false, why: "TOO FAR" }; }

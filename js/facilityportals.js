@@ -73,7 +73,7 @@ function _pMove() {
     const pc = _pComp(player.x, player.y);
     facilityPortalSend(player, from, 0); player.targetX = player.visualX = player.x; player.targetY = player.visualY = player.y; player.fpPath = null;
     let n = 0; const ids = [];
-    for (const a of followers.concat(typeof actors !== "undefined" ? actors.filter(q => q && q.isClone && q.team === "green") : [])) {
+    for (const a of followers) {
         if (!a || a.dead || a.team !== "green" || a === player || ids.indexOf(a) >= 0 || !_pCarries(a)) continue;
         ids.push(a); if (Math.hypot(a.x - from.x, a.y - from.y) > FP_PORTAL.carry || _pComp(a.x, a.y) !== pc) continue;
         facilityPortalSend(a, from, ++n);
@@ -82,7 +82,7 @@ function _pMove() {
     if (typeof undergroundArrive === "function") undergroundArrive(dest);   // (THE UNDERGROUND: come down from the arena, its water as it is found and the mech's charges back: js/facilityplay.js)
 }
 // who comes through on their own: a follower that is following (no post, no order)
-function _pCarries(a) { return !a.returningToCrystal && !a.job && !a.post && (a.stance === "follow" || (a.isClone && !a.stance)) && (a.role !== "camper" || (typeof partyOn === "function" && partyOn())); }   // (a technician in the squad comes with you: it is not tied to the Crystal. A clone that has had no order has no stance: it is following, and it comes too; it used to be left behind at every doorway, found 2026-11-01)
+function _pCarries(a) { return !a.returningToCrystal && !a.job && !a.post && a.stance === "follow" && (a.role !== "camper" || (typeof partyOn === "function" && partyOn())); }   // (a technician in the squad comes with you: it is not tied to the Crystal. A clone that has had no order has no stance: it is following, and it comes too; it used to be left behind at every doorway, found 2026-11-01)
 
 // each frame (from facilityTutorialTick)
 function facilityPortalTick() {

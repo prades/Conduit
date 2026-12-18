@@ -39,13 +39,15 @@ function technoTick() { if (_tc.fx.length) { const f = _tcFrame(); _tc.fx = _tc.
 
 // ── drawing: the bolts, over the scene (js/game.js): a jagged bolt from point to point, flickering, fading ──
 function _tcHash(n) { n = (n ^ 61) ^ (n >>> 16); n = (n + (n << 3)) | 0; n ^= n >>> 4; n = Math.imul(n, 0x27d4eb2d); n ^= n >>> 15; return ((n >>> 0) % 1000) / 1000; }
+// a point of the floor, on the screen (js/mutator.js's _mxScr till that file went with the Mutator's level and the bodies, 2026-12-11)
+function _tcScr(x, y) { return [isoSX(x, y) + canvas.width / 2, isoSY(x, y) + canvas.height / 2 - (typeof facilityLiftRel === "function" ? facilityLiftRel(x, y) : 0)]; }
 function drawTechnoFx() {
-    if (!_tc.fx.length || typeof ctx === "undefined" || typeof canvas === "undefined" || typeof _mxScr !== "function") return;
+    if (!_tc.fx.length || typeof ctx === "undefined" || typeof canvas === "undefined") return;
     const f = _tcFrame();
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round"; ctx.lineJoin = "round";
     for (const z of _tc.fx) {
         const age = f - z.t0, k = Math.max(0, 1 - age / TECHNO.arc.fx), flick = Math.floor(f / 2);
-        const P = z.pts.map((p, i) => { const s = _mxScr(p[0], p[1]); return [s[0], s[1] - (i === 0 && !z.low ? 46 : 30)]; });
+        const P = z.pts.map((p, i) => { const s = _tcScr(p[0], p[1]); return [s[0], s[1] - (i === 0 && !z.low ? 46 : 30)]; });
         for (let i = 0; i + 1 < P.length; i++) {
             const [x0, y0] = P[i], [x1, y1] = P[i + 1], dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, n = Math.max(3, Math.min(9, Math.round(L / 22)));
             const path = [[x0, y0]]; for (let j = 1; j < n; j++) { const t = j / n, off = (_tcHash(z.seed * 131 + i * 17 + j * 7 + flick * 3) - 0.5) * Math.min(26, L * 0.22); path.push([x0 + dx * t + nx * off, y0 + dy * t + ny * off]); } path.push([x1, y1]);

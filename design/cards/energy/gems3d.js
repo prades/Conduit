@@ -169,6 +169,30 @@ GEMS.water = { halo: '#2f8cff', az: 0.3, el: 0.2, exposure: 0.95, build() {
     const ring = new T.Mesh(new T.TorusGeometry(0.5, 0.025, 10, 64), mat); ring.rotation.x = PI / 2; g.add(at(ring, 0, -0.56, 0));
     return g;
 } };
+// ── GROUND (docs/GROUND-LINE.md §5.8; the owner, 2026-12-12: "GROUND: clod of cracked dirt"; the agent's drawing, PROVISIONAL): a rough lump of dry earth split by cracks into
+//    a few pieces held a hair apart, a warm light in the cracks from inside, two crumbs fallen beside it ──
+GEMS.ground = { halo: '#b9925e', az: 0.45, el: 0.32, exposure: 0.92, build() {
+    const g = G(), R = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(91);
+    const lump = (r, fy, seed, det) => { const geo = new T.IcosahedronGeometry(r, det).toNonIndexed(), p = geo.attributes.position, v = new T.Vector3();
+        for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = v.clone().normalize(), w = Math.sin(n.x * 4.1 + seed) * Math.cos(n.y * 3.3 + seed * 1.3) * 0.5 + Math.sin(n.z * 5.7 + seed * 0.6) * 0.3 + Math.sin(n.x * 11 + n.z * 9 + seed) * 0.12; v.addScaledVector(n, w * r * 0.3); v.y *= fy; p.setXYZ(i, v.x, v.y, v.z); }
+        return geo; };
+    const dirt = ['#24170c', '#412c1a', '#664a2e', '#94744a'], paint = (geo) => { const p = geo.attributes.position, cs = []; for (let i = 0; i < p.count; i += 3) { const y = (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3, t = Math.max(0, Math.min(0.999, (y + 0.4) / 0.8 * 0.7 + R() * 0.35)), c = gradAt(dirt, t); for (let k = 0; k < 3; k++) cs.push(c.r, c.g, c.b); } geo.setAttribute('color', new T.Float32BufferAttribute(cs, 3)); geo.computeVertexNormals(); return geo; };
+    const mat = new T.MeshStandardMaterial({ vertexColors: true, metalness: 0, roughness: 0.96, flatShading: true, side: T.DoubleSide }); mat.envMapIntensity = 0.5;
+    // the lump, cut by three planes through its middle into pieces; each piece's faces moved a little out from the middle, so the cracks open
+    const geo = lump(0.5, 0.74, 2.3, 3), p = geo.attributes.position, cuts = [new T.Vector3(1, 0.15, 0.35).normalize(), new T.Vector3(-0.3, 0.2, 1).normalize(), new T.Vector3(0.2, 1, -0.4).normalize()], offs = [0.02, -0.06, 0.1];
+    const parts = {}, a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3(), m = new T.Vector3();
+    for (let i = 0; i < p.count; i += 3) { a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1); c.fromBufferAttribute(p, i + 2); m.copy(a).add(b).add(c).multiplyScalar(1 / 3);
+        let key = 0; cuts.forEach((n, k) => { if (m.dot(n) > offs[k]) key |= 1 << k; }); (parts[key] = parts[key] || []).push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z); }
+    for (const key of Object.keys(parts)) { const arr = parts[key], pg = new T.BufferGeometry(); pg.setAttribute('position', new T.Float32BufferAttribute(arr, 3));
+        const dir = new T.Vector3(); cuts.forEach((n, k) => dir.addScaledVector(n, (key >> k) & 1 ? 1 : -1)); dir.normalize().multiplyScalar(0.022);
+        const mesh = new T.Mesh(paint(pg), mat); mesh.position.copy(dir); g.add(mesh); }
+    // the light inside, seen only through the cracks
+    g.add(new T.Mesh(new T.SphereGeometry(0.33, 24, 16), glowMat('#ffb45a', 1.3)));
+    g.add(at(innerGlow('#e8b070', 0.9, 0.22), 0, 0, 0));
+    for (const [x, y, z, r, s] of [[0.58, -0.3, 0.2, 0.075, 5.1], [-0.55, -0.32, 0.12, 0.055, 7.3], [0.3, -0.36, 0.42, 0.04, 3.7]]) g.add(at(new T.Mesh(paint(lump(r, 0.8, s, 1)), mat), x, y, z));
+    g.rotation.set(0.05, 0.3, -0.06);
+    return g;
+} };
 // ── NEUTRAL (the owner, 2026-12-07: "Should be like a 3-D hexagon looking thing"; docs/INSTINCT-BATTLES.md §9.31): a thick hexagonal tile of smoky silver glass, tilted to show its top
 //    and its sides, its edges lit, a smaller hexagon glowing faintly inside. NO ELEMENT's grey. The agent's, PROVISIONAL until the owner sees it. ──
 GEMS.none = { halo: '#cfd8e3', az: 0.0, el: 0.42, exposure: 1.0, build() {

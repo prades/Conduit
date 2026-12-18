@@ -8,7 +8,8 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
-process.on('unhandledRejection', () => {});
+const { FOE } = require('./testfoe.js');
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 let failures = 0;
@@ -18,8 +19,12 @@ function ok(c, m) { if (!c) throw new Error(m); }
 function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); }
 
 (async () => {
+    // (2026-12-12, MOVED TO THE HEXAGON FLOOR (the owner: "Now"; docs/OPEN-QUESTIONS.md, "The capsule", item 3): the tests' own game, '?tutorial=skip'. The rooms the tap rule is checked
+    // against are the floor's: its one room, the Main Hallway's area of it (lab_hallway: the old floor's hallway), and the arena next door through its door and steps (the old floor's Crystal
+    // Chamber in these checks, and the Experiment Lab's cells for one out of sight); a room not next door is the nearest one that is not (none on the floor is a plain walk from the hall).
+    // From the switch until then it ran on the old floor, the way back.)
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
@@ -29,20 +34,22 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         globalThis.__tap = (gx, gy) => { const a = gx - player.visualX, b = gy - player.visualY, ex = (a - b) * TILE_W + canvas.width / 2, ey = (a + b) * TILE_H + canvas.height / 2 + TILE_H; floatingTexts.length = 0; _fp.tapNoAt = 0; handleInput(ex, ey); };   // (each tap a fresh one: the ✕ is held back only within a flurry of taps)
         globalThis.__route = () => { const p = player.fpPath; if (!p || !p.length) return 0; let x = player.x, y = player.y, n = 0; for (const q of p) { n += Math.hypot(q[0] - x, q[1] - y); x = q[0]; y = q[1]; } return n; };
         globalThis.__cells = room => partyRoomCells(room);
-        globalThis.__noFoes = () => { actors = actors.filter(a => !(a instanceof Predator) || a.isClone || a.team === 'green'); };
-        globalThis.__foe = (x, y, hunting) => { const a = spawnCreature({ species: 'ant', className: 'scout' }); a.x = x; a.y = y; a.team = 'red'; a.dead = false; a.moveSpeed = 0; a.baseMoveSpeed = 0; a.health = a.maxHealth = 1e7; a.update = () => {};
-            if (hunting) { a.provoked = true; a.state = 'attack'; a.currentTarget = player; } else { a.provoked = false; a.state = 'wander'; } return a; };
+        globalThis.__noFoes = () => { actors = actors.filter(a => !(!!a && !!a.isRival) || a.isClone || a.team === 'green'); };
+        globalThis.__foe = (function (mk) { return (x, y, hunting) => { const a = mk(crystal.x, crystal.y, { exact: true }); a.x = x; a.y = y; a.team = 'red'; a.dead = false; a.moveSpeed = 0; a.baseMoveSpeed = 0; a.health = a.maxHealth = 1e7; a.update = () => {};
+            if (hunting) { a.provoked = true; a.state = 'attack'; a.currentTarget = player; } else { a.provoked = false; a.state = 'wander'; } return a; }; })(globalThis.__foe);
         globalThis.__room = (x, y) => facilityRoomIdAt(x, y);`);
     // the places: the hallway's two far ends (one room, a C round the lab), a cell of the Crystal Chamber, the doorway between them
-    const P = J(`(function(){ const H = __cells('lab_hallway'), C = __cells('crystal_chamber'); const o = _fp.F.openings.find(q => q.rooms.indexOf('crystal_chamber') >= 0 && q.rooms.indexOf('lab_hallway') >= 0);
+    const P = J(`(function(){ const H = __cells('lab_hallway'), C = __cells('arena'); const o = _fp.F.openings.find(q => q.rooms.indexOf('arena') >= 0 && q.rooms.indexOf('lab_hallway') >= 0);
         const mid = [(o.a[0] + o.b[0]) / 2, (o.a[1] + o.b[1]) / 2];
         const near = (list, p, lo, hi) => list.filter(c => { const d = Math.hypot(c[0] - p[0], c[1] - p[1]); return d >= lo && d <= hi; });
         const hallDoor = near(H, mid, 1.2, 2.2)[0], chamberDoor = near(C, mid, 1.2, 2.2)[0], chamberFar = C.slice().sort((a, b) => Math.hypot(b[0] - mid[0], b[1] - mid[1]) - Math.hypot(a[0] - mid[0], a[1] - mid[1]))[0];
         const hallFar = H.slice().sort((a, b) => Math.hypot(b[0] - mid[0], b[1] - mid[1]) - Math.hypot(a[0] - mid[0], a[1] - mid[1]))[0];
-        const lab = __cells('experiment_lab')[0];
+        const lab = __cells('arena')[0];
         const nd = id => _fp.F.openings.some(q => q && q.rooms && q.rooms.indexOf('lab_hallway') >= 0 && q.rooms.indexOf(id) >= 0);   /* (a room that shares a doorway with the hallway) */
-        const farId = _fp.F.rooms.map(r => r.id).find(id => id !== 'lab_hallway' && !nd(id) && __cells(id).length && facilityPath(hallDoor[0], hallDoor[1], __cells(id)[0][0], __cells(id)[0][1]));
-        return { mid, hallDoor, chamberDoor, chamberFar, hallFar, lab, labNext: nd('experiment_lab'), farId, far: __cells(farId)[Math.floor(__cells(farId).length / 2)], door: o.id }; })()`);
+        const farOk = id => id !== 'lab_hallway' && !nd(id) && __cells(id).length, dTo = id => Math.min(...__cells(id).map(c => Math.hypot(c[0] - hallDoor[0], c[1] - hallDoor[1])));
+        const farId = _fp.F.rooms.map(r => r.id).find(id => farOk(id) && facilityPath(hallDoor[0], hallDoor[1], __cells(id)[0][0], __cells(id)[0][1]))
+            || _fp.F.rooms.map(r => r.id).filter(farOk).sort((p, q) => dTo(p) - dTo(q))[0];   /* (on the hexagon floor no room two doors off is a plain walk from the hall (the arena's are behind doors and stairs): the nearest room not next door, 2026-12-12) */
+        return { mid, hallDoor, chamberDoor, chamberFar, hallFar, lab, labNext: nd('arena'), farId, far: __cells(farId)[Math.floor(__cells(farId).length / 2)], door: o.id }; })()`);
 
     group('THE ROOM YOU ARE IN');
     check('a tap in the room you are in walks you there (the far end of the hallway: one room, all the way round)', () => {
@@ -53,7 +60,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const r = J(`(function(){ __noFoes(); __stand(${P.hallDoor[0]}, ${P.hallDoor[1]}); __tap(${P.chamberFar[0]}, ${P.chamberFar[1]}); const next = { path: !!(player.fpPath && player.fpPath.length), room: __room(player.targetX, player.targetY), x: floatingTexts.some(t => t.text === '\\u2715') };
             __stand(${P.hallDoor[0]}, ${P.hallDoor[1]}); player.fpPath = null; player._launchLoad = { keep: 1 };
             __tap(${P.far[0]}, ${P.far[1]}); const far = { path: !!(player.fpPath && player.fpPath.length), x: floatingTexts.some(t => t.text === '\\u2715'), load: !!player._launchLoad }; player._launchLoad = null; return { next, far }; })()`);
-        same(r.next.path, true, 'no route into the chamber next door'); same(r.next.room, 'crystal_chamber', 'the destination'); same(r.next.x, false, 'a ✕ for a tap next door');
+        same(r.next.path, true, 'no route into the chamber next door'); same(r.next.room, 'arena', 'the destination'); same(r.next.x, false, 'a ✕ for a tap next door');
         ok(!!P.farId, 'a room not next to the hallway'); same(r.far.path, false, 'a route into ' + P.farId + ', two doors off'); same(r.far.x, true, 'no ✕ for the far tap'); same(r.far.load, true, 'a refused tap called off a walk to a launcher\'s pad');
     });
     check('a flurry of refused taps shows one ✕, not one for every tap; a moment later the next one shows again', () => {
@@ -63,7 +70,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
     check('through a doorway of the room you are in, a little way into the next: allowed from either side, and from the doorway itself', () => {
         const r = J(`(function(){ __noFoes(); const o = { };
-            __stand(${P.hallDoor[0]}, ${P.hallDoor[1]}); __tap(${P.chamberDoor[0]}, ${P.chamberDoor[1]}); o.in = !!(player.fpPath && player.fpPath.length) && __room(player.targetX, player.targetY) === 'crystal_chamber';
+            __stand(${P.hallDoor[0]}, ${P.hallDoor[1]}); __tap(${P.chamberDoor[0]}, ${P.chamberDoor[1]}); o.in = !!(player.fpPath && player.fpPath.length) && __room(player.targetX, player.targetY) === 'arena';
             __stand(${P.chamberDoor[0]}, ${P.chamberDoor[1]}); __tap(${P.hallDoor[0]}, ${P.hallDoor[1]}); o.out = !!(player.fpPath && player.fpPath.length) && __room(player.targetX, player.targetY) === 'lab_hallway';
             const m = _fpNearestCell(${P.mid[0]}, ${P.mid[1]}); __stand(m[0], m[1]); __tap(${P.chamberDoor[0]}, ${P.chamberDoor[1]}); const a = !!(player.fpPath && player.fpPath.length); __stand(m[0], m[1]); __tap(${P.hallDoor[0]}, ${P.hallDoor[1]}); o.door = a && !!(player.fpPath && player.fpPath.length);
             return o; })()`);
@@ -76,7 +83,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
     check('the walks the game makes for its own reasons are not limited: facilityWalkTo still finds a route into another room (a station, a launcher\'s pad, a body)', () => {
         const r = J(`(function(){ __noFoes(); __stand(${P.hallDoor[0]}, ${P.hallDoor[1]}); const ok = facilityWalkTo(${P.chamberFar[0]}, ${P.chamberFar[1]}); return { ok, room: __room(player.targetX, player.targetY), len: __route() }; })()`);
-        same(r.ok, true, 'refused'); same(r.room, 'crystal_chamber', 'the destination'); ok(r.len > 5, 'the route is ' + r.len);
+        same(r.ok, true, 'refused'); same(r.room, 'arena', 'the destination'); ok(r.len > 5, 'the route is ' + r.len);
     });
     check('the source: handleInput asks facilityTapAllowed before the walk and facilityTapCap after it, the walk itself unchanged (the stun and lift tests read it)', () => {
         const src = rd('js/input.js'), h = src.split('const handleInput=')[1].split('function isTapNearCrystal')[0];
@@ -89,19 +96,19 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     run(`globalThis.__ahead = (k) => { const p = player.fpPath; let x = player.x, y = player.y, left = k, best = null; for (const q of p || []) { const d = Math.hypot(q[0] - x, q[1] - y); for (let t = 0.5; t <= d && left - t >= 0; t += 0.5) { const z = [x + (q[0] - x) * t / d, y + (q[1] - y) * t / d]; if (_fpLos(player.x, player.y, z[0], z[1])) best = z; } left -= d; if (left <= 0) break; x = q[0]; y = q[1]; } return best; };
         globalThis.__steps = (n) => { for (let i = 0; i < n && player.fpPath && player.fpPath.length; i++) { frame++; facilityPlayerStep(); } return !!(player.fpPath && player.fpPath.length); };
         globalThis.__seen = (lo, hi) => __cells('lab_hallway').find(c => { const d = Math.hypot(c[0] - player.x, c[1] - player.y); return d >= lo && d <= hi && _fpLos(player.x, player.y, c[0], c[1]); });
-        globalThis.__unseen = (d) => [...__cells('experiment_lab'), ...__cells('crystal_chamber')].find(c => Math.hypot(c[0] - player.x, c[1] - player.y) <= d && !_fpLos(player.x, player.y, c[0], c[1]));`);
+        globalThis.__unseen = (d) => [...__cells('arena'), ...__cells('lab_hallway')].find(c => Math.hypot(c[0] - player.x, c[1] - player.y) <= d && !_fpLos(player.x, player.y, c[0], c[1]));`);
     check('NO ENEMY NEAR: a tap goes the whole way, and the run gets there (exploration is not limited)', () => {
         const r = J(`(function(){ __noFoes(); __foe(${P.chamberFar[0]}, ${P.chamberFar[1]}, false); __stand(${P.hallDoor[0]}, ${P.hallDoor[1]}); __tap(${P.hallFar[0]}, ${P.hallFar[1]}); const o = { len: __route(), pressure: facilityUnderPressure(), free: player._tapRun === player.fpPath };
             o.running = __steps(2000); o.there = Math.hypot(player.x - ${P.hallFar[0]}, player.y - ${P.hallFar[1]}) < 0.01; __noFoes(); return o; })()`);
         same(r.pressure, false, 'a creature in another room counts as near'); ok(r.len > 8, 'the route is cut: ' + r.len.toFixed(2)); same(r.free, true, 'not a free run'); same(r.running, false, 'still running'); same(r.there, true, 'the run did not get there');
     });
-    check('AN ENEMY NEAR: any creature not of yours within FP_MOVE.near tiles and in sight (wandering or not), or one after you within FP_MOVE.chase; not one further off, out of sight behind a wall, a sleeping or calm boss, or one of yours', () => {
+    check('AN ENEMY NEAR: any creature not of yours within FP_MOVE.near tiles and in sight (wandering or not), or one after you within FP_MOVE.chase; not one further off, out of sight behind a wall, or one of yours (a sleeping or calm boss neither, till the bosses went, 2026-12-11)', () => {
         const r = J(`(function(){ const o = {}; __noFoes(); __stand(${P.hallDoor[0]}, ${P.hallDoor[1]}); const at = (c, hunting, f) => { __noFoes(); if (!c) return 'no cell'; const a = __foe(c[0], c[1], hunting); if (f) f(a); const v = facilityUnderPressure(); __noFoes(); return v; };
             o.wanderNear = at(__seen(3, FP_MOVE.near - 0.5), false); o.wanderFar = at(__seen(FP_MOVE.near + 1, FP_MOVE.near + 3), false); o.huntFar = at(__seen(FP_MOVE.near + 1, FP_MOVE.chase - 0.5), true);
             o.huntBeyond = at([player.x + FP_MOVE.chase + 2, player.y], true); o.unseen = at(__unseen(FP_MOVE.near - 0.5), false);
-            o.asleep = at(__seen(2, 4), true, a => { a.bossAsleep = true; }); o.calm = at(__seen(2, 4), true, a => { a.bossCalm = true; }); o.ours = at(__seen(2, 4), false, a => { a.team = 'green'; }); o.who = (() => { const c = __seen(2, 4), a = __foe(c[0], c[1], false), n = facilityEnemyNear() === a; __noFoes(); return n; })(); return o; })()`);
+            o.ours = at(__seen(2, 4), false, a => { a.team = 'green'; }); o.who = (() => { const c = __seen(2, 4), a = __foe(c[0], c[1], false), n = facilityEnemyNear() === a; __noFoes(); return n; })(); return o; })()`);
         same(r.wanderNear, true, 'a wandering creature near and in sight'); same(r.wanderFar, false, 'a wandering one further off than FP_MOVE.near'); same(r.huntFar, true, 'one after you within FP_MOVE.chase');
-        same(r.huntBeyond, false, 'one after you beyond FP_MOVE.chase'); same(r.unseen, false, 'one behind a wall'); same(r.asleep, false, 'a sleeping boss'); same(r.calm, false, 'a calm boss'); same(r.ours, false, 'one of yours'); same(r.who, true, 'facilityEnemyNear names it');
+        same(r.huntBeyond, false, 'one after you beyond FP_MOVE.chase'); same(r.unseen, false, 'one behind a wall'); same(r.ours, false, 'one of yours'); same(r.who, true, 'facilityEnemyNear names it');
     });
     check('WITH ONE NEAR a tap takes you FP_MOVE.capTiles tiles (three) along its route at most, ending on the floor; once none is near, a tap goes the whole way again', () => {
         const r = J(`(function(){ __noFoes(); __stand(${P.hallDoor[0]}, ${P.hallDoor[1]}); const c = __seen(2, 4); const a = __foe(c[0], c[1], false); __tap(${P.hallFar[0]}, ${P.hallFar[1]});
@@ -143,5 +150,5 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');
-    process.exit(failures ? 1 : 0);
-})();
+    failLoudExit(failures);
+})().catch(failLoudCatch);

@@ -10,10 +10,10 @@
 // How a hit splits:
 //   a follower's   its number × (½ ATK + ½ SP.ATK); an attack typed Elemental ¼ and ¾, its physical quarter untyped. Each attack's number is retuned
 //                  (dmgNorm) so its class's average damage stays where it was when the attack read one stat.
-//   an enemy's     all physical; half and half if the enemy has an element (the toxic brood, the Toxic Queen)
+//   an enemy's     all physical; half and half if the enemy has an element
 //   the player's and a turret's   all of its type (they have no SP.ATK); a weapon's element still sets the triangle on the whole hit, as before
-// Then each part meets the target's row (dmgRow: a creature's race, a follower's subclass, a clone's race; the player, an egg, a turret none),
-// and the elemental part the element triangle (js/elements.js getElementMultiplier; ice on core: that part does nothing). A word for each part that met
+// Then each part meets the target's row (dmgRow: a follower's subclass; the player, an egg, a turret none; the creatures' races went with them, 2026-12-11),
+// and the elemental part the element triangle (the wheel of twelve, js/elements.js getElementMultiplier; docs/COMBAT.md §11). A word for each part that met
 // a weakness or a resistance floats over the target (SLASHING WEAK!, FIRE RESIST).
 //
 // What a hit is, passed as applyDamage's 7th argument (the constants below, so no hit makes garbage):
@@ -27,28 +27,16 @@ const DMG_SHORT = { slashing: "SLASH", piercing: "PIERCE", projectile: "SHOT", c
 // ADVANTAGES COUNT FOR MORE, AND NOTHING DOES NOTHING (the owner, 2026-11-23: "if the player has an advantage it can go all the way up to 3 times that, but I don't like it how the player seemingly
 // attacks creatures at the low level game and does no damage because of the resistances"; asked: advantages "Stack up to x3", resistances "Mild, never zero"). A weakness is ×1.75 (1.3 till build
 // 2026-11-17dc), as an element's match-up is (js/elements.js); they multiply, and a hit is never more than DMG_ADV_CAP times what it would be with none. A resistance is ×0.7 as it was. What was
-// IMMUNE (the roly-poly to Crushing and Slashing; ice against core) is a strong resistance, DMG_IMMUNE, and never nothing. 1.75 and 0.5 are the agent's, PROVISIONAL.
+// IMMUNE (ice against core; the roly-poly to Crushing and Slashing till it was deleted, 2026-12-11) is a strong resistance, DMG_IMMUNE, and never nothing. 1.75 and 0.5 are the agent's, PROVISIONAL.
 const DMG_WEAK = 1.75, DMG_RESIST = 0.7, DMG_IMMUNE = 0.5, DMG_ADV_CAP = 3;
 const DMG_PHYSICAL_W = 0.5, DMG_ELEMENTAL_W = 0.75;   // the elemental share of a follower's attack: half and half; an Elemental attack a quarter and three quarters
 const DMG_LEAN_STEP = 0.1;                           // a form's lean: each step moves 10% between ATK and SP.ATK (docs/COMBAT.md §7.7)
 
-// What each race is weak to and resists (docs/COMBAT.md §7.3); a boss uses its race's row
-const DMG_RACE = {
-    ant:      { weak: ["crushing", "earthquake"],               resist: ["elemental"] },
-    beetle:   { weak: ["crushing", "earthquake", "piercing"],   resist: ["slashing", "projectile"] },
-    scorpion: { weak: ["elemental"],                            resist: ["slashing", "piercing", "projectile"] },
-    spider:   { weak: ["slashing", "piercing", "projectile"],   resist: ["elemental"] },
-    mantis:   { weak: ["slashing", "piercing", "projectile"],   resist: ["crushing", "earthquake"] },
-    moth:     { weak: ["elemental", "projectile"],              resist: ["crushing", "earthquake"] },
-    // the roly-poly (docs/ELECTRIC-BREED.md; the owner, 2026-11-13): IMMUNE to Crushing and Slashing (their physical part does 0; the elemental part lands) and resists
-    // Piercing; weak to Earthquake and Projectile (the agent's, approved with "Build it")
-    rolypoly: { weak: ["earthquake", "projectile"],             resist: ["piercing"], immune: ["crushing", "slashing"] },
-};
 // What each follower subclass is weak to and resists (docs/COMBAT.md §7.8)
 const DMG_SUBCLASS = {
     spinelegged: { weak: ["crushing", "earthquake"],  resist: ["slashing", "piercing"] },   // (the Crustacean's, renamed: build 2026-11-08h)
     mollusk:    { weak: ["slashing", "piercing"],     resist: ["crushing", "earthquake"] },
-    elemental:  { weak: ["earthquake", "projectile"], resist: ["slashing", "elemental"] },
+    elemental:  { weak: ["earthquake", "projectile"], resist: ["slashing", "piercing"] },   // (resisted Elemental till the wheel of twelve, 2026-12-07: the owner, "Fix Elemental", then "Slashing + piercing": the Mages hurt each other plainly)
     drone:      { weak: ["crushing", "elemental"],    resist: ["piercing", "projectile"] },
     jelly:      { weak: ["slashing", "elemental"],    resist: ["crushing", "projectile"] },
 };
@@ -85,15 +73,22 @@ const DMG_FORM = {
     hydrastone: { main: "crushing",   alt: "slashing" },
     tidestrider:{ main: "projectile", alt: "elemental" },
     divepod:    { main: "crushing",   alt: "piercing" },
+    // THE GROUND LINE (docs/GROUND-LINE.md §3.5, §5.2, stage 2; the owner, 2026-12-11): DUSTJAW's bite Piercing, ADOBE's gravel Elemental, DUST FEELER's rubble blast Projectile. No `alt`
+    // yet (an alt reads as the main until stage 3 gives their second attacks: the owner's types for them are Earthquake for DUSTJAW's and round ADOBE's boulder). GROUND has no Slashing and
+    // no Crushing attack: the owner's choice, an exception to "every element has the four" (docs/DECISION-LOG.md).
+    dustjaw:    { main: "piercing", alt: "earthquake" },   // (FROM UNDER, its second attack: "Damages enemies from under", Earthquake: the owner, 2026-12-11; js/groundmoves.js)
+    adobe:      { main: "elemental", alt: "earthquake" },   // (BOULDER, its second attack: "earthquake damage to tiles around it", the owner, 2026-12-11; js/groundmoves.js)
+    dustfeeler: { main: "projectile" },
 };
+// THE FOUR TYPES PER ELEMENT (the owner, 2026-11-13: every element has Slashing, Piercing, Crushing and Elemental among its forms' attacks) has one exception, the owner's own (2026-12-11, asked with
+// the exception named in the option: docs/GROUND-LINE.md §3.5): GROUND has no Slashing and no Crushing attack. No rule of the game reads this: the balance page's coverage grid (tools/balance.js)
+// and tests/damage.js do, so a cell left empty on purpose is not listed as one waiting for an attack.
+const DMG_NO_TYPE = { ground: ["slashing", "crushing"] };
 // The ten retired forms copy the form that replaced each (docs/COMBAT.md §7.8): attack types, lean and row. PETAL BLAZE, BUNKER BLOOM's own move, is Elemental.
 const DMG_RETIRED = { bloom: "quillstone", reaver: "thunderhead", serpent: "voidstar", warden: "jellyram", manta: "staticorb", prism: "staticorb", voltring: "staticorb", halo: "embercowl", caldera: "seeper", petal: "hornshell" };
 const DMG_RETIRED_ALT = { bloom: "elemental" };
 // An egg hits with its scythe legs; an egg Mage's shot is a shot.
 const DMG_EGG = "slashing", DMG_EGG_SHOT = "projectile";
-// The enemies' attacks (docs/COMBAT.md §7.8): each race's bite and its special; a clone (the Mutator's) bites with Piercing
-const DMG_RACE_BITE = { ant: "slashing", beetle: "crushing", scorpion: "piercing", spider: "piercing", mantis: "slashing", moth: "crushing", rolypoly: "crushing" };
-const DMG_ABILITY = { "MANDIBLE FRENZY": "slashing", "CARAPACE SLAM": "earthquake", "VENOM LANCE": "piercing", "BLADE FLURRY": "slashing", "LEAP STRIKE": "slashing", "GROUND SLAM": "earthquake" };   // (the wild ants' LEAP STRIKE and GROUND SLAM, js/abilities.js: the agent's, provisional)
 
 // The hits, made once (an attack passes one of these; nothing is allocated per hit)
 const DMG_HIT_MAIN = Object.freeze({ which: "main", stat: "atk" });          // a follower's plain hit, its element's physical move, a job's attack
@@ -110,19 +105,6 @@ const DMG_HIT_ARC = Object.freeze({ type: "elemental", element: "electric", play
 // the zap under another role's element (a Player card, js/playercards.js): the same hit in the role's element (rule 2: for the triangle), each made once
 const _DMG_HIT_ARC_OF = {};
 function dmgArcHit(el) { if (!el || el === "electric") return DMG_HIT_ARC; return _DMG_HIT_ARC_OF[el] || (_DMG_HIT_ARC_OF[el] = Object.freeze({ type: "elemental", element: el, player: true })); }
-const DMG_HIT_CLONE = Object.freeze({ type: "piercing" });                   // the Mutator's clone's bite
-// the clone's bite with a Mutator's role awake (a Player card, js/playercards.js playerCloneElement): Piercing still and all physical, the role's element setting the triangle on the whole hit as the player's
-// own hits do (`player`; rule 2: for the triangle only), each made once
-const _DMG_HIT_CLONE_OF = {};
-function dmgCloneHit(el) { if (!el) return DMG_HIT_CLONE; return _DMG_HIT_CLONE_OF[el] || (_DMG_HIT_CLONE_OF[el] = Object.freeze({ type: "piercing", element: el, player: true })); }
-const DMG_HIT_ELEMENTAL = Object.freeze({ type: "elemental" });              // an enemy's elemental extra (a charged shot); the element comes with the hit
-const DMG_HIT_ENEMY = {};                                                    // an enemy's hit by its type: { slashing: {type}, ... }
-for (const t of DMG_TYPES) DMG_HIT_ENEMY[t] = Object.freeze({ type: t });
-
-// A creature's bite (its race's type), or the Mutator's clone's (Piercing; in the element of a Mutator's role while one is awake: js/playercards.js)
-function dmgBiteHit(p) { return p && p.isClone ? dmgCloneHit(typeof playerCloneElement === "function" ? playerCloneElement(p) : null) : DMG_HIT_ENEMY[(p && DMG_RACE_BITE[p.speciesName]) || "slashing"]; }
-// A creature's special (MANDIBLE FRENZY, CARAPACE SLAM, VENOM LANCE, BLADE FLURRY), else its bite's type (a clone's special is not a bite: no role's element)
-function dmgAbilityHit(p) { const n = p && p.abilityDef && p.abilityDef.name; return n && DMG_ABILITY[n] ? DMG_HIT_ENEMY[DMG_ABILITY[n]] : p && p.isClone ? DMG_HIT_CLONE : dmgBiteHit(p); }
 
 // ── LOOKUPS ───────────────────────────────────────────────
 // The form that decides a follower's attacks, lean and row: its own, or the one that replaced a retired form; null for an egg
@@ -137,14 +119,13 @@ function dmgFormType(f, which) {
 }
 // A follower's subclass (js/cards.js EQUIP_FORM_SUBCLASS, through its form or its replacement's)
 function dmgSubclass(f) { const id = dmgFormId(f); return id && typeof EQUIP_FORM_SUBCLASS !== "undefined" ? (EQUIP_FORM_SUBCLASS[id] || null) : null; }
-// The row a target is hit by: a creature's or a clone's race, a follower's subclass; none for the player, an egg, a turret or the Crystal
+// The row a target is hit by: a follower's subclass; none for the player, an egg, a turret or the Crystal
 function dmgRow(t) {
     if (!t || t.showcaseDummy) return null;   // (THE CATALOG'S DUMMY takes every type plainly: js/showcase.js)
-    if (t.isFollower && !t.isClone) { const s = dmgSubclass(t); return s ? DMG_SUBCLASS[s] || null : null; }
-    if (t.speciesName && DMG_RACE[t.speciesName]) return DMG_RACE[t.speciesName];
+    if (t.isFollower) { const s = dmgSubclass(t); return s ? DMG_SUBCLASS[s] || null : null; }
     return null;
 }
-function dmgRowMult(row, type) { return !row || !type ? 1 : row.immune && row.immune.indexOf(type) >= 0 ? DMG_IMMUNE : row.weak.indexOf(type) >= 0 ? DMG_WEAK : row.resist.indexOf(type) >= 0 ? DMG_RESIST : 1; }   // (an immune type: ×0, the roly-poly's)
+function dmgRowMult(row, type) { return !row || !type ? 1 : row.immune && row.immune.indexOf(type) >= 0 ? DMG_IMMUNE : row.weak.indexOf(type) >= 0 ? DMG_WEAK : row.resist.indexOf(type) >= 0 ? DMG_RESIST : 1; }   // (an immune type: DMG_IMMUNE)
 // A form's lean (docs/COMBAT.md §7.7): Elemental species +1, spine-legged (the Crustacean's, renamed) and mollusk −1, a main attack typed Elemental +1 more; an egg none
 function dmgLean(f) {
     const id = dmgFormId(f); if (!id) return 0;
@@ -180,10 +161,15 @@ function dmgNorm(f, stat, w) {
 
 // ── A HIT ─────────────────────────────────────────────────
 // The amount after its two parts meet the target (called by applyDamage before defense; a set amount and a reflected hit never come here).
+// ELEMENTAL AND EARTHQUAKE ATTACKS CANNOT BE BLOCKED (the owner, 2026-12-11: "Every elemental attack", "Rule now"; docs/TECHNICIAN-SECONDARIES.md §3): the last hit's share that no block of a
+// card battle touches (js/helpers.js applyDamage: BLOCK, the guard cards, a block's Instinct): the whole of an Elemental attack (a Mage's), the elemental part of a mixed one, the physical part of an
+// Earthquake one. A hit of no element (an unevolved follower without an energy card) is plain and blockable. Both sides' blocks
+const DMG_UNBLOCK = { on: true };
+let dmgFreeShare = 0;
 let dmgBaseShare = 1;   // THE BONUS IN A HIT (docs/BATTLE-LOOK.md §2, 11): the last hit's share with no weakness, advantage or Opportunity in it (resistances kept); the battle view lands the rest second
 function dmgApply(target, amount, source, element, hit) {
-    let phys, elem, ptype, el, player = false;
-    if (source && source.isFollower && !source.isClone && hit.which) {
+    let phys, elem, ptype, el, player = false, elType = false;
+    if (source && source.isFollower && hit.which) {
         ptype = hit.type || dmgFormType(source, hit.which);
         const _cmw = source && (source._cbMod || source._cbModsOn) && typeof cardBattleMod === "function" ? cardBattleMod(source, target) : null, _cw = _cmw ? _cmw.w : undefined;   // (CARD TYPES: the MODIFY cards on the attack, js/cardbattle.js _cbModsMerge)   // (a chance card: HEAVY BLOW all physical, ELEMENTAL SURGE all elemental, js/cardbattle.js)
         const w = _cw !== undefined ? _cw : ptype === "elemental" ? DMG_ELEMENTAL_W : DMG_PHYSICAL_W;
@@ -192,7 +178,7 @@ function dmgApply(target, amount, source, element, hit) {
         phys = k * (1 - w) * A; elem = k * w * S;
         if (hit.which !== "special" && typeof energyPower === "function") elem *= energyPower(source);
         if (typeof cardBattleEnergyBoost === "function") { const b = cardBattleEnergyBoost(source, hit); if (b !== 1) { phys *= b; elem *= b; } }   // ENERGY IN THE HAND (js/cardbattle.js, build 2026-11-17fs): each matching energy on it, +10% to its Secondary and, in its turn, its Ultimate   // ENERGY (js/energy.js, build 2026-11-13y): an evolved follower's cards of its own element scale the elemental part of its everyday hits and moves (not an Ultimate's or a special's)
-        if (ptype === "elemental") ptype = null;   // an Elemental attack's physical quarter has no type
+        if (ptype === "elemental") { ptype = null; elType = true; }   // an Elemental attack's physical quarter has no type
         const _ce = _cw !== undefined && source._cbMod && source._cbMod.elem ? source._cbMod.elem : null;   // (INFERNO LASH: all fire, js/cardbattle.js)
         el = _ce || element || source.element || null;
         if (el === "none") el = null;
@@ -201,16 +187,19 @@ function dmgApply(target, amount, source, element, hit) {
         el = hit.element || element || (source && source.element) || null;
         if (el === "none") el = null;   // NO ELEMENT (js/config.js; an unevolved follower without an energy card, docs/ENERGY-CARDS.md): its hit is plain, ×1 against everything
         let w = 0;
-        if (ptype === "elemental") { w = 1; ptype = null; }
+        if (ptype === "elemental") { w = 1; ptype = null; elType = true; }
         else if (el && !player) w = 0.5;           // an enemy with an element: half and half
         phys = amount * (1 - w); elem = amount * w;
     }
     const row = dmgRow(target);
     let pm = dmgRowMult(row, ptype);
+    if (phys > 0 && typeof groundArmourMult === "function") pm *= groundArmourMult(target, ptype);   // BRICK ARMOUR (ADOBE's ability: js/groundmoves.js): a Slashing, Piercing or Crushing part ×DMG_RESIST more
     // a hit of NO ELEMENT: its elemental part meets nothing (no race's Elemental row, no triangle, no word): plain, ×1 against everything (docs/ENERGY-CARDS.md §11, the agent's reading)
     const bare = !el && !!source && source.element === "none";
     let em = 1, emBase = 1;   // (emBase: the same with no weakness or advantage in it, only what resists: dmgBaseShare)
     if (elem > 0 && !bare) { em = dmgRowMult(row, "elemental"); emBase = Math.min(em, 1); if (el && target.element && typeof getElementMultiplier === "function") { const g = getElementMultiplier(el, target.element); em *= g; emBase *= Math.min(g, 1); } }
+    // A WARD (js/cards.js EQUIP_WARDS, build 2026-11-17ju): a follower wearing the ward of the hit's element takes its element's part ×DMG_RESIST, on top of the wheel (the owner, 2026-12-11: "×0.7, stacks")
+    if (elem > 0 && !bare && el && target.isFollower && typeof equipWardMult === "function") { const wm = equipWardMult(target, el); if (wm !== 1) { em *= wm; emBase *= wm; } }
     // a player's weapon with an element (the gun's round in the selected element, or a role's) still sets the triangle on the whole hit, as it did
     let whole = 1, opp = 1;   /* (opp: an Opportunity card's share, on top of the cap: the cap is on the advantages themselves) */
     if (player && phys > 0 && el && target.element && typeof getElementMultiplier === "function") whole = getElementMultiplier(el, target.element);
@@ -218,7 +207,7 @@ function dmgApply(target, amount, source, element, hit) {
     // OPPORTUNITY (a Brawler's cards, js/cards.js equipOpportunity; docs/UNIVERSAL-AND-PLAYER-CARDS.md): each weakness the hit exploits adds the card's share to the whole hit, the openings adding up (the owner, 2026-11-02).
     // The four: the target's race weak to the hit's physical type, weak to Elemental (both parts count), an element match-up (the triangle's ×1.3), a stunned or sleeping target (not a glitched one). On ice against core the
     // elemental part is nothing, and the bonus falls on the physical part that lands.
-    if (source && source.isFollower && !source.isClone && source.cards && typeof equipOpportunity === "function") {
+    if (source && source.isFollower && source.cards && typeof equipOpportunity === "function") {
         const op = equipOpportunity(source);
         if (op > 0) {
             let n = 0;
@@ -234,8 +223,11 @@ function dmgApply(target, amount, source, element, hit) {
     // ×BURN_PHYSICAL.mult; SOAKED, the electric, toxic or ice part ×SOAKED.extra (js/combat.js soakedMult; a player's weapon of one of them: the whole hit, as the triangle is). Inside the cap; a bonus to the battle view (dmgBaseShare).
     if (phys > 0 && target.burning > 0 && typeof BURN_PHYSICAL !== "undefined" && BURN_PHYSICAL.types.indexOf(ptype) >= 0) { pm *= BURN_PHYSICAL.mult; if (typeof statusComboNote === "function") statusComboNote(target, "sears"); }   // (A COMBO: said if the hit lands, js/combat.js)
     { const sk = typeof soakedMult === "function" ? soakedMult(target, el) : 1; if (sk !== 1) { if (elem > 0 && !bare) em *= sk; if (player && phys > 0) whole *= sk; if (((elem > 0 && !bare) || (player && phys > 0)) && typeof statusComboNote === "function") statusComboNote(target, STATUS_COMBO_SOAK[el]); } }
-    const total = Math.min((phys * pm + elem * em) * whole, (phys + elem) * DMG_ADV_CAP) * opp, base = (phys * Math.min(pm, 1) + elem * emBase) * wholeBase;
+    const bur = typeof groundBuriedMult === "function" ? groundBuriedMult(target, source) : 1;   // BURIED (DUST FEELER's ability: js/groundmoves.js): the whole hit ×DMG_RESIST from a striker not next to it
+    const total = Math.min((phys * pm + elem * em) * whole, (phys + elem) * DMG_ADV_CAP) * opp * bur, base = (phys * Math.min(pm, 1) + elem * emBase) * wholeBase * bur;
     dmgBaseShare = total > 1e-9 && base < total - 1e-9 ? Math.max(0, base / total) : 1;
+    { const raw = phys * pm + elem * em, free = bare ? (ptype === "earthquake" ? phys * pm : 0) : elType ? raw : (ptype === "earthquake" ? phys * pm : 0) + elem * em;   // (THE BLOCK RULE: its share no block touches)
+      dmgFreeShare = raw > 1e-9 ? Math.max(0, Math.min(1, free / raw)) : (elType && !bare ? 1 : 0); }
     return total;
 }
 // A word for each part that met a weakness or a resistance; one set a target every 12 frames, so a flurry does not stack them

@@ -27,6 +27,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 
 const SRC = {
     game:   fs.readFileSync(path.join(ROOT, 'js/game.js'),     'utf8'),
@@ -78,7 +79,7 @@ function boot(counts) {
     const sd = sandbox.document;
     sandbox.document = Object.assign({}, sd, { getElementById: () => el(), createElement: () => el() });
     sandbox.window = sandbox; sandbox.globalThis = sandbox;
-    const ctx = vm.createContext(sandbox);
+    const ctx = vm.createContext(sandbox); vm.runInContext(FOE, ctx);
     for (const rel of scriptOrder()) {
         try { vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), ctx, { filename: rel }); }
         catch (e) { /* DOM-heavy init is noisy under stubs */ }
@@ -86,27 +87,19 @@ function boot(counts) {
     return { run: e => vm.runInContext(e, ctx), sandbox };
 }
 
-// A busy moment in the arena: the camera among a squad of ten and a dozen hunting creatures, the alarm up, the facility lit.
+// A busy moment in the arena: the camera among a squad of ten and a dozen hunting creatures, the facility lit (the alarm up too, till the alarms went, 2026-12-11).
 const SCENE = `(function(){
     gameState.running = true; facilityBlackoutSet(false);
-    alertActive = true; alertTimer = 99999; alertSource = { x: crystal.x, y: crystal.y };
     unlockedElements = new Set(ELEMENTS.map(e => e.id));
     shardCount = 500;
     const O = { x: 34, y: 50 };   // open arena floor: x 26..48 at y 49..52 (js/facilitymap.js)
     player.x = player.targetX = player.visualX = O.x; player.y = player.targetY = player.visualY = O.y; player.fpPath = null;
-    actors = actors.filter(a => !(a instanceof Predator)); followers.length = 0; ELEMENTS.forEach(e => { followerByElement[e.id] = []; });
+    actors = actors.filter(a => !(!!a && !!a.isRival)); followers.length = 0; ELEMENTS.forEach(e => { followerByElement[e.id] = []; });
     for (let k = 0; k < 10; k++) {
         spawnFollowerAtCrystal(ELEMENTS[k % ELEMENTS.length].id);
         const f = followers[followers.length - 1]; f.returningToCrystal = false; f.x = O.x - 4 + (k % 5) * 2; f.y = O.y - 1 + Math.floor(k / 5) * 2; if (f.post) f.post = 'arena';
     }
-    let preds = 0;
-    for (const sp of Object.keys(SPECIES)) {
-        for (const cls of ['scout','striker']) {
-            if (preds >= 12) break;
-            spawnCreature({ species: sp, className: cls, x: O.x - 6 + preds, y: O.y + 1, state: 'hunt' }); preds++;
-        }
-        if (preds >= 12) break;
-    }
+    for (let i = 0; i < 12; i++) __foe(O.x - 6 + i, O.y + 1, { exact: true, walk: true });   // (twelve enemies: robots' forms, the twelve creatures of six species they were gone since 2026-12-11)
     return { tiles: world.length, actors: actors.length };
 })()`;
 
@@ -465,6 +458,33 @@ const SCENE = `(function(){
         same(r.call.map(v => +v.toFixed(6)).join(), r.want.map(v => +v.toFixed(6)).join(), 'where the body was drawn');
         for (const f of ['js/commandcenter.js', 'js/radialmenu.js']) ok(/evoCellPart\(g, im, d\.sheet, C, 0, 2, 8 \* k, 6 \* k, 128 \* k, 128 \* k,/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')), f + ': the portrait is not drawn through evoCellPart');
         ok(/cg\.drawImage\(img, R\[0\], R\[1\], R\[2\], R\[3\], R\[4\], R\[5\], R\[2\], R\[3\]\); g\.drawImage\(cv, rx, ry, rw, rh, dx, dy, dw, dh\);/.test(fs.readFileSync(path.join(ROOT, 'js/evolution.js'), 'utf8')), 'a portrait is not cut from the full cell put back together');
+    });
+
+    // ─────────────────────────────────────────────────────
+    group('the readout\'s draw split (the owner, 2026-12-13, on a 2020 iPad Pro: "Measure first"; docs/VIEW-3D.md §9)');
+    check('Settings → PERFORMANCE shows the draw in its parts: 3D (and its prep, shadows, scene, ink line and pass over the screen), the 2D canvas, the battle edges, the HUD, and the DOM work; each smoothed from what each drawn frame measured', () => {
+        const r = JSON.parse(E.run(`(function(){ const keep = perfReadout, said = []; perfReadout = true; const ft = ctx.fillText; ctx.fillText = function (t) { said.push(String(t)); };
+            const V = VIEW3D.showing, VV = VIEW3D.view, pn = performance.now; let clock = 0; performance.now = () => (clock += 0.25); _perf.parts = null; _perf.acc = null;   /* (the sandbox's clock stands still: one that moves a quarter of a ms each reading) */
+            for (let i = 0; i < 5; i++) render();
+            const o2d = perfParts().o2d;
+            /* the 3D view's parts, as the view gives them (js/view3d.js view3dDraw reads them from VIEW3D.view.stats.t): a stand-in view that measured 1, 2, 3, 4 and 5 ms */
+            VIEW3D.showing = true; VIEW3D.view = { draw() {}, stats: { t: { prep: 1, shadow: 2, scene: 3, ink: 4, comp: 5 } } }; _perf.parts = null; _perf.acc = null; perfFrameStart(); view3dDraw([]); perfFrameEnd();
+            const one = perfParts(); VIEW3D.showing = V; VIEW3D.view = VV;
+            /* a step with no picture adds nothing */
+            _perf.parts = null; _perf.acc = null; _simGhost = true; perfPartAdd('v3', 9); _simGhost = false; const ghost = _perf.acc ? (_perf.acc.v3 || 0) : 0;
+            said.length = 0; drawPerfReadout(); ctx.fillText = ft; perfReadout = keep; performance.now = pn;
+            return JSON.stringify({ keys: Object.keys(perfParts()), o2d, one, ghost, said }); })()`));
+        same(r.keys.join(), 'v3,v3prep,v3shadow,v3scene,v3ink,v3comp,o2d,edge,hud,dom', 'the parts');
+        ok(r.o2d > 0, 'the 2D canvas measured: ' + r.o2d);
+        same([r.one.v3prep, r.one.v3shadow, r.one.v3scene, r.one.v3ink, r.one.v3comp].map(v => +v.toFixed(4)).join(), '0.05,0.1,0.15,0.2,0.25', 'the view\'s five parts, smoothed (a twentieth of one frame\'s)');
+        ok(r.one.v3 >= 0, 'the 3D part measured round the view\'s drawing: ' + r.one.v3); same(r.ghost, 0, 'a step with no picture adds nothing');
+        const said = r.said.join('\n');
+        ok(/frame \d+ ms = logic [\d.]+ \+ draw [\d.]+/.test(said), 'the frame\'s line: ' + said);
+        ok(/draw: 3D [\d.]+ 2D [\d.]+ edge [\d.]+ HUD [\d.]+/.test(said), 'the draw\'s parts: ' + said);
+        ok(/3D: prep [\d.]+ shad [\d.]+ scene [\d.]+/.test(said) && /ink [\d.]+ comp [\d.]+/.test(said), 'the 3D view\'s parts: ' + said);
+        ok(/DOM [\d.]+ \(not in draw\)/.test(said), 'the DOM work: ' + said);
+        const split = r.said.filter(l => /^(draw: |  3D: |      ink |DOM )/.test(l)); same(split.length, 4, 'the split\'s four lines');
+        ok(split.every(l => l.length <= 42), 'each of the split\'s lines fits the readout\'s box (262 px of 10 px monospace) with three-figure times: ' + split.filter(l => l.length > 42).join(' | '));
     });
 
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');

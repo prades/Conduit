@@ -25,7 +25,7 @@ function view3dToxicForms(K) {
   const haze = (x, y, z, s, c, a) => put(SMOKE, x, y, z, c[0], c[1], c[2], a, -s);                                    // a soft haze of smoke
   const bubble = (x, y, z, s, a) => put(PUFF, x, y, z, PALE[0], PALE[1], PALE[2], a, s);                               // a bubble (a pale green ball with a darker rim)
   const glint = (x, y, z, s, a) => put(GLINT, x, y, z, 0.75, 1.0, 0.55, a, s);
-  const isFoe = a => !!a && !a.dead && GM.isCreature(a) && !a._swallowedBy && a.team !== 'green' && !(a.health <= 0);
+  const isFoe = a => !!a && !a.dead && GM.isFoe(a) && !a._swallowedBy && a.team !== 'green' && !(a.health <= 0);
   const NEAR = [];
   function foesNear(x, z, r, n) { NEAR.length = 0; const L = GM.actors || []; for (let i = 0; i < L.length && NEAR.length < n; i++) { const a = L[i]; if (isFoe(a) && Math.hypot(a.x - x, a.y - z) <= r) NEAR.push(a); } return NEAR; }
   const hitY = (x, z) => floorY(x, z) + 0.3;

@@ -13,7 +13,13 @@
 //   R2 · THE CHALLENGE      Carriers stand on the hexagon floor (only with ?hexfloor); a tap on one asks CHALLENGE?; challenged, its forms pop out in front of it (its capsules going dark) and
 //                           a card battle begins. WON (every form down): a booster pack opened free, the robot beaten. LOST or RUN: its forms go back into it, nothing lost.
 //                           Its forms take no turn yet (R3: their attacks on your squad): their turn passes, said WAITS.
-//                           THE CARD MARKET (docs/CARD-MARKET.md, js/cardmarket.js): a robot is rated as a side (its forms are not rated apart): its rating and record on its CHALLENGE? card.
+//                           THE CARD MARKET (docs/CARD-MARKET.md, js/cardmarket.js): a robot's side is its forms, rated BY FORM as yours are (the owner, 2026-12-11: "The card market
+//                           rates by form"), and the robot itself: its rating and record on its CHALLENGE? card.
+//   EGGS (the owner, 2026-12-06: "the carriers [...] have only egg followers"; FACILITY-CIRCUIT.md §0): in the Circuit's tutorial a Carrier sends out eggs (circuitRivalEgg), as many and at the
+//                           level the tutorial asks (circuitLineup, js/circuittutorial.js circuitTutorialLineup); one may be evolved mid-fight by an energy card it plays (circuitRivalEvolve,
+//                           paid in js/circuitcards.js); beaten in its match, it gives you one of its eggs (circuitTutorialRobotLost) and waits for your choice (circuitTutorialHoldsRobot).
+//   A WIN'S EGG (the owner, 2026-12-13: "the carriers need to reward followers"; "Followers, under 3", "All Carriers", "Your squad's average"): outside the tutorial, any Carrier beaten while you
+//                           own fewer than three followers gives you one of its eggs, your choice of class, at your followers' average level (circuitEggWon); it waits for your choice.
 // Every number, place, form and level here is the agent's, provisional.
 
 const CIRCUIT = {
@@ -24,8 +30,12 @@ const CIRCUIT = {
         // "Fire: Server Room"; of the tutorial's Main Hallway: "it starts in the server room and hang out there forever"), tools/hexfloor.js `zones`; `toward`/`dist` only where the area is missing
         { id: "carrier_fire", style: "fire", name: "FIRE CARRIER", forms: ["quillstone"], level: 4, toward: [1, 0.15], dist: 6, area: "front_lobby" },
         { id: "carrier_ice", style: "ice", name: "ICE CARRIER", forms: ["maw", "rimestar"], level: 6, toward: [-1, -0.2], dist: 7, area: "hx_lab" },
+        // BRAK, the GROUND robot (docs/GROUND-LINE.md §5.9; the owner, 2026-12-13: "GROUND: yes, a new one", its name "Brak", "GROUND robot: the Underground", "GROUND robot: all three", "GROUND robot:
+        // quake"): DUSTJAW, ADOBE and DUST FEELER; `room`: a room of the floor it keeps to (its own cells, not a sketch's area), `near` a buried spot of DUST FEELER's it stands by (js/groundmoves.js
+        // GROUND_CACHES), never on it; `prize`: a GROUND egg for its first defeat in a save (circuitEggPrize). Its level the agent's, provisional ("a little above the Ice Carrier's 6")
+        { id: "brak", style: "ground", name: "BRAK", forms: ["dustjaw", "adobe", "dustfeeler"], level: 7, toward: [0, 1], dist: 7, room: "sd_sw_storage", near: "bur_underground", prize: { egg: "ground" } },
     ],
-    colours: { fire: "#ff8a3a", ice: "#7fd8ff", electric: "#ffe733", toxic: "#8cff5a", flux: "#c07bff", core: "#ffd27a", blossom: "#ff8fd0", water: "#4fb6ff" },   // the style's colour (its band, eye, capsules)
+    colours: { fire: "#ff8a3a", ice: "#7fd8ff", electric: "#ffe733", toxic: "#8cff5a", flux: "#c07bff", core: "#ffd27a", blossom: "#ff8fd0", water: "#4fb6ff", ground: "#d2a86e" },   // the style's colour (its band, eye, capsules)
     room: 2.4,              // tiles of open floor round a robot's spot
     reach: 6,               // how near you are to it for a tap to challenge (tiles)
     popOut: 1.6,            // how far in front of it its forms land (tiles), a hex apart
@@ -41,6 +51,11 @@ const CIRCUIT = {
                         challenge: "Let's see who cracks first in the cold.",
                         lose: "...Well played. I didn't see that coming.",
                         win: "Patience beats force. Rest your squad, then try me again." },
+        // BRAK's, in the quake style's voice (slow them all, then sink them while they're bunched): the agent's lines, PROVISIONAL, for the owner
+        brak:         { hello: "Feel that rumble? That's me. Brak. Tap me if you want the floor to drop out from under you.",
+                        challenge: "Hold still. It's easier when you can't move.",
+                        lose: "...The ground gave way under me. Take the egg. It's GROUND, like me. You earned it.",
+                        win: "Slowed, stuck, sunk. Rest up, and come back lighter on your feet." },
     },
     // STROLL AND PAUSE (the owner, 2026-12-06: "Stroll and pause"): a robot walks to a spot in its area, lingers, then wanders on; it stops while you are near it, and its spot is where it
     // goes back to after a battle. The agent's numbers, provisional: its pace (tiles a frame), how long it lingers (frames, at 60 a second), how far a stroll goes (tiles)
@@ -49,9 +64,12 @@ const CIRCUIT = {
     // open floor round it, a robot says so and leads the way to the nearest spot that has, and the battle starts there; after it, it walks back. The agent's numbers, provisional
     fightRoom: 3.5, leadPace: 0.05,
     reward: { pack: "pack1" },   // a first win's booster pack (opened free)
+    // A WIN'S EGG (the owner, 2026-12-13: "Followers, under 3", "All Carriers"; circuitEggWon below): given while you own fewer than `under` followers; its class your choice of `classes`; `line` a
+    // Carrier's words with its box when the tutorial has none for it (the agent's, PROVISIONAL)
+    egg: { under: 3, classes: ["brawler", "sniper", "camper"], line: "One of my eggs is yours. Pick its class." },
     base: null,             // its forms' base stats: the catalog's and the balance page's when present (js/showcase.js SHOWCASE.base)
 };
-const _ci = { robots: [], placed: false, active: null, prompt: null, el: null };
+const _ci = { robots: [], placed: false, active: null, prompt: null, el: null, egg: null, hops: [] };
 function circuitOn() { return typeof HEX_FLOOR_ON !== "undefined" && !!HEX_FLOOR_ON && typeof facilityPlay !== "undefined" && !!facilityPlay; }
 function circuitRobots() { return _ci.robots; }
 function circuitActive() { return !!_ci.active; }   // (a challenge under way: its forms popping out or its battle on)
@@ -72,6 +90,41 @@ function circuitRival(formId, level, at) {
     if (at) { f.x = f.targetX = at[0]; f.y = f.targetY = at[1]; } f._fpPath = null;
     return f;
 }
+// AN EGG OF THE ROBOTS' SIDE (the owner, 2026-12-06: "the carriers [...] have only egg followers"; FACILITY-CIRCUIT.md §0, "The Carriers give you followers"): the first form of `formId`'s element and
+// class, unevolved, at `level` (the Circuit's tutorial: your first follower's, "Match your follower"), made as a form is (on the red side, in none of your lists); it remembers the form it grows into
+// (circuitEggOf: a robot that evolves it mid-fight, js/circuitcards.js). Null when the form is not one the game has.
+function circuitRivalEgg(formId, level, at) {
+    const d = typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[formId] : null; if (!d || d.legacy || !d.role || typeof spawnFollowerAtCrystal !== "function") return null;
+    const f = spawnFollowerAtCrystal(d.element, d.role, true); if (!f) return null;
+    f.team = "red"; f.isRival = true; f.role = d.role; f.evolved = null; f.circuitEggOf = d.id; delete f._evoOnLevelUp; f.post = null; f.stance = "hold"; f.returningToCrystal = false;
+    f.level = Math.max(1, Math.round(level || 1)); if (typeof xpForLevel === "function") f.xp = xpForLevel(f.level);
+    if (typeof _applyFollowerLevel === "function") _applyFollowerLevel(f, true); f.health = f.maxHealth; f.ultimateCharge = 0;
+    if (at) { f.x = f.targetX = at[0]; f.y = f.targetY = at[1]; } f._fpPath = null;
+    return f;
+}
+// A ROBOT EVOLVES ITS EGG (the owner, 2026-12-06: "It spends an energy card"; the card is paid by js/circuitcards.js circuitCardsPlan): it takes its form as circuitRival makes one (the forms' base,
+// its energy slots full), keeping the share of its health it had (the agent's, PROVISIONAL: evolving out of a battle heals yours in full, js/evolution.js evoApply); the molt, EVOLVED over its head.
+// True when it did.
+function circuitRivalEvolve(f, formId) {
+    const d = typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[formId || (f && f.circuitEggOf)] : null; if (!f || !f.isRival || f.evolved || f.dead || !d) return false;
+    const frac = f.maxHealth > 0 ? Math.max(0, Math.min(1, f.health / f.maxHealth)) : 1;
+    f.evolved = d.id; f.role = d.role; f.element = d.element; f._moltAt = typeof frame !== "undefined" ? frame : 0; f._sigCd = 90;
+    const base = CIRCUIT.base || (typeof SHOWCASE !== "undefined" && SHOWCASE.base) || null; if (base) f.base = Object.assign({}, base);
+    if (typeof energyEvolved === "function") energyEvolved(f); if (typeof energyFill === "function") energyFill(f);
+    if (typeof _applyFollowerLevel === "function") _applyFollowerLevel(f, true); f.health = Math.max(1, Math.round(f.maxHealth * frac));
+    if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: f.x, y: f.y, text: "◆ EVOLVED · " + d.name, color: circuitColour(d.element), life: 150, vy: -0.05, size: 14 });
+    if (typeof elementEffects !== "undefined") { elementEffects.push({ type: "ring", x: f.x, y: f.y, radius: 1.3, color: circuitColour(d.element), life: 40 }); elementEffects.push({ type: "impact", x: f.x, y: f.y, color: circuitColour(d.element), radius: 1, life: 26 }); }
+    if (typeof shake !== "undefined") shake = Math.max(shake || 0, 4);
+    return true;
+}
+// WHAT IT SENDS OUT THIS TIME: its own forms, or what the Circuit's tutorial asks of it (js/circuittutorial.js circuitTutorialLineup: eggs, so many, at your first follower's level, one to evolve
+// mid-fight). { forms, eggs, level, evolve } — evolve: { round, at } or null
+function circuitLineup(r) {
+    const T = r && typeof circuitTutorialLineup === "function" ? circuitTutorialLineup(r) : null;
+    if (T && T.forms && T.forms.length) return { forms: T.forms.slice(), eggs: !!T.eggs, level: T.level || r.def.level, evolve: T.evolve || null, tut: true };
+    return { forms: r.def.forms.slice(), eggs: false, level: r.def.level, evolve: null, tut: false };
+}
+function circuitActiveLineup(id) { const A = _ci.active; return A && A.r && (!id || A.r.id === id) ? A.lineup || null : null; }
 
 // ── R2 · THE ROBOTS ON THE HEXAGON FLOOR ──
 // each robot on the open tile nearest its draft spot with room round it (no prop within CIRCUIT.room), on a hex's middle; facing back towards your start
@@ -91,22 +144,35 @@ function _ciZone(id) {
     return null;
 }
 function _ciIn(Z, x, y) { let inside = false; for (let i = 0, j = Z.length - 1; i < Z.length; j = i++) { const a = Z[i], b = Z[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside; } return inside; }
-function _ciCells(Z) { const out = []; if (typeof _fp !== "undefined" && _fp && _fp.cellsP) for (const c of _fp.cellsP.values()) if (_ciIn(Z, c[0], c[1])) out.push(c); return out; }   // (every walkable cell of the area: the floor's own, not the followers' hangout)
+// A ROBOT THAT KEEPS TO A ROOM (Brak: `room`): its area is the room's own cells, kept as a list with the room's id (`Z.room`) and drawn round as a box for the test of a point in it
+function _ciRoomZone(id) {
+    const cs = typeof partyRoomCells === "function" ? partyRoomCells(id) : []; if (!cs.length) return null;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const c of cs) { x0 = Math.min(x0, c[0]); y0 = Math.min(y0, c[1]); x1 = Math.max(x1, c[0]); y1 = Math.max(y1, c[1]); }
+    const Z = [[x0 - 0.5, y0 - 0.5], [x1 + 0.5, y0 - 0.5], [x1 + 0.5, y1 + 0.5], [x0 - 0.5, y1 + 0.5]]; Z.room = id; return Z;
+}
+function _ciNearSpot(R) { if (!R || !R.near || typeof GROUND_CACHES === "undefined") return null; const s = GROUND_CACHES.spots.find(q => q.id === R.near); return s ? s.at : null; }
+function _ciOffSpot(c) { if (typeof GROUND_CACHES === "undefined") return true; return !GROUND_CACHES.spots.some(s => Math.hypot(s.at[0] - c[0], s.at[1] - c[1]) < 2.5); }   // (never on or by a buried spot: a tap there digs)
+function _ciCells(Z) { if (Z && Z.room) return (typeof partyRoomCells === "function" ? partyRoomCells(Z.room) : []).filter(_ciOffSpot); const out = []; if (typeof _fp !== "undefined" && _fp && _fp.cellsP) for (const c of _fp.cellsP.values()) if (_ciIn(Z, c[0], c[1])) out.push(c); return out; }   // (every walkable cell of the area: the floor's own, not the followers' hangout)
 function _ciPick(r, n) { let h = 0; for (let i = 0; i < r.id.length; i++) h = (h * 31 + r.id.charCodeAt(i)) | 0; r.picks = (r.picks || 0) + 1; return Math.abs((h ^ (r.picks * 2654435761)) | 0) % n; }   // (no dice of its own: a robot's next pick from its id and how many it has made)
 function _ciClear(x, y) { return !(typeof _fp !== "undefined" && _fp && _fp.portals && _fp.portals.some(p => Math.hypot(p.x - x, p.y - y) < 4.5)); }   // (not by a stairwell: a battle there would put you on the stairs, and down you go)
 function _ciSettle(Z) { if (!Z) return CIRCUIT.room; if (Z._settle) return Z._settle; Z._settle = _ciCells(Z).some(c => _ciClear(c[0], c[1]) && _ciOpen(c[0], c[1], CIRCUIT.fightRoom)) ? CIRCUIT.fightRoom : CIRCUIT.room; return Z._settle; }   // (the room it keeps round the spots it settles on: a battle's where its area has such spots (the Server Room), else a little (the Experiment Lab's bay: NOT IN HERE))
+// THE HEALING BAY IS NOT A ROBOT'S (the owner, 2026-12-12, of the bay moved into the Experiment Lab where the Ice Carrier strolls: keep the Carriers, and any robot, from stopping or standing on the
+// bay's seven hexes; js/npc.js healBays): no spot a robot settles on, strolls to, steps back to in a battle or is placed on is one of them, and a robot crossing one never pauses on it (it walks on)
+function _ciBayKeys() { if (typeof healBays !== "function" || typeof cardHexKey !== "function") return new Set(); const B = healBays(); if (B._ciKeys) return B._ciKeys; const out = new Set(); Object.defineProperty(B, "_ciKeys", { value: out, enumerable: false, writable: true }); for (const b of B) { out.add(cardHexKey(b.x, b.y)); for (const o of (typeof HEAL_BAY !== "undefined" ? HEAL_BAY.ring : [])) out.add(cardHexKey(b.x + o[0], b.y + o[1])); } return out; }
+function circuitOnBay(x, y) { if (typeof healBayAt === "function" && healBayAt(x, y)) return true; const K = _ciBayKeys(); return K.size > 0 && K.has(cardHexKey(x, y)); }
 function _ciMid(Z) { let x = 0, y = 0; for (const q of Z) { x += q[0]; y += q[1]; } return [x / Z.length, y / Z.length]; }
 function circuitPlace(F) {
     _ci.robots = []; _ci.active = null; _ci.placed = false; if (!circuitOn() || !_fp || !_fp.cellsP || typeof partyRoomCells !== "function") return 0;
     const cs = partyRoomCells("lab_hallway"); if (!cs.length) return 0;
     const s = (typeof hexFloorHallSpot === "function" && hexFloorHallSpot()) || [player.x, player.y], taken = [];   // (from the Main Hallway's middle, where the hexagon floor starts you: the Circuit's tutorial starts you by the Crystal)
     for (const R of CIRCUIT.robots) {
-        const Z = _ciZone(R.area), zc = Z ? _ciMid(Z) : null;
+        const Z = R.room ? _ciRoomZone(R.room) : _ciZone(R.area), zc = Z ? (_ciNearSpot(R) || _ciMid(Z)) : null;
         const L = Math.hypot(R.toward[0], R.toward[1]) || 1, ox = s[0] + R.toward[0] / L * R.dist, oy = s[1] + R.toward[1] / L * R.dist, wx = zc ? zc[0] : ox, wy = zc ? zc[1] : oy;
         let fight = null, fd = Infinity; for (const c of cs) { const d = Math.hypot(c[0] - ox, c[1] - oy); if (d < fd && _ciOpen(c[0], c[1])) { fd = d; fight = c; } }   // (its FIGHT SPOT: its old place in the Main Hallway, where its battles are laid out well: NOT IN HERE leads there)
         if (fight && typeof cardHex === "function") fight = cardHex(fight[0], fight[1]);
+        if (R.room) fight = null;   // (a robot of a room downstairs leads nobody upstairs: its battles are on THE BATTLE STAGE, or where it stands)
         let best = null, bd = Infinity;
-        for (const c of (Z ? _ciCells(Z).filter(c => _ciClear(c[0], c[1]) && _ciOpen(c[0], c[1], _ciSettle(Z))) : cs)) { const d = Math.hypot(c[0] - wx, c[1] - wy); if (d >= bd || taken.some(t => Math.hypot(t[0] - c[0], t[1] - c[1]) < 4)) continue; if (!_ciOpen(c[0], c[1])) continue; bd = d; best = c; }
+        for (const c of (Z ? _ciCells(Z).filter(c => _ciClear(c[0], c[1]) && _ciOpen(c[0], c[1], _ciSettle(Z))) : cs)) { if (circuitOnBay(c[0], c[1]) || (typeof cardHex === "function" && circuitOnBay(...cardHex(c[0], c[1])))) continue; const d = Math.hypot(c[0] - wx, c[1] - wy); if (d >= bd || taken.some(t => Math.hypot(t[0] - c[0], t[1] - c[1]) < 4)) continue; if (!_ciOpen(c[0], c[1])) continue; bd = d; best = c; }
         if (!best) continue;
         const h = typeof cardHex === "function" ? cardHex(best[0], best[1]) : best; taken.push(h);
         _ci.robots.push({ id: R.id, def: R, x: h[0], y: h[1], homeX: h[0], homeY: h[1], dir: Math.atan2(s[1] - h[1], s[0] - h[0]), homeDir: Math.atan2(s[1] - h[1], s[0] - h[0]), goal: null, zone: Z, fight, walk: null, rest: _ciF() + 120 + _ci.robots.length * 90, full: R.forms.length, beaten: false, wins: 0, forms: [], col: circuitColour(R.style) });
@@ -138,12 +204,13 @@ function _ciFightSpot(r) {   // the way to its fight spot (its old place in the 
 function circuitChallenge(id, led) {
     const r = _ci.robots.find(q => q.id === id); if (!r || _ci.active || !circuitOn() || r.lead) return false;
     if (!led && Math.hypot(player.x - r.x, player.y - r.y) > CIRCUIT.reach) { _ciSay(r, "COME CLOSER TO CHALLENGE IT"); return false; }
-    if (!led && r.zone && _ciSettle(r.zone) < CIRCUIT.fightRoom) { const way = _ciFightSpot(r); if (way) { circuitPrompt(null); r.walk = { pts: way, i: 0 }; r.lead = true; _ciSay(r, "NOT IN HERE! FOLLOW ME"); return true; } }   // (NOT IN HERE: it leads the way out, the battle at the end of it: circuitTick)
+    if (!led && r.zone && !(typeof battleStageReady === "function" && battleStageReady()) && _ciSettle(r.zone) < CIRCUIT.fightRoom) {   /* (not with THE BATTLE STAGE: the battle has its own field, so no robot leads you out first; the owner, 2026-12-12: "Drop it") */ const way = _ciFightSpot(r); if (way) { circuitPrompt(null); r.walk = { pts: way, i: 0 }; r.lead = true; _ciSay(r, "NOT IN HERE! FOLLOW ME"); return true; } }   // (NOT IN HERE: it leads the way out, the battle at the end of it: circuitTick)
     circuitPrompt(null); r.walk = null;   /* (it stops strolling for the challenge) */
-    const ux = Math.cos(r.dir), uy = Math.sin(r.dir), px = -uy, py = ux, n = r.def.forms.length, spots = [];
+    const lineup = circuitLineup(r);
+    const ux = Math.cos(r.dir), uy = Math.sin(r.dir), px = -uy, py = ux, n = lineup.forms.length, spots = [];
     for (let i = 0; i < n; i++) { const off = (i - (n - 1) / 2) * 1.1, x = r.x + ux * CIRCUIT.popOut + px * off, y = r.y + uy * CIRCUIT.popOut + py * off, h = typeof cardHexStand === "function" ? cardHexStand(x, y, 1.2) : null; spots.push(h || [x, y]); }
-    _ci.active = { r, t0: _ciF(), spots, made: 0, battle: false, n };
-    _ciSay(r, r.def.name + " · " + n + (n === 1 ? " FORM" : " FORMS")); _ciTalk(r, "challenge");
+    _ci.active = { r, t0: _ciF(), spots, made: 0, battle: false, n, lineup };
+    _ciSay(r, r.def.name + " · " + n + (lineup.eggs ? (n === 1 ? " EGG" : " EGGS") : (n === 1 ? " FORM" : " FORMS"))); _ciTalk(r, "challenge");
     return true;
 }
 // THE ROBOT TALKS (js/dialogue.js): its line for a moment (hello, challenge, lose, win), once a moment until something else happens; its picture and its style's colour in the box
@@ -151,9 +218,9 @@ function circuitSpeaker(r) { return { isRobot: true, name: r.def.name, col: r.co
 function _ciTalk(r, moment) { const L = CIRCUIT.lines && CIRCUIT.lines[r.id], t = L && L[moment]; if (!t || typeof dialogueSay !== "function") return false; dialogueSay(circuitSpeaker(r), t, { key: "circuit:" + r.id + ":" + moment + ":" + (r.wins || 0) + ":" + (r.losses || 0), group: "circuit:" + r.id, now: moment !== "hello" }); return true; }
 function _ciSay(r, text) { if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y, text, color: r.col, size: 14, life: 90, vy: -0.03 }); }
 function _ciPop(A) {
-    const r = A.r, i = A.made, f = circuitRival(r.def.forms[i], r.def.level, A.spots[i]); A.made++;
+    const r = A.r, i = A.made, U = A.lineup || circuitLineup(r), f = (U.eggs ? circuitRivalEgg : circuitRival)(U.forms[i], U.level, A.spots[i]); A.made++;
     if (!f) return null;
-    f.circuitRobot = r.id; f.provoked = true; f.dirX = Math.cos(r.dir); f.dirY = Math.sin(r.dir); r.forms.push(f); r.full = Math.max(0, r.def.forms.length - A.made);
+    f.circuitRobot = r.id; f.provoked = true; f.dirX = Math.cos(r.dir); f.dirY = Math.sin(r.dir); r.forms.push(f); r.full = Math.max(0, A.n - A.made);
     if (typeof elementEffects !== "undefined") { elementEffects.push({ type: "ring", x: f.x, y: f.y, radius: 0.9, color: r.col, life: 26 }); elementEffects.push({ type: "impact", x: f.x, y: f.y, color: r.col, radius: 0.7, life: 18 }); }
     return f;
 }
@@ -169,6 +236,7 @@ function circuitTick() {
     if (!_ci.placed && _fp && _fp.F) circuitPlace(_fp.F);
     for (const q of _ci.robots) { _ciStroll(q); _ciGlide(q); }
     if (!_ci.active) for (const q of _ci.robots) { const near = Math.hypot(player.x - q.x, player.y - q.y) <= CIRCUIT.reach; if (near && !q.greeted) { q.greeted = true; _ciTalk(q, "hello"); } }   // (walked up to: its hello, once a visit)
+    _ciEggTick();   // (A WIN'S EGG: its box near the Carrier, its hop to you)
     const A = _ci.active; if (!A) return;
     const r = A.r, f0 = _ciF();
     if (!A.battle) {   // the forms popping out, then the battle
@@ -180,17 +248,23 @@ function circuitTick() {
         }
         return;
     }
-    if (!A.behind && typeof _cb !== "undefined" && _cb.lay && _cb.slots) { A.behind = true; r.goal = _ciBehind(r); }   // (the battle laid out: it steps back behind its forms)
+    if (!A.behind && typeof _cb !== "undefined" && _cb.lay && _cb.slots) { A.behind = true; r.goal = _ciBehind(r);   // (the battle laid out: it steps back behind its forms)
+        if (r.goal && typeof battleStageOn === "function" && battleStageOn()) { r._stageBack = { x: r.x, y: r.y, dir: r.dir }; r.x = r.goal.x; r.y = r.goal.y; r.dir = r.goal.dir; }   // (on THE BATTLE STAGE it is put there in the cut, behind its forms off the field, and back where it stood after: circuitStageBack)
+    }
     const up = r.forms.filter(f => !f.dead && f.health > 0), on = typeof cardBattleActive === "function" && cardBattleActive();
     if (!up.length) {   // WON: every form of it down
         const first = !r.beaten; r.beaten = true; r.wins++; r.forms = []; r.full = 0; _ci.active = null; r.goal = null;
         _ciSay(r, first ? r.def.name + " BEATEN" : "BEATEN AGAIN"); _ciTalk(r, "lose");
-        if (first) circuitReward(r);
+        const prizeEgg = circuitEggPrize(r); if (first) circuitReward(r);   // (a robot's own prize egg first, while one is owed: a GROUND egg makes GROUND's ward one a robot can give, js/config.js elementCardsFound)
+        const tut = typeof circuitTutorialRobotLost === "function" && circuitTutorialRobotLost(r, A.lineup || null);   // (THE CIRCUIT'S TUTORIAL: a Carrier beaten in its match gives you one of its eggs, js/circuittutorial.js)
+        if (!tut && !prizeEgg) circuitEggWon(r, A.lineup || null);   // (outside it: one of its eggs while you have fewer than three followers, the owner, 2026-12-13; not on a win that gave its prize egg)
         return;
     }
     if (!on && f0 - A.started > 30) { const beat = typeof partyMembers === "function" && !partyMembers().some(f => f && !f.dead && f.health > 0) || (typeof player !== "undefined" && player && player.dead);   // (your squad all down: it won; else you ran)
         _ciRecall(r); _ci.active = null; r.goal = null; _ciSay(r, "ITS FORMS GO BACK IN"); if (beat) { r.losses = (r.losses || 0) + 1; _ciTalk(r, "win"); } }   // LOST or RUN: nothing lost
 }
+// THE BATTLE STAGE (js/battlestage.js battleStageLeave): each robot put on the stage for its battle back where it stood (it walks home from there as after any battle)
+function circuitStageBack() { for (const r of _ci.robots) if (r._stageBack) { r.x = r._stageBack.x; r.y = r._stageBack.y; r.dir = r._stageBack.dir; r._stageBack = null; if (r.goal && typeof battleStageIn === "function" && battleStageIn(r.goal.x, r.goal.y)) r.goal = null; } }
 // IN THE BATTLE IT STANDS BACK (the owner, 2026-12-04: "move the robot back behind the fire brawler"): once the battle has laid its fighters out on the squares, the robot walks to a free
 // square behind its own forms, on the line's far side from yours, facing the fight; when the battle is over it walks home and turns back. (The robot has no health and takes no part: it commands.)
 function _ciBehind(r) {
@@ -201,6 +275,7 @@ function _ciBehind(r) {
         const x = L.mx + ux * (far + back) + px * side, y = L.my + uy * (far + back) + py * side, h = typeof cardHex === "function" ? cardHex(x, y) : [x, y];
         if (taken.has(typeof cardHexKey === "function" ? cardHexKey(h[0], h[1]) : h[0] + "," + h[1])) continue;
         if (typeof facilityStandOk === "function" && !facilityStandOk(h[0], h[1])) continue;
+        if (circuitOnBay(h[0], h[1])) continue;   // (not on THE HEALING BAY)
         return { x: h[0], y: h[1], dir: Math.atan2(-uy, -ux) };
     }
     return null;
@@ -209,9 +284,10 @@ function _ciBehind(r) {
 function _ciStroll(r) {
     const S = CIRCUIT.stroll, f0 = _ciF();
     if (!r.zone || r.goal || _ci.active || r.walk || r.lead || f0 < r.rest) return;
+    if (_ciHeld(r)) return;   // (its egg waits for you: it stays)
     if (typeof player !== "undefined" && player && Math.hypot(player.x - r.x, player.y - r.y) <= S.stopNear) return;   // (you are near: it stays for you)
     const cs = _ciCells(r.zone);
-    const ok = cs.filter(c => { const d = Math.hypot(c[0] - r.x, c[1] - r.y); return d >= S.near && d <= S.far && _ciClear(c[0], c[1]) && _ciOpen(c[0], c[1], _ciSettle(r.zone)) && (typeof facilitySolidAt !== "function" || !facilitySolidAt(c[0], c[1], _fp.F)) && !_ci.robots.some(q => q !== r && Math.hypot(q.homeX - c[0], q.homeY - c[1]) < 3); });
+    const ok = cs.filter(c => { const d = Math.hypot(c[0] - r.x, c[1] - r.y); return d >= S.near && d <= S.far && _ciClear(c[0], c[1]) && _ciOpen(c[0], c[1], _ciSettle(r.zone)) && (typeof facilitySolidAt !== "function" || !facilitySolidAt(c[0], c[1], _fp.F)) && !_ci.robots.some(q => q !== r && Math.hypot(q.homeX - c[0], q.homeY - c[1]) < 3) && !circuitOnBay(c[0], c[1]) && !(typeof cardHex === "function" && circuitOnBay(...cardHex(c[0], c[1]))); });   // (never THE HEALING BAY)
     r.rest = f0 + S.waitMin + _ciPick(r, S.waitMax - S.waitMin);
     if (!ok.length) return;
     const c = ok[_ciPick(r, ok.length)], h = typeof cardHex === "function" ? cardHex(c[0], c[1]) : c;
@@ -220,11 +296,12 @@ function _ciStroll(r) {
     r.walk = { pts: way, i: 0 };
 }
 function _ciGlide(r) {
+    if (!_ci.active && _ciHeld(r) && !circuitOnBay(r.x, r.y)) { r.walk = null; r.goal = null; if (typeof player !== "undefined" && player) r.dir = Math.atan2(player.y - r.y, player.x - r.x); return; }   // (THE CIRCUIT'S TUTORIAL: a Carrier whose egg waits for you stays where it is, so you can come back to it)
     if (r.walk && !r.goal) {   // STROLLING: along its waypoints; it stops while you are near; at the end the spot is its own (its home, where a battle sends it back). LEADING the way out: on, faster, and the challenge at the end
         if (r.lead) { const p = r.walk.pts[r.walk.i], dx = p[0] - r.x, dy = p[1] - r.y, d = Math.hypot(dx, dy), step = CIRCUIT.leadPace;
             if (d <= step) { r.x = p[0]; r.y = p[1]; if (++r.walk.i >= r.walk.pts.length) { r.walk = null; r.lead = false; if (typeof player !== "undefined" && player) r.dir = Math.atan2(player.y - r.y, player.x - r.x); circuitChallenge(r.id, true); } return; }
             r.x += dx / d * step; r.y += dy / d * step; r.dir = Math.atan2(dy, dx); return; }
-        if (_ci.active || (typeof player !== "undefined" && player && Math.hypot(player.x - r.x, player.y - r.y) <= CIRCUIT.stroll.stopNear)) { if (typeof player !== "undefined" && player) r.dir = Math.atan2(player.y - r.y, player.x - r.x); if (_ci.active) r.walk = null; return; }
+        if (!circuitOnBay(r.x, r.y) && (_ci.active || (typeof player !== "undefined" && player && Math.hypot(player.x - r.x, player.y - r.y) <= CIRCUIT.stroll.stopNear))) {   /* (crossing THE HEALING BAY it walks on, never pausing there) */ if (typeof player !== "undefined" && player) r.dir = Math.atan2(player.y - r.y, player.x - r.x); if (_ci.active) r.walk = null; return; }
         const p = r.walk.pts[r.walk.i], dx = p[0] - r.x, dy = p[1] - r.y, d = Math.hypot(dx, dy), step = CIRCUIT.stroll.pace;
         if (d <= step) { r.x = p[0]; r.y = p[1]; if (++r.walk.i >= r.walk.pts.length) { r.walk = null; r.homeX = r.x; r.homeY = r.y; r.homeDir = r.dir; r.rest = _ciF() + CIRCUIT.stroll.waitMin + _ciPick(r, CIRCUIT.stroll.waitMax - CIRCUIT.stroll.waitMin); } return; }
         r.x += dx / d * step; r.y += dy / d * step; r.dir = Math.atan2(dy, dx); return;
@@ -240,8 +317,105 @@ function circuitReward(r) {
     const ids = equipPackOpen(undefined, pack, true); let shown = false;
     if (ids && typeof cardsRevealFound === "function") try { shown = cardsRevealFound(); } catch (e) { shown = false; }
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y, text: shown ? "A BOOSTER PACK!" : "A BOOSTER PACK", color: "#d9b8ff", life: 110, vy: -0.03 });
+    circuitWardPrize(r);
     return !!ids;
 }
+// ITS EGG (Brak's, GROUND's stage 5; the owner, 2026-12-13: "GROUND: beat its robot"): an egg of its prize's element joins your squad beside you, once a save (js/config.js elementsHad: the
+// save's record that the game has given it); the element's cards are found in the save from then on. The egg's class is the game's draw, as every egg's. The egg made, or null
+function circuitEggPrize(r) {
+    const P = r && r.def && r.def.prize, el = P && P.egg; if (!el || typeof spawnFollowerAtCrystal !== "function") return null;
+    if (typeof elementsHad !== "undefined" && elementsHad.has(el)) return null;
+    const e = spawnFollowerAtCrystal(el); if (!e) return null;
+    if (typeof elementHadAdd === "function") elementHadAdd(el);
+    if (typeof player !== "undefined" && player) { const h = typeof cardHexStand === "function" ? cardHexStand(player.x + 1, player.y, 1.2) : null; e.x = h ? h[0] : player.x + 1; e.y = h ? h[1] : player.y; }   // (beside you, not at the Crystal upstairs)
+    if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y + 1.2, text: "A " + (typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " EGG JOINS YOUR SQUAD!", color: circuitColour(el), life: 150, vy: -0.03 });
+    return e;
+}
+// AND ITS ELEMENT'S WARD (build 2026-11-17ju; the owner, 2026-12-11, of the resistance cards' source: "Both", the packs and the challenger of that element; docs/WARD-CARDS.md): kept for good at once
+// (js/cards.js equipGrant, as a card bought), said over the robot. The id of the ward given, or null (a style with no ward, or a ward of an element not in the game yet)
+function circuitWardPrize(r) {
+    const id = r && r.def ? "ward_" + r.def.style : null, c = id && typeof equipCard === "function" ? equipCard(id) : null;
+    if (!c || (typeof equipWardReady === "function" && !equipWardReady(c)) || typeof equipGrant !== "function") return null;
+    equipGrant(id);
+    if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y + 0.6, text: "AND " + c.name + "!", color: circuitColour(r.def.style), life: 130, vy: -0.03 });
+    return id;
+}
+// ── THE CARRIERS REWARD FOLLOWERS (the owner, 2026-12-13: "It looks good, the carriers need to reward followers"; asked: "Followers, under 3", "All Carriers", "Your squad's average";
+// FACILITY-CIRCUIT.md §0 and §4) ──
+// Beaten outside the Circuit's tutorial while you have fewer than CIRCUIT.egg.under followers, any Carrier gives you one of its eggs: your choice of class (the tutorial's box: BRAWLER, MAGE,
+// TECHNICIAN), an egg of its element, unevolved, at your followers' average level, rounded. With that many or more, no egg: the win pays as before (the first win's pack and ward stay as they are).
+// It waits where it stands while the egg waits (never on the healing bay: _ciHeld); its box closes when you walk away and comes back when you return; the egg waiting is saved (circuitEggSave).
+// Inside the tutorial its own eggs come after battles 1 and 2 (js/circuittutorial.js): while it runs, none here.
+// THE AGENT'S, PROVISIONAL: what counts as a follower (every one you own: the roster, the fallen waiting to come back among them; not only the squad); the rounding (half up: Math.round); none while
+// the tutorial runs, whichever Carrier is beaten; the average taken when the box is shown and the egg made; with no follower at all, the Carrier's own level; the line in its box (a Carrier's
+// approved tutorial line, CIRCUIT_TUTORIAL.lines.gift, else CIRCUIT.egg.line); one egg waiting at a time (a second Carrier beaten meanwhile gives none); the quest box's words.
+// every follower you own (the roster as the save keeps it, js/facilitysave.js followerRosterSnapshot): its level
+function circuitRosterLevels() {
+    const out = [], live = typeof followers !== "undefined" ? followers : [], mine = a => a && !a.dead && !a.sacrificed && a.isFollower && a.team === "green" && !a.isRival && !a._ctShow;
+    for (const a of live) if (mine(a)) out.push(a.level || 1);
+    if (typeof actors !== "undefined") for (const a of actors) if (mine(a) && a.returningToCrystal && live.indexOf(a) < 0) out.push(a.level || 1);
+    if (typeof respawnQueue !== "undefined") for (const e of respawnQueue) if (e && !e.sacrificed) out.push(e.level || 1);
+    return out;
+}
+function circuitEggLevel(r) { const L = circuitRosterLevels(); if (!L.length) return Math.max(1, (r && r.def && r.def.level) || 1); return Math.max(1, Math.round(L.reduce((s, v) => s + v, 0) / L.length)); }
+// would a win over `r` give an egg now? (U: the lineup it sends out; one the tutorial asked for gives the tutorial's egg, not this)
+function circuitEggDue(r, U) {
+    if (!r || !r.def || !circuitOn() || (U && U.tut) || _ci.egg) return false;
+    if (typeof circuitTutorialOn === "function" && circuitTutorialOn()) return false;
+    return circuitRosterLevels().length < CIRCUIT.egg.under;
+}
+function circuitEggPending() { return _ci.egg ? _ci.egg.robot : null; }
+function _ciEggRobot() { return _ci.egg ? _ci.robots.find(q => q.id === _ci.egg.robot) || null : null; }
+// a robot waits where it is: its egg waits for you (here, or in the tutorial)
+function _ciHeld(r) { return !!r && ((_ci.egg && _ci.egg.robot === r.id) || (typeof circuitTutorialHoldsRobot === "function" && circuitTutorialHoldsRobot(r))); }
+// a win (circuitTick): the egg offered when it is due. True when it was
+function circuitEggWon(r, U) { if (!circuitEggDue(r, U)) return false; _ci.egg = { robot: r.id, away: undefined }; if (typeof facilitySaveWrite === "function") facilitySaveWrite(); return true; }
+function _ciEggLine() {
+    const r = _ciEggRobot(); if (!r || typeof dialogueSay !== "function") return;
+    const el = r.def.style, lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(), lv = circuitEggLevel(r), G = typeof CIRCUIT_TUTORIAL !== "undefined" && CIRCUIT_TUTORIAL.lines && CIRCUIT_TUTORIAL.lines.gift;
+    dialogueSay(circuitSpeaker(r), (G && G[r.id]) || CIRCUIT.egg.line, { key: "circuit:egg:" + r.id, group: "circuit:egg", hold: true,
+        choices: CIRCUIT.egg.classes.map(role => ({ label: typeof roleLabel === "function" ? roleLabel(role) : role, sub: "◆ " + lab + " EGG · LV " + lv, col: r.col, fn: () => circuitEggChoose(role) })) });
+}
+// THE EGG CHOSEN: made as the tutorial's is (js/helpers.js spawnFollowerAtCrystal, of the Carrier's element and your class), levelled to your followers' average; it hops from the Carrier to you
+function circuitEggChoose(role) {
+    const r = _ciEggRobot(); if (!r || CIRCUIT.egg.classes.indexOf(role) < 0 || typeof spawnFollowerAtCrystal !== "function") return null;
+    const el = r.def.style, lv = circuitEggLevel(r), a = spawnFollowerAtCrystal(el, role); if (!a) return null;
+    a.level = lv; if (typeof xpForLevel === "function") a.xp = xpForLevel(lv); if (typeof _applyFollowerLevel === "function") _applyFollowerLevel(a, true); a.health = a.maxHealth;
+    a.x = a.targetX = r.x; a.y = a.targetY = r.y; a._fpPath = null; a.stance = "follow";
+    if (typeof _ctFly === "function" && typeof player !== "undefined" && player) {
+        const C = CIRCUIT_TUTORIAL, dx = player.x - r.x, dy = player.y - r.y, d = Math.hypot(dx, dy), land = d > 1e-6 && typeof _ctStand === "function" ? _ctStand(player.x - dx / d * C.near, player.y - dy / d * C.near) : [r.x, r.y];
+        a._ctHop = true; _ci.hops = (_ci.hops || []).concat([a]); _ctFly(a, land[0], land[1], C.hop + 10, C.peak * 1.4);   // (js/npc.js moves it by its hop alone: circuitTutorialHolds)
+    }
+    if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y, text: "◆ " + (typeof energyLabel === "function" ? energyLabel(el) : el) + " " + (typeof roleLabel === "function" ? roleLabel(role) : role) + " EGG · LV " + lv, color: r.col, size: 14, life: 120, vy: -0.03 });
+    if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: r.x, y: r.y, radius: 0.9, color: r.col, life: 30 });
+    _ci.egg = null; if (typeof dialogueDismiss === "function") dialogueDismiss("circuit:egg");
+    if (typeof facilitySaveWrite === "function") facilitySaveWrite();
+    return a;
+}
+// each frame (circuitTick): the eggs on their hop land; the box closes when you walk away from the Carrier and comes back when you return (the tutorial's distances: CIRCUIT_TUTORIAL.talk)
+function _ciEggTick() {
+    if (_ci.hops && _ci.hops.length) for (const a of _ci.hops.slice()) { if (a._flight && typeof _ctStep === "function") _ctStep(a); if (!a._flight || a.dead) { delete a._ctHop; _ci.hops.splice(_ci.hops.indexOf(a), 1); } }
+    const E = _ci.egg; if (!E) return;
+    const r = _ciEggRobot(); if (!r) { _ci.egg = null; return; }
+    if (_ci.active || (typeof cardBattleActive === "function" && cardBattleActive()) || typeof player === "undefined" || !player) return;
+    const T = typeof CIRCUIT_TUTORIAL !== "undefined" ? CIRCUIT_TUTORIAL : { talk: 7, talkBack: 0.6 }, d = Math.hypot(player.x - r.x, player.y - r.y), away = d > (E.away ? T.talk - T.talkBack : T.talk);
+    if (away !== E.away) { E.away = away; if (away) { if (typeof dialogueDismiss === "function") dialogueDismiss("circuit:egg"); } else _ciEggLine(); }
+}
+// THE QUEST BOX (js/tutorial.js objectiveCurrent, after the tutorial's): the egg waiting
+function circuitEggObjective() {
+    const r = _ciEggRobot(); if (!r) return null;
+    const lab = typeof energyLabel === "function" ? energyLabel(r.def.style) : String(r.def.style).toUpperCase();
+    if (_ci.egg.away !== false) return { key: "ci:egg:" + r.id + ":talk", title: "THE CIRCUIT · AN EGG FOR YOU", body: "GO TALK TO THE " + r.def.name + ": IT HAS AN EGG FOR YOU.", hint: "IT WAITS WHERE YOU BEAT IT.", col: r.col };
+    return { key: "ci:egg:" + r.id, title: "THE CIRCUIT · AN EGG FOR YOU", body: "CHOOSE YOUR " + lab + " EGG'S CLASS.", hint: "TAP BRAWLER, MAGE OR TECHNICIAN.", col: r.col };
+}
+// THE SAVE (js/facilitysave.js `cegg`): the Carrier whose egg waits; put back after the robots are placed (js/facilityplay.js). A Carrier the game no longer has: nothing waits
+function circuitEggSave() { return _ci.egg ? { robot: _ci.egg.robot } : undefined; }
+function circuitEggApply(d) {
+    _ci.egg = null; if (!d || typeof d !== "object" || typeof d.robot !== "string") return false;
+    if (!_ci.robots.some(q => q.id === d.robot)) return false;
+    _ci.egg = { robot: d.robot, away: undefined }; return true;
+}
+
 // ── R3 · A ROBOT'S FORM FIGHTS BACK (the owner, 2026-12-04: "Real forms, properly"; "Next step") ──
 // Its turn in a card battle is an enemy's turn (js/cardbattle.js _cbNextFoe): the battle picks whom it goes for (the one in front of it, as for any creature), walks it into reach if it must,
 // and takes its turn away when a status holds it. In its turn it does what that form does every day, its own code under the robots' side (js/npc.js updateRTSNPC calls this inside sideAct("red")):
@@ -281,9 +455,12 @@ function circuitPrompt(r) {
     }
     _ci.prompt = r || null;
     if (!r) { _ci.el.classList.remove("open"); return true; }
-    const n = r.def.forms.length, names = r.def.forms.map(id => (EVOLUTIONS[id] && EVOLUTIONS[id].name || id).toUpperCase());
-    _ci.el.style.setProperty("--ci", r.col);
-    _ci.el.innerHTML = "<h3>" + r.def.name + (r.beaten ? " · BEATEN" : "") + "</h3><p>SENDS OUT " + n + (n === 1 ? " FORM" : " FORMS") + " AT LEVEL " + r.def.level + ": " + names.join(", ") + (r.beaten ? "" : " · A WIN: A BOOSTER PACK") + (typeof marketLine === "function" ? " · " + marketLine(marketRobotKey(r.id)) : "") + "</p>" +   /* (THE CARD MARKET: its rating and record, js/cardmarket.js) */
+    const U = circuitLineup(r), n = U.forms.length, names = U.forms.map(id => { const d = EVOLUTIONS[id]; return d ? (U.eggs ? (typeof energyLabel === "function" ? energyLabel(d.element) : String(d.element).toUpperCase()) + " " + (typeof roleLabel === "function" ? roleLabel(d.role) : d.role) + " EGG" : d.name) : String(id).toUpperCase(); });   /* (an egg: its element and class; js/circuittutorial.js) */
+    const egg = r.def.prize && r.def.prize.egg && !(typeof elementsHad !== "undefined" && elementsHad.has(r.def.prize.egg)) ? (typeof energyLabel === "function" ? energyLabel(r.def.prize.egg) : String(r.def.prize.egg).toUpperCase()) + " EGG" : "";   // (Brak's GROUND egg, once a save)
+    const due = !U.tut && !egg && circuitEggDue(r, U);   /* (outside the tutorial: one of its eggs while you have fewer than three followers, the owner, 2026-12-13) */
+    const prize = U.tut || due ? " · A WIN: ONE OF ITS EGGS" + (r.beaten ? "" : " AND A BOOSTER PACK") : r.beaten ? (egg ? " · A WIN: A " + egg : "") : " · A WIN: " + (egg ? "A " + egg + " AND " : "") + "A BOOSTER PACK";
+    if (_ci.el.style && typeof _ci.el.style.setProperty === "function") _ci.el.style.setProperty("--ci", r.col);
+    _ci.el.innerHTML = "<h3>" + r.def.name + (r.beaten ? " · BEATEN" : "") + "</h3><p>SENDS OUT " + n + (U.eggs ? (n === 1 ? " EGG" : " EGGS") : (n === 1 ? " FORM" : " FORMS")) + " AT LEVEL " + U.level + ": " + names.join(", ") + prize + (typeof marketLine === "function" ? " · " + marketLine(marketRobotKey(r.id)) : "") + "</p>" +   /* (THE CARD MARKET: its rating and record, js/cardmarket.js) */
         '<button class="go" data-act="go" data-id="' + r.id + '">CHALLENGE</button><button data-act="no">NOT NOW</button>';
     _ci.el.classList.add("open"); return true;
 }

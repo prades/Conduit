@@ -1,5 +1,7 @@
 # The Ant Nest
 
+> **Removed 2026-12-11** (the owner, 2026-12-11: "Bugs and clones are gone in this new game. No predators"; "The ants too"; of the Ant Nest, THE ANT QUEEN and the raids: "All of it goes"; branch `claude/start-game-project-HSh7Z` over build `2026-11-17jt`; not stamped; `HEXAGON-SWITCH-PLAN.md`): the Ant Nest (its cavern, tunnels and caves, its doorway behind the arena's south rubble), THE ANT QUEEN and her encounter, and everything below are gone from the game, kept only in git history. The arena's south rubble stays: drilled, its hole leads nowhere again. A game saved in the Nest loads where the game begins (`js/facilitysave.js`); a follower that held a room of it follows again. This page is kept as history.
+
 A cavern beyond the arena's south rubble where THE ANT QUEEN lives: a place to test the player and squad combinations, and the different moves, against a huge boss ant.
 
 Status: **Implemented and tested** (not playtested): step A in build `2026-11-07ll`, step B in `2026-11-07mm`, step C in `2026-11-07nn`. Built in three steps, each its own build on `claude/start-game-project-HSh7Z`; this file says which step is built.

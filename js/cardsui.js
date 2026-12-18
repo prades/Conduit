@@ -90,7 +90,7 @@ function _cdChip(c, mini) {
     return chip;
 }
 function _cdKindCol(c) {   // a card's colour: its element's (an element card, a Mage's aura), gold for a Player card, a species card its species' (js/cardart.js CARD_ART.species, Part 2), else the class cyan
-    const el = c.kind === "element" ? c.match : c.aura ? c.aura.el : c.el || null;   // (a card attack: its form's element)
+    const el = c.kind === "element" || c.kind === "ward" ? c.match : c.aura ? c.aura.el : c.el || null;   // (a card attack: its form's element; a WARD: the element it resists)
     if (el) return ((typeof ELEMENTS !== "undefined" && ELEMENTS.find(e => e.id === el)) || {}).color || "#8fe3ff";
     if (c.kind === "player") return "#ffe733";
     if (c.kind === "tactic" && typeof CARD_ICON_COL !== "undefined" && CARD_ICON_COL[c.id]) return CARD_ICON_COL[c.id];   // (a TACTIC card: the colour of what it rewards, js/cardicons.js)
@@ -114,7 +114,8 @@ function _cdFaceModel(c, extra) {
     if (!c) return null; let m;
     if (c.kind === "tactic" && c.face) m = Object.assign({}, c.face);
     else if (c.kind === "energy") { const L = typeof energyLabel === "function" ? energyLabel(c.el) : String(c.el).toUpperCase(), sac = typeof energySacrificeOn !== "function" || energySacrificeOn();   // (today's two uses, said short: js/energy.js energyCardOf's words)
-        m = { type: "attach", cost: null, kind: equipKindLabel(c), el: c.el, name: c.name, who: "Any follower", fx: sac ? "<<In a battle:>> {{1}} [[" + L + "]] energy, to pay what a card costs." : "<<On an egg:>> it evolves at LV {{" + (typeof ENERGY !== "undefined" ? ENERGY.evolveLevel : 8) + "}}, used up. <<On a [[" + L + "]] form:>> its next attack.",
+        if (c.el === "none") m = { type: "attach", cost: null, kind: equipKindLabel(c), el: c.el, name: c.name, who: "Any follower", fx: "Pays any cost but an element's own. <<Neutral follower:>> {{+10%}} basic hit.", footL: "It <b>never evolves</b> a follower" };   // (NEUTRAL, docs/INSTINCT-BATTLES.md §9.31: it pays, is kept on a follower with no element, and never evolves one)
+        else m = { type: "attach", cost: null, kind: equipKindLabel(c), el: c.el, name: c.name, who: "Any follower", fx: sac ? "<<In a battle:>> {{1}} [[" + L + "]] energy, to pay what a card costs." : "<<On an egg:>> it evolves at LV {{" + (typeof ENERGY !== "undefined" ? ENERGY.evolveLevel : 8) + "}}, used up. <<On a [[" + L + "]] form:>> its next attack.",
             footL: sac ? "Given up: evolves a <b>LV " + (typeof ENERGY !== "undefined" ? ENERGY.evolveLevel : 8) + "</b>" : "" }; }
     else m = { type: "worn", cost: null, kind: equipKindLabel(c), col: _cdKindCol(c), rarity: equipRarityBars(c), rarityName: typeof equipRarityLabel === "function" ? equipRarityLabel(c) : "", name: c.name, who: c.kind === "player" ? "Worn by you" : "Worn by a follower",
         fx: typeof equipShortText === "function" ? equipShortText(c) : c.text || "", sym: typeof cardIconHas === "function" && cardIconHas(c.id) ? c.id : null };
@@ -417,10 +418,10 @@ function _cdShopBody(body, sec, inSheet) {
 // The view, the order and the card selected are kept while the sheet is open and between openings (_cdView, _cdSort, _cdSel). Sliding the rail redraws only the stage, never the rail under the finger.
 let _cdSort = "rarity", _cdSel = null;
 const CD_RAIL = { settle: 110, wheel: 60 };
-const _CD_EL_ORDER = ["fire", "toxic", "electric", "ice", "flux", "core", "blossom", "water"], _CD_ROLE_ORDER = ["brawler", "sniper", "camper"];   // (BLOOM, the seventh, last: its cards since build 2026-11-09a)
+const _CD_EL_ORDER = ["fire", "toxic", "electric", "ice", "flux", "core", "blossom", "water", "ground"], _CD_ROLE_ORDER = ["brawler", "sniper", "camper"];   // (BLOOM, the seventh, last: its cards since build 2026-11-09a)
 const _CD_INFO_STATE = { hand: "IN YOUR HAND", found: "FOUND THIS RUN", locked: "LOCKED", "": "YOURS FOR GOOD" };
 function _cdRarityIdx(c) { return EQUIP_RARITIES.findIndex(r => r.id === c.rarity); }
-function _cdGroupIdx(c) { return c.kind === "element" ? _CD_EL_ORDER.indexOf(c.match) : c.kind === "class" ? 10 + _CD_ROLE_ORDER.indexOf(c.match) + (c.aura ? (1 + _CD_EL_ORDER.indexOf(c.aura.el)) / 10 : 0) : c.kind === "subclass" ? 20 + EQUIP_SUBCLASSES.findIndex(s => s.id === c.match) : c.kind === "form" ? 30 : c.kind === "tactic" ? 35 : 40; }   // (a Mage's auras after its other cards, by their element; the Player cards last)
+function _cdGroupIdx(c) { return c.kind === "element" ? _CD_EL_ORDER.indexOf(c.match) : c.kind === "class" ? 10 + _CD_ROLE_ORDER.indexOf(c.match) + (c.aura ? (1 + _CD_EL_ORDER.indexOf(c.aura.el)) / 10 : 0) : c.kind === "subclass" ? 20 + EQUIP_SUBCLASSES.findIndex(s => s.id === c.match) : c.kind === "ward" ? 8 + Math.max(0, _CD_EL_ORDER.indexOf(c.match)) / 10 : c.kind === "form" ? 30 : c.kind === "tactic" ? 35 : 40; }   // (a Mage's auras after its other cards, by their element; the Player cards last)
 // the collection in the rail's order ("rarity" or "element")
 function equipCollectionOrder(cards, by) {
     return cards.slice().sort((a, b) => by === "element" ? (_cdGroupIdx(a) - _cdGroupIdx(b) || _cdRarityIdx(a) - _cdRarityIdx(b) || a.name.localeCompare(b.name))
@@ -737,20 +738,13 @@ function _cdDecksBody(body, sec) {
 
 // ── the roster (js/commandcenter.js _ccDrawSettings): the creature in view's subclass, and its two slots ──
 function equipSig(f) {   // what the settings column must redraw for
-    if (!f || f.isClone || f.isFollower !== true) return "";
+    if (!f || f.isFollower !== true) return "";
     return [equipSubclassOf(f), equipSlots(f).join(","), f.special || "", equipHand.join(","), equipFound.join(",")].join("|");
 }
-function _cdSubclassNote(f) {
-    const s = equipSubclassOf(f);
-    if (s) return equipSubclassLabel(s);
-    return f.evolved ? "NONE · A RETIRED FORM" : "NONE YET · IT HAS NOT EVOLVED";
-}
-function equipSubclassRow(side, f) {   // (drawn under the buttons, above the stats)
-    if (!f || f.isClone || f.isFollower !== true || typeof _ccEl !== "function") return;
-    const idx = _ccEl("div", "cc-stats"), row = _ccEl("div", "cc-stat"); row.appendChild(_ccEl("span", "cc-stat-k", "SUBCLASS")); row.appendChild(_ccEl("span", "cc-stat-v", _cdSubclassNote(f))); idx.appendChild(row); side.appendChild(idx);
-}
+// (its SUBCLASS row, under the settings column's buttons, is gone since 2026-12-12: the owner, "The subclass needs to be only depicted on the icon roster image", the tag on the
+// creature's picture in the middle of the roster, js/commandcenter.js _ccFocusDraw)
 function equipRosterDraw(side, f) {   // (drawn under the styles)
-    if (!f || f.isClone || f.isFollower !== true || typeof _ccEl !== "function") return;
+    if (!f || f.isFollower !== true || typeof _ccEl !== "function") return;
     if (typeof energyFor === "function" && energyFor(f)) energyRosterDraw(side, f);   // its ENERGY slots first (js/energy.js): 1 unevolved, 3 evolved
     const hand = equipUsableCards().filter(c => !c.attack);   // (the hand and what the packs found; the card attacks have their own slot, below)
     for (let slot = 0; slot < EQUIP.followerSlots; slot++) {
@@ -825,7 +819,7 @@ function energyFollowerPick(f, slot) {
 // ITS SPECIAL ATTACK (the owner, 2026-11-06: "You must change it in a separate menu inside of index/roster card system. Including access main hud"): a slot of its own under CARD 1 and CARD 2, its picker listing the card
 // attacks in the hand for its form (js/cards.js equipSpecialCards); the one set is marked. Set, it is the follower's primary attack (js/combat.js cardAttackTry).
 function equipSpecialDraw(side, f) {
-    if (!f || f.isClone || f.isFollower !== true || typeof _ccDropdown !== "function" || !equipSpecialFor(f)) return;   // (only on a form some card attack is for)
+    if (!f || f.isFollower !== true || typeof _ccDropdown !== "function" || !equipSpecialFor(f)) return;   // (only on a form some card attack is for)
     const hand = equipSpecialCards(), card = equipCard(f.special || null), fits = hand.some(c => !equipSpecialWhyNot(f, c.id));
     _ccDropdown(side, "special", "SPECIAL ATTACK", card ? card.name : "EMPTY", "#ff9a3a", () => equipSpecialPick(f), _cpOff(card, fits, hand.length, "NO CARD ATTACKS IN YOUR HAND"), card ? _cdChip(card, true) : null, card ? equipShortText(card) : null);
 }
@@ -916,7 +910,7 @@ function equipNowClose() {
 // who it can go on: YOU for a Player card; else the followers it fits (yours, up, not clones), in the roster strip's order (js/commandcenter.js _ccStripSort: the squad first)
 function _ceWho(c) {
     if (c.kind === "player") return ["you"];
-    const list = (typeof followers !== "undefined" ? followers : []).filter(f => f && !f.dead && !f.isClone && f.isFollower === true && f.team === "green" && (c.kind === "energy" || !equipFit(f, c)));   // (an energy card: any follower)
+    const list = (typeof followers !== "undefined" ? followers : []).filter(f => f && !f.dead && f.isFollower === true && f.team === "green" && (c.kind === "energy" || !equipFit(f, c)));   // (an energy card: any follower)
     return typeof _ccStripSort === "function" ? list.sort(_ccStripSort) : list;
 }
 function _ceNeed(c) { return String(equipFit({ isFollower: true }, c) || "").replace(" · EVOLVE FIRST", ""); }   // (what a follower must be for it: FOR FIRE FOLLOWERS)

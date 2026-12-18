@@ -3,7 +3,7 @@
 // ─────────────────────────────────────────────────────────
 // REPORTED: "You can make the info tab work again with the new menu. Make it actual index of everything and give it like a description."
 // The long-press ring's INFO opens this (js/commands.js openInfoPanel), on the readout of what was pressed; its INDEX button turns the pages. Three kinds of page, all drawn with the UI kit (js/uikit.js):
-//   the READOUT   (infoPanelPage null)   what you pressed — a follower, a clone or a creature: its live numbers, then a button to read about its kind
+//   the READOUT   (infoPanelPage null)   what you pressed — a follower or an enemy: its live numbers, then a button to read about its kind
 //   the INDEX     (infoPanelPage 'codex') four tabs of everything in the facility game, one slab per entry
 //   an ENTRY      ('e:<id>')              a description, then its numbers (read off the game's own constants, so it cannot drift)
 // A page taller than the panel is split into pages (the middle button turns them): there is no scrolling to find.
@@ -11,10 +11,9 @@
 // but the relays, and they are an entry under RULES.
 
 const INFO_CATS = [
-    { id: "allies",   label: "ALLIES",   col: "#7dffb5", blurb: "Your squad of three, the rooms the rest hold, and the clones you grow from DNA." },
-    { id: "foes",     label: "ENEMIES",  col: "#ff7766", blurb: "The arena's creatures, six kinds of them, and the alarm that sets them on you." },
+    { id: "allies",   label: "ALLIES",   col: "#7dffb5", blurb: "Your squad of three, and the rooms the rest hold." },
     { id: "elements", label: "ELEMENTS", col: "#19e6c1", blurb: "Six elements in two triangles. Each one colours a follower and decides what its attacks do." },
-    { id: "rules",    label: "RULES",    col: "#8fe3ff", blurb: "How the facility fits together: the Crystal, the relays, the target lock and your pack, what a kill pays." },
+    { id: "rules",    label: "RULES",    col: "#8fe3ff", blurb: "How the facility fits together: the Crystal, the relays, the target lock and your pack." },
 ];
 
 // What each element's follower attacks are called (the attacks themselves are js/elements.js; their names were only ever written down in the GAME INDEX, so they are written down here too). Since
@@ -38,11 +37,9 @@ function infoEntries() {
     const E = [];
     const add = (id, cat, name, col, sub, text, rows) => E.push({ id, cat, name, col, sub, text, rows: rows || [] });
     const party = typeof PARTY !== "undefined" ? PARTY : { max: 3 };
-    const spawn = typeof FP_SPAWN !== "undefined" ? FP_SPAWN : { every: 1200, start: 4, cap: 7, levels: [2, 4], species: ["ant", "beetle", "spider", "scorpion", "mantis", "moth"], scrap: { chance: 0.75, life: 3600 } };
     const relays = typeof _fp !== "undefined" && _fp && _fp.F && _fp.F.relays ? _fp.F.relays.length : 6;
     const recruitCost = typeof RECRUIT_COST !== "undefined" ? RECRUIT_COST : 30;
     const evolveAt = typeof EVOLVE_LEVEL !== "undefined" ? EVOLVE_LEVEL : 10, evolveMult = typeof EVOLVE_MULT !== "undefined" ? EVOLVE_MULT : 1.25;
-    const alarmFrames = typeof ALERT_DURATION !== "undefined" ? ALERT_DURATION : 600;
     const crystalHp = typeof crystal !== "undefined" && crystal && crystal.maxHealth ? crystal.maxHealth : 300;
     const target = typeof TARGET !== "undefined" ? TARGET : { range: 9 };
     const ammoMax = typeof PLAYER_AMMO_MAX !== "undefined" ? PLAYER_AMMO_MAX : 60, hits = typeof PLAYER_HITS !== "undefined" ? PLAYER_HITS : 3;
@@ -83,74 +80,65 @@ function infoEntries() {
         ["Two followers who fight side by side for about " + sec(typeof BOND_TICK !== "undefined" && typeof BOND_POINTS !== "undefined" ? BOND_TICK * BOND_POINTS : 1200) + " bond, one partner each. A bonded pair can breed (in the roster); that, and the hearts, is all a bond does: it gives no bonus in a fight.",
          "When the two come within " + (typeof BOND_HEARTS !== "undefined" ? BOND_HEARTS.near : 1) + " tile of each other a few hearts float up over each, and not again until they have been apart. A bond lasts through a fall: the fallen one comes back still bonded."],
         [["BREEDING", "a bonded pair can breed", "#ff9ccc"], ["HEARTS", "within " + (typeof BOND_HEARTS !== "undefined" ? BOND_HEARTS.near : 1) + " tile, " + sec(typeof BOND_HEARTS !== "undefined" ? BOND_HEARTS.frames : 90)], ["ON A FALL", "still bonded", "#9fe8c0"]]);
-    add("clones", "allies", "CLONES", "#19e6c1", "Grown in the Clone Bay from DNA",
-        ["Clones are the MUTATOR's: open the CLONE BAY (in the Experiment Lab: its glass test chamber) and grow a creature's species as your ally, for shards and the DNA splices its kind drops when you kill it (" + (typeof cloneCap === "function" ? cloneCap() : MAX_CLONES) + " at a time). A clone is far tougher than a follower, fights as its species does (its bite in two beats, its special) and follows you under the squad's orders.",
-         "The Mutator's clone does NOT come back by itself: when it falls its body stays where it fell, and a new one has to be grown. Keep it alive: pull it back (RETREAT, COME) when a fight turns.",
-         "The clone prices by species and class are in the GAME INDEX (? GAME INDEX in SETTINGS, SQUAD tab)."],
-        [["POWER", "×" + CLONE_POWER_MULT], ["HEALTH", "×" + CLONE_HEALTH_MULT], ["AT ONCE", typeof cloneCap === "function" ? cloneCap() : MAX_CLONES], ["WHO", typeof cloneWho === "function" && cloneWho() ? cloneWho() : "ANY CLASS"], ["COMES BACK", typeof cloneRule === "function" && cloneRule() && cloneRule().primary ? "NO: GROW A NEW ONE" : "after " + sec(CLONE_RESPAWN_FRAMES)]]);
-
-    // ── ENEMIES ──
-    const SP = (k) => SPECIES[k] && SPECIES[k].scout;
-    add("species", "foes", "THE CREATURES", "#ff7766", "Seven kinds, in four classes",
-        ["The facility's wild things come in seven kinds, each in a class of its own: a WORKER, a SCOUT, a STRIKER or a TANK, bigger and tougher down that list. Each has a level, and its stats scale with it the way your units' do.",
-         "ANTS are the weakest and simply walk up and bite. BEETLES are armoured. SCORPIONS, SPIDERS, MANTISES and MOTHS from the striker class up also strike from range: a sting, a venom shot, a foreleg lunge, a cloud of wing-dust. ROLY-POLIES live in the electrical domain: Crushing and Slashing do nothing to their plates, and hurt, they curl up into a wheel.",
-         "Tap one to lock on to it; tap the enemy card at the bottom of the screen (or long-press the creature and pick ATTACK) to send the squad at it."],
-        Object.keys(SPECIES).filter(k => SP(k)).map(k => [typeof speciesLabel === "function" ? speciesLabel(k) : k.toUpperCase(), "scout " + SP(k).health + " HP · " + SP(k).power + " pwr", SPECIES[k].color]));
-    add("arena", "foes", "THE ARENA", "#ff9a6a", "Where the creatures live",
-        ["The arena is where the facility's creatures are. A few are there when the game opens, and every so often another comes out of the dark at a spot you cannot see, always the kind there are fewest of, so they are all different.",
-         "They potter about the arena from spot to spot, never out of it, and hunt only when provoked or when an alarm is up. One that dies drops a case of scrap metal where it fell, which the Armory's terminal turns into ammunition."],
-        [["AT THE START", spawn.start], ["ANOTHER", "every " + sec(spawn.every)], ["AT MOST", spawn.cap + " alive at once"], ["LEVELS", spawn.levels.join(" to ")], ["SCRAP", Math.round(spawn.scrap.chance * 100) + "% drop, lies " + sec(spawn.scrap.life)]]);
-    add("alarm", "foes", "THE ALARM", UI_RED, "The triangle at the top right",
-        ["An alarm is the state of a fight. While one is up the creatures it reached hunt instead of pottering about, and the red triangle shows beside the room tag. A PROXIMITY ALARM wakes the creatures near whatever raised it; a FACILITY BREACH wakes every creature there is.",
-         "An alarm fades " + sec(alarmFrames) + " after the last thing that fed it, and a creature nobody is fighting goes back to its round."],
-        [["LASTS", sec(alarmFrames) + " after the last trigger"], ["PROXIMITY", "creatures within 6 tiles"], ["BREACH", "every creature", UI_RED]]);
+    // (CLONES, and the ENEMIES: THE CREATURES, THE ARENA and THE ALARM, went with the creatures and the clones on 2026-12-11: the owner, "Bugs and clones are gone in this new game")
 
     // ── ELEMENTS ──
     const mult = (a, d) => typeof getElementMultiplier === "function" ? getElementMultiplier(a, d) : 1;
-    const strong = typeof ELEMENT_STRONG_AGAINST !== "undefined" ? ELEMENT_STRONG_AGAINST : { fire: "flux", flux: "toxic", toxic: "fire", electric: "core", core: "ice", ice: "electric" };
-    const weak = typeof ELEMENT_WEAK_TO !== "undefined" ? ELEMENT_WEAK_TO : { fire: "toxic", flux: "fire", toxic: "flux", electric: "ice", core: "electric", ice: "core" };
-    add("wheel", "elements", "THE WHEEL", UI_GOLD, "Two triangles, on every hit",
-        ["FIRE beats FLUX, FLUX beats TOXIC, TOXIC beats FIRE. ELECTRIC beats CORE, CORE beats ICE, ICE beats ELECTRIC. A hit of the element that beats its target's does ×" + mult("fire", "flux") + "; the one it is beaten by does ×" + mult("flux", "fire") + "; ice does " + (mult("ice", "core") === 0 ? "nothing" : "×" + mult("ice", "core")) + " to core." +
-            " Outside the triangles, WATER beats FIRE and is beaten by ELECTRIC and BLOOM.",
+    // THE ELEMENT CHART (js/elements.js; the owner, 2026-12-11; the wheel of twelve till then): each element's three it beats and the ones that beat it; GROUND, ROCK, LIGHT and METAL are not in the game yet (named, no colour of their own)
+    const beats = id => (typeof ELEMENT_BEATS !== "undefined" && ELEMENT_BEATS[id]) || [], beatenBy = id => (typeof ELEMENT_BEATEN_BY !== "undefined" && ELEMENT_BEATEN_BY[id]) || [];
+    const elCol = id => (ELEMENTS.find(x => x.id === id) || {}).color || "#8890a0", elNames = l => { const n = l.map(_ipElName); return n.length < 3 ? n.join(" and ") : n.slice(0, -1).join(", ") + " and " + n[n.length - 1]; };
+    const wheelRows = id => beats(id).map(e => ["BEATS", _ipElName(e), elCol(e)]).concat(beatenBy(id).map(e => ["WEAK TO", _ipElName(e), elCol(e)]));
+    add("wheel", "elements", "THE CHART", UI_GOLD, "Twelve elements, on every hit",
+        ["Twelve elements, and each one beats three others: a hit of an element that beats its target's does ×" + mult("fire", "ice") + "; the other way round ×" + mult("ice", "fire") + "; any other pair is even. Each element's entry says which it beats and which beat it.",
+         "GROUND, ROCK, LIGHT and METAL are not in the game yet.",
          "It runs on every hit, your followers' and the creatures' alike, against anything that has an element. A follower's element comes from the energy card it holds (ENERGY CARDS); one with none is NEUTRAL, and its hits are plain."],
-        [["BEATS", "×" + mult("fire", "flux"), "#7fffb0"], ["BEATEN BY", "×" + mult("flux", "fire"), "#ff8a7a"], ["ICE ON CORE", mult("ice", "core") === 0 ? "no damage" : "×" + mult("ice", "core"), "#99ddff"]]);
+        [["BEATS", "×" + mult("fire", "ice"), "#7fffb0"], ["BEATEN BY", "×" + mult("ice", "fire"), "#ff8a7a"], ["ELEMENTS", "12 · 4 not in the game yet", UI_GOLD]]);
     ELEMENTS.forEach(el => {
         if (el.none) return;   // (NO ELEMENT is no element: the ENERGY CARDS entry, below, says what it is)
         const a = _IP_ATTACKS[el.id] || {}, proc = typeof ELEMENT_PROC_CHANCE !== "undefined" ? ELEMENT_PROC_CHANCE[el.id] : undefined;
-        const more = typeof ELEMENT_MATCHUPS_EXTRA !== "undefined" ? ELEMENT_MATCHUPS_EXTRA[el.id] : null;
-        if (more) {   // WATER (docs/WATER-LINE.md, stage 1): outside the two triangles, with match-ups of its own (js/elements.js); its status SOAKED; nothing makes it yet
-            const S = typeof SOAKED !== "undefined" ? SOAKED : { frames: 180, extra: 1.25, elements: ["electric", "toxic", "ice"], turnChance: 0.25 }, names = l => l.map(_ipElName).join(" and "), L = el.label.toUpperCase();
+        const more = el.id === "water" ? { beats: beats(el.id), beatenBy: beatenBy(el.id) } : null;
+        if (more) {   // WATER (docs/WATER-LINE.md, stage 1): on the chart (js/elements.js); its status SOAKED; nothing makes it yet
+            const S = typeof SOAKED !== "undefined" ? SOAKED : { frames: 180, extra: 1.25, elements: ["electric", "toxic", "ice"], turnChance: 0.25 }, names = elNames, L = el.label.toUpperCase();
             add("el_" + el.id, "elements", L, el.color, "Beats " + names(more.beats).toLowerCase() + ", weak to " + names(more.beatenBy).toLowerCase(),
-                ["A " + L + " follower stands outside the two triangles: it hits " + names(more.beats) + " for ×" + mult(el.id, more.beats[0]) + " and " + names(more.beatenBy) + " for ×" + mult(el.id, more.beatenBy[0]) +
-                 "; " + names(more.beats) + " hits it for ×" + mult(more.beats[0], el.id) + ", and " + names(more.beatenBy) + " for ×" + mult(more.beatenBy[0], el.id) + ".",
+                ["A " + L + " follower hits " + names(more.beats) + " for ×" + mult(el.id, more.beats[0]) + " and " + names(more.beatenBy) + " for ×" + mult(el.id, more.beatenBy[0]) +
+                 "; " + names(more.beats) + " hit it for ×" + mult(more.beats[0], el.id) + ", and " + names(more.beatenBy) + " for ×" + mult(more.beatenBy[0], el.id) + ".",
                  "Its status is SOAKED: for " + sec(S.frames) + " the electric, toxic and ice parts of a hit on a soaked unit, and its poison, do ×" + S.extra + "; in a card battle it has a " + Math.round(S.turnChance * 100) + "% chance each turn to lose that turn.",
                  "No follower, egg, creature or energy card is " + L + " yet: its forms are not in the game."],
-                [["BEATS", _ipElName(more.beats[0]), (ELEMENTS.find(x => x.id === more.beats[0]) || {}).color]].concat(more.beatenBy.map(w => ["WEAK TO", _ipElName(w), (ELEMENTS.find(x => x.id === w) || {}).color]))
+                wheelRows(el.id)
                     .concat([["SOAKED", "electric · toxic · ice ×" + S.extra + " · " + Math.round(S.turnChance * 100) + "% lose a turn · " + sec(S.frames), el.color], ["FOUND", "not yet", UI_GOLD]]));
             return;
         }
-        if (!strong[el.id]) {   // BLOOM (build 2026-11-08i; docs/CONVERSION.md): outside the two triangles, made only by conversion, its hits MEND
+        if (el.id === "ground") {   // GROUND (docs/GROUND-LINE.md, stage 1): on the chart (js/elements.js); its status the game's own SLOWED; nothing makes it yet
+            const L = el.label.toUpperCase(), b = beats(el.id), w = beatenBy(el.id), S = typeof PRIMARY_STATUS_FX !== "undefined" && PRIMARY_STATUS_FX.slow ? PRIMARY_STATUS_FX.slow : { frames: 120, factor: 0.6 };
+            const chance = typeof PRIMARY_STATUS_CHANCE === "number" ? Math.round(PRIMARY_STATUS_CHANCE * 100) + "%" : "25%";
+            add("el_" + el.id, "elements", L, el.color, "Beats " + elNames(b).toLowerCase() + ", weak to " + elNames(w).toLowerCase(),
+                ["A " + L + " follower hits " + elNames(b) + " for ×" + mult(el.id, b[0]) + " and " + elNames(w) + " for ×" + mult(el.id, w[0]) + "; " + elNames(b) + " hit it for ×" + mult(b[0], el.id) + ", and " + elNames(w) + " for ×" + mult(w[0], el.id) + ".",
+                 "Its status is SLOWED: the everyday hits of its forms slow the target on " + chance + " of hits, to ×" + S.factor + " of its speed for " + sec(S.frames) + ".",
+                 "No follower, egg or energy card is " + L + " yet: its forms are not in the game."],
+                wheelRows(el.id).concat([["SLOWED", chance + " of hits · ×" + S.factor + " speed · " + sec(S.frames), el.color], ["FOUND", "not yet", UI_GOLD]]));
+            return;
+        }
+        if (el.id === "blossom") {   // BLOOM (build 2026-11-08i; docs/CONVERSION.md): made only by conversion, its hits MEND; on the chart (js/elements.js; it was ×1 against all till the wheel of twelve)
             const M = typeof ELEMENT_MEND !== "undefined" ? ELEMENT_MEND : { radius: 4, share: 0.02 };
-            add("el_" + el.id, "elements", el.label.toUpperCase(), el.color, "Outside the triangles; its hits mend",
-                ["A " + el.label.toUpperCase() + " follower stands outside the two triangles: it hits every element for ×" + mult(el.id, "fire") + ", and every element hits it for ×" + mult("fire", el.id) + ".",
+            add("el_" + el.id, "elements", el.label.toUpperCase(), el.color, "Beats " + elNames(beats(el.id)).toLowerCase() + "; its hits mend",
+                ["A " + el.label.toUpperCase() + " follower hits " + elNames(beats(el.id)) + " for ×" + mult(el.id, beats(el.id)[0]) + " and " + elNames(beatenBy(el.id)) + " for ×" + mult(el.id, beatenBy(el.id)[0]) + "; every other element, and every other element it, ×1.",
                  "It is never found: no recruit, egg or creature is " + el.label.toUpperCase() + ". The purification module in the Sewers, once it has run, converts a toxic follower into one (its level, XP, bond and stats stay).",
                  "Its hits MEND: each heals the most hurt of your followers within " + M.radius + " tiles by " + Math.round(M.share * 100) + "% of its maximum health. Its evolved Brawler and Technician hit for " + (typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.blossom ? ELEMENT_ATTACKS.blossom.mult : 0.45) + " × their attack (SUNDEW's sting " + (typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.blossom ? ELEMENT_ATTACKS.blossom.sting : 0.63) + " ×; 1 WILL); before it evolves a follower makes a plain hit (a Mage shoots). Its Ultimates are its forms' own.",
                  (() => { const fs = typeof EVOLUTIONS !== "undefined" ? Object.values(EVOLUTIONS).filter(d => d.element === el.id && !d.legacy && !d.aside) : [];   // (its forms in the game: the THORNWHIP since build 2026-11-08j)
                    return fs.length ? "Its forms: " + fs.map(d => "a " + el.label.toUpperCase() + " " + roleLabel(d.role) + " evolves at level " + (typeof EVOLVE_LEVEL !== "undefined" ? EVOLVE_LEVEL : 10) + " into the " + d.name + (d.shot ? " (" + d.shot + (d.move ? "; " + d.move : "") + ")" : "")).join("; ") + ". The others are not in the game yet." : "Its forms are not in the game yet."; })()],
-                [["AGAINST ALL", "×" + mult(el.id, "fire")], ["MEND", Math.round(M.share * 100) + "% · " + M.radius + " tiles", el.color], ["FOUND", "never: converted", UI_GOLD]]);
+                wheelRows(el.id).concat([["MEND", Math.round(M.share * 100) + "% · " + M.radius + " tiles", el.color], ["FOUND", "never: converted", UI_GOLD]]));
             return;
         }
-        add("el_" + el.id, "elements", el.label.toUpperCase(), el.color, "Beats " + _ipElName(strong[el.id]).toLowerCase() + ", weak to " + _ipElName(weak[el.id]).toLowerCase(),
-            ["A " + el.label.toUpperCase() + " follower hits " + _ipElName(strong[el.id]) + " for ×" + mult(el.id, strong[el.id]) + " and " + _ipElName(weak[el.id]) + " for ×" + mult(el.id, weak[el.id]) + (el.id === "ice" ? ", and does nothing to CORE" : "") + ".",
+        add("el_" + el.id, "elements", el.label.toUpperCase(), el.color, "Beats " + elNames(beats(el.id)).toLowerCase() + ", weak to " + elNames(beatenBy(el.id)).toLowerCase(),
+            ["A " + el.label.toUpperCase() + " follower hits " + elNames(beats(el.id)) + " for ×" + mult(el.id, beats(el.id)[0]) + " and " + elNames(beatenBy(el.id)) + " for ×" + mult(el.id, beatenBy(el.id)[0]) + "; they hit it the other way round.",
              "Its move, " + (a.physical || "—") + " (1 WILL), is the everyday hit of its evolved Brawlers and Technicians; before it evolves a follower makes a plain hit (a Mage shoots). No element has an ultimate: each evolved form has its own. Its hits can " + (a.proc || "proc") + " the target. (Elements have no special attack: a follower's attacks are its primary, an alternate, a card's special attack and its ultimate.)"],
-            [["BEATS", _ipElName(strong[el.id]), ELEMENTS.find(x => x.id === strong[el.id]).color], ["WEAK TO", _ipElName(weak[el.id]), ELEMENTS.find(x => x.id === weak[el.id]).color],
-             ["EVOLVED HIT", a.physical || "—"], ["PROC", (proc !== undefined ? Math.round(proc * 100) + "% " : "") + (a.proc || "")]]);
+            wheelRows(el.id).concat([["EVOLVED HIT", a.physical || "—"], ["PROC", (proc !== undefined ? Math.round(proc * 100) + "% " : "") + (a.proc || "")]]));
     });
 
     // ── RULES ──
     add("crystal", "rules", "THE CRYSTAL", "#2bff9b", "Home, and the end if it falls",
-        ["The Crystal stands in the Crystal Chamber: it is where you start, where recruits come out and where a fallen follower or clone comes back. It mends slowly on its own.",
-         "The creatures hunt it when an alarm is up. If it is destroyed the game is over: the card says so, with the shards you had, and NEW GAME starts the facility again (SETTINGS on the dock does the same)."],
+        ["The Crystal stands in the Crystal Chamber: it is where you start, where recruits come out and where a fallen follower comes back. It mends slowly on its own.",
+         "If it is destroyed the game is over: the card says so, with the shards you had, and NEW GAME starts the facility again (SETTINGS on the dock does the same)."],
         [["HEALTH", crystalHp + " HP", "#7dffb5"], ["LOST", "game over", UI_RED]]);
     add("relays", "rules", "THE BLACKOUT & THE JUNCTION", "#ffe733", "One repair powers the facility",
         ["The facility starts in a blackout: every room dark, your monitor lamp and the emergency lights the only light. Its power runs through " + relays + " relay nodes, small boxes on the walls, and every one is dead because the MAIN POWER JUNCTION in the server room is broken: its module is missing.",
@@ -164,13 +152,9 @@ function infoEntries() {
         ["Press I (or PACK on the dock) for your pack: everything you carry, in tabs, with an INSPECT page and USE for each item. Supply cases glow in the dark; walk over one to take what is in it. Any class may carry another class's gear, but only the right class may use it.",
          "When the tutorial is finished you choose a class, and its cases arrive in the facility. Each class has a station in the rooms it works in, and earns a perk there."],
         (typeof CLASSES !== "undefined" && typeof CLASS_ORDER !== "undefined" ? CLASS_ORDER.map(k => [CLASSES[k].name, CLASSES[k].tagline, CLASSES[k].colour]) : []));
-    add("kills", "rules", "WHAT A KILL PAYS", UI_GOLD, "Shards, DNA and scrap",
-        ["A creature you kill pays its worth in shards on the spot (◆ n floats over it): the shards are what recruits and clones cost. It drops DNA splices of its kind and class for the Clone Bay, and in the arena a case of scrap metal where it fell. A nymph is worth nothing.",
-         "Your followers and clones take the kill's XP too (the killer the most, the units near it the rest), which is how they level and evolve."],
-        [["SHARDS", "its worth, on the spot", UI_GOLD], ["DNA", "a splice or more, by class", "#0f8"], ["SCRAP", "a case that lies " + sec(spawn.scrap.life)]]);
     add("surge", "rules", "YOUR ULTIMATE", UI_GOLD, "The bar under your health",
         ["The bar under your health is your own ultimate, and it is siphoned from the followers near you: anything within " + (typeof SIPHON_RANGE !== "undefined" ? SIPHON_RANGE : 6) + " tiles sends a wisp of static across every couple of seconds, so the more of them are with you the faster it fills. With none in reach it reads NO SQUAD IN RANGE. The ⌁ switch at its end turns the siphon off.",
-         "Tap the bar when it is full for an ARMY SURGE: every follower and clone healed, its will refilled, its own ultimate charged, and more damage for a while."],
+         "Tap the bar when it is full for an ARMY SURGE: every follower healed, its will refilled, its own ultimate charged, and more damage for a while."],
         [["SIPHON", "followers within " + (typeof SIPHON_RANGE !== "undefined" ? SIPHON_RANGE : 6) + " tiles"], ["SURGE", "×" + (typeof ARMY_SURGE_POWER !== "undefined" ? ARMY_SURGE_POWER : 1.6) + " damage for " + sec(typeof ARMY_SURGE_FRAMES !== "undefined" ? ARMY_SURGE_FRAMES : 600), UI_GOLD]]);
 
     return E;
@@ -181,8 +165,7 @@ function infoEntry(id) { return infoEntries().find(e => e.id === id) || null; }
 // What a pressed thing is: the entry that describes its kind.
 function infoEntryForSubject(sub) {
     sub = sub || {};
-    if (sub.follower) return sub.follower.isClone ? "clones" : "squad";
-    if (sub.enemy) return "species";
+    if (sub.follower) return "squad";
     return null;
 }
 
@@ -216,10 +199,10 @@ function _ipReadout(chars) {
     const S = infoPanelSubject || {}, tile = infoPanelTarget;
     const out = [], P = (a, b, c) => out.push({ k: "pair", a, b: String(b), c });
     let title = "NOTHING HERE", col = UI_TEAL;
-    const f = S.follower || (!S.enemy && tile ? [...followers, ...actors.filter(a => a.isClone)].filter(a => !a.dead && Math.hypot(a.x - tile.x, a.y - tile.y) < 3)[0] : null);
+    const f = S.follower || (!S.enemy && tile ? followers.filter(a => !a.dead && Math.hypot(a.x - tile.x, a.y - tile.y) < 3)[0] : null);
     if (f) {
         const el = ELEMENTS.find(e => e.id === f.element);
-        title = (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : (f.speciesName ? (typeof speciesLabel === "function" ? speciesLabel(f.speciesName) : String(f.speciesName || "").toUpperCase()) : "UNIT")); col = el ? el.color : UI_TEAL;
+        title = (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "UNIT"); col = el ? el.color : UI_TEAL;
         const lv = f.level, xpNext = Number.isFinite(lv) && lv < LEVEL_CAP ? Math.max(0, Math.ceil(xpForLevel(lv + 1) - (f.xp || 0))) : 0;
         if (Number.isFinite(lv)) P("LEVEL", lv + (lv < LEVEL_CAP ? "  ·  " + xpNext + " XP TO NEXT" : "  ·  MAX"), UI_GOLD);
         { const xpp = typeof xpProgress === "function" ? xpProgress(f) : null; if (xpp && xpp.evo) P("EVOLVES", xpEvoText(xpp).replace(/^EVOLVES /, ""), "#9ca8ff"); else if (f.evolved) P("EVOLVED", "YES", "#9ca8ff"); }   // (js/levels.js xpProgress)
@@ -241,7 +224,7 @@ function _ipReadout(chars) {
         P("HP", Math.ceil(e.health) + " / " + e.maxHealth, "#ff8a7a");
         P("POWER", (e.power || 0).toFixed(0));
         P("SPEED", ((e.moveSpeed || 0) * 1000).toFixed(1) + "‰");
-    } else out.push({ k: "text", t: "Nothing you can read about is here. Long-press a follower, a clone or a creature, or open the INDEX.", c: "#8aa0c8" });
+    } else out.push({ k: "text", t: "Nothing you can read about is here. Long-press a follower, or open the INDEX.", c: "#8aa0c8" });
     const eid = infoEntryForSubject({ follower: f, enemy: S.enemy });
     out.push({ k: "gap" });
     if (eid) { const e = infoEntry(eid); if (e) out.push({ k: "nav", t: "ABOUT: " + e.name, sub: e.sub, c: e.col, page: "e:" + eid }); }

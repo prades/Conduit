@@ -16,7 +16,7 @@ const SHOWS = [9, 8, 7, 6, 4, 3];   // the stones shown after 0 to 5 hits (techD
 process.on('unhandledRejection', () => {});
 
 (async () => {
-  const sb = makeBrowserSandbox({}), ctx = vm.createContext(sb);
+  const sb = makeBrowserSandbox({}, '?oldsewers'), ctx = vm.createContext(sb);   // (with the old Sewers, as tests/cavewalls.js reads the walls: their rock is baked too, gone from the game since 2026-12-07)
   for (const rel of scriptOrder()) { try { vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), ctx, { filename: rel }); } catch (e) {} }
   for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
   const items = JSON.parse(vm.runInContext(`JSON.stringify((_fp.items || []).filter(it => it.fp === "wdecor" && it.kind === "rubble").map(it => {

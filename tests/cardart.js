@@ -8,13 +8,16 @@
 // every picture an image the browser can draw, and the backdrop on each follower card (the roster's strip, the card in view, the squad's slots, the card on the fly, the INFO, a phone's roster).
 // THE FOLLOWING UPDATE'S PART 2 (build 2026-11-06d) gave a species card its species' texture and an evolved form's backdrop its species' layer: this suite follows them where they meet its checks (the ids across every
 // texture, a species card's class, a backdrop's class name); tests/speciesart.js checks the species looks, the emblems and the enemy card's row themselves.
+// 2026-12-12, MOVED TO THE HEXAGON FLOOR (the owner: "Now"; docs/OPEN-QUESTIONS.md, "The capsule", item 3): on the hexagon floor the CARDS sheet has no SHOP tab (the shop opens from the
+// Card Shop's counter: tests/market.js), so this suite's real page opens it there (cardShopOpen) and finds REDEEM A CODE on the CARDS sheet; until then it ran on the old floor, the way back,
+// for the tab. The panels are the same code.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
-process.on('unhandledRejection', () => {});
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 let failures = 0;
@@ -62,7 +65,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
     var f0 = followers[0]; f0.element = 'toxic'; ccRender(); await wait(60); var c0 = $$('#ccGrid .cc-card').filter(function(el){ return el._unit === f0; })[0];
     out.reroll = { art: art(c0), want: want(f0), wasGone: !!c0 && !c0.classList.contains('cat-f-fire-brawler') }; f0.element = 'fire'; ccRender(); await wait(30);
     ccClose(); await wait(30);
-    // THE INFO: a follower's picture on its backdrop; a clone's has none
+    // THE INFO: a follower's picture on its backdrop
     unitInfoOpen(followers[1]); await wait(60); var ua = $('#unitInfo .ui-art'); out.info = { art: art(ua), want: want(followers[1]), framed: getComputedStyle(ua).borderTopWidth, bg: getComputedStyle(ua).backgroundImage.indexOf('data:image/svg+xml') >= 0 }; unitInfoClose();
     // A PHONE's roster (its radial menu's cards)
     if (!hudCorners() && typeof radialToggle === 'function') { radialToggle(true); radialPick('roster'); await wait(80); out.radial = $$('#radialPanel .rp-card:not(.rp-open)').slice(0, 6).map(function(el){ return art(el); }); radialToggle(false); }
@@ -87,7 +90,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
     for (var pi = 0; pi < picks.length; pi++) { if (await pickMini(picks[pi])) { out.picked.push(picks[pi]); out.cards = out.cards.concat(measureCards()); } }
     out.slabs = $$('#cardsRoot .cd-slab').length;   // (no tilted slab on the cards screens since step 3 of the readability plan; the battle's fan keeps it till step 4)
     var body = $('#cardsRoot .cd-body'); out.overflow = { sw: body.scrollWidth, cw: body.clientWidth };
-    click($$('#cardsRoot .cd-tab').filter(function(b){ return b.textContent.indexOf('SHOP') === 0; })[0]); await wait(200);
+    if (cardShopHere()) { cardsClose(); _cdShopTab = 'packs'; cardShopOpen(); await wait(200); } else { click($$('#cardsRoot .cd-tab').filter(function(b){ return b.textContent.indexOf('SHOP') === 0; })[0]); await wait(200); }   // (on the hexagon floor the shop is the Card Shop's counter's sheet: the CARDS sheet has no SHOP there, 2026-12-12)
     out.shopCards = measureCards().length; out.cards = out.cards.concat(measureCards()); body = $('#cardsRoot .cd-body'); out.overflowShop = { sw: body.scrollWidth, cw: body.clientWidth };
     _cdReveal = { pack: equipPackLast.pack, ids: equipPackLast.ids.slice(), fresh: equipPackLast.fresh.slice(), energy: (equipPackLast.energy || []).slice() }; cardsRender(true); await wait(200);   // a pack's reveal: its cards are cards too (its two and, since build 2026-11-09s, its two energy cards)
     var rc = measureCards('#cardsRoot .cr-overlay .cd-card'); out.revealCards = rc.length; out.cards = out.cards.concat(rc);
@@ -108,7 +111,7 @@ function measure(w, h) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ca-')), file = path.join(dir, 'game.html');
     fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/"><script>window.__errs = []; window.addEventListener("error", function(e){ window.__errs.push(String(e.message)); });</script>').replace(/<\/body>/i, () => SCRIPT));
     let dom = '';
-    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=40000', '--dump-dom', 'file://' + file + '?cards=all'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 180000 }); } catch (e) { dom = String(e.stdout || ''); }
+    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=40000', '--dump-dom', require('./domstub.js').testPage('file://' + file + '?cards=all')], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 180000 }); } catch (e) { dom = String(e.stdout || ''); }
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     const m = dom.match(/<pre id="__ca">([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : undefined;
 }
@@ -122,7 +125,7 @@ function measure(w, h) {
 
     group('THE TEXTURES: one for each element and each class, drawn the same on every load');
     await check('every element of the game has a texture, and every class (a follower\'s role) has one: brawler impact cracks, mage facets, technician circuit traces', () => {
-        same(J('CARD_ART_ELEMENTS.slice().sort().join()'), J('ELEMENTS.filter(e => !e.none).map(e => e.id).sort().join()'), 'the elements (NO ELEMENT has no texture: no element, no colour, build 2026-11-09s; WATER\'s since stage 4, docs/WATER-LINE.md)');
+        same(J('CARD_ART_ELEMENTS.slice().sort().join()'), J('ELEMENTS.filter(e => !e.none && !e.nocard).map(e => e.id).sort().join()'), 'the elements (NO ELEMENT has no texture: no element, no colour, build 2026-11-09s; WATER\'s since stage 4, docs/WATER-LINE.md; GROUND\'s comes with its cards, `nocard` till then: docs/GROUND-LINE.md §5 stage 4)');
         same(J('CARD_ART_CLASSES.join()'), 'brawler,mage,technician', 'the classes');
         for (const k of J('CARD_ART_ELEMENTS.concat(CARD_ART_CLASSES)')) ok(J(`cardArtTexture(${JSON.stringify(k)}).length`) > 300, k + ' has no drawing');
         same(J('[cardArtClassOfRole("brawler"), cardArtClassOfRole("sniper"), cardArtClassOfRole("camper"), cardArtClassOfRole("hybrid"), cardArtClassOfRole("boss")].join()'), 'brawler,mage,technician,brawler,', 'a role\'s class (sniper is the MAGE, camper the TECHNICIAN, a hybrid a brawler)');
@@ -182,12 +185,12 @@ function measure(w, h) {
         same(J('cardArtObjectClass(equipPackCard("tactic:heavy_blow"), "#8fe3ff")'), 'cai-tactic_heavy_blow', 'a tactic card\'s plate: its deck key\'s colon would read as a pseudo-class and lose the rule (build 2026-11-17fx)'); same(J('cardArtFaceClass(EQUIP_CARDS.winter_crown) + "|" + cardArtObjectClass(EQUIP_CARDS.winter_crown, _cdKindCol(EQUIP_CARDS.winter_crown)) + "|" + _cdKindCol(EQUIP_CARDS.pressure_spur) + "|" + _cdKindCol({ kind: "player" })'), 'cat-c-mage|cai-winter_crown|#8fe3ff|#ffe733', 'an ice aura (the Mage\'s texture, its symbol since build 2026-11-17fk), an opportunity card (cyan), a Player card (gold)'); same(J('cardArtObjectClass({ kind: "element" }, "#ff3300")'), 'cag-ff3300', 'an element card\'s crystal');
         for (const c of J('Object.values(EQUIP_CARDS).map(c => [c.id, c.kind, c.match])')) if (c[1] === 'element' || c[1] === 'class' || c[1] === 'subclass') ok(J(`cardArtFaceClass(EQUIP_CARDS[${JSON.stringify(c[0])}])`), c[0] + ' has no texture');
     });
-    await check('a follower wears its element\'s texture under its class\'s (a hybrid a brawler\'s); a clone, something that is not a follower, or one with no element or role, none', () => {
+    await check('a follower wears its element\'s texture under its class\'s (a hybrid a brawler\'s); something that is not a follower, or one with no element or role, none', () => {
         same(J('cardArtUnitClass({ isFollower: true, element: "fire", role: "brawler" })'), 'cat-f-fire-brawler', 'a fire brawler');
         same(J('cardArtUnitClass({ isFollower: true, element: "ice", role: "sniper" })'), 'cat-f-ice-mage', 'an ice mage');
         same(J('cardArtUnitClass({ isFollower: true, element: "core", role: "camper" })'), 'cat-f-core-technician', 'a core technician');
         same(J('cardArtUnitClass({ isFollower: true, element: "toxic", role: "hybrid" })'), 'cat-f-toxic-brawler', 'a hybrid');
-        same(J('cardArtUnitClass({ isFollower: true, isClone: true, element: "ice", role: "sniper" })'), '', 'a clone'); same(J('cardArtUnitClass({ element: "ice", role: "sniper" })'), '', 'not a follower');
+        same(J('cardArtUnitClass({ element: "ice", role: "sniper" })'), '', 'not a follower');
         same(J('cardArtUnitClass({ isFollower: true, element: "plasma", role: "sniper" })'), '', 'no such element'); same(J('cardArtUnitClass({ isFollower: true, element: "ice" })'), '', 'no role');
         for (const e of J('CARD_ART_ELEMENTS')) for (const r of ['brawler', 'sniper', 'camper']) ok(J(`cardArtUnitClass({ isFollower: true, element: ${JSON.stringify(e)}, role: ${JSON.stringify(r)} })`), e + ' ' + r);
     });
@@ -207,7 +210,7 @@ function measure(w, h) {
     await check('each item is approved on its own, and all of Pack 1\'s eighteen are: each shows its baked picture without any flag; a baked piece not approved shows only with ?cardart=items (none waits now: every baked item is approved, build 2026-11-07v; the Brawler\'s three skipped); a card with none baked keeps its crystal, flag or not (docs/ART-PROCESS.md)', () => {
         const url = id => J('imgSrc("img/cards/' + id + '.png")'), all = J('CARD_ITEMS.ids'), bands = ['kindling_band', 'spore_band', 'ionic_band', 'chill_band', 'phase_band', 'lodestone_band'], sigils = ['hearth_sigil', 'miasma_sigil', 'voltaic_sigil', 'glacial_sigil', 'warp_sigil', 'keystone_sigil'], crowns = ['inferno_crown', 'pestilence_crown', 'tempest_crown', 'winter_crown', 'eclipse_crown', 'monolith_crown'], crust = ['chitin_scale', 'barnacle_bracer', 'pincer_clamp', 'tide_shell'], moll = ['mantle_gel', 'nacre_pearl', 'siphon_slime', 'regrowth_sac'], elem = ['raw_shard', 'focusing_prism', 'attuned_core', 'storm_heart'], drone = ['servo_oil', 'gyro_stabilizer', 'hunter_optics', 'overclock_chip'], jelly = ['gel_membrane', 'stinger_tendril', 'nematocyst', 'amorphous_body'], tech = ['spare_parts_kit', 'capacitor_bank', 'field_multitool', 'double_cell'], ids = all, pack1 = ids.filter(id => [bands, sigils, crowns, crust, moll, elem, drone, jelly, tech].every(l => l.indexOf(id) < 0));
         same(J('CARD_ITEMS.approved.slice().sort().join()'), ids.slice().sort().join(), 'what is approved: every baked item'); ok(J('CARD_ITEMS.approved.every(function(id){ return CARD_ITEMS.ids.indexOf(id) >= 0; })'), 'an approved item that is not baked');
-        same(pack1.slice().sort().join(), J('Object.values(EQUIP_CARDS).filter(function(c){ return c.pack === "pack1" && c.match !== "blossom"; }).map(function(c){ return c.id; }).sort().join()'), 'the baked items are Pack 1\'s eighteen (BLOOM\'s three, build 2026-11-09a, have no baked item yet: they keep the crystal)');
+        same(pack1.slice().sort().join(), J('Object.values(EQUIP_CARDS).filter(function(c){ return c.pack === "pack1" && c.kind === "element" && c.match !== "blossom"; }).map(function(c){ return c.id; }).sort().join()'), 'the baked items are Pack 1\'s eighteen (BLOOM\'s three, build 2026-11-09a, have no baked item yet: they keep the crystal; nor have the WARDS, build 2026-11-17ju)');
         same(J('["sap_vein", "nectar_heart", "dewburst"].filter(function(id){ return CARD_ITEMS.ids.indexOf(id) >= 0 || !!cardArtItemUrl(EQUIP_CARDS[id]); }).length'), 0, 'a BLOOM card with an item it has not got');
         same(J('CARD_ITEMS.ids.filter(function(id){ return CARD_ITEMS.approved.indexOf(id) < 0; })').length, 0, 'on preview: none');
         same(J('cardArtItemUrl(EQUIP_CARDS.double_cell)'), url('double_cell'), 'DOUBLE CELL, approved, without the flag');
@@ -318,5 +321,5 @@ function measure(w, h) {
     }
 
     console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-    process.exit(failures ? 1 : 0);
-})();
+    failLoudExit(failures);
+})().catch(failLoudCatch);

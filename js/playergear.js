@@ -37,8 +37,11 @@ function playerGearFacing(row) {
 
 // ── the Mutator puts the coat on ──
 // Walking the trail (Teleport Room 1, then down its staircase into the experiment lab) in that order, the Mutator is given the coat and goggles: the teleport room starts it, the lab finishes it. Kept for good.
+// ON THE HEXAGON FLOOR (every address's since 2026-12-12) Teleport Room 1 and the Experiment Lab's room are gone: the Experiment Lab is a bay of the one floor (its area hx_lab), and walking into it
+// puts the coat on (the agent's, PROVISIONAL: the trail's end kept, its start gone with the room).
 function facilityGearTick() {
     if (typeof playerClassKey === "undefined" || playerClassKey !== "mutator" || classHas("labcoat")) return;
+    if (typeof HEX_FLOOR_ON !== "undefined" && HEX_FLOOR_ON && typeof _ciZone === "function" && typeof _ciIn === "function") { const Z = _fp.gearLab || (_fp.gearLab = _ciZone("hx_lab")); if (Z) { if (_ciIn(Z, player.visualX, player.visualY)) { classGrant("labcoat"); facilityGearSay(); } return; } }
     const T = _fp.gearTrail = _fp.gearTrail || { i: 0 };
     const here = typeof facilityRoomAt === "function" && _fp && _fp.F ? facilityRoomAt(player.visualX, player.visualY, _fp.F) : null; if (!here) return;
     const id = here.id === "teleport_stair_room" ? "teleport_room_1" : here.id;

@@ -23,7 +23,7 @@
 //   kept to three places, as the equip cards keep a stat they move (a +5% on 10 is 10.5, not 10 or 11); the levelled stats the game plays with are whole numbers as before (levelledStats rounds)
 //   so an offspring is, on average, BREED.upbringing above a recruit of its personality on every stat in the list, at least 1.0185 × (the worst draw), and never past BREED.cap × it however many generations breed.
 // PROVENANCE: f.bred = { gen, parents: [uid, uid] } and f.hp0 (its born hp stat: followerHp0 below), saved with the follower (js/facilitysave.js followerRecord), kept through a respawn
-// (js/game.js) and a preserved body (js/specimen.js); a RE-ROLL makes someone new and clears both (js/helpers.js).
+// (js/game.js) and a preserved body (js/specimen.js, till the Specimens went, 2026-12-11); a RE-ROLL makes someone new and clears both (js/helpers.js).
 const BREED = { price: 50, upbringing: 1.05, variation: 0.03, cap: 2, stats: ["hp", "attack", "defense", "specialAttack", "accuracy", "will"] };
 
 let _breedArmed = null;   // the follower whose BREED button is armed (uid), and when (ms): the second tap within BREED_ARM ms breeds
@@ -33,12 +33,12 @@ function _brNow() { return typeof performance !== "undefined" && performance.now
 
 // the partner it would breed with: its bond partner, alive and a follower
 function breedPartner(f) {
-    if (!f || f.isFollower !== true || f.isClone || f.dead || typeof bondPartner !== "function") return null;
-    const p = bondPartner(f); return p && !p.dead && p.isFollower === true && !p.isClone ? p : null;
+    if (!f || f.isFollower !== true || f.dead || typeof bondPartner !== "function") return null;
+    const p = bondPartner(f); return p && !p.dead && p.isFollower === true ? p : null;
 }
 // can it breed now? { ok, partner } or { ok: false, why }
 function breedCan(f) {
-    if (!f || f.isFollower !== true || f.isClone || f.dead) return { ok: false, why: "ONLY A FOLLOWER BREEDS" };
+    if (!f || f.isFollower !== true || f.dead) return { ok: false, why: "ONLY A FOLLOWER BREEDS" };
     const p = breedPartner(f); if (!p) return { ok: false, why: "NO BOND YET: TWO FOLLOWERS BOND FIGHTING SIDE BY SIDE" };
     if (f.returningToCrystal || p.returningToCrystal) return { ok: false, why: "NOT WHILE ONE OF THEM IS BEING MADE AGAIN" };
     if (typeof partyPickBusy === "function" && partyPickBusy()) return { ok: false, why: "ANSWER THE QUESTION FIRST" };

@@ -37,6 +37,7 @@ const FP_FLOOR_STYLES = {
     polished: { base: "#1e2a4c", a: 0.6, mark: (h, o) => { o.push({ t: "L", c: "rgba(190,215,255,0.16)", w: 2, p: [-0.35, 0.2, 0.05, -0.2] }); if (h % 4 === 0) o.push({ t: "L", c: "rgba(255,225,150,0.18)", w: 1, p: [0.1, 0.4, 0.4, 0.1] }); } },
     wood:     { base: "#6d4a30", a: 0.62, mark: (h, o) => { for (const v of [-0.3, 0, 0.3]) o.push({ t: "L", c: "rgba(30,16,8,0.5)", w: 1, p: [-0.5, v, 0.5, v] }); o.push({ t: "L", c: "rgba(30,16,8,0.55)", w: 1, p: [((h % 7) - 3) / 7, -0.3, ((h % 7) - 3) / 7, 0] }); } },
     sand:     { base: "#84714c", a: 0.4, mark: (h, o) => { for (let k = 0; k < 2; k++) o.push({ t: "C", c: "rgba(255,235,190,0.16)", u: (((h >>> (k * 3)) % 9) - 4) / 10, v: (((h >>> (k * 3 + 2)) % 9) - 4) / 10, r: 0.035 }); if (h % 8 === 0) o.push({ t: "L", c: "rgba(40,28,14,0.35)", w: 1, p: [-0.35, 0.1, 0.25, 0.2] }); if (h % 17 === 0) o.push({ t: "C", c: "rgba(60,45,28,0.5)", u: 0.1, v: -0.1, r: 0.11 }); } },
+    dirt:     { base: "#6a553c", a: 0.4, mark: (h, o) => { for (let k = 0; k < 2; k++) o.push({ t: "C", c: "rgba(255,235,190,0.16)", u: (((h >>> (k * 3)) % 9) - 4) / 10, v: (((h >>> (k * 3 + 2)) % 9) - 4) / 10, r: 0.035 }); if (h % 8 === 0) o.push({ t: "L", c: "rgba(40,28,14,0.35)", w: 1, p: [-0.35, 0.1, 0.25, 0.2] }); if (h % 17 === 0) o.push({ t: "C", c: "rgba(60,45,28,0.5)", u: 0.1, v: -0.1, r: 0.11 }); } },   // (THE ARENA's packed earth since 2026-12-13: the sand's marks on a darker earth; its 3D look: design/style-evolution/live/floor.js dirtTexture)
 };
 // (_fpOpsOnly: while the floor of a few cells is built again, js/facilityplay.js facilitySolidMove: the other cells' ops go to a sink and are thrown away)
 let _fpOpsOnly = null; const _FP_OPS_SINK = [];
@@ -68,7 +69,7 @@ function _fpFloorBuild(F, only) {
     // (only: what can touch those cells is the solids, the water and the decor whose boxes come near them; the rest of the building is passed over)
     let oBox = null; if (only) { oBox = [Infinity, Infinity, -Infinity, -Infinity]; for (const k of only) { const [x, y] = k.split(",").map(Number); oBox = [Math.min(oBox[0], x), Math.min(oBox[1], y), Math.max(oBox[2], x), Math.max(oBox[3], y)]; } }
     const nearO = bb => !oBox || !bb || !(bb[2] < oBox[0] - 1.5 || bb[0] > oBox[2] + 1.5 || bb[3] < oBox[1] - 1.5 || bb[1] > oBox[3] + 1.5);
-    for (const s of F.solids) { if (s.away || !nearO(s.bb)) continue; const box = s.bb;   // (away: a hazard container that went off, for a minute: its tile is floor, js/facilityplay.js facilitySolidSet)
+    for (const s of F.solids) { if (s.away || s.walk || !nearO(s.bb)) continue; const box = s.bb;   // (walk: a prop walked on, the healing bay, js/facility.js FAC_WALK_ON: the floor under it is floor)   // (away: a hazard container that went off, for a minute: its tile is floor, js/facilityplay.js facilitySolidSet)
         for (let x = Math.floor(box[0]); x <= Math.ceil(box[2]); x++) for (let y = Math.floor(box[1]); y <= Math.ceil(box[3]); y++) if (s.shape === "circle" ? Math.hypot(x - s.at[0], y - s.at[1]) < s.r : facilityPointInPoly(x, y, s.poly)) solid.add(x + "," + y); }
     // 1. the room's own floor
     const style = new Map(); for (const f of (F.floors || [])) style.set(f.room, f);
@@ -783,7 +784,6 @@ function _fpWallPlace(F) {
         const a = r.a, b = r.b, end = a[0] + a[1] > b[0] + b[1] ? a : b;
         items.push({ type: "fp", fp: "wdecor", room: r.room, kind: "rubble", rubble: r.id, x: r.at[0], y: r.at[1], a, b, id: r.id, base: facilityRoomHeight(r.room, F) * FP_ELEV_PX, depth: end[0] + end[1] + 0.03, seed: _fpHash(Math.round(r.at[0] * 4), Math.round(r.at[1] * 4)) });
     }
-    if (typeof nestWaysItems === "function") for (const it of nestWaysItems(F)) items.push(it);   // the Nest's cracked wall and resin seal (js/nestways.js)
     return items;
 }
 const FP_HIGH_DECOR = new Set(["pipe", "wall_light", "exit_sign", "banner", "bulbs", "cable_run", "chain", "ooze_drip", "crack", "window_blind", "lamp", "clock", "vent"]);   // the kinds that hang near the top of the wall: they rise with it
@@ -936,7 +936,7 @@ function _fpDrawWDecor(it) { const fn = (facilityStyleRoom(it.room) && FP_STYLE_
 
 // ═════════════ FURNITURE ═════════════
 // Returns true if it drew the kind. `it` is one tile of a solid prop (sx / sy: whether its +x / +y face is exposed, as for the desks).
-const FP_SMALL_PROPS = new Set(["sentry", "plant", "cooler", "bin", "barrel", "beanbag", "telescope", "floodlight", "cart", "teleporter", "table", "pingpong", "rail", "spool", "toolbox", "chair", "toppled_rack"]);   // (a toppled rack lies at an angle: the floor shows round it in its cells)
+const FP_SMALL_PROPS = new Set(["plant", "cooler", "bin", "barrel", "beanbag", "telescope", "floodlight", "cart", "teleporter", "table", "pingpong", "rail", "spool", "toolbox", "chair", "toppled_rack"]);   // (a toppled rack lies at an angle: the floor shows round it in its cells)
 // the floor under a solid piece (its own tile is solid, so the tile itself is not drawn): the plain floor, the decals that lie under props, and the room's darkness
 function _fpFloorUnder(it) {
     const x = it.x, y = it.y, c = _fpP(x, y, 0); ctx.fillStyle = "#0d1424"; ctx.beginPath(); ctx.moveTo(c[0], c[1] - TILE_H); ctx.lineTo(c[0] + TILE_W, c[1]); ctx.lineTo(c[0], c[1] + TILE_H); ctx.lineTo(c[0] - TILE_W, c[1]); ctx.closePath(); ctx.fill();

@@ -8,7 +8,7 @@
 - **A RESONANCE card** is the lasting kind of card, the third type beside MODIFY and ACTION (`INSTINCT-BATTLES.md` §9.23) (the owner, 2026-12-06, asked for "a new name for these permanent cards that create a field spell or a permanent buff for the follower", of AURA, RESONANCE, PROTOCOL and FIXTURE: **"RESONANCE"**). Its name goes in the band across the top of the card, as MODIFY's and ACTION's do (`CARD-READABILITY.md`).
 - **What a RESONANCE card is** (the owner, 2026-12-06): "Resonance cards are like the greenhouse in Emberforge. They're an effect that lasts longer. It lasts the entire battle." **Any class can play one, each class its own kind** ("Any class can play [a RESONANCE] card but the way I want to balance it is brawlers to independent buffs to themselves while [Mages] put spells on the entire field and technicians [...] put equipment on the battlefield"):
   - **a Mage's:** a spell on the whole battlefield, **for both sides** ("Both sides, as drafted"): the set below;
-  - **a Brawler's:** a buff on itself alone (PROVING GROUND's +20% basic hit kept for it);
+  - ~~**a Brawler's:** a buff on itself alone (PROVING GROUND's +20% basic hit kept for it);~~ **Removed 2026-12-11** (the owner, of MOXIE: "Those hidden buffs are ancient, remove please, make card"; asked which, "Brawler RESONANCE idea"; `CARD-SET-3-VETTING.md` §1): a Brawler has no RESONANCE of its own; its power-ups are cards (MOXIE became an ACTION card). Never built;
   - **a Technician's:** equipment put on the battlefield (not yet thought through, the owner);
   - **Only the Mages' replace each other** (the owner, 2026-12-06: "I guess there will be only [the Mages'] ones replace each other cause they're like actually on the field"): one Mage RESONANCE on the field at a time, a new one (either side's) taking its place; a Brawler's and a Technician's do not replace anything, so several can last at once (*the agent's reading:* with each other and with the Mage's on the field).
 - *Earlier wording, kept as history:* it covers all three classes' lasting cards; **a Brawler's is a buff on itself**; **a Technician's is a buff for its team, or a utility on the map** (both still to draft).
@@ -50,13 +50,13 @@
 | FS7 | blossom | **GREENHOUSE** | 2 blossom | **"Boring, focus heals"**, then **"Heals +35%"** | Every heal (RALLY, healing attacks, serums) heals 35% more. |
 | FS8 | water | **RIPTIDE CURRENT** (was HIGH TIDE) | 2 water | **"Try again"**, then **"Push/pull cards 1 cheaper"** | Every card that pushes or pulls (UNDERTOW, RIPTIDE, TIDAL SURGE, HEAVY BLOW, CRUSHING TIDE…) costs 1 less energy. |
 
-- **A rule from it:** field spells do not buff Brawlers ("Personal buffs only for brawlers"): a Brawler's power-ups are its own buff cards.
+- **A rule from it:** field spells do not buff Brawlers ("Personal buffs only for brawlers"): a Brawler's power-ups are its own buff cards. *(Since 2026-12-11 those are ordinary cards, not a Brawler's RESONANCE, which was removed: `CARD-SET-3-VETTING.md` §1.)*
 - The names WARP FIELD and RIPTIDE CURRENT are the agent's (the options' own); every number the owner's where quoted, else as drafted.
 
 ## Open
 - **A name taken twice (open again):** STATIC FIELD (FS2 here, electric's Mage RESONANCE) is also the name of one of the thirty tactic cards of `2026-11-17hz` (`TACTIC-SET-2-DRAFT.md`). One needs another name (the owner's call).
 - Core's field spell (skipped: the options were core creatures +35%, every basic hit +15%, every creature 1 more hex).
-- The Brawlers' self-buffs and the Technicians' team buffs and map utilities (the owner: "which I haven't thought about yet").
+- ~~The Brawlers' self-buffs~~ (removed 2026-12-11, `CARD-SET-3-VETTING.md` §1) and the Technicians' team buffs and map utilities (the owner: "which I haven't thought about yet").
 - Whether a field spell can be taken back in your round (as a tactic card can, `INSTINCT-BATTLES.md` §9.18's refund).
 - The robots: they play no tactic cards yet; when they do, their Mages play field spells by the same rules (`FACILITY-CIRCUIT.md` §4, stage RI).
 

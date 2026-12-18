@@ -6,13 +6,17 @@
 // "FLUX MOVE", "Square" (diagonals count as one step). The defaults the first build follows (FLUX-MOVEMENT.md §11): a move never cuts the walkable floor in two; it is kept with the save.
 // The rules and the transaction run in the sandbox, checked against the map built afresh (the floor's paint, the cells, the stretches of floor, the draw pieces); the chip, the grid, the prompt's buttons and the keys
 // in the real page, on a tablet and a phone (no Chromium: it says so and passes).
+// 2026-12-12, MOVED TO THE HEXAGON FLOOR (the owner, asked whether to move the suites still set up on the old ground floor: "Now"; docs/OPEN-QUESTIONS.md, "The capsule", item 3): from the
+// switch until then this suite ran on the old floor, the way back; it runs on the tests' own game now, the hexagon floor ('?tutorial=skip'), its set-ups on the floor's rooms and areas. What
+// only the old floor had is retired where it was checked, each with a dated note; a check that changed for the floor says so where it is.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
-process.on('unhandledRejection', () => {});
+const { FOE } = require('./testfoe.js');
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 let failures = 0;
@@ -30,7 +34,7 @@ function findChromium() {
     return null;
 }
 // The real page: a flux technician's chip, a tap on a barrier, its grid, a tap on a tile, ⟳ ROTATE, ✓ PLACE; then a barrel by the keys (R does nothing for it, Enter places it); Escape calls an aim off.
-const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(async function(){
+const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = {}, step = function(n){ for (var i = 0; i < n; i++) render(); };
   canvas.setPointerCapture = function(){};
   var tapAt = function(x, y){ var r = canvas.getBoundingClientRect(); var ev = function(t){ canvas.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, clientX: r.left + x * r.width / canvas.width, clientY: r.top + y * r.height / canvas.height, pointerId: 7, isPrimary: true, pointerType: 'touch' })); }; ev('pointerdown'); ev('pointerup'); };
@@ -39,7 +43,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
   var px = function(x, y){ var d = canvas.getContext('2d').getImageData(Math.round(x), Math.round(y), 1, 1).data; return [d[0], d[1], d[2]]; };
   try {
     if (!(typeof facilityPlay !== 'undefined' && facilityPlay)) facilityPlayStart();
-    gameState.running = true; crystalMenuOpen = false; if (typeof facilityBlackoutSet === 'function') facilityBlackoutSet(false); actors = actors.filter(function(a){ return !(a instanceof Predator); }); selectedUnits.clear();
+    gameState.running = true; crystalMenuOpen = false; if (typeof facilityBlackoutSet === 'function') facilityBlackoutSet(false); actors = actors.filter(function(a){ return !(!!a && !!a.isRival); }); selectedUnits.clear();
     if (typeof dialogueClear === 'function') dialogueClear();
     var bar = fluxObject('barrier_1'), H = fluxHere(bar);
     player.x = player.targetX = player.visualX = H.x0 + 1; player.y = player.targetY = player.visualY = H.y0 + 3; player.fpPath = null;
@@ -83,25 +87,25 @@ function measure(w, h) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fx-')), file = path.join(dir, 'game.html');
     fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => SCRIPT));
     let dom = '';
-    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=30000', '--dump-dom', 'file://' + file], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 120000 }); } catch (e) { dom = String(e.stdout || ''); }
+    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=30000', '--dump-dom', require('./domstub.js').testPage('file://' + file)], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 120000 }); } catch (e) { dom = String(e.stdout || ''); }
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     const m = dom.match(/<pre id="__fx">([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : undefined;
 }
 
 async function boot(store) {
-    const context = vm.createContext(makeBrowserSandbox(store || {}, '?oldsewers')   /* (THE OLD SEWERS, gone from the game since 2026-12-07: THE UNDERGROUND in their place, tests/underground.js; the moves tested on their machinery are held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    const context = vm.createContext(makeBrowserSandbox(store || {}, '?oldsewers&tutorial=skip')   /* (THE OLD SEWERS, gone from the game since 2026-12-07: THE UNDERGROUND in their place, tests/underground.js; the moves tested on their machinery are held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */);
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run('gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; innerWidth = 1100;');
     // helpers: a squad with a flux technician; the map checked against a fresh build of it; a place in an object's grid
-    run(`globalThis.__fresh = (els) => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear();
+    run(`globalThis.__fresh = (els) => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear();
             els.forEach((el, i) => { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.role = 'camper'; f.x = player.x + 0.5 * i; f.y = player.y + 0.6; });
             partyTick(); techAbilityTick(); followers.forEach(f => { f._abReadyAt = frame; }); return followers.slice(); };
         globalThis.__put = (x, y) => { player.x = player.targetX = player.visualX = x; player.y = player.targetY = player.visualY = y; player.fpPath = null; };
         globalThis.__ok = (s, turn) => { const e = [...fluxGrid(s, !!turn)].find(([k, c]) => c.ok && !fluxBodyOn(c.cells)); return e ? e[0].split(',').map(Number) : null; };
-        globalThis.__ant = (x, y) => { const e = spawnCreature({ species: 'ant', className: 'scout' }); e.x = x; e.y = y; e.update = () => {}; e.health = e.maxHealth = 5000; return e; };
+        globalThis.__ant = (x, y) => { const e = __foe(crystal.x, crystal.y, { exact: true }); e.x = x; e.y = y; e.update = () => {}; e.health = e.maxHealth = 5000; return e; };
         globalThis.__audit = () => {   // the map as moved, against the map built afresh from it: the floor's paint, the cells, the world's tiles, the draw pieces, the stretches of floor, the bucket index
             const o = {}, F = _fp.F, P = _fp.P, incF = new Map(_fp.floorOps), incU = new Map(_fp.underOps), spr = _fp.spr, fills = _fp.fills;
             const full = _fpFloorBuild(F), fullU = _fp.underOps; let d = 0; for (const k of new Set([...incF.keys(), ...full.keys()])) if (JSON.stringify(incF.get(k)) !== JSON.stringify(full.get(k))) d++; for (const k of new Set([...incU.keys(), ...fullU.keys()])) if (JSON.stringify(incU.get(k)) !== JSON.stringify(fullU.get(k))) d++;
@@ -109,7 +113,7 @@ async function boot(store) {
             let bad = 0; const B = F.bounds; for (let x = Math.floor(B.minX); x <= Math.ceil(B.maxX); x++) for (let y = Math.floor(B.minY); y <= Math.ceil(B.maxY); y++) { const k = x + ',' + y, w = facilityWalkable(x, y, F); if (w !== _fp.cells.has(k)) bad++; if ((w && facilityWalkable(x, y, P)) !== _fp.cellsP.has(k)) bad++; }
             o.cells = bad; o.world = world.length === _fp.cells.size && world.every(t => _fp.cells.has(t.x + ',' + t.y) && worldTileMap.get(t.x + ',' + t.y) === t);
             const now = _fp.items.filter(i => i.fp === 'prop' && !i.spriteOnly && i.kind !== 'bridge').map(i => i.id + '@' + i.x + ',' + i.y + (i.sx ? 'X' : '') + (i.sy ? 'Y' : '') + (i.top ? 'T' : '') + (i.lf ? 'L' : '')).sort().join('|');
-            const fresh = []; for (const s of F.solids) for (const it of _fpPropItems(s)) fresh.push(it.id + '@' + it.x + ',' + it.y + (it.sx ? 'X' : '') + (it.sy ? 'Y' : '') + (it.top ? 'T' : '') + (it.lf ? 'L' : '')); o.items = now === fresh.sort().join('|');
+            const fresh = []; for (const s of F.solids) if (!s.walk) for (const it of _fpPropItems(s)) fresh.push(it.id + '@' + it.x + ',' + it.y + (it.sx ? 'X' : '') + (it.sy ? 'Y' : '') + (it.top ? 'T' : '') + (it.lf ? 'L' : '')); o.items = now === fresh.sort().join('|');   /* (not a piece WALKED ON, the healing bay: drawn whole, once, as a sprite, js/facilityplay.js; the hexagon floor's, since 2026-12-12 on this check) */
             const inc = _fp.comp ? new Map(_fp.comp) : null; _fp.comp = null; const lab = _fpComps(); let same = !!inc && inc.size === lab.size; const m = new Map(), back = new Map();
             if (same) for (const [k, v] of lab) { const w = inc.get(k); if (w === undefined || (m.has(v) && m.get(v) !== w) || (back.has(w) && back.get(w) !== v)) { same = false; break; } m.set(v, w); back.set(w, v); }
             o.stretches = same; o.ix = fluxObjects().every(s => { const H = fluxHere(s); return fluxCellsOf(H.x0, H.y0, H.w, H.h).every(k => { const [x, y] = k.split(',').map(Number); return facilitySolidAt(x, y, F) === s && facilitySolidAt(x, y, P) === P.solids.find(q => q.id === s.id); }); });
@@ -121,13 +125,13 @@ async function boot(store) {
     const { run, J } = await boot();
 
     group('WHAT MOVES');
-    check('the arena\'s loose crates (and its crate stack), barrels and barriers, the sewer\'s pumps and valves, and the hazard containers (build 2026-11-09yy), and nothing else: each a whole-tile box, 2 tiles a move; the barriers turn (they are two tiles long), the one-tile ones have nothing to turn; a floodlight, the truck and a tank say they do not move', () => {
+    check('the arena\'s loose crates (and its crate stack), barrels and barriers, the sewer\'s pumps and valves, and the hazard containers (build 2026-11-09yy), and nothing else: each a whole-tile box, 2 tiles a move; the barriers turn (they are two tiles long), the one-tile ones have nothing to turn; a floodlight, a stadium lamp and a boulder say they do not move (the truck and the tanks they were went on 2026-12-13)', () => {
         const r = J(`(function(){ const o = {}; o.ids = fluxObjects().map(s => s.id).sort(); o.all = _fp.F.solids.filter(s => s.flux).length; o.rooms = [...new Set(fluxObjects().map(s => s.room))];
             o.range = [...new Set(fluxObjects().map(s => s.flux.range))]; o.turn = fluxObjects().filter(s => fluxCanTurn(s)).map(s => s.id).sort(); o.sizes = fluxObjects().map(s => { const H = fluxHere(s); return H.w + 'x' + H.h; }).sort().join();
-            __fresh(['flux']); techChipTap(followers[0]); const why = []; for (const id of ['floodlight_1', 'arena_truck', 'arena_structure_01']) { floatingTexts.length = 0; techFluxPick(_fp.F.solids.find(s => s.id === id)); why.push(techAim.flux.s === null && floatingTexts.some(t => /DOES NOT MOVE/.test(t.text))); }
+            __fresh(['flux']); techChipTap(followers[0]); const why = []; for (const id of ['floodlight_5', 'floodlight_arena_3', 'boulder_arena_1']) { floatingTexts.length = 0; techFluxPick(_fp.F.solids.find(s => s.id === id)); why.push(techAim.flux.s === null && floatingTexts.some(t => /DOES NOT MOVE/.test(t.text))); }
             o.refused = why; techAimCancel(true); return o; })()`);
-        same(r.ids.join(), 'barrel_5,barrel_6,barrel_7,barrier_1,barrier_2,crate_4,crate_5,crate_6,crate_stack_3,hazard_c1,hazard_c2,hazard_x1,hazard_x2,hazard_x3,nest_boulder,sewer_pump_1,sewer_pump_2,sewer_pump_3,sewer_valve_1,sewer_valve_2,sewer_valve_3,sewer_valve_4', 'the objects (the hazard containers since build 2026-11-09yy: js/hazards.js)'); same(r.all, 22, 'others have a flux field (and the Nest\'s two flasks and its boulder since build 2026-11-12a; and the sewer pumps and valves since builds 2026-11-07b and c, the hazard containers since 2026-11-09yy)'); same(r.rooms.join(), 'arena,nest_t3,nest_t6,nest_t7,sewers', 'the rooms (the arena, and the sewer pumps since build 2026-11-07b, and the Nest\'s tunnels since build 2026-11-12a)');
-        same(r.range.join(), '2', 'the reach'); same(r.turn.join(), 'barrier_1,barrier_2,sewer_pump_1,sewer_pump_2,sewer_pump_3', 'what turns (the barriers, and the sewer pumps since build 2026-11-07b)'); same(r.sizes, '1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x2,2x1,2x1,2x1,2x1,2x1', 'the sizes'); same(r.refused.join(), 'true,true,true', 'an immovable object picked, or not said so');
+        same(r.ids.join(), 'barrel_5,barrel_6,barrel_7,barrier_1,barrier_2,crate_4,crate_5,crate_6,crate_stack_3,hazard_c1,hazard_x1,hazard_x2,sewer_pump_1,sewer_pump_2,sewer_pump_3,sewer_valve_1,sewer_valve_2,sewer_valve_3,sewer_valve_4', 'the objects (the hazard containers since build 2026-11-09yy: js/hazards.js)'); same(r.all, 19, 'others have a flux field (and the Nest\'s two flasks and its boulder from build 2026-11-12a till the Nest went, 2026-12-11; and the sewer pumps and valves since builds 2026-11-07b and c, the hazard containers since 2026-11-09yy)'); same(r.rooms.join(), 'arena,sewers', 'the rooms (the arena, and the sewer pumps since build 2026-11-07b; the Nest\'s tunnels from build 2026-11-12a till the Nest went, 2026-12-11)');
+        same(r.range.join(), '2', 'the reach'); same(r.turn.join(), 'barrier_1,barrier_2,sewer_pump_1,sewer_pump_2,sewer_pump_3', 'what turns (the barriers, and the sewer pumps since build 2026-11-07b)'); same(r.sizes, '1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x2,2x1,2x1,2x1,2x1', 'the sizes'); same(r.refused.join(), 'true,true,true', 'an immovable object picked, or not said so');
     });
 
     group('THE SIX-SIDED CARGO (build 2026-11-17ec; the owner, 2026-11-27: "an object that has that hexagonal look already to it"; draft 3: "It\'s right")');
@@ -209,19 +213,19 @@ async function boot(store) {
     check('a barrier\'s two tiles go together: its second tile on a wall or another object refuses the place; turned (along y), its new footprint is checked whole; turned in place it may stand on its own old tiles', () => {
         const r = J(`(function(){ const o = {}, b = fluxObject('barrier_2'), B = fluxHere(b), F = _fp.F;
             o.turnInPlace = fluxCheck(b, B.x0, B.y0, true, { bodies: false }); o.turnInPlace = [o.turnInPlace.ok, o.turnInPlace.w, o.turnInPlace.h, o.turnInPlace.turned];
-            const cr = fluxObject('crate_stack_3'), CS = fluxHere(cr); const saved = fluxHere(b); fluxMoveTo(b, CS.x0 - 1, CS.y0 + 1, false, { reach: false, bodies: false, quiet: true });   // (the barrier beside the crate stack: its second tile...)
+            const cr = fluxObject('crate_stack_3'), CS = fluxHere(cr); const saved = fluxHere(b); facilitySolidMove('barrier_2', CS.x0 - 1, CS.y0 + 1, saved.w, saved.h, b.flux.turned);   // (the barrier beside the crate stack: its second tile... (carried up there: since 2026-12-13 it stands on the arena's bowl's floor, the stack on its rim, and an object keeps to its height))
             o.second = fluxCheck(b, CS.x0 - 1, CS.y0, false, { bodies: false }).why;   // ...would land on the stack
             o.turned = fluxCheck(b, CS.x0, CS.y0 - 1, true, { bodies: false }).why;   // turned, its second tile on the stack
-            fluxMoveTo(b, saved.x0, saved.y0, false, { reach: false, bodies: false, quiet: true }); o.back = JSON.stringify(fluxHere(b)) === JSON.stringify(saved); return o; })()`);
+            facilitySolidMove('barrier_2', saved.x0, saved.y0, saved.w, saved.h, b.flux.turned); o.back = JSON.stringify(fluxHere(b)) === JSON.stringify(saved); return o; })()`);
         same(r.turnInPlace.join(), 'true,1,2,true', 'turned in place'); same(r.second, 'SOMETHING STANDS THERE', 'the second tile on an object'); same(r.turned, 'SOMETHING STANDS THERE', 'turned onto an object'); same(r.back, true, 'the barrier did not go back');
     });
 
     group('BODIES');
     check('nothing goes under a body: a creature, a follower or the player on any tile refuses the place (the player: YOU ARE STANDING THERE), shown and at the moment it is placed; a body beside it does not', () => {
-        const r = J(`(function(){ const o = {}, c = fluxObject('crate_6'), C = fluxHere(c), to = [C.x0 - 2, C.y0 + 1]; __put(C.x0 + 6, C.y0 - 6); const fs = __fresh(['flux']);
+        const r = J(`(function(){ const o = {}, c = fluxObject('crate_6'), C = fluxHere(c), to = [C.x0 - 1, C.y0 + 1]; __put(C.x0 + 6, C.y0 + 2); const fs = __fresh(['flux']);   /* (on the catwalks, in sight of the crate: south of the Catwalk Spur since 2026-12-18, the crates under the ledge now, and a place two hexes from the crate's own hex there) */
             const e = __ant(to[0] + 0.3, to[1] - 0.2); o.ant = fluxCheck(c, to[0], to[1], false).why; e.x = to[0] + 1.0; e.y = to[1]; o.beside = fluxCheck(c, to[0], to[1], false).why || 'ok'; e.dead = true;
             fs[0].x = to[0]; fs[0].y = to[1]; o.follower = fluxCheck(c, to[0], to[1], false).why; fs[0].x = player.x; fs[0].y = player.y;
-            __put(to[0] - 0.2, to[1] + 0.3); o.player = fluxCheck(c, to[0], to[1], false).why; __put(C.x0 + 6, C.y0 - 6);
+            __put(to[0] - 0.2, to[1] + 0.3); o.player = fluxCheck(c, to[0], to[1], false).why; __put(C.x0 + 6, C.y0 + 2);
             techChipTap(fs[0]); techFluxPick(c); techFluxTile(to[0], to[1]); const e2 = __ant(to[0], to[1]); o.atPlace = techFluxPlace(); o.aimUp = techAimActive(); o.still = JSON.stringify(fluxHere(c)) === JSON.stringify(C); o.ready = techReadyIn(fs[0]); e2.dead = true; techAimCancel(true);
             return o; })()`);
         same(r.ant, 'SOMEONE IS STANDING THERE', 'a creature'); same(r.beside, 'ok', 'a creature beside it'); same(r.follower, 'SOMEONE IS STANDING THERE', 'a follower'); same(r.player, 'YOU ARE STANDING THERE', 'the player');
@@ -230,7 +234,7 @@ async function boot(store) {
 
     group('THE FLOOR IS NEVER CUT IN TWO');
     check('a barrier turned across the Sewers\' two-tile north ledge would cut it in two: refused; a place that cuts nothing is allowed. Checked against the map itself: each refused place does cut a stretch of floor in two when it is made, each allowed one does not (a barrier carried there for the test, its room set to the Sewers\')', () => {
-        const r = J(`(function(){ const o = { refused: 0, allowed: 0, wrong: [] }, b = fluxObject('barrier_1'), p = _fp.P.solids.find(q => q.id === 'barrier_1'), home = fluxHere(b), room0 = b.room; b.room = p.room = 'sewers';
+        const r = J(`(function(){ const o = { refused: 0, allowed: 0, wrong: [] }, b = fluxObject('barrier_1'), p = _fp.P.solids.find(q => q.id === 'barrier_1'), home0 = fluxHere(b), room0 = b.room; facilitySolidMove('barrier_1', 23, 42, home0.w, home0.h, b.flux.turned); const home = fluxHere(b); b.room = p.room = 'sewers';   /* (from the arena's rim, the Sewers' floor's height: the barrier's own place is on the bowl's floor since 2026-12-13, and an object keeps to its own height, NOT ON A STAIR) */
             const cells = partyRoomCells('sewers'); const tried = []; const cm0 = _fpComps(); const stretches = () => { _fp.comp = null; return new Set(_fpComps().values()).size; }; const n0 = new Set(cm0.values()).size;
             for (const [x, y] of cells) { for (const turn of [false, true]) { const c = fluxCheck(b, x, y, turn, { reach: false, bodies: false }); if (c.ok) tried.push([x, y, turn, true]); else if (c.why === 'IT WOULD SHUT A WAY THROUGH') tried.push([x, y, turn, false]); } }
             const cut = tried.filter(t => !t[3]), fine = tried.filter(t => t[3]); o.cutCount = cut.length; o.fineCount = fine.length;
@@ -238,7 +242,7 @@ async function boot(store) {
                 const was = fluxHere(b), wasT = b.flux.turned, sz = fluxSize(b, t[2]); facilitySolidMove('barrier_1', t[0], t[1], sz.w, sz.h, t[2] ? !b.flux.turned : b.flux.turned); const n = stretches();
                 if (t[3] ? n > n0 : n <= n0) o.wrong.push(t.join() + ':' + n0 + '>' + n); if (t[3]) o.allowed++; else o.refused++;
                 const sz2 = { w: was.w, h: was.h }; facilitySolidMove('barrier_1', was.x0, was.y0, sz2.w, sz2.h, wasT); stretches(); }
-            b.room = p.room = room0; const back = fluxHere(b); o.home = back.x0 === home.x0 && back.y0 === home.y0 && back.w === home.w; return o; })()`);
+            b.room = p.room = room0; const back = fluxHere(b); o.home = back.x0 === home.x0 && back.y0 === home.y0 && back.w === home.w; facilitySolidMove('barrier_1', home0.x0, home0.y0, home0.w, home0.h, b.flux.turned); _fp.comp = null; return o; })()`);
         ok(r.cutCount > 0, 'no place on the ledge cuts it'); ok(r.fineCount > 0, 'no allowed place'); same(r.refused, Math.min(3, r.cutCount), 'the refused places tried'); same(r.wrong.length, 0, 'the check and the map disagree: ' + r.wrong.join(' ')); same(r.home, true, 'the barrier did not come home');
     });
 
@@ -290,23 +294,45 @@ async function boot(store) {
     group('THE SAVE');
     {
         const store = {}; const A = await boot(store);
-        A.run(`_fp.saveReady = true; fluxMoveTo(fluxObject('barrier_1'), 31, 48, true, { reach: false, bodies: false }); fluxMoveTo(fluxObject('crate_4'), 47, 56, false, { reach: false, bodies: false }); fluxMoveTo(fluxObject('crate_5'), 48, 57, false, { reach: false, bodies: false }); __put(31, 48.4); facilitySaveWrite();`);
+        A.run(`_fp.saveReady = true; fluxMoveTo(fluxObject('barrier_1'), 31, 48, true, { reach: false, bodies: false }); fluxMoveTo(fluxObject('crate_4'), 47, 45, false, { reach: false, bodies: false }); fluxMoveTo(fluxObject('crate_5'), 48, 46, false, { reach: false, bodies: false });   /* (the crates stand on the east rim under the catwalks' ledge since 2026-12-18: their corner is rock behind the curved wall) */ __put(31, 48.4); facilitySaveWrite();`);
         const saved = JSON.parse(store.conduit_fp_save);
         const keep = JSON.stringify(saved.moved);
         saved.moved.push({ id: 'floodlight_1', x: 1, y: 1, t: 0 }, { id: 'crate_6', x: 'a', y: 2 }, { id: 'barrel_5', x: 2, y: 2, t: 0 }, null, 7);
         store.conduit_fp_save = JSON.stringify(saved);
         const B = await boot(store);
         const r = B.J(`({ b1: fluxHere(fluxObject('barrier_1')), t: fluxObject('barrier_1').flux.turned, c4: fluxHere(fluxObject('crate_4')), c5: fluxHere(fluxObject('crate_5')), b5: fluxHere(fluxObject('barrel_5')), c6: fluxHere(fluxObject('crate_6')),
-            moved: JSON.stringify(_fp.moved), walk: [facilityWalkable(31, 48, _fp.F), facilityWalkable(30, 47, _fp.F)], playerOut: facilitySolidAt(player.x, player.y, _fp.F) === null, audit: __audit() })`);
+            moved: JSON.stringify(_fp.moved), walk: [facilityWalkable(31, 48, _fp.F), facilityWalkable(30, 48, _fp.F)], playerOut: facilitySolidAt(player.x, player.y, _fp.F) === null, audit: __audit() })`);
         const old = {}; const s2 = JSON.parse(store.conduit_fp_save); delete s2.moved; old.conduit_fp_save = JSON.stringify(s2); const C = await boot(old);
         const r2 = C.J(`({ moved: _fp.moved.length, b1: fluxHere(fluxObject('barrier_1')) })`);
         check('each moved object\'s place and turn is saved (the save\'s `moved`) and put back when the game loads, before the player\'s spot (one saved standing where an object now is goes to the start); an entry that cannot go where it was saved, or is not an object that moves, changes nothing; a game saved before FLUX MOVE moves nothing', () => {
-            same(keep, JSON.stringify([{ id: 'barrier_1', x: 31, y: 48, t: 1 }, { id: 'crate_4', x: 47, y: 56, t: 0 }, { id: 'crate_5', x: 48, y: 57, t: 0 }]), 'what was saved');
-            same([r.b1.x0, r.b1.y0, r.b1.w, r.b1.h, r.t].join(), '31,48,1,2,true', 'the barrier, turned'); same([r.c4.x0, r.c4.y0, r.c5.x0, r.c5.y0].join(), '47,56,48,57', 'the crates (one into the other\'s old place)');
-            same([r.b5.x0, r.b5.y0, r.c6.x0, r.c6.y0].join(), '25,56,49,58', 'the bad entries moved something');   // (barrel_5's home since build 2026-11-12v, when the drums left the Catwalk Spur's corner) same(r.moved, keep, 'the moves kept');
+            same(keep, JSON.stringify([{ id: 'barrier_1', x: 31, y: 48, t: 1 }, { id: 'crate_4', x: 47, y: 45, t: 0 }, { id: 'crate_5', x: 48, y: 46, t: 0 }]), 'what was saved');
+            same([r.b1.x0, r.b1.y0, r.b1.w, r.b1.h, r.t].join(), '31,48,1,2,true', 'the barrier, turned'); same([r.c4.x0, r.c4.y0, r.c5.x0, r.c5.y0].join(), '47,45,48,46', 'the crates (one into the other\'s old place)');
+            same([r.b5.x0, r.b5.y0, r.c6.x0, r.c6.y0].join(), '22,52,48,47', 'the bad entries moved something');   // (their homes since 2026-12-18, the round arena: the drum on the west rim, the crate on the east rim; barrel_5's from 2026-12-13 was 26,53, on the arena's bowl's floor; from build 2026-11-12v, when the drums left the Catwalk Spur's corner, it was 25,56) same(r.moved, keep, 'the moves kept');
             same(r.walk.join(), 'false,true', 'the floor after the load'); same(r.playerOut, true, 'the player put inside the barrier'); same(JSON.stringify(r.audit), JSON.stringify({ paint: 0, cells: 0, world: true, items: true, stretches: true, ix: true }), 'the map after the load');
-            same(r2.moved, 0, 'an old save moved something'); same([r2.b1.x0, r2.b1.y0, r2.b1.w].join(), '30,47,2', 'an old save\'s barrier');
+            same(r2.moved, 0, 'an old save moved something'); same([r2.b1.x0, r2.b1.y0, r2.b1.w].join(), '30,48,2', 'an old save\'s barrier');   // (its home since 2026-12-13, two hex rows south of where it stood, 30,47)
         });
+        // A SAVE FROM BEFORE THE ARENA'S BOWL (2026-12-13; docs/FACILITY.md, "The arena's bowl"): the truck and the tanks gone, a drum saved at its old home (now a terrace, under the bowl's floor's
+        // height: an object keeps to its own), a crate on the rim moved as before, the player saved standing where a boulder now stands
+        const s3 = JSON.parse(store.conduit_fp_save); s3.moved = [{ id: 'arena_truck', x: 21, y: 44, t: 0 }, { id: 'arena_structure_01', x: 40, y: 45, t: 0 }, { id: 'barrel_5', x: 28, y: 52, t: 0 }, { id: 'crate_4', x: 47, y: 56, t: 0 }];   // (the drum saved on a terrace of the round bowl, 2026-12-18: its home is on the rim now, and the old spot, 25,56, is rim too)
+        const D = await boot({ conduit_fp_save: JSON.stringify(Object.assign(s3, { at: null })) }), bo = D.J(`(function(){ const b = _fp.F.solids.find(q => q.id === 'boulder_arena_6'); return [b.at[0], b.at[1]]; })()`);
+        s3.at = bo; const E = await boot({ conduit_fp_save: JSON.stringify(s3) });
+        const r3 = E.J(`({ moved: _fp.moved.map(m => m.id).join(), b5: fluxHere(fluxObject('barrel_5')), c4: fluxHere(fluxObject('crate_4')), out: facilitySolidAt(player.x, player.y, _fp.F) === null, stand: facilityStandOk(player.x, player.y), truck: _fp.F.solids.some(q => /semi_truck|liquid_reserve/.test(q.kind || '')), audit: __audit() })`);
+        check('A SAVE FROM BEFORE THE ARENA\'S BOWL loads: the truck\'s and the tanks\' entries change nothing, a drum saved where a terrace is now stays home, a crate saved on the rim is put back, a player saved where a boulder now stands comes back on open floor', () => {
+            same(r3.truck, false, 'the truck or a tank'); same(r3.moved, 'crate_4', 'the moves kept'); same([r3.b5.x0, r3.b5.y0].join(), '22,52', 'the drum'); same([r3.c4.x0, r3.c4.y0].join(), '47,56', 'the crate');
+            same(r3.out && r3.stand, true, 'the player inside a boulder'); same(JSON.stringify(r3.audit), JSON.stringify({ paint: 0, cells: 0, world: true, items: true, stretches: true, ix: true }), 'the map after the load');
+        });
+        // A SAVE FROM BEFORE THE ROUND ARENA (2026-12-18; docs/FACILITY.md, "The round arena"): the south wall is a curve, and the two south corners of the old rectangle are rock. A crate saved in the
+        // south-east corner (its old home) and a drum saved in the south-west one stay home; the player saved standing in a corner, where the rock is now, comes back on open floor
+        for (const [name, at] of [['in the old south-west corner', [19, 59]], ['in the old south-east corner', [49, 59]], ['on the curved wall\'s own line', [20, 56.5]]]) {
+            const s4 = JSON.parse(store.conduit_fp_save); s4.moved = [{ id: 'crate_5', x: 49, y: 57, t: 0 }, { id: 'crate_6', x: 49, y: 58, t: 0 }, { id: 'barrel_6', x: 19, y: 59, t: 0 }]; s4.at = at;
+            const G = await boot({ conduit_fp_save: JSON.stringify(s4) });
+            const r4 = G.J(`({ moved: _fp.moved.map(m => m.id).join(), c5: fluxHere(fluxObject('crate_5')), c6: fluxHere(fluxObject('crate_6')), b6: fluxHere(fluxObject('barrel_6')), at: [player.x, player.y], room: (facilityRoomAt(player.x, player.y, _fp.F) || {}).id || null, stand: facilityStandOk(player.x, player.y), walk: facilityWalkable(player.x, player.y, _fp.F), audit: __audit() })`);
+            check('A SAVE FROM BEFORE THE ROUND ARENA loads, the player saved ' + name + ': crates and a drum saved where the rock is now stay home, and the player comes back on open floor, inside the walls', () => {
+                same(r4.moved, '', 'a move into the rock was kept'); same([r4.c5.x0, r4.c5.y0, r4.c6.x0, r4.c6.y0, r4.b6.x0, r4.b6.y0].join(), '49,46,48,47,23,52', 'the crates and the drum');
+                ok(r4.room !== null && r4.stand && r4.walk, 'the player is at ' + r4.at.join() + ', in ' + r4.room + ': not on open floor'); ok(Math.hypot(r4.at[0] - at[0], r4.at[1] - at[1]) > 0.5, 'the player is still where the rock is: ' + r4.at.join());
+                same(JSON.stringify(r4.audit), JSON.stringify({ paint: 0, cells: 0, world: true, items: true, stretches: true, ix: true }), 'the map after the load');
+            });
+        }
     }
 
     group('THE TURNED BARRIER, AND TELEGRAB GONE');
@@ -345,5 +371,5 @@ async function boot(store) {
     }
 
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');
-    process.exit(failures ? 1 : 0);
-})();
+    failLoudExit(failures);
+})().catch(failLoudCatch);

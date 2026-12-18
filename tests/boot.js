@@ -28,7 +28,7 @@ check('THE ASK: a script that failed to download is caught (it raises no error o
 check('THE ASK: before init.js runs, every file is checked — species.js among them', () => {
     const order = scriptOrder(), last = order[order.length - 2];   // the last game script before init.js
     ok(bootAt > -1 && bootAt < HTML.indexOf('<script src="js/init.js') && bootAt > HTML.indexOf('<script src="' + last), 'the boot check is not between the files and init.js');
-    ok(/"js\/species\.js": "PREDATOR_TYPES"/.test(boot), 'it does not check species.js');
+    ok(/"js\/species\.js": "FOLLOWER_TYPES"/.test(boot), 'it does not check species.js');   // (PREDATOR_TYPES went with the creatures, 2026-12-11: species.js is the followers' now)
     // Every name it checks is a real top-level declaration of a file the page loads: a probe for a file that is gone would fail every boot.
     const probes = [...boot.matchAll(/"(js\/[\w.]+)": "(\w+)"/g)].map(m => [m[1], m[2]]);
     ok(probes.length >= 20, 'only ' + probes.length + ' files are probed');

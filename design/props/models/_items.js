@@ -1,10 +1,10 @@
 // THE ITEMS IN 3D (build 2026-11-13x; the owner, 2026-11-13: "I want to redo the items in the game make them have 3-D looking assets"; shown the AMMO PACK, one piece first, design/items/icon_draft.js,
 // then: "Also change that item menu ..."). One model for each of the PACK's items (js/inventory.js ITEMS, in ITEM_ORDER), shared by two families: `pickups` (each on the floor, at the game's size) and
 // `itemicons` (each framed to fill an icon: the PACK's tiles and stage and wherever an item is drawn, js/inventory.js invDrawIcon). Twelve keep the floor designs of build 2026-11-09zz (the owner's "A A
-// heap" for the scrap; the rest the agent's), made at icon detail; six are new, each from its own lore: the healing serum, the specimen capsule, the rock, the purification module and the two potions.
+// heap" for the scrap; the rest the agent's), made at icon detail; six were new, each from its own lore: the healing serum, the specimen capsule (gone with the Specimens, 2026-12-11), the rock, the purification module and the two potions.
 // A shared file (its name starts with "_"), loaded before _style.js: so nothing is built until a family asks (ITEMS3D(id) returns a new THREE.Group, its footprint's middle at the origin, the floor at 0).
 const ITEM_3D_IDS = ["ammo_pack", "repair_kit", "flare", "power_cell", "mutagen_sample", "power_module", "mech_leg", "mech_core", "scrap_metal", "fuel_cell",
-                     "healing_serum", "specimen_capsule", "rock", "toxic_sample", "sewer_sample", "purification_module", "sleeping_potion", "sleeping_potion_copy"];
+                     "healing_serum", "rock", "toxic_sample", "sewer_sample", "purification_module", "sleeping_potion", "sleeping_potion_copy"];
 const ITEMS3D = (function () {
   let B = null;
   return function (id) { if (!B) B = make(); if (!B[id]) throw new Error('no 3D model for the item ' + id); return B[id](); };
@@ -136,18 +136,7 @@ const ITEMS3D = (function () {
         const label = tex(256, 160, (c, w, h) => { c.fillStyle = '#f4f6f2'; c.fillRect(0, 0, w, h); c.fillStyle = '#2bd679'; c.fillRect(w / 2 - 22, 22, 44, 116); c.fillRect(w / 2 - 58, h / 2 - 22, 116, 44); });
         const lb = new T.Mesh(new T.CylinderGeometry(0.0945, 0.0945, px(5.6), 28, 1, true, -0.85, 1.7), new T.MeshStandardMaterial({ map: label, metalness: 0, roughness: 0.7 })); s.add(at(lb, 0, px(5), 0));
         return g; },
-      // THE SPECIMEN CAPSULE ("frost on the inside of the glass, and something very still behind it. The seal hums"): a containment capsule lying on two cradles, frosted glass, steel end caps with
-      // their seals glowing ice blue, a curled dark shape asleep inside
-      specimen_capsule() { const g = G(), s = G(); s.rotation.y = 0.4; g.add(s); const ice = '#aeeaff', L = 0.3, R = 0.068, y0 = 0.085;
-        for (const x of [-0.09, 0.09]) { s.add(at(cbox(0.03, px(3.2), 0.11, 0.006, steelDk), x, px(1.6), 0)); }
-        const body = G(); body.position.y = y0; s.add(body);
-        const inner = G(); inner.add(at(new T.Mesh(new T.SphereGeometry(0.038, 16, 12), STY.std('#20262e', 0.2, 0.7)), 0, -0.006, 0)); inner.children[0].scale.set(1.5, 0.75, 0.9);
-        for (const [x, z, a] of [[0.035, 0.03, 0.6], [-0.03, 0.032, -0.5], [0.02, -0.03, 2.4], [-0.025, -0.028, -2.3]]) inner.add(at(rot(cyl(0.005, 0.004, 0.05, STY.std('#20262e', 0.2, 0.7), 6), PI / 2, a, 0.3), x, -0.016, z));
-        body.add(inner);
-        body.add(rot(cyl(R, R, L, frost, 28, 1, true), 0, 0, PI / 2)); body.add(rot(cyl(R * 1.01, R * 1.01, L, glass, 28), 0, 0, PI / 2));
-        for (const sg of [-1, 1]) { body.add(at(rot(cyl(R * 1.12, R * 1.12, 0.05, steel, 28), 0, 0, PI / 2), sg * (L / 2 + 0.02), 0, 0)); body.add(at(rot(ring(R * 1.13, 0.008, STY.glow(ice, 1.2), 28), 0, 0, 0), sg * (L / 2 - 0.004), 0, 0)); body.children[body.children.length - 1].rotation.set(0, PI / 2, 0);
-          body.add(at(rot(cyl(R * 0.6, R * 0.6, 0.012, steelDk, 20), 0, 0, PI / 2), sg * (L / 2 + 0.05), 0, 0)); }
-        return g; },
+      // (THE SPECIMEN CAPSULE's model went with the Specimens, 2026-12-11: its cells were taken off both sheets, where its pixels stay until the next bake)
       // THE ROCK ("scorched on one side where the thermite went through. Something has been scratching at the other"): a rough faceted lump, charred and glowing with embers on its front, scratched on its end
       rock() { const g = G(), geo = new T.IcosahedronGeometry(0.11, 1), p = geo.attributes.position, col = [], v = new T.Vector3();
         const n3 = (x, y, z) => Math.sin(x * 37.1 + y * 11.7) * 0.5 + Math.sin(y * 23.3 + z * 41.9) * 0.3 + Math.sin(z * 17.7 + x * 29.3) * 0.2;

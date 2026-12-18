@@ -19,7 +19,8 @@
 const fs = require('fs'), vm = require('vm'), path = require('path'), os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
-process.on('unhandledRejection', () => {});
+const { FOE } = require('./testfoe.js');
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -36,7 +37,7 @@ function findChromium() {
     return null;
 }
 // THE REAL PAGE: the copy on a plain grey picture with a white dot (LOW, then HIGH): where the dot lands, the middle, a corner; then a fight in the arena drawn by the game's own loop
-const SCRIPT = `<script>window.__errs = []; window.addEventListener('error', function(e){ window.__errs.push(String(e.message)); });
+const SCRIPT = `<script>${FOE}</script><script>window.__errs = []; window.addEventListener('error', function(e){ window.__errs.push(String(e.message)); });
 window.addEventListener('load', function(){ setTimeout(function(){
   var out = {}, step = function(n){ for (var i = 0; i < n; i++) render(); };
   try {
@@ -49,20 +50,15 @@ window.addEventListener('load', function(){ setTimeout(function(){
     gfxLow = false; plain(); battleViewPost(); out.high = { dot: lum(q[0], q[1]), mid: lum(W / 2 + 40, H / 2 + 40), corner: lum(6, H - 6), blur: !!_bvDraw.cvs.edge };
     drawFacilityNetworkHUD = keepHud; battleViewReset(); out.size = [W, H];
     var A = _fp.F.byId.get('arena').bb, cx = (A[0] + A[2]) / 2, cy = (A[1] + A[3]) / 2; player.x = player.targetX = player.visualX = cx; player.y = player.targetY = player.visualY = cy; player.fpPath = null;
-    actors = actors.filter(function(a){ return !(a instanceof Predator); });
-    var ant = spawnCreature({ species: 'ant', className: 'worker', x: cx + 3, y: cy, level: 4 }); ant.x = cx + 3; ant.y = cy; ant.update = function(){}; ant.health = ant.maxHealth = 5000; ant.spawnProtection = 0; ant.currentTarget = player;
+    actors = actors.filter(function(a){ return !(!!a && !!a.isRival); });
+    var ant = __foe(cx + 3, cy, { level: 4, exact: true }); ant.x = cx + 3; ant.y = cy; ant.update = function(){}; ant.health = ant.maxHealth = 5000; ant.spawnProtection = 0; ant.currentTarget = player;
     step(BATTLE_VIEW.easeIn + 4); out.on = battleViewOn(); out.z = battleViewZoom();
     applyStun(ant, 200); floatingTexts.push({ world: true, x: ant.x, y: ant.y, text: 'SLASHING WEAK!', color: '#ffcc00', size: 11, life: 40, vy: -0.015 }); floatingTexts.push({ world: true, x: ant.x, y: ant.y, text: 'FIRE RESIST', color: '#88aaff', size: 11, life: 40, vy: -0.015 });
     step(12); out.still = battleViewOn(); out.fighters = _bvFighters().length;
     out.faces = Object.keys(BV_FACES).filter(function(k){ return !document.fonts.check(battleFace(k, 20)); });
     var foeHit = floatingTexts.length; applyDamage(ant, 20, player, null, false, false, { type: 'crushing', player: true }); var nt = floatingTexts[floatingTexts.length - 1];
     step(BATTLE_VIEW.num.glide + 2); var ln = _bvDraw.land.get(nt); out.landed = !!(ln && ln.main); out.numErrs = window.__errs.length;
-    // THE TRUCK BEHIND THE FIGHT (build 2026-11-11r; build 2026-11-11l had it flat in any fight): beside it with everyone in front of it, it is itself; made to fade (as if it hid someone), the same frame's zoom shows it see-through, and it comes back
-    var T = _fp.F.solids.find(function(s){ return s.kind === 'semi_truck'; }); player.x = player.targetX = player.visualX = T.bb[2] + 3; player.y = player.targetY = player.visualY = (T.bb[1] + T.bb[3]) / 2; player.fpPath = null;
-    ant.x = player.x + 2; ant.y = player.y; ant.currentTarget = player; step(BATTLE_VIEW.easeIn + BATTLE_VIEW.fade + 6);
-    var tc = _bvScr(T.bb[0] + 1.5, (T.bb[1] + T.bb[3]) / 2, 40), lumBox = function(){ var d = ctx.getImageData(Math.round(tc[0]) - 40, Math.round(tc[1]) - 40, 80, 80).data, s2 = 0; for (var i = 0; i < d.length; i += 4) s2 += (d[i] + d[i + 1] + d[i + 2]) / 3; return Math.round(s2 / (d.length / 4)); };
-    out.truckSolid = lumBox(); out.truckHides = _bvDraw.hideIds.has(T.id); var keepH = battleHides; battleHides = function(it){ return !!it && it.fp === 'prop' && it.id === T.id; }; step(BATTLE_VIEW.fade + 4); out.truckGhost = lumBox();
-    battleHides = keepH; step(BATTLE_VIEW.fade + 4); out.truckBack = lumBox(); out.truckOn = battleViewOn();
+    // (THE TRUCK BEHIND THE FIGHT, see-through in the zoom: retired 2026-12-13 with the truck, below)
   } catch (err) { out.err = String(err && err.stack || err); }
   out.errs = window.__errs.slice(0, 3);
   var pre = document.createElement('pre'); pre.id = '__bv'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
@@ -79,14 +75,14 @@ function realPage() {
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`facilityBlackoutSet(false); gameState.running = true; canvas.width = 1280; canvas.height = 860; innerWidth = 1100; _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; if (typeof dialogueClear === 'function') dialogueClear();
         globalThis.__put = (x, y) => { player.x = player.targetX = player.visualX = x; player.y = player.targetY = player.visualY = y; player.fpPath = null; };
-        globalThis.__calm = () => { actors = actors.filter(a => !(a instanceof Predator)); };
+        globalThis.__calm = () => { actors = actors.filter(a => !(!!a && !!a.isRival)); };
         const A = _fp.F.byId.get('arena').bb; globalThis.__mid = () => __put((A[0] + A[2]) / 2, (A[1] + A[3]) / 2);
-        globalThis.__foe = (dx, dy) => { const p = spawnCreature({ species: 'ant', className: 'worker', x: player.x + dx, y: player.y + dy, level: 2 }); p.x = player.x + dx; p.y = player.y + dy; p.update = () => {}; p.health = p.maxHealth = 5000; p.spawnProtection = 0; p.currentTarget = null; p.lastAttacker = null; p.biteTarget = null; p.asleep = 0; p.stunned = 0; return p; };
+        globalThis.__foe = (function (mk) { return (dx, dy) => { const p = mk(player.x + dx, player.y + dy, { level: 2, exact: true }); p.x = player.x + dx; p.y = player.y + dy; p.update = () => {}; p.health = p.maxHealth = 5000; p.spawnProtection = 0; p.currentTarget = null; p.lastAttacker = null; p.biteTarget = null; p.asleep = 0; p.stunned = 0; return p; }; })(globalThis.__foe);
         globalThis.__mate = (dx, dy) => { spawnFollowerAtCrystal('fire', 'brawler'); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 0; f.x = player.x + dx; f.y = player.y + dy; return f; };
         globalThis.__tick = n => { for (let i = 0; i < n; i++) { frame++; battleViewTick(); } };
         globalThis.__on = () => { _bv.k = 1; _bv.z = BATTLE_VIEW.zoom; _bvDraw.fightersAt = -1; };
@@ -107,13 +103,13 @@ function realPage() {
             __calm(); return o; })()`);
         same(JSON.stringify(r), JSON.stringify({ idle: false, you: true, mate: true, bite: true, hit: true, oldHit: false, notYours: false, ordered: true }), 'engaged (minding its business; going for you; for one of yours; biting one of yours; hit by you now; 2 s ago; hit by another creature; your squad ordered at it)');
     });
-    check('not one too far (over 7 tiles), out of sight, asleep, a clone, one of yours or dead', () => {
+    check('not one too far (over 7 tiles), out of sight, asleep, one of yours or dead (a clone too, till the clones went, 2026-12-11)', () => {
         const r = J(`(function(){ __calm(); __mid(); const o = {}, foe = __foe(3, 0), t0 = foe.team; foe.currentTarget = player;
             foe.x = player.x + BATTLE_VIEW.reach + 0.5; o.far = battleEngaged(); foe.x = player.x + BATTLE_VIEW.reach - 0.5; o.edge = battleEngaged(); foe.x = player.x + 3;
             const keep = facilitySeesFrom; facilitySeesFrom = () => false; try { o.unseen = battleEngaged(); } finally { facilitySeesFrom = keep; }
-            foe.asleep = 200; o.asleep = battleEngaged(); foe.asleep = 0; foe.isClone = true; o.clone = battleEngaged(); foe.isClone = false;
+            foe.asleep = 200; o.asleep = battleEngaged(); foe.asleep = 0;
             foe.team = 'green'; o.green = battleEngaged(); foe.team = t0; foe.dead = true; o.dead = battleEngaged(); foe.dead = false; o.back = battleEngaged(); __calm(); return o; })()`);
-        same(JSON.stringify(r), JSON.stringify({ far: false, edge: true, unseen: false, asleep: false, clone: false, green: false, dead: false, back: true }), 'engaged');
+        same(JSON.stringify(r), JSON.stringify({ far: false, edge: true, unseen: false, asleep: false, green: false, dead: false, back: true }), 'engaged');
     });
     check('it eases in over 0.4 s to 1.25x (smoothly: halfway in, an eighth of a zoom), stays 3 s after the last creature engaging, then eases out over 0.6 s', () => {
         const r = J(`(function(){ __calm(); __mid(); __off(); const o = {}, foe = __foe(3, 0); foe.currentTarget = player;
@@ -124,12 +120,11 @@ function realPage() {
         ok(r.held >= 180 - 6 && r.held <= 180 + 2, 'held ' + r.held + ' frames after the last creature engaging (3 s)');
         ok(Math.abs(r.out - 36) <= 1, 'out over ' + r.out + ' frames'); same(r.end.join(), 'false,1', 'out at the end');
     });
-    check('a knockout (three hits, or the queen\'s) eases it out at once, not 3 s on', () => {
+    check('a knockout (three hits; the queen\'s went with her, 2026-12-11) eases it out at once, not 3 s on', () => {
         const r = J(`(function(){ __calm(); __mid(); __off(); const o = {}, foe = __foe(3, 0); foe.currentTarget = player; __tick(BATTLE_VIEW.easeIn + 2); o.on = battleViewK();
             battleViewDrop(); foe.currentTarget = null; __tick(1); o.next = battleViewK() < 1; __tick(BATTLE_VIEW.easeOut); o.out = battleViewK(); __calm(); __off(); return o; })()`);
         same(JSON.stringify(r), JSON.stringify({ on: 1, next: true, out: 0 }), 'out (in, the next frame, after 0.6 s)');
         ok(/playerCombatReset\(\);[^\n]*\n\s*if \(typeof battleViewDrop === "function"\) battleViewDrop\(\);/.test(rd('js/game.js')), 'the knockout does not ask');
-        ok(/function questQueenTakesYou\(\) \{[\s\S]*?battleViewDrop\(\);[\s\S]*?\n\}/.test(rd('js/quests.js')), 'the queen\'s does not ask');
     });
     check('the dialogue box and ?attract keep it out (it eases out while they are up); a new game puts it out at once', () => {
         const r = J(`(function(){ __calm(); __mid(); __off(); const o = {}, foe = __foe(3, 0); foe.currentTarget = player; __tick(BATTLE_VIEW.easeIn + 2); o.on = battleViewK();
@@ -192,7 +187,7 @@ function realPage() {
         same((I.match(/const \[_ux, _uy\] = typeof bvUnzoom === "function" \? bvUnzoom\((ex, ey|pressX, pressY)\) : \[(ex, ey|pressX, pressY)\];/g) || []).length, 3, 'the three tile picks in js/input.js (a tap, a hold, a press)');
     });
     check('every picker that works out the world from a tap takes the tap back through the zoom first, once (FLUX MOVE\'s tile through the technicians\' own)', () => {
-        for (const [f, fn] of [['js/techabilities.js', 'techScreenToWorld'], ['js/techabilities.js', 'techRubbleAtScreen'], ['js/techabilities.js', 'techSiteTap'], ['js/fluxmove.js', 'fluxPropAtScreen'], ['js/mutator.js', 'cloneBodyAtScreen'], ['js/stations.js', 'facilityStationTap'], ['js/specimen.js', 'specimenTap']])
+        for (const [f, fn] of [['js/techabilities.js', 'techScreenToWorld'], ['js/techabilities.js', 'techRubbleAtScreen'], ['js/techabilities.js', 'techSiteTap'], ['js/fluxmove.js', 'fluxPropAtScreen'], ['js/stations.js', 'facilityStationTap']]   /* (and js/mutator.js fallenBodyAtScreen and js/specimen.js specimenTap, till the Specimens went, 2026-12-11) */)
             ok(new RegExp('function ' + fn + '\\(ex, ey\\) \\{\\n\\s*if \\(typeof bvUnzoom === "function"\\) \\[ex, ey\\] = bvUnzoom\\(ex, ey\\);').test(rd(f)), fn + ' (' + f + ') does not take the tap back through the zoom');
         ok(/function fluxTileAtScreen\(ex, ey\) \{ if \(typeof techScreenToWorld !== "function"\) return null; const p = techScreenToWorld\(ex, ey\);/.test(rd('js/fluxmove.js')), 'FLUX MOVE\'s tile');
         ok(!/bvUnzoom/.test(rd('js/fluxmove.js').match(/function fluxTileAtScreen[^\n]*/)[0]), 'FLUX MOVE\'s tile goes through the zoom twice');
@@ -229,15 +224,13 @@ function realPage() {
     });
 
     group('THE WORDS: no names over the units; WEAK and STUNNED on the floor; RESIST off like nothing');
-    check('no names and no small bars over the units from halfway into the view (js/draw.js asks, for a creature and a follower)', () => {
+    check('no names and no small bars over the units from halfway into the view (js/draw.js asks, for a follower: a robot\'s form is one)', () => {
         const D = rd('js/draw.js');
-        same((D.match(/const _bvHud = typeof battleHidesUnitHud === "function" && battleHidesUnitHud\(actor\);/g) || []).length, 2, 'the two unit drawers do not ask');
-        ok(/if \(!_bvHud\) drawHealthBar\(/.test(D) && /if \(!_bare && !_bvHud\) drawHealthBar\(/.test(D), 'the small bars are drawn');
-        ok(/if \(!_bvHud && typeof drawUnitTag === "function"/.test(D) && /if \(!_bare && !_bvHud && typeof drawUnitTag === "function"\)/.test(D), 'the names are drawn');
-        const r = J(`(function(){ __calm(); __mid(); const foe = __foe(2, 0), seen = [], keepB = drawHealthBar, keepT = drawUnitTag; drawHealthBar = () => seen.push('bar'); drawUnitTag = () => seen.push('tag');
-            const o = {}; try { __off(); _drawPredatorBars(foe, 600, 400, ctx); o.off = seen.splice(0).join(); _bv.k = 0.4; _drawPredatorBars(foe, 600, 400, ctx); o.little = seen.splice(0).join(); __on(); _drawPredatorBars(foe, 600, 400, ctx); o.on = seen.splice(0).join(); }
-            finally { drawHealthBar = keepB; drawUnitTag = keepT; } __calm(); __off(); return o; })()`);
-        same(JSON.stringify(r), JSON.stringify({ off: 'bar,tag', little: 'bar,tag', on: '' }), 'over a creature (out, a little in, in)');
+        same((D.match(/const _bvHud = typeof battleHidesUnitHud === "function" && battleHidesUnitHud\(actor\);/g) || []).length, 1, 'the unit drawer does not ask (one since the creatures\' went, 2026-12-11)');
+        ok(/if \(!_bare && !_bvHud\) drawHealthBar\(/.test(D), 'the small bars are drawn');
+        ok(/if \(!_bare && !_bvHud && typeof drawUnitTag === "function"\)/.test(D), 'the names are drawn');
+        const r = J(`(function(){ __calm(); __mid(); const foe = __foe(2, 0), o = {}; __off(); o.off = battleHidesUnitHud(foe); _bv.k = 0.4; o.little = battleHidesUnitHud(foe); __on(); o.on = battleHidesUnitHud(foe); __calm(); __off(); return o; })()`);
+        same(JSON.stringify(r), JSON.stringify({ off: false, little: false, on: true }), 'over a robot\'s form (out, a little in, in; the creatures\' own drawer went with them, 2026-12-11)');
     });
     check('WEAK (any part\'s) and STUNNED are not drawn in the air in a fight; RESIST is drawn small (11 px) and pale, drifting off and fading; the other words on the world are the view\'s too; out of a fight all as they were', () => {
         const r = J(`(function(){ __mid(); const o = {}, W = { world: true, x: player.x + 1, y: player.y, text: 'SLASHING WEAK!', life: 40 }, E = { world: true, x: player.x + 1, y: player.y, text: 'FIRE WEAK!', life: 40 }, S = { world: true, x: player.x, y: player.y, text: 'STUNNED', life: 60 }, R = { world: true, x: player.x, y: player.y, text: 'FIRE RESIST', life: 40 }, N = { world: true, x: player.x, y: player.y, text: '12', life: 30 }, B = { x: 600, y: 300, text: 'SLASHING WEAK!', life: 40 };
@@ -284,26 +277,7 @@ function realPage() {
         same(r.stops[0], r.stops[1], 'a shot through it in the fight'); ok(r.stops[0] !== 'through', 'the shot went through'); same(r.hides, false, 'faded out of a fight');
     });
 
-    check('a big object fades whole (build 2026-11-11i): one of its tiles hiding a fighter fades every tile of it, stepped once a frame; its outline goes round it, not between its tiles; an inner tile has the nearest floor under it', () => {
-        const r = J(`(function(){ __calm(); __mid(); const o = {}, S = _fp.items.filter(i => i.fp === 'prop' && i.kind === 'semi_truck'), id = S.length && S[0].id; o.n = S.length; o.oneId = S.every(i => i.id === id);
-            if (!S.length) return o; const xs = S.map(i => i.x), ys = S.map(i => i.y), x0 = Math.min(...xs), y0 = Math.min(...ys), x1 = Math.max(...xs), y1 = Math.max(...ys);
-            __put(x1 + 3, y0 + 1); const foe = __foe(0, 0); foe.x = x1 - 0.5; foe.y = y0 - 1.5; __on(); frame++;   // (behind its front tile, near you)
-            const front = S.find(i => i.x === x1 && i.y === y0), box = _bvUnitBox(foe.x, foe.y); for (const i of S) _bvDraw.rects.set(i, { at: frame, r: i === front ? box.slice() : [-9e3, -9e3, -8.9e3, -8.9e3] });
-            const list = S.slice(); battleViewDecals(list); o.hides = _bvDraw.hideIds.has(id);
-            const keep = _fpDrawProp, alphas = []; _fpDrawProp = () => alphas.push(+ctx.globalAlpha.toFixed(3)); ctx.globalAlpha = 1;
-            try { for (const i of S) drawFacilityItem(i); } finally { _fpDrawProp = keep; } o.alphas = [...new Set(alphas)]; o.drawn = alphas.length; o.fade = +battleFadeOf(front).toFixed(4);
-            const stamps = list.filter(i => i.fp === 'bvdecal' && i.depth < BV_DECAL0); let edges = 0; const keepM = ctx.moveTo, keepO = _fpDrawOps, keys = []; ctx.moveTo = () => edges++; _fpDrawOps = (ops, cx, cy, k) => keys.push(k);
-            try { for (const st of stamps) st.draw(); } finally { ctx.moveTo = keepM; _fpDrawOps = keepO; }
-            const set = new Set(S.map(i => i.x + ',' + i.y)); o.perimeter = S.reduce((n, i) => n + [[i.x, i.y - 1], [i.x + 1, i.y], [i.x, i.y + 1], [i.x - 1, i.y]].filter(q => !set.has(q[0] + ',' + q[1])).length, 0);
-            o.edges = edges - stamps.length; o.stamps = stamps.length; o.floors = keys.length; o.ownFloor = keys.some(k => set.has(k));
-            const inner = S.find(i => i.x > x0 && i.x < x1 && i.y > y0 && i.y < y1), k = inner ? _bvFloorKey(inner.x, inner.y) : null, kx = k ? k.split(',').map(Number) : null;
-            o.inner = !!k && !set.has(k) && Math.max(Math.abs(kx[0] - inner.x), Math.abs(kx[1] - inner.y)) <= 6;
-            for (const i of S) _bvDraw.rects.delete(i); _bvDraw.fade.delete(id); __calm(); __off(); __mid(); return o; })()`);
-        ok(r.n > 4 && r.oneId, 'the semi truck is not one object of many tiles: ' + JSON.stringify(r)); same(r.hides, true, 'one tile over a fighter does not count');
-        same(r.drawn, r.n, 'not every tile was drawn once'); same(r.alphas.length, 1, 'its tiles at different strengths: ' + r.alphas); ok(r.alphas[0] < 1, 'not fading');
-        same(r.fade, +(1 / J('BATTLE_VIEW.fade')).toFixed(4), 'the fade stepped more than once in a frame'); same(r.stamps, r.n, 'a tile without its floor'); same(r.floors, r.n, 'a tile without a floor');
-        same(r.ownFloor, false, 'a floor taken from under the object itself'); same(r.edges, r.perimeter, 'the outline is not round it (edges drawn, the edges round it)'); same(r.inner, true, 'an inner tile has no floor near');
-    });
+    // (Retired 2026-12-13: "a big object fades whole (build 2026-11-11i)...": the arena's truck, the big object of many tiles these were tried on, went on 2026-12-13 (the owner: "no truck"), and no other big object on the floor is a plain rectangle of tiles; the 2D game's real-time fights are the capsule's since 2026-12-12, so the checks were retired, not moved.)
     check('what is noted of an object\'s picture as it is drawn (js/propsprites.js _psBlit): the whole sprite for a one-tile object, its own column for a tile of a big one; nothing out of the view', () => {
         const r = J(`(function(){ const keep = { i: _psImg, c: _psCell, s: _psSlice }, o = {}; _psImg = () => ({}); _psCell = () => ({ x: 0, y: 0, w: 100, h: 200, ax: 50, ay: 180 }); _psSlice = () => ({ cv: { width: 30, height: 150 }, dx: -15, dy: -140 });
             const A = { fp: 'prop', x: 30, y: 45 }, B = { fp: 'prop', x: 31, y: 45 };
@@ -321,15 +295,15 @@ function realPage() {
         same(r.faces.join(' | '), 'slashing=normal 400 25px "BV Bangers" | piercing=italic 900 25px "BV Barlow" | projectile=italic 700 25px "BV Chakra" | crushing=normal 400 25px "BV Titan" | earthquake=normal 400 25px "BV Dirt" | elemental=normal 900 25px "BV Cinzel" | status=normal 700 25px "BV Pixelify"', 'the faces');
         same(r.kinds.join(), 'piercing,status,status,true', 'a hit\'s face (its type; none; an unknown one; a follower\'s form\'s)');
     });
-    check('the bonus in a hit (js/damage.js dmgBaseShare): a weakness\'s extra is the bonus, landing second; a resistance stays in the first part; a plain hit has none', () => {
-        const r = J(`(function(){ __calm(); __mid(); const foe = __foe(2, 0), row = dmgRow(foe), kinds = ['slashing', 'piercing', 'projectile', 'crushing', 'earthquake', 'elemental'], o = {};
+    check('the bonus in a hit (js/damage.js dmgBaseShare; the foe a robot\'s QUILLSTONE, the creatures gone 2026-12-11): a weakness\'s extra is the bonus, landing second; a resistance stays in the first part; a plain hit has none', () => {
+        const r = J(`(function(){ __calm(); __mid(); const foe = __foe(2, 0), row = dmgRow(Object.assign(foe, { evolved: 'quillstone' })), kinds = ['slashing', 'piercing', 'projectile', 'crushing', 'earthquake', 'elemental'], o = {};
             for (const k of kinds) { dmgApply(foe, 10, player, null, { type: k, player: true }); o[k] = [+dmgRowMult(row, k).toFixed(3), +dmgBaseShare.toFixed(4)]; } __calm(); return o; })()`);
         let weak = 0, plain = 0, resist = 0;
         for (const [k, [m, sh]] of Object.entries(r)) { if (m > 1) { weak++; ok(Math.abs(sh - 1 / m) < 1e-3, k + ': the bonus share ' + sh + ' for ×' + m); } else { same(sh, 1, k + ' (×' + m + ') has a bonus'); if (m < 1) resist++; else plain++; } }
         ok(weak >= 1 && resist + plain >= 1, 'the test\'s creature has no weakness or no plain or resisted type: ' + JSON.stringify(r));
     });
     check('a hit\'s number knows whom it hit, its face, the way the blow went (the attacker through the target, on the screen) and the bonus in it; a hit on a creature near you brings the view on at once; a bonus keeps the number up long enough', () => {
-        const r = J(`(function(){ __calm(); __mid(); __off(); const foe = __foe(2, 0); foe.health = foe.maxHealth = 900; const k = ['crushing', 'earthquake', 'slashing', 'piercing', 'projectile'].find(t => dmgRowMult(dmgRow(foe), t) > 1) || 'crushing';
+        const r = J(`(function(){ __calm(); __mid(); __off(); const foe = __foe(2, 0); foe.evolved = 'quillstone'; foe.stats.defense = 0; foe.health = foe.maxHealth = 900; const k = ['crushing', 'earthquake', 'slashing', 'piercing', 'projectile'].find(t => dmgRowMult(dmgRow(foe), t) > 1) || 'crushing';
             applyDamage(foe, 30, player, null, false, false, { type: k, player: true }); const t = floatingTexts[floatingTexts.length - 1], h = _bvDraw.hits.get(t), m = dmgRowMult(dmgRow(foe), k), all = Math.round(30 * m);
             const o = { on: battleViewOn(), unit: h && h.unit === foe, kind: h && h.kind === k, dir: h && h.dir.map(v => +v.toFixed(3)), all: h && h.all === all, bonus: h && h.bonus === all - Math.max(1, Math.round(all / m)), life: t.life, life0: _bvDraw.life0.get(t) };
             const sx = (2 - 0) * TILE_W, sy = (2 + 0) * TILE_H, L = Math.hypot(sx, sy); o.want = [+(sx / L).toFixed(3), +(sy / L).toFixed(3)]; __calm(); __off(); return o; })()`);
@@ -337,7 +311,7 @@ function realPage() {
         same(r.life, 2 * 20 + 8 + 2, 'a number with a bonus is not up long enough for the bonus'); same(r.life0, r.life, 'its first life is not kept');
     });
     check('a creature\'s number: knocked off along the blow, back into its bar where the health is cut by frame 20, lying flat there; the bar drops only as it lands, the piece breaking off; then the bonus slides to its own cut and lands second', () => {
-        const r = J(`(function(){ __calm(); __mid(); __off(); const foe = __foe(2, 0); foe.health = foe.maxHealth = 900; const k = ['crushing', 'earthquake', 'slashing', 'piercing', 'projectile'].find(t => dmgRowMult(dmgRow(foe), t) > 1) || 'crushing';
+        const r = J(`(function(){ __calm(); __mid(); __off(); const foe = __foe(2, 0); foe.evolved = 'quillstone'; foe.stats.defense = 0; foe.health = foe.maxHealth = 900; const k = ['crushing', 'earthquake', 'slashing', 'piercing', 'projectile'].find(t => dmgRowMult(dmgRow(foe), t) > 1) || 'crushing';
             applyDamage(foe, 40,   /* (40: a weakness is 1.75 since build 2026-11-17dd, and 30 would not come to a whole number) */ player, null, false, false, { type: k, player: true }); const t = floatingTexts[floatingTexts.length - 1], h = _bvDraw.hits.get(t), N = BATTLE_VIEW.num, z = () => _bv.z, o = { at: [], bar: {} };
             const keepT = ctx.translate, keepTr = ctx.transform; let cap = [], fits = []; ctx.translate = (x, y) => cap.push([x, y]); ctx.transform = (a, b, c, d) => fits.push(+c.toFixed(3));
             try { for (let age = 0; age <= 2 * N.glide + N.gone + 1; age++) {
@@ -388,30 +362,8 @@ function realPage() {
     });
 
     group('IN FRONT OF THE FIGHT (build 2026-11-11r; build 2026-11-11l had the big objects and the walls flat in any fight): an object or a wall piece fades only while it stands in front of someone in the fight');
-    check('an object, big or small, fades only while it stands in front of someone in the fight: the truck, both tanks and a barrel hiding nobody stay themselves; the truck with a tile over the player, nearer the camera, fades whole; out of a fight, never', () => {
-        const r = J(`(function(){ __calm(); __mid(); __on(); frame++; const truck = _fp.items.filter(i => i.fp === 'prop' && i.kind === 'semi_truck'), tanks = _fp.items.filter(i => i.fp === 'prop' && i.kind === 'liquid_reserve' && !i.spriteOnly),
-                small = _fp.items.find(i => i.fp === 'prop' && i.kind === 'barrel'); for (const i of [...truck, ...tanks, small]) _bvDraw.rects.set(i, { at: frame, r: [-9e3, -9e3, -8.9e3, -8.9e3] });
-            battleViewDecals([...truck, ...tanks, small]); const o = { none: [...new Set([...truck, ...tanks].map(i => i.id))].map(id => _bvDraw.hideIds.has(id)), small: _bvDraw.hideIds.has(small.id), kinds: [truck.length, tanks.length] };
-            const front = truck.slice().sort((a, b) => b.x + b.y - a.x - a.y)[0], px = player.visualX, py = player.visualY; player.visualX = front.x - 1; player.visualY = front.y - 1;
-            const bx = _bvUnitBox(player.visualX, player.visualY); _bvDraw.rects.set(front, { at: frame, r: bx.slice() }); frame++; battleViewDecals(truck.slice()); o.front = _bvDraw.hideIds.has(front.id);
-            player.visualX = px; player.visualY = py; __off(); frame++; battleViewDecals(truck.slice()); o.off = battleViewOn() && _bvDraw.hideIds.has(front.id);
-            for (const i of [...truck, ...tanks, small]) _bvDraw.rects.delete(i); _bvDraw.fade = new Map(); return o; })()`);
-        ok(r.kinds[0] > 4 && r.kinds[1] > 4, 'no truck or tanks in the arena: ' + r.kinds); same(r.none.join(), 'false,false,false', 'the truck and both tanks, hiding nobody'); same(r.small, false, 'a barrel that hides nobody');
-        same(r.front, true, 'the truck in front of the player'); same(r.off, false, 'out of a fight');
-    });
-    check('a big object\'s ghost is its whole picture, drawn once a frame by its farthest tile, unclipped, at the ghost\'s strength (each tile\'s column of it overlapping the next stacked it back up to nearly solid); out of a fight, tile by tile as ever', () => {
-        const r = J(`(function(){ __calm(); __mid(); const truck = _fp.items.filter(i => i.fp === 'prop' && i.kind === 'semi_truck').sort((a, b) => a.x + a.y - b.x - b.y), id = truck[0].id, keep = { i: _psImg, c: _psCell, s: _psSlice, b: _psBlit }, calls = [];
-            _psImg = () => ({}); _psCell = () => ({ x: 0, y: 0, w: 100, h: 200, ax: 50, ay: 180 }); _psSlice = () => ({ cv: { width: 30, height: 150 }, dx: -15, dy: -140 });
-            _psBlit = function (fam, name, x, y, clip) { calls.push([fam, clip ? 'clip' : 'whole', +ctx.globalAlpha.toFixed(2)]); return [0, 0, { w: 100, h: 200, ax: 50, ay: 180 }]; };
-            const o = {}; ctx.globalAlpha = 1;
-            try { __on(); frame++; _bvDraw.fade.set(id, { f: 1, at: frame }); battleViewDecals(truck.slice()); for (const it of truck) drawFacilityItem(it); o.on = calls.splice(0);
-                frame++; battleViewDecals(truck.slice()); for (const it of truck) drawFacilityItem(it); o.next = calls.splice(0).length;
-                __off(); _bvDraw.fade = new Map(); frame++; for (const it of truck) drawFacilityItem(it); o.off = calls.splice(0); }
-            finally { _psImg = keep.i; _psCell = keep.c; _psSlice = keep.s; _psBlit = keep.b; _bvDraw.fade = new Map(); __off(); }
-            o.n = truck.length; o.offClip = o.off.every(c => c[1] === 'clip' && c[2] === 1); o.off = o.off.length; return o; })()`);
-        same(JSON.stringify(r.on), JSON.stringify([['truck', 'whole', J('BATTLE_VIEW.ghost')]]), 'in a fight (its pictures drawn: family, clipped or whole, how strong)'); same(r.next, 1, 'drawn more than once in the next frame');
-        same(r.off, r.n, 'out of a fight, one column a tile'); same(r.offClip, true, 'out of a fight, its columns at full strength');
-    });
+    // (Retired 2026-12-13: "an object, big or small, fades only while it stands in front of someon...": the arena's truck, the big object of many tiles these were tried on, went on 2026-12-13 (the owner: "no truck"), and no other big object on the floor is a plain rectangle of tiles; the 2D game's real-time fights are the capsule's since 2026-12-12, so the checks were retired, not moved.)
+    // (Retired 2026-12-13: "a big object's ghost is its whole picture...": the arena's truck, the big object of many tiles these were tried on, went on 2026-12-13 (the owner: "no truck"), and no other big object on the floor is a plain rectangle of tiles; the 2D game's real-time fights are the capsule's since 2026-12-12, so the checks were retired, not moved.)
     check('a wall piece goes faint (the ghost\'s strength) only while it stands in front of someone in the fight, and comes back when they are in front of it, over the fade\'s frames; out of a fight as ever; a wall still stops a shot', () => {
         const r = J(`(function(){ __calm(); __mid(); const W = _fp.items.find(i => i.fp === 'wall' && i.kind !== 'rock' && i.kind !== 'open' && i.kind !== 'glass' && i.a && i.b && !i.support && !i.scaffold), seen = [];
             const keep = _fpDrawWall, px = player.x, py = player.y; _fpDrawWall = it => seen.push(+ctx.globalAlpha.toFixed(2)); ctx.globalAlpha = 1;
@@ -447,7 +399,7 @@ function realPage() {
     group('THE REAL PAGE (game.html in Chromium)');
     const real = realPage();
     if (real === null) console.log('  (no Chromium on this machine: the real page is not checked)');
-    else check('the copy puts a point where bvZoomPt says; the edges darker than the middle (LOW: darkened only; HIGH: blurred and darkened); a fight in the arena turns the view on and is drawn with no errors; the seven faces load; a hit\'s number lands on its bar; the truck beside a fight is see-through', () => {
+    else check('the copy puts a point where bvZoomPt says; the edges darker than the middle (LOW: darkened only; HIGH: blurred and darkened); a fight in the arena turns the view on and is drawn with no errors; the seven faces load; a hit\'s number lands on its bar (the truck beside a fight, see-through, retired 2026-12-13)', () => {
         ok(real, 'the page did not report'); ok(!real.err, 'it threw: ' + real.err); same((real.errs || []).length, 0, 'errors on the page: ' + JSON.stringify(real.errs));
         ok(real.low.dot > 230 && real.high.dot > 230, 'the dot is not where bvZoomPt puts it: ' + JSON.stringify([real.low.dot, real.high.dot]));
         ok(Math.abs(real.low.was - 128) < 12, 'the picture was not zoomed (the dot still where it was): ' + real.low.was);
@@ -456,9 +408,9 @@ function realPage() {
         same(real.low.blur, false, 'LOW made the blur'); same(real.high.blur, true, 'HIGH made no blur');
         same(real.on, true, 'the view is not on in the fight'); same(real.z, 1.25, 'the zoom'); same(real.still, true, 'the view went out'); ok(real.fighters >= 1, 'no fighter');
         same((real.faces || ['?']).join(), '', 'faces that did not load'); same(real.landed, true, 'a hit\'s number did not land on its bar');
-        same(real.truckOn, true, 'the view went out beside the truck'); same(real.truckHides, false, 'the truck faded with everyone in front of it'); ok(real.truckGhost <= real.truckSolid * 0.85, 'made to fade, the truck is not see-through (its middle\'s brightness, faded and itself): ' + JSON.stringify([real.truckGhost, real.truckSolid])); ok(Math.abs(real.truckBack - real.truckSolid) <= 3, 'it did not come back: ' + JSON.stringify([real.truckBack, real.truckSolid]));
+        // (the truck beside a fight, see-through: retired 2026-12-13, the arena's truck, the big object of many tiles these were tried on, went on 2026-12-13 (the owner: "no truck"), and no other big object on the floor is a plain rectangle of tiles; the 2D game's real-time fights are the capsule's since 2026-12-12, so the checks were retired, not moved)
     });
 
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');
-    process.exit(failures ? 1 : 0);
-})();
+    failLoudExit(failures);
+})().catch(failLoudCatch);

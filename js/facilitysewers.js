@@ -17,7 +17,7 @@ const FP_WATER_KINDS = new Set(["river", "pool"]);
 
 // the tiles a rectangle on the grid covers: those whose middles are inside it (a bridge's grating)
 function facilityRectCells(r) { const out = []; for (let x = Math.round(r[0] + 0.5); x <= Math.round(r[2] - 0.5); x++) for (let y = Math.round(r[1] + 0.5); y <= Math.round(r[3] - 0.5); y++) out.push(x + "," + y); return out; }
-// the items: the water (one per room that has any), the bridge's rails, the broken bridge's stumps, the gates, the arena's overflow grates
+// the items: the water (one per room that has any), the bridge's rails, the broken bridge's stumps, the gates (the arena's overflow grates went with its tanks, 2026-12-13)
 function facilitySewerItems(F) {
     const items = [], base = r => facilityRoomHeight(r, F) * FP_ELEV_PX;
     const byRoom = new Map(); for (const s of F.solids) if (FP_WATER_KINDS.has(s.kind)) { if (!byRoom.has(s.room)) byRoom.set(s.room, []); byRoom.get(s.room).push(s); }
@@ -35,11 +35,6 @@ function facilitySewerItems(F) {
             const r = d.rect, L = Math.min(1.7, (r[3] - r[1]) * 0.3);
             items.push({ type: "fp", fp: "sewer", what: "stump", room: d.room, base: base(d.room), x: (r[0] + r[2]) / 2, y: r[1] + L / 2, rect: [r[0], r[1], r[2], r[1] + L], dir: 1, depth: r[2] + r[1] + L + 0.05, seed: _fpHash(Math.round(r[0] * 3), Math.round(r[1] * 3)) });
             items.push({ type: "fp", fp: "sewer", what: "stump", room: d.room, base: base(d.room), x: (r[0] + r[2]) / 2, y: r[3] - L / 2, rect: [r[0], r[3] - L, r[2], r[3]], dir: -1, depth: r[2] + r[3] + 0.05, seed: _fpHash(Math.round(r[2] * 3), Math.round(r[3] * 3)) });
-        } else if (k === "overflow_grate" && d.at) {   // the arena's: the grate in the floor (a piece in each tile it lies over, so the floor never covers it), the sight glass on the pipe, a breath of violet mist
-            const h = 0.45, e = h + 0.12, x0 = d.at[0] - e, y0 = d.at[1] - e, x1 = d.at[0] + e, y1 = d.at[1] + e;   // (e: to the frame's outer edge)
-            for (let x = Math.round(x0); x <= Math.round(x1); x++) for (let y = Math.round(y0); y <= Math.round(y1); y++) items.push({ type: "fp", fp: "sewer", what: "grate", room: d.room, base: base(d.room), x, y, at: d.at, h, cell: [x, y], depth: x + y + 0.004 });
-            if (d.pipe && d.glass) items.push({ type: "fp", fp: "sewer", what: "glass", room: d.room, base: base(d.room), x: d.pipe[0], y: d.pipe[1], at: d.pipe, glass: d.glass, depth: d.pipe[0] + d.pipe[1] + 1.5 });
-            items.push({ type: "fp", fp: "sewer", what: "mist", room: d.room, base: base(d.room), x: d.at[0], y: d.at[1], at: d.at, r: h, depth: d.at[0] + d.at[1] + 0.9 });
         } else if ((k === "egg_cluster" || k === "junk") && d.at) {   // THE NEST: eggs, or the dam's junk, a piece at a time (so each sorts with whoever walks among them), on floor only
             const n = d.n || 5, R = d.radius || 0.8, seed = _fpHash(Math.round(d.at[0] * 7), Math.round(d.at[1] * 7));
             for (let i = 0; i < n; i++) {
@@ -120,7 +115,7 @@ function _fpSpanVisible(it) {
 function facilitySewerDraw(it) {
     const f = _fpFrame();
     if (it.what === "water") _fpSewerWater(it, f); else if (it.what === "rail") _fpSewerRail(it); else if (it.what === "stump") _fpSewerStump(it, f);
-    else if (it.what === "gate") _fpSewerGate(it, f); else if (it.what === "grate") _fpOverflowGrate(it, f); else if (it.what === "glass") _fpSightGlass(it, f); else if (it.what === "mist") _fpSewerMist(it, f);
+    else if (it.what === "gate") _fpSewerGate(it, f);
     else if (it.what === "egg") _fpNestEgg(it, f); else if (it.what === "junk") _fpNestJunk(it, f); else if (it.what === "rim") _fpNestRim(it, f); else if (it.what === "falls") _fpNestFalls(it, f);
     else if (it.what === "section") _fpSewerSection(it); else if (it.what === "lintel") _fpSewerLintel(it); else if (it.what === "lamp") _fpSewerLamp(it);
 }
@@ -262,38 +257,7 @@ function _fpSewerGate(it, f) {
         if (boss) { const q = at(u, H + 9), on = open || Math.floor(f / 24 + u) % 2 === 0, lc = open ? "#4aff7a" : "#ff3a4a"; ctx.fillStyle = on ? lc : "#5a1018"; ctx.beginPath(); ctx.arc(q[0], q[1], 4, 0, 6.2832); ctx.fill(); if (on) _fpGlow(q[0], q[1], 22, lc, 0.35); }
     }
 }
-// ── the arena's overflow grate, one tile's share of it (cut to the tile, so the floor drawn after never covers it): a steel frame, the violet runoff glowing under the bars and turning ──
-function _fpOverflowGrate(it, f) {
-    const P = _fpP, cx = it.at[0], cy = it.at[1], h = it.h, c = it.cell, low = typeof gfxLow !== "undefined" && gfxLow;
-    ctx.save(); _fpSwPath([P(c[0] - 0.5, c[1] - 0.5, 0), P(c[0] + 0.5, c[1] - 0.5, 0), P(c[0] + 0.5, c[1] + 0.5, 0), P(c[0] - 0.5, c[1] + 0.5, 0)]); ctx.closePath(); ctx.clip();
-    const sq = (e, z) => [P(cx - e, cy - e, z), P(cx + e, cy - e, z), P(cx + e, cy + e, z), P(cx - e, cy + e, z)];
-    _fpQuad(sq(h + 0.1, 0), "#4b5662", "#a4b2c0", 1.2);
-    const m = P(cx, cy, -8), e = P(cx + h, cy - h, 0), g = ctx.createRadialGradient(m[0], m[1], 1, m[0], m[1], Math.abs(e[0] - m[0]) * 1.4); const pul = 0.85 + 0.15 * Math.sin(f * 0.05 + cx);
-    g.addColorStop(0, "rgba(226,186,255," + pul.toFixed(2) + ")"); g.addColorStop(0.35, "rgba(150,70,240,1)"); g.addColorStop(1, "rgba(16,7,26,1)"); _fpQuad(sq(h, 0), g, null);
-    ctx.save(); _fpSwPath(sq(h, 0)); ctx.closePath(); ctx.clip(); ctx.lineCap = "round";
-    for (let k = 0; k < (low ? 3 : 6); k++) { const s = ((k * 0.37 + f * 0.012) % 2.2) - 1.1; ctx.strokeStyle = "rgba(240,220,255,0.5)"; ctx.lineWidth = 1.3; _fpSwLine(P(cx + s - 0.25, cy - h + 0.15 + k * 0.12, -8), P(cx + s + 0.05, cy - h + 0.15 + k * 0.12, -8)); }
-    ctx.lineCap = "butt"; for (let u = -h + 0.12; u < h; u += 0.17) { const p = P(cx + u, cy - h, 0), q = P(cx + u, cy + h, 0); ctx.strokeStyle = "#1d232b"; ctx.lineWidth = 3.5; _fpSwLine(p, q); ctx.strokeStyle = "#8e9cab"; ctx.lineWidth = 1.1; _fpSwLine([p[0], p[1] - 1.1], [q[0], q[1] - 1.1]); }
-    ctx.restore();
-    if (!low) { ctx.globalCompositeOperation = "lighter"; const gc = P(cx, cy, 0), gg = ctx.createRadialGradient(gc[0], gc[1], 2, gc[0], gc[1], h * 190); gg.addColorStop(0, "rgba(166,77,255,0.2)"); gg.addColorStop(1, "rgba(166,77,255,0)"); ctx.fillStyle = gg; ctx.beginPath(); ctx.ellipse(gc[0], gc[1], h * 190, h * 95, 0, 0, 6.2832); ctx.fill(); ctx.globalCompositeOperation = "source-over"; }
-    ctx.restore();
-}
-// ── the sight glass in a tank's pipe, where it goes down into the floor: the violet runoff seen running down it ──
-function _fpSightGlass(it, f) {
-    const g = it.glass, a = _fpP(it.at[0], it.at[1], g[1]), b = _fpP(it.at[0], it.at[1], g[0]), w = g[2], hgt = b[1] - a[1];
-    ctx.fillStyle = "#12081d"; ctx.fillRect(a[0] - w, a[1], w * 2, hgt);
-    const gr = ctx.createLinearGradient(a[0] - w, 0, a[0] + w, 0); gr.addColorStop(0, "rgba(90,30,170,1)"); gr.addColorStop(0.45, "rgba(190,120,255,1)"); gr.addColorStop(1, "rgba(80,25,160,1)"); ctx.fillStyle = gr; ctx.fillRect(a[0] - w + 2, a[1], w * 2 - 4, hgt);
-    ctx.save(); ctx.beginPath(); ctx.rect(a[0] - w + 2, a[1], w * 2 - 4, hgt); ctx.clip(); for (let k = 0; k < 6; k++) { const yy = a[1] + ((k * 7 + f * 0.9) % (hgt + 10)) - 5; ctx.fillStyle = "rgba(245,230,255,0.55)"; ctx.fillRect(a[0] - w + 3 + (k % 3) * 3, yy, 2, 4); } ctx.restore();
-    ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 1; ctx.strokeRect(a[0] - w + 1.5, a[1], w * 2 - 3, hgt);
-    if (typeof gfxLow === "undefined" || !gfxLow) _fpGlow(a[0], (a[1] + b[1]) / 2, 30, FP_SEWER.violet, 0.25);
-}
-// ── a breath of violet mist off the overflow grate ──
-function _fpSewerMist(it, f) {
-    if (typeof gfxLow !== "undefined" && gfxLow) return;
-    ctx.globalCompositeOperation = "lighter";
-    for (let k = 0; k < 4; k++) { const ph = ((f * 0.006 + _fpSwHash(k * 7.3 + it.x)) % 1), z = 6 + ph * 70, al = Math.sin(ph * 3.1416) * 0.11, q = _fpP(it.at[0] + (_fpSwHash(k) - 0.5) * it.r, it.at[1] + (_fpSwHash(k + 9) - 0.5) * it.r, z), R = 14 + ph * 22;
-        const g = ctx.createRadialGradient(q[0], q[1], 1, q[0], q[1], R); g.addColorStop(0, "rgba(214,170,255," + al.toFixed(3) + ")"); g.addColorStop(1, "rgba(214,170,255,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q[0], q[1], R, 0, 6.2832); ctx.fill(); }
-    ctx.globalCompositeOperation = "source-over";
-}
+// (the arena's overflow grates, their sight glasses and their violet mist went with the arena's tanks on 2026-12-13)
 
 // ═════════════ ON THE WALLS ═════════════
 // THE CULVERT (a portal door with `culvert`): an arched concrete mouth in the wall, its grating raised into the arch, dark inside with the violet runoff's glow coming up from below. Stepping into the alcove
@@ -370,7 +334,7 @@ for (const k of ["outfall", "collapse", "sealed_hatch"]) FP_WALL_KINDS[k] = FP_S
 let _fpNestToneF = -1, _fpNestToneV = null;
 function _fpNestTone(f) {
     if (_fpNestToneF === f && _fpNestToneV) return _fpNestToneV;
-    const s = typeof nestState === "function" ? nestState() : "infested"; _fpNestToneF = f;
+    const s = "infested"; _fpNestToneF = f;   // (the Nest's state was js/population.js nestState: gone with the creatures on 2026-12-11)
     return (_fpNestToneV = s === "stirred" ? { g: 1, p: 0.11, s } : s === "calmed" ? { g: 0.22, p: 0.02, s } : s === "cleared" ? { g: 0, p: 0, s } : { g: 0.8, p: 0.035, s });
 }
 // a small box on the floor: its top and the two faces the camera sees
@@ -508,7 +472,7 @@ function facilitySewerMeasures() {
     const sol = id => F.solids.find(s => s.id === id), walk = (x, y) => facilityFloorAt(x, y, F), riv = F.solids.filter(s => s.room === "sewers" && s.kind === "river");
     const w = sol("sewer_river_w"), cx = Math.round((w.bb[0] + w.bb[2]) / 2) + 2, run = (x, y, dy) => { let n = 0; while (n < 20 && walk(x, y + dy * n)) n++; return n; };
     const gateIn = (id, dy) => { const g = sol(id); if (!g) return 0; const gx0 = Math.ceil(g.bb[0]), gx1 = Math.floor(g.bb[2]), gy = dy < 0 ? Math.floor(g.bb[1]) : Math.ceil(g.bb[3]); let n = 0; for (let x = gx0; x <= gx1; x++) for (let k = 0; k < 6; k++) { if (!walk(x, gy + dy * k)) break; n++; } return n; };
-    const A = F.decor.find(d => d.kind === "area" && d.room === "sewers"), cm = typeof _fpComps === "function" ? _fpComps() : null, L = typeof bossLair === "function" ? bossLair(BOSS_ENCOUNTERS.sewer_cistern) : null, Lc = L && _fpNearestCell(L[0], L[1]);
+    const A = F.decor.find(d => d.kind === "area" && d.room === "sewers"), cm = typeof _fpComps === "function" ? _fpComps() : null, L = null, Lc = L && _fpNearestCell(L[0], L[1]);
     const nestCells = A ? [..._fp.cellsP.values()].filter(c => c[0] >= A.rect[0] && c[0] <= A.rect[2] && c[1] >= A.rect[1] && c[1] <= A.rect[3]) : [], dam = cm && Lc ? nestCells.filter(c => cm.get(c[0] + "," + c[1]) === cm.get(Lc[0] + "," + Lc[1])) : [];
     const wet = s => { let n = 0; if (s) for (let x = Math.ceil(s.bb[0]); x <= s.bb[2]; x++) for (let y = Math.ceil(s.bb[1]); y <= s.bb[3]; y++) if (facilityPointInPoly(x, y, s.poly)) n++; return n; };
     let far = 0; if (L) for (const c of dam) far = Math.max(far, Math.hypot(c[0] - L[0], c[1] - L[1]));

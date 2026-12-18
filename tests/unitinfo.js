@@ -10,7 +10,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
-process.on('unhandledRejection', () => {});
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 let failures = 0;
@@ -49,13 +49,12 @@ function findChromium() {
         const i = JSON.parse(run(`JSON.stringify(followerInfo(__mk('fire', 'brawler', 3)))`)), m = sec(i, 'attacks', 'SIGNATURE');
         ok(/Evolves at level 8 into the QUILLSTONE/.test(m.note), m.note);   // (level 8 with an energy card since build 2026-11-09s) ok(m.rows.length >= 3, 'no move rows');
     });
-    check('JOBS is the squad\'s: a member is IN THE SQUAD, a follower holding a room says which, a clone fights beside you; nobody works', () => {
+    check('JOBS is the squad\'s: a member is IN THE SQUAD, a follower holding a room says which; nobody works (a clone\'s, that it fought beside you, went with the clones, 2026-12-11)', () => {
         run(`followers.length = 0; actors = actors.filter(a => !a.isFollower); for (const k in followerByElement) followerByElement[k].length = 0; globalThis.__m = __mk('electric', 'brawler', 3); globalThis.__h = __mk('fire', 'brawler', 3); partySync(false); partyPost(__h, partyRoomOf(__h), true);`);
         const m = JSON.parse(run(`JSON.stringify(followerInfo(__m))`)), h = JSON.parse(run(`JSON.stringify(followerInfo(__h))`));
         same(rowOf(sec(m, 'jobs', 'RIGHT NOW'), 'STANCE'), 'IN THE SQUAD, FOLLOWING YOU', 'a member');
         same(rowOf(sec(h, 'jobs', 'RIGHT NOW'), 'STANCE'), 'HOLDING THE ' + run('partyRoomName(__h.post).toUpperCase()'), 'a follower holding a room');
         ok(!m.jobs.some(s => /WORK|JOB BONUS/.test(s.h)) && !h.jobs.some(s => /WORK|JOB BONUS/.test(s.h)), 'a WORK section: nobody works');
-        const c = JSON.parse(run(`JSON.stringify(cloneTypeInfo('ant', 'tank'))`)); ok(/fights beside you/.test(sec(c, 'jobs', 'RIGHT NOW').note), 'a clone\'s job: ' + sec(c, 'jobs', 'RIGHT NOW').note);
         ok(!/WORK_INFO|WORKER_MOVE_INFO|workerElements/.test(rd('js/unitinfo.js')), 'the work crew\'s info tables are back');
         run('partyCall(__h, true)');
     });
@@ -94,20 +93,10 @@ function findChromium() {
         same(a.map(r => r[0]).join(), 'LEVEL,XP,EVOLVES,HEALTH,POWER,SPEED,ORIGIN,HP STAT', 'the rows (ORIGIN and HP STAT: its birth and what deaths cost it, js/breeding.js, js/vital.js)'); same(a[1][1], '85 / 169 XP', 'XP'); same(a[2][1], 'AT LV 8 · 1 LEVEL · 84 XP TO GO', 'EVOLVES');
         same(b.map(r => r[0]).join(), 'LEVEL,XP,HEALTH,POWER,SPEED,ORIGIN,HP STAT', 'an evolved follower'); same(b[1][1], '85 / 169 XP', 'it still levels');
     });
-    check('a clone type: a scorpion striker has the stinger (its damage and rate), an ant scout has no special; its limits and price', () => {
-        const s = JSON.parse(run(`JSON.stringify(cloneTypeInfo('scorpion', 'striker'))`)), a = JSON.parse(run(`JSON.stringify(cloneTypeInfo('ant', 'scout'))`));
-        const sp = sec(s, 'attacks', 'SPECIAL'); same(sp.h, 'SPECIAL · STINGER', 'special'); same(rowOf(sp, 'DAMAGE'), String(run("Math.round(SPECIES.scorpion.striker.rangeDamage * CLONE_POWER_MULT)")), 'damage (the clone\'s: its species\' times CLONE_POWER_MULT)'); same(sec(a, 'attacks', 'SPECIAL').h, 'SPECIAL', 'ant special');
-        same(rowOf(sec(a, 'stats', 'LIMITS'), 'CLONES AT ONCE'), String(run('cloneCap()')), 'the clone cap (the rule\'s: CLASS_RULES.clone)'); same(rowOf(sec(a, 'stats', 'LIMITS'), 'WHO GROWS IT'), 'MUTATOR', 'who grows it'); ok(/shards and \d+ splices/.test(rowOf(sec(a, 'stats', 'LIMITS'), 'COST')), 'the price');
-    });
-    check('a live clone\'s info is its type\'s, with its own health', () => {
-        const r = JSON.parse(run(`JSON.stringify((function(){ const c = makeClone('ant', 'scout', crystal.x, crystal.y); c.health = 7; const i = unitInfo(c); c.dead = true; actors.splice(actors.indexOf(c), 1); return { kind: i.kind, hp: i.stats[0].rows[0] }; })())`));
-        same(r.kind, 'clone', 'kind'); ok(/^7 \/ \d+$/.test(r.hp[1]), 'its health: ' + r.hp);
-    });
 
     console.log('\nTHE CARDS (real browser)');
-    check('the buttons are wired on the roster card, the carousel\'s settings, the phone roster card and the Clone Bay card (source)', () => {
-        ok(/cc-info[\s\S]{0,200}unitInfoOpen\(r\.unit\)/.test(rd('js/commandcenter.js')) && /"INFO ▸"[\s\S]{0,120}unitInfoOpen\(one\)/.test(rd('js/commandcenter.js')), 'Command Center'); ok(/"INFO"[\s\S]{0,260}unitInfoOpen\(r\.f\)/.test(rd('js/radialmenu.js')), 'phone roster');
-        ok(/"INFO", UI_ICE[\s\S]{0,300}_ix = ix/.test(rd('js/clone.js')) && /unitInfoOpenType\(opt\.speciesName, opt\.className\)/.test(rd('js/clone.js')), 'Clone Bay');
+    check('the buttons are wired on the roster card, the carousel\'s name and the phone roster card (source; the Clone Bay\'s went with it, 2026-12-11)', () => {
+        ok(/cc-info[\s\S]{0,200}unitInfoOpen\(r\.unit\)/.test(rd('js/commandcenter.js')) && /_ccClick\(name, \(\) => \{ const f = _ccFocus; if \(f && f !== CC_YOU && typeof unitInfoOpen === "function"\) unitInfoOpen\(f\)/.test(rd('js/commandcenter.js')), 'Command Center'); ok(/"INFO"[\s\S]{0,260}unitInfoOpen\(r\.f\)/.test(rd('js/radialmenu.js')), 'phone roster');
     });
     const bin = findChromium();
     if (!bin) console.log('  (no Chromium here: skipped)');
@@ -130,22 +119,18 @@ function findChromium() {
           if (!ccOpenTab) { ccOpen(); await wait(300); btns = document.querySelectorAll('#ccGrid .cc-card:not(.cc-rtile) .cc-info'); }
           btns[1].click(); await wait(50); document.getElementById('unitInfo').click(); out.closedByOutside = !document.getElementById('unitInfo');
           btns[1].click(); await wait(50); document.querySelector('#unitInfo .ui-close').click(); out.closedByX = !document.getElementById('unitInfo'); out.reopenTab = (btns[2].click(), document.querySelector('#unitInfo .ui-tab.on').textContent); unitInfoClose();
-          // the carousel's settings column has INFO for the creature in view
-          var inf = Array.prototype.find.call(document.querySelectorAll('#ccSide .cc-btn'), function(b){ var l = b.querySelector('.cc-bl'); return l && /INFO/.test(l.textContent); });
+          // the creature in view: its INFO a tap on its name on the card in the middle (the owner, 2026-12-12, "Tap the name"; no INFO button in the settings column)
+          out.sideBtn = Array.prototype.some.call(document.querySelectorAll('#ccSide .cc-btn'), function(b){ var l = b.querySelector('.cc-bl'); return l && /INFO/.test(l.textContent); });
+          var inf = document.querySelector('#ccFocus .cf-name.tap');
           out.sideInfo = !!inf; if (inf) { inf.click(); await wait(50); out.sideOpen = !!document.getElementById('unitInfo'); out.sideTitle = document.querySelector('#unitInfo .ui-title').textContent; out.focusName = unitTypeLabel(ccFocusUnit()); unitInfoClose(); }
           ccClose();
-          // the Clone Bay card
-          var inv = {}; ['ant','beetle','mantis','scorpion','spider','moth'].forEach(function(s){ ['scout','striker','tank'].forEach(function(c){ inv[s + '_' + c] = 99; }); }); dnaApply(inv);
-          cloneMenuOpen = true; crystalCloneSort = 'species'; _crystalScrollX = 0; render(); render();
-          var o = window._cloneTabOpts.find(function(o){ return typeof o._ix === 'number'; }); out.cloneInfoBtn = !!o;
-          handleCloneMenuTap(o._ix + 4, o._iy + 4); out.cloneOpen = !!document.getElementById('unitInfo'); out.cloneTitle = document.querySelector('#unitInfo .ui-title').textContent; out.cloneSpawned = actors.filter(function(a){ return a.isClone; }).length;
           } catch (e) { out.err = String(e && e.stack || e); }
           var pre = document.createElement('pre'); pre.id = '__ui'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
         }, 1500); });</script></body>`;
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ui-')), file = path.join(dir, 'game.html');
         fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => SCRIPT));
         let dom = '';
-        try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=1100,760', '--virtual-time-budget=14000', '--dump-dom', 'file://' + file], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 90000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = (e.stdout || '').toString(); }
+        try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=1100,760', '--virtual-time-budget=14000', '--dump-dom', require('./domstub.js').testPage('file://' + file)], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 90000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = (e.stdout || '').toString(); }
         try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
         const m = dom.match(/<pre id="__ui">([\s\S]*?)<\/pre>/), r = m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : null;
         check('the instrument ran', () => { ok(r, 'the probe produced nothing'); same(r.err, undefined, 'the probe threw'); });
@@ -153,10 +138,9 @@ function findChromium() {
             check('THE ASK: every roster card has an INFO button, and it opens the info without selecting the card (or putting it in view)', () => { same(r.carousel, true, 'a tablet shows the carousel'); ok(r.cards >= 3, 'cards ' + r.cards); same(r.infos, r.cards, 'a card has no INFO'); same(r.open, true, 'did not open'); same(r.selectedByInfo, false, 'it selected the card'); same(r.focusedByInfo, false, 'it put the card in view'); });
             check('it has ATTACKS, JOBS and STATS tabs, the unit\'s name, and switches between them; JOBS says it is in the squad', () => { same(r.tabs.join(), 'ATTACKS,JOBS,STATS', 'tabs'); ok(r.title.length > 3, 'title'); ok(r.secs >= 3, 'sections ' + r.secs); same(r.jobsH, 'RIGHT NOW', 'jobs tab ' + r.jobsH); ok(/IN THE SQUAD|HOLDING/.test(r.jobsV), 'jobs value ' + r.jobsV); ok(/VITALS/.test(r.statsH), 'stats tab ' + r.statsH); });
             check('Escape, a tap outside and the X close it; it always opens on ATTACKS', () => { same(r.closedByEsc, true, 'esc'); same(r.closedByOutside, true, 'outside'); same(r.closedByX, true, 'x'); same(r.reopenTab, 'ATTACKS', 'tab'); });
-            check('the carousel\'s settings column has INFO ▸ for the creature in view', () => { same(r.sideInfo, true, 'no INFO in the settings'); same(r.sideOpen, true, 'did not open'); same(r.sideTitle, r.focusName, 'not the creature in view'); });
-            check('a Clone Bay card has an INFO button that opens that clone type\'s info and does not spawn it', () => { same(r.cloneInfoBtn, true, 'button'); same(r.cloneOpen, true, 'open'); ok(/CLONE|ANT|BEETLE|SPIDER|SCORPION|MANTIS|MOTH/.test(r.cloneTitle), r.cloneTitle); same(r.cloneSpawned, 0, 'it spawned a clone'); });
+            check('the creature in view opens its INFO with a tap on its name (2026-12-12; no INFO button in the settings column)', () => { same(r.sideBtn, false, 'an INFO button in the settings'); same(r.sideInfo, true, 'the name is not marked as a tap'); same(r.sideOpen, true, 'did not open'); same(r.sideTitle, r.focusName, 'not the creature in view'); });
         }
     }
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');
-    process.exit(failures ? 1 : 0);
-})();
+    failLoudExit(failures);
+})().catch(failLoudCatch);

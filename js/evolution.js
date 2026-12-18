@@ -43,8 +43,8 @@
 //          looks and have no signature move until the new abilities are worked out.
 //          RIMESTAR (the ICE MAGE, design No. 861, the user's sheet, which has no name: a white drone of three long
 //          fins round a faceted blue diamond; it hovers) has NO signature move: there was none for an ice mage to
-//          keep, and none was invented. An Ice Mage evolved into it still preserves specimens (js/specimen.js
-//          counts an evolved form by its form's element and role).
+//          keep, and none was invented. (An Ice Mage evolved into it preserved specimens till the Specimens went,
+//          2026-12-11.)
 //          THE TECHNICIANS' FORMS (ASKED: "add the new technician forms now"; the user's sheets, design Nos. 850-852):
 //          GOO PROXY (the FLUX technician), THERMITE BURROWER (the FIRE technician) and IGLOO SKATER (the ICE
 //          technician). The technician "helps traverse the battlefield and provides exploration tools to the user";
@@ -218,7 +218,7 @@ const EVOLUTIONS = {
     // pair of long thick trapezoid brackets down its back, static arcing between them. The tread and core move, so its sheet carries its own light.
     // SET ASIDE since build 2026-11-08a (aside: true): the owner, 2026-11-07: "the old electric brawler [...] will now be the magnetic one, but if you just wanna throw him to the side
     // for now". It is kept whole (its moves, its attack types, its subclass, its Ultimate) for a follower already evolved into it, and no longer handed out: an electric brawler evolves
-    // into the ELECTRO SKINK below. When electric gets its conversion it becomes the MAGNETIC Brawler (docs/CONVERSION.md §13).
+    // into the ELECTRO SKINK below. It was to become the MAGNETIC Brawler; MAGNETIC is GROUND since 2026-12-11, and the owner made it METAL's Brawler to be the same day ("Metal"; docs/CONVERSION.md §13).
     staticorb:{ id: "staticorb", aside: true, name: "STATIC ORB", element: "electric", role: "brawler", move: "SONIC ROLL", moves: ["static_rush", "capacitor_discharge"], sheet: "img/evo/staticorb.png",
               cell: 144, anchor: [72, 114.2], core: [72, 80.1], noGlow: true, color: "#ffe033" },
     // The FIRE MAGE ("sniper" in the code): the hooded pyramid with the hovering gems (design No. 391), recoloured for fire. The gems turn, so its sheet carries its own light.
@@ -330,6 +330,22 @@ const EVOLUTIONS = {
     // DIVEPOD, the water TECHNICIAN ("camper" in the code; No. 951: a little white submarine drone with an inlaid blue crystal, four portholes, a bubble hole at its rear, three short legs; it floats).
     divepod: { id: "divepod", name: "DIVEPOD", element: "water", role: "camper", hit: "WATER JET", move: "PRESSURE JET", moves: ["pressure_jet"], sheet: "img/evo/divepod.png",
               cell: 192, anchor: [96, 138.2], core: [96, 123.5], noGlow: true, color: "#2f8cff" },   // (a 192 px cell: room for its rising bubbles)
+    // THE GROUND LINE (docs/GROUND-LINE.md §5.2; the owner, 2026-12-11: "Start building"; stage 2). GROUND is `unfound` (js/config.js): no follower is ground in play, so no one evolves into
+    // these but the test chamber's (js/testchamber.js). Their models are the approved looks (design/evolutions/forms44.js, Nos. 952-954). Their everyday attacks, in the owner's words: DUSTJAW
+    // "Lunges and bites" (Piercing) and DUST FEELER kicks up "A small rubble blast" (Projectile), both js/elements.js ELEMENT_ATTACKS.ground; ADOBE's "Brick erupts where it is aimed", gravel
+    // under the enemy (Elemental), the Mages' shot (js/npc.js, its kind `gravel`; where it lands, gravelBurst below). Each slows a quarter of the time (js/combat.js PRIMARY_STATUS).
+    // THE ATTACKS' NAMES (BITE, GRAVEL, RUBBLE BLAST) ARE PLACE-HOLDERS, from the owner's words: the owner names them. STAGE 3, one creature at a time (js/groundmoves.js):
+    // DUSTJAW's second attack FROM UNDER (js/moves.js), its ability ANCHORED and its Ultimate SINKHOLE (js/elements.js FORM_ULTIMATES); ADOBE and DUST FEELER have their everyday attack only.
+    // Their species: js/cards.js EQUIP_FORM_SUBCLASS (the owner's picks, 2026-12-12).
+    // DUSTJAW, the ground BRAWLER (No. 952: a smooth, bare, pink-brown worm standing out of a ring of rubble, a mouth in the end of its rounded tip).
+    dustjaw: { id: "dustjaw", name: "DUSTJAW", element: "ground", role: "brawler", hit: "BITE", move: "FROM UNDER", moves: ["from_under"], sheet: "img/evo/dustjaw.png",
+              cell: 192, anchor: [96, 138.2], core: [96, 119.8], noGlow: true, color: "#b9925e" },   // (a 192 px cell: room for its ring of rubble and its lunge)
+    // ADOBE, the ground MAGE ("sniper" in the code; No. 953: a square bell built of grey bricks on four big square blocks, a pale brick a little way out of its face, its core's light between the bricks).
+    adobe: { id: "adobe", name: "ADOBE", element: "ground", role: "sniper", shot: "GRAVEL", move: "BOULDER", moves: ["boulder"], sheet: "img/evo/adobe.png",
+              cell: 192, anchor: [96, 138.2], core: [96, 119.8], noGlow: true, color: "#b9925e" },   // (a 192 px cell: room for its blocks and the light on the floor)
+    // DUST FEELER, the ground TECHNICIAN ("camper" in the code; No. 954: two black feelers angled forward out of mounds of dry dirt; the insect is never seen).
+    dustfeeler: { id: "dustfeeler", name: "DUST FEELER", element: "ground", role: "camper", hit: "RUBBLE BLAST", move: "TUNNEL", moves: ["tunnel"], sheet: "img/evo/dustfeeler.png",
+              cell: 192, anchor: [96, 138.2], core: [96, 129], noGlow: true, color: "#b9925e" },   // (a 192 px cell: room for its mounds)
 };
 // Which egg grows into which machine.
 function evolutionFor(f) { return f ? evolutionForElement(f, f.element) : null; }
@@ -346,6 +362,7 @@ function evolvedDef(f) { return f && f.evolved ? EVOLUTIONS[f.evolved] || null :
 // Evolve it now if it is due. True when it did.
 function evoCheck(f) {
     if (!f || f.dead || !f.isFollower || f.evolved || f.noEvolve || f.team !== "green" || !((f.level || 0) >= EVOLVE_LEVEL)) return false;   // (noEvolve: one that must stay unevolved; the Ant Nest's test console set it, removed in build 2026-11-12d)
+    if (typeof circuitTutorialEvolveHold === "function" && circuitTutorialEvolveHold(f)) return false;   // THE CIRCUIT'S TUTORIAL: no evolving till the Crystal's beat after battle 2 (the owner, 2026-12-12: "Hold until the beat"; js/circuittutorial.js)
     if (typeof energySacrificeOn === "function" && energySacrificeOn() && energyFor(f)) return false;   // EVOLVING BY SACRIFICE (js/energy.js energyEvolve): you evolve it, giving up a card of the element you choose; nothing evolves on its own
     if (typeof energySlots === "function" && energyFor(f) && !energySlots(f)[0]) return false;   // ENERGY CARDS (js/energy.js): it evolves only with an energy card in its slot; its element is the card's
     const d = evolutionFor(f);
@@ -368,7 +385,7 @@ function evoApply(f, d) {
 // Once a step, from render(): evolve anyone due, and run the signature moves.
 // ROTTEN DECOY (the Rotshard's second move, picked on its INFO; the owner, 2026-11-07: "Short lure", "A second move to pick"; docs/NEXT-PHASE-ROADMAP.md §12.3 item 11): a black crystal copy in a constant green
 // mist, set on the floor DECOY_SET tiles from the nearest enemy the Rotshard can see (toward the Rotshard). For DECOY_LIFE frames, or until broken (its HP is DECOY_HP of the Rotshard's maximum), every enemy
-// within DECOY_DRAW tiles goes for it (js/predator.js predatorPickPrey asks decoyLure); a boss does not. Its mist poisons the enemies within DECOY_MIST tiles. Ready again its wind-up (MOVES.rotten_decoy.windup) after it is set.
+// within DECOY_DRAW tiles goes for it (in a card battle, a robot's form: js/cardbattle.js _cbLure asks decoyLure; the wild creatures' predatorPickPrey asked it till they went, 2026-12-11); a boss does not. Its mist poisons the enemies within DECOY_MIST tiles. Ready again its wind-up (MOVES.rotten_decoy.windup) after it is set.
 // The decoy is not an actor: it lives in rotDecoys, takes hits through applyDamage, and is drawn as an element effect; broken, its black shards keep the green haze a moment.
 // WHERE IT GOES (build 2026-11-12u; the owner, 2026-11-12, of the decoy the Rotshard's crystal makes: "the rotten decoy shouldn't go directly towards the enemy. It should go kind of out to the side where there's less clutter"):
 // not on the line from the enemy to the Rotshard but out to one side of it, on whichever of the spots DECOY_SIDE tiles to either side of the old spot is the least cluttered (walls and objects round it, and creatures
@@ -1126,7 +1143,9 @@ function bladeRoll(f) {
 function bladeRollTick(e) {   // (js/elements.js updateElementEffects: the ball's place this frame, and whom it slices)
     const f = e.by; if (!f || f.dead) { e.life = 0; return; }
     const d = Math.min(e.len, (e.maxLife - e.life) * ROLL_STEP), x = e.x0 + e.ux * d, y = e.y0 + e.uy * d;
-    f.x = x; f.y = y; f._fpPath = null; e.x = x; e.y = y;
+    e.x = x; e.y = y;
+    if (e._tsRoll) { for (const a of e._tsRoll) if (a && e.hit.indexOf(a) < 0 && Math.hypot(a.x - x, a.y - y) <= ROLL_BAND) e.hit.push(a); return; }   // (BLADE ROLL in a card battle, js/techsecond.js _tsRoll: only its look; its blows were struck as it was played, its Slug is at its end)
+    f.x = x; f.y = y; f._fpPath = null;
     for (const a of _evoFoes(x, y, ROLL_BAND)) { if (e.hit.indexOf(a) >= 0 || !_evoSees(x, y, a)) continue; e.hit.push(a); applyDamage(a, (f.power || 10) * ROLL_MULT, f, "core", false, false, DMG_HIT_ROLL); _evoFx({ type: "impact", x: a.x, y: a.y, color: "#7fffe0", radius: 0.6, life: 16 }); }
 }
 // BRIAR SWEEP (the Thornwhip's): it sweeps its whip in a circle round itself: every enemy within BRIAR_RADIUS that it can see takes BRIAR_MULT x its attack, Slashing, bloom, and is pushed BRIAR_PUSH tiles
@@ -1391,7 +1410,15 @@ function evoShotOnHit(f, dmg) {
     if (d.shot === "CHAIN LIGHTNING") return a => chainLightning(f, a, dmg);
     if (d.shot === "CORRODE SHOT") return a => corrodeTouch(a);
     if (d.id === "voidstar") return a => voidSlap(a);   // (the Voidstar's everyday shot: where it lands, a one-two slap of its telepathic tentacles is drawn; the shot, its damage and its timing are as they were)
+    if (d.id === "adobe") return a => gravelBurst(f, a);   // (ADOBE's everyday shot: where it lands, gravel bursts up under the enemy; the shot, its damage and its timing are every Mage's)
     return null;
+}
+// ADOBE'S EVERYDAY SHOT, GRAVEL (docs/GROUND-LINE.md §3.2, §5.2; the owner, 2026-12-11: "Brick erupts where it is aimed", then "It's gravel for regular and elemental"): nothing flies. The
+// shot is drawn as a tremor running along the floor (js/game.js, the ground shot; view3d/attacks_ground.js), and where it lands gravel bursts up out of the ground under the enemy
+// (`gravelburst`, js/elements.js). Looks only: the shot, its damage (SP.ATK x 0.5), its speed, its timing and what stops it (a wall, cover) are every Mage's.
+function gravelBurst(f, tgt) {
+    if (!tgt || typeof elementEffects === "undefined") return;
+    elementEffects.push({ type: "gravelburst", x: tgt.x, y: tgt.y, by: f, color: "#b9925e", radius: 0.7, life: 22, maxLife: 22, element: "ground" });
 }
 // CORRODE SHOT as the Rotshard's everyday shot (build 2026-11-07ss; the design notes, docs/NEXT-PHASE-ROADMAP.md §12.3: "Primary: CORRODE SHOT"; the owner: "Apply both"): the Mage's shot, its own damage, and where it
 // lands it eats the target's armour (ROT_SHRED for ROT_SHRED_FRAMES), weaker round it (ROT_SPLASH_SHRED within ROT_SPLASH_R, enemies seen from the target). It was a move with a wind-up (corrodeShot, kept).
@@ -1533,8 +1560,8 @@ function pressureJet(f) {
 }
 // SOAKS ATTACKERS (js/helpers.js applyDamage, a hit on a Hydra Stone that landed): the enemy whose hit it was is SOAKED, a splash on it
 function soakAttackers(target, source) {
-    const a = typeof predatorSource === "function" ? predatorSource(source) : source;
-    if (!target || target.dead || target.evolved !== "hydrastone" || !a || a.dead || a === target || a.team === "green" || a.isPlayer || a.isClone || typeof applySoak !== "function") return false;
+    const a = hitSource(source);
+    if (!target || target.dead || target.evolved !== "hydrastone" || !a || a.dead || a === target || a.team === "green" || a.isPlayer || typeof applySoak !== "function") return false;
     if (typeof isHostileTarget === "function" && !isHostileTarget(a)) return false;
     applySoak(a, SOAKED.frames);
     const f0 = typeof frame !== "undefined" ? frame : 0;
@@ -1667,12 +1694,29 @@ function _evoFacing(f) {
     const a = Math.atan2(f.dirY || 0, f.dirX === undefined ? 1 : f.dirX);
     return typeof faceEighth === "function" ? faceEighth(f, a) : ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8;   // (held near a line between two eighths: js/draw.js faceEighth)
 }
+// A BODY SUNK IN A PIT, drawn over the pit (DUSTJAW's SINKHOLE: js/groundmoves.js; the owner, 2026-12-12: "Sink enemies dust jaw is the teeth under them"). The 2D frame draws its effects over
+// the units, so the pit's own drawing (js/elements.js, case "sinkhole") draws each body it holds again, where it stands: lowered by k (0 to 1) of GROUND_MOVES.sink.dip px and cut off at the
+// floor's line at its feet. An evolved form's body only (a robot's forms are evolved forms); any other body stays under the pit's drawing. True when it drew.
+function drawSunkBody(a, k, g) {
+    if (!a || a.dead || !a.evolved || !(k > 0) || typeof isoSX !== "function" || typeof canvas === "undefined") return false;
+    const px = isoSX(a.x, a.y) + canvas.width / 2, py = isoSY(a.x, a.y) + canvas.height / 2 - (typeof facilityLiftRel === "function" ? facilityLiftRel(a.x, a.y) : 0);
+    const turned = typeof VIEW_TURN !== "undefined" && VIEW_TURN && typeof a.dirX === "number" && typeof a.dirY === "number", dx = a.dirX, dy = a.dirY; let drawn = false;   // (THE VIEW'S TURN: it faces its way as the turned view sees it, for the drawing only: js/game.js)
+    if (turned) { a.dirX = viewTU(dx, dy); a.dirY = viewTV(dx, dy); }
+    g.save(); g.beginPath(); g.rect(px - 90, py - 230, 180, 232); g.clip(); g.translate(0, k * GROUND_MOVES.sink.dip);
+    try { drawn = _drawEvolvedBody(a, px, py, g); } finally { g.restore(); if (turned) { a.dirX = dx; a.dirY = dy; } }
+    return drawn;
+}
 // Draw it, if it is an evolved follower out of (or coming out of) the egg.
 // False: draw the egg as usual (before it has cracked open, or if the sheet
 // has not loaded).
 // UNDER THE FLOOR (BURROW STRIKE, FAULTLINE: burrowerDepth): while it dives it sinks into the floor (what goes below the floor is not drawn) as a mound rises; under it only the mound shows
 function drawEvolvedFollower(f, px, py, g) {
-    if ((f._fxHideUntil || 0) > (typeof frame !== "undefined" ? frame : 0)) return true;   // (out of sight for a move's moment: RIFT IMPALE between its two places, BLADE ROLL while its ball is drawn; build 2026-11-14a)
+    const f0 = typeof frame !== "undefined" ? frame : 0;
+    if ((f._fxHideUntil || 0) > f0) return true;   // (out of sight for a move's moment: RIFT IMPALE between its two places, BLADE ROLL while its ball is drawn; build 2026-11-14a)
+    // DUSTJAW's SINKHOLE (js/groundmoves.js groundSinkTick marks them each frame): DUSTJAW under the ground while its pit holds them in a card battle (a hole where it stands; it shows for
+    // a bite of its own); a body in the pit drawn sunk into it (what goes below its feet is not drawn)
+    if (f._gmUnderAt >= f0 - 1 && f.state !== "attack") { g.save(); g.fillStyle = "rgba(20,14,9,0.85)"; g.beginPath(); g.ellipse(px, py, 15, 7, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = "#5c4733"; g.lineWidth = 2; g.stroke(); g.restore(); return true; }
+    if (f._gmSunkAt >= f0 - 1 && f._gmSunk > 0) { let drawn = false; g.save(); g.beginPath(); g.rect(px - 90, py - 230, 180, 232); g.clip(); g.translate(0, f._gmSunk * GROUND_MOVES.sink.dip); try { drawn = _drawEvolvedBody(f, px, py, g); } finally { g.restore(); } return drawn; }
     const dep = typeof burrowerDepth === "function" ? burrowerDepth(f) : null;
     if (dep === null) return _drawEvolvedBody(f, px, py, g);
     if (dep >= 1) { _drawBurrowMound(f, px, py, g, 1); return true; }

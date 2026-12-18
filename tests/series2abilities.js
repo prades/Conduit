@@ -13,7 +13,8 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
-process.on('unhandledRejection', () => {});
+const { FOE } = require('./testfoe.js');
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -23,15 +24,15 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
-    run(`facilityBlackoutSet(false); gameState.running = true; alertActive = false; canvas.width = 1280; canvas.height = 860; if (typeof facilitySpawnTick === 'function') facilitySpawnTick = () => {};
-        globalThis.__fresh = () => { actors = actors.filter(a => !a.isFollower && !(a instanceof Predator)); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); equipReset(); floatingTexts.length = 0; };
+    run(`facilityBlackoutSet(false); gameState.running = true; canvas.width = 1280; canvas.height = 860; if (typeof facilitySpawnTick === 'function') facilitySpawnTick = () => {};
+        globalThis.__fresh = () => { actors = actors.filter(a => !a.isFollower && !(!!a && !!a.isRival)); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); equipReset(); floatingTexts.length = 0; };
         // a follower of a form (its subclass and its role come with it), at (x, y), wearing a card (found for the run, so the tick keeps it on)
         globalThis.__wear = (form, card, x, y) => { const E = EVOLUTIONS[form]; spawnFollowerAtCrystal(E.element, E.role); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 0; f.role = E.role; f.evolved = form; f.element = E.element;
             initFollowerLevel(f, { level: 10 }); f.x = x; f.y = y; if (card) { if (equipFound.indexOf(card) < 0) equipFound.push(card); f.cards = [card, null]; equipRefresh(f); } f.health = f.maxHealth; return f; };
-        globalThis.__ant = (x, y) => { const p = spawnCreature({ species: 'ant', className: 'tank', x, y, level: 5, state: 'wander' }); p.fpCreature = true; p.homeRoom = 'arena'; p.spawnProtection = 0; p.health = p.maxHealth = 5000; return p; };
+        globalThis.__ant = (x, y) => { const p = __foe(x, y, { level: 5, exact: true }); p.fpCreature = true; p.homeRoom = 'arena'; p.spawnProtection = 0; p.health = p.maxHealth = 5000; return p; };
         globalThis.__said = w => floatingTexts.some(t => t.text === w);`);
 
     group('THE PROTOTYPE CARDS: one ability for each species and class');
@@ -39,7 +40,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const r = J(`Object.values(EQUIP_CARDS).filter(c => c.pack === 'series2' && c.rarity === 'prototype' && c.ability).map(c => [c.match, c.ability && c.ability.kind, c.text.split(':')[0]])`);
         same(r.map(x => x[0] + '=' + x[1]).join(), 'spinelegged=shellBlock,mollusk=regrowth,elemental=nova,drone=overclock,jelly=absorb,camper=doubleCharge', 'the abilities');
         same(r.map(x => x[2]).join(), 'SHELL BLOCK,REGROWTH,NOVA,OVERCLOCK,ABSORB,DOUBLE CHARGE', 'their words');
-        same(J(`Object.values(EQUIP_CARDS).filter(c => c.pack === 'series2' && c.rarity === 'prototype' && !c.ability).map(c => c.aura ? 'aura' : c.opportunity ? 'opportunity' : c.kind === 'player' ? 'player' : c.attack ? 'attack' : c.tactic ? 'tactic' : c.id).join()`), 'attack,attack,attack,attack,aura,aura,aura,aura,aura,aura,aura,tactic,tactic,opportunity,' + Array(21).fill('player').join(), 'the Prototypes without an ability (the four card attacks, the seven Prototype auras with BLOOM\'s EVERBLOOM CROWN, the opportunity card and the 21 Player cards with BLOOM\'s three, build 2026-11-09a: tests/bloomcards.js)');
+        same(J(`Object.values(EQUIP_CARDS).filter(c => c.pack === 'series2' && c.rarity === 'prototype' && !c.ability).map(c => c.aura ? 'aura' : c.opportunity ? 'opportunity' : c.kind === 'player' ? 'player' : c.attack ? 'attack' : c.tactic ? 'tactic' : c.id).join()`), 'attack,attack,attack,attack,aura,aura,aura,aura,aura,aura,aura,tactic,tactic,opportunity,' + Array(18).fill('player').join(), 'the Prototypes without an ability (the four card attacks, the seven Prototype auras with BLOOM\'s EVERBLOOM CROWN, the opportunity card and the 18 Player cards (21 till three were retired, 2026-12-11) with BLOOM\'s three, build 2026-11-09a: tests/bloomcards.js)');
     });
     check('TIDE SHELL on a Crustacean (a Quillstone): an enemy\'s hit is BLOCKED whole; the next one lands; 8 s after the block the shell is ready again; on a follower it does not fit (a Jelly Ram) it blocks nothing', () => {
         const r = J(`(function(){ __fresh(); frame = 1000; const q = __wear('quillstone', 'tide_shell', 0, 0), a = __ant(1, 0), o = {};
@@ -101,5 +102,5 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');
-    process.exit(failures ? 1 : 0);
-})();
+    failLoudExit(failures);
+})().catch(failLoudCatch);

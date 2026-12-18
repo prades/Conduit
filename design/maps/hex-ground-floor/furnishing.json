@@ -1425,56 +1425,6 @@
    "kind": "junction"
   },
   {
-   "id": "hx_hexhatch_1",
-   "room": "front_lobby",
-   "shape": "poly",
-   "poly": [
-    [
-     380.6,
-     84.92
-    ],
-    [
-     399.4,
-     84.92
-    ],
-    [
-     399.4,
-     102.92
-    ],
-    [
-     380.6,
-     102.92
-    ]
-   ],
-   "status": "placed",
-   "kind": "hexhatch"
-  },
-  {
-   "id": "charger_hall",
-   "room": "lab_hallway",
-   "shape": "poly",
-   "poly": [
-    [
-     700.6,
-     500.62
-    ],
-    [
-     719.4,
-     500.62
-    ],
-    [
-     719.4,
-     518.62
-    ],
-    [
-     700.6,
-     518.62
-    ]
-   ],
-   "status": "placed",
-   "kind": "charger"
-  },
-  {
    "id": "hx_hexsofaart_1",
    "room": "lounge",
    "shape": "poly",
@@ -1677,6 +1627,87 @@
    ],
    "status": "placed",
    "kind": "mech_bay"
+  },
+  {
+   "id": "heal_bay",
+   "room": "hx_lab",
+   "shape": "poly",
+   "poly": [
+    [
+     -40.0,
+     399.92
+    ],
+    [
+     -40.0,
+     411.47
+    ],
+    [
+     -30.0,
+     417.24
+    ],
+    [
+     -30.0,
+     428.79
+    ],
+    [
+     -20.0,
+     434.56
+    ],
+    [
+     -10.0,
+     428.79
+    ],
+    [
+     0.0,
+     434.56
+    ],
+    [
+     10.0,
+     428.79
+    ],
+    [
+     10.0,
+     417.24
+    ],
+    [
+     20.0,
+     411.47
+    ],
+    [
+     20.0,
+     399.92
+    ],
+    [
+     10.0,
+     394.15
+    ],
+    [
+     10.0,
+     382.6
+    ],
+    [
+     -0.0,
+     376.82
+    ],
+    [
+     -10.0,
+     382.6
+    ],
+    [
+     -20.0,
+     376.82
+    ],
+    [
+     -30.0,
+     382.6
+    ],
+    [
+     -30.0,
+     394.15
+    ]
+   ],
+   "status": "placed",
+   "kind": "healbay"
   },
   {
    "id": "hx_generator_1",
@@ -2863,22 +2894,10 @@
    "kind": "junction"
   },
   {
-   "id": "st_charger",
-   "room": "lab_hallway",
-   "prop": "charger_hall",
-   "kind": "charger"
-  },
-  {
    "id": "st_sequencer",
    "room": "hx_lab",
    "prop": "chamber_1",
    "kind": "sequencer"
-  },
-  {
-   "id": "st_clone_bay",
-   "room": "hx_lab",
-   "prop": "chamber_2",
-   "kind": "clone_bay"
   },
   {
    "id": "st_analysis_bench",
@@ -2947,37 +2966,7 @@
   100.0,
   215.17
  ],
- "portals": [
-  {
-   "id": "portal_lobby_elec",
-   "room": "front_lobby",
-   "rect": [
-    380.0,
-    104.92,
-    400.0,
-    121.92
-   ],
-   "arrive": [
-    390.0,
-    137.92
-   ],
-   "to": "portal_elec_lobby",
-   "label": "ELECTRICAL DOMAIN",
-   "kind": "stairs_down",
-   "needs": "junction",
-   "well": true,
-   "note": "The stair door down to the electrical domain: the hooded hatch in the Server Room beside the junction. Shut until the junction is repaired."
-  }
- ],
- "connections": [
-  {
-   "id": "conn_lobby_elec",
-   "rooms": [
-    "front_lobby",
-    "elec_servers"
-   ],
-   "portal": "portal_lobby_elec"
-  }
- ],
+ "portals": [],
+ "connections": [],
  "cornerKinds": []
 }

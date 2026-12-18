@@ -12,13 +12,17 @@
 //   SAVING         the found cards and the cards worn survive; NEW GAME keeps the collection; no new save key
 //   THE GAME RUNS  a fight with every card worn: no error, no NaN, every status over at the end
 //   THE SCREENS    (real browser) the pack, the found cards, the roster, no page error
+// 2026-12-12, MOVED TO THE HEXAGON FLOOR (the owner: "Now"; docs/OPEN-QUESTIONS.md, "The capsule", item 3): on the hexagon floor the CARDS sheet has no SHOP tab (the shop opens from the
+// Card Shop's counter: tests/market.js), so this suite's real page opens it there (cardShopOpen) and finds REDEEM A CODE on the CARDS sheet; until then it ran on the old floor, the way back,
+// for the tab. The panels are the same code.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
-process.on('unhandledRejection', () => {});
+const { FOE } = require('./testfoe.js');
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -41,10 +45,10 @@ async function boot(search, store) {
     const errs = [], sb = makeBrowserSandbox(store || {}); sb.location.search = (search || '') + ((search || '') ? '&' : '?') + 'oldsewers';   /* (THE OLD SEWERS' purification gates these checks: since 2026-12-07 what it opened is open from the start, tests/underground.js; the gate is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */
     sb.console = Object.assign({}, console, { error: (...a) => { if (!/the cards screen could not open/.test(String(a[0]))) errs.push(a.map(String).join(' ')); } });
     const ctx = vm.createContext(sb);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), ctx, { filename: rel }); } catch (e) { /* the page's own boot check says */ } }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), ctx, { filename: rel }); } catch (e) { /* the page's own boot check says */ } } try { vm.runInContext(FOE, ctx); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
-    vm.runInContext(`gameState.running = true; facilityBlackoutSet(false); alertActive = false; canvas.width = 1280; canvas.height = 860;
-        globalThis.__fresh = n => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; respawnQueue.length = 0; selectedUnits.clear(); floatingTexts.length = 0; shardCount = 5000;
+    vm.runInContext(`gameState.running = true; facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860;
+        globalThis.__fresh = n => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; respawnQueue.length = 0; selectedUnits.clear(); floatingTexts.length = 0; shardCount = 5000;
             for (let i = 0; i < n; i++) recruitFollower(); for (const f of followers) { f.returningToCrystal = false; f.spawnProtection = 1e9; } partyTick(); return followers.slice(); };
         globalThis.__mk = (el, role) => { spawnFollowerAtCrystal(el, role); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 1e9; f.role = role; return f; };
         globalThis.__form = (f, id) => { f.evolved = id; f.element = EVOLUTIONS[id].element; f.role = EVOLUTIONS[id].role; return f; };
@@ -55,12 +59,12 @@ async function boot(search, store) {
         globalThis.__snap = f => ({ stats: JSON.parse(JSON.stringify(f.stats)), power: f.power, maxHealth: f.maxHealth, health: f.health, base: JSON.parse(JSON.stringify(f.base)), level: f.level, xp: f.xp, cards: f.cards ? f.cards.slice() : null });
         globalThis.__rests = f => [45, 40, 55, 70].map(n => followerRest(f, n));
         // a creature with no defense that stays alive; the damage a hit really takes from it; Math.random held at a value while a function runs; status frames run
-        globalThis.__ant = (dx, dy) => { const e = spawnCreature({ species: 'ant', className: 'scout', level: 3, x: crystal.x + (dx === undefined ? 1 : dx), y: crystal.y + (dy || 0), state: 'hunt' }); e.provoked = true; e.health = e.maxHealth = 1e9; return e; };
+        globalThis.__ant = (dx, dy) => { const e = __foe(crystal.x + (dx === undefined ? 1 : dx), crystal.y + (dy || 0), { level: 3, exact: true }); e.provoked = true; e.health = e.maxHealth = 1e9; return e; };
         globalThis.__dealt = (e, amount, src) => { const h = e.health; applyDamage(e, amount, src); return h - e.health; };
         globalThis.__with = (v, fn) => { const r = Math.random; Math.random = typeof v === 'function' ? v : () => v; try { return fn(); } finally { Math.random = r; } };
         globalThis.__tick = n => { for (let i = 0; i < n; i++) { frame++; updateStatusEffects(); } };
         globalThis.__gone = e => { e.dead = true; const k = actors.indexOf(e); if (k >= 0) actors.splice(k, 1); };
-        globalThis.__fall = (f, forGood) => { f.spawnProtection = 0; if (forGood) { f.queuedForRespawn = true; f.dead = true; specimenFollowerFell(f); render(); render(); return; } const foe = { x: f.x + 1, y: f.y, team: 'red' }; for (let i = 0; i < 40 && !f.dead; i++) applyDamage(f, f.maxHealth, foe); render(); render(); };   // (FOR GOOD: the body an older save can hold; a death no longer wears the HP stat down, the owner's rule of 2026-11-01)`, ctx);
+        globalThis.__fall = (f, forGood) => { f.spawnProtection = 0; const foe = { x: f.x + 1, y: f.y, team: 'red' }; for (let i = 0; i < 40 && !f.dead; i++) applyDamage(f, f.maxHealth, foe); render(); render(); };   // (FOR GOOD: the body an older save can hold; a death no longer wears the HP stat down, the owner's rule of 2026-11-01)`, ctx);
     return { ctx, errs, run: s => vm.runInContext(s, ctx), J: s => JSON.parse(vm.runInContext('JSON.stringify(' + s + ')', ctx)) };
 }
 
@@ -97,7 +101,7 @@ const restOf = (n, k) => Math.max(1, Math.round((n + 1) / k) - 1);   // the rest
 const idsOf = (el) => PACK1.filter(c => c[2] === el).map(c => c[0]);
 
 // ── THE REAL PAGE ──
-const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(async function(){
+const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = { errors: [] }, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }, $ = function(s){ return document.querySelector(s); }, $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var click = function(el){ if (el) el.dispatchEvent(new MouseEvent('click', { bubbles: true })); };
   var byText = function(sel, t){ return $$(sel).filter(function(e){ return e.textContent.indexOf(t) === 0; })[0]; };
@@ -112,7 +116,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
     cardsOpen(); await wait(120);
     var secs = function(){ return $$('#cardsRoot .cd-sec').map(function(e){ return e.childNodes[0].textContent; }); }, tab = function(t){ click(byText('#cardsRoot .cd-tab', t)); return wait(100); };
     var minis = function(){ return $$('#cardsRoot .cd-rail .cd-mini'); }, rv = function(){ return $('#cardsRoot .cr-overlay'); };
-    out.cardsSecs0 = secs(); await tab('SHOP');   // (the packs are in the SHOP: build l)
+    out.cardsSecs0 = secs(); if (cardShopHere()) { cardsClose(); _cdShopTab = 'packs'; cardShopOpen(); await wait(150); } else await tab('SHOP');   // (the packs are in the SHOP: build l; on the hexagon floor the Card Shop's counter's sheet, the CARDS sheet having no SHOP there, 2026-12-12)
     var pk = function(){ return $('#cardsRoot .cd-pack > .cd-btn'); };
     out.sections = secs(); out.packBtn0 = pk().textContent; var s0 = shardCount;
     click(pk()); await wait(80); out.armed = pk().querySelector('.cd-bl').textContent; out.armedSpent = s0 - shardCount; out.revealArmed = !!rv();
@@ -131,7 +135,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
     out.slabs = $$('#cardsRoot .cd-pack .cd-card').map(function(s){ var ch = s.querySelector('.fc-rar'), rn = ch ? (ch.getAttribute('aria-label') || '').match(/^RARITY · (.+) · \\d+ OF 6$/) : null; return [s.querySelector('.fc-name').textContent, rn ? rn[1] : '', ch ? ch.querySelectorAll('i.on').length + '/' + ch.querySelectorAll('i').length : '', s.querySelector('.fc-kind').textContent, s.querySelector('.fc-fx').textContent, (function(n){ var c = Object.values(equipCards()).filter(function(x){ return x.name === n; })[0]; return c ? equipShortText(c) : ''; })(s.querySelector('.fc-name').textContent)]; });   // (the flat card face since step 3 of the readability plan)
     out.summary = ($('#cardsRoot .cd-summary') || {}).textContent; out.packBtn1 = pk().textContent + '|' + pk().disabled; out.shopSecs = secs();
     // THE FOUND CARDS are on the collection's rail, in OWNED (the CARDS menu), marked found
-    await tab('CARDS'); out.foundSecs = secs(); out.views = $$('#cardsRoot .cd-view').map(function(b){ return b.textContent + (b.classList.contains('on') ? '*' : ''); }).join('|');
+    if (cardShopHere()) { cardsClose(); cardsOpen(); await wait(150); out.summary = ($('#cardsRoot .cd-summary') || {}).textContent; } else await tab('CARDS'); out.foundSecs = secs(); out.views = $$('#cardsRoot .cd-view').map(function(b){ return b.textContent + (b.classList.contains('on') ? '*' : ''); }).join('|');   // (the count found is the collection's summary: the counter's sheet says its own, on the hexagon floor)
     out.foundMinis = minis().map(function(m){ return [m.querySelector('.cd-mn').textContent, m.classList.contains('found')]; });
     // a found card is unlocked for good for ◆1,000, in two taps, from the stage; the one that is not found cannot be
     var first = equipFound[0], nm = equipCard(first).name; shardCount = 1500; cardsRender(true); await wait(100);
@@ -164,7 +168,7 @@ function measure(w, h, query, seed) {
     const pre = seed ? '<script>try { ' + Object.keys(seed).map(k => 'localStorage.setItem(' + JSON.stringify(k) + ', ' + JSON.stringify(seed[k]) + ');').join(' ') + ' } catch (e) {}</script>' : '';
     fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">' + pre).replace(/<\/body>/i, () => SCRIPT));
     let dom = '';
-    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=60000', '--dump-dom', 'file://' + file + (query || '')], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 120000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = String(e.stdout || ''); }
+    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=60000', '--dump-dom', require('./domstub.js').testPage('file://' + file + (query || ''))], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 120000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = String(e.stdout || ''); }
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     const m = dom.match(/<pre id="__cd">([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : undefined;
 }
@@ -174,7 +178,7 @@ function measure(w, h, query, seed) {
 
     group('1. THE EIGHTEEN CARDS: the registry');
     await check('eighteen cards, the ELEMENT kind, three for each of the six elements (Unrefined, Refined, Precision), with the brief\'s names, elements, rarities, numbers and words', () => {
-        const cs = J('Object.values(EQUIP_CARDS).filter(function(c){ return c.pack === "pack1"; })'); same(cs.length, 21, 'Pack 1\'s cards (the eighteen, and BLOOM\'s three since build 2026-11-09a)');
+        const cs = J('Object.values(EQUIP_CARDS).filter(function(c){ return c.pack === "pack1" && c.kind !== "ward"; })'); same(cs.length, 21, 'Pack 1\'s cards (the eighteen, and BLOOM\'s three since build 2026-11-09a; its eight WARDS since build 2026-11-17ju are tests/wards.js\'s)');
         PACK1.concat(PACK1_BLOOM).forEach(([id, name, el, rarity, fx, text], i) => {
             const c = cs[i]; same(c.id, id, 'card ' + (i + 1) + '\'s id'); same(c.name, name, id + '\'s name'); same(c.kind, 'element', id + ' is of the element kind'); same(c.match, el, id + '\'s element'); same(c.rarity, rarity, id + '\'s rarity');
             sameJ(fx.bonus || null, c.bonus || null, id + '\'s bonus'); sameJ(fx.proc || null, c.proc || null, id + '\'s proc'); same(c.text, text, id + '\'s words'); same(Object.keys(c).sort().join(), (fx.bonus ? 'bonus,' : 'proc,').concat('id,kind,match,name,pack,rarity,text').split(',').sort().join(), id + ' has a field that is not the card shape plus its effect');
@@ -188,15 +192,15 @@ function measure(w, h, query, seed) {
         same(J('Object.keys(EQUIP_TEST_CARDS).filter(function(i){ return i in EQUIP_CARDS; }).length'), 0, 'a test card shares an id');
     });
     await check('every card of Pack 1 is of an eligible kind and rarity (ELEMENT; Unrefined, Refined, Precision) and none is Prototype, Lustrous or Crystalline; the rarity names are the six, unchanged', () => {
-        const cs = J('Object.values(EQUIP_CARDS).filter(function(c){ return c.pack === "pack1"; })'); ok(cs.every(c => c.kind === 'element' && RARITY3.includes(c.rarity)), 'a card of Pack 1 is of another kind or rarity');
+        const cs = J('Object.values(EQUIP_CARDS).filter(function(c){ return c.pack === "pack1"; })'); ok(cs.every(c => (c.kind === 'element' || c.kind === 'ward') && RARITY3.includes(c.rarity)), 'a card of Pack 1 is of another kind or rarity');   // (a WARD since build 2026-11-17ju)
         same(J('EQUIP_RARITIES.map(function(r){ return r.label; })').join(), 'UNREFINED,REFINED,PRECISION,PROTOTYPE,LUSTROUS,CRYSTALLINE', 'the rarity names');
-        same(J('Object.values(EQUIP_CARDS).filter(function(c){ return c.pack === "pack1"; }).map(function(c){ return equipRarityBars(c); })').join(), '1,2,3,1,2,3,1,2,3,1,2,3,1,2,3,1,2,3,1,2,3', 'the illuminated bars: one, two, three');
+        same(J('Object.values(EQUIP_CARDS).filter(function(c){ return c.pack === "pack1" && c.kind === "element"; }).map(function(c){ return equipRarityBars(c); })').join(), '1,2,3,1,2,3,1,2,3,1,2,3,1,2,3,1,2,3,1,2,3', 'the illuminated bars: one, two, three');
     });
     await check('BLOOM\'s three (build 2026-11-09a) are dealt only once the purification module is installed and has run: none in 3000 packs before, every one of them in 3000 after, at their rarities\' odds', () => {
         const o = J(`(function(){ const Q = questState('purify'), keep = [Q.installedAt, Q.purifiedAt], bloom = ['sap_vein', 'nectar_heart', 'dewburst'], deal = () => { const seen = {}; for (let s = 1; s <= 3000; s++) for (const id of equipPackRoll(s)) seen[id] = (seen[id] || 0) + 1; return seen; };
             Q.installedAt = 0; Q.purifiedAt = 0; const before = deal(), poolBefore = equipPackPool().length; Q.installedAt = 1; Q.purifiedAt = 2; const after = deal(), poolAfter = equipPackPool().length; Q.installedAt = keep[0]; Q.purifiedAt = keep[1];
             return { before: bloom.map(i => before[i] || 0), after: bloom.map(i => after[i] || 0), pools: [poolBefore, poolAfter] }; })()`);
-        same(o.before.join(), '0,0,0', 'before the module has run'); ok(o.after.every(n => n > 50), 'after (over 50 each: the pool they share grew with the tactic cards, the next set\'s thirty among them since 2026-12-06; over 100 before): ' + o.after); same(o.pools.join(), '18,21', 'the pool before and after');
+        same(o.before.join(), '0,0,0', 'before the module has run'); ok(o.after.every(n => n > 50), 'after (over 50 each: the pool they share grew with the tactic cards, the next set\'s thirty among them since 2026-12-06; over 100 before): ' + o.after); same(o.pools.join(), '24,28', 'the pool before and after (the eighteen and six WARDS, then BLOOM\'s three and its ward: build 2026-11-17ju; WATER\'s ward waits for water)');
     });
     await check('the numbers are in the registry only: the words on a card are made from them (changing a number changes the card\'s words, and nothing else holds a copy)', () => {
         const o = J(`(function(){ const c = EQUIP_CARDS.cinderbrand, was = c.text; c.proc.chance = 0.25; c.proc.dps = 5; c.proc.seconds = 2; const now = equipEffectText({ proc: c.proc }); c.proc.chance = 0.15; c.proc.dps = 3; c.proc.seconds = 3; return { was, now, back: equipEffectText({ proc: c.proc }) }; })()`);
@@ -207,12 +211,12 @@ function measure(w, h, query, seed) {
 
     group('2. THE PACK: 4 cards of its own (equip cards or tactic cards for the decks, step 5 of the Instinct battles, build 2026-11-17fw; 2 until then: the owner, 2026-11-09: "Make the pack 50% less, but make 2 of the cards guaranteed energy cards, and 1 card guaranteed 3 rarity") and 4 energy cards (js/energy.js), one Precision at least, only eligible cards, none twice, seedable');
     await check('the price is 100 (shards: the game\'s one currency; ◆50 for 2 + 2 from build 2026-11-09s to step 5, ◆100 for 2 before), the size 4 of its own (and 4 energy cards: 8 in all), the rarities the three at 60 / 30 / 10, one slot reserved for a Precision; the tactic cards rolled among its own; the unlock is 1,000, the hand 3, a follower\'s slots 2, the player\'s 2', () => {
-        sameJ(J('({ price: EQUIP_PACK.price, size: EQUIP_PACK.size, rarities: EQUIP_PACK.rarities, guaranteed: EQUIP_PACK.guaranteed, kinds: EQUIP_PACK.kinds, tactics: EQUIP_PACK.tactics })'), { price: 100, size: 4, rarities: { unrefined: 60, refined: 30, precision: 10 }, guaranteed: { rarity: 'precision', count: 1 }, kinds: ['element'], tactics: true }, 'the pack'); same(J('EQUIP_PACK.energy'), 4, 'its energy cards');
+        sameJ(J('({ price: EQUIP_PACK.price, size: EQUIP_PACK.size, rarities: EQUIP_PACK.rarities, guaranteed: EQUIP_PACK.guaranteed, kinds: EQUIP_PACK.kinds, tactics: EQUIP_PACK.tactics })'), { price: 100, size: 4, rarities: { unrefined: 60, refined: 30, precision: 10 }, guaranteed: { rarity: 'precision', count: 1 }, kinds: ['element', 'ward'], tactics: true }, 'the pack'); same(J('EQUIP_PACK.energy'), 4, 'its energy cards');
         sameJ(J('({ unlock: EQUIP.unlockCost, pick: EQUIP.startPick, slots: EQUIP.followerSlots, pslots: EQUIP.playerSlots })'), { unlock: 1000, pick: 3, slots: 2, pslots: 2 }, 'the rules that must not change');
     });
     await check('4000 packs, each from its own seed: exactly 4 cards of its own, all different, each of Pack 1 (an element card of an eligible rarity) or a tactic card of one, at least one Precision', () => {
         const o = J(`(function(){ const bad = []; let precisionMin = 9, sizes = new Set(); for (let s = 1; s <= 4000; s++) { const ids = equipPackRoll(s); if (!ids) { bad.push([s, 'null']); continue; } sizes.add(ids.length);
-            if (new Set(ids).size !== ids.length) bad.push([s, 'twice', ids]); const cs = ids.map(equipPackCard); if (cs.some(c => !c || ['unrefined', 'refined', 'precision'].indexOf(c.rarity) < 0 || (c.kind === 'tactic' ? !c.deck : (c.kind !== 'element' || c.pack !== 'pack1' || c.test)))) bad.push([s, 'ineligible', ids]);
+            if (new Set(ids).size !== ids.length) bad.push([s, 'twice', ids]); const cs = ids.map(equipPackCard); if (cs.some(c => !c || ['unrefined', 'refined', 'precision'].indexOf(c.rarity) < 0 || (c.kind === 'tactic' ? !c.deck : ((c.kind !== 'element' && c.kind !== 'ward') || c.pack !== 'pack1' || c.test)))) bad.push([s, 'ineligible', ids]);
             precisionMin = Math.min(precisionMin, cs.filter(c => c && c.rarity === 'precision').length); } return { bad: bad.slice(0, 3), sizes: [...sizes], precisionMin }; })()`);
         sameJ(o.bad, [], 'a bad pack'); sameJ(o.sizes, [4], 'the size'); ok(o.precisionMin >= 1, 'a pack with no Precision');
     });
@@ -235,7 +239,7 @@ function measure(w, h, query, seed) {
             mk('fx_proto', 'element', 'fire', 'prototype', { pack: 'pack1' }); mk('fx_class', 'class', 'brawler', 'precision', { pack: 'pack1' }); mk('fx_nopack', 'element', 'fire', 'precision'); mk('fx_test', 'element', 'fire', 'precision', { pack: 'pack1', test: true }); mk('fx_other', 'element', 'fire', 'precision', { pack: 'pack2' }); mk('fx_cryst', 'element', 'fire', 'crystalline', { pack: 'pack1' });
             const seen = new Set(); for (let s = 1; s <= 3000; s++) for (const id of equipPackRoll(s)) seen.add(id); const pool = equipPackPool().map(c => c.id); for (const id of ['fx_proto', 'fx_class', 'fx_nopack', 'fx_test', 'fx_other', 'fx_cryst']) delete EQUIP_CARDS[id];
             return { fx: [...seen].filter(i => /^fx_/.test(i)), pool: pool.length, crystalline: [...seen].filter(i => equipCard(i) && equipCard(i).rarity === 'crystalline') }; })()`);
-        sameJ(o.fx, [], 'an ineligible card came out'); same(o.pool, 18, 'the pool'); sameJ(o.crystalline, [], 'a Crystalline card came out');
+        sameJ(o.fx, [], 'an ineligible card came out'); same(o.pool, 24, 'the pool (the eighteen and six WARDS)'); sameJ(o.crystalline, [], 'a Crystalline card came out');
     });
     await check('a pack that cannot be made is not sold and costs nothing: no card of the reserved rarity, fewer cards than the size, or too few shards', () => {
         const o = J(`(function(){ shardCount = 1000; const out = {}; const keep = EQUIP_PACK1.length;
@@ -378,47 +382,28 @@ function measure(w, h, query, seed) {
         const o = J(`(function(){ __fresh(0); equipFound = ['cinderbrand']; const f = __prep('fire', 'brawler'), e = __ant(1, 0); equipPut(f, 0, 'cinderbrand'); __with(0, () => applyDamage(e, 1, f)); const out = { burning: e.burning, tick: e.burnDamage, others: [e.toxicWeakened || 0, e.glitched || 0, e.stunned || 0].join() }; const h0 = e.health; __tick(180); out.dealt = h0 - e.health; out.after = [e.burning, e.health === e.health]; const h1 = e.health; __tick(120); out.late = h1 - e.health; __gone(e); return out; })()`);
         same(o.burning, 180, 'the burn\'s frames'); near(o.tick, 1, 'a tick'); same(o.others, '0,0,0', 'another status (a weakness, a glitch, a stun) came with the burn'); near(o.dealt, 9, '3 damage a second for 3 seconds'); same(o.after[0], 0, 'it ran out'); same(o.late, 0, 'it kept burning');
     });
-    await check('POISON (Mireblight: 15%, no damage, it makes the creature weak for 4 seconds): a proc sets the game\'s own weakness: its bite lands for 60% of its power (the share the card says it cuts: 40%), nothing is taken from its health, and it runs out and its bite is back', () => {
-        const o = J(`(function(){ __fresh(0); equipFound = ['mireblight']; const f = __prep('toxic', 'brawler'), e = __ant(1, 0), g = __prep('fire', 'brawler'); g.spawnProtection = 0; g.health = g.maxHealth = 1e9; g.x = e.x + 1; g.y = e.y; equipPut(f, 0, 'mireblight');
-            const bite = () => { const h = g.health; e.bite(g); return h - g.health; }; const out = { free: bite() }; const h0 = e.health; __with(0, () => applyDamage(e, 1, f)); out.hit = h0 - e.health; out.timer = e.toxicWeakened; out.factor = e.toxicWeakenFactor; out.weak = bite();
-            const h1 = e.health; __tick(240); out.ticks = h1 - e.health; out.after = [e.toxicWeakened, e.toxicWeakenFactor === undefined]; out.back = bite(); const keys = Object.keys(e).filter(k => /poison/i.test(k)); out.noPoisonFields = keys.length; __gone(e); return out; })()`);
-        same(o.timer, 240, 'the weakness\'s frames'); near(o.factor, 0.6, 'the share of its power it keeps'); near(o.weak / o.free, 0.6, 'its bite with the weakness'); ok(o.free > 0, 'the free bite did nothing'); near(o.hit, 1, 'the hit took only its own damage (a poison that does damage took more)', 0.05); same(o.ticks, 0, 'a poison that does damage'); sameJ(o.after, [0, true], 'it ran out'); near(o.back / o.free, 1, 'its bite is back'); same(o.noPoisonFields, 0, 'a damage-over-time poison is left on the creature');
+    await check('POISON (Mireblight: 15%, no damage, it makes the enemy weak for 4 seconds): a proc sets the game\'s own weakness (its blows land for 60% of its power: the share the card says it cuts, 40%), nothing is taken from its health, and it runs out (what the weakness does to a blow was checked on a creature\'s bite till the creatures went, 2026-12-11)', () => {
+        const o = J(`(function(){ __fresh(0); equipFound = ['mireblight']; const f = __prep('toxic', 'brawler'), e = __ant(1, 0); equipPut(f, 0, 'mireblight');
+            const out = {}; const h0 = e.health; __with(0, () => applyDamage(e, 1, f)); out.hit = h0 - e.health; out.timer = e.toxicWeakened; out.factor = e.toxicWeakenFactor;
+            const h1 = e.health; __tick(240); out.ticks = h1 - e.health; out.after = [e.toxicWeakened, e.toxicWeakenFactor === undefined]; const keys = Object.keys(e).filter(k => /poison/i.test(k)); out.noPoisonFields = keys.length; __gone(e); return out; })()`);
+        same(o.timer, 240, 'the weakness\'s frames'); near(o.factor, 0.6, 'the share of its power it keeps'); near(o.hit, 1, 'the hit took only its own damage (a poison that does damage took more)', 0.05); same(o.ticks, 0, 'a poison that does damage'); sameJ(o.after, [0, true], 'it ran out'); same(o.noPoisonFields, 0, 'a damage-over-time poison is left on the enemy');
     });
-    await check('the weakness is refreshed, never stacked, and a stronger one is kept: a thousand procs hold one 240-frame timer; a weakness of x0.3 is not undone by the card\'s x0.6; the smoke bomb\'s own weakness (no strength of its own) is still x0.6', () => {
-        const o = J(`(function(){ __fresh(0); equipFound = ['mireblight']; const f = __prep('toxic', 'brawler'), e = __ant(1, 0), g = __prep('fire', 'brawler'); g.spawnProtection = 0; g.health = g.maxHealth = 1e9; g.x = e.x + 1; g.y = e.y; equipPut(f, 0, 'mireblight'); const bite = () => { const h = g.health; e.bite(g); return h - g.health; }; const out = {};
+    await check('the weakness is refreshed, never stacked, and a stronger one is kept: a thousand procs hold one 240-frame timer; a weakness of x0.3 is not undone by the card\'s x0.6; a follower of yours is not weakened', () => {
+        const o = J(`(function(){ __fresh(0); equipFound = ['mireblight']; const f = __prep('toxic', 'brawler'), e = __ant(1, 0), g = __prep('fire', 'brawler'); equipPut(f, 0, 'mireblight'); const out = {};
             for (let i = 0; i < 1000; i++) { __with(0, () => applyDamage(e, 0.01, f)); if (i % 9 === 0) __tick(1); } out.timer = e.toxicWeakened; e.toxicWeakened = 0; e.toxicWeakenFactor = undefined; applyWeaken(e, 240, 0.3); __with(0, () => applyDamage(e, 0.01, f)); out.stronger = e.toxicWeakenFactor; out.time = e.toxicWeakened;
-            e.toxicWeakened = 240; e.toxicWeakenFactor = undefined; const free = (() => { e.toxicWeakened = 0; return bite(); })(); e.toxicWeakened = 240; out.smoke = bite() / free; out.follower = [applyWeaken(g, 240, 0.6), g.toxicWeakened || 0]; __gone(e); return out; })()`);
-        ok(o.timer <= 240, 'the weakness ran past its time: ' + o.timer); near(o.stronger, 0.3, 'the stronger weakness was undone'); ok(o.time >= 239, 'its time was cut'); near(o.smoke, 0.6, 'the smoke bomb\'s weakness'); sameJ(o.follower, [false, 0], 'a follower was weakened');
+            out.follower = [applyWeaken(g, 240, 0.6), g.toxicWeakened || 0]; __gone(e); return out; })()`);
+        ok(o.timer <= 240, 'the weakness ran past its time: ' + o.timer); near(o.stronger, 0.3, 'the stronger weakness was undone'); ok(o.time >= 239, 'its time was cut'); sameJ(o.follower, [false, 0], 'a follower was weakened');
     });
-    await check('GLITCH (Static Lock: 10%, 0.5 seconds): a proc sets a 30-frame glitch; a glitched creature never finishes a wind-up: a bite it was winding up is cut, and it cannot start another until the glitch is over, but it can still walk; after it, it bites again', () => {
-        const o = J(`(function(){ __fresh(0); equipFound = ['static_lock']; const f = __prep('electric', 'brawler'); f.x = crystal.x; f.y = crystal.y; f.health = f.maxHealth = 1e9; f.stance = 'hold'; f.job = { type: 'move', target: { x: f.x, y: f.y } }; f.attackCooldown = 1e9; f.spawnProtection = 0; equipPut(f, 0, 'static_lock');
-            const e = __ant(1, 0); e.state = 'hunt'; e.provoked = true; const out = {}; const p0 = [crystal.x + 1, crystal.y];
-            const step = n => { const r = Math.random; Math.random = () => 0.5; try { const p = []; for (let i = 0; i < n; i++) { frame++; updateStatusEffects(); updateNPC(e); p.push([e.x, e.y, e.attackWindup || 0]); } return p; } finally { Math.random = r; } };
-            out.freeWindup = step(12).some(p => p[2] > 0);
-            e.x = p0[0]; e.y = p0[1]; e.state = 'hunt'; e.attackWindup = 12; e.biteTarget = f; e.attackAnim = 0.4; e.attackCooldown = 0; const h0 = f.health; __with(0, () => applyDamage(e, 1, f)); out.timer = e.glitched; out.cut = [e.attackWindup, e.biteTarget, e.attackAnim];
-            const during = step(28); out.noWindup = during.every(p => p[2] === 0); out.left = e.glitched; out.hurt = h0 - f.health; const after = step(40); out.over = e.glitched; out.windupAfter = after.some(p => p[2] > 0);
-            const g = __prep('fire', 'brawler'); out.follower = [applyGlitch(g, 30), g.glitched || 0]; out.clone = applyGlitch({ isClone: true, team: 'green', health: 5 }, 30);
-            // it still walks: a creature far from everything, hunting the Crystal, moves while glitched
-            const w = __ant(8, 8); w.state = 'hunt'; w.provoked = true; applyGlitch(w, 30); const x0 = [w.x, w.y]; const r = Math.random; Math.random = () => 0.5; try { for (let i = 0; i < 20; i++) { frame++; updateStatusEffects(); updateNPC(w); } } finally { Math.random = r; } out.walked = Math.hypot(w.x - x0[0], w.y - x0[1]);
-            __gone(e); __gone(w); return out; })()`);
-        same(o.freeWindup, true, 'a free creature never wound up a bite beside a follower'); same(o.timer, 30, 'the glitch\'s frames'); sameJ(o.cut, [0, null, 0], 'the bite it was winding up was not cut'); same(o.noWindup, true, 'it started a wind-up while glitched'); same(o.left, 2, 'the timer ran down a frame each'); same(o.hurt, 1e9 * 0 + o.hurt, 'x'); same(o.over, 0, 'it ran out'); same(o.windupAfter, true, 'it did not bite again after');
-        sameJ(o.follower, [false, 0], 'a follower was glitched'); same(o.clone, false, 'a clone was glitched'); ok(o.walked > 0.1, 'a glitched creature could not walk: ' + o.walked);
+    await check('GLITCH (Static Lock: 10%, 0.5 seconds): a proc sets a 30-frame glitch on an enemy, which runs down a frame each and out; a follower of yours is not glitched (what it did to a creature\'s wind-up went with the creatures, 2026-12-11)', () => {
+        const o = J(`(function(){ __fresh(0); equipFound = ['static_lock']; const f = __prep('electric', 'brawler'); f.spawnProtection = 0; equipPut(f, 0, 'static_lock');
+            const e = __ant(1, 0), out = {}; __with(0, () => applyDamage(e, 1, f)); out.timer = e.glitched; for (let i = 0; i < 28; i++) { frame++; updateStatusEffects(); } out.left = e.glitched; for (let i = 0; i < 5; i++) { frame++; updateStatusEffects(); } out.over = e.glitched || 0;
+            const g = __prep('fire', 'brawler'); out.follower = [applyGlitch(g, 30), g.glitched || 0]; __gone(e); return out; })()`);
+        same(o.timer, 30, 'the glitch\'s frames'); same(o.left, 2, 'the timer ran down a frame each'); same(o.over, 0, 'it ran out'); sameJ(o.follower, [false, 0], 'a follower was glitched');
     });
-    await check('GLITCH reaches the ability wind-ups too (the telegraph before a leap, a web, a dust cloud): the wind-up it is in fails, and it cannot start one while glitched; without the glitch the same creature winds up', () => {
-        const o = J(`(function(){ __fresh(0); const f = __prep('electric', 'brawler'); f.x = crystal.x + 1; f.y = crystal.y; f.spawnProtection = 1e9; const e = __ant(1, 0); e.provoked = true; e.state = 'hunt'; e.health = e.maxHealth = 100; e.health = 5; abilityTick(e); e.abilityCharge = 100;   // (a scout leaps to get away, low on health with a foe close)
-            const wound = () => { e.abilityPhase = 'ready'; e.abilityCharge = 100; abilityTick(e); return e.abilityPhase === 'winding'; }; const out = { control: wound() };
-            e.abilityPhase = 'winding'; e.abilityTimer = 15; applyGlitch(e, 30); out.cut = e.abilityPhase; let started = 0; for (let i = 0; i < 25; i++) { frame++; updateStatusEffects(); e.abilityCharge = 100; abilityTick(e); if (e.abilityPhase === 'winding') started++; } out.started = started; out.left = e.glitched; for (let i = 0; i < 10; i++) { frame++; updateStatusEffects(); } e.abilityPhase = 'ready'; e.abilityCharge = 100; abilityTick(e); out.after = e.abilityPhase === 'winding'; __gone(e); return out; })()`);
-        same(o.control, true, 'the control: with no glitch this creature did not wind up (the test is not staged right)'); same(o.cut, 'ready', 'the wind-up it was in was not cut'); same(o.started, 0, 'it started an ability wind-up while glitched'); same(o.after, true, 'it did not wind up after the glitch');
-    });
-    await check('the Frost Maw\'s and the Manta\'s STUNS are real: a stunned creature does not move, bite or use an ability until the timer is out, a bite it was winding up is cut, and it acts again after; a clone cannot be stunned, a follower of yours can since build 2026-11-17fp (the owner, 2026-12-04: "you should lose a turn whenever you get stunned": in a card battle it loses its next turn, tests/circuit.js) (js/combat.js applyStun, called by both moves)', () => {
-        const o = J(`(function(){ __fresh(0); const f = __prep('electric', 'brawler'); f.x = crystal.x; f.y = crystal.y; f.health = f.maxHealth = 1e9; f.stance = 'hold'; f.job = { type: 'move', target: { x: f.x, y: f.y } }; f.attackCooldown = 1e9; f.spawnProtection = 0;
-            const e = __ant(1, 0); e.state = 'hunt'; e.provoked = true; const out = {}; const p0 = [crystal.x + 1, crystal.y];
-            const step = n => { const r = Math.random; Math.random = () => 0.5; try { const p = []; for (let i = 0; i < n; i++) { frame++; updateStatusEffects(); updateNPC(e); p.push([e.x, e.y, e.attackWindup || 0]); } return p; } finally { Math.random = r; } };
-            const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), acts = ps => ps.some(p => p[2] > 0 || dist(p, p0) > 0.01); out.free = acts(step(10));
-            e.x = p0[0]; e.y = p0[1]; e.state = 'hunt'; e.attackWindup = 12; e.biteTarget = f; e.attackAnim = 0.4; e.attackCooldown = 0; out.fresh = applyStun(e, 45); out.cut = [e.attackWindup, e.biteTarget, e.attackAnim, e.attackCooldown];
-            const held = step(44); out.held = held.every(p => p[0] === p0[0] && p[1] === p0[1] && p[2] === 0); out.left = e.stunned; const after = step(120); out.resumed = acts(after);
-            for (let i = 0; i < 500; i++) applyStun(e, 45); out.timer = e.stunned; const g = __prep('fire', 'brawler'); out.follower = [applyStun(g, 30), g.stunned || 0]; out.clone = applyStun({ isClone: true, team: 'green', health: 5 }, 30); __gone(e); return out; })()`);
-        same(o.free, true, 'the creature did nothing when free'); same(o.fresh, true, 'a first stun'); sameJ(o.cut.slice(0, 3), [0, null, 0], 'the bite was not cut'); ok(o.cut[3] >= 45, 'it did not rest'); same(o.held, true, 'it moved or wound up a bite while stunned'); same(o.left, 1, 'the timer ran down a frame each'); same(o.resumed, true, 'it did not act again'); ok(o.timer <= 45, 'a stun stacked: ' + o.timer); sameJ(o.follower, [true, 30], 'a follower of yours was not stunned'); same(o.clone, false, 'a clone was stunned');
+    await check('the Frost Maw\'s and the Manta\'s STUNS are real: a stun on an enemy holds for its frames, runs down a frame each, never stacks past its length, and a follower of yours can be stunned since build 2026-11-17fp (the owner, 2026-12-04: "you should lose a turn whenever you get stunned": in a card battle it loses its next turn, tests/circuit.js) (js/combat.js applyStun, called by both moves; what it did to a creature\'s walk and bite went with the creatures, 2026-12-11)', () => {
+        const o = J(`(function(){ __fresh(0); const e = __ant(1, 0), out = {}; out.fresh = applyStun(e, 45); out.t0 = e.stunned; for (let i = 0; i < 44; i++) { frame++; updateStatusEffects(); } out.left = e.stunned;
+            for (let i = 0; i < 500; i++) applyStun(e, 45); out.timer = e.stunned; const g = __prep('fire', 'brawler'); out.follower = [applyStun(g, 30), g.stunned || 0]; __gone(e); return out; })()`);
+        same(o.fresh, true, 'a first stun'); same(o.t0, 45, 'its frames'); same(o.left, 1, 'the timer ran down a frame each'); ok(o.timer <= 45, 'a stun stacked: ' + o.timer); sameJ(o.follower, [true, 30], 'a follower of yours was not stunned');
     });
     await check('SLOW (Rime Snare: 20%, 25% of its speed for 2 seconds): the game\'s own slow (120 frames, x0.75): the target\'s speed is cut by a quarter while it lasts and is back after; a stronger slow it already has (a web) is kept', () => {
         const o = J(`(function(){ __fresh(0); equipFound = ['rime_snare']; const f = __prep('ice', 'brawler'), e = __ant(1, 0); e.state = 'wander'; e.moveSpeed = 0.02; e.baseMoveSpeed = 0.02; equipPut(f, 0, 'rime_snare'); __tick(1); __with(0, () => applyDamage(e, 1, f)); const out = { slowed: e.slowed, k: e.slowFactor }; __tick(5); out.speed = e.moveSpeed; __tick(125); out.after = [e.moveSpeed, e.slowFactor, e.slowed];
@@ -454,15 +439,15 @@ function measure(w, h, query, seed) {
     });
 
     group('7. LEAVING: the slots are emptied, never the collection');
-    await check('EXILE, falling for good and a RE-ROLL empty a follower\'s slots (the cards stay found, owned and wearable by someone else); a respawn at the Crystal keeps the cards and the bonus once', () => {
+    await check('EXILE and a RE-ROLL (and falling for good, till the Specimens went, 2026-12-11: nothing falls for good now) empty a follower\'s slots (the cards stay found, owned and wearable by someone else); a respawn at the Crystal keeps the cards and the bonus once', () => {
         const o = J(`(function(){ const out = {}; const mk = () => { const f = __prep('fire', 'brawler', 6); f.base = f.base; equipFound = ['ember_plating', 'furnace_heart']; equipOwnedSet().clear(); equipOwnedSet().add('ember_plating'); equipPut(f, 0, 'ember_plating'); equipPut(f, 1, 'furnace_heart'); return f; };
             __fresh(0); let f = mk(); const ex = partyExile(f, true); out.exile = { ok: ex, worn: equipWorn(f), field: f.cards === undefined, found: equipFound.slice(), owned: equipOwnedList().map(c => c.id), wearers: equipWearers('ember_plating') };
-            __fresh(0); f = mk(); __fall(f, true); out.loss = { worn: equipWorn(f), found: equipFound.length, owned: equipOwnedList().length, queued: respawnQueue.filter(e => !e.isClone).length }; const g = __prep('fire', 'sniper'); out.reuse = equipPut(g, 0, 'ember_plating');
+            __fresh(0); f = mk(); partyExile(f, true); const g = __prep('fire', 'sniper'); out.reuse = equipPut(g, 0, 'ember_plating');
             __fresh(0); f = mk(); const rr = startFollowerReroll(f, true); out.reroll = { ok: rr, worn: equipWorn(f), field: f.cards === undefined, found: equipFound.length, owned: equipOwnedList().length };
             __fresh(0); f = mk(); const uid = followerUid(f); const lv = levelledStats(f.base, f.level); __fall(f, false); __frames(260); equipTick(true); const back = followers.filter(x => followerUid(x) === uid)[0]; const bl = back ? levelledStats(back.base, back.level) : null, em = back && back.evolved ? EVOLVE_MULT : 1;
             out.respawn = { back: !!back, cards: back && back.cards, atk: back && back.stats.attack, expect: bl && Math.max(1, Math.round(Math.round(bl.attack * em) * 1.15 * 1000) / 1000) }; return out; })()`);
         same(o.exile.ok, true, 'exile'); same(o.exile.worn, 0, 'exile: worn'); same(o.exile.field, true, 'exile: a field was left'); sameJ(o.exile.found, ['ember_plating', 'furnace_heart'], 'exile: the found cards'); sameJ(o.exile.owned, ['ember_plating'], 'exile: the collection'); same(o.exile.wearers, 0, 'exile: wearers');
-        same(o.loss.worn, 0, 'falling for good: worn'); same(o.loss.found, 2, 'falling for good: found'); same(o.loss.owned, 1, 'falling for good: the collection'); same(o.loss.queued, 0, 'it was queued to come back'); same(o.reuse, true, 'the card could not be worn by another');
+        same(o.reuse, true, 'the card could not be worn by another');
         same(o.reroll.ok, true, 're-roll'); same(o.reroll.worn, 0, 're-roll: worn'); same(o.reroll.field, true, 're-roll: a field'); same(o.reroll.found, 2, 're-roll: found'); same(o.reroll.owned, 1, 're-roll: the collection');
         same(o.respawn.back, true, 'it did not come back'); sameJ(o.respawn.cards, ['ember_plating', 'furnace_heart'], 'a respawn keeps the cards'); same(o.respawn.atk, o.respawn.expect, 'a respawn has the bonus once (+15%)');
     });
@@ -496,7 +481,7 @@ function measure(w, h, query, seed) {
             const o = B.J(`(function(){ __fresh(0); equipFound = Object.keys(EQUIP_CARDS).filter(id => EQUIP_CARDS[id].pack); const fs = []; const pairs = [['fire', 'cinderbrand', 'furnace_heart'], ['toxic', 'mireblight', 'corrosive_reservoir'], ['electric', 'static_lock', 'arc_capacitor']]; const out = { thrown: null };
                 for (const [el, a, b] of pairs) { const f = __mk(el, 'brawler'); delete f.evolved; f.spawnProtection = 0; __lv(f, 20); equipPut(f, 0, a); equipPut(f, 1, b); f.x = crystal.x + 1; f.y = crystal.y + 1; f.stance = 'follow'; fs.push(f); }
                 const g = __mk('ice', 'sniper'); g.spawnProtection = 0; __lv(g, 20); equipPut(g, 0, 'rime_snare'); equipPut(g, 1, 'permafrost_shell'); const h = __mk('flux', 'camper'); h.spawnProtection = 0; __lv(h, 20); equipPut(h, 0, 'siphon_field'); equipPut(h, 1, 'vortex_core'); const k = __mk('core', 'brawler'); k.spawnProtection = 0; __lv(k, 20); equipPut(k, 0, 'repulsor_pulse'); equipPut(k, 1, 'bedrock_matrix'); fs.push(g, h, k);
-                const es = [0, 1, 2].map(i => spawnCreature({ species: 'ant', className: 'scout', level: 3, x: crystal.x + 2 + i, y: crystal.y + 2, state: 'hunt' })); es.forEach(e => { e.provoked = true; e.health = e.maxHealth = 60000; });
+                const es = [0, 1, 2].map(i => __foe(crystal.x + 2 + i, crystal.y + 2, { level: 3, exact: true })); es.forEach(e => { e.provoked = true; e.health = e.maxHealth = 60000; });
                 try { __frames(900); } catch (e) { out.thrown = String(e && e.stack || e); }
                 out.nan = fs.some(f => !Number.isFinite(f.x) || !Number.isFinite(f.y) || !Number.isFinite(f.health)) || es.some(e => !Number.isFinite(e.x) || !Number.isFinite(e.y) || !Number.isFinite(e.health));
                 out.hurt = es.map(e => 60000 - e.health); es.forEach(e => { e.health = 1e9; e.maxHealth = 1e9; }); fs.forEach(f => { f.spawnProtection = 1e9; }); __tick(600);
@@ -513,11 +498,11 @@ function measure(w, h, query, seed) {
         if (P && !P.err) {
             const own = P.slabs.filter(s => !/ ENERGY$/.test(s[0]) && !/^(TACTIC|TEAM) · /.test(s[3])), tactics = P.slabs.filter(s => /^(TACTIC|TEAM) · /.test(s[3])), energy = P.slabs.filter(s => / ENERGY$/.test(s[0]));   // (the slabs under the pack: its equip cards, its tactic cards, its energy cards)
             await check('the SHOP has the BOOSTER PACK (◆100, two taps: the first arms and spends nothing, the second pays ◆100 and deals its 4 cards, each with its rarity chip, its element and its words, a tactic card among them tagged for the decks, and 4 energy cards); its equip cards are found, on the collection\'s rail in OWNED, and none is kept for good', () => {
-                same(P.cardsSecs0.join('|'), 'THE COLLECTION', 'the CARDS menu (the packs are in the SHOP: build l)'); same(P.sections.join('|'), 'BOOSTER PACK|BOOSTER PACK · SERIES 2|REDEEM A CODE', 'the SHOP before a pack (Series 2\'s box too: its button says when it opens)');
+                same(P.cardsSecs0.join('|'), 'THE COLLECTION|REDEEM A CODE', 'the CARDS menu (the packs are the Card Shop\'s counter\'s on the hexagon floor, REDEEM A CODE on this sheet there, since 2026-12-12)'); same(P.sections.join('|'), 'BOOSTER PACK|BOOSTER PACK · SERIES 2', 'the shop before a pack (Series 2\'s box too: its button says when it opens)');
                 ok(/OPEN A PACK ◆100/.test(P.packBtn0), 'the button: ' + P.packBtn0); same(P.armed, 'TAP AGAIN TO OPEN', 'the first tap'); same(P.armedSpent, 0, 'the first tap spent shards'); same(P.revealArmed, false, 'the first tap opened the reveal'); same(P.spent, 100, 'the second tap\'s price');
                 same(P.found.length, own.length, 'found (the equip cards dealt)'); ok(own.length >= 1, 'no equip card in the pack shown: ' + JSON.stringify(P.slabs)); same(P.owned, 0, 'a card was owned'); same(own.length + tactics.length, 4, 'the pack\'s own cards shown under it'); same(energy.length, 4, 'its energy cards shown under it: ' + JSON.stringify(P.slabs)); for (const s of own) { const c = PACK1.concat(PACK1_BLOOM).find(x => x[1] === s[0]); ok(c, s[0] + ' is not a card of Pack 1'); same(s[1], c[3].toUpperCase(), s[0] + '\'s rarity'); same(s[2], (1 + RARITY3.indexOf(c[3])) + '/6', s[0] + '\'s bars'); same(s[3], 'ELEMENT · ' + (c[2] === 'blossom' ? 'BLOOM' : c[2].toUpperCase()), s[0] + '\'s element'); same(s[4], s[5], s[0] + '\'s words (its short text on the flat face since step 3 of the readability plan)'); }   // (BLOOM's cards, dealt from the start since THE UNDERGROUND, 2026-12-07: the element blossom is called BLOOM)
-                ok(P.slabs.some(s => s[1] === 'PRECISION'), 'no Precision in the pack shown'); same(P.shopSecs.join('|'), 'BOOSTER PACK|BOOSTER PACK · SERIES 2|REDEEM A CODE', 'the SHOP after'); ok(new RegExp(own.length + ' FOUND').test(P.summary), 'the summary: ' + P.summary);
-                same(P.foundSecs.join('|'), 'THE COLLECTION', 'the CARDS menu after'); same(P.views, 'OWNED ' + own.length + '*|ALL 121', 'OWNED: the found are the player\'s for this run (ALL: the 100 real cards since build 2026-11-09a, BLOOM\'s nine among them)');
+                ok(P.slabs.some(s => s[1] === 'PRECISION'), 'no Precision in the pack shown'); same(P.shopSecs.join('|'), 'BOOSTER PACK|BOOSTER PACK · SERIES 2', 'the shop after'); ok(new RegExp(own.length + ' FOUND').test(P.summary), 'the summary: ' + P.summary);
+                same(P.foundSecs.join('|'), 'THE COLLECTION|REDEEM A CODE', 'the CARDS menu after'); same(P.views, 'OWNED ' + own.length + '*|ALL 128', 'OWNED: the found are the player\'s for this run (ALL: the 100 real cards since build 2026-11-09a, BLOOM\'s nine among them)');
                 sameJ(P.foundMinis.map(m => m[0]).sort(), P.found.map(id => PACK1.concat(PACK1_BLOOM).find(x => x[0] === id)[1]).sort(), 'the rail in OWNED: the found cards'); same(P.foundMinis.every(m => m[1]), true, 'a found card on the rail not marked found');
             });
             await check('THE REVEAL (build l; the owner: "a new transparent menu pop up where the cards come up out of the pack one by one to fill the screen in a straight row with the rarest card ... illuminated from the back"): the pack\'s eight cards in a row as dealt (its four and its four energy cards, step 5), each equip card tagged NEW and each tactic card for the decks, the rarest lit from behind (every card of the pack\'s highest rarity, and no other), the pack, CONTINUE; not drawn again by the sheet\'s timer; Escape closes it and not the sheet; CONTINUE closes it too', () => {
@@ -538,5 +523,5 @@ function measure(w, h, query, seed) {
         }
     }
 
-    console.log(failures ? `\n${failures} failing` : '\nall passing'); process.exit(failures ? 1 : 0);
-})();
+    console.log(failures ? `\n${failures} failing` : '\nall passing'); failLoudExit(failures);
+})().catch(failLoudCatch);

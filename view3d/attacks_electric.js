@@ -22,7 +22,7 @@ function view3dElectricForms(K) {
   const YEL = [1.0, 0.93, 0.2], PALE = [1.0, 0.95, 0.48], HOT = [1.0, 1.0, 0.9], AMBER = [0.86, 0.52, 0.04], SLATE = [0.23, 0.26, 0.33], SLATE2 = [0.33, 0.37, 0.46];
   const spark = (x, y, z, s, a) => put(GLINT, x, y, z, 1.0, 0.94, 0.55, a, s);
   const glow = (x, y, z, s, c, a) => put(FIRE, x, y, z, c[0], c[1], c[2], a, -s);   // (a round glowing blob, white in its middle)
-  const isFoe = a => !!a && !a.dead && GM.isCreature(a) && !a._swallowedBy && a.team !== 'green' && !(a.health <= 0);
+  const isFoe = a => !!a && !a.dead && GM.isFoe(a) && !a._swallowedBy && a.team !== 'green' && !(a.health <= 0);
   const NEAR = [];
   function foesNear(x, z, r, n) { NEAR.length = 0; const L = GM.actors || []; for (let i = 0; i < L.length && NEAR.length < n; i++) { const a = L[i]; if (isFoe(a) && Math.hypot(a.x - x, a.y - z) <= r) NEAR.push(a); } return NEAR; }
   const hitY = (x, z) => floorY(x, z) + 0.3;

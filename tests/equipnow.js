@@ -5,13 +5,16 @@
 //               nothing changes when it cannot go on; a Player card goes on you, a card attack in a SPECIAL ATTACK slot
 //   THE SCREEN  in the real page: EQUIP NOW under the card on the collection's stage and under each card of a pack's reveal; the pop-out lists only the followers the card fits, each with its slots (EQUIP HERE,
 //               SWITCH, WORN ✓, or why not); it stays open after a card goes on and says what changed; Escape closes it first (then the reveal, then the sheet); the reveal under it is never drawn again
+// 2026-12-12, MOVED TO THE HEXAGON FLOOR (the owner: "Now"; docs/OPEN-QUESTIONS.md, "The capsule", item 3): on the hexagon floor the CARDS sheet has no SHOP tab (the shop opens from the
+// Card Shop's counter: tests/market.js), so this suite's real page opens it there (cardShopOpen) and finds REDEEM A CODE on the CARDS sheet; until then it ran on the old floor, the way back,
+// for the tab. The panels are the same code.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
-process.on('unhandledRejection', () => {});
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -99,7 +102,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
     esc(); await wait(60); esc(); await wait(60);
     // THE LAST PACK (the owner, 2026-11-27: "after I see the cards, I'll click something and it'll go away ... it'll show the pack, but it'll be under the last pack menu. And all of those options, you
     // can't equip them"): the reveal closed, the SHOP's THE LAST PACK shows the pack's cards, each with EQUIP NOW (an item card's and an energy card's), which opens the pop-out
-    energyAdd('ice', 1); equipPackLast = { pack: EQUIP_PACK.id, ids: ['test_fire', 'test_ice'], fresh: ['test_ice'], energy: ['ice'] }; _cdReveal = null; _cdTab = 'shop'; cardsRender(true); await wait(80);
+    energyAdd('ice', 1); equipPackLast = { pack: EQUIP_PACK.id, ids: ['test_fire', 'test_ice'], fresh: ['test_ice'], energy: ['ice'] }; _cdReveal = null; if (cardShopHere()) { cardsClose(); _cdShopTab = 'packs'; cardShopOpen(); } else { _cdTab = 'shop'; cardsRender(true); } await wait(80);   // (on the hexagon floor the shop is the Card Shop's counter's sheet: the CARDS sheet has no SHOP there, 2026-12-12)
     var lpBtns = function(){ return $$('#cardsRoot .cd-pack .cd-row .cd-btn').filter(function(b){ return b.querySelector('.cd-bl') && b.querySelector('.cd-bl').textContent === 'EQUIP NOW'; }); };
     out.lp = { note: $$('#cardsRoot .cd-pack .cd-note').map(function(e){ return e.textContent; }).indexOf('THE LAST PACK') >= 0, n: $$('#cardsRoot .cd-pack .cd-row > *').length, eq: lpBtns().map(function(b){ return b.disabled; }), reveal: cardsRevealOpen() };
     click(lpBtns()[0]); await wait(80); out.lp.popItem = $('#cardEquip').classList.contains('open') ? $('#cardEquip .cp-title').textContent : ''; esc(); await wait(60);
@@ -125,7 +128,7 @@ function measure(w, h, query, seed) {
     const pre = seed ? '<script>try { ' + Object.keys(seed).map(k => 'localStorage.setItem(' + JSON.stringify(k) + ', ' + JSON.stringify(seed[k]) + ');').join(' ') + ' } catch (e) {}</script>' : '';
     fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">' + pre).replace(/<\/body>/i, () => SCRIPT));
     let dom = '';
-    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=60000', '--dump-dom', 'file://' + file + query], { encoding: 'utf8', timeout: 120000, maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = e.stdout || ''; }
+    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=60000', '--dump-dom', require('./domstub.js').testPage('file://' + file + query)], { encoding: 'utf8', timeout: 120000, maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = e.stdout || ''; }
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     const m = dom.match(/<pre id="__en">([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : undefined;
 }
@@ -216,12 +219,13 @@ function measure(w, h, query, seed) {
                 same(T.lp.put.stock, 0, 'the energy card went in from the stock'); ok(/ice/.test(T.lp.put.f1), 'in the follower\'s energy slot: ' + T.lp.put.f1);
                 ok(T.lp.after.some(t => /YOU HOLD 0/.test(t)), 'the count under it brought up to date: ' + JSON.stringify(T.lp.after));
             });
-            await check('THE SHARD COUNT OPENS THE SHOP (the owner, 2026-11-27: "you click the shard total box and it\'ll pull up the shop menu"): on SHOP; an open sheet turned to it; a second tap closes it; the top HUD\'s count and THE CORE\'s both, each taking a tap', () => {
-                same(T.shop.open.join(), 'true,shop', 'opened on SHOP'); same(T.shop.again, false, 'a second tap closes it'); same(T.shop.turned.join(), 'true,shop', 'an open sheet turned to SHOP');
-                same(T.shop.top.join(), 'true,shop,button,auto', 'the top HUD\'s #shards (open, on SHOP, a button, taking taps)');
-                ok(T.shop.core === 'no core hud' || T.shop.core.join() === 'true,shop,SHARDS · OPEN THE SHOP,auto', 'THE CORE\'s count: ' + JSON.stringify(T.shop.core));
+            await check('THE SHARD COUNT (the owner, 2026-11-27: "you click the shard total box and it\'ll pull up the shop menu"): on the hexagon floor it opens the CARDS sheet on its collection (the shop is the counter\'s); a tap with the sheet open closes it; the top HUD\'s count and THE CORE\'s both, each taking a tap', () => {
+                // (ON THE HEXAGON FLOOR since 2026-12-12 the shard counts open the CARDS sheet on its collection, or close it: the sheet has no SHOP there, the counter sells (js/cardsui.js cardsOpenShop, the agent's reading). On the old floor they opened its SHOP.)
+                same(T.shop.open.join(), 'true,cards', 'opened on the collection'); same(T.shop.again, false, 'a second tap closes it'); same(T.shop.turned.join(), 'false,cards', 'an open sheet: the tap closes it');
+                same(T.shop.top.join(), 'true,cards,button,auto', 'the top HUD\'s #shards (open, on the collection, a button, taking taps)');
+                ok(T.shop.core === 'no core hud' || (T.shop.core[0] === true && T.shop.core[1] === 'cards' && T.shop.core[3] === 'auto'), 'THE CORE\'s count: ' + JSON.stringify(T.shop.core));
             });
         }
     }
-    console.log(failures ? `\n${failures} failing` : '\nall passing'); process.exit(failures ? 1 : 0);
-})();
+    console.log(failures ? `\n${failures} failing` : '\nall passing'); failLoudExit(failures);
+})().catch(failLoudCatch);

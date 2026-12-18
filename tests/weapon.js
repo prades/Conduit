@@ -39,8 +39,7 @@ function makeEnv() {
         document: { addEventListener() {}, visibilityState: 'visible' },
         localStorage: { getItem: () => null, setItem() {} },
     };
-    // Predator is an identity class here; only instanceof matters to the filter.
-    sandbox.Predator = class Predator {};
+    sandbox.isRivalFollower = a => !!a && a.isFollower === true && a.team === 'red';   // (js/helpers.js: a robot's form, the only enemy since the creatures went, 2026-12-11)
     sandbox.globalThis = sandbox;
     const ctx = vm.createContext(sandbox);
     const CFG = fs.readFileSync(path.join(ROOT, 'js/config.js'), 'utf8'), v0 = CFG.indexOf('let VIEW_TURN'), v1 = CFG.indexOf('\n', CFG.indexOf('function isoDepth'));   // (the screen's turn, which input.js lays its taps through: js/config.js; 0 here)
@@ -59,10 +58,9 @@ function check(name, fn) {
 function eq(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); }
 function ok(c, m) { if (!c) throw new Error(m); }
 
-// Place a predator and return the screen point the hit-test expects.
+// Place an enemy (a robot's form: a follower of the red side) and return the screen point the hit-test expects.
 function putEnemy(env, wx, wy) {
-    const p = new env.sandbox.Predator();
-    Object.assign(p, { x: wx, y: wy, dead: false, team: 'red', isClone: false, health: 100, maxHealth: 100 });
+    const p = { x: wx, y: wy, dead: false, team: 'red', isFollower: true, isRival: true, health: 100, maxHealth: 100 };
     env.sandbox.actors.push(p);
     const pl = env.sandbox.player;
     const sx = (wx - pl.visualX - (wy - pl.visualY)) * 60 + env.sandbox.canvas.width / 2;
@@ -117,14 +115,12 @@ check('the cooldown still applies while armed', () => {
 });
 
 group('target selection');
-check('allies, clones and the dead are never targets', () => {
+check('allies and the dead are never targets (nor clones, till they went, 2026-12-11)', () => {
     const env = makeEnv();
     const { foe, sx, sy } = putEnemy(env, 2, 1);
     foe.team = 'green';
     eq(env.run(`findEnemyAtScreen(${sx}, ${sy})`), null, 'ally');
-    foe.team = 'red'; foe.isClone = true;
-    eq(env.run(`findEnemyAtScreen(${sx}, ${sy})`), null, 'clone');
-    foe.isClone = false; foe.dead = true;
+    foe.team = 'red'; foe.dead = true;
     eq(env.run(`findEnemyAtScreen(${sx}, ${sy})`), null, 'dead');
 });
 check('a tap on empty ground finds nothing', () => {

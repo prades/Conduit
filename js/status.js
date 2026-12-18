@@ -14,7 +14,7 @@ function unitStatus(a) {
     return st;
 }
 function _unitStatus(a) {
-    if (!a || a.dead || a.team !== "green" || !(a.isFollower || a.isClone)) return null;
+    if (!a || a.dead || a.team !== "green" || !a.isFollower) return null;
     if (a.returningToCrystal) return _st("RETURNING", "away");
     if (a.job && STATUS_JOBS[a.job.type]) { const j = STATUS_JOBS[a.job.type]; return _st(j[0], j[1]); }
     if (a.isHealing) return _st("HEALING", "heal");

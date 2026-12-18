@@ -61,7 +61,7 @@ function bondTick() {
     // A partner who is gone for good (out of the roster, not merely respawning)
     // leaves the bond open.
     for (const f of followers) if (f.partnerUid && !_bondByUid.has(f.partnerUid) && !respawnQueue.some(e => e.uid === f.partnerUid)) f.partnerUid = null;
-    const free = followers.filter(f => !f.dead && !f.partnerUid && f.isFollower && !f.isClone && _inCombat(f));
+    const free = followers.filter(f => !f.dead && !f.partnerUid && f.isFollower && _inCombat(f));
     const r2 = BOND_RANGE * BOND_RANGE;
     for (let i = 0; i < free.length; i++) {
         const a = free[i];

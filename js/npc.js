@@ -14,7 +14,7 @@ function _mageShotFire(actor) {
     if (!t || t.dead) return;
     actor._shotFiredAt = typeof frame !== "undefined" ? frame : 0;   // (when it went off: the Ember Hood's flare settles from here, js/evolution.js flareCol)   // (it died in the wind-up: the next step picks another)
     const elDef = ELEMENTS.find(e => e.id === actor.element), col = elDef ? elDef.color : "#fff", dmg = (actor.stats?.specialAttack || 10) * MAGE_SHOT_MULT;
-    spawnFollowerProjectile(actor, t, col, dmg, 5, typeof evoShotOnHit === "function" ? evoShotOnHit(actor, dmg) : null, DMG_HIT_SHOT, actor.evolved === "embercowl" ? { kind: "fireball" } : actor.evolved === "rimestar" ? { kind: "iceball" } : actor.evolved === "hornshell" ? { kind: "gooring" } : actor.evolved === "thunderhead" ? { kind: "bolt" } : actor.evolved === "rotshard" ? { kind: "soulblob" } : actor.evolved === "voidstar" ? { kind: "tendril" } : actor.evolved === "tidestrider" ? { kind: "waterbolt" } : undefined);   // (the Ember Hood's FIREBALL and the Rimestar's frost shot are drawn as glowy blobs: js/game.js _drawFireBlob)   // (a Mage's shot reads SP.ATK: js/damage.js; the Thunderhead's is CHAIN LIGHTNING)
+    spawnFollowerProjectile(actor, t, col, dmg, 5, typeof evoShotOnHit === "function" ? evoShotOnHit(actor, dmg) : null, DMG_HIT_SHOT, actor.evolved === "embercowl" ? { kind: "fireball" } : actor.evolved === "rimestar" ? { kind: "iceball" } : actor.evolved === "hornshell" ? { kind: "gooring" } : actor.evolved === "thunderhead" ? { kind: "bolt" } : actor.evolved === "rotshard" ? { kind: "soulblob" } : actor.evolved === "voidstar" ? { kind: "tendril" } : actor.evolved === "tidestrider" ? { kind: "waterbolt" } : actor.evolved === "adobe" ? { kind: "gravel" } : undefined);   // (the Ember Hood's FIREBALL and the Rimestar's frost shot are drawn as glowy blobs: js/game.js _drawFireBlob)   // (a Mage's shot reads SP.ATK: js/damage.js; the Thunderhead's is CHAIN LIGHTNING)
     actor.attackCooldown = followerRest(actor, MAGE_SHOT_REST);   // (EQUIP CARDS: +attack speed shortens the rest, js/combat.js followerRest)
     if (actor.currentWill !== undefined) actor.currentWill = Math.max(0, actor.currentWill - WILL_COST_SPECIAL);
 }
@@ -65,7 +65,7 @@ function followerNextTo(a, e, d) {
 }
 function followerBlocking(a) { return !!a && (!!a._cbBlock || a._blockUntil > (typeof frame !== "undefined" ? frame : 0)); }
 function followerBlockCut(t, amount) { return followerBlocking(t) ? amount * (1 - FOLLOWER_BLOCK.cut) : amount; }
-function _tacticOk(a) { return !!a && a.isFollower === true && !a.isClone && a.team === "green" && !a.dead && !(typeof cardBattleSquadHeld === "function" && cardBattleSquadHeld(a)); }
+function _tacticOk(a) { return !!a && a.isFollower === true && a.team === "green" && !a.dead && !(typeof cardBattleSquadHeld === "function" && cardBattleSquadHeld(a)); }
 // THE CHOICE, each frame its enemy is known (updateRTSNPC's follow branch): true when this frame is taken (a block begun, a step back under way)
 function followerTactic(actor, foe, d) {
     if (!_tacticOk(actor)) return false;
@@ -120,6 +120,7 @@ function followerHealSpots() {   // { x, y, r, by } each (by: the follower a BLO
         const role = playerTechRole(), k = role && role.kit && role.kit.grove;
         if (k) for (const R of (_fp.F.relays || [])) { if (!relayOnline(R.id)) continue; const s = facilityRelayAt(R.id); if (s) out.push({ x: s.x, y: s.y, r: k.radius }); }
     }
+    for (const b of healBays()) out.push({ x: b.x, y: b.y, r: HEAL_BAY.spot });   // (THE HEALING BAY, below)
     if (typeof followers !== "undefined" && typeof ELEMENT_MEND !== "undefined") for (const m of followers) if (m && !m.dead && m.team === "green" && m.element === "blossom" && !m.returningToCrystal) out.push({ x: m.x, y: m.y, r: ELEMENT_MEND.radius, by: m });
     return out;
 }
@@ -151,6 +152,43 @@ function followerSeekHeal(actor, foe) {
     return true;   // (in it: it holds still while it mends)
 }
 
+// THE HEALING BAY (build 2026-11-17jo; the owner, 2026-12-11: "the charging station in the middle of the map, the hexagon map, should be redesigned a little bit, and it should be a healing bay";
+// asked: "Stand it to heal, remove the gun or recharge aspect", "Your squad", "Healing only"; its look, of three drafts: "Mend halo", design/props/models/healbay.js). The hexagon ground floor's
+// (?hexfloor): seven hexes of the floor in the Experiment Lab's bay, where the stairwell down to the Cold Storage was (the owner, 2026-12-12: "Move the healing pad to the experiment lab. Made
+// room for it, remove stairs to cold storage"; in the charging station's place in the Main Hallway before) (design/maps/hex-ground-floor/furnishing.py), walked on but for its pylon (js/facility.js FAC_WALK_ON). No station, no tap.
+//  - STANDING ON IT: every HEAL_BAY.every frames, a follower of yours (your squad; a clone of yours too) standing on any of its seven hexes heals HEAL_BAY.share of its max health (healUnit:
+//    a green "+n" over it). You, the cube, do not. Not while a card battle is on (the battle has its own healing).
+//  - IT WALKS THERE ON ITS OWN: out of a fight (no enemy it has seen), a follower of yours that is hurt, while it and you are both within HEAL_BAY.reach tiles of the bay, walks onto a hex of the
+//    bay's ring (its own, by its place among yours: HEAL_BAY.ring) and stands there until it is whole; then it follows you as before. One that is posted to a room keeps to its round.
+//  - IN A FIGHT in real time the bay is one of the healing spots (followerHealSpots above: a follower that is not RECKLESS goes under half and leaves at 80%, COMBAT.md §10).
+// The share, the beat, the reach and the spot's size: the agent's (provisional; docs/OPEN-QUESTIONS.md).
+const HEAL_BAY = { share: 0.1, every: 60, reach: 10, spot: 1.5, ring: [[0.5, 0.866], [-0.5, 0.866], [1, 0], [-1, 0], [0.5, -0.866], [-0.5, -0.866]] };   // (ring: the hexes round the middle, the camera's side first)
+function healBays() {   // the bays in the map: [{ s: its solid, x, y: its middle hex }], kept for the map they were read from
+    const F = typeof _fp !== "undefined" && _fp ? _fp.F : null; if (!F || !F.solids) return [];
+    if (F._healBays) return F._healBays;
+    const out = F.solids.filter(s => s.kind === "healbay" && s.bb && s.poly).map(s => ({ s, x: (s.bb[0] + s.bb[2]) / 2, y: (s.bb[1] + s.bb[3]) / 2 }));
+    Object.defineProperty(F, "_healBays", { value: out, enumerable: false, writable: true }); return out;
+}
+function healBayAt(x, y) { for (const b of healBays()) if (!b.s.open && x >= b.s.bb[0] && x <= b.s.bb[2] && y >= b.s.bb[1] && y <= b.s.bb[3] && facilityPointInPoly(x, y, b.s.poly)) return b; return null; }   // the bay whose seven hexes (x, y) is on
+// the 2D game's draw depth of a body standing on a bay: after the bay (drawn whole, js/facilityplay.js FP_WALK_DEPTH), in the order of x + y among those on it; null for one that is not on one
+function healBayDepth(o) { if (!o || !Number.isFinite(o.x)) return null; const b = healBayAt(o.x, o.y); return b && typeof FP_WALK_DEPTH !== "undefined" ? b.x + b.y + FP_WALK_DEPTH + 0.01 + (o.x + o.y - b.x - b.y + 3) * 1e-3 : null; }
+function _healBayMine(a) { return !!a && !a.dead && a.team === "green" && a.maxHealth > 0 && a !== (typeof player !== "undefined" ? player : null); }
+function healBayTick() {
+    const f0 = typeof frame !== "undefined" ? frame : 0; if (f0 % HEAL_BAY.every || typeof followers === "undefined" || !healBays().length) return;
+    if (typeof cardBattleActive === "function" && cardBattleActive()) return;
+    for (const a of followers) if (_healBayMine(a) && a.health < a.maxHealth && healBayAt(a.x, a.y) && typeof healUnit === "function") healUnit(a, a.maxHealth * HEAL_BAY.share, "healbay");
+}
+// where a hurt follower of yours goes, out of a fight (followPlayer below): its hex of the nearest bay's ring, or null to follow you as before
+function healBaySpot(a) {
+    if (!_healBayMine(a) || !(a.health < a.maxHealth) || a.post || (a._nearestEnemy && !a._nearestEnemy.dead) || typeof player === "undefined" || !player) return null;
+    if (typeof cardBattleActive === "function" && cardBattleActive()) return null;
+    let best = null, bd = HEAL_BAY.reach;
+    for (const b of healBays()) { const d = Math.hypot(b.x - a.x, b.y - a.y); if (d <= bd && Math.hypot(b.x - player.x, b.y - player.y) <= HEAL_BAY.reach) { bd = d; best = b; } }
+    if (!best) return null;
+    const mine = followers.filter(_healBayMine), k = Math.max(0, mine.indexOf(a)) % HEAL_BAY.ring.length, o = HEAL_BAY.ring[k];
+    return [best.x + o[0], best.y + o[1]];
+}
+
 function updateRTSNPC(actor) {
     if (actor.spawnProtection===undefined) actor.spawnProtection=0;
     if (actor.dead) return;
@@ -161,10 +199,8 @@ function updateRTSNPC(actor) {
         if (actor.retreatUntil > (typeof frame !== "undefined" ? frame : 0)) { actor._shotWind = 0; actor._shotTarget = null; }   // (a retreat cancels it)
         else { if (--actor._shotWind <= 0) _mageShotFire(actor); return; }
     }
-    if (actor.curled > 0) return;   // CURLED UP (a roly-poly clone, js/rolypoly.js): in its wheel it does nothing until its timer is out
     if (actor.isFollower && actor._blockUntil > 0 && _blockTick(actor)) return;   // BLOCKING (followerTactic above): rooted, half damage, nothing else till its time is out
-    if (actor.asleep > 0) return;   // ASLEEP (the Sleeping Potion's original takes your followers and clones too: js/combat.js applySleep): it does nothing until the sleep's timer, which updateStatusEffects runs down, is out
-    if (actor.isClone && typeof cloneTick === "function" && cloneTick(actor)) return;   // a clone's special and its abdomen shot (js/clone.js): a special that is winding up or under way has the step
+    if (actor.asleep > 0) return;   // ASLEEP (the Sleeping Potion's original takes your followers too: js/combat.js applySleep): it does nothing until the sleep's timer, which updateStatusEffects runs down, is out
     if (actor.isFollower && actor.state === "attack") {
         actor.attackAnim = (actor.attackAnim||0) + 0.18;
         if (actor.attackAnim >= Math.PI) { actor.attackAnim = 0; actor.state = "idle"; }
@@ -205,7 +241,7 @@ function updateRTSNPC(actor) {
                 // virus, so the personality's speed did nothing.
                 actor.baseMoveSpeed = actor.moveSpeed; actor.slowed = 0; actor.slowFactor = 1;
             }
-            // Its LEVEL (js/levels.js recruitLevel): a little behind the arena's creatures.
+            // Its LEVEL (js/levels.js recruitLevel).
             if (!Number.isFinite(actor.level) && typeof initFollowerLevel === "function") initFollowerLevel(actor, { level: recruitLevel() });
             // A follower that is made again keeps its element (js/helpers.js startFollowerReroll); one that is found or recruited takes an even draw of the six (its element in the world is stale and irrelevant).
             if (actor.keepElement) { actor.element = actor.keepElement; actor.keepElement = null; }
@@ -246,12 +282,10 @@ function updateRTSNPC(actor) {
                 // by is "not green" too, and a follower on a move order locked
                 // onto one it could never hurt and stood there for good.
                 actor._guardEnemy=null; let bd2=20.25; // 4.5²
-                actors.forEach(a=>{ if(isHostileTarget(a)&&!(typeof bossPassive==="function"&&bossPassive(a))){const dx=a.x-actor.x,dy=a.y-actor.y,d2=dx*dx+dy*dy;if(d2<bd2){bd2=d2;actor._guardEnemy=a;}} });   // (nor a boss asleep or calm in its lair: js/bosses.js)
+                actors.forEach(a=>{ if(isHostileTarget(a)){const dx=a.x-actor.x,dy=a.y-actor.y,d2=dx*dx+dy*dy;if(d2<bd2){bd2=d2;actor._guardEnemy=a;}} });
                 actor._guardCacheFrame=frame;
             }
             const enemy=actor._guardEnemy&&!actor._guardEnemy.dead?actor._guardEnemy:null;
-            if (enemy && actor.isClone && typeof cloneFight === "function") { cloneFight(actor, enemy); return; }   // a clone bites as its species does (js/clone.js)
-            if (actor.isClone && typeof cloneCalm === "function") cloneCalm(actor);
             if (enemy) {
                 // Engage enemy — move toward it and attack
                 const ed=Math.hypot(enemy.x-actor.x,enemy.y-actor.y);
@@ -300,7 +334,7 @@ function updateRTSNPC(actor) {
     const dxM=actor.x-(actor.lastX??actor.x), dyM=actor.y-(actor.lastY??actor.y);
     if (Math.abs(dxM)>0.001||Math.abs(dyM)>0.001) actor.walkCycle+=0.25;
     if (!(Math.abs(actor.kbVX || 0) + Math.abs(actor.kbVY || 0) > 0.002)) {
-        const T = actor.isFollower && !actor.isClone ? actor._nearestEnemy : null, tD = T && !T.dead && Number.isFinite(T.x) ? Math.hypot(T.x - actor.x, T.y - actor.y) : Infinity, dlen = Math.hypot(dxM, dyM);
+        const T = actor.isFollower ? actor._nearestEnemy : null, tD = T && !T.dead && Number.isFinite(T.x) ? Math.hypot(T.x - actor.x, T.y - actor.y) : Infinity, dlen = Math.hypot(dxM, dyM);
         if (T && tD > 1e-6 && tD - (T.bodyR || 0) < NPC_FACE.foe) { actor.dirX = (T.x - actor.x) / tD; actor.dirY = (T.y - actor.y) / tD; }
         else if (dlen > 0.001 && dlen >= (actor.moveSpeed || 0.02) * NPC_FACE.step) { actor.dirX = dxM / dlen; actor.dirY = dyM / dlen; }
     }
@@ -329,15 +363,15 @@ function updateRTSNPC(actor) {
             let _focusBest = null, _focusD = Infinity;
             const _room = actor.post || null;   // a POSTED follower (js/party.js) fights what is in its room, and nothing outside it
             if (!_retreating) actors.forEach(a => {
-                if (((a instanceof Predator && a.team !== "green" && !a.isClone) || (typeof isRivalFollower === "function" && isRivalFollower(a))) && !a.dead && !a.untargetable) {   // (and a robot's form: js/circuit.js)
-                    // Skip predators that are wandering and haven't been provoked
+                if (typeof isRivalFollower === "function" && isRivalFollower(a) && !a.dead && !a.untargetable) {   // a robot's form (js/circuit.js; the wild creatures went on 2026-12-11)
+                    // Skip one that is wandering and hasn't been provoked
                     if (a.state === "wander" && !a.provoked) return;
                     if (typeof cardBattleMayTarget === "function" && !cardBattleMayTarget(a, actor)) return;   // CARD BATTLES: in a battle, only the creatures in it (js/cardbattle.js)
                     if (_room && (typeof partyPlaceOf === "function" ? partyPlaceOf(partyRoomAt(a.x, a.y)) : partyRoomAt(a.x, a.y)) !== _room) return;   // (its place: the Nest or a domain is all one, build 2026-11-12o)
                     const dx=a.x-actor.x, dy=a.y-actor.y, d=Math.sqrt(dx*dx+dy*dy);
                     if (d < nearestEnemyDist) { nearestEnemyDist=d; actor._nearestEnemy=a; }
                     if (d < 6) _inReach.push(a);
-                    if (_focus && a.className === _focus && d < _focusD) { _focusD = d; _focusBest = a; }
+                    if (_focus && _focusClassOf(a) === _focus && d < _focusD) { _focusD = d; _focusBest = a; }
                 }
             });
             // OPPORTUNISTIC picks the weakest enemy in reach instead of the nearest.
@@ -358,11 +392,6 @@ function updateRTSNPC(actor) {
 
         // ── BRAWLER: chase nearest enemy aggressively, stand and strike when in range ──
         if (role === "brawler") {
-            if (actor.isClone && typeof cloneFight === "function") {   // a clone: its species' bite, in two beats (js/clone.js), else it walks with you
-                if (nearestEnemy && nearestEnemyDist < 6 * _reach) cloneFight(actor, nearestEnemy);
-                else { if (typeof cloneCalm === "function") cloneCalm(actor); followPlayer(actor); }
-                return;
-            }
             if (nearestEnemy && nearestEnemyDist < 6 * _reach) {
                 const dx=nearestEnemy.x-actor.x, dy=nearestEnemy.y-actor.y;
                 // Floored: standing exactly on the target makes dist 0, and a
@@ -400,7 +429,7 @@ function updateRTSNPC(actor) {
                 const dist=Math.max(NPC_MIN_DIST, Math.sqrt(dx*dx+dy*dy));
                 // SIGHT (Milestone Two: a wall or a tall object stops its shot, docs/COMBAT.md): an enemy it cannot see it walks toward, as one too far off, until it can; the navigation layer
                 // takes that step round the wall (js/facilityplay.js facilityReroute). It fires only at one it sees (cover it sees over may still stop the shot).
-                const seen = typeof facilitySeesFrom !== "function" || facilitySeesFrom(actor.x, actor.y, nearestEnemy.x, nearestEnemy.y);
+                const seen = typeof facilitySeesFrom !== "function" || facilitySeesFrom(actor.x, actor.y, nearestEnemy.x, nearestEnemy.y) || (_cbStand && typeof groundShotUnder === "function" && groundShotUnder(actor, "basic"));   // (ADOBE's GRAVEL in a card battle's turn: its card is on that enemy, the shot runs under the wall: js/groundmoves.js)
                 if (typeof cardAttackTry === "function" && cardAttackTry(actor, nearestEnemy)) return;   // its card attack, when set and ready (cardAttackTry)
                 const _close = typeof followerAltCloseReach === "function" ? followerAltCloseReach(actor) : 0;   // locked on a close move (BASH, build 2026-11-07ss): it walks in to use it, as a Brawler does (js/moves.js)
                 if (_close > 0) { if (!seen || dist > _close - 0.3) { actor.x += (dx/dist)*actor.moveSpeed*0.8; actor.y += (dy/dist)*actor.moveSpeed*0.8; } return; }
@@ -475,6 +504,8 @@ function updateRTSNPC(actor) {
     actor.moveCooldown=60;
 }
 
+// THE FOCUS's class of an enemy (js/config.js BATTLE_FOCUS_CLASSES): a robot's form's class, its form's (a hybrid fights as a Brawler); one not evolved, its own
+function _focusClassOf(a) { const d = a && a.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[a.evolved] : null, r = (d && d.role) || (a && a.role) || null; return r === "hybrid" ? "brawler" : r; }
 // The creature a unit was sent at (the enemy card, js/mixtool.js), or null; the order ends here when it is dead, its time is up, it is too far from the player or the unit was told to RETREAT.
 function attackOrderTarget(actor) {
     const o = actor.attackOrder; if (!o) return null;
@@ -494,9 +525,11 @@ function followPlayer(actor) {
     const nt = actor.naturalTrait && NATURAL_TRAITS[actor.naturalTrait];
     if (nt && nt.onIdle) nt.onIdle(actor);
     let tx = player.x, ty = player.y, stop = actor.wanderRadius || FOLLOW_STOP;
+    // THE HEALING BAY (healBaySpot above): hurt, with the bay near, it goes to its hex of the bay's ring and stands there till it is whole
+    const bay = healBaySpot(actor); if (bay) { tx = bay[0]; ty = bay[1]; stop = 0.04; }
     // THE FORMATION (js/formation.js, build 2026-11-10b): its place round you, not just near you. Its trait nudges the place: a LONE WOLF's is FORMATION.loneWolf tiles farther out (where that is
     // floor you can see), an EMPATHETIC one's FORMATION.empathetic of the way nearer you, the squad's middle.
-    const spot = typeof formationSpot === "function" ? formationSpot(actor) : null;
+    const spot = !bay && typeof formationSpot === "function" ? formationSpot(actor) : null;
     if (spot) {
         tx = spot[0]; ty = spot[1]; stop = spot.hex ? 1e-6 : FORMATION.stop;   // (a hex's middle, its nudge in it already, is walked onto: js/formation.js _fmHex, §2.85)
         const ox = tx - player.x, oy = ty - player.y, L = Math.hypot(ox, oy);
@@ -504,7 +537,7 @@ function followPlayer(actor) {
         else if (!spot.hex && actor.preferGroup) { tx = player.x + ox * (1 - FORMATION.empathetic); ty = player.y + oy * (1 - FORMATION.empathetic); }
     }
     const baseX = tx, baseY = ty;
-    if (actor.preferGroup && !spot) {
+    if (actor.preferGroup && !spot && !bay) {
         let sx = 0, sy = 0, n = 0;
         for (const o of followers) {
             if (o === actor || o.dead || !o.isFollower) continue;
@@ -525,7 +558,7 @@ function followPlayer(actor) {
 // A step of a follower's mind, with two card attacks' marks (cardAttackTry): WRAITHFIRE's ghost moves itself (wraithfireTick), and a VOLTAGE FIELD's mark makes it faster for this step
 function updateNPC(actor) {
     if (typeof cardBattleHolds === "function" && cardBattleHolds(actor)) return;   // CARD BATTLES' turns: everyone in the battle but the one whose turn it is holds still (js/cardbattle.js)
-    if (actor && actor._ctShow && typeof circuitTutorialHolds === "function" && circuitTutorialHolds(actor)) return;   // THE CIRCUIT'S TUTORIAL: a creature on show moves by its hop alone (js/circuittutorial.js)
+    if (actor && (actor._ctShow || actor._ctHop) && typeof circuitTutorialHolds === "function" && circuitTutorialHolds(actor)) return;   // THE CIRCUIT'S TUTORIAL: a creature on show moves by its hop alone (js/circuittutorial.js)
     if (actor && actor._wraith && typeof wraithfireTick === "function") { wraithfireTick(actor); return; }
     const v = actor && actor._voltUntil > (typeof frame !== "undefined" ? frame : 0) ? actor._voltMove || 1 : 1, x0 = actor ? actor.x : 0, y0 = actor ? actor.y : 0;
     if (v === 1) _updateNPCStep(actor);
@@ -539,9 +572,7 @@ function _updateNPCStep(actor) {
     if (actor._consume && typeof consumeHoldStep === "function" && consumeHoldStep(actor)) return;   // SUNDEW digesting its CONSUME catch (js/elements.js): it stands still, its petals shut
     if (actor._fault && typeof techFaultStep === "function" && techFaultStep(actor)) return;   // its FAULTLINE under way (js/techabilities.js): it follows the drawn path under the floor
     const _fpx = actor.x, _fpy = actor.y;   // for the facility's walls (js/facilityplay.js)
-    if (actor instanceof Predator && actor.team !== "green") {
-        actor.update();
-    } else {
+    {
         const _prevX = actor.x, _prevY = actor.y;
         if (actor.isRival && typeof sideAct === "function") sideAct("red", () => updateRTSNPC(actor));   // (A ROBOT'S FORM, js/circuit.js: everything it does, its shot's wind-up included, as the robots' side)
         else updateRTSNPC(actor);
@@ -554,11 +585,6 @@ function _updateNPCStep(actor) {
         if (!Number.isFinite(actor.x) || !Number.isFinite(actor.y)) {
             actor.x = Number.isFinite(_prevX) ? _prevX : (crystal ? crystal.x : 0);
             actor.y = Number.isFinite(_prevY) ? _prevY : (crystal ? crystal.y : 2);
-        }
-        // Tick walk cycle for clones based on actual movement
-        if (actor.isClone) {
-            const _moved = Math.hypot(actor.x - _prevX, actor.y - _prevY);
-            if (_moved > 0.001) actor.walkCycle = (actor.walkCycle||0) + actor.moveSpeed * 40;
         }
     }
     { const _ix = actor.x, _iy = actor.y; facilityReroute(actor, _fpx, _fpy); facilityCatchUp(actor, _fpx, _fpy); facilityConstrain(actor, _fpx, _fpy); _fpUnstick(actor, _fpx, _fpy, Math.hypot(_ix - _fpx, _iy - _fpy)); if (actor._fpPortalGoal && typeof facilityPortalActorTick === "function") facilityPortalActorTick(actor); }   // route round the facility's walls (js/facilityplay.js); through a doorway it was walking to (js/facilityportals.js)

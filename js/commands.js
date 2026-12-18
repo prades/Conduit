@@ -27,11 +27,9 @@ function closeInfoPanel() {
 // ── COMMAND EXECUTION ─────────────────────────────────────
 // Cycle the role of every follower in the command pool: brawler → mage ("sniper") → technician ("camper"). An evolved follower's role is its
 // form's (js/evolution.js): it is skipped. The phone menu's SWITCH ROLES and the roster's squad orders use it. Returns how many it changed.
-// A CLONE HAS NO ROLE (2026-11-01, found while putting the Mutator's clone in the squad): it fights as its species (js/clone.js cloneFight). SWITCH ROLES used to give it one, and a clone made a "sniper" or a
-// "camper" left the clone's own fight for the followers' plain swing (js/combat.js followerAttack: the 1.25-damage bite docs/MUTATOR.md 1 fixed). It is skipped now.
 function cycleCommandPoolRoles() {
     const roles=["brawler","sniper","camper"];
-    const pool=getCommandPool().filter(a=>!a.dead && !a.isClone);
+    const pool=getCommandPool().filter(a=>!a.dead);
     let n=0;
     pool.forEach(f=>{ if (f.evolved) return; const i=roles.indexOf(f.role); f.role=roles[(i+1)%roles.length]; n++; });
     if (pool.length>0)
@@ -45,7 +43,7 @@ function executeCommand() {
     if (selectedRadialAction==="noop") { selectedRadialAction=null; return; }
     // a unit's order needs no tile under the press: a follower or a creature can be pressed where there is none
     const isUnitCmd = selectedRadialAction==="roster_card" || selectedRadialAction==="reroll_follower" || selectedRadialAction==="attack_mode" || selectedRadialAction==="stow_weapon"
-                      || (selectedRadialAction==="info" && (commandEnemyTarget||commandFollowerTarget)) || /_body$/.test(selectedRadialAction) || /_tech$/.test(selectedRadialAction);   // (a body's orders, and rubble's, need no tile)
+                      || (selectedRadialAction==="info" && (commandEnemyTarget||commandFollowerTarget)) || /_tech$/.test(selectedRadialAction);   // (rubble's orders need no tile; a fallen body's did, till the Specimens went, 2026-12-11)
     if (!commandTarget && !isUnitCmd) { commandMode=false; selectedRadialAction=null; return; }
 
     switch(selectedRadialAction) {
@@ -80,18 +78,12 @@ function executeCommand() {
             if (commandFollowerTarget) startFollowerReroll(commandFollowerTarget);
             break;
         }
-        // ── A FALLEN CLONE'S BODY (js/mutator.js): UP = SALVAGE DNA; any other body order goes to the body's handler ──
-        case "salvage_body": {
-            if (commandBodyTarget && typeof cloneSalvage === "function") cloneSalvage(commandBodyTarget);
-            break;
-        }
         default: {
-            if (/_body$/.test(selectedRadialAction) && commandBodyTarget && typeof cloneBodyAct === "function") cloneBodyAct(commandBodyTarget, selectedRadialAction.replace(/_body$/, ""));
             // ── RUBBLE (js/techabilities.js): THERMITE DRILL sends a fire technician of the squad to drill it ──
             if (/_tech$/.test(selectedRadialAction) && commandTechTarget && typeof techRingAct === "function") techRingAct(commandTechTarget, selectedRadialAction.replace(/_tech$/, ""));
             break;
         }
     }
-    commandBodyTarget = null; commandTechTarget = null;
+    commandTechTarget = null;
     commandMode=false; commandTarget=null;
 }

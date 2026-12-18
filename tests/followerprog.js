@@ -11,7 +11,8 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
-process.on('unhandledRejection', () => {});
+const { FOE } = require('./testfoe.js');
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -22,12 +23,12 @@ function near(a, b, tol, m) { if (!(Math.abs(a - b) <= tol)) throw new Error(`${
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}, '?oldsewers'));   /* (THE OLD SEWERS' purification gates checks here: since 2026-12-07 what it opened is open from the start, tests/underground.js; the gate is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`gameState.running = true; facilityPlayStart(); facilityBlackoutSet(false); if (typeof classPickerOpen !== 'undefined') classPickerOpen = false; playerClassKey = playerClassKey || 'gunslinger'; _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3;
         globalThis.__put = (x, y) => { player.x = player.targetX = player.visualX = x; player.y = player.targetY = player.visualY = y; player.fpPath = null; };
-        globalThis.__clearF = () => { if (typeof partyPickBusy === 'function' && partyPickBusy()) partyPickChoose('cancel'); actors = actors.filter(a => !a.isFollower && !a.isClone && !(a instanceof Predator) && a.team !== 'green'); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; respawnQueue.length = 0; selectedUnits.clear(); if (typeof cloneBodies !== 'undefined') cloneBodies.length = 0; floatingTexts.length = 0; if (typeof breedDisarm === 'function') breedDisarm(); };
+        globalThis.__clearF = () => { if (typeof partyPickBusy === 'function' && partyPickBusy()) partyPickChoose('cancel'); actors = actors.filter(a => !a.isFollower && !a.isClone && !(!!a && !!a.isRival) && a.team !== 'green'); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; respawnQueue.length = 0; selectedUnits.clear(); floatingTexts.length = 0; if (typeof breedDisarm === 'function') breedDisarm(); };
         globalThis.__rec = (el, type) => { shardCount += RECRUIT_COST; recruitFollower(type, el); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 1e9; return f; };
         globalThis.__bond = (a, b) => { a.partnerUid = followerUid(b); b.partnerUid = followerUid(a); return bondPartner(a) === b; };
         globalThis.__said = re => floatingTexts.filter(t => re.test(t.text)).length;
@@ -108,15 +109,15 @@ function near(a, b, tol, m) { if (!(Math.abs(a - b) <= tol)) throw new Error(`${
         for (const s of J('BREED.stats')) { ok(r.free[s] >= 30, s + ': too few offspring the cap leaves alone (' + r.free[s] + ')'); near(r.mean[s], 1.05, 0.01, s + ' upbringing'); ok(r.minOwn[s] >= 1.018, s + ' worst against own ' + r.minOwn[s]); ok(r.maxOwn[s] <= 2.0000001, s + ' past the cap ' + r.maxOwn[s]); }
         /* (since the personalities stay within +-25% of the base, 2 x the personality's own number cannot be reached by the parents' mean x 1.05: nothing meets the cap, and the checks on the cap above and below still hold) */ same(r.off, 0, 'a stat at the cap that is not 2 × its own'); same(r.shards, 0, 'each paid ◆50');
     });
-    check('applied once: a level-up, a save and a load (followerBuild from its record), a death and its respawn (the queue carries hp0 and bred, and the base as it was: a death costs nothing, the owner\'s rule of 2026-11-01) and an older save\'s body restored at the Crystal (the hp stat it lost comes back on load) all take their numbers from the one base: nothing is added twice', () => {
+    check('applied once: a level-up, a save and a load (followerBuild from its record), a death and its respawn (the queue carries hp0 and bred, and the base as it was: a death costs nothing, the owner\'s rule of 2026-11-01) all take their numbers from the one base: nothing is added twice', () => {
         const r = J(`(function(){ __clearF(); shardCount = 0; const a = __rec('fire', 'brawler'), b = __rec('ice', 'sniper'); __bond(a, b); shardCount = 50; const c = breedMake(a, () => 0.5); if (!c) return { none: true }; const o = {}; const base0 = JSON.stringify(c.base), bred0 = JSON.stringify(c.bred), hp00 = c.hp0, hpB = c.base.hp;
             gainXp(c, xpForLevel(c.level + 1) - c.xp + 1); o.level = [c.level, JSON.stringify(c.base) === base0, JSON.stringify(c.stats) === JSON.stringify(levelledStats(c.base, c.level)), c.maxHealth === Math.round(c.stats.hp * FOLLOWER_HP_MULT)];
             const rec = followerRecord(c), d = followerBuild(JSON.parse(JSON.stringify(rec))); o.load = [JSON.stringify(d.base) === base0, JSON.stringify(d.bred) === bred0, d.hp0 === hp00, JSON.stringify(d.stats) === JSON.stringify(c.stats), d.maxHealth === c.maxHealth];
             c.dead = true; c.health = 0; __step(); const q = respawnQueue.find(e => e.uid === c.uid); o.queued = [!!q, !!q && JSON.stringify(q.bred) === bred0, !!q && q.hp0 === hp00, !!q && !!q.base && q.base.hp === hpB, !!q && q.hpStat === hpB];
             if (q) { q.timer = 1; __step(); } const e = followers.find(f => f.uid === c.uid && f !== c); o.back = [!!e, !!e && JSON.stringify(e.bred) === bred0, !!e && e.hp0 === hp00, !!e && e.base.hp === hpB, !!e && JSON.stringify(e.stats) === JSON.stringify(levelledStats(e.base, e.level))];
-            if (e) { e.base.hp = 1; const bd = specimenFollowerFell(e); const u = spawnFollowerFromSave(bd.rec); o.body = [u.base.hp === hp00, JSON.stringify(u.bred) === bred0, u.hp0 === hp00]; }
+            if (e) { const rec2 = JSON.parse(JSON.stringify(followerRecord(e))); rec2.base.hp = 1; const u = followerBuild(rec2); o.body = [u.base.hp === hp00, JSON.stringify(u.bred) === bred0, u.hp0 === hp00]; }   /* (a record with hp stat lost to old deaths: back on load; it was an older save's body, till the Specimens went, 2026-12-11) */
             return o; })()`);
-        ok(!r.none, 'nothing bred'); same(r.level.slice(1).join(), 'true,true,true', 'a level-up, from the base'); same(r.load.join(), 'true,true,true,true,true', 'a load'); same(r.queued.join(), 'true,true,true,true,true', 'queued with its birth'); same(r.back.join(), 'true,true,true,true,true', 'back from the queue'); same(r.body.join(), 'true,true,true', 'a restored body (its lost hp stat back)');
+        ok(!r.none, 'nothing bred'); same(r.level.slice(1).join(), 'true,true,true', 'a level-up, from the base'); same(r.load.join(), 'true,true,true,true,true', 'a load'); same(r.queued.join(), 'true,true,true,true,true', 'queued with its birth'); same(r.back.join(), 'true,true,true,true,true', 'back from the queue'); same(r.body.join(), 'true,true,true', 'a record with its hp stat lost (back on load)');
     });
     check('two taps: the first arms it and pays nothing, the second breeds; a refused tap disarms; the button is in the Command Center\'s settings column and on the phone\'s roster card', () => {
         const r = J(`(function(){ __clearF(); shardCount = 0; const a = __rec('fire', 'brawler'), b = __rec('ice', 'sniper'); __bond(a, b); shardCount = 120; const o = {}; const n = followers.length;
@@ -158,5 +159,5 @@ function near(a, b, tol, m) { if (!(Math.abs(a - b) <= tol)) throw new Error(`${
     });
 
     console.log(failures ? '\n' + failures + ' FAILED' : '\nall passed');
-    process.exit(failures ? 1 : 0);
-})();
+    failLoudExit(failures);
+})().catch(failLoudCatch);

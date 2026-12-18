@@ -14,7 +14,7 @@ const vm = require('vm');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 
-const FILES = ['js/config.js', 'js/game.js', 'js/input.js', 'js/predator.js',
+const FILES = ['js/config.js', 'js/game.js', 'js/input.js',   // (js/predator.js went with the creatures, 2026-12-11)
                'js/abilities.js', 'js/elements.js', 'js/helpers.js', 'js/facilityplay.js'];
 const SRC = {};
 for (const f of FILES) SRC[f] = fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -149,7 +149,7 @@ check('THE REPORTED GAP: every player-damage path goes through hurtPlayer', () =
     // Six paths could hurt the player. The stun was only consulted by two, so
     // abdomen shots and the rest hit through it.
     const raw = [];
-    for (const f of ['js/game.js', 'js/elements.js', 'js/predator.js', 'js/abilities.js']) {
+    for (const f of ['js/game.js', 'js/elements.js', 'js/abilities.js']) {
         const lines = SRC[f].split('\n');
         lines.forEach((l, i) => {
             if (/health\s*=\s*Math\.max\(0,\s*health\s*-/.test(l)) raw.push(`${f}:${i + 1}`);
@@ -190,26 +190,15 @@ check('zero and nonsense damage is ignored', () => {
     eq(env.run('health'), 2, 'health changed on a no-op');
 });
 
-check('predator shots and specials never reach the player at all', () => {
+check('predator shots and specials never reach the player at all (and the creatures are gone, 2026-12-11)', () => {
     // "They won't shoot at you": the only predator path to the player is the
     // up-close bite. The projectile filter and the ability radius helper no
     // longer mention the player.
     const g = SRC['js/game.js'];
     ok(!/hurtPlayer\(p\.damage/.test(g), 'a predator shot still calls hurtPlayer');
-    const a = SRC['js/abilities.js'];
-    const at = a.indexOf('function _abForEachFoeInRadius');
-    const slice = a.slice(at, a.indexOf('\nfunction ', at + 10));
-    ok(!/fn\(null\)|player/.test(slice.replace(/\/\/.*$/gm, '')), 'the ability radius helper still sweeps the player in');
+    ok(!/function _abForEachFoeInRadius/.test(SRC['js/abilities.js']), 'the creatures\' ability radius helper is back (it went with them, 2026-12-11)');
 });
 
-check('the bite routes through hurtPlayer and carries no immunity check of its own', () => {
-    const p = SRC['js/predator.js'];
-    const at = p.indexOf('THE PLAYER (its prey too');   // (the bite at the player is the creature's bite, js/predator.js bite())
-    ok(at > -1, 'could not find the bite');
-    const slice = p.slice(at, at + 600);
-    ok(/hurtPlayer\(pwr, 4, this\)/.test(slice), 'the bite should route through hurtPlayer, with itself as the source');
-    ok(!/player\.(stunned|invuln)/.test(slice), 'the bite should not re-check immunity itself');
-});
 
 group('a new game leaves a usable player');
 

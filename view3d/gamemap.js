@@ -9,7 +9,6 @@ const VIEW3D_GAME = (0, eval)(`({
   get fp() { return typeof _fp !== "undefined" ? _fp : null; }, get player() { return player; }, get actors() { return actors; }, get crystal() { return crystal; }, get frame() { return typeof frame !== "undefined" ? frame : 0; },
   get canvas() { return canvas; }, get TILE_W() { return TILE_W; }, get TILE_H() { return TILE_H; }, get wallH() { return FP_WALL_H; }, get wallT() { return typeof FP_WALL_T !== "undefined" ? FP_WALL_T : 1; },
   get pal() { return typeof FP_PAL !== "undefined" ? FP_PAL : null; }, get tank() { return typeof FP_TANK !== "undefined" ? FP_TANK : null; }, get roomStyle() { return typeof FP_ROOM_STYLE !== "undefined" ? FP_ROOM_STYLE : {}; },
-  get antColour() { return typeof SPECIES !== "undefined" && SPECIES.ant ? SPECIES.ant.color : null; }, get species() { return typeof SPECIES !== "undefined" ? SPECIES : {}; },
   get psFamily() { return PS_FAMILY; }, psKind(s) { return typeof psKind === "function" ? psKind(s) : s.kind; }, psHash(s) { return _psHash(s); }, psResolve(fam, kind, dims, st, seed) { return _psResolve(fam, kind, dims, st, seed); },
   psStates(fam, kind, dims) { return typeof _psStates === "function" ? _psStates(fam, kind, dims) : []; }, propState(id) { return typeof facilityPropState === "function" ? facilityPropState(id) : null; },   // THE SEWER KIT's states (js/propsprites.js; docs/SEWER-PROPS.md §10)
   roomAt(x, y, F) { return facilityRoomAt(x, y, F); }, wallOut(w, F) { return _fpWallOut(w, w.a, w.b, F); }, heightAt(x, y, F) { return typeof facilityHeightAt === "function" ? facilityHeightAt(x, y, F) : 0; },
@@ -17,7 +16,7 @@ const VIEW3D_GAME = (0, eval)(`({
   evolvedDef(f) { return typeof evolvedDef === "function" ? evolvedDef(f) : null; }, evoFrame(f, d, f0) { return _evoFrame(f, d, f0); }, eggSheet(f) { return typeof hdEggSheet === "function" ? hdEggSheet(f) : null; },
   playerState() { return typeof hdPlayerState === "function" ? hdPlayerState() : { row: 1, walking: false, f0: 0 }; }, playerGear(w) { return typeof playerGearSheet === "function" ? playerGearSheet(w) : null; },
   gearFacing(r) { return typeof playerGearFacing === "function" ? playerGearFacing(r) : r; },
-  bugStyle(a) { return typeof bugBodyStyle === "function" ? bugBodyStyle(a) : null; }, walking(a) { return typeof creatureWalking === "function" ? creatureWalking(a) : false; }, isCreature(a) { return typeof Predator !== "undefined" && a instanceof Predator; },
+  isFoe(a) { return typeof isRivalFollower === "function" && isRivalFollower(a); },   // (an enemy: a robot's form, js/circuit.js; the creatures were, till 2026-12-11)
   get EVO_MOLT() { return typeof EVO_MOLT !== "undefined" ? EVO_MOLT : 120; }, get EVO_SCALE() { return typeof EVO_SCALE !== "undefined" ? EVO_SCALE : 96 / 144; },
   get HD_UNIT() { return typeof HD_PX_PER_UNIT !== "undefined" ? HD_PX_PER_UNIT : 144 / 3.4; }, get HD_PLAYER() { return typeof HD_PLAYER_SCALE !== "undefined" ? HD_PLAYER_SCALE : 0.82; }, get HD_EGG() { return typeof HD_EGG_SCALE !== "undefined" ? HD_EGG_SCALE : 1; },
   burrowDepth(f) { return typeof burrowerDepth === "function" ? burrowerDepth(f) : null; }, swirling(f) { return typeof skinkSwirling === "function" && skinkSwirling(f); },
@@ -31,13 +30,15 @@ const VIEW3D_GAME = (0, eval)(`({
   roomOf(x, y) { return typeof facilityRoomIdAt === "function" ? facilityRoomIdAt(x, y) : null; },   // CARD BATTLES: everyone in the battle, for the view to keep in sight (view3d/gameview.js seeThrough)
   get meteor() { return typeof cardUltNumbers === "function" ? cardUltNumbers() : null; },   // (METEOR RAIN's own timings, for its rocks in 3D: view3d/fields.js)
   get battleMarks() { return typeof cardBattleStateMarks === "function" ? cardBattleStateMarks() : null; },   // CARD BATTLES: who blocks and who charges, for the view to mark on their bodies (view3d/fields.js battleMarksMake)
+  get battlePins() { return typeof cardBattlePins === "function" ? cardBattlePins() : null; },   // CARD BATTLES: each enemy's pin, for the view to stand behind it (view3d/fields.js battlePinsMake)
   statusMask(u) { return typeof statusLookMask === "function" ? statusLookMask(u) : 0; },   // STATUS LOOKS: which statuses a unit carries now, a bit each (js/combat.js STATUS_LOOKS), for the view to draw on its body (view3d/statuses.js)
   get comboFlashes() { return typeof statusComboNow === "function" ? statusComboNow() : null; },   // A COMBO LANDS: the flashes of the combos now (js/combat.js statusComboSay), for the view to draw on their bodies (view3d/statuses.js)
   get battleFields() { return typeof cardUltFields === "function" ? cardUltFields() : null; },   // CARD BATTLES: the fields the Ultimates left, for the view to draw (view3d/fields.js)
   get battleActor() { return typeof _cb !== "undefined" && _cb.phase === "on" && _cb.turn && _cb.turn.who === "act" ? _cb.turn.f || null : null; },   // CARD BATTLES: the one whose card is playing out now (its Ultimate's bursts are its: view3d/fields.js)
   ultHidden(e) { return !!e && !!e._cbUlt && typeof cardUltShown === "function" && !cardUltShown(e); },   // CARD BATTLES: an Ultimate's field not seen now, outside its caster's turn (docs/CARD-BATTLES.md §2.68): the attacks' registry leaves it out then, as view3d/fields.js does
   get focusCam() { return typeof view3dFocusCam === "function" ? view3dFocusCam() : null; },   // THE FOLLOWER'S CLOSE-UP (js/view3d.js): the camera on a squad member, or null
-  get battleCam() { return typeof cardBattleCam === "function" ? cardBattleCam() : null; },   // CARD BATTLES (js/cardbattle.js): the battle's camera, or null
+  get battleCam() { return typeof cardBattleCam === "function" ? cardBattleCam(true) : null; },   // CARD BATTLES (js/cardbattle.js): the battle's camera, or null (true: asked by the view, which draws with it: its fit and idle camera read the picture as drawn with that)
+  get stage() { return typeof battleStageView === "function" ? battleStageView() : null; }, get stageRoom() { return typeof BATTLE_STAGE !== "undefined" ? BATTLE_STAGE.room : 'battle_stage'; },   // THE BATTLE STAGE (js/battlestage.js): its look and furniture while a battle is on it, or null
   solidOpen(id) { const F = typeof _fp !== "undefined" && _fp ? _fp.F : null; if (!F || !F.solids) return false; if (this._solF !== F) { this._solF = F; this._sol = new Map(F.solids.map(q => [q.id, q])); } const s = this._sol.get(id); return !!(s && s.open); },   // A SOLID TAKEN OFF ITS TILE (js/facilityplay.js facilitySolidSet): a flask that went off, till it comes back (view3d/gameview.js hazardSync)
   rubble(id) { const r = typeof _techRubble === "function" ? _techRubble(id) : null; return r ? { room: r.room, open: typeof techRubbleOpen === "function" && techRubbleOpen(r) } : null; },   // A RUBBLE PATCH (js/techabilities.js): its room, and whether it is drilled through (the Sewers' rubble in 3D: view3d/gameview.js)
   get lightOn() { return typeof _fp !== "undefined" && !!_fp && !!_fp.light; },
@@ -81,11 +82,6 @@ const VIEW3D_GAME = (0, eval)(`({
     return { budR: v("BUD_RADIUS", 1.5), budTick: v("BUD_TICK", 30), briarR: v("BRIAR_RADIUS", 2), scentR: v("SCENT_RADIUS", 5), scentHealR: v("SCENT_HEAL_R", 3), scentStun: v("SCENT_STUN", 60), stakeR: v("STAKE_RADIUS", 1.8),
       thicket: v("ULT_THICKET", null), consume: v("ULT_CONSUME", null), pillar: v("TECH_AB", null) ? TECH_AB.pillar : null, reefShards: v("TECH_AB", null) ? TECH_AB.reef.shards : 16, quillArc: v("QUILL_ARC", 16) }; },
   get spikes() { return typeof techSpikes !== "undefined" ? techSpikes : null; }, get reefs() { return typeof techReefs !== "undefined" ? techReefs : null; },
-  // the enemy line's (view3d/attacks_enemy.js): the measures its looks follow (read once: the game's own constants: a creature's bite, the wild ants' specials, js/combat.js COMBAT.bite and
-  // js/abilities.js ABILITY_DEFS), and where a striker's LEAP STRIKE will land (js/abilities.js _abStrikeLanding, read: the game's own rule, as its 2D mark has it)
-  get enemyMeasures() { const v = (n, d) => { try { const x = (0, eval)(n); return x === undefined ? d : x; } catch (e) { return d; } }, A = v("ABILITY_DEFS", null) || {}, C = v("COMBAT", null);
-    return { bite: C && C.bite ? C.bite : null, backup: A.BACKUP_CALL || null, leap: A.LEAP_STRIKE || null, slam: A.GROUND_SLAM || null, frenzy: A.MANDIBLE_FRENZY || null, escape: A.LEAP || null, pounce: v("MUTATOR", null) ? MUTATOR.pounce : null }; },   // (frenzy, escape, pounce: your ant clone's specials, js/abilities.js, and the POUNCE upgrade's leap, js/mutator.js)
-  strikeLanding(a) { if (!a || typeof _abStrikeLanding !== "function" || typeof ABILITY_DEFS === "undefined") return null; const t = a.strikeTarget; if (!t || t.dead) return null; return _abStrikeLanding(a, t, ABILITY_DEFS.LEAP_STRIKE); }
 })`);
 
 // the lab's ground floor: the eight rooms on the Crystal Chamber's level (the test page's, and the game's 3D view's first, docs/VIEW-3D.md stage 1)
@@ -98,19 +94,26 @@ const VIEW3D_ROOMS = VIEW3D_LAB.concat(['experiment_lab', 'teleport_stair_room',
   // THE HEXAGON GROUND FLOOR's rooms, when the game has them (?hexfloor: docs/FACILITY.md, "The hexagon ground floor")
   .concat((VIEW3D_GAME.fp && VIEW3D_GAME.fp.F ? VIEW3D_GAME.fp.F.rooms : []).filter(r => r.id.slice(0, 3) === 'hx_').map(r => r.id))
   // THE TEST CHAMBER, when the game has it (?testchamber: js/testchamber.js; the owner, 2026-11-23: "a room that has 3D and card battles")
-  .concat((VIEW3D_GAME.fp && VIEW3D_GAME.fp.F ? VIEW3D_GAME.fp.F.rooms : []).filter(r => r.id === 'test_chamber').map(r => r.id));
+  .concat((VIEW3D_GAME.fp && VIEW3D_GAME.fp.F ? VIEW3D_GAME.fp.F.rooms : []).filter(r => r.id === 'test_chamber').map(r => r.id))
+  // THE BATTLE STAGE, when the game has it (the hexagon floor: js/facilitymap.js BATTLE_STAGE_MAP, js/battlestage.js): every card battle is fought there
+  .concat((VIEW3D_GAME.fp && VIEW3D_GAME.fp.F ? VIEW3D_GAME.fp.F.rooms : []).filter(r => r.id === 'battle_stage').map(r => r.id));
 
 // a room in full. lab: with what a floor of many rooms needs besides (a round prop's radius, a window's name, the room's label). live: a tile carries its height if it has one, in the
 // game's px ([x, y, h]: a floor off the ground floor's level, a staircase's tread), and the room its floor's (base)
 function view3dRoomRecord(F, R, lab, live) {
   const G = VIEW3D_GAME, room = F.rooms.find(r => r.id === R);
+  // THE ARENA'S BOWL (js/facilitymap.js r_arena_bowl): a room's sunk floor, its height (the game's px, as a tile's) and its middle; null for a room with none
+  const bowlOf = id => { const r = (F.ramps || []).find(q => q.zone && q.zone.bowl && (q.rooms || []).includes(id)); if (!r) return null; const B = r.zone.bowl; return { h: r.zone.hB * G.elevPx, c: [(B.x0 + B.x1) / 2, (B.y0 + B.y1) / 2], r: B.round ? B.r : 0, steps: r.zone.steps || 1 }; };   // (r: a ROUND bowl's court radius, 2026-12-18, THE ROUND ARENA: its terraces rings, `steps` drops a tile apart; 0, square on the tiles)
   const strip = o => JSON.parse(JSON.stringify(o, (k, v) => k === 'raw' || k === 'note' ? undefined : v));
   const solid = s => {   // a prop, with the family and the variant of its model the game draws it from (js/propsprites.js)
     const circle = s.shape === 'circle', c = circle ? [s.at[0], s.at[1]] : Array.isArray(s.at) ? [s.at[0], s.at[1]] : [(s.bb[0] + s.bb[2]) / 2, (s.bb[1] + s.bb[3]) / 2];   // (at: a piece's own origin, a corner unit's on its corner)
-    const dk = G.psKind(s), fam = G.psFamily[dk] || null, seed = G.psHash(String(s.id)), dims = circle ? 'r' + Math.round(s.r * 100) : s.size || (Math.round(s.bb[2] - s.bb[0]) + 'x' + Math.round(s.bb[3] - s.bb[1]));   // (size: a turned piece's own, js/facility.js)
-    let variant = null;
+    const dk = G.psKind(s), seed = G.psHash(String(s.id)), dims = circle ? 'r' + Math.round(s.r * 100) : s.size || (Math.round(s.bb[2] - s.bb[0]) + 'x' + Math.round(s.bb[3] - s.bb[1]));   // (size: a turned piece's own, js/facility.js)
+    let variant = null, fam = G.psFamily[dk] || null;
+    // THE ARENA'S BOWL KIT (2026-12-13; design/props/models/_arena.js): its boulders and its stadium lamps (the floodlights marked `mast`), the lamps turned to the bowl's middle
+    const kit = s.kind === 'boulder' && circle ? 'boulder.' + Math.round(s.r * 100) + '.' + (seed % 6) : s.kind === 'floodlight' && s.mast ? 'mast' : null;
+    if (kit) { const bz = bowlOf(s.room); const o = { id: s.id, kind: s.kind, room: s.room, bb: s.bb, c, fam: 'arenakit', variant: kit, cover: !!s.cover, low: !!s.low };
+      if (kit === 'mast' && bz) o.face = Math.atan2(bz.c[0] - c[0], bz.c[1] - c[1]); if (lab && circle) o.r = s.r; return o; }
     if (s.kind === 'plant') variant = seed % 3 === 0 ? 'd' + (seed % 2) : 'p' + (seed % 4);
-    else if (s.kind === 'sentry') variant = 'a00';
     else if (fam) variant = G.psResolve(fam, dk, dims, s.kind === 'relay' || s.kind === 'charger' ? 'on' : null, seed);   // (dk: the kind it is drawn as, six-sided for the cargo FLUX MOVE can move)
     // (a prop of THE SEWER KIT that has states: every state's model is built, and the one the game last set is the one shown: design/style-evolution/round2/chamber.js, view3d/gameview.js propState)
     const sts = fam === 'sewer' ? G.psStates(fam, s.kind, dims) : [], state = sts.length ? (sts.indexOf(G.propState(s.id)) >= 0 ? G.propState(s.id) : sts[0]) : null; if (state) variant = G.psResolve(fam, s.kind, dims, state, seed);
@@ -128,6 +131,7 @@ function view3dRoomRecord(F, R, lab, live) {
   if (room.raw && room.raw.hex_floor) rec.hex = true;
   if (room.raw && room.raw.hex_tiles) rec.hexTiles = true;   // (THE UNDERGROUND's: the hex tiles over its dressed floor, view3d/sewerdress.js; its walls as traced)   // (THE HEXAGON GROUND FLOOR's: its slanted walls built straight, design/style-evolution/live/floor.js)
   if (lab) rec.label = room.label || R; if (live) rec.base = G.roomHeight(R, F) * G.elevPx;
+  if (live && bowlOf(R)) rec.bowl = bowlOf(R);   // (THE ARENA'S BOWL: its floor's height, where its marks lie and what stands on it is set: design/style-evolution/live/floor.js)
   if (live && (rec.solids.some(s => s.kind === 'river' || s.kind === 'pool') || rec.decor.some(d => d.kind === 'egg_cluster' || d.kind === 'junk'))) {   // (the Nest's eggs, the dam's junk and its rim, where the 2D puts them: js/facilitysewers.js)
     rec.nest = G.sewerItems(F).filter(it => it.room === R && (it.what === 'egg' || it.what === 'junk' || it.what === 'rim')).map(it => ({ what: it.what, x: it.x, y: it.y, s: it.s, seed: it.seed, u: it.u, w: it.w, half: it.half }));
     rec.dam = G.damPools.filter(id => rec.solids.some(s => s.id === id)); }

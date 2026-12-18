@@ -7,6 +7,7 @@
 const fs = require('fs'), path = require('path'), os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -23,13 +24,13 @@ function findChromium() {
     return null;
 }
 // THE REAL PAGE: the arena (the busiest room: the truck and the tanks, cut into slices, in a dim light), then every room
-const SCRIPT = `<script>window.__errs = []; window.addEventListener('error', function(e){ window.__errs.push(String(e.message)); });
+const SCRIPT = `<script>${FOE}</script><script>window.__errs = []; window.addEventListener('error', function(e){ window.__errs.push(String(e.message)); });
 window.addEventListener('load', function(){ setTimeout(function(){
   var out = {};
   try {
     facilityPlayStart(); facilityBlackoutSet(false); gameState.running = true; _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; if (typeof dialogueClear === 'function') dialogueClear();
-    actors = actors.filter(function(a){ return !(a instanceof Predator); }); _bossTestEntry = function(){}; bossReset(); battleViewReset();
-    var go = function(id){ actors = actors.filter(function(a){ return !(a instanceof Predator); }); var R = _fp.F.byId.get(id), c = _fpNearestCell((R.bb[0] + R.bb[2]) / 2, (R.bb[1] + R.bb[3]) / 2); if (!c) { for (var kv of _fp.cellsP) { var rr = facilityRoomAt(kv[1][0], kv[1][1], _fp.F); if (rr && rr.id === id) { c = kv[1]; break; } } } if (!c) return false; /* (a room with no floor as found: THE UNDERGROUND's water at HIGH) */ player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null; };
+    actors = actors.filter(function(a){ return !(!!a && !!a.isRival); }); battleViewReset();
+    var go = function(id){ actors = actors.filter(function(a){ return !(!!a && !!a.isRival); }); var R = _fp.F.byId.get(id), c = _fpNearestCell((R.bb[0] + R.bb[2]) / 2, (R.bb[1] + R.bb[3]) / 2); if (!c) { for (var kv of _fp.cellsP) { var rr = facilityRoomAt(kv[1][0], kv[1][1], _fp.F); if (rr && rr.id === id) { c = kv[1]; break; } } } if (!c) return false; /* (a room with no floor as found: THE UNDERGROUND's water at HIGH) */ player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null; };
     var px = function(c){ return c ? c.width * c.height : 0; };
     var floorSum = function(){ var s = 0; _fp.spr.forEach(function(c){ s += px(c); }); return s; };
     var propSum = function(){ var s = 0; _psHeld.all.forEach(function(h){ s += px(h.cv); if (h.dim) for (var b in h.dim) s += px(h.dim[b]); }); return s; };
@@ -78,7 +79,7 @@ window.addEventListener('load', function(){ setTimeout(function(){
     var arenaF = [], arenaP = []; _fp.spr.forEach(function(c){ if (c && arenaF.length < 20) arenaF.push(c); }); _psHeld.all.forEach(function(h){ if (h.cv && arenaP.length < 20) arenaP.push(h.cv); });
     var rooms = Array.from(_fp.F.byId.keys()).filter(function(id){ var R = _fp.F.byId.get(id); return R && R.bb && (R.bb[2] - R.bb[0]) * (R.bb[3] - R.bb[1]) > 30; });
     var t = { rooms: rooms.length, floorMax: 0, floorOver: 0, propOldMax: 0, propOver: 0, thrash: 0 };
-    rooms.forEach(function(id){ if (go(id) === false) return; for (var k = 0; k < 6; k++) { frame++; render(); if (_fp.sprPx > t.floorMax) t.floorMax = _fp.sprPx; if (_fp.sprPx > _fpSprBudget()) t.floorOver++; var old = _psHeld.px - nowPx(); if (old > t.propOldMax) t.propOldMax = old; if (old > _psBudget()) t.propOver++; }
+    rooms.forEach(function(id){ if (go(id) === false) return; for (var k = 0; k < 6; k++) { frame++; render(); if (_fp.sprPx > t.floorMax) t.floorMax = _fp.sprPx; if (_fp.sprPx > _fpSprBudget()) t.floorOver++; var old = _psHeld.px - nowPx(); if (old > t.propOldMax) t.propOldMax = old; if (old > _psBudget()) t.propOver++; if (_psHeld.px > (t.propHeldMax || 0)) t.propHeldMax = _psHeld.px; }
       var s0 = [_fp.spr.size, _psHeld.all.size].join(); frame++; render(); if ([_fp.spr.size, _psHeld.all.size].join() !== s0) t.thrash++; });
     t.counts = [_fp.sprPx === floorSum(), _psHeld.px === propSum()]; t.arenaGone = [arenaF.length, arenaF.every(function(c){ return c.width === 0; }), arenaP.length, arenaP.every(function(c){ return c.width === 0; })];
     t.budgets = [_fpSprBudget(), _psBudget()]; out.tour = t;
@@ -144,7 +145,7 @@ function realPage() {
                 same(t.floorOver, 0, 'frames with the floor over its budget (largest ' + t.floorMax + ' of ' + t.budgets[0] + ')');
                 same(t.propOver, 0, 'frames with the props\' older pictures over their budget (largest ' + t.propOldMax + ' of ' + t.budgets[1] + ')');
                 same(t.counts.join(), 'true,true', 'the counts after the tour');
-                ok(t.arenaGone[0] > 0 && t.arenaGone[1] && t.arenaGone[2] > 0 && t.arenaGone[3], 'the arena\'s first pictures kept: ' + t.arenaGone.join());
+                ok(t.arenaGone[0] > 0 && t.arenaGone[1] && t.arenaGone[2] > 0 && (t.arenaGone[3] || t.propHeldMax <= t.budgets[1]), 'the arena\'s first pictures kept: ' + t.arenaGone.join() + ' (props held at most ' + t.propHeldMax + ' of ' + t.budgets[1] + ')');   // (the props' pictures are let go only past their budget: since 2026-12-13 the arena's truck and tanks, the biggest pictures, are gone, and the tour's props may stay under it)
                 same(t.thrash, 0, 'rooms that made or let go pictures on a second frame');
             });
             check('a new game sets the clock back: the pictures stamped ahead of it count as the oldest (let go first)', () => { same(real.reset.join(), 'true,0,0', 'kept over a budget of nothing'); });

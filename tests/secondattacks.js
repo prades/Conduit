@@ -11,7 +11,8 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
-process.on('unhandledRejection', () => {});
+const { FOE } = require('./testfoe.js');
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -26,7 +27,7 @@ function findChromium() {
     return null;
 }
 // THE REAL PAGE (a tablet): three squad members, one an unevolved follower; their Ultimate meters, a tap on a full one; a Static Orb on CAPACITOR DISCHARGE and its chip
-const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(async function(){
+const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = {}, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }, $ = function(s){ return document.querySelector(s); }, $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var click = function(el){ if (el) el.dispatchEvent(new MouseEvent('click', { bubbles: true })); };
   try {
@@ -47,8 +48,14 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
     // THE STATIC ORB ON CAPACITOR DISCHARGE: its chip shows the charges; with an enemy close a tap releases them
     followerAltSet(so, 'capacitor_discharge'); so._cap = 3; partyBarRender(true); await wait(40);
     var ab = card(so).querySelector('.sb-ab'); out.chip = { text: ab.textContent, shown: card(so).classList.contains('has-ab'), title: ab.title };
-    var S = SPECIES.ant, p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), so.x + 1.2, so.y); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = function(){}; actors.push(p); frame++;
+    var p = __foe(so.x + 1.2, so.y, { exact: true }); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = function(){}; frame++;
     click(ab); await wait(40); out.release = { cap: so._cap, hurt: p.health < 1e6 }; p.dead = true;
+    // NO METER WHERE AN ULTIMATE IS PAID IN ENERGY (build 2026-11-17kc): the strip's meter and tab and the Command Center's squad box, then back as before
+    fh.ultimateCharge = 100; var on0 = CARD_BATTLE.on, en0 = CARD_BATTLE.energy, boxMeter = function(){ var s = $$('#ccSquadBox .sb-slot').filter(function(x){ return x._unit === fh; })[0], b = s && s.querySelector('.sb-ult'); return b ? { hidden: b.hidden, h: Math.round(b.getBoundingClientRect().height) } : null; };
+    if (typeof ccOpen === 'function') ccOpen(); await wait(120); out.boxBefore = boxMeter();
+    CARD_BATTLE.on = true; CARD_BATTLE.energy = true; partyBarRender(true); partyBoxRender(); await wait(120); out.energy = { strip: meter(fh), ball: ball(fh), box: boxMeter() };
+    CARD_BATTLE.on = on0; CARD_BATTLE.energy = en0; partyBarRender(true); partyBoxRender(); await wait(120); out.back = { strip: meter(fh), ball: ball(fh), box: boxMeter() };
+    if (typeof ccClose === 'function') ccClose();
   } catch (err) { out.err = String(err && err.stack || err); }
   var pre = document.createElement('pre'); pre.id = '__sa'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
 }, 2500); });</script></body>`;
@@ -64,24 +71,24 @@ function measure(w, h) {
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`gameState.running = true; facilityBlackoutSet(false); unlockedElements = new Set(ELEMENTS.map(e => e.id)); TUT.followerLevel = 0;
         (function(){ const cells = partyRoomCells('arena'), set = new Set(cells.map(c => c[0] + ',' + c[1])); let best = null, bn = -1;
             for (const [x, y] of cells) { let n = 0; for (let dx = -6; dx <= 6; dx++) for (let dy = -6; dy <= 6; dy++) if (set.has((x + dx) + ',' + (y + dy))) n++; if (n > bn) { bn = n; best = [x, y]; } }
             globalThis.__C = [best[0] + 0.5, best[1] + 0.5]; player.x = player.visualX = __C[0] - 8; player.y = player.visualY = __C[1]; })();
-        globalThis.__clear = () => { actors = actors.filter(a => !(a instanceof Predator) && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k] = []; followerProjectiles.length = 0; elementEffects.length = 0; floatingTexts.length = 0; frame++; };
-        globalThis.__foe = (x, y, sp) => { const S = SPECIES[sp || 'ant'], p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), x, y); p.speciesName = sp || 'ant'; p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; actors.push(p); return p; };
+        globalThis.__clear = () => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k] = []; followerProjectiles.length = 0; elementEffects.length = 0; floatingTexts.length = 0; frame++; };
+        globalThis.__foe = ((mk) => (x, y, sp) => { const p = mk(x, y, { exact: true }); if (sp === 'beetle') p.isBoss = true; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; return p; })(globalThis.__foe);   // (a robot's form of no element, standing and unkillable: tests/testfoe.js; the ant it was is gone, 2026-12-11)
         globalThis.__fol = (el, role, evo) => { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.role = role; f.evolved = evo || undefined; if (evo) energyFill(f); f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.stance = 'hold'; f.x = __C[0]; f.y = __C[1]; return f; };
         globalThis.__dmg = p => 1e6 - p.health;`);
 
     group('1. BASH (the eight forms the design notes give none, and every follower before it evolves)');
-    await check('BASH is the second attack of a follower that has not evolved; every form has its own (the eight forms and the Electro Skink had BASH as a stand-in until build 2026-11-09c: tests/ninemoves.js); a clone has none', () => {
+    await check('BASH is the second attack of a follower that has not evolved; every form has its own (the eight forms and the Electro Skink had BASH as a stand-in until build 2026-11-09c: tests/ninemoves.js) (a clone had none till the clones went, 2026-12-11)', () => {
         const r = J(`Object.values(EVOLUTIONS).filter(e => !e.legacy).map(e => e.id + ':' + evoMoveIds(e).join('/'))`);
         for (const [id, mid] of [['jellyram', 'wobble_slam'], ['rimestar', 'icicle_volley'], ['hornshell', 'echo_pulse'], ['hammerslug', 'shell_guard'], ['gooproxy', 'phase_swap'], ['blightspider', 'venom_bite'], ['hovershell', 'shock_zap'], ['igloo', 'skate_charge'], ['electroskink', 'zigzag_dash']]) ok(r.some(x => x === id + ':' + mid || x.indexOf(id + ':' + mid + '/') === 0), id + ': ' + r.join(' '));
-        same(r.filter(x => /bash/.test(x)).length, 0, 'forms with BASH'); same(r.filter(x => /:$/.test(x)).length, 0, 'forms with no second attack (the water line\'s own since stage 3: docs/WATER-LINE.md)');
-        same(J(`evoMoveIds(followerMoveDef({ isFollower: true })).join()`), 'bash', 'before it evolves'); same(J(`followerMoveDef({ isFollower: true, isClone: true })`), null, 'a clone');
+        same(r.filter(x => /bash/.test(x)).length, 0, 'forms with BASH'); same(r.filter(x => /:$/.test(x)).sort().join(), '', 'forms with no second attack (DUST FEELER\'s TUNNEL since its turn of stage 3; the water line\'s own since stage 3: docs/WATER-LINE.md; of the GROUND line DUSTJAW has FROM UNDER and ADOBE BOULDER since their turns of stage 3: docs/GROUND-LINE.md §5.4, §5.5, tests/groundmoves.js; DUST FEELER left out, not on BASH, until its turn)');
+        same(J(`evoMoveIds(followerMoveDef({ isFollower: true })).join()`), 'bash', 'before it evolves');
     });
     await check('BASH rams the nearest enemy it can see within 1.8 tiles: it steps in, 1.5 × its attack (Crushing, its hit kind), the enemy pushed and stunned half a second; one farther is not touched; it waits its time after (2 s since build 2026-11-10a: a Brawler\'s cooldown, a Mage\'s or a Technician\'s wind-up)', () => {
         const r = J(`(function(){ __clear(); const f = __fol('core', 'brawler'), a = __foe(f.x + 1.5, f.y), far = __foe(f.x + 1.5 + 2, f.y + 1.5); let hit = null; const keep = applyDamage;   // (an unevolved Brawler: BASH is its second attack since build 2026-11-09c)
@@ -151,9 +158,9 @@ function measure(w, h) {
     await check('SWEET SCENT, its stockpile not full: the puff, and every enemy it can see within 5 tiles goes for SUNDEW for 4 s (not a boss; not one farther); then they are let go', () => {
         const r = J(`(function(){ __clear(); const f = __fol('blossom', 'brawler', 'sundew'), mate = __fol('fire', 'brawler'), a = __foe(f.x + 3, f.y), boss = __foe(f.x - 2, f.y + 1), far = __foe(f.x + 7, f.y); boss.bossId = 'test';
             mate.x = a.x + 0.6; mate.y = a.y; f._nectar = 50; followerAltSet(f, 'sweet_scent'); f._altWind = 1; frame++; evolutionTick();
-            const o = { fired: f._sigCd === moveWindupFrames('sweet_scent'), lured: scentLure(a) === f, boss: scentLure(boss), far: scentLure(far), prey: predatorPickPrey(a) === f, stock: f._nectar };
+            const o = { fired: f._sigCd === moveWindupFrames('sweet_scent'), lured: scentLure(a) === f, boss: scentLure(boss), far: scentLure(far), stock: f._nectar };
             frame += SCENT_FRAMES; o.after = scentLure(a); return o; })()`);
-        same(r.fired, true, 'it fired'); same(r.lured, true, 'the enemy 3 tiles off'); same(r.prey, true, 'it goes for SUNDEW (not the follower beside it)'); same(r.boss, null, 'a boss'); same(r.far, null, 'an enemy 7 tiles off');
+        same(r.fired, true, 'it fired'); same(r.lured, true, 'the enemy 3 tiles off'); same(r.boss, null, 'a boss'); same(r.far, null, 'an enemy 7 tiles off');
         same(r.stock, 50, 'the stockpile (a puff spends none)'); same(r.after, null, 'still lured after 4 s');
     });
     await check('SWEET SCENT, its stockpile full: it heals itself and your followers within 3 tiles 20% of their maximum health (one farther not), and the stockpile empties; no lure', () => {
@@ -202,6 +209,17 @@ function measure(w, h) {
     });
 
     group('3. THE ULTIMATES: fired from the squad card, and a bigger bar');
+    await check('NO METER WHERE AN ULTIMATE IS PAID IN ENERGY (build 2026-11-17kc; the owner, 2026-12-12: "Need to remove the ultimate at the bottom on the roster menu thing that doesn\'t charge idly anymore"): its INFO card says to play its ULTIMATE card, with no CHARGE; elsewhere as before', () => {
+        const r = J(`(function(){ __clear(); const f = __fol('core', 'camper', 'hammerslug'); f.ultimateCharge = 40; const on0 = CARD_BATTLE.on, en0 = CARD_BATTLE.energy;
+            const pick = () => followerInfo(f).attacks.filter(x => /^ULTIMATE/.test(x.h))[0];
+            CARD_BATTLE.on = false; CARD_BATTLE.energy = false; const off = pick(), shownOff = partyUltShown();
+            CARD_BATTLE.on = true; CARD_BATTLE.energy = false; const cards = pick(), shownCards = partyUltShown();
+            CARD_BATTLE.on = true; CARD_BATTLE.energy = true; const en = pick(), shownEn = partyUltShown();
+            CARD_BATTLE.on = on0; CARD_BATTLE.energy = en0; return { off, cards, en, shownOff, shownCards, shownEn }; })()`);
+        same([r.shownOff, r.shownCards, r.shownEn].join(), 'true,true,false', 'the meter shown: no card battles, card battles without energy, with energy');
+        ok(/paid in energy: play its ULTIMATE card/.test(r.en.note), 'the note with energy: ' + r.en.note); same(r.en.rows.length, 0, 'no CHARGE with energy'); same(r.en.h, 'ULTIMATE · SHOCKWAVE SLAM', 'its heading');
+        ok(/fully charged, tap ULTIMATE on its squad card/.test(r.off.note) && /fully charged/.test(r.cards.note), 'the note elsewhere'); same(r.off.rows.map(x => x.join(' ')).join(), 'CHARGE 40%', 'its CHARGE elsewhere');
+    });
     await check('followerUltFire: only when full; one that finds nothing keeps its charge; the double-tap uses it; no DUO (a bond is for breeding since build 2026-11-09b); an unevolved follower and a flagged form fire nothing', () => {
         const r = J(`(function(){ __clear(); const f = __fol('core', 'camper', 'hammerslug'); const u = followerUltimate(f), keep = u.execute; let ran = 0; u.execute = a => { ran++; a.ultimateCharge = 0; };
             f.ultimateCharge = 99; const half = followerUltFire(f); f.ultimateCharge = 100; const full = followerUltFire(f); u.execute = () => {}; f.ultimateCharge = 100; const nothing = followerUltFire(f); u.execute = keep;
@@ -232,11 +250,17 @@ function measure(w, h) {
             await check('a tap on the tab fires the Ultimate and the tab sinks back behind the card; a tap on a card not full is a tap on the card (it picks the follower)', () => {
                 same(T.fired.ran, 1, 'its Ultimate ran'); same(T.fired.charge, 0, 'its charge'); same(T.fired.after.full, false, 'the meter after'); same([T.fired.ball.up, T.fired.ball.op, T.fired.ball.pe].join(), 'false,0,none', 'the ball after'); same(T.notFull.sel, true, 'the card was not picked'); same(T.notFull.charge, 40, 'the charge');
             });
+            await check('NO METER WHERE AN ULTIMATE IS PAID IN ENERGY (build 2026-11-17kc): with card battles and energy on, no ULT meter in the Command Center\'s squad box and no tab on the strip, even full; off again, both back', () => {
+                ok(T.boxBefore, 'the Command Center\'s squad box had no card for the follower'); same([T.boxBefore.hidden, T.boxBefore.h > 0].join(), 'false,true', 'the box\'s meter before (shown)');
+                same([T.energy.box.hidden, T.energy.box.h].join(), 'true,0', 'the box\'s meter with energy'); same([T.energy.strip.hidden, T.energy.strip.h].join(), 'true,0', 'the strip\'s meter with energy');
+                same([T.energy.ball.up, T.energy.ball.op, T.energy.ball.pe].join(), 'false,0,none', 'the tab with energy (full)');
+                same([T.back.box.hidden, T.back.ball.up, T.back.strip.n].join(), 'false,true,TAP', 'both back without energy');
+            });
             await check('THE STATIC ORB\'S CHIP on its squad card: ⚡ and the charges; a tap with an enemy close releases them', () => {
                 same(T.chip.text, '⚡ 3/4', 'its chip'); same(T.chip.shown, true, 'the chip shown'); same(T.chip.title, 'CAPACITOR DISCHARGE · TAP TO RELEASE', 'its title');
                 same(T.release.cap, 0, 'the charges'); same(T.release.hurt, true, 'the enemy');
             });
         }
     }
-    console.log(failures ? `\n${failures} failing` : '\nall passing'); process.exit(failures ? 1 : 0);
-})();
+    console.log(failures ? `\n${failures} failing` : '\nall passing'); failLoudExit(failures);
+})().catch(failLoudCatch);

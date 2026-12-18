@@ -7,7 +7,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
-process.on('unhandledRejection', () => {});
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -112,7 +112,7 @@ function measure() {
         ok(/if \(!\(typeof attractOn === "function" && attractOn\(\)\)\) drawPlayer\(\{x:px,y:py\}\)/.test(rd('js/game.js')), 'the hidden player'); ok(/attractSkip\(now\)\) return;/.test(rd('js/game.js')), 'the pace');
         const fp = rd('js/facilityplay.js');
         ok(/if \(away\) attractStart\(F\)/.test(fp) && /_fp\.saveReady = !away/.test(fp), 'the start and the save');
-        ok(/else if \(!away && !ctut\) for \(const el of \["electric", "core", "fire"\]\)/.test(fp) && /const ctut = !away && /.test(fp) && /if \(away\) facilityBlackoutSet\(false\);/.test(fp) && /else facilitySpawnInitial\(\);/.test(fp), 'no squad, no blackout, no creatures (no eggs either: the recruitment posts were removed, 2026-11-24)');
+        ok(/else if \(!away && !ctut\) for \(const el of \["electric", "core", "fire"\]\)/.test(fp) && /const ctut = !away && /.test(fp) && /if \(away\) facilityBlackoutSet\(false\);/.test(fp), 'no squad, no blackout (no creatures: none come since 2026-12-11; no eggs either: the recruitment posts were removed, 2026-11-24)');
         ok(/FP_STORE_OK\.test\(String\(k\)\) && !\(typeof attractOn === "function" && attractOn\(\)\)/.test(fp), 'storage is written in ?attract');
         ok(/!\(typeof attractOn === "function" && attractOn\(\)\)/.test(rd('js/party.js')), 'the squad of three is on in ?attract');
         ok(/const _bare = typeof attractOn === "function" && attractOn\(\);/.test(rd('js/draw.js')), 'no bar or name over a searcher');
@@ -145,7 +145,7 @@ function measure() {
             check('it keeps NOTHING: the visitor\'s own save and another site\'s key are as they were, a write is refused, and no key was written', () => {
                 same(r.fpSave, 'visitor-save', 'the facility save'); same(r.otherKept, 'visitor', 'another site\'s key'); same(r.writeBlocked, true, 'a write is refused'); same(r.saveWriteBlocked, true, 'the facility\'s own save wrote'); same(r.keys.length, 0, 'keys written: ' + r.keys.join());
             });
-            check('there is somewhere to search: rooms, floor and props, and twenty-one forms to search it', () => { ok(r.rooms >= 8, r.rooms + ' rooms'); ok(r.cells >= 800, r.cells + ' cells'); ok(r.spots >= 100, r.spots + ' spots beside props'); same(r.forms, 21, 'the evolved forms (every element and role has one, and BLOOM\'s THORNWHIP and SUNDEW: the owner, 2026-11-08, "Show them")'); });
+            check('there is somewhere to search: rooms, floor and props, and twenty-one forms to search it', () => { ok(r.rooms >= 3, r.rooms + ' rooms');   /* (3 since the hexagon floor became the background's too, 2026-12-12: its ground floor is one room; 8 or more on the old floor) */ ok(r.cells >= 800, r.cells + ' cells'); ok(r.spots >= 100, r.spots + ' spots beside props'); same(r.forms, 21, 'the evolved forms (every element and role has one, and BLOOM\'s THORNWHIP and SUNDEW: the owner, 2026-11-08, "Show them")'); });
             check('searchers came, one after another, from out of sight and went (never more than the cap at once, never none left over), each an evolved follower of the evolution level (EVOLVE_LEVEL: 8 since build 2026-11-09s), on the floor', () => {
                 ok(r.frames > 8000, r.frames + ' frames'); ok(r.spawned >= 3, 'only ' + r.spawned + ' came'); ok(r.gone >= r.spawned - 2, r.gone + ' went of ' + r.spawned); ok(r.maxCrowd >= 1 && r.maxCrowd <= 2, 'at most ' + r.maxCrowd + ' at once');
                 ok(r.followers1 <= 2, r.followers1 + ' followers left'); ok(r.actors1 <= 3, r.actors1 + ' actors left'); same(r.badLevel, 0, 'a searcher not at the evolution level'); same(r.notEvolved, 0, 'a searcher that was not evolved'); same(r.inWall, 0, 'a searcher in a wall');
@@ -157,5 +157,5 @@ function measure() {
         }
     }
     console.log(failures ? '\n' + failures + ' FAILED' : '\nall passed');
-    process.exit(failures ? 1 : 0);
-})();
+    failLoudExit(failures);
+})().catch(failLoudCatch);

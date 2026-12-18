@@ -42,7 +42,7 @@ function view3dFireForms(K) {
     const s = h.scale.x, q = BM.sq; if (q || BM.sx !== 1 || BM.sz !== 1) h.scale.set(s * (1 + 0.07 * q) * BM.sx, s * (1 - 0.11 * q), s * (1 + 0.07 * q) * BM.sz); }
   // a shot's direction this frame (its flight, climbing or dropping on its arc), into SD
   const SD = { x: 0, y: 0, z: 1 };
-  const isFoe = a => !!a && !a.dead && GM.isCreature(a) && !a._swallowedBy && a.team !== 'green' && !(a.health <= 0);
+  const isFoe = a => !!a && !a.dead && GM.isFoe(a) && !a._swallowedBy && a.team !== 'green' && !(a.health <= 0);
 
   // ════════ THE QUILLSTONE (id quillstone) ════════
   const VQ = { turn: 0, q: 1, fly: 0, act: 0 }, QK = ['turn', 'q', 'fly', 'act'], QR = [0, 1, 0, 0];

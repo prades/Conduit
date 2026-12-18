@@ -1,8 +1,8 @@
 // ─────────────────────────────────────────────────────────
-//  UNIT INFO — the INFO tab on every card: a follower's (or a clone type's) attacks, jobs and stats
+//  UNIT INFO — the INFO tab on every card: a follower's attacks, jobs and stats
 // ─────────────────────────────────────────────────────────
 // REPORTED: "I would like an info tab for each of the followers and their different attacks and jobs", "on each card". Every card (the Command
-// Center's roster cards, the phone roster, the Clone Bay's player cards) has an INFO button that opens this: ATTACKS, JOBS and STATS tabs.
+// Center's roster cards, the phone roster) has an INFO button that opens this: ATTACKS, JOBS and STATS tabs.
 // The numbers are the game's own constants (evolution.js, species.js, elements.js), read, not retyped, so the page cannot drift from play.
 // The Ultimates are each evolved form's own (js/elements.js FORM_ULTIMATES, since build 2026-11-09b): each works within ULT_REACH tiles of the follower. An unevolved follower has none; a form
 // without one of its own is flagged (followerUltPending): NOT DESIGNED YET.
@@ -10,12 +10,6 @@ const ROLE_INFO = {
     brawler: { label: "BRAWLER",    text: "Closes in and fights up close." },
     sniper:  { label: "MAGE",       text: "Fires from a distance." },
     camper:  { label: "TECHNICIAN", text: "Holds a post." },
-};
-const CLONE_SPECIAL = {
-    scorpion: "STINGER", spider: "WEB SHOT", mantis: "AMBUSH", moth: "DUST",
-};
-const CLONE_SPECIAL_TEXT = {
-    scorpion: "Fires its stinger tail from the rear.", spider: "Spits spinneret venom from the rear.", mantis: "Strikes with its raptorial forelegs at range.", moth: "Blows a cloud of wing-dust powder.",
 };
 const _uiSec = f => Math.round(f / 60 * 100) / 100 + " s";   // (to the hundredth, no trailing zeros: the second attacks' halved times are 2.75 s and the like since build 2026-11-10a)
 const _uiX = n => n + "×";
@@ -59,6 +53,9 @@ const MOVE_INFO = {
     "WHIRLPOOL":       () => [["REACH", WHIRL.radius + " tiles, all round it"], ["WIND-UP", _uiSec(moveWindupFrames("whirlpool"))], ["POOL", "round it, moving with it, " + _uiSec(WHIRL.life)], ["DAMAGE", _uiX(WHIRL.mult) + " power, slashing, water, every " + _uiSec(WHIRL.tick)], ["EFFECT", "A pool of water opens round it: every enemy in it that it can see is pulled in towards it (not a beetle or a boss) and bitten while it is pulled"]],
     "BOLT BARRAGE":    () => [["REACH", BARRAGE.range + " tiles, an enemy it can see"], ["WIND-UP", _uiSec(moveWindupFrames("bolt_barrage"))], ["DAMAGE", BARRAGE.count + " bolts, each its shot (" + _uiX(typeof MAGE_SHOT_MULT !== "undefined" ? MAGE_SHOT_MULT : 0.5) + " special attack), elemental, water"], ["EFFECT", "Three water bolts in a quick burst at the nearest enemy, " + _uiSec(BARRAGE.gap) + " apart"]],
     "PRESSURE JET":    () => [["REACH", PJET.range + " tiles, an enemy it can see"], ["WIND-UP", _uiSec(moveWindupFrames("pressure_jet"))], ["DAMAGE", _uiX(PJET.mult) + " power, piercing, water"], ["EFFECT", "A strong jet from its bubble hole at the nearest enemy: it is pushed back " + PJET.push + " tiles"]],
+    "FROM UNDER":      () => (typeof groundMoveRows === "function" ? groundMoveRows("from_under") : []),   // (THE GROUND LINE's, DUSTJAW: js/groundmoves.js)
+    "BOULDER":         () => (typeof groundMoveRows === "function" ? groundMoveRows("boulder") : []),      // (THE GROUND LINE's, ADOBE)
+    "TUNNEL":          () => (typeof groundMoveRows === "function" ? groundMoveRows("tunnel") : []),       // (THE GROUND LINE's, DUST FEELER)
     "BASH":            () => [["REACH", BASH_RANGE + " tiles (it steps in to ram)"], ["WIND-UP", _uiSec(moveWindupFrames("bash"))], ["DAMAGE", _uiX(BASH_MULT) + " power, crushing"], ["EFFECT", "Rams the nearest enemy: pushed " + BASH_PUSH + " tile, stunned " + _uiSec(BASH_STUN)]],
     "CAPACITOR DISCHARGE": () => [["WIND-UP", "none: you release it (its squad card's ⚡ chip, or here)"], ["CHARGES", "1 every " + _uiSec(moveWindupFrames("capacitor_discharge")) + ", up to " + CAP_MAX + ", standing still"], ["REACH", CAP_REACH + " tiles, then it chains " + CAP_HOP + " tiles at a time"], ["DAMAGE", _uiX(CAP_MULT) + " power a charge, to each of 1 + the charges enemies"]],
     "CHOMP":           () => [["REACH", MAW_RANGE + " tiles"], ["WIND-UP", _uiSec(moveWindupFrames("chomp"))], ["DAMAGE", _uiX(MAW_MULT) + " power"], ["EFFECT", "The fangs slam down: the target is frozen stiff for " + _uiSec(MAW_STUN) + " and everything within " + MAW_SLOW_R + " tiles of it is slowed"]],
@@ -75,6 +72,10 @@ const SHOT_INFO = {
     "WAVE SPLASH":     () => [["DAMAGE", _uiX(typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.water ? ELEMENT_ATTACKS.water.splash : 0.55) + " its attack, crushing (1 WILL; without WILL a quarter)"], ["SOAKED", Math.round(PRIMARY_STATUS_CHANCE * 100) + "% of hits: electric, toxic and ice hits on it ×" + SOAKED.extra + ", and a " + Math.round(SOAKED.turnChance * 100) + "% chance a turn to lose it, for " + _uiSec(SOAKED.frames)], ["EFFECT", "It throws a wave of its water over the enemy"]],
     "WATER BOLT":      () => [["DAMAGE", _uiX(MAGE_SHOT_MULT) + " special attack, projectile"], ["WIND-UP", _uiSec(MAGE_SHOT_WINDUP) + ", standing still"], ["EVERY", _uiSec(MAGE_SHOT_REST) + " after it (less with attack-speed cards)"], ["SOAKED", Math.round(PRIMARY_STATUS_CHANCE * 100) + "% of hits: electric, toxic and ice hits on it ×" + SOAKED.extra + ", and a " + Math.round(SOAKED.turnChance * 100) + "% chance a turn to lose it, for " + _uiSec(SOAKED.frames)], ["EFFECT", "It flings a ball of water at the nearest enemy: a direct hit"]],
     "WATER JET":       () => [["DAMAGE", _uiX(typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.water ? ELEMENT_ATTACKS.water.jet : 0.45) + " its attack, crushing (1 WILL; without WILL a quarter)"], ["SOAKED", Math.round(PRIMARY_STATUS_CHANCE * 100) + "% of hits: electric, toxic and ice hits on it ×" + SOAKED.extra + ", and a " + Math.round(SOAKED.turnChance * 100) + "% chance a turn to lose it, for " + _uiSec(SOAKED.frames)], ["EFFECT", "It squirts a jet of water from its bubble hole at the enemy"]],
+    // THE GROUND LINE (docs/GROUND-LINE.md §5.2, stage 2): each slows a quarter of the time (js/combat.js PRIMARY_STATUS_FX.slow). The names are place-holders
+    "BITE":            () => [["DAMAGE", _uiX(typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.ground ? ELEMENT_ATTACKS.ground.bite : 0.55) + " its attack, piercing (1 WILL; without WILL a quarter)"], ["SLOWED", Math.round(PRIMARY_STATUS_CHANCE * 100) + "% of hits: ×" + PRIMARY_STATUS_FX.slow.factor + " speed for " + _uiSec(PRIMARY_STATUS_FX.slow.frames)], ["EFFECT", "It lunges out of its ring of rubble and bites the enemy beside it"]],
+    "GRAVEL":          () => [["DAMAGE", _uiX(MAGE_SHOT_MULT) + " special attack, elemental"], ["WIND-UP", _uiSec(MAGE_SHOT_WINDUP) + ", standing still"], ["EVERY", _uiSec(MAGE_SHOT_REST) + " after it (less with attack-speed cards)"], ["SLOWED", Math.round(PRIMARY_STATUS_CHANCE * 100) + "% of hits: ×" + PRIMARY_STATUS_FX.slow.factor + " speed for " + _uiSec(PRIMARY_STATUS_FX.slow.frames)], ["EFFECT", "Its brick slides out, a tremor runs along the floor, and gravel bursts up under the nearest enemy: a direct hit. It runs under the room's walls and cover (a wall a card raises still stops it)"]],
+    "RUBBLE BLAST":    () => [["DAMAGE", _uiX(typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.ground ? ELEMENT_ATTACKS.ground.blast : 0.45) + " its attack, projectile (1 WILL; without WILL a quarter)"], ["SLOWED", Math.round(PRIMARY_STATUS_CHANCE * 100) + "% of hits: ×" + PRIMARY_STATUS_FX.slow.factor + " speed for " + _uiSec(PRIMARY_STATUS_FX.slow.frames)], ["EFFECT", "It kicks a small blast of rubble from under its mounds at the enemy"]],
     "CHAIN LIGHTNING": () => [["DAMAGE", _uiX(MAGE_SHOT_MULT) + " special attack on the first enemy"], ["WIND-UP", _uiSec(MAGE_SHOT_WINDUP) + ", standing still"], ["EVERY", _uiSec(MAGE_SHOT_REST) + " after it (less with attack-speed cards)"], ["JUMPS", "On to the nearest enemy not yet struck within " + CHAIN_HOP + " tiles, each " + Math.round(CHAIN_SHARE * 100) + "% of the one before, while one is that near"], ["EFFECT", "A close cluster carries it far; a gap breaks it"]],
 };
 // A FORM'S OWN ABILITY (THE WATER LINE's, docs/WATER-LINE.md stage 3; js/evolution.js): always on, not a chip or a card
@@ -131,9 +132,11 @@ function followerInfo(a) {
     }
     { const ab = typeof techAbilityInfo === "function" ? techAbilityInfo(a) : null; if (ab) out.attacks.push(ab); }   // a technician's ability: what it does, its numbers, when it is ready (js/techabilities.js)
     { const ab2 = typeof techAbility2Info === "function" ? techAbility2Info(a) : null; if (ab2) out.attacks.push(ab2); }   // the Thermite Burrower's second ability, FAULTLINE
-    { const wa = formAbilityInfo(a); if (wa) out.attacks.push(wa); }   // a form's own ability (THE WATER LINE's: SOAKS ATTACKERS, RAIN DANCER, SONAR PING)
+    { const wa = formAbilityInfo(a) || (typeof groundAbilityInfo === "function" ? groundAbilityInfo(a) : null); if (wa) out.attacks.push(wa); }   // (THE GROUND LINE's: ANCHORED, js/groundmoves.js)   // a form's own ability (THE WATER LINE's: SOAKS ATTACKERS, RAIN DANCER, SONAR PING)
     const u = typeof followerUltimate === "function" ? followerUltimate(a) : null;   // (its form's own Ultimate, js/elements.js; an unevolved follower has none since build 2026-11-09b)
-    if (u) out.attacks.push({ h: "ULTIMATE · " + u.name.toUpperCase(), note: (u.desc || u.name) + ". When it is fully charged, tap ULTIMATE on its squad card (or double-tap the follower).", rows: typeof a.ultimateCharge === "number" ? [["CHARGE", Math.round(Math.min(100, a.ultimateCharge)) + "%"]] : [] });
+    const gu = u && typeof groundUltRows === "function" ? groundUltRows(a) : null;   // (THE GROUND LINE's: its Ultimate's numbers, in real time and in a card battle: js/groundmoves.js)
+    if (u && typeof partyUltShown === "function" && !partyUltShown()) out.attacks.push({ h: "ULTIMATE · " + u.name.toUpperCase(), note: (u.desc || u.name) + ". In a card battle it is paid in energy: play its ULTIMATE card.", rows: gu || [] });   // (build 2026-11-17kc: no meter where an Ultimate is paid in energy, js/party.js partyUltShown)
+    else if (u) out.attacks.push({ h: "ULTIMATE · " + u.name.toUpperCase(), note: (u.desc || u.name) + ". When it is fully charged, tap ULTIMATE on its squad card (or double-tap the follower).", rows: (gu || []).concat(typeof a.ultimateCharge === "number" ? [["CHARGE", Math.round(Math.min(100, a.ultimateCharge)) + "%"]] : []) });
     else if (typeof followerUltLocked === "function" && followerUltLocked(a)) out.attacks.push({ h: "ULTIMATE · " + FORM_ULTIMATES[a.evolved].name.toUpperCase() + " · LOCKED", note: "It needs " + ENERGY.ultNeeds + " energy cards, of any element, in its ENERGY slots (the roster) to use it.", rows: [] });   // (ENERGY CARDS, js/energy.js)
     else if (typeof followerUltPending === "function" && followerUltPending(a)) out.attacks.push({ h: "ULTIMATE · NOT DESIGNED YET", note: "The " + (ev ? ev.name : "form") + " has no Ultimate of its own yet: none until it is designed.", rows: [] });   // (flagged: the owner, 2026-11-09)
     { const mk = _uiMarket(a, altIds, u); if (mk) out.attacks.push(mk); }   // THE CARD MARKET: its form's rating and its attack cards' (js/cardmarket.js)
@@ -154,36 +157,18 @@ function followerInfo(a) {
 
 // THE CARD MARKET (docs/CARD-MARKET.md, js/cardmarket.js): its form's rating and record (W-L), and each of its attack cards' (BASIC, each second attack, its ULTIMATE), as the card battles have rated them
 function _uiMarket(a, altIds, u) {
-    if (typeof marketFormKey !== "function" || !a || a.isClone) return null; const fk = marketFormKey(a); if (!fk) return null;
+    if (typeof marketFormKey !== "function" || !a) return null; const fk = marketFormKey(a); if (!fk) return null;
     const rows = [["FORM", marketLine(fk)], ["BASIC", marketLine(marketAttackKey(a, "basic", null))]];
     for (const id of altIds || []) if (typeof MOVES !== "undefined" && MOVES[id]) rows.push([MOVES[id].name, marketLine(marketAttackKey(a, "move", id))]);
     if (u) rows.push(["ULTIMATE · " + String(u.name).toUpperCase(), marketLine(marketAttackKey(a, "ult", null))]);
     return { h: "CARD MARKET · RATED " + Math.round(marketRating(fk)), note: "Its form and its attack cards, rated by the card battles: everyone starts at 1000, a win moves them up and a loss down (more against a stronger side). W-L: battles won and lost.", rows };
 }
-// A clone TYPE (a species and class), from a Clone Bay card: what the clone does, its job, its numbers and its price.
-function cloneTypeInfo(species, cls) {
-    const S = SPECIES[species], d = (typeof getClassDef === "function" ? getClassDef(S, cls) : S[cls]) || S.scout;
-    const special = d.abdomenAttack || (d.rangeDamage && d.rangeDamage > 0);
-    const out = { kind: "clone", title: species.toUpperCase() + " " + cls.toUpperCase(), sub: "CLONE · " + (typeof CLONE_COSTS !== "undefined" && CLONE_COSTS[species] ? CLONE_COSTS[species].splicesNeeded + " SPLICES · " + cloneShardCost(species, cls) + " SHARDS" : ""), color: S.color, species, cls, attacks: [], jobs: [], stats: [] };
-    const P = typeof CLONE_POWER_MULT === "number" ? CLONE_POWER_MULT : 1, H = typeof CLONE_HEALTH_MULT === "number" ? CLONE_HEALTH_MULT : 1;   // (a clone's numbers are its species' times these, at level 5: js/config.js)
-    out.attacks.push({ h: "BITE", note: "Fights up close, as its species does: it rears back (the ring over it), then bites.", rows: [["POWER", String(Math.round(d.power * P))], ["REACTS IN", d.reactionSpeed + " frames when hit"]] });
-    out.attacks.push(special ? { h: "SPECIAL · " + (CLONE_SPECIAL[species] || "SPECIAL"), note: CLONE_SPECIAL_TEXT[species] || "A ranged attack from the rear.", rows: [["DAMAGE", String(Math.round(d.rangeDamage * P))], ["EVERY", _uiSec(d.abdomenCooldown)], ["NOTE", "It will not turn when hit from behind"]] }
-                              : species === "rolypoly" ? { h: "SPECIAL · CURL", note: "Hurt under half its health, it curls into its wheel for " + _uiSec(ROLYPOLY.curl.frames) + ": it takes " + Math.round(ROLYPOLY.curl.taken * 100) + "% of every hit and neither moves nor bites; then " + _uiSec(ROLYPOLY.curl.rest) + " before it can again.", rows: [] }
-                              : { h: "SPECIAL", note: "None: a " + cls + " has no ranged attack" + (species === "ant" || species === "beetle" ? " (an " + species + " never does)." : " (the striker and tank do)."), rows: [] });
-    out.jobs.push({ h: "RIGHT NOW", note: "A clone fights beside you: it follows, and holds where it is told to.", rows: [] });
-    out.stats.push({ h: "VITALS", rows: [["HEALTH", String(Math.round(d.health * H))], ["POWER", String(Math.round(d.power * P))], ["SPEED", String(Math.round(d.moveSpeed * 1000))], ["SIZE", d.width + " × " + d.height]] });
-    if (typeof cloneCap === "function") out.stats.push({ h: "LIMITS", rows: [["CLONES AT ONCE", String(cloneCap())], ["WHO GROWS IT", typeof cloneWho === "function" && cloneWho() ? cloneWho() : "ANY CLASS"], ["COST", cloneShardCost(species, cls) + " shards and " + (CLONE_COSTS[species] ? CLONE_COSTS[species].splicesNeeded : "?") + " splices"]] });
-    return out;
-}
-// A live clone: its type's info, with its own health.
-function cloneInfo(a) { const o = cloneTypeInfo(a.speciesName, a.className || "scout"); o.unit = a; o.stats[0].rows[0] = ["HEALTH", Math.max(0, Math.round(a.health || 0)) + " / " + Math.round(a.maxHealth || 0)]; return o; }
-// a follower's birth and its hp stat (js/breeding.js): where it came from, and the hp stat it was born with (a death no longer wears it down: the owner, 2026-11-01)
 function _uiBirthRows(a) {
-    if (!a || a.isFollower !== true || a.isClone || !a.base) return [];
+    if (!a || a.isFollower !== true || !a.base) return [];
     const n = v => String(Math.round(v * 10) / 10);   // (a bred follower's base is kept to three places: the screen says one)
     return [["ORIGIN", a.bred ? "BRED · GEN " + a.bred.gen : "RECRUITED"], ["HP STAT", n(a.base.hp)]];
 }
-function unitInfo(a) { return a && a.isClone ? cloneInfo(a) : followerInfo(a); }
+function unitInfo(a) { return followerInfo(a); }
 
 // ── THE OVERLAY ──
 function unitInfoClose() { const r = document.getElementById("unitInfo"); if (r && r.parentNode) r.parentNode.removeChild(r); }
@@ -198,7 +183,7 @@ function _uiRenderSections(body, secs) {
         body.appendChild(sec);
     }
 }
-// info: from followerInfo / cloneInfo / cloneTypeInfo. `tab`: which tab to open on.
+// info: from followerInfo. `tab`: which tab to open on.
 function unitInfoShow(info, tab) {
     unitInfoClose();
     const root = _uiEl("div", "ui-over"); root.id = "unitInfo"; root.addEventListener("click", () => unitInfoClose());
@@ -216,11 +201,9 @@ function unitInfoShow(info, tab) {
     // the picture
     try {
         const g = cv.getContext("2d");
-        if (info.kind === "clone" && typeof drawCloneArt === "function") drawCloneArt(g, { key: info.species + "_" + info.cls, speciesName: info.species, className: info.cls, ready: true }, 48, 74, 1.5);
-        else if (info.unit && typeof _ccThumb === "function") { const t = _uiEl("canvas"); t.width = 72; t.height = 72; _ccThumb(t, info.unit); g.drawImage(t, 0, 0, 96, 96); }
+        if (info.unit && typeof _ccThumb === "function") { const t = _uiEl("canvas"); t.width = 72; t.height = 72; _ccThumb(t, info.unit); g.drawImage(t, 0, 0, 96, 96); }
     } catch (e) { /* a picture must never take the info down */ }
     return root;
 }
 function unitInfoOpen(unit, tab) { return unit ? unitInfoShow(unitInfo(unit), tab) : null; }
-function unitInfoOpenType(species, cls, tab) { return unitInfoShow(cloneTypeInfo(species, cls), tab); }
 window.addEventListener("keydown", e => { if (e && e.key === "Escape") unitInfoClose(); });

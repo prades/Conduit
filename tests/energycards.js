@@ -4,7 +4,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
-process.on('unhandledRejection', () => {});
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -51,10 +51,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.none = st(); energyAdd('fire', 3); energyAdd('ice', 1);
             energyPut(f, 0, 'ice'); o.hybrid = st(); energyPut(f, 1, 'fire'); o.one = st(); energyPut(f, 2, 'fire'); o.two = st(); energyPut(f, 0, 'fire'); o.three = st(); o.roles3 = [0, 1, 2].map(i => energySlotRole(f, i)).join('|'); energyPut(f, 0, 'ice');
             const so = __mk('brawler', 'electric'); so.evolved = 'staticorb'; energyEvolved(so); const sd = evolvedDef(so), sm = evoMoveIds(sd); energyAdd('electric', 3); const sx = () => sm.map(id => evoMoveAllowed(so, sd, id)).join(); o.extra = [sx()]; energyPut(so, 0, 'electric'); o.extra.push(sx()); o.extraRole1 = energySlotRole(so, 0); energyPut(so, 1, 'electric'); o.extra.push(sx()); o.extraRole2 = energySlotRole(so, 1); o.extraMoves = sm.length;
-            o.altSet = followerAltSet(f, mv); o.pw = [energyPower(f)]; energyPut(f, 1, null); o.altOne = f.alt || null; o.pw.push(energyPower(f)); energyPut(f, 2, null); o.altIce = f.alt || null; o.pw.push(energyPower(f)); energyPut(f, 0, null); o.altAfter = f.alt || null; o.pwEgg = energyPower({ isFollower: true, element: 'fire', energy: ['fire'] }); o.pwClone = energyPower({ isFollower: true, isClone: true, evolved: 'maw', element: 'ice' }); o.roles = [0, 1, 2].map(i => energySlotRole(f, i)); return o; })()`);
+            o.altSet = followerAltSet(f, mv); o.pw = [energyPower(f)]; energyPut(f, 1, null); o.altOne = f.alt || null; o.pw.push(energyPower(f)); energyPut(f, 2, null); o.altIce = f.alt || null; o.pw.push(energyPower(f)); energyPut(f, 0, null); o.altAfter = f.alt || null; o.pwEgg = energyPower({ isFollower: true, element: 'fire', energy: ['fire'] }); o.roles = [0, 1, 2].map(i => energySlotRole(f, i)); return o; })()`);
         same(r.none, 'false/false/' + 'true/', 'no card (second attack / Ultimate / Ultimate locked / hybrids)');
         same(r.hybrid, 'true/false/true/ice', 'an ICE card on a FIRE form: its second attack (any card counts since build 2026-11-13y)'); same(r.one, 'true/false/true/ice', 'an ICE and a FIRE card: two cards, no Ultimate yet'); same(r.two, 'true/true/false/ice', 'an ICE and two FIRE cards: three cards, its Ultimate'); same(r.three, 'true/true/false/', 'three FIRE cards: its Ultimate'); same(r.roles3, 'UNLOCKS ITS SECOND ATTACK · MORE FIRE POWER|ONE MORE FOR ITS ULTIMATE · MORE FIRE POWER|UNLOCKS ITS ULTIMATE · MORE FIRE POWER', 'what each card is for (a form with no extra attack)');
-        same(r.pw.join(), '1.25,1,0.25', 'its FIRE power with an ICE card and two, one and no FIRE cards (ENERGY.power: 0.25, 1, 1.25, 1.5)'); same(J('ENERGY.power.join()'), '0.25,1,1.25,1.5', 'the steps'); same(r.pwEgg, 1, 'an unevolved follower\'s power'); same(r.pwClone, 1, 'a clone\'s power'); ok(r.altIce, 'its ICE card alone did not keep its second attack open');
+        same(r.pw.join(), '1.25,1,0.25', 'its FIRE power with an ICE card and two, one and no FIRE cards (ENERGY.power: 0.25, 1, 1.25, 1.5)'); same(J('ENERGY.power.join()'), '0.25,1,1.25,1.5', 'the steps'); same(r.pwEgg, 1, 'an unevolved follower\'s power');; ok(r.altIce, 'its ICE card alone did not keep its second attack open');
         same(r.extraMoves, 2, 'the Static Orb\'s moves'); same(r.extra.join(' / '), 'false,false / true,false / true,true', 'a form with an extra attack: none, its second attack with 1 card, its extra attack with 2'); same(r.extraRole1, 'UNLOCKS ITS SECOND ATTACK · MORE ELECTRIC POWER', 'its first card'); same(r.extraRole2, 'UNLOCKS ITS EXTRA ATTACK · MORE ELECTRIC POWER', 'its second card');
         same(r.altSet, true, 'its second attack could not be chosen'); same(r.altOne, r.altOne && String(r.altOne), 'one FIRE card left: its second attack kept'); ok(r.altOne, 'one FIRE card left, yet it left its second attack'); same(r.altAfter, null, 'its last card taken out left it on a locked second attack');
     });
@@ -115,13 +115,13 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             unlockedElements = new Set(elementsFound()); __clear(); const f = __mk('brawler', ENERGY_NONE); rebuildFollowerTable(); rebuildFollowerTable(); o.drew = drew; o.owned1 = elementsOwned().includes('none'); o.bucket = followerByElement.none.filter(x => x === f).length; return o; })()`);
         same(r.found, false, 'NO ELEMENT found'); same(r.owned0, false, 'in the filter with none of yours'); same(r.drew, 0, 'NO ELEMENT drawn'); same(r.owned1, true, 'in the filter with one of yours'); same(r.bucket, 1, 'its entries in the table');
     });
-    check('its hit is plain, ×1 against everything: its elemental part meets no race\'s Elemental row, no triangle and puts up no word (a FIRE follower\'s does)', () => {
+    check('its hit is plain, ×1 against everything: its elemental part meets no row\'s Elemental (a robot\'s STATIC ORB\'s, a drone weak to it; a race\'s till the creatures went, 2026-12-11), no triangle and puts up no word (a FIRE follower\'s does)', () => {
         const r = J(`(function(){ __clear(); const n = __mk('brawler', ENERGY_NONE), f = __mk('brawler', 'fire'); f.stats = n.stats; f.personality = n.personality; f.role = n.role;
-            const row = DMG_RACE.ant, keep = row.resist.slice(), tg = { speciesName: 'ant', element: 'flux', x: 0, y: 0 }, hit = (s, el) => dmgApply(tg, 10, s, el, DMG_HIT_MAIN);
+            const row = DMG_SUBCLASS[EQUIP_FORM_SUBCLASS.staticorb], keep = row.weak.slice(), tg = { isFollower: true, team: 'red', evolved: 'staticorb', element: 'flux', x: 0, y: 0 }, hit = (s, el) => dmgApply(tg, 10, s, el, DMG_HIT_MAIN);
             floatingTexts.length = 0; const n1 = hit(n, 'none'), f1 = hit(f, 'fire'); tg._dmgWordAt = undefined; const words = floatingTexts.map(t => t.text);
-            row.resist = row.resist.filter(x => x !== 'elemental'); const n2 = hit(n, 'none'), f2 = hit(f, 'fire'); row.resist = keep;
+            row.weak = row.weak.filter(x => x !== 'elemental'); const n2 = hit(n, 'none'), f2 = hit(f, 'fire'); row.weak = keep;
             return { same: Math.abs(n1 - n2) < 1e-9, fireMoved: Math.abs(f1 - f2) > 1e-9, words: words.join(','), noneWord: words.some(w => /NO ELEMENT|NONE/.test(w)) }; })()`);
-        same(r.same, true, 'the race\'s Elemental row changed its hit'); same(r.fireMoved, true, 'a FIRE hit\'s elemental part met the row'); same(r.noneWord, false, 'a word for no element (' + r.words + ')');
+        same(r.same, true, 'the row\'s Elemental changed its hit'); same(r.fireMoved, true, 'a FIRE hit\'s elemental part met the row'); same(r.noneWord, false, 'a word for no element (' + r.words + ')');
     });
 
     group('WHAT THE ROSTER SAYS (js/cardsui.js energyRow: one row of chips and a line)');
@@ -208,7 +208,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.info.join('|'), 'At level 8 or above, EVOLVE it from the roster or its squad  READY', 'the INFO page (its first 60 letters, and that it is ready)');
         same(r.evolved.join('|'), 'cc-en-k:ENERGY|cc-en-n:ITS ATTACKS COST ENERGY FROM YOUR HAND · YOU HOLD 12', 'an evolved one\'s row (2 and the 10 NEUTRAL a game starts with, §9.31)'); same(r.power, false, 'ELEMENTAL POWER on the INFO page');
         ok(r.dex && /^energy: Your stock/.test(r.dex.find(x => /^energy/.test(x)) || '') && /for an energy card you give up/.test(r.dex.find(x => /^evolution/.test(x)) || ''), 'the Infodex: ' + JSON.stringify(r.dex));
-        ok(/AT LV " \+ ENERGY\.evolveLevel \+ ", GIVE UP AN ENERGY CARD TO EVOLVE IT/.test(rd('js/clone.js')), 'the recruit\'s words');
+        ok(/AT LV " \+ ENERGY\.evolveLevel \+ ", GIVE UP AN ENERGY CARD TO EVOLVE IT/.test(rd('js/recruit.js')), 'the recruit\'s words');
     });
     check('OLD SAVES (docs/DEALT-CARDS.md §6.4.49): a follower rebuilt from a record with cards in its slots gives them back to the stock (after the stock itself is put back: the followers come first, js/facilityplay.js); an evolved one keeps its element, an unevolved one has none; a save written under the rule has no slots', () => {
         const r = J(`(function(){ ENERGY.sacrifice = true; __clear(); const o = {};
@@ -228,6 +228,16 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(JSON.stringify([r.add, r.put, r.slot, r.saved, r.name]), '[true,true,"water",{"water":1},"WATER ENERGY"]', 'held, slotted, saved, named');
         same(JSON.stringify([r.glyph, r.world, r.dealt, r.found]), '[true,true,false,false]', 'its glyph and world; not dealt, not found');
         ok(fs.existsSync(path.join(ROOT, 'img/cards/energy_water.png')), 'its gem (design/cards/energy/bake.js)');
+    });
+
+    group('GROUND (docs/GROUND-LINE.md §5.8, its stage 4; the owner, 2026-12-12: "GROUND: clod of cracked dirt", "GROUND: quick drafts")');
+    check('a GROUND card exists: held, slotted, saved and drawn with its glyph, gem and world; never dealt in a pack (GROUND stays unfound till its stage 5)', () => {
+        const r = J(`(function(){ __clear(); const e = __mk('brawler', 'ground'); e.evolved = 'dustjaw'; energyEvolved(e); const add = energyAdd('ground', 2), put = energyPut(e, 0, 'ground');
+            const card = energyCardOf('ground'); let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, dealt = {}; for (let i = 0; i < 3000; i++) for (const x of energyPackRoll(rnd, 2)) dealt[x] = 1;
+            return { add, put, slot: energySlots(e)[0], saved: energySaveCollect(), name: card && card.name, glyph: !!ENERGY_GLYPHS.ground, world: !!ENERGY_WORLD.ground, dealt: !!dealt.ground, found: elementsFound().includes('ground') }; })()`);
+        same(JSON.stringify([r.add, r.put, r.slot, r.saved, r.name]), '[true,true,"ground",{"ground":1},"GROUND ENERGY"]', 'held, slotted, saved, named');
+        same(JSON.stringify([r.glyph, r.world, r.dealt, r.found]), '[true,true,false,false]', 'its glyph and world; not dealt, not found');
+        ok(fs.existsSync(path.join(ROOT, 'img/cards/energy_ground.png')), 'its gem, the clod (design/cards/energy/bake.js)');
     });
 
     group('NEUTRAL ENERGY (the owner, 2026-12-07: "a neutral energy card", "10 at the start", "super hyper rare. You never get another one", "a 3-D hexagon"; docs/INSTINCT-BATTLES.md §9.31)');
@@ -258,5 +268,5 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');
-    process.exit(failures ? 1 : 0);
-})();
+    failLoudExit(failures);
+})().catch(failLoudCatch);

@@ -1,5 +1,6 @@
 # Technicians as support: no damage, utility (a draft)
 
+- **Superseded in part** (the owner, 2026-12-11, `TECHNICIAN-SECONDARIES.md`): a Technician's basic hit **keeps its damage** ("Keeps its damage"), so rule 2 below is superseded; the support lives in its **Secondary** instead, one for each of the eight. Rule 1 and the ideas below stay an unvetted draft.
 - **Status:** **Draft, the agent's, for the owner to vet** (2026-12-06). Nothing here is built; every name and number is provisional.
 - **The ask** (the owner, 2026-12-06): "I want to make it to where technicians, they don't get the modify cards. And that their primary attacks don't do damage, but they grant utility in some way. Like for instance, they slow enemies down, or they poison enemies, or they can maybe speed up our team. Draft me some ideas along these lines, and keep in mind like energy and everything too, because maybe they could also amplify energy or some other thing."
 - **Today** (build `2026-11-17id`): a Technician's primary is a damaging basic hit; MODIFY cards (attack cards: `js/decks.js` `tacticType` "modify") stack on any of its attacks; its Secondary and Ultimate do damage as everyone's.

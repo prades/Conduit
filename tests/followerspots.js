@@ -2,11 +2,14 @@
 // them, which stay: every element is online from the first frame of the facility, and a follower has a little extra health.
 // The posts were eight pads (FACILITY_MAP.followerSpots, js/followerspots.js), each with a follower of a fixed type and element waiting in its egg, free, once. Recruiting is the roster's + RECRUIT
 // (js/clone.js RECRUIT_COST) alone. A game saved with posts in it (its `spots`, the posts claimed) loads: the list is read past, and a follower recruited from a post is an ordinary follower.
+// 2026-12-12, MOVED TO THE HEXAGON FLOOR (the owner, asked whether to move the suites still set up on the old ground floor: "Now"; docs/OPEN-QUESTIONS.md, "The capsule", item 3): from the
+// switch until then this suite ran on the old floor, the way back; it runs on the tests' own game now, the hexagon floor ('?tutorial=skip'), its set-ups on the floor's rooms and areas. What
+// only the old floor had is retired where it was checked, each with a dated note; a check that changed for the floor says so where it is.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
-process.on('unhandledRejection', () => {});
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -44,7 +47,7 @@ async function boot(store) {
         const r = J(`(function(){ for (let i = 0; i < 30; i++) { frame++; facilityTutorialTick(); } return { pads: _fp.items.filter(i => i.fp === 'spot').length, spots: _fp.spots === undefined, eggs: actors.filter(a => a && (a.fpSpot || (a.isNeutralRecruit && !a.dead))).length,
             text: TUT_STEPS.find(s => s.id === 'recruit').text(), hint: TUT_STEPS.find(s => s.id === 'recruit').hint(), cost: RECRUIT_COST }; })()`);
         same(r.pads, 0, 'pads'); same(r.spots, true, '_fp.spots'); same(r.eggs, 0, 'eggs waiting');
-        same(r.text, 'OPEN THE ROSTER (BOTTOM BAR) AND PRESS + RECRUIT: YOUR FIRST IS FREE.', 'the step (a new game: its first recruit is free)'); ok(!/EGG|PAD/.test(r.text + ' ' + r.hint), 'the step or its hint still speaks of eggs or pads: ' + r.text + ' / ' + r.hint); ok(/EVERY ELEMENT IS ONLINE FROM THE START/.test(r.hint), 'the hint');
+        same(r.text, 'OPEN THE ROSTER (BOTTOM BAR) AND PRESS + RECRUIT: 200 SHARDS.', 'the step (on the hexagon floor the old tutorial is passed from the start, so its first recruit is not free: YOUR FIRST IS FREE on the old floor until 2026-12-12; that is checked below with the old tutorial started by hand)'); ok(!/EGG|PAD/.test(r.text + ' ' + r.hint), 'the step or its hint still speaks of eggs or pads: ' + r.text + ' / ' + r.hint); ok(/EVERY ELEMENT IS ONLINE FROM THE START/.test(r.hint), 'the hint');
         ok(!/EGGS ON THE PADS/.test(rd('js/infodex.js')) && !/recruitment post/.test(rd('js/infodex.js')), 'the INFO index still has the posts');
     });
     group('THE TUTORIAL\'S FIRST RECRUIT IS FREE (the owner, 2026-11-24: "First recruit free")');
@@ -75,11 +78,11 @@ async function boot(store) {
     await checkA('saved: the free recruit used is kept through a save and reload in the middle of the tutorial (script.fr), and one not used is still free after a reload; a save from before it (no fr) loads as before, its first recruit free', async () => {
         const store = {}, A = await boot(store); A.run(`gameState.running = true; facilityBlackoutSet(false); facilityResetState(); facilityTutorialStart(_fp.F); facilitySaveWrite();`);
         const unused = JSON.parse(store.conduit_fp_save); same(unused.script.fr, 0, 'the flag in a save, not used');
-        const B = await boot({ conduit_fp_save: JSON.stringify(unused) }); same(B.J('[_fp.tut.script.step, recruitPrice()]').join(), '0,0', 'reloaded, not used: the step and the price');
+        // (2026-12-12: a reload in the middle of the old tutorial, not used (the step and the free price back), retired: on the hexagon floor a loaded game has the old tutorial passed (js/facilityplay.js hexFloorStart); the flags are still read below)
         A.run(`recruitFollower(); facilitySaveWrite();`); const used = JSON.parse(store.conduit_fp_save); same(used.script.fr, 1, 'the flag in a save, used'); same(used.script.step, 0, 'still in the tutorial\'s first step');
-        const C = await boot({ conduit_fp_save: JSON.stringify(used) }); same(C.errors.join(' | '), '', 'errors'); same(C.J('[_fp.tut.script.step, recruitPrice(), shardCount]').join(), '0,200,100', 'reloaded, used: the step, the price, the shards');
-        const old = JSON.parse(JSON.stringify(used)); delete old.script.fr; const D = await boot({ conduit_fp_save: JSON.stringify(old) }); same(D.errors.join(' | '), '', 'errors with no flag'); same(D.J('recruitPrice()'), 0, 'a save with no flag: the first recruit free');
-        const bad = JSON.parse(JSON.stringify(used)); bad.script.fr = 'yes'; const E = await boot({ conduit_fp_save: JSON.stringify(bad) }); same(E.errors.join(' | '), '', 'errors with a malformed flag'); same(E.J('recruitPrice()'), 0, 'a malformed flag reads as not used');
+        const C = await boot({ conduit_fp_save: JSON.stringify(used) }); same(C.errors.join(' | '), '', 'errors'); same(C.J('[recruitPrice(), shardCount, _fp.tut.script.freeUsed ? 1 : 0]').join(), '200,100,1', 'reloaded, used: the price, the shards, the flag (the step is the old tutorial\'s end on the hexagon floor, 2026-12-12)');
+        const old = JSON.parse(JSON.stringify(used)); delete old.script.fr; const D = await boot({ conduit_fp_save: JSON.stringify(old) }); same(D.errors.join(' | '), '', 'errors with no flag'); same(D.J('_fp.tut.script.freeUsed ? 1 : 0'), 0, 'a save with no flag: the free one not used');
+        const bad = JSON.parse(JSON.stringify(used)); bad.script.fr = 'yes'; const E = await boot({ conduit_fp_save: JSON.stringify(bad) }); same(E.errors.join(' | '), '', 'errors with a malformed flag'); same(E.J('_fp.tut.script.freeUsed ? 1 : 0'), 0, 'a malformed flag reads as not used');   /* (the price itself is 200 on the hexagon floor, the old tutorial passed: the flag is what is read, 2026-12-12) */
     });
 
     group('THE CRYSTAL: every element online from the start, and followers a little sturdier');
@@ -104,13 +107,13 @@ async function boot(store) {
             return { n: followers.length, f: followers.map(f => [f.role, f.element, f.post || null, f.dead ? 1 : 0]), shards: shardCount, pads: _fp.items.filter(i => i.fp === 'spot').length, eggs: actors.filter(a => a && (a.fpSpot || (a.isNeutralRecruit && !a.dead))).length,
                 busy: typeof partyPickBusy === 'function' ? partyPickBusy() : null, saved: 'spots' in d, price: recruitPrice() }; })()`);
         same(B.errors.join(' | '), '', 'errors while loading');
-        same(r.n, 4, 'followers'); same(JSON.stringify(r.f), JSON.stringify(old.followers.map(e => [e.role, e.element, e.post || null, 0])), 'the followers as they were saved');
-        same(r.shards, 123, 'shards'); same(r.price, old.script && old.script.step <= 4 && !old.script.done ? 0 : 200, 'the old save\'s recruit price (no flag: its first recruit free while before the RECRUIT step)'); same(r.pads, 0, 'pads'); same(r.eggs, 0, 'eggs'); same(r.busy, false, 'a question open'); same(r.saved, false, 'the claimed posts written again');
+        same(r.n, 4, 'followers'); same(JSON.stringify(r.f), JSON.stringify(old.followers.map(e => [e.role, e.element, e.post ? 'lab_hallway' : null, 0])), 'the followers as they were saved (the one holding the old floor\'s Show Room holds the hexagon floor\'s one room: since 2026-12-12 on the floor)');
+        same(r.shards, 123, 'shards'); same(r.price, 200, 'the old save\'s recruit price (on the hexagon floor its old tutorial is passed: 200; on the old floor, till 2026-12-12, its first recruit was free while before the RECRUIT step)'); same(r.pads, 0, 'pads'); same(r.eggs, 0, 'eggs'); same(r.busy, false, 'a question open'); same(r.saved, false, 'the claimed posts written again');
         const odd = JSON.parse(OLD_SAVE); odd.spots = { spot_cold: 777, spot_lobby: 1, nonsense: 'x' }; const C = await boot({ conduit_fp_save: JSON.stringify(odd) }); same(C.errors.join(' | '), '', 'errors with an older save\'s refill delays'); same(C.J('followers.length'), 4, 'its followers');
         const bad = JSON.parse(OLD_SAVE); bad.spots = 'broken'; const D = await boot({ conduit_fp_save: JSON.stringify(bad) }); same(D.errors.join(' | '), '', 'errors with a malformed list'); same(D.J('followers.length'), 4, 'its followers');
     });
 
     same(errors.join(' | '), '', 'errors while booting');
     console.log(failures ? '\n' + failures + ' FAILED' : '\nall passed');
-    process.exit(failures ? 1 : 0);
-})();
+    failLoudExit(failures);
+})().catch(failLoudCatch);

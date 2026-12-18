@@ -31,11 +31,11 @@ function hexFloorApply(M, H) {
     if (M.props.some(p => p.id === "hx_pay_kiosk_1") && !M.stations.some(s => s.id === "st_card_shop")) M.stations.push({ id: "st_card_shop", room: "lab_hallway", prop: "hx_pay_kiosk_1", kind: "card_shop" });
     // (and what named what went: a station of a prop that is gone, a doorway whose other end is gone, a connection of an opening, a portal or a ramp that is gone)
     const props = new Set(M.props.map(p => p.id)), ports = new Set(M.portals.map(p => p.id));
-    M.stations = M.stations.filter(s => !s.prop || props.has(s.prop));
+    M.stations = M.stations.filter(s => (!s.prop || props.has(s.prop)) && s.kind !== "junction");   /* (THE MAIN POWER JUNCTION is decoration for now: the floor is powered from the start, the switch of 2026-12-12; its prop stays, lit) */
     M.portals = M.portals.filter(p => ports.has(p.to));
     const ops = new Set(M.openings.map(o => o.id)), ramps = new Set(M.ramps.map(r => r.id)); ports.clear(); for (const p of M.portals) ports.add(p.id);
     M.connections = M.connections.filter(c => (!c.opening || ops.has(c.opening)) && (!c.portal || ports.has(c.portal)) && (!c.ramp || ramps.has(c.ramp)));
-    // (a part of the map of its own whose every way in is gone, the electrical domain's, whose door was in today's Server Room: left out too, for now, with all it holds)
+    // (a part of the map of its own whose every way in is gone: left out too, with all it holds)
     const group = new Map(); for (const i of M.interiors) { const k = String(i.offset); if (!group.has(k)) group.set(k, []); group.get(k).push(i.id); }
     const cut = new Set(); for (const ids of group.values()) if (!M.portals.some(p => ids.includes(p.room))) for (const id of ids) cut.add(id);
     if (cut.size) { M.rooms = M.rooms.filter(r => !cut.has(r.id)); M.interiors = M.interiors.filter(i => !cut.has(i.id));
@@ -91,6 +91,14 @@ function undergroundApply(M) {
         const L = TEST_CHAMBER_MAP; M.rooms.push(L.room); M.interiors.push(L.interior);
         for (const k of ["portals", "connections", "props", "pickups", "floors", "decor"]) for (const e of L[k]) M[k].push(e);
         M._testChamber = true;
+    }
+
+    // THE BATTLE STAGE (js/facilitymap.js BATTLE_STAGE_MAP; js/battlestage.js is the stage): put in the map with the hexagon floor (every address since 2026-12-12), before anything below carries it
+    // to its own part of the map. The old floor (?hexfloor=off, the capsule's) keeps its battles on the map, as it was.
+    if (typeof BATTLE_STAGE_MAP !== "undefined" && M._hexFloor && M._hexFloor.size) {
+        const L = BATTLE_STAGE_MAP; M.rooms.push(Object.assign({}, L.room, { polygon: L.room.polygon.map(q => q.slice()) })); M.interiors.push(Object.assign({}, L.interior));
+        for (const k of ["portals", "connections", "props", "pickups", "floors", "decor"]) for (const e of L[k]) M[k].push(Object.assign({}, e, e.at ? { at: e.at.slice() } : {}));
+        M._battleStage = true;
     }
 
     // how far each room slides, in tiles: [x, y]. The hallway, the Lounge (the old lab's room) and the passage hold their ground (the hub); the others move away from them. The Experiment Lab (build 2026-11-13a),
@@ -199,7 +207,7 @@ function undergroundApply(M) {
         if (D.via) { const room = M.rooms.find(r => r.id === D.via); if (!tunnel(room, D.a, D.b, D.s)) M._growErrors = (M._growErrors || []).concat("no edge of " + D.via + " for " + o.id); }
     }
 
-    // a door or a flight of steps BETWEEN two rooms of one interior (the same offset: the electrical domain's, docs/DOMAINS.md) is carried with them, as their outlines are
+    // a door or a flight of steps BETWEEN two rooms of one interior (the same offset: the subway's) is carried with them, as their outlines are
     const oneInterior = ids => !!(ids && ids.length > 1 && ids.every(id => INTERIOR[id] && INTERIOR[id][0] === INTERIOR[ids[0]][0] && INTERIOR[id][1] === INTERIOR[ids[0]][1]));
     for (const o of M.openings) if (!DOORS[o.id] && oneInterior(o.rooms)) { const t = INTERIOR[o.rooms[0]]; o.a = mv(o.a, t); o.b = mv(o.b, t); }
     for (const r of M.ramps) if (r.zone && oneInterior(r.rooms)) { const t = INTERIOR[r.rooms[0]], z = r.zone, k = z.axis === "x" ? 0 : 1; r.zone = Object.assign({}, z, { rect: [z.rect[0] + t[0] * G, z.rect[1] + t[1] * G, z.rect[2] + t[0] * G, z.rect[3] + t[1] * G], c0: z.c0 + t[k] * G, c1: z.c1 + t[k] * G, ...(z.round ? { round: Object.assign({}, z.round, { c: [z.round.c[0] + t[0] * G, z.round.c[1] + t[1] * G] }) } : {}) }); }
@@ -208,6 +216,7 @@ function undergroundApply(M) {
     for (const r of M.ramps) {
         if (r.id === "r_arena_steps") r.zone = { rect: [360, 715, 450, 855], axis: "y", c0: 725, c1: 825, steps: 5 };
         else if (r.id === "r_deck_door_steps") r.zone = HEXR.size ? { rect: [80, 660, 270, 855], axis: "y", c0: 660, c1: 780, steps: 6, square: { cx: 210, hw: 0.5 }, poly: [[60, 640], [198, 640], [267, 761], [267, 860], [60, 860]] }   /* (a quarter of a stepped pyramid, its top at the deck's door: six treads a tile deep, each wrapping round the one above, west into area 7 and north to the triangle's point; its outline only keeps it west of the wall by the pool) */   /* (its pool side three quarters of a tile short of the pool's edge: no square tread reaches over it; the stairs' wall stands on that strip) */   /* (THE HEXAGON GROUND FLOOR: the stairs fill the triangle between area 7 and the Main Hallway's tip, from its point down to the deck's door: the owner, 2026-11-29, "that triangle cutout ... that was supposed to be where the stairs are"; then "there's gonna be a triangular looking staircase": the whole triangle, by its outline) */ : { rect: [215, 715, 285, 855], axis: "y", c0: 725, c1: 825, steps: 5 };
+        else if (r.id === "r_arena_bowl") { const t = sh("arena"), z = r.zone, m4 = q => [q[0] + t[0] * G, q[1] + t[1] * G, q[2] + t[0] * G, q[3] + t[1] * G]; r.zone = Object.assign({}, z, { rect: m4(z.rect), c0: z.c0 + t[0] * G, c1: z.c1 + t[0] * G, bowl: Object.assign({}, z.bowl, z.bowl.c ? { c: [z.bowl.c[0] + t[0] * G, z.bowl.c[1] + t[1] * G] } : { rect: m4(z.bowl.rect) }) }); }   // (THE ARENA'S BOWL moves with the arena; round since 2026-12-18, its middle `c`)
         else if (r.id === "r_teleport_stairs") { r.centre = mv(r.centre, [0, 1]); r.zone = Object.assign({}, r.zone, { rect: [870, 620, 945, 760] }); }
     }
 })();

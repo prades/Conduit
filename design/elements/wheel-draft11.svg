@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1080" viewBox="0 0 1000 1080" font-family="Helvetica,Arial,sans-serif"><rect width="100%" height="100%" fill="#0e1420"/><defs>
+<marker id="w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#e8eef8"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#ffcc44"/></marker></defs>
+<text x="500" y="40" fill="#fff" font-size="30" font-weight="bold" text-anchor="middle">THE TWO RINGS (draft 11)</text>
+<text x="500" y="70" fill="#aab6c8" font-size="17" text-anchor="middle">Arrow = beats (×1.75 damage; ×0.7 the other way) · dashed circle = not in the game yet</text>
+<circle cx="500" cy="520" r="190" fill="none" stroke="#1c2638" stroke-width="20"/><circle cx="500" cy="520" r="380" fill="none" stroke="#1c2638" stroke-width="20"/>
+<path d="M562.8,340.7 A190,190 0 0 1 601.0,359.1" fill="none" stroke="#e8eef8" stroke-width="4" marker-end="url(#w)"/>
+<path d="M679.4,457.3 A190,190 0 0 1 688.8,498.7" fill="none" stroke="#e8eef8" stroke-width="4" marker-end="url(#w)"/>
+<path d="M660.9,621.1 A190,190 0 0 1 634.4,654.3" fill="none" stroke="#e8eef8" stroke-width="4" marker-end="url(#w)"/>
+<path d="M521.2,708.8 A190,190 0 0 1 478.8,708.8" fill="none" stroke="#e8eef8" stroke-width="4" marker-end="url(#w)"/>
+<path d="M365.6,654.3 A190,190 0 0 1 339.1,621.1" fill="none" stroke="#e8eef8" stroke-width="4" marker-end="url(#w)"/>
+<path d="M311.2,498.7 A190,190 0 0 1 320.6,457.3" fill="none" stroke="#e8eef8" stroke-width="4" marker-end="url(#w)"/>
+<path d="M399.0,359.1 A190,190 0 0 1 437.2,340.7" fill="none" stroke="#e8eef8" stroke-width="4" marker-end="url(#w)"/>
+<path d="M563.7,145.4 A380,380 0 1 1 167.4,336.2" fill="none" stroke="#e8eef8" stroke-width="4" marker-end="url(#w)"/>
+<path d="M167.4,336.2 A380,380 0 1 0 280.1,829.9" fill="none" stroke="#e8eef8" stroke-width="4" marker-end="url(#w)"/>
+<path d="M394.8,885.2 A380,380 0 0 0 851.1,665.5" fill="none" stroke="#e8eef8" stroke-width="4" marker-end="url(#w)"/>
+<path d="M832.6,336.2 A380,380 0 0 1 879.4,541.3" fill="none" stroke="#e8eef8" stroke-width="4" marker-end="url(#w)"/>
+<line x1="500.0" y1="202.0" x2="500.0" y2="272.0" stroke="#ffcc44" stroke-width="4" marker-end="url(#g)"/>
+<line x1="810.0" y1="590.8" x2="741.8" y2="575.2" stroke="#ffcc44" stroke-width="4" marker-end="url(#g)"/>
+<line x1="362.0" y1="806.5" x2="392.4" y2="743.4" stroke="#ffcc44" stroke-width="4" marker-end="url(#g)"/>
+<line x1="303.0" y1="362.9" x2="248.3" y2="319.2" stroke="#ffcc44" stroke-width="4" marker-end="url(#g)"/>
+<line x1="748.6" y1="321.7" x2="693.9" y2="365.4" stroke="#ffcc44" stroke-width="4" marker-end="url(#g)"/>
+<circle cx="500.0" cy="330.0" r="52" fill="#ffe14a" stroke="#fff" stroke-width="3"/>
+<text x="500.0" y="337.0" font-size="16" font-weight="bold" text-anchor="middle" fill="#111">ELECTRIC</text>
+<circle cx="648.5" cy="401.5" r="52" fill="#3fa9f5" stroke="#fff" stroke-width="3"/>
+<text x="648.5" y="408.5" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">WATER</text>
+<circle cx="685.2" cy="562.3" r="52" fill="#ff6a2b" stroke="#fff" stroke-width="3"/>
+<text x="685.2" y="569.3" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">FIRE</text>
+<circle cx="582.4" cy="691.2" r="52" fill="#9fe8ff" stroke="#fff" stroke-width="3"/>
+<text x="582.4" y="698.2" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">ICE</text>
+<circle cx="417.6" cy="691.2" r="52" fill="#c77dff" stroke="#fff" stroke-width="3"/>
+<text x="417.6" y="698.2" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">FLUX</text>
+<circle cx="314.8" cy="562.3" r="52" fill="#8bdc3a" stroke="#fff" stroke-width="3"/>
+<text x="314.8" y="569.3" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">TOXIC</text>
+<circle cx="351.5" cy="401.5" r="52" fill="#c9a46b" stroke="#fff" stroke-width="3"/>
+<text x="351.5" y="408.5" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">CORE</text>
+<circle cx="500.0" cy="140.0" r="52" fill="#a87a46" stroke="#fff" stroke-width="3" stroke-dasharray="8 6"/>
+<text x="500.0" y="147.0" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">GROUND</text>
+<circle cx="797.1" cy="283.1" r="52" fill="#ff7fbf" stroke="#fff" stroke-width="3"/>
+<text x="797.1" y="290.1" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">BLOOM</text>
+<circle cx="870.5" cy="604.6" r="52" fill="#9c8266" stroke="#fff" stroke-width="3" stroke-dasharray="8 6"/>
+<text x="870.5" y="611.6" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">ROCK</text>
+<circle cx="335.1" cy="862.4" r="52" fill="#fff3a8" stroke="#fff" stroke-width="3" stroke-dasharray="8 6"/>
+<text x="335.1" y="869.4" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">LIGHT</text>
+<circle cx="202.9" cy="283.1" r="52" fill="#b8c2cc" stroke="#fff" stroke-width="3" stroke-dasharray="8 6"/>
+<text x="202.9" y="290.1" font-size="20" font-weight="bold" text-anchor="middle" fill="#111">METAL</text>
+<text x="500" y="512" fill="#8fa0bb" font-size="17" text-anchor="middle">INNER: the starting elements</text><text x="500" y="536" fill="#8fa0bb" font-size="17" text-anchor="middle">OUTER: the converted and new ones</text>
+<text x="500" y="975" fill="#e8eef8" font-size="18" text-anchor="middle">White: each beats the next along its ring</text>
+<text x="500" y="1003" fill="#ffcc44" font-size="18" text-anchor="middle">Gold: across the rings · BLOOM beats WATER and ROCK</text>
+<text x="500" y="1031" fill="#ff9fd6" font-size="18" text-anchor="middle">Open: nothing beats BLOOM yet</text></svg>

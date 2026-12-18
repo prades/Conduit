@@ -11,6 +11,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', e => { console.log('UNHANDLED', e && e.stack || e); process.exit(1); });
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -22,19 +23,19 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 (async () => {
     const sb = makeBrowserSandbox({}); sb.location.search = '?instinct&oldsewers';   /* (and the old Sewers, for their acid flask: gone from the game since 2026-12-07, THE UNDERGROUND in their place; the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */   // (the new game: the players' game off the web)
     const context = vm.createContext(sb);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
-    run(`gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; alertActive = false;
+    run(`gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860;
         if (_fp.tut && _fp.tut.script) { _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; } classPickerOpen = false;
         CARD_BATTLE.on = true; CARD_BATTLE.force3d = true;   /* (card battles where you stand: no 3D view in the sandbox) */
-        globalThis.__fresh = () => { cardBattleReset(); actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0;
+        globalThis.__fresh = () => { cardBattleReset(); actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0;
             respawnQueue.length = 0; selectedUnits.clear(); followerProjectiles = []; elementEffects.length = 0; hazardsReset(); for (const s of hazardSolids()) if (s.open) facilitySolidSet(s.id, false); targetSet(null); frame = 2000; };
         globalThis.__flask = id => hazardSolids().find(s => s.id === id);
         globalThis.__put = (x, y) => { const c = _fpNearestCellOpen(x, y); player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null; };
         globalThis.__squad = (list) => { const out = []; for (const [el, role] of list) { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.role = role; f.returningToCrystal = false; f.spawnProtection = 0;
             const c = _fpNearestCellOpen(player.x + 0.5 + out.length * 0.4, player.y + 0.5); f.x = c[0]; f.y = c[1]; f.health = f.maxHealth = 400; out.push(f); } partyTick(); return out; };
-        globalThis.__ant = (x, y, hp) => { const e = spawnCreature({ species: 'ant', className: 'scout' }); const c = _fpNearestCellOpen(x, y); e.x = c[0]; e.y = c[1]; e.moveSpeed = 0; e.baseMoveSpeed = 0; e.provoked = false; e.state = 'wander'; e.spawnProtection = 0;
+        globalThis.__ant = (x, y, hp) => { const e = __foe(crystal.x, crystal.y, { exact: true }); const c = _fpNearestCellOpen(x, y); e.x = c[0]; e.y = c[1]; e.moveSpeed = 0; e.baseMoveSpeed = 0; e.provoked = false; e.state = 'wander'; e.spawnProtection = 0;
             e.health = e.maxHealth = hp || 500; return e; };
         globalThis.__steps = (n, until) => { for (let i = 0; i < n; i++) { _simStep(false); if (until && until()) return i + 1; } return n; };
         globalThis.__yourRound = () => __steps(900, () => cardBattleActive() && _cb.turn && _cb.turn.who === 'you' && !!_cb.lay && !_cb.intro);`);
@@ -47,7 +48,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     group('1. THE ENEMY CARD starts a battle with the creature nearest you and those near it');
-    const card = J(`(function(){ __fresh(); const s = __flask('hazard_x2'), c = hazardCentre(s); __put(c[0] + 6, c[1] + 4); const fs = __squad([['electric', 'sniper']]);
+    const card = J(`(function(){ __fresh(); const s = __flask('hazard_x2'), c = hazardCentre(s); __put(c[0] - 13.5, c[1] - 11.8);   /* (the north rim, where a row of floor runs fourteen tiles east: south-east of the flask is the curved wall since 2026-12-18) */ const fs = __squad([['electric', 'sniper']]);
         const a = __ant(player.x + 2.5, player.y), b = __ant(player.x + 3.2, player.y + 0.8), far = __ant(player.x + 14, player.y);
         const o = { nearest: targetNearest(true) === a, strict: targetNearest() === null, n: cardBattleGroupSize(a), farN: cardBattleGroupSize(far) };
         _tgIndexUpdate && _tgIndexUpdate(); o.subject = targetIndexSubject() === a;
@@ -85,10 +86,20 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('with no Mage in the squad, nobody is sent', () => same(out.none, 0, 'someone was sent'));
 
     group('3. A FLASK IN A BATTLE: a Mage\'s basic attack card on it');
+    // THE BATTLE STAGE (2026-12-12; js/battlestage.js, docs/BATTLE-STAGE.md): every battle on the hexagon floor is fought on the stage, whose field is clear (the owner: "Clear field only"), so no
+    // flask stands in a battle there: what is checked first. The flask in a battle is the map's rule, kept for a battle laid out on the map (where the stage cannot be used): groups 3 and 4 run with
+    // the stage off. Whether the arena's flasks come onto the stage is open (BATTLE-STAGE.md).
+    check('ON THE STAGE no flask is a battle\'s target: the battle by the arena\'s flask is on the stage, and its flasks are not in it', () => {
+        const r = J(`(function(){ __fresh(); const s = __flask('hazard_x1'), c = hazardCentre(s); __put(c[0] + 4, c[1]); __squad([['electric', 'sniper']]); const ant = __ant(c[0] - 1.2, c[1]); cardBattleChoose(ant);
+            const o = { room: facilityRoomIdAt(player.x, player.y), flasks: cardBattleFlasks().length }; cardBattleReset(); return o; })()`);
+        same(JSON.stringify(r), '{"room":"battle_stage","flasks":0}', 'on the stage, no flask');
+    });
+    run('BATTLE_STAGE.on = false;');
     const inb = J(`(function(){ __fresh(); const s = __flask('hazard_x1'), c = hazardCentre(s); __put(c[0] + 4, c[1]); const fs = __squad([['electric', 'sniper'], ['fire', 'brawler']]); const mage = fs[0], brawler = fs[1];
         const ant = __ant(c[0] - 1.2, c[1]), ant2 = __ant(c[0] - 1.0, c[1] + 1.4); const o = { chose: cardBattleChoose(ant) }; o.round = __yourRound();
         const t = hazardTarget(s), acid = hazardTarget(__flask('hazard_c1'));
         o.flasks = cardBattleFlasks().map(x => x.solid.id).sort(); o.mage = cardBattleFlask(mage, t); o.brawler = cardBattleFlask(brawler, t); o.acid = cardBattleFlask(mage, acid); o.you = cardBattleFlask(player, t);
+        { const q = cardHexStand(c[0] + 3, c[1], 1.2) || [c[0] + 3, c[1]]; mage.x = q[0]; mage.y = q[1]; _cb.slots.set(mage, { x: q[0], y: q[1] }); }   /* (the Mage on a hex three tiles from the flask: since 2026-12-13 the flask stands a row south, on the arena's bowl's floor, and the line-up put it a little farther) */
         o.preview = cardBattlePreview(mage, 'basic', null, t); o.previewB = cardBattlePreview(brawler, 'basic', null, t);
         _cbEls && (_cbEls.popF = mage); o.aura = _caList({ kind: 'basic', id: null }).filter(u => u.isHazardTarget).map(u => u.solid.id).sort();
         o.wrongCard = cardBattlePlay(brawler, 'basic', null, t);
@@ -106,7 +117,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
     check('dragged over it, a Mage\'s basic card says what letting go does (SETS IT OFF, the blast\'s reach, YOURS TOO); a Brawler\'s says nothing; the auras light it for the Mage\'s card', () => {
         ok(inb.preview && inb.preview.ok === 'now' && /SETS IT OFF/.test(inb.preview.text) && /2 TILES, YOURS TOO/.test(inb.preview.text), 'the Mage\'s: ' + JSON.stringify(inb.preview));
-        same(inb.previewB, null, 'the Brawler\'s'); same(JSON.stringify(inb.aura), '["hazard_x1","hazard_x2"]', 'the auras');
+        same(inb.previewB, null, 'the Brawler\'s'); same(JSON.stringify(inb.aura), '["hazard_x1"]', 'the auras (the flask within the Mage\'s basic reach, 3 tiles since 2026-12-11; the other farther)');
     });
     check('a Brawler\'s card on it is not played; the Mage\'s is its order, held on the flask (the planned turn)', () => {
         same(inb.wrongCard, false, 'the Brawler\'s played'); same(inb.order, true, 'the Mage\'s refused'); same(JSON.stringify(inb.orders), '["basic:hazard_x1"]', 'the orders');
@@ -153,12 +164,13 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(far.steps < 900, 'its walk never ended'); same(far.open, false, 'the flask went off'); ok(far.nearer > 0.5, 'not nearer it: ' + far.nearer);
         ok(far.round < 900, 'never your round again'); same(far.ready, true, 'its card not ready');
     });
-    check('a flask out of the battle\'s room is no target (the Nest\'s, in a battle in the arena)', () => {
+    check('a flask out of the battle\'s room is no target (the old Sewers\' acid flask, in a battle in the arena; the Nest\'s till the Nest went, 2026-12-11)', () => {
         const o = J(`(function(){ __fresh(); const s = __flask('hazard_x1'), c = hazardCentre(s); __put(c[0] + 4, c[1]); const fs = __squad([['electric', 'sniper']]); const ant = __ant(c[0] - 1.2, c[1]); cardBattleChoose(ant); __yourRound();
-            const n = __flask('hazard_x3'); const r = { room: _cb.lay && _cb.lay.room, has: !!n, ok: n ? cardBattleFlask(fs[0], hazardTarget(n)) : null }; cardBattleReset(); return r; })()`);
-        same(o.room, 'arena', 'the battle\'s room'); same(o.has, true, 'no Nest flask'); same(o.ok, false, 'the Nest\'s flask a target');
+            const n = __flask('hazard_c1'); const r = { room: _cb.lay && _cb.lay.room, has: !!n, ok: n ? cardBattleFlask(fs[0], hazardTarget(n)) : null }; cardBattleReset(); return r; })()`);
+        same(o.room, 'arena', 'the battle\'s room'); same(o.has, true, 'no Sewers flask'); same(o.ok, false, 'the Sewers\' flask a target');
     });
 
+    run('BATTLE_STAGE.on = true;');
     group('5. THE 3D VIEW AND THE ROBOTS (the code and the docs: no 3D in the sandbox; checked in a real browser at the build)');
     check('the view hides a flask that went off (its solid off its tile) and draws its blast in a battle after the 2D over the picture is wiped, where the battle\'s camera has it', () => {
         ok(/function hazardSync\(\)[\s\S]{0,400}GM\.solidOpen\(id\)/.test(rd('view3d/gameview.js')) && /try \{ hazardSync\(\); \} catch/.test(rd('view3d/gameview.js')), 'view3d/gameview.js hazardSync');

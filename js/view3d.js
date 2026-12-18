@@ -122,7 +122,7 @@ function view3dWorldEnd() {
     return true;
 }
 // IN A CARD BATTLE the 2D over the picture is wiped (above: the battle's camera is not the game's), so a fighter whose body the view does not draw (one it has no model for: a nymph, THE ANT
-// QUEEN, a mantis or roly-poly clone, a species with no 3D body; a form whose body failed) would be drawn by no one (the owner, 2026-11-23: "I don't see the ants in the card battle viewer").
+// QUEEN, a mantis clone, a species with no 3D body; a form whose body failed) would be drawn by no one (the owner, 2026-11-23: "I don't see the ants in the card battle viewer").
 // Each such one is drawn here by the game's own 2D drawing (js/draw.js drawNPC: its body and its bars), where the battle's camera has it and at the size a tile is there; the view's bodies are
 // untouched. Its look is the 2D's: a 3D body for it is a look the owner approves (docs/VIEW-3D.md "Still the game's 2D drawing").
 const _v3b2d = new Set();   // (the ones drawn so this frame: view3dDrawn2D)
@@ -153,7 +153,10 @@ function view3dPropState(id, state) { return !!VIEW3D.view && typeof VIEW3D.view
 // The frame's 3D picture, from the game as this step left it. tiles: the floor's tiles on the screen (js/game.js visibleTilesForDraw), whose marks go on the view's floor.
 function view3dDraw(tiles) {
     if (!VIEW3D.showing) return;
-    try { VIEW3D.view.draw(g => _view3dFloorMarks(g, tiles || visibleTilesForDraw())); VIEW3D.shown++; } catch (e) { _view3dFail(e); }
+    try { if (typeof VIEW3D.view.gfxLow === "function") VIEW3D.view.gfxLow(typeof gfxLow !== "undefined" && !!gfxLow);   // (GRAPHICS: LOW draws no shadows, switched the frame it is chosen: view3d/gameview.js; the owner, 2026-12-13: "Shadows off")
+        if (typeof VIEW3D.view.edge === "function") VIEW3D.view.edge(typeof cardBattleEdgeGL === "function" ? cardBattleEdgeGL() : 0);   // (a card battle's edges on the graphics card, ?edge=gl: js/cardbattle.js)
+        VIEW3D.view.draw(g => _view3dFloorMarks(g, tiles || visibleTilesForDraw())); VIEW3D.shown++; } catch (e) { _view3dFail(e); }
+    { const t = VIEW3D.view && VIEW3D.view.stats && VIEW3D.view.stats.t; if (t && typeof perfPartAdd === "function") { perfPartAdd("v3prep", t.prep); perfPartAdd("v3shadow", t.shadow); perfPartAdd("v3scene", t.scene); perfPartAdd("v3ink", t.ink); perfPartAdd("v3comp", t.comp); } }   // (the readout's 3D, in its parts: view3d/gameview.js, view3d/core.js; js/game.js perfParts)
     _v3iso.x = NaN;   // (THE LOW CAMERA has moved: the last point asked of it is asked again)
 }
 // The floor's marks on those tiles, as js/game.js draws them on its own floor (drawFloorTileMarks), drawn into the view's layer g: the game's drawing context is g meanwhile.
@@ -254,11 +257,17 @@ const _V3BTN = { r: 17, y0: 80, y: 80, xs: [28, 70, 122, 164], acts: [() => view
 // a panel up over the world (the clone bay, Settings, the INFO panel, the pack, the armoury, the class picker, the quest box: js/game.js keeps _lastPanelOpen each frame): the buttons are not
 // drawn over it (nor take its taps), and two fingers, the wheel and the keys leave the camera alone
 function _v3panelUp() { return (typeof _lastPanelOpen !== "undefined" && _lastPanelOpen) || (typeof infoPanelOpen !== "undefined" && infoPanelOpen) || (typeof settingsPanelOpen !== "undefined" && settingsPanelOpen); }
+// (with THE DECK GAUGE up, the map and the room tag stand under QUESTS: the buttons go under them, game.html body.deckgauge)
+// (asked once a refresh: the room tag's box is a layout read, which in the middle of a frame makes the browser lay the page out again; a step with no picture, before the refresh's drawn
+// step, keeps the last drawn frame's answer, which is the one its taps were laid out by. 2026-12-13, measured: docs/VIEW-3D.md §9)
+let _v3btnAt = -1, _v3btnV = 0;
+function _v3btnTop() { const at = typeof _perf !== "undefined" && _perf ? _perf.t0 : -1; if (at > 0 && at === _v3btnAt) return _v3btnV; _v3btnAt = at; return (_v3btnV = _v3btnTop0()); }
+function _v3btnTop0() { try { if (document.body && document.body.classList.contains("deckgauge")) { const z = document.getElementById("zoneLine"), r = z && z.getBoundingClientRect(); if (r && r.height > 0) return Math.round(r.bottom) + 8 + _V3BTN.r; } } catch (e) {} return _V3BTN.y0; }
 function view3dDrawButtons() {
     _V3BTN.shown = false;
     if (!VIEW3D.showing || _v3panelUp() || (typeof showcaseOn === "function" && showcaseOn())) return;   // (the catalog's stage turns and zooms by its own touch: js/showcase.js)
     // under QUESTS; while the dialogue's box hangs there (js/dialogue.js, drawn just before: _dlgBox), under the box
-    const B = typeof _dlgBox !== "undefined" ? _dlgBox : null, R = _V3BTN.r, Y = _V3BTN.y0;
+    const B = typeof _dlgBox !== "undefined" ? _dlgBox : null, R = _V3BTN.r, Y = _v3btnTop();
     _V3BTN.y = B && B.w > 0 && B.x < _V3BTN.xs[_V3BTN.xs.length - 1] + R && B.y < Y + R && B.y + B.h > Y - R ? Math.round(B.y + B.h) + 8 + R : Y;
     _V3BTN.shown = true; const { r, y, xs } = _V3BTN, sw = view3dSwinging();
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineCap = "round"; ctx.lineJoin = "round";
@@ -325,7 +334,7 @@ function _v3takePress() {
     if (typeof _targetPressed !== "undefined") _targetPressed = false;
     if (typeof _dlgPressed !== "undefined") _dlgPressed = false;
     if (typeof commandMode !== "undefined" && (commandMode || commandPendingTap)) {
-        commandMode = false; commandPendingTap = false; commandTarget = null; selectedRadialAction = null; commandEnemyTarget = null; commandFollowerTarget = null; commandBodyTarget = null;
+        commandMode = false; commandPendingTap = false; commandTarget = null; selectedRadialAction = null; commandEnemyTarget = null; commandFollowerTarget = null;
         if (typeof commandTechTarget !== "undefined") commandTechTarget = null;
     }
 }
@@ -358,7 +367,7 @@ if (VIEW3D.on && typeof canvas !== "undefined" && canvas && canvas.addEventListe
     };
     canvas.addEventListener("pointerup", lift, { capture: true });
     canvas.addEventListener("pointercancel", lift, { capture: true });
-    canvas.addEventListener("wheel", e => { if (!_v3gestureTarget() || (typeof cloneMenuOpen !== "undefined" && cloneMenuOpen)) return; e.preventDefault(); view3dZoomBy(e.deltaY < 0 ? 1 : -1); }, { passive: false });
+    canvas.addEventListener("wheel", e => { if (!_v3gestureTarget()) return; e.preventDefault(); view3dZoomBy(e.deltaY < 0 ? 1 : -1); }, { passive: false });
     window.addEventListener("keydown", e => {
         const tg = e.target && e.target.tagName; if (tg === "INPUT" || tg === "TEXTAREA" || e.metaKey || e.ctrlKey || !_v3gestureTarget()) return;
         if (e.key === "[") view3dTurnBy(-1); else if (e.key === "]") view3dTurnBy(1); else if (e.key === "-") view3dZoomBy(-1); else if (e.key === "=" || e.key === "+") view3dZoomBy(1); else return;

@@ -20,7 +20,7 @@ const FP_PAL = {
     teal: "#4f9aa0", tealLit: "#6cb3bb", tealDark: "#2f6a73", case: "#a9c4cc", caseLit: "#dbeaee",
     cyan: "#31e8ff", blue: "#3a7bff", violet: "#9a5cff", amber: "#f2b13a", white: "#eaffff", leaf: "#4fa58a",
 };
-const FP_STYLE_ROOMS = new Set(["crystal_chamber", "teleport_room_1", "teleport_room_2", "teleport_stair_room", "front_lobby", "security_room", "armory", "show_room", "lab_hallway", "experiment_lab", "lounge", "lab_passage", "observation_deck", "catwalks", "catwalk_spur", "arena", "nest_area", "cold_storage", "cold_tunnel", "cold_annex", "sewers", "elec_servers", "elec_circuitry", "subway_platform", "subway_tracks", ...FP_NEST_ROOMS]);   // every room (the Nest's rooms: FP_NEST_ROOMS, js/facilitymap.js)
+const FP_STYLE_ROOMS = new Set(["crystal_chamber", "teleport_room_1", "teleport_room_2", "teleport_stair_room", "front_lobby", "security_room", "armory", "show_room", "lab_hallway", "experiment_lab", "lounge", "lab_passage", "observation_deck", "catwalks", "catwalk_spur", "arena", "cold_storage", "cold_tunnel", "cold_annex", "sewers", "subway_platform", "subway_tracks"]);   // every room
 function facilityStyleRoom(id) { return !!id && FP_STYLE_ROOMS.has(id); }
 
 // floor decals keep their kind and place; their colours are brought into the palette
@@ -485,7 +485,7 @@ function _fpStyleTankFront(it) {
 // or it is a stairway) the room beyond it is lit on the GROUND only, in a pool near the door; it lights up completely only when the player steps on one of its tiles. Levels ease.
 var FP_DARK = 0.82, FP_POOL = 0.7, FP_POOL_R = 3.6, FP_LIGHT_EASE = 0.12;
 // a room that stays DIM with you in it and the power on (the owner, 2026-11-07: "a dark server room"): its light level is held at this (the agent's number, provisional); its racks' lights blink over it (js/propsprites.js)
-const FP_ROOM_DIM = { front_lobby: 0.42, elec_servers: 0.42, elec_circuitry: 0.42 };   // (the electrical domain under the Server Room as dim as it: look A, docs/DOMAINS.md)
+const FP_ROOM_DIM = { front_lobby: 0.42 };   // (and the electrical domain under it, as dim, till it was deleted, 2026-12-11)
 // THE POWERED ROOM'S LEVEL (the owner, 2026-11-09: "the lighting in the facility is too bright, and the walls, it just looks way too bright for what I'm going for"; then, of four levels in pictures,
 // "C · two fifths darker (0.5)"): the room you stand in, with power, is lit to this (1 was its palette as drawn): floor, walls, doors and props together; units, effects and the screen's controls are never
 // dimmed. A dim room (FP_ROOM_DIM) is that much darker again. The preview ?lit=<0.4 to 1> tries another level (read once: location.search is slow in Safari).
@@ -495,7 +495,7 @@ function _fpLit() {
     if (_fpLitPrev === undefined) { _fpLitPrev = null; try { const m = typeof location !== "undefined" && /[?&]lit=([\d.]+)/.exec(location.search || ""); const v = m ? parseFloat(m[1]) : NaN; if (v >= 0.4 && v <= 1) _fpLitPrev = v; } catch (e) {} }
     return _fpLitPrev !== null ? _fpLitPrev : FP_LIT;
 }
-function _fpLightKey(id) { return typeof id === "string" && id.slice(0, 3) === "sd_" ? "sd_west_walk_n" /* (THE SEWER DUNGEON: one light for all its pieces, so the stretch of walkway you stand on is not the only lit one: docs/SEWER-DUNGEON.md) */ : id === "teleport_stair_room" || id === "lounge" ? "lab_hallway" : id === "catwalk_spur" ? "arena" : (typeof FP_NEST_ROOMS !== "undefined" && FP_NEST_ROOMS.has(id)) ? "nest_area" : id; }   // (the Nest grown out, build 2026-11-12a: one light for all its rooms, so the next cave is not dark from the tunnel; the Catwalk Spur, build 2026-11-12v, in the arena's light: it is the arena's high ground; the Lounge, build 2026-11-13g, in the hallway's: it is open onto it, as the Stair Room is)
+function _fpLightKey(id) { return typeof id === "string" && id.slice(0, 3) === "sd_" ? "sd_west_walk_n" /* (THE SEWER DUNGEON: one light for all its pieces, so the stretch of walkway you stand on is not the only lit one: docs/SEWER-DUNGEON.md) */ : id === "teleport_stair_room" || id === "lounge" ? "lab_hallway" : id === "catwalk_spur" ? "arena" : id; }
 function _fpLightUpdate(F) {
     _fp.light = _fp.light || new Map(); _fp.pool = _fp.pool || new Map();
     const pr = facilityRoomAt(player.visualX, player.visualY, F), here = pr ? _fpLightKey(pr.id) : (_fp.lastRoom || null); if (here) _fp.lastRoom = here; _fp.here = here;

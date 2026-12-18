@@ -17,16 +17,19 @@ const rooms = [{ id: ONE, label: 'Facility', level: 0, status: 'placed', wall_ma
 // THE CARRIERS' AREAS (the owner, 2026-12-06: "the carriers are movable. They move around and hang out around the server room and the experiment lab"): the outlines of the areas the
 // Circuit's robots keep to (js/circuit.js CIRCUIT.robots `area`), in sketch px, as `hangout`
 rooms[0].zones = {}; for (const id of ['front_lobby', 'hx_lab']) { const z = R.rooms.find(r => r.id === id); if (z) rooms[0].zones[id] = z.polygon.map(px); }
+// THE AREAS' NAMES ON SCREEN (the room tag, js/facilitynet.js facilityZoneName; the switch, 2026-12-12): each area of the floor by its outline and the name the approved draft gives it (the
+// Warehouse is THE CARD SHOP since 2026-12-05: docs/CARD-SHOP.md). The order is the draft's; the first area a spot is in names it. The agent's, PROVISIONAL.
+const AREA_NAME = { show_room: 'Card Shop' };
+rooms[0].areas = R.rooms.map(r => ({ id: r.id, label: AREA_NAME[r.id] || r.label, poly: r.polygon.map(px) }));
 const ch = rooms[0]; ch.objects = [{ id: 'crystal', type: 'objective', at: [108, 224], radius: 40, status: 'placed' }];   // (the Crystal: put on its hex by the furnishing, below)
 const openings = [], connections = [];
 // the stairs: down from the stairs hallway (8) to the Experiment Lab, a stairwell in each floor; up from the far end of the way to the Observation Deck (7) to the deck (provisional spots)
 const portals = [
-  // THE EXPERIMENT LAB is a bay of the floor now (rooms.py LAB): no stairs to it; its stairwell down to the Cold Storage is in the bay, today's id, so the Cold Storage's end leads back to it
-  { id: 'portal_lab_cold', room: ONE, rect: px([-1.5, 16.3]).concat(px([-0.1, 17.5])), arrive: px([1.6, 16.9]), to: 'portal_cold_lab', label: 'COLD STORAGE', kind: 'stairs_down', well: true,
-    note: 'The stairwell down to the Cold Storage, in the Experiment Lab\'s bay off the stairs hallway.' },
+  // THE EXPERIMENT LAB is a bay of the floor now (rooms.py LAB): no stairs to it. Its stairwell down to the Cold Storage (portal_lab_cold, today's id) went 2026-12-12, the healing bay in its place
+  // (the owner: "Move the healing pad to the experiment lab. Made room for it, remove stairs to cold storage"): the Cold Storage is reached by the arena's freezer door only, and its own end of
+  // the stairs (portal_cold_lab) and their flight (cold_lab_stairs) are dropped below, so nothing there leads nowhere
   // (THE OBSERVATION DECK is today's room, joined to the floor by its own door and steps: the owner, 2026-11-29, "the old observation deck that looks out to the arena. I want that to connect")
 ];
-connections.push({ id: 'conn_lab_cold', rooms: [ONE, 'cold_annex'], portal: 'portal_lab_cold' });
 // what goes: today's ground-floor rooms the floor has no place for (Teleport Room 1 and the Security Room, removed by the owner; the narrow passage; Teleport Room 2 and its stair room, replaced by
 // the stairs up in area 5); and everything in today's rooms the floor takes the ids of (their props, lights, doors), but what `keep` names: the hallway's door and steps down into the arena
 const removes = ['teleport_room_1', 'security_room', 'lab_passage', 'teleport_stair_room', 'teleport_room_2', 'crystal_chamber', 'front_lobby', 'show_room', 'lounge', 'experiment_lab'];   // (and today's rooms the one floor takes the place of)
@@ -36,13 +39,13 @@ const keep = ['door_arena_hallway', 'conn_arena_hallway', 'r_arena_steps', 'door
 // the Experiment Lab is in the floor's way (drawn where areas 7 and 8 are): it goes to a part of the map of its own, reached by its stairs (192 tiles west: nothing else is out there)
 const interiors = [];   // (the Experiment Lab is a bay of the floor: no part of the map of its own)
 // THE FURNISHING (approved 2026-11-28; design/maps/hex-ground-floor/furnishing.py writes furnishing.json in the game's own frame): its pieces, the stations of today's pieces it brings back
-// (the junction, the mech bay (in the Experiment Lab's bay since 2026-12-05), the charger, the tuning bench, by today's ids), the electrical domain's door beside the junction (and with it the domain), and the Crystal on its hex
+// (the junction, the mech bay (in the Experiment Lab's bay since 2026-12-05), the charger, the tuning bench, by today's ids) and the Crystal on its hex (the electrical domain's door beside the junction went with the domain, 2026-12-11: docs/DOMAINS.md)
 const FUR = JSON.parse(fs.readFileSync(path.join(ROOT, 'design/maps/hex-ground-floor/furnishing.json'), 'utf8'));
-const one = o => { const q = Object.assign({}, o); if (q.room) q.room = ONE; if (q.rooms) q.rooms = q.rooms.map(r => r === 'elec_servers' ? r : ONE); delete q.corner; return q; };   // (the furnishing's zones are the one floor)
+const one = o => { const q = Object.assign({}, o); if (q.room) q.room = ONE; if (q.rooms) q.rooms = q.rooms.map(() => ONE); delete q.corner; return q; };   // (the furnishing's zones are the one floor)
 const props = (FUR.pools || []).map(one).concat(FUR.props.map(one)), stations = FUR.stations.map(one), pickups = (FUR.pickups || []).map(one);   // (pickups: the mech's legs and core by the mech bay in the Experiment Lab's bay, 2026-12-05: docs/CARD-SHOP.md §1.1)   // (the pools first: water, kind pool, walkable only where frozen)
 portals.push(...FUR.portals.map(one)); connections.push(...FUR.connections.map(one));
 if (FUR.crystal) ch.objects[0].at = FUR.crystal.map(v => Math.round(v));
-const out = { place: PLACE, rooms, interiors, openings, connections, portals, props, stations, pickups, removes, replaces, keep, rename, drop: ['sign_4'] };   // (drop: the deck's sign where its door now stands)
+const out = { place: PLACE, rooms, interiors, openings, connections, portals, props, stations, pickups, removes, replaces, keep, rename, drop: ['sign_4', 'portal_cold_lab', 'cold_lab_stairs'] };   // (drop: the deck's sign where its door now stands; the Cold Storage's end of the stairs up to the lab and their flight, gone 2026-12-12)
 const J = o => JSON.stringify(o);
 const text = '// GENERATED by tools/hexfloor.js from design/maps/hex-ground-floor/rooms.json (docs/FACILITY.md, "The hexagon ground floor"). Do not edit: change the rooms and run the tool.\n' +
   'const HEX_FLOOR_MAP = {\n' + Object.keys(out).map(k => '    ' + k + ': ' + (Array.isArray(out[k]) && typeof out[k][0] === 'object' ? '[\n' + out[k].map(x => '        ' + J(x)).join(',\n') + '\n    ]' : J(out[k]))).join(',\n') + '\n};\n';

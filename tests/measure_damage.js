@@ -7,21 +7,22 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
-process.on('unhandledRejection', () => {});
+const { FOE } = require('./testfoe.js');
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
-    run(`facilityBlackoutSet(false); gameState.running = true; alertActive = false; _fp.items = _fp.items.filter(i => !(i.fp === 'prop' && i.kind === 'sentry'));
+    run(`facilityBlackoutSet(false); gameState.running = true; _fp.items = _fp.items.filter(i => !(i.fp === 'prop' && i.kind === 'sentry'));
         player.x = player.targetX = player.visualX = crystal.x - 3; player.y = player.targetY = player.visualY = crystal.y - 3; player.fpPath = null;
         globalThis.__seed = s => { let a = s >>> 0; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
         // each run starts alike, whatever ran before it: no unit, no shot in flight, no burning ground, pool, frost or lasting effect, and the clock at 0 (as
         // js/facilityplay.js facilityResetState leaves it), since timers count from it (the ultimate's charge every 60 frames, the cards' tick) and effects
         // drawn on its beat take numbers from the seeded random draw
-        globalThis.__clear = () => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; respawnQueue.length = 0; floatingTexts.length = 0;
+        globalThis.__clear = () => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; respawnQueue.length = 0; floatingTexts.length = 0;
             projectiles = []; followerProjectiles = []; elementEffects = []; fragments = []; smoke = []; shards = [];
             if (typeof fireBombs !== 'undefined') { fireBombs = []; fireTiles = new Map(); }
             if (typeof activeFireEruption !== 'undefined') activeFireEruption = null;
@@ -37,7 +38,7 @@ const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
         globalThis.__fol = (el, type, pers, lv, dx, dy) => { spawnFollowerAtCrystal(el, type); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 0;
             f.personality = pers; f.base = applyPersonality(pers); f.level = lv; if (lv >= EVOLVE_LEVEL) { const d = evolutionFor(f); if (d) f.evolved = d.id; } _applyFollowerLevel(f, true);
             f.x = crystal.x + 2 + (dx || 0); f.y = crystal.y + 2 + (dy || 0); return f; };
-        globalThis.__cre = (sp, cl, lv, dx, dy) => { const p = spawnCreature({ species: sp, className: cl, level: lv, x: crystal.x + 2 + dx, y: crystal.y + 2 + (dy || 0), state: 'hunt' }); p.provoked = true; return p; };
+        globalThis.__cre = (sp, cl, lv, dx, dy) => { const p = __foe(crystal.x + 2 + dx, crystal.y + 2 + (dy || 0), { level: lv, exact: true }); p.provoked = true; return p; };
         globalThis.__frames = n => { for (let i = 0; i < n; i++) render(); };`);
 
     const out = { followerDamage: [], biteDamage: [], fights: [] };
@@ -91,5 +92,5 @@ const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
     for (const [type] of CLASSES) out.summary.followerMeanByClass[type] = Math.round(mean(out.followerDamage.filter(d => d.type === type).map(d => d.dealt)));
     for (const race of ALL_RACES) out.summary.biteMeanByRace[race] = Math.round(mean(out.biteDamage.filter(d => d.race === race).map(d => d.taken)) * 10) / 10;
     console.log(JSON.stringify(out, null, 1));
-    process.exit(0);
-})();
+    process.exit(process.exitCode ? 1 : 0);   // (a measurement never fails, but a throw outside it does: tests/failloud.js)
+})().catch(failLoudCatch);

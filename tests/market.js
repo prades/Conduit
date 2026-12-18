@@ -17,7 +17,8 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
-process.on('unhandledRejection', () => {});
+const { FOE } = require('./testfoe.js');
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -38,10 +39,10 @@ async function boot(search, store) {
     const errs = [], sb = makeBrowserSandbox(store || {}); sb.location.search = (search || '') + ((search || '') ? '&' : '?') + 'oldsewers';   /* (THE OLD SEWERS' purification gates checks here: since 2026-12-07 what it opened is open from the start, tests/underground.js; the gate is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */
     sb.console = Object.assign({}, console, { error: (...a) => { if (!/the cards screen could not open/.test(String(a[0]))) errs.push(a.map(String).join(' ')); } });
     const ctx = vm.createContext(sb);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), ctx, { filename: rel }); } catch (e) { /* the page's own boot check says */ } }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), ctx, { filename: rel }); } catch (e) { /* the page's own boot check says */ } } try { vm.runInContext(FOE, ctx); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
-    vm.runInContext(`gameState.running = true; facilityBlackoutSet(false); alertActive = false; canvas.width = 1280; canvas.height = 860;
-        globalThis.__fresh = n => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; respawnQueue.length = 0; selectedUnits.clear(); floatingTexts.length = 0; shardCount = 5000;
+    vm.runInContext(`gameState.running = true; facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860;
+        globalThis.__fresh = n => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; respawnQueue.length = 0; selectedUnits.clear(); floatingTexts.length = 0; shardCount = 5000;
             for (let i = 0; i < n; i++) recruitFollower(); for (const f of followers) { f.returningToCrystal = false; f.spawnProtection = 1e9; } partyTick(); return followers.slice(); };
         globalThis.__mk = (el, role) => { spawnFollowerAtCrystal(el, role); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 1e9; f.role = role; return f; };
         globalThis.__lv = (f, L) => { f.level = L; f.xp = xpForLevel(L); _applyFollowerLevel(f, true); return f; };
@@ -84,7 +85,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
       click($('#cardsRoot .cd-tab[data-shop="sell"]')); await wait(120); click($('#cardsRoot .cd-shopbar [data-kind="equip"]')); await wait(80);
       out.sellRead = read('ember_plating'); var s2 = shardCount; click(btn('ember_plating')); await wait(60); click(btn('ember_plating')); await wait(120);
       out.sold = { got: shardCount - s2, owns: equipOwns('ember_plating'), found: equipIsFound('ember_plating'), shown: !!slab('ember_plating') };
-      click($('#cardsRoot .cd-shopbar [data-kind="tactic"]')); await wait(100); out.blockRead = read('tactic:block'); var b0 = tacticOwned('block'); click(btn('tactic:block')); await wait(60); click(btn('tactic:block')); await wait(60); out.blockKept = tacticOwned('block') === b0;
+      click($('#cardsRoot .cd-shopbar [data-kind="tactic"]')); await wait(100); out.blockRead = read('tactic:rally'); var b0 = tacticOwned('rally'); click(btn('tactic:rally')); await wait(60); click(btn('tactic:rally')); await wait(60); out.blockKept = tacticOwned('rally') === b0;   /* (RALLY in BLOCK's place: no BLOCK card since 2026-12-11) */
       // BROWSE and THE BIG VIEW (CARD-SHOP.md §4, 2b; the owner, 2026-12-06: "a browse feature separate to where you can just look at them [...] a big view where you can look at the cards one by one"): no price
       // to tap in BROWSE; a tap on a card opens it big, ◀ ▶ step (and wrap round), ✕ BACK shuts it; in SINGLES the big view's BUY takes the same two taps
       var big = function(){ var v = $('#cardsRoot .cd-bigview'); if (!v) return null; var bb = v.querySelector('.cd-bigbtn'); return { n: v.querySelector('.cd-bign').textContent, mode: v.querySelector('.cd-bigmode').textContent, name: v.querySelector('.cd-bigname').textContent, kind: v.querySelector('.cd-bigkind').textContent, text: v.querySelector('.cd-bigtext').textContent,
@@ -228,11 +229,11 @@ function measure(w, h, query) {
     });
 
     group('7. THE SCREENS (real browser)');
-    const H = measure(1024, 768, '?hexfloor&tutorial=skip'), P = H === null ? null : measure(1024, 768, '');
+    const H = measure(1024, 768, '?hexfloor&tutorial=skip');   // (the old floor's probe, P, retired 2026-12-12 with the floor: the capsule's)
     if (H === null) console.log('  (no Chromium here: skipped)');
     else {
-        await check('the instruments ran (an iPad\'s 1024 × 768, with and without ?hexfloor): no page error', () => { ok(H && P, 'a probe produced nothing'); same(H.err, undefined, 'the ?hexfloor probe threw'); same(P.err, undefined, 'the plain probe threw'); sameJ(H.errors, [], 'page errors (?hexfloor)'); sameJ(P.errors, [], 'page errors'); });
-        if (H && !H.err && P && !P.err) {
+        await check('the instruments ran (an iPad\'s 1024 × 768, on ?hexfloor): no page error', () => { ok(H, 'a probe produced nothing'); same(H.err, undefined, 'the ?hexfloor probe threw'); sameJ(H.errors, [], 'page errors (?hexfloor)'); });
+        if (H && !H.err) {
             await check('on ?hexfloor the counter (the kiosk the Stocker stands behind) is a station; walking up and pressing E opens THE CARD SHOP: PACKS (each pack and its box, ◆500 and ◆750), BROWSE, SINGLES and SELL', () => {
                 same(H.hex, true, 'the hexagon floor'); sameJ(H.station, { kind: 'card_shop', prop: 'hx_pay_kiosk_1' }, 'the station'); same(H.near, 'st_card_shop', 'the station in reach'); same(H.can.ok, true, 'it can be used: ' + JSON.stringify(H.can));
                 same(H.opened.shop, true, 'the shop opened'); same(H.opened.title, 'THE CARD SHOP', 'its title'); same(H.opened.tabs, 'PACKS|BROWSE|SINGLES|SELL', 'its tabs'); sameJ(H.opened.secs, ['BOOSTER PACK', 'BOOSTER PACK · SERIES 2'], 'PACKS');
@@ -245,7 +246,7 @@ function measure(w, h, query) {
             });
             await check('SELL: a card\'s sale price on it, SELL then a second tap pays 10% and it is gone; a tactic card in a deck says to take it out first and cannot be sold', () => {
                 sameJ(H.sellRead, { label: 'SELL +◆9', sub: 'IT LEAVES YOUR COLLECTION', off: false, line: 'YOURS' }, 'EMBER PLATING for sale'); sameJ(H.sold, { got: 9, owns: false, found: false, shown: false }, 'sold');
-                same(H.blockRead.off, true, 'BLOCK (all three in the first deck) for sale'); same(H.blockRead.sub, 'IN A DECK · TAKE IT OUT FIRST', 'what it says'); ok(/IN A DECK$/.test(H.blockRead.line), 'its line: ' + H.blockRead.line); same(H.blockKept, true, 'BLOCK sold');
+                same(H.blockRead.off, true, 'RALLY (in the first deck) for sale'); same(H.blockRead.sub, 'IN A DECK · TAKE IT OUT FIRST', 'what it says'); ok(/IN A DECK$/.test(H.blockRead.line), 'its line: ' + H.blockRead.line); same(H.blockKept, true, 'RALLY sold');
             });
             await check('BROWSE and THE BIG VIEW (CARD-SHOP.md §4, 2b): every card to look at with no price to tap; a tap on one opens it big (its kind, name, words, what you hold and its price in SINGLES); ◀ ▶ step through and wrap round; ✕ BACK shuts it; in SINGLES the big view\'s BUY takes two taps as the tag does', () => {
                 const B = H.browse; same(B.tabs, 'PACKS|BROWSE|SINGLES|SELL', 'the tabs'); same(B.secs[0], 'BROWSE', 'its section'); same(B.cards, B.keys, 'every equip card shown'); same(B.prices, 0, 'price tags in BROWSE');
@@ -264,13 +265,9 @@ function measure(w, h, query) {
                 ok(H.sheet.tabs.split('|').indexOf('SHOP') < 0 && H.sheet.tabs.split('|')[0] === 'CARDS', 'the tabs: ' + H.sheet.tabs); sameJ(H.sheet.secs, ['THE COLLECTION', 'REDEEM A CODE'], 'its parts'); same(H.sheet.redeem, true, 'the code box');
                 sameJ(H.shardTap, { open: true, shop: false, tab: 'cards' }, 'the shard count');
             });
-            await check('without ?hexfloor there is no counter, and the CARDS sheet keeps its SHOP tab, in shards: PACKS · BROWSE · SINGLES · SELL, the packs and their boxes, REDEEM A CODE; a pack bought in two taps for ◆100; every card as a single', () => {
-                same(P.station, false, 'a counter without the hexagon floor'); ok(P.sheet.tabs.split('|').indexOf('SHOP') > 0, 'the tabs: ' + P.sheet.tabs); sameJ(P.shopTab.secs, ['BOOSTER PACK', 'BOOSTER PACK · SERIES 2', 'REDEEM A CODE'], 'the SHOP\'s parts');
-                same(P.shopTab.sub, 'PACKS|BROWSE|SINGLES|SELL', 'its panels'); sameJ(P.shopTab.packBtns, ['OPEN A PACK ◆100', 'OPEN A BOX ◆500', 'OPEN A PACK ◆150', 'OPEN A BOX ◆750'], 'its buttons'); same(P.shopTab.header, 0, 'credits in the header');
-                same(P.packSpent, 100, 'a pack bought'); same(P.reveal, true, 'its reveal'); ok(P.singlesHere > 50, 'SINGLES there: ' + P.singlesHere);
-            });
+            // (Retired 2026-12-12: the old ground floor is the capsule's, frozen (capsule/README.md); the check of the CARDS sheet's SHOP tab without ?hexfloor is gone with it.)
         }
     }
 
-    console.log(failures ? `\n${failures} failing` : '\nall passing'); process.exit(failures ? 1 : 0);
-})();
+    console.log(failures ? `\n${failures} failing` : '\nall passing'); failLoudExit(failures);
+})().catch(failLoudCatch);

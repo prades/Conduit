@@ -54,17 +54,15 @@
     <link rel="preload" as="image" href="img/props/giftshop.webp?v=97ba6940">
     <link rel="preload" as="image" href="img/props/cold.webp?v=4491840d">
     <link rel="preload" as="image" href="img/props/plant.webp?v=6819e63b">
-    <link rel="preload" as="image" href="img/props/sentry.webp?v=a31e6041">
     <link rel="preload" as="image" href="img/props/tank.webp?v=eae4844d">
     <link rel="preload" as="image" href="img/props/truck.webp?v=4858dbe6">
     <link rel="preload" as="image" href="img/props/bridge.webp?v=34076fb3">
     <link rel="preload" as="image" href="img/props/reef.webp?v=a7d059a4">
     <link rel="preload" as="image" href="img/props/holdtank.webp?v=a6c8c68f">
     <link rel="preload" as="image" href="img/props/whiteboard.webp?v=06660e80">
-    <link rel="preload" as="image" href="img/props/rolypoly.webp?v=da3f81bd">
-    <link rel="preload" as="image" href="img/props/larva.webp?v=8ad9f6bd">
     <link rel="preload" as="image" href="img/props/sewer.webp?v=63ffe252">
     <link rel="preload" as="image" href="img/props/sewerfinds.webp?v=866a1c27">
+    <link rel="preload" as="image" href="img/props/healbay.webp?v=001efe6d">
     <style>
     /* THE BATTLE LOOK'S FACES (docs/BATTLE-LOOK.md; fonts/battle, SIL Open Font License): the floor's writing in Titan One; a hit's number in its damage type's face */
     @font-face { font-family: "BV Titan"; src: url("fonts/battle/titan-one.woff2") format("woff2"); font-display: swap; }
@@ -1114,6 +1112,7 @@
     #cardsRoot .fm-hex.empty { background: #15304a; } #cardsRoot .fm-hex.pick, #cardsRoot .fm-hex.over { background: var(--neo-gold); } #cardsRoot .fm-hex.empty.over { background: #6b5d10; }
     #cardsRoot .fm-hex .fm-pic { width: 80px; height: 80px; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); pointer-events: none; }
     #cardsRoot .fm-nm { position: absolute; left: 0; right: 0; bottom: 6px; font: 700 9px ui-monospace, Menlo, monospace; letter-spacing: 1px; font-style: normal; color: #e8f0ff; text-align: center; text-shadow: 0 1px 2px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 18px; pointer-events: none; }
+    #cardsRoot .fm-letter { position: absolute; top: 5px; left: 50%; transform: translateX(-50%); font: italic 900 15px/1 var(--neo-font); color: var(--neo-gold); text-shadow: 0 0 6px rgba(0,0,0,0.9), 0 1px 2px #000; pointer-events: none; } #cardsRoot .fm-hex.empty.spot { background: #1d3d5c; } #cardsRoot .fm-hex.empty.spot .fm-letter { top: 50%; transform: translate(-50%, -50%); font-size: 26px; opacity: 0.7; }   /* a formation's TEAM POSITIONS, A, B and C (js/battleformations.js FORMATION_SPOTS) */
     #cardsRoot .fm-you { width: 34px; height: 34px; background: linear-gradient(135deg, #ffe733, #b89a10); transform: rotate(45deg); border-radius: 4px; } #cardsRoot .fm-hex.you { background: #3a3410; cursor: default; }
     #cardsRoot .fm-col { position: absolute; width: 106px; text-align: center; font-size: 11px; letter-spacing: 2px; color: #8fb3c9; pointer-events: none; }
     #cardsRoot .fm-lifted { opacity: 0.35; } .fm-ghost { position: fixed; width: 96px; height: 96px; z-index: 9999; pointer-events: none; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); background: var(--neo-gold, #ffe733); display: flex; align-items: center; justify-content: center; } .fm-ghost canvas { width: 84px; height: 84px; }
@@ -1142,20 +1141,35 @@
     @media (max-width: 700px) { #selChip { bottom: calc(14px + var(--vv-bottom, 0px)); left: 80px; transform: none; } }
 
 
-    /* ── THE SHARD GEMS and the ALARM TRIANGLE (js/hudgems.js; the alarm class is set from game.js) ── */
+    /* ── THE SHARD GEMS (js/hudgems.js; the alarm's triangle went with the alarms, 2026-12-11) ── */
     #shards { display: flex; align-items: center; gap: 4px; padding: 0 !important; pointer-events: auto; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }   /* (a tap opens the shop: js/cardsui.js cardsOpenShop) */
     #shards::before { display: none !important; }
     #shardGems { display: block; width: 60px; height: 60px; filter: drop-shadow(0 0 7px rgba(255,214,60,0.5)); } #shardGems svg { display: block; width: 100%; height: 100%; overflow: visible; }
     #shardCount { color: #fff; font-family: var(--neo-font); font-style: italic; font-weight: 900; font-size: 36px; letter-spacing: 0.5px; text-shadow: 0 0 14px var(--neo-gold), 0 2px 0 rgba(0,0,0,0.6); }
     #zoneLine { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
-    #alarmIcon { display: none; width: 46px; height: 42px; filter: drop-shadow(0 0 8px #ff4a1c); animation: alarmBlink 0.9s ease-in-out infinite; } #alarmIcon svg { display: block; width: 100%; height: 100%; }
-    @keyframes alarmBlink { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.92); } }
-    @media (prefers-reduced-motion: reduce) { #alarmIcon { animation: none; } }
+    @media (min-width: 700px) {
+        /* THE DECK GAUGE at the top right (js/facilitynet.js, the hexagon floor), and at the top left ONE SLAB, as THE CORE's at the bottom right holds the shards, PACK and CARDS: the room's name in
+           it, then QUESTS, MAP and SETTINGS as its little boxes (the owner, 2026-12-12: "have The location title in the box and then that box is shared with the icon for quest and the icon for map and
+           the icon for Settings just like the shards is in the same box as the pack and the cards icon"). Its sizes are the agent's. The camera's buttons stand under it (js/view3d.js _v3btnTop). */
+        body.corners.deckgauge #zoneLine { position: fixed; left: 14px; top: 10px; width: 470px; height: 54px; display: block; }
+        body.corners.deckgauge #zoneLine::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(-12deg); background: linear-gradient(180deg, #121a34, #05070f); border: 2px solid #19e6c1; box-shadow: 0 0 14px #19e6c1, inset 0 0 12px rgba(0,0,0,0.6); }
+        body.corners.deckgauge #zoneLine::after { content: ""; position: absolute; left: 8px; top: 9px; bottom: 9px; width: 4px; transform: skewX(-12deg); background: #19e6c1; box-shadow: 0 0 8px #19e6c1; }
+        body.corners.deckgauge #zoneInfo { position: absolute; left: 20px; top: 0; height: 54px; width: 226px; box-sizing: border-box; display: flex; align-items: center; font-size: 19px !important; padding: 0 6px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        body.corners.deckgauge #zoneInfo::before { display: none !important; }
+        body.corners.deckgauge :is(#topToggles #btnQuests, #topToggles #btnSettings, #zoneMap) { position: fixed; top: 15px; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 64px; height: 44px; min-width: 0; margin: 0; padding: 0; border: 0; background: none; isolation: isolate; color: #e8f0ff; cursor: pointer; z-index: 2; }
+        body.corners.deckgauge #topToggles #btnQuests { left: 264px; } body.corners.deckgauge #zoneMap { left: 336px; } body.corners.deckgauge #topToggles #btnSettings { left: 408px; }
+        body.corners.deckgauge :is(#topToggles #btnQuests, #topToggles #btnSettings, #zoneMap)::before { content: ""; display: block !important; position: absolute; inset: 0; z-index: -1; transform: skewX(-12deg); border-radius: 0; background: linear-gradient(180deg, rgba(14,22,46,0.96), rgba(5,8,18,0.98)); border: 2px solid #19e6c1; box-shadow: 0 0 8px rgba(25,230,193,0.3), inset 0 0 10px rgba(0,0,0,0.55); }
+        body.corners.deckgauge #zoneLine #zoneMap::before { border-color: #ffe733; box-shadow: 0 0 8px rgba(255,231,51,0.3), inset 0 0 10px rgba(0,0,0,0.55); }
+        body.corners.deckgauge #topToggles #btnSettings .cog-ico, body.corners.deckgauge #zoneMap .hud-ico { display: none !important; }
+        body.corners.deckgauge :is(#topToggles #btnQuests > svg, #topToggles #btnSettings > svg, #zoneMap .zm-svg) { display: block !important; flex: none; width: 20px; height: 20px; fill: none; stroke-width: 2.4; stroke: #19e6c1; filter: drop-shadow(0 0 4px rgba(25,230,193,0.6)); }
+        body.corners.deckgauge #zoneLine #zoneMap .zm-svg { stroke: #ffe733; filter: drop-shadow(0 0 4px rgba(255,231,51,0.6)); }
+        body.corners.deckgauge :is(#topToggles #btnQuests .top-tag, #topToggles #btnSettings .top-tag, #zoneMap .zm-t) { display: block !important; font: italic 900 10px/1 var(--neo-font) !important; letter-spacing: 0.04em; color: #e8f0ff; text-shadow: none; }
+        body.corners.deckgauge :is(#topToggles #btnQuests, #topToggles #btnSettings, #zoneMap):hover::before { background: linear-gradient(180deg, rgba(20,58,68,0.95), rgba(8,20,28,0.97)); } body.corners.deckgauge :is(#btnQuests, #btnSettings, #zoneMap):active { filter: brightness(1.2); }
+    }
     body.info-open #radialRoot { display: none !important; }   /* the INFO panel is full height on a phone: nothing floats over it */
     @media (max-height: 600px) { body.panel-open #topHud, body.panel-open #topToggles { display: none !important; } }   /* a short screen gives the panel the whole height */
-    body.alarm-on #alarmIcon { display: block; }
-    @media (max-width: 900px) { #shardGems { width: 46px; height: 46px; } #shardCount { font-size: 26px; } #alarmIcon { width: 36px; height: 33px; } }
-    @media (max-width: 560px) { #shardGems { width: 38px; height: 38px; } #shardCount { font-size: 22px; } #alarmIcon { width: 30px; height: 28px; } }
+    @media (max-width: 900px) { #shardGems { width: 46px; height: 46px; } #shardCount { font-size: 26px; } }
+    @media (max-width: 560px) { #shardGems { width: 38px; height: 38px; } #shardCount { font-size: 22px; } }
 
     /* ── THE SLIDER TOOLBOX (js/toolbox.js): the dock is a strip you SLIDE sideways through (swipe, drag, wheel or the arrows); edges fade where more is hidden ── */
     #dockPrev, #dockNext { display: none; }
@@ -1254,7 +1268,7 @@
     #mixTool .mt-foe-dmg b { font: 700 8.5px/13px monospace; color: #9dffc4; margin-right: 3px; } #mixTool .mt-foe-dmg b.rs { color: #a9b4cc; margin: 0 3px 0 4px; }
     #mixTool .mt-foe-dmg i { display: inline-block; margin: 0 2px 0 0; padding: 0 3px; border-radius: 3px; font: 700 8.5px/13px monospace; font-style: normal; letter-spacing: 0.02em; color: #9dffc4; background: rgba(120,255,170,0.16); border: 1px solid rgba(120,255,170,0.5); }
     #mixTool .mt-foe-dmg i.rs { color: #a9b4cc; background: rgba(160,170,200,0.12); border-color: rgba(160,170,200,0.38); }
-    #mixTool .mt-foe-dmg b.im { color: #ffd36a; margin: 0 3px 0 4px; } #mixTool .mt-foe-dmg i.im { color: #ffd36a; background: rgba(255,200,80,0.12); border-color: rgba(255,200,80,0.45); }   /* IMMUNE: the roly-poly's (docs/ELECTRIC-BREED.md) */
+    #mixTool .mt-foe-dmg b.im { color: #ffd36a; margin: 0 3px 0 4px; } #mixTool .mt-foe-dmg i.im { color: #ffd36a; background: rgba(255,200,80,0.12); border-color: rgba(255,200,80,0.45); }   /* IMMUNE: a race's row that has it (the roly-poly's till 2026-12-11) */
     #mixTool .mt-foe-go { grid-column: 1 / -1; margin: 5px -12px 0 -8px; padding: 5px 12px 5px 8px; font: italic 900 13px var(--neo-font); letter-spacing: 0.06em; text-align: center; color: #fff; background: linear-gradient(180deg, #ff5a2a, #b82208); text-shadow: 0 1px 0 rgba(0,0,0,0.4); }
     #mixTool .mt-foe:hover .mt-foe-go { filter: brightness(1.15); } #mixTool .mt-foe.going .mt-foe-go { background: linear-gradient(180deg, #5a2a1c, #2a0e08); color: #ff9a7a; } #mixTool .mt-foe.idle { cursor: default; } #mixTool .mt-foe.idle .mt-foe-go { background: #1d2540; color: #6d7fa6; }
     @media (max-width: 700px) { #mixTool .mt-foe-slot { position: absolute; left: 0; bottom: calc(38px + var(--mt-lift, 0px)); } #mixTool .mt-foe { margin: 0; } }
@@ -1320,10 +1334,6 @@
     #squadBar .sb-slot.has-ab2 .sb-ab2 { display: block; }
     #squadBar .sb-ab2.wait { color: #ff8a3a; background: #23283a; } #squadBar .sb-ab2.busy { color: #05070f; background: #b8772e; } #squadBar .sb-ab2.aim { color: #05070f; background: #ffffff; }
     #ccSquadBox .sb-ab2 { display: none !important; }
-    /* THE MUTATOR'S CLONE on the bar (js/party.js _partyCloneCard): a card after the squad's three while the clone lives, in the Mutator's purple, a small CLONE tag on it; a tap picks it alone, its i is its INFO */
-    #squadBar .sb-ctag { display: none; position: absolute; right: 34px; top: 4px; padding: 0 5px; font: italic 900 8px/12px var(--neo-font); letter-spacing: 0.08em; color: #05070f; background: var(--c, #c06bff); pointer-events: none; }
-    body.corners #squadBar .sb-ctag { display: block; } body.corners #squadBar .sb-clone .sb-name { padding-right: 60px; }   /* (a phone's row has no room for the tag: the purple says it) */
-    @media (max-width: 420px) { body.has-clone #squadBar .sb-slot { width: 84px; padding-right: 6px; } }   /* (four cards in a phone's row: a little narrower each, so the row stays on the screen) */
     @media (max-width: 560px) { #squadBar .sb-ab { right: 4px; padding: 0 5px; font-size: 9px; } #squadBar .sb-slot.has-ab .sb-sub, #squadBar .sb-slot.has-ab .sb-hp { margin-right: 0; } #squadBar .sb-ab2 { right: 4px; padding: 0 5px; font-size: 9px; bottom: 23px; } }
     /* THE SQUAD IS FULL: WHO MAKES ROOM (js/party.js partyPickOpen): one of the three (it holds a room with a place, or is exiled after a confirm), or nobody (the new one holds a room), or cancel */
     /* (above the Command Center and the cards, 60: a recruit or an offspring asked for from inside the roster shows over it; under the consoles, 70, and the card pickers, 80) */
@@ -1432,6 +1442,7 @@
     #ccRoot.carousel .cf-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
     #ccRoot.carousel .cf-name { font: italic 900 30px/1.05 var(--neo-font); color: var(--c); text-shadow: 0 0 16px color-mix(in srgb, var(--c) 70%, transparent); overflow-wrap: anywhere; }
     #ccRoot.carousel .cf-state { align-self: flex-start; padding: 3px 10px; background: var(--tc, #19e6c1); color: #05070f; font: italic 900 11px/1.1 var(--neo-font); letter-spacing: 0.04em; transform: skewX(-9deg); white-space: nowrap; }
+    #ccRoot.carousel .cf-bar .cf-k { white-space: nowrap; } @media (max-width: 1100px), (max-height: 800px) { #ccRoot.carousel .cf-txt:has(.cf-en) { gap: 5px; } #ccRoot.carousel .cf-txt:has(.cf-en) .cf-bars { gap: 3px; } #ccRoot.carousel .cf-bar { font-size: 10px; letter-spacing: 0.03em; } #ccRoot.carousel .cf-bar em { font-size: 12px; } }   /* (ten numbers on the card since 2026-12-12: closer on a smaller iPad, every label on one line) */ #ccRoot.carousel .cf-name.tap { cursor: pointer; } #ccRoot.carousel .cf-name.tap::after { content: " \25B8"; font-size: 0.7em; vertical-align: 0.12em; opacity: 0.85; }   /* its INFO: a tap on its name (js/commandcenter.js _ccFocusBuild; the owner, 2026-12-12) */
     #ccRoot.carousel .cf-bars { display: flex; flex-direction: column; gap: 11px; margin-top: 4px; }
     #ccRoot.carousel .cf-bar { display: grid; grid-template-columns: 84px minmax(0, 1fr) minmax(70px, max-content); align-items: center; gap: 12px; font: 700 11px/1 monospace; letter-spacing: 0.06em; color: #aebbdc; }
     #ccRoot.carousel .cf-bar i { display: block; height: 10px; background: #1b2646; transform: skewX(-9deg); } #ccRoot.carousel .cf-bar i b { display: block; height: 100%; background: var(--c); } #ccRoot.carousel .cf-bar.mid i b { background: #ffd34d; } #ccRoot.carousel .cf-bar.low i b { background: #ff5a3a; } #ccRoot.carousel .cf-bar.xp i b { background: #9ca8ff; transition: width 0.3s; }   /* its XP and how far it is from evolving (js/commandcenter.js _ccFocusStats) */
@@ -1497,7 +1508,7 @@
     @media (max-width: 1100px) { #ccRoot.carousel #ccSquadBox .sb-thumb { display: none; } #ccRoot.carousel #ccSquadBox .sb-sub { letter-spacing: 0.02em; } #ccRoot.carousel #ccSquadBox .sb-x { padding: 3px 6px; } #ccRoot.carousel #ccSquadBox .sb-name { font-size: 14.5px; } #ccRoot.carousel .cc-filters { gap: 5px; } #ccRoot.carousel .cc-filters .cc-btn.small { padding: 0 9px; } #ccRoot.carousel .cc-filters .cc-btn.small .cc-bl { font-size: 11.5px; letter-spacing: 0.02em; } #ccRoot.carousel .cc-filters .cc-btn.sep { margin-left: 6px; } #ccRoot.carousel .cc-pk-t small { letter-spacing: 0.02em; } #ccRoot.carousel .cc-body { grid-template-columns: minmax(0, 1fr) 232px; gap: 12px 16px; } #ccRoot.carousel .cf-card { gap: 18px; padding: 16px 18px; } #ccRoot.carousel .cf-name { font-size: 26px; } #ccRoot.carousel .cf-bar { grid-template-columns: 70px minmax(0, 1fr) minmax(62px, max-content); } #ccRoot.carousel .cf-arrow { width: 52px; height: 52px; } }
     @media (max-width: 900px) { #ccRoot.carousel #ccSquadBox .sb-sub { display: none; } }   /* (the card in view says how it is) */
     @media (max-width: 900px) { #ccRoot.slabs .cc-title { font-size: 28px; white-space: nowrap; } #ccRoot.slabs .cc-head { gap: 10px; } #ccRoot.slabs .cc-close { height: 44px; padding: 0 16px; font-size: 17px; white-space: nowrap; } }
-    @media (max-width: 820px) { #ccRoot.carousel .cc-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-rows: auto; grid-template-areas: "squad" "focus" "side" "filters" "strip" "swap"; flex-direction: initial; } #ccRoot.carousel .cc-focus { height: 270px; min-height: 0; } #ccRoot.carousel .cc-stats { display: none; } #ccRoot.carousel .cc-side { min-height: auto; max-height: none; overflow: visible; padding-bottom: 0; -webkit-mask-image: none; mask-image: none; } #ccRoot.carousel .cc-disband { width: 104px; } #ccRoot.carousel #ccSquadBox .sb-slot { padding-left: 18px; padding-right: 10px; gap: 8px; } #ccRoot.carousel #ccSquadBox .sb-thumb { display: none; } }
+    @media (max-width: 820px) { #ccRoot.carousel .cc-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-rows: auto; grid-template-areas: "squad" "focus" "side" "filters" "strip" "swap"; flex-direction: initial; } #ccRoot.carousel .cc-focus { height: 296px; min-height: 0; } #ccRoot.carousel .cc-stats { display: none; } #ccRoot.carousel .cc-side { min-height: auto; max-height: none; overflow: visible; padding-bottom: 0; -webkit-mask-image: none; mask-image: none; } #ccRoot.carousel .cc-disband { width: 104px; } #ccRoot.carousel #ccSquadBox .sb-slot { padding-left: 18px; padding-right: 10px; gap: 8px; } #ccRoot.carousel #ccSquadBox .sb-thumb { display: none; } }
     @media (max-height: 760px) { #ccRoot.slabs { padding-top: 12px; padding-bottom: 12px; } #ccRoot.slabs .cc-head { padding-bottom: 10px; } #ccRoot.slabs .cc-title { font-size: 32px; } #ccRoot.slabs .cc-close { height: 44px; font-size: 18px; } #ccRoot.carousel .cc-body { gap: 10px 16px; } #ccRoot.carousel #ccSquadBox .sb-slot, #ccRoot.carousel .cc-disband { height: 62px; } #ccRoot.carousel .cc-swap { min-height: 52px; } #ccRoot.carousel .cc-pick { height: 52px; } #ccRoot.carousel .cf-card { padding: 14px 20px; } }
     /* the move choices on a unit's INFO tab (js/unitinfo.js) */
     #unitInfo .ui-choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; } #unitInfo .ui-choice { font: italic 900 15px var(--neo-font); padding: 8px 14px; color: #cfe0ff; background: #0b1226; border: 2px solid #8aa0c8; cursor: pointer; clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%); touch-action: manipulation; } #unitInfo .ui-choice.on { color: #05070f; background: var(--c, #ffe733); border-color: var(--c, #ffe733); }
@@ -1801,7 +1812,7 @@
     body.corners #topToggles #dockScroll { flex-direction: column-reverse; gap: 6px; padding: 2px 6px 2px 8px; overflow-x: hidden; overflow-y: auto; max-height: calc(100vh - var(--dk-bottom) - 8px); scroll-snap-type: y proximity; touch-action: pan-y; -webkit-mask-image: none !important; mask-image: none !important; }
     body.corners #topToggles .top-btn { width: 168px; height: 40px; min-width: 0; padding: 0 14px; justify-content: flex-start; gap: 10px; font-size: 16px; }
     body.corners #topToggles .top-btn svg { width: 22px; height: 22px; } body.corners #topToggles .top-tag { display: inline !important; font-size: 16px !important; }
-    body.corners #btnRoster { order: 1; } body.corners #btnCards { order: 2; } body.corners #btnQuests { order: 3; } body.corners #dockScroll .dock-sep { order: 4; } body.corners #btnClones { order: 5; } body.corners #btnFacility { order: 6; } body.corners #btnSettings { order: 7; } body.corners #btnCtrl { order: 8; }
+    body.corners #btnRoster { order: 1; } body.corners #btnCards { order: 2; } body.corners #btnQuests { order: 3; } body.corners #dockScroll .dock-sep { order: 4; } body.corners #btnFacility { order: 6; } body.corners #btnSettings { order: 7; } body.corners #btnCtrl { order: 8; }
     body.corners #dockScroll .dock-sep { align-self: stretch; width: auto; height: 3px; margin: 2px 12px; transform: none; background: linear-gradient(90deg, transparent, #26324f, transparent); }
     body.corners #facilityNewChip { display: none !important; }
     /* ═══ THE BOTTOM ROW (build 2026-11-12g; the owner, 2026-11-12: "I want to make it to where the UI is cleaned up a little bit. It looks more natural. Things are packed together where they should
@@ -1811,10 +1822,8 @@
        CORE. The dialogue's box is at the top left under QUESTS (js/dialogue.js); a member's card opens at the foot over the orders and the strip (js/squadfly.js). The agent's, provisional: the sizes, the tab,
        the strip over THE CORE upright, CARDS under the PACK. ═══ */
     body.corners { --dk-bottom: calc(var(--cn-bottom) + var(--cn-tool)); --sb-th: 58px; --kit-w: 56px; --kit-h: 54px; --sb-left: calc(14px + var(--cn-w) + 8px); --sb-tw: clamp(88px, calc((100vw - var(--cn-w) - 426px) / 3), 200px); }
-    body.corners.has-clone { --sb-tw: clamp(72px, calc((100vw - var(--cn-w) - 432px) / 4), 200px); }   /* (the Mutator's clone is a fourth card) */
     body.corners.foe-up { --dk-bottom: calc(var(--cn-bottom) + 252px); --sb-left: 258px; --sb-tw: clamp(72px, calc((100vw - 662px) / 3), 200px); }   /* (since build 2026-11-13f: the upright attack card and its tabs end 244 px in, the strip stands 14 px past them; the card is 240 tall, the dock's empty foot stands over it) */   /* (an enemy card over the orders: its ALL, RUN, COME and ATTACK stand out past them, ATTACK's badge 83 px, and the strip slides over to make room) */
-    body.corners.foe-up.has-clone { --sb-tw: clamp(64px, calc((100vw - 668px) / 4), 200px); }   /* (the strip runs to THE CORE since build 2026-11-12h: CARDS and the PACK are in its slab) */
-    @media (max-width: 1019px) { body.corners, body.corners.foe-up { --sb-left: calc(14px + var(--cn-w) + 8px); --sb-tw: clamp(88px, calc((100vw - var(--cn-w) - 78px) / 3), 200px); } body.corners.has-clone, body.corners.foe-up.has-clone { --sb-tw: clamp(72px, calc((100vw - var(--cn-w) - 84px) / 4), 200px); } }
+    @media (max-width: 1019px) { body.corners, body.corners.foe-up { --sb-left: calc(14px + var(--cn-w) + 8px); --sb-tw: clamp(88px, calc((100vw - var(--cn-w) - 78px) / 3), 200px); } }
     body.corners #topToggles #dockScroll { padding-bottom: 0; }
     body.corners #topToggles #btnRoster { width: var(--cn-w); margin-left: -8px; }   /* (as wide as the orders under it, its left on theirs) */
     body.corners #squadBar { left: var(--sb-left); bottom: calc(var(--cn-bottom) + var(--vv-bottom, 0px)); width: auto; flex-direction: row; align-items: flex-end; gap: 0; transition: left 0.3s ease; }
@@ -1845,7 +1854,6 @@
     @media (min-width: 1020px) and (max-width: 1100px) { body.corners #squadBar .sb-thumb { display: none; } body.corners #squadBar .sb-sub { display: none; } }   /* (narrower cards keep their names: the picture goes, the element's colour stays; upright the strip has room) */
     body.corners.foe-up #squadBar .sb-thumb { display: none; }   /* (as narrow in a fight) */
     body.corners #squadBar .sb-slot.empty:not(.call) { display: none; }   /* (the strip is as long as the squad: an open slot is the roster's) */
-    body.corners #squadBar .sb-slot.sb-clone { order: 50; }
     body.corners #squadBar .sb-slot.sb-join { animation: sb-join 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) both; }   /* a member who joins: the strip grows to take its card */
     @keyframes sb-join { from { width: 0; padding-left: 0; padding-right: 0; margin-right: 0; opacity: 0; } 55% { opacity: 1; } }
     body.corners.squad-tucked #squadBar .sb-slot { width: 0; padding-left: 0; padding-right: 0; margin-right: 0; opacity: 0; pointer-events: none; animation: none; }
@@ -1868,27 +1876,23 @@
     #cbScreen { display: none; }
     body.cb-on #cbScreen { display: block; position: fixed; inset: 0; z-index: 30; pointer-events: none; font-family: var(--neo-font); color: #fff; }
     body.cb-on :is(#squadBar, #mixTool, #coreHud, #btnPack, #kitCards, #topToggles, #squadFly, #zoneLine) { visibility: hidden !important; }
-    #cbScreen .cb-foes { position: absolute; right: calc(12px + env(safe-area-inset-right, 0px)); top: calc(12px + env(safe-area-inset-top, 0px)); width: 262px; padding: 6px 12px 10px 14px; background: rgba(7,11,22,0.88); border-top: 3px solid #ff4a1c; clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%, 0 14px); pointer-events: auto; }
-    #cbScreen .cb-foes h4 { margin: 0 0 2px; font: italic 900 15px/1.2 var(--neo-font); letter-spacing: 0.08em; color: #ff8a6a; }
-    #cbScreen .cb-foe { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; margin-top: 6px; align-items: center; }
-    #cbScreen .cb-foe b { font: italic 900 14px/1.15 var(--neo-font); }
-    #cbScreen .cb-hp, #cbScreen .cb-hpn { font: 700 12px/1 monospace; color: #dfe7f5; }
-    #cbScreen .cb-bar, #cbScreen .cb-hbar { grid-column: 1 / 3; display: block; height: 6px; margin-top: 3px; background: rgba(255,255,255,0.14); transform: skewX(-14deg); }
-    #cbScreen .cb-bar u { display: block; height: 100%; background: #ff4a1c; text-decoration: none; } #cbScreen .cb-hbar u { display: block; height: 100%; background: var(--c); text-decoration: none; }
-    /* THE PLANNED TURN (build 2026-11-17fq; js/cardbattle.js): the END TURN button under RUN, and a held card */
-    #cbScreen #cbEnd { display: none; width: 100%; margin-top: 8px; height: 48px; border: 2px solid #ffe733; background: linear-gradient(180deg, #3a3310, #14110a); color: #fff; font: italic 900 20px/1 var(--neo-font); letter-spacing: 0.14em; cursor: pointer; }
+    /* THE BOTTOM RIGHT CORNER (build 2026-11-17ku; the owner, 2026-12-13: "move those to the very bottom right"; js/cardbattle.js _cbMake): BATTLE LOG, RUN and END TURN in a column, END TURN at the foot;
+       the enemies' list that stood at the top right with them is gone (their names and health on their pins). Its width is the agent's, provisional; js/cardfan.js CARD_FAN.right leaves the hand clear of it */
+    #cbScreen .cb-acts { position: absolute; right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: 188px; z-index: 7; display: flex; flex-direction: column; gap: 6px; pointer-events: auto; }
+    #cbScreen .cb-hpn { font: 700 12px/1 monospace; color: #dfe7f5; }
+    #cbScreen .cb-hbar { grid-column: 1 / 3; display: block; height: 6px; margin-top: 3px; background: rgba(255,255,255,0.14); transform: skewX(-14deg); }
+    #cbScreen .cb-hbar u { display: block; height: 100%; background: var(--c); text-decoration: none; }
+    /* THE PLANNED TURN (build 2026-11-17fq; js/cardbattle.js): the END TURN button under RUN (kept in its place while it is away: RUN does not move), and a held card */
+    #cbScreen #cbEnd { display: block; visibility: hidden; width: 100%; height: 52px; border: 2px solid #ffe733; background: linear-gradient(180deg, #3a3310, #14110a); color: #fff; font: italic 900 20px/1 var(--neo-font); letter-spacing: 0.14em; cursor: pointer; }
     #cbScreen #cbEnd:active { background: #ffe733; color: #10151d; }
-    /* THE BATTLE LOG (build 2026-11-17hn; js/cardbattle.js CB_LOG; the owner, 2026-12-06, design/battle/battle-log-a2.png): the last lines under END TURN, a bar at its foot (HIDE, FULL LOG), a tab when hidden; FULL LOG every line, CLOSE at its foot */
-    #cbScreen .cb-log { margin-top: 8px; border-top: 2px solid rgba(25,230,193,0.55); }
-    #cbScreen .cb-loglines { padding: 5px 2px 4px; min-height: 48px; }
+    /* THE BATTLE LOG (build 2026-11-17hn; js/cardbattle.js CB_LOG; the owner, 2026-12-06, design/battle/battle-log-a2.png): FULL LOG every line, CLOSE at its foot; since build 2026-11-17ku no lines
+       in sight, its button over RUN in the bottom right corner opens it */
     #cbScreen .cb-ll { font: 700 11px/1.35 monospace; color: #dfe7f5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.02em; }
     #cbScreen .cb-ll.round { color: #ffe733; } #cbScreen .cb-ll.you { color: #8ff0ff; } #cbScreen .cb-ll.tactic { color: #ffb347; } #cbScreen .cb-ll.foe, #cbScreen .cb-ll.bad { color: #ff7a7a; } #cbScreen .cb-ll.none { color: #6f7f9f; } #cbScreen .cb-ll.stfoe { color: #b6ff6a; } #cbScreen .cb-ll.stmine { color: #ff9ad0; } #cbScreen .cb-ll .cb-lfx { display: inline; color: #93a3c4; font-weight: 400; }
     #cbScreen .cb-logbar { display: flex; border: 2px solid #19e6c1; background: rgba(14,40,46,0.92); }
     #cbScreen .cb-logbar button, #cbScreen .cb-logtab { flex: 1; min-height: 34px; border: 0; background: none; color: #19e6c1; font: italic 900 13px/1 var(--neo-font); letter-spacing: 0.06em; cursor: pointer; pointer-events: auto; }
-    #cbScreen .cb-logbar button + button { border-left: 2px solid #19e6c1; }
     #cbScreen .cb-logbar button:active, #cbScreen .cb-logtab:active { background: #19e6c1; color: #0b1222; }
-    #cbScreen .cb-logtab { display: none; width: 100%; border: 2px solid #19e6c1; background: rgba(14,40,46,0.92); }
-    #cbScreen .cb-log.hid { border-top: 0; } #cbScreen .cb-log.hid .cb-loglines, #cbScreen .cb-log.hid .cb-logbar { display: none; } #cbScreen .cb-log.hid .cb-logtab { display: block; }
+    #cbScreen .cb-logtab { display: block; flex: none; width: 100%; border: 2px solid #19e6c1; background: rgba(14,40,46,0.92); touch-action: manipulation; }
     #cbScreen .cb-logfull { display: none; position: absolute; right: calc(12px + env(safe-area-inset-right, 0px)); top: calc(12px + env(safe-area-inset-top, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: 340px; max-width: calc(100% - 24px); z-index: 8; flex-direction: column; background: rgba(7,11,22,0.95); border: 2px solid #19e6c1; pointer-events: auto; }
     #cbScreen .cb-logfull.on { display: flex; }
     #cbScreen .cb-logfull h4 { margin: 0; padding: 10px 14px 6px; font: italic 900 16px/1.2 var(--neo-font); letter-spacing: 0.08em; color: #19e6c1; }
@@ -1915,7 +1919,7 @@
     #cbScreen .cb-card.cb-tc { flex: 0 0 auto; width: auto; min-width: 84px; height: 28px; padding: 0 8px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; color: var(--k); clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px); background: linear-gradient(160deg, #1a2140, #0b1124); }
     #cbScreen .cb-card.cb-tc b { font: italic 900 11px/1 var(--neo-font); letter-spacing: 0.06em; } #cbScreen .cb-card.cb-tc small { font: 700 8px/1 monospace; color: #9fb0d6; letter-spacing: 0.06em; } #cbScreen .cb-card.cb-tc.wait { opacity: 0.55; } #cbScreen .cb-card.cb-tc.queued { opacity: 1; border: 1px solid #ffe733; }
     #cbScreen .cb-enn.cb-left { margin-left: auto; }
-    #cbScreen #cbRun { display: block; width: 100%; margin-top: 10px; height: 48px; border: 2px solid #ff4a1c; background: linear-gradient(180deg, #3a1a1a, #12080a); color: #fff; font: italic 900 20px/1 var(--neo-font); letter-spacing: 0.08em; clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%, 0 10px); cursor: pointer; touch-action: manipulation; }
+    #cbScreen #cbRun { display: block; width: 100%; height: 44px; border: 2px solid #ff4a1c; background: linear-gradient(180deg, #3a1a1a, #12080a); color: #fff; font: italic 900 20px/1 var(--neo-font); letter-spacing: 0.08em; clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%, 0 10px); cursor: pointer; touch-action: manipulation; }
     #cbScreen .cb-band { position: absolute; left: 0; right: 0; bottom: 0; height: calc(250px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to bottom, rgba(5,8,16,0), rgba(5,8,16,0.84) 26px, rgba(5,8,16,0.95)); pointer-events: auto; }
     #cbScreen .cb-row { position: absolute; left: 12px; right: 12px; top: 22px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 9px; }
     #cbScreen .cb-col { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 6px 7px 0; border-top: 3px solid var(--c); background: linear-gradient(to bottom, color-mix(in srgb, var(--c) 16%, transparent), transparent 60%); clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%, 0 12px); }
@@ -1970,6 +1974,14 @@
     #cbScreen .cb-res { position: absolute; left: 50%; top: calc(78px + env(safe-area-inset-top, 0px)); transform: translateX(-50%) skewX(-12deg); box-sizing: border-box; width: max-content; max-width: min(390px, calc(100vw - 32px)); padding: 3px 14px 4px; font: italic 800 11px/1.25 var(--neo-font); letter-spacing: 0.08em; text-align: center; color: #c9fbff; background: rgba(5, 8, 16, 0.86); border: 1.5px solid #5ff3ff; pointer-events: none; }   /* RESONANCE (js/cardbattle.js): the card on the field, its name over what it does */
     #cbScreen .cb-res b { display: block; font-weight: 900; font-size: 12px; color: #5ff3ff; letter-spacing: 0.12em; }
     #cbScreen .cb-res:empty { display: none; }
+    #cbScreen .cb-speed { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: calc(100vw - 32px); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; pointer-events: none; }   /* BY SPEED (js/cardbattle.js): the round's order while it plays out, yours teal, theirs red, the one acting lit */
+    #cbScreen .cb-speed:empty { display: none; }
+    #cbScreen .cb-speed i { font: italic 800 12px/1 var(--neo-font); letter-spacing: 0.06em; white-space: nowrap; padding: 6px 10px; transform: skewX(-12deg); color: #c9fff4; background: rgba(5, 8, 16, 0.86); border: 1.5px solid #19e6c1; }
+    #cbScreen .cb-speed i b { margin-right: 6px; color: #ffe733; }
+    #cbScreen .cb-speed i.foe { color: #ffd2c2; border-color: #ff6a4a; }
+    #cbScreen .cb-speed i.now { color: #05070f; background: #19e6c1; } #cbScreen .cb-speed i.foe.now { background: #ff6a4a; } #cbScreen .cb-speed i.now b { color: #05070f; }
+    #cbScreen .cb-speed i.done { opacity: 0.45; } #cbScreen .cb-speed i.down { opacity: 0.3; text-decoration: line-through; }
+    #cbScreen .cb-speed i.cb-sph { color: #ffe733; background: none; border: none; padding: 6px 4px; }
     #cbScreen .cb-pick { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); display: none; flex-direction: column; align-items: center; gap: 12px; padding: 18px 22px; background: rgba(5, 8, 16, 0.92); border: 2px solid #ffe733; box-shadow: 0 0 24px rgba(255, 231, 51, 0.35); pointer-events: auto; z-index: 3; }
     #cbScreen .cb-pick.on { display: flex; } #cbScreen .cb-pick > b { font: italic 900 16px/1.2 var(--neo-font); letter-spacing: 0.1em; color: #ffe733; text-align: center; }
     #cbScreen .cb-pk { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 260px; padding: 10px 16px; background: #141c30; border: 2px solid #ffe733; color: #fff; cursor: pointer; }
@@ -1992,6 +2004,10 @@
     #cbScreen #cbFan .cf-card.cf-up { filter: drop-shadow(0 0 18px color-mix(in srgb, var(--k) 70%, transparent)) drop-shadow(0 14px 22px rgba(0,0,0,0.6)); }
     #cbScreen #cbFan .cf-card.wait { filter: saturate(0.45) brightness(0.72) drop-shadow(0 10px 16px rgba(0,0,0,0.55)); opacity: 1; }
     #cbScreen #cbFan .cf-card.lifted { opacity: 0.3; }
+    /* A CARD DRAGGED (the owner, 2026-12-13: "Cards drop while dragging"; js/cardfan.js cardFanDragged): the hand slides down out of the fight, its tops in sight; the one dragged (its tile follows the finger) and the shadows at the bottom go */
+    #cbScreen #cbFan .cf-card.cf-hand, #cbScreen #cbFan .cf-card.cf-own, #cbScreen #cbFan .cf-card.cf-flip { transition: transform 0.18s ease-out, opacity 0.18s; }
+    #cbScreen #cbFan.cf-dragging .cf-card.lifted { opacity: 0; }
+    #cbScreen #cbFan::before, #cbScreen #cbFan .cf-shade { transition: opacity 0.2s; } #cbScreen #cbFan.cf-dragging::before, #cbScreen #cbFan.cf-dragging .cf-shade { opacity: 0; }
     /* THE CUBE'S OPTIONS, a look of their own (js/cubeoptions.js; the owner, 2026-12-05: "A look of their own"): the class's colour on a darker face, a double edge, the symbol's plate large, the level and power on a band */
     #cbScreen #cbFan .cf-card.cb-option { background: linear-gradient(165deg, color-mix(in srgb, var(--k) 26%, #070b18) 0%, #070b18 58%); border: 3px double var(--k); border-radius: 14px; box-shadow: inset 0 0 26px color-mix(in srgb, var(--k) 35%, transparent), 0 10px 18px rgba(0,0,0,0.55); display: flex; flex-direction: column; align-items: center; padding: 12px 12px 10px; text-align: center; }
     #cbScreen #cbFan .cf-card.cb-option .cb-tag { order: 3; width: 100%; padding: 3px 0; background: var(--k); color: #05070f; font-weight: 900; letter-spacing: 0.06em; }
@@ -2008,6 +2024,7 @@
     #cbScreen #cbFan .cf-plain, #cbScreen #cbFan .cf-own { display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; padding: 18px 16px 60px 20px; background: linear-gradient(160deg, #16224a, #0b1124 55%, #05070f); border: 3px solid var(--k); clip-path: polygon(26px 0, 100% 0, 100% 100%, 0 100%, 0 26px); overflow: hidden; }
     #cbScreen #cbFan .cf-own .cb-art { position: absolute; inset: 0; background-size: cover; background-position: center 30%; }
     #cbScreen #cbFan .cf-own.art::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 64%; background: linear-gradient(180deg, transparent, rgba(5,7,15,0.94) 50%); }   /* (the words read over the picture) */
+    #cbScreen #cbFan .cf-own.art.cf-faced::after { content: none; }   /* (the one card face reads by its own panel: the old fade lay over its words, so an attack card's read dark: seen 2026-12-13 in the owner's picture) */
     #cbScreen #cbFan .cf-own.art:not(.cf-faced) > :not(.cb-art) { position: relative; z-index: 1; }   /* (not on the one card face: its tab over its top and its face are placed by their own rules, step 4) */ #cbScreen #cbFan .cf-own.cf-lent .cb-ico { display: none; }
     /* THE SWITCH (js/cardfan.js cardFanFlip): a grey card at the fan's end, its arrow and the set it shows */
     /* THE SWITCH (js/cardfan.js): a shadowy card in the screen's greyed-out bottom-right corner (the owner, 2026-12-05: "that side of the screen would be grayed out and it would have a shadowy card there") */
@@ -2145,11 +2162,11 @@
        INDEX row: js/settings.js), CLONES off the HUD (the CLONE BAY is a station in the Experiment Lab: js/stations.js). The dock is ROSTER alone, on the orders. Then: "Those icons look awful, and the map
        should be on the opposite side of the location tag": the cog and the map are rendered in 3-D (design/hud/bake-icons.js: img/hud/icon_cog.png, icon_map.png), MAP left of the room's name. The
        agent's, provisional: the icons' look. ═══ */
-    body.corners #topToggles :is(#btnClones, #btnCtrl, #btnFacility, .dock-sep) { display: none !important; }   /* (MAP: its own button by the room's name, #zoneMap) */
+    body.corners #topToggles :is(#btnCtrl, #btnFacility, .dock-sep) { display: none !important; }   /* (MAP: its own button by the room's name, #zoneMap) */
     body.corners #topToggles #btnSettings { position: fixed; left: calc(14px + 168px + 10px); top: 8px; width: 52px; height: 52px; min-width: 0; padding: 0; justify-content: center; z-index: 1; }
     body.corners #topToggles #btnSettings::before { display: none; }   /* (no slab: just the cog) */
     body.corners #topToggles #btnSettings > svg, body.corners #topToggles #btnSettings .top-tag { display: none !important; }
-    .hud-ico { display: none; } #zoneMap { display: none; }
+    .hud-ico { display: none; } #zoneMap { display: none; } .zm-svg, .zm-t { display: none; }
     body.corners #topToggles #btnSettings .cog-ico { display: block; width: 52px; height: 52px; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.7)); transition: transform 0.2s ease; }
     body.corners #zoneMap { display: block; flex: none; width: 54px; height: 54px; margin: -8px 0; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }   /* MAP, left of the room's name: the name and the network stay at the right edge */
     body.corners #zoneMap .hud-ico { display: block; width: 54px; height: 54px; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.75)); transition: transform 0.2s ease; }
@@ -2440,7 +2457,7 @@
       <div id="ultWrap" onclick="fireArmySurge()"><div id="ult"></div><span id="ultLabel">ULTIMATE</span><button id="siphonBtn" onclick="event.stopPropagation();toggleSiphon()" title="Draw charge from your followers">⌁</button></div>
     </div>
     <div id="hudRight">
-      <div id="zoneLine"><button id="zoneMap" type="button" onclick="facilityInspectToggle()" title="Facility map: look the facility over" aria-label="Facility map"><img class="hud-ico" data-ico="img/hud/icon_map.png" alt="" aria-hidden="true"></button><span id="alarmIcon" role="img" aria-label="Alarm" title="Alarm"><svg viewBox="0 0 48 44" aria-hidden="true"><path d="M24 4 L45 40 H3 Z" fill="rgba(255,60,30,0.18)" stroke="#ff4a1c" stroke-width="4" stroke-linejoin="round"/><path d="M24 17 V28" stroke="#ff4a1c" stroke-width="4.5" stroke-linecap="round"/><circle cx="24" cy="34" r="2.7" fill="#ff4a1c"/></svg></span><div id="zoneInfo" title="The room you are in" style="color:#0f8;font-size:13px;font-weight:bold;background:rgba(0,0,0,0.8);padding:2px 8px;border-radius:4px;">Crystal Chamber</div></div>
+      <div id="zoneLine"><button id="zoneMap" type="button" onclick="facilityInspectToggle()" title="Facility map: look the facility over" aria-label="Facility map"><img class="hud-ico" data-ico="img/hud/icon_map.png" alt="" aria-hidden="true"><svg class="zm-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l5.5-2.5 7 2.5 5.5-2.5v13.5l-5.5 2.5-7-2.5-5.5 2.5z"/><path d="M8.5 4v13.5M15.5 6.5V20"/></svg><b class="zm-t">MAP</b></button><div id="zoneInfo" title="The room you are in" style="color:#0f8;font-size:13px;font-weight:bold;background:rgba(0,0,0,0.8);padding:2px 8px;border-radius:4px;">Crystal Chamber</div></div>
     </div>
   </div>
   <div id="topToggles">
@@ -2450,7 +2467,6 @@
     <button id="btnCards" class="top-btn" onclick="cardsToggle()" title="Equip cards: the hand you take into a run, your two slots, and the collection you unlock" aria-label="Equip cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6" width="10" height="14" rx="1.6"/><path d="M8 3.5h9a2 2 0 0 1 2 2V16" stroke-linecap="round"/><path d="M6.5 11h4M6.5 14h4" stroke-linecap="round" stroke-width="1.8"/></svg><span class="top-tag">CARDS</span></button>
     <button id="btnQuests" class="top-btn" onclick="questBoxToggle()" title="Quests: what to do now, and the steps done and to come" aria-label="Quests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3.5h9l4 4v13h-13z"/><path d="M14.5 3.5v4h4"/><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4"/></svg><span class="top-tag">QUESTS</span><i class="top-bang" aria-hidden="true">!</i></button>
     <span class="dock-sep" aria-hidden="true"></span>
-    <button id="btnClones" class="top-btn" onclick="dockClones()" title="Clones" aria-label="Clones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 3 C17 8 7 16 17 21"/><path d="M17 3 C7 8 17 16 7 21"/><path d="M9 7h6M9 17h6" stroke-width="1.8"/></svg><span class="top-tag">CLONES</span></button>
     <button id="btnSettings" class="top-btn" onclick="dockSettings()" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.4"/><path d="M12 2v3.2M12 18.8V22M2 12h3.2M18.8 12H22M4.9 4.9l2.3 2.3M16.8 16.8l2.3 2.3M19.1 4.9l-2.3 2.3M7.2 16.8l-2.3 2.3"/></svg><img class="hud-ico cog-ico" data-ico="img/hud/icon_cog.png" alt="" aria-hidden="true"><span class="top-tag">SETTINGS</span></button>
     <button id="btnFacility" class="top-btn" onclick="facilityInspectToggle()" title="Facility map: look the facility over" aria-label="Facility map" style="font-family:var(--neo-font);font-style:italic;font-weight:900">MAP</button>
     <button id="btnCtrl"  class="top-btn" onclick="toggleControlsMenu()">?</button>
@@ -2482,7 +2498,6 @@
     <button class="cm-tab" data-tab="cmControls" onclick="switchCMTab('cmControls')"><i class="ix-i" data-icon="controls" data-col="#0ff" data-size="14"></i>CONTROLS</button>
     <button class="cm-tab" data-tab="cmElements" onclick="switchCMTab('cmElements')"><i class="ix-i" data-icon="wheel" data-col="#0f8" data-size="14"></i>ELEMENTS</button>
     <button class="cm-tab" data-tab="cmFollowers" onclick="switchCMTab('cmFollowers')"><i class="ix-i" data-icon="follower" data-col="#0f8" data-size="14"></i>SQUAD</button>
-    <button class="cm-tab" data-tab="cmPredators" onclick="switchCMTab('cmPredators')"><i class="ix-i" data-icon="predator" data-col="#e07040" data-size="14"></i>ENEMIES</button>
   </div>
 
   <div class="cm-body">
@@ -2490,13 +2505,13 @@
     <!-- ── START ── -->
     <div id="cmStart" class="cm-section active">
 <div class="ix-lede"><strong>Conduit</strong> in one line: the facility is dark and its power is down. Find supplies, repair the <strong>main power junction</strong> to bring every relay back online, gather a <strong>squad</strong> of followers, and keep the <strong>Crystal</strong> alive against what comes out of the arena.</div><div class="ix-h"><i class="ix-i" data-icon="crystal" data-col="#0f8" data-size="16"></i><span>HOW A GAME GOES</span></div><div class="ix-steps"><div class="ix-step"><b>1</b><i class="ix-i" data-icon="night" data-col="#aab8ff" data-size="22"></i><div><strong>Find supplies in the dark</strong><br>The facility opens in a blackout; your monitor lamp is your light. Supply cases glow: walk over one to take it. Press <span class="cm-stat">I</span> for your pack.</div></div><div class="ix-step"><b>2</b><i class="ix-i" data-icon="power" data-col="#ffe733" data-size="22"></i><div><strong>Repair the junction</strong><br>The main power junction in the Server Room is missing its power module. Side Quest flies up to the catwalks for it; install it at the junction and every relay comes on.</div></div><div class="ix-step"><b>3</b><i class="ix-i" data-icon="follower" data-col="#0f8" data-size="22"></i><div><strong>Gather a squad</strong><br>Three followers walk with you. Hatch the eggs on the pads around the facility, or buy a recruit at the Crystal in the ROSTER for <span class="cm-stat">30 &#9670;</span>. The rest hold rooms.</div></div><div class="ix-step"><b>4</b><i class="ix-i" data-icon="shard" data-col="#7fffd4" data-size="22"></i><div><strong>Hunt the arena</strong><br>Tap a creature to lock on to it, and tap its card to send your squad at it. (A Gambler with the Armory's machine gun fires with the round dial: no other class carries a weapon.) A kill pays <strong>shards</strong> on the spot and drops <strong>DNA</strong> for the Clone Bay and scrap for the Armory.</div></div><div class="ix-step"><b>5</b><i class="ix-i" data-icon="clone" data-col="#22ff88" data-size="22"></i><div><strong>Level, evolve, clone</strong><br>Followers level from kills and evolve at level <span class="cm-stat">10</span>. Spend DNA and shards in the CLONE BAY on a creature of your own.</div></div><div class="ix-step"><b>6</b><i class="ix-i" data-icon="shield" data-col="#ff4a1c" data-size="22"></i><div><strong>Defend the Crystal</strong><br>An alarm sends the creatures hunting, and they go for the Crystal. HOLD followers near it. If the Crystal falls, the game is over.</div></div></div><div class="ix-h"><i class="ix-i" data-icon="controls" data-col="#0ff" data-size="16"></i><span>THE THREE MOVES</span></div><div class="ix-grid"><div class="ix-card" style="--c:#0ff"><div class="ix-card-h"><i class="ix-i" data-icon="controls" data-col="#0ff"></i>TAP THE FLOOR</div><div class="ix-card-b">Walk there, through the doors. Tap a station or a case to use it or take it.</div></div><div class="ix-card" style="--c:#f84"><div class="ix-card-h"><i class="ix-i" data-icon="controls" data-col="#f84"></i>TAP A CREATURE</div><div class="ix-card-b">Lock on to it. Tap the enemy card to send the squad at it. A Gambler's machine gun fires with the round dial.</div></div><div class="ix-card" style="--c:#ff0"><div class="ix-card-h"><i class="ix-i" data-icon="controls" data-col="#ff0"></i>LONG-PRESS A FOLLOWER</div><div class="ix-card-b">Its card: numbers, INDEX and DISMISS. Long-press a creature for INFO (and ATTACK, with a gun in hand).</div></div></div><details class="cm-more"><summary>In detail &mdash; the tutorial and the classes</summary><div class="ctrl-title">THE OBJECTIVE PLATE</div>
-      <div class="ctrl-row cm-dim">The plate at the top right (on a phone, a small envelope that wears a <span class="cm-stat">!</span> when there is something new; tap it to unfold it) says what to do next: find supplies, find the broken junction, get its power module, repair the junction, recruit a follower, post two followers near the Crystal, defend the Crystal against a first assault, evolve a follower. The game is saved every few seconds; SETTINGS &rarr; NEW GAME throws the save away.</div>
+      <div class="ctrl-row cm-dim">The plate at the top right (on a phone, a small envelope that wears a <span class="cm-stat">!</span> when there is something new; tap it to unfold it) says what to do next: find supplies, find the broken junction, get its power module, repair the junction, recruit a follower, post two followers near the Crystal, evolve a follower. The game is saved every few seconds; SETTINGS &rarr; NEW GAME throws the save away.</div>
       <div class="ctrl-title">THE CLASSES</div>
       <div class="ctrl-row cm-dim">When the tutorial is done you <strong>choose a class</strong> (it asks you to confirm), its supply cases arrive, and <strong>the class's own stage</strong> follows (the Crystal gives each step in the dialogue box; QUESTS lists them): its gear at its station, then its loop (the Gambler: the cameras, a flare, a hunt; the Mutator: a clone, an upgrade, a serum; the Technomancer's stage is its gear alone). Any class may carry another class's gear, but only the right class may use it.</div>
       <div class="ctrl-row cm-dim"><strong>Switch class</strong> any time from your pack (<strong>SWITCH CLASS</strong>, then confirm). Each class keeps its own progress &mdash; its perks and rank, its objectives, the weapon it last held, and the Mutator's clone, which waits for it &mdash; and picks up where it left off when you switch back. Its kit comes the first time only. It all lasts until the Crystal is destroyed.</div>
       <div class="cm-build-row"><span class="cm-build-label" style="color:#ffb347">GAMBLER</span>Luck, nerve and a stacked deck. Flares to light the dark; the Armory's <strong>machine gun</strong>, taken from its weapon locker: the only weapon there is; CCTV sweeps from the Security Room's console that mark every enemy in the facility for a while.</div>
       <div class="cm-build-row"><span class="cm-build-label" style="color:#31e8ff">TECHNOMANCER</span>Electrical infrastructure. It carries no weapon: its squad does the fighting. A tuned lamp from the console in Teleport Room 1; the spider mech built in the Warehouse's mech bay.</div>
-      <div class="cm-build-row"><span class="cm-build-label" style="color:#c06bff">MUTATOR</span>Biological samples. It carries no weapon: it fights beside <strong>one clone</strong> it grows at the Clone Bay and upgrades with DNA (a fallen clone stays fallen: salvage its body, or have an Ice Mage preserve it and carry the capsule back to the Crystal); the <strong>healing serum</strong> from the Experiment Lab's hood splashes a pool that heals allies. A mutagen sample raises the nearest follower a level (two once the lab's sequencer has been used); the lab coat, put on by walking through the lab.</div>
+      <div class="cm-build-row"><span class="cm-build-label" style="color:#c06bff">MUTATOR</span>Biological samples. It carries no weapon: the <strong>healing serum</strong> from the Experiment Lab's hood splashes a pool that heals allies. A mutagen sample raises the nearest follower a level (two once the lab's sequencer has been used); the lab coat, put on by walking through the lab.</div>
       <div class="ctrl-row cm-dim">The <strong>Armory's terminal</strong> (once the Armory relay is online) turns scrap metal from the arena into ammunition, and upgrades the Gambler's machine gun.</div>
       <div class="ctrl-title">THE UNDERGROUND</div>
       <div class="ctrl-row cm-dim">The facility's sewers: down the <strong>culvert</strong> behind the arena's north tank to the <strong>West Entrance</strong>. Channels with walkways on both banks, stairs, the <strong>Round Junction</strong> and the rooms off them, on the hexagon tiles. Its water has two levels: <strong>HIGH</strong>, as you find it, nothing walks in it; <strong>LOW</strong>, a channel emptied, its bed a floor to cross. A <strong>Technomancer's spider mech</strong> changes it at a <strong>water control</strong> (a culvert's switch, or the pool room's drain: walk up and press E, or tap it), one of its <span class="cm-stat">3</span> charges each time; each time you come down the water is high again and the charges are back. Its rooms are empty for now.</div>
@@ -2514,6 +2529,7 @@
       <div class="ctrl-title">THE SQUAD BAR AND THE ORDERS</div>
       <div class="ctrl-row cm-dim">Your squad is <span class="cm-stat">three</span> followers: their small cards stand in a strip along the bottom, right of the orders (on a phone, across the top of the dock); the tab at its end slides them away and back. A tap on a card <strong>picks</strong> that member &mdash; the orders go to it alone and its card rolls up at the bottom, with its energy, its attack and its cards (a tap anywhere else puts that card away, and the member stays picked) &mdash; and <span class="cm-stat">ALL</span> lets it go. An open slot opens the roster to pick who fills it.</div>
       <div class="ctrl-row"><span class="ctrl-key">FALLEN</span> A follower that falls comes back at the Crystal, and the Crystal pays 5&ndash;10% of its power (more for one with more energy cards). It waits there: walk back to the Crystal Chamber and the ones from your squad rejoin it. COME cannot reach it</div>
+      <div class="ctrl-row cm-dim">Left alone the <strong>Crystal heals slowly</strong> &mdash; about five minutes from empty to full.</div>
       <div class="ctrl-row"><span class="ctrl-key">ROSTER</span> The long card at the bottom left, with ALL, HOLD and COME standing behind it: a tap opens the roster. While a creature's card is up it stands over that card</div>
       <div class="ctrl-row"><span class="ctrl-key">RUN</span> On a creature's card (RETREAT on a phone): the picked followers break off and fall back to you for six seconds</div>
       <div class="ctrl-row"><span class="ctrl-key">HOLD</span> Each one <strong>holds the room it is in</strong>: it patrols that room and fights what comes into it, and does not follow you. It leaves the squad, so there is room for someone new. The Ant Nest is one place: anywhere in it, they roam all of it. Its roster card says which room it holds</div>
@@ -2524,23 +2540,22 @@
       <div class="ctrl-title">THE HUD'S BUTTONS</div>
       <div class="ctrl-row cm-dim">On a tablet: ROSTER on the orders at the bottom left; QUESTS and the SETTINGS cog at the top left; the MAP at the top right; the PACK and CARDS in THE CORE at the bottom right. On a phone the same things are in the <strong>radial menu</strong>: the round hub on the left edge fans them out.</div>
       <div class="cm-build-row"><span class="cm-build-label">ROSTER</span>The Command Center: every follower as a card, the squad's three slots, <span class="cm-stat">+ RECRUIT</span> (<span class="cm-stat">200 &#9670;</span>, a new follower at the Crystal), each one's settings and INFO</div>
-      <div class="cm-build-row"><span class="cm-build-label">CLONES</span>The Clone Bay, in the Experiment Lab (its glass test chamber): spend DNA splices and shards on a creature of your own</div>
       <div class="cm-build-row"><span class="cm-build-label">SETTINGS</span>Graphics, the performance readout, this index (? GAME INDEX) and NEW GAME</div>
       <div class="cm-build-row"><span class="cm-build-label">PACK</span>Your pack (or press <span class="cm-stat">I</span>): what you carry, with INSPECT and USE on every item</div>
       <div class="cm-build-row"><span class="cm-build-label">MAP</span>The facility map</div>
       <div class="cm-build-row"><span class="cm-build-label">?</span>This index (in SETTINGS on a tablet)</div>
 
       <div class="ctrl-title">THE HUD &mdash; WHAT IS WHERE</div>
-      <div class="cm-build-row"><span class="cm-build-label">Top left</span>Your <span class="cm-stat">shards &#9670;</span>: what a kill pays, what recruits and clones cost</div>
+      <div class="cm-build-row"><span class="cm-build-label">Top left</span>Your <span class="cm-stat">shards &#9670;</span>: what recruits cost</div>
       <div class="cm-build-row"><span class="cm-build-label">Centre</span>Your health &mdash; <span class="cm-stat">3</span> hits, then you are knocked back to the Crystal &mdash; and your <span class="cm-stat">ULTIMATE</span> bar under it with its <span class="cm-stat">&#8961;</span> siphon switch</div>
-      <div class="cm-build-row"><span class="cm-build-label">Top right</span>The <strong>room tag</strong> (the room you are in), the <strong>network panel</strong> under it (the relays online and the rooms with power: OFFLINE, PARTIAL or ONLINE), and the red <strong>alarm triangle</strong> while an alarm is up</div>
+      <div class="cm-build-row"><span class="cm-build-label">Top right</span>The <strong>room tag</strong> (the room you are in), the <strong>network panel</strong> under it (the relays online and the rooms with power: OFFLINE, PARTIAL or ONLINE)</div>
       <div class="cm-build-row"><span class="cm-build-label">Bottom centre</span>The <strong>dialogue box</strong>: whoever is talking (the Crystal with the tutorial, you with the quest line, Side Quest at his station) with their picture and their words, typed out; a tap on it, Enter or Space hurries it. <strong>QUESTS</strong> on the dock (a round button on a phone) opens the quest box: the objective now, and the steps done and to come; a gold <strong>!</strong> on the button means a new objective</div>
       <div class="cm-build-row"><span class="cm-build-label">Bottom left</span>The squad bar, the orders and the enemy card</div>
       <div class="cm-build-row"><span class="cm-build-label">Bottom right</span>The round dial and the ammunition, when a creature is locked</div>
 
       <details class="cm-more"><summary>In detail &mdash; your ultimate and your followers'</summary><div class="ctrl-title">YOUR ULTIMATE &mdash; THE ARMY SURGE</div>
       <div class="ctrl-row cm-dim">The bar under your health is your own, and it is <strong>siphoned from the followers near you</strong> &mdash; anything within <span class="cm-stat">6 tiles</span> sends a wisp of static across every couple of seconds, and the charge lands when the wisp arrives. So the rate depends on how many are <em>with</em> you, and none in reach means it does not fill at all &mdash; the bar reads <span class="cm-stat">NO SQUAD IN RANGE</span>. A follower holding a far-off room is not drawn from.</div>
-      <div class="ctrl-row cm-dim">Tap the bar when it is full to spend the whole thing on an <strong>ARMY SURGE</strong>: every follower and clone healed, WILL refilled, its own ultimate charged, and <span class="cm-stat">1.6&times;</span> damage for <span class="cm-stat">10 seconds</span>. Nothing is siphoned while a surge is running. The <span class="cm-stat">&#8961;</span> switch at the right end of the bar turns the siphon off; wisps already in the air still land.</div>
+      <div class="ctrl-row cm-dim">Tap the bar when it is full to spend the whole thing on an <strong>ARMY SURGE</strong>: every follower healed, WILL refilled, its own ultimate charged, and <span class="cm-stat">1.6&times;</span> damage for <span class="cm-stat">10 seconds</span>. Nothing is siphoned while a surge is running. The <span class="cm-stat">&#8961;</span> switch at the right end of the bar turns the siphon off; wisps already in the air still land.</div>
 
       <div class="ctrl-title">FOLLOWER ULTIMATE CHARGE</div>
       <div class="ctrl-row cm-dim">The thin bar below a follower's health bar shows ultimate charge. Fills from kills (<span class="cm-stat">+20</span>) and damage dealt (<span class="cm-stat">+3/hit</span>). Max: <span class="cm-stat">100</span>. A <span class="cm-stat">&#9650;</span> symbol appears when fully charged. Double-tap to fire.</div>
@@ -2549,8 +2564,8 @@
 
     <!-- ── ELEMENTS ── -->
     <div id="cmElements" class="cm-section">
-<div class="ix-lede">Six elements, all of them yours from the start. Each one colours a follower and decides what its attacks do. A follower's element is the one it was found with: an egg's pad says it, and a recruit at the Crystal draws one of the six.</div><div class="ix-h"><i class="ix-i" data-icon="wheel" data-col="#0f8" data-size="16"></i><span>THE WHEEL</span></div><div class="ix-wheel"><div class="ix-loop"><i class="ix-i" data-icon="fire" data-col="#ff3300" data-size="18"></i><span style="color:#ff3300">FIRE</span> <span class="ix-arrow">&#9654;</span> <i class="ix-i" data-icon="flux" data-col="#9933ff" data-size="18"></i><span style="color:#9933ff">FLUX</span> <span class="ix-arrow">&#9654;</span> <i class="ix-i" data-icon="toxic" data-col="#66ff66" data-size="18"></i><span style="color:#66ff66">TOXIC</span> <span class="ix-arrow">&#9654;</span> <i class="ix-i" data-icon="fire" data-col="#ff3300" data-size="18"></i><span style="color:#ff3300">FIRE</span></div><div class="ix-loop"><i class="ix-i" data-icon="electric" data-col="#ffee33" data-size="18"></i><span style="color:#ffee33">ELECTRIC</span> <span class="ix-arrow">&#9654;</span> <i class="ix-i" data-icon="core" data-col="#00ccaa" data-size="18"></i><span style="color:#00ccaa">CORE</span> <span class="ix-arrow">&#9654;</span> <i class="ix-i" data-icon="ice" data-col="#99ddff" data-size="18"></i><span style="color:#99ddff">ICE</span> <span class="ix-arrow">&#9654;</span> <i class="ix-i" data-icon="electric" data-col="#ffee33" data-size="18"></i><span style="color:#ffee33">ELECTRIC</span></div><div class="ix-wheel-note">A hit that beats its target lands <span class="cm-stat">1.3&times;</span>, against its own counter <span class="cm-stat">0.7&times;</span>; ice does <strong>nothing</strong> to core.</div></div><div class="ix-h"><i class="ix-i" data-icon="fire" data-col="#ff3300" data-size="16"></i><span>THE SIX</span></div><div class="ix-el" style="--c:#ff3300"><div class="ix-el-txt"><div class="ix-card-h"><i class="ix-i" data-icon="fire" data-col="#ff3300" data-size="20"></i>FIRE</div><div class="ix-el-row"><b>Beats</b> <i class="ix-i" data-icon="flux" data-col="#9933ff" data-size="13"></i>flux &middot; <b>weak to</b> <i class="ix-i" data-icon="toxic" data-col="#66ff66" data-size="13"></i>toxic</div><div class="ix-el-row"><b>Squad</b> Ring of Fire, Fire Bombs, ult <strong>Volcanic Eruption</strong>. Burn proc.</div></div></div><div class="ix-el" style="--c:#ffee33"><div class="ix-el-txt"><div class="ix-card-h"><i class="ix-i" data-icon="electric" data-col="#ffee33" data-size="20"></i>ELECTRIC</div><div class="ix-el-row"><b>Beats</b> <i class="ix-i" data-icon="core" data-col="#00ccaa" data-size="13"></i>core &middot; <b>weak to</b> <i class="ix-i" data-icon="ice" data-col="#99ddff" data-size="13"></i>ice</div><div class="ix-el-row"><b>Squad</b> Chain Lightning, Static Field, ult <strong>EMP</strong>. Stun proc.</div></div></div><div class="ix-el" style="--c:#99ddff"><div class="ix-el-txt"><div class="ix-card-h"><i class="ix-i" data-icon="ice" data-col="#99ddff" data-size="20"></i>ICE</div><div class="ix-el-row"><b>Beats</b> <i class="ix-i" data-icon="electric" data-col="#ffee33" data-size="13"></i>electric &middot; <b>weak to</b> <i class="ix-i" data-icon="core" data-col="#00ccaa" data-size="13"></i>core</div><div class="ix-el-row"><b>Squad</b> Frost Lance, Ice Burst, ult <strong>Blizzard</strong>. Freeze proc.</div></div></div><div class="ix-el" style="--c:#9933ff"><div class="ix-el-txt"><div class="ix-card-h"><i class="ix-i" data-icon="flux" data-col="#9933ff" data-size="20"></i>FLUX</div><div class="ix-el-row"><b>Beats</b> <i class="ix-i" data-icon="toxic" data-col="#66ff66" data-size="13"></i>toxic &middot; <b>weak to</b> <i class="ix-i" data-icon="fire" data-col="#ff3300" data-size="13"></i>fire</div><div class="ix-el-row"><b>Squad</b> Volatility Aura, Singularity, ult <strong>Disorient</strong>.</div></div></div><div class="ix-el" style="--c:#00ccaa"><div class="ix-el-txt"><div class="ix-card-h"><i class="ix-i" data-icon="core" data-col="#00ccaa" data-size="20"></i>CORE</div><div class="ix-el-row"><b>Beats</b> <i class="ix-i" data-icon="ice" data-col="#99ddff" data-size="13"></i>ice &middot; <b>weak to</b> <i class="ix-i" data-icon="electric" data-col="#ffee33" data-size="13"></i>electric</div><div class="ix-el-row"><b>Squad</b> Shield Bash; no special or ult for now.</div></div></div><div class="ix-el" style="--c:#66ff66"><div class="ix-el-txt"><div class="ix-card-h"><i class="ix-i" data-icon="toxic" data-col="#66ff66" data-size="20"></i>TOXIC</div><div class="ix-el-row"><b>Beats</b> <i class="ix-i" data-icon="fire" data-col="#ff3300" data-size="13"></i>fire &middot; <b>weak to</b> <i class="ix-i" data-icon="flux" data-col="#9933ff" data-size="13"></i>flux</div><div class="ix-el-row"><b>Squad</b> Smoke Form, Toxic Cloud, ult <strong>Smoke Screen</strong>. Shred proc.</div></div></div><details class="cm-more"><summary>In detail &mdash; the wheel on every hit</summary><div class="ctrl-title">&#9775; THE ELEMENT WHEEL</div>
-      <div class="ctrl-row cm-dim">Two triangles. <strong>Fire &gt; Flux &gt; Toxic &gt; Fire</strong> and <strong>Electric &gt; Core &gt; Ice &gt; Electric</strong>. A hit of the element that beats its target&rsquo;s does <span class="cm-stat">1.3&times;</span>; the one it beats does <span class="cm-stat">0.7&times;</span>; ice does <strong>nothing</strong> to core. It runs on every hit &mdash; your followers&rsquo;, your clones&rsquo; and the creatures&rsquo; &mdash; against anything that has an element.</div>
+<div class="ix-lede">Six elements, all of them yours from the start. Each one colours a follower and decides what its attacks do. A follower's element is the one it was found with: an egg's pad says it, and a recruit at the Crystal draws one of the six.</div><div class="ix-h"><i class="ix-i" data-icon="wheel" data-col="#0f8" data-size="16"></i><span>THE CHART</span></div><div class="ix-wheel"><div class="ix-wheel-note">Each element beats <strong>three</strong> others. A hit that beats its target lands <span class="cm-stat">1.75&times;</span>, against one that beats it <span class="cm-stat">0.7&times;</span>; any other pair is even.</div></div><div class="ix-h"><i class="ix-i" data-icon="fire" data-col="#ff3300" data-size="16"></i><span>THE SIX</span></div><div class="ix-el" style="--c:#ff3300"><div class="ix-el-txt"><div class="ix-card-h"><i class="ix-i" data-icon="fire" data-col="#ff3300" data-size="20"></i>FIRE</div><div class="ix-el-row"><b>Beats</b> <i class="ix-i" data-icon="ice" data-col="#99ddff" data-size="13"></i>ice, <i class="ix-i" data-icon="bloom" data-col="#ff7ab8" data-size="13"></i>bloom, metal <span class="cm-dim">(not yet)</span> &middot; <b>weak to</b> <i class="ix-i" data-icon="water" data-col="#2f8cff" data-size="13"></i>water, <i class="ix-i" data-icon="toxic" data-col="#66ff66" data-size="13"></i>toxic, ground <span class="cm-dim">(not yet)</span>, rock <span class="cm-dim">(not yet)</span></div><div class="ix-el-row"><b>Squad</b> Ring of Fire, Fire Bombs, ult <strong>Volcanic Eruption</strong>. Burn proc.</div></div></div><div class="ix-el" style="--c:#ffee33"><div class="ix-el-txt"><div class="ix-card-h"><i class="ix-i" data-icon="electric" data-col="#ffee33" data-size="20"></i>ELECTRIC</div><div class="ix-el-row"><b>Beats</b> <i class="ix-i" data-icon="water" data-col="#2f8cff" data-size="13"></i>water, <i class="ix-i" data-icon="core" data-col="#00ccaa" data-size="13"></i>core, metal <span class="cm-dim">(not yet)</span> &middot; <b>weak to</b> <i class="ix-i" data-icon="flux" data-col="#9933ff" data-size="13"></i>flux, ground <span class="cm-dim">(not yet)</span></div><div class="ix-el-row"><b>Squad</b> Chain Lightning, Static Field, ult <strong>EMP</strong>. Stun proc.</div></div></div><div class="ix-el" style="--c:#99ddff"><div class="ix-el-txt"><div class="ix-card-h"><i class="ix-i" data-icon="ice" data-col="#99ddff" data-size="20"></i>ICE</div><div class="ix-el-row"><b>Beats</b> <i class="ix-i" data-icon="bloom" data-col="#ff7ab8" data-size="13"></i>bloom, <i class="ix-i" data-icon="water" data-col="#2f8cff" data-size="13"></i>water, ground <span class="cm-dim">(not yet)</span> &middot; <b>weak to</b> <i class="ix-i" data-icon="fire" data-col="#ff3300" data-size="13"></i>fire, <i class="ix-i" data-icon="core" data-col="#00ccaa" data-size="13"></i>core, rock <span class="cm-dim">(not yet)</span>, light <span class="cm-dim">(not yet)</span>, metal <span class="cm-dim">(not yet)</span></div><div class="ix-el-row"><b>Squad</b> Frost Lance, Ice Burst, ult <strong>Blizzard</strong>. Freeze proc.</div></div></div><div class="ix-el" style="--c:#9933ff"><div class="ix-el-txt"><div class="ix-card-h"><i class="ix-i" data-icon="flux" data-col="#9933ff" data-size="20"></i>FLUX</div><div class="ix-el-row"><b>Beats</b> <i class="ix-i" data-icon="toxic" data-col="#66ff66" data-size="13"></i>toxic, <i class="ix-i" data-icon="electric" data-col="#ffee33" data-size="13"></i>electric, rock <span class="cm-dim">(not yet)</span> &middot; <b>weak to</b> <i class="ix-i" data-icon="core" data-col="#00ccaa" data-size="13"></i>core, light <span class="cm-dim">(not yet)</span></div><div class="ix-el-row"><b>Squad</b> Volatility Aura, Singularity, ult <strong>Disorient</strong>.</div></div></div><div class="ix-el" style="--c:#00ccaa"><div class="ix-el-txt"><div class="ix-card-h"><i class="ix-i" data-icon="core" data-col="#00ccaa" data-size="20"></i>CORE</div><div class="ix-el-row"><b>Beats</b> <i class="ix-i" data-icon="ice" data-col="#99ddff" data-size="13"></i>ice, <i class="ix-i" data-icon="flux" data-col="#9933ff" data-size="13"></i>flux, light <span class="cm-dim">(not yet)</span> &middot; <b>weak to</b> <i class="ix-i" data-icon="electric" data-col="#ffee33" data-size="13"></i>electric</div><div class="ix-el-row"><b>Squad</b> Shield Bash; no special or ult for now.</div></div></div><div class="ix-el" style="--c:#66ff66"><div class="ix-el-txt"><div class="ix-card-h"><i class="ix-i" data-icon="toxic" data-col="#66ff66" data-size="20"></i>TOXIC</div><div class="ix-el-row"><b>Beats</b> <i class="ix-i" data-icon="bloom" data-col="#ff7ab8" data-size="13"></i>bloom, <i class="ix-i" data-icon="fire" data-col="#ff3300" data-size="13"></i>fire, ground <span class="cm-dim">(not yet)</span> &middot; <b>weak to</b> <i class="ix-i" data-icon="flux" data-col="#9933ff" data-size="13"></i>flux, light <span class="cm-dim">(not yet)</span></div><div class="ix-el-row"><b>Squad</b> Smoke Form, Toxic Cloud, ult <strong>Smoke Screen</strong>. Shred proc.</div></div></div><details class="cm-more"><summary>In detail &mdash; the chart on every hit</summary><div class="ctrl-title">&#9775; THE ELEMENT CHART</div>
+      <div class="ctrl-row cm-dim">Twelve elements, and each one beats <strong>three</strong> others. A hit of the element that beats its target&rsquo;s does <span class="cm-stat">1.75&times;</span>; the other way round, <span class="cm-stat">0.7&times;</span>; any other pair is even. <strong>Fire</strong> beats Ice, Bloom and Metal. <strong>Water</strong> beats Fire, Rock and Ground. <strong>Electric</strong> beats Water, Core and Metal. <strong>Ice</strong> beats Bloom, Water and Ground. <strong>Flux</strong> beats Toxic, Electric and Rock. <strong>Toxic</strong> beats Bloom, Fire and Ground. <strong>Core</strong> beats Ice, Flux and Light. <strong>Bloom</strong> beats Water, Rock and Ground. <strong>Ground</strong> beats Electric, Fire and Metal. <strong>Rock</strong> beats Ice, Light and Fire. <strong>Light</strong> beats Flux, Toxic and Ice. <strong>Metal</strong> beats Ice, Rock and Bloom. Ground, Rock, Light and Metal are not in the game yet. It runs on every hit &mdash; your followers&rsquo;, your clones&rsquo; and the creatures&rsquo; &mdash; against anything that has an element.</div>
       </details><details class="cm-more"><summary>In detail &mdash; follower attacks by element</summary><div class="cm-more-body"><!-- FIRE -->
       <div class="cm-elem-head">
         <span class="cm-elem-dot" style="background:#ff6644;box-shadow:0 0 5px #ff6644"></span>
@@ -2678,15 +2693,6 @@
       <div class="ctrl-row cm-dim"><span class="cm-stat">HOLD</span> — each holds the room it is in (it patrols it and leaves the squad); <span class="cm-stat">COME</span> — the held ones come back while there is room</div>
       <div class="ctrl-row cm-dim">Tap the <strong>enemy card</strong> &rarr; the picked followers attack that creature. The roster's card has the same orders, and FOLLOW ME to call one back.</div>
       <div class="ctrl-row cm-dim"><span class="cm-stat">EXILE</span> — on every follower in the ROSTER (the window with all your creatures): it lets that follower go <strong>for good</strong>, to make room for the next one you find. It asks first: tap again within 4 seconds. Nothing is given back.</div>
-</details><details class="cm-more"><summary>In detail &mdash; clones</summary><div class="ctrl-title">CLONE SUMMONING</div>
-      <div class="ctrl-row cm-dim"><strong>Clones are the Mutator's.</strong> Only a <strong>MUTATOR</strong> grows them (the class you pick after the tutorial), and one at a time: its clone follows it, takes the squad's orders and fights beside it.</div>
-      <div class="ctrl-row cm-dim"><strong>A clone is a better version of what you killed.</strong> It fights with <span class="cm-stat">4&times; the health</span> and <span class="cm-stat">1.5&times; the power</span> of its species and class, as that creature does: its bite in two beats (it rears back, then bites), its special and, for a striker or a tank of the species that have one, its shot. It levels like a follower.</div>
-      <div class="ctrl-row cm-dim"><strong>It does not come back by itself.</strong> When the Mutator's clone falls, its body stays where it fell and a new clone has to be grown. (A clone of the older rule, when every class could clone, respawns at the Crystal after <span class="cm-stat">20 seconds</span>, with a <strong>green countdown</strong> at the Crystal.)</div>
-      <div class="ctrl-row cm-dim"><strong>Telling them apart:</strong> an allied creature carries a <span style="color:#22ff88">green health bar</span> with a green outline. On the ordinary bar the colour means health; on the ally bar the <em>colour</em> means whose it is and the <em>length</em> still means health.</div>
-      <!-- Built at runtime from CLONE_COSTS in js/species.js (renderCloneCostIndex, js/clone.js) so the prices cannot drift. -->
-      <div id="cmCloneCosts"></div>
-      <div class="ctrl-row cm-dim"><strong>Summon them from the CLONE BAY</strong>, in the Experiment Lab: its glass test chamber (on a phone, the radial menu). A row is ready when you are a Mutator, you have the DNA its species needs and the shards its class costs, and your clone is not already out. Once out, a clone is on the roster like a follower: pick it, give it the squad's orders, read its card.</div>
-
       </details><details class="cm-more"><summary>In detail &mdash; bonds</summary><div class="ctrl-title">&#9829; BONDS</div>
       <div class="ctrl-row cm-dim">Two followers who fight side by side (within <span class="cm-stat">2.5</span> tiles) for about <span class="cm-stat">20</span>s <strong>bond</strong> &mdash; a dotted pink line with a heart joins them. One partner each.</div>
       <div class="cm-build-row"><span class="cm-build-label" style="background:#ff7ab822;color:#ff7ab8">Together</span>Within <span class="cm-stat">3</span> tiles of each other: <span class="cm-stat">+15%</span> damage, <span class="cm-stat">&minus;10%</span> damage taken.</div>
@@ -2816,107 +2822,6 @@
 </details>
     </div>
 
-    <!-- ── ENEMIES ── -->
-    <div id="cmPredators" class="cm-section">
-<div class="ix-lede">The facility's wild things live in the <strong>arena</strong>: six kinds, each in a class of its own &mdash; worker, scout, striker or tank. They potter about from spot to spot and hunt only when provoked or when an <strong>alarm</strong> is up; then they go for you, your squad and the Crystal. <strong>Hit one and it comes for you</strong>, and in a fight they pick on the <strong>weak</strong>: a hurt follower, or you on your last hit. Each bite is telegraphed: step out of reach while it rears back and it misses.</div><div class="ix-h"><i class="ix-i" data-icon="predator" data-col="#e07040" data-size="16"></i><span>THE SPECIES</span></div><div class="ix-grid"><div class="ix-card" style="--c:#aa55ff"><div class="ix-card-h"><i class="ix-i" data-icon="predator" data-col="#aa55ff"></i>ANT</div><div class="ix-card-b">The weakest. Plain attackers: they walk up and bite. The first DNA for the Clone Bay.</div></div><div class="ix-card" style="--c:#cc44ff"><div class="ix-card-h"><i class="ix-i" data-icon="predator" data-col="#cc44ff"></i>BEETLE</div><div class="ix-card-b">Armoured and slow, three times an ant&rsquo;s health. Fire and flux hit the shell hardest.</div></div><div class="ix-card" style="--c:#8844ff"><div class="ix-card-h"><i class="ix-i" data-icon="predator" data-col="#8844ff"></i>SCORPION</div><div class="ix-card-b">Stingers that strike from range from the striker class up.</div></div><div class="ix-card" style="--c:#44dd55"><div class="ix-card-h"><i class="ix-i" data-icon="predator" data-col="#44dd55"></i>MANTIS</div><div class="ix-card-b">Long foreleg lunges, and fast to answer a hit.</div></div><div class="ix-card" style="--c:#dd8822"><div class="ix-card-h"><i class="ix-i" data-icon="predator" data-col="#dd8822"></i>MOTH</div><div class="ix-card-b">Fliers. A cloud of blinding wing-dust from range; the toughest kind.</div></div><div class="ix-card" style="--c:#cc2244"><div class="ix-card-h"><i class="ix-i" data-icon="predator" data-col="#cc2244"></i>SPIDER</div><div class="ix-card-b">Venom shots that poison. The fastest of the big ones.</div></div></div><div class="ix-h"><i class="ix-i" data-icon="shield" data-col="#ff4a1c" data-size="16"></i><span>THE ARENA AND THE ALARM</span></div><div class="ix-grid"><div class="ix-card" style="--c:#ff9a6a"><div class="ix-card-h"><i class="ix-i" data-icon="predator" data-col="#ff9a6a"></i>THE ARENA</div><div class="ix-card-b">Four creatures at the start; another every 20 s, up to 7 alive, always the kind there are fewest of. Scrap metal where one falls.</div></div><div class="ix-card" style="--c:#ff4a1c"><div class="ix-card-h"><i class="ix-i" data-icon="shield" data-col="#ff4a1c"></i>THE ALARM</div><div class="ix-card-b">The red triangle at the top right. A PROXIMITY ALARM wakes what is near; a FACILITY BREACH wakes everything. It fades 10 s after the last trigger.</div></div><div class="ix-card" style="--c:#ffe733"><div class="ix-card-h"><i class="ix-i" data-icon="shard" data-col="#ffe733"></i>A KILL PAYS</div><div class="ix-card-b">Shards on the spot (its worth floats over it), DNA splices for the Clone Bay, scrap for the Armory, and XP for the squad.</div></div></div><details class="cm-more"><summary>In detail &mdash; how the creatures behave</summary><div class="ctrl-title">CALM, PROVOKED, HUNTING</div>
-      <div class="ctrl-row cm-dim"><strong>They wander.</strong> A calm creature potters about the arena from spot to spot, never out of it. It hunts when it is <strong>provoked</strong> &mdash; shot at, or set on by your squad &mdash; or when an <strong>alarm</strong> is up; under an alarm the creatures it reached hunt whatever is nearest, and the Crystal is what they go for. When the alarm fades a creature nobody is fighting goes back to its round. Between alarms the <strong>Crystal heals slowly</strong> &mdash; 0.6 a second, about eight minutes from empty; it does not heal while an alarm is up.</div>
-      <div class="ctrl-row cm-dim"><strong>Levels.</strong> A creature's stats are its species and class scaled by its level, the way your units' are, with armour by class (beetles have extra). Its level and type show over its health bar; INFO on the dial or on the long-press ring reads its numbers, and the INDEX there describes its kind.</div>
-      <div class="ctrl-row cm-dim"><strong>The tutorial's assault</strong> comes from the east end of the hallway: a countdown, then scouts, then strikers, hunting the Crystal under an alarm until it is over. A Crystal about to fall is saved, mended, and the assault comes again.</div>
-      </details><details class="cm-more"><summary>In detail &mdash; species tables</summary>      <div class="cm-intro-box">
-        Six species, each in the arena's four classes (worker, scout, striker, tank). The numbers are a level-5 creature's; they scale with its level. Every one killed pays its <strong>&#9670;</strong> and drops its <strong>DNA</strong> splices.
-      </div>
-
-      <!-- ANT -->
-      <div class="cm-species-head">
-        <span class="cm-elem-dot" style="background:#aa55ff;box-shadow:0 0 4px #aa55ff"></span>
-        <span style="color:#aa55ff">ANT</span>
-      </div>
-      <div class="cm-section-note">No special abilities. The weakest kind: it walks up and bites.</div>
-      <table class="cm-species-table">
-        <tr><th>Class</th><th>HP</th><th>Power</th><th>Speed</th><th>DNA</th><th>&#9670;</th></tr>
-        <tr><td>Worker</td><td>45</td><td>7</td><td>0.024</td><td>1</td><td>3</td></tr>
-        <tr><td>Scout</td><td>60</td><td>18</td><td>0.022</td><td>1</td><td>3</td></tr>
-        <tr><td>Striker</td><td>100</td><td>27</td><td>0.018</td><td>1</td><td>5</td></tr>
-        <tr><td>Tank</td><td>180</td><td>38</td><td>0.012</td><td>2</td><td>8</td></tr>
-      </table>
-
-      <hr class="cm-hr">
-      <!-- BEETLE -->
-      <div class="cm-species-head">
-        <span class="cm-elem-dot" style="background:#cc44ff;box-shadow:0 0 4px #cc44ff"></span>
-        <span style="color:#cc44ff">BEETLE</span>
-      </div>
-      <div class="cm-ability"><strong>Armour plating:</strong> the striker class and above carry hardened shells that take the edge off every hit.</div>
-      <table class="cm-species-table">
-        <tr><th>Class</th><th>HP</th><th>Power</th><th>Speed</th><th>DNA</th><th>&#9670;</th></tr>
-        <tr><td>Worker</td><td>135</td><td>5</td><td>0.020</td><td>1</td><td>5</td></tr>
-        <tr><td>Scout</td><td>180</td><td>13</td><td>0.018</td><td>1</td><td>6</td></tr>
-        <tr><td>Striker</td><td>300</td><td>19</td><td>0.015</td><td>2</td><td>9</td></tr>
-        <tr><td>Tank</td><td>540</td><td>27</td><td>0.010</td><td>2</td><td>14</td></tr>
-      </table>
-
-      <hr class="cm-hr">
-      <!-- SCORPION -->
-      <div class="cm-species-head">
-        <span class="cm-elem-dot" style="background:#8844ff;box-shadow:0 0 4px #8844ff"></span>
-        <span style="color:#8844ff">SCORPION</span>
-      </div>
-      <div class="cm-ability"><strong>Stinger (striker and up):</strong> a tail strike from a distance; it does not turn when hit from behind while stinging.</div>
-      <table class="cm-species-table">
-        <tr><th>Class</th><th>HP</th><th>Power</th><th>Speed</th><th>Sting</th><th>DNA</th><th>&#9670;</th></tr>
-        <tr><td>Worker</td><td>105</td><td>13</td><td>0.021</td><td>&mdash;</td><td>2</td><td>8</td></tr>
-        <tr><td>Scout</td><td>150</td><td>38</td><td>0.019</td><td>&mdash;</td><td>2</td><td>10</td></tr>
-        <tr><td>Striker</td><td>240</td><td>54</td><td>0.015</td><td>30 dmg / 1.5s</td><td>3</td><td>15</td></tr>
-        <tr><td>Tank</td><td>400</td><td>75</td><td>0.009</td><td>53 dmg / 1.25s</td><td>3</td><td>22</td></tr>
-      </table>
-
-      <hr class="cm-hr">
-      <!-- SPIDER -->
-      <div class="cm-species-head">
-        <span class="cm-elem-dot" style="background:#cc2244;box-shadow:0 0 4px #cc2244"></span>
-        <span style="color:#cc2244">SPIDER</span>
-      </div>
-      <div class="cm-ability"><strong>Spinneret venom (striker and up):</strong> a ranged shot that also <strong>poisons</strong>. The fastest of the big ones.</div>
-      <div class="cm-ability"><strong>It lurks:</strong> calm, it waits behind crates and barrels, half seen, with no name over it, and you do not lock on to it by yourself. Tap it, or it comes out when provoked.</div>
-      <table class="cm-species-table">
-        <tr><th>Class</th><th>HP</th><th>Power</th><th>Speed</th><th>Venom shot</th><th>DNA</th><th>&#9670;</th></tr>
-        <tr><td>Worker</td><td>140</td><td>17</td><td>0.026</td><td>&mdash;</td><td>2</td><td>11</td></tr>
-        <tr><td>Scout</td><td>200</td><td>48</td><td>0.024</td><td>&mdash;</td><td>3</td><td>14</td></tr>
-        <tr><td>Striker</td><td>300</td><td>72</td><td>0.020</td><td>27 dmg / 1.42s</td><td>3</td><td>20</td></tr>
-        <tr><td>Tank</td><td>520</td><td>93</td><td>0.014</td><td>45 dmg / 1.25s</td><td>4</td><td>28</td></tr>
-      </table>
-
-      <hr class="cm-hr">
-      <!-- MANTIS -->
-      <div class="cm-species-head">
-        <span class="cm-elem-dot" style="background:#44dd55;box-shadow:0 0 4px #44dd55"></span>
-        <span style="color:#44dd55">MANTIS</span>
-      </div>
-      <div class="cm-ability"><strong>Raptorial foreleg (striker and up):</strong> a long lunge, and it answers a hit almost at once: the most agile of them.</div>
-      <table class="cm-species-table">
-        <tr><th>Class</th><th>HP</th><th>Power</th><th>Speed</th><th>Foreleg</th><th>DNA</th><th>&#9670;</th></tr>
-        <tr><td>Worker</td><td>78</td><td>12</td><td>0.028</td><td>&mdash;</td><td>2</td><td>7</td></tr>
-        <tr><td>Scout</td><td>110</td><td>34</td><td>0.026</td><td>&mdash;</td><td>2</td><td>9</td></tr>
-        <tr><td>Striker</td><td>180</td><td>52</td><td>0.022</td><td>28 dmg / 1.33s</td><td>3</td><td>14</td></tr>
-        <tr><td>Tank</td><td>320</td><td>70</td><td>0.014</td><td>48 dmg / 1.17s</td><td>3</td><td>20</td></tr>
-      </table>
-
-      <hr class="cm-hr">
-      <!-- MOTH -->
-      <div class="cm-species-head">
-        <span class="cm-elem-dot" style="background:#dd8822;box-shadow:0 0 4px #dd8822"></span>
-        <span style="color:#dd8822">MOTH</span>
-      </div>
-      <div class="cm-ability"><strong>Wing-dust (striker and up):</strong> a cloud of blinding dust fired from a distance. The toughest kind.</div>
-      <table class="cm-species-table">
-        <tr><th>Class</th><th>HP</th><th>Power</th><th>Speed</th><th>Wing-dust</th><th>DNA</th><th>&#9670;</th></tr>
-        <tr><td>Worker</td><td>154</td><td>19</td><td>0.025</td><td>&mdash;</td><td>2</td><td>13</td></tr>
-        <tr><td>Scout</td><td>220</td><td>55</td><td>0.023</td><td>&mdash;</td><td>3</td><td>16</td></tr>
-        <tr><td>Striker</td><td>340</td><td>80</td><td>0.018</td><td>32 dmg / 1.3s</td><td>4</td><td>22</td></tr>
-        <tr><td>Tank</td><td>560</td><td>102</td><td>0.011</td><td>55 dmg / 1.1s</td><td>4</td><td>30</td></tr>
-      </table>
-</details>
-    </div>
 
   </div><!-- .cm-body -->
 
@@ -2995,7 +2900,7 @@ function _showError(msg) {
 // an old cached js/config.js ("Attempted to assign to readonly property").
 // Change this, the ?v= on every script tag and BUILD_VERSION in js/config.js
 // together (tests/boot.js checks they agree): `node tools/stamp.js <build>`.
-window.__PAGE_BUILD = "2026-11-17jd";
+window.__PAGE_BUILD = "2026-11-17kx";
 window.__bootFailed = [];
 window.addEventListener("error", function (e) {
     var t = e && e.target;
@@ -3031,127 +2936,118 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
 </script>
 
 <!-- Game scripts — load order matters (globals first, logic last) -->
-<script src="js/config.js?v=2026-11-17jd"></script>
-<script src="js/imgmap.js?v=2026-11-17jd"></script>
-<script src="js/icons.js?v=2026-11-17jd"></script>
-<script src="js/uikit.js?v=2026-11-17jd"></script>
-<script src="js/traits.js?v=2026-11-17jd"></script>
-<script src="js/elements.js?v=2026-11-17jd"></script>
-<script src="js/damage.js?v=2026-11-17jd"></script>
-<script src="js/combat.js?v=2026-11-17jd"></script>
-<script src="js/species.js?v=2026-11-17jd"></script>
-<script src="js/levels.js?v=2026-11-17jd"></script>
-<script src="js/status.js?v=2026-11-17jd"></script>
-<script src="js/helpers.js?v=2026-11-17jd"></script>
-<script src="js/predator.js?v=2026-11-17jd"></script>
-<script src="js/abilities.js?v=2026-11-17jd"></script>
-<script src="js/commands.js?v=2026-11-17jd"></script>
-<script src="js/npc.js?v=2026-11-17jd"></script>
-<script src="js/formation.js?v=2026-11-17jd"></script>
-<script src="js/draw.js?v=2026-11-17jd"></script>
-<script src="js/beetle3d.js?v=2026-11-17jd"></script>
-<script src="js/bugs3d.js?v=2026-11-17jd"></script>
-<script src="js/rolypoly.js?v=2026-11-17jd"></script>
-<script src="js/larva.js?v=2026-11-17jd"></script>
-<script src="js/settings.js?v=2026-11-17jd"></script>
-<script src="js/alarm.js?v=2026-11-17jd"></script>
-<script src="js/drops.js?v=2026-11-17jd"></script>
-<script src="js/clone.js?v=2026-11-17jd"></script>
-<script src="js/bonds.js?v=2026-11-17jd"></script>
-<script src="js/evopack.js?v=2026-11-17jd"></script>
-<script src="js/evolution.js?v=2026-11-17jd"></script>
-<script src="js/cardicons.js?v=2026-11-17jd"></script>
-<script src="js/cardface.js?v=2026-11-17jd"></script>
-<script src="js/cards.js?v=2026-11-17jd"></script>
-<script src="js/energy.js?v=2026-11-17jd"></script>
-<script src="js/decks.js?v=2026-11-17jd"></script>
-<script src="js/cardmarket.js?v=2026-11-17jd"></script>
-<script src="js/cardart.js?v=2026-11-17jd"></script>
-<script src="js/hdsprites.js?v=2026-11-17jd"></script>
-<script src="js/fx3d.js?v=2026-11-17jd"></script>
-<script src="js/firebombs.js?v=2026-11-17jd"></script>
-<script src="js/hazards.js?v=2026-11-17jd"></script>
-<script src="js/moves.js?v=2026-11-17jd"></script>
-<script src="js/hudgems.js?v=2026-11-17jd"></script>
-<script src="js/commandcenter.js?v=2026-11-17jd"></script>
-<script src="js/energygem.js?v=2026-11-17jd"></script>
-<script src="js/cardsui.js?v=2026-11-17jd"></script>
-<script src="js/unitinfo.js?v=2026-11-17jd"></script>
-<script src="js/infodex.js?v=2026-11-17jd"></script>
-<script src="js/classes.js?v=2026-11-17jd"></script>
-<script src="js/playergear.js?v=2026-11-17jd"></script>
-<script src="js/inventory.js?v=2026-11-17jd"></script>
-<script src="js/weapons.js?v=2026-11-17jd"></script>
-<script src="js/mutator.js?v=2026-11-17jd"></script>
-<script src="js/redeem.js?v=2026-11-17jd"></script>
-<script src="js/specimen.js?v=2026-11-17jd"></script>
-<script src="js/serum.js?v=2026-11-17jd"></script>
-<script src="js/potion.js?v=2026-11-17jd"></script>
-<script src="js/playercombat.js?v=2026-11-17jd"></script>
-<script src="js/battleview.js?v=2026-11-17jd"></script>
-<script src="js/cardbattle.js?v=2026-11-17jd"></script>
-<script src="js/cardshapes.js?v=2026-11-17jd"></script>
-<script src="js/cardults.js?v=2026-11-17jd"></script>
-<script src="js/cubeoptions.js?v=2026-11-17jd"></script>
-<script src="js/battleformations.js?v=2026-11-17jd"></script>
-<script src="js/cardfan.js?v=2026-11-17jd"></script>
-<script src="js/coreframes.js?v=2026-11-17jd"></script>
-<script src="js/corehud.js?v=2026-11-17jd"></script>
-<script src="js/technomancer.js?v=2026-11-17jd"></script>
-<script src="js/playercards.js?v=2026-11-17jd"></script>
-<script src="js/stations.js?v=2026-11-17jd"></script>
-<script src="js/facilityportals.js?v=2026-11-17jd"></script>
-<script src="js/tutorial.js?v=2026-11-17jd"></script>
-<script src="js/dialogue.js?v=2026-11-17jd"></script>
-<script src="js/questbox.js?v=2026-11-17jd"></script>
-<script src="js/sewerdungeonmap.js?v=2026-11-17jd"></script>
-<script src="js/hexfloormap.js?v=2026-11-17jd"></script>
-<script src="js/facilitymap.js?v=2026-11-17jd"></script>
-<script src="js/facilitygrow.js?v=2026-11-17jd"></script>
-<script src="js/facility.js?v=2026-11-17jd"></script>
-<script src="js/attract.js?v=2026-11-17jd"></script>
-<script src="js/facilitysave.js?v=2026-11-17jd"></script>
-<script src="js/facilityplay.js?v=2026-11-17jd"></script>
-<script src="js/facilitydecor.js?v=2026-11-17jd"></script>
-<script src="js/nestways.js?v=2026-11-17jd"></script>
-<script src="js/chests.js?v=2026-11-17jd"></script>
-<script src="js/circuit.js?v=2026-11-17jd"></script>
-<script src="js/circuittutorial.js?v=2026-11-17jd"></script>
-<script src="js/propatlas.js?v=2026-11-17jd"></script>
-<script src="js/propsprites.js?v=2026-11-17jd"></script>
-<script src="js/caveatlas.js?v=2026-11-17jd"></script>
-<script src="js/caverubble.js?v=2026-11-17jd"></script>
-<script src="js/cavewalls.js?v=2026-11-17jd"></script>
-<script src="js/facilitystyle.js?v=2026-11-17jd"></script>
-<script src="js/facilitystyleall.js?v=2026-11-17jd"></script>
-<script src="js/facilitysewers.js?v=2026-11-17jd"></script>
-<script src="js/facilitynet.js?v=2026-11-17jd"></script>
-<script src="js/population.js?v=2026-11-17jd"></script>
-<script src="js/facilityspawn.js?v=2026-11-17jd"></script>
-<script src="js/crystalpower.js?v=2026-11-17jd"></script>
-<script src="js/antraids.js?v=2026-11-17jd"></script>
-<script src="js/breeding.js?v=2026-11-17jd"></script>
-<script src="js/party.js?v=2026-11-17jd"></script>
-<script src="js/squadfly.js?v=2026-11-17jd"></script>
-<script src="js/techabilities.js?v=2026-11-17jd"></script>
-<script src="js/fluxmove.js?v=2026-11-17jd"></script>
-<script src="js/fluxlab.js?v=2026-11-17jd"></script>
-<script src="js/testchamber.js?v=2026-11-17jd"></script>
-<script src="js/showcase.js?v=2026-11-17jd"></script>
-<script src="js/puzzles.js?v=2026-11-17jd"></script>
-<script src="js/quests.js?v=2026-11-17jd"></script>
-<script src="js/bosses.js?v=2026-11-17jd"></script>
-<script src="js/conversion.js?v=2026-11-17jd"></script>
-<script src="js/sidequest.js?v=2026-11-17jd"></script>
-<script src="js/facilitytutorial.js?v=2026-11-17jd"></script>
-<script src="js/gunfire.js?v=2026-11-17jd"></script>
-<script src="js/targeting.js?v=2026-11-17jd"></script>
-<script src="js/toolbox.js?v=2026-11-17jd"></script>
-<script src="js/mixtool.js?v=2026-11-17jd"></script>
-<script src="js/radialmenu.js?v=2026-11-17jd"></script>
-<script src="js/input.js?v=2026-11-17jd"></script>
-<script src="js/game.js?v=2026-11-17jd"></script>
-<script src="js/view3d.js?v=2026-11-17jd"></script>
+<script src="js/config.js?v=2026-11-17kx"></script>
+<script src="js/imgmap.js?v=2026-11-17kx"></script>
+<script src="js/icons.js?v=2026-11-17kx"></script>
+<script src="js/uikit.js?v=2026-11-17kx"></script>
+<script src="js/traits.js?v=2026-11-17kx"></script>
+<script src="js/elements.js?v=2026-11-17kx"></script>
+<script src="js/damage.js?v=2026-11-17kx"></script>
+<script src="js/combat.js?v=2026-11-17kx"></script>
+<script src="js/species.js?v=2026-11-17kx"></script>
+<script src="js/levels.js?v=2026-11-17kx"></script>
+<script src="js/status.js?v=2026-11-17kx"></script>
+<script src="js/helpers.js?v=2026-11-17kx"></script>
+<script src="js/abilities.js?v=2026-11-17kx"></script>
+<script src="js/commands.js?v=2026-11-17kx"></script>
+<script src="js/npc.js?v=2026-11-17kx"></script>
+<script src="js/formation.js?v=2026-11-17kx"></script>
+<script src="js/draw.js?v=2026-11-17kx"></script>
+<script src="js/settings.js?v=2026-11-17kx"></script>
+<script src="js/drops.js?v=2026-11-17kx"></script>
+<script src="js/recruit.js?v=2026-11-17kx"></script>
+<script src="js/bonds.js?v=2026-11-17kx"></script>
+<script src="js/evopack.js?v=2026-11-17kx"></script>
+<script src="js/evolution.js?v=2026-11-17kx"></script>
+<script src="js/cardicons.js?v=2026-11-17kx"></script>
+<script src="js/cardface.js?v=2026-11-17kx"></script>
+<script src="js/cards.js?v=2026-11-17kx"></script>
+<script src="js/energy.js?v=2026-11-17kx"></script>
+<script src="js/decks.js?v=2026-11-17kx"></script>
+<script src="js/cardmarket.js?v=2026-11-17kx"></script>
+<script src="js/cardart.js?v=2026-11-17kx"></script>
+<script src="js/hdsprites.js?v=2026-11-17kx"></script>
+<script src="js/fx3d.js?v=2026-11-17kx"></script>
+<script src="js/firebombs.js?v=2026-11-17kx"></script>
+<script src="js/hazards.js?v=2026-11-17kx"></script>
+<script src="js/moves.js?v=2026-11-17kx"></script>
+<script src="js/hudgems.js?v=2026-11-17kx"></script>
+<script src="js/commandcenter.js?v=2026-11-17kx"></script>
+<script src="js/energygem.js?v=2026-11-17kx"></script>
+<script src="js/cardsui.js?v=2026-11-17kx"></script>
+<script src="js/unitinfo.js?v=2026-11-17kx"></script>
+<script src="js/infodex.js?v=2026-11-17kx"></script>
+<script src="js/classes.js?v=2026-11-17kx"></script>
+<script src="js/playergear.js?v=2026-11-17kx"></script>
+<script src="js/inventory.js?v=2026-11-17kx"></script>
+<script src="js/weapons.js?v=2026-11-17kx"></script>
+<script src="js/redeem.js?v=2026-11-17kx"></script>
+<script src="js/serum.js?v=2026-11-17kx"></script>
+<script src="js/potion.js?v=2026-11-17kx"></script>
+<script src="js/playercombat.js?v=2026-11-17kx"></script>
+<script src="js/battleview.js?v=2026-11-17kx"></script>
+<script src="js/cardbattle.js?v=2026-11-17kx"></script>
+<script src="js/cardshapes.js?v=2026-11-17kx"></script>
+<script src="js/cardults.js?v=2026-11-17kx"></script>
+<script src="js/techsecond.js?v=2026-11-17kx"></script>
+<script src="js/groundmoves.js?v=2026-11-17kx"></script>
+<script src="js/battlestage.js?v=2026-11-17kx"></script>
+<script src="js/cubeoptions.js?v=2026-11-17kx"></script>
+<script src="js/battleformations.js?v=2026-11-17kx"></script>
+<script src="js/cardfan.js?v=2026-11-17kx"></script>
+<script src="js/coreframes.js?v=2026-11-17kx"></script>
+<script src="js/corehud.js?v=2026-11-17kx"></script>
+<script src="js/technomancer.js?v=2026-11-17kx"></script>
+<script src="js/playercards.js?v=2026-11-17kx"></script>
+<script src="js/stations.js?v=2026-11-17kx"></script>
+<script src="js/facilityportals.js?v=2026-11-17kx"></script>
+<script src="js/tutorial.js?v=2026-11-17kx"></script>
+<script src="js/dialogue.js?v=2026-11-17kx"></script>
+<script src="js/questbox.js?v=2026-11-17kx"></script>
+<script src="js/sewerdungeonmap.js?v=2026-11-17kx"></script>
+<script src="js/hexfloormap.js?v=2026-11-17kx"></script>
+<script src="js/facilitymap.js?v=2026-11-17kx"></script>
+<script src="js/facilitygrow.js?v=2026-11-17kx"></script>
+<script src="js/facility.js?v=2026-11-17kx"></script>
+<script src="js/attract.js?v=2026-11-17kx"></script>
+<script src="js/facilitysave.js?v=2026-11-17kx"></script>
+<script src="js/facilityplay.js?v=2026-11-17kx"></script>
+<script src="js/facilitydecor.js?v=2026-11-17kx"></script>
+<script src="js/chests.js?v=2026-11-17kx"></script>
+<script src="js/circuit.js?v=2026-11-17kx"></script>
+<script src="js/circuitcards.js?v=2026-11-17kx"></script>
+<script src="js/circuittutorial.js?v=2026-11-17kx"></script>
+<script src="js/propatlas.js?v=2026-11-17kx"></script>
+<script src="js/propsprites.js?v=2026-11-17kx"></script>
+<script src="js/caveatlas.js?v=2026-11-17kx"></script>
+<script src="js/caverubble.js?v=2026-11-17kx"></script>
+<script src="js/cavewalls.js?v=2026-11-17kx"></script>
+<script src="js/facilitystyle.js?v=2026-11-17kx"></script>
+<script src="js/facilitystyleall.js?v=2026-11-17kx"></script>
+<script src="js/facilitysewers.js?v=2026-11-17kx"></script>
+<script src="js/facilitynet.js?v=2026-11-17kx"></script>
+<script src="js/crystalpower.js?v=2026-11-17kx"></script>
+<script src="js/breeding.js?v=2026-11-17kx"></script>
+<script src="js/party.js?v=2026-11-17kx"></script>
+<script src="js/squadfly.js?v=2026-11-17kx"></script>
+<script src="js/techabilities.js?v=2026-11-17kx"></script>
+<script src="js/fluxmove.js?v=2026-11-17kx"></script>
+<script src="js/fluxlab.js?v=2026-11-17kx"></script>
+<script src="js/testchamber.js?v=2026-11-17kx"></script>
+<script src="js/showcase.js?v=2026-11-17kx"></script>
+<script src="js/puzzles.js?v=2026-11-17kx"></script>
+<script src="js/quests.js?v=2026-11-17kx"></script>
+<script src="js/conversion.js?v=2026-11-17kx"></script>
+<script src="js/sidequest.js?v=2026-11-17kx"></script>
+<script src="js/facilitytutorial.js?v=2026-11-17kx"></script>
+<script src="js/gunfire.js?v=2026-11-17kx"></script>
+<script src="js/targeting.js?v=2026-11-17kx"></script>
+<script src="js/toolbox.js?v=2026-11-17kx"></script>
+<script src="js/mixtool.js?v=2026-11-17kx"></script>
+<script src="js/radialmenu.js?v=2026-11-17kx"></script>
+<script src="js/input.js?v=2026-11-17kx"></script>
+<script src="js/game.js?v=2026-11-17kx"></script>
+<script src="js/view3d.js?v=2026-11-17kx"></script>
 <script>
 // ── BOOT CHECK ────────────────────────────────────────────
 // Every file above must have arrived and run before init.js starts the game.
@@ -3159,11 +3055,11 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
 // surface as a "Can't find variable" crash from whatever needed it first. Now:
 // reload by itself, up to twice; if it still fails, say which file, plainly.
 (function () {
-    var need = { "js/config.js": "ELEMENTS", "js/icons.js": "iconSVG", "js/uikit.js": "uiWrap", "js/species.js": "PREDATOR_TYPES", "js/elements.js": "getElementMultiplier", "js/damage.js": "dmgApply",
-                 "js/predator.js": "Predator", "js/commands.js": "openInfoPanel", "js/draw.js": "drawNPC", "js/view3d.js": "VIEW3D", "js/bugs3d.js": "drawBug3D", "js/levels.js": "levelFactor", "js/evopack.js": "EVO_PACK", "js/evolution.js": "evolutionTick",
-                 "js/battleview.js": "BATTLE_VIEW", "js/cardbattle.js": "CARD_BATTLE", "js/cardshapes.js": "CARD_SHAPES", "js/cardults.js": "CARD_ULTS", "js/sewerdungeonmap.js": "SEWER_DUNGEON_MAP", "js/hexfloormap.js": "HEX_FLOOR_MAP", "js/clone.js": "openCloneMenu", "js/redeem.js": "redeemTry", "js/commandcenter.js": "ccOpen", "js/cards.js": "EQUIP", "js/energy.js": "ENERGY", "js/energygem.js": "ENERGY_WORLD", "js/cardart.js": "CARD_ART", "js/fx3d.js": "FX3D", "js/caveatlas.js": "CAVE_ATLAS", "js/caverubble.js": "CAVE_RUBBLE", "js/cavewalls.js": "caveWallDraw", "js/cardsui.js": "cardsOpen", "js/infodex.js": "infoEntries", "js/classes.js": "CLASSES", "js/inventory.js": "invToggle", "js/weapons.js": "WEAPONS", "js/mutator.js": "MUTATOR", "js/specimen.js": "SPECIMEN", "js/serum.js": "SERUM", "js/playercombat.js": "PLAYER_COMBAT", "js/technomancer.js": "TECHNO", "js/playercards.js": "playerRoundHit",
-                 "js/nestways.js": "nestWaysBlast", "js/chests.js": "CHESTS", "js/conversion.js": "convertOpen", "js/stations.js": "facilityStationsStart", "js/tutorial.js": "TUT", "js/dialogue.js": "DIALOGUE", "js/questbox.js": "QUESTBOX", "js/facilitymap.js": "FACILITY_MAP", "js/facility.js": "facilityValidate", "js/facilityplay.js": "facilityPlayStart",
-                 "js/facilitynet.js": "facilityNetState", "js/population.js": "SPAWN_TABLES", "js/facilityspawn.js": "facilitySpawnTick", "js/crystalpower.js": "CRYSTAL_POWER", "js/antraids.js": "RAID", "js/party.js": "PARTY", "js/techabilities.js": "TECH_AB", "js/fluxmove.js": "FLUX", "js/fluxlab.js": "FLUX_LAB", "js/circuit.js": "CIRCUIT", "js/circuittutorial.js": "CIRCUIT_TUTORIAL", "js/testchamber.js": "TEST_CHAMBER", "js/showcase.js": "SHOWCASE", "js/puzzles.js": "PUZZLES", "js/quests.js": "QUEST_PURIFY", "js/bosses.js": "BOSS_ENCOUNTERS", "js/potion.js": "POTION", "js/sidequest.js": "SIDEQUEST", "js/breeding.js": "BREED", "js/mixtool.js": "mixToolRender", "js/targeting.js": "TARGET", "js/game.js": "render" };
+    var need = { "js/config.js": "ELEMENTS", "js/icons.js": "iconSVG", "js/uikit.js": "uiWrap", "js/species.js": "FOLLOWER_TYPES", "js/recruit.js": "recruitFollower", "js/elements.js": "getElementMultiplier", "js/damage.js": "dmgApply",
+                 "js/commands.js": "openInfoPanel", "js/draw.js": "drawNPC", "js/view3d.js": "VIEW3D", "js/levels.js": "levelFactor", "js/evopack.js": "EVO_PACK", "js/evolution.js": "evolutionTick",
+                 "js/battleview.js": "BATTLE_VIEW", "js/cardbattle.js": "CARD_BATTLE", "js/cardshapes.js": "CARD_SHAPES", "js/battlestage.js": "BATTLE_STAGE", "js/cardults.js": "CARD_ULTS", "js/sewerdungeonmap.js": "SEWER_DUNGEON_MAP", "js/hexfloormap.js": "HEX_FLOOR_MAP", "js/redeem.js": "redeemTry", "js/commandcenter.js": "ccOpen", "js/cards.js": "EQUIP", "js/energy.js": "ENERGY", "js/energygem.js": "ENERGY_WORLD", "js/cardart.js": "CARD_ART", "js/fx3d.js": "FX3D", "js/caveatlas.js": "CAVE_ATLAS", "js/caverubble.js": "CAVE_RUBBLE", "js/cavewalls.js": "caveWallDraw", "js/cardsui.js": "cardsOpen", "js/infodex.js": "infoEntries", "js/classes.js": "CLASSES", "js/inventory.js": "invToggle", "js/weapons.js": "WEAPONS", "js/serum.js": "SERUM", "js/playercombat.js": "PLAYER_COMBAT", "js/technomancer.js": "TECHNO", "js/playercards.js": "playerRoundHit",
+                 "js/chests.js": "CHESTS", "js/conversion.js": "convertOpen", "js/stations.js": "facilityStationsStart", "js/tutorial.js": "TUT", "js/dialogue.js": "DIALOGUE", "js/questbox.js": "QUESTBOX", "js/facilitymap.js": "FACILITY_MAP", "js/facility.js": "facilityValidate", "js/facilityplay.js": "facilityPlayStart",
+                 "js/facilitynet.js": "facilityNetState", "js/crystalpower.js": "CRYSTAL_POWER", "js/party.js": "PARTY", "js/techabilities.js": "TECH_AB", "js/fluxmove.js": "FLUX", "js/fluxlab.js": "FLUX_LAB", "js/circuit.js": "CIRCUIT", "js/circuittutorial.js": "CIRCUIT_TUTORIAL", "js/testchamber.js": "TEST_CHAMBER", "js/showcase.js": "SHOWCASE", "js/puzzles.js": "PUZZLES", "js/quests.js": "QUEST_PURIFY", "js/potion.js": "POTION", "js/sidequest.js": "SIDEQUEST", "js/breeding.js": "BREED", "js/mixtool.js": "mixToolRender", "js/targeting.js": "TARGET", "js/game.js": "render" };
     var missing = (window.__bootFailed || []).slice();
     // A stale cached copy of config.js (from another build) is as good as missing.
     try { if ((0, eval)("BUILD_VERSION") !== window.__PAGE_BUILD) missing.push("js/config.js (an old copy from another build)"); }
@@ -3206,7 +3102,7 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
     document.body.appendChild(d);
 })();
 </script>
-<script src="js/init.js?v=2026-11-17jd"></script>
+<script src="js/init.js?v=2026-11-17kx"></script>
 
 </body>
 </html>

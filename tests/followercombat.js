@@ -10,7 +10,8 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
-process.on('unhandledRejection', () => {});
+const { FOE } = require('./testfoe.js');
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -28,7 +29,7 @@ function findChromium() {
 }
 // THE REAL PAGE (FAULTLINE by touch): an evolved Thermite Burrower in the squad; its card's two chips; a tap on FAULTLINE's; a path drawn on the canvas with a finger's pointer events (pointerType
 // "touch": the canvas listens to pointer events for a mouse and a finger alike, js/input.js); then a second stroke the system cancels (pointercancel).
-const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(async function(){
+const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = {}, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }, $ = function(s){ return document.querySelector(s); }, step = function(n){ for (var i = 0; i < n; i++) render(); };
   canvas.setPointerCapture = function(){};   // (a synthetic pointer is not a real one: capturing it throws)
   var rect = function(e){ if (!e) return null; var b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]; };
@@ -37,11 +38,11 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
   try {
     if (!(typeof facilityPlay !== 'undefined' && facilityPlay)) facilityPlayStart(); await wait(300);
     gameState.running = true; crystalMenuOpen = false; selectedUnits.clear();
-    actors = actors.filter(function(a){ return !(a instanceof Predator); });
+    actors = actors.filter(function(a){ return !(!!a && !!a.isRival); });
     var t = followers[0]; t.element = 'fire'; t.role = 'camper'; t.evolved = 'thermite'; t._moltAt = -1e9; energyFill(t); followers.slice(1).forEach(function(f){ f.role = 'brawler'; f.evolved = undefined; });
     var said = [], keepSay = _techSay; _techSay = function(m){ said.push(m); return keepSay.apply(this, arguments); };   // (what the game tells the player, in case a path is refused)
     var cells = partyRoomCells('arena'), set = new Set(cells.map(function(c){ return c[0] + ',' + c[1]; })), best = null, bn = -1;   // (the arena's most open patch of floor, as the node checks use: where the Burrower stands, the player beside it)
-    cells.forEach(function(c){ var n = 0; for (var dx = -6; dx <= 6; dx++) for (var dy = -6; dy <= 6; dy++) if (set.has((c[0] + dx) + ',' + (c[1] + dy))) n++; if (n > bn) { bn = n; best = c; } });
+    cells.forEach(function(c){ var n = 0; for (var dx = -6; dx <= 6; dx++) for (var dy = -6; dy <= 6; dy++) if (set.has((c[0] + dx) + ',' + (c[1] + dy))) n++; if (n > bn && [-2, 0, 1, 2, 3, 4, 5].every(function(k){ return facilityStandOk(c[0] + 0.5 + k, c[1] + 0.5); }) && [[0.5, 0], [3, 0], [3, 2.5], [0.5, 2.5], [1.75, 1.25], [3, 1.25], [1.75, 2.5]].every(function(d){ return facilityStandOk(c[0] + 0.5 + d[0], c[1] + 0.5 + d[1]) && facilityHeightAt(c[0] + 0.5 + d[0], c[1] + 0.5 + d[1], _fp.F) === facilityHeightAt(c[0] + 0.5, c[1] + 0.5, _fp.F); })) { bn = n; best = c; } });   // (and open from the player's spot beside it to five tiles east, and the floor where the path is drawn open and at one height: on the round arena, 2026-12-18, the most open cell stood against a stadium lamp, and a path does not cross a ring step)
     var put = function(){ t.x = best[0] + 0.5; t.y = best[1] + 0.5; t.job = null; t.stance = 'hold'; player.x = player.visualX = t.x - 2; player.y = player.visualY = t.y; };
     put(); step(12); partyTick(); t._ab2ReadyAt = 0; t._abReadyAt = 0; put(); step(7); partyTick(); put();
     var slot = Array.prototype.slice.call(document.querySelectorAll('#squadBar .sb-slot')).find(function(e){ return e._unit === t; }), c1 = slot && slot.querySelector('.sb-ab'), c2 = slot && slot.querySelector('.sb-ab2');
@@ -91,14 +92,14 @@ function measure(w, h) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fc-')), file = path.join(dir, 'game.html');
     fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => SCRIPT));
     let dom = '';
-    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=60000', '--dump-dom', 'file://' + file], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 150000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = (e && e.stdout) || ''; }
+    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=60000', '--dump-dom', require('./domstub.js').testPage('file://' + file)], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 150000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = (e && e.stdout) || ''; }
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     const m = dom.match(/<pre id="__fc">([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : undefined;
 }
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
     vm.runInContext('globalThis.__arm = (f, id) => { const d = evolvedDef(f); f.alt = id || (f.move && evoMoveAllowed(f, d, f.move) ? f.move : evoMoveIds(d)[0]); f._altLive = null; f._altWind = 1; };', context);   // (the alternate as a chosen mode, js/moves.js: __arm locks a follower on its alternate and fires it on the next evolutionTick)
@@ -109,8 +110,8 @@ function measure(w, h) {
         for (const [x, y] of cells) { let n = 0; for (let dx = -6; dx <= 6; dx++) for (let dy = -6; dy <= 6; dy++) if (set.has((x + dx) + ',' + (y + dy))) n++; if (n > bn) { bn = n; best = [x, y]; } } if (set.has('32,49')) best = [32, 49];   /* (the spot these checks were made at, the most open cell until build 2026-11-16e: the arena's outline straightened, the pick moved beside the north tank, and the floor round this one is as it was) */
         globalThis.__C = [best[0] + 0.5, best[1] + 0.5]; player.x = player.visualX = __C[0] - 8; player.y = player.visualY = __C[1]; })();
         globalThis.__pinOn = () => { if (!globalThis.__soMoves) globalThis.__soMoves = EVOLUTIONS.staticorb.moves.slice(); EVOLUTIONS.staticorb.moves = ['static_rush', 'pinball']; };   // (PINBALL is superseded by CAPACITOR DISCHARGE since build 2026-11-07ss: its checks turn it back on for themselves, as its code is kept)
-        globalThis.__clear = () => { if (globalThis.__soMoves) { EVOLUTIONS.staticorb.moves = globalThis.__soMoves; globalThis.__soMoves = null; } actors = actors.filter(a => !(a instanceof Predator) && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k] = []; followerProjectiles.length = 0; elementEffects.length = 0; floatingTexts.length = 0; frame++; };
-        globalThis.__foe = (x, y, sp) => { const S = SPECIES[sp || 'ant'], p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), x, y); p.speciesName = sp || 'ant'; p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; actors.push(p); return p; };
+        globalThis.__clear = () => { if (globalThis.__soMoves) { EVOLUTIONS.staticorb.moves = globalThis.__soMoves; globalThis.__soMoves = null; } actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k] = []; followerProjectiles.length = 0; elementEffects.length = 0; floatingTexts.length = 0; frame++; };
+        globalThis.__foe = ((mk) => (x, y, sp) => { const p = mk(x, y, { exact: true }); if (sp === 'beetle') p.isBoss = true; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; return p; })(globalThis.__foe);   // (a robot's form of no element, standing and unkillable: tests/testfoe.js; the ant it was is gone, 2026-12-11)
         globalThis.__fol = (el, role, evo) => { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.role = role; f.evolved = evo || undefined; if (evo) energyFill(f); f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.stance = 'hold'; f.x = __C[0]; f.y = __C[1]; return f; };
         globalThis.__off = f => { actors = actors.filter(a => a !== f); followers = followers.filter(a => a !== f); };   // (out of the world: its own AI and melee add nothing; its shots and fields keep it as their source)
         globalThis.__dmg = p => 1e6 - p.health;
@@ -134,7 +135,7 @@ function measure(w, h) {
         same(r.cd, r.every, 'its wait');
     });
     check('each quill travels on its own: its own heading and speed, the follower shots\' flight, as far as QUILL_RANGE and no farther', () => {
-        const r = J(`(function(){ __clear(); const f = __fol('fire', 'brawler', 'quillstone'); __foe(f.x + 3, f.y); __fireQ(f); __off(f); actors = actors.filter(a => !(a instanceof Predator));
+        const r = J(`(function(){ __clear(); const f = __fol('fire', 'brawler', 'quillstone'); __foe(f.x + 3, f.y); __fireQ(f); __off(f); actors = actors.filter(a => !(!!a && !!a.isRival));
             const q = followerProjectiles.filter(p => p.kind === 'quill'), s0 = q.map(p => [p.x, p.y]); let fr = 0; while (followerProjectiles.length && fr < 200) { render(); fr++; }
             const far = q.map((p, i) => Math.hypot(p.x - s0[i][0], p.y - s0[i][1]));
             return { speeds: q.map(p => Math.hypot(p.vx, p.vy)), heads: new Set(q.map(p => Math.round(Math.atan2(p.vy, p.vx) * 1000))).size, far, range: QUILL_RANGE, speed: QUILL_SPEED, left: followerProjectiles.length }; })()`);
@@ -361,7 +362,7 @@ function measure(w, h) {
             __draw(f, __arc(3, 40)); const F = f._fault; o.sent = !!F; o.aimAfter = !!techAim;
             const P = F ? F.pts : [], A = P[0], B = P[P.length - 1]; let bulge = 0; for (const q of P) { const dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy) || 1; bulge = Math.max(bulge, Math.abs((q.x - A.x) * dy - (q.y - A.y) * dx) / L); }
             o.n = P.length; o.len = F ? F.cum[F.cum.length - 1] : 0; o.bulge = bulge; o.start = F ? [P[0].x - f.x, P[0].y - f.y] : null;
-            __clear(); const g = __burrower(); techChip2Tap(g); const long = []; for (let i = 0; i <= 60; i++) long.push([1 + i * 0.25, Math.sin(i * 0.3) * 0.8]);
+            __clear(); const g = __burrower(); g.x -= 3.5;   /* (three and a half tiles west, 2026-12-18: the round court is twelve tiles across, and a path of eight tiles east from the patch's middle would cross its ring step) */ techChip2Tap(g); const long = []; for (let i = 0; i <= 60; i++) long.push([1 + i * 0.25, Math.sin(i * 0.3) * 0.8]);
             const sp = long.map(p => __scr(g.x + p[0], g.y + p[1])); techAimPathStart(sp[0].x, sp[0].y); for (let i = 1; i < sp.length; i++) techAimPathMove(sp[i].x, sp[i].y);
             o.stroke = techAim && techAim.stroke ? _faultLen(techAim.stroke) : -1; o.full = !!(techAim && techAim.full); techAimTap(sp[sp.length - 1].x, sp[sp.length - 1].y); o.capped = g._fault ? g._fault.cum[g._fault.cum.length - 1] : -1;
             o.min = TECH_AB.fault.minLen; o.max = TECH_AB.fault.maxLen; return o; })()`);
@@ -684,12 +685,11 @@ function measure(w, h) {
             const rs = __fol('toxic', 'sniper', 'rotshard'); rs.move = 'rotten_decoy'; const t = __foe(rs.x + 5, rs.y), far = __foe(rs.x + 14, rs.y);
             o.moves = EVOLUTIONS.rotshard.moves.join(); __fire(rs); const d = rotDecoys[0];
             o.set = [rotDecoys.length, !!d && Math.round(Math.hypot(d.x - t.x, d.y - t.y) * 10) / 10, !!d && d.x < t.x, !!d && Math.round(d.maxHealth / rs.maxHealth * 10) / 10, rs._sigCd, !!d && Math.round(Math.abs(d.y - t.y) * 10) / 10];
-            o.lure = [predatorPickPrey(t) === d, predatorPickPrey(far) === d]; t.bossName = 'TEST'; o.boss = predatorPickPrey(t) === d; t.bossName = undefined;
             const m = __foe(d.x + 0.5, d.y); for (let i = 0; i < 31; i++) { frame++; evolutionTick(); } o.mist = m.toxicWeakened > 0;
             for (let i = 0; i < 340; i++) { frame++; evolutionTick(); } o.gone = rotDecoys.length; o.info = !!MOVE_INFO['ROTTEN DECOY'];
             return o; })()`);
         same(r.moves, 'rotten_decoy', 'its moves (CORRODE SHOT its everyday shot since build 2026-11-07ss)'); same(r.set.join(), '1,2.5,true,0.5,165,1.5', 'set 2 tiles from the enemy toward the Rotshard and 1.5 out to the side of that line (open floor: the nearer side) (its time halved in build 2026-11-10a: 840 frames before); half its max HP; 2.75 s to the next (7 s until build 2026-11-14c: the owner, "The rotten decoy cast time is too long")');
-        same(r.lure.join(), 'true,false', 'the near enemy goes for it, the far one not'); same(r.boss, false, 'a boss goes for it'); same(r.mist, true, 'the mist poisons'); same(r.gone, 0, 'gone after 6 s'); same(r.info, true, 'INFO has its rows');
+        same(r.mist, true, 'the mist poisons'); same(r.gone, 0, 'gone after 6 s'); same(r.info, true, 'INFO has its rows');
     });
     check('ROTTEN DECOY goes out to the SIDE where there is less clutter (build 2026-11-12u; the owner: "the rotten decoy shouldn\'t go directly towards the enemy. It should go kind of out to the side where there\'s less clutter"): not on the line to the enemy; on the side with no creatures crowding it; with one side crowded it takes the other (and the nearer spot of that side)', () => {
         const r = J(`(function(){ const out = {}; for (const crowd of [0, 1, -1]) { __clear(); rotDecoys = [];
@@ -839,7 +839,7 @@ function measure(w, h) {
     });
     check('SOAKS ATTACKERS: an enemy whose hit on the Hydra Stone lands, up close or a shot, is SOAKED; on another form nothing; a hit that does nothing soaks nothing', () => {
         const r = J(`(function(){ __clear(); const f = __wat('hydrastone'), g = __wat('tidestrider'), a = __foe(f.x + 1, f.y), b = __foe(f.x + 1, f.y + 1), c = __foe(f.x - 1, f.y); f.health = f.maxHealth = g.health = g.maxHealth = 1e6;
-            applyDamage(f, 5, a, null, false, false, DMG_HIT_ENEMY.slashing); applyDamage(g, 5, b, null, false, false, DMG_HIT_ENEMY.slashing); f.invulnerable = 10; applyDamage(f, 5, c, null, false, false, DMG_HIT_ENEMY.slashing); f.invulnerable = 0;
+            applyDamage(f, 5, a, null, false, false, { type: 'slashing' }); applyDamage(g, 5, b, null, false, false, { type: 'slashing' }); f.invulnerable = 10; applyDamage(f, 5, c, null, false, false, { type: 'slashing' }); f.invulnerable = 0;
             return { a: a.soaked, b: b.soaked || 0, c: c.soaked || 0, slow: a.slowed > 0, look: elementEffects.filter(e => e.type === 'soakback' && e.on === a).length }; })()`);
         same(JSON.stringify(r), JSON.stringify({ a: J('SOAKED.frames'), b: 0, c: 0, slow: false, look: 1 }), 'soaked (not slowed: the owner, 2026-12-04): the one that hit it');
     });
@@ -867,6 +867,39 @@ function measure(w, h) {
         same(JSON.stringify(r.bubble), JSON.stringify({ fired: true, a: [true, 0.5], out: false, hurt: 0 }), 'BUBBLE FLOOD');
     });
 
+    group('THE GROUND LINE, STAGE 2 (docs/GROUND-LINE.md §5.2; the owner, 2026-12-11: "Start building"): the three everyday attacks, BITE, GRAVEL and RUBBLE BLAST (the names place-holders, every number the agent\'s, provisional)');
+    run(`globalThis.__gnd = (id) => { const E = EVOLUTIONS[id], f = __fol('ground', E.role, id); f.testChamber = true; f.energy = ['ground', 'ground', 'ground']; f.element = 'ground'; f.currentWill = 999; return f; };   /* (ground is not found and has no card: its energy as the test chamber gives it) */
+        globalThis.__seen = (fn) => { const hits = [], ad = applyDamage, keep = Math.random; Math.random = () => 0.99;   /* (no status, no critical hit: the plain hit) */
+            applyDamage = function (t, amt, src, el, rf, fx, hit) { hits.push([src && src.evolved, el || (src && src.element) /* (a shot names no element: its source's, js/damage.js dmgApply) */, hit === DMG_HIT_MAIN ? 'main' : hit === DMG_HIT_SHOT ? 'shot' : 'other', src ? +(amt / (hit === DMG_HIT_SHOT ? src.stats.specialAttack : src.stats.attack)).toFixed(4) : 0, src ? dmgFormType(src, 'main') : null].join(':')); return ad.apply(this, arguments); };
+            try { return fn(hits); } finally { applyDamage = ad; Math.random = keep; } };`);
+    check('BITE (DUSTJAW) and RUBBLE BLAST (DUST FEELER): the element\'s hit (js/elements.js ELEMENT_ATTACKS.ground), 0.55 and 0.45 of its attack, ground, its main hit (Piercing, Projectile); the bite\'s effect at the enemy and the blast\'s from it to the enemy, each with the earth\'s impact; an enemy out of reach is not touched', () => {
+        const r = J(`__seen(function (hits) { __clear(); const o = {}, fx = t => elementEffects.filter(e => e.type === t);
+            const j = __gnd('dustjaw'), a = __foe(j.x + 1, j.y), far = __foe(j.x + 6, j.y); ELEMENT_ATTACKS.ground.physical(j, a);
+            o.bite = { dmg: __dmg(a) > 0, far: __dmg(far), fx: fx('dustbite').map(e => [e.x === a.x && e.y === a.y, e.fx === j.x && e.fy === j.y, e.by === j, e.element].join()), hit: fx('impact').map(e => [e.color, e.radius, e.x === a.x && e.y === a.y].join()), other: fx('rubbleblast').length };
+            __clear(); const d = __gnd('dustfeeler'), b = __foe(d.x + 2, d.y + 1); ELEMENT_ATTACKS.ground.physical(d, b);
+            o.blast = { dmg: __dmg(b) > 0, fx: fx('rubbleblast').map(e => [e.x === d.x && e.y === d.y, e.tx === b.x && e.ty === b.y, e.by === d, e.element].join()), hit: fx('impact').map(e => [e.color, e.radius, e.x === b.x && e.y === b.y].join()), other: fx('dustbite').length };
+            o.hits = hits; o.none = (ELEMENT_ATTACKS.ground.physical(d, null), ELEMENT_ATTACKS.ground.physical(d, Object.assign({}, b, { dead: true })), hits.length); return o; })`);
+        same(JSON.stringify(r.bite), JSON.stringify({ dmg: true, far: 0, fx: ['true,true,true,ground'], hit: ['#b9925e,0.65,true'], other: 0 }), 'BITE');
+        same(JSON.stringify(r.blast), JSON.stringify({ dmg: true, fx: ['true,true,true,ground'], hit: ['#b9925e,0.65,true'], other: 0 }), 'RUBBLE BLAST');
+        same(JSON.stringify(r.hits), JSON.stringify(['dustjaw:ground:main:0.55:piercing', 'dustfeeler:ground:main:0.45:projectile']), 'the two hits (who, the element, which hit, its share of the attack, its type)'); same(r.none, 2, 'no enemy, or a dead one: nothing done');
+    });
+    check('GRAVEL (ADOBE): the Mages\' shot (js/npc.js: SP.ATK x 0.5, its kind `gravel`, ground, Elemental), and where it lands gravel bursts up under the enemy (`gravelburst`, a look: no second hit); the rest after it is every Mage\'s', () => {
+        const r = J(`__seen(function (hits) { __clear(); const f = __gnd('adobe'), a = __foe(f.x + 3, f.y), o = {}; f._shotTarget = a; _mageShotFire(f);
+            const p = followerProjectiles.filter(q => q.source === f); o.shot = p.map(q => [q.kind, q.hit === DMG_HIT_SHOT, +(q.damage / f.stats.specialAttack).toFixed(4), q.color].join()); o.rest = f.attackCooldown === followerRest(f, MAGE_SHOT_REST); o.before = [__dmg(a), elementEffects.filter(e => e.type === 'gravelburst').length];
+            let n = 0; while (followerProjectiles.indexOf(p[0]) >= 0 && n < 120) { __step(1); n++; }
+            o.landed = n > 0 && n < 120; o.dmg = __dmg(a) > 0; o.burst = elementEffects.filter(e => e.type === 'gravelburst').map(e => [e.by === f, Math.hypot(e.x - a.x, e.y - a.y) < 1e-9, e.element, e.radius].join()); o.hits = hits; return o; })`);
+        same(JSON.stringify(r.shot), JSON.stringify(['gravel,true,0.5,#b9925e']), 'its shot'); same(r.rest, true, 'the rest after it'); same(JSON.stringify(r.before), '[0,0]', 'nothing before it lands');
+        same(JSON.stringify([r.landed, r.dmg]), '[true,true]', 'it lands and hurts'); same(JSON.stringify(r.burst), JSON.stringify(['true,true,ground,0.7']), 'the gravel bursting up, under the enemy, ADOBE\'s');
+        same(JSON.stringify(r.hits), JSON.stringify(['adobe:ground:shot:0.5:elemental']), 'one hit, the shot\'s');
+    });
+    check('each one\'s everyday hit SLOWS a quarter of the time (js/combat.js PRIMARY_STATUS; the owner: GROUND\'s status is SLOWED, on all three): with the roll under the chance the enemy is slowed for the slow\'s own time and factor; over it, not', () => {
+        const r = J(`(function(){ const o = {}, keep = Math.random; try { for (const id of ['dustjaw', 'adobe', 'dustfeeler']) { __clear(); const f = __gnd(id), a = __foe(f.x + 1, f.y), b = __foe(f.x + 1, f.y + 1), hit = id === 'adobe' ? DMG_HIT_SHOT : DMG_HIT_MAIN;
+                Math.random = () => 0.2; applyDamage(a, 5, f, 'ground', false, false, hit); Math.random = () => 0.3; applyDamage(b, 5, f, 'ground', false, false, hit);
+                o[id] = [a.slowed, a.slowFactor, b.slowed || 0, PRIMARY_STATUS[id]]; } } finally { Math.random = keep; } o.fx = [PRIMARY_STATUS_CHANCE, PRIMARY_STATUS_FX.slow.frames, PRIMARY_STATUS_FX.slow.factor]; return o; })()`);
+        for (const id of ['dustjaw', 'adobe', 'dustfeeler']) same(JSON.stringify(r[id]), JSON.stringify([120, 0.6, 0, 'slow']), id);
+        same(JSON.stringify(r.fx), '[0.25,120,0.6]', 'the chance and the slow\'s numbers (every form\'s)');
+    });
+
     console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-    process.exit(failures ? 1 : 0);
-})();
+    failLoudExit(failures);
+})().catch(failLoudCatch);

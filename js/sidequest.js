@@ -121,6 +121,7 @@ function sqSpot() {
 function _sqStation() { return typeof _fp !== "undefined" && _fp && _fp.stations ? _fp.stations.find(s => s.id === "st_sidequest") || null : null; }
 // he appears (or is put back by a load): the gate opens, he hovers on the platform, his station is on him
 function sqPlace(announce) {
+    if (sqHereNot()) return false;
     const S = sqState(); if (!S || typeof _fp === "undefined" || !_fp || !_fp.items || !_fp.stations) return false;
     const atC = S.where === "crystal", atL = S.where === "lounge";   // (by the Crystal, the first time; in the Lounge once the Sewers are done; else his platform, whose gate opens)
     if (!atC && !atL && typeof facilitySolidOpen === "function") facilitySolidOpen(SIDEQUEST.gate);
@@ -139,7 +140,11 @@ function sqPlace(announce) {
 }
 // each frame (js/facilitytutorial.js facilityTutorialTick): he appears when he may (by the Crystal); he is put back if the stations were rebuilt; he calls you over the first time you come near; his talk over and you
 // gone from the Crystal Chamber, he goes back down to his platform
+// NOT UPSTAIRS ON THE HEXAGON FLOOR (the owner, 2026-12-11: "Not upstairs yet"; the switch, 2026-12-12): no Side Quest there until his recruit scene is built (docs/FACILITY-CIRCUIT.md §0: The
+// Underground's game master). His saved record is kept as it was; nothing of him is placed, said or ticked on that floor.
+function sqHereNot() { return typeof HEX_FLOOR_ON !== "undefined" && !!HEX_FLOOR_ON; }
 function sqTick() {
+    if (sqHereNot()) return;
     sqTutTick();   // (the tutorial: he waits under the catwalks and flies up for the power module, below)
     const S = sqState(); if (!S) return;
     if (!S.appearedAt) { if (sqUnlocked()) { S.where = "crystal"; sqPlace(false); } return; }

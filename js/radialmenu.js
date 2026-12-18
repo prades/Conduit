@@ -26,7 +26,7 @@ function _radialRoleKey(f) { return f.role === "sniper" ? "mage" : f.role === "c
 
 // A plain summary of your followers: how many (the roster's header line, js/commandcenter.js), how many evolved, the average level, each element's count and health, the role split. No DOM.
 function radialSquadStats() {
-    const keep = (typeof followers !== "undefined" ? followers : []).filter(f => f && !f.dead && f.isFollower !== false && !f.isClone);
+    const keep = (typeof followers !== "undefined" ? followers : []).filter(f => f && !f.dead && f.isFollower !== false);
     const out = { total: keep.length, evolved: 0, avgLevel: 0, byElement: {}, roles: { brawler: 0, mage: 0, technician: 0 } };
     let lv = 0;
     for (const f of keep) {
@@ -43,7 +43,7 @@ function radialSquadStats() {
 
 // One row per follower for the ROSTER, best first (evolved, then level).
 function radialRosterRows() {
-    const list = (typeof followers !== "undefined" ? followers : []).filter(f => f && !f.dead && !f.isClone);
+    const list = (typeof followers !== "undefined" ? followers : []).filter(f => f && !f.dead);
     return list.map(f => ({
         f, element: f.element, name: typeof unitTypeLabel === "function" ? unitTypeLabel(f) : (f.evolved ? String(f.evolved).toUpperCase() : "EGG"),
         level: f.level || 1, hp: Math.max(0, Math.min(1, (f.health || 0) / (f.maxHealth || 1))), role: _radialRoleKey(f),
@@ -107,7 +107,6 @@ function _radialDrawSquad(panel) {
         if (r) { panel.appendChild(_radialCard(r)); continue; }
         const o = _rEl("div", "rp-card rp-open"); o.style.setProperty("--c", "#6d7fa6"); const mid = _rEl("div", "rp-mid"); mid.appendChild(_rEl("div", "rp-cname", "+ OPEN SLOT")); mid.appendChild(_rEl("div", "rp-csub", "ADD A FOLLOWER FROM THE ROSTER")); o.appendChild(mid); panel.appendChild(o);
     }
-    { const c = typeof partyClone === "function" ? partyClone() : null; if (c) panel.appendChild(_radialCard(_radialCloneRow(c))); }   // the Mutator's clone, with the squad (js/party.js partyClone)
     const d = _rEl("button", "rp-btn wide", "DISBAND SQUAD"); d.style.setProperty("--c", "#ff4a1c"); if (!n) d.disabled = true; _rClick(d, () => { partyDisband(); radialRender(); }); panel.appendChild(d);
 }
 
@@ -132,14 +131,7 @@ function _radialSquadStrip(panel) {
         const on = typeof selectedUnits !== "undefined" && selectedUnits.has(f), c = _rEl("button", "rp-btn small" + (on ? " on" : ""), typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "FOLLOWER"); c.style.setProperty("--c", _radialElementColour(f.element));
         _rClick(c, () => { if (typeof ccToggle === "function") ccToggle(f); radialRender(); }); strip.appendChild(c);
     }
-    { const k = typeof partyClone === "function" ? partyClone() : null;   // the Mutator's clone: picked alone with a tap, like a member
-      if (k) { const on = typeof selectedUnits !== "undefined" && selectedUnits.has(k), c = _rEl("button", "rp-btn small" + (on ? " on" : ""), typeof unitTypeLabel === "function" ? unitTypeLabel(k) : "CLONE"); c.style.setProperty("--c", typeof PARTY_CLONE_COL !== "undefined" ? PARTY_CLONE_COL : "#c06bff");
-               _rClick(c, () => { if (typeof ccToggle === "function") ccToggle(k); radialRender(); }); strip.appendChild(c); } }
     panel.appendChild(strip);
-}
-// the clone as a row for _radialCard: its name, its health, the Mutator's colour (it has no element)
-function _radialCloneRow(c) {
-    return { f: c, element: null, name: typeof unitTypeLabel === "function" ? unitTypeLabel(c) : "CLONE", level: c.level || 1, hp: Math.max(0, Math.min(1, (c.health || 0) / (c.maxHealth || 1))), role: null, evolved: false, clone: true };
 }
 // a new follower (js/commandcenter.js ccShowNew): the phone's roster, when it is the panel open, scrolls to its card
 function radialShowNew(f) {
@@ -151,20 +143,20 @@ function radialShowNew(f) {
 // one follower's card: its picture, name, status, level and health, and its buttons (ADD TO / REMOVE FROM SQUAD; INFO; in the ROSTER, EXILE); a tap on the card selects it
 function _radialCard(r, roster) {
     const card = _rEl("div", "rp-card" + (typeof selectedUnits !== "undefined" && selectedUnits.has(r.f) ? " sel" : "")); card._rpF = r.f;   // (whose card: radialShowNew)
-    card.style.setProperty("--c", r.clone && typeof PARTY_CLONE_COL !== "undefined" ? PARTY_CLONE_COL : _radialElementColour(r.element));   // (the Mutator's clone: the Mutator's colour)
-    if (typeof cardArtUnitClass === "function") cardArtMark(card, r.clone ? "" : cardArtUnitClass(r.f));   // its backdrop (js/cardart.js)
-    const cv = _rEl("canvas", "rp-thumb"); cv.width = 44; cv.height = 44; cv.style.width = "36px"; cv.style.height = "36px"; if (r.clone && typeof partyCloneThumb === "function") partyCloneThumb(cv, r.f); else _radialThumb(cv, r.f); card.appendChild(cv);
+    card.style.setProperty("--c", _radialElementColour(r.element));
+    if (typeof cardArtUnitClass === "function") cardArtMark(card, cardArtUnitClass(r.f));   // its backdrop (js/cardart.js)
+    const cv = _rEl("canvas", "rp-thumb"); cv.width = 44; cv.height = 44; cv.style.width = "36px"; cv.style.height = "36px"; _radialThumb(cv, r.f); card.appendChild(cv);
     const mid = _rEl("div", "rp-mid"); mid.appendChild(_rEl("div", "rp-cname", r.name)); { const st = typeof unitStatus === "function" ? unitStatus(r.f) : null; if (st) { const c = _rEl("div", "rp-cstat", st.text + (st.room ? " \u00b7 " + st.room : "")); c.setAttribute("style", "--c:" + st.col + ";"); mid.appendChild(c); } } mid.appendChild(_rEl("div", "rp-csub", ({ brawler: "BRAWL", mage: "MAGE", technician: "TECH" })[r.role] + " · LV " + r.level));
     const bar = _rEl("div", "rp-bar"), fill = _rEl("i"); fill.style.width = Math.round(r.hp * 100) + "%"; bar.appendChild(fill); mid.appendChild(bar); card.appendChild(mid);
-    if (r.f.isFollower === true && !r.f.isClone) {   // ADD TO SQUAD for a follower holding a room, REMOVE FROM SQUAD for one in it
+    if (r.f.isFollower === true) {   // ADD TO SQUAD for a follower holding a room, REMOVE FROM SQUAD for one in it
         const inSq = partyIsMember(r.f), free = PARTY.max - partyMembers().length;
         if (inSq || r.f.post) { const b = _rEl("button", "rp-btn small wide" + (!inSq && free ? " on" : ""), inSq ? "REMOVE FROM SQUAD" : free ? "ADD TO SQUAD" : "SQUAD FULL"); b.style.setProperty("--c", inSq ? "#8fe3ff" : "#19e6c1"); if (!inSq && !free) b.disabled = true; _rClick(b, () => { if (inSq) partyRemove([r.f]); else partyAdd([r.f]); radialRender(); }); mid.appendChild(b); }
     }
     { const inf = _rEl("button", "rp-btn small wide", "INFO"); inf.style.setProperty("--c", "#8fe3ff"); _rClick(inf, () => { if (typeof unitInfoOpen === "function") unitInfoOpen(r.f); }); mid.appendChild(inf); }
-    if (roster && r.f.isFollower === true && !r.f.isClone && typeof partyExileTap === "function") {   // EXILE: let it go for good, to make room (js/party.js: the first tap arms it, the second does it)
+    if (roster && r.f.isFollower === true && typeof partyExileTap === "function") {   // EXILE: let it go for good, to make room (js/party.js: the first tap arms it, the second does it)
         const armed = partyExileArmed([r.f]), ex = _rEl("button", "rp-btn small wide rp-exile" + (armed ? " on" : ""), armed ? "TAP AGAIN TO EXILE" : "EXILE"); ex.style.setProperty("--c", "#ff3a4a"); _rClick(ex, () => { partyExileTap([r.f]); radialRender(); }); mid.appendChild(ex);
     }
-    if (roster && r.f.isFollower === true && !r.f.isClone && typeof breedLabel === "function" && breedPartner(r.f)) {   // BREED (js/breeding.js): an offspring with its bond partner, two taps (the Command Center's button, on the phone)
+    if (roster && r.f.isFollower === true && typeof breedLabel === "function" && breedPartner(r.f)) {   // BREED (js/breeding.js): an offspring with its bond partner, two taps (the Command Center's button, on the phone)
         const bl = breedLabel(r.f), b = _rEl("button", "rp-btn small wide rp-breed" + (bl.on ? " on" : ""), bl.text); b.style.setProperty("--c", "#ff7ab8"); b.title = bl.sub; _rClick(b, () => { breedTap(r.f); radialRender(); }); mid.appendChild(b);
     }
     _rClick(card, () => { if (typeof ccToggle === "function") ccToggle(r.f); radialRender(); });   // tap a card: select it (the command pool, js/commandcenter.js)

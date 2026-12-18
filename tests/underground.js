@@ -14,7 +14,7 @@
 const fs = require('fs'), vm = require('vm'), path = require('path'), os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
-process.on('unhandledRejection', () => {});
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -22,12 +22,12 @@ function check(name, fn) { try { fn(); console.log('  ok   ' + name); } catch (e
 function ok(c, m) { if (!c) throw new Error(m); }
 function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); }
 async function boot(store, search) {
-    const sb = makeBrowserSandbox(store || {}, search || ''), errs = []; sb.console = Object.assign({}, console, { error: (...a) => errs.push(a.map(String).join(' ')) });
+    const sb = makeBrowserSandbox(store || {}, search || undefined), errs = []; sb.console = Object.assign({}, console, { error: (...a) => errs.push(a.map(String).join(' ')) });
     const context = vm.createContext(sb);
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) { errs.push(rel + ': ' + e.message); } }
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
-    run(`facilityBlackoutSet(false); gameState.running = true; alertActive = false; crystal.health = crystal.maxHealth = 1e7; canvas.width = 1280; canvas.height = 860; innerWidth = 1100; health = 1e6;
+    run(`facilityBlackoutSet(false); gameState.running = true; crystal.health = crystal.maxHealth = 1e7; canvas.width = 1280; canvas.height = 860; innerWidth = 1100; health = 1e6;
         _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; classPickerOpen = false;
         globalThis.__put = (x, y) => { player.x = player.targetX = player.visualX = x; player.y = player.targetY = player.visualY = y; player.fpPath = null; };
         globalThis.__tick = (n) => { for (let i = 0; i < n; i++) { frame++; if (player.invuln > 0) player.invuln--; techAbilityTick(); facilityTutorialTick(); for (const a of actors.slice()) if (!a.dead) updateNPC(a); updateStatusEffects(); actors = actors.filter(a => !a.dead || a.isFollower); } };
@@ -55,7 +55,7 @@ async function boot(store, search) {
             return { named: out, room: _fp.F.byId.has('sewers'), under: M.interiors.filter(i => /^subway_/.test(i.id)).map(i => i.under), relay: M.relays.find(r => r.id === 'relay_armory').powers.includes('sd_west_walk_n'), old: M._oldSewers }; })()`);
         same(r.room, false, 'the room is there'); same(r.named.join(), '', 'still naming it'); same(r.under.join(), 'arena,arena', 'the subway is under'); same(r.relay, true, 'the Armory Relay does not power it'); ok(Array.isArray(r.old) && r.old.length === 4, 'where the old Sewers lay is not kept');
     });
-    const SD = await boot({}, '?sewerdungeon'), OLD = await boot({}, '?oldsewers');
+    const SD = await boot({}, '?sewerdungeon'), OLD = await boot({}, '?oldsewers&tutorial=skip');   /* (OLD: the old Sewers, ?oldsewers, the suites' switch, on the tests' own game on the hexagon floor since 2026-12-12 (on the old floor from the switch till then)) */
     check('?sewerdungeon does nothing now: with it the same rooms and the start where it is without it; with ?oldsewers the room `sewers`, its culvert labelled SEWERS, no piece of The Underground, and no error', () => {
         same(SD.J(`_fp.F.rooms.map(r => r.id).join()`), G.J(`_fp.F.rooms.map(r => r.id).join()`), 'the rooms'); same(SD.J(`__room()`), G.J(`__room()`), 'the start');
         const o = OLD.J(`({ s: _fp.F.byId.has('sewers'), sd: _fp.F.rooms.some(r => r.id.slice(0, 3) === 'sd_'), lab: _fp.F.portals.find(p => p.id === 'portal_arena_sewers').label, e: facilityValidate(_fp.F).errors.length })`);
@@ -161,12 +161,12 @@ async function boot(store, search) {
         same(JSON.stringify(r.kept), JSON.stringify([5, 11, 900]), 'the record'); same(r.done, true, 'earned, not kept'); same(r.active2, false, 'a finished one under way'); same(JSON.stringify(r.kept2), JSON.stringify([5, 0, 900]), 'marked or run while put away');
         same(LO.errs.join(' | '), '', 'errors');
     });
-    check('WHAT THE PURIFICATION OPENED, OPEN FROM THE START (the owner, 2026-12-07: "Open from the start"): in a new game Series 2 is on sale, BLOOM\'s cards and breeding are ready, the arena\'s tanks may come, Side Quest sells his toxic and BLOOM Player cards and the ant raids are on; with ?oldsewers they wait for the purification as before', () => {
-        const q = `(function(){ return { pack2: equipPackLocked(EQUIP_PACK2), bloom: convertReady(), tanks: SPAWN_WHEN.tanks(), side: sqStock().length, lounge: sqSewersDone(), raids: raidsOn(), open: purifyOpen() }; })()`;
+    check('WHAT THE PURIFICATION OPENED, OPEN FROM THE START (the owner, 2026-12-07: "Open from the start"): in a new game Series 2 is on sale, BLOOM\'s cards and breeding are ready, Side Quest sells his toxic and BLOOM Player cards (the arena\'s tanks and the ant raids went with the creatures, 2026-12-11); with ?oldsewers they wait for the purification as before', () => {
+        const q = `(function(){ return { pack2: equipPackLocked(EQUIP_PACK2), bloom: convertReady(), side: sqStock().length, lounge: sqSewersDone(), open: purifyOpen() }; })()`;
         const r = G.J(q);
-        same(JSON.stringify(r), JSON.stringify({ pack2: false, bloom: true, tanks: true, side: 6, lounge: true, raids: true, open: true }), 'a new game');
+        same(JSON.stringify(r), JSON.stringify({ pack2: false, bloom: true, side: 6, lounge: true, open: true }), 'a new game');
         const o = OSW.J(q);
-        same(JSON.stringify([o.pack2, o.bloom, o.side, o.lounge, o.raids, o.open]), JSON.stringify([true, false, 0, false, false, false]), 'the old Sewers, before the purification');
+        same(JSON.stringify([o.pack2, o.bloom, o.side, o.lounge, o.open]), JSON.stringify([true, false, 0, false, false]), 'the old Sewers, before the purification');
     });
     check('a new game: fifteen seconds of play in The Underground and in the arena throw nothing; the room tag reads its pieces\' names', () => {
         const r = G.J(`(function(){ undergroundPlace(); for (let i = 0; i < 900; i++) _simStep(false); _simStep(true); const n = facilityZoneName(); const a = _fp.portals.find(p => p.id === 'portal_arena_sewers'); __put(a.ax, a.ay + 2); for (let i = 0; i < 900; i++) _simStep(false); _simStep(true); return n; })()`);
@@ -194,8 +194,8 @@ async function boot(store, search) {
     });
 
     console.log('\n' + (failures ? failures + ' FAILING' : 'all passed'));
-    process.exitCode = failures ? 1 : 0;
-})();
+    failLoudExit(failures);
+})().catch(failLoudCatch);
 
 // the game's page in a real browser (software WebGL), as tests/engineplan.js runs it; its result is a hidden block (run once more if it left none: a loaded run's clock)
 function findChromium() {
