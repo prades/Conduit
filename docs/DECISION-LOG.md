@@ -12,6 +12,13 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: The Kinetic Launcher removed outright; the bounce is the Hover Shell's, the METAL Technician (2026-12-18, branch `claude/start-game-project-HSh7Z` over `2026-11-17ky`, not stamped)
+- **The owner:** "All right, the hover shell is the metal technician. And the kinetic launcher is just removed. It's, like I mentioned earlier, it's the bounce ability on the hover shell. You jump on top of the hover shell itself, or you interact with it when it's positioned near a ledge. And the catwalk's one of the bounce's new areas, correct?" (Told yes of the catwalks.)
+- **Decision:** the KINETIC LAUNCHER is **Removed** as the electric Technician's map ability; the electric Technician (the MANTA RAY) has no map ability for now. The bounce is the **Hover Shell**'s ability, and the Hover Shell is the **METAL Technician**, a creature to be made (its deep interview first; nothing of it designed or built). You jump on top of it, or interact with it, when it is positioned near a ledge. The catwalks are one of the bounce's new areas.
+- **Built:** the removal only. **Supersedes** the agent's provisional hidden chip of the entry below.
+- **Open:** the bounce's remaining details and the Hover Shell itself (`OPEN-QUESTIONS.md`, "The launcher sites removed, the bounce").
+- **Docs:** `TECHNICIANS.md` ("The Kinetic Launcher"), `FOLLOWER-UTILITIES.md` §3.4, `CHANGELOG.md`.
+
 ## DECISION: Launcher sites removed; the Hover Shell's bounce designed (2026-12-18, branch `claude/start-game-project-HSh7Z` over `2026-11-17kw`, not stamped)
 - **The owner:** "Remove that launcher site on the arena floor, launcher sites don't exist. You can use the hover shell to bounce up to an area to obtain items from new areas but it's just you who can bounce up. The hover shell stands still and you bounce up." Asked four follow-ups: where it can bounce you, "Just remove the launcher site. The hover shell and manta ray are different"; how the bounce starts, "Positioning the the creature, one or two tiles away from a ledge"; the way back down, "Make a broken ramp that can be reverse navigated"; the squad meanwhile, "Wait below".
 - **Decision:** launcher sites are **Removed** (the map's list is empty; nothing offers one; old saves that name one load without it). The Kinetic Launcher as a lift (`2026-11-17et`) and "The Kinetic Launcher: launches only straight up and one cell over, at authored spots" (2026-11-20) are **Superseded**. The bounce is **Designed, not built**: the Hover Shell stands still one or two tiles from a ledge and bounces only you up to an area to get items from new areas; the squad waits below; the way back down is a broken ramp walked one way, down.

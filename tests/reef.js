@@ -46,11 +46,11 @@ const near = (a, b, tol, m) => { if (!(Math.abs(a - b) <= tol)) throw new Error(
         { const h0 = healUnit; healUnit = function (t, a, src) { if (src && src.evolved === 'coralcrab' || (src && src.element === 'blossom' && src.role === 'camper')) __heals.push({ t: t.uid, a }); return h0(t, a, src); }; }`);
 
     group('THE CORAL CRAB HAS REEF');
-    check('a BLOOM technician (egg or evolved: the coral crab) has REEF: its chip ◆ REEF, a spot to tap, its prompt; the seventh ability', () => {
+    check('a BLOOM technician (egg or evolved: the coral crab) has REEF: its chip ◆ REEF, a spot to tap, its prompt; the seventh ability (the sixth of six since the Kinetic Launcher went, 2026-12-18)', () => {
         const r = J(`(function(){ const fs = __fresh(['blossom', 'fire']), t = fs[0], o = {}; o.id = (techAbilityOf(t) || {}).id; t.evolved = 'coralcrab'; energyFill(t); o.evolved = (techAbilityOf(t) || {}).id;
             o.chip = techChipState(t).text; techChipTap(t); o.need = techAimNeed(); o.prompt = techAimPrompt(); techAimCancel(true); o.keys = Object.keys(TECH_ABILITIES).length; o.ult = (followerUltimate(t) || {}).name; return o; })()`);
         same(r.id, 'reef', 'the egg\'s ability'); same(r.evolved, 'reef', 'the coral crab\'s'); same(r.chip, '◆ REEF', 'the chip'); same(r.need, 'spot', 'the pick');
-        same(r.prompt, 'REEF · TAP A GLOWING LEDGE: A CLIMB', 'the prompt (the ledges glowing since build 2026-11-12v; a climb only since build 2026-11-13t)'); same(r.keys, 7, 'the abilities'); same(r.ult, 'Reef Pillar', 'its Ultimate');
+        same(r.prompt, 'REEF · TAP A GLOWING LEDGE: A CLIMB', 'the prompt (the ledges glowing since build 2026-11-12v; a climb only since build 2026-11-13t)'); same(r.keys, 6, 'the abilities (seven till the electric technician\'s Kinetic Launcher was removed, 2026-12-18)'); same(r.ult, 'Reef Pillar', 'its Ultimate');
     });
 
     group('A CLIMB ONLY (build 2026-11-13t; the owner: "We have to make it to where Reef can\'t be used anywhere else besides as a platform")');

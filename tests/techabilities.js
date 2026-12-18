@@ -1,4 +1,5 @@
-// THE TECHNICIANS' ABILITIES and the electric technician's KINETIC LAUNCHER (js/techabilities.js; docs/TECHNICIANS.md).
+// THE TECHNICIANS' ABILITIES (js/techabilities.js; docs/TECHNICIANS.md). The electric technician's KINETIC LAUNCHER is REMOVED outright (2026-12-18; the owner: "the kinetic launcher is just removed"):
+// it has no map ability, no chip, no INFO section; the ASKED below is history.
 // ASKED: "Implement the complete Level 1 update [...] The HUD must use the same underlying ability logic as world interactions", then, for the electric technician: "the kinetic launcher should do a set amount of damage to the follower, but
 // a more proportionate damage to the enemy. It should also have the map exploration mode as a secondary feature that is permanent, and you need to have some sort of check for a spot where it can be deployed [...] have a little
 // notification or highlighted area near the catwalk [...] and have it be clickable, and the player can engage with the electric technician, and he can set up the kinetic launcher."
@@ -81,28 +82,34 @@ function measure(w, h) {
         globalThis.__foe = (function (mk) { return (x, y) => { const e = mk(crystal.x, crystal.y, { exact: true }); e.x = x; e.y = y; e.update = () => {}; e.health = e.maxHealth = 5000; e.provoked = true; return e; }; })(globalThis.__foe);`);
 
     group('ONE TABLE, ONE WAY IN (js/techabilities.js)');
-    check('a technician (any element\'s, egg or evolved) has its element\'s ability: the electric one the KINETIC LAUNCHER (the other five: tests/techlevel1.js); a follower that is not a technician has none', () => {
-        const r = J(`(function(){ const fs = __fresh(['electric', 'fire']); const o = {};
-            o.built = Object.keys(TECH_ABILITIES).join(); o.tech = (techAbilityOf(fs[0]) || {}).id; o.brawler = techAbilityOf(fs[1]);
-            fs[0].evolved = 'hovershell'; o.evolved = (techAbilityOf(fs[0]) || {}).id; fs[0].evolved = undefined;
-            return o; })()`);
-        ok(/^electric(,|$)/.test(r.built), 'the abilities built: ' + r.built); same(r.tech, 'kinetic_launcher', 'the electric technician'); same(r.evolved, 'kinetic_launcher', 'as a Hover Shell'); same(r.brawler, null, 'a brawler');
+    check('a technician (any element\'s, egg or evolved) has its element\'s ability (the six: tests/techlevel1.js); THE ELECTRIC TECHNICIAN HAS NONE (the KINETIC LAUNCHER is removed outright, 2026-12-18; the owner: "the kinetic launcher is just removed"), as an egg and as the Manta Ray; a follower that is not a technician has none', () => {
+        const r = J(`(function(){ const fs = __fresh(['electric', 'fire', 'core']); const o = {}; fs[2].role = 'camper';
+            o.built = Object.keys(TECH_ABILITIES).join(); o.tech = techAbilityOf(fs[0]); o.brawler = techAbilityOf(fs[1]); o.core = (techAbilityOf(fs[2]) || {}).id;
+            fs[0].evolved = 'hovershell'; o.evolved = techAbilityOf(fs[0]); fs[0].evolved = undefined;
+            o.names = Object.keys(TECH_ABILITIES).map(k => TECH_ABILITIES[k].id + ' ' + TECH_ABILITIES[k].name + ' ' + TECH_ABILITIES[k].short).join(); o.fns = [typeof globalThis.techLaunchAt, typeof globalThis.techLauncherChip].join(); return o; })()`);
+        ok(!/electric/.test(r.built), 'the abilities built: ' + r.built); same(r.tech, null, 'the electric technician'); same(r.evolved, null, 'as the Manta Ray'); same(r.brawler, null, 'a brawler'); same(r.core, 'photonic_shield', 'a core technician');
+        ok(!/launch/i.test(r.names), 'an ability still named for a launcher: ' + r.names); same(r.fns, 'undefined,undefined', 'the launcher\'s calls');
     });
     check('the first wait: a technician that joins the squad waits 60 s ("the 60-second initial squad wait"), and again after leaving and coming back; one not in the squad cannot use it', () => {
-        const r = J(`(function(){ const fs = __fresh(['electric']), t = fs[0], o = {}; o.wait = techReadyIn(t); o.can = techAbilityCan(t).why;
+        const r = J(`(function(){ const fs = __fresh(['core']), t = fs[0], o = {}; t.role = 'camper'; partyTick(); techAbilityTick(); o.wait = techReadyIn(t); o.can = techAbilityCan(t).why;
             t._abReadyAt = frame; o.ready = techAbilityCan(t).ok;
             partyPost(t, partyRoomOf(t), true); techAbilityTick(); o.posted = techAbilityCan(t).why;
             partyCall(t, true); techAbilityTick(); o.back = Math.round(techReadyIn(t) / 60); return o; })()`);
         same(r.wait, 3600, 'the first wait (frames)'); ok(/READY IN 60 S/.test(r.can), 'it can be used at once: ' + r.can); same(r.ready, true, 'after the wait'); same(r.posted, 'NOT IN THE SQUAD', 'a posted technician'); same(r.back, 60, 'back in the squad: the wait again');
     });
 
-    group('THE KINETIC LAUNCHER: NO THROW AT ENEMIES');
-    check('THE THROW AT AN ENEMY IS REMOVED (build 2026-11-17et; the owner, 2026-11-28: "Remove it"; the note of 2026-11-20: "Combat mode [...] is removed entirely"): the ability has no aim; asked to throw, it refuses, nobody flies, the enemy is not hurt and no wait is set; its chip, asked, puts no aim up and names no site', () => {
-        const r = J(`(function(){ const fs = __fresh(['electric', 'core']), t = fs[0], g = fs[1]; t._abReadyAt = frame; const e = __foe(t.x + 3, t.y + 0.4), o = {}, h0 = e.health;
-            o.aim = TECH_ABILITIES.electric.aim.length; o.old = techLaunchAt(t, g, e); o.use = techAbilityUse(t, { follower: g, enemy: e }); __step(40);
-            o.fly = !!(g._launchLoad || g._flight); o.hurt = h0 - e.health; o.cool = techReadyIn(t); floatingTexts.length = 0; o.chip = techChipTap(t); o.aimUp = techAimActive(); o.said = floatingTexts.map(q => q.text).join(' | '); return o; })()`);
-        same(r.aim, 0, 'its aim'); same(r.old.ok, false, 'the old call'); ok(/NO LONGER THROWS AT ENEMIES/.test(r.old.why), r.old.why); same(r.use.ok, false, 'used'); same(r.fly, false, 'someone flew'); same(r.hurt, 0, 'the enemy'); same(r.cool, 0, 'a wait');
-        same(r.chip, false, 'the chip'); same(r.aimUp, false, 'an aim'); ok(!/SITE/.test(r.old.why + r.use.why + r.said), 'it still names a site: ' + [r.old.why, r.use.why, r.said].join(' | '));
+    group('THE KINETIC LAUNCHER IS REMOVED (2026-12-18; the owner: "the kinetic launcher is just removed")');
+    check('the electric technician has NO map ability: nothing to use (it refuses, nobody flies, an enemy is not hurt, no wait is set), no chip, no aim from its card, no INFO section, no prompt; nothing it says names a launcher; the game\'s own steps run with it in the squad', () => {
+        const r = J(`(function(){ const fs = __fresh(['electric', 'core']), t = fs[0], g = fs[1]; t.evolved = 'hovershell'; t._abReadyAt = frame; const e = __foe(t.x + 3, t.y + 0.4), o = {}, h0 = e.health;
+            o.can = techAbilityCan(t); o.use = techAbilityUse(t, { follower: g, enemy: e }); __step(40);
+            o.fly = !!(g._launchLoad || g._flight); o.hurt = h0 - e.health; o.cool = techReadyIn(t); floatingTexts.length = 0; o.chip = techChipTap(t); o.aimUp = techAimActive(); o.said = floatingTexts.map(q => q.text).join(' | ');
+            o.state = techChipState(t); o.info = techAbilityInfo(t); o.card = (function(){ try { const u = typeof unitInfo === 'function' ? unitInfo(t) : null; return JSON.stringify(u || {}); } catch (x) { return 'threw ' + x.message; } })();
+            o.threw = ''; try { partyTick(); techAbilityTick(); techAbilityLoaded(); for (let i = 0; i < 30; i++) _simStep(false); } catch (x) { o.threw = String(x && x.message || x); } t.evolved = undefined; return o; })()`);
+        same(r.can.ok, false, 'it can be used'); same(r.can.why, 'NO ABILITY', 'why not'); same(r.use.ok, false, 'used'); same(r.fly, false, 'someone flew'); same(r.hurt, 0, 'the enemy'); same(r.cool, 0, 'a wait');
+        same(r.chip, false, 'the chip'); same(r.aimUp, false, 'an aim'); same(r.state, null, 'its chip\'s state'); same(r.info, null, 'its INFO section'); same(r.threw, '', 'the game\'s steps threw');
+        ok(!/LAUNCH/i.test(r.said + r.card), 'a launcher is still named: ' + r.said + ' ' + (r.card.match(/.{0,60}LAUNCH.{0,60}/i) || [''])[0]); ok(!/^threw/.test(r.card), r.card);
+        const T = rd('js/techabilities.js'), page = rd('game.html') + rd('js/unitinfo.js') + rd('js/party.js') + rd('js/infodex.js');
+        ok(!/^\s*electric:\s*\{/m.test(T), 'TECH_ABILITIES still has an electric row'); ok(!/KINETIC LAUNCHER|Kinetic Launcher/.test(page.replace(/\/\/[^\n]*/g, '')), 'the page, the INFO card, the squad bar or the index names the launcher');
     });
 
     group('LAUNCHER SITES ARE REMOVED (2026-12-18; the owner: "Remove that launcher site on the arena floor, launcher sites don\'t exist"); the catwalks\' LEDGE stays');
@@ -113,7 +120,7 @@ function measure(w, h) {
         same(r.ledges, 1, 'ledges');   // (and the Nest's shelf's from build 2026-11-12a till the Nest went, 2026-12-11)
         ok(r.out >= 3.5, 'the ledge lands too close under the deck, where the camera cannot see: ' + r.out); same(r.up, true, 'a walk up'); same(r.down, true, 'a walk down'); same(r.errs.length, 0, 'the validator: ' + r.errs);
     });
-    check('NOTHING OFFERS A SITE: where the arena\'s site was (the rim under the catwalks\' railing) there is no tag, no launcher drawn and no tap taken, with an electric technician in the squad; coming near says nothing; nobody is set to work, to ride or to fly; the launcher\'s chip is not shown (the ability is still the electric technician\'s, and its INFO card names no site to use)', () => {
+    check('NOTHING OFFERS A SITE: where the arena\'s site was (the rim under the catwalks\' railing) there is no tag, no launcher drawn and no tap taken, with an electric technician in the squad; coming near says nothing; nobody is set to work, to ride or to fly; the launcher\'s chip is not shown (the electric technician has no ability, chip or INFO section: the launcher is removed)', () => {
         const r = J(`(function(){ const o = {}, at = [50, 51], fs = __fresh(['electric', 'core']), t = fs[0]; t._abReadyAt = frame; techAimCancel(true);
             player.x = player.targetX = player.visualX = at[0] - 9; player.y = player.targetY = player.visualY = at[1]; __step(2); floatingTexts.length = 0;
             player.x = player.targetX = player.visualX = at[0] - 2; player.y = player.targetY = player.visualY = at[1] + 1; player.fpPath = null; fs.forEach((f, i) => { f.x = player.x + 0.5 * i; f.y = player.y + 0.5; }); __step(3);
@@ -122,12 +129,12 @@ function measure(w, h) {
             const p = _techScr(at[0], at[1]); o.taps = [techSiteTap(p.x, p.y), techSiteTap(p.x, p.y - 34), techSiteTap(p.x, p.y - 10)]; __step(3);
             const list = []; techDrawItems(list); o.drawn = list.filter(q => q.kind === 'launcher').length;
             o.work = fs.some(f => !!f._siteWork || !!f._abBusy || !!f._launchLoad || !!f._flight); o.you = !!(player._launchLoad || player._flight); o.aim = techAimActive();
-            o.ability = (techAbilityOf(t) || {}).id; o.chip = techChipState(t); o.core = !!techChipState(fs[1]) === !!techAbilityOf(fs[1]); const I = techAbilityInfo(t); o.info = I.note + ' ' + I.rows.map(x => x.join(' ')).join(' ');
+            o.ability = techAbilityOf(t); o.chip = techChipState(t); o.core = !!techChipState(fs[1]) === !!techAbilityOf(fs[1]); o.info = techAbilityInfo(t);
             o.direct = [techSiteSetup(null).ok, techSiteRide(null).ok, techSiteLaunch(null, fs[1]).ok]; return o; })()`);
         same(r.room, 'arena', 'where the site was'); same(r.said, '', 'something was said coming near'); same(r.labels.join(), '', 'a tag'); same(r.taps.join(), 'false,false,false', 'a tap was taken'); same(r.drawn, 0, 'a launcher is drawn');
         same(r.work, false, 'a follower was set to work or sent'); same(r.you, false, 'you were sent'); same(r.aim, false, 'an aim');
-        same(r.ability, 'kinetic_launcher', 'the ability'); same(r.chip, null, 'its chip'); same(r.core, true, 'another follower\'s chip changed');
-        ok(!/AT A LAUNCHER SITE|THE SITE'S TAG|ARENA CATWALK|SEWERS/i.test(r.info), 'its INFO card still sends you to a site: ' + r.info); same(r.direct.join(), 'false,false,false', 'a site that is not there was used');
+        same(r.ability, null, 'the electric technician\'s ability'); same(r.chip, null, 'its chip'); same(r.core, true, 'another follower\'s chip changed');
+        same(r.info, null, 'its INFO section'); same(r.direct.join(), 'false,false,false', 'a site that is not there was used');
     });
     check('AN OLD SAVE that names a removed site (its `launchers` list: site_arena_catwalk, site_sewer_tunnel) loads without error and without effect: no launcher anywhere, none saved again, none drawn; a list that is not a list is the same', () => {
         const r = J(`(function(){ const o = {}; __fresh(['electric', 'core']); const d = JSON.parse(JSON.stringify(facilitySaveCollect())); o.clean = d.launchers.join();
@@ -195,8 +202,8 @@ function measure(w, h) {
     else {
         check('1180x820: the instrument ran', () => { ok(r, 'the probe produced nothing'); same(r.err, undefined, 'the probe threw'); });
         if (r && !r.err) {
-            check('the electric technician\'s card has NO chip (the launcher has nothing to do on the map: its sites are removed, 2026-12-18), waiting or ready; it is still its ability', () => {
-                same(r.ability, 'kinetic_launcher', 'the ability'); same(r.state, null, 'its chip\'s state'); same(r.chips, 0, 'cards with a chip at first'); same(r.chips1, 0, 'cards with a chip after the wait');
+            check('the electric technician\'s card has NO chip, waiting or ready, and no ability (the Kinetic Launcher is removed, 2026-12-18)', () => {
+                same(r.ability, undefined, 'the ability'); same(r.state, null, 'its chip\'s state'); same(r.chips, 0, 'cards with a chip at first'); same(r.chips1, 0, 'cards with a chip after the wait');
             });
             check('where the arena\'s launcher site was: no site in the map, no label, and a tap where its tag stood sets nothing up, sends nobody and says nothing of a launcher; nothing is saved', () => {
                 same(r.sites, 0, 'sites'); same(r.labels.join(), '', 'a label'); same(r.setup, false, 'a set-up'); same(r.riding, false, 'a ride'); same(r.said, '', 'what was said'); same((r.saved || []).join(), '', 'the save'); same(r.aim, false, 'aiming');

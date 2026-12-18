@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-18
 
+### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over `2026-11-17ky`) · THE KINETIC LAUNCHER REMOVED
+- **The ask** (the owner, 2026-12-18): "All right, the hover shell is the metal technician. And the kinetic launcher is just removed. It's, like I mentioned earlier, it's the bounce ability on the hover shell. You jump on top of the hover shell itself, or you interact with it when it's positioned near a ledge. And the catwalk's one of the bounce's new areas, correct?"
+- **Removed:** the KINETIC LAUNCHER as the electric Technician's map ability (`js/techabilities.js` `TECH_ABILITIES`): no chip, no ABILITY section on its INFO card, no prompt, no line in the in-game guide, `balance.html`, `catalog.html` or the Bible. The electric Technician (the MANTA RAY) has no map ability for now. No battle move, number or card is changed.
+- **Kept:** the ledge's jump and the flights it shares; the save's `launchers` field (written `[]`, an old save's list loads without effect). Site and throw code that nothing reaches is left where taking it out was not clean (`TECHNICIANS.md` lists it).
+- **Designed, not built:** the bounce is the HOVER SHELL's ability, and the Hover Shell is the METAL Technician, a creature not made yet; you jump on top of it or interact with it when it is positioned near a ledge; the catwalks are one of its new areas. Until it exists the catwalks are reached only by BLOOM's REEF climb.
+- **Tests:** `tests/techabilities.js` (the electric technician has no ability, chip or INFO section; the old save), `tests/techlevel1.js`, `tests/followercombat.js`; the Bible.
+
 ### Build `2026-11-17ky` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17kx`) · LAUNCHER SITES REMOVED
 - **The ask** (the owner, 2026-12-18): "Remove that launcher site on the arena floor, launcher sites don't exist. You can use the hover shell to bounce up to an area to obtain items from new areas but it's just you who can bounce up. The hover shell stands still and you bounce up." And: "Just remove the launcher site. The hover shell and manta ray are different".
 - **Removed:** every launcher site (`js/facilitymap.js` `launchSites: []`): the arena's, under the catwalks' railing, with its tag, highlight, tap and launcher; and the old Sewers' (in no player's game), with the sample puzzle's launcher route (`js/puzzles.js`) and its line in the old quest's hint (`js/quests.js`). Nothing offers a site; the site code in `js/techabilities.js` is kept and quiet.

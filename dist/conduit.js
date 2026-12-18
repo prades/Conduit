@@ -20733,7 +20733,7 @@ const MOVE_INFO = {
     "SHELL GUARD": () => [["REACH", GUARD_LURE + " tiles, enemies it can see (not a boss)"], ["WIND-UP", _uiSec(moveWindupFrames("shell_guard"))], ["GUARD", Math.round(GUARD_CUT * 100) + "% less damage for " + _uiSec(GUARD_FRAMES)], ["EFFECT", "It braces in its shell: the enemies in reach come for it, not the squad, while it lasts"]],
     "PHASE SWAP": () => [["REACH", SWAP_RANGE + " tiles, an enemy it can see (not a boss)"], ["WIND-UP", _uiSec(moveWindupFrames("phase_swap"))], ["DAMAGE", _uiX(SWAP_MULT) + " power, flux, within " + SWAP_BURST + " tile of the spot it left"], ["EFFECT", "It swaps places with the nearest enemy, and a goo burst at the spot it left hits it there; the enemy it swapped with is glitched for " + _uiSec(SWAP_GLITCH)]],
     "VENOM BITE": () => [["REACH", VENOM_RANGE + " tiles (it steps in to bite)"], ["WIND-UP", _uiSec(moveWindupFrames("venom_bite"))], ["DAMAGE", _uiX(VENOM_MULT) + " power, piercing"], ["POISON", "its hits " + Math.round(VENOM_CUT * 100) + "% weaker for " + _uiSec(VENOM_POISON)], ["MARK", "your side's next " + VENOM_MARK + " hits on it deal " + Math.round(VENOM_BONUS * 100) + "% more (within " + _uiSec(VENOM_FRAMES) + ")"]],
-    "SHOCK ZAP": () => [["REACH", ZAP_RANGE + " tiles, an enemy it can see"], ["WIND-UP", _uiSec(moveWindupFrames("shock_zap"))], ["DAMAGE", _uiX(ZAP_MULT) + " power, electric"], ["EFFECT", "A zap from its shell: the enemy's wind-up is broken (GLITCH " + _uiSec(ZAP_GLITCH) + "), and it arcs to the nearest other enemy within " + ZAP_ARC + " tiles of it, glitched too and not hurt. Its KINETIC LAUNCHER is as it was"]],
+    "SHOCK ZAP": () => [["REACH", ZAP_RANGE + " tiles, an enemy it can see"], ["WIND-UP", _uiSec(moveWindupFrames("shock_zap"))], ["DAMAGE", _uiX(ZAP_MULT) + " power, electric"], ["EFFECT", "A zap from its shell: the enemy's wind-up is broken (GLITCH " + _uiSec(ZAP_GLITCH) + "), and it arcs to the nearest other enemy within " + ZAP_ARC + " tiles of it, glitched too and not hurt"]],
     "SKATE CHARGE": () => [["REACH", SKATE_RANGE + " tiles, in a straight line"], ["WIND-UP", _uiSec(moveWindupFrames("skate_charge"))], ["DAMAGE", _uiX(SKATE_MULT) + " power, slashing, ice, to every enemy on its line"], ["EFFECT", "It skates through them: each is slowed to " + Math.round(SKATE_SLOW_F * 100) + "% of its speed for " + _uiSec(SKATE_SLOW)]],
     "EMBER SLASH": () => [["REACH", EMBER_RANGE + " tiles, in a straight line"], ["WIND-UP", _uiSec(moveWindupFrames("ember_slash"))], ["DAMAGE", _uiX(EMBER_MULT) + " power, slashing, fire, to every enemy on its line"], ["EFFECT", "It dashes toward the enemy and through it, its burning quills slashing each one it passes: each is left burning for " + _uiSec(EMBER_BURN)]],
     "RIFT IMPALE": () => [["REACH", RIFT_RANGE + " tiles, an enemy it can see"], ["WIND-UP", _uiSec(moveWindupFrames("rift_impale"))], ["DAMAGE", _uiX(RIFT_MULT) + " power, piercing, flux, one enemy"], ["EFFECT", "It glitches out where it stands and pops up under the enemy, impaling it: the enemy's wind-up is broken (GLITCH " + _uiSec(RIFT_GLITCH) + "); it ends where the enemy stands"]],
@@ -57935,8 +57935,6 @@ const TECH_AB = {
     day: 72000,
 };
 const TECH_ABILITIES = {
-    electric: { id: "kinetic_launcher", name: "KINETIC LAUNCHER", short: "LAUNCH", icon: "⚡", col: "#ffe733", aim: [], use: (f) => techLauncherChip(f),
-        ask: () => "THE LAUNCHER HAS NOTHING TO DO HERE" },
     core: { id: "photonic_shield", name: "PHOTONIC SHIELD", short: "SHIELD", icon: "◈", col: "#5ff7e0", aim: ["enemy"], use: (f, p) => techShieldAt(f, p.enemy),
         ask: () => "TAP THE CREATURE (OR ITS CARD) TO SHIELD AGAINST" },
     fire: { id: "thermite_drill", name: "THERMITE DRILL", short: "DRILL", icon: "✹", col: "#ff8a3a", aim: ["enemy"], use: (f, p) => p.rubble ? _techDrillRubble(f, p.rubble) : techDrillFoe(f, p.enemy),
@@ -58042,31 +58040,6 @@ function _techSiteBusy(s) {
 function _techSettingUp(s) { return typeof followers !== "undefined" && followers.some(a => a && !a.dead && a._siteWork && a._siteWork.site === s.id); }
 function _techThrowable(g, by) { return !!g && !g.dead && g.isFollower === true && g.team === "green" && g !== by && !g._flight && !g._launchLoad && !g._siteWork && !g.returningToCrystal; }
 function _techFoeOk(foe) { return !!foe && !foe.dead && foe.team !== "green" && !(typeof isHostileTarget === "function" && !isHostileTarget(foe)); }
-function techLaunchAt(tech, who, foe) {
-    return { ok: false, why: "THE LAUNCHER NO LONGER THROWS AT ENEMIES" };
-}
-function techLauncherChip(tech) {
-    const p = _techRider();
-    if (!p)
-        return { ok: false, why: "NOBODY TO LAUNCH" };
-    let s = null, bd = TECH_AB.launch.near * 2;
-    for (const q of _techSites()) {
-        const d = Math.hypot(q.at[0] - p.x, q.at[1] - p.y);
-        if (d <= bd) {
-            bd = d;
-            s = q;
-        }
-    }
-    if (!s)
-        return { ok: false, why: "THE LAUNCHER HAS NOTHING TO DO HERE" };
-    if (!techLauncherAt(s.id)) {
-        const r = techSiteSetup(s);
-        if (r.ok)
-            _techSay("⚡ " + _techName(r.tech) + " IS SETTING UP A KINETIC LAUNCHER", "#ffe733");
-        return r;
-    }
-    return s.rider ? techSiteRide(s) : { ok: false, why: "TAP ITS TAG, THEN A FOLLOWER TO SEND UP" };
-}
 function techSiteSetup(s) {
     if (!s)
         return { ok: false, why: "NO SITE" };
@@ -60006,12 +59979,6 @@ function techChipTap(f) {
         _techSay(c.why, "#ff8a6a");
         return false;
     }
-    if (c.ab.id === "kinetic_launcher") {
-        const r = techLauncherChip(f);
-        if (!r.ok)
-            _techSay(r.why, "#ff8a6a");
-        return !!r.ok;
-    }
     techAim = { mode: "combat", f, ab: c.ab, site: null, step: 0, picks: {} };
     if (c.ab.id === "flux_move")
         techAim.flux = { s: null, turn: false, at: null, grid: [null, null] };
@@ -60205,7 +60172,7 @@ function techSiteTap(ex, ey) {
                     _techSay(r.why, "#ff8a6a");
                 return true;
             }
-            techAim = { mode: "site", f: null, ab: TECH_ABILITIES.electric, site: s.id, step: 0, picks: {} };
+            techAim = { mode: "site", f: null, ab: null, site: s.id, step: 0, picks: {} };
             _techAimShow();
             return true;
         }
@@ -60239,8 +60206,6 @@ function techChipState(f) {
     const ab = techAbilityOf(f);
     if (!ab)
         return null;
-    if (ab.id === "kinetic_launcher" && !_techSites().length)
-        return null;
     const ic = ab.icon || "⚡";
     if (techAim && techAim.f === f && techAim.ab === ab)
         return { text: "✕ AIMING", cls: "aim" };
@@ -60256,11 +60221,6 @@ function techAbilityInfo(f) {
     if (!ab)
         return null;
     const w = techReadyIn(f), ready = f._abBusy ? "BUSY" : w > 0 ? "IN " + Math.ceil(w / 60) + " S" : _techMember(f) ? "NOW" : "IN THE SQUAD ONLY";
-    if (ab.id === "kinetic_launcher") {
-        const T = TECH_AB.launch;
-        return { h: "ABILITY · " + ab.name, note: "It has no use on the map for now. It no longer throws a follower at an enemy, and its launcher sites are removed.",
-            rows: [["FIRST WAIT", Math.round(TECH_AB.joinWait / 60) + " s after it joins the squad"], ["READY", ready]] };
-    }
     if (ab.id === "photonic_shield") {
         const S = TECH_AB.shield;
         return { h: "ABILITY · " + ab.name, note: "From the ◈ chip on its squad card: a wall of light between it and a creature it can see. Enemies cannot walk through it, nor bite, spit or strike across it; your side walks and shoots through. It holds " + S.back + " tiles behind it.",

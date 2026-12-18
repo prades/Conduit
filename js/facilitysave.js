@@ -73,7 +73,7 @@ function facilitySaveCollect() {
         // (bodies and capsules, a follower fallen for good and the specimen capsules, went with the Specimens on 2026-12-11: facilitySaveRetired)
         serum: typeof serumSnapshot === "function" ? serumSnapshot() : null,           // the Mutator's laboratory: what it holds and how far through its round (js/serum.js)
         // (mxp, the Mutator's experiment points, its level, went on 2026-12-11: facilitySaveRetired)
-        launchers: typeof techLaunchersSnapshot === "function" ? techLaunchersSnapshot() : [],   // the launcher sites a Kinetic Launcher has been set up at, for good (js/techabilities.js)
+        launchers: typeof techLaunchersSnapshot === "function" ? techLaunchersSnapshot() : [],   // always [] since 2026-12-18 (the launcher sites and the Kinetic Launcher are removed; the field is kept, and an old save's list loads without effect: js/techabilities.js techLaunchersApply)
         underground: typeof undergroundSnapshot === "function" ? undergroundSnapshot() : undefined,   // THE UNDERGROUND's water: the culverts shut (LOW), the pool drained (js/facilityplay.js; an old save's mech charges spent, `used`, are ignored)
         pipes: typeof facilityPortalsSnapshot === "function" ? facilityPortalsSnapshot() : [],   // the shut doorways opened from inside (the Sewers' drain pipe: js/facilityportals.js)
         bridges: typeof techBridgesSnapshot === "function" ? techBridgesSnapshot() : [],     // the ice bridges standing, each with its technician (js/techabilities.js)
