@@ -152,6 +152,13 @@ The owner: "Remove that launcher site on the arena floor, launcher sites don't e
 4. **Answered 2026-12-18** (the owner: "And the catwalk's one of the bounce's new areas, correct?"; told yes): the catwalks are one of the bounce's new areas. **Until the Hover Shell exists the catwalks are reachable only by BLOOM's REEF climb.** Still open: whether the old tutorial's module case should still lie there. As asked: **The catwalks without a launcher.** Checked in the players' game: no walk joins the arena to the catwalks or to the Catwalk Spur. The way up that is left is BLOOM's REEF climb (the catwalks' west face and the Spur's faces; `tests/reef.js`), so they are reached only with a BLOOM technician in the squad; the catwalks' ledge (`ledge_catwalks`) is still the way down. Up there: the power module's case (`pk_power_module`, the old tutorial's, which the hexagon floor has retired, with Side Quest's flight for it) and furniture; on the Spur a chest (`st_chest_spur`). No new way up was made. Are the catwalks one of the "new areas" the bounce reaches, and should the old module's case still lie there?
 5. **The old Sewers' sample puzzle** (in no player's game since 2026-12-07; held by the suites' `?oldsewers`) lost its launcher route with the site: two routes are left, the drill and the ice bridge. Nothing asked for.
 
+## A card over a follower lit; a follower moved from the map (2026-12-18, build `2026-11-17la`; `INSTINCT-BATTLES.md` §9.35)
+1. **The long press:** 450 ms held, within 12 points (the agent's). Right on an iPad?
+2. **The look:** the plate slides out and glows; the hex filled gold or red, breathing (the agent's).
+3. **A long press on one that cannot move** shows nothing (the tap says why). Should it show where it could walk, greyed?
+5. **Found 2026-12-18, a turn left hanging** (on main before `la`): `tests/cardbattle.js` "THE NEXT ONE AND RESET" fails about half the time: of three orders, the middle one is skipped and the last left as the turn after the play-out has ended. Fix the turn queue next?
+4. **A picked follower** stays picked until a hex or something else is tapped, or its MOVE is no longer free. Should it drop after a few seconds?
+
 ## The round arena (2026-12-18, branch `claude/start-game-project-HSh7Z` after `2026-11-17kv`, stamped `2026-11-17kw`; `FACILITY.md`, "The round arena"; `BATTLE-STAGE.md` §4b)
 
 **Answered 2026-12-18 (the owner, shown build `2026-11-17kw` and asked the first four below: "Keep"):** the wide room with the circular bowl in an oval wall is kept, with the 3-tile depth, the six-tile court, the new places of the Armory door and the catwalks' ledge, and the two dark south corners as built. Questions 5, 7 and 8 below were not asked and stay open.

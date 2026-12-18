@@ -3158,6 +3158,50 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(/cubeOpenSet\(shown \? !cubeIsOpen\(\) : false\)/.test(fan) && /if \(you\) _cf\.view = open \? "own" : "hand";/.test(fan) && /if \(_cf\.view === "hand"\) for \(const s of C\.querySelectorAll\("\.cb-enh \.cb-card"\)\)/.test(fan), 'YOU\'s plate opens the four in place of the hand');
     });
 
+    check('THE FOLLOWER A CARD GOES ONTO, LIT (the owner, 2026-12-18: "you move the card over to the creature tile or the creature roster menu tab, and that creature tab or tile lights up"; "Plate and hex together", "Light up red"): an energy card over one of yours, gold; a tactic card over one that cannot play it, red with why; over the shown one on the floor, that one; a MODIFY card over an attack card, its follower; let go on the shown one\'s own plate, it plays it (over the rest of the hand, nothing); the plate\'s mark and the hex drawn', () => {
+        const r = J(`(function(){ const o = {}; const { f, a } = __deck(3), g = followers[1]; _cb.tc.hand = ['refresh', 'heavy_blow']; _cb.en.hand = ['fire'];
+            for (const u of [f, g]) u.evolved = null; f.role = 'brawler'; g.role = 'brawler'; const ev = { clientX: 0, clientY: 0 }, keep = {}; for (const k of ['_cbDragAlly', '_cbOverBand', '_cbBandAlly', '_cbChipAlly', '_cbDragFoe', '_cbFoeOnTileAt', '_cbModAt']) keep[k] = globalThis[k];
+            const put = (D) => { _cbDrag = D; _cbOntoSet(D, ev); const T = cardBattleOnto(); return T ? (T.f === f ? 'f' : T.f === g ? 'g' : '?') + ':' + T.ok + (T.why ? ':' + T.why : '') + ':' + _cbOntoK : 'none:' + _cbOntoK; };
+            o.energy = put({ kind: 'energy', id: 'fire', f: player, ally: g, aim: g });
+            o.mage = put({ kind: 'chance', id: 'refresh', f, ally: g, aim: g });
+            _cbOverBand = () => false; _cbDragFoe = () => null; _cbFoeOnTileAt = () => null; _cbDragAlly = () => f; _cbModAt = () => null;
+            o.ownFloor = put({ kind: 'chance', id: 'heavy_blow', f, ally: null, aim: true });
+            _cbModAt = () => ({ f: g, on: 'basic' }); o.modify = put({ kind: 'chance', id: 'heavy_blow', f, ally: null, aim: null }); _cbModAt = keep._cbModAt;
+            o.none = put({ kind: 'move', id: null, f, ally: null, aim: a });
+            _cbOverBand = () => true; _cbBandAlly = () => f; _cbChipAlly = () => f; const D = { kind: 'chance', id: 'heavy_blow', f, ally: null, aim: null }; o.plate = (_cbDragAim(D, ev) === f) + ':' + (D.ally === f);
+            _cbChipAlly = () => null; const D2 = { kind: 'chance', id: 'heavy_blow', f, ally: null, aim: null }; o.hand = String(_cbDragAim(D2, ev)) + ':' + D2.ally;
+            for (const k in keep) globalThis[k] = keep[k]; _cbDrag = null; _cbOntoMark(null); o.cleared = String(_cbOntoK); cardBattleReset(); return o; })()`);
+        same(r.energy, 'g:true:1+', 'an energy card over one of yours: it, gold'); ok(/^g:false:A MAGE'S CARD:1-$/.test(r.mage), 'REFRESH over a Brawler: red, why: ' + r.mage);
+        same(r.ownFloor, 'f:true:0+', 'a tactic card over the shown follower on the floor: that one'); same(r.modify, 'g:true:1+', 'a MODIFY card over an attack card: its follower'); same(r.none, 'none:null', 'an attack card: no follower lit');
+        same(r.plate, 'true:true', 'over the shown one\'s own plate: aimed at it'); same(r.hand, 'null:null', 'over the rest of the hand: nothing, as before'); same(r.cleared, 'null', 'put down: nothing lit');
+        const cb = rd('js/cardbattle.js'), cs = rd('js/cardshapes.js'), html = rd('game.html');
+        ok(/if \(D\.ally && aim === D\.ally && \(D\.ally !== D\.f \|\| D\.kind === "chance"\)\) \{ cardBattlePlay\(D\.ally/.test(cb), 'let go on its own plate: it plays it'); ok(/_cbDragCancel\(\) \{ const D = _cbDrag; if \(!D\) return; _cbDrag = null; _cbOntoMark\(null, true\);/.test(cb), 'the mark taken off when the drag ends');
+        ok(/if \(D && D\.onto\) return _csDrawOnto\(V, D\);/.test(cs) && /D\.ontoWhy \? "#ff4a3a" : "#ffe733"/.test(cs), 'its hex drawn gold or red'); ok(/\.cf-chip\.cb-onto \.cf-pl \{[^}]*#ffe733/.test(html) && /\.cf-chip\.cb-onto-no \.cf-pl \{[^}]*#ff4a3a/.test(html), 'its plate gold or red');
+    });
+    check('YOUR FOLLOWER ON THE MAP (the owner, 2026-12-18: "click on the creature to move it. Or long press on it to see its moves on the map"; "Both ways", "Where it can walk"): a tap picks it (where it can walk lit, its hex ringed), a tap on a lit hex is its MOVE order, a tap elsewhere or on it again puts it down; one that cannot move says why; a long press shows where it can walk while held and orders nothing; a press moved is its plate\'s drag; none of it out of your round or off the floor', () => {
+        const r = J(`(function(){ const o = {}; const { f, a } = __deck(3), g = followers[1]; const keep = { A: _cbDragAlly, T: _cbPressTile }; let under = null, tile = null; _cbDragAlly = () => under; _cbPressTile = () => tile;
+            const ev = (id) => ({ target: canvas, pointerId: id || 1, clientX: 100, clientY: 100, isPrimary: true, cancelable: true, preventDefault() {}, stopPropagation() {}, stopImmediatePropagation() { this.stopped = true; } });
+            const tap = (who, t) => { under = who; tile = t || null; const e = ev(); const d = cardBattlePressDown(e); const u = cardBattlePressUp(ev(), false); return d + ':' + u + ':' + !!e.stopped; };
+            const nm = u => u === f ? 'f' : u === g ? 'g' : String(u); const W = () => { const M = cardBattleMapWalk(); return M ? nm(M.f) + ':' + M.picked : 'none'; };
+            o.offMap = String(cardBattlePressDown({ target: document.body, pointerId: 1, clientX: 0, clientY: 0, isPrimary: true })); _cbPress = null;
+            o.empty = tap(null) + ':' + W();
+            o.pick = tap(f) + ':' + nm(_cb.sel) + ':' + W(); o.again = tap(f) + ':' + _cb.sel + ':' + W();
+            tap(f); o.other = tap(g) + ':' + nm(_cb.sel); o.away = tap(null, null) + ':' + _cb.sel + ':' + _cb.orders.filter(x => x.kind === 'walk').length;
+            const sq = cardBattleWalkSquares(f); tap(f); const n0 = _cb.orders.length; o.go = tap(null, { x: sq[0][0], y: sq[0][1], tile: true }) + ':' + _cb.sel + ':' + _cb.orders.filter(x => x.f === f && x.kind === 'walk').length + ':' + (_cb.orders.length - n0);
+            o.spent = tap(f) + ':' + _cb.sel + ':' + /TAP A LIT HEX/.test((_cb.say || {}).text || '') + ':' + ((_cb.say || {}).text || '').length;
+            under = g; const e1 = ev(); cardBattlePressDown(e1); _cbPressLong(_cbPress); o.long = W() + ':' + nm(_cb.peek); cardBattlePressUp(ev(), false); o.longUp = W() + ':' + _cb.peek + ':' + _cb.orders.filter(x => x.f === g).length;
+            under = g; cardBattlePressDown(ev()); const mv = ev(); mv.clientX = 160; cardBattlePressMove(mv); o.drag = (_cbDrag ? nm(_cbDrag.f) + ':' + _cbDrag.kind + ':' + _cbDrag.plate : 'none') + ':' + _cbPress; { const cf = _cf; _cf = null; _cbDragCancel(); _cf = cf; }   /* (the fan's layout needs a real page: tests/cardfan.js) */
+            const T0 = _cb.turn; _cb.turn = { who: 'foe' }; o.notYours = tap(g) + ':' + _cb.sel; _cb.turn = T0;
+            { const so = typeof showcaseOn === 'function' ? showcaseOn : null; showcaseOn = () => true; o.stage = tap(g) + ':' + _cb.sel; showcaseOn = so || (() => false); }
+            _cbDragAlly = keep.A; _cbPressTile = keep.T; cardBattleReset(); o.reset = _cb.sel + ':' + _cb.peek + ':' + _cbPress; return o; })()`);
+        same(r.offMap, 'false', 'a press on the page, not the floor: not the battle\'s'); same(r.empty, 'false:false:false:none', 'a press on no follower, none picked: not the battle\'s');
+        same(r.pick, 'true:true:true:f:f:true', 'a tap on one of yours: taken, it picked, where it can walk lit, its hex ringed'); same(r.again, 'true:true:true:null:none', 'tapped again: put down');
+        same(r.other, 'true:true:true:g', 'a tap on another of yours: that one picked'); same(r.away, 'true:true:true:null:0', 'a tap elsewhere: put down, nothing ordered');
+        same(r.go, 'true:true:true:null:1:1', 'a tap on a lit hex: its MOVE order'); ok(/^true:true:true:null:false:[1-9]/.test(r.spent), 'one with its order: not picked, why said: ' + r.spent);
+        same(r.long, 'g:false:g', 'a long press: where it can walk, while held'); same(r.longUp, 'none:null:0', 'let go: gone, nothing ordered');
+        same(r.drag, 'g:walk:true:null', 'a press moved: its plate\'s drag, the MOVE order\'s'); same(r.notYours, 'false:false:false:null', 'out of your round: nothing'); same(r.stage, 'false:false:false:null', 'the catalog\'s stage (js/showcase.js): nothing, its tap plays the attack'); same(r.reset, 'null:null:null', 'the battle\'s end: nothing left picked');
+        ok(/if \(!D\) \{ const M = typeof cardBattleMapWalk === "function" \? cardBattleMapWalk\(\) : null; if \(M\) _csDrawWalk\(V, M\); return; \}/.test(rd('js/cardshapes.js')), 'the floor draws it (js/cardshapes.js)');
+    });
     check('DRAG THE ROSTER PLATE TO MOVE (the owner, 2026-12-05: "drag the roster card to the tile [...] it will light up all the tiles that the creature can go to"; "Remove the card"): a plate is lifted only in your round, for one of yours still with its action and a pace, never the cube; the fan shows no MOVE card; a plate\'s drag lights the MOVE drag\'s tiles and is let go as a MOVE order', () => {
         const r = J(`(function(){ const o = {}; const { f, a } = __deck(3), g = followers[1]; o.cube = cardBattleDragUnit({ clientX: 0, clientY: 0 }, player, null); _cb.acted.add(g); o.spent = cardBattleDragUnit({ clientX: 0, clientY: 0 }, g, null); _cb.acted.delete(g);
             const T0 = _cb.turn; _cb.turn = { who: 'foe' }; o.notYours = cardBattleDragUnit({ clientX: 0, clientY: 0 }, f, null); _cb.turn = T0; o.squares = cardBattleWalkSquares(f).length; cardBattleReset(); return o; })()`);
