@@ -725,7 +725,7 @@ function facilityDrawItems(drawList) {
 // The arena is sunk a little below the hallway, the observation deck and the catwalks stand above it, and a short flight of steps joins each at its door. Every drawn thing is lifted by the
 // height of the floor under it relative to the camera, which follows the player's floor, so the player stays at the centre of the screen as the ground goes up and down.
 let _fpCam = 0, _fpBase = 0;
-function facilityLiftPx(x, y) { return _fp ? facilityHeightAt(x, y, _fp.F) * FP_ELEV_PX : 0; }
+function facilityLiftPx(x, y) { return _fp ? (facilityHeightAt(x, y, _fp.F) + (typeof battleStageLift === "function" ? battleStageLift(x, y) : 0)) * FP_ELEV_PX : 0; }   // (battleStageLift: THE ROUND COURT's ring steps on the battle stage, js/battlestage.js)
 function facilityLiftRel(x, y) { return facilityLiftPx(x, y) - _fpCam; }
 // What to add to a screen y so a tap lands on the tile DRAWN there (the tile's own lift moves it up the screen): found by trying the tile under the tap and correcting.
 function facilityPickLift(ex, ey) {

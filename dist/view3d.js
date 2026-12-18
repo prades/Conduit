@@ -46332,7 +46332,7 @@ const GAMEVIEW = (function () {
                     B.g.scale.x = s.stretch;
                 const H = new T.Group();
                 H.add(B.g);
-                H.position.set(p.x, GM.liftPx(p.x, p.y) / UPX + (S.look.bowl && S.centre ? stageRimH(Math.hypot(p.x - S.centre[0], p.y - S.centre[1])) : 0), p.y);
+                H.position.set(p.x, GM.liftPx(p.x, p.y) / UPX, p.y);
                 H.rotation.y = p.face;
                 H.userData.inkGroup = true;
                 H.userData.stagePiece = p.id;
@@ -46360,16 +46360,19 @@ const GAMEVIEW = (function () {
         STAGE.sets.set(key, G);
         return G;
     }
-    const STAGE_RIM = { steps: [[4.85, 0.32], [5.5, 0.64]], seg: 72, wob: 0.09 };
-    function stageRimH(d) { let h = 0; for (const [r, y] of STAGE_RIM.steps)
-        if (d >= r - 0.05)
-            h = y; return h; }
+    const STAGE_RIM = { steps: [], seg: 96 };
+    function stageRimSet(S) { if (STAGE_RIM.steps.length || !S || !S.bowl)
+        return; const b = S.bowl; for (let k = 0; k < b.steps; k++)
+        STAGE_RIM.steps.push([b.court + k * b.step, (k + 1) * b.rise * GM.elevPx / UPX]); }
     function stageRim(S) {
         if (STAGE.rim !== undefined)
             return STAGE.rim;
         STAGE.rim = null;
         const rm = world.rooms[GM.stageRoom];
         if (!rm || !S.centre)
+            return null;
+        stageRimSet(S);
+        if (!STAGE_RIM.steps.length)
             return null;
         let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
         for (const c of rm.rec.cells) {
@@ -46378,29 +46381,40 @@ const GAMEVIEW = (function () {
             z0 = Math.min(z0, c[1] - 0.5);
             z1 = Math.max(z1, c[1] + 0.5);
         }
-        const cx = S.centre[0], cz = S.centre[1], y0 = GM.liftPx(cx, cz) / UPX, Rout = Math.max(STAGE_RIM.steps[STAGE_RIM.steps.length - 1][0] + 0.6, Math.min(cx - x0, x1 - cx, cz - z0, z1 - cz)), N = STAGE_RIM.seg;
-        const st = S.look, shades = [0.86, 1.0, 0.78, 0.93, 1.08, 0.82].map(k => { const c = lin(hexMix(st.fa, st.fb, 0.5)); return [c.r * k * 1.35, c.g * k * 1.3, c.b * k * 1.25]; });
-        const wob = (k, i) => { const q = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return (q - Math.floor(q) - 0.5) * 2 * STAGE_RIM.wob; };
-        const pos = [], col = [], tri = (a, b, c, k) => { for (const v of [a, b, c]) {
+        const cx = S.centre[0], cz = S.centre[1], y0 = GM.liftPx(cx, cz) / UPX, N = STAGE_RIM.seg, ST = STAGE_RIM.steps, last = ST[ST.length - 1];
+        const st = S.look, base = lin(hexMix(st.fa, st.fb, 0.5)), rock = k => [Math.min(1, base.r * k * 1.35), Math.min(1, base.g * k * 1.3), Math.min(1, base.b * k * 1.25)], earth = k => [base.r * k, base.g * k, base.b * k];
+        const hsh = (k, i) => { const q = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return q - Math.floor(q); };
+        const pos = [], col = [], tri = (a, b, c, ka, kb, kc) => { for (const [v, k] of [[a, ka], [b, kb || ka], [c, kc || ka]]) {
             pos.push(v[0], v[1], v[2]);
             col.push(k[0], k[1], k[2]);
         } };
-        const ring = (r, k) => { const out = []; for (let i = 0; i < N; i++) {
-            const a = i / N * Math.PI * 2, rr = r + wob(k, i);
-            out.push([cx + Math.cos(a) * rr, cz + Math.sin(a) * rr]);
-        } return out; };
+        const at = (i, r) => { const a = (i % N) / N * Math.PI * 2; return [cx + Math.cos(a) * r, cz + Math.sin(a) * r]; };
+        const edge = i => { const a = (i % N) / N * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), d = Math.min(c > 1e-9 ? (x1 - cx) / c : c < -1e-9 ? (x0 - cx) / c : Infinity, s > 1e-9 ? (z1 - cz) / s : s < -1e-9 ? (z0 - cz) / s : Infinity); return [cx + c * d, cz + s * d]; };
+        const flat = (A, B, C, D, y, ka, kb) => { tri([A[0], y, A[1]], [D[0], y, D[1]], [C[0], y, C[1]], ka, kb, kb); tri([A[0], y, A[1]], [C[0], y, C[1]], [B[0], y, B[1]], ka, kb, ka); };
         let lo = 0;
-        const rings = STAGE_RIM.steps.map(([r], k) => ring(r, k + 1));
-        rings.push(ring(Rout, 9));
-        STAGE_RIM.steps.forEach(([, h], k) => {
-            const R0 = rings[k], R1 = rings[k + 1];
+        ST.forEach(([r, h], k) => {
+            const FW = 0.22, next = k + 1 < ST.length ? ST[k + 1][0] : 0;
             for (let i = 0; i < N; i++) {
-                const j = (i + 1) % N, a = R0[i], b = R0[j], sh = shades[(i + k * 3) % shades.length], sh2 = shades[(i * 7 + k) % shades.length];
-                tri([a[0], y0 + lo, a[1]], [a[0], y0 + h, a[1]], [b[0], y0 + h, b[1]], sh);
-                tri([a[0], y0 + lo, a[1]], [b[0], y0 + h, b[1]], [b[0], y0 + lo, b[1]], sh);
-                const c = R1[i], d = R1[j];
-                tri([a[0], y0 + h, a[1]], [c[0], y0 + h, c[1]], [d[0], y0 + h, d[1]], sh2);
-                tri([a[0], y0 + h, a[1]], [d[0], y0 + h, d[1]], [b[0], y0 + h, b[1]], sh2);
+                const a = at(i, r), b = at(i + 1, r), f = 0.94 + hsh(k, i) * 0.12, mid = lo + (h - lo) / 2;
+                for (const [ya, yb, kk] of [[lo - 0.01, mid, 1.0], [mid, h, 1.22]]) {
+                    tri([a[0], y0 + ya, a[1]], [a[0], y0 + yb, a[1]], [b[0], y0 + yb, b[1]], rock(f * kk));
+                    tri([a[0], y0 + ya, a[1]], [b[0], y0 + yb, b[1]], [b[0], y0 + ya, b[1]], rock(f * kk));
+                }
+                if (next) {
+                    const T0 = earth(0.74 - 0.04 * k);
+                    flat(a, b, at(i + 1, next - FW), at(i, next - FW), y0 + h, T0, T0);
+                    flat(at(i, next - FW), at(i + 1, next - FW), at(i + 1, next), at(i, next), y0 + h, T0, earth(0.44));
+                }
+                else {
+                    const K0 = rock(1.3), KW = 0.24, KH = 0.04;
+                    flat(a, b, at(i + 1, r + KW), at(i, r + KW), y0 + h + KH, K0, K0);
+                    const c = at(i, r + KW), d = at(i + 1, r + KW);
+                    tri([c[0], y0 + h, c[1]], [d[0], y0 + h + KH, d[1]], [c[0], y0 + h + KH, c[1]], rock(1.0));
+                    tri([c[0], y0 + h, c[1]], [d[0], y0 + h, d[1]], [d[0], y0 + h + KH, d[1]], rock(1.0));
+                    tri([a[0], y0 + h, a[1]], [a[0], y0 + h + KH, a[1]], [b[0], y0 + h + KH, b[1]], K0);
+                    tri([a[0], y0 + h, a[1]], [b[0], y0 + h + KH, b[1]], [b[0], y0 + h, b[1]], K0);
+                    flat(c, d, edge(i + 1), edge(i), y0 + h, earth(0.68), earth(0.68));
+                }
             }
             lo = h;
         });
@@ -46418,6 +46432,7 @@ const GAMEVIEW = (function () {
             if (mm && !mm.isShaderMaterial)
                 mm.onBeforeCompile = lightPatch;
         m.visible = false;
+        m.userData.rimR = [ST[0][0], last[0]];
         scene.add(m);
         STAGE.rim = m;
         return m;
@@ -46440,6 +46455,7 @@ const GAMEVIEW = (function () {
             if (!S)
                 return;
             if (S.look.bowl) {
+                stageRimSet(S);
                 const R = stageRim(S);
                 if (R)
                     R.visible = true;
@@ -47329,7 +47345,7 @@ const GAMEVIEW = (function () {
             const rm = world.rooms.arena;
             if (!rm || !rm.rec.bowl)
                 return null;
-            const B = new T.Box3(), out = { masts: [], boulders: [], floorY: rm.rec.bowl.h / UPX, rimY: (rm.rec.base || 0) / UPX, marksY: null, dirt: !!(rm.floor && [].concat(rm.floor.material).some(m => m && m.map && m.map.image && m.map.image.width === 384)) };
+            const B = new T.Box3(), out = { masts: [], boulders: [], floorY: rm.rec.bowl.h / UPX, rimY: (rm.rec.base || 0) / UPX, marksY: null, round: rm.rec.bowl.r || 0, steps: rm.rec.bowl.steps || 0, centre: rm.rec.bowl.c, dirt: !!(rm.floor && [].concat(rm.floor.material).some(m => m && m.map && m.map.image && m.map.image.width === 384)) };
             if (rm.parts && rm.parts.marks) {
                 rm.parts.marks.updateMatrixWorld(true);
                 out.marksY = +rm.parts.marks.getWorldPosition(new T.Vector3()).y.toFixed(3);
@@ -47349,7 +47365,7 @@ const GAMEVIEW = (function () {
             }
             return out;
         },
-        stageInfo() { stageTick(); const F = STAGE.floor, G = STAGE.set; return { look: STAGE.look, rim: !!(STAGE.rim && STAGE.rim.visible), rimTop: STAGE.rim ? STAGE_RIM.steps[STAGE_RIM.steps.length - 1][1] : 0, floorMap: F && F.field.material.map ? F.field.material.map.image && F.field.material.map.image.width : 0, floor: !!F, fieldHexes: F ? F.field.geometry.attributes.position.count / 18 : 0, floorMat: F ? F.field.material.uuid : null, floorColor: F ? F.field.material.color.getHexString() : null, apronColor: F ? F.apron.material.color.getHexString() : null, pieces: G ? G.children.filter(h => h.userData.stagePiece).length : 0, shown: G ? G.visible : false, sets: STAGE.sets.size, broke: STAGE.broke, at: G ? G.children.filter(h => h.userData.stagePiece).map(h => [h.userData.stagePiece, +h.position.x.toFixed(2), +h.position.z.toFixed(2)]) : [] }; },
+        stageInfo() { stageTick(); const F = STAGE.floor, G = STAGE.set; return { look: STAGE.look, rim: !!(STAGE.rim && STAGE.rim.visible), rimTop: STAGE.rim ? STAGE_RIM.steps[STAGE_RIM.steps.length - 1][1] : 0, rings: STAGE.rim ? STAGE_RIM.steps.map(q => [q[0], q[1]]) : [], floorMap: F && F.field.material.map ? F.field.material.map.image && F.field.material.map.image.width : 0, floor: !!F, fieldHexes: F ? F.field.geometry.attributes.position.count / 18 : 0, floorMat: F ? F.field.material.uuid : null, floorColor: F ? F.field.material.color.getHexString() : null, apronColor: F ? F.apron.material.color.getHexString() : null, pieces: G ? G.children.filter(h => h.userData.stagePiece).length : 0, shown: G ? G.visible : false, sets: STAGE.sets.size, broke: STAGE.broke, at: G ? G.children.filter(h => h.userData.stagePiece).map(h => [h.userData.stagePiece, +h.position.x.toFixed(2), +h.position.z.toFixed(2)]) : [] }; },
         fainting() { return faints.length; },
         seeDebug() { return { same: seeSame, broke: seeBroke, faded: faded.size, cut: cut.size, list: seeList ? seeList.length : 0, boxes: seeBoxes ? seeBoxes.length : 0, sets: seeSets ? seeSets.map(S => S.boxes.length) : [] }; },
         screenOf(x, y, hPx) { place(); if (LOW)

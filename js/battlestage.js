@@ -33,6 +33,11 @@ const BATTLE_STAGE = {
     fieldR: 4.6,                 // tiles from the field's middle to its outermost edge (the corner hexes' middles at 4, and half a hex past them)
     big: 3.4,                    // tiles: a piece longer than this is not brought (the grand stair, a wall of shelving)
     skip: /^(grandstair|cascadewall|river|pool|gate|boss_gate|hazard_|crystal|test_chamber|healbay|mech_bay)/,   // kinds never brought: the floor's set pieces and water, a flask that goes off, the machines with a station
+    // THE ROUND COURT (the owner, 2026-12-18, of the arena: "it steps down into the circular court during the battle"; docs/BATTLE-STAGE.md §4b): a battle started in the arena is fought on a round
+    // court sunk under a round rim. `court`: tiles from the field's middle to the court's edge, the foot of the first ring step (the field's hexes end at fieldR, inside it); `steps` ring steps up from
+    // it, `step` tiles apart and `rise` tiles of height each (as a level's height is, js/facilitymap.js), the last one's top the rim, where the arena's lamps and boulders stand round the circle.
+    // Whoever stands off the field there (a robot behind its forms) stands on the step under it: battleStageLift. The agent's, provisional.
+    bowl: { court: 4.9, step: 0.55, steps: 3, rise: 0.65 },
     slots: [38, 90, 142, 218, 270, 322, 62, 118, 242, 298].map(d => d * Math.PI / 180),   // the angles round the field a piece may stand at, from the battle's line, in the order filled: none at the line's two ends (0 and 180), where the sides stand and a robot behind its forms
 };
 const _bs = { hex: null, back: null, look: null, furn: [], flash: 0, stamp: 0, fights: 0 };
@@ -105,7 +110,8 @@ function battleStageFurniture(look, turn) {   // (turn: radians the slots are tu
         const z = size(s), r = Math.hypot(z[0], z[1]) / 2;
         for (let tries = 0; tries < slots.length - slot; tries++) {
             const a = slots[slot + tries] + (turn || 0), ux = Math.cos(a), uy = Math.sin(a); let put = null;
-            for (let d = BATTLE_STAGE.fieldR + BATTLE_STAGE.gap + r * 0.6; d <= 9; d += 0.25) { const x = c[0] + ux * d, y = c[1] + uy * d; if (x - r < bx0 || x + r > bx1 || y - r < by0 || y + r > by1) break; if (clearOfField(x, y, r) && clearOfOthers(x, y, r)) { put = [x, y]; break; } }
+            const d0 = look.bowl ? BATTLE_STAGE.bowl.court + (BATTLE_STAGE.bowl.steps - 1) * BATTLE_STAGE.bowl.step + 0.1 + r * 0.6 : BATTLE_STAGE.fieldR + BATTLE_STAGE.gap + r * 0.6;   // (THE ROUND COURT: on the rim, past the last ring step, so the pieces stand round the circle)
+            for (let d = d0; d <= 9; d += 0.25) { const x = c[0] + ux * d, y = c[1] + uy * d; if (x - r < bx0 || x + r > bx1 || y - r < by0 || y + r > by1) break; if (clearOfField(x, y, r) && clearOfOthers(x, y, r)) { put = [x, y]; break; } }
             if (!put) continue;
             if (tries) { const t = slots[slot + tries]; slots.splice(slot + tries, 1); slots.splice(slot, 0, t); }   // (the slot used goes first: the next piece tries the rest)
             out.push({ id: s.id, kind: s.kind, x: put[0], y: put[1], face: Math.atan2(c[0] - put[0], c[1] - put[1]), r }); slot++; break;
@@ -114,6 +120,13 @@ function battleStageFurniture(look, turn) {   // (turn: radians the slots are tu
     return out;
 }
 
+// THE ROUND COURT's height at a point, in tiles of height over the court (drawing only, as every height is: js/facilityplay.js facilityLiftPx): 0 on the court and off the stage, a ring step's
+// rise more past each step's foot, the rim's from the last
+function battleStageLift(x, y) {
+    if (!_bs.back || !_bs.look || !_bs.look.bowl || !_bs.hex) return 0;
+    const c = _bs.hex.centre, B = BATTLE_STAGE.bowl, d = Math.hypot(x - c[0], y - c[1]); if (d < B.court - 0.05 || d > 12) return 0;
+    return Math.min(B.steps, 1 + Math.floor((d - B.court + 0.05) / B.step)) * B.rise;
+}
 // put one where it is to be (the battle's own way: js/cardbattle.js _cbLand)
 function _bsPut(a, x, y) {
     if (!a) return; a.x = x; a.y = y; a.targetX = x; a.targetY = y; if ("visualX" in a || (typeof player !== "undefined" && a === player)) { a.visualX = x; a.visualY = y; }
@@ -156,7 +169,7 @@ function battleStageTick() { if (_bs.flash > 0) _bs.flash = Math.max(0, _bs.flas
 // FOR THE 3D VIEW (view3d/gamemap.js VIEW3D_GAME.stage; view3d/gameview.js): while a battle is on the stage, its look and its furniture (stamp: new each cut), else null
 function battleStageView() {
     if (!_bs.back || !_bs.look) return null; const H = battleStageHexes();
-    return { stamp: _bs.stamp, look: _bs.look, furniture: _bs.furn, centre: H ? H.centre : null, cells: H ? H.cells : null, room: BATTLE_STAGE.room };
+    return { stamp: _bs.stamp, look: _bs.look, furniture: _bs.furn, centre: H ? H.centre : null, cells: H ? H.cells : null, room: BATTLE_STAGE.room, bowl: _bs.look.bowl ? BATTLE_STAGE.bowl : null };   // (bowl: THE ROUND COURT's ring steps, for the view)
 }
 // for the tests: the stage's state
 function battleStageState() { return { on: !!_bs.back, look: _bs.look, furniture: _bs.furn.slice(), flash: _bs.flash, back: _bs.back ? [_bs.back.x, _bs.back.y] : null, fights: _bs.fights, field: battleStageHexes() ? battleStageHexes().cells.length : 0 }; }

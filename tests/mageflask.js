@@ -48,7 +48,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     group('1. THE ENEMY CARD starts a battle with the creature nearest you and those near it');
-    const card = J(`(function(){ __fresh(); const s = __flask('hazard_x2'), c = hazardCentre(s); __put(c[0] + 6, c[1] + 4); const fs = __squad([['electric', 'sniper']]);
+    const card = J(`(function(){ __fresh(); const s = __flask('hazard_x2'), c = hazardCentre(s); __put(c[0] - 13.5, c[1] - 11.8);   /* (the north rim, where a row of floor runs fourteen tiles east: south-east of the flask is the curved wall since 2026-12-18) */ const fs = __squad([['electric', 'sniper']]);
         const a = __ant(player.x + 2.5, player.y), b = __ant(player.x + 3.2, player.y + 0.8), far = __ant(player.x + 14, player.y);
         const o = { nearest: targetNearest(true) === a, strict: targetNearest() === null, n: cardBattleGroupSize(a), farN: cardBattleGroupSize(far) };
         _tgIndexUpdate && _tgIndexUpdate(); o.subject = targetIndexSubject() === a;

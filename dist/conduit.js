@@ -35528,6 +35528,7 @@ const BATTLE_STAGE = {
     fieldR: 4.6,
     big: 3.4,
     skip: /^(grandstair|cascadewall|river|pool|gate|boss_gate|hazard_|crystal|test_chamber|healbay|mech_bay)/,
+    bowl: { court: 4.9, step: 0.55, steps: 3, rise: 0.65 },
     slots: [38, 90, 142, 218, 270, 322, 62, 118, 242, 298].map(d => d * Math.PI / 180),
 };
 const _bs = { hex: null, back: null, look: null, furn: [], flash: 0, stamp: 0, fights: 0 };
@@ -35623,7 +35624,8 @@ function battleStageFurniture(look, turn) {
         for (let tries = 0; tries < slots.length - slot; tries++) {
             const a = slots[slot + tries] + (turn || 0), ux = Math.cos(a), uy = Math.sin(a);
             let put = null;
-            for (let d = BATTLE_STAGE.fieldR + BATTLE_STAGE.gap + r * 0.6; d <= 9; d += 0.25) {
+            const d0 = look.bowl ? BATTLE_STAGE.bowl.court + (BATTLE_STAGE.bowl.steps - 1) * BATTLE_STAGE.bowl.step + 0.1 + r * 0.6 : BATTLE_STAGE.fieldR + BATTLE_STAGE.gap + r * 0.6;
+            for (let d = d0; d <= 9; d += 0.25) {
                 const x = c[0] + ux * d, y = c[1] + uy * d;
                 if (x - r < bx0 || x + r > bx1 || y - r < by0 || y + r > by1)
                     break;
@@ -35645,6 +35647,14 @@ function battleStageFurniture(look, turn) {
         }
     }
     return out;
+}
+function battleStageLift(x, y) {
+    if (!_bs.back || !_bs.look || !_bs.look.bowl || !_bs.hex)
+        return 0;
+    const c = _bs.hex.centre, B = BATTLE_STAGE.bowl, d = Math.hypot(x - c[0], y - c[1]);
+    if (d < B.court - 0.05 || d > 12)
+        return 0;
+    return Math.min(B.steps, 1 + Math.floor((d - B.court + 0.05) / B.step)) * B.rise;
 }
 function _bsPut(a, x, y) {
     if (!a)
@@ -35734,7 +35744,7 @@ function battleStageView() {
     if (!_bs.back || !_bs.look)
         return null;
     const H = battleStageHexes();
-    return { stamp: _bs.stamp, look: _bs.look, furniture: _bs.furn, centre: H ? H.centre : null, cells: H ? H.cells : null, room: BATTLE_STAGE.room };
+    return { stamp: _bs.stamp, look: _bs.look, furniture: _bs.furn, centre: H ? H.centre : null, cells: H ? H.cells : null, room: BATTLE_STAGE.room, bowl: _bs.look.bowl ? BATTLE_STAGE.bowl : null };
 }
 function battleStageState() { return { on: !!_bs.back, look: _bs.look, furniture: _bs.furn.slice(), flash: _bs.flash, back: _bs.back ? [_bs.back.x, _bs.back.y] : null, fights: _bs.fights, field: battleStageHexes() ? battleStageHexes().cells.length : 0 }; }
 ;
@@ -40715,7 +40725,7 @@ const FACILITY_MAP = {
     theme: { era: "2010s tech startup headquarters", condition: "rundown" },
     levels: [
         ...(typeof SEWER_DUNGEON_MAP !== "undefined" && SEWER_DUNGEON_ON ? SEWER_DUNGEON_MAP.levels : []),
-        { id: -3, label: "bowl", height: -3.6 },
+        { id: -3, label: "bowl", height: -4.8 },
         { id: -2, label: "deep", height: -3.0 },
         { id: -1, label: "sunken", height: -1.8 },
         { id: 0, label: "ground", height: 0 },
@@ -40774,9 +40784,9 @@ const FACILITY_MAP = {
         { id: "arena", label: "Arena", level: -1, status: "traced",
             boundary_type: "solid_walls_or_rock_formations", boundary_blocks_movement: true,
             polygon: [[340, 780], [370, 780], [370, 760], [440, 760], [440, 780], [580, 780], [580, 760], [600, 760], [660, 760], [680, 760], [680, 780], [780, 780], [780, 760], [840, 760], [840, 780], [900, 780], [900, 840], [1000, 840],
-                [1000, 1190], [340, 1190], [340, 1130], [320, 1130], [320, 1090], [340, 1090], [340, 950]],
+                [1000, 1040], [920, 1120], [880, 1140], [820, 1160], [760, 1190], [580, 1190], [520, 1160], [460, 1140], [420, 1120], [340, 1040], [320, 1040], [320, 1000], [340, 1000], [340, 950]],
             edge_kinds: ["rock", "wall", "rock", "wall", "rock", "rock", "rock", "wall", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "railing_wall", "railing_wall", "railing_wall",
-                "rock", "rock", "wall", "wall", "wall", "rock", "deck_wall"] },
+                "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "wall", "wall", "wall", "rock", "deck_wall"] },
         { id: "cold_storage", label: "Cold Storage", level: -1, status: "placed", wall_material: "solid", interior: true,
             note: "The cold storage, UNDER the Experiment Lab, at the arena's floor level: an INTERIOR like the armory (drawn here, under the lab, built in a part of the map of its own: `interiors`). Two ways in, each a pair of doorways (`portals`): the double freezer door in the arena's north cave wall (where the generator stood), and the stairwell in the Experiment Lab's floor, in its north-west corner by its door. Inside, from the user's floor plan: the entrance in the west wall at the top, a bank of freezers along the north wall, no stairs (since build 2026-11-17h the stairs up are in the cold storage's intact part, through an ice tunnel out of the cave's east edge; they stood at the west side until build 2026-11-17f, then against the east wall), two storage racks toppled over in the middle, and in the south and east an ice cave with rough walls. ICE: the look only (frost, an icy floor, icicles); it plays like any floor.",
             polygon: [[440, 540], [680, 540], [680, 680], [760, 700], [780, 740], [800, 780], [800, 820], [760, 860], [680, 880], [620, 900], [580, 880], [540, 860], [520, 820], [480, 800], [460, 760],
@@ -40816,7 +40826,7 @@ const FACILITY_MAP = {
     ],
     portals: [
         ...(typeof SEWER_DUNGEON_MAP !== "undefined" && SEWER_DUNGEON_ON && SEWER_DUNGEON_MAP.portals ? SEWER_DUNGEON_MAP.portals : []),
-        { id: "portal_arena_armory", room: "arena", rect: [320, 1090, 340, 1130], arrive: [385, 1110], to: "portal_armory_arena", label: "ARMORY", kind: "door",
+        { id: "portal_arena_armory", room: "arena", rect: [320, 1000, 340, 1040], arrive: [385, 1030], to: "portal_armory_arena", label: "ARMORY", kind: "door",
             note: "The Armory's steel door onto the arena, in an alcove in the west cave wall just south of the two garage doors." },
         { id: "portal_armory_arena", room: "armory", rect: [200, 930, 240, 950], arrive: [220, 985], to: "portal_arena_armory", label: "ARENA", kind: "door",
             note: "The steel door back out to the arena, in an alcove in the armory's north wall." },
@@ -40927,29 +40937,29 @@ const FACILITY_MAP = {
         { id: "plant_12", room: "observation_deck", shape: "rect", rect: [330, 810, 350, 830], status: "placed", kind: "plant" },
         { id: "plant_13", room: "observation_deck", shape: "rect", rect: [190, 790, 210, 810], status: "placed", kind: "plant" },
         { id: "cooler_4", room: "observation_deck", shape: "rect", rect: [190, 930, 210, 950], status: "placed", kind: "cooler" },
-        { id: "floodlight_1", room: "arena", shape: "rect", rect: [530, 801.38, 550, 821.38], status: "placed", kind: "floodlight", mast: true },
-        { id: "floodlight_3", room: "arena", shape: "rect", rect: [910, 1147.79, 930, 1167.79], status: "placed", kind: "floodlight", mast: true },
-        { id: "floodlight_4", room: "arena", shape: "rect", rect: [530, 1147.79, 550, 1167.79], status: "placed", kind: "floodlight", mast: true },
+        { id: "floodlight_1", room: "arena", shape: "rect", rect: [570, 801.38, 590, 821.38], status: "placed", kind: "floodlight", mast: true },
+        { id: "floodlight_3", room: "arena", shape: "rect", rect: [850, 1043.87, 870, 1063.87], status: "placed", kind: "floodlight", mast: true },
+        { id: "floodlight_4", room: "arena", shape: "rect", rect: [590, 1147.79, 610, 1167.79], status: "placed", kind: "floodlight", mast: true },
         { id: "barrier_1", room: "arena", shape: "rect", rect: [590, 939.95, 630, 959.95], status: "placed", kind: "barrier", flux: { range: 2, turn: true } },
         { id: "barrier_2", room: "arena", shape: "rect", rect: [680, 1026.55, 720, 1046.55], status: "placed", kind: "barrier", flux: { range: 2, turn: true } },
-        { id: "barrel_5", room: "arena", shape: "rect", rect: [500, 1026.55, 520, 1046.55], status: "placed", kind: "barrel", flux: { range: 2 } },
-        { id: "barrel_6", room: "arena", shape: "rect", rect: [520, 1026.55, 540, 1046.55], status: "placed", kind: "barrel", flux: { range: 2 } },
-        { id: "barrel_7", room: "arena", shape: "rect", rect: [510, 1043.87, 530, 1063.87], status: "placed", kind: "barrel", flux: { range: 2 } },
-        { id: "crate_4", room: "arena", shape: "rect", rect: [950, 1113.15, 970, 1133.15], status: "placed", kind: "crate", flux: { range: 2 } },
-        { id: "crate_5", room: "arena", shape: "rect", rect: [970, 1113.15, 990, 1133.15], status: "placed", kind: "crate", flux: { range: 2 } },
-        { id: "crate_6", room: "arena", shape: "rect", rect: [960, 1130.47, 980, 1150.47], status: "placed", kind: "crate", flux: { range: 2 } },
+        { id: "barrel_5", room: "arena", shape: "rect", rect: [590, 1009.23, 610, 1029.23], status: "placed", kind: "barrel", flux: { range: 2 } },
+        { id: "barrel_6", room: "arena", shape: "rect", rect: [610, 1009.23, 630, 1029.23], status: "placed", kind: "barrel", flux: { range: 2 } },
+        { id: "barrel_7", room: "arena", shape: "rect", rect: [600, 1026.55, 620, 1046.55], status: "placed", kind: "barrel", flux: { range: 2 } },
+        { id: "crate_4", room: "arena", shape: "rect", rect: [940, 887.99, 960, 907.99], status: "placed", kind: "crate", flux: { range: 2 } },
+        { id: "crate_5", room: "arena", shape: "rect", rect: [960, 887.99, 980, 907.99], status: "placed", kind: "crate", flux: { range: 2 } },
+        { id: "crate_6", room: "arena", shape: "rect", rect: [950, 905.31, 970, 925.31], status: "placed", kind: "crate", flux: { range: 2 } },
         { id: "crate_stack_3", room: "arena", shape: "rect", rect: [970, 974.59, 990, 994.59], status: "placed", kind: "crate_stack", flux: { range: 2 } },
         { id: "hazard_x1", room: "arena", shape: "rect", rect: [690, 939.95, 710, 959.95], status: "placed", kind: "hazard_explosive", flux: { range: 2 }, note: "An explosive flask on the open floor of the bowl, east of the north barrier." },
-        { id: "hazard_x2", room: "arena", shape: "rect", rect: [750, 1043.87, 770, 1063.87], status: "placed", kind: "hazard_explosive", flux: { range: 2 }, note: "An explosive flask on the open floor of the bowl, east of the south barrier." },
-        { id: "boulder_arena_1", room: "arena", shape: "circle", at: [395, 930], radius: 13, status: "placed", kind: "boulder" },
-        { id: "boulder_arena_2", room: "arena", shape: "circle", at: [470, 838], radius: 12, status: "placed", kind: "boulder" },
-        { id: "boulder_arena_3", room: "arena", shape: "circle", at: [765, 832], radius: 11, status: "placed", kind: "boulder" },
-        { id: "boulder_arena_4", room: "arena", shape: "circle", at: [902, 898], radius: 15, status: "placed", kind: "boulder" },
-        { id: "boulder_arena_5", room: "arena", shape: "circle", at: [905, 1060], radius: 15, status: "placed", kind: "boulder" },
-        { id: "boulder_arena_6", room: "arena", shape: "circle", at: [840, 1140], radius: 13, status: "placed", kind: "boulder" },
-        { id: "boulder_arena_7", room: "arena", shape: "circle", at: [680, 1152], radius: 14, status: "placed", kind: "boulder" },
-        { id: "boulder_arena_8", room: "arena", shape: "circle", at: [440, 1122], radius: 14, status: "placed", kind: "boulder" },
-        { id: "boulder_arena_9", room: "arena", shape: "circle", at: [400, 1030], radius: 12, status: "placed", kind: "boulder" },
+        { id: "hazard_x2", room: "arena", shape: "rect", rect: [740, 1026.55, 760, 1046.55], status: "placed", kind: "hazard_explosive", flux: { range: 2 }, note: "An explosive flask on the round court, east of the south barrier." },
+        { id: "boulder_arena_1", room: "arena", shape: "circle", at: [870, 990], radius: 14, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_2", room: "arena", shape: "circle", at: [810, 1130], radius: 13, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_3", room: "arena", shape: "circle", at: [550, 1130], radius: 13, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_4", room: "arena", shape: "circle", at: [490, 990], radius: 14, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_5", room: "arena", shape: "circle", at: [550, 850], radius: 12, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_6", room: "arena", shape: "circle", at: [830, 870], radius: 11, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_7", room: "arena", shape: "circle", at: [410, 950], radius: 13, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_8", room: "arena", shape: "circle", at: [930, 1090], radius: 15, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_9", room: "arena", shape: "circle", at: [430, 1090], radius: 14, status: "placed", kind: "boulder" },
         { id: "console_4", room: "catwalks", shape: "rect", rect: [1030, 810, 1090, 830], status: "placed", kind: "console" },
         { id: "chair_1", room: "catwalks", shape: "rect", rect: [1050, 830, 1070, 850], status: "placed", kind: "chair" },
         { id: "toolbox_1", room: "catwalks", shape: "rect", rect: [1090, 810, 1110, 830], status: "placed", kind: "toolbox" },
@@ -40973,10 +40983,10 @@ const FACILITY_MAP = {
         { id: "floodlight_hall_7", room: "lab_hallway", shape: "rect", rect: [830, 440.33, 850, 460.33], status: "placed", kind: "floodlight" },
         { id: "floodlight_hall_8", room: "lab_hallway", shape: "rect", rect: [800, 734.78, 820, 754.78], status: "placed", kind: "floodlight" },
         { id: "floodlight_arena_1", room: "arena", shape: "rect", rect: [750, 1147.79, 770, 1167.79], status: "placed", kind: "floodlight", mast: true },
-        { id: "floodlight_arena_2", room: "arena", shape: "rect", rect: [710, 801.38, 730, 821.38], status: "placed", kind: "floodlight", mast: true },
-        { id: "floodlight_arena_3", room: "arena", shape: "rect", rect: [370, 974.59, 390, 994.59], status: "placed", kind: "floodlight", mast: true },
-        { id: "floodlight_arena_4", room: "arena", shape: "rect", rect: [970, 1009.23, 990, 1029.23], status: "placed", kind: "floodlight", mast: true },
-        { id: "floodlight_arena_5", room: "arena", shape: "rect", rect: [370, 870.67, 390, 890.67], status: "placed", kind: "floodlight", mast: true },
+        { id: "floodlight_arena_2", room: "arena", shape: "rect", rect: [750, 801.38, 770, 821.38], status: "placed", kind: "floodlight", mast: true },
+        { id: "floodlight_arena_3", room: "arena", shape: "rect", rect: [490, 1043.87, 510, 1063.87], status: "placed", kind: "floodlight", mast: true },
+        { id: "floodlight_arena_4", room: "arena", shape: "rect", rect: [850, 905.31, 870, 925.31], status: "placed", kind: "floodlight", mast: true },
+        { id: "floodlight_arena_5", room: "arena", shape: "rect", rect: [490, 905.31, 510, 925.31], status: "placed", kind: "floodlight", mast: true },
         { id: "mech_bay", room: "show_room", shape: "rect", rect: [970, 390, 1010, 430], status: "placed", kind: "mech_bay", note: "The mech bay: a build pad in the warehouse where the Technomancer assembles the four-legged spider mech." },
         { id: "rack_w1", room: "show_room", shape: "rect", rect: [930, 330, 950, 390], status: "placed", kind: "pallet_rack", note: "Pallet racks along the west wall (the Security Room side)." },
         { id: "rack_n1", room: "show_room", shape: "rect", rect: [950, 275, 1010, 295], status: "placed", kind: "pallet_rack" },
@@ -41052,7 +41062,7 @@ const FACILITY_MAP = {
         { id: "pk_lab_cells", room: "experiment_lab", at: [20, 600], items: [["power_cell", 2]], note: "Charged cells by the lab's long bench (the new lab since build 2026-11-13a)." },
         { id: "pk_lobby_cell", room: "front_lobby", at: [700, 280], items: [["power_cell", 1]], note: "A cell among the server racks." },
         { id: "pk_kit_arena_n", room: "arena", at: [520, 840], items: [["repair_kit", 1]], respawn: 10800, note: "A repair kit in the arena, by its door from the hallway: back three minutes after it is taken." },
-        { id: "pk_kit_arena_s", room: "arena", at: [900, 1140], items: [["repair_kit", 1]], respawn: 10800, note: "A repair kit in the arena's south-east corner: back three minutes after it is taken." },
+        { id: "pk_kit_arena_s", room: "arena", at: [880, 1120], items: [["repair_kit", 1]], respawn: 10800, note: "A repair kit on the arena's south-east rim, by the curved wall (a tile west and a tile north since 2026-12-18: its corner is rock now): back three minutes after it is taken." },
         { id: "pk_kit_sewers", room: "sewers", at: [460, 870], items: [["repair_kit", 1]], respawn: 10800, note: "A repair kit on the Sewers' north ledge, near the culvert: back three minutes after it is taken." },
         { id: "pk_security_cell", room: "security_room", at: [900, 330], items: [["power_cell", 1]], note: "A spare cell in the Security Room's drawers." },
         { id: "pk_hall_cell", room: "lab_hallway", at: [650, 450], items: [["power_cell", 1]], note: "A cell on the hallway floor." },
@@ -41078,12 +41088,12 @@ const FACILITY_MAP = {
             note: "On the north ledge across the river from the sample bank (the owner, 2026-11-07: \"Launch over the river\"; the id is the old one, kept for saves): it throws you, or a follower, over the river onto the bank; the drain pipe in the bank's back wall is the way back (\"Pipe shortcut\")" },
     ],
     ledges: [
-        { id: "ledge_catwalks", room: "catwalks", toRoom: "arena", label: "Catwalk ledge", at: [1020, 1120], to: [940, 1120],
-            note: "The catwalks' west edge over the arena floor, just south of the power module's spot (where the owner's yellow line goes down, 2026-11-07): hazard paint on the lip, a gap in the railing, arrows pointing down. You land four tiles out, over the crates, where the camera sees you come down (the floor right under the edge is hidden behind the raised deck)." },
+        { id: "ledge_catwalks", room: "catwalks", toRoom: "arena", label: "Catwalk ledge", at: [1020, 920], to: [940, 920],
+            note: "The catwalks' west edge over the arena floor, just south of the power module's spot (where the owner's yellow line goes down, 2026-11-07): hazard paint on the lip, a gap in the railing, arrows pointing down. You land four tiles out, over the crates, where the camera sees you come down (the floor right under the edge is hidden behind the raised deck). (Ten tiles north since 2026-12-18, the crates with it: the arena's south wall is a curve, and the floor it came down on is rock.)" },
     ],
     rubble: [
-        { id: "rubble_arena_south", room: "arena", label: "Rubble", a: [570, 1190], b: [610, 1190], work: [590, 1140],
-            note: "In the arena's south rock (straight since build 2026-11-16e), west of its middle, the red banner (banner_4) beside it to the east. Behind it was the tunnel down to the Ant Nest (build 2026-11-07ll to 2026-12-11, its doorway `portal_arena_nest`): the Nest went with the creatures, and the hole leads nowhere again." },
+        { id: "rubble_arena_south", room: "arena", label: "Rubble", a: [610, 1190], b: [650, 1190], work: [630, 1160],
+            note: "In the arena's south rock (straight since build 2026-11-16e; since 2026-12-18 the flat foot of the curved south wall, the rubble two tiles east on it), west of its middle, the red banner (banner_4) beside it to the east. Behind it was the tunnel down to the Ant Nest (build 2026-11-07ll to 2026-12-11, its doorway `portal_arena_nest`): the Nest went with the creatures, and the hole leads nowhere again." },
         { id: "rubble_sewer_gate", room: "sewers", label: "Rubble", a: [1060, 1020], b: [1060, 1080], work: [1036, 1050], solid: "sewer_gate_boss",
             tag: "RUBBLE ON THE WAY TO THE DAM", say: "RUBBLE ON THE WAY ONTO THE DAM · A FIRE TECHNICIAN CAN DRILL IT THROUGH FROM HERE: PRESS AND HOLD IT (OR FREEZE A BRIDGE ACROSS THE WATER)", opened: "THE RUBBLE IS DRILLED THROUGH · THE WAY ONTO THE DAM IS OPEN",
             note: "The way onto the Nest's dam from the south ledge, choked with rubble (the owner, 2026-11-06: \"Rubble, drilled\"): drilled through from the ledge by a fire technician, and open for good. It replaced the boss gate and its seal." },
@@ -41340,11 +41350,11 @@ const FACILITY_MAP = {
         { id: "light_28", room: "catwalks", kind: "light", at: [1060, 920], radius: 68, colour: "#ff4a3a", a: 0.18, flicker: true },
         { id: "light_29", room: "catwalks", kind: "light", at: [1060, 1100], radius: 68, colour: "#ff4a3a", a: 0.16 },
         { id: "hazard_13", room: "catwalks", kind: "hazard", rect: [1010, 810, 1110, 830] },
-        { id: "ring_12", room: "arena", kind: "ring", at: [650, 990], radius: 76, colour: "#ff4a3a", a: 0.55, w: 3 },
-        { id: "ring_13", room: "arena", kind: "ring", at: [650, 990], radius: 46, colour: "#ff4a3a", a: 0.5, w: 2, dashed: true },
-        { id: "ring_14", room: "arena", kind: "ring", at: [650, 990], radius: 16, colour: "#ffd21a", a: 0.6, w: 2 },
-        { id: "lane_6", room: "arena", kind: "lane", a: [530, 990], b: [770, 990], colour: "#ffd21a", dashed: true, w: 2 },
-        { id: "lane_7", room: "arena", kind: "lane", a: [650, 920], b: [650, 1060], colour: "#ffd21a", dashed: true, w: 2 },
+        { id: "ring_12", room: "arena", kind: "ring", at: [680, 990], radius: 76, colour: "#ff4a3a", a: 0.55, w: 3 },
+        { id: "ring_13", room: "arena", kind: "ring", at: [680, 990], radius: 46, colour: "#ff4a3a", a: 0.5, w: 2, dashed: true },
+        { id: "ring_14", room: "arena", kind: "ring", at: [680, 990], radius: 16, colour: "#ffd21a", a: 0.6, w: 2 },
+        { id: "lane_6", room: "arena", kind: "lane", a: [580, 990], b: [780, 990], colour: "#ffd21a", dashed: true, w: 2 },
+        { id: "lane_7", room: "arena", kind: "lane", a: [680, 890], b: [680, 1090], colour: "#ffd21a", dashed: true, w: 2 },
         { id: "pipe_13", room: "arena", kind: "pipe", a: [450, 790], b: [530, 790], colour: "#7d8aa6", z: 64 },
         { id: "banner_3", room: "arena", kind: "banner", a: [450, 790], b: [490, 790], colour: "#8a1f2a" },
         { id: "wall_light_15", room: "arena", kind: "wall_light", a: [490, 790], b: [530, 790], h: 1, colour: "#ffe9a0" },
@@ -41355,9 +41365,9 @@ const FACILITY_MAP = {
         { id: "arena_cold_door", room: "arena", kind: "portal_door", a: [600, 760], b: [660, 760], colour: "#9be8ff", flat: true, cold: true },
         { id: "arena_cold_frost", room: "arena", kind: "ice_sheet", path: [[600, 772], [660, 772], [684, 795], [652, 818], [606, 818], [578, 795]] },
         { id: "arena_cold_light", room: "arena", kind: "light", at: [630, 795], radius: 90, colour: "#9be8ff", a: 0.18, flicker: true },
-        { id: "light_32", room: "arena", kind: "light", at: [920, 1150], radius: 140, colour: "#fff2c0", a: 0.2 },
+        { id: "light_32", room: "arena", kind: "light", at: [880, 1110], radius: 140, colour: "#fff2c0", a: 0.2 },
         { id: "light_33", room: "arena", kind: "light", at: [540, 1150], radius: 140, colour: "#fff2c0", a: 0.2 },
-        { id: "light_34", room: "arena", kind: "light", at: [650, 990], radius: 140, colour: "#ff6a4a", a: 0.1, flicker: true },
+        { id: "light_34", room: "arena", kind: "light", at: [680, 990], radius: 140, colour: "#ff6a4a", a: 0.1, flicker: true },
         { id: "scorch_4", room: "arena", kind: "scorch", at: [600, 920], radius: 22, colour: "#0c0c10" },
         { id: "scorch_5", room: "arena", kind: "scorch", at: [720, 1040], radius: 24, colour: "#0c0c10" },
         { id: "scorch_6", room: "arena", kind: "scorch", at: [560, 1080], radius: 20, colour: "#0c0c10" },
@@ -41378,31 +41388,28 @@ const FACILITY_MAP = {
         { id: "vein_2", room: "arena", kind: "vein", a: [752, 790], b: [770, 790], colour: "#ff6a4a" },
         { id: "scoreboard_1", room: "arena", kind: "scoreboard", a: [850, 790], b: [890, 790], z: 12 },
         { id: "bulbs_1", room: "arena", kind: "bulbs", a: [850, 790], b: [890, 790] },
-        { id: "plate_2", room: "arena", kind: "plate", a: [995, 1190], b: [974, 1190], outside: true },
-        { id: "hazard_sign_8", room: "arena", kind: "hazard_sign", a: [970, 1190], b: [958, 1190], outside: true },
-        { id: "lamp_4", room: "arena", kind: "lamp", a: [950, 1190], b: [938, 1190], outside: true, h: 1 },
-        { id: "bulbs_2", room: "arena", kind: "bulbs", a: [934, 1190], b: [820, 1190], outside: true },
-        { id: "graffiti_2", room: "arena", kind: "graffiti", a: [900, 1190], b: [854, 1190], outside: true, colour: "#6dff5a" },
-        { id: "vein_3", room: "arena", kind: "vein", a: [995, 1190], b: [950, 1190], outside: true, colour: "#a64dff" },
-        { id: "crack_3", room: "arena", kind: "crack", a: [930, 1190], b: [910, 1190], outside: true },
-        { id: "claw_2", room: "arena", kind: "claw", a: [846, 1190], b: [820, 1190], outside: true },
-        { id: "ladder_1", room: "arena", kind: "ladder", a: [800, 1190], b: [780, 1190], outside: true },
-        { id: "beam_3", room: "arena", kind: "beam", a: [770, 1190], b: [726.8, 1190], outside: true },
-        { id: "moss_4", room: "arena", kind: "moss", a: [720.4, 1190], b: [682, 1190], outside: true },
-        { id: "chain_3", room: "arena", kind: "chain", a: [675.6, 1190], b: [653.2, 1190], outside: true },
+        { id: "plate_2", room: "arena", kind: "plate", a: [995, 1065], b: [974, 1086], outside: true },
+        { id: "hazard_sign_8", room: "arena", kind: "hazard_sign", a: [970, 1090], b: [958, 1102], outside: true },
+        { id: "lamp_4", room: "arena", kind: "lamp", a: [950, 1110], b: [938, 1122], outside: true, h: 1 },
+        { id: "bulbs_2", room: "arena", kind: "bulbs", a: [888.4, 1150.5], b: [831.6, 1169.5], outside: true },
+        { id: "graffiti_2", room: "arena", kind: "graffiti", a: [888.4, 1150.5], b: [854, 1162], outside: true, colour: "#6dff5a" },
+        { id: "vein_3", room: "arena", kind: "vein", a: [995, 1065], b: [950, 1110], outside: true, colour: "#a64dff" },
+        { id: "crack_3", room: "arena", kind: "crack", a: [928.4, 1130.8], b: [910, 1140], outside: true },
+        { id: "claw_2", room: "arena", kind: "claw", a: [846, 1164.7], b: [831.6, 1169.5], outside: true },
+        { id: "ladder_1", room: "arena", kind: "ladder", a: [800, 1180], b: [780, 1186.7], outside: true },
+        { id: "beam_3", room: "arena", kind: "beam", a: [768, 1190], b: [727, 1190], outside: true },
+        { id: "moss_4", room: "arena", kind: "moss", a: [720, 1190], b: [682, 1190], outside: true },
+        { id: "chain_3", room: "arena", kind: "chain", a: [676, 1190], b: [653, 1190], outside: true },
         { id: "banner_4", room: "arena", kind: "banner", a: [650, 1190], b: [606, 1190], outside: true, colour: "#8a1f2a" },
-        { id: "vein_4", room: "arena", kind: "vein", a: [606, 1190], b: [570, 1190], outside: true, colour: "#6adfff" },
-        { id: "plate_3", room: "arena", kind: "plate", a: [568, 1190], b: [554, 1190], outside: true },
-        { id: "ooze_drip_2", room: "arena", kind: "ooze_drip", a: [552, 1190], b: [538, 1190], outside: true, colour: "#6dff5a" },
-        { id: "lamp_5", room: "arena", kind: "lamp", a: [540, 1190], b: [520, 1190], outside: true },
-        { id: "claw_3", room: "arena", kind: "claw", a: [526, 1190], b: [506, 1190], outside: true },
-        { id: "crack_4", room: "arena", kind: "crack", a: [503.6, 1190], b: [486, 1190], outside: true },
-        { id: "moss_5", room: "arena", kind: "moss", a: [482, 1190], b: [466, 1190], outside: true },
-        { id: "hazard_sign_9", room: "arena", kind: "hazard_sign", a: [462.8, 1190], b: [452.4, 1190], outside: true },
-        { id: "beam_4", room: "arena", kind: "beam", a: [447, 1190], b: [420, 1190], outside: true },
-        { id: "chain_4", room: "arena", kind: "chain", a: [414, 1190], b: [394.8, 1190], outside: true },
-        { id: "ladder_2", room: "arena", kind: "ladder", a: [386, 1190], b: [374, 1190], outside: true },
-        { id: "vein_5", room: "arena", kind: "vein", a: [370, 1190], b: [352, 1190], outside: true, colour: "#ff6a4a" },
+        { id: "vein_4", room: "arena", kind: "vein", a: [588.4, 1189.5], b: [570, 1183.3], outside: true, colour: "#6adfff" },
+        { id: "plate_3", room: "arena", kind: "plate", a: [568, 1182.7], b: [554, 1178], outside: true },
+        { id: "ooze_drip_2", room: "arena", kind: "ooze_drip", a: [552, 1177.3], b: [538, 1172.7], outside: true, colour: "#6dff5a" },
+        { id: "lamp_5", room: "arena", kind: "lamp", a: [540, 1173.3], b: [531.6, 1170.5], outside: true },
+        { id: "claw_3", room: "arena", kind: "claw", a: [526, 1168.7], b: [506, 1162], outside: true },
+        { id: "crack_4", room: "arena", kind: "crack", a: [503.6, 1161.2], b: [486, 1155.3], outside: true },
+        { id: "moss_5", room: "arena", kind: "moss", a: [488, 1156], b: [472, 1150.7], outside: true },
+        { id: "hazard_sign_9", room: "arena", kind: "hazard_sign", a: [468, 1149], b: [452, 1141], outside: true },
+        { id: "beam_4", room: "arena", kind: "beam", a: [449, 1139.5], b: [432, 1131], outside: true },
         { id: "light_35", room: "arena", kind: "light", at: [650, 856], radius: 84, colour: "#ffe9a0", a: 0.2, flicker: true },
         { id: "light_36", room: "arena", kind: "light", at: [850, 836], radius: 100, colour: "#ff4a3a", a: 0.16 },
         { id: "debris_14", room: "arena", kind: "debris", at: [730, 836], radius: 26, n: 6 },
@@ -41429,10 +41436,10 @@ const FACILITY_MAP = {
         { id: "puddle_14", room: "catwalks", kind: "puddle", at: [1060, 930], radius: 14, colour: "#a64dff" },
         { id: "debris_19", room: "catwalks", kind: "debris", at: [1050, 1020], radius: 26, n: 6 },
         { id: "papers_13", room: "catwalks", kind: "papers", at: [1080, 900], radius: 20, n: 4 },
-        { id: "garage_1", room: "arena", kind: "garage_door", a: [340, 950], b: [340, 1010], note: "The first of two garage doors. Shut: scenery, not an opening (the vehicle bay the semi-truck came out of)." },
-        { id: "garage_2", room: "arena", kind: "garage_door", a: [340, 1010], b: [340, 1070], note: "The second garage door, right next to the first." },
+        { id: "garage_1", room: "arena", kind: "garage_door", a: [340, 890], b: [340, 950], note: "The first of two garage doors. Shut: scenery, not an opening (the vehicle bay the semi-truck came out of)." },
+        { id: "garage_2", room: "arena", kind: "garage_door", a: [340, 830], b: [340, 890], note: "The second garage door, right next to the first. (Both three tiles north since 2026-12-18, under the deck's window: the Armory's door stands where they were, the south wall a curve.)" },
         { id: "armory_arena_door", room: "armory", kind: "portal_door", a: [200, 930], b: [240, 930], colour: "#ffb347", flat: true },
-        { id: "arena_armory_door", room: "arena", kind: "portal_door", a: [320, 1090], b: [320, 1130], colour: "#ffb347", flat: true },
+        { id: "arena_armory_door", room: "arena", kind: "portal_door", a: [320, 1000], b: [320, 1040], colour: "#ffb347", flat: true },
         { id: "armory_light_wall", room: "armory", kind: "wall_light", a: [250, 950], b: [270, 950], colour: "#ffe9a0" },
         { id: "gun_rack_2", room: "armory", kind: "gun_rack", a: [270, 950], b: [290, 950] },
         { id: "relay_node_armory", room: "armory", kind: "relay_node", a: [300, 930], b: [320, 930] },
@@ -41622,8 +41629,8 @@ const FACILITY_MAP = {
             zone: { rect: [360, 715, 450, 835], axis: "y", c0: 725, c1: 825, steps: 5 },
             note: "A staircase (5 steps) down from the main hallway into the arena, at the arena's door." },
         { id: "r_arena_bowl", rooms: ["arena"], shape: "bowl", between_levels: [-1, -3], descends_toward: "arena", position_status: "placed",
-            zone: { rect: [420, 850, 880, 1130], axis: "x", c0: 420, c1: 480, steps: 3, bowl: { rect: [480, 910, 820, 1070], r: 0 } },
-            note: "The arena's sunken bowl: a flat floor of packed dirt, two rock terraces round it, straight on the tiles, the rim at the arena's floor level with boulders and stadium lamps." },
+            zone: { rect: [500, 810, 860, 1170], axis: "x", c0: 500, c1: 560, steps: 3, bowl: { c: [680, 990], r: 120 } },
+            note: "The arena's sunken bowl: a round court of packed dirt six tiles in radius, two rock terraces in rings round it, the rim at the arena's floor level with boulders and stadium lamps round the circle." },
         { id: "r_deck_door_steps", rooms: ["teleport_room_1", "observation_deck"], shape: "steps", between_levels: [0, 2], descends_toward: "teleport_room_1", position_status: "approximate",
             zone: { rect: [235, 715, 305, 835], axis: "y", c0: 725, c1: 825, steps: 5 },
             note: "A staircase (5 steps) UP from Teleport Room 1 onto the raised Observation Deck, at the deck's door." },
@@ -42081,7 +42088,7 @@ function undergroundApply(M) {
             r.zone = HEXR.size ? { rect: [80, 660, 270, 855], axis: "y", c0: 660, c1: 780, steps: 6, square: { cx: 210, hw: 0.5 }, poly: [[60, 640], [198, 640], [267, 761], [267, 860], [60, 860]] } : { rect: [215, 715, 285, 855], axis: "y", c0: 725, c1: 825, steps: 5 };
         else if (r.id === "r_arena_bowl") {
             const t = sh("arena"), z = r.zone, m4 = q => [q[0] + t[0] * G, q[1] + t[1] * G, q[2] + t[0] * G, q[3] + t[1] * G];
-            r.zone = Object.assign({}, z, { rect: m4(z.rect), c0: z.c0 + t[0] * G, c1: z.c1 + t[0] * G, bowl: Object.assign({}, z.bowl, { rect: m4(z.bowl.rect) }) });
+            r.zone = Object.assign({}, z, { rect: m4(z.rect), c0: z.c0 + t[0] * G, c1: z.c1 + t[0] * G, bowl: Object.assign({}, z.bowl, z.bowl.c ? { c: [z.bowl.c[0] + t[0] * G, z.bowl.c[1] + t[1] * G] } : { rect: m4(z.bowl.rect) }) });
         }
         else if (r.id === "r_teleport_stairs") {
             r.centre = mv(r.centre, [0, 1]);
@@ -42263,7 +42270,11 @@ function _facilityBuild(ex) {
                 const c = _facP(r.zone.round.c);
                 o.zone.round = { cx: c[0], cy: c[1], r0: r.zone.round.r0, r1: r.zone.round.r1 };
             }
-            if (r.zone.bowl) {
+            if (r.zone.bowl && r.zone.bowl.c) {
+                const B = r.zone.bowl, cx = B.c[0] / s, cy = B.c[1] / s, R = (B.r || 0) / s;
+                o.zone.bowl = { x0: cx - R, y0: cy - R, x1: cx + R, y1: cy + R, r: R, round: true, cx, cy };
+            }
+            else if (r.zone.bowl) {
                 const B = r.zone.bowl, p0 = _facP([B.rect[0], B.rect[1]]), p1 = _facP([B.rect[2], B.rect[3]]);
                 o.zone.bowl = { x0: Math.min(p0[0], p1[0]), y0: Math.min(p0[1], p1[1]), x1: Math.max(p0[0], p1[0]), y1: Math.max(p0[1], p1[1]), r: (B.r || 0) / s };
             }
@@ -45517,7 +45528,7 @@ function facilityDrawItems(drawList) {
         battleViewDecals(drawList);
 }
 let _fpCam = 0, _fpBase = 0;
-function facilityLiftPx(x, y) { return _fp ? facilityHeightAt(x, y, _fp.F) * FP_ELEV_PX : 0; }
+function facilityLiftPx(x, y) { return _fp ? (facilityHeightAt(x, y, _fp.F) + (typeof battleStageLift === "function" ? battleStageLift(x, y) : 0)) * FP_ELEV_PX : 0; }
 function facilityLiftRel(x, y) { return facilityLiftPx(x, y) - _fpCam; }
 function facilityPickLift(ex, ey) {
     let lift = 0;

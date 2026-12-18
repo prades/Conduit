@@ -328,10 +328,10 @@ const FACILITY_MAP = {
         // (2026-12-18, the round arena: the eight stand in a ring round the circular bowl, a little over nine tiles from its middle, two each to the north, east, south and west of it, clear of the doorways.)
         { id: "floodlight_1", room: "arena", shape: "rect", rect: [570, 801.38, 590, 821.38], status: "placed", kind: "floodlight", mast: true },
         { id: "floodlight_3", room: "arena", shape: "rect", rect: [850, 1043.87, 870, 1063.87], status: "placed", kind: "floodlight", mast: true },
-        { id: "floodlight_4", room: "arena", shape: "rect", rect: [590, 1147.79, 610, 1167.79], status: "placed", kind: "floodlight", mast: true },
+        { id: "floodlight_4", room: "arena", shape: "rect", rect: [550, 1147.79, 570, 1167.79], status: "placed", kind: "floodlight", mast: true },
         // (build 2026-11-17ec: the arena's cargo that FLUX MOVE can move stands on the middles of the floor's hexes, as the free-standing props since 2026-11-17dp, and is drawn six-sided: js/propsprites.js psKind)
         // (2026-12-13, the bowl: what stands on its floor stands wholly on it, what stands on the rim wholly on the rim; the north barrier two hex rows south and the south one a row north, so either turns where it stands, the drums from the truck's foot onto the floor's south-west)
-        // (2026-12-18, the round arena: the court is a circle six tiles in radius; the three drums and the south flask a few hexes in, onto it; the three crates from the south-east corner, rock now, to the east rim under the catwalks' ledge)
+        // (2026-12-18, the round arena: the court is a circle six tiles in radius; the three drums a few hexes in, onto it; the three crates from the south-east corner, rock now, to the east rim under the catwalks' ledge)
         { id: "barrier_1", room: "arena", shape: "rect", rect: [590, 939.95, 630, 959.95], status: "placed", kind: "barrier", flux: { range: 2, turn: true } },
         { id: "barrier_2", room: "arena", shape: "rect", rect: [680, 1026.55, 720, 1046.55], status: "placed", kind: "barrier", flux: { range: 2, turn: true } },
         { id: "barrel_5", room: "arena", shape: "rect", rect: [590, 1009.23, 610, 1029.23], status: "placed", kind: "barrel", flux: { range: 2 } },   // (the three FLUX drums stood in the north-east corner until build 2026-11-12v: the Catwalk Spur is there now; then south of the truck, west of the Nest's rubble; since 2026-12-13 on the bowl's floor)
@@ -343,18 +343,18 @@ const FACILITY_MAP = {
         { id: "crate_stack_3", room: "arena", shape: "rect", rect: [970, 974.59, 990, 994.59], status: "placed", kind: "crate_stack", flux: { range: 2 } },
         // THE HAZARD CONTAINERS (build 2026-11-09yy; the owner, 2026-11-10: "two explosive ones in the arena"; js/hazards.js): flasks in hex armour that FLUX MOVE carries like a crate; a shot sets one off
         { id: "hazard_x1", room: "arena", shape: "rect", rect: [690, 939.95, 710, 959.95], status: "placed", kind: "hazard_explosive", flux: { range: 2 }, note: "An explosive flask on the open floor of the bowl, east of the north barrier." },
-        { id: "hazard_x2", room: "arena", shape: "rect", rect: [740, 1026.55, 760, 1046.55], status: "placed", kind: "hazard_explosive", flux: { range: 2 }, note: "An explosive flask on the round court, east of the south barrier." },
+        { id: "hazard_x2", room: "arena", shape: "rect", rect: [750, 1043.87, 770, 1063.87], status: "placed", kind: "hazard_explosive", flux: { range: 2 }, note: "An explosive flask on the round court, east of the south barrier." },
         // THE BOULDERS ROUND THE BOWL'S RIM (the owner, 2026-12-13: "Rock and dirt", a rocky, earthy bowl with boulders at the rim): solid, cover and seen over (js/facility.js FAC_COVER, FAC_LOW), on the rim
         // clear of every doorway's way in and of the paths along the walls. Drawn in 3D from design/props/models/_arena.js; in 2D, the fallback, a plain rock. Their places and sizes: the agent's, provisional.
         // (2026-12-18, the round arena: six stand in the ring round the circular bowl, between the lamps, at its east, south-east, south-west, west, north-west and north-east; three further out on the wide rim, west and south.)
         { id: "boulder_arena_1", room: "arena", shape: "circle", at: [870, 990], radius: 14, status: "placed", kind: "boulder" },
-        { id: "boulder_arena_2", room: "arena", shape: "circle", at: [810, 1130], radius: 13, status: "placed", kind: "boulder" },
-        { id: "boulder_arena_3", room: "arena", shape: "circle", at: [550, 1130], radius: 13, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_2", room: "arena", shape: "circle", at: [830, 1110], radius: 13, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_3", room: "arena", shape: "circle", at: [530, 1110], radius: 13, status: "placed", kind: "boulder" },
         { id: "boulder_arena_4", room: "arena", shape: "circle", at: [490, 990], radius: 14, status: "placed", kind: "boulder" },
         { id: "boulder_arena_5", room: "arena", shape: "circle", at: [550, 850], radius: 12, status: "placed", kind: "boulder" },
         { id: "boulder_arena_6", room: "arena", shape: "circle", at: [830, 870], radius: 11, status: "placed", kind: "boulder" },
         { id: "boulder_arena_7", room: "arena", shape: "circle", at: [410, 950], radius: 13, status: "placed", kind: "boulder" },
-        { id: "boulder_arena_8", room: "arena", shape: "circle", at: [930, 1090], radius: 15, status: "placed", kind: "boulder" },
+        { id: "boulder_arena_8", room: "arena", shape: "circle", at: [910, 1090], radius: 15, status: "placed", kind: "boulder" },
         { id: "boulder_arena_9", room: "arena", shape: "circle", at: [430, 1090], radius: 14, status: "placed", kind: "boulder" },
         { id: "console_4", room: "catwalks", shape: "rect", rect: [1030, 810, 1090, 830], status: "placed", kind: "console" },
         { id: "chair_1", room: "catwalks", shape: "rect", rect: [1050, 830, 1070, 850], status: "placed", kind: "chair" },
@@ -379,7 +379,7 @@ const FACILITY_MAP = {
         { id: "floodlight_hall_6", room: "lab_hallway", shape: "rect", rect: [350, 648.18, 370, 668.18], status: "placed", kind: "floodlight" },
         { id: "floodlight_hall_7", room: "lab_hallway", shape: "rect", rect: [830, 440.33, 850, 460.33], status: "placed", kind: "floodlight" },
         { id: "floodlight_hall_8", room: "lab_hallway", shape: "rect", rect: [800, 734.78, 820, 754.78], status: "placed", kind: "floodlight" },
-        { id: "floodlight_arena_1", room: "arena", shape: "rect", rect: [750, 1147.79, 770, 1167.79], status: "placed", kind: "floodlight", mast: true },   // (the arena's: stadium lamps on the bowl's rim since 2026-12-13, above; this one and the next were on the open floor)
+        { id: "floodlight_arena_1", room: "arena", shape: "rect", rect: [790, 1147.79, 810, 1167.79], status: "placed", kind: "floodlight", mast: true },   // (the arena's: stadium lamps on the bowl's rim since 2026-12-13, above; this one and the next were on the open floor)
         { id: "floodlight_arena_2", room: "arena", shape: "rect", rect: [750, 801.38, 770, 821.38], status: "placed", kind: "floodlight", mast: true },
         { id: "floodlight_arena_3", room: "arena", shape: "rect", rect: [490, 1043.87, 510, 1063.87], status: "placed", kind: "floodlight", mast: true },
         { id: "floodlight_arena_4", room: "arena", shape: "rect", rect: [850, 905.31, 870, 925.31], status: "placed", kind: "floodlight", mast: true },
@@ -927,8 +927,8 @@ const FACILITY_MAP = {
         { id: "debris_19", room: "catwalks", kind: "debris", at: [1050, 1020], radius: 26, n: 6 },
         { id: "papers_13", room: "catwalks", kind: "papers", at: [1080, 900], radius: 20, n: 4 },
         // ── THE GARAGE WALL: the arena's west cave wall south of the deck's glass. Two garage doors side by side, set into the rock ──
-        { id: "garage_1", room: "arena", kind: "garage_door", a: [340, 890], b: [340, 950], note: "The first of two garage doors. Shut: scenery, not an opening (the vehicle bay the semi-truck came out of)." },
-        { id: "garage_2", room: "arena", kind: "garage_door", a: [340, 830], b: [340, 890], note: "The second garage door, right next to the first. (Both three tiles north since 2026-12-18, under the deck's window: the Armory's door stands where they were, the south wall a curve.)" },
+        { id: "garage_1", room: "arena", kind: "garage_door", a: [340, 830], b: [340, 890], note: "The first of two garage doors. Shut: scenery, not an opening (the vehicle bay the semi-truck came out of)." },
+        { id: "garage_2", room: "arena", kind: "garage_door", a: [340, 890], b: [340, 950], note: "The second garage door, right next to the first. (Both three tiles north since 2026-12-18, under the deck's window: the Armory's door stands where they were, the south wall a curve.)" },
         // ── the armory inside: weapon racks on the north and west walls, the stairs up beside them, a hazard stripe at the foot of the stairs, a pool of amber light ──
         { id: "armory_arena_door", room: "armory", kind: "portal_door", a: [200, 930], b: [240, 930], colour: "#ffb347", flat: true },
         { id: "arena_armory_door", room: "arena", kind: "portal_door", a: [320, 1000], b: [320, 1040], colour: "#ffb347", flat: true },

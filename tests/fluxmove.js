@@ -222,10 +222,10 @@ async function boot(store) {
 
     group('BODIES');
     check('nothing goes under a body: a creature, a follower or the player on any tile refuses the place (the player: YOU ARE STANDING THERE), shown and at the moment it is placed; a body beside it does not', () => {
-        const r = J(`(function(){ const o = {}, c = fluxObject('crate_6'), C = fluxHere(c), to = [C.x0 - 2, C.y0 + 1]; __put(C.x0 + 6, C.y0 - 6); const fs = __fresh(['flux']);
+        const r = J(`(function(){ const o = {}, c = fluxObject('crate_6'), C = fluxHere(c), to = [C.x0 - 1, C.y0 + 1]; __put(C.x0 + 6, C.y0 + 2); const fs = __fresh(['flux']);   /* (on the catwalks, in sight of the crate: south of the Catwalk Spur since 2026-12-18, the crates under the ledge now, and a place two hexes from the crate's own hex there) */
             const e = __ant(to[0] + 0.3, to[1] - 0.2); o.ant = fluxCheck(c, to[0], to[1], false).why; e.x = to[0] + 1.0; e.y = to[1]; o.beside = fluxCheck(c, to[0], to[1], false).why || 'ok'; e.dead = true;
             fs[0].x = to[0]; fs[0].y = to[1]; o.follower = fluxCheck(c, to[0], to[1], false).why; fs[0].x = player.x; fs[0].y = player.y;
-            __put(to[0] - 0.2, to[1] + 0.3); o.player = fluxCheck(c, to[0], to[1], false).why; __put(C.x0 + 6, C.y0 - 6);
+            __put(to[0] - 0.2, to[1] + 0.3); o.player = fluxCheck(c, to[0], to[1], false).why; __put(C.x0 + 6, C.y0 + 2);
             techChipTap(fs[0]); techFluxPick(c); techFluxTile(to[0], to[1]); const e2 = __ant(to[0], to[1]); o.atPlace = techFluxPlace(); o.aimUp = techAimActive(); o.still = JSON.stringify(fluxHere(c)) === JSON.stringify(C); o.ready = techReadyIn(fs[0]); e2.dead = true; techAimCancel(true);
             return o; })()`);
         same(r.ant, 'SOMEONE IS STANDING THERE', 'a creature'); same(r.beside, 'ok', 'a creature beside it'); same(r.follower, 'SOMEONE IS STANDING THERE', 'a follower'); same(r.player, 'YOU ARE STANDING THERE', 'the player');
@@ -294,7 +294,7 @@ async function boot(store) {
     group('THE SAVE');
     {
         const store = {}; const A = await boot(store);
-        A.run(`_fp.saveReady = true; fluxMoveTo(fluxObject('barrier_1'), 31, 48, true, { reach: false, bodies: false }); fluxMoveTo(fluxObject('crate_4'), 47, 56, false, { reach: false, bodies: false }); fluxMoveTo(fluxObject('crate_5'), 48, 57, false, { reach: false, bodies: false }); __put(31, 48.4); facilitySaveWrite();`);
+        A.run(`_fp.saveReady = true; fluxMoveTo(fluxObject('barrier_1'), 31, 48, true, { reach: false, bodies: false }); fluxMoveTo(fluxObject('crate_4'), 47, 45, false, { reach: false, bodies: false }); fluxMoveTo(fluxObject('crate_5'), 48, 46, false, { reach: false, bodies: false });   /* (the crates stand on the east rim under the catwalks' ledge since 2026-12-18: their corner is rock behind the curved wall) */ __put(31, 48.4); facilitySaveWrite();`);
         const saved = JSON.parse(store.conduit_fp_save);
         const keep = JSON.stringify(saved.moved);
         saved.moved.push({ id: 'floodlight_1', x: 1, y: 1, t: 0 }, { id: 'crate_6', x: 'a', y: 2 }, { id: 'barrel_5', x: 2, y: 2, t: 0 }, null, 7);
@@ -305,9 +305,9 @@ async function boot(store) {
         const old = {}; const s2 = JSON.parse(store.conduit_fp_save); delete s2.moved; old.conduit_fp_save = JSON.stringify(s2); const C = await boot(old);
         const r2 = C.J(`({ moved: _fp.moved.length, b1: fluxHere(fluxObject('barrier_1')) })`);
         check('each moved object\'s place and turn is saved (the save\'s `moved`) and put back when the game loads, before the player\'s spot (one saved standing where an object now is goes to the start); an entry that cannot go where it was saved, or is not an object that moves, changes nothing; a game saved before FLUX MOVE moves nothing', () => {
-            same(keep, JSON.stringify([{ id: 'barrier_1', x: 31, y: 48, t: 1 }, { id: 'crate_4', x: 47, y: 56, t: 0 }, { id: 'crate_5', x: 48, y: 57, t: 0 }]), 'what was saved');
-            same([r.b1.x0, r.b1.y0, r.b1.w, r.b1.h, r.t].join(), '31,48,1,2,true', 'the barrier, turned'); same([r.c4.x0, r.c4.y0, r.c5.x0, r.c5.y0].join(), '47,56,48,57', 'the crates (one into the other\'s old place)');
-            same([r.b5.x0, r.b5.y0, r.c6.x0, r.c6.y0].join(), '26,53,49,58', 'the bad entries moved something');   // (barrel_5's home since 2026-12-13, on the arena's bowl's floor; from build 2026-11-12v, when the drums left the Catwalk Spur's corner, it was 25,56) same(r.moved, keep, 'the moves kept');
+            same(keep, JSON.stringify([{ id: 'barrier_1', x: 31, y: 48, t: 1 }, { id: 'crate_4', x: 47, y: 45, t: 0 }, { id: 'crate_5', x: 48, y: 46, t: 0 }]), 'what was saved');
+            same([r.b1.x0, r.b1.y0, r.b1.w, r.b1.h, r.t].join(), '31,48,1,2,true', 'the barrier, turned'); same([r.c4.x0, r.c4.y0, r.c5.x0, r.c5.y0].join(), '47,45,48,46', 'the crates (one into the other\'s old place)');
+            same([r.b5.x0, r.b5.y0, r.c6.x0, r.c6.y0].join(), '30,52,48,47', 'the bad entries moved something');   // (their homes since 2026-12-18, the round arena: the drum on the round court, the crate on the east rim; barrel_5's from 2026-12-13 was 26,53, on the arena's bowl's floor; from build 2026-11-12v, when the drums left the Catwalk Spur's corner, it was 25,56) same(r.moved, keep, 'the moves kept');
             same(r.walk.join(), 'false,true', 'the floor after the load'); same(r.playerOut, true, 'the player put inside the barrier'); same(JSON.stringify(r.audit), JSON.stringify({ paint: 0, cells: 0, world: true, items: true, stretches: true, ix: true }), 'the map after the load');
             same(r2.moved, 0, 'an old save moved something'); same([r2.b1.x0, r2.b1.y0, r2.b1.w].join(), '30,48,2', 'an old save\'s barrier');   // (its home since 2026-12-13, two hex rows south of where it stood, 30,47)
         });
@@ -318,9 +318,21 @@ async function boot(store) {
         s3.at = bo; const E = await boot({ conduit_fp_save: JSON.stringify(s3) });
         const r3 = E.J(`({ moved: _fp.moved.map(m => m.id).join(), b5: fluxHere(fluxObject('barrel_5')), c4: fluxHere(fluxObject('crate_4')), out: facilitySolidAt(player.x, player.y, _fp.F) === null, stand: facilityStandOk(player.x, player.y), truck: _fp.F.solids.some(q => /semi_truck|liquid_reserve/.test(q.kind || '')), audit: __audit() })`);
         check('A SAVE FROM BEFORE THE ARENA\'S BOWL loads: the truck\'s and the tanks\' entries change nothing, a drum saved where a terrace is now stays home, a crate saved on the rim is put back, a player saved where a boulder now stands comes back on open floor', () => {
-            same(r3.truck, false, 'the truck or a tank'); same(r3.moved, 'crate_4', 'the moves kept'); same([r3.b5.x0, r3.b5.y0].join(), '26,53', 'the drum'); same([r3.c4.x0, r3.c4.y0].join(), '47,56', 'the crate');
+            same(r3.truck, false, 'the truck or a tank'); same(r3.moved, 'crate_4', 'the moves kept'); same([r3.b5.x0, r3.b5.y0].join(), '30,52', 'the drum'); same([r3.c4.x0, r3.c4.y0].join(), '47,56', 'the crate');
             same(r3.out && r3.stand, true, 'the player inside a boulder'); same(JSON.stringify(r3.audit), JSON.stringify({ paint: 0, cells: 0, world: true, items: true, stretches: true, ix: true }), 'the map after the load');
         });
+        // A SAVE FROM BEFORE THE ROUND ARENA (2026-12-18; docs/FACILITY.md, "The round arena"): the south wall is a curve, and the two south corners of the old rectangle are rock. A crate saved in the
+        // south-east corner (its old home) and a drum saved in the south-west one stay home; the player saved standing in a corner, where the rock is now, comes back on open floor
+        for (const [name, at] of [['in the old south-west corner', [19, 59]], ['in the old south-east corner', [49, 59]], ['on the curved wall\'s own line', [20.5, 56.5]]]) {
+            const s4 = JSON.parse(store.conduit_fp_save); s4.moved = [{ id: 'crate_5', x: 49, y: 57, t: 0 }, { id: 'crate_6', x: 49, y: 58, t: 0 }, { id: 'barrel_6', x: 19, y: 59, t: 0 }]; s4.at = at;
+            const G = await boot({ conduit_fp_save: JSON.stringify(s4) });
+            const r4 = G.J(`({ moved: _fp.moved.map(m => m.id).join(), c5: fluxHere(fluxObject('crate_5')), c6: fluxHere(fluxObject('crate_6')), b6: fluxHere(fluxObject('barrel_6')), at: [player.x, player.y], room: (facilityRoomAt(player.x, player.y, _fp.F) || {}).id || null, stand: facilityStandOk(player.x, player.y), walk: facilityWalkable(player.x, player.y, _fp.F), audit: __audit() })`);
+            check('A SAVE FROM BEFORE THE ROUND ARENA loads, the player saved ' + name + ': crates and a drum saved where the rock is now stay home, and the player comes back on open floor, inside the walls', () => {
+                same(r4.moved, '', 'a move into the rock was kept'); same([r4.c5.x0, r4.c5.y0, r4.c6.x0, r4.c6.y0, r4.b6.x0, r4.b6.y0].join(), '49,46,48,47,31,52', 'the crates and the drum');
+                ok(r4.room !== null && r4.stand && r4.walk, 'the player is at ' + r4.at.join() + ', in ' + r4.room + ': not on open floor'); ok(Math.hypot(r4.at[0] - at[0], r4.at[1] - at[1]) > 0.5, 'the player is still where the rock is: ' + r4.at.join());
+                same(JSON.stringify(r4.audit), JSON.stringify({ paint: 0, cells: 0, world: true, items: true, stretches: true, ix: true }), 'the map after the load');
+            });
+        }
     }
 
     group('THE TURNED BARRIER, AND TELEGRAB GONE');
