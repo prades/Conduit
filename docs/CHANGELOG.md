@@ -11,7 +11,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **A robot's own challenge** (it leads you out of a room too small, then turns): the same bars, CHALLENGES YOU!, no buttons, held 1.4 s (`CIRCUIT.vs.hold`) while its forms come out, then gone by themselves.
 - The look, the slant and the timings are the agent's, provisional; reduced motion skips the sweeps. The robot's picture is the dialogue's (160 pixels), a little soft at this size (`OPEN-QUESTIONS.md`).
 - **The robots:** nothing to match (how a challenge is asked, not a battle rule).
-- **Tests:** `tests/circuit.js`, a new check "THE CHALLENGE, TWO BARS". The suites that use the challenge pass (`circuit`, `circuittutorial`, `cardmarket`, `battlestage`). Seen in a real browser at 1366 × 886 with all three robots, the sweep frozen at four moments; CHALLENGE leads into the battle with no error. The full run: in progress.
+- **Tests:** `tests/circuit.js`, a new check "THE CHALLENGE, TWO BARS". The suites that use the challenge pass (`circuit`, `circuittutorial`, `cardmarket`, `battlestage`). Seen in a real browser at 1366 × 886 with all three robots, the sweep frozen at four moments; CHALLENGE leads into the battle with no error. The full run at `2026-11-17lc` before its stamp: 133 of 135 passing; `bundle` failed because the players' page was not yet remade (the stamp remade it), and `secondattacks` (SWEET SCENT's heal, a follower 2 tiles off healed 23) once, then passed three times out of three alone.
 
 ### Build `2026-11-17lb` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17la`) · THE "SKIPPED ORDER" EXPLAINED: A KNOCKBACK, NOT A HANG; ITS LINE SAYS SO
 - **The ask** (the owner, 2026-12-18, of the bug reported with `la`): "Fix it".
