@@ -4,13 +4,20 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-18
 
-### Build `2026-11-17lf` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17ld`) · THE ROBOTS' REWARDS: NO CARRIER EGGS, AN ENERGY CARD A WIN, CARDS AT STAGES 3 AND 4; STAGES FOR EVERY ROBOT
+### Build `2026-11-17lh` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17le`; stamped `lf` on the branch first) · THE ROBOTS' REWARDS: NO CARRIER EGGS, AN ENERGY CARD A WIN, CARDS AT STAGES 3 AND 4; STAGES FOR EVERY ROBOT
 - **The ask** (the owner, 2026-12-18): "So, no, I don't think the carriers should give followers or eggs. They can give maybe an energy card of their type and say something like, encourage you to try out my element sometime. Yeah, they should definitely have stages. And maybe higher rewards you can get, cards of that type. Tactic cards, modify cards." By question boxes: "No Carrier, tutorial kept", "Every win", "Stages 3 and 4 only", "Each on its own".
 - **Removed:** a Carrier's egg after the tutorial (the rule of 2026-12-13, **Superseded**; its code kept, unreached). The tutorial's two eggs and Brak's GROUND egg stay.
 - **Implemented** (`js/circuit.js` `circuitWon`, `js/circuitcards.js`; `FACILITY-CIRCUIT.md` §2.13): every win over a Carrier gives one energy card of its element with its line (Brak a GROUND card once GROUND is met); the first win at stage 3 a tactic card of its element and the first at stage 4 a MODIFY card (flux: PHASE SWAP; Brak none); the Fire Carrier, the Ice Carrier and Brak have four stages, each on its own (+2 levels and two tactic cards a stage, forms of its element up to three), and pay ◆10, ◆20, ◆30, ◆40 by stage. Stage 1 is what each was; the tutorial is untouched; the arena four's decks are unchanged.
 - **The save:** `crob` holds each older robot's stage and the cards given (still 42 fields); an old save loads at stage 1.
 - **The Bible:** part 05 (the arena's four, the stages, the prizes), part 06 (shards on a robot win, still no betting), the arena, what is saved.
 - **Tests:** `tests/arenabots.js` (the rewards, the older three's stages, the tutorial, the save), `tests/circuit.js` (no egg from a Carrier; the egg box's checks went with the rule).
+
+### Build `2026-11-17le` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17ld`) · THE ELEMENTS' OWN ROLLS AT 15% IN A CARD BATTLE
+- **The ask** (the owner, 2026-12-18): "Yes, drop the elements to 15%" (the question from `lb`: the elements' own rolls still landed at their real-time odds in the card battles, on top of "Primary 15%").
+- **What it does:** in a card battle, an element's own effect on a hit (fire's burn, electric's stun, ice's freeze, flux's disorient, Core's BASH! knockback, toxic's defense shred) lands 15% of the time, every element alike (before: 30%, 40%, 8%, 15%, 30%, 50%), on its primary and its special, for your followers and the robots' forms. It follows `CARD_BATTLE.chances.primary` if that changes. Out of a battle, each keeps its own.
+- **The infodex:** each element's PROC row reads e.g. "15% burn (30% in real time)".
+- **The robots:** they use the same attacks, so they roll at 15% too; nothing more to match.
+- `js/elements.js` (`elementProcChance`, the eight rolls through it), `js/infodex.js`; `tests/cardbattle.js` ("THE ELEMENTS AT 15%"). **Not playtested.**
 
 ### Build `2026-11-17ld` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17lb`; stamped `lb` on the branch first) · THE ARENA'S ROBOTS: FOUR ROAMING CARRIERS IN FOUR STAGES
 - **The ask** (the owner, 2026-12-18): "create a basic tier of interactable, duelable robots within the circuit and arena." By question boxes: "One per missing element", "Arena rim, they roam", "Scalable they get tougher decks as you beat them until they get final deck form 4 stages" ("Tougher deck", "Higher level", "More forms"), "When you beat all four", "By stage: 10/20/30/40", "Pack + ward, first win", "Shards on every win", "Build from the drafts".
