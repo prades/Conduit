@@ -33,7 +33,7 @@ Each is **a robot**, **banned from the Crystal's Circuit for the very trick it s
 
 | | SNARE | SURGE | GRAFT |
 |---|---|---|---|
-| **Class held** | Gunslinger | Technomancer | Mutator |
+| **Class held** | Gambler | Technomancer | Mutator |
 | **Look** | a squat trapper under a camouflage tarp | a jittery robot with a coil on its head | a patchwork robot of grafted creature parts |
 | **Manner** | quiet, never looks at you | loud and reckless | gleeful; collects pieces of beaten followers |
 | **Wants** | "to win chips within the new league rules" | the crowd's love; every fight a show | to make the perfect creature |
