@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-18
 
-### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over `2026-11-17ky`) · THE KINETIC LAUNCHER REMOVED
+### Build `2026-11-17kz` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17ky`) · THE KINETIC LAUNCHER REMOVED
 - **The ask** (the owner, 2026-12-18): "All right, the hover shell is the metal technician. And the kinetic launcher is just removed. It's, like I mentioned earlier, it's the bounce ability on the hover shell. You jump on top of the hover shell itself, or you interact with it when it's positioned near a ledge. And the catwalk's one of the bounce's new areas, correct?"
 - **Removed:** the KINETIC LAUNCHER as the electric Technician's map ability (`js/techabilities.js` `TECH_ABILITIES`): no chip, no ABILITY section on its INFO card, no prompt, no line in the in-game guide, `balance.html`, `catalog.html` or the Bible. The electric Technician (the MANTA RAY) has no map ability for now. No battle move, number or card is changed.
 - **Kept:** the ledge's jump and the flights it shares; the save's `launchers` field (written `[]`, an old save's list loads without effect). Site and throw code that nothing reaches is left where taking it out was not clean (`TECHNICIANS.md` lists it).
