@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-18
 
+### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over `2026-11-17kz`) · THE CARDS SCREEN: NO HAND OF THREE, NO RUN, NO ◆1000
+- **The ask** (the owner, 2026-12-18, of the stale words the Bible's rewrite found): "fix it to where we don't have that screen where it asks you to pick 3 cards to bring along with your run. That shouldn't exist right now. Whatever's working, copy about with selling cards prices, that's fine."
+- **Checked:** in the players' game the screen that asks for three cards does not open (`js/cards.js` `equipRunStart`, since every card is yours for good); what was left were its words.
+- **Fixed** (`js/cardsui.js` `_cdForGood`): the CARDS header reads "N OF 128 CARDS YOURS" and "YOUR SHARDS" (it read "HAND 0 / 3 · … UNLOCKED" and "A CARD COSTS ◆1000"); a pack's line and a new card's tag say YOURS FOR GOOD (not FOUND FOR THIS RUN, ◆1000 KEEPS ONE); the collection's lines name no run. The words are the agent's, provisional.
+- **Kept:** selling as the game does it (10% of the day's price); `CARD-SHOP.md` §1.3 says so now. The old hand of three stays only in the 2D frame the tests run (not the players').
+- **Tests:** `tests/forgood.js` (the new words); cards, packs, equipnow, cardface, cardmarket, playercards, classcards, energycards, crystalline, hexfloor, bundle pass.
+
 ### Build `2026-11-17kz` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17ky`) · THE KINETIC LAUNCHER REMOVED
 - **The ask** (the owner, 2026-12-18): "All right, the hover shell is the metal technician. And the kinetic launcher is just removed. It's, like I mentioned earlier, it's the bounce ability on the hover shell. You jump on top of the hover shell itself, or you interact with it when it's positioned near a ledge. And the catwalk's one of the bounce's new areas, correct?"
 - **Removed:** the KINETIC LAUNCHER as the electric Technician's map ability (`js/techabilities.js` `TECH_ABILITIES`): no chip, no ABILITY section on its INFO card, no prompt, no line in the in-game guide, `balance.html`, `catalog.html` or the Bible. The electric Technician (the MANTA RAY) has no map ability for now. No battle move, number or card is changed.
