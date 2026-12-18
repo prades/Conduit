@@ -31932,7 +31932,7 @@ function _cbPressTile(e) {
     return cardShapeTileAt(p[0], p[1], V);
 }
 function cardBattlePressDown(e) {
-    if (_cbPress || _cbDrag || !cardBattleActive() || !_cb.turn || _cb.turn.who !== "you" || _cb.playing || !_cbOnMap(e) || e.isPrimary === false)
+    if (_cbPress || _cbDrag || (typeof showcaseOn === "function" && showcaseOn()) || !cardBattleActive() || !_cb.turn || _cb.turn.who !== "you" || _cb.playing || !_cbOnMap(e) || e.isPrimary === false)
         return false;
     const f = _cbDragAlly(e);
     if (!f) {

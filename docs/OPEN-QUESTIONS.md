@@ -128,6 +128,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 1. **The long press:** 450 ms held, within 12 points (the agent's). Right on an iPad?
 2. **The look:** the plate slides out and glows; the hex filled gold or red, breathing (the agent's).
 3. **A long press on one that cannot move** shows nothing (the tap says why). Should it show where it could walk, greyed?
+5. **Found 2026-12-18, a turn left hanging** (on main before `la`): `tests/cardbattle.js` "THE NEXT ONE AND RESET" fails about half the time: of three orders, the middle one is skipped and the last left as the turn after the play-out has ended. Fix the turn queue next?
 4. **A picked follower** stays picked until a hex or something else is tapped, or its MOVE is no longer free. Should it drop after a few seconds?
 
 ## The round arena (2026-12-18, branch `claude/start-game-project-HSh7Z` after `2026-11-17kv`, stamped `2026-11-17kw`; `FACILITY.md`, "The round arena"; `BATTLE-STAGE.md` §4b)

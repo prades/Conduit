@@ -3720,8 +3720,8 @@ function _cbPressTile(e) {   // the floor hex under a point of the screen, { x, 
     const V = typeof VIEW3D !== "undefined" && VIEW3D.showing && VIEW3D.view ? VIEW3D.view : null; if (!V || typeof toCanvas !== "function" || typeof cardShapeTileAt !== "function") return null;
     const p = toCanvas(e.clientX, e.clientY); return cardShapeTileAt(p[0], p[1], V);
 }
-function cardBattlePressDown(e) {
-    if (_cbPress || _cbDrag || !cardBattleActive() || !_cb.turn || _cb.turn.who !== "you" || _cb.playing || !_cbOnMap(e) || e.isPrimary === false) return false;
+function cardBattlePressDown(e) {   // (never on THE CATALOG'S STAGE: a tap there plays the attack chosen, js/showcase.js)
+    if (_cbPress || _cbDrag || (typeof showcaseOn === "function" && showcaseOn()) || !cardBattleActive() || !_cb.turn || _cb.turn.who !== "you" || _cb.playing || !_cbOnMap(e) || e.isPrimary === false) return false;
     const f = _cbDragAlly(e);
     if (!f) { if (!_cb.sel) return false; _cbPressStop(e); _cbPress = { f: null, pid: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false, long: false, timer: null }; return true; }   // (one is picked: this press is for its hex)
     _cbPressStop(e); const P = _cbPress = { f, pid: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false, long: false, timer: null };
