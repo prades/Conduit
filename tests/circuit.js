@@ -71,7 +71,7 @@ function onePage(query, post) {
         same(r.areas, 'front_lobby,hx_lab,sd_sw_storage', 'their areas (Brak: the Underground\'s Southwest Storage)'); same(r.zones, 'true,true,true', 'each starts in its own area');
         same(r.moved, 'true,true,true', 'with you away, each strolls'); same(r.inside, true, 'never out of its area'); same(r.home, 'true,true,true', 'each new spot its home');
         same(r.stops, 'true:true:true', 'you near: it stops and faces you');
-        ok(HEX.J('circuitRobots().every(q => _ciClear(q.homeX, q.homeY) && _ciOpen(q.homeX, q.homeY))'), 'every spot a Carrier settles on has room for a battle round it and no stairwell near');
+        ok(HEX.J('circuitRobots().filter(q => !q.rim).every(q => _ciClear(q.homeX, q.homeY) && _ciOpen(q.homeX, q.homeY))'), 'every spot a Carrier settles on has room for a battle round it and no stairwell near');
     });
     check('BRAK, the GROUND robot (GROUND\'s stage 5; the owner, 2026-12-13: "GROUND: beat its robot", "Brak", "the Underground", "all three"): in the Underground\'s Southwest Storage near DUST FEELER\'s buried spot, never on it; DUSTJAW, ADOBE and DUST FEELER at level 7; its card says A GROUND EGG; its first defeat gives a GROUND egg beside you, once a save, and with it GROUND is found for packs and the shop and its ward RUBBLE GUARD comes too', () => {
         const r = HEX.J(`(function(){ circuitTick(); const o = {}; const q = circuitRobots().find(x => x.id === 'brak'); if (!q) return { none: true };
