@@ -1362,3 +1362,14 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 - The card element (look) of RAW POWER, HONED EDGE and SPIKED PLATING (homed in rock or metal on the page, which the game does not have).
 - **The agent's readings in build `2026-11-17jx`** (`CARD-SET-3-VETTING.md` §9): AMPED's three basics counting the attack it is on; OVERCLOCK as 1 hex farther to walk; BLAST SHIELD's spread hit a Secondary or an earthquake blow; SPIKED PLATING's "close" as beside, 25% of the hit as landed. Each the owner's to change.
 - ~~**The rest of the set, before it can be built:** FINAL DRAIN's energy; TRANSPOSE's pick; WARP STEP's class; SEED MINE's class rule.~~ **Answered 2026-12-12** (`CARD-SET-3-VETTING.md` §10): FINAL DRAIN drains a robot's side's energy once the robots have their card battles (the owner's direction); TRANSPOSE dropped on one, a tap on the other; WARP STEP and SEED MINE Technicians' class cards.
+
+## The clay style (2026-12-18; `CLAY-STYLE.md` §7)
+- The player's other CRT faces (happy, alert/glitch, sleep): the brief asks for four or more; only the calm two green dashes are approved.
+- Which real accessory (glass, plastic crystal, water) each follower wears: in each follower's own interview.
+- Whether and when the followers become clay in the game (the player is a design sheet only for now).
+- Chunky CRT buttons (in the brief): not on the player; for followers with a screen, or dropped?
+- The cube's class gear (the Gambler's shirt, the spider mech, the lab coat): clay, or real materials?
+- ADOBE's approved clay shape (a straight stack on four thick legs, amber glass inside; `CLAY-STYLE.md` §8.1) differs from its game model (a flared bell on four blocks): if the followers become clay in the game, does ADOBE's game model change to it, and do its rules (it slides on its blocks, nothing steps) stay?
+- How abstract the clay is (the owner: "a little bit more abstract"): `clayify.js --abstract`, 0.5 the agent's start; to choose on the first followers.
+- Every value the sheet marks proposed (hex codes, scale, polycounts, map sizes).
+

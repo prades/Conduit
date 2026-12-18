@@ -1,0 +1,84 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#e9e6e1}canvas{display:block}</style></head><body>
+<script src="../../vendor/three.min.js"></script>
+<script src="https://unpkg.com/three@0.128.0/examples/js/shaders/CopyShader.js"></script><script src="https://unpkg.com/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://unpkg.com/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script><script src="https://unpkg.com/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://unpkg.com/three@0.128.0/examples/js/math/SimplexNoise.js"></script><script src="https://unpkg.com/three@0.128.0/examples/js/shaders/SSAOShader.js"></script><script src="https://unpkg.com/three@0.128.0/examples/js/postprocessing/SSAOPass.js"></script>
+<script src="https://unpkg.com/three@0.128.0/examples/js/shaders/BokehShader.js"></script><script src="https://unpkg.com/three@0.128.0/examples/js/postprocessing/BokehPass.js"></script>
+<script>
+const T=THREE, Q=new URLSearchParams(location.search), VIEW=Q.get('view')||'q', W=1400, H=1050;
+const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(window.devicePixelRatio||1);R.setSize(W,H);
+R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.95;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;document.body.appendChild(R.domElement);
+// seeded random so every render is the same
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const hs=(x,y,z)=>{const s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return s-Math.floor(s)};const sm=t=>t*t*(3-2*t);
+function vn(x,y,z){const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),fx=sm(x-X),fy=sm(y-Y),fz=sm(z-Z);let r=0;for(let i=0;i<2;i++)for(let j=0;j<2;j++)for(let k=0;k<2;k++)r+=hs(X+i,Y+j,Z+k)*(i?fx:1-fx)*(j?fy:1-fy)*(k?fz:1-fz);return r*2-1}
+const fbm=(x,y,z)=>vn(x,y,z)*.6+vn(x*2.1,y*2.1,z*2.1)*.28+vn(x*4.7,y*4.7,z*4.7)*.12;
+const lin=c=>new T.Color(c).convertSRGBToLinear();
+// environment: a soft room with a big window
+const ec=document.createElement('canvas');ec.width=1024;ec.height=512;{const g=ec.getContext('2d');const gr=g.createLinearGradient(0,0,0,512);gr.addColorStop(0,'#fbf8f2');gr.addColorStop(.55,'#ddd6cb');gr.addColorStop(1,'#9b948a');g.fillStyle=gr;g.fillRect(0,0,1024,512);g.fillStyle='#ffffff';g.fillRect(260,90,300,190);}
+const et=new T.CanvasTexture(ec);et.mapping=T.EquirectangularReflectionMapping;et.encoding=T.sRGBEncoding;const env=new T.PMREMGenerator(R).fromEquirectangular(et).texture;
+// ── THE CLAY SURFACE: one set of maps for every piece, tinted per piece
+const N=1024;
+function canvas(){const c=document.createElement('canvas');c.width=c.height=N;return [c,c.getContext('2d')]}
+// bump: fine grain + soft dents + fingerprint whorls + a few hairline scratches
+const [bc,bg]=canvas();{const img=bg.createImageData(N,N),d=img.data;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=128+fbm(x/90,y/90,1)*30+fbm(x/9,y/9,5)*7+(rnd()-.5)*10;const i=(y*N+x)*4;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255;}bg.putImageData(img,0,0);
+ for(let k=0;k<7;k++){const cx=rnd()*N,cy=rnd()*N,a=rnd()*3,sx=.8+rnd()*.5;bg.save();bg.translate(cx,cy);bg.rotate(a);bg.lineWidth=1.6;for(let i=0;i<22;i++){bg.strokeStyle=`rgba(${i%2?95:160},${i%2?95:160},${i%2?95:160},.22)`;bg.beginPath();bg.ellipse(0,0,(4+i*3.4)*sx,4+i*2.5,0,0,7);bg.stroke();}bg.restore();}
+ for(let k=0;k<5;k++){bg.strokeStyle='rgba(90,90,90,.35)';bg.lineWidth=1;bg.beginPath();let x=rnd()*N,y=rnd()*N;bg.moveTo(x,y);for(let s=0;s<6;s++){x+=(rnd()-.5)*60;y+=(rnd()-.5)*20+8;bg.lineTo(x,y);}bg.stroke();}}
+const bump=new T.CanvasTexture(bc);bump.wrapS=bump.wrapT=T.RepeatWrapping;
+// colour: faint mottling (clay is never one flat colour), and specks of dust and lint
+const [cc,cg]=canvas();{const img=cg.createImageData(N,N),d=img.data;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=236+fbm(x/140,y/140,9)*14+fbm(x/25,y/25,3)*5;const i=(y*N+x)*4;d[i]=d[i+1]=d[i+2]=Math.min(255,v);d[i+3]=255;}cg.putImageData(img,0,0);
+ for(let k=0;k<160;k++){const x=rnd()*N,y=rnd()*N,r=.6+rnd()*1.6,c=rnd()<.7?70+rnd()*60:255;cg.fillStyle=`rgba(${c},${c},${c-10},${.35+rnd()*.4})`;cg.beginPath();cg.arc(x,y,r,0,7);cg.fill();}
+ for(let k=0;k<6;k++){cg.strokeStyle='rgba(120,110,100,.35)';cg.lineWidth=.8;cg.beginPath();let x=rnd()*N,y=rnd()*N;cg.moveTo(x,y);cg.bezierCurveTo(x+rnd()*40,y+rnd()*40,x+rnd()*60-30,y+rnd()*60,x+rnd()*80-40,y+rnd()*80-40);cg.stroke();}}
+const cmap=new T.CanvasTexture(cc);cmap.wrapS=cmap.wrapT=T.RepeatWrapping;cmap.encoding=T.sRGBEncoding;
+// roughness: satin, a little shinier where it was smoothed by a finger
+const [rc,rg]=canvas();{const img=rg.createImageData(N,N),d=img.data;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=150+fbm(x/120,y/120,4)*45;const i=(y*N+x)*4;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255;}rg.putImageData(img,0,0);}
+const rmap=new T.CanvasTexture(rc);rmap.wrapS=rmap.wrapT=T.RepeatWrapping;
+function clay(c,rep){rep=rep||1;const m=new T.MeshPhysicalMaterial({color:lin(c),map:cmap,bumpMap:bump,bumpScale:.0055,roughnessMap:rmap,roughness:.85,metalness:0,clearcoat:.08,clearcoatRoughness:.5,sheen:lin(0x5a5048),envMapIntensity:.45});
+ if(rep!==1){for(const k of['map','bumpMap','roughnessMap']){m[k]=m[k].clone();m[k].needsUpdate=true;m[k].repeat.set(rep,rep);}}return m;}
+// ── SHAPES (the same as before; now each one a little uneven, and pressed pieces flared where they meet the body)
+function weld(g){const p=g.attributes.position,nm=g.attributes.normal,m=new Map();for(let i=0;i<p.count;i++){const k=p.getX(i).toFixed(4)+','+p.getY(i).toFixed(4)+','+p.getZ(i).toFixed(4);let a=m.get(k);if(!a){a=[0,0,0,[]];m.set(k,a)}a[0]+=nm.getX(i);a[1]+=nm.getY(i);a[2]+=nm.getZ(i);a[3].push(i);}for(const a of m.values()){const l=Math.hypot(a[0],a[1],a[2])||1;for(const i of a[3])nm.setXYZ(i,a[0]/l,a[1]/l,a[2]/l);}nm.needsUpdate=true;}
+function lumpBox(w,h,d,r,seg,o){o=o||{};const g=new T.BoxGeometry(w,h,d,seg,seg,seg),p=g.attributes.position,v=new T.Vector3(),c=new T.Vector3(),n=new T.Vector3(),ix=w/2-r,iy=h/2-r,iz=d/2-r,s=o.seed||0;
+ for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);c.set(Math.max(-ix,Math.min(ix,v.x)),Math.max(-iy,Math.min(iy,v.y)),Math.max(-iz,Math.min(iz,v.z)));n.subVectors(v,c).normalize();v.copy(c).addScaledVector(n,r);
+  v.addScaledVector(n,fbm(v.x*(o.freq||1.3)+s,v.y*(o.freq||1.3)+s*2,v.z*(o.freq||1.3)+s*3)*(o.amp||0));
+  if(o.flare){const t=(d/2-v.z)/d;const f=1+o.flare*Math.max(0,t-.55)/.45;v.x*=f;v.y*=f;}            // squashed onto the body: wider at the back
+  if(o.skew){v.x+=o.skew*v.y;}
+  p.setXYZ(i,v.x,v.y,v.z);}g.computeVertexNormals();weld(g);return g;}
+function mesh(g,m){const me=new T.Mesh(g,m);me.castShadow=me.receiveShadow=true;return me;}
+function bulged(w,h,k){const g=new T.PlaneGeometry(w,h,40,30),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)/(w/2),y=p.getY(i)/(h/2);p.setZ(i,k*(1-x*x*.9)*(1-y*y*.9));}g.computeVertexNormals();return g;}
+function snake(pts,rad,m,wob,sd){const c=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)));const g=new T.Group();const tg=new T.TubeGeometry(c,60,rad,18,false);
+ if(wob){const p=tg.attributes.position,q=new T.Vector3();for(let i=0;i<p.count;i++){const u=Math.floor(i/19)/60,cp=c.getPoint(Math.min(1,u));q.set(p.getX(i),p.getY(i),p.getZ(i));const k=1+fbm(q.x*5+sd,q.y*5,q.z*5+sd)*wob;q.sub(cp).multiplyScalar(k).add(cp);p.setXYZ(i,q.x,q.y,q.z);}tg.computeVertexNormals();}
+ g.add(mesh(tg,m));for(const u of[0,1]){const b=mesh(new T.SphereGeometry(rad*(1+(u?.06:0)),20,16),m);b.position.copy(c.getPoint(u));g.add(b);}return g;}
+const S=new T.Scene();S.background=new T.Color(lin(0xe9e6e1));S.environment=env;
+// a table of grey board, and a wall far behind, both soft
+const tbl=mesh(new T.PlaneGeometry(40,40),new T.MeshStandardMaterial({color:lin(0xd9d5cf),roughness:.95,bumpMap:bump,bumpScale:.002}));tbl.rotation.x=-Math.PI/2;tbl.material.bumpMap=bump.clone();tbl.material.bumpMap.needsUpdate=true;tbl.material.bumpMap.repeat.set(8,8);S.add(tbl);
+const wall=new T.Mesh(new T.PlaneGeometry(60,30),new T.MeshStandardMaterial({color:lin(0xeee9e2),roughness:1}));wall.position.set(0,10,-9);S.add(wall);
+S.add(new T.HemisphereLight(0xfffaf2,0xb3a998,.55));
+const key=new T.DirectionalLight(0xfff3e4,1.3);key.position.set(-4,7,5);key.castShadow=true;key.shadow.mapSize.set(4096,4096);key.shadow.radius=14;Object.assign(key.shadow.camera,{left:-8,right:8,top:8,bottom:-8});key.shadow.bias=-.0004;key.shadow.normalBias=.02;S.add(key);
+const rim=new T.DirectionalLight(0xffe6c8,.55);rim.position.set(5,4,-5);S.add(rim);
+const fill=new T.DirectionalLight(0xe8eefc,.28);fill.position.set(6,2,6);S.add(fill);
+// ── THE PLAYER (geometry as approved: one-piece body, frame, domed screen, eyes, glass, vent, disk tray on the right, grey cables)
+const BW=1.5,BH=1.63,BD=1.3,topY=2.36,cy=topY-BH/2,mcy=1.75,under=topY-BH,sw=BW*.7,sh=1.22*.6;
+const C={body:0xd8c7a1,frame:0xe8dcbc,pane:0x18261f,vent:0xb49f78,cable:0x8f9296};
+const P=new T.Group();S.add(P);
+const body=mesh(lumpBox(BW,BH,BD,.2,48,{amp:.018,freq:1.2,seed:1,skew:.006}),clay(C.body,1.4));body.position.y=cy;P.add(body);
+const fr=mesh(lumpBox(sw+.2,sh+.2,.12,.055,30,{amp:.007,freq:3,seed:3,flare:.035}),clay(C.frame,.8));fr.position.set(.005,mcy+.004,BD/2+.03);fr.rotation.z=-.006;P.add(fr);
+const pm=new T.MeshPhysicalMaterial({color:lin(0x26382e),roughness:.38,clearcoat:.9,clearcoatRoughness:.12,bumpMap:bump,bumpScale:.0015,envMapIntensity:1.3});
+const pane=mesh(lumpBox(sw,sh,.08,.045,24,{amp:.004,freq:3,seed:5}),pm);pane.position.set(0,mcy,BD/2+.1);pane.castShadow=false;P.add(pane);
+const dome=new T.Mesh(bulged(sw-.03,sh-.03,.045),pm);dome.position.set(0,mcy,BD/2+.139);P.add(dome);
+const em=new T.MeshStandardMaterial({color:lin(0x00ff88),emissive:lin(0x00ff88),emissiveIntensity:.85,roughness:.45,bumpMap:bump,bumpScale:.002,toneMapped:false});
+[[-.2,.004,9],[.205,-.006,13]].forEach(([x,dy,sd])=>{const e=snake([[x-.1,dy,0],[x+.1,dy+.004,0]],.035,em,.12,sd);e.position.set(0,mcy-.03,BD/2+.198);e.traverse(o=>o.castShadow=false);P.add(e);});
+const gl=new T.Mesh(bulged(sw-.02,sh-.02,.05),new T.MeshPhysicalMaterial({color:0xffffff,roughness:.05,transparent:true,opacity:.12,clearcoat:1,envMapIntensity:2,depthWrite:false}));gl.position.set(0,mcy,BD/2+.17);P.add(gl);
+const v=mesh(lumpBox(.1,.46,.5,.045,20,{amp:.006,freq:4,seed:7,flare:.04}),clay(C.vent,.5));v.rotation.y=Math.PI/2;v.rotation.y=0;v.position.set(BW/2+.02,mcy-.04,.12);P.add(v);
+for(let i=0;i<3;i++){const l=snake([[0,0,-.17],[0,.005*(i-1),.17]],.024,clay(C.frame,.3),.15,i*4);l.position.set(BW/2+.085,mcy-.16+i*.12,.12);P.add(l);}
+const tray=mesh(lumpBox(.5,.13,.07,.03,20,{amp:.004,freq:5,seed:11,flare:.05}),clay(C.frame,.5));tray.position.set(.375,1.19,BD/2+.02);tray.rotation.z=.008;P.add(tray);
+const slot=snake([[-.17,0,0],[.17,.003,0]],.02,clay(C.frame,.3),.1,21);slot.position.set(.375,1.19,BD/2+.065);P.add(slot);
+[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz],t)=>{const x=sx*BW*.24,z=sz*BD*.22;P.add(snake([[x,under+.03,z],[x+.012*sx,under-.22,z+.005],[x+.04*sx,under-.44,z+.012]],.07,clay(C.cable,.6),.14,t*5));});
+// ── CAMERA: close, a little low, like a phone photo of a figure on a table
+const cam=new T.PerspectiveCamera(VIEW==='f'?26:28,W/H,.1,100);
+if(VIEW==='f'){cam.position.set(.35,1.6,6.2);}else{cam.position.set(3.2,2.1,5.0);}cam.lookAt(0,1.28,0);
+const composer=new T.EffectComposer(R);composer.addPass(new T.RenderPass(S,cam));
+const ao=new T.SSAOPass(S,cam,W,H);ao.kernelRadius=.12;ao.minDistance=.0005;ao.maxDistance=.015;composer.addPass(ao);
+const focus=cam.position.distanceTo(new T.Vector3(0,1.6,BD/2));
+const bk=new T.BokehPass(S,cam,{focus:focus,aperture:.0016,maxblur:.012,width:W,height:H});composer.addPass(bk);
+composer.render();window.done=true;
+</script></body></html>
