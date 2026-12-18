@@ -124,6 +124,25 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## The arena's robots (2026-12-18, branch `claude/start-game-project-HSh7Z` over `2026-11-17kz`, not stamped; `FACILITY-CIRCUIT.md` §2.12)
+
+The owner: "create a basic tier of interactable, duelable robots within the circuit and arena." Built from his answers; everything below is the agent's, provisional, **for the owner to vet**.
+1. **The sixteen decks, card by card** (four robots, four stages: the table in `FACILITY-CIRCUIT.md` §2.12). Stage 4 is §2.9's draft as nearly as today's cards and the robots' side allow; stages 1 to 3 are lighter versions (4, 6, 8 tactic cards). Is 10 energy at every stage right, or fewer at the low stages?
+2. **The stand-in cards.** Where a drafted card does not exist or a robot cannot play it, a card of today's stands in (the CHANNELER's ATTUNE and HEAVY BLOW, the TRICKSTER's CHARGE and HEAVY BLOW, the BULWARK's BACKLASH and GUARD BREAK). Keep, or wait for the real cards?
+3. **The names:** CORE CARRIER, TOXIC CARRIER, ELECTRIC CARRIER, FLUX CARRIER (the Carriers' pattern). Names of their own, as Brak has?
+4. **The lines**, four each (hello, challenge, lose, win: `js/circuit.js` `CIRCUIT.lines`), one by one.
+5. **The ladder:** levels 4, 6, 8, 10 and 1, 2, 2, 3 forms. Should stage 3 send three forms? Should the levels follow your squad's instead?
+6. **Which forms and their order:** the Brawler first, then the Mage, then the Technician; electric's Brawler the ELECTRO SKINK, not the STATIC ORB.
+7. **The roaming:** its pace (0.016 tiles a step, slower than the older Carriers' 0.022), its pauses (2.5 to 9.5 seconds), each robot keeping to a stretch of its own (east, south-east, south-west, west), none on the north side between the two doorways. The east stretch is partly hidden behind the catwalks' deck from the game's camera.
+8. **A drum, crate or barrier moved by FLUX MOVE onto a robot's walk:** the robot walks through it (it is no obstacle and has no collision). Should it go round?
+9. **Each style's rules** (`FACILITY-CIRCUIT.md` §2.12, "How each plays"): BULWARK's hurt form blocking under half its health; the CHANNELER's surge every third round; whom each goes for.
+10. **A GLITCH takes on no follower**, so the CHANNELER has no JOLT. The owner's idea for a glitch on yours ("Glitching is like losing an energy", §4 R3) is still to build; with it JOLT goes into its deck.
+11. **The older Carriers and Brak:** should they get stages and shards on every win too? Today they pay a pack and a ward once (Brak its GROUND egg) and no shards.
+12. **An egg from an arena Carrier** while you own fewer than three followers: given, by the rule as written ("All Carriers"). Intended?
+13. **The shards' notice** waits until the pack's reveal is closed. Its words and place (the middle of the screen, as CARDS RETIRED).
+14. **The robots' look:** all four are the Carrier in a colour, until the owner's designs.
+15. **Water and blossom** have no arena robot (their lines wait); GROUND's is Brak, in the Underground; fire's and ice's are upstairs.
+
 ## The launcher sites removed, the bounce (2026-12-18, branch `claude/start-game-project-HSh7Z` over `2026-11-17kw`, not stamped; `TECHNICIANS.md`, "The Kinetic Launcher")
 
 The owner: "Remove that launcher site on the arena floor, launcher sites don't exist. You can use the hover shell to bounce up to an area to obtain items from new areas but it's just you who can bounce up. The hover shell stands still and you bounce up." Only the removal is built; the bounce is designed, not built. For the owner:

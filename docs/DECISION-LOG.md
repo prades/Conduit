@@ -12,6 +12,13 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: The arena's basic tier: four roaming Carriers in four stages (2026-12-18, branch `claude/start-game-project-HSh7Z` over `2026-11-17kz`, not stamped)
+- **The owner:** "create a basic tier of interactable, duelable robots within the circuit and arena." By question boxes: "One per missing element"; "Arena rim, they roam"; "Scalable they get tougher decks as you beat them until they get final deck form 4 stages"; "Tougher deck", "Higher level", "More forms"; "When you beat all four"; "By stage: 10/20/30/40"; "Pack + ward, first win", "Shards on every win"; "Build from the drafts".
+- **Decision:** four Carriers (core BULWARK, toxic BLIGHT, electric CHANNELER, flux TRICKSTER) roam the rim of the arena's bowl; the arena has one stage, 1 to 4, and all four move up together when all are beaten at it; a win pays the stage's shards every time and a pack and the element's ward the first time; the decks are built from §2.9's drafts with today's cards. Water and blossom wait on their lines.
+- **Built**, with a fault fixed: every robot's first win is kept in the save (it was not, and a reload paid the pack and ward again).
+- **The agent's, provisional:** every deck, name, line, level, the forms' count at stages 2 and 3, the roaming's numbers, each style's rules (`OPEN-QUESTIONS.md`, "The arena's robots").
+- **Docs:** `FACILITY-CIRCUIT.md` §2.12 and §4 (stage RI's gaps), `FACILITY.md` ("The round arena"), `CARD-MARKET.md` §2d, `CHANGELOG.md`.
+
 ## DECISION: The Kinetic Launcher removed outright; the bounce is the Hover Shell's, the METAL Technician (2026-12-18, branch `claude/start-game-project-HSh7Z` over `2026-11-17ky`, not stamped)
 - **The owner:** "All right, the hover shell is the metal technician. And the kinetic launcher is just removed. It's, like I mentioned earlier, it's the bounce ability on the hover shell. You jump on top of the hover shell itself, or you interact with it when it's positioned near a ledge. And the catwalk's one of the bounce's new areas, correct?" (Told yes of the catwalks.)
 - **Decision:** the KINETIC LAUNCHER is **Removed** as the electric Technician's map ability; the electric Technician (the MANTA RAY) has no map ability for now. The bounce is the **Hover Shell**'s ability, and the Hover Shell is the **METAL Technician**, a creature to be made (its deep interview first; nothing of it designed or built). You jump on top of it, or interact with it, when it is positioned near a ledge. The catwalks are one of the bounce's new areas.
