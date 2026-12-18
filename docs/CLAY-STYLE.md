@@ -23,6 +23,8 @@
 
 **The first look (2026-12-18):** `../design/clay/player-clay-v1.jpg`, three views (three-quarter, front, its right side), rendered with three.js from `../design/clay/player-clay-v1.html`; a draft to look at, not the game's model.
 
+**The second look (2026-12-18):** the owner: "The current model 3D render doesn't look clay enough. I was hoping for sort of abstract sort of look." Three drafts, `../design/clay/player-clay-v2-abc.jpg` (A handmade, B soft abstract, C sculpted; made by `player-clay-v2-abc.html`). The owner: "Player: mix of them", then "Player body: C's", "Player screen: C's frame", "Player cables: C's": **the sculpted look, clay pressed into flat cut planes, with a chunky faceted clay frame round the glass screen and straight faceted cables.** The surface: "It looks like you're not really doing a great job with it but I do like the direction there's a few things I'd like to touch up on your design right now and send it". **Waiting for the owner's touched-up picture.**
+
 ## 1. The style rules (every follower and the player)
 
 **The rule (owner):** every follower and the player are made of Play-Doh-like clay, with accessories that look real: glass, plastic crystals and water. The clay is soft and hand-made; the accessories are hard, clean and physically lit, and the contrast between them is the look.
