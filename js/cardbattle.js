@@ -2621,7 +2621,7 @@ function _cbNextOrder() {
                 if (!cardBattleFlask(f, target)) { _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 ITS FLASK IS GONE", until: _cbF() + 90 }; _cb.acted.add(f); _cbEnRefund(f, o.paid); continue; }
             } else if (!target || live.indexOf(target) < 0 || (o.inReach && !_cbCanHit(f, target, rk, rid))) {   // (its target gone, or out of reach when it was in: the nearest in reach, else lost, §6.4.5)
                 const can = live.filter(e => _cbCanHit(f, e, rk, rid)); target = can.length ? _cbNearest(f, can) : o.inReach ? null : _cbNearest(f, live);   // (an attack ordered out of reach was a walk toward: it walks toward the nearest left. The agent's, provisional)
-                if (!target) { _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 ITS TARGET IS GONE", until: _cbF() + 90 }; _cb.acted.add(f); _cbEnRefund(f, o.paid); continue; }   // (lost: its energy back, §2.15)
+                if (!target) { _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + (o.target && live.indexOf(o.target) >= 0 ? " \u00b7 ITS TARGET MOVED OUT OF REACH" : " \u00b7 ITS TARGET IS GONE"), until: _cbF() + 90 }; _cb.acted.add(f); _cbEnRefund(f, o.paid); continue; }   // (lost: its energy back, §2.15; still there but pushed off, by a knockback before its turn: said so)
             }
         }
         _cb.playPaid = o.paid || []; _cb.playFor = f;   // (its cost was paid as the order was given: the card reads as paid for)
