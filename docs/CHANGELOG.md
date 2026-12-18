@@ -4,6 +4,9 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-18
 
+### No build of its own · branch `claude/sharp-meitner-whvn59` · THE CASINO'S BLACKJACK
+- **JACKPOT's counter in The Underground's casino is a station: PLAY BLACKJACK** (the owner: "have playable games in the casino too"; `FACILITY-CIRCUIT.md` §0). Bet shards, hit or stand against JACKPOT (he hits to 17), a deck of 1 to 11 in element suits; a win pays casino credits (a hand of one suit double), kept with the save. The numbers are the agent's, provisional. New: `js/casino.js`; the station in `js/facilitygrow.js`; the credits in `js/facilitysave.js` and a new game's reset in `js/facilityplay.js`. Tested: `tests/underground.js`.
+
 ### No build of its own · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17kx`) · THE UNDERGROUND: A BRIDGE ACROSS THE WEST CHANNEL, AND THE CASINO'S ROOM AND SCENERY
 - The owner: "We need to add a permanent bridge to help players cross the underground channel. Also beginning adding a casino in the room directly to the left of the main entrance." Asked over a plan picture (`design/sewer-dungeon/bridge-casino-options.png`): the bridge "2: the middle"; the room "A: Northwest Gallery"; "Grow the room north"; "Room and scenery".
 - **THE BRIDGE:** a railed walkway two tiles wide across the West Channel's middle stretch, at its walkways' height; the far side (the south walkway, the West Hall, Southwest Storage with Brak, the Round Junction) is reached from the West Entrance with the water up. The stretch is cut in two either side of it. A third flooded staircase east of it, so a drained bed beyond it is still reached (the agent's). `SEWER-DUNGEON.md` §7.

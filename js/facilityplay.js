@@ -508,7 +508,7 @@ function facilityResetState() {
     if (typeof elementsHad !== "undefined") elementsHad = new Set();   // no element given yet (Brak's GROUND egg: js/config.js)
     if (typeof groundCachesReset === "function") groundCachesReset();   // every buried spot full (a save keeps the dug ones: js/groundmoves.js)
     if (typeof chestsReset === "function") chestsReset();   // every chest shut and full (a save keeps the opened ones: js/chests.js)
-    frame = 0; shake = 0; shardCount = STARTING_SHARDS; unlockedElements = new Set(elementsFound()); lifetimeKills = 0;
+    frame = 0; shake = 0; shardCount = STARTING_SHARDS; if (typeof casinoCredits !== "undefined") casinoCredits = 0; unlockedElements = new Set(elementsFound()); lifetimeKills = 0;
     // (after the clock is back at 0: these count from it)
     if (typeof serumReset === "function") serumReset();   // the serum's pools and the Mutator's laboratory (js/serum.js)
     if (typeof technoReset === "function") technoReset();   // the Player cards' bolts (js/technomancer.js)

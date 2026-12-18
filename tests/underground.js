@@ -92,7 +92,7 @@ async function boot(store, search) {
     const WATER = `[['sd_culvert_north', 'sd_culvert_west', 'sd_culvert_drain'].map(undergroundWaterLevel).join(), sewerDungeonDrained()]`;
     check('as found: every water HIGH (nothing walks in it), the pool full; no water control: no station of that kind, none in The Underground, none on a switch or valve; the switches and valves still there as scenery', () => {
         const r = G.J(`({ lv: ['sd_culvert_north', 'sd_culvert_west', 'sd_culvert_drain'].map(undergroundWaterLevel), walk: __walk('sd_west_channel_water'), drained: sewerDungeonDrained(), kind: typeof STATION_KINDS.water_control, gen: SEWER_DUNGEON_MAP.stations.length,
-            st: _fp.stations.filter(s => s.room.slice(0, 3) === 'sd_' || /valve|switch|drain/.test(s.prop)).map(s => s.id), props: ['sd_valve_north', 'sd_valve_west', 'sd_valve_pool', 'sd_valve_drain'].filter(id => FACILITY_MAP.props.some(o => o.id === id)).length,
+            st: _fp.stations.filter(s => (s.room.slice(0, 3) === 'sd_' && s.kind !== 'blackjack') || /valve|switch|drain/.test(s.prop)).map(s => s.id), props: ['sd_valve_north', 'sd_valve_west', 'sd_valve_pool', 'sd_valve_drain'].filter(id => FACILITY_MAP.props.some(o => o.id === id)).length,
             gone: ['undergroundControlVerb', 'undergroundControlCan', 'undergroundControlUse', 'undergroundCharges'].filter(n => typeof globalThis[n] === 'function'), ug: typeof UNDERGROUND })`);
         same(r.lv.join(), 'high,high,high', 'the levels'); same(r.walk, false, 'the West Channel walked at HIGH'); same(r.drained, false, 'the pool');
         same(r.kind, 'undefined', 'a water_control kind'); same(r.gen, 0, 'stations in the made map'); same(r.st.join(), '', 'a station in The Underground or on a valve'); same(r.props, 4, 'the switches and valves (scenery)');
@@ -121,13 +121,26 @@ async function boot(store, search) {
         same(r.rails, 2, 'a rail on each water side'); same(r.ways, 'sd_west_walk_n2,sd_west_walk_s2', 'its ways off'); same(r.lv, 'high,high,high', 'the water');
         same(JSON.stringify(r.reach), '[true,true,true,true,true]', 'reached from the West Entrance'); same(r.bed, false, 'the bed beside it walked at HIGH');
     });
-    check('THE CASINO (the owner, 2026-12-18: the Northwest Gallery, "Grow the room north", "Room and scenery"): the gallery named The Casino, grown north; JACKPOT behind his counter, a roulette table and five slot machines on its north wall, each drawn from its casino model; reached from the West Entrance up its flight; none of them a station (scenery)', () => {
+    check('THE CASINO (the owner, 2026-12-18: the Northwest Gallery, "Grow the room north", "Room and scenery"): the gallery named The Casino, grown north; JACKPOT behind his counter, a roulette table and five slot machines on its north wall, each drawn from its casino model; reached from the West Entrance up its flight; only JACKPOT\'s counter a station (his blackjack, 2026-12-18), the rest scenery', () => {
         const r = G.J(`(function(){ undergroundPlace(); const room = FACILITY_MAP.rooms.find(x => x.id === 'sd_nw_gallery'), ys = room.polygon.map(q => q[1]), mine = FACILITY_MAP.props.filter(o => o.room === 'sd_nw_gallery' && /^sd_casino_/.test(o.id));
             return { label: room.label, deep: (Math.max(...ys) - Math.min(...ys)) / 20, kinds: mine.map(o => o.kind).sort().join(), fam: [...new Set(mine.map(o => PS_FAMILY[o.kind]))].join(), drawn: mine.every(o => typeof PROP_ATLAS !== 'undefined' && PROP_ATLAS.casino && Object.keys(PROP_ATLAS.casino.cells).some(n => n.split('.')[0] === o.kind)),
-                reach: __reach('sd_nw_gallery'), st: _fp.stations.filter(st => st.room === 'sd_nw_gallery').length }; })()`);
+                reach: __reach('sd_nw_gallery'), st: _fp.stations.filter(st => st.room === 'sd_nw_gallery').map(st => st.prop + ':' + st.kind).join() }; })()`);
         same(r.label, 'The Casino', 'its name'); ok(r.deep >= 8, 'grown north: ' + r.deep + ' tiles deep');
         same(r.kinds, 'casino_counter,jackpot,roulette_table,slot_machine,slot_machine,slot_machine,slot_machine,slot_machine', 'its pieces'); same(r.fam, 'casino', 'their sheet'); same(r.drawn, true, 'each drawn from its model');
-        same(r.reach, true, 'reached from the West Entrance'); same(r.st, 0, 'a station in it');
+        same(r.reach, true, 'reached from the West Entrance'); same(r.st, 'sd_casino_counter:blackjack', 'the stations in it');
+    });
+    check('JACKPOT\'S BLACKJACK (the owner, 2026-12-18: "JACKPOT deals it", "Conduit-style deck", "Win credits, bet shards", "21 plus elements"): his counter opens the table; the deck is 1 to 11 in the six element suits; he hits to 17; a bust loses the bet, a win gives the shards back and pays credits, two-card 21 half as much again, one suit double, a tie the shards back; no bet without the shards; the credits saved', () => {
+        const r = G.J(`(function(){ const o = {}; const d = bjDeck(); o.deck = [d.length, Math.min(...d.map(c => c.n)), Math.max(...d.map(c => c.n)), [...new Set(d.map(c => c.s))].sort().join()];
+            const C = (n, s) => ({ n, s: s || 'fire' }), S = (y, h, b) => { const e = bjSettle(y, h, b); return [e.result, e.shards, e.credits].join(':'); };
+            o.settle = [S([C(10), C(5), C(9)], [C(10), C(7)], 10), S([C(10, 'ice'), C(9)], [C(10), C(7)], 10), S([C(10, 'ice'), C(11)], [C(10), C(7)], 10), S([C(10), C(9)], [C(10, 'ice'), C(7)], 10), S([C(10, 'ice'), C(8)], [C(10), C(8)], 10), S([C(10, 'ice'), C(6)], [C(10), C(8)], 10), S([C(10, 'ice'), C(6)], [C(10), C(8), C(9)], 10)];
+            shardCount = 5; o.poor = bjDeal(10).ok; shardCount = 100; casinoCredits = 0; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+            o.deal = bjDeal(25, rnd).ok; o.after = shardCount; bjStand(); const s = bjState(); o.dealer = bjValue(s.him) >= 17; o.end = s.over; o.paid = shardCount === 75 + s.end.shards && casinoCredits === s.end.credits;
+            casinoCredits = 42; o.saved = facilitySaveCollect().casino.credits; casinoApply({ credits: 'x' }); o.bad = casinoCredits; casinoApply({ credits: 9 }); o.load = casinoCredits;
+            const st = _fp.stations.find(x => x.id === 'st_casino_blackjack'); o.kind = STATION_KINDS.blackjack.verb; o.open = !!(st && STATION_KINDS.blackjack.use(st).ok) && bjOpen; bjClose(); o.shut = bjOpen; return o; })()`);
+        same(JSON.stringify(r.deck), JSON.stringify([66, 1, 11, 'core,electric,fire,flux,ice,toxic']), 'the deck');
+        same(r.settle.join(' '), 'lose:0:0 win:10:10 win:10:15 win:10:20 push:10:0 lose:0:0 win:10:10', 'bust, win, blackjack, one suit, tie, lose, he busts');
+        same(r.poor, false, 'a bet without the shards'); same(r.deal, true, 'a bet'); same(r.after, 75, 'the bet taken'); same(r.dealer && r.end && r.paid, true, 'he hits to 17, the hand settled and paid');
+        same([r.saved, r.bad, r.load].join(), '42,0,9', 'the credits saved, a bad save read as none'); same(r.kind, 'PLAY BLACKJACK', 'its verb'); same(r.open, true, 'the counter opens the table'); same(r.shut, false, 'closed');
     });
     check('  …and the central channel\'s culvert shut (LOW, its bed floor); the pool drained (its bed floor), not twice', () => {
         const r = G.J(`(function(){ const o = { north: [sewerDungeonCulvertToggle('sd_culvert_north'), undergroundWaterLevel('sd_culvert_north'), __walk('sd_central_channel_water')] };

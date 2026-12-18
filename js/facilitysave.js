@@ -90,6 +90,7 @@ function facilitySaveCollect() {
         sidequest: typeof sqSnapshot === "function" ? sqSnapshot() : null,                        // Side Quest: that he appeared, the talk, the promise (js/sidequest.js)
         weapon: typeof weaponSnapshot === "function" ? weaponSnapshot() : null,
         pult: typeof playerUltimate === "number" && playerUltimate > 0 ? Math.floor(playerUltimate * 10) / 10 : undefined,   // your ULTIMATE bar (js/helpers.js; the owner, 2026-11-14: "Refreshing the game resets my followers' ultimates": it emptied too, build 2026-11-14t)
+        casino: typeof casinoSnapshot === "function" ? casinoSnapshot() : undefined,   // THE CASINO: the credits won at its tables (js/casino.js; a game saved before has none)
         shards: shardCount, kills: lifetimeKills,   // the crystals, and how many kills
         crystal: crystal.health, at: (function () { const b = typeof battleStageSaveAt === "function" ? battleStageSaveAt() : null, x = b ? b[0] : player.x, y = b ? b[1] : player.y; return [Math.round(x * 100) / 100, Math.round(y * 100) / 100]; })(),   // (on THE BATTLE STAGE: where you stood, js/battlestage.js)
         moved: typeof fluxSnapshot === "function" ? fluxSnapshot() : undefined,         // the objects a flux technician's FLUX MOVE has moved: each one's place and turn (js/fluxmove.js)
@@ -166,6 +167,7 @@ function facilitySaveApply(d) {
     if (typeof equipSaveApply === "function") equipSaveApply(d.cards);   // the hand and the player's slots (a game saved before the cards has none: the hand is empty; the followers' own cards came back with them)
     if (typeof serumApply === "function") serumApply(d.serum);
     if (Number.isFinite(d.pult) && typeof playerUltimate !== "undefined") { playerUltimate = Math.max(0, Math.min(typeof PLAYER_ULT_MAX === "number" ? PLAYER_ULT_MAX : 100, d.pult)); if (typeof _lastUltInt !== "undefined") _lastUltInt = -1; }   // your ULTIMATE bar as it was (a game saved before has none: empty, as before)
+    if (typeof casinoApply === "function") casinoApply(d.casino);   // the casino's credits (none in a game saved before them)
     if (Number.isFinite(d.shards)) shardCount = Math.max(0, d.shards | 0); if (Number.isFinite(d.kills)) lifetimeKills = Math.max(0, d.kills | 0);
     if (typeof itemRetiredSweep === "function") itemRetiredSweep();   // a retired item in the save sold off, after the shards are back (js/inventory.js)
     if (typeof deckCutRefund === "function") deckCutRefund();   // the tactic cards cut (2026-12-06) that the save still held, paid back at their sale value, after the shards are back (js/decks.js)
