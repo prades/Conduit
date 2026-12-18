@@ -19244,7 +19244,7 @@ function _cdOwnedCards() { return Object.values(equipCards()).filter(c => equipO
 function _cdPackKinds(pack) { return pack.kinds.map(k => k === "subclass" ? "SPECIES" : k === "class" ? "CLASS" : k.toUpperCase()).join(" AND ") + " CARDS" + (pack.tactics ? " OR TACTIC CARDS FOR YOUR DECKS" : ""); }
 function _cdPackGuarantee(pack) { return "ONE " + equipRarityLabel({ rarity: pack.guaranteed.rarity }) + (pack.guaranteed.orHigher ? " OR BETTER" : ""); }
 function _cdPackCards(pack) { return pack.size + (pack.energy || 0); }
-function _cdPackSub(pack) { return "◆" + pack.price + " · " + (pack.energy ? pack.energy + " ENERGY CARDS AND " : "") + pack.size + " " + _cdPackKinds(pack) + ", ALWAYS " + _cdPackGuarantee(pack) + " · THEY ARE FOUND FOR THIS RUN · ◆" + EQUIP.unlockCost + " KEEPS ONE FOR GOOD · A BOX: " + EQUIP_MARKET.box.packs + " PACKS FOR ◆" + shopBoxPrice(pack); }
+function _cdPackSub(pack) { return "◆" + pack.price + " · " + (pack.energy ? pack.energy + " ENERGY CARDS AND " : "") + pack.size + " " + _cdPackKinds(pack) + ", ALWAYS " + _cdPackGuarantee(pack) + (_cdForGood() ? " · YOURS FOR GOOD · A BOX: " : " · THEY ARE FOUND FOR THIS RUN · ◆" + EQUIP.unlockCost + " KEEPS ONE FOR GOOD · A BOX: ") + EQUIP_MARKET.box.packs + " PACKS FOR ◆" + shopBoxPrice(pack); }
 function _cdArmed(key) { return !!_cdArm && _cdArm.id === key && _cdNow() < _cdArm.until; }
 function _cdTwoTaps(key, fn) { return () => { if (_cdArmed(key)) {
     _cdArm = null;
@@ -19253,6 +19253,8 @@ function _cdTwoTaps(key, fn) { return () => { if (_cdArmed(key)) {
 else
     _cdArm = { id: key, until: _cdNow() + CARDS_ARM_MS }; }; }
 function _cdRv(L, box) { return { pack: L.pack, ids: L.ids.slice(), fresh: L.fresh.slice(), energy: (L.energy || []).slice(), dupes: (L.dupes || []).slice(), box: box || null }; }
+function _cdForGood() { return typeof equipAllForGood === "function" && equipAllForGood(); }
+function _cdNewTag() { return _cdForGood() ? "NEW · YOURS FOR GOOD" : "NEW · FOUND FOR THIS RUN"; }
 function _cdDupTag(c) { return "DUPLICATE · +◆" + equipSellPrice(c) + " SHARDS (YOU HAVE IT)"; }
 function _cdPackBox(pack) {
     pack = pack || EQUIP_PACK;
@@ -19282,7 +19284,7 @@ function _cdPackBox(pack) {
                 row.appendChild(s);
                 return;
             }
-            s.appendChild(_cdEl("div", "cd-worn", equipPackLast.fresh.indexOf(c.id) >= 0 ? "NEW · FOUND FOR THIS RUN" : _cdDupTag(c)));
+            s.appendChild(_cdEl("div", "cd-worn", equipPackLast.fresh.indexOf(c.id) >= 0 ? _cdNewTag() : _cdDupTag(c)));
             s.appendChild(_cdEquipNowBtn(c));
             row.appendChild(s);
         });
@@ -19496,7 +19498,7 @@ function _cdShopAct(key, mode, big) {
         return b;
     }
     const v = shopValue(key), why = shopBuyWhyNot(key), k = "buy:" + key, armed = _cdArmed(k);
-    const b = _cdBtn(armed ? "TAP AGAIN TO BUY" : "BUY ◆" + v, why || (armed ? "◆" + v + " OF YOUR SHARDS" : eq ? (equipOwns(key) ? "FOUND FOR THIS RUN" : "KEPT FOR GOOD, EVERY RUN") : kd === "energy" ? "ONE MORE FOR YOUR STOCK" : "ONE MORE FOR YOUR DECKS"), "#ffe733", _cdTwoTaps(k, () => shopBuy(key)), !!why);
+    const b = _cdBtn(armed ? "TAP AGAIN TO BUY" : "BUY ◆" + v, why || (armed ? "◆" + v + " OF YOUR SHARDS" : eq ? (_cdForGood() ? "YOURS FOR GOOD" : equipOwns(key) ? "FOUND FOR THIS RUN" : "KEPT FOR GOOD, EVERY RUN") : kd === "energy" ? "ONE MORE FOR YOUR STOCK" : "ONE MORE FOR YOUR DECKS"), "#ffe733", _cdTwoTaps(k, () => shopBuy(key)), !!why);
     b.classList.add(big ? "cd-bigbtn" : "cd-price");
     if (armed)
         b.classList.add("armed");
@@ -19947,7 +19949,7 @@ function _cdRevealBox(rv) {
             return;
         }
         if (c.kind !== "energy")
-            slot.appendChild(_cdEl("div", "cd-worn cr-tag" + (fresh ? " new" : ""), fresh ? "NEW · FOUND FOR THIS RUN" : _cdDupTag(c)));
+            slot.appendChild(_cdEl("div", "cd-worn cr-tag" + (fresh ? " new" : ""), fresh ? _cdNewTag() : _cdDupTag(c)));
         if (_cdEnergyNoSlots(c)) {
             slot.appendChild(_cdEl("div", "cd-worn cr-tag new", "ENERGY CARD · YOU HOLD " + energyCount(c.el)));
             slot.appendChild(_cdEl("div", "cd-worn cr-tag", "IN YOUR HAND IN A BATTLE · OR GIVEN UP TO EVOLVE A FOLLOWER"));
@@ -20043,11 +20045,11 @@ function cardsRender(force) {
     const head = _cdEl("div", "cd-head"), tb = _cdEl("div", "cd-titlebox");
     tb.appendChild(_cdEl("div", "cd-title", _cdOpts.shop ? "THE CARD SHOP" : "CARDS"));
     tb.appendChild(_cdEl("div", "cd-summary", _cdOpts.shop ? "THE STOCKER'S COUNTER · BUY AND SELL"
-        : "HAND " + equipHand.length + (equipDev === "all" ? "" : " / " + EQUIP.startPick) + " · " + owned + " OF " + all.length + " UNLOCKED" + (equipFound.length ? " · " + equipFound.length + " FOUND" : "") + (equipDev ? " · TEST CARDS (?cards)" : "")));
+        : (_cdForGood() ? owned + " OF " + all.length + " CARDS YOURS" : "HAND " + equipHand.length + (equipDev === "all" ? "" : " / " + EQUIP.startPick) + " · " + owned + " OF " + all.length + " UNLOCKED") + (equipFound.length ? " · " + equipFound.length + " FOUND" : "") + (equipDev ? " · TEST CARDS (?cards)" : "")));
     head.appendChild(tb);
     const sb = _cdEl("div", "cd-shards");
     sb.appendChild(_cdEl("div", "cd-sh-n", "◆ " + (typeof shardCount === "number" ? shardCount : 0)));
-    sb.appendChild(_cdEl("div", "cd-sh-c", _cdOpts.shop ? "YOUR SHARDS · EVERYTHING HERE IS PAID IN SHARDS" : "YOUR SHARDS · A CARD COSTS ◆" + EQUIP.unlockCost));
+    sb.appendChild(_cdEl("div", "cd-sh-c", _cdOpts.shop ? "YOUR SHARDS · EVERYTHING HERE IS PAID IN SHARDS" : _cdForGood() ? "YOUR SHARDS" : "YOUR SHARDS · A CARD COSTS ◆" + EQUIP.unlockCost));
     head.appendChild(sb);
     const x = _cdEl("button", "cd-close", start ? "START THE RUN ▸" : "✕ CLOSE");
     _cdClick(x, cardsClose);
@@ -20076,8 +20078,8 @@ function cardsRender(force) {
         if (start)
             body.appendChild(_cdEl("div", "cd-banner", "A NEW RUN · CHOOSE UP TO " + EQUIP.startPick + " CARDS TO TAKE WITH YOU, THEN START"));
         const view = _cdView === "owned" && mine.length ? "owned" : "all";
-        sec("THE COLLECTION", view === "owned" ? "YOUR CARDS: KEPT FOR GOOD, AND FOUND THIS RUN (★) · LIT GOLD: TAKEN INTO THE RUN · SLIDE THROUGH THEM: THE ONE IN THE MIDDLE IS SHOWN · ALL SHOWS EVERY CARD IN THE GAME"
-            : "EVERY CARD IN THE GAME · UNLOCK ONE FOR GOOD FROM HERE · LIT GOLD: TAKEN INTO THE RUN · SLIDE THROUGH THEM: THE ONE IN THE MIDDLE IS SHOWN");
+        sec("THE COLLECTION", view === "owned" ? (_cdForGood() ? "YOUR CARDS, YOURS FOR GOOD" : "YOUR CARDS: KEPT FOR GOOD, AND FOUND THIS RUN (★) · LIT GOLD: TAKEN INTO THE RUN") + " · SLIDE THROUGH THEM: THE ONE IN THE MIDDLE IS SHOWN · ALL SHOWS EVERY CARD IN THE GAME"
+            : (_cdForGood() ? "EVERY CARD IN THE GAME · THEY COME FROM PACKS AND THE CARD SHOP" : "EVERY CARD IN THE GAME · UNLOCK ONE FOR GOOD FROM HERE · LIT GOLD: TAKEN INTO THE RUN") + " · SLIDE THROUGH THEM: THE ONE IN THE MIDDLE IS SHOWN");
         if (all.length)
             body.appendChild(_cdDeckBox(view === "owned" ? mine : all, view, mine.length, all.length));
         if (cardShopHere() && !start) {
