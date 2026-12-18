@@ -40931,7 +40931,7 @@ const FACILITY_MAP = {
         { id: "floodlight_3", room: "arena", shape: "rect", rect: [910, 1147.79, 930, 1167.79], status: "placed", kind: "floodlight", mast: true },
         { id: "floodlight_4", room: "arena", shape: "rect", rect: [530, 1147.79, 550, 1167.79], status: "placed", kind: "floodlight", mast: true },
         { id: "barrier_1", room: "arena", shape: "rect", rect: [590, 939.95, 630, 959.95], status: "placed", kind: "barrier", flux: { range: 2, turn: true } },
-        { id: "barrier_2", room: "arena", shape: "rect", rect: [670, 1009.23, 710, 1029.23], status: "placed", kind: "barrier", flux: { range: 2, turn: true } },
+        { id: "barrier_2", room: "arena", shape: "rect", rect: [680, 1026.55, 720, 1046.55], status: "placed", kind: "barrier", flux: { range: 2, turn: true } },
         { id: "barrel_5", room: "arena", shape: "rect", rect: [500, 1026.55, 520, 1046.55], status: "placed", kind: "barrel", flux: { range: 2 } },
         { id: "barrel_6", room: "arena", shape: "rect", rect: [520, 1026.55, 540, 1046.55], status: "placed", kind: "barrel", flux: { range: 2 } },
         { id: "barrel_7", room: "arena", shape: "rect", rect: [510, 1043.87, 530, 1063.87], status: "placed", kind: "barrel", flux: { range: 2 } },
