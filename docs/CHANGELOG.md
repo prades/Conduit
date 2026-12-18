@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-13
 
-### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over `2026-11-17ku`) · THE ARENA A REAL ARENA: A SUNKEN BOWL OF ROCK AND DIRT; THE TRUCK AND THE TANKS GONE; THE HEADQUARTERS DROPPED
+### Build `2026-11-17kv` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17ku`) · THE ARENA A REAL ARENA: A SUNKEN BOWL OF ROCK AND DIRT; THE TRUCK AND THE TANKS GONE; THE HEADQUARTERS DROPPED
 - **The ask** (the owner, 2026-12-13, question boxes): the headquarters restyle "Forget it", "Drop it all", "Yes, no plaza" (`CORPORATE-HQ.md` marked **Superseded**, kept as history with `design/hq/`); "let's make the arena an actual arena [...] a lowered sunken in bowl area with stadium lamps around it, no truck keep it the way it is and remove the tanks of liquid too"; "Rock and dirt"; "Battles happen there". (A card from another card game was named as inspiration: used only loosely, nothing of its art, layout or names.)
 - **The bowl** (`FACILITY.md`, "The arena's bowl"): the arena's middle a flat floor of packed earth sunk 1.8 tiles under its rim, two rock terraces round it (a ramp of its own, `r_arena_bowl`, `shape: "bowl"`, and a level `-3`; `js/facility.js` `facilityHeightAt`); the rim the arena's own level, so its doorways, the steps, the spur and the launcher are as they were. Walked into from every side; movement stays flat.
 - **Stadium lamps and boulders**: the arena's eight floodlights stand on the rim as tall lit light masts turned to the bowl (in 3D; `mast`), nine boulders round the rim (solid cover); their models `design/props/models/_arena.js` (`PROPS.arenakit`). In 2D, the fallback, a floodlight and a block of rock.
