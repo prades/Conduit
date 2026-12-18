@@ -2,6 +2,11 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-18
+
+### No build · branch `claude/element-chart` (over main's `2026-11-17kn`) · THE CLAY STYLE: A DESIGN SHEET
+- `CLAY-STYLE.md`, new: the owner's brief (Play-Doh clay, CRT features, glass and water) and interview of 2026-12-18. Every follower to be Play-Doh-like clay with real-looking accessories (glass, plastic crystals, water); the player is the first sheet: the cube in beige clay, a real glass CRT screen, today's two green dashes, quiet and curious. A design sheet only: nothing in the game changes. The hex codes, scale, polycounts and export rules are the agent's, proposed.
+
 ## 2026-12-13
 
 ### Build `2026-11-17kn` · branch `claude/element-chart` (over main's `2026-11-17kl`) · THE GROUND LINE, STAGE 5, ON MAIN: BRAK AND THE GROUND EGG

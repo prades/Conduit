@@ -1,0 +1,137 @@
+# The clay style and the player character (design sheet)
+
+- **Status:** **Designed in part, nothing built.** A design sheet only: the game's cube and its followers keep their look until the owner says otherwise (the owner, 2026-12-18: "Player: design sheet only").
+- **Branch/build:** written on `claude/element-chart` after build `2026-11-17kn`. No code changed.
+- **Source:** the owner's brief, pasted 2026-12-18 ("Claude Character Design Prompt": Play-Doh clay, CRT screen robot features, water-and-glass crystal accessories, a five-part production spec), and the interview the same day (§0).
+- **What is the owner's and what is the agent's.** Every line marked **(owner)** is an answer of the owner's. Every number, colour, polycount, map size, name and file rule marked **(proposed)** is the agent's, written to make the sheet usable by a modeller, and stands until the owner changes it.
+
+## 0. The owner's answers (2026-12-18)
+
+| Asked | The owner |
+|---|---|
+| Who the style is for | "Clay+CRT: Conduit's robots", then "It's the player character" |
+| Where the sheet lives | "Clay+CRT: both" (this file, and a shareable page) |
+| The player's body | "Player: the cube, in clay": the same floating cube, its screen and its four hanging cables, in soft rounded clay |
+| The player's clay | "Player: beige all over" |
+| Where glass and water go | "The idea is to have all the followers have this Play-Doh style and it's going to incorporate other accessories that could be seen as realistic, such as glass and plastic crystals and water" |
+| Into the game? | "Player: design sheet only" |
+| The sheet's layout | "Style rules, then the player" |
+| The player's real accessory | "Player: glass screen" (not the water cables, a crystal on top or plastic buttons) |
+| The player's faces | "Player: today's two green dashes" (not happy/alert/sleep, not hurt/battle) |
+| The player's personality | "Player: quiet and curious" |
+
+## 1. The style rules (every follower and the player)
+
+**The rule (owner):** every follower and the player are made of Play-Doh-like clay, with accessories that look real: glass, plastic crystals and water. The clay is soft and hand-made; the accessories are hard, clean and physically lit, and the contrast between them is the look.
+
+### 1.1 Clay (the body)
+- Soft, rounded forms; no sharp edges anywhere on clay. Every edge is rounded at least 8% of the part's smallest side **(proposed)**.
+- Faint hand-made marks: thumb dents, a seam where two pieces were pressed together, a little unevenness. Subtle, never dirty **(proposed)**.
+- Matte, slightly waxy: roughness 0.55 to 0.75 (owner's brief), a soft light through thin parts (subsurface scattering) **(proposed: SSS radius about 2 mm in the clay's own colour, weight 0.15)**.
+- A follower's clay colour comes from its own design, decided in its interview (AGENTS.md: "A new creature starts with a deep interview").
+
+### 1.2 The real accessories
+| Material | Look | Physical values |
+|---|---|---|
+| Glass (owner) | Clear, thin, sharp reflections, light bending through it | IOR about 1.5 (owner's brief); roughness 0.0 to 0.05 **(proposed)** |
+| Plastic crystal (owner) | Like cut acrylic: clear or tinted, slightly softer highlights than glass, faint cloudiness inside | IOR about 1.49; roughness 0.05 to 0.15 **(proposed)** |
+| Water (owner) | Inside glass or plastic only, moving gently, catching light (caustics) | IOR about 1.33 (owner's brief); a thin meniscus where it meets the glass **(proposed)** |
+
+- **Which accessory each follower wears is decided in its own interview** (open: §7). None are assigned here.
+- Accessories never deform: when the clay squashes and stretches, they ride along rigidly (§5.2).
+
+### 1.3 CRT parts (where a design has a screen)
+From the owner's brief: curved glass, scanlines, phosphor glow, a beige bezel, chunky buttons. On the player, only the screen is approved (§3); buttons are not (owner: "Player: glass screen" alone).
+
+## 2. The player: concept brief
+
+| | |
+|---|---|
+| **Name** | The player; "the cube" in the game's documents. No new name was asked or given. |
+| **Role** | The player character: it leads the squad and is what you move. |
+| **Personality (owner)** | Quiet and curious. It says nothing. It peeks, looks around and tilts; its face does the talking. |
+| **Silhouette hook** | A floating box with a raked screen in front and four cables hanging underneath, never touching the floor. The same outline the game's cube has today (`design/evolutions/forms29.js` No. 814). |
+| **What changes from today's cube** | Black armour becomes beige clay (owner); the screen becomes real curved glass (owner). Kept: the floating, the screen's place and rake, the two green dash eyes, the four cables, the vent on its right side. |
+
+### 2.1 Palette (hex values proposed; the colours named by the owner)
+| Material | Part | Hex |
+|---|---|---|
+| Clay, beige (owner) | Body | `#D8C7A1` **(proposed)** |
+| Clay, beige, light | Bezel round the screen, top plate | `#E8DCBC` **(proposed)** |
+| Clay, beige, dark | Cables, cable sockets, vent grille | `#B49F78` **(proposed)** |
+| CRT screen, off | Behind the glass | `#0B1410` **(proposed)** |
+| CRT phosphor (owner: today's green) | The two dash eyes | `#00FF88` (the game's cube today: `0x00ff88`) |
+| Glass (owner) | The screen's curved front | clear, tint `#E9F6F2` at 5% **(proposed)** |
+| Vent smoke | The puff from its right side | `#EDE8DC` at 60% **(proposed)** |
+
+### 2.2 The CRT face states
+| State | Status | Look |
+|---|---|---|
+| **Calm (idle)** | **Approved (owner)** | Two green horizontal dashes, side by side, slightly below the middle, as the game's cube has them. Phosphor glow, light scanlines. |
+| Happy | **Open** (§7) | The owner's brief asks for it; the owner did not pick one in the interview. |
+| Alert / glitch | **Open** (§7) | Same. (The game already has an angry cube, red dashes slanted, No. 815; not adopted here.) |
+| Sleep | **Open** (§7) | Same. |
+
+The brief asks for four or more states. Only one is approved, so this sheet is short of the brief until the owner picks the rest.
+
+## 3. Orthographics and proportions
+
+- **Head-to-body ratio:** does not apply. The player is one block with no head (owner: "the cube"). The matching measure is the screen on the front face: **78% of the width, 68% of the height**, raked back, as the game's model has it.
+- **Size (the game's model, `forms29.js` `_playerHD`):** 1.5 wide × 1.22 tall × 1.3 deep in game units. It floats with its centre 1.75 above the floor; the cables hang 0.5 below it and never touch the floor.
+- **Metric (proposed):** 1 game unit = 0.4 m. That makes the cube 60 × 49 × 52 cm and its top 0.95 m off the ground.
+- **Turnarounds to draw (proposed):** front, three-quarter front, side (from its right, the vent side), back, top. Neutral pose: floating, level, cables hanging straight.
+- **Attachments:**
+  - Screen glass: a separate rigid part, seated in the bezel.
+  - Cables: four sockets under the body, at ±22% of the width and ±20% of the depth.
+  - Vent: on the right flank, a little forward of the middle.
+  - Accessories never sink into the clay. They sit in a clay socket or lip **(proposed)**.
+
+## 4. Materials and shaders
+
+| Part | Production shader (proposed) | In the game today (three.js r128, iPad) (proposed) |
+|---|---|---|
+| Clay body | Base `#D8C7A1`, roughness 0.65, SSS weight 0.15 (2 mm), a fingerprint/dent normal at 10% strength, no metalness | `MeshStandardMaterial`, roughness 0.65, the dent normal map; no SSS (a slight warm rim light in its place) |
+| Screen glass | IOR 1.5, transmission 1, roughness 0.02, a slight outward bulge (the CRT curve), a thin fresnel reflection of the room | The see-through glass the eggs use (`forms29.js` `_pGlass2`: transparent, low roughness, an environment map). r128's `ior` only sets how strong the reflections are, and its `transmission` does not bend what is behind the glass, so the bend of light is not drawn. |
+| CRT screen (under the glass) | Emissive phosphor `#00FF88` for the eyes, scanlines every 1/240 of the screen height at 15% darkening, a soft bloom, a faint vignette | An emissive texture with the scanlines baked in, on a material that does not take the room's light (as the eyes use today); no real bloom |
+| Cables | Clay (darker beige), roughness 0.7 | The same as the body |
+| Water and plastic (followers) | §1.2 values; caustics by a light-projection pass | Faked: a moving caustic texture where the light falls **(the agent's guess at the cost on an old iPad is untested)** |
+
+## 5. Topology, rigging and deformation
+
+### 5.1 Polycounts (proposed)
+| Version | Triangles |
+|---|---|
+| In the game (iPad) | ≤ 3,000 (the body ≤ 1,800, the screen and glass ≤ 400, the four cables ≤ 800) |
+| Close-ups, cards, the catalog | ≤ 15,000 |
+| Hero render | No cap; subdivided from the close-up mesh |
+
+Clay is quads with even edge flow, so the rounded corners hold under squash. The glass is a separate closed shell with real thickness.
+
+### 5.2 Deformation (proposed, after the owner's brief: clay squashes, glass does not)
+- **Body:** squash and stretch on one scale joint, volume kept (squash 0.9 in height means 1.05 in width and depth). Used for its float and for a "curious" tilt-and-peek (owner: quiet and curious).
+- **Screen glass:** rigid. Parented to the body's un-squashed frame, so it never bends.
+- **Cables:** four chains of four joints each, swaying as the game's do today. No physics in the game.
+
+### 5.3 Skeleton (proposed)
+`root` > `float` > `body` (scale for squash) > `screen` (rigid), `vent`, `cable_[fl|fr|bl|br]_01..04`.
+
+### 5.4 The face rig (proposed)
+The face is a texture, not geometry: an atlas of face states (2 × 2 to start, one cell per state). A UV offset per state picks the cell, and a material value sets the glow. Blinking is the dashes' height scaled to 0.1 for 80 ms. Only the calm cell is approved (§2.2), so the atlas holds one face until the owner picks more.
+
+## 6. Textures and export (proposed)
+
+- **Maps:** base colour, roughness, normal (the clay dents), emissive (the face atlas), and an opacity/transmission mask for the glass. Metalness is not needed (nothing on the player is metal).
+- **Sizes:** in the game, one 1K set for the body and cables and a 512 face atlas. Close-ups use 2K. Hero renders use 4K. No UDIMs: the player is a single small object.
+- **Texel density:** about 512 px per metre at 1K in the game; 1,024 px per metre for close-ups.
+- **Names:** `player_clay_<map>_<size>.png` (for example `player_clay_basecolor_1k.png`), `player_face_atlas_512.png`.
+- **Export:** glTF 2.0 (`.glb`): Y up, metres, scale 1, the skeleton of §5.3, the face cells as a texture transform. FBX only if a tool needs it.
+- **The game's own path:** the game does not load model files. Its models are written in code (`design/evolutions/*.js`) and baked to pictures by `design/evolutions/bake.js`. Bringing this sheet into the game means writing it as a code model, after the owner says so (§0: design sheet only).
+
+## 7. Open questions
+
+1. **The player's other faces:** happy, alert/glitch, sleep (the brief asks for four or more; only calm is approved).
+2. **Which real accessory each follower wears** (glass, plastic crystal, water): one follower at a time, in its own interview.
+3. **Do the followers become clay in the game, and when?** The owner's intent is that they all have this style; the player stays a design sheet for now.
+4. **Chunky CRT buttons** (in the brief) are not on the player; keep them for followers with a screen, or drop them?
+5. **The cube's class gear** (the Gambler's shirt and sunglasses, the spider mech, the lab coat; `forms30.js`): clay too, or real materials like the accessories?
+6. **Every (proposed) value above:** the hex codes, the metric scale, the polycounts, the map sizes.
