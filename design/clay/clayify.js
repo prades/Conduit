@@ -63,7 +63,8 @@ window.__clay = function (job, VIEW, ABSTRACT, TURN) {
   const K = clayKit(T, { N: 1024, M }), touch = K.TOUCH[job.id] || {}, build = () => FORMS2[job.form] ? FORMS2[job.form].build() : FORMS[job.form].build();
   if (job.list) { const B = build(), out = []; let i = 0; B.g.updateMatrixWorld(true); B.g.traverse(o => { if (!(o.isMesh || o.isLine || o.isSprite || o.isPoints)) return; const m = Array.isArray(o.material) ? o.material[0] : o.material, bb = new T.Box3().setFromObject(o), z = bb.getSize(new T.Vector3());
       out.push([i++, o.type, o.geometry.type, m.type, m.color ? '#' + m.color.getHexString() : '', m.transparent ? 'transparent ' + m.opacity : '', m.flatShading ? 'flat' : '', 'size ' + [z.x, z.y, z.z].map(v => v.toFixed(2)).join('x')].filter(Boolean).join(' ')); }); return out.join(String.fromCharCode(10)); }
-  const B = K.form(job.id, build, ABSTRACT, true);   // any follower: one with no touch-ups gets the plain pass
+  const B = K.form(job.id, build, ABSTRACT, true);
+  if (job.t != null && B.update) B.update(job.t, 0);   // --t: a moment of its moves (the cube's cables)   // any follower: one with no touch-ups gets the plain pass
   const S = new T.Scene(); S.background = new T.Color(lin(0xe9e6e1)); S.environment = env;
   const F = new T.Group(); F.add(B.g); F.rotation.y = TURN * Math.PI / 180; S.add(F); F.updateMatrixWorld(true);
   const bump = K.bump;
@@ -99,7 +100,7 @@ window.__clay = function (job, VIEW, ABSTRACT, TURN) {
     const p = await browser.newPage({ viewport: { width: 1200, height: 900 } }); p.on('pageerror', e => console.log('  page error:', e.message));
     await p.goto('file://' + file); await p.waitForFunction(() => window.__clay, null, { timeout: 60000 });
     const ab = opt.abstract != null ? ABSTRACT : null;   // null: the follower's own setting (claypass.js TOUCH), else 0.5
-    const url = await p.evaluate(([j, v, a, t]) => window.__clay(j, v, a, t), [Object.assign({}, job, { list: !!opt.list, noao: !!opt.noao }), view, ab, TURN]);
+    const url = await p.evaluate(([j, v, a, t]) => window.__clay(j, v, a, t), [Object.assign({}, job, { list: !!opt.list, noao: !!opt.noao, t: opt.t != null ? +opt.t : null }), view, ab, TURN]);
     if (opt.list) { console.log(job.id + ' (No. ' + job.form + '), its parts:\n' + url); await p.close(); break; }   // --list: every part of the model, to name in a touch-up
     const out = path.join(OUT, job.id + '-clay' + (view === 'f' ? '-front' : '') + '.jpg'); fs.writeFileSync(out, Buffer.from(url.split(',')[1], 'base64'));
     console.log(job.id, '(No. ' + job.form + ')', '->', path.relative(process.cwd(), out)); await p.close();
