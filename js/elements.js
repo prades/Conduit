@@ -44,6 +44,13 @@ const ELEMENT_PROC_CHANCE = {
     core:     0.30,
     toxic:    0.50    // high but softer effect
 };
+// an element's own roll now (the owner, 2026-12-18: "Yes, drop the elements to 15%"): in a card battle the battles' own chance for a primary's effect (js/cardbattle.js
+// CARD_BATTLE.chances.primary, 15%; the owner, 2026-12-06: "Same basic chance as all"), every element alike; in a fight in real time, ELEMENT_PROC_CHANCE above
+function elementProcChance(id) {
+    const C = typeof CARD_BATTLE !== "undefined" ? CARD_BATTLE.chances : null;
+    if (C && typeof cardBattleActive === "function" && cardBattleActive()) return C.primary;
+    return ELEMENT_PROC_CHANCE[id] || 0;
+}
 
 // ─────────────────────────────────────────────────────────
 //  ELEMENT ATTACK DEFINITIONS
@@ -80,7 +87,7 @@ const ELEMENT_ATTACKS = {
                         applyElementalDamage(a, dmg, actor, "fire", DMG_HIT_MAIN);
                         hits++;
                         // Burn proc
-                        if (Math.random() < ELEMENT_PROC_CHANCE.fire) {
+                        if (Math.random() < elementProcChance("fire")) {
                             a.burning = 120; // frames
                             a.burnDamage = dmg * 0.08;
                         }
@@ -112,7 +119,7 @@ const ELEMENT_ATTACKS = {
                 chainTargets.push(current);
                 const dmg = (actor.stats?.attack||10) * 0.35 * (1 - c*0.2);
                 applyElementalDamage(current, dmg, actor, "electric", DMG_HIT_MAIN);
-                if (Math.random() < ELEMENT_PROC_CHANCE.electric) {
+                if (Math.random() < elementProcChance("electric")) {
                     current.chainArcFlash = 12;
                 }
                 // Find next nearest unchained enemy (squared distance — no sqrt)
@@ -153,7 +160,7 @@ const ELEMENT_ATTACKS = {
                     const dx=a.x-actor.x, dy=a.y-actor.y;
                     if (dx*dx+dy*dy <= 9.0) { // 3.0²=9.0, no sqrt needed
                         applyElementalDamage(a, (actor.stats?.specialAttack||10)*0.7, actor, "electric", DMG_HIT_SPECIAL);
-                        if (Math.random() < ELEMENT_PROC_CHANCE.electric) {
+                        if (Math.random() < elementProcChance("electric")) {
                             a.chainArcFlash = 20;
                         }
                     }
@@ -173,7 +180,7 @@ const ELEMENT_ATTACKS = {
             applyElementalDamage(target, (actor.stats?.attack||10)*0.55, actor, "ice", DMG_HIT_MAIN);
             spawnElementEffect({ type:"impact", x:target.x, y:target.y, color:"#99ddff", radius:0.6, life:20, element:"ice" });
             // Hard freeze proc — blocked by shields
-            if (Math.random() < ELEMENT_PROC_CHANCE.ice && !(target.shielded && target.shieldAmount > 0)) {
+            if (Math.random() < elementProcChance("ice") && !(target.shielded && target.shieldAmount > 0)) {
                 // one of your followers (a robot's ice form's hit, docs/FACILITY-CIRCUIT.md R3) is not frozen but SLOWED (the owner, 2026-12-04: "freezing is now called slowed, and it makes you have
                 // one less action point for one turn"; in a card battle it loses its next turn, js/cardbattle.js _cbHeldWord), the primary attacks' slow (js/combat.js PRIMARY_STATUS_FX.slow)
                 // an enemy in a card battle is slowed too, not frozen (build 2026-11-17gw; FACILITY-CIRCUIT.md §5.11 item 8): it loses its next turn (js/cardbattle.js _cbNextFoe)
@@ -206,7 +213,7 @@ const ELEMENT_ATTACKS = {
         physical(actor, target) {
             if (!target) return { hit: false };
             // Disorient always lands even through shields
-            if (Math.random() < ELEMENT_PROC_CHANCE.flux) target.disoriented = 120;
+            if (Math.random() < elementProcChance("flux")) target.disoriented = 120;
             applyElementalDamage(target, (actor.stats?.attack||10)*0.6, actor, "flux", DMG_HIT_MAIN);
             spawnElementEffect({ type:"impact", x:target.x, y:target.y, color:"#9933ff", radius:0.8, life:25, element:"flux" });
             // Flux aura visual — opaque element-color aura around follower
@@ -230,7 +237,7 @@ const ELEMENT_ATTACKS = {
                             a.kbVY = (dy/dist) * 0.12;
                         }
                         // Pull and disorient pierce shields
-                        if (Math.random() < ELEMENT_PROC_CHANCE.flux) a.disoriented = 90;
+                        if (Math.random() < elementProcChance("flux")) a.disoriented = 90;
                         applyElementalDamage(a, (actor.stats?.specialAttack||10)*0.5, actor, "flux", DMG_HIT_SPECIAL);
                     }
                 }
@@ -251,7 +258,7 @@ const ELEMENT_ATTACKS = {
             // Core pulse visual — pulsating rings emanate from follower
             actor.corePulse = 55;
             // Knockback proc — velocity-based so the push animates over ~10 frames
-            if (Math.random() < ELEMENT_PROC_CHANCE.core) {
+            if (Math.random() < elementProcChance("core")) {
                 const dx=target.x-actor.x, dy=target.y-actor.y;
                 const dist=Math.sqrt(dx*dx+dy*dy)||1;
                 if (!(typeof cardBattlePush === "function" && cardBattlePush(target, dx, dy, 0.22 / KNOCK_PER_TILE))) {   // (a fighter of a card battle: on its squares, js/cardbattle.js)
@@ -276,7 +283,7 @@ const ELEMENT_ATTACKS = {
             applyElementalDamage(target, (actor.stats?.attack||10)*0.4, actor, "toxic", DMG_HIT_MAIN);
             spawnElementEffect({ type:"smoke", x:actor.x, y:actor.y, color:"#66ff66", radius:0.8, life:45, element:"toxic" });
             // Defense shred proc
-            if (Math.random() < ELEMENT_PROC_CHANCE.toxic) {
+            if (Math.random() < elementProcChance("toxic")) {
                 target.defenseShredded = 120;
                 target.defenseShredFactor = 0.5;
             }

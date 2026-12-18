@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-18
 
+### Build `2026-11-17le` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17lb`) · THE ELEMENTS' OWN ROLLS AT 15% IN A CARD BATTLE
+- **The ask** (the owner, 2026-12-18): "Yes, drop the elements to 15%" (the question from `lb`: the elements' own rolls still landed at their real-time odds in the card battles, on top of "Primary 15%").
+- **What it does:** in a card battle, an element's own effect on a hit (fire's burn, electric's stun, ice's freeze, flux's disorient, Core's BASH! knockback, toxic's defense shred) lands 15% of the time, every element alike (before: 30%, 40%, 8%, 15%, 30%, 50%), on its primary and its special, for your followers and the robots' forms. It follows `CARD_BATTLE.chances.primary` if that changes. Out of a battle, each keeps its own.
+- **The infodex:** each element's PROC row reads e.g. "15% burn (30% in real time)".
+- **The robots:** they use the same attacks, so they roll at 15% too; nothing more to match.
+- `js/elements.js` (`elementProcChance`, the eight rolls through it), `js/infodex.js`; `tests/cardbattle.js` ("THE ELEMENTS AT 15%"). **Not playtested.**
+
 ### Build `2026-11-17lb` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17la`) · THE "SKIPPED ORDER" EXPLAINED: A KNOCKBACK, NOT A HANG; ITS LINE SAYS SO
 - **The ask** (the owner, 2026-12-18, of the bug reported with `la`): "Fix it".
 - **What it was** (traced in `tests/cardbattle.js` "THE NEXT ONE AND RESET", which failed about half the time): not a hanging turn, as `la`'s entry said. The first follower's basic hit, the JELLY RAM's (a Core form), sometimes knocked the enemy a hex away: the Core element's own **BASH!** knockback, a 30% roll on a Core basic hit (`js/elements.js` `ELEMENT_PROC_CHANCE`). The next follower, QUILLSTONE, ordered in reach, was then out of reach, and its order was lost with its energy back, **by the rule** (`CARD-BATTLES.md` §2.15; an attack ordered in reach whose target is no longer in reach finds another in reach, else is lost). The turn did not hang: the last order played and the round went on.

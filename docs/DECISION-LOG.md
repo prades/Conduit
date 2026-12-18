@@ -12,6 +12,12 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: The elements' own rolls at the card battles' 15% (2026-12-18, build `2026-11-17le`, branch `claude/zen-cerf-3m8mq5`)
+- **The owner:** asked whether the elements' own extra effects in card battles (fire 30%, electric 40%, ice 8%, flux 15%, Core's knockback 30%, toxic 50%) should drop to the "Primary 15%" rule of 2026-12-06: "Yes, drop the elements to 15%".
+- **Decision:** in a card battle every element's own roll on a hit is the battles' primary chance, 15%, for every element, on its primary and its special, for your followers and the robots' forms. Fights in real time keep each element's own.
+- **Docs/code:** `INSTINCT-BATTLES.md` §9.23 item 10; `js/elements.js` `elementProcChance`; `js/infodex.js`; `tests/cardbattle.js` "THE ELEMENTS AT 15%".
+- **Status:** Implemented and verified (named test); not playtested.
+
 ## DECISION: A card over a follower lights its plate and hex; tap, or press and drag, a follower on the map to move it; a long press shows where it can walk (2026-12-18, build `2026-11-17la`, branch `claude/zen-cerf-3m8mq5`)
 - **The owner:** "So the battle phase, whenever you're applying the cards, like modify and everything, or the energy cards to the followers, I want to make it to where you move the card over to the creature tile or the creature roster menu tab, and that creature tab or tile lights up, indicating that it's will be applied to it. And also make it to where you can click on the creature to move it. Or long press on it to see its moves on the map." Asked in a question box: "Plate and hex together", "Light up red", "Both ways", "Where it can walk".
 - **Decision:** a card held over one of your followers (its plate, its chip or its body on the floor) lights that follower's plate and hex together, gold when it can take the card, red (with the reason) when it cannot. A tap on your follower picks it and lights where it can walk; a tap on a lit hex is its MOVE. A press dragged from it is its plate's drag. A long press lights where it can walk, and gives no order.
