@@ -41,6 +41,8 @@ const TOUCH = {
   // Eiffel Tower of stone, thickkkkk". Its shape is changed, so it is drawn by its own builder in this file (adobeClay), not from forms44.js; its sizes are the
   // game model's where they still apply, the legs, the band over them and the straight taper the agent's, proposed.
   adobe: { build: 'adobe' },
+  // the owner, 2026-12-18: "DUST FEELER: black clay", "fine bristles", its mounds "as drafted", "as drafted" (the middle setting); "DUST FEELER: approved"
+  dustfeeler: { abstract: 0.5 },
   dustjaw: { abstract: 1, tube: { ring: 32, body: 77, longer: 0.1, width: 0.7 }, lumps: 1 },
 };
 const jobs = IDS.split(',').map(s => {
