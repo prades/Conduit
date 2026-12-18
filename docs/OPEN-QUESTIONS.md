@@ -124,7 +124,9 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
-## The round arena (2026-12-18, branch `claude/start-game-project-HSh7Z` after `2026-11-17kv`, not stamped; `FACILITY.md`, "The round arena"; `BATTLE-STAGE.md` §4b)
+## The round arena (2026-12-18, branch `claude/start-game-project-HSh7Z` after `2026-11-17kv`, stamped `2026-11-17kw`; `FACILITY.md`, "The round arena"; `BATTLE-STAGE.md` §4b)
+
+**Answered 2026-12-18 (the owner, shown build `2026-11-17kw` and asked the first four below: "Keep"):** the wide room with the circular bowl in an oval wall is kept, with the 3-tile depth, the six-tile court, the new places of the Armory door and the catwalks' ledge, and the two dark south corners as built. Questions 5, 7 and 8 below were not asked and stay open.
 The owner asked for the rounded south wall, no rectangle look and the circular court. The agent's choices in building it, provisional:
 1. **A circular bowl in an oval enclosure:** the court and its terraces are a true circle (sixteen tiles across with the terraces); the south wall is half an oval, 33 tiles wide and 10 deep, because the room is wider than it is deep and a circular wall would cut its west and east thirds off with their doorways. Keep the wide room with the oval wall, or make the whole arena a smaller circle (the Armory's door, the catwalks' launcher and ledge and the spur would then need new places)?
 2. **Deeper:** the court is 3 tiles under the rim now (it was 1.8), so the round steps show from the game's camera. Right, deeper still, or back?
