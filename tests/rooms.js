@@ -115,9 +115,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.far.join(), 'true,squad,squad,observation_deck,subway,subway,squad,observation_deck,2,2,3', 'from the full subway with one from a full room elsewhere: the member takes that room');
         same(r.none.slice(0, 2).join(), 'false,squad,squad,squad', 'one on its way (no room held), every room full: nothing changes'); ok(/EVERY ROOM IS FULL · .* STAYS IN THE SQUAD/.test(r.none[2]), 'said ' + r.none[2]);
     });
-    check('the catwalks hold two (posted there); the launcher under them is a lift since build 2026-11-17et, and your squad going up it after you is not posted, so the room\'s two are not what it asks', () => {
-        const r = J(`(function(){ const fs = __fresh(4), o = {}, s = _fp.F.launchSites[0]; techLaunchersApply([s.id]); partyPost(fs[0], 'catwalks', true); partyPost(fs[1], 'catwalks', true); o.cap = partyRoomCap('catwalks'); o.free = partyRoomFree('catwalks'); o.lift = s.lift; o.send = techSiteLaunch(s, fs[2]).ok; fs[2]._launchLoad = null; techLaunchersApply([]); return o; })()`);
-        same(r.cap, 2, 'the room\'s cap'); same(r.free, false, 'the room is full'); same(r.lift, true, 'a lift'); same(r.send, true, 'a squad member up the lift');
+    check('the catwalks hold two (posted there); no launcher goes up to them (the launcher sites are removed, 2026-12-18: the map has none)', () => {
+        const r = J(`(function(){ const fs = __fresh(4), o = {}; partyPost(fs[0], 'catwalks', true); partyPost(fs[1], 'catwalks', true); o.cap = partyRoomCap('catwalks'); o.free = partyRoomFree('catwalks'); o.sites = _fp.F.launchSites.length; o.send = techSiteLaunch(null, fs[2]).ok; o.sent = !!fs[2]._launchLoad; return o; })()`);
+        same(r.cap, 2, 'the room\'s cap'); same(r.free, false, 'the room is full'); same(r.sites, 0, 'launcher sites'); same(r.send, false, 'a squad member sent up'); same(r.sent, false, 'a squad member on its way up');
     });
     check('the code: every way of posting asks partyPlace (HOLD, REMOVE, DISBAND, the squad over-full); + RECRUIT asks who makes room; the picker is in the page (the recruitment posts\' eggs asked too until they were removed, 2026-11-24)', () => {
         const P = rd('js/party.js'), C = rd('js/recruit.js'), H = rd('game.html');

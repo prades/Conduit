@@ -35,7 +35,7 @@
 - **The look** (**Built**): a floating cube with a monitor face and visor, green eye-lines that turn red when angry, cables hanging under it; its face blinks, shows `> <` when hit, X eyes and REBOOT when knocked out; its lid opens as the PACK; it wears its class's gear. *"Your plate is the cube's face."*
 - **In the card battles nothing hurts the cube** (*"Nothing hurts it"*): only followers fall; the whole squad down sends the cube back to the Crystal (**Built**). The cube plays one of four class options a round with its **three power levels** (*"a little Quartet of cards that the player can open up if they click the robots head"*) (**Built**).
 - **"The cube is the conduit"** (liked 2026-11-30): its cards work *through* the squad. The Conduit cards themselves are **Superseded** by the class options.
-- **Classes:** GUNSLINGER (the only personal weapon: its machine gun), TECHNOMANCER (a spider mech), MUTATOR (a clone that follows it) (**Built**). Player cards turn a class into 21 *"really hyper-specific roles, like elemental classes"* (INCENDIARY GUNNER, PLAGUE DOCTOR, ARC WARDEN, CRYO GENETICIST, SPLICER…) (**Built** in 2D; in the card battles each changes the cube's options and gives the cube its element: **Approved, not built**). **[BRANCH]** In the new story the class is won in The Underground.
+- **Classes:** GAMBLER (called GUNSLINGER till 2026-12-06; the owner, 2026-12-18, asked which name: "And gambler"), TECHNOMANCER (a spider mech), MUTATOR (a clone that follows it) (**Built**). Player cards turn a class into 21 *"really hyper-specific roles, like elemental classes"* (INCENDIARY GUNNER, PLAGUE DOCTOR, ARC WARDEN, CRYO GENETICIST, SPLICER…) (**Built** in 2D; in the card battles each changes the cube's options and gives the cube its element: **Approved, not built**). **[BRANCH]** In the new story the class is won in The Underground.
 
 ### Blaze (**Approved** character and scenes, word for word; not built)
 - The tutorial's contestant cube: loud, hot-headed, fire, wants to win everything right now (the name is the agent's).
@@ -66,7 +66,7 @@
 
 ### [BRANCH] The Underground's holders
 Three robots banned from the Crystal's Circuit for the trick they still fight with; rivals of each other.
-- **SNARE (Gunslinger):** a squat trapper under a camouflage tarp, quiet, never looks at you; banned for rigging the arena floor; trick TRIPWIRE; forever the runner-up; wants "to win chips" (the Underground's word for the cards bet).
+- **SNARE (Gambler):** a squat trapper under a camouflage tarp, quiet, never looks at you; banned for rigging the arena floor; trick TRIPWIRE; forever the runner-up; wants "to win chips" (the Underground's word for the cards bet).
 - **SURGE (Technomancer):** jittery and loud, a coil on its head; banned for overloading the floor; trick LIVE WIRE; the arena's electrician once; wants the crowd's love (lights flicker, its coil crackles when excited).
 - **GRAFT (Mutator):** a patchwork robot of grafted creature parts, gleeful; collects pieces of beaten followers; banned for splicing a follower mid-match; trick SPLICE; once bred followers for other contestants; wants the perfect creature, keeps offering to "improve" yours.
 

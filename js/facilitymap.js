@@ -528,19 +528,11 @@ const FACILITY_MAP = {
     // of check for a spot where it can be deployed [...] whenever you enter a spot where it can be deployed, have a little notification or highlighted area near the catwalk, or in the future any sort of secret area".
     // `at`: where the launcher stands (on `room`'s floor); `land`: where a follower it throws comes down (on `to`'s floor). The way back down is the room's LEDGE (`ledges`, below; the catwalks' broken section, a site's
     // `drop`/`dropTo`, went in build 2026-11-07qq). Each is the middle of a tile (sketch pixels: 20 to a tile).
-    launchSites: [
-        // A LIFT (`lift`; build 2026-11-17et; the owner, 2026-11-28: "The launcher needs to be redesigned to only propel the player upwards like an elevator, but it will launch them still"; asked: "You and
-        //   followers", "Arena only for now"; the Notion note of 2026-11-20: "the launcher can only launch vertically and one cell over"): it stands on the arena floor under the catwalks' edge and launches
-        //   you straight up onto the catwalks' first tile, one cell over; your squad follows you up, one after another (js/techabilities.js _techLiftFollow). It stood 3 tiles out and threw a follower 5 tiles
-        //   across until then (at [940, 1000], land [1040, 1000]). Nobody is posted up there: they are your squad still.
-        { id: "site_arena_catwalk", room: "arena", label: "Arena Catwalk", to: "catwalks", lift: true, rider: true, at: [1000, 1000], land: [1020, 1000],
-          note: "The launcher stands on the arena floor under the catwalks' railing, between the two tanks' footbridges, and throws a follower up onto the catwalks; the catwalks' LEDGE (ledge_catwalks) is the way back down into the arena. (Its broken section, the old way down, went in build 2026-11-07qq: the owner chose \"Only its way back\".)" },
-        // A POCKET SITE (`pocket`): the landing is a cut-off part of the SAME room, not another room, so a follower sent there keeps its place in the squad (no room post) and waits there for you. `rider`: the launcher carries
-        //   YOU as well (tap its tag once for its aim and again to ride it: js/techabilities.js techSiteRide). A floor up there with a LEDGE (`ledges`, below) is left by it, one way (techLedgeJump); a pocket with none,
-        //   by the way its rubble opens. (`only`, one ability the site is for, is no longer set here: anyone may be sent over: docs/SEWER-QUEST.md.)
-        { id: "site_sewer_tunnel", room: "sewers", label: "Sample bank", to: "sewers", pocket: true, rider: true, at: [360, 897], land: [340, 1030],
-          note: "On the north ledge across the river from the sample bank (the owner, 2026-11-07: \"Launch over the river\"; the id is the old one, kept for saves): it throws you, or a follower, over the river onto the bank; the drain pipe in the bank's back wall is the way back (\"Pipe shortcut\")" },
-    ],
+    // REMOVED 2026-12-18 (the owner: "Remove that launcher site on the arena floor, launcher sites don't exist"; "Just remove the launcher site"): the list is empty and nothing offers a site. It held the arena's
+    // `site_arena_catwalk` (a lift under the catwalks' edge, at [1000, 1000], landing at [1020, 1000]: build 2026-11-17et) and the old Sewers' `site_sewer_tunnel` (a pocket site over the river, at [360, 897],
+    // landing at [340, 1030]). A save that names either loads without it (js/techabilities.js techLaunchersApply). What the owner asked for in its place is designed, not built: the Hover Shell stands still one
+    // or two tiles from a ledge and bounces YOU up; the squad waits below; a broken ramp is the way back down (docs/TECHNICIANS.md). The catwalks' LEDGE (below) stays.
+    launchSites: [],
 
     // LEDGES (build 2026-11-07qq; the owner: "I want to make it to where there's like a ledge that goes down that the player can only move to jump off of to get down"): an edge of a raised floor that is the ONE WAY DOWN from it.
     // Whoever walks onto it (`at`: the floor tile at the edge, on `room`'s floor) jumps off and comes down on `to` (on `toRoom`'s floor), one way only: nobody climbs back up it (js/techabilities.js techLedgeTick). A follower

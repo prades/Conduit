@@ -198,17 +198,17 @@ async function boot(store) {
     });
 
     group('WHERE IT CAN GO: THE WHOLE FOOTPRINT, FLOOR OF ITS ROOM, THE KEPT SPOTS');
-    check('a place is refused, and nothing changes, when any tile of it is: another object\'s, not floor, another room, a stair, a doorway or the spot in front of it, a launcher site, an item on the floor; the place it stands now is no move', () => {
+    check('a place is refused, and nothing changes, when any tile of it is: another object\'s, not floor, another room, a stair, a doorway or the spot in front of it, an item on the floor; the place it stands now is no move (the arena\'s launcher site went with every site, 2026-12-18: the map has none, and its old spot is refused for none)', () => {
         const r = J(`(function(){ const o = {}, b = fluxObject('barrier_1'), c = fluxObject('crate_5'), C = fluxHere(c), F = _fp.F; const was = JSON.stringify([fluxHere(b), fluxHere(c)]);
             o.onObject = fluxCheck(c, C.x0 - 1, C.y0, false, { bodies: false }).why;   // (crate_4 stands there)
             o.here = fluxCheck(c, C.x0, C.y0, false, { bodies: false }).why;
             o.room = fluxCheck(b, 20, 36, false, { reach: false, bodies: false }).why; o.stair = fluxCheck(b, 19, 40, false, { reach: false, bodies: false }).why;
             const pt = _fp.portals.find(p => p.room === 'arena'), pc = facilityRectCells(pt.rect)[0].split(',').map(Number); o.door = fluxCheck(c, pc[0], pc[1], false, { reach: false, bodies: false }).why; o.doorFront = fluxCheck(c, pt.ax, pt.ay, false, { reach: false, bodies: false }).why;
-            const site = F.launchSites.find(s => s.room === 'arena'); o.site = site ? fluxCheck(c, Math.round(site.at[0]), Math.round(site.at[1]), false, { reach: false, bodies: false }).why : 'no arena site';
+            o.sites = F.launchSites.length; o.site = fluxCheck(c, 50, 51, false, { reach: false, bodies: false }).why;   /* (where the arena's site was, on the rim under the catwalks' railing) */
             const it = _fp.items.find(i => i.fp === 'pickup' && !i.taken && partyRoomAt(i.x, i.y) === 'arena'); o.item = it ? fluxCheck(c, Math.round(it.x), Math.round(it.y), false, { reach: false, bodies: false }).why : 'no arena item';
             o.unchanged = JSON.stringify([fluxHere(b), fluxHere(c)]) === was; return o; })()`);
         same(r.onObject, 'SOMETHING STANDS THERE', 'on another object'); same(r.here, 'IT IS THERE NOW', 'where it stands'); same(r.room, 'NOT IN ITS ROOM', 'another room'); same(r.stair, 'NOT ON A STAIR', 'the arena door\'s stairs');
-        same(r.door, 'NOT IN A DOORWAY', 'a doorway\'s floor'); same(r.doorFront, 'NOT IN FRONT OF A DOORWAY', 'the spot in front of a doorway'); same(r.site, 'NOT ON A LAUNCHER SITE', 'a launcher site'); same(r.item, 'NOT ON AN ITEM', 'an item'); same(r.unchanged, true, 'an object moved');
+        same(r.door, 'NOT IN A DOORWAY', 'a doorway\'s floor'); same(r.doorFront, 'NOT IN FRONT OF A DOORWAY', 'the spot in front of a doorway'); same(r.sites, 0, 'launcher sites'); ok(r.site !== 'NOT ON A LAUNCHER SITE', 'where the site was is still kept clear for it'); same(r.item, 'NOT ON AN ITEM', 'an item'); same(r.unchanged, true, 'an object moved');
     });
     check('a barrier\'s two tiles go together: its second tile on a wall or another object refuses the place; turned (along y), its new footprint is checked whole; turned in place it may stand on its own old tiles', () => {
         const r = J(`(function(){ const o = {}, b = fluxObject('barrier_2'), B = fluxHere(b), F = _fp.F;
@@ -343,7 +343,7 @@ async function boot(store) {
     });
     check('Telegrab is gone: no grab numbers, no item aim, no flying items, no puzzle route; the flux technician\'s INFO describes FLUX MOVE', () => {
         const r = J(`(function(){ const t = __fresh(['flux'])[0], I = techAbilityInfo(t); return { grab: typeof TECH_AB.grab, fns: ['techGrabAt', 'techItemAtScreen', '_techGrabTick', 'techAimPickItem'].map(n => typeof globalThis[n]), grabs: typeof techGrabs, route: PUZZLES.sewer_sample.solutions.map(s => s.id).join(), info: [I.h, I.rows.map(x => x[0]).join()] }; })()`);
-        same(r.grab, 'undefined', 'TECH_AB.grab'); same(r.fns.join(), 'undefined,undefined,undefined,undefined', 'its functions'); same(r.grabs, 'undefined', 'techGrabs'); same(r.route, 'ride,drill,ice', 'the puzzle\'s routes (no grab; the ice bridge since build 2026-11-07bb)');
+        same(r.grab, 'undefined', 'TECH_AB.grab'); same(r.fns.join(), 'undefined,undefined,undefined,undefined', 'its functions'); same(r.grabs, 'undefined', 'techGrabs'); same(r.route, 'drill,ice', 'the puzzle\'s routes (no grab; the ice bridge since build 2026-11-07bb)');
         same(r.info.join('|'), 'ABILITY · FLUX MOVE|REACH,OBJECTS,IT MAY NOT,COOLDOWN,FIRST WAIT,READY', 'the INFO');
         ok(!/telegrab|techGrab/i.test(rd('js/techabilities.js').replace(/\/\/.*$/gm, '')), 'Telegrab in js/techabilities.js\'s code');
     });
