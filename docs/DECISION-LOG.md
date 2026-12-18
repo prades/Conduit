@@ -4971,3 +4971,12 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 ## 2026-12-18 · The Underground: a permanent bridge, and the casino in the Northwest Gallery (branch `claude/sharp-meitner-whvn59`, over main's build `2026-11-17kx`)
 - The owner: "We need to add a permanent bridge to help players cross the underground channel. Also beginning adding a casino in the room directly to the left of the main entrance." Asked over a plan: the bridge across the West Channel's middle stretch ("2: the middle"; passed over: by the entrance, at the mouth); the casino in the Northwest Gallery ("A"; passed over: the West Cell, a new room west), "Grow the room north", "Room and scenery".
 - Affected: `design/sewer-dungeon/trace.js`, `tools/sewerdungeon.js`, `js/sewerdungeonmap.js`, `design/props/models/casino.js`, `js/propsprites.js`, `js/facilityplay.js`; `SEWER-DUNGEON.md` §7, `FACILITY-CIRCUIT.md` §0. Status: **Implemented and verified by the suites**; not stamped, not on main, not seen on an iPad.
+
+## 2026-12-18 · The Underground filled out, and the casino's games: the interview (branch `claude/sharp-meitner-whvn59`; nothing built)
+- The owner: "Interview me. I want to fill out the underground and have playable games in the casino too." Seven rounds of question boxes.
+- **The casino's games:** ROULETTE (element slots, spins by itself) and BLACKJACK (JACKPOT deals, a casino deck in element suits); bet shards, wins pay casino credits, credits buy casino-only rare cards; no limits. Supersedes 2026-12-12's "scenery for now".
+- **The Gambler's JACKPOT tactic card is removed** ("Remove card, twas lame"); not yet taken out of the code.
+- **New characters:** a fixer, a black-market dealer, a mechanic / medic (to interview), and four washed-up outlaw cube regulars in the casino: BUST (GAMBLER), SHORT (TECHNOMANCER), WILD CARD (MUTATOR), THE HOUSE (Brawler followers, no class); fight for wagers and reputation with class and banned cards; turn into your fans over time, then cheer and each teach a trick.
+- **GRAFT:** still a holder, but "actually cool, extrovert"; a lab in the Purification Chamber; fetch GRAFT materials (a mix) and GRAFT gives cards and eventually **the one PROCESSOR GENE vial** (supersedes the Circuit win as its source).
+- First place GRAFT's lab; first quest IOU's debt.
+- Affected: `FACILITY-CIRCUIT.md` §0, `OPEN-QUESTIONS.md` §2-casino, §2-graftlab, §2-ugfill, §2-gene, §2-gambler, `STORY-PLAN.md` 2.8.
