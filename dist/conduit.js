@@ -30314,8 +30314,10 @@ function cardBattleStruck(t, src) {
     const s = src.by && !src.isFollower ? src.by : src;
     if (s !== t && _cb.foes.indexOf(s) >= 0)
         t._cbHitRound = _cb.round;
-    else if (s !== t && typeof circuitStruck === "function" && circuitStruck(s, t))
+    else if (s !== t && typeof circuitStruck === "function" && circuitStruck(s, t)) {
         t._cbHitRound = _cb.round;
+        t._cbHitBy = s;
+    }
 }
 function _cbFrom(src) { const s = src && src.by && !src.isFollower ? src.by : src; return typeof predatorSource === "function" && s ? predatorSource(s) : s; }
 function _cbBasicOf(g) {
@@ -30563,6 +30565,8 @@ function _cbTcStatus(t, kind, turns, src) {
     const n = _cbTurnFrames(turns);
     _cb.tcFree = true;
     try {
+        if (kind === "poison" && t.isFollower && t.team === "green")
+            return typeof applyFollowerPoison === "function" ? applyFollowerPoison(t, ((src && src.power) || 10) * FOLLOWER_POISON.perTick, n) : false;
         if (kind === "poison")
             return typeof applyWeaken === "function" ? applyWeaken(t, n, 0.6) : false;
         if (kind === "soak")
@@ -43743,6 +43747,7 @@ function facilitySaveCollect() {
         moved: typeof fluxSnapshot === "function" ? fluxSnapshot() : undefined,
         ctut: typeof circuitTutorialSave === "function" ? circuitTutorialSave() : undefined,
         cegg: typeof circuitEggSave === "function" ? circuitEggSave() : undefined,
+        crob: typeof circuitSave === "function" ? circuitSave() : undefined,
     };
 }
 function facilitySaveWrite() {
@@ -45236,6 +45241,8 @@ function facilityPlayStart() {
         circuitPlace(F);
     if (saved && typeof circuitEggApply === "function")
         circuitEggApply(saved.cegg);
+    if (typeof circuitApply === "function")
+        circuitApply(saved ? saved.crob : null, !!saved);
     if (ctut && typeof circuitTutorialStart === "function")
         circuitTutorialStart(F, saved);
     if (away)
@@ -48915,7 +48922,13 @@ const CIRCUIT = {
         { id: "carrier_fire", style: "fire", name: "FIRE CARRIER", forms: ["quillstone"], level: 4, toward: [1, 0.15], dist: 6, area: "front_lobby" },
         { id: "carrier_ice", style: "ice", name: "ICE CARRIER", forms: ["maw", "rimestar"], level: 6, toward: [-1, -0.2], dist: 7, area: "hx_lab" },
         { id: "brak", style: "ground", name: "BRAK", forms: ["dustjaw", "adobe", "dustfeeler"], level: 7, toward: [0, 1], dist: 7, room: "sd_sw_storage", near: "bur_underground", prize: { egg: "ground" } },
+        { id: "carrier_core", style: "core", name: "CORE CARRIER", forms: ["jellyram", "hornshell", "hammerslug"], level: 4, toward: [0, 1], dist: 0, room: "arena", rim: 0 },
+        { id: "carrier_toxic", style: "toxic", name: "TOXIC CARRIER", forms: ["seeper", "rotshard", "blightspider"], level: 4, toward: [0, 1], dist: 0, room: "arena", rim: 1 },
+        { id: "carrier_electric", style: "electric", name: "ELECTRIC CARRIER", forms: ["electroskink", "thunderhead", "hovershell"], level: 4, toward: [0, 1], dist: 0, room: "arena", rim: 2 },
+        { id: "carrier_flux", style: "flux", name: "FLUX CARRIER", forms: ["mimic", "voidstar", "gooproxy"], level: 4, toward: [0, 1], dist: 0, room: "arena", rim: 3 },
     ],
+    arena: { room: "arena", ramp: "r_arena_bowl", stages: 4, forms: [1, 2, 2, 3], levels: [4, 6, 8, 10], shards: [10, 20, 30, 40],
+        rim: { in: 0.2, out: 3.2, ring: 0.3, clear: 0.6, door: 3.5, deg: 4, gap: 2, pace: 0.016, waitMin: 150, waitMax: 420, legMin: 4, legMax: 12, stopNear: 4 } },
     colours: { fire: "#ff8a3a", ice: "#7fd8ff", electric: "#ffe733", toxic: "#8cff5a", flux: "#c07bff", core: "#ffd27a", blossom: "#ff8fd0", water: "#4fb6ff", ground: "#d2a86e" },
     room: 2.4,
     reach: 6,
@@ -48934,6 +48947,22 @@ const CIRCUIT = {
             challenge: "Hold still. It's easier when you can't move.",
             lose: "...The ground gave way under me. Take the egg. It's GROUND, like me. You earned it.",
             win: "Slowed, stuck, sunk. Rest up, and come back lighter on your feet." },
+        carrier_core: { hello: "I hold this side of the rim. Tap me when you want to try the wall.",
+            challenge: "Hit me. Then I hit back.",
+            lose: "The wall broke. Take your shards.",
+            win: "The wall held. Come back stronger." },
+        carrier_toxic: { hello: "Mind the air near me. Tap me if you want a slow fight.",
+            challenge: "A little poison on each of you. Then I wait.",
+            lose: "You outlasted it. Take your shards.",
+            win: "It wears everyone down. Rest, then try again." },
+        carrier_electric: { hello: "I'm charging. Tap me when you want to see what I saved up.",
+            challenge: "Wait for it... wait for it...",
+            lose: "All spent. Take your shards.",
+            win: "That was the surge. Come back when you can take it." },
+        carrier_flux: { hello: "Stand wherever you like. Tap me and I'll move you.",
+            challenge: "You're not where you think you are.",
+            lose: "You kept your footing. Take your shards.",
+            win: "Out of position, every time. Try again." },
     },
     stroll: { pace: 0.022, waitMin: 240, waitMax: 600, near: 2, far: 7, stopNear: 4 },
     fightRoom: 3.5, leadPace: 0.05,
@@ -48941,7 +48970,7 @@ const CIRCUIT = {
     egg: { under: 3, classes: ["brawler", "sniper", "camper"], line: "One of my eggs is yours. Pick its class." },
     base: null,
 };
-const _ci = { robots: [], placed: false, active: null, prompt: null, el: null, egg: null, hops: [] };
+const _ci = { robots: [], placed: false, active: null, prompt: null, el: null, egg: null, hops: [], rec: { beaten: {}, stage: 1, beat: {} }, ring: null, frozen: false };
 function circuitOn() { return typeof HEX_FLOOR_ON !== "undefined" && !!HEX_FLOOR_ON && typeof facilityPlay !== "undefined" && !!facilityPlay; }
 function circuitRobots() { return _ci.robots; }
 function circuitActive() { return !!_ci.active; }
@@ -49048,6 +49077,10 @@ function circuitLineup(r) {
     const T = r && typeof circuitTutorialLineup === "function" ? circuitTutorialLineup(r) : null;
     if (T && T.forms && T.forms.length)
         return { forms: T.forms.slice(), eggs: !!T.eggs, level: T.level || r.def.level, evolve: T.evolve || null, tut: true };
+    if (circuitArenaIs(r)) {
+        const A = CIRCUIT.arena, S = circuitArenaStage();
+        return { forms: r.def.forms.slice(0, Math.max(1, A.forms[S - 1] || 1)), eggs: false, level: A.levels[S - 1] || r.def.level, evolve: null, tut: false, stage: S };
+    }
     return { forms: r.def.forms.slice(), eggs: false, level: r.def.level, evolve: null, tut: false };
 }
 function circuitActiveLineup(id) { const A = _ci.active; return A && A.r && (!id || A.r.id === id) ? A.lineup || null : null; }
@@ -49135,6 +49168,8 @@ function circuitPlace(F) {
         return 0;
     const s = (typeof hexFloorHallSpot === "function" && hexFloorHallSpot()) || [player.x, player.y], taken = [];
     for (const R of CIRCUIT.robots) {
+        if (R.rim !== undefined)
+            continue;
         const Z = R.room ? _ciRoomZone(R.room) : _ciZone(R.area), zc = Z ? (_ciNearSpot(R) || _ciMid(Z)) : null;
         const L = Math.hypot(R.toward[0], R.toward[1]) || 1, ox = s[0] + R.toward[0] / L * R.dist, oy = s[1] + R.toward[1] / L * R.dist, wx = zc ? zc[0] : ox, wy = zc ? zc[1] : oy;
         let fight = null, fd = Infinity;
@@ -49166,6 +49201,11 @@ function circuitPlace(F) {
         const h = typeof cardHex === "function" ? cardHex(best[0], best[1]) : best;
         taken.push(h);
         _ci.robots.push({ id: R.id, def: R, x: h[0], y: h[1], homeX: h[0], homeY: h[1], dir: Math.atan2(s[1] - h[1], s[0] - h[0]), homeDir: Math.atan2(s[1] - h[1], s[0] - h[0]), goal: null, zone: Z, fight, walk: null, rest: _ciF() + 120 + _ci.robots.length * 90, full: R.forms.length, beaten: false, wins: 0, forms: [], col: circuitColour(R.style) });
+    }
+    _ciRimPlace(s);
+    for (const r of _ci.robots) {
+        r.beaten = !!_ci.rec.beaten[r.id];
+        r.full = circuitLineup(r).forms.length;
     }
     _ci.placed = true;
     return _ci.robots.length;
@@ -49270,7 +49310,7 @@ function _ciRecall(r) {
     if (typeof actors !== "undefined")
         actors = actors.filter(a => r.forms.indexOf(a) < 0);
     r.forms = [];
-    r.full = r.def.forms.length;
+    r.full = circuitLineup(r).forms.length;
 }
 function circuitTick() {
     if (!circuitOn())
@@ -49278,8 +49318,12 @@ function circuitTick() {
     if (!_ci.placed && _fp && _fp.F)
         circuitPlace(_fp.F);
     for (const q of _ci.robots) {
-        _ciStroll(q);
-        _ciGlide(q);
+        if (q.rim && !q.goal && q.x === q.homeX && q.y === q.homeY)
+            _ciRoam(q);
+        else {
+            _ciStroll(q);
+            _ciGlide(q);
+        }
     }
     if (!_ci.active)
         for (const q of _ci.robots) {
@@ -49337,6 +49381,10 @@ function circuitTick() {
         const tut = typeof circuitTutorialRobotLost === "function" && circuitTutorialRobotLost(r, A.lineup || null);
         if (!tut && !prizeEgg)
             circuitEggWon(r, A.lineup || null);
+        _ci.rec.beaten[r.id] = 1;
+        circuitArenaWon(r);
+        if (typeof facilitySaveWrite === "function")
+            facilitySaveWrite();
         return;
     }
     if (!on && f0 - A.started > 30) {
@@ -49636,6 +49684,277 @@ function circuitEggApply(d) {
     _ci.egg = { robot: d.robot, away: undefined };
     return true;
 }
+function circuitArenaIs(r) { return !!r && !!r.def && r.def.rim !== undefined; }
+function circuitArenaRobots() { return _ci.robots.filter(circuitArenaIs); }
+function circuitArenaStage() { const n = _ci.rec.stage | 0; return Math.max(1, Math.min(CIRCUIT.arena.stages, n || 1)); }
+function circuitArenaBeat(id) { return !!_ci.rec.beat[id]; }
+function circuitArenaShards(stage) { const L = CIRCUIT.arena.shards; return L[Math.max(1, Math.min(L.length, stage || circuitArenaStage())) - 1] || 0; }
+function _ciNotice(text, col, up) { if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas)
+    floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80 - (up || 0), text, color: col || "#e8f4ff", size: 16, life: 200, vy: -0.15 }); }
+function circuitArenaWon(r) {
+    if (!circuitArenaIs(r))
+        return 0;
+    const A = CIRCUIT.arena, S = circuitArenaStage(), pay = circuitArenaShards(S);
+    if (pay > 0 && typeof shardCount === "number") {
+        shardCount += pay;
+        _ciNotice("+\u25c6" + pay + " SHARDS \u00b7 " + r.def.name + " \u00b7 STAGE " + S + " OF " + A.stages, r.col);
+    }
+    _ci.rec.beat[r.id] = 1;
+    const all = CIRCUIT.robots.filter(R => R.rim !== undefined);
+    if (S < A.stages && all.every(R => _ci.rec.beat[R.id])) {
+        _ci.rec.stage = S + 1;
+        _ci.rec.beat = {};
+        for (const q of circuitArenaRobots())
+            q.full = circuitLineup(q).forms.length;
+        _ciNotice("THE ARENA \u00b7 STAGE " + (S + 1) + " OF " + A.stages + " \u00b7 ITS ROBOTS GROW STRONGER", "#ffd27a", 34);
+    }
+    r.full = circuitLineup(r).forms.length;
+    return pay;
+}
+function _ciRimClear(x, y, rad) {
+    const F = _fp.F, bad = (px, py) => !facilityStandOk(px, py) || (typeof facilitySolidAt === "function" && !!facilitySolidAt(px, py, F));
+    if (bad(x, y))
+        return false;
+    for (let i = 0; i < 12; i++) {
+        const a = i * Math.PI / 6, c = Math.cos(a), q = Math.sin(a);
+        if (bad(x + c * rad, y + q * rad) || bad(x + c * rad / 2, y + q * rad / 2))
+            return false;
+    }
+    return true;
+}
+function _ciRimOk(x, y, clear, lev, keep) {
+    const A = CIRCUIT.arena;
+    if (typeof facilityRoomIdAt !== "function" || typeof facilityStandOk !== "function" || facilityRoomIdAt(x, y) !== A.room || !_ciRimClear(x, y, clear))
+        return false;
+    if (typeof facilityHeightAt === "function" && facilityHeightAt(x, y, _fp.F) < lev - 0.01)
+        return false;
+    for (const k of keep)
+        if (Math.hypot(k[0] - x, k[1] - y) < k[2])
+            return false;
+    return !circuitOnBay(x, y);
+}
+function _ciRimBuild() {
+    const A = CIRCUIT.arena, R = A.rim, F = typeof _fp !== "undefined" && _fp ? _fp.F : null, rp = F && F.ramps ? F.ramps.find(q => q.id === A.ramp) : null, B = rp && rp.zone && rp.zone.bowl;
+    if (!B || !B.round || !_fp.portals)
+        return null;
+    const cx = B.cx, cy = B.cy, r0 = (rp.zone.x1 - rp.zone.x0) / 2, lev = rp.zone.hA, keep = [];
+    for (const p of _fp.portals)
+        if (p.room === A.room)
+            keep.push([p.x, p.y, R.door]);
+    for (const l of F.ledges || [])
+        if (l.toRoom === A.room && l.to)
+            keep.push([l.to[0], l.to[1], R.door]);
+    for (const q of F.ramps)
+        if (q.shape === "steps" && q.rooms && q.rooms.indexOf(A.room) >= 0 && q.zone)
+            keep.push([(q.zone.x0 + q.zone.x1) / 2, (q.zone.y0 + q.zone.y1) / 2, Math.hypot(q.zone.x1 - q.zone.x0, q.zone.y1 - q.zone.y0) / 2 + 1.5]);
+    const n = Math.round(360 / R.deg), m = Math.floor((R.out - R.in) / R.ring + 1e-6) + 1, at = new Map(), nodes = [];
+    for (let k = 0; k < n; k++) {
+        const a = k * R.deg * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a);
+        for (let j = 0; j < m; j++) {
+            const r = r0 + R.in + j * R.ring, x = cx + ux * r, y = cy + uy * r;
+            if (!_ciRimOk(x, y, R.clear, lev, keep))
+                continue;
+            at.set(k * 100 + j, nodes.length);
+            nodes.push({ x, y, k, j, nb: [] });
+        }
+    }
+    const join = (p, qi) => { if (qi === undefined)
+        return; const q = nodes[qi]; if (_ciRimOk((p.x + q.x) / 2, (p.y + q.y) / 2, R.clear * 0.75, lev, keep)) {
+        p.nb.push(qi);
+        q.nb.push(nodes.indexOf(p));
+    } };
+    for (const p of nodes) {
+        join(p, at.get(p.k * 100 + p.j + 1));
+        for (let dj = -2; dj <= 2; dj++)
+            join(p, at.get(((p.k + 1) % n) * 100 + p.j + dj));
+    }
+    return nodes.length ? { cx, cy, r0, lev, n, nodes, keep } : null;
+}
+function circuitArenaRing() { return _ci.ring; }
+function _ciRimPlace(s) {
+    _ci.ring = null;
+    const L = CIRCUIT.robots.filter(R => R.rim !== undefined).sort((p, q) => p.rim - q.rim);
+    if (!L.length)
+        return 0;
+    const G = _ciRimBuild(), R = CIRCUIT.arena.rim;
+    if (!G)
+        return 0;
+    const has = new Array(G.n).fill(false);
+    for (const p of G.nodes)
+        has[p.k] = true;
+    let g0 = 0, gl = -1;
+    for (let i = 0; i < G.n; i++) {
+        if (has[i])
+            continue;
+        let l = 1;
+        while (l < G.n && !has[(i + l) % G.n])
+            l++;
+        if (l > gl) {
+            gl = l;
+            g0 = i;
+        }
+    }
+    const ks = [];
+    for (let i = 0; i < G.n; i++) {
+        const k = (g0 + Math.max(gl, 0) + i) % G.n;
+        if (has[k])
+            ks.push(k);
+    }
+    if (ks.length < L.length * (2 * R.gap + 3))
+        return 0;
+    _ci.ring = G;
+    const per = ks.length / L.length;
+    L.forEach((D, i) => {
+        const mine = new Set(ks.slice(Math.round(i * per) + R.gap, Math.round((i + 1) * per) - R.gap)), idx = [];
+        G.nodes.forEach((p, q) => { if (mine.has(p.k))
+            idx.push(q); });
+        let best = [], seen = new Set();
+        for (const q0 of idx) {
+            if (seen.has(q0))
+                continue;
+            const comp = [q0];
+            seen.add(q0);
+            for (let h = 0; h < comp.length; h++)
+                for (const nb of G.nodes[comp[h]].nb)
+                    if (mine.has(G.nodes[nb].k) && !seen.has(nb)) {
+                        seen.add(nb);
+                        comp.push(nb);
+                    }
+            if (comp.length > best.length)
+                best = comp;
+        }
+        if (!best.length)
+            return;
+        const order = best.slice().sort((p, q) => (ks.indexOf(G.nodes[p].k) - ks.indexOf(G.nodes[q].k)) || (G.nodes[p].j - G.nodes[q].j)), at = order[order.length >> 1], p = G.nodes[at], dir = Math.atan2(G.cy - p.y, G.cx - p.x);
+        _ci.robots.push({ id: D.id, def: D, x: p.x, y: p.y, homeX: p.x, homeY: p.y, dir, homeDir: dir, goal: null, zone: null, fight: null, walk: null, rest: 0, full: D.forms.length, beaten: false, wins: 0, forms: [], col: circuitColour(D.style),
+            rim: { own: new Set(best), order, at, path: [], rest: 60 + i * 75 } });
+    });
+    return L.length;
+}
+function _ciRimWalk(r) {
+    const M = r.rim, G = _ci.ring, R = CIRCUIT.arena.rim, from = new Map([[M.at, -1]]), dist = new Map([[M.at, 0]]), q = [M.at], ok = [];
+    for (let h = 0; h < q.length; h++) {
+        const c = q[h], d = dist.get(c);
+        if (d >= R.legMax)
+            continue;
+        for (const nb of G.nodes[c].nb)
+            if (M.own.has(nb) && !from.has(nb)) {
+                from.set(nb, c);
+                dist.set(nb, d + 1);
+                q.push(nb);
+            }
+    }
+    let far = 0;
+    for (const d of dist.values())
+        far = Math.max(far, d);
+    const least = Math.min(R.legMin, far);
+    if (far < 1)
+        return false;
+    for (const [c, d] of dist)
+        if (d >= least)
+            ok.push(c);
+    ok.sort((a, b) => a - b);
+    let c = ok[_ciPick(r, ok.length)];
+    const way = [];
+    while (c !== M.at && c !== -1 && c !== undefined) {
+        way.push(c);
+        c = from.get(c);
+    }
+    M.path = way;
+    return way.length > 0;
+}
+function _ciRoamHeld() { return !!_ci.frozen || !!_ci.active || (typeof cardBattleActive === "function" && cardBattleActive()) || (typeof gameState !== "undefined" && gameState && gameState.running === false) || (typeof dialoguePaused === "function" && dialoguePaused()); }
+function _ciRoam(r) {
+    const M = r.rim, G = _ci.ring, R = CIRCUIT.arena.rim;
+    if (!M || !G || _ciRoamHeld())
+        return;
+    const P = typeof player !== "undefined" ? player : null, d = P ? Math.hypot(P.x - r.x, P.y - r.y) : Infinity;
+    if (_ci.prompt === r && d > CIRCUIT.reach + 2)
+        circuitPrompt(null);
+    if (d <= R.stopNear || _ci.prompt === r || _ciHeld(r)) {
+        if (P)
+            r.dir = r.homeDir = Math.atan2(P.y - r.y, P.x - r.x);
+        return;
+    }
+    if (M.rest > 0) {
+        M.rest--;
+        return;
+    }
+    if (!M.path.length && !_ciRimWalk(r)) {
+        M.rest = R.waitMax;
+        return;
+    }
+    const to = M.path[M.path.length - 1], p = G.nodes[to], dx = p.x - r.x, dy = p.y - r.y, L = Math.hypot(dx, dy);
+    if (L <= R.pace) {
+        r.x = p.x;
+        r.y = p.y;
+        M.at = to;
+        M.path.pop();
+        if (!M.path.length)
+            M.rest = R.waitMin + _ciPick(r, R.waitMax - R.waitMin);
+    }
+    else {
+        r.x += dx / L * R.pace;
+        r.y += dy / L * R.pace;
+        r.dir = Math.atan2(dy, dx);
+    }
+    r.homeX = r.x;
+    r.homeY = r.y;
+    r.homeDir = r.dir;
+}
+function circuitArenaFreeze(on) { _ci.frozen = !!on; return _ci.frozen; }
+function circuitArenaPut(id, t) {
+    const r = _ci.robots.find(q => q.id === id), G = _ci.ring;
+    if (!r || !r.rim || !G)
+        return false;
+    const M = r.rim, at = M.order[Math.max(0, Math.min(M.order.length - 1, Math.round((M.order.length - 1) * Math.max(0, Math.min(1, t)))))], p = G.nodes[at];
+    M.at = at;
+    M.path = [];
+    M.rest = 0;
+    r.x = r.homeX = p.x;
+    r.y = r.homeY = p.y;
+    r.goal = null;
+    return true;
+}
+function circuitSave() { return { beaten: Object.keys(_ci.rec.beaten).filter(id => _ci.rec.beaten[id]), stage: circuitArenaStage(), beat: Object.keys(_ci.rec.beat).filter(id => _ci.rec.beat[id]) }; }
+function circuitApply(d, saved) {
+    const ids = new Set(CIRCUIT.robots.map(R => R.id)), rim = new Set(CIRCUIT.robots.filter(R => R.rim !== undefined).map(R => R.id)), rec = { beaten: {}, stage: 1, beat: {} };
+    const list = (L, ok, into) => { if (Array.isArray(L))
+        for (const id of L)
+            if (typeof id === "string" && ok.has(id))
+                into[id] = 1; };
+    if (d && typeof d === "object" && !Array.isArray(d)) {
+        list(d.beaten, ids, rec.beaten);
+        const n = Math.round(Number(d.stage));
+        if (n >= 1 && n <= CIRCUIT.arena.stages)
+            rec.stage = n;
+        list(d.beat, rim, rec.beat);
+        if (rec.stage < CIRCUIT.arena.stages && rim.size && [...rim].every(id => rec.beat[id])) {
+            rec.stage++;
+            rec.beat = {};
+        }
+    }
+    else if (saved && typeof marketRecord === "function" && typeof marketRobotKey === "function") {
+        for (const id of ids) {
+            let o = null;
+            try {
+                o = marketRecord(marketRobotKey(id));
+            }
+            catch (e) {
+                o = null;
+            }
+            if (o && o.l > 0)
+                rec.beaten[id] = 1;
+        }
+    }
+    _ci.rec = rec;
+    for (const r of _ci.robots) {
+        r.beaten = !!rec.beaten[r.id];
+        if (!r.forms.length)
+            r.full = circuitLineup(r).forms.length;
+    }
+    return rec;
+}
 function circuitFoePrey(a, t) { return !(a && a.isRival && typeof player !== "undefined" && t === player); }
 function circuitRivalAct(a) {
     if (!a || !a.isRival || a.dead)
@@ -49701,9 +50020,10 @@ function circuitPrompt(r) {
     const egg = r.def.prize && r.def.prize.egg && !(typeof elementsHad !== "undefined" && elementsHad.has(r.def.prize.egg)) ? (typeof energyLabel === "function" ? energyLabel(r.def.prize.egg) : String(r.def.prize.egg).toUpperCase()) + " EGG" : "";
     const due = !U.tut && !egg && circuitEggDue(r, U);
     const prize = U.tut || due ? " · A WIN: ONE OF ITS EGGS" + (r.beaten ? "" : " AND A BOOSTER PACK") : r.beaten ? (egg ? " · A WIN: A " + egg : "") : " · A WIN: " + (egg ? "A " + egg + " AND " : "") + "A BOOSTER PACK";
+    const arena = circuitArenaIs(r), stage = arena ? " \u00b7 STAGE " + circuitArenaStage() + " OF " + CIRCUIT.arena.stages : "", pay = arena ? (prize ? " AND " : " \u00b7 A WIN: ") + "\u25c6" + circuitArenaShards() + " SHARDS" : "";
     if (_ci.el.style && typeof _ci.el.style.setProperty === "function")
         _ci.el.style.setProperty("--ci", r.col);
-    _ci.el.innerHTML = "<h3>" + r.def.name + (r.beaten ? " · BEATEN" : "") + "</h3><p>SENDS OUT " + n + (U.eggs ? (n === 1 ? " EGG" : " EGGS") : (n === 1 ? " FORM" : " FORMS")) + " AT LEVEL " + U.level + ": " + names.join(", ") + prize + (typeof marketLine === "function" ? " · " + marketLine(marketRobotKey(r.id)) : "") + "</p>" +
+    _ci.el.innerHTML = "<h3>" + r.def.name + stage + ((arena ? circuitArenaBeat(r.id) : r.beaten) ? " · BEATEN" : "") + "</h3><p>SENDS OUT " + n + (U.eggs ? (n === 1 ? " EGG" : " EGGS") : (n === 1 ? " FORM" : " FORMS")) + " AT LEVEL " + U.level + ": " + names.join(", ") + prize + pay + (typeof marketLine === "function" ? " · " + marketLine(marketRobotKey(r.id)) : "") + "</p>" +
         '<button class="go" data-act="go" data-id="' + r.id + '">CHALLENGE</button><button data-act="no">NOT NOW</button>';
     _ci.el.classList.add("open");
     return true;
@@ -49715,11 +50035,39 @@ const CIRCUIT_DECKS = {
     carrier_fire: { energy: { fire: 10 }, tactics: { heavy_blow: 2, guard_break: 1, charge: 2, inferno_lash: 2, breakthrough: 1, raw_power: 1, on_a_roll: 1 } },
     carrier_ice: { energy: { ice: 10 }, tactics: { mark: 2, pierce: 2, finish: 2, shatter_tc: 1, backlash: 1, elem_surge: 1, hold_the_line: 1 } },
     brak: { energy: { ground: 10 }, tactics: { pierce: 3, heavy_blow: 1, guard_break: 1, backlash: 1, finish: 1, elem_surge: 1, hold_the_line: 1 } },
+    carrier_core: { stages: [
+            { energy: { core: 10 }, tactics: { heavy_blow: 2, backlash: 2 } },
+            { energy: { core: 10 }, tactics: { heavy_blow: 2, backlash: 2, guard_break: 1, elem_surge: 1 } },
+            { energy: { core: 10 }, tactics: { heavy_blow: 2, backlash: 3, guard_break: 1, elem_surge: 1, hold_the_line: 1 } },
+            { energy: { core: 10 }, tactics: { heavy_blow: 2, backlash: 3, guard_break: 2, elem_surge: 1, hold_the_line: 2 } }
+        ] },
+    carrier_toxic: { stages: [
+            { energy: { toxic: 10 }, tactics: { seep: 2, fester: 2 } },
+            { energy: { toxic: 10 }, tactics: { seep: 3, fester: 2, corrode: 1 } },
+            { energy: { toxic: 10 }, tactics: { seep: 3, fester: 3, corrode: 1, contagion: 1 } },
+            { energy: { toxic: 10 }, tactics: { seep: 3, fester: 3, corrode: 2, contagion: 1, noxious_cloud: 1 } }
+        ] },
+    carrier_electric: { stages: [
+            { energy: { electric: 10 }, tactics: { amped: 2, attune: 2 } },
+            { energy: { electric: 10 }, tactics: { amped: 2, attune: 2, elem_surge: 2 } },
+            { energy: { electric: 10 }, tactics: { amped: 2, attune: 2, elem_surge: 2, overcharge: 2 } },
+            { energy: { electric: 10 }, tactics: { amped: 3, attune: 2, elem_surge: 2, overcharge: 2, heavy_blow: 1 } }
+        ] },
+    carrier_flux: { stages: [
+            { energy: { flux: 10 }, tactics: { heavy_blow: 2, charge: 2 } },
+            { energy: { flux: 10 }, tactics: { heavy_blow: 2, charge: 2, void_pull: 1, elem_surge: 1 } },
+            { energy: { flux: 10 }, tactics: { heavy_blow: 2, charge: 2, void_pull: 2, elem_surge: 1, breakthrough: 1 } },
+            { energy: { flux: 10 }, tactics: { heavy_blow: 2, charge: 3, void_pull: 3, elem_surge: 1, breakthrough: 1 } }
+        ] },
 };
 const CIRCUIT_PLAY = {
     fire: { blocks: false, prey: "front", pick: ["tactic", "energy"], roll: true },
     ice: { blocks: true, prey: "hunt", pick: ["energy", "tactic"], mark: true },
     ground: { blocks: true, prey: "quake", pick: ["energy", "tactic"], sink: true, slowFirst: true },
+    core: { blocks: true, prey: "avenge", pick: ["tactic", "energy"], hurtBlocks: 0.5 },
+    toxic: { blocks: true, prey: "spread", pick: ["tactic", "energy"], fresh: true, area: true },
+    electric: { blocks: true, prey: "strong", pick: ["energy", "tactic"], surge: 3 },
+    flux: { blocks: true, prey: "stray", pick: ["tactic", "energy"], pull: true },
     other: { blocks: true, prey: "front", pick: ["energy", "tactic"] },
 };
 const CIRCUIT_CARDS = { draw: { energy: 1, tactic: 1 }, max: 6, teamHurt: 1 };
@@ -49727,8 +50075,11 @@ function _ccRob() { return typeof _cb !== "undefined" && _cb && _cb.rob ? _cb.ro
 function circuitCardsOn() { return !!_ccRob() && typeof cardBattleDeckOn === "function" && cardBattleDeckOn(); }
 function circuitCardsState() { const R = _ccRob(); if (!R)
     return null; return { id: R.id, style: R.style, energy: { pool: R.en.pool.length, hand: R.en.hand.slice(), used: R.en.used.length, on: [...R.en.on].map(([a, L]) => [a, L.slice()]) }, tactic: { pool: R.tc.pool.length, hand: R.tc.hand.slice(), used: R.tc.used.length }, inst: { ticks: R.inst.ticks, level: R.inst.level, picks: R.inst.picks.slice() }, played: R.played.slice() }; }
-function circuitDeckOf(id) { const D = CIRCUIT_DECKS[id]; if (!D)
-    return null; const energy = [], tactics = []; for (const el in D.energy)
+function circuitDeckOf(id, stage) { let D = CIRCUIT_DECKS[id]; if (!D)
+    return null; if (D.stages) {
+    const S = stage || (typeof circuitArenaStage === "function" ? circuitArenaStage() : 1);
+    D = D.stages[Math.max(1, Math.min(D.stages.length, S)) - 1];
+} const energy = [], tactics = []; for (const el in D.energy)
     for (let i = 0; i < D.energy[el]; i++)
         energy.push(el); for (const t in D.tactics)
     for (let i = 0; i < D.tactics[t]; i++)
@@ -49911,6 +50262,22 @@ function _ccQuake(a, yours) {
     const near = t => typeof _cbHexDist === "function" ? _cbHexDist(a, t) : Math.hypot(t.x - a.x, t.y - a.y), can = L.filter(t => typeof _cbCanHit === "function" && _cbCanHit(a, t, "basic"));
     return (can.length ? can : L).slice().sort((p, q) => (near(p) - near(q)) || (p.health - q.health))[0] || null;
 }
+function _ccOk(a, yours) { return yours.filter(t => typeof _cbFoePreyOk !== "function" || _cbFoePreyOk(a, t)); }
+function _ccNear(a, L) { const near = t => typeof _cbHexDist === "function" ? _cbHexDist(a, t) : Math.hypot(t.x - a.x, t.y - a.y), can = L.filter(t => typeof _cbCanHit === "function" && _cbCanHit(a, t, "basic")); return (can.length ? can : L).slice().sort((p, q) => (near(p) - near(q)) || (p.health - q.health))[0] || null; }
+function _ccPoisoned(t) { return !!t && (t.toxicWeakened > 0 || t.poisoned > 0); }
+function _ccHas(t, st) { return st === "poison" ? _ccPoisoned(t) : st === "shred" ? t.defenseShredded > 0 : st === "glitch" ? t.glitched > 0 : st === "slow" ? t.slowed > 0 : st === "burn" ? t.burning > 0 : st === "blind" ? t.blinded > 0 : st === "soak" ? t.soaked > 0 : false; }
+function _ccAvenge(a, yours) { const t = a._cbHitBy; return t && _ccOk(a, yours).indexOf(t) >= 0 ? t : null; }
+function _ccSpread(a, yours) { const L = _ccOk(a, yours).filter(t => !(typeof _cbHasStatus === "function" && _cbHasStatus(t))); return L.length ? _ccNear(a, L) : null; }
+function _ccStrong(a, yours) { const L = _ccOk(a, yours), fresh = L.filter(t => !(t.stunned > 0)); return (fresh.length ? fresh : L).slice().sort((p, q) => ((q.level || 1) - (p.level || 1)) || (q.maxHealth - p.maxHealth))[0] || null; }
+function _ccStray(a, yours) {
+    const L = _ccOk(a, yours);
+    if (yours.length < 2 || !L.length)
+        return null;
+    const gap = t => Math.min(...yours.filter(u => u !== t).map(u => typeof _cbHexDist === "function" ? _cbHexDist(t, u) : Math.hypot(t.x - u.x, t.y - u.y)));
+    return L.slice().sort((p, q) => (gap(q) - gap(p)) || (p.health - q.health))[0] || null;
+}
+const _CC_PREY = { avenge: _ccAvenge, spread: _ccSpread, strong: _ccStrong, stray: _ccStray };
+function _ccWithin(a, n) { return _ccYours().filter(t => typeof _cbHexDist === "function" && _cbHexDist(a, t) <= n); }
 function _ccSinker(a) { return !!a && typeof GROUND_MOVES !== "undefined" && GROUND_MOVES.ult[a.evolved] === "sinkhole" && typeof groundFoeSinkhole === "function"; }
 function _ccUltCost(a) { return typeof ENERGY_COSTS !== "undefined" && ENERGY_COSTS[a.evolved] ? ENERGY_COSTS[a.evolved][1] : Infinity; }
 function _ccUse(id) { const R = _ccRob(), i = R.tc.hand.indexOf(id); if (i < 0)
@@ -49944,8 +50311,22 @@ function circuitCardsPlan() {
             if (q)
                 P.prey = q;
         }
+        else if (_CC_PREY[R.P.prey]) {
+            const q = _CC_PREY[R.P.prey](a, yours);
+            if (q)
+                P.prey = q;
+        }
         if (!R.P.blocks)
             P.u = 1;
+    }
+    if (R.P.hurtBlocks && forms.length > 1) {
+        const hurt = forms.filter(a => a.maxHealth > 0 && a.health < a.maxHealth * R.P.hurtBlocks).sort((p, q) => p.health / p.maxHealth - q.health / q.maxHealth)[0];
+        if (hurt)
+            for (const a of forms) {
+                const P = _cb.foePlan && _cb.foePlan.get(a);
+                if (P)
+                    P.u = a === hurt ? -1 : 1;
+            }
     }
     {
         const S = typeof circuitTutorialRobotScript === "function" ? circuitTutorialRobotScript(R) : null;
@@ -50013,12 +50394,51 @@ function circuitCardsPlan() {
                 continue;
             }
         }
+        if (R.P.surge && _cb.round % R.P.surge !== 0)
+            continue;
+        if (R.P.area || R.P.pull) {
+            let done = false;
+            for (const id of R.tc.hand.slice()) {
+                const C = CARD_CHANCE[id];
+                if (!C || C.attack || C.team || (C.elOnly && C.elOnly !== a.element) || afford(id) < 0)
+                    continue;
+                let tgt = null;
+                if (R.P.area && C.contagion) {
+                    tgt = yours.find(t => _ccPoisoned(t) && yours.some(u => u !== t && !_ccPoisoned(u) && _cbHexDist(u, t) <= 1)) || null;
+                    if (!tgt)
+                        continue;
+                }
+                else if (R.P.area && (C.cloud || C.field)) {
+                    const L = _ccWithin(a, C.cloud || C.field), st = C.status || "poison";
+                    if (L.length < Math.min(2, yours.length) || !L.some(t => !_ccHas(t, st)))
+                        continue;
+                }
+                else if (R.P.pull && C.pull && C.target) {
+                    if (reach || !(_cbHexDist(a, prey) <= C.range))
+                        continue;
+                    tgt = prey;
+                }
+                else
+                    continue;
+                const paid = _ccPay(a, _ccCost(a, id), _ccOwn(id));
+                if (!paid)
+                    continue;
+                _ccUse(id);
+                play.act = id;
+                play.tgt = tgt;
+                play.paid = paid;
+                done = true;
+                break;
+            }
+            if (done)
+                continue;
+        }
         if (!reach)
             continue;
         if (R.P.sink && _ccSinker(a) && (R.en.on.get(a) || []).length < _ccUltCost(a))
             continue;
         const first = R.P.slowFirst && !(prey.slowed > 0) ? "pierce" : null;
-        const cands = R.tc.hand.filter(id => { const C = CARD_CHANCE[id]; return C && C.attack && !play.mods.some(m => m.id === id) && _ccModOk(a, prey, C); }).sort((p, q) => ((q === first) - (p === first)) || (CARD_CHANCE[q].mult || 1) - (CARD_CHANCE[p].mult || 1));
+        const cands = R.tc.hand.filter(id => { const C = CARD_CHANCE[id]; return C && C.attack && !play.mods.some(m => m.id === id) && _ccModOk(a, prey, C) && !(R.P.fresh && C.status && _ccHas(prey, C.status)); }).sort((p, q) => ((q === first) - (p === first)) || (CARD_CHANCE[q].mult || 1) - (CARD_CHANCE[p].mult || 1));
         for (const id of cands) {
             if (afford(id) < 0)
                 continue;
@@ -50063,6 +50483,36 @@ function circuitCardsSlot(a, prey, glitch) {
         if (id === "mark" && prey && _cbCanHit(a, prey, "basic")) {
             _cbTcStatus(prey, C.status, C.turns, a);
             what = _cbLogName(prey) + " SHREDDED";
+        }
+        else if (C.contagion) {
+            const t = play.tgt;
+            let n = 0;
+            if (t && !t.dead && t.health > 0)
+                for (const u of _ccYours())
+                    if (u !== t && _cbHexDist(u, t) <= 1) {
+                        _cbTcStatus(u, "poison", C.turns, a);
+                        n++;
+                    }
+            what = n + " OF YOURS POISONED";
+        }
+        else if (C.cloud || C.field) {
+            const st = C.status || "poison";
+            let n = 0;
+            for (const u of _ccWithin(a, C.cloud || C.field)) {
+                _cbTcStatus(u, st, C.turns, a);
+                n++;
+            }
+            what = n + " OF YOURS " + (st === "glitch" ? "GLITCHED" : "POISONED");
+        }
+        else if (C.pull && C.target) {
+            const t = play.tgt;
+            if (t && !t.dead && t.health > 0 && _cbHexDist(a, t) <= C.range) {
+                if (C.status)
+                    _cbTcStatus(t, C.status, C.turns, a);
+                const q = _cbSq(a);
+                cardBattlePull(t, q[0], q[1], C.pull);
+                what = _cbLogName(t) + " PULLED " + C.pull + " HEXES";
+            }
         }
         else if (C.roll) {
             a._cbRoll = C.roll;
