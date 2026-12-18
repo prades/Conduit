@@ -326,7 +326,7 @@ const FACILITY_MAP = {
         // turned (a two-tile object with art for both ways round). The arena's loose crates, barrels and barriers (the owner, 2026-11-06: "Test room + arena"); nothing else moves.
         // THE STADIUM LAMPS (the owner, 2026-12-13: "a lowered sunken in bowl area with stadium lamps around it"): the arena's eight floodlights stand on the bowl's rim, each drawn in 3D as a tall light
         // mast turned to the bowl (`mast`: design/props/models/_arena.js; in 2D, the fallback, still the floodlight). Their places on the rim are the agent's, provisional.
-        // (2026-12-18, the round arena: the eight stand in a ring round the circular bowl, a little over nine tiles from its middle, two each to the north, east, south and west of it, clear of the doorways.)
+        // (2026-12-18, the round arena: the eight stand in a ring round the circular bowl, about ten tiles from its middle, two each to the north, east, south and west of it, clear of the doorways.)
         { id: "floodlight_1", room: "arena", shape: "rect", rect: [570, 801.38, 590, 821.38], status: "placed", kind: "floodlight", mast: true },
         { id: "floodlight_3", room: "arena", shape: "rect", rect: [850, 1043.87, 870, 1063.87], status: "placed", kind: "floodlight", mast: true },
         { id: "floodlight_4", room: "arena", shape: "rect", rect: [550, 1147.79, 570, 1167.79], status: "placed", kind: "floodlight", mast: true },
