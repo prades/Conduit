@@ -45,7 +45,8 @@ The experience: every way of changing or getting around the map is read on the s
 - **Technicians:** machinery and engineering: pumps, valves, panels, lifts; their element's utilities as built (`TECHNICIANS.md`).
 - **Mages:** elemental manipulation: freeze water, burn organic obstructions, authored elemental devices.
 - **Built in part, `2026-11-17et`** (the owner, 2026-11-28): the arena's launcher is a lift for you and your squad and the combat throw is removed (`TECHNICIANS.md`); the Sewers' is unchanged.
-- **The Kinetic Launcher** (approved 2026-11-20, to be built with the sewer rebuild, `SEWER-DUNGEON.md` on its branch): launches **only straight up and one cell over**, up to 2 stories, at authored spots only, landing only on authored ledges or upper floors; its combat throw is removed. Open: the electric technician's new combat ability.
+- **Launcher sites: Removed 2026-12-18** (the owner: "launcher sites don't exist"; `TECHNICIANS.md`, "The Kinetic Launcher"): the two lines below are history. **The bounce, designed, not built** (the owner, 2026-12-18): "You can use the hover shell to bounce up to an area to obtain items from new areas but it's just you who can bounce up. The hover shell stands still and you bounce up."; it starts by "positioning the the creature, one or two tiles away from a ledge"; the squad: "Wait below"; the way back down: "a broken ramp that can be reverse navigated" (walked one way, down). Which form bounces is open ("The hover shell and manta ray are different").
+- **The Kinetic Launcher** (approved 2026-11-20; **superseded 2026-12-18**, to be built with the sewer rebuild, `SEWER-DUNGEON.md` on its branch): launches **only straight up and one cell over**, up to 2 stories, at authored spots only, landing only on authored ledges or upper floors; its combat throw is removed. Open: the electric technician's new combat ability.
 - **The Accelerator Bug's Ramp** (Notion, 2026-11-05, name open): an escalator-like path to higher ground.
 
 ### 3.5 Principles (Notion, approved)
@@ -94,7 +95,7 @@ From the finding that the breakable things mostly exist already as approved mode
 - **Known weak points (the agent's):** the vines read as a barrier but are bushier and plainer than the finished props; the frozen generator's stack comes out teal; the shattered base is cut by the renderer (it would need a real cut model to be baked).
 
 ## 5. What is built today (for reference; unchanged by this page)
-FLUX MOVE moves 9 arena objects up to 2 squares, 90° turns (`js/fluxmove.js`); REEF picks the nearest glowing ledge; the launcher throws from fixed sites; Frost Patch and the Blight Spider's pool are tapped onto any floor; each technician ability waits 60 s (`TECHNICIANS.md`). The floor is drawn as hexes in the 3D view and 34 free-standing props stand on hex middles (main's `2026-11-17do` and `dp`); walking and the map stay on square cells.
+FLUX MOVE moves 9 arena objects up to 2 squares, 90° turns (`js/fluxmove.js`); REEF picks the nearest glowing ledge; the launcher threw from fixed sites (removed 2026-12-18); Frost Patch and the Blight Spider's pool are tapped onto any floor; each technician ability waits 60 s (`TECHNICIANS.md`). The floor is drawn as hexes in the 3D view and 34 free-standing props stand on hex middles (main's `2026-11-17do` and `dp`); walking and the map stay on square cells.
 
 ## 6. Open questions
 1. **The draft's look** (§4): which pieces, colours and cues to keep or change.

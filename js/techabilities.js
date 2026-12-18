@@ -20,7 +20,10 @@
 //     TECH_AB.launch.powerMult times the thrown follower's power (its element counts, as on every hit), the follower takes the set TECH_AB.launch.selfDamage (no hit takes more than a third of a follower's health at once:
 //     js/helpers.js applyDamage), and it comes down beside the enemy and fights it. A throw that hits gives the technician the XP a kill of that enemy would, once. The cooldown starts when the follower leaves the ground, so a throw
 //     called off (the enemy died, the follower could not get to the technician in TECH_AB.launch.loadWait) costs nothing.
-//   EXPLORATION: a LAUNCHER SITE (the map's `launchSites`, js/facilitymap.js) shows only when you are near it: a highlighted patch on the floor, a label, and a notice as you come near. Tap it and an electric technician in your squad walks
+//   LAUNCHER SITES ARE REMOVED (2026-12-18; the owner: "Remove that launcher site on the arena floor, launcher sites don't exist"): the map's `launchSites` is empty, so nothing below about a site is ever
+//     offered, drawn or tapped (its code is kept, and stays quiet with no site); the launcher's chip is not shown (techChipState). Designed in its place, not built (docs/TECHNICIANS.md): the Hover Shell
+//     stands still one or two tiles from a ledge and bounces YOU up; the squad waits below; a broken ramp is the way back down. The two notes below are history.
+//   EXPLORATION (history): a LAUNCHER SITE (the map's `launchSites`, js/facilitymap.js) shows only when you are near it: a highlighted patch on the floor, a label, and a notice as you come near. Tap it and an electric technician in your squad walks
 //     over and sets a launcher up there FOR GOOD (it is saved, and the setting up gives its XP once). Tap the launcher: the arc it throws on is drawn, to where a follower comes down; tap a follower and it runs to the launcher and is thrown
 //     up into the site's room (the Arena Catwalk), where it holds the room until it is called back (COME). The way down is the room's LEDGE (the map's `ledges`; build 2026-11-07qq, the owner: "a ledge that goes down that the
 //     player can only move to jump off of to get down", in place of the site's old broken section): a follower that is not holding the room walks onto it and jumps down to the floor under it, one way only. Nobody walks up: the
@@ -131,9 +134,10 @@ const TECH_AB = {
 
 // The ability of each element's technician: its name, the word and the mark on its chip, what the player picks for it (in order), what the prompt asks for each pick, and what it does with them.
 const TECH_ABILITIES = {
-    // (the Kinetic Launcher has no aim since build 2026-11-17et: its throw at an enemy is removed, the owner, 2026-11-28, "Remove it"; its chip works the launcher site near you: techChipTap, techLauncherChip)
+    // (the Kinetic Launcher has no aim since build 2026-11-17et: its throw at an enemy is removed, the owner, 2026-11-28, "Remove it"; its chip worked the launcher site near you, techLauncherChip, and with
+    //  the sites removed, 2026-12-18, it has nothing to do on the map: its chip is not shown, techChipState)
     electric: { id: "kinetic_launcher", name: "KINETIC LAUNCHER", short: "LAUNCH", icon: "⚡", col: "#ffe733", aim: [], use: (f) => techLauncherChip(f),
-                ask: () => "THE LAUNCHER WORKS AT ITS SITES" },
+                ask: () => "THE LAUNCHER HAS NOTHING TO DO HERE" },
     core:     { id: "photonic_shield", name: "PHOTONIC SHIELD", short: "SHIELD", icon: "◈", col: "#5ff7e0", aim: ["enemy"], use: (f, p) => techShieldAt(f, p.enemy),
                 ask: () => "TAP THE CREATURE (OR ITS CARD) TO SHIELD AGAINST" },
     fire:     { id: "thermite_drill", name: "THERMITE DRILL", short: "DRILL", icon: "✹", col: "#ff8a3a", aim: ["enemy"], use: (f, p) => p.rubble ? _techDrillRubble(f, p.rubble) : techDrillFoe(f, p.enemy),
@@ -226,13 +230,14 @@ function _techFoeOk(foe) { return !!foe && !foe.dead && foe.team !== "green" && 
 // REMOVED (build 2026-11-17et; the owner, 2026-11-28, of throwing a follower at an enemy for damage: "Remove it"; the Notion note of 2026-11-20: "Combat mode [...] is removed entirely"): the launcher
 // is a way up only. The call is kept so nothing that asks it breaks: it refuses, and says so. (A new combat ability for the electric technician is open: docs/TECHNICIANS.md.)
 function techLaunchAt(tech, who, foe) {
-    return { ok: false, why: "THE LAUNCHER NO LONGER THROWS AT ENEMIES · IT LIFTS YOU AT ITS SITES" };
+    return { ok: false, why: "THE LAUNCHER NO LONGER THROWS AT ENEMIES" };
 }
 // THE CHIP (⚡ LAUNCH): the launcher site near you. None near: it says so. One with no launcher yet: the technician sets it up. One with a launcher that carries you: you ride it.
+// (The map has no site since 2026-12-18, so this always says so, and the chip that called it is not shown: techChipState. PROVISIONAL words, the agent's.)
 function techLauncherChip(tech) {
     const p = _techRider(); if (!p) return { ok: false, why: "NOBODY TO LAUNCH" };
     let s = null, bd = TECH_AB.launch.near * 2; for (const q of _techSites()) { const d = Math.hypot(q.at[0] - p.x, q.at[1] - p.y); if (d <= bd) { bd = d; s = q; } }
-    if (!s) return { ok: false, why: "NO LAUNCHER SITE NEAR · THE LAUNCHER LIFTS YOU AT ITS SITES" };
+    if (!s) return { ok: false, why: "THE LAUNCHER HAS NOTHING TO DO HERE" };
     if (!techLauncherAt(s.id)) { const r = techSiteSetup(s); if (r.ok) _techSay("⚡ " + _techName(r.tech) + " IS SETTING UP A KINETIC LAUNCHER", "#ffe733"); return r; }
     return s.rider ? techSiteRide(s) : { ok: false, why: "TAP ITS TAG, THEN A FOLLOWER TO SEND UP" };
 }
@@ -520,7 +525,7 @@ function techRubbleDrill(r) {
 function _techDrillRubble(tech, r) {
     if (techRubbleOpen(r)) return { ok: false, why: "IT IS DRILLED THROUGH" };
     if (_techDrilling(r)) return { ok: false, why: "IT IS BEING DRILLED" };
-    if (!_techCanReach(tech, r)) return { ok: false, why: r.inside ? "IT IS DRILLED FROM INSIDE · SEND A FIRE TECHNICIAN IN WITH THE KINETIC LAUNCHER" : "IT CANNOT GET TO THE RUBBLE FROM HERE" };   // (the choke of a tunnel: the way in is the launcher)
+    if (!_techCanReach(tech, r)) return { ok: false, why: r.inside ? "IT IS DRILLED FROM INSIDE" : "IT CANNOT GET TO THE RUBBLE FROM HERE" };   // (the choke of a tunnel: the way in is the launcher)
     _techDrillStart(tech, { rubble: r.id }); return { ok: true };
 }
 // THE DRILL IS NOT USED ON ENEMIES (the owner, 2026-11-13: "make it to where Thermite Drill, you can't use that on enemies"; build 2026-11-13k). It did before: three hits a second apart on an enemy it could see. It drills RUBBLE only now (its
@@ -1529,6 +1534,7 @@ function _techFluxKey(e) {
 // ── the chip on a technician's squad card (js/party.js partySlotsUpdate): { text, cls } or null ──
 function techChipState(f) {
     const ab = techAbilityOf(f); if (!ab) return null;
+    if (ab.id === "kinetic_launcher" && !_techSites().length) return null;   // (a chip that can do nothing is not shown: the launcher's only use was its sites, removed 2026-12-18; the agent's, PROVISIONAL)
     const ic = ab.icon || "⚡";
     if (techAim && techAim.f === f && techAim.ab === ab) return { text: "✕ AIMING", cls: "aim" };
     if (f._abBusy) return { text: ic + " " + ({ setup: "SETTING UP", combat: "THROWING", drill: "DRILLING", blight: "PLACING" }[f._abBusy.kind] || "BUSY"), cls: "busy" };
@@ -1542,8 +1548,8 @@ function techAbilityInfo(f) {
     const w = techReadyIn(f), ready = f._abBusy ? "BUSY" : w > 0 ? "IN " + Math.ceil(w / 60) + " S" : _techMember(f) ? "NOW" : "IN THE SQUAD ONLY";
     if (ab.id === "kinetic_launcher") {
         const T = TECH_AB.launch;
-        return { h: "ABILITY · " + ab.name, note: "At a launcher site it sets a launcher up for good (the ⚡ chip on its squad card, or the site's tag). The launcher is a way up: the one under the Arena Catwalk launches you straight up onto it, and your squad after you; the one in the Sewers carries you over the river. It no longer throws a follower at an enemy.",
-                 rows: [["LAUNCHES", "you, then your squad, straight up"], ["FIRST WAIT", Math.round(TECH_AB.joinWait / 60) + " s after it joins the squad"], ["READY", ready]] };
+        return { h: "ABILITY · " + ab.name, note: "It has no use on the map for now. It no longer throws a follower at an enemy, and its launcher sites are removed.",
+                 rows: [["FIRST WAIT", Math.round(TECH_AB.joinWait / 60) + " s after it joins the squad"], ["READY", ready]] };
     }
     if (ab.id === "photonic_shield") {
         const S = TECH_AB.shield;

@@ -41081,12 +41081,7 @@ const FACILITY_MAP = {
         { id: "pk_chamber_mutagen_2", room: "crystal_chamber", at: [320, 320], items: [["mutagen_sample", 1]], class: "mutator", note: "Another sample in the chamber (Mutator)." },
         { id: "pk_sewer_sample", room: "sewers", at: [356, 1064], items: [["sewer_sample", 1]], note: "A water sample on the SAMPLE BANK (the owner, 2026-11-07: \"a little water sample is on the other side of the bank of the river\"): the west end of the south bank, walled off by the rock fall; reached by an ice bridge, the drill, or the launcher (and back through the drain pipe)." },
     ],
-    launchSites: [
-        { id: "site_arena_catwalk", room: "arena", label: "Arena Catwalk", to: "catwalks", lift: true, rider: true, at: [1000, 1000], land: [1020, 1000],
-            note: "The launcher stands on the arena floor under the catwalks' railing, between the two tanks' footbridges, and throws a follower up onto the catwalks; the catwalks' LEDGE (ledge_catwalks) is the way back down into the arena. (Its broken section, the old way down, went in build 2026-11-07qq: the owner chose \"Only its way back\".)" },
-        { id: "site_sewer_tunnel", room: "sewers", label: "Sample bank", to: "sewers", pocket: true, rider: true, at: [360, 897], land: [340, 1030],
-            note: "On the north ledge across the river from the sample bank (the owner, 2026-11-07: \"Launch over the river\"; the id is the old one, kept for saves): it throws you, or a follower, over the river onto the bank; the drain pipe in the bank's back wall is the way back (\"Pipe shortcut\")" },
-    ],
+    launchSites: [],
     ledges: [
         { id: "ledge_catwalks", room: "catwalks", toRoom: "arena", label: "Catwalk ledge", at: [1020, 920], to: [940, 920],
             note: "The catwalks' west edge over the arena floor, just south of the power module's spot (where the owner's yellow line goes down, 2026-11-07): hazard paint on the lip, a gap in the railing, arrows pointing down. You land four tiles out, over the crates, where the camera sees you come down (the floor right under the edge is hidden behind the raised deck). (Ten tiles north since 2026-12-18, the crates with it: the arena's south wall is a curve, and the floor it came down on is rock.)" },
@@ -57941,7 +57936,7 @@ const TECH_AB = {
 };
 const TECH_ABILITIES = {
     electric: { id: "kinetic_launcher", name: "KINETIC LAUNCHER", short: "LAUNCH", icon: "⚡", col: "#ffe733", aim: [], use: (f) => techLauncherChip(f),
-        ask: () => "THE LAUNCHER WORKS AT ITS SITES" },
+        ask: () => "THE LAUNCHER HAS NOTHING TO DO HERE" },
     core: { id: "photonic_shield", name: "PHOTONIC SHIELD", short: "SHIELD", icon: "◈", col: "#5ff7e0", aim: ["enemy"], use: (f, p) => techShieldAt(f, p.enemy),
         ask: () => "TAP THE CREATURE (OR ITS CARD) TO SHIELD AGAINST" },
     fire: { id: "thermite_drill", name: "THERMITE DRILL", short: "DRILL", icon: "✹", col: "#ff8a3a", aim: ["enemy"], use: (f, p) => p.rubble ? _techDrillRubble(f, p.rubble) : techDrillFoe(f, p.enemy),
@@ -58048,7 +58043,7 @@ function _techSettingUp(s) { return typeof followers !== "undefined" && follower
 function _techThrowable(g, by) { return !!g && !g.dead && g.isFollower === true && g.team === "green" && g !== by && !g._flight && !g._launchLoad && !g._siteWork && !g.returningToCrystal; }
 function _techFoeOk(foe) { return !!foe && !foe.dead && foe.team !== "green" && !(typeof isHostileTarget === "function" && !isHostileTarget(foe)); }
 function techLaunchAt(tech, who, foe) {
-    return { ok: false, why: "THE LAUNCHER NO LONGER THROWS AT ENEMIES · IT LIFTS YOU AT ITS SITES" };
+    return { ok: false, why: "THE LAUNCHER NO LONGER THROWS AT ENEMIES" };
 }
 function techLauncherChip(tech) {
     const p = _techRider();
@@ -58063,7 +58058,7 @@ function techLauncherChip(tech) {
         }
     }
     if (!s)
-        return { ok: false, why: "NO LAUNCHER SITE NEAR · THE LAUNCHER LIFTS YOU AT ITS SITES" };
+        return { ok: false, why: "THE LAUNCHER HAS NOTHING TO DO HERE" };
     if (!techLauncherAt(s.id)) {
         const r = techSiteSetup(s);
         if (r.ok)
@@ -58506,7 +58501,7 @@ function _techDrillRubble(tech, r) {
     if (_techDrilling(r))
         return { ok: false, why: "IT IS BEING DRILLED" };
     if (!_techCanReach(tech, r))
-        return { ok: false, why: r.inside ? "IT IS DRILLED FROM INSIDE · SEND A FIRE TECHNICIAN IN WITH THE KINETIC LAUNCHER" : "IT CANNOT GET TO THE RUBBLE FROM HERE" };
+        return { ok: false, why: r.inside ? "IT IS DRILLED FROM INSIDE" : "IT CANNOT GET TO THE RUBBLE FROM HERE" };
     _techDrillStart(tech, { rubble: r.id });
     return { ok: true };
 }
@@ -60244,6 +60239,8 @@ function techChipState(f) {
     const ab = techAbilityOf(f);
     if (!ab)
         return null;
+    if (ab.id === "kinetic_launcher" && !_techSites().length)
+        return null;
     const ic = ab.icon || "⚡";
     if (techAim && techAim.f === f && techAim.ab === ab)
         return { text: "✕ AIMING", cls: "aim" };
@@ -60261,8 +60258,8 @@ function techAbilityInfo(f) {
     const w = techReadyIn(f), ready = f._abBusy ? "BUSY" : w > 0 ? "IN " + Math.ceil(w / 60) + " S" : _techMember(f) ? "NOW" : "IN THE SQUAD ONLY";
     if (ab.id === "kinetic_launcher") {
         const T = TECH_AB.launch;
-        return { h: "ABILITY · " + ab.name, note: "At a launcher site it sets a launcher up for good (the ⚡ chip on its squad card, or the site's tag). The launcher is a way up: the one under the Arena Catwalk launches you straight up onto it, and your squad after you; the one in the Sewers carries you over the river. It no longer throws a follower at an enemy.",
-            rows: [["LAUNCHES", "you, then your squad, straight up"], ["FIRST WAIT", Math.round(TECH_AB.joinWait / 60) + " s after it joins the squad"], ["READY", ready]] };
+        return { h: "ABILITY · " + ab.name, note: "It has no use on the map for now. It no longer throws a follower at an enemy, and its launcher sites are removed.",
+            rows: [["FIRST WAIT", Math.round(TECH_AB.joinWait / 60) + " s after it joins the squad"], ["READY", ready]] };
     }
     if (ab.id === "photonic_shield") {
         const S = TECH_AB.shield;
@@ -63143,28 +63140,15 @@ const PUZZLES = {
         objects: {
             sample: { id: "pk_sewer_sample", kind: "pickup", item: "sewer_sample", where: "the sample bank: the west end of the south bank, walled off by the rock fall" },
             choke: { id: "rubble_sewer_bank", kind: "rubble", solid: "sewer_bank_rock", where: "the rock fall across the south ledge at the bank's east side, five tiles of it", hits: 6, inside: false },
-            site: { id: "site_sewer_tunnel", kind: "launchSite", pocket: true, rider: true, where: "the north ledge across the river from the bank" },
             pipe: { id: "portal_sewer_pipe_in", kind: "portal", to: "portal_sewer_pipe_out", where: "the drain pipe from the bank's back wall under the river to the north ledge; its ledge end opens only from inside" },
         },
         solutions: [
-            { id: "ride", title: "THE LAUNCHER", follower: "electric", ability: "launch", steps: ["setup", "ride", "walk", "pickup", "pipe"],
-                text: "THE ELECTRIC TECHNICIAN SETS A LAUNCHER UP ACROSS THE RIVER; YOU RIDE IT OVER, TAKE THE VIAL, AND CRAWL BACK THROUGH THE DRAIN PIPE, WHOSE GRATE THEN STAYS OPEN." },
             { id: "drill", title: "THE DRILL", follower: "fire", ability: "drill", steps: ["drill", "walk", "pickup"],
                 text: "A FIRE TECHNICIAN DRILLS THE ROCK FALL THROUGH FROM THE SOUTH LEDGE; THEN THE BANK IS OPEN TO EVERYONE." },
             { id: "ice", title: "THE ICE BRIDGE", follower: "ice", ability: "frost", steps: ["bridge", "walk", "pickup"],
                 text: "AN ICE TECHNICIAN FREEZES A BRIDGE ACROSS THE RIVER ONTO THE BANK; YOU WALK OVER AND BACK." },
         ],
         contracts: {
-            setup: { actor: "electric technician", via: "techSiteSetup(site)", fns: ["techSiteSetup", "techLauncherAt"], target: "the launcher site on the north ledge across the river from the bank",
-                needs: ["an electric technician in the squad, ready", "no launcher at the site yet"], refuses: ["SETTING IT UP NEEDS AN ELECTRIC TECHNICIAN IN YOUR SQUAD", "A LAUNCHER IS ALREADY HERE", "IT IS BEING SET UP"],
-                does: "the launcher is built over TECH_AB.launch.setup frames and stays for good (saved: launchers)", retry: "walking away interrupts nothing of it; a built launcher is never built again" },
-            ride: { actor: "the player", via: "techSiteRide(site) (the launcher's tag, twice)", fns: ["techSiteRide", "techFlightStep", "facilityPlayerStep"], target: "the launcher at the site, up",
-                needs: ["the launcher is up and not in use", "the site carries a rider (`rider`)", "the player is not up there already, not in the air, not in a doorway", "a way to walk to the pad"],
-                refuses: ["IT THROWS FOLLOWERS ONLY", "NO LAUNCHER HERE YET", "NOT NOW", "THE LAUNCHER IS IN USE", "YOU ARE UP THERE ALREADY", "NO WAY TO THE LAUNCHER FROM HERE"],
-                does: "the player walks to the pad and is thrown the site's arc (TECH_AB.launch.siteFlight frames; nothing else moves them and no wall or solid stops them: facilityPlayerStep) over the river to the site's `land` on the bank", retry: "a refused ride changes nothing; the launcher is reusable; a walk elsewhere calls the ride off, and so does not reaching the pad in TECH_AB.launch.loadWait" },
-            launch: { actor: "any squad follower, picked", via: "techSiteLaunch(site, follower)", fns: ["techSiteLaunch", "techFlightStep"], target: "the site, with its launcher up",
-                needs: ["the launcher is up and not in use", "the follower is not up there already"], refuses: ["NO LAUNCHER HERE YET", "THE LAUNCHER IS IN USE", "IT IS IN THERE ALREADY"],
-                does: "the follower flies the arc and lands at `land`; it waits there (_pocketHold, still a squad member) until the player is up there too or the way is open, or it is called (COME) or ordered; then it comes back through the drain pipe (js/facilityportals.js _pFollowScan)", retry: "a refused launch changes nothing" },
             pipe: { actor: "the player (and the squad following them; a follower left on the bank comes by itself)", via: "walking into the drain pipe's mouth (js/facilityportals.js facilityPortalTick)", fns: ["facilityPortalTick", "facilityPortalShut", "facilityPortalStart"],
                 target: "the pipe's mouth in the bank's back wall", needs: ["the player is on the bank", "for the way back in from the ledge: the grate opened from inside once"], refuses: ["(the shut grate: its tag says ITS GRATE OPENS FROM INSIDE and nothing happens)"],
                 does: "the screen fades, the player (and the squad near them) comes out on the north ledge; the grate swings open for good, a shortcut both ways (saved: pipes)", retry: "it can be crawled again either way once open" },
@@ -63197,16 +63181,13 @@ function puzzleState(id) {
     const D = PUZZLES[id];
     if (!D)
         return null;
-    const R = puzzleRecord(id), pk = _puzzlePickup(D.objects.sample.id), S = D.objects.site;
+    const R = puzzleRecord(id), pk = _puzzlePickup(D.objects.sample.id);
     const taken = !!(pk && pk.taken) || (typeof _fp !== "undefined" && _fp && Array.isArray(_fp.taken) && _fp.taken.includes(D.objects.sample.id));
     const chokeOpen = typeof facilitySolidIsOpen === "function" && facilitySolidIsOpen(D.objects.choke.solid);
-    const launcherUp = typeof techLauncherAt === "function" && !!techLauncherAt(S.id);
-    const site = typeof _techSite === "function" ? _techSite(S.id) : null;
-    const iced = !!(site && !chokeOpen && typeof _pComp === "function" && _pComp(site.land[0], site.land[1]) === _pComp(site.at[0], site.at[1]));
-    const up = !!(site && !chokeOpen && !iced && typeof _pComp === "function" && typeof player !== "undefined" && _pComp(player.x, player.y) === _pComp(site.land[0], site.land[1]));
-    const inside = typeof followers !== "undefined" ? followers.some(f => f && !f.dead && f._pocketHold === S.id) : false;
+    const launcherUp = false, up = false, inside = false;
+    const iced = !chokeOpen && !!pk && typeof _pComp === "function" && typeof player !== "undefined" && _pComp(pk.x, pk.y) !== undefined && _pComp(pk.x, pk.y) === _pComp(player.x, player.y);
     if (taken && !R.solvedAt) {
-        R.how = chokeOpen ? "drill" : iced ? "ice" : up ? "ride" : "other";
+        R.how = chokeOpen ? "drill" : iced ? "ice" : "other";
         R.solvedAt = _puzzleNow();
     }
     return { id, solved: !!R.solvedAt, how: R.how, solvedAt: R.solvedAt, sampleTaken: taken, chokeOpen, launcherUp, inside, up };
@@ -63279,7 +63260,7 @@ const QUEST_STEPS = {
     purify: [
         { id: "samples", title: "COLLECT THE SAMPLES",
             text: Q => { const h = questSamplesHeld(), P = QUEST_PURIFY; return "ANT SAMPLES " + Math.min(P.samples, h.ant) + "/" + P.samples + " (THE TOXIC ANTS OF THE SEWERS DROP THEM) · WATER SAMPLE " + Math.min(1, h.water) + "/1 (THE BANK ACROSS THE RIVER, AT ITS WEST END)."; },
-            hint: Q => "THE BANK IS CUT OFF: AN ICE TECHNICIAN FREEZES A BRIDGE OVER THE RIVER, A FIRE TECHNICIAN DRILLS ITS ROCK FALL FROM THE SOUTH LEDGE, OR AN ELECTRIC TECHNICIAN'S LAUNCHER THROWS YOU OVER (TAP ITS TAG TWICE; THE DRAIN PIPE BRINGS YOU BACK).", done: Q => questSamplesReady(Q) },
+            hint: Q => "THE BANK IS CUT OFF: AN ICE TECHNICIAN FREEZES A BRIDGE OVER THE RIVER OR A FIRE TECHNICIAN DRILLS ITS ROCK FALL FROM THE SOUTH LEDGE.", done: Q => questSamplesReady(Q) },
         { id: "turnin", title: "TAKE THE SAMPLES TO THE LAB", text: Q => "THE ANALYSIS BENCH: THE CABINET AT THE WEST END OF THE EXPERIMENT LAB. STAND AT IT AND PRESS E (OR TAP IT).", hint: Q => "IT TAKES THE THREE ANT SAMPLES AND THE WATER SAMPLE TOGETHER.", done: Q => !!Q.turnedInAt },
         { id: "module", title: "BUY THE PURIFICATION MODULE", text: Q => "AT THE ANALYSIS BENCH: ◆" + QUEST_PURIFY.modulePrice + ". YOU HAVE ◆" + (typeof shardCount === "number" ? shardCount : 0) + ".", hint: Q => "KILLS PAY SHARDS. THE MODULE GOES IN YOUR PACK.", done: Q => !!Q.moduleAt },
         { id: "install", title: "INSTALL THE MODULE IN THE NEST",

@@ -4,6 +4,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-18
 
+### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over `2026-11-17kw`) · LAUNCHER SITES REMOVED
+- **The ask** (the owner, 2026-12-18): "Remove that launcher site on the arena floor, launcher sites don't exist. You can use the hover shell to bounce up to an area to obtain items from new areas but it's just you who can bounce up. The hover shell stands still and you bounce up." And: "Just remove the launcher site. The hover shell and manta ray are different".
+- **Removed:** every launcher site (`js/facilitymap.js` `launchSites: []`): the arena's, under the catwalks' railing, with its tag, highlight, tap and launcher; and the old Sewers' (in no player's game), with the sample puzzle's launcher route (`js/puzzles.js`) and its line in the old quest's hint (`js/quests.js`). Nothing offers a site; the site code in `js/techabilities.js` is kept and quiet.
+- **The Kinetic Launcher's chip is not shown** (the agent's, provisional): with no site the ability has nothing to do on the map. Its INFO card says so. Its messages no longer name sites. No battle move, number or card is changed.
+- **Old saves:** a `launchers` list that names a removed site loads without error and without effect.
+- **The catwalks:** the ledge down stays. The way up that is left is BLOOM's REEF climb; no new way up was made (`OPEN-QUESTIONS.md`).
+- **Designed, not built:** the bounce (the Hover Shell stands still one or two tiles from a ledge and bounces only you up; the squad waits below; a broken ramp is the way back down): `TECHNICIANS.md`. Which form bounces is open.
+- **Tests:** `tests/techabilities.js` (no site, nothing offered where it was, the old save, the ledge; the real page), `tests/rooms.js`, `tests/fluxmove.js`, `tests/facility.js`; the Bible's words and its one number.
+
 ### Build `2026-11-17kw` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17kv`) · THE ARENA ROUND: A CURVED SOUTH WALL, A CIRCULAR COURT, RING TERRACES
 - **The ask** (the owner, 2026-12-18, on seeing the bowl): "Let's make the back wall or the southern wall have a sort of rounded look. And that will be the wall for the circular enclosure for the arena. I don't like the rectangle look, and then it steps down into the circular court during the battle."
 - **The round bowl** (`FACILITY.md`, "The round arena"): a circular court of packed earth six tiles in radius in the middle of the arena, two ring terraces a tile wide round it, the rim from eight tiles out (`js/facilitymap.js` `r_arena_bowl`, `bowl: { c, r }`; `js/facility.js`). 3 tiles under the rim (it was 1.8; the agent's, provisional), so the steps show from the game's camera. Walking stays flat.

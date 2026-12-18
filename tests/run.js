@@ -110,7 +110,7 @@ const SUITES = [
     ['room capacity, who makes room, the arena over its six', 'rooms.js'],
     ['the corners: the target\'s dial and ammunition bottom right, the place\'s corner without the objective plate (the quest box has it)', 'corners.js'],
     ['a squad member\'s card on the fly: ALL instead of the element picker, a tap picks a member, INDEX and DISMISS FROM SQUAD', 'squadfly.js'],
-    ['the technicians\' abilities: one table, one way in; the Kinetic Launcher\'s throw, its launcher site, the Arena Catwalk and the catwalks\' ledge', 'techabilities.js'],
+    ['the technicians\' abilities: one table, one way in; the Kinetic Launcher\'s throw removed, no launcher site (removed 2026-12-18), the catwalks\' ledge', 'techabilities.js'],
     ['the other five technicians\' Level 1 abilities: the Photonic Shield, the Thermite Drill and the arena\'s rubble, the Frost Patch, the Blight Spider and the play clock, FLUX MOVE\'s chip', 'techlevel1.js'],
     ['REEF, the coral crab\'s (BLOOM\'s Technician): a climb only (since build 2026-11-13t), onto any high ground over floor (you and your followers, both ways, one each, not through glass nor from ice, saved; the catwalks\' deck tapped by its lip), and REEF PILLAR, its Ultimate, whose rock blocks and mends', 'reef.js'],
     ['The items in 3D (every item\'s icon and floor model from one list of models; the flat drawing until the sheet arrives; the drilled rock as its model) and the PACK\'s tiles as translucent glossy buttons', 'itemicons.js'],
