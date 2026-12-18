@@ -1344,6 +1344,7 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 - Whether and when the followers become clay in the game (the player is a design sheet only for now).
 - Chunky CRT buttons (in the brief): not on the player; for followers with a screen, or dropped?
 - The cube's class gear (the Gambler's shirt, the spider mech, the lab coat): clay, or real materials?
+- ADOBE's approved clay shape (a straight stack on four thick legs, amber glass inside; `CLAY-STYLE.md` §8.1) differs from its game model (a flared bell on four blocks): if the followers become clay in the game, does ADOBE's game model change to it, and do its rules (it slides on its blocks, nothing steps) stay?
 - How abstract the clay is (the owner: "a little bit more abstract"): `clayify.js --abstract`, 0.5 the agent's start; to choose on the first followers.
 - Every value the sheet marks proposed (hex codes, scale, polycounts, map sizes).
 

@@ -37,6 +37,10 @@ const TOUCH = {
   // of the second: "Skinnier and dirt more irregular" (how skinny, 0.7 of the width, and how irregular, the agent's, proposed);
   // of the third: "Smaller", the worm shorter ("DUSTJAW: worm shorter"): 10% longer than the game's model, not 30% (the agent's, proposed).
   // tube: its body is rings of 32 points, 77 of them up to where the tip rounds (forms44.js, No. 952): every ring the same width, the trunk stretched.
+  // the owner, 2026-12-18: "ADOBE: keep grey", "ADOBE light: amber glass", its shape "Straighter, no marshmallow shoes one straight stack", its feet "One structure, like
+  // Eiffel Tower of stone, thickkkkk". Its shape is changed, so it is drawn by its own builder in this file (adobeClay), not from forms44.js; its sizes are the
+  // game model's where they still apply, the legs, the band over them and the straight taper the agent's, proposed.
+  adobe: { build: 'adobe' },
   dustjaw: { abstract: 1, tube: { ring: 32, body: 77, longer: 0.1, width: 0.7 }, lumps: 1 },
 };
 const jobs = IDS.split(',').map(s => {
@@ -82,19 +86,56 @@ window.__clay = function (job, VIEW, ABSTRACT, TURN) {
   const [rc, rg] = canvas(); { const img = rg.createImageData(N, N), d = img.data; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const v = 150 + fbm(x / 120, y / 120, 4) * 45; const i = (y * N + x) * 4; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } rg.putImageData(img, 0, 0); }
   const rmap = new T.CanvasTexture(rc); rmap.wrapS = rmap.wrapT = T.RepeatWrapping;
 
+  function lumpBox(w, h, d, r, seg, o) { o = o || {}; const g = new T.BoxGeometry(w, h, d, seg, seg, seg), p = g.attributes.position, v = new T.Vector3(), c = new T.Vector3(), n = new T.Vector3(), ix = w / 2 - r, iy = h / 2 - r, iz = d / 2 - r, s = o.seed || 0;
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); c.set(Math.max(-ix, Math.min(ix, v.x)), Math.max(-iy, Math.min(iy, v.y)), Math.max(-iz, Math.min(iz, v.z))); n.subVectors(v, c); if (n.lengthSq() > 0) n.normalize(); v.copy(c).addScaledVector(n, r);
+      v.addScaledVector(n, fbm(v.x * (o.freq || 1.3) + s, v.y * (o.freq || 1.3) + s * 2, v.z * (o.freq || 1.3) + s * 3) * (o.amp || 0)); p.setXYZ(i, v.x, v.y, v.z); }
+    g.computeVertexNormals(); weld(g); return g; }
+  // ── ADOBE, rebuilt in clay by the owner's words (TOUCH.adobe): one straight stack of grey bricks on four thick legs, an amber glass core inside
+  function adobeClay() {
+    const g = new T.Group(), b = new T.Group(); g.add(b); b.scale.setScalar(2.1);
+    const CH = .135, J = .02, bh = CH - J, TH = .13, LEG = .3, NL = 3, NB = 6;      // a course; the gap; a brick's height; a wall's thickness; a leg's width; leg courses; body courses
+    const W0 = .6, W1 = .44, W2 = .31;                                              // half-widths: the legs' feet, the band over them, the top
+    const greys = [0x9b9b98, 0x8e8f8d, 0x83868b].map(c => clayOf(lin(c))), pale = clayOf(lin(0xd2ccc0));
+    const bk = (lx, ly, lz, x, y, z, m) => { const me = new T.Mesh(lumpBox(lx, ly, lz, .012, 6, { amp: .002, freq: 9, seed: (x * 31 + y * 17 + z * 7) % 5 }), m || greys[Math.abs(Math.round(x * 41 + y * 29 + z * 13)) % 3]);
+      me.position.set(x, y, z); me.rotation.y = .015 * Math.sin(x * 50 + y * 70); me.castShadow = me.receiveShadow = true; me.userData.done = true; b.add(me); return me; };
+    const yOf = k => (k + .5) * CH;
+    // the legs: one square brick a course at each corner, stepping in as they rise (splayed out at the foot, as the Eiffel Tower's)
+    for (let k = 0; k < NL; k++) { const w = W0 + (W1 - W0) * (k / NL), c = w - LEG / 2; for (const sx of [-1, 1]) for (const sz of [-1, 1]) bk(LEG - J, bh, LEG - J, sx * c, yOf(k), sz * c); }
+    // a ring course: front and back walls run corner to corner on even courses, the sides on odd ones, so the corners lock
+    const ring = (k, w, skip) => { const y = yOf(k), full = k % 2 === 0, o = w - TH / 2;
+      for (const s of [-1, 1]) { const n = 3, L = 2 * w / n; for (let i = 0; i < n; i++) { const a = -w + (i + .5) * L; full ? bk(L - J, bh, TH, a, y, s * o) : bk(TH, bh, L - J, s * o, y, a); }
+        const span = 2 * (w - TH), m = 2, L2 = span / m; for (let i = 0; i < m; i++) { const a = -span / 2 + (i + .5) * L2; if (skip && skip(s, i, full)) continue; full ? bk(TH, bh, L2 - J, s * o, y, a) : bk(L2 - J, bh, TH, a, y, s * o); } } };
+    ring(NL, W1);                                                                    // the band over the legs: the whole stack stands on it
+    let PX = 0, PL = 0;
+    for (let k = 1; k <= NB; k++) { const w = W1 + (W2 - W1) * (k / NB);              // the body: straight, stepping in a little each course
+      ring(NL + k, w, k === 4 ? (s, i, full) => { if (!full && s === 1 && i === 1) { PL = 2 * (w - TH) / 2; PX = w; return true; } return false; } : null); }
+    // the pale brick standing a little out of its face, fourth body course (a course whose front is two bricks), right of the middle as you face it
+    { const k = NL + 4, w = W1 + (W2 - W1) * (4 / NB), span = 2 * (w - TH), a = span / 4; bk(PL - J - .01, bh - .015, TH + .05, a, yOf(k), w - TH / 2 + .05, pale); }
+    // the top: four bricks round a small gap, its light coming up it
+    { const k = NL + NB + 1, w = W2, e = .05, y = yOf(k), A = w + e - J, B2 = w - e - J, c1 = (w - e) / 2, c2 = (w + e) / 2;
+      bk(A, bh, B2, -c1, y, -c2); bk(B2, bh, A, c2, y, -c1); bk(A, bh, B2, c1, y, c2); bk(B2, bh, A, -c2, y, c1); }
+    // the core: amber glass filling the inside, lit from within; its light shows between the bricks, up the top's gap and under the legs
+    const amber = new T.MeshPhysicalMaterial({ color: lin(0xc9731a), emissive: lin(0xff8a1e), emissiveIntensity: .55, roughness: .06, metalness: 0, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 1.5 });
+    const y0 = yOf(NL) - CH / 2, y1 = yOf(NL + NB) + CH / 2 - .01, wi = W1 - TH - .005, wt = W2 + (W1 - W2) / NB - TH - .005;
+    const core = new T.Mesh(new T.CylinderGeometry(wt * Math.SQRT2, wi * Math.SQRT2, y1 - y0, 4, 1), amber); core.rotation.y = Math.PI / 4; core.position.y = (y0 + y1) / 2; core.userData.done = true; b.add(core);
+    const under = new T.Mesh(lumpBox(2 * (W1 - LEG) + .04, .05, 2 * (W1 - LEG) + .04, .02, 6, {}), amber); under.position.y = y0 - .01; under.userData.done = true; b.add(under);
+    const L = new T.PointLight(0xff9a3a, 1.6, 2.6, 2); L.position.set(0, (y0 + y1) / 2 * 2.1, 0); g.add(L);
+    const L2 = new T.PointLight(0xffa040, 1.1, 1.6, 2); L2.position.set(0, (y0 - .05) * 2.1, 0); g.add(L2);
+    return { g, b, update() {} };
+  }
   // ── THE FOLLOWER: its own model, as the game's sheets have it
   EL = { color: job.color }; setElementColour(job.color);
-  const B = FORMS2[job.form] ? FORMS2[job.form].build() : FORMS[job.form].build();
+  const B = job.touch && job.touch.build === 'adobe' ? adobeClay() : FORMS2[job.form] ? FORMS2[job.form].build() : FORMS[job.form].build();
   if (B.update) { try { B.update(0.6, 0); } catch (e) {} }
   const S = new T.Scene(); S.background = new T.Color(lin(0xe9e6e1)); S.environment = env;
   const F = new T.Group(); F.add(B.g); F.rotation.y = TURN * Math.PI / 180; S.add(F); F.updateMatrixWorld(true);
 
   // ── THE CLAY PASS
   const box0 = new T.Box3().setFromObject(B.g), size0 = box0.getSize(new T.Vector3()).length();
-  const clays = new Map(), lum = c => .2126 * c.r + .7152 * c.g + .0722 * c.b;
+  const lum = c => .2126 * c.r + .7152 * c.g + .0722 * c.b;
   function clayOf(c0) {   // the part's own colour, into clay's range (stored colours are linear, as the game draws them)
     const hsl = {}; c0.getHSL(hsl); const l = Math.min(.82, Math.max(hsl.l, .2)), s = Math.min(.8, hsl.s * .9);   // the dark metals lifted to a mid clay; the rest keeps its colour
-    const key = Math.round(hsl.h * 60) + ',' + Math.round(s * 20) + ',' + Math.round(l * 20); if (clays.has(key)) return clays.get(key);
+    const key = Math.round(hsl.h * 60) + ',' + Math.round(s * 20) + ',' + Math.round(l * 20); const clays = clayOf.cache || (clayOf.cache = new Map()); if (clays.has(key)) return clays.get(key);
     const m = new T.MeshPhysicalMaterial({ color: new T.Color().setHSL(hsl.h, s, l), map: cmap, bumpMap: bump, bumpScale: .0055 * (1 + ABSTRACT * .6), roughnessMap: rmap,
       roughness: .85, metalness: 0, clearcoat: .08, clearcoatRoughness: .5, sheen: lin(0x5a5048), envMapIntensity: .45 }); clays.set(key, m); return m;
   }
@@ -150,8 +191,8 @@ window.__clay = function (job, VIEW, ABSTRACT, TURN) {
   let tubeMesh = null; if (job.touch && job.touch.tube) B.g.traverse(o => { if (o.isMesh && o.geometry.attributes.position.count % job.touch.tube.ring === 0 && o.geometry.attributes.color && (!tubeMesh || o.geometry.attributes.position.count > tubeMesh.geometry.attributes.position.count)) tubeMesh = o; });
   B.g.traverse(o => {
     if (o.isLine || o.isLineSegments || o.isSprite || o.isPoints) { drop.push(o); return; }
-    if (o.isLight) { o.intensity *= .35; return; }
-    if (!o.isMesh || !o.visible) return;
+    if (o.isLight) { if (!(job.touch && job.touch.build)) o.intensity *= .35; return; }
+    if (!o.isMesh || !o.visible || o.userData.done) return;
     const m0 = Array.isArray(o.material) ? o.material[0] : o.material, c0 = (m0.color || new T.Color(1, 1, 1)).clone();
     if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
     const ws = o.getWorldScale(new T.Vector3()), rad = o.geometry.boundingSphere.radius * Math.max(ws.x, ws.y, ws.z);
