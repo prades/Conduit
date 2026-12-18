@@ -84,7 +84,7 @@ const near = (a, b, tol, m) => { if (!(Math.abs(a - b) <= tol)) throw new Error(
                 }
             }
             o.span = [y0, y1]; return o; })()`);
-        same(r.bad.join(' '), '', 'taps that made no climb up to the catwalks where they were (' + r.n + ' taps along y ' + r.span.join(' to ') + ')'); ok(r.rows >= 12, 'rows along the edge with arena floor beside it: ' + r.rows);
+        same(r.bad.join(' '), '', 'taps that made no climb up to the catwalks where they were (' + r.n + ' taps along y ' + r.span.join(' to ') + ')'); ok(r.rows >= 8, 'rows along the edge with arena floor beside it: ' + r.rows);   // (nine since 2026-12-18: the arena's south wall is a curve, and the catwalks stand over its floor only as far south as the curve begins; there were more than twelve)
     });
     group('REEF PILLAR\'S ROCK (the outcrops\' rock; REEF\'s own outcrop went in build 2026-11-13t, so these are its Ultimate\'s spikes\' rules: one spike, grown where the check wants it)');
     check('a spike grows when its shards land; an enemy walking at it is held at its edge (and slides round it); one standing where it grows is put out beside it; your followers and you walk over it; it hurts no one', () => {
@@ -133,7 +133,7 @@ const near = (a, b, tol, m) => { if (!(Math.abs(a - b) <= tol)) throw new Error(
         same(r.ok, true, 'refused: ' + r.why); same(r.footRoom, 'arena', 'its foot'); same(r.topRoom, 'catwalks', 'its top'); same(r.apart, true, 'the two floors one stretch');
         near(r.edge[0], r.edgeX, 0.01, 'on the catwalks\' edge'); same(r.foot[0], Math.round(r.edgeX - 0.5) - 3, 'its foot 3 tiles out from the arena\'s last floor'); same(r.top[0], Math.round(r.edgeX + 0.5), 'its top on the catwalks\' first tile'); same(r.wait, 3600, 'the wait');
     });
-    check('the map has high ground over floor in two places today: the catwalks\' west edge over the arena (about 17 tiles) and the Catwalk Spur\'s west and south faces (since build 2026-11-12v) (the Nest\'s shelf went with the Nest, 2026-12-11); the walled-in edges by Teleport Room 2 are not climbs (no open face)', () => {
+    check('the map has high ground over floor in two places today: the catwalks\' west edge over the arena (about 10 tiles) and the Catwalk Spur\'s west and south faces (since build 2026-11-12v) (the Nest\'s shelf went with the Nest, 2026-12-11); the walled-in edges by Teleport Room 2 are not climbs (no open face)', () => {
         const r = J(`(function(){ const F = _fp.F, hits = {}; let n = 0;
             for (const w of F.walls) { const dx = w.b[0] - w.a[0], dy = w.b[1] - w.a[1], L = Math.hypot(dx, dy); if (L < 0.2 || w.window) continue; const nx = -dy / L, ny = dx / L;
                 for (let t = 0.25; t < L; t += 0.5) { const qx = w.a[0] + dx / L * t, qy = w.a[1] + dy / L * t, side = [];
@@ -141,7 +141,7 @@ const near = (a, b, tol, m) => { if (!(Math.abs(a - b) <= tol)) throw new Error(
                     if (!side[0] || !side[1]) continue; const ca = _pComp(side[0][0], side[0][1]), cb = _pComp(side[1][0], side[1][1]); if (ca === cb) continue;
                     const e = _techReefEdgeAt(w, qx, qy, ca, cb); if (!e) continue; n++; const k = __room(e.foot[0], e.foot[1]) + '>' + __room(e.top[0], e.top[1]); hits[k] = (hits[k] || 0) + 1; } }
             return { hits, n }; })()`);
-        same(Object.keys(r.hits).sort().join(), 'arena>catwalk_spur,arena>catwalks', 'where it can climb (the Nest\'s shelf from build 2026-11-12a till the Nest went, 2026-12-11; the Catwalk Spur since build 2026-11-12v): ' + JSON.stringify(r.hits)); ok(r.hits['arena>catwalks'] >= 54 && r.hits['arena>catwalks'] <= 80, 'samples along the catwalks\' edge (half a tile apart, both rooms\' pieces): ' + r.hits['arena>catwalks']); ok(r.hits['arena>catwalk_spur'] >= 30, 'samples along the Catwalk Spur\'s two faces: ' + r.hits['arena>catwalk_spur']);
+        same(Object.keys(r.hits).sort().join(), 'arena>catwalk_spur,arena>catwalks', 'where it can climb (the Nest\'s shelf from build 2026-11-12a till the Nest went, 2026-12-11; the Catwalk Spur since build 2026-11-12v): ' + JSON.stringify(r.hits)); ok(r.hits['arena>catwalks'] >= 34 && r.hits['arena>catwalks'] <= 80, 'samples along the catwalks\' edge (half a tile apart, both rooms\' pieces): ' + r.hits['arena>catwalks']);   /* (about 10 tiles of edge, 40 samples, since 2026-12-18: the arena's south wall is a curve and the catwalks' edge is over its floor down to where the curve begins; about 17 tiles, 54 samples or more, till then) */ ok(r.hits['arena>catwalk_spur'] >= 30, 'samples along the Catwalk Spur\'s two faces: ' + r.hits['arena>catwalk_spur']);
     });
     check('glass stops it ("No, the glass stops it"), a plain wall too, and an ice bridge is not floor to climb from ("No"); out of its sight it is refused', () => {
         const r = J(`(function(){ const at = [Math.floor(__edgeX) - 4, 51], fs = __fresh(['blossom'], at), t = fs[0], o = {}; t.x = at[0]; t.y = at[1]; const F = _fp.F, spot = { x: __edgeX + 2.5, y: 51 };

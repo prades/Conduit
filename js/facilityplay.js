@@ -690,6 +690,7 @@ function _fpPlaceStatics(F) {
         const z = r.zone; if (!z || !z.steps) continue; const lo = Math.min(z.hA, z.hB), ax = z.axis === "x" ? -Math.sign((z.hB - z.hA) / ((z.c1 - z.c0) || 1)) : 0;   // (ax: the way down along x, -1 west: the Experiment Lab's staircase, build 2026-11-13a; 0 for one down along y)
         for (let x = Math.ceil(z.x0 - 0.5); x <= z.x1 - 0.5; x++) for (let y = Math.ceil(z.y0 - 0.5); y <= z.y1 - 0.5; y++) {
             const h = facilityHeightAt(x, y, F); if (h - lo < 0.02) continue;
+            if (z.bowl && z.bowl.round && Math.abs(h - Math.max(z.hA, z.hB)) < 1e-6 && facilityHeightAt(x + 1, y, F) >= h - 1e-6 && facilityHeightAt(x, y + 1, F) >= h - 1e-6) continue;   // (THE ROUND ARENA, 2026-12-18: a round bowl's zone is a square round a circle, and a tile of the rim in its corners is the room's own floor: no prism, unless a step drops from it on a side the camera sees, whose riser it is)
             items.push({ type: "fp", fp: "stair", room: (facilityRoomAt(x, y, F) || {}).id, x, y, base: lo * FP_ELEV_PX, h: (h - lo) * FP_ELEV_PX, sx: true, sy: true, ax });
         }
     }

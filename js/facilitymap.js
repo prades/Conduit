@@ -115,11 +115,12 @@ const FACILITY_MAP = {
                     // THE ROUNDED SOUTH WALL (the owner, 2026-12-18, of the bowl's first build: "Let's make the back wall or the southern wall have a sort of rounded look. And that will be the wall for the
                     // circular enclosure for the arena. I don't like the rectangle look"; docs/FACILITY.md, "The round arena"): the south side is a curve, half an oval about the court's middle (33 tiles
                     // wide, 10 deep: the room is wider than it is deep, so a circle about the court cannot span it), in straight pieces from tile corner to tile corner so the wall blocks exactly where it
-                    // is drawn: the east side straight down to y 1040, a slant to (920, 1120), then flatter pieces to the flat bottom (x 580 to 760, y 1190: on the half tile, as it was), and the same up
-                    // the west side. The two south corners of the old rectangle are rock now. The curve's pieces and where they turn: the agent's, provisional.
+                    // is drawn: the east side straight down to y 1040, a steep piece to (980, 1080), then flatter and flatter pieces, (920, 1120) and (840, 1160), to the flat bottom (x 580 to 760, y 1190: on
+                    // the half tile, as it was), and the same up the west side. No piece runs through the middle of a tile (none at 45 degrees, none three tiles by one): a tile's middle on the wall's
+                    // own line would be floor nobody can stand on. The two south corners of the old rectangle are rock now. The curve's pieces and where they turn: the agent's, provisional.
                     // THE ARMORY DOOR: an ALCOVE in the west cave wall, where the curve begins (two tiles wide at y 1000 to 1040, one deep; until 2026-12-18 at y 1090 to 1130, where the curve runs
                     // now): the doorway into the Armory from the arena (a portal: the Armory is an interior, see `interiors`). Its three sides are plain wall, built into the rock.
-                    [1000, 1040], [920, 1120], [880, 1140], [820, 1160], [760, 1190], [580, 1190], [520, 1160], [460, 1140], [420, 1120], [340, 1040], [320, 1040], [320, 1000], [340, 1000], [340, 950]],
+                    [1000, 1040], [980, 1080], [920, 1120], [840, 1160], [760, 1190], [580, 1190], [500, 1160], [420, 1120], [360, 1080], [340, 1040], [320, 1040], [320, 1000], [340, 1000], [340, 950]],
           // THE CATWALK SPUR (build 2026-11-12v): the north-east corner, x 900 to 1000 and down to y 840 (860 until build 2026-11-16e), is the spur's (a low deck, level 0, an L with the catwalks), so the arena's outline steps round it: the spur's
           // west and south faces are the arena's railing walls, open faces a REEF climb goes up (the owner: "a high ground catwalk that's really small that could show off this technique better").
           edge_kinds: ["rock", "wall", "rock", "wall", "rock", "rock", "rock", "wall", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "railing_wall", "railing_wall", "railing_wall",
@@ -331,12 +332,12 @@ const FACILITY_MAP = {
         { id: "floodlight_4", room: "arena", shape: "rect", rect: [550, 1147.79, 570, 1167.79], status: "placed", kind: "floodlight", mast: true },
         // (build 2026-11-17ec: the arena's cargo that FLUX MOVE can move stands on the middles of the floor's hexes, as the free-standing props since 2026-11-17dp, and is drawn six-sided: js/propsprites.js psKind)
         // (2026-12-13, the bowl: what stands on its floor stands wholly on it, what stands on the rim wholly on the rim; the north barrier two hex rows south and the south one a row north, so either turns where it stands, the drums from the truck's foot onto the floor's south-west)
-        // (2026-12-18, the round arena: the court is a circle six tiles in radius; the three drums a few hexes in, onto it; the three crates from the south-east corner, rock now, to the east rim under the catwalks' ledge)
+        // (2026-12-18, the round arena: the court is a circle six tiles in radius; the three drums from where a terrace is now to the west rim, by the Armory's door, the court's middle left open; the three crates from the south-east corner, rock now, to the east rim under the catwalks' ledge)
         { id: "barrier_1", room: "arena", shape: "rect", rect: [590, 939.95, 630, 959.95], status: "placed", kind: "barrier", flux: { range: 2, turn: true } },
         { id: "barrier_2", room: "arena", shape: "rect", rect: [680, 1026.55, 720, 1046.55], status: "placed", kind: "barrier", flux: { range: 2, turn: true } },
-        { id: "barrel_5", room: "arena", shape: "rect", rect: [590, 1009.23, 610, 1029.23], status: "placed", kind: "barrel", flux: { range: 2 } },   // (the three FLUX drums stood in the north-east corner until build 2026-11-12v: the Catwalk Spur is there now; then south of the truck, west of the Nest's rubble; since 2026-12-13 on the bowl's floor)
-        { id: "barrel_6", room: "arena", shape: "rect", rect: [610, 1009.23, 630, 1029.23], status: "placed", kind: "barrel", flux: { range: 2 } },
-        { id: "barrel_7", room: "arena", shape: "rect", rect: [600, 1026.55, 620, 1046.55], status: "placed", kind: "barrel", flux: { range: 2 } },
+        { id: "barrel_5", room: "arena", shape: "rect", rect: [430, 1009.23, 450, 1029.23], status: "placed", kind: "barrel", flux: { range: 2 } },   // (the three FLUX drums stood in the north-east corner until build 2026-11-12v: the Catwalk Spur is there now; then south of the truck, west of the Nest's rubble; since 2026-12-13 on the bowl's floor)
+        { id: "barrel_6", room: "arena", shape: "rect", rect: [450, 1009.23, 470, 1029.23], status: "placed", kind: "barrel", flux: { range: 2 } },
+        { id: "barrel_7", room: "arena", shape: "rect", rect: [440, 1026.55, 460, 1046.55], status: "placed", kind: "barrel", flux: { range: 2 } },
         { id: "crate_4", room: "arena", shape: "rect", rect: [940, 887.99, 960, 907.99], status: "placed", kind: "crate", flux: { range: 2 } },
         { id: "crate_5", room: "arena", shape: "rect", rect: [960, 887.99, 980, 907.99], status: "placed", kind: "crate", flux: { range: 2 } },
         { id: "crate_6", room: "arena", shape: "rect", rect: [950, 905.31, 970, 925.31], status: "placed", kind: "crate", flux: { range: 2 } },
@@ -878,28 +879,28 @@ const FACILITY_MAP = {
         { id: "scoreboard_1", room: "arena", kind: "scoreboard", a: [850, 790], b: [890, 790], z: 12 },   // (east of the sewer culvert's alcove: the three tiles of north rock the arena keeps there, up to the Catwalk Spur's back; the scoreboard, its bulbs and lamp moved here off the spur's back in build 2026-11-12v; the wall straight since build 2026-11-16e)
         { id: "bulbs_1", room: "arena", kind: "bulbs", a: [850, 790], b: [890, 790] },
         // (2026-12-18, the round arena: the south wall is a curve, and each piece of its dressing lies on the piece of wall under where it hung, on the wall's own line; chain_4, ladder_2, vein_5 went with the south-west corner: a slant facing south-west cannot carry a thing on its outside, js/facility.js facilityValidateDressing)
-        { id: "plate_2", room: "arena", kind: "plate", a: [995, 1065], b: [974, 1086], outside: true },
-        { id: "hazard_sign_8", room: "arena", kind: "hazard_sign", a: [970, 1090], b: [958, 1102], outside: true },
-        { id: "lamp_4", room: "arena", kind: "lamp", a: [950, 1110], b: [938, 1122], outside: true, h: 1 },
-        { id: "bulbs_2", room: "arena", kind: "bulbs", a: [888.4, 1150.5], b: [831.6, 1169.5], outside: true },
-        { id: "graffiti_2", room: "arena", kind: "graffiti", a: [888.4, 1150.5], b: [854, 1162], outside: true, colour: "#6dff5a" },
-        { id: "vein_3", room: "arena", kind: "vein", a: [995, 1065], b: [950, 1110], outside: true, colour: "#a64dff" },
+        { id: "plate_2", room: "arena", kind: "plate", a: [988.4, 1091.1], b: [974, 1100.7], outside: true },
+        { id: "hazard_sign_8", room: "arena", kind: "hazard_sign", a: [970, 1103.3], b: [958, 1111.3], outside: true },
+        { id: "lamp_4", room: "arena", kind: "lamp", a: [950, 1116.7], b: [938, 1124.7], outside: true, h: 1 },
+        { id: "bulbs_2", room: "arena", kind: "bulbs", a: [928.4, 1130.8], b: [851.6, 1169.2], outside: true },
+        { id: "graffiti_2", room: "arena", kind: "graffiti", a: [900, 1145], b: [854, 1168], outside: true, colour: "#6dff5a" },
+        { id: "vein_3", room: "arena", kind: "vein", a: [988.4, 1091.1], b: [950, 1116.7], outside: true, colour: "#a64dff" },
         { id: "crack_3", room: "arena", kind: "crack", a: [928.4, 1130.8], b: [910, 1140], outside: true },
-        { id: "claw_2", room: "arena", kind: "claw", a: [846, 1164.7], b: [831.6, 1169.5], outside: true },
-        { id: "ladder_1", room: "arena", kind: "ladder", a: [800, 1180], b: [780, 1186.7], outside: true },
+        { id: "claw_2", room: "arena", kind: "claw", a: [846, 1171], b: [820, 1177.5], outside: true },
+        { id: "ladder_1", room: "arena", kind: "ladder", a: [800, 1182.5], b: [780, 1187.5], outside: true },
         { id: "beam_3", room: "arena", kind: "beam", a: [768, 1190], b: [727, 1190], outside: true },
         { id: "moss_4", room: "arena", kind: "moss", a: [720, 1190], b: [682, 1190], outside: true },
         { id: "chain_3", room: "arena", kind: "chain", a: [676, 1190], b: [653, 1190], outside: true },
         { id: "banner_4", room: "arena", kind: "banner", a: [650, 1190], b: [606, 1190], outside: true, colour: "#8a1f2a" },
-        { id: "vein_4", room: "arena", kind: "vein", a: [588.4, 1189.5], b: [570, 1183.3], outside: true, colour: "#6adfff" },
-        { id: "plate_3", room: "arena", kind: "plate", a: [568, 1182.7], b: [554, 1178], outside: true },
-        { id: "ooze_drip_2", room: "arena", kind: "ooze_drip", a: [552, 1177.3], b: [538, 1172.7], outside: true, colour: "#6dff5a" },
-        { id: "lamp_5", room: "arena", kind: "lamp", a: [540, 1173.3], b: [531.6, 1170.5], outside: true },
-        { id: "claw_3", room: "arena", kind: "claw", a: [526, 1168.7], b: [506, 1162], outside: true },
-        { id: "crack_4", room: "arena", kind: "crack", a: [503.6, 1161.2], b: [486, 1155.3], outside: true },
-        { id: "moss_5", room: "arena", kind: "moss", a: [488, 1156], b: [472, 1150.7], outside: true },
-        { id: "hazard_sign_9", room: "arena", kind: "hazard_sign", a: [468, 1149], b: [452, 1141], outside: true },
-        { id: "beam_4", room: "arena", kind: "beam", a: [449, 1139.5], b: [432, 1131], outside: true },
+        { id: "vein_4", room: "arena", kind: "vein", a: [588.4, 1189.6], b: [570, 1185], outside: true, colour: "#6adfff" },
+        { id: "plate_3", room: "arena", kind: "plate", a: [568, 1184.5], b: [554, 1181], outside: true },
+        { id: "ooze_drip_2", room: "arena", kind: "ooze_drip", a: [552, 1180.5], b: [538, 1177], outside: true, colour: "#6dff5a" },
+        { id: "lamp_5", room: "arena", kind: "lamp", a: [540, 1177.5], b: [520, 1172.5], outside: true },
+        { id: "claw_3", room: "arena", kind: "claw", a: [526, 1174], b: [511.6, 1170.4], outside: true },
+        { id: "crack_4", room: "arena", kind: "crack", a: [503.6, 1166.8], b: [486, 1158], outside: true },
+        { id: "moss_5", room: "arena", kind: "moss", a: [482, 1156], b: [466, 1148], outside: true },
+        { id: "hazard_sign_9", room: "arena", kind: "hazard_sign", a: [462.8, 1146.4], b: [452.4, 1141.2], outside: true },
+        { id: "beam_4", room: "arena", kind: "beam", a: [458, 1144], b: [434, 1132], outside: true },
         { id: "light_35", room: "arena", kind: "light", at: [650, 856], radius: 84, colour: "#ffe9a0", a: 0.2, flicker: true },
         { id: "light_36", room: "arena", kind: "light", at: [850, 836], radius: 100, colour: "#ff4a3a", a: 0.16 },
         { id: "debris_14", room: "arena", kind: "debris", at: [730, 836], radius: 26, n: 6 },
@@ -1158,7 +1159,7 @@ const FACILITY_MAP = {
         // terraces are rings a tile wide round it (js/facility.js facilityHeightAt: the height goes by how far from the middle), the rim from eight tiles out. `zone.rect` only bounds it.
         // (Until then: a rectangle, 17 tiles by 8, `bowl.rect` [480, 910, 820, 1070], its terraces square on the tiles.) The radius: the agent's, provisional.
         { id: "r_arena_bowl", rooms: ["arena"], shape: "bowl", between_levels: [-1, -3], descends_toward: "arena", position_status: "placed",
-          zone: { rect: [500, 810, 860, 1170], axis: "x", c0: 500, c1: 560, steps: 3, bowl: { c: [680, 990], r: 120 } },
+          zone: { rect: [500, 830, 840, 1150], axis: "x", c0: 500, c1: 560, steps: 3, bowl: { c: [680, 990], r: 120 } },
           note: "The arena's sunken bowl: a round court of packed dirt six tiles in radius, two rock terraces in rings round it, the rim at the arena's floor level with boulders and stadium lamps round the circle." },
         { id: "r_deck_door_steps", rooms: ["teleport_room_1", "observation_deck"], shape: "steps", between_levels: [0, 2], descends_toward: "teleport_room_1", position_status: "approximate",
           zone: { rect: [235, 715, 305, 835], axis: "y", c0: 725, c1: 825, steps: 5 },
