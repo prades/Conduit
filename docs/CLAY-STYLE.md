@@ -31,6 +31,8 @@
 
 **The fifth look (2026-12-18), the surface:** the owner sent two photos of real clay robots and asked what could not be copied, then: "I don't want you to change the geometry of the character much. I want you to make it look like a tactile piece of molded clay that has that rooted real-life texture." Drawn as `../design/clay/player-clay-v5-tactile.jpg` (`player-clay-v5-tactile.html`, three.js r128 with its own post-processing add-ons): **the shape unchanged**; each piece a little uneven, pressed pieces flared where they meet the body; the clay's colour mottled, with a fine grain, soft dents, faint fingerprints, hairline scratches and specks of dust and lint; a satin sheen; contact shadows in the creases; a close camera with the background out of focus, like a photo of a figure on a table. These are the agent's choices for the owner's direction; the game's 3D view on an iPad could have the shapes and the maps, not the out-of-focus camera or the full light.
 
+**The fifth look approved (2026-12-18):** "This is honestly correct. I mean, I would like it a little bit more abstract, but if you want to make it more streamlined and set it up a process for each of the different followers, I would okay this one." So `player-clay-v5-tactile.jpg` is the player's approved look, and the owner leans **a little more abstract** (rounder, simpler, fewer small parts); the process for the followers is §8.
+
 ## 1. The style rules (every follower and the player)
 
 **The rule (owner):** every follower and the player are made of Play-Doh-like clay, with accessories that look real: glass, plastic crystals and water. The clay is soft and hand-made; the accessories are hard, clean and physically lit, and the contrast between them is the look.
@@ -149,3 +151,35 @@ The face is a texture, not geometry: an atlas of face states (2 × 2 to start, o
 4. **Chunky CRT buttons** (in the brief) are not on the player; keep them for followers with a screen, or drop them?
 5. **The cube's class gear** (the Gambler's shirt and sunglasses, the spider mech, the lab coat; `forms30.js`): clay too, or real materials like the accessories?
 6. **Every (proposed) value above:** the hex codes, the metric scale, the polycounts, the map sizes.
+7. **How abstract** (the owner: "a little bit more abstract"): `clayify.js --abstract` (0 to 1) sets it; 0.5 is the agent's starting point, to be chosen by the owner on the first followers.
+
+## 8. The process for each follower (the owner, 2026-12-18: "set it up a process for each of the different followers")
+
+**The tool:** `node design/clay/clayify.js <three-dir> <ids> [--abstract=0.5] [--front] [--turn=0]` (`<three-dir>`: an unpacked three@0.128.0 package, as `design/evolutions/bake.js` asks for; `<ids>`: bake.js's job ids, such as `dustjaw,adobe`, or form numbers). It loads the follower's **own approved model** (`design/evolutions/forms*.js`, as the game's sheets are baked) and draws it in the player's approved studio (`player-clay-v5-tactile`): the grey board table, the window light, the contact shadows and the shallow focus. Writes `design/clay/followers/<id>-clay.jpg` (a 3/4 view; with `--front` also `<id>-clay-front.jpg`). About 5 seconds a follower. A design picture only: the game is not changed.
+
+**What it does to a model (the agent's rules, proposed; no new shapes):**
+- Every solid part becomes clay with the player's maps (mottling, dust, grain, fingerprints, satin), in the part's own colour; a colour painted on as a picture is averaged, per-point colours are kept; the near-black metals are lifted to a mid clay (no clay is black).
+- Glowing parts stay lit, as painted beads (the player's eyes do); halos, edge lines, sprites and floor pools are left out.
+- Crystals and see-through parts become the real accessory: clear plastic crystal (§1.2). Glass and water as such wait for each follower's interview.
+- Every part is pushed a little out of true by one smooth field, so parts that touch stay touching; plain boxes are rebuilt as rounded clay blocks; coarse round parts are smoothed.
+- `--abstract` (0 to 1): more rounding, more wobble, and the smallest bits (bolts, rivets, trims) left out.
+
+**The steps, one follower at a time:**
+1. **Draft:** run the tool on the follower; send the picture.
+2. **Interview** (AGENTS.md: name the follower in every question and every option): its clay colours, how abstract, which parts are the real accessory (glass, plastic crystal or water) and which are clay, and anything that reads wrong in clay.
+3. **Touch-ups:** small changes the tool cannot make (a part's colour, an accessory, a part to keep or drop) go in a short list per follower here, §8.1, so a re-run gives the same picture.
+4. **Approval:** the owner's words and the picture's name in §8.1; a follower is "approved in clay" only then.
+5. In the game: not yet (open question 3).
+
+**First drafts (2026-12-18, `--abstract=0.5`, nothing approved):** DUSTJAW, ADOBE, HYDRA STONE, the CORAL CRAB: `../design/clay/followers/first-four.jpg`. Seen: the worm and ADOBE read as clay; the CORAL CRAB's crystals are pink plastic; the HYDRA STONE lies low and wide, so it is drawn small.
+
+### 8.1 Per follower
+
+| Follower | Picture | Touch-ups | Status |
+|---|---|---|---|
+| The player (the cube) | `player-clay-v5-tactile.jpg` | made by hand (`player-clay-v5-tactile.html`), not by the tool | **Approved** (2026-12-18) |
+| DUSTJAW | `followers/dustjaw-clay.jpg` | none yet | Draft |
+| ADOBE | `followers/adobe-clay.jpg` | none yet | Draft |
+| HYDRA STONE | `followers/hydrastone-clay.jpg` | none yet | Draft |
+| CORAL CRAB | `followers/coralcrab-clay.jpg` | none yet | Draft |
+

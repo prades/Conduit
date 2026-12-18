@@ -4921,5 +4921,6 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Then (the owner, the same day): "I like him to have a little bit more of a body under the monitor part. No new features, just a solid flat like base part that has no grooves and isn't a separate section of the body. It's all one piece"; "Player base: sheet only"; "Player base: about a third". The game's cube is unchanged.
 - The agent's, proposed: every hex code, the metric scale (1 unit = 0.4 m), polycounts, map sizes, the skeleton, the face atlas, the export rules.
 - Affected: `CLAY-STYLE.md` (new). No code.
+- Then (the owner, 2026-12-18, of the fifth look, the tactile surface): "This is honestly correct. I mean, I would like it a little bit more abstract, but if you want to make it more streamlined and set it up a process for each of the different followers, I would okay this one." The fifth look is the player's approved look; the process for the followers is `CLAY-STYLE.md` §8 (`design/clay/clayify.js`, then an interview, touch-ups and approval for each follower); its rules for turning a model to clay are the agent's, proposed.
 - Status: Designed in part; nothing built. Open: `OPEN-QUESTIONS.md`, "The clay style".
 
