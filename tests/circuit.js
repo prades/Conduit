@@ -138,7 +138,9 @@ function onePage(query, post) {
 
     // A WIN'S EGG (the owner, 2026-12-13: "It looks good, the carriers need to reward followers"; asked: "Followers, under 3", "All Carriers", "Your squad's average"). Each case its own game, on the
     // hexagon floor past the tutorial (&tutorial=skip: three followers to start), the battle a real one in the sandbox (CARD_BATTLE.force3d), won by felling the robot's forms.
-    group('A WIN\'S EGG: OUTSIDE THE TUTORIAL, A CARRIER BEATEN WHILE YOU HAVE FEWER THAN THREE FOLLOWERS GIVES ONE OF ITS EGGS');
+    // SUPERSEDED 2026-12-18 (the owner: "So, no, I don't think the carriers should give followers or eggs."; "No Carrier, tutorial kept"): no Carrier gives an egg after the tutorial. The checks of the
+    // egg box (one follower, two, the class chosen, the Ice Carrier's, walking away, its save) went with it; the tutorial's own two eggs are tests/circuittutorial.js's, Brak's GROUND egg tests/groundmoves.js's.
+    group('NO CARRIER GIVES AN EGG AFTER THE TUTORIAL (the owner, 2026-12-18; the rule of 2026-12-13, "Followers, under 3", superseded)');
     const SAVE = 'conduit_fp_save';
     const EGG = `globalThis.__tick = function (n, npc) { for (let i = 0; i < n; i++) { frame++; facilityTutorialTick(); if (npc) actors.slice().forEach(a => { if (!a.dead) updateNPC(a); }); } };
         globalThis.__at = function (s) { player.x = player.targetX = player.visualX = s[0]; player.y = player.targetY = player.visualY = s[1]; player.fpPath = null; };
@@ -147,53 +149,16 @@ function onePage(query, post) {
         globalThis.__won = function (id) { CARD_BATTLE.force3d = true; dialogueClear(); const r = circuitRobots().find(q => q.id === id); __at(_ctStand(r.x + 1.5, r.y)); circuitChallenge(id); for (let i = 0; i < 3000 && !(_ci.active && _ci.active.battle); i++) __tick(1);
             const battle = cardBattleActive(); r.forms.forEach(f => { f.health = 0; f.dead = true; }); __tick(5); cardBattleEnd(); __tick(5); __at(_ctStand(r.x + 1.5, r.y)); __tick(3); return { battle, beaten: r.beaten, wins: r.wins }; };
         globalThis.__egg = function (id) { const r = circuitRobots().find(q => q.id === id), B = __box(); return { pending: circuitEggPending(), box: !!B, who: B && B.name, ch: B ? B.choices.map(c => c.label + '|' + c.sub).join() : null, hold: B ? !!B.hold : null, held: _ciHeld(r), obj: objectiveCurrent() ? objectiveCurrent().key : null, saved: facilitySaveCollect().cegg || null, stored: (JSON.parse(localStorage.getItem('${SAVE}') || '{}').cegg || null) }; };`;
-    const E1 = await boot('?hexfloor&tutorial=skip&engine=3d&battles=cards&instinct'), E2 = await boot('?hexfloor&tutorial=skip&engine=3d&battles=cards&instinct'), E3 = await boot('?hexfloor&tutorial=skip&engine=3d&battles=cards&instinct'), EI = await boot('?hexfloor&tutorial=skip&engine=3d&battles=cards&instinct');
-    for (const G of [E1, E2, E3, EI]) G.run(EGG);
-    const w1 = E1.J(`(function(){ __keep([5]); const pr = (circuitPrompt(circuitRobots()[0]), _ci.el ? String(_ci.el.innerHTML || _ci.el.textContent || '') : ''); circuitPrompt(null); const w = __won('carrier_fire'); return Object.assign(w, __egg('carrier_fire'), { prompt: /ONE OF ITS EGGS/.test(pr), n: followers.length }); })()`);
-    const w2 = E2.J(`(function(){ __keep([5, 8]); const w = __won('carrier_fire'); return Object.assign(w, __egg('carrier_fire'), { n: followers.length }); })()`);
-    const w3 = E3.J(`(function(){ __keep([5, 8, 9]); const pr = (circuitPrompt(circuitRobots()[0]), _ci.el ? String(_ci.el.innerHTML || _ci.el.textContent || '') : ''); circuitPrompt(null); let paid = 0; const cr = circuitReward; circuitReward = function () { paid++; return cr.apply(this, arguments); }; const w = __won('carrier_fire'); circuitReward = cr; return Object.assign(w, __egg('carrier_fire'), { prompt: /ONE OF ITS EGGS/.test(pr), n: followers.length, paid }); })()`);
-    check('a win with 1 follower gives the egg box: the Fire Carrier\'s line and BRAWLER, MAGE, TECHNICIAN, each a fire egg at your follower\'s level; it holds, the Carrier waits, the quest box says so, the save has it; its CHALLENGE? card said so first', () => {
-        same(JSON.stringify([w1.battle, w1.beaten, w1.n]), '[true,true,1]', 'a real battle won, with one follower');
-        same(JSON.stringify([w1.pending, w1.box, w1.hold, w1.held, w1.obj]), '["carrier_fire",true,true,true,"ci:egg:carrier_fire"]', 'the egg waiting, its box, held, the Carrier waiting, the quest box');
-        same(w1.ch, 'BRAWLER|◆ FIRE EGG · LV 5,MAGE|◆ FIRE EGG · LV 5,TECHNICIAN|◆ FIRE EGG · LV 5', 'the choices'); same(w1.who, 'FIRE CARRIER', 'who speaks');
-        same(JSON.stringify([w1.saved, w1.stored]), '[{"robot":"carrier_fire"},{"robot":"carrier_fire"}]', 'saved'); same(w1.prompt, true, 'the CHALLENGE? card names the egg');
+    const E1 = await boot('?hexfloor&tutorial=skip&engine=3d&battles=cards&instinct'); E1.run(EGG);
+    const w1 = E1.J(`(function(){ __keep([5]); const pr = (circuitPrompt(circuitRobots()[0]), _ci.el ? String(_ci.el.innerHTML || _ci.el.textContent || '') : ''); circuitPrompt(null); const n0 = followers.length, w = __won('carrier_fire'), e1 = __egg('carrier_fire'), w2 = __won('carrier_ice'), e2 = __egg('carrier_ice');
+        return { fire: [w.battle, w.beaten, e1.pending, e1.box, e1.held, e1.saved], ice: [w2.battle, w2.beaten, e2.pending, e2.box, e2.held, e2.saved], prompt: /EGG/.test(pr), n: [n0, followers.length], due: circuitEggDue(circuitRobots()[0], null), key: 'cegg' in facilitySaveCollect(),
+            old: [circuitEggApply({ robot: 'carrier_fire' }), circuitEggPending(), circuitEggApply('junk'), circuitEggObjective()] }; })()`);
+    check('with one follower, the Fire Carrier beaten and then the Ice Carrier: no egg waits, no box, neither is held, nothing of it in the save, the CHALLENGE? card names no egg, and you still have one follower', () => {
+        same(JSON.stringify(w1.fire), '[true,true,null,false,false,null]', 'the Fire Carrier'); same(JSON.stringify(w1.ice), '[true,true,null,false,false,null]', 'the Ice Carrier');
+        same(JSON.stringify([w1.prompt, w1.n, w1.due]), '[false,[1,1],false]', 'its card, your followers, the rule');
     });
-    check('a win with 2 followers gives the egg box too, at their average level rounded (5 and 8: 6.5, LV 7, the agent\'s rounding, provisional)', () => {
-        same(JSON.stringify([w2.battle, w2.beaten, w2.n, w2.pending, w2.box]), '[true,true,2,"carrier_fire",true]', 'won with two: the egg waiting, its box');
-        same(w2.ch, 'BRAWLER|◆ FIRE EGG · LV 7,MAGE|◆ FIRE EGG · LV 7,TECHNICIAN|◆ FIRE EGG · LV 7', 'the choices at the average');
-    });
-    check('a win with 3 followers gives no egg: no box, the Carrier not held, nothing saved; the win pays as before (its first win\'s pack and ward)', () => {
-        same(JSON.stringify([w3.battle, w3.beaten, w3.n, w3.pending, w3.box, w3.held, w3.saved, w3.prompt]), '[true,true,3,null,false,false,null,false]', 'no egg'); same(w3.paid, 1, 'the first win\'s reward (the pack and the ward)');
-    });
-    check('the class chosen makes an egg of the Carrier\'s element (with EVOLVING BY SACRIFICE, as the tutorial\'s: its element\'s energy card comes with it into your stock), unevolved, at the squad\'s average level, hopping from the Carrier to you; one of yours (in the roster, saved); the box goes, the Carrier walks on; a second win gives none (three followers now)', () => {
-        const r = E2.J(`(function(){ const R = circuitRobots()[0], B = __box(), n0 = followers.length, st = energyCount('fire'), a = B.choices[1].fn(), mid = { hop: !!a._ctHop, flight: !!a._flight, from: Math.hypot(a.x - R.x, a.y - R.y) < 0.01 }; __tick(60, true);
-            return Object.assign(mid, { el: energySacrificeOn() ? (a.element === 'none' && energyCount('fire') - st === 1 ? 'fire' : 'card ' + (energyCount('fire') - st)) : a.element, role: a.role, lv: a.level, evolved: a.evolved || null, hopDone: !a._ctHop && !a._flight, near: Math.hypot(a.x - player.x, a.y - player.y) < 3, mine: followers.indexOf(a) >= 0, n: followers.length - n0,
-                box: !!__box(), pending: circuitEggPending(), held: _ciHeld(R), saved: facilitySaveCollect().cegg || null, inSave: JSON.parse(localStorage.getItem('${SAVE}')).followers.length, again: circuitEggDue(R, null) }); })()`);
-        same(JSON.stringify([r.hop, r.flight, r.from]), '[true,true,true]', 'it hops from the Carrier'); same(JSON.stringify([r.el, r.role, r.lv, r.evolved]), '["fire","sniper",7,null]', 'a fire Mage egg at LV 7, unevolved');
-        same(JSON.stringify([r.hopDone, r.near, r.mine, r.n]), '[true,true,true,1]', 'landed by you, one of yours'); same(JSON.stringify([r.box, r.pending, r.held, r.saved, r.inSave, r.again]), '[false,null,false,null,3,false]', 'after: no box, nothing waiting, three saved, no more eggs');
-    });
-    check('the Ice Carrier gives an ice egg (every Carrier an egg of its own element: CIRCUIT.robots\' style)', () => {
-        const r = EI.J(`(function(){ __keep([6]); const w = __won('carrier_ice'), e = __egg('carrier_ice'), B = __box(), st = energyCount('ice'), a = B ? B.choices[2].fn() : null; return Object.assign(w, e, { el: a && (energySacrificeOn() ? (a.element === 'none' && energyCount('ice') - st === 1 ? 'ice' : 'card ' + (energyCount('ice') - st)) : a.element), role: a && a.role, lv: a && a.level, evolved: a ? a.evolved || null : 'none' }); })()`);
-        same(JSON.stringify([r.battle, r.beaten, r.pending, r.who]), '[true,true,"carrier_ice","ICE CARRIER"]', 'won, the egg waiting, who speaks');
-        same(r.ch, 'BRAWLER|◆ ICE EGG · LV 6,MAGE|◆ ICE EGG · LV 6,TECHNICIAN|◆ ICE EGG · LV 6', 'its choices'); same(JSON.stringify([r.el, r.role, r.lv, r.evolved]), '["ice","camper",6,null]', 'an ice Technician egg');
-    });
-    check('walking away closes the box and coming back reopens it (the tutorial\'s distances); the Carrier waits where it is, never on the healing bay (put on it, it walks home)', () => {
-        const r = E1.J(`(function(){ const R = circuitRobots()[0], x0 = R.x, y0 = R.y; __at([R.x + 30, R.y]); const far = facilityStandOk(player.x, player.y) ? 1 : 0; player.x = R.x + 30; player.y = R.y; __tick(2); const away = !!__box(), obj = objectiveCurrent().key; for (const q of R ? [R] : []) q.rest = 0; __tick(400);
-            const stayed = Math.hypot(R.x - x0, R.y - y0) < 0.01; __at(_ctStand(R.x + 1.5, R.y)); __tick(2); const back = !!__box();
-            const B = healBays()[0]; let bay = null; if (B) { R.x = B.x; R.y = B.y; __at([B.x + 30, B.y]); player.x = B.x + 30; __tick(200); bay = !circuitOnBay(R.x, R.y); R.x = x0; R.y = y0; }
-            return { away, obj, stayed, back, bay }; })()`);
-        same(JSON.stringify([r.away, r.obj, r.stayed, r.back]), '[false,"ci:egg:carrier_fire:talk",true,true]', 'away: closed, GO TALK TO it; it stayed; back: open'); ok(r.bay !== false, 'put on the healing bay it stayed there');
-    });
-    const STORE = E1.J(`(function(){ facilitySaveWrite(); return localStorage.getItem('${SAVE}'); })()`);
-    const LD = await boot('?hexfloor&tutorial=skip&engine=3d&battles=cards&instinct', { [SAVE]: STORE }); LD.run(EGG);
-    check('the egg box saves and loads: a game saved with the egg waiting has it waiting again, the Carrier held, its box when you come up to it', () => {
-        const r = LD.J(`(function(){ __tick(1); const R = circuitRobots()[0]; __at(_ctStand(R.x + 1.5, R.y)); __tick(2); return Object.assign(__egg('carrier_fire'), { n: followers.length }); })()`);
-        same(JSON.stringify([r.n, r.pending, r.box, r.held, r.saved]), '[1,"carrier_fire",true,true,{"robot":"carrier_fire"}]', 'loaded'); same(r.ch, 'BRAWLER|◆ FIRE EGG · LV 5,MAGE|◆ FIRE EGG · LV 5,TECHNICIAN|◆ FIRE EGG · LV 5', 'its choices');
-        same(LD.J(`circuitEggApply({ robot: 'carrier_nobody' })`), false, 'a Carrier the game no longer has: nothing waits'); same(LD.J(`circuitEggApply('junk') || circuitEggPending()`), null, 'a malformed record');
-    });
-    check('inside the Circuit\'s tutorial none of these: its own eggs come after battles 1 and 2 (tests/circuittutorial.js), and while it runs a win gives no second (circuitEggDue)', () => {
-        const r = E3.J(`(function(){ const o = circuitTutorialOn; circuitTutorialOn = () => true; __keep([5]); const due = circuitEggDue(circuitRobots()[0], null), tut = circuitEggDue(circuitRobots()[0], { tut: true }); circuitTutorialOn = o; return { due, tut, off: circuitEggDue(circuitRobots()[0], { tut: true }) }; })()`);
-        same(JSON.stringify([r.due, r.tut, r.off]), '[false,false,false]', 'while it runs, and a lineup the tutorial asked for');
+    check('a game saved before, with a Carrier\'s egg waiting (cegg): it waits no more, no quest box; the save keeps the field, empty', () => {
+        same(JSON.stringify(w1.old), '[false,null,false,null]', 'the old save\'s egg'); same(w1.key, true, 'the field');
     });
 
     // THE REAL PAGE: the hexagon floor in the 3D view with card battles. The frames no check looks at are not drawn.

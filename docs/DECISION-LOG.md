@@ -12,6 +12,12 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: No Carrier eggs after the tutorial; an energy card every win; cards at stages 3 and 4; stages for every robot (2026-12-18, over `2026-11-17lb`, not stamped)
+- **The owner:** "So, no, I don't think the carriers should give followers or eggs. They can give maybe an energy card of their type and say something like, encourage you to try out my element sometime. Yeah, they should definitely have stages. And maybe higher rewards you can get, cards of that type. Tactic cards, modify cards." By question boxes: "No Carrier, tutorial kept"; "Every win"; "Stages 3 and 4 only"; "Each on its own".
+- **Decision:** no Carrier gives an egg after the tutorial (**Supersedes** "the Carriers reward followers", 2026-12-13: "Followers, under 3", "All Carriers"); the tutorial's two eggs stay. Every win over a Carrier gives one energy card of its element with a line. The first win at stage 3 gives a tactic card of its element, the first at stage 4 a MODIFY card. The Fire Carrier, the Ice Carrier and Brak have four stages, each moving up on its own.
+- **Built.** Kept without being asked: Brak's GROUND egg (`OPEN-QUESTIONS.md`). The agent's, provisional: the picks, the older three's levels, forms and decks by stage, their shards, the lines.
+- **Docs:** `FACILITY-CIRCUIT.md` §2.13, `CARD-MARKET.md` §2d, `CHANGELOG.md`, the Bible's part 05.
+
 ## DECISION: The arena's basic tier: four roaming Carriers in four stages (2026-12-18, branch `claude/start-game-project-HSh7Z` over `2026-11-17kz`, not stamped)
 - **The owner:** "create a basic tier of interactable, duelable robots within the circuit and arena." By question boxes: "One per missing element"; "Arena rim, they roam"; "Scalable they get tougher decks as you beat them until they get final deck form 4 stages"; "Tougher deck", "Higher level", "More forms"; "When you beat all four"; "By stage: 10/20/30/40"; "Pack + ward, first win", "Shards on every win"; "Build from the drafts".
 - **Decision:** four Carriers (core BULWARK, toxic BLIGHT, electric CHANNELER, flux TRICKSTER) roam the rim of the arena's bowl; the arena has one stage, 1 to 4, and all four move up together when all are beaten at it; a win pays the stage's shards every time and a pack and the element's ward the first time; the decks are built from §2.9's drafts with today's cards. Water and blossom wait on their lines.

@@ -51,7 +51,7 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
         const r = A.J(`circuitArenaRobots().map(q => ({ id: q.id, name: q.def.name, style: q.def.style, room: facilityRoomIdAt(q.x, q.y), col: q.col === CIRCUIT.colours[q.def.style], els: q.def.forms.map(f => EVOLUTIONS[f] && !EVOLUTIONS[f].legacy ? EVOLUTIONS[f].element : '?').join(), roles: q.def.forms.map(f => EVOLUTIONS[f].role).join(), play: CIRCUIT_PLAY[q.def.style] ? CIRCUIT_PLAY[q.def.style].prey : null, lines: Object.keys(CIRCUIT.lines[q.id] || {}).join(), hp: 'health' in q, unit: actors.indexOf(q) >= 0 }))`);
         same(r.map(q => q.id).join(), IDS, 'the four'); same(r.map(q => q.name).join(), 'CORE CARRIER,TOXIC CARRIER,ELECTRIC CARRIER,FLUX CARRIER', 'their names');
         same(r.map(q => q.play).join(), 'avenge,spread,strong,stray', 'BULWARK, BLIGHT, CHANNELER, TRICKSTER: whom each goes for');
-        for (const q of r) { same(q.room, 'arena', q.id + ' is in'); ok(q.col, q.id + ': its style\'s colour'); same(q.els, [q.style, q.style, q.style].join(), q.id + ': its forms\' elements'); same(q.roles, 'brawler,sniper,camper', q.id + ': its forms\' classes'); same(q.lines, 'hello,challenge,lose,win', q.id + ': its lines'); ok(!q.hp && !q.unit, q.id + ' has health or is a unit'); }
+        for (const q of r) { same(q.room, 'arena', q.id + ' is in'); ok(q.col, q.id + ': its style\'s colour'); same(q.els, [q.style, q.style, q.style].join(), q.id + ': its forms\' elements'); same(q.roles, 'brawler,sniper,camper', q.id + ': its forms\' classes'); same(q.lines, 'hello,challenge,lose,win,energy', q.id + ': its lines (energy: its line with a win\'s energy card, 2026-12-18)'); ok(!q.hp && !q.unit, q.id + ' has health or is a unit'); }
         same(A.J('circuitRobots().slice(0, 3).map(q => q.id).join()'), 'carrier_fire,carrier_ice,brak', 'the three there were, as they were');
     });
 
@@ -118,7 +118,7 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
     });
     check('the first win pays ◆10 (said on the screen), the booster pack and CORE\'s ward once, is kept in the save at once and rated by the card market; a rematch pays ◆10 again and nothing else, its card then says BEATEN and no pack', () => {
         same(JSON.stringify([duel.ward0, duel.paid, duel.packs, duel.ward, duel.beaten, duel.notice]), '[false,"10",1,true,"true,true,1","false,true"]', 'no ward before; 10 shards, one pack, the ward; beaten at stage 1; the notice waiting under the pack\'s reveal'); same(duel.said, true, 'the notice, once the reveal is closed');
-        same(JSON.stringify(duel.saved), JSON.stringify({ beaten: ['carrier_core'], stage: 1, beat: ['carrier_core'] }), 'the save'); ok(duel.mk && duel.mk.l === 1, 'the market\'s record: ' + JSON.stringify(duel.mk));
+        same(JSON.stringify(duel.saved), JSON.stringify({ beaten: ['carrier_core'], stage: 1, beat: ['carrier_core'], stages: {}, prize: [] }), 'the save'); ok(duel.mk && duel.mk.l === 1, 'the market\'s record: ' + JSON.stringify(duel.mk));
         same(duel.again, '10,1,1', 'the rematch: 10 shards, still one pack, still stage 1'); ok(/STAGE 1 OF 4 \u00b7 BEATEN</.test(duel.card2) && /A WIN: \u25c610 SHARDS/.test(duel.card2) && !/BOOSTER/.test(duel.card2), 'its card after: ' + duel.card2);
     });
     const stages = A.J(`(function(){ const o = { rows: [] }, ids = '${IDS}'.split(',');
@@ -144,7 +144,7 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
     });
     check('wins at stage 2, 3 and 4 pay ◆20, ◆30 and ◆40; the pack and ward were paid once a robot (four packs, four wards); at stage 4 all four beaten again stay at stage 4, each win ◆40', () => {
         same(stages.pays.join(), '20,20,20,30,30,30,30,40,40,40,40', 'the wins\' shards (the Toxic Carrier\'s stage 2 win was the check above)'); same(stages.packs + '|' + stages.wards, '4|true,true,true,true', 'packs and wards');
-        same(JSON.stringify(stages.last), '[4,"true,true,true,true","40+40+40+40",4]', 'stage 4, all beaten, 160 shards, no more packs'); same(JSON.stringify(stages.saved), JSON.stringify({ beaten: IDS.split(','), stage: 4, beat: IDS.split(',') }), 'the save');
+        same(JSON.stringify(stages.last), '[4,"true,true,true,true","40+40+40+40",4]', 'stage 4, all beaten, 160 shards, no more packs'); same(JSON.stringify(stages.saved), JSON.stringify({ beaten: IDS.split(','), stage: 4, beat: IDS.split(','), stages: {}, prize: IDS.split(',').map(id => id + ':3').concat(IDS.split(',').map(id => id + ':4')) }), 'the save');
     });
 
     group('THE SAVE');
@@ -155,7 +155,7 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
         const r = __bot('carrier_fire'), b = __packs, w = equipOwns('ward_fire'); circuitChallenge('carrier_fire', true); for (let i = 0; i < 3000 && !(_ci.active && _ci.active.battle); i++) __tick(1); __win(r); o.firePacks = __packs - b;
         __pays.length = 0; __beat('carrier_core'); o.core = [__packs - b, __pays.join()].join(); __beat('carrier_electric'); o.el = __packs - b; __beat('carrier_flux'); o.up = circuitArenaStage(); return o; })()`);
     check('the save keeps every robot beaten once, the arena\'s stage and who is beaten at it, in one field (crob) of the game\'s own save (42 fields)', () => {
-        same(JSON.stringify(fire.save), JSON.stringify({ beaten: ['carrier_core', 'carrier_toxic', 'carrier_fire'], stage: 1, beat: ['carrier_core', 'carrier_toxic'] }), 'the save'); same(JSON.stringify([fire.packs, fire.beaten, fire.key, fire.fields]), '[1,true,true,42]', 'the Fire Carrier\'s first win, the key, the fields');
+        same(JSON.stringify(fire.save), JSON.stringify({ beaten: ['carrier_core', 'carrier_toxic', 'carrier_fire'], stage: 1, beat: ['carrier_core', 'carrier_toxic'], stages: { carrier_fire: 2 }, prize: [] }), 'the save'); same(JSON.stringify([fire.packs, fire.beaten, fire.key, fire.fields]), '[1,true,true,42]', 'the Fire Carrier\'s first win, the key, the fields');
     });
     check('loaded, the stage and the beaten are as they were; THE FIRST WIN IS NOT PAID TWICE (until 2026-12-18 a robot\'s `beaten` was not saved, and a reload paid its pack and ward again): the Fire Carrier and the Core Carrier, beaten again, give no pack, the Core Carrier its ◆10; the two not yet beaten give theirs, and the fourth moves all up', () => {
         same(JSON.stringify([load.n, load.stage, load.beat]), '[7,1,"true,true,false,false"]', 'loaded'); ok(/carrier_fire:true/.test(load.beaten) && /carrier_ice:false/.test(load.beaten) && /carrier_core:true/.test(load.beaten) && /carrier_flux:false/.test(load.beaten), 'beaten once: ' + load.beaten);
@@ -173,6 +173,65 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
     check('a malformed crob loads as far as it makes sense and throws nothing (a stage out of range: 1; a list that is no list: none; ids that are no arena robot\'s: dropped); all four beaten at a stage below the last and not moved up: moved up on load', () => {
         same(JSON.stringify(M.J(`({ stage: circuitArenaStage(), beat: Object.keys(_ci.rec.beat).join(), beaten: Object.keys(_ci.rec.beaten).length, n: circuitRobots().length })`)), '{"stage":1,"beat":"carrier_flux","beaten":0,"n":7}', 'the malformed one');
         same(JSON.stringify(U.J(`({ stage: circuitArenaStage(), beat: Object.keys(_ci.rec.beat).length, full: circuitArenaRobots().map(q => q.full).join() })`)), '{"stage":3,"beat":0,"full":"2,2,2,2"}', 'all four beaten at 2');
+    });
+
+    // THE ROBOTS' REWARDS, AND STAGES FOR EVERY ROBOT (the owner, 2026-12-18: "So, no, I don't think the carriers should give followers or eggs. They can give maybe an energy card of their type and
+    // say something like, encourage you to try out my element sometime. Yeah, they should definitely have stages. And maybe higher rewards you can get, cards of that type. Tactic cards, modify
+    // cards."; "No Carrier, tutorial kept", "Every win", "Stages 3 and 4 only", "Each on its own"; docs/FACILITY-CIRCUIT.md §2.13)
+    group('THE REWARDS: AN ENERGY CARD EVERY WIN, A CARD AT STAGES 3 AND 4; STAGES FOR THE OLDER THREE, EACH ON ITS OWN');
+    const Z = await boot(Q);
+    const HOOK = `globalThis.__outs = []; globalThis.__given = {}; { const cw = circuitWon, ea = energyAdd; let inWon = false; energyAdd = function (el, n) { const ok = ea.apply(this, arguments); if (ok && inWon) __given[el] = (__given[el] || 0) + n; return ok; }; circuitWon = function () { inWon = true; try { const o = cw.apply(this, arguments); __outs.push(o); return o; } finally { inWon = false; } }; }   /* (__given: the energy cards the win itself gives; a first win's pack deals energy cards of its own) */`;
+    Z.run(`${HOOK}
+        globalThis.__solo = function (id) { if (typeof dialogueClear === 'function') dialogueClear(); const r = __bot(id); __at([r.x + 1.2, r.y]); __tick(2); circuitChallenge(id, true); for (let i = 0; i < 3000 && !(_ci.active && _ci.active.battle); i++) __tick(1);
+            const o = { forms: r.forms.map(f => f.evolved + ':' + f.level).join(), deck: _cb.rob ? _cb.rob.tc.pool.length + _cb.rob.tc.hand.length : null }; __outs.length = 0; __win(r); cardsPanelOpen = false; __tick(3); o.out = __outs[0] || null; return o; };`);
+    const rew = Z.J(`(function(){ const o = {}, t0 = tacticOwned('quake'), n0 = followers.length; followers.slice(1).forEach(f => { f.dead = true; f.deathProcessed = true; }); followers = followers.slice(0, 1);   /* (one follower: the old rule would have given an egg) */
+        dialogueClear(); const a = __solo('carrier_core'); o.first = a.out; o.en = __given.core; o.line = [_dlgCur].concat(_dlgQueue).filter(Boolean).map(l => l.text || (l.pages && l.pages[0])).filter(t => /Try my element sometime/.test(t || '')).length;
+        o.said = floatingTexts.some(t => /\\+1 CORE ENERGY CARD/.test(t.text)); o.egg = [circuitEggPending(), followers.length, [_dlgCur].concat(_dlgQueue).some(l => l && /^circuit:egg/.test(l.key || ''))];
+        const b = __solo('carrier_core'); o.again = b.out; o.en2 = __given.core;
+        o.types = Object.keys(CIRCUIT.prizes).map(id => id.replace('carrier_', '') + ':' + [3, 4].map(S => { const c = CIRCUIT.prizes[id][S]; return c + '/' + tacticType(c) + '/' + tacticElement(c); }).join(',')).join(' | ');
+        _ci.rec.stage = 3; const c3 = __solo('carrier_core'); o.s3 = c3.out; o.q3 = tacticOwned('quake') - t0; const c3b = __solo('carrier_core'); o.s3b = c3b.out && c3b.out.card; o.q3b = tacticOwned('quake') - t0;
+        circuitPrompt(__bot('carrier_toxic')); o.card3 = String(_ci.el.innerHTML); circuitPrompt(null);
+        _ci.rec.stage = 4; const e0 = tacticOwned('elem_block'); const c4 = __solo('carrier_core'); o.s4 = c4.out; o.e4 = tacticOwned('elem_block') - e0; const c4b = __solo('carrier_core'); o.s4b = c4b.out && c4b.out.card;
+        o.save = facilitySaveCollect().crob.prize.join(); return o; })()`);
+    check('every win over a Carrier gives one energy card of its element, said on the screen, with its line ("Try my element sometime") after its line for losing; a rematch gives another; and no egg, with one follower', () => {
+        same(JSON.stringify([rew.first && rew.first.energy, rew.en, rew.line, rew.said, rew.again && rew.again.energy, rew.en2]), '["core",1,1,true,"core",2]', 'the first win and the rematch'); same(JSON.stringify(rew.egg), '[null,1,false]', 'no egg waiting, one follower, no egg box');
+    });
+    check('the first win over a robot at stage 3 gives its tactic card, the first at stage 4 its MODIFY card, once each (the Core Carrier: QUAKE, then ELEMENTAL BLOCK), kept in the save; its CHALLENGE? card names the card while it is owed', () => {
+        same(JSON.stringify([rew.first.card, rew.s3 && rew.s3.card, rew.q3, rew.s3b, rew.q3b, rew.s4 && rew.s4.card, rew.e4, rew.s4b]), '[null,"quake",1,null,1,"elem_block",1,null]', 'none at stage 1; QUAKE once at 3; ELEMENTAL BLOCK once at 4');
+        same(rew.save, 'carrier_core:3,carrier_core:4', 'the save'); ok(/STAGE 3 OF 4/.test(rew.card3) && /\u25c630 SHARDS, TOXIC ENERGY CARD, CONTAGION/.test(rew.card3), 'the Toxic Carrier\'s card at stage 3: ' + rew.card3);
+    });
+    check('the picks are cards the game has, of the robot\'s own element, a MODIFY card at stage 4 where its element has one (flux has none: PHASE SWAP, an ACTION card); Brak has none (GROUND has no tactic card)', () => {
+        same(rew.types, 'fire:on_a_roll/action/fire,inferno_lash/modify/fire | ice:mark/action/ice,shatter_tc/modify/ice | core:quake/action/core,elem_block/modify/core | toxic:contagion/action/toxic,corrode/modify/toxic | electric:static_field/action/electric,amped/modify/electric | flux:void_pull/action/flux,phase_swap_tc/action/flux', 'each pick: its card, type and element');
+    });
+    const Y = await boot(Q); Y.run(`${HOOK} globalThis.__solo = ${Z.run('String(__solo)')};`);
+    const solo = Y.J(`(function(){ const o = { fire: [], ice: [], brak: [] }, row = id => { const r = __bot(id), U = circuitLineup(r), D = circuitDeckOf(id); return [circuitStageOf(r), U.forms.join('+'), U.level, D.energy.length, D.tactics.length].join(':'); };
+        o.arena0 = circuitArenaStage(); const sh = [];
+        for (const [k, id] of [['fire', 'carrier_fire'], ['ice', 'carrier_ice'], ['brak', 'brak']]) { for (let n = 0; n < 5; n++) { o[k].push(row(id)); const w = __solo(id); sh.push(w.out ? w.out.shards : null); if (n === 1) o[k + '2'] = w.forms + '/' + w.deck; if (n === 0) o[k + 'E'] = w.out && w.out.energy; } o[k + 'Card'] = [tacticOwned(k === 'fire' ? 'on_a_roll' : 'mark'), tacticOwned(k === 'fire' ? 'inferno_lash' : 'shatter_tc')]; }
+        o.sh = sh.join(); o.en = [__given.fire, __given.ice, __given.ground].join(); o.arena1 = circuitArenaStage(); o.others = [circuitStageOf('carrier_core')].join();
+        circuitPrompt(__bot('carrier_fire')); o.card = String(_ci.el.innerHTML); circuitPrompt(null); o.save = facilitySaveCollect().crob; o.eggs = [circuitEggPending(), [...elementsHad].join()]; facilitySaveWrite(); return o; })()`);
+    check('the Fire Carrier, the Ice Carrier and Brak have four stages, EACH ON ITS OWN: stage 1 is what each was; each win moves that one up; +2 levels a stage, two cards more in its deck, forms of its element up to three; stage 4 stays; the arena\'s stage is not touched', () => {
+        same(solo.fire.join(' '), '1:quillstone:4:10:10 2:quillstone+embercowl:6:10:12 3:quillstone+embercowl:8:10:14 4:quillstone+embercowl+thermite:10:10:16 4:quillstone+embercowl+thermite:10:10:16', 'the Fire Carrier');
+        same(solo.ice.join(' '), '1:maw+rimestar:6:10:10 2:maw+rimestar:8:10:12 3:maw+rimestar+igloo:10:10:14 4:maw+rimestar+igloo:12:10:16 4:maw+rimestar+igloo:12:10:16', 'the Ice Carrier');
+        same(solo.brak.join(' '), '1:dustjaw+adobe+dustfeeler:7:10:9 2:dustjaw+adobe+dustfeeler:9:10:11 3:dustjaw+adobe+dustfeeler:11:10:13 4:dustjaw+adobe+dustfeeler:13:10:15 4:dustjaw+adobe+dustfeeler:13:10:15', 'Brak');
+        same(solo.fire2 + ' | ' + solo.ice2, 'quillstone:6,embercowl:6/12 | maw:8,rimestar:8/12', 'what came out at stage 2, and the deck in the battle'); same([solo.arena0, solo.arena1, solo.others].join(), '1,1,1', 'the arena');
+    });
+    check('their wins pay ◆10, ◆20, ◆30, ◆40, ◆40 by that robot\'s stage, an energy card each win (Brak\'s GROUND card too: its GROUND egg, given first, makes GROUND\'s cards found), the stage 3 and 4 cards once (Brak none); their CHALLENGE? card says the stage and the pay; all kept in the save', () => {
+        same(solo.sh, '10,20,30,40,40,10,20,30,40,40,10,20,30,40,40', 'the shards'); same(solo.en, '5,5,5', 'energy cards'); same([solo.fireE, solo.iceE, solo.brakE].join(), 'fire,ice,ground', 'the first win\'s energy card');
+        ok(/FIRE CARRIER \u00b7 STAGE 4 OF 4 \u00b7 BEATEN</.test(solo.card) && /A WIN: \u25c640 SHARDS, FIRE ENERGY CARD</.test(solo.card.replace(/ \u00b7 RATED.*?</, '<')), 'the Fire Carrier\'s card: ' + solo.card);
+        same(JSON.stringify(solo.save.stages), '{"carrier_fire":4,"carrier_ice":4,"brak":4}', 'the stages saved'); same(solo.save.prize.join(), 'carrier_fire:3,carrier_fire:4,carrier_ice:3,carrier_ice:4', 'the cards saved'); same(JSON.stringify(solo.eggs), '[null,"ground"]', 'no Carrier egg; Brak\'s GROUND egg given');
+    });
+    const YS = { [SAVE]: Y.store.getItem(SAVE) }, YL = await boot(Q, Object.assign({}, YS));
+    const oldS = JSON.parse(YS[SAVE]); delete oldS.crob.stages; delete oldS.crob.prize; const YO = await boot(Q, { [SAVE]: JSON.stringify(oldS) });
+    const badS = JSON.parse(YS[SAVE]); badS.crob.stages = { carrier_fire: 9, carrier_ice: 'x', brak: 3, carrier_core: 4, nobody: 2 }; badS.crob.prize = ['carrier_fire:3', 'carrier_fire:7', 5, 'nobody:3']; const YB = await boot(Q, { [SAVE]: JSON.stringify(badS) });
+    check('loaded, each is at its stage and its cards are not given twice; a save from before the stages (no `stages`, no `prize`) loads every one at stage 1; a malformed one loads what makes sense (a stage out of range or of an arena robot: 1)', () => {
+        const st = "['carrier_fire', 'carrier_ice', 'brak', 'carrier_core'].map(id => circuitStageOf(id)).join() + '|' + Object.keys(_ci.rec.prize).join()";
+        same(YL.J(st), '4,4,4,1|carrier_fire:3,carrier_fire:4,carrier_ice:3,carrier_ice:4', 'loaded'); same(YO.J(st), '1,1,1,1|', 'the save from before'); same(YB.J(st), '1,1,3,1|carrier_fire:3', 'the malformed one');
+    });
+    const T = await boot('?hexfloor&battles=cards&instinct');
+    const tut = T.J(`(function(){ const o = { on: circuitTutorialOn() }; _ci.rec.stages.carrier_fire = 3; o.stage = circuitStageOf('carrier_fire'); const r = __bot('carrier_fire'); o.won = circuitWon(r, null); o.wonTut = circuitWon(r, { tut: true }); o.after = _ci.rec.stages.carrier_fire; delete _ci.rec.stages.carrier_fire;
+        circuitPrompt(r); o.card = String(_ci.el.innerHTML); circuitPrompt(null); o.deck = circuitDeckOf('carrier_fire').tactics.length; return o; })()`);
+    check('in the Circuit\'s tutorial nothing of this: a Carrier is at stage 1 whatever its record, a win there pays no shards, energy card or stage, and its CHALLENGE? card says no stage (its two egg battles: tests/circuittutorial.js, unchanged)', () => {
+        same(JSON.stringify([tut.on, tut.stage, tut.won, tut.wonTut, tut.after, tut.deck]), '[true,1,null,null,3,10]', 'the tutorial on: stage 1, nothing paid, nothing moved, its deck of 10'); ok(!/STAGE/.test(tut.card) && !/SHARDS/.test(tut.card), 'its card: ' + tut.card);
     });
 
     group('EACH STYLE PLAYS ITS CARDS (the robots by the player\'s rules: the same battle, deck, hand, energy and Instinct as the other robots\')');
