@@ -27722,7 +27722,7 @@ const VIEW3D_ROOMS = VIEW3D_LAB.concat(['experiment_lab', 'teleport_stair_room',
 function view3dRoomRecord(F, R, lab, live) {
     const G = VIEW3D_GAME, room = F.rooms.find(r => r.id === R);
     const bowlOf = id => { const r = (F.ramps || []).find(q => q.zone && q.zone.bowl && (q.rooms || []).includes(id)); if (!r)
-        return null; const B = r.zone.bowl; return { h: r.zone.hB * G.elevPx, c: [(B.x0 + B.x1) / 2, (B.y0 + B.y1) / 2] }; };
+        return null; const B = r.zone.bowl; return { h: r.zone.hB * G.elevPx, c: [(B.x0 + B.x1) / 2, (B.y0 + B.y1) / 2], r: B.round ? B.r : 0, steps: r.zone.steps || 1 }; };
     const strip = o => JSON.parse(JSON.stringify(o, (k, v) => k === 'raw' || k === 'note' ? undefined : v));
     const solid = s => {
         const circle = s.shape === 'circle', c = circle ? [s.at[0], s.at[1]] : Array.isArray(s.at) ? [s.at[0], s.at[1]] : [(s.bb[0] + s.bb[2]) / 2, (s.bb[1] + s.bb[3]) / 2];
@@ -30601,6 +30601,7 @@ function buildLabFloor(lab, P0, how) {
         minH = Math.min(minH, v);
     const at = (x, y) => roomAt.get(K(Math.round(x), Math.round(y))) || null;
     const isSd = id => typeof id === 'string' && id.slice(0, 3) === 'sd_', diag = [];
+    const roundBowl = rec => !!(live && rec && rec.bowl && rec.bowl.r > 0), curved = new Set();
     const hexIds = new Set(recs.filter(r => r.hex || (typeof r.id === 'string' && r.id.slice(0, 3) === 'hx_')).map(r => r.id)), slants = id => isSd(id) || hexIds.has(id);
     const inP = (x, y, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
         const a = P[i], b = P[j];
@@ -30678,6 +30679,11 @@ function buildLabFloor(lab, P0, how) {
                     diag.push({ w, rec, wi });
                     return;
                 }
+            }
+            if (live && roundBowl(rec) && w0.kind === 'rock' && w.L > 1e-6 && Math.abs(w.u[0]) > 1e-6 && Math.abs(w.u[1]) > 1e-6) {
+                diag.push({ w, rec, wi, rock: true });
+                curved.add(rec.id);
+                return;
             }
             for (let i = 0, n = Math.round(w.L); i < n; i++) {
                 const m = [w.a[0] + w.u[0] * (i + 0.5), w.a[1] + w.u[1] * (i + 0.5)], bx = Math.round(m[0] + w.n[0] * 0.5), by = Math.round(m[1] + w.n[1] * 0.5);
@@ -31157,12 +31163,12 @@ function buildLabFloor(lab, P0, how) {
             sideQuad(!rid && sFace === sdFace ? sdTop : sFace, b.x, b.y, dx, dy, (rid ? hAt(b.x + dx, b.y + dy) : minH) + B0, cutT(b), WHITE, 0, 1);
         }
     }
-    const thOf = (w, rec) => {
+    const thOf = (w, rec, rock) => {
         let n = w.n.slice();
         if (inP(w.mid[0] + n[0] * 0.3, w.mid[1] + n[1] * 0.3, rec.poly))
             n = [-n[0], -n[1]];
         const far = roomAt.get(K(Math.round(w.mid[0] + n[0] * 0.6), Math.round(w.mid[1] + n[1] * 0.6)));
-        let TH = isSd(rec.id) ? 1 : far && far !== rec.id ? 0.12 : 2.5;
+        let TH = isSd(rec.id) || rock ? 1 : far && far !== rec.id ? 0.12 : 2.5;
         if (!isSd(rec.id) && TH > 0.12) {
             const others = recs.filter(r => r.poly), N2 = Math.max(2, Math.ceil(w.L * 2));
             for (let i = 0; i <= N2; i++) {
@@ -31177,9 +31183,64 @@ function buildLabFloor(lab, P0, how) {
         return TH;
     };
     const diagTH = new Map();
-    for (const { w, rec, wi } of diag)
-        diagTH.set(rec.id + '|' + wi, thOf(w, rec));
-    for (const { w, rec, wi } of diag) {
+    for (const { w, rec, wi, rock } of diag)
+        diagTH.set(rec.id + '|' + wi, thOf(w, rec, rock));
+    const skyOf = (hi, p) => hi + RH + jag(p[0], p[1]);
+    const rockSeg = (G, id, p, q, nrm, y0, hi, flat, endP, endQ) => {
+        if ((q[0] - p[0]) * nrm[1] - (q[1] - p[1]) * nrm[0] < 0) {
+            const t = p;
+            p = q;
+            q = t;
+            const e = endP;
+            endP = endQ;
+            endQ = e;
+        }
+        const pal = STRATA(id), L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, ux = (q[0] - p[0]) / L, uz = (q[1] - p[1]) / L, CO = Math.max(2, Math.round(L * 3)), ta = skyOf(hi, p), tb = skyOf(hi, q), V = [];
+        for (let r = 0; r <= ROWS; r++) {
+            const row = [];
+            for (let c = 0; c <= CO; c++) {
+                const s2 = c / CO, x = p[0] + (q[0] - p[0]) * s2, zz = p[1] + (q[1] - p[1]) * s2, t = r / ROWS, top = ta + (tb - ta) * s2;
+                let y = y0 + (top - y0) * t;
+                if (r > 0 && r < ROWS)
+                    y += wave(x, zz);
+                const d = flat || (c === 0 && endP) || (c === CO && endQ) || r === 0 || r === ROWS ? 0 : 0.18 * swell(x, zz, y) * Math.sin(Math.PI * t);
+                row.push([x + nrm[0] * d, y, zz + nrm[1] * d, x * ux + zz * uz, y]);
+            }
+            V.push(row);
+        }
+        const tri3 = (a, bb, c, col) => { for (const v of [a, bb, c]) {
+            G.rface.pos.push(v[0], v[1], v[2]);
+            G.rface.nor.push(nrm[0], 0, nrm[1]);
+            G.rface.uv.push(v[3] / 0.9, v[4] / 0.9);
+            G.rface.col.push(col.r, col.g, col.b);
+        } };
+        for (let r = 0; r < ROWS; r++) {
+            const col = pal[r % pal.length];
+            for (let c = 0; c < CO; c++) {
+                const A = V[r][c], B = V[r][c + 1], C = V[r + 1][c + 1], D = V[r + 1][c];
+                tri3(A, B, C, col);
+                tri3(A, C, D, col);
+            }
+        }
+    };
+    const rockTop = (G, id, pts, hi) => {
+        let S = 0;
+        for (let i = 0; i < pts.length; i++) {
+            const a = pts[i], b = pts[(i + 1) % pts.length];
+            S += a[0] * b[1] - b[0] * a[1];
+        }
+        if (S > 0)
+            pts = pts.slice().reverse();
+        const pal = STRATA(id), col = pal[ROWS % pal.length], P3 = pts.map(q => [q[0], skyOf(hi, q), q[1]]);
+        for (let i = 1; i + 1 < P3.length; i++)
+            for (const v of [P3[0], P3[i], P3[i + 1]]) {
+                G.rcap.pos.push(v[0], v[1], v[2]);
+                G.rcap.nor.push(0, 1, 0);
+                G.rcap.uv.push(v[0] / 0.9, v[2] / 0.9);
+                G.rcap.col.push(col.r, col.g, col.b);
+            }
+    };
+    for (const { w, rec, wi, rock } of diag) {
         const P = rec.poly;
         let HI0 = isSd(rec.id) ? SD_HI : baseOf(rec.id);
         let n = w.n.slice();
@@ -31218,7 +31279,7 @@ function buildLabFloor(lab, P0, how) {
         for (let i = 0; i < N; i++) {
             const a = lerp(w.a, w.b, i / N), b = lerp(w.a, w.b, (i + 1) / N), oa = lerp(eA.o, eB.o, i / N), ob = lerp(eA.o, eB.o, (i + 1) / N), pm = lerp(a, b, 0.5);
             const ci = [Math.round(pm[0] - n[0] * 0.5), Math.round(pm[1] - n[1] * 0.5)], z = roomAt.get(K(ci[0], ci[1])) === rec.id ? hAt(ci[0], ci[1]) : baseOf(rec.id);
-            const pb = { x: Math.round(pm[0] + n[0] * 0.5), y: Math.round(pm[1] + n[1] * 0.5), hi: HI0, rock: false }, hides = oneFloor && hexIds.has(rec.id) ? ownKey('#w' + rec.id + '_' + wi + '_' + Math.floor(i / 5)) : TURNS.map(t => hideMore(pb, t, hideOf(pb.x, pb.y, t)).sort()), G = groupOf(hides);
+            const pb = { x: Math.round(pm[0] + n[0] * 0.5), y: Math.round(pm[1] + n[1] * 0.5), hi: HI0, rock: !!rock }, hides = oneFloor && hexIds.has(rec.id) ? ownKey('#w' + rec.id + '_' + wi + '_' + Math.floor(i / 5)) : TURNS.map(t => hideMore(pb, t, hideOf(pb.x, pb.y, t)).sort()), G = groupOf(hides);
             G.sink = Math.max(G.sink || 0, WALL_H - B0 + 0.16);
             pcs.push({ a, b, oa, ob, pm, z, G, stub: hides.some(h => h.length) });
         }
@@ -31240,6 +31301,22 @@ function buildLabFloor(lab, P0, how) {
                     outs.push([E, e.o, away(E, e.o, mid)]);
             }
             const sdW = isSd(rec.id), cap = G.sdCap || (G.sdCap = quads()), sTop2 = sdW ? sdTop : labTop, sFace2 = sdW ? sdFace : labFace;
+            if (rock) {
+                rockSeg(G, rec.id, a, b, m1, z + B0, HI0, false, i === 0, i === N - 1);
+                for (const [p, q, nn] of outs)
+                    rockSeg(G, rec.id, p, q, nn, minH + B0, HI0, true);
+                for (const pl of plans) {
+                    rockTop(G, rec.id, pl, HI0);
+                    if (pc.stub)
+                        polyTop(sTop2, pl, zc, WHITE);
+                }
+                if (pc.stub) {
+                    segQuad(sFace2, a, b, m1, z + B0, zc, WHITE, 0, 1);
+                    for (const [p, q, nn] of outs)
+                        segQuad(sTop2, p, q, nn, minH + B0, zc, WHITE, 0, 1);
+                }
+                return;
+            }
             if (z + B0 < top - 0.01)
                 face2(G.face, a, b, m1, z + B0, top, c, z, body);
             for (const [p, q, nn] of outs)
@@ -31367,7 +31444,7 @@ function buildLabFloor(lab, P0, how) {
         const rm = rooms[rec.id], st = rm.style, kind = (rec.floor && rec.floor.style) || 'plate', own = kind === 'wood' || kind === 'grate', top = quads(), side = quads(), base = live && isSd(rec.id) && rec.floor && rec.floor.colour ? lin(rec.floor.colour) : lin(hexMix(st.fa, st.fb, 0.4)), cliff = { rface: quads() };
         const dirt = live && kind === 'dirt', mat = dirt ? (floorMats[rec.id] = new T.MeshStandardMaterial({ map: dirtTexture(st.fa, st.fb), roughness: 0.95, metalness: 0, vertexColors: true })) : own ? (floorMats[rec.id] = new T.MeshStandardMaterial({ map: kind === 'wood' ? plankTexture(st.fa, st.fb) : grateTexture(st.fa, st.fb), roughness: 0.5, metalness: 0.05, vertexColors: true })) : plate, k = own || dirt ? [1, 1, 1] : [base.r / F0.r, base.g / F0.g, base.b / F0.b];
         const cut = new Map();
-        if (live && slants(rec.id) && rec.poly && !(rec.cells.length && rec.cells.every(c => wet.has(K(c[0], c[1]))))) {
+        if (live && (slants(rec.id) || curved.has(rec.id)) && rec.poly && !(rec.cells.length && rec.cells.every(c => wet.has(K(c[0], c[1]))))) {
             const P = rec.poly;
             for (let i = 0; i < P.length; i++) {
                 const a = P[i], b = P[(i + 1) % P.length];
@@ -31421,8 +31498,53 @@ function buildLabFloor(lab, P0, how) {
                 segQuad(side, p, q, [dx, dy], minH + B0, h, WHITE, 0, 1);
             }
         }
+        const RB = roundBowl(rec) ? { c: rec.bowl.c, r0: rec.bowl.r, n: Math.max(1, rec.bowl.steps || 1), yF: rec.bowl.h / UH, yR: baseOf(rec.id) } : null;
+        if (RB) {
+            RB.out = RB.r0 + RB.n - 1;
+            RB.cut = RB.out + 0.2;
+            RB.kerb = RB.out + 0.26;
+        }
+        const inBowl = (x, y) => !!RB && Math.hypot(Math.max(Math.abs(x - RB.c[0]) - 0.5, 0), Math.max(Math.abs(y - RB.c[1]) - 0.5, 0)) < RB.cut;
+        const ringCut = (x, y, C, R) => {
+            const Q = [[x - 0.5, y - 0.5], [x + 0.5, y - 0.5], [x + 0.5, y + 0.5], [x - 0.5, y + 0.5]], dC = p => Math.hypot(p[0] - C[0], p[1] - C[1]);
+            let s0 = 0;
+            for (let i = 1; i < 4; i++)
+                if (dC(Q[i]) > dC(Q[s0]))
+                    s0 = i;
+            if (dC(Q[s0]) <= R)
+                return null;
+            const out = [], arc = (E, X) => { const a0 = Math.atan2(E[1] - C[1], E[0] - C[0]); let da = Math.atan2(X[1] - C[1], X[0] - C[0]) - a0; while (da > Math.PI)
+                da -= 2 * Math.PI; while (da < -Math.PI)
+                da += 2 * Math.PI; const n = Math.max(1, Math.ceil(Math.abs(da) * R / 0.25)); for (let i = 1; i < n; i++)
+                out.push([C[0] + Math.cos(a0 + da * i / n) * R, C[1] + Math.sin(a0 + da * i / n) * R]); };
+            let inAt = null;
+            for (let e = 0; e < 4; e++) {
+                const P = Q[(s0 + e) % 4], P2 = Q[(s0 + e + 1) % 4], dx = P2[0] - P[0], dy = P2[1] - P[1], fx = P[0] - C[0], fy = P[1] - C[1], A = dx * dx + dy * dy, B = 2 * (fx * dx + fy * dy), Cc = fx * fx + fy * fy - R * R, D = B * B - 4 * A * Cc, ts = [];
+                if (D > 0) {
+                    const q = Math.sqrt(D);
+                    for (const t of [(-B - q) / (2 * A), (-B + q) / (2 * A)])
+                        if (t > 1e-9 && t < 1 - 1e-9)
+                            ts.push(t);
+                }
+                if (inAt === null)
+                    out.push(P);
+                for (const t of ts) {
+                    const p = [P[0] + dx * t, P[1] + dy * t];
+                    if (inAt === null) {
+                        out.push(p);
+                        inAt = p;
+                    }
+                    else {
+                        arc(inAt, p);
+                        out.push(p);
+                        inAt = null;
+                    }
+                }
+            }
+            return out.length >= 3 ? out : null;
+        };
         for (const c of rec.cells) {
-            if (wet.has(K(c[0], c[1])) || cut.has(K(c[0], c[1])))
+            if (wet.has(K(c[0], c[1])) || cut.has(K(c[0], c[1])) || inBowl(c[0], c[1]))
                 continue;
             const v = 0, h = hAt(c[0], c[1]);
             topQuad(top, c[0], c[1], h, [k[0] * (1 - v * 0.035), k[1] * (1 - v * 0.03), k[2] * (1 - v * 0.025)]);
@@ -31436,8 +31558,10 @@ function buildLabFloor(lab, P0, how) {
                     const h2 = roomAt.has(q) ? hAt(c[0] + dx, c[1] + dy) : 0, low = roomAt.get(q);
                     if (h2 < h - 0.6 && low && low !== rec.id && rocky.has(low) && rec.structure !== 'scaffold')
                         rockFace(cliff, { x: c[0], y: c[1], hi: h, own: low }, dx, dy, h2 + B0, h2, h);
-                    else if (h2 < h - 1e-4 && low === rec.id && rec.bowl)
-                        rockFace(cliff, { x: c[0], y: c[1], hi: h, own: rec.id, flat: true }, dx, dy, h2 - 0.02, h2, h);
+                    else if (h2 < h - 1e-4 && low === rec.id && rec.bowl) {
+                        if (!RB)
+                            rockFace(cliff, { x: c[0], y: c[1], hi: h, own: rec.id, flat: true }, dx, dy, h2 - 0.02, h2, h);
+                    }
                     else if (h2 < h - 1e-4)
                         sideQuad(side, c[0], c[1], dx, dy, h2, h, WHITE, 0, 1);
                     continue;
@@ -31445,6 +31569,59 @@ function buildLabFloor(lab, P0, how) {
                 if (nb && !nb.header)
                     continue;
                 sideQuad(side, c[0], c[1], dx, dy, minH + B0, h, WHITE, 0, 1);
+            }
+        }
+        if (RB) {
+            const N = 96, pal = STRATA(rec.id), at2 = (i, r) => { const a = (i % N) / N * Math.PI * 2; return [RB.c[0] + Math.cos(a) * r, RB.c[1] + Math.sin(a) * r]; }, yOf = j => RB.yF + (RB.yR - RB.yF) * j / RB.n;
+            const up = (q, A, B, C, y, cA, cB, cC, uvs) => { if ((B[1] - A[1]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[1] - A[1]) < 0) {
+                let t = B;
+                B = C;
+                C = t;
+                t = cB;
+                cB = cC;
+                cC = t;
+            } for (const [v, col] of [[A, cA], [B, cB], [C, cC]]) {
+                q.pos.push(v[0], y, v[1]);
+                q.nor.push(0, 1, 0);
+                q.uv.push(uvs ? v[0] / 0.9 : 0, uvs ? v[1] / 0.9 : 0);
+                q.col.push(col[0], col[1], col[2]);
+            } };
+            const ringTop = (q, ra, rb, y, ca, cb, uvs) => { for (let i = 0; i < N; i++) {
+                const a = at2(i, ra), b = at2(i + 1, ra), c2 = at2(i + 1, rb), d = at2(i, rb);
+                up(q, a, b, c2, y, ca, ca, cb, uvs);
+                up(q, a, c2, d, y, ca, cb, cb, uvs);
+            } };
+            const mul = (c2, f) => [c2[0] * f, c2[1] * f, c2[2] * f], shade = (c2, f) => [Math.min(1, c2.r * f), Math.min(1, c2.g * f), Math.min(1, c2.b * f)], FOOT = 0.58, FW = 0.5;
+            for (const c of rec.cells) {
+                if (!inBowl(c[0], c[1]) || cut.has(K(c[0], c[1])))
+                    continue;
+                const pts = ringCut(c[0], c[1], RB.c, RB.cut);
+                if (pts)
+                    for (let i = 1; i + 1 < pts.length; i++)
+                        up(top, pts[0], pts[i], pts[i + 1], RB.yR, k, k, k);
+            }
+            for (let i = 0; i < N; i++)
+                up(top, RB.c, at2(i, RB.r0 - FW), at2(i + 1, RB.r0 - FW), RB.yF, k, k, k);
+            ringTop(top, RB.r0 - FW, RB.r0, RB.yF, k, mul(k, FOOT));
+            for (let j = 0; j < RB.n; j++) {
+                const r = RB.r0 + j, y0 = yOf(j), y1 = yOf(j + 1), ROWS2 = 2, TER = mul(k, 0.94 - 0.04 * j);
+                for (let i = 0; i < N; i++) {
+                    const a = at2(i, r), b = at2(i + 1, r), mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], L = Math.hypot(RB.c[0] - mid[0], RB.c[1] - mid[1]) || 1, nIn = [(RB.c[0] - mid[0]) / L, (RB.c[1] - mid[1]) / L], f = 0.94 + rnd(i, j, 31) * 0.12;
+                    for (let rw = 0; rw < ROWS2; rw++)
+                        segQuad(cliff.rface, a, b, nIn, (rw === 0 ? y0 - 0.02 : y0 + (y1 - y0) * rw / ROWS2), y0 + (y1 - y0) * (rw + 1) / ROWS2, shade(pal[(j * 2 + rw + 1) % pal.length], f * (rw ? 1.75 : 1.4)), rw / ROWS2, (rw + 1) / ROWS2);
+                }
+                if (j < RB.n - 1) {
+                    ringTop(top, r, r + 1 - FW, y1, TER, TER);
+                    ringTop(top, r + 1 - FW, r + 1, y1, TER, mul(TER, FOOT));
+                }
+            }
+            const KH = 0.05, kc = shade(pal[4 % pal.length], 1.6);
+            ringTop(cliff.rface, RB.out, RB.kerb, RB.yR + KH, kc, kc, true);
+            for (let i = 0; i < N; i++) {
+                const a = at2(i, RB.kerb), b = at2(i + 1, RB.kerb), mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], L = Math.hypot(RB.c[0] - mid[0], RB.c[1] - mid[1]) || 1;
+                segQuad(cliff.rface, a, b, [(mid[0] - RB.c[0]) / L, (mid[1] - RB.c[1]) / L], RB.yR, RB.yR + KH, mul(kc, 0.8), 0, 1);
+                const a2 = at2(i, RB.out), b2 = at2(i + 1, RB.out);
+                segQuad(cliff.rface, a2, b2, [(RB.c[0] - mid[0]) / L, (RB.c[1] - mid[1]) / L], RB.yR - 0.001, RB.yR + KH, kc, 0, 1);
             }
         }
         const fm = quadMesh([{ q: top, mat }, { q: side, mat: rec.id.slice(0, 3) === 'sd_' ? (P0.sdSide || (P0.sdSide = std('#3b4448', { roughness: 0.8 }))) : P0.floorSide }]);

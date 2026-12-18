@@ -103,7 +103,7 @@ const VIEW3D_ROOMS = VIEW3D_LAB.concat(['experiment_lab', 'teleport_stair_room',
 function view3dRoomRecord(F, R, lab, live) {
   const G = VIEW3D_GAME, room = F.rooms.find(r => r.id === R);
   // THE ARENA'S BOWL (js/facilitymap.js r_arena_bowl): a room's sunk floor, its height (the game's px, as a tile's) and its middle; null for a room with none
-  const bowlOf = id => { const r = (F.ramps || []).find(q => q.zone && q.zone.bowl && (q.rooms || []).includes(id)); if (!r) return null; const B = r.zone.bowl; return { h: r.zone.hB * G.elevPx, c: [(B.x0 + B.x1) / 2, (B.y0 + B.y1) / 2] }; };
+  const bowlOf = id => { const r = (F.ramps || []).find(q => q.zone && q.zone.bowl && (q.rooms || []).includes(id)); if (!r) return null; const B = r.zone.bowl; return { h: r.zone.hB * G.elevPx, c: [(B.x0 + B.x1) / 2, (B.y0 + B.y1) / 2], r: B.round ? B.r : 0, steps: r.zone.steps || 1 }; };   // (r: a ROUND bowl's court radius, 2026-12-18, THE ROUND ARENA: its terraces rings, `steps` drops a tile apart; 0, square on the tiles)
   const strip = o => JSON.parse(JSON.stringify(o, (k, v) => k === 'raw' || k === 'note' ? undefined : v));
   const solid = s => {   // a prop, with the family and the variant of its model the game draws it from (js/propsprites.js)
     const circle = s.shape === 'circle', c = circle ? [s.at[0], s.at[1]] : Array.isArray(s.at) ? [s.at[0], s.at[1]] : [(s.bb[0] + s.bb[2]) / 2, (s.bb[1] + s.bb[3]) / 2];   // (at: a piece's own origin, a corner unit's on its corner)
