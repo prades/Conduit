@@ -124,11 +124,22 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## The round arena (2026-12-18, branch `claude/start-game-project-HSh7Z` after `2026-11-17kv`, not stamped; `FACILITY.md`, "The round arena"; `BATTLE-STAGE.md` §4b)
+The owner asked for the rounded south wall, no rectangle look and the circular court. The agent's choices in building it, provisional:
+1. **A circular bowl in an oval enclosure:** the court and its terraces are a true circle (sixteen tiles across with the terraces); the south wall is half an oval, 33 tiles wide and 10 deep, because the room is wider than it is deep and a circular wall would cut its west and east thirds off with their doorways. Keep the wide room with the oval wall, or make the whole arena a smaller circle (the Armory's door, the catwalks' launcher and ledge and the spur would then need new places)?
+2. **Deeper:** the court is 3 tiles under the rim now (it was 1.8), so the round steps show from the game's camera. Right, deeper still, or back?
+3. **The court's size:** six tiles in radius (the rectangle was 17 by 8). Bigger leaves less rim north and south; smaller?
+4. **The Armory's door** stands four tiles north of where it was, where the curve begins, still in the west wall; **the catwalks' ledge** comes down ten tiles north. Fine there?
+5. **The north side is straight**, with its doorways as they were: only the south wall is rounded, as asked. Should the north side be rounded too, some day (its doorways set into the curve)?
+6. **The two south corners** behind the curved wall are empty rock (dark, in 3D). Leave them, or something there (seats, rock up to the catwalks)?
+7. **The stage's round court:** 4.9 tiles in radius under three ring steps. Deeper, wider, a crowd on the steps when the robots are designed?
+8. **Three pieces of the old south wall's 2D dressing** (`chain_4`, `ladder_2`, `vein_5`) went with the south-west corner. They are not drawn in 3D; say if they should come back elsewhere.
+
 ## The arena as an arena; the headquarters dropped (2026-12-13, branch `claude/start-game-project-HSh7Z` after `2026-11-17ku`, not stamped; `FACILITY.md`, "The arena's bowl"; `BATTLE-STAGE.md` §4b)
 **Closed as Superseded, 2026-12-13** (the owner: "Forget it", "Drop it all", "Yes, no plaza"): every question of the headquarters restyle (`CORPORATE-HQ.md` §3 and the drafts' rounds): how the plaza would connect to the Cold Storage and the Underground; the name and logo; whether trophies are shown; what would happen to the arena's battles, objects and tests; everything in the three rounds of drafts. The arena stays, and the restyle is not asked any more.
 
 Newly open (the agent's choices in the bowl, provisional):
-1. **The bowl's size and depth:** a floor seventeen tiles by eight, 1.8 tiles under the rim, two terraces a tile wide (square on the tiles). Bigger, deeper, more terraces, or a rounder bowl?
+1. **The bowl's size and depth:** a floor seventeen tiles by eight, 1.8 tiles under the rim, two terraces a tile wide (square on the tiles). Bigger, deeper, more terraces, or a rounder bowl? **Answered 2026-12-18: rounder** (the owner, on seeing it: "Let's make the back wall or the southern wall have a sort of rounded look. And that will be the wall for the circular enclosure for the arena. I don't like the rectangle look, and then it steps down into the circular court during the battle."). Built as "The round arena" (`FACILITY.md`): a circular court, ring terraces, a curved south wall, a round court on the battle stage. What the agent chose in it is asked below, "The round arena".
 2. **The stadium lamps:** eight on the rim, 4.5 tiles tall, six lamps each, lit faces and no light of their own. Their places, height, a beam or a pool of light on the floor (each costs on an iPad)?
 3. **The boulders:** nine round the rim (solid cover). More, fewer, bigger, or some on the terraces?
 4. **Rock and dirt:** the earth's browns (the arena's floor and so its rock walls' strata turned warm), the pebbles and cracks, and the floor's hex grid faint on the earth. Keep the grid on the earth out of a battle?

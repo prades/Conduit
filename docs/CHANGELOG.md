@@ -2,6 +2,20 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-18
+
+### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over `2026-11-17kv`) · THE ARENA ROUND: A CURVED SOUTH WALL, A CIRCULAR COURT, RING TERRACES
+- **The ask** (the owner, 2026-12-18, on seeing the bowl): "Let's make the back wall or the southern wall have a sort of rounded look. And that will be the wall for the circular enclosure for the arena. I don't like the rectangle look, and then it steps down into the circular court during the battle."
+- **The round bowl** (`FACILITY.md`, "The round arena"): a circular court of packed earth six tiles in radius in the middle of the arena, two ring terraces a tile wide round it, the rim from eight tiles out (`js/facilitymap.js` `r_arena_bowl`, `bowl: { c, r }`; `js/facility.js`). 3 tiles under the rim (it was 1.8; the agent's, provisional), so the steps show from the game's camera. Walking stays flat.
+- **The curved south wall**: half an oval of rock about the court's middle, 33 tiles wide and 10 deep, in straight pieces from tile corner to tile corner; it blocks exactly where it is drawn. A circle for the bowl and an oval for the wall, because the room is wider than it is deep (the reasons: `FACILITY.md`). The old rectangle's two south corners are rock.
+- **The doorways** are kept and do what they did. Two stand in new places, the curve running where they were: the Armory's door four tiles north in the west wall, the catwalks' ledge ten tiles north (its crates with it). The Nest's old rubble is two tiles east, on the wall's flat foot.
+- **Lamps and boulders** stand in a ring round the rim; the three drums a few hexes east, on the round court.
+- **In 3D** (`design/style-evolution/live/floor.js`): the bowl is drawn as rings (the court, the terraces, rock risers, a kerb round the lip; the rim's tiles cut along the lip), the curved wall as straight walls of the cave's rock on the wall's own lines, the floor cut along it. Merged into the room's existing meshes: no new material, light or shadow caster.
+- **A battle in the arena** (`BATTLE-STAGE.md` §4b): the stage is a round court, 4.9 tiles in radius, under three ring steps of the arena's rock and a round rim; the same 61 hexes; the lamps and boulders on the rim, round the circle; whoever stands off the field stands on the step under them (`battleStageLift`).
+- **Old saves** load: a crate or drum saved where the rock is now stays home; a player saved there, or on the wall's line, comes back on open floor.
+- **Tests**: `tests/facility.js` (THE ROUND COURT, THE CURVED SOUTH WALL, the lamps and boulders in a ring), `tests/battlestage.js` (THE ROUND COURT; the arena in the 3D view, a real browser), `tests/fluxmove.js` (A SAVE FROM BEFORE THE ROUND ARENA); `tests/facilityplay.js`, `tests/techlevel1.js`, `tests/mageflask.js` moved their spots off the old corners. The Bible's words; its numbers by `node tests/bible.js --fix`.
+- **Open** (`OPEN-QUESTIONS.md`, "The round arena"): the circle in an oval, the depth, the court's size, the moved Armory door and ledge, the straight north side, the empty south corners, the stage's court.
+
 ## 2026-12-13
 
 ### Build `2026-11-17kv` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17ku`) · THE ARENA A REAL ARENA: A SUNKEN BOWL OF ROCK AND DIRT; THE TRUCK AND THE TANKS GONE; THE HEADQUARTERS DROPPED

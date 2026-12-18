@@ -157,7 +157,7 @@ function buildLabFloor(lab, P0, how) {
   // THE ROUND ARENA (the owner, 2026-12-18: "Let's make the back wall or the southern wall have a sort of rounded look [...] I don't like the rectangle look, and then it steps down into the circular
   // court"; docs/FACILITY.md, "The round arena"): a room whose bowl is a circle (rec.bowl.r, view3d/gamemap.js). Its slanted rock walls, the curve of its south side, are straight walls of rock on
   // their own lines (not blocks a tile at a time), the floor is cut along them, and its bowl is drawn as rings (below). curved: the rooms that have such a wall.
-  const roundBowl = rec => !!(live && rec && rec.bowl && rec.bowl.r > 0), curved = new Set();
+  const roundBowl = rec => !!(live && rec && rec.bowl && rec.bowl.r > 0), curved = new Set(), curvedOff = [];   // (curvedOff: how far each piece of rock built for such a wall lies off the wall's own line, for the tests: 0)
   const hexIds = new Set(recs.filter(r => r.hex || (typeof r.id === 'string' && r.id.slice(0, 3) === 'hx_')).map(r => r.id)), slants = id => isSd(id) || hexIds.has(id);   // (rooms whose slanted walls are built straight, not in blocks: the sewer dungeon's and THE HEXAGON GROUND FLOOR's, docs/FACILITY.md)
   const inP = (x, y, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
   // a wall's face on any line: from p0 to p1, seen from nrm's side
@@ -397,6 +397,7 @@ function buildLabFloor(lab, P0, how) {
         if (e.wedge) { plans.push([E, e.o, e.wedge]); outs.push([e.o, e.wedge, away(e.o, e.wedge, mid)], [e.wedge, E, away(e.wedge, E, mid)]); } else outs.push([E, e.o, away(E, e.o, mid)]); }
       const sdW = isSd(rec.id), cap = G.sdCap || (G.sdCap = quads()), sTop2 = sdW ? sdTop : labTop, sFace2 = sdW ? sdFace : labFace;   // (THE HEXAGON GROUND FLOOR's: the lab's pale cut, not the sewers' dark concrete)
       if (rock) {   // (THE ROUND ARENA's: the same solid in rock; its stub the pale cut a rock block leaves; no neon seam)
+        curvedOff.push(Math.max(...[a, b].map(q => Math.abs((q[0] - w.a[0]) * (w.b[1] - w.a[1]) - (q[1] - w.a[1]) * (w.b[0] - w.a[0])) / w.L)));
         rockSeg(G, rec.id, a, b, m1, z + B0, HI0, false, i === 0, i === N - 1); for (const [p, q, nn] of outs) rockSeg(G, rec.id, p, q, nn, minH + B0, HI0, true);
         for (const pl of plans) { rockTop(G, rec.id, pl, HI0); if (pc.stub) polyTop(sTop2, pl, zc, WHITE); }
         if (pc.stub) { segQuad(sFace2, a, b, m1, z + B0, zc, WHITE, 0, 1); for (const [p, q, nn] of outs) segQuad(sTop2, p, q, nn, minH + B0, zc, WHITE, 0, 1); }
@@ -730,7 +731,7 @@ function buildLabFloor(lab, P0, how) {
   let padR = 1.2; if (ch && ch.parts.pad) { const box = new T.Box3().setFromObject(ch.parts.pad); padR = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) / 2; }
   if (crystal) for (let x = Math.floor(crystal[0] - padR); x <= Math.ceil(crystal[0] + padR); x++) for (let y = Math.floor(crystal[1] - padR); y <= Math.ceil(crystal[1] + padR); y++) if (Math.hypot(x - crystal[0], y - crystal[1]) < padR - 0.15) blocked.add(K(x, y));
 
-  return { g, rest, rooms, sewer, groundAt, order: recs.map(r => r.id), parts: ch ? ch.parts : {}, props, sentries, doors, groups: [...groups.values()], band, aprons, stubs, crystal, padR, bb, roomAt: (x, y) => roomAt.get(K(Math.round(x), Math.round(y))) || null,
+  return { g, rest, rooms, sewer, groundAt, curved: curvedOff, order: recs.map(r => r.id), parts: ch ? ch.parts : {}, props, sentries, doors, groups: [...groups.values()], band, aprons, stubs, crystal, padR, bb, roomAt: (x, y) => roomAt.get(K(Math.round(x), Math.round(y))) || null,
     blocked, edges, walkable: (x, y) => roomAt.has(K(x, y)) && !blocked.has(K(x, y)),
     // (after the look has changed the materials: the stubs' sides lie in the walls' faces, and give way to them)
     settle() { const m = stubs.material[0]; m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 1; } };

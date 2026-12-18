@@ -30601,7 +30601,7 @@ function buildLabFloor(lab, P0, how) {
         minH = Math.min(minH, v);
     const at = (x, y) => roomAt.get(K(Math.round(x), Math.round(y))) || null;
     const isSd = id => typeof id === 'string' && id.slice(0, 3) === 'sd_', diag = [];
-    const roundBowl = rec => !!(live && rec && rec.bowl && rec.bowl.r > 0), curved = new Set();
+    const roundBowl = rec => !!(live && rec && rec.bowl && rec.bowl.r > 0), curved = new Set(), curvedOff = [];
     const hexIds = new Set(recs.filter(r => r.hex || (typeof r.id === 'string' && r.id.slice(0, 3) === 'hx_')).map(r => r.id)), slants = id => isSd(id) || hexIds.has(id);
     const inP = (x, y, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
         const a = P[i], b = P[j];
@@ -31302,6 +31302,7 @@ function buildLabFloor(lab, P0, how) {
             }
             const sdW = isSd(rec.id), cap = G.sdCap || (G.sdCap = quads()), sTop2 = sdW ? sdTop : labTop, sFace2 = sdW ? sdFace : labFace;
             if (rock) {
+                curvedOff.push(Math.max(...[a, b].map(q => Math.abs((q[0] - w.a[0]) * (w.b[1] - w.a[1]) - (q[1] - w.a[1]) * (w.b[0] - w.a[0])) / w.L)));
                 rockSeg(G, rec.id, a, b, m1, z + B0, HI0, false, i === 0, i === N - 1);
                 for (const [p, q, nn] of outs)
                     rockSeg(G, rec.id, p, q, nn, minH + B0, HI0, true);
@@ -32374,7 +32375,7 @@ function buildLabFloor(lab, P0, how) {
             for (let y = Math.floor(crystal[1] - padR); y <= Math.ceil(crystal[1] + padR); y++)
                 if (Math.hypot(x - crystal[0], y - crystal[1]) < padR - 0.15)
                     blocked.add(K(x, y));
-    return { g, rest, rooms, sewer, groundAt, order: recs.map(r => r.id), parts: ch ? ch.parts : {}, props, sentries, doors, groups: [...groups.values()], band, aprons, stubs, crystal, padR, bb, roomAt: (x, y) => roomAt.get(K(Math.round(x), Math.round(y))) || null,
+    return { g, rest, rooms, sewer, groundAt, curved: curvedOff, order: recs.map(r => r.id), parts: ch ? ch.parts : {}, props, sentries, doors, groups: [...groups.values()], band, aprons, stubs, crystal, padR, bb, roomAt: (x, y) => roomAt.get(K(Math.round(x), Math.round(y))) || null,
         blocked, edges, walkable: (x, y) => roomAt.has(K(x, y)) && !blocked.has(K(x, y)),
         settle() { const m = stubs.material[0]; m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 1; } };
 }
@@ -47363,9 +47364,41 @@ const GAMEVIEW = (function () {
                 const e = [id, +(y + tall[p.s.variant][0] - ground).toFixed(3), +(y + tall[p.s.variant][1] - ground).toFixed(3), p.s.variant];
                 (p.s.variant === 'mast' ? out.masts : out.boulders).push(e);
             }
+            if (out.round && rm.floor) {
+                const P = rm.floor.geometry.attributes.position, C = rm.rec.bowl.c, lip = out.round + (out.steps - 1), by = new Map();
+                let square = 0;
+                for (let i = 0; i < P.count; i += 3) {
+                    let ok3 = true, y = P.getY(i);
+                    const ds = [];
+                    for (let k = 0; k < 3; k++) {
+                        if (Math.abs(P.getY(i + k) - y) > 1e-4)
+                            ok3 = false;
+                        ds.push(Math.hypot(P.getX(i + k) - C[0], P.getZ(i + k) - C[1]));
+                    }
+                    if (!ok3)
+                        continue;
+                    if (Math.max(...ds) > lip + 0.3)
+                        continue;
+                    const key = y.toFixed(3);
+                    let e = by.get(key);
+                    if (!e)
+                        by.set(key, e = [Infinity, 0]);
+                    e[0] = Math.min(e[0], ...ds);
+                    e[1] = Math.max(e[1], ...ds);
+                    const xs = [0, 1, 2].map(k => P.getX(i + k)), zs = [0, 1, 2].map(k => P.getZ(i + k));
+                    if (Math.max(...ds) < lip - 0.05 && xs.every(v => Math.abs(v * 2 - Math.round(v * 2)) < 1e-6 && Math.abs(v - Math.round(v)) > 0.4) && zs.every(v => Math.abs(v * 2 - Math.round(v * 2)) < 1e-6 && Math.abs(v - Math.round(v)) > 0.4))
+                        square++;
+                }
+                const lv = [...by.entries()].map(([k, e]) => [+k, +e[0].toFixed(3), +e[1].toFixed(3)]).sort((p, q) => p[0] - q[0]), fl = lv.find(q => Math.abs(q[0] - out.floorY) < 0.005);
+                out.built = { court: fl ? [fl[1], fl[2]] : [null, null], levels: lv.map(q => q[0]), rings: lv.filter(q => q !== fl && q[0] < out.rimY - 0.005), square, wall: { pieces: 0, rock: 0, off: 0 } };
+                const lines = rm.rec.walls.filter(w => w.kind === 'rock' && Math.abs(w.a[0] - w.b[0]) > 1e-6 && Math.abs(w.a[1] - w.b[1]) > 1e-6);
+                out.built.wall.pieces = lines.reduce((t, w) => t + Math.max(1, Math.round(Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]))), 0);
+                out.built.wall.rock = (world.curved || []).length;
+                out.built.wall.off = +(world.curved || []).reduce((m, q) => Math.max(m, q), 0).toFixed(4);
+            }
             return out;
         },
-        stageInfo() { stageTick(); const F = STAGE.floor, G = STAGE.set; return { look: STAGE.look, rim: !!(STAGE.rim && STAGE.rim.visible), rimTop: STAGE.rim ? STAGE_RIM.steps[STAGE_RIM.steps.length - 1][1] : 0, rings: STAGE.rim ? STAGE_RIM.steps.map(q => [q[0], q[1]]) : [], floorMap: F && F.field.material.map ? F.field.material.map.image && F.field.material.map.image.width : 0, floor: !!F, fieldHexes: F ? F.field.geometry.attributes.position.count / 18 : 0, floorMat: F ? F.field.material.uuid : null, floorColor: F ? F.field.material.color.getHexString() : null, apronColor: F ? F.apron.material.color.getHexString() : null, pieces: G ? G.children.filter(h => h.userData.stagePiece).length : 0, shown: G ? G.visible : false, sets: STAGE.sets.size, broke: STAGE.broke, at: G ? G.children.filter(h => h.userData.stagePiece).map(h => [h.userData.stagePiece, +h.position.x.toFixed(2), +h.position.z.toFixed(2)]) : [] }; },
+        stageInfo() { stageTick(); const F = STAGE.floor, G = STAGE.set; return { look: STAGE.look, rim: !!(STAGE.rim && STAGE.rim.visible), rimTop: STAGE.rim ? STAGE_RIM.steps[STAGE_RIM.steps.length - 1][1] : 0, rings: STAGE.rim ? STAGE_RIM.steps.map(q => [q[0], q[1]]) : [], floorMap: F && F.field.material.map ? F.field.material.map.image && F.field.material.map.image.width : 0, floor: !!F, fieldHexes: F ? F.field.geometry.attributes.position.count / 18 : 0, floorMat: F ? F.field.material.uuid : null, floorColor: F ? F.field.material.color.getHexString() : null, apronColor: F ? F.apron.material.color.getHexString() : null, pieces: G ? G.children.filter(h => h.userData.stagePiece).length : 0, shown: G ? G.visible : false, sets: STAGE.sets.size, broke: STAGE.broke, at: G ? G.children.filter(h => h.userData.stagePiece).map(h => [h.userData.stagePiece, +h.position.x.toFixed(2), +h.position.z.toFixed(2), +h.position.y.toFixed(3)]) : [], centre: GM.stage ? GM.stage.centre : null, rimY: GM.stage && GM.stage.centre && STAGE.rim ? +(GM.liftPx(GM.stage.centre[0], GM.stage.centre[1]) / UPX + STAGE_RIM.steps[STAGE_RIM.steps.length - 1][1]).toFixed(3) : null }; },
         fainting() { return faints.length; },
         seeDebug() { return { same: seeSame, broke: seeBroke, faded: faded.size, cut: cut.size, list: seeList ? seeList.length : 0, boxes: seeBoxes ? seeBoxes.length : 0, sets: seeSets ? seeSets.map(S => S.boxes.length) : [] }; },
         screenOf(x, y, hPx) { place(); if (LOW)
