@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-18
 
-### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over `2026-11-17kv`) · THE ARENA ROUND: A CURVED SOUTH WALL, A CIRCULAR COURT, RING TERRACES
+### Build `2026-11-17kw` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17kv`) · THE ARENA ROUND: A CURVED SOUTH WALL, A CIRCULAR COURT, RING TERRACES
 - **The ask** (the owner, 2026-12-18, on seeing the bowl): "Let's make the back wall or the southern wall have a sort of rounded look. And that will be the wall for the circular enclosure for the arena. I don't like the rectangle look, and then it steps down into the circular court during the battle."
 - **The round bowl** (`FACILITY.md`, "The round arena"): a circular court of packed earth six tiles in radius in the middle of the arena, two ring terraces a tile wide round it, the rim from eight tiles out (`js/facilitymap.js` `r_arena_bowl`, `bowl: { c, r }`; `js/facility.js`). 3 tiles under the rim (it was 1.8; the agent's, provisional), so the steps show from the game's camera. Walking stays flat.
 - **The curved south wall**: half an oval of rock about the court's middle, 33 tiles wide and 10 deep, in straight pieces from tile corner to tile corner; it blocks exactly where it is drawn. A circle for the bowl and an oval for the wall, because the room is wider than it is deep (the reasons: `FACILITY.md`). The old rectangle's two south corners are rock.
