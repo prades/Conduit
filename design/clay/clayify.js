@@ -43,6 +43,16 @@ const TOUCH = {
   adobe: { build: 'adobe' },
   // the owner, 2026-12-18: "DUST FEELER: black clay", "fine bristles", its mounds "as drafted", "as drafted" (the middle setting); "DUST FEELER: approved"
   dustfeeler: { abstract: 0.5 },
+  // the owner, 2026-12-18: "HYDRA STONE: blue clay", "real bubbles" (its foam), "plastic crystal", "most abstract".
+  // bubbles: its white foam parts become clusters of clear water bubbles (how many and how big, the agent's, proposed);
+  // then, of the first draft: "The bubbles look like Clay and they should have blue colored balls of bubbles that are half sunken into a white froth":
+  // the foam stays as a white froth, and blue, clear, glossy bubbles sit half sunk into its surface.
+  hydrastone: { abstract: 1, bubbles: true, crystals: true, drop: ['#9fd2ff'], plain: true, aoMin: .0025, zoom: 1, high: 1, starfish: { color: '#1a4fa8', arms: 3, swirl: 3.4, narrow: 6, rest: ['#eef8ff'], lift: ['#0b33e8'], jelly: true, blob: .08 } },
+  // of the sixth: "Shape is right, but it needs to look more like water or amoeba": jelly, the starfish glossy see-through blue like water; blob, its edge a little uneven, as an amoeba's
+  // of the fifth: "Make the froth layer clearly rested above the body": rest, each froth part lifted to sit on the starfish's surface; lift, the crystals raised with it   // (aoMin: the limbs lie on the table, and its contact shadow made them darker than the body)   // of the second draft: "Weird lines in there that are greyish remove them": its three foam streaks (#9fd2ff) left out;
+  // of the fourth: "Make it one swirling starfish sort shape": starfish, its body and limbs (#1a4fa8) one piece, a low dome with three arms swept round in a swirl
+  // (three as its limbs were; the sizes and the swirl the agent's, proposed).
+  // of the third: "The strands coming out as limbs make them match the body water color": plain, each part one colour (the per-point shading the limbs carry is not kept)   // crystals: its faceted parts are plastic crystal (not rounded into lumps)
   dustjaw: { abstract: 1, tube: { ring: 32, body: 77, longer: 0.1, width: 0.7 }, lumps: 1 },
 };
 const jobs = IDS.split(',').map(s => {
@@ -132,6 +142,30 @@ window.__clay = function (job, VIEW, ABSTRACT, TURN) {
   const S = new T.Scene(); S.background = new T.Color(lin(0xe9e6e1)); S.environment = env;
   const F = new T.Group(); F.add(B.g); F.rotation.y = TURN * Math.PI / 180; S.add(F); F.updateMatrixWorld(true);
 
+  if (job.list) { const out = []; let i = 0; B.g.traverse(o => { if (!(o.isMesh || o.isLine || o.isSprite || o.isPoints)) return; const m = Array.isArray(o.material) ? o.material[0] : o.material, bb = new T.Box3().setFromObject(o), z = bb.getSize(new T.Vector3());
+      out.push([i++, o.type, o.geometry.type, m.type, m.color ? '#' + m.color.getHexString() : '', m.transparent ? 'transparent ' + m.opacity : '', m.flatShading ? 'flat' : '', 'size ' + [z.x, z.y, z.z].map(v => v.toFixed(2)).join('x')].filter(Boolean).join(' ')); }); return out.join(String.fromCharCode(10)); }
+  // touch-up "starfish": the parts of one colour (a body and its limbs) replaced by one piece: a low dome whose arms sweep round it in a swirl
+  if (job.touch && job.touch.starfish) { const sf = job.touch.starfish, parts = [], box = new T.Box3(); let core = null; B.g.updateMatrixWorld(true);
+    B.g.traverse(o => { if (o.isMesh && o.material.color && '#' + o.material.color.getHexString() === sf.color) { parts.push(o); box.union(new T.Box3().setFromObject(o));
+      if (o.geometry.type === 'SphereGeometry' && (!core || new T.Box3().setFromObject(o).getSize(new T.Vector3()).x > new T.Box3().setFromObject(core).getSize(new T.Vector3()).x)) core = o; } });
+    const cb = new T.Box3().setFromObject(core), c = cb.getCenter(new T.Vector3()), cs = cb.getSize(new T.Vector3()), r0 = Math.max(cs.x, cs.z) * .3, H = cs.y * .95, yb = cb.min.y;
+    let rt = 0; for (const q of [box.min, box.max]) rt = Math.max(rt, Math.abs(q.x - c.x), Math.abs(q.z - c.z)); rt *= .92;
+    const NU = 48, NP = 240, P = [], I = [], A = sf.arms || 3, SW = sf.swirl || 1.5, T0 = H * .32, LP = sf.narrow || 3;
+    for (let i = 0; i <= NU; i++) { const u = i / NU; for (let j = 0; j < NP; j++) { const ph = j / NP * TAU, lobe = Math.pow(.5 + .5 * Math.cos(A * ph), LP), R = (r0 + (rt - r0) * lobe) * (1 + (sf.blob || 0) * fbm(Math.cos(ph) * 1.8 + 3, Math.sin(ph) * 1.8, u * .8)), a = ph + SW * Math.pow(u, 1.6);
+      const d = u * R, y = yb + H * .9 * Math.pow(Math.max(0, 1 - (d / r0) * (d / r0)), .8) + T0 * Math.pow(Math.max(0, 1 - Math.pow(u, 3)), .5);   // a low dome in the middle, the arms flat plates thinning to their tips
+      P.push(c.x + u * R * Math.cos(a), y, c.z + u * R * Math.sin(a)); } }
+    for (let i = 0; i < NU; i++) for (let j = 0; j < NP; j++) { const a = i * NP + j, b2 = i * NP + (j + 1) % NP; I.push(a, b2, a + NP, b2, b2 + NP, a + NP); }
+    const bc = P.length / 3; P.push(c.x, yb, c.z); for (let j = 0; j < NP; j++) I.push(bc, NU * NP + j, NU * NP + (j + 1) % NP);   // its flat underside
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(P, 3)); geo.setIndex(I); geo.computeVertexNormals();
+    const star = new T.Mesh(geo, new T.MeshStandardMaterial({ color: new T.Color(sf.color) })); if (sf.jelly) star.userData.jelly = true; parts.forEach(o => o.parent.remove(o)); B.g.add(star); B.g.updateMatrixWorld(true);
+    const inv = new T.Matrix4().copy(B.g.matrixWorld).invert(); geo.applyMatrix4(inv); geo.computeVertexNormals(); B.g.updateMatrixWorld(true);
+    // rest: parts of these colours lifted so each sits on the new surface (a little sunk in); lift: parts raised as much as the biggest of them
+    const hex = o => o.isMesh && o.material.color ? '#' + o.material.color.getHexString() : '', rs = [], ls = [], rc = new T.Raycaster(); let big = 0, bigLift = 0;
+    B.g.traverse(o => { if ((sf.rest || []).includes(hex(o))) rs.push(o); else if ((sf.lift || []).includes(hex(o))) ls.push(o); });
+    for (const o of rs) { const bb = new T.Box3().setFromObject(o), ct = bb.getCenter(new T.Vector3()); rc.set(new T.Vector3(ct.x, bb.max.y + 5, ct.z), new T.Vector3(0, -1, 0)); const h = rc.intersectObject(star)[0]; if (!h) continue;
+      const dy = Math.max(0, h.point.y - (bb.min.y + (bb.max.y - bb.min.y) * .2)), sz = bb.getSize(new T.Vector3()).x; const w = o.getWorldPosition(new T.Vector3()); w.y += dy; o.position.copy(o.parent.worldToLocal(w)); o.updateMatrixWorld(true);
+      if (sz > big) { big = sz; bigLift = dy; } }
+    for (const o of ls) { const w = o.getWorldPosition(new T.Vector3()); w.y += bigLift; o.position.copy(o.parent.worldToLocal(w)); o.updateMatrixWorld(true); } }
   // ── THE CLAY PASS
   const box0 = new T.Box3().setFromObject(B.g), size0 = box0.getSize(new T.Vector3()).length();
   const lum = c => .2126 * c.r + .7152 * c.g + .0722 * c.b;
@@ -146,7 +180,7 @@ window.__clay = function (job, VIEW, ABSTRACT, TURN) {
       c = new T.Color(d[0] / 255, d[1] / 255, d[2] / 255); if (tx.encoding === T.sRGBEncoding) c.convertSRGBToLinear(); } catch (e) {} avgs.set(tx, c); return c; };
   const bead = c => new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .85, roughness: .45, bumpMap: bump, bumpScale: .002, toneMapped: false });
   const plastic = c => new T.MeshPhysicalMaterial({ color: c, emissive: c, emissiveIntensity: .18, roughness: .12, metalness: 0, clearcoat: 1, clearcoatRoughness: .08,
-    transparent: true, opacity: .62, envMapIntensity: 1.6, depthWrite: false });
+    transparent: true, opacity: job.touch && job.touch.crystals ? .8 : .62, envMapIntensity: 1.6, depthWrite: false });
   // one smooth field for every vertex, in the model's own space: parts that touch stay touching, and no seam tears
   const amp = size0 * (.004 + ABSTRACT * .010), fq = 2.2 / Math.max(.5, size0 * .4);
   const push = (g, mw) => { const p = g.attributes.position, v = new T.Vector3(), w = new T.Vector3(), inv = new T.Matrix4().copy(mw).invert(), d = new T.Vector3();
@@ -190,6 +224,16 @@ window.__clay = function (job, VIEW, ABSTRACT, TURN) {
     const v = new T.Vector3(); for (let i = 0; i < NRg; i++) { const s = Math.min(1, i / KB), want = i <= KB ? Rm : R[i] * kTip, f = R[i] > 1e-6 ? want / R[i] : 1, dy = dyMax * sm(Math.min(1, s / .55));
       for (let j = 0; j < M; j++) { v.fromBufferAttribute(p, i * M + j).sub(C[i]).multiplyScalar(f).add(C[i]); v.y += dy; p.setXYZ(i * M + j, v.x, v.y, v.z); } }
     p.needsUpdate = true; }
+  // touch-up "bubbles": a white foam part becomes a cluster of clear water bubbles over where it was (the real accessory, water)
+  const water = new T.MeshPhysicalMaterial({ color: lin(0x2a78e4), emissive: lin(0x0b3a8c), emissiveIntensity: .35, roughness: .02, metalness: 0, clearcoat: 1, clearcoatRoughness: .01, reflectivity: 1,
+    transparent: true, opacity: .78, envMapIntensity: 3, depthWrite: false });
+  const froth = new T.MeshPhysicalMaterial({ color: lin(0xf4f7fa), map: cmap, bumpMap: bump, bumpScale: .008, roughness: .55, metalness: 0, clearcoat: .35, clearcoatRoughness: .3, sheen: lin(0xdfe8f2), envMapIntensity: .7 });
+  const ray = new T.Raycaster(), down = new T.Vector3(0, -1, 0);
+  let bubbleN = 0; function bubbles(o) { const bb = new T.Box3().setFromObject(o), sz = bb.getSize(new T.Vector3()), n = Math.max(3, Math.min(40, Math.round((sz.x * sz.z) / (size0 * size0) * 900)));
+    for (let i = 0; i < n; i++) { const k = ++bubbleN, r = size0 * (.006 + .016 * Math.pow(hs(k, 3, 7), 2)), sp = new T.Mesh(new T.SphereGeometry(r, 24, 16), water);
+      ray.set(new T.Vector3(bb.min.x + sz.x * hs(k, 1, 2), bb.max.y + 1, bb.min.z + sz.z * hs(k, 9, 4)), down); const hit = ray.intersectObject(o, false)[0];
+      if (!hit) continue; const w = hit.point;                                     // its middle on the froth's surface: half sunk
+      o.parent.add(sp); const ps = o.parent.getWorldScale(new T.Vector3()).x; sp.scale.setScalar(1 / ps); sp.position.copy(o.parent.worldToLocal(w)); sp.userData.done = true; sp.castShadow = false; } }
   let tubeMesh = null; if (job.touch && job.touch.tube) B.g.traverse(o => { if (o.isMesh && o.geometry.attributes.position.count % job.touch.tube.ring === 0 && o.geometry.attributes.color && (!tubeMesh || o.geometry.attributes.position.count > tubeMesh.geometry.attributes.position.count)) tubeMesh = o; });
   B.g.traverse(o => {
     if (o.isLine || o.isLineSegments || o.isSprite || o.isPoints) { drop.push(o); return; }
@@ -199,12 +243,14 @@ window.__clay = function (job, VIEW, ABSTRACT, TURN) {
     if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
     const ws = o.getWorldScale(new T.Vector3()), rad = o.geometry.boundingSphere.radius * Math.max(ws.x, ws.y, ws.z);
     if (o.userData && o.userData.ground) { drop.push(o); return; }   // pools painted on the floor
+    if (job.touch && job.touch.drop && m0.color && job.touch.drop.includes('#' + m0.color.getHexString())) { drop.push(o); return; }   // touch-up "drop": parts of these colours left out (find them with --list)
     if (m0.isMeshBasicMaterial || m0.isSpriteMaterial) {          // light: a glowing bead when solid, left out when a halo
       if (m0.transparent && (m0.blending === T.AdditiveBlending || m0.opacity < .8)) { drop.push(o); return; }
       if (lum(c0) < .05 && !m0.vertexColors) { o.material = clayOf(c0); return; }
       const m = m0.clone(); m.toneMapped = false; m.color.multiplyScalar(.8); o.material = m; o.castShadow = false; return; }
     const em = m0.emissive ? lum(m0.emissive) * (m0.emissiveIntensity ?? 1) : 0;
-    const glassy = m0 === M.crystal || (m0.transparent && m0.opacity < .9) || m0.transmission > 0;
+    const glassy = m0 === M.crystal || (m0.transparent && m0.opacity < .9) || m0.transmission > 0 || !!(job.touch && job.touch.crystals && (m0.flatShading || FACETED[o.geometry.type]));
+    if (job.touch && job.touch.bubbles && !glassy) { const mx = Math.max(c0.r, c0.g, c0.b), mn = Math.min(c0.r, c0.g, c0.b); if (lum(c0) > .55 && mx - mn < .25) { bubbles(o); o.material = froth; o.castShadow = o.receiveShadow = true; o.userData.done = true; return; } }
     if (rad < tiny && !glassy) { drop.push(o); return; }
     let g = o.geometry;
     if (o === tubeMesh) { g = g.clone(); tube(g, job.touch.tube); g.computeBoundingSphere(); }
@@ -220,10 +266,13 @@ window.__clay = function (job, VIEW, ABSTRACT, TURN) {
     o.geometry = g;
     if (glassy) { o.material = plastic(m0.emissive && lum(m0.emissive) > lum(c0) ? m0.emissive.clone() : c0); o.castShadow = false; o.receiveShadow = false; }
     else if (em > .25) { o.material = bead((m0.emissive || c0).clone()); o.castShadow = false; }
-    else if (m0.vertexColors && g.attributes.color) { const m = clayOf(new T.Color(1, 1, 1)).clone(); m.vertexColors = true; o.material = m; o.castShadow = o.receiveShadow = true; }
+    else if (m0.vertexColors && g.attributes.color && !(job.touch && job.touch.plain)) { const m = clayOf(new T.Color(1, 1, 1)).clone(); m.vertexColors = true; o.material = m; o.castShadow = o.receiveShadow = true; }
     else { o.material = clayOf(m0.map ? c0.multiply(avg(m0.map)) : c0); o.castShadow = o.receiveShadow = true; }
   });
   drop.forEach(o => o.parent && o.parent.remove(o));
+  // jelly: a part that looks like water, not clay: glossy, see-through, the clay's fine grain only faint in it
+  B.g.traverse(o => { if (o.isMesh && o.userData.jelly) { o.material = new T.MeshPhysicalMaterial({ color: lin(0x2470dc), emissive: lin(0x0a2f6e), emissiveIntensity: .35, roughness: .05, metalness: 0,
+    clearcoat: 1, clearcoatRoughness: .02, reflectivity: .9, bumpMap: bump, bumpScale: .0015, transparent: true, opacity: .84, envMapIntensity: 2.6, depthWrite: true }); o.castShadow = true; o.receiveShadow = false; } });
 
   // ── STAND IT ON THE TABLE AND LIGHT IT AS THE PLAYER IS
   F.updateMatrixWorld(true); const box = new T.Box3().setFromObject(F); F.position.y -= box.min.y; F.position.x -= (box.min.x + box.max.x) / 2; F.position.z -= (box.min.z + box.max.z) / 2;
@@ -238,12 +287,12 @@ window.__clay = function (job, VIEW, ABSTRACT, TURN) {
   const fill = new T.DirectionalLight(0xe8eefc, .28); fill.position.set(6, 2, 6); S.add(fill);
   // the player's camera, at the same angles, backed off to fit this follower
   const fov = VIEW === 'f' ? 26 : 28, cam = new T.PerspectiveCamera(fov, W / H, .1 * Math.max(.5, k), 60 * Math.max(1, k));
-  const look = new T.Vector3(0, ctr.y * .95, 0), dir = (VIEW === 'f' ? new T.Vector3(.35, .32, 6.2) : new T.Vector3(3.2, .82, 5.0)).normalize();
+  const look = new T.Vector3(0, ctr.y * .95, 0), dir = (VIEW === 'f' ? new T.Vector3(.35, .32, 6.2) : new T.Vector3(3.2, .82, 5.0)); if (job.touch && job.touch.high) dir.y += job.touch.high * (VIEW === 'f' ? 3 : 3.4); dir.normalize();   // high: a flat follower seen from higher up
   const dist = (Math.max(sz.y, Math.hypot(sz.x, sz.z) * .5) * .62) / Math.tan(fov * Math.PI / 360) + Math.max(sz.x, sz.z) * .4;
-  cam.position.copy(look).addScaledVector(dir, dist); cam.lookAt(look);
+  const zoom = (job.touch && job.touch.zoom) || 1; cam.position.copy(look).addScaledVector(dir, dist / zoom); cam.lookAt(look);   // zoom: closer for a low, wide follower
   const composer = new T.EffectComposer(R); composer.addPass(new T.RenderPass(S, cam));
-  const ao = new T.SSAOPass(S, cam, W, H); ao.kernelRadius = .12 * k; ao.minDistance = .0005; ao.maxDistance = .015; composer.addPass(ao);
-  const bk = new T.BokehPass(S, cam, { focus: dist - Math.max(sz.x, sz.z) * .35, aperture: .0016 / k, maxblur: .012, width: W, height: H }); composer.addPass(bk);
+  const ao = new T.SSAOPass(S, cam, W, H); ao.kernelRadius = .12 * k; ao.minDistance = (job.touch && job.touch.aoMin) || .0005;   // aoMin: contact shadows skip a surface this close (flat parts lying on the table) ao.maxDistance = .015; if (!job.noao) composer.addPass(ao);
+  const bk = new T.BokehPass(S, cam, { focus: dist / zoom - Math.max(sz.x, sz.z) * .35, aperture: .0016 / k, maxblur: .012, width: W, height: H }); composer.addPass(bk);
   composer.render();
   return R.domElement.toDataURL('image/jpeg', .9);
 };
@@ -257,7 +306,8 @@ window.__clay = function (job, VIEW, ABSTRACT, TURN) {
     const p = await browser.newPage({ viewport: { width: 1200, height: 900 } }); p.on('pageerror', e => console.log('  page error:', e.message));
     await p.goto('file://' + file); await p.waitForFunction(() => window.__clay, null, { timeout: 60000 });
     const ab = opt.abstract != null ? ABSTRACT : (TOUCH[job.id] && TOUCH[job.id].abstract != null ? TOUCH[job.id].abstract : ABSTRACT);
-    const url = await p.evaluate(([j, v, a, t]) => window.__clay(j, v, a, t), [Object.assign({}, job, { touch: TOUCH[job.id] || {} }), view, ab, TURN]);
+    const url = await p.evaluate(([j, v, a, t]) => window.__clay(j, v, a, t), [Object.assign({}, job, { touch: TOUCH[job.id] || {}, list: !!opt.list, noao: !!opt.noao }), view, ab, TURN]);
+    if (opt.list) { console.log(job.id + ' (No. ' + job.form + '), its parts:\n' + url); await p.close(); break; }   // --list: every part of the model, to name in a touch-up
     const out = path.join(OUT, job.id + '-clay' + (view === 'f' ? '-front' : '') + '.jpg'); fs.writeFileSync(out, Buffer.from(url.split(',')[1], 'base64'));
     console.log(job.id, '(No. ' + job.form + ')', '->', path.relative(process.cwd(), out)); await p.close();
   }
