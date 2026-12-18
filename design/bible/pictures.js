@@ -9,6 +9,11 @@
 //   creatures  every creature the game draws itself (the player, the egg in each element, six species in six classes), by design/roster-poster/portraits.js, trimmed
 //   forms      the evolved forms, cut from their sheets in img/evo (row 0, a three-quarter view, each its own cell size; the ground layer under the four that have one), trimmed
 //   poster     the evolution roster poster, by design/roster-poster/poster.js
+//   game       THE GAME PLAYERS GET (2026-12-18, the Bible rewritten for the card game): the 3D view with card battles on the hexagon floor, at an iPad's size (1024x768), off the web
+//              (?engine=3d&battles=cards&instinct&tutorial=skip): the floor and its HUD (game_floor), the round arena (game_arena), a Carrier's card battle on the battle stage (game_battle),
+//              the DECKS menu (game_decks) and the card shop's counter (game_shop): img/bible/game/<id>.webp. It needs WebGL (the software one will do). Since that rewrite the Bible shows only
+//              `game`, `forms` and the player and eggs of `creatures`: `rooms`, `ui`, `cards`, `map` and `poster` make pictures of the game as it was, which the page no longer shows
+//              (tests/bible.js fails on a picture in img/bible the page does not show).
 // The graphics are held at HIGH (the slow-device check would turn them LOW in a headless browser), and a follower is never placed off the floor.
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
 const fs = require('fs'), path = require('path'), os = require('os');
@@ -108,6 +113,30 @@ async function openGame(b, w, h) {
     if (errs.length) console.log('page errors', errs.slice(0, 3)); await p.close();
   }
   await b.close();
+  if (on('game')) {
+    const g = await chromium.launch({ executablePath: EXE, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] });
+    const p = await g.newPage({ viewport: { width: 1024, height: 768 } }), errs = []; p.on('pageerror', e => errs.push(e.message));
+    const snap = async (name) => { const f = path.join(TMP, name + '.png'); await p.screenshot({ path: f }); webp(f, path.join(OUT, 'game', name + '.webp'), 80); console.log('game/' + name); };
+    await p.goto('file://' + ROOT + '/game.html?dev&engine=3d&battles=cards&instinct&tutorial=skip'); await p.waitForTimeout(12000);
+    await p.evaluate(() => { _fp.gfxSaved = 'high'; gfxLow = false; floatingTexts.length = 0; }); await p.waitForTimeout(4000); await snap('game_floor');
+    // the round arena, from the bowl's middle; then back where you stood
+    const home = await p.evaluate(() => [player.x, player.y]);
+    await p.evaluate(() => { const B = (FACILITY_MAP.ramps.find(r => r.id === 'r_arena_bowl') || {}).zone, c = B && B.bowl ? B.bowl.c : [680, 1010], s = facilityScale(), x = c[0] / s, y = c[1] / s;
+      floatingTexts.length = 0; _fp.portalCool = frame + 1e6; player.x = player.targetX = player.visualX = x; player.y = player.targetY = player.visualY = y; player.fpPath = null;
+      partyMembers().forEach((f, i) => { f.x = f.targetX = f.visualX = x + 1.5 + i; f.y = f.targetY = f.visualY = y + 1; f.fpPath = null; }); });
+    await p.waitForTimeout(9000); await p.evaluate(() => { floatingTexts.length = 0; }); await p.waitForTimeout(1200); await snap('game_arena');
+    await p.evaluate(h => { floatingTexts.length = 0; player.x = player.targetX = player.visualX = h[0]; player.y = player.targetY = player.visualY = h[1]; player.fpPath = null; partyMembers().forEach((f, i) => { f.x = f.targetX = f.visualX = h[0] + 1 + i * 0.8; f.y = f.targetY = f.visualY = h[1] + 1; f.fpPath = null; }); }, home); await p.waitForTimeout(5000);
+    // the DECKS menu, then the card shop's counter
+    await p.evaluate(() => { cardsOpen(); const e = [...document.querySelectorAll('button')].find(e => e.offsetParent && /^DECKS/.test(e.textContent.trim())); if (e) e.click(); }); await p.waitForTimeout(2000);
+    await p.evaluate(() => { const e = [...document.querySelectorAll('button')].find(e => e.offsetParent && /^EDIT/.test(e.textContent.trim())); if (e) e.click(); }); await p.waitForTimeout(2500); await snap('game_decks');
+    await p.evaluate(() => { cardsClose(); shardCount = 1200; cardShopOpen(); }); await p.waitForTimeout(3500); await snap('game_shop');
+    await p.evaluate(() => { cardsClose(); }); await p.waitForTimeout(800);
+    // a Carrier's match (the Ice Carrier's two forms), on the battle stage
+    await p.evaluate(() => { floatingTexts.length = 0; circuitChallenge('carrier_ice', true); });
+    for (let i = 0; i < 10; i++) { await p.waitForTimeout(6000); if (await p.evaluate(() => _cb.phase === 'on' && battleStageOn())) break; }
+    await p.waitForTimeout(9000); await p.evaluate(() => { floatingTexts.length = 0; }); await p.waitForTimeout(1500); await snap('game_battle');
+    if (errs.length) console.log('page errors', errs.slice(0, 3)); await g.close();
+  }
   if (on('creatures')) {
     const dir = path.join(TMP, 'portraits');
     execFileSync('node', [path.join(ROOT, 'design/roster-poster/portraits.js'), dir], { stdio: 'inherit' });
