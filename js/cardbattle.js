@@ -3047,7 +3047,7 @@ const _CB_COND = {   // an attack card's twist, only on such an enemy (cardBattl
 function cardBattleStruck(t, src) {
     if (_cb.phase !== "on" || !t || !src || t.isFollower !== true) return; const s = src.by && !src.isFollower ? src.by : src;
     if (s !== t && _cb.foes.indexOf(s) >= 0) t._cbHitRound = _cb.round;
-    else if (s !== t && typeof circuitStruck === "function" && circuitStruck(s, t)) t._cbHitRound = _cb.round;   // (A CIRCUIT ROBOT's form struck by one of yours: its BACKLASH)
+    else if (s !== t && typeof circuitStruck === "function" && circuitStruck(s, t)) { t._cbHitRound = _cb.round; t._cbHitBy = s; }   /* (and who struck it: BULWARK strikes back at that one, js/circuitcards.js) */   // (A CIRCUIT ROBOT's form struck by one of yours: its BACKLASH)
 }
 // THE DEC 9-10 SET, ITS FIRST PART (docs/CARD-SET-3-VETTING.md §8, §9): what each card does on the blows of a battle
 function _cbFrom(src) { const s = src && src.by && !src.isFollower ? src.by : src; return typeof predatorSource === "function" && s ? predatorSource(s) : s; }   // (who struck: a shot's own, the player's gun the cube)
