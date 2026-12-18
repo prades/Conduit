@@ -67,7 +67,8 @@ From the owner's brief: curved glass, scanlines, phosphor glow, a beige bezel, c
 |---|---|---|
 | Clay, beige (owner) | Body | `#D8C7A1` **(proposed)** |
 | Clay, beige, light | Bezel round the screen, top plate | `#E8DCBC` **(proposed)** |
-| Clay, beige, dark | Cables, cable sockets, vent grille | `#B49F78` **(proposed)** |
+| Clay, beige, dark | Cable sockets, vent | `#B49F78` **(proposed)** |
+| Clay, grey (owner: "the cables should be gray") | The four cables | `#8F9296` **(proposed)** |
 | CRT screen, off | Behind the glass | `#0B1410` **(proposed)** |
 | CRT phosphor (owner: today's green) | The two dash eyes | `#00FF88` (the game's cube today: `0x00ff88`) |
 | Glass (owner) | The screen's curved front | clear, tint `#E9F6F2` at 5% **(proposed)** |
@@ -104,7 +105,7 @@ The brief asks for four or more states. Only one is approved, so this sheet is s
 | Clay body | Base `#D8C7A1`, roughness 0.65, SSS weight 0.15 (2 mm), a fingerprint/dent normal at 10% strength, no metalness | `MeshStandardMaterial`, roughness 0.65, the dent normal map; no SSS (a slight warm rim light in its place) |
 | Screen glass | IOR 1.5, transmission 1, roughness 0.02, a slight outward bulge (the CRT curve), a thin fresnel reflection of the room | The see-through glass the eggs use (`forms29.js` `_pGlass2`: transparent, low roughness, an environment map). r128's `ior` only sets how strong the reflections are, and its `transmission` does not bend what is behind the glass, so the bend of light is not drawn. |
 | CRT screen (under the glass) | Emissive phosphor `#00FF88` for the eyes, scanlines every 1/240 of the screen height at 15% darkening, a soft bloom, a faint vignette | An emissive texture with the scanlines baked in, on a material that does not take the room's light (as the eyes use today); no real bloom |
-| Cables | Clay (darker beige), roughness 0.7 | The same as the body |
+| Cables | Grey clay (owner), roughness 0.7 | The same as the body |
 | Water and plastic (followers) | §1.2 values; caustics by a light-projection pass | Faked: a moving caustic texture where the light falls **(the agent's guess at the cost on an old iPad is untested)** |
 
 ## 5. Topology, rigging and deformation
