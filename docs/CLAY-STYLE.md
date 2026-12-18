@@ -21,6 +21,8 @@
 | The player's personality | "Player: quiet and curious" |
 | The player's height (later the same day) | "somewhere along the lines, the main character, or the player character, became really short. I like him to have a little bit more of a body under the monitor part. No new features, just a solid flat like base part that has no grooves and isn't a separate section of the body. It's all one piece." Then: "Player base: sheet only", "Player base: about a third" |
 
+**The first look (2026-12-18):** `../design/clay/player-clay-v1.jpg`, three views (three-quarter, front, its right side), rendered with three.js from `../design/clay/player-clay-v1.html`; a draft to look at, not the game's model.
+
 ## 1. The style rules (every follower and the player)
 
 **The rule (owner):** every follower and the player are made of Play-Doh-like clay, with accessories that look real: glass, plastic crystals and water. The clay is soft and hand-made; the accessories are hard, clean and physically lit, and the contrast between them is the look.
