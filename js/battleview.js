@@ -265,19 +265,20 @@ function _bvCreatureBar(a, bx, by) {
 // THE BAR ITSELF, in the floor's own frame (local x along it, from its middle; a unit is 1/60 of a tile, as everything the 2D writes on its floor): its dark back, the piece just lost (pale, to `chip`
 // of its length: a card battle's), its health (`f` of its length, from the left), its light top and edge, then `more` (the 2D's falling pieces), then its level and its element's tag at its left end.
 // The 2D's (_bvCreatureBar) and, since build 2026-11-17kf, a card battle's where the 3D view draws the fight (js/cardbattle.js _cbFloorBar: the owner, 2026-12-12, "I want this in the players game").
-function battleFloorBar(a, f, chip, more) {
-    const L = BATTLE_VIEW.bar.len, T = BATTLE_VIEW.bar.thick;
+function battleFloorBar(a, f, chip, more, opt) {   // opt (a card battle's, js/cardbattle.js _cbFloorBar): { len: the bar's length, stack: its level and element over the bar, not before it }
+    const L = opt && opt.len ? opt.len : BATTLE_VIEW.bar.len, T = BATTLE_VIEW.bar.thick;
     ctx.fillStyle = "rgba(5,7,14,0.8)"; ctx.fillRect(-L / 2 - 2, -T / 2 - 2, L + 4, T + 4);
     if (chip > f) { ctx.fillStyle = "#ffe6dc"; ctx.fillRect(-L / 2, -T / 2, L * chip, T); }
     ctx.fillStyle = "#e8443a"; ctx.fillRect(-L / 2, -T / 2, L * f, T);
     ctx.fillStyle = "rgba(255,255,255,0.25)"; ctx.fillRect(-L / 2, -T / 2, L * f, 3); ctx.strokeStyle = "rgba(230,240,255,0.7)"; ctx.lineWidth = 1.2; ctx.strokeRect(-L / 2 - 2, -T / 2 - 2, L + 4, T + 4);
     if (more) more();
     const el = a.element && a.element !== "none" && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(e => e.id === a.element) : null, lv = "LV" + (a.level || 1);
-    let x = -L / 2 - 6; ctx.font = "12px " + BV_FLOOR_FACE; ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.lineJoin = "round"; ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(5,6,12,0.9)";
-    ctx.strokeText(lv, x, 0.5); ctx.fillStyle = "#eef3fa"; ctx.fillText(lv, x, 0.5);
-    x -= ((ctx.measureText ? ctx.measureText(lv) : null) || { width: lv.length * 7 }).width + 5;
-    const im = el && !el.none ? _bvGlyph(el.id) : null;
-    if (el && !el.none) { const q = 15; ctx.fillStyle = "rgba(5,7,14,0.85)"; ctx.fillRect(x - q, -q / 2, q, q); ctx.strokeStyle = el.color; ctx.lineWidth = 1.3; ctx.strokeRect(x - q, -q / 2, q, q); if (im) ctx.drawImage(im, x - q + 2, -q / 2 + 2, q - 4, q - 4); }
+    ctx.font = "12px " + BV_FLOOR_FACE; ctx.textBaseline = "middle"; ctx.lineJoin = "round"; ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(5,6,12,0.9)";
+    const lw = ((ctx.measureText ? ctx.measureText(lv) : null) || { width: lv.length * 7 }).width, has = !!(el && !el.none), q = 15, im = has ? _bvGlyph(el.id) : null;
+    let x, y = 0.5; if (opt && opt.stack) { x = (lw + (has ? q + 5 : 0)) / 2; y = -T / 2 - 4 - q / 2; } else x = -L / 2 - 6;   // (stacked: the two over the bar's middle; else before its left end)
+    ctx.textAlign = "right"; ctx.strokeText(lv, x, y); ctx.fillStyle = "#eef3fa"; ctx.fillText(lv, x, y);
+    x -= lw + 5;
+    if (has) { ctx.fillStyle = "rgba(5,7,14,0.85)"; ctx.fillRect(x - q, y - q / 2, q, q); ctx.strokeStyle = el.color; ctx.lineWidth = 1.3; ctx.strokeRect(x - q, y - q / 2, q, q); if (im) ctx.drawImage(im, x - q + 2, y - q / 2 + 2, q - 4, q - 4); }
 }
 // a word written on the floor (WEAK!, STUNNED), in the floor's own frame: shaking, in the floor's face. The 2D's (_bvFloorWord) and a card battle's (js/cardbattle.js)
 function battleFloorText(text, col, shake, alpha) {

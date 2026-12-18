@@ -566,6 +566,7 @@ function facilityPlayStart() {
     if (lab && typeof fluxLabStart === "function") fluxLabStart(F);   // the test room: the tutorial over, the player and the squad in the room (js/fluxlab.js)
     if (typeof hexFloorStart === "function") hexFloorStart(F);   // THE HEXAGON GROUND FLOOR: the old opening retired, the power on, where you start (below)
     if (typeof circuitPlace === "function") circuitPlace(F);   // THE CIRCUIT's robots on the hexagon floor (js/circuit.js; nothing with ?hexfloor=off)
+    if (saved && typeof circuitEggApply === "function") circuitEggApply(saved.cegg);   // THE CIRCUIT: a Carrier's egg that waited for your choice of class waits again (js/circuit.js)
     if (ctut && typeof circuitTutorialStart === "function") circuitTutorialStart(F, saved);   // THE CIRCUIT'S TUTORIAL: you by the Crystal in its hall, its opening (or the beat a game was saved at)
     if (away) attractStart(F);                       // the background: the camera, and the searchers that come now and again (js/attract.js)   (the arena's creatures came here, till 2026-12-11)
     if (chamber && typeof showcaseStart === "function") showcaseStart(F);   // the catalog's stage (?testchamber&showcase, js/showcase.js): nothing of the facility's in the way

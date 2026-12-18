@@ -176,5 +176,5 @@ function statusLooksMake(scene, liftAt, wrap) {
   }
   // a body going back to the view's pool: its own colours again
   function release(b) { if (b) untint(b); }
-  return { step, release, stats, names: NAMES, tinted: b => TINT.has(b), pools: () => { const o = {}; for (const k of Object.keys(P)) o[k] = P[k].n; return o; } };
+  return { step, release, stats, names: NAMES, sizeOf, tinted: b => TINT.has(b), pools: () => { const o = {}; for (const k of Object.keys(P)) o[k] = P[k].n; return o; } };
 }

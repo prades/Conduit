@@ -62,7 +62,7 @@ function _faceHead(pred, angle, rate) {
 // and renormalises straight back to where it started, so a predator with a
 // follower directly behind it would spin its wheels forever without turning.
 function _turnBody(pred, want, rate) {
-    const cur = Math.atan2(pred.dirY, pred.dirX);
+    const c0 = Math.atan2(pred.dirY, pred.dirX), cur = Number.isFinite(c0) ? c0 : want;   // (one with no facing yet, a follower loaded from a save that has not walked: it starts facing the way wanted. Its facing was NaN, and an evolved form drawn with it went missing from the 3D view: 2026-12-13, a card battle on the stage)
     let diff = want - cur;
     while (diff >  Math.PI) diff -= Math.PI * 2;
     while (diff < -Math.PI) diff += Math.PI * 2;

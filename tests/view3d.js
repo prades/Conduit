@@ -104,7 +104,7 @@ function onePage(query, post, pre) {
     let html = rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => '<script>' + FOE + '</script><script>' + post + '</script></body>');
     if (pre) html = html.replace(/<script src="js\/init\.js/, () => '<script>' + pre + '</script><script src="js/init.js');
     fs.writeFileSync(file, html); let dom = '';
-    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files', '--user-data-dir=' + prof, '--window-size=1180,820', '--virtual-time-budget=60000', '--dump-dom', 'file://' + file + '?' + query + '&hexfloor=off'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 480000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = String(e.stdout || ''); }   /* (six minutes for a hung browser: in a full run, four suites at a time, the page took over four on 2026-11-16) */
+    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files', '--user-data-dir=' + prof, '--window-size=1180,820', '--virtual-time-budget=60000', '--dump-dom', 'file://' + file + '?' + query + (/hexfloor=/.test(query) ? '' : '&hexfloor=off')], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 480000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = String(e.stdout || ''); }   /* (six minutes for a hung browser: in a full run, four suites at a time, the page took over four on 2026-11-16) */
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     const m = dom.match(/<pre id="__v3"[^>]*>([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : { none: true };
 }
@@ -211,7 +211,7 @@ actors = actors.filter(function (a) { return a !== foeS; });
   step(40); out.lightHere = V.lightAt(13, 19); out.lightAway = V.lightAt(30, 15); out.wantHere = 0; out.wantAway = _fpDarkAmt() * (1 - _fpLit()); facilityBlackoutSet(true); step(80); out.lightBlack = 0; for (var bx = 9; bx <= 18; bx++) for (var by = 13; by <= 25; by++) { var br = facilityRoomAt(bx, by, _fp.F); if (br && br.id === 'crystal_chamber') out.lightBlack = Math.max(out.lightBlack, V.lightAt(bx, by)); } facilityBlackoutSet(false); step(80);   // (the darkest tile of the chamber: by the Crystal the game's emergency light keeps a pool)
   commandMode = true; commandTarget = world.filter(function (t) { return t.x === 13 && t.y === 22; })[0]; step(1); out.fxRing = V.stats.fx; commandMode = false; commandTarget = null; step(1); out.fxNone = V.stats.fx;
   // THE COLD STORAGE (the owner, 2026-11-17: "The next places to upgrade to the 3D design are the sewers ... and the cold storage"): built; its flight of stairs up is the view's own, the lab's stairwell down still the game's; its ice cave's rock icy
-  var stairsN = 0, iceRock = 0; V.core.scene.traverse(function (o) { if (o.userData && o.userData.inkKey === 'stairs') stairsN++; }); iceRock = ((V.world.rooms.cold_storage && V.world.rooms.cold_storage.iceRock) || 0) && ((V.world.rooms.cold_tunnel && V.world.rooms.cold_tunnel.iceRock) || 0);
+  var stairsN = 0, iceRock = 0; V.core.scene.traverse(function (o) { if (o.userData && o.userData.inkKey === 'stairs') stairsN++; }); stairsN += (V.cullInfo().keys || {}).stairs || 0;   /* (the stairs' holders, emptied by merging, are taken out: the view counts them, view3d/gameview.js OUT OF SIGHT) */ iceRock = ((V.world.rooms.cold_storage && V.world.rooms.cold_storage.iceRock) || 0) && ((V.world.rooms.cold_tunnel && V.world.rooms.cold_tunnel.iceRock) || 0);
   out.cold = [V.covers('cold_storage') && V.covers('cold_tunnel') && V.covers('cold_annex'), V.keeps({ fp: 'stairwell', up: true, room: 'cold_annex', x: 0, y: 0 }), V.keeps({ fp: 'stairwell', up: false, room: 'experiment_lab', x: 0, y: 0 }), stairsN > 0, iceRock > 0];
   // THE SEWERS (the owner, 2026-11-17: "The next places to upgrade to the 3D design are the sewers"): built; their water seen from above (no ground over it), in the 2D's colour and clearing with it
   // as the purification runs; the falls, the arch's stream and the outfall's pour, the brood holes' glow and every egg the view's own
@@ -237,7 +237,16 @@ actors = actors.filter(function (a) { return a !== foeS; });
   // away, and back
   var A = _fp.F.byId.get('armory').bb; put(Math.round((A[0] + A[2]) / 2), Math.round((A[1] + A[3]) / 2)); step(3); var d2 = ctx.getImageData(40, 300, 1, 1).data;
   out.away = { showing: VIEW3D.showing, display: gl.style.display, px: d2[3], feet: view3dFeet(), body: view3dBody(player) };
-  put(13, 19); step(3); out.back = { showing: VIEW3D.showing, display: gl.style.display }; out.isoCam = ISO_CAM === null;`));
+  put(13, 19); step(3); out.back = { showing: VIEW3D.showing, display: gl.style.display }; out.isoCam = ISO_CAM === null;
+  // THE READOUT'S DRAW SPLIT and what was made cheaper (2026-12-13, docs/VIEW-3D.md §9): the view's parts of a drawn frame and the readout's lines; the world's merged meshes' own matrices made
+  // once and still what their places say; the ink line's pass finds every matrix already up to date (none would change if it were brought up to date again); back from a room the view has not
+  // built, the light map worked out afresh changes no texel (it is worked out again only when what it is worked out from changes). (No line comment may end the page's script: RUN closes its try after it)
+  var R5 = V.core.renderer, sc5 = V.core.scene, all5 = [], n5 = 0, w5 = 0, rr5 = R5.render; sc5.traverse(function (o) { all5.push(o); });
+  R5.render = function (s5) { if (s5 === sc5 && !sc5.autoUpdate) { n5++; var b = all5.map(function (o) { return o.matrixWorld.elements.slice(); }); sc5.updateMatrixWorld(); all5.forEach(function (o, i) { for (var k = 0; k < 16; k++) { var x = o.matrixWorld.elements[k], y = b[i][k]; if (x !== y && !(x !== x && y !== y)) w5 = Math.max(w5, Math.abs(x - y) || 1e9); } }); } return rr5.apply(this, arguments); };
+  perfReadout = true; try { step(1); } finally { R5.render = rr5; perfReadout = false; } out.inkPass = [n5, w5, sc5.autoUpdate];
+  var T5 = V.stats.t || {}, P5 = perfParts(); out.split = { t: [T5.prep, T5.shadow, T5.scene, T5.ink, T5.comp].every(function (v) { return typeof v === 'number' && v >= 0; }), scene: T5.scene > 0, ink: T5.ink > 0, keys: Object.keys(P5).join(), v3: P5.v3 > 0, lines: perfSplitLines().join('|') };
+  var fz = 0, mz = 0, mm = new THREE.Matrix4(); V.world.g.traverse(function (o) { if (!o.userData.merged) return; if (!o.matrixAutoUpdate) fz++; mm.compose(o.position, o.quaternion, o.scale); for (var k = 0; k < 16; k++) mz = Math.max(mz, Math.abs(mm.elements[k] - o.matrix.elements[k])); }); out.frozen = [fz, mz];
+  out.lightMap = [V.world.order.length, V.lightFresh()];`));
 if (ON === null) console.log('  (no Chromium here: skipped)');
 else {
     check('every room\'s floor is put in the scene (builds 2026-11-17bz to cb left it out: a comment begun in the middle of the line took the code after it, and every 3D floor was black)', () => {
@@ -313,8 +322,66 @@ else {
     check('NOTHING STANDING HIDES THE PLAYER (the owner, 2026-11-16: "Yes, the rock that is obscuring the player should sink in"): on every floor tile of every room built, with that room the one you are in, no wall, rock or thin wall left standing covers a body from the camera, in each of its four quarter turns', () => {
         ok(ON.hides && ON.hides.rooms >= 12, 'the rooms measured: ' + (ON.hides && ON.hides.rooms)); same(ON.hides.n, 0, 'tiles where something standing covers a body (' + ON.hides.where.join(' | ') + ')');
     });
+    check('THE READOUT\'S DRAW SPLIT (the owner, 2026-12-13: "Measure first"): a drawn frame gives the view\'s five parts and the readout says them (3D, 2D, edge, HUD; prep, shadows, scene, ink, comp; DOM); the cheaper frame draws the same: the world\'s merged meshes\' matrices made once and right, the ink line\'s pass with nothing to bring up to date, the light map the game\'s light', () => {
+        same(JSON.stringify([ON.split.t, ON.split.scene, ON.split.ink, ON.split.v3]), '[true,true,true,true]', 'the view\'s parts, its picture\'s and ink line\'s passes timed, the readout\'s 3D: ' + JSON.stringify(ON.split));
+        same(ON.split.keys, 'v3,v3prep,v3shadow,v3scene,v3ink,v3comp,o2d,edge,hud,dom', 'the parts');
+        ok(/^draw: 3D [\d.]+ 2D [\d.]+ edge [\d.]+ HUD [\d.]+\|  3D: prep [\d.]+ shad [\d.]+ scene [\d.]+\|      ink [\d.]+ comp [\d.]+\|DOM [\d.]+/.test(ON.split.lines), 'the readout\'s lines: ' + ON.split.lines);
+        ok(ON.frozen[0] > 1000 && ON.frozen[1] === 0, 'the merged meshes (frozen, worst matrix difference): ' + JSON.stringify(ON.frozen));
+        same(JSON.stringify(ON.inkPass), '[1,0,true]', 'ink passes checked, the worst matrix difference, autoUpdate back on');
+        ok(ON.lightMap[0] > 3 && ON.lightMap[1] === 0, 'the light map worked out afresh (rooms, texels that changed): ' + JSON.stringify(ON.lightMap));
+    });
     check('AWAY: in a room it has not built it hides and the frame is the 2D game\'s, opaque, units where they were; back in the lab it shows again', () => {
         same(JSON.stringify(ON.away), JSON.stringify({ showing: false, display: 'none', px: 255, feet: 0, body: false }), 'in the Armory'); same(JSON.stringify(ON.back), JSON.stringify({ showing: true, display: 'block' }), 'back');
+    });
+}
+
+group('THE FRAME MADE CHEAPER, ON THE HEXAGON FLOOR (the owner, 2026-12-13: GRAPHICS: LOW "Shadows off"; "Yes, do it next": what is out of sight not walked; docs/VIEW-3D.md §9.8)');
+// The players' game (off the web: ?engine=3d&battles=cards&instinct). LOW: the shadow map and the light's casting off the frame it is chosen, on again the frame HIGH is (its shadows that frame's
+// own). OUT OF SIGHT: the world cut into pieces, each with its box; those out of the camera's sight (grown by the margin and the way the shadows fall) neither drawn nor walked, and no mesh in
+// the camera's sight is in one left out, over the floor in every quarter turn, zoomed out and in, twisted off a turn; the picture with them left out is the picture with everything drawn (the
+// clock held, each drawn and read in one go); the empty groups merging left gone. THE STAGE: in a battle its pieces drawn, merged, and the see-through's lines not cast again while nothing moves.
+const SIGHT = realPage('dev&tutorial=skip&engine=3d&battles=cards&instinct&hexfloor=on',   /* (hexfloor=on: any value but off is the hexagon floor, js/config.js enginePlan; without it this page would get the suite's ?hexfloor=off) */ RUN(SETUP + `var V = VIEW3D.view, R = V.core.renderer, key = null; window.requestAnimationFrame = function () { return 0; }; gfxLow = false; _fp.gfxSaved = 'high';
+  V.core.scene.traverse(function (o) { if (o.isDirectionalLight && o.shadow && o.castShadow) key = key || o; });
+  var area = function (id) { var r = _fp.F.byId.get('lab_hallway'), A = r.raw.areas.find(function (a) { return a.id === id; }), S = facilityScale(), mx = 0, my = 0; A.poly.forEach(function (q) { mx += q[0] / S + 0.5; my += q[1] / S + 0.5; }); return cardHexStand(mx / A.poly.length, my / A.poly.length, 3); };
+  var c0 = area('show_room'); put(c0[0], c0[1]); step(3);
+  out.high = [R.shadowMap.enabled, !!key && key.castShadow]; gfxLow = true; step(1); out.low = [R.shadowMap.enabled, key.castShadow, V.stats.t.shadow, V.stats.draws]; gfxLow = false; step(1); out.high2 = [R.shadowMap.enabled, key.castShadow, V.stats.t.shadow > 0];
+  var ci = V.cullInfo(), all = 0, empty = 0; V.core.scene.traverse(function (o) { all++; }); V.world.g.traverse(function (o) { if ((o.type === 'Group' || o.type === 'Object3D') && !o.children.length) empty++; });
+  out.cull = { on: ci.on, units: ci.units, out: ci.out, dropped: ci.dropped, all: all, empty: empty, missed: V.cullMissed().missed };
+  var cells = V.world.rooms.lab_hallway.rec.cells, n = 0, miss = 0, outs = 0; V.dry(true);
+  for (var i = 0; i < cells.length; i += 97) { var c = cells[i]; put(c[0], c[1]); for (var t = 0; t < 4; t++) { var z = [VIEW3D_CAM.zoomMin, VIEW3D_CAM.zoomMax][t % 2]; VIEW3D.turn = t; VIEW3D.zoom = z; VIEW3D.twist = t === 3 ? 0.6 : 0; render(); var m = V.cullMissed(); miss += m.missed; outs += V.cullInfo().out; n++; } }
+  V.dry(false); VIEW3D.turn = 0; VIEW3D.zoom = 1; VIEW3D.twist = 0; out.sweep = { n: n, miss: miss, avgOut: n ? outs / n : 0 };
+  var clk = performance.now(), pn = performance.now, dn = Date.now, gl = document.getElementById('view3dCanvas'), g3 = gl.getContext('webgl2') || gl.getContext('webgl'), px = new Uint8Array(4), f9 = frame;
+  var pic = function (on) { V.cullSet(on); for (var r = 0; r < 2; r++) { frame = f9; V.dry(false); render(); } var p = []; for (var i = 0; i < 48; i++) for (var j = 0; j < 32; j++) { var u = (i + 0.5) / 48, v = (j + 0.5) / 32; if (u > 0.3 && u < 0.7 && v > 0.25 && v < 0.75) continue; g3.readPixels(Math.floor(u * gl.width), Math.floor(v * gl.height), 1, 1, g3.RGBA, g3.UNSIGNED_BYTE, px); p.push(px[0] + '.' + px[1] + '.' + px[2]); } return p.join(','); };
+  performance.now = function () { return clk; }; Date.now = function () { return 1.7e12; }; out.same = []; var cv0 = circuitView; circuitView = function () { return []; };
+  [['show_room', 0, VIEW3D_CAM.zoomMin], ['front_lobby', 1, 1], ['lab_hallway', 3, VIEW3D_CAM.zoomMax], ['crystal_chamber', 2, VIEW3D_CAM.zoomMin]].forEach(function (q) { var c = area(q[0]); if (!c) { out.same.push(q[0] + ': no spot'); return; } put(c[0], c[1]); actors.forEach(function (a) { if (a !== player && 'visualX' in a) { a.x = a.targetX = a.visualX = c[0] + 0.3; a.y = a.targetY = a.visualY = c[1] + 0.3; a.fpPath = null; } }); VIEW3D.turn = q[1]; VIEW3D.zoom = q[2]; V.dry(true); for (var k = 0; k < 40; k++) { frame++; render(); } f9 = frame;
+    pic(true); var a = pic(true), b = pic(false), a2 = pic(true); out.same.push(a === b && a === a2 && a.length > 5000 ? 'same' : q[0] + ': ' + (a === a2 ? 'differs' : 'not steady')); });
+  performance.now = pn; Date.now = dn; circuitView = cv0; V.cullSet(true); VIEW3D.turn = 0; VIEW3D.zoom = 1;
+  put(c0[0], c0[1]); var Rb = circuitRobots().find(function (q) { return q.id === 'carrier_fire'; }), st = cardHexStand(Rb.x - 1.5, Rb.y + 0.5, 1.5) || [Rb.x - 1.5, Rb.y]; put(st[0], st[1]); circuitChallenge(Rb.id, true);
+  for (var j = 0; j < 6000 && !(cardBattleActive() && _cb.turn && _cb.turn.who === 'you' && !_cb.playing && _cb.k >= 1); j++) _simStep(false);
+  step(2); var si = V.stageInfo(), mg = 0; V.core.scene.traverse(function (o) { if (o.userData && o.userData.stageSet) o.traverse(function (q) { if (q.isMesh && q.userData.merged) mg++; }); });
+  /* (the battle's camera first comes to rest, its fit eased in: build 2026-11-17ku, js/cardbattle.js _cbFitTick; while it eases the camera moves, and the lines are cast again rightly) */
+  V.dry(true); for (var w2 = 0; w2 < 300 && !(_cb.fit && _cb.fitNow && _cb.fit.every(function (v, i) { return v === _cb.fitNow[i]; })); w2++) render(); V.dry(false); step(1);
+  var s0 = V.seeDebug().same; V.dry(true); for (var k2 = 0; k2 < 40; k2++) render(); V.dry(false); step(1); var sd = V.seeDebug();
+  out.stage = { room: facilityRoomIdAt(player.x, player.y), pieces: si.pieces, shown: si.shown, broke: si.broke, merged: mg, draws: V.stats.draws, missed: V.cullMissed().missed, out: V.cullInfo().out, same: sd.same - s0, seeBroke: sd.broke };`));
+if (SIGHT === null) console.log('  (no Chromium here: skipped)');
+else {
+    check('the page ran with no error, the view on the hexagon floor', () => { same(SIGHT.threw, undefined, 'threw'); same(SIGHT.state, 'ready', 'the view'); same((SIGHT.errs || []).join(' | '), '', 'errors'); });
+    check('GRAPHICS: LOW draws no shadows (the shadow map and the light\'s casting off, no shadows\' pass), switched the frame it is chosen; HIGH keeps them, and back on HIGH they are drawn that frame', () => {
+        same(JSON.stringify(SIGHT.high), '[true,true]', 'HIGH: the shadow map, the light casting'); same(JSON.stringify(SIGHT.low.slice(0, 3)), '[false,false,0]', 'LOW: the shadow map, the light casting, the shadows\' pass (ms)');
+        same(JSON.stringify(SIGHT.high2), '[true,true,true]', 'HIGH again: the shadow map, the light casting, the shadows\' pass drawn');
+    });
+    check('OUT OF SIGHT: the world in pieces, most of them left out walking in the Card Shop, none holding a mesh the camera sees; the empty groups merging left are gone', () => {
+        const C = SIGHT.cull; same(C.on, true, 'on'); ok(C.units > 500 && C.out > C.units / 2, 'pieces, left out: ' + JSON.stringify(C)); same(C.missed, 0, 'meshes in sight left out'); ok(C.dropped > 2000 && C.empty < 400, 'empty groups taken out, left in the world (those its records name): ' + JSON.stringify(C));
+    });
+    check('OUT OF SIGHT, ACROSS THE FLOOR: in every quarter turn, zoomed all the way out and in, twisted off a turn, no mesh in the camera\'s sight is left out', () => {
+        ok(SIGHT.sweep.n >= 40, 'views measured: ' + SIGHT.sweep.n); same(SIGHT.sweep.miss, 0, 'meshes in sight left out'); ok(SIGHT.sweep.avgOut > 100, 'pieces left out on average: ' + SIGHT.sweep.avgOut);
+    });
+    check('OUT OF SIGHT, THE SAME PICTURE: in four areas, turned and zoomed, the frame drawn with the far pieces left out is the frame drawn with everything (shadows and the ink line too)', () => {
+        same(SIGHT.same.join(' | '), 'same | same | same | same', 'the pictures');
+    });
+    check('THE STAGE in a battle: on it, its furniture drawn and merged, nothing in sight left out, and the see-through\'s lines not cast again while nothing moves', () => {
+        const S = SIGHT.stage; same(JSON.stringify([S.room, S.shown, S.broke]), '["battle_stage",true,null]', 'the room, the set shown, broken'); ok(S.pieces > 0 && S.merged > 0, 'pieces and their merged meshes: ' + JSON.stringify(S));
+        same(S.missed, 0, 'meshes in sight left out'); ok(S.out > 500, 'pieces of the world left out on the stage: ' + S.out); ok(S.same > 0 && S.seeBroke === false, 'the lines kept: ' + JSON.stringify(S)); ok(S.draws < 450, 'draws on the stage: ' + S.draws);
     });
 }
 

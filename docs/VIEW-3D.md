@@ -449,3 +449,145 @@ All of it under the switch; without it nothing changed. The staircases and the f
 
 - **What it means:** without the shadows' pass the draw calls fall by up to 59% (the arena, 918 to 377) and the triangles by up to 62% (the Server Room, 809k to 309k), and by a fifth to a third in the hallway; in the Crystal Chamber facing its long way they are about the same (the flatter curve shows a little more of the room, 311k to 366k triangles). The shadows are drawn every other frame from the light, whose square is as it was: those frames fall less (the arena 1,210 to 669 draws), and their triangles are about the same or up to 15% more (the Crystal Chamber 835k to 963k; the deck turned once 786k to 865k): the light's square is as it was (what casts a shadow into it is drawn there, culled or not), and the flatter curve shows more. Cutting the long pieces added triangles only where an edge was longer than 1.5 tiles (`VIEW3D.view.lowCut`: 314 geometries cut, their triangles 1,211k to 1,400k, about 16% more in those; the 51 lines the view draws have no segment longer than a quarter tile and are not cut).
 - **Not measured:** an iPad (old or new); a frame's time on a graphics card; the low graphics setting.
+
+## 9. Performance: the frame measured, and made cheaper (2026-12-13)
+
+*Branch `claude/start-game-project-HSh7Z` after build `2026-11-17km`, not stamped. The owner, on a 2020 iPad Pro in Chrome, asked for a steady 60 frames a second without the look changing, and chose "Measure first".*
+
+### 9.1 The owner's readings (Settings → PERFORMANCE, before this work)
+
+| Where | FPS | frame | logic | draw | catch-up | browser | worst | gaps p50 / p95 / p99 / max |
+|---|---|---|---|---|---|---|---|---|
+| Walking the hexagon floor, the Card Shop | 28 | 36 ms | 0.1 | 21.9 | 0.8 | 13.4 | 24 ms | 36 / 41 / – / – |
+| A card battle on the stage (the Fire Carrier, 3 units, the fan up, a line of dialogue) | 19 | 53 ms | 0.8 | 36.2 | 5.2 | 11.1 | 88 ms | 40 / 99 / 151 / 276 |
+
+The canvas there read 1366 × 886: the game's canvas and the 3D view are drawn at **one pixel a point** (the view's `sharp` is 1, `view3d/gameview.js`), not at the iPad's two. There is no pixel ratio to cap: drawing at fewer pixels than that would be a cut in the picture's sharpness, which is the owner's to choose.
+
+### 9.2 The readout's draw split (implemented, verified)
+
+The readout's "draw" is now said in its parts (`js/game.js` `PERF_PARTS`, `perfParts`, `perfSplitLines`; smoothed as logic and draw are, a twentieth of each frame's measure):
+
+```
+draw: 3D a 2D b edge c HUD d
+  3D: prep e shad f scene g
+      ink h comp i
+DOM j (not in draw)
+```
+
+- **3D**: the 3D view's whole frame (`js/view3d.js` `view3dDraw`), and in it (`view3d/gameview.js` `stats.t`, `view3d/core.js` `times`): **prep** (the camera, walls, doors, light map, bodies, attacks' effects and fields placed, and the floor's marks drawn into their layer), **shad** (the shadows' pass, every other frame), **scene** (the picture's pass, less its shadows), **ink** (the room again in flat colours for the ink line), **comp** (the one pass over the screen that lays the ink line, the floor's marks and, with `?edge=gl`, a battle's edges on the picture).
+- **2D**: the game's own canvas over the picture (bars, plates, effects, floor marks in 2D, words): the world's drawing less the 3D and the edges.
+- **edge**: a card battle's soft, darkened edges (`js/cardbattle.js` `cardBattlePost`, and the old battle view's `battleViewPost`).
+- **HUD**: the panels drawn on the canvas after the world (the dialogue box, the menus, the camera's buttons, the quest box, Settings).
+- **DOM**: the page's own controls brought up to date in the frame (the dock, the squad's bar, the battle screen and its card fan): `render`'s first lines and `_cbDom`. It is outside the draw (before the clock, or in the logic).
+- Only a few clock readings round big blocks a frame; a step with no picture adds nothing.
+
+### 9.3 Where the time goes (headless Chromium, software WebGL: shares, not iPad times)
+
+The JavaScript was profiled with the CDP sampling profiler through Playwright (1366 × 886, an unminified three.js r128 served in place of `vendor/three.min.js` so its functions have names), walking back and forth in the Card Shop, and in the Fire Carrier's battle on your turn with the fan up and the robot's line open. The test machine has no graphics card: most of a frame is the software renderer ("(program)"), so only the JavaScript's shares mean anything. Per drawn frame, with the profiler on:
+
+| JavaScript a frame (ms, profiler on) | Walking, before | Walking, after | Battle, before | Battle, after | Battle, after, `?edge=gl` |
+|---|---|---|---|---|---|
+| the whole drawn step (`render`) | 50.3 | 18.5 | 591.9 | 396.6 | 22.5 |
+| the 3D view (`view3dDraw`) | 40.1 | 13.5 | 46.3 | 25.1 | 17.3 |
+| three.js's `render` (all passes) | 33.4 | 12.6 | 33.8 | 19.4 | 12.2 |
+| its matrices brought up to date (`updateMatrixWorld`) | 14.9 | 4.5 | 13.9 | 5.8 | 4.1 |
+| its culling walk (`projectObject`) | 8.0 | 4.6 | 9.5 | 6.8 | 4.2 |
+| the light map (`lights`) | 4.4 | 0 | 3.2 | 0 | 0 |
+| the battle's see-through rays (`seeThrough`, every 15th frame) | 0 | 0 | 6.7 | 4.7 | 4.1 |
+| the battle's edges (`cardBattlePost`: its `drawImage` of the 3D canvas) | 0 | 0 | 529.8 | 363.5 | 0 |
+| layout reads (`getBoundingClientRect`) | 0.9 | 0 | 1.9 | 0.8 | 0.6 |
+
+**Top by self time, walking, before:** three.js `updateMatrixWorld` (the whole world, 9,849 objects, walked again by each of the frame's two passes), `projectObject` and `intersectsObject` (the culling walk, twice), `multiplyMatrices`, `_fpLightKey` (the light map asking every tile's light every frame), the view's `lights`. **By total:** `render` → `view3dDraw` → three's `render` (two thirds of the step), `updateMatrixWorld`, `projectObject`, `renderObjects`, `lights`, `facilityDrawItems`, `_v3btnTop` (a layout read).
+
+**In a battle, before:** `drawImage` inside `cardBattlePost` is nearly all of it: every frame the blurred edges are made from the 3D view's canvas drawn into the page's 2D canvas, which makes the browser read the 3D picture back from the graphics card. Then the same three.js walks as walking, the see-through rays (`seeThroughStep` → `intersectObjects` → `raycast`), and `cardBattleCam`'s layout reads (some 30 a frame).
+
+**After, walking:** three.js's one matrix walk and its culling walks, `renderObjects`, the shadows' pass, `facilityDrawItems`.
+
+### 9.4 What changed (implemented; each checked to draw the same)
+
+| Fix | File | Measured (no profiler; 15 s; two runs walking) | Why it is the same picture |
+|---|---|---|---|
+| **The ink line's pass no longer brings the world's matrices up to date again** (`scene.autoUpdate` off for that one pass) | `view3d/core.js` `draw` | ink 4.5 / 6.5 → 1.8 / 1.7 ms | nothing moves between the two passes; checked in the running game: bringing every matrix up to date again before that pass changes none (worst difference 0, walking and in a battle) |
+| **The world's merged meshes' own matrices are made once** (3,768 meshes, `matrixAutoUpdate` off; their place still follows their holder: a door's leaf, a sinking wall, a carried prop) | `view3d/core.js` `buildWorld` | the matrix walk −31% (2.34 → 1.61 ms, measured alone) | they are made at their holder's origin and never moved; checked: each one's matrix is exactly what its place says |
+| **The light map is not worked out again when nothing it is made from changed** (the game's darkness and lit level, each room's light, the pools at the doors; every frame in a blackout) | `view3d/gameview.js` `lightSame` | prep 3.7 / 3.1 → 1.8 / 1.5 ms | checked: every room tile's texel equals the game's light, walking, in a battle, and back from a room the view has not built |
+| **Layout read once a refresh**: the camera buttons' place (`_v3btnTop`), the battle camera's band and canvas sizes (`_cbCamBox`) | `js/view3d.js`, `js/cardbattle.js` | 4 and ~30 reads a frame → 1 each | the same values within a refresh; a step with no picture keeps the last drawn frame's, which its taps were laid out by |
+| **A battle's edges on the graphics card, `?edge=gl` only** (provisional, for the owner to compare; the default is unchanged): the same two small copies (a quarter, then a fourteenth of the screen) made there and laid on by the pass over the screen with the same mask; the darkening is still the 2D canvas's | `view3d/core.js`, `view3d/gameview.js`, `js/view3d.js`, `js/cardbattle.js` | battle: edge 258.5 → 0.06 ms, comp 0.1 → 0.3 ms, draw 280 → 20 ms (headless) | **not identical**: a screenshot of the same frame differs in the blur's filtering (PSNR 42.5 dB against the default; two runs of the default differ by 44–46 dB, the fan's cards). Where something is drawn on the 2D canvas under the edges (a fighter the view has no body for, a 2D effect) it is now over the blur; on your turn the canvas is empty there (checked). `OPEN-QUESTIONS.md` |
+
+Tried and **taken back**: drawing the screen without its own smoothing (`antialias: false`; only one pass reaches the screen with the ink line on): the bodies' ink line came out different in a screenshot, so it stays on.
+
+**Before and after, the same frame** (seeded random, a fixed clock, everyone placed, 40 drawn steps; the scripts and the pictures are in the agent's scratch folder, not in the repository): walking, the two pictures differ only in the squad's ROSTER buttons (page elements, which differ run to run); in the battle, only in the card fan's dealt cards (page elements, a different hand); the 3D picture, the 2D canvas and the edges are the same to the pixel.
+
+Totals, headless, no profiler, the readout's own split averaged over a run: walking, **draw 23.5 / 27.5 → 22.3 / 18.7 ms** (3D 20.0 / 24.2 → 18.1 / 15.3; the "scene" share is the software renderer and varies ±2 ms between runs); battle, **3D 23.6 → 18.8 ms** with the edges unchanged (258 ms of read-back in software), and **draw 280 → 20 ms** with `?edge=gl`. GFX LOW today changes, in the 3D game, only a battle's edges (no blur, a darker ring), the 2D smoke and debris and the 3D attacks' points (halved): walking it measured the same as HIGH (draw 17.7 ms), in a battle the same as `?edge=gl` (17.7 ms) with the blur gone.
+
+### 9.5 What was left, by expected saving (proposed 2026-12-13; the owner's answers the same day)
+
+1. **A battle's edges** (the readout's *edge* on the iPad): the read-back each frame. **Answered: no blur on the stage** (the owner, 2026-12-13: first "Yes, faster blur", making `?edge=gl` the default; then, choosing between that and another session's removal of the blur, **"No blur on the stage"**). The blur on the stage is removed by the other session's build (`claude/friendly-thompson-w581x0`, build `2026-11-17kr`, in `js/cardbattle.js`); this work leaves `cardBattlePost` and `?edge=gl` as they were.
+2. **The world walked whole in every pass.** **Answered "Yes, do it next": built** (§9.8).
+3. **The battle stage's furniture is not merged.** Built with 2 (§9.8).
+4. **The battle's see-through rays.** Built with 2 (§9.8).
+5. **The browser's part** (13.4 ms walking on the iPad): still only Safari's Web Inspector on a Mac can split it.
+
+GRAPHICS: LOW (`OPEN-QUESTIONS.md`): **answered "Shadows off"**, built (§9.8). The picture's sharpness: still open.
+
+### 9.6 What the owner should read on the iPad after this
+
+Settings → PERFORMANCE: ON, then the same two places. Walking: *3D* and its *ink* and *prep* (the parts made cheaper), *scene* and *shad* (what remains), and whether *browser* is now most of the frame. In a battle: *edge* (the read-back), then the same battle with `?edge=gl` added to the address to see what that saves. The *DOM* line and the worst frame show whether the gaps' p99 and max come from the page's controls.
+
+### 9.7 Tests
+
+- `tests/perf.js` (in the sandbox): the readout's ten parts; a stand-in view's five parts carried into it; a step with no picture adds nothing; the four lines said, each fitting the box.
+- `tests/view3d.js` (real browser, the ON page): a drawn frame's five parts and the readout's lines; the world's merged meshes frozen with their matrices right; the ink line's pass with every matrix already up to date (bringing them up to date again changes none) and `autoUpdate` back on after; the light map, back from the Armory, worked out afresh changes no texel.
+- `tests/view3ddry.js`, `tests/ghost.js` (the layout reads kept for a refresh are drawing state: allow-listed).
+
+### 9.8 Out of sight, not walked; LOW without shadows (2026-12-13, branch `claude/start-game-project-HSh7Z` after `2026-11-17kq`, not stamped)
+
+*The owner's answers of 2026-12-13: GRAPHICS: LOW "Shadows off"; the world walked whole "Yes, do it next". The faster blur was answered, then replaced by "No blur on the stage" (§9.5).*
+
+**GRAPHICS: LOW draws no shadows** (`view3d/gameview.js` `gfxLow(on)`, called every drawn frame from `js/view3d.js` `view3dDraw` with the game's `gfxLow`; `view3d/core.js` `draw`). With LOW the renderer's shadow map and the key light's casting are off; HIGH is exactly as before. It switches the frame it is chosen, with no reload (Settings, or the slow-device switch to LOW, `js/propsprites.js`); the first frame back on HIGH draws its shadows afresh. Switching makes three compile the view's materials again once (they are compiled with or without shadows), so the frame it is toggled on can stall: once a toggle, not in play. Nothing else about LOW changes. `?shadows=0` still turns them off on any setting.
+
+**Out of sight, not walked** (`view3d/gameview.js` OUT OF SIGHT: `cullPrep`, `cullStep`; implemented):
+- **The empty groups taken out.** After the world is merged, every Group with nothing in it left by merging (a thing's holder whose meshes went into its room's) is taken out of the scene, unless one of the world's own records (its rooms, walls, doors, props, sentries...) names it: **2,445** removed (285 empty ones stay, each named by a record); the scene went from 9,880 objects to 7,435.
+- **The world in pieces.** Each child of the world (each room; each set of walls that sink together, 640 of them; the pieces of no room) is a piece; a piece bigger than 24 tiles (the hexagon floor's one big room, 55 by 35 tiles) is cut into its own children, down to three levels: **1,257 pieces**. A piece holding a light is never left out (its going would make three compile every material again).
+- **Each piece's box** is found once (an instanced set's every tile included), then grown: **2.5 tiles all round** (the agent's, *provisional*), **toward the light by as far as its shadow falls** (the key light comes from (8, 14, 3): a thing's shadow falls 8/14 and 3/14 of its height toward −x and −z, so a thing out of sight whose shadow reaches into it is kept), and 5 down (a wall sinking).
+- **Every frame**, with the camera placed (after the battle's camera, the turn, the twist, the zoom and the close-up have moved it), a piece whose grown box is outside the camera's sight is **neither drawn nor walked**: three's matrix walk and its culling walks skip it. Its own `visible` is kept as the game set it (a piece is drawn only when both say so), so the walls that sink, a flask gone off and a prop's state work as before; the battle's see-through and the tests ask its own. Back in sight, three brings it up to date that same frame, before drawing it.
+- Walking the Card Shop about 970 of the 1,257 pieces are out; on the battle stage about 1,240.
+- **Not with the low camera** (`?cam=low`: its world bends, and it already leaves far rooms out). `?cull=0` in the address turns it off, for comparing.
+
+**The battle stage's furniture merged** (`stageSet`): each set's still meshes merged as a room's are (one mesh a material, and one plain copy for the ink line and the shadows; each piece keeps its own ink colour). A battle's draw calls, about 520 before, read 290 to 420 after (the shadows' frames are the higher), against 310 to 450 walking.
+
+**The battle's see-through lines** (every 15th frame): in a battle, when no fighter, no camera place or turn has moved since the last lines, they are not cast again (they would find the same things). Out of a battle (the follower's close-up) walls sink and doors slide, so they are cast every time as before.
+
+**Measured** (headless Chromium, software WebGL, 1366 × 886; the same scripts as §9.3; shares only, there is no graphics card):
+
+| JavaScript a drawn frame (ms, profiler on) | Walking, before | Walking, after | Battle (`?edge=gl`), before | Battle (`?edge=gl`), after |
+|---|---|---|---|---|
+| the whole drawn step (`render`) | 19.3 | 12.4 | 22.1 | 11.9 |
+| the 3D view (`view3dDraw`) | 14.1 | 6.9 | 16.7 | 6.4 |
+| three.js's `render` | 12.7 | 5.5 | 12.5 | 5.4 |
+| its matrices (`updateMatrixWorld`) | 4.4 | 1.0 | 4.2 | 1.0 |
+| its culling walk (`projectObject`) | 4.5 | 1.0 | 4.2 | 0.9 |
+| the shadows' pass (`WebGLShadowMap.render`) | 1.1 | 0.5 | 1.1 | 0.5 |
+| the see-through rays (`seeThrough`) | 0 | 0 | 3.4 | 0 |
+| the pieces put in or out (`cullStep`) | – | under 0.2 | – | 0.2 |
+
+The readout's own split, no profiler, 15 s each (walking: two runs):
+
+| Readout (ms) | draw | 3D | prep | shad | scene | ink | 2D |
+|---|---|---|---|---|---|---|---|
+| Walking, before | 22.1 / 19.8 | 18.0 / 15.0 | 1.8 / 2.0 | 1.5 / 1.1 | 12.4 / 10.2 | 2.1 / 1.5 | 4.1 / 4.7 |
+| Walking, after (HIGH) | 11.5 / 11.9 | 8.0 / 8.5 | 1.4 / 1.7 | 0.6 / 0.6 | 5.2 / 5.4 | 0.7 / 0.7 | 3.4 / 3.3 |
+| Walking, after, LOW | 7.6 / 8.1 | 5.5 / 5.9 | 1.1 / 1.1 | 0 / 0 | 3.6 / 3.9 | 0.7 / 0.7 | 2.0 / 2.1 |
+| Battle `?edge=gl`, before | 22.4 | 19.7 | 5.5 | 1.4 | 10.6 | 2.0 | 2.2 |
+| Battle `?edge=gl`, after | 10.6 | 8.1 | 2.4 | 0.5 | 4.1 | 0.7 | 2.0 |
+| Battle `?edge=gl`, after, LOW | 7.3 | 5.4 | 1.4 | 0 | 3.1 | 0.8 | 1.5 |
+| Battle, default edges, before → after | 270.8 → 267.1 | 15.8 → 7.8 | | | | | |
+
+The view's own part about halves, walking and in a battle (the "scene" share holds three's walks as well as the software renderer's work, so it falls too). The default edges in a battle are still the read-back (257 ms in software) until the other session's removal of the blur on the stage is merged. What the iPad's graphics card saves cannot be measured here; on the iPad the *3D* line's *prep*, *scene* and *ink* parts are the JavaScript's.
+
+**The same picture** (the agent's scratch folder, not in the repository): the same frame (seeded random, a fixed clock, everyone placed) before and after, walking and in a battle (default edges and `?edge=gl`), differs only where two runs of the same code differ (the squad's ROSTER buttons, the card fan's dealt hand, a few pixels of the bodies' slow motion); in the running game, at 22 views across the floor and four other rooms, turned, twisted and zoomed, the frame drawn with the far pieces left out is to the pixel the frame drawn with everything (the clock held). A LOW frame has no shadows and is otherwise HIGH's.
+
+**Not popping in:** a piece is out only when its box, grown, is out of the camera's sight as that frame's camera has it, so a turn, a twist, a zoom (the buttons or a pinch) or a walk across an area's border or a doorway draws it the frame it can be seen. Checked over the floor (every 97th of its tiles, four turns, zoomed all the way out and in, twisted) and every room of the world (1,416 views, its four turns, three zooms, twisted or not): no mesh whose own box the camera sees was in a piece left out.
+
+**Tests** (`tests/view3d.js`, a page of the players' game on the hexagon floor, THE FRAME MADE CHEAPER): LOW's shadow map and light off the frame it is chosen, back on HIGH; the pieces, most out walking in the Card Shop, none holding a mesh in sight; the empty groups gone; the floor swept; the same picture in four areas; the stage's pieces drawn and merged in a battle, nothing in sight left out, the see-through's lines kept while nothing moves. `tests/view3ddry.js`: a frame with no picture puts the pieces in or out too; fresh shadows on the frame they come back.
+
+**For the owner on the iPad** (Settings → PERFORMANCE): walking, the *3D* line and its *prep*, *scene* and *ink*; in a battle the same (and *edge*, which is the read-back until the stage's blur is gone); then GRAPHICS: LOW, where *shad* should read 0 and the frame should be lighter by the shadows' pass.

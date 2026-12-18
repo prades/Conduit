@@ -124,6 +124,29 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## The battle's camera, the idle shots and the bars (2026-12-13, branch `claude/friendly-thompson-w581x0`, builds `2026-11-17kr`, `ks` and `ku`; `CARD-BATTLES.md` §2.95 to §2.97)
+1. **The idle camera's shots** (the agent's): close and 10° down; for a follower and its target the camera behind the follower looking past it, 15° off the line; an enemy alone from your side; each shot 4 seconds. Closer, lower, longer, or other shots (each follower alone too)?
+2. **The finger's zoom in a battle:** the fit sets the zoom, so pinching does not change it. Keep, or let a pinch zoom out further than the fit?
+3. **The frame rate on the stage** with the blur off: the owner checks the readout on the iPad (it read 23 frames a second before).
+4. **The floor's words** (WEAK!, STUNNED) are still written 1.15 tiles in front of the creature, past its hex: bring them in too?
+5. **The pin and its label** (the agent's, §2.96): the pin a fine dark line leaning 20°; the name 10 to 15 points, the line 70 to 130 px as a tile is on the screen; red on dark. Steeper or straighter, thicker, or another colour (the element's)?
+6. **A crowded formation:** where one enemy stands right in front of another, its pin passes over the one behind, and a label can climb to the sixth height (a tall pin) to stay off the others. Allow labels lower (beside the body), shorter lines, or more heights?
+7. **The conditions' symbols** (§2.96): each a card symbol in its status's colour (ASLEEP a Z, BLINDED a ?), four at most: the agent's picks.
+8. **An enemy's health as a number** (§2.97): with the enemies' panel gone, a card battle shows an enemy's health only as its pin's bar. Put the numbers (19/31) on the label, or is the bar enough?
+9. **The bottom right corner** (the agent's, §2.97): BATTLE LOG, RUN, END TURN in a column 188 points wide, END TURN at the foot and biggest. Another order (RUN apart from END TURN, so it is not tapped by mistake), or sizes?
+
+## The frame's cost on the iPad (2026-12-13, branch `claude/start-game-project-HSh7Z` after `2026-11-17km`, not stamped; `VIEW-3D.md` §9)
+The owner chose "Measure first"; the readout now splits the draw, and what could be made cheaper without changing the picture is built. These are the trade-offs left for the owner:
+1. ~~**A battle's soft edges: keep the read-back, or make them on the graphics card?**~~ **Answered (the owner, 2026-12-13): first "Yes, faster blur", then, between that and another session's removal of the blur, "No blur on the stage".** The blur on the battle stage is removed by that session's build (`claude/friendly-thompson-w581x0`, `2026-11-17kr`, `js/cardbattle.js`); `?edge=gl` was not made the default (`VIEW-3D.md` §9.5).
+2. **The picture's sharpness.** The game and the 3D view already draw at one pixel a point (half the iPad's own sharpness); the readout's canvas, 1366 × 886, is that. Drawing the 3D at fewer pixels than that would save the graphics card's work (the readout's *browser* part) at the cost of a softer picture; nothing of the kind is built. Only if the readout shows the graphics card is what is left.
+3. ~~**GFX LOW** in the 3D game: should LOW also give up something of the 3D?~~ **Answered (the owner, 2026-12-13): "Shadows off"**: with GRAPHICS: LOW the 3D view draws no shadows, switched as it is chosen; HIGH unchanged; nothing else about LOW changed. Built, not stamped (`VIEW-3D.md` §9.8). Also answered the same day, of the world walked whole every frame: "Yes, do it next" (built, §9.8). Item 2, the picture's sharpness, is still open.
+
+## REFRESH (2026-12-13, build `2026-11-17kp`; `INSTINCT-BATTLES.md` §9.34)
+1. **The name and words:** REFRESH; "Each ally beside it: its Secondary's cooldown ends. Ready now." (the agent's).
+2. **Its element:** electric (the Mages' archetype; any energy pays its 1). Another element, or none?
+3. **On the Mage itself?** Built: not on itself (a Mage's own Secondary never cools down; only ADOBE's BOULDER recharges, and REFRESH leaves it be).
+4. **A Technician's Secondary still charging** (not yet fired) is not a cooldown and is left as it is. Should REFRESH also end a charge?
+
 ## The Carriers' eggs in the Circuit's tutorial (2026-12-12, the working tree after build `2026-11-17kh`, not stamped; `FACILITY-CIRCUIT.md` §0 "Built: the Carriers' eggs", §4 RI)
 1. ~~**The draft lines** (ten, listed one by one in `FACILITY-CIRCUIT.md` §0): keep, change or cut each; including the cut of the approved "It picked you…" line at the pick, and the button's words CHOOSE ITS EVOLUTION · ◆ THE CRYSTAL'S ENERGY CARD · ITS FORM YOUR CHOICE.~~ **Answered (the owner, 2026-12-12):** lines 1 ("Keep all 3 sentences"), 2, 4, 5, 6 and 7 approved word for word; 3 and 10 cut; 8 and 9 approved before. Still open: the button's words CHOOSE ITS EVOLUTION · ◆ THE CRYSTAL'S ENERGY CARD · ITS FORM YOUR CHOICE (the agent's; not asked).
 2. **An egg "of the Carrier's element" in the players' game.** With EVOLVING BY SACRIFICE an unevolved follower has no element; the egg is made as any egg of an element (its element's energy card into your stock, the egg neutral until it evolves). Keep that, or give the egg no card, or something else?
@@ -131,7 +154,15 @@ The first version of this file listed fifteen choices I had made that the briefs
 4. ~~**The mid-fight evolve:** which round (built: 2), which egg, and its health.~~ **Answered (the owner, 2026-12-12): "Keep as built"** (round 2, the first egg standing, its share of health kept): approved.
 5. **The Carrier waiting with its egg:** it stays where it stands until you choose (built). Or walk home and give it there?
 6. ~~**Losing a tutorial match** costs nothing [...] build them next, and in which match first?~~ **Answered (the owner, 2026-12-12): "Scripted lessons"**, built in both matches with the approved beat's "you cannot lose it" (the agent's reading: in both matches; `FACILITY-CIRCUIT.md` §0, "Built: the scripted lessons").
-7. **After the tutorial:** a Carrier gives an egg only in its tutorial match; later it sends its own forms at its own level (4 and 6) and a first win gives a pack. Should Carriers keep giving eggs, and send eggs, after the tutorial?
+7. ~~**After the tutorial:** a Carrier gives an egg only in its tutorial match; later it sends its own forms at its own level (4 and 6) and a first win gives a pack. Should Carriers keep giving eggs, and send eggs, after the tutorial?~~ **Giving: answered (the owner, 2026-12-13: "It looks good, the carriers need to reward followers"; "Followers, under 3", "All Carriers", "Your squad's average")**: any Carrier beaten outside the tutorial while you have fewer than 3 followers gives one of its eggs, your choice of class, of its element, at your followers' average level; built, not stamped (`FACILITY-CIRCUIT.md` §0, "Built: the Carriers reward followers after the tutorial too"). **Sending eggs after the tutorial: still open** (today a Carrier sends its own forms at its own level outside the tutorial).
+
+## A win's egg after the tutorial (2026-12-13, branch `claude/start-game-project-HSh7Z` after `2026-11-17kl`, not stamped; `FACILITY-CIRCUIT.md` §0 "Built: the Carriers reward followers after the tutorial too")
+1. **What counts as a follower for "under 3":** built as every follower you own (the roster, the fallen waiting to come back among them), not only the squad. Keep it, or count only the squad?
+2. **The rounding of the average level:** built half up (6.5 is 7). Keep, or always down, or always up?
+3. **While the tutorial runs, no win's egg from any Carrier** (one beaten out of its tutorial match gives none either). Keep?
+4. **Its line:** the Carriers' approved tutorial lines are reused (the Fire Carrier's "A deal's a deal…", the Ice Carrier's "You cracked my eggs…"); a Carrier without one says "One of my eggs is yours. Pick its class." (the agent's). Keep, or a line of its own for after the tutorial?
+5. **One egg waiting at a time** (a second Carrier beaten while one waits gives none), and **a rematch** of a beaten Carrier gives an egg too while you are under 3. Keep both?
+6. **The level when you have no follower at all** (a case the game hardly allows): the Carrier's own level. Keep?
 8. **Begging the Crystal** (it refuses and points you to the Carriers): there is no begging interaction in the game; where and how is it started (a button at the Crystal, a line on tapping it)?
 
 ## The scripted lessons in the Carrier matches (2026-12-12, the working tree after build `2026-11-17kh`, stamped in `2026-11-17ki`; trimmed after the owner's answers the same day, not stamped; `FACILITY-CIRCUIT.md` §0 "Built: the scripted lessons", §4 RI)
