@@ -1377,7 +1377,7 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 ## The clay style (2026-12-18; `CLAY-STYLE.md` §7)
 - The player's other CRT faces (happy, alert/glitch, sleep): the brief asks for four or more; only the calm two green dashes are approved.
 - Which real accessory (glass, plastic crystal, water) each follower wears: in each follower's own interview.
-- Whether and when the followers become clay in the game (the player is a design sheet only for now).
+- Whether and when the followers become clay in the game (the player is a design sheet only for now). **In part (2026-12-18):** the four approved followers and the cube are drawn in clay behind `?clay` ("Clay: behind a switch"; `CLAY-STYLE.md` §9). Still open: whether it becomes the game, and how they move in clay (they stand still for now: "Clay moves: still for now").
 - Chunky CRT buttons (in the brief): not on the player; for followers with a screen, or dropped?
 - The cube's class gear (the Gambler's shirt, the spider mech, the lab coat): clay, or real materials?
 - ADOBE's approved clay shape (a straight stack on four thick legs, amber glass inside; `CLAY-STYLE.md` §8.1) differs from its game model (a flared bell on four blocks): if the followers become clay in the game, does ADOBE's game model change to it, and do its rules (it slides on its blocks, nothing steps) stay?

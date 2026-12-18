@@ -25,6 +25,7 @@ const GAMEVIEW = (function () {
   const GM = VIEW3D_GAME, game = opts.game, canvas = opts.canvas, TAU = Math.PI * 2, K = cellKey, JOBS = VIEW3D_JOBS;
   const q = String((typeof location !== 'undefined' && location.search) || ''), arg = (k, d) => { const m = new RegExp('[?&]' + k + '=([\\d.]+)').exec(q); return m ? parseFloat(m[1]) : d; };
   const state = { ink: arg('ink', 1) !== 0, shadows: arg('shadows', 1) !== 0, sharp: Math.max(1, Math.min(2, arg('sharp', 1))) };   // (?ink=0 ?shadows=0 ?sharp=1.5, as the test page; the game's own canvas is drawn at one pixel a point)
+  const CLAY = /[?&]clay(?:[=&]|$)/.test(q) && !/[?&]clay=0/.test(q) && typeof clayKit === 'function' ? { kit: null, ids: new Set(['dustjaw', 'adobe', 'dustfeeler', 'hydrastone', 'player', 'player_angry']) } : null;   // (?clay: THE CLAY LOOK, clayBody)
   const SHADOWS = state.shadows; let lowWas = null;   // (?shadows=0 as the address asks; GRAPHICS: LOW takes them away too, gfxLow below)
   const CORE = view3dCore({ canvas, state, map, dK: 0.008 }), { scene, ctx: look, tagInk, mergeRigid, antBody } = CORE;
   const world = CORE.buildWorld(map.lab, { live: true });
@@ -298,6 +299,7 @@ const GAMEVIEW = (function () {
     if (job.blocks) for (const bl of job.blocks) { const b = bl[i]; out.push([b.t != null ? b.t : i * P / 8, b.act != null ? b.act : job.idleAct, b]); } else if (job.consume) out.push([i < 4 ? i * 0.1 : (i - 4) * P / 4, 0, job.consume[i]]); } return out; }
   function formBody(id) {
     const job = JOBS[id], def = job ? (typeof job.form === 'number' ? FORMS2 : FORMS)[job.form] : null; if (!def) return null;
+    if (CLAY && CLAY.ids.has(id)) { const c = clayBody(id, job, def); if (c) return c; }
     EL = { color: job.color }; setElementColour(job.color); if (typeof job.form === 'number' && !job.brightCrystal) { M.crystal.color.multiplyScalar(0.5); M.crystal.emissive.multiplyScalar(0.8); }
     const B = def.build(), holder = new T.Group(), hidden = [], ground = o => { for (let p = o; p; p = p.parent) if (p.userData && p.userData.ground) return true; return false; };
     B.g.traverse(o => { if ((o.isSprite && !job.keepSprites) || o.isLight || (M.rotWash && o.material === M.rotWash) || ground(o) || (o.isMesh && /^(Circle|Ring)/.test(o.geometry.type) && [].concat(o.material)[0].transparent)) { o.visible = false; hidden.push(o); } });
@@ -306,6 +308,18 @@ const GAMEVIEW = (function () {
     mergeRigid(holder, morePoses(job)); tagInk(holder); holder.visible = false; scene.add(holder);
     return { key: id, job, holder, B, hidden, ang: null };
   }
+  // THE CLAY LOOK (docs/CLAY-STYLE.md §9; the owner, 2026-12-18: "I want to see them in game", "Clay: behind a switch", "Clay cube: yes, same switch", "Clay moves: still for now"):
+  // with ?clay in the address, the followers approved in clay and the cube are drawn in it (design/clay/claypass.js, the same code as the clay pictures), plain materials and small maps
+  // for the iPad; the rest as ever. A reshaped one stands still (its update does nothing), so every part of it is merged. One that fails to build is drawn as ever.
+  function clayBody(id, job, def) { try {
+      if (!CLAY.kit) CLAY.kit = clayKit(T, { N: 256, lite: true, M });
+      EL = { color: job.color }; setElementColour(job.color);
+      const B = CLAY.kit.form(id, () => def.build()); if (!B) return null;
+      const holder = new T.Group(), hidden = []; B.g.traverse(o => { if (o.isLight) { o.visible = false; hidden.push(o); } });
+      holder.add(B.g); holder.userData.inkGroup = true; holder.userData.form = { B, hidden };
+      mergeRigid(holder, morePoses(job)); tagInk(holder); holder.visible = false; scene.add(holder);
+      return { key: id, job, holder, B, hidden, ang: null, clay: true };
+    } catch (e) { if (typeof console !== 'undefined' && console.warn) console.warn('the clay look of ' + id + ' failed: ' + String((e && e.stack) || e)); return null; } }
   // its pose for a column of its sheet: an idle breath (idle: where in it, 0 to 8, for a breath without steps), its action, or one of its own blocks (the bakers' columns)
   function pose(b, col, idle) { const job = b.job, P = periodOf(job);
     if (col < 8) b.B.update((idle !== undefined ? idle : col) * P / 8, job.idleAct);

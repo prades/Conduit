@@ -591,3 +591,7 @@ The view's own part about halves, walking and in a battle (the "scene" share hol
 **Tests** (`tests/view3d.js`, a page of the players' game on the hexagon floor, THE FRAME MADE CHEAPER): LOW's shadow map and light off the frame it is chosen, back on HIGH; the pieces, most out walking in the Card Shop, none holding a mesh in sight; the empty groups gone; the floor swept; the same picture in four areas; the stage's pieces drawn and merged in a battle, nothing in sight left out, the see-through's lines kept while nothing moves. `tests/view3ddry.js`: a frame with no picture puts the pieces in or out too; fresh shadows on the frame they come back.
 
 **For the owner on the iPad** (Settings → PERFORMANCE): walking, the *3D* line and its *prep*, *scene* and *ink*; in a battle the same (and *edge*, which is the read-back until the stage's blur is gone); then GRAPHICS: LOW, where *shad* should read 0 and the frame should be lighter by the shadows' pass.
+
+## 10. The clay look behind a switch (`?clay`, 2026-12-18)
+
+With `?clay` in the address and the view on, the followers approved in clay (DUSTJAW, ADOBE, DUST FEELER, HYDRA STONE) and the cube are drawn in the clay style (`view3d/gameview.js` `clayBody`, from `design/clay/claypass.js`, the same code as the clay pictures). Nothing else changes; without the switch nothing of it is made. What it draws, what stands still and what was checked: `CLAY-STYLE.md` §9.
