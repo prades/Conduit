@@ -4876,6 +4876,7 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 ## DECISION: The clay style, and the player as its first sheet (2026-12-18, branch `claude/element-chart` after build `2026-11-17kn`)
 - Context: the owner pasted a character-design brief (Play-Doh clay, CRT screen robot features, water-and-glass accessories, a five-part production spec) and was interviewed by question boxes.
 - Decision (the owner's): "It's the player character"; "Player: the cube, in clay"; "Player: beige all over"; "Player: glass screen"; "Player: today's two green dashes"; "Player: quiet and curious"; "Style rules, then the player"; "Player: design sheet only"; and for every follower: "The idea is to have all the followers have this Play-Doh style and it's going to incorporate other accessories that could be seen as realistic, such as glass and plastic crystals and water".
+- Then (the owner, the same day): "I like him to have a little bit more of a body under the monitor part. No new features, just a solid flat like base part that has no grooves and isn't a separate section of the body. It's all one piece"; "Player base: sheet only"; "Player base: about a third". The game's cube is unchanged.
 - The agent's, proposed: every hex code, the metric scale (1 unit = 0.4 m), polycounts, map sizes, the skeleton, the face atlas, the export rules.
 - Affected: `CLAY-STYLE.md` (new). No code.
 - Status: Designed in part; nothing built. Open: `OPEN-QUESTIONS.md`, "The clay style".

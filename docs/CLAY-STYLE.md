@@ -19,6 +19,7 @@
 | The player's real accessory | "Player: glass screen" (not the water cables, a crystal on top or plastic buttons) |
 | The player's faces | "Player: today's two green dashes" (not happy/alert/sleep, not hurt/battle) |
 | The player's personality | "Player: quiet and curious" |
+| The player's height (later the same day) | "somewhere along the lines, the main character, or the player character, became really short. I like him to have a little bit more of a body under the monitor part. No new features, just a solid flat like base part that has no grooves and isn't a separate section of the body. It's all one piece." Then: "Player base: sheet only", "Player base: about a third" |
 
 ## 1. The style rules (every follower and the player)
 
@@ -51,7 +52,7 @@ From the owner's brief: curved glass, scanlines, phosphor glow, a beige bezel, c
 | **Role** | The player character: it leads the squad and is what you move. |
 | **Personality (owner)** | Quiet and curious. It says nothing. It peeks, looks around and tilts; its face does the talking. |
 | **Silhouette hook** | A floating box with a raked screen in front and four cables hanging underneath, never touching the floor. The same outline the game's cube has today (`design/evolutions/forms29.js` No. 814). |
-| **What changes from today's cube** | Black armour becomes beige clay (owner); the screen becomes real curved glass (owner). Kept: the floating, the screen's place and rake, the two green dash eyes, the four cables, the vent on its right side. |
+| **What changes from today's cube** | Black armour becomes beige clay (owner); the screen becomes real curved glass (owner); a taller body: a solid base under the monitor part, about a third of its height, flat, with no grooves, all one piece with it (owner). Kept: the floating, the screen's place and rake, the two green dash eyes, the four cables, the vent on its right side. |
 
 ### 2.1 Palette (hex values proposed; the colours named by the owner)
 | Material | Part | Hex |
@@ -77,12 +78,14 @@ The brief asks for four or more states. Only one is approved, so this sheet is s
 ## 3. Orthographics and proportions
 
 - **Head-to-body ratio:** does not apply. The player is one block with no head (owner: "the cube"). The matching measure is the screen on the front face: **78% of the width, 68% of the height**, raked back, as the game's model has it.
-- **Size (the game's model, `forms29.js` `_playerHD`):** 1.5 wide × 1.22 tall × 1.3 deep in game units. It floats with its centre 1.75 above the floor; the cables hang 0.5 below it and never touch the floor.
-- **Metric (proposed):** 1 game unit = 0.4 m. That makes the cube 60 × 49 × 52 cm and its top 0.95 m off the ground.
+- **Size:** the monitor part is the game's model (`forms29.js` `_playerHD`): 1.5 wide × 1.22 tall × 1.3 deep in game units.
+- **The base (owner, 2026-12-18):** a solid base under the monitor part, about a third of its height (0.41 units), the same width and depth. Flat, with no grooves or seams, and not a separate section: the monitor and the base are one piece of clay. The whole body is 1.5 × 1.63 × 1.3.
+- **Floating:** the monitor stays where the game has it (its centre 1.75 above the floor), so the body's underside is 0.73 above the floor. The cables hang 0.5 below the base and still never touch the floor (0.23 clear) **(proposed)**.
+- **Metric (proposed):** 1 game unit = 0.4 m. That makes the body 60 × 65 × 52 cm and its top 0.95 m off the ground.
 - **Turnarounds to draw (proposed):** front, three-quarter front, side (from its right, the vent side), back, top. Neutral pose: floating, level, cables hanging straight.
 - **Attachments:**
   - Screen glass: a separate rigid part, seated in the bezel.
-  - Cables: four sockets under the body, at ±22% of the width and ±20% of the depth.
+  - Cables: four sockets under the base, at ±22% of the width and ±20% of the depth.
   - Vent: on the right flank, a little forward of the middle.
   - Accessories never sink into the clay. They sit in a clay socket or lip **(proposed)**.
 
@@ -108,7 +111,7 @@ The brief asks for four or more states. Only one is approved, so this sheet is s
 Clay is quads with even edge flow, so the rounded corners hold under squash. The glass is a separate closed shell with real thickness.
 
 ### 5.2 Deformation (proposed, after the owner's brief: clay squashes, glass does not)
-- **Body:** squash and stretch on one scale joint, volume kept (squash 0.9 in height means 1.05 in width and depth). Used for its float and for a "curious" tilt-and-peek (owner: quiet and curious).
+- **Body (the monitor part and the base, one mesh):** squash and stretch on one scale joint, volume kept (squash 0.9 in height means 1.05 in width and depth). Used for its float and for a "curious" tilt-and-peek (owner: quiet and curious).
 - **Screen glass:** rigid. Parented to the body's un-squashed frame, so it never bends.
 - **Cables:** four chains of four joints each, swaying as the game's do today. No physics in the game.
 

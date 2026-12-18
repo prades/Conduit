@@ -5,7 +5,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 ## 2026-12-18
 
 ### No build · branch `claude/element-chart` (over main's `2026-11-17kn`) · THE CLAY STYLE: A DESIGN SHEET
-- `CLAY-STYLE.md`, new: the owner's brief (Play-Doh clay, CRT features, glass and water) and interview of 2026-12-18. Every follower to be Play-Doh-like clay with real-looking accessories (glass, plastic crystals, water); the player is the first sheet: the cube in beige clay, a real glass CRT screen, today's two green dashes, quiet and curious. A design sheet only: nothing in the game changes. The hex codes, scale, polycounts and export rules are the agent's, proposed.
+- `CLAY-STYLE.md`, new: the owner's brief (Play-Doh clay, CRT features, glass and water) and interview of 2026-12-18. Every follower to be Play-Doh-like clay with real-looking accessories (glass, plastic crystals, water); the player is the first sheet: the cube in beige clay, a real glass CRT screen, today's two green dashes, quiet and curious. Then (the owner: "a little bit more of a body under the monitor part", "sheet only", "about a third") a solid, flat base about a third of the monitor's height, one piece with it, no grooves. A design sheet only: nothing in the game changes. The hex codes, scale, polycounts and export rules are the agent's, proposed.
 
 ## 2026-12-13
 
