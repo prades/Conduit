@@ -29,6 +29,16 @@ const EX = path.join(THREE_DIR, 'package/examples/js');
 // The jobs: read from bake.js's table as text (bake.js starts a browser when it is loaded, so it is not required).
 const bakeSrc = fs.readFileSync(path.join(EVO, 'bake.js'), 'utf8'), table = {};
 for (const m of bakeSrc.matchAll(/\{\s*id:\s*'([^']+)',\s*form:\s*(\d+),\s*color:\s*'(#[0-9a-fA-F]{6})'/g)) table[m[1]] = { id: m[1], form: +m[2], color: m[3] };
+// Each follower's touch-ups from its interview (docs/CLAY-STYLE.md §8.1): the owner's answers, so a re-run draws the same picture.
+// abstract: how abstract (the owner's pick for that follower); a command-line --abstract still wins.
+const TOUCH = {
+  // the owner, 2026-12-18: "DUSTJAW: most abstract"; "keep pink-brown", "rubble: clay lumps", "mouth: dark clay" (as the tool does);
+  // then, of the first clay draft: "Longer and equal width all around" (how much longer, 30%, is the agent's, proposed);
+  // of the second: "Skinnier and dirt more irregular" (how skinny, 0.7 of the width, and how irregular, the agent's, proposed);
+  // of the third: "Smaller", the worm shorter ("DUSTJAW: worm shorter"): 10% longer than the game's model, not 30% (the agent's, proposed).
+  // tube: its body is rings of 32 points, 77 of them up to where the tip rounds (forms44.js, No. 952): every ring the same width, the trunk stretched.
+  dustjaw: { abstract: 1, tube: { ring: 32, body: 77, longer: 0.1, width: 0.7 }, lumps: 1 },
+};
 const jobs = IDS.split(',').map(s => {
   if (table[s]) return table[s];
   if (/^\d+$/.test(s)) return Object.values(table).find(j => j.form === +s) || { id: 'form' + s, form: +s, color: '#00ccaa' };
@@ -107,7 +117,37 @@ window.__clay = function (job, VIEW, ABSTRACT, TURN) {
     g.userData.weld = true; return g; }
   function weld(g) { const p = g.attributes.position, nm = g.attributes.normal, mp = new Map(); for (let i = 0; i < p.count; i++) { const kk = p.getX(i).toFixed(4) + ',' + p.getY(i).toFixed(4) + ',' + p.getZ(i).toFixed(4); let a = mp.get(kk); if (!a) { a = [0, 0, 0, []]; mp.set(kk, a); } a[0] += nm.getX(i); a[1] += nm.getY(i); a[2] += nm.getZ(i); a[3].push(i); }
     for (const a of mp.values()) { const l = Math.hypot(a[0], a[1], a[2]) || 1; for (const i of a[3]) nm.setXYZ(i, a[0] / l, a[1] / l, a[2] / l); } nm.needsUpdate = true; }
+  // From 0.7 up: dense surfaces are relaxed (fine ridges and painted stripes smoothed away, Taubin's way, so they do not shrink),
+  // and faceted pieces (rocks, gems that are not crystals) become round lumps the size of the piece.
+  function relax(g, n) { const p = g.attributes.position, col = g.attributes.color, key = new Map(), id = new Int32Array(p.count); let u = 0;
+    for (let i = 0; i < p.count; i++) { const kk = p.getX(i).toFixed(4) + ',' + p.getY(i).toFixed(4) + ',' + p.getZ(i).toFixed(4); if (!key.has(kk)) key.set(kk, u++); id[i] = key.get(kk); }
+    const nb = Array.from({ length: u }, () => new Set()), ix = g.index ? g.index.array : null, nt = ix ? ix.length : p.count;
+    for (let t = 0; t < nt; t += 3) { const a = id[ix ? ix[t] : t], b = id[ix ? ix[t + 1] : t + 1], c = id[ix ? ix[t + 2] : t + 2]; nb[a].add(b).add(c); nb[b].add(a).add(c); nb[c].add(a).add(b); }
+    const P = new Float32Array(u * 3), C = col ? new Float32Array(u * 3) : null; for (let i = 0; i < p.count; i++) { P.set([p.getX(i), p.getY(i), p.getZ(i)], id[i] * 3); if (C) C.set([col.getX(i), col.getY(i), col.getZ(i)], id[i] * 3); }
+    const step = (A, f) => { const B = A.slice(); for (let v = 0; v < u; v++) { if (!nb[v].size) continue; let x = 0, y = 0, z = 0; for (const w of nb[v]) { x += A[w * 3]; y += A[w * 3 + 1]; z += A[w * 3 + 2]; } const k = nb[v].size;
+      B[v * 3] += f * (x / k - A[v * 3]); B[v * 3 + 1] += f * (y / k - A[v * 3 + 1]); B[v * 3 + 2] += f * (z / k - A[v * 3 + 2]); } A.set(B); };
+    for (let r = 0; r < n; r++) { step(P, .5); step(P, -.53); if (C) step(C, .5); }
+    for (let i = 0; i < p.count; i++) { p.setXYZ(i, P[id[i] * 3], P[id[i] * 3 + 1], P[id[i] * 3 + 2]); if (C) col.setXYZ(i, C[id[i] * 3], C[id[i] * 3 + 1], C[id[i] * 3 + 2]); }
+    if (col) col.needsUpdate = true; g.userData.weld = true; }
+  // touch-up "lumps" (0 to 1): each lump knobbly and squashed its own way, as torn-off bits of clay are
+  let lumpN = 0; function lump(g) { g.computeBoundingBox(); const bb = g.boundingBox, c = bb.getCenter(new T.Vector3()), d = bb.getSize(new T.Vector3()), irr = (job.touch && job.touch.lumps) || 0;
+    const s = new T.SphereGeometry(.5, 32, 24), k = ++lumpN * 7.31;
+    if (irr) { const p = s.attributes.position, v = new T.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i);
+      v.multiplyScalar(1 + irr * (.42 * fbm(v.x * 2.6 + k, v.y * 2.6, v.z * 2.6 - k) + .14 * fbm(v.x * 7 - k, v.y * 7 + k, v.z * 7))); if (v.y < -.2) v.y = -.2 - (v.y + .2) * .35; p.setXYZ(i, v.x, v.y, v.z); }
+      s.scale(1 + irr * .35 * Math.sin(k), 1 - irr * .25 * Math.abs(Math.cos(k * 1.7)), 1 + irr * .3 * Math.cos(k * 2.3)); s.computeVertexNormals(); }
+    s.scale(d.x * .92, d.y * .92, d.z * .92); s.translate(c.x, c.y, c.z); s.userData.weld = true; return s; }
+  const FACETED = { IcosahedronGeometry: 1, DodecahedronGeometry: 1, OctahedronGeometry: 1, TetrahedronGeometry: 1, PolyhedronGeometry: 1 };
   const tiny = size0 * ABSTRACT * .035, drop = [];
+  // touch-up "tube": a body made of rings (the largest mesh with ring * n points), made one width and stretched (job.touch.tube)
+  function tube(g, o) { const p = g.attributes.position, M = o.ring, NRg = p.count / M, KB = o.body - 1, C = [], R = [];
+    for (let i = 0; i < NRg; i++) { const c = new T.Vector3(); for (let j = 0; j < M; j++) c.add(new T.Vector3().fromBufferAttribute(p, i * M + j)); c.multiplyScalar(1 / M); C.push(c);
+      let r = 0; for (let j = 0; j < M; j++) r += new T.Vector3().fromBufferAttribute(p, i * M + j).distanceTo(c); R.push(r / M); }
+    let Rm = 0; for (let i = 0; i <= KB; i++) Rm += R[i]; Rm *= (o.width || 1) / (KB + 1); const kTip = Rm / R[KB];
+    let y0 = Infinity, y1 = -Infinity; for (let i = 0; i <= KB; i++) { y0 = Math.min(y0, C[i].y); y1 = Math.max(y1, C[i].y); } const dyMax = (o.longer || 0) * (y1 - y0);
+    const v = new T.Vector3(); for (let i = 0; i < NRg; i++) { const s = Math.min(1, i / KB), want = i <= KB ? Rm : R[i] * kTip, f = R[i] > 1e-6 ? want / R[i] : 1, dy = dyMax * sm(Math.min(1, s / .55));
+      for (let j = 0; j < M; j++) { v.fromBufferAttribute(p, i * M + j).sub(C[i]).multiplyScalar(f).add(C[i]); v.y += dy; p.setXYZ(i * M + j, v.x, v.y, v.z); } }
+    p.needsUpdate = true; }
+  let tubeMesh = null; if (job.touch && job.touch.tube) B.g.traverse(o => { if (o.isMesh && o.geometry.attributes.position.count % job.touch.tube.ring === 0 && o.geometry.attributes.color && (!tubeMesh || o.geometry.attributes.position.count > tubeMesh.geometry.attributes.position.count)) tubeMesh = o; });
   B.g.traverse(o => {
     if (o.isLine || o.isLineSegments || o.isSprite || o.isPoints) { drop.push(o); return; }
     if (o.isLight) { o.intensity *= .35; return; }
@@ -124,10 +164,16 @@ window.__clay = function (job, VIEW, ABSTRACT, TURN) {
     const glassy = m0 === M.crystal || (m0.transparent && m0.opacity < .9) || m0.transmission > 0;
     if (rad < tiny && !glassy) { drop.push(o); return; }
     let g = o.geometry;
+    if (o === tubeMesh) { g = g.clone(); tube(g, job.touch.tube); g.computeBoundingSphere(); }
     if (g.type === 'BoxGeometry' && g.parameters) g = roundBox(g.parameters);
     else { g = g.clone(); if ((g.type === 'CylinderGeometry' || g.type === 'ConeGeometry') && g.parameters && g.parameters.radialSegments < 16 && !glassy)
       g = new T[g.type](...(g.type === 'ConeGeometry' ? [g.parameters.radius, g.parameters.height, 24, 2] : [g.parameters.radiusTop, g.parameters.radiusBottom, g.parameters.height, 24, 2])); }
+    if (!glassy && ABSTRACT >= .7) {
+      if (m0.flatShading || FACETED[o.geometry.type]) { g = lump(g); }
+      else if (g.attributes.position.count > 600) relax(g, Math.round((ABSTRACT - .6) * 25));
+    }
     if (!glassy) { push(g, o.matrixWorld); if (g.userData.weld) weld(g); }
+    g.computeBoundingBox(); g.computeBoundingSphere();
     o.geometry = g;
     if (glassy) { o.material = plastic(m0.emissive && lum(m0.emissive) > lum(c0) ? m0.emissive.clone() : c0); o.castShadow = false; o.receiveShadow = false; }
     else if (em > .25) { o.material = bead((m0.emissive || c0).clone()); o.castShadow = false; }
@@ -167,7 +213,8 @@ window.__clay = function (job, VIEW, ABSTRACT, TURN) {
   for (const job of jobs) for (const view of opt.front ? ['q', 'f'] : ['q']) {
     const p = await browser.newPage({ viewport: { width: 1200, height: 900 } }); p.on('pageerror', e => console.log('  page error:', e.message));
     await p.goto('file://' + file); await p.waitForFunction(() => window.__clay, null, { timeout: 60000 });
-    const url = await p.evaluate(([j, v, a, t]) => window.__clay(j, v, a, t), [job, view, ABSTRACT, TURN]);
+    const ab = opt.abstract != null ? ABSTRACT : (TOUCH[job.id] && TOUCH[job.id].abstract != null ? TOUCH[job.id].abstract : ABSTRACT);
+    const url = await p.evaluate(([j, v, a, t]) => window.__clay(j, v, a, t), [Object.assign({}, job, { touch: TOUCH[job.id] || {} }), view, ab, TURN]);
     const out = path.join(OUT, job.id + '-clay' + (view === 'f' ? '-front' : '') + '.jpg'); fs.writeFileSync(out, Buffer.from(url.split(',')[1], 'base64'));
     console.log(job.id, '(No. ' + job.form + ')', '->', path.relative(process.cwd(), out)); await p.close();
   }

@@ -167,7 +167,7 @@ The face is a texture, not geometry: an atlas of face states (2 × 2 to start, o
 **The steps, one follower at a time:**
 1. **Draft:** run the tool on the follower; send the picture.
 2. **Interview** (AGENTS.md: name the follower in every question and every option): its clay colours, how abstract, which parts are the real accessory (glass, plastic crystal or water) and which are clay, and anything that reads wrong in clay.
-3. **Touch-ups:** small changes the tool cannot make (a part's colour, an accessory, a part to keep or drop) go in a short list per follower here, §8.1, so a re-run gives the same picture.
+3. **Touch-ups:** written in §8.1 and in `clayify.js`'s TOUCH table (one entry per follower), so a re-run gives the same picture. What the table can say so far: `abstract` (the follower's own setting); `tube` (a body made of rings, such as DUSTJAW's: every ring one `width`, the trunk `longer`); `lumps` (0 to 1: rocks and clods knobbly and uneven). From abstract 0.7 up the tool also smooths fine ridges and painted stripes away and turns faceted rocks into lumps.
 4. **Approval:** the owner's words and the picture's name in §8.1; a follower is "approved in clay" only then.
 5. In the game: not yet (open question 3).
 
@@ -178,7 +178,7 @@ The face is a texture, not geometry: an atlas of face states (2 × 2 to start, o
 | Follower | Picture | Touch-ups | Status |
 |---|---|---|---|
 | The player (the cube) | `player-clay-v5-tactile.jpg` | made by hand (`player-clay-v5-tactile.html`), not by the tool | **Approved** (2026-12-18) |
-| DUSTJAW | `followers/dustjaw-clay.jpg` | none yet | Draft |
+| DUSTJAW | `followers/dustjaw-clay.jpg`, `dustjaw-clay-front.jpg` (both: `dustjaw-clay-pair.jpg`) | The interview (2026-12-18): "DUSTJAW: keep pink-brown", "rubble: clay lumps", "most abstract", "mouth: dark clay". Then, draft by draft: "Longer and equal width all around"; "Skinnier and dirt more irregular"; "Smaller" ("DUSTJAW: worm shorter"). In `clayify.js`'s TOUCH table: abstract 1; its body every ring one width, 0.7 of the model's mean width, 10% longer; its dirt lumps knobbly and uneven. The amounts (0.7, 10%, how knobbly) are the agent's for the owner's words. At abstract 1 its fine rings are smoothed away, its rocks are lumps and its little teeth are left out | **Approved** (2026-12-18: "DUSTJAW: approved", the fourth draft) |
 | ADOBE | `followers/adobe-clay.jpg` | none yet | Draft |
 | HYDRA STONE | `followers/hydrastone-clay.jpg` | none yet | Draft |
 | CORAL CRAB | `followers/coralcrab-clay.jpg` | none yet | Draft |
