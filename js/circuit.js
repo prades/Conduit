@@ -276,6 +276,7 @@ function circuitTick() {
     for (const q of _ci.robots) { if (q.rim && !q.goal && q.x === q.homeX && q.y === q.homeY) _ciRoam(q); else { _ciStroll(q); _ciGlide(q); } }   // (a robot of the arena's rim roams it; stepped back for a battle, it comes back as any robot does)
     if (!_ci.active) for (const q of _ci.robots) { const near = Math.hypot(player.x - q.x, player.y - q.y) <= CIRCUIT.reach; if (near && !q.greeted) { q.greeted = true; _ciTalk(q, "hello"); } }   // (walked up to: its hello, once a visit)
     _ciEggTick();   // (A WIN'S EGG: its box near the Carrier, its hop to you)
+    _ciNotesTick();   // (THE ARENA's news: a win's shards, a new stage)
     const A = _ci.active; if (!A) return;
     const r = A.r, f0 = _ciF();
     if (!A.battle) {   // the forms popping out, then the battle
@@ -469,8 +470,14 @@ function circuitArenaRobots() { return _ci.robots.filter(circuitArenaIs); }
 function circuitArenaStage() { const n = _ci.rec.stage | 0; return Math.max(1, Math.min(CIRCUIT.arena.stages, n || 1)); }
 function circuitArenaBeat(id) { return !!_ci.rec.beat[id]; }   // (beaten at the stage the arena is on now)
 function circuitArenaShards(stage) { const L = CIRCUIT.arena.shards; return L[Math.max(1, Math.min(L.length, stage || circuitArenaStage())) - 1] || 0; }
-// a screen notice, as the game's other news (CARDS RETIRED, js/cards.js): over the middle of the screen
-function _ciNotice(text, col, up) { if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80 - (up || 0), text, color: col || "#e8f4ff", size: 16, life: 200, vy: -0.15 }); }
+// a screen notice, as the game's other news (CARDS RETIRED, js/cards.js): over the middle of the screen. It waits while a panel is open (a first win's pack is revealed over the whole screen) or
+// the battle is still up, and is said when you can see it (circuitTick)
+function _ciNotice(text, col, up) { (_ci.notes = _ci.notes || []).push({ text, color: col || "#e8f4ff", up: up || 0 }); }
+function _ciNotesTick() {
+    const L = _ci.notes; if (!L || !L.length || (typeof dialoguePaused === "function" && dialoguePaused()) || (typeof cardBattleActive === "function" && cardBattleActive()) || (typeof battleStageOn === "function" && battleStageOn())) return;
+    if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) for (const n of L) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80 - n.up, text: n.text, color: n.color, size: 16, life: 200, vy: -0.15 });
+    L.length = 0;
+}
 // A WIN over a robot of the arena (circuitTick): the stage's shards, every time; beaten at this stage; all four beaten, every one moves up a stage (never past the last). The shards paid (0: not the arena's)
 function circuitArenaWon(r) {
     if (!circuitArenaIs(r)) return 0;
