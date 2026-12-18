@@ -104,7 +104,7 @@ const WARDS = [['ward_fire', 'HEAT SHIELD', 'fire'], ['ward_electric', 'GROUNDIN
             o.ice = circuitWardPrize({ def: { style: 'ice' }, x: 0, y: 0 }); o.ownIce = equipOwns('ward_ice'); o.water = circuitWardPrize({ def: { style: 'water' }, x: 0, y: 0 }); o.none = circuitWardPrize(null);
             o.word = floatingTexts.some(function(t){ return t.text === 'AND HEAT SHIELD!'; }); o.styles = CIRCUIT.robots.map(function(R){ return R.style; }).join(); return o; })()`);
         same(r.fire, 'ward_fire', 'the FIRE CARRIER'); same(r.ownFire, true, 'kept for good'); same(r.foundFire, true, 'found'); same(r.ice, 'ward_ice', 'the ICE CARRIER'); same(r.ownIce, true, 'kept');
-        same(r.water, null, 'water'); same(r.none, null, 'no robot'); same(r.word, true, 'its word over the robot'); same(r.styles, 'fire,ice,ground', 'the robots today (Brak, GROUND\'s, since its stage 5)');
+        same(r.water, null, 'water'); same(r.none, null, 'no robot'); same(r.word, true, 'its word over the robot'); same(r.styles, 'fire,ice,ground,core,toxic,electric,flux', 'the robots today (Brak, GROUND\'s, since its stage 5; the arena\'s four since 2026-12-18)');
         ok(rd('js/circuit.js').indexOf('circuitWardPrize(r);') > rd('js/circuit.js').indexOf('function circuitReward('), 'the first win\'s reward gives the ward');
     });
 

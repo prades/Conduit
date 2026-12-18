@@ -50,6 +50,14 @@ async function boot(search, store) {
         same(r.run, false, 'the new game opened the hand\'s screen');
         ok(/if \(equipAllForGood\(\)\) return false;/.test(rd('js/cards.js')), 'the run\'s start does not step aside for the new game');
     });
+    check('the cards screen names no hand, no run and no \u25c6 to keep a card (the owner, 2026-12-18: the screen that asks for three cards "shouldn\'t exist right now")', () => {
+        const r = NEW.J(`(function(){ return { good: _cdForGood(), tag: _cdNewTag(), sub: _cdPackSub(EQUIP_PACK) }; })()`);
+        same(r.good, true, 'the new game\'s words are not on'); same(r.tag, 'NEW \u00b7 YOURS FOR GOOD', 'a new card\'s tag');
+        ok(!/FOR THIS RUN|KEEPS ONE/.test(r.sub) && /YOURS FOR GOOD/.test(r.sub), 'a pack\'s line: ' + r.sub);
+        const src = rd('js/cardsui.js');
+        ok(/_cdForGood\(\) \? owned \+ " OF " \+ all\.length \+ " CARDS YOURS"/.test(src), 'the header still counts a hand');
+        ok(/_cdForGood\(\) \? "YOUR SHARDS" : "YOUR SHARDS \u00b7 A CARD COSTS/.test(src), 'the header still names a card\'s cost');
+    });
     check('a pack\'s cards are yours for good at once (kept, written to the collection\'s record), none for the run only; worn with no hand; the 2D game finds them for the run', () => {
         const n = NEW.J(`(function(){ equipHand = []; equipFound = []; shardCount = 0; const P = __pack(); const ids = equipPackOpen(4242, P, true, true); const c = __cards(equipPackLast.fresh);
             const rec = JSON.parse(localStorage.getItem(EQUIP.key) || '{}'); return { opened: !!ids, n: c.length, owned: c.every(id => equipOwns(id)), found: equipFound.length, usable: c.every(id => equipUsable(id)), hand: equipHand.length, written: c.every(id => (rec.owned || []).indexOf(id) >= 0) }; })()`);

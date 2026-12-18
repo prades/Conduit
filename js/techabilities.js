@@ -6,7 +6,8 @@
 // a tap in the world, the tests. So a command from the HUD and one from the world are one thing, with one cooldown and the same checks, and only a technician that is in the squad uses one.
 //   WAITS: the first use waits TECH_AB.joinWait after the technician joins the squad (the user: "the 60-second initial squad wait"), and each use after that waits that ability's cooldown (60 s for each of the six, as asked).
 //     Cooldowns are not saved (none are).
-//   THE SIX: ELECTRIC the KINETIC LAUNCHER, CORE the PHOTONIC SHIELD, FIRE the THERMITE DRILL, ICE the FROST PATCH, TOXIC the TOXIC PODS (the Blight Spider's pools until build 2026-11-06k), FLUX FLUX MOVE (each below; FLUX MOVE's rules: js/fluxmove.js). docs/TECHNICIANS.md
+//   THE SIX (five since 2026-12-18: ELECTRIC's KINETIC LAUNCHER is REMOVED outright, the owner: "the kinetic launcher is just removed"; the electric technician has no map ability for now, techAbilityOf
+//     gives null for it; what the owner asked for instead, the bounce, is the HOVER SHELL's, the METAL Technician, a creature not made yet: docs/TECHNICIANS.md): ELECTRIC the KINETIC LAUNCHER (history), CORE the PHOTONIC SHIELD, FIRE the THERMITE DRILL, ICE the FROST PATCH, TOXIC the TOXIC PODS (the Blight Spider's pools until build 2026-11-06k), FLUX FLUX MOVE (each below; FLUX MOVE's rules: js/fluxmove.js). docs/TECHNICIANS.md
 //     has their numbers, which were given and which are provisional, and what is still to be decided. (The flux technician's TELEGRAB is retired: the owner, 2026-11-06, "Retire it now"; docs/FLUX-MOVEMENT.md.)
 //   THE SEVENTH (build 2026-11-08m): BLOOM the coral crab's REEF: a climb up onto high ground (below; docs/CONVERSION.md §2). Since build 2026-11-13t only that (the owner: "Reef can't be used
 //   anywhere else besides as a platform"); its outcrop in a fight is gone, and REEF PILLAR, its Ultimate, keeps the outcrops' rock.
@@ -20,7 +21,10 @@
 //     TECH_AB.launch.powerMult times the thrown follower's power (its element counts, as on every hit), the follower takes the set TECH_AB.launch.selfDamage (no hit takes more than a third of a follower's health at once:
 //     js/helpers.js applyDamage), and it comes down beside the enemy and fights it. A throw that hits gives the technician the XP a kill of that enemy would, once. The cooldown starts when the follower leaves the ground, so a throw
 //     called off (the enemy died, the follower could not get to the technician in TECH_AB.launch.loadWait) costs nothing.
-//   EXPLORATION: a LAUNCHER SITE (the map's `launchSites`, js/facilitymap.js) shows only when you are near it: a highlighted patch on the floor, a label, and a notice as you come near. Tap it and an electric technician in your squad walks
+//   LAUNCHER SITES ARE REMOVED (2026-12-18; the owner: "Remove that launcher site on the arena floor, launcher sites don't exist"): the map's `launchSites` is empty, so nothing below about a site is ever
+//     offered, drawn or tapped (its code is kept, and stays quiet with no site); the launcher's chip is not shown (techChipState). Designed in its place, not built (docs/TECHNICIANS.md): the Hover Shell
+//     stands still one or two tiles from a ledge and bounces YOU up; the squad waits below; a broken ramp is the way back down. The two notes below are history.
+//   EXPLORATION (history): a LAUNCHER SITE (the map's `launchSites`, js/facilitymap.js) shows only when you are near it: a highlighted patch on the floor, a label, and a notice as you come near. Tap it and an electric technician in your squad walks
 //     over and sets a launcher up there FOR GOOD (it is saved, and the setting up gives its XP once). Tap the launcher: the arc it throws on is drawn, to where a follower comes down; tap a follower and it runs to the launcher and is thrown
 //     up into the site's room (the Arena Catwalk), where it holds the room until it is called back (COME). The way down is the room's LEDGE (the map's `ledges`; build 2026-11-07qq, the owner: "a ledge that goes down that the
 //     player can only move to jump off of to get down", in place of the site's old broken section): a follower that is not holding the room walks onto it and jumps down to the floor under it, one way only. Nobody walks up: the
@@ -131,9 +135,8 @@ const TECH_AB = {
 
 // The ability of each element's technician: its name, the word and the mark on its chip, what the player picks for it (in order), what the prompt asks for each pick, and what it does with them.
 const TECH_ABILITIES = {
-    // (the Kinetic Launcher has no aim since build 2026-11-17et: its throw at an enemy is removed, the owner, 2026-11-28, "Remove it"; its chip works the launcher site near you: techChipTap, techLauncherChip)
-    electric: { id: "kinetic_launcher", name: "KINETIC LAUNCHER", short: "LAUNCH", icon: "⚡", col: "#ffe733", aim: [], use: (f) => techLauncherChip(f),
-                ask: () => "THE LAUNCHER WORKS AT ITS SITES" },
+    // (ELECTRIC: none. The KINETIC LAUNCHER, id kinetic_launcher, ⚡ LAUNCH, was here until 2026-12-18: removed outright, the owner: "the kinetic launcher is just removed". The electric technician,
+    //  the Manta Ray, has no map ability for now, and no chip, INFO section or prompt for one. The site and throw code below is kept where taking it out was not clean; nothing reaches it.)
     core:     { id: "photonic_shield", name: "PHOTONIC SHIELD", short: "SHIELD", icon: "◈", col: "#5ff7e0", aim: ["enemy"], use: (f, p) => techShieldAt(f, p.enemy),
                 ask: () => "TAP THE CREATURE (OR ITS CARD) TO SHIELD AGAINST" },
     fire:     { id: "thermite_drill", name: "THERMITE DRILL", short: "DRILL", icon: "✹", col: "#ff8a3a", aim: ["enemy"], use: (f, p) => p.rubble ? _techDrillRubble(f, p.rubble) : techDrillFoe(f, p.enemy),
@@ -223,20 +226,8 @@ function _techSettingUp(s) { return typeof followers !== "undefined" && follower
 // ── COMBAT: throw a follower at an enemy ──
 function _techThrowable(g, by) { return !!g && !g.dead && g.isFollower === true && g.team === "green" && g !== by && !g._flight && !g._launchLoad && !g._siteWork && !g.returningToCrystal; }
 function _techFoeOk(foe) { return !!foe && !foe.dead && foe.team !== "green" && !(typeof isHostileTarget === "function" && !isHostileTarget(foe)); }
-// REMOVED (build 2026-11-17et; the owner, 2026-11-28, of throwing a follower at an enemy for damage: "Remove it"; the Notion note of 2026-11-20: "Combat mode [...] is removed entirely"): the launcher
-// is a way up only. The call is kept so nothing that asks it breaks: it refuses, and says so. (A new combat ability for the electric technician is open: docs/TECHNICIANS.md.)
-function techLaunchAt(tech, who, foe) {
-    return { ok: false, why: "THE LAUNCHER NO LONGER THROWS AT ENEMIES · IT LIFTS YOU AT ITS SITES" };
-}
-// THE CHIP (⚡ LAUNCH): the launcher site near you. None near: it says so. One with no launcher yet: the technician sets it up. One with a launcher that carries you: you ride it.
-function techLauncherChip(tech) {
-    const p = _techRider(); if (!p) return { ok: false, why: "NOBODY TO LAUNCH" };
-    let s = null, bd = TECH_AB.launch.near * 2; for (const q of _techSites()) { const d = Math.hypot(q.at[0] - p.x, q.at[1] - p.y); if (d <= bd) { bd = d; s = q; } }
-    if (!s) return { ok: false, why: "NO LAUNCHER SITE NEAR · THE LAUNCHER LIFTS YOU AT ITS SITES" };
-    if (!techLauncherAt(s.id)) { const r = techSiteSetup(s); if (r.ok) _techSay("⚡ " + _techName(r.tech) + " IS SETTING UP A KINETIC LAUNCHER", "#ffe733"); return r; }
-    return s.rider ? techSiteRide(s) : { ok: false, why: "TAP ITS TAG, THEN A FOLLOWER TO SEND UP" };
-}
-// ── EXPLORATION: set a launcher up at a site; send a follower up from it ──
+// (techLaunchAt, the throw at an enemy, refused since build 2026-11-17et, and techLauncherChip, the launcher's chip, went with the ability, 2026-12-18.)
+// ── EXPLORATION: set a launcher up at a site; send a follower up from it (UNREACHABLE since 2026-12-18: the map has no site and no technician has the ability; kept, not clean to take out) ──
 function techSiteSetup(s) {
     if (!s) return { ok: false, why: "NO SITE" };
     if (techLauncherAt(s.id)) return { ok: false, why: "A LAUNCHER IS ALREADY HERE" };
@@ -520,7 +511,7 @@ function techRubbleDrill(r) {
 function _techDrillRubble(tech, r) {
     if (techRubbleOpen(r)) return { ok: false, why: "IT IS DRILLED THROUGH" };
     if (_techDrilling(r)) return { ok: false, why: "IT IS BEING DRILLED" };
-    if (!_techCanReach(tech, r)) return { ok: false, why: r.inside ? "IT IS DRILLED FROM INSIDE · SEND A FIRE TECHNICIAN IN WITH THE KINETIC LAUNCHER" : "IT CANNOT GET TO THE RUBBLE FROM HERE" };   // (the choke of a tunnel: the way in is the launcher)
+    if (!_techCanReach(tech, r)) return { ok: false, why: r.inside ? "IT IS DRILLED FROM INSIDE" : "IT CANNOT GET TO THE RUBBLE FROM HERE" };   // (the choke of a tunnel: the way in is the launcher)
     _techDrillStart(tech, { rubble: r.id }); return { ok: true };
 }
 // THE DRILL IS NOT USED ON ENEMIES (the owner, 2026-11-13: "make it to where Thermite Drill, you can't use that on enemies"; build 2026-11-13k). It did before: three hits a second apart on an enemy it could see. It drills RUBBLE only now (its
@@ -1413,7 +1404,6 @@ function _techAimShow() {
 function techChipTap(f) {
     if (techAim && techAim.f === f && techAim.ab === techAbilityOf(f)) { techAimCancel(); return false; }   // (its own aim again calls it off; FAULTLINE's aim is its other chip's, and this one takes its place)
     const c = techAbilityCan(f); if (!c.ok) { _techSay(c.why, "#ff8a6a"); return false; }
-    if (c.ab.id === "kinetic_launcher") { const r = techLauncherChip(f); if (!r.ok) _techSay(r.why, "#ff8a6a"); return !!r.ok; }   // (no aim: its site near you, build 2026-11-17et)
     techAim = { mode: "combat", f, ab: c.ab, site: null, step: 0, picks: {} };
     if (c.ab.id === "flux_move") techAim.flux = { s: null, turn: false, at: null, grid: [null, null] };   // (FLUX MOVE: the object and its place are kept here, in the aim, until ✓ PLACE)
     _techAimShow();
@@ -1509,7 +1499,7 @@ function techSiteTap(ex, ey) {
             if (_techSiteBusy(s)) { _techSay("THE LAUNCHER IS IN USE", "#ff8a6a"); return true; }
             if (s.lift) { const r = techSiteRide(s); if (!r.ok) _techSay(r.why, "#ff8a6a"); return true; }   // (A LIFT: one tap and you ride it up; your squad follows, _techLiftFollow)
             if (s.rider && techAim && techAim.mode === "site" && techAim.site === s.id) { techAimCancel(true); const r = techSiteRide(s); if (!r.ok) _techSay(r.why, "#ff8a6a"); return true; }   // (its tag again, with its aim up: you ride it)
-            techAim = { mode: "site", f: null, ab: TECH_ABILITIES.electric, site: s.id, step: 0, picks: {} }; _techAimShow();
+            techAim = { mode: "site", f: null, ab: null, site: s.id, step: 0, picks: {} }; _techAimShow();
             return true;
         }
         const r = techSiteSetup(s);
@@ -1540,11 +1530,6 @@ function techChipState(f) {
 function techAbilityInfo(f) {
     const ab = techAbilityOf(f); if (!ab) return null;
     const w = techReadyIn(f), ready = f._abBusy ? "BUSY" : w > 0 ? "IN " + Math.ceil(w / 60) + " S" : _techMember(f) ? "NOW" : "IN THE SQUAD ONLY";
-    if (ab.id === "kinetic_launcher") {
-        const T = TECH_AB.launch;
-        return { h: "ABILITY · " + ab.name, note: "At a launcher site it sets a launcher up for good (the ⚡ chip on its squad card, or the site's tag). The launcher is a way up: the one under the Arena Catwalk launches you straight up onto it, and your squad after you; the one in the Sewers carries you over the river. It no longer throws a follower at an enemy.",
-                 rows: [["LAUNCHES", "you, then your squad, straight up"], ["FIRST WAIT", Math.round(TECH_AB.joinWait / 60) + " s after it joins the squad"], ["READY", ready]] };
-    }
     if (ab.id === "photonic_shield") {
         const S = TECH_AB.shield;
         return { h: "ABILITY · " + ab.name, note: "From the ◈ chip on its squad card: a wall of light between it and a creature it can see. Enemies cannot walk through it, nor bite, spit or strike across it; your side walks and shoots through. It holds " + S.back + " tiles behind it.",

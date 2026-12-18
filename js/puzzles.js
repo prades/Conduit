@@ -15,7 +15,8 @@
 //   west end of the south bank (four tiles by five): the river on one side, the end wall on another, and a ROCK FALL across the south ledge (the solid `sewer_bank_rock`, the rubble `rubble_sewer_bank`) on the
 //   third: no one walks onto it. Three ways to it, EACH ON ITS OWN (one technician, one ability). (A, TELEGRAB, went with Telegrab, 2026-11-06; the letters are kept. Until 2026-11-07 the vial lay in the
 //   COLLAPSED TUNNEL off the north ledge, whose choke is still there to drill, the floor behind it empty.)
-//     B. THE LAUNCHER (the electric technician's): it sets a Kinetic Launcher up on the north ledge across the river (the site site_sewer_tunnel, its id kept for saves: a POCKET site that carries the player); the
+//     B. THE LAUNCHER: REMOVED 2026-12-18 with every launcher site (the owner: "launcher sites don't exist"): its site, its solution ("ride") and its three contracts (setup, ride, launch) are out of
+//        the table; "ride" from an old save is kept as it is and read as no row, as "telegrab" is. The drain pipe stays in the map. As it was (the electric technician's): it sets a Kinetic Launcher up on the north ledge across the river (the site site_sewer_tunnel, its id kept for saves: a POCKET site that carries the player); the
 //        player taps its tag twice and RIDES it over the river onto the bank, takes the vial, and goes back through the DRAIN PIPE in the bank's back wall (portal_sewer_pipe_in), which comes out on the north
 //        ledge behind a grate that opens only from inside (portal_sewer_pipe_out, `shut`): once opened it stays open, a shortcut both ways (js/facilityportals.js facilityPortalShut).
 //     C. THE DRILL (the fire technician's): the rock fall is drilled from the SOUTH LEDGE (six hits a second apart), which opens it for good: the bank joins the ledge, and everyone walks on.
@@ -27,12 +28,9 @@ const PUZZLES = {
         objects: {
             sample: { id: "pk_sewer_sample", kind: "pickup", item: "sewer_sample", where: "the sample bank: the west end of the south bank, walled off by the rock fall" },
             choke: { id: "rubble_sewer_bank", kind: "rubble", solid: "sewer_bank_rock", where: "the rock fall across the south ledge at the bank's east side, five tiles of it", hits: 6, inside: false },
-            site: { id: "site_sewer_tunnel", kind: "launchSite", pocket: true, rider: true, where: "the north ledge across the river from the bank" },
             pipe: { id: "portal_sewer_pipe_in", kind: "portal", to: "portal_sewer_pipe_out", where: "the drain pipe from the bank's back wall under the river to the north ledge; its ledge end opens only from inside" },
         },
         solutions: [
-            { id: "ride", title: "THE LAUNCHER", follower: "electric", ability: "launch", steps: ["setup", "ride", "walk", "pickup", "pipe"],
-              text: "THE ELECTRIC TECHNICIAN SETS A LAUNCHER UP ACROSS THE RIVER; YOU RIDE IT OVER, TAKE THE VIAL, AND CRAWL BACK THROUGH THE DRAIN PIPE, WHOSE GRATE THEN STAYS OPEN." },
             { id: "drill", title: "THE DRILL", follower: "fire", ability: "drill", steps: ["drill", "walk", "pickup"],
               text: "A FIRE TECHNICIAN DRILLS THE ROCK FALL THROUGH FROM THE SOUTH LEDGE; THEN THE BANK IS OPEN TO EVERYONE." },
             { id: "ice", title: "THE ICE BRIDGE", follower: "ice", ability: "frost", steps: ["bridge", "walk", "pickup"],
@@ -40,16 +38,6 @@ const PUZZLES = {
         ],
         // THE INTERACTION CONTRACTS: each is enforced by the functions it names (`fns`; js/techabilities.js unless said), which give the refusals named when a condition is not met
         contracts: {
-            setup:  { actor: "electric technician", via: "techSiteSetup(site)", fns: ["techSiteSetup", "techLauncherAt"], target: "the launcher site on the north ledge across the river from the bank",
-                      needs: ["an electric technician in the squad, ready", "no launcher at the site yet"], refuses: ["SETTING IT UP NEEDS AN ELECTRIC TECHNICIAN IN YOUR SQUAD", "A LAUNCHER IS ALREADY HERE", "IT IS BEING SET UP"],
-                      does: "the launcher is built over TECH_AB.launch.setup frames and stays for good (saved: launchers)", retry: "walking away interrupts nothing of it; a built launcher is never built again" },
-            ride:   { actor: "the player", via: "techSiteRide(site) (the launcher's tag, twice)", fns: ["techSiteRide", "techFlightStep", "facilityPlayerStep"], target: "the launcher at the site, up",
-                      needs: ["the launcher is up and not in use", "the site carries a rider (`rider`)", "the player is not up there already, not in the air, not in a doorway", "a way to walk to the pad"],
-                      refuses: ["IT THROWS FOLLOWERS ONLY", "NO LAUNCHER HERE YET", "NOT NOW", "THE LAUNCHER IS IN USE", "YOU ARE UP THERE ALREADY", "NO WAY TO THE LAUNCHER FROM HERE"],
-                      does: "the player walks to the pad and is thrown the site's arc (TECH_AB.launch.siteFlight frames; nothing else moves them and no wall or solid stops them: facilityPlayerStep) over the river to the site's `land` on the bank", retry: "a refused ride changes nothing; the launcher is reusable; a walk elsewhere calls the ride off, and so does not reaching the pad in TECH_AB.launch.loadWait" },
-            launch: { actor: "any squad follower, picked", via: "techSiteLaunch(site, follower)", fns: ["techSiteLaunch", "techFlightStep"], target: "the site, with its launcher up",
-                      needs: ["the launcher is up and not in use", "the follower is not up there already"], refuses: ["NO LAUNCHER HERE YET", "THE LAUNCHER IS IN USE", "IT IS IN THERE ALREADY"],
-                      does: "the follower flies the arc and lands at `land`; it waits there (_pocketHold, still a squad member) until the player is up there too or the way is open, or it is called (COME) or ordered; then it comes back through the drain pipe (js/facilityportals.js _pFollowScan)", retry: "a refused launch changes nothing" },
             pipe:   { actor: "the player (and the squad following them; a follower left on the bank comes by itself)", via: "walking into the drain pipe's mouth (js/facilityportals.js facilityPortalTick)", fns: ["facilityPortalTick", "facilityPortalShut", "facilityPortalStart"],
                       target: "the pipe's mouth in the bank's back wall", needs: ["the player is on the bank", "for the way back in from the ledge: the grate opened from inside once"], refuses: ["(the shut grate: its tag says ITS GRATE OPENS FROM INSIDE and nothing happens)"],
                       does: "the screen fades, the player (and the squad near them) comes out on the north ledge; the grate swings open for good, a shortcut both ways (saved: pipes)", retry: "it can be crawled again either way once open" },
@@ -80,15 +68,13 @@ function _puzzlePickup(id) { return typeof _fp !== "undefined" && _fp && _fp.ite
 // the bank; up: the player is on the bank while it is cut off (no rock fall drilled, no bridge), which is how a vial taken there was got: the ride)
 function puzzleState(id) {
     const D = PUZZLES[id]; if (!D) return null;
-    const R = puzzleRecord(id), pk = _puzzlePickup(D.objects.sample.id), S = D.objects.site;
+    const R = puzzleRecord(id), pk = _puzzlePickup(D.objects.sample.id);
     const taken = !!(pk && pk.taken) || (typeof _fp !== "undefined" && _fp && Array.isArray(_fp.taken) && _fp.taken.includes(D.objects.sample.id));
     const chokeOpen = typeof facilitySolidIsOpen === "function" && facilitySolidIsOpen(D.objects.choke.solid);
-    const launcherUp = typeof techLauncherAt === "function" && !!techLauncherAt(S.id);
-    const site = typeof _techSite === "function" ? _techSite(S.id) : null;
-    const iced = !!(site && !chokeOpen && typeof _pComp === "function" && _pComp(site.land[0], site.land[1]) === _pComp(site.at[0], site.at[1]));   // (an ice bridge joins the bank to the ledge across the river)
-    const up = !!(site && !chokeOpen && !iced && typeof _pComp === "function" && typeof player !== "undefined" && _pComp(player.x, player.y) === _pComp(site.land[0], site.land[1]));
-    const inside = typeof followers !== "undefined" ? followers.some(f => f && !f.dead && f._pocketHold === S.id) : false;
-    if (taken && !R.solvedAt) { R.how = chokeOpen ? "drill" : iced ? "ice" : up ? "ride" : "other"; R.solvedAt = _puzzleNow(); }
+    // (THE LAUNCHER's part went with the launcher sites, 2026-12-18: no launcher is up, nobody rode over and nobody waits on the bank; an ice bridge is read from the bank's floor joining the north ledge's)
+    const launcherUp = false, up = false, inside = false;
+    const iced = !chokeOpen && !!pk && typeof _pComp === "function" && typeof player !== "undefined" && _pComp(pk.x, pk.y) !== undefined && _pComp(pk.x, pk.y) === _pComp(player.x, player.y);
+    if (taken && !R.solvedAt) { R.how = chokeOpen ? "drill" : iced ? "ice" : "other"; R.solvedAt = _puzzleNow(); }
     return { id, solved: !!R.solvedAt, how: R.how, solvedAt: R.solvedAt, sampleTaken: taken, chokeOpen, launcherUp, inside, up };
 }
 // each frame (js/facilitytutorial.js): the records are kept up to date, so the quest reads a solve the frame it happens

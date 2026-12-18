@@ -3047,7 +3047,7 @@ const _CB_COND = {   // an attack card's twist, only on such an enemy (cardBattl
 function cardBattleStruck(t, src) {
     if (_cb.phase !== "on" || !t || !src || t.isFollower !== true) return; const s = src.by && !src.isFollower ? src.by : src;
     if (s !== t && _cb.foes.indexOf(s) >= 0) t._cbHitRound = _cb.round;
-    else if (s !== t && typeof circuitStruck === "function" && circuitStruck(s, t)) t._cbHitRound = _cb.round;   // (A CIRCUIT ROBOT's form struck by one of yours: its BACKLASH)
+    else if (s !== t && typeof circuitStruck === "function" && circuitStruck(s, t)) { t._cbHitRound = _cb.round; t._cbHitBy = s; }   /* (and who struck it: BULWARK strikes back at that one, js/circuitcards.js) */   // (A CIRCUIT ROBOT's form struck by one of yours: its BACKLASH)
 }
 // THE DEC 9-10 SET, ITS FIRST PART (docs/CARD-SET-3-VETTING.md §8, §9): what each card does on the blows of a battle
 function _cbFrom(src) { const s = src && src.by && !src.isFollower ? src.by : src; return typeof predatorSource === "function" && s ? predatorSource(s) : s; }   // (who struck: a shot's own, the player's gun the cube)
@@ -3180,6 +3180,7 @@ function _cbTcStatus(t, kind, turns, src) {   // POISONED (an enemy's weakness, 
     // (a card's status is the card's own, wherever the enemy stands: SPLASH soaks the enemies beside the one struck, which the basic hit's shape does not hold, and the shape rule (cardBattleStatusOk) would refuse them.
     //  Found by the tactic trial, build 2026-11-17ga: until then SPLASH soaked nobody)
     _cb.tcFree = true; try {
+        if (kind === "poison" && t.isFollower && t.team === "green") return typeof applyFollowerPoison === "function" ? applyFollowerPoison(t, ((src && src.power) || 10) * FOLLOWER_POISON.perTick, n) : false;   // (a Circuit robot's card on one of yours: the followers' own poison, as its form's hit is, js/combat.js; the weakness below takes on no follower)
         if (kind === "poison") return typeof applyWeaken === "function" ? applyWeaken(t, n, 0.6) : false;
         if (kind === "soak") return typeof applySoak === "function" ? applySoak(t, n) : false;
         if (kind === "burn") return typeof applyBurn === "function" ? applyBurn(t, ((src && src.power) || 10) * (typeof PRIMARY_STATUS_FX !== "undefined" ? PRIMARY_STATUS_FX.burn.tick : 0.05), n) : false;
