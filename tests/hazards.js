@@ -38,7 +38,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const r = J(`(function(){ const H = _fp.F.solids.filter(s => /^hazard_/.test(s.kind)).map(s => ({ id: s.id, kind: s.kind, room: s.room, at: [Math.round((s.bb[0] + s.bb[2]) / 2), Math.round((s.bb[1] + s.bb[3]) / 2)], w: s.bb[2] - s.bb[0], h: s.bb[3] - s.bb[1], flux: !!fluxObject(s.id), range: s.flux && s.flux.range, cover: !!s.cover, low: !!s.low, floor: _fp.cells.has(Math.round((s.bb[0] + s.bb[2]) / 2) + ',' + Math.round((s.bb[1] + s.bb[3]) / 2)) })); return H; })()`);
         same(r.length, 3, 'containers');   // (and the Nest's two from build 2026-11-12a till the Nest went, 2026-12-11) same(r.filter(h => h.kind === 'hazard_explosive' && h.room === 'arena').length, 2, 'explosive ones in the arena'); same(r.filter(h => h.kind === 'hazard_corrosive' && h.room === 'sewers').length, 1, 'corrosive ones in the sewer');
         for (const h of r) { same(h.w + 'x' + h.h, '1x1', h.id + ' size'); ok(h.flux && h.range === 2, h.id + ' is not moved by FLUX MOVE (range 2)'); ok(h.cover && h.low, h.id + ' does not give cover or blocks sight'); same(h.floor, false, h.id + ' stands on walkable floor'); }
-        same(r.map(h => h.id + '@' + h.at).sort().join(' '), 'hazard_c1@-3,112 hazard_x1@35,47 hazard_x2@38,54', 'where they stand');
+        same(r.map(h => h.id + '@' + h.at).sort().join(' '), 'hazard_c1@-3,112 hazard_x1@35,48 hazard_x2@38,54', 'where they stand');
     });
     check('their sprite: the hazard sheet has both kinds (a flask in hex armour), neither touching its canvas edge, and each container resolves to its own kind; its model is in the repository', () => {
         const r = J(`(function(){ const A = PROP_ATLAS.hazard; return { cells: A ? Object.keys(A.cells).sort().join() : null, edge: A ? Object.values(A.cells).some(c => c.edge) : null, fam: [PS_FAMILY.hazard_explosive, PS_FAMILY.hazard_corrosive].join(), x: _psResolve('hazard', 'hazard_explosive', '1x1', null, 3), c: _psResolve('hazard', 'hazard_corrosive', '1x1', null, 3) }; })()`);
@@ -49,12 +49,12 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     group('A SHOT SETS ONE OFF; THE EXPLOSIVE ONE\'S BLAST');
     check('the player\'s round (a Gambler\'s, from the machine gun) at an ant behind an explosive container stops on it and sets it off: it is taken off its tile (floor now), the blast hurts those within 2 tiles (more near the middle), your side and you included, and nothing further off', () => {
         const r = J(`(function(){ __fresh(); const s = __S('hazard_x1'), o = {};
-            const behind = __ant(35, 45.2), near = __ant(36.2, 47.2), far = __ant(32, 49.6);   // the ant shot at (1.8 tiles beyond it), one beside it, one 3.9 tiles off (off the shot's line)
-            spawnFollowerAtCrystal('core'); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.x = 34; f.y = 48; const fh = f.health;
-            __put(35, 51.5); __gun(); player.invuln = 0; const hp0 = health; playerAmmo = 20; player.attackCooldown = 0; player.selectedElement = null;
+            const behind = __ant(35, 46.2), near = __ant(36.2, 48.2), far = __ant(32, 50.6);   /* (a row south of where they stood: the flask is, since 2026-12-13, wholly on the arena's bowl's floor) */   // the ant shot at (1.8 tiles beyond it), one beside it, one 3.9 tiles off (off the shot's line)
+            spawnFollowerAtCrystal('core'); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.x = 34; f.y = 49; const fh = f.health;
+            __put(35, 52.5); __gun(); player.invuln = 0; const hp0 = health; playerAmmo = 20; player.attackCooldown = 0; player.selectedElement = null;
             // (the player 4.5 tiles from it: the round flies over no cover of the player's own)
             o.fired = firePlayerShot(behind); for (let i = 0; i < 120 && followerProjectiles.length; i++) render(); render();
-            o.open = !!s.open; o.floor = _fp.cells.has('35,47'); o.map = __mapOk('hazard_x1');
+            o.open = !!s.open; o.floor = _fp.cells.has('35,48'); o.map = __mapOk('hazard_x1');
             o.behind = 5000 - behind.health; o.near = 5000 - near.health; o.far = 5000 - far.health; o.follower = fh - f.health; o.player = hp0 - health; o.x2 = !__S('hazard_x2').open;
             o.flux = fluxObject('hazard_x1'); o.blasts = _hz.blasts.length; return o; })()`);
         ok(r.fired, 'the shot was not fired'); same(r.open, true, 'the container went off'); same(r.floor, true, 'its tile is floor'); same(r.map, true, 'the floor round it matches the map');

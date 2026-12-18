@@ -53,7 +53,7 @@ function measure() {
     const run = s => vm.runInContext(s, context);
     vm.runInContext('globalThis.__arm = (f, id) => { const d = evolvedDef(f); f.alt = id || (f.move && evoMoveAllowed(f, d, f.move) ? f.move : evoMoveIds(d)[0]); f._altLive = null; f._altWind = 1; };', context);   // (the alternate as a chosen mode, js/moves.js: __arm locks a follower on its alternate and fires it on the next evolutionTick)
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
-    run(`gameState.running = true; facilityBlackoutSet(false); unlockedElements = new Set(ELEMENTS.map(e => e.id)); globalThis.__O = { x: 34, y: 50 };
+    run(`gameState.running = true; facilityBlackoutSet(false); unlockedElements = new Set(ELEMENTS.map(e => e.id)); globalThis.__O = { x: 35, y: 50 };   /* (a tile east since 2026-12-13: the south barrier, the solid three tiles south of it, stands a row north on the arena's bowl's floor) */
         globalThis.__clear = () => { fireBombs.length = 0; fireTiles.clear(); actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; ELEMENTS.forEach(e => { followerByElement[e.id] = []; }); floatingTexts.length = 0;
             player.x = player.targetX = player.visualX = __O.x - 6; player.y = player.targetY = player.visualY = __O.y; player.fpPath = null; health = PLAYER_HITS; player.invuln = 0; };`);
     run('__clear();');
@@ -71,7 +71,7 @@ function measure() {
         same(run('fireBombs.indexOf(__b) >= 0'), false, 'still flying'); same(landings, run('FIRE_BOUNCES'), 'bounces'); ok(heights.every((h, i) => i === 0 || h < heights[i - 1]), 'each bounce is lower than the last: ' + heights);
     });
     check('it reflects off anything that is not floor (the sideways speed turns round at the rock) and never leaves the floor', () => {
-        // Thrown south from the open floor at a wall of rock (no floor tile past y 53): it comes back off it.
+        // Thrown south from the open floor at a solid (the south barrier at y 53 since 2026-12-13): it comes back off it.
         run('__clear(); globalThis.__b = throwFireBomb(__O.x, __O.y, 0, 1, 6, { bounces: 1 }); globalThis.__vy0 = __b.vy; globalThis.__off = 0;');
         let flipped = false; for (let i = 0; i < 120 && run('fireBombs.indexOf(__b) >= 0'); i++) { run('frame++; fireBombsTick(); if (fireBombs.indexOf(__b) >= 0 && !getTile(Math.round(__b.x), Math.round(__b.y))) __off++;'); if (run('__b.vy') < 0) { flipped = true; break; } }
         ok(run('__vy0') > 0, 'fixture: thrown south'); ok(flipped, 'it went through the rock'); same(run('__off'), 0, 'it was over no floor for a step');
@@ -100,8 +100,8 @@ function measure() {
     });
     check('lighting a tile again refreshes it (no pile-up), a tile with no floor under it (rock, a wall, off the map) does not burn, and the fire is capped', () => {
         run('__clear(); igniteFireTile(__O.x, __O.y, 3); frame += 400; igniteFireTile(__O.x, __O.y, 6);'); same(run('fireTiles.size'), 1, 'two fires on one tile'); same(run('fireTiles.get(__O.x + "," + __O.y).dmg'), 6, 'the harder hit is kept');
-        same(run('getTile(__O.x, __O.y + 4) || null'), null, 'fixture: no floor four tiles south of the open floor');
-        same(run('igniteFireTile(__O.x, __O.y + 4, 3)'), false, 'the rock'); same(run('igniteFireTile(0, 0, 3)'), false, 'off the map');
+        same(run('getTile(__O.x, __O.y + 3) || null'), null, 'fixture: no floor three tiles south of the open floor (the south barrier there since 2026-12-13; four tiles south before)');
+        same(run('igniteFireTile(__O.x, __O.y + 3, 3)'), false, 'a solid'); same(run('igniteFireTile(0, 0, 3)'), false, 'off the map');
         run('__clear(); let n = 0; for (const c of _fp.cells.values()) { if (n++ >= 400) break; igniteFireTile(c[0], c[1], 3); }'); ok(run('fireTiles.size') <= run('FIRE_BURN_CAP'), 'cap ' + run('fireTiles.size'));
     });
 

@@ -48,7 +48,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     group('1. THE ENEMY CARD starts a battle with the creature nearest you and those near it');
-    const card = J(`(function(){ __fresh(); const s = __flask('hazard_x2'), c = hazardCentre(s); __put(c[0] + 6, c[1] + 4); const fs = __squad([['electric', 'sniper']]);
+    const card = J(`(function(){ __fresh(); const s = __flask('hazard_x2'), c = hazardCentre(s); __put(c[0] - 13.5, c[1] - 11.8);   /* (the north rim, where a row of floor runs fourteen tiles east: south-east of the flask is the curved wall since 2026-12-18) */ const fs = __squad([['electric', 'sniper']]);
         const a = __ant(player.x + 2.5, player.y), b = __ant(player.x + 3.2, player.y + 0.8), far = __ant(player.x + 14, player.y);
         const o = { nearest: targetNearest(true) === a, strict: targetNearest() === null, n: cardBattleGroupSize(a), farN: cardBattleGroupSize(far) };
         _tgIndexUpdate && _tgIndexUpdate(); o.subject = targetIndexSubject() === a;
@@ -99,6 +99,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const ant = __ant(c[0] - 1.2, c[1]), ant2 = __ant(c[0] - 1.0, c[1] + 1.4); const o = { chose: cardBattleChoose(ant) }; o.round = __yourRound();
         const t = hazardTarget(s), acid = hazardTarget(__flask('hazard_c1'));
         o.flasks = cardBattleFlasks().map(x => x.solid.id).sort(); o.mage = cardBattleFlask(mage, t); o.brawler = cardBattleFlask(brawler, t); o.acid = cardBattleFlask(mage, acid); o.you = cardBattleFlask(player, t);
+        { const q = cardHexStand(c[0] + 3, c[1], 1.2) || [c[0] + 3, c[1]]; mage.x = q[0]; mage.y = q[1]; _cb.slots.set(mage, { x: q[0], y: q[1] }); }   /* (the Mage on a hex three tiles from the flask: since 2026-12-13 the flask stands a row south, on the arena's bowl's floor, and the line-up put it a little farther) */
         o.preview = cardBattlePreview(mage, 'basic', null, t); o.previewB = cardBattlePreview(brawler, 'basic', null, t);
         _cbEls && (_cbEls.popF = mage); o.aura = _caList({ kind: 'basic', id: null }).filter(u => u.isHazardTarget).map(u => u.solid.id).sort();
         o.wrongCard = cardBattlePlay(brawler, 'basic', null, t);

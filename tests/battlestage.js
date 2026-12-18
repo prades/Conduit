@@ -54,6 +54,30 @@ async function boot(search, pre) {
     return { run, J };
 }
 
+function findChromium() {
+    const fromEnv = process.env.CHROMIUM_PATH; if (fromEnv && fs.existsSync(fromEnv)) return fromEnv;
+    const base = process.env.PLAYWRIGHT_BROWSERS_PATH || '/opt/pw-browsers'; let dirs = []; try { dirs = fs.readdirSync(base); } catch (e) { return null; }
+    for (const d of dirs.filter(d => d.startsWith('chromium')).sort().reverse()) for (const rel of ['chrome-headless-shell-linux64/chrome-headless-shell', 'chrome-linux/headless_shell', 'chrome-linux/chrome', 'chrome-linux64/chrome']) { const p = path.join(base, d, rel); if (fs.existsSync(p)) return p; }
+    for (const p of ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome']) if (fs.existsSync(p)) return p;
+    return null;
+}
+// the players' game (off the web: ?engine=3d&battles=cards&instinct) in a real browser, the player in the arena's bowl; its result a hidden block (tried twice: under a full run's load the browser's clock can run out)
+function arenaPage() { const one = () => { const bin = findChromium(); if (!bin) return null; const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bs3-')), file = path.join(dir, 'game.html'), prof = path.join(dir, 'profile');
+    const post = `window.__errs = []; window.addEventListener('error', function (e) { window.__errs.push(String(e.message)); });
+(function wait(n) { var ready = typeof STARTUP !== 'undefined' && (STARTUP.state === 'done' || STARTUP.state === 'failed') && typeof VIEW3D !== 'undefined' && (!VIEW3D.on || VIEW3D.state === 'ready' || VIEW3D.state === 'failed');
+  if (!ready && n < 1200) return setTimeout(function () { wait(n + 1); }, 100);
+  var out = { state: VIEW3D.state };
+  try { if (typeof dialogueClear === 'function') dialogueClear(); var z = _fp.F.ramps.find(function (q) { return q.id === 'r_arena_bowl'; }).zone.bowl, mx = Math.round((z.x0 + z.x1) / 2), my = Math.round((z.y0 + z.y1) / 2);
+    player.x = player.targetX = player.visualX = mx; player.y = player.targetY = player.visualY = my; player.fpPath = null; var W = VIEW3D.view; for (var i = 0; i < 3; i++) { if (W.dry) W.dry(i < 2); render(); }
+    out.bowl = W.bowlInfo(); CARD_BATTLE.on = true; var e = __foe(mx + 2, my, {}); e.health = e.maxHealth = 1e6; out.chose = cardBattleChoose(e); for (var k = 0; k < 3; k++) { if (W.dry) W.dry(k < 2); render(); } out.stage = W.stageInfo();
+  } catch (e) { out.threw = String(e && e.stack || e).slice(0, 600); }
+  out.errs = window.__errs.slice(0, 6); var pre = document.createElement('pre'); pre.id = '__bs3'; pre.style.display = 'none'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre); })(0);`;
+    fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => '<script>' + FOE + '</script><script>' + post + '</script></body>')); let dom = '';
+    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files', '--user-data-dir=' + prof, '--window-size=1024,768', '--virtual-time-budget=60000', '--dump-dom', 'file://' + file + '?engine=3d&battles=cards&instinct&tutorial=skip'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 480000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = String(e.stdout || ''); }
+    try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
+    const m = dom.match(/<pre id="__bs3"[^>]*>([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : { none: true }; };
+    const r = one(); return r && r.none ? one() : r; }
+
 (async () => {
     const S = await boot('?tutorial=skip');
 
@@ -93,6 +117,35 @@ async function boot(search, pre) {
             ok(r.has === 0 || r.pieces > 0, 'the area has ' + r.has + ' pieces of furniture, none brought'); same(JSON.stringify([r.theirs, r.offField, r.inRoom]), '[true,true,true]', 'its furniture: the area\'s own, off the field, inside the room');
             same(r.stillOn, 'on', 'not ended as "away" (you set 30 tiles off for 400 steps)'); same(JSON.stringify([r.ran, r.end]), '[true,"end"]', 'RUN: ran, the battle over');
             same(JSON.stringify([r.back, r.squadBack, r.foeBack, r.mapAgain, r.off]), '[0,true,true,"lab_hallway","off"]', 'you, your squad and the enemy back where they stood, on the floor; then off');
+        });
+    }
+
+    // THE ARENA (2026-12-13; the owner, of the arena made a sunken bowl of rock and dirt: "Battles happen there"; docs/BATTLE-STAGE.md §6): a battle started in the arena is fought on the stage in the
+    // bowl's look: its floor the arena's packed earth (`dirt`), the bowl's rim round the field, and only the arena's boulders and stadium lamps stand round it
+    {
+        const r = S.J(`(function(){ cardBattleReset(); __clearFoes(); const F = _fp.F, z = F.ramps.find(q => q.id === 'r_arena_bowl').zone, B = z.bowl, mx = Math.round((B.x0 + B.x1) / 2), my = Math.round((B.y0 + B.y1) / 2); __at([mx, my]);
+            partyMembers().forEach((f, i) => { f.x = mx - 1 + 0.3 * i; f.y = my + 1; f.returningToCrystal = false; }); const e = __foe(mx + 2, my, {}); e.health = e.maxHealth = 1e6; const x0 = player.x, y0 = player.y;
+            const o = { at: facilityRoomIdAt(x0, y0), chose: cardBattleChoose(e) }, st = battleStageState(), H = cardHexRoom(), src = new Map(F.solids.map(q => [q.id, q]));
+            o.room = facilityRoomIdAt(player.x, player.y); o.look = [st.look.room, st.look.kind, st.look.bowl, st.look.label].join('|'); o.pieces = st.furniture.length;
+            o.kinds = [...new Set(st.furniture.map(p => { const q = src.get(p.id); return q ? (q.kind === 'floodlight' && q.mast ? 'mast' : q.kind) : '?'; }))].sort().join();
+            o.offField = st.furniture.every(p => H.cells.every(c => Math.hypot(c[0] - p.x, c[1] - p.y) >= p.r + 0.5)); o.view = (battleStageView() || {}).look; o.view = o.view ? o.view.bowl : null;
+            // THE ROUND COURT (2026-12-18): the court's edge a circle round the whole field, ring steps up from it to a round rim, every piece on the rim, round the circle; whoever stands off the field is lifted by the step under them
+            const RB = (battleStageView() || {}).bowl, C = H.centre; o.court = RB ? { court: RB.court, steps: RB.steps, step: RB.step, rise: RB.rise, field: Math.max(...H.cells.map(c => Math.hypot(c[0] - C[0], c[1] - C[1]))) + 1 / Math.sqrt(3), n: H.cells.length } : null;
+            o.pieceR = st.furniture.map(p => +Math.hypot(p.x - C[0], p.y - C[1]).toFixed(2)); o.lift = RB ? [0, RB.court - 0.3, RB.court + 0.1, RB.court + RB.step + 0.1, RB.court + 2 * RB.step + 0.1, RB.court + 2 * RB.step + 1.5].map(d => { const hs = new Set(); for (let i = 0; i < 24; i++) hs.add(+battleStageLift(C[0] + Math.cos(i / 24 * 6.2832) * d, C[1] + Math.sin(i / 24 * 6.2832) * d).toFixed(3)); return [...hs]; }) : null;
+            o.liftPx = RB ? [facilityLiftPx(C[0], C[1]), facilityLiftPx(C[0] + RB.court + 2 * RB.step + 0.5, C[1])] : null; o.elev = FP_ELEV_PX;
+            o.ran = cardBattleRun(); for (let i = 0; i < 3000 && cardBattlePhase() === 'on'; i++) __ticks(1); o.back = +Math.hypot(player.x - x0, player.y - y0).toFixed(4); o.again = facilityRoomIdAt(player.x, player.y); o.liftAfter = RB ? battleStageLift(C[0] + RB.court + 1, C[1]) : null;
+            __ticks(CARD_BATTLE.easeOut + 2); __clearFoes(); const hl = F.byId.get('lab_hallway'); let q = null; for (let x = Math.ceil(hl.bb[0]); x < hl.bb[2] && !q; x++) for (let y = Math.ceil(hl.bb[1]); y < hl.bb[3] && !q; y++) if (facilityRoomIdAt(x, y) === 'lab_hallway') q = [x, y]; const L = battleStageLook(q[0], q[1]); o.other = [L.room, L.kind, L.bowl].join(); return o; })()`);
+        check('A BATTLE IN THE ARENA is on the stage in the bowl\'s look: the arena\'s packed earth (dirt) with the bowl\'s rim, and round the field only its boulders and stadium lamps, off the field; RUN, back in the bowl where you stood', () => {
+            same(JSON.stringify([r.at, r.chose, r.room]), '["arena",true,"battle_stage"]', 'started in the arena, on the stage'); same(r.look, 'arena|dirt|true|Arena', 'the look'); same(r.view, true, 'the look the 3D view reads');
+            ok(r.pieces >= 4, 'only ' + r.pieces + ' pieces round the field'); same(r.kinds, 'boulder,mast', 'the pieces\' kinds'); same(r.offField, true, 'a piece on the field');
+            same(JSON.stringify([r.ran, r.back, r.again]), '[true,0,"arena"]', 'run, back where you stood'); same(r.other, 'lab_hallway,plate,false', 'the Main Hallway\'s look');
+        });
+        check('THE ROUND COURT (the owner, 2026-12-18: "it steps down into the circular court during the battle"): the field still its 61 hexes, wholly inside the court\'s circle; ring steps up from the court\'s edge to a round rim, each one height all the way round; every lamp and boulder on the rim, round the circle; the lift gone when the battle is over', () => {
+            ok(r.court, 'no round court for the view'); same(r.court.n, 61, 'the field\'s hexes'); ok(r.court.field <= r.court.court, 'the field reaches ' + r.court.field.toFixed(2) + ' tiles out, past the court\'s edge at ' + r.court.court); ok(r.court.steps >= 2 && r.court.rise > 0, 'ring steps: ' + JSON.stringify(r.court));
+            for (const hs of r.lift) same(hs.length, 1, 'a ring step is not one height all the way round: ' + hs.join(' '));
+            same(JSON.stringify(r.lift.map(hs => +(hs[0] / r.court.rise).toFixed(3))), JSON.stringify([0, 0, 1, 2, 3, 3].map(k => Math.min(k, r.court.steps))), 'the court flat, a step up at each ring, the rim past the last');
+            const rim = r.court.court + (r.court.steps - 1) * r.court.step; for (const d of r.pieceR) ok(d >= rim, 'a piece ' + d + ' tiles from the field\'s middle: on a ring step, not on the rim (' + rim.toFixed(2) + ')'); ok(Math.max(...r.pieceR) - Math.min(...r.pieceR) < 1.6, 'the pieces are not round the circle: ' + r.pieceR.join(' '));
+            same(JSON.stringify(r.liftPx.map(v => +v.toFixed(3))), JSON.stringify([0, +(r.court.steps * r.court.rise * r.elev).toFixed(3)]), 'whoever stands on the rim is lifted by it (facilityLiftPx)'); same(r.liftAfter, 0, 'the lift after the battle');
         });
     }
 
@@ -157,6 +210,26 @@ async function boot(search, pre) {
             o.back = Math.hypot(player.x - x0, player.y - y0) < 1e-6; o.beat2 = circuitTutorialBeat(); return o; })()`);
         same(r.beat, 'carrier', 'the tutorial at the Fire Carrier'); same(JSON.stringify([r.room, r.step, r.lit]), '["battle_stage","move",true]', 'on the stage, the lesson\'s MOVE, its lit hexes the field\'s');
         same(JSON.stringify([r.walk, r.done]), '[true,"move"]', 'MOVE taken, the step done'); same(JSON.stringify([r.back, r.beat2]), '[true,"egg1"]', 'back where you stood, on to its egg');
+    });
+
+    // THE ARENA'S BOWL IN 3D, in a real browser (software WebGL; skipped where no Chromium is found): the players' game, the arena built as a sunk bowl (its floor under its rim, its marks on its floor,
+    // its packed earth), its eight stadium lamps standing tall on the rim and its boulders on the floor of their tiles; then a battle there, on the stage in the bowl's look (the rim round the field)
+    group('THE ARENA\'S BOWL IN 3D (a real browser)');
+    const A3 = arenaPage();
+    if (A3 === null) console.log('  (no Chromium here: skipped)');
+    else check('the arena in the 3D view: a ROUND bowl sunk under its rim (the court a circle, the terraces rings, nothing of the floor drawn inside the lip but them), its marks on its floor, its floor packed earth; the curved south wall in rock on its own line; eight stadium lamps standing on the rim, over 3 tiles tall; the boulders on their floor; a battle there on the stage: a round court, ring steps up to the rim, its earth, and pieces round the circle on the rim', () => {
+        ok(!A3.none, 'the page left no result'); same(A3.state, 'ready', 'the view'); ok(!A3.threw, A3.threw); same((A3.errs || []).join(' | '), '', 'errors');
+        const b = A3.bowl; ok(b, 'no bowl in the view'); ok(b.rimY - b.floorY > 0.6, 'the floor is only ' + (b.rimY - b.floorY).toFixed(2) + ' under the rim'); ok(Math.abs(b.marksY - b.floorY) < 0.01, 'the marks are not on the floor'); same(b.dirt, true, 'the floor is not packed earth');
+        same(b.masts.length, 8, 'stadium lamps'); for (const m of b.masts) { ok(Math.abs(m[1]) < 0.02, m[0] + ' does not stand on its floor: ' + m[1]); ok(m[2] > 3, m[0] + ' is only ' + m[2] + ' tall'); }
+        ok(b.boulders.length >= 6, 'boulders: ' + b.boulders.length); for (const q of b.boulders) ok(q[1] <= 0 && q[1] > -0.3 && q[2] > 0.4, q[0] + ' does not sit on its floor: ' + q[1] + ' to ' + q[2]);
+        const st = A3.stage; ok(st, 'no stage'); same(JSON.stringify([st.rim, /\|dirt\|/.test(st.look || ''), /bowl$/.test(st.look || ''), st.floorMap]), '[true,true,true,384]', 'the stage in the bowl\'s look'); ok(st.pieces >= 4, 'pieces round the field: ' + st.pieces);
+        // THE ROUND ARENA (2026-12-18): the bowl as built
+        ok(b.round >= 5, 'the bowl is not round in the view: ' + b.round); const g = b.built; ok(g, 'the bowl\'s rings were not measured');
+        ok(Math.abs(g.court[1] - b.round) < 0.02 && g.court[0] < 0.01, 'the court\'s floor reaches from ' + g.court[0] + ' to ' + g.court[1] + ' tiles from the middle, not ' + b.round); same(g.levels.length, b.steps + 1, 'heights inside the lip (the court, the terraces, the rim): ' + g.levels.join(' '));
+        for (const [y, r0, r1] of g.rings) ok(r1 - r0 < 1.02 && r1 - r0 > 0.9, 'a terrace at height ' + y + ' is not a ring a tile wide: ' + r0 + ' to ' + r1); same(g.rings.length, b.steps - 1, 'terraces'); same(g.square, 0, 'floor drawn a tile at a time inside the lip');
+        ok(g.wall.pieces >= 12 && g.wall.rock > 0, 'the curved wall in rock: ' + JSON.stringify(g.wall)); ok(g.wall.off < 0.02, 'a piece of the curved wall is ' + g.wall.off + ' tiles off the wall\'s own line');
+        same(st.rings.length, 3, 'the stage\'s ring steps'); ok(st.rings[0][0] >= 4.6 && st.rings.every((q, i) => !i || (q[0] > st.rings[i - 1][0] && q[1] > st.rings[i - 1][1])), 'the stage\'s rings do not step up outwards: ' + JSON.stringify(st.rings));
+        const cx = st.centre; ok(cx, 'no centre'); const rimR = st.rings[st.rings.length - 1][0]; for (const [id, x, z, y] of st.at) { const d = Math.hypot(x - cx[0], z - cx[1]); ok(d >= rimR, id + ' stands ' + d.toFixed(2) + ' from the middle, inside the rim'); ok(Math.abs(y - st.rimY) < 0.02, id + ' does not stand on the rim: ' + y + ' against ' + st.rimY); }
     });
 
     console.log('\n' + (failures ? failures + ' FAILING' : 'all passed'));

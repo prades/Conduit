@@ -81,7 +81,7 @@ function measure(w, h) {
     run('gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; innerWidth = 1100;');
     // an open spot in the arena with floor all round (a shield 3 wide fits in any direction), a squad of the given elements (the first a technician), a creature that does only what the test says
     run(`globalThis.__open = (() => { const need = [[7.5, 0], [-4, 0], [0, 3], [0, -3], [4, 3], [4, -3], [6, 2.5], [-1, 2], [-1, -2]], cs = partyRoomCells('arena');
-            const good = cs.filter(c => need.every(d => facilityLosFrom(c[0], c[1], c[0] + d[0], c[1] + d[1]))); return good[Math.floor(good.length / 2)] || cs[Math.floor(cs.length / 2)]; })();
+            const hid = partyRoomCells('lab_hallway')[0], good = cs.filter(c => need.every(d => facilityLosFrom(c[0], c[1], c[0] + d[0], c[1] + d[1])) && !facilitySees(c[0], c[1], hid[0], hid[1]));   /* (and out of sight of the hallway's first cell, the checks' hidden spot: on the round court's south side, 2026-12-18, a body sees it up the steps through the hallway's door) */ return good[Math.floor(good.length / 2)] || cs[Math.floor(cs.length / 2)]; })();
         globalThis.__fresh = (els) => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); floatingTexts.length = 0; techReset(); followerProjectiles = [];
             player.x = player.targetX = player.visualX = __open[0] - 1; player.y = player.targetY = player.visualY = __open[1]; player.invuln = 0; health = PLAYER_HITS;
             els.forEach((el, i) => { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 1e9; f.health = f.maxHealth = 400; f.currentWill = 1e5; f.x = __open[0] + (i ? 0.3 * i : 0); f.y = __open[1] + (i ? 0.6 : 0); f.role = i === 0 ? 'camper' : 'brawler'; });
@@ -172,7 +172,7 @@ function measure(w, h) {
     });
     check('a long press on it opens its ring (THERMITE DRILL); with no fire technician in the squad, or one still cooling down, it is refused and says why; with one ready it walks to the rubble and drills it, a hit a second; the cooldown starts at the first hit', () => {
         const r = J(`(function(){ const o = {}, R = _fp.F.rubble.find(q => q.id === 'rubble_arena_south'); _fp.rubbleHits = {}; _fp.items = _fp.items.filter(i => !i.rock);
-            let fs = __fresh(['core']); player.x = player.visualX = R.work[0] + 1; player.y = player.visualY = R.work[1] - 2; const p = _fpP(R.at[0], R.at[1], 25), hit = techRubbleAtScreen(p[0], p[1]);
+            let fs = __fresh(['core']); player.x = player.visualX = R.work[0] + 1; player.y = player.visualY = R.work[1] - 1;   /* (on the rim: the arena's bowl since 2026-12-13, two tiles north of the work spot is a terrace) */ _fpBase = facilityRoomHeight('arena', _fp.F) * FP_ELEV_PX; const p = _fpP(R.at[0], R.at[1], 25), hit = techRubbleAtScreen(p[0], p[1]);
             o.found = !!hit && hit.r === R; o.ring = techRingFor(R); o.none = techRubbleDrill(R).why;
             fs = __fresh(['fire']); const t = fs[0]; t._abReadyAt = frame + 600; o.cooling = techRubbleDrill(R).why; t._abReadyAt = frame;
             t.x = R.work[0] + 3; t.y = R.work[1] - 3; o.go = techRingAct(R, 'drill').ok; o.chip = techChipState(t).text;
@@ -201,10 +201,10 @@ function measure(w, h) {
     });
     check('THE CHIP AT RUBBLE (the owner, build 2026-11-13r: "it wouldn\'t let me burrow through"): with the drill\'s aim up, a tap on the rubble sends that technician to drill it, as the long press does; a tap on nothing says so and keeps the aim', () => {
         const r = J(`(function(){ const o = {}, R = _fp.F.rubble.find(q => q.id === 'rubble_arena_south'); _fp.rubbleHits = {}; _fp.items = _fp.items.filter(i => !i.rock);
-            let fs = __fresh(['fire']); const t = fs[0]; player.x = player.visualX = R.work[0] + 1; player.y = player.visualY = R.work[1] - 2; t.x = R.work[0] + 2; t.y = R.work[1] - 2;
-            techChipTap(t); o.prompt = techAimPrompt(); const p = _fpP(R.at[0], R.at[1], 25); floatingTexts.length = 0; o.took = techAimTap(p[0], p[1]); o.aiming = techAimActive();
+            let fs = __fresh(['fire']); const t = fs[0]; player.x = player.visualX = R.work[0] + 1; player.y = player.visualY = R.work[1] - 1; t.x = R.work[0] + 2; t.y = R.work[1] - 2;
+            techChipTap(t); o.prompt = techAimPrompt(); _fpBase = facilityRoomHeight('arena', _fp.F) * FP_ELEV_PX; const p = _fpP(R.at[0], R.at[1], 25); floatingTexts.length = 0; o.took = techAimTap(p[0], p[1]); o.aiming = techAimActive();
             o.drill = t._drill ? t._drill.rubble : null; o.said = floatingTexts.map(q => q.text).join(' | ');
-            fs = __fresh(['fire']); const t2 = fs[0]; player.x = player.visualX = R.work[0] + 1; player.y = player.visualY = R.work[1] - 2; techChipTap(t2); floatingTexts.length = 0;
+            fs = __fresh(['fire']); const t2 = fs[0]; player.x = player.visualX = R.work[0] + 1; player.y = player.visualY = R.work[1] - 1; techChipTap(t2); floatingTexts.length = 0;
             techAimTap(canvas.width / 2 + 300, canvas.height / 2 - 200); o.nothing = [techAimActive(), floatingTexts.map(q => q.text).join(' | '), !!t2._drill]; techAimCancel(true);
             _fp.rubbleHits = {}; return o; })()`);
         ok(/THERMITE DRILL · THE DRILL IS FOR RUBBLE, NOT ENEMIES: TAP THE RUBBLE/.test(r.prompt), 'the prompt: ' + r.prompt);

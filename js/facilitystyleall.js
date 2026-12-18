@@ -22,7 +22,7 @@ const FP_ROOM_STYLE = {
     lounge:              { acc: FP_ACC.amber,  wain: "#a0606e", fa: "#efe3da", fb: "#d9c6b8" },   // THE LOUNGE (build 2026-11-13a, the old lab's room): warm, a rosy wainscot, amber light
     lab_passage:         { acc: FP_ACC.cyan,   wain: "#3d93a0", fa: "#cfdadd", fb: "#a9bcc2" },
     observation_deck:    { acc: FP_ACC.blue,   wain: "#4a7fb0", fa: "#dae5ef", fb: "#b8c9da" },
-    arena:               { acc: FP_ACC.amber,  wain: "#3a3532", fa: "#4a4540", fb: "#3f3a36", dark: true },
+    arena:               { acc: FP_ACC.amber,  wain: "#3d332a", fa: "#5c4a38", fb: "#4c3d2f", dark: true },   // (rock and dirt since 2026-12-13, the owner: "Rock and dirt": its floor and so its rock walls' strata in warm earth browns; they were grey-brown, wain #3a3532, fa #4a4540, fb #3f3a36. The browns are the agent's, provisional)
     catwalks:            { acc: FP_ACC.amber,  wain: "#6d8791", fa: "#9db1ba", fb: "#869ba5" },
     catwalk_spur:        { acc: FP_ACC.amber,  wain: "#6d8791", fa: "#9db1ba", fb: "#869ba5" },   // (the Catwalk Spur: the catwalks' steel)
     cold_storage:        { acc: "#9be8ff",     wain: "#5f93ad", fa: "#dcedf4", fb: "#c2dbe7", ice: true },
@@ -107,17 +107,16 @@ function _fpStylePropMore(it) {
         _fpStyleCyl(x, y, 0.4, 0, 8, A.tealDark, A.teal, A.tealLit, 3); const g = _fpStyleCyl(x, y, 0.34, 8, 70, _fpRgba(col, 0.55), "rgba(255,255,255,0.5)", _fpRgba(col, 0.35), 3.5);
         for (let i = 0; i < 2; i++) { const bt = P(x + (i ? 0.1 : -0.1), y + 0.05, 14 + ((f * 0.6 + seed * 7 + i * 25) % 40)); ctx.fillStyle = "rgba(255,255,255,0.8)"; ctx.beginPath(); ctx.arc(bt[0], bt[1], 2, 0, 6.2832); ctx.fill(); }
         _fpGlow(g.c1[0], g.c1[1] + 20, 26, col, 0.22);
-    } else if (k === "tank" || k === "liquid_reserve") {   // a big glass vessel: a lit liquid, a glowing surface, a bold outline round the whole body
-        const col = k === "tank" ? FP_ACC.mint : A.violet; _fpSPrism(it, 78, _fpRgba(col, 0.8), _fpShade(col, 0.7), _fpShade(col, 0.95), 4);
+    } else if (k === "tank") {   // a big glass vessel: a lit liquid, a glowing surface, a bold outline round the whole body (the lab's; the arena's liquid reserves went on 2026-12-13)
+        const col = FP_ACC.mint; _fpSPrism(it, 78, _fpRgba(col, 0.8), _fpShade(col, 0.7), _fpShade(col, 0.95), 4);
         const c = P(x, y, 78); ctx.fillStyle = "rgba(255,255,255," + (0.2 + 0.08 * Math.sin(f * 0.05 + x)) + ")"; ctx.beginPath(); ctx.ellipse(c[0], c[1], 18, 8, 0, 0, 6.2832); ctx.fill(); if (seed % 3 === 0) _fpGlow(c[0], c[1], 24, col, 0.22);
     } else if (k === "holding_tank") {   // THE EXPERIMENT LAB's giant holding tank (build 2026-11-13a), until its sprite has arrived: a tall glass vessel of glowing liquid on a steel plinth
         _fpSPrism(it, 12, A.cap, A.teal, A.tealLit, 3); _fpSBox(x - 0.42, y - 0.42, x + 0.42, y + 0.42, 12, 170, _fpRgba(FP_ACC.mint, 0.78), _fpShade(FP_ACC.mint, 0.7), _fpShade(FP_ACC.mint, 0.95), 3.5);
     } else if (k === "whiteboard_stand") {   // THE LOUNGE's whiteboard on its stand (build 2026-11-13a), until its sprite has arrived: a white board on two posts
         for (const a of [-0.42, 0.42]) { const p = P(x + a, y, 0), q = P(x + a, y, 76); ctx.strokeStyle = A.ink; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }
         _fpSBox(x - 0.4, y - 0.05, x + 0.4, y + 0.05, 30, 74, "#f4f8fb", "#dfe7ee", "#c9d4de", 3);
-    } else if (k === "semi_truck") {   // a pale truck: a blue-gray body with a cyan stripe; missiles on the cargo cells
-        _fpSPrism(it, 52, "#d2dde2", "#8fa3ad", "#aebdc5", 3.5); if (it.sy) _fpFaceY(it, 0, 1, 20, 26, A.cyan, null); if (it.sx) _fpFaceX(it, 0, 1, 20, 26, _fpShade(A.cyan, 0.7), null);
-        if (it.cargo && Math.round(x * 3 + y * 5) % 4 === 0) { const q = P(x, y, 58); _fpBlob(q[0], q[1], 14, 6, A.cap, 2.5); ctx.fillStyle = A.amber; ctx.beginPath(); ctx.moveTo(q[0] + 14, q[1]); ctx.lineTo(q[0] + 24, q[1] + 2); ctx.lineTo(q[0] + 14, q[1] + 4); ctx.closePath(); ctx.fill(); ctx.strokeStyle = A.ink; ctx.lineWidth = 2; ctx.stroke(); }
+    } else if (k === "boulder") {   // THE ARENA'S BOULDERS round its bowl (2026-12-13; the 3D view draws them, design/props/models/_arena.js): in 2D, the fallback, a block of the cave's brown rock
+        _fpSPrism(it, 24, "#9a8162", "#5e4c3a", "#7a644c", 3);
     } else if (k === "pingpong") {   // a teal table with a white centre line, a net
         _fpSPrism(it, 26, A.tealLit, A.tealDark, A.teal, 3.5); if (it.sx) { const a = P(x, y - 0.5, 26), b = P(x, y + 0.5, 26); ctx.strokeStyle = A.cap; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
         const p = P(x + 0.5, y, 26), q = P(x + 0.5, y, 38); ctx.strokeStyle = A.ink; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
