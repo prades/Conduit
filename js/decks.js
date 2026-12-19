@@ -13,6 +13,46 @@
 //   THE SCREEN      the DECKS menu of the CARDS screen (js/cardsui.js _cdDecksBox): the decks, the one in use, a builder with + and − for each card owned.
 const DECKS = { most: 5, size: 30, least: 8 };   // decks a run may hold; the cards a deck may hold; the fewest a battle needs to be dealt from it (fewer: the builder says so; the battle still deals what there is)
 const TACTIC_START = { heavy_blow: 1, guard_break: 1, quick_step: 1, tag_team: 1, elem_surge: 1, focus: 1, overcharge: 1, perfect_block: 1, counter: 1, cover: 1, rally: 1, res_warp_field: 1 };   // (RESONANCE, the owner, 2026-12-07: "Starter deck + packs": one in the starting deck, WARP FIELD the agent's pick, provisional, as it helps any squad: js/cardbattle.js RESONANCE)
+// THE THREE STARTER DECKS (the owner, 2026-12-19, docs/TACTIC-VETTING.md "The three starter decks", "The draw rule, the five reworks and the decks' energy": "Pick 1 of 3 starters"; "A way of
+// playing": "Rush / Guard / Control"; "After the tutorial's eggs"; "4 cards × 3 copies"; "One that fits each deck"; "12 energy (about half)", "Mostly neutral + the deck's own"; the two not picked
+// "Buy them whole"; a save that has the old starter "Nothing changes for them"). Each is 25 cards: four tactic cards ×3, its RESONANCE card, and 12 energy: 9 NEUTRAL and 3 of its RESONANCE
+// card's element (THE AGENT'S SPLIT, PROVISIONAL). A new game owns NO tactic card until one is picked (the Circuit's tutorial offers the three once its eggs are given, js/circuittutorial.js beat
+// "deck"; where no pick will come, a game begun with &tutorial=skip or off the hexagon floor, RUSH is given at the first need: THE AGENT'S, PROVISIONAL). Picked or bought, a starter's cards are
+// added to what you own (its 3 element energy cards too; its NEUTRAL ones are the ten every game has: no shop sells one) and its deck is built, named after it. THE OLD STARTER (TACTIC_START,
+// below: one each of twelve cards) is what a game saved before this has, kept as it was (`deckStarter` "old": no pick offered); TACTIC_START also still names the class cards (tacticClassCard).
+// The names on screen, the one line each and the price (three packs') are THE AGENT'S, PROVISIONAL (docs/OPEN-QUESTIONS.md).
+const STARTERS = {
+    rush:    { name: "RUSH", line: "Hit first, hit twice.", cards: ["heavy_blow", "guard_break", "quick_step", "tag_team"], res: "res_warp_field", el: "flux", col: "#ff7a3a" },
+    guard:   { name: "GUARD", line: "Block, then punish.", cards: ["perfect_block", "counter", "brace", "backlash"], res: "res_frosted_ground", el: "ice", col: "#7fd8ff" },
+    control: { name: "CONTROL", line: "Move them where you want.", cards: ["undertow", "swap", "void_pull", "quake"], res: "res_riptide_current", el: "water", col: "#5fb4ff" },
+};
+const STARTER = { copies: 3, neutral: 9, own: 3, price: 300, byDefault: "rush" };   // (each tactic card's copies; its NEUTRAL and its own element's energy; a whole starter at the Card Shop, in shards; the one given where no pick comes)
+let deckStarter = null;     // the run's: the starter picked ("rush", "guard", "control"), "old" (a game with the old starter), or null (none yet: the pick is owed)
+let deckStartersHad = [];   // the run's: every starter picked or bought
+function starterIds() { return Object.keys(STARTERS); }
+function starterDef(id) { return Object.prototype.hasOwnProperty.call(STARTERS, id) ? STARTERS[id] : null; }
+function starterPicked() { return deckStarter; }
+function starterPending() { return deckStarter === null; }
+function starterHas(id) { return deckStartersHad.indexOf(id) >= 0; }
+function starterCards(id) {   // its 25 cards as deck keys -> how many
+    const S = starterDef(id), out = {}; if (!S) return out;
+    for (const c of S.cards) out[deckKeyTactic(c)] = STARTER.copies; out[deckKeyTactic(S.res)] = 1; out[deckKeyEnergy("none")] = STARTER.neutral; out[deckKeyEnergy(S.el)] = STARTER.own; return out;
+}
+function starterCardNames(id) { const S = starterDef(id); return S ? S.cards.map(c => tacticDef(c) ? tacticDef(c).name : c.toUpperCase()) : []; }
+function starterWords(id) { const S = starterDef(id); if (!S) return ""; const r = tacticDef(S.res), lab = typeof energyLabel === "function" ? energyLabel(S.el) : S.el.toUpperCase(); return starterCardNames(id).join(" \u00b7 ") + " \u00b7 " + (r ? r.name : "") + " \u00b7 12 ENERGY (" + STARTER.neutral + " NEUTRAL, " + STARTER.own + " " + lab + ")"; }
+// a starter given (picked, bought or by default): its tactic cards and its own element's energy added, its deck built (in place of a first deck that holds no tactic card: the tutorial's) and put in use
+function starterGive(id, bought) {
+    const S = starterDef(id); if (!S) return false;
+    for (const c of S.cards) tacticAdd(c, STARTER.copies); tacticAdd(S.res, 1); if (typeof energyAdd === "function") energyAdd(S.el, STARTER.own);
+    if (deckStartersHad.indexOf(id) < 0) deckStartersHad.push(id); if (!bought || deckStarter === null) deckStarter = id;   /* (bought: the starter you had stays the one you picked, or "old") */
+    const bare = decks.findIndex(d => deckCount(d, "tactic") === 0); let i = bare >= 0 ? bare : deckNew(S.name);   // (no room for one more deck: its cards are yours all the same, to build with)
+    if (i >= 0) { const d = decks[i]; d.name = S.name; d.cards = {}; const want = starterCards(id); for (const key in want) for (let n = 0; n < want[key]; n++) deckAdd(i, key); if (!bought || decks.length === 1) deckInUse = i; }
+    return true;
+}
+function starterPickComing() { return typeof circuitTutorialDeckComing === "function" && circuitTutorialDeckComing(); }   // (the Circuit's tutorial is still to offer the three)
+// THE CARD SHOP'S (js/cardsui.js): a whole starter you have not, for STARTER.price shards
+function starterBuyWhyNot(id) { if (!starterDef(id)) return "NO SUCH DECK"; if (starterHas(id)) return "YOU HAVE IT"; if (starterPending() && starterPickComing()) return "AFTER YOU PICK YOUR FIRST"; const have = typeof shardCount === "number" ? shardCount : 0; return have < STARTER.price ? "NEED \u25c6" + (STARTER.price - have) + " MORE" : null; }
+function starterBuy(id) { if (starterBuyWhyNot(id)) return false; shardCount -= STARTER.price; return starterGive(id, true); }
 const TACTIC_COSTS = { guard_break: 1, quick_step: 1, heavy_blow: 2, tag_team: 2, focus: 0, elem_surge: 2, overcharge: 3, cover: 1, perfect_block: 1, counter: 2, rally: 2, block: 0, shuffle: 0 };   // (the LISTED costs: a card's rarity is by these; a class card's cost on a follower is tacticCostFor)
 // THE CARDS CUT (the owner, 2026-12-06, docs/TACTIC-VETTING.md: REDRAW, DRENCH and BACKWASH "Cut"), each with the rarity it had: a save that still holds one has it taken out and paid back in shards at its
 // sale value, once (deckSaveApply reads them, deckCutRefund pays after the save's shards are back: js/facilitysave.js); the shop prices them by this rarity (js/cards.js shopBaseValue) for that alone
@@ -171,20 +211,28 @@ function deckAuto(name) {
     for (let round = 0, more = true; more && deckCount(d, "energy") < half && deckCount(d) < DECKS.size; round++) { more = false; for (const el of els) if (deckHas(d, deckKeyEnergy(el)) < energyCount(el) && deckCount(d, "energy") < half && deckCount(d) < DECKS.size) { deckAdd(i, deckKeyEnergy(el)); more = true; } }
     return i;
 }
-function deckEnsure() { if (!decks.length) deckAuto("DECK 1"); return decks.length > 0; }
+function deckEnsure() {
+    if (starterPending() && !starterPickComing() && !decks.some(d => deckCount(d, "tactic") > 0)) starterGive(STARTER.byDefault);   // (no pick will come: the default starter, at the first need of a deck)
+    if (!decks.length) deckAuto("DECK 1");   // (before the pick: the cards the game began with, its NEUTRAL energy: the tutorial's deck)
+    return decks.length > 0;
+}
 // what a battle is dealt from the deck in use: its cards as a list of energy elements and a list of tactic ids, each key no more than the run owns (js/cardbattle.js shuffles them into its two pools)
 function deckBattleCards(d) {
     d = d || deckActive(); const out = { energy: [], tactics: [], deck: d ? d.name : "" }; if (!d || !d.cards) return out;
     for (const key in d.cards) { const n = Math.min(deckHas(d, key), deckKeyOwned(key)), id = deckKeyId(key), k = deckKeyKind(key); for (let j = 0; j < n; j++) (k === "energy" ? out.energy : out.tactics).push(id); }
     return out;
 }
-function deckSig() { return decks.map((d, i) => (i === deckInUseIndex() ? "*" : "") + d.name + ":" + Object.keys(d.cards).map(k => k + "=" + d.cards[k]).join(",")).join("|") + "|" + tacticIds().map(id => tacticOwned(id)).join(); }   // (what the screen must redraw for)
+function deckSig() { return decks.map((d, i) => (i === deckInUseIndex() ? "*" : "") + d.name + ":" + Object.keys(d.cards).map(k => k + "=" + d.cards[k]).join(",")).join("|") + "|" + tacticIds().map(id => tacticOwned(id)).join() + "|" + deckStarter + ":" + deckStartersHad.join(); }   // (what the screen must redraw for)
 // NEW GAME (js/cards.js equipReset): the starting tactic cards, no deck yet (the first is built at the first need)
-function deckReset(boot) { tacticStock = Object.assign({}, TACTIC_START); deckCutOwed = null; decks = []; deckInUse = 0; if (!boot && typeof cubeLoadoutReset === "function") cubeLoadoutReset(); if (!boot && typeof formationReset === "function") formationReset(); }   // (and the cube's four options chosen, js/cubeoptions.js: the run's too)
+function deckReset(boot) { tacticStock = {}; deckStarter = null; deckStartersHad = []; deckCutOwed = null; decks = []; deckInUse = 0; if (!boot && typeof cubeLoadoutReset === "function") cubeLoadoutReset(); if (!boot && typeof formationReset === "function") formationReset(); }   // (and the cube's four options chosen, js/cubeoptions.js: the run's too)
 deckReset(true);   // (at load: js/cubeoptions.js is not there yet, and its table starts empty)
-function deckSaveCollect() { return { v: 1, tactics: Object.assign({}, tacticStock), decks: decks.map(d => ({ name: String(d.name || ""), cards: Object.assign({}, d.cards) })), use: deckInUseIndex(), options: typeof cubeLoadoutSave === "function" ? cubeLoadoutSave() : undefined, formations: typeof formationSave === "function" ? formationSave() : undefined }; }   // (options: the cube's four chosen for each class, js/cubeoptions.js; a record without them: the four of the lowest levels)
+function deckSaveCollect() { return { v: 1, tactics: Object.assign({}, tacticStock), decks: decks.map(d => ({ name: String(d.name || ""), cards: Object.assign({}, d.cards) })), use: deckInUseIndex(), starter: deckStarter, starters: deckStartersHad.slice(), options: typeof cubeLoadoutSave === "function" ? cubeLoadoutSave() : undefined, formations: typeof formationSave === "function" ? formationSave() : undefined }; }   // (options: the cube's four chosen for each class, js/cubeoptions.js; a record without them: the four of the lowest levels)
 function deckSaveApply(o) {   // a run saved before the decks (the owner, §6.4.49): the starting tactic cards, and a first deck made at the first need; anything odd in a record is read past
-    deckReset(); if (!o || typeof o !== "object" || o.v !== 1) return;
+    deckReset(); if (!o || typeof o !== "object" || o.v !== 1) { tacticStock = Object.assign({}, TACTIC_START); deckStarter = "old"; return; }   // (a game saved before the decks: the old starter's twelve, as it always got)
+    deckStarter = o.starter === null && o.starters !== undefined ? null : starterDef(o.starter) ? o.starter : "old";   // (a record with no starter named: a game that has the old starter, "Nothing changes for them"; null, written by this build: its pick still owed)
+    if (deckStarter === "old") tacticStock = Object.assign({}, TACTIC_START);   // (the old starter's twelve under what the record names: a card that joined it after the game was saved is given, as it always was)
+    if (Array.isArray(o.starters)) for (const id of o.starters) if (starterDef(id) && deckStartersHad.indexOf(id) < 0) deckStartersHad.push(id);
+    if (starterDef(deckStarter) && deckStartersHad.indexOf(deckStarter) < 0) deckStartersHad.push(deckStarter);
     if (o.tactics && typeof o.tactics === "object") for (const id in o.tactics) { const n = o.tactics[id]; if (!Number.isFinite(n)) continue;
         if (tacticIs(id)) tacticStock[id] = Math.min(999, Math.max(0, Math.floor(n)));
         else if (Object.prototype.hasOwnProperty.call(TACTIC_CUT, id) && n >= 1) { if (!deckCutOwed) deckCutOwed = {}; deckCutOwed[id] = Math.min(999, Math.floor(n)); } }   // (A CUT CARD owned: paid back by deckCutRefund; its places in a deck are read past below, as any card no longer in the game: they were these same copies)
@@ -209,7 +257,7 @@ function deckCutRefund() {
 DECKS.keepKey = "conduit_fp_keep";
 let _deckKeepLast = null;
 function cardsKeepOn() { return decksInGame() && !(typeof equipDev !== "undefined" && equipDev === "all"); }
-function cardsKeepCollect() { return { v: 1, tactics: Object.assign({}, tacticStock), decks: decks.map(d => ({ name: String(d.name || ""), cards: Object.assign({}, d.cards) })), use: deckInUseIndex(), energy: typeof energySaveCollect === "function" ? energySaveCollect() : {} }; }
+function cardsKeepCollect() { return { v: 1, tactics: Object.assign({}, tacticStock), decks: decks.map(d => ({ name: String(d.name || ""), cards: Object.assign({}, d.cards) })), use: deckInUseIndex(), starter: deckStarter, starters: deckStartersHad.slice(), energy: typeof energySaveCollect === "function" ? energySaveCollect() : {} }; }
 function cardsKeepWrite() {
     if (!cardsKeepOn()) return false;
     try { const t = JSON.stringify(cardsKeepCollect()); if (t !== _deckKeepLast) { localStorage.setItem(DECKS.keepKey, t); _deckKeepLast = t; } return true; } catch (e) { return false; }
@@ -218,7 +266,7 @@ function cardsKeepApply() {   // a fresh game in the new game: the cards and dec
     if (!cardsKeepOn()) return false;
     let o = null; try { o = JSON.parse(localStorage.getItem(DECKS.keepKey) || "null"); } catch (e) { o = null; }
     if (!o || typeof o !== "object" || o.v !== 1) return false;
-    deckSaveApply({ v: 1, tactics: o.tactics, decks: o.decks, use: o.use });
+    deckSaveApply({ v: 1, tactics: o.tactics, decks: o.decks, use: o.use, starter: o.starter, starters: o.starters });
     if (typeof energySaveApply === "function") energySaveApply(o.energy);
     return true;
 }

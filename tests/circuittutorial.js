@@ -210,11 +210,25 @@ function toPick(G, rnd) {
     const ev = G.J(`(function(){ const f = circuitTutorialPicked(), sums = () => energyHeldElements().map(e => e + energyCount(e)).join(), s0 = sums(), choose = circuitTutorialChoose(), el = circuitTutorialGift(f).find(e => e !== 'fire' && e !== 'ice') || circuitTutorialGift(f)[0], want = evolutionForElement(f, el).id;
         const done = circuitTutorialGiftEvolve(f, el), s1 = sums(); __tick(1); return { choose, done, want, form: f.evolved, el: f.element === el, s0, s1, again: circuitTutorialGiftEvolve(f, el), beat: circuitTutorialBeat(), on: circuitTutorialOn(), lines: __ctLines(), hint: circuitTutorialHint(), obj: (objectiveCurrent() || {}).key || '',
             save: JSON.parse(localStorage.getItem('${SAVE}')).ctut, feed: dialogueLines().some(l => /^ctut:feed/.test(l.key || '')) }; })()`);
+    // THE STARTER DECK'S PICK (2026-12-19; the owner: "Pick 1 of 3 starters", "After the tutorial's eggs"; js/decks.js STARTERS): the beat after the evolve, the last before you are let loose
+    const storeDeck = { [SAVE]: G.store.getItem(SAVE) };
+    const dk = G.J(`(function(){ const B = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:deck'), o = { ask: CIRCUIT_TUTORIAL.deck.ask, said: CIRCUIT_TUTORIAL.deck.done, box: B ? B.choices.map(c => c.label + '|' + c.sub).join(' / ') : null, hold: B && B.hold, obj: __ob(), pend: starterPending(), own0: tacticIds().filter(id => tacticOwned(id) > 0).length, deck0: deckActive() ? deckCount(deckActive(), 'tactic') + ':' + deckCount(deckActive(), 'energy') : 'none', shop0: starterBuyWhyNot('guard') };
+        o.bad = circuitTutorialDeck('nothing'); const ice0 = energyCount('ice'); dialogueClear(); o.pick = B ? B.choices[1].fn() : null; __tick(1); const d = deckActive();
+        o.got = [starterPicked(), d.name, deckCount(d), deckCount(d, 'energy'), deckHas(d, 'energy:none'), deckHas(d, 'energy:ice'), energyCount('ice') - ice0, STARTERS.guard.cards.map(c => tacticOwned(c) + '/' + deckHas(d, 'tactic:' + c)).join(), tacticOwned('res_frosted_ground'), tacticOwned('heavy_blow'), deckList().length].join(':');
+        o.after = [circuitTutorialBeat(), circuitTutorialOn(), circuitTutorialHint(), dialogueLines().some(l => l.key === 'ctut:deck'), (objectiveCurrent() || {}).key || '', circuitTutorialDeck('rush')].join(); o.lines = __ctLines(); o.save = JSON.parse(localStorage.getItem('${SAVE}')); o.buy = [starterBuyWhyNot('guard'), /^NEED/.test(starterBuyWhyNot('rush') || '') || starterBuyWhyNot('rush') === null].join(); return o; })()`);
+    check('THE STARTER DECK\'S PICK (2026-12-19): after the evolve the Crystal asks, a box with the three (RUSH, GUARD, CONTROL), each its line and its four cards, waiting; till then your deck is the ten NEUTRAL energy cards (a Carrier's prize cards are yours, in no deck); the one tapped is given (its 12 tactic cards, its RESONANCE card, 3 energy of its element), its deck of 25 built and in use; then the end, the save says so and which; the other two are the Card Shop\'s', () => {
+        same(dk.box, 'RUSH|\u25c6 HIT FIRST, HIT TWICE \u00b7 HEAVY BLOW \u00b7 GUARD BREAK \u00b7 QUICK STEP \u00b7 TAG TEAM / GUARD|\u25c6 BLOCK, THEN PUNISH \u00b7 PERFECT BLOCK \u00b7 COUNTER \u00b7 BRACE \u00b7 BACKLASH / CONTROL|\u25c6 MOVE THEM WHERE YOU WANT \u00b7 UNDERTOW \u00b7 SWAP \u00b7 VOID PULL \u00b7 QUAKE', 'the box (the words the agent\'s, provisional)'); same(dk.hold, true, 'it waits');
+        same(dk.obj, 'ct:deck / PICK YOUR STARTER DECK: RUSH, GUARD OR CONTROL. / THE OTHER TWO ARE ON SALE AT THE CARD SHOP.', 'the quest box');
+        same(JSON.stringify([dk.pend, dk.deck0, dk.shop0, dk.bad]), '[true,"0:10","AFTER YOU PICK YOUR FIRST",false]', 'before: the pick owed, the deck ten energy cards and no tactic card (the Carriers\' prize cards, ' + dk.own0 + ' kinds, are owned and in no deck), none sold yet, a deck that is not one refused');
+        same(dk.pick, true, 'GUARD tapped'); same(dk.got, 'guard:GUARD:25:12:9:3:3:3/3,3/3,3/3,3/3:1:0:1', 'GUARD is yours: its deck of 25 in use (12 energy: 9 NEUTRAL, 3 ICE given with it), each of its four cards ×3 owned and in it, FROSTED GROUND, none of RUSH\'s, one deck');
+        same(dk.after, 'done,false,,false,,false', 'the end: no beat running, no hint, no box, no quest, a second pick refused'); ok(dk.lines.some(l => l === 'crystal:' + dk.said), 'the Crystal\'s line: ' + dk.lines.join(' | '));
+        same(JSON.stringify([dk.save.ctut.beat, dk.save.decks.starter, dk.save.decks.starters]), '["done","guard",["guard"]]', 'the save: the end, the starter picked'); same(dk.buy, 'YOU HAVE IT,true', 'at the Card Shop: GUARD is yours, RUSH is for sale');
+    });
     const storeDone = { [SAVE]: G.store.getItem(SAVE) };
-    check('one chosen: it evolves into that element\'s form for its class, the Crystal\'s card given and spent, the others never given (your stock as it was); "Better. Now you look like a contestant." (approved); the part built ends: no beat running, no hint, the save says done', () => {
+    check('one chosen: it evolves into that element\'s form for its class, the Crystal\'s card given and spent, the others never given (your stock as it was); "Better. Now you look like a contestant." (approved); then the starter deck\'s pick (2026-12-19), the last beat before the end', () => {
         same(JSON.stringify([ev.choose, ev.done, ev.form === ev.want, ev.el, ev.s1 === ev.s0, ev.again]), '[true,true,true,true,true,false]', 'the choice showing, evolved, its form, its element, the stock, a second');
-        same(ev.lines.join(' | '), 'crystal:' + L.better, 'the line'); same(L.better, 'Better. Now you look like a contestant.', 'the approved line');
-        same(JSON.stringify([ev.beat, ev.on, ev.hint, ev.feed]), '["done",false,"",false]', 'the beat, running, the hint, the box'); ok(!/^ct:/.test(ev.obj), 'the quest box: ' + ev.obj); same(ev.save && ev.save.beat, 'done', 'the save');
+        same(ev.lines.join(' | '), 'crystal:' + L.better + ' | crystal:' + dk.ask, 'the line, then the starter deck\'s pick asked (2026-12-19)'); same(L.better, 'Better. Now you look like a contestant.', 'the approved line');
+        same(JSON.stringify([ev.beat, ev.on, ev.hint, ev.feed]), '["deck",true,"",false]', 'the beat (the starter deck\'s pick, the last before the end: 2026-12-19), running, the hint, the box'); same(ev.obj, 'ct:deck', 'the quest box'); same(ev.save && ev.save.beat, 'deck', 'the save');
     });
 
     group('THE GAME WITHOUT EVOLVING BY SACRIFICE (not the players\' game)');
@@ -224,7 +238,7 @@ function toPick(G, rnd) {
         const r = N.J(`(function(){ const f = circuitTutorialPicked(), a = { pk: __pk, sac: energySacrificeOn(), lv: f.level, ev: f.evolved || null, beat: circuitTutorialBeat() }; dialogueClear(); __at(circuitTutorialSpots().stage); _ctGo('choose'); __tick(1);
             a.choose = circuitTutorialChoose(); const F = _dlgCur && _dlgCur.key === 'ctut:feed:forms' ? _dlgCur : null; a.n = F ? F.choices.length : 0; a.want = circuitTutorialGift(f).length; a.tap = F ? F.choices[0].fn() : null; __tick(1); a.form = !!f.evolved; a.after = circuitTutorialBeat(); return a; })()`);
         ok(r.pk && r.pk.d <= 1.8 && r.pk.stand, 'the landing: ' + JSON.stringify(r.pk));
-        same(JSON.stringify([r.sac, r.lv, r.ev, r.beat]), '[false,8,null,"carrier"]', 'sacrifice, level, form, beat'); same(JSON.stringify([r.choose, r.n === r.want && r.n > 1, r.tap, r.form, r.after]), '[true,true,true,true,"done"]', 'the box\'s buttons, a tap, evolved, the end');
+        same(JSON.stringify([r.sac, r.lv, r.ev, r.beat]), '[false,8,null,"carrier"]', 'sacrifice, level, form, beat'); same(JSON.stringify([r.choose, r.n === r.want && r.n > 1, r.tap, r.form, r.after]), '[true,true,true,true,"deck"]', 'the box\'s buttons, a tap, evolved, on to the starter deck\'s pick (2026-12-19; it was the end)');
     });
 
     group('HOLD UNTIL THE BEAT (the owner, 2026-12-12: "Hold until the beat"): NO EVOLVING BEFORE THE CRYSTAL\'S EVOLVE BEAT, BY ANY CARD OR WAY');
@@ -247,7 +261,7 @@ function toPick(G, rnd) {
     check('RELEASED AT THE BEAT: at the Crystal\'s evolve beat a card of your own evolves it as before (the Crystal\'s box goes, "Better..."); and in a game past the tutorial nothing is held', () => {
         const r = P.J(`(function(){ const f = circuitTutorialPicked(); dialogueClear(); _ctGo('choose'); const why = energyEvolveWhyNot(f, 'fire'), hold = circuitTutorialEvolveHold(f), ev = energyEvolve(f, 'fire'); __tick(1);
             return { why, hold, ev, beat: circuitTutorialBeat(), lines: __ctLines(), after: circuitTutorialEvolveHold(followers[0]) }; })()`);
-        same(JSON.stringify([r.why, r.hold, r.ev, r.beat, r.after]), '[null,null,true,"done",null]', 'at the beat: no reason, evolved, the end, nothing held after');
+        same(JSON.stringify([r.why, r.hold, r.ev, r.beat, r.after]), '[null,null,true,"deck",null]', 'at the beat: no reason, evolved, on to the starter deck\'s pick (2026-12-19; it was the end), nothing held after');
         ok(r.lines.some(l => /Better\. Now you look like a contestant\./.test(l)), 'the lines: ' + r.lines.join(' | '));
     });
 
@@ -342,6 +356,15 @@ function toPick(G, rnd) {
         const c = LD.choose.J(`(function(){ __at(circuitTutorialSpots().stage); __tick(1); const F = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:feed'); return F ? F.pages.join(' ') + '|' + F.choices[0].label : null; })()`);
         same(g, 'BRAWLER,MAGE,TECHNICIAN', 'the egg'); same(c, 'Feed it this.|CHOOSE ITS EVOLUTION', 'the evolve');
         same([LD.carrier.J('circuitTutorialHint()'), LD.next.J('circuitTutorialHint()'), LD.done.J('circuitTutorialHint()')].join(' / '), 'CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM / CHALLENGE THE ICE CARRIER IN THE EXPERIMENT LAB / ', 'the hints');
+    });
+    // A GAME THAT HAS THE OLD STARTER ALREADY (the owner, 2026-12-19: "Nothing changes for them"): saved at the evolve by a build before the three starters (its decks' record names no starter), it is offered no pick
+    const oldChoose = JSON.parse(storeChoose[SAVE]); oldChoose.decks = { v: 1, tactics: Object.assign({}, G.J('TACTIC_START')), decks: [], use: 0 };
+    const LK = await boot('?hexfloor&engine=3d&battles=cards&instinct', storeDeck), LC = await boot('?hexfloor&engine=3d&battles=cards&instinct', { [SAVE]: JSON.stringify(oldChoose) });
+    check('a game saved at the starter deck\'s pick comes back at it, its box up again, the pick still owed; a game saved before the three starters (it has the old one) is offered none: evolved, it ends, its twelve cards as they were', () => {
+        const k = LK.J(`(function(){ __tick(2); const B = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:deck'); return [circuitTutorialBeat(), starterPending(), B ? B.choices.length : 0, followers.length].join(); })()`);
+        const c = LC.J(`(function(){ const f = circuitTutorialPicked(), b0 = circuitTutorialBeat(), p0 = starterPicked(); __at(circuitTutorialSpots().stage); __tick(1); circuitTutorialChoose(); const el = circuitTutorialGift(f)[0]; circuitTutorialGiftEvolve(f, el); __tick(2);
+            return [b0, p0, !!f.evolved, circuitTutorialBeat(), dialogueLines().some(l => l.key === 'ctut:deck'), Object.keys(TACTIC_START).every(id => tacticOwned(id) === 1), tacticIds().filter(id => tacticOwned(id) > 0).length, starterBuyWhyNot('rush') === null || /^NEED/.test(starterBuyWhyNot('rush'))].join(); })()`);
+        same(k, 'deck,true,3,3', 'saved at the pick: back at it, owed, the three in its box'); same(c, 'choose,old,true,done,false,true,12,true', 'the old starter: no pick, the end, its twelve cards kept; the three are the Card Shop\'s to buy');
     });
     const oldEvolve = JSON.parse(storeCarrier[SAVE]); oldEvolve.ctut = { beat: 'evolve', el: 'fire', uid: oldEvolve.ctut.uid };
     const oldWon = JSON.parse(storeCarrier[SAVE]); oldWon.ctut = { beat: 'won', el: null, uid: oldWon.ctut.uid };
