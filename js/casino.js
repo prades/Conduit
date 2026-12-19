@@ -10,7 +10,7 @@
 let casinoCredits = 0;   // (set by facilityResetState: js/facilityplay.js; put back by the save: js/facilitysave.js `credits`)
 const BJ = { bets: [10, 25, 50, 100], dealerStands: 17, target: 21, high: 11, natural: 1.5, oneSuit: 2 };
 const BJ_MOODS = { happy: "😀", angry: "😡", money: "🤑", laughing: "😂" };   // JACKPOT's four moods (FACILITY-CIRCUIT.md §0)
-let bjOpen = false, _bj = null;
+let bjOpen = false, _bj = null, _bjShelf = false, _bjShelfSay = "";
 
 // ── the rules (no page: the tests run them) ──
 function bjSuits() { return (typeof elementsFound === "function" ? elementsFound() : ["fire", "electric", "ice", "flux", "core", "toxic"]); }
@@ -86,6 +86,17 @@ function rlSpin(el, bet, rnd) {
     return { ok: true, land, win, credits };
 }
 
+// ── THE BANNED SHELF (the owner, 2026-12-19: "Pick any, fixed price", "~100 credits", "As many as you buy", "100 like the rest"): JACKPOT's counter sells every banned card (js/decks.js
+// tacticBanned: the casino's four; the card market's own bans when they are built) for credits, one at a time, as many as you can pay for; each goes into your collection to put in a deck
+const CASINO_SHELF = { price: 100 };
+function casinoShelf() { return typeof tacticIds === "function" && typeof tacticBanned === "function" ? tacticIds().filter(tacticBanned) : []; }
+function casinoBuy(id) {
+    if (casinoShelf().indexOf(id) < 0) return { ok: false, why: "NOT ON THE SHELF" };
+    if (casinoCredits < CASINO_SHELF.price) return { ok: false, why: "NEED " + CASINO_SHELF.price + " CREDITS" };
+    if (typeof tacticAdd !== "function" || !tacticAdd(id, 1)) return { ok: false, why: "NOT ON THE SHELF" };
+    casinoCredits -= CASINO_SHELF.price; return { ok: true };
+}
+
 // ── the station: JACKPOT's counter ──
 if (typeof STATION_KINDS !== "undefined") STATION_KINDS.blackjack = { name: "JACKPOT'S TABLE", verb: "PLAY BLACKJACK", classes: null,
     use: () => bjOpenTable() ? { ok: true, msg: "", quiet: true } : { ok: false, why: "THE TABLE IS SHUT" } };
@@ -98,7 +109,7 @@ function bjOpenTable() {
     if (typeof document === "undefined" || !document.body) return false;
     let root = document.getElementById("bjRoot");
     if (!root) { _bjStyle(); root = document.createElement("div"); root.id = "bjRoot"; document.body.appendChild(root); }
-    rlOpen = false; clearTimeout(_rlTimer); _bj = null; bjOpen = true; root.classList.add("open"); bjRender(); return true;
+    rlOpen = false; clearTimeout(_rlTimer); _bj = null; _bjShelf = false; _bjShelfSay = ""; bjOpen = true; root.classList.add("open"); bjRender(); return true;
 }
 function bjClose() {
     if (_bj && !_bj.over) { bjStand(); }   // (walking away mid-hand stands: the hand is played out, nothing lost by the closing)
@@ -121,8 +132,10 @@ function bjRender() {
     const reel = _bjEl("div", "bj-reel", BJ_MOODS[_bj ? _bj.mood : "happy"]); reel.title = "JACKPOT'S REEL"; head.appendChild(reel);
     const tb = _bjEl("div", "bj-titlebox"); tb.appendChild(_bjEl("div", "bj-title", "JACKPOT'S BLACKJACK")); tb.appendChild(_bjEl("div", "bj-sub", "CLOSEST TO 21 WITHOUT GOING OVER · HE HITS TO 17 · ONE SUIT PAYS DOUBLE")); head.appendChild(tb);
     const purse = _bjEl("div", "bj-purse"); purse.appendChild(_bjEl("div", "", "◆ " + (typeof shardCount === "number" ? shardCount : 0))); purse.appendChild(_bjEl("div", "bj-cr", "CREDITS " + casinoCredits)); head.appendChild(purse);
+    if (!_bj || _bj.over) head.appendChild(_bjBtn(_bjShelf ? "THE TABLE" : "BANNED SHELF", () => { _bjShelf = !_bjShelf; _bjShelfSay = ""; }));
     head.appendChild(_bjBtn("LEAVE", bjClose));
     root.appendChild(head);
+    if (_bjShelf) { root.appendChild(_bjShelfBody()); return; }
     const felt = _bjEl("div", "bj-felt");
     if (_bj) {
         const row = (label, hand, hide) => { const r = _bjEl("div", "bj-row"); r.appendChild(_bjEl("div", "bj-lab", label + (hide ? "" : " · " + bjValue(hand)))); const cs = _bjEl("div", "bj-cards"); hand.forEach((c, i) => cs.appendChild(_bjCard(c, hide && i === 1))); r.appendChild(cs); return r; };
@@ -140,6 +153,23 @@ function bjRender() {
         felt.appendChild(bets);
     }
     root.appendChild(felt);
+}
+function _bjPlain(s) { return String(s || "").replace(/<<|>>|\{\{|\}\}|\[\[|\]\]/g, "").replace(/<[^>]*>/g, ""); }
+function _bjShelfBody() {
+    const box = _bjEl("div", "bj-shelf");
+    box.appendChild(_bjEl("div", "bj-note big", "BANNED CARDS · " + CASINO_SHELF.price + " CREDITS EACH · PLAYED ONLY IN THE UNDERGROUND"));
+    if (_bjShelfSay) box.appendChild(_bjEl("div", "bj-note", _bjShelfSay));
+    const row = _bjEl("div", "bj-shelfrow");
+    for (const id of casinoShelf()) {
+        const d = tacticDef(id), c = _bjEl("div", "bj-sc"), cost = typeof tacticCost === "function" ? tacticCost(id) : d.cost || 0;
+        c.appendChild(_bjEl("div", "bj-sct", d.team ? "TEAM · BANNED" : "TACTIC · BANNED"));
+        c.appendChild(_bjEl("div", "bj-scn", d.name));
+        c.appendChild(_bjEl("div", "bj-scf", _bjPlain(d.face)));
+        c.appendChild(_bjEl("div", "bj-scc", (d.team ? cost + " ENERGY FROM YOUR HAND" : cost + " ENERGY") + " · YOU OWN " + (typeof tacticOwned === "function" ? tacticOwned(id) : 0)));
+        c.appendChild(_bjBtn("BUY · " + CASINO_SHELF.price, () => { const r = casinoBuy(id); _bjShelfSay = r.ok ? d.name + " IS YOURS · PUT IT IN A DECK" : r.why; }, casinoCredits < CASINO_SHELF.price));
+        row.appendChild(c);
+    }
+    box.appendChild(row); return box;
 }
 function _bjStyle() {
     if (document.getElementById("bjStyle")) return;
@@ -170,6 +200,12 @@ function _bjStyle() {
 #bjRoot .rl-lab { position: absolute; left: 50%; top: 50%; width: 80px; margin-left: -40px; margin-top: -7px; text-align: center; font: 900 12px var(--neo-font, sans-serif); color: #05070f; text-shadow: 0 0 3px rgba(255,255,255,0.7); transform-origin: 50% 50%; }
 #bjRoot .rl-pointer { position: absolute; left: 50%; top: -14px; margin-left: -12px; width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 26px solid #fff; filter: drop-shadow(0 2px 3px #000); }
 #bjRoot .bj-btn.rl-el { min-width: 0; padding: 0 14px; font-size: 16px; background: #0d1630; color: var(--c); border: 3px solid var(--c); } #bjRoot .bj-btn.rl-el.on { background: var(--c); color: #05070f; }
+#bjRoot .bj-shelf { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+#bjRoot .bj-shelfrow { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+#bjRoot .bj-sc { width: 210px; min-height: 250px; box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; gap: 8px; border-radius: 10px; border: 3px solid #ff4a4a; background: linear-gradient(160deg, #3a0a0a, #0b0505); box-shadow: 0 0 16px rgba(255,74,74,0.45), 3px 3px 0 rgba(0,0,0,0.5); }
+#bjRoot .bj-sct { font-size: 11px; font-weight: 900; letter-spacing: 0.08em; color: #ff8a8a; } #bjRoot .bj-scn { font-size: 22px; font-weight: 900; font-style: italic; color: #ffcf3a; }
+#bjRoot .bj-scf { flex: 1 1 auto; font-size: 14px; line-height: 1.3; color: #f2e6e6; } #bjRoot .bj-scc { font-size: 11px; font-weight: 900; color: #c9a9a9; letter-spacing: 0.05em; }
+#bjRoot .bj-sc .bj-btn { min-height: 44px; font-size: 16px; }
 #bjRoot .bj-end { font-size: 24px; font-weight: 900; font-style: italic; } #bjRoot .bj-end.win { color: #ffcf3a; } #bjRoot .bj-end.lose { color: #ff6b6b; } #bjRoot .bj-end.push { color: #d8f5e0; }`;
     document.head.appendChild(st);
 }

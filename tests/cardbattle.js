@@ -2546,7 +2546,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             deckSaveApply({ v: 1, tactics: { redraw: 1e9 } }); o.most = deckCutOwed.redraw; deckReset();
             o.wired = /itemRetiredSweep\\(\\);[^\\n]*\\n\\s*if \\(typeof deckCutRefund === "function"\\) deckCutRefund\\(\\);/.test(__SRC.save); return o; })()`);
         same(r.gone, Array(3).fill('true:true:true:true:true:true:true:true:true').join(' '), 'each gone: no card, not owned, not listed, not in the start, not a single, not in a pack, no face, neither bought nor sold');
-        same(r.n, '78:78:62', 'the 78 tactic cards a run can own (REFRESH, 2026-12-13), BLOCK no longer among them (2026-12-11; the Dec 9-10 set\'s ten more, 2026-12-11; 31 until the cut, 28 after it; the next set\'s 30 since, 2026-12-06; the seven RESONANCE cards and the two TEAM cards since 2026-12-07; BACKLASH since 2026-12-11); 62 of the deck alone (REFRESH; 16 of step 5, 30 of the next set, 7 RESONANCE, BACKLASH and the Dec 9-10 set\'s seven tactic cards)'); same(r.code, 'undefined,,false,undefined,undefined', 'no code of their own left');
+        same(r.n, '82:82:66', 'the 82 tactic cards a run can own (the casino\'s four banned ones, 2026-12-19; REFRESH, 2026-12-13), BLOCK no longer among them (2026-12-11; the Dec 9-10 set\'s ten more, 2026-12-11; 31 until the cut, 28 after it; the next set\'s 30 since, 2026-12-06; the seven RESONANCE cards and the two TEAM cards since 2026-12-07; BACKLASH since 2026-12-11); 62 of the deck alone (REFRESH; 16 of step 5, 30 of the next set, 7 RESONANCE, BACKLASH and the Dec 9-10 set\'s seven tactic cards)'); same(r.code, 'undefined,,false,undefined,undefined', 'no code of their own left');
         same(r.price, 'true,true,true', 'their sale value: the SELL tab\'s price, by the rarity each had'); same(r.loaded, '0,0,0:{"tactic:rally":2,"energy:fire":1}:{"redraw":2,"drench":1,"backwash":1}', 'taken out of the stock and the deck, the copies owed');
         same(r.paid, r.want, 'paid back: ' + r.paid); same(r.got, r.want, 'the shards'); ok(/REDRAW ×2/.test(r.line) && /DRENCH/.test(r.line) && /BACKWASH/.test(r.line) && r.line.indexOf('+◆' + r.want) >= 0, 'the line: ' + r.line);
         same(r.again, '0:' + r.want, 'once'); same(r.clean, 'true:true', 'the next save holds none'); same(r.reload, 0, 'read back: nothing owed'); same(r.odd, 'null:0', 'an odd count read past'); same(r.most, 999, 'a huge count held to 999'); same(r.wired, true, 'paid after the save\'s shards are back (js/facilitysave.js)');
@@ -2557,7 +2557,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         globalThis.__foe2 = (a) => { const b = __walker(a.x + 1, a.y); b.health = b.maxHealth = 1e6; b.canAct = false; _cb.foes.push(b); _cb.slots.set(b, { x: b.x, y: b.y }); __nextTo(b, a); return b; };
         globalThis.__toAct = (f) => { for (let i = 0; i < 600 && cardBattleActive() && !(_cb.turn && _cb.turn.who === 'act' && _cb.turn.f === f && !_cb.turn.walk); i++) __live(1); return !!(_cb.turn && _cb.turn.who === 'act' && _cb.turn.f === f); };`);
     check('the cards: step 5\'s, each of the deck alone (never the old deal), with its element, cost, own-element ask and rarity by cost; every tactic card is one a run can own (28 with BLOCK since DRENCH, BACKWASH and REDRAW were cut, 2026-12-06; BLOCK no card since 2026-12-11); a card as a slab, a class card\'s saying its cost for its class and for any other', () => {
-        const r = J(`(function(){ const o = {}; const ids = Object.keys(CARD_CHANCE).filter(id => CARD_CHANCE[id].tc && !CARD_CHANCE[id].res && __SET2.indexOf(id) < 0 && __SET3.indexOf(id) < 0 && __LATER.indexOf(id) < 0); o.n = ids.length; o.ids = ids.join();
+        const r = J(`(function(){ const o = {}; const ids = Object.keys(CARD_CHANCE).filter(id => CARD_CHANCE[id].tc && !CARD_CHANCE[id].res && !CARD_CHANCE[id].banned && __SET2.indexOf(id) < 0 && __SET3.indexOf(id) < 0 && __LATER.indexOf(id) < 0); o.n = ids.length; o.ids = ids.join();
             o.old = ['brawler', 'sniper', 'camper'].map(r => { const f = { evolved: null, role: r }; return _cbChanceIds(f).some(id => CARD_CHANCE[id].tc); }).join();
             o.costs = ids.map(id => id + '=' + tacticCost(id) + (tacticNeedsOwn(id) ? '!' + tacticNeedsOwn(id) : '') + ':' + tacticElement(id) + ':' + tacticRarity(id)).join(' ');
             o.oldRar = ['block', 'focus', 'guard_break', 'heavy_blow', 'overcharge'].map(tacticRarity).join(); o.all = tacticIds().length + ':' + tacticIds().every(tacticIs) + ':' + tacticIs('shuffle') + ':' + tacticIs('nothing');
@@ -2566,7 +2566,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.n, 16, 'sixteen (the seventeen and ELEMENTAL BLOCK, 2026-12-05; DRENCH and BACKWASH cut, 2026-12-06)'); same(r.ids, 'crushing_tide,seep,fester,linger,contagion,corrode,virulence,noxious_cloud,splash,undertow,wash_away,riptide,elem_block,tidal_surge,adrenaline,double_time', 'which');
         same(r.old, 'false,false,false', 'none in the old deal'); same(r.oldRar, 'unrefined,unrefined,unrefined,refined,precision', 'the class cards and BLOCK by their listed cost');
         same(r.costs, 'crushing_tide=2!water:water:refined seep=1:toxic:unrefined fester=1:toxic:unrefined linger=1:toxic:unrefined contagion=2:toxic:refined corrode=2:toxic:refined virulence=2!toxic:toxic:refined noxious_cloud=2!toxic:toxic:refined splash=1:water:unrefined undertow=1:water:unrefined wash_away=1:water:unrefined riptide=2:water:refined elem_block=2:core:refined tidal_surge=2!water:water:refined adrenaline=3!fire:fire:prototype double_time=3!electric:electric:prototype', 'the table');
-        same(r.all, '78:true:false:false', 'seventy-eight cards (REFRESH, 2026-12-13; the Dec 9-10 set\'s ten more, 2026-12-11; sixty-seven before) a run can own (thirty-one until the cut, twenty-eight after it, thirty more of the next set, 2026-12-06, seven RESONANCE cards and two TEAM cards, 2026-12-07, BACKLASH and BLOCK no longer a card, 2026-12-11); SHUFFLE is nobody\'s');
+        same(r.all, '82:true:false:false', 'eighty-two cards (the casino\'s four banned ones, 2026-12-19; REFRESH, 2026-12-13; the Dec 9-10 set\'s ten more, 2026-12-11; sixty-seven before) a run can own (thirty-one until the cut, twenty-eight after it, thirty more of the next set, 2026-12-06, seven RESONANCE cards and two TEAM cards, 2026-12-07, BACKLASH and BLOCK no longer a card, 2026-12-11); SHUFFLE is nobody\'s');
         same(r.slab3, "FREE FOR BRAWLERS · ANY OTHER CLASS 3 ENERGY · That attack: ×1.5 damage, all physical. PUSH each enemy hit 1 hex.|true|refined|TACTIC · BRAWLER CLASS · ANY FOLLOWER|false", "a class card's slab (2026-12-06); RIPTIDE keeps its class rule"); same(r.slab, "tactic:seep|tactic|SEEP|unrefined|toxic|ANY FOLLOWER · COST 1 · That attack: each enemy hit is POISONED 2 turns.", 'a slab (the card face\'s words, build 2026-11-17iu)'); same(r.slab2, 'prototype,fire,true,true', "ADRENALINE's slab"); same(r.shuffle, null, 'no slab for SHUFFLE');
         same(r.el, 'seep:toxic,adrenaline:fire,heavy_blow:fire,cover:core', 'elements: the new cards their own, the twelve their archetype\'s');
     });
@@ -2673,7 +2673,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             deckReset(); shardCount = 1000; equipFound = []; let got = null, seed = 0; for (let s = 1; s <= 400 && !got; s++) { const ids = equipPackRoll(s, EQUIP_PACK); if (ids && ids.some(equipPackIsTactic)) { got = ids; seed = s; } }
             const tid = got.filter(equipPackIsTactic).map(deckKeyId); const before = tid.map(tacticOwned); const ids = equipPackOpen(seed, EQUIP_PACK); o.open = ids.length + ':' + shardCount + ':' + equipPackLast.energy.length + ':' + equipPackLast.tactics.length + ':' + tid.map((id, i) => tacticOwned(id) - before[i]).join() + ':' + equipPackLast.fresh.filter(equipPackIsTactic).length + ':' + equipPackLast.dupes.length;
             const again = equipPackOpen(seed, EQUIP_PACK); o.again = tid.map((id, i) => tacticOwned(id) - before[i]).join() + ':' + equipPackLast.dupes.filter(equipPackIsTactic).length;
-            o.shelf = tacticIds().every(id => shopSinglesKeys().indexOf('tactic:' + id) >= 0); o.card = equipPackCard('tactic:seep').name + ':' + equipPackCard('ember_plating').name + ':' + equipPackCard('nothing');
+            o.shelf = tacticIds().filter(id => !tacticBanned(id)).every(id => shopSinglesKeys().indexOf('tactic:' + id) >= 0);   /* (the casino's banned cards: JACKPOT's shelf alone, 2026-12-19) */ o.card = equipPackCard('tactic:seep').name + ':' + equipPackCard('ember_plating').name + ':' + equipPackCard('nothing');
             const keep = questDone; questDone = q => q === 'purify' || keep(q); let proto = new Set(); for (let s = 1; s <= 3000; s++) for (const id of (equipPackRoll(s, EQUIP_PACK2) || [])) if (equipPackIsTactic(id) && equipPackCard(id).rarity === 'prototype') proto.add(id); questDone = keep; o.proto = [...proto].sort().join();
             equipReset(); return o; })()`);
         same(r.packs, 'pack1:100:4:4:true series2:150:4:4:true', 'the packs'); same(r.pools, '76:78:104:true:true:false', "Pack 1's 76 tactic cards (no Prototype), Series 2's 78 (REFRESH, Unrefined, 2026-12-13; the Dec 9-10 set's ten more, 2026-12-11; BLOCK out, 2026-12-11, no card now; BACKLASH, Unrefined, 2026-12-11; three cut, then the next set's 30, 2026-12-06; the seven RESONANCE cards, Refined, 2026-12-07; the two TEAM cards, 2026-12-07); Pack 1 deals 21 + 7 + 76 (its 18 Element cards and BLOOM's three, open from the start since THE UNDERGROUND, 2026-12-07; seven WARDS, 2026-12-11, WATER's waiting)");
@@ -2757,7 +2757,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         globalThis.__near = (x, y) => +(Math.abs(x - y) < 1e-6 * Math.max(1, Math.abs(y)));`);
     check('the thirty: each a card of the deck alone, any follower\'s, with the draft\'s element, cost and words, its rarity by its cost (15 Unrefined, 10 Refined, 5 Precision), a symbol, a price on the market; in Pack 1 and Series 2 by rarity; the six cut and WAR CRY are not in the game', () => {
         const r = J(`(function(){ const o = {}; const S = __SET2;
-            o.n = S.filter(id => CARD_CHANCE[id] && CARD_CHANCE[id].tc === 5 && tacticIs(id) && CARD_CHANCE[id].role === null && !CARD_CHANCE[id].elOnly).length;
+            o.n = S.filter(id => CARD_CHANCE[id] && CARD_CHANCE[id].tc === 5 && tacticIs(id) && CARD_CHANCE[id].role === null && !CARD_CHANCE[id].elOnly && !CARD_CHANCE[id].banned).length;
             o.table = S.map(id => id + '=' + tacticCost(id) + (tacticNeedsOwn(id) ? '!' + tacticNeedsOwn(id) : '') + ':' + tacticElement(id) + ':' + tacticRarity(id)[0]).join(' ');
             o.rar = ['unrefined', 'refined', 'precision'].map(k => S.filter(id => tacticRarity(id) === k).length).join();
             o.packs = [EQUIP_PACK, EQUIP_PACK2].map(P => { const pool = equipPackTactics(P); return S.every(id => pool.some(c => c.id === 'tactic:' + id && c.rarity === tacticRarity(id))); }).join();
@@ -3310,6 +3310,42 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.cap, '1:SECONDARY −1:CHARGED: NEXT SECONDARY −1 ENERGY', 'CAPACITOR: 1 less next round, said on its plate and in the prompt');
         const fan = rd('js/cardfan.js'); ok(/cardBattleCharged\(f\)/.test(fan) && /cf-tag/.test(fan), 'the fan\'s plate draws the tags (js/cardfan.js _cfPlate)');
     });
+    group('THE CASINO\'S BANNED CARDS (docs/FACILITY-CIRCUIT.md §0, the casino; the owner, 2026-12-19: "Tactic cards, TEAM cards", "Just too strong", "2 and 2", each approved, "Deck refused")');
+    check('the four: SURE THING and ALL-NIGHTER tactic cards, HOUSE RULES and CASH OUT TEAM cards, each banned; never in a pack or the card shop, never put in a first deck for you; a deck holding one is known', () => {
+        const r = J(`(function(){ const o = {}; const ids = ['sure_thing', 'all_nighter', 'house_rules', 'cash_out'];
+            o.t = ids.map(id => [tacticType(id), tacticCost(id), tacticBanned(id), tacticIs(id)].join(':')).join(' '); o.all = Object.keys(CARD_CHANCE).filter(tacticBanned).join();
+            o.shop = ids.some(id => shopSinglesKeys().indexOf('tactic:' + id) >= 0); o.pack = equipPackTactics().some(c => ids.indexOf(c.tacticId) >= 0);
+            o.who = tacticFaceModel('sure_thing').who + '|' + tacticFaceModel('cash_out').who + '|' + /BANNED/.test(tacticFaceModel('house_rules').kind);
+            for (const id of ids) tacticAdd(id, 1); const i = deckAuto('T'); o.auto = deckBanned(decks[i]).length; decks[i].cards['tactic:cash_out'] = 1; o.has = deckBanned(decks[i]).join(); decks.splice(i, 1);
+            for (const id of ids) tacticAdd(id, -1); return o; })()`);
+        same(r.t, 'action:2:true:true twice:1:true:true team:3:true:true team:2:true:true', 'type, cost, banned, ownable'); same(r.all, 'sure_thing,all_nighter,house_rules,cash_out', 'the banned cards');
+        same(r.shop, false, 'in the card shop'); same(r.pack, false, 'in a pack'); same(r.who, 'Any follower · Underground only|Played by you · Underground only|true', 'their faces');
+        same(r.auto, 0, 'a banned card put in a first deck'); same(r.has, 'cash_out', 'a deck holding one');
+    });
+    check('HOUSE RULES: every follower\'s every enemy hit does nothing till your next round (not only the first, as HOLD THE LINE); CASH OUT: the one it is let go on gains 3 energy of its own element, no other; let go on nobody, refused, nothing paid', () => {
+        const r = J(`(function(){ const o = {}; const { f, g, h, a } = __tc(['house_rules', 'cash_out', 'cash_out']); for (const u of followers) { u.maxHealth = 1000; u.health = 1000; } _cb.en.hand = ['ice', 'ice', 'ice', 'water', 'water', 'water', 'toxic'];
+            o.play = cardBattlePlay(f, 'team', 'house_rules', null) + ':' + followers.filter(u => _cbSquad().indexOf(u) >= 0).map(u => u._cbTeamShield).join();
+            const hp = u => Math.round(u.health); applyDamage(f, 100, a); applyDamage(f, 100, a); applyDamage(g, 100, a); o.hits = hp(f) + ':' + hp(g) + ':' + f._cbTeamShield;
+            _cbBlockClear(true); o.off = followers.some(u => u._cbTeamShield); applyDamage(f, 100, a); o.after = hp(f) < 1000;
+            const n = u => cardBattleEnergyOf(u).length, before = [n(f), n(g), n(h)];
+            o.none = cardBattleTeam('cash_out', null) + ':' + _cb.say.text + ':' + _cb.en.hand.length;
+            o.tell = cardBattlePreview(f, 'team', 'cash_out', g).text;
+            o.cash = cardBattlePlay(g, 'team', 'cash_out', g) + ':' + (n(f) - before[0]) + ',' + (n(g) - before[1]) + ',' + (n(h) - before[2]) + ':' + cardBattleEnergyOf(g).slice(-3).join() + ':' + _cb.en.hand.length;
+            return o; })()`);
+        same(r.play, 'true:all,all,all', 'HOUSE RULES played'); same(r.hits, '1000:1000:all', 'two hits and another\'s: nothing, still up'); same(r.off, false, 'gone at your next round'); same(r.after, true, 'a hit then lands');
+        same(r.none, 'false:YOU · CASH OUT · LET IT GO ON ONE OF YOURS:4', 'CASH OUT let go on nobody'); ok(/CASH OUT · .* \+3 ENERGY/.test(r.tell), 'what it would do: ' + r.tell);
+        same(r.cash, 'true:0,3,0:electric,electric,electric:2', 'CASH OUT on one: 3 of its own element, paid 2 from the hand');
+    });
+    check('ALL-NIGHTER: DOUBLE TIME for 1, it acts twice and its second order is free; SURE THING: not its turn, its attack this turn plain, its next attack after ×3 (or, if it makes none this round, its next one)', () => {
+        const r = J(`(function(){ const o = {}; const { f, g, h, a } = __tc(['all_nighter', 'sure_thing', 'sure_thing']); const n = u => cardBattleEnergyOf(u).length;
+            o.all = cardBattlePlay(f, 'chance', 'all_nighter', null) + ':' + f._cbExtra + ':' + f._cbFree2 + ':' + n(f);
+            o.sure = cardBattlePlay(g, 'chance', 'sure_thing', null) + ':' + n(g) + ':' + _cb.acted.has(g) + ':' + (g._cbFocus > 1) + ':' + (g._cbSureNext && g._cbSureNext.k);
+            _cbSureArm(g, true); o.armed = g._cbFocus + ':' + g._cbSureNext;
+            o.h = cardBattlePlay(h, 'chance', 'sure_thing', null) + ':' + (h._cbFocus > 1); _cbSureArm(h, false); o.same = h._cbFocus > 1; _cb.round++; _cbSureArm(h, false); o.later = h._cbFocus;
+            return o; })()`);
+        same(r.all, 'true:1:1:2', 'ALL-NIGHTER: a second order, free; 1 paid'); same(r.sure, 'true:1:false:false:3', 'SURE THING: 2 paid, not its turn, no ×3 yet');
+        same(r.armed, '3:null', 'after its attack: ×3 on the next'); same(r.h, 'true:false', 'played'); same(r.same, false, 'the same round: still waiting'); same(r.later, 3, 'a later round with no attack: ×3 on its next');
+    });
     group('TEAM CARDS (docs/TEAM-CARDS.md; the owner, 2026-12-07: "a team card [...] would affect the entire team"; "The cube (you)", "Once, right away", "Any energy in hand", "No limit", "No damage"; HOLD THE LINE and POWER SHARE "Keep as drafted")');
     check('the cards: a type of their own, TEAM; no element and no class; HOLD THE LINE costs 3 (Precision), POWER SHARE 2 (Refined), never an element of their own; played by you, paid from your hand; cards a run can own, in the shop and the packs', () => {
         const r = J(`(function(){ const o = {}; const ids = ['hold_the_line', 'power_share'];
@@ -3319,7 +3355,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.shop = ids.every(id => shopSinglesKeys().indexOf('tactic:' + id) >= 0); o.oldDeal = ['brawler', 'sniper', 'camper'].some(r => _cbChanceIds({ role: r }).some(id => CARD_CHANCE[id].team)); o.icon = ids.every(id => cardIconHas(id) && cardIconHas('tactic:' + id));
             return o; })()`);
         same(r.t, 'team:TEAM:3:::precision:true:true:false team:TEAM:2:::refined:true:true:false', 'type, word, cost, no own element, no element, rarity, ownable, TEAM, no class card');
-        same(r.others, 'hold_the_line,power_share,overclock,blast_shield,for_the_fallen', 'the TEAM cards (the Dec 9-10 set\'s three, 2026-12-11)'); same(r.ctype, 'team', 'its slab\'s type');
+        same(r.others, 'hold_the_line,power_share,overclock,blast_shield,for_the_fallen,house_rules,cash_out', 'the TEAM cards (the Dec 9-10 set\'s three, 2026-12-11; the casino\'s two banned ones, 2026-12-19)'); same(r.ctype, 'team', 'its slab\'s type');
         same(r.slab, 'PLAYED BY YOU · COST 3 FROM YOUR HAND, ANY ENERGY · The next enemy hit on each does nothing. Till your next round.', 'its slab');
         same(r.face, 'team|3|Played by you|Any energy <b>in your hand</b>|Every follower|all|', 'its face'); same(r.fx, 'Each gains 1 energy of its own element.', 'POWER SHARE\'s words');
         same(r.shop, true, 'on the shop\'s shelf'); same(r.oldDeal, false, 'never in the old deal'); same(r.icon, true, 'its symbol');

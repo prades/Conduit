@@ -150,6 +150,15 @@ async function boot(store, search) {
         same(r.slots, 'fire,electric,ice,flux,core,toxic,house', 'the slots'); same(r.win.join(), 'true,100,50', 'a win'); same(r.lose.join(), 'house,90,50', 'a loss');
         same(r.no.join() + ',' + r.poor, 'false,false,false,false', 'bets refused'); same(r.verb, 'PLAY ROULETTE', 'its verb'); same(r.open, true, 'the table opens the wheel'); same(r.shut, false, 'closed');
     });
+    check('THE BANNED SHELF (the owner, 2026-12-19: "Pick any, fixed price", "~100 credits", "As many as you buy", "Deck refused"): JACKPOT\'s counter sells the four banned cards for 100 credits each, as many as you pay for; a deck holding one is refused by a robot upstairs, not in The Underground', () => {
+        const r = G.J(`(function(){ const o = { shelf: casinoShelf().join() }; const id = 'house_rules', had = tacticOwned(id); casinoCredits = 50; o.poor = casinoBuy(id).why; casinoCredits = 250;
+            o.buy = [casinoBuy(id).ok, casinoBuy(id).ok, casinoBuy(id).ok, tacticOwned(id) - had, casinoCredits].join(); o.not = casinoBuy('focus').why;
+            const d = deckActive(), was = d.cards['tactic:' + id]; d.cards['tactic:' + id] = 1; undergroundPlace(); o.under = circuitDeckBanned();
+            __through('portal_underground_arena'); o.up = circuitDeckBanned(); const rb = _ci.robots.find(q => !q.lead); if (rb) { __put(rb.x + 0.5, rb.y); o.refused = circuitChallenge(rb.id); } else o.refused = 'no robot';
+            if (was) d.cards['tactic:' + id] = was; else delete d.cards['tactic:' + id]; o.clean = circuitDeckBanned(); tacticAdd(id, had - tacticOwned(id)); return o; })()`);
+        same(r.shelf, 'sure_thing,all_nighter,house_rules,cash_out', 'the shelf'); same(r.poor, 'NEED 100 CREDITS', 'without the credits'); same(r.buy, 'true,true,false,2,50', 'two bought, the third refused');
+        same(r.not, 'NOT ON THE SHELF', 'a card not banned'); same(r.under, false, 'in The Underground: allowed'); same(r.up, true, 'upstairs: refused'); same(r.refused, false, 'a robot challenge upstairs'); same(r.clean, false, 'the card out of the deck: allowed');
+    });
     check('  …and the central channel\'s culvert shut (LOW, its bed floor); the pool drained (its bed floor), not twice', () => {
         const r = G.J(`(function(){ const o = { north: [sewerDungeonCulvertToggle('sd_culvert_north'), undergroundWaterLevel('sd_culvert_north'), __walk('sd_central_channel_water')] };
             o.drain = [sewerDungeonDrain(), sewerDungeonDrained(), __walk('sd_drain_pool_water'), undergroundWaterLevel('sd_culvert_drain')]; o.again = sewerDungeonDrain(); return o; })()`);

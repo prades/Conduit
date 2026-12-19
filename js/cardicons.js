@@ -163,6 +163,8 @@ const CARD_ICON_BORROW = { crushing_tide: "type:crushing", seep: "venom_gland", 
     mend: "sap_vein", cleanse: "gel_membrane", restore: "second_wind", stand_firm: "last_stand", bloom_burst: "regrowth_sac",
     // THE TEAM CARDS (docs/TEAM-CARDS.md, built 2026-12-07): borrowed as the others are; the agent's picks
     hold_the_line: "perfect_block", power_share: "double_cell",
+    // THE CASINO'S BANNED CARDS (2026-12-19): the cards each is a stronger one of; the agent's picks
+    sure_thing: "focus", all_nighter: "encore", house_rules: "perfect_block", cash_out: "double_cell",
     // THE DEC 9-10 SET (docs/CARD-SET-3-VETTING.md): BACKLASH borrows COUNTER's (a shield sending the blow back; the agent's pick)
     backlash: "counter",
     // the rest of its first part (built 2026-12-11): the nearest in meaning, the agent's picks

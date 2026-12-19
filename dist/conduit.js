@@ -12505,6 +12505,7 @@ const CARD_ICON_BORROW = { crushing_tide: "type:crushing", seep: "venom_gland", 
     bait: "nectar_heart", void_pull: "vortex_core", phase_swap_tc: "flux_cell", shield_wall: "bulwark", intercept: "frontliner", quake: "type:earthquake", brace: "bedrock_matrix", bastion: "core_reinforcement",
     mend: "sap_vein", cleanse: "gel_membrane", restore: "second_wind", stand_firm: "last_stand", bloom_burst: "regrowth_sac",
     hold_the_line: "perfect_block", power_share: "double_cell",
+    sure_thing: "focus", all_nighter: "encore", house_rules: "perfect_block", cash_out: "double_cell",
     backlash: "counter",
     raw_power: "impact_studs", honed_edge: "type:slashing", affinity: "attuned_core", amped: "overclock_chip", handoff: "tag_team", on_a_roll: "berserk", dead_mans_switch: "seared_charge", refresh: "capacitor_bank",
     overclock: "speed_trial", blast_shield: "bulwark", for_the_fallen: "last_stand", spiked_plating: "thorn_band",
@@ -14272,7 +14273,7 @@ function equipDewburst(f) {
 function bloomMendMult(src) { const dew = equipDewburst(src); return { k: (1 + Math.max(0, equipBonus(src, "mend") || 0)) * dew, dew: dew > 1 }; }
 function equipPackPool(pack) { pack = pack || EQUIP_PACK; return Object.values(equipCards()).filter(c => !c.test && equipBloomReady(c) && c.pack === pack.id && pack.kinds.indexOf(c.kind) >= 0 && (!pack.eligible || pack.eligible.indexOf(c.rarity) >= 0) && !!pack.rarities && pack.rarities[c.rarity] > 0); }
 function equipPackTactics(pack) { pack = pack || EQUIP_PACK; if (!pack.tactics || typeof tacticIds !== "function" || typeof tacticCardOf !== "function")
-    return []; return tacticIds().map(tacticCardOf).filter(c => c && (!pack.eligible || pack.eligible.indexOf(c.rarity) >= 0) && !!pack.rarities && pack.rarities[c.rarity] > 0); }
+    return []; return tacticIds().filter(id => typeof tacticBanned !== "function" || !tacticBanned(id)).map(tacticCardOf).filter(c => c && (!pack.eligible || pack.eligible.indexOf(c.rarity) >= 0) && !!pack.rarities && pack.rarities[c.rarity] > 0); }
 function equipPackDeals(pack) { return equipPackPool(pack).concat(equipPackTactics(pack)); }
 function equipPackCard(id) { return equipCard(id) || (typeof deckKeyKind === "function" && deckKeyKind(id) === "tactic" && typeof tacticCardOf === "function" ? tacticCardOf(deckKeyId(id)) : null); }
 function equipPackIsTactic(id) { return typeof deckKeyKind === "function" && deckKeyKind(id) === "tactic"; }
@@ -14434,7 +14435,7 @@ function shopSellable(key) { return Math.max(0, shopOwned(key) - shopInDecks(key
 function _shopByRarity(cards) { const r = c => EQUIP_RARITIES.findIndex(x => x.id === c.rarity); return cards.slice().sort((a, b) => r(a) - r(b)); }
 function shopSinglesKeys() {
     const eq = _shopByRarity(Object.values(equipCards()).filter(c => !c.test && equipBloomReady(c) && equipMarketValue(c) > 0)).map(c => c.id);
-    const tc = typeof tacticIds === "function" ? tacticIds().filter(id => tacticIs(id) && !!tacticCardOf(id)).map(deckKeyTactic) : [];
+    const tc = typeof tacticIds === "function" ? tacticIds().filter(id => tacticIs(id) && !!tacticCardOf(id) && !(typeof tacticBanned === "function" && tacticBanned(id))).map(deckKeyTactic) : [];
     const en = typeof energyPackPool === "function" ? energyPackPool().map(deckKeyEnergy) : [];
     return eq.concat(tc, en);
 }
@@ -14836,6 +14837,11 @@ function tacticDef(id) { if (id === "block")
     return TACTIC_BLOCK; if (id === "shuffle")
     return TACTIC_SHUFFLE; return typeof CARD_CHANCE !== "undefined" && CARD_CHANCE[id] ? CARD_CHANCE[id] : null; }
 function tacticIs(id) { return typeof CARD_CHANCE !== "undefined" && !!CARD_CHANCE[id]; }
+function tacticBanned(id) { const d = tacticDef(id); return !!d && !!d.banned; }
+function deckBanned(d) { if (!d || !d.cards)
+    return []; const out = []; for (const key in d.cards)
+    if ((d.cards[key] | 0) > 0 && deckKeyKind(key) === "tactic" && tacticBanned(key.slice(7)))
+        out.push(key.slice(7)); return out; }
 function tacticOwned(id) { return tacticIs(id) ? Math.max(0, tacticStock[id] | 0) : 0; }
 function tacticAdd(id, n) { if (!tacticIs(id))
     return false; tacticStock[id] = Math.max(0, tacticOwned(id) + (n | 0)); return true; }
@@ -14889,9 +14895,9 @@ function tacticFaceModel(id) {
         return null;
     const el = tacticElement(id), own = tacticNeedsOwn(id), c = tacticCost(id), cls = tacticClassCard(id);
     const lab = x => typeof energyLabel === "function" ? energyLabel(x) : String(x).toUpperCase(), role = d.role ? tacticRoleLabel(id) : "";
-    const who = d.team ? "Played by you" : cls ? role + " class card" : d.role ? role + "s only" : d.elOnly ? lab(d.elOnly) + " followers only" : "Any follower";
+    const who = d.banned ? (d.team ? "Played by you · Underground only" : "Any follower · Underground only") : d.team ? "Played by you" : cls ? role + " class card" : d.role ? role + "s only" : d.elOnly ? lab(d.elOnly) + " followers only" : "Any follower";
     const footL = d.foot ? d.foot : d.team ? "Any energy <b>in your hand</b>" : cls ? "Other classes pay <b>" + (c + 1) + " energy</b>" : own ? "1 of the " + c + " must be <b>" + lab(own) + "</b>" : "";
-    return { type: tacticType(id), cost: cls ? 0 : c, own: own || null, kind: "TACTIC" + (el ? " \u00b7 " + lab(el) : ""), el, rarity: TACTIC_RARITY_BARS.indexOf(tacticRarity(id)) + 1, name: d.name, who,
+    return { type: tacticType(id), cost: cls ? 0 : c, own: own || null, kind: "TACTIC" + (el ? " \u00b7 " + lab(el) : "") + (d.banned ? " \u00b7 BANNED" : ""), el, rarity: TACTIC_RARITY_BARS.indexOf(tacticRarity(id)) + 1, name: d.name, who,
         role: d.role || null, target: d.tgt || "", shape: d.shape || "one", fx: d.face || d.fx || "", footL, footR: "", sym: id };
 }
 function tacticRoleLabel(id) { const d = tacticDef(id); return d && d.role ? (typeof roleLabel === "function" ? roleLabel(d.role) : String(d.role).toUpperCase()) : "ANY"; }
@@ -15033,8 +15039,9 @@ function deckAuto(name) {
         return -1;
     const d = decks[i];
     for (const id of tacticIds())
-        for (let n = 0; n < tacticOwned(id) && deckCount(d) < DECKS.size; n++)
-            deckAdd(i, deckKeyTactic(id));
+        if (!tacticBanned(id))
+            for (let n = 0; n < tacticOwned(id) && deckCount(d) < DECKS.size; n++)
+                deckAdd(i, deckKeyTactic(id));
     const els = typeof energyHeld === "function" ? energyHeld().slice().sort((a, b) => energyCount(b) - energyCount(a)) : [], half = Math.floor(DECKS.size / 2);
     for (let round = 0, more = true; more && deckCount(d, "energy") < half && deckCount(d) < DECKS.size; round++) {
         more = false;
@@ -27376,6 +27383,9 @@ function _cbYourTurn() {
         _cb.log = [];
     _cbLogAdd("ROUND " + _cb.round, "round");
     for (const f of _cbSquad())
+        if (f)
+            _cbSureArm(f, false);
+    for (const f of _cbSquad())
         if (f) {
             f._cbSpeedPt = !CARD_BATTLE.noPoints && cardBattleFast(f, true);
             f._cbAtk = 0;
@@ -27521,7 +27531,7 @@ function cardBattlePlay(f, kind, id, target, fire) {
     if (kind === "shuffle" && cardBattleDeckOn() && !_cb.playing)
         return cardBattleShuffle();
     if ((kind === "team" || (kind === "chance" && CARD_CHANCE[id] && CARD_CHANCE[id].team)) && cardBattleDeckOn() && !_cb.playing)
-        return cardBattleTeam(id);
+        return cardBattleTeam(id, target && target !== true && _cbSquad().indexOf(target) >= 0 ? target : f);
     if (typeof player !== "undefined" && f === player && kind === "option")
         return typeof cubeOptionPlay === "function" ? cubeOptionPlay(id, target) : false;
     if (typeof player !== "undefined" && f === player)
@@ -27841,8 +27851,10 @@ function _cbActEnd() {
             f._cbMod = null;
             f._cbModHold = false;
         }
-        if (!T.walk && T.kind !== "serum")
+        if (!T.walk && T.kind !== "serum") {
             f._cbFocus = 0;
+            _cbSureArm(f, true);
+        }
     }
     if (f && T.kind === "ult" && T.fired) {
         const en = _cbTactic(f, "encore");
@@ -28788,6 +28800,10 @@ const CARD_CHANCE = {
     overclock: { name: "OVERCLOCK", team: true, role: null, cost: 1, teamEl: "electric", teamFast: 1, turns: 2, tgt: "Every follower", shape: "all", face: "Each walks {{1 hex}} farther, for {{2 turns}}.", foot: "<b>1 electric</b> from your hand" },
     blast_shield: { name: "BLAST SHIELD", team: true, role: null, cost: 1, teamBlast: true, tgt: "Every follower", shape: "all", face: "This round, an enemy's spread hit does {{nothing}} to them." },
     for_the_fallen: { name: "FOR THE FALLEN", team: true, role: null, cost: 1, teamFallen: 0.25, tgt: "Every follower", shape: "all", face: "This round, their attacks {{+25%}} for each of yours that has fallen." },
+    sure_thing: { name: "SURE THING", tc: 5, banned: true, role: null, cost: 2, self: true, sure: 3, notTurn: true, tgt: "Itself", shape: "self", face: "It attacks this turn as usual. Its next attack after that does {{×3}} damage." },
+    all_nighter: { name: "ALL-NIGHTER", tc: 5, banned: true, role: null, cost: 1, own: true, self: true, twice: true, free2: true, tgt: "Itself", shape: "self", face: "It acts {{twice}} this round. The second order costs {{no}} energy." },
+    house_rules: { name: "HOUSE RULES", tc: 5, banned: true, team: true, role: null, cost: 3, teamShield: true, teamAll: true, tgt: "Every follower", shape: "all", face: "Every enemy hit on each does {{nothing}}. Till your next round." },
+    cash_out: { name: "CASH OUT", tc: 5, banned: true, team: true, role: null, cost: 2, teamEnergy: 3, teamOne: true, tgt: "One follower", shape: "all", face: "Let go on one of yours: it gains {{3}} energy of its own element." },
     res_ember_forge: { name: "EMBER FORGE", tc: 5, res: "ember_forge", el: "fire", role: null, cost: 2, self: true, now: true, line: "EVERY FIRE CREATURE'S ATTACKS +35% (NOT A BRAWLER'S)", tgt: "Both sides", shape: "all", face: "Fire attacks {{+35%}}, not a Brawler's.", foot: "<b>All battle</b> · one at a time", fx: "Fire attacks +35%, not a Brawler's. All battle · one at a time." },
     res_static_field: { name: "STATIC FIELD", tc: 5, res: "static_field", el: "electric", role: null, cost: 2, self: true, now: true, line: "EVERY SECONDARY COSTS 1 LESS", tgt: "Both sides", shape: "all", face: "Every Secondary costs {{1}} less.", foot: "<b>All battle</b> · one at a time", fx: "Every Secondary costs 1 less. All battle · one at a time." },
     res_frosted_ground: { name: "FROSTED GROUND", tc: 5, res: "frosted_ground", el: "ice", role: null, cost: 2, self: true, now: true, line: "PERFECT BLOCK, COUNTER, ELEMENTAL BLOCK COST 1 LESS", tgt: "Both sides", shape: "all", face: "PERFECT BLOCK, COUNTER, ELEMENTAL BLOCK cost {{1}} less.", foot: "<b>All battle</b> · one at a time", fx: "PERFECT BLOCK, COUNTER, ELEMENTAL BLOCK cost 1 less. All battle · one at a time." },
@@ -29014,12 +29030,12 @@ function _cbTeamWho(C) {
         return [];
     const sq = _cbSquad().filter(_cbAlive);
     if (C.teamShield)
-        return sq.filter(g => !g._cbTeamShield);
+        return sq.filter(g => C.teamAll ? g._cbTeamShield !== "all" : !g._cbTeamShield);
     if (C.teamEnergy)
         return sq.filter(g => !!g.element && typeof energyCardOk === "function" && energyCardOk(g.element));
     return sq;
 }
-function _cbTeamWhy(id) {
+function _cbTeamWhy(id, on) {
     const C = CARD_CHANCE[id];
     if (!C || !C.team)
         return "NOT A TEAM CARD";
@@ -29032,6 +29048,10 @@ function _cbTeamWhy(id) {
         return "NONE OF YOURS HAS FALLEN";
     if (C.teamBlast && _cb.blast === _cb.round)
         return "BLAST SHIELD IS UP THIS ROUND";
+    if (C.teamOne && on !== undefined) {
+        if (!on || _cbTeamWho(C).indexOf(on) < 0)
+            return on ? "IT HAS NO ELEMENT" : "LET IT GO ON ONE OF YOURS";
+    }
     if (!_cbTeamWho(C).length)
         return C.teamShield ? "EVERY FOLLOWER IS SHIELDED" : C.teamEnergy ? "NO FOLLOWER HAS AN ELEMENT" : "NO FOLLOWER STANDS";
     return "";
@@ -29057,22 +29077,23 @@ function _cbTeamPay(n, must) {
         E.used.push(el);
     return paid;
 }
-function cardBattleTeam(id) {
+function cardBattleTeam(id, on) {
     const C = CARD_CHANCE[id], T0 = _cb.turn, say = w => { _cb.say = { text: "YOU \u00b7 " + (C ? C.name : "TEAM") + " \u00b7 " + w, until: _cbF() + 120 }; _cbRefresh(); return false; };
     if (!C || !C.team || !cardBattleDeckOn() || !cardBattleActive() || !T0 || T0.who !== "you" || _cb.playing)
         return false;
     if (_cb.tc.hand.indexOf(id) < 0)
         return say("NOT IN THE HAND");
-    const why = _cbTeamWhy(id);
+    const one = C.teamOne ? (on && _cbSquad().indexOf(on) >= 0 ? on : null) : undefined;
+    const why = _cbTeamWhy(id, one);
     if (why)
         return say(why);
-    const who = _cbTeamWho(C);
+    const who = C.teamOne ? [one] : _cbTeamWho(C);
     _cbTcSpend(id);
     _cbTeamPay(typeof tacticCost === "function" ? tacticCost(id) : C.cost || 0, C.teamEl || null);
     let what = "";
     if (C.teamShield) {
         for (const g of who)
-            g._cbTeamShield = true;
+            g._cbTeamShield = C.teamAll ? "all" : true;
         what = who.length + (who.length === 1 ? " FOLLOWER" : " FOLLOWERS") + " SHIELDED";
     }
     else if (C.teamEnergy) {
@@ -29110,19 +29131,23 @@ function cardBattleTeam(id) {
     _cbRefresh();
     return true;
 }
-function cardBattleTeamTell(id) {
+function cardBattleTeamTell(id, on) {
     const C = CARD_CHANCE[id];
     if (!C || !C.team)
         return null;
-    const why = _cbTeamWhy(id);
-    return why ? { text: why, ok: "no" } : { text: C.name + " \u00b7 " + (C.teamShield ? "EVERY FOLLOWER SHIELDED" : C.teamEnergy ? "EVERY FOLLOWER +" + C.teamEnergy + " ENERGY" : C.teamFast ? "EVERY FOLLOWER WALKS " + C.teamFast + " HEX FARTHER" : C.teamBlast ? "NO SPREAD HIT ON THEM THIS ROUND" : "THEIR ATTACKS +" + Math.round(C.teamFallen * _cbFallenN() * 100) + "% THIS ROUND"), ok: "now" };
+    const one = C.teamOne ? (on && on !== true && _cbSquad().indexOf(on) >= 0 ? on : null) : undefined, why = _cbTeamWhy(id, one);
+    if (!why && C.teamOne)
+        return { text: C.name + " \u00b7 " + (typeof unitTypeLabel === "function" ? unitTypeLabel(one) : "IT") + " +" + C.teamEnergy + " ENERGY", ok: "now" };
+    return why ? { text: why, ok: "no" } : { text: C.name + " \u00b7 " + (C.teamShield && C.teamAll ? "EVERY HIT ON THEM NOTHING TILL YOUR NEXT ROUND" : C.teamShield ? "EVERY FOLLOWER SHIELDED" : C.teamEnergy ? "EVERY FOLLOWER +" + C.teamEnergy + " ENERGY" : C.teamFast ? "EVERY FOLLOWER WALKS " + C.teamFast + " HEX FARTHER" : C.teamBlast ? "NO SPREAD HIT ON THEM THIS ROUND" : "THEIR ATTACKS +" + Math.round(C.teamFallen * _cbFallenN() * 100) + "% THIS ROUND"), ok: "now" };
 }
 function cardBattleTeamShield(target, source, amount) {
     if (!target || !target._cbTeamShield || !(amount > 0) || !source || source === target || (_cbMine(source) && !(_cb.rob && _cb.foes.indexOf(target) >= 0)))
         return false;
-    target._cbTeamShield = false;
+    const all = target._cbTeamShield === "all";
+    if (!all)
+        target._cbTeamShield = false;
     if (typeof floatingTexts !== "undefined")
-        floatingTexts.push({ world: true, x: target.x, y: target.y, text: "HOLD THE LINE", color: CARD_BATTLE_TEAM.col, size: 13, life: 50, vy: -0.04 });
+        floatingTexts.push({ world: true, x: target.x, y: target.y, text: all ? "HOUSE RULES" : "HOLD THE LINE", color: CARD_BATTLE_TEAM.col, size: 13, life: 50, vy: -0.04 });
     _cbRefresh();
     return true;
 }
@@ -29133,7 +29158,7 @@ function _cbOrder(f, kind, id, target) {
     if (kind === "shuffle" && cardBattleDeckOn())
         return cardBattleShuffle();
     if ((kind === "team" || (kind === "chance" && CARD_CHANCE[id] && CARD_CHANCE[id].team)) && cardBattleDeckOn())
-        return cardBattleTeam(id);
+        return cardBattleTeam(id, f);
     {
         const g = typeof circuitTutorialLessonGate === "function" ? circuitTutorialLessonGate(f, kind, id) : null;
         if (g) {
@@ -30195,6 +30220,7 @@ function _cbFocusClear() { if (typeof followers !== "undefined" && followers)
     for (const f of followers)
         if (f) {
             f._cbFocus = 0;
+            f._cbSureNext = null;
             f._cbShort = 0;
             f._cbSecond = false;
             f._cbFinisher = false;
@@ -30221,6 +30247,8 @@ function _cbFocusClear() { if (typeof followers !== "undefined" && followers)
             f._cbDms = 0;
             f._cbOverUntil = 0;
         } _cb.tag = null; _cb.blast = 0; _cb.fallen = null; }
+function _cbSureArm(f, hit) { const s = f && f._cbSureNext; if (!s || (!hit && !(_cb.round > s.r)))
+    return; f._cbSureNext = null; f._cbFocus = Math.max(f._cbFocus > 1 ? f._cbFocus : 1, s.k); }
 function cardBattleFocus(source, target) { return source && source._cbFocus > 1 && !_cb.dis && _cb.phase === "on" && (_cb.foes.indexOf(target) >= 0 || _cbRobHits(source, target)) ? source._cbFocus : 1; }
 function _cbRobHits(s, t) { return typeof circuitHits === "function" && circuitHits(s, t); }
 function _cbFoesOf(s) { return _cb.rob && _cb.foes.indexOf(s) >= 0 ? _cbSquad() : _cb.foes.filter(_cbFoeOk); }
@@ -30623,7 +30651,7 @@ function _cbTcWash(t) { let n = 0; for (const k of _CB_HARM)
 } if (t.toxicWeakenFactor)
     t.toxicWeakenFactor = 1; return n; }
 function _cbRefreshMates(f) { return _cbSquad().filter(g => g && g !== f && _cbAlive(g) && _cbHexDist(f, g) <= 1 && Object.values(_cb.cd.get(g) || {}).some(n => n > 0)); }
-function _cbActionCard(C) { return !!CARD_BATTLE.typed && !!C && !C.attack && !C.twice && !C.ap; }
+function _cbActionCard(C) { return !!CARD_BATTLE.typed && !!C && !C.attack && !C.twice && !C.ap && !C.notTurn; }
 const _CB_ON_WORDS = { basic: "BASIC HIT", move: "SECONDARY", ult: "ULTIMATE", block: "BLOCK" };
 function _cbModsMerge(L, target, source, hit) {
     const o = { attack: true, typed: true, mult: 1, push: 0, breaks: false, pierce: false, w: undefined, names: [], list: [] };
@@ -31103,7 +31131,7 @@ function _cbTcSelf(f, C, live, mates, word) {
     }
     return "";
 }
-const _CB_TC_MARKS = ["_cbMods", "_cbMod", "_cbModHold", "_cbBlock", "_blockUntil", "_cbPerfect", "_cbCounter", "_cbBrand", "_cbFocus", "_cbCover", "_cbVirulent", "_cbIntercept", "_cbBraceUntil", "_cbBast", "_cbBastN", "_cbRoll", "_cbDms"];
+const _CB_TC_MARKS = ["_cbSureNext", "_cbMods", "_cbMod", "_cbModHold", "_cbBlock", "_blockUntil", "_cbPerfect", "_cbCounter", "_cbBrand", "_cbFocus", "_cbCover", "_cbVirulent", "_cbIntercept", "_cbBraceUntil", "_cbBast", "_cbBastN", "_cbRoll", "_cbDms"];
 _cb.tcPlaced = [];
 _cb.tcBase = new Map();
 function _cbTcPlacedClear() { _cb.tcPlaced = []; _cb.tcBase = new Map(); }
@@ -31134,6 +31162,8 @@ function _cbTcMarks(f, C, on) {
         f._cbIntercept = C.intercept;
     if (C.focus)
         f._cbFocus = C.focus;
+    if (C.sure)
+        f._cbSureNext = { k: C.sure, r: _cb.round };
     if (C.cover)
         f._cbCover = true;
     if (C.virulent) {
@@ -32273,7 +32303,7 @@ function cardBattlePreview(f, kind, id, target) {
     if (kind === "shuffle")
         return { text: "SHUFFLE \u00b7 THE USED CARDS BACK IN THE DECK", ok: "now" };
     if (kind === "team")
-        return cardBattleTeamTell(id);
+        return cardBattleTeamTell(id, target);
     if (kind === "option")
         return typeof cubeOptionTell === "function" ? cubeOptionTell(id, target) : null;
     if (typeof player !== "undefined" && f === player)
@@ -32495,7 +32525,7 @@ function _cbDragEnd(ev) {
     }
     if (D.kind === "team" && cardBattleDeckOn()) {
         if (off)
-            cardBattleTeam(D.id);
+            cardBattleTeam(D.id, aim && aim !== true ? aim : null);
         return;
     }
     {
@@ -39306,7 +39336,7 @@ function buildComplete(c) {
 let casinoCredits = 0;
 const BJ = { bets: [10, 25, 50, 100], dealerStands: 17, target: 21, high: 11, natural: 1.5, oneSuit: 2 };
 const BJ_MOODS = { happy: "😀", angry: "😡", money: "🤑", laughing: "😂" };
-let bjOpen = false, _bj = null;
+let bjOpen = false, _bj = null, _bjShelf = false, _bjShelfSay = "";
 function bjSuits() { return (typeof elementsFound === "function" ? elementsFound() : ["fire", "electric", "ice", "flux", "core", "toxic"]); }
 function bjDeck(rnd) {
     rnd = rnd || Math.random;
@@ -39411,6 +39441,18 @@ function rlSpin(el, bet, rnd) {
     _rl = { el, bet, land, win, credits, at: Date.now() };
     return { ok: true, land, win, credits };
 }
+const CASINO_SHELF = { price: 100 };
+function casinoShelf() { return typeof tacticIds === "function" && typeof tacticBanned === "function" ? tacticIds().filter(tacticBanned) : []; }
+function casinoBuy(id) {
+    if (casinoShelf().indexOf(id) < 0)
+        return { ok: false, why: "NOT ON THE SHELF" };
+    if (casinoCredits < CASINO_SHELF.price)
+        return { ok: false, why: "NEED " + CASINO_SHELF.price + " CREDITS" };
+    if (typeof tacticAdd !== "function" || !tacticAdd(id, 1))
+        return { ok: false, why: "NOT ON THE SHELF" };
+    casinoCredits -= CASINO_SHELF.price;
+    return { ok: true };
+}
 if (typeof STATION_KINDS !== "undefined")
     STATION_KINDS.blackjack = { name: "JACKPOT'S TABLE", verb: "PLAY BLACKJACK", classes: null,
         use: () => bjOpenTable() ? { ok: true, msg: "", quiet: true } : { ok: false, why: "THE TABLE IS SHUT" } };
@@ -39430,6 +39472,8 @@ function bjOpenTable() {
     rlOpen = false;
     clearTimeout(_rlTimer);
     _bj = null;
+    _bjShelf = false;
+    _bjShelfSay = "";
     bjOpen = true;
     root.classList.add("open");
     bjRender();
@@ -39480,8 +39524,14 @@ function bjRender() {
     purse.appendChild(_bjEl("div", "", "◆ " + (typeof shardCount === "number" ? shardCount : 0)));
     purse.appendChild(_bjEl("div", "bj-cr", "CREDITS " + casinoCredits));
     head.appendChild(purse);
+    if (!_bj || _bj.over)
+        head.appendChild(_bjBtn(_bjShelf ? "THE TABLE" : "BANNED SHELF", () => { _bjShelf = !_bjShelf; _bjShelfSay = ""; }));
     head.appendChild(_bjBtn("LEAVE", bjClose));
     root.appendChild(head);
+    if (_bjShelf) {
+        root.appendChild(_bjShelfBody());
+        return;
+    }
     const felt = _bjEl("div", "bj-felt");
     if (_bj) {
         const row = (label, hand, hide) => { const r = _bjEl("div", "bj-row"); r.appendChild(_bjEl("div", "bj-lab", label + (hide ? "" : " · " + bjValue(hand)))); const cs = _bjEl("div", "bj-cards"); hand.forEach((c, i) => cs.appendChild(_bjCard(c, hide && i === 1))); r.appendChild(cs); return r; };
@@ -39510,6 +39560,25 @@ function bjRender() {
         felt.appendChild(bets);
     }
     root.appendChild(felt);
+}
+function _bjPlain(s) { return String(s || "").replace(/<<|>>|\{\{|\}\}|\[\[|\]\]/g, "").replace(/<[^>]*>/g, ""); }
+function _bjShelfBody() {
+    const box = _bjEl("div", "bj-shelf");
+    box.appendChild(_bjEl("div", "bj-note big", "BANNED CARDS · " + CASINO_SHELF.price + " CREDITS EACH · PLAYED ONLY IN THE UNDERGROUND"));
+    if (_bjShelfSay)
+        box.appendChild(_bjEl("div", "bj-note", _bjShelfSay));
+    const row = _bjEl("div", "bj-shelfrow");
+    for (const id of casinoShelf()) {
+        const d = tacticDef(id), c = _bjEl("div", "bj-sc"), cost = typeof tacticCost === "function" ? tacticCost(id) : d.cost || 0;
+        c.appendChild(_bjEl("div", "bj-sct", d.team ? "TEAM · BANNED" : "TACTIC · BANNED"));
+        c.appendChild(_bjEl("div", "bj-scn", d.name));
+        c.appendChild(_bjEl("div", "bj-scf", _bjPlain(d.face)));
+        c.appendChild(_bjEl("div", "bj-scc", (d.team ? cost + " ENERGY FROM YOUR HAND" : cost + " ENERGY") + " · YOU OWN " + (typeof tacticOwned === "function" ? tacticOwned(id) : 0)));
+        c.appendChild(_bjBtn("BUY · " + CASINO_SHELF.price, () => { const r = casinoBuy(id); _bjShelfSay = r.ok ? d.name + " IS YOURS · PUT IT IN A DECK" : r.why; }, casinoCredits < CASINO_SHELF.price));
+        row.appendChild(c);
+    }
+    box.appendChild(row);
+    return box;
 }
 function _bjStyle() {
     if (document.getElementById("bjStyle"))
@@ -39542,6 +39611,12 @@ function _bjStyle() {
 #bjRoot .rl-lab { position: absolute; left: 50%; top: 50%; width: 80px; margin-left: -40px; margin-top: -7px; text-align: center; font: 900 12px var(--neo-font, sans-serif); color: #05070f; text-shadow: 0 0 3px rgba(255,255,255,0.7); transform-origin: 50% 50%; }
 #bjRoot .rl-pointer { position: absolute; left: 50%; top: -14px; margin-left: -12px; width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 26px solid #fff; filter: drop-shadow(0 2px 3px #000); }
 #bjRoot .bj-btn.rl-el { min-width: 0; padding: 0 14px; font-size: 16px; background: #0d1630; color: var(--c); border: 3px solid var(--c); } #bjRoot .bj-btn.rl-el.on { background: var(--c); color: #05070f; }
+#bjRoot .bj-shelf { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+#bjRoot .bj-shelfrow { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+#bjRoot .bj-sc { width: 210px; min-height: 250px; box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; gap: 8px; border-radius: 10px; border: 3px solid #ff4a4a; background: linear-gradient(160deg, #3a0a0a, #0b0505); box-shadow: 0 0 16px rgba(255,74,74,0.45), 3px 3px 0 rgba(0,0,0,0.5); }
+#bjRoot .bj-sct { font-size: 11px; font-weight: 900; letter-spacing: 0.08em; color: #ff8a8a; } #bjRoot .bj-scn { font-size: 22px; font-weight: 900; font-style: italic; color: #ffcf3a; }
+#bjRoot .bj-scf { flex: 1 1 auto; font-size: 14px; line-height: 1.3; color: #f2e6e6; } #bjRoot .bj-scc { font-size: 11px; font-weight: 900; color: #c9a9a9; letter-spacing: 0.05em; }
+#bjRoot .bj-sc .bj-btn { min-height: 44px; font-size: 16px; }
 #bjRoot .bj-end { font-size: 24px; font-weight: 900; font-style: italic; } #bjRoot .bj-end.win { color: #ffcf3a; } #bjRoot .bj-end.lose { color: #ff6b6b; } #bjRoot .bj-end.push { color: #d8f5e0; }`;
     document.head.appendChild(st);
 }
@@ -49898,12 +49973,25 @@ function _ciFightSpot(r) {
     const way = typeof facilityPath === "function" ? facilityPath(r.x, r.y, r.fight[0], r.fight[1]) : [[r.fight[0], r.fight[1]]];
     return way && way.length ? way : null;
 }
+function circuitDeckBanned() {
+    const d = typeof deckActive === "function" && typeof deckBanned === "function" ? deckActive() : null;
+    if (!d || !deckBanned(d).length)
+        return false;
+    const R = typeof facilityRoomAt === "function" && typeof _fp !== "undefined" && _fp && typeof player !== "undefined" ? facilityRoomAt(player.x, player.y, _fp.F) : null;
+    return !(R && typeof R.id === "string" && R.id.slice(0, 3) === "sd_");
+}
 function circuitChallenge(id, led) {
     const r = _ci.robots.find(q => q.id === id);
     if (!r || _ci.active || !circuitOn() || r.lead)
         return false;
     if (!led && Math.hypot(player.x - r.x, player.y - r.y) > CIRCUIT.reach) {
         _ciSay(r, "COME CLOSER TO CHALLENGE IT");
+        return false;
+    }
+    if (circuitDeckBanned()) {
+        _ciSay(r, "YOUR DECK HOLDS A BANNED CARD · UNDERGROUND ONLY");
+        if (typeof invSay === "function")
+            invSay("YOUR DECK HOLDS A BANNED CARD: PLAY IT IN THE UNDERGROUND, OR CHANGE DECKS", false);
         return false;
     }
     if (!led && r.zone && !(typeof battleStageReady === "function" && battleStageReady()) && _ciSettle(r.zone) < CIRCUIT.fightRoom) {
