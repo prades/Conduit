@@ -124,6 +124,14 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## The battle walked through (2026-12-19; `INSTINCT-BATTLES.md` §9.36; decided, nothing built)
+1. ~~**Which rating is your RP**~~ **Answered 2026-12-19:** a new rating, your own, from 1000, moving like chess.
+2. **RP's levels:** *answered in part 2026-12-19:* steps of 100 a tier (1000, 1100, 1200 ...). Still open: which robot, arena stage and tournament is which tier; how much a win gives and a loss takes.
+3. **Karma's other effects** (the owner: "Not sure yet", beside how you are treated and shop prices). *How RP turns into karma, answered 2026-12-19:* karma is RP's tier (a level every 100 RP above 1000, the agent's reading).
+4. ~~**A follower not with you joining a battle**~~ **Answered 2026-12-19:** followers outside the squad exist digitally, not roaming; HOLD and posts removed; one picked materialises out of the digital spark. Still open: how swapping squad members in the roster looks, and what becomes of followers posted in rooms in an old save.
+5. ~~**The ACT TWICE walk**~~ **Answered 2026-12-19:** as far as its own MOVE; RESET steps it back.
+6. **The attack's icon:** a symbol for each damage kind (slash, pierce, crush) and for an elemental hit; drafted in the pictures.
+7. **Readability** of the cards and the preview: the owner's "later topic".
 ## The robots' rewards and every robot's stages (2026-12-18, over `2026-11-17lb`, not stamped; `FACILITY-CIRCUIT.md` §2.13)
 
 The owner: "So, no, I don't think the carriers should give followers or eggs. They can give maybe an energy card of their type [...] Yeah, they should definitely have stages. And maybe higher rewards you can get, cards of that type." Built from his answers. The decks are not to be vetted now ("I'd like to just play them first").
@@ -137,7 +145,7 @@ The owner: "So, no, I don't think the carriers should give followers or eggs. Th
 8. Answered by this work: item 11 and item 12 of "The arena's robots" below (the older robots get stages and shards; no egg from any Carrier).
 
 ## The challenge's VS bars (2026-12-18, build `2026-11-17lg`; `FACILITY-CIRCUIT.md` §4, R2)
-1. **The look:** slanted bars, the robot's from the right and yours from the left, a white flash, VS between, the room dimmed (the agent's). Right, or another shape?
+1. ~~**The look:** slanted bars, the robot's from the right and yours from the left, a white flash, VS between, the room dimmed (the agent's). Right, or another shape?~~ **Answered 2026-12-19** (the owner: "I like the challenge screens"): approved as built in `2026-11-17lg`.
 2. **The robot's picture** is the dialogue's, 160 pixels, so it is a little soft that big. A sharper one would be a new bake of the robot's model. Wanted?
 3. **Your bar** shows the cube, your class if any, and how many followers you have; its right half is empty. Should it show more (your record, your rating)?
 4. **A robot's own challenge** holds its bars 1.4 s with no buttons while its forms come out. Longer, shorter?

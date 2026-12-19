@@ -670,7 +670,7 @@ Every deck keeps 10 energy of its element. The arena's four are as §2.12 (one s
      - Then **a white flash** and **VS** in the middle; then **CHALLENGE** (in the robot's colour) and **NOT NOW**. Either sweeps the bars out the way they came; CHALLENGE starts the battle as before (its forms pop out, the cut to the battle stage).
      - **A robot's own challenge** (it leads you out of a room too small, then turns, `circuitChallenge(id, true)`): the same bars with **CHALLENGES YOU!** and no buttons, held 1.4 s (`CIRCUIT.vs.hold`) while its forms pop out, then swept out by themselves.
      - **The words run along each bar's slant**, right beside its picture (the robot's right-aligned to its left, yours left-aligned to its right), the name big; the pictures stay upright (the owner's "aligned more correctly on those bars", 2026-12-18).
-     - The pictures are of the challengers, never their forms (the owner's words). The look, the timings (sweep 0.34 s, flash and VS at 0.3 s, out 0.38 s) and the slant are the agent's, provisional; reduced motion skips the sweeps.
+     - The pictures are of the challengers, never their forms (the owner's words). **The look approved** (the owner, 2026-12-19: "I like the challenge screens"); the timings (sweep 0.34 s, flash and VS at 0.3 s, out 0.38 s) are the agent's, provisional; reduced motion skips the sweeps.
    - Your squad's cards strike them.
    - **Win:** a booster pack opened free, and the robot marked beaten. **Lose or run:** the forms go back into it, nothing lost.
    - Its forms do not act yet: their turn passes.
