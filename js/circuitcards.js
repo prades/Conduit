@@ -114,10 +114,21 @@ function circuitCardsBegin() {
 // ── ITS EGG EVOLVES (the owner, 2026-12-06: "one of his eggs evolves mid-fight"; "It spends an energy card": as you evolve yours, by giving up an energy card of its element; FACILITY-CIRCUIT.md §0).
 // As its round begins, from the round the tutorial named on (R.evolve.round: the agent's, PROVISIONAL), the first of its eggs still standing (its line's order: the agent's, PROVISIONAL) is given an
 // energy card of its form's element, from its hand, else from the energy on it; with none, it waits for a round with one. Said in the log and over it; its form is the robot's own (circuitEggOf).
+// THE CARD ITS EGG EVOLVES BY, SURE (ONE DECK, 2026-12-19; the agent's, PROVISIONAL): with one shuffled pile and a draw of one card a round, the robot may hold no energy card of its egg's
+// element on the round the tutorial's lesson shows the egg evolving (it drew one every round before). So for a tutorial's line-up alone (R.evolve), one is brought to its hand: the next of
+// that element in its deck, else one off another of its forms, else one of its used cards. None anywhere: it waits, as before
+function _ccEvolveCard(R, el) {
+    const P = _cbPileSync(R), i = R.en.pool.lastIndexOf(el);
+    if (i >= 0) { let k = -1, seen = -1; for (let j = 0; j < P.length; j++) if (P[j] === "e" && ++seen === i) { k = j; break; } if (k >= 0) { P.splice(k, 1); R.en.pool.splice(i, 1); R.en.hand.push(el); return true; } }
+    for (const [b, L] of R.en.on) { const j = L.indexOf(el); if (j >= 0) { L.splice(j, 1); if (!L.length) R.en.on.delete(b); R.en.hand.push(el); return true; } }
+    const u = R.en.used.lastIndexOf(el); if (u >= 0) { R.en.used.splice(u, 1); R.en.hand.push(el); return true; }
+    return false;
+}
 function _ccEvolve(R) {
     const E = R.evolve; if (!E || E.done || !(_cb.round >= E.round) || typeof circuitRivalEvolve !== "function") return null;
     const a = _ccForms().find(f => f && !f.evolved && f.circuitEggOf && typeof EVOLUTIONS !== "undefined" && EVOLUTIONS[f.circuitEggOf]); if (!a) return null;
     const el = EVOLUTIONS[a.circuitEggOf].element, on = R.en.on.get(a) || []; let from = null;
+    if (R.en.hand.indexOf(el) < 0 && on.indexOf(el) < 0) _ccEvolveCard(R, el);   // (THE TUTORIAL'S SCRIPT under ONE DECK, 2026-12-19: its egg's card is sure on the round named, whatever the shuffle dealt)
     if (R.en.hand.indexOf(el) >= 0) { R.en.hand.splice(R.en.hand.indexOf(el), 1); from = "hand"; } else if (on.indexOf(el) >= 0) { on.splice(on.indexOf(el), 1); if (!on.length) R.en.on.delete(a); from = "on"; }
     if (!from) return null;
     R.en.used.push(el); const name = typeof _cbLogName === "function" ? _cbLogName(a) : "ITS EGG";

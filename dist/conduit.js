@@ -51010,6 +51010,40 @@ function circuitCardsBegin() {
     if (U && U.tut && typeof circuitTutorialLessonBegin === "function")
         circuitTutorialLessonBegin(def.id);
 }
+function _ccEvolveCard(R, el) {
+    const P = _cbPileSync(R), i = R.en.pool.lastIndexOf(el);
+    if (i >= 0) {
+        let k = -1, seen = -1;
+        for (let j = 0; j < P.length; j++)
+            if (P[j] === "e" && ++seen === i) {
+                k = j;
+                break;
+            }
+        if (k >= 0) {
+            P.splice(k, 1);
+            R.en.pool.splice(i, 1);
+            R.en.hand.push(el);
+            return true;
+        }
+    }
+    for (const [b, L] of R.en.on) {
+        const j = L.indexOf(el);
+        if (j >= 0) {
+            L.splice(j, 1);
+            if (!L.length)
+                R.en.on.delete(b);
+            R.en.hand.push(el);
+            return true;
+        }
+    }
+    const u = R.en.used.lastIndexOf(el);
+    if (u >= 0) {
+        R.en.used.splice(u, 1);
+        R.en.hand.push(el);
+        return true;
+    }
+    return false;
+}
 function _ccEvolve(R) {
     const E = R.evolve;
     if (!E || E.done || !(_cb.round >= E.round) || typeof circuitRivalEvolve !== "function")
@@ -51019,6 +51053,8 @@ function _ccEvolve(R) {
         return null;
     const el = EVOLUTIONS[a.circuitEggOf].element, on = R.en.on.get(a) || [];
     let from = null;
+    if (R.en.hand.indexOf(el) < 0 && on.indexOf(el) < 0)
+        _ccEvolveCard(R, el);
     if (R.en.hand.indexOf(el) >= 0) {
         R.en.hand.splice(R.en.hand.indexOf(el), 1);
         from = "hand";
