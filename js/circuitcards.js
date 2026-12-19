@@ -142,15 +142,16 @@ function _ccEvolve(R) {
 }
 function circuitCardsEnd() { if (typeof circuitTutorialLessonEnd === "function") circuitTutorialLessonEnd(); const R = _ccRob(); if (!R) return; for (const a of _cb.foes || []) if (a) { a._cbModsOn = null; a._cbTeamShield = false; a._cbRoll = 0; a._cbRollN = 0; a._cbHitRound = 0; } _cb.rob = null; }
 
-// ── ITS ENERGY: on a form, in the hand; paying as yours pays (its energy first, another element's before its own; then the hand, the needed element first) ──
+// ── ITS ENERGY: on a form, in the hand; paying as yours pays (HAND FIRST, THEN THE RIGHT EDGE, the owner, 2026-12-19, js/cardbattle.js _cbEnPlan: the needed element from the hand if there,
+//    else the form's first of it; then the hand, another element's before the form's own; then the form's energy from its first. Before 2026-12-19: its energy first, then the hand) ──
 function circuitEnergyOf(a) { const R = _ccRob(); const L = R && R.en.on.get(a); return L && !a.dead ? L.slice() : []; }
 function _ccCan(a, n, el) { const R = _ccRob(); if (!R) return false; if (!(n > 0)) return true; const on = R.en.on.get(a) || [], all = on.concat(R.en.hand); return all.length >= n && (!el || all.indexOf(el) >= 0); }
 function _ccPay(a, n, el) {   // n energy for a: the paid cards (to the used pile), or null (nothing taken)
     const R = _ccRob(); if (!R || !_ccCan(a, n, el)) return null; const paid = []; if (!(n > 0)) return paid;
     const on = R.en.on.get(a) || [], take = (L, i) => { paid.push(L.splice(i, 1)[0]); };
-    if (el) { let i = on.indexOf(el); if (i >= 0) take(on, i); else take(R.en.hand, R.en.hand.indexOf(el)); }
-    while (paid.length < n && on.length) { const i = on.findIndex(e => e !== a.element); take(on, i >= 0 ? i : 0); }
-    while (paid.length < n && R.en.hand.length) { const i = R.en.hand.findIndex(e => e === a.element); take(R.en.hand, i >= 0 ? i : 0); }
+    if (el) { const i = R.en.hand.indexOf(el); if (i >= 0) take(R.en.hand, i); else take(on, on.indexOf(el)); }
+    while (paid.length < n && R.en.hand.length) { const i = R.en.hand.findIndex(e => e !== a.element); take(R.en.hand, i >= 0 ? i : 0); }
+    while (paid.length < n && on.length) take(on, 0);
     if (!on.length) R.en.on.delete(a); for (const e of paid) R.en.used.push(e); return paid;
 }
 function _ccBack(a, paid) { const R = _ccRob(); if (!R || !paid || !paid.length) return; let L = R.en.on.get(a); if (!L) { L = []; R.en.on.set(a, L); } for (const e of paid) { const i = R.en.used.lastIndexOf(e); if (i >= 0) R.en.used.splice(i, 1); L.push(e); } }

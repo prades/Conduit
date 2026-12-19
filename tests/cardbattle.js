@@ -1806,8 +1806,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.b, 'guard_break,heavy_blow,quick_step,tag_team', 'a Brawler\'s'); same(r.s, 'elem_surge,focus,overcharge', 'a Mage\'s (REDRAW cut, 2026-12-06)'); same(r.c, 'counter,cover,perfect_block,rally', 'a Technician\'s'); same(r.card, 'chance|TACTIC|HEAVY BLOW|true', 'the dealt card'); same(r.four, 4, 'its cards with MOVE'); same(r.off, 0, 'with the switch off');
     });
     check('HEAVY BLOW: its basic hit, harder, and the enemy is pushed a hex away; not in the hand, it is not played; the twist is gone after its turn', () => {
-        const r = J(`(function(){ const o = {}; const { f, a } = __chance('brawler', null); o.base = __base(f, a); __hand(f, 'heavy_blow'); o.notDealt = cardBattlePlay(f, 'chance', 'guard_break', a); const h = a.health, k0 = cardHexKey(a.x, a.y), d0 = Math.hypot(a.x - f.x, a.y - f.y);
-            o.played = cardBattlePlay(f, 'chance', 'heavy_blow', a); o.banner = _cb.turn && _cb.turn.chance; __land(); o.dmg = h - a.health; o.moved = cardHexKey(a.x, a.y) !== k0; o.away = Math.hypot(a.x - f.x, a.y - f.y) > d0; o.mod = f._cbMod; return o; })()`);
+        const r = J(`(function(){ const o = {}; const R0 = Math.random; Math.random = () => 0.99; /* (the dice held, 2026-12-19: a basic hit that rolled its 15% status hit harder, and HEAVY BLOW's lead fell under ×1.2 now and then) */ const { f, a } = __chance('brawler', null); o.base = __base(f, a); __hand(f, 'heavy_blow'); o.notDealt = cardBattlePlay(f, 'chance', 'guard_break', a); const h = a.health, k0 = cardHexKey(a.x, a.y), d0 = Math.hypot(a.x - f.x, a.y - f.y);
+            o.played = cardBattlePlay(f, 'chance', 'heavy_blow', a); o.banner = _cb.turn && _cb.turn.chance; __land(); o.dmg = h - a.health; o.moved = cardHexKey(a.x, a.y) !== k0; o.away = Math.hypot(a.x - f.x, a.y - f.y) > d0; o.mod = f._cbMod; Math.random = R0; return o; })()`);
         same(r.notDealt, false, 'a chance card not in the hand'); same(r.played, true, 'played'); same(r.banner, 'HEAVY BLOW', 'its name on the turn'); ok(r.base > 0 && r.dmg > r.base * 1.2, 'harder than its basic hit: ' + r.base + ' then ' + r.dmg); same(r.moved, true, 'pushed off its hex'); same(r.away, true, 'pushed away'); same(r.mod, null, 'the twist after');
     });
     check('GUARD BREAK: a blocking enemy takes its whole hit, not half, and its block is broken; the dragged card says so', () => {
@@ -2481,10 +2481,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.open, '6:true:true:6:6', 'the opening hand: six cards from one deck, 2 energy and 2 other cards at least, six the most (ONE DECK, 2026-12-19; it was one energy and one tactic card)'); same(r.pools, '15:15:1', 'the rest in the deck, one count of it; the draw a round at Instinct level 1: one card'); same(r.dealt, false, 'no deal of its own');
         same(r.own, 'basic,move,ult,block,walk', 'its own cards: its BLOCK among them, before MOVE (2026-12-11)'); same(r.last, 'walk', 'MOVE last'); same(r.ownBlock, true, 'its own BLOCK, no card of the hand');
         same(r.f0, "heavy_blow+|focus+:1 ENERGY · 1 FROM HAND|overcharge-:1/4 ENERGY!NEEDS 4 ENERGY · HAS 1", 'the Brawler with no energy: its own HEAVY BLOW free; the Mage\'s FOCUS 0 + 1, paid by the hand\'s one energy card (THE HAND PAYS TOO); OVERCHARGE 3 + 1');
-        same(r.f2, "heavy_blow+|focus+:1 ENERGY|overcharge-:3/4 ENERGY!NEEDS 4 ENERGY · HAS 3", 'with two fire');
+        same(r.f2, "heavy_blow+|focus+:1 ENERGY · 1 FROM HAND|overcharge-:3/4 ENERGY!NEEDS 4 ENERGY · HAS 3", 'with two fire: FOCUS still paid from the hand first (HAND FIRST, THEN THE RIGHT EDGE, 2026-12-19)');
         same(r.g0, "heavy_blow-:1/3 ENERGY!NEEDS 3 ENERGY · HAS 1|focus+|overcharge+", 'the Mage with none: HEAVY BLOW 2 + 1; its own FOCUS and OVERCHARGE free');
         same(r.g3, "heavy_blow+:3 ENERGY|focus+|overcharge+", 'three fire: HEAVY BLOW paid by any energy, no element asked');
-        same(r.gOk, "heavy_blow+:3 ENERGY|focus+|overcharge+", 'with an electric among them, the same');
+        same(r.gOk, "heavy_blow+:3 ENERGY · 1 FROM HAND|focus+|overcharge+", 'with an electric among them, the same, the hand\'s card back and paying first (HAND FIRST, 2026-12-19)');
         same(r.strip, true, 'the strip'); same(r.costs, '0,2,3,,,fire,core', 'the listed costs (a class card asks no element of its own) and elements');
         same(r.costFor, 'heavy_blow=0/3/3* focus=1/0/1* overcharge=4/0/4* cover=2/2/0* quick_step=0/2/2* seep=1/1/1 adrenaline=3/3/3 double_time=3/3/3 riptide=2/2/2', 'each card\'s cost on a Brawler, a Mage, a Technician: the eleven class cards (*) free on their class and + 1 on another; step 5\'s cards (ADRENALINE, DOUBLE TIME and RIPTIDE among them) as listed');
         same(r.lift, 'ready/ready/ready', "the Brawler's strip: the cards can be lifted while one of yours could play them"); same(r.lift0, 'ready', 'the Mage without energy: OVERCHARGE still ready, free for its class');
@@ -2543,7 +2543,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.play = cardBattlePlay(g, 'chance', 'focus', null); o.hand = cardBattleDeckState().hand.join(); o.order = _cb.orders.length + ':' + g._cbFocus + ':' + _cb.acted.has(g); cardBattlePlay(f, 'basic', null, a);   /* (the Mage has had its one thing: the Brawler strikes) */
             cardBattleEndTurn(); __playOut(); __toPick(); o.round2 = _cb.round + ':' + (_cb.popPick === player); return o; })()`);
         same(r.off, 'false:false', 'off: no YOU in the band, the pop-up on the first follower'); same(r.on, 'true:true', 'on: YOU in the band, the round opens on you');
-        same(r.you, "ready:FREE/ready:FREE/ready:FREE/ready:2 ENERGY/false", "your column's chips, each read by the follower who can play it cheapest (2026-12-06): HEAVY BLOW the Brawler's, FOCUS and OVERCHARGE the Mage's, each free on its class; PERFECT BLOCK, a Technician's with none in this squad, 1 + 1 paid by the Brawler's two fire; no BLOCK card (2026-12-11)"); same(r.energy, true, 'the energy hand in your column');
+        same(r.you, "ready:FREE/ready:FREE/ready:FREE/ready:2 ENERGY · 1 FROM HAND/false", "your column's chips, each read by the follower who can play it cheapest (2026-12-06): HEAVY BLOW the Brawler's, FOCUS and OVERCHARGE the Mage's, each free on its class; PERFECT BLOCK, a Technician's with none in this squad, 1 + 1, the hand's card first, then the Brawler's fire (HAND FIRST, THEN THE RIGHT EDGE, 2026-12-19); no BLOCK card (2026-12-11)"); same(r.energy, true, 'the energy hand in your column');
         same(r.tellMage, 'FOCUS → THUNDERHEAD', 'over the Mage'); same(r.tellBrawler, 'FOCUS → QUILLSTONE', 'over the Brawler: a Mage\'s class card, 0 + 1, paid by its fire (2026-12-06)');
         same(r.play, true, 'the Mage plays it'); same(r.hand, 'heavy_blow,overcharge,perfect_block', 'out of the hand'); same(r.order, '0:2:true', 'placed at once: FOCUS on it, no order; an ACTION card, so it is the Mage\'s one thing this round (CARD TYPES, INSTINCT-BATTLES.md §9.23; was: its action point its own, step 5)');
         same(r.round2, '2:true', 'round 2 opens on you again');
@@ -2553,7 +2553,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             for (const u of followers) { __nextTo(u, a); u._cbExtra = 0; u._cbSpeedPt = false; __enSet(u, [u.element, u.element, u.element, u.element, u.element]); }
             const sync = () => { if (typeof _cbEls !== 'undefined' && _cbEls) _cbEls.popF = _cb.popPick; }, sh = () => _cb.popPick === player ? 'Y' : followers.indexOf(_cb.popPick);
             _cb.popPick = g; sync(); o.a = [sh()]; cardBattlePlay(g, 'basic', null, a); sync(); o.a.push(sh()); cardBattlePlay(h, 'basic', null, a); sync(); o.a.push(sh()); cardBattlePlay(f, 'basic', null, a); sync(); o.a.push(sh()); o.a = o.a.join(' '); o.q1 = q();
-            const eg = cardBattleEnergyOf(g).length, hand = _cb.en.hand.slice().sort().join();
+            const eg = cardBattleEnergyOf(g).length, gp = ((_cb.orders.find(x => x.f === g) || {}).paid || {}).hand || [], hand = _cb.en.hand.concat(gp).sort().join();   /* (HAND FIRST, 2026-12-19: what its order paid from the hand comes back to it) */
             o.reset = cardBattleResetUnit(g); sync(); o.r1 = [sh(), q(), _cb.acted.has(g), _cbHasBack(g), _cb.en.hand.slice().sort().join() === hand].join('|'); o.say = _cb.say && _cb.say.text;
             cardBattlePlay(g, 'basic', null, a); o.q2 = q(); o.nobody = cardBattleResetUnit(null) + ':' + cardBattleResetUnit(player);
             _cb.playing = true; o.whilePlaying = cardBattleResetUnit(h); _cb.playing = false;
@@ -2571,7 +2571,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             return o; })()`);
         same(r.a, '1 2 0 0', 'the one shown after each order: the next with no order, round to the top; the last, none left, stays');
         same(r.q1, '1 2 0', 'the queue as given');
-        same(r.reset, true, 'RESET'); same(r.r1, '1|2 0|false|false|true', 'the first one reset: shown, its order out of the queue, its action point its own, nothing left to take back, the hand as it was'); ok(/RESET/.test(r.say || ''), 'said: ' + r.say);
+        same(r.reset, true, 'RESET'); same(r.r1, '1|2 0|false|false|true', 'the first one reset: shown, its order out of the queue, its action point its own, nothing left to take back, the hand as it was before its order (what its order paid from the hand back: HAND FIRST, 2026-12-19)'); ok(/RESET/.test(r.say || ''), 'said: ' + r.say);
         same(r.q2, '2 0 1', 'ordered again: the queue\'s last'); same(r.nobody, 'false:false', 'nobody, or the cube: nothing'); same(r.whilePlaying, false, 'not while the orders play out');
         same(r.seq, '2 0 1', 'END TURN: played in the order given ' + r.dbg);
         same(r.hb, true, 'HEAVY BLOW on an enemy (its basic order with it)'); same(r.dt, true, 'DOUBLE TIME on the Mage');
@@ -2707,12 +2707,12 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.two = cardBattlePlay(f, 'basic', null, a) + ':' + cardBattlePlay(f, 'basic', null, a) + ':' + _cb.orders.filter(x => x.f === f).length + ':' + f._cbExtra + ':' + _cbSpent(f); o.three = cardBattlePlay(f, 'basic', null, a) + ':' + (_cb.say ? _cb.say.text : '');
             o.back = cardBattleUnorder(f) + ':' + f._cbExtra + ':' + _cb.acted.has(f) + ':' + _cbSpent(f); __enSet(f, ['fire', 'fire', 'fire']); o.again = cardBattlePlay(f, 'move', evoMoveIds(followerMoveDef(f))[0], a) + ':' + _cb.orders.filter(x => x.f === f).map(x => x.kind).join();   /* (ADRENALINE took its energy; the move needs some) */
             o.dt = cardBattlePlay(g, 'chance', 'double_time', null) + ':' + g._cbExtra; __enSet(g, ['electric', 'electric', 'electric']); o.gTwo = cardBattlePlay(g, 'basic', null, a) + ':' + cardBattlePlay(g, 'move', evoMoveIds(followerMoveDef(g))[0], a) + ':' + _cb.orders.filter(x => x.f === g).length;   /* (its basic and a move: the same card twice would wait on its cooldown) */
-            const html = cardBattleScreen && (function(){ try { cardBattleScreen(); } catch (e) {} return ''; })(); o.cur = _cbCurrent() === h; o.handLeft = cardBattleDeckState().hand.join() + '/' + cardBattleEnergyInfo().hand.join();
+            _cb.en.hand = ['fire', 'ice'];   /* (HAND FIRST, 2026-12-19: the cards played took the hand's energy first; two put back for the round's end, as this check had them) */ const html = cardBattleScreen && (function(){ try { cardBattleScreen(); } catch (e) {} return ''; })(); o.cur = _cbCurrent() === h; o.handLeft = cardBattleDeckState().hand.join() + '/' + cardBattleEnergyInfo().hand.join();
             cardBattlePlay(h, 'basic', null, a); const u0 = _cb.en.used.length, push = cardBattlePush; cardBattlePush = function (t) { return t === a ? false : push.apply(this, arguments); };   /* (the enemy not pushed: on the old floor a wall behind it held it; on the hexagon floor's hall a blow pushed it out of the Technician's reach, 2026-12-12) */
             cardBattleEndTurn(); const seq = []; try { let last = null; for (let i = 0; i < 3000 && cardBattleActive() && (cardBattlePlaying() || (_cb.turn && _cb.turn.who === 'act')); i++) { const T = _cb.turn; if (T && T.who === 'act' && T !== last) { last = T; seq.push(followers.indexOf(T.f)); } __live(1); } } finally { cardBattlePush = push; } o.seq = seq.join();   /* (each act once, the same follower twice in a row counted twice) */ o.round2 = _cb.round; __toPick(); for (let i = 0; i < 9 && _cb.turn && _cb.turn.who === 'pick'; i++) instinctPick('tactic'); _cb.tc.draw = 0; __toPick(); o.after = _cb.round + ':' + cardBattleDeckState().hand.join() + ':' + __sorted(_cb.tc.used) + ':' + (cardBattleEnergyInfo().hand.length === _cb.inst.level) + ':' + (_cb.en.used.length - u0) + '+' + (_cb.en.used.indexOf('ice') >= 0) + ':' + f._cbExtra + ':' + g._cbExtra;
             o.placed = [...(_cb.en.on.entries())].map(e => followers.indexOf(e[0]) + ':' + e[1].join()).join('|');
             return o; })()`);
-        ok(/A BRAWLER'S CARD/.test(r.adrNo), 'ADRENALINE by the Mage: ' + r.adrNo); same(r.adr, 'true:1:false:0', 'ADRENALINE: a second action point, 1 fire + 2 paid');
+        ok(/A BRAWLER'S CARD/.test(r.adrNo), 'ADRENALINE by the Mage: ' + r.adrNo); same(r.adr, 'true:1:false:2', 'ADRENALINE: a second action point, 1 fire + 2 paid: the hand\'s fire and ice first, then one of its fire (HAND FIRST, 2026-12-19)');
         same(r.two, 'true:true:2:0:true', 'two orders'); ok(/^false:QUILLSTONE · .+ IS ITS TURN$/.test(r.three), 'a third refused, naming its turn (FOCUS IS ITS TURN, the playtest: docs/TACTIC-PLAYTEST.md): ' + r.three); same(r.back, 'true:1:true:false', 'one taken back: the point is back'); same(r.again, 'true:basic,move', 'and spent again');
         same(r.dt, 'true:1', 'DOUBLE TIME on the Mage'); same(r.gTwo, 'true:true:2', 'two orders for the Mage'); same(r.cur, true, 'the Technician is the one still to order'); same(r.handLeft, 'cover/fire,ice', 'COVER and the two energy cards still in the hand');
         same(r.seq, '0,0,1,1,2', 'the play-out: the Brawler twice, the Mage twice, the Technician'); same(r.after, '2:cover:adrenaline,double_time:true:1+true:0:0', 'round 2: COVER, not played, STAYS in the hand (2026-12-19; it was discarded with it), the two played used; the two energy cards left each attached to the one with the least energy (the owner, 2026-12-05): one of another element lapsed, one kept (used: one); as many cards drawn as the Instinct level (the deck here holds energy alone); the second action points gone');
@@ -2731,10 +2731,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             __enSet(f, ['fire', 'fire', 'fire']); o.adr = cardBattlePlay(f, 'chance', 'adrenaline', null) + ':' + E(f); o.adrFirst = cardBattlePlay(f, 'basic', null, a); o.adrSecond = mc(f) + ':' + cardBattlePlay(f, 'move', mv(f), a);
             return o; })()`);
         same(r.costs, '0,2,0,1,0,2', 'QUICK STEP on the Brawler 0, on the Technician 1 + 1; FOCUS on the Mage 0, on the Brawler 0 + 1; COVER on the Technician 0, on the Mage 1 + 1');
-        same(r.focus, 'true:0:2', 'FOCUS on the Brawler: one ice paid (any energy)'); same(r.focusBack, 'true:ice:0:true', 'taken back: the ice to the hand, FOCUS off, the card in the hand');
+        same(r.focus, 'true:0:2', 'FOCUS on the Brawler: one ice paid (any energy)'); same(r.focusBack, 'true::0:true', 'taken back: the ice back on it (on it before this round: only this round\'s energy goes to the hand, 2026-12-19; till then to the hand), FOCUS off, the card in the hand');
         same(r.cover, 'true:3:true', 'COVER on the Technician: free'); same(r.coverBack, 'true:3:0:false', 'taken back: nothing was paid, nothing comes back');
         same(r.qs, 'true:1:1:false', 'QUICK STEP on the Technician: 2 paid, one action point more'); same(r.qsTwo, 'true:true:2:true', 'two orders'); same(r.qsThree, false, 'a third refused');
-        same(r.qsNo, false, 'its second order first'); same(r.qsBack, 'true:0:2:1:0', 'the orders taken back, then the card: the point gone, its 2 energy to the hand');
+        same(r.qsNo, false, 'its second order first'); same(r.qsBack, 'true:0:0:3:0', 'the orders taken back, then the card: the point gone, its 2 energy back on it (on it before this round: only this round\'s goes to the hand, 2026-12-19; till then to the hand)');
         same(r.dt, 'true:0:1:true', 'DOUBLE TIME on the Mage, 1 electric + 2 paid; the pop-up says so'); ok(r.c0 > 0, 'its MOVE costs energy: ' + r.c0); same(r.first, 'true:0', 'its first order given: the next costs nothing');
         same(r.second, 'true:true:0:0:2', 'its second order, its MOVE, paid nothing'); same(r.dtBack, '1:true:false:0', 'both taken back: the free order its own again, the first order paid again');
         same(r.adr, 'true:0', 'ADRENALINE on the Brawler'); same(r.adrFirst, true, 'its first order'); ok(/^[1-9]\d*:false$/.test(r.adrSecond), 'ADRENALINE\'s second order still costs: ' + r.adrSecond);
@@ -2814,8 +2814,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
               o.branded = st0 !== st1; o.form = f.evolved; o.spent = !f._cbBrand + ':' + !f._cbPerfect; o.next = cardBattleGuard(f, a, 40); }
             return o; })()`);
         same(r.costs, '0,1,2', 'free, 1 energy, 2 energy'); same(r.rar, 'refined', 'ELEMENTAL BLOCK\'s rarity by its cost'); same(r.icon, true, 'it has a symbol');
-        same(r.pb, true, 'PERFECT BLOCK played (by a ' + r.role + ')'); same(r.pbState, 'true:true:true:3', 'braced, perfect, its action spent; free on a Technician, its class (2026-12-06: it cost 1)'); same(r.second, true, 'a second block card: on the same block (it was refused, its action spent, till 2026-12-11)'); same(r.stack, 'true:true:1', 'both on the block: perfect and branded, ELEMENTAL BLOCK\'s 2 paid'); same(r.end, true, 'the turn can be ended with only a block card played');
-        same(r.eb, true, 'ELEMENTAL BLOCK played'); same(r.ebState, 'true:true:true:true:0', 'braced, perfect, branded, its action spent, 2 energy paid'); same(r.first, 0, 'the first blow does nothing'); same(r.branded, true, 'and the one who struck takes the blocker\'s status (' + r.form + ')'); same(r.spent, 'true:true', 'once'); same(r.next, 40, 'cardBattleGuard leaves the next blow to the block\'s half');
+        same(r.pb, true, 'PERFECT BLOCK played (by a ' + r.role + ')'); same(r.pbState, 'true:true:true:3', 'braced, perfect, its action spent; free on a Technician, its class (2026-12-06: it cost 1)'); same(r.second, true, 'a second block card: on the same block (it was refused, its action spent, till 2026-12-11)'); same(r.stack, 'true:true:2', 'both on the block: perfect and branded, ELEMENTAL BLOCK\'s 2 paid, the hand\'s card first (HAND FIRST, 2026-12-19)'); same(r.end, true, 'the turn can be ended with only a block card played');
+        same(r.eb, true, 'ELEMENTAL BLOCK played'); same(r.ebState, 'true:true:true:true:1', 'braced, perfect, branded, its action spent, 2 energy paid, the hand\'s card first (HAND FIRST, 2026-12-19)'); same(r.first, 0, 'the first blow does nothing'); same(r.branded, true, 'and the one who struck takes the blocker\'s status (' + r.form + ')'); same(r.spent, 'true:true', 'once'); same(r.next, 40, 'cardBattleGuard leaves the next blow to the block\'s half');
     });
 
     check('THE ONE WITH THE LEAST ENERGY (the owner, 2026-12-05): as your round ends every energy card left in the hand is attached, each to the follower holding the least then; a tie goes to one whose own element the card is', () => {
@@ -3049,7 +3049,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.brace = cardBattlePlay(h, 'chance', 'brace', null) + ':' + _cbSpent(h) + ':' + cardBattleTcRefund(h, 'brace') + ':' + !!h._cbBlock + ':' + _cbSpent(h);
             cardBattlePlay(g, 'basic', null, a); cardBattlePlay(h, 'basic', null, a); cardBattleEndTurn(); __playOut(); o.burned = a.burning > 0; return o; })()`);
         same(r.lash, 'true:true:basic', 'INFERNO LASH held on the Brawler, its basic order given'); same(r.quake, 'true:', 'QUAKE: done at once, nothing to take back');
-        same(r.int, 'true:intercept:true:0:0:1', 'INTERCEPT taken back: the mark off, the energy paid to your hand (§9.13)'); same(r.brace, 'true:true:true:false:false', 'BRACE taken back: no block, its action point its own');
+        same(r.int, 'true:intercept:true:0:1:0', 'INTERCEPT taken back: the mark off, the energy paid back on it (on it before this round: only this round\'s goes to your hand, 2026-12-19; §9.13 had it to the hand)'); same(r.brace, 'true:true:true:false:false', 'BRACE taken back: no block, its action point its own');
         same(r.burned, true, 'the play-out: the lashed enemy BURNED');
     });
 
@@ -3082,7 +3082,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             __robPlan(['heavy_blow', 'inferno_lash', 'charge'], ['fire'], [[R, ['fire']]]); const P = rob.plays.get(R); o.mods = P.mods.map(m => m.id).join(); o.left = rob.tc.hand.join(); o.paid = circuitEnergyOf(R).length + ':' + rob.en.hand.length; o.noBlock = _cb.foePlan.get(R).u;
             const w = circuitCardsSlot(R, f, false); o.slot = (w || '') + ':' + (R._cbModsOn || []).map(C => C.name).join(); o.log = _cb.log.some(L => /FIRE CARRIER · HEAVY BLOW · QUILLSTONE · ON ITS HIT/.test(L.text)); return o; })()`);
         same(r.mods, 'heavy_blow,inferno_lash', 'HEAVY BLOW (×1.5 first; free on its Brawler) and INFERNO LASH (2: its fire and the hand\'s); CHARGE not: it has not moved'); same(r.left, 'charge', 'CHARGE left in the hand');
-        same(r.paid, '0:0', 'paid from its energy, then the hand'); same(r.noBlock, 1, 'VANGUARD never blocks'); same(r.slot, ':HEAVY BLOW,INFERNO LASH', 'on its hit at its slot'); same(r.log, true, 'said in the log');
+        same(r.paid, '0:0', 'paid from the hand, then its energy (HAND FIRST, THEN THE RIGHT EDGE, 2026-12-19)'); same(r.noBlock, 1, 'VANGUARD never blocks'); same(r.slot, ':HEAVY BLOW,INFERNO LASH', 'on its hit at its slot'); same(r.log, true, 'said in the log');
     });
     check('A MODIFY CARD\'S SPARK (the owner, 2026-12-19: "I like the pixel dust"; INSTINCT-BATTLES.md §9.36): your MODIFY card laid sparks its follower\'s hex, once, for CARD_SPARK.life frames; an ACTION card does not; a robot\'s MODIFY cards going on its form\'s hit spark that form\'s hex', () => {
         const r = J(`(function(){ const o = {}; const { f, g, a } = __tc(['heavy_blow', 'on_a_roll']); __enSet(f, ['fire', 'fire', 'fire']); __enSet(g, ['fire', 'fire', 'fire']); _cb.sparks = []; const hk = u => { const q = _cbSq(u), c = cardHex(q[0], q[1]); return cardHexKey(c[0], c[1]); };
@@ -3093,6 +3093,59 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.rob = [cardBattleSparks().length, cardBattleSparks().length && cardHexKey(cardBattleSparks()[0].x, cardBattleSparks()[0].y) === hk(R)].join(); return o; })()`);
         same(r.mod, 'true,1,true', 'HEAVY BLOW laid: a spark on its follower\'s hex'); same(r.act, 'action,true,1', 'ON A ROLL (an ACTION card): no spark'); same(r.gone, 0, 'gone after its half second');
         same(r.robPlan, 0, 'a robot\'s plan sparks nothing'); same(r.rob, '1,true', 'its MODIFY cards on its form\'s hit: a spark on that form\'s hex');
+    });
+    check('HAND FIRST, THEN THE RIGHT EDGE (the owner, 2026-12-19: "Attacks and cards use unequipped energy from hand first then the energy nearest to the right edge of the equipped energy"; "Attacks + cards: hand first"): a cost is paid from the hand first, then from the follower\'s first cards (index 0, the plate\'s right edge); a card asking its element takes it from the hand if there, else its nearest the right edge; taken back, each card goes back to its place; a robot pays the same way', () => {
+        const r = J(`(function(){ const o = {}; const { f, g, a } = __tc(['corrode']); const c = cardBattleCost(f, 'chance', 'corrode'); o.c = c;
+            __enSet(f, ['electric', 'fire', 'toxic']); _cb.en.hand = ['ice']; o.plan = JSON.stringify(cardBattlePayPlan(f, 'chance', 'corrode'));
+            const p = _cbEnPay(f, 'chance', 'corrode'); o.paid = p.join() + '|' + p.hand.join() + '|' + _cb.en.hand.join() + '|' + cardBattleEnergyOf(f).join();
+            _cbEnRefund(f, p); o.back = _cb.en.hand.join() + '|' + cardBattleEnergyOf(f).join();
+            o.ask = [tacticNeedsOwn('res_warp_field'), tacticOwnCount('res_warp_field'), cardBattleCost(f, 'chance', 'res_warp_field')].join(); __enSet(f, ['fire', 'flux', 'fire', 'flux']); _cb.en.hand = ['fire', 'fire']; o.askPlan = JSON.stringify(cardBattlePayPlan(f, 'chance', 'res_warp_field'));
+            _cb.en.hand = ['flux', 'fire']; o.askHand = JSON.stringify(cardBattlePayPlan(f, 'chance', 'res_warp_field'));
+            __enSet(g, ['electric', 'electric']); _cb.en.hand = ['ice']; const n = cardBattleCost(g, 'basic', null); o.basic = n + ':' + JSON.stringify(cardBattlePayPlan(g, 'basic', null)) + ':' + _cbEnFromHand(g, 'basic', null, n);
+            const { R, rob } = __rob('carrier_fire'); rob.en.hand = ['ice', 'fire']; rob.en.on.set(R, ['fire', 'water']); const rp = _ccPay(R, 3, null); o.rob = rp.join() + '|' + rob.en.hand.join() + '|' + circuitEnergyOf(R).join();
+            return o; })()`);
+        same(r.c, 2, 'CORRODE costs the Brawler 2');
+        same(r.plan, '{"n":2,"hand":[0],"on":[0]}', 'the hand\'s card first, then its first card (the right edge)');
+        same(r.paid, 'ice,electric|ice||fire,toxic', 'paid: the hand\'s ice, then its electric; fire and toxic stay');
+        same(r.back, 'ice|electric,fire,toxic', 'taken back: each in its place');
+        same(r.ask, 'flux,2,3', 'WARP FIELD (a RESONANCE card) asks 2 flux, 3 on a Brawler');
+        same(r.askPlan, '{"n":3,"hand":[0],"on":[1,3]}', 'no flux in the hand: its two flux (each nearest the right edge) for the ask, then the hand\'s fire');
+        same(r.askHand, '{"n":3,"hand":[0,1],"on":[1]}', 'a flux in the hand: that one first, its own nearest the right edge for the second, then the hand\'s fire');
+        same(r.basic, '1:{"n":1,"hand":[0],"on":[]}:1', 'a Mage\'s basic hit (1): the hand\'s card, its own kept; the tab says 1 FROM HAND');
+        same(r.rob, 'ice,fire,fire||water', 'a robot (2026-12-19): the hand first (another element\'s before its own), then its form\'s first card');
+    });
+    check('THIS ROUND\'S ENERGY AND RESET (the owner, 2026-12-19: "Make sure you only return energy that was placed this turn with reset button"; "you should be able to rearrange them"): energy attached this round is marked; slid along the row it keeps its mark; RESET gives it back to the hand and only it, even when an order had spent it; RESET shows with only that to give back; a tactic card taken back gives its hand\'s and this round\'s energy to the hand, the older back on it; END TURN ends the round\'s marks', () => {
+        const r = J(`(function(){ const o = {}; const { f, g, a } = __tc(['corrode', 'corrode']); __enSet(g, ['electric', 'electric', 'electric']); _cb.en.hand = ['ice', 'fire'];
+            o.can0 = cardBattleResetCan(g); o.att = cardBattleAttach('ice', g); o.fresh = cardBattleEnergyFresh(g).join() + '|' + cardBattleEnergyOf(g).join() + '|' + cardBattleResetCan(g);
+            o.move = [cardBattleEnergyMove(g, 3, 0), cardBattleEnergyOf(g).join(), cardBattleEnergyFresh(g).join(), cardBattleEnergyMove(g, 0, 0)].join('|');
+            o.reset = cardBattleResetUnit(g); o.after = _cb.en.hand.slice().sort().join() + '|' + cardBattleEnergyOf(g).join() + '|' + cardBattleEnergyFresh(g).length + '|' + cardBattleResetCan(g); o.say = _cb.say && _cb.say.text;
+            _cb.en.hand = ['ice']; cardBattleAttach('ice', g); cardBattleEnergyMove(g, 3, 0); o.ord = cardBattlePlay(g, 'basic', null, a); o.spent = cardBattleEnergyOf(g).join() + '|' + cardBattleEnergyFresh(g).length;
+            o.reset2 = cardBattleResetUnit(g); o.after2 = _cb.en.hand.join() + '|' + cardBattleEnergyOf(g).join() + '|' + _cb.orders.length;
+            __enSet(f, ['fire', 'fire', 'fire']); _cb.en.hand = ['ice', 'fire']; cardBattleAttach('fire', f); cardBattleEnergyMove(f, 3, 0); o.tc = _cbTcPlace(f, 'corrode', a, null); o.tcPaid = _cb.en.hand.join() + '|' + cardBattleEnergyOf(f).join();
+            o.tcBack = cardBattleTcRefund(f, 'corrode'); o.tcAfter = _cb.en.hand.slice().sort().join() + '|' + cardBattleEnergyOf(f).join() + '|' + cardBattleEnergyFresh(f).length;
+            __enSet(f, ['fire', 'fire']); _cb.en.hand = ['ice', 'toxic']; cardBattleAttach('toxic', f); _cbTcPlace(f, 'corrode', a, null); cardBattleTcRefund(f, 'corrode'); o.tcOld = _cb.en.hand.join() + '|' + cardBattleEnergyOf(f).join() + '|' + cardBattleEnergyFresh(f).join();
+            _cbTcPlacedClear(); o.ended = cardBattleEnergyFresh(f).length + ':' + cardBattleResetCan(f); return o; })()`);
+        same(r.can0, false, 'nothing to take back: no RESET'); same(r.att, true, 'ice attached to the Mage');
+        same(r.fresh, '3|electric,electric,electric,ice|true', 'this round\'s: the ice, its fourth (the left end); RESET with only that');
+        same(r.move, 'true|ice,electric,electric,electric|0|false', 'slid to the right edge, its mark with it; onto its own place, nothing');
+        same(r.reset, true, 'RESET'); same(r.after, 'fire,ice|electric,electric,electric|0|false', 'the ice back in the hand, the three from before stay');
+        ok(/RESET · 1 ENERGY TO YOUR HAND/.test(r.say || ''), 'said: ' + r.say);
+        same(r.ord, true, 'its basic hit ordered'); same(r.spent, 'electric,electric,electric|0', 'paid with this round\'s ice (at the right edge, the hand empty)');
+        same(r.reset2, true, 'RESET'); same(r.after2, 'ice|electric,electric,electric|0', 'the order out, the ice back in the hand, not on it');
+        same(r.tc, true, 'CORRODE placed'); same(r.tcPaid, '|fire,fire,fire', 'paid: the hand\'s ice, then this round\'s fire at the right edge');
+        same(r.tcBack, true, 'taken back'); same(r.tcAfter, 'fire,ice|fire,fire,fire|0', 'its hand\'s ice and this round\'s fire to the hand (2026-12-05: "returned to the hand"), the older fire stays');
+        same(r.tcOld, 'ice|fire,fire,toxic|2', 'paid with the hand\'s ice and an older fire: the ice to the hand, the fire back on it in its place, this round\'s toxic still marked');
+        same(r.ended, '0:false', 'the round played out: no marks, nothing for RESET');
+    });
+    check('THE RESONANCE WAVE (the owner, 2026-12-19: "the whole field gets a digital wave"; the drafts approved): WARP FIELD put on the field starts a wave from its follower over the whole field, in flux\'s colour; each of your rounds after begins with a smaller one, 3 hexes out; each lasts its life', () => {
+        const r = J(`(function(){ const o = {}; const { f, a } = __tc(['res_warp_field']); _cb.en.hand = ['flux', 'flux', 'flux']; _cb.waves = [];
+            o.played = _cbTcPlace(f, 'res_warp_field'); const w = cardBattleWaves(); o.w = w.length + ':' + (w[0] && w[0].col === energyColor('flux')) + ':' + (w[0] && w[0].small) + ':' + (w[0] && w[0].out > 3);
+            const q = _cbSq(f), h = cardHex(q[0], q[1]); o.from = !!w[0] && Math.hypot(w[0].x - h[0], w[0].y - h[1]) < 0.01;
+            const f0 = frame; frame = f0 + RESONANCE_WAVE.life; o.gone = cardBattleWaves().length; frame = f0;
+            __spRound(); const w2 = cardBattleWaves().filter(x => x.small); o.round = w2.length + ':' + (w2[0] && w2[0].out) + ':' + (w2[0] && w2[0].col === energyColor('flux'));
+            _cb.res = null; _cb.waves = []; __spRound(); o.none = cardBattleWaves().length; return o; })()`);
+        same(r.played, true, 'WARP FIELD played'); same(r.w, '1:true:false:true', 'one wave, flux\'s colour, the whole field'); same(r.from, true, 'from its follower\'s hex'); same(r.gone, 0, 'gone after its life');
+        same(r.round, '1:3:true', 'the next round: a smaller one, 3 hexes out, the same colour'); same(r.none, 0, 'none on the field: no wave');
     });
     check('ITS CARDS ON THE BLOW: a MODIFY card on a robot form\'s hit acts on one of yours as yours do on its forms (HEAVY BLOW ×1.5, RAW POWER ×1.5 and no status, INFERNO LASH BURNING); a robot form\'s BACKLASH reads a blow of yours on it; HOLD THE LINE on its forms stops a blow of yours', () => {
         const r = J(`(function(){ const o = {}; const { f, R, rob } = __rob('carrier_fire'); __nextTo(R, f);
