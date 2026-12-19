@@ -125,7 +125,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
 ## The challenge's VS bars (2026-12-18, build `2026-11-17lg`; `FACILITY-CIRCUIT.md` §4, R2)
-1. **The look:** slanted bars, the robot's from the right and yours from the left, a white flash, VS between, the room dimmed (the agent's). Right, or another shape?
+1. ~~**The look:** slanted bars, the robot's from the right and yours from the left, a white flash, VS between, the room dimmed (the agent's). Right, or another shape?~~ **Answered 2026-12-19** (the owner: "I like the challenge screens"): approved as built in `2026-11-17lg`.
 2. **The robot's picture** is the dialogue's, 160 pixels, so it is a little soft that big. A sharper one would be a new bake of the robot's model. Wanted?
 3. **Your bar** shows the cube, your class if any, and how many followers you have; its right half is empty. Should it show more (your record, your rating)?
 4. **A robot's own challenge** holds its bars 1.4 s with no buttons while its forms come out. Longer, shorter?
