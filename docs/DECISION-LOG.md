@@ -12,11 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
-## DECISION: The tile's spark is the pixel burst; a battle's lit hexes go under the bodies (2026-12-19, branch `claude/friendly-thompson-w581x0` after build `2026-11-17lj`, not stamped)
+## DECISION: The tile's spark is the pixel burst; a battle's lit hexes go under the bodies (2026-12-19, branch `claude/friendly-thompson-w581x0`, build `2026-11-17lm`)
 - **The owner:** "I like pixel bursts, but you know, like these highlighted tiles I'm noticing from the very beginning, even when we had square tiles, that the tile highlight is going above the creature drawings, and it makes it to where it's really crummy looking. Fix it. I like the pixel dust."
 - **Decided:** of the three drafted sparks (`../design/battle/laying/1-tile-spark.jpg`), A, PIXEL BURST; B (scanline glitch) and C (circuit trace) passed over. **Fixed:** a card battle's lit hexes were 2D drawn over the finished 3D picture, bodies included; they are now drawn into the 3D view's floor layer (laid on floor pixels only, as the floor's other marks have been), so the bodies stand over them. Where that layer cannot be (the ink line's pass off, `?ink=0`), they are drawn over the picture as before.
 - **Built:** the spark on yours as a MODIFY card is laid and on a robot's form as its MODIFY cards go on its hit. **The agent's, provisional:** the cyan, the half second, the pixels' number, size and drift. **Open:** the spark's colour (cyan or the card's); drafts 2 to 5.
-- **Canonical:** `INSTINCT-BATTLES.md` §9.36, `CARD-BATTLES.md` §2.48, `VIEW-3D.md` §4.5. **Status:** implemented and verified (`tests/cardbattle.js`, `tests/battlestage.js`), not stamped.
+- **Canonical:** `INSTINCT-BATTLES.md` §9.36, `CARD-BATTLES.md` §2.48, `VIEW-3D.md` §4.5. **Status:** implemented and verified (`tests/cardbattle.js`, `tests/battlestage.js`), build `2026-11-17lm`.
 
 ## DECISION: The battle walked through: the opening, laying cards, orders, the play-out, the round's end and the battle's end (2026-12-19, branch `claude/friendly-thompson-w581x0` after build `2026-11-17lg`; nothing built)
 - **The owner:** "Interview me step by step, the battle process and laying out cards, because I feel like there's something we might have missed and I want to fix." Answered in eleven rounds of question boxes.
