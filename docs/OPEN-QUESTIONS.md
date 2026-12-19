@@ -992,7 +992,7 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 2. **First place: GRAFT's lab** (§2-graftlab). Later, maybe: the betting board, a market, hideouts.
 3. **First quest: IOU's debt**, JACKPOT's approved first job (`FACILITY-CIRCUIT.md` §0). Later, maybe: JACKPOT's other jobs, Side Quest's errands, the holders' paths.
 
-### 2-banned. The casino's banned cards (the owner, 2026-12-19; `FACILITY-CIRCUIT.md` §0, the casino): decided, built 2026-12-19 (not stamped)
+### 2-banned. The casino's banned cards (the owner, 2026-12-19; `FACILITY-CIRCUIT.md` §0, the casino): decided, built in `2026-11-17lk`
 1. **The four approved** (SURE THING, ALL-NIGHTER, HOUSE RULES, CASH OUT): built at 100 credits each (the owner's "~100"). Still to confirm, the agent's: their names; the card face (today the tactic face with "· BANNED" and "Underground only"; a look of their own?); SURE THING's arming (×3 on the attack after its next one, kept across rounds till used); the icons.
 5. **Where the refusal is checked:** today only when a Circuit robot is challenged outside The Underground. Should any other battle start upstairs refuse a banned deck too?
 6. **The market's bans** on the shelf wait on `CARD-MARKET.md` §2b being built.
