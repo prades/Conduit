@@ -124,7 +124,7 @@ function toPick(G, rnd) {
             return { U, I: [I.tut, I.eggs, I.forms.join()], lv: circuitTutorialPicked().level, txt }; })()`);
         same(JSON.stringify([r.U.forms, r.U.eggs, r.U.level, r.U.evolve, r.U.tut]), JSON.stringify([['quillstone'], true, r.lv, null, true]), 'the Fire Carrier\'s line-up'); same(r.lv, 8, 'your follower\'s level');
         same(r.I.join('|'), 'false|false|maw,rimestar', 'the Ice Carrier\'s, outside its match');
-        ok(!r.txt || /SENDS OUT 1 EGG AT LEVEL 8: FIRE BRAWLER EGG · A WIN: ONE OF ITS EGGS/.test(r.txt), 'the CHALLENGE? card: ' + r.txt.slice(0, 200));
+        ok(!r.txt || (/<h3>FIRE CARRIER<\/h3>/.test(r.txt) && !/SENDS OUT/.test(r.txt)), 'the challenge: its name, no line-up under it (the owner, 2026-12-18): ' + r.txt.slice(0, 200));
     });
     const b1 = G.J(`(function(){ const r = __challenge('carrier_fire'), f = circuitTutorialPicked(); return { on: cardBattleActive(), foes: _cb.foes.map(a => [a.isRival, a.evolved || null, a.level, a.element, a.role, a.circuitEggOf, a.circuitRobot].join()), squad: _cbSquad().filter(u => u && u.isFollower).length, mine: _cbSquad().indexOf(f) >= 0, rob: !!_cb.rob, ev: _cb.rob ? _cb.rob.evolve : 'none' }; })()`);
     check('challenged: a card battle with its one egg (unevolved, level 8, fire, a Brawler, of the robot\'s side) against your one follower; the robot\'s cards in play, nothing to evolve', () => {

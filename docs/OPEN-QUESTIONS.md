@@ -136,6 +136,13 @@ The owner: "So, no, I don't think the carriers should give followers or eggs. Th
 7. **A beaten older robot's capsules stay dark** until it is challenged again (as before). The arena's light again after a win. Same for all?
 8. Answered by this work: item 11 and item 12 of "The arena's robots" below (the older robots get stages and shards; no egg from any Carrier).
 
+## The challenge's VS bars (2026-12-18, build `2026-11-17lg`; `FACILITY-CIRCUIT.md` §4, R2)
+1. **The look:** slanted bars, the robot's from the right and yours from the left, a white flash, VS between, the room dimmed (the agent's). Right, or another shape?
+2. **The robot's picture** is the dialogue's, 160 pixels, so it is a little soft that big. A sharper one would be a new bake of the robot's model. Wanted?
+3. **Your bar** shows the cube, your class if any, and how many followers you have; its right half is empty. Should it show more (your record, your rating)?
+4. **A robot's own challenge** holds its bars 1.4 s with no buttons while its forms come out. Longer, shorter?
+5. **The prize is not said before a battle any more** (the line under the robot's name taken off, the owner, 2026-12-18: "don't need all that extra jazz"): what a win gives (a booster pack, an egg owed, a GROUND egg, the arena's shards) and the robot's rating are said nowhere until the win. Should any of it be said somewhere else, or is the surprise right?
+
 ## The arena's robots (2026-12-18, branch `claude/start-game-project-HSh7Z` over `2026-11-17kz`, not stamped; `FACILITY-CIRCUIT.md` §2.12)
 
 The owner: "create a basic tier of interactable, duelable robots within the circuit and arena." Built from his answers; everything below is the agent's, provisional, **for the owner to vet**.

@@ -73,7 +73,7 @@ function onePage(query, post) {
         same(r.stops, 'true:true:true', 'you near: it stops and faces you');
         ok(HEX.J('circuitRobots().filter(q => !q.rim).every(q => _ciClear(q.homeX, q.homeY) && _ciOpen(q.homeX, q.homeY))'), 'every spot a Carrier settles on has room for a battle round it and no stairwell near');
     });
-    check('BRAK, the GROUND robot (GROUND\'s stage 5; the owner, 2026-12-13: "GROUND: beat its robot", "Brak", "the Underground", "all three"): in the Underground\'s Southwest Storage near DUST FEELER\'s buried spot, never on it; DUSTJAW, ADOBE and DUST FEELER at level 7; its card says A GROUND EGG; its first defeat gives a GROUND egg beside you, once a save, and with it GROUND is found for packs and the shop and its ward RUBBLE GUARD comes too', () => {
+    check('BRAK, the GROUND robot (GROUND\'s stage 5; the owner, 2026-12-13: "GROUND: beat its robot", "Brak", "the Underground", "all three"): in the Underground\'s Southwest Storage near DUST FEELER\'s buried spot, never on it; DUSTJAW, ADOBE and DUST FEELER at level 7; its challenge names it, nothing more (no line under it since 2026-12-18, the owner: "don\'t need all that extra jazz"); its first defeat gives a GROUND egg beside you, once a save, and with it GROUND is found for packs and the shop and its ward RUBBLE GUARD comes too', () => {
         const r = HEX.J(`(function(){ circuitTick(); const o = {}; const q = circuitRobots().find(x => x.id === 'brak'); if (!q) return { none: true };
             const s = GROUND_CACHES.spots.find(x => x.id === 'bur_underground').at; o.room = partyRoomAt(Math.round(q.x), Math.round(q.y)) === 'sd_sw_storage' || partyRoomCells('sd_sw_storage').some(c => Math.hypot(c[0] - q.x, c[1] - q.y) < 0.8);
             o.near = Math.hypot(q.x - s[0], q.y - s[1]); o.forms = q.def.forms.join() + ':' + q.def.level; o.col = q.col; o.lines = ['hello', 'challenge', 'lose', 'win'].every(k => !!CIRCUIT.lines.brak[k]);
@@ -84,15 +84,26 @@ function onePage(query, post) {
             o.again = circuitEggPrize(q); o.had = [...elementsHad].join(); o.pool1 = energyPackPool().indexOf('ground') >= 0; o.ward1 = equipWardReady(equipCard('ward_ground'));
             o.prize = circuitWardPrize(q); o.ownWard = equipOwns('ward_ground'); o.shop = shopSinglesKeys().some(k => /ground/.test(k));
             o.save = JSON.stringify(facilitySaveCollect ? facilitySaveCollect().had : null);
-            circuitPrompt(q); o.card2 = _ci.el ? String(_ci.el.innerHTML) : ''; circuitPrompt(null);
             const i = followers.indexOf(e); if (i >= 0) { followers.splice(i, 1); e.dead = true; } elementsHad = new Set(); o.pool2 = energyPackPool().indexOf('ground') >= 0; return o; })()`);
         ok(!r.none, 'Brak is on the floor'); same(r.room, true, 'in the Southwest Storage'); ok(r.near >= 2.4 && r.near <= 9, 'by the buried spot, not on it: ' + r.near);
         same(r.forms, 'dustjaw,adobe,dustfeeler:7', 'all three, at 7'); same(r.col, '#d2a86e', 'its colour'); same(r.lines, true, 'its four lines');
-        ok(/BRAK/.test(r.card) && /A GROUND EGG AND A BOOSTER PACK/.test(r.card), 'its card: ' + r.card);
+        ok(/<h3>BRAK<\/h3>/.test(r.card) && !/SENDS OUT|A WIN/.test(r.card), 'its challenge: its name, no line under it: ' + r.card);
         same(r.pool0 + ':' + r.ward0, 'false:false', 'before: no GROUND in packs, its ward not ready');
         same(r.egg, 'ground:true:true:true', 'a GROUND egg, a new follower beside you'); same(r.again, null, 'once a save'); same(r.had, 'ground', 'GROUND had');
         same(r.pool1 + ':' + r.ward1, 'true:true', 'after: GROUND in packs, its ward ready'); same(r.prize + ':' + r.ownWard, 'ward_ground:true', 'RUBBLE GUARD given'); same(r.shop, true, 'the shop sells GROUND');
-        same(r.save, '["ground"]', 'kept with the save'); ok(!/GROUND EGG/.test(r.card2), 'its card after: no egg owed: ' + r.card2); same(r.pool2, false, 'a save without it: none');
+        same(r.save, '["ground"]', 'kept with the save'); same(r.pool2, false, 'a save without it: none');
+    });
+    check('THE CHALLENGE, TWO BARS (build 2026-11-17lg; the owner, 2026-12-18: "more like Pokémon [...] two different bars [...] the pictures of [...] the challengers"): the robot\'s bar (its picture, element and name; no line-up, prize or rating, the owner, 2026-12-18) and yours (the cube\'s picture, YOU, your squad), VS, CHALLENGE and NOT NOW; a robot\'s own challenge the same bars, CHALLENGES YOU!, no buttons; shut, nothing asked', () => {
+        const r = HEX.J(`(function(){ const q = circuitRobots().find(x => x.id === 'carrier_fire'), o = {};
+            circuitPrompt(q); const h = String(_ci.el.innerHTML); o.asked = _ci.prompt === q;
+            o.bars = ['vs-bar them', 'vs-bar you', 'class="vs-vs"', 'class="vs-flash"'].map(k => h.indexOf(k) >= 0).join();
+            o.pics = (h.match(/<canvas class="vs-pic"/g) || []).length; o.them = /FIRE \\u00b7 CHALLENGER<\\/i><h3>FIRE CARRIER<\\/h3>/.test(h) && !/SENDS OUT|A WIN|RATED/.test(h);
+            o.you = /<h3>YOU<\\/h3>/.test(h) && /YOUR SQUAD \\u00b7 3 FOLLOWERS/.test(h); o.btns = /data-act="go" data-id="carrier_fire">CHALLENGE</.test(h) + ':' + /data-act="no">NOT NOW</.test(h);
+            circuitPrompt(q, 'auto'); const a = String(_ci.el.innerHTML); o.auto = /CHALLENGES YOU!/.test(a) + ':' + /<button/.test(a);
+            _ciVsLeave(); o.leave = _ci.leaving + ':' + (_ci.prompt === null); _ciVsStop(); circuitPrompt(null); o.shut = _ci.prompt === null; return o; })()`);
+        same(r.asked, true, 'asked'); same(r.bars, 'true,true,true,true', 'the robot\'s bar, yours, VS, the flash'); same(r.pics, 2, 'two pictures, the challengers\'');
+        same(r.them, true, 'its bar: FIRE · CHALLENGER over its name, nothing more (the owner, 2026-12-18: "don\'t need all that extra jazz")'); same(r.you, true, 'yours: YOU, your squad of 3'); same(r.btns, 'true:true', 'CHALLENGE and NOT NOW');
+        same(r.auto, 'true:false', 'its own challenge: CHALLENGES YOU!, no buttons'); same(r.leave, 'true:true', 'going: the bars sweep out, nothing asked'); same(r.shut, true, 'shut');
     });
     check('a robot\'s form is a real follower form on the red side: the form and level asked, in the world\'s units, never in your followers or your squad; an enemy to yours, and while its side acts your followers are its enemies, its own side not, you yourself never', () => {
         const r = HEX.J(`(function(){ const R = circuitRobots()[0], n0 = followers.length, f = circuitRival('quillstone', 4, [R.x + 1.5, R.y]); if (!f) return null;

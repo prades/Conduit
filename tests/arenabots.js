@@ -2,7 +2,7 @@
 // within the circuit and arena."; "One per missing element" (core BULWARK, toxic BLIGHT, electric CHANNELER, flux TRICKSTER); "Arena rim, they roam"; "Scalable they get tougher decks as you beat
 // them until they get final deck form 4 stages" ("Tougher deck", "Higher level", "More forms"); "When you beat all four"; "By stage: 10/20/30/40"; "Pack + ward, first win", "Shards on every win".
 // Checked: the four are in the arena in their styles; they roam its rim and stay on it (never the bowl, a prop, a doorway, a wall), stop for you, hold still while a panel is open, are no
-// obstacle; the CHALLENGE? card says the stage and the shards; a win pays the stage's shards every time and the pack and ward once; all four beaten moves all up, to 4 and no further; each
+// obstacle; its challenge says the stage over its name (the shards no longer, 2026-12-18); a win pays the stage's shards every time and the pack and ward once; all four beaten moves all up, to 4 and no further; each
 // stage sends more forms at a higher level with a larger deck of cards the robots' side can play; the save keeps the stage and who is beaten (every robot's first win too: a reload pays no second
 // pack), an old save loads at stage 1; a duel is fought on the battle stage's round court and everyone comes back; each style plays its cards in a battle.
 const fs = require('fs');
@@ -95,10 +95,10 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
     group('THE CHALLENGE CARD, A WIN, THE STAGES');
     const card = A.J(`(function(){ const q = __bot('carrier_core'); __at([q.x + 1.2, q.y]); __tick(2); const p = _ciScreen(q, 40), tap = circuitTap(p[0], p[1]), open = _ci.prompt === q, html = _ci.el ? String(_ci.el.innerHTML) : ''; const x0 = q.x; __tick(60); const held = q.x === x0;
         __at([q.x + 30, q.y]); __tick(3); const closed = _ci.prompt === null; return { tap, open, html, held, closed }; })()`);
-    check('a tap on one opens its CHALLENGE? card: its name, STAGE 1 OF 4, one form at level 4, a win\'s booster pack and ◆10 SHARDS; it stands still while the card is open, and the card closes when you walk off', () => {
+    check('a tap on one opens its challenge: its name and STAGE 1 OF 4, no line-up or prize under it (the owner, 2026-12-18); it stands still while the card is open, and the card closes when you walk off', () => {
         same(JSON.stringify([card.tap, card.open, card.held, card.closed]), '[true,true,true,true]', 'tapped, open, held, closed');
-        ok(/CORE CARRIER \u00b7 STAGE 1 OF 4</.test(card.html), 'its name and stage: ' + card.html); ok(/SENDS OUT 1 FORM AT LEVEL 4: JELLY RAM/.test(card.html), 'what it sends: ' + card.html);
-        ok(/A WIN: A BOOSTER PACK AND \u25c610 SHARDS/.test(card.html), 'the prize: ' + card.html); ok(/data-act="go" data-id="carrier_core"/.test(card.html), 'its CHALLENGE button');
+        ok(/CORE \u00b7 CHALLENGER \u00b7 STAGE 1 OF 4<\/i><h3>CORE CARRIER</.test(card.html), 'its stage over its name (the challenge\'s two bars, build 2026-11-17lg): ' + card.html); ok(!/SENDS OUT|A WIN|SHARDS/.test(card.html), 'nothing under its name: ' + card.html);
+        ok(/data-act="go" data-id="carrier_core"/.test(card.html), 'its CHALLENGE button');
     });
     const duel = A.J(`(function(){ const q = __bot('carrier_core'), o = {}; circuitArenaPut('carrier_core', 0.5); const rx = q.x, ry = q.y; __at([q.x + 1.2, q.y]); __tick(2); const px = player.x, py = player.y, sq = followers.map(f => [f, f.x, f.y]), others = circuitArenaRobots().filter(z => z !== q).map(z => [z, z.x, z.y]);
         const sh = shardCount; circuitChallenge('carrier_core'); for (let i = 0; i < 3000 && !(_ci.active && _ci.active.battle); i++) __tick(1); __tick(30);
@@ -116,10 +116,10 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
         same(duel.forms, 'jellyram:4', 'its form'); same(duel.rob, 'carrier_core,core,avenge', 'its cards\' side'); same(duel.deck, '10:4', 'its deck'); same(duel.othersStill, true, 'the others moved during the battle');
         same(JSON.stringify([duel.back, duel.robotBack, duel.squadBack, duel.reveal, duel.roamsOn]), '[0,0,true,"true,true",true]', 'you, it and your squad back; held while the pack\'s reveal is open; then it roams on');
     });
-    check('the first win pays ◆10 (said on the screen), the booster pack and CORE\'s ward once, is kept in the save at once and rated by the card market; a rematch pays ◆10 again and nothing else, its card then says BEATEN and no pack', () => {
+    check('the first win pays ◆10 (said on the screen), the booster pack and CORE\'s ward once, is kept in the save at once and rated by the card market; a rematch pays ◆10 again and nothing else, its challenge then says BEATEN', () => {
         same(JSON.stringify([duel.ward0, duel.paid, duel.packs, duel.ward, duel.beaten, duel.notice]), '[false,"10",1,true,"true,true,1","false,true"]', 'no ward before; 10 shards, one pack, the ward; beaten at stage 1; the notice waiting under the pack\'s reveal'); same(duel.said, true, 'the notice, once the reveal is closed');
         same(JSON.stringify(duel.saved), JSON.stringify({ beaten: ['carrier_core'], stage: 1, beat: ['carrier_core'], stages: {}, prize: [] }), 'the save'); ok(duel.mk && duel.mk.l === 1, 'the market\'s record: ' + JSON.stringify(duel.mk));
-        same(duel.again, '10,1,1', 'the rematch: 10 shards, still one pack, still stage 1'); ok(/STAGE 1 OF 4 \u00b7 BEATEN</.test(duel.card2) && /A WIN: \u25c610 SHARDS/.test(duel.card2) && !/BOOSTER/.test(duel.card2), 'its card after: ' + duel.card2);
+        same(duel.again, '10,1,1', 'the rematch: 10 shards, still one pack, still stage 1'); ok(/STAGE 1 OF 4 \u00b7 BEATEN</.test(duel.card2), 'its challenge after: ' + duel.card2);
     });
     const stages = A.J(`(function(){ const o = { rows: [] }, ids = '${IDS}'.split(',');
         const row = () => ({ stage: circuitArenaStage(), pay: circuitArenaShards(), bots: ids.map(id => { const U = circuitLineup(__bot(id)), D = circuitDeckOf(id); return { n: U.forms.length, lv: U.level, forms: U.forms.join('+'), full: __bot(id).full, en: D.energy.length, tc: D.tactics.length, cards: D.tactics.slice().sort().join() }; }) });
