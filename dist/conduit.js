@@ -24611,6 +24611,7 @@ function _cbBegin(foe, far) {
     _cbEnBegin();
     _cbTcPlacedClear();
     _cb.sparks = [];
+    _cb.waves = [];
     _cbBlockClear();
     _cbFocusClear();
     _cbFoeBlockClear();
@@ -26325,6 +26326,7 @@ function cardBattleFloorDraw(V) {
         cardShapeDraw(V);
     _cbFoeTileDraw(V);
     _cbSparkDraw(V);
+    _cbWaveDraw(V);
 }
 const CARD_SPARK = { life: 32, col: "#3ff5ff", cols: ["#3ff5ff", "#3ff5ff", "#00b4ff", "#ffffff", "#1f86ff"], dark: "#06283a", px: 110, shards: 24 };
 _cb.sparks = [];
@@ -26402,6 +26404,83 @@ function _cbSparkDraw(V) {
             ctx.fillStyle = (i % 3) ? S.col : "#ffffff";
             ctx.fillRect(x - sz / 2, y0 - up - sz / 2, sz, sz);
         }
+    }
+    ctx.restore();
+}
+const RESONANCE_WAVE = { life: 70, reach: 0.72, band: 1.8, edge: 0.45, fill: 0.32, px: 9, round: { life: 56, out: 3, k: 0.5 } };
+_cb.waves = [];
+function _cbWave(by, col, small) {
+    if (!by || _cb.phase !== "on" || typeof cardHex !== "function" || typeof cardHexRoom !== "function")
+        return false;
+    const q = _cbSq(by), h = cardHex(q[0], q[1]);
+    if (!h || !Number.isFinite(h[0]))
+        return false;
+    const H = cardHexRoom(), cells = H && H.cells ? H.cells : [];
+    let far = 0;
+    for (const c of cells)
+        far = Math.max(far, Math.hypot(c[0] - h[0], c[1] - h[1]));
+    const W = RESONANCE_WAVE, out = small ? W.round.out : far;
+    _cb.waves.push({ x: h[0], y: h[1], at: _cbF(), col: col || RESONANCE.col, out, life: small ? W.round.life : W.life, k: small ? W.round.k : 1, small: !!small, seed: (_cb.waves.length * 53 + Math.round(h[0] * 11 + h[1] * 5)) % 1000 });
+    if (_cb.waves.length > 4)
+        _cb.waves.shift();
+    return true;
+}
+function cardBattleRoundWave() { const R = _cb.res; return !!R && _cbAlive(R.by) ? _cbWave(R.by, R.col, true) : false; }
+function cardBattleWaves() { const f0 = _cbF(); return _cb.waves.filter(w => f0 - w.at < w.life).map(w => ({ x: w.x, y: w.y, col: w.col, small: w.small, out: w.out, age: f0 - w.at })); }
+function _cbWaveDraw(V) {
+    if (!_cb.waves.length)
+        return;
+    const f0 = _cbF(), W = RESONANCE_WAVE;
+    _cb.waves = _cb.waves.filter(w => f0 - w.at >= 0 && f0 - w.at < w.life);
+    if (!_cb.waves.length)
+        return;
+    const H = typeof cardHexRoom === "function" ? cardHexRoom() : null, cells = H && H.cells ? H.cells : [];
+    if (!cells.length)
+        return;
+    const rnd = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.lineJoin = "round";
+    for (const w of _cb.waves) {
+        const t = (f0 - w.at) / w.life, front = (w.out + 0.5) * Math.min(1, t / W.reach) + 0.25, tail = 1 - Math.max(0, (t - W.reach) / (1 - W.reach)), tick = Math.floor((f0 - w.at) / 2);
+        cells.forEach((c, ci) => {
+            const d = Math.hypot(c[0] - w.x, c[1] - w.y);
+            if (d > w.out + 0.5)
+                return;
+            const behind = front - d;
+            if (behind < 0 || behind > W.band)
+                return;
+            const a = w.k * tail * (behind < W.edge ? 1 : 1 - (behind - W.edge) / (W.band - W.edge)), L = cardBattleLift(c[0], c[1]), P = cardHexCorners(c[0], c[1], 0.05).map(p => V.screenNow(p[0], p[1], L)), C = V.screenNow(c[0], c[1], L);
+            if (!(a > 0.01) || !C || !P.every(p => p && Number.isFinite(p[0]) && Number.isFinite(p[1])))
+                return;
+            let R = 0;
+            for (const p of P)
+                R = Math.max(R, Math.hypot(p[0] - C[0], p[1] - C[1]));
+            if (!(R > 2))
+                return;
+            ctx.beginPath();
+            ctx.moveTo(P[0][0], P[0][1]);
+            for (let i = 1; i < 6; i++)
+                ctx.lineTo(P[i][0], P[i][1]);
+            ctx.closePath();
+            ctx.globalAlpha = a * W.fill * (behind < W.edge ? 1.5 : 1);
+            ctx.fillStyle = w.col;
+            ctx.fill();
+            ctx.globalAlpha = a * (behind < W.edge ? 1 : 0.55);
+            ctx.strokeStyle = behind < W.edge ? "#ffffff" : w.col;
+            ctx.lineWidth = Math.max(1.2, R * (behind < W.edge ? 0.05 : 0.03));
+            ctx.stroke();
+            if (behind > W.band * 0.7)
+                return;
+            const g = Math.max(2, R * 0.065);
+            for (let i = 0; i < W.px; i++) {
+                const k = w.seed + ci * 17 + tick * 131 + i, e = Math.floor(rnd(i + 0.25, k) * 6) % 6, u = rnd(i, k), A = P[e], B = P[(e + 1) % 6], q = 0.2 + 0.8 * rnd(i + 0.5, k);
+                const x = C[0] + q * (A[0] + (B[0] - A[0]) * u - C[0]), y = C[1] + q * (A[1] + (B[1] - A[1]) * u - C[1]), sz = g * (0.8 + rnd(i + 0.75, k));
+                ctx.globalAlpha = a * (0.4 + 0.6 * rnd(i + 0.6, k));
+                ctx.fillStyle = rnd(i + 0.9, k) < 0.3 ? "#ffffff" : w.col;
+                ctx.fillRect(Math.round(x / g) * g - sz / 2, Math.round(y / g) * g - sz / 2, sz, sz);
+            }
+        });
     }
     ctx.restore();
 }
@@ -27468,6 +27547,8 @@ function _cbYourTurn() {
     if (_cb.round === 1)
         _cb.log = [];
     _cbLogAdd("ROUND " + _cb.round, "round");
+    if (_cb.res && _cb.res.round < _cb.round)
+        cardBattleRoundWave();
     for (const f of _cbSquad())
         if (f)
             _cbSureArm(f, false);
@@ -29363,7 +29444,7 @@ function _cbClashBack() {
     }
 }
 function cardBattleResetUnit(f) {
-    if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you" || !f || !_cbHasBack(f))
+    if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you" || !f || !cardBattleResetCan(f))
         return false;
     let walked = false, n = 0;
     for (let guard = 64; guard > 0; guard--) {
@@ -29387,12 +29468,13 @@ function cardBattleResetUnit(f) {
     }
     if (walked)
         _cbClashBack();
-    if (!n)
+    const en = _cbEnNwBack(f);
+    if (!n && !en)
         return false;
     _cb.popPick = f;
     if (typeof cubeOpenSet === "function")
         cubeOpenSet(false);
-    _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 RESET \u00b7 ITS NEXT ORDER GOES LAST", until: _cbF() + 120 };
+    _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 RESET" + (en ? " \u00b7 " + en + " ENERGY TO YOUR HAND" : "") + (n ? " \u00b7 ITS NEXT ORDER GOES LAST" : ""), until: _cbF() + 120 };
     _cbRefresh();
     return true;
 }
@@ -29831,7 +29913,7 @@ CARD_BATTLE.energy = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGI
 const ENERGY_HAND = { draw: 1, max: 6, boost: 0.1 };
 const ENERGY_COSTS = { quillstone: [2, 8], embercowl: [1, 9], thermite: [1, 7], electroskink: [2, 8], staticorb: [3, 7], thunderhead: [2, 8], hovershell: [1, 6], maw: [2, 9], rimestar: [2, 8], igloo: [2, 7], mimic: [3, 8], voidstar: [2, 9], gooproxy: [1, 6], jellyram: [2, 6], hornshell: [2, 7], hammerslug: [1, 7], seeper: [3, 8], rotshard: [1, 7], blightspider: [1, 7], sundew: [1, 7], shrub: [2, 6], coralcrab: [2, 5], hydrastone: [2, 9], tidestrider: [2, 7], divepod: [2, 7],
     dustjaw: [2, 8], adobe: [2, 8], dustfeeler: [2, 8] };
-function _cbEnFresh() { return { pool: [], used: [], hand: [], on: new Map(), placed: false, draw: 0, made: {} }; }
+function _cbEnFresh() { return { pool: [], used: [], hand: [], on: new Map(), nw: new Map(), placed: false, draw: 0, made: {} }; }
 _cb.en = _cbEnFresh();
 function cardBattleEnergyOn() { return CARD_BATTLE.energy === true && _cb.phase === "on"; }
 function _cbEnPool() {
@@ -29890,7 +29972,10 @@ function cardBattleAttach(el, f) {
         a = [];
         E.on.set(f, a);
     }
+    const fr = _cbEnNwOf(f);
     a.push(el);
+    fr.push(true);
+    _cbEnNwSet(f, fr);
     E.placed = true;
     const kept = el === f.element, lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase();
     _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " · +" + lab + " ENERGY · " + (kept ? "KEPT" : "THIS ROUND ONLY"), until: _cbF() + 120 };
@@ -29979,6 +30064,46 @@ function cardBattleCost(f, kind, id) {
 function _cbFree2Now(f) { return !!f && f._cbFree2 > 0 && !!_cb.acted && _cb.acted.has(f); }
 function _cbEnHandPays(kind) { return (kind === "chance" || kind === "move" || kind === "ult" || kind === "basic") && cardBattleDeckOn() && !!_cb.en; }
 function _cbEnHandCount(kind) { return _cbEnHandPays(kind) ? _cb.en.hand.length : 0; }
+function _cbEnPlan(f, kind, id) {
+    const n = cardBattleCost(f, kind, id), E = _cb.en;
+    if (!n)
+        return { n: 0, hand: [], on: [] };
+    if (!E || !f)
+        return null;
+    const a = E.on.get(f) || [], H = _cbEnHandPays(kind) ? E.hand : [];
+    if (a.length + H.length < n)
+        return null;
+    const ask = _cbOwnAsk(kind, id, n), hand = [], on = [], hU = new Set(), oU = new Set(), left = () => n - hand.length - on.length;
+    if (ask)
+        for (let j = 0; j < ask.k; j++) {
+            let i = H.findIndex((e, k) => e === ask.el && !hU.has(k));
+            if (i >= 0) {
+                hand.push(i);
+                hU.add(i);
+                continue;
+            }
+            i = a.findIndex((e, k) => e === ask.el && !oU.has(k));
+            if (i < 0)
+                return null;
+            on.push(i);
+            oU.add(i);
+        }
+    for (const own of [false, true])
+        H.forEach((e, k) => { if (left() > 0 && !hU.has(k) && (e === f.element) === own) {
+            hand.push(k);
+            hU.add(k);
+        } });
+    a.forEach((e, k) => { if (left() > 0 && !oU.has(k)) {
+        on.push(k);
+        oU.add(k);
+    } });
+    if (left() > 0)
+        return null;
+    on.sort((x, y) => x - y);
+    return { n, hand, on };
+}
+function _cbEnFromHand(f, kind, id, n) { const P = _cbEnPlan(f, kind, id || null); return P ? P.hand.length : Math.min(n, _cbEnHandCount(kind)); }
+function cardBattlePayPlan(f, kind, id) { return cardBattleEnergyOn() && f && _cbAlive(f) ? _cbEnPlan(f, kind, id || null) : null; }
 function _cbEnPay(f, kind, id) {
     const n = cardBattleCost(f, kind, id), c0 = f && f.evolved && ENERGY_COSTS[f.evolved], capUse = kind === "move" && f && f._cbCap > 0 && !_cbFree2Now(f) && !!c0 && c0[0] > 0;
     if (!n) {
@@ -29990,44 +30115,29 @@ function _cbEnPay(f, kind, id) {
         return r;
     }
     const E = _cb.en;
-    if (typeof cubeGridBorrow === "function")
-        cubeGridBorrow(f, n);
-    const a = E.on.get(f) || [], H = _cbEnHandPays(kind) ? E.hand : [];
-    if (a.length + H.length < n)
+    const hp = _cbEnHandPays(kind) ? E.hand.length : 0;
+    if (typeof cubeGridBorrow === "function" && (E.on.get(f) || []).length < n - hp)
+        cubeGridBorrow(f, n - hp);
+    const P = _cbEnPlan(f, kind, id);
+    if (!P)
         return null;
-    const ask = _cbOwnAsk(kind, id, n), own = ask ? ask.el : null;
-    if (ask && a.filter(e => e === own).length + H.filter(e => e === own).length < ask.k)
-        return null;
-    const rest = a.slice(), hr = H.slice(), fromF = [], fromH = [];
-    if (ask)
-        for (let j = 0; j < ask.k; j++) {
-            if (rest.indexOf(own) >= 0) {
-                rest.splice(rest.indexOf(own), 1);
-                fromF.push(own);
-            }
-            else {
-                hr.splice(hr.indexOf(own), 1);
-                fromH.push(own);
-            }
-        }
-    for (const el of rest.filter(el => el !== f.element).concat(rest.filter(el => el === f.element)))
-        if (fromF.length + fromH.length < n)
-            fromF.push(el);
-    for (const el of hr.filter(el => el !== f.element).concat(hr.filter(el => el === f.element)))
-        if (fromF.length + fromH.length < n)
-            fromH.push(el);
-    for (const el of fromF) {
-        a.splice(a.indexOf(el), 1);
-        E.used.push(el);
+    const a = E.on.get(f) || [], fr = _cbEnNwOf(f), fromH = P.hand.map(i => E.hand[i]), fromF = P.on.map(i => a[i]), onFr = P.on.map(i => !!fr[i]);
+    for (let j = P.on.length - 1; j >= 0; j--) {
+        a.splice(P.on[j], 1);
+        fr.splice(P.on[j], 1);
     }
-    for (const el of fromH) {
-        E.hand.splice(E.hand.indexOf(el), 1);
+    for (const i of P.hand.slice().sort((x, y) => y - x))
+        E.hand.splice(i, 1);
+    for (const el of fromH.concat(fromF))
         E.used.push(el);
-    }
     if (!a.length)
         E.on.delete(f);
-    const paid = fromF.concat(fromH);
+    _cbEnNwSet(f, fr);
+    const paid = fromH.concat(fromF);
     paid.hand = fromH;
+    paid.handAt = P.hand.slice();
+    paid.onAt = P.on.slice();
+    paid.onNew = onFr;
     if (capUse) {
         f._cbCap--;
         paid.cap = true;
@@ -30042,7 +30152,7 @@ function _cbEnWhy(f, kind, id) {
     return ask ? "NEEDS " + ask.k + " " + (typeof energyLabel === "function" ? energyLabel(ask.el) : String(ask.el).toUpperCase()) + " ENERGY AMONG ITS " + n : "NEEDS " + n + " ENERGY";
 }
 function _cbOwnAsk(kind, id, n) { const el = kind === "chance" && n > 0 && cardBattleDeckOn() && typeof tacticNeedsOwn === "function" ? tacticNeedsOwn(id) : null; return el ? { el, k: Math.min(n, typeof tacticOwnCount === "function" ? tacticOwnCount(id) : 1) } : null; }
-function _cbEnRefund(f, paid) {
+function _cbEnRefund(f, paid, nwHand) {
     if (paid && paid.cap && f) {
         f._cbCap = (f._cbCap || 0) + 1;
         paid.cap = false;
@@ -30050,26 +30160,104 @@ function _cbEnRefund(f, paid) {
     if (!paid || !paid.length || !f)
         return;
     const E = _cb.en;
+    const mine = !!_cb.turn && _cb.turn.who === "you" && !_cb.playing, H = paid.hand || [], F = paid.slice(H.length);
+    for (const el of paid) {
+        const i = E.used.lastIndexOf(el);
+        if (i >= 0)
+            E.used.splice(i, 1);
+    }
+    const at = (L, j) => L && L[j] !== undefined ? L[j] : 1e9;
+    if (mine)
+        H.map((el, j) => [at(paid.handAt, j), el]).sort((p, q) => p[0] - q[0]).forEach(([i, el]) => E.hand.splice(Math.min(i, E.hand.length), 0, el));
     let a = E.on.get(f);
     if (!a) {
         a = [];
         E.on.set(f, a);
     }
-    const toHand = paid.hand && paid.hand.length && _cb.turn && _cb.turn.who === "you" && !_cb.playing ? paid.hand.slice() : [];
-    for (const el of paid) {
-        const h = toHand.indexOf(el);
-        if (h >= 0) {
-            toHand.splice(h, 1);
-            E.hand.push(el);
-        }
-        else
+    const fr = _cbEnNwOf(f);
+    F.map((el, j) => [at(paid.onAt, j), el, mine && !!(paid.onNew && paid.onNew[j])]).sort((p, q) => p[0] - q[0]).forEach(([i, el, nw]) => { if (nw && nwHand) {
+        E.hand.push(el);
+        return;
+    } const k = Math.min(i, a.length); a.splice(k, 0, el); fr.splice(k, 0, nw); });
+    if (!mine)
+        for (const el of H) {
             a.push(el);
-        const i = E.used.lastIndexOf(el);
-        if (i >= 0)
-            E.used.splice(i, 1);
-    }
+            fr.push(false);
+        }
     if (!a.length)
         E.on.delete(f);
+    _cbEnNwSet(f, fr);
+}
+function _cbEnNw(f) {
+    const E = _cb.en;
+    if (!E || !E.nw || !f)
+        return null;
+    const r = E.nw.get(f);
+    if (!r)
+        return null;
+    const a = E.on.get(f) || [];
+    if (r.el.length !== a.length || r.el.some((e, i) => e !== a[i])) {
+        const want = {};
+        r.el.forEach((e, i) => { if (r.fr[i])
+            want[e] = (want[e] || 0) + 1; });
+        r.fr = a.map(() => false);
+        for (let i = a.length - 1; i >= 0; i--)
+            if (want[a[i]] > 0) {
+                r.fr[i] = true;
+                want[a[i]]--;
+            }
+        r.el = a.slice();
+    }
+    if (!r.fr.some(Boolean)) {
+        E.nw.delete(f);
+        return null;
+    }
+    return r;
+}
+function _cbEnNwOf(f) { const r = _cbEnNw(f), n = ((_cb.en && _cb.en.on.get(f)) || []).length; return r ? r.fr.slice() : new Array(n).fill(false); }
+function _cbEnNwSet(f, fr) { const E = _cb.en; if (!E)
+    return; if (!E.nw)
+    E.nw = new Map(); if (fr && fr.some(Boolean))
+    E.nw.set(f, { el: (E.on.get(f) || []).slice(), fr: fr.slice() });
+else
+    E.nw.delete(f); }
+function _cbEnNwClear() { if (_cb.en)
+    _cb.en.nw = new Map(); }
+function cardBattleEnergyFresh(f) { const r = cardBattleEnergyOn() ? _cbEnNw(f) : null; return r ? r.fr.map((x, i) => x ? i : -1).filter(i => i >= 0) : []; }
+function _cbEnNwBack(f) {
+    const r = _cbEnNw(f);
+    if (!r)
+        return 0;
+    const E = _cb.en, a = E.on.get(f) || [], back = [];
+    for (let i = a.length - 1; i >= 0; i--)
+        if (r.fr[i]) {
+            back.unshift(a[i]);
+            a.splice(i, 1);
+        }
+    E.nw.delete(f);
+    if (!a.length)
+        E.on.delete(f);
+    for (const el of back)
+        E.hand.push(el);
+    E.placed = Array.from(E.nw.keys()).some(g => !!_cbEnNw(g));
+    return back.length;
+}
+function cardBattleEnergyMove(f, from, to) {
+    if (!cardBattleEnergyOn() || !_cb.turn || _cb.turn.who !== "you" || _cb.playing || !f || !_cbAlive(f))
+        return false;
+    const a = _cb.en.on.get(f);
+    if (!a)
+        return false;
+    from = from | 0;
+    to = Math.max(0, Math.min(a.length - 1, to | 0));
+    if (from < 0 || from >= a.length || from === to)
+        return false;
+    const fr = _cbEnNwOf(f), el = a.splice(from, 1)[0], nw = fr.splice(from, 1)[0];
+    a.splice(to, 0, el);
+    fr.splice(to, 0, nw);
+    _cbEnNwSet(f, fr);
+    _cbRefresh();
+    return true;
 }
 function cardBattleEnergyBoost(f, hit) {
     if (!cardBattleEnergyOn() || !f || !hit)
@@ -30231,7 +30419,7 @@ function _cbDeckCards(f, all) {
                     c.st = c.why;
                 }
                 else if (n) {
-                    const fromH = Math.max(0, n - have);
+                    const fromH = _cbEnFromHand(f, "chance", id, n);
                     c.st = n + " ENERGY" + (own ? " \u00b7 " + ask.k + " " + lab(own) : "") + (fromH && !paying ? " \u00b7 " + fromH + " FROM HAND" : "");
                 }
             }
@@ -31056,7 +31244,9 @@ function cardBattleResonancePlay(by, id) {
     if (!C || !C.res)
         return null;
     const old = _cb.res;
-    _cb.res = { id, C, by, side: _cb.foes.indexOf(by) >= 0 ? "foe" : "you", round: _cb.round };
+    const el = typeof tacticElement === "function" ? tacticElement(id) : C.el, col = el && typeof energyColor === "function" ? energyColor(el) : RESONANCE.col;
+    _cb.res = { id, C, by, side: _cb.foes.indexOf(by) >= 0 ? "foe" : "you", round: _cb.round, col };
+    _cbWave(by, col, false);
     _cbRefresh();
     return C.name + " ON THE FIELD \u00b7 " + C.line + (old ? " \u00b7 " + old.C.name + " REPLACED" : "");
 }
@@ -31222,7 +31412,7 @@ function _cbTcSelf(f, C, live, mates, word) {
 const _CB_TC_MARKS = ["_cbSureNext", "_cbMods", "_cbMod", "_cbModHold", "_cbBlock", "_blockUntil", "_cbPerfect", "_cbCounter", "_cbBrand", "_cbFocus", "_cbCover", "_cbVirulent", "_cbIntercept", "_cbBraceUntil", "_cbBast", "_cbBastN", "_cbRoll", "_cbDms"];
 _cb.tcPlaced = [];
 _cb.tcBase = new Map();
-function _cbTcPlacedClear() { _cb.tcPlaced = []; _cb.tcBase = new Map(); }
+function _cbTcPlacedClear() { _cb.tcPlaced = []; _cb.tcBase = new Map(); _cbEnNwClear(); }
 function _cbTcKeeps(C) { return !!C && (!!C.attack || (!!C.self && !C.rally && !C.wash && !C.refresh && !C.cloud && !C.now)); }
 function _cbTcMarksOf(f) { const o = {}; for (const k of _CB_TC_MARKS)
     o[k] = Array.isArray(f[k]) ? f[k].slice() : f[k]; return o; }
@@ -31266,6 +31456,7 @@ function _cbTcMarks(f, C, on) {
 function _cbShieldBashes(f) { const sb = _cbTactic(f, "shield_bash"); return !!sb && typeof followerNextTo === "function" && _cb.foes.some(e => _cbFoeOk(e) && followerNextTo(f, e, Math.hypot(e.x - f.x, e.y - f.y))); }
 function cardBattleTcPlaced(f) { const T = _cb.turn; return T && T.who === "you" && !_cb.playing && f ? _cb.tcPlaced.filter(r => r.f === f && !r.used).map(r => r.id) : []; }
 function _cbHasBack(f) { return !!f && ((planOn() && _cb.orders.some(o => o.f === f)) || cardBattleTcPlaced(f).length > 0); }
+function cardBattleResetCan(f) { return _cbHasBack(f) || (!!f && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing && cardBattleEnergyFresh(f).length > 0); }
 function cardBattleTcRefund(f, id) {
     const T = _cb.turn;
     if (!cardBattleDeckOn() || !T || T.who !== "you" || _cb.playing || !f)
@@ -31322,21 +31513,16 @@ function cardBattleTcRefund(f, id) {
                 _cbTcMarks(f, q.C, q.on);
     }
     _cb.guarded = _cbSquad().some(g => g && g._cbBlock);
-    const E = _cb.en;
-    if (E && r.paid)
-        for (const el of r.paid) {
-            const k = E.used.lastIndexOf(el);
-            if (k >= 0)
-                E.used.splice(k, 1);
-            E.hand.push(el);
-        }
+    const toH = r.paid ? (r.paid.hand ? r.paid.hand.length : 0) + (r.paid.onNew || []).filter(Boolean).length : 0;
+    if (_cb.en && r.paid)
+        _cbEnRefund(f, r.paid, true);
     if (r.inst > 0 && _cb.inst)
         _cb.inst.level = Math.min(INSTINCT.top, _cb.inst.level + r.inst);
     _cbTcBack(id);
     instinctUnaction(f, "chance", id);
     if (typeof floatingTexts !== "undefined")
         floatingTexts.push({ world: true, x: f.x, y: f.y, text: "REFUNDED", color: "#ffe733", size: 13, life: 50, vy: -0.04 });
-    _cb.say = { text: lab + " \u00b7 " + C.name + " TAKEN BACK" + (r.paid && r.paid.length ? " \u00b7 " + r.paid.length + " ENERGY TO YOUR HAND" : ""), until: _cbF() + 120 };
+    _cb.say = { text: lab + " \u00b7 " + C.name + " TAKEN BACK" + (toH ? " \u00b7 " + toH + " ENERGY TO YOUR HAND" : "") + (r.paid && r.paid.length > toH ? " \u00b7 " + (r.paid.length - toH) + " BACK ON IT" : ""), until: _cbF() + 120 };
     _cbRefresh();
     return true;
 }
@@ -31579,7 +31765,7 @@ function _cbAllCards(f) {
         const have = _cbEnCount(f) + (_cb.playing && _cb.playFor === f && _cb.playPaid ? _cb.playPaid.length : 0);
         for (const c of out)
             if (c.kind === "move" || c.kind === "ult" || (c.kind === "basic" && cardBattleCost(f, "basic") > 0)) {
-                const n = cardBattleCost(f, c.kind, c.id), paying = _cb.playing && _cb.playFor === f, haveT = have + (paying ? 0 : _cbEnHandCount(c.kind)), fromH = paying ? 0 : Math.max(0, n - have);
+                const n = cardBattleCost(f, c.kind, c.id), paying = _cb.playing && _cb.playFor === f, haveT = have + (paying ? 0 : _cbEnHandCount(c.kind)), fromH = paying ? 0 : _cbEnFromHand(f, c.kind, c.id, n);
                 c.cost = n;
                 if (c.kind === "ult") {
                     c.ready = haveT >= n;
@@ -32492,6 +32678,24 @@ function _cbTellShow(D, ev) {
         P = { text: "DROP IT ON ONE OF YOURS", ok: "no" };
     if (D.onto && D.ontoWhy)
         P = { text: D.ontoWhy, ok: "no" };
+    {
+        const cw = typeof cardFanCostWords === "function" ? cardFanCostWords(D) : "";
+        let ce = D.costEl;
+        if (cw && !ce && typeof document !== "undefined") {
+            ce = D.costEl = document.createElement("div");
+            ce.className = "cb-cost";
+            (_cbEls.scr || document.body).appendChild(ce);
+        }
+        if (ce) {
+            ce.style.display = cw ? "" : "none";
+            if (cw) {
+                if (ce.textContent !== cw)
+                    ce.textContent = cw;
+                ce.style.left = _cbTellX(ce, ev.clientX) + "px";
+                ce.style.top = (ev.clientY - D.dy * 2 - (CARD_BATTLE.dragUp || 0) - 4) + "px";
+            }
+        }
+    }
     let el = D.tell;
     if (!P) {
         if (el)
@@ -32511,9 +32715,10 @@ function _cbTellShow(D, ev) {
         el.textContent = P.text;
     el.style.display = "";
     el.style.setProperty && el.style.setProperty("--t", CARD_BATTLE_TELL[P.ok] || "#fff");
-    el.style.left = ev.clientX + "px";
+    el.style.left = _cbTellX(el, ev.clientX) + "px";
     el.style.top = (ev.clientY - D.dy * 2 - (CARD_BATTLE.dragUp || 0) - 8) + "px";
 }
+function _cbTellX(el, x) { const w = el.offsetWidth || 0, W = typeof innerWidth === "number" ? innerWidth : 1024; return w ? Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, x)) : x; }
 function _cbChipAlly(ev) {
     const d = typeof document !== "undefined" && document.elementFromPoint ? document.elementFromPoint(ev.clientX, ev.clientY) : null, sq = _cb.squad || [];
     const ch = d && d.closest ? d.closest(".cf-chip[data-i], .cb-chip[data-i]") : null;
@@ -32647,6 +32852,8 @@ function _cbDragCancel() {
         D.g.remove();
     if (D.tell && D.tell.remove)
         D.tell.remove();
+    if (D.costEl && D.costEl.remove)
+        D.costEl.remove();
     if (D.card && D.card.classList)
         D.card.classList.remove("lifted");
     if (typeof cardFanDragged === "function")
@@ -37112,9 +37319,10 @@ function _cfPlate(c, ch, f) {
     const tags = !you && f && typeof cardBattleCharged === "function" ? cardBattleCharged(f) : [];
     if (tags.length)
         h += '<i class="cf-tag' + (tags[0].line ? " cf-charged" : "") + '">' + _cfEsc(tags.slice(0, 2).map(t => t.tag).join(" \u00b7 ")) + '</i>';
+    const nw = !you && f && typeof cardBattleEnergyFresh === "function" ? cardBattleEnergyFresh(f) : [];
     en.forEach((el, i) => {
         const ec = typeof energyColor === "function" ? energyColor(el) : "#cfd8e3", ic = typeof ELEMENT_ICON !== "undefined" && typeof iconSVG === "function" ? iconSVG(ELEMENT_ICON[el] || el, "#ffffff", 14) : "";
-        h += '<i class="cf-orb" style="--e:' + ec + ';--n:' + i + '">' + ic + '</i>';
+        h += '<i class="cf-orb' + (nw.indexOf(i) >= 0 ? " cf-new" : "") + '" data-n="' + i + '" data-el="' + _cfEsc(el) + '" style="--e:' + ec + ';--n:' + i + '">' + ic + (nw.indexOf(i) >= 0 ? '<b class="cf-dash"></b>' : "") + '<em class="cf-no"></em></i>';
     });
     c.innerHTML = h;
     const pic = c.querySelector(".cf-pic");
@@ -37149,7 +37357,7 @@ function _cfRoleIcon(role) {
 }
 function _cfEsc(t) { return String(t).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[m]); }
 const CF_RESET_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M20.6 3.4v5.4h-5.4z" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>';
-function _cfMayReset(f) { return typeof planOn === "function" && planOn() && typeof _cb !== "undefined" && !_cb.playing && !!_cb.turn && _cb.turn.who === "you" && typeof _cbHasBack === "function" && _cbHasBack(f); }
+function _cfMayReset(f) { return typeof planOn === "function" && planOn() && typeof _cb !== "undefined" && !_cb.playing && !!_cb.turn && _cb.turn.who === "you" && typeof cardBattleResetCan === "function" && cardBattleResetCan(f); }
 const CF_KIND = { basic: "BASIC ATTACK", move: "SECONDARY", ult: "ULTIMATE", block: "BLOCK" };
 function _cfOwnModel(s, f) {
     const q = sel => { const e = s.querySelector(sel); return e ? String(e.textContent || "").trim() : ""; }, kind = s.dataset.kind || "", id = s.dataset.id || "";
@@ -37218,13 +37426,17 @@ function cardFanSync(E, html, away) {
     }
     if (_cf.el.classList)
         _cf.el.classList.toggle("away", !!away);
-    const sq = (typeof _cb !== "undefined" && _cb.squad) || [], live = sq.map(f => f ? (typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.round(f.health || 0)) + ":" + (typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).length : 0) + ":" + (typeof cardBattleCharged === "function" ? cardBattleCharged(f).map(t => t.tag).join("+") : "") : "").join(",");
-    const key = html + "|" + live + "|" + sq.map(f => f && _cfMayReset(f) ? 1 : 0).join("") + "|" + _cf.view + "|" + (typeof innerWidth === "number" ? innerWidth + "x" + innerHeight : "") + "|" + (typeof cubeIsOpen === "function" && cubeIsOpen() ? "open" : "") + (typeof cubePower === "function" ? cubePower() : "");
-    if (_cf.key === key)
+    if (_cf.orb)
         return;
-    _cf.key = key;
-    _cf.html = html;
-    _cfBuild(html);
+    const sq = (typeof _cb !== "undefined" && _cb.squad) || [], live = sq.map(f => f ? (typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.round(f.health || 0)) + ":" + (typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).join("") : "") + "/" + (typeof cardBattleEnergyFresh === "function" ? cardBattleEnergyFresh(f).join("") : "") + ":" + (typeof cardBattleCharged === "function" ? cardBattleCharged(f).map(t => t.tag).join("+") : "") : "").join(",");
+    const key = html + "|" + live + "|" + sq.map(f => f && _cfMayReset(f) ? 1 : 0).join("") + "|" + _cf.view + "|" + (typeof innerWidth === "number" ? innerWidth + "x" + innerHeight : "") + "|" + (typeof cubeIsOpen === "function" && cubeIsOpen() ? "open" : "") + (typeof cubePower === "function" ? cubePower() : "");
+    if (_cf.key !== key) {
+        _cf.key = key;
+        _cf.html = html;
+        _cfBuild(html);
+        _cf.costK = null;
+    }
+    _cfCostLight();
 }
 function _cfBuild(html) {
     const el = _cf.el, t = document.createElement("template");
@@ -37402,6 +37614,13 @@ function _cfDown(ev) {
     if (ev.target && ev.target.closest && ev.target.closest(".cf-reset"))
         return;
     {
+        const orb = ev.target && ev.target.closest ? ev.target.closest(".cf-orb") : null, oc = orb && orb.closest ? orb.closest(".cf-chip[data-i]") : null;
+        if (orb && oc && _cfOrbMay(_cfChipUnit(oc))) {
+            _cfOrbHold(ev, orb, oc);
+            return;
+        }
+    }
+    {
         const ch = ev.target && ev.target.closest ? ev.target.closest(".cf-chip[data-i]") : null;
         if (ch && _cf && typeof cardBattleDragUnit === "function") {
             const f = _cfChipUnit(ch), x = ev.clientX, y = ev.clientY, pid = ev.pointerId;
@@ -37476,8 +37695,11 @@ function _cfClick(ev) {
     const rs = ev.target && ev.target.closest ? ev.target.closest(".cf-reset") : null;
     if (rs) {
         const f = typeof _cb !== "undefined" && _cb.squad ? _cb.squad[+rs.getAttribute("data-i")] : null;
-        if (f && typeof cardBattleResetUnit === "function")
-            cardBattleResetUnit(f);
+        if (f && typeof cardBattleResetUnit === "function") {
+            const ch = rs.closest ? rs.closest(".cf-chip") : null, from = (typeof cardBattleEnergyFresh === "function" ? cardBattleEnergyFresh(f) : []).map(i => ch && ch.querySelector('.cf-orb[data-n="' + i + '"]')).filter(Boolean).map(o => ({ r: o.getBoundingClientRect(), el: o.dataset.el, col: o.style.getPropertyValue("--e") }));
+            if (cardBattleResetUnit(f) && from.length)
+                _cfFlyBack(from);
+        }
         if (_cf)
             _cf.key = "";
         return;
@@ -37504,6 +37726,170 @@ function _cfClick(ev) {
         _cb.popPick = f;
         _cbRefresh();
     }
+}
+function _cfCostOf(D) {
+    if (!D || typeof cardBattlePayPlan !== "function" || typeof _cb === "undefined")
+        return null;
+    const you = typeof player !== "undefined" ? player : null, kind = D.kind;
+    let f = null;
+    if (kind === "chance")
+        f = D.onto && !D.ontoWhy ? D.onto : D.f && D.f !== you && D.foe ? D.f : null;
+    else if (kind === "basic" || kind === "move" || kind === "ult")
+        f = D.f && D.f !== you ? D.f : null;
+    if (!f)
+        return null;
+    const P = cardBattlePayPlan(f, kind, kind === "move" || kind === "chance" ? D.id : null);
+    return P && P.n > 0 ? { f, P } : null;
+}
+function cardFanCostWords(D) {
+    const c = _cfCostOf(D);
+    if (!c)
+        return "";
+    const h = c.P.hand.length, o = c.P.on.length, nm = typeof unitTypeLabel === "function" ? unitTypeLabel(c.f) : "IT";
+    return "COSTS " + c.P.n + (h ? " \u00b7 " + h + " FROM YOUR HAND" : "") + (o ? " \u00b7 " + o + " OFF " + nm : "");
+}
+function _cfCostLight() {
+    const el = _cf && _cf.el;
+    if (!el || !el.querySelectorAll)
+        return;
+    const D = typeof _cbDrag !== "undefined" ? _cbDrag : null, c = D ? _cfCostOf(D) : null, sq = (typeof _cb !== "undefined" && _cb.squad) || [];
+    const k = c ? sq.indexOf(c.f) + "|" + c.P.hand.join(",") + "|" + c.P.on.join(",") : "";
+    if (k === _cf.costK)
+        return;
+    _cf.costK = k;
+    for (const e of el.querySelectorAll(".cf-pay, .cf-dim")) {
+        e.classList.remove("cf-pay");
+        e.classList.remove("cf-dim");
+    }
+    for (const e of el.querySelectorAll(".cf-payno"))
+        e.remove();
+    if (el.classList)
+        el.classList.toggle("cf-costing", !!c);
+    if (!c)
+        return;
+    const h = c.P.hand.length;
+    const cards = [...el.querySelectorAll('.cf-hand[data-kind="energy"]')];
+    if (cards.length === _cb.en.hand.length)
+        cards.forEach((d, i) => { const j = c.P.hand.indexOf(i); if (j < 0) {
+            d.classList.add("cf-dim");
+            return;
+        } d.classList.add("cf-pay"); const b = document.createElement("i"); b.className = "cf-payno"; b.textContent = String(j + 1); d.appendChild(b); });
+    const ch = el.querySelector('.cf-chip[data-i="' + sq.indexOf(c.f) + '"]');
+    if (ch)
+        for (const o of ch.querySelectorAll(".cf-orb")) {
+            const j = c.P.on.indexOf(+o.dataset.n), no = o.querySelector(".cf-no");
+            if (j < 0) {
+                o.classList.add("cf-dim");
+                continue;
+            }
+            o.classList.add("cf-pay");
+            if (no)
+                no.textContent = String(h + j + 1);
+        }
+}
+const CF_ORB = { right: 26, size: 22, step: 30 };
+function _cfOrbMay(f) { return !!f && typeof cardBattleEnergyMove === "function" && typeof _cb !== "undefined" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing && typeof cardBattleEnergyOf === "function" && cardBattleEnergyOf(f).length >= 2; }
+function _cfOrbHold(ev, orb, ch) {
+    const f = _cfChipUnit(ch), orbs = [...ch.querySelectorAll(".cf-orb")], n = orbs.length, from = +orb.dataset.n, x0 = ev.clientX, y0 = ev.clientY, pid = ev.pointerId;
+    let to = from, moved = false, done = false;
+    _cf.orb = { f, from };
+    const place = at => {
+        for (const o of orbs) {
+            const i = +o.dataset.n;
+            let k = i;
+            if (o === orb)
+                k = at;
+            else if (from < to && i > from && i <= to)
+                k = i - 1;
+            else if (to < from && i >= to && i < from)
+                k = i + 1;
+            o.style.setProperty("--n", String(k));
+            const no = o.querySelector(".cf-no");
+            if (no)
+                no.textContent = String((o === orb ? to : k) + 1);
+        }
+    };
+    const slot = e => { const r = ch.getBoundingClientRect(), sc = ch.offsetWidth ? r.width / ch.offsetWidth : 1; return ((r.right - e.clientX) / sc - CF_ORB.right - CF_ORB.size / 2) / CF_ORB.step; };
+    const off = () => { done = true; window.removeEventListener("pointermove", mv, true); window.removeEventListener("pointerup", up, true); window.removeEventListener("pointercancel", cancel, true); ch.classList.remove("cf-arranging"); orb.classList.remove("cf-held"); if (_cf) {
+        _cf.orb = null;
+        _cf.key = "";
+    } };
+    const mv = e => {
+        if (done || (pid !== undefined && e.pointerId !== pid))
+            return;
+        const dx = e.clientX - x0, dy = e.clientY - y0;
+        if (!moved) {
+            if (Math.hypot(dx, dy) < CARD_FAN.tap)
+                return;
+            if (Math.abs(dy) > Math.abs(dx) * 1.2) {
+                off();
+                if (typeof cardBattleDragUnit === "function" && cardBattleDragUnit(e, f, ch) && _cf)
+                    _cf.dragged = true;
+                return;
+            }
+            moved = true;
+            ch.classList.add("cf-arranging");
+            orb.classList.add("cf-held");
+        }
+        if (e.preventDefault)
+            e.preventDefault();
+        const s = slot(e);
+        to = Math.max(0, Math.min(n - 1, Math.round(s)));
+        place(Math.max(-0.4, Math.min(n - 0.6, s)));
+    };
+    const up = e => {
+        if (done || (pid !== undefined && e.pointerId !== pid))
+            return;
+        const was = moved;
+        off();
+        if (!was)
+            return;
+        if (_cf) {
+            _cf.dragged = true;
+            setTimeout(() => { if (_cf)
+                _cf.dragged = false; }, 80);
+        }
+        to = Math.max(0, Math.min(n - 1, to));
+        place(to);
+        cardBattleEnergyMove(f, from, to);
+    };
+    const cancel = e => { if (done || (pid !== undefined && e.pointerId !== pid))
+        return; off(); to = from; place(from); };
+    window.addEventListener("pointermove", mv, true);
+    window.addEventListener("pointerup", up, true);
+    window.addEventListener("pointercancel", cancel, true);
+    if (ev.preventDefault)
+        ev.preventDefault();
+}
+function _cfFlyBack(from) {
+    if (typeof document === "undefined" || !_cf || !_cf.el || !_cf.el.parentNode)
+        return;
+    const host = _cf.el.parentNode, made = [];
+    for (const o of from) {
+        const w = document.createElement("div");
+        w.className = "cf-fly";
+        w.style.left = Math.round(o.r.left + o.r.width / 2) + "px";
+        w.style.top = Math.round(o.r.top + o.r.height / 2) + "px";
+        w.style.setProperty("--e", o.col || "#fff");
+        const c = document.createElement("i");
+        c.className = "cf-fly-c";
+        c.innerHTML = typeof ELEMENT_ICON !== "undefined" && typeof iconSVG === "function" ? iconSVG(ELEMENT_ICON[o.el] || o.el, "#ffffff", 16) : "";
+        w.appendChild(c);
+        host.appendChild(w);
+        made.push([w, c, o]);
+    }
+    setTimeout(() => {
+        const W = typeof innerWidth === "number" ? innerWidth : 1024, H = typeof innerHeight === "number" ? innerHeight : 768, cards = _cf && _cf.el ? [..._cf.el.querySelectorAll('.cf-hand[data-kind="energy"]')] : [];
+        made.forEach(([w, c, o], i) => {
+            const t = cards.filter(d => d.dataset.id === o.el).pop(), r = t ? t.getBoundingClientRect() : null, x = r ? r.left + r.width / 2 : W / 2 + i * 30, y = r ? Math.min(H - 30, r.top + 30) : H - 30;
+            w.style.transform = "translateX(" + Math.round(x - parseFloat(w.style.left)) + "px)";
+            c.style.transform = "translateY(" + Math.round(y - parseFloat(w.style.top)) + "px) rotate(-8deg) scale(1.15)";
+            w.classList.add("go");
+        });
+        setTimeout(() => { for (const [w] of made)
+            if (w.remove)
+                w.remove(); }, 700);
+    }, 60);
 }
 const CARD_AURA = {
     col: "#5ff0ff", rim: "#c8fdff", dark: "rgba(4,36,56,0.45)",
@@ -51154,20 +51540,18 @@ function _ccPay(a, n, el) {
         return paid;
     const on = R.en.on.get(a) || [], take = (L, i) => { paid.push(L.splice(i, 1)[0]); };
     if (el) {
-        let i = on.indexOf(el);
+        const i = R.en.hand.indexOf(el);
         if (i >= 0)
-            take(on, i);
+            take(R.en.hand, i);
         else
-            take(R.en.hand, R.en.hand.indexOf(el));
-    }
-    while (paid.length < n && on.length) {
-        const i = on.findIndex(e => e !== a.element);
-        take(on, i >= 0 ? i : 0);
+            take(on, on.indexOf(el));
     }
     while (paid.length < n && R.en.hand.length) {
-        const i = R.en.hand.findIndex(e => e === a.element);
+        const i = R.en.hand.findIndex(e => e !== a.element);
         take(R.en.hand, i >= 0 ? i : 0);
     }
+    while (paid.length < n && on.length)
+        take(on, 0);
     if (!on.length)
         R.en.on.delete(a);
     for (const e of paid)

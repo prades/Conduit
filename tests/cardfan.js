@@ -295,6 +295,36 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
         ok(DR.arts > 0, 'the Brawler\'s attack cards with a picture: ' + DR.arts); same(DR.fade, Array(DR.arts).fill('none').join(), 'no fade over their words');
     });
 
+    // LAYING CARDS DOWN, drafts 3 to 5 (the owner, 2026-12-19: "Yes, build them"; docs/INSTINCT-BATTLES.md §9.36): this round's energy ringed, dashed; the cost lit while a card is dragged onto a
+    // follower; RESET's energy flying back to the hand; an orb slid along its plate
+    const LY = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
+    var br = _cbSquad().filter(function (f) { return f.role === 'brawler'; })[0], bi = _cb.squad.indexOf(br), chip = function () { return QA('#cbFan .cf-chip').filter(function (c) { return c.getAttribute('data-i') === String(bi); })[0]; };
+    var orbs = function () { return Array.prototype.slice.call(chip().querySelectorAll('.cf-orb')); }, read = function () { return orbs().map(function (o) { return o.dataset.el + (o.classList.contains('cf-new') ? '*' : '') + (o.querySelector('.cf-dash') ? 'd' : ''); }).join(); };
+    _cb.en.on.set(br, ['fire', 'ice']); _cb.en.hand = ['ice', 'fire']; _cb.tc.hand = ['corrode', 'focus']; out.att = cardBattleAttach('fire', br); step(2); cardBattleScreen();
+    out.dash = read(); out.resetBtn = !!chip().querySelector('.cf-reset');
+    var cc = card('corrode'), at = mid(cc); ptr('pointerdown', at, cc); ptr('pointermove', [at[0], at[1] - 40]); var cm = mid(chip()); ptr('pointermove', cm); step(1); cardBattleScreen();
+    out.onto = _cbDrag && _cbDrag.onto === br; out.payHand = QA('#cbFan .cf-hand.cf-pay').map(function (d) { var b = d.querySelector('.cf-payno'); return d.dataset.id + ':' + (b ? b.textContent : ''); }).join();
+    out.dimHand = QA('#cbFan .cf-hand.cf-dim').length; out.payOrbs = orbs().map(function (o) { return o.classList.contains('cf-pay') ? 'pay' + o.querySelector('.cf-no').textContent : o.classList.contains('cf-dim') ? 'dim' : '-'; }).join();
+    var ce = Q('#cbScreen .cb-cost'); out.words = ce && ce.style.display !== 'none' ? ce.textContent : ''; out.noShow = getComputedStyle(orbs()[1].querySelector('.cf-no')).display;
+    ptr('pointercancel', cm); step(1); cardBattleScreen(); out.cleared = QA('#cbFan .cf-pay, #cbFan .cf-dim, #cbFan .cf-payno').length + ':' + !Q('#cbScreen .cb-cost');
+    var rs = chip().querySelector('.cf-reset'); if (rs) rs.click(); out.fly = QA('#cbScreen .cf-fly').length; out.reset = _cb.en.hand.slice().sort().join() + '|' + cardBattleEnergyOf(br).join() + '|' + cardBattleEnergyFresh(br).length;
+    _cb.en.hand = ['fire']; cardBattleAttach('fire', br); step(2); cardBattleScreen(); out.before = read();
+    var o2 = orbs()[2], o0 = orbs()[0], p2 = mid(o2), p0 = mid(o0); ptr('pointerdown', p2, o2); ptr('pointermove', [p2[0] + 12, p2[1]]); ptr('pointermove', [p0[0], p2[1]]);
+    out.held = chip().classList.contains('cf-arranging') + ':' + o2.classList.contains('cf-held') + ':' + orbs().map(function (o) { return o.querySelector('.cf-no').textContent; }).join() + ':' + getComputedStyle(o0.querySelector('.cf-no')).display;
+    ptr('pointerup', [p0[0], p2[1]]); out.slid = cardBattleEnergyOf(br).join() + '|' + cardBattleEnergyFresh(br).join(); step(2); cardBattleScreen(); out.after = read() + ':' + chip().classList.contains('cf-arranging');
+    out.tap = (function () { var o = orbs()[1], p = mid(o); ptr('pointerdown', p, o); ptr('pointerup', p); return cardBattleEnergyOf(br).join(); })();`));
+    if (LY) check('LAYING CARDS DOWN (the owner, 2026-12-19, the drafts approved: "Yes, build them"): energy attached this round wears a dashed ring and RESET shows for it; a tactic card dragged onto a follower lights what it would pay, the hand\'s first, then the orbs from the right edge, numbered, the rest dimmed, its words under the line; RESET sends this round\'s energy flying back to the hand; an orb held and slid along its plate drops where it is let go, numbered while held, its ring with it', () => {
+        same(LY.threw, undefined, 'threw'); same((LY.errs || []).length, 0, 'page errors: ' + (LY.errs || []).join(' | '));
+        same(LY.att, true, 'fire attached'); same(LY.dash, 'fire,ice,fire*d', 'the new fire at the left end, ringed dashed'); same(LY.resetBtn, true, 'RESET for it alone');
+        same(LY.onto, true, 'CORRODE over the Brawler\'s plate'); same(LY.payHand, 'ice:1', 'the hand\'s ice lit, 1'); same(LY.dimHand, 0, 'no other energy card in the hand');
+        same(LY.payOrbs, 'pay2,dim,dim', 'its first orb (the right edge) lit, 2; the rest dimmed'); same(LY.noShow, 'none', 'no number on a dimmed orb');
+        ok(/^COSTS 2 · 1 FROM YOUR HAND · 1 OFF .+$/.test(LY.words), 'its words: ' + LY.words); same(LY.cleared, '0:true', 'let go of: nothing lit, no words');
+        same(LY.fly, 1, 'RESET: one card flies back'); same(LY.reset, 'fire,ice|fire,ice|0', 'this round\'s fire back in the hand; the two from before stay');
+        same(LY.before, 'fire,ice,fire*d', 'a fire attached again'); same(LY.held, 'true:true:2,3,1:block', 'held over the right edge: the others make room (each a place left), its number 1, theirs 2 and 3, shown');
+        same(LY.slid, 'fire,fire,ice|0', 'let go at the right edge: it pays first, its mark with it'); same(LY.after, 'fire*d,fire,ice:false', 'the plate drawn anew, the ring on it at the right edge');
+        same(LY.tap, 'fire,fire,ice', 'a tap on an orb moves nothing');
+    });
+
     // THE BATTLE'S CAMERA ON THE STAGE (the owner, 2026-12-13, of a picture where the enemies stood under the cards and the squad's plates: "Always fit everyone"; of the idle camera: "if idle zoom
     // in on the creatures and pairings", "6 seconds is fine but I want real close up and near ground lvl cams"; the bars: "Fit in its own hex"; the frame rate: "Off on the stage"); and every
     // follower's body drawn (two of three were missing in a battle: a follower with no facing yet was turned to face across from NaN, js/abilities.js _turnBody)

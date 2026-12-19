@@ -12,6 +12,14 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: Laying cards: hand first, RESET's energy, rearranging, the cost lit, the RESONANCE wave (2026-12-19, branch `claude/friendly-thompson-w581x0` after build `2026-11-17lm`; not stamped)
+- **The owner:** "Yes, build them" (drafts 2 to 5 approved as drawn, the spark staying cyan); asked whether a follower's attacks pay from the hand too: "Attacks + cards: hand first" (passed over: "Cards only", the interview's pick, asked on the agent's wrong premise that attacks did not pay from the hand).
+- **Decided:** every cost pays from the hand's energy cards first, then the follower's attached energy nearest its plate's right edge. RESET gives back only the energy attached this round (marked with a dashed ring), flying back to the hand. The attached energy can be rearranged by sliding an orb. A dragged card lights what it would pay, in order. A RESONANCE card sends a wave in its element's colour over the whole field, and a smaller one each round while it lasts.
+- **Supersedes:** the 2026-12-05 order (the follower's energy first, the hand for the rest: §9.13, §9.15); RESET leaving all energy on the follower.
+- **The agent's reading, to confirm:** a tactic card taken back sends its hand-paid and this round's energy to the hand and puts the older energy back on the follower (`OPEN-QUESTIONS.md`). **The agent's, provisional:** the looks' numbers; the hand's other elements paying before the follower's own.
+- **Robots:** a robot's form pays hand first too (`js/circuitcards.js`); its RESONANCE card makes the same wave. RESET, rearranging and the lit cost are the player's screen only.
+- **Canonical:** `INSTINCT-BATTLES.md` §9.36. **Status:** implemented and verified (`tests/cardbattle.js`, `tests/cardfan.js`); not seen on an iPad.
+
 ## DECISION: The tile's spark is the pixel burst; a battle's lit hexes go under the bodies (2026-12-19, branch `claude/friendly-thompson-w581x0`, build `2026-11-17lm`)
 - **The owner:** "I like pixel bursts, but you know, like these highlighted tiles I'm noticing from the very beginning, even when we had square tiles, that the tile highlight is going above the creature drawings, and it makes it to where it's really crummy looking. Fix it. I like the pixel dust."
 - **Decided:** of the three drafted sparks (`../design/battle/laying/1-tile-spark.jpg`), A, PIXEL BURST; B (scanline glitch) and C (circuit trace) passed over. **Fixed:** a card battle's lit hexes were 2D drawn over the finished 3D picture, bodies included; they are now drawn into the 3D view's floor layer (laid on floor pixels only, as the floor's other marks have been), so the bodies stand over them. Where that layer cannot be (the ink line's pass off, `?ink=0`), they are drawn over the picture as before.

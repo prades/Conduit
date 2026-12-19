@@ -124,7 +124,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
-## The battle walked through (2026-12-19; `INSTINCT-BATTLES.md` §9.36; decided, nothing built)
+## The battle walked through (2026-12-19; `INSTINCT-BATTLES.md` §9.36; decided; laying cards implemented)
 1. ~~**Which rating is your RP**~~ **Answered 2026-12-19:** a new rating, your own, from 1000, moving like chess.
 2. **RP's levels:** *answered in part 2026-12-19:* steps of 100 a tier (1000, 1100, 1200 ...). Still open: which robot, arena stage and tournament is which tier; how much a win gives and a loss takes.
 3. **Karma's other effects** (the owner: "Not sure yet", beside how you are treated and shop prices). *How RP turns into karma, answered 2026-12-19:* karma is RP's tier (a level every 100 RP above 1000, the agent's reading).
@@ -132,8 +132,10 @@ The first version of this file listed fifteen choices I had made that the briefs
 5. ~~**The ACT TWICE walk**~~ **Answered 2026-12-19:** as far as its own MOVE; RESET steps it back.
 6. **The attack's icon:** a symbol for each damage kind (slash, pierce, crush) and for an elemental hit; drafted in the pictures.
 7. **Readability** of the cards and the preview: the owner's "later topic".
-8. **The tile's spark: its colour.** The pixel burst is chosen and built (2026-12-19) in the draft's digital cyan; the card's own colour (its element) is the other choice, not answered. Also the agent's and provisional: its half second and the pixels' number and drift.
-9. **Drafts 2 to 5 of laying cards** (the RESONANCE wave, the cost lit while dragging, RESET giving back this round's energy, rearranging the attached energy; `../design/battle/laying/`): waiting for the owner's approval.
+8. ~~**The tile's spark: its colour.**~~ **Answered 2026-12-19** ("Yes, build them", asked whether that kept the cyan): the cyan stays. Still the agent's and provisional: its half second and the pixels' number and drift.
+9. ~~**Drafts 2 to 5 of laying cards**~~ **Approved and built 2026-12-19** ("Yes, build them"; asked whether attacks pay from the hand too: "Attacks + cards: hand first"). Still the agent's and provisional: the dashed ring, the numbers' look, the cost words, the fly back, the wave's timings and size.
+10. **A tactic card taken back: where its energy goes** (§9.36, the agent's reading): its hand-paid energy and any attached this round go to the hand; the follower's energy from earlier rounds goes back on it in its place. The owner's 2026-12-05 rule said "the energy spent on it this turn will be returned to the hand" (until now all of it went to the hand); the 2026-12-19 rule says "only return energy that was placed this turn". Confirm, or send all of it to the hand again?
+11. **The hand's order when it pays** (the agent's, provisional): the other elements' energy cards pay before the follower's own (its own does not lapse at the round's end). Keep, or the hand's cards in the order they were drawn?
 ## The robots' rewards and every robot's stages (2026-12-18, over `2026-11-17lb`, not stamped; `FACILITY-CIRCUIT.md` §2.13)
 
 The owner: "So, no, I don't think the carriers should give followers or eggs. They can give maybe an energy card of their type [...] Yeah, they should definitely have stages. And maybe higher rewards you can get, cards of that type." Built from his answers. The decks are not to be vetted now ("I'd like to just play them first").
