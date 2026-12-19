@@ -179,6 +179,7 @@ function view3dCore(opts) {
     const t3 = now(); times.scene = Math.max(0, t1 - t0 - times.shadow); times.ink = t2 - t1; times.comp = t3 - t2; }
   const size = () => ({ w: cssW, h: cssH, pxW, pxH });
   return { opts, state, renderer, scene, P, ctx, gl2, depthOK, SEE, mergeStill, tagInk, mergeRigid, Batch, antBody, idCol, newInk: () => ++idCount * 3, countMeshes, buildWorld, openRoom, aimLight, resize, size, draw,
-    built: () => built, solids: () => idCount, key: () => key, resized() { sized = ''; }, times, edge(k) { edgeK = k > 0 ? Math.min(1, k) : 0; },
+    built: () => built, solids: () => idCount, key: () => key, resized() { sized = ''; }, times, floorOK: () => !!keyIds.floor && state.ink,   // (floorOK: more.fx can be laid on the floor alone now: the ink line's pass is on and the floor has its colour there)
+    edge(k) { edgeK = k > 0 ? Math.min(1, k) : 0; },
     idMat, inkU: comp.uniforms };   // (THE LOW CAMERA's, view3d/lowcam.js: the ink line's drawing bent too; its edges by depth told the floor is seen at a slant; dOff: depth counted from there, a long lens's)
 }

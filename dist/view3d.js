@@ -35011,7 +35011,8 @@ function view3dCore(opts) {
     }
     const size = () => ({ w: cssW, h: cssH, pxW, pxH });
     return { opts, state, renderer, scene, P, ctx, gl2, depthOK, SEE, mergeStill, tagInk, mergeRigid, Batch, antBody, idCol, newInk: () => ++idCount * 3, countMeshes, buildWorld, openRoom, aimLight, resize, size, draw,
-        built: () => built, solids: () => idCount, key: () => key, resized() { sized = ''; }, times, edge(k) { edgeK = k > 0 ? Math.min(1, k) : 0; },
+        built: () => built, solids: () => idCount, key: () => key, resized() { sized = ''; }, times, floorOK: () => !!keyIds.floor && state.ink,
+        edge(k) { edgeK = k > 0 ? Math.min(1, k) : 0; },
         idMat, inkU: comp.uniforms };
 }
 ;
@@ -47917,7 +47918,7 @@ const GAMEVIEW = (function () {
         if (typeof f === 'function')
             fxG[k] = function () { fxDrew = true; return f.apply(this, arguments); };
     }
-    function marks(floorMarks) {
+    function marks(floorMarks, bat) {
         const W = game.width, H = game.height;
         if (fxCv.width !== W || fxCv.height !== H) {
             fxCv.width = W;
@@ -47931,7 +47932,7 @@ const GAMEVIEW = (function () {
         if (floorMarks) {
             fxG.save();
             try {
-                floorMarks(fxG);
+                floorMarks(fxG, !!bat);
             }
             finally {
                 fxG.restore();
@@ -48148,11 +48149,16 @@ const GAMEVIEW = (function () {
         }
         if (LOW && stats.frames % 30 === 0)
             LOW.wrap(scene);
-        const fx = turning() || battling() || (LOW && !CORE.depthOK) ? null : marks(floorMarks);
+        const bat = battling(), fx = bat ? (CORE.floorOK() ? marks(floorMarks, true) : null) : turning() || (LOW && !CORE.depthOK) ? null : marks(floorMarks, false);
+        stats.bfloor = bat && CORE.floorOK();
         if (LOW) {
             lowLight();
-            if (fx)
-                lowMarks();
+            if (fx) {
+                if (bat)
+                    CORE.inkU.fxWorld.value = 0;
+                else
+                    lowMarks();
+            }
         }
         else
             CORE.aimLight(at.x, at.z, Math.max(game.width, game.height) / UNIT / (GM.viewZoom || 1));

@@ -24603,6 +24603,7 @@ function _cbBegin(foe, far) {
     _cb.popPick = null;
     _cbEnBegin();
     _cbTcPlacedClear();
+    _cb.sparks = [];
     _cbBlockClear();
     _cbFocusClear();
     _cbFoeBlockClear();
@@ -26304,23 +26305,108 @@ function _cbStateDraw(V) {
     ctx.restore();
 }
 function cardBattleAiming() { return cardBattleActive() || _cb.k > 0.0001; }
+function cardBattleFloorDraw(V) {
+    if (!V || typeof V.screenNow !== "function" || typeof ctx === "undefined" || _cb.phase === "black")
+        return;
+    if (typeof cardAuraDraw === "function")
+        cardAuraDraw(V);
+    if (typeof cardUltDraw === "function")
+        cardUltDraw(V);
+    if (typeof techSecondDraw === "function")
+        techSecondDraw(V);
+    if (typeof cardShapeDraw === "function")
+        cardShapeDraw(V);
+    _cbFoeTileDraw(V);
+    _cbSparkDraw(V);
+}
+const CARD_SPARK = { life: 32, col: "#3ff5ff", cols: ["#3ff5ff", "#3ff5ff", "#00b4ff", "#ffffff", "#1f86ff"], dark: "#06283a", px: 110, shards: 24 };
+_cb.sparks = [];
+function cardBattleSpark(u) {
+    if (!u || _cb.phase !== "on" || typeof cardHex !== "function")
+        return false;
+    const q = _cbSq(u), h = cardHex(q[0], q[1]);
+    if (!h || !Number.isFinite(h[0]) || !Number.isFinite(h[1]))
+        return false;
+    _cb.sparks.push({ x: h[0], y: h[1], at: _cbF(), seed: (_cb.sparks.length * 37 + Math.round(h[0] * 13 + h[1] * 7)) % 1000 });
+    if (_cb.sparks.length > 8)
+        _cb.sparks.shift();
+    return true;
+}
+function cardBattleSparks() { const f0 = _cbF(); return _cb.sparks.filter(s => f0 - s.at < CARD_SPARK.life).map(s => ({ x: s.x, y: s.y, age: f0 - s.at })); }
+function _cbSparkDraw(V) {
+    if (!_cb.sparks.length)
+        return;
+    const f0 = _cbF(), S = CARD_SPARK;
+    _cb.sparks = _cb.sparks.filter(s => f0 - s.at >= 0 && f0 - s.at < S.life);
+    if (!_cb.sparks.length)
+        return;
+    const rnd = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.lineJoin = "round";
+    for (const s of _cb.sparks) {
+        const L = cardBattleLift(s.x, s.y), P = cardHexCorners(s.x, s.y, 0.04).map(c => V.screenNow(c[0], c[1], L)), C = V.screenNow(s.x, s.y, L);
+        if (!C || !P.every(c => c && Number.isFinite(c[0]) && Number.isFinite(c[1])))
+            continue;
+        let R = 0;
+        for (const c of P)
+            R = Math.max(R, Math.hypot(c[0] - C[0], c[1] - C[1]));
+        if (!(R > 2))
+            continue;
+        const t = (f0 - s.at) / S.life, env = t < 0.12 ? t / 0.12 : 1 - (t - 0.12) / 0.88, tick = Math.floor((f0 - s.at) / 2), path = () => { ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]); for (let i = 1; i < 6; i++)
+            ctx.lineTo(P[i][0], P[i][1]); ctx.closePath(); };
+        path();
+        ctx.globalAlpha = (0.22 + (t < 0.2 ? 0.4 * (1 - t / 0.2) : 0)) * env;
+        ctx.fillStyle = S.col;
+        ctx.fill();
+        ctx.globalAlpha = 0.3 * env;
+        ctx.strokeStyle = S.col;
+        ctx.lineWidth = Math.max(5, R * 0.2);
+        ctx.stroke();
+        ctx.globalAlpha = 0.5 * env;
+        ctx.strokeStyle = S.dark;
+        ctx.lineWidth = Math.max(2.5, R * 0.06);
+        ctx.stroke();
+        ctx.globalAlpha = env;
+        ctx.strokeStyle = S.col;
+        ctx.lineWidth = Math.max(1.5, R * 0.035);
+        ctx.stroke();
+        const g = Math.max(2.5, R * 0.07), n = Math.round(S.px * (1 - 0.4 * t)), sh = g * 0.35;
+        for (let i = 0; i < n; i++) {
+            const k = s.seed + tick * 131 + i, e = Math.floor(rnd(i + 0.25, k) * 6) % 6, u = rnd(i, k), A = P[e], B = P[(e + 1) % 6], q = (0.5 + 0.6 * rnd(i + 0.5, k)) * (1 + 0.45 * t * rnd(i + 0.35, s.seed));
+            const x = C[0] + q * (A[0] + (B[0] - A[0]) * u - C[0]), y = C[1] + q * (A[1] + (B[1] - A[1]) * u - C[1]), sz = g * (0.9 + 1.0 * rnd(i + 0.75, k)), X = Math.round(x / g) * g - sz / 2, Y = Math.round(y / g) * g - sz / 2, al = env * (0.45 + 0.55 * rnd(i + 0.6, k));
+            ctx.globalAlpha = al * 0.45;
+            ctx.fillStyle = S.dark;
+            ctx.fillRect(X + sh, Y + sh, sz, sz);
+            ctx.globalAlpha = al;
+            ctx.fillStyle = S.cols[Math.floor(rnd(i + 0.9, k) * S.cols.length) % S.cols.length];
+            ctx.fillRect(X, Y, sz, sz);
+        }
+        ctx.lineWidth = Math.max(1, g * 0.35);
+        for (let i = 0; i < S.shards; i++) {
+            const e = Math.floor(rnd(i, s.seed + 7) * 6) % 6, u = rnd(i + 0.3, s.seed + 7), A = P[e], B = P[(e + 1) % 6], x = A[0] + (B[0] - A[0]) * u, y0 = A[1] + (B[1] - A[1]) * u, up = (0.15 + 0.85 * t) * R * (0.4 + 0.9 * rnd(i + 0.6, s.seed + 7)), sz = g * (0.7 + 0.6 * rnd(i + 0.8, s.seed));
+            ctx.globalAlpha = env * 0.3;
+            ctx.strokeStyle = S.col;
+            ctx.beginPath();
+            ctx.moveTo(x, y0);
+            ctx.lineTo(x, y0 - up);
+            ctx.stroke();
+            ctx.globalAlpha = env * (0.55 + 0.45 * rnd(i + 0.1, s.seed + tick));
+            ctx.fillStyle = (i % 3) ? S.col : "#ffffff";
+            ctx.fillRect(x - sz / 2, y0 - up - sz / 2, sz, sz);
+        }
+    }
+    ctx.restore();
+}
 function cardBattleReticles() {
     if (!cardBattleAiming())
         return false;
     if (typeof ctx === "undefined" || typeof canvas === "undefined" || !cardBattleActive() || _cb.phase === "black")
         return true;
     const V = typeof VIEW3D !== "undefined" && VIEW3D.showing && VIEW3D.view && typeof VIEW3D.view.screenNow === "function" ? VIEW3D.view : null, pulse = 3 * Math.sin(_cbF() * 0.15);
-    if (V && typeof cardAuraDraw === "function")
-        cardAuraDraw(V);
-    if (V && typeof cardUltDraw === "function")
-        cardUltDraw(V);
-    if (V && typeof techSecondDraw === "function")
-        techSecondDraw(V);
-    if (V && typeof cardShapeDraw === "function")
-        cardShapeDraw(V);
+    if (V && !(typeof view3dBattleFloorDrawn === "function" && view3dBattleFloorDrawn()))
+        cardBattleFloorDraw(V);
     _cbStateDraw(V);
-    if (V)
-        _cbFoeTileDraw(V);
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.strokeStyle = "#ff4a3a";
@@ -30922,6 +31008,8 @@ function _cbTcPlace(f, id, target, on) {
         keep.at = ++_cbSeq;
         _cb.tcPlaced.push(keep);
     }
+    if (typeof tacticType === "function" && tacticType(id) === "modify")
+        cardBattleSpark(f);
     instinctAction(f, "chance", id);
     _cb.say = { text: lab + " \u00b7 " + what, until: _cbF() + 120 };
     if (!C.attack) {
@@ -51346,6 +51434,8 @@ function circuitCardsSlot(a, prey, glitch) {
             _ccInstCard(a, m.id);
         }
         play.mods = [];
+        if (typeof cardBattleSpark === "function")
+            cardBattleSpark(a);
     }
     return null;
 }
@@ -70125,6 +70215,7 @@ function view3dDrawn2D(a) { return _v3b2d.has(a); }
 function view3dShowing() { return VIEW3D.showing; }
 function view3dPropState(id, state) { return !!VIEW3D.view && typeof VIEW3D.view.propState === "function" && VIEW3D.view.propState(id, state); }
 function view3dDraw(tiles) {
+    _v3bf = false;
     if (!VIEW3D.showing)
         return;
     try {
@@ -70132,7 +70223,7 @@ function view3dDraw(tiles) {
             VIEW3D.view.gfxLow(typeof gfxLow !== "undefined" && !!gfxLow);
         if (typeof VIEW3D.view.edge === "function")
             VIEW3D.view.edge(typeof cardBattleEdgeGL === "function" ? cardBattleEdgeGL() : 0);
-        VIEW3D.view.draw(g => _view3dFloorMarks(g, tiles || visibleTilesForDraw()));
+        VIEW3D.view.draw((g, battle) => battle ? _view3dBattleFloor(g) : _view3dFloorMarks(g, tiles || visibleTilesForDraw()));
         VIEW3D.shown++;
     }
     catch (e) {
@@ -70150,6 +70241,22 @@ function view3dDraw(tiles) {
     }
     _v3iso.x = NaN;
 }
+let _v3bf = false;
+function _view3dBattleFloor(g) {
+    if (typeof cardBattleFloorDraw !== "function" || typeof cardBattleActive !== "function" || !cardBattleActive())
+        return;
+    const keep = ctx;
+    ctx = g;
+    try {
+        cardBattleFloorDraw(VIEW3D.view);
+        _v3bf = true;
+    }
+    catch (e) { }
+    finally {
+        ctx = keep;
+    }
+}
+function view3dBattleFloorDrawn() { return _v3bf; }
 function _view3dFloorMarks(g, tiles) {
     if (view3dLow())
         return _view3dFloorMarksLow(g);

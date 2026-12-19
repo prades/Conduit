@@ -167,7 +167,7 @@ function _cbSettle() {
 }
 function _cbBegin(foe, far) {
     _cb.mkRan = false; if (typeof marketBattleBegin === "function") marketBattleBegin();   // (THE CARD MARKET: what this battle uses, from nothing: js/cardmarket.js)
-    _cb.res = null; _cb.idle = null; _cb.fit = _cb.fitNow = _cb.fitJ = _cb.camLast = _cb.camDrawn = _cb.openAt = null; _cbPin.clear(); _cbPinAt = -1; _cb.inst = _cbInstFresh(); _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null; _cbEnBegin(); _cbTcPlacedClear();   // (INSTINCT: every battle from nothing, §6.4.9; the planned turn's orders too)
+    _cb.res = null; _cb.idle = null; _cb.fit = _cb.fitNow = _cb.fitJ = _cb.camLast = _cb.camDrawn = _cb.openAt = null; _cbPin.clear(); _cbPinAt = -1; _cb.inst = _cbInstFresh(); _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null; _cbEnBegin(); _cbTcPlacedClear(); _cb.sparks = [];   // (INSTINCT: every battle from nothing, §6.4.9; the planned turn's orders too)
     _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.squad = _cbSquadNow(); _cb.out = new Set(); _cb.slots = new Map(); _cb.lay = null; _cb.snap = false; _cb.grudge = new Map(); _cb.pushQ = [];
     _cb.foes = _cbGroup(foe); _cb.target = foe; _cb.t = _cbF(); _cb.startHit = false; _cbCentre(); _cbSettle();
     if (typeof circuitCardsBegin === "function") circuitCardsBegin();   // (A CIRCUIT ROBOT'S CARDS: its deck, hand and Instinct, js/circuitcards.js)
@@ -1050,16 +1050,58 @@ function _cbStateDraw(V) {
     ctx.restore();
 }
 function cardBattleAiming() { return cardBattleActive() || _cb.k > 0.0001; }
+// WHAT A BATTLE LIGHTS ON ITS FLOOR, drawn on ctx in the canvas's pixels where the 3D view V has each hex now. The 3D view draws it into its floor layer, under the bodies (js/view3d.js
+// _view3dBattleFloor; the owner, 2026-12-19: "the tile highlight is going above the creature drawings [...] Fix it"); cardBattleReticles draws it over the picture where the view could not
+function cardBattleFloorDraw(V) {
+    if (!V || typeof V.screenNow !== "function" || typeof ctx === "undefined" || _cb.phase === "black") return;
+    if (typeof cardAuraDraw === "function") cardAuraDraw(V);   // (THE AURAS, js/cardfan.js: the hex of each creature a card in sight can be used on, a soft light; the owner, 2026-12-05)
+    if (typeof cardUltDraw === "function") cardUltDraw(V);   // (the squares of an Ultimate's field while it lasts, faint: §2.65)
+    if (typeof techSecondDraw === "function") techSecondDraw(V);   // (the Technicians' zones: js/techsecond.js)
+    if (typeof cardShapeDraw === "function") cardShapeDraw(V);   // (a card being dragged: its squares lit on the floor, §2.48; where a follower picked can walk)
+    _cbFoeTileDraw(V);   // (the enemy a dragged card is over: its square lit)
+    _cbSparkDraw(V);   // (a MODIFY card's spark on its follower's hex: below)
+}
+// A MODIFY CARD'S SPARK (the owner, 2026-12-19: "It should have a digital flicker for modified card lay downs"; "The tile is affected by the digital spark"; once, as the card lands; of the three
+// drafts, design/battle/laying/1-tile-spark.jpg: "I like pixel bursts", "I like the pixel dust"): the hex its follower stands on fills with flickering pixels, a few rising off its edges, for
+// about half a second, then gone. Yours as a MODIFY card is laid (_cbTcPlace); a Circuit robot's form's as its MODIFY cards go on its hit (js/circuitcards.js circuitCardsSlot). Drawn with the
+// floor's lit hexes, so in the 3D view under the bodies. THE AGENT'S, PROVISIONAL: the colour (the draft's digital cyan, not the card's), the half second and the numbers
+const CARD_SPARK = { life: 32, col: "#3ff5ff", cols: ["#3ff5ff", "#3ff5ff", "#00b4ff", "#ffffff", "#1f86ff"], dark: "#06283a", px: 110, shards: 24 };
+_cb.sparks = [];
+function cardBattleSpark(u) {   // the spark on u's hex now: true when it was lit
+    if (!u || _cb.phase !== "on" || typeof cardHex !== "function") return false; const q = _cbSq(u), h = cardHex(q[0], q[1]); if (!h || !Number.isFinite(h[0]) || !Number.isFinite(h[1])) return false;
+    _cb.sparks.push({ x: h[0], y: h[1], at: _cbF(), seed: (_cb.sparks.length * 37 + Math.round(h[0] * 13 + h[1] * 7)) % 1000 }); if (_cb.sparks.length > 8) _cb.sparks.shift(); return true;
+}
+function cardBattleSparks() { const f0 = _cbF(); return _cb.sparks.filter(s => f0 - s.at < CARD_SPARK.life).map(s => ({ x: s.x, y: s.y, age: f0 - s.at })); }   // (for the tests)
+function _cbSparkDraw(V) {
+    if (!_cb.sparks.length) return; const f0 = _cbF(), S = CARD_SPARK; _cb.sparks = _cb.sparks.filter(s => f0 - s.at >= 0 && f0 - s.at < S.life); if (!_cb.sparks.length) return;
+    const rnd = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };   // (the same pixels for the same spark and moment: no Math.random in the drawing)
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineJoin = "round";
+    for (const s of _cb.sparks) {
+        const L = cardBattleLift(s.x, s.y), P = cardHexCorners(s.x, s.y, 0.04).map(c => V.screenNow(c[0], c[1], L)), C = V.screenNow(s.x, s.y, L); if (!C || !P.every(c => c && Number.isFinite(c[0]) && Number.isFinite(c[1]))) continue;
+        let R = 0; for (const c of P) R = Math.max(R, Math.hypot(c[0] - C[0], c[1] - C[1])); if (!(R > 2)) continue;
+        const t = (f0 - s.at) / S.life, env = t < 0.12 ? t / 0.12 : 1 - (t - 0.12) / 0.88, tick = Math.floor((f0 - s.at) / 2), path = () => { ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]); for (let i = 1; i < 6; i++) ctx.lineTo(P[i][0], P[i][1]); ctx.closePath(); };
+        path(); ctx.globalAlpha = (0.22 + (t < 0.2 ? 0.4 * (1 - t / 0.2) : 0)) * env; ctx.fillStyle = S.col; ctx.fill();   // (the hex washed in its light, a flash as it lands)
+        ctx.globalAlpha = 0.3 * env; ctx.strokeStyle = S.col; ctx.lineWidth = Math.max(5, R * 0.2); ctx.stroke();   // (a wide faint stroke for its glow: no shadowBlur, too dear on an old iPad, tests/effects.js)
+        ctx.globalAlpha = 0.5 * env; ctx.strokeStyle = S.dark; ctx.lineWidth = Math.max(2.5, R * 0.06); ctx.stroke(); ctx.globalAlpha = env; ctx.strokeStyle = S.col; ctx.lineWidth = Math.max(1.5, R * 0.035); ctx.stroke();   // (its rim, dark under bright: it reads on the pale floor)
+        // THE PIXELS: squares snapped to a grid, flickering every other frame, most of them toward the rim (the body stands on the middle) and drifting out past it as the spark fades
+        const g = Math.max(2.5, R * 0.07), n = Math.round(S.px * (1 - 0.4 * t)), sh = g * 0.35;
+        for (let i = 0; i < n; i++) { const k = s.seed + tick * 131 + i, e = Math.floor(rnd(i + 0.25, k) * 6) % 6, u = rnd(i, k), A = P[e], B = P[(e + 1) % 6], q = (0.5 + 0.6 * rnd(i + 0.5, k)) * (1 + 0.45 * t * rnd(i + 0.35, s.seed));
+            const x = C[0] + q * (A[0] + (B[0] - A[0]) * u - C[0]), y = C[1] + q * (A[1] + (B[1] - A[1]) * u - C[1]), sz = g * (0.9 + 1.0 * rnd(i + 0.75, k)), X = Math.round(x / g) * g - sz / 2, Y = Math.round(y / g) * g - sz / 2, al = env * (0.45 + 0.55 * rnd(i + 0.6, k));
+            ctx.globalAlpha = al * 0.45; ctx.fillStyle = S.dark; ctx.fillRect(X + sh, Y + sh, sz, sz);   // (a pixel's shadow: its edge on the pale floor)
+            ctx.globalAlpha = al; ctx.fillStyle = S.cols[Math.floor(rnd(i + 0.9, k) * S.cols.length) % S.cols.length]; ctx.fillRect(X, Y, sz, sz); }
+        ctx.lineWidth = Math.max(1, g * 0.35);   // THE DUST rising off its edges, each with a faint trail
+        for (let i = 0; i < S.shards; i++) { const e = Math.floor(rnd(i, s.seed + 7) * 6) % 6, u = rnd(i + 0.3, s.seed + 7), A = P[e], B = P[(e + 1) % 6], x = A[0] + (B[0] - A[0]) * u, y0 = A[1] + (B[1] - A[1]) * u, up = (0.15 + 0.85 * t) * R * (0.4 + 0.9 * rnd(i + 0.6, s.seed + 7)), sz = g * (0.7 + 0.6 * rnd(i + 0.8, s.seed));
+            ctx.globalAlpha = env * 0.3; ctx.strokeStyle = S.col; ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 - up); ctx.stroke();
+            ctx.globalAlpha = env * (0.55 + 0.45 * rnd(i + 0.1, s.seed + tick)); ctx.fillStyle = (i % 3) ? S.col : "#ffffff"; ctx.fillRect(x - sz / 2, y0 - up - sz / 2, sz, sz); }
+    }
+    ctx.restore();
+}
 function cardBattleReticles() {
     if (!cardBattleAiming()) return false;
     if (typeof ctx === "undefined" || typeof canvas === "undefined" || !cardBattleActive() || _cb.phase === "black") return true;
     const V = typeof VIEW3D !== "undefined" && VIEW3D.showing && VIEW3D.view && typeof VIEW3D.view.screenNow === "function" ? VIEW3D.view : null, pulse = 3 * Math.sin(_cbF() * 0.15);
-    if (V && typeof cardAuraDraw === "function") cardAuraDraw(V);   // (THE AURAS, js/cardfan.js: the hex of each creature a card in sight can be used on, a soft light; the owner, 2026-12-05)
-    if (V && typeof cardUltDraw === "function") cardUltDraw(V);   // (the squares of an Ultimate's field while it lasts, faint: §2.65)
-    if (V && typeof techSecondDraw === "function") techSecondDraw(V);   // (the Technicians' zones: js/techsecond.js)
-    if (V && typeof cardShapeDraw === "function") cardShapeDraw(V);
+    if (V && !(typeof view3dBattleFloorDrawn === "function" && view3dBattleFloorDrawn())) cardBattleFloorDraw(V);   // (the floor's lit hexes: in the 3D view's floor layer, under the bodies, js/view3d.js; here over the picture only where it could not)
     _cbStateDraw(V);   // (who blocks, who charges: on their bodies, every frame of the battle)
-    if (V) _cbFoeTileDraw(V);   // (the enemy a dragged card is over: its square lit)   // (a card being dragged: its squares lit on the floor, under the reticles, §2.48)
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.strokeStyle = "#ff4a3a"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.globalAlpha = 0.9;
     for (const a of _cb.foes) {
         if (!_cbFoeOk(a) || a.showcase || a.showcaseDummy) continue;   // (THE CATALOG'S STAGE: no marks and no bar on its two, js/showcase.js)
@@ -3290,6 +3332,7 @@ function _cbTcPlace(f, id, target, on) {   // a tactic card of the hand placed o
     if (_cbActionCard(C) && !C.guard && !C.kindle) { if (_cb.acted.has(f)) _cbSecondUse(f); _cb.acted.add(f); }   // (CARD TYPES: an ACTION card is its turn)
     if (C.guard || C.kindle || _cbActionCard(C)) f._cbActWord = C.name;   // (its turn, by name: _cbTurnSay)
     if (keep) { keep.at = ++_cbSeq; _cb.tcPlaced.push(keep); }   // (its place among the orders and cards given this round: RESET takes the newest back first)
+    if (typeof tacticType === "function" && tacticType(id) === "modify") cardBattleSpark(f);   // (A MODIFY CARD'S SPARK on its follower's hex, as it lands: above)
     instinctAction(f, "chance", id);
     _cb.say = { text: lab + " \u00b7 " + what, until: _cbF() + 120 }; if (!C.attack) { _cbLogAdd(_cbLogName(f) + " \u00b7 " + what, "tactic", C.fx ? { fx: C.fx } : null); cardBattleTacticPop(f, id); } _cbRefresh(); return true;   // (an attack card: its line and its symbol as its hit plays out, cardBattlePlay)
 }
