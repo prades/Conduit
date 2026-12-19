@@ -335,7 +335,9 @@
         <li><b>Every single-target attack: ACCURACY.</b> A Basic hit, or a Secondary or an Ultimate that strikes only the one enemy it is aimed at, rolls the attacker's <b>ACCURACY</b> as it is made,
           its form's own tier (<a href="#followers-forms">the forms' table</a>: Wild <span class="n" data-k="ACCURACY.tiers.wild" data-f="pct">90%</span>, Loose <span class="n" data-k="ACCURACY.tiers.loose" data-f="pct">93%</span>,
           Steady <span class="n" data-k="ACCURACY.tiers.steady" data-f="pct">96%</span>, Never misses <span class="n" data-k="ACCURACY.tiers.sure" data-f="pct">100%</span>; an egg's is <span class="n" data-k="ACCURACY.tiers[ACCURACY.egg]" data-f="pct">96%</span>).
-          A miss lands nothing at all: no damage, status or push. Spread attacks, chains, lines, blasts and rings never roll it.</li>
+          A miss lands nothing at all: no damage, status or push. Spread attacks, lines, blasts and rings never roll it.</li>
+        <li><b>A chain rolls at each link</b> (the owner, 2026-12-19: “Roll each link”). CHAIN LIGHTNING and every other chain roll the attacker's ACCURACY for each enemy they reach, the first too.
+          A miss skips that enemy alone (MISS over it, “MISSES (90%) · THE CHAIN GOES ON” in the log) and the chain goes on to the next as it would have. INTELLIGENCE is not rolled per link.</li>
         <li><b>A target that moved: INTELLIGENCE.</b> An attack aimed at one enemy that has left the hex it stood on, and is still in reach, must pass the attacker's ACCURACY first, then its <b>INTELLIGENCE</b>,
           its form's own chance (<a href="#followers-forms">the forms' table</a>: from <span class="n" data-k="INTELLIGENCE.tiers.lowest" data-f="pct">55%</span> to
           <span class="n" data-k="INTELLIGENCE.tiers.highest" data-f="pct">95%</span>; an egg's is <span class="n" data-k="INTELLIGENCE.tiers[INTELLIGENCE.egg]" data-f="pct">75%</span>); otherwise MISS · IT MOVED.
@@ -343,8 +345,7 @@
         <li><b>Passing by.</b> Moving out of reach does not make a target safe. A Basic hit whose target was in reach as the round began to play out, or came through reach on its way, is still
           made from where the attacker stands: it rolls the same INTELLIGENCE, and a hit lands on the target where it now stands. Only a target that was never in reach this round is walked toward.
           The robots' forms follow the same rule with their own forms' INTELLIGENCE.</li>
-        <li><b>The round ends.</b> Energy cards left in the hand go onto your followers; your other cards stay in the hand (the agent's reading of the hand of six, to confirm). Statuses count down,
-          Instinct's choice is made, and the next round begins.</li>
+        <li><b>The round ends.</b> Energy cards left in the hand go onto your followers; your other cards stay in the hand (the owner, 2026-12-19). Statuses count down, and the next round begins.</li>
       </ol>
       <div class="callout"><b>There are no action points.</b> The owner removed them on 2026-12-06 (“Let's get rid of the action points”; “One thing only”). Speed gives more hexes instead: a FAST follower
         walks <span class="n" data-k="CARD_BATTLE.tilesNoPoints[0][1]">3</span> hexes on a MOVE, a NORMAL one <span class="n" data-k="CARD_BATTLE.tilesNoPoints[1][1]">2</span>, a SLOW one
@@ -367,6 +368,10 @@
           a draw over that is not drawn, the card stays on the deck.</li>
         <li><b>Each round you draw as many cards as your Instinct level</b>, <span class="n" data-k="INSTINCT.start">1</span> at the start of a battle (“you draw cards based on your instinct level each turn”).
           The fan's line reads the count left and the draw: IN THE DECK · 19 CARDS · DRAW 1 A ROUND.</li>
+        <li><b>Tactic cards stay in the hand</b> between rounds. <b>The discard</b> is how they leave (the owner, 2026-12-19: “Have a discard option that dulls out the card, you may refresh it,
+          but next turn it will be put in the discard and replaced, the option is available during the turn not after”; “Any number, free”). While you plan, tap a card's ✕ DISCARD chip: the card is
+          dimmed with DISCARD across it and cannot be played; its chip, ↺ KEEP, undoes it. Any card of the hand may be dulled, energy too. At the start of your next turn every dulled card goes to the
+          used pile and is replaced one for one off the top, before the Instinct draw, the hand still <span class="n" data-k="DECK_RULE.max">6</span> at most. (The chip is the agent's control, provisional.)</li>
         <li><b>Energy is attached.</b> Drag an energy card onto a follower. Energy of the follower's own element stays on it for the battle. Energy of another element pays this round only and is gone at its end.
           Energy you leave unplaced is attached to a follower for you at END TURN.</li>
         <li><b>Each matching energy left on a follower</b> strengthens its Secondary and its Ultimate by <span class="n" data-k="ENERGY_HAND.boost" data-f="pct">10%</span>.
@@ -385,12 +390,11 @@
         <li><b>Ticks.</b> A walk that ends nearer the nearest enemy: 1. Actions of one element in the same round: the first two together 1, each further one 1 more. A harmful status put on an enemy:
           <span class="n" data-k="INSTINCT.status">0.5</span>. An enemy's blow that lands on one of yours while it blocks: <span class="n" data-k="INSTINCT_BLOCK.tick">1</span> (the owner, 2026-12-07:
           “if you get a successful block, that's plus instinct”).</li>
-        <li><b>Levels.</b> <span class="n" data-k="INSTINCT.perLevel">3</span> ticks a level, up to level <span class="n" data-k="INSTINCT.top">5</span>.</li>
-        <li><b>Your level is your draw</b>: that many cards each round. So every level is one number higher than it was for the same ticks, and the top comes at
-          <span class="n" data-k="(INSTINCT.top - INSTINCT.start) * INSTINCT.perLevel">12</span> ticks (the agent's mapping, provisional).</li>
-        <li><b>Each level earned is a choice</b>, made as the round ends: <b>ENERGY</b> or <b>TACTIC</b>. It names the kind of that level's card each round: the deck's next energy card, or its next card
-          that is not energy (none of that kind left: the top card). The first card of a round is always the deck's top (the agent's reading of the old upgrades, provisional).</li>
-        <li><b>Level 5 gives nothing more</b> (the owner: “Nothing actually”); it once gave an extra action.</li>
+        <li><b>Levels.</b> <span class="n" data-k="INSTINCT.perLevel">3</span> ticks a level, up to level <span class="n" data-k="INSTINCT.top">6</span>, reached at
+          <span class="n" data-k="(INSTINCT.top - INSTINCT.start) * INSTINCT.perLevel">15</span> ticks (the owner, 2026-12-19: “Levels 1 to 6, 3 points each”; “Actually 6 is the highest and Thats the max hand size too”).</li>
+        <li><b>Your level is your draw</b>: that many cards each round, off the top in the deck's order, so the top level draws up to a whole hand.</li>
+        <li><b>A level-up is only the bigger draw</b> (“No choice, just draw”). The ENERGY or TACTIC choice is gone, and so are the top level's extra action (“Drop it”) and EVOLVE's extra card
+          (“Drop the extra card”). UPLINK and SLEIGHT still add one card a round over the level (what they become is open).</li>
         <li><b>The cube's options</b> open by Instinct level (<a href="#battles-cube">your part</a>).</li>
       </ul>
       <p class="muted">One tactic card is paid in Instinct, not energy: DEAD MAN'S SWITCH, <span class="n" data-k="CARD_CHANCE.dead_mans_switch.instinct">3</span> Instinct.</p>
@@ -491,7 +495,7 @@
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.regrow.cls].name">MUTATOR</span></td><td><span class="n" data-k="CUBE_OPTIONS.regrow.name">REGROW</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.regrow.level">2</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.regrow.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.regrow.fx">One of yours heals a quarter of its health.</span></td></tr>
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.adapt.cls].name">MUTATOR</span></td><td><span class="n" data-k="CUBE_OPTIONS.adapt.name">ADAPT</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.adapt.level">2</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.adapt.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.adapt.fx">One of yours cannot be given any status it has already had this battle.</span></td></tr>
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.catalyst.cls].name">MUTATOR</span></td><td><span class="n" data-k="CUBE_OPTIONS.catalyst.name">CATALYST</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.catalyst.level">3</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.catalyst.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.catalyst.fx">Every harmful status on the enemies lasts one turn longer.</span></td></tr>
-        <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.evolve.cls].name">MUTATOR</span></td><td><span class="n" data-k="CUBE_OPTIONS.evolve.name">EVOLVE</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.evolve.level">5</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.evolve.cost">2</span></td><td><span class="n" data-k="CUBE_OPTIONS.evolve.fx">One extra Instinct upgrade, Energy or Tactic, chosen after the enemies' turn.</span></td></tr>
+        <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.evolve.cls].name">MUTATOR</span></td><td><span class="n" data-k="CUBE_OPTIONS.evolve.name">EVOLVE</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.evolve.level">5</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.evolve.cost">2</span></td><td><span class="n" data-k="CUBE_OPTIONS.evolve.fx">Nothing for now: its extra card a round was dropped (2026-12-19); what it does next is open.</span></td></tr>
       </table></div>
       <p class="muted">Every level, cost and number here is the agent's, provisional. The Gambler was the Gunslinger until 2026-12-06; its gun is gone.</p>
 
@@ -503,7 +507,8 @@
         <li><b>Its hand</b>, by your rule (the owner, 2026-12-19: “Yes, same rule”): one shuffled deck, an opening hand of <span class="n" data-k="DECK_RULE.open">6</span> with
           <span class="n" data-k="DECK_RULE.openEnergy">2</span> energy and <span class="n" data-k="DECK_RULE.openOther">2</span> other cards sure, <span class="n" data-k="DECK_RULE.max">6</span> at most,
           and as many cards a round as its own Instinct level, <span class="n" data-k="INSTINCT.start">1</span> at the start.</li>
-        <li><b>Its Instinct:</b> its own meter, earned as yours is; each level taken at once, by its style.</li>
+        <li><b>Its Instinct:</b> its own meter, earned as yours is, levels 1 to 6; each level one more card a round, nothing to choose.</li>
+        <li><b>Its discard</b> (the agent's reading, provisional): at the end of its plan it dulls each tactic card none of its followers can pay for or may play this round; at its next round they go and are replaced one for one, as yours.</li>
         <li><b>Its plays:</b> planned unseen at the round's start. For each of its followers one thing: an attack with MODIFY cards on it, an ACTION card, or its block. A TEAM card the robot plays itself.</li>
         <li><b>Its style</b> decides how it chooses (<a href="#circuit-robots">the robots</a>).</li>
         <li><b>Not built:</b> a robot has no class, so none of the cube's options. Its followers' Secondaries and Ultimates are not played yet: every attack is the everyday hit, except Brak's

@@ -27749,7 +27749,7 @@ function _cbYourTurn() {
         if (f)
             f._cbActWord = null;
     _cbBlockClear(true);
-    _cb.instAp = !CARD_BATTLE.noPoints && instinctOn() && _cb.inst && _cb.inst.level >= INSTINCT.top ? 1 : 0;
+    _cb.instAp = 0;
     for (const f of _cbSquad())
         if (f)
             f._cbInstAp = 0;
@@ -27819,6 +27819,7 @@ function _cbYourTurn() {
     _cb.sqAll = [];
     _cb.slot = null;
     _cb.miss = null;
+    _cb.chain = null;
     _cb.pass = null;
     _cb.trail = null;
     if (_cbSpeedOn()) {
@@ -28405,6 +28406,7 @@ function _cbNextFoe() {
                 _cb.miss = m;
                 T.miss = true;
             }
+            _cbChainArm(a, "basic", null);
         }
         a.currentTarget = prey;
         a._prey = prey;
@@ -28426,10 +28428,6 @@ function _cbNextFoe() {
             _cbSpeedFinish();
         else if (!_cb.playLoop)
             _cbSpeedNext();
-        return;
-    }
-    if (instinctPickDue()) {
-        _cbInstPickTurn();
         return;
     }
     _cbYourTurn();
@@ -28518,8 +28516,6 @@ function _cbTurnTick() {
         _cbRefresh();
         return;
     }
-    if (T.who === "pick")
-        return;
     _cbPushes();
     _cbSlide();
     _cbHoldUntil();
@@ -28952,7 +28948,7 @@ function _cbMake() {
     const scr = document.createElement("div");
     scr.id = "cbScreen";
     scr.setAttribute("aria-label", "Battle");
-    scr.innerHTML = '<div class="cb-turn"></div><div class="cb-inst"></div><div class="cb-res"></div><div class="cb-speed" aria-label="Order of play"></div><div class="cb-pick"><b></b><button type="button" class="cb-pk" data-pick="energy"><i>ENERGY</i><span>EVERY ULTIMATE METER +' + INSTINCT.energy + '%</span></button><button type="button" class="cb-pk" data-pick="tactic"><i>TACTIC</i><span>ONE MORE CARD A ROUND</span></button></div><div class="cb-acts"></div><div class="cb-band"><div class="cb-row"></div></div>';
+    scr.innerHTML = '<div class="cb-turn"></div><div class="cb-inst"></div><div class="cb-res"></div><div class="cb-speed" aria-label="Order of play"></div><div class="cb-acts"></div><div class="cb-band"><div class="cb-row"></div></div>';
     const run = document.createElement("button");
     run.id = "cbRun";
     run.type = "button";
@@ -28985,9 +28981,7 @@ function _cbMake() {
         b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); cardBattleLogShow(b.getAttribute("data-log")); _cbLogDom(_cbEls); });
     document.body.appendChild(black);
     document.body.appendChild(scr);
-    _cbEls = { black, run, scr, log, logFull, logScroll: logFull.querySelector(".cb-logscroll"), logSig: null, acts: scr.querySelector(".cb-acts"), row: scr.querySelector(".cb-row"), turn: scr.querySelector(".cb-turn"), end, inst: scr.querySelector(".cb-inst"), res: scr.querySelector(".cb-res"), speed: scr.querySelector(".cb-speed"), pick: scr.querySelector(".cb-pick"), band: scr.querySelector(".cb-band"), sig: "", at: -1e9 };
-    for (const b of scr.querySelectorAll(".cb-pk"))
-        b.addEventListener("click", () => instinctPick(b.getAttribute("data-pick")));
+    _cbEls = { black, run, scr, log, logFull, logScroll: logFull.querySelector(".cb-logscroll"), logSig: null, acts: scr.querySelector(".cb-acts"), row: scr.querySelector(".cb-row"), turn: scr.querySelector(".cb-turn"), end, inst: scr.querySelector(".cb-inst"), res: scr.querySelector(".cb-res"), speed: scr.querySelector(".cb-speed"), band: scr.querySelector(".cb-band"), sig: "", at: -1e9 };
     const row = _cbEls.row;
     if (row && row.addEventListener)
         row.addEventListener("pointerdown", _cbDragStart);
@@ -29268,7 +29262,7 @@ function cardBattleCover(target, source) {
     return null;
 }
 CARD_BATTLE.instinct = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.instinct === true;
-const INSTINCT = { start: 1, perLevel: 3, top: 5, status: 0.5, energy: 25, hands: 3, archetype: { brawler: "fire", sniper: "electric", camper: "core" } };
+const INSTINCT = { start: 1, perLevel: 3, top: 6, status: 0.5, energy: 25, hands: 3, archetype: { brawler: "fire", sniper: "electric", camper: "core" } };
 function _cbInstFresh() { return { ticks: 0, level: INSTINCT.start, pending: 0, el: {}, hand: 0, picks: [], bonus: 0 }; }
 _cb.inst = _cbInstFresh();
 function instinctOn() { return CARD_BATTLE.instinct === true && _cb.phase === "on"; }
@@ -29281,7 +29275,6 @@ function instinctTick(n, at) {
     while (I.level < INSTINCT.top && I.ticks >= INSTINCT.perLevel - 1e-9) {
         I.ticks -= INSTINCT.perLevel;
         I.level++;
-        I.pending++;
     }
     if (I.level >= INSTINCT.top)
         I.ticks = 0;
@@ -29379,35 +29372,6 @@ function instinctStatus(t, kind) { if (!instinctOn() || !t || t.dead)
     instinctTick(INSTINCT.status, t);
 else if (_cb.rob && _cb.squad && _cb.squad.indexOf(t) >= 0 && typeof circuitInstTick === "function")
     circuitInstTick(INSTINCT.status, t); }
-function instinctPickDue() { return instinctOn() && _cb.inst.pending > 0; }
-function _cbInstPickTurn() { _cb.turn = { who: "pick", t0: _cbF() }; _cbRefresh(); }
-function instinctPick(kind) {
-    if (!instinctOn() || !_cb.turn || _cb.turn.who !== "pick" || _cb.inst.pending <= 0 || (kind !== "energy" && kind !== "tactic"))
-        return false;
-    const I = _cb.inst;
-    I.pending--;
-    I.picks.push(kind);
-    if (kind === "energy") {
-        if (cardBattleDeckOn()) { }
-        else if (cardBattleEnergyOn())
-            _cb.en.draw++;
-        else
-            for (const f of _cbSquad())
-                if (f && !f.dead)
-                    f.ultimateCharge = Math.min(100, (f.ultimateCharge || 0) + INSTINCT.energy);
-    }
-    else if (cardBattleDeckOn()) { }
-    else
-        I.hand = Math.min(INSTINCT.hands, I.hand + 1);
-    _cb.say = { text: "INSTINCT \u00b7 " + (kind === "energy" ? (cardBattleDeckOn() ? "ENERGY: YOU DRAW " + cardBattleDrawN() + " A ROUND, ONE OF THEM YOUR NEXT ENERGY CARD" : cardBattleEnergyOn() ? "ENERGY: ONE MORE ENERGY CARD A ROUND" : "ENERGY: EVERY ULTIMATE METER +" + INSTINCT.energy + "%") : (cardBattleDeckOn() ? "TACTIC: YOU DRAW " + cardBattleDrawN() + " A ROUND, ONE OF THEM YOUR NEXT TACTIC CARD" : "TACTIC: ONE MORE CARD A ROUND")), until: _cbF() + 150 };
-    if (I.pending > 0) {
-        _cbRefresh();
-        return true;
-    }
-    _cbYourTurn();
-    _cbRefresh();
-    return true;
-}
 CARD_BATTLE.planCam = { k: 0.5, zoom: 1.15, ease: 0.08 };
 CARD_BATTLE.plan = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.instinct === true;
 _cb.orders = [];
@@ -29838,6 +29802,7 @@ _cb.sqAll = [];
 _cb.slot = null;
 _cb.sq0 = null;
 _cb.miss = null;
+_cb.chain = null;
 _cb.ticked = new Set();
 _cb.trail = null;
 _cb.pass = null;
@@ -29869,7 +29834,34 @@ function _cbRolls(u, t, single, moved, pass) {
     }
     return null;
 }
+function cardBattleChain(u, kind, id) { if (!u || (kind !== "basic" && kind !== "move" && kind !== "ult"))
+    return false; const d = typeof cardShapeDef === "function" ? cardShapeDef(u, kind, id) : null; return !!d && d.kind === "chain"; }
+function _cbChainArm(u, kind, id) { const p = cardBattleAcc(u); _cb.chain = u && !(u._cbFocus > 1) && p < 1 && cardBattleChain(u, kind, id) ? { by: u, p, rolled: new Map() } : null; }
+function _cbChainMiss(t) {
+    const K = _cb.chain;
+    if (!K || !t || _cb.phase !== "on" || t === K.by || t.dead)
+        return false;
+    if (!(_cbMine(K.by) ? _cb.foes.indexOf(t) >= 0 : !!_cb.squad && _cb.squad.indexOf(t) >= 0))
+        return false;
+    const T = _cb.turn;
+    if (T && T.who === "act" && T.f === K.by && T.shape && T.shape.maskSet && !T.shape.maskSet.has(t))
+        return false;
+    let m = K.rolled.get(t);
+    if (m !== undefined)
+        return m;
+    m = !(_cbRnd() < K.p);
+    K.rolled.set(t, m);
+    if (m) {
+        if (typeof floatingTexts !== "undefined")
+            floatingTexts.push({ world: true, x: t.x, y: t.y, text: "MISS", color: "#cfd8e3", life: 70, vy: -0.05, size: 12 });
+        _cbLogAdd(_cbLogName(K.by) + " \u2192 " + _cbLogName(t) + " \u00b7 MISSES (" + _cbPct(K.p) + ") \u00b7 THE CHAIN GOES ON", _cbMine(K.by) ? "you" : "foe");
+    }
+    return m;
+}
+function cardBattleChainRolls() { const K = _cb.chain; return K ? [...K.rolled].map(([t, m]) => ({ t, miss: m })) : []; }
 function _cbMissOn(t) {
+    if (_cbChainMiss(t))
+        return true;
     const M = _cb.miss;
     if (!M || !t || _cb.phase !== "on")
         return false;
@@ -29937,7 +29929,7 @@ function cardBattleSpeedRound() { return _cbSpeedOn(); }
 function cardBattleSpeedOf(u) { if (!u)
     return 0; const fd = u.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[u.evolved] : null; return (u.baseMoveSpeed || u.moveSpeed || 0) * (u.paceMult > 0 ? u.paceMult : 1) * (fd && fd.pace > 0 ? fd.pace : 1); }
 function cardBattleSpeedOrder() { return _cb.sqAll.map(s => ({ n: s.n, u: s.u, side: s.side, now: s === _cb.slot, done: !!s.done, word: s.word || null })); }
-function _cbSpeedClear() { _cb.foePlan = new Map(); _cb.sq = []; _cb.sqAll = []; _cb.slot = null; _cb.sq0 = null; _cb.miss = null; _cb.ticked = new Set(); _cb.trail = null; _cb.pass = null; }
+function _cbSpeedClear() { _cb.foePlan = new Map(); _cb.sq = []; _cb.sqAll = []; _cb.slot = null; _cb.sq0 = null; _cb.miss = null; _cb.chain = null; _cb.ticked = new Set(); _cb.trail = null; _cb.pass = null; }
 function _cbFoePreyOk(a, t) { return !!t && !t.dead && !(t.health <= 0) && (typeof circuitFoePrey !== "function" || circuitFoePrey(a, t)) && _cbSmokeOk(a, t); }
 function _cbFoePlan() {
     _cb.foePlan = new Map();
@@ -29956,10 +29948,12 @@ function _cbFoePlan() {
 function _cbMovedSince(t) { const M = _cb.sq0; if (!M || !t || !M.has(t))
     return false; const q = _cbSq(t); return cardHexKey(q[0], q[1]) !== M.get(t); }
 function cardBattleMissed(t, source) {
-    const M = _cb.miss, P = _cb.pass;
-    if ((!M && !P) || _cb.phase !== "on" || !t || !source)
+    const M = _cb.miss, P = _cb.pass, K = _cb.chain;
+    if ((!M && !P && !K) || _cb.phase !== "on" || !t || !source)
         return false;
     const s = source.by && !source.isFollower ? source.by : source, who = hitSource(s);
+    if (K && who === K.by && _cbChainMiss(t))
+        return true;
     if (P && who === P.by && !P.now)
         return true;
     if (!M || who !== M.by || !_cbMissOn(t))
@@ -29987,6 +29981,7 @@ function _cbSpeedStart() {
             _cb.acted.add(f);
     _cb.popPick = null;
     _cb.miss = null;
+    _cb.chain = null;
     _cb.ticked = new Set();
     _cb.playLoop = true;
     for (const o of _cb.orders.slice()) {
@@ -30076,6 +30071,7 @@ function _cbSpeedNext() {
                 _cb.sq = [];
                 _cb.slot = null;
                 _cb.miss = null;
+                _cb.chain = null;
                 _cb.pass = null;
                 _cb.turn = { who: "you", t0: _cbF() };
                 _cbRefresh();
@@ -30091,6 +30087,7 @@ function _cbSpeedNext() {
                 S.done = true;
                 _cbMissSay();
                 _cb.miss = null;
+                _cb.chain = null;
                 _cb.pass = null;
                 if (!S.u.dead) {
                     _cbStatusTick([S.u], "act");
@@ -30151,6 +30148,7 @@ function _cbSpeedOrder(o) {
     const f = o.f;
     _cbMissSay();
     _cb.miss = null;
+    _cb.chain = null;
     _cb.pass = null;
     if (!_cbAlive(f) || _cb.out.has(f)) {
         _cbEnRefundOnce(f, o.paid);
@@ -30187,6 +30185,8 @@ function _cbSpeedOrder(o) {
         }
     }
     _cb.miss = miss || null;
+    if (atk && (!C || !!C.attack))
+        _cbChainArm(f, rk, rid);
     _cb.pass = pass ? { by: f, t: pass, now: false, done: false, p: pc } : null;
     _cb.playPaid = o.paid || [];
     _cb.playFor = f;
@@ -30198,6 +30198,7 @@ function _cbSpeedOrder(o) {
         return "next";
     if (!ok) {
         _cb.miss = null;
+        _cb.chain = null;
         _cb.pass = null;
         if (atk && target && _cbFoeOk(target) && _cb.lay && /(OUT OF ITS REACH|IT CANNOT SEE THERE)$/.test(why)) {
             const walk = _cbWalkPath(f, target, "basic", null);
@@ -30217,6 +30218,7 @@ function _cbSpeedOrder(o) {
     if (atk && T && T.who === "act" && T.f === f && T.walk) {
         _cbEnRefundOnce(f, o.paid);
         _cb.miss = null;
+        _cb.chain = null;
         _cb.pass = null;
         _cbLogAdd(_cbLogName(f) + " · MOVES", "you");
     }
@@ -30239,6 +30241,7 @@ function _cbSpeedEnd() {
     _cb.slot = null;
     _cb.sq = [];
     _cb.miss = null;
+    _cb.chain = null;
     _cb.pass = null;
     _cb.trail = null;
     _cb.orders.length = 0;
@@ -30267,16 +30270,12 @@ function _cbSpeedEnd() {
     }
     _cbSpeedFinish();
 }
-function _cbSpeedFinish() { _cb.sqAll = []; _cb.slot = null; if (instinctPickDue()) {
-    _cbInstPickTurn();
-    _cbRefresh();
-    return;
-} _cbYourTurn(); _cbRefresh(); }
+function _cbSpeedFinish() { _cb.sqAll = []; _cb.slot = null; _cbYourTurn(); _cbRefresh(); }
 CARD_BATTLE.energy = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.instinct === true;
 const ENERGY_HAND = { draw: 1, max: 6, boost: 0.1 };
 const ENERGY_COSTS = { quillstone: [2, 8], embercowl: [1, 9], thermite: [1, 7], electroskink: [2, 8], staticorb: [3, 7], thunderhead: [2, 8], hovershell: [1, 6], maw: [1, 6], rimestar: [2, 8], igloo: [2, 7], mimic: [3, 8], voidstar: [2, 9], gooproxy: [1, 6], jellyram: [2, 6], hornshell: [2, 7], hammerslug: [1, 7], seeper: [3, 8], rotshard: [1, 7], blightspider: [1, 7], sundew: [1, 7], shrub: [2, 6], coralcrab: [2, 5], hydrastone: [2, 9], tidestrider: [2, 7], divepod: [2, 7],
     dustjaw: [2, 8], adobe: [2, 8], dustfeeler: [2, 8] };
-function _cbEnFresh() { return { pool: [], used: [], hand: [], on: new Map(), nw: new Map(), placed: false, draw: 0, made: {} }; }
+function _cbEnFresh() { return { pool: [], used: [], hand: [], dull: [], on: new Map(), nw: new Map(), placed: false, draw: 0, made: {} }; }
 _cb.en = _cbEnFresh();
 function cardBattleEnergyOn() { return CARD_BATTLE.energy === true && _cb.phase === "on"; }
 function _cbEnPool() {
@@ -30643,7 +30642,8 @@ function _cbEnHandHTML(f) {
         return "";
     const E = _cb.en, lab = el => typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(), col = el => typeof energyColor === "function" ? energyColor(el) : "#fff";
     const yours = !!_cb.turn && _cb.turn.who === "you" && !_cb.playing;
-    const en = '<div class="cb-enh"><i class="cb-enl">ENERGY</i>' + (E.hand.length ? E.hand.map(el => '<div class="cb-card cb-en' + (yours ? " ready" : " wait") + '" data-kind="energy" data-id="' + _cbEsc(el) + '" style="--k:' + col(el) + '" title="' + _cbEsc(lab(el)) + ' ENERGY: drop it on one of yours">' + (typeof energyGlyph === "function" ? energyGlyph("energy") : "") + '<b>' + _cbEsc(lab(el)) + '</b></div>').join("") : '<i class="cb-enn">NONE IN HAND</i>') + (cardBattleDeckOn() ? "" : "") + '</div>';
+    const en = '<div class="cb-enh"><i class="cb-enl">ENERGY</i>' + (E.hand.length || (cardBattleDeckOn() && E.dull && E.dull.length) ? E.hand.map(el => '<div class="cb-card cb-en' + (yours ? " ready" : " wait") + '" data-kind="energy" data-id="' + _cbEsc(el) + '" style="--k:' + col(el) + '" title="' + _cbEsc(lab(el)) + ' ENERGY: drop it on one of yours">' + (typeof energyGlyph === "function" ? energyGlyph("energy") : "") + '<b>' + _cbEsc(lab(el)) + '</b></div>').join("")
+        + (cardBattleDeckOn() && E.dull ? E.dull.map(el => _cbDullHTML("energy", el, col(el), (typeof energyGlyph === "function" ? energyGlyph("energy") : "") + '<b>' + _cbEsc(lab(el)) + '</b>')).join("") : "") : '<i class="cb-enn">NONE IN HAND</i>') + (cardBattleDeckOn() ? "" : "") + '</div>';
     if (!cardBattleDeckOn())
         return en;
     const T = _cb.tc, isYou = typeof player !== "undefined" && !!player && f === player, kcol = c => c.el ? col(c.el) : c.kind === "block" ? CARD_BATTLE_BLOCK.col : c.kind === "team" ? CARD_BATTLE_TEAM.col : "#ffe733";
@@ -30655,9 +30655,11 @@ function _cbEnHandHTML(f) {
     else
         cards = f && _cbAlive(f) ? cardBattleCards(f).filter(c => c.hand) : [];
     const others = c => !c.ready && !c.queued && _cbSquad().some(g => g !== f && _cbAlive(g) && cardBattleCards(g).some(x => x.hand && x.kind === c.kind && x.id === c.id && x.ready));
-    const tc = '<div class="cb-enh cb-tch"><i class="cb-enl">TACTICS</i>' + (cards.length ? cards.map(c => '<div class="cb-card cb-tc' + (yours && (c.ready || others(c)) ? " ready" : " wait") + (c.queued ? " queued" : "") + '" data-kind="' + c.kind + '" data-id="' + _cbEsc(c.id || "") + '" style="--k:' + kcol(c) + '" title="' + _cbEsc(c.name + ": " + (c.fx || "")) + '"><b>' + _cbEsc(c.name) + '</b><small>' + _cbEsc(c.queued ? "ORDER " + c.queued + " \u00b7 TAKE BACK" : c.st ? c.st : c.cost ? c.cost + " ENERGY" : "FREE") + '</small></div>').join("") : '<i class="cb-enn">NONE IN HAND</i>') + '<i class="cb-enn cb-left">' + _cbPileLeft(_cb) + ' IN THE DECK' + (T.name ? ' \u00b7 ' + _cbEsc(T.name) : "") + '</i></div>';
+    const dullT = (T.dull || []).map(id => { const C = CARD_CHANCE[id], d = typeof tacticDef === "function" ? tacticDef(id) : null, el = typeof tacticElement === "function" ? tacticElement(id) : null; return _cbDullHTML(C && C.team ? "team" : "chance", id, el ? col(el) : C && C.team ? CARD_BATTLE_TEAM.col : "#ffe733", '<b>' + _cbEsc(d && d.name ? d.name : String(id).toUpperCase()) + '</b>'); }).join("");
+    const tc = '<div class="cb-enh cb-tch"><i class="cb-enl">TACTICS</i>' + (cards.length || dullT ? cards.map(c => '<div class="cb-card cb-tc' + (yours && (c.ready || others(c)) ? " ready" : " wait") + (c.queued ? " queued" : "") + '" data-kind="' + c.kind + '" data-id="' + _cbEsc(c.id || "") + '" style="--k:' + kcol(c) + '" title="' + _cbEsc(c.name + ": " + (c.fx || "")) + '"><b>' + _cbEsc(c.name) + '</b><small>' + _cbEsc(c.queued ? "ORDER " + c.queued + " \u00b7 TAKE BACK" : c.st ? c.st : c.cost ? c.cost + " ENERGY" : "FREE") + '</small></div>').join("") + dullT : '<i class="cb-enn">NONE IN HAND</i>') + '<i class="cb-enn cb-left">' + _cbPileLeft(_cb) + ' IN THE DECK' + (T.name ? ' \u00b7 ' + _cbEsc(T.name) : "") + '</i></div>';
     return en + tc;
 }
+function _cbDullHTML(kind, id, k, inner) { return '<div class="cb-card cb-dull wait' + (kind === "energy" ? " cb-en" : " cb-tc") + '" data-kind="' + kind + '" data-id="' + _cbEsc(id) + '" data-dull="1" style="--k:' + k + '" title="DISCARD: it goes at your next turn, replaced">' + inner + '<small>DISCARD</small></div>'; }
 function _cbEnWords(f) {
     const a = cardBattleEnergyOf(f);
     if (!a.length)
@@ -30720,12 +30722,12 @@ function _cbStyleTick() {
         }
     }
 }
-function _cbTcFresh() { return { pool: [], used: [], hand: [], draw: 0, short: 0, name: "", opened: false }; }
+function _cbTcFresh() { return { pool: [], used: [], hand: [], dull: [], draw: 0, short: 0, name: "", opened: false }; }
 _cb.tc = _cbTcFresh();
 function cardBattleDeckOn() { return CARD_BATTLE.deck === true && cardBattleEnergyOn(); }
 function cardBattleDeckState() { const T = _cb.tc || _cbTcFresh(), on = cardBattleDeckOn(); return { on, name: T.name, hand: on ? T.hand.slice() : [], pool: T.pool.length, used: T.used.length, draw: on ? cardBattleDrawN() : DECK_HAND.draw + T.draw, left: _cbPileLeft(_cb), handN: _cb.en ? _cbPileHandN(_cb) : 0, max: DECK_RULE.max, energyPool: _cb.en ? _cb.en.pool.length : 0, energyUsed: _cb.en ? _cb.en.used.length : 0 }; }
 function _cbTcDraw(n) { return _cbPileDraw(_cb, n, "tactic", true); }
-const DECK_RULE = { open: 6, max: 6, openEnergy: 2, openOther: 2, keep: true };
+const DECK_RULE = { open: 6, max: 6, openEnergy: 2, openOther: 2 };
 function _cbPileSync(H) {
     const E = H.en, T = H.tc;
     let P = H.pile;
@@ -30756,9 +30758,55 @@ function _cbPileShuffle(H, energy, tactics) {
         (c[0] === "e" ? H.en.pool : H.tc.pool).push(c[1]);
     }
 }
-function _cbPileHandN(H) { let n = H.en.hand.length; for (const id of H.tc.hand)
+function _cbPileHandN(H) { let n = H.en.hand.length + (H.en.dull ? H.en.dull.length : 0) + (H.tc.dull ? H.tc.dull.length : 0); for (const id of H.tc.hand)
     if (id !== "shuffle")
         n++; return n; }
+function _cbDullFlush(H) {
+    const E = H.en, T = H.tc, n = (E.dull ? E.dull.length : 0) + (T.dull ? T.dull.length : 0);
+    if (!n)
+        return 0;
+    for (const el of E.dull)
+        E.used.push(el);
+    for (const id of T.dull)
+        T.used.push(id);
+    E.dull = [];
+    T.dull = [];
+    _cbPileDraw(H, n);
+    return n;
+}
+function cardBattleDullOk() { return cardBattleDeckOn() && _cb.phase === "on" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing && !!_cb.tc.opened && !(typeof circuitTutorialLessonDraw === "function" && circuitTutorialLessonDraw()); }
+function cardBattleDull(kind, id) {
+    if (!cardBattleDullOk() || !id || id === "shuffle")
+        return false;
+    const L = kind === "energy" ? _cb.en : _cb.tc;
+    if (!L.dull)
+        L.dull = [];
+    const i = L.hand.indexOf(id);
+    if (i < 0)
+        return false;
+    L.dull.push(L.hand.splice(i, 1)[0]);
+    if (kind !== "energy")
+        _cbShuffleCheck();
+    _cb.say = { text: "DISCARD \u00b7 " + _cbDullName(kind, id) + " \u00b7 REPLACED AT YOUR NEXT TURN", until: _cbF() + 120 };
+    _cbRefresh();
+    return true;
+}
+function cardBattleUndull(kind, id) {
+    if (!cardBattleDullOk())
+        return false;
+    const L = kind === "energy" ? _cb.en : _cb.tc, i = L.dull ? L.dull.indexOf(id) : -1;
+    if (i < 0)
+        return false;
+    L.hand.push(L.dull.splice(i, 1)[0]);
+    if (kind !== "energy")
+        _cbShuffleCheck();
+    _cb.say = { text: _cbDullName(kind, id) + " \u00b7 KEPT", until: _cbF() + 90 };
+    _cbRefresh();
+    return true;
+}
+function cardBattleDulled() { return { energy: _cb.en && _cb.en.dull ? _cb.en.dull.slice() : [], tactic: _cb.tc && _cb.tc.dull ? _cb.tc.dull.slice() : [] }; }
+function _cbDullName(kind, id) { if (kind === "energy")
+    return (typeof energyLabel === "function" ? energyLabel(id) : String(id).toUpperCase()) + " ENERGY"; const d = typeof tacticDef === "function" ? tacticDef(id) : null; return d && d.name ? d.name : String(id).toUpperCase(); }
 function _cbPileLeft(H) { return H && H.en && H.tc ? H.en.pool.length + H.tc.pool.length : 0; }
 function _cbPileDraw(H, n, kind, strict) {
     const P = _cbPileSync(H);
@@ -30785,16 +30833,10 @@ function _cbPileDraw(H, n, kind, strict) {
 function _cbPileOpen(H, others) { _cbPileDraw(H, DECK_RULE.openEnergy, "energy", true); _cbPileDraw(H, others || DECK_RULE.openOther, "tactic", true); return _cbPileDraw(H, DECK_RULE.open - _cbPileHandN(H)); }
 function _cbPileTop(H) { const P = _cbPileSync(H); if (!P.length)
     return null; return P[P.length - 1] === "e" ? { kind: "energy", id: H.en.pool[H.en.pool.length - 1] } : { kind: "tactic", id: H.tc.pool[H.tc.pool.length - 1] }; }
-function _cbDrawKinds(level, picks, bonus) {
-    const n = Math.max(1, level | 0) + Math.max(0, bonus | 0), out = [null];
-    for (const k of (picks || []).slice(0, n - 1))
-        out.push(k === "energy" || k === "tactic" ? k : null);
-    while (out.length < n)
-        out.push(null);
-    return out;
-}
-function cardBattleDrawN() { const I = _cb.inst, lv = instinctOn() && I ? I.level : INSTINCT.start; return Math.max(1, lv) + (instinctOn() && I ? I.bonus | 0 : 0) + (_cb.tc ? _cb.tc.draw | 0 : 0) + (_cb.en ? _cb.en.draw | 0 : 0) + (_cbStyleWorn("sleight") ? 1 : 0); }
+function cardBattleDrawN() { const I = _cb.inst, lv = instinctOn() && I ? I.level : INSTINCT.start; return Math.max(1, lv) + (_cb.tc ? _cb.tc.draw | 0 : 0) + (_cb.en ? _cb.en.draw | 0 : 0) + (_cbStyleWorn("sleight") ? 1 : 0); }
 function _cbRoundDraw() {
+    if (_cb.tc.opened)
+        _cbDullFlush(_cb);
     const S = typeof circuitTutorialLessonDraw === "function" ? circuitTutorialLessonDraw() : null;
     if (S) {
         if (S.energy > 0)
@@ -30807,8 +30849,7 @@ function _cbRoundDraw() {
         return;
     }
     const I = _cb.inst, on = instinctOn() && !!I;
-    for (const k of _cbDrawKinds(on ? I.level : INSTINCT.start, on ? I.picks : null, on ? I.bonus : 0))
-        _cbPileDraw(_cb, 1, k);
+    _cbPileDraw(_cb, Math.max(1, on ? I.level : INSTINCT.start));
     _cbPileDraw(_cb, _cb.tc.draw + (_cbStyleWorn("sleight") ? 1 : 0), "tactic");
     _cbPileDraw(_cb, _cb.en.draw, "energy");
 }
@@ -30816,7 +30857,7 @@ function _cbShuffleCheck() {
     const E = _cb.en, T = _cb.tc;
     if (!E || !T)
         return;
-    const want = !T.hand.some(id => id !== "shuffle") && (E.used.length > 0 || T.used.length > 0), has = T.hand.indexOf("shuffle") >= 0;
+    const want = !T.hand.some(id => id !== "shuffle") && !(T.dull && T.dull.length) && (E.used.length > 0 || T.used.length > 0), has = T.hand.indexOf("shuffle") >= 0;
     if (want && !has)
         T.hand.push("shuffle");
     else if (!want && has)
@@ -32115,9 +32156,6 @@ function _cbHandDiscard() {
     if (!cardBattleDeckOn())
         return;
     const T = _cb.tc, E = _cb.en;
-    if (!DECK_RULE.keep)
-        T.hand = T.hand.filter(id => { if (id === "shuffle")
-            return true; T.used.push(id); return false; });
     _cbEnAutoRest();
     for (const el of E.hand)
         E.used.push(el);
@@ -32621,7 +32659,7 @@ function cardBattleScreen() {
         const T = _cb.turn, nm = a => a ? (a === player ? "YOU" : typeof unitTypeLabel === "function" && _cbMine(a) ? unitTypeLabel(a) : typeof targetName === "function" ? targetName(a) : "") : "";
         const mv = T && T.lost ? " · " + T.lostWord : T && T.walk ? " · MOVES " + T.walk.length + (T.walk.length === 1 ? " TILE" : " TILES") : "";
         const lesson = typeof circuitTutorialLessonHint === "function" ? circuitTutorialLessonHint() : "";
-        const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : lesson && !_cb.playing ? "\u25c6 " + lesson : planOn() && !_cb.playing && E.popF && E.popF !== you && !_cbSpent(E.popF) && cardBattleChargedLine(E.popF) ? (typeof unitTypeLabel === "function" ? unitTypeLabel(E.popF) + " \u00b7 " : "") + cardBattleChargedLine(E.popF) : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cbSpent(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.kind === "conduit" && CARD_CONDUIT[T.id] ? CARD_CONDUIT[T.id].name : (T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && _cbMv(T.id) ? _cbMv(T.id).name : "BASIC ATTACK") + (T.focused ? " \u00b7 FOCUSED \u00d7" + T.focused : ""))) : T.run ? "RUNNING · " + nm(T.a) + "'S LAST HIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : T.who === "pick" ? "INSTINCT \u00b7 LEVEL " + _cb.inst.level + " \u00b7 CHOOSE" : "ENEMY TURN · " + nm(T.a) + mv;
+        const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : lesson && !_cb.playing ? "\u25c6 " + lesson : planOn() && !_cb.playing && E.popF && E.popF !== you && !_cbSpent(E.popF) && cardBattleChargedLine(E.popF) ? (typeof unitTypeLabel === "function" ? unitTypeLabel(E.popF) + " \u00b7 " : "") + cardBattleChargedLine(E.popF) : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cbSpent(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.kind === "conduit" && CARD_CONDUIT[T.id] ? CARD_CONDUIT[T.id].name : (T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && _cbMv(T.id) ? _cbMv(T.id).name : "BASIC ATTACK") + (T.focused ? " \u00b7 FOCUSED \u00d7" + T.focused : ""))) : T.run ? "RUNNING · " + nm(T.a) + "'S LAST HIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : "ENEMY TURN · " + nm(T.a) + mv;
         if (E.turn && E.turn._t !== txt) {
             E.turn._t = txt;
             E.turn.textContent = txt;
@@ -32636,7 +32674,7 @@ function cardBattleScreen() {
             }
         }
         if (E.inst) {
-            const I = _cb.inst, on = instinctOn(), it = on && I.level >= INSTINCT.top ? "INSTINCT \u00b7 LV " + I.level + " \u00b7 TOP" + (CARD_BATTLE.noPoints ? "" : " \u00b7 " + (_cb.instAp > 0 ? "+1 ACTION THIS ROUND" : "+1 ACTION USED")) : on ? "INSTINCT \u00b7 LV " + I.level + " \u00b7 " + "\u25cf".repeat(Math.floor(I.ticks)) + (I.ticks % 1 ? "\u25d0" : "") + "\u25cb".repeat(Math.max(0, INSTINCT.perLevel - Math.ceil(I.ticks))) : "";
+            const I = _cb.inst, on = instinctOn(), dw = on && cardBattleDeckOn() ? " \u00b7 DRAW " + cardBattleDrawN() + " A ROUND" : "", it = on && I.level >= INSTINCT.top ? "INSTINCT \u00b7 LV " + I.level + " \u00b7 TOP" + dw : on ? "INSTINCT \u00b7 LV " + I.level + " \u00b7 " + "\u25cf".repeat(Math.floor(I.ticks)) + (I.ticks % 1 ? "\u25d0" : "") + "\u25cb".repeat(Math.max(0, INSTINCT.perLevel - Math.ceil(I.ticks))) + dw : "";
             if (E.inst._t !== it) {
                 E.inst._t = it;
                 E.inst.textContent = it;
@@ -32655,20 +32693,6 @@ function cardBattleScreen() {
             if (E.speed._t !== st) {
                 E.speed._t = st;
                 E.speed.innerHTML = st;
-            }
-        }
-        if (E.pick) {
-            const up = !!T && T.who === "pick", pt = up ? "INSTINCT LEVEL " + _cb.inst.level + " \u00b7 CHOOSE AN UPGRADE" + (_cb.inst.pending > 1 ? " (" + _cb.inst.pending + " TO CHOOSE)" : "") : "";
-            if (E.pick._t !== pt) {
-                E.pick._t = pt;
-                E.pick.querySelector("b").textContent = pt;
-                E.pick.classList.toggle("on", up);
-                if (up && cardBattleDeckOn())
-                    for (const b of E.pick.querySelectorAll(".cb-pk")) {
-                        const s = b.querySelector("span");
-                        if (s)
-                            s.textContent = b.getAttribute("data-pick") === "energy" ? "THIS LEVEL'S CARD EACH ROUND: YOUR DECK'S NEXT ENERGY CARD" : "THIS LEVEL'S CARD EACH ROUND: YOUR DECK'S NEXT TACTIC CARD";
-                    }
             }
         }
         if (E.scr.classList)
@@ -36924,7 +36948,7 @@ const CUBE_OPTIONS = {
     regrow: { cls: "mutator", name: "REGROW", level: 2, cost: 1, aim: "ally", heal: 0.25, fx: "One of yours heals a quarter of its health." },
     adapt: { cls: "mutator", name: "ADAPT", level: 2, cost: 1, aim: "ally", fx: "One of yours cannot be given any status it has already had this battle." },
     catalyst: { cls: "mutator", name: "CATALYST", level: 3, cost: 1, aim: "none", turns: 1, fx: "Every harmful status on the enemies lasts one turn longer." },
-    evolve: { cls: "mutator", name: "EVOLVE", level: 5, cost: 2, aim: "none", fx: "One extra Instinct upgrade, Energy or Tactic, chosen after the enemies' turn." },
+    evolve: { cls: "mutator", name: "EVOLVE", level: 5, cost: 2, aim: "none", off: true, fx: "Nothing for now: its extra card a round was dropped (2026-12-19); what it does next is open." },
 };
 CARD_BATTLE.cubeOptions = true;
 const CUBE_OPTION_ICON = { insurance: "second_wind", hot_streak: "finisher", all_in: "gambler", wheel_of_fortune: "encore", house_edge: "sleight", jackpot: "lucky_draw",
@@ -37013,6 +37037,8 @@ function _cubeWhy(id) {
         return "NOT YOURS";
     if (!_cb.turn || _cb.turn.who !== "you" || _cb.playing)
         return "NOT NOW";
+    if (O.off)
+        return "NOTHING FOR NOW";
     if (_cubeLevel() < O.level)
         return "AT INSTINCT " + O.level;
     if (_cb.youActed)
@@ -37170,8 +37196,8 @@ function cubeOptionPlay(id, target) {
         }
         else if (prize === "instinct") {
             I.level++;
-            I.pending++;
-            words = "+1 INSTINCT LEVEL (AN UPGRADE AFTER THEIR TURN)";
+            I.ticks = I.level >= INSTINCT.top ? 0 : I.ticks;
+            words = "+1 INSTINCT LEVEL \u00b7 ONE MORE CARD A ROUND";
         }
         else {
             const src = { x: player.x, y: player.y, team: "green", element: null, isPlayer: true };
@@ -37326,11 +37352,7 @@ function cubeOptionPlay(id, target) {
         what = "CATALYST · " + n + (n === 1 ? " STATUS" : " STATUSES") + " A TURN LONGER";
     }
     else if (id === "evolve") {
-        if (!(typeof instinctOn === "function" && instinctOn()))
-            return say("NO INSTINCT HERE");
-        _cb.inst.pending++;
-        _cb.inst.bonus = (_cb.inst.bonus | 0) + 1;
-        what = "EVOLVE · ONE MORE UPGRADE AFTER THEIR TURN";
+        return say("EVOLVE · NOTHING FOR NOW");
     }
     else
         return false;
@@ -38069,7 +38091,8 @@ function _cfBuild(html) {
     let none = false;
     if (_cf.view === "hand")
         for (const s of C.querySelectorAll(".cb-enh .cb-card")) {
-            if (its && !_cfMayPlay(its, s.dataset.kind, s.dataset.id || null, live, mine))
+            const dull = s.hasAttribute("data-dull");
+            if (its && !dull && !_cfMayPlay(its, s.dataset.kind, s.dataset.id || null, live, mine))
                 continue;
             const o = _cfCardOf(s.dataset.kind, s.dataset.id), d = s.cloneNode(!o);
             d.classList.add("cf-card", "cf-hand");
@@ -38086,6 +38109,23 @@ function _cfBuild(html) {
                 if (r.textContent.length > 16)
                     r.classList.add("cf-long");
                 d.appendChild(r);
+            }
+            if (dull) {
+                d.classList.add("cf-dulled");
+                const m = document.createElement("i");
+                m.className = "cf-dullmark";
+                m.textContent = "DISCARD";
+                d.appendChild(m);
+            }
+            if (_cfDullable(s)) {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "cf-dull" + (dull ? " undo" : "");
+                b.setAttribute("data-dk", s.dataset.kind === "energy" ? "energy" : "tactic");
+                b.setAttribute("data-did", s.dataset.id || "");
+                b.textContent = dull ? "\u21ba KEEP" : "\u2715 DISCARD";
+                b.setAttribute("aria-label", (dull ? "Keep " : "Discard ") + String(s.title || s.dataset.id || "the card").split(":")[0]);
+                d.appendChild(b);
             }
             rise(d);
             el.appendChild(d);
@@ -38183,9 +38223,24 @@ function _cfLayout() {
             c.classList.toggle("cf-up", up);
     });
 }
+function _cfDullable(s) { const k = s.dataset.kind; return (k === "energy" || k === "chance" || k === "team") && !s.classList.contains("queued") && typeof cardBattleDullOk === "function" && cardBattleDullOk(); }
+function _cfDullTap(b) { const k = b.getAttribute("data-dk"), id = b.getAttribute("data-did"); if (b.classList.contains("undo")) {
+    if (typeof cardBattleUndull === "function")
+        cardBattleUndull(k, id);
+}
+else if (typeof cardBattleDull === "function")
+    cardBattleDull(k, id); if (_cf) {
+    _cf.key = "";
+    _cf.up = null;
+} }
 function _cfDown(ev) {
     if (ev.target && ev.target.closest && ev.target.closest(".cf-reset"))
         return;
+    if (ev.target && ev.target.closest && ev.target.closest(".cf-dull")) {
+        if (ev.stopPropagation)
+            ev.stopPropagation();
+        return;
+    }
     {
         const orb = ev.target && ev.target.closest ? ev.target.closest(".cf-orb") : null, oc = orb && orb.closest ? orb.closest(".cf-chip[data-i]") : null;
         if (orb && oc && _cfOrbMay(_cfChipUnit(oc))) {
@@ -38264,6 +38319,13 @@ function _cfClick(ev) {
     if (_cf && _cf.dragged) {
         _cf.dragged = false;
         return;
+    }
+    {
+        const b = ev.target && ev.target.closest ? ev.target.closest(".cf-dull") : null;
+        if (b) {
+            _cfDullTap(b);
+            return;
+        }
     }
     const rs = ev.target && ev.target.closest ? ev.target.closest(".cf-reset") : null;
     if (rs) {
@@ -52003,7 +52065,7 @@ const CIRCUIT_CARDS = { teamHurt: 1 };
 function _ccRob() { return typeof _cb !== "undefined" && _cb && _cb.rob ? _cb.rob : null; }
 function circuitCardsOn() { return !!_ccRob() && typeof cardBattleDeckOn === "function" && cardBattleDeckOn(); }
 function circuitCardsState() { const R = _ccRob(); if (!R)
-    return null; return { id: R.id, style: R.style, energy: { pool: R.en.pool.length, hand: R.en.hand.slice(), used: R.en.used.length, on: [...R.en.on].map(([a, L]) => [a, L.slice()]) }, tactic: { pool: R.tc.pool.length, hand: R.tc.hand.slice(), used: R.tc.used.length }, inst: { ticks: R.inst.ticks, level: R.inst.level, picks: R.inst.picks.slice() }, played: R.played.slice() }; }
+    return null; return { id: R.id, style: R.style, energy: { pool: R.en.pool.length, hand: R.en.hand.slice(), used: R.en.used.length, on: [...R.en.on].map(([a, L]) => [a, L.slice()]) }, tactic: { pool: R.tc.pool.length, hand: R.tc.hand.slice(), dull: R.tc.dull.slice(), used: R.tc.used.length }, inst: { ticks: R.inst.ticks, level: R.inst.level, picks: R.inst.picks.slice() }, played: R.played.slice() }; }
 function circuitDeckOf(id, stage) {
     let D = CIRCUIT_DECKS[id];
     if (!D)
@@ -52040,7 +52102,7 @@ function circuitCardsBegin() {
         return;
     const style = def.style;
     const U = typeof circuitActiveLineup === "function" ? circuitActiveLineup(def.id) : null;
-    _cb.rob = { id: def.id, name: def.name, style, P: CIRCUIT_PLAY[style] || CIRCUIT_PLAY.other, en: { pool: [], used: [], hand: [], on: new Map(), draw: 0 }, tc: { pool: [], used: [], hand: [], draw: 0 }, pile: [], opened: false,
+    _cb.rob = { id: def.id, name: def.name, style, P: CIRCUIT_PLAY[style] || CIRCUIT_PLAY.other, en: { pool: [], used: [], hand: [], dull: [], on: new Map(), draw: 0 }, tc: { pool: [], used: [], hand: [], dull: [], draw: 0 }, pile: [], opened: false,
         inst: { ticks: 0, level: INSTINCT.start, el: {}, picks: [] }, plays: new Map(), played: [], shield: false, round: 0, evolve: U && U.evolve ? { round: U.evolve.round, done: null } : null };
     _cbPileShuffle(_cb.rob, D.energy, D.tactics);
     if (U && U.tut && typeof circuitTutorialLessonBegin === "function")
@@ -52191,9 +52253,7 @@ function circuitInstTick(n, at) {
     while (I.level < INSTINCT.top && I.ticks >= INSTINCT.perLevel - 1e-9) {
         I.ticks -= INSTINCT.perLevel;
         I.level++;
-        const k = R.P.pick[Math.min(I.picks.length, R.P.pick.length - 1)];
-        I.picks.push(k);
-        _cbLogAdd(R.name + " · INSTINCT " + I.level + " · ONE MORE " + (k === "energy" ? "ENERGY" : "TACTIC") + " CARD A ROUND", "foe");
+        _cbLogAdd(R.name + " · INSTINCT " + I.level + " · DRAWS " + I.level + " A ROUND", "foe");
     }
     if (I.level >= INSTINCT.top)
         I.ticks = 0;
@@ -52212,6 +52272,11 @@ function _ccDraw() {
     for (const a of _cb.foes)
         if (a)
             a._cbTeamShield = false;
+    if (R.opened) {
+        const n = _cbDullFlush(R);
+        if (n)
+            _cbLogAdd(R.name + " · " + n + (n === 1 ? " CARD" : " CARDS") + " DISCARDED AND REPLACED", "foe");
+    }
     if (!R.tc.pool.length && !R.tc.hand.length && (R.tc.used.length || R.en.used.length)) {
         _cbPileShuffle(R, R.en.pool.concat(R.en.used), R.tc.pool.concat(R.tc.used));
         R.en.used = [];
@@ -52223,8 +52288,7 @@ function _ccDraw() {
         _cbPileOpen(R);
         return;
     }
-    for (const k of _cbDrawKinds(R.inst.level, R.inst.picks, 0))
-        _cbPileDraw(R, 1, k);
+    _cbPileDraw(R, Math.max(1, R.inst.level));
 }
 function _ccHunt(yours) {
     const slowed = yours.filter(t => t.slowed > 0 && !(t.slowFactor >= 1));
@@ -52265,7 +52329,48 @@ function _ccUse(id) { const R = _ccRob(), i = R.tc.hand.indexOf(id); if (i < 0)
 } return true; }
 function _ccTell(a, id, what) { const R = _ccRob(), C = CARD_CHANCE[id]; R.played.push({ round: _cb.round, id, form: a ? _cbLogName(a) : null }); _cbLogAdd(R.name + " · " + C.name + (a ? " · " + _cbLogName(a) : "") + (what ? " · " + what : ""), "foe"); if (typeof cardBattleTacticPop === "function" && a)
     cardBattleTacticPop(a, id, true); }
-function circuitCardsPlan() {
+function circuitCardsPlan() { _ccPlan(); _ccDull(); }
+function _ccUsable(id, forms) {
+    const R = _ccRob(), C = CARD_CHANCE[id];
+    if (!R || !C)
+        return false;
+    if (C.team) {
+        const n = typeof tacticCost === "function" ? tacticCost(id) : C.cost || 0;
+        return R.en.hand.length >= n && (!C.teamEl || R.en.hand.indexOf(C.teamEl) >= 0);
+    }
+    return forms.some(a => {
+        const role = a.role === "hybrid" ? "brawler" : a.role;
+        if (C.role && C.role !== role && !(typeof tacticClassCard === "function" && tacticClassCard(id)))
+            return false;
+        if (C.elOnly && C.elOnly !== a.element)
+            return false;
+        return _ccCan(a, _ccCost(a, id), _ccOwn(id));
+    });
+}
+function _ccDull() {
+    const R = _ccRob();
+    if (!R || !circuitCardsOn())
+        return 0;
+    {
+        const S = typeof circuitTutorialRobotScript === "function" ? circuitTutorialRobotScript(R) : null;
+        if (S && S.calm)
+            return 0;
+    }
+    const forms = _ccForms();
+    if (!forms.length)
+        return 0;
+    let n = 0;
+    for (const id of R.tc.hand.slice())
+        if (!_ccUsable(id, forms)) {
+            R.tc.hand.splice(R.tc.hand.indexOf(id), 1);
+            R.tc.dull.push(id);
+            n++;
+        }
+    if (n)
+        _cbLogAdd(R.name + " · DISCARDS " + n + (n === 1 ? " CARD" : " CARDS") + " IT CANNOT USE", "foe");
+    return n;
+}
+function _ccPlan() {
     const R = _ccRob();
     if (!circuitCardsOn())
         return;
@@ -52533,11 +52638,6 @@ function circuitCardsRoundEnd() {
     if (!R)
         return;
     circuitCardsSlotEnd();
-    if (!DECK_RULE.keep) {
-        for (const id of R.tc.hand)
-            R.tc.used.push(id);
-        R.tc.hand = [];
-    }
     for (const el of R.en.hand.slice()) {
         const S = R.P.sink ? _ccForms().find(a => _ccSinker(a) && a.element === el && (R.en.on.get(a) || []).length < _ccUltCost(a)) : null;
         const L = S || _ccForms().sort((p, q) => ((R.en.on.get(p) || []).length - (R.en.on.get(q) || []).length))[0];
