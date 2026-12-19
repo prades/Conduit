@@ -1002,6 +1002,14 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 2. **First place: GRAFT's lab** (§2-graftlab). Later, maybe: the betting board, a market, hideouts.
 3. **First quest: IOU's debt**, JACKPOT's approved first job (`FACILITY-CIRCUIT.md` §0). Later, maybe: JACKPOT's other jobs, Side Quest's errands, the holders' paths.
 
+### 2-banned. The casino's banned cards (the owner, 2026-12-19; `FACILITY-CIRCUIT.md` §0, the casino): decided, built in `2026-11-17lk`
+1. **The four approved** (SURE THING, ALL-NIGHTER, HOUSE RULES, CASH OUT): built at 100 credits each (the owner's "~100"). Still to confirm, the agent's: their names; the card face (today the tactic face with "· BANNED" and "Underground only"; a look of their own?); SURE THING's arming (×3 on the attack after its next one, kept across rounds till used); the icons.
+5. **Where the refusal is checked:** today only when a Circuit robot is challenged outside The Underground. Should any other battle start upstairs refuse a banned deck too?
+6. **The market's bans** on the shelf wait on `CARD-MARKET.md` §2b being built.
+2. ~~**The market's banned cards on the shelf**~~ **Answered 2026-12-19: 100 credits, like the rest.**
+3. ~~**Where they can be played**~~ **Answered 2026-12-19: every Underground fight; a deck holding one is refused upstairs.**
+4. **The robots:** do the Underground's robots and regulars play banned cards against you (the regulars do, the owner's: "watch out")? Which?
+
 ### 2-casino. The Underground's casino and its slot machine owner (the owner, 2026-12-12; `FACILITY-CIRCUIT.md` §0, The Underground): decided, not designed **The character interview, 2026-12-12, answered most of it** (his name JACKPOT, hot-tempered, fast and loud, bolted behind the counter, gives jobs of four kinds for a mix of pay, met by wandering in; `FACILITY-CIRCUIT.md` §0). Still open below: the room, the lines, the jobs in detail, more moods, games later.
 1. **Who he is:** his name; owner, manager or ringleader; how he stands with Side Quest (who runs the fight club for his cut of the bets) and with the High Rollers Club's gang boss upstairs. **Answered 2026-12-12: he and Side Quest are business partners**, splitting the take (fights in the ring, games in the casino).
 2. ~~**Where:** which room of The Underground's sewer map, off to the side.~~ **Answered 2026-12-18: the Northwest Gallery**, grown north, named The Casino; its scenery built (`SEWER-DUNGEON.md` §7). Still open: the looks (the agent's, provisional), JACKPOT's talk with his reel spinning and landing on a mood, his jobs in the game.
