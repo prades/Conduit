@@ -180,7 +180,7 @@ const ELEMENT_ATTACKS = {
             if (!target) return { hit: false };
             // Frost lance — single target, high accuracy
             const hitChance = Math.min(0.98, 0.6 + (actor.stats?.accuracy||10) / 50);
-            if (Math.random() > hitChance) return { hit: false };
+            if (!(typeof cardBattleActive === "function" && cardBattleActive()) && Math.random() > hitChance) return { hit: false };   // (in a card battle the form's ACCURACY is rolled instead, at its slot: js/cardbattle.js _cbRolls; the owner, 2026-12-19, "A tier per form")
             applyElementalDamage(target, (actor.stats?.attack||10) * (actor.evolved === "maw" ? ICE_LANCE.maw : ICE_LANCE.mult), actor, "ice", DMG_HIT_MAIN);   // (FROST MAW's own, harder: ICE_LANCE below)
             spawnElementEffect({ type:"impact", x:target.x, y:target.y, color:"#99ddff", radius:0.6, life:20, element:"ice" });
             // Hard freeze proc — blocked by shields

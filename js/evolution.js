@@ -375,6 +375,34 @@ function intelligenceOf(f) {
     const d = f.evolved ? EVOLUTIONS[f.evolved] : null; return d && d.intelligence > 0 ? d.intelligence : INTELLIGENCE.tiers[INTELLIGENCE.egg];
 }
 function intelligencePct(f) { const v = intelligenceOf(f); return v === null ? null : Math.round(v * 100); }
+// ACCURACY (the owner, 2026-12-19: "I think that accuracy and intelligence can be both incorporated. Accuracy being rolled every time an attack is hit or used, and intelligence being calculated when
+// a character moves."; asked: from "A tier per form" (not the old per-follower stats.accuracy, which only the real-time game reads: the INFO card calls it AIM (REAL-TIME)); a target that stood still
+// is missed "Rarely: 90 to 100% hit"; one that moved, "Both rolls" (ACCURACY, then INTELLIGENCE); "Single-target only"; the tiers and each form's, "Interview me form by form"). A form's own chance,
+// in a card battle, to land a single-target attack at all (js/cardbattle.js cardBattleAcc, cardBattleSingle, _cbRolls). THE TIERS' VALUES AND EACH FORM'S TIER ARE THE OWNER'S; the egg's (a
+// follower with no form) and a form not named here (the legacy ones) are the agent's, provisional: Steady (docs/OPEN-QUESTIONS.md). A retune is this one table.
+const ACCURACY = {
+    tiers: { wild: 0.90, loose: 0.93, steady: 0.96, sure: 1 },
+    names: { wild: "WILD", loose: "LOOSE", steady: "STEADY", sure: "NEVER MISSES" },
+    egg: "steady", other: "steady",
+    forms: {
+        quillstone: "wild", embercowl: "loose", thermite: "wild",
+        electroskink: "wild", staticorb: "steady", thunderhead: "wild", hovershell: "steady",
+        maw: "loose", rimestar: "sure", igloo: "loose",
+        mimic: "loose", voidstar: "steady", gooproxy: "steady",
+        jellyram: "steady", hornshell: "sure", hammerslug: "steady",
+        seeper: "steady", rotshard: "loose", blightspider: "sure",
+        sundew: "steady", shrub: "steady", coralcrab: "steady",
+        hydrastone: "sure", tidestrider: "steady", divepod: "steady",
+        dustjaw: "loose", adobe: "loose", dustfeeler: "sure",
+    },
+};
+for (const k in EVOLUTIONS) { const t = ACCURACY.forms[k] || ACCURACY.other; EVOLUTIONS[k].accTier = t; EVOLUTIONS[k].accuracy = ACCURACY.tiers[t]; }   // (each form's own: its tier's name and value, read by the pages made from the code)
+// a body's ACCURACY, 0..1: its form's; with no form (an egg, an unevolved follower) the egg's; nothing that is no follower has one (null: never rolled)
+function accuracyOf(f) {
+    if (!f || f.isFollower !== true) return null;
+    const d = f.evolved ? EVOLUTIONS[f.evolved] : null; return d && d.accuracy > 0 ? d.accuracy : ACCURACY.tiers[ACCURACY.egg];
+}
+function accuracyPct(f) { const v = accuracyOf(f); return v === null ? null : Math.round(v * 100); }
 // Which egg grows into which machine.
 function evolutionFor(f) { return f ? evolutionForElement(f, f.element) : null; }
 // the form a follower of this role would take in this element (EVOLVING BY SACRIFICE asks before a card is given up: js/energy.js energyEvolveWhyNot)

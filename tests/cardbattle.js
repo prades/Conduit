@@ -2404,6 +2404,81 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.lowPassHit, 'true,1,true,true,true,false,true,55', 'a roll of 0.5: HITS AS IT PASSES (55%), the blow landed on the one that left; it did not walk');
         same(r.highPass, 'true,1,true,true,true,false,true,95', 'a TIDESTRIDER robot form: HITS AS IT PASSES (95%)');
     });
+    check('EVERY FORM HAS ITS ACCURACY, from one table (js/evolution.js ACCURACY; the owner, 2026-12-19, "A tier per form", "Interview me form by form"): a tier of the four for each of the 28 forms, its value the tier\'s (Wild 90%, Loose 93%, Steady 96%, Never misses 100%); the owner\'s picks as set; the egg\'s Steady (the agent\'s); a body that is no follower none; the INFO card (VITALS) says it before INTELLIGENCE, the old stat is AIM (REAL-TIME) under BASE STATS, the roster\'s card in view has it', () => {
+        const r = J(`(function(){ const o = {}, T = ACCURACY.tiers; const ids = Object.keys(EVOLUTIONS).filter(k => !EVOLUTIONS[k].legacy); o.n = ids.length; o.named = ids.filter(k => !ACCURACY.forms[k]).join();
+            o.bad = Object.keys(EVOLUTIONS).filter(k => { const d = EVOLUTIONS[k]; return !(d.accuracy >= 0.9 && d.accuracy <= 1) || T[d.accTier] !== d.accuracy; }).join(); o.stray = Object.keys(ACCURACY.forms).filter(k => !EVOLUTIONS[k] || T[ACCURACY.forms[k]] === undefined).join();
+            o.tiers = [T.wild, T.loose, T.steady, T.sure].join(); o.egg = ACCURACY.egg + ':' + ACCURACY.other;
+            o.pct = ids.map(k => k + ' ' + Math.round(EVOLUTIONS[k].accuracy * 100)).join(', ');
+            const f = followers[0], e0 = f.evolved; const row = () => { const I = followerInfo(f), V = I.stats.find(x => x.h === 'VITALS'), k = V ? V.rows.map(x => x[0]) : [], r = V && V.rows.find(x => x[0] === 'ACCURACY'), c = _ccFocusStats(f).find(x => x[0] === 'ACCURACY'), B = I.stats.find(x => /^BASE STATS/.test(x.h)); return [(r ? r[1] : 'none'), c ? c[1] + ':' + c[2] : 'none', k.indexOf('ACCURACY') === k.indexOf('INTELLIGENCE') - 1, B ? B.rows.map(x => x[0]).filter(x => /AIM|ACCURACY/.test(x)).join('+') : 'no base stats'].join(' / '); };
+            f.evolved = 'hydrastone'; o.info = row(); f.evolved = null; o.infoEgg = row(); f.evolved = e0; o.foe = followerInfo({ health: 5, maxHealth: 5 }).stats.some(x => (x.rows || []).some(q => q[0] === 'ACCURACY'));
+            o.none = [accuracyOf({ health: 5 }), cardBattleAcc({ health: 5 }), cardBattleAcc(null)].join(); return o; })()`);
+        same(r.n, 28, 'the forms'); same(r.named, '', 'each named in the table'); same(r.bad, '', 'each form\'s value is its tier\'s, 90% to 100%'); same(r.stray, '', 'no stray name or tier'); same(r.tiers, '0.9,0.93,0.96,1', 'the tiers (the owner\'s)'); same(r.egg, 'steady:steady', 'an egg, and a form with no word: Steady (the agent\'s)');
+        const want = { quillstone: 90, embercowl: 93, thermite: 90, electroskink: 90, staticorb: 96, thunderhead: 90, hovershell: 96, maw: 93, rimestar: 100, igloo: 93, mimic: 93, voidstar: 96, gooproxy: 96, jellyram: 96, hornshell: 100, hammerslug: 96, seeper: 96, rotshard: 93, blightspider: 100, sundew: 96, shrub: 96, coralcrab: 96, hydrastone: 100, tidestrider: 96, divepod: 96, dustjaw: 93, adobe: 93, dustfeeler: 100 };
+        for (const p of r.pct.split(', ')) { const [k, v] = p.split(' '); same(+v, want[k], k + ': the owner\'s pick'); }
+        same(r.info, '100% \u00b7 its chance to land any attack / 1:100% / true / AIM (REAL-TIME)', 'the INFO card\'s VITALS (before INTELLIGENCE) and the roster\'s card in view say it; the old stat is AIM (REAL-TIME)'); same(r.infoEgg, '96% \u00b7 its chance to land any attack / 0.96:96% / true / AIM (REAL-TIME)', 'an unevolved follower\'s'); same(r.foe, false, 'a body that is no follower has none shown'); same(r.none, ',1,1', 'nor any ACCURACY: never rolled');
+    });
+    check('WHICH ATTACKS ROLL ACCURACY ("Single-target only"; the agent\'s reading, docs/COMBAT.md §12): a basic hit of one (CORRODE SHOT too), CONSUME, TOXIC THREAD, TAPROOT roll it; a spread Secondary, CHAIN LIGHTNING, a ring or blast Ultimate, ABSOLUTE ZERO, a self move, a MOVE, a block do not', () => {
+        const r = J(`(function(){ const f = followers[0], e0 = f.evolved, as = id => { f.evolved = id; return f; }; const o = {};
+            o.yes = [cardBattleSingle(as(null), 'basic', null), cardBattleSingle(as('quillstone'), 'basic', null), cardBattleSingle(as('rotshard'), 'basic', null), cardBattleSingle(as('sundew'), 'ult', null), cardBattleSingle(as('blightspider'), 'move', 'toxic_thread'), cardBattleSingle(as('coralcrab'), 'move', 'taproot')].join();
+            o.no = [cardBattleSingle(as('quillstone'), 'move', 'quill_burst'), cardBattleSingle(as('maw'), 'move', 'chomp'), cardBattleSingle(as('thunderhead'), 'basic', null), cardBattleSingle(as('hammerslug'), 'ult', null), cardBattleSingle(as('maw'), 'ult', null), cardBattleSingle(as('jellyram'), 'ult', null), cardBattleSingle(as('embercowl'), 'move', 'hexfire'), cardBattleSingle(as('adobe'), 'move', 'boulder'), cardBattleSingle(f, 'walk', null), cardBattleSingle(f, 'block', null)].join();
+            f.evolved = e0; return o; })()`);
+        same(r.yes, 'true,true,true,true,true,true', 'an egg\'s basic, QUILLSTONE\'s, ROTSHARD\'s CORRODE SHOT, CONSUME, TOXIC THREAD, TAPROOT');
+        same(r.no, 'false,false,false,false,false,false,false,false,false,false', 'QUILL BURST and CHOMP (spread), CHAIN LIGHTNING, SHOCKWAVE SLAM, ABSOLUTE ZERO, JELLY SHIELDS, HEXFIRE, BOULDER, a MOVE, a block');
+    });
+    check('ACCURACY ON A TARGET THAT STOOD STILL (seeded; the owner, 2026-12-19: "Accuracy being rolled every time an attack is hit or used"): at one roll of 0.93 a QUILLSTONE (90%) misses (nothing lands, MISSES (90%) in the log) and a JELLY RAM (96%) hits; an egg (96%) hits at 0.95 and misses at 0.96; a 100% form (HYDRA STONE) hits at 0.9999 and takes no die; one roll a still target', () => {
+        const r = J(`(function(){ const o = {}; const { f, a } = __sp(2); a.health = a.maxHealth = 1e6; a.baseMoveSpeed = a.moveSpeed = 0.05;
+            const one = (roll, pct) => { __spRound(); a.health = a.maxHealth; __nextTo(f, a); cardBattlePlay(f, 'basic', null, a, true); const undo = __onFoe(a, () => {}); const n0 = cardBattleLog().length; let rolls = 0; CARD_BATTLE.deal.rnd = () => { rolls++; return roll; };
+                try { cardBattleEndTurn(); __spOut(); } finally { undo(); CARD_BATTLE.deal.rnd = null; } const L = cardBattleLog().slice(n0); return [a.health < a.maxHealth, L.some(x => x.indexOf('MISSES (' + pct + '%)') >= 0)].join() + '|' + rolls; };
+            const form = id => { f.evolved = id; if (id) { f.role = EVOLUTIONS[id].role; f.element = EVOLUTIONS[id].element; } else { f.role = 'brawler'; f.element = 'fire'; } f._moltAt = -9999; return cardBattleAcc(f); };
+            o.eggP = form(null); o.eggHit = one(0.95, 96); o.eggMiss = one(0.96, 96);
+            o.lowP = form('quillstone'); o.low = one(0.93, 90); o.midP = form('jellyram'); o.mid = one(0.93, 96);
+            o.sureP = form('hydrastone'); o.sure = one(0.9999, 100); form(null);
+            const dice = (id, roll) => { form(id); let n = 0; CARD_BATTLE.deal.rnd = () => { n++; return roll; }; let m; try { m = _cbRolls(f, a, true, false, false); } finally { CARD_BATTLE.deal.rnd = null; } return n + ':' + (m ? 'miss' : 'none'); };
+            o.dice = [dice(null, 0.5), dice(null, 0.99), dice('hydrastone', 0.9999)].join(); form(null); return o; })()`);
+        const P = x => x.split('|');
+        same(r.eggP, 0.96, 'an egg: Steady'); same(P(r.eggHit)[0], 'true,false', 'an egg at 0.95: struck'); same(P(r.eggMiss)[0], 'false,true', 'at 0.96: a miss, nothing landed, MISSES (96%)');
+        same(r.lowP, 0.9, 'QUILLSTONE: Wild'); same(P(r.low)[0], 'false,true', 'a QUILLSTONE at 0.93: a miss, MISSES (90%)'); same(r.midP, 0.96, 'JELLY RAM: Steady'); same(P(r.mid)[0], 'true,false', 'a JELLY RAM at the same roll: struck');
+        same(r.sureP, 1, 'HYDRA STONE: Never misses'); same(P(r.sure)[0], 'true,false', 'at 0.9999: struck');
+        same(r.dice, '1:none,1:miss,0:none', 'THE ROLLS alone: an egg takes one die (0.5: no miss; 0.99: a miss); a 100% form takes none and never misses');
+    });
+    check('A MOVED TARGET: BOTH ROLLS (the owner, 2026-12-19: "Both rolls"): ACCURACY first, then INTELLIGENCE; the log says which missed (an egg: MISSES (96%) on a first roll of 0.97, MISSES (IT MOVED · 75%) on 0.5 then 0.8); both under it, struck, two dice; FOCUS ("cannot miss") skips both, no die', () => {
+        const r = J(`(function(){ const o = {}; const { f, a } = __sp(2); a.health = a.maxHealth = 1e6; a.baseMoveSpeed = a.moveSpeed = 0.05;
+            const step = () => { const k0 = cardHexKey(_cbSq(a)[0], _cbSq(a)[1]); const c = __hexWhere(c => _cbHexDist(f, __at(c)) === 1 && cardHexKey(c[0], c[1]) !== k0 && facilitySeesFrom(_cbSq(f)[0], _cbSq(f)[1], c[0], c[1])); if (c) __put(a, c); return !!c; };
+            const one = (seq, focus) => { __spRound(); a.health = a.maxHealth; __nextTo(f, a); cardBattlePlay(f, 'basic', null, a, true); if (focus) f._cbFocus = 2; let stepped = false, k = 0; const undo = __onFoe(a, () => { stepped = step(); }); const n0 = cardBattleLog().length; CARD_BATTLE.deal.rnd = () => seq[Math.min(k++, seq.length - 1)];
+                try { cardBattleEndTurn(); __spOut(); } finally { undo(); CARD_BATTLE.deal.rnd = null; f._cbFocus = 0; } const L = cardBattleLog().slice(n0); return [stepped, a.health < a.maxHealth, L.some(x => /MISSES \\(96%\\)/.test(x)), L.some(x => /MISSES \\(IT MOVED · 75%\\)/.test(x))].join() + '|' + k; };
+            o.acc = one([0.97]); o.intel = one([0.5, 0.8]); o.both = one([0.5, 0.5]); o.focus = one([0.999], true);
+            const dice = (seq, focus) => { let n = 0; if (focus) f._cbFocus = 2; CARD_BATTLE.deal.rnd = () => seq[Math.min(n++, seq.length - 1)]; let m; try { m = _cbRolls(f, a, true, true, false); } finally { CARD_BATTLE.deal.rnd = null; f._cbFocus = 0; } return n + ':' + (!m ? 'none' : m.acc ? 'acc' : 'intel'); };
+            o.dice = [dice([0.97]), dice([0.5, 0.8]), dice([0.5, 0.5]), dice([0.999], true)].join(); return o; })()`);
+        const P = x => x.split('|');
+        same(P(r.acc)[0], 'true,false,true,false', 'a first roll of 0.97: ACCURACY missed, nothing landed, MISSES (96%); INTELLIGENCE not rolled');
+        same(P(r.intel)[0], 'true,false,false,true', '0.5 then 0.8: ACCURACY passed, INTELLIGENCE missed, MISSES (IT MOVED · 75%)');
+        same(P(r.both)[0], 'true,true,false,false', 'both under: struck'); same(P(r.focus)[0], 'true,true,false,false', 'FOCUSED: struck on a roll of 0.999');
+        same(r.dice, '1:acc,2:intel,2:none,0:none', 'THE ROLLS alone, at a moved target: 0.97 misses on ACCURACY (one die); 0.5 then 0.8 on INTELLIGENCE (two); 0.5, 0.5 none; FOCUSED no die');
+    });
+    check('A MISS LANDS NOTHING AT ALL: a single-target attack missed spares its target and every enemy of its side from its blows, statuses and pushes (_cbMissOn), an INTELLIGENCE miss of an attack that is not single-target only its target; a missed TAPROOT (STONEPETAL, 96%, a roll of 0.99) roots no one, MISSES (96%); at 0.1 it roots', () => {
+        const r = J(`(function(){ const o = {}; const { f, a } = __sp(2); a.health = a.maxHealth = 1e6; a.baseMoveSpeed = a.moveSpeed = 0.05; const b = __walker(a.x, a.y + 2); b.health = b.maxHealth = 1e6; b.canAct = false; if (_cb.foes.indexOf(b) < 0) _cb.foes.push(b); __put(b, __hexWhere(c => _cbHexDist(a, __at(c)) >= 4));
+            _cb.miss = { by: f, t: a, whole: true }; o.whole = [_cbMissOn(a), _cbMissOn(b), _cbMissOn(f), cardBattleMissed(b, f), cardBattlePush(b, 1, 0, 1)].join();
+            _cb.miss = { by: f, t: a, whole: false }; o.part = [_cbMissOn(a), _cbMissOn(b)].join(); _cb.miss = null;
+            f.evolved = 'coralcrab'; f.role = 'camper'; f.element = 'blossom'; f._moltAt = -9999; const en0 = f.energy, ts0 = TECH_SECOND.on; f.energy = ['blossom', 'blossom', 'blossom']; TECH_SECOND.on = true;   /* (its Secondary open: its element's energy cards; TAPROOT its Secondary, js/techsecond.js) */
+            const one = roll => { _cb.cd.delete(f); if (typeof techSecondUnroot === 'function') techSecondUnroot([a]); __spRound([{ kind: 'move', id: 'taproot' }, { kind: 'basic', id: null }, { kind: 'basic', id: null }]); __nextTo(f, a); const ord = cardBattlePlay(f, 'move', 'taproot', a, true) || (_cb.say ? _cb.say.text : 'refused'); const undo = __onFoe(a, () => {}); const n0 = cardBattleLog().length; CARD_BATTLE.deal.rnd = () => roll;
+                try { cardBattleEndTurn(); __spOut(); } finally { undo(); CARD_BATTLE.deal.rnd = null; } const L = cardBattleLog().slice(n0); return [ord, techSecondRooted(a), L.some(x => /MISSES \\(96%\\)/.test(x))].join(); };
+            o.miss = one(0.99); o.hit = one(0.1); TECH_SECOND.on = ts0; if (typeof techSecondUnroot === 'function') techSecondUnroot([a]); f.energy = en0; f.evolved = null; f.role = 'brawler'; f.element = 'fire'; return o; })()`);
+        same(r.whole, 'true,true,false,true,false', 'a single-target miss: its target and another enemy spared (a blow, a push), never the attacker itself');
+        same(r.part, 'true,false', 'an INTELLIGENCE miss of an attack that is not single-target: only its target');
+        same(r.miss, 'true,false,true', 'TAPROOT at 0.99: ordered, no one rooted, MISSES (96%)'); same(r.hit, 'true,true,false', 'at 0.1: rooted');
+    });
+    check('THE ROBOTS ROLL THEIR OWN ACCURACY (AGENTS.md; docs/FACILITY-CIRCUIT.md §4 RI): a robot\'s form biting one of yours that stood still rolls its own form\'s tier (a QUILLSTONE 90%: a miss at 0.93, MISSES (90%), nothing landed; a JELLY RAM 96%: a hit at 0.93; a BLIGHT SPIDER 100%: a hit at 0.9999)', () => {
+        const r = J(`(function(){ const o = {}; const { f, a } = __sp(2); a.health = a.maxHealth = 1e6; a.baseMoveSpeed = a.moveSpeed = 0.001; f.health = f.maxHealth = 1e6;
+            const one = (id, roll) => { const R = circuitRival(id, 4, [a.x, a.y]); if (!R) return 'none'; R.health = R.maxHealth = 1e6; _cb.foes.push(R); __put(R, __hexWhere(c => _cbHexDist(a, __at(c)) >= 4)); __nextTo(f, R);
+                R.baseMoveSpeed = R.moveSpeed = 0.015; f.baseMoveSpeed = f.moveSpeed = 0.02; __spRound(); _cb.foePlan.get(R).prey = f; f.health = f.maxHealth; const n0 = cardBattleLog().length, reach = _cbHexDist(f, R); cardBattlePlay(followers[1], 'basic', null, a, true); const undo = __onFoe(a, () => {});   /* (the walker takes no turn: only the robot's form strikes) */
+                CARD_BATTLE.deal.rnd = () => roll; try { cardBattleEndTurn(); __spOut(); } finally { undo(); CARD_BATTLE.deal.rnd = null; }
+                const L = cardBattleLog().slice(n0), pct = Math.round(cardBattleAcc(R) * 100), res = [reach, f.health < f.maxHealth, L.some(x => x.indexOf(_cbLogName(R) + ' \u2192 ') === 0 && x.indexOf('MISSES (' + pct + '%)') >= 0), pct].join();
+                R.dead = true; _cb.foes = _cb.foes.filter(x => x !== R); _cb.slots.delete(R); actors = actors.filter(x => x !== R); __nextTo(f, a); return res; };
+            o.low = one('quillstone', 0.93); o.mid = one('jellyram', 0.93); o.sure = one('blightspider', 0.9999); return o; })()`);
+        same(r.low, '1,false,true,90', 'a QUILLSTONE robot form at 0.93: MISSES (90%), nothing landed');
+        same(r.mid, '1,true,false,96', 'a JELLY RAM robot form at the same roll: struck');
+        same(r.sure, '1,true,false,100', 'a BLIGHT SPIDER robot form at 0.9999: struck');
+    });
 
     group('ENERGY IN THE HAND, STEP 3 (docs/INSTINCT-BATTLES.md §2.2, §2.3, §2.7a, §9 step 3; the owner, 2026-12-04: "Step 3")');
     run(`globalThis.__en = (n) => { __fresh(n || 3); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; CARD_BATTLE.dealt = true; CARD_BATTLE.instinct = true; CARD_BATTLE.chance = true; CARD_BATTLE.plan = true; CARD_BATTLE.energy = true;

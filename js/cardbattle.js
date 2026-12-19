@@ -833,7 +833,7 @@ function cardBattleOutside(t, src) {
 function cardBattleStatusOk(t, push) {
     if (!push && t && _cb.phase === "on" && _cb.foes.indexOf(t) >= 0 && _cb.turn && _cb.turn.who === "act" && _cb.turn.mods && _cb.turn.mods.some(C => C.raw)) return false;
     if (!push && t && _cb.phase === "on" && _cb.rob && _cb.turn && _cb.turn.who === "foe" && _cb.turn.a && _cb.turn.a._cbModsOn && _cb.turn.a._cbModsOn.some(C => C.raw) && _cb.squad && _cb.squad.indexOf(t) >= 0) return false;   // (and on a Circuit robot form's hit)   // (RAW POWER on the attack: no status, its own nor a card's)
-    if (_cb.miss && t && _cb.miss.t === t && _cb.phase === "on") return false;   // (BY SPEED: a blow that missed one that moved puts nothing on it: cardBattleMissed)
+    if (_cbMissOn(t)) return false;   // (BY SPEED: a blow that missed puts nothing on it: cardBattleMissed; a missed single-target attack nothing on anyone, _cbMissOn)
     if (_cb.tcFree || _cb.modOn > 0 || !t || _cb.phase !== "on" || _cb.foes.indexOf(t) < 0) return true;
     const T = _cb.turn; if (T && T.who === "act" && T.shape && !(T.shape.maskSet.has(t) && (!T.spread || !!push))) return false;
     return !!push || _cbUltOdds(t);   // (an Ultimate's own effect: its chance, CARD_BATTLE.chances.ult)
@@ -950,7 +950,7 @@ function _cbResquare(u) {
 // one in front of another is not stopped by the square the other is leaving.
 function cardBattlePush(t, dx, dy, tiles, to, own) {   // (own: a step of its own, a tactic card that steps its follower: not a push or a pull done to it)
     if (_cb.phase !== "on" || !t || t.dead || !_cb.slots || !_cb.slots.has(t) || _cb.out.has(t) || !(tiles > 0)) return false;
-    if (_cb.miss && _cb.miss.t === t) return false;   // (BY SPEED: nor does it push it: cardBattleMissed)
+    if (_cbMissOn(t)) return false;   // (BY SPEED: nor does it push it: cardBattleMissed)
     { const T = _cbSpreadT(); if (T) T.moved.add(t); }   // (moved by the Secondary's own code: its own way stands, CARD_SPREAD_MOVES is not added)
     if (t._cbBlock) return false;   // (BLOCKING, it holds its hex: §2.83)
     if (t._tsRoot) return false;   // (ROOTED, TAPROOT: it holds its hex, js/techsecond.js)
@@ -1813,7 +1813,8 @@ function cardBattlePlay(f, kind, id, target, fire) {
     if (kind === "ult") {
         const meter0 = f.ultimateCharge; if (card.dealt || cardBattleEnergyOn()) f.ultimateCharge = Math.max(100, f.ultimateCharge || 0);   // (ENERGY IN THE HAND: paid in energy, the meter only fires it)   // (dealt by its meter's chance: it goes off whatever the meter, and empties it: THE DEAL)
         const FT = typeof floatingTexts !== "undefined" ? floatingTexts : null, n0 = FT ? FT.length : 0;
-        T.fired = S && typeof cardUltFire === "function" ? cardUltFire(f, S, T) : typeof followerUltFire === "function" ? followerUltFire(f) : false;   // (on its shape, its lasting part on the battle's clock: js/cardults.js)
+        if (_cbWhiffs(f)) { T.fired = true; T.whiff = true; f.ultimateCharge = 0; _cbMissSay(); }   // (ACCURACY: a single-target Ultimate missed, CONSUME: it goes off at nothing, spent)
+        else T.fired = S && typeof cardUltFire === "function" ? cardUltFire(f, S, T) : typeof followerUltFire === "function" ? followerUltFire(f) : false;   // (on its shape, its lasting part on the battle's clock: js/cardults.js)
         if (!T.fired) {   // (an Ultimate that does not go off is not played, §2.58: FAULTLINE's opens the drawing of its path, which a turn does not wait for; CONTAMINATION NETWORK needs 2 toxic pods. The drawing called off, its turn and its card still its own)
             const aimed = typeof techAim !== "undefined" && techAim && techAim.f === f; if (aimed && typeof techAimCancel === "function") techAimCancel(true);
             const why = FT ? FT.splice(n0).map(t => t && t.text).filter(Boolean).pop() : null;   // (its own words, NEEDS 2 TOXIC PODS, in the banner: over the world they would wait till the battle is over)
@@ -1824,7 +1825,7 @@ function cardBattlePlay(f, kind, id, target, fire) {
     if (chance && !cardBattleDeckOn()) _cbMarketUse(marketTacticKey(T.chanceId), 1);   // (THE CARD MARKET: the attack card played is used, and the old deal's chance card with it)
     _cbMarketUse(marketAttackKey(f, kind, id), 1);
     if (kind === "move" && S && typeof cardShapeFire === "function") {   // (its move at once, on its shape: §2.48)
-        const p0 = [f.x, f.y]; T.fired = cardShapeFire(f, id, S); if (!T.fired) T.failed = true;
+        const p0 = [f.x, f.y]; if (_cbWhiffs(f)) { T.fired = true; T.whiff = true; _cbMissSay(); } else T.fired = cardShapeFire(f, id, S); if (!T.fired) T.failed = true;   /* (ACCURACY: a single-target Secondary missed, TOXIC THREAD, TAPROOT: nothing of it, spent) */
         else if (Math.hypot(f.x - p0[0], f.y - p0[1]) > 0.5) { T.anc = [f.x, f.y]; T.px = f.x; T.py = f.y; }   // (carried as it went off, a dash: held where it was carried, not eased back to its square, _cbTether; its square after, _cbResquare: §2.57)
     }
     _cbRefresh(); return true;
@@ -1887,7 +1888,7 @@ function _cbNextFoe() {
             { const walk = typeof groundShadowTrim === "function" ? groundShadowTrim(_cbWalkPath(a, prey, "basic")) : _cbWalkPath(a, prey, "basic");   /* (nor onto a boulder's shadow: js/groundmoves.js) */ if (!walk) { if (glitch) { _cbLose(T, "GLITCHED"); return; } if (typeof techSecondWallBite === "function" && techSecondWallBite(a)) { _cbLose(T, "STRIKES THE WALL"); return; } if (a._tsRoot) { _cbLose(T, "ROOTED"); return; } continue; } T.walk = walk; instinctWalkStart(T, a); _cbLogAdd(_cbLogName(a) + " \u00b7 MOVES", "foe"); }   // (GLACIER WALL, TAPROOT: js/techsecond.js)
         } else if (glitch) { _cbLose(T, "GLITCHED"); return; }
         if (!T.walk) a._cbAtkRound = _cb.round;   // (SPEED: it attacks this turn: a FAST one's second go will not attack again)
-        if (T.speed && !T.walk && !T.sp && (T.pass || _cbMovedSince(prey)) && !(a._cbFocus > 1)) { const pc = cardBattleIntel(a); if (!(_cbRnd() < pc)) { _cb.miss = { by: a, t: prey, said: false, p: pc, pass: !!T.pass }; T.miss = true; } }   // (A MOVED TARGET: its bite at one that left its hex since the play-out began, still in reach or passing by: its INTELLIGENCE)
+        if (T.speed && !T.walk && !T.sp) { const m = _cbRolls(a, prey, cardBattleSingle(a, "basic", null), !!T.pass || _cbMovedSince(prey), !!T.pass); if (m) { _cb.miss = m; T.miss = true; } }   // (THE ROLLS, by your followers' rule: its bite's ACCURACY, its own form's; at one that left its hex since the play-out began, still in reach or passing by, its INTELLIGENCE too)
         a.currentTarget = prey; a._prey = prey; a.provoked = true; if (a.state === "wander") a.state = "hunt";
         T.t0 = _cbF(); T.hit = 0; _cbRefresh(); return;
     }
@@ -2744,6 +2745,36 @@ CARD_BATTLE.passBeat = 12;   // (frames before a passing blow lands; the agent's
 _cb.foePlan = new Map(); _cb.sq = []; _cb.sqAll = []; _cb.slot = null; _cb.sq0 = null; _cb.miss = null; _cb.ticked = new Set(); _cb.trail = null; _cb.pass = null;
 // INTELLIGENCE: an attacker's chance to hit one target that moved or passes by, 0..1 (its form's; an egg's; else the flat chance)
 function cardBattleIntel(u) { const v = typeof intelligenceOf === "function" ? intelligenceOf(u) : null; return v === null || !(v >= 0) ? CARD_BATTLE.speedHit : v; }
+// ACCURACY (the owner, 2026-12-19: "Accuracy being rolled every time an attack is hit or used, and intelligence being calculated when a character moves"; "Single-target only", "Both rolls"):
+//   an attacker's chance to land a SINGLE-TARGET attack at all, rolled at its slot with the battle's dice, before INTELLIGENCE (js/evolution.js ACCURACY: its form's tier; an egg's; a body that is
+//   no follower: 1, never rolled; 100%, never rolled either, so it takes no die). A miss: nothing of the attack lands, on its target or on anyone (no damage, status, push; CONSUME swallows no
+//   one, TOXIC THREAD poisons no one, TAPROOT roots no one), MISS over it, "MISSES (96%)" in the log; its energy and its card are spent. A moved target: ACCURACY first, then INTELLIGENCE; the
+//   log says which (MISSES (93%), or MISSES (IT MOVED · 65%)). FOCUS (and SURE THING's ×3, which is a FOCUS): neither rolled. Only BY SPEED (the planned turn, the game's); ?instinct=off rolls neither.
+function cardBattleAcc(u) { const v = typeof accuracyOf === "function" ? accuracyOf(u) : null; return v === null || !(v >= 0) ? 1 : v; }
+// A SINGLE-TARGET ATTACK: aimed at one enemy and striking only it. A basic hit of one (Rotshard's CORRODE SHOT too: its armour-eating round it is no blow of its own); CONSUME; TOXIC THREAD, TAPROOT.
+// Never rolled: a spread Secondary (every Secondary but these and GROUND's and SEEDFALL), a chain (CHAIN LIGHTNING), a line, a fan, a cone, a blast, a ring, a field, a swallow of more than one,
+// a self or ally move (the agent's reading of "Single-target only", docs/COMBAT.md §12)
+const CARD_ACC_KINDS = { one: true, swap: true, thread: true, root: true };
+function cardBattleSingle(u, kind, id) {
+    if (!u || (kind !== "basic" && kind !== "move" && kind !== "ult")) return false;
+    if (kind === "move" && cardBattleSpreadOn(u, id)) return false;
+    const d = typeof cardShapeDef === "function" ? cardShapeDef(u, kind, id) : null; if (!d) return kind === "basic";
+    return !!CARD_ACC_KINDS[d.kind] && !d.self && !d.round && !d.behind && !d.all;
+}
+// THE ROLLS of one attack at `t` (a follower's order or a robot form's bite, the same code): its miss, or null
+function _cbRolls(u, t, single, moved, pass) {
+    if (!u || !t || u._cbFocus > 1) return null;
+    if (single) { const pa = cardBattleAcc(u); if (pa < 1 && !(_cbRnd() < pa)) return { by: u, t, said: false, p: pa, acc: true, whole: true, pass: !!pass }; }
+    if (moved) { const pc = cardBattleIntel(u); if (!(_cbRnd() < pc)) return { by: u, t, said: false, p: pc, whole: !!single, pass: !!pass }; }
+    return null;
+}
+// is `t` spared by the miss in play: the one it was aimed at, and for a single-target attack anyone on the other side (a splash of it, a status of it)
+function _cbMissOn(t) {
+    const M = _cb.miss; if (!M || !t || _cb.phase !== "on") return false; if (M.t === t) return true; if (!M.whole || t === M.by) return false;
+    return _cbMine(M.by) ? _cb.foes.indexOf(t) >= 0 : !!_cb.squad && _cb.squad.indexOf(t) >= 0;
+}
+// its whole attack missed (a single-target Secondary or Ultimate: not fired at all, js/cardbattle.js cardBattlePlay)
+function _cbWhiffs(f) { const M = _cb.miss; return !!M && !!M.whole && M.by === f && _cb.phase === "on"; }
 function _cbPct(p) { return Math.round(p * 100) + "%"; }
 // THE WAY A BODY WENT THIS ROUND: the hex it stood on as the play-out began, then each hex it walked, was pushed or pulled onto (made at END TURN, added to only while the round plays out)
 function _cbTrailAdd(u, x, y) { const L = _cb.playing && _cb.trail ? _cb.trail.get(u) : null; if (L && L.length < 64) L.push([x, y]); }
@@ -2784,13 +2815,13 @@ function cardBattleMissed(t, source) {
     const M = _cb.miss, P = _cb.pass; if ((!M && !P) || _cb.phase !== "on" || !t || !source) return false;
     const s = source.by && !source.isFollower ? source.by : source, who = hitSource(s);
     if (P && who === P.by && !P.now) return true;   /* (PASSING BY: its one blow is the battle's, _cbPassTick; none of its own lands in that turn) */
-    if (!M || M.t !== t || who !== M.by) return false;
+    if (!M || who !== M.by || !_cbMissOn(t)) return false;
     _cbMissSay(); return true;
 }
 function _cbMissSay() {
     const M = _cb.miss; if (!M || M.said) return; M.said = true;
-    if (typeof floatingTexts !== "undefined" && M.t) floatingTexts.push({ world: true, x: M.t.x, y: M.t.y, text: "MISS · IT MOVED", color: "#cfd8e3", life: 70, vy: -0.05, size: 12 });
-    _cbLogAdd(_cbLogName(M.by) + " → " + _cbLogName(M.t) + " · MISSES (" + (M.pass ? "IT PASSED" : "IT MOVED") + (M.p >= 0 ? " · " + _cbPct(M.p) : "") + ")", _cbMine(M.by) ? "you" : "foe");
+    if (typeof floatingTexts !== "undefined" && M.t) floatingTexts.push({ world: true, x: M.t.x, y: M.t.y, text: M.acc ? "MISS" : "MISS · IT MOVED", color: "#cfd8e3", life: 70, vy: -0.05, size: 12 });   /* (ACCURACY's: the plain MISS, drawn large and white) */
+    _cbLogAdd(_cbLogName(M.by) + " → " + _cbLogName(M.t) + " · MISSES (" + (M.acc ? _cbPct(M.p) : (M.pass ? "IT PASSED" : "IT MOVED") + (M.p >= 0 ? " · " + _cbPct(M.p) : "")) + ")", _cbMine(M.by) ? "you" : "foe");
 }
 function _cbSpeedStart() {   // END TURN: CARDS FIRST, then BY SPEED
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you") return false;
@@ -2866,10 +2897,11 @@ function _cbSpeedOrder(o) {   // one of f's orders at its slot: "act" when its t
         if (o.aimK === "foe" && !spread && !target.isHazardTarget) {   // (A MOVED TARGET, in reach, or PASSING BY, a basic hit at one that left its reach: the attacker's INTELLIGENCE)
             const inR = o.kind === "ult" || !_cb.lay || _cbCanHit(f, target, rk, rid);
             if (!inR && rk === "basic" && _cbPassing(f, target, "basic", null)) pass = target;
-            if ((pass || (inR && _cbMovedSince(target))) && !(f._cbFocus > 1)) { pc = cardBattleIntel(f); if (!(_cbRnd() < pc)) miss = target; }   /* (FOCUS reworked, 2026-12-19: its next attack cannot miss) */
+            if (pass && !(f._cbFocus > 1)) pc = cardBattleIntel(f);
+            if (inR || pass) miss = _cbRolls(f, target, cardBattleSingle(f, rk, rid) && (!C || !!C.attack), !!pass || _cbMovedSince(target), !!pass);   /* (ACCURACY, then INTELLIGENCE; FOCUS, reworked 2026-12-19, its next attack cannot miss: neither rolled) */
         }
     }
-    _cb.miss = miss ? { by: f, t: miss, said: false, p: pc, pass: !!pass } : null;
+    _cb.miss = miss || null;
     _cb.pass = pass ? { by: f, t: pass, now: false, done: false, p: pc } : null;
     _cb.playPaid = o.paid || []; _cb.playFor = f;
     const ok = cardBattlePlay(f, o.kind, o.id, target), why = _cb.say ? String(_cb.say.text || "") : "";
