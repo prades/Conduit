@@ -52,7 +52,7 @@ function dialogueSay(who, text, opts) {
     const key = opts.key || null;
     if (key) { if (_dlgCur && _dlgCur.key === key) return _dlgCur; const q = _dlgQueue.find(l => l.key === key); if (q) return q; }
     const sp = dialogueSpeaker(who);
-    const L = { who, id: sp.id, name: sp.name, sub: sp.sub || null, col: opts.col || sp.col, pages, flow: null, page: 0, shown: 0, t: 0, key, group: opts.group || null, hold: !!opts.hold, choices: opts.choices && opts.choices.length ? opts.choices : null, onTap: typeof opts.onTap === "function" ? opts.onTap : null, at: _dlgFrame() };
+    const L = { who, id: sp.id, name: sp.name, sub: sp.sub || null, col: opts.col || sp.col, pages, flow: null, page: 0, shown: 0, t: 0, key, group: opts.group || null, hold: !!opts.hold, perRow: opts.perRow > 0 ? opts.perRow : 0,   /* (its choices to a row, when not DIALOGUE.perRow: the starter decks' three, one a row, so each one's words are read whole, 2026-12-19) */ choices: opts.choices && opts.choices.length ? opts.choices : null, onTap: typeof opts.onTap === "function" ? opts.onTap : null, at: _dlgFrame() };
     if (opts.now) { const was = _dlgCur; _dlgCur = L; if (was && !(L.group && was.group === L.group)) { was.flow = null; was.page = 0; was.shown = 0; was.t = 0; _dlgQueue.unshift(was); } }
     else _dlgQueue.push(L);
     return L;
@@ -191,7 +191,7 @@ function dialogueDraw() {
     _dlgBox.w = 0; _dlgBtns = [];
     const L = _dlgCur; if (!L || dialoguePaused() || typeof ctx === "undefined" || typeof uiSlab !== "function") return;
     const P = dialoguePlace(), f = _dlgFrame(), pad = DIALOGUE.pad, ps = DIALOGUE.port, w = P.w, flow = _dlgFlow(L, _dlgChars(w)), pg = flow.pages[L.page], len = _dlgPageLen(L), typed = L.shown >= len, last = L.page + 1 >= flow.pages.length;
-    const choices = L.choices && last && typed ? L.choices : null, rows = choices ? Math.ceil(choices.length / DIALOGUE.perRow) : 0;   // (more than DIALOGUE.perRow choices wrap onto more rows: Side Quest's six roles, build 2026-11-09a)
+    const per = L.perRow || DIALOGUE.perRow, choices = L.choices && last && typed ? L.choices : null, rows = choices ? Math.ceil(choices.length / per) : 0;   // (more than DIALOGUE.perRow choices wrap onto more rows: Side Quest's six roles, build 2026-11-09a)
     const h = DIALOGUE.h + (choices ? rows * (DIALOGUE.choiceH + 10) : 0), x = P.x, y = P.top !== null && P.top !== undefined ? P.top : P.bottom - h;
     _dlgBox.x = x; _dlgBox.y = y; _dlgBox.w = w; _dlgBox.h = h;
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -214,9 +214,9 @@ function dialogueDraw() {
         ctx.fillStyle = L.col; const cx = x + w - 24, cy = y + h - 15; ctx.beginPath(); ctx.moveTo(cx - 6, cy - 4); ctx.lineTo(cx + 6, cy - 4); ctx.lineTo(cx, cy + 4); ctx.closePath(); ctx.fill();
     }
     if (choices && typeof uiButton === "function") {
-        const k = Math.min(choices.length, DIALOGUE.perRow), bw = Math.floor((tw - 10 * (k - 1)) / k), by0 = y + h - pad - rows * DIALOGUE.choiceH - (rows - 1) * 10;
+        const k = Math.min(choices.length, per), bw = Math.floor((tw - 10 * (k - 1)) / k), by0 = y + h - pad - rows * DIALOGUE.choiceH - (rows - 1) * 10;
         choices.forEach((c, i) => {
-            const row = Math.floor(i / DIALOGUE.perRow), col = i % DIALOGUE.perRow;
+            const row = Math.floor(i / per), col = i % per;
             const r = { x: tx + col * (bw + 10), y: by0 + row * (DIALOGUE.choiceH + 10), w: bw, h: DIALOGUE.choiceH, label: c.label, fn: c.fn, yes: c.yes, sub: c.sub || null, card: c.card || null };
             if (c.sub && typeof uiCaptionFit === "function") { uiButton(r, c.label, c.col || L.col, false, 15, " "); uiCaptionFit(c.sub, r.x + r.w / 2, r.y + r.h * 0.76, "#8aa0c8", "center", 12, r.w - 14); }   // (the label up top, the sub shrunk to fit under it)
             else uiButton(r, c.label, c.col || L.col, false, 16);

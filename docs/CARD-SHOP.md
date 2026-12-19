@@ -43,7 +43,13 @@
 - **The rest built as drafted** ("Build it"): the box six for five, duplicates kept as cards, the rotating shelf gone, the counter's PACKS, SINGLES and SELL. **Old credits:** paid out as shards one for one (the values unchanged).
 - **Where:** the card shop is on the hexagon floor only; there buying and selling are the shop's alone. **Without `?hexfloor` the Cards sheet keeps its SHOP tab** (the agent's reading: else the game has no way to buy a pack), in shards.
 
+## 2b. The starter decks, to buy whole (the owner, 2026-12-19: "Buy them whole"; **Implemented**, not stamped: `INSTINCT-BATTLES.md` §9.39)
+- On PACKS, under the booster packs: **STARTER DECKS**, one button each for RUSH, GUARD and CONTROL in the packs' style (two taps): its line, its four cards, its RESONANCE card and its energy. The one you picked (and any you bought) reads YOU HAVE IT.
+- **A whole starter costs ◆300** (**the agent's, provisional**: three packs' price, for 13 picked cards and 3 energy cards). Bought, its 12 tactic cards, its RESONANCE card and 3 energy of its element are yours and its deck of 25 is built with your NEUTRAL energy (no shop sells NEUTRAL); the deck you use stays the one in use.
+- Not sold before the tutorial's pick (AFTER YOU PICK YOUR FIRST). A game with the old starter may buy all three.
+
 ## 3. Open
+- **A whole starter deck's price** (◆300 today, the agent's).
 - The keeper's name and its lines (its look: C, the Stocker).
 
 ## 4. Build plan (the agent's; each a build)

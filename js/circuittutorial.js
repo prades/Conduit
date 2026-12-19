@@ -93,7 +93,9 @@ const CIRCUIT_TUTORIAL = {
     types: ["brawler", "sniper", "camper"],   // the three: one of each class, in a random order
     // in order, saved by name. "evolve" (FEED IT before the first match) is SUPERSEDED: a game saved at it comes back on the way to the Fire Carrier. "won" was the end of the part built until
     // 2026-12-12: a game saved there stays passed (untouched). The Carriers' beats come after it; "done" is their end.
-    beats: ["open", "three", "evolve", "carrier", "won", "egg1", "next", "egg2", "choose", "done"],
+    beats: ["open", "three", "evolve", "carrier", "won", "egg1", "next", "egg2", "choose", "deck", "done"],   // ("deck", 2026-12-19: the pick of a starter deck, the last thing before you are let loose)
+    // THE STARTER DECK'S PICK (the owner, 2026-12-19: "Pick 1 of 3 starters", "After the tutorial's eggs"; js/decks.js STARTERS). The Crystal's two lines and each choice's words THE AGENT'S, PROVISIONAL
+    deck: { ask: "One last thing before I let you loose: every contestant plays a deck. Three styles. Pick yours.", done: "A fine choice! The other two are on sale at the Card Shop. Now go. My Circuit is yours!" },
     rnd: null,                      // the dice (Math.random unless a test sets them)
 };
 const _ct = { lesson: null, beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, away: false, ringAt: -1e9, hintEl: null, hintNow: "", hops: [], robotEvolved: null };
@@ -166,7 +168,9 @@ function _ctClear(x, y) {
 
 // ── THE BEATS ──
 function _ctGo(beat, loaded) {
+    if (beat === "done" && typeof starterPending === "function" && starterPending() && typeof starterIds === "function") beat = "deck";   // (THE STARTER DECK'S PICK comes before you are let loose, however the eggs' beats ended; a game that has its cards already: none)
     const C = CIRCUIT_TUTORIAL, L = C.lines; _ct.beat = beat; _ct.t = _ctF();
+    if (beat !== "deck" && typeof dialogueDismiss === "function") dialogueDismiss("ctut:deck");
     if (beat !== "choose" && typeof dialogueDismiss === "function") dialogueDismiss("ctut:feed");   // (past the evolve, however it was passed: the Crystal's box with CHOOSE ITS EVOLUTION goes)
     if (beat !== "egg1" && beat !== "egg2" && typeof dialogueDismiss === "function") dialogueDismiss("ctut:gift");   // (an egg chosen: the Carrier's box goes)
     if (beat === "open") {
@@ -178,6 +182,7 @@ function _ctGo(beat, loaded) {
     else if (beat === "egg1" || beat === "egg2") { _ctHint(""); const r = _ctGiver(); _ct.away = r ? _ctAwayFrom(r, false) : true; if (!_ct.away) _ctGiftLine(); }
     else if (beat === "next") _ctHint(C.hints.next);   // (no line: the Crystal's line 3 was cut, the owner, 2026-12-12; the quest box points the way)
     else if (beat === "choose") { if (!loaded) { _ctSay(L.back); _ctSay(L.ready); } _ct.away = _ctAway(false); _ctHint(_ct.away ? C.hints.back : ""); if (!_ct.away) _ctFeedLine(); }
+    else if (beat === "deck") { _ctHint(""); _ctDeckLine(); }
     else _ctHint("");
     if (!loaded && typeof facilitySaveWrite === "function" && beat !== "open" && beat !== "three") facilitySaveWrite();
 }
@@ -191,6 +196,17 @@ function _ctFeedLine() {
     if (typeof dialogueSay !== "function" || !_ct.picked) return;
     dialogueSay("crystal", CIRCUIT_TUTORIAL.lines.feed, { key: "ctut:feed", group: "ctut:feed", hold: true, choices: [{ label: "CHOOSE ITS EVOLUTION", sub: "◆ THE CRYSTAL'S ENERGY CARD · ITS FORM YOUR CHOICE", col: CIRCUIT_TUTORIAL.col, fn: () => circuitTutorialChoose() }] });
 }
+// THE STARTER DECK'S PICK (beat "deck"): the Crystal's box with the three, each its name, its line and its four cards (js/decks.js); the one tapped is given, its deck built and put in use
+function _ctDeckLine() {
+    if (typeof dialogueSay !== "function" || typeof starterIds !== "function") return;
+    dialogueSay("crystal", CIRCUIT_TUTORIAL.deck.ask, { key: "ctut:deck", group: "ctut:deck", hold: true, perRow: 1,   /* (one deck a row: its line and its four cards read whole) */
+        choices: starterIds().map(id => { const S = starterDef(id); return { label: S.name + " \u00b7 " + S.line.toUpperCase().replace(/\.$/, ""), sub: "\u25c6 " + starterCardNames(id).join(" \u00b7 "), col: S.col, fn: () => circuitTutorialDeck(id) }; }) });
+}
+function circuitTutorialDeck(id) {
+    if (_ct.beat !== "deck" || typeof starterGive !== "function" || !starterDef(id)) return false;
+    starterGive(id); if (typeof dialogueDismiss === "function") dialogueDismiss("ctut:deck"); _ctSay(CIRCUIT_TUTORIAL.deck.done); _ctGo("done"); return true;
+}
+function circuitTutorialDeckComing() { return circuitTutorialOn(); }   // (js/decks.js: the pick is still to come, so no starter is given by default)
 // THE CARRIERS: the match a beat is fought in, the match whose egg a beat gives, the robot
 function _ctMatch(beat) { const M = CIRCUIT_TUTORIAL.matches; return beat === "carrier" ? M.carrier : beat === "next" ? M.next : null; }
 function _ctEggMatch(beat) { const M = CIRCUIT_TUTORIAL.matches; return beat === "egg1" ? M.carrier : beat === "egg2" ? M.next : null; }
@@ -266,6 +282,9 @@ function circuitTutorialTick() {
         const away = _ctAway(_ct.away);
         if (away !== _ct.away) { _ct.away = away; _ctHint(away ? C.hints.back : ""); if (away) { if (typeof dialogueDismiss === "function") dialogueDismiss("ctut:feed"); } else _ctFeedLine(); }
         if (!_ct.picked || _ct.picked.dead || _ct.picked.evolved) { const ev = !!(_ct.picked && _ct.picked.evolved); if (ev) { const col = typeof energyColor === "function" ? energyColor(_ct.picked.element) : C.col; _ctRing(_ct.picked.x, _ct.picked.y, col, 1.2); _ctPuff(_ct.picked.x, _ct.picked.y, col); _ctSay(C.lines.better); } _ctGo("done"); }   // (evolved: by the Crystal's card or one of your own, "the form your choice")
+    } else if (_ct.beat === "deck") {   // THE STARTER DECK'S PICK: its box stays up till one is tapped; a game that has its cards some other way is past it
+        if (typeof starterPending !== "function" || !starterPending()) _ctGo("done");
+        else if (!battle && typeof dialogueLines === "function" && !dialogueLines().some(l => l.group === "ctut:deck")) _ctDeckLine();
     }
 }
 // a creature hops out of the Crystal to its place in the row
@@ -377,6 +396,7 @@ function circuitTutorialObjective() {
         return { key: "ct:" + b, title: T + "AN EGG FOR YOU", body: "CHOOSE YOUR " + lab + " EGG'S CLASS.", hint: "TAP BRAWLER, MAGE OR TECHNICIAN.", col };
     }
     if (b === "choose" && _ct.away) return { key: "ct:choose:talk", title: T + "EVOLVE IT", body: "GO TALK TO THE CRYSTAL: IT HAS A CARD FOR YOUR FOLLOWER.", hint: "OR EVOLVE IT WITH A CARD OF YOUR OWN, ON ITS ROSTER CARD.", col };
+    if (b === "deck") return { key: "ct:deck", title: T + "YOUR DECK", body: "PICK YOUR STARTER DECK: RUSH, GUARD OR CONTROL.", hint: "THE OTHER TWO ARE ON SALE AT THE CARD SHOP.", col };
     if (b === "choose") return { key: "ct:choose", title: T + "EVOLVE IT", body: "CHOOSE YOUR FIRST FOLLOWER'S EVOLUTION.", hint: "TAP CHOOSE ITS EVOLUTION, THEN A FORM.", col };
     return null;
 }
@@ -447,6 +467,14 @@ function _ctLCan(want) {   // can the step's card be played by one of yours now?
     const sq = _ctLSquad(); if (!sq.length) return false;
     if (want === "attach") return typeof cardBattleEnergyHand === "function" && cardBattleEnergyHand().length > 0;
     return sq.some(f => typeof cardBattleCards === "function" && cardBattleCards(f).some(c => c.kind === want && c.ready));
+}
+// THE LESSON'S HAND (js/cardbattle.js _cbRoundDraw, asked before the round's draw; ONE DECK, A HAND OF SIX, 2026-12-19; the agent's, PROVISIONAL): battle 1's rounds are scripted so each lesson has
+// the card it names and nothing else: MOVE's and BASIC ATTACK's rounds draw nothing (the follower's own cards are the lesson), the energy lesson's round draws one energy card ("See that card in
+// your hand?"), and the opening hand of six comes with the first free round. Battle 2 is dealt as any battle. { energy: n } (n cards, 0 none), or null: the game's own draw
+function circuitTutorialLessonDraw() {
+    const L = _ct.lesson; if (!L || L.match !== "carrier" || L.released) return null;
+    const step = _ctLNext(L); if (step === "free") return null;
+    return { energy: step === "energy" && typeof cardBattleEnergyHand === "function" && !cardBattleEnergyHand().length ? 1 : 0 };
 }
 // AN ORDER GIVEN IN A LESSON (js/cardbattle.js _cbOrder): why it is refused, or null
 function circuitTutorialLessonGate(f, kind, id) {

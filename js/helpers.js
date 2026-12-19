@@ -174,7 +174,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     // spends effects or floating text on a hit that lands nowhere; this is the
     // chokepoint that catches the path nobody has thought of yet.
     if (isNeutralBystander(target)) return;
-    if (source && source.blinded > 0 && !isReflected && source !== target && Math.random() < BLIND_MISS) {   // BLIND: this one misses
+    if (source && source.blinded > 0 && !isReflected && source !== target && !(source._cbFocus > 1 && typeof cardBattleFocus === "function" && cardBattleFocus(source, target) > 1) && Math.random() < BLIND_MISS) {   /* (FOCUS, 2026-12-19: its next attack cannot miss, a BLINDED one's either) */   // BLIND: this one misses
         if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: target.x, y: target.y, text: "MISS", color: "#cfd8e3", life: 70, vy: -0.05, size: 11 });   /* (life 70: 40 till build 2026-11-17cx, gone before it was read) */
         return;
     }
@@ -219,6 +219,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (source && source.cards && !isReflected && typeof equipTacticOut === "function") amount = equipTacticOut(source, target, amount);   // (the TACTIC cards on a wearer's blow: FLANKER, FOLLOW-UP, SHATTER, BERSERK, GLASS CANNON, GAMBLER)
     if (source && source._braced && !isReflected && typeof equipTacticBraced === "function") amount *= equipTacticBraced(source, target);   // (BRACED: its next attack after a block)
     if (source && source._cbFocus > 1 && typeof cardBattleFocus === "function") amount *= cardBattleFocus(source, target);   // (FOCUS: its next attack, twice)
+    if (target._cbTag && source && !isReflected && typeof cardBattleTagMult === "function") amount *= cardBattleTagMult(source, target);   // (TAG TEAM, 2026-12-19: the next attack on a TAGGED one, half again)
     if (source && source._cbStalk && typeof cardBattleStalk === "function") amount *= cardBattleStalk(source, target);   // (STALK: its next basic hit on that enemy, a quarter more)
     if (source && !isReflected && !fixed && typeof cardBattleResHit === "function") amount *= cardBattleResHit(source, target);   // (RESONANCE, EMBER FORGE on the field: a fire creature's blows +35%, either side's, not a Brawler's: js/cardbattle.js)
     if (source && !isReflected && typeof cubeAllIn === "function") amount *= cubeAllIn(source, target);

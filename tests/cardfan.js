@@ -171,7 +171,11 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
     out.guardBack = cardBattleTcRefund(cp, 'perfect_block'); out.guardOff = [_cb.acted.has(cp), !!cp._cbBlock, !!_cb.guarded, _cb.en.hand.join()].join();
     _cb.en.hand = ['ice', 'ice']; _cb.tc.hand.push('rally'); out.rally = cardBattlePlay(cp, 'chance', 'rally', null); out.rallyList = cardBattleTcPlaced(cp).join(); out.rallyBack = cardBattleTcRefund(cp, 'rally');
     _cb.en.hand = ['fire', 'fire', 'fire']; _cb.tc.hand.push('adrenaline'); out.adr = cardBattlePlay(br, 'chance', 'adrenaline', null); out.adrExtra = br._cbExtra;
-    cardBattlePlay(br, 'basic', null, a); cardBattlePlay(br, 'basic', null, a); out.adrOrders = _cb.orders.filter(function (o) { return o.f === br; }).length;
+    var tiles = function () { step(2); cardBattleScreen(); return QA('#cbFan .cf-chip').filter(function (c) { return c.getAttribute('data-i') === String(bi); }).map(function (c) { var t = c.querySelector('.cf-tag'), rs = c.querySelector('.cf-reset'); return (c.getAttribute('data-n') || '-') + ':' + (c.classList.contains('now') ? 'now' : c.classList.contains('held') ? 'held' : 'next') + ':' + (t ? t.textContent : '') + (rs ? ':R' + (rs.getAttribute('data-n') || '') : ''); }).join(' | '); };   /* (TWO ROSTER TILES, 2026-12-19: the plates of one follower) */
+    _cb.popPick = br; out.tiles0 = tiles(); out.deckLine = (Q('#cbFan .cf-deck') || {}).textContent || '';
+    cardBattlePlay(br, 'basic', null, a); _cb.popPick = br; out.tiles1 = tiles(); cardBattlePlay(br, 'basic', null, a); out.tiles2 = tiles();
+    var r2 = QA('#cbFan .cf-reset').filter(function (b) { return b.getAttribute('data-i') === String(bi) && b.getAttribute('data-n') === '2'; })[0]; if (r2) r2.click(); out.tilesR = tiles() + ' / ' + _cb.orders.filter(function (o) { return o.f === br; }).length; cardBattlePlay(br, 'basic', null, a);
+    out.adrOrders = _cb.orders.filter(function (o) { return o.f === br; }).length;
     out.adrNo = cardBattleTcRefund(br, 'adrenaline'); out.adrSay = _cb.say && _cb.say.text; cardBattleUnorder(br); out.adrYes = cardBattleTcRefund(br, 'adrenaline'); out.adrAfter = [br._cbExtra, _cb.acted.has(br), _cb.orders.length, _cb.en.hand.length].join();
     out.ended = cardBattleEndTurn(); out.afterEnd = cardBattleTcPlaced(br).length;`));
     if (TB) {
@@ -188,6 +192,9 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
             same(TB.guard, true, 'PERFECT BLOCK placed'); same(TB.guardOn, 'true,true,true', 'its action, its block, a guard on'); same(TB.guardBack, true, 'taken back'); same(TB.guardOff, 'false,false,false,ice', 'its action point back, no block, the energy in the hand');
             same(TB.rally, true, 'RALLY placed'); same(TB.rallyList, '', 'not among its cards'); same(TB.rallyBack, false, 'not taken back');
             same(TB.adr, true, 'ADRENALINE placed'); same(TB.adrExtra, 1, 'a second action point'); same(TB.adrOrders, 2, 'two orders'); same(TB.adrNo, false, 'refused'); ok(/SECOND ORDER FIRST/.test(TB.adrSay || ''), 'why: ' + TB.adrSay);
+            same(TB.tiles0, '1:now:1ST \u00b7 WAITING:R1 | 2:next:2ND \u00b7 WAITING', 'TWO ROSTER TILES (2026-12-19; the owner: "a second roster tile for that follower"): placed, its two plates, 1ST and 2ND, each saying what it holds (RESET on the 1ST: the card can be taken back)'); same(TB.tiles1, '1:held:1ST \u00b7 BASIC ATTACK:R1 | 2:now:2ND \u00b7 WAITING', 'its first order on the 1ST, the 2ND lit');
+            same(TB.tiles2, '1:held:1ST \u00b7 BASIC ATTACK:R1 | 2:held:2ND \u00b7 BASIC ATTACK:R2', 'its second on the 2ND, a RESET on each'); same(TB.tilesR, '1:held:1ST \u00b7 BASIC ATTACK:R1 | 2:now:2ND \u00b7 WAITING / 1', 'RESET tapped on the 2ND plate: its second order alone back');
+            ok(/^IN THE DECK \u00b7 \d+ CARDS? \u00b7 DRAW \d A ROUND/.test(TB.deckLine), 'the deck\'s line: one count and the draw (ONE DECK, 2026-12-19): ' + TB.deckLine);
             same(TB.adrYes, true, 'one order taken back: then it can be'); same(TB.adrAfter, '0,true,1,3', 'one action point, its one order, the three energy cards in the hand'); same(TB.ended, true, 'END TURN'); same(TB.afterEnd, 0, 'nothing to take back');
         });
     }

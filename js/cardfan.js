@@ -63,8 +63,8 @@ function _cfChipCol(ch, f) {
 // The old words stay in the chip, out of sight, for a screen reader and the tests. The look, the segments and the colours' steps are the agent's.
 const CF_PLATE = { segs: 12, mid: 0.6, low: 0.3, thumb: 96, youRow: 0, youFit: 0.86 };   // (youRow: the cube's facing in its sheet, js/hdsprites.js hdRow: 0 turned to the side)
 const _cfThumbs = new Map();   // a unit's picture, drawn once (its key: the unit's id, form and element), the same canvas moved into each new plate
-function _cfThumb(f, you, col) {
-    const key = you ? "you|" + col : (f.uid || f.id || "") + "|" + (f.evolved || "") + "|" + (f.element || ""); let cv = _cfThumbs.get(key);
+function _cfThumb(f, you, col, tile) {   // (tile: its 2ND roster tile's own copy, 2026-12-19: one canvas cannot stand in two plates)
+    const key = (you ? "you|" + col : (f.uid || f.id || "") + "|" + (f.evolved || "") + "|" + (f.element || "")) + (tile ? "|" + tile : ""); let cv = _cfThumbs.get(key);
     if (!cv) { cv = document.createElement("canvas"); cv.width = cv.height = CF_PLATE.thumb; const draw = () => { try { if (you) { if (!_cfYouModel(cv)) _cbYouThumb(cv, col); } else if (typeof _ccThumb === "function") _ccThumb(cv, f); } catch (e) {} }; draw();
         if (you && !_cfYouModel(null)) { let n = 0; const again = () => { if (_cfYouModel(null)) draw(); else if (++n < 40) setTimeout(again, 300); }; setTimeout(again, 300); }   // (its sheet still loading)
         const d = !you && f.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[f.evolved] : null;
@@ -93,12 +93,13 @@ function _cfPlate(c, ch, f) {
     let h = '<i class="cf-pl"></i><i class="cf-hex"><i class="cf-pic"></i></i><span class="cf-w">' + (role ? '<i class="cf-role" title="' + _cfEsc(typeof roleLabel === "function" ? roleLabel(role) : role) + '"></i>' : "") + '<b class="cf-nm">' + _cfEsc(name) + '</b>' + (lv ? '<i class="cf-lv">' + lv + '</i>' : "") + '<i class="cf-bar' + tone + '">';
     for (let i = 0; i < segs; i++) h += i < on ? '<b class="on"></b>' : '<b></b>';
     h += '</i><i class="cf-hp">' + hp + ' / ' + mx + '</i></span><small class="cf-words">' + _cfEsc(words) + '</small>';
-    const tags = !you && f && typeof cardBattleCharged === "function" ? cardBattleCharged(f) : [];   // WHAT WAITS ON IT (js/cardbattle.js cardBattleCharged: FOCUSED ×2, STALKING, a block...): the first two, a tag under its bar
-    if (tags.length) h += '<i class="cf-tag' + (tags[0].line ? " cf-charged" : "") + '">' + _cfEsc(tags.slice(0, 2).map(t => t.tag).join(" \u00b7 ")) + '</i>';
+    let tags = !you && f && typeof cardBattleCharged === "function" ? cardBattleCharged(f) : [];
+    if (ch.hasAttribute("data-ord")) tags = [{ tag: ch.getAttribute("data-ord"), line: null, ord: true }].concat(tags);   // (ONE OF ITS TWO TILES, 2026-12-19: 1ST or 2ND and the order it holds, before what waits on it)   // WHAT WAITS ON IT (js/cardbattle.js cardBattleCharged: FOCUSED ×2, STALKING, a block...): the first two, a tag under its bar
+    if (tags.length) h += '<i class="cf-tag' + (tags[0].line ? " cf-charged" : "") + (tags[0].ord ? " cf-ord" : "") + '">' + _cfEsc(tags.slice(0, tags[0].ord ? 1 : 2).map(t => t.tag).join(" \u00b7 ")) + '</i>';
     en.forEach((el, i) => { const ec = typeof energyColor === "function" ? energyColor(el) : "#cfd8e3", ic = typeof ELEMENT_ICON !== "undefined" && typeof iconSVG === "function" ? iconSVG(ELEMENT_ICON[el] || el, "#ffffff", 14) : "";
         h += '<i class="cf-orb" style="--e:' + ec + ';--n:' + i + '">' + ic + '</i>'; });
     c.innerHTML = h;
-    const pic = c.querySelector(".cf-pic"); if (pic) pic.appendChild(_cfThumb(f || {}, you, col));
+    const pic = c.querySelector(".cf-pic"); if (pic) pic.appendChild(_cfThumb(f || {}, you, col, ch.getAttribute("data-n") === "2" ? 2 : 0));
     const ri = role ? c.querySelector(".cf-role") : null; if (ri) ri.appendChild(_cfRoleIcon(role));
 }
 // a role's emblem (js/draw.js _drawRoleEmblem: BRAWLER crossed blades, MAGE a spark, TECHNICIAN a gear), drawn once a role, copied into each plate
@@ -160,11 +161,12 @@ function _cfBuild(html) {
     // THE SQUAD, stacked at the left: the pop-up's chips (their state, their data-i), each with its words
     const sq = document.createElement("div"); sq.className = "cf-squad";
     const deck = [...C.querySelectorAll(".cb-enh .cb-left")].map(e => (String(e.textContent).match(/^\d+/) || ["0"])[0]);
-    if (deck.length) { const d = document.createElement("i"); d.className = "cf-deck"; d.textContent = "IN THE DECK · ENERGY " + deck[0] + (deck.length > 1 ? " · TACTICS " + deck[1] : "") + (typeof cardBattleNextTactic === "function" && cardBattleNextTactic() ? " · NEXT: " + cardBattleNextTactic() : "");   /* (STACKED DECK: the next tactic card, js/cardbattle.js) */ sq.appendChild(d); }
+    if (deck.length) { const d = document.createElement("i"); d.className = "cf-deck"; d.textContent = "IN THE DECK · " + deck[deck.length - 1] + (deck[deck.length - 1] === "1" ? " CARD" : " CARDS") + (typeof cardBattleDrawN === "function" && typeof cardBattleDeckOn === "function" && cardBattleDeckOn() ? " · DRAW " + cardBattleDrawN() + " A ROUND" : "") +   /* (ONE DECK, 2026-12-19: one count, energy and the rest together; it was ENERGY n · TACTICS n) */ (typeof cardBattleNextTactic === "function" && cardBattleNextTactic() ? " · NEXT: " + cardBattleNextTactic() : "");   /* (STACKED DECK: the next tactic card, js/cardbattle.js) */ sq.appendChild(d); }
     for (const ch of C.querySelectorAll(".cb-chip")) {
         const f = _cfChipUnit(ch), c = ch.cloneNode(true); c.classList.add("cf-chip"); c.style.setProperty("--k", _cfChipCol(ch, f));
         _cfPlate(c, ch, f);
-        if (f && !ch.hasAttribute("data-you") && _cfMayReset(f)) { const r = document.createElement("button"); r.type = "button"; r.className = "cf-reset"; r.setAttribute("data-i", ch.getAttribute("data-i"));   // RESET, a refresh icon at its plate's right side (js/cardbattle.js cardBattleResetUnit)
+        const tn = +(ch.getAttribute("data-n") || 0);   // (one of its two tiles: RESET on the 2ND takes its second order back alone, and shows only once that order is given)
+        if (f && !ch.hasAttribute("data-you") && _cfMayReset(f) && !(tn === 2 && typeof cardBattleTileN === "function" && cardBattleTileN(f) < 2) && !(tn === 1 && typeof cardBattleTileN === "function" && cardBattleTileN(f) < 1 && !(typeof cardBattleTcPlaced === "function" && cardBattleTcPlaced(f).length))) { const r = document.createElement("button"); r.type = "button"; r.className = "cf-reset"; r.setAttribute("data-i", ch.getAttribute("data-i")); if (tn) r.setAttribute("data-n", String(tn));   // RESET, a refresh icon at its plate's right side (js/cardbattle.js cardBattleResetUnit)
             r.innerHTML = CF_RESET_ICON; r.setAttribute("aria-label", "Reset " + String(ch.textContent || "its").trim() + "'s orders"); r.title = "RESET"; c.appendChild(r); c.classList.add("cf-resettable"); }
         sq.appendChild(c);
     }
@@ -260,7 +262,7 @@ function cardFanFlip(to) {
 function _cfClick(ev) {
     if (_cf && _cf.dragged) { _cf.dragged = false; return; }   // (the end of a plate's drag is no tap)
     const rs = ev.target && ev.target.closest ? ev.target.closest(".cf-reset") : null;   // RESET: all of the follower's taken back, it shown to be ordered anew
-    if (rs) { const f = typeof _cb !== "undefined" && _cb.squad ? _cb.squad[+rs.getAttribute("data-i")] : null; if (f && typeof cardBattleResetUnit === "function") cardBattleResetUnit(f); if (_cf) _cf.key = ""; return; }
+    if (rs) { const f = typeof _cb !== "undefined" && _cb.squad ? _cb.squad[+rs.getAttribute("data-i")] : null; if (f && rs.getAttribute("data-n") === "2" && typeof cardBattleResetTile === "function") cardBattleResetTile(f, 2); else if (f && typeof cardBattleResetUnit === "function") cardBattleResetUnit(f); if (_cf) _cf.key = ""; return; }
     const ch = ev.target && ev.target.closest ? ev.target.closest(".cf-chip") : null; if (!ch || typeof planOn !== "function" || !planOn() || typeof _cb === "undefined" || _cb.playing) return;
     if (ch.hasAttribute("data-you")) { if (typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && typeof player !== "undefined" && player) {
         const shown = typeof _cbEls !== "undefined" && _cbEls && _cbEls.popF === player;

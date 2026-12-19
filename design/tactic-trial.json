@@ -1,5 +1,5 @@
 {
- "build": "2026-11-17hv",
+ "build": "2026-11-17li",
  "squad": "Quillstone, Thunderhead, Jelly Ram at level 10, the cap (the balance trial's base); three standing ants in a row",
  "base": {
   "brawler": 10.173410404589958,
@@ -21,11 +21,11 @@
      "placed": true,
      "say": "QUILLSTONE · CRUSHING TIDE · 3 ENEMIES",
      "paid": 2,
-     "dmg": 25.17341040458996,
+     "dmg": 15,
      "base": 10.173410404589958,
-     "extra": 15,
+     "extra": 4.8265895954100415,
      "dmgRounds": [
-      25.17341040458996
+      15
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
@@ -49,9 +49,9 @@
       }
      ],
      "moved": [
-      1,
-      1,
-      1
+      0,
+      0,
+      0
      ],
      "dist": [
       [
@@ -60,9 +60,9 @@
        3
       ],
       [
+       1,
        2,
-       3,
-       4
+       3
       ]
      ],
      "linger": 0,
@@ -76,11 +76,11 @@
      "placed": true,
      "say": "QUILLSTONE · CRUSHING TIDE · 3 ENEMIES",
      "paid": 2,
-     "dmg": 25.17341040458996,
+     "dmg": 15,
      "base": 10.173410404589958,
-     "extra": 15,
+     "extra": 4.8265895954100415,
      "dmgRounds": [
-      25.17341040458996
+      15
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
@@ -108,7 +108,7 @@
      "washed": 0,
      "ticks": 0,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
     }
    ]
   },
@@ -164,7 +164,7 @@
      "washed": 0,
      "ticks": 0.5,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
     }
    ]
   },
@@ -251,7 +251,7 @@
      ],
      "linger": 0,
      "washed": 0,
-     "ticks": 0.5,
+     "ticks": 0,
      "rounds": 1,
      "secondAction": 0
     }
@@ -271,11 +271,11 @@
      "placed": true,
      "say": "QUILLSTONE · LINGER · 2 STATUSES A TURN LONGER",
      "paid": 1,
-     "dmg": 10.173410404589958,
+     "dmg": 0,
      "base": 10.173410404589958,
-     "extra": 0,
+     "extra": -10.173410404589958,
      "dmgRounds": [
-      10.173410404589958
+      0
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
@@ -303,7 +303,7 @@
      "washed": 0,
      "ticks": 1,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
     }
    ]
   },
@@ -321,11 +321,11 @@
      "placed": true,
      "say": "QUILLSTONE · CONTAGION · 1 ENEMY POISONED",
      "paid": 2,
-     "dmg": 10.173410404589958,
+     "dmg": 0,
      "base": 10.173410404589958,
-     "extra": 0,
+     "extra": -10.173410404589958,
      "dmgRounds": [
-      10.173410404589958
+      0
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
@@ -359,7 +359,7 @@
      "washed": 0,
      "ticks": 1,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
     }
    ]
   },
@@ -413,7 +413,7 @@
      ],
      "linger": 0,
      "washed": 0,
-     "ticks": 1,
+     "ticks": 0.5,
      "rounds": 1,
      "secondAction": 0
     }
@@ -433,25 +433,19 @@
      "placed": true,
      "say": "QUILLSTONE · VIRULENCE",
      "paid": 2,
-     "dmg": 40.693641618359834,
+     "dmg": 0,
      "base": 10.173410404589958,
-     "extra": 0,
+     "extra": -40.693641618359834,
      "dmgRounds": [
-      10.173410404589958,
-      20.346820809179917,
-      30.520231213769875,
-      40.693641618359834
+      0,
+      0,
+      0,
+      0
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
-     "statuses": [
-      {
-       "foe": 0,
-       "kind": "poison",
-       "turns": 2
-      }
-     ],
-     "refreshed": 2,
+     "statuses": [],
+     "refreshed": 0,
      "pushes": [],
      "moved": [
       0,
@@ -472,9 +466,9 @@
      ],
      "linger": 0,
      "washed": 0,
-     "ticks": 0.5,
+     "ticks": 0,
      "rounds": 4,
-     "secondAction": 1
+     "secondAction": 0
     }
    ]
   },
@@ -492,11 +486,11 @@
      "placed": true,
      "say": "JELLY RAM · NOXIOUS CLOUD · 2 ENEMIES POISONED",
      "paid": 2,
-     "dmg": 5.294117647106759,
+     "dmg": 0,
      "base": 5.294117647106759,
-     "extra": 0,
+     "extra": -5.294117647106759,
      "dmgRounds": [
-      5.294117647106759
+      0
      ],
      "baseRounds": 5.294117647106759,
      "second": null,
@@ -533,9 +527,9 @@
      ],
      "linger": 0,
      "washed": 0,
-     "ticks": 2,
+     "ticks": 1,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
     }
    ]
   },
@@ -591,7 +585,7 @@
      "washed": 0,
      "ticks": 0.5,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
     }
    ]
   },
@@ -609,11 +603,11 @@
      "placed": true,
      "say": "QUILLSTONE · UNDERTOW",
      "paid": 1,
-     "dmg": 10.173410404589958,
+     "dmg": 0,
      "base": 10.173410404589958,
-     "extra": 0,
+     "extra": -10.173410404589958,
      "dmgRounds": [
-      10.173410404589958
+      0
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
@@ -629,25 +623,25 @@
      "moved": [
       0,
       0,
-      1
+      0
      ],
      "dist": [
       [
        1,
-       22,
+       6,
        3
       ],
       [
        1,
-       22,
-       2
+       6,
+       3
       ]
      ],
      "linger": 0,
      "washed": 0,
      "ticks": 0.5,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
     }
    ]
   },
@@ -665,11 +659,11 @@
      "placed": true,
      "say": "QUILLSTONE · WASH AWAY · 2 STATUSES WASHED OFF",
      "paid": 1,
-     "dmg": 10.173410404589958,
+     "dmg": 0,
      "base": 10.173410404589958,
-     "extra": 0,
+     "extra": -10.173410404589958,
      "dmgRounds": [
-      10.173410404589958
+      0
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
@@ -697,7 +691,7 @@
      "washed": 2,
      "ticks": 0,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
     }
    ]
   },
@@ -739,7 +733,7 @@
       }
      ],
      "moved": [
-      2,
+      1,
       0,
       0
      ],
@@ -750,7 +744,7 @@
        3
       ],
       [
-       3,
+       2,
        2,
        3
       ]
@@ -759,7 +753,7 @@
      "washed": 0,
      "ticks": 1,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
     }
    ]
   },
@@ -777,11 +771,11 @@
      "placed": true,
      "say": "QUILLSTONE · ELEMENTAL BLOCK",
      "paid": 2,
-     "dmg": 10.173410404589958,
+     "dmg": 0,
      "base": 10.173410404589958,
-     "extra": 0,
+     "extra": -10.173410404589958,
      "dmgRounds": [
-      10.173410404589958
+      0
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
@@ -807,9 +801,9 @@
      ],
      "linger": 0,
      "washed": 0,
-     "ticks": 0.5,
+     "ticks": 2,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
     }
    ]
   },
@@ -827,11 +821,11 @@
      "placed": true,
      "say": "QUILLSTONE · TIDAL SURGE · 1 ENEMY",
      "paid": 2,
-     "dmg": 10.173410404589958,
+     "dmg": 0,
      "base": 10.173410404589958,
-     "extra": 0,
+     "extra": -10.173410404589958,
      "dmgRounds": [
-      10.173410404589958
+      0
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
@@ -851,7 +845,7 @@
       }
      ],
      "moved": [
-      2,
+      0,
       0,
       0
      ],
@@ -862,7 +856,7 @@
        3
       ],
       [
-       3,
+       1,
        2,
        3
       ]
@@ -871,7 +865,7 @@
      "washed": 0,
      "ticks": 1,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
     }
    ]
   },
@@ -887,13 +881,13 @@
     {
      "note": null,
      "placed": true,
-     "say": "QUILLSTONE · ADRENALINE · IT ACTS TWICE THIS ROUND",
+     "say": "QUILLSTONE · ADRENALINE · TWO TILES THIS ROUND: AN ORDER ON ITS 1ST, AN ORDER ON ITS 2ND",
      "paid": 3,
-     "dmg": 86.47398843930569,
+     "dmg": 17.498265895876102,
      "base": 10.173410404589958,
-     "extra": 76.30057803471573,
+     "extra": 7.324855491286144,
      "dmgRounds": [
-      86.47398843930569
+      17.498265895876102
      ],
      "baseRounds": 10.173410404589958,
      "second": "quill_burst",
@@ -912,7 +906,7 @@
        3
       ],
       [
-       1,
+       2,
        2,
        3
       ]
@@ -937,13 +931,13 @@
     {
      "note": null,
      "placed": true,
-     "say": "THUNDERHEAD · DOUBLE TIME · IT ACTS TWICE THIS ROUND, ITS SECOND ORDER FREE",
+     "say": "THUNDERHEAD · DOUBLE TIME · TWO TILES THIS ROUND: AN ORDER ON ITS 1ST, AN ORDER ON ITS 2ND, THE 2ND FREE",
      "paid": 3,
-     "dmg": 38.57886621297803,
+     "dmg": 29.44108662114013,
      "base": 20.59111111110542,
-     "extra": 17.987755101872608,
+     "extra": 8.84997551003471,
      "dmgRounds": [
-      38.57886621297803
+      29.44108662114013
      ],
      "baseRounds": 20.59111111110542,
      "second": "static_vortex",
@@ -951,27 +945,27 @@
      "refreshed": 0,
      "pushes": [],
      "moved": [
-      1,
-      1,
-      1
+      0,
+      0,
+      0
      ],
      "dist": [
       [
        1,
        2,
-       3
+       1
       ],
       [
+       1,
        2,
-       2,
-       2
+       1
       ]
      ],
      "linger": 0,
      "washed": 0,
-     "ticks": 5.5,
+     "ticks": 3.5,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
     }
    ]
   },
@@ -1075,9 +1069,9 @@
      ],
      "linger": 0,
      "washed": 0,
-     "ticks": 2,
+     "ticks": 1.5,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
     }
    ]
   },
@@ -1133,7 +1127,7 @@
      "washed": 0,
      "ticks": 1.5,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
     }
    ]
   },
@@ -1262,11 +1256,11 @@
      "placed": true,
      "say": "QUILLSTONE · CONDUIT · 2 ENERGY TO THUNDERHEAD",
      "paid": 3,
-     "dmg": 10.173410404589958,
+     "dmg": 0,
      "base": 10.173410404589958,
-     "extra": 0,
+     "extra": -10.173410404589958,
      "dmgRounds": [
-      10.173410404589958
+      0
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
@@ -1292,9 +1286,9 @@
      ],
      "linger": 0,
      "washed": 0,
-     "ticks": 0.5,
+     "ticks": 0,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
     }
    ]
   },
@@ -1344,13 +1338,13 @@
      "washed": 0,
      "ticks": 1,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
     }
    ]
   },
   {
    "id": "static_field",
-   "name": "STATIC FIELD",
+   "name": "JOLT",
    "el": "electric",
    "cost": 2,
    "own": false,
@@ -1360,13 +1354,13 @@
     {
      "note": null,
      "placed": true,
-     "say": "QUILLSTONE · STATIC FIELD · 2 ENEMIES GLITCHED",
+     "say": "QUILLSTONE · JOLT · 2 ENEMIES GLITCHED",
      "paid": 2,
-     "dmg": 10.173410404589958,
+     "dmg": 0,
      "base": 10.173410404589958,
-     "extra": 0,
+     "extra": -10.173410404589958,
      "dmgRounds": [
-      10.173410404589958
+      0
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
@@ -1421,13 +1415,13 @@
     {
      "note": null,
      "placed": true,
-     "say": "QUILLSTONE · CAPACITOR · 2 ENERGY CARDS DRAWN · ITS NEXT SECONDARY 1 LESS",
+     "say": "QUILLSTONE · CAPACITOR · 1 ENERGY CARD DRAWN · ITS NEXT SECONDARY 1 LESS",
      "paid": 3,
-     "dmg": 10.173410404589958,
+     "dmg": 0,
      "base": 10.173410404589958,
-     "extra": 0,
+     "extra": -10.173410404589958,
      "dmgRounds": [
-      10.173410404589958
+      0
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
@@ -1455,7 +1449,7 @@
      "washed": 0,
      "ticks": 0,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
     }
    ]
   },
@@ -1505,7 +1499,7 @@
      "washed": 0,
      "ticks": 0,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
     }
    ]
   },
@@ -1523,11 +1517,11 @@
      "placed": true,
      "say": "QUILLSTONE · MARK",
      "paid": 1,
-     "dmg": 12.71676300582476,
+     "dmg": 0,
      "base": 10.173410404589958,
-     "extra": 2.543352601234801,
+     "extra": -10.173410404589958,
      "dmgRounds": [
-      12.71676300582476
+      0
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
@@ -1561,7 +1555,57 @@
      "washed": 0,
      "ticks": 0.5,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "backlash",
+   "name": "BACKLASH",
+   "el": "ice",
+   "cost": 1,
+   "own": false,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "QUILLSTONE · BACKLASH · ITS BASIC HIT, ORDER 1",
+     "paid": 1,
+     "dmg": 10.173410404589958,
+     "base": 10.173410404589958,
+     "extra": 0,
+     "dmgRounds": [
+      10.173410404589958
+     ],
+     "baseRounds": 10.173410404589958,
+     "second": null,
+     "statuses": [],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 0,
+     "rounds": 1,
+     "secondAction": 0
     }
    ]
   },
@@ -1665,7 +1709,7 @@
      ],
      "linger": 0,
      "washed": 0,
-     "ticks": 1,
+     "ticks": 0.5,
      "rounds": 1,
      "secondAction": 0
     }
@@ -1685,11 +1729,11 @@
      "placed": true,
      "say": "QUILLSTONE · STALK · ITS NEXT BASIC HIT ON IT A QUARTER MORE",
      "paid": 1,
-     "dmg": 12.71676300582476,
+     "dmg": 0,
      "base": 10.173410404589958,
-     "extra": 2.543352601234801,
+     "extra": -10.173410404589958,
      "dmgRounds": [
-      12.71676300582476
+      0
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
@@ -1717,7 +1761,7 @@
      "washed": 0,
      "ticks": 0,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
     }
    ]
   },
@@ -1773,7 +1817,7 @@
      "washed": 0,
      "ticks": 0.5,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
     }
    ]
   },
@@ -1814,16 +1858,16 @@
        3
       ],
       [
-       1,
-       1,
-       2
+       3,
+       4,
+       5
       ]
      ],
      "linger": 0,
      "washed": 0,
      "ticks": 0,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
     }
    ]
   },
@@ -1841,11 +1885,11 @@
      "placed": true,
      "say": "QUILLSTONE · SMOKE STEP · ONLY AN ENEMY BESIDE IT CAN TARGET IT",
      "paid": 1,
-     "dmg": 10.173410404589958,
+     "dmg": 0,
      "base": 10.173410404589958,
-     "extra": 0,
+     "extra": -10.173410404589958,
      "dmgRounds": [
-      10.173410404589958
+      0
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
@@ -1864,9 +1908,9 @@
        3
       ],
       [
-       3,
-       4,
-       5
+       1,
+       2,
+       3
       ]
      ],
      "linger": 0,
@@ -1891,11 +1935,11 @@
      "placed": true,
      "say": "QUILLSTONE · BAIT · IT GOES FOR QUILLSTONE ON ITS NEXT TURN",
      "paid": 1,
-     "dmg": 10.173410404589958,
+     "dmg": 0,
      "base": 10.173410404589958,
-     "extra": 0,
+     "extra": -10.173410404589958,
      "dmgRounds": [
-      10.173410404589958
+      0
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
@@ -1923,7 +1967,7 @@
      "washed": 0,
      "ticks": 0,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
     }
    ]
   },
@@ -1941,11 +1985,11 @@
      "placed": true,
      "say": "QUILLSTONE · VOID PULL",
      "paid": 2,
-     "dmg": 10.173410404589958,
+     "dmg": 0,
      "base": 10.173410404589958,
-     "extra": 0,
+     "extra": -10.173410404589958,
      "dmgRounds": [
-      10.173410404589958
+      0
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
@@ -1967,18 +2011,18 @@
      "moved": [
       0,
       0,
-      1
+      0
      ],
      "dist": [
       [
        1,
-       22,
+       6,
        3
       ],
       [
        1,
-       22,
-       2
+       6,
+       3
       ]
      ],
      "linger": 0,
@@ -2037,9 +2081,9 @@
        3
       ],
       [
+       2,
        1,
-       1,
-       2
+       3
       ]
      ],
      "linger": 0,
@@ -2064,11 +2108,11 @@
      "placed": true,
      "say": "QUILLSTONE · SHIELD WALL · 1 OF YOURS TAKE HALF DAMAGE",
      "paid": 2,
-     "dmg": 10.173410404589958,
+     "dmg": 0,
      "base": 10.173410404589958,
-     "extra": 0,
+     "extra": -10.173410404589958,
      "dmgRounds": [
-      10.173410404589958
+      0
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
@@ -2114,11 +2158,11 @@
      "placed": true,
      "say": "QUILLSTONE · INTERCEPT · IT STEPS IN FOR AN ALLY WITHIN 2 HEXES",
      "paid": 1,
-     "dmg": 10.173410404589958,
+     "dmg": 0,
      "base": 10.173410404589958,
-     "extra": 0,
+     "extra": -10.173410404589958,
      "dmgRounds": [
-      10.173410404589958
+      0
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
@@ -2146,7 +2190,7 @@
      "washed": 0,
      "ticks": 0,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
     }
    ]
   },
@@ -2164,11 +2208,11 @@
      "placed": true,
      "say": "QUILLSTONE · QUAKE · 2 ENEMIES",
      "paid": 2,
-     "dmg": 20.17341040458996,
+     "dmg": 10,
      "base": 10.173410404589958,
-     "extra": 10,
+     "extra": -0.1734104045899585,
      "dmgRounds": [
-      20.17341040458996
+      10
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
@@ -2187,8 +2231,8 @@
       }
      ],
      "moved": [
-      1,
-      1,
+      0,
+      0,
       0
      ],
      "dist": [
@@ -2198,8 +2242,8 @@
        3
       ],
       [
+       1,
        2,
-       3,
        3
       ]
      ],
@@ -2207,7 +2251,7 @@
      "washed": 0,
      "ticks": 1,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
     }
    ]
   },
@@ -2255,7 +2299,7 @@
      ],
      "linger": 0,
      "washed": 0,
-     "ticks": 0,
+     "ticks": 1.5,
      "rounds": 1,
      "secondAction": 0
     }
@@ -2275,11 +2319,11 @@
      "placed": true,
      "say": "QUILLSTONE · BASTION · THE FIRST TWO BLOWS DO NOTHING",
      "paid": 3,
-     "dmg": 10.173410404589958,
+     "dmg": 0,
      "base": 10.173410404589958,
-     "extra": 0,
+     "extra": -10.173410404589958,
      "dmgRounds": [
-      10.173410404589958
+      0
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
@@ -2311,9 +2355,9 @@
      ],
      "linger": 0,
      "washed": 0,
-     "ticks": 0.5,
+     "ticks": 2,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
     }
    ]
   },
@@ -2331,11 +2375,11 @@
      "placed": true,
      "say": "QUILLSTONE · MEND · QUILLSTONE HEALED",
      "paid": 1,
-     "dmg": 10.173410404589958,
+     "dmg": 0,
      "base": 10.173410404589958,
-     "extra": 0,
+     "extra": -10.173410404589958,
      "dmgRounds": [
-      10.173410404589958
+      0
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
@@ -2363,7 +2407,7 @@
      "washed": 0,
      "ticks": 0,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
     }
    ]
   },
@@ -2381,11 +2425,11 @@
      "placed": true,
      "say": "QUILLSTONE · CLEANSE · NOTHING TO TAKE OFF",
      "paid": 1,
-     "dmg": 10.173410404589958,
+     "dmg": 0,
      "base": 10.173410404589958,
-     "extra": 0,
+     "extra": -10.173410404589958,
      "dmgRounds": [
-      10.173410404589958
+      0
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
@@ -2431,11 +2475,11 @@
      "placed": true,
      "say": "QUILLSTONE · RESTORE · YOUR SQUAD HEALED · 3 ENERGY GAINED",
      "paid": 1,
-     "dmg": 10.173410404589958,
+     "dmg": 0,
      "base": 10.173410404589958,
-     "extra": 0,
+     "extra": -10.173410404589958,
      "dmgRounds": [
-      10.173410404589958
+      0
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
@@ -2481,11 +2525,11 @@
      "placed": true,
      "say": "QUILLSTONE · STAND FIRM · QUILLSTONE CANNOT FALL BELOW 1",
      "paid": 2,
-     "dmg": 10.173410404589958,
+     "dmg": 0,
      "base": 10.173410404589958,
-     "extra": 0,
+     "extra": -10.173410404589958,
      "dmgRounds": [
-      10.173410404589958
+      0
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
@@ -2563,7 +2607,757 @@
      "washed": 0,
      "ticks": 0,
      "rounds": 1,
-     "secondAction": 1
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "raw_power",
+   "name": "RAW POWER",
+   "el": null,
+   "cost": 1,
+   "own": false,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "QUILLSTONE · RAW POWER · ITS BASIC HIT, ORDER 1",
+     "paid": 1,
+     "dmg": 15.260115606943145,
+     "base": 10.173410404589958,
+     "extra": 5.086705202353187,
+     "dmgRounds": [
+      15.260115606943145
+     ],
+     "baseRounds": 10.173410404589958,
+     "second": null,
+     "statuses": [],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 0,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "honed_edge",
+   "name": "HONED EDGE",
+   "el": null,
+   "cost": 1,
+   "own": false,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "QUILLSTONE · HONED EDGE · ITS BASIC HIT, ORDER 1",
+     "paid": 1,
+     "dmg": 10.173410404589958,
+     "base": 10.173410404589958,
+     "extra": 0,
+     "dmgRounds": [
+      10.173410404589958
+     ],
+     "baseRounds": 10.173410404589958,
+     "second": null,
+     "statuses": [],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 0.5,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "affinity",
+   "name": "AFFINITY",
+   "el": "electric",
+   "cost": 1,
+   "own": false,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": false,
+     "say": "QUILLSTONE · ON ITS SECONDARY OR ULTIMATE: ITS BASIC HIT TAKES NO ENERGY BONUS",
+     "paid": 0,
+     "dmg": 10.173410404589958,
+     "base": 10.173410404589958,
+     "extra": 0,
+     "dmgRounds": [
+      10.173410404589958
+     ],
+     "baseRounds": 10.173410404589958,
+     "second": null,
+     "statuses": [],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 0,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "amped",
+   "name": "AMPED",
+   "el": "electric",
+   "cost": 1,
+   "own": false,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "QUILLSTONE · AMPED · ITS BASIC HIT, ORDER 1",
+     "paid": 1,
+     "dmg": 12.71676300582476,
+     "base": 10.173410404589958,
+     "extra": 2.543352601234801,
+     "dmgRounds": [
+      12.71676300582476
+     ],
+     "baseRounds": 10.173410404589958,
+     "second": null,
+     "statuses": [],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 0,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "handoff",
+   "name": "HANDOFF",
+   "el": "blossom",
+   "cost": 1,
+   "own": false,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "QUILLSTONE · HANDOFF · ITS BASIC HIT, ORDER 1",
+     "paid": 1,
+     "dmg": 10.173410404589958,
+     "base": 10.173410404589958,
+     "extra": 0,
+     "dmgRounds": [
+      10.173410404589958
+     ],
+     "baseRounds": 10.173410404589958,
+     "second": null,
+     "statuses": [],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 0,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "on_a_roll",
+   "name": "ON A ROLL",
+   "el": "fire",
+   "cost": 1,
+   "own": false,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "QUILLSTONE · ON A ROLL · EACH ENEMY IT KNOCKS OUT: ITS ATTACKS +25%",
+     "paid": 1,
+     "dmg": 0,
+     "base": 10.173410404589958,
+     "extra": -10.173410404589958,
+     "dmgRounds": [
+      0
+     ],
+     "baseRounds": 10.173410404589958,
+     "second": null,
+     "statuses": [],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 0,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "dead_mans_switch",
+   "name": "DEAD MAN'S SWITCH",
+   "el": "flux",
+   "cost": 0,
+   "own": false,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": false,
+     "say": "QUILLSTONE · NEEDS 3 INSTINCT OVER LEVEL 1 · HAS 0",
+     "paid": 0,
+     "dmg": 10.173410404589958,
+     "base": 10.173410404589958,
+     "extra": 0,
+     "dmgRounds": [
+      10.173410404589958
+     ],
+     "baseRounds": 10.173410404589958,
+     "second": null,
+     "statuses": [],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 0,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "refresh",
+   "name": "REFRESH",
+   "el": "electric",
+   "cost": 1,
+   "own": false,
+   "role": "sniper",
+   "who": "THUNDERHEAD",
+   "runs": [
+    {
+     "note": null,
+     "placed": false,
+     "say": "THUNDERHEAD · NO ALLY BESIDE IT IS COOLING DOWN",
+     "paid": 0,
+     "dmg": 20.59111111110542,
+     "base": 20.59111111110542,
+     "extra": 0,
+     "dmgRounds": [
+      20.59111111110542
+     ],
+     "baseRounds": 20.59111111110542,
+     "second": null,
+     "statuses": [],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       1
+      ],
+      [
+       1,
+       2,
+       1
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 0,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "res_ember_forge",
+   "name": "EMBER FORGE",
+   "el": "fire",
+   "cost": 2,
+   "own": false,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "QUILLSTONE · EMBER FORGE ON THE FIELD · EVERY FIRE CREATURE'S ATTACKS +35% (NOT A BRAWLER'S)",
+     "paid": 3,
+     "dmg": 0,
+     "base": 10.173410404589958,
+     "extra": -10.173410404589958,
+     "dmgRounds": [
+      0
+     ],
+     "baseRounds": 10.173410404589958,
+     "second": null,
+     "statuses": [],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 0,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "res_static_field",
+   "name": "STATIC FIELD",
+   "el": "electric",
+   "cost": 2,
+   "own": false,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "QUILLSTONE · STATIC FIELD ON THE FIELD · EVERY SECONDARY COSTS 1 LESS",
+     "paid": 3,
+     "dmg": 0,
+     "base": 10.173410404589958,
+     "extra": -10.173410404589958,
+     "dmgRounds": [
+      0
+     ],
+     "baseRounds": 10.173410404589958,
+     "second": null,
+     "statuses": [],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 0,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "res_frosted_ground",
+   "name": "FROSTED GROUND",
+   "el": "ice",
+   "cost": 2,
+   "own": false,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "QUILLSTONE · FROSTED GROUND ON THE FIELD · PERFECT BLOCK, COUNTER, ELEMENTAL BLOCK COST 1 LESS",
+     "paid": 3,
+     "dmg": 0,
+     "base": 10.173410404589958,
+     "extra": -10.173410404589958,
+     "dmgRounds": [
+      0
+     ],
+     "baseRounds": 10.173410404589958,
+     "second": null,
+     "statuses": [],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 0,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "res_warp_field",
+   "name": "WARP FIELD",
+   "el": "flux",
+   "cost": 2,
+   "own": false,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "QUILLSTONE · WARP FIELD ON THE FIELD · EVERY ACTION CARD COSTS 1 LESS",
+     "paid": 3,
+     "dmg": 0,
+     "base": 10.173410404589958,
+     "extra": -10.173410404589958,
+     "dmgRounds": [
+      0
+     ],
+     "baseRounds": 10.173410404589958,
+     "second": null,
+     "statuses": [],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 0,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "res_miasma",
+   "name": "MIASMA",
+   "el": "toxic",
+   "cost": 2,
+   "own": false,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "QUILLSTONE · MIASMA ON THE FIELD · EVERY TOXIC TACTIC CARD COSTS 1 LESS",
+     "paid": 3,
+     "dmg": 0,
+     "base": 10.173410404589958,
+     "extra": -10.173410404589958,
+     "dmgRounds": [
+      0
+     ],
+     "baseRounds": 10.173410404589958,
+     "second": null,
+     "statuses": [],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 0,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "res_greenhouse",
+   "name": "GREENHOUSE",
+   "el": "blossom",
+   "cost": 2,
+   "own": false,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "QUILLSTONE · GREENHOUSE ON THE FIELD · EVERY HEAL +35%",
+     "paid": 3,
+     "dmg": 0,
+     "base": 10.173410404589958,
+     "extra": -10.173410404589958,
+     "dmgRounds": [
+      0
+     ],
+     "baseRounds": 10.173410404589958,
+     "second": null,
+     "statuses": [],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 0,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "res_riptide_current",
+   "name": "RIPTIDE CURRENT",
+   "el": "water",
+   "cost": 2,
+   "own": false,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "QUILLSTONE · RIPTIDE CURRENT ON THE FIELD · EVERY CARD THAT PUSHES OR PULLS COSTS 1 LESS",
+     "paid": 3,
+     "dmg": 0,
+     "base": 10.173410404589958,
+     "extra": -10.173410404589958,
+     "dmgRounds": [
+      0
+     ],
+     "baseRounds": 10.173410404589958,
+     "second": null,
+     "statuses": [],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 0,
+     "rounds": 1,
+     "secondAction": 0
     }
    ]
   }
