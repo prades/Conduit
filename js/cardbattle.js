@@ -1035,9 +1035,10 @@ function _cbStateDraw(V) {
         const p = at(u, 0), q = at(u, 1), c = at(u, 0.5); if (!Number.isFinite(p[0]) || !Number.isFinite(c[1])) continue; const H = Math.max(58 * k, Math.min(170 * k, Math.hypot(q[0] - p[0], q[1] - p[1]) * 1.5));
         if (m.kind === "link") {   // COVER's link (2026-12-19): a dashed line of light at half their height from the one covering to the ally beside it, a diamond at each end; brighter and whole as the blow crosses it
             const d = m.to ? at(m.to, 0.5) : null; if (!d || !Number.isFinite(d[0]) || !Number.isFinite(d[1])) continue;
-            ctx.globalAlpha = m.hit ? 1 : 0.6 + 0.25 * Math.sin(t * 0.18); ctx.strokeStyle = m.hit ? "#ffffff" : m.col; ctx.lineWidth = (m.hit ? 5 : 3) * k; ctx.lineCap = "round"; if (ctx.setLineDash) { ctx.setLineDash(m.hit ? [] : [10 * k, 7 * k]); ctx.lineDashOffset = -t * 0.6 * k; }
+            ctx.lineCap = "round"; ctx.globalAlpha = 0.85; ctx.strokeStyle = "rgba(5,8,18,0.9)"; ctx.lineWidth = (m.hit ? 10 : 8) * k; ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.stroke();   /* (a dark bed under it, so it reads over a pale floor and a dark body alike) */
+            ctx.globalAlpha = m.hit ? 1 : 0.8 + 0.2 * Math.sin(t * 0.18); ctx.strokeStyle = m.hit ? "#ffffff" : m.col; ctx.lineWidth = (m.hit ? 6 : 4) * k; if (ctx.setLineDash) { ctx.setLineDash(m.hit ? [] : [10 * k, 8 * k]); ctx.lineDashOffset = -t * 0.6 * k; }
             ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.stroke(); if (ctx.setLineDash) ctx.setLineDash([]);
-            ctx.fillStyle = m.col; ctx.globalAlpha = 0.95; for (const e of [c, d]) { const s = 6 * k; ctx.beginPath(); ctx.moveTo(e[0], e[1] - s); ctx.lineTo(e[0] + s, e[1]); ctx.lineTo(e[0], e[1] + s); ctx.lineTo(e[0] - s, e[1]); ctx.closePath(); ctx.fill(); }
+            ctx.globalAlpha = 1; for (const e of [c, d]) { for (const [s, col] of [[11 * k, "rgba(5,8,18,0.9)"], [8 * k, m.hit ? "#ffffff" : m.col]]) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(e[0], e[1] - s); ctx.lineTo(e[0] + s, e[1]); ctx.lineTo(e[0], e[1] + s); ctx.lineTo(e[0] - s, e[1]); ctx.closePath(); ctx.fill(); } }
             continue; }
         if (V && m.kind === "shield") continue;   // (the 3D view stands a real shield in front of it: view3d/fields.js battleMarksMake; this flat one is the 2D game's)
         if (m.kind === "aura" && V) {   // (the 3D view's own rings: here only the pips for the turns left)
@@ -2993,6 +2994,7 @@ function _cbBandAlly(ev) {   // one of yours under the finger over the pop-up: i
 }
 // THE DECK, STEP 4 (build 2026-11-17fv; docs/INSTINCT-BATTLES.md §2.1, §2.5a, §2.6, §9 step 4; the owner, 2026-12-04: "Step 4"; js/decks.js holds the run's decks). With CARD_BATTLE.deck (the same switch):
 //   THE DECK      the battle is dealt from the deck in use (js/decks.js deckActive): its energy cards are the energy pool (step 3's stand-in pool retired), its tactic cards a pool of their own.
+//   (SUPERSEDED 2026-12-19, ONE DECK, A HAND OF SIX, THE DRAW BY INSTINCT, below at DECK_RULE: one shuffled pile, one hand of six, the draw the Instinct level; what follows is how it was.)
 //   THE HAND      the squad's: the energy cards (step 3) and the TACTIC CARDS drawn one a round (one more for each TACTIC upgrade of Instinct), so the opening hand is one of each (§2.4 rule 16).
 //                 The tactic cards are the twelve chance cards (and BLOCK till 2026-12-11, now each follower's own), as cards of the deck, with a cost each (js/decks.js TACTIC_COSTS, §2.6; a cost of 3 asks one card of the card's own element);
 //                 a class's card is free on a follower of that class and one energy more than listed on any other (the owner, 2026-12-06: docs/TACTIC-VETTING.md; it was: its class's only), given the energy from the hand (§2.6). A follower's own cards are its Basic, Secondary, Ultimate and MOVE; BLOCK only from
@@ -3024,7 +3026,7 @@ function cardBattleDeckOn() { return CARD_BATTLE.deck === true && cardBattleEner
 function cardBattleDeckState() { const T = _cb.tc || _cbTcFresh(), on = cardBattleDeckOn(); return { on, name: T.name, hand: on ? T.hand.slice() : [], pool: T.pool.length, used: T.used.length, draw: on ? cardBattleDrawN() : DECK_HAND.draw + T.draw, left: _cbPileLeft(_cb), handN: _cb.en ? _cbPileHandN(_cb) : 0, max: DECK_RULE.max, energyPool: _cb.en ? _cb.en.pool.length : 0, energyUsed: _cb.en ? _cb.en.used.length : 0 }; }
 function _cbTcDraw(n) { return _cbPileDraw(_cb, n, "tactic", true); }   // (ONE DECK: the deck's next cards that are not energy, the hand of six its most)
 // ONE DECK, A HAND OF SIX, THE DRAW BY INSTINCT (the owner, 2026-12-19, docs/TACTIC-VETTING.md "The draw rule": "One shuffled deck"; "Open with 6, limit 6"; "Guarantee at least 2 energy"; "Total of 6";
-// a draw over it "Not drawn"; "you draw cards based on your instinct level each turn"; the robots "Yes, same rule"; docs/INSTINCT-BATTLES.md §9.40).
+// a draw over it "Not drawn"; "you draw cards based on your instinct level each turn"; the robots "Yes, same rule"; docs/INSTINCT-BATTLES.md §9.36).
 //   ONE PILE     the deck's energy cards and its other cards are shuffled TOGETHER, once. Inside, each kind is still its own list (E.pool, T.pool: the hand's two lists, the used cards' two lists
 //                and everything that reads them stay as they were) and `pile` is the one order: a mark for each card left, "e" or "t", the last the top; a draw takes the top mark and that
 //                kind's top card. A holder H is { en, tc, pile }: yours is _cb itself, a Circuit robot's its own (js/circuitcards.js). A list set from outside (a test): the marks are remade.
@@ -3261,7 +3263,7 @@ function cardBattleCharged(f) {
     if (f._cbMods && f._cbMods.length) out.push({ tag: "+" + f._cbMods.map(m => m.C.name).join(" +"), line: null });
     return out;
 }
-// THE SEVEN REWORKS' HELPERS (the owner, 2026-12-19, docs/TACTIC-VETTING.md; docs/INSTINCT-BATTLES.md §9.41)
+// THE SEVEN REWORKS' HELPERS (the owner, 2026-12-19, docs/TACTIC-VETTING.md; docs/INSTINCT-BATTLES.md §9.37)
 // TWO ROSTER TILES (QUICK STEP, ADRENALINE, DOUBLE TIME): the round such a card is placed on it, a follower has two tiles on the roster, 1ST and 2ND, an order on each
 function cardBattleTiles(f) { return f && _cb.phase === "on" && _cb.round > 0 && f._cbTwo === _cb.round && _cbAlive(f) ? 2 : 1; }
 function cardBattleTileN(f) { return !f || !_cb.acted.has(f) ? 0 : cardBattleTiles(f) > 1 && _cbSecondOk(f) ? 1 : cardBattleTiles(f); }   // (how many of its tiles have their order: 0, 1 or 2)

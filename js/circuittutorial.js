@@ -199,8 +199,8 @@ function _ctFeedLine() {
 // THE STARTER DECK'S PICK (beat "deck"): the Crystal's box with the three, each its name, its line and its four cards (js/decks.js); the one tapped is given, its deck built and put in use
 function _ctDeckLine() {
     if (typeof dialogueSay !== "function" || typeof starterIds !== "function") return;
-    dialogueSay("crystal", CIRCUIT_TUTORIAL.deck.ask, { key: "ctut:deck", group: "ctut:deck", hold: true,
-        choices: starterIds().map(id => { const S = starterDef(id); return { label: S.name, sub: "\u25c6 " + S.line.toUpperCase().replace(/\.$/, "") + " \u00b7 " + starterCardNames(id).join(" \u00b7 "), col: S.col, fn: () => circuitTutorialDeck(id) }; }) });
+    dialogueSay("crystal", CIRCUIT_TUTORIAL.deck.ask, { key: "ctut:deck", group: "ctut:deck", hold: true, perRow: 1,   /* (one deck a row: its line and its four cards read whole) */
+        choices: starterIds().map(id => { const S = starterDef(id); return { label: S.name + " \u00b7 " + S.line.toUpperCase().replace(/\.$/, ""), sub: "\u25c6 " + starterCardNames(id).join(" \u00b7 "), col: S.col, fn: () => circuitTutorialDeck(id) }; }) });
 }
 function circuitTutorialDeck(id) {
     if (_ct.beat !== "deck" || typeof starterGive !== "function" || !starterDef(id)) return false;

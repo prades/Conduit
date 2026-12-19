@@ -26349,12 +26349,19 @@ function _cbStateDraw(V) {
             const d = m.to ? at(m.to, 0.5) : null;
             if (!d || !Number.isFinite(d[0]) || !Number.isFinite(d[1]))
                 continue;
-            ctx.globalAlpha = m.hit ? 1 : 0.6 + 0.25 * Math.sin(t * 0.18);
-            ctx.strokeStyle = m.hit ? "#ffffff" : m.col;
-            ctx.lineWidth = (m.hit ? 5 : 3) * k;
             ctx.lineCap = "round";
+            ctx.globalAlpha = 0.85;
+            ctx.strokeStyle = "rgba(5,8,18,0.9)";
+            ctx.lineWidth = (m.hit ? 10 : 8) * k;
+            ctx.beginPath();
+            ctx.moveTo(c[0], c[1]);
+            ctx.lineTo(d[0], d[1]);
+            ctx.stroke();
+            ctx.globalAlpha = m.hit ? 1 : 0.8 + 0.2 * Math.sin(t * 0.18);
+            ctx.strokeStyle = m.hit ? "#ffffff" : m.col;
+            ctx.lineWidth = (m.hit ? 6 : 4) * k;
             if (ctx.setLineDash) {
-                ctx.setLineDash(m.hit ? [] : [10 * k, 7 * k]);
+                ctx.setLineDash(m.hit ? [] : [10 * k, 8 * k]);
                 ctx.lineDashOffset = -t * 0.6 * k;
             }
             ctx.beginPath();
@@ -26363,17 +26370,18 @@ function _cbStateDraw(V) {
             ctx.stroke();
             if (ctx.setLineDash)
                 ctx.setLineDash([]);
-            ctx.fillStyle = m.col;
-            ctx.globalAlpha = 0.95;
+            ctx.globalAlpha = 1;
             for (const e of [c, d]) {
-                const s = 6 * k;
-                ctx.beginPath();
-                ctx.moveTo(e[0], e[1] - s);
-                ctx.lineTo(e[0] + s, e[1]);
-                ctx.lineTo(e[0], e[1] + s);
-                ctx.lineTo(e[0] - s, e[1]);
-                ctx.closePath();
-                ctx.fill();
+                for (const [s, col] of [[11 * k, "rgba(5,8,18,0.9)"], [8 * k, m.hit ? "#ffffff" : m.col]]) {
+                    ctx.fillStyle = col;
+                    ctx.beginPath();
+                    ctx.moveTo(e[0], e[1] - s);
+                    ctx.lineTo(e[0] + s, e[1]);
+                    ctx.lineTo(e[0], e[1] + s);
+                    ctx.lineTo(e[0] - s, e[1]);
+                    ctx.closePath();
+                    ctx.fill();
+                }
             }
             continue;
         }
@@ -37386,8 +37394,8 @@ function _cfChipCol(ch, f) {
 }
 const CF_PLATE = { segs: 12, mid: 0.6, low: 0.3, thumb: 96, youRow: 0, youFit: 0.86 };
 const _cfThumbs = new Map();
-function _cfThumb(f, you, col) {
-    const key = you ? "you|" + col : (f.uid || f.id || "") + "|" + (f.evolved || "") + "|" + (f.element || "");
+function _cfThumb(f, you, col, tile) {
+    const key = (you ? "you|" + col : (f.uid || f.id || "") + "|" + (f.evolved || "") + "|" + (f.element || "")) + (tile ? "|" + tile : "");
     let cv = _cfThumbs.get(key);
     if (!cv) {
         cv = document.createElement("canvas");
@@ -37482,7 +37490,7 @@ function _cfPlate(c, ch, f) {
     c.innerHTML = h;
     const pic = c.querySelector(".cf-pic");
     if (pic)
-        pic.appendChild(_cfThumb(f || {}, you, col));
+        pic.appendChild(_cfThumb(f || {}, you, col, ch.getAttribute("data-n") === "2" ? 2 : 0));
     const ri = role ? c.querySelector(".cf-role") : null;
     if (ri)
         ri.appendChild(_cfRoleIcon(role));
@@ -40336,7 +40344,7 @@ function dialogueSay(who, text, opts) {
             return q;
     }
     const sp = dialogueSpeaker(who);
-    const L = { who, id: sp.id, name: sp.name, sub: sp.sub || null, col: opts.col || sp.col, pages, flow: null, page: 0, shown: 0, t: 0, key, group: opts.group || null, hold: !!opts.hold, choices: opts.choices && opts.choices.length ? opts.choices : null, onTap: typeof opts.onTap === "function" ? opts.onTap : null, at: _dlgFrame() };
+    const L = { who, id: sp.id, name: sp.name, sub: sp.sub || null, col: opts.col || sp.col, pages, flow: null, page: 0, shown: 0, t: 0, key, group: opts.group || null, hold: !!opts.hold, perRow: opts.perRow > 0 ? opts.perRow : 0, choices: opts.choices && opts.choices.length ? opts.choices : null, onTap: typeof opts.onTap === "function" ? opts.onTap : null, at: _dlgFrame() };
     if (opts.now) {
         const was = _dlgCur;
         _dlgCur = L;
@@ -40621,7 +40629,7 @@ function dialogueDraw() {
     if (!L || dialoguePaused() || typeof ctx === "undefined" || typeof uiSlab !== "function")
         return;
     const P = dialoguePlace(), f = _dlgFrame(), pad = DIALOGUE.pad, ps = DIALOGUE.port, w = P.w, flow = _dlgFlow(L, _dlgChars(w)), pg = flow.pages[L.page], len = _dlgPageLen(L), typed = L.shown >= len, last = L.page + 1 >= flow.pages.length;
-    const choices = L.choices && last && typed ? L.choices : null, rows = choices ? Math.ceil(choices.length / DIALOGUE.perRow) : 0;
+    const per = L.perRow || DIALOGUE.perRow, choices = L.choices && last && typed ? L.choices : null, rows = choices ? Math.ceil(choices.length / per) : 0;
     const h = DIALOGUE.h + (choices ? rows * (DIALOGUE.choiceH + 10) : 0), x = P.x, y = P.top !== null && P.top !== undefined ? P.top : P.bottom - h;
     _dlgBox.x = x;
     _dlgBox.y = y;
@@ -40706,9 +40714,9 @@ function dialogueDraw() {
         ctx.fill();
     }
     if (choices && typeof uiButton === "function") {
-        const k = Math.min(choices.length, DIALOGUE.perRow), bw = Math.floor((tw - 10 * (k - 1)) / k), by0 = y + h - pad - rows * DIALOGUE.choiceH - (rows - 1) * 10;
+        const k = Math.min(choices.length, per), bw = Math.floor((tw - 10 * (k - 1)) / k), by0 = y + h - pad - rows * DIALOGUE.choiceH - (rows - 1) * 10;
         choices.forEach((c, i) => {
-            const row = Math.floor(i / DIALOGUE.perRow), col = i % DIALOGUE.perRow;
+            const row = Math.floor(i / per), col = i % per;
             const r = { x: tx + col * (bw + 10), y: by0 + row * (DIALOGUE.choiceH + 10), w: bw, h: DIALOGUE.choiceH, label: c.label, fn: c.fn, yes: c.yes, sub: c.sub || null, card: c.card || null };
             if (c.sub && typeof uiCaptionFit === "function") {
                 uiButton(r, c.label, c.col || L.col, false, 15, " ");
@@ -51711,8 +51719,8 @@ function _ctFeedLine() {
 function _ctDeckLine() {
     if (typeof dialogueSay !== "function" || typeof starterIds !== "function")
         return;
-    dialogueSay("crystal", CIRCUIT_TUTORIAL.deck.ask, { key: "ctut:deck", group: "ctut:deck", hold: true,
-        choices: starterIds().map(id => { const S = starterDef(id); return { label: S.name, sub: "\u25c6 " + S.line.toUpperCase().replace(/\.$/, "") + " \u00b7 " + starterCardNames(id).join(" \u00b7 "), col: S.col, fn: () => circuitTutorialDeck(id) }; }) });
+    dialogueSay("crystal", CIRCUIT_TUTORIAL.deck.ask, { key: "ctut:deck", group: "ctut:deck", hold: true, perRow: 1,
+        choices: starterIds().map(id => { const S = starterDef(id); return { label: S.name + " \u00b7 " + S.line.toUpperCase().replace(/\.$/, ""), sub: "\u25c6 " + starterCardNames(id).join(" \u00b7 "), col: S.col, fn: () => circuitTutorialDeck(id) }; }) });
 }
 function circuitTutorialDeck(id) {
     if (_ct.beat !== "deck" || typeof starterGive !== "function" || !starterDef(id))

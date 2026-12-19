@@ -6,7 +6,8 @@
 // Create Robot cards battles with all instincts and class cards just no class users now."
 // So a robot's side, in a card battle with THE DECK on (js/cardbattle.js), has what yours has:
 //   ITS DECK      energy cards and tactic cards (CIRCUIT_DECKS, by robot), shuffled as the battle begins; class cards among them (free for a form of their class, +1 for another: tacticCostFor)
-//   ITS HAND      one energy and one tactic card drawn as each round begins (one more of a kind for each Instinct level taken on it), discarded as the round ends; energy left in it attached
+//   ITS HAND      (SUPERSEDED 2026-12-19, ONE DECK, below CIRCUIT_PLAY: one shuffled pile, an opening hand of six, its draw its own Instinct level from 1, its tactic cards kept.) It was:
+//                 one energy and one tactic card drawn as each round begins (one more of a kind for each Instinct level taken on it), discarded as the round ends; energy left in it attached
 //                 to its form holding the least, as yours is; energy of another element than its form's lapses (§2.10); an empty deck is shuffled back once its hand holds no tactic card (SHUFFLE)
 //   ITS INSTINCT  its own meter, earned as yours is (a walk that brings a form nearer, a harmful status on one of yours, a block that holds, two cards of one element in a round), a level every
 //                 3 ticks up to 5; each level taken at once, by its style (one more energy or one more tactic card a round)

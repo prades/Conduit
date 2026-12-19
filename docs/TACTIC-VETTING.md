@@ -68,7 +68,7 @@
 - **The robots:** they play no tactic card yet; `FACILITY-CIRCUIT.md` §4 says these rules apply to them when they do.
 - **Not done here:** the CHANGELOG, the stamp, a play on an iPad.
 
-## The starter deck vetted (2026-12-19; main at build `2026-11-17li`; decided in part, nothing built)
+## The starter deck vetted (2026-12-19; main at build `2026-11-17li`; decided; **Implemented** with the two sections below, not stamped: `INSTINCT-BATTLES.md` §9.36 to §9.38)
 
 The owner: "let's go over the starter deck. Interview me about each of the cards, and let's figure out why I don't enjoy playing them." Asked by question boxes, one card at a time. The deck is `TACTIC_START` (`js/decks.js`): one copy of each of twelve cards.
 
@@ -93,7 +93,7 @@ The owner: "let's go over the starter deck. Interview me about each of the cards
 - **The hand** (the owner, in the same interview; it replaces the Instinct rewrite of the hand left open on 2026-12-12): "the energies should be equal to your instinct level starting I mean, plus one"; asked which reading: "How about you start with two energy and two cards otherwise other cards and then you can [...] draw a card based on your instinct level". So: **the opening hand is 2 energy cards and 2 other cards; after it, what you draw goes by your Instinct level.** How many a round at each level, and whether energy and other cards are still drawn apart, are **open**. "I wouldn't make it to where you don't have to choose anymore" (the transcript's words; its sense not confirmed).
 - **Open, the fix for each card that is not "keep":** QUICK STEP (showing the second order), TAG TEAM, ELEMENTAL SURGE, FOCUS against OVERCHARGE, COVER (showing who is covered), RALLY.
 
-### The three starter decks (the owner, 2026-12-19, by question boxes; **Designed, nothing built**)
+### The three starter decks (the owner, 2026-12-19, by question boxes; **Implemented**, not stamped: `INSTINCT-BATTLES.md` §9.38)
 
 - **What sets them apart:** "A way of playing": **RUSH, GUARD, CONTROL** ("Rush / Guard / Control"). The decks' names on screen are **open**.
 - **When it is picked:** "After the tutorial's eggs". **Size:** "4 cards × 3 copies" (twelve tactic cards, four different). **The two not picked:** "Buy them whole" (each a set at the Card Shop; the price **open**).
@@ -110,7 +110,7 @@ The owner: "let's go over the starter deck. Interview me about each of the cards
 - **FOCUS, OVERCHARGE, ELEMENTAL SURGE, COVER, RALLY** (in no starter): "Rework". Each one's rework is **open** (an interview to come).
 - **Open:** each deck's energy cards (which elements, how many: a RESONANCE card needs one energy of its own element, ice, water or flux, and BRACE, BACKLASH, UNDERTOW, SWAP, VOID PULL and QUAKE cost 0 to 2 energy of any kind); what a player who already has today's starter deck gets; the robots' side of the reworked QUICK STEP and TAG TEAM (`FACILITY-CIRCUIT.md` §4, stage RI, when built).
 
-### The draw rule, the five reworks and the decks' energy (the owner, 2026-12-19, by question boxes; **Designed, nothing built**)
+### The draw rule, the five reworks and the decks' energy (the owner, 2026-12-19, by question boxes; **Implemented**, not stamped: `INSTINCT-BATTLES.md` §9.36, §9.37)
 
 - **One shuffled deck** ("Let's just have the players start with seven cards or six cards and they're not assorted between energies and tactic cards. It's just whatever the deck decides to give you and you draw cards based on your instinct level each turn."; "One shuffled deck"): energy cards and the other cards are one pile.
 - **The opening hand:** "Open with 6, limit 6". It always holds at least 2 energy cards and at least 2 other cards ("Guarantee at least 2 energy"); the rest is chance.
@@ -130,3 +130,10 @@ The owner: "let's go over the starter deck. Interview me about each of the cards
 - **Each starter deck's energy:** "12 energy (about half)" (25 cards: 12 energy, 12 tactic, 1 RESONANCE); "Mostly neutral + the deck's own" (the agent's split, provisional: 9 neutral and 3 of its RESONANCE card's element: flux for RUSH, ice for GUARD, water for CONTROL).
 - **A save that has today's starter deck:** "Nothing changes for them" (the starters are the Card Shop's to buy).
 - **Open:** the decks' names on screen; a whole starter's price at the Card Shop; the Instinct upgrades that changed the hand or the draw before (what becomes of each); whether a deck may still be built with any split of energy and other cards; the robots' side of each rework (`FACILITY-CIRCUIT.md` §4, stage RI, when built).
+
+### As built (2026-12-19; the owner: "Build it"; branch `claude/start-game-project-HSh7Z`, worktree branch `starters`, over `2026-11-17li`, not stamped)
+- **The draw rule:** one shuffled pile, an opening hand of 6 with 2 energy and 2 other cards sure, 6 the hand's most, the round's draw the Instinct level, Instinct starting at 1; the robots the same. `INSTINCT-BATTLES.md` §9.36, with the table of every effect that changed the hand or the draw and what it does now.
+- **The agent's readings, each provisional** (`OPEN-QUESTIONS.md`, "The draw rule, the reworks and the starters"): the cards that are not energy stay in the hand between rounds (it was "Discarded"); the level numbers one higher for the same ticks; an Instinct upgrade names the kind of its level's card; the nearest meaning of each older draw effect.
+- **The seven reworks:** as the tables above say, both sides where a robot holds the card. `INSTINCT-BATTLES.md` §9.37.
+- **The three starter decks:** RUSH, GUARD, CONTROL, 25 cards each, picked at the tutorial's last beat, the others ◆300 each at the Card Shop (provisional); the old starter kept by a game that has it. `INSTINCT-BATTLES.md` §9.38.
+- **Still open:** the decks' names on screen; the price; the energy's split; whether a deck may be built with any split of energy and other cards (it may, today); a starter's RESONANCE card needs 2 energy of its element on a Mage (3 with 1 of any on another class), of the 3 its deck holds.

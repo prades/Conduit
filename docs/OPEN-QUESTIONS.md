@@ -124,6 +124,24 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## The draw rule, the reworks and the starters (2026-12-19, branch `claude/start-game-project-HSh7Z`, worktree branch `starters`, over `2026-11-17li`, not stamped; `INSTINCT-BATTLES.md` §9.36 to §9.38, `TACTIC-VETTING.md`)
+Built at the owner's "Build it". What is the agent's, to confirm or change, the first the one that matters most:
+1. **Do the cards that are not energy stay in the hand between rounds?** Built: yes (`DECK_RULE.keep`), read from "Open with 6, limit 6" and a draw over it "Not drawn". It supersedes "Discarded" (2026-12-04). If they should still be discarded each round, it is one line; then the opening six are play-or-lose and each later round holds only its draw.
+2. **A hand that cannot be emptied stops the draw.** With cards kept and a draw that is "not drawn" at six, six cards nobody can pay for hold the hand shut (energy cards always leave it, so it takes six tactic cards). No way to discard one is built (but the Technomancer's SALVAGE). A discard? A larger hand? Leave it?
+3. **Instinct's levels after "level one is the starting level":** built as every level one number higher for the same ticks, the top still 5 (so twelve ticks, not fifteen), the cube's options and DEAD MAN'S SWITCH moved with it. Or should the top be 6, or the ticks change?
+4. **What an Instinct upgrade (ENERGY or TACTIC) is now.** Built: it names the kind of that level's card each round (the next energy card, or the next that is not), the first card always the deck's top. Or should the choice go, every card off the top?
+5. **Each older draw effect's nearest meaning** (the table in `INSTINCT-BATTLES.md` §9.36): EVOLVE and UPLINK and SLEIGHT one more card a round over the level; HOT STREAK, SAMPLE and the WHEEL's prize the deck's top cards; CAPACITOR the next two energy cards; LUCKY DRAW a third sure card that is not energy in the opening hand; STACKED DECK the deck's top card named; FINISHER the next card that is not energy. BACKUP's and SECOND WIND's card comes even to a hand of six.
+6. **The SHUFFLE card** still comes when you hold no other tactic card and something is used. With one card a round at level 1 that is often. Keep, or only when the deck is empty?
+7. **The starter decks' names on screen** (RUSH, GUARD, CONTROL as the owner said them), **their one line each** ("Hit first, hit twice." / "Block, then punish." / "Move them where you want.") and **the Crystal's two lines** at the pick.
+8. **A whole starter's price:** ◆300 (three packs').
+9. **The starters' energy:** 9 NEUTRAL and 3 of the RESONANCE card's element. A RESONANCE card asks 2 of its element (3 cards on any class but a Mage), of the deck's 3. Enough?
+10. **Where no pick comes** (a game begun without the tutorial): RUSH is given.
+11. **Until the pick** the deck is the ten NEUTRAL energy cards, and battle 1's hands are dealt by its lessons (none, none, one energy card, then the six).
+12. **ELEMENTAL SURGE on a form with no status of its own** (most Technicians, a follower not evolved): it does nothing. Refuse the card there instead? And it no longer turns the attack elemental.
+13. **TAG TEAM's mark** is orange (`#ff9f1c`), FOCUS's aura borrowed; **COVER's link** a dashed blue line; **the two tiles' words** (`1ST · WAITING`, `2ND · BASIC ATTACK`); **OVERCHARGED · NO ORDER**. All the agent's.
+14. **OVERCHARGE's rest and a second order:** a resting follower gets none that round, QUICK STEP or not.
+15. **The robots' decks** are unchanged (10 energy, 4 to 10 tactic cards): under one pile a small deck is mostly energy. Rebuild them?
+
 ## The robots' rewards and every robot's stages (2026-12-18, over `2026-11-17lb`, not stamped; `FACILITY-CIRCUIT.md` §2.13)
 
 The owner: "So, no, I don't think the carriers should give followers or eggs. They can give maybe an energy card of their type [...] Yeah, they should definitely have stages. And maybe higher rewards you can get, cards of that type." Built from his answers. The decks are not to be vetted now ("I'd like to just play them first").
