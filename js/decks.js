@@ -41,6 +41,10 @@ function tacticType(id) { const d = tacticDef(id); if (!d || id === "shuffle") r
 function tacticTeam(id) { const d = tacticDef(id); return !!d && !!d.team; }   // (a TEAM card: the cube's, paid by any energy in the hand, docs/TEAM-CARDS.md)
 function tacticDef(id) { if (id === "block") return TACTIC_BLOCK; if (id === "shuffle") return TACTIC_SHUFFLE; return typeof CARD_CHANCE !== "undefined" && CARD_CHANCE[id] ? CARD_CHANCE[id] : null; }
 function tacticIs(id) { return typeof CARD_CHANCE !== "undefined" && !!CARD_CHANCE[id]; }   // (a card a run can own: a chance card; never SHUFFLE, nor BLOCK since 2026-12-11)
+// THE CASINO'S BANNED CARDS (the owner, 2026-12-19, docs/FACILITY-CIRCUIT.md §0; js/cardbattle.js CARD_CHANCE `banned`): bought at JACKPOT's counter (js/casino.js), never in a pack or the card
+// shop, and "Deck refused" upstairs: a deck holding one is played only in The Underground (js/circuit.js circuitChallenge). The card market's own bans (docs/CARD-MARKET.md §2b) are not built: none yet
+function tacticBanned(id) { const d = tacticDef(id); return !!d && !!d.banned; }
+function deckBanned(d) { if (!d || !d.cards) return []; const out = []; for (const key in d.cards) if ((d.cards[key] | 0) > 0 && deckKeyKind(key) === "tactic" && tacticBanned(key.slice(7))) out.push(key.slice(7)); return out; }
 function tacticOwned(id) { return tacticIs(id) ? Math.max(0, tacticStock[id] | 0) : 0; }
 function tacticAdd(id, n) { if (!tacticIs(id)) return false; tacticStock[id] = Math.max(0, tacticOwned(id) + (n | 0)); return true; }
 function tacticCost(id) { if (id in TACTIC_COSTS) return TACTIC_COSTS[id]; const d = tacticDef(id); return d && d.cost > 0 ? d.cost : 0; }   // (the table's, else the card's own: step 5)
@@ -74,9 +78,9 @@ const TACTIC_RARITY_BARS = ["unrefined", "refined", "precision", "prototype", "l
 function tacticFaceModel(id) {
     const d = tacticDef(id); if (!d || id === "shuffle") return null; const el = tacticElement(id), own = tacticNeedsOwn(id), c = tacticCost(id), cls = tacticClassCard(id);
     const lab = x => typeof energyLabel === "function" ? energyLabel(x) : String(x).toUpperCase(), role = d.role ? tacticRoleLabel(id) : "";
-    const who = d.team ? "Played by you" : cls ? role + " class card" : d.role ? role + "s only" : d.elOnly ? lab(d.elOnly) + " followers only" : "Any follower";   // (a TEAM card: the cube's)
+    const who = d.banned ? "Underground only" : d.team ? "Played by you" : cls ? role + " class card" : d.role ? role + "s only" : d.elOnly ? lab(d.elOnly) + " followers only" : "Any follower";   // (a TEAM card: the cube's)
     const footL = d.foot ? d.foot : d.team ? "Any energy <b>in your hand</b>" : cls ? "Other classes pay <b>" + (c + 1) + " energy</b>" : own ? "1 of the " + c + " must be <b>" + lab(own) + "</b>" : "";
-    return { type: tacticType(id), cost: cls ? 0 : c, own: own || null, kind: "TACTIC" + (el ? " \u00b7 " + lab(el) : ""), el, rarity: TACTIC_RARITY_BARS.indexOf(tacticRarity(id)) + 1, name: d.name, who,
+    return { type: tacticType(id), cost: cls ? 0 : c, own: own || null, kind: "TACTIC" + (el ? " \u00b7 " + lab(el) : "") + (d.banned ? " \u00b7 BANNED" : ""), el, rarity: TACTIC_RARITY_BARS.indexOf(tacticRarity(id)) + 1, name: d.name, who,
         role: d.role || null, target: d.tgt || "", shape: d.shape || "one", fx: d.face || d.fx || "", footL, footR: "", sym: id };
 }
 function tacticRoleLabel(id) { const d = tacticDef(id); return d && d.role ? (typeof roleLabel === "function" ? roleLabel(d.role) : String(d.role).toUpperCase()) : "ANY"; }
@@ -166,7 +170,7 @@ function deckFits(d, key) { return !d || !deckCount(d) || (deckCanPay(d, key) &&
 // THE FIRST DECK (the owner, §6.4.49: "a first deck made for you"): every tactic card owned, then energy from the stock up to half the deck, the elements most held first, a card of each in turn
 function deckAuto(name) {
     const i = deckNew(name || "DECK 1"); if (i < 0) return -1; const d = decks[i];
-    for (const id of tacticIds()) for (let n = 0; n < tacticOwned(id) && deckCount(d) < DECKS.size; n++) deckAdd(i, deckKeyTactic(id));
+    for (const id of tacticIds()) if (!tacticBanned(id)) for (let n = 0; n < tacticOwned(id) && deckCount(d) < DECKS.size; n++) deckAdd(i, deckKeyTactic(id));   // (a banned card is never put in for you)
     const els = typeof energyHeld === "function" ? energyHeld().slice().sort((a, b) => energyCount(b) - energyCount(a)) : [], half = Math.floor(DECKS.size / 2);
     for (let round = 0, more = true; more && deckCount(d, "energy") < half && deckCount(d) < DECKS.size; round++) { more = false; for (const el of els) if (deckHas(d, deckKeyEnergy(el)) < energyCount(el) && deckCount(d, "energy") < half && deckCount(d) < DECKS.size) { deckAdd(i, deckKeyEnergy(el)); more = true; } }
     return i;

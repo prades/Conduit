@@ -272,9 +272,16 @@ function _ciFightSpot(r) {   // the way to its fight spot (its old place in the 
     if (!r.fight) return null; const way = typeof facilityPath === "function" ? facilityPath(r.x, r.y, r.fight[0], r.fight[1]) : [[r.fight[0], r.fight[1]]];
     return way && way.length ? way : null;
 }
+// THE CASINO'S BANNED CARDS (the owner, 2026-12-19: "Every Underground fight", "Deck refused"): the deck in use holds a banned card and you are not in The Underground (its rooms are `sd_`)
+function circuitDeckBanned() {
+    const d = typeof deckActive === "function" && typeof deckBanned === "function" ? deckActive() : null; if (!d || !deckBanned(d).length) return false;
+    const R = typeof facilityRoomAt === "function" && typeof _fp !== "undefined" && _fp && typeof player !== "undefined" ? facilityRoomAt(player.x, player.y, _fp.F) : null;
+    return !(R && typeof R.id === "string" && R.id.slice(0, 3) === "sd_");
+}
 function circuitChallenge(id, led) {
     const r = _ci.robots.find(q => q.id === id); if (!r || _ci.active || !circuitOn() || r.lead) return false;
     if (!led && Math.hypot(player.x - r.x, player.y - r.y) > CIRCUIT.reach) { _ciSay(r, "COME CLOSER TO CHALLENGE IT"); return false; }
+    if (circuitDeckBanned()) { _ciSay(r, "YOUR DECK HOLDS A BANNED CARD · UNDERGROUND ONLY"); if (typeof invSay === "function") invSay("YOUR DECK HOLDS A BANNED CARD: PLAY IT IN THE UNDERGROUND, OR CHANGE DECKS", false); return false; }   // (THE CASINO'S BANNED CARDS: "Deck refused" upstairs, the owner 2026-12-19)
     if (!led && r.zone && !(typeof battleStageReady === "function" && battleStageReady()) && _ciSettle(r.zone) < CIRCUIT.fightRoom) {   /* (not with THE BATTLE STAGE: the battle has its own field, so no robot leads you out first; the owner, 2026-12-12: "Drop it") */ const way = _ciFightSpot(r); if (way) { circuitPrompt(null); r.walk = { pts: way, i: 0 }; r.lead = true; _ciSay(r, "NOT IN HERE! FOLLOW ME"); return true; } }   // (NOT IN HERE: it leads the way out, the battle at the end of it: circuitTick)
     circuitPrompt(null); r.walk = null;   /* (it stops strolling for the challenge) */
     const lineup = circuitLineup(r);

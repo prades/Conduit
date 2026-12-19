@@ -172,6 +172,9 @@ if (typeof PROP_ATLAS !== "undefined" && PROP_ATLAS.hexequip) for (const n of Ob
 // THE CARD SHOP, was THE GIFT SHOP (design/props/models/giftshop.js; docs/FACILITY.md, "The hexagon ground floor"; docs/CARD-SHOP.md): its wall displays and display islands full of packs, the counter,
 // the centrepiece, and since 2026-12-05 its boxes (box_sealed, box_counter, box_case), cut-outs (cutout) and its keeper standing behind the counter (stocker)
 if (typeof PROP_ATLAS !== "undefined" && PROP_ATLAS.giftshop) for (const n of Object.keys(PROP_ATLAS.giftshop.cells)) PS_FAMILY[n.split(".")[0]] = "giftshop";
+// THE UNDERGROUND'S CASINO (design/props/models/casino.js; docs/FACILITY-CIRCUIT.md §0, The Underground, THE CASINO and JACKPOT; build after 2026-11-17kx): its slot machines on the wall,
+// the roulette table, JACKPOT bolted behind his counter, and the counter: scenery for now
+if (typeof PROP_ATLAS !== "undefined" && PROP_ATLAS.casino) for (const n of Object.keys(PROP_ATLAS.casino.cells)) PS_FAMILY[n.split(".")[0]] = "casino";
 const _psIndex = {};
 function _psNames(fam) {   // the variants of a sheet, parsed: { kind: [{ name, dims, state, style }] }
     if (_psIndex[fam]) return _psIndex[fam];
