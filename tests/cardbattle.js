@@ -3319,7 +3319,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             for (const id of ids) tacticAdd(id, 1); const i = deckAuto('T'); o.auto = deckBanned(decks[i]).length; decks[i].cards['tactic:cash_out'] = 1; o.has = deckBanned(decks[i]).join(); decks.splice(i, 1);
             for (const id of ids) tacticAdd(id, -1); return o; })()`);
         same(r.t, 'action:2:true:true twice:1:true:true team:3:true:true team:2:true:true', 'type, cost, banned, ownable'); same(r.all, 'sure_thing,all_nighter,house_rules,cash_out', 'the banned cards');
-        same(r.shop, false, 'in the card shop'); same(r.pack, false, 'in a pack'); same(r.who, 'Any follower · Underground only|Played by you · Underground only|true', 'their faces');
+        same(r.shop, false, 'in the card shop'); same(r.pack, false, 'in a pack'); same(r.who, 'Underground only|Underground only|true', 'their faces');
         same(r.auto, 0, 'a banned card put in a first deck'); same(r.has, 'cash_out', 'a deck holding one');
     });
     check('HOUSE RULES: every follower\'s every enemy hit does nothing till your next round (not only the first, as HOLD THE LINE); CASH OUT: the one it is let go on gains 3 energy of its own element, no other; let go on nobody, refused, nothing paid', () => {
