@@ -12,7 +12,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
-## DECISION: Laying cards: hand first, RESET's energy, rearranging, the cost lit, the RESONANCE wave (2026-12-19, branch `claude/friendly-thompson-w581x0` after build `2026-11-17lm`; not stamped)
+## DECISION: Laying cards: hand first, RESET's energy, rearranging, the cost lit, the RESONANCE wave (2026-12-19, branch `claude/friendly-thompson-w581x0` build `2026-11-17lo`)
 - **The owner:** "Yes, build them" (drafts 2 to 5 approved as drawn, the spark staying cyan); asked whether a follower's attacks pay from the hand too: "Attacks + cards: hand first" (passed over: "Cards only", the interview's pick, asked on the agent's wrong premise that attacks did not pay from the hand).
 - **Decided:** every cost pays from the hand's energy cards first, then the follower's attached energy nearest its plate's right edge. RESET gives back only the energy attached this round (marked with a dashed ring), flying back to the hand. The attached energy can be rearranged by sliding an orb. A dragged card lights what it would pay, in order. A RESONANCE card sends a wave in its element's colour over the whole field, and a smaller one each round while it lasts.
 - **Supersedes:** the 2026-12-05 order (the follower's energy first, the hand for the rest: §9.13, §9.15); RESET leaving all energy on the follower.
