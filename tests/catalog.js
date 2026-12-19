@@ -75,6 +75,11 @@ function onePage(page, query, post) {
             if (e.kind === 'form') { const F = forms[e.form]; same(e.plays.filter(p => p.play).map(p => p.id).join(), ['basic'].concat(F.moves.map(m => 'move:' + m)).concat(F.ult ? ['ult'] : []).join(), e.id + ': its attacks'); ok(!F.ult || e.plays.some(p => p.tag === 'ULTIMATE' && p.name === F.ult), e.id + ': its Ultimate named'); }
         }
     });
+    check('INTELLIGENCE is among each follower\'s stats, read from the code (the owner, 2026-12-19; js/evolution.js INTELLIGENCE): a form its own percent, an unevolved follower the egg\'s', () => {
+        const want = ON.J(`(function(){ const o = { egg: Math.round(INTELLIGENCE.tiers[INTELLIGENCE.egg] * 100) + '%' }; for (const id of Object.keys(EVOLUTIONS)) o[id] = Math.round(EVOLUTIONS[id].intelligence * 100) + '%'; return o; })()`);
+        for (const e of D.entries) { const row = (e.stats || []).find(r => r[0] === 'INTELLIGENCE'); ok(row, e.id + ' has no INTELLIGENCE'); same(row[1], e.form ? want[e.form] : want.egg, e.id + ' INTELLIGENCE'); }
+        const maw = D.entries.find(e => e.form === 'maw'); ok(maw, 'no FROST MAW'); same(maw.stats.find(r => r[0] === 'INTELLIGENCE')[1], '65%', 'FROST MAW');
+    });
     check('every entry has its picture (img/catalog, taken from the stage by tools/catalogshots.js) and the page shows it', () => {
         for (const e of D.entries) { ok(fs.existsSync(path.join(ROOT, CAT.picOf(e.id))), e.id + ': no picture at ' + CAT.picOf(e.id)); ok(made.html.indexOf('src="' + CAT.picOf(e.id) + '"') > 0, e.id + ': the page does not show its picture'); }
     });
