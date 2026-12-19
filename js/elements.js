@@ -63,6 +63,10 @@ const WILL_COST_PHYSICAL = 1;
 const WILL_COST_SPECIAL  = 4;
 const WILL_REGEN_RATE    = 0.005; // per frame passive (~0.3/sec; meaningful cost)
 
+// THE ICE BRAWLER'S FROST LANCE: `mult` x its attack (0.55, as it was). FROST MAW's own is a quarter harder (the owner, 2026-12-19, of FROST MAW: "See like for him he's like slow, but he hits hard
+// and he's cheap"; asked how much harder: "Raise it about 25%"): 0.55 x 1.25 = 0.6875, the agent's rounding of "about", provisional. The one number feeds its basic hit in a card battle and in a
+// fight in real time alike; no other form's hit is changed (an unevolved ice Brawler keeps 0.55).
+const ICE_LANCE = { mult: 0.55, maw: 0.6875 };
 const ELEMENT_ATTACKS = {
 
     // ── FIRE ─────────────────────────────────────────────
@@ -177,7 +181,7 @@ const ELEMENT_ATTACKS = {
             // Frost lance — single target, high accuracy
             const hitChance = Math.min(0.98, 0.6 + (actor.stats?.accuracy||10) / 50);
             if (Math.random() > hitChance) return { hit: false };
-            applyElementalDamage(target, (actor.stats?.attack||10)*0.55, actor, "ice", DMG_HIT_MAIN);
+            applyElementalDamage(target, (actor.stats?.attack||10) * (actor.evolved === "maw" ? ICE_LANCE.maw : ICE_LANCE.mult), actor, "ice", DMG_HIT_MAIN);   // (FROST MAW's own, harder: ICE_LANCE below)
             spawnElementEffect({ type:"impact", x:target.x, y:target.y, color:"#99ddff", radius:0.6, life:20, element:"ice" });
             // Hard freeze proc — blocked by shields
             if (Math.random() < elementProcChance("ice") && !(target.shielded && target.shieldAmount > 0)) {

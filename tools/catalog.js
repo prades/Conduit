@@ -42,7 +42,7 @@ async function collect() {
                 _sc.subj = f; _sc.entry = e;
                 const d = f.evolved ? evolvedDef(f) : null, I = followerInfo(f), cards = _cbAllCards(f);
                 E.name = d ? String(d.name).toUpperCase() : E.name; E.role = e.role; E.cls = roleLabel(e.role); E.form = f.evolved || null;
-                E.stats = [["HEALTH", R(f.maxHealth)], ["ATTACK", R(f.stats.attack)], ["DEFENSE", R(f.stats.defense)], ["SP. ATTACK", R(f.stats.specialAttack)], ["ACCURACY", R(f.stats.accuracy)], ["WILL", R(f.stats.will)], ["SPEED", spd(f) + " tiles/s"]];
+                E.stats = [["HEALTH", R(f.maxHealth)], ["ATTACK", R(f.stats.attack)], ["DEFENSE", R(f.stats.defense)], ["SP. ATTACK", R(f.stats.specialAttack)], ["ACCURACY", R(f.stats.accuracy)], ["WILL", R(f.stats.will)], ["SPEED", spd(f) + " tiles/s"]]; if (typeof intelligencePct === "function" && intelligencePct(f) !== null) E.stats.push(["INTELLIGENCE", intelligencePct(f) + "%"]);   /* (in a card battle, its chance to hit a target that moved: js/evolution.js) */
                 const st = d && typeof PRIMARY_STATUS !== "undefined" ? PRIMARY_STATUS[d.id] : null, fam = d ? dmgSubclass(f) : null;
                 E.types = [["CLASS", roleLabel(e.role)], ["ELEMENT", e.kind === "young" ? "ITS CARD'S (" + e.elements.length + " TO CHOOSE)" : elLabel(e.element)]];
                 if (fam) E.types.push(["FAMILY", sub(fam)]);

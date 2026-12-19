@@ -2284,25 +2284,77 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.A[0], 'f a g h', 'the enemy\'s flip lower: it goes before the follower of its speed'); same(r.A[1], 'f a g h', 'and they act in that order'); ok(/A TIE · A COIN FLIP · .* FIRST/.test(r.A[2]), 'the log: ' + r.A[2]);
         same(r.B[0], 'f g a h', 'the dice the other way: the follower first'); same(r.B[1], 'f g a h', 'acted so'); same(r.speed, '0.03,0.02', 'the speed read is its lasting pace');
     });
-    check('ATTACK IF ABLE, ELSE A MOVE: a target that left its reach before its slot (a faster enemy moved 3 hexes off) is walked toward instead, the attack not made; one still beside it is struck', () => {
+    check('ATTACK IF ABLE, ELSE A MOVE: a target never in its reach this round (3 hexes off when the play-out began, standing still) is walked toward, the attack not made, nothing rolled; one still beside it is struck', () => {
         const r = J(`(function(){ const o = {}; const { f, a } = __sp(2); a.health = a.maxHealth = 1e6; a.baseMoveSpeed = a.moveSpeed = 0.05;
-            __spRound(); o.ord = cardBattlePlay(f, 'basic', null, a, true); o.inReach = _cb.orders[0].inReach; const far = __hexWhere(c => _cbHexDist(f, __at(c)) === 3); o.far = !!far; if (!far) return o;
-            const undo = __onFoe(a, () => __put(a, far)); let out; try { cardBattleEndTurn(); const T = cardBattleTurnInfo(); o.first = [T.who, T.actor === f, T.walk > 0].join(); out = __spOut(); } finally { undo(); }
-            o.hit = a.health < a.maxHealth; o.nearer = _cbHexDist(f, a) < 3; o.log = cardBattleLog().slice(-6).filter(x => /MOVES/.test(x)).length > 0;
+            const far = __hexWhere(c => _cbHexDist(a, __at(c)) === 3); o.far = !!far; if (!far) return o; __put(f, far);
+            __spRound(); o.ord = cardBattlePlay(f, 'basic', null, a, true); o.inReach = _cb.orders[0].inReach; let rolls = 0;
+            const undo = __onFoe(a, () => {}); let out; try { cardBattleEndTurn(); CARD_BATTLE.deal.rnd = () => { rolls++; return 0.5; }; const T = cardBattleTurnInfo(); o.first = [T.who, T.actor === f, T.walk > 0].join(); o.pass = !!_cb.pass; out = __spOut(); } finally { undo(); CARD_BATTLE.deal.rnd = null; }
+            o.rolls = rolls; o.hit = a.health < a.maxHealth; o.nearer = _cbHexDist(f, a) < 3; o.log = cardBattleLog().slice(-6).filter(x => /MOVES/.test(x)).length > 0;
             __spRound(); __nextTo(f, a); cardBattlePlay(f, 'basic', null, a, true); cardBattleEndTurn(); __spOut(); o.hit2 = a.health < a.maxHealth; return o; })()`);
-        same(r.ord, true, 'ordered'); same(r.inReach, true, 'in reach when ordered'); same(r.far, true, 'a hex 3 off');
-        same(r.first, 'act,true,true', 'its slot: a walk, not a hit'); same(r.hit, false, 'nothing landed on it'); same(r.nearer, true, 'it walked toward it'); same(r.log, true, 'the log says it moves'); same(r.hit2, true, 'next round, beside it: struck');
+        same(r.far, true, 'a hex 3 off'); same(r.ord, true, 'ordered'); same(r.inReach, false, 'out of reach when ordered');
+        same(r.first, 'act,true,true', 'its slot: a walk, not a hit'); same(r.pass, false, 'no passing blow'); same(r.hit, false, 'nothing landed on it'); same(r.nearer, true, 'it walked toward it'); same(r.log, true, 'the log says it moves'); same(r.hit2, true, 'next round, beside it: struck');
     });
-    check('A MOVED TARGET, 75% (seeded): one that stepped to another hex still beside it is missed on a roll of 0.75 or more (nothing lands, MISS said and logged) and struck under it; one that did not move is struck whatever the roll', () => {
+    check('PASSING BY (the owner, 2026-12-19; the agent\'s reading): a target in reach as the play-out began that has left its reach before its slot is attacked from where the follower stands, no walk: its INTELLIGENCE rolled (an egg\'s, 75%): under it the basic hit lands on the target where it now stands (HITS AS IT PASSES in the log), else MISSES (IT PASSED · 75%) and nothing lands; a hex of its way counts as its start does; a walk\'s and a push\'s hexes are kept, only while the round plays out', () => {
+        const r = J(`(function(){ const o = {}; const { f, a } = __sp(2); a.health = a.maxHealth = 1e6; a.baseMoveSpeed = a.moveSpeed = 0.05; const home = _cbSq(a).slice();
+            const one = (roll, via) => { __put(a, home); __nextTo(f, a); const far = __hexWhere(c => _cbHexDist(f, __at(c)) === 3), start = via ? __hexWhere(c => _cbHexDist(f, __at(c)) === 4) : null; if (via) __put(a, start);
+                __spRound(); a.health = a.maxHealth; cardBattlePlay(f, 'basic', null, a, true); const at0 = cardHexKey(_cbSq(f)[0], _cbSq(f)[1]), n0 = cardBattleLog().length; let first = '';
+                const undo = __onFoe(a, () => { if (via) _cbTrailAdd(a, home[0], home[1]); __put(a, far); }); CARD_BATTLE.deal.rnd = () => roll;
+                try { cardBattleEndTurn(); const T = cardBattleTurnInfo(); first = [T.who, T.actor === f, T.walk > 0, !!_cb.pass, cardBattleHolds(f)].join(); __spOut(); } finally { undo(); CARD_BATTLE.deal.rnd = null; }
+                const L = cardBattleLog().slice(n0); return [first, a.health < a.maxHealth, cardHexKey(_cbSq(f)[0], _cbSq(f)[1]) === at0, _cbHexDist(f, a), L.some(x => /HITS AS IT PASSES \\(75%\\)/.test(x)), L.some(x => /MISSES \\(IT PASSED · 75%\\)/.test(x)), L.some(x => /MOVES/.test(x)), _cb.pass === null && _cb.trail === null].join(); };
+            o.hit = one(0.1, false); o.miss = one(0.9, false); o.viaHit = one(0.1, true); o.viaMiss = one(0.9, true);
+            /* the way is kept: a push's hexes, a walk's hexes; nothing kept out of a play-out */
+            __put(a, home); __nextTo(f, a); _cbTrailAdd(a, 1, 1); o.idle = _cb.trail === null;
+            _cb.playing = true; _cb.trail = new Map([[a, [home.slice()]], [f, [_cbSq(f).slice()]]]); const k0 = cardHexKey(home[0], home[1]); cardBattlePush(a, a.x - f.x, a.y - f.y, 2); __live(40); const tr = _cb.trail.get(a); o.pushed = [tr.length > 1, cardHexKey(_cbSq(a)[0], _cbSq(a)[1]) !== k0, cardHexKey(tr[tr.length - 1][0], tr[tr.length - 1][1]) === cardHexKey(_cbSq(a)[0], _cbSq(a)[1])].join(); _cb.playing = false; _cb.trail = null;
+            return o; })()`);
+        same(r.hit, 'act,true,false,true,true,true,true,3,true,false,false,true', 'left its reach, a roll of 0.1: its slot an attack that holds it still, no walk; the hit landed 3 hexes off; it stands where it stood; logged; cleared after');
+        same(r.miss, 'act,true,false,true,true,false,true,3,false,true,false,true', 'a roll of 0.9: a miss, nothing landed, no walk, MISSES (IT PASSED · 75%)');
+        same(r.viaHit, 'act,true,false,true,true,true,true,3,true,false,false,true', 'never beside it at the start or the end, but a hex of its way was in reach: attacked, a roll of 0.1 hits');
+        same(r.viaMiss, 'act,true,false,true,true,false,true,3,false,true,false,true', 'and a roll of 0.9 misses');
+        same(r.idle, true, 'no way kept out of a play-out'); same(r.pushed, 'true,true,true', 'a push in a play-out: each hex of it kept, the last where it stands');
+    });
+    check('A MOVED TARGET, THE ATTACKER\'S INTELLIGENCE (seeded; the owner, 2026-12-19, superseding the flat 75%): one that stepped to another hex still beside it is missed on a roll of its attacker\'s INTELLIGENCE or more (nothing lands, MISS said and logged with the chance) and struck under it; an egg rolls 75%; at one roll of 0.6 a QUILLSTONE (55%) misses and a TIDESTRIDER (95%) hits; one that did not move is struck whatever the roll', () => {
         const r = J(`(function(){ const o = {}; const { f, a } = __sp(2); a.health = a.maxHealth = 1e6; a.baseMoveSpeed = a.moveSpeed = 0.05;
             const step = () => { const k0 = cardHexKey(_cbSq(a)[0], _cbSq(a)[1]); const c = __hexWhere(c => _cbHexDist(f, __at(c)) === 1 && cardHexKey(c[0], c[1]) !== k0 && facilitySeesFrom(_cbSq(f)[0], _cbSq(f)[1], c[0], c[1])); if (c) __put(a, c); return !!c; };
-            const one = (roll, moves) => { __spRound(); a.health = a.maxHealth; cardBattlePlay(f, 'basic', null, a, true); let stepped = false; const undo = __onFoe(a, () => { if (moves) stepped = step(); }); const n0 = cardBattleLog().length; CARD_BATTLE.deal.rnd = () => roll;
-                try { cardBattleEndTurn(); __spOut(); } finally { undo(); CARD_BATTLE.deal.rnd = null; } const L = cardBattleLog().slice(n0); return [stepped || !moves, a.health < a.maxHealth, L.some(x => /MISSES \\(IT MOVED\\)/.test(x))].join(); };
-            o.miss = one(0.9, true); o.hit = one(0.1, true); o.still = one(0.9, false); o.edge = one(0.75, true); o.hitP = CARD_BATTLE.speedHit; return o; })()`);
-        same(r.hitP, 0.75, 'the chance'); same(r.miss, 'true,false,true', 'moved, a roll of 0.9: missed, nothing landed, MISSES (IT MOVED) in the log');
-        same(r.hit, 'true,true,false', 'moved, a roll of 0.1: struck'); same(r.still, 'true,true,false', 'not moved, a roll of 0.9: struck, no roll'); same(r.edge, 'true,false,true', 'a roll of exactly 0.75: a miss (75 in 100 hit)');
+            const one = (roll, moves, pct) => { __spRound(); a.health = a.maxHealth; cardBattlePlay(f, 'basic', null, a, true); let stepped = false; const undo = __onFoe(a, () => { if (moves) stepped = step(); }); const n0 = cardBattleLog().length; CARD_BATTLE.deal.rnd = () => roll;
+                try { cardBattleEndTurn(); __spOut(); } finally { undo(); CARD_BATTLE.deal.rnd = null; } const L = cardBattleLog().slice(n0); return [stepped || !moves, a.health < a.maxHealth, L.some(x => x.indexOf('MISSES (IT MOVED · ' + pct + '%)') >= 0)].join(); };
+            o.egg = [f.evolved, cardBattleIntel(f), intelligencePct(f)].join();
+            o.miss = one(0.9, true, 75); o.hit = one(0.1, true, 75); o.still = one(0.9, false, 75); o.edge = one(0.75, true, 75); o.under = one(0.74, true, 75);
+            const form = (id) => { f.evolved = id; f.role = EVOLUTIONS[id].role; f.element = EVOLUTIONS[id].element; f._moltAt = -9999; __nextTo(f, a); return cardBattleIntel(f); };
+            o.lowP = form('quillstone'); o.low = one(0.6, true, 55); o.highP = form('tidestrider'); o.high = one(0.6, true, 95); o.highMiss = one(0.95, true, 95);
+            f.evolved = null; f.role = 'brawler'; f.element = 'fire'; o.flat = [CARD_BATTLE.speedHit, cardBattleIntel(a), cardBattleIntel(null), intelligenceOf({ evolved: 'tidestrider' }), cardBattleIntel({ evolved: 'tidestrider' })].join(); return o; })()`);
+        same(r.egg, ',0.75,75', 'a follower with no form: the egg\'s, 75%'); same(r.miss, 'true,false,true', 'moved, a roll of 0.9: missed, nothing landed, MISSES (IT MOVED · 75%) in the log');
+        same(r.hit, 'true,true,false', 'moved, a roll of 0.1: struck'); same(r.still, 'true,true,false', 'not moved, a roll of 0.9: struck, no roll'); same(r.edge, 'true,false,true', 'a roll of exactly 0.75: a miss (75 in 100 hit)'); same(r.under, 'true,true,false', 'a roll of 0.74: struck');
+        same(r.lowP, 0.55, 'QUILLSTONE: lowest'); same(r.low, 'true,false,true', 'a QUILLSTONE at a roll of 0.6: a miss, MISSES (IT MOVED · 55%)'); same(r.highP, 0.95, 'TIDESTRIDER: highest'); same(r.high, 'true,true,false', 'a TIDESTRIDER at the same roll: struck'); same(r.highMiss, 'true,false,true', 'and a miss at 0.95');
+        same(r.flat, '0.75,0.75,0.75,,0.75', 'a body that is no follower has no INTELLIGENCE: the flat chance, kept');
     });
-    check('SPREADS HIT WHO\'S THERE: a blast dropped on an enemy keeps that enemy\'s hex; the enemy gone off it and another on it when it goes off, the other is struck and the first not; one that stepped onto it during the play-out is struck with no 75% roll', () => {
+    check('EVERY FORM HAS ITS INTELLIGENCE, from one table (js/evolution.js INTELLIGENCE): a tier of the five for each of the 28 forms, its value in 0..1 the tier\'s; the tiers rise; the egg\'s is average; the owner\'s vibes as set', () => {
+        const r = J(`(function(){ const o = {}, T = INTELLIGENCE.tiers; const ids = Object.keys(EVOLUTIONS).filter(k => !EVOLUTIONS[k].legacy); o.n = ids.length; o.named = ids.filter(k => !INTELLIGENCE.forms[k]).join();
+            o.bad = Object.keys(EVOLUTIONS).filter(k => { const d = EVOLUTIONS[k]; return !(d.intelligence > 0 && d.intelligence <= 1) || T[d.intelTier] !== d.intelligence; }).join(); o.stray = Object.keys(INTELLIGENCE.forms).filter(k => !EVOLUTIONS[k] || T[INTELLIGENCE.forms[k]] === undefined).join();
+            o.tiers = [T.lowest, T.low, T.average, T.high, T.highest].join(); o.egg = INTELLIGENCE.egg + ':' + INTELLIGENCE.other;
+            o.some = ['quillstone', 'thunderhead', 'maw', 'tidestrider', 'dustjaw', 'dustfeeler', 'shrub', 'coralcrab', 'hovershell'].map(k => EVOLUTIONS[k].intelTier).join(); return o; })()`);
+        same(r.n, 28, 'the forms'); same(r.named, '', 'each named in the table'); same(r.bad, '', 'each form\'s value is its tier\'s, in 0..1'); same(r.stray, '', 'no stray name or tier'); same(r.tiers, '0.55,0.65,0.75,0.85,0.95', 'the tiers (the agent\'s, provisional)'); same(r.egg, 'average:average', 'an egg, and a form with no word');
+        same(r.some, 'lowest,low,low,highest,lowest,high,high,low,high', 'QUILLSTONE, THUNDERHEAD, FROST MAW, TIDESTRIDER, DUSTJAW, DUST FEELER, THORNWHIP, STONEPETAL, MANTA RAY');
+    });
+    check('FROST MAW, SLOW, CHEAP, HITS HARD (the owner, 2026-12-19: "slow, but he hits hard and he\'s cheap"; "Ultimate 6, Secondary 1", "Raise it about 25%", "Walks 1 hex fewer"; "STATIC ORB Low, MIMIC High"): its Secondary costs 1 and its Ultimate 6; its basic hit is the ice Brawler\'s ×1.25 and no other form\'s is changed; its MOVE reaches a hex fewer than its pace gives, never under 1, OVERCLOCK on top, a robot\'s FROST MAW the same, and the MOVE card and the lit hexes say so', () => {
+        const r = J(`(function(){ const o = {}; const { f, a } = __sp(2); o.costs = ENERGY_COSTS.maw.join(); o.orb = [EVOLUTIONS.staticorb.intelTier, EVOLUTIONS.staticorb.intelligence, EVOLUTIONS.mimic.intelTier].join();
+            const as = (u, id) => { u.evolved = id; if (id) { u.role = EVOLUTIONS[id].role; u.element = EVOLUTIONS[id].element; u._moltAt = -9999; } };
+            as(f, 'maw'); { const e0 = CARD_BATTLE.energy; CARD_BATTLE.energy = true; o.cost = [cardBattleCost(f, 'move', 'chomp'), cardBattleCost(f, 'ult', null)].join(); CARD_BATTLE.energy = e0; }
+            const tiles = (u, sp) => { u.baseMoveSpeed = u.moveSpeed = sp; u.slowed = 0; return _cbTiles(u); };
+            o.maw = [tiles(f, 0.03), tiles(f, 0.02), tiles(f, 0.01)].join(); as(f, 'jellyram'); o.other = [tiles(f, 0.03), tiles(f, 0.02), tiles(f, 0.01)].join(); as(f, null); f.role = 'brawler'; f.element = 'ice'; o.egg = tiles(f, 0.02);
+            as(f, 'maw'); f.baseMoveSpeed = f.moveSpeed = 0.02; f._cbOverUntil = _cb.round; o.over = _cbTiles(f) - CARD_CHANCE.overclock.teamFast; f._cbOverUntil = 0;
+            const far = __hexWhere(c => _cbHexDist(a, __at(c)) >= 4); __put(f, far); __spRound([{ kind: 'walk', id: null }, { kind: 'basic', id: null }, { kind: 'basic', id: null }]); const R1 = _cbReachable(f), k0 = _cbSq(f); o.lit = R1 ? Math.max(...R1.ends.map(k => { const q = k.split(',').map(Number), c = cardHexAt(q[0], q[1]); return Math.round(Math.hypot(c[0] - k0[0], c[1] - k0[1])); })) : -1;
+            o.card = (cardBattleCards(f).find(c => c.kind === 'walk') || {}).fx || ''; as(f, 'jellyram'); const R2 = _cbReachable(f); o.litOther = R2 ? R2.ends.length > R1.ends.length : null;
+            const R = circuitRival('maw', 6, [a.x, a.y]); o.rob = R ? [tiles(R, 0.03), tiles(R, 0.02), tiles(R, 0.01)].join() : 'none'; if (R) { R.dead = true; actors = actors.filter(x => x !== R); }
+            /* the hit: the frost lance's number, a FROST MAW's and an unevolved ice Brawler's, the same attack stat */
+            const keepA = applyElementalDamage, keepR = Math.random; let got = 0; applyElementalDamage = function (t, d) { got = d; }; Math.random = () => 0;
+            try { as(f, 'maw'); f.element = 'ice'; f.stats.attack = 40; ELEMENT_ATTACKS.ice.physical(f, a); const m = got; as(f, null); f.element = 'ice'; ELEMENT_ATTACKS.ice.physical(f, a); o.hit = [m, got, Math.round(m / got * 1000) / 1000].join(); as(f, 'hydrastone'); ELEMENT_ATTACKS.water.physical(f, a); o.water = got; }
+            finally { applyElementalDamage = keepA; Math.random = keepR; } o.lance = [ICE_LANCE.mult, ICE_LANCE.maw].join(); as(f, null); f.role = 'brawler'; f.element = 'fire'; return o; })()`);
+        same(r.costs, '1,6', 'ENERGY_COSTS.maw'); same(r.cost, '1,6', 'CHOMP 1, ABSOLUTE ZERO 6'); same(r.orb, 'low,0.65,high', 'STATIC ORB low (65%), RIFT MIMIC high');
+        same(r.other, '3,2,1', 'another form: FAST 3, NORMAL 2, SLOW 1'); same(r.maw, '2,1,1', 'FROST MAW: a hex fewer, never under 1'); same(r.egg, 2, 'an unevolved ice Brawler walks as anyone'); same(r.over, 1, 'OVERCLOCK adds on top');
+        same(r.lit, 1, 'the hexes lit for its MOVE: one off'); ok(/up to 1 hex\b/.test(r.card), 'the MOVE card says 1 hex: ' + r.card); same(r.litOther, true, 'another form in its place is lit more'); same(r.rob, '2,1,1', 'a robot\'s FROST MAW the same');
+        same(r.lance, '0.55,0.6875', 'the frost lance: 0.55, FROST MAW\'s 0.6875'); same(r.hit, '27.5,22,1.25', 'at 40 attack: 27.5 against 22, ×1.25'); same(r.water, 22, 'HYDRA STONE\'s splash (0.55) unchanged');
+    });
+    check('SPREADS HIT WHO\'S THERE: a blast dropped on an enemy keeps that enemy\'s hex; the enemy gone off it and another on it when it goes off, the other is struck and the first not; one that stepped onto it during the play-out is struck with no roll of INTELLIGENCE', () => {
         const r = J(`(function(){ const o = {}; const { f, a } = __sp(2); f.evolved = 'embercowl'; f.role = 'sniper'; f.element = 'fire'; f.baseMoveSpeed = f.moveSpeed = 0.02; a.health = a.maxHealth = 1e6; a.baseMoveSpeed = a.moveSpeed = 0.001;
             const b = __walker(a.x, a.y + 2); b.health = b.maxHealth = 1e6; b.canAct = false; b.baseMoveSpeed = b.moveSpeed = 0.001; if (_cb.foes.indexOf(b) < 0) _cb.foes.push(b); const bh0 = __hexWhere(c => _cbHexDist(a, __at(c)) >= 5); __put(b, bh0);
             const HX = [{ kind: 'move', id: 'hexfire' }, { kind: 'basic', id: null }, { kind: 'basic', id: null }]; __spRound(HX);
@@ -2329,6 +2381,24 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const out = __spOut(); o.seq = out.seq.map(nm).join(' '); R.dead = true; actors = actors.filter(x => x !== R); return o; })()`);
         same(r.made, true, 'a robot\'s form'); same(r.plan, true, 'its plan: one of your squad, never you'); same(r.unseen, 'false,0', 'nothing of it shown while you plan');
         same(r.order, 'f R g a', 'by speed among yours'); ok(/^f R g/.test(r.seq), 'acted in that order: ' + r.seq);
+    });
+    check('THE ROBOTS ROLL THEIR OWN INTELLIGENCE (AGENTS.md; docs/FACILITY-CIRCUIT.md §4 RI): a robot\'s form whose prey stepped to another hex still beside it rolls its own form\'s chance (a QUILLSTONE 55%: a miss at 0.6; a TIDESTRIDER 95%: a hit at 0.6); its prey walked out of its reach by a MOVE before its slot (PASSING BY): its bite is made from where it stands, no walk, on the same roll', () => {
+        const r = J(`(function(){ const o = {}; const { f, a } = __sp(2); const g = followers[1]; a.health = a.maxHealth = 1e6; a.baseMoveSpeed = a.moveSpeed = 0.001; f.health = f.maxHealth = 1e6; g.health = g.maxHealth = 1e6;
+            const WK = [{ kind: 'walk', id: null }, { kind: 'basic', id: null }, { kind: 'basic', id: null }];
+            const one = (id, roll, away) => { const R = circuitRival(id, 4, [a.x, a.y]); if (!R) return 'none'; R.health = R.maxHealth = 1e6; _cb.foes.push(R); __put(R, __hexWhere(c => _cbHexDist(a, __at(c)) >= 4)); __nextTo(f, R); const reach = _cbHexDist(f, R);
+                R.baseMoveSpeed = R.moveSpeed = 0.015; f.baseMoveSpeed = f.moveSpeed = 0.02; __spRound(WK); _cb.foePlan.get(R).prey = f; f.health = f.maxHealth; const at0 = cardHexKey(_cbSq(R)[0], _cbSq(R)[1]), n0 = cardBattleLog().length; let ord = true, undo = () => {};
+                const shot = EVOLUTIONS[id].role === 'sniper';   /* (a Mage's reach is 3 hexes: no MOVE leaves it, so its prey is put 5 off before its slot) */
+                if (away && !shot) { const to = __hexWhere(c => _cbHexDist(R, __at(c)) === 3 && !!_cbStepPath(f, c[0], c[1])); ord = !!to && cardBattlePlay(f, 'walk', null, { x: to[0], y: to[1], tile: true }, true); }
+                else { ord = cardBattlePlay(f, 'basic', null, a, true) || true; const keep = _cbNextFoe; let did = false; undo = () => { _cbNextFoe = keep; }; _cbNextFoe = function () { const T = _cb.turn; if (!did && T && T.speed && !T.end && !T.a && T.queue && T.queue[0] === R) { did = true; const k0 = cardHexKey(_cbSq(f)[0], _cbSq(f)[1]); const c = away ? __hexWhere(c => _cbHexDist(R, __at(c)) === 5) : __hexWhere(c => _cbHexDist(R, __at(c)) === 1 && cardHexKey(c[0], c[1]) !== k0 && facilitySeesFrom(_cbSq(R)[0], _cbSq(R)[1], c[0], c[1])); if (c) __put(f, c); } return keep.apply(this, arguments); }; }
+                CARD_BATTLE.deal.rnd = () => roll; try { cardBattleEndTurn(); __spOut(); } finally { undo(); CARD_BATTLE.deal.rnd = null; }
+                const L = cardBattleLog().slice(n0), pct = Math.round(cardBattleIntel(R) * 100), res = [ord, reach, f.health < f.maxHealth, cardHexKey(_cbSq(R)[0], _cbSq(R)[1]) === at0, _cbHexDist(f, R) > 1, L.some(x => x.indexOf('MISSES (' + (away ? 'IT PASSED' : 'IT MOVED') + ' · ' + pct + '%)') >= 0), L.some(x => x.indexOf('HITS AS IT PASSES (' + pct + '%)') >= 0), pct].join();
+                R.dead = true; _cb.foes = _cb.foes.filter(x => x !== R); _cb.slots.delete(R); actors = actors.filter(x => x !== R); __nextTo(f, a); return res; };
+            o.lowMoved = one('quillstone', 0.6, false); o.highMoved = one('tidestrider', 0.6, false); o.lowPass = one('quillstone', 0.6, true); o.lowPassHit = one('quillstone', 0.5, true); o.highPass = one('tidestrider', 0.6, true); return o; })()`);
+        same(r.lowMoved, 'true,1,false,true,false,true,false,55', 'a QUILLSTONE robot form, its prey stepped beside it, a roll of 0.6: MISSES (IT MOVED · 55%), nothing landed');
+        same(r.highMoved, 'true,1,true,true,false,false,false,95', 'a TIDESTRIDER robot form at the same roll: struck');
+        same(r.lowPass, 'true,1,false,true,true,true,false,55', 'its prey walked out of its reach before its slot, a roll of 0.6: its bite made from where it stands and missed, MISSES (IT PASSED · 55%); it did not walk');
+        same(r.lowPassHit, 'true,1,true,true,true,false,true,55', 'a roll of 0.5: HITS AS IT PASSES (55%), the blow landed on the one that left; it did not walk');
+        same(r.highPass, 'true,1,true,true,true,false,true,95', 'a TIDESTRIDER robot form: HITS AS IT PASSES (95%)');
     });
 
     group('ENERGY IN THE HAND, STEP 3 (docs/INSTINCT-BATTLES.md §2.2, §2.3, §2.7a, §9 step 3; the owner, 2026-12-04: "Step 3")');
