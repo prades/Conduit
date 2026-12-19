@@ -15170,6 +15170,8 @@ function deckSaveApply(o) {
         return;
     }
     deckStarter = o.starter === null && o.starters !== undefined ? null : starterDef(o.starter) ? o.starter : "old";
+    if (deckStarter === "old")
+        tacticStock = Object.assign({}, TACTIC_START);
     if (Array.isArray(o.starters))
         for (const id of o.starters)
             if (starterDef(id) && deckStartersHad.indexOf(id) < 0)
@@ -27569,6 +27571,12 @@ function _cbYourTurn() {
         if (typeof player !== "undefined" && player)
             _cb.popPick = player;
     }
+    for (const f of _cbSquad())
+        if (f && _cbResting(f)) {
+            _cb.acted.add(f);
+            f._cbStunLost = true;
+            _cbLogAdd(_cbLogName(f) + " \u00b7 OVERCHARGED \u00b7 NO ORDER THIS ROUND", "you");
+        }
     if (_cb.round > 1)
         for (const m of _cb.cd.values())
             for (const id in m)
@@ -28907,9 +28915,9 @@ const CARD_CHANCE = {
     quick_step: { name: "QUICK STEP", role: "brawler", self: true, ap: 1, tgt: "Itself", shape: "self", face: "It gets {{two}} roster tiles this round, 1ST and 2ND: an order on each." },
     focus: { name: "FOCUS", role: "sniper", self: true, focus: 2, tgt: "Itself", shape: "self", face: "No attack this turn. Its next attack does {{×2}} damage and {{cannot miss}}." },
     rally: { name: "RALLY", role: "camper", self: true, rally: 0.15, allies: 2, clears: true, tgt: "Its 2 nearest allies", shape: "all", face: "Its {{2}} nearest allies heal {{15%}} of their health and lose every harmful status." },
-    tag_team: { name: "TAG TEAM", role: "brawler", attack: true, mult: 1, tag: 1.5, tgt: "One of its attacks", shape: "attack", face: "<<After that attack:>> each enemy it hit is TAGGED. Your next attack on it this round does {{×1.5}} damage." },
+    tag_team: { name: "TAG TEAM", role: "brawler", attack: true, mult: 1, tag: 1.5, tgt: "One of its attacks", shape: "attack", face: "<<After that attack:>> each enemy hit is TAGGED. Your next attack on it does {{×1.5}}." },
     overcharge: { name: "OVERCHARGE", role: "sniper", attack: true, mult: 2, rest: 1, tgt: "One of its attacks", shape: "attack", face: "<<That attack:>> {{×2}} damage. It gets {{no order}} next round." },
-    cover: { name: "COVER", role: "camper", self: true, cover: true, tgt: "An ally beside it", shape: "ring", face: "Till its next turn, the next hit on an ally beside it lands on it instead. A line joins them while it holds." },
+    cover: { name: "COVER", role: "camper", self: true, cover: true, tgt: "An ally beside it", shape: "ring", face: "Till its next turn, the next hit on an ally beside it lands on it instead." },
     crushing_tide: { name: "CRUSHING TIDE", tc: 5, el: "water", role: null, cost: 2, own: true, all: true, tide: 0.25, knock: 0.5, tgt: "Every enemy", shape: "all", face: "{{Half}} its basic hit to each, crushing. {{50%}} chance each: [[PUSH]] {{1 hex}}." },
     seep: { name: "SEEP", tc: 5, el: "toxic", role: null, cost: 1, attack: true, mult: 1, status: "poison", turns: 2, tgt: "One of its attacks", shape: "attack", face: "<<That attack:>> each enemy hit is [[POISONED]] {{2 turns}}." },
     fester: { name: "FESTER", tc: 5, el: "toxic", role: null, cost: 1, attack: true, mult: 1.5, cond: "status", tgt: "One of its attacks", shape: "attack", face: "<<That attack:>> {{×1.5}} damage to an enemy with any harmful status." },
