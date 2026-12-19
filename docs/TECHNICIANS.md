@@ -26,7 +26,31 @@ A **technician** (role `camper`, shown as TECHNICIAN) of an element has that ele
 
 All six are built, and the Thermite Burrower's FAULTLINE (build `2026-11-06a`). BLOOM's REEF, the seventh, is built in build `2026-11-08m` (below).
 
-## The Kinetic Launcher (electric)
+## The Kinetic Launcher (electric): **Removed 2026-12-18**
+
+**THE KINETIC LAUNCHER: Removed outright, 2026-12-18** (branch `claude/start-game-project-HSh7Z` over `2026-11-17ky`, not stamped). The owner: "All right, the hover shell is the metal technician. And the kinetic launcher is just removed. It's, like I mentioned earlier, it's the bounce ability on the hover shell. You jump on top of the hover shell itself, or you interact with it when it's positioned near a ledge. And the catwalk's one of the bounce's new areas, correct?" (Told yes of the catwalks, and recorded so.)
+- **Removed:** the electric technician's row in `TECH_ABILITIES` (`js/techabilities.js`). The electric Technician (the MANTA RAY, form id `hovershell`, the id kept for saves) **has no map ability for now**: `techAbilityOf` gives null for it, so it has no chip, no ABILITY section on its INFO card, no prompt and no aim. `techLaunchAt` and `techLauncherChip` are deleted; the launcher's lines in the in-game guide (`game.html`), SHOCK ZAP's INFO card, `balance.html`, `catalog.html` and the Bible are gone. SHOCK ZAP, DRIFT SLASH, every damage number and the card battles are as they were.
+- **Kept:** the flights that the ledge and the climbs share (`_flight`, `techLedgeJump`, `techFlightStep`, `techFlightLift`, `TECH_AB.launch`'s numbers); the save's `launchers` field, written `[]` and tolerated on load.
+- **Dead code left in `js/techabilities.js`** (not clean to take out: it is threaded through the aim, the walks, the tick and the drawing that the ledge and the other abilities use; nothing reaches it): the site functions (`techSiteSetup`, `techSiteLaunch`, `techSiteRide`, `_techLiftFollow`, `_techSiteNotices`, the site's parts of `techSiteTap`, `techDrawItems` and `techDrawOverlay`), the combat throw's landing in `_techLand` with `DMG_HIT_LAUNCH` (`js/damage.js`), and the launcher-only numbers in `TECH_AB.launch`.
+- **Everything in this section below is history.** The items under it marked "the agent's, provisional" for the hidden chip are superseded by this: there is no ability to hide.
+- **Tests:** `tests/techabilities.js` ("THE KINETIC LAUNCHER IS REMOVED"; the old save), `tests/techlevel1.js`, `tests/followercombat.js`.
+
+**LAUNCHER SITES: Removed 2026-12-18** (branch `claude/start-game-project-HSh7Z` over `2026-11-17kw`, not stamped). The owner: "Remove that launcher site on the arena floor, launcher sites don't exist. You can use the hover shell to bounce up to an area to obtain items from new areas but it's just you who can bounce up. The hover shell stands still and you bounce up." Asked where it can bounce you: "Just remove the launcher site. The hover shell and manta ray are different".
+- **Removed:** the map's `launchSites` is empty (`js/facilitymap.js`): the arena's `site_arena_catwalk` (the lift under the catwalks' railing) and the old Sewers' `site_sewer_tunnel` (over the river; the old Sewers are in no player's game since 2026-12-07) are gone, with their tags, highlights, taps and launchers, and the sample puzzle's launcher route (`js/puzzles.js`: `ride` and its three contracts; `drill` and `ice` stay). Nothing offers a site.
+- **Old saves:** a save's `launchers` list that names a removed site loads without error and without effect (`techLaunchersApply` keeps only sites the map has); `ride` as how the old puzzle was solved is kept as it is.
+- **The ability and its chip:** the electric technician's ability is still the KINETIC LAUNCHER in the table, with nothing left to do on the map (its throw at an enemy went in `2026-11-17et`). So its **chip is not shown** (`techChipState`), and its INFO card says it has no use on the map for now. *The agent's, provisional: hiding the chip, and those words.* The site code in `js/techabilities.js` is kept and does nothing with an empty list.
+- **The catwalks:** their LEDGE (`ledge_catwalks`) stays, one way down. The way up that is built is BLOOM's REEF climb up their west face (below; `tests/reef.js`); nothing else goes up.
+- **Everything below about launcher sites, the lift and the ride is history.**
+- **Tests:** `tests/techabilities.js` ("LAUNCHER SITES ARE REMOVED": no site in the map, nothing offered where it was, the old save, the ledge for you and your squad; the real page: no chip, no label, a tap sets nothing up), `tests/rooms.js`, `tests/fluxmove.js`, `tests/facility.js`.
+
+**THE BOUNCE: Designed, not built** (the owner, 2026-12-18):
+- **Whose:** the **HOVER SHELL**'s ability. The owner: "the hover shell is the metal technician [...] it's the bounce ability on the hover shell." The Hover Shell is the **METAL Technician**: METAL is on the element chart (`js/elements.js`) and has no followers yet, so it is a creature **not in the game**, and a new creature starts with its deep interview (`AGENTS.md`). Nothing of it is designed or built. The electric Technician stays the MANTA RAY and does not bounce.
+- **What:** "You can use the hover shell to bounce up to an area to obtain items from new areas but it's just you who can bounce up. The hover shell stands still and you bounce up." Only you go up.
+- **How it starts:** "Positioning the the creature, one or two tiles away from a ledge"; then "You jump on top of the hover shell itself, or you interact with it when it's positioned near a ledge."
+- **The way back down:** "Make a broken ramp that can be reverse navigated": a broken ramp walked only downward.
+- **The squad meanwhile:** "Wait below".
+- **Where:** the catwalks are one of its new areas (the owner asked, was told yes). Until the Hover Shell exists the catwalks are reached only by BLOOM's REEF climb.
+- **Open** (`OPEN-QUESTIONS.md`, "The launcher sites removed, the bounce"): which other ledges; where the broken ramps stand; a battle up there with only you; the Hover Shell itself (its interview). No number, look or place is decided.
 
 **A LIFT since build `2026-11-17et`** (the owner, 2026-11-28: "The launcher needs to be redesigned to only propel the player upwards like an elevator, but it will launch them still"; the Notion note of 2026-11-20: "the launcher can only launch vertically and one cell over"). Asked, of what was offered: who rides, **"You and followers"** (passed over: only you; you choose each time); the throw at an enemy, **"Remove it"** (passed over: keep it for now); the two spots, **"Arena only for now"** (passed over: the Sewers' removed; both made lifts).
 - **The throw at an enemy is removed.** The ability has no aim; `techLaunchAt` refuses ("THE LAUNCHER NO LONGER THROWS AT ENEMIES"). *Everything under "Combat" below, and its numbers (damage, the thrown follower's 10, the 60 s cooldown), is superseded and kept as history.* **Open:** a new combat ability for the electric technician.
@@ -54,7 +78,7 @@ The follower runs to the technician and is thrown in an arc at the enemy. On imp
 
 The cooldown starts when the follower leaves the ground. A throw called off (the enemy died first, or the follower could not reach the technician in `loadWait`, 8 s) costs no cooldown and gives no XP.
 
-### Exploration: launcher sites and the Arena Catwalk
+### Exploration: launcher sites and the Arena Catwalk (**Removed 2026-12-18**; history)
 
 A **launcher site** is map data (`launchSites` in `js/facilitymap.js`): where the launcher stands, where a follower it throws comes down, and the target room's **broken section** with the floor under it. The first site is in the arena under the catwalks' railing, between the two tanks' footbridges; it reaches the **Arena Catwalk**.
 
@@ -259,6 +283,6 @@ Still open:
 - **Fire, Thermite Drill:** "twice its normal hit" is read as twice followerAttack's plain hit (a quarter of its attack); what the rocks are for; what is in the hole (the insect burrow).
 - **Fire, the Thermite Burrower's FAULTLINE and BURROW STRIKE:** every number is provisional; the readings are in `OPEN-QUESTIONS.md` §1t; drawing a path with a finger on an iPad has not been tried by a person.
 - **Toxic, Blight Spider:** the death spill (left unresolved, as asked).
-- **Electric, Kinetic Launcher:** its provisional numbers (above) were confirmed as placeholders.
+- **Electric:** no map ability. The Kinetic Launcher is **Removed** (2026-12-18, above); the bounce is the Hover Shell's, the METAL Technician, designed, not built. A new combat ability for the electric technician was open before and still is.
 - **BLOOM, REEF:** its numbers and REEF PILLAR's are the agent's, provisional (build `2026-11-08m`), kept by the owner until a playtest; the readings answered (`CONVERSION.md` §11, item 10).
 - **Rooms:** forward rooms, nests, Crystal energy, equipment and the healing station wait ("Not yet").

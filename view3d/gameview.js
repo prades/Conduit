@@ -361,7 +361,7 @@ const GAMEVIEW = (function () {
   // THE CUBE: as js/hdsprites.js drawHdPlayer chooses its sheet, row and frames (its class gear; red-eyed when angry; walking while it moves)
   function cube(f0, dt) { const pl = GM.player, st = GM.playerState(), gear = GM.playerGear(st.walking), key = gear && JOBS[gear.key] ? gear.key : pl.angryTimer > 0 ? 'player_angry' : 'player';
     const row = gear ? GM.gearFacing(st.row) : st.row, walking = gear && key === gear.key ? gear.action : st.walking, b = bodyFor(pl, key, () => formBody(key)); if (!b) return;
-    turn(b, faceOf(row), dt); pose(b, walking ? 8 + (f0 / 4) % 8 : 0, (f0 / 7) % 8); stand(b, pl.visualX, pl.visualY, GM.flightLift(pl), SC_PLAYER); shown.add(pl); }
+    turn(b, faceOf(row), dt); pose(b, walking ? 8 + (f0 / 4) % 8 : 0, (f0 / 7) % 8); if (b.B.tick) b.B.tick(f0 / 60); stand(b, pl.visualX, pl.visualY, GM.flightLift(pl), SC_PLAYER); shown.add(pl); }
   // ONE OF YOURS (a follower, a recruit): its evolved form as js/evolution.js draws it (_evoFrame: its row, its frame, its size as it molts), or its egg as js/hdsprites.js drawHdEgg does.
   // False: the game draws it as ever (a form still cracking out of its egg, one under the floor, a ghost, one in smoke form, one with no model)
   // A FOLLOWER WHOSE BODY FAILS to build or pose is drawn by the game in 2D (its form not tried again), the view going on: one form's fault never stops the view. (It did: a Thunderhead in the

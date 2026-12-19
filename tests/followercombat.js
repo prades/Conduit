@@ -1,7 +1,7 @@
 // THE FOLLOWER COMBAT REDESIGN (the owner's brief "CONDUIT — FOLLOWER COMBAT REDESIGN · Fire & Electric Follower Attack Implementation Brief", 2026-11-02; docs/FOLLOWER-COMBAT-REDESIGN.md).
 // The brief's Phase 3 list: QUILLSTONE (QUILL BURST: exactly five quills, at once, each on its own, stopping at the first enemy, no piercing, no splash), EMBER HOOD (FIREBALL; HEXFIRE's circle
 // placed, stationary, its duration and damage, never growing or travelling), STATIC ORB (SONIC ROLL kept; PINBALL: the nearest targets, never one twice, ending, never looping), THUNDERHEAD
-// (CHAIN LIGHTNING by distance: clusters chain further, a gap breaks it; STATIC VORTEX: stationary, pulling in, biting on), and HOVER SHELL with its KINETIC LAUNCHER unchanged.
+// (CHAIN LIGHTNING by distance: clusters chain further, a gap breaks it; STATIC VORTEX: stationary, pulling in, biting on), and the MANTA RAY (the Hover Shell before) unchanged, its KINETIC LAUNCHER removed 2026-12-18.
 // THERMITE BURROWER (BURROW STRIKE's targeting and eruption; FAULTLINE's freehand path, followed under the floor, its eruptions, on a chip of its own beside the THERMITE DRILL; touch in the real browser).
 // Every number read here is the code's own, PROVISIONAL constant.
 const fs = require('fs');
@@ -426,10 +426,10 @@ function measure(w, h) {
     }
 
     // ── HOVER SHELL ─────────────────────────────────────────
-    group('HOVER SHELL (electric Technician) and its KINETIC LAUNCHER: unchanged');
-    check('the Kinetic Launcher keeps its id, name, chip and colour; since build 2026-11-17et it has no aim (its throw at an enemy is removed, the owner, 2026-11-28) and one new number (how near a lift a squad member is launched after you)', () => {
-        const r = J(`(function(){ const a = TECH_ABILITIES.electric, o = {}; for (const k in a) o[k] = typeof a[k] === 'function' ? 'fn' : a[k]; return { ab: o, launch: TECH_AB.launch }; })()`);
-        same(JSON.stringify(r.ab), JSON.stringify({ id: 'kinetic_launcher', name: 'KINETIC LAUNCHER', short: 'LAUNCH', icon: '⚡', col: '#ffe733', aim: [], use: 'fn', ask: 'fn' }), 'the ability');
+    group('THE MANTA RAY (electric Technician; the Hover Shell before): its KINETIC LAUNCHER removed (2026-12-18), the rest unchanged');
+    check('the Kinetic Launcher is removed outright (2026-12-18; the owner: "the kinetic launcher is just removed"): the electric technician has no row in the abilities\' table; the flights\' numbers, which the ledge and the climbs share, are as they were', () => {
+        const r = J(`(function(){ return { ab: typeof TECH_ABILITIES.electric, launch: TECH_AB.launch }; })()`);
+        same(r.ab, 'undefined', 'the electric technician\'s ability');
         same(JSON.stringify(r.launch), JSON.stringify({ cooldown: 3600, selfDamage: 10, powerMult: 3, siteXp: 100, hitReach: 1.6, loadReach: 1.3, loadWait: 480, flight: 40, peak: 70, siteFlight: 64, sitePeak: 120, dropFlight: 28, near: 6, follow: 14, setupWalk: 1200, setup: 120 }), 'its numbers');
     });
     check('the electric technician (the MANTA RAY since build 2026-11-17de, the Hover Shell before: a new body under the same id) is otherwise as it was: SHOCK ZAP its only move (BASH until build 2026-11-09c, the owner\'s pick in its place; the design notes give it none), no named shot, its types (Crushing, Earthquake) and subclass (Mollusk since build 2026-11-17df, the owner: "This creature is mollusk type"; the Hover Shell was a Drone), and the Technicians\' shared plain hit within 4 tiles', () => {
