@@ -68,7 +68,10 @@
 Three robots banned from the Crystal's Circuit for the trick they still fight with; rivals of each other.
 - **SNARE (Gambler):** a squat trapper under a camouflage tarp, quiet, never looks at you; banned for rigging the arena floor; trick TRIPWIRE; forever the runner-up; wants "to win chips" (the Underground's word for the cards bet).
 - **SURGE (Technomancer):** jittery and loud, a coil on its head; banned for overloading the floor; trick LIVE WIRE; the arena's electrician once; wants the crowd's love (lights flicker, its coil crackles when excited).
-- **GRAFT (Mutator):** a patchwork robot of grafted creature parts, gleeful; collects pieces of beaten followers; banned for splicing a follower mid-match; trick SPLICE; once bred followers for other contestants; wants the perfect creature, keeps offering to "improve" yours.
+- **GRAFT (Mutator):** a patchwork robot of grafted creature parts, gleeful; collects pieces of beaten followers; banned for splicing a follower mid-match; trick SPLICE; once bred followers for other contestants; wants the perfect creature, keeps offering to "improve" yours. **Has a lab in the sewers** (the owner, 2026-12-11; nothing designed).
+
+### [2026-12-12] JACKPOT, The Underground's casino owner (**Decided**, nothing designed)
+- A robot who is a slot machine himself, running a little casino off to the side in one of The Underground's rooms (a roulette table, maybe slot machines on the wall). While he talks his reel spins; when a sentence ends it lands on his mood: happy, angry, dollar signs or laughing. Hot-tempered, fast and loud, bolted behind his counter (coins spill when he's happy, bulbs flash his mood); his reel is always honest, even when his words lie. Side Quest's business partner. He gives jobs (collect debts, fix fights, fetch things, deal with rivals). The games are scenery for now. The casino is the Northwest Gallery, grown north, its scenery in the game since 2026-12-18 (JACKPOT, his counter, a roulette table, five slot machines; nothing talks yet). Lines in the game and jobs **Open** (`FACILITY-CIRCUIT.md` §0).
 
 ### The shopkeepers
 - **THE STOCKER** (look **chosen**: C, *"I like the stalker the most"*): the card shop's frantic keeper, *"a frantic store shop owner who always seems like he's got too much going on"*: a boxy robot on treads bent under a tower of booster boxes, three camera eyes looking three ways, a headset, arms full of packs (**Built** as a figure behind the counter; its name and lines **Open**).
@@ -127,7 +130,7 @@ Three robots banned from the Crystal's Circuit for the trick they still fight wi
 3. A holder's match is one card battle; bets are cards ("chips"); a loss costs your bet card.
 4. A beaten holder hands their class over in a scene, becomes your ally and scout. You hold one class at a time (traded back, it returns to its holder); every learned trick is kept.
 5. With your class you go back up for the **Expert** tournament. The club stays open for bets, and never reaches the story upstairs ("Kept apart").
-6. **The levee and FLOOD:** at a levee you sacrifice a follower to open the sewer's levels (it guards the spot until you come back for it); you get the dirty-trick card FLOOD: a turn after it is played the battlefield floods, badly hurting everything that is not water; a water follower of yours still standing wins the battle; after the battle the whole map floods, then drains.
+6. **The levee and FLUSH:** at a levee you sacrifice a follower to open the sewer's levels (it guards the spot until you come back for it); you get the dirty-trick card FLUSH: a turn after it is played the battlefield floods, badly hurting everything that is not water; a water follower of yours still standing wins the battle; after the battle the whole map floods, then drains.
 7. **Banned cards** (a rating over 1400 for 10 battles, banned forever above ground) are played **underground only** (`CARD-MARKET.md` §2b).
 
 ## 6. The old story (Superseded as the story 2026-12-05; still Built and playable)
@@ -165,8 +168,8 @@ Three robots banned from the Crystal's Circuit for the trick they still fight wi
 - The robots' standings board at the Circuit; their background rolls on the ticker (**Decided**, market stage 2).
 
 ## C. [BRANCH] The Underground
-- All of it: the club, the holders, betting, the crowd's favour, class cards and tricks that work only down there, the levee and FLOOD (**Approved direction**, nothing built).
-- **Open:** what Side Quest offers in place of the potion (*"part of the class tactics cards I guess"*); everyone's lines (*"more character interview before any lines"*); the holders' drawn looks and trick numbers; FLOOD's numbers; how many top cards a stake is drawn from; whether holders' cards can be won; how the sewer dungeon's design fits round the club.
+- All of it: the club, the holders, betting, the crowd's favour, class cards and tricks that work only down there, the levee and FLUSH (**Approved direction**, nothing built).
+- **Open:** what Side Quest offers in place of the potion (*"part of the class tactics cards I guess"*); everyone's lines (*"more character interview before any lines"*); the holders' drawn looks and trick numbers; FLUSH's numbers; how many top cards a stake is drawn from; whether holders' cards can be won; how the sewer dungeon's design fits round the club.
 - SHOOT, SMASH and HEALING SERUM stop working upstairs (**Confirmed**, not yet changed in the game).
 - **Trick cards** (the owner's idea, 2026-12-06, noted after this gathering was made): leave a follower at a junction (*"like for instance the water valve"*); it stays there and you get a trick card, played *"in place of a player card"* for 0 energy and 0 to 3 Instinct, setting off a trick the follower performs at that spot, such as moving *"a poison barrel"* into the arena for you to target and set off (**Idea**, nothing designed; `FACILITY-CIRCUIT.md` §0 TRICK CARDS, `OPEN-QUESTIONS.md` §2-trick).
 

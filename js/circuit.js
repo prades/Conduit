@@ -28,8 +28,8 @@ const CIRCUIT = {
     robots: [
         // `area`: the part of the hexagon floor it hangs out in (the owner, 2026-12-06: "the carriers are movable. They move around and hang out around the server room and the experiment lab";
         // "Fire: Server Room"; of the tutorial's Main Hallway: "it starts in the server room and hang out there forever"), tools/hexfloor.js `zones`; `toward`/`dist` only where the area is missing
-        { id: "carrier_fire", style: "fire", name: "FIRE CARRIER", forms: ["quillstone"], level: 4, toward: [1, 0.15], dist: 6, area: "front_lobby" },
-        { id: "carrier_ice", style: "ice", name: "ICE CARRIER", forms: ["maw", "rimestar"], level: 6, toward: [-1, -0.2], dist: 7, area: "hx_lab" },
+        { id: "carrier_fire", style: "fire", name: "FIRE CARRIER", forms: ["quillstone"], level: 4, toward: [1, 0.15], dist: 6, area: "front_lobby", more: ["embercowl", "thermite"], grow: [1, 2, 2, 3] },   // (`more`, `grow`: its stages 2 to 4, CIRCUIT.solo below)
+        { id: "carrier_ice", style: "ice", name: "ICE CARRIER", forms: ["maw", "rimestar"], level: 6, toward: [-1, -0.2], dist: 7, area: "hx_lab", more: ["igloo"], grow: [2, 2, 3, 3] },
         // BRAK, the GROUND robot (docs/GROUND-LINE.md §5.9; the owner, 2026-12-13: "GROUND: yes, a new one", its name "Brak", "GROUND robot: the Underground", "GROUND robot: all three", "GROUND robot:
         // quake"): DUSTJAW, ADOBE and DUST FEELER; `room`: a room of the floor it keeps to (its own cells, not a sketch's area), `near` a buried spot of DUST FEELER's it stands by (js/groundmoves.js
         // GROUND_CACHES), never on it; `prize`: a GROUND egg for its first defeat in a save (circuitEggPrize). Its level the agent's, provisional ("a little above the Ice Carrier's 6")
@@ -50,6 +50,20 @@ const CIRCUIT = {
     // at 6 and Brak's three at 7); its deck by stage: js/circuitcards.js CIRCUIT_DECKS. `rim`: how they roam (all the agent's, provisional; _ciRimBuild below): the net of points they walk on,
     // every `deg` degrees and every `ring` tiles from `in` to `out` tiles outside the terraces' edge, `clear` tiles of open floor round each, `door` tiles from a doorway, the ledge's landing and
     // the stairs; `gap` angles left free at each end of a robot's stretch; its pace (tiles a frame), how long it pauses (frames), how many joins of the net a walk is; it stops while you are within `stopNear` tiles
+    // THE ROBOTS' REWARDS AND EVERY ROBOT'S STAGES (the owner, 2026-12-18: "So, no, I don't think the carriers should give followers or eggs. They can give maybe an energy card of their type and say
+    // something like, encourage you to try out my element sometime. Yeah, they should definitely have stages. And maybe higher rewards you can get, cards of that type. Tactic cards, modify cards.";
+    // asked: "No Carrier, tutorial kept"; "Every win"; "Stages 3 and 4 only"; "Each on its own"; docs/FACILITY-CIRCUIT.md §2.13):
+    //   `solo`    the Fire Carrier, the Ice Carrier and Brak have four stages too, EACH ON ITS OWN: a win moves that robot up a stage, stage 4 stays. Stage 1 is what each was (its forms, level and
+    //             deck); each stage after adds `level` to its forms' level, cards to its deck (js/circuitcards.js CIRCUIT_DECKS `stages`) and, where it has fewer than three forms, forms of its
+    //             element (the robot's `more` and `grow`). Never in the Circuit's tutorial: its matches stay as they are. A win's shards by that robot's stage, as the arena's (`arena.shards`).
+    //   `energy`  every win over a Carrier gives one energy card of its element, with its line (CIRCUIT.lines `energy`); Brak, no Carrier, the same once GROUND's cards are found in the save
+    //   `prizes`  the first win over a robot at stage 3 gives a tactic card of its element, the first at stage 4 a MODIFY card of it (flux has no MODIFY card: another tactic card of flux; GROUND has
+    //             no tactic card at all: Brak gives none), once a robot a stage, kept in the save. The picks, from its own deck where its element's card is in it: THE AGENT'S, PROVISIONAL
+    // The levels, the added forms and the decks of stages 2 to 4, and the shards for these three: THE AGENT'S, PROVISIONAL.
+    solo: { level: 2 },
+    energy: { n: 1 },
+    prizes: { carrier_fire: { 3: "on_a_roll", 4: "inferno_lash" }, carrier_ice: { 3: "mark", 4: "shatter_tc" }, carrier_core: { 3: "quake", 4: "elem_block" }, carrier_toxic: { 3: "contagion", 4: "corrode" },
+        carrier_electric: { 3: "static_field", 4: "amped" }, carrier_flux: { 3: "void_pull", 4: "phase_swap_tc" } },
     arena: { room: "arena", ramp: "r_arena_bowl", stages: 4, forms: [1, 2, 2, 3], levels: [4, 6, 8, 10], shards: [10, 20, 30, 40],
         rim: { in: 0.2, out: 3.2, ring: 0.3, clear: 0.6, door: 3.5, deg: 4, gap: 2, pace: 0.016, waitMin: 150, waitMax: 420, legMin: 4, legMax: 12, stopNear: 4 } },
     colours: { fire: "#ff8a3a", ice: "#7fd8ff", electric: "#ffe733", toxic: "#8cff5a", flux: "#c07bff", core: "#ffd27a", blossom: "#ff8fd0", water: "#4fb6ff", ground: "#d2a86e" },   // the style's colour (its band, eye, capsules)
@@ -64,34 +78,41 @@ const CIRCUIT = {
         carrier_fire: { hello: "Fresh off the lab floor? Good. I don't wait and I don't block. Tap me when you want a fight.",
                         challenge: "Straight at you. No tricks, no waiting!",
                         lose: "Ha! You hit harder than you look. Take the pack. You earned it.",
-                        win: "Too slow! Patch your squad up and come back hotter." },
+                        win: "Too slow! Patch your squad up and come back hotter.",
+                            energy: "Here, a fire energy card. Try my element sometime. It hits first." },   /* (a win's energy card: the agent's line, PROVISIONAL) */
         carrier_ice:  { hello: "Careful, challenger. I find the weakest one in your squad, and I finish it first.",
                         challenge: "Let's see who cracks first in the cold.",
                         lose: "...Well played. I didn't see that coming.",
-                        win: "Patience beats force. Rest your squad, then try me again." },
+                        win: "Patience beats force. Rest your squad, then try me again.",
+                            energy: "A card of ice energy for you. Try my element sometime. It rewards patience." },   /* (a win's energy card: the agent's line, PROVISIONAL) */
         // BRAK's, in the quake style's voice (slow them all, then sink them while they're bunched): the agent's lines, PROVISIONAL, for the owner
         brak:         { hello: "Feel that rumble? That's me. Brak. Tap me if you want the floor to drop out from under you.",
                         challenge: "Hold still. It's easier when you can't move.",
                         lose: "...The ground gave way under me. Take the egg. It's GROUND, like me. You earned it.",
-                        win: "Slowed, stuck, sunk. Rest up, and come back lighter on your feet." },
+                        win: "Slowed, stuck, sunk. Rest up, and come back lighter on your feet.",
+                            energy: "A GROUND energy card. Try my element sometime. It holds." },   /* (a win's energy card: the agent's line, PROVISIONAL) */
         // THE ARENA'S FOUR (2026-12-18), each in its style's voice (§2.8: core BULWARK holds the line, toxic BLIGHT wears down, electric CHANNELER saves up for a surge, flux TRICKSTER moves
         // you out of position): the agent's lines, few and plain, PROVISIONAL, for the owner to vet one by one
         carrier_core:     { hello: "I hold this side of the rim. Tap me when you want to try the wall.",
                             challenge: "Hit me. Then I hit back.",
                             lose: "The wall broke. Take your shards.",
-                            win: "The wall held. Come back stronger." },
+                            win: "The wall held. Come back stronger.",
+                            energy: "A core energy card. Try my element sometime. It does not break." },   /* (a win's energy card: the agent's line, PROVISIONAL) */
         carrier_toxic:    { hello: "Mind the air near me. Tap me if you want a slow fight.",
                             challenge: "A little poison on each of you. Then I wait.",
                             lose: "You outlasted it. Take your shards.",
-                            win: "It wears everyone down. Rest, then try again." },
+                            win: "It wears everyone down. Rest, then try again.",
+                            energy: "A toxic energy card. Try my element sometime. It only needs time." },   /* (a win's energy card: the agent's line, PROVISIONAL) */
         carrier_electric: { hello: "I'm charging. Tap me when you want to see what I saved up.",
                             challenge: "Wait for it... wait for it...",
                             lose: "All spent. Take your shards.",
-                            win: "That was the surge. Come back when you can take it." },
+                            win: "That was the surge. Come back when you can take it.",
+                            energy: "An electric energy card. Try my element sometime. Save it up." },   /* (a win's energy card: the agent's line, PROVISIONAL) */
         carrier_flux:     { hello: "Stand wherever you like. Tap me and I'll move you.",
                             challenge: "You're not where you think you are.",
                             lose: "You kept your footing. Take your shards.",
-                            win: "Out of position, every time. Try again." },
+                            win: "Out of position, every time. Try again.",
+                            energy: "A flux energy card. Try my element sometime. Nobody stays put." },   /* (a win's energy card: the agent's line, PROVISIONAL) */
     },
     // STROLL AND PAUSE (the owner, 2026-12-06: "Stroll and pause"): a robot walks to a spot in its area, lingers, then wanders on; it stops while you are near it, and its spot is where it
     // goes back to after a battle. The agent's numbers, provisional: its pace (tiles a frame), how long it lingers (frames, at 60 a second), how far a stroll goes (tiles)
@@ -102,10 +123,12 @@ const CIRCUIT = {
     reward: { pack: "pack1" },   // a first win's booster pack (opened free)
     // A WIN'S EGG (the owner, 2026-12-13: "Followers, under 3", "All Carriers"; circuitEggWon below): given while you own fewer than `under` followers; its class your choice of `classes`; `line` a
     // Carrier's words with its box when the tutorial has none for it (the agent's, PROVISIONAL)
-    egg: { under: 3, classes: ["brawler", "sniper", "camper"], line: "One of my eggs is yours. Pick its class." },
+    // SUPERSEDED 2026-12-18 (the owner: "I don't think the carriers should give followers or eggs"; "No Carrier, tutorial kept"): `on` false, no Carrier gives an egg after the tutorial
+    // (circuitEggDue); the tutorial's own two eggs (js/circuittutorial.js) and Brak's GROUND egg (`prize`, once a save) stay. The code below is kept, unreached.
+    egg: { on: false, under: 3, classes: ["brawler", "sniper", "camper"], line: "One of my eggs is yours. Pick its class." },
     base: null,             // its forms' base stats: the catalog's and the balance page's when present (js/showcase.js SHOWCASE.base)
 };
-const _ci = { robots: [], placed: false, active: null, prompt: null, el: null, egg: null, hops: [], rec: { beaten: {}, stage: 1, beat: {} }, ring: null, frozen: false };   // (rec: what the save keeps of the robots, circuitSave below; ring: the arena's rim walk)
+const _ci = { robots: [], placed: false, active: null, prompt: null, el: null, egg: null, hops: [], rec: { beaten: {}, stage: 1, beat: {}, stages: {}, prize: {} }, ring: null, frozen: false };   // (rec: what the save keeps of the robots, circuitSave below; ring: the arena's rim walk)
 function circuitOn() { return typeof HEX_FLOOR_ON !== "undefined" && !!HEX_FLOOR_ON && typeof facilityPlay !== "undefined" && !!facilityPlay; }
 function circuitRobots() { return _ci.robots; }
 function circuitActive() { return !!_ci.active; }   // (a challenge under way: its forms popping out or its battle on)
@@ -158,8 +181,16 @@ function circuitRivalEvolve(f, formId) {
 function circuitLineup(r) {
     const T = r && typeof circuitTutorialLineup === "function" ? circuitTutorialLineup(r) : null;
     if (T && T.forms && T.forms.length) return { forms: T.forms.slice(), eggs: !!T.eggs, level: T.level || r.def.level, evolve: T.evolve || null, tut: true };
+    if (r && r.def && !circuitArenaIs(r)) { const S = circuitStageOf(r), D = r.def, all = D.forms.concat(D.more || []), n = D.grow ? D.grow[S - 1] || D.forms.length : D.forms.length; return { forms: all.slice(0, Math.max(1, n)), eggs: false, level: D.level + CIRCUIT.solo.level * (S - 1), evolve: null, tut: false, stage: S }; }   // (EVERY ROBOT'S STAGES: at stage 1 exactly what it was)
     if (circuitArenaIs(r)) { const A = CIRCUIT.arena, S = circuitArenaStage(); return { forms: r.def.forms.slice(0, Math.max(1, A.forms[S - 1] || 1)), eggs: false, level: A.levels[S - 1] || r.def.level, evolve: null, tut: false, stage: S }; }   // (THE ARENA'S STAGES: so many forms at that level)
     return { forms: r.def.forms.slice(), eggs: false, level: r.def.level, evolve: null, tut: false };
+}
+// THE STAGE A ROBOT IS ON, 1 to 4: the arena's for its four, its own for the others (never past 1 while the Circuit's tutorial runs: its matches stay as they are)
+function circuitStageOf(r) {
+    const id = typeof r === "string" ? r : r && r.id, D = CIRCUIT.robots.find(R => R.id === id); if (!D) return 1;
+    if (D.rim !== undefined) return circuitArenaStage();
+    if (typeof circuitTutorialOn === "function" && circuitTutorialOn()) return 1;
+    return Math.max(1, Math.min(CIRCUIT.arena.stages, (_ci.rec.stages[id] | 0) || 1));
 }
 function circuitActiveLineup(id) { const A = _ci.active; return A && A.r && (!id || A.r.id === id) ? A.lineup || null : null; }
 
@@ -300,7 +331,7 @@ function circuitTick() {
         const prizeEgg = circuitEggPrize(r); if (first) circuitReward(r);   // (a robot's own prize egg first, while one is owed: a GROUND egg makes GROUND's ward one a robot can give, js/config.js elementCardsFound)
         const tut = typeof circuitTutorialRobotLost === "function" && circuitTutorialRobotLost(r, A.lineup || null);   // (THE CIRCUIT'S TUTORIAL: a Carrier beaten in its match gives you one of its eggs, js/circuittutorial.js)
         if (!tut && !prizeEgg) circuitEggWon(r, A.lineup || null);   // (outside it: one of its eggs while you have fewer than three followers, the owner, 2026-12-13; not on a win that gave its prize egg)
-        _ci.rec.beaten[r.id] = 1; circuitArenaWon(r);   // (THE ARENA: its stage's shards on every win, and all four beaten moves them all up a stage)
+        _ci.rec.beaten[r.id] = 1; circuitWon(r, A.lineup || null);   // (a win's shards, energy card and stage: THE ARENA's four together, the others each on its own)
         if (typeof facilitySaveWrite === "function") facilitySaveWrite();   // (kept at once: a first win's pack and ward are not paid again after a reload)
         return;
     }
@@ -404,6 +435,7 @@ function circuitRosterLevels() {
 function circuitEggLevel(r) { const L = circuitRosterLevels(); if (!L.length) return Math.max(1, (r && r.def && r.def.level) || 1); return Math.max(1, Math.round(L.reduce((s, v) => s + v, 0) / L.length)); }
 // would a win over `r` give an egg now? (U: the lineup it sends out; one the tutorial asked for gives the tutorial's egg, not this)
 function circuitEggDue(r, U) {
+    if (!CIRCUIT.egg.on) return false;   // (SUPERSEDED 2026-12-18: no Carrier gives an egg after the tutorial)
     if (!r || !r.def || !circuitOn() || (U && U.tut) || _ci.egg) return false;
     if (typeof circuitTutorialOn === "function" && circuitTutorialOn()) return false;
     return circuitRosterLevels().length < CIRCUIT.egg.under;
@@ -455,7 +487,7 @@ function circuitEggObjective() {
 // THE SAVE (js/facilitysave.js `cegg`): the Carrier whose egg waits; put back after the robots are placed (js/facilityplay.js). A Carrier the game no longer has: nothing waits
 function circuitEggSave() { return _ci.egg ? { robot: _ci.egg.robot } : undefined; }
 function circuitEggApply(d) {
-    _ci.egg = null; if (!d || typeof d !== "object" || typeof d.robot !== "string") return false;
+    _ci.egg = null; if (!CIRCUIT.egg.on || !d || typeof d !== "object" || typeof d.robot !== "string") return false;   /* (an egg that waited in a game saved before 2026-12-18 waits no more) */
     if (!_ci.robots.some(q => q.id === d.robot)) return false;
     _ci.egg = { robot: d.robot, away: undefined }; return true;
 }
@@ -494,6 +526,25 @@ function circuitArenaWon(r) {
     }
     r.full = circuitLineup(r).forms.length;   // (its capsules lit again: a robot of the arena can always be fought again)
     return pay;
+}
+// A WIN OVER ANY ROBOT (circuitTick; the owner, 2026-12-18, CIRCUIT.solo above): outside the Circuit's tutorial, its stage's shards and its stage (the arena's four together, circuitArenaWon;
+// the others each on its own, _ciSoloWon), one energy card of its element with its line, and at stages 3 and 4 its card, once. Said in that order once you can see it (_ciNotice)
+function _ciSoloWon(r) {
+    const A = CIRCUIT.arena, S = circuitStageOf(r), pay = circuitArenaShards(S);
+    if (pay > 0 && typeof shardCount === "number") { shardCount += pay; _ciNotice("+\u25c6" + pay + " SHARDS \u00b7 " + r.def.name + " \u00b7 STAGE " + S + " OF " + A.stages, r.col); }
+    if (S < A.stages) { _ci.rec.stages[r.id] = S + 1; _ciNotice(r.def.name + " \u00b7 STAGE " + (S + 1) + " OF " + A.stages + " \u00b7 IT GROWS STRONGER", "#ffd27a", 34); }
+    return pay;
+}
+function circuitWon(r, U) {
+    if (!r || !r.def || (U && U.tut) || (typeof circuitTutorialOn === "function" && circuitTutorialOn())) return null;   // (the tutorial's matches pay what they paid)
+    const S = circuitStageOf(r), out = { stage: S, shards: circuitArenaIs(r) ? circuitArenaWon(r) : _ciSoloWon(r), energy: null, card: null }, el = r.def.style;
+    if (typeof energyAdd === "function" && energyAdd(el, CIRCUIT.energy.n)) {   // (an element whose cards are not found in the save yet gives none: GROUND before Brak's egg)
+        out.energy = el; _ciNotice("+" + CIRCUIT.energy.n + " " + (typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY CARD", r.col, 68);
+        const t = CIRCUIT.lines[r.id] && CIRCUIT.lines[r.id].energy; if (t && typeof dialogueSay === "function") dialogueSay(circuitSpeaker(r), t, { key: "circuit:" + r.id + ":energy:" + (r.wins || 0), group: "circuit:energy:" + r.id });   // (after its line for losing, not in its place)
+    }
+    const id = S >= 3 && CIRCUIT.prizes[r.id] ? CIRCUIT.prizes[r.id][S] : null, k = r.id + ":" + S;
+    if (id && !_ci.rec.prize[k] && typeof tacticAdd === "function" && tacticAdd(id, 1)) { _ci.rec.prize[k] = 1; out.card = id; const C = typeof tacticDef === "function" ? tacticDef(id) : null; _ciNotice("A CARD FOR STAGE " + S + " \u00b7 " + (C ? C.name : String(id).toUpperCase()), "#d9b8ff", 102); }
+    return out;
 }
 // THE RIM WALK: where a robot of the arena may walk, made once a map: a net of points on the rim round the bowl. A point every `deg` degrees round the bowl's middle and every `ring` tiles out,
 // from `in` to `out` tiles outside the terraces' edge, kept where it is the arena's own floor at the rim's height (never a terrace), with `clear` tiles of open floor all round it (no lamp,
@@ -584,14 +635,19 @@ function circuitArenaPut(id, t) {
 // THE SAVE (js/facilitysave.js `crob`): every robot beaten once (its first win's pack and ward are paid once a save: until 2026-12-18 this was not kept, and a reload paid them again), the arena's
 // stage and which of its robots are beaten at it. Put back after the robots are placed (js/facilityplay.js). A game saved before has no `crob`: stage 1, nothing beaten at it, and a robot the
 // card market's record says you have beaten (js/cardmarket.js: its losses) counts as beaten once. Anything malformed: as a game saved before.
-function circuitSave() { return { beaten: Object.keys(_ci.rec.beaten).filter(id => _ci.rec.beaten[id]), stage: circuitArenaStage(), beat: Object.keys(_ci.rec.beat).filter(id => _ci.rec.beat[id]) }; }
+function circuitSave() {   // (since 2026-12-18 also `stages`: each other robot's own stage above 1; `prize`: the stage 3 and stage 4 cards given, "<robot>:<stage>")
+    const st = {}; for (const id in _ci.rec.stages) if (_ci.rec.stages[id] > 1) st[id] = _ci.rec.stages[id];
+    return { beaten: Object.keys(_ci.rec.beaten).filter(id => _ci.rec.beaten[id]), stage: circuitArenaStage(), beat: Object.keys(_ci.rec.beat).filter(id => _ci.rec.beat[id]), stages: st, prize: Object.keys(_ci.rec.prize).filter(k => _ci.rec.prize[k]) };
+}
 function circuitApply(d, saved) {
-    const ids = new Set(CIRCUIT.robots.map(R => R.id)), rim = new Set(CIRCUIT.robots.filter(R => R.rim !== undefined).map(R => R.id)), rec = { beaten: {}, stage: 1, beat: {} };
+    const ids = new Set(CIRCUIT.robots.map(R => R.id)), rim = new Set(CIRCUIT.robots.filter(R => R.rim !== undefined).map(R => R.id)), rec = { beaten: {}, stage: 1, beat: {}, stages: {}, prize: {} };
     const list = (L, ok, into) => { if (Array.isArray(L)) for (const id of L) if (typeof id === "string" && ok.has(id)) into[id] = 1; };
     if (d && typeof d === "object" && !Array.isArray(d)) {
         list(d.beaten, ids, rec.beaten);
         const n = Math.round(Number(d.stage)); if (n >= 1 && n <= CIRCUIT.arena.stages) rec.stage = n;
         list(d.beat, rim, rec.beat);
+        if (d.stages && typeof d.stages === "object" && !Array.isArray(d.stages)) for (const id of ids) { const m = Math.round(Number(d.stages[id])); if (!rim.has(id) && m >= 2 && m <= CIRCUIT.arena.stages) rec.stages[id] = m; }
+        if (Array.isArray(d.prize)) for (const k of d.prize) if (typeof k === "string" && /^[a-z_]+:[34]$/.test(k) && ids.has(k.split(":")[0])) rec.prize[k] = 1;
         if (rec.stage < CIRCUIT.arena.stages && rim.size && [...rim].every(id => rec.beat[id])) { rec.stage++; rec.beat = {}; }   // (all four beaten and not moved up: moved up now)
     } else if (saved && typeof marketRecord === "function" && typeof marketRobotKey === "function") {
         for (const id of ids) { let o = null; try { o = marketRecord(marketRobotKey(id)); } catch (e) { o = null; } if (o && o.l > 0) rec.beaten[id] = 1; }   // (a game saved before: the market's record of your wins over it)
@@ -670,7 +726,7 @@ function circuitPrompt(r, how) {
     }
     if (!r) { _ci.prompt = null; if (!_ci.leaving) { _ci.el.classList.remove("open"); _ci.el.classList.remove("auto"); } return true; }   // (sweeping out: its own timer shuts it, _ciVsLeave)
     _ciVsStop(); _ci.prompt = r; const auto = how === "auto";
-    const arena = circuitArenaIs(r), stage = arena ? " \u00b7 STAGE " + circuitArenaStage() + " OF " + CIRCUIT.arena.stages : "";   /* (THE ARENA: its stage) */
+    const arena = circuitArenaIs(r), staged = !circuitLineup(r).tut && !(typeof circuitTutorialOn === "function" && circuitTutorialOn()), stage = staged ? " \u00b7 STAGE " + circuitStageOf(r) + " OF " + CIRCUIT.arena.stages : "";   /* (its stage: every robot has four since 2026-12-18, the arena's four one between them; none in the tutorial) */
     const ys = typeof partyMembers === "function" ? partyMembers().length : 0, yt = (typeof playerClassKey !== "undefined" && playerClassKey && typeof className === "function" ? className(playerClassKey) + " \u00b7 " : "") + (ys ? "YOUR SQUAD \u00b7 " + ys + (ys === 1 ? " FOLLOWER" : " FOLLOWERS") : "CHALLENGER");
     const tag = (typeof energyLabel === "function" ? energyLabel(r.def.style) : String(r.def.style || "").toUpperCase()) + " \u00b7 " + (auto ? "CHALLENGES YOU!" : "CHALLENGER") + stage + ((arena ? circuitArenaBeat(r.id) : r.beaten) ? " \u00b7 BEATEN" : "");   // (an arena robot's stage and BEATEN in this line, not after its name: too long there for the bar)
     if (_ci.el.style && typeof _ci.el.style.setProperty === "function") { _ci.el.style.setProperty("--ci", r.col); _ci.el.style.setProperty("--you", typeof playerClassKey !== "undefined" && playerClassKey && typeof classColour === "function" ? classColour(playerClassKey) : "#19e6c1"); }

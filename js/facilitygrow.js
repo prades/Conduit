@@ -66,6 +66,9 @@ function undergroundApply(M) {
     for (const i of M.interiors) if (i.under === OLD) i.under = "arena";
     for (const p of M.portals) { if (p.id === "portal_arena_sewers") { p.to = "portal_underground_arena"; p.label = "THE UNDERGROUND"; } if (p.id === "portal_subway_sewers") { p.to = "portal_underground_subway"; p.label = "THE UNDERGROUND"; } }
     for (const r of M.relays || []) if (Array.isArray(r.powers) && r.powers.includes(OLD)) r.powers = r.powers.map(id => id === OLD ? "sd_west_walk_n" : id);
+    // THE CASINO'S BLACKJACK (docs/FACILITY-CIRCUIT.md §0; the owner, 2026-12-18): JACKPOT's counter is a station (js/casino.js STATION_KINDS.blackjack)
+    if (M.props.some(p => p.id === "sd_casino_counter") && !M.stations.some(s => s.id === "st_casino_blackjack")) M.stations.push({ id: "st_casino_blackjack", room: "sd_nw_gallery", prop: "sd_casino_counter", kind: "blackjack" });
+    if (M.props.some(p => p.id === "sd_casino_roulette") && !M.stations.some(s => s.id === "st_casino_roulette")) M.stations.push({ id: "st_casino_roulette", room: "sd_nw_gallery", prop: "sd_casino_roulette", kind: "roulette" });   // (its wheel: js/casino.js STATION_KINDS.roulette)
     const props = new Set(M.props.map(p => p.id)); M.stations = M.stations.filter(s => !s.prop || props.has(s.prop));
     M._underground = true;
     return M;

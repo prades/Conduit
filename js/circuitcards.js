@@ -21,12 +21,13 @@
 
 const CIRCUIT_DECKS = {
     // the Fire Carrier (VANGUARD; one QUILLSTONE, a Brawler): every card a hit or a hit after a walk; the two class cards free on its Brawler
-    carrier_fire: { energy: { fire: 10 }, tactics: { heavy_blow: 2, guard_break: 1, charge: 2, inferno_lash: 2, breakthrough: 1, raw_power: 1, on_a_roll: 1 } },
+    // (`more`: its stages 2, 3 and 4, each the cards added to the stage before, the owner, 2026-12-18, "Each on its own": the agent's, PROVISIONAL; stage 1 is the deck as it was)
+    carrier_fire: { energy: { fire: 10 }, tactics: { heavy_blow: 2, guard_break: 1, charge: 2, inferno_lash: 2, breakthrough: 1, raw_power: 1, on_a_roll: 1 }, more: [{ charge: 1, flashpoint: 1 }, { inferno_lash: 1, heavy_blow: 1 }, { flashpoint: 1, breakthrough: 1 }] },
     // the Ice Carrier (HUNTER; FROST MAW a Brawler, RIMESTAR a Mage): slows (PIERCE), then MARK, FINISH and SHATTER on the slowed or weakest; ELEMENTAL SURGE free on its Mage; HOLD THE LINE its TEAM card
-    carrier_ice: { energy: { ice: 10 }, tactics: { mark: 2, pierce: 2, finish: 2, shatter_tc: 1, backlash: 1, elem_surge: 1, hold_the_line: 1 } },
+    carrier_ice: { energy: { ice: 10 }, tactics: { mark: 2, pierce: 2, finish: 2, shatter_tc: 1, backlash: 1, elem_surge: 1, hold_the_line: 1 }, more: [{ pierce: 1, backlash: 1 }, { shatter_tc: 1, finish: 1 }, { mark: 1, hold_the_line: 1 }] },
     // Brak (QUAKE; DUSTJAW a Brawler, ADOBE a Mage, DUST FEELER a Technician; GROUND's stage 5): PIERCE to slow (first on one not slowed), a few hits, ELEMENTAL SURGE free on ADOBE, HOLD THE LINE its
     // TEAM card; its GROUND energy saved up on DUSTJAW for its SINKHOLE. The agent's, PROVISIONAL (no GROUND tactic card exists yet)
-    brak: { energy: { ground: 10 }, tactics: { pierce: 3, heavy_blow: 1, guard_break: 1, backlash: 1, finish: 1, elem_surge: 1, hold_the_line: 1 } },
+    brak: { energy: { ground: 10 }, tactics: { pierce: 3, heavy_blow: 1, guard_break: 1, backlash: 1, finish: 1, elem_surge: 1, hold_the_line: 1 }, more: [{ heavy_blow: 1, backlash: 1 }, { finish: 1, guard_break: 1 }, { elem_surge: 1, hold_the_line: 1 }] },
     // THE ARENA'S FOUR, A DECK FOR EACH OF ITS FOUR STAGES (the owner, 2026-12-18: "Scalable they get tougher decks as you beat them until they get final deck form 4 stages"; "Build from the
     // drafts"; docs/FACILITY-CIRCUIT.md §2.12). `stages`: stage 1 to 4, 4, 6, 8 and 10 tactic cards over 10 energy of its element. Stage 4 is §2.9's draft (never approved) as nearly as today's cards
     // and the robots' side allow: the draft's cards a robot cannot play yet (a block card, a card that moves its own form, a second turn) and the ones the game has not are left out and listed in
@@ -86,7 +87,11 @@ const CIRCUIT_CARDS = { draw: { energy: 1, tactic: 1 }, max: 6, teamHurt: 1 };  
 function _ccRob() { return typeof _cb !== "undefined" && _cb && _cb.rob ? _cb.rob : null; }
 function circuitCardsOn() { return !!_ccRob() && typeof cardBattleDeckOn === "function" && cardBattleDeckOn(); }
 function circuitCardsState() { const R = _ccRob(); if (!R) return null; return { id: R.id, style: R.style, energy: { pool: R.en.pool.length, hand: R.en.hand.slice(), used: R.en.used.length, on: [...R.en.on].map(([a, L]) => [a, L.slice()]) }, tactic: { pool: R.tc.pool.length, hand: R.tc.hand.slice(), used: R.tc.used.length }, inst: { ticks: R.inst.ticks, level: R.inst.level, picks: R.inst.picks.slice() }, played: R.played.slice() }; }
-function circuitDeckOf(id, stage) { let D = CIRCUIT_DECKS[id]; if (!D) return null; if (D.stages) { const S = stage || (typeof circuitArenaStage === "function" ? circuitArenaStage() : 1); D = D.stages[Math.max(1, Math.min(D.stages.length, S)) - 1]; }   /* (THE ARENA'S STAGES: its deck at the stage the arena is on) */ const energy = [], tactics = []; for (const el in D.energy) for (let i = 0; i < D.energy[el]; i++) energy.push(el); for (const t in D.tactics) for (let i = 0; i < D.tactics[t]; i++) tactics.push(t); return { energy, tactics }; }
+function circuitDeckOf(id, stage) {   // its deck at the stage it is on (THE ARENA's: `stages`; another robot's: its deck and, a stage at a time, `more`)
+    let D = CIRCUIT_DECKS[id]; if (!D) return null; const S = stage || (typeof circuitStageOf === "function" ? circuitStageOf(id) : 1);
+    if (D.stages) D = D.stages[Math.max(1, Math.min(D.stages.length, S)) - 1];
+    else if (D.more && S > 1) { const t = Object.assign({}, D.tactics); for (let k = 0; k < S - 1 && k < D.more.length; k++) for (const c in D.more[k]) t[c] = (t[c] || 0) + D.more[k][c]; D = { energy: D.energy, tactics: t }; }
+    const energy = [], tactics = []; for (const el in D.energy) for (let i = 0; i < D.energy[el]; i++) energy.push(el); for (const t in D.tactics) for (let i = 0; i < D.tactics[t]; i++) tactics.push(t); return { energy, tactics }; }
 function _ccMine(a) { return !!a && typeof _cb !== "undefined" && _cb.foes.indexOf(a) >= 0; }   // (one of the robot's forms in this battle)
 function _ccYours() { return typeof _cbSquad === "function" ? _cbSquad().filter(f => f && !f.dead && f.health > 0) : []; }
 function _ccForms() { return typeof _cb === "undefined" ? [] : _cb.foes.filter(a => typeof _cbFoeOk === "function" && _cbFoeOk(a) && !a.showcaseDummy); }
