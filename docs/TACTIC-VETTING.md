@@ -92,3 +92,20 @@ The owner: "let's go over the starter deck. Interview me about each of the cards
 - **The deck's plan:** "Pick 1 of 3 starters": three small themed starter decks, the player chooses one. The three themes are **open**.
 - **The hand** (the owner, in the same interview; it replaces the Instinct rewrite of the hand left open on 2026-12-12): "the energies should be equal to your instinct level starting I mean, plus one"; asked which reading: "How about you start with two energy and two cards otherwise other cards and then you can [...] draw a card based on your instinct level". So: **the opening hand is 2 energy cards and 2 other cards; after it, what you draw goes by your Instinct level.** How many a round at each level, and whether energy and other cards are still drawn apart, are **open**. "I wouldn't make it to where you don't have to choose anymore" (the transcript's words; its sense not confirmed).
 - **Open, the fix for each card that is not "keep":** QUICK STEP (showing the second order), TAG TEAM, ELEMENTAL SURGE, FOCUS against OVERCHARGE, COVER (showing who is covered), RALLY.
+
+### The three starter decks (the owner, 2026-12-19, by question boxes; **Designed, nothing built**)
+
+- **What sets them apart:** "A way of playing": **RUSH, GUARD, CONTROL** ("Rush / Guard / Control"). The decks' names on screen are **open**.
+- **When it is picked:** "After the tutorial's eggs". **Size:** "4 cards × 3 copies" (twelve tactic cards, four different). **The two not picked:** "Buy them whole" (each a set at the Card Shop; the price **open**).
+- **One RESONANCE card in each:** "One that fits each deck".
+
+| Deck | Its four cards, ×3 each | Its RESONANCE card |
+|---|---|---|
+| RUSH ("Keep the old Brawler four") | HEAVY BLOW, GUARD BREAK, QUICK STEP (reworked), TAG TEAM (reworked) | WARP FIELD, until a better fit exists (the agent's, provisional) |
+| GUARD ("Block and punish") | PERFECT BLOCK, COUNTER, BRACE, BACKLASH | FROSTED GROUND |
+| CONTROL ("Move them where you want") | UNDERTOW, SWAP, VOID PULL, QUAKE | RIPTIDE CURRENT |
+
+- **QUICK STEP reworked** (the owner): "you can make it to where there's a second roster tile for that follower and make it one first attack and second attack or whatever it might be". So: the follower with QUICK STEP on it shows **two roster tiles** for the round, its first order and its second, each given like any follower's order.
+- **TAG TEAM reworked:** "Mark the enemy instead": after that attack, the enemy hit takes ×1.5 from your next attack on it this round, whoever makes it; shown on the enemy.
+- **FOCUS, OVERCHARGE, ELEMENTAL SURGE, COVER, RALLY** (in no starter): "Rework". Each one's rework is **open** (an interview to come).
+- **Open:** each deck's energy cards (which elements, how many: a RESONANCE card needs one energy of its own element, ice, water or flux, and BRACE, BACKLASH, UNDERTOW, SWAP, VOID PULL and QUAKE cost 0 to 2 energy of any kind); what a player who already has today's starter deck gets; the robots' side of the reworked QUICK STEP and TAG TEAM (`FACILITY-CIRCUIT.md` §4, stage RI, when built).
