@@ -1641,8 +1641,9 @@ function _cbYourTurn() {
     if (_cb.res && _cb.res.round < _cb.round) cardBattleRoundWave();   // (THE RESONANCE WAVE: a smaller one each round while it lasts)
     for (const f of _cbSquad()) if (f) _cbSureArm(f, false);   // (SURE THING placed in a round its follower did not attack: its ×3 waits on the next attack)
     for (const f of _cbSquad()) if (f) { f._cbSpeedPt = !CARD_BATTLE.noPoints && cardBattleFast(f, true); f._cbAtk = 0; if (f._cbSpeedPt) f._cbExtra = (f._cbExtra || 0) + 1; }   // (SPEED: a FAST one's second action point this round)
-    if (cardBattleEnergyOn()) _cbEnDraw(ENERGY_HAND.draw + _cb.en.draw);   // (ENERGY IN THE HAND: the round's draw)
-    if (cardBattleDeckOn()) { _cbTcDraw(DECK_HAND.draw + _cb.tc.draw - (_cb.tc.short || 0) + (_cbStyleWorn("sleight") ? 1 : 0) + (_cb.round === 1 && _cbStyleWorn("lucky_draw") ? 1 : 0));   /* (SLEIGHT: one more a round; LUCKY DRAW: one more, once a battle, in the opening hand: THE STYLE CARDS ON THE HAND) */ _cb.tc.short = 0; _cbShuffleCheck(); if (typeof player !== "undefined" && player) _cb.popPick = player; }   // (THE DECK: the round's tactic cards; the SHUFFLE card once a kind has run out; the round opens on you and your hand, the followers then in any order: INSTINCT-BATTLES.md §2.4 rule 13a, the owner, 2026-12-04)
+    const iX = _cbInstDraws(); if (iX.e + iX.t) _cbLogAdd("INSTINCT \u00b7 " + [iX.e ? iX.e + " ENERGY" : "", iX.t ? iX.t + " TACTIC" : ""].filter(Boolean).join(" + ") + (iX.e + iX.t > 1 ? " CARDS" : " CARD") + " AT RANDOM", "you");   // (A LEVEL'S CARD, AT RANDOM: this round's)
+    if (cardBattleEnergyOn()) _cbEnDraw(ENERGY_HAND.draw + _cb.en.draw + iX.e);   // (ENERGY IN THE HAND: the round's draw)
+    if (cardBattleDeckOn()) { _cbTcDraw(DECK_HAND.draw + _cb.tc.draw + iX.t - (_cb.tc.short || 0) + (_cbStyleWorn("sleight") ? 1 : 0) + (_cb.round === 1 && _cbStyleWorn("lucky_draw") ? 1 : 0));   /* (SLEIGHT: one more a round; LUCKY DRAW: one more, once a battle, in the opening hand: THE STYLE CARDS ON THE HAND) */ _cb.tc.short = 0; _cbShuffleCheck(); if (typeof player !== "undefined" && player) _cb.popPick = player; }   // (THE DECK: the round's tactic cards; the SHUFFLE card once a kind has run out; the round opens on you and your hand, the followers then in any order: INSTINCT-BATTLES.md §2.4 rule 13a, the owner, 2026-12-04)
     if (_cb.round > 1) for (const m of _cb.cd.values()) for (const id in m) if (m[id] > 0) m[id]--;
     if (_cb.round > 1) for (const f of _cbSquad()) if (f && f._cbVirulent > 0 && !(CARD_BATTLE.typed && f._cbVirAt === _cb.round - 1)) f._cbVirulent--;   // (VIRULENCE, step 5: its turns, one a round; an ACTION card is its turn, so its 3 are the 3 after the card's round: THE PLAYTEST, docs/TACTIC-PLAYTEST.md)
     if (_cb.round > 1 && !_cbSpeedOn()) _cbStatusTurn("foes");   // (the enemies' turn over: a turn on the statuses, §2.52; BY SPEED, counted as the round played out: _cbSpeedEnd)
@@ -1920,7 +1921,7 @@ function _cbNextFoe() {
     T.a = null;
     if (T.run) { cardBattleEnd(); return; }
     if (T.speed) { if (T.end) _cbSpeedFinish(); else if (!_cb.playLoop) _cbSpeedNext(); return; }   // (BY SPEED: its slot is over, the next one's; or the round's fields have had their turn)
-    if (instinctPickDue()) { _cbInstPickTurn(); return; }   // (INSTINCT: a level earned is claimed now, before your round)
+    instinctClaim();   // (INSTINCT: a level earned is claimed now, before your round: A LEVEL'S CARD, AT RANDOM)
     _cbYourTurn(); _cbRefresh();
 }
 // NO TURN PASSES UNSEEN (build 2026-11-17fb; the owner, 2026-11-30: "I don't want it to like skip any actions. I want it to like display every single thing that happens"; docs/CARD-BATTLES.md §2.88):
@@ -1968,7 +1969,6 @@ function _cbTurnTick() {
         if (!_cb.lay) { _cbLayout(); if (_cbOutside()) { _cb.phase = "black"; _cb.t = f0; _cb.snap = true; return; } }   // (one of yours in another room: the black, and all on their squares in it)
         _cbYourTurn(); _cbRefresh(); return;
     }
-    if (T.who === "pick") return;   // (INSTINCT's choice is up: nothing moves till it is made)
     _cbPushes();   // (the pushes and pulls of this frame, on the squares: §2.63)
     _cbSlide();
     _cbHoldUntil();   // (the statuses kept as an end time do not run out in real time: §2.52)
@@ -2196,7 +2196,7 @@ function _cbMake() {
     // log should be hidden or down there as well. Now that frees up the top right, so these new health bars can be more towards the right side"): an enemy's name and health are on its pin (§2.96),
     // and BATTLE LOG, RUN and END TURN stand in a column in the bottom right corner (.cb-acts), END TURN at the foot
     const scr = document.createElement("div"); scr.id = "cbScreen"; scr.setAttribute("aria-label", "Battle");
-    scr.innerHTML = '<div class="cb-turn"></div><div class="cb-inst"></div><div class="cb-res"></div><div class="cb-speed" aria-label="Order of play"></div><div class="cb-pick"><b></b><button type="button" class="cb-pk" data-pick="energy"><i>ENERGY</i><span>EVERY ULTIMATE METER +' + INSTINCT.energy + '%</span></button><button type="button" class="cb-pk" data-pick="tactic"><i>TACTIC</i><span>ONE MORE CARD A ROUND</span></button></div><div class="cb-acts"></div><div class="cb-band"><div class="cb-row"></div></div>';
+    scr.innerHTML = '<div class="cb-turn"></div><div class="cb-inst"></div><div class="cb-res"></div><div class="cb-speed" aria-label="Order of play"></div><div class="cb-acts"></div><div class="cb-band"><div class="cb-row"></div></div>';
     const run = document.createElement("button"); run.id = "cbRun"; run.type = "button"; run.textContent = "RUN"; run.setAttribute("aria-label", "Run from the battle");
     run.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); cardBattleRun(); });
     const end = document.createElement("button"); end.id = "cbEnd"; end.type = "button"; end.textContent = "END TURN"; end.setAttribute("aria-label", "End your turn: the orders play out");
@@ -2207,8 +2207,7 @@ function _cbMake() {
     const logFull = document.createElement("div"); logFull.className = "cb-logfull"; logFull.setAttribute("aria-label", "Battle log"); logFull.innerHTML = '<h4>BATTLE LOG</h4><div class="cb-logscroll"></div><div class="cb-logbar"><button type="button" data-log="close">CLOSE</button></div>';
     scr.appendChild(logFull);
     for (const b of scr.querySelectorAll("[data-log]")) b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); cardBattleLogShow(b.getAttribute("data-log")); _cbLogDom(_cbEls); });
-    document.body.appendChild(black); document.body.appendChild(scr); _cbEls = { black, run, scr, log, logFull, logScroll: logFull.querySelector(".cb-logscroll"), logSig: null, acts: scr.querySelector(".cb-acts"), row: scr.querySelector(".cb-row"), turn: scr.querySelector(".cb-turn"), end, inst: scr.querySelector(".cb-inst"), res: scr.querySelector(".cb-res"), speed: scr.querySelector(".cb-speed"), pick: scr.querySelector(".cb-pick"), band: scr.querySelector(".cb-band"), sig: "", at: -1e9 };
-    for (const b of scr.querySelectorAll(".cb-pk")) b.addEventListener("click", () => instinctPick(b.getAttribute("data-pick")));   // (INSTINCT's choice)
+    document.body.appendChild(black); document.body.appendChild(scr); _cbEls = { black, run, scr, log, logFull, logScroll: logFull.querySelector(".cb-logscroll"), logSig: null, acts: scr.querySelector(".cb-acts"), row: scr.querySelector(".cb-row"), turn: scr.querySelector(".cb-turn"), end, inst: scr.querySelector(".cb-inst"), res: scr.querySelector(".cb-res"), speed: scr.querySelector(".cb-speed"), band: scr.querySelector(".cb-band"), sig: "", at: -1e9 };
     // STEP 3, THE DRAG (§2.17): a ready card, on your turn, is pressed, dragged out of the band and let go over an enemy; let go over the band, it goes back
     const row = _cbEls.row; if (row && row.addEventListener) row.addEventListener("pointerdown", _cbDragStart);
     if (row && row.addEventListener) row.addEventListener("click", ev => { const chY = ev.target && ev.target.closest ? ev.target.closest(".cb-chip[data-you]") : null; if (chY && planOn() && !_cb.playing && cardBattleDeckOn() && typeof player !== "undefined" && player) { _cb.popPick = player; _cbRefresh(); return; }   /* (THE DECK: YOU tapped, back to your hand: rule 13a) */ const ch = ev.target && ev.target.closest ? ev.target.closest(".cb-chip[data-i]") : null; if (!ch || !planOn() || _cb.playing) return; const all = _cb.squad ? _cb.squad.slice() : []; const f = all[+ch.getAttribute("data-i")]; if (f && _cbAlive(f) && (!_cb.acted.has(f) || _cbHasBack(f))) { _cb.popPick = f; _cbRefresh(); } });   // (THE PLANNED TURN: a chip tapped picks whose cards the pop-up shows)   // (the move and the let-go are the page's while a drag is on: the band's cards are rebuilt as health changes, so the pressed one may be gone)
@@ -2474,11 +2473,11 @@ function cardBattleCover(target, source) {   // COVER: the follower that takes t
 //   THE STRIP  under the turn's banner: INSTINCT · LV n · the ticks toward the next as pips. A tick earned says +1 (or +½) over the squad.
 // THE SWITCH: CARD_BATTLE.instinct (js/config.js enginePlan reads the address). Off unless the address had ?instinct from build 2026-11-17fn to fs; THE GAME'S BATTLES since 2026-11-17fu (the owner, 2026-12-04: "Instinct in main no switch"): the plain address over the web has it, ?instinct=off is the way back; the tests turn it on themselves. Every number is the agent's, provisional, but the owner's 3 ticks a level and the half tick.
 CARD_BATTLE.instinct = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.instinct === true;   // (js/config.js enginePlan reads the address; nothing else does)
-const INSTINCT = { perLevel: 3, top: 5, status: 0.5, energy: 25, hands: 3, archetype: { brawler: "fire", sniper: "electric", camper: "core" } };
-function _cbInstFresh() { return { ticks: 0, level: 0, pending: 0, el: {}, hand: 0, picks: [] }; }
+const INSTINCT = { perLevel: 3, top: 5, status: 0.5, energy: 25, hands: 3, rndEnergy: 0.5, archetype: { brawler: "fire", sniper: "electric", camper: "core" } };   // (rndEnergy: A LEVEL'S CARD, AT RANDOM below, the odds a level's card is an energy card; the agent's, provisional)
+function _cbInstFresh() { return { ticks: 0, level: 0, pending: 0, el: {}, hand: 0, picks: [], rnd: 0 }; }
 _cb.inst = _cbInstFresh();
 function instinctOn() { return CARD_BATTLE.instinct === true && _cb.phase === "on"; }
-function cardBattleInstinct() { const I = _cb.inst || _cbInstFresh(); return { on: instinctOn(), ticks: I.ticks, level: I.level, pending: I.pending, hand: I.hand, el: Object.assign({}, I.el), picks: I.picks.slice(), toNext: INSTINCT.perLevel }; }
+function cardBattleInstinct() { const I = _cb.inst || _cbInstFresh(); return { on: instinctOn(), ticks: I.ticks, level: I.level, pending: I.pending, hand: I.hand, el: Object.assign({}, I.el), picks: I.picks.slice(), rnd: I.rnd || 0, toNext: INSTINCT.perLevel }; }
 function instinctTick(n, at) {
     if (!instinctOn() || !(n > 0)) return; const I = _cb.inst; I.ticks += n;
     while (I.level < INSTINCT.top && I.ticks >= INSTINCT.perLevel - 1e-9) { I.ticks -= INSTINCT.perLevel; I.level++; I.pending++; }
@@ -2518,17 +2517,29 @@ function instinctBlocked(t, src) {
     instinctTick(INSTINCT_BLOCK.tick + (typeof equipSubclassOf === "function" && equipSubclassOf(t) === "spinelegged" ? INSTINCT_BLOCK.spine : 0), t);
 }
 function instinctStatus(t, kind) { if (!instinctOn() || !t || t.dead) return; if (_cb.foes.indexOf(t) >= 0) instinctTick(INSTINCT.status, t); else if (_cb.rob && _cb.squad && _cb.squad.indexOf(t) >= 0 && typeof circuitInstTick === "function") circuitInstTick(INSTINCT.status, t); }   // (a harmful status on one of yours: a Circuit robot's Instinct)   // (a harmful status landed on an enemy of the battle: half)
-// THE CHOICE, after the enemies' phase: one for each level earned and not yet claimed (§2.5 rule 20); nothing else moves while it is up
-function instinctPickDue() { return instinctOn() && _cb.inst.pending > 0; }
-function _cbInstPickTurn() { _cb.turn = { who: "pick", t0: _cbF() }; _cbRefresh(); }
-function instinctPick(kind) {
-    if (!instinctOn() || !_cb.turn || _cb.turn.who !== "pick" || _cb.inst.pending <= 0 || (kind !== "energy" && kind !== "tactic")) return false;
-    const I = _cb.inst; I.pending--; I.picks.push(kind);
-    if (kind === "energy") { if (cardBattleEnergyOn()) _cb.en.draw++; else for (const f of _cbSquad()) if (f && !f.dead) f.ultimateCharge = Math.min(100, (f.ultimateCharge || 0) + INSTINCT.energy); }   // (ENERGY IN THE HAND: one more energy card a round; without it, step 1's stand-in)
-    else if (cardBattleDeckOn()) _cb.tc.draw++; else I.hand = Math.min(INSTINCT.hands, I.hand + 1);   // (THE DECK: one more tactic card a round; without it, step 1's per-follower card)
-    _cb.say = { text: "INSTINCT \u00b7 " + (kind === "energy" ? (cardBattleEnergyOn() ? "ENERGY: ONE MORE ENERGY CARD A ROUND" : "ENERGY: EVERY ULTIMATE METER +" + INSTINCT.energy + "%") : (cardBattleDeckOn() ? "TACTIC: ONE MORE TACTIC CARD A ROUND" : "TACTIC: ONE MORE CARD A ROUND")), until: _cbF() + 150 };
-    if (I.pending > 0) { _cbRefresh(); return true; }
-    _cbYourTurn(); _cbRefresh(); return true;
+// A LEVEL'S CARD, AT RANDOM (the owner, 2026-12-19: "After each instinct level, I don't want the player to be able to select energy or tactic. They just get a random draw"; asked which, of one
+// card at once, a lasting upgrade picked at random, or an extra card each round: "Extra random card a round"; docs/INSTINCT-BATTLES.md §2.5 rule 20, §9.37). Replaces THE CHOICE (§2.5 rule 20 as
+// built in 2026-11-17fn: after the enemies' phase the turn was "pick", a panel, INSTINCT LEVEL n · CHOOSE AN UPGRADE, ENERGY or TACTIC, nothing moving till it was made). A level earned is still
+// claimed after the enemies' phase, before your round, but at once and with no panel: it adds one card to every round's draw for the rest of the battle (I.rnd), and each round each such card
+// is an energy card or a tactic card at random (_cbInstDraws: INSTINCT.rndEnergy the odds of energy; a kind with nothing left to draw gives way to the other). Said over the battle and in its log.
+// Without THE DECK and the energy hand (the older tests' stand-ins, never the players' game), a level is the old stand-in upgrade picked at random once: every Ultimate meter +25%, or one more
+// card a round. A Circuit robot's levels the same (js/circuitcards.js circuitInstTick, its round's draw).
+function instinctClaimDue() { return instinctOn() && _cb.inst.pending > 0; }
+function instinctClaim() {   // the levels owed: each one more card a round, at random; true when one was claimed
+    if (!instinctClaimDue()) return false; const I = _cb.inst, n = I.pending; I.pending = 0; const cards = cardBattleEnergyOn() || cardBattleDeckOn();
+    for (let i = 0; i < n; i++) {
+        if (cards) { I.rnd = (I.rnd || 0) + 1; I.picks.push("random"); continue; }
+        const k = _cbRnd() < INSTINCT.rndEnergy ? "energy" : "tactic"; I.picks.push(k);   // (the stand-ins: step 1's, picked at random once)
+        if (k === "energy") { for (const f of _cbSquad()) if (f && !f.dead) f.ultimateCharge = Math.min(100, (f.ultimateCharge || 0) + INSTINCT.energy); } else I.hand = Math.min(INSTINCT.hands, I.hand + 1);
+    }
+    const w = "INSTINCT LEVEL " + I.level + " \u00b7 " + (!cards ? "A RANDOM UPGRADE" : (n > 1 ? n + " MORE" : "ONE MORE") + (cardBattleDeckOn() ? (n > 1 ? " CARDS" : " CARD") + " A ROUND, ENERGY OR TACTIC AT RANDOM" : " ENERGY " + (n > 1 ? "CARDS" : "CARD") + " A ROUND"));   // (only energy to draw: says so)
+    _cb.say = { text: w, until: _cbF() + 150 }; _cbLogAdd(w, "you"); return true;
+}
+function _cbInstDraws() {   // this round's cards from Instinct's levels: { e: energy cards, t: tactic cards }, each at random
+    const I = _cb.inst, n = instinctOn() && I ? I.rnd || 0 : 0, X = { e: 0, t: 0 }; if (!n) return X;
+    const eOk = cardBattleEnergyOn(), tOk = cardBattleDeckOn(); let eLeft = eOk ? _cb.en.pool.length + (tOk ? 0 : _cb.en.used.length) - ENERGY_HAND.draw - _cb.en.draw : 0, tLeft = tOk ? _cb.tc.pool.length - DECK_HAND.draw - _cb.tc.draw : 0;
+    for (let i = 0; i < n; i++) { let e = eOk && (!tOk || _cbRnd() < INSTINCT.rndEnergy); if (e && eLeft <= 0 && tLeft > 0) e = false; else if (!e && tLeft <= 0 && eLeft > 0) e = true; if (e) { X.e++; eLeft--; } else if (tOk) { X.t++; tLeft--; } }
+    return X;
 }
 // THE PLANNED TURN, STEP 2 (build 2026-11-17fq; docs/INSTINCT-BATTLES.md §2.4, §2.15, §9 step 2; the owner, 2026-12-04: "Step 2"). With CARD_BATTLE.plan (the same ?instinct switch):
 //   ORDERS      in your round a card dropped on a follower is not played: it is HELD on that follower as its order (an attack, a MOVE, a BLOCK, a chance card), in any order of followers (one
@@ -2881,7 +2892,7 @@ function _cbSpeedEnd() {   // THE ROUND'S END: what began and ended the enemies'
     if (typeof cardUltWindow === "function" && cardUltWindow()) { _cb.turn = { who: "foe", a: null, t0: _cbF(), hit: 0, queue: [], run: false, speed: true, end: true, field: _cbF() }; _cbRefresh(); return; }   // (an Ultimate's field, its turn's worth)
     _cbSpeedFinish();
 }
-function _cbSpeedFinish() { _cb.sqAll = []; _cb.slot = null; if (instinctPickDue()) { _cbInstPickTurn(); _cbRefresh(); return; } _cbYourTurn(); _cbRefresh(); }
+function _cbSpeedFinish() { _cb.sqAll = []; _cb.slot = null; instinctClaim(); _cbYourTurn(); _cbRefresh(); }
 // ENERGY IN THE HAND, STEP 3 (build 2026-11-17fs; docs/INSTINCT-BATTLES.md §2.2, §2.3, §2.7a, §9 step 3; the owner, 2026-12-04: "Step 3"). With CARD_BATTLE.energy (the same ?instinct switch):
 //   THE HAND     a shared hand of energy cards, one drawn at the start of each of your rounds (one more for each ENERGY upgrade of Instinct), from THE POOL: the run's energy stock and the energy
 //                cards the squad wears, as copies (nothing is consumed; the deck the player builds is step 4; an empty pool takes the used cards back, in place of step 4's SHUFFLE card).
@@ -3790,7 +3801,7 @@ function cardBattleScreen() {
     { const T = _cb.turn, nm = a => a ? (a === player ? "YOU" : typeof unitTypeLabel === "function" && _cbMine(a) ? unitTypeLabel(a) : typeof targetName === "function" ? targetName(a) : "") : "";
       const mv = T && T.lost ? " · " + T.lostWord : T && T.walk ? " · MOVES " + T.walk.length + (T.walk.length === 1 ? " TILE" : " TILES") : "";   // (a walk instead of its card or its bite: §2.39; a turn lost to a status: §2.52)
       const lesson = typeof circuitTutorialLessonHint === "function" ? circuitTutorialLessonHint() : "";   // (THE CIRCUIT'S TUTORIAL: the lesson's hint, the card the Crystal names, in the banner in your round: js/circuittutorial.js)
-      const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : lesson && !_cb.playing ? "\u25c6 " + lesson : planOn() && !_cb.playing && E.popF && E.popF !== you && !_cbSpent(E.popF) && cardBattleChargedLine(E.popF) ? (typeof unitTypeLabel === "function" ? unitTypeLabel(E.popF) + " \u00b7 " : "") + cardBattleChargedLine(E.popF) : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cbSpent(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.kind === "conduit" && CARD_CONDUIT[T.id] ? CARD_CONDUIT[T.id].name : (T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && _cbMv(T.id) ? _cbMv(T.id).name : "BASIC ATTACK") + (T.focused ? " \u00b7 FOCUSED \u00d7" + T.focused : ""))) : T.run ? "RUNNING · " + nm(T.a) + "'S LAST HIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : T.who === "pick" ? "INSTINCT \u00b7 LEVEL " + _cb.inst.level + " \u00b7 CHOOSE" : "ENEMY TURN · " + nm(T.a) + mv;
+      const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : lesson && !_cb.playing ? "\u25c6 " + lesson : planOn() && !_cb.playing && E.popF && E.popF !== you && !_cbSpent(E.popF) && cardBattleChargedLine(E.popF) ? (typeof unitTypeLabel === "function" ? unitTypeLabel(E.popF) + " \u00b7 " : "") + cardBattleChargedLine(E.popF) : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cbSpent(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.kind === "conduit" && CARD_CONDUIT[T.id] ? CARD_CONDUIT[T.id].name : (T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && _cbMv(T.id) ? _cbMv(T.id).name : "BASIC ATTACK") + (T.focused ? " \u00b7 FOCUSED \u00d7" + T.focused : ""))) : T.run ? "RUNNING · " + nm(T.a) + "'S LAST HIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : "ENEMY TURN · " + nm(T.a) + mv;
       if (E.turn && E.turn._t !== txt) { E.turn._t = txt; E.turn.textContent = txt; if (E.turn.classList) E.turn.classList.toggle("yours", !!T && T.who === "you"); }
       if (E.end) { const on = planOn() && !_cb.playing && !!T && T.who === "you"; if (E.end._on !== on) { E.end._on = on; E.end.style.visibility = on ? "visible" : "hidden"; } }   // (away, its place kept: RUN over it does not move, game.html .cb-acts)
       if (E.inst) { const I = _cb.inst, on = instinctOn(), it = on && I.level >= INSTINCT.top ? "INSTINCT \u00b7 LV " + I.level + " \u00b7 TOP" + (CARD_BATTLE.noPoints ? "" : " \u00b7 " + (_cb.instAp > 0 ? "+1 ACTION THIS ROUND" : "+1 ACTION USED")) : on ? "INSTINCT \u00b7 LV " + I.level + " \u00b7 " + "\u25cf".repeat(Math.floor(I.ticks)) + (I.ticks % 1 ? "\u25d0" : "") + "\u25cb".repeat(Math.max(0, INSTINCT.perLevel - Math.ceil(I.ticks))) : ""; if (E.inst._t !== it) { E.inst._t = it; E.inst.textContent = it; } }
@@ -3798,7 +3809,6 @@ function cardBattleScreen() {
       if (E.speed) { const on = !!_cb.playing && _cb.sqAll.length > 0, cur = _cb.slot;   // (BY SPEED: the round's order while it plays out, both sides mixed, the one acting lit; nothing of it while you plan)
         const st = on ? '<i class="cb-sph">BY SPEED</i>' + _cb.sqAll.map(s => { const down = s.side === "foe" ? !_cbFoeOk(s.u) : !_cbAlive(s.u); return '<i class="cb-sp ' + s.side + (s === cur ? " now" : s.done ? " done" : "") + (down ? " down" : "") + '"><b>' + s.n + '</b>' + _cbEsc(_cbLogName(s.u)) + (s.word ? " \u00b7 " + s.word : "") + '</i>'; }).join("") : "";
         if (E.speed._t !== st) { E.speed._t = st; E.speed.innerHTML = st; } }
-      if (E.pick) { const up = !!T && T.who === "pick", pt = up ? "INSTINCT LEVEL " + _cb.inst.level + " \u00b7 CHOOSE AN UPGRADE" + (_cb.inst.pending > 1 ? " (" + _cb.inst.pending + " TO CHOOSE)" : "") : ""; if (E.pick._t !== pt) { E.pick._t = pt; E.pick.querySelector("b").textContent = pt; E.pick.classList.toggle("on", up); } }
       if (E.scr.classList) E.scr.classList.toggle("yours", !!T && T.who === "you");
       if (E.run) E.run.disabled = !!T && T.who !== "you"; }
     for (const c of cols) c.html = chips + c.html;

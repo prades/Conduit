@@ -334,7 +334,7 @@
         <li><b>Attack if able, else a move.</b> At its turn a follower attacks its planned target if it can from where it stands. If it cannot, it walks toward it, the attack is not made and its energy comes back.</li>
         <li><b>A target that moved.</b> An attack aimed at one enemy that has left the hex it stood on, and is still in reach, hits <span class="n" data-k="CARD_BATTLE.speedHit" data-f="pct">75%</span>
           of the time; otherwise MISS · IT MOVED. One that did not move is hit as planned. A spread attack has no roll: it strikes whoever stands in its shape when it goes off.</li>
-        <li><b>The round ends.</b> Unplayed cards leave the hand, statuses count down, Instinct's choice is made, and the next round begins.</li>
+        <li><b>The round ends.</b> Unplayed cards leave the hand, statuses count down, an Instinct level earned is claimed (one more card a round, at random), and the next round begins.</li>
       </ol>
       <div class="callout"><b>There are no action points.</b> The owner removed them on 2026-12-06 (“Let's get rid of the action points”; “One thing only”). Speed gives more hexes instead: a FAST follower
         walks <span class="n" data-k="CARD_BATTLE.tilesNoPoints[0][1]">3</span> hexes on a MOVE, a NORMAL one <span class="n" data-k="CARD_BATTLE.tilesNoPoints[1][1]">2</span>, a SLOW one
@@ -371,7 +371,7 @@
           <span class="n" data-k="INSTINCT.status">0.5</span>. An enemy's blow that lands on one of yours while it blocks: <span class="n" data-k="INSTINCT_BLOCK.tick">1</span> (the owner, 2026-12-07:
           “if you get a successful block, that's plus instinct”).</li>
         <li><b>Levels.</b> <span class="n" data-k="INSTINCT.perLevel">3</span> ticks a level, up to level <span class="n" data-k="INSTINCT.top">5</span>.</li>
-        <li><b>Each level is a choice</b>, made as the round ends: <b>ENERGY</b> or <b>TACTIC</b>, one more card of that kind drawn every round for the rest of the battle.</li>
+        <li><b>Each level is one more card a round</b> for the rest of the battle, claimed as the round ends with no choice: each round that card comes up an <b>energy</b> or a <b>tactic</b> card at random (the owner, 2026-12-19: “They just get a random draw”; even odds, <span class="n" data-k="INSTINCT.rndEnergy">0.5</span> energy). Until then each level was a choice of ENERGY or TACTIC.</li>
         <li><b>Level 5 gives nothing more</b> (the owner: “Nothing actually”); it once gave an extra action.</li>
         <li><b>The cube's options</b> open by Instinct level (<a href="#battles-cube">your part</a>).</li>
       </ul>
@@ -473,7 +473,7 @@
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.regrow.cls].name">MUTATOR</span></td><td><span class="n" data-k="CUBE_OPTIONS.regrow.name">REGROW</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.regrow.level">1</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.regrow.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.regrow.fx">One of yours heals a quarter of its health.</span></td></tr>
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.adapt.cls].name">MUTATOR</span></td><td><span class="n" data-k="CUBE_OPTIONS.adapt.name">ADAPT</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.adapt.level">1</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.adapt.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.adapt.fx">One of yours cannot be given any status it has already had this battle.</span></td></tr>
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.catalyst.cls].name">MUTATOR</span></td><td><span class="n" data-k="CUBE_OPTIONS.catalyst.name">CATALYST</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.catalyst.level">2</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.catalyst.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.catalyst.fx">Every harmful status on the enemies lasts one turn longer.</span></td></tr>
-        <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.evolve.cls].name">MUTATOR</span></td><td><span class="n" data-k="CUBE_OPTIONS.evolve.name">EVOLVE</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.evolve.level">4</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.evolve.cost">2</span></td><td><span class="n" data-k="CUBE_OPTIONS.evolve.fx">One extra Instinct upgrade, Energy or Tactic, chosen after the enemies' turn.</span></td></tr>
+        <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.evolve.cls].name">MUTATOR</span></td><td><span class="n" data-k="CUBE_OPTIONS.evolve.name">EVOLVE</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.evolve.level">4</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.evolve.cost">2</span></td><td><span class="n" data-k="CUBE_OPTIONS.evolve.fx">One extra Instinct level after the enemies' turn: one more card a round, energy or tactic at random.</span></td></tr>
       </table></div>
       <p class="muted">Every level, cost and number here is the agent's, provisional. The Gambler was the Gunslinger until 2026-12-06; its gun is gone.</p>
 

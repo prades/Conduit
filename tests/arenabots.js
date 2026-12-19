@@ -36,7 +36,7 @@ async function boot(search, store) {
         globalThis.__challenge = function (id) { if (typeof dialogueClear === 'function') dialogueClear(); const r = __bot(id); __at([r.x + 1.2, r.y]); __tick(2); circuitChallenge(id); for (let i = 0; i < 3000 && !(_ci.active && _ci.active.battle); i++) __tick(1); return r; };
         globalThis.__win = function (r) { r.forms.forEach(f => { f.health = 0; f.dead = true; }); __tick(5); cardBattleEnd(); __tick(CARD_BATTLE.easeOut + 8); };   // (every form of it down: the Circuit's win, then the battle ended)
         globalThis.__beat = function (id) { const r = __challenge(id); __win(r); return r; };
-        globalThis.__step = function () { _simStep(false); const T = cardBattleTurnInfo(); if (T && T.who === 'pick') instinctPick('energy'); };   /* (a step with no picture; your own Instinct level, when one is due, taken at once) */
+        globalThis.__step = function () { _simStep(false); };   /* (a step with no picture; your own Instinct levels are taken at once by the game since 2026-12-19, A LEVEL'S CARD, AT RANDOM) */
         __tick(2);`);
     return { run, J, store: sb.localStorage };
 }

@@ -44,7 +44,7 @@ const CUBE_OPTIONS = {
     regrow:        { cls: "mutator", name: "REGROW", level: 1, cost: 1, aim: "ally", heal: 0.25, fx: "One of yours heals a quarter of its health." },
     adapt:         { cls: "mutator", name: "ADAPT", level: 1, cost: 1, aim: "ally", fx: "One of yours cannot be given any status it has already had this battle." },
     catalyst:      { cls: "mutator", name: "CATALYST", level: 2, cost: 1, aim: "none", turns: 1, fx: "Every harmful status on the enemies lasts one turn longer." },
-    evolve:        { cls: "mutator", name: "EVOLVE", level: 4, cost: 2, aim: "none", fx: "One extra Instinct upgrade, Energy or Tactic, chosen after the enemies' turn." },
+    evolve:        { cls: "mutator", name: "EVOLVE", level: 4, cost: 2, aim: "none", fx: "One extra Instinct level after the enemies' turn: one more card a round, energy or tactic at random." },
 };
 CARD_BATTLE.cubeOptions = true;
 // THEIR SYMBOLS (the owner, 2026-12-05: "Symbols now, art later"; "A look of their own"): each borrows a symbol the game already has (js/cardicons.js, game-icons.net, CC BY 3.0: the credit is on the
@@ -150,7 +150,7 @@ function cubeOptionPlay(id, target) {
         else if (prize === "energy") { for (const g of sq) if (_cubeEl(g)) { let on = E.on.get(g); if (!on) { on = []; E.on.set(g, on); } on.push(_cubeEl(g)); word(g, "+1 ENERGY"); } words = "+1 ENERGY EACH"; }
         else if (prize === "draw") words = _cubeDraw(O.draw) + " DRAWN";
         else if (prize === "stun") { const N = _cbTurnFrames(O.turns); let n = 0; for (const e of live) if (!_cubeBoss(e) && typeof applyStun === "function" && applyStun(e, N)) { n++; word(e, "STUNNED"); } words = n ? "EVERY ENEMY STUNNED" : "STUNNED"; }
-        else if (prize === "instinct") { I.level++; I.pending++; words = "+1 INSTINCT LEVEL (AN UPGRADE AFTER THEIR TURN)"; }
+        else if (prize === "instinct") { I.level++; I.pending++; words = "+1 INSTINCT LEVEL (ONE MORE CARD A ROUND, AT RANDOM)"; }
         else { const src = { x: player.x, y: player.y, team: "green", element: null, isPlayer: true }; for (const e of live) if (typeof applyDamage === "function") applyDamage(e, O.dmg, src, null, false, false, typeof DMG_HIT_MAIN !== "undefined" ? DMG_HIT_MAIN : null); words = O.dmg + " DAMAGE TO EVERY ENEMY"; }
         if (FX) FX.push({ type: "ring", x: player.x, y: player.y, radius: 1.4, color: col, life: 40 }); what = "WHEEL OF FORTUNE \u00b7 " + words;
     } else if (id === "jackpot") {
@@ -185,7 +185,7 @@ function cubeOptionPlay(id, target) {
     } else if (id === "catalyst") {
         const N = _cbTurnFrames(O.turns); let n = 0; for (const e of live) for (const k of _CUBE_HARM) if (e[k] > 0) { e[k] += N; n++; } if (!n) return say("NO STATUS ON THE ENEMIES"); what = "CATALYST · " + n + (n === 1 ? " STATUS" : " STATUSES") + " A TURN LONGER";
     } else if (id === "evolve") {
-        if (!(typeof instinctOn === "function" && instinctOn())) return say("NO INSTINCT HERE"); _cb.inst.pending++; what = "EVOLVE · ONE MORE UPGRADE AFTER THEIR TURN";
+        if (!(typeof instinctOn === "function" && instinctOn())) return say("NO INSTINCT HERE"); _cb.inst.pending++; what = "EVOLVE · ONE MORE CARD A ROUND, AT RANDOM, AFTER THEIR TURN";
     } else return false;
     Q.pick = null; Q.power -= O.cost; _cb.youActed = true; Q.open = false;   // (played: the hand comes back)
     _cb.say = { text: "YOU · " + what, until: _cbF() + 120 }; ring(player, 0.6); _cbRefresh(); return true;

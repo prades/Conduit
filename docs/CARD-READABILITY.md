@@ -107,7 +107,7 @@ BURNING: damage each turn, and blows (slash, pierce, crush) on it do ×1.25. POI
 **Combos** (`js/combat.js` `STATUS_COMBOS`): CONDUCTS, CHILLS, SEEPS, SEARS ×1.25; SHATTER +40%; FESTERS ×1.5; CONTAGION spreads poison.
 
 ### 3.5 Instinct
-The squad's shared drive. Ticks come from moving closer (1), same-element combos and statuses (½). 3 ticks a level, up to 5. At a level you choose ENERGY or TACTIC: one more card of it each round. Level 5: +1 action point for the squad.
+The squad's shared drive. Ticks come from moving closer (1), same-element combos and statuses (½). 3 ticks a level, up to 5. At a level you get one more card each round, energy or tactic at random (2026-12-19; until then you chose). Level 5: +1 action point for the squad.
 
 ## 4. The card grammar
 

@@ -12,6 +12,12 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: An Instinct level's card, at random (2026-12-19, branch `claude/friendly-thompson-w581x0` after build `2026-11-17lo`; not stamped)
+- **The owner:** "After each instinct level, I don't want the player to be able to select energy or tactic. They just get a random draw." Of three readings (one random card at once; a lasting upgrade picked at random; an extra card each round, energy or tactic at random): **"Extra random card a round"**.
+- **Decided:** no choice at an Instinct level; each level is one more card a round for the rest of the battle, an energy or a tactic card at random each round. **Supersedes** §2.5 rule 20's choice (2026-12-01 to 04) and the robots' set order of picks by style.
+- **The agent's, provisional:** even odds; a kind with nothing left gives way to the other.
+- **Canonical:** `INSTINCT-BATTLES.md` §9.37. **Status:** implemented and verified (`tests/cardbattle.js` and the suites named in the changelog); not seen on an iPad.
+
 ## DECISION: Laying cards: hand first, RESET's energy, rearranging, the cost lit, the RESONANCE wave (2026-12-19, branch `claude/friendly-thompson-w581x0` build `2026-11-17lo`)
 - **The owner:** "Yes, build them" (drafts 2 to 5 approved as drawn, the spark staying cyan); asked whether a follower's attacks pay from the hand too: "Attacks + cards: hand first" (passed over: "Cards only", the interview's pick, asked on the agent's wrong premise that attacks did not pay from the hand).
 - **Decided:** every cost pays from the hand's energy cards first, then the follower's attached energy nearest its plate's right edge. RESET gives back only the energy attached this round (marked with a dashed ring), flying back to the hand. The attached energy can be rearranged by sliding an orb. A dragged card lights what it would pay, in order. A RESONANCE card sends a wave in its element's colour over the whole field, and a smaller one each round while it lasts.

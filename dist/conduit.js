@@ -27559,10 +27559,13 @@ function _cbYourTurn() {
             if (f._cbSpeedPt)
                 f._cbExtra = (f._cbExtra || 0) + 1;
         }
+    const iX = _cbInstDraws();
+    if (iX.e + iX.t)
+        _cbLogAdd("INSTINCT \u00b7 " + [iX.e ? iX.e + " ENERGY" : "", iX.t ? iX.t + " TACTIC" : ""].filter(Boolean).join(" + ") + (iX.e + iX.t > 1 ? " CARDS" : " CARD") + " AT RANDOM", "you");
     if (cardBattleEnergyOn())
-        _cbEnDraw(ENERGY_HAND.draw + _cb.en.draw);
+        _cbEnDraw(ENERGY_HAND.draw + _cb.en.draw + iX.e);
     if (cardBattleDeckOn()) {
-        _cbTcDraw(DECK_HAND.draw + _cb.tc.draw - (_cb.tc.short || 0) + (_cbStyleWorn("sleight") ? 1 : 0) + (_cb.round === 1 && _cbStyleWorn("lucky_draw") ? 1 : 0));
+        _cbTcDraw(DECK_HAND.draw + _cb.tc.draw + iX.t - (_cb.tc.short || 0) + (_cbStyleWorn("sleight") ? 1 : 0) + (_cb.round === 1 && _cbStyleWorn("lucky_draw") ? 1 : 0));
         _cb.tc.short = 0;
         _cbShuffleCheck();
         if (typeof player !== "undefined" && player)
@@ -28190,10 +28193,7 @@ function _cbNextFoe() {
             _cbSpeedNext();
         return;
     }
-    if (instinctPickDue()) {
-        _cbInstPickTurn();
-        return;
-    }
+    instinctClaim();
     _cbYourTurn();
     _cbRefresh();
 }
@@ -28280,8 +28280,6 @@ function _cbTurnTick() {
         _cbRefresh();
         return;
     }
-    if (T.who === "pick")
-        return;
     _cbPushes();
     _cbSlide();
     _cbHoldUntil();
@@ -28710,7 +28708,7 @@ function _cbMake() {
     const scr = document.createElement("div");
     scr.id = "cbScreen";
     scr.setAttribute("aria-label", "Battle");
-    scr.innerHTML = '<div class="cb-turn"></div><div class="cb-inst"></div><div class="cb-res"></div><div class="cb-speed" aria-label="Order of play"></div><div class="cb-pick"><b></b><button type="button" class="cb-pk" data-pick="energy"><i>ENERGY</i><span>EVERY ULTIMATE METER +' + INSTINCT.energy + '%</span></button><button type="button" class="cb-pk" data-pick="tactic"><i>TACTIC</i><span>ONE MORE CARD A ROUND</span></button></div><div class="cb-acts"></div><div class="cb-band"><div class="cb-row"></div></div>';
+    scr.innerHTML = '<div class="cb-turn"></div><div class="cb-inst"></div><div class="cb-res"></div><div class="cb-speed" aria-label="Order of play"></div><div class="cb-acts"></div><div class="cb-band"><div class="cb-row"></div></div>';
     const run = document.createElement("button");
     run.id = "cbRun";
     run.type = "button";
@@ -28743,9 +28741,7 @@ function _cbMake() {
         b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); cardBattleLogShow(b.getAttribute("data-log")); _cbLogDom(_cbEls); });
     document.body.appendChild(black);
     document.body.appendChild(scr);
-    _cbEls = { black, run, scr, log, logFull, logScroll: logFull.querySelector(".cb-logscroll"), logSig: null, acts: scr.querySelector(".cb-acts"), row: scr.querySelector(".cb-row"), turn: scr.querySelector(".cb-turn"), end, inst: scr.querySelector(".cb-inst"), res: scr.querySelector(".cb-res"), speed: scr.querySelector(".cb-speed"), pick: scr.querySelector(".cb-pick"), band: scr.querySelector(".cb-band"), sig: "", at: -1e9 };
-    for (const b of scr.querySelectorAll(".cb-pk"))
-        b.addEventListener("click", () => instinctPick(b.getAttribute("data-pick")));
+    _cbEls = { black, run, scr, log, logFull, logScroll: logFull.querySelector(".cb-logscroll"), logSig: null, acts: scr.querySelector(".cb-acts"), row: scr.querySelector(".cb-row"), turn: scr.querySelector(".cb-turn"), end, inst: scr.querySelector(".cb-inst"), res: scr.querySelector(".cb-res"), speed: scr.querySelector(".cb-speed"), band: scr.querySelector(".cb-band"), sig: "", at: -1e9 };
     const row = _cbEls.row;
     if (row && row.addEventListener)
         row.addEventListener("pointerdown", _cbDragStart);
@@ -29024,11 +29020,11 @@ function cardBattleCover(target, source) {
     return null;
 }
 CARD_BATTLE.instinct = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.instinct === true;
-const INSTINCT = { perLevel: 3, top: 5, status: 0.5, energy: 25, hands: 3, archetype: { brawler: "fire", sniper: "electric", camper: "core" } };
-function _cbInstFresh() { return { ticks: 0, level: 0, pending: 0, el: {}, hand: 0, picks: [] }; }
+const INSTINCT = { perLevel: 3, top: 5, status: 0.5, energy: 25, hands: 3, rndEnergy: 0.5, archetype: { brawler: "fire", sniper: "electric", camper: "core" } };
+function _cbInstFresh() { return { ticks: 0, level: 0, pending: 0, el: {}, hand: 0, picks: [], rnd: 0 }; }
 _cb.inst = _cbInstFresh();
 function instinctOn() { return CARD_BATTLE.instinct === true && _cb.phase === "on"; }
-function cardBattleInstinct() { const I = _cb.inst || _cbInstFresh(); return { on: instinctOn(), ticks: I.ticks, level: I.level, pending: I.pending, hand: I.hand, el: Object.assign({}, I.el), picks: I.picks.slice(), toNext: INSTINCT.perLevel }; }
+function cardBattleInstinct() { const I = _cb.inst || _cbInstFresh(); return { on: instinctOn(), ticks: I.ticks, level: I.level, pending: I.pending, hand: I.hand, el: Object.assign({}, I.el), picks: I.picks.slice(), rnd: I.rnd || 0, toNext: INSTINCT.perLevel }; }
 function instinctTick(n, at) {
     if (!instinctOn() || !(n > 0))
         return;
@@ -29135,34 +29131,56 @@ function instinctStatus(t, kind) { if (!instinctOn() || !t || t.dead)
     instinctTick(INSTINCT.status, t);
 else if (_cb.rob && _cb.squad && _cb.squad.indexOf(t) >= 0 && typeof circuitInstTick === "function")
     circuitInstTick(INSTINCT.status, t); }
-function instinctPickDue() { return instinctOn() && _cb.inst.pending > 0; }
-function _cbInstPickTurn() { _cb.turn = { who: "pick", t0: _cbF() }; _cbRefresh(); }
-function instinctPick(kind) {
-    if (!instinctOn() || !_cb.turn || _cb.turn.who !== "pick" || _cb.inst.pending <= 0 || (kind !== "energy" && kind !== "tactic"))
+function instinctClaimDue() { return instinctOn() && _cb.inst.pending > 0; }
+function instinctClaim() {
+    if (!instinctClaimDue())
         return false;
-    const I = _cb.inst;
-    I.pending--;
-    I.picks.push(kind);
-    if (kind === "energy") {
-        if (cardBattleEnergyOn())
-            _cb.en.draw++;
-        else
+    const I = _cb.inst, n = I.pending;
+    I.pending = 0;
+    const cards = cardBattleEnergyOn() || cardBattleDeckOn();
+    for (let i = 0; i < n; i++) {
+        if (cards) {
+            I.rnd = (I.rnd || 0) + 1;
+            I.picks.push("random");
+            continue;
+        }
+        const k = _cbRnd() < INSTINCT.rndEnergy ? "energy" : "tactic";
+        I.picks.push(k);
+        if (k === "energy") {
             for (const f of _cbSquad())
                 if (f && !f.dead)
                     f.ultimateCharge = Math.min(100, (f.ultimateCharge || 0) + INSTINCT.energy);
+        }
+        else
+            I.hand = Math.min(INSTINCT.hands, I.hand + 1);
     }
-    else if (cardBattleDeckOn())
-        _cb.tc.draw++;
-    else
-        I.hand = Math.min(INSTINCT.hands, I.hand + 1);
-    _cb.say = { text: "INSTINCT \u00b7 " + (kind === "energy" ? (cardBattleEnergyOn() ? "ENERGY: ONE MORE ENERGY CARD A ROUND" : "ENERGY: EVERY ULTIMATE METER +" + INSTINCT.energy + "%") : (cardBattleDeckOn() ? "TACTIC: ONE MORE TACTIC CARD A ROUND" : "TACTIC: ONE MORE CARD A ROUND")), until: _cbF() + 150 };
-    if (I.pending > 0) {
-        _cbRefresh();
-        return true;
-    }
-    _cbYourTurn();
-    _cbRefresh();
+    const w = "INSTINCT LEVEL " + I.level + " \u00b7 " + (!cards ? "A RANDOM UPGRADE" : (n > 1 ? n + " MORE" : "ONE MORE") + (cardBattleDeckOn() ? (n > 1 ? " CARDS" : " CARD") + " A ROUND, ENERGY OR TACTIC AT RANDOM" : " ENERGY " + (n > 1 ? "CARDS" : "CARD") + " A ROUND"));
+    _cb.say = { text: w, until: _cbF() + 150 };
+    _cbLogAdd(w, "you");
     return true;
+}
+function _cbInstDraws() {
+    const I = _cb.inst, n = instinctOn() && I ? I.rnd || 0 : 0, X = { e: 0, t: 0 };
+    if (!n)
+        return X;
+    const eOk = cardBattleEnergyOn(), tOk = cardBattleDeckOn();
+    let eLeft = eOk ? _cb.en.pool.length + (tOk ? 0 : _cb.en.used.length) - ENERGY_HAND.draw - _cb.en.draw : 0, tLeft = tOk ? _cb.tc.pool.length - DECK_HAND.draw - _cb.tc.draw : 0;
+    for (let i = 0; i < n; i++) {
+        let e = eOk && (!tOk || _cbRnd() < INSTINCT.rndEnergy);
+        if (e && eLeft <= 0 && tLeft > 0)
+            e = false;
+        else if (!e && tLeft <= 0 && eLeft > 0)
+            e = true;
+        if (e) {
+            X.e++;
+            eLeft--;
+        }
+        else if (tOk) {
+            X.t++;
+            tLeft--;
+        }
+    }
+    return X;
 }
 CARD_BATTLE.planCam = { k: 0.5, zoom: 1.15, ease: 0.08 };
 CARD_BATTLE.plan = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.instinct === true;
@@ -29904,11 +29922,7 @@ function _cbSpeedEnd() {
     }
     _cbSpeedFinish();
 }
-function _cbSpeedFinish() { _cb.sqAll = []; _cb.slot = null; if (instinctPickDue()) {
-    _cbInstPickTurn();
-    _cbRefresh();
-    return;
-} _cbYourTurn(); _cbRefresh(); }
+function _cbSpeedFinish() { _cb.sqAll = []; _cb.slot = null; instinctClaim(); _cbYourTurn(); _cbRefresh(); }
 CARD_BATTLE.energy = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.instinct === true;
 const ENERGY_HAND = { draw: 1, max: 6, boost: 0.1 };
 const ENERGY_COSTS = { quillstone: [2, 8], embercowl: [1, 9], thermite: [1, 7], electroskink: [2, 8], staticorb: [3, 7], thunderhead: [2, 8], hovershell: [1, 6], maw: [2, 9], rimestar: [2, 8], igloo: [2, 7], mimic: [3, 8], voidstar: [2, 9], gooproxy: [1, 6], jellyram: [2, 6], hornshell: [2, 7], hammerslug: [1, 7], seeper: [3, 8], rotshard: [1, 7], blightspider: [1, 7], sundew: [1, 7], shrub: [2, 6], coralcrab: [2, 5], hydrastone: [2, 9], tidestrider: [2, 7], divepod: [2, 7],
@@ -32035,7 +32049,7 @@ function cardBattleScreen() {
         const T = _cb.turn, nm = a => a ? (a === player ? "YOU" : typeof unitTypeLabel === "function" && _cbMine(a) ? unitTypeLabel(a) : typeof targetName === "function" ? targetName(a) : "") : "";
         const mv = T && T.lost ? " · " + T.lostWord : T && T.walk ? " · MOVES " + T.walk.length + (T.walk.length === 1 ? " TILE" : " TILES") : "";
         const lesson = typeof circuitTutorialLessonHint === "function" ? circuitTutorialLessonHint() : "";
-        const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : lesson && !_cb.playing ? "\u25c6 " + lesson : planOn() && !_cb.playing && E.popF && E.popF !== you && !_cbSpent(E.popF) && cardBattleChargedLine(E.popF) ? (typeof unitTypeLabel === "function" ? unitTypeLabel(E.popF) + " \u00b7 " : "") + cardBattleChargedLine(E.popF) : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cbSpent(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.kind === "conduit" && CARD_CONDUIT[T.id] ? CARD_CONDUIT[T.id].name : (T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && _cbMv(T.id) ? _cbMv(T.id).name : "BASIC ATTACK") + (T.focused ? " \u00b7 FOCUSED \u00d7" + T.focused : ""))) : T.run ? "RUNNING · " + nm(T.a) + "'S LAST HIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : T.who === "pick" ? "INSTINCT \u00b7 LEVEL " + _cb.inst.level + " \u00b7 CHOOSE" : "ENEMY TURN · " + nm(T.a) + mv;
+        const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : lesson && !_cb.playing ? "\u25c6 " + lesson : planOn() && !_cb.playing && E.popF && E.popF !== you && !_cbSpent(E.popF) && cardBattleChargedLine(E.popF) ? (typeof unitTypeLabel === "function" ? unitTypeLabel(E.popF) + " \u00b7 " : "") + cardBattleChargedLine(E.popF) : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cbSpent(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.kind === "conduit" && CARD_CONDUIT[T.id] ? CARD_CONDUIT[T.id].name : (T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && _cbMv(T.id) ? _cbMv(T.id).name : "BASIC ATTACK") + (T.focused ? " \u00b7 FOCUSED \u00d7" + T.focused : ""))) : T.run ? "RUNNING · " + nm(T.a) + "'S LAST HIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : "ENEMY TURN · " + nm(T.a) + mv;
         if (E.turn && E.turn._t !== txt) {
             E.turn._t = txt;
             E.turn.textContent = txt;
@@ -32069,14 +32083,6 @@ function cardBattleScreen() {
             if (E.speed._t !== st) {
                 E.speed._t = st;
                 E.speed.innerHTML = st;
-            }
-        }
-        if (E.pick) {
-            const up = !!T && T.who === "pick", pt = up ? "INSTINCT LEVEL " + _cb.inst.level + " \u00b7 CHOOSE AN UPGRADE" + (_cb.inst.pending > 1 ? " (" + _cb.inst.pending + " TO CHOOSE)" : "") : "";
-            if (E.pick._t !== pt) {
-                E.pick._t = pt;
-                E.pick.querySelector("b").textContent = pt;
-                E.pick.classList.toggle("on", up);
             }
         }
         if (E.scr.classList)
@@ -36332,7 +36338,7 @@ const CUBE_OPTIONS = {
     regrow: { cls: "mutator", name: "REGROW", level: 1, cost: 1, aim: "ally", heal: 0.25, fx: "One of yours heals a quarter of its health." },
     adapt: { cls: "mutator", name: "ADAPT", level: 1, cost: 1, aim: "ally", fx: "One of yours cannot be given any status it has already had this battle." },
     catalyst: { cls: "mutator", name: "CATALYST", level: 2, cost: 1, aim: "none", turns: 1, fx: "Every harmful status on the enemies lasts one turn longer." },
-    evolve: { cls: "mutator", name: "EVOLVE", level: 4, cost: 2, aim: "none", fx: "One extra Instinct upgrade, Energy or Tactic, chosen after the enemies' turn." },
+    evolve: { cls: "mutator", name: "EVOLVE", level: 4, cost: 2, aim: "none", fx: "One extra Instinct level after the enemies' turn: one more card a round, energy or tactic at random." },
 };
 CARD_BATTLE.cubeOptions = true;
 const CUBE_OPTION_ICON = { insurance: "second_wind", hot_streak: "finisher", all_in: "gambler", wheel_of_fortune: "encore", house_edge: "sleight", jackpot: "lucky_draw",
@@ -36604,7 +36610,7 @@ function cubeOptionPlay(id, target) {
         else if (prize === "instinct") {
             I.level++;
             I.pending++;
-            words = "+1 INSTINCT LEVEL (AN UPGRADE AFTER THEIR TURN)";
+            words = "+1 INSTINCT LEVEL (ONE MORE CARD A ROUND, AT RANDOM)";
         }
         else {
             const src = { x: player.x, y: player.y, team: "green", element: null, isPlayer: true };
@@ -36762,7 +36768,7 @@ function cubeOptionPlay(id, target) {
         if (!(typeof instinctOn === "function" && instinctOn()))
             return say("NO INSTINCT HERE");
         _cb.inst.pending++;
-        what = "EVOLVE · ONE MORE UPGRADE AFTER THEIR TURN";
+        what = "EVOLVE · ONE MORE CARD A ROUND, AT RANDOM, AFTER THEIR TURN";
     }
     else
         return false;
@@ -51415,14 +51421,14 @@ const CIRCUIT_DECKS = {
         ] },
 };
 const CIRCUIT_PLAY = {
-    fire: { blocks: false, prey: "front", pick: ["tactic", "energy"], roll: true },
-    ice: { blocks: true, prey: "hunt", pick: ["energy", "tactic"], mark: true },
-    ground: { blocks: true, prey: "quake", pick: ["energy", "tactic"], sink: true, slowFirst: true },
-    core: { blocks: true, prey: "avenge", pick: ["tactic", "energy"], hurtBlocks: 0.5 },
-    toxic: { blocks: true, prey: "spread", pick: ["tactic", "energy"], fresh: true, area: true },
-    electric: { blocks: true, prey: "strong", pick: ["energy", "tactic"], surge: 3 },
-    flux: { blocks: true, prey: "stray", pick: ["tactic", "energy"], pull: true },
-    other: { blocks: true, prey: "front", pick: ["energy", "tactic"] },
+    fire: { blocks: false, prey: "front", roll: true },
+    ice: { blocks: true, prey: "hunt", mark: true },
+    ground: { blocks: true, prey: "quake", sink: true, slowFirst: true },
+    core: { blocks: true, prey: "avenge", hurtBlocks: 0.5 },
+    toxic: { blocks: true, prey: "spread", fresh: true, area: true },
+    electric: { blocks: true, prey: "strong", surge: 3 },
+    flux: { blocks: true, prey: "stray", pull: true },
+    other: { blocks: true, prey: "front" },
 };
 const CIRCUIT_CARDS = { draw: { energy: 1, tactic: 1 }, max: 6, teamHurt: 1 };
 function _ccRob() { return typeof _cb !== "undefined" && _cb && _cb.rob ? _cb.rob : null; }
@@ -51466,7 +51472,7 @@ function circuitCardsBegin() {
     const style = def.style;
     const U = typeof circuitActiveLineup === "function" ? circuitActiveLineup(def.id) : null;
     _cb.rob = { id: def.id, name: def.name, style, P: CIRCUIT_PLAY[style] || CIRCUIT_PLAY.other, en: { pool: _cbShuffle(D.energy), used: [], hand: [], on: new Map(), draw: 0 }, tc: { pool: _cbShuffle(D.tactics), used: [], hand: [], draw: 0 },
-        inst: { ticks: 0, level: 0, el: {}, picks: [] }, plays: new Map(), played: [], shield: false, round: 0, evolve: U && U.evolve ? { round: U.evolve.round, done: null } : null };
+        inst: { ticks: 0, level: 0, el: {}, picks: [], rnd: 0 }, plays: new Map(), played: [], shield: false, round: 0, evolve: U && U.evolve ? { round: U.evolve.round, done: null } : null };
     if (U && U.tut && typeof circuitTutorialLessonBegin === "function")
         circuitTutorialLessonBegin(def.id);
 }
@@ -51579,13 +51585,9 @@ function circuitInstTick(n, at) {
     while (I.level < INSTINCT.top && I.ticks >= INSTINCT.perLevel - 1e-9) {
         I.ticks -= INSTINCT.perLevel;
         I.level++;
-        const k = R.P.pick[Math.min(I.picks.length, R.P.pick.length - 1)];
-        I.picks.push(k);
-        if (k === "energy")
-            R.en.draw++;
-        else
-            R.tc.draw++;
-        _cbLogAdd(R.name + " · INSTINCT " + I.level + " · ONE MORE " + (k === "energy" ? "ENERGY" : "TACTIC") + " CARD A ROUND", "foe");
+        I.rnd = (I.rnd || 0) + 1;
+        I.picks.push("random");
+        _cbLogAdd(R.name + " · INSTINCT " + I.level + " · ONE MORE CARD A ROUND, AT RANDOM", "foe");
     }
     if (I.level >= INSTINCT.top)
         I.ticks = 0;
@@ -51611,9 +51613,25 @@ function _ccDraw() {
         R.tc.used = [];
         _cbLogAdd(R.name + " · SHUFFLE", "foe");
     }
-    for (let i = 0; i < CIRCUIT_CARDS.draw.energy + R.en.draw && R.en.hand.length < CIRCUIT_CARDS.max && R.en.pool.length; i++)
+    let xe = 0, xt = 0, eLeft = R.en.pool.length - CIRCUIT_CARDS.draw.energy - R.en.draw, tLeft = R.tc.pool.length - CIRCUIT_CARDS.draw.tactic - R.tc.draw;
+    for (let i = 0; i < (R.inst.rnd || 0); i++) {
+        let e = _cbRnd() < INSTINCT.rndEnergy;
+        if (e && eLeft <= 0 && tLeft > 0)
+            e = false;
+        else if (!e && tLeft <= 0 && eLeft > 0)
+            e = true;
+        if (e) {
+            xe++;
+            eLeft--;
+        }
+        else {
+            xt++;
+            tLeft--;
+        }
+    }
+    for (let i = 0; i < CIRCUIT_CARDS.draw.energy + R.en.draw + xe && R.en.hand.length < CIRCUIT_CARDS.max && R.en.pool.length; i++)
         R.en.hand.push(R.en.pool.pop());
-    for (let i = 0; i < CIRCUIT_CARDS.draw.tactic + R.tc.draw && R.tc.hand.length < CIRCUIT_CARDS.max && R.tc.pool.length; i++)
+    for (let i = 0; i < CIRCUIT_CARDS.draw.tactic + R.tc.draw + xt && R.tc.hand.length < CIRCUIT_CARDS.max && R.tc.pool.length; i++)
         R.tc.hand.push(R.tc.pool.pop());
 }
 function _ccHunt(yours) {
