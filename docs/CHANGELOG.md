@@ -2,6 +2,19 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-19
+
+### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over `2026-11-17li`) · INTELLIGENCE: EACH FORM'S OWN CHANCE TO HIT A TARGET THAT MOVED OR PASSES BY; FROST MAW SLOW, CHEAP AND HARD-HITTING
+- **The ask** (the owner, 2026-12-19): "One thing we need to check is if accuracy plays into it at all, or it could be called intelligence, perhaps. Basically, when a skirmish is taking place between two followers, and one follower moves past another follower who is targeting it. The fact that it moved positions doesn't mean that it can't be hit. It's now determined on the accuracy or the intelligence of the creature. And these intelligence values or accuracy values will balance out the hard-hitting creatures from the weak creatures who might have higher accuracy." Asked: "INTELLIGENCE"; "Moved or passing by"; "Attacker only"; a vibe for each form, the values the agent's to match.
+- **INTELLIGENCE:** every form has one (`js/evolution.js` `INTELLIGENCE`: five tiers, 55 / 65 / 75 / 85 / 95%, the agent's, provisional; an egg 75%; it does not grow with level). The table: `COMBAT.md` §12.
+- **The roll:** an attack at one target that moved and is still in reach hits by the attacker's INTELLIGENCE, where it was a flat 75% (kept only for a body that is no follower). The log says the chance: `· MISSES (IT MOVED · 55%)`.
+- **Passing by (the agent's reading, to confirm):** a Basic hit whose target left its reach this round, but could have been hit from where the attacker stands on the hex it started the play-out on or a hex of its way, is made from where the attacker stands, no walk: its INTELLIGENCE rolled, a hit landing on the target where it now stands (`· HITS AS IT PASSES (65%)`, `· MISSES (IT PASSED · 65%)`). Never in reach this round: the walk, as before. A Secondary or an Ultimate out of reach still walks.
+- **The robots:** their forms roll their own forms' INTELLIGENCE by the same code, moved or passing by. Gap written (`FACILITY-CIRCUIT.md` §4 RI): they do not weigh it when choosing a target.
+- **Shown:** the INFO card's VITALS, the roster's card in view, `catalog.html`, `balance.html` (a column), the Bible (the round's rule, the forms' table), the battle log.
+- **FROST MAW** (the owner: "See like for him he's like slow, but he hits hard and he's cheap"; "Fix as suggested"; "Ultimate 6, Secondary 1"; "Raise it about 25%"; "Walks 1 hex fewer"): CHOMP costs 1 (was 2) and ABSOLUTE ZERO 6 (was 9); its basic hit ×1.25 (0.55 to 0.6875 × attack; this form only; the same in a real-time fight); its MOVE in a card battle a hex fewer, never under 1, a robot's FROST MAW too. **STATIC ORB's INTELLIGENCE low** ("STATIC ORB Low, MIMIC High"). The measured balance trial was not rerun.
+- **Tests:** `tests/cardbattle.js` (the roll by form, egg and no form; passing by; never in reach; the robots; every form's tier; the INFO card; FROST MAW's costs, hit and MOVE on both sides), `tests/balance.js`, `tests/catalog.js`, `tests/bible.js`.
+- **Docs:** `INSTINCT-BATTLES.md` §9 and §2.7a, `COMBAT.md` §12, `FACILITY-CIRCUIT.md` §4 RI, `OPEN-QUESTIONS.md` §2-intel, `DECISION-LOG.md`.
+
 ## 2026-12-18
 
 ### Build `2026-11-17li` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17lg`; stamped `lf` and `lh` on the branch first) · THE ROBOTS' REWARDS: NO CARRIER EGGS, AN ENERGY CARD A WIN, CARDS AT STAGES 3 AND 4; STAGES FOR EVERY ROBOT

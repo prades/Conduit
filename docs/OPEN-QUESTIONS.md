@@ -976,10 +976,23 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 6. **An Ultimate out of its reach or sight** at its slot walks toward its target, its energy back (an Ultimate cannot walk first otherwise, §11.17). Keep?
 7. **The planned square** (§9.2): a MOVE onto a hex an ally was to leave, played before that ally (it is faster), is refused (`THAT HEX IS TAKEN`) and the follower stays. Keep, or let it wait for the hex?
 8. **A follower stunned after it was ordered** (by a faster enemy) loses its turn, its energy back. Keep?
-9. **The 75% for every attack aimed at one target**, an Ultimate's too, and an enemy's bite; the enemies' specials (LEAP STRIKE, GROUND SLAM, CALL FOR BACKUP) hit as they go off, no roll. A Technician's attack: its own reach, the same 75% (the owner's "provisionally" a Mage's). Keep?
+9. *(Answered in part 2026-12-19: the chance is the attacker's INTELLIGENCE, §2-intel.)* **The 75% for every attack aimed at one target**, an Ultimate's too, and an enemy's bite; the enemies' specials (LEAP STRIKE, GROUND SLAM, CALL FOR BACKUP) hit as they go off, no roll. A Technician's attack: its own reach, the same 75% (the owner's "provisionally" a Mage's). Keep?
 10. **Statuses:** a fighter's own (a stun, a slow, a burn's tick) count a turn right after its slot, so one put on it after it acted costs its next; the rest at the round's end. Keep?
 11. **The enemies' plan:** whom they go for and whether they block, picked as the round begins (before your cards); a lure or BAIT you place outranks it, SMOKE STEP hides from it; HOUSE EDGE, played while you plan, still lowers their block odds (the roll is read against the odds at END TURN). Keep?
 12. **The strip** along the bottom while the round plays out (yours teal, theirs red, the one acting lit, `· BLOCKS` on a blocker) and the log's lines (`BY SPEED · ...`, `A TIE · A COIN FLIP · MAGE FIRST`, `... MISSES (IT MOVED)`): words and look the agent's ("Will make it pretty later").
+
+### 2-intel. INTELLIGENCE and FROST MAW (2026-12-19; `COMBAT.md` §12, `INSTINCT-BATTLES.md` §9; implemented, not stamped): what is the agent's
+1. **The tiers' values** (lowest 55%, low 65%, average 75%, high 85%, highest 95%) and the tier read from each of the owner's vibes. One table to retune: `js/evolution.js` `INTELLIGENCE`.
+2. **An egg's** (a follower with no form): average, 75%. A legacy form's: average.
+3. **Does it grow with level?** It does not today.
+4. **Passing by, as judged** (the agent's reading of "moves past another follower who is targeting it"): a Basic hit whose target is out of reach at its slot is still made if the target could have been hit this round from where the attacker stands now, on the hex it started the play-out on or a hex of its way; the hit lands where the target now stands, whatever is between them then. Confirm, or should a wall between them at the slot stop it, or the reach be judged from where the attacker stood when the target passed?
+5. **Passing by is a Basic hit only.** A Secondary or an Ultimate aimed at one target that left its reach still walks and gives its energy back. Should they strike as it passes too?
+6. **Its look:** a passing blow is an impact on the target and the number; the attacker turns to it and holds still. No reach or lunge is drawn. Enough for now?
+7. **Should cards or statuses change INTELLIGENCE** (BLINDED lowering it, a FOCUS raising it)? Nothing does today; BLIND's own 50% miss is a separate roll.
+8. **INTELLIGENCE and ACCURACY:** the old base stat ACCURACY (the real-time fights' hit chance) is still on the INFO card beside INTELLIGENCE. Keep both, or fold one into the other?
+9. **The robots do not weigh it** when choosing a target (`FACILITY-CIRCUIT.md` §4, RI).
+10. **FROST MAW: answered 2026-12-19** (the owner's "slow, but he hits hard and he's cheap" against its numbers; "Fix as suggested"): "Ultimate 6, Secondary 1"; "Raise it about 25%"; "Walks 1 hex fewer"; "STATIC ORB Low, MIMIC High". The agent's: the hit at exactly ×1.25 (0.6875 × attack); the same number in the real-time fights. **The measured balance trial was not rerun** (`node tools/balance-trial.js`): `balance.html`'s measured row for FROST MAW is the old hit's, and its cheaper costs are not in the trial at all.
+11. **THUNDERHEAD** ("powerful, but it takes a lot to charge up and it's low accuracy"): only its INTELLIGENCE (low) was set; its costs ([2, 8]) and damage are unchanged. A retune to ask about, as FROST MAW's was?
 
 ### 2-trick. Trick cards (the owner's idea, 2026-12-06; `FACILITY-CIRCUIT.md` §0, The Underground, TRICK CARDS): noted, not designed
 1. **Where:** which junctions take a follower (the water valve is the owner's example); only in The Underground's sewer map, or upstairs too?

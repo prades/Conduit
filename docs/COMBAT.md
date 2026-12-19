@@ -772,3 +772,50 @@ A moved object keeps its kind and its traits. It gives cover, and is seen over, 
 - **The Elemental body** (the owner, "Fix Elemental", then "Slashing + piercing"): the Elemental subclass resists **Slashing and Piercing** (it resisted Slashing and Elemental), so the seven Elemental forms (the Maw, Ember Hood, Thunderhead, Rotshard, Thornwhip, Hydra Stone, Igloo) take elemental hits plainly. Weak to Earthquake and Projectile as before (§7.8).
 - **The robots** (`FACILITY-CIRCUIT.md` §4): their hits meet the same function, so they play by the wheel with no change.
 - **Tests:** `tests/damage.js`, `tests/infodex.js`, `tests/index.js`, `tests/conversion.js` (updated to the wheel). **Not playtested; not seen on an iPad.**
+
+## 12. INTELLIGENCE (the owner, 2026-12-19; implemented on the branch `claude/start-game-project-HSh7Z` over `2026-11-17li`, not stamped)
+
+**The owner:** "One thing we need to check is if accuracy plays into it at all, or it could be called intelligence, perhaps. Basically, when a skirmish is taking place between two followers, and one follower moves past another follower who is targeting it. The fact that it moved positions doesn't mean that it can't be hit. It's now determined on the accuracy or the intelligence of the creature. And these intelligence values or accuracy values will balance out the hard-hitting creatures from the weak creatures who might have higher accuracy." Asked by question boxes: the name, **"INTELLIGENCE"**; when it is rolled, **"Moved or passing by"**; the target's part, **"Attacker only"**; the numbers, "We should interview based on vibes of the creatures and you can set all values to match the vibe"; during it, "Should be taking into consideration, more numbers like how powerful it is and how long it takes to power up and I'm thinking for the thunderhead it's it's powerful, but it takes a lot to charge up and it's low accuracy".
+
+**The stat:** each form's own chance, in a card battle, to hit ONE target that moved this round or passes it by. Only the attacker's counts. The rule, how passing by is judged and what is not built: `INSTINCT-BATTLES.md` §9, "A moved target: the attacker's INTELLIGENCE". The code: `js/evolution.js` `INTELLIGENCE` (the one table: a form's tier, a tier's value), `intelligenceOf`; `js/cardbattle.js` `cardBattleIntel`.
+
+**The agent's, provisional** (`OPEN-QUESTIONS.md` §2-intel): the five tiers' values (lowest 55%, low 65%, average 75%, the flat value before, high 85%, highest 95%); the tier read from each vibe; an egg's (a follower with no form: average); a legacy form's (average); that it does not grow with level. It is not the old ACCURACY base stat (`stats.accuracy`, the real-time fights' own hit chance), which is unchanged and still shown.
+
+| Form | Element, class | The owner's vibe | Tier | INTELLIGENCE |
+|---|---|---|---|---|
+| QUILLSTONE | fire Brawler | Wild, erratic | lowest | 55% |
+| EMBER HOOD | fire Mage | Average | average | 75% |
+| THERMITE BURROWER | fire Technician | Single-minded | low | 65% |
+| ELECTRO SKINK | electric Brawler | Average | average | 75% |
+| STATIC ORB | electric Brawler (set aside) | High; then, told it is a hard hitter set High: "STATIC ORB Low, MIMIC High" | low | 65% |
+| THUNDERHEAD | electric Mage | powerful, slow to charge, "low accuracy" | low | 65% |
+| MANTA RAY | electric Technician | Calm, precise | high | 85% |
+| FROST MAW | ice Brawler | "slow, but he hits hard and he's cheap" (the tier is the agent's reading) | low | 65% |
+| RIMESTAR | ice Mage | Sharp | high | 85% |
+| IGLOO SKATER | ice Technician | Goofy | low | 65% |
+| RIFT MIMIC | flux Brawler | High; kept: "STATIC ORB Low, MIMIC High" | high | 85% |
+| VOIDSTAR | flux Mage | High | high | 85% |
+| GOO PROXY | flux Technician | Sloppy, unfocused | low | 65% |
+| JELLY RAM | core Brawler | Average | average | 75% |
+| HORNSHELL | core Mage | Patient, deliberate | high | 85% |
+| HAMMER SLUG | core Technician | Careful craftsman | high | 85% |
+| SEEPER | toxic Brawler | Mindless ooze | lowest | 55% |
+| ROTSHARD | toxic Mage | Decaying, erratic | low | 65% |
+| BLIGHT SPIDER | toxic Technician | Patient trapper | high | 85% |
+| SUNDEW | blossom Brawler | Average | average | 75% |
+| THORNWHIP | blossom Mage | Whip-crack precise | high | 85% |
+| STONEPETAL | blossom Technician | Gentle, slow | low | 65% |
+| HYDRA STONE | water Brawler | Churning | low | 65% |
+| TIDESTRIDER | water Mage | Reads the water | highest | 95% |
+| DIVEPOD | water Technician | Average | average | 75% |
+| DUSTJAW | ground Brawler | Blind lunge | lowest | 55% |
+| ADOBE | ground Mage | Average | average | 75% |
+| DUST FEELER | ground Technician | Feels everything | high | 85% |
+
+### 12.1 FROST MAW: slow, cheap, hits hard (the owner, 2026-12-19)
+
+The owner, of FROST MAW in the interview: "See like for him he's like slow, but he hits hard and he's cheap". Its numbers did not say so (a middling hit; the dearest Ultimate, 9); told this, and that STATIC ORB and RIFT MIMIC, both hard hitters, were set High, the owner: "Fix as suggested", then by question boxes:
+- **Cheap: "Ultimate 6, Secondary 1"**: `ENERGY_COSTS.maw` from [2, 9] to [1, 6] (CHOMP 1, ABSOLUTE ZERO 6).
+- **Hits hard: "Raise it about 25%"**: its basic hit, the ice Brawler's frost lance, from 0.55 to **0.6875** × its attack (`js/elements.js` `ICE_LANCE.maw`; ×1.25 exactly, the agent's reading of "about", provisional). The one number is its basic hit in a card battle and in a fight in real time alike. No other form's damage is changed; an unevolved ice Brawler keeps 0.55. `balance.html` was remade; **the measured trial (`node tools/balance-trial.js`, `design/balance-trial.json`) was not rerun**, so its measured row for FROST MAW is the old hit's.
+- **Slow: "Walks 1 hex fewer"**: its MOVE in a card battle reaches one hex fewer than its pace gives, never under 1 (`EVOLUTIONS.maw.moveLess`, `js/cardbattle.js` `_cbTiles0`): 2 where another walks 3, 1 where another walks 2. Yours and a robot's FROST MAW alike (the Ice Carrier sends one), its walk toward a target too; the MOVE card's words and the hexes lit read the same number; OVERCLOCK and the like add on top. Its place in the round's order (BY SPEED) is unchanged.
+- **INTELLIGENCE: "STATIC ORB Low, MIMIC High"**: STATIC ORB to low (65%); RIFT MIMIC stays high.
