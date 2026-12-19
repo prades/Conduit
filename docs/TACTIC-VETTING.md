@@ -67,3 +67,28 @@
   - *QUICK DRAW* (the Gunslinger's option) is still spent by the next tactic card even when that card was free on its class, as with FOCUS before.
 - **The robots:** they play no tactic card yet; `FACILITY-CIRCUIT.md` §4 says these rules apply to them when they do.
 - **Not done here:** the CHANGELOG, the stamp, a play on an iPad.
+
+## The starter deck vetted (2026-12-19; main at build `2026-11-17li`; decided in part, nothing built)
+
+The owner: "let's go over the starter deck. Interview me about each of the cards, and let's figure out why I don't enjoy playing them." Asked by question boxes, one card at a time. The deck is `TACTIC_START` (`js/decks.js`): one copy of each of twelve cards.
+
+**The whole deck:** "Cards feel weak", "No plan to build", and "Some aren't explained and bother me".
+
+| Card | The owner's answer |
+|---|---|
+| HEAVY BLOW | "Good, keep" |
+| GUARD BREAK | "Good, keep" |
+| QUICK STEP | "Fun but confusing": how to give the second order, what counts as twice, when it plays out, whether it worked (all four) |
+| TAG TEAM | "Too fiddly" |
+| ELEMENTAL SURGE | "Fine but dull" |
+| FOCUS | "Not worth a turn" |
+| OVERCHARGE | "Makes FOCUS pointless" |
+| PERFECT BLOCK | "Good, keep" |
+| COUNTER | "Good, keep" |
+| COVER | "Not explained" |
+| RALLY | "Feels weak" |
+| WARP FIELD | "Good, keep" |
+
+- **The deck's plan:** "Pick 1 of 3 starters": three small themed starter decks, the player chooses one. The three themes are **open**.
+- **The hand** (the owner, in the same interview; it replaces the Instinct rewrite of the hand left open on 2026-12-12): "the energies should be equal to your instinct level starting I mean, plus one"; asked which reading: "How about you start with two energy and two cards otherwise other cards and then you can [...] draw a card based on your instinct level". So: **the opening hand is 2 energy cards and 2 other cards; after it, what you draw goes by your Instinct level.** How many a round at each level, and whether energy and other cards are still drawn apart, are **open**. "I wouldn't make it to where you don't have to choose anymore" (the transcript's words; its sense not confirmed).
+- **Open, the fix for each card that is not "keep":** QUICK STEP (showing the second order), TAG TEAM, ELEMENTAL SURGE, FOCUS against OVERCHARGE, COVER (showing who is covered), RALLY.
