@@ -1025,7 +1025,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             _cbDrag = null; return { lit: !!sq, on: sq && sq.p.length === 6 && Math.abs(cx - q[0]) < 1e-6 && Math.abs(cy - q[1]) < 1e-6 }; })()`);
         same(r.lit, true, 'its square lit'); same(r.on, true, 'the square it stands on');
         const c = rd('js/cardbattle.js');
-        same(/const foe = _cbDragFoe\(ev\) \|\| _cbFoeOnTileAt\(ev\),/.test(c) && /if \(_cbOverBand\(ev\)\) \{ D\.foe = null; return null; \}/.test(c) && /if \(V\) _cbFoeTileDraw\(V\);/.test(c), true, 'wired: over its square counts; back over the cards nothing; drawn with the battle\'s marks');
+        same(/const foe = _cbDragFoe\(ev\) \|\| _cbFoeOnTileAt\(ev\),/.test(c) && /if \(_cbOverBand\(ev\)\) \{ D\.foe = null; return null; \}/.test(c) && /function cardBattleFloorDraw\(V\) \{[^}]*\n    _cbFoeTileDraw\(V\);/.test(c), true, 'wired: over its square counts; back over the cards nothing; drawn with the battle\'s marks');
         same(/up: h \/ 2 \+ CARD_BATTLE\.dragUp/.test(c), true, 'the dragged card rides above the finger');
     });
     group('THE MOVE CARD (§2.56; the owner: "should have a move option, and you select a tile that you want to move to ... but you drag it just like every other card")');
@@ -1289,7 +1289,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const o = { n: sq && sq.length, same: sq === S.hit, has: !!sq && sq.some(c => c[0] === P[0] + 3 && c[1] === P[1]) };
             const B = __shaped('thunderhead', [[2, 0]]); B.f.ultimateCharge = 100; cardBattlePlay(B.f, 'ult', null, null); __live(3); const t = fx('thunderstorm'), s1 = cardUltSquares(t).length, k1 = t._cbSqK; t.x += 1; const s2 = cardUltSquares(t); o.moved = [s1 > 20, k1 !== t._cbSqK, s2.every(c => Math.hypot(c[0] - cardHex(t.x, t.y)[0], c[1] - cardHex(t.x, t.y)[1]) <= t.radius + 0.01)]; return o; })()`);
         ok(r && r.n > 10 && r.same && r.has, 'the black hole\'s squares are its card\'s: ' + JSON.stringify(r)); same(JSON.stringify(r.moved), '[true,true,true]', 'the storm\'s, laid again when it moved');
-        ok(/cardUltDraw\(V\);[^\n]*\n(\s*if \(V && typeof techSecondDraw[^\n]*\n)?\s*if \(V && typeof cardShapeDraw/.test(rd('js/cardbattle.js')) && /e\._cbUlt !== "win" \|\| !\(e\.life > 0\) \|\| !cardUltShown\(e\)\) continue; if \(_CU_OWN_LOOK\[e\.type\] && typeof view3dOwnsFx === "function" && view3dOwnsFx\(e\)\) continue;[^\n]*\n\s*const sq = cardUltSquares\(e\)/.test(rd('js/cardults.js')), 'drawn by the battle, only while the field lives');
+        ok(/cardUltDraw\(V\);[^\n]*\n(\s*if \(typeof techSecondDraw[^\n]*\n)?\s*if \(typeof cardShapeDraw/.test(rd('js/cardbattle.js')) && /e\._cbUlt !== "win" \|\| !\(e\.life > 0\) \|\| !cardUltShown\(e\)\) continue; if \(_CU_OWN_LOOK\[e\.type\] && typeof view3dOwnsFx === "function" && view3dOwnsFx\(e\)\) continue;[^\n]*\n\s*const sq = cardUltSquares\(e\)/.test(rd('js/cardults.js')), 'drawn by the battle, only while the field lives');
     });
     check('a field whose own look fills its squares is not washed over with the faint ones while the 3D view draws that field itself (EVENT HORIZON: the owner, 2026-11-23, of its shroud of cloud, which the faint squares, painted over the picture, turned into a flat stain); where the view does not draw it, and for every other field, the faint squares as before', () => {
         const r = J(`(function(){ ${ULT} const A = __shaped('voidstar', [[3, 0]], [[2, 0]]); if (!A) return null; const f = A.f, P = A.P; f.ultimateCharge = 100; cardBattlePlay(f, 'ult', null, { x: P[0] + 3, y: P[1], tile: true }); __live(3); const e = fx('eventhorizon');
@@ -3083,6 +3083,16 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const w = circuitCardsSlot(R, f, false); o.slot = (w || '') + ':' + (R._cbModsOn || []).map(C => C.name).join(); o.log = _cb.log.some(L => /FIRE CARRIER · HEAVY BLOW · QUILLSTONE · ON ITS HIT/.test(L.text)); return o; })()`);
         same(r.mods, 'heavy_blow,inferno_lash', 'HEAVY BLOW (×1.5 first; free on its Brawler) and INFERNO LASH (2: its fire and the hand\'s); CHARGE not: it has not moved'); same(r.left, 'charge', 'CHARGE left in the hand');
         same(r.paid, '0:0', 'paid from its energy, then the hand'); same(r.noBlock, 1, 'VANGUARD never blocks'); same(r.slot, ':HEAVY BLOW,INFERNO LASH', 'on its hit at its slot'); same(r.log, true, 'said in the log');
+    });
+    check('A MODIFY CARD\'S SPARK (the owner, 2026-12-19: "I like the pixel dust"; INSTINCT-BATTLES.md §9.36): your MODIFY card laid sparks its follower\'s hex, once, for CARD_SPARK.life frames; an ACTION card does not; a robot\'s MODIFY cards going on its form\'s hit spark that form\'s hex', () => {
+        const r = J(`(function(){ const o = {}; const { f, g, a } = __tc(['heavy_blow', 'on_a_roll']); __enSet(f, ['fire', 'fire', 'fire']); __enSet(g, ['fire', 'fire', 'fire']); _cb.sparks = []; const hk = u => { const q = _cbSq(u), c = cardHex(q[0], q[1]); return cardHexKey(c[0], c[1]); };
+            o.mod = [_cbTcPlace(f, 'heavy_blow', a, null), cardBattleSparks().length, cardBattleSparks().length && cardHexKey(cardBattleSparks()[0].x, cardBattleSparks()[0].y) === hk(f)].join();
+            o.act = [tacticType('on_a_roll'), _cbTcPlace(g, 'on_a_roll'), cardBattleSparks().length].join();
+            const f0 = frame; frame = f0 + CARD_SPARK.life; o.gone = cardBattleSparks().length; frame = f0;
+            const { f: y, R, rob } = __rob('carrier_fire'); __nextTo(R, y); _cb.sparks = []; __robPlan(['heavy_blow'], ['fire'], [[R, ['fire']]]); o.robPlan = cardBattleSparks().length; circuitCardsSlot(R, y, false);
+            o.rob = [cardBattleSparks().length, cardBattleSparks().length && cardHexKey(cardBattleSparks()[0].x, cardBattleSparks()[0].y) === hk(R)].join(); return o; })()`);
+        same(r.mod, 'true,1,true', 'HEAVY BLOW laid: a spark on its follower\'s hex'); same(r.act, 'action,true,1', 'ON A ROLL (an ACTION card): no spark'); same(r.gone, 0, 'gone after its half second');
+        same(r.robPlan, 0, 'a robot\'s plan sparks nothing'); same(r.rob, '1,true', 'its MODIFY cards on its form\'s hit: a spark on that form\'s hex');
     });
     check('ITS CARDS ON THE BLOW: a MODIFY card on a robot form\'s hit acts on one of yours as yours do on its forms (HEAVY BLOW ×1.5, RAW POWER ×1.5 and no status, INFERNO LASH BURNING); a robot form\'s BACKLASH reads a blow of yours on it; HOLD THE LINE on its forms stops a blow of yours', () => {
         const r = J(`(function(){ const o = {}; const { f, R, rob } = __rob('carrier_fire'); __nextTo(R, f);

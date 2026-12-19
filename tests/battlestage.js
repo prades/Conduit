@@ -70,6 +70,11 @@ function arenaPage() { const one = () => { const bin = findChromium(); if (!bin)
   try { if (typeof dialogueClear === 'function') dialogueClear(); var z = _fp.F.ramps.find(function (q) { return q.id === 'r_arena_bowl'; }).zone.bowl, mx = Math.round((z.x0 + z.x1) / 2), my = Math.round((z.y0 + z.y1) / 2);
     player.x = player.targetX = player.visualX = mx; player.y = player.targetY = player.visualY = my; player.fpPath = null; var W = VIEW3D.view; for (var i = 0; i < 3; i++) { if (W.dry) W.dry(i < 2); render(); }
     out.bowl = W.bowlInfo(); CARD_BATTLE.on = true; var e = __foe(mx + 2, my, {}); e.health = e.maxHealth = 1e6; out.chose = cardBattleChoose(e); for (var k = 0; k < 3; k++) { if (W.dry) W.dry(k < 2); render(); } out.stage = W.stageInfo();
+    // THE LIT HEXES UNDER THE BODIES (2026-12-19): the battle's floor drawn into the view's floor layer, once a frame; a MODIFY card's spark lights it
+    for (var j = 0; j < 400 && _cb.phase !== 'on'; j++) { if (typeof _simStep === 'function') _simStep(false); else break; }
+    var calls = 0, keepF = cardBattleFloorDraw; cardBattleFloorDraw = function (V) { calls++; return keepF(V); };
+    try { if (W.dry) W.dry(false); render(); out.bf0 = { phase: _cb.phase, drawn: view3dBattleFloorDrawn(), bfloor: !!W.stats.bfloor, fx: !!W.stats.fx, calls: calls };
+      calls = 0; out.bf1 = { lit: cardBattleSpark(e) }; render(); out.bf1.drawn = view3dBattleFloorDrawn(); out.bf1.fx = !!W.stats.fx; out.bf1.calls = calls; out.bf1.sparks = cardBattleSparks().length; } finally { cardBattleFloorDraw = keepF; }
   } catch (e) { out.threw = String(e && e.stack || e).slice(0, 600); }
   out.errs = window.__errs.slice(0, 6); var pre = document.createElement('pre'); pre.id = '__bs3'; pre.style.display = 'none'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre); })(0);`;
     fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => '<script>' + FOE + '</script><script>' + post + '</script></body>')); let dom = '';
@@ -230,6 +235,12 @@ function arenaPage() { const one = () => { const bin = findChromium(); if (!bin)
         ok(g.wall.pieces >= 12 && g.wall.rock > 0, 'the curved wall in rock: ' + JSON.stringify(g.wall)); ok(g.wall.off < 0.02, 'a piece of the curved wall is ' + g.wall.off + ' tiles off the wall\'s own line');
         same(st.rings.length, 3, 'the stage\'s ring steps'); ok(st.rings[0][0] >= 4.6 && st.rings.every((q, i) => !i || (q[0] > st.rings[i - 1][0] && q[1] > st.rings[i - 1][1])), 'the stage\'s rings do not step up outwards: ' + JSON.stringify(st.rings));
         const cx = st.centre; ok(cx, 'no centre'); const rimR = st.rings[st.rings.length - 1][0]; for (const [id, x, z, y] of st.at) { const d = Math.hypot(x - cx[0], z - cx[1]); ok(d >= rimR, id + ' stands ' + d.toFixed(2) + ' from the middle, inside the rim'); ok(Math.abs(y - st.rimY) < 0.02, id + ' does not stand on the rim: ' + y + ' against ' + st.rimY); }
+    });
+
+    if (A3 !== null) check('a card battle\'s lit hexes lie on the floor under the bodies (the owner, 2026-12-19: "the tile highlight is going above the creature drawings [...] Fix it"): the 3D view draws the battle\'s floor (js/cardbattle.js cardBattleFloorDraw) into its floor layer, once a frame, and cardBattleReticles does not draw it again over the picture; a MODIFY card\'s spark (the pixel dust, "I like the pixel dust") is drawn there too', () => {
+        const a = A3.bf0, b = A3.bf1; ok(a && b, 'no result: ' + JSON.stringify(A3).slice(0, 300)); same(a.phase, 'on', 'the battle');
+        same(JSON.stringify([a.drawn, a.bfloor, a.calls]), '[true,true,1]', 'the battle\'s floor in the view\'s floor layer, drawn once');
+        same(JSON.stringify([b.lit, b.sparks, b.drawn, b.fx, b.calls]), '[true,1,true,true,1]', 'a spark lit, drawn in the layer, the layer on the floor');
     });
 
     console.log('\n' + (failures ? failures + ' FAILING' : 'all passed'));
