@@ -46,9 +46,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.backNorth, true, 'the way back is not in the platform\'s north wall'); same(r.backW, 2, 'the way back\'s width');
         same(r.doors, 'sd_subway_door:sd_subway_exit:false,subway_stairs_door:subway_platform:true', 'the doors drawn');
     });
-    check('from the culvert down from the arena (the West Entrance) you walk to the doorway once the West Channel is LOW (its bed crossed), not while it is HIGH', () => {
+    check('from the culvert down from the arena (the West Entrance) you walk to the doorway once the West Channel is LOW (its bed crossed), and at HIGH over THE BRIDGE since 2026-12-18', () => {
         const r = J(`(function(){ const A = facilityPortal('portal_underground_arena'), P = facilityPortal('portal_underground_subway'), high = !!facilityPath(A.ax, A.ay, P.ax, P.ay); sewerDungeonCulvertToggle('sd_culvert_west'); const low = !!facilityPath(A.ax, A.ay, P.ax, P.ay); sewerDungeonCulvertToggle('sd_culvert_west'); return [high, low].join(); })()`);
-        same(r, 'false,true', 'the way from the culvert to the subway\'s doorway, HIGH and LOW');
+        same(r, 'true,true', 'the way from the culvert to the subway\'s doorway, HIGH and LOW (at HIGH too since 2026-12-18: THE BRIDGE across the West Channel, the owner\'s)');
     });
     check('walking into the doorway takes you down to the platform with the squad following you, the tag says Subway Platform; its stairs bring you back out in the passage, at the door', () => {
         const r = J(`(function(){ const o = {}, P = facilityPortal('portal_underground_subway'), Q = facilityPortal('portal_subway_sewers');
