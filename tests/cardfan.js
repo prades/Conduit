@@ -255,6 +255,23 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
         same(RS.end, true, 'END TURN'); same(RS.playing, '', 'no icon while the orders play out');
     });
 
+    // THE DISCARD (the owner, 2026-12-19: "Have a discard option that dulls out the card, you may refresh it, but next turn it will be put in the discard and replaced, the option is available during the turn not after")
+    const DC = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
+    _cb.en.hand = ['fire', 'ice']; _cb.tc.hand = ['heavy_blow', 'focus', 'rally']; _cb.en.dull = []; _cb.tc.dull = []; _cb.popPick = player; step(1); cardBattleScreen();
+    var chips = function () { return QA('#cbFan .cf-dull').map(function (b) { return b.getAttribute('data-dk') + ':' + b.getAttribute('data-did') + (b.classList.contains('undo') ? '!' : ''); }).sort().join(); };
+    out.chips = chips(); var hb = QA('#cbFan .cf-dull').filter(function (b) { return b.getAttribute('data-did') === 'heavy_blow'; })[0];
+    if (hb) { var hr = hb.getBoundingClientRect(), at = [(hr.left + hr.right) / 2, (hr.top + hr.bottom) / 2]; out.chipSeen = hr.width > 40 && hr.top > 0 && document.elementFromPoint(at[0], at[1]) === hb; ptr('pointerdown', at, hb); ptr('pointerup', at); hb.click(); step(1); cardBattleScreen(); }
+    out.after = _cb.tc.hand.join() + '|' + _cb.tc.dull.join() + '|' + QA('#cbFan .cf-dulled').length + '|' + ((Q('#cbFan .cf-dulled .cf-dullmark') || {}).textContent || '') + '|' + chips() + '|' + (typeof _cbDrag !== 'undefined' && !!_cbDrag);
+    var dim = Q('#cbFan .cf-dulled .cd-card'); out.dim = dim ? getComputedStyle(dim).filter : '';
+    var un = Q('#cbFan .cf-dull.undo'); if (un) { un.click(); step(1); cardBattleScreen(); } out.undo = _cb.tc.hand.slice().sort().join() + '|' + _cb.tc.dull.length + '|' + QA('#cbFan .cf-dulled').length;
+    cardBattlePlay(_cb.squad[0], 'basic', null, a); out.end = cardBattleEndTurn(); step(1); cardBattleScreen(); out.playing = QA('#cbFan .cf-dull').length;`));
+    if (DC) check('THE DISCARD in the fan (the owner, 2026-12-19): a ✕ DISCARD chip on each card of the hand while you plan, in sight and on top; tapped (nothing lifted), the card is dulled: dimmed, DISCARD across it, its chip ↺ KEEP; tapped again, it is back; no chip while the round plays out', () => {
+        same(DC.threw, undefined, 'threw'); same((DC.errs || []).length, 0, 'page errors: ' + (DC.errs || []).join(' | '));
+        same(DC.chips, 'energy:fire,energy:ice,tactic:focus,tactic:heavy_blow,tactic:rally', 'a chip on each card of the hand'); same(DC.chipSeen, true, 'the chip in sight, nothing over it');
+        same(DC.after, 'focus,rally|heavy_blow|1|DISCARD|energy:fire,energy:ice,tactic:focus,tactic:heavy_blow!,tactic:rally|false', 'dulled: out of the playable hand, shown dimmed with DISCARD, its chip KEEP; nothing lifted');
+        ok(/grayscale/.test(DC.dim), 'dimmed: ' + DC.dim); same(DC.undo, 'focus,heavy_blow,rally|0|0', 'KEEP: back in the hand'); same(DC.end, true, 'END TURN'); same(DC.playing, 0, 'no chip while the round plays out');
+    });
+
     // TEAM CARDS (docs/TEAM-CARDS.md; the owner, 2026-12-07): in your hand as cards with a TEAM band; picked up, every follower lit; let go over the fight, the cube plays it
     const TM = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
     _cb.en.hand = ['ice', 'water', 'fire']; _cb.tc.hand = ['hold_the_line', 'power_share']; _cb.popPick = player; step(2); cardBattleScreen();

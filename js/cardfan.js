@@ -187,10 +187,14 @@ function _cfBuild(html) {
     const its = who && !you && typeof _cbAlive === "function" && _cbAlive(who) ? who : null, mine = its && typeof cardBattleCards === "function" ? cardBattleCards(its) : null, live = its ? (_cb.foes || []).filter(_cbFoeOk) : null;   // (a follower's TACTIC CARDS: the hand's it can play now; never an energy card, the owner: "they don't have energy cards in their hand")
     let none = false;
     if (_cf.view === "hand") for (const s of C.querySelectorAll(".cb-enh .cb-card")) {
-        if (its && !_cfMayPlay(its, s.dataset.kind, s.dataset.id || null, live, mine)) continue;
+        const dull = s.hasAttribute("data-dull");   // (THE DISCARD: a dulled card is shown in every column, to be undone)
+        if (its && !dull && !_cfMayPlay(its, s.dataset.kind, s.dataset.id || null, live, mine)) continue;
         const o = _cfCardOf(s.dataset.kind, s.dataset.id), d = s.cloneNode(!o); d.classList.add("cf-card", "cf-hand"); d._cfKey = "h|" + s.dataset.kind + "|" + (s.dataset.id || "") + "|" + i++;
         if (o && typeof _cdCard === "function") d.appendChild(_cdCard(o, "")); else d.classList.add("cf-plain");
         const st = s.querySelector("small"); if (st && o && !/^(FREE|READY|\d+ ENERGY)$/.test(String(st.textContent).trim())) { const r = document.createElement("i"); r.className = "cf-st"; r.textContent = st.textContent; if (r.textContent.length > 16) r.classList.add("cf-long"); d.appendChild(r); }   // (a long tab in a smaller face, so it is not cut)
+        if (dull) { d.classList.add("cf-dulled"); const m = document.createElement("i"); m.className = "cf-dullmark"; m.textContent = "DISCARD"; d.appendChild(m); }
+        if (_cfDullable(s)) { const b = document.createElement("button"); b.type = "button"; b.className = "cf-dull" + (dull ? " undo" : ""); b.setAttribute("data-dk", s.dataset.kind === "energy" ? "energy" : "tactic"); b.setAttribute("data-did", s.dataset.id || "");
+            b.textContent = dull ? "\u21ba KEEP" : "\u2715 DISCARD"; b.setAttribute("aria-label", (dull ? "Keep " : "Discard ") + String(s.title || s.dataset.id || "the card").split(":")[0]); d.appendChild(b); }
         rise(d); el.appendChild(d);
     }
     else { const art = own.map(s => s.querySelector(".cb-art")).filter(Boolean)[0], pic = art && art.style ? art.style.backgroundImage : "";   // (the creature's picture: one of its attacks')
@@ -237,9 +241,15 @@ function _cfLayout() {
         c.style.zIndex = String(up ? 60 : 10 + i); if (c.classList) c.classList.toggle("cf-up", up);
     });
 }
+// THE DISCARD (the owner, 2026-12-19: "Have a discard option that dulls out the card, you may refresh it [...] the option is available during the turn not after"): a tap on a card already
+// lifts it to be read and a drag plays it, so the dulling has its own control: a small chip on the card's top edge, ✕ DISCARD, while you plan your turn; tapped, the card is dimmed with DISCARD
+// across it and cannot be played; its chip then says ↺ KEEP, which undoes it. At your next turn the dulled cards go and are replaced (js/cardbattle.js _cbDullFlush). The chip is the agent's, provisional
+function _cfDullable(s) { const k = s.dataset.kind; return (k === "energy" || k === "chance" || k === "team") && !s.classList.contains("queued") && typeof cardBattleDullOk === "function" && cardBattleDullOk(); }
+function _cfDullTap(b) { const k = b.getAttribute("data-dk"), id = b.getAttribute("data-did"); if (b.classList.contains("undo")) { if (typeof cardBattleUndull === "function") cardBattleUndull(k, id); } else if (typeof cardBattleDull === "function") cardBattleDull(k, id); if (_cf) { _cf.key = ""; _cf.up = null; } }
 // a card touched: it rises (or, risen, comes down); then it is lifted as the pop-up's are. Let go within a few points of where it was touched, it was a tap: nothing is played
 function _cfDown(ev) {
     if (ev.target && ev.target.closest && ev.target.closest(".cf-reset")) return;   // (RESET is a tap: its plate is not lifted to move)
+    if (ev.target && ev.target.closest && ev.target.closest(".cf-dull")) { if (ev.stopPropagation) ev.stopPropagation(); return; }   // (THE DISCARD's chip is a tap: its card is not lifted, _cfClick)
     { const orb = ev.target && ev.target.closest ? ev.target.closest(".cf-orb") : null, oc = orb && orb.closest ? orb.closest(".cf-chip[data-i]") : null;   // (REARRANGING: an orb held and slid along its row)
       if (orb && oc && _cfOrbMay(_cfChipUnit(oc))) { _cfOrbHold(ev, orb, oc); return; } }
     { const ch = ev.target && ev.target.closest ? ev.target.closest(".cf-chip[data-i]") : null;   // (DRAG THE ROSTER PLATE TO MOVE, js/cardbattle.js cardBattleDragUnit: pressed and moved, it is lifted; a tap stays a tap, _cfClick)
@@ -266,6 +276,7 @@ function cardFanFlip(to) {
 // a chip tapped: that one's cards are shown (YOU: back to your hand), as the pop-up's chips do
 function _cfClick(ev) {
     if (_cf && _cf.dragged) { _cf.dragged = false; return; }   // (the end of a plate's drag is no tap)
+    { const b = ev.target && ev.target.closest ? ev.target.closest(".cf-dull") : null; if (b) { _cfDullTap(b); return; } }   // (THE DISCARD: dulled, or kept)
     const rs = ev.target && ev.target.closest ? ev.target.closest(".cf-reset") : null;   // RESET: all of the follower's taken back, it shown to be ordered anew
     if (rs) { const f = typeof _cb !== "undefined" && _cb.squad ? _cb.squad[+rs.getAttribute("data-i")] : null;
         if (f && rs.getAttribute("data-n") === "2" && typeof cardBattleResetTile === "function") cardBattleResetTile(f, 2);   /* (ITS 2ND TILE: the second order alone, 2026-12-19) */

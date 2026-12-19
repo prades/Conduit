@@ -409,7 +409,7 @@ function circuitTutorialSave() { return _ct.beat ? { beat: _ct.beat, uid: (_ct.p
 //   round 1 MOVE onto a lit hex · round 2 BASIC ATTACK on the egg · round 3 the energy card attached, then its second attack · round 4 on, free: "finish it".
 // BATTLE 2 (the Ice Carrier, eggs 2 against 2): PLANNING A TURN (round 1: an order for each, END TURN), the Carrier's egg evolving (round 2, js/circuitcards.js _ccEvolve, its line approved), then
 //   the finish from the round after the egg evolved (by round finishBy at the latest). CUT 2026-12-12 (the owner: "Cut the freeze"): the robot's big hit, the Crystal's freeze and the lent COUNTER.
-//   OUT TILL INSTINCT IS REWRITTEN (the owner, 2026-12-12: "We're rewriting instincts effect on hand size"): no Instinct step, no top-up, no line; a choice earned in play is the game's as anywhere.
+//   OUT TILL INSTINCT IS REWRITTEN (the owner, 2026-12-12: "We're rewriting instincts effect on hand size"): no Instinct step, no top-up, no line (since 2026-12-19 a level earned is only a bigger draw, no choice). THE DISCARD (2026-12-19) is not offered in battle 1's scripted rounds (js/cardbattle.js cardBattleDullOk).
 // YOU CANNOT LOSE (the approved beat; the pause and the coaching CUT 2026-12-12, the owner: "Cut", "No pause; the follower just can't fall"; for both matches): no follower of yours falls in a lesson
 //   match (a blow that would fell it leaves it at 1 health), with no pause and no line. THE ROBOT'S EGGS STAY UP TILL THE LESSON IS TAUGHT (the agent's, PROVISIONAL): its last is not felled below
 //   1 health until battle 1's round 4 and battle 2's finish, so every lesson comes (battle 2's: its egg evolving).

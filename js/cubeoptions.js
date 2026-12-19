@@ -44,7 +44,7 @@ const CUBE_OPTIONS = {
     regrow:        { cls: "mutator", name: "REGROW", level: 2, cost: 1, aim: "ally", heal: 0.25, fx: "One of yours heals a quarter of its health." },
     adapt:         { cls: "mutator", name: "ADAPT", level: 2, cost: 1, aim: "ally", fx: "One of yours cannot be given any status it has already had this battle." },
     catalyst:      { cls: "mutator", name: "CATALYST", level: 3, cost: 1, aim: "none", turns: 1, fx: "Every harmful status on the enemies lasts one turn longer." },
-    evolve:        { cls: "mutator", name: "EVOLVE", level: 5, cost: 2, aim: "none", fx: "One extra Instinct upgrade, Energy or Tactic, chosen after the enemies' turn." },
+    evolve:        { cls: "mutator", name: "EVOLVE", level: 5, cost: 2, aim: "none", off: true, fx: "Nothing for now: its extra card a round was dropped (2026-12-19); what it does next is open." },   // (the owner, 2026-12-19: "Drop the extra card"; the Instinct upgrade it gave is gone with the choice: docs/OPEN-QUESTIONS.md)
 };
 CARD_BATTLE.cubeOptions = true;
 // THEIR SYMBOLS (the owner, 2026-12-05: "Symbols now, art later"; "A look of their own"): each borrows a symbol the game already has (js/cardicons.js, game-icons.net, CC BY 3.0: the credit is on the
@@ -90,6 +90,7 @@ function _cubeLevel() { return typeof instinctOn === "function" && instinctOn() 
 function _cubeWhy(id) {   // why an option cannot be played now, in words; "" when it can
     const O = CUBE_OPTIONS[id], Q = _cb.cube; if (!O || !Q) return "NOT YOURS";
     if (!_cb.turn || _cb.turn.who !== "you" || _cb.playing) return "NOT NOW";
+    if (O.off) return "NOTHING FOR NOW";   // (EVOLVE, 2026-12-19: its effect dropped, open)
     if (_cubeLevel() < O.level) return "AT INSTINCT " + O.level;
     if (_cb.youActed) return "THE CUBE HAS ACTED";
     if (Q.power < O.cost) return Q.power > 0 && O.cost > 1 ? "NEEDS " + O.cost + " POWER" : "NO POWER LEFT";   // (ALL IN: all three, so the first the cube plays)
@@ -147,7 +148,7 @@ function cubeOptionPlay(id, target) {
         else if (prize === "energy") { for (const g of sq) if (_cubeEl(g)) { let on = E.on.get(g); if (!on) { on = []; E.on.set(g, on); } on.push(_cubeEl(g)); word(g, "+1 ENERGY"); } words = "+1 ENERGY EACH"; }
         else if (prize === "draw") words = _cubeDraw(O.draw) + " DRAWN";
         else if (prize === "stun") { const N = _cbTurnFrames(O.turns); let n = 0; for (const e of live) if (!_cubeBoss(e) && typeof applyStun === "function" && applyStun(e, N)) { n++; word(e, "STUNNED"); } words = n ? "EVERY ENEMY STUNNED" : "STUNNED"; }
-        else if (prize === "instinct") { I.level++; I.pending++; words = "+1 INSTINCT LEVEL (AN UPGRADE AFTER THEIR TURN)"; }
+        else if (prize === "instinct") { I.level++; I.ticks = I.level >= INSTINCT.top ? 0 : I.ticks; words = "+1 INSTINCT LEVEL \u00b7 ONE MORE CARD A ROUND"; }   // (2026-12-19: no upgrade to choose, the draw only)
         else { const src = { x: player.x, y: player.y, team: "green", element: null, isPlayer: true }; for (const e of live) if (typeof applyDamage === "function") applyDamage(e, O.dmg, src, null, false, false, typeof DMG_HIT_MAIN !== "undefined" ? DMG_HIT_MAIN : null); words = O.dmg + " DAMAGE TO EVERY ENEMY"; }
         if (FX) FX.push({ type: "ring", x: player.x, y: player.y, radius: 1.4, color: col, life: 40 }); what = "WHEEL OF FORTUNE \u00b7 " + words;
     } else if (id === "jackpot") {
@@ -182,7 +183,7 @@ function cubeOptionPlay(id, target) {
     } else if (id === "catalyst") {
         const N = _cbTurnFrames(O.turns); let n = 0; for (const e of live) for (const k of _CUBE_HARM) if (e[k] > 0) { e[k] += N; n++; } if (!n) return say("NO STATUS ON THE ENEMIES"); what = "CATALYST · " + n + (n === 1 ? " STATUS" : " STATUSES") + " A TURN LONGER";
     } else if (id === "evolve") {
-        if (!(typeof instinctOn === "function" && instinctOn())) return say("NO INSTINCT HERE"); _cb.inst.pending++; _cb.inst.bonus = (_cb.inst.bonus | 0) + 1;   /* (ONE DECK: an upgrade over the level, one more card a round of the kind chosen) */ what = "EVOLVE · ONE MORE UPGRADE AFTER THEIR TURN";
+        return say("EVOLVE · NOTHING FOR NOW");   /* (2026-12-19, the owner: "Drop the extra card": its one more card a round, and the upgrade before it, gone; refused by _cubeWhy before this) */
     } else return false;
     Q.pick = null; Q.power -= O.cost; _cb.youActed = true; Q.open = false;   // (played: the hand comes back)
     _cb.say = { text: "YOU · " + what, until: _cbF() + 120 }; ring(player, 0.6); _cbRefresh(); return true;
