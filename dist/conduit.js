@@ -12727,9 +12727,9 @@ function equipEffectText(fx) {
                                         : t.kind === "glass_cannon" ? "TACTIC: +" + _equipPct(t.bonus) + " DAMAGE, BUT ITS BLOCK CUTS ONLY " + _equipPct(t.block)
                                             : t.kind === "gambler" ? "TACTIC: EACH HIT DOES " + _equipPct(t.low) + " OR " + _equipPct(t.high) + " OF ITS DAMAGE, BY CHANCE"
                                                 : t.kind === "last_stand" ? "TACTIC: UNDER A THIRD OF ITS HEALTH, A HIT IT BLOCKS DOES NOTHING"
-                                                    : t.kind === "lucky_draw" ? (_eqHand() ? "TACTIC: ONCE A BATTLE, YOU DRAW ONE EXTRA TACTIC CARD" : "TACTIC: ONE MORE OF ITS CLASS'S CHANCE CARDS IN ITS DECK")
+                                                    : t.kind === "lucky_draw" ? (_eqHand() ? "TACTIC: YOUR OPENING HAND IS SURE OF ONE MORE TACTIC CARD" : "TACTIC: ONE MORE OF ITS CLASS'S CHANCE CARDS IN ITS DECK")
                                                         : t.kind === "sleight" ? (_eqHand() ? "TACTIC: YOUR HAND DRAWS ONE MORE TACTIC CARD EACH ROUND" : "TACTIC: IT IS DEALT A HAND OF " + (3 + t.extra) + " CARDS, NOT 3")
-                                                            : t.kind === "stacked_deck" ? (_eqHand() ? "TACTIC: YOU SEE WHICH TACTIC CARD YOU WILL DRAW NEXT ROUND" : "TACTIC: ITS FIRST HAND OF A BATTLE ALWAYS HOLDS A CHANCE CARD")
+                                                            : t.kind === "stacked_deck" ? (_eqHand() ? "TACTIC: YOU SEE YOUR DECK'S TOP CARD, THE NEXT YOU DRAW" : "TACTIC: ITS FIRST HAND OF A BATTLE ALWAYS HOLDS A CHANCE CARD")
                                                                 : t.kind === "second_wind" ? (_eqHand() ? "TACTIC: THE FIRST TIME IT FALLS UNDER A THIRD OF ITS HEALTH IN A BATTLE, A PERFECT BLOCK COMES TO YOUR HAND" : "TACTIC: THE FIRST TIME IT IS UNDER A THIRD OF ITS HEALTH IN A BATTLE, IT IS DEALT A PERFECT BLOCK")
                                                                     : t.kind === "finisher" ? (_eqHand() ? "TACTIC: WHEN IT DEFEATS AN ENEMY, YOU DRAW A TACTIC CARD AT ONCE" : "TACTIC: AFTER IT DEFEATS AN ENEMY, ITS NEXT HAND HOLDS AN EXTRA CHANCE CARD")
                                                                         : t.kind === "encore" ? "TACTIC: AFTER ITS ULTIMATE, ITS METER STARTS AT " + t.start + "%, NOT EMPTY"
@@ -13031,7 +13031,7 @@ function _equipShort(c) {
             : t.kind === "flanker" ? "FLANKING: +" + _equipPct(t.bonus) + " DAMAGE" : t.kind === "frontliner" ? "IN FRONT: \u2212" + _equipPct(t.cut) + " DAMAGE TAKEN" : t.kind === "hit_and_run" ? "ATTACKS, THEN STEPS BACK"
                 : t.kind === "follow_up" ? "AFTER AN ALLY'S HIT: +" + _equipPct(t.bonus) : t.kind === "shatter" ? "+" + _equipPct(t.bonus) + " TO SLOWED OR STUNNED" : t.kind === "berserk" ? "HURT: UP TO +" + _equipPct(t.max) + " DAMAGE"
                     : t.kind === "glass_cannon" ? "+" + _equipPct(t.bonus) + " DAMAGE, WEAKER BLOCK" : t.kind === "gambler" ? "HITS " + _equipPct(t.low) + " OR " + _equipPct(t.high) : t.kind === "last_stand" ? "LOW HEALTH: PERFECT BLOCKS"
-                        : t.kind === "lucky_draw" ? (_eqHand() ? "ONCE: AN EXTRA TACTIC CARD" : "ONE MORE CHANCE CARD") : t.kind === "sleight" ? (_eqHand() ? "+1 TACTIC CARD A ROUND" : "A HAND OF " + (3 + t.extra)) : t.kind === "stacked_deck" ? (_eqHand() ? "SEE YOUR NEXT TACTIC CARD" : "FIRST HAND: A CHANCE CARD") : t.kind === "second_wind" ? "LOW HEALTH: A PERFECT BLOCK"
+                        : t.kind === "lucky_draw" ? (_eqHand() ? "OPENING HAND: +1 TACTIC CARD SURE" : "ONE MORE CHANCE CARD") : t.kind === "sleight" ? (_eqHand() ? "+1 TACTIC CARD A ROUND" : "A HAND OF " + (3 + t.extra)) : t.kind === "stacked_deck" ? (_eqHand() ? "SEE YOUR DECK'S TOP CARD" : "FIRST HAND: A CHANCE CARD") : t.kind === "second_wind" ? "LOW HEALTH: A PERFECT BLOCK"
                             : t.kind === "finisher" ? (_eqHand() ? "A KILL: DRAW A TACTIC CARD" : "A KILL: AN EXTRA CHANCE CARD") : t.kind === "encore" ? "AFTER ITS ULTIMATE: METER " + t.start + "%" : t.kind === "showstopper" ? "BLOCKED HIT: +" + t.gain + "% METER"
                                 : t.kind === "sapper" ? "ITS HIT ENDS AN ENEMY'S BLOCK" : t.kind === "shield_bash" ? "BLOCK: PUSHES ENEMIES BESIDE IT" : "";
     }
@@ -29164,7 +29164,7 @@ function instinctPick(kind) {
     else if (cardBattleDeckOn()) { }
     else
         I.hand = Math.min(INSTINCT.hands, I.hand + 1);
-    _cb.say = { text: "INSTINCT \u00b7 " + (kind === "energy" ? (cardBattleEnergyOn() ? "ENERGY: ONE MORE ENERGY CARD A ROUND" : "ENERGY: EVERY ULTIMATE METER +" + INSTINCT.energy + "%") : (cardBattleDeckOn() ? "TACTIC: ONE MORE TACTIC CARD A ROUND" : "TACTIC: ONE MORE CARD A ROUND")), until: _cbF() + 150 };
+    _cb.say = { text: "INSTINCT \u00b7 " + (kind === "energy" ? (cardBattleDeckOn() ? "ENERGY: YOU DRAW " + cardBattleDrawN() + " A ROUND, ONE OF THEM YOUR NEXT ENERGY CARD" : cardBattleEnergyOn() ? "ENERGY: ONE MORE ENERGY CARD A ROUND" : "ENERGY: EVERY ULTIMATE METER +" + INSTINCT.energy + "%") : (cardBattleDeckOn() ? "TACTIC: YOU DRAW " + cardBattleDrawN() + " A ROUND, ONE OF THEM YOUR NEXT TACTIC CARD" : "TACTIC: ONE MORE CARD A ROUND")), until: _cbF() + 150 };
     if (I.pending > 0) {
         _cbRefresh();
         return true;
@@ -32270,6 +32270,12 @@ function cardBattleScreen() {
                 E.pick._t = pt;
                 E.pick.querySelector("b").textContent = pt;
                 E.pick.classList.toggle("on", up);
+                if (up && cardBattleDeckOn())
+                    for (const b of E.pick.querySelectorAll(".cb-pk")) {
+                        const s = b.querySelector("span");
+                        if (s)
+                            s.textContent = b.getAttribute("data-pick") === "energy" ? "THIS LEVEL'S CARD EACH ROUND: YOUR DECK'S NEXT ENERGY CARD" : "THIS LEVEL'S CARD EACH ROUND: YOUR DECK'S NEXT TACTIC CARD";
+                    }
             }
         }
         if (E.scr.classList)

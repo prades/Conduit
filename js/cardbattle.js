@@ -2453,7 +2453,7 @@ function instinctPick(kind) {
     const I = _cb.inst; I.pending--; I.picks.push(kind);
     if (kind === "energy") { if (cardBattleDeckOn()) { /* (ONE DECK: the level's card each round is the deck's next energy card, _cbRoundDraw) */ } else if (cardBattleEnergyOn()) _cb.en.draw++; else for (const f of _cbSquad()) if (f && !f.dead) f.ultimateCharge = Math.min(100, (f.ultimateCharge || 0) + INSTINCT.energy); }   // (ENERGY IN THE HAND: one more energy card a round; without it, step 1's stand-in)
     else if (cardBattleDeckOn()) { /* (ONE DECK: the level's card each round is the deck's next card that is not energy) */ } else I.hand = Math.min(INSTINCT.hands, I.hand + 1);   // (without the deck, step 1's per-follower card)
-    _cb.say = { text: "INSTINCT \u00b7 " + (kind === "energy" ? (cardBattleEnergyOn() ? "ENERGY: ONE MORE ENERGY CARD A ROUND" : "ENERGY: EVERY ULTIMATE METER +" + INSTINCT.energy + "%") : (cardBattleDeckOn() ? "TACTIC: ONE MORE TACTIC CARD A ROUND" : "TACTIC: ONE MORE CARD A ROUND")), until: _cbF() + 150 };
+    _cb.say = { text: "INSTINCT \u00b7 " + (kind === "energy" ? (cardBattleDeckOn() ? "ENERGY: YOU DRAW " + cardBattleDrawN() + " A ROUND, ONE OF THEM YOUR NEXT ENERGY CARD" : cardBattleEnergyOn() ? "ENERGY: ONE MORE ENERGY CARD A ROUND" : "ENERGY: EVERY ULTIMATE METER +" + INSTINCT.energy + "%") : (cardBattleDeckOn() ? "TACTIC: YOU DRAW " + cardBattleDrawN() + " A ROUND, ONE OF THEM YOUR NEXT TACTIC CARD" : "TACTIC: ONE MORE CARD A ROUND")), until: _cbF() + 150 };
     if (I.pending > 0) { _cbRefresh(); return true; }
     _cbYourTurn(); _cbRefresh(); return true;
 }
@@ -3810,7 +3810,8 @@ function cardBattleScreen() {
       if (E.speed) { const on = !!_cb.playing && _cb.sqAll.length > 0, cur = _cb.slot;   // (BY SPEED: the round's order while it plays out, both sides mixed, the one acting lit; nothing of it while you plan)
         const st = on ? '<i class="cb-sph">BY SPEED</i>' + _cb.sqAll.map(s => { const down = s.side === "foe" ? !_cbFoeOk(s.u) : !_cbAlive(s.u); return '<i class="cb-sp ' + s.side + (s === cur ? " now" : s.done ? " done" : "") + (down ? " down" : "") + '"><b>' + s.n + '</b>' + _cbEsc(_cbLogName(s.u)) + (s.word ? " \u00b7 " + s.word : "") + '</i>'; }).join("") : "";
         if (E.speed._t !== st) { E.speed._t = st; E.speed.innerHTML = st; } }
-      if (E.pick) { const up = !!T && T.who === "pick", pt = up ? "INSTINCT LEVEL " + _cb.inst.level + " \u00b7 CHOOSE AN UPGRADE" + (_cb.inst.pending > 1 ? " (" + _cb.inst.pending + " TO CHOOSE)" : "") : ""; if (E.pick._t !== pt) { E.pick._t = pt; E.pick.querySelector("b").textContent = pt; E.pick.classList.toggle("on", up); } }
+      if (E.pick) { const up = !!T && T.who === "pick", pt = up ? "INSTINCT LEVEL " + _cb.inst.level + " \u00b7 CHOOSE AN UPGRADE" + (_cb.inst.pending > 1 ? " (" + _cb.inst.pending + " TO CHOOSE)" : "") : ""; if (E.pick._t !== pt) { E.pick._t = pt; E.pick.querySelector("b").textContent = pt; E.pick.classList.toggle("on", up);
+          if (up && cardBattleDeckOn()) for (const b of E.pick.querySelectorAll(".cb-pk")) { const s = b.querySelector("span"); if (s) s.textContent = b.getAttribute("data-pick") === "energy" ? "THIS LEVEL'S CARD EACH ROUND: YOUR DECK'S NEXT ENERGY CARD" : "THIS LEVEL'S CARD EACH ROUND: YOUR DECK'S NEXT TACTIC CARD"; } } }   // (ONE DECK, 2026-12-19: what each upgrade means now; the words the agent's, provisional)
       if (E.scr.classList) E.scr.classList.toggle("yours", !!T && T.who === "you");
       if (E.run) E.run.disabled = !!T && T.who !== "you"; }
     for (const c of cols) c.html = chips + c.html;
