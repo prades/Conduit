@@ -138,10 +138,17 @@ The owner: "let's go over the starter deck. Interview me about each of the cards
 - **The three starter decks:** RUSH, GUARD, CONTROL, 25 cards each, picked at the tutorial's last beat, the others ◆300 each at the Card Shop (provisional); the old starter kept by a game that has it. `INSTINCT-BATTLES.md` §9.39.
 - **Still open:** the decks' names on screen; the price; the energy's split; whether a deck may be built with any split of energy and other cards (it may, today); a starter's RESONANCE card needs 2 energy of its element on a Mage (3 with 1 of any on another class), of the 3 its deck holds.
 
-### The open questions of the starters' build answered (the owner, 2026-12-19, by question boxes; **Designed, to build**)
+### The open questions of the starters' build answered (the owner, 2026-12-19, by question boxes; **Implemented**, not stamped: `INSTINCT-BATTLES.md` §9.40)
 
 - **Tactic cards stay in the hand; a DISCARD is how they leave** (supersedes "Discarded" of 2026-12-04 and the agent's `DECK_RULE.keep`): "Have a discard option that dulls out the card, you may refresh it, but next turn it will be put in the discard and replaced, the option is available during the turn not after". So: during your turn you tap a card in the hand to dull it, and tap again to undo; dulling is offered only while you plan the turn. At the start of your next turn every dulled card goes to the used pile and is **replaced one for one, on top of the Instinct draw** ("Extra, one for one"), within the hand's 6. How many: "Any number, free" ("Multiple discard", for a hand clogged with cards you cannot pay for).
 - **Instinct:** "Levels 1 to 6, 3 points each" (the owner: "Actually 6 is the highest and Thats the max hand size too"): a battle starts at level 1, each level takes 3 points, the top is level 6 at 15 points; the draw a round = the level, so the top draws up to a whole hand of 6. (The agent's top of 5 at 12 points is superseded.)
 - **A level-up is only the bigger draw:** "No choice, just draw" (the ENERGY or TACTIC choice at each level is removed; the cards come in the deck's order). The top level's +1 action: "Drop it". EVOLVE's extra card a round: "Drop the extra card".
 - **Chains roll ACCURACY at each link:** "Roll each link": every enemy a chain would reach gets its own roll; a miss skips that one and the chain goes on (THUNDERHEAD's CHAIN LIGHTNING).
 - **Open:** whether the robots dull cards too (the agent's reading: yes, by the same rule, dulling what they cannot use); what UPLINK and SLEIGHT (one more card a round over the level) become.
+
+#### As built (2026-12-19; branch `claude/start-game-project-HSh7Z` over `2026-11-17lq`, not stamped)
+- **The discard:** a `✕ DISCARD` chip on each hand card's top edge while you plan (a tap already lifts a card to read it, a drag plays it); tapped, the card is dimmed with DISCARD across it and cannot be played, its chip `↺ KEEP` undoes it; any card, energy too; replaced one for one off the top at your next turn, before the Instinct draw, within six. Tactic cards stay in the hand as the rule (no switch).
+- **Instinct:** 1 to 6, 3 ticks a level, the draw the level, off the top; the choice, the top's +1 action and EVOLVE's extra card removed (EVOLVE does nothing for now, refused); UPLINK and SLEIGHT kept, open.
+- **Chains:** each enemy a chain reaches rolls ACCURACY on its own; a miss skips it and the chain goes on (`COMBAT.md` §12.2).
+- **The robots:** the same, dulling at the end of their plan what none of their forms can pay for or may play (the agent's reading, provisional; `FACILITY-CIRCUIT.md` §4 RI).
+- **Still open:** what EVOLVE becomes; what UPLINK and SLEIGHT become; the chip's look and words (the agent's).
