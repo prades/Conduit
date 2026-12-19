@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-19
 
-### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over `2026-11-17lr`) · ROBOTS DULL ONE TOO-DEAR CARD; THE STARTERS OUT OF THE SHOP; ELEMENTAL SURGE REFUSED WITHOUT A STATUS
+### Build `2026-11-17ls` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17lr`) · ROBOTS DULL ONE TOO-DEAR CARD; THE STARTERS OUT OF THE SHOP; ELEMENTAL SURGE REFUSED WITHOUT A STATUS
 - **The ask** (the owner, 2026-12-19, `TACTIC-VETTING.md`, "The discard's open questions answered"): the robots "maybe one card that's too expensive", "Yes, at most one, too expensive"; the starters "Free with RP advancement", "1100 and 1200", till then "Not at all yet"; ELEMENTAL SURGE "Can't be played there"; UPLINK "Keep it"; EVOLVE "Interview me later".
 - **The robots' discard** (`js/circuitcards.js` `_ccDull`): at most one tactic card a turn, one none of its forms can pay for now, the dearest (the first on a tie); cards it can pay for but cannot play this round are kept. Log: `DISCARDS FLASHPOINT · IT CANNOT PAY FOR IT`.
 - **The starter decks out of the Card Shop** (`js/cardsui.js`, `js/decks.js`): the STARTER DECKS section and the ◆300 sale removed; the Crystal's line and quest box at the pick no longer name the shop. They will come free at RP 1100 and 1200 once RP is built (**designed, not built**). A save that bought one keeps it.
