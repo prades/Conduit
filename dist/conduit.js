@@ -18172,8 +18172,6 @@ function _ccFocusStats(f) {
     const rows = [["HEALTH", hp / mx, hp + " / " + mx], ["POWER", pw(f) / top(pw), String(pw(f))], ["SPEED", sp(f) / top(sp), typeof cardBattleSpeedTier === "function" ? cardBattleSpeedTier(f) : String(sp(f))]];
     if (f.stats)
         rows.push(["DEFENSE", df(f) / top(df), String(df(f))], ["ATTACK", at(f) / top(at), String(at(f))]);
-    if (typeof intelligenceOf === "function" && intelligenceOf(f) !== null)
-        rows.push(["INTELLIGENCE", intelligenceOf(f), intelligencePct(f) + "%"]);
     if (f.stats)
         CC_MORE_STATS.forEach(([k, label]) => { const g = a => a.stats ? Math.round(a.stats[k] || 0) : 0; if (Number.isFinite(f.stats[k]))
             rows.push([label, g(f) / top(g), String(g(f))]); });
@@ -18183,6 +18181,8 @@ function _ccFocusStats(f) {
         if (p.evo)
             rows.push(["EVOLVES", p.evo.frac, p.evo.toGo + " TO GO"]);
     }
+    if (typeof intelligenceOf === "function" && intelligenceOf(f) !== null)
+        rows.push(["INTELLIGENCE", intelligenceOf(f), intelligencePct(f) + "%"]);
     return rows;
 }
 const CC_MORE_STATS = [["specialAttack", "SP. ATTACK"], ["accuracy", "ACCURACY"], ["will", "WILL"]];

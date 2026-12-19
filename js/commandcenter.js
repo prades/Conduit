@@ -598,11 +598,11 @@ function _ccFocusStats(f) {
     const hp = Math.max(0, Math.round(f.health || 0)), mx = Math.max(1, Math.round(f.maxHealth || 1));
     const rows = [["HEALTH", hp / mx, hp + " / " + mx], ["POWER", pw(f) / top(pw), String(pw(f))], ["SPEED", sp(f) / top(sp), typeof cardBattleSpeedTier === "function" ? cardBattleSpeedTier(f) : String(sp(f))]];
     if (f.stats) rows.push(["DEFENSE", df(f) / top(df), String(df(f))], ["ATTACK", at(f) / top(at), String(at(f))]);
-    if (typeof intelligenceOf === "function" && intelligenceOf(f) !== null) rows.push(["INTELLIGENCE", intelligenceOf(f), intelligencePct(f) + "%"]);   // (its chance to hit a target that moved, in a card battle: js/evolution.js INTELLIGENCE; the bar is the chance itself)
     if (f.stats) CC_MORE_STATS.forEach(([k, label]) => { const g = a => a.stats ? Math.round(a.stats[k] || 0) : 0; if (Number.isFinite(f.stats[k])) rows.push([label, g(f) / top(g), String(g(f))]); });   // (the rest of its base stats, here since 2026-12-12: the owner, "all the stats need to be consolidated into the middle section")
     // its XP and how far it is from evolving (js/levels.js xpProgress): ASKED, "I need to see the progress. Add a progress experience bar or something so I know what's going on." The bar is how far through its level it is; EVOLVES is how far along the way from the recruit level to the evolution.
     const p = typeof xpProgress === "function" ? xpProgress(f) : null;
     if (p) { rows.push(["XP", p.frac, p.max ? "MAX" : Math.round(p.into) + " / " + Math.round(p.ask)]); if (p.evo) rows.push(["EVOLVES", p.evo.frac, p.evo.toGo + " TO GO"]); }
+    if (typeof intelligenceOf === "function" && intelligenceOf(f) !== null) rows.push(["INTELLIGENCE", intelligenceOf(f), intelligencePct(f) + "%"]);   // (its chance to hit a target that moved, in a card battle: js/evolution.js INTELLIGENCE; the bar is the chance itself)
     return rows;
 }
 // the base stats the card in view shows after DEFENSE and ATTACK (js/unitinfo.js lists them all, BASE STATS); HP and SPEED are its HEALTH and SPEED above
