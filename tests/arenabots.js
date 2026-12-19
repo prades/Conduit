@@ -198,7 +198,7 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
     });
     check('the first win over a robot at stage 3 gives its tactic card, the first at stage 4 its MODIFY card, once each (the Core Carrier: QUAKE, then ELEMENTAL BLOCK), kept in the save; its CHALLENGE? card names the card while it is owed', () => {
         same(JSON.stringify([rew.first.card, rew.s3 && rew.s3.card, rew.q3, rew.s3b, rew.q3b, rew.s4 && rew.s4.card, rew.e4, rew.s4b]), '[null,"quake",1,null,1,"elem_block",1,null]', 'none at stage 1; QUAKE once at 3; ELEMENTAL BLOCK once at 4');
-        same(rew.save, 'carrier_core:3,carrier_core:4', 'the save'); ok(/STAGE 3 OF 4/.test(rew.card3) && /\u25c630 SHARDS, TOXIC ENERGY CARD, CONTAGION/.test(rew.card3), 'the Toxic Carrier\'s card at stage 3: ' + rew.card3);
+        same(rew.save, 'carrier_core:3,carrier_core:4', 'the save'); ok(/STAGE 3 OF 4/.test(rew.card3) && !/SHARDS|A WIN/.test(rew.card3), 'the Toxic Carrier\'s challenge at stage 3 (its stage, and no pay since the two bars of 2026-11-17lg): ' + rew.card3);
     });
     check('the picks are cards the game has, of the robot\'s own element, a MODIFY card at stage 4 where its element has one (flux has none: PHASE SWAP, an ACTION card); Brak has none (GROUND has no tactic card)', () => {
         same(rew.types, 'fire:on_a_roll/action/fire,inferno_lash/modify/fire | ice:mark/action/ice,shatter_tc/modify/ice | core:quake/action/core,elem_block/modify/core | toxic:contagion/action/toxic,corrode/modify/toxic | electric:static_field/action/electric,amped/modify/electric | flux:void_pull/action/flux,phase_swap_tc/action/flux', 'each pick: its card, type and element');
@@ -217,7 +217,7 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
     });
     check('their wins pay ◆10, ◆20, ◆30, ◆40, ◆40 by that robot\'s stage, an energy card each win (Brak\'s GROUND card too: its GROUND egg, given first, makes GROUND\'s cards found), the stage 3 and 4 cards once (Brak none); their CHALLENGE? card says the stage and the pay; all kept in the save', () => {
         same(solo.sh, '10,20,30,40,40,10,20,30,40,40,10,20,30,40,40', 'the shards'); same(solo.en, '5,5,5', 'energy cards'); same([solo.fireE, solo.iceE, solo.brakE].join(), 'fire,ice,ground', 'the first win\'s energy card');
-        ok(/FIRE CARRIER \u00b7 STAGE 4 OF 4 \u00b7 BEATEN</.test(solo.card) && /A WIN: \u25c640 SHARDS, FIRE ENERGY CARD</.test(solo.card.replace(/ \u00b7 RATED.*?</, '<')), 'the Fire Carrier\'s card: ' + solo.card);
+        ok(/STAGE 4 OF 4 \u00b7 BEATEN<\/i><h3>FIRE CARRIER</.test(solo.card), 'the Fire Carrier\'s challenge (its stage and BEATEN over its name; no pay since the two bars of 2026-11-17lg): ' + solo.card);
         same(JSON.stringify(solo.save.stages), '{"carrier_fire":4,"carrier_ice":4,"brak":4}', 'the stages saved'); same(solo.save.prize.join(), 'carrier_fire:3,carrier_fire:4,carrier_ice:3,carrier_ice:4', 'the cards saved'); same(JSON.stringify(solo.eggs), '[null,"ground"]', 'no Carrier egg; Brak\'s GROUND egg given');
     });
     const YS = { [SAVE]: Y.store.getItem(SAVE) }, YL = await boot(Q, Object.assign({}, YS));

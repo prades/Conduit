@@ -97,12 +97,12 @@ function onePage(query, post) {
         const r = HEX.J(`(function(){ const q = circuitRobots().find(x => x.id === 'carrier_fire'), o = {};
             circuitPrompt(q); const h = String(_ci.el.innerHTML); o.asked = _ci.prompt === q;
             o.bars = ['vs-bar them', 'vs-bar you', 'class="vs-vs"', 'class="vs-flash"'].map(k => h.indexOf(k) >= 0).join();
-            o.pics = (h.match(/<canvas class="vs-pic"/g) || []).length; o.them = /FIRE \\u00b7 CHALLENGER<\\/i><h3>FIRE CARRIER<\\/h3>/.test(h) && !/SENDS OUT|A WIN|RATED/.test(h);
+            o.pics = (h.match(/<canvas class="vs-pic"/g) || []).length; o.them = /FIRE \\u00b7 CHALLENGER \\u00b7 STAGE 1 OF 4<\\/i><h3>FIRE CARRIER<\\/h3>/.test(h) && !/SENDS OUT|A WIN|RATED/.test(h);
             o.you = /<h3>YOU<\\/h3>/.test(h) && /YOUR SQUAD \\u00b7 3 FOLLOWERS/.test(h); o.btns = /data-act="go" data-id="carrier_fire">CHALLENGE</.test(h) + ':' + /data-act="no">NOT NOW</.test(h);
             circuitPrompt(q, 'auto'); const a = String(_ci.el.innerHTML); o.auto = /CHALLENGES YOU!/.test(a) + ':' + /<button/.test(a);
             _ciVsLeave(); o.leave = _ci.leaving + ':' + (_ci.prompt === null); _ciVsStop(); circuitPrompt(null); o.shut = _ci.prompt === null; return o; })()`);
         same(r.asked, true, 'asked'); same(r.bars, 'true,true,true,true', 'the robot\'s bar, yours, VS, the flash'); same(r.pics, 2, 'two pictures, the challengers\'');
-        same(r.them, true, 'its bar: FIRE · CHALLENGER over its name, nothing more (the owner, 2026-12-18: "don\'t need all that extra jazz")'); same(r.you, true, 'yours: YOU, your squad of 3'); same(r.btns, 'true:true', 'CHALLENGE and NOT NOW');
+        same(r.them, true, 'its bar: FIRE · CHALLENGER · STAGE 1 OF 4 over its name (every robot has four stages since 2026-12-18), nothing more (the owner, 2026-12-18: "don\'t need all that extra jazz")'); same(r.you, true, 'yours: YOU, your squad of 3'); same(r.btns, 'true:true', 'CHALLENGE and NOT NOW');
         same(r.auto, 'true:false', 'its own challenge: CHALLENGES YOU!, no buttons'); same(r.leave, 'true:true', 'going: the bars sweep out, nothing asked'); same(r.shut, true, 'shut');
     });
     check('a robot\'s form is a real follower form on the red side: the form and level asked, in the world\'s units, never in your followers or your squad; an enemy to yours, and while its side acts your followers are its enemies, its own side not, you yourself never', () => {
