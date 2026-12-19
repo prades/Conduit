@@ -394,7 +394,7 @@
           <span class="n" data-k="(INSTINCT.top - INSTINCT.start) * INSTINCT.perLevel">15</span> ticks (the owner, 2026-12-19: “Levels 1 to 6, 3 points each”; “Actually 6 is the highest and Thats the max hand size too”).</li>
         <li><b>Your level is your draw</b>: that many cards each round, off the top in the deck's order, so the top level draws up to a whole hand.</li>
         <li><b>A level-up is only the bigger draw</b> (“No choice, just draw”). The ENERGY or TACTIC choice is gone, and so are the top level's extra action (“Drop it”) and EVOLVE's extra card
-          (“Drop the extra card”). UPLINK and SLEIGHT still add one card a round over the level (what they become is open).</li>
+          (“Drop the extra card”). UPLINK (the owner, 2026-12-19: “Keep it”) and SLEIGHT still add one card a round over the level. EVOLVE is to be renamed and reworked after an interview (“Interview me later”).</li>
         <li><b>The cube's options</b> open by Instinct level (<a href="#battles-cube">your part</a>).</li>
       </ul>
       <p class="muted">One tactic card is paid in Instinct, not energy: DEAD MAN'S SWITCH, <span class="n" data-k="CARD_CHANCE.dead_mans_switch.instinct">3</span> Instinct.</p>
@@ -508,7 +508,7 @@
           <span class="n" data-k="DECK_RULE.openEnergy">2</span> energy and <span class="n" data-k="DECK_RULE.openOther">2</span> other cards sure, <span class="n" data-k="DECK_RULE.max">6</span> at most,
           and as many cards a round as its own Instinct level, <span class="n" data-k="INSTINCT.start">1</span> at the start.</li>
         <li><b>Its Instinct:</b> its own meter, earned as yours is, levels 1 to 6; each level one more card a round, nothing to choose.</li>
-        <li><b>Its discard</b> (the agent's reading, provisional): at the end of its plan it dulls each tactic card none of its followers can pay for or may play this round; at its next round they go and are replaced one for one, as yours.</li>
+        <li><b>Its discard</b> (the owner, 2026-12-19: “Yes, at most one, too expensive”): at the end of its plan it dulls at most one tactic card, one none of its followers can pay for now (the dearest; the first on a tie, the agent's). A card it can pay for but cannot play this round is kept. At its next round the dulled card goes and is replaced, as yours.</li>
         <li><b>Its plays:</b> planned unseen at the round's start. For each of its followers one thing: an attack with MODIFY cards on it, an ACTION card, or its block. A TEAM card the robot plays itself.</li>
         <li><b>Its style</b> decides how it chooses (<a href="#circuit-robots">the robots</a>).</li>
         <li><b>Not built:</b> a robot has no class, so none of the cube's options. Its followers' Secondaries and Ultimates are not played yet: every attack is the everyday hit, except Brak's
@@ -581,7 +581,7 @@
         <tr><td><span class="n" data-k="CARD_CHANCE.tag_team.name">TAG TEAM</span></td><td><span class="n" data-k="CARD_CHANCE.tag_team.fx">After that attack: each enemy hit is TAGGED. Your next attack on it does ×1.5.</span></td><td>The enemy is marked (“Mark the enemy instead”): an orange aura and TAGGED on its pin. The mark is gone once used, or with the round.</td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.focus.name">FOCUS</span></td><td><span class="n" data-k="CARD_CHANCE.focus.fx">No attack this turn. Its next attack does ×2 damage and cannot miss.</span></td><td>That attack cannot miss: neither roll (ACCURACY, nor INTELLIGENCE for a target that moved or passes by), nor when it is BLINDED.</td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.overcharge.name">OVERCHARGE</span></td><td><span class="n" data-k="CARD_CHANCE.overcharge.fx">That attack: ×2 damage. It gets no order next round.</span></td><td>It rests next round (its tile says OVERCHARGED · NO ORDER); the draw is no longer a card short.</td></tr>
-        <tr><td><span class="n" data-k="CARD_CHANCE.elem_surge.name">ELEMENTAL SURGE</span></td><td><span class="n" data-k="CARD_CHANCE.elem_surge.fx">That attack: its own status lands for sure on each enemy hit.</span></td><td>No damage bonus. On a form with no status of its own it does nothing (the agent's, provisional).</td></tr>
+        <tr><td><span class="n" data-k="CARD_CHANCE.elem_surge.name">ELEMENTAL SURGE</span></td><td><span class="n" data-k="CARD_CHANCE.elem_surge.fx">That attack: its own status lands for sure on each enemy hit.</span></td><td>No damage bonus. It cannot be played on a form with no status of its own (the owner, 2026-12-19: “Can't be played there”): ELEMENTAL SURGE · ITS ATTACKS PUT ON NO STATUS. A robot never places it there either.</td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.cover.name">COVER</span></td><td><span class="n" data-k="CARD_CHANCE.cover.fx">Till its next turn, the next hit on an ally beside it lands on it instead.</span></td><td>The same rule, shown: a dashed line joins the two while it holds; COVER · TAKES THE HIT is said and logged.</td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.rally.name">RALLY</span></td><td><span class="n" data-k="CARD_CHANCE.rally.fx">Its 2 nearest allies heal 15% of their health and lose every harmful status.</span></td><td>It clears their harmful statuses too.</td></tr>
       </table></div>
@@ -780,8 +780,9 @@
       <p>The warehouse of the hexagon floor is THE CARD SHOP (the owner, 2026-12-05: “we filled the shelves with booster packs and booster boxes and displays [...] a frantic store shop owner who
         always seems like he's got too much going on”). Its counter is a station; THE STOCKER stands behind it. <b>Implemented:</b> the shop's room and the counter.</p>
       <ul>
-        <li><b>PACKS:</b> a pack or a box. Under them, <b>STARTER DECKS</b>: each of the three you do not have, whole, for ◆<span class="n" data-k="STARTER.price">300</span>
-          (the owner, 2026-12-19: “Buy them whole”; the price the agent's, provisional). Its cards are added to yours and its deck is built.</li>
+        <li><b>PACKS:</b> a pack or a box. No starter deck is sold (the owner, 2026-12-19: “Not at all yet”). The two you did not pick will come free with RP, at
+          <span class="n" data-k="STARTER.rp[0]">1100</span> and <span class="n" data-k="STARTER.rp[1]">1200</span> (“Free with RP advancement”). <b>Designed, not built:</b> RP is not built yet.
+          A game that bought one keeps it.</li>
         <li><b>SINGLES:</b> any card at all, at its price. Base values by rarity: ◆<span class="n" data-k="EQUIP_MARKET.values.unrefined">90</span> Unrefined,
           ◆<span class="n" data-k="EQUIP_MARKET.values.refined">150</span> Refined, ◆<span class="n" data-k="EQUIP_MARKET.values.precision">250</span> Precision,
           ◆<span class="n" data-k="EQUIP_MARKET.values.prototype">350</span> Prototype, ◆<span class="n" data-k="EQUIP_MARKET.values.lustrous">500</span> Lustrous,
@@ -893,7 +894,7 @@
           Crystal's energy cards, one of each element that has a form for its class. The one you choose is given and spent.</li>
         <li><b>The starter deck.</b> The last thing before you are let loose (the owner, 2026-12-19: “After the tutorial's eggs”). The Crystal asks:
           “<span class="n" data-k="CIRCUIT_TUTORIAL.deck.ask">One last thing before I let you loose: every contestant plays a deck. Three styles. Pick yours.</span>” A box shows RUSH, GUARD and CONTROL,
-          each with its line and its four cards. The one tapped is yours, its deck built and in use; the other two are the Card Shop's. Until then your deck is your ten NEUTRAL energy cards,
+          each with its line and its four cards. The one tapped is yours, its deck built and in use; the other two will come free with RP (designed, not built). Until then your deck is your ten NEUTRAL energy cards,
           and battle 1's rounds are dealt by its lessons: no card on the MOVE and BASIC ATTACK rounds, one energy card on the energy round, the hand of six from the first free round.
           The Crystal's lines here are the agent's, provisional.</li>
       </ol>

@@ -14880,7 +14880,7 @@ const STARTERS = {
     guard: { name: "GUARD", line: "Block, then punish.", cards: ["perfect_block", "counter", "brace", "backlash"], res: "res_frosted_ground", el: "ice", col: "#7fd8ff" },
     control: { name: "CONTROL", line: "Move them where you want.", cards: ["undertow", "swap", "void_pull", "quake"], res: "res_riptide_current", el: "water", col: "#5fb4ff" },
 };
-const STARTER = { copies: 3, neutral: 9, own: 3, price: 300, byDefault: "rush" };
+const STARTER = { copies: 3, neutral: 9, own: 3, byDefault: "rush", rp: [1100, 1200] };
 let deckStarter = null;
 let deckStartersHad = [];
 function starterIds() { return Object.keys(STARTERS); }
@@ -14902,7 +14902,7 @@ function starterCards(id) {
 function starterCardNames(id) { const S = starterDef(id); return S ? S.cards.map(c => tacticDef(c) ? tacticDef(c).name : c.toUpperCase()) : []; }
 function starterWords(id) { const S = starterDef(id); if (!S)
     return ""; const r = tacticDef(S.res), lab = typeof energyLabel === "function" ? energyLabel(S.el) : S.el.toUpperCase(); return starterCardNames(id).join(" \u00b7 ") + " \u00b7 " + (r ? r.name : "") + " \u00b7 12 ENERGY (" + STARTER.neutral + " NEUTRAL, " + STARTER.own + " " + lab + ")"; }
-function starterGive(id, bought) {
+function starterGive(id, later) {
     const S = starterDef(id);
     if (!S)
         return false;
@@ -14913,7 +14913,7 @@ function starterGive(id, bought) {
         energyAdd(S.el, STARTER.own);
     if (deckStartersHad.indexOf(id) < 0)
         deckStartersHad.push(id);
-    if (!bought || deckStarter === null)
+    if (!later || deckStarter === null)
         deckStarter = id;
     const bare = decks.findIndex(d => deckCount(d, "tactic") === 0);
     let i = bare >= 0 ? bare : deckNew(S.name);
@@ -14925,18 +14925,12 @@ function starterGive(id, bought) {
         for (const key in want)
             for (let n = 0; n < want[key]; n++)
                 deckAdd(i, key);
-        if (!bought || decks.length === 1)
+        if (!later || decks.length === 1)
             deckInUse = i;
     }
     return true;
 }
 function starterPickComing() { return typeof circuitTutorialDeckComing === "function" && circuitTutorialDeckComing(); }
-function starterBuyWhyNot(id) { if (!starterDef(id))
-    return "NO SUCH DECK"; if (starterHas(id))
-    return "YOU HAVE IT"; if (starterPending() && starterPickComing())
-    return "AFTER YOU PICK YOUR FIRST"; const have = typeof shardCount === "number" ? shardCount : 0; return have < STARTER.price ? "NEED \u25c6" + (STARTER.price - have) + " MORE" : null; }
-function starterBuy(id) { if (starterBuyWhyNot(id))
-    return false; shardCount -= STARTER.price; return starterGive(id, true); }
 const TACTIC_COSTS = { guard_break: 1, quick_step: 1, heavy_blow: 2, tag_team: 2, focus: 0, elem_surge: 2, overcharge: 3, cover: 1, perfect_block: 1, counter: 2, rally: 2, block: 0, shuffle: 0 };
 const TACTIC_CUT = { redraw: "unrefined", drench: "unrefined", backwash: "refined", block: "unrefined" };
 let deckCutOwed = null;
@@ -19456,17 +19450,6 @@ function _cdPackBox(pack) {
     }
     return box;
 }
-function _cdStarterBox() {
-    const box = _cdEl("div", "cd-pack cd-starters");
-    for (const id of starterIds()) {
-        const S = starterDef(id), why = starterBuyWhyNot(id), key = "starter:" + id, armed = _cdArmed(key);
-        const b = _cdBtn(armed ? "TAP AGAIN TO BUY " + S.name : S.name + " \u25c6" + STARTER.price, (why ? why + " \u00b7 " : armed ? "\u25c6" + STARTER.price + " OF YOUR SHARDS \u00b7 " : S.line.toUpperCase() + " ") + starterWords(id), S.col, _cdTwoTaps(key, () => { if (starterBuy(id) && typeof _shopSay === "function")
-            _shopSay("BOUGHT \u00b7 " + S.name + " STARTER DECK \u00b7 IT IS IN YOUR DECKS"); }), !!why);
-        b.setAttribute("data-starter", id);
-        box.appendChild(b);
-    }
-    return box;
-}
 function _cdRedeemBox() {
     const box = _cdEl("div", "cd-redeem"), row = _cdEl("div", "cd-redeem-row"), inp = _cdEl("input", "cd-redeem-in");
     inp.type = "text";
@@ -19789,10 +19772,6 @@ function _cdShopBody(body, sec, inSheet) {
         for (const pack of equipPacksOnSale()) {
             sec(pack === EQUIP_PACK ? "BOOSTER PACK" : "BOOSTER PACK · " + pack.name, _cdPackSub(pack));
             body.appendChild(_cdPackBox(pack));
-        }
-        if (typeof starterIds === "function" && typeof decksInGame === "function" && decksInGame()) {
-            sec("STARTER DECKS", "A WHOLE DECK OF 25 \u00b7 \u25c6" + STARTER.price + " EACH \u00b7 ITS 12 TACTIC CARDS, ITS RESONANCE CARD AND 3 ENERGY OF ITS ELEMENT ARE YOURS, ITS DECK BUILT WITH YOUR NEUTRAL ENERGY");
-            body.appendChild(_cdStarterBox());
         }
         if (inSheet) {
             sec("REDEEM A CODE", "TYPE A CODE AND TAP REDEEM");
@@ -20187,7 +20166,7 @@ function cardsRevealOpen() { return !!_cdReveal; }
 function _cdSigNow() {
     const all = Object.keys(equipCards()), have = typeof shardCount === "number" ? shardCount : 0;
     const shopOn = !!_cdOpts.shop || (_cdTab === "shop" && !cardShopHere()), shopKeys = !shopOn || _cdShopTab === "packs" ? [] : _cdShopTab === "sell" ? shopSellKeys() : shopSinglesKeys();
-    return [cardsPanelOpen, !!_cdOpts.start, !!_cdOpts.shop, _cdBig ? _cdBig.mode + _cdBig.i + "/" + _cdBig.keys.length : "", _cdShopTab, _cdShopKind, _cdShopRar, _cdRevealQueue.length, shopKeys.map(k => k + (_cdShopTab === "sell" ? shopSellable(k) + "/" + shopOwned(k) : (shopBuyWhyNot(k) ? 0 : 1) + "/" + shopOwned(k))).join(), shopOn ? equipPacksOnSale().map(p => shopBoxWhyNot(p) ? 0 : 1).join() + (typeof starterIds === "function" ? starterIds().map(id => starterBuyWhyNot(id) || "").join() : "") : "", _cdTab, _cdView, !!_cdReveal, _cdDeckEdit, typeof deckSig === "function" ? deckSig() : "", typeof formationSig === "function" ? formationSig() : "", typeof energyHeld === "function" ? energyHeld().map(el => el + energyCount(el)).join() : "", all.map(id => (equipOwns(id) ? "o" : have >= EQUIP.unlockCost ? "a" : "l") + (equipInHand(id) ? "h" : "") + (equipIsFound(id) ? "f" : "") + equipWearers(id)).join(), equipHand.join(), equipPlayer.join(),
+    return [cardsPanelOpen, !!_cdOpts.start, !!_cdOpts.shop, _cdBig ? _cdBig.mode + _cdBig.i + "/" + _cdBig.keys.length : "", _cdShopTab, _cdShopKind, _cdShopRar, _cdRevealQueue.length, shopKeys.map(k => k + (_cdShopTab === "sell" ? shopSellable(k) + "/" + shopOwned(k) : (shopBuyWhyNot(k) ? 0 : 1) + "/" + shopOwned(k))).join(), shopOn ? equipPacksOnSale().map(p => shopBoxWhyNot(p) ? 0 : 1).join() : "", _cdTab, _cdView, !!_cdReveal, _cdDeckEdit, typeof deckSig === "function" ? deckSig() : "", typeof formationSig === "function" ? formationSig() : "", typeof energyHeld === "function" ? energyHeld().map(el => el + energyCount(el)).join() : "", all.map(id => (equipOwns(id) ? "o" : have >= EQUIP.unlockCost ? "a" : "l") + (equipInHand(id) ? "h" : "") + (equipIsFound(id) ? "f" : "") + equipWearers(id)).join(), equipHand.join(), equipPlayer.join(),
         _cdArm && _cdNow() < _cdArm.until ? _cdArm.id : "", equipPacksOnSale().map(p => p.id + ":" + (equipPackWhyNot(p) || "")).join(";"), (_cdCodeSay ? _cdCodeSay.text : ""), equipPackLast ? (equipPackLast.pack || "") + ":" + equipPackLast.ids.join() + "/" + equipPackLast.fresh.join() : ""].join("|");
 }
 function cardsRender(force) {
@@ -30905,6 +30884,11 @@ function _cbDeckCards(f, all) {
                 c.ready = false;
                 c.why = "A " + (typeof energyLabel === "function" ? energyLabel(C.elOnly) : String(C.elOnly).toUpperCase()) + " FOLLOWER'S CARD";
                 c.st = c.why;
+            }
+            else if (C.sure && typeof primaryStatusOf === "function" && !primaryStatusOf(f)) {
+                c.ready = false;
+                c.why = C.name + " \u00b7 ITS ATTACKS PUT ON NO STATUS";
+                c.st = "NO STATUS OF ITS OWN";
             }
             else {
                 const n = c.cost, ask = _cbOwnAsk("chance", id, n), own = ask ? ask.el : null, paying = _cb.playing && _cb.playFor === f, hand = _cbEnHandCount("chance"), haveT = have + hand;
@@ -52330,22 +52314,24 @@ function _ccUse(id) { const R = _ccRob(), i = R.tc.hand.indexOf(id); if (i < 0)
 function _ccTell(a, id, what) { const R = _ccRob(), C = CARD_CHANCE[id]; R.played.push({ round: _cb.round, id, form: a ? _cbLogName(a) : null }); _cbLogAdd(R.name + " · " + C.name + (a ? " · " + _cbLogName(a) : "") + (what ? " · " + what : ""), "foe"); if (typeof cardBattleTacticPop === "function" && a)
     cardBattleTacticPop(a, id, true); }
 function circuitCardsPlan() { _ccPlan(); _ccDull(); }
-function _ccUsable(id, forms) {
+function _ccPayable(id, forms) {
     const R = _ccRob(), C = CARD_CHANCE[id];
     if (!R || !C)
-        return false;
+        return true;
     if (C.team) {
         const n = typeof tacticCost === "function" ? tacticCost(id) : C.cost || 0;
         return R.en.hand.length >= n && (!C.teamEl || R.en.hand.indexOf(C.teamEl) >= 0);
     }
-    return forms.some(a => {
-        const role = a.role === "hybrid" ? "brawler" : a.role;
-        if (C.role && C.role !== role && !(typeof tacticClassCard === "function" && tacticClassCard(id)))
-            return false;
-        if (C.elOnly && C.elOnly !== a.element)
-            return false;
-        return _ccCan(a, _ccCost(a, id), _ccOwn(id));
-    });
+    return forms.some(a => _ccCan(a, _ccCost(a, id), _ccOwn(id)));
+}
+function _ccPrice(id, forms) {
+    const C = CARD_CHANCE[id];
+    if (C && C.team)
+        return typeof tacticCost === "function" ? tacticCost(id) : C.cost || 0;
+    let n = Infinity;
+    for (const a of forms)
+        n = Math.min(n, _ccCost(a, id));
+    return n;
 }
 function _ccDull() {
     const R = _ccRob();
@@ -52359,16 +52345,21 @@ function _ccDull() {
     const forms = _ccForms();
     if (!forms.length)
         return 0;
-    let n = 0;
-    for (const id of R.tc.hand.slice())
-        if (!_ccUsable(id, forms)) {
-            R.tc.hand.splice(R.tc.hand.indexOf(id), 1);
-            R.tc.dull.push(id);
-            n++;
+    let pick = null, best = -1;
+    for (const id of R.tc.hand)
+        if (!_ccPayable(id, forms)) {
+            const n = _ccPrice(id, forms);
+            if (n > best) {
+                best = n;
+                pick = id;
+            }
         }
-    if (n)
-        _cbLogAdd(R.name + " · DISCARDS " + n + (n === 1 ? " CARD" : " CARDS") + " IT CANNOT USE", "foe");
-    return n;
+    if (pick === null)
+        return 0;
+    R.tc.hand.splice(R.tc.hand.indexOf(pick), 1);
+    R.tc.dull.push(pick);
+    _cbLogAdd(R.name + " · DISCARDS " + CARD_CHANCE[pick].name + " · IT CANNOT PAY FOR IT", "foe");
+    return 1;
 }
 function _ccPlan() {
     const R = _ccRob();
@@ -52538,6 +52529,8 @@ function _ccModOk(a, t, C) {
     if (C.cond === "slash" && typeof dmgFormType === "function" && dmgFormType(a, "main") !== "slashing")
         return false;
     if (C.breaks && !t._cbBlock && !(t.className === "tank"))
+        return false;
+    if (C.sure && typeof primaryStatusOf === "function" && !primaryStatusOf(a))
         return false;
     return true;
 }
@@ -52725,7 +52718,7 @@ const CIRCUIT_TUTORIAL = {
     hints: { walk: "TAP THE FLOOR TO WALK", carrier: "CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM", next: "CHALLENGE THE ICE CARRIER IN THE EXPERIMENT LAB", back: "GO BACK TO THE CRYSTAL" },
     types: ["brawler", "sniper", "camper"],
     beats: ["open", "three", "evolve", "carrier", "won", "egg1", "next", "egg2", "choose", "deck", "done"],
-    deck: { ask: "One last thing before I let you loose: every contestant plays a deck. Three styles. Pick yours.", done: "A fine choice! The other two are on sale at the Card Shop. Now go. My Circuit is yours!" },
+    deck: { ask: "One last thing before I let you loose: every contestant plays a deck. Three styles. Pick yours.", done: "A fine choice! Now go. My Circuit is yours!" },
     rnd: null,
 };
 const _ct = { lesson: null, beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, away: false, ringAt: -1e9, hintEl: null, hintNow: "", hops: [], robotEvolved: null };
@@ -53295,7 +53288,7 @@ function circuitTutorialObjective() {
     if (b === "choose" && _ct.away)
         return { key: "ct:choose:talk", title: T + "EVOLVE IT", body: "GO TALK TO THE CRYSTAL: IT HAS A CARD FOR YOUR FOLLOWER.", hint: "OR EVOLVE IT WITH A CARD OF YOUR OWN, ON ITS ROSTER CARD.", col };
     if (b === "deck")
-        return { key: "ct:deck", title: T + "YOUR DECK", body: "PICK YOUR STARTER DECK: RUSH, GUARD OR CONTROL.", hint: "THE OTHER TWO ARE ON SALE AT THE CARD SHOP.", col };
+        return { key: "ct:deck", title: T + "YOUR DECK", body: "PICK YOUR STARTER DECK: RUSH, GUARD OR CONTROL.", hint: "TAP ONE: IT IS YOUR DECK.", col };
     if (b === "choose")
         return { key: "ct:choose", title: T + "EVOLVE IT", body: "CHOOSE YOUR FIRST FOLLOWER'S EVOLUTION.", hint: "TAP CHOOSE ITS EVOLUTION, THEN A FORM.", col };
     return null;

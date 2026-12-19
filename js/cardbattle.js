@@ -3294,6 +3294,7 @@ function _cbDeckCards(f, all) {   // its cards with the deck: its own (its BLOCK
         else { c = _cbChanceCard(f, id, false); if (!c) continue; c.hand = true; c.ready = yours && !_cb.playing; const C = CARD_CHANCE[id]; c.el = typeof tacticElement === "function" ? tacticElement(id) : null; c.cost = cardBattleCost(f, "chance", id);   // (a tactic card spends no action point, step 5: ready whether or not it has its order; its cost is this follower's: a CLASS CARD free on its class, one more on another)
             if (C.role && C.role !== role && !(typeof tacticClassCard === "function" && tacticClassCard(id))) { c.ready = false; c.why = "A " + (typeof roleLabel === "function" ? roleLabel(C.role) : String(C.role).toUpperCase()) + "'S CARD"; c.st = c.why; }
             else if (C.elOnly && f.element !== C.elOnly) { c.ready = false; c.why = "A " + (typeof energyLabel === "function" ? energyLabel(C.elOnly) : String(C.elOnly).toUpperCase()) + " FOLLOWER'S CARD"; c.st = c.why; }
+            else if (C.sure && typeof primaryStatusOf === "function" && !primaryStatusOf(f)) { c.ready = false; c.why = C.name + " \u00b7 ITS ATTACKS PUT ON NO STATUS"; c.st = "NO STATUS OF ITS OWN"; }   // (ELEMENTAL SURGE on a form with no status of its own: refused, the owner, 2026-12-19: "Can't be played there")
             else { const n = c.cost, ask = _cbOwnAsk("chance", id, n), own = ask ? ask.el : null, paying = _cb.playing && _cb.playFor === f, hand = _cbEnHandCount("chance"), haveT = have + hand;   // (THE HAND PAYS TOO: its energy and the hand's)
                 if (n > haveT) { c.ready = false; c.why = "NEEDS " + n + " ENERGY \u00b7 HAS " + haveT; c.st = haveT + "/" + n + " ENERGY"; }
                 else if (own && !paying && cardBattleEnergyOf(f).filter(e => e === own).length + _cb.en.hand.filter(e => e === own).length < ask.k) { c.ready = false; c.why = "NEEDS " + ask.k + " " + lab(own) + " ENERGY AMONG ITS " + n; c.st = c.why; }
@@ -3506,8 +3507,8 @@ function cardBattleTagMult(source, target) {   // js/helpers.js applyDamage: a b
     if (!g.turn) { g.turn = T; if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: target.x, y: target.y, text: "TAG TEAM \u00d7" + g.mult, color: CARD_TAG.col, size: 14, life: 60, vy: -0.05 }); _cbLogAdd(_cbLogName(s) + " \u00b7 TAG TEAM \u00d7" + g.mult + " ON " + _cbLogName(target), g.mine ? "you" : "foe"); }
     return g.turn === T ? g.mult : 1;
 }
-// ELEMENTAL SURGE: its form's own everyday status on the enemy for certain (js/combat.js primaryStatusOnHit with a sure draw). A form with none (most Technicians, a follower not evolved): nothing,
-// said once (THE AGENT'S, PROVISIONAL)
+// ELEMENTAL SURGE: its form's own everyday status on the enemy for certain (js/combat.js primaryStatusOnHit with a sure draw). On a form with none (most Technicians, a follower not evolved) it
+// cannot be played (the owner, 2026-12-19: "Can't be played there"; refused in _cbDeckCards, never placed by a robot, js/circuitcards.js _ccModOk); should one get there all the same: nothing, said once
 function _cbSureStatus(source, target) {
     if (typeof primaryStatusOf === "function" && !primaryStatusOf(source)) { const T = _cb.turn; if (T && !T.noSure) { T.noSure = true; if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: source.x, y: source.y, text: "NO STATUS OF ITS OWN", color: "#cfd8e3", size: 12, life: 60, vy: -0.04 }); _cbLogAdd(_cbLogName(source) + " \u00b7 ELEMENTAL SURGE \u00b7 NO STATUS OF ITS OWN", "you"); } return false; }
     if (typeof primaryStatusOnHit !== "function") return false; _cb.tcFree = true; try { primaryStatusOnHit(source, target, () => 0); } catch (e) {} finally { _cb.tcFree = false; } return true;

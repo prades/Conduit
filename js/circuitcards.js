@@ -85,10 +85,11 @@ const CIRCUIT_PLAY = {
 };
 // ONE DECK, A HAND OF SIX, THE DRAW BY INSTINCT (the owner, 2026-12-19, of the robots: "Yes, same rule"): a robot's deck is one shuffled pile, its opening hand six (2 energy and 2 other cards sure),
 // its hand six at most, its round's draw its own Instinct level (1 at the start, 6 at the top, off the top: no kind picked since 2026-12-19); the cards that are not energy stay in its hand (js/cardbattle.js DECK_RULE, _cbPile*).
-// THE DISCARD, ITS (the owner's rule for yours, 2026-12-19; for the robots THE AGENT'S READING, PROVISIONAL: "dulling what they cannot use"): at the end of its plan each round, every tactic card left in its
-// hand that none of its standing forms could use this round is dulled (_ccDull: no form can pay its cost, with what is on it and the hand; or it is another class's or element's card that none of its
-// forms may play); at its next round they go to its used pile and are replaced one for one off the top, before its Instinct draw (_cbDullFlush), within its six. Its energy cards are never kept
-// (they go to its forms as its round ends), so it dulls none.
+// THE DISCARD, ITS (the owner, 2026-12-19: "It shouldn't automatically discard them [...] but maybe one card that's too expensive"; "Yes, at most one, too expensive"): at the end of its plan
+// each round it dulls AT MOST ONE tactic card, and only one none of its standing forms can pay for now (with what is on it and the hand): the dearest such card, the first on a tie (_ccDull).
+// A card it can pay for but cannot play this round (another class's or element's, or one waiting on a move) is kept. At its next round the dulled card goes to its used pile and is replaced
+// one for one off the top, before its Instinct draw (_cbDullFlush), within its six. Its energy cards are never kept (they go to its forms as its round ends), so it dulls none.
+// (Superseded 2026-12-19, the agent's reading: every card none of its forms could pay for or play was dulled.)
 const CIRCUIT_CARDS = { teamHurt: 1 };   // (HOLD THE LINE played whenever it is paid for: teamHurt 1; the draw and the hand's most are yours: DECK_RULE)
 
 function _ccRob() { return typeof _cb !== "undefined" && _cb && _cb.rob ? _cb.rob : null; }
@@ -208,21 +209,24 @@ function _ccUltCost(a) { return typeof ENERGY_COSTS !== "undefined" && ENERGY_CO
 function _ccUse(id) { const R = _ccRob(), i = R.tc.hand.indexOf(id); if (i < 0) return false; R.tc.hand.splice(i, 1); R.tc.used.push(id); if (typeof _cbMarketUse === "function" && typeof marketTacticKey === "function") { try { _cbMarketUse(marketTacticKey(id), 1); } catch (e) {} } return true; }
 function _ccTell(a, id, what) { const R = _ccRob(), C = CARD_CHANCE[id]; R.played.push({ round: _cb.round, id, form: a ? _cbLogName(a) : null }); _cbLogAdd(R.name + " · " + C.name + (a ? " · " + _cbLogName(a) : "") + (what ? " · " + what : ""), "foe"); if (typeof cardBattleTacticPop === "function" && a) cardBattleTacticPop(a, id, true); }
 function circuitCardsPlan() { _ccPlan(); _ccDull(); }
-function _ccUsable(id, forms) {   // could any of its standing forms use this tactic card this round? (THE DISCARD, its: the agent's reading, provisional)
-    const R = _ccRob(), C = CARD_CHANCE[id]; if (!R || !C) return false;
+function _ccPayable(id, forms) {   // could any of its standing forms pay for this tactic card now? (THE DISCARD, its: the owner, 2026-12-19; who may play it is not asked)
+    const R = _ccRob(), C = CARD_CHANCE[id]; if (!R || !C) return true;
     if (C.team) { const n = typeof tacticCost === "function" ? tacticCost(id) : C.cost || 0; return R.en.hand.length >= n && (!C.teamEl || R.en.hand.indexOf(C.teamEl) >= 0); }   // (a TEAM card: paid from its hand alone)
-    return forms.some(a => { const role = a.role === "hybrid" ? "brawler" : a.role;
-        if (C.role && C.role !== role && !(typeof tacticClassCard === "function" && tacticClassCard(id))) return false;   // (another class's card, as yours refuses it)
-        if (C.elOnly && C.elOnly !== a.element) return false;
-        return _ccCan(a, _ccCost(a, id), _ccOwn(id)); });
+    return forms.some(a => _ccCan(a, _ccCost(a, id), _ccOwn(id)));
 }
-function _ccDull() {   // its plan made: the tactic cards none of its forms could use this round are dulled, to go at its next round (_ccDraw)
+function _ccPrice(id, forms) {   // the least any of its forms would pay for it (the class-card rule), its team cost for a TEAM card
+    const C = CARD_CHANCE[id]; if (C && C.team) return typeof tacticCost === "function" ? tacticCost(id) : C.cost || 0;
+    let n = Infinity; for (const a of forms) n = Math.min(n, _ccCost(a, id)); return n;
+}
+function _ccDull() {   // its plan made: at most one tactic card it cannot pay for now, the dearest (the first on a tie), dulled to go at its next round (_ccDraw)
     const R = _ccRob(); if (!R || !circuitCardsOn()) return 0;
     { const S = typeof circuitTutorialRobotScript === "function" ? circuitTutorialRobotScript(R) : null; if (S && S.calm) return 0; }   // (battle 1's Carrier, calm while the Crystal teaches: it touches no card)
-    const forms = _ccForms(); if (!forms.length) return 0; let n = 0;
-    for (const id of R.tc.hand.slice()) if (!_ccUsable(id, forms)) { R.tc.hand.splice(R.tc.hand.indexOf(id), 1); R.tc.dull.push(id); n++; }
-    if (n) _cbLogAdd(R.name + " · DISCARDS " + n + (n === 1 ? " CARD" : " CARDS") + " IT CANNOT USE", "foe");
-    return n;
+    const forms = _ccForms(); if (!forms.length) return 0; let pick = null, best = -1;
+    for (const id of R.tc.hand) if (!_ccPayable(id, forms)) { const n = _ccPrice(id, forms); if (n > best) { best = n; pick = id; } }
+    if (pick === null) return 0;
+    R.tc.hand.splice(R.tc.hand.indexOf(pick), 1); R.tc.dull.push(pick);
+    _cbLogAdd(R.name + " · DISCARDS " + CARD_CHANCE[pick].name + " · IT CANNOT PAY FOR IT", "foe");
+    return 1;
 }
 function _ccPlan() {
     const R = _ccRob(); if (!circuitCardsOn()) return; _ccDraw(); R.plays = new Map();
@@ -273,6 +277,7 @@ function _ccModOk(a, t, C) {   // a MODIFY card worth putting on a's hit at t no
     if (C.cond && typeof _CB_COND !== "undefined" && _CB_COND[C.cond] && C.cond !== "slash" && !_CB_COND[C.cond](a, t, null)) return false;
     if (C.cond === "slash" && typeof dmgFormType === "function" && dmgFormType(a, "main") !== "slashing") return false;
     if (C.breaks && !t._cbBlock && !(t.className === "tank")) return false;   // (GUARD BREAK: only on one that blocks, or one that may: the agent's)
+    if (C.sure && typeof primaryStatusOf === "function" && !primaryStatusOf(a)) return false;   // (ELEMENTAL SURGE: never on a form with no status of its own, as yours is refused: the owner, 2026-12-19)
     return true;
 }
 // ── AT ITS SLOT (js/cardbattle.js _cbNextFoe, its prey chosen and not held): an ACTION card is its turn (a word, the turn lost to it); else its MODIFY cards go on the hit it is about to make ──

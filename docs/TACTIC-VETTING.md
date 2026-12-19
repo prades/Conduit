@@ -153,7 +153,7 @@ The owner: "let's go over the starter deck. Interview me about each of the cards
 - **The robots:** the same, dulling at the end of their plan what none of their forms can pay for or may play (the agent's reading, provisional; `FACILITY-CIRCUIT.md` §4 RI).
 - **Still open:** what EVOLVE becomes; what UPLINK and SLEIGHT become; the chip's look and words (the agent's).
 
-### The discard's open questions answered (the owner, 2026-12-19, by question boxes; **Designed, to build**)
+### The discard's open questions answered (the owner, 2026-12-19, by question boxes; **Implemented** (but EVOLVE's rework and the RP grant), not stamped: `INSTINCT-BATTLES.md` §9.38 to §9.40)
 
 - **Energy cards can be dulled:** "Yes, any card" (as built).
 - **The robots' discard:** "It shouldn't automatically discard them, but if they can't [play] them, they might have an option to use it next and it might be beneficial for them, but maybe one card that's too expensive yeah"; confirmed: "Yes, at most one, too expensive". A robot keeps the cards it cannot play this round and dulls **at most one card a turn: one it cannot pay for now**. (Supersedes the agent's rule of dulling every card it cannot pay for or play.)
@@ -161,3 +161,9 @@ The owner: "let's go over the starter deck. Interview me about each of the cards
 - **EVOLVE** (the Mutator's cube option): "Change the name and rework"; what it does: "Interview me later" (off till then).
 - **The unpicked starter decks:** "Free with RP advancement": the first at **RP 1100**, the second at **RP 1200** ("1100 and 1200"). Until RP is built: "Not at all yet" (taken out of the Card Shop; the ◆300 sale removed).
 - **ELEMENTAL SURGE on a form with no status of its own:** "Can't be played there" (refused, so it cannot be wasted).
+
+#### As built (2026-12-19; branch `claude/start-game-project-HSh7Z` over `2026-11-17lr`, not stamped)
+- **The robots' discard** (`js/circuitcards.js` `_ccDull`): at the end of its plan a robot dulls **at most one** tactic card, one none of its standing forms can pay for now (its forms' energy and its hand), **the dearest** (the least any of its forms would pay, by the class-card rule; a TEAM card its team cost), **the first on a tie**; said in the log (`FIRE CARRIER · DISCARDS FLASHPOINT · IT CANNOT PAY FOR IT`). A card it can pay for but cannot play this round (another class's or element's, CHARGE before it moves) is kept.
+- **The starters out of the Card Shop** (`js/cardsui.js`, `js/decks.js`): the STARTER DECKS section and the ◆300 sale removed (`starterBuy`, `starterBuyWhyNot`, `STARTER.price` gone); the Crystal's line at the pick and its quest box no longer send you to the shop. `STARTER.rp` names 1100 and 1200, **designed, not built** (RP is not built); `starterGive(id, true)` is the way in for that grant. A save that bought one keeps it.
+- **ELEMENTAL SURGE refused** (`js/cardbattle.js` `_cbDeckCards`): on a form with no status of its own it is not playable: `ELEMENTAL SURGE · ITS ATTACKS PUT ON NO STATUS` (its tab `NO STATUS OF ITS OWN`), dimmed in the fan and the pop-up as another refused card; a robot never places it there (`_ccModOk`).
+- **Not built:** EVOLVE's new name and work (an interview later; off till then); the RP grant (waits on RP). UPLINK kept as it is.

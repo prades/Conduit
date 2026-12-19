@@ -95,7 +95,7 @@ const CIRCUIT_TUTORIAL = {
     // 2026-12-12: a game saved there stays passed (untouched). The Carriers' beats come after it; "done" is their end.
     beats: ["open", "three", "evolve", "carrier", "won", "egg1", "next", "egg2", "choose", "deck", "done"],   // ("deck", 2026-12-19: the pick of a starter deck, the last thing before you are let loose)
     // THE STARTER DECK'S PICK (the owner, 2026-12-19: "Pick 1 of 3 starters", "After the tutorial's eggs"; js/decks.js STARTERS). The Crystal's two lines and each choice's words THE AGENT'S, PROVISIONAL
-    deck: { ask: "One last thing before I let you loose: every contestant plays a deck. Three styles. Pick yours.", done: "A fine choice! The other two are on sale at the Card Shop. Now go. My Circuit is yours!" },
+    deck: { ask: "One last thing before I let you loose: every contestant plays a deck. Three styles. Pick yours.", done: "A fine choice! Now go. My Circuit is yours!" },
     rnd: null,                      // the dice (Math.random unless a test sets them)
 };
 const _ct = { lesson: null, beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, away: false, ringAt: -1e9, hintEl: null, hintNow: "", hops: [], robotEvolved: null };
@@ -396,7 +396,7 @@ function circuitTutorialObjective() {
         return { key: "ct:" + b, title: T + "AN EGG FOR YOU", body: "CHOOSE YOUR " + lab + " EGG'S CLASS.", hint: "TAP BRAWLER, MAGE OR TECHNICIAN.", col };
     }
     if (b === "choose" && _ct.away) return { key: "ct:choose:talk", title: T + "EVOLVE IT", body: "GO TALK TO THE CRYSTAL: IT HAS A CARD FOR YOUR FOLLOWER.", hint: "OR EVOLVE IT WITH A CARD OF YOUR OWN, ON ITS ROSTER CARD.", col };
-    if (b === "deck") return { key: "ct:deck", title: T + "YOUR DECK", body: "PICK YOUR STARTER DECK: RUSH, GUARD OR CONTROL.", hint: "THE OTHER TWO ARE ON SALE AT THE CARD SHOP.", col };
+    if (b === "deck") return { key: "ct:deck", title: T + "YOUR DECK", body: "PICK YOUR STARTER DECK: RUSH, GUARD OR CONTROL.", hint: "TAP ONE: IT IS YOUR DECK.", col };
     if (b === "choose") return { key: "ct:choose", title: T + "EVOLVE IT", body: "CHOOSE YOUR FIRST FOLLOWER'S EVOLUTION.", hint: "TAP CHOOSE ITS EVOLUTION, THEN A FORM.", col };
     return null;
 }

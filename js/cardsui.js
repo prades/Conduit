@@ -234,15 +234,6 @@ function _cdPackBox(pack) {
     return box;
 }
 
-// THE STARTER DECKS at the Card Shop (the owner, 2026-12-19: the two not picked, "Buy them whole"; js/decks.js STARTERS): one button each, in the packs' style, two taps; the price THE AGENT'S, PROVISIONAL
-function _cdStarterBox() {
-    const box = _cdEl("div", "cd-pack cd-starters");
-    for (const id of starterIds()) { const S = starterDef(id), why = starterBuyWhyNot(id), key = "starter:" + id, armed = _cdArmed(key);
-        const b = _cdBtn(armed ? "TAP AGAIN TO BUY " + S.name : S.name + " \u25c6" + STARTER.price, (why ? why + " \u00b7 " : armed ? "\u25c6" + STARTER.price + " OF YOUR SHARDS \u00b7 " : S.line.toUpperCase() + " ") + starterWords(id), S.col, _cdTwoTaps(key, () => { if (starterBuy(id) && typeof _shopSay === "function") _shopSay("BOUGHT \u00b7 " + S.name + " STARTER DECK \u00b7 IT IS IN YOUR DECKS"); }), !!why);
-        b.setAttribute("data-starter", id); box.appendChild(b); }
-    return box;
-}
-
 // ── the screen: drawn once per change ──
 // REDEEM A CODE (js/redeem.js; the owner, 2026-11-12: a code card feature, on the pack/card screen): a box to type a code in and a button; what it said stays under it
 function _cdRedeemBox() {
@@ -412,7 +403,6 @@ function _cdShopBody(body, sec, inSheet) {
     } else {
         // the booster packs (a pack not on sale, one without its price or odds, is not shown; a locked one is, its buttons saying when it opens), each with its box
         for (const pack of equipPacksOnSale()) { sec(pack === EQUIP_PACK ? "BOOSTER PACK" : "BOOSTER PACK · " + pack.name, _cdPackSub(pack)); body.appendChild(_cdPackBox(pack)); }
-        if (typeof starterIds === "function" && typeof decksInGame === "function" && decksInGame()) { sec("STARTER DECKS", "A WHOLE DECK OF 25 \u00b7 \u25c6" + STARTER.price + " EACH \u00b7 ITS 12 TACTIC CARDS, ITS RESONANCE CARD AND 3 ENERGY OF ITS ELEMENT ARE YOURS, ITS DECK BUILT WITH YOUR NEUTRAL ENERGY"); body.appendChild(_cdStarterBox()); }   // (THE THREE STARTER DECKS, 2026-12-19: the ones you did not pick, "Buy them whole")
         if (inSheet) { sec("REDEEM A CODE", "TYPE A CODE AND TAP REDEEM"); body.appendChild(_cdRedeemBox()); }   // (on the hexagon floor it is on the CARDS sheet's collection)
     }
 }
@@ -636,7 +626,7 @@ function cardsRevealOpen() { return !!_cdReveal; }   // (is a pack's reveal up: 
 function _cdSigNow() {
     const all = Object.keys(equipCards()), have = typeof shardCount === "number" ? shardCount : 0;
     const shopOn = !!_cdOpts.shop || (_cdTab === "shop" && !cardShopHere()), shopKeys = !shopOn || _cdShopTab === "packs" ? [] : _cdShopTab === "sell" ? shopSellKeys() : shopSinglesKeys();   // (THE CARD SHOP: what each card's button says can change with the shards)
-    return [cardsPanelOpen, !!_cdOpts.start, !!_cdOpts.shop, _cdBig ? _cdBig.mode + _cdBig.i + "/" + _cdBig.keys.length : "", _cdShopTab, _cdShopKind, _cdShopRar, _cdRevealQueue.length, shopKeys.map(k => k + (_cdShopTab === "sell" ? shopSellable(k) + "/" + shopOwned(k) : (shopBuyWhyNot(k) ? 0 : 1) + "/" + shopOwned(k))).join(), shopOn ? equipPacksOnSale().map(p => shopBoxWhyNot(p) ? 0 : 1).join() + (typeof starterIds === "function" ? starterIds().map(id => starterBuyWhyNot(id) || "").join() : "") : "", _cdTab, _cdView, !!_cdReveal, _cdDeckEdit, typeof deckSig === "function" ? deckSig() : "", typeof formationSig === "function" ? formationSig() : "", typeof energyHeld === "function" ? energyHeld().map(el => el + energyCount(el)).join() : "", all.map(id => (equipOwns(id) ? "o" : have >= EQUIP.unlockCost ? "a" : "l") + (equipInHand(id) ? "h" : "") + (equipIsFound(id) ? "f" : "") + equipWearers(id)).join(), equipHand.join(), equipPlayer.join(),
+    return [cardsPanelOpen, !!_cdOpts.start, !!_cdOpts.shop, _cdBig ? _cdBig.mode + _cdBig.i + "/" + _cdBig.keys.length : "", _cdShopTab, _cdShopKind, _cdShopRar, _cdRevealQueue.length, shopKeys.map(k => k + (_cdShopTab === "sell" ? shopSellable(k) + "/" + shopOwned(k) : (shopBuyWhyNot(k) ? 0 : 1) + "/" + shopOwned(k))).join(), shopOn ? equipPacksOnSale().map(p => shopBoxWhyNot(p) ? 0 : 1).join() : "", _cdTab, _cdView, !!_cdReveal, _cdDeckEdit, typeof deckSig === "function" ? deckSig() : "", typeof formationSig === "function" ? formationSig() : "", typeof energyHeld === "function" ? energyHeld().map(el => el + energyCount(el)).join() : "", all.map(id => (equipOwns(id) ? "o" : have >= EQUIP.unlockCost ? "a" : "l") + (equipInHand(id) ? "h" : "") + (equipIsFound(id) ? "f" : "") + equipWearers(id)).join(), equipHand.join(), equipPlayer.join(),
         _cdArm && _cdNow() < _cdArm.until ? _cdArm.id : "", equipPacksOnSale().map(p => p.id + ":" + (equipPackWhyNot(p) || "")).join(";"), (_cdCodeSay ? _cdCodeSay.text : ""), equipPackLast ? (equipPackLast.pack || "") + ":" + equipPackLast.ids.join() + "/" + equipPackLast.fresh.join() : ""].join("|");
 }
 function cardsRender(force) {

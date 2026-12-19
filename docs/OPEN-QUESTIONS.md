@@ -142,11 +142,11 @@ Built at the owner's "Build it". What is the agent's, to confirm or change, the 
 5. **Each older draw effect's nearest meaning** (the table in `INSTINCT-BATTLES.md` §9.37): EVOLVE and UPLINK and SLEIGHT one more card a round over the level; HOT STREAK, SAMPLE and the WHEEL's prize the deck's top cards; CAPACITOR the next two energy cards; LUCKY DRAW a third sure card that is not energy in the opening hand; STACKED DECK the deck's top card named; FINISHER the next card that is not energy. BACKUP's and SECOND WIND's card comes even to a hand of six.
 6. **The SHUFFLE card** still comes when you hold no other tactic card and something is used. With one card a round at level 1 that is often. Keep, or only when the deck is empty?
 7. **The starter decks' names on screen** (RUSH, GUARD, CONTROL as the owner said them), **their one line each** ("Hit first, hit twice." / "Block, then punish." / "Move them where you want.") and **the Crystal's two lines** at the pick.
-8. **A whole starter's price:** ◆300 (three packs').
+8. ~~**A whole starter's price:** ◆300 (three packs').~~ **Answered 2026-12-19:** not sold at all; free at RP 1100 and 1200 once RP is built (the sale removed).
 9. **The starters' energy:** 9 NEUTRAL and 3 of the RESONANCE card's element. A RESONANCE card asks 2 of its element (3 cards on any class but a Mage), of the deck's 3. Enough?
 10. **Where no pick comes** (a game begun without the tutorial): RUSH is given.
 11. **Until the pick** the deck is the ten NEUTRAL energy cards, and battle 1's hands are dealt by its lessons (none, none, one energy card, then the six).
-12. **ELEMENTAL SURGE on a form with no status of its own** (most Technicians, a follower not evolved): it does nothing. Refuse the card there instead? And it no longer turns the attack elemental.
+12. ~~**ELEMENTAL SURGE on a form with no status of its own**~~ **Answered and built 2026-12-19:** "Can't be played there": refused by name (`ELEMENTAL SURGE · ITS ATTACKS PUT ON NO STATUS`), never placed there by a robot. Still the agent's: the words.
 13. **TAG TEAM's mark** is orange (`#ff9f1c`), FOCUS's aura borrowed; **COVER's link** a dashed blue line; **the two tiles' words** (`1ST · WAITING`, `2ND · BASIC ATTACK`); **OVERCHARGED · NO ORDER**. All the agent's.
 14. **OVERCHARGE's rest and a second order:** a resting follower gets none that round, QUICK STEP or not.
 15. **The robots' decks** are unchanged (10 energy, 4 to 10 tactic cards): under one pile a small deck is mostly energy. Rebuild them?
@@ -165,9 +165,10 @@ The agent's, to confirm or change:
 2. **Energy cards can be dulled too** ("the card"). A dulled energy card is not given to a follower at the round's end; it goes to the used pile and is replaced.
 3. **No dulling in the Circuit tutorial's scripted rounds of battle 1** (their hands are the lessons).
 4. **A dulled tactic card keeps SHUFFLE away** (it is still held till your next turn).
-5. **What EVOLVE becomes** (the Mutator's option; its extra card dropped, it does nothing now and is refused).
-6. **What UPLINK and SLEIGHT become** (kept: one more card a round over the level).
-7. **The robots dull** at the end of their plan what none of their forms can pay for or may play this round. A card a robot can pay for but its style never plays stays. Dull those too?
+5. **What EVOLVE becomes** (the Mutator's option; its extra card dropped, it does nothing now and is refused). *Answered in part 2026-12-19:* "Change the name and rework"; what it does: **"Interview me later"** (an interview owed; off till then).
+6. **What UPLINK and SLEIGHT become** (kept: one more card a round over the level). *UPLINK answered 2026-12-19:* "Keep it". SLEIGHT still open.
+7. ~~**The robots dull** at the end of their plan what none of their forms can pay for or may play this round.~~ **Answered and built 2026-12-19:** at most one card a turn, one it cannot pay for now (the dearest, the first on a tie: the agent's), the rest kept.
+9. **The starter decks given with RP** (the owner, 2026-12-19: "Free with RP advancement", "1100 and 1200"): designed, **waiting on RP** (not built). Which of the two comes first (the agent's reading: the first in the list of three you did not pick), and what a game that already has both gets, are open.
 8. **Chains:** which attacks are chains (the card shape's kind: CHAIN LIGHTNING, SONIC ROLL, SHOCK ZAP, CAPACITOR DISCHARGE, ARC VOLLEY, PINBALL); the first target rolled too; a first target that moved keeps its INTELLIGENCE roll.
 
 ## The robots' rewards and every robot's stages (2026-12-18, over `2026-11-17lb`, not stamped; `FACILITY-CIRCUIT.md` §2.13)
