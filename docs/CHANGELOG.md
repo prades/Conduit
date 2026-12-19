@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-19
 
-### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over `2026-11-17lq`) · THE DISCARD; INSTINCT 1 TO 6, THE DRAW ONLY; CHAINS ROLLED AT EACH LINK
+### Build `2026-11-17lr` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17lq`) · THE DISCARD; INSTINCT 1 TO 6, THE DRAW ONLY; CHAINS ROLLED AT EACH LINK
 - **The ask** (the owner, 2026-12-19, `TACTIC-VETTING.md`, "The open questions of the starters' build answered"): a discard that dulls a card, replaced next turn ("Extra, one for one", "Any number, free"); "Levels 1 to 6, 3 points each"; "No choice, just draw"; the top's +1 action "Drop it"; EVOLVE's card "Drop the extra card"; chains "Roll each link". `INSTINCT-BATTLES.md` §9.40.
 - **The discard:** while you plan, a `✕ DISCARD` chip on each hand card dulls it (dimmed, DISCARD across it, not playable); `↺ KEEP` undoes it; any card, energy too, any number. At your next turn each dulled card goes and is replaced one for one off the top, before the Instinct draw, within six. Tactic cards stay in the hand: the rule, no switch.
 - **Instinct 1 to 6:** 3 ticks a level, the top at fifteen; a level is one more card a round, in the deck's order. Removed: the ENERGY or TACTIC choice and its panel, the top level's +1 action, EVOLVE's extra card (EVOLVE does nothing for now). The strip reads the draw: `INSTINCT · LV 3 · ●○○ · DRAW 3 A ROUND`. UPLINK and SLEIGHT kept (open).
