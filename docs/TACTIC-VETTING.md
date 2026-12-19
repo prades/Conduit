@@ -152,3 +152,12 @@ The owner: "let's go over the starter deck. Interview me about each of the cards
 - **Chains:** each enemy a chain reaches rolls ACCURACY on its own; a miss skips it and the chain goes on (`COMBAT.md` §12.2).
 - **The robots:** the same, dulling at the end of their plan what none of their forms can pay for or may play (the agent's reading, provisional; `FACILITY-CIRCUIT.md` §4 RI).
 - **Still open:** what EVOLVE becomes; what UPLINK and SLEIGHT become; the chip's look and words (the agent's).
+
+### The discard's open questions answered (the owner, 2026-12-19, by question boxes; **Designed, to build**)
+
+- **Energy cards can be dulled:** "Yes, any card" (as built).
+- **The robots' discard:** "It shouldn't automatically discard them, but if they can't [play] them, they might have an option to use it next and it might be beneficial for them, but maybe one card that's too expensive yeah"; confirmed: "Yes, at most one, too expensive". A robot keeps the cards it cannot play this round and dulls **at most one card a turn: one it cannot pay for now**. (Supersedes the agent's rule of dulling every card it cannot pay for or play.)
+- **UPLINK** (the Technomancer's cube option): "Keep it": one more card a round over the Instinct level.
+- **EVOLVE** (the Mutator's cube option): "Change the name and rework"; what it does: "Interview me later" (off till then).
+- **The unpicked starter decks:** "Free with RP advancement": the first at **RP 1100**, the second at **RP 1200** ("1100 and 1200"). Until RP is built: "Not at all yet" (taken out of the Card Shop; the ◆300 sale removed).
+- **ELEMENTAL SURGE on a form with no status of its own:** "Can't be played there" (refused, so it cannot be wasted).
