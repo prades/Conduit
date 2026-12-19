@@ -192,7 +192,7 @@ function _ccTell(a, id, what) { const R = _ccRob(), C = CARD_CHANCE[id]; R.playe
 function circuitCardsPlan() {
     const R = _ccRob(); if (!circuitCardsOn()) return; _ccDraw(); R.plays = new Map();
     _ccEvolve(R);   // (an egg it evolves this round: before it plans, so its new form plans as itself)
-    const forms = _ccForms(), yours = _ccYours(); if (!forms.length) return;
+    const forms = _ccForms().filter(a => !(a._cbRest > 0 && a._cbRest === _cb.round)), yours = _ccYours(); if (!forms.length) return;   // (OVERCHARGE reworked, 2026-12-19: a form that struck with it last round gets no order this round, js/cardbattle.js _cbResting)
     // whom it goes for (its style), and whether its forms block
     const hunt = R.P.prey === "hunt" ? _ccHunt(yours.filter(t => typeof _cbFoePreyOk !== "function" || _cbFoePreyOk(forms[0], t))) : null;
     for (const a of forms) { const P = _cb.foePlan && _cb.foePlan.get(a); if (!P) continue; if (hunt) P.prey = hunt; else if (R.P.prey === "quake") { const q = _ccQuake(a, yours); if (q) P.prey = q; } else if (_CC_PREY[R.P.prey]) { const q = _CC_PREY[R.P.prey](a, yours); if (q) P.prey = q; } if (!R.P.blocks) P.u = 1; }   // (P.u 1: no block roll can come up)
@@ -253,7 +253,7 @@ function circuitCardsSlot(a, prey, glitch) {
         _ccTell(a, id, what); _ccInstCard(a, id); return C.name; }
     const can = !glitch && prey && _cbCanHit(a, prey, "basic"); if (!can) { a._cbModsOn = null; return null; }   // (it walks: its cards are gone with the round, as yours)
     if (a.role === "sniper" && typeof MAGE_BASIC_COST !== "undefined") { const p = _ccPay(a, MAGE_BASIC_COST, null); if (!p) return "NO ENERGY"; }   // (A MAGE'S PRIMARY ATTACK COSTS ENERGY, its as yours)
-    if (play.mods.length) { a._cbModsOn = play.mods.map(m => m.C); for (const m of play.mods) { _ccTell(a, m.id, "ON ITS HIT"); _ccInstCard(a, m.id); } play.mods = []; }
+    if (play.mods.length) { for (const m of play.mods) if (m.C.rest && typeof _cbRestSet === "function") _cbRestSet(a, m.C);   /* (OVERCHARGE: it rests next round, as yours) */ a._cbModsOn = play.mods.map(m => m.C); for (const m of play.mods) { _ccTell(a, m.id, "ON ITS HIT"); _ccInstCard(a, m.id); } play.mods = []; }
     return null;
 }
 function circuitCardsSlotEnd() { if (!_ccRob()) return; for (const a of _cb.foes) if (a && a._cbModsOn) a._cbModsOn = null; }

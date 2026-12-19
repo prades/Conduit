@@ -448,6 +448,14 @@ function _ctLCan(want) {   // can the step's card be played by one of yours now?
     if (want === "attach") return typeof cardBattleEnergyHand === "function" && cardBattleEnergyHand().length > 0;
     return sq.some(f => typeof cardBattleCards === "function" && cardBattleCards(f).some(c => c.kind === want && c.ready));
 }
+// THE LESSON'S HAND (js/cardbattle.js _cbRoundDraw, asked before the round's draw; ONE DECK, A HAND OF SIX, 2026-12-19; the agent's, PROVISIONAL): battle 1's rounds are scripted so each lesson has
+// the card it names and nothing else: MOVE's and BASIC ATTACK's rounds draw nothing (the follower's own cards are the lesson), the energy lesson's round draws one energy card ("See that card in
+// your hand?"), and the opening hand of six comes with the first free round. Battle 2 is dealt as any battle. { energy: n } (n cards, 0 none), or null: the game's own draw
+function circuitTutorialLessonDraw() {
+    const L = _ct.lesson; if (!L || L.match !== "carrier" || L.released) return null;
+    const step = _ctLNext(L); if (step === "free") return null;
+    return { energy: step === "energy" && typeof cardBattleEnergyHand === "function" && !cardBattleEnergyHand().length ? 1 : 0 };
+}
 // AN ORDER GIVEN IN A LESSON (js/cardbattle.js _cbOrder): why it is refused, or null
 function circuitTutorialLessonGate(f, kind, id) {
     const L = _ct.lesson; if (!L) return null;
