@@ -211,7 +211,7 @@ function _ipReadout(chars) {
         if (f.post) P("HOLDS", (typeof partyRoomName === "function" ? partyRoomName(f.post) : String(f.post)).toUpperCase(), "#8fe3ff");
         P("HP", Math.ceil(f.health) + " / " + f.maxHealth, "#7dffb5");
         P("SPEED", ((f.moveSpeed || 0) * 1000).toFixed(1) + "‰");
-        if (f.stats) { P("ATK / DEF", (f.stats.attack || 0).toFixed(0) + " / " + (f.stats.defense || 0).toFixed(0), "#ff8a7a"); P("SP.ATK / ACC", (f.stats.specialAttack || 0).toFixed(0) + " / " + (f.stats.accuracy || 0).toFixed(0), "#d8a0ff"); P("WILL", (f.stats.will || 0).toFixed(0)); }
+        if (f.stats) { P("ATK / DEF", (f.stats.attack || 0).toFixed(0) + " / " + (f.stats.defense || 0).toFixed(0), "#ff8a7a"); P("SP.ATK / AIM", (f.stats.specialAttack || 0).toFixed(0) + " / " + (f.stats.accuracy || 0).toFixed(0), "#d8a0ff"); P("WILL", (f.stats.will || 0).toFixed(0)); }
         else P("ATK / DEF", (f.power || 0).toFixed(0) + " / " + (f.def || 0).toFixed(0), "#ff8a7a");
         out.push({ k: "line" });
         const ct = f.combatTrait && COMBAT_TRAITS[f.combatTrait] ? COMBAT_TRAITS[f.combatTrait].name : "—", nt = f.naturalTrait && NATURAL_TRAITS[f.naturalTrait] ? NATURAL_TRAITS[f.naturalTrait].name : "—", pk = f.perk && PERKS[f.perk] ? PERKS[f.perk].name : "—";

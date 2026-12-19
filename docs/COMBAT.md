@@ -819,3 +819,50 @@ The owner, of FROST MAW in the interview: "See like for him he's like slow, but 
 - **Hits hard: "Raise it about 25%"**: its basic hit, the ice Brawler's frost lance, from 0.55 to **0.6875** × its attack (`js/elements.js` `ICE_LANCE.maw`; ×1.25 exactly, the agent's reading of "about", provisional). The one number is its basic hit in a card battle and in a fight in real time alike. No other form's damage is changed; an unevolved ice Brawler keeps 0.55. `balance.html` was remade; **the measured trial (`node tools/balance-trial.js`, `design/balance-trial.json`) was not rerun**, so its measured row for FROST MAW is the old hit's.
 - **Slow: "Walks 1 hex fewer"**: its MOVE in a card battle reaches one hex fewer than its pace gives, never under 1 (`EVOLUTIONS.maw.moveLess`, `js/cardbattle.js` `_cbTiles0`): 2 where another walks 3, 1 where another walks 2. Yours and a robot's FROST MAW alike (the Ice Carrier sends one), its walk toward a target too; the MOVE card's words and the hexes lit read the same number; OVERCLOCK and the like add on top. Its place in the round's order (BY SPEED) is unchanged.
 - **INTELLIGENCE: "STATIC ORB Low, MIMIC High"**: STATIC ORB to low (65%); RIFT MIMIC stays high.
+
+### 12.2 ACCURACY: each form's own chance to land any attack (the owner, 2026-12-19; implemented on the branch over `2026-11-17ln`, not stamped)
+
+**The owner:** "I think that accuracy and intelligence can be both incorporated. Accuracy being rolled every time an attack is hit or used, and intelligence being calculated when a character moves." Then, by question boxes: where it comes from, **"A tier per form"** (not the old per-follower `stats.accuracy`); a target that stood still, **"Rarely: 90 to 100% hit"**; a target that moved, **"Both rolls"** (ACCURACY as for any attack, then INTELLIGENCE as well: both must succeed); which attacks, **"Single-target only"**; the tiers and each form's, **"Interview me form by form"**: Wild 90%, Loose 93%, Steady 96%, Never misses 100%.
+
+**The rule (implemented):** in a card battle, BY SPEED (the planned turn, the game's), every single-target attack rolls its attacker's ACCURACY with the battle's dice as it is made at its slot. A miss lands **nothing**: no damage, status or push on its target or on anyone (CONSUME swallows no one, TOXIC THREAD poisons no one, TAPROOT roots no one); `MISS` over the target, `→ … · MISSES (96%)` in the log; its energy, card and recharge are spent. At a target that moved or passes by, ACCURACY first, then INTELLIGENCE (§12); the log says which missed (`MISSES (93%)`, or `MISSES (IT MOVED · 65%)`). A 100% form takes no die. Yours and a robot's forms on the same code path, each its own form's tier. `?instinct=off` (the old order) rolls neither, as before. Code: `js/evolution.js` `ACCURACY` (the one table), `accuracyOf`; `js/cardbattle.js` `cardBattleAcc`, `cardBattleSingle`, `_cbRolls`, `_cbMissOn`, `_cbWhiffs`.
+
+**Single-target (the agent's reading of "Single-target only", provisional):** a Basic hit of one (an egg's, every form's but THUNDERHEAD's; ROTSHARD's CORRODE SHOT too: its armour-eating round the target is no blow of its own), CONSUME (SUNDEW's Ultimate), TOXIC THREAD and TAPROOT (the Technicians' one-enemy Secondaries). **Never rolled:** every spread Secondary (all the others but GROUND's and SEEDFALL's), CHAIN LIGHTNING (THUNDERHEAD's basic, a chain), lines, fans, cones, blasts, rings, fields, ABSOLUTE ZERO (it swallows up to its number), self and ally moves, MOVE, BLOCK.
+
+**Cards that touch missing:** FOCUS ("cannot miss") skips both rolls; SURE THING's ×3 is a FOCUS, so it skips them too (banned, your side only); BLINDED keeps its own 50% roll on each blow, after ACCURACY; ELEMENTAL SURGE's "for sure" is its status, not the hit: a missed attack lands no status; PIERCE and GUARD BREAK are about a block, not a miss: unchanged; TAG TEAM tags only an enemy hit. **The old ice lance's own hit chance** (`stats.accuracy`, `js/elements.js`) is not rolled in a card battle any more: the form's ACCURACY is ("A tier per form"); in real time it is as it was.
+
+**Shown:** the INFO card's VITALS, `ACCURACY 96% · its chance to land any attack`, just before INTELLIGENCE; the roster's card in view (a row for the bars). The old per-follower stat is **AIM (REAL-TIME)** on the INFO card's BASE STATS, the roster's card in view and the catalog (`SP.ATK / AIM` on the info dex), so the two are not confused. The catalog and the balance page (a column, its tier's name in the cell's title), and the Bible (the round's rules, the forms' table), are made from the code.
+
+**The egg's and a legacy form's (no tier named): Steady, 96%, the agent's, provisional** (`OPEN-QUESTIONS.md` §2-acc).
+
+| Form | Element, class | Tier | ACCURACY |
+|---|---|---|---|
+| QUILLSTONE (`quillstone`) | fire Brawler | Wild | 90% |
+| EMBER HOOD (`embercowl`) | fire Mage | Loose | 93% |
+| THERMITE BURROWER (`thermite`) | fire Technician | Wild | 90% |
+| ELECTRO SKINK (`electroskink`) | electric Brawler | Wild | 90% |
+| STATIC ORB (`staticorb`) | electric Brawler (set aside) | Steady | 96% |
+| THUNDERHEAD (`thunderhead`) | electric Mage | Wild | 90% |
+| MANTA RAY (`hovershell`) | electric Technician | Steady | 96% |
+| FROST MAW (`maw`) | ice Brawler | Loose | 93% |
+| RIMESTAR (`rimestar`) | ice Mage | Never misses | 100% |
+| IGLOO SKATER (`igloo`) | ice Technician | Loose | 93% |
+| RIFT MIMIC (`mimic`) | flux Brawler | Loose | 93% |
+| VOIDSTAR (`voidstar`) | flux Mage | Steady | 96% |
+| GOO PROXY (`gooproxy`) | flux Technician | Steady | 96% |
+| JELLY RAM (`jellyram`) | core Brawler | Steady | 96% |
+| HORNSHELL (`hornshell`) | core Mage | Never misses | 100% |
+| HAMMER SLUG (`hammerslug`) | core Technician | Steady | 96% |
+| SEEPER (`seeper`) | toxic Brawler | Steady | 96% |
+| ROTSHARD (`rotshard`) | toxic Mage | Loose | 93% |
+| BLIGHT SPIDER (`blightspider`) | toxic Technician | Never misses | 100% |
+| SUNDEW (`sundew`) | blossom Brawler | Steady | 96% |
+| THORNWHIP (`shrub`) | blossom Mage | Steady | 96% |
+| STONEPETAL (`coralcrab`) | blossom Technician | Steady | 96% |
+| HYDRA STONE (`hydrastone`) | water Brawler | Never misses | 100% |
+| TIDESTRIDER (`tidestrider`) | water Mage | Steady | 96% |
+| DIVEPOD (`divepod`) | water Technician | Steady | 96% |
+| DUSTJAW (`dustjaw`) | ground Brawler | Loose | 93% |
+| ADOBE (`adobe`) | ground Mage | Loose | 93% |
+| DUST FEELER (`dustfeeler`) | ground Technician | Never misses | 100% |
+
+**Tests:** `tests/cardbattle.js` (the table complete and in range, the owner's picks; which attacks roll; a still target at one seeded roll, 90% missing where 96% hits, 100% never missing and taking no die; a moved target needing both, the log naming which; FOCUS skipping both; a miss sparing everyone of the other side, a missed TAPROOT rooting no one; the robots' forms rolling their own), `tests/unitinfo.js`, `tests/carousel.js` (the rows; AIM (REAL-TIME)), `tests/catalog.js`, `tests/balance.js`, `tests/followercombat.js` (the form's fields), the Bible.

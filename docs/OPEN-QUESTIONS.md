@@ -1024,10 +1024,20 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 5. **Passing by is a Basic hit only.** A Secondary or an Ultimate aimed at one target that left its reach still walks and gives its energy back. Should they strike as it passes too?
 6. **Its look:** a passing blow is an impact on the target and the number; the attacker turns to it and holds still. No reach or lunge is drawn. Enough for now?
 7. **Should cards or statuses change INTELLIGENCE** (BLINDED lowering it, a FOCUS raising it)? Nothing does today; BLIND's own 50% miss is a separate roll.
-8. **INTELLIGENCE and ACCURACY:** the old base stat ACCURACY (the real-time fights' hit chance) is still on the INFO card beside INTELLIGENCE. Keep both, or fold one into the other?
+8. ~~**INTELLIGENCE and ACCURACY:**~~ **Answered 2026-12-19** ("I think that accuracy and intelligence can be both incorporated"): both, ACCURACY a tier per form rolled on every single-target attack, INTELLIGENCE after it at a moved target (§2-acc, `COMBAT.md` §12.2). The old base stat is called AIM (REAL-TIME) on the cards.
 9. **The robots do not weigh it** when choosing a target (`FACILITY-CIRCUIT.md` §4, RI).
 10. **FROST MAW: answered 2026-12-19** (the owner's "slow, but he hits hard and he's cheap" against its numbers; "Fix as suggested"): "Ultimate 6, Secondary 1"; "Raise it about 25%"; "Walks 1 hex fewer"; "STATIC ORB Low, MIMIC High". The agent's: the hit at exactly ×1.25 (0.6875 × attack); the same number in the real-time fights. **The measured balance trial was not rerun** (`node tools/balance-trial.js`): `balance.html`'s measured row for FROST MAW is the old hit's, and its cheaper costs are not in the trial at all.
 11. **THUNDERHEAD** ("powerful, but it takes a lot to charge up and it's low accuracy"): only its INTELLIGENCE (low) was set; its costs ([2, 8]) and damage are unchanged. A retune to ask about, as FROST MAW's was?
+
+### 2-acc. ACCURACY (2026-12-19; `COMBAT.md` §12.2; implemented, not stamped): what is the agent's
+1. **An egg's** (a follower with no form) and a legacy form's: Steady, 96%.
+2. **Which attacks are single-target:** a Basic hit of one, CONSUME, TOXIC THREAD, TAPROOT. Not: CHAIN LIGHTNING (THUNDERHEAD's basic chains on, so it never rolls, and its Wild tier counts only where it rolls), ABSOLUTE ZERO (up to its number), lines, fans, cones, blasts, rings, spread Secondaries. ROTSHARD's CORRODE SHOT rolls, and a miss spares those round its target too. Should a chain roll on its first link?
+3. **A miss lands nothing on anyone** of the other side during that attack (a splash, a status, a push), and a missed CONSUME, TOXIC THREAD or TAPROOT does not go off at all; its energy, card, recharge and Ultimate meter are spent.
+4. **The old ice lance's own hit chance** (`stats.accuracy`) is no longer rolled in a card battle: the form's ACCURACY is. In real time it is as it was.
+5. **The MISS of ACCURACY** is the plain MISS over the target; INTELLIGENCE's keeps MISS · IT MOVED.
+6. **Only BY SPEED** (the planned turn, every player's): `?instinct=off` rolls neither ACCURACY nor INTELLIGENCE.
+7. **Should cards or statuses change ACCURACY** (BLINDED, a FOCUS other than "cannot miss")? Nothing does; BLIND's own 50% stays a separate roll on each blow.
+8. **The robots do not weigh it** when picking a target (`FACILITY-CIRCUIT.md` §4, RI).
 
 ### 2-graftlab. GRAFT's lab (the owner, 2026-12-11: "And graft has a lab in the sewers"; `FACILITY-CIRCUIT.md` §0, The Underground): decided, not designed
 1. ~~**Where:**~~ **Answered 2026-12-18: the Purification Chamber.**
