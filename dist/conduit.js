@@ -63718,6 +63718,12 @@ function testChamberStart(F) {
 function testChamberEnergy() {
     if (!testChamberOn() || typeof energyAdd !== "function" || typeof ELEMENTS === "undefined")
         return 0;
+    if (typeof deckEnsure === "function") {
+        try {
+            deckEnsure();
+        }
+        catch (e) { }
+    }
     let n = 0;
     for (const e of ELEMENTS) {
         if (!_tcElementOk(e.id))
