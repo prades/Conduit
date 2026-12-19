@@ -124,6 +124,15 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## The battle walked through (2026-12-19; `INSTINCT-BATTLES.md` §9.36; decided, nothing built)
+1. **Which rating is your RP:** the cube's class's (rated today), your squad's forms together, or a new one of your own?
+2. **RP's levels:** how much RP a higher robot, an arena stage or the tournament asks; how much a win gives and a loss takes.
+3. **Karma's other effects** (the owner: "Not sure yet", beside how you are treated and shop prices), and how RP turns into karma.
+4. **Picking who fights from all you own:** a follower not with you on the map joins the battle how (it appears in the line, it walks in)?
+5. **The ACT TWICE walk:** how far (the follower's own MOVE?), and whether a walk taken at once can be taken back by RESET.
+6. **The attack's icon:** a symbol for each damage kind (slash, pierce, crush) and for an elemental hit; drafted in the pictures.
+7. **Readability** of the cards and the preview: the owner's "later topic".
+
 ## The challenge's VS bars (2026-12-18, build `2026-11-17lg`; `FACILITY-CIRCUIT.md` §4, R2)
 1. ~~**The look:** slanted bars, the robot's from the right and yours from the left, a white flash, VS between, the room dimmed (the agent's). Right, or another shape?~~ **Answered 2026-12-19** (the owner: "I like the challenge screens"): approved as built in `2026-11-17lg`.
 2. **The robot's picture** is the dialogue's, 160 pixels, so it is a little soft that big. A sharper one would be a new bake of the robot's model. Wanted?
