@@ -124,7 +124,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
-## The robots' full kit (2026-12-20, branch `claude/friendly-thompson-w581x0`, not stamped; `FACILITY-CIRCUIT.md` §4, R4 and RI)
+## The robots' full kit (2026-12-20, build `2026-11-17lt`; `FACILITY-CIRCUIT.md` §4, R4 and RI)
 1. **When a robot's form casts:** the agent's thresholds (`CIRCUIT_CAST`): an Ultimate on 2 of yours (1 when you have one standing); a spread Secondary on 2, another Secondary on 1; a shield, copies, a wall or a zone with one of yours within 3 hexes. Each style could have its own.
 2. **Block cards for the robots:** PERFECT BLOCK, COUNTER, BRACE, BASTION, ELEMENTAL BLOCK, SHIELD WALL, INTERCEPT, COVER. A robot's forms block by their class's chance, and no deck holds a block card. Should the decks get them (BULWARK's draft is mostly these)?
 3. **The second-turn cards and the rest:** QUICK STEP, ADRENALINE, DOUBLE TIME, and the ACTION and TEAM cards in no robot's deck. Same question.

@@ -5090,10 +5090,10 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - First place GRAFT's lab; first quest IOU's debt.
 - Affected: `FACILITY-CIRCUIT.md` §0, `OPEN-QUESTIONS.md` §2-casino, §2-graftlab, §2-ugfill, §2-gene, §2-gambler, `STORY-PLAN.md` 2.8.
 
-## 2026-12-20 · The robots' forms cast their Secondaries and Ultimates (R4; branch `claude/friendly-thompson-w581x0` over build `2026-11-17ls`, not stamped)
+## 2026-12-20 · The robots' forms cast their Secondaries and Ultimates (R4; build `2026-11-17lt`, branch `claude/friendly-thompson-w581x0`)
 - The owner: "Yeah, you should undo it and make sure that the robots are utilizing their full kit when it comes to battles." The branch's unpushed Instinct change was undone first; main already had the owner's adjustments.
 - **Decided by the owner's rule** (2026-12-04, the robots play by the player's rules): each robot form casts its own Secondary and Ultimate in card battles. It pays what yours pays and casts through your followers' own code, with the robots' side acting. Heals, shields and speed go to its own side.
 - **The agent's, provisional:** when it casts (`CIRCUIT_CAST`: an Ultimate on 2 of yours, 1 when you have one; a spread Secondary on 2, another on 1; a shield or a zone with one of yours within 3 hexes). It never casts TUNNEL or TUNNEL NETWORK. Its decoys draw none of your blows.
 - **Fixed with it:** a field's pull counts once a turn per follower for Instinct (it counted every frame, on both sides).
-- Affected: `js/circuitcards.js`, `js/cardbattle.js`, `js/helpers.js`, `js/cardshapes.js`, `js/cardults.js`, `js/elements.js`, `js/evolution.js`, `js/techsecond.js`, `js/groundmoves.js`, `js/techabilities.js`, `js/npc.js`, `js/circuit.js`; `FACILITY-CIRCUIT.md` §4. Status: **Implemented and verified by the suites**; not stamped, not on main.
+- Affected: `js/circuitcards.js`, `js/cardbattle.js`, `js/helpers.js`, `js/cardshapes.js`, `js/cardults.js`, `js/elements.js`, `js/evolution.js`, `js/techsecond.js`, `js/groundmoves.js`, `js/techabilities.js`, `js/npc.js`, `js/circuit.js`; `FACILITY-CIRCUIT.md` §4. Status: **Implemented and verified by the suites** (the full run, 136 suites); on main in build `2026-11-17lt`.
 
