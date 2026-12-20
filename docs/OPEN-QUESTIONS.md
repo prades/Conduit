@@ -124,6 +124,15 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## The deck helper (2026-12-20, branch `claude/start-game-project-HSh7Z` over `2026-11-17lx`, not stamped; `INSTINCT-BATTLES.md` §9.42, `TACTIC-VETTING.md` "The deck helper")
+The agent's readings, for the owner to play and confirm or change:
+1. **REFRESH HAND against the DISCARD:** the DISCARD is free and each dulled card is replaced one for one before the Instinct draw, so dulling every card brings as many cards as REFRESH HAND and the Instinct draw too; REFRESH HAND, "instead of the draw", is only one tap. Should a refresh keep the Instinct draw, or the DISCARD's replacements come instead of it?
+2. **The hand's size for a refresh** is taken as your round ends, before its energy cards go to your followers: the energy cards left unplayed count. Right, or only the cards still in the hand at your next turn?
+3. **SEARCH ENERGY for one draw:** it switches off after the draw it served. Or should it stay on till you switch it off?
+4. **The robots refresh with two or more cards too dear** (one is dulled, as before). Right?
+5. **A refresh with a nearly empty deck** draws what is left, no shuffle of its own. Should the drone warn, or REFRESH HAND be refused, when the deck holds fewer cards than the hand?
+6. **The drone's name (DECK BOT), look and place** (over the corner's buttons): the agent's.
+
 ## Every robot a game plan (2026-12-20, branch `claude/start-game-project-HSh7Z` over `2026-11-17lv`, not stamped; `FACILITY-CIRCUIT.md` §2.8 "As built", §4 RI)
 The agent's readings, for the owner to play and confirm or change:
 1. **The order rule:** a setter counts only for the forms strictly slower than it; a tie is the battle's coin flip, so the robot counts on no setup across one. Should a tie count?

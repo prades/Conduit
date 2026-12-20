@@ -31032,7 +31032,7 @@ function _cbStyleTick() {
         }
     }
 }
-function _cbTcFresh() { return { pool: [], used: [], hand: [], dull: [], draw: 0, short: 0, name: "", opened: false }; }
+function _cbTcFresh() { return { pool: [], used: [], hand: [], dull: [], draw: 0, short: 0, name: "", opened: false, help: { search: false, refresh: false, n: 0 } }; }
 _cb.tc = _cbTcFresh();
 function cardBattleDeckOn() { return CARD_BATTLE.deck === true && cardBattleEnergyOn(); }
 function cardBattleDeckState() { const T = _cb.tc || _cbTcFresh(), on = cardBattleDeckOn(); return { on, name: T.name, hand: on ? T.hand.slice() : [], pool: T.pool.length, used: T.used.length, draw: on ? cardBattleDrawN() : DECK_HAND.draw + T.draw, left: _cbPileLeft(_cb), handN: _cb.en ? _cbPileHandN(_cb) : 0, max: DECK_RULE.max, energyPool: _cb.en ? _cb.en.pool.length : 0, energyUsed: _cb.en ? _cb.en.used.length : 0 }; }
@@ -31071,7 +31071,7 @@ function _cbPileShuffle(H, energy, tactics) {
 function _cbPileHandN(H) { let n = H.en.hand.length + (H.en.dull ? H.en.dull.length : 0) + (H.tc.dull ? H.tc.dull.length : 0); for (const id of H.tc.hand)
     if (id !== "shuffle")
         n++; return n; }
-function _cbDullFlush(H) {
+function _cbDullFlush(H, noDraw) {
     const E = H.en, T = H.tc, n = (E.dull ? E.dull.length : 0) + (T.dull ? T.dull.length : 0);
     if (!n)
         return 0;
@@ -31081,7 +31081,8 @@ function _cbDullFlush(H) {
         T.used.push(id);
     E.dull = [];
     T.dull = [];
-    _cbPileDraw(H, n);
+    if (!noDraw)
+        _cbPileDraw(H, n);
     return n;
 }
 function cardBattleDullOk() { return cardBattleDeckOn() && _cb.phase === "on" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing && !!_cb.tc.opened && !(typeof circuitTutorialLessonDraw === "function" && circuitTutorialLessonDraw()); }
@@ -31114,6 +31115,105 @@ function cardBattleUndull(kind, id) {
     _cbRefresh();
     return true;
 }
+function _cbHelp() { const T = _cb.tc; if (!T.help)
+    T.help = { search: false, refresh: false, n: 0 }; return T.help; }
+function _cbInstLevel() { const I = _cb.inst; return instinctOn() && I ? I.level : INSTINCT.start; }
+function cardBattleHelper() {
+    const T = _cb.tc, E = _cb.en, on = cardBattleDeckOn() && !!T && !!E && !!T.opened && _cb.phase === "on", h = T && T.help ? T.help : { search: false, refresh: false, n: 0 };
+    const lesson = typeof circuitTutorialLessonDraw === "function" && !!circuitTutorialLessonDraw(), level = _cbInstLevel(), hand = on ? _cbPileHandN(_cb) : 0;
+    return { on: on && !lesson, plan: on && !lesson && cardBattleDullOk(), deck: on ? _cbPileLeft(_cb) : 0, used: on ? E.used.length + T.used.length : 0, search: !!h.search, refresh: !!h.refresh, level, hand, refreshOk: hand > 0 && level >= hand };
+}
+function cardBattleHelperToggle(which) {
+    if (!cardBattleDullOk())
+        return { ok: false, why: "ONLY WHILE YOU PLAN YOUR TURN" };
+    const h = _cbHelp(), say = t => { _cb.say = { text: t, until: _cbF() + 150 }; _cbRefresh(); };
+    if (which === "search") {
+        h.search = !h.search;
+        say(h.search ? "SEARCH ENERGY \u00b7 YOUR NEXT DRAW HOLDS AN ENERGY CARD" : "SEARCH ENERGY \u00b7 OFF");
+        return { ok: true, on: h.search };
+    }
+    if (which !== "refresh")
+        return { ok: false, why: "" };
+    if (h.refresh) {
+        h.refresh = false;
+        h.n = 0;
+        say("REFRESH HAND \u00b7 OFF");
+        return { ok: true, on: false };
+    }
+    const lv = _cbInstLevel(), n = _cbPileHandN(_cb);
+    if (!n) {
+        const why = "NO CARDS IN YOUR HAND TO REFRESH";
+        say(why);
+        return { ok: false, why };
+    }
+    if (lv < n) {
+        const why = "INSTINCT " + lv + " \u00b7 HAND " + n + " \u00b7 DISCARD CARDS ONE BY ONE";
+        say(why);
+        return { ok: false, why, discard: true };
+    }
+    h.refresh = true;
+    say("REFRESH HAND \u00b7 A FRESH HAND OF " + n + " AT YOUR NEXT TURN, INSTEAD OF THE DRAW");
+    return { ok: true, on: true };
+}
+function _cbHelpRoundEnd() {
+    const h = _cb.tc && _cb.tc.help;
+    if (!h || !h.refresh)
+        return;
+    const n = _cbPileHandN(_cb), lv = _cbInstLevel();
+    if (n > 0 && lv >= n) {
+        h.n = n;
+        return;
+    }
+    h.refresh = false;
+    h.n = 0;
+    _cbLogAdd("DECK BOT \u00b7 REFRESH HAND OFF \u00b7 INSTINCT " + lv + " \u00b7 HAND " + n, "you");
+}
+function _cbHandAllUsed(H) {
+    const E = H.en, T = H.tc;
+    let n = 0;
+    for (const el of E.hand) {
+        E.used.push(el);
+        n++;
+    }
+    for (const el of E.dull || []) {
+        E.used.push(el);
+        n++;
+    }
+    for (const id of T.hand)
+        if (id !== "shuffle") {
+            T.used.push(id);
+            n++;
+        }
+    for (const id of T.dull || []) {
+        T.used.push(id);
+        n++;
+    }
+    E.hand = [];
+    E.dull = [];
+    T.hand = T.hand.filter(id => id === "shuffle");
+    T.dull = [];
+    return n;
+}
+function _cbPileDrawSure(H, n, sure) {
+    if (!sure)
+        return { got: _cbPileDraw(H, n), energy: false };
+    const room = Math.min(n, DECK_RULE.max - _cbPileHandN(H));
+    let got = 0, e = false;
+    for (let i = 0; i < room; i++) {
+        if (!e && i === room - 1 && _cbPileDraw(H, 1, "energy", true)) {
+            got++;
+            e = true;
+            continue;
+        }
+        const b = H.en.hand.length;
+        if (!_cbPileDraw(H, 1))
+            break;
+        got++;
+        if (H.en.hand.length > b)
+            e = true;
+    }
+    return { got, energy: e };
+}
 function cardBattleDulled() { return { energy: _cb.en && _cb.en.dull ? _cb.en.dull.slice() : [], tactic: _cb.tc && _cb.tc.dull ? _cb.tc.dull.slice() : [] }; }
 function _cbDullName(kind, id) { if (kind === "energy")
     return (typeof energyLabel === "function" ? energyLabel(id) : String(id).toUpperCase()) + " ENERGY"; const d = typeof tacticDef === "function" ? tacticDef(id) : null; return d && d.name ? d.name : String(id).toUpperCase(); }
@@ -31145,10 +31245,10 @@ function _cbPileTop(H) { const P = _cbPileSync(H); if (!P.length)
     return null; return P[P.length - 1] === "e" ? { kind: "energy", id: H.en.pool[H.en.pool.length - 1] } : { kind: "tactic", id: H.tc.pool[H.tc.pool.length - 1] }; }
 function cardBattleDrawN() { const I = _cb.inst, lv = instinctOn() && I ? I.level : INSTINCT.start; return Math.max(1, lv) + (_cb.tc ? _cb.tc.draw | 0 : 0) + (_cb.en ? _cb.en.draw | 0 : 0) + (_cbStyleWorn("sleight") ? 1 : 0); }
 function _cbRoundDraw() {
-    if (_cb.tc.opened)
-        _cbDullFlush(_cb);
     const S = typeof circuitTutorialLessonDraw === "function" ? circuitTutorialLessonDraw() : null;
     if (S) {
+        if (_cb.tc.opened)
+            _cbDullFlush(_cb);
         if (S.energy > 0)
             _cbPileDraw(_cb, S.energy, "energy", true);
         return;
@@ -31158,8 +31258,23 @@ function _cbRoundDraw() {
         _cbPileOpen(_cb, DECK_RULE.openOther + (_cbStyleWorn("lucky_draw") ? 1 : 0));
         return;
     }
-    const I = _cb.inst, on = instinctOn() && !!I;
-    _cbPileDraw(_cb, Math.max(1, on ? I.level : INSTINCT.start));
+    const h = _cbHelp(), sure = !!h.search, lv = Math.max(1, _cbInstLevel());
+    let r;
+    if (h.refresh && h.n > 0) {
+        const n = h.n;
+        _cbHandAllUsed(_cb);
+        r = _cbPileDrawSure(_cb, n, sure);
+        h.refresh = false;
+        h.n = 0;
+        _cbLogAdd("DECK BOT \u00b7 REFRESH HAND \u00b7 " + r.got + (r.got === 1 ? " NEW CARD" : " NEW CARDS"), "you");
+        _cb.say = { text: "REFRESH HAND \u00b7 " + r.got + (r.got === 1 ? " NEW CARD" : " NEW CARDS") + " \u00b7 NO INSTINCT DRAW THIS TURN", until: _cbF() + 150 };
+    }
+    else
+        r = _cbPileDrawSure(_cb, _cbDullFlush(_cb, true) + lv, sure);
+    if (sure && (r.got > 0 || _cb.en.pool.length === 0)) {
+        h.search = false;
+        _cbLogAdd("DECK BOT \u00b7 SEARCH ENERGY \u00b7 " + (r.energy ? "AN ENERGY CARD DRAWN" : "NO ENERGY LEFT IN THE DECK"), "you");
+    }
     _cbPileDraw(_cb, _cb.tc.draw + (_cbStyleWorn("sleight") ? 1 : 0), "tactic");
     _cbPileDraw(_cb, _cb.en.draw, "energy");
 }
@@ -32471,6 +32586,7 @@ function _cbHandDiscard() {
     if (!cardBattleDeckOn())
         return;
     const T = _cb.tc, E = _cb.en;
+    _cbHelpRoundEnd();
     _cbEnAutoRest();
     for (const el of E.hand)
         E.used.push(el);
@@ -38345,6 +38461,8 @@ function cardFanSync(E, html, away) {
     if (!on) {
         if (_cf && _cf.el && _cf.el.remove)
             _cf.el.remove();
+        if (_cf && _cf.bot && _cf.bot.remove)
+            _cf.bot.remove();
         _cf = null;
         return;
     }
@@ -38361,6 +38479,7 @@ function cardFanSync(E, html, away) {
     }
     if (_cf.el.classList)
         _cf.el.classList.toggle("away", !!away);
+    _cfBot(E);
     if (_cf.orb)
         return;
     const sq = (typeof _cb !== "undefined" && _cb.squad) || [], live = sq.map(f => f ? (typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.round(f.health || 0)) + ":" + (typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).join("") : "") + "/" + (typeof cardBattleEnergyFresh === "function" ? cardBattleEnergyFresh(f).join("") : "") + ":" + (typeof cardBattleCharged === "function" ? cardBattleCharged(f).map(t => t.tag).join("+") : "") : "").join(",");
@@ -38373,6 +38492,83 @@ function cardFanSync(E, html, away) {
     }
     _cfCostLight();
 }
+const CF_BOT_SVG = '<svg viewBox="0 0 64 44" width="64" height="44" aria-hidden="true"><g class="cbb-rot"><rect x="3" y="4" width="20" height="3" rx="1.5" fill="#7ff5e0"/><rect x="41" y="4" width="20" height="3" rx="1.5" fill="#7ff5e0"/></g>'
+    + '<path d="M13 7v6M51 7v6" stroke="#5d6b85" stroke-width="2.4"/><path d="M13 13h10M51 13H41" stroke="#5d6b85" stroke-width="2.4" stroke-linecap="round"/>'
+    + '<rect x="20" y="10" width="24" height="22" rx="6" fill="#1b2436" stroke="#19e6c1" stroke-width="2"/><rect x="24" y="15" width="16" height="9" rx="3" fill="#06221f"/>'
+    + '<rect class="cbb-eye" x="27" y="18" width="4" height="3" rx="1" fill="#19e6c1"/><rect class="cbb-eye" x="33" y="18" width="4" height="3" rx="1" fill="#19e6c1"/>'
+    + '<path d="M32 10V5" stroke="#5d6b85" stroke-width="2"/><circle cx="32" cy="4" r="2" fill="#ffe733"/><path d="M26 32l-2 5M38 32l2 5" stroke="#5d6b85" stroke-width="2" stroke-linecap="round"/>'
+    + '<ellipse class="cbb-glow" cx="32" cy="41" rx="9" ry="2" fill="#19e6c1" opacity="0.35"/></svg>';
+function cardFanBot() { const B = _cf && _cf.bot; return B && B.isConnected && !B.hidden ? B : null; }
+function _cfBot(E) {
+    const S = typeof cardBattleHelper === "function" ? cardBattleHelper() : null;
+    if (!_cf.bot || !_cf.bot.isConnected) {
+        const b = document.createElement("div");
+        b.id = "cbBot";
+        b.innerHTML = '<div class="cbb-drone">' + CF_BOT_SVG + '<i class="cbb-say" role="status"></i></div><i class="cbb-nm">DECK BOT</i><div class="cbb-panel"></div>';
+        b.addEventListener("click", _cfBotTap);
+        E.scr.appendChild(b);
+        _cf.bot = b;
+        _cf.botKey = "";
+        _cfBotPlace();
+    }
+    const b = _cf.bot, show = !!(S && S.on);
+    if (b.hidden !== !show)
+        b.hidden = !show;
+    if (!show)
+        return;
+    const key = [S.deck, S.used, S.search ? 1 : 0, S.refresh ? 1 : 0, S.plan ? 1 : 0, S.refreshOk ? 1 : 0, S.level, S.hand].join(":");
+    if (key === _cf.botKey)
+        return;
+    _cf.botKey = key;
+    const tog = (k, lab, on, ok, st, tip) => '<button type="button" class="cbb-t' + (on ? " on" : "") + (ok ? "" : " na") + '" data-bot="' + k + '" aria-pressed="' + (on ? "true" : "false") + '"' + (ok ? "" : ' aria-disabled="true"') + ' title="' + tip + '"><b>' + lab + '</b><i class="cbb-st">' + st + '</i></button>';
+    const rOk = S.plan && (S.refresh || S.refreshOk), rSt = S.refresh ? "ON" : !S.refreshOk && S.hand ? "NEEDS<br>LV " + S.hand : S.plan ? "OFF" : "\u2014";
+    b.querySelector(".cbb-panel").innerHTML = '<i class="cbb-row"><i class="cbb-n">DECK <b>' + S.deck + '</b> \u00b7 USED <b>' + S.used + '</b></i></i>'
+        + '<span class="cbb-ts">' + tog("search", "SEARCH<br>ENERGY", S.search, S.plan, S.search ? "ON" : S.plan ? "OFF" : "\u2014", "SEARCH ENERGY: your next draw holds an energy card")
+        + tog("refresh", "REFRESH<br>HAND", S.refresh, rOk, rSt, S.refresh ? "REFRESH HAND: a fresh hand of " + S.hand + " at your next turn, instead of the draw" : "REFRESH HAND: needs your Instinct level at least your hand's size (" + S.level + " / " + S.hand + ")") + '</span>';
+    b.setAttribute("aria-label", "Deck bot: " + S.deck + " cards in the deck, " + S.used + " used");
+}
+function _cfBotPlace() {
+    const B = _cf && _cf.bot;
+    if (!B || !B.style || typeof innerWidth !== "number")
+        return;
+    const W = innerWidth, H = innerHeight, bw = 176, bh = 66, right = W - 12, left = right - bw;
+    let bottom = H - 160;
+    for (const b of _cf.boxes || [])
+        if (b[2] > left - 4 && b[0] < right && b[1] < bottom + 4)
+            bottom = Math.min(bottom, b[1] - 6);
+    const v = Math.round(Math.max(bh + 40, bottom));
+    if (B._at !== v) {
+        B._at = v;
+        B.style.bottom = (H - v) + "px";
+    }
+}
+function _cfBotSay(text) {
+    const B = _cf && _cf.bot, q = B && B.querySelector(".cbb-say");
+    if (!q)
+        return;
+    q.textContent = text;
+    q.classList.remove("show");
+    void q.offsetWidth;
+    q.classList.add("show");
+}
+function _cfBotTap(ev) {
+    const t = ev.target && ev.target.closest ? ev.target.closest("[data-bot]") : null;
+    if (!t || typeof cardBattleHelperToggle !== "function")
+        return;
+    const r = cardBattleHelperToggle(t.getAttribute("data-bot"));
+    if (_cf)
+        _cf.botKey = "";
+    if (r && !r.ok && r.why)
+        _cfBotSay(r.why);
+    if (r && r.discard && _cf && _cf.el && _cf.el.classList) {
+        const F = _cf.el;
+        F.classList.remove("cf-dullpulse");
+        void F.offsetWidth;
+        F.classList.add("cf-dullpulse");
+        clearTimeout(_cf.pulseT);
+        _cf.pulseT = setTimeout(() => F.classList.remove("cf-dullpulse"), 1400);
+    }
+}
 function _cfRobInfo() {
     const R = typeof _cb !== "undefined" && _cb && _cb.rob ? _cb.rob : null;
     if (!R || !R.en || !R.tc)
@@ -38383,10 +38579,10 @@ function _cfRobInfo() {
             for (const el of L)
                 on.push(el);
     const forms = typeof _cbFoeOk === "function" ? (_cb.foes || []).filter(a => _cbFoeOk(a) && !a.showcaseDummy).length : 0;
-    const D = R.dullAt, dull = D && typeof _cbF === "function" && _cbF() - D.at >= 0 && _cbF() - D.at < CARD_FAN.robDull ? D.name : null;
-    return { name: String(R.name || (r && r.def && r.def.name) || "ROBOT"), style: String(R.style || ""), col: (r && r.col) || "#ff7a3a", hand: R.en.hand.length + R.tc.hand.length, deck: R.en.pool.length + R.tc.pool.length, on, forms, draw: Math.max(1, (R.inst && R.inst.level) || 1), dull };
+    const D = R.dullAt, fresh = D && typeof _cbF === "function" && _cbF() - D.at >= 0 && _cbF() - D.at < CARD_FAN.robDull, dull = fresh && !D.refresh ? D.name : null, refresh = !!(fresh && D.refresh);
+    return { name: String(R.name || (r && r.def && r.def.name) || "ROBOT"), style: String(R.style || ""), col: (r && r.col) || "#ff7a3a", hand: R.en.hand.length + R.tc.hand.length, deck: R.en.pool.length + R.tc.pool.length, on, forms, draw: Math.max(1, (R.inst && R.inst.level) || 1), dull, refresh };
 }
-function _cfRobKey() { const I = _cfRobInfo(); return I ? [I.name, I.hand, I.deck, I.on.join(""), I.forms, I.draw, I.dull || "", typeof _dlgRobotPic === "function" && _dlgRobotPic(I.col) ? "pic" : ""].join(":") : ""; }
+function _cfRobKey() { const I = _cfRobInfo(); return I ? [I.name, I.hand, I.deck, I.on.join(""), I.forms, I.draw, I.dull || "", I.refresh ? "r" : "", typeof _dlgRobotPic === "function" && _dlgRobotPic(I.col) ? "pic" : ""].join(":") : ""; }
 function cardFanRobot() { return _cfRobInfo(); }
 function _cfRobPlate() {
     const I = _cfRobInfo();
@@ -38399,6 +38595,8 @@ function _cfRobPlate() {
         + '<i class="cf-rh">HAND ' + I.hand + " \u00b7 DECK " + I.deck + " \u00b7 DRAWS " + I.draw + '</i></span>';
     if (I.dull)
         h += '<i class="cf-rdull">\u2715 DISCARDS ' + _cfEsc(I.dull) + '</i>';
+    if (I.refresh)
+        h += '<i class="cf-rdull cf-rref">\u21bb REFRESHES ITS HAND</i>';
     if (I.on.length) {
         h += '<i class="cf-ren">';
         for (const el of I.on.slice(0, 8))
@@ -38406,7 +38604,7 @@ function _cfRobPlate() {
         h += '</i>';
     }
     d.innerHTML = h;
-    d.setAttribute("aria-label", I.name + ", " + I.hand + " cards in hand, " + I.deck + " in deck, draws " + I.draw + " a round, " + I.on.length + " energy on its forms" + (I.dull ? ", discards " + I.dull : ""));
+    d.setAttribute("aria-label", I.name + ", " + I.hand + " cards in hand, " + I.deck + " in deck, draws " + I.draw + " a round, " + I.on.length + " energy on its forms" + (I.dull ? ", discards " + I.dull : "") + (I.refresh ? ", refreshes its hand" : ""));
     const pic = d.querySelector(".cf-pic"), src = typeof _dlgRobotPic === "function" ? _dlgRobotPic(I.col) : null;
     if (pic && src) {
         const cv = document.createElement("canvas");
@@ -38605,7 +38803,7 @@ function _cfLayout() {
     const sc = Math.max(F.min, Math.min(F.max, H * F.scale / F.h)), cw = F.w * sc, x0 = F.left, x1 = W - F.right, avail = Math.max(cw, x1 - x0);
     const pos = cs.map((c, i) => i), last = n - 1;
     const span = last > 0 ? Math.min(F.span, (avail - cw) / last) : 0, k = span / F.span, cx = (x0 + x1) / 2;
-    const D = cardFanLow();
+    const D = cardFanLow(), boxes = [];
     cs.forEach((c, i) => {
         const low = !!D && !_cfKeep(c, D), t = pos[i] - last / 2, up = !low && !!_cf.up && c._cfKey === _cf.up, s = up ? sc * F.up : sc;
         const fo = c._cfKey === "flip" ? F.flipOff : null, mx = fo ? Math.min(cx + t * span + fo[0], W - F.right - F.w * s / 2 + 18) : cx + t * span;
@@ -38614,7 +38812,23 @@ function _cfLayout() {
         c.style.zIndex = String(up ? 60 : 10 + i);
         if (c.classList)
             c.classList.toggle("cf-up", up);
+        if (!D && !up) {
+            const a = rot * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), oy = foot + (fo ? fo[1] : 0), hw = F.w * s / 2, hh = F.h * s;
+            let x0b = Infinity, y0b = Infinity, x1b = -Infinity, y1b = -Infinity;
+            for (const q of [[-hw, 0], [hw, 0], [-hw, -hh], [hw, -hh], [-hw + 20 * s, -hh - 48 * s], [-hw + 144 * s, -hh - 48 * s]]) {
+                const X = mx + q[0] * ca - q[1] * sa, Y = oy + q[0] * sa + q[1] * ca;
+                x0b = Math.min(x0b, X);
+                x1b = Math.max(x1b, X);
+                y0b = Math.min(y0b, Y);
+                y1b = Math.max(y1b, Y);
+            }
+            boxes.push([x0b, y0b, x1b, y1b]);
+        }
     });
+    if (!D) {
+        _cf.boxes = boxes;
+        _cfBotPlace();
+    }
 }
 function _cfDullable(s) { const k = s.dataset.kind; return (k === "energy" || k === "chance" || k === "team") && !s.classList.contains("queued") && typeof cardBattleDullOk === "function" && cardBattleDullOk(); }
 function _cfDullTap(b) { const k = b.getAttribute("data-dk"), id = b.getAttribute("data-did"); if (b.classList.contains("undo")) {
@@ -52502,7 +52716,7 @@ const CIRCUIT_PLAY = {
 function _ccRob() { return typeof _cb !== "undefined" && _cb && _cb.rob ? _cb.rob : null; }
 function circuitCardsOn() { return !!_ccRob() && typeof cardBattleDeckOn === "function" && cardBattleDeckOn(); }
 function circuitCardsState() { const R = _ccRob(); if (!R)
-    return null; return { id: R.id, style: R.style, energy: { pool: R.en.pool.length, hand: R.en.hand.slice(), used: R.en.used.length, on: [...R.en.on].map(([a, L]) => [a, L.slice()]) }, tactic: { pool: R.tc.pool.length, hand: R.tc.hand.slice(), dull: R.tc.dull.slice(), used: R.tc.used.length }, inst: { ticks: R.inst.ticks, level: R.inst.level }, played: R.played.slice() }; }
+    return null; return { id: R.id, style: R.style, energy: { pool: R.en.pool.length, hand: R.en.hand.slice(), used: R.en.used.length, on: [...R.en.on].map(([a, L]) => [a, L.slice()]) }, tactic: { pool: R.tc.pool.length, hand: R.tc.hand.slice(), dull: R.tc.dull.slice(), used: R.tc.used.length }, inst: { ticks: R.inst.ticks, level: R.inst.level }, played: R.played.slice(), refresh: !!R.refresh, refreshN: R.refreshN | 0 }; }
 function circuitDeckOf(id, stage) {
     let D = CIRCUIT_DECKS[id];
     if (!D)
@@ -52815,7 +53029,12 @@ function _ccDraw() {
     for (const a of _cb.foes)
         if (a)
             a._cbTeamShield = false;
-    if (R.opened) {
+    const fresh = R.opened && R.refreshN > 0 ? R.refreshN : 0;
+    R.refresh = false;
+    R.refreshN = 0;
+    if (fresh)
+        _cbHandAllUsed(R);
+    else if (R.opened) {
         const n = _cbDullFlush(R);
         if (n)
             _cbLogAdd(R.name + " · " + n + (n === 1 ? " CARD" : " CARDS") + " DISCARDED AND REPLACED", "foe");
@@ -52829,6 +53048,12 @@ function _ccDraw() {
     if (!R.opened) {
         R.opened = true;
         _cbPileOpen(R);
+        return;
+    }
+    if (fresh) {
+        const got = _cbPileDraw(R, fresh);
+        _cbLogAdd(R.name + " · REFRESHES ITS HAND · " + got + (got === 1 ? " NEW CARD" : " NEW CARDS") + " · NO INSTINCT DRAW", "foe");
+        R.dullAt = { at: _cbF(), name: null, refresh: true };
         return;
     }
     _cbPileDraw(R, Math.max(1, R.inst.level));
@@ -52905,8 +53130,10 @@ function _ccDull() {
     if (!forms.length)
         return 0;
     let pick = null, best = -1;
+    let dear = 0;
     for (const id of R.tc.hand)
         if (!_ccPayable(id, forms)) {
+            dear++;
             const n = _ccPrice(id, forms);
             if (n > best) {
                 best = n;
@@ -52915,6 +53142,16 @@ function _ccDull() {
         }
     if (pick === null)
         return 0;
+    if (R.refresh)
+        return 2;
+    {
+        const n = _cbPileHandN(R), lv = Math.max(1, (R.inst && R.inst.level) || 1);
+        if (dear >= 2 && n > 0 && lv >= n) {
+            R.refresh = true;
+            _cbLogAdd(R.name + " · WILL REFRESH ITS HAND · IT CANNOT PAY FOR ITS CARDS · INSTINCT " + lv + " · HAND " + n, "foe");
+            return 2;
+        }
+    }
     R.tc.hand.splice(R.tc.hand.indexOf(pick), 1);
     R.tc.dull.push(pick);
     _cbLogAdd(R.name + " · DISCARDS " + CARD_CHANCE[pick].name + " · IT CANNOT PAY FOR IT", "foe");
@@ -53535,6 +53772,15 @@ function circuitCardsRoundEnd() {
     if (!R)
         return;
     circuitCardsSlotEnd();
+    if (R.refresh) {
+        const n = _cbPileHandN(R), lv = Math.max(1, (R.inst && R.inst.level) || 1);
+        if (n > 0 && lv >= n)
+            R.refreshN = n;
+        else {
+            R.refresh = false;
+            R.refreshN = 0;
+        }
+    }
     for (const el of R.en.hand.slice()) {
         const B = R.P.surge && R.save && R.save.form, S = R.P.sink ? _ccForms().find(a => _ccSinker(a) && a.element === el && (R.en.on.get(a) || []).length < _ccUltCost(a)) : B && _ccForms().indexOf(B) >= 0 && B.element === el ? B : null;
         const L = S || _ccForms().sort((p, q) => ((R.en.on.get(p) || []).length - (R.en.on.get(q) || []).length))[0];

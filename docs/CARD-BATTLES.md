@@ -319,6 +319,10 @@ Each follower is dealt 3 cards a round from its own deck, MOVE always there; BLO
 - **Robots:** a look only; nothing of the robots' play changes (`FACILITY-CIRCUIT.md` §4).
 - **Checked:** `tests/cardbattle.js` EASY TO READ (the banner for a hit, a walk, a block and an Ultimate; the card's counts and none outside a robot's battle; the challenge line gone in 180 frames, a plain line later; the colours; the pins kept off the box). In a real browser (the Fire Carrier's battle, `?engine=3d&battles=cards&instinct`): the banner read FIRE CARRIER · QUILLSTONE: EMBER SLASH → BRAWLER, then QUILL BURST → BRAWLER and MOVES 3 TILES → BRAWLER; the card showed its picture, 4 IN HAND · 14 IN DECK and its fire energy; the pin stood clear of the box; a projectile hit's −5 big and cyan. **Not tested on an iPad.**
 
+### 2.99 The deck helper by the hand (the owner, 2026-12-20; branch `claude/start-game-project-HSh7Z` over `2026-11-17lx`, not stamped)
+- **A drone by the hand** (`js/cardfan.js` `_cfBot`; game.html `#cbBot`): DECK BOT (the agent's name), over BATTLE LOG, RUN and END TURN, with **DECK n · USED n** and two free toggles while you plan, **SEARCH ENERGY** (your next draw holds an energy card) and **REFRESH HAND** (a fresh hand of as many cards instead of the Instinct draw, only while your Instinct level is at least the hand's size). The rules: `INSTINCT-BATTLES.md` §9.42. Hidden in the Circuit tutorial's scripted rounds.
+- **Robots:** refresh when two or more cards are too dear and their level allows (`FACILITY-CIRCUIT.md` §4 RI).
+
 ## 3. Must-have requirements
 - Choosing a card is the player's only required decision each turn; it must be quick to read on an iPad (big cards, one tap).
 - Every card shows whose it is, what it does, and whether it is ready (and if not, in how many turns).
