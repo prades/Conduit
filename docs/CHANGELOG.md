@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-20
 
+### Build `2026-11-17mk` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17mi`; `mj` is the branch `claude/friendly-thompson-w581x0`'s) · A JELLY PUSHED AROUND
+- **The ask** (the owner, 2026-12-20): "No creature should get instinct from being pushed around"; then, of JELLY: "like spine legs do whenever they perform a block they increase their instinct. Let's maybe make it toward jellies if they get pushed around they increase their instinct automatically"; the knockback on an enemy "OK"; MOLLUSK's swap "Nope because it withdrawals your other follower cancelling it out".
+- **Built** (`js/cardbattle.js` `instinctJellyPushed`, `INSTINCT_JELLY`, from `cardBattlePush`): a JELLY (Rift Mimic, Jelly Ram, Goo Proxy) pushed or pulled by the other side earns its side 1 tick, once a push; yours, and a robot's JELLY form the same. No other creature earns for being moved: MOLLUSK's designed hook removed (never built). Pushing an enemy still earns your side its knockback tick.
+- **Fixed:** a follower's step of its own (a tactic card that steps it) counted as a knockback and gave the other side a tick; it no longer does.
+- **The agent's, provisional:** 1 tick; only the other side's push or pull counts. Canonical: `INSTINCT-BATTLES.md` §9.45.
+- **Checked:** `tests/cardbattle.js` A JELLY PUSHED AROUND (new), `tests/circuit.js`, `tests/techsecond.js`. Not seen on an iPad; not playtested.
+
 ### Build `2026-11-17mi` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17mh`; first stamped `mh`, which main's energy bank took first) · WHOLE INSTINCT TICKS, A BIG HIT A THIRD, NO INSTINCT WORDS IN A ZOOM; GRID LINK'S ENERGY HOME ON RESET
 - **The ask** (the owner, 2026-12-20, the open-questions interview by question boxes): "I don't like have ticks on instinct. I just we just need to full ticks"; a status "1 tick each"; a Spine-legged block "+1 (a block worth 2)"; a level "Keep 3 ticks a level"; a big hit "A third"; the words in a close shot "Hide Instinct words"; the pace "It's fine"; the pair "Both, if near (keep)".
 - **Whole ticks** (`js/cardbattle.js` `INSTINCT.status` 0.5 → 1, `INSTINCT_BLOCK.spine` 0.5 → 1, `_cbInstBlockN`): a harmful status on an enemy 1 tick, a Spine-legged block 2, a level still 3 ticks. **The robots the same**: a status on one of yours 1 tick, and a robot's Spine-legged form's block now 2 (it was 1). The words `+1 INSTINCT`, never `+½`. Canonical: `INSTINCT-BATTLES.md` §9.45.
