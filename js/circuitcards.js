@@ -514,7 +514,7 @@ function _ccModOk(a, t, C, N) {   // a MODIFY card worth putting on a's hit at t
 }
 // GUARD BREAK AIMED (2026-12-20; it waited for a block that goes up only after the robot plans, so it was all but never played): one of yours blocking now, one that blocked last round, a Technician
 // or a TANK (the ones that block most), what the robot has seen; the agent's, provisional
-function _ccBlocks(t) { return !!t && (!!t._cbBlock || (t._cbBlockRound > 0 && t._cbBlockRound >= _cb.round - 1) || t.role === "camper" || t.playStyle === "tank" || t.className === "tank"); }
+function _ccBlocks(t) { const k = (_cb.fights || 0) * 1e4 + _cb.round; return !!t && (!!t._cbBlock || (t._cbBlockAt > 0 && t._cbBlockAt >= k - 1 && t._cbBlockAt <= k) || t.role === "camper" || t.playStyle === "tank" || t.className === "tank"); }   // (_cbBlockAt: this battle's round it blocked in, js/cardbattle.js _cbSpeedStart)
 // THE SETUP, SEEN (a read-out, 2026-12-20): a setter's link to the one it set up, drawn the round it acts (never before: §9.29), as COVER's (js/cardbattle.js cardBattleStateMarks)
 function circuitCardsLinks() { const R = _ccRob(); if (!R || !R.links) return []; return R.links.filter(L => L.round === _cb.round && L.from && L.to && !L.from.dead && !L.to.dead && L.to.health > 0); }
 // TRICKSTER's walk away, at its slot: to the hex it can reach this turn farthest from yours (the nearer its own forms on a tie); null: none farther than where it stands

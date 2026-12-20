@@ -30301,7 +30301,7 @@ function _cbSpeedStart() {
         if (!ok)
             _cbEnRefundOnce(f, o.paid);
         else if (f._cbBlock)
-            f._cbBlockRound = _cb.round;
+            f._cbBlockAt = (_cb.fights || 0) * 1e4 + _cb.round;
         if (!_cb.playing) {
             _cb.playLoop = false;
             return true;
@@ -53360,7 +53360,7 @@ function _ccModOk(a, t, C, N) {
         return false;
     return true;
 }
-function _ccBlocks(t) { return !!t && (!!t._cbBlock || (t._cbBlockRound > 0 && t._cbBlockRound >= _cb.round - 1) || t.role === "camper" || t.playStyle === "tank" || t.className === "tank"); }
+function _ccBlocks(t) { const k = (_cb.fights || 0) * 1e4 + _cb.round; return !!t && (!!t._cbBlock || (t._cbBlockAt > 0 && t._cbBlockAt >= k - 1 && t._cbBlockAt <= k) || t.role === "camper" || t.playStyle === "tank" || t.className === "tank"); }
 function circuitCardsLinks() { const R = _ccRob(); if (!R || !R.links)
     return []; return R.links.filter(L => L.round === _cb.round && L.from && L.to && !L.from.dead && !L.to.dead && L.to.health > 0); }
 function _ccAway(a) {
