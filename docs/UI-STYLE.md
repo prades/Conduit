@@ -108,7 +108,15 @@ The owner, 2026-12-20: "I want to polish the ui during and off battles. Let's do
 
 **THE CLASS** (the tabs at the top, by the title EVOLVE · CHOOSE ITS CLASS AND FORM): BRAWLER, MAGE, TECHNICIAN, each with its class icon, its own class marked NOW. A tab puts that class's forms on the wheel and keeps the same element under the pointer. ACCEPT evolves it into the form chosen and its class becomes that form's for good (`js/energy.js` `energyEvolve(f, el, role)`; `energyEvolveWhyNot` takes the class too).
 
-**The panel** (on the right): on the empty place the follower as it is (name, class, level, READY TO EVOLVE), how the room works, YOUR ENERGY CARDS, its attacks now. On a form: its gem, name, element, family and everyday type; seven bars (each against the best of the wheel's forms at the follower's level); its battle cards as the card battles word them (`_cbAllCards`), BLOCK and MOVE left out; what it is weak to, resists and is immune to.
+**The panel** (on the right, as tall as what is in it): on the empty place the follower as it is (name, class, level, READY TO EVOLVE), how the room works, YOUR ENERGY CARDS. On a form: its gem, name, element, family and everyday type; seven bars (each against the best of the wheel's forms at the follower's level); its Ultimate as a card (what it costs in energy, who it hits, what it does).
+
+**Its attacks round the pedestal** (the owner, 2026-12-20, draft A marked up, the BASIC ATTACK tile arrowed to the left of the pedestal, the Secondary's to its right, WEAK and RESISTS to under it: "Move these attack display tiles to these new locations drop the border and make it kind of wrap around the [creature] and have icons for piercing and crushing or whatever it might be and explain the attacks the secondary mostly"; `js/evolveroom.js` `_erWrap`, the room's `ped()`):
+- **No box:** the words stand on the room's floor with a dark glow behind the letters, no border or panel.
+- **The basic attack** on the pedestal's left, its lines to the right; **the Secondary** on its right, its lines to the left. Each line is pushed out round an ellipse about the pedestal and the follower on it (CSS `shape-outside`), so the words follow its curve, their middle level with its middle.
+- **Each attack:** BASIC ATTACK or SECONDARY over its name; the kind of hit it is (SLASHING, PIERCING, CRUSHING, PROJECTILE, EARTHQUAKE, ELEMENTAL) with that kind's icon (the game's card icons, `type:*`); who it hits, with its shape's icon, said as a sentence (*Hits 1 enemy and every enemy beside it.*, from the card's own shape words); what it does in the card battles' own words, coloured as on the cards. **The Secondary most** (the owner's "the secondary mostly"): its words in full (a card's face shortens them to three lines), with its own move (*It ends past them.* and the like), and under them what it costs and how long it sits out (*1 ENERGY · RECHARGE 2 TURNS*, as a battle reads them).
+- **WEAK and RESISTS** (and IMMUNE) under the pedestal, each kind with its icon, the row bowed up to the pedestal's sides.
+- **The Ultimate stays in the panel** (it was not marked).
+- On the empty place: the follower's own attacks round it the same way.
 
 **ACCEPT** (gold, under the panel): lit only for a form it can take now (level 8 and that element's energy card, or in the Circuit's tutorial the Crystal's gift): ACCEPT · EVOLVE, and under it what it costs (BECOMES A MAGE when the class changes · GIVES UP 1 ICE ENERGY CARD · CAN'T BE UNDONE; in the tutorial, THE CRYSTAL'S ICE CARD). A locked form shows a lock and the reason (NO TOXIC ENERGY CARD). On the empty place: TURN THE WHEEL TO CHOOSE. Once it evolves, the room shuts back to the roster, which shows the new form.
 
@@ -116,7 +124,7 @@ The owner, 2026-12-20: "I want to polish the ui during and off battles. Let's do
 
 **Layout:** at a tablet's landscape the panel is a third of the width on the right, the room on the left; in portrait (`max-aspect-ratio: 20/21`) the panel is the bottom third and the camera pulls back. Checked in pictures at 1180 × 820, 1024 × 768 and 820 × 1180; not on an iPad.
 
-**The agent's, provisional:** the room's colours, floor, light and camera; the wheel's size and its plates; the order of the elements (fire, electric, ice, flux, core, toxic, BLOSSOM, water, ground, then any other); the tabs' look and the NOW mark; the panel's rows and words; the swipe's distance and the settling; ACCEPT's words and gold; the sideways turn's amount.
+**The agent's, provisional:** the words round the pedestal (their size, the gap round the follower, the sentences for who an attack hits, SECONDARY, the bow of WEAK and RESISTS); the room's colours, floor, light and camera; the wheel's size and its plates; the order of the elements (fire, electric, ice, flux, core, toxic, BLOSSOM, water, ground, then any other); the tabs' look and the NOW mark; the panel's rows and words; the swipe's distance and the settling; ACCEPT's words and gold; the sideways turn's amount.
 
 ## Component sizes (1920×1080 reference; scale with the canvas)
 

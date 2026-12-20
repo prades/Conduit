@@ -73398,7 +73398,7 @@ if (VIEW3D.on && typeof canvas !== "undefined" && canvas && canvas.addEventListe
 }
 ;
 /* js/evolveroom.js */
-const EVOROOM = { on: false, f: null, room: null, root: null, cv: null, E: null, role: null, places: [], prev: null, top: null, at: 0, aim: 0, drag: null, raf: 0, last: 0, sel: -1, sig: "", err: null, frames: 0, manual: false, tagSig: [] };
+const EVOROOM = { on: false, f: null, room: null, root: null, cv: null, E: null, role: null, places: [], prev: null, top: null, at: 0, aim: 0, drag: null, raf: 0, last: 0, sel: -1, sig: "", err: null, frames: 0, manual: false, tagSig: [], wrapSig: "" };
 const EVOROOM_ORDER = ["fire", "electric", "ice", "flux", "core", "toxic", "blossom", "water", "ground"];
 const EVOROOM_DRAG = 150;
 const EVOROOM_EASE = 9;
@@ -73449,7 +73449,7 @@ function evolveRoomOpen(f) {
         _erRemove();
         return false;
     }
-    Object.assign(EVOROOM, { on: true, f, room, role: null, at: 0, aim: 0, sel: -1, sig: "", frames: 0, last: 0, drag: null, err: null, tagSig: [] });
+    Object.assign(EVOROOM, { on: true, f, room, role: null, at: 0, aim: 0, sel: -1, sig: "", frames: 0, last: 0, drag: null, err: null, tagSig: [], wrapSig: "" });
     document.body.classList.add("evoRoom");
     window.addEventListener("keydown", _erKey, true);
     _erSetRole(role);
@@ -73612,6 +73612,7 @@ function evolveRoomStep(now) {
         _erPane();
         _erDots();
     }
+    _erWrap();
 }
 function _erFail(e) {
     const f = EVOROOM.f;
@@ -73666,6 +73667,12 @@ function _erBuild() {
     root.appendChild(cv);
     E.tags = _erEl("div", "er-tags");
     root.appendChild(E.tags);
+    E.atkL = _erEl("div", "er-atk l");
+    E.atkR = _erEl("div", "er-atk r");
+    E.wk = _erEl("div", "er-wkr");
+    root.appendChild(E.atkL);
+    root.appendChild(E.atkR);
+    root.appendChild(E.wk);
     E.back = _erEl("button", "er-back", "<span>\u2039 BACK</span>");
     E.back.type = "button";
     E.back.setAttribute("aria-label", "BACK: NOTHING GIVEN UP");
@@ -73679,6 +73686,8 @@ function _erBuild() {
     E.cls.setAttribute("aria-label", "CLASS");
     E.top.appendChild(E.cls);
     E.pane = _erEl("div", "er-pane");
+    E.paneIn = _erEl("div", "er-pane-in");
+    E.pane.appendChild(E.paneIn);
     root.appendChild(E.pane);
     E.acc = _erEl("button", "er-acc");
     E.acc.type = "button";
@@ -73809,7 +73818,7 @@ function _erRows(g) {
         rows.push(["INTELLIGENCE", intelligenceOf(g), intelligencePct(g) + "%"]);
     return rows;
 }
-function _erCards(g) {
+function _erAtks(g) {
     let cs = [];
     try {
         cs = typeof _cbAllCards === "function" ? _cbAllCards(g) : [];
@@ -73817,10 +73826,155 @@ function _erCards(g) {
     catch (e) {
         cs = [];
     }
-    const plain = t => typeof cardFacePlain === "function" ? cardFacePlain(t) : String(t || "");
-    return cs.filter(c => c && c.kind !== "block" && c.tag !== "MOVE" && c.kind !== "walk").map(c => ({ name: String(c.name || c.tag || "").toUpperCase(), tag: c.kind === "ult" ? "ULTIMATE" : c.dtype && typeof DMG_LABEL !== "undefined" && DMG_LABEL[c.dtype] ? DMG_LABEL[c.dtype] : c.tag || "", ult: c.kind === "ult", fx: plain(c.fx) }));
+    const out = { basic: null, second: null, ult: null };
+    for (const c of cs) {
+        const k = !c ? null : c.kind === "basic" ? "basic" : c.kind === "move" ? "second" : c.kind === "ult" ? "ult" : null;
+        if (k && !out[k])
+            out[k] = _erAtk(g, c);
+    }
+    return out;
 }
-function _erCardsHTML(list) { return list.map(c => '<div class="er-card' + (c.ult ? " ult" : "") + '"><b>' + _erTx(c.name) + '</b><em>' + _erTx(c.tag) + '</em><p>' + _erTx(c.fx) + '</p></div>').join(""); }
+function _erEnergyGame() { return typeof CARD_BATTLE !== "undefined" && CARD_BATTLE.energy === true; }
+function _erCost(g, kind, id) {
+    if (!_erEnergyGame() || !g)
+        return 0;
+    const c = g.evolved && typeof ENERGY_COSTS !== "undefined" ? ENERGY_COSTS[g.evolved] : null;
+    if (kind === "basic")
+        return g.role === "sniper" && typeof MAGE_BASIC_COST !== "undefined" ? MAGE_BASIC_COST : 0;
+    if (kind === "move")
+        return c ? (typeof techSecondCost === "function" && techSecondCost(id) !== undefined ? techSecondCost(id) : c[0]) : 0;
+    return kind === "ult" && c ? c[1] : 0;
+}
+function _erAtk(g, c) {
+    const kind = c.kind, id = c.id;
+    let F = null;
+    try {
+        F = typeof cardShapeFace === "function" ? cardShapeFace(g, kind, id) : null;
+    }
+    catch (e) {
+        F = null;
+    }
+    let fx = F ? String(F.fx || "") : String(c.fx || "");
+    if (kind === "move" && typeof _csSpreadSays === "function" && typeof CARD_BATTLE !== "undefined" && CARD_BATTLE.spread && typeof cardBattleSpreadOn === "function" && cardBattleSpreadOn(g, id)) {
+        const full = _csSpreadSays(g, id);
+        for (const t of [_csSpreadSays(g, id, true), _csSpreadSays(g, id, 2), full])
+            if (t && fx.slice(-t.length) === t) {
+                fx = fx.slice(0, fx.length - t.length) + full;
+                break;
+            }
+    }
+    const type = kind !== "ult" && c.dtype ? c.dtype : null, cost = _erCost(g, kind, id), tn = n => n + (n === 1 ? " TURN" : " TURNS");
+    const foot = [cost ? cost + " ENERGY" : "", kind === "move" && c.recharge > 0 ? "RECHARGE " + tn(c.recharge) : "", kind === "move" && !_erEnergyGame() && c.chargeT > 0 ? "CHARGE " + tn(c.chargeT) : ""].filter(Boolean);
+    return { kind, name: String(c.name || c.tag || "").toUpperCase(), type, typeL: type && typeof DMG_LABEL !== "undefined" && DMG_LABEL[type] ? DMG_LABEL[type] : type ? String(type).toUpperCase() : "", target: F && F.target ? String(F.target) : "", shape: F ? F.shape : null, fx, foot };
+}
+const _ER_KIND = { basic: "BASIC ATTACK", move: "SECONDARY", ult: "ULTIMATE" };
+const _ER_TARGET = [
+    [/^1 enemy in reach$/, () => "Hits 1 enemy in reach."], [/^1 enemy \+ all by it$/, () => "Hits 1 enemy and every enemy beside it."], [/^1 enemy \+ (\d+) by it$/, m => "Hits 1 enemy and up to " + m[1] + " beside it."],
+    [/^1 enemy \+ 1 behind$/, () => "Hits 1 enemy and the one behind it."], [/^Chain, (\d+) hexes a hop$/, m => "Jumps from enemy to enemy, up to " + m[1] + " hexes a hop."],
+    [/^Line of (\d+) hexes$/, m => "Hits every enemy in a line " + m[1] + " hexes long."], [/^Zigzag of (\d+) hexes$/, m => "Hits every enemy on a zigzag " + m[1] + " hexes long."],
+    [/^(\d+) shots in a fan$/, m => "Fires " + m[1] + " shots in a fan."], [/^A hex and 6 round it$/, () => "Hits a hex you choose and the 6 around it."],
+    [/^(\d+) hexes round a hex$/, m => "Hits " + m[1] + " hexes round a hex you choose."], [/^A hex in reach$/, () => "On a hex you choose, in reach."],
+    [/^The (\d+) hexes round it$/, m => "Hits the " + m[1] + " hexes round itself."], [/^Within (\d+) hexes of it$/, m => "Hits everything within " + m[1] + " hexes of itself."]
+];
+function _erTargetSays(t) { t = String(t || ""); for (const [re, f] of _ER_TARGET) {
+    const m = t.match(re);
+    if (m)
+        return f(m);
+} return t; }
+function _erFx(t) { return typeof cardFaceFx === "function" ? cardFaceFx(t) : _erTx(typeof cardFacePlain === "function" ? cardFacePlain(t) : t); }
+function _erTypeIcon(t) { return t && typeof cardIconSvg === "function" ? cardIconSvg("type:" + t) : ""; }
+function _erShapeIcon(sh) { return sh && typeof CARD_FACE_SHAPES !== "undefined" && CARD_FACE_SHAPES[sh] ? CARD_FACE_SHAPES[sh]("currentColor") : ""; }
+function _erAtkHTML(a) {
+    if (!a)
+        return "";
+    const k = _ER_KIND[a.kind] || "";
+    return '<i class="er-fl"></i><div class="er-ak' + (a.kind === "move" ? " sec" : "") + '">' + (k && k !== a.name ? '<small>' + k + '</small>' : '') + '<b>' + _erTx(a.name) + '</b>'
+        + (a.typeL ? '<span class="er-ty">' + _erTypeIcon(a.type) + '<em>' + _erTx(a.typeL) + '</em></span>' : '')
+        + (a.target ? '<p class="er-tg">' + _erShapeIcon(a.shape) + _erTx(_erTargetSays(a.target)) + '</p>' : '')
+        + (a.fx ? '<p class="er-fx">' + _erFx(a.fx) + '</p>' : '')
+        + (a.foot.length ? '<p class="er-ft">' + a.foot.map(_erTx).join(" \u00b7 ") + '</p>' : '') + '</div>';
+}
+function _erUltHTML(a) {
+    if (!a)
+        return "";
+    return '<div class="er-k">ULTIMATE</div><div class="er-card ult"><b>' + _erTx(a.name) + '</b><em>' + (a.foot.length ? _erTx(a.foot.join(" \u00b7 ")) : "ULTIMATE") + '</em>'
+        + (a.target ? '<p class="er-tg">' + _erShapeIcon(a.shape) + _erTx(a.target) + '</p>' : '') + '<p>' + _erFx(a.fx) + '</p></div>';
+}
+function _erWkHTML(row) {
+    if (!row)
+        return "";
+    const L = t => typeof DMG_LABEL !== "undefined" && DMG_LABEL[t] ? DMG_LABEL[t] : String(t).toUpperCase();
+    const part = (k, cls, a) => a && a.length ? '<div class="er-wg ' + cls + '"><em>' + k + '</em>' + a.map(t => '<span class="er-wc">' + _erTypeIcon(t) + _erTx(L(t)) + '</span>').join("") + '</div>' : "";
+    return part("WEAK", "w", row.weak) + part("RESISTS", "r", row.resist) + part("IMMUNE", "r", row.immune);
+}
+function _erWrap(force) {
+    const R = EVOROOM, E = R.E;
+    if (!E || !R.room || typeof R.room.ped !== "function")
+        return;
+    let P;
+    try {
+        P = R.room.ped();
+    }
+    catch (e) {
+        return;
+    }
+    if (!P || !(P.rx > 0) || !(P.ry > 0))
+        return;
+    const font = typeof document !== "undefined" && document.fonts ? document.fonts.status : "", sig = [P.x, P.y, P.rx, P.ry, P.bot, P.w, P.h].map(v => Math.round(v)).join(",") + "|" + R.sig + "|" + font;
+    if (!force && R.wrapSig === sig)
+        return;
+    R.wrapSig = sig;
+    const y0 = P.y - P.ry - 30, y1 = P.y + P.ry + 30, by = r => r.left > P.x && r.bottom > y0 && r.top < y1, pr = E.pane.getBoundingClientRect(), ar = E.acc.getBoundingClientRect();
+    const lim = by(pr) || by(ar) ? Math.min(by(pr) ? pr.left : Infinity, by(ar) ? ar.left : Infinity) - 22 : pr.left > P.x ? Math.min(P.w - 16, pr.left + 40) : P.w - 16;
+    const ex = Math.max(P.rx * 1.05 + 8, Math.min(P.rx * 1.1 + 18, lim - P.x - 200)), ey = P.ry + 12;
+    _erWrapOne(E.atkL, "l", 16, P.x, P, ex, ey);
+    _erWrapOne(E.atkR, "r", P.x, lim, P, ex, ey);
+    _erBow(E.wk, P);
+}
+const ER_WRAP_MAX = 300;
+function _erWrapOne(el, side, x0, x1, P, ex, ey) {
+    const fl = el.querySelector(".er-fl"), tx = el.querySelector(".er-ak");
+    if (!fl || !tx || x1 - x0 < ex + 90) {
+        el.style.visibility = "hidden";
+        return;
+    }
+    el.style.visibility = "";
+    const w = Math.min(x1 - x0, ex + ER_WRAP_MAX);
+    el.style.width = Math.round(w) + "px";
+    el.style.left = Math.round(side === "l" ? x1 - w : x0) + "px";
+    fl.style.width = Math.round(ex) + "px";
+    let h = 0;
+    fl.style.height = "0px";
+    fl.style.shapeOutside = "none";
+    h = tx.offsetHeight;
+    for (let i = 0; i < 4; i++) {
+        fl.style.height = Math.ceil(h + 80) + "px";
+        const sh = "ellipse(" + Math.round(ex) + "px " + Math.round(ey) + "px at " + (side === "l" ? "100%" : "0") + " " + Math.round(h / 2) + "px)";
+        fl.style.shapeOutside = sh;
+        fl.style.webkitShapeOutside = sh;
+        const h2 = tx.offsetHeight;
+        if (Math.abs(h2 - h) < 1) {
+            h = h2;
+            break;
+        }
+        h = h2;
+    }
+    el.style.top = Math.round(P.y - h / 2) + "px";
+}
+function _erBow(el, P) {
+    if (!el.firstChild)
+        return;
+    el.style.left = Math.round(P.x) + "px";
+    el.style.top = Math.round(P.bot + 4) + "px";
+    el.style.width = Math.round(Math.max(240, P.rx * 2.3)) + "px";
+    const chips = el.querySelectorAll(".er-wg em, .er-wc");
+    for (const c of chips)
+        c.style.transform = "";
+    for (const c of chips) {
+        const r = c.getBoundingClientRect(), d = Math.max(-1.3, Math.min(1.3, (r.left + r.width / 2 - P.x) / Math.max(1, P.rx)));
+        c.style.transform = "translateY(" + (-9 * d * d).toFixed(1) + "px) rotate(" + (-5 * d).toFixed(1) + "deg)";
+    }
+}
 function _erPane() {
     const R = EVOROOM, E = R.E, f = R.f;
     if (!E || !f)
@@ -73834,10 +73988,14 @@ function _erPane() {
     E.acc.style.setProperty("--c", p.col);
     if (!p.d) {
         const held = typeof energyHeldElements === "function" ? energyHeldElements() : [], name = String(f.name || (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "YOUR FOLLOWER")).toUpperCase();
-        E.pane.innerHTML = '<div class="er-hd"><i class="er-gem"></i><b>' + _erTx(name) + '</b><small>' + _erTx(lab(_erRoleOf(f))) + ' \u00b7 LV ' + (f.level || 1) + ' \u00b7 ' + (energyEvolveWhyNot(f, null) ? "NOT READY" : "READY TO EVOLVE") + '</small></div>'
-            + '<p class="er-say">Turn the wheel: your follower becomes each form as it comes round, its stats and attacks here. A lit form can be taken: it gives up one energy card of its element, for good. A dim one needs that card. The tabs at the top put another class\'s forms on the wheel: it becomes that class if it evolves as one.</p>'
+        const A = _erAtks(f);
+        E.atkL.innerHTML = _erAtkHTML(A.basic);
+        E.atkR.innerHTML = _erAtkHTML(A.second);
+        E.wk.innerHTML = "";
+        E.paneIn.innerHTML = '<div class="er-hd"><i class="er-gem"></i><b>' + _erTx(name) + '</b><small>' + _erTx(lab(_erRoleOf(f))) + ' \u00b7 LV ' + (f.level || 1) + ' \u00b7 ' + (energyEvolveWhyNot(f, null) ? "NOT READY" : "READY TO EVOLVE") + '</small></div>'
+            + '<p class="er-say">Turn the wheel: your follower becomes each form as it comes round, its stats here and its attacks round it. A lit form can be taken: it gives up one energy card of its element, for good. A dim one needs that card. The tabs at the top put another class\'s forms on the wheel: it becomes that class if it evolves as one.</p>'
             + '<div class="er-k">YOUR ENERGY CARDS</div><div class="er-chips">' + (held.length ? held.map(el => '<span style="--c:' + energyColor(el) + '">' + _erTx(energyLabel(el)) + ' \u00d7' + energyCount(el) + '</span>').join("") : '<span class="none">NONE \u00b7 THEY COME IN PACKS</span>') + '</div>'
-            + '<div class="er-k">ITS ATTACKS NOW</div>' + _erCardsHTML(_erCards(f));
+            + _erUltHTML(A.ult);
         E.acc.className = "er-acc dim";
         E.acc.disabled = true;
         E.acc.innerHTML = "<b>TURN THE WHEEL TO CHOOSE</b>";
@@ -73847,11 +74005,14 @@ function _erPane() {
     const g = R.prev.get(p.id) || _erPreview(f, p.d, R.role), L = t => t && typeof DMG_LABEL !== "undefined" && DMG_LABEL[t] ? DMG_LABEL[t] : t ? String(t).toUpperCase() : "";
     const fam = typeof dmgSubclass === "function" ? dmgSubclass(g) : null, famL = fam ? ((typeof EQUIP_SUBCLASSES !== "undefined" && (EQUIP_SUBCLASSES.find(x => x.id === fam) || {}).label) || String(fam)).toUpperCase() : null;
     const sub = [energyLabel(p.el), famL, L(typeof dmgFormType === "function" ? dmgFormType(g, "main") : null)].filter(Boolean).join(" \u00b7 ");
-    const row = typeof dmgRow === "function" && fam ? dmgRow(g) : null, list = a => (a || []).map(L).join(", ");
-    E.pane.innerHTML = '<div class="er-hd"><i class="er-gem"></i><b>' + _erTx(String(p.d.name).toUpperCase()) + '</b><small>' + _erTx(sub) + '</small></div>'
+    const row = typeof dmgRow === "function" && fam ? dmgRow(g) : null;
+    const A = _erAtks(g);
+    E.atkL.innerHTML = _erAtkHTML(A.basic);
+    E.atkR.innerHTML = _erAtkHTML(A.second);
+    E.wk.innerHTML = _erWkHTML(row);
+    E.paneIn.innerHTML = '<div class="er-hd"><i class="er-gem"></i><b>' + _erTx(String(p.d.name).toUpperCase()) + '</b><small>' + _erTx(sub) + '</small></div>'
         + '<div class="er-stats">' + _erRows(g).map(r => '<div class="er-st"><span>' + r[0] + '</span><i><b style="width:' + Math.round(Math.max(0.03, Math.min(1, r[1])) * 100) + '%"></b></i><em>' + _erTx(r[2]) + '</em></div>').join("") + '</div>'
-        + '<div class="er-k">ATTACKS</div>' + _erCardsHTML(_erCards(g))
-        + (row ? '<div class="er-wk">' + (row.weak && row.weak.length ? '<div><span class="w">WEAK</span> ' + _erTx(list(row.weak)) + '</div>' : '') + (row.resist && row.resist.length ? '<div><span class="r">RESISTS</span> ' + _erTx(list(row.resist)) + '</div>' : '') + (row.immune && row.immune.length ? '<div><span class="r">IMMUNE</span> ' + _erTx(list(row.immune)) + '</div>' : '') + '</div>' : '');
+        + _erUltHTML(A.ult);
     const turns = R.role !== _erRoleOf(f), cost = p.gift ? "THE CRYSTAL'S " + energyLabel(p.el) + " CARD" : "GIVES UP 1 " + energyLabel(p.el) + " ENERGY CARD";
     if (p.lit) {
         E.acc.className = "er-acc";
@@ -73872,6 +74033,6 @@ function evolveRoomInfo() {
         return { on: false, err: R.err };
     const p = R.places[_erIdx(R.at)] || null;
     return { on: true, role: R.role, places: R.places.map(q => ({ el: q.el, id: q.id, lit: q.lit, gift: q.gift, why: q.why })), at: R.at, aim: R.aim, sel: _erIdx(R.at), shown: p ? p.id : null, frames: R.frames, room: R.room ? R.room.info() : null,
-        pane: R.E ? R.E.pane.textContent : "", acc: R.E ? R.E.acc.textContent : "", accOn: R.E ? !R.E.acc.disabled : false, tabs: R.E ? Array.from(R.E.cls.children).map(b => b.textContent + (b.classList.contains("on") ? "*" : "")) : [] };
+        pane: R.E ? R.E.pane.textContent : "", atkL: R.E ? R.E.atkL.textContent : "", atkR: R.E ? R.E.atkR.textContent : "", wk: R.E ? R.E.wk.textContent : "", acc: R.E ? R.E.acc.textContent : "", accOn: R.E ? !R.E.acc.disabled : false, tabs: R.E ? Array.from(R.E.cls.children).map(b => b.textContent + (b.classList.contains("on") ? "*" : "")) : [] };
 }
 ;

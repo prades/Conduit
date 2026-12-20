@@ -47181,6 +47181,15 @@ function view3dEvolveRoom(o) {
         }
         return out;
     }
+    const pedV = new T.Vector3();
+    function pedAt() {
+        const s = C.size(), P = (x, y, z) => { pedV.set(ROOM.ped[0] + x, y, ROOM.ped[1] + z).project(cam); return [(pedV.x + 1) / 2 * s.w, (1 - pedV.y) / 2 * s.h]; };
+        if (!lastT)
+            fitCam();
+        cam.updateMatrixWorld(true);
+        const l = P(-1, 0.15, 0), r = P(1, 0.15, 0), top = P(0, 0.335 + ROOM.big * 1.02, 0), bot = P(0, 0, 0.9);
+        return { x: (l[0] + r[0]) / 2, y: (top[1] + bot[1]) / 2, rx: Math.abs(r[0] - l[0]) / 2, ry: Math.abs(bot[1] - top[1]) / 2, bot: bot[1], w: s.w, h: s.h };
+    }
     function info() { return { kept: kept.size, places: places.length, waiting: queue.length, made, failed: failed.slice(), sel, angle, mini: slots.filter(s => s.mini).length, big: big.size, start: !!startBody, shown: shownBig ? shownBig.id : null, ms: stats.ms, draws: stats.draws, gl2: C.gl2 }; }
     function close() { clearPlaces(); kept.clear(); startBody = null; try {
         C.renderer.renderLists.dispose();
@@ -47188,7 +47197,7 @@ function view3dEvolveRoom(o) {
         C.renderer.dispose();
     }
     catch (e) { } }
-    return { set, frame, tags, info, close, canvas };
+    return { set, frame, tags, ped: pedAt, info, close, canvas };
 }
 ;
 /* view3d/gameview.js */

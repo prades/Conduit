@@ -49,7 +49,7 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
     var settle = function () { for (var i = 0; i < 80 && EVOROOM.at !== EVOROOM.aim; i++) step(1, 50); step(1); };
     var Q = function (s) { return document.querySelector(s); }, QA = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
     var R = function (e) { if (typeof e === 'string') e = Q(e); if (!e) return null; var b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]; };
-    var info = function () { var i = evolveRoomInfo(); return { on: i.on, role: i.role, shown: i.shown, sel: i.sel, acc: i.acc, accOn: i.accOn, tabs: i.tabs, pane: (i.pane || '').slice(0, 1600), places: (i.places || []).map(function (q) { return (q.el || 'start') + ':' + (q.id || '') + (q.lit ? '+' : '-'); }).join(' '), room: i.room }; };
+    var info = function () { var i = evolveRoomInfo(); return { on: i.on, role: i.role, shown: i.shown, sel: i.sel, acc: i.acc, accOn: i.accOn, tabs: i.tabs, pane: (i.pane || '').slice(0, 1600), atkL: (i.atkL || '').slice(0, 600), atkR: (i.atkR || '').slice(0, 800), wk: (i.wk || '').slice(0, 300), places: (i.places || []).map(function (q) { return (q.el || 'start') + ':' + (q.id || '') + (q.lit ? '+' : '-'); }).join(' '), room: i.room }; };
     followers.filter(function (f) { return f && f.isFollower; }).forEach(function (f) { followers.splice(followers.indexOf(f), 1); });
     var f = testChamberMember({ element: 'none', role: 'brawler', evolved: false, level: 9 }, [player.x - 1, player.y + 1]); f.testChamber = false;
     energyReset(); energyAdd('ice', 1); energyAdd('fire', 2); partySync(false);
@@ -63,6 +63,12 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
     var ice = EVOROOM.places.findIndex(function (q) { return q.el === 'ice'; }); evolveRoomGo(ice); settle(); fill();
     out.s1 = info(); var st = Q('#evoRoom .er-tag.sel'); out.selTag = st ? { t: st.textContent, r: R(st), shown: st.style.display !== 'none' } : null;
     out.stats = QA('#evoRoom .er-st span').map(function (e) { return e.textContent; }); out.cards = QA('#evoRoom .er-card b').map(function (e) { return e.textContent; });
+    var cs = function (s, k) { var e = Q(s); return e ? getComputedStyle(e)[k] : null; };
+    out.atk = { l: R('#evoRoom .er-atk.l'), r: R('#evoRoom .er-atk.r'), lt: R('#evoRoom .er-atk.l .er-ak'), rt: R('#evoRoom .er-atk.r .er-ak'), wk: R('#evoRoom .er-wkr'), pane: R('#evoRoom .er-pane'), acc: R('#evoRoom .er-acc'), hint: R('#evoRoom .er-hint'), ped: EVOROOM.room.ped(),
+      lShape: Q('#evoRoom .er-atk.l .er-fl').style.shapeOutside, rShape: Q('#evoRoom .er-atk.r .er-fl').style.shapeOutside, lFloat: cs('#evoRoom .er-atk.l .er-fl', 'float'), rFloat: cs('#evoRoom .er-atk.r .er-fl', 'float'),
+      border: [cs('#evoRoom .er-atk.l', 'borderTopWidth'), cs('#evoRoom .er-atk.r .er-ak', 'borderTopWidth'), cs('#evoRoom .er-atk.r', 'backgroundImage'), cs('#evoRoom .er-atk.r .er-ak', 'backgroundColor')],
+      icons: QA('#evoRoom .er-atk .er-ty svg').length, wkIcons: QA('#evoRoom .er-wkr .er-wc svg').length, wkN: QA('#evoRoom .er-wkr .er-wc').length,
+      lines: (function () { var t = Q('#evoRoom .er-atk.r .er-ak'); if (!t) return null; var rg = document.createRange(); rg.selectNodeContents(t); return Array.prototype.slice.call(rg.getClientRects()).map(function (r) { return [Math.round(r.left), Math.round(r.top)]; }); })() };
     var tx = EVOROOM.places.findIndex(function (q) { return q.el === 'toxic'; }); evolveRoomGo(tx); settle(); out.s2 = info();
     evolveRoomGo(ice); settle();
     Q('#evoRoom .er-tab[data-role="sniper"]').click(); out.s3 = info(); fill(); out.s3b = info();
@@ -166,7 +172,7 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         check('it fills: the empty place first with the follower as it is on the pedestal, a form for each place, none failed; BRAWLER the class lit and marked NOW; the panel says how it works; ACCEPT dim', () => {
             const s = P.s0; ok(/^start:\+ fire:\w+\+ electric:\w+- ice:maw\+ flux:\w+- core:\w+- toxic:\w+- blossom:\w+- water:\w+- ground:\w+-$/.test(s.places), 'its places, lit by the cards held: ' + s.places);
             same(s.room.waiting, 0, 'every body made'); same(s.room.failed.length, 0, 'failed: ' + s.room.failed.join()); same(s.room.mini, 9, 'nine forms on the wheel'); same(s.room.start, true, 'the follower as it is'); ok(/^egg_/.test(s.room.shown || ''), 'on the pedestal: ' + s.room.shown);
-            same(s.tabs.join(), 'BRAWLERNOW*,MAGE,TECHNICIAN', 'the class tabs'); ok(/TURN THE WHEEL/i.test(s.pane) && /YOUR ENERGY CARDS/.test(s.pane) && /ITS ATTACKS NOW/.test(s.pane), 'the panel: ' + s.pane.slice(0, 120)); same(s.accOn, false, 'ACCEPT off'); same(s.acc, 'TURN THE WHEEL TO CHOOSE', 'its words');
+            same(s.tabs.join(), 'BRAWLERNOW*,MAGE,TECHNICIAN', 'the class tabs'); ok(/TURN THE WHEEL/i.test(s.pane) && /YOUR ENERGY CARDS/.test(s.pane), 'the panel: ' + s.pane.slice(0, 120)); ok(/BASIC ATTACK/.test(s.atkL), 'its attack now beside it: ' + s.atkL); same(s.accOn, false, 'ACCEPT off'); same(s.acc, 'TURN THE WHEEL TO CHOOSE', 'its words');
             same(P.tags0, 9, 'a tag for each form'); same(P.dots0, 10, 'a dot for each place'); ok(s.room.draws > 50, 'drawn: ' + s.room.draws + ' calls');
         });
         check('laid out as draft A: BACK and EVOLVE top left with the class tabs beside them, the panel on the right, ACCEPT under it, the hint under the room', () => {
@@ -174,10 +180,22 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
             ok(L.tabs.length === 3 && L.tabs.every(t => t[0] >= L.title[2] && t[3] < 80), 'the tabs by EVOLVE: ' + JSON.stringify(L.tabs)); ok(L.pane[2] > 1150 && L.pane[0] > 760, 'the panel: ' + L.pane);
             ok(L.acc[1] > L.pane[3] && L.acc[3] > 780 && L.acc[0] > 760, 'ACCEPT under it: ' + L.acc); ok(L.hint[3] > 780 && L.hint[2] < L.acc[0], 'the hint: ' + L.hint);
         });
-        check('turned to ICE: the FROST MAW on the pedestal, its name over its form, its numbers, its battle cards (no BLOCK or MOVE), WEAK and RESISTS; ACCEPT lit and says what it costs', () => {
+        check('turned to ICE: the FROST MAW on the pedestal, its name over its form, its numbers and its Ultimate in the panel; ACCEPT lit and says what it costs', () => {
             const s = P.s1; same(s.shown, 'maw', 'on the pedestal'); same(s.room.shown, 'maw', 'the room'); ok(P.selTag && P.selTag.t === 'FROST MAW' && P.selTag.shown, 'its tag: ' + JSON.stringify(P.selTag));
-            same(P.stats.join(), 'HEALTH,STRENGTH,SPEED,DEFENSE,SP. ATTACK,ACCURACY,INTELLIGENCE', 'its numbers'); ok(P.cards.length === 3 && P.cards[2] === 'ABSOLUTE ZERO' && !P.cards.includes('BLOCK') && !P.cards.includes('MOVE'), 'its cards: ' + P.cards);
-            ok(/^FROST MAWICE · /.test(s.pane) && /WEAK/.test(s.pane) && /RESISTS/.test(s.pane), 'the panel: ' + s.pane.slice(0, 80)); same(s.accOn, true, 'ACCEPT lit'); same(s.acc, "ACCEPT · EVOLVEGIVES UP 1 ICE ENERGY CARD · CAN'T BE UNDONE", 'its words');
+            same(P.stats.join(), 'HEALTH,STRENGTH,SPEED,DEFENSE,SP. ATTACK,ACCURACY,INTELLIGENCE', 'its numbers'); same(P.cards.join(), 'ABSOLUTE ZERO', 'the panel\'s card: its Ultimate alone');
+            ok(/^FROST MAWICE · /.test(s.pane) && /6 ENERGY/.test(s.pane) && !/WEAK|RESISTS|CHOMP|BASIC ATTACK/.test(s.pane), 'the panel: ' + s.pane.slice(0, 200)); same(s.accOn, true, 'ACCEPT lit'); same(s.acc, "ACCEPT · EVOLVEGIVES UP 1 ICE ENERGY CARD · CAN'T BE UNDONE", 'its words');
+        });
+        check('its attacks round the pedestal, no box (the owner: "drop the border and make it kind of wrap around"): the basic attack left of it, the Secondary right of it, each wrapped round an ellipse about the pedestal; WEAK and RESISTS under it; a kind\'s icon by each', () => {
+            const A = P.atk, s = P.s1, pd = A.ped; ok(pd && pd.rx > 60 && pd.ry > 60, 'the pedestal on the screen: ' + JSON.stringify(pd));
+            ok(/^BASIC ATTACK/.test(s.atkL) && /SLASHING/.test(s.atkL) && /Hits 1 enemy in reach\./.test(s.atkL) && /SLOWED/.test(s.atkL), 'left: ' + s.atkL);
+            ok(/^SECONDARYCHOMP/.test(s.atkR) && /PIERCING/.test(s.atkR) && /Hits 1 enemy and every enemy beside it\./.test(s.atkR) && /60% of its basic hit/.test(s.atkR) && /PULL 1 hex in/.test(s.atkR) && /1 ENERGY · RECHARGE \d TURNS?/.test(s.atkR), 'right: ' + s.atkR);
+            ok(/^WEAK/.test(s.wk) && /EARTHQUAKE/.test(s.wk) && /RESISTS/.test(s.wk), 'under: ' + s.wk); same(A.icons, 2, 'a kind\'s icon by each attack'); same(A.wkIcons, A.wkN, 'by each weak and resist');
+            ok(A.lt[2] <= pd.x + 1 && A.lt[0] >= 10, 'the basic attack left of the pedestal: ' + A.lt + ' (its middle ' + Math.round(pd.x) + ')'); ok(A.rt[0] >= pd.x - 1 && A.rt[2] <= A.pane[0], 'the Secondary right of it, short of the panel: ' + A.rt + ' / ' + A.pane);
+            ok(Math.abs((A.lt[1] + A.lt[3]) / 2 - pd.y) < 4 && Math.abs((A.rt[1] + A.rt[3]) / 2 - pd.y) < 4, 'both beside it, their middles at its own: ' + A.lt + ' ' + A.rt + ' / ' + Math.round(pd.y));
+            ok(/^ellipse\(/.test(A.lShape) && / at 100% /.test(A.lShape) && /^ellipse\(/.test(A.rShape) && / at 0(px|%)? /.test(A.rShape) && A.lFloat === 'right' && A.rFloat === 'left', 'wrapped round an ellipse: ' + A.lShape + ' / ' + A.rShape);
+            const xs = (A.lines || []).map(l => l[0]); ok(xs.length >= 2 && Math.max(...xs) - Math.min(...xs) >= 2, 'its lines pushed out by the curve: ' + JSON.stringify(A.lines));
+            ok(A.border.every((b, i) => i < 2 ? b === '0px' : i === 2 ? b === 'none' : /rgba\(0, 0, 0, 0\)|transparent/.test(b)), 'no border, no box: ' + A.border);
+            ok(A.wk[1] >= pd.bot - 2 && A.wk[3] <= A.hint[1] && Math.abs((A.wk[0] + A.wk[2]) / 2 - pd.x) < 3, 'WEAK and RESISTS under the pedestal, over the hint: ' + A.wk + ' / foot ' + Math.round(pd.bot) + ' / hint ' + A.hint);
         });
         check('a form it cannot take (TOXIC: no card): dim on the wheel, ACCEPT off with the reason', () => { const s = P.s2; same(s.accOn, false, 'off'); ok(/^\s*LOCKEDNO TOXIC ENERGY CARD$/.test(s.acc), 'the reason: ' + s.acc); });
         check('MAGE: the wheel holds the Mage forms, ICE kept under the pointer (the RIMESTAR), its bodies made one a frame; ACCEPT says it becomes a Mage; BRAWLER again shows its forms at once (kept)', () => {

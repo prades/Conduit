@@ -2546,9 +2546,38 @@
     #evoRoom .er-tag i { width: 10px; height: 10px; flex: none; transform: rotate(45deg) scale(0.8); background: var(--c); box-shadow: 0 0 6px var(--c); border-radius: 2px; }
     #evoRoom .er-tag.lock { color: #c9d2dc; opacity: 0.85; } #evoRoom .er-tag.lock i { transform: none; background: none; box-shadow: none; color: #c9d2dc; } #evoRoom .er-tag.lock i svg { display: block; width: 9px; height: 11px; }
     #evoRoom .er-tag.sel { height: 32px; padding: 0 14px 0 10px; font-size: 14px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 0 0 1.5px var(--c), 0 0 16px color-mix(in srgb, var(--c) 50%, transparent), 0 4px 10px rgba(0, 0, 0, 0.4); }
-    #evoRoom .er-pane { --c: #d8e2ea; position: absolute; right: 16px; top: 14px; bottom: 134px; width: var(--er-w); box-sizing: border-box; padding: 18px 24px 14px 30px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
-    #evoRoom .er-pane::-webkit-scrollbar { display: none; }
-    #evoRoom .er-pane::before { position: fixed; top: 14px; bottom: 134px; right: 16px; left: auto; width: var(--er-w); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1.5px color-mix(in srgb, var(--c) 70%, rgba(140, 200, 255, 0.6)), 0 0 20px color-mix(in srgb, var(--c) 22%, transparent), 0 8px 22px rgba(0, 0, 0, 0.45); }
+    /* ITS ATTACKS ROUND THE PEDESTAL (the owner, 2026-12-20, of draft A's tiles: "drop the border and make it kind of wrap around the [creature]"): no box, the lines pushed out round the
+       ellipse about the pedestal (its float's shape-outside, js/evolveroom.js _erWrap); the basic attack's words to the right, the Secondary's to the left, toward the follower */
+    #evoRoom .er-atk { position: absolute; left: 0; top: 0; pointer-events: none; font: 600 12px/1.38 var(--gl-ff); text-shadow: 0 1px 2px #000, 0 0 10px rgba(0, 0, 0, 0.9), 0 0 3px #000; }
+    #evoRoom .er-atk.l { text-align: right; } #evoRoom .er-atk.l .er-fl { float: right; } #evoRoom .er-atk.r .er-fl { float: left; }
+    #evoRoom .er-fl { display: block; width: 0; height: 0; }
+    #evoRoom .er-ak small { display: block; font: 700 9px/1.4 var(--gl-ff); letter-spacing: 0.18em; opacity: 0.72; }
+    #evoRoom .er-ak b { display: block; font: italic 800 17px/1.1 var(--gl-ff); letter-spacing: 0.03em; }
+    #evoRoom .er-ak.sec b { font-size: 19px; }
+    #evoRoom .er-ty { display: inline-flex; align-items: center; gap: 5px; margin: 3px 0 2px; color: #cfe8ff; }
+    #evoRoom .er-ty svg { width: 19px; height: 19px; flex: none; color: #e6f6ff; filter: drop-shadow(0 0 4px rgba(120, 200, 255, 0.8)); }
+    #evoRoom .er-ty em { font: italic 800 11px/1 var(--gl-ff); letter-spacing: 0.14em; }
+    #evoRoom .er-tg { margin: 4px 0 0; font: 700 12px/1.38 var(--gl-ff); color: #e8f4ff; }
+    #evoRoom .er-tg svg { display: inline-block; width: 13px; height: 13px; margin: 0 5px -2px 0; vertical-align: baseline; color: #9fd8ff; }
+    #evoRoom .er-fx { margin: 3px 0 0; }
+    #evoRoom .er-ak.sec :is(.er-fx, .er-tg) { font-size: 13.5px; line-height: 1.4; }
+    #evoRoom .er-ft { margin: 5px 0 0; font: italic 800 10px/1.3 var(--gl-ff); letter-spacing: 0.14em; color: #ffd84a; }
+    #evoRoom :is(.er-atk, .er-card) k { font-weight: 800; letter-spacing: 0.02em; }
+    #evoRoom :is(.er-atk, .er-card) n { font-weight: 800; color: #fff; }
+    #evoRoom :is(.er-atk, .er-card) .fc-lead { font-weight: 800; color: #cfe8ff; }
+    /* WEAK and RESISTS under the pedestal, each kind of hit with its icon, the row bowed up to its sides (_erBow) */
+    #evoRoom .er-wkr { position: absolute; left: 0; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; text-shadow: 0 1px 2px #000, 0 0 8px rgba(0, 0, 0, 0.9); }
+    #evoRoom .er-wg { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 10px; }
+    #evoRoom .er-wg em { display: inline-block; font: italic 800 10px/1 var(--gl-ff); letter-spacing: 0.16em; }
+    #evoRoom .er-wg.w em { color: #ff9a7a; } #evoRoom .er-wg.r em { color: #9affc0; }
+    #evoRoom .er-wc { display: inline-flex; align-items: center; gap: 4px; font: 700 10.5px/1 var(--gl-ff); letter-spacing: 0.1em; }
+    #evoRoom .er-wc svg { width: 15px; height: 15px; flex: none; }
+    #evoRoom .er-wg.w .er-wc svg { color: #ffb39a; } #evoRoom .er-wg.r .er-wc svg { color: #b4ffd2; }
+    #evoRoom .er-card .er-tg { grid-column: 1 / -1; }
+    #evoRoom .er-pane { --c: #d8e2ea; position: absolute; right: 16px; top: 14px; width: var(--er-w); max-height: calc(100% - 148px); box-sizing: border-box; display: flex; flex-direction: column; }
+    #evoRoom .er-pane-in { flex: 0 1 auto; min-height: 0; padding: 18px 24px 16px 30px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
+    #evoRoom .er-pane-in::-webkit-scrollbar { display: none; }
+    #evoRoom .er-pane::before { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1.5px color-mix(in srgb, var(--c) 70%, rgba(140, 200, 255, 0.6)), 0 0 20px color-mix(in srgb, var(--c) 22%, transparent), 0 8px 22px rgba(0, 0, 0, 0.45); }
     #evoRoom .er-hd { display: grid; grid-template-columns: 26px 1fr; column-gap: 8px; align-items: center; margin-bottom: 12px; }
     #evoRoom .er-gem { width: 18px; height: 18px; justify-self: center; transform: rotate(45deg); border-radius: 3px; background: linear-gradient(135deg, #fff, var(--c) 60%); box-shadow: 0 0 10px var(--c); }
     #evoRoom .er-hd b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: italic 800 26px/1.05 var(--gl-ff); letter-spacing: 0.03em; }
@@ -2564,7 +2593,6 @@
     #evoRoom .er-card em { font: italic 700 9px/1.6 var(--gl-ff); letter-spacing: 0.12em; color: #cfe8ff; }
     #evoRoom .er-card.ult em { color: #ffd84a; }
     #evoRoom .er-card p { grid-column: 1 / -1; margin: 3px 0 0; font: 600 11.5px/1.3 var(--gl-ff); opacity: 0.95; }
-    #evoRoom .er-wk { margin-top: 8px; font: 600 9.5px/1.6 var(--gl-ff); letter-spacing: 0.1em; } #evoRoom .er-wk .w { color: #ff9a7a; } #evoRoom .er-wk .r { color: #9affc0; }
     #evoRoom .er-say { margin: 0 0 10px; font: 600 12.5px/1.45 var(--gl-ff); }
     #evoRoom .er-chips { display: flex; flex-wrap: wrap; gap: 6px; }
     #evoRoom .er-chips span { --c: #fff; padding: 5px 10px; border-radius: 5px; transform: skewX(var(--gl-sk, -9deg)); background: rgba(4, 10, 24, 0.55); box-shadow: inset 0 0 0 1.5px var(--c); font: italic 800 11px/1 var(--gl-ff); letter-spacing: 0.06em; }
@@ -2587,8 +2615,7 @@
     @media (max-aspect-ratio: 20/21) {
         #evoRoom { --er-h: 33vh; }
         #evoRoom .er-top { right: 16px; }
-        #evoRoom .er-pane { left: 16px; right: 16px; width: auto; top: auto; bottom: 116px; height: var(--er-h); }
-        #evoRoom .er-pane::before { left: 16px; right: 16px; width: auto; top: auto; bottom: 116px; height: var(--er-h); }
+        #evoRoom .er-pane { left: 16px; right: 16px; width: auto; top: auto; bottom: 116px; height: var(--er-h); max-height: none; }
         #evoRoom .er-acc { left: 16px; right: 16px; width: auto; height: 88px; }
         #evoRoom .er-hint { left: 50%; bottom: calc(126px + var(--er-h)); }
     }
