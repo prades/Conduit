@@ -170,7 +170,7 @@ The agent's readings, for the owner to play and confirm or change:
 
 ## Whole Instinct ticks (2026-12-20; `INSTINCT-BATTLES.md` §9.45)
 1. ~~**JELLY's trait**~~ **Answered 2026-12-20:** no creature earns for being pushed but a JELLY, which earns its side 1 tick when the other side pushes or pulls it, as SPINE-LEGGED's block (built); MOLLUSK's push, pull and swap hook removed (never built); the knockback on an enemy kept. Was: "being pushed or pulled earns it half a tick", a whole tick or something else?
-2. **Your own side pushing your follower** gives the robot a knockback tick (any harmful status on one of yours does). Should only the other side's push count? (Found 2026-12-20; left as it is.)
+2. ~~**Your own side pushing your follower**~~ **Answered 2026-12-20: "No"**: a push by a fighter's own side earns neither side a knockback tick (built). Was: it gave the robot a tick.
 3. **The pace of Instinct:** a status now earns a whole tick, twice what it did; in a battle of statuses the levels come faster. Not measured; watch it in play.
 
 ## The evolve room (2026-12-20, branch `claude/friendly-thompson-w581x0`; A in a dark room picked, built over `2026-11-17lz`, not stamped; `UI-STYLE.md` "The evolve room" and "The evolve room as built")

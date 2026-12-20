@@ -3614,9 +3614,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             clear(f); _cb.turn = { who: 'foe', a: R, t0: _cbF() }; const y0 = yt(); cardBattlePull(f, R.x, R.y, 1); cardBattlePull(f, R.x, R.y, 1); o.pullOnce = yt() - y0;
             f.evolved = 'quillstone'; o.notJelly = push(f, 'foe'); o.robByYou = push(R, 'you'); o.robByFoe = push(R, 'foe'); cardBattleReset(); return o; })()`);
         same(r.sub, 'jelly', 'the robot\'s JELLY RAM form is JELLY'); same(r.mine, 'jelly', 'yours made a JELLY RAM');
-        same(r.yoursByFoe, '1:1', 'yours pushed by the robot: you 1 (JELLY), the robot 1 (its knockback)'); same(r.yoursByYou.split(':')[0], '0', 'moved by its own side: no JELLY tick'); same(r.own, '0:0', 'a step of its own: nothing');
+        same(r.yoursByFoe, '1:1', 'yours pushed by the robot: you 1 (JELLY), the robot 1 (its knockback)'); same(r.yoursByYou, '0:0', 'moved by its own side: nothing, for either side (the owner, 2026-12-20: "No" knockback tick for the robot)'); same(r.own, '0:0', 'a step of its own: nothing');
         same(r.pullOnce, 1, 'a pull\'s frames: once a turn'); same(r.notJelly, '0:1', 'not JELLY: nothing for being pushed (the robot\'s knockback tick only)');
-        same(r.robByYou, '1:1', 'the robot\'s JELLY form pushed by yours: the robot 1, you 1 (your knockback)'); same(r.robByFoe.split(':')[1], '0', 'moved by its own side: no JELLY tick for the robot');
+        same(r.robByYou, '1:1', 'the robot\'s JELLY form pushed by yours: the robot 1, you 1 (your knockback)'); same(r.robByFoe, '0:0', 'moved by its own side: nothing, for either side');
     });
     check('THE BIG MOMENTS IN THE CODE: the knockout\'s wait in the three places a turn ends after its blow (your follower\'s, an enemy\'s bite, a robot\'s form\'s cast); a combo reports to the battle (js/combat.js)', () => {
         const s = rd('js/cardbattle.js'); same((s.match(/!_cbBigKept\(\)/g) || []).length, 3, 'three places'); ok(/cardBattleBigCombo\(t, src\)/.test(rd('js/combat.js')), 'statusComboLand');
