@@ -69,7 +69,7 @@ const CARD_BATTLE = {
     // STEP 3, THE TURNS (the agent's, provisional): how long each turn's real-time window may run
     actMax: 300,                // frames: a follower doing its card (5 s); it ends sooner once its blow has landed
     foeMax: 210,                // frames: an enemy's turn (3.5 s); it ends sooner once its blow has landed
-    beat: 24,                   // frames after a blow lands before the next turn (0.4 s)
+    beat: 12,                   // frames after a blow lands before the next turn (0.2 s; 24, 0.4 s, till 2026-12-20: the owner, of the play-out, "It pauses for too long", then "About a third quicker"; a turn lost to a status or a charge waits two of these)
     flask: { speed: 0.3, after: 50 },   // A FLASK IN A BATTLE (cardBattleFlask): the Mage's bolt, tiles a frame; frames from the flask going off to the next turn (its blast is drawn for 42). The agent's, provisional
     ultHold: 90,                // frames: an Ultimate's turn (1.5 s), at least; longer while it still moves or its field's first turn's worth runs (js/cardults.js)
     fieldMax: 140,              // frames: the longest the enemies wait, as their turn begins, for the Ultimates' fields to run their turn's worth (2 s of it: §2.64)
@@ -93,7 +93,7 @@ const CARD_BATTLE = {
     tilesNoPoints: [[0.026, 3], [0.016, 2], [0, 1]],
     speedFast: 0.026,          // SPEED: a lasting pace this high or more is FAST: a second action point each turn, never a second attack (the owner: "Anything but a 2nd attack"); your cube is always NORMAL (the owner: "Always normal")   // (your followers 0.023 to 0.028: 2 or 3; an ant scout 0.022 and a striker 0.018: 2; a tank 0.012 and the Ant Queen 0.008: 1; a nymph 0.030: 3)
     stepPace: 0.06,             // tiles a frame along the walk (3.6 a second)
-    stepBeat: 12,               // frames after a walk before the next turn (0.2 s)
+    stepBeat: 6,                // frames after a walk before the next turn (0.1 s; 12 till 2026-12-20, "About a third quicker")
     tether: 0.8,                // tiles: on its attack's turn one may step this far off its square on its own legs (a leap, a dash or a charge carries it further: its new square)
     upFront: 2,                 // THE OPENING STANCE (§2.53): squares ahead of the line a TANK or a RECKLESS follower starts (the owner: "upfront maybe two spaces")
     shoot: { shots: [4, 5] },   // THE GUNSLINGER'S SHOOT (§2.66; the owner, 2026-11-20: "it does four to five shots"): the rounds of one burst, the one number or the other, an even chance
@@ -176,7 +176,7 @@ function _cbSettle() {
 }
 function _cbBegin(foe, far) {
     _cb.mkRan = false; if (typeof marketBattleBegin === "function") marketBattleBegin();   // (THE CARD MARKET: what this battle uses, from nothing: js/cardmarket.js)
-    _cb.res = null; _cb.idle = null; _cb.fit = _cb.fitNow = _cb.fitJ = _cb.camLast = _cb.camDrawn = _cb.openAt = null; _cbPin.clear(); _cbPinAt = -1; _cb.inst = _cbInstFresh(); _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null; _cbEnBegin(); _cbTcPlacedClear(); _cb.sparks = []; _cb.waves = [];   // (INSTINCT: every battle from nothing, §6.4.9; the planned turn's orders too)
+    _cb.res = null; _cb.idle = null; _cb.big = null; _cb.fit = _cb.fitNow = _cb.fitJ = _cb.camLast = _cb.camDrawn = _cb.openAt = null; _cbPin.clear(); _cbPinAt = -1; _cb.inst = _cbInstFresh(); _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null; _cbEnBegin(); _cbTcPlacedClear(); _cb.sparks = []; _cb.waves = [];   // (INSTINCT: every battle from nothing, §6.4.9; the planned turn's orders too)
     _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.squad = _cbSquadNow(); _cb.out = new Set(); _cb.slots = new Map(); _cb.lay = null; _cb.snap = false; _cb.grudge = new Map(); _cb.pushQ = [];
     _cb.foes = _cbGroup(foe); _cb.target = foe; _cb.t = _cbF(); _cb.startHit = false; _cbCentre(); _cbSettle();
     if (typeof circuitCardsBegin === "function") circuitCardsBegin();   // (A CIRCUIT ROBOT'S CARDS: its deck, hand and Instinct, js/circuitcards.js)
@@ -276,7 +276,7 @@ function cardBattleTick() {
     if (f % 15 === 0) _cbModeButton();   /* (THE MODE BUTTON: shown, its word) */
     if (typeof battleStageTick === "function") battleStageTick();   /* (THE BATTLE STAGE's flash fading: js/battlestage.js) */
     if (_cb.phase !== "off") {
-        _cbFitTick(); _cbIdleTick();   // (THE IDLE CAMERA: in close on the creatures and pairings while you are idle)
+        _cbFitTick(); _cbIdleTick(); _cbBigTick();   // (THE IDLE CAMERA: in close on the creatures and pairings while you are idle; THE BIG MOMENTS: in close on one while a round plays out)
         _cbKillText();   // (a creature of the battle down: its +N XP rises from it)
         const live = _cb.foes.some(_cbFoeIn);   // (one held inside one of yours is still in it: §2.64)
         if (cardBattleActive()) {
@@ -930,6 +930,7 @@ function _cbLure(a, live) {
 }
 // a blow landed on `target` by `source`, `dmg` of its health (js/helpers.js applyDamage, after every cut): in a battle, a creature of it hurt by one of yours remembers how much
 function cardBattleHurt(target, source, dmg) {
+    if (cardBattleActive() && dmg > 0 && target && target.maxHealth > 0 && dmg >= CARD_BATTLE.bigCam.big * target.maxHealth && target.health > 0) _cbBigAt("hit", target, source ? hitSource(source) : null);   // (THE BIG MOMENTS: a big hit; one that fells it is a knockout, cardBattleFelled)
     if (!cardBattleActive() || !(dmg > 0) || _cb.foes.indexOf(target) < 0) return;
     const src = hitSource(source); if (!_cbMine(src)) return;
     let m = _cb.grudge.get(target); if (!m) { m = new Map(); _cb.grudge.set(target, m); } m.set(src, (m.get(src) || 0) + dmg);
@@ -1947,7 +1948,7 @@ function cardBattlePlay(f, kind, id, target, fire) {
     if (kind === "move") {
         f.alt = id; f.altBoth = false; f._altWind = 0; f._altLive = null; f._altReadyAt = 0; f._altRest = false; f._altTurn = false;
         if (_cbCools(f, kind, id)) { let m = _cb.cd.get(f); if (!m) { m = {}; _cb.cd.set(f, m); } m[id] = (card.recharge || 1) + 1; }   // (RECHARGE n TURNS: it sits out your next n turns; the count drops at the start of each of yours, so it shows n on the next)
-    } else { f.alt = null; f.altBoth = false; f._altWind = 0; }
+    } else { f.alt = null; f.altBoth = false; f._altWind = 0; if (kind === "basic" && f.attackCooldown > 0) f.attackCooldown = 0; }   // (ITS BASIC HIT AT ONCE: a battle's turn is the follower's whole go, so its real-time rest left from its last hit is not waited out; till 2026-12-20 a hit could wait up to 0.75 s for it, the owner's "It pauses for too long")
     f._nearestEnemy = S && S.main ? S.main : target; f._enemyCacheFrame = 0;
     if (cardBattleEnergyOn() && !_cb.playing) { const p = _cbEnPay(f, payK, payId); if (p === null) return say(_cbEnWhy(f, payK, payId)); T.paid = p; }   // (ENERGY IN THE HAND: its cost, paid now when it was not held as an order; a tactic card's own, THE DECK)
     if (chance && !held && cardBattleDeckOn() && !_cb.playing) _cbTcSpend(T.chanceId);   // (THE DECK: the hand's card, spent)
@@ -2034,10 +2035,11 @@ function _cbFoeCast(T, a, prey, w) {
 function _cbFoeCastTick(T, a, f0) {
     const C = T.cast, el = f0 - C.t0, B = CARD_BATTLE, live = _cbSquad().length > 0;
     if (a && _cb.lay && !(C.kind === "ult" && C.shape && C.shape.def.kind === "cone")) _cbTether(C, a);
+    if (a && a._altLive && typeof _altLiveAny === "function" && !(f0 - a._altLive.t0 < (typeof ALT_EFFECT_CAP !== "undefined" ? ALT_EFFECT_CAP : 1200) && _altLiveAny(a._altLive))) a._altLive = null;   // (ITS EFFECT OVER, as a follower's cycle says, js/evolution.js altTick: a robot's form runs no cycle of its own, so till 2026-12-20 it never cleared and every Secondary of a robot's form waited out actMax, 5 s: the owner's "It pauses for too long")
     if (C.kind === "move" && a && a._altLive) C.fired = true;
     const landed = T.hit && f0 - T.hit >= B.beat;
     const done = C.kind === "ult" ? (typeof cardUltDone === "function" ? cardUltDone(C, el) : el >= B.ultHold) : (C.fired && !(a && a._altLive) && el >= B.beat) || (landed && !(a && a._altLive)) || (C.failed && el >= B.beat);
-    if (done || el >= B.actMax || !a || !_cbFoeIn(a) || !live) {
+    if (((done || el >= B.actMax) && !_cbBigKept()) || !a || !_cbFoeIn(a) || !live) {
         T.cast = null; sideAct("red", () => _cbFoeCastEnd(C));
         if (a && !a.dead) _cbResquare(a); _cbNextFoe();
     }
@@ -2115,6 +2117,7 @@ function _cbNextFoe() {
         if (!T.walk) a._cbAtkRound = _cb.round;   // (SPEED: it attacks this turn: a FAST one's second go will not attack again)
         if (T.speed && !T.walk && !T.sp) { const m = _cbRolls(a, prey, cardBattleSingle(a, "basic", null), !!T.pass || _cbMovedSince(prey), !!T.pass); if (m) { _cb.miss = m; T.miss = true; } _cbChainArm(a, "basic", null); }   // (A CHAIN, a robot's THUNDERHEAD: each link rolled, 2026-12-19)   // (THE ROLLS, by your followers' rule: its bite's ACCURACY, its own form's; at one that left its hex since the play-out began, still in reach or passing by, its INTELLIGENCE too)
         a.currentTarget = prey; a._prey = prey; a.provoked = true; if (a.state === "wander") a.state = "hunt";
+        if (!T.walk && a.attackCooldown > 0) a.attackCooldown = 0;   // (ITS BITE AT ONCE, as your followers' basic hit: its real-time rest is not waited out, 2026-12-20)
         T.t0 = _cbF(); T.hit = 0; _cbRefresh(); return;
     }
     T.a = null;
@@ -2191,7 +2194,7 @@ function _cbTurnTick() {
         if (T.kind === "move" && f._altLive) T.fired = true;
         const landed = T.hit && f0 - T.hit >= C.beat;
         const done = T.kind === "ult" ? (typeof cardUltDone === "function" ? cardUltDone(T, el) : el >= C.ultHold) : T.kind === "basic" ? landed : (T.fired && !f._altLive && el >= C.beat) || (landed && !f._altLive) || (T.failed && el >= C.beat);   // (failed: its move found nothing after all)
-        if (done || el >= C.actMax || f.dead || !(f.health > 0) || !live) { _cbActEnd(); _cbResquare(f); _cbAfterAct(f0); }
+        if (((done || el >= C.actMax) && !_cbBigKept()) || f.dead || !(f.health > 0) || !live) { _cbActEnd(); _cbResquare(f); _cbAfterAct(f0); }   // (THE BIG MOMENTS: a knockout seen before the next turn)
     } else if (T.who === "foe") {
         const a = T.a;
         if (T.field) { if (f0 - T.field >= C.fieldMax || !(typeof cardUltLive === "function" && cardUltLive())) { T.field = 0; _cbNextFoe(); } return; }   // (THE FIELDS' TURN'S WORTH first, as the enemies' turn begins: §2.64)
@@ -2201,7 +2204,7 @@ function _cbTurnTick() {
         if (T.pass) _cbPassTick(T, a, f0);   /* (PASSING BY: its blow is struck by the battle, from where it stands) */
         if (a && !T.run && _cb.lay) _cbTether(T, a);
         // (a turn for a creature's special, T.sp: gone with the creatures on 2026-12-11)   // (a turn for its special: over once it has gone off and missed)
-        if (!a || !_cbFoeOk(a) || (T.hit && f0 - T.hit >= C.beat) || f0 - T.t0 >= C.foeMax || (T.spEnd && !T.hit && f0 - T.spEnd >= C.beat)) { if (a && !T.run) _cbResquare(a); _cbNextFoe(); }
+        if (!a || !_cbFoeOk(a) || (!_cbBigKept() && ((T.hit && f0 - T.hit >= C.beat) || f0 - T.t0 >= C.foeMax || (T.spEnd && !T.hit && f0 - T.spEnd >= C.beat)))) { if (a && !T.run) _cbResquare(a); _cbNextFoe(); }
     }
 }
 function _cbRefresh() { if (_cbEls) _cbEls.at = -1e9; }
@@ -2242,6 +2245,7 @@ function cardBattleCam(view) {   // view: asked by the 3D view as it places its 
       if (_cb.camA > 0.001 && _cb.camAt) { x += (_cb.camAt[0] - x) * _cb.camA; y += (_cb.camAt[1] - y) * _cb.camA; zoom *= 1 + (CARD_BATTLE.planCam.zoom - 1) * _cb.camA; } }
     let pitch = CARD_BATTLE.pitch;
     { const I = _cb.idle; if (I) { I.base = zoom; if (I.a > 0.001 && I.aim) { x += (I.aim[0] - x) * I.a; y += (I.aim[1] - y) * I.a; zoom *= Math.pow(Math.max(1, I.aim[2]), I.a); pitch += (CARD_BATTLE.idleCam.pitch - pitch) * I.a; } } }   // (THE IDLE CAMERA: in close on its shot, and down near the ground)
+    { const G = _cb.big; if (G) { G.base = zoom; if (G.a > 0.001 && G.aim) { x += (G.aim[0] - x) * G.a; y += (G.aim[1] - y) * G.a; zoom *= Math.pow(Math.max(1, G.aim[2]), G.a); pitch += (CARD_BATTLE.bigCam.pitch - pitch) * G.a; } } }   // (THE BIG MOMENTS: in close on one, and a little lower)
     let dir = L ? _cbCamDir(L) : undefined, side = !!L && L.dir !== undefined;
     { const I = _cb.idle; if (I && I.a > 0.001 && I.aim && Number.isFinite(I.dir0) && Number.isFinite(I.aim[3])) { dir = I.dir0 + _cbWrap(I.aim[3] - I.dir0) * I.a; side = true; } }   // (THE IDLE CAMERA: swung round to its shot, from the way it was)
     _cb.camLast = [x, y, zoom]; if (view) _cb.camDrawn = _cb.camLast;   // (what the view was given, kept: its picture is drawn with it, and the fit and the idle camera's next shot are worked out from that picture. A step with no picture draws no view, js/game.js: the picture and what drew it stay together)
@@ -2338,6 +2342,45 @@ function _cbIdleTick() {
     const want = _cbIdleAim(S[I.shot % S.length], I.dirTo);
     if (!I.aim) I.aim = want.slice(); else { for (let i = 0; i < 3; i++) I.aim[i] += (want[i] - I.aim[i]) * C.ease; I.aim[3] = Number.isFinite(I.aim[3]) ? I.aim[3] + _cbWrap(want[3] - I.aim[3]) * C.ease : want[3]; }   // (from one shot to the next, a pan and a swing)
     I.a += (1 - I.a) * C.ease;
+}
+// THE BIG MOMENTS (the owner, 2026-12-20, of a round playing out: "It pauses for too long and doesn't emphasize anything. Maybe zoom in on some important things like I mentioned"; asked what
+// the camera should go in on: "Only the big moments"): while a round plays out the camera stays as it was for an everyday hit (wide, drawn a little toward the one acting, planCam), and goes in
+// close for a big moment, then eases back out: an ULTIMATE (on its caster and its target, for its whole turn and `hold` frames after), a KNOCKOUT (on the one felled and the one who felled it; the
+// next turn waits till `keep` frames after the fall, so the fall is seen), a BIG HIT (one hit of at least `big` of its target's most health) and a STATUS COMBO (CONDUCTS and the rest, js/combat.js
+// statusComboLand), each on the attacker and its target for `hold` frames. A bigger moment (rank) takes the camera from a smaller one, never the other way while it holds. Only where the 3D view
+// draws the battle (force: the tests' sandbox, which has none). Looks only, but for the knockout's wait. fill: the share of the open part of the screen the shot fills (the idle camera's way,
+// _cbAimAt); max: the nearest it comes; near: how much nearer with no 3D view to measure by; pair: an attacker farther than this (tiles) from its target is left out of the shot; pitch: degrees
+// down while in (the battle's 36, the idle camera's 10); ease, back: a frame, in and out. The agent's numbers, provisional
+CARD_BATTLE.bigCam = { on: true, force: false, big: 0.25, ease: 0.16, back: 0.09, pitch: 24, max: 6, near: 1.8, pair: 6,
+    kinds: { ult: { rank: 3, fill: 0.62, hold: 24 }, ko: { rank: 2, fill: 0.55, hold: 54, keep: 36 }, combo: { rank: 1, fill: 0.6, hold: 40 }, hit: { rank: 1, fill: 0.6, hold: 40 } } };
+function _cbBigOn() {   // a round playing out, the battle's camera drawn by the 3D view
+    const B = CARD_BATTLE.bigCam, T = _cb.turn; if (!B.on || _cb.phase !== "on" || !T || !(_cb.playing || T.who !== "you") || (typeof showcaseOn === "function" && showcaseOn())) return false;
+    return !!B.force || (typeof VIEW3D !== "undefined" && !!VIEW3D && !!VIEW3D.showing);
+}
+function _cbBigAt(kind, t, by) {   // a big moment on t (by: who did it); false when a bigger one holds the camera
+    const C = CARD_BATTLE.bigCam, K = C.kinds[kind], f0 = _cbF(), G = _cb.big; if (!K || !t || !Number.isFinite(t.x) || !_cbBigOn()) return false;
+    if (G && G.until > f0 && C.kinds[G.kind].rank > K.rank) return false;
+    const us = by && by !== t && Number.isFinite(by.x) && Math.hypot(by.x - t.x, by.y - t.y) <= C.pair ? [by, t] : [t];
+    _cb.big = { kind, us, t0: f0, until: f0 + K.hold, keep: K.keep ? f0 + K.keep : 0, a: G ? G.a : 0, aim: G ? G.aim : null, base: G ? G.base : 0, turn: kind === "ult" ? _cb.turn : null };
+    return true;
+}
+function cardBattleBig() { const G = _cb.big; return G ? { kind: G.kind, us: G.us.slice(), a: G.a, until: G.until, keep: G.keep, aim: G.aim ? G.aim.slice() : null } : null; }   // (what the camera is on: the tests)
+function cardBattleBigCombo(t, src) { if (cardBattleActive() && t) _cbBigAt("combo", t, src ? hitSource(src) : null); }   // (A COMBO landed: js/combat.js statusComboLand)
+function _cbBigKept() { const G = _cb.big; return !!G && G.keep > _cbF() && _cbBigOn(); }   // (a knockout just seen: the next turn waits)
+function _cbBigTick() {
+    const C = CARD_BATTLE.bigCam, f0 = _cbF(), T = _cb.turn;
+    if (T && (T.who === "act" || T.who === "foe") && _cbBigOn()) {   // AN ULTIMATE under way, yours or a robot's form's: on its caster and its target, its whole turn
+        const u = T.who === "act" ? T.f : T.a, k = T.kind || (T.cast ? T.cast.kind : null), G = _cb.big;
+        if (u && k === "ult") { if (!G || G.turn !== T) { const tg = T.target || (T.cast ? T.cast.target : null), live = tg && Number.isFinite(tg.x) && !tg.isHazardTarget; _cbBigAt("ult", live ? tg : u, live ? u : null); if (_cb.big) _cb.big.turn = T; }
+            else G.until = Math.max(G.until, f0 + C.kinds.ult.hold); }
+    }
+    const G = _cb.big; if (!G) return;
+    if (G.until > f0 && _cbBigOn()) {
+        const K = C.kinds[G.kind], us = G.us, P = [us.reduce((s, u) => s + u.x, 0) / us.length, us.reduce((s, u) => s + u.y, 0) / us.length];
+        const A = G.base ? _cbAimAt(us, K.fill, C.max, 1) : null, want = A ? [A[0], A[1], Math.max(1, A[2] / G.base)] : [P[0], P[1], C.near];
+        if (!G.aim) G.aim = want.slice(); else for (let i = 0; i < 3; i++) G.aim[i] += (want[i] - G.aim[i]) * C.ease;
+        G.a += (1 - G.a) * C.ease;
+    } else { G.a += -G.a * C.back; if (G.a < 0.002) _cb.big = null; }   // (its moment over, or the round's: back out to the battle's camera)
 }
 // THE FIT, worked out a frame from the last picture, only when that picture is the battle camera's own at rest: the battle's ease done, not idle (the idle camera's angle is lower), nothing risen
 // or held, no attack's moment, and the camera's angle the same two frames running (not in the middle of a turn round). Else the last fit is kept
@@ -3650,6 +3693,7 @@ const CARD_SET3 = { amp: 0.25 };
 function _cbDmsArmed(t) { return !!t && t._cbDms > 0 && _cb.round <= t._cbDms + 1; }   // (DEAD MAN'S SWITCH: from the round it is played till its follower's turn the next round, _cbSpeedNext)
 // js/helpers.js applyDamage: `t` has just fallen to a blow of `src`
 function cardBattleFelled(t, src) {
+    if (_cb.phase === "on" && t) _cbBigAt("ko", t, src ? _cbFrom(src) : null);   // (THE BIG MOMENTS: a knockout)
     if (_cb.phase !== "on" || !t || !src) return; const s = _cbFrom(src);
     if (_cb.foes.indexOf(t) >= 0 && s && s._cbRoll > 0 && _cb.squad && _cb.squad.indexOf(s) >= 0) { s._cbRollN = (s._cbRollN || 0) + 1;   // (ON A ROLL: a knockout counted)
         if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: s.x, y: s.y, text: "ON A ROLL · +" + Math.round(s._cbRoll * s._cbRollN * 100) + "%", color: "#ff8844", size: 13, life: 60, vy: -0.04 }); }
@@ -4589,4 +4633,4 @@ function _cbYouThumb(cv, col) {
     g.fillStyle = "#3dffb0"; g.fillRect(w * 0.28, h * 0.42, w * 0.16, h * 0.07); g.fillRect(w * 0.56, h * 0.42, w * 0.16, h * 0.07);   // (its two eyes)
     g.fillStyle = col || "#ffb347"; g.fillRect(w * 0.4, h * 0.78, w * 0.2, h * 0.08);   // (its neck)
 }
-function cardBattleReset() { _cb.sel = null; _cb.peek = null; if (_cbPress && _cbPress.timer && typeof clearTimeout === "function") clearTimeout(_cbPress.timer); _cbPress = null; if (typeof battleStageLeave === "function") battleStageLeave(true); _cbSpeedClear(); _cb.res = null; _cb.fights = (_cb.fights || 0) + 1; _cb.conduitPick = null; _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.intro = null; _cb.youActed = false; _cb.shooting = false; _cb.serums = []; _cb.snap = false; if (typeof cardShapeStays === "function") cardShapeStays("end"); if (typeof cardUltEnd === "function") cardUltEnd(); _cbActEnd(); _cb.turn = null; _cb.pushQ = []; _cb.grudge = new Map(); _cb.cd.clear(); _cb.round = 0; if (_cb.acted) _cb.acted.clear(); if (_cb.charge) _cb.charge.clear(); _cb.slots = new Map(); _cb.lay = null; _cb.squad = null; _cb.out = new Set(); _cb.phase = "off"; _cb.foes = []; _cb.k = 0; _cb.black = 0; _cb.target = null; _cbDom(); }
+function cardBattleReset() { _cb.big = null; _cb.sel = null; _cb.peek = null; if (_cbPress && _cbPress.timer && typeof clearTimeout === "function") clearTimeout(_cbPress.timer); _cbPress = null; if (typeof battleStageLeave === "function") battleStageLeave(true); _cbSpeedClear(); _cb.res = null; _cb.fights = (_cb.fights || 0) + 1; _cb.conduitPick = null; _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.intro = null; _cb.youActed = false; _cb.shooting = false; _cb.serums = []; _cb.snap = false; if (typeof cardShapeStays === "function") cardShapeStays("end"); if (typeof cardUltEnd === "function") cardUltEnd(); _cbActEnd(); _cb.turn = null; _cb.pushQ = []; _cb.grudge = new Map(); _cb.cd.clear(); _cb.round = 0; if (_cb.acted) _cb.acted.clear(); if (_cb.charge) _cb.charge.clear(); _cb.slots = new Map(); _cb.lay = null; _cb.squad = null; _cb.out = new Set(); _cb.phase = "off"; _cb.foes = []; _cb.k = 0; _cb.black = 0; _cb.target = null; _cbDom(); }
