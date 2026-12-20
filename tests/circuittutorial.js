@@ -215,15 +215,31 @@ function toPick(G, rnd) {
             save: JSON.parse(localStorage.getItem('${SAVE}')).ctut, feed: dialogueLines().some(l => /^ctut:feed/.test(l.key || '')) }; })()`);
     // THE STARTER DECK'S PICK (2026-12-19; the owner: "Pick 1 of 3 starters", "After the tutorial's eggs"; js/decks.js STARTERS): the beat after the evolve, the last before you are let loose
     const storeDeck = { [SAVE]: G.store.getItem(SAVE) };
-    const dk = G.J(`(function(){ const B = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:deck'), o = { ask: CIRCUIT_TUTORIAL.deck.ask, said: CIRCUIT_TUTORIAL.deck.done, box: B ? B.choices.map(c => c.label + '|' + c.sub + '|' + c.sub2).join(' / ') : null, hold: B && B.hold, obj: __ob(), pend: starterPending(), own0: tacticIds().filter(id => tacticOwned(id) > 0).length, deck0: deckActive() ? deckCount(deckActive(), 'tactic') + ':' + deckCount(deckActive(), 'energy') : 'none', shop0: typeof starterBuyWhyNot };
-        o.bad = circuitTutorialDeck('nothing'); const ice0 = energyCount('ice'); dialogueClear(); o.pick = B ? B.choices[1].fn() : null; __tick(1); const d = deckActive();
+    const dk = G.J(`(function(){ const B = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:deck'), o = { ask: CIRCUIT_TUTORIAL.deck.ask, said: CIRCUIT_TUTORIAL.deck.done, box: B ? String(B.choices) : null, hold: B && B.hold, ps0: circuitTutorialPickState(), obj: __ob(), pend: starterPending(), own0: tacticIds().filter(id => tacticOwned(id) > 0).length, deck0: deckActive() ? deckCount(deckActive(), 'tactic') + ':' + deckCount(deckActive(), 'energy') : 'none', shop0: typeof starterBuyWhyNot };
+        const P = id => { const r = circuitTutorialPickToggle(id), st = circuitTutorialPickState(); return [r, st.open, st.rows.filter(x => x.banners.length).length, starterPending(), starterPicked()].join(); };   /* (THE PICK'S PANEL, 2026-12-20: a row opened, another, shut) */
+        o.tog = [P('shell'), P('shift'), P('shift'), P('nothing')].join(' / '); P('spark'); o.ps1 = circuitTutorialPickState(); const C = k => { const r = circuitTutorialPickChip(k), st = circuitTutorialPickState(); return [r, st.chip, st.rows[0].effect, starterPending()].join('|'); };   /* (a banner unfolded, another, folded, one of another deck) */
+        o.chips = [C('tactic:heavy_blow'), C('energy:flux'), C('energy:flux'), C('tactic:perfect_block')]; C('tactic:quick_step'); P('spark'); o.chipShut = circuitTutorialPickState().chip; P('spark');
+        o.bad = circuitTutorialDeck('nothing'); const ice0 = energyCount('ice'); dialogueClear(); o.pick = circuitTutorialDeck('shell'); __tick(1); const d = deckActive(); o.ps2 = circuitTutorialPickState();   /* (TAKE SHELL: what its button calls) */
         o.got = [starterPicked(), d.name, deckCount(d), deckCount(d, 'energy'), deckHas(d, 'energy:none'), deckHas(d, 'energy:ice'), energyCount('ice') - ice0, STARTERS.shell.cards.map(c => (tacticOwned(c) >= 3) + '/' + deckHas(d, 'tactic:' + c)).join(), tacticOwned('res_frosted_ground'), tacticOwned('heavy_blow'), deckList().length].join(':');
         o.after = [circuitTutorialBeat(), circuitTutorialOn(), circuitTutorialHint(), dialogueLines().some(l => l.key === 'ctut:deck'), (objectiveCurrent() || {}).key || '', circuitTutorialDeck('spark')].join(); o.lines = __ctLines(); o.save = JSON.parse(localStorage.getItem('${SAVE}')); o.buy = [starterHas('shell'), starterHas('spark')].join(); return o; })()`);
     check('THE STARTER DECK\'S PICK (2026-12-19): after the evolve the Crystal asks, a box with the three (SPARK, SHELL, SHIFT; renamed 2026-12-20), each NAME · STYLE · DIFFICULTY, its line in the owner\'s words and its four cards, waiting; till then your deck is the ten NEUTRAL energy cards (a Carrier\'s prize cards are yours, in no deck); the one tapped is given (its 12 tactic cards, its RESONANCE card, 6 energy of its element, 2026-12-20), its deck of 25 built and in use; then the end, the save says so and which; the other two not sold (the owner, 2026-12-19: free at RP 1100 and 1200 once RP is built)', () => {
-        same(dk.box, 'SPARK \u00b7 ATTACK \u00b7 EASY|Hit first and hit hard. Push enemies back, break their blocks, and let one follower act twice.|\u25c6 HEAVY BLOW \u00b7 GUARD BREAK \u00b7 QUICK STEP \u00b7 TAG TEAM / SHELL \u00b7 DEFENSE \u00b7 EASY|Let them come to you. Block the hit, then strike back harder.|\u25c6 PERFECT BLOCK \u00b7 COUNTER \u00b7 BRACE \u00b7 BACKLASH / SHIFT \u00b7 CONTROL \u00b7 TRICKY|Move the fight. Pull, swap and shove enemies out of place, then hit them where they stand.|\u25c6 UNDERTOW \u00b7 SWAP \u00b7 VOID PULL \u00b7 QUAKE', 'the box: each deck\'s NAME · STYLE · DIFFICULTY, its line (the owner\'s script, 2026-12-20), its four cards under it, one deck a row'); same(dk.hold, true, 'it waits');
-        same(dk.obj, 'ct:deck / PICK YOUR STARTER DECK: SPARK, SHELL OR SHIFT. / TAP ONE: IT IS YOUR DECK.', 'the quest box');
+        same(dk.box, 'null', 'the Crystal\'s box: its line, no buttons (the decks are the panel\'s since 2026-12-20)'); same(dk.hold, true, 'it waits');
+        const ps = dk.ps0, sum = f => f.reduce((t, x) => t + Number(x.split('\u00d7')[1]), 0);
+        same([ps.title, ps.sub].join(' / '), 'CHOOSE YOUR STARTER DECK / EACH IS A DECK OF 25 CARDS. TAKE ONE AND ALL 25 ARE YOURS.', 'THE PICK\'S PANEL (the owner, 2026-12-20: "it\'s not clear that the user is receiving a deck"): its heading');
+        same(ps.rows.map(r => [r.head, r.tag, r.line, r.take, r.toggle].join('|')).join(' / '), 'SPARK \u00b7 ATTACK \u00b7 EASY|STARTER DECK \u00b7 25 CARDS|Hit first and hit hard. Push enemies back, break their blocks, and let one follower act twice.|TAKE SPARK|SHOW CARDS \u25be / SHELL \u00b7 DEFENSE \u00b7 EASY|STARTER DECK \u00b7 25 CARDS|Let them come to you. Block the hit, then strike back harder.|TAKE SHELL|SHOW CARDS \u25be / SHIFT \u00b7 CONTROL \u00b7 TRICKY|STARTER DECK \u00b7 25 CARDS|Move the fight. Pull, swap and shove enemies out of place, then hit them where they stand.|TAKE SHIFT|SHOW CARDS \u25be', 'each row a STARTER DECK of 25: NAME · STYLE · DIFFICULTY, its line (the owner\'s), TAKE, SHOW CARDS');
+        same(ps.rows.map(r => r.strip.join(', ')).join(' / '), 'HEAVY BLOW \u00d73, GUARD BREAK \u00d73, QUICK STEP \u00d73, TAG TEAM \u00d73, WARP FIELD \u00d71, \u25c6 6 NEUTRAL, \u25c6 6 FLUX / PERFECT BLOCK \u00d73, COUNTER \u00d73, BRACE \u00d73, BACKLASH \u00d73, FROSTED GROUND \u00d71, \u25c6 6 NEUTRAL, \u25c6 6 ICE / UNDERTOW \u00d73, SWAP \u00d73, VOID PULL \u00d73, QUAKE \u00d73, RIPTIDE CURRENT \u00d71, \u25c6 6 NEUTRAL, \u25c6 6 WATER', 'collapsed, each row\'s strip: its four cards ×3, its RESONANCE card, its energy by element');
+        same(JSON.stringify([ps.open, ps.chip, ps.rows.map(r => r.banners.length)]), '[null,null,[0,0,0]]', 'shut by default: no row open, no banners');
+        same(dk.tog, 'shell,shell,1,true, / shift,shift,1,true, / ,,0,true, / ,,0,true,', 'SHOW CARDS: SHELL opens; SHIFT opens and SHELL shuts (one at a time); SHIFT again shuts; a deck that is not one nothing; none of it picks (the pick still owed, nothing picked)');
+        const sp = dk.ps1.rows[0]; same(JSON.stringify([dk.ps1.open, sp.toggle, dk.ps1.rows[1].banners.length, dk.ps1.rows[2].banners.length, sp.strip.length]), '["spark","HIDE CARDS \u25b4",0,0,0]', 'SPARK open: its button HIDE CARDS, its strip become its banners, the others shut');
+        same(sp.banners.join(', '), 'HEAVY BLOW FREE \u00d73, GUARD BREAK FREE \u00d73, QUICK STEP FREE \u00d73, TAG TEAM FREE \u00d73, WARP FIELD 2 \u00d71, NEUTRAL ENERGY \u00d76, FLUX ENERGY \u00d76', 'open: a small banner a kind of card (the owner, 2026-12-20: "Just small little banners"), its NAME, its cost, how many; no card faces');
+        same(sum(sp.banners), 25, 'its banners count 25');
+        same(dk.chips.join(' / '), 'tactic:heavy_blow|tactic:heavy_blow|MODIFY \u00b7 FREE FOR BRAWLERS \u00b7 ANY OTHER CLASS 3 ENERGY \u00b7 That attack: \u00d71.5 damage, all physical. PUSH each enemy hit 1 hex.|true / energy:flux|energy:flux|ENERGY \u00b7 NO COST \u00b7 In a battle: 1 FLUX energy, to pay what a card costs.|true / |||true / |||true', 'a banner tapped unfolds its effect (its type, its cost, its words), one at a time; tapped again it folds; one of another deck nothing; none of it picks');
+        same(dk.chipShut, null, 'the row shut: no banner unfolded');
+        dk.ps0.rows.forEach(r => same(r.strip.reduce((t, x) => t + Number(x.split(/[\u00d7 ]/).filter(Boolean).find(y => /^\d+$/.test(y))), 0), 25, r.id + '\'s strip counts 25'));
+        same(JSON.stringify([dk.ps2.shown, dk.ps2.open, dk.ps2.chip]), '[false,null,null]', 'taken: the panel gone, no row open');
+        same(dk.obj, 'ct:deck / PICK YOUR STARTER DECK: SPARK, SHELL OR SHIFT. / SHOW CARDS TO LOOK INSIDE. TAKE ONE: IT IS YOUR DECK.', 'the quest box');
         same(JSON.stringify([dk.pend, dk.deck0, dk.shop0, dk.bad]), '[true,"0:10","undefined",false]', 'before: the pick owed, the deck ten energy cards and no tactic card (the Carriers\' prize cards, ' + dk.own0 + ' kinds, are owned and in no deck), none sold, a deck that is not one refused');
-        same(dk.pick, true, 'SHELL tapped'); same(dk.got, 'shell:SHELL:25:12:6:6:6:true/3,true/3,true/3,true/3:1:0:1', 'SHELL is yours: its deck of 25 in use (12 energy: 6 NEUTRAL, 6 ICE given with it, 2026-12-20), each of its four cards ×3 owned (a prize card more of one) and ×3 in it, FROSTED GROUND, none of SPARK\'s, one deck');
+        same(dk.pick, true, 'TAKE SHELL'); same(dk.got, 'shell:SHELL:25:12:6:6:6:true/3,true/3,true/3,true/3:1:0:1', 'SHELL is yours: its deck of 25 in use (12 energy: 6 NEUTRAL, 6 ICE given with it, 2026-12-20), each of its four cards ×3 owned (a prize card more of one) and ×3 in it, FROSTED GROUND, none of SPARK\'s, one deck');
         same(dk.after, 'done,false,,false,,false', 'the end: no beat running, no hint, no box, no quest, a second pick refused'); ok(dk.lines.some(l => l === 'crystal:' + dk.said), 'the Crystal\'s line: ' + dk.lines.join(' | '));
         same(JSON.stringify([dk.save.ctut.beat, dk.save.decks.starter, dk.save.decks.starters]), '["done","shell",["shell"]]', 'the save: the end, the starter picked'); same(dk.buy, 'true,false', 'SHELL is yours; SPARK is not, and no shop sells it (it will come free with RP, not built)');
     });
@@ -365,7 +381,7 @@ function toPick(G, rnd) {
     const oldChoose = JSON.parse(storeChoose[SAVE]); oldChoose.decks = { v: 1, tactics: Object.assign({}, G.J('TACTIC_START')), decks: [], use: 0 };
     const LK = await boot('?hexfloor&engine=3d&battles=cards&instinct', storeDeck), LC = await boot('?hexfloor&engine=3d&battles=cards&instinct', { [SAVE]: JSON.stringify(oldChoose) });
     check('a game saved at the starter deck\'s pick comes back at it, its box up again, the pick still owed; a game saved before the three starters (it has the old one) is offered none: evolved, it ends, its twelve cards as they were', () => {
-        const k = LK.J(`(function(){ __tick(2); const B = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:deck'); return [circuitTutorialBeat(), starterPending(), B ? B.choices.length : 0, followers.length].join(); })()`);
+        const k = LK.J(`(function(){ __tick(2); const B = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:deck'); return [circuitTutorialBeat(), starterPending(), B ? circuitTutorialPickRows().length : 0, followers.length].join(); })()`);
         const c = LC.J(`(function(){ const f = circuitTutorialPicked(), b0 = circuitTutorialBeat(), p0 = starterPicked(); __at(circuitTutorialSpots().stage); __tick(1); circuitTutorialChoose(); const el = circuitTutorialGift(f)[0]; circuitTutorialGiftEvolve(f, el); __tick(2);
             return [b0, p0, !!f.evolved, circuitTutorialBeat(), dialogueLines().some(l => l.key === 'ctut:deck'), Object.keys(TACTIC_START).every(id => tacticOwned(id) === 1), tacticIds().filter(id => tacticOwned(id) > 0).length, typeof starterBuyWhyNot === 'undefined'].join(); })()`);
         same(k, 'deck,true,3,3', 'saved at the pick: back at it, owed, the three in its box'); same(c, 'choose,old,true,done,false,true,12,true', 'the old starter: no pick, the end, its twelve cards kept; none of the three sold (they will come with RP)');
@@ -428,6 +444,45 @@ function toPick(G, rnd) {
         same(R.after, 'carrier,false,CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM', 'the beat, its form, the hint'); same(R.b1, ',8,quillstone,true|1', 'battle 1: its egg (form, level, what it grows into, drawn), your followers');
     });
 
+    // THE PICK'S PANEL IN A REAL BROWSER at 1024 x 768 (the owner, 2026-12-20: "show the cards within them in a small expandable format"): a new game put at the pick; the panel measured shut, a row
+    // opened by its SHOW CARDS, another, then TAKE SHIFT tapped
+    const PK = realPage('dev&hexfloor&engine=3d&battles=cards&instinct', `window.__errs = []; window.addEventListener('error', function (e) { window.__errs.push(String(e.message)); });
+(function wait(n) {
+  var ready = typeof STARTUP !== 'undefined' && (STARTUP.state === 'done' || STARTUP.state === 'failed') && typeof VIEW3D !== 'undefined' && (VIEW3D.state === 'ready' || VIEW3D.state === 'failed');
+  if (!ready && n < 1200) return setTimeout(function () { wait(n + 1); }, 100);
+  var out = { start: typeof STARTUP !== 'undefined' ? STARTUP.state : 'none', view: VIEW3D.state };
+  try { gameState.running = true;
+    var V = VIEW3D.view, dry = function (k) { V.dry(true); for (var i = 0; i < k; i++) render(); V.dry(false); render(); };
+    var P = function () { return document.getElementById('ctPick'); }, W = window.innerWidth, H = window.innerHeight;
+    var fit = function () { var el = P(); if (!el || el.style.display === 'none') return 'hidden'; var r = el.getBoundingClientRect(), bad = [];
+      if (r.left < 0 || r.top < 0 || r.right > W + 0.5 || r.bottom > H + 0.5) bad.push('off screen ' + [r.left, r.top, r.right, r.bottom].map(Math.round).join(','));
+      if (el.scrollWidth > el.clientWidth + 1) bad.push('wider inside ' + el.scrollWidth + '>' + el.clientWidth); if (el.scrollHeight > el.clientHeight + 1) bad.push('scrolls ' + el.scrollHeight + '>' + el.clientHeight);
+      [].forEach.call(el.querySelectorAll('.ctp-row.open .ctp-ban, .ctp-fx.on, .ctp-take, .ctp-show'), function (f) { var q = f.getBoundingClientRect(); if (q.right > r.right + 0.5 || q.left < r.left - 0.5) bad.push('a part outside ' + f.className); });
+      return bad.join(';') || 'fits'; };
+    var st = function () { var el = P(); return [[].map.call(el.querySelectorAll('.ctp-row'), function (r) { return r.classList.contains('open') ? r.getAttribute('data-id') : ''; }).filter(Boolean).join('+') || 'none', el.querySelectorAll('.ctp-row.open .ctp-ban').length,
+      [].reduce.call(el.querySelectorAll('.ctp-row.open .ctp-x'), function (t, b) { return t + Number(b.textContent.replace(/[^0-9]/g, '')); }, 0), starterPending()].join(); };
+    dry(3); dialogueClear(); _ctGo('deck'); dry(60);
+    out.size = W + 'x' + H; out.shut = P() ? [P().style.display, st(), fit(), P().querySelector('.ctp-title').textContent, [].map.call(P().querySelectorAll('.ctp-tag'), function (t) { return t.textContent; }).join('/')].join('|') : 'no panel';
+    P().querySelectorAll('.ctp-show')[0].click(); dry(2); out.spark = [st(), fit(), P().querySelectorAll('.ctp-show')[0].textContent, P().querySelectorAll('.fc-card').length].join('|');
+    P().querySelector('.ctp-row.open .ctp-ban').click(); dry(2); var fx = P().querySelectorAll('.ctp-fx.on'); out.chip = [fx.length, fx.length ? fx[0].textContent.slice(0, 30) : '', fit()].join('|');
+    P().querySelector('.ctp-row.open .ctp-ban').click(); dry(2); out.chipFold = P().querySelectorAll('.ctp-fx.on').length + ',' + starterPending();
+    P().querySelectorAll('.ctp-show')[1].click(); dry(2); out.shell = [st(), fit()].join('|');
+    P().querySelectorAll('.ctp-show')[1].click(); dry(2); out.shutAgain = st();
+    P().querySelectorAll('.ctp-take')[2].click(); dry(2); out.took = [starterPicked(), circuitTutorialBeat(), P().style.display].join();
+  } catch (e) { out.threw = String(e && e.stack || e).slice(0, 600); }
+  out.errs = window.__errs.slice(0, 6); var pre = document.createElement('pre'); pre.id = '__ci'; pre.style.display = 'none'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
+})(0);`, '1024,768');
+    group('IN A REAL BROWSER AT 1024 x 768: THE STARTER PICK\'S PANEL');
+    check('THE PICK\'S PANEL (2026-12-20): under the Crystal\'s line, on screen, shut by default; SHOW CARDS opens one deck on its banners, a kind of card each (one row at a time), a banner unfolding its effect, all on screen with no scrolling; shut again; TAKE SHIFT picks SHIFT and the panel goes', () => {
+        if (PK === null) { console.log('       (no Chromium here: not run)'); return; }
+        ok(!PK.none, 'the page left no result'); same(PK.threw || '', '', 'it threw'); same((PK.errs || []).join(), '', 'page errors'); same(PK.size, '1024x768', 'the window');
+        same(PK.shut, 'block|none,0,0,true|fits|CHOOSE YOUR STARTER DECK|STARTER DECK \u00b7 25 CARDS/STARTER DECK \u00b7 25 CARDS/STARTER DECK \u00b7 25 CARDS', 'shut: up, no row open, on screen with no scrolling, its heading, each a STARTER DECK of 25');
+        same(PK.spark, 'spark,7,25,true|fits|HIDE CARDS \u25b4|0', 'SPARK open: its seven banners, 25 cards, no card faces, on screen with no scrolling; not picked');
+        same(PK.chip, '1|MODIFY \u00b7 FREE FOR BRAWLERS \u00b7 A|fits', 'HEAVY BLOW\'s banner tapped: its effect unfolded under it, still no scrolling'); same(PK.chipFold, '0,true', 'tapped again: folded; nothing picked');
+        same(PK.shell, 'shell,7,25,true|fits', 'SHELL open, SPARK shut'); same(PK.shutAgain, 'none,0,0,true', 'shut again');
+        same(PK.took, 'shift,done,none', 'TAKE SHIFT: SHIFT yours, the end, the panel gone');
+    });
+
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');
     failLoudExit(failures);
 })().catch(failLoudCatch);
@@ -441,12 +496,12 @@ function findChromium() {
     return null;
 }
 // the game's page in a real browser (software WebGL), as tests/circuit.js runs it; its result is a hidden block (a page that leaves none is run once more)
-function realPage(query, post) { const r = onePage(query, post); return r && r.none ? onePage(query, post) : r; }
-function onePage(query, post) {
+function realPage(query, post, size) { const r = onePage(query, post, size); return r && r.none ? onePage(query, post, size) : r; }
+function onePage(query, post, size) {
     const bin = findChromium(); if (!bin) return null;
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ct-')), file = path.join(dir, 'game.html'), prof = path.join(dir, 'profile');
     fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => '<script>' + post + '</script></body>')); let dom = '';
-    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files', '--user-data-dir=' + prof, '--window-size=1180,820', '--virtual-time-budget=60000', '--dump-dom', 'file://' + file + '?' + query], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 480000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = String(e.stdout || ''); }
+    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files', '--user-data-dir=' + prof, '--window-size=' + (size || '1180,820'), '--virtual-time-budget=60000', '--dump-dom', 'file://' + file + '?' + query], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 480000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = String(e.stdout || ''); }
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     const m = dom.match(/<pre id="__ci"[^>]*>([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : { none: true };
 }
