@@ -12,7 +12,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Bigger hit numbers** (`CARD_BATTLE.floorLook.num` 1.5, `CARD_BATTLE.numCol`): in a colour for each damage type (elemental keeps its element's).
 - **Fixed with it:** `js/dialogue.js` `_dlgImg` asks for no picture where the page has no `Image` (a test's stand-in page).
 - **The agent's, provisional:** the 3 s, the card's look, the colours, the 1.5×.
-- **Checked:** `tests/cardbattle.js` EASY TO READ; `cardbattle`, `circuit`, `cardfan` passing; in a real browser, the Fire Carrier's battle (pictures `design/battle-readability/`). Not tested on an iPad.
+- **Checked:** `tests/cardbattle.js` EASY TO READ; the full run (136 suites, 13 min): all passing but two checks that fail now and then, the same on untouched main (`2026-11-17lt`): THE ROBOTS ROLL THEIR OWN ACCURACY (`cardbattle`; 1 in 5 runs on main, 2 in 7 here) and SWEET SCENT (`secondattacks`); each passed on its rerun. In a real browser, the Fire Carrier's battle (pictures `design/battle-readability/`). Not tested on an iPad.
 
 ### Build `2026-11-17lt` · branch `claude/friendly-thompson-w581x0` (over `2026-11-17ls`) · R4: THE ROBOTS' FORMS CAST THEIR SECONDARIES AND ULTIMATES
 - **The ask** (the owner, 2026-12-20): "make sure that the robots are utilizing their full kit when it comes to battles". Until now a robot's forms struck with their everyday hit only (Brak's SINKHOLE apart).
