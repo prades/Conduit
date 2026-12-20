@@ -53223,7 +53223,7 @@ const CIRCUIT_TUTORIAL = {
     deck: { ask: "One last thing before I let you loose: every contestant plays a deck. Three styles. Pick yours.", done: "A fine choice! Now go. My Circuit is yours!" },
     rnd: null,
 };
-const _ct = { pickOpen: null, pickEl: null, pickRows: null, pickShown: false, pickKey: "", lesson: null, beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, away: false, ringAt: -1e9, hintEl: null, hintNow: "", hops: [], robotEvolved: null };
+const _ct = { pickOpen: null, pickChip: null, pickEl: null, pickRows: null, pickShown: false, pickKey: "", lesson: null, beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, away: false, ringAt: -1e9, hintEl: null, hintNow: "", hops: [], robotEvolved: null };
 function _ctF() { return typeof frame !== "undefined" ? frame : 0; }
 function _ctRnd() { return (CIRCUIT_TUTORIAL.rnd || Math.random)(); }
 function _ctSkip() { return /[?&]tutorial=skip\b/.test((typeof window !== "undefined" && window.location && window.location.search) || ""); }
@@ -53387,6 +53387,7 @@ function _ctDeckLine() {
     if (typeof dialogueSay !== "function" || typeof starterIds !== "function")
         return;
     _ct.pickOpen = null;
+    _ct.pickChip = null;
     dialogueSay("crystal", CIRCUIT_TUTORIAL.deck.ask, { key: "ctut:deck", group: "ctut:deck", hold: true });
 }
 function circuitTutorialDeck(id) {
@@ -53396,6 +53397,7 @@ function circuitTutorialDeck(id) {
     if (typeof dialogueDismiss === "function")
         dialogueDismiss("ctut:deck");
     _ct.pickOpen = null;
+    _ct.pickChip = null;
     _ctPickSync();
     _ctSay(CIRCUIT_TUTORIAL.deck.done);
     _ctGo("done");
@@ -53404,8 +53406,9 @@ function circuitTutorialDeck(id) {
 const CT_PICK = {
     title: "CHOOSE YOUR STARTER DECK", sub: "EACH IS A DECK OF 25 CARDS. TAKE ONE AND ALL 25 ARE YOURS.",
     tag: n => "STARTER DECK \u00b7 " + n + " CARDS", show: "SHOW CARDS \u25be", hide: "HIDE CARDS \u25b4", take: name => "TAKE " + name,
-    w: 720, scale: 0.64, gap: 14, edge: 16,
+    w: 720, gap: 14, edge: 16,
     resCol: "#5ff3ff", typeCol: { action: "#ffe733", modify: "#ff9a3c", twice: "#c08aff", team: "#5cf2a6", resonance: "#5ff3ff" },
+    typeWord: { action: "ACTION", modify: "MODIFY", twice: "ACT TWICE", team: "TEAM", resonance: "RESONANCE", attach: "ENERGY" },
 };
 function circuitTutorialPickRows() {
     if (typeof starterIds !== "function")
@@ -53422,30 +53425,47 @@ function circuitTutorialPickRows() {
         return { id, name: S.name, head: starterHead(id), line: S.line, col: S.col, total: cards.reduce((t, c) => t + c.n, 0), cards };
     });
 }
-function _ctPickFace(c) {
-    if (c.kind !== "energy")
-        return typeof tacticFaceModel === "function" ? tacticFaceModel(c.id) : null;
-    const card = typeof energyCardOf === "function" ? energyCardOf(c.id) : null, m = card && typeof _cdFaceModel === "function" ? _cdFaceModel(card) : { type: "attach", cost: null, kind: "ENERGY", el: c.id, name: c.name, who: "Any follower", fx: "" };
-    m.elsym = c.id === "none" ? "shard" : (typeof ELEMENT_ICON !== "undefined" && ELEMENT_ICON[c.id]) || c.id;
-    return m;
+function _ctPickCol(c) { return c.kind === "energy" ? ((typeof _cfElCol === "function" && _cfElCol(c.id)) || "#c8d4ee") : c.kind === "resonance" ? CT_PICK.resCol : CT_PICK.typeCol[c.type] || "#ffe733"; }
+function _ctPickCost(c) { if (c.kind === "energy" || typeof tacticFaceModel !== "function")
+    return ""; const m = tacticFaceModel(c.id); return !m || m.cost === null || m.cost === undefined ? "" : m.cost === 0 ? "FREE" : String(m.cost); }
+function _ctPickEffect(c) {
+    const plain = t => typeof cardFacePlain === "function" ? cardFacePlain(t) : String(t || "");
+    if (c.kind === "energy") {
+        const card = typeof energyCardOf === "function" ? energyCardOf(c.id) : null, m = card && typeof _cdFaceModel === "function" ? _cdFaceModel(card) : null;
+        return CT_PICK.typeWord.attach + " \u00b7 NO COST \u00b7 " + plain(m ? m.fx : "");
+    }
+    const d = typeof tacticDef === "function" ? tacticDef(c.id) : null, m = typeof tacticFaceModel === "function" ? tacticFaceModel(c.id) : null;
+    return (CT_PICK.typeWord[c.type] || "TACTIC") + " \u00b7 " + (typeof tacticCostWords === "function" ? tacticCostWords(c.id) : "") + " \u00b7 " + plain(m ? m.fx : d ? d.fx : "");
+}
+function _ctPickIcon(c) {
+    if (c.kind === "energy")
+        return typeof iconSVG === "function" ? iconSVG(c.id === "none" ? "shard" : (typeof ELEMENT_ICON !== "undefined" && ELEMENT_ICON[c.id]) || c.id, _ctPickCol(c), 15) : "";
+    return typeof cardIconSvg === "function" ? cardIconSvg(c.id) : "";
 }
 function circuitTutorialPickToggle(id) {
     if (_ct.beat !== "deck" || typeof starterDef !== "function" || !starterDef(id))
         return _ct.pickOpen || null;
     _ct.pickOpen = _ct.pickOpen === id ? null : id;
+    _ct.pickChip = null;
     _ctPickFill();
-    if (_ct.pickOpen && _ct.pickEl && _ct.pickRows) {
-        const r = _ct.pickRows[id];
-        if (r && r.row && Number.isFinite(r.row.offsetTop))
-            _ct.pickEl.scrollTop = Math.max(0, r.row.offsetTop - 8);
-    }
     return _ct.pickOpen;
+}
+function circuitTutorialPickChip(key) {
+    const r = _ct.pickOpen ? circuitTutorialPickRows().find(x => x.id === _ct.pickOpen) : null;
+    if (_ct.beat !== "deck" || !r || !r.cards.some(c => c.key === key))
+        return _ct.pickChip || null;
+    _ct.pickChip = _ct.pickChip === key ? null : key;
+    _ctPickFill();
+    return _ct.pickChip;
 }
 function circuitTutorialPickState() {
     const rows = circuitTutorialPickRows();
-    return { shown: !!_ct.pickShown, open: _ct.pickOpen || null, title: CT_PICK.title, sub: CT_PICK.sub,
-        rows: rows.map(r => ({ id: r.id, head: r.head, tag: CT_PICK.tag(r.total), line: r.line, take: CT_PICK.take(r.name), toggle: _ct.pickOpen === r.id ? CT_PICK.hide : CT_PICK.show, strip: r.cards.map(_ctPickChipWords),
-            faces: _ct.pickOpen === r.id ? r.cards.map(c => { const m = _ctPickFace(c); return (m ? m.name : "?") + " \u00d7" + c.n; }) : [] })) };
+    return { shown: !!_ct.pickShown, open: _ct.pickOpen || null, chip: _ct.pickChip || null, title: CT_PICK.title, sub: CT_PICK.sub,
+        rows: rows.map(r => {
+            const open = _ct.pickOpen === r.id, c = open && _ct.pickChip ? r.cards.find(x => x.key === _ct.pickChip) : null;
+            return { id: r.id, head: r.head, tag: CT_PICK.tag(r.total), line: r.line, take: CT_PICK.take(r.name), toggle: open ? CT_PICK.hide : CT_PICK.show, strip: open ? [] : r.cards.map(_ctPickChipWords),
+                banners: open ? r.cards.map(x => [x.name, _ctPickCost(x), "\u00d7" + x.n].filter(Boolean).join(" ")) : [], effect: c ? _ctPickEffect(c) : "" };
+        }) };
 }
 function _ctPickChipWords(c) { return c.kind === "energy" ? "\u25c6 " + c.n + " " + c.short : c.name + " \u00d7" + c.n; }
 const _CT_PICK_CSS = "#ctPick{position:fixed;z-index:44;display:none;box-sizing:border-box;padding:12px 14px 14px;background:rgba(7,11,24,.96);border:2px solid #19e6c1;color:#e8f0ff;" +
@@ -53454,7 +53474,7 @@ const _CT_PICK_CSS = "#ctPick{position:fixed;z-index:44;display:none;box-sizing:
     "#ctPick .ctp-title{font:italic 900 20px/1.1 var(--neo-font,sans-serif);letter-spacing:.08em;color:#19e6c1}" +
     "#ctPick .ctp-sub{font:700 11px/1.3 monospace;letter-spacing:.05em;color:#8aa0c8;margin:3px 0 2px}" +
     "#ctPick .ctp-row{margin-top:10px;padding:9px 12px 10px;border:2px solid var(--c);background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px}" +
-    "#ctPick .ctp-top{grid-column:1/3}#ctPick .ctp-body{min-width:0}#ctPick .ctp-cards{grid-column:1/3}" +
+    "#ctPick .ctp-top{grid-column:1/3}#ctPick .ctp-body{min-width:0}" +
     "#ctPick .ctp-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}" +
     "#ctPick .ctp-head{font:italic 900 18px/1.1 var(--neo-font,sans-serif);letter-spacing:.05em;color:#fff}" +
     "#ctPick .ctp-tag{font:800 11px/1 monospace;letter-spacing:.06em;color:#070b16;background:var(--c);padding:4px 8px;white-space:nowrap}" +
@@ -53463,13 +53483,25 @@ const _CT_PICK_CSS = "#ctPick{position:fixed;z-index:44;display:none;box-sizing:
     "#ctPick .ctp-chip{font:800 11px/1 system-ui,-apple-system,sans-serif;letter-spacing:.03em;text-transform:uppercase;padding:5px 7px;background:#0b1226;border-left:3px solid var(--k);color:#e8eeff;white-space:nowrap}" +
     "#ctPick .ctp-chip i{font-style:normal;color:var(--k);margin-left:4px}" +
     "#ctPick .ctp-acts{min-width:160px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;margin-top:6px}#ctPick .ctp-acts button{width:100%}" +
-    "#ctPick button{min-height:40px;padding:0 16px;font:italic 900 14px/1 var(--neo-font,sans-serif);letter-spacing:.06em;cursor:pointer;touch-action:manipulation;border-radius:0}" +
+    "#ctPick button{min-height:40px;padding:0 16px;white-space:nowrap;font:italic 900 14px/1 var(--neo-font,sans-serif);letter-spacing:.06em;cursor:pointer;touch-action:manipulation;border-radius:0}" +
     "#ctPick .ctp-show{background:transparent;border:2px solid var(--c);color:var(--c)}" +
     "#ctPick .ctp-take{background:var(--c);border:2px solid var(--c);color:#070b16;padding:0 20px}" +
-    "#ctPick .ctp-cards{display:none;flex-wrap:wrap;gap:12px 10px;margin-top:10px;padding-top:8px}" +
-    "#ctPick .ctp-row.open .ctp-cards{display:flex}" +
-    "#ctPick .ctp-face{position:relative;flex:none}#ctPick .ctp-sc{position:absolute;left:0;top:0;transform-origin:0 0}" +
-    "#ctPick .ctp-n{position:absolute;right:6px;top:26px;z-index:5;background:#ffe733;color:#070b16;font:italic 900 15px/1 var(--neo-font,sans-serif);padding:3px 6px;box-shadow:0 2px 5px rgba(0,0,0,.6)}";
+    "#ctPick .ctp-list{display:none;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:6px}" +
+    "#ctPick .ctp-row.open .ctp-strip{display:none}#ctPick .ctp-row.open .ctp-list{display:grid}" +
+    "#ctPick.has-open .ctp-row:not(.open){padding:6px 12px}#ctPick.has-open .ctp-row:not(.open) .ctp-body,#ctPick.has-open .ctp-row:not(.open) .ctp-tag{display:none}" +
+    "#ctPick.has-open .ctp-row:not(.open) .ctp-top{grid-column:1/2}#ctPick.has-open .ctp-row:not(.open) .ctp-acts{flex-direction:row;margin-top:0;align-items:center}" +
+    "#ctPick.has-open .ctp-row:not(.open) button{min-height:36px}" +
+    "#ctPick .ctp-ban{display:flex;align-items:center;gap:7px;min-height:30px;margin-bottom:5px;padding:0 8px 0 0;width:100%;box-sizing:border-box;background:#0b1226;border:0;border-left:4px solid var(--k);" +
+    "color:#e8eeff;font:800 12px/1 system-ui,-apple-system,sans-serif;font-style:normal;letter-spacing:.03em;text-transform:uppercase;text-align:left;min-width:0}" +
+    "#ctPick button.ctp-ban{min-height:30px;padding:0 8px 0 0;font:800 12px/1 system-ui,-apple-system,sans-serif;letter-spacing:.03em}" +
+    "#ctPick .ctp-ban.on{background:#16203f;box-shadow:inset 0 0 0 1px var(--k)}" +
+    "#ctPick .ctp-ic{flex:none;width:22px;height:22px;margin-left:6px;display:flex;align-items:center;justify-content:center;color:var(--k)}#ctPick .ctp-ic svg{width:16px;height:16px}" +
+    "#ctPick .ctp-nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+    "#ctPick .ctp-co{flex:none;min-width:18px;padding:3px 5px;background:#ffe733;color:#070b16;font:italic 900 11px/1 var(--neo-font,sans-serif);text-align:center;clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px)}" +
+    "#ctPick .ctp-co.free{background:#c8d4ee}" +
+    "#ctPick .ctp-x{flex:none;color:var(--k);font:italic 900 13px/1 var(--neo-font,sans-serif)}" +
+    "#ctPick .ctp-fx{grid-column:1/-1;display:none;margin:-1px 0 6px;padding:6px 9px;background:#101a36;border-left:4px solid var(--k);font:600 12px/1.3 system-ui,-apple-system,sans-serif;color:#dfe8ff}" +
+    "#ctPick .ctp-fx.on{display:block}#ctPick .ctp-fx b{color:var(--k);font-weight:800}";
 function _ctPickEl(tag, cls, text) { const e = document.createElement(tag); if (cls)
     e.className = cls; if (text !== undefined)
     e.textContent = text; return e; }
@@ -53503,17 +53535,39 @@ function _ctPickMake() {
         const body = _ctPickEl("div", "ctp-body");
         body.appendChild(_ctPickEl("div", "ctp-line", r.line));
         row.appendChild(body);
-        const strip = _ctPickEl("div", "ctp-strip");
-        for (const c of r.cards) {
-            const k = c.kind === "energy" ? ((typeof _cfElCol === "function" && _cfElCol(c.id)) || "#c8d4ee") : c.kind === "resonance" ? CT_PICK.resCol : CT_PICK.typeCol[c.type] || "#ffe733";
-            const chip = _ctPickEl("span", "ctp-chip");
+        const strip = _ctPickEl("div", "ctp-strip"), list = _ctPickEl("div", "ctp-list"), bans = {};
+        r.cards.forEach((c, i) => {
+            const k = _ctPickCol(c), chip = _ctPickEl("span", "ctp-chip");
             _ctPickVar(chip, "--k", k);
             chip.appendChild(_ctPickEl("span", "", c.kind === "energy" ? "\u25c6 " + c.short : c.name));
             chip.appendChild(_ctPickEl("i", "", "\u00d7" + c.n));
             strip.appendChild(chip);
-        }
+            const b = _ctPickEl("button", "ctp-ban"), j = Math.floor(i / 2);
+            b.type = "button";
+            b.setAttribute("data-key", c.key);
+            b.setAttribute("aria-expanded", "false");
+            _ctPickVar(b, "--k", k);
+            b.style.gridRow = String(2 * j + 1);
+            b.style.gridColumn = String(i % 2 + 1);
+            const ic = _ctPickEl("span", "ctp-ic");
+            ic.innerHTML = _ctPickIcon(c);
+            b.appendChild(ic);
+            b.appendChild(_ctPickEl("span", "ctp-nm", c.name));
+            const cost = _ctPickCost(c);
+            if (cost)
+                b.appendChild(_ctPickEl("span", "ctp-co" + (cost === "FREE" ? " free" : ""), cost));
+            b.appendChild(_ctPickEl("span", "ctp-x", "\u00d7" + c.n));
+            const fx = _ctPickEl("div", "ctp-fx");
+            _ctPickVar(fx, "--k", k);
+            fx.style.gridRow = String(2 * j + 2);
+            b.addEventListener("click", () => circuitTutorialPickChip(c.key));
+            list.appendChild(b);
+            list.appendChild(fx);
+            bans[c.key] = { b, fx, c };
+        });
         strip.addEventListener("click", () => circuitTutorialPickToggle(r.id));
         body.appendChild(strip);
+        body.appendChild(list);
         const acts = _ctPickEl("div", "ctp-acts"), show = _ctPickEl("button", "ctp-show", CT_PICK.show), take = _ctPickEl("button", "ctp-take", CT_PICK.take(r.name));
         show.type = take.type = "button";
         show.setAttribute("aria-expanded", "false");
@@ -53522,10 +53576,8 @@ function _ctPickMake() {
         acts.appendChild(show);
         acts.appendChild(take);
         row.appendChild(acts);
-        const cards = _ctPickEl("div", "ctp-cards");
-        row.appendChild(cards);
         root.appendChild(row);
-        _ct.pickRows[r.id] = { row, show, cards, data: r, filled: false };
+        _ct.pickRows[r.id] = { row, show, bans };
     }
     document.body.appendChild(root);
     _ct.pickEl = root;
@@ -53535,28 +53587,20 @@ function _ctPickMake() {
 function _ctPickFill() {
     if (!_ct.pickRows)
         return;
-    const s = CT_PICK.scale, w = Math.round(225 * s), h = Math.round(315 * s);
+    if (_ct.pickEl && _ct.pickEl.classList)
+        _ct.pickEl.classList.toggle("has-open", !!_ct.pickOpen);
     for (const id in _ct.pickRows) {
         const R = _ct.pickRows[id], open = _ct.pickOpen === id;
         R.row.classList.toggle("open", open);
         R.show.textContent = open ? CT_PICK.hide : CT_PICK.show;
         R.show.setAttribute("aria-expanded", open ? "true" : "false");
-        if (open && !R.filled && typeof cardFaceHTML === "function") {
-            R.filled = true;
-            for (const c of R.data.cards) {
-                const m = _ctPickFace(c);
-                if (!m)
-                    continue;
-                const f = _ctPickEl("div", "ctp-face");
-                f.style.width = w + "px";
-                f.style.height = h + "px";
-                const sc = _ctPickEl("div", "ctp-sc");
-                sc.style.transform = "scale(" + s + ")";
-                sc.innerHTML = cardFaceHTML(m);
-                f.appendChild(sc);
-                f.appendChild(_ctPickEl("b", "ctp-n", "\u00d7" + c.n));
-                R.cards.appendChild(f);
-            }
+        for (const key in R.bans) {
+            const B = R.bans[key], on = open && _ct.pickChip === key;
+            B.b.classList.toggle("on", on);
+            B.b.setAttribute("aria-expanded", on ? "true" : "false");
+            B.fx.classList.toggle("on", on);
+            if (on)
+                B.fx.textContent = _ctPickEffect(B.c);
         }
     }
 }
