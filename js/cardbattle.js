@@ -2496,14 +2496,14 @@ const CARD_CHANCE = {
     // THE DEC 9-10 SET, THE REST OF ITS FIRST PART (the owner, 2026-12-11, docs/CARD-SET-3-VETTING.md §8: "Interview me", every amount his; "Record, then build some"). Any follower's (no card
     // exclusive); rarity by cost, in Pack 1 and Series 2 as BACKLASH. RAW POWER and HONED EDGE have no element (the page homed them in rock and metal, which the game has not: OPEN). THE AGENT'S,
     // PROVISIONAL: the words; AMPED's +25% on the attack it is put on too; AFFINITY only on an attack that takes the energy's bonus; HANDOFF's ally the one beside the enemy nearest the card's
-    // follower; DEAD MAN'S SWITCH's 3 Instinct paid as 3 of the squad's levels.
+    // follower; DEAD MAN'S SWITCH's 3 Instinct paid as 3 of the squad's levels (a trick card since 2026-12-20).
     raw_power:     { name: "RAW POWER", tc: 5, el: null, role: null, cost: 1, attack: true, mult: 1.5, raw: true, tgt: "One of its attacks", shape: "attack", face: "<<That attack:>> {{×1.5}} damage. It puts on no status." },
     honed_edge:    { name: "HONED EDGE", tc: 5, el: null, role: null, cost: 1, attack: true, mult: 1.5, cond: "slash", tgt: "One of its attacks", shape: "attack", face: "<<That attack:>> {{×1.5}} damage if it is Slashing." },
     affinity:      { name: "AFFINITY", tc: 5, el: "electric", role: null, cost: 1, attack: true, mult: 1, affinity: 2, tgt: "One of its attacks", shape: "attack", face: "<<That attack:>> each energy of its own element on it adds {{20%}}, not 10%." },
     amped:         { name: "AMPED", tc: 5, el: "electric", role: null, cost: 1, attack: true, mult: 1.25, amp: 2, tgt: "One of its attacks", shape: "attack", face: "<<That attack:>> {{+25%}} damage, and its next {{2}} basic hits too." },
     handoff:       { name: "HANDOFF", tc: 5, el: "blossom", role: null, cost: 1, attack: true, mult: 1, handoff: true, tgt: "One of its attacks", shape: "attack", face: "<<That attack:>> the nearest ally beside the enemy hits it too, its basic hit, free." },
     on_a_roll:     { name: "ON A ROLL", tc: 5, el: "fire", role: null, cost: 1, self: true, roll: 0.25, tgt: "Itself", shape: "self", face: "No attack this turn. Each knockout: its attacks {{+25%}}, all battle." },
-    dead_mans_switch: { name: "DEAD MAN'S SWITCH", tc: 5, el: "flux", role: null, cost: 0, instinct: 3, self: true, dms: true, tgt: "Itself", shape: "self", face: "No attack this turn. Till its next turn, the enemy that knocks it out falls too.", foot: "Pays <b>3 Instinct</b>, no energy" },
+    // (DEAD MAN'S SWITCH was here: a TRICK CARD since 2026-12-20, the cube's, any class's: js/cubeoptions.js; the owner: "Becomes trick only". Its arming and its fall stay below: _cbDmsArmed)
     // REFRESH (the owner, 2026-12-13: "a card that will refresh the [...] nearby followers secondary attack. If it's on cooldown. This would be for mages only"; asked: "Beside it", "Uses its turn",
     // "1 energy", "Packs"): a Mage's ACTION card; every ally beside it whose Secondary is cooling down (its RECHARGE: a Brawler's or a Technician's, §2.55) has it ready at once. Refused, nothing paid,
     // when no ally beside it is cooling down. THE AGENT'S, PROVISIONAL: the name, the words, its element (electric, the Mages' archetype), not the Mage itself (its own Secondary has no cooldown)

@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-20
 
+### Build `2026-11-17ma` · branch `claude/element-chart` (over `2026-11-17ly`) · DEAD MAN'S SWITCH, THE FIRST TRICK CARD
+- **The ask** (the owner, 2026-12-20): "create the trick card with the same specs and treat it like its own class, even though each class can use it"; question boxes: "Becomes trick only", "No attack, as before", "Takes a class card's place", "Skull and crossbones".
+- **The trick card** (`js/cubeoptions.js` `CUBE_OPTIONS.dead_mans_switch`, `CUBE_TRICK`): a cube's option of the class trick, every class's, one of the four brought; dropped on one of yours, its turn spent and armed as the old card (`_cbDmsArmed`); ready at Instinct 4, pays 3 levels, no power (the agent's); the cube's card for the round; in the default four first.
+- **Its face** (`js/cardfan.js` `_cfClassFace`, `game.html` `.cf-trick`, `.cl-xxlong`): TRICK CARD · ANY CLASS, the skull (`js/cardicons.js` `"class:trick"`, game-icons.net), purple-pink, 3 INSTINCT at its foot; the class tab lists it as ☠ TRICK (`js/cardsui.js`).
+- **The deck card removed** (`js/cardbattle.js` `CARD_CHANCE`); owned copies paid back at Unrefined (`js/decks.js` `TACTIC_CUT`); the refund line's names without underscores. Tactic cards a run can own: 81 (82); Pack 1's 75, Series 2's 77.
+- **Checked:** `tests/cardbattle.js` THE TRICK CARD (new), the frame, the class screen and the counts updated; `tests/cardface.js` 81; the touched suites (cardbattle, cardfan, cards, packs, series2, classcards, cardface, circuit) pass; in a real browser the card in a battle's fan and played on a follower.
+
 ### Build `2026-11-17ly` · branch `claude/element-chart` (over `2026-11-17lw`) · THE CLASS CARDS' NEW LOOK
 - **The ask** (the owner, 2026-12-20): "a real polish that would make each class card recognizable and apart from the regular series cards, like the tactic cards", "the class icon prominently in the background, as well as a new player class background texture". Draft 1 (`design/cards/class/class-cards-draft1.jpg`) approved; the icons chosen: the Gambler a poker hand, the Technomancer circuitry, the Mutator DNA (game-icons.net, CC BY 3.0) (`PLAYER-CLASSES.md`).
 - **The face** (`js/cardfan.js` `_cfClassFace`, `game.html` `.cl-*`; icons `js/cardicons.js` `"class:<class>"`): every class card (a cube's option) in the battle's fan in a frame of its own, cut corners and a bevel in its class's colour, the shared player-class texture (the cube's screen: dots and scan lines), its class's icon big behind it, CLASS CARD and the class in the band, its power dots and Instinct level, its symbol in a round medallion, where to drop it, THE CUBE PLAYS IT at its foot.

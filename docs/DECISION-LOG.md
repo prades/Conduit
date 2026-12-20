@@ -12,6 +12,13 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: DEAD MAN'S SWITCH becomes the first trick card, a class of its own any class can use (2026-12-20, build `2026-11-17ma`)
+- **The owner:** "create the trick card with the same specs and treat it like its own class, even though each class can use it"; "Becomes trick only", "No attack, as before", "Takes a class card's place", "Skull and crossbones".
+- **Decision:** a cube's option of the class trick, every class's, one of the four brought; no attack for its follower that turn, its killer falls too till its next turn; 3 Instinct levels; the deck card removed and paid back.
+- **Superseded:** DEAD MAN'S SWITCH as a deck card, "Deck card, paid like a trick" (2026-12-11, `CARD-SET-3-VETTING.md`).
+- **The agent's, provisional:** no power; the cube's one card that round; the trick card first in the default four; the colour `#ff5fd2`.
+- **Canonical:** `PLAYER-CLASSES.md` (the first trick card). **Code:** `js/cubeoptions.js`, `js/cardfan.js`, `js/cardicons.js`, `js/decks.js`, `js/cardbattle.js`, `js/cardsui.js`.
+
 ## DECISION: SHUFFLE only on an empty deck; the robots' decks rebuilt like the starters; INTELLIGENCE fixed per form; passing by for every single-target attack; the starters SPARK, SHELL, SHIFT with 6 + 6 energy (2026-12-20, branch `claude/start-game-project-HSh7Z` over `2026-11-17lu`, not stamped)
 - **The owner** (question boxes, `TACTIC-VETTING.md`, "More open questions answered"): SHUFFLE "Only when the deck is empty"; the robots' decks "Rebuild like starters"; INTELLIGENCE "Fixed per form"; passing by "Yes, all single-target"; the starters "SPARK / SHELL / SHIFT", the pick box's script "Use as drafted"; their energy "6 neutral + 6 own".
 - **Decision:** SHUFFLE comes only once the deck is empty, both sides; every robot's deck is about half energy and half tactic cards at every stage (the agent's draft: 10 + 10 to 12 + 13), its own cards repeated, mostly its element's energy with a NEUTRAL share where it spends its hand; INTELLIGENCE never grows with level; a single-target Secondary or Ultimate (TOXIC THREAD, TAPROOT, CONSUME) at one that passed through its reach is cast from where the attacker stands, ACCURACY then INTELLIGENCE, both sides; the starters are SPARK · ATTACK · EASY, SHELL · DEFENSE · EASY, SHIFT · CONTROL · TRICKY with the owner's lines, a save's old ids read as the new; their energy 6 NEUTRAL + 6 own for a new pick.

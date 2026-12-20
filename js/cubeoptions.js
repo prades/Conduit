@@ -45,20 +45,32 @@ const CUBE_OPTIONS = {
     adapt:         { cls: "mutator", name: "ADAPT", level: 2, cost: 1, aim: "ally", fx: "One of yours cannot be given any status it has already had this battle." },
     catalyst:      { cls: "mutator", name: "CATALYST", level: 3, cost: 1, aim: "none", turns: 1, fx: "Every harmful status on the enemies lasts one turn longer." },
     evolve:        { cls: "mutator", name: "EVOLVE", level: 5, cost: 2, aim: "none", off: true, fx: "Nothing for now: its extra card a round was dropped (2026-12-19); what it does next is open." },   // (the owner, 2026-12-19: "Drop the extra card"; the Instinct upgrade it gave is gone with the choice: docs/OPEN-QUESTIONS.md)
+    // TRICK CARDS (the owner, 2026-12-20: "the class cards and the trick cards are one and the same. Trick cards can be used by any class"; "one trick card that exists already is Dead Man's
+    // Switch. Go ahead and create the trick card with the same specs and treat it like its own class, even though each class can use it"; asked: "Becomes trick only", "No attack, as before", "Takes a
+    // class card's place", "Skull and crossbones"): a class of their own, "trick" (CUBE_TRICK), every class's (cubeOptionIds), one of the four brought in a class card's place. DEAD MAN'S SWITCH,
+    // the deck card it was (js/cardbattle.js, the Dec 9-10 set) cut and paid back (js/decks.js TACTIC_CUT): dropped on one of yours, it makes no attack this turn, and till its next turn the enemy
+    // that knocks it out falls too (js/cardbattle.js _cbDmsArmed, cardBattleFelled); it pays 3 Instinct levels, as the card did, and no power. THE AGENT'S, PROVISIONAL: no power; the cube's one
+    // card that round, as a class card; in the four brought before the class cards when none is chosen (cubeLoadout); the trick colour.
+    dead_mans_switch: { cls: "trick", name: "DEAD MAN'S SWITCH", level: 4, cost: 0, instinct: 3, aim: "ally", dms: true, fx: "No attack this turn. Till its next turn, the enemy that knocks it out falls too." }   // (the deck card's own words; its 3 Instinct at the card's foot),
 };
 CARD_BATTLE.cubeOptions = true;
 // THEIR SYMBOLS (the owner, 2026-12-05: "Symbols now, art later"; "A look of their own"): each borrows a symbol the game already has (js/cardicons.js, game-icons.net, CC BY 3.0: the credit is on the
 // CARDS screen), the nearest in meaning, as "option:<id>", on a plate in the class's colour. The choice of symbols is the agent's; proper pictures are a later pass.
 const CUBE_OPTION_ICON = { insurance: "second_wind", hot_streak: "finisher", all_in: "gambler", wheel_of_fortune: "encore", house_edge: "sleight", jackpot: "lucky_draw",
     transfer: "charged_wiring", backup: "stacked_deck", capacitor: "capacitor_bank", salvage: "spare_parts_kit", grid_link: "prototype_x", uplink: "overclock_chip",
-    sample: "ash_surgeon", ground: "static_lock", regrow: "regrowth_sac", adapt: "chitin_scale", catalyst: "mireblight", evolve: "attuned_core" };
+    sample: "ash_surgeon", ground: "static_lock", regrow: "regrowth_sac", adapt: "chitin_scale", catalyst: "mireblight", evolve: "attuned_core", dead_mans_switch: "dead_mans_switch" };   // (DEAD MAN'S SWITCH: the symbol it had as a deck card)
 if (typeof CARD_ICONS !== "undefined") for (const id in CUBE_OPTION_ICON) { const from = CUBE_OPTION_ICON[id]; if (CARD_ICONS[from]) { CARD_ICONS["option:" + id] = CARD_ICONS[from]; if (typeof CARD_ICON_SOURCE !== "undefined") CARD_ICON_SOURCE["option:" + id] = CARD_ICON_SOURCE[from]; } }
 var CUBE_LOADOUT = {};   // class -> the option ids chosen (unset: the four of the lowest levels). A `var`: in the players' one script (dist/conduit.js) js/decks.js's deckReset runs at its load, before this line, and reaches cubeLoadoutReset, which must find a name it can read
 const _CUBE_HARM = ["burning", "poisoned", "stunned", "glitched", "asleep", "slowed", "soaked", "toxicWeakened", "defenseShredded", "blinded", "disoriented"];
-function cubeOptionIds(cls) { return Object.keys(CUBE_OPTIONS).filter(id => CUBE_OPTIONS[id].cls === cls); }
+// THE TRICK CLASS (above): its name and colour (not a class a player picks: js/classes.js CLASSES holds those); the agent's, provisional
+const CUBE_TRICK = { cls: "trick", name: "TRICK", colour: "#ff5fd2" };
+function cubeClsColour(cls) { return cls === CUBE_TRICK.cls ? CUBE_TRICK.colour : typeof classColour === "function" ? classColour(cls) : "#ffb347"; }
+function cubeClsName(cls) { return cls === CUBE_TRICK.cls ? CUBE_TRICK.name : typeof className === "function" ? className(cls) : String(cls).toUpperCase(); }
+function cubeOptionIds(cls) { if (!cls || cls === CUBE_TRICK.cls) return []; const ids = Object.keys(CUBE_OPTIONS); return ids.filter(id => CUBE_OPTIONS[id].cls === cls).concat(ids.filter(id => CUBE_OPTIONS[id].cls === CUBE_TRICK.cls)); }   // (a class's own, then the trick cards, every class's)
 function cubeLoadout(cls) {   // the four brought: those chosen (four at most), the places left filled by the lowest levels of the rest
     const all = cubeOptionIds(cls), L = (CUBE_LOADOUT[cls] || []).filter((id, i, a) => all.indexOf(id) >= 0 && a.indexOf(id) === i).slice(0, 4);
-    const rest = all.filter(id => L.indexOf(id) < 0).sort((a, b) => CUBE_OPTIONS[a].level - CUBE_OPTIONS[b].level || all.indexOf(a) - all.indexOf(b));
+    const tr = id => CUBE_OPTIONS[id].cls === CUBE_TRICK.cls ? 0 : 1;   // (a trick card first, then the lowest levels: the agent's, provisional)
+    const rest = all.filter(id => L.indexOf(id) < 0).sort((a, b) => tr(a) - tr(b) || CUBE_OPTIONS[a].level - CUBE_OPTIONS[b].level || all.indexOf(a) - all.indexOf(b));
     return L.concat(rest).slice(0, Math.min(4, all.length));
 }
 function cubeLoadoutSet(cls, ids) { const all = cubeOptionIds(cls), ok = (ids || []).filter((id, i) => all.indexOf(id) >= 0 && ids.indexOf(id) === i); if (ok.length !== Math.min(4, all.length)) return false; CUBE_LOADOUT[cls] = ok.slice(); return true; }   // (exactly four of the class's own)
@@ -93,13 +105,14 @@ function _cubeWhy(id) {   // why an option cannot be played now, in words; "" wh
     if (O.off) return "NOTHING FOR NOW";   // (EVOLVE, 2026-12-19: its effect dropped, open)
     if (_cubeLevel() < O.level) return "AT INSTINCT " + O.level;
     if (_cb.youActed) return "THE CUBE HAS ACTED";
+    if (O.instinct > 0 && !(typeof instinctOn === "function" && instinctOn() && _cb.inst && _cb.inst.level - INSTINCT.start >= O.instinct)) return "NEEDS " + O.instinct + " INSTINCT";   // (a trick card's Instinct: never under the starting level)
     if (Q.power < O.cost) return Q.power > 0 && O.cost > 1 ? "NEEDS " + O.cost + " POWER" : "NO POWER LEFT";   // (ALL IN: all three, so the first the cube plays)
     return "";
 }
 function cubeOptionCards() {
-    const cls = _cubeCls(), col = typeof classColour === "function" ? classColour(cls) : "#ffb347", Q = _cb.cube, out = [];
-    for (const id of cubeLoadout(cls)) { const O = CUBE_OPTIONS[id], why = _cubeWhy(id), on = !!Q && !!Q.pick && Q.pick.id === id;
-        out.push({ kind: "option", id, tag: (O.level > INSTINCT.start ? "INSTINCT " + O.level : "FROM THE START") + " · POWER " + O.cost, name: O.name, fx: O.fx, ready: !why, why, st: on ? "PICK SECOND" : why ? why : "POWER " + O.cost, col, level: O.level, power: O.cost }); }
+    const cls = _cubeCls(), Q = _cb.cube, out = [];
+    for (const id of cubeLoadout(cls)) { const O = CUBE_OPTIONS[id], why = _cubeWhy(id), on = !!Q && !!Q.pick && Q.pick.id === id, pay = O.instinct > 0 && !O.cost ? O.instinct + " INSTINCT" : "POWER " + O.cost;
+        out.push({ kind: "option", id, tag: (O.level > INSTINCT.start ? "INSTINCT " + O.level : "FROM THE START") + " · " + pay, name: O.name, fx: O.fx, ready: !why, why, st: on ? "PICK SECOND" : why ? why : pay, col: cubeClsColour(O.cls), level: O.level, power: O.cost, trick: O.cls === CUBE_TRICK.cls }); }
     return out;
 }
 function _cubeDrawTactic(n) { return _cbPileDraw(_cb, n); }   // (ONE DECK, 2026-12-19: the deck's top cards, whatever they are, the hand of six its most; it was: a tactic card each)
@@ -121,7 +134,7 @@ function cubeOptionPlay(id, target) {
     const O = CUBE_OPTIONS[id], Q = _cb.cube; if (!O || !Q || !cubeOptionsOn() || cubeLoadout(_cubeCls()).indexOf(id) < 0) return false;
     const say = w => { _cb.say = { text: "YOU · " + w, until: _cbF() + 120 }; _cbRefresh(); return false; };
     const why = _cubeWhy(id); if (why) return why === "NOT NOW" ? false : say(O.name + " · " + why);
-    const col = typeof classColour === "function" ? classColour(_cubeCls()) : "#ffe733", FX = typeof elementEffects !== "undefined" ? elementEffects : null, FT = typeof floatingTexts !== "undefined" ? floatingTexts : null;
+    const col = cubeClsColour(O.cls), FX = typeof elementEffects !== "undefined" ? elementEffects : null, FT = typeof floatingTexts !== "undefined" ? floatingTexts : null;
     const word = (t, w) => { if (FT && t) FT.push({ world: true, x: t.x, y: t.y, text: w, color: col, size: 13, life: 50, vy: -0.04 }); }, ring = (t, r) => { if (FX && t) FX.push({ type: "ring", x: t.x, y: t.y, radius: r || 0.8, color: col, life: 30 }); };
     const live = _cb.foes.filter(_cbFoeOk), E = _cb.en, T = _cb.tc;
     let foe = null, a = null, b = null, what = O.name;
@@ -184,6 +197,12 @@ function cubeOptionPlay(id, target) {
         const N = _cbTurnFrames(O.turns); let n = 0; for (const e of live) for (const k of _CUBE_HARM) if (e[k] > 0) { e[k] += N; n++; } if (!n) return say("NO STATUS ON THE ENEMIES"); what = "CATALYST · " + n + (n === 1 ? " STATUS" : " STATUSES") + " A TURN LONGER";
     } else if (id === "evolve") {
         return say("EVOLVE · NOTHING FOR NOW");   /* (2026-12-19, the owner: "Drop the extra card": its one more card a round, and the upgrade before it, gone; refused by _cubeWhy before this) */
+    } else if (id === "dead_mans_switch") {   // (TRICK CARDS, above: the deck card's effect, from the cube)
+        if (_cbSpent(a)) return say(_cbTurnSay(a));   // (no attack this turn: its turn, so one whose turn is spent is refused)
+        if (CARD_BATTLE.typed) { const W = _cbModsWaiting(a), k = Object.keys(W)[0]; if (k && _cbLastThing(a)) return say(_cbModsSay(W, k)); }   // (a MODIFY card waiting on its attack: not wasted)
+        _cb.inst.level -= O.instinct; if (_cb.acted.has(a)) _cbSecondUse(a); _cb.acted.add(a); a._cbActWord = O.name; a._cbDms = _cb.round;
+        ring(a, 0.9); word(a, "SWITCH ARMED"); what = O.name + " · " + O.instinct + " INSTINCT PAID · THE ENEMY THAT KNOCKS " + _cubeNm(a) + " OUT FALLS TOO";
+        if (typeof _cbLogAdd === "function") _cbLogAdd("YOU · " + what, "tactic", { fx: O.fx });
     } else return false;
     Q.pick = null; Q.power -= O.cost; _cb.youActed = true; Q.open = false;   // (played: the hand comes back)
     _cb.say = { text: "YOU · " + what, until: _cbF() + 120 }; ring(player, 0.6); _cbRefresh(); return true;

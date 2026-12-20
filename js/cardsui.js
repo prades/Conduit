@@ -694,7 +694,7 @@ function _cdOptionsBody(body, sec) {
     sec("YOUR CUBE'S OPTIONS", "FOUR OF YOUR CLASS'S " + all.length + " COME TO A BATTLE \u00b7 EACH FROM ITS INSTINCT LEVEL \u00b7 " + CUBE_POWER + " POWER POINTS A BATTLE, ONE OPTION A ROUND" + (busy ? " \u00b7 NOT IN A BATTLE" : ""));
     all.forEach(id => {
         const O = CUBE_OPTIONS[id], inL = chosen.indexOf(id) >= 0, fills = !inL && brought.indexOf(id) >= 0, row = _cdEl("div", "cd-dk" + (inL || fills ? " on" : "")); row.setAttribute("data-option", id);
-        const w = _cdEl("div", "cd-dkw"); w.appendChild(_cdEl("b", null, O.name)); w.appendChild(_cdEl("small", null, (O.level > (typeof INSTINCT !== "undefined" ? INSTINCT.start : 1) ? "INSTINCT " + O.level : "FROM THE START") + " \u00b7 POWER " + O.cost + " \u00b7 " + O.fx)); row.appendChild(w);
+        const w = _cdEl("div", "cd-dkw"); const tk = typeof CUBE_TRICK !== "undefined" && O.cls === CUBE_TRICK.cls; w.appendChild(_cdEl("b", null, (tk ? "\u2620 TRICK \u00b7 " : "") + O.name)); w.appendChild(_cdEl("small", null, (O.level > (typeof INSTINCT !== "undefined" ? INSTINCT.start : 1) ? "INSTINCT " + O.level : "FROM THE START") + " \u00b7 " + (tk && O.instinct > 0 && !O.cost ? O.instinct + " INSTINCT" : "POWER " + O.cost) + " \u00b7 " + O.fx)); row.appendChild(w);   // (a TRICK CARD, any class's: js/cubeoptions.js)
         row.appendChild(_cdBtn(inL ? "BROUGHT" : fills ? "FILLS A PLACE" : "BRING", inL ? "TAP TO TAKE OUT" : null, inL || fills ? col : "#7f8db0", () => { _cdOptSay = cubeOptionToggle(cls, id); }, busy));
         body.appendChild(row);
     });
