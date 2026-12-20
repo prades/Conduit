@@ -134,7 +134,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 7. ~~**Switching class in the room**~~ **Answered 2026-12-20:** "Evolve into any class" (a tab fills the wheel with that class's forms; ACCEPT evolves it into that class for good), the tabs "Top, by EVOLVE".
 8. **The tutorial's tray:** in the Circuit's tutorial the squad card's own tray after the second match (`partyFlyEvolve`) still opens the old way, not the room. Should the tutorial open the room too?
 9. **An old iPad's frame rate:** the room draws about 400 to 830 draws a frame (the Mage's wheel the most); not measured on a real iPad.
-11. **The Ultimate's place:** the markup moved the basic attack, the Secondary and WEAK and RESISTS; the Ultimate was not marked and stays in the panel. Should it come round the pedestal too (over it, or behind)?
+11. ~~**The Ultimate's place**~~ **Answered 2026-12-20:** a large box of its own under the panel, with a picture of it in use in battle. Open: the pictures are the busiest moment the tool caught on the catalog's pale stage, one dummy; a dark stage like the room's, more dummies, or each picture chosen by eye could come next.
 12. **The statuses explained:** the attacks name statuses (SLOWED, POISONED, BURNING...) in the card battles' words; what each does is not said in the room. A line for each status named (STUNNED loses its turn, SLOWED one action point: the owner's rules of 2026-12-06) could go under the Secondary.
 10. **The empty place's tag:** the place it starts on is the follower as it is (no tag over it, a pale plate). Should it say something (AS IT IS)?
 

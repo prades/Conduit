@@ -2525,8 +2525,8 @@
     #evoRoom { --er-w: min(372px, 33vw); position: fixed; inset: 0; z-index: 80; overflow: hidden; background: #05080e; color: #fff; font-family: var(--gl-ff, "Segoe UI", system-ui, sans-serif); text-shadow: var(--gl-txt, none); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
     #evoRoom .er-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     #evoRoom button { font-family: inherit; color: inherit; text-shadow: inherit; -webkit-appearance: none; appearance: none; border: 0; background: none; padding: 0; cursor: pointer; }
-    #evoRoom :is(.er-back, .er-title, .er-tab, .er-pane, .er-acc, .er-hint, .er-tag) { isolation: isolate; }
-    #evoRoom :is(.er-back, .er-title, .er-tab, .er-pane, .er-acc, .er-hint)::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--gl-sk, -9deg)); border-radius: 9px; pointer-events: none;
+    #evoRoom :is(.er-back, .er-title, .er-tab, .er-pane, .er-ult, .er-acc, .er-tag) { isolation: isolate; }
+    #evoRoom :is(.er-back, .er-title, .er-tab, .er-pane, .er-ult, .er-acc)::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--gl-sk, -9deg)); border-radius: 9px; pointer-events: none;
         background: var(--gl-gloss, none), linear-gradient(180deg, rgba(64, 88, 140, 0.46), rgba(12, 20, 42, 0.74) 55%, rgba(6, 10, 24, 0.82)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1.5px rgba(140, 200, 255, 0.55), 0 8px 22px rgba(0, 0, 0, 0.45); }
     #evoRoom .er-back { position: absolute; left: 16px; top: 16px; width: 96px; height: 38px; font: italic 800 15px/38px var(--gl-ff); letter-spacing: 0.05em; }
     #evoRoom .er-top { position: absolute; left: 128px; top: 14px; right: calc(var(--er-w) + 34px); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; pointer-events: none; }
@@ -2574,10 +2574,28 @@
     #evoRoom .er-wc svg { width: 15px; height: 15px; flex: none; }
     #evoRoom .er-wg.w .er-wc svg { color: #ffb39a; } #evoRoom .er-wg.r .er-wc svg { color: #b4ffd2; }
     #evoRoom .er-card .er-tg { grid-column: 1 / -1; }
-    #evoRoom .er-pane { --c: #d8e2ea; position: absolute; right: 16px; top: 14px; width: var(--er-w); max-height: calc(100% - 148px); box-sizing: border-box; display: flex; flex-direction: column; }
+    /* the right column: the panel as tall as what is in it, the Ultimate's box under it taking the rest down to ACCEPT */
+    #evoRoom .er-col { position: absolute; right: 16px; top: 14px; bottom: 134px; width: var(--er-w); display: flex; flex-direction: column; gap: 14px; pointer-events: none; }
+    #evoRoom .er-col > * { pointer-events: auto; }
+    #evoRoom .er-pane { --c: #d8e2ea; position: relative; flex: 0 1 auto; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; }
     #evoRoom .er-pane-in { flex: 0 1 auto; min-height: 0; padding: 18px 24px 16px 30px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
     #evoRoom .er-pane-in::-webkit-scrollbar { display: none; }
     #evoRoom .er-pane::before { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1.5px color-mix(in srgb, var(--c) 70%, rgba(140, 200, 255, 0.6)), 0 0 20px color-mix(in srgb, var(--c) 22%, transparent), 0 8px 22px rgba(0, 0, 0, 0.45); }
+    /* THE ULTIMATE'S BOX (the owner, 2026-12-20: "a large ultimate bracket thats shows a picture of its use in battle"): gold-edged glass, its picture as large as the box allows */
+    #evoRoom .er-ult { --u: #ffd84a; position: relative; flex: 1 1 auto; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; padding: 14px 22px 14px 28px; overflow: hidden; }
+    #evoRoom .er-ult.none { display: none; }
+    #evoRoom .er-ult::before { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1.5px color-mix(in srgb, var(--u) 75%, transparent), 0 0 22px rgba(255, 206, 60, 0.18), 0 8px 22px rgba(0, 0, 0, 0.45); }
+    #evoRoom .er-ult-hd { display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 8px; flex: none; }
+    #evoRoom .er-ult-hd small { font: 700 9.5px/1 var(--gl-ff); letter-spacing: 0.2em; color: var(--u); }
+    #evoRoom .er-ult-hd em { grid-row: 1; grid-column: 2; font: italic 800 10.5px/1 var(--gl-ff); letter-spacing: 0.14em; color: var(--u); }
+    #evoRoom .er-ult-hd b { grid-column: 1 / -1; margin-top: 4px; font: italic 900 24px/1.05 var(--gl-ff); letter-spacing: 0.03em; }
+    #evoRoom .er-ult-pic { position: relative; flex: 0 1 auto; min-height: 48px; aspect-ratio: 16 / 9; margin: 10px 0 6px; border-radius: 7px; overflow: hidden; background: #0a1220; box-shadow: inset 0 0 0 1px rgba(255, 216, 74, 0.55), 0 4px 14px rgba(0, 0, 0, 0.5); }
+    #evoRoom .er-ult-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    #evoRoom .er-ult-pic::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 18px rgba(4, 8, 18, 0.55); pointer-events: none; }
+    #evoRoom .er-ult.nopic .er-ult-pic { display: none; }
+    #evoRoom .er-ult .er-tg { flex: none; }
+    #evoRoom .er-ult .er-fx { flex: none; margin: 4px 0 0; font: 600 12.5px/1.38 var(--gl-ff); }
+    #evoRoom .er-ult :is(k, n) { font-weight: 800; } #evoRoom .er-ult n { color: #fff; }
     #evoRoom .er-hd { display: grid; grid-template-columns: 26px 1fr; column-gap: 8px; align-items: center; margin-bottom: 12px; }
     #evoRoom .er-gem { width: 18px; height: 18px; justify-self: center; transform: rotate(45deg); border-radius: 3px; background: linear-gradient(135deg, #fff, var(--c) 60%); box-shadow: 0 0 10px var(--c); }
     #evoRoom .er-hd b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: italic 800 26px/1.05 var(--gl-ff); letter-spacing: 0.03em; }
@@ -2605,19 +2623,13 @@
     #evoRoom .er-acc.dim { color: #e6eef8; text-shadow: var(--gl-txt, none); cursor: default; }
     #evoRoom .er-acc.dim::before { background: var(--gl-gloss, none), linear-gradient(180deg, rgba(70, 82, 100, 0.55), rgba(20, 26, 38, 0.82)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 0 0 1.5px rgba(200, 210, 225, 0.4), 0 8px 22px rgba(0, 0, 0, 0.45); }
     #evoRoom .er-acc.dim b { font-size: 17px; }
-    #evoRoom .er-hint { position: absolute; left: 35.2%; bottom: 16px; transform: translateX(-50%); width: 300px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
-    #evoRoom .er-hint-row { display: flex; align-items: center; gap: 10px; font: italic 800 12.5px/1 var(--gl-ff); letter-spacing: 0.14em; }
-    #evoRoom .er-arw { width: 30px; height: 26px; font-size: 14px; line-height: 26px; }
-    #evoRoom .er-dots { display: flex; gap: 7px; }
-    #evoRoom .er-dot { --c: #fff; width: 8px; height: 8px; border-radius: 2px; transform: skewX(var(--gl-sk, -9deg)); background: var(--c); box-shadow: 0 0 5px var(--c); transition: width 0.15s; }
-    #evoRoom .er-dot.on { width: 16px; } #evoRoom .er-dot.lock { background: rgba(200, 210, 225, 0.25); box-shadow: none; }
-    /* standing up (taller than wide, as the room's camera decides, view3d/evolveroom.js fitCam): the panel under the room, ACCEPT under it, the hint over it */
+    /* standing up (taller than wide, as the room's camera decides, view3d/evolveroom.js fitCam): the panel and the Ultimate's box side by side under the room, ACCEPT under them */
     @media (max-aspect-ratio: 20/21) {
         #evoRoom { --er-h: 33vh; }
         #evoRoom .er-top { right: 16px; }
-        #evoRoom .er-pane { left: 16px; right: 16px; width: auto; top: auto; bottom: 116px; height: var(--er-h); max-height: none; }
+        #evoRoom .er-col { left: 16px; right: 16px; width: auto; top: auto; bottom: 116px; height: var(--er-h); flex-direction: row; }   /* (the panel and the Ultimate's box side by side) */
+        #evoRoom .er-col > * { flex: 1 1 50%; }
         #evoRoom .er-acc { left: 16px; right: 16px; width: auto; height: 88px; }
-        #evoRoom .er-hint { left: 50%; bottom: calc(126px + var(--er-h)); }
     }
     /* THE EVOLVE BUTTON: one button on the foot of an unevolved follower's picture, dim with a lock till it can evolve, then gold and glowing (the owner, 2026-12-20: "Make the evolution button sleek"; js/commandcenter.js _ccEvoBtn) */
     body:not(.noglass) #ccRoot.carousel .cf-evo { position: absolute; left: 50%; bottom: 44px; z-index: 2; transform: translateX(-50%) skewX(var(--gl-sk)); display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px 0 10px; border: 0; border-radius: 8px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.04) 55%, rgba(10, 18, 38, 0.35)), rgba(8, 14, 30, 0.62); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.32); color: rgba(255, 255, 255, 0.72); font: italic 800 12px/1 var(--gl-ff); letter-spacing: 0.1em; text-shadow: var(--gl-txt); white-space: nowrap; cursor: default; }

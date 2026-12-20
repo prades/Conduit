@@ -19,8 +19,12 @@
 //                it kind of wrap around the [creature] and have icons for piercing and crushing or whatever it might be and explain the attacks the secondary mostly"): the basic attack on its
 //                left, the Secondary on its right, each line pushed out round the pedestal and the follower (CSS shape-outside); each its kind of hit with that kind's icon, who it hits (its
 //                shape's icon and words) and what it does in the card battles' words, the Secondary in full with what it costs and how long it sits out; WEAK and RESISTS bowed under the
-//                pedestal, each with its icon. The Ultimate stays in the panel (not marked)
-//   TURNING      a swipe across the room, ◀ ▶, a tap on a form's tag or on a dot, the arrow keys; ACCEPT (or Enter) evolves it; BACK (or Escape) shuts the room, nothing given up
+//                pedestal, each with its icon
+//   THE ULTIMATE a box of its own under the panel, large (the owner, 2026-12-20, the Ultimate circled and arrowed to the room under the panel: "the new row allows for a large ultimate
+//                bracket thats shows a picture of its use in battle"): its name, its cost, a picture of it played in a card battle (img/ult/<form>.jpg, taken by tools/ultshots.js), who it
+//                hits and what it does
+//   TURNING      by hand alone (the owner, 2026-12-20, the swipe bar arrowed: "The swipe info bar is unnecessary, just allow the user to move the wheel with jesters and click on what
+//                ever follower"): a swipe across the room, a tap on a form on the wheel or on its tag, the arrow keys; ACCEPT (or Enter) evolves it; BACK (or Escape) shuts the room
 // Every number and word here not quoted from the owner is the agent's, PROVISIONAL.
 const EVOROOM = { on: false, f: null, room: null, root: null, cv: null, E: null, role: null, places: [], prev: null, top: null, at: 0, aim: 0, drag: null, raf: 0, last: 0, sel: -1, sig: "", err: null, frames: 0, manual: false, tagSig: [], wrapSig: "" };
 const EVOROOM_ORDER = ["fire", "electric", "ice", "flux", "core", "toxic", "blossom", "water", "ground"];   // the wheel's places after the empty one, in the drafts' order (draft A)
@@ -93,7 +97,7 @@ function _erSetRole(role) {
     const k = keep ? R.places.findIndex(p => p.el === keep) : -1;
     R.at = R.aim = k > 0 ? k : 0; R.sel = -1; R.sig = ""; R.tagSig = [];
     try { R.room.set({ start: typeof hdEggSheet === "function" ? hdEggSheet(f) : null, places: R.places.map(p => ({ id: p.id, col: p.col, lit: p.lit })), at: R.at }); } catch (e) { _erFail(e); return; }
-    _erTabs(); _erTagsBuild(); _erDots(); _erPane();
+    _erTabs(); _erTagsBuild(); _erPane();
 }
 function evolveRoomClass(role) { if (EVOROOM.on && role !== EVOROOM.role) _erSetRole(role); return EVOROOM.role; }
 
@@ -111,8 +115,9 @@ function _erKey(e) {
     if (used) { e.preventDefault(); e.stopPropagation(); }
 }
 function _erDown(e) {
-    const R = EVOROOM; if (!R.on || (e.target && e.target.closest && e.target.closest(".er-pane, .er-acc, .er-top, .er-hint, .er-back"))) return;
-    R.drag = { id: e.pointerId, x0: e.clientX, a0: R.at, moved: false, lx: e.clientX, lt: performance.now(), v: 0 };
+    const R = EVOROOM; if (!R.on || (e.target && e.target.closest && e.target.closest(".er-col, .er-acc, .er-top, .er-back"))) return;
+    const tag = e.target && e.target.closest ? e.target.closest(".er-tag[data-k]") : null;
+    R.drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, a0: R.at, moved: false, lx: e.clientX, lt: performance.now(), t0: performance.now(), v: 0, tag: tag ? +tag.getAttribute("data-k") : -1 };
     try { R.root.setPointerCapture(e.pointerId); } catch (x) { /* a tap still works */ }
 }
 function _erMove(e) {
@@ -123,7 +128,14 @@ function _erMove(e) {
 }
 function _erUp(e) {
     const R = EVOROOM, D = R.drag; if (!D || e.pointerId !== D.id) return; R.drag = null;
-    if (D.moved) { const flick = Math.max(-2, Math.min(2, -D.v * 160 / EVOROOM_DRAG)); R.aim = Math.round(R.at + flick); }
+    if (D.moved) { const flick = Math.max(-2, Math.min(2, -D.v * 160 / EVOROOM_DRAG)); R.aim = Math.round(R.at + flick); return; }
+    if (performance.now() - D.t0 > 700 || Math.hypot(e.clientX - D.x0, e.clientY - (D.y0 || e.clientY)) > 10) return;   // (a long press, or one that wandered: not a tap)
+    const k = D.tag >= 0 ? D.tag : evolveRoomPickAt(e.clientX, e.clientY); if (k >= 0) evolveRoomGo(k);   // A TAP: on a form on the wheel (or its tag), the wheel turns to it
+}
+// the place under a tap (px on the screen), not on the pedestal and its follower; -1 for none
+function evolveRoomPickAt(x, y) {
+    const R = EVOROOM; if (!R.on || !R.room || typeof R.room.pick !== "function") return -1;
+    try { const P = typeof R.room.ped === "function" ? R.room.ped() : null; if (P && ((x - P.x) / P.rx) ** 2 + ((y - P.y) / P.ry) ** 2 < 1) return -1; return R.room.pick(x, y); } catch (e) { return -1; }
 }
 
 // ── A FRAME: the wheel eased to its place, the room drawn, the tags put over their forms, the panel when the place under the pointer changes
@@ -140,7 +152,7 @@ function evolveRoomStep(now) {
     try { R.room.frame(now, R.at); } catch (e) { _erFail(e); return; }
     R.frames++;
     _erTagsPlace();
-    const s = _erIdx(R.at); if (s !== R.sel) { R.sel = s; _erPane(); _erDots(); }
+    const s = _erIdx(R.at); if (s !== R.sel) { R.sel = s; _erPane(); }
     _erWrap();
 }
 // the room failed: shut, and the picker as before
@@ -179,19 +191,13 @@ function _erBuild() {
     E.top = _erEl("div", "er-top"); root.appendChild(E.top);
     E.title = _erEl("div", "er-title", '<b>EVOLVE</b><small>CHOOSE ITS CLASS AND FORM</small>'); E.top.appendChild(E.title);
     E.cls = _erEl("div", "er-cls"); E.cls.setAttribute("role", "tablist"); E.cls.setAttribute("aria-label", "CLASS"); E.top.appendChild(E.cls);
-    E.pane = _erEl("div", "er-pane"); E.paneIn = _erEl("div", "er-pane-in"); E.pane.appendChild(E.paneIn); root.appendChild(E.pane);   // (the glass slab as tall as what is in it; what is in it scrolls)
+    E.col = _erEl("div", "er-col"); root.appendChild(E.col);   // (the right column: the panel, the Ultimate's box under it)
+    E.pane = _erEl("div", "er-pane"); E.paneIn = _erEl("div", "er-pane-in"); E.pane.appendChild(E.paneIn); E.col.appendChild(E.pane);   // (the glass slab as tall as what is in it; what is in it scrolls)
+    E.ult = _erEl("div", "er-ult"); E.col.appendChild(E.ult);
     E.acc = _erEl("button", "er-acc"); E.acc.type = "button"; root.appendChild(E.acc);
-    E.hint = _erEl("div", "er-hint"); root.appendChild(E.hint);
-    E.prev = _erEl("button", "er-arw prev", "\u25c0"); E.prev.type = "button"; E.prev.setAttribute("aria-label", "TURN THE WHEEL LEFT");
-    E.next = _erEl("button", "er-arw next", "\u25b6"); E.next.type = "button"; E.next.setAttribute("aria-label", "TURN THE WHEEL RIGHT");
-    E.hintT = _erEl("span", "er-hint-t", "SWIPE TO TURN THE WHEEL"); E.dots = _erEl("div", "er-dots");
-    const row = _erEl("div", "er-hint-row"); row.appendChild(E.prev); row.appendChild(E.hintT); row.appendChild(E.next); E.hint.appendChild(row); E.hint.appendChild(E.dots);
     E.back.addEventListener("click", () => evolveRoomClose());
     E.acc.addEventListener("click", () => evolveRoomAccept());
-    E.prev.addEventListener("click", () => evolveRoomTurn(-1));
-    E.next.addEventListener("click", () => evolveRoomTurn(1));
     E.cls.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-role]"); if (b) evolveRoomClass(b.getAttribute("data-role")); });
-    E.dots.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-k]"); if (b) evolveRoomGo(+b.getAttribute("data-k")); });
     E.tags.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-k]"); if (b) evolveRoomGo(+b.getAttribute("data-k")); });
     root.addEventListener("pointerdown", _erDown); root.addEventListener("pointermove", _erMove); root.addEventListener("pointerup", _erUp); root.addEventListener("pointercancel", _erUp);
     document.body.appendChild(root);
@@ -229,11 +235,6 @@ function _erTagsPlace() {
         t.classList.toggle("sel", on); t.querySelector("span").textContent = on ? String(p.d.name).toUpperCase() : typeof energyLabel === "function" ? energyLabel(p.el) : String(p.el).toUpperCase();
         t.setAttribute("aria-label", String(p.d.name).toUpperCase() + " · " + (p.lit ? "CAN BE TAKEN" : "LOCKED: " + p.why));
     }
-}
-function _erDots() {
-    const R = EVOROOM, E = R.E; if (!E) return; const s = _erIdx(R.at), sig = R.places.length + "|" + s + "|" + R.role;
-    if (E.dots._sig === sig) return; E.dots._sig = sig; E.dots.textContent = "";
-    R.places.forEach((p, k) => { const b = _erEl("button", "er-dot" + (k === s ? " on" : "") + (p.d && !p.lit ? " lock" : "")); b.type = "button"; b.setAttribute("data-k", String(k)); b.style.setProperty("--c", p.col); b.setAttribute("aria-label", p.d ? String(p.d.name).toUpperCase() : "AS IT IS"); E.dots.appendChild(b); });
 }
 
 // ── THE PANEL and ACCEPT, for the place under the pointer
@@ -300,11 +301,18 @@ function _erAtkHTML(a) {
         + (a.fx ? '<p class="er-fx">' + _erFx(a.fx) + '</p>' : '')
         + (a.foot.length ? '<p class="er-ft">' + a.foot.map(_erTx).join(" \u00b7 ") + '</p>' : '') + '</div>';
 }
-// the Ultimate in the panel, as a card
-function _erUltHTML(a) {
-    if (!a) return "";
-    return '<div class="er-k">ULTIMATE</div><div class="er-card ult"><b>' + _erTx(a.name) + '</b><em>' + (a.foot.length ? _erTx(a.foot.join(" \u00b7 ")) : "ULTIMATE") + '</em>'
-        + (a.target ? '<p class="er-tg">' + _erShapeIcon(a.shape) + _erTx(a.target) + '</p>' : '') + '<p>' + _erFx(a.fx) + '</p></div>';
+// THE ULTIMATE'S BOX under the panel: ULTIMATE and its cost, its name, a picture of it played in a card battle (img/ult/<form>.jpg: tools/ultshots.js; none yet, the box without it),
+// who it hits and what it does. No Ultimate (a follower as it is): no box
+function _erUltPic(form) { return form ? (typeof imgSrc === "function" ? imgSrc("img/ult/" + form + ".jpg") : "img/ult/" + form + ".jpg") : null; }
+function _erUltBox(a, form) {
+    const E = EVOROOM.E; if (!E) return;
+    if (!a) { E.ult.innerHTML = ""; E.ult.className = "er-ult none"; return; }
+    const pic = _erUltPic(form);
+    E.ult.className = "er-ult" + (pic ? "" : " nopic");
+    E.ult.innerHTML = '<div class="er-ult-hd"><small>ULTIMATE</small>' + (a.foot.length ? '<em>' + _erTx(a.foot.join(" \u00b7 ")) + '</em>' : '') + '<b>' + _erTx(a.name) + '</b></div>'
+        + (pic ? '<div class="er-ult-pic"><img alt="" decoding="async" src="' + _erTx(pic) + '"></div>' : '')
+        + (a.target ? '<p class="er-tg">' + _erShapeIcon(a.shape) + _erTx(_erTargetSays(a.target)) + '</p>' : '') + (a.fx ? '<p class="er-fx">' + _erFx(a.fx) + '</p>' : '');
+    const img = E.ult.querySelector("img"); if (img) img.addEventListener("error", () => { E.ult.classList.add("nopic"); EVOROOM.wrapSig = ""; }, { once: true });   // (no picture taken yet)
 }
 // WEAK and RESISTS under the pedestal: each kind of hit with its icon
 function _erWkHTML(row) {
@@ -321,8 +329,8 @@ function _erWrap(force) {
     if (!P || !(P.rx > 0) || !(P.ry > 0)) return;
     const font = typeof document !== "undefined" && document.fonts ? document.fonts.status : "", sig = [P.x, P.y, P.rx, P.ry, P.bot, P.w, P.h].map(v => Math.round(v)).join(",") + "|" + R.sig + "|" + font;
     if (!force && R.wrapSig === sig) return; R.wrapSig = sig;
-    // the Secondary's right edge: short of the panel or ACCEPT where either stands beside the words (the panel is as tall as what is in it, so under a short one they may run a little on)
-    const y0 = P.y - P.ry - 30, y1 = P.y + P.ry + 30, by = r => r.left > P.x && r.bottom > y0 && r.top < y1, pr = E.pane.getBoundingClientRect(), ar = E.acc.getBoundingClientRect();
+    // the Secondary's right edge: short of the right column (the panel and the Ultimate's box) or ACCEPT where either stands beside the words
+    const y0 = P.y - P.ry - 30, y1 = P.y + P.ry + 30, by = r => r.left > P.x && r.bottom > y0 && r.top < y1, pr = E.col.getBoundingClientRect(), ar = E.acc.getBoundingClientRect();
     const lim = by(pr) || by(ar) ? Math.min(by(pr) ? pr.left : Infinity, by(ar) ? ar.left : Infinity) - 22 : pr.left > P.x ? Math.min(P.w - 16, pr.left + 40) : P.w - 16;
     const ex = Math.max(P.rx * 1.05 + 8, Math.min(P.rx * 1.1 + 18, lim - P.x - 200)), ey = P.ry + 12;   // (a little wider than the pedestal, as most forms stand; less where the Secondary's room is short)
     _erWrapOne(E.atkL, "l", 16, P.x, P, ex, ey);
@@ -365,7 +373,8 @@ function _erPane() {
         E.paneIn.innerHTML = '<div class="er-hd"><i class="er-gem"></i><b>' + _erTx(name) + '</b><small>' + _erTx(lab(_erRoleOf(f))) + ' \u00b7 LV ' + (f.level || 1) + ' \u00b7 ' + (energyEvolveWhyNot(f, null) ? "NOT READY" : "READY TO EVOLVE") + '</small></div>'
             + '<p class="er-say">Turn the wheel: your follower becomes each form as it comes round, its stats here and its attacks round it. A lit form can be taken: it gives up one energy card of its element, for good. A dim one needs that card. The tabs at the top put another class\'s forms on the wheel: it becomes that class if it evolves as one.</p>'
             + '<div class="er-k">YOUR ENERGY CARDS</div><div class="er-chips">' + (held.length ? held.map(el => '<span style="--c:' + energyColor(el) + '">' + _erTx(energyLabel(el)) + ' \u00d7' + energyCount(el) + '</span>').join("") : '<span class="none">NONE \u00b7 THEY COME IN PACKS</span>') + '</div>'
-            + _erUltHTML(A.ult);
+            ;
+        _erUltBox(A.ult, f.evolved || null);
         E.acc.className = "er-acc dim"; E.acc.disabled = true; E.acc.innerHTML = "<b>TURN THE WHEEL TO CHOOSE</b>"; E.acc.setAttribute("aria-label", "TURN THE WHEEL TO CHOOSE A FORM");
         return;
     }
@@ -376,7 +385,8 @@ function _erPane() {
     const A = _erAtks(g); E.atkL.innerHTML = _erAtkHTML(A.basic); E.atkR.innerHTML = _erAtkHTML(A.second); E.wk.innerHTML = _erWkHTML(row);
     E.paneIn.innerHTML = '<div class="er-hd"><i class="er-gem"></i><b>' + _erTx(String(p.d.name).toUpperCase()) + '</b><small>' + _erTx(sub) + '</small></div>'
         + '<div class="er-stats">' + _erRows(g).map(r => '<div class="er-st"><span>' + r[0] + '</span><i><b style="width:' + Math.round(Math.max(0.03, Math.min(1, r[1])) * 100) + '%"></b></i><em>' + _erTx(r[2]) + '</em></div>').join("") + '</div>'
-        + _erUltHTML(A.ult);
+        ;
+    _erUltBox(A.ult, p.d.id);
     const turns = R.role !== _erRoleOf(f), cost = p.gift ? "THE CRYSTAL'S " + energyLabel(p.el) + " CARD" : "GIVES UP 1 " + energyLabel(p.el) + " ENERGY CARD";
     if (p.lit) { E.acc.className = "er-acc"; E.acc.disabled = false; E.acc.innerHTML = "<b>ACCEPT \u00b7 EVOLVE</b><small>" + (turns ? "BECOMES A " + _erTx(lab(R.role)) + " \u00b7 " : "") + _erTx(cost) + " \u00b7 CAN'T BE UNDONE</small>"; E.acc.setAttribute("aria-label", "ACCEPT: EVOLVE INTO THE " + String(p.d.name).toUpperCase() + (turns ? ", A " + lab(R.role) : "") + " · " + cost + " · CAN'T BE UNDONE"); }
     else { E.acc.className = "er-acc dim lock"; E.acc.disabled = true; E.acc.innerHTML = "<b>" + _ER_LOCK + " LOCKED</b><small>" + _erTx(p.why || "") + "</small>"; E.acc.setAttribute("aria-label", "LOCKED: " + (p.why || "")); }
@@ -386,5 +396,5 @@ function evolveRoomInfo() {
     const R = EVOROOM; if (!R.on) return { on: false, err: R.err };
     const p = R.places[_erIdx(R.at)] || null;
     return { on: true, role: R.role, places: R.places.map(q => ({ el: q.el, id: q.id, lit: q.lit, gift: q.gift, why: q.why })), at: R.at, aim: R.aim, sel: _erIdx(R.at), shown: p ? p.id : null, frames: R.frames, room: R.room ? R.room.info() : null,
-        pane: R.E ? R.E.pane.textContent : "", atkL: R.E ? R.E.atkL.textContent : "", atkR: R.E ? R.E.atkR.textContent : "", wk: R.E ? R.E.wk.textContent : "", acc: R.E ? R.E.acc.textContent : "", accOn: R.E ? !R.E.acc.disabled : false, tabs: R.E ? Array.from(R.E.cls.children).map(b => b.textContent + (b.classList.contains("on") ? "*" : "")) : [] };
+        pane: R.E ? R.E.pane.textContent : "", atkL: R.E ? R.E.atkL.textContent : "", ult: R.E ? R.E.ult.textContent : "", ultPic: R.E && R.E.ult.querySelector("img") ? R.E.ult.querySelector("img").getAttribute("src") : null, atkR: R.E ? R.E.atkR.textContent : "", wk: R.E ? R.E.wk.textContent : "", acc: R.E ? R.E.acc.textContent : "", accOn: R.E ? !R.E.acc.disabled : false, tabs: R.E ? Array.from(R.E.cls.children).map(b => b.textContent + (b.classList.contains("on") ? "*" : "")) : [] };
 }
