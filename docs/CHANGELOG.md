@@ -4,12 +4,20 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-20
 
-### Build `2026-11-17mk` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17mj`) · A JELLY PUSHED AROUND
+### Build `2026-11-17ml` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17mk`; first stamped `mk`, which main's bank cap took first) · A JELLY PUSHED AROUND
 - **The ask** (the owner, 2026-12-20): "No creature should get instinct from being pushed around"; then, of JELLY: "like spine legs do whenever they perform a block they increase their instinct. Let's maybe make it toward jellies if they get pushed around they increase their instinct automatically"; the knockback on an enemy "OK"; MOLLUSK's swap "Nope because it withdrawals your other follower cancelling it out".
 - **Built** (`js/cardbattle.js` `instinctJellyPushed`, `INSTINCT_JELLY`, from `cardBattlePush`): a JELLY (Rift Mimic, Jelly Ram, Goo Proxy) pushed or pulled by the other side earns its side 1 tick, once a push; yours, and a robot's JELLY form the same. No other creature earns for being moved: MOLLUSK's designed hook removed (never built). Pushing an enemy still earns your side its knockback tick.
 - **Fixed:** a follower's step of its own (a tactic card that steps it) counted as a knockback and gave the other side a tick; it no longer does.
 - **The agent's, provisional:** 1 tick; only the other side's push or pull counts. Canonical: `INSTINCT-BATTLES.md` §9.45.
 - **Checked:** `tests/cardbattle.js` A JELLY PUSHED AROUND (new), `tests/circuit.js`, `tests/techsecond.js`. Not seen on an iPad; not playtested.
+
+### Build `2026-11-17mk` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17mj`) · THE BANK AND THE HAND CAPPED AT YOUR INSTINCT LEVEL
+- **The ask** (the owner, 2026-12-20, after playing): "One thing I noticed is that the energy somehow in my bank rose above my instinct level."; asked: "Cap, energy and my energy Bank at my instinct level and my card count"; "Yes, hand = Instinct too".
+- **The bank** (`js/cardbattle.js` `ENERGY_BANK.cap` 2 → 1): holds your Instinct level (was level × 2); energy over it is lost as it comes and said (the log's `· n LOST · THE BANK HOLDS c`, the link's float); CAPACITOR's 2 obey it. The Bible's words and the bank's `n/c` follow.
+- **The hand** (`_cbHandMax`, read by `_cbPileDraw`): holds your Instinct level, six at the top (was six at every level); a draw over it stays on the deck; a hand already over it (a level lost) keeps its cards and draws none. UPLINK, SLEIGHT and LUCKY DRAW are held by the cap, so they add nothing while the hand is at its level (open: `OPEN-QUESTIONS.md`).
+- **The robots the same** (`js/circuitcards.js` `_ccBankCap`; their draw through `_cbPileDraw`): bank and hand at their own level. Canonical: `INSTINCT-BATTLES.md` §9.46; `FACILITY-CIRCUIT.md` §4 RI.
+- **Checked:** `tests/cardbattle.js` (THE BANK AND THE HAND CAPPED AT YOUR INSTINCT LEVEL and ITS BANK AND HAND CAPPED AT ITS INSTINCT LEVEL, new; the older checks moved to the caps), `tests/cardfan.js` (THE BANK at both iPad sizes, now at Instinct 6), `tests/circuittutorial.js` (battle 1's lessons unchanged), `tests/arenabots.js`, `tests/circuit.js`, `tests/mageflask.js`, `tests/ownblock.js`, `tests/bible.js`. Not seen on an iPad; not playtested.
+
 ### Build `2026-11-17mj` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17mi`) · FIXED: A MODIFY CARD COULD NOT GO ON A SECONDARY OR ULTIMATE (AFFINITY NOWHERE)
 - **The ask** (the owner, 2026-12-20): "I can't play the card Affinity on my Manta Ray creature. I don't know why."
 - **Why:** AFFINITY goes only on a Secondary or an Ultimate (the basic hit takes no energy bonus), and a MODIFY card goes on an attack by being let go on that attack's card. But no view of the hand had an attack card in it: a follower's TACTIC CARDS show only the hand and its ATTACK MOVES only its attacks. So every MODIFY card could go only on the basic hit (let go on the follower), and AFFINITY was refused there. A follower's TACTIC CARDS also hid a MODIFY card when no enemy was in its basic hit's reach.

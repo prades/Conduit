@@ -369,11 +369,12 @@
         <li><b>Your DECK holds ENERGY CHIPS and CARDS</b> (“DECK / ENERGY CHIPS / CARDS”: the chips were energy cards, the cards tactic cards). <b>The chips are never drawn.</b> They set which elements your
           energy comes in, in their shares: each new energy takes the element of the next chip in a shuffled round of all of them (6 NEUTRAL and 6 FLUX: half and half; no chip: NEUTRAL; the rule the agent's).</li>
         <li><b>Cards = your Instinct level.</b> At the start of each of your turns you draw as many cards as your Instinct level, <span class="n" data-k="INSTINCT.start">1</span> at the start of a battle
-          (no opening hand: the battle's first turn draws as any). The hand holds <span class="n" data-k="DECK_RULE.max">6</span> at most; a draw over that is not drawn, the card stays on the deck.
+          (no opening hand: the battle's first turn draws as any). The hand holds <b>as many cards as your Instinct level</b> at most, <span class="n" data-k="DECK_RULE.max">6</span> at the top (the owner, 2026-12-20: “Cap, energy and my energy Bank at my instinct level and my card count”; “Yes, hand = Instinct too”; it was six at every level);
+          a draw over that is not drawn, the card stays on the deck, and a hand already over it (a level lost) keeps its cards and draws none. What asks for a card more (UPLINK, SLEIGHT, LUCKY DRAW) is held back by the same cap (an open question).
           The fan's line reads the count left and the draw: IN THE DECK · 12 CARDS · DRAW 1 A ROUND.</li>
         <li><b>Energy = your Instinct level, into the bank.</b> As your turn ends (END TURN) Instinct feeds your <b>energy bank</b>, a round meter at the top left under the log: as much energy as your level.
           It is shown: the Instinct strip under the banner flares, a beam of light runs to the bank and an orb for each energy flies into it, the bank pulses, “+2 ENERGY” floats by it. The bank
-          <b>starts empty</b> (“Start empty”), so your first turn has only what is free; it holds your level × <span class="n" data-k="ENERGY_BANK.cap">2</span> (energy over that is lost, said as it comes),
+          <b>starts empty</b> (“Start empty”), so your first turn has only what is free; it holds <b>as much as your Instinct level</b> (your level × <span class="n" data-k="ENERGY_BANK.cap">1</span>, since 2026-12-20; it was your level × 2; energy over that is lost, said as it comes: “INSTINCT LV 3 · +1 ENERGY TO YOUR BANK · 2 LOST · THE BANK HOLDS 3”),
           and keeps what you do not spend from turn to turn.</li>
         <li><b>Pull energy onto your followers.</b> Drag an orb from the bank onto a follower's plate or onto it in the fight. Energy of the follower's own element stays on it for the battle; energy of another
           element pays this round only and is gone at its end. Nothing goes onto a follower on its own: what you leave stays in the bank.</li>
@@ -514,8 +515,8 @@
       <ul>
         <li><b>Its deck:</b> energy cards and tactic cards, shuffled as the battle begins; class cards among them, free for a follower of their class.</li>
         <li><b>Its hand and its bank</b>, by your rule (the owner, 2026-12-19: “Yes, same rule”; 2026-12-20): its energy chips are never drawn, they set its energy's elements; as many cards a round as its
-          own Instinct level, <span class="n" data-k="INSTINCT.start">1</span> at the start, no opening hand, <span class="n" data-k="DECK_RULE.max">6</span> at most; as its round ends its level's energy
-          comes into its own bank (empty at the start, its level × <span class="n" data-k="ENERGY_BANK.cap">2</span> at most), which it keeps. Its card says ENERGY n; a saving style (CHANNELER, QUAKE)
+          own Instinct level, <span class="n" data-k="INSTINCT.start">1</span> at the start, no opening hand, its hand at most its level (<span class="n" data-k="DECK_RULE.max">6</span> at the top, 2026-12-20); as its round ends its level's energy
+          comes into its own bank (empty at the start, its level × <span class="n" data-k="ENERGY_BANK.cap">1</span> at most: its level, as yours, since 2026-12-20), which it keeps. Its card says ENERGY n; a saving style (CHANNELER, QUAKE)
           pulls what it saves onto the form that saves it.</li>
         <li><b>Its Instinct:</b> its own meter, earned as yours is, levels 1 to 6; each level one more card a round, nothing to choose.</li>
         <li><b>Its discard</b> (the owner, 2026-12-19: “Yes, at most one, too expensive”): at the end of its plan it dulls at most one tactic card, one none of its followers can pay for now (the dearest; the first on a tie, the agent's). A card it can pay for but cannot play this round is kept. At its next round the dulled card goes and is replaced, as yours.</li>

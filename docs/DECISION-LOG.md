@@ -12,11 +12,16 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: the bank and the hand capped at your Instinct level (2026-12-20, branch `claude/start-game-project-HSh7Z` over `2026-11-17mi`, not stamped)
+- **The owner** (after playing: "One thing I noticed is that the energy somehow in my bank rose above my instinct level."): "Cap, energy and my energy Bank at my instinct level and my card count"; "Yes, hand = Instinct too".
+- **Decision:** the energy bank holds your Instinct level (was level × 2), energy over it lost and said; the hand holds your Instinct level (six at the top; was six at every level), a draw over it left on the deck, a hand already over it kept; the robots by the same rule at their own level. **Supersedes** the cap in the decision "energy from Instinct into a bank" (below) and the hand of six of "one deck, a hand of six" (2026-12-19).
+- **The agent's, provisional:** CAPACITOR's 2 obey the cap; UPLINK, SLEIGHT and LUCKY DRAW held by the cap (so add nothing while the hand is at its level: `OPEN-QUESTIONS.md`); SECOND WIND's card and energy given back not cut.
+- **Canonical:** `INSTINCT-BATTLES.md` §9.46; `TACTIC-VETTING.md`; `FACILITY-CIRCUIT.md` §4 RI. **Code:** `js/cardbattle.js` (`ENERGY_BANK.cap`, `_cbHandMax`, `_cbPileDraw`), `js/circuitcards.js` (`_ccBankCap`).
 ## DECISION: whole Instinct ticks; a big hit a third; no Instinct words in a zoom (2026-12-20, build `2026-11-17mi`)
 - **The owner** (the open-questions interview, by question boxes): "I don't like have ticks on instinct. I just we just need to full ticks"; a status "1 tick each"; a Spine-legged block "+1 (a block worth 2)"; a level "Keep 3 ticks a level"; a big hit "A third"; the words in a zoom "Hide Instinct words"; the pace "It's fine"; the pair "Both, if near (keep)".
 - **Decision:** nothing earns half a tick: a harmful status 1 tick, a Spine-legged block 2 (a robot's Spine-legged form's too), 3 ticks a level; the camera's big hit at a third of the target's most health; no `+1 INSTINCT` words while the camera is in close.
 - **Canonical:** `INSTINCT-BATTLES.md` §9.45; `CARD-BATTLES.md` §2.99; `FACILITY-CIRCUIT.md` §4 RI. **Code:** `js/cardbattle.js` (`INSTINCT`, `INSTINCT_BLOCK`, `_cbInstBlockN`, `CARD_BATTLE.bigCam`, `cardBattleBigHides`), `js/circuitcards.js` (`circuitInstTick`).
-## DECISION: being pushed around earns nothing, but for a JELLY (2026-12-20, build `2026-11-17mk`)
+## DECISION: being pushed around earns nothing, but for a JELLY (2026-12-20, build `2026-11-17ml`)
 - **The owner:** "No creature should get instinct from being pushed around"; then, of JELLY: "like spine legs do whenever they perform a block they increase their instinct. Let's maybe make it toward jellies if they get pushed around they increase their instinct automatically"; the knockback on an enemy "OK"; MOLLUSK's swap "Nope because it withdrawals your other follower cancelling it out".
 - **Decision:** a JELLY pushed or pulled by the other side earns its side 1 tick (yours or a robot's); no other creature earns for being moved (MOLLUSK's push, pull and swap hook removed, never built); pushing an enemy still earns the pusher's side its knockback tick. A follower's step of its own is no knockback. **The agent's, provisional:** 1 tick; only the other side's push. **Canonical:** `INSTINCT-BATTLES.md` §5b, §9.45. **Code:** `js/cardbattle.js` `instinctJellyPushed`, `cardBattlePush`.
 ## DECISION: GRID LINK's borrowed energy goes home on RESET (2026-12-20, same branch; a bug fix)

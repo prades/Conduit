@@ -31501,7 +31501,7 @@ function _cbEnLapse() {
     }
     E.placed = false;
 }
-const ENERGY_BANK = { cap: 2 };
+const ENERGY_BANK = { cap: 1 };
 function _cbBankCap(level) { return Math.max(1, level | 0) * ENERGY_BANK.cap; }
 function cardBattleBankCap() { return _cbBankCap(_cbInstLevel()); }
 function _cbChipNext(E) { const none = typeof ENERGY_NONE !== "undefined" ? ENERGY_NONE : "none"; if (!E || !Array.isArray(E.chips) || !E.chips.length)
@@ -31900,7 +31900,7 @@ function _cbStyleTick() {
 function _cbTcFresh() { return { pool: [], used: [], hand: [], dull: [], draw: 0, short: 0, name: "", opened: false }; }
 _cb.tc = _cbTcFresh();
 function cardBattleDeckOn() { return CARD_BATTLE.deck === true && cardBattleEnergyOn(); }
-function cardBattleDeckState() { const T = _cb.tc || _cbTcFresh(), on = cardBattleDeckOn(); return { on, name: T.name, hand: on ? T.hand.slice() : [], pool: T.pool.length, used: T.used.length, draw: on ? cardBattleDrawN() : DECK_HAND.draw + T.draw, left: _cbPileLeft(_cb), handN: _cb.en ? _cbPileHandN(_cb) : 0, max: DECK_RULE.max, energyPool: _cb.en ? _cb.en.pool.length : 0, energyUsed: _cb.en ? _cb.en.used.length : 0 }; }
+function cardBattleDeckState() { const T = _cb.tc || _cbTcFresh(), on = cardBattleDeckOn(); return { on, name: T.name, hand: on ? T.hand.slice() : [], pool: T.pool.length, used: T.used.length, draw: on ? cardBattleDrawN() : DECK_HAND.draw + T.draw, left: _cbPileLeft(_cb), handN: _cb.en ? _cbPileHandN(_cb) : 0, max: _cbHandMax(_cb), energyPool: _cb.en ? _cb.en.pool.length : 0, energyUsed: _cb.en ? _cb.en.used.length : 0 }; }
 function _cbTcDraw(n) { return _cbPileDraw(_cb, n, "tactic", true); }
 const DECK_RULE = { max: 6 };
 function _cbPileSync(H) {
@@ -31983,11 +31983,12 @@ function cardBattleDulled() { return { energy: [], tactic: _cb.tc && _cb.tc.dull
 function _cbDullName(kind, id) { if (kind === "energy")
     return (typeof energyLabel === "function" ? energyLabel(id) : String(id).toUpperCase()) + " ENERGY"; const d = typeof tacticDef === "function" ? tacticDef(id) : null; return d && d.name ? d.name : String(id).toUpperCase(); }
 function _cbPileLeft(H) { return H && H.en && H.tc ? H.en.pool.length + H.tc.pool.length : 0; }
+function _cbHandMax(H) { const lv = H === _cb ? _cbInstLevel() : ((H && H.inst && H.inst.level) || 1); return Math.min(DECK_RULE.max, Math.max(1, lv | 0)); }
 function _cbPileDraw(H, n, kind, strict) {
     const P = _cbPileSync(H);
     let got = 0;
     for (let i = 0; i < n; i++) {
-        if (_cbPileHandN(H) >= DECK_RULE.max || !P.length)
+        if (_cbPileHandN(H) >= _cbHandMax(H) || !P.length)
             break;
         let at = P.length - 1;
         if (kind) {
@@ -39441,7 +39442,7 @@ function _cfLink(L) {
             return; B.classList.remove("cbk-pulse"); void B.offsetWidth; B.classList.add("cbk-pulse"); setTimeout(() => B.classList.remove("cbk-pulse"), CF_BANK.pulse); }, CF_BANK.fly - 60);
     const t = document.createElement("div");
     t.className = "cbk-float" + (L.got ? "" : " lost");
-    t.innerHTML = "<b>" + (L.got ? "+" + L.got + " ENERGY" : "BANK FULL") + "</b>" + (L.lost ? "<i>" + L.lost + " LOST \u00b7 THE BANK HOLDS " + (L.level * (typeof ENERGY_BANK !== "undefined" ? ENERGY_BANK.cap : 2)) + "</i>" : "");
+    t.innerHTML = "<b>" + (L.got ? "+" + L.got + " ENERGY" : "BANK FULL") + "</b>" + (L.lost ? "<i>" + L.lost + " LOST \u00b7 THE BANK HOLDS " + (L.level * (typeof ENERGY_BANK !== "undefined" ? ENERGY_BANK.cap : 1)) + "</i>" : "");
     t.style.setProperty("--d", Math.round(CF_BANK.fly * 0.6) + "ms");
     B.appendChild(t);
     setTimeout(() => { if (t.remove)
@@ -53649,7 +53650,7 @@ function _ccRob() { return typeof _cb !== "undefined" && _cb && _cb.rob ? _cb.ro
 function circuitCardsOn() { return !!_ccRob() && typeof cardBattleDeckOn === "function" && cardBattleDeckOn(); }
 function circuitCardsState() { const R = _ccRob(); if (!R)
     return null; return { id: R.id, style: R.style, energy: { pool: R.en.pool.length, hand: R.en.hand.slice(), used: R.en.used.length, on: [...R.en.on].map(([a, L]) => [a, L.slice()]) }, tactic: { pool: R.tc.pool.length, hand: R.tc.hand.slice(), dull: R.tc.dull.slice(), used: R.tc.used.length }, inst: { ticks: R.inst.ticks, level: R.inst.level }, played: R.played.slice(), bank: R.en.hand.length, cap: _ccBankCap(R), chips: R.en.chips.slice() }; }
-function _ccBankCap(R) { return typeof _cbBankCap === "function" ? _cbBankCap((R.inst && R.inst.level) || 1) : 2; }
+function _ccBankCap(R) { return typeof _cbBankCap === "function" ? _cbBankCap((R.inst && R.inst.level) || 1) : Math.max(1, (R.inst && R.inst.level) || 1); }
 function circuitDeckOf(id, stage) {
     let D = CIRCUIT_DECKS[id];
     if (!D)

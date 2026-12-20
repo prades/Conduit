@@ -118,11 +118,11 @@ const CIRCUIT_PLAY = {
     other: { blocks: true, prey: "front" },
 };
 // (TIDE, water, and WARDEN, blossom: no robot of theirs yet; their plans are written with their robots, §2.8.)
-// ONE DECK, A HAND OF SIX, THE DRAW BY INSTINCT (the owner, 2026-12-19, of the robots: "Yes, same rule"): its hand six at most, its round's draw its own Instinct level (1 at the start, 6 at the
-// top, off the top); its cards stay in its hand (js/cardbattle.js DECK_RULE, _cbPile*).
+// ONE DECK, A HAND OF SIX, THE DRAW BY INSTINCT (the owner, 2026-12-19, of the robots: "Yes, same rule"): its hand at most its own Instinct level, six at the top (2026-12-20, as yours,
+// js/cardbattle.js _cbHandMax; it was six at every level), its round's draw its own Instinct level (1 at the start, 6 at the top, off the top); its cards stay in its hand (DECK_RULE, _cbPile*).
 // ENERGY FROM INSTINCT, ITS (the owner, 2026-12-20; the robots by the player's rules, AGENTS.md): its deck's ENERGY CHIPS are never drawn (R.en.chips: they set its energy's elements, as yours,
 // js/cardbattle.js _cbChipNext); its pile is its cards alone, and there is no opening hand (its first round draws its level, as every round). As its round ends (circuitCardsRoundEnd) it gains
-// as much energy as its Instinct level into its own bank (R.en.hand), which holds its level x 2 and keeps what it does not spend; a battle starts with it empty. No bank is drawn for it: its
+// as much energy as its Instinct level into its own bank (R.en.hand), which holds its level (2026-12-20, as yours; it was level x 2) and keeps what it does not spend; a battle starts with it empty. No bank is drawn for it: its
 // card says ENERGY n (js/cardfan.js _cfRobPlate), and the energy on its forms is shown as before.
 // THE DISCARD, ITS (the owner, 2026-12-19: "It shouldn't automatically discard them [...] but maybe one card that's too expensive"; "Yes, at most one, too expensive"): at the end of its plan
 // each round it dulls AT MOST ONE tactic card, and only one none of its standing forms can pay for now (with what is on it and the hand): the dearest such card, the first on a tie (_ccDull).
@@ -134,7 +134,7 @@ const CIRCUIT_PLAY = {
 function _ccRob() { return typeof _cb !== "undefined" && _cb && _cb.rob ? _cb.rob : null; }
 function circuitCardsOn() { return !!_ccRob() && typeof cardBattleDeckOn === "function" && cardBattleDeckOn(); }
 function circuitCardsState() { const R = _ccRob(); if (!R) return null; return { id: R.id, style: R.style, energy: { pool: R.en.pool.length, hand: R.en.hand.slice(), used: R.en.used.length, on: [...R.en.on].map(([a, L]) => [a, L.slice()]) }, tactic: { pool: R.tc.pool.length, hand: R.tc.hand.slice(), dull: R.tc.dull.slice(), used: R.tc.used.length }, inst: { ticks: R.inst.ticks, level: R.inst.level }, played: R.played.slice(), bank: R.en.hand.length, cap: _ccBankCap(R), chips: R.en.chips.slice() }; }
-function _ccBankCap(R) { return typeof _cbBankCap === "function" ? _cbBankCap((R.inst && R.inst.level) || 1) : 2; }   // (its bank's most: its Instinct level x 2, as yours)
+function _ccBankCap(R) { return typeof _cbBankCap === "function" ? _cbBankCap((R.inst && R.inst.level) || 1) : Math.max(1, (R.inst && R.inst.level) || 1); }   // (its bank's most: its Instinct level, as yours, since 2026-12-20; it was level x 2)
 function circuitDeckOf(id, stage) {   // its deck at the stage it is on (`stages`, every robot's since 2026-12-20; a deck with `more`, the older shape, still read: its deck and, a stage at a time, `more`)
     let D = CIRCUIT_DECKS[id]; if (!D) return null; const S = stage || (typeof circuitStageOf === "function" ? circuitStageOf(id) : 1);
     if (D.stages) D = D.stages[Math.max(1, Math.min(D.stages.length, S)) - 1];

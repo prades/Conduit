@@ -115,7 +115,7 @@ function cubeOptionCards() {
         out.push({ kind: "option", id, tag: (O.level > INSTINCT.start ? "INSTINCT " + O.level : "FROM THE START") + " · " + pay, name: O.name, fx: O.fx, ready: !why, why, st: on ? "PICK SECOND" : why ? why : pay, col: cubeClsColour(O.cls), level: O.level, power: O.cost, trick: O.cls === CUBE_TRICK.cls }); }
     return out;
 }
-function _cubeDrawTactic(n) { return _cbPileDraw(_cb, n); }   // (ONE DECK, 2026-12-19: the deck's top cards, whatever they are, the hand of six its most; it was: a tactic card each)
+function _cubeDrawTactic(n) { return _cbPileDraw(_cb, n); }   // (ONE DECK, 2026-12-19: the deck's top cards, whatever they are, within the hand's cap, its Instinct level since 2026-12-20; it was: a tactic card each)
 function _cubeYours(u) { return !!u && ((typeof player !== "undefined" && u === player) || (u.isFollower === true && u.team === "green")); }
 function _cubeEl(g) { return g && g.element && g.element !== "none" ? g.element : null; }   // (a follower not yet evolved: no element, "none")
 function _cubeBoss(e) { return !!(e && (e.isBoss || e.bossId || e.bossName)); }
