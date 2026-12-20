@@ -200,7 +200,7 @@ function _ctFeedLine() {
 function _ctDeckLine() {
     if (typeof dialogueSay !== "function" || typeof starterIds !== "function") return;
     dialogueSay("crystal", CIRCUIT_TUTORIAL.deck.ask, { key: "ctut:deck", group: "ctut:deck", hold: true, perRow: 1,   /* (one deck a row: its line and its four cards read whole) */
-        choices: starterIds().map(id => { const S = starterDef(id); return { label: S.name + " \u00b7 " + S.line.toUpperCase().replace(/\.$/, ""), sub: "\u25c6 " + starterCardNames(id).join(" \u00b7 "), col: S.col, fn: () => circuitTutorialDeck(id) }; }) });
+        choices: starterIds().map(id => { const S = starterDef(id); return { label: starterHead(id), sub: S.line, sub2: "\u25c6 " + starterCardNames(id).join(" \u00b7 "), col: S.col, fn: () => circuitTutorialDeck(id) }; }) });   // (each row NAME · STYLE · DIFFICULTY, its line in the owner's words, its four cards: 2026-12-20)
 }
 function circuitTutorialDeck(id) {
     if (_ct.beat !== "deck" || typeof starterGive !== "function" || !starterDef(id)) return false;
@@ -396,7 +396,7 @@ function circuitTutorialObjective() {
         return { key: "ct:" + b, title: T + "AN EGG FOR YOU", body: "CHOOSE YOUR " + lab + " EGG'S CLASS.", hint: "TAP BRAWLER, MAGE OR TECHNICIAN.", col };
     }
     if (b === "choose" && _ct.away) return { key: "ct:choose:talk", title: T + "EVOLVE IT", body: "GO TALK TO THE CRYSTAL: IT HAS A CARD FOR YOUR FOLLOWER.", hint: "OR EVOLVE IT WITH A CARD OF YOUR OWN, ON ITS ROSTER CARD.", col };
-    if (b === "deck") return { key: "ct:deck", title: T + "YOUR DECK", body: "PICK YOUR STARTER DECK: RUSH, GUARD OR CONTROL.", hint: "TAP ONE: IT IS YOUR DECK.", col };
+    if (b === "deck") return { key: "ct:deck", title: T + "YOUR DECK", body: "PICK YOUR STARTER DECK: SPARK, SHELL OR SHIFT.", hint: "TAP ONE: IT IS YOUR DECK.", col };
     if (b === "choose") return { key: "ct:choose", title: T + "EVOLVE IT", body: "CHOOSE YOUR FIRST FOLLOWER'S EVOLUTION.", hint: "TAP CHOOSE ITS EVOLUTION, THEN A FORM.", col };
     return null;
 }
