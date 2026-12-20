@@ -124,6 +124,13 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## A quicker play-out, the big moments (2026-12-20, build `2026-11-17mb`; `CARD-BATTLES.md` §2.99)
+1. **The pace:** the beat after a blow 0.2 s (`CARD_BATTLE.beat` 12 frames), after a walk 0.1 s (`stepBeat` 6). A round against an arena robot now takes about 1.7 s. Right on an iPad, or should it be quicker or slower?
+2. **What is a big hit:** a quarter or more of the target's maximum health in one blow (`CARD_BATTLE.bigCam.big` 0.25). Higher means fewer shots.
+3. **The shots' lengths and closeness** (`CARD_BATTLE.bigCam.kinds`): an Ultimate its whole turn and 0.4 s after; a knockout 0.9 s, the next turn waiting 0.6 s; a big hit or a combo 0.67 s. How close the camera goes (`fill`) and how low (`pitch` 24).
+4. **The pair:** the one who struck is in the shot with the one hit when within 6 tiles (`pair`). Or always the one hit alone?
+5. **The floating words in a close shot:** +½ INSTINCT and the hit numbers grow with the zoom and crowd the picture (`../design/battle-pace/big-hit-close.png`). Keep them, shrink them during a shot, or hide the Instinct words then?
+
 ## The evolve room (2026-12-20, drafts on the branch `claude/friendly-thompson-w581x0`, A in a dark room picked; `UI-STYLE.md` "The evolve room"; nothing built yet)
 1. ~~**Which draft**~~ **Answered 2026-12-20:** A, the turntable (the owner: "A, dark room plz").
 2. **Turning the wheel:** a swipe anywhere, a drag on the wheel itself, arrows, or a tap on a form. Does it snap to each place?
