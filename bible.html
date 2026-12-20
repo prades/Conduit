@@ -325,11 +325,11 @@
       <p>Both sides plan, then speed plays the round out (the owner, 2026-12-07: “each player selects the turn, selects what their creatures are going to do, and then speed dictates how things play out
         during the turn”). <b>Implemented.</b></p>
       <ol>
-        <li><b>You draw.</b> One energy card and one tactic card each round (<a href="#battles-hand">the hand</a>).</li>
+        <li><b>You draw.</b> As many cards as your Instinct level; your energy is in your bank at the top left (<a href="#battles-hand">the hand and the bank</a>).</li>
         <li><b>You plan.</b> Each follower does <b>one thing</b> in the round: a <b>MOVE</b>, an <b>attack</b> (its Basic, its Secondary or its Ultimate), its <b>BLOCK</b>, or an <b>ACTION</b> card.
           Placing energy on a follower is free and is not its turn. So is laying a MODIFY card on one of its attacks. Drag a follower's plate to a hex to move it; drop an attack on an enemy to order it.</li>
         <li><b>The robot plans too</b>, as the round begins, in secret. Nothing of its plan is shown while you plan.</li>
-        <li><b>END TURN. Cards first:</b> the tactic cards, the energy and your cube's option took effect as you placed them; every block ordered goes up now, yours and theirs, before anyone acts.</li>
+        <li><b>END TURN: Instinct feeds your bank</b> (as much energy as your Instinct level shoots into it, shown); <b>then cards first:</b> the tactic cards, the energy and your cube's option took effect as you placed them; every block ordered goes up now, yours and theirs, before anyone acts.</li>
         <li><b>Then by speed.</b> One at a time across both sides, the fastest first by its speed stat. A tie is a coin flip. A strip along the bottom shows the order, the one acting lit.</li>
         <li><b>Attack if able, else a move.</b> At its turn a follower attacks its planned target if it can from where it stands. If it cannot, it walks toward it, the attack is not made and its energy comes back.</li>
         <li><b>Every single-target attack: ACCURACY.</b> A Basic hit, or a Secondary or an Ultimate that strikes only the one enemy it is aimed at, rolls the attacker's <b>ACCURACY</b> as it is made,
@@ -346,7 +346,7 @@
           the owner, 2026-12-20: “Yes, all single-target”) whose target was in reach as the round began to play out, or came through reach on its way, is still made from where the attacker stands:
           no walk, its energy spent; it rolls ACCURACY, then INTELLIGENCE, and a hit lands on the target where it now stands. Only a target that was never in reach this round is walked toward.
           A spread attack is never single-target. The robots' forms follow the same rule with their own forms' rolls.</li>
-        <li><b>The round ends.</b> Energy cards left in the hand go onto your followers; your other cards stay in the hand (the owner, 2026-12-19). Statuses count down, and the next round begins.</li>
+        <li><b>The round ends.</b> Your cards stay in the hand (the owner, 2026-12-19) and your energy stays in the bank (2026-12-20). Statuses count down, and the next round begins.</li>
       </ol>
       <div class="callout"><b>There are no action points.</b> The owner removed them on 2026-12-06 (“Let's get rid of the action points”; “One thing only”). Speed gives more hexes instead: a FAST follower
         walks <span class="n" data-k="CARD_BATTLE.tilesNoPoints[0][1]">3</span> hexes on a MOVE, a NORMAL one <span class="n" data-k="CARD_BATTLE.tilesNoPoints[1][1]">2</span>, a SLOW one
@@ -361,35 +361,36 @@
       </table></div>
       <p class="where">Where it lives: <code>js/cardbattle.js</code> (THE PLANNED TURN, BOTH SIDES PLAN) · <code>docs/INSTINCT-BATTLES.md</code> §9.23, §9.29 · <code>docs/CARD-BATTLES.md</code></p>
 
-      <h3 id="battles-hand">The hand, energy and what things cost</h3>
+      <h3 id="battles-hand">The hand, the energy bank and what things cost</h3>
+      <p>The owner, 2026-12-20: “energies and tactic cards are different things, and instinct is tied to the amount of energies you get per turn, and it's really dramatic, sort of like it at the end of your
+        turn it shows the link between instinct and energy and shoots energy to your energy little bank on the top left [...] you can pull the energies to your followers like normal, but the cards you get are
+        also equal to the energy level, and those are drawn in at the beginning of each turn. You can still have up to 6.” <b>Implemented</b> (not stamped; the readings marked are the agent's, provisional).</p>
       <ul>
-        <li><b>One deck, one hand</b> (the owner, 2026-12-19: “One shuffled deck”; “Open with 6, limit 6”). Your deck's energy cards and its other cards are shuffled together, once.
-          The hand is the squad's: it opens with <span class="n" data-k="DECK_RULE.open">6</span> cards, always at least <span class="n" data-k="DECK_RULE.openEnergy">2</span> energy cards and
-          <span class="n" data-k="DECK_RULE.openOther">2</span> others when the deck has them, the rest chance. It holds <span class="n" data-k="DECK_RULE.max">6</span> at most, energy and others together;
-          a draw over that is not drawn, the card stays on the deck.</li>
-        <li><b>Each round you draw as many cards as your Instinct level</b>, <span class="n" data-k="INSTINCT.start">1</span> at the start of a battle (“you draw cards based on your instinct level each turn”).
-          The fan's line reads the count left and the draw: IN THE DECK · 19 CARDS · DRAW 1 A ROUND.</li>
-        <li><b>Tactic cards stay in the hand</b> between rounds. <b>The discard</b> is how they leave (the owner, 2026-12-19: “Have a discard option that dulls out the card, you may refresh it,
-          but next turn it will be put in the discard and replaced, the option is available during the turn not after”; “Any number, free”). While you plan, tap a card's ✕ DISCARD chip: the card is
-          dimmed with DISCARD across it and cannot be played; its chip, ↺ KEEP, undoes it. Any card of the hand may be dulled, energy too. At the start of your next turn every dulled card goes to the
-          used pile and is replaced one for one off the top, before the Instinct draw, the hand still <span class="n" data-k="DECK_RULE.max">6</span> at most. (The chip is the agent's control, provisional.)</li>
-        <li><b>The deck helper</b> (the owner, 2026-12-20: “a deck helper little robot that kind of hovers around the hand, and its options are search energy and refresh hand”). A small drone, DECK BOT,
-          hovers over BATTLE LOG, RUN and END TURN: DECK n · USED n (the cards left to draw and the used pile) and two toggles, free, each turn, both at once if you like, switched only while you plan
-          and undone by a second tap. <b>SEARCH ENERGY</b>: your next draw holds at least one energy card when the deck has one (the deck's next energy card); it switches off after that draw.
-          <b>REFRESH HAND</b>: only while your Instinct level is at least the number of cards in your hand (a dulled card counts); at your next turn every card of the hand, dulled ones too, goes to the
-          used pile and as many fresh cards come, instead of the Instinct draw. Below the level the drone says so (INSTINCT 2 · HAND 5 · DISCARD CARDS ONE BY ONE) and the DISCARD chips pulse.
-          A robot refreshes its hand by the same rule when two or more of its cards are too dear for its energy; else it dulls the one dearest card. Hidden in the Circuit tutorial's scripted rounds.
-          (The name and the look are the agent's, provisional.)</li>
-        <li><b>Energy is attached.</b> Drag an energy card onto a follower. Energy of the follower's own element stays on it for the battle. Energy of another element pays this round only and is gone at its end.
-          Energy you leave unplaced is attached to a follower for you at END TURN.</li>
+        <li><b>Your DECK holds ENERGY CHIPS and CARDS</b> (“DECK / ENERGY CHIPS / CARDS”: the chips were energy cards, the cards tactic cards). <b>The chips are never drawn.</b> They set which elements your
+          energy comes in, in their shares: each new energy takes the element of the next chip in a shuffled round of all of them (6 NEUTRAL and 6 FLUX: half and half; no chip: NEUTRAL; the rule the agent's).</li>
+        <li><b>Cards = your Instinct level.</b> At the start of each of your turns you draw as many cards as your Instinct level, <span class="n" data-k="INSTINCT.start">1</span> at the start of a battle
+          (no opening hand: the battle's first turn draws as any). The hand holds <span class="n" data-k="DECK_RULE.max">6</span> at most; a draw over that is not drawn, the card stays on the deck.
+          The fan's line reads the count left and the draw: IN THE DECK · 12 CARDS · DRAW 1 A ROUND.</li>
+        <li><b>Energy = your Instinct level, into the bank.</b> As your turn ends (END TURN) Instinct feeds your <b>energy bank</b>, a round meter at the top left under the log: as much energy as your level.
+          It is shown: the Instinct strip under the banner flares, a beam of light runs to the bank and an orb for each energy flies into it, the bank pulses, “+2 ENERGY” floats by it. The bank
+          <b>starts empty</b> (“Start empty”), so your first turn has only what is free; it holds your level × <span class="n" data-k="ENERGY_BANK.cap">2</span> (energy over that is lost, said as it comes),
+          and keeps what you do not spend from turn to turn.</li>
+        <li><b>Pull energy onto your followers.</b> Drag an orb from the bank onto a follower's plate or onto it in the fight. Energy of the follower's own element stays on it for the battle; energy of another
+          element pays this round only and is gone at its end. Nothing goes onto a follower on its own: what you leave stays in the bank.</li>
+        <li><b>The bank pays too.</b> Every cost is paid from the bank first, then from the follower's energy nearest its plate's right edge (the owner, 2026-12-19: “hand first”). A TEAM card is paid from the bank.</li>
+        <li><b>Cards stay in the hand</b> between turns. <b>The discard</b> is how they leave (the owner, 2026-12-19: “Have a discard option that dulls out the card, you may refresh it, but next turn it will be
+          put in the discard and replaced, the option is available during the turn not after”; “Any number, free”). While you plan, tap a card's ✕ DISCARD chip: the card is dimmed with DISCARD across it and
+          cannot be played; its chip, ↺ KEEP, undoes it. At the start of your next turn every dulled card goes to the used pile and is replaced one for one off the top, before the Instinct draw.
+          Energy is never dulled: it is in the bank, not the hand.</li>
+        <li><b>The deck helper is removed</b> (the owner, 2026-12-20: “I'm sorry I had you make this whole little deck bot thing [...]”; “Remove it”): no drone, no SEARCH ENERGY, no REFRESH HAND.</li>
         <li><b>Each matching energy left on a follower</b> strengthens its Secondary and its Ultimate by <span class="n" data-k="ENERGY_HAND.boost" data-f="pct">10%</span>.
           On a follower with no element, each NEUTRAL strengthens its Basic hit instead.</li>
         <li><b>A Basic attack is free</b>, except a Mage's, which costs <span class="n" data-k="MAGE_BASIC_COST">1</span> energy (the owner, 2026-12-07). MOVE and BLOCK are always free.</li>
         <li><b>A Secondary costs 1 to 3 energy and an Ultimate 5 to 9</b>, by its form (<a href="#followers-forms">the forms' table</a>). There is no Ultimate meter: the Ultimate is a card, paid in energy.</li>
-        <li><b>The hand pays too.</b> A cost is paid from the follower's own energy first, then from energy cards still in the hand.</li>
-        <li><b>A tactic card</b> has its own cost (<a href="#cards-tactic">tactic cards</a>).</li>
-        <li><b>SHUFFLE.</b> Only once the deck is empty (the owner, 2026-12-20: “Only when the deck is empty”), a SHUFFLE card comes by itself, whatever else the hand holds. The robots shuffle by the same rule. Played, every used card goes back into the deck, dealt from the next round. It is your cube's one option for the round.</li>
+        <li><b>A card</b> has its own cost (<a href="#cards-tactic">tactic cards</a>). CAPACITOR puts 2 energy in the bank (it drew 2 energy cards).</li>
+        <li><b>SHUFFLE.</b> Only once the deck is empty (the owner, 2026-12-20: “Only when the deck is empty”), a SHUFFLE card comes by itself, whatever else the hand holds. The robots shuffle by the same rule. Played, every used card goes back into the deck, drawn from the next turn. It is your cube's one option for the round.</li>
       </ul>
+      <p class="where">Where it lives: <code>js/cardbattle.js</code> (ENERGY FROM INSTINCT, ONE DECK) · <code>js/cardfan.js</code> (THE ENERGY BANK, THE LINK) · <code>docs/INSTINCT-BATTLES.md</code> §9.44</p>
 
       <h3 id="battles-instinct">Instinct</h3>
       <p>The squad's shared drive, earned by pressing forward (the owner, 2026-12-01 to 04). Every battle starts at level <span class="n" data-k="INSTINCT.start">1</span>
@@ -493,11 +494,11 @@
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.house_edge.cls].name">GAMBLER</span></td><td><span class="n" data-k="CUBE_OPTIONS.house_edge.name">HOUSE EDGE</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.house_edge.level">4</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.house_edge.cost">2</span></td><td><span class="n" data-k="CUBE_OPTIONS.house_edge.fx">This round every enemy's rolls (its block, its statuses) are 25 points less likely.</span></td></tr>
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.jackpot.cls].name">GAMBLER</span></td><td><span class="n" data-k="CUBE_OPTIONS.jackpot.name">JACKPOT</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.jackpot.level">5</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.jackpot.cost">2</span></td><td><span class="n" data-k="CUBE_OPTIONS.jackpot.fx">Three reels, each one of your followers' elements: each gets 1 energy for every reel showing its own. Three alike: its Ultimate is ready.</span></td></tr>
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.transfer.cls].name">TECHNOMANCER</span></td><td><span class="n" data-k="CUBE_OPTIONS.transfer.name">TRANSFER</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.transfer.level">1</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.transfer.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.transfer.fx">One of yours, then another: the first's energy moves to the second.</span></td></tr>
-        <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.backup.cls].name">TECHNOMANCER</span></td><td><span class="n" data-k="CUBE_OPTIONS.backup.name">BACKUP</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.backup.level">2</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.backup.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.backup.fx">The tactic card you played last comes back to your hand.</span></td></tr>
+        <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.backup.cls].name">TECHNOMANCER</span></td><td><span class="n" data-k="CUBE_OPTIONS.backup.name">BACKUP</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.backup.level">2</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.backup.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.backup.fx">The card you played last comes back to your hand.</span></td></tr>
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.capacitor.cls].name">TECHNOMANCER</span></td><td><span class="n" data-k="CUBE_OPTIONS.capacitor.name">CAPACITOR</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.capacitor.level">2</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.capacitor.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.capacitor.fx">Energy on your followers does not lapse when this round ends.</span></td></tr>
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.salvage.cls].name">TECHNOMANCER</span></td><td><span class="n" data-k="CUBE_OPTIONS.salvage.name">SALVAGE</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.salvage.level">2</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.salvage.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.salvage.fx">Discard a card from your hand: one of yours gains 2 energy of its own element.</span></td></tr>
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.grid_link.cls].name">TECHNOMANCER</span></td><td><span class="n" data-k="CUBE_OPTIONS.grid_link.name">GRID LINK</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.grid_link.level">3</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.grid_link.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.grid_link.fx">This round, energy on any of yours can pay for any of yours.</span></td></tr>
-        <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.uplink.cls].name">TECHNOMANCER</span></td><td><span class="n" data-k="CUBE_OPTIONS.uplink.name">UPLINK</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.uplink.level">4</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.uplink.cost">2</span></td><td><span class="n" data-k="CUBE_OPTIONS.uplink.fx">For the rest of the battle you draw one more tactic card each round.</span></td></tr>
+        <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.uplink.cls].name">TECHNOMANCER</span></td><td><span class="n" data-k="CUBE_OPTIONS.uplink.name">UPLINK</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.uplink.level">4</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.uplink.cost">2</span></td><td><span class="n" data-k="CUBE_OPTIONS.uplink.fx">For the rest of the battle you draw one more card each turn.</span></td></tr>
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.sample.cls].name">MUTATOR</span></td><td><span class="n" data-k="CUBE_OPTIONS.sample.name">SAMPLE</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.sample.level">1</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.sample.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.sample.fx">Draw a card for each harmful status on the enemies (3 at most).</span></td></tr>
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.ground.cls].name">MUTATOR</span></td><td><span class="n" data-k="CUBE_OPTIONS.ground.name">GROUND</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.ground.level">2</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.ground.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.ground.fx">One of yours: every harmful status on it is gone.</span></td></tr>
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.regrow.cls].name">MUTATOR</span></td><td><span class="n" data-k="CUBE_OPTIONS.regrow.name">REGROW</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.regrow.level">2</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.regrow.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.regrow.fx">One of yours heals a quarter of its health.</span></td></tr>
@@ -512,9 +513,10 @@
         “I'm tired of hearing the robot doesn't do something. Create Robot cards battles with all instincts and class cards just no class users now.”). <b>Implemented</b>, with the gaps named.</p>
       <ul>
         <li><b>Its deck:</b> energy cards and tactic cards, shuffled as the battle begins; class cards among them, free for a follower of their class.</li>
-        <li><b>Its hand</b>, by your rule (the owner, 2026-12-19: “Yes, same rule”): one shuffled deck, an opening hand of <span class="n" data-k="DECK_RULE.open">6</span> with
-          <span class="n" data-k="DECK_RULE.openEnergy">2</span> energy and <span class="n" data-k="DECK_RULE.openOther">2</span> other cards sure, <span class="n" data-k="DECK_RULE.max">6</span> at most,
-          and as many cards a round as its own Instinct level, <span class="n" data-k="INSTINCT.start">1</span> at the start.</li>
+        <li><b>Its hand and its bank</b>, by your rule (the owner, 2026-12-19: “Yes, same rule”; 2026-12-20): its energy chips are never drawn, they set its energy's elements; as many cards a round as its
+          own Instinct level, <span class="n" data-k="INSTINCT.start">1</span> at the start, no opening hand, <span class="n" data-k="DECK_RULE.max">6</span> at most; as its round ends its level's energy
+          comes into its own bank (empty at the start, its level × <span class="n" data-k="ENERGY_BANK.cap">2</span> at most), which it keeps. Its card says ENERGY n; a saving style (CHANNELER, QUAKE)
+          pulls what it saves onto the form that saves it.</li>
         <li><b>Its Instinct:</b> its own meter, earned as yours is, levels 1 to 6; each level one more card a round, nothing to choose.</li>
         <li><b>Its discard</b> (the owner, 2026-12-19: “Yes, at most one, too expensive”): at the end of its plan it dulls at most one tactic card, one none of its followers can pay for now (the dearest; the first on a tie, the agent's). A card it can pay for but cannot play this round is kept. At its next round the dulled card goes and is replaced, as yours.</li>
         <li><b>Its plays:</b> planned unseen at the round's start. For each of its followers one thing: an attack with MODIFY cards on it, an ACTION card, or its block. A TEAM card the robot plays itself.</li>
@@ -541,11 +543,12 @@
         its name, who can use it, its target, its effect, a foot line (the owner, 2026-12-06: “making the cards really easy to read and understand”). <code>js/cardface.js</code>,
         <code>docs/CARD-READABILITY.md</code>. <b>Implemented</b> in the shop, the collection and the battle's hand.</p>
 
-      <h3 id="cards-energy">Energy cards</h3>
+      <h3 id="cards-energy">Energy chips (energy cards)</h3>
       <ul>
-        <li><b>One for each of the <span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">9</span> elements, and NEUTRAL.</b> In a battle a card is 1 energy of its element.</li>
+        <li><b>One for each of the <span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">9</span> elements, and NEUTRAL.</b> Called ENERGY CHIPS in a deck since 2026-12-20
+          (the owner: “DECK / ENERGY CHIPS / CARDS”). In a battle they are never drawn: the deck's chips set the elements of the energy your Instinct gives (<a href="#battles-hand">the bank</a>).</li>
         <li><b>How you get them:</b> every booster pack holds <span class="n" data-k="EQUIP_PACK.energy">4</span>; the shop sells singles at ◆<span class="n" data-k="EQUIP_MARKET.energy">90</span>.</li>
-        <li><b>In a battle</b> a card is not used up: the deck is dealt again each battle. Attached to a follower of its element it stays for the battle (<a href="#battles-hand">energy</a>).</li>
+        <li><b>In a battle</b> a chip is not used up: the deck is the same each battle. Energy pulled onto a follower of its element stays for the battle (<a href="#battles-hand">energy</a>).</li>
         <li><b>Evolving</b> uses one up: at level <span class="n" data-k="EVOLVE_LEVEL">8</span>, give a follower an element's card and it takes that element's form for its class. The element is its own for good.</li>
         <li><b>NEUTRAL</b> pays any cost except the one card of a tactic card's own element. It cannot evolve a follower. A follower with no element has NEUTRAL as its element. A new game holds
           <span class="n" data-k="ENERGY_NEUTRAL.start">10</span>, and you never get another (the owner, 2026-12-07: “They are super hyper rare. You never get another one”). They are not sold.
@@ -646,7 +649,7 @@
         <tr><td><span class="n" data-k="CARD_CHANCE.kindle.name">KINDLE</span></td><td><span class="n" data-k="tacticFaceModel(&quot;kindle&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;kindle&quot;)">0</span></td><td><span class="n" data-k="CARD_CHANCE.kindle.fx">It gains 1 energy of its own element now. No attack this turn.</span></td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.conduit_tc.name">CONDUIT</span></td><td><span class="n" data-k="tacticFaceModel(&quot;conduit_tc&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;conduit_tc&quot;)">1</span></td><td><span class="n" data-k="CARD_CHANCE.conduit_tc.fx">Up to 2 of this follower's energy moves to the ally with the least.</span></td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.static_field.name">JOLT</span></td><td><span class="n" data-k="tacticFaceModel(&quot;static_field&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;static_field&quot;)">2</span></td><td><span class="n" data-k="CARD_CHANCE.static_field.fx">Every enemy in 2 hexes is GLITCHED 1 turn.</span></td></tr>
-        <tr><td><span class="n" data-k="CARD_CHANCE.capacitor.name">CAPACITOR</span></td><td><span class="n" data-k="tacticFaceModel(&quot;capacitor&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;capacitor&quot;)">3</span></td><td><span class="n" data-k="CARD_CHANCE.capacitor.fx">Draw 2 energy cards now. Its next Secondary this battle costs 1 less.</span></td></tr>
+        <tr><td><span class="n" data-k="CARD_CHANCE.capacitor.name">CAPACITOR</span></td><td><span class="n" data-k="tacticFaceModel(&quot;capacitor&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;capacitor&quot;)">3</span></td><td><span class="n" data-k="CARD_CHANCE.capacitor.fx">Gain 2 energy in your bank now. Its next Secondary this battle costs 1 less.</span></td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.mark.name">MARK</span></td><td><span class="n" data-k="tacticFaceModel(&quot;mark&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;mark&quot;)">1</span></td><td><span class="n" data-k="CARD_CHANCE.mark.fx">It is SHREDDED 2 turns: every hit on it does +25%.</span></td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.stalk.name">STALK</span></td><td><span class="n" data-k="tacticFaceModel(&quot;stalk&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;stalk&quot;)">1</span></td><td><span class="n" data-k="CARD_CHANCE.stalk.fx">It moves up to 2 hexes toward it. Its next basic hit on it by next round: +25%.</span></td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.swap.name">SWAP</span></td><td><span class="n" data-k="tacticFaceModel(&quot;swap&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;swap&quot;)">1</span></td><td><span class="n" data-k="CARD_CHANCE.swap.fx">It and its nearest ally in 3 hexes trade places.</span></td></tr>
@@ -747,7 +750,7 @@
         <figcaption>The DECKS menu of the CARDS screen, a deck being edited: its energy cards, then its tactic cards, each with its market rating and record, who plays it free, and its words.
           SEARCH and FITS THIS DECK at the top. (The header's “HAND 0 / 3” and “A CARD COSTS ◆1000” are words left from the old hand: see <a href="#open-conflicts">part 12</a>.)</figcaption></figure>
       <ul>
-        <li>You may hold <span class="n" data-k="DECKS.most">5</span> decks. A deck holds up to <span class="n" data-k="DECKS.size">30</span> cards: energy cards and tactic cards. A battle wants at
+        <li>You may hold <span class="n" data-k="DECKS.most">5</span> decks. A deck holds up to <span class="n" data-k="DECKS.size">30</span> in all: ENERGY CHIPS (energy cards) and CARDS (tactic cards), so named on screen since 2026-12-20. A battle wants at
           least <span class="n" data-k="DECKS.least">8</span> (provisional).</li>
         <li>One deck is in use. A battle deals your hand from it.</li>
         <li><b>Three starter decks</b> (the owner, 2026-12-19: “Pick 1 of 3 starters”; 2026-12-20: “SPARK / SHELL / SHIFT”): a new game owns no tactic card until you pick one, after the tutorial's eggs
@@ -765,7 +768,7 @@
         <li><b>Kept for good:</b> your tactic cards, energy cards and decks are kept at <code><span class="n" data-k="DECKS.keepKey">conduit_fp_keep</span></code> through a NEW GAME.</li>
       </ul>
       <p><b>The deck gauge</b> is the dial at the top right of the screen (the owner, 2026-12-12: “Make the crystal gauge at the top right [...] show deck details in the same sort of radial format”;
-        “Energy by element, Energy vs tactics, Card count, Win chance”). It shows the deck in use: the outer ring its energy cards by element, the inner ring energy against tactic cards, the count in
+        “Energy by element, Energy vs tactics, Card count, Win chance”). It shows the deck in use: the outer ring its energy chips by element, the inner ring energy chips against cards, the count IN DECK in
         the middle, and under it the deck's name and its <b>WIN CHANCE</b> (<a href="#betting-built">betting and prediction</a>). A tap opens the deck. It took the place of the Crystal's charge,
         which nothing drains any more. <b>Implemented.</b></p>
 
@@ -909,7 +912,7 @@
         <li><b>The starter deck.</b> The last thing before you are let loose (the owner, 2026-12-19: “After the tutorial's eggs”). The Crystal asks:
           “<span class="n" data-k="CIRCUIT_TUTORIAL.deck.ask">One last thing before I let you loose: every contestant plays a deck. Three styles. Pick yours.</span>” Under it a panel, CHOOSE YOUR STARTER DECK, shows SPARK, SHELL and SHIFT,
           each a STARTER DECK of 25 cards: NAME · STYLE · DIFFICULTY, its line and a strip of its cards; SHOW CARDS opens one on a small banner for each kind of card, a tap on a banner showing its effect (the owner, 2026-12-20: “show the cards within them in a small expandable format”; “Just small little banners”). The one taken (TAKE SPARK, TAKE SHELL, TAKE SHIFT) is yours, its deck built and in use; the other two will come free with RP (designed, not built). Until then your deck is your ten NEUTRAL energy cards,
-          and battle 1's rounds are dealt by its lessons: no card on the MOVE and BASIC ATTACK rounds, one energy card on the energy round, the hand of six from the first free round.
+          and battle 1's rounds are scripted by its lessons: no card drawn in them, the bank empty till the BASIC ATTACK round ends (the MOVE round's end gains none), so the energy round holds the one energy it names; from the first free round the cards are drawn as in any battle.
           The Crystal's lines here are the agent's, provisional.</li>
       </ol>
       <p>No follower can be evolved between the pick and the Crystal's beat (the owner, 2026-12-12: “Hold until the beat”): where you would try, the game says

@@ -9,7 +9,7 @@
 //   THE POWER    three power points a battle, full at its start, never refilled in it; an option costs 1 or 2.
 //   ONCE A ROUND one option a round, at any time in your round: the cube's one action (_cb.youActed), which SHUFFLE shares.
 // The six of each class are the owner's choice; their Instinct levels, costs and every number are the agent's, kept for the first build (the owner: "Go with the draft"). THE AGENT'S READINGS,
-// provisional: BACKUP takes back the tactic card played last; SALVAGE discards the hand's first tactic card, else its first energy card; UPLINK's one more card a round is a tactic card; SAMPLE draws tactic and energy cards in
+// provisional: BACKUP takes back the tactic card played last; SALVAGE discards the hand's first card (since 2026-12-20 never energy: it is in the bank); UPLINK's one more card a round is a tactic card; SAMPLE draws tactic and energy cards in
 // turn; ADAPT keeps off every harmful status the follower has had since the battle began. NOT BUILT: the class screen where four are chosen (cubeLoadoutSet
 // is its hook); what a worn Player card does to an option (§5e); the Challengers' own options (FACILITY-CIRCUIT.md §2.11); nothing hurting the cube outside a battle (DEALT-CARDS.md §6.4.68).
 // THE GAMBLER'S SIX (build 2026-11-17ig; the owner, 2026-12-06: "Let's redesign the Gamblers class cards", the gun gone with the Gunslinger: INSURANCE, HOT STREAK, ALL IN, WHEEL OF FORTUNE,
@@ -33,11 +33,11 @@ const CUBE_OPTIONS = {
     jackpot:          { cls: "gunslinger", name: "JACKPOT", level: 5, cost: 2, aim: "none", reels: 3, fx: "Three reels, each one of your followers' elements: each gets 1 energy for every reel showing its own. Three alike: its Ultimate is ready." },
     // TECHNOMANCER
     transfer:      { cls: "technomancer", name: "TRANSFER", level: 1, cost: 1, aim: "ally", pick: 2, fx: "One of yours, then another: the first's energy moves to the second." },
-    backup:        { cls: "technomancer", name: "BACKUP", level: 2, cost: 1, aim: "none", fx: "The tactic card you played last comes back to your hand." },
+    backup:        { cls: "technomancer", name: "BACKUP", level: 2, cost: 1, aim: "none", fx: "The card you played last comes back to your hand." },
     capacitor:     { cls: "technomancer", name: "CAPACITOR", level: 2, cost: 1, aim: "none", fx: "Energy on your followers does not lapse when this round ends." },
     salvage:       { cls: "technomancer", name: "SALVAGE", level: 2, cost: 1, aim: "ally", gain: 2, fx: "Discard a card from your hand: one of yours gains 2 energy of its own element." },
     grid_link:     { cls: "technomancer", name: "GRID LINK", level: 3, cost: 1, aim: "none", fx: "This round, energy on any of yours can pay for any of yours." },
-    uplink:        { cls: "technomancer", name: "UPLINK", level: 4, cost: 2, aim: "none", fx: "For the rest of the battle you draw one more tactic card each round." },
+    uplink:        { cls: "technomancer", name: "UPLINK", level: 4, cost: 2, aim: "none", fx: "For the rest of the battle you draw one more card each turn." },
     // MUTATOR
     sample:        { cls: "mutator", name: "SAMPLE", level: 1, cost: 1, aim: "none", most: 3, fx: "Draw a card for each harmful status on the enemies (3 at most)." },
     ground:        { cls: "mutator", name: "GROUND", level: 2, cost: 1, aim: "ally", fx: "One of yours: every harmful status on it is gone." },
@@ -153,7 +153,7 @@ function cubeOptionPlay(id, target) {
     } else if (id === "house_edge") { Q.edge = _cb.round; for (const e of live) { ring(e, 0.7); word(e, "HOUSE EDGE"); } what = "HOUSE EDGE \u00b7 THE ENEMIES' ROLLS " + Math.round(O.cut * 100) + " POINTS LESS LIKELY THIS ROUND";
     } else if (id === "wheel_of_fortune") {
         const sq = _cbSquad().filter(g => g && g !== player && _cbAlive(g)), I = _cb.inst, P = O.prizes;
-        const can = { heal: sq.some(g => g.health < g.maxHealth), energy: sq.some(g => !!_cubeEl(g)), draw: T.pool.length + E.pool.length > 0, stun: live.some(e => !_cubeBoss(e)),
+        const can = { heal: sq.some(g => g.health < g.maxHealth), energy: sq.some(g => !!_cubeEl(g)), draw: T.pool.length > 0, stun: live.some(e => !_cubeBoss(e)),
             instinct: typeof instinctOn === "function" && instinctOn() && !!I && I.level < INSTINCT.top, damage: live.length > 0 };
         let k = Math.floor(_cbRnd() * P.length); for (let n = 0; n < P.length && !can[P[k]]; n++) k = (k + 1) % P.length;   // (a prize that would do nothing passes to the next)
         const prize = P[k]; if (!can[prize]) return say("NOTHING TO WIN"); let words = "";
@@ -175,16 +175,16 @@ function cubeOptionPlay(id, target) {
         const from = E.on.get(a) || []; if (!from.length) { Q.pick = null; return say(_cubeNm(a) + " HAS NO ENERGY TO GIVE"); }
         let to = E.on.get(b); if (!to) { to = []; E.on.set(b, to); } const n = from.length; for (const el of from) to.push(el); E.on.delete(a); ring(a, 0.6); ring(b, 1); word(b, "+" + n + " ENERGY"); what = "TRANSFER · " + n + " ENERGY TO " + _cubeNm(b);
     } else if (id === "backup") {
-        let i = -1; for (let k = T.used.length - 1; k >= 0; k--) if (T.used[k] !== "shuffle") { i = k; break; } if (i < 0) return say("NO TACTIC CARD PLAYED YET");
+        let i = -1; for (let k = T.used.length - 1; k >= 0; k--) if (T.used[k] !== "shuffle") { i = k; break; } if (i < 0) return say("NO CARD PLAYED YET");
         const back = T.used.splice(i, 1)[0]; T.hand.push(back); what = "BACKUP · " + (typeof tacticDef === "function" && tacticDef(back) ? tacticDef(back).name : String(back).toUpperCase()) + " IS BACK";
     } else if (id === "capacitor") { Q.noLapse = true; what = "CAPACITOR · NO ENERGY LAPSES THIS ROUND";
     } else if (id === "salvage") {
         if (!a.element) return say(_cubeNm(a) + " HAS NO ELEMENT");
-        const ti = T.hand.findIndex(x => x !== "shuffle"); if (ti < 0 && !E.hand.length) return say("NO CARD IN YOUR HAND TO DISCARD");
-        if (ti >= 0) T.used.push(T.hand.splice(ti, 1)[0]); else E.used.push(E.hand.shift());
+        const ti = T.hand.findIndex(x => x !== "shuffle"); if (ti < 0) return say("NO CARD IN YOUR HAND TO DISCARD");   /* (a CARD only since 2026-12-20: the energy is in the bank, not the hand; it was a card, else an energy card) */
+        T.used.push(T.hand.splice(ti, 1)[0]);
         let on = E.on.get(a); if (!on) { on = []; E.on.set(a, on); } for (let i = 0; i < O.gain; i++) on.push(a.element); ring(a); word(a, "+" + O.gain + " ENERGY");
     } else if (id === "grid_link") { Q.grid = true; what = "GRID LINK · ENERGY IS SHARED THIS ROUND";
-    } else if (id === "uplink") { T.draw++; what = "UPLINK · ONE MORE TACTIC CARD A ROUND";
+    } else if (id === "uplink") { T.draw++; what = "UPLINK · ONE MORE CARD A TURN";
     } else if (id === "sample") {
         let n = 0; for (const e of live) n += _cubeHarmOn(e); n = Math.min(O.most, n); if (!n) return say("NO STATUS ON THE ENEMIES"); what = "SAMPLE · " + _cubeDraw(n) + " DRAWN";
     } else if (id === "ground") {

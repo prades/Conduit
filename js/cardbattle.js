@@ -2619,7 +2619,7 @@ const CARD_CHANCE = {
     conduit_tc:    { name: "CONDUIT", tc: 5, el: "electric", role: null, cost: 1, self: true, now: true, conduit: 2, tgt: "Ally, least energy", shape: "one", face: "Up to {{2}} of this follower's energy moves to the ally with the least." },
     attune:        { name: "ATTUNE", tc: 5, el: "electric", role: null, cost: 1, attack: true, mult: 1, w: 0.75, attune: true, tgt: "One of its attacks", shape: "attack", face: "<<That attack:>> it carries its element, any class, and counts toward its combo." },
     static_field:  { name: "JOLT",   /* (was STATIC FIELD: the name is electric's RESONANCE card's, the owner, 2026-12-06, "Resonance keeps it", "JOLT"; the id kept for saves and the market) */ tc: 5, el: "electric", role: null, cost: 2, self: true, now: true, field: 2, status: "glitch", turns: 1, tgt: "Enemies in 2 hexes", shape: "area", face: "Every enemy in {{2 hexes}} is [[GLITCHED]] {{1 turn}}." },
-    capacitor:     { name: "CAPACITOR", tc: 5, el: "electric", role: null, cost: 3, own: true, self: true, now: true, draw: 2, cap: 1, tgt: "Itself", shape: "self", face: "Draw {{2}} energy cards now. Its next Secondary this battle costs {{1}} less." },
+    capacitor:     { name: "CAPACITOR", tc: 5, el: "electric", role: null, cost: 3, own: true, self: true, now: true, draw: 2, cap: 1, tgt: "Itself", shape: "self", face: "Gain {{2}} energy in your bank now. Its next Secondary this battle costs {{1}} less." },   /* (it drew 2 energy cards till 2026-12-20: ENERGY FROM INSTINCT) */
     discharge:     { name: "DISCHARGE", tc: 5, el: "electric", role: null, cost: 1, attack: true, mult: 1, discharge: 0.5, spend: 0.5, tgt: "One of its attacks", shape: "attack", face: "<<That attack:>> {{+½}} the blow for each energy on it, each in that energy's element.", foot: "Then spends <b>half</b> its energy" },
     mark:          { name: "MARK", tc: 5, el: "ice", role: null, cost: 1, target: true, reach: true, status: "shred", turns: 2, tgt: "1 enemy in reach", shape: "one", face: "It is [[SHREDDED]] {{2 turns}}: every hit on it does {{+25%}}." },
     // BACKLASH (the owner, 2026-12-11, docs/CARD-SET-3-VETTING.md: the Notion set's AVALANCHE "Keep as is", named BACKLASH, "I like them all"; "Go for it"): ice, any follower's (no card exclusive), cost 1,
@@ -2841,8 +2841,8 @@ function _cbTeamWho(C) {   // the followers a TEAM card would act on
 }
 function _cbTeamWhy(id, on) {   // why a TEAM card cannot be played now ("" when it can); `on`: CASH OUT's follower, when it is let go on one
     const C = CARD_CHANCE[id]; if (!C || !C.team) return "NOT A TEAM CARD"; const n = typeof tacticCost === "function" ? tacticCost(id) : C.cost || 0, have = _cb.en ? _cb.en.hand.length : 0;
-    if (n > have) return "NEEDS " + n + " ENERGY IN YOUR HAND \u00b7 HAS " + have;
-    if (C.teamEl && n > 0 && _cb.en.hand.indexOf(C.teamEl) < 0) return "NEEDS 1 " + (typeof energyLabel === "function" ? energyLabel(C.teamEl) : String(C.teamEl).toUpperCase()) + " IN YOUR HAND";   // (OVERCLOCK: one of its cost electric)
+    if (n > have) return "NEEDS " + n + " ENERGY IN YOUR BANK \u00b7 HAS " + have;
+    if (C.teamEl && n > 0 && _cb.en.hand.indexOf(C.teamEl) < 0) return "NEEDS 1 " + (typeof energyLabel === "function" ? energyLabel(C.teamEl) : String(C.teamEl).toUpperCase()) + " IN YOUR BANK";   // (OVERCLOCK: one of its cost electric)
     if (C.teamFallen && !_cbFallenN()) return "NONE OF YOURS HAS FALLEN";
     if (C.teamBlast && _cb.blast === _cb.round) return "BLAST SHIELD IS UP THIS ROUND";
     if (C.teamOne && on !== undefined) { if (!on || _cbTeamWho(C).indexOf(on) < 0) return on ? "IT HAS NO ELEMENT" : "LET IT GO ON ONE OF YOURS"; }   // (CASH OUT: one follower)
@@ -2852,7 +2852,7 @@ function _cbTeamWhy(id, on) {   // why a TEAM card cannot be played now ("" when
 function _cbTeamCard(id, col) {   // a TEAM card of the hand as a column shows it: ready in your round when the hand pays for it and it would do something
     const C = CARD_CHANCE[id], n = typeof tacticCost === "function" ? tacticCost(id) : C.cost || 0, you = !!_cb.turn && _cb.turn.who === "you" && !_cb.playing, why = you ? _cbTeamWhy(id) : "";
     const c = { kind: "team", id, hand: true, tag: "TEAM", ttype: "team", name: C.name, fx: C.fx, ready: you && !why, turns: 0, col, cost: n, el: null };
-    if (why) { c.why = why; c.st = /^NEEDS/.test(why) ? (_cb.en ? _cb.en.hand.length : 0) + "/" + n + " IN HAND" : why; } else c.st = n ? n + " FROM HAND" : "FREE";   // (short: the fan's tab holds 16 letters)
+    if (why) { c.why = why; c.st = /^NEEDS/.test(why) ? (_cb.en ? _cb.en.hand.length : 0) + "/" + n + " IN BANK" : why; } else c.st = n ? n + " FROM BANK" : "FREE";   // (short: the fan's tab holds 16 letters)
     return c;
 }
 function _cbFallenN() { return _cb.squad ? _cb.squad.filter(g => g && !g.isClone && !_cbAlive(g)).length : 0; }   // (FOR THE FALLEN: the battle's squad that has fallen)
@@ -2959,7 +2959,7 @@ function cardBattleResetUnit(f) {
     const en = _cbEnNwBack(f);   // (THIS ROUND'S ENERGY: what was attached to it this round, back to the hand, once its orders and cards gave theirs back; what it held before stays)
     if (!n && !en) return false;
     _cb.popPick = f; if (typeof cubeOpenSet === "function") cubeOpenSet(false);
-    _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 RESET" + (en ? " \u00b7 " + en + " ENERGY TO YOUR HAND" : "") + (n ? " \u00b7 ITS NEXT ORDER GOES LAST" : ""), until: _cbF() + 120 }; _cbRefresh(); return true;
+    _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 RESET" + (en ? " \u00b7 " + en + " ENERGY TO YOUR BANK" : "") + (n ? " \u00b7 ITS NEXT ORDER GOES LAST" : ""), until: _cbF() + 120 }; _cbRefresh(); return true;
 }
 function _cbDropOrder(o) {   // an order taken out of the plan: its energy and its card back, its action point its own again
     const i = _cb.orders.indexOf(o); if (i < 0) return; _cb.orders.splice(i, 1); const f = o.f; _cbEnRefund(f, o.paid); if (o.free2) f._cbFree2 = (f._cbFree2 || 0) + 1; if (o.tc) _cbTcBack(o.tc); if (_cb.orders.some(x => x.f === f)) _cbSecondBack(f); else _cb.acted.delete(f);   // (its second order taken back: the second action point is its own again, step 5)
@@ -2969,7 +2969,7 @@ function _cbPlanClash(w) { const k = cardHexKey(w.target.x, w.target.y); for (co
 function cardBattleEndTurn() {   // END TURN: the orders play out, in the order given
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you" || (!_cb.orders.length && !_cb.guarded && !_cb.kindled)) return false;   // (nothing ordered: nothing to play out; a turn is not skipped)
     if (_cbSpeedOn()) return _cbSpeedStart();   // (BOTH SIDES PLAN: cards first, then both sides by speed)
-    _cbEnAuto(); _cbTcPlacedClear();   // (ENERGY IN THE HAND: nothing placed, the first card to the highest level, §2.9; a placed tactic card can no longer be taken back)
+    _cbBankEnd(); _cbTcPlacedClear();   // (ENERGY FROM INSTINCT: your level's energy into the bank, the link shown; without THE DECK, ENERGY IN THE HAND's card to the one with the least, §2.9; a placed tactic card can no longer be taken back)
     _cb.playing = true; for (const f of _cbSquad()) if (f) _cb.acted.add(f); _cb.popPick = null; _cbNextOrder(); return true;
 }
 function _cbNextOrder() {
@@ -3143,7 +3143,7 @@ function _cbMissSay() {
 }
 function _cbSpeedStart() {   // END TURN: CARDS FIRST, then BY SPEED
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you") return false;
-    _cbEnAuto(); _cbTcPlacedClear();   // (as END TURN before: nothing placed, a card to the one with the least; a placed tactic card can no longer be taken back)
+    _cbBankEnd(); _cbTcPlacedClear();   // (as END TURN before: ENERGY FROM INSTINCT into the bank, the link shown; a placed tactic card can no longer be taken back)
     _cb.playing = true; for (const f of _cbSquad()) if (f) _cb.acted.add(f); _cb.popPick = null; _cb.miss = null; _cb.chain = null; _cb.ticked = new Set(); _cb.playLoop = true;
     for (const o of _cb.orders.slice()) {   // CARDS FIRST: every BLOCK ordered (a guard card of the old deal too) is up now
         const C = o.kind === "chance" ? CARD_CHANCE[o.id] : null; if (!(o.kind === "block" || (C && C.self && C.guard))) continue;
@@ -3268,7 +3268,7 @@ const ENERGY_HAND = { draw: 1, max: 6, boost: 0.1 };   // (a card a round; the h
 // the costs, by form: [the Secondary's, the Ultimate's] (§2.7a, approved as drafted; a form with two Secondaries pays the same for each)
 const ENERGY_COSTS = { quillstone: [2, 8], embercowl: [1, 9], thermite: [1, 7], electroskink: [2, 8], staticorb: [3, 7], thunderhead: [2, 8], hovershell: [1, 6], maw: [1, 6],   /* (FROST MAW: [2, 9] till 2026-12-19; the owner, "slow, but he hits hard and he's cheap": "Ultimate 6, Secondary 1") */  rimestar: [2, 8], igloo: [2, 7], mimic: [3, 8], voidstar: [2, 9], gooproxy: [1, 6], jellyram: [2, 6], hornshell: [2, 7], hammerslug: [1, 7], seeper: [3, 8], rotshard: [1, 7], blightspider: [1, 7], sundew: [1, 7], shrub: [2, 6], coralcrab: [2, 5], hydrastone: [2, 9], tidestrider: [2, 7], divepod: [2, 7],
     dustjaw: [2, 8], adobe: [2, 8], dustfeeler: [2, 8] };   // (THE GROUND LINE, docs/GROUND-LINE.md §5.4 to §5.6: DUSTJAW's FROM UNDER and SINKHOLE, ADOBE's BOULDER and FORT, DUST FEELER's TUNNEL and TUNNEL NETWORK; THE AGENT'S, PROVISIONAL: DUSTJAW the commonest Brawler's costs, the Quillstone's and the Electro Skink's; ADOBE the Mages' Electro Skink's and Rimestar's; DUST FEELER the same)
-function _cbEnFresh() { return { pool: [], used: [], hand: [], dull: [], on: new Map(), nw: new Map(), placed: false, draw: 0, made: {} }; }   // (made: energy a card made, KINDLE, RESTORE: _cbEnMake; nw: THIS ROUND'S ENERGY, below)
+function _cbEnFresh() { return { pool: [], used: [], hand: [], dull: [], on: new Map(), nw: new Map(), placed: false, draw: 0, made: {}, chips: [], cycle: [] }; }   /* (with THE DECK, `hand` is THE ENERGY BANK and `chips` the deck's energy chips, which set its elements: ENERGY FROM INSTINCT, below) */   // (made: energy a card made, KINDLE, RESTORE: _cbEnMake; nw: THIS ROUND'S ENERGY, below)
 _cb.en = _cbEnFresh();
 function cardBattleEnergyOn() { return CARD_BATTLE.energy === true && _cb.phase === "on"; }
 function _cbEnPool() {   // the battle's pool: the stock and the squad's worn cards, as copies, shuffled
@@ -3278,11 +3278,11 @@ function _cbEnPool() {   // the battle's pool: the stock and the squad's worn ca
     return _cbShuffle(pool);
 }
 function _cbEnBegin() {
-    _cb.en = _cbEnFresh(); _cb.tc = _cbTcFresh(); _cb.pile = []; if (typeof cubeOptionsBegin === "function") cubeOptionsBegin();   /* (THE CUBE'S OPTIONS: three power points, full) */ if (CARD_BATTLE.energy !== true) return;
-    if (CARD_BATTLE.deck === true) { const D = typeof deckBattleCards === "function" ? deckBattleCards() : { energy: [], tactics: [], deck: "" }; _cbPileShuffle(_cb, D.energy, D.tactics); _cb.tc.name = D.deck || ""; return; }   // (THE DECK: the deck in use, its energy and its tactic cards, each shuffled)
+    _cb.en = _cbEnFresh(); _cb.tc = _cbTcFresh(); _cb.pile = []; _cb.link = null; if (typeof cubeOptionsBegin === "function") cubeOptionsBegin();   /* (THE CUBE'S OPTIONS: three power points, full) */ if (CARD_BATTLE.energy !== true) return;
+    if (CARD_BATTLE.deck === true) { const D = typeof deckBattleCards === "function" ? deckBattleCards() : { energy: [], tactics: [], deck: "" }; _cbPileShuffle(_cb, [], D.tactics); _cb.en.chips = (D.energy || []).slice(); _cb.tc.name = D.deck || ""; return; }   // (THE DECK: its cards shuffled into the pile; its energy chips never drawn, they set the bank's elements: ENERGY FROM INSTINCT, below)
     _cb.en.pool = _cbEnPool();
 }
-function _cbEnDraw(n) { const E = _cb.en; if (cardBattleDeckOn()) return _cbPileDraw(_cb, n, "energy", true);   /* (ONE DECK: the deck's next energy cards, the hand of six its most) */ for (let i = 0; i < n && E.hand.length < ENERGY_HAND.max; i++) { if (!E.pool.length) { if (cardBattleDeckOn() || !E.used.length) break;   /* (THE DECK: an empty deck stays empty until SHUFFLE, §2.5a) */ E.pool = _cbShuffle(E.used); E.used = []; } E.hand.push(E.pool.pop()); } }
+function _cbEnDraw(n) { const E = _cb.en; if (cardBattleDeckOn()) return _cbBankGain(_cb, n, cardBattleBankCap()).got;   /* (ENERGY FROM INSTINCT: energy made into the bank, in the chips' elements, within its cap; it was the deck's next energy cards) */ for (let i = 0; i < n && E.hand.length < ENERGY_HAND.max; i++) { if (!E.pool.length) { if (cardBattleDeckOn() || !E.used.length) break;   /* (THE DECK: an empty deck stays empty until SHUFFLE, §2.5a) */ E.pool = _cbShuffle(E.used); E.used = []; } E.hand.push(E.pool.pop()); } }
 function cardBattleEnergyOf(f) { const a = cardBattleEnergyOn() && f && _cb.en.on.get(f); return a && _cbAlive(f) ? a.slice() : []; }
 function cardBattleEnergyHand() { return cardBattleEnergyOn() ? _cb.en.hand.slice() : []; }
 function cardBattleEnergyInfo() { const E = _cb.en || _cbEnFresh(), on = cardBattleEnergyOn(); return { on, hand: on ? E.hand.slice() : [], pool: E.pool.length, used: E.used.length, placed: E.placed, draw: cardBattleDeckOn() ? cardBattleDrawN() : ENERGY_HAND.draw + E.draw }; }
@@ -3305,16 +3305,42 @@ function _cbEnAuto() {   // nothing placed this round: the first card of the han
     const E = _cb.en; if (!cardBattleEnergyOn() || E.placed || !E.hand.length) return;
     const best = _cbEnLeast(E.hand[0]); if (best) cardBattleAttach(E.hand[0], best);
 }
-function _cbEnAutoRest() {   // your round over: every energy card still in the hand, one by one, to whoever holds the least then (THE AGENT'S READING of the answer: every card, so none is wasted; to confirm)
-    const E = _cb.en; if (!cardBattleEnergyOn()) return 0; let n = 0;
-    for (const el of E.hand.slice()) { const f = _cbEnLeast(el); if (!f) break; E.hand.splice(E.hand.indexOf(el), 1); let a = E.on.get(f); if (!a) { a = []; E.on.set(f, a); } a.push(el); n++; }
-    return n;
-}
+/* (_cbEnAutoRest, every energy card left in the hand to the one with the least as your round ended, REMOVED 2026-12-20: the bank keeps it, ENERGY FROM INSTINCT below) */
 function _cbEnLapse() {   // your round over: energy of another element is gone from every follower (§2.10); a follower down loses all of it (§7)
     const E = _cb.en; if (!E) return;
     if (_cb.cube && _cb.cube.noLapse) { _cb.cube.noLapse = false; E.placed = false; return; }   // (CAPACITOR, js/cubeoptions.js: nothing lapses this once)
     for (const [f, a] of E.on) { if (!_cbAlive(f)) { for (const el of a) E.used.push(el); E.on.delete(f); continue; } const keep = a.filter(el => el === f.element); for (const el of a) if (el !== f.element) E.used.push(el); if (keep.length) E.on.set(f, keep); else E.on.delete(f); }
     E.placed = false;
+}
+// ENERGY FROM INSTINCT, INTO A BANK (the owner, 2026-12-20, docs/TACTIC-VETTING.md "Energy from Instinct, an energy bank, the deck helper removed": "energies and tactic cards are different
+// things, and instinct is tied to the amount of energies you get per turn [...] at the end of your turn it shows the link between instinct and energy and shoots energy to your energy little bank
+// on the top left"; "Energy = level, cards = level"; "Start empty"; docs/INSTINCT-BATTLES.md §9.44). With THE DECK:
+//   THE BANK      _cb.en.hand (the list the energy cards of the hand were: everything that paid from the hand, attached from it, gave back to it, reads it as before). A battle starts with it empty.
+//                 It holds up to your Instinct level x 2 (ENERGY_BANK.cap); energy over that is lost as it comes. Unused energy stays in it between turns (never sent to a follower on its own).
+//   THE GAIN      as your turn ends (END TURN, _cbBankEnd): as much energy as your Instinct level, into the bank; the link shown (js/cardfan.js _cfLink). In the bank for your next turn's planning
+//                 (the agent's reading of "at the end of your turn [...] shoots energy to your energy little bank" with "all your energy that you obtained during your draw phase", provisional).
+//   ITS ELEMENTS  set by the deck's ENERGY CHIPS (_cb.en.chips, never drawn): each new energy takes the element of the next chip in a shuffled cycle of all of them, the cycle shuffled anew once
+//                 used up, so 6 NEUTRAL and 6 FLUX chips give half and half over every twelve (the agent's rule, provisional). A deck with no chip: NEUTRAL.
+// A Circuit robot the same, its holder its own (js/circuitcards.js): its bank R.en.hand, its chips R.en.chips, its gain as its round ends.
+const ENERGY_BANK = { cap: 2 };   // (the bank's most: this many a level; the owner, "your Instinct level x 2")
+function _cbBankCap(level) { return Math.max(1, level | 0) * ENERGY_BANK.cap; }
+function cardBattleBankCap() { return _cbBankCap(_cbInstLevel()); }
+function _cbChipNext(E) { const none = typeof ENERGY_NONE !== "undefined" ? ENERGY_NONE : "none"; if (!E || !Array.isArray(E.chips) || !E.chips.length) return none; if (!Array.isArray(E.cycle) || !E.cycle.length) E.cycle = _cbShuffle(E.chips.slice()); return E.cycle.pop() || none; }
+function _cbBankGain(H, n, cap) {   // n energy into a holder's bank in its chips' elements, within `cap`: { got, els, lost }
+    const E = H && H.en, els = []; let lost = 0; if (!E) return { got: 0, els, lost }; if (!Array.isArray(E.hand)) E.hand = []; const top = Number.isFinite(cap) ? cap : Infinity;
+    for (let i = 0; i < (n | 0); i++) { const el = _cbChipNext(E); if (E.hand.length < top) { E.hand.push(el); els.push(el); } else lost++; }
+    return { got: els.length, els, lost };
+}
+function cardBattleBank() {   // the bank as the HUD draws it (js/cardfan.js _cfBank; the tests): on, its energy, its cap, the level, the last link
+    const on = cardBattleDeckOn() && !!_cb.en, L = _cb.link; return { on, energy: on ? _cb.en.hand.slice() : [], cap: on ? cardBattleBankCap() : 0, level: _cbInstLevel(), chips: on && Array.isArray(_cb.en.chips) ? _cb.en.chips.length : 0, link: L ? { id: L.id, got: L.got, lost: L.lost, els: L.els.slice(), level: L.lv, at: L.at } : null };
+}
+function _cbBankEnd() {   // END TURN: your turn over (without THE DECK: the old rule, a card of the hand to the one with the least)
+    if (!cardBattleDeckOn()) { _cbEnAuto(); return null; }
+    const S = typeof circuitTutorialLessonDraw === "function" ? circuitTutorialLessonDraw() : null; if (S && S.hold) return null;   // (THE CIRCUIT'S TUTORIAL: battle 1's MOVE round gains none, so the energy lesson's round holds just the one it names)
+    const lv = Math.max(1, _cbInstLevel()), r = _cbBankGain(_cb, lv, _cbBankCap(lv));
+    _cb.link = { id: (_cb.link ? _cb.link.id : 0) + 1, lv, got: r.got, lost: r.lost, els: r.els, at: _cbF() };   // (the link, shown: js/cardfan.js _cfLink)
+    _cbLogAdd("INSTINCT LV " + lv + " \u00b7 +" + r.got + " ENERGY TO YOUR BANK" + (r.lost ? " \u00b7 " + r.lost + " LOST \u00b7 THE BANK HOLDS " + _cbBankCap(lv) : ""), "you");
+    return r;
 }
 // A MAGE'S PRIMARY ATTACK COSTS ENERGY (the owner, 2026-12-07: "I think mages should cost 1 energy to use their primary attack"): a Mage's (role sniper) basic hit costs MAGE_BASIC_COST, paid
 // as its other attacks are (its energy first, then the hand: THE HAND PAYS TOO); with too little it cannot attack that turn (MOVE and BLOCK stay free). The other classes' basic hit is free, as before.
@@ -3426,8 +3452,8 @@ function cardBattleEnergyBoost(f, hit) {   // js/damage.js: each matching energy
 function _cbEnHandHTML(f) {   // the hand of energy cards, in the column (dragged onto one of yours)
     if (!cardBattleEnergyOn()) return ""; const E = _cb.en, lab = el => typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(), col = el => typeof energyColor === "function" ? energyColor(el) : "#fff";
     const yours = !!_cb.turn && _cb.turn.who === "you" && !_cb.playing;
-    const en = '<div class="cb-enh"><i class="cb-enl">ENERGY</i>' + (E.hand.length || (cardBattleDeckOn() && E.dull && E.dull.length) ? E.hand.map(el => '<div class="cb-card cb-en' + (yours ? " ready" : " wait") + '" data-kind="energy" data-id="' + _cbEsc(el) + '" style="--k:' + col(el) + '" title="' + _cbEsc(lab(el)) + ' ENERGY: drop it on one of yours">' + (typeof energyGlyph === "function" ? energyGlyph("energy") : "") + '<b>' + _cbEsc(lab(el)) + '</b></div>').join("")
-        + (cardBattleDeckOn() && E.dull ? E.dull.map(el => _cbDullHTML("energy", el, col(el), (typeof energyGlyph === "function" ? energyGlyph("energy") : "") + '<b>' + _cbEsc(lab(el)) + '</b>')).join("") : "") : '<i class="cb-enn">NONE IN HAND</i>') + (cardBattleDeckOn() ? "" : "") + '</div>';
+    const en = '<div class="cb-enh cb-bankh"><i class="cb-enl">' + (cardBattleDeckOn() ? "ENERGY BANK " + E.hand.length + "/" + cardBattleBankCap() : "ENERGY") + '</i>' + (E.hand.length || (cardBattleDeckOn() && E.dull && E.dull.length) ? E.hand.map(el => '<div class="cb-card cb-en' + (yours ? " ready" : " wait") + '" data-kind="energy" data-id="' + _cbEsc(el) + '" style="--k:' + col(el) + '" title="' + _cbEsc(lab(el)) + ' ENERGY: drop it on one of yours">' + (typeof energyGlyph === "function" ? energyGlyph("energy") : "") + '<b>' + _cbEsc(lab(el)) + '</b></div>').join("")
+        + (cardBattleDeckOn() && E.dull ? E.dull.map(el => _cbDullHTML("energy", el, col(el), (typeof energyGlyph === "function" ? energyGlyph("energy") : "") + '<b>' + _cbEsc(lab(el)) + '</b>')).join("") : "") : '<i class="cb-enn">' + (cardBattleDeckOn() ? "THE BANK IS EMPTY" : "NONE IN HAND") + '</i>') + '</div>';
     if (!cardBattleDeckOn()) return en;
     // THE DECK: the hand's tactic cards, a chip each (dragged onto an enemy, the one shown plays it; onto one of yours, that one does), and what the deck still holds
     const T = _cb.tc, isYou = typeof player !== "undefined" && !!player && f === player, kcol = c => c.el ? col(c.el) : c.kind === "block" ? CARD_BATTLE_BLOCK.col : c.kind === "team" ? CARD_BATTLE_TEAM.col : "#ffe733";
@@ -3436,7 +3462,7 @@ function _cbEnHandHTML(f) {   // the hand of energy cards, in the column (dragge
     else cards = f && _cbAlive(f) ? cardBattleCards(f).filter(c => c.hand) : [];
     const others = c => !c.ready && !c.queued && _cbSquad().some(g => g !== f && _cbAlive(g) && cardBattleCards(g).some(x => x.hand && x.kind === c.kind && x.id === c.id && x.ready));   // (another of yours could play it: it can be lifted and dropped on that one; let go on an enemy, the one shown says why not)
     const dullT = (T.dull || []).map(id => { const C = CARD_CHANCE[id], d = typeof tacticDef === "function" ? tacticDef(id) : null, el = typeof tacticElement === "function" ? tacticElement(id) : null; return _cbDullHTML(C && C.team ? "team" : "chance", id, el ? col(el) : C && C.team ? CARD_BATTLE_TEAM.col : "#ffe733", '<b>' + _cbEsc(d && d.name ? d.name : String(id).toUpperCase()) + '</b>'); }).join("");   // (THE DISCARD: dulled, with the hand till your next turn)
-    const tc = '<div class="cb-enh cb-tch"><i class="cb-enl">TACTICS</i>' + (cards.length || dullT ? cards.map(c => '<div class="cb-card cb-tc' + (yours && (c.ready || others(c)) ? " ready" : " wait") + (c.queued ? " queued" : "") + '" data-kind="' + c.kind + '" data-id="' + _cbEsc(c.id || "") + '" style="--k:' + kcol(c) + '" title="' + _cbEsc(c.name + ": " + (c.fx || "")) + '"><b>' + _cbEsc(c.name) + '</b><small>' + _cbEsc(c.queued ? "ORDER " + c.queued + " \u00b7 TAKE BACK" : c.st ? c.st : c.cost ? c.cost + " ENERGY" : "FREE") + '</small></div>').join("") + dullT : '<i class="cb-enn">NONE IN HAND</i>') + '<i class="cb-enn cb-left">' + _cbPileLeft(_cb) + ' IN THE DECK' + (T.name ? ' \u00b7 ' + _cbEsc(T.name) : "") + '</i></div>';
+    const tc = '<div class="cb-enh cb-tch"><i class="cb-enl">CARDS</i>' + (cards.length || dullT ? cards.map(c => '<div class="cb-card cb-tc' + (yours && (c.ready || others(c)) ? " ready" : " wait") + (c.queued ? " queued" : "") + '" data-kind="' + c.kind + '" data-id="' + _cbEsc(c.id || "") + '" style="--k:' + kcol(c) + '" title="' + _cbEsc(c.name + ": " + (c.fx || "")) + '"><b>' + _cbEsc(c.name) + '</b><small>' + _cbEsc(c.queued ? "ORDER " + c.queued + " \u00b7 TAKE BACK" : c.st ? c.st : c.cost ? c.cost + " ENERGY" : "FREE") + '</small></div>').join("") + dullT : '<i class="cb-enn">NONE IN HAND</i>') + '<i class="cb-enn cb-left">' + _cbPileLeft(_cb) + (_cbPileLeft(_cb) === 1 ? ' CARD' : ' CARDS') + ' IN THE DECK' + (T.name ? ' \u00b7 ' + _cbEsc(T.name) : "") + '</i></div>';
     return en + tc;
 }
 function _cbDullHTML(kind, id, k, inner) { return '<div class="cb-card cb-dull wait' + (kind === "energy" ? " cb-en" : " cb-tc") + '" data-kind="' + kind + '" data-id="' + _cbEsc(id) + '" data-dull="1" style="--k:' + k + '" title="DISCARD: it goes at your next turn, replaced">' + inner + '<small>DISCARD</small></div>'; }   // (a dulled card in the hand: never lifted to be played, _cbDragStart)
@@ -3487,100 +3513,56 @@ function _cbStyleTick() {   // SECOND WIND and FINISHER on the shared hand, as t
     if (!cardBattleDeckOn() || !_cb.tc) return;
     for (const f of _cbSquad()) { if (!f || !_cbAlive(f)) continue; const lab = typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT";
         const sw = _cbTactic(f, "second_wind"); if (sw && !f._cbSecond && f.maxHealth > 0 && f.health < f.maxHealth * sw.under) { f._cbSecond = true; _cb.tc.hand.push("perfect_block"); _cb.say = { text: lab + " \u00b7 SECOND WIND \u00b7 A PERFECT BLOCK TO YOUR HAND", until: _cbF() + 120 }; _cbRefresh(); }
-        if (f._cbFinisher) { f._cbFinisher = false; if (_cbTactic(f, "finisher")) { const n0 = _cb.tc.hand.length; _cbTcDraw(1); if (_cb.tc.hand.length > n0) { _cb.say = { text: lab + " \u00b7 FINISHER \u00b7 A TACTIC CARD DRAWN", until: _cbF() + 120 }; _cbRefresh(); } } } }
+        if (f._cbFinisher) { f._cbFinisher = false; if (_cbTactic(f, "finisher")) { const n0 = _cb.tc.hand.length; _cbTcDraw(1); if (_cb.tc.hand.length > n0) { _cb.say = { text: lab + " \u00b7 FINISHER \u00b7 A CARD DRAWN", until: _cbF() + 120 }; _cbRefresh(); } } } }
 }
-function _cbTcFresh() { return { pool: [], used: [], hand: [], dull: [], draw: 0, short: 0, name: "", opened: false, help: { search: false, refresh: false, n: 0 } }; }   // (opened: the opening hand of six dealt)
+function _cbTcFresh() { return { pool: [], used: [], hand: [], dull: [], draw: 0, short: 0, name: "", opened: false }; }   // (opened: the battle's first draw made; the deck helper's `help` REMOVED 2026-12-20)
 _cb.tc = _cbTcFresh();
 function cardBattleDeckOn() { return CARD_BATTLE.deck === true && cardBattleEnergyOn(); }
 function cardBattleDeckState() { const T = _cb.tc || _cbTcFresh(), on = cardBattleDeckOn(); return { on, name: T.name, hand: on ? T.hand.slice() : [], pool: T.pool.length, used: T.used.length, draw: on ? cardBattleDrawN() : DECK_HAND.draw + T.draw, left: _cbPileLeft(_cb), handN: _cb.en ? _cbPileHandN(_cb) : 0, max: DECK_RULE.max, energyPool: _cb.en ? _cb.en.pool.length : 0, energyUsed: _cb.en ? _cb.en.used.length : 0 }; }
 function _cbTcDraw(n) { return _cbPileDraw(_cb, n, "tactic", true); }   // (ONE DECK: the deck's next cards that are not energy, the hand of six its most)
-// ONE DECK, A HAND OF SIX, THE DRAW BY INSTINCT (the owner, 2026-12-19, docs/TACTIC-VETTING.md "The draw rule": "One shuffled deck"; "Open with 6, limit 6"; "Guarantee at least 2 energy"; "Total of 6";
-// a draw over it "Not drawn"; "you draw cards based on your instinct level each turn"; the robots "Yes, same rule"; docs/INSTINCT-BATTLES.md §9.37).
-//   ONE PILE     the deck's energy cards and its other cards are shuffled TOGETHER, once. Inside, each kind is still its own list (E.pool, T.pool: the hand's two lists, the used cards' two lists
-//                and everything that reads them stay as they were) and `pile` is the one order: a mark for each card left, "e" or "t", the last the top; a draw takes the top mark and that
-//                kind's top card. A holder H is { en, tc, pile }: yours is _cb itself, a Circuit robot's its own (js/circuitcards.js). A list set from outside (a test): the marks are remade.
-//   THE HAND     six at most, energy and other cards together (SHUFFLE, which comes by itself, is not counted); a draw over it is not drawn, the card stays on the deck.
-//   OPENING      six cards: the deck's first 2 energy cards and first 2 other cards (as many as it has), then the top of what is left.
-//   EACH ROUND   after the first: as many cards as your Instinct level (1 at the start, 6 at the top), off the top in the deck's order (the ENERGY or TACTIC upgrade that named a card's kind
-//                is gone, 2026-12-19: "No choice, just draw"). What adds a card a round (UPLINK, SLEIGHT) adds it over the level; EVOLVE's extra card is dropped ("Drop the extra card").
-//   KEPT         THE RULE (the owner, 2026-12-19: "Have a discard option [...]"; it was the agent's DECK_RULE.keep, a switch, and before it "Discarded", 2026-12-04, DEALT-CARDS.md §6.4.69): the
-//                cards that are not energy STAY in the hand when your round ends. Energy cards still go on their own to the followers, as before. No switch: a DISCARD is how a card leaves.
-//   THE DISCARD  (the owner, 2026-12-19: "Have a discard option that dulls out the card, you may refresh it, but next turn it will be put in the discard and replaced, the option is available during
-//                the turn not after"; "Extra, one for one"; "Any number, free"): while you plan your turn, any card of the hand (energy too: "the card") may be DULLED (cardBattleDull), and
-//                undone (cardBattleUndull); a dulled card waits in its holder's `dull` list (H.en.dull, H.tc.dull): still in the hand's six, never played, paid with or given to a follower. At the
-//                start of the next turn every dulled card goes to the used pile and as many cards come off the top first, before the Instinct draw, the six still the hand's most (_cbDullFlush).
-const DECK_RULE = { open: 6, max: 6, openEnergy: 2, openOther: 2 };
+// ONE DECK, A HAND OF SIX, THE DRAW BY INSTINCT (the owner, 2026-12-19, docs/TACTIC-VETTING.md "The draw rule"; docs/INSTINCT-BATTLES.md §9.37). SUPERSEDED IN PART 2026-12-20 by ENERGY FROM
+// INSTINCT (above, _cbBankGain; the owner: "energies and tactic cards are different things"; "Energy = level, cards = level"): the energy chips are no longer in the pile and never drawn, and
+// there is no opening hand ("the cards you get are also equal to the energy level, and those are drawn in at the beginning of each turn. You can still have up to 6"). What stands:
+//   THE PILE     the deck's CARDS (its tactic cards: everything that is not an energy chip), shuffled once. `pile` is still the order, a mark for each card left (all "t" now; "e" read as
+//                before should a list hold energy, as an old test's may); a holder H is { en, tc, pile }: yours is _cb itself, a Circuit robot's its own (js/circuitcards.js).
+//   THE HAND     six cards at most (SHUFFLE, which comes by itself, is not counted; the bank is not the hand); a draw over it is not drawn, the card stays on the deck.
+//   EACH TURN    at its start, as many cards as your Instinct level (1 at the start, 6 at the top), off the top; the battle's first turn too (no opening hand since 2026-12-20). What adds a card
+//                a round (UPLINK, SLEIGHT) adds it over the level; LUCKY DRAW one more on the battle's first draw (the agent's reading, provisional).
+//   KEPT         the cards stay in the hand when your round ends (2026-12-19); a DISCARD is how a card leaves.
+//   THE DISCARD  (the owner, 2026-12-19: "Have a discard option that dulls out the card [...]"; "Extra, one for one"; "Any number, free"): while you plan your turn, any CARD of the hand may be
+//                DULLED (cardBattleDull) and undone (cardBattleUndull); energy is in the bank, not the hand, so no energy is dulled since 2026-12-20. A dulled card waits in its holder's
+//                `tc.dull`: still in the hand's six, never played. At the start of the next turn every dulled card goes to the used pile and as many cards come off the top first, before the
+//                Instinct draw, within six (_cbDullFlush).
+// THE DECK HELPER (the drone, SEARCH ENERGY, REFRESH HAND; 2026-12-20, §9.43) is REMOVED (the owner, 2026-12-20: "I'm sorry I had you make this whole little deck bot thing, but I think the real
+// solution here is [...]"; "Remove it"): with energy never drawn, no draw can miss it.
+const DECK_RULE = { max: 6 };   // (the hand's most; `open`, `openEnergy` and `openOther`, the opening hand of six, REMOVED 2026-12-20)
 function _cbPileSync(H) {   // the marks agree with the two lists (a list set from outside: marks remade, shuffled)
     const E = H.en, T = H.tc; let P = H.pile; if (!Array.isArray(P)) P = H.pile = []; let e = 0; for (let i = 0; i < P.length; i++) if (P[i] === "e") e++;
     if (e === E.pool.length && P.length - e === T.pool.length) return P;
     P.length = 0; for (let i = 0; i < E.pool.length; i++) P.push("e"); for (let i = 0; i < T.pool.length; i++) P.push("t"); _cbShuffle(P); return P;
 }
-function _cbPileShuffle(H, energy, tactics) {   // one shuffle of everything given: the two lists in the pile's order, and its marks
+function _cbPileShuffle(H, energy, tactics) {   // one shuffle of everything given: the two lists in the pile's order, and its marks (with the deck since 2026-12-20, `energy` is empty: the chips are not drawn)
     const all = energy.map(id => ["e", id]).concat(tactics.map(id => ["t", id])); _cbShuffle(all); H.en.pool = []; H.tc.pool = []; H.pile = [];
     for (const c of all) { H.pile.push(c[0]); (c[0] === "e" ? H.en.pool : H.tc.pool).push(c[1]); }
 }
-function _cbPileHandN(H) { let n = H.en.hand.length + (H.en.dull ? H.en.dull.length : 0) + (H.tc.dull ? H.tc.dull.length : 0); for (const id of H.tc.hand) if (id !== "shuffle") n++; return n; }   // (a dulled card is still in the hand's six)
+function _cbPileHandN(H) { let n = H.tc.dull ? H.tc.dull.length : 0; for (const id of H.tc.hand) if (id !== "shuffle") n++; return n; }   // (the hand's cards, a dulled one still among the six; the bank is not counted, 2026-12-20)
 function _cbDullFlush(H, noDraw) {   // THE DISCARD at the start of a turn: every dulled card to the used pile, and as many off the top in its place (within the six; noDraw: the caller draws them, _cbRoundDraw); how many were discarded
     const E = H.en, T = H.tc, n = (E.dull ? E.dull.length : 0) + (T.dull ? T.dull.length : 0); if (!n) return 0;
-    for (const el of E.dull) E.used.push(el); for (const id of T.dull) T.used.push(id); E.dull = []; T.dull = []; if (!noDraw) _cbPileDraw(H, n); return n;
+    for (const el of E.dull || []) E.hand.push(el); for (const id of T.dull) T.used.push(id); E.dull = []; T.dull = []; if (!noDraw) _cbPileDraw(H, n); return n;   /* (an energy dulled by an old save's hand: back to the bank) */
 }
-// THE DISCARD, yours: a card of the hand dulled (kind "energy" or "tactic", its id), or undone; only while you plan your turn. True when it moved
+// THE DISCARD, yours: a card of the hand dulled (kind "tactic", its id), or undone; only while you plan your turn. True when it moved. No energy since 2026-12-20 (it is in the bank)
 function cardBattleDullOk() { return cardBattleDeckOn() && _cb.phase === "on" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing && !!_cb.tc.opened && !(typeof circuitTutorialLessonDraw === "function" && circuitTutorialLessonDraw()); }   // (not in the Circuit tutorial's scripted rounds, whose hands are its lessons: the agent's, provisional)
 function cardBattleDull(kind, id) {
-    if (!cardBattleDullOk() || !id || id === "shuffle") return false; const L = kind === "energy" ? _cb.en : _cb.tc; if (!L.dull) L.dull = [];
-    const i = L.hand.indexOf(id); if (i < 0) return false; L.dull.push(L.hand.splice(i, 1)[0]); if (kind !== "energy") _cbShuffleCheck();
+    if (!cardBattleDullOk() || !id || id === "shuffle" || kind === "energy") return false; const L = _cb.tc; if (!L.dull) L.dull = [];
+    const i = L.hand.indexOf(id); if (i < 0) return false; L.dull.push(L.hand.splice(i, 1)[0]); _cbShuffleCheck();
     _cb.say = { text: "DISCARD \u00b7 " + _cbDullName(kind, id) + " \u00b7 REPLACED AT YOUR NEXT TURN", until: _cbF() + 120 }; _cbRefresh(); return true;
 }
 function cardBattleUndull(kind, id) {
-    if (!cardBattleDullOk()) return false; const L = kind === "energy" ? _cb.en : _cb.tc, i = L.dull ? L.dull.indexOf(id) : -1; if (i < 0) return false;
-    L.hand.push(L.dull.splice(i, 1)[0]); if (kind !== "energy") _cbShuffleCheck(); _cb.say = { text: _cbDullName(kind, id) + " \u00b7 KEPT", until: _cbF() + 90 }; _cbRefresh(); return true;
+    if (!cardBattleDullOk() || kind === "energy") return false; const L = _cb.tc, i = L.dull ? L.dull.indexOf(id) : -1; if (i < 0) return false;
+    L.hand.push(L.dull.splice(i, 1)[0]); _cbShuffleCheck(); _cb.say = { text: _cbDullName(kind, id) + " \u00b7 KEPT", until: _cbF() + 90 }; _cbRefresh(); return true;
 }
-// THE DECK HELPER (the owner, 2026-12-20, docs/TACTIC-VETTING.md "The deck helper": "a deck helper little robot that kind of hovers around the hand, and its options are search energy and
-// refresh hand"; docs/INSTINCT-BATTLES.md §9.43): a drone by the hand (js/cardfan.js _cfBot) shows the deck's count and the used pile's, and has two toggles, free ("these options are free"),
-// each turn, both at once if you like; switched only while you plan your turn (cardBattleDullOk, as THE DISCARD: never in the Circuit tutorial's scripted rounds), undone by a second tap.
-//   SEARCH ENERGY  "One energy guaranteed": the turn's next draw (the discard's replacements and the Instinct draw together, or a refresh's fresh hand) holds at least one energy card when the
-//                  deck has one: the deck's next energy card comes as the last card that has room, the rest off the top as ever (_cbPileDrawSure). Off after that draw; still on when no card
-//                  had room (a full hand of six). The agent's reading: one draw, not staying on.
-//   REFRESH HAND   "Redraw the whole hand", "Up to your Instinct level", "Instead of the draw": switched on only while your Instinct level is at least the hand's size (_cbPileHandN: a dulled
-//                  card counts, as in the six); else refused, the drone saying so and pointing at the DISCARD chips ("discard cards from their hand one by one"). On, the hand's size is kept
-//                  as your round ends (help.n, before its energy cards go to the followers as ever; the level checked again then), and at your next turn every card of the hand, the dulled
-//                  ones too (the refresh takes the discard's place: no card is replaced twice), goes to the used pile and n come off the top INSTEAD of the Instinct draw; UPLINK's and
-//                  SLEIGHT's extra cards still come. Off after it. With SEARCH ENERGY on, the fresh hand holds an energy card.
-function _cbHelp() { const T = _cb.tc; if (!T.help) T.help = { search: false, refresh: false, n: 0 }; return T.help; }
 function _cbInstLevel() { const I = _cb.inst; return instinctOn() && I ? I.level : INSTINCT.start; }
-function cardBattleHelper() {   // the drone's state (js/cardfan.js; the tests): shown, whether you may switch now, the counts, the toggles, and whether REFRESH HAND may be switched on
-    const T = _cb.tc, E = _cb.en, on = cardBattleDeckOn() && !!T && !!E && !!T.opened && _cb.phase === "on", h = T && T.help ? T.help : { search: false, refresh: false, n: 0 };
-    const lesson = typeof circuitTutorialLessonDraw === "function" && !!circuitTutorialLessonDraw(), level = _cbInstLevel(), hand = on ? _cbPileHandN(_cb) : 0;
-    return { on: on && !lesson, plan: on && !lesson && cardBattleDullOk(), deck: on ? _cbPileLeft(_cb) : 0, used: on ? E.used.length + T.used.length : 0, search: !!h.search, refresh: !!h.refresh, level, hand, draw: on ? cardBattleDrawN() : 0, refreshOk: hand > 0 && hand <= cardBattleDrawN() };   /* (REFRESH HAND: open when your hand holds no more cards than your next draw, the owner, 2026-12-20) */
-}
-function cardBattleHelperToggle(which) {   // a toggle tapped: { ok, on, why, discard } (discard: refused for the Instinct level, the drone points at the DISCARD chips)
-    if (!cardBattleDullOk()) return { ok: false, why: "ONLY WHILE YOU PLAN YOUR TURN" }; const h = _cbHelp(), say = t => { _cb.say = { text: t, until: _cbF() + 150 }; _cbRefresh(); };
-    if (which === "search") { h.search = !h.search; say(h.search ? "SEARCH ENERGY \u00b7 YOUR NEXT DRAW HOLDS AN ENERGY CARD" : "SEARCH ENERGY \u00b7 OFF"); return { ok: true, on: h.search }; }
-    if (which !== "refresh") return { ok: false, why: "" };
-    if (h.refresh) { h.refresh = false; h.n = 0; say("REFRESH HAND \u00b7 OFF"); return { ok: true, on: false }; }
-    const dn = cardBattleDrawN(), n = _cbPileHandN(_cb);
-    if (!n) { const why = "NO CARDS IN YOUR HAND TO REFRESH"; say(why); return { ok: false, why }; }
-    if (n > dn) { const why = "HAND " + n + " \u00b7 NEXT DRAW " + dn + " \u00b7 DISCARD CARDS ONE BY ONE"; say(why); return { ok: false, why, discard: true }; }
-    h.refresh = true; say("REFRESH HAND \u00b7 YOUR HAND GOES, YOUR DRAW OF " + dn + " COMES AT YOUR NEXT TURN"); return { ok: true, on: true };
-}
-function _cbHelpRoundEnd() {   // your round over (_cbHandDiscard, before the hand's energy cards go): REFRESH HAND's size kept, the level checked again
-    const h = _cb.tc && _cb.tc.help; if (!h || !h.refresh) return; const n = _cbPileHandN(_cb), dn = cardBattleDrawN(), lv = _cbInstLevel();
-    if (n > 0 && n <= dn) { h.n = Math.max(n, Math.max(1, lv)); return; }   /* (the fresh cards: the level's draw, never fewer than the hand; UPLINK's and SLEIGHT's still come after, as ever) */
-    h.refresh = false; h.n = 0; _cbLogAdd("DECK BOT \u00b7 REFRESH HAND OFF \u00b7 HAND " + n + " \u00b7 NEXT DRAW " + dn, "you");
-}
-function _cbHandAllUsed(H) {   // every card of a holder's hand, its dulled ones too, to the used pile (SHUFFLE stays, nobody's card); how many
-    const E = H.en, T = H.tc; let n = 0; for (const el of E.hand) { E.used.push(el); n++; } for (const el of E.dull || []) { E.used.push(el); n++; }
-    for (const id of T.hand) if (id !== "shuffle") { T.used.push(id); n++; } for (const id of T.dull || []) { T.used.push(id); n++; }
-    E.hand = []; E.dull = []; T.hand = T.hand.filter(id => id === "shuffle"); T.dull = []; return n;
-}
-function _cbPileDrawSure(H, n, sure) {   // n off the top (within the six); sure: at least one energy card among them when the deck has one, the next energy card coming as the last that has room. { got, energy }
-    if (!sure) return { got: _cbPileDraw(H, n), energy: false };
-    const room = Math.min(n, DECK_RULE.max - _cbPileHandN(H)); let got = 0, e = false;
-    for (let i = 0; i < room; i++) { if (!e && i === room - 1 && _cbPileDraw(H, 1, "energy", true)) { got++; e = true; continue; }
-        const b = H.en.hand.length; if (!_cbPileDraw(H, 1)) break; got++; if (H.en.hand.length > b) e = true; }
-    return { got, energy: e };
-}
-function cardBattleDulled() { return { energy: _cb.en && _cb.en.dull ? _cb.en.dull.slice() : [], tactic: _cb.tc && _cb.tc.dull ? _cb.tc.dull.slice() : [] }; }
+function cardBattleDulled() { return { energy: [], tactic: _cb.tc && _cb.tc.dull ? _cb.tc.dull.slice() : [] }; }
 function _cbDullName(kind, id) { if (kind === "energy") return (typeof energyLabel === "function" ? energyLabel(id) : String(id).toUpperCase()) + " ENERGY"; const d = typeof tacticDef === "function" ? tacticDef(id) : null; return d && d.name ? d.name : String(id).toUpperCase(); }
 function _cbPileLeft(H) { return H && H.en && H.tc ? H.en.pool.length + H.tc.pool.length : 0; }
 function _cbPileDraw(H, n, kind, strict) {   // n cards off the pile into the hand: the top, or the next of a kind ("energy", "tactic"; none left: the top, unless strict); how many came
@@ -3590,25 +3572,18 @@ function _cbPileDraw(H, n, kind, strict) {   // n cards off the pile into the ha
         if (P.splice(at, 1)[0] === "e") H.en.hand.push(H.en.pool.pop()); else H.tc.hand.push(H.tc.pool.pop()); got++; }
     return got;
 }
-function _cbPileOpen(H, others) { _cbPileDraw(H, DECK_RULE.openEnergy, "energy", true); _cbPileDraw(H, others || DECK_RULE.openOther, "tactic", true); return _cbPileDraw(H, DECK_RULE.open - _cbPileHandN(H)); }
 function _cbPileTop(H) { const P = _cbPileSync(H); if (!P.length) return null; return P[P.length - 1] === "e" ? { kind: "energy", id: H.en.pool[H.en.pool.length - 1] } : { kind: "tactic", id: H.tc.pool[H.tc.pool.length - 1] }; }
-function cardBattleDrawN() { const I = _cb.inst, lv = instinctOn() && I ? I.level : INSTINCT.start; return Math.max(1, lv) + (_cb.tc ? _cb.tc.draw | 0 : 0) + (_cb.en ? _cb.en.draw | 0 : 0) + (_cbStyleWorn("sleight") ? 1 : 0); }   // (the cards a round of yours draws, over the discard's replacements)
+function cardBattleDrawN() { const I = _cb.inst, lv = instinctOn() && I ? I.level : INSTINCT.start; return Math.max(1, lv) + (_cb.tc ? _cb.tc.draw | 0 : 0) + (_cbStyleWorn("sleight") ? 1 : 0); }   // (the cards a turn of yours draws, over the discard's replacements)
 function _cbRoundDraw() {
-    const S = typeof circuitTutorialLessonDraw === "function" ? circuitTutorialLessonDraw() : null;   // (THE CIRCUIT'S TUTORIAL: a lesson's round has the cards its lesson names, js/circuittutorial.js)
-    if (S) { if (_cb.tc.opened) _cbDullFlush(_cb); if (S.energy > 0) _cbPileDraw(_cb, S.energy, "energy", true); return; }
-    if (!_cb.tc.opened) { _cb.tc.opened = true; _cbPileOpen(_cb, DECK_RULE.openOther + (_cbStyleWorn("lucky_draw") ? 1 : 0)); return; }   // (LUCKY DRAW: the opening hand is sure of one more card that is not energy; THE AGENT'S, PROVISIONAL)
-    const h = _cbHelp(), sure = !!h.search, lv = Math.max(1, _cbInstLevel()); let r;
-    if (h.refresh && h.n > 0) {   // (THE DECK HELPER's REFRESH HAND: the whole hand to the used pile, as many fresh, instead of the Instinct draw and the discard's replacements)
-        const n = h.n; _cbHandAllUsed(_cb);   // (a deck with fewer cards: as many as it has, no shuffle of its own; SHUFFLE comes as ever, _cbShuffleCheck)
-        r = _cbPileDrawSure(_cb, n, sure); h.refresh = false; h.n = 0;
-        _cbLogAdd("DECK BOT \u00b7 REFRESH HAND \u00b7 " + r.got + (r.got === 1 ? " NEW CARD" : " NEW CARDS"), "you"); _cb.say = { text: "REFRESH HAND \u00b7 " + r.got + (r.got === 1 ? " NEW CARD" : " NEW CARDS") + " \u00b7 NO INSTINCT DRAW THIS TURN", until: _cbF() + 150 };
-    } else r = _cbPileDrawSure(_cb, _cbDullFlush(_cb, true) + lv, sure);   // (THE DISCARD's replacements and the level's cards, off the top: 2026-12-19, no kind named; one draw for SEARCH ENERGY)
-    if (sure && (r.got > 0 || _cb.en.pool.length === 0)) { h.search = false; _cbLogAdd("DECK BOT \u00b7 SEARCH ENERGY \u00b7 " + (r.energy ? "AN ENERGY CARD DRAWN" : "NO ENERGY LEFT IN THE DECK"), "you"); }
-    _cbPileDraw(_cb, _cb.tc.draw + (_cbStyleWorn("sleight") ? 1 : 0), "tactic"); _cbPileDraw(_cb, _cb.en.draw, "energy");   // (UPLINK and SLEIGHT: one more card that is not energy, over the level)
+    const S = typeof circuitTutorialLessonDraw === "function" ? circuitTutorialLessonDraw() : null;   // (THE CIRCUIT'S TUTORIAL: a lesson's round draws no card, and its bank holds the energy its lesson names, js/circuittutorial.js)
+    if (S) { if (_cb.tc.opened) _cbDullFlush(_cb); const k = (S.energy | 0) - _cb.en.hand.length; if (k > 0) _cbBankGain(_cb, k, Infinity); return; }
+    const first = !_cb.tc.opened; _cb.tc.opened = true;   // (ENERGY FROM INSTINCT, 2026-12-20: no opening hand; the battle's first turn draws as any)
+    _cbPileDraw(_cb, _cbDullFlush(_cb, true) + Math.max(1, _cbInstLevel()) + (first && _cbStyleWorn("lucky_draw") ? 1 : 0));   // (THE DISCARD's replacements and the level's cards, off the top; LUCKY DRAW: one more on the first, the agent's reading)
+    _cbPileDraw(_cb, (_cb.tc.draw | 0) + (_cbStyleWorn("sleight") ? 1 : 0));   // (UPLINK and SLEIGHT: one more card, over the level)
 }
-function _cbShuffleCheck() { const E = _cb.en, T = _cb.tc; if (!E || !T) return; const want = !E.pool.length && !T.pool.length && (E.used.length > 0 || T.used.length > 0), has = T.hand.indexOf("shuffle") >= 0;   // (the SHUFFLE card is in the hand only once the deck is empty, both kinds, and something is used to bring back: the owner, 2026-12-20, "Only when the deck is empty"; it was, from 2026-12-05: while the hand held no other tactic card, "It only appears whenever you have no other tactic cards"; before that, once either kind's pool ran out)
+function _cbShuffleCheck() { const E = _cb.en, T = _cb.tc; if (!E || !T) return; const want = !E.pool.length && !T.pool.length && (E.pool.length + T.used.length > 0), has = T.hand.indexOf("shuffle") >= 0;   // (the SHUFFLE card is in the hand only once the deck is empty, both kinds, and something is used to bring back: the owner, 2026-12-20, "Only when the deck is empty"; it was, from 2026-12-05: while the hand held no other tactic card, "It only appears whenever you have no other tactic cards"; before that, once either kind's pool ran out)
     if (want && !has) T.hand.push("shuffle"); else if (!want && has) T.hand = T.hand.filter(id => id !== "shuffle"); }
-function _cbShuffleBack() { const E = _cb.en, T = _cb.tc; _cbEnUnmade(); _cbPileShuffle(_cb, E.pool.concat(E.used), T.pool.concat(T.used)); E.used = []; T.used = []; T.hand = T.hand.filter(id => id !== "shuffle"); }   // (what was left in the deck and what was used, together, shuffled)
+function _cbShuffleBack() { const E = _cb.en, T = _cb.tc; _cbEnUnmade(); _cbPileShuffle(_cb, E.pool, T.pool.concat(T.used)); E.used = []; T.used = []; T.hand = T.hand.filter(id => id !== "shuffle"); }   // (what was left in the deck and the used cards, together, shuffled; the energy paid is gone, ENERGY FROM INSTINCT, 2026-12-20)
 function _cbTcSpend(id) { const T = _cb.tc, i = T.hand.indexOf(id); if (i < 0) return false; T.hand.splice(i, 1); if (id !== "shuffle") { T.used.push(id); _cbShuffleCheck(); _cbMarketUse(marketTacticKey(id), 1); } return true; }   // (THE CARD MARKET: a tactic card played is used)   // (the last tactic card played: SHUFFLE comes at once)
 function _cbTcBack(id) { if (!id) return; const T = _cb.tc, i = T.used.lastIndexOf(id); if (i >= 0) T.used.splice(i, 1); T.hand.push(id); _cbShuffleCheck(); if (id !== "shuffle") _cbMarketUse(marketTacticKey(id), -1); }   // (taken back: not used after all)   // (a card back in the hand: SHUFFLE goes)
 function _cbDeckCards(f, all) {   // its cards with the deck: its own (its BLOCK among them since 2026-12-11) and the hand's tactic cards, each with whether it can play it now and why not
@@ -3628,7 +3603,7 @@ function _cbDeckCards(f, all) {   // its cards with the deck: its own (its BLOCK
             else { const n = c.cost, ask = _cbOwnAsk("chance", id, n), own = ask ? ask.el : null, paying = _cb.playing && _cb.playFor === f, hand = _cbEnHandCount("chance"), haveT = have + hand;   // (THE HAND PAYS TOO: its energy and the hand's)
                 if (n > haveT) { c.ready = false; c.why = "NEEDS " + n + " ENERGY \u00b7 HAS " + haveT; c.st = haveT + "/" + n + " ENERGY"; }
                 else if (own && !paying && cardBattleEnergyOf(f).filter(e => e === own).length + _cb.en.hand.filter(e => e === own).length < ask.k) { c.ready = false; c.why = "NEEDS " + ask.k + " " + lab(own) + " ENERGY AMONG ITS " + n; c.st = c.why; }
-                else if (n) { const fromH = _cbEnFromHand(f, "chance", id, n); c.st = n + " ENERGY" + (own ? " \u00b7 " + ask.k + " " + lab(own) : "") + (fromH && !paying ? " \u00b7 " + fromH + " FROM HAND" : ""); } } }
+                else if (n) { const fromH = _cbEnFromHand(f, "chance", id, n); c.st = n + " ENERGY" + (own ? " \u00b7 " + ask.k + " " + lab(own) : "") + (fromH && !paying ? " \u00b7 " + fromH + " FROM BANK" : ""); } } }
         out.push(c);
     }
     if (planOn()) for (const o of _cb.orders) if (o.f === f && o.tc) { const d = o.kind === "chance" ? CARD_CHANCE[o.id] : o.kind === "block" ? TACTIC_BLOCK : TACTIC_SHUFFLE; if (d) out.push({ kind: o.kind, id: o.kind === "chance" ? o.id : null, hand: true, tag: d.tag || "TACTIC", name: d.name, fx: d.fx, ready: false, queued: _cb.orders.indexOf(o) + 1, col, el: o.kind === "chance" && typeof tacticElement === "function" ? tacticElement(o.id) : null }); }   // (its held order from the hand: ORDER n, tapped to take it back)
@@ -4044,7 +4019,7 @@ function _cbTcSelf(f, C, live, mates, word) {
         return C.name + " · " + n(k, "ENERGY", "ENERGY") + " TO " + (typeof unitTypeLabel === "function" ? unitTypeLabel(to) : "AN ALLY");
     }
     if (C.field) { let k = 0; for (const e of live) if (_cbHexDist(f, e) <= C.field) { _cbTcStatus(e, C.status, C.turns, f); k++; } return C.name + " · " + n(k, "ENEMY", "ENEMIES") + " GLITCHED"; }   // STATIC FIELD
-    if (C.draw) { const h0 = E.hand.length; _cbEnDraw(C.draw); f._cbCap = (f._cbCap || 0) + C.cap; return C.name + " · " + n(E.hand.length - h0, "ENERGY CARD", "ENERGY CARDS") + " DRAWN · ITS NEXT SECONDARY 1 LESS"; }   // CAPACITOR (an empty deck draws nothing, §2.5a)
+    if (C.draw) { const g = _cbEnDraw(C.draw); f._cbCap = (f._cbCap || 0) + C.cap; return C.name + " · +" + g + " ENERGY TO YOUR BANK" + (g < C.draw ? " (" + (C.draw - g) + " LOST: THE BANK IS FULL)" : "") + " · ITS NEXT SECONDARY 1 LESS"; }   // CAPACITOR (ENERGY FROM INSTINCT, 2026-12-20: 2 energy into the bank, within its cap; it drew 2 energy cards)
     if (C.swap) {   // SWAP: with the nearest ally within 3 hexes (the agent's reading: the card is dropped on the one who plays it)
         const g = mates.slice().sort((p, q) => _cbHexDist(f, p) - _cbHexDist(f, q))[0], p = _cb.slots.get(f), q = _cb.slots.get(g);
         if (p && q) { _cb.slots.set(f, { x: q.x, y: q.y }); _cb.slots.set(g, { x: p.x, y: p.y }); _cbMoved(f); _cbMoved(g); }
@@ -4115,12 +4090,11 @@ function cardBattleTcRefund(f, id) {   // a tactic card placed on f taken back (
     if (r.inst > 0 && _cb.inst) _cb.inst.level = Math.min(INSTINCT.top, _cb.inst.level + r.inst);   // (DEAD MAN'S SWITCH: its Instinct back)
     _cbTcBack(id); instinctUnaction(f, "chance", id);
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: f.x, y: f.y, text: "REFUNDED", color: "#ffe733", size: 13, life: 50, vy: -0.04 });
-    _cb.say = { text: lab + " \u00b7 " + C.name + " TAKEN BACK" + (toH ? " \u00b7 " + toH + " ENERGY TO YOUR HAND" : "") + (r.paid && r.paid.length > toH ? " \u00b7 " + (r.paid.length - toH) + " BACK ON IT" : ""), until: _cbF() + 120 }; _cbRefresh(); return true;
+    _cb.say = { text: lab + " \u00b7 " + C.name + " TAKEN BACK" + (toH ? " \u00b7 " + toH + " ENERGY TO YOUR BANK" : "") + (r.paid && r.paid.length > toH ? " \u00b7 " + (r.paid.length - toH) + " BACK ON IT" : ""), until: _cbF() + 120 }; _cbRefresh(); return true;
 }
-function _cbHandDiscard() {   // your round over: the hand is discarded (the owner, §6.4.69): its tactic cards (SHUFFLE stays) and its energy cards to the used pile, dealt again by SHUFFLE alone
-    if (!cardBattleDeckOn()) return; const T = _cb.tc, E = _cb.en; _cbHelpRoundEnd();   // (THE DECK HELPER: REFRESH HAND's size, the hand as it stands)
-    /* (ONE DECK: the cards that are not energy stay in the hand, the rule since 2026-12-19; a dulled card waits for your next turn, _cbDullFlush) */
-    _cbEnAutoRest(); for (const el of E.hand) E.used.push(el); E.hand = [];   // (every card left unplaced to the one with the least energy: the owner, 2026-12-05; none left unless nobody stands)
+function _cbHandDiscard() {   // your round over (the hand was discarded once, the owner, §6.4.69; since 2026-12-19 the cards stay, a dulled card waiting for your next turn, _cbDullFlush)
+    if (!cardBattleDeckOn()) return;
+    /* (ENERGY FROM INSTINCT, 2026-12-20: the bank keeps its energy between turns, "It keeps unused energy"; nothing goes to a follower on its own. It was: every energy card left in the hand to the one with the least, the owner, 2026-12-05) */
     for (const f of _cbSquad()) if (f) { if (f._cbModHold) { f._cbMod = null; f._cbModHold = false; } f._cbMods = null; }   // (NOT SAVED: an attack card placed on a follower and not struck with is gone with the round: the owner, 2026-12-05, "it won't save it for the next round")
 }
 function cardBattleGuard(target, source, amount) {   // a blow on one of yours holding a guard card: what is left of it
@@ -4206,7 +4180,7 @@ function _cbAllCards(f) {
     for (const c of out) { c.chargeT = _cbChargeTurns(f, c.kind, c.id); if (c.kind === "move" && !_cbCools(f, "move", c.id)) c.recharge = 0; }   // (by class: a Mage's charge, a Brawler's cooldown, a Technician's both)
     if (cardBattleEnergyOn()) { const have = _cbEnCount(f) + (_cb.playing && _cb.playFor === f && _cb.playPaid ? _cb.playPaid.length : 0);   // (ENERGY IN THE HAND: the Secondary and the Ultimate by their cost; a held order's cost was paid as it was given)
         for (const c of out) if (c.kind === "move" || c.kind === "ult" || (c.kind === "basic" && cardBattleCost(f, "basic") > 0)) { const n = cardBattleCost(f, c.kind, c.id), paying = _cb.playing && _cb.playFor === f, haveT = have + (paying ? 0 : _cbEnHandCount(c.kind)), fromH = paying ? 0 : _cbEnFromHand(f, c.kind, c.id, n); c.cost = n;   // (THE HAND PAYS TOO: its energy and the hand's; the tab says how much comes from the hand)
-            if (c.kind === "ult") { c.ready = haveT >= n; c.charge = undefined; } else if (n > haveT) c.ready = false; if (n > haveT) c.st = haveT + "/" + n + " ENERGY"; else if (n && c.ready) c.st = n + " ENERGY" + (fromH ? " \u00b7 " + fromH + " FROM HAND" : ""); } }
+            if (c.kind === "ult") { c.ready = haveT >= n; c.charge = undefined; } else if (n > haveT) c.ready = false; if (n > haveT) c.st = haveT + "/" + n + " ENERGY"; else if (n && c.ready) c.st = n + " ENERGY" + (fromH ? " \u00b7 " + fromH + " FROM BANK" : ""); } }
     for (const c of out) { const say = typeof cardShapeSays === "function" ? cardShapeSays(f, c.kind, c.id) : null; if (say) c.fx = say; else if (c.kind === "ult") c.fx = String(c.fx || "").replace(/\s*When it is fully charged[^]*$/, ""); }   // (A CARD'S WORDS IN A BATTLE, §2.58: its squares and its effects in turns, js/cardshapes.js; an Ultimate's without the real time's tap)
     out.push({ kind: "block", tag: "BLOCK", name: "BLOCK", fx: "Drop it on the fight: it braces where it stands, taking half damage until its next turn.", ready: true, col });   // (BLOCK, §2.83: always ready)
     { const n = _cbTiles(f); out.push({ kind: "walk", tag: "MOVE", name: "MOVE", fx: "Drop it on a hex: it walks there, up to " + n + (n === 1 ? " hex" : " hexes") + ", round everyone.", ready: n > 0, tiles: n, col }); }   // (THE MOVE CARD, §2.56: always ready while it has a pace)
@@ -4380,13 +4354,13 @@ function cardBattleScreen() {
 }
 let _cbDrag = null;
 function _cbDragStart(ev) {
-    const card = ev.target && ev.target.closest ? ev.target.closest(".cb-card") : null, col = card && card.closest(".cb-col"), f = (col && col._f) || (typeof cardFanUnit === "function" ? cardFanUnit(card) : null), T = _cb.turn;   // (a card of THE FAN, js/cardfan.js, is the one shown's)
+    const card = ev.target && ev.target.closest ? ev.target.closest(".cb-card, .cbk-orb") : null, col = card && card.closest(".cb-col"), orb = !!card && card.classList.contains("cbk-orb"), f = (col && col._f) || (typeof cardFanUnit === "function" ? cardFanUnit(card) : null) || (orb ? (_cbEls && _cbEls.popF) || (typeof player !== "undefined" ? player : null) || _cbSquad()[0] : null), T = _cb.turn;   // (a card of THE FAN, js/cardfan.js, is the one shown's; an orb of THE ENERGY BANK, js/cardfan.js _cfBank, is energy, whoever is shown)
     if (card && f && T && T.who === "you" && card.classList.contains("queued")) { ev.preventDefault(); ev.stopPropagation(); cardBattleUnorder(f); return; }   // (THE PLANNED TURN: its order taken back)
     if (card && f && T && T.who === "you" && card.classList.contains("placed")) { ev.preventDefault(); ev.stopPropagation(); cardBattleTcRefund(f, card.dataset.id || null); return; }   // (TAKING A TACTIC CARD BACK)
     if (!card || !f || !T || T.who !== "you" || !card.classList.contains("ready")) return;
     ev.preventDefault(); ev.stopPropagation(); _cbDragCancel(); _cb.sel = null;   // (a card picked up: the follower picked to move put down)
     // (the owner, 2026-11-17: "the cards that get dragged need to get smaller and tile sized": picked up, it shrinks to a floor tile as the picture shows one, under the finger)
-    const r = card.getBoundingClientRect(), g = card.cloneNode(true), t = _cbTilePx(), w = t, h = Math.round(t * 1.3); g.classList.add("cb-ghost");
+    const r = card.getBoundingClientRect(), g = card.cloneNode(true), t = _cbTilePx(), w = orb ? Math.round(t * 0.7) : t, h = orb ? w : Math.round(t * 1.3); g.classList.add(orb ? "cbk-ghost" : "cb-ghost");   // (an orb of the bank: picked up, a glowing orb)
     g.style.cssText = "position:fixed;left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;z-index:70;pointer-events:none;--k:" + (card.style.getPropertyValue ? card.style.getPropertyValue("--k") : "");
     const shrink = () => { const D = _cbDrag; if (!D || D.g !== g) return; g.style.left = (ev.clientX - w / 2) + "px"; g.style.top = (ev.clientY - h - CARD_BATTLE.dragUp) + "px"; g.style.width = w + "px"; g.style.height = h + "px"; };
     if (typeof requestAnimationFrame === "function") requestAnimationFrame(shrink); else setTimeout(shrink, 0);   // (it is seen shrinking from the card to a tile)

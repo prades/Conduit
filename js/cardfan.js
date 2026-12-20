@@ -187,56 +187,66 @@ function _cfFace(d, f) {
 function cardFanSync(E, html, away) {
     if (!E || !E.scr || typeof document === "undefined" || !document.createElement) return;
     const on = cardFanOn(); if (E.scr.classList) E.scr.classList.toggle("cf-on", on);
-    if (!on) { if (_cf && _cf.el && _cf.el.remove) _cf.el.remove(); if (_cf && _cf.bot && _cf.bot.remove) _cf.bot.remove(); _cf = null; return; }
+    if (!on) { if (_cf && _cf.el && _cf.el.remove) _cf.el.remove(); if (_cf && _cf.bank && _cf.bank.remove) _cf.bank.remove(); _cf = null; return; }
     if (!_cf) _cf = { el: null, key: "", up: null, html: "", view: "hand", who: undefined, popAt: -1e9 };
     if (!_cf.el || !_cf.el.isConnected) { const el = document.createElement("div"); el.id = "cbFan"; el.addEventListener("pointerdown", _cfDown); el.addEventListener("click", _cfClick); E.scr.appendChild(el); _cf.el = el; _cf.key = ""; }
     if (_cf.el.classList) _cf.el.classList.toggle("away", !!away);
-    _cfBot(E);   // (THE DECK HELPER: the drone by the hand, below)
+    _cfBank(E);   // (THE ENERGY BANK at the top left, and the link that feeds it: below)
     if (_cf.orb) return;   // (an orb held on its plate, REARRANGING: nothing made anew under the finger)
     const sq = (typeof _cb !== "undefined" && _cb.squad) || [], live = sq.map(f => f ? (typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.round(f.health || 0)) + ":" + (typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).join("") : "") + "/" + (typeof cardBattleEnergyFresh === "function" ? cardBattleEnergyFresh(f).join("") : "") + ":" + (typeof cardBattleCharged === "function" ? cardBattleCharged(f).map(t => t.tag).join("+") : "") : "").join(",");
     const key = html + "|" + live + "|" + sq.map(f => f && _cfMayReset(f) ? 1 : 0).join("") + "|" + _cf.view + "|" + (typeof innerWidth === "number" ? innerWidth + "x" + innerHeight : "") + "|" + (typeof cubeIsOpen === "function" && cubeIsOpen() ? "open" : "") + (typeof cubePower === "function" ? cubePower() : "") + "|" + _cfRobKey();
     if (_cf.key !== key) { _cf.key = key; _cf.html = html; _cfBuild(html); _cf.costK = null; }
     _cfCostLight();
 }
-// THE DECK HELPER (the owner, 2026-12-20: "a deck helper little robot that kind of hovers around the hand, and its options are search energy and refresh hand"; "A small drone by the hand";
-// docs/TACTIC-VETTING.md "The deck helper", docs/INSTINCT-BATTLES.md §9.43): a little hovering drone over the corner's buttons (BATTLE LOG, RUN, END TURN), right of the fan, bobbing (a CSS
-// animation, game.html #cbBot), and its panel: DECK n · USED n (the cards left to draw and the used pile) and its two toggles, SEARCH ENERGY and REFRESH HAND (js/cardbattle.js
-// cardBattleHelperToggle), each ON, OFF or, while they cannot be switched (not your planning, or REFRESH HAND above your Instinct level), dulled with why. A refusal for the level: the drone
-// says it in its bubble and the DISCARD chips pulse. Hidden in the Circuit tutorial's scripted rounds. Its own layer, not the fan's: made again only when its key changes. Its name, DECK BOT,
-// its look and its words the agent's, PROVISIONAL.
-const CF_BOT_SVG = '<svg viewBox="0 0 64 44" width="64" height="44" aria-hidden="true"><g class="cbb-rot"><rect x="3" y="4" width="20" height="3" rx="1.5" fill="#7ff5e0"/><rect x="41" y="4" width="20" height="3" rx="1.5" fill="#7ff5e0"/></g>'
-    + '<path d="M13 7v6M51 7v6" stroke="#5d6b85" stroke-width="2.4"/><path d="M13 13h10M51 13H41" stroke="#5d6b85" stroke-width="2.4" stroke-linecap="round"/>'
-    + '<rect x="20" y="10" width="24" height="22" rx="6" fill="#1b2436" stroke="#19e6c1" stroke-width="2"/><rect x="24" y="15" width="16" height="9" rx="3" fill="#06221f"/>'
-    + '<rect class="cbb-eye" x="27" y="18" width="4" height="3" rx="1" fill="#19e6c1"/><rect class="cbb-eye" x="33" y="18" width="4" height="3" rx="1" fill="#19e6c1"/>'
-    + '<path d="M32 10V5" stroke="#5d6b85" stroke-width="2"/><circle cx="32" cy="4" r="2" fill="#ffe733"/><path d="M26 32l-2 5M38 32l2 5" stroke="#5d6b85" stroke-width="2" stroke-linecap="round"/>'
-    + '<ellipse class="cbb-glow" cx="32" cy="41" rx="9" ry="2" fill="#19e6c1" opacity="0.35"/></svg>';
-function cardFanBot() { const B = _cf && _cf.bot; return B && B.isConnected && !B.hidden ? B : null; }   // (the tests read it)
-function _cfBot(E) {
-    const S = typeof cardBattleHelper === "function" ? cardBattleHelper() : null;
-    if (!_cf.bot || !_cf.bot.isConnected) { const b = document.createElement("div"); b.id = "cbBot"; b.innerHTML = '<div class="cbb-drone">' + CF_BOT_SVG + '<i class="cbb-say" role="status"></i></div><i class="cbb-nm">DECK BOT</i><div class="cbb-panel"></div>'; b.addEventListener("click", _cfBotTap); E.scr.appendChild(b); _cf.bot = b; _cf.botKey = ""; _cfBotPlace(); }
-    const b = _cf.bot, show = !!(S && S.on); if (b.hidden !== !show) b.hidden = !show; if (!show) return;
-    const key = [S.deck, S.used, S.search ? 1 : 0, S.refresh ? 1 : 0, S.plan ? 1 : 0, S.refreshOk ? 1 : 0, S.level, S.hand, S.draw].join(":"); if (key === _cf.botKey) return; _cf.botKey = key;
-    const tog = (k, lab, on, ok, st, tip) => '<button type="button" class="cbb-t' + (on ? " on" : "") + (ok ? "" : " na") + '" data-bot="' + k + '" aria-pressed="' + (on ? "true" : "false") + '"' + (ok ? "" : ' aria-disabled="true"') + ' title="' + tip + '"><b>' + lab + '</b><i class="cbb-st">' + st + '</i></button>';
-    const rOk = S.plan && (S.refresh || S.refreshOk), rSt = S.refresh ? "ON" : !S.refreshOk && S.hand ? "HAND " + S.hand + "<br>DRAW " + S.draw : S.plan ? "OFF" : "\u2014";
-    b.querySelector(".cbb-panel").innerHTML = '<i class="cbb-row"><i class="cbb-n">DECK <b>' + S.deck + '</b> \u00b7 USED <b>' + S.used + '</b></i></i>'
-        + '<span class="cbb-ts">' + tog("search", "SEARCH<br>ENERGY", S.search, S.plan, S.search ? "ON" : S.plan ? "OFF" : "\u2014", "SEARCH ENERGY: your next draw holds an energy card")
-        + tog("refresh", "REFRESH<br>HAND", S.refresh, rOk, rSt, S.refresh ? "REFRESH HAND: your hand goes and your draw comes at your next turn" : "REFRESH HAND: opens when your hand holds no more cards than your next draw (" + S.hand + " / " + S.draw + ")") + '</span>';
-    b.setAttribute("aria-label", "Deck bot: " + S.deck + " cards in the deck, " + S.used + " used");
+// THE DECK HELPER (the drone by the hand, DECK n · USED n, SEARCH ENERGY, REFRESH HAND; 2026-12-20) REMOVED the same day (the owner: "I'm sorry I had you make this whole little deck bot thing,
+// but I think the real solution here is to have it to where energies and tactic cards are different things"; "Remove it"). In its place:
+// THE ENERGY BANK (the owner, 2026-12-20: "shoots energy to your energy little bank on the top left [...] a little circular little meter that has all your energy [...] and you can pull the
+// energies to your followers like normal"; docs/TACTIC-VETTING.md, docs/INSTINCT-BATTLES.md §9.44, docs/UI-STYLE.md): a round meter under the top left's log slab (#cbBank, game.html), the
+// bank's energy (js/cardbattle.js cardBattleBank: _cb.en.hand) as orbs of their elements' colours with their icons orbiting slowly inside its ring, n/CAP in its middle, ENERGY under it. In
+// your planning an orb is dragged onto one of yours as an energy card of the hand was (js/cardbattle.js _cbDragStart, cardBattleAttach), and lit with a number when a cost would take it
+// (_cfCostLight). Its own layer, made again only when its key changes; the spin is the page's (a CSS animation), nothing per frame here. The look, sizes and times the agent's, PROVISIONAL.
+// THE LINK (the owner: "it's really dramatic, sort of like it at the end of your turn it shows the link between instinct and energy and shoots energy to your energy little bank on the top
+// left"): as your turn ends (js/cardbattle.js _cbBankEnd: a new _cb.link) the Instinct strip under the banner flares, an orb for each energy gained flies from it to the bank in an arc, one
+// after another, the bank pulses as they land and "+n ENERGY" floats by it ("n LOST · THE BANK IS FULL" under it when some was over the cap). Under a second and a half for six; the round
+// plays out meanwhile. Page elements only (no picture, no canvas)
+const CF_BANK = { orb: 20, small: 16, many: 8, ring: 38, fly: 620, gap: 90, float: 1500, pulse: 700 };
+function cardFanBank() { const B = _cf && _cf.bank; return B && B.isConnected && !B.hidden ? B : null; }   // (the tests read it)
+function _cfBankCol(el) { return typeof energyColor === "function" ? energyColor(el) : "#cfd8e3"; }
+function _cfBankIcon(el, px) { return typeof ELEMENT_ICON !== "undefined" && typeof iconSVG === "function" ? iconSVG(el === "none" ? "shard" : ELEMENT_ICON[el] || el, "#ffffff", px) : ""; }
+function _cfBank(E) {
+    const S = typeof cardBattleBank === "function" ? cardBattleBank() : null;
+    if (!_cf.bank || !_cf.bank.isConnected) { const b = document.createElement("div"); b.id = "cbBank"; b.setAttribute("role", "group");
+        b.innerHTML = '<i class="cbk-ring" aria-hidden="true"></i><div class="cbk-orbit"></div><b class="cbk-n"></b><i class="cbk-nm">ENERGY</i>';
+        b.addEventListener("pointerdown", _cfBankDown); E.scr.appendChild(b); _cf.bank = b; _cf.bankKey = ""; if (_cf.linkId === undefined) _cf.linkId = S && S.link ? S.link.id : 0; }
+    const B = _cf.bank, show = !!(S && S.on); if (B.hidden !== !show) B.hidden = !show; if (!show || typeof B.querySelector !== "function") return;   // (a test's stand-in page: its state only)
+    const yours = typeof _cb !== "undefined" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing, L = S.link, fresh = !!L && L.id !== _cf.linkId;
+    const key = S.energy.join() + "|" + S.cap + "|" + (yours ? 1 : 0) + "|" + (L ? L.id : 0); if (key === _cf.bankKey) return; _cf.bankKey = key;
+    const n = S.energy.length, from = fresh ? n - L.got : n, sz = n > CF_BANK.many ? CF_BANK.small : CF_BANK.orb;
+    if (B.style && typeof B.style.setProperty === "function") B.style.setProperty("--o", sz + "px");
+    const orbit = B.querySelector(".cbk-orbit"), num = B.querySelector(".cbk-n"); if (!orbit || !num) return;
+    orbit.innerHTML = S.energy.map((el, i) => '<i class="cbk-orb' + (yours ? " ready" : "") + (i >= from ? " cbk-new" : "") + '" data-kind="energy" data-id="' + _cfEsc(el) + '" style="--k:' + _cfBankCol(el) + ";--a:" + Math.round(i * 360 / Math.max(1, n)) + "deg" + (i >= from ? ";--d:" + (CF_BANK.fly + (i - from) * CF_BANK.gap) + "ms" : "") + '" title="' + _cfEsc((typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY: drag it onto one of yours") + '">' + _cfBankIcon(el, Math.round(sz * 0.62)) + '</i>').join("");
+    num.innerHTML = n + "<small>/" + S.cap + "</small>";
+    if (B.classList) { B.classList.toggle("full", n >= S.cap); B.classList.toggle("empty", !n); }
+    if (B.setAttribute) B.setAttribute("aria-label", "Energy bank: " + n + " of " + S.cap);
+    if (fresh) { _cf.linkId = L.id; _cfLink(L); }
 }
-function _cfBotPlace() {   // over the corner's buttons; raised over the hand's top where a card at rest reaches under it (a wide screen's fan: its last card turned)
-    const B = _cf && _cf.bot; if (!B || !B.style || typeof innerWidth !== "number") return; const W = innerWidth, H = innerHeight, bw = 176, bh = 66, right = W - 12, left = right - bw;
-    let bottom = H - 160; if (typeof document !== "undefined" && document.querySelectorAll) for (const e of document.querySelectorAll("#cbScreen .cb-logtab, #cbEnd, #cbRun")) { const r = e.getBoundingClientRect ? e.getBoundingClientRect() : null; if (r && r.width > 0 && r.right > left - 4 && r.left < right) bottom = Math.min(bottom, r.top - 6); }   /* (over the corner's buttons wherever their look puts them: the glass look raised the BATTLE LOG tab, 2026-12-20) */
-    for (const b of _cf.boxes || []) if (b[2] > left - 4 && b[0] < right && b[1] < bottom + 4) bottom = Math.min(bottom, b[1] - 6);
-    const v = Math.round(Math.max(bh + 40, bottom)); if (B._at !== v) { B._at = v; B.style.bottom = (H - v) + "px"; }
+function _cfBankDown(ev) {   // an orb pressed: lifted as an energy card of the hand was (js/cardbattle.js _cbDragStart: only ready in your planning)
+    const o = ev.target && ev.target.closest ? ev.target.closest(".cbk-orb") : null; if (!o || typeof _cbDragStart !== "function") return; _cbDragStart(ev);
 }
-function _cfBotSay(text) {   // the drone's bubble, a moment (game.html .cbb-say.show)
-    const B = _cf && _cf.bot, q = B && B.querySelector(".cbb-say"); if (!q) return; q.textContent = text; q.classList.remove("show"); void q.offsetWidth; q.classList.add("show");
-}
-function _cfBotTap(ev) {
-    const t = ev.target && ev.target.closest ? ev.target.closest("[data-bot]") : null; if (!t || typeof cardBattleHelperToggle !== "function") return;
-    const r = cardBattleHelperToggle(t.getAttribute("data-bot")); if (_cf) _cf.botKey = "";
-    if (r && !r.ok && r.why) _cfBotSay(r.why);
-    if (r && r.discard && _cf && _cf.el && _cf.el.classList) { const F = _cf.el; F.classList.remove("cf-dullpulse"); void F.offsetWidth; F.classList.add("cf-dullpulse"); clearTimeout(_cf.pulseT); _cf.pulseT = setTimeout(() => F.classList.remove("cf-dullpulse"), 1400); }   // (the DISCARD chips pulse: "discard cards from their hand one by one")
+function _cfLink(L) {   // THE LINK, shown: from the Instinct strip to the bank
+    if (typeof document === "undefined" || !_cf || !_cf.bank) return; const B = _cf.bank, host = B.parentNode; if (!host) return;
+    const inst = host.querySelector ? host.querySelector(".cb-inst") : null, ri = inst && inst.textContent && inst.getBoundingClientRect ? inst.getBoundingClientRect() : null, rb = B.getBoundingClientRect ? B.getBoundingClientRect() : null;
+    const W = typeof innerWidth === "number" ? innerWidth : 1024, sx = ri && ri.width ? ri.left + ri.width / 2 : W / 2, sy = ri && ri.height ? ri.top + ri.height / 2 : 60, tx = rb ? rb.left + rb.width / 2 : 70, ty = rb ? rb.top + rb.height / 2 : 210;
+    if (inst && inst.classList) { inst.classList.remove("cb-feed"); void inst.offsetWidth; inst.classList.add("cb-feed"); clearTimeout(_cf.feedT); _cf.feedT = setTimeout(() => inst.classList.remove("cb-feed"), CF_BANK.fly + L.got * CF_BANK.gap + 200); }
+    const made = [];
+    if (L.got) { const bm = document.createElement("div"), dx = tx - sx, dy = ty - sy; bm.className = "cbk-beam"; bm.style.left = Math.round(sx) + "px"; bm.style.top = Math.round(sy) + "px"; bm.style.width = Math.round(Math.hypot(dx, dy)) + "px"; bm.style.transform = "rotate(" + (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1) + "deg)"; host.appendChild(bm); made.push(bm); }   // (the link itself: a line of light from the strip to the bank while they fly)
+    L.els.forEach((el, i) => { const w = document.createElement("div"); w.className = "cbk-fly"; w.style.left = Math.round(sx) + "px"; w.style.top = Math.round(sy) + "px"; w.style.setProperty("--dx", Math.round(tx - sx) + "px"); w.style.setProperty("--dy", Math.round(ty - sy) + "px"); w.style.setProperty("--d", i * CF_BANK.gap + "ms"); w.style.setProperty("--k", _cfBankCol(el));
+        const c = document.createElement("i"); c.className = "cbk-fly-o"; c.innerHTML = _cfBankIcon(el, 17); w.appendChild(c); host.appendChild(w); made.push(w); });
+    const end = CF_BANK.fly + Math.max(0, L.got - 1) * CF_BANK.gap;
+    setTimeout(() => { for (const w of made) if (w.remove) w.remove(); }, end + 120);
+    if (L.got) setTimeout(() => { if (!B.classList) return; B.classList.remove("cbk-pulse"); void B.offsetWidth; B.classList.add("cbk-pulse"); setTimeout(() => B.classList.remove("cbk-pulse"), CF_BANK.pulse); }, CF_BANK.fly - 60);
+    const t = document.createElement("div"); t.className = "cbk-float" + (L.got ? "" : " lost"); t.innerHTML = "<b>" + (L.got ? "+" + L.got + " ENERGY" : "BANK FULL") + "</b>" + (L.lost ? "<i>" + L.lost + " LOST \u00b7 THE BANK HOLDS " + (L.level * (typeof ENERGY_BANK !== "undefined" ? ENERGY_BANK.cap : 2)) + "</i>" : "");
+    t.style.setProperty("--d", Math.round(CF_BANK.fly * 0.6) + "ms"); B.appendChild(t); setTimeout(() => { if (t.remove) t.remove(); }, CF_BANK.float + end);
 }
 // THE ROBOT'S CARD (the owner, 2026-12-20: "make sure that the robot in battle is easy to read for the player", "Robot card by YOU card"): in a Circuit robot's battle its plate stands at the top of
 // the squad's stack, over YOU's: its picture (the talking box's, js/dialogue.js _dlgRobotPic), its name, its element and CHALLENGER, the cards in its hand and its deck (how many, never which: what
@@ -246,20 +256,19 @@ function _cfRobInfo() {
     const r = typeof circuitRobots === "function" ? circuitRobots().find(q => q.id === R.id) : null, on = [];
     for (const [a, L] of R.en.on) if (typeof _cbFoeOk !== "function" || _cbFoeOk(a)) for (const el of L) on.push(el);
     const forms = typeof _cbFoeOk === "function" ? (_cb.foes || []).filter(a => _cbFoeOk(a) && !a.showcaseDummy).length : 0;
-    const D = R.dullAt, fresh = D && typeof _cbF === "function" && _cbF() - D.at >= 0 && _cbF() - D.at < CARD_FAN.robDull, dull = fresh && !D.refresh ? D.name : null, refresh = !!(fresh && D.refresh);   // (THE DISCARD, SEEN, 2026-12-20: the card it dulled, a moment over its card; THE DECK HELPER: its hand refreshed, the same way)
-    return { name: String(R.name || (r && r.def && r.def.name) || "ROBOT"), style: String(R.style || ""), col: (r && r.col) || "#ff7a3a", hand: R.en.hand.length + R.tc.hand.length, deck: R.en.pool.length + R.tc.pool.length, on, forms, draw: Math.max(1, (R.inst && R.inst.level) || 1), dull, refresh };   // (draw: its round's draw, its Instinct level, as yours: DRAWS n)
+    const D = R.dullAt, fresh = D && typeof _cbF === "function" && _cbF() - D.at >= 0 && _cbF() - D.at < CARD_FAN.robDull, dull = fresh ? D.name : null;   // (THE DISCARD, SEEN, 2026-12-20: the card it dulled, a moment over its card)
+    return { name: String(R.name || (r && r.def && r.def.name) || "ROBOT"), style: String(R.style || ""), col: (r && r.col) || "#ff7a3a", hand: R.tc.hand.length, deck: R.tc.pool.length, bank: R.en.hand.length, on, forms, draw: Math.max(1, (R.inst && R.inst.level) || 1), dull };   // (draw: its round's draw, its Instinct level, as yours: DRAWS n; bank: its energy bank, ENERGY FROM INSTINCT, 2026-12-20; the deck helper's `refresh` REMOVED)
 }
-function _cfRobKey() { const I = _cfRobInfo(); return I ? [I.name, I.hand, I.deck, I.on.join(""), I.forms, I.draw, I.dull || "", I.refresh ? "r" : "", typeof _dlgRobotPic === "function" && _dlgRobotPic(I.col) ? "pic" : ""].join(":") : ""; }   // (pic: made again once its picture has loaded)
+function _cfRobKey() { const I = _cfRobInfo(); return I ? [I.name, I.hand, I.deck, I.bank, I.on.join(""), I.forms, I.draw, I.dull || "", typeof _dlgRobotPic === "function" && _dlgRobotPic(I.col) ? "pic" : ""].join(":") : ""; }   // (pic: made again once its picture has loaded)
 function cardFanRobot() { return _cfRobInfo(); }   // (the tests read it)
 function _cfRobPlate() {
     const I = _cfRobInfo(); if (!I) return null;
     const d = document.createElement("div"); d.className = "cf-rob"; d.style.setProperty("--k", I.col);
     let h = '<i class="cf-pl"></i><i class="cf-hex"><i class="cf-pic"></i></i><span class="cf-w"><b class="cf-nm">' + _cfEsc(I.name) + '</b><i class="cf-rs">' + _cfEsc((I.style ? I.style.toUpperCase() + " \u00b7 " : "") + "CHALLENGER") + '</i>'
-        + '<i class="cf-rh">HAND ' + I.hand + " \u00b7 DECK " + I.deck + " \u00b7 DRAWS " + I.draw + '</i></span>';   /* (DRAWS n, its round's draw, 2026-12-20; it read: n IN HAND, n IN DECK) */
+        + '<i class="cf-rh">HAND ' + I.hand + " \u00b7 DECK " + I.deck + " \u00b7 DRAWS " + I.draw + " \u00b7 ENERGY " + I.bank + '</i></span>';   /* (DRAWS n, its round's draw, 2026-12-20; ENERGY n, its bank, the same day; it read: n IN HAND, n IN DECK) */
     if (I.dull) h += '<i class="cf-rdull">\u2715 DISCARDS ' + _cfEsc(I.dull) + '</i>';
-    if (I.refresh) h += '<i class="cf-rdull cf-rref">\u21bb REFRESHES ITS HAND</i>';
     if (I.on.length) { h += '<i class="cf-ren">'; for (const el of I.on.slice(0, 8)) h += '<b style="--e:' + (typeof energyColor === "function" ? energyColor(el) : "#cfd8e3") + '"></b>'; h += '</i>'; }
-    d.innerHTML = h; d.setAttribute("aria-label", I.name + ", " + I.hand + " cards in hand, " + I.deck + " in deck, draws " + I.draw + " a round, " + I.on.length + " energy on its forms" + (I.dull ? ", discards " + I.dull : "") + (I.refresh ? ", refreshes its hand" : ""));
+    d.innerHTML = h; d.setAttribute("aria-label", I.name + ", " + I.hand + " cards in hand, " + I.deck + " in deck, draws " + I.draw + " a round, " + I.on.length + " energy on its forms, " + I.bank + " in its bank" + (I.dull ? ", discards " + I.dull : ""));
     const pic = d.querySelector(".cf-pic"), src = typeof _dlgRobotPic === "function" ? _dlgRobotPic(I.col) : null;
     if (pic && src) { const cv = document.createElement("canvas"); cv.width = cv.height = 80; const g = cv.getContext && cv.getContext("2d"); if (g) g.drawImage(src, 4, 6, 72, 72); pic.appendChild(cv); }
     return d;
@@ -294,13 +303,14 @@ function _cfBuild(html) {
     const its = who && !you && typeof _cbAlive === "function" && _cbAlive(who) ? who : null, mine = its && typeof cardBattleCards === "function" ? cardBattleCards(its) : null, live = its ? (_cb.foes || []).filter(_cbFoeOk) : null;   // (a follower's TACTIC CARDS: the hand's it can play now; never an energy card, the owner: "they don't have energy cards in their hand")
     let none = false;
     if (_cf.view === "hand") for (const s of C.querySelectorAll(".cb-enh .cb-card")) {
+        if (s.dataset.kind === "energy") continue;   // (ENERGY FROM INSTINCT, 2026-12-20: the energy is the bank's at the top left, _cfBank; no energy card in the hand)
         const dull = s.hasAttribute("data-dull");   // (THE DISCARD: a dulled card is shown in every column, to be undone)
         if (its && !dull && !_cfMayPlay(its, s.dataset.kind, s.dataset.id || null, live, mine)) continue;
         const o = _cfCardOf(s.dataset.kind, s.dataset.id), d = s.cloneNode(!o); d.classList.add("cf-card", "cf-hand"); d._cfKey = "h|" + s.dataset.kind + "|" + (s.dataset.id || "") + "|" + i++;
         if (o && typeof _cdCard === "function") d.appendChild(_cdCard(o, "")); else d.classList.add("cf-plain");
         const st = s.querySelector("small"); if (st && o && !/^(FREE|READY|\d+ ENERGY)$/.test(String(st.textContent).trim())) { const r = document.createElement("i"); r.className = "cf-st"; r.textContent = st.textContent; if (r.textContent.length > 16) r.classList.add("cf-long"); d.appendChild(r); }   // (a long tab in a smaller face, so it is not cut)
         if (dull) { d.classList.add("cf-dulled"); const m = document.createElement("i"); m.className = "cf-dullmark"; m.textContent = "DISCARD"; d.appendChild(m); }
-        if (_cfDullable(s)) { const b = document.createElement("button"); b.type = "button"; b.className = "cf-dull" + (dull ? " undo" : ""); b.setAttribute("data-dk", s.dataset.kind === "energy" ? "energy" : "tactic"); b.setAttribute("data-did", s.dataset.id || "");
+        if (_cfDullable(s)) { const b = document.createElement("button"); b.type = "button"; b.className = "cf-dull" + (dull ? " undo" : ""); b.setAttribute("data-dk", "tactic"); b.setAttribute("data-did", s.dataset.id || "");
             b.textContent = dull ? "\u21ba KEEP" : "\u2715 DISCARD"; b.setAttribute("aria-label", (dull ? "Keep " : "Discard ") + String(s.title || s.dataset.id || "the card").split(":")[0]); d.appendChild(b); }
         rise(d); el.appendChild(d);
     }
@@ -340,23 +350,19 @@ function _cfLayout() {
     const sc = Math.max(F.min, Math.min(F.max, H * F.scale / F.h)), cw = F.w * sc, x0 = F.left, x1 = W - F.right, avail = Math.max(cw, x1 - x0);
     const pos = cs.map((c, i) => i), last = n - 1;
     const span = last > 0 ? Math.min(F.span, (avail - cw) / last) : 0, k = span / F.span, cx = (x0 + x1) / 2;
-    const D = cardFanLow(), boxes = [];
+    const D = cardFanLow();
     cs.forEach((c, i) => {
         const low = !!D && !_cfKeep(c, D), t = pos[i] - last / 2, up = !low && !!_cf.up && c._cfKey === _cf.up, s = up ? sc * F.up : sc;
         const fo = c._cfKey === "flip" ? F.flipOff : null, mx = fo ? Math.min(cx + t * span + fo[0], W - F.right - F.w * s / 2 + 18) : cx + t * span;   // (THE SWITCH a little apart, upright at the middle card's height, kept on the screen, clear of the corner's buttons)
         const foot = low ? H - F.peek + F.h * s : up ? H - F.raise : fo ? H + F.sink : H + F.sink + t * t * F.drop * k * k, rot = up || fo || low ? 0 : t * F.tilt * k;   // (down: upright, its top F.peek above the bottom)
         c.style.transform = "translate(" + Math.round(mx - F.w / 2) + "px," + Math.round(foot - F.h + (fo ? fo[1] : 0)) + "px) rotate(" + rot.toFixed(2) + "deg) scale(" + s.toFixed(3) + ")";
         c.style.zIndex = String(up ? 60 : 10 + i); if (c.classList) c.classList.toggle("cf-up", up);
-        if (!D && !up) { const a = rot * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), oy = foot + (fo ? fo[1] : 0), hw = F.w * s / 2, hh = F.h * s; let x0b = Infinity, y0b = Infinity, x1b = -Infinity, y1b = -Infinity;   // (where it rests, its box on the screen turned: THE DECK HELPER keeps clear of it, _cfBotPlace)
-            for (const q of [[-hw, 0], [hw, 0], [-hw, -hh], [hw, -hh], [-hw + 20 * s, -hh - 48 * s], [-hw + 144 * s, -hh - 48 * s]]) { const X = mx + q[0] * ca - q[1] * sa, Y = oy + q[0] * sa + q[1] * ca; x0b = Math.min(x0b, X); x1b = Math.max(x1b, X); y0b = Math.min(y0b, Y); y1b = Math.max(y1b, Y); }   // (its DISCARD chip's top too)
-            boxes.push([x0b, y0b, x1b, y1b]); }
     });
-    if (!D) { _cf.boxes = boxes; _cfBotPlace(); }
 }
 // THE DISCARD (the owner, 2026-12-19: "Have a discard option that dulls out the card, you may refresh it [...] the option is available during the turn not after"): a tap on a card already
 // lifts it to be read and a drag plays it, so the dulling has its own control: a small chip on the card's top edge, ✕ DISCARD, while you plan your turn; tapped, the card is dimmed with DISCARD
 // across it and cannot be played; its chip then says ↺ KEEP, which undoes it. At your next turn the dulled cards go and are replaced (js/cardbattle.js _cbDullFlush). The chip is the agent's, provisional
-function _cfDullable(s) { const k = s.dataset.kind; return (k === "energy" || k === "chance" || k === "team") && !s.classList.contains("queued") && typeof cardBattleDullOk === "function" && cardBattleDullOk(); }
+function _cfDullable(s) { const k = s.dataset.kind; return (k === "chance" || k === "team") && !s.classList.contains("queued") && typeof cardBattleDullOk === "function" && cardBattleDullOk(); }
 function _cfDullTap(b) { const k = b.getAttribute("data-dk"), id = b.getAttribute("data-did"); if (b.classList.contains("undo")) { if (typeof cardBattleUndull === "function") cardBattleUndull(k, id); } else if (typeof cardBattleDull === "function") cardBattleDull(k, id); if (_cf) { _cf.key = ""; _cf.up = null; } }
 // a card touched: it rises (or, risen, comes down); then it is lifted as the pop-up's are. Let go within a few points of where it was touched, it was a tap: nothing is played
 function _cfDown(ev) {
@@ -414,14 +420,14 @@ function _cfCostOf(D) {
 }
 function cardFanCostWords(D) {
     const c = _cfCostOf(D); if (!c) return ""; const h = c.P.hand.length, o = c.P.on.length, nm = typeof unitTypeLabel === "function" ? unitTypeLabel(c.f) : "IT";
-    return "COSTS " + c.P.n + (h ? " \u00b7 " + h + " FROM YOUR HAND" : "") + (o ? " \u00b7 " + o + " OFF " + nm : "");
+    return "COSTS " + c.P.n + (h ? " \u00b7 " + h + " FROM YOUR BANK" : "") + (o ? " \u00b7 " + o + " OFF " + nm : "");
 }
 function _cfCostLight() {   // each frame: the page touched only when what is lit changes
     const el = _cf && _cf.el; if (!el || !el.querySelectorAll) return; const D = typeof _cbDrag !== "undefined" ? _cbDrag : null, c = D ? _cfCostOf(D) : null, sq = (typeof _cb !== "undefined" && _cb.squad) || [];
     const k = c ? sq.indexOf(c.f) + "|" + c.P.hand.join(",") + "|" + c.P.on.join(",") : ""; if (k === _cf.costK) return; _cf.costK = k;
-    for (const e of el.querySelectorAll(".cf-pay, .cf-dim")) { e.classList.remove("cf-pay"); e.classList.remove("cf-dim"); } for (const e of el.querySelectorAll(".cf-payno")) e.remove();
+    for (const R of [el, cardFanBank()]) if (R) { for (const e of R.querySelectorAll(".cf-pay, .cf-dim")) { e.classList.remove("cf-pay"); e.classList.remove("cf-dim"); } for (const e of R.querySelectorAll(".cf-payno")) e.remove(); }   // (the fan's and the bank's)
     if (el.classList) el.classList.toggle("cf-costing", !!c); if (!c) return; const h = c.P.hand.length;
-    const cards = [...el.querySelectorAll('.cf-hand[data-kind="energy"]')];
+    const B = cardFanBank(), cards = B ? [...B.querySelectorAll(".cbk-orb")] : [];   // (the bank's orbs, in its order: ENERGY FROM INSTINCT, 2026-12-20; it was the hand's energy cards)
     if (cards.length === _cb.en.hand.length) cards.forEach((d, i) => { const j = c.P.hand.indexOf(i); if (j < 0) { d.classList.add("cf-dim"); return; } d.classList.add("cf-pay"); const b = document.createElement("i"); b.className = "cf-payno"; b.textContent = String(j + 1); d.appendChild(b); });   // (the hand's shown: a follower's TACTIC CARDS show none)
     const ch = el.querySelector('.cf-chip[data-i="' + sq.indexOf(c.f) + '"]');
     if (ch) for (const o of ch.querySelectorAll(".cf-orb")) { const j = c.P.on.indexOf(+o.dataset.n), no = o.querySelector(".cf-no"); if (j < 0) { o.classList.add("cf-dim"); continue; } o.classList.add("cf-pay"); if (no) no.textContent = String(h + j + 1); }
@@ -452,15 +458,15 @@ function _cfOrbHold(ev, orb, ch) {
     window.addEventListener("pointermove", mv, true); window.addEventListener("pointerup", up, true); window.addEventListener("pointercancel", cancel, true);
     if (ev.preventDefault) ev.preventDefault();
 }
-// RESET's energy flying back (the draft, 4-reset.jpg): each card of this round's energy given back leaves its orb as a small card of its colour and arcs down to its card in the hand
-// (or the bottom of the screen when the hand is not shown). The look and the times the agent's, provisional
+// RESET's energy flying back (the draft, 4-reset.jpg): each of this round's energy given back leaves its orb as a small card of its colour and arcs to its orb in the bank at the top left
+// (ENERGY FROM INSTINCT, 2026-12-20; it arced down to its card in the hand). The look and the times the agent's, provisional
 function _cfFlyBack(from) {
     if (typeof document === "undefined" || !_cf || !_cf.el || !_cf.el.parentNode) return; const host = _cf.el.parentNode, made = [];
     for (const o of from) { const w = document.createElement("div"); w.className = "cf-fly"; w.style.left = Math.round(o.r.left + o.r.width / 2) + "px"; w.style.top = Math.round(o.r.top + o.r.height / 2) + "px"; w.style.setProperty("--e", o.col || "#fff");
         const c = document.createElement("i"); c.className = "cf-fly-c"; c.innerHTML = typeof ELEMENT_ICON !== "undefined" && typeof iconSVG === "function" ? iconSVG(ELEMENT_ICON[o.el] || o.el, "#ffffff", 16) : ""; w.appendChild(c); host.appendChild(w); made.push([w, c, o]); }
     setTimeout(() => {   // (after the fan is made anew, the card back in the hand)
-        const W = typeof innerWidth === "number" ? innerWidth : 1024, H = typeof innerHeight === "number" ? innerHeight : 768, cards = _cf && _cf.el ? [..._cf.el.querySelectorAll('.cf-hand[data-kind="energy"]')] : [];
-        made.forEach(([w, c, o], i) => { const t = cards.filter(d => d.dataset.id === o.el).pop(), r = t ? t.getBoundingClientRect() : null, x = r ? r.left + r.width / 2 : W / 2 + i * 30, y = r ? Math.min(H - 30, r.top + 30) : H - 30;
+        const W = typeof innerWidth === "number" ? innerWidth : 1024, H = typeof innerHeight === "number" ? innerHeight : 768, B = cardFanBank(), cards = B ? [...B.querySelectorAll(".cbk-orb")] : [], rb = B ? B.getBoundingClientRect() : null;   // (back to the bank, its orb there: ENERGY FROM INSTINCT, 2026-12-20; it was the hand's energy card)
+        made.forEach(([w, c, o], i) => { const t = cards.filter(d => d.dataset.id === o.el).pop(), r = t ? t.getBoundingClientRect() : rb, x = r ? r.left + r.width / 2 : W / 2 + i * 30, y = r ? r.top + r.height / 2 : H - 30;
             w.style.transform = "translateX(" + Math.round(x - parseFloat(w.style.left)) + "px)"; c.style.transform = "translateY(" + Math.round(y - parseFloat(w.style.top)) + "px) rotate(-8deg) scale(1.15)"; w.classList.add("go"); });
         setTimeout(() => { for (const [w] of made) if (w.remove) w.remove(); }, 700);
     }, 60);

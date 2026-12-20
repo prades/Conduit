@@ -36,7 +36,7 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
     // the follower's own BLOCK card, as its column shows it; its state as one line
     run(`globalThis.__own = (f) => cardBattleCards(f).find(c => c.kind === 'block' && !c.hand) || null;
         globalThis.__st = (f) => [!!f._cbBlock, !!f._cbPerfect, !!f._cbCounter, _cb.acted.has(f)].map(b => b ? 1 : 0).join('');
-        globalThis.__pay = () => { for (const g of followers.slice(0, 3)) _cb.en.on.set(g, [g.element, g.element, g.element, g.element]); };
+        globalThis.__pay = () => { for (const g of followers.slice(0, 3)) _cb.en.on.set(g, [g.element, g.element, g.element, g.element]); _cb.en.hand = ['none', 'none'];   /* (and the bank two, as the opening hand's energy cards were: ENERGY FROM INSTINCT, 2026-12-20) */ };
         globalThis.__ords = (f) => _cb.orders.filter(o => o.f === f).map(o => o.kind).join(',');`);
     const GUARDS = ['perfect_block', 'counter', 'elem_block', 'bastion', 'brace'];
 

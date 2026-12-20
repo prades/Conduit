@@ -82,10 +82,10 @@ const CIRCUIT_TUTORIAL = {
             plan: "Two followers, two orders. Give each one a card, then END TURN: they play out in the order you gave them.",
             finish: "Now finish the match! Give my crowd a knockout!",
         },
-        hints: { move: "DRAG MOVE ONTO A LIT HEX · END TURN", attack: "DRAG BASIC ATTACK ONTO THE EGG", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "NOW DRAG {SECOND} ONTO THE EGG",
+        hints: { move: "DRAG MOVE ONTO A LIT HEX · END TURN", attack: "DRAG BASIC ATTACK ONTO THE EGG", energy: "DRAG THE ENERGY FROM YOUR BANK (TOP LEFT) ONTO YOUR FOLLOWER", energyThen: "NOW DRAG {SECOND} ONTO THE EGG",
             plan: "AN ORDER FOR EACH FOLLOWER · END TURN", wait: "PLAN YOUR TURN · AN ORDER FOR EACH",
             finish: "KNOCK OUT THE CARRIER'S EGGS" },
-        beeps: { start: "BEEP BOOP · CHALLENGER DETECTED", evolve: "BZZT · ◆ ENERGY CARD · EVOLVE", lost: "BWOOOP" },   // (WHIRR · FULL POWER, BEEP? and ...BEEP? went with the freeze and the coaching, 2026-12-12)
+        beeps: { start: "BEEP BOOP · CHALLENGER DETECTED", evolve: "BZZT · ◆ ENERGY · EVOLVE", lost: "BWOOOP" },   // (WHIRR · FULL POWER, BEEP? and ...BEEP? went with the freeze and the coaching, 2026-12-12)
         refuse: "\u25c6 FIRST: ",   // (an order the lesson does not want this turn: the banner says so, with the step's hint)
         finishBy: 4,                    // battle 2: the round the finish comes at the latest, if the Carrier's egg has not evolved by then (the agent's, PROVISIONAL)
     },
@@ -630,13 +630,14 @@ function _ctLCan(want) {   // can the step's card be played by one of yours now?
     if (want === "attach") return typeof cardBattleEnergyHand === "function" && cardBattleEnergyHand().length > 0;
     return sq.some(f => typeof cardBattleCards === "function" && cardBattleCards(f).some(c => c.kind === want && c.ready));
 }
-// THE LESSON'S HAND (js/cardbattle.js _cbRoundDraw, asked before the round's draw; ONE DECK, A HAND OF SIX, 2026-12-19; the agent's, PROVISIONAL): battle 1's rounds are scripted so each lesson has
-// the card it names and nothing else: MOVE's and BASIC ATTACK's rounds draw nothing (the follower's own cards are the lesson), the energy lesson's round draws one energy card ("See that card in
-// your hand?"), and the opening hand of six comes with the first free round. Battle 2 is dealt as any battle. { energy: n } (n cards, 0 none), or null: the game's own draw
+// THE LESSON'S HAND AND BANK (js/cardbattle.js _cbRoundDraw, asked before the round's draw, and _cbBankEnd, as your turn ends; the agent's, PROVISIONAL): battle 1's rounds are scripted so each
+// lesson has what it names and nothing else: no card is drawn in its rounds (the follower's own cards are the lesson); the MOVE round's end gains no energy (`hold`), so the BASIC ATTACK round's
+// end brings the first (ENERGY FROM INSTINCT, 2026-12-20: Instinct's energy shoots into the bank, the link shown) and the energy lesson's round holds that one; should the bank be empty
+// then, one is put in it (`energy`). The first free round draws as any (no opening hand since 2026-12-20). Battle 2 is dealt as any battle. { energy: n, hold }, or null: the game's own rule
 function circuitTutorialLessonDraw() {
     const L = _ct.lesson; if (!L || L.match !== "carrier" || L.released) return null;
     const step = _ctLNext(L); if (step === "free") return null;
-    return { energy: step === "energy" && typeof cardBattleEnergyHand === "function" && !cardBattleEnergyHand().length ? 1 : 0 };
+    return { energy: step === "energy" && typeof cardBattleEnergyHand === "function" && !cardBattleEnergyHand().length ? 1 : 0, hold: L.step === "move", step };
 }
 // AN ORDER GIVEN IN A LESSON (js/cardbattle.js _cbOrder): why it is refused, or null
 function circuitTutorialLessonGate(f, kind, id) {

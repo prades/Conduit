@@ -124,7 +124,18 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
-## The deck helper (2026-12-20, branch `claude/start-game-project-HSh7Z` over `2026-11-17lx`, not stamped; `INSTINCT-BATTLES.md` §9.43, `TACTIC-VETTING.md` "The deck helper")
+## Energy from Instinct into a bank (2026-12-20, branch `claude/start-game-project-HSh7Z` over `2026-11-17mf`, not stamped; `INSTINCT-BATTLES.md` §9.44)
+The agent's readings, for the owner to play and confirm or change:
+1. **When the energy comes.** The owner said both "at the end of your turn [...] shoots energy to your energy little bank" and "all your energy that you obtained during your draw phase". Built: gained at END TURN, in the bank for your next turn's planning (the dramatic moment at the end). So a battle's first turn has **no energy** (the bank "Start empty"): a Mage cannot make its basic hit, nothing costed can be played. Keep, or give the first turn its level's energy at the start (or gain at the start of each turn instead)?
+2. **No opening hand.** "the cards you get are also equal to the energy level": turn 1 draws 1 card. Very thin; the agent proposes an opening hand of 3 cards (or the first turn drawing as if at Instinct 3). Keep 1?
+3. **The element rule:** each energy takes the next chip of a shuffled cycle of the deck's chips (6 NEUTRAL + 6 FLUX: exactly half and half every twelve, in a random order). Or random per energy by the chips' shares, or alternate?
+4. **The cap:** energy over level × 2 is lost (said). Right? CAPACITOR's 2 also respect the cap.
+5. **The robots** gain at their round's end and a saving style pulls its saved energy onto its form; they never pull energy for the +10% boost. Right?
+6. **Not renamed:** the card faces' type line (TACTIC · FIRE) and the out-of-battle evolve flows ("GIVE UP ONE ENERGY CARD", NO ENERGY CARDS · THEY COME IN PACKS). Rename them ENERGY CHIP / CARD too?
+7. **Two tutorial lines are now untrue** (the owner's vetted lines, left): "See that card in your hand? [...] or at the end of your turn it goes on its own to a follower that can use it" and "Watch that egg! One energy card, and it evolves." New words?
+8. **LUCKY DRAW** (one more card on the battle's first draw) and the bank's look and the link's times are the agent's.
+
+## The deck helper (**Removed 2026-12-20**, these questions closed with it) (2026-12-20, branch `claude/start-game-project-HSh7Z` over `2026-11-17lx`, not stamped; `INSTINCT-BATTLES.md` §9.43, `TACTIC-VETTING.md` "The deck helper")
 The agent's readings, for the owner to play and confirm or change:
 1. **REFRESH HAND against the DISCARD:** the DISCARD is free and each dulled card is replaced one for one before the Instinct draw, so dulling every card brings as many cards as REFRESH HAND and the Instinct draw too; REFRESH HAND, "instead of the draw", is only one tap. Should a refresh keep the Instinct draw, or the DISCARD's replacements come instead of it?
 2. **The hand's size for a refresh** is taken as your round ends, before its energy cards go to your followers: the energy cards left unplayed count. Right, or only the cards still in the hand at your next turn?
@@ -146,13 +157,13 @@ The agent's readings, for the owner to play and confirm or change:
 9. **What a robot shows:** its reasons (HURT · BLOCKS, HOLDS THE LINE, SAVING · SURGE IN n, SAVING FOR SINKHOLE, HURT · SLIPS AWAY) as each form acts, its energy per form on its pins, DRAWS n, its discard, its shield, a setter's link from its turn. SURGE IN n tells you when it will surge. Too much of its plan?
 
 ## A quicker play-out, the big moments (2026-12-20, build `2026-11-17mb`; `CARD-BATTLES.md` §2.99)
-1. ~~**The pace:**~~ **Answered 2026-12-20: "It's fine"** (the owner; then: whole Instinct ticks, `INSTINCT-BATTLES.md` §9.44). Was: the beat after a blow 0.2 s (`CARD_BATTLE.beat` 12 frames), after a walk 0.1 s (`stepBeat` 6). A round against an arena robot now takes about 1.7 s. Right on an iPad, or should it be quicker or slower?
+1. ~~**The pace:**~~ **Answered 2026-12-20: "It's fine"** (the owner; then: whole Instinct ticks, `INSTINCT-BATTLES.md` §9.45). Was: the beat after a blow 0.2 s (`CARD_BATTLE.beat` 12 frames), after a walk 0.1 s (`stepBeat` 6). A round against an arena robot now takes about 1.7 s. Right on an iPad, or should it be quicker or slower?
 2. ~~**What is a big hit:**~~ **Answered 2026-12-20: "A third"** (`big` 1/3). Was: a quarter or more of the target's maximum health in one blow (`CARD_BATTLE.bigCam.big` 0.25). Higher means fewer shots.
 3. **The shots' lengths and closeness** (`CARD_BATTLE.bigCam.kinds`): an Ultimate its whole turn and 0.4 s after; a knockout 0.9 s, the next turn waiting 0.6 s; a big hit or a combo 0.67 s. How close the camera goes (`fill`) and how low (`pitch` 24).
 4. ~~**The pair:**~~ **Answered 2026-12-20: "Both, if near (keep)".** Was: the one who struck is in the shot with the one hit when within 6 tiles (`pair`). Or always the one hit alone?
 5. ~~**The floating words in a close shot:**~~ **Answered 2026-12-20: "Hide Instinct words"** (none go up in a shot, those up taken down; the numbers kept). Was: +½ INSTINCT and the hit numbers grow with the zoom and crowd the picture (`../design/battle-pace/big-hit-close.png`). Keep them, shrink them during a shot, or hide the Instinct words then?
 
-## Whole Instinct ticks (2026-12-20; `INSTINCT-BATTLES.md` §9.44)
+## Whole Instinct ticks (2026-12-20; `INSTINCT-BATTLES.md` §9.45)
 1. **JELLY's trait** (designed, never built): "being pushed or pulled earns it half a tick". With whole ticks only (the owner, 2026-12-20), a whole tick, or something else?
 2. **The pace of Instinct:** a status now earns a whole tick, twice what it did; in a battle of statuses the levels come faster. Not measured; watch it in play.
 
