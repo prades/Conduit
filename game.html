@@ -2547,7 +2547,10 @@
     body:not(.noglass) #ccRoot.carousel.gl-arm #ccGrid .cc-card:not(.in-sq):not(.cc-rtile)::before { box-shadow: var(--gl-rcs), 0 0 0 2px #bff6ff, 0 0 12px rgba(127, 232, 255, 0.5); }
     body:not(.noglass) #ccRoot.carousel #ccGrid .cc-card.gl-src { opacity: 0.3; }
     body:not(.noglass) #ccRoot.carousel #ccGrid .cc-card.gl-ghost { position: fixed; z-index: 90; margin: 0; flex: none; max-width: none; pointer-events: none; transform: rotate(-5deg) scale(1.08); filter: drop-shadow(0 18px 22px rgba(4, 10, 26, 0.55)); }
-    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-card.gl-ghost::before { background: var(--gl-gloss), var(--gl-tint), rgba(10, 18, 38, 0.88); box-shadow: var(--gl-lip), 0 0 0 2px var(--c), 0 0 14px var(--c); }
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-card.gl-ghost::before { background: var(--gl-gloss), linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03) 54%, rgba(20, 34, 64, 0.2)), #0a1226;   /* (solid: --gl-tint ends in a colour, so nothing may follow it) */ box-shadow: var(--gl-lip), 0 0 0 2px var(--c), 0 0 14px var(--c); }
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-card.gl-ghost .gl-tag { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); padding: 5px 11px; border-radius: 7px; background: #0a1226; box-shadow: 0 0 0 2px #bff6ff, 0 0 16px rgba(127, 232, 255, 0.6); font: italic 800 12px/14px var(--gl-ff); letter-spacing: 0.06em; color: #fff; white-space: nowrap; }   /* (the drop's words on the card under the finger) */
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-card.gl-ghost .gl-tag:empty { display: none; }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-slot.gl-over[data-gl]::after { visibility: hidden; }   /* (under the card being dragged: its words are on the card's tag) */
     /* the foot: what the follower in view can do about the squad */
     body:not(.noglass) #ccRoot.carousel .cc-sw-l { font: italic 800 15px/1.2 var(--gl-ff); letter-spacing: 0.04em; color: #ffe14a; text-shadow: var(--gl-txt); }
     body:not(.noglass) #ccRoot.carousel .cc-sw-l:only-child { font-size: 12px; color: #fff; }

@@ -91,7 +91,7 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         var PE = function (type, x, y, t) { (t || window).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 7, button: 0, isPrimary: true, pointerType: 'touch' })); };
         var cb = o2.getBoundingClientRect(), sb = sl(0).getBoundingClientRect(), x0 = cb.left + cb.width / 2, y0 = cb.top + cb.height / 2, x1 = sb.left + sb.width * 0.6, y1 = sb.top + sb.height / 2;
         PE('pointerdown', x0, y0, o2); PE('pointermove', x0, y0 - 30); for (var k = 1; k <= 8; k++) PE('pointermove', x0 + (x1 - x0) * k / 8, y0 - 30 + (y1 - y0 + 30) * k / 8);
-        C.overGl = sl(0).getAttribute('data-gl'); C.ghost = !!Q('#ccRoot .gl-ghost'); C.src = !!Q('#ccRoot .gl-src');
+        C.overGl = sl(0).getAttribute('data-gl'); C.ghost = !!Q('#ccRoot .gl-ghost'); C.tag = Q('#ccRoot .gl-ghost .gl-tag') ? Q('#ccRoot .gl-ghost .gl-tag').textContent : null; C.src = !!Q('#ccRoot .gl-src');
         PE('pointerup', x1, y1); C.ord2 = ORD(); C.ghost2 = !!Q('#ccRoot .gl-ghost'); C.focus2 = NM(ccFocusUnit()); C.hint2 = Q('#ccSquadHint').textContent;
       }
     }
@@ -186,10 +186,10 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         const was = slotOf(C.ord0, 2); ok(C.tapWho && was, 'nobody to tap: ' + C.ord0); same(slotOf(C.ord1, 2), C.tapWho, 'slot 3 after the tap (' + C.ord1 + ')'); ok(outOf(C.ord1, was), was + ' still in the squad: ' + C.ord1);
         same(C.armed1, -1, 'still waiting'); same(C.focus1, C.tapWho, 'in view');
     });
-    check('a follower dragged up onto slot 1: over it the slot says DROP \u00b7 (the one there) OUT, a ghost follows the finger, the card itself dims; dropped, it is in slot 1, the one there out, the ghost gone, it in view', () => {
+    check('a follower dragged up onto slot 1: over it the slot says DROP \u00b7 (the one there) OUT, a ghost follows the finger with the same words on a tag above it, the card itself dims; dropped, it is in slot 1, the one there out, the ghost gone, it in view', () => {
         if (ON === null) { console.log('       (no Chromium here: not run)'); return; }
         const C = ON.cc, was = slotOf(C.ord1, 0); ok(C.dragWho && was, 'nobody to drag: ' + C.ord1);
-        same(C.overGl, 'DROP \u00b7 ' + was + ' OUT', 'the slot\'s label'); same(C.ghost, true, 'the ghost'); same(C.src, true, 'the card dimmed');
+        same(C.overGl, 'DROP \u00b7 ' + was + ' OUT', 'the slot\'s label'); same(C.ghost, true, 'the ghost'); same(C.tag, C.overGl, 'the words on the ghost\'s tag'); same(C.src, true, 'the card dimmed');
         same(slotOf(C.ord2, 0), C.dragWho, 'slot 1 after the drop (' + C.ord2 + ')'); ok(outOf(C.ord2, was), was + ' still in the squad: ' + C.ord2);
         same(C.ghost2, false, 'the ghost left behind'); same(C.focus2, C.dragWho, 'in view'); same(C.hint2, HINT, 'the hint after');
     });

@@ -17671,6 +17671,8 @@ function _ccDragMove(ev) {
             }
             catch (e) { }
         }
+        D.tag = _ccEl("span", "gl-tag");
+        g.appendChild(D.tag);
         D.ghost = g;
         (D.card.parentNode || document.body).appendChild(g);
     }
@@ -17682,6 +17684,8 @@ function _ccDragMove(ev) {
     if (i !== D.slot) {
         D.slot = i;
         _ccGlassMarks(document.getElementById("ccRoot"));
+        if (D.tag)
+            D.tag.textContent = slot ? slot.getAttribute("data-gl") || "" : "";
     }
 }
 function _ccDragUp(ev) {

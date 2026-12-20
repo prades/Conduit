@@ -306,12 +306,13 @@ function _ccDragMove(ev) {
         const r = D.card.getBoundingClientRect(), g = D.card.cloneNode(true); g.classList.add("gl-ghost"); g.classList.remove("sel"); g._unit = null; D.card.classList.add("gl-src");   // (the copy first: the card itself dims)
         g.style.width = r.width + "px"; g.style.height = r.height + "px"; D.ox = D.x0 - r.left; D.oy = D.y0 - r.top;
         const src = D.card.querySelector("canvas"), dst = g.querySelector("canvas"); if (src && dst) { try { dst.getContext("2d").drawImage(src, 0, 0); } catch (e) { /* its picture comes back with the next redraw */ } }
+        D.tag = _ccEl("span", "gl-tag"); g.appendChild(D.tag);   // (what a drop here does, on the card under the finger: the slot's own label is under it)
         D.ghost = g; (D.card.parentNode || document.body).appendChild(g);   // (in the strip, for its look: fixed, so the strip's scroll does not clip it)
     }
     if (ev.cancelable) ev.preventDefault();
     D.ghost.style.left = (ev.clientX - D.ox) + "px"; D.ghost.style.top = (ev.clientY - D.oy - 14) + "px";
     const at = document.elementFromPoint ? document.elementFromPoint(ev.clientX, ev.clientY) : null, slot = at && at.closest ? at.closest("#ccSquadBox .sb-slot") : null, i = slot ? +slot.getAttribute("data-slot") : -1;
-    if (i !== D.slot) { D.slot = i; _ccGlassMarks(document.getElementById("ccRoot")); }
+    if (i !== D.slot) { D.slot = i; _ccGlassMarks(document.getElementById("ccRoot")); if (D.tag) D.tag.textContent = slot ? slot.getAttribute("data-gl") || "" : ""; }
 }
 function _ccDragUp(ev) {
     const D = _ccDrag; if (!D || (D.id !== undefined && ev.pointerId !== D.id)) return;
