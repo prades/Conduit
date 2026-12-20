@@ -224,7 +224,8 @@ function _cfBot(E) {
 }
 function _cfBotPlace() {   // over the corner's buttons; raised over the hand's top where a card at rest reaches under it (a wide screen's fan: its last card turned)
     const B = _cf && _cf.bot; if (!B || !B.style || typeof innerWidth !== "number") return; const W = innerWidth, H = innerHeight, bw = 176, bh = 66, right = W - 12, left = right - bw;
-    let bottom = H - 160; for (const b of _cf.boxes || []) if (b[2] > left - 4 && b[0] < right && b[1] < bottom + 4) bottom = Math.min(bottom, b[1] - 6);
+    let bottom = H - 160; if (typeof document !== "undefined" && document.querySelectorAll) for (const e of document.querySelectorAll("#cbScreen .cb-logtab, #cbEnd, #cbRun")) { const r = e.getBoundingClientRect ? e.getBoundingClientRect() : null; if (r && r.width > 0 && r.right > left - 4 && r.left < right) bottom = Math.min(bottom, r.top - 6); }   /* (over the corner's buttons wherever their look puts them: the glass look raised the BATTLE LOG tab, 2026-12-20) */
+    for (const b of _cf.boxes || []) if (b[2] > left - 4 && b[0] < right && b[1] < bottom + 4) bottom = Math.min(bottom, b[1] - 6);
     const v = Math.round(Math.max(bh + 40, bottom)); if (B._at !== v) { B._at = v; B.style.bottom = (H - v) + "px"; }
 }
 function _cfBotSay(text) {   // the drone's bubble, a moment (game.html .cbb-say.show)

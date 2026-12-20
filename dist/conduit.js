@@ -39243,6 +39243,12 @@ function _cfBotPlace() {
         return;
     const W = innerWidth, H = innerHeight, bw = 176, bh = 66, right = W - 12, left = right - bw;
     let bottom = H - 160;
+    if (typeof document !== "undefined" && document.querySelectorAll)
+        for (const e of document.querySelectorAll("#cbScreen .cb-logtab, #cbEnd, #cbRun")) {
+            const r = e.getBoundingClientRect ? e.getBoundingClientRect() : null;
+            if (r && r.width > 0 && r.right > left - 4 && r.left < right)
+                bottom = Math.min(bottom, r.top - 6);
+        }
     for (const b of _cf.boxes || [])
         if (b[2] > left - 4 && b[0] < right && b[1] < bottom + 4)
             bottom = Math.min(bottom, b[1] - 6);
