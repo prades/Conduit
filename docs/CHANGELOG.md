@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-20
 
-### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over `2026-11-17lu`) · SHUFFLE ON AN EMPTY DECK; THE ROBOTS' DECKS REBUILT; PASSING BY FOR EVERY SINGLE-TARGET ATTACK; SPARK, SHELL, SHIFT
+### Build `2026-11-17lv` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17lu`) · SHUFFLE ON AN EMPTY DECK; THE ROBOTS' DECKS REBUILT; PASSING BY FOR EVERY SINGLE-TARGET ATTACK; SPARK, SHELL, SHIFT
 - **The ask** (the owner, 2026-12-20, by question boxes; `TACTIC-VETTING.md`, "More open questions answered"): SHUFFLE "Only when the deck is empty"; the robots' decks "Rebuild like starters"; INTELLIGENCE "Fixed per form"; passing by "Yes, all single-target"; the starters "SPARK / SHELL / SHIFT" with the pick box's script "Use as drafted"; their energy "6 neutral + 6 own". Canonical: `INSTINCT-BATTLES.md` §9.41.
 - **SHUFFLE** (`js/cardbattle.js` `_cbShuffleCheck`): in the hand only once the deck is empty (both kinds) and something is used, whatever else the hand holds; the robots the same (`js/circuitcards.js` `_ccDraw`).
 - **The robots' decks** (`js/circuitcards.js` `CIRCUIT_DECKS`, all seven a `stages` list): 10 + 10, 10 + 11, 11 + 12, 12 + 13 (energy + tactic) at stages 1 to 4, their own cards repeated, mostly their element's energy with 2 to 3 NEUTRAL (none for the Electric Carrier and Brak, who save energy on their forms). The agent's draft, the table in `FACILITY-CIRCUIT.md` §2.13, to vet after the owner plays. The tutorial's two battles still play through.
