@@ -168,7 +168,7 @@ The owner: "let's go over the starter deck. Interview me about each of the cards
 - **ELEMENTAL SURGE refused** (`js/cardbattle.js` `_cbDeckCards`): on a form with no status of its own it is not playable: `ELEMENTAL SURGE · ITS ATTACKS PUT ON NO STATUS` (its tab `NO STATUS OF ITS OWN`), dimmed in the fan and the pop-up as another refused card; a robot never places it there (`_ccModOk`).
 - **Not built:** EVOLVE's new name and work (an interview later; off till then); the RP grant (waits on RP). UPLINK kept as it is.
 
-### More open questions answered (the owner, 2026-12-20, by question boxes; **Designed, to build**)
+### More open questions answered (the owner, 2026-12-20, by question boxes; **Implemented**, not stamped: `INSTINCT-BATTLES.md` §9.41)
 
 - **SHUFFLE:** "Only when the deck is empty" (it was: whenever you hold no other tactic card and something is used).
 - **The robots' decks:** "Rebuild like starters": about half energy and half tactic cards, growing by stage (the agent drafts them; the owner plays before vetting).
@@ -181,3 +181,12 @@ The owner: "let's go over the starter deck. Interview me about each of the cards
 - **The starters' energy:** "6 neutral + 6 own" (was 9 and 3).
 - **OVERCHARGE's rest with QUICK STEP:** "Still nothing" (as built).
 - **The hand's order when it pays:** "Other elements first" (as built).
+
+#### As built (2026-12-20; branch `claude/start-game-project-HSh7Z` over `2026-11-17lu`, not stamped)
+- **SHUFFLE** comes only once the deck is empty (both kinds) and something is used, whatever else the hand holds; the robots shuffle by the same rule as their round begins (`js/cardbattle.js` `_cbShuffleCheck`, `js/circuitcards.js` `_ccDraw`).
+- **The robots' decks** rebuilt like the starters: 10 + 10, 10 + 11, 11 + 12, 12 + 13 (energy + tactic) at stages 1 to 4 for all seven, their own cards repeated, the energy mostly their element with a NEUTRAL share (none for the Electric Carrier and Brak); the agent's draft, the table in `FACILITY-CIRCUIT.md` §2.13, to vet after the owner plays. The tutorial's two battles still play through.
+- **INTELLIGENCE** fixed per form: nothing in the code grows it (checked).
+- **Passing by** for every single-target attack: TOXIC THREAD, TAPROOT and CONSUME (the only single-target Secondaries and Ultimates; every other Secondary is a spread attack) at one that left its reach are cast from where the attacker stands, ACCURACY then INTELLIGENCE, struck where the target now stands, both sides; no move kept the old walk.
+- **SPARK / SHELL / SHIFT:** the pick box's rows NAME · STYLE · DIFFICULTY, the owner's line, the four cards; the quest box, the deck's name, the Bible and the docs renamed; a save's `rush`, `guard`, `control` read as the new, a deck of the old name renamed.
+- **The starters' energy:** 6 NEUTRAL + 6 own, for a new pick.
+- **Still open:** the Crystal's two lines at the pick; every robot deck card by card; a robot's in-reach cast is not rolled (yours is: `OPEN-QUESTIONS.md`).
