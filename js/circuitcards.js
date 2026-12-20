@@ -23,43 +23,60 @@
 // NOT HERE ("just no class users now"): a robot has no class of its own, so none of the Challengers' own options (§2.11). The decks are the agent's (built from §2.9's drafts with today's cards), provisional.
 
 const CIRCUIT_DECKS = {
-    // the Fire Carrier (VANGUARD; one QUILLSTONE, a Brawler): every card a hit or a hit after a walk; the two class cards free on its Brawler
-    // (`more`: its stages 2, 3 and 4, each the cards added to the stage before, the owner, 2026-12-18, "Each on its own": the agent's, PROVISIONAL; stage 1 is the deck as it was)
-    carrier_fire: { energy: { fire: 10 }, tactics: { heavy_blow: 2, guard_break: 1, charge: 2, inferno_lash: 2, breakthrough: 1, raw_power: 1, on_a_roll: 1 }, more: [{ charge: 1, flashpoint: 1 }, { inferno_lash: 1, heavy_blow: 1 }, { flashpoint: 1, breakthrough: 1 }] },
+    // EVERY ROBOT'S DECK REBUILT LIKE THE STARTERS (the owner, 2026-12-20: "Rebuild like starters": about half energy and half tactic cards, growing by stage; the agent drafts them, the owner
+    // plays before vetting; docs/FACILITY-CIRCUIT.md §2.13's table). `stages`: stage 1 to 4, each a whole deck: 10 energy + 10 tactic cards, 10 + 11, 11 + 12, 12 + 13 (the tactic share
+    // 50% to 52%; the starters are 12 + 12 + 1). Each robot keeps the cards it had (no new card), its own repeated to fill, at most 3 of a card. Its energy mostly its own element; a
+    // NEUTRAL share ("none": 2, 2, 3, 3) where its cards take any energy and it spends its hand as it plays (its hand pays the other elements first, _ccPay); none for the two that save
+    // their energy on their forms, where a NEUTRAL card would lapse (CHANNELER, electric; Brak's QUAKE, its GROUND saved up for SINKHOLE). Every number THE AGENT'S, PROVISIONAL.
+    // (Until 2026-12-20: 10 energy of its element at every stage under 10 to 16 tactic cards, the arena's 4 to 10; the Fire and Ice Carriers' and Brak's stages 2 to 4 as cards `more` added.)
+    // the Fire Carrier (VANGUARD; one QUILLSTONE, a Brawler): every card a hit or a hit after a walk; the two class cards free on its Brawler. Stage 1's cards are the deck as it was
+    carrier_fire: { stages: [
+        { energy: { fire: 8, none: 2 }, tactics: { heavy_blow: 2, guard_break: 1, charge: 2, inferno_lash: 2, breakthrough: 1, raw_power: 1, on_a_roll: 1 } },
+        { energy: { fire: 8, none: 2 }, tactics: { heavy_blow: 2, guard_break: 1, charge: 2, inferno_lash: 2, breakthrough: 1, raw_power: 1, on_a_roll: 1, flashpoint: 1 } },
+        { energy: { fire: 8, none: 3 }, tactics: { heavy_blow: 2, guard_break: 1, charge: 2, inferno_lash: 3, breakthrough: 1, raw_power: 1, on_a_roll: 1, flashpoint: 1 } },
+        { energy: { fire: 9, none: 3 }, tactics: { heavy_blow: 3, guard_break: 1, charge: 2, inferno_lash: 3, breakthrough: 1, raw_power: 1, on_a_roll: 1, flashpoint: 1 } } ] },
     // the Ice Carrier (HUNTER; FROST MAW a Brawler, RIMESTAR a Mage): slows (PIERCE), then MARK, FINISH and SHATTER on the slowed or weakest; ELEMENTAL SURGE free on its Mage; HOLD THE LINE its TEAM card
-    carrier_ice: { energy: { ice: 10 }, tactics: { mark: 2, pierce: 2, finish: 2, shatter_tc: 1, backlash: 1, elem_surge: 1, hold_the_line: 1 }, more: [{ pierce: 1, backlash: 1 }, { shatter_tc: 1, finish: 1 }, { mark: 1, hold_the_line: 1 }] },
+    carrier_ice: { stages: [
+        { energy: { ice: 8, none: 2 }, tactics: { mark: 2, pierce: 2, finish: 2, shatter_tc: 1, backlash: 1, elem_surge: 1, hold_the_line: 1 } },
+        { energy: { ice: 8, none: 2 }, tactics: { mark: 2, pierce: 3, finish: 2, shatter_tc: 1, backlash: 1, elem_surge: 1, hold_the_line: 1 } },
+        { energy: { ice: 8, none: 3 }, tactics: { mark: 2, pierce: 3, finish: 2, shatter_tc: 2, backlash: 1, elem_surge: 1, hold_the_line: 1 } },
+        { energy: { ice: 9, none: 3 }, tactics: { mark: 2, pierce: 3, finish: 3, shatter_tc: 2, backlash: 1, elem_surge: 1, hold_the_line: 1 } } ] },
     // Brak (QUAKE; DUSTJAW a Brawler, ADOBE a Mage, DUST FEELER a Technician; GROUND's stage 5): PIERCE to slow (first on one not slowed), a few hits, ELEMENTAL SURGE free on ADOBE, HOLD THE LINE its
-    // TEAM card; its GROUND energy saved up on DUSTJAW for its SINKHOLE. The agent's, PROVISIONAL (no GROUND tactic card exists yet)
-    brak: { energy: { ground: 10 }, tactics: { pierce: 3, heavy_blow: 1, guard_break: 1, backlash: 1, finish: 1, elem_surge: 1, hold_the_line: 1 }, more: [{ heavy_blow: 1, backlash: 1 }, { finish: 1, guard_break: 1 }, { elem_surge: 1, hold_the_line: 1 }] },
+    // TEAM card; its GROUND energy saved up on DUSTJAW for its SINKHOLE, so no NEUTRAL card (no GROUND tactic card exists yet)
+    brak: { stages: [
+        { energy: { ground: 10 }, tactics: { pierce: 3, heavy_blow: 2, guard_break: 1, backlash: 1, finish: 1, elem_surge: 1, hold_the_line: 1 } },
+        { energy: { ground: 10 }, tactics: { pierce: 3, heavy_blow: 2, guard_break: 1, backlash: 2, finish: 1, elem_surge: 1, hold_the_line: 1 } },
+        { energy: { ground: 11 }, tactics: { pierce: 3, heavy_blow: 2, guard_break: 1, backlash: 2, finish: 2, elem_surge: 1, hold_the_line: 1 } },
+        { energy: { ground: 12 }, tactics: { pierce: 3, heavy_blow: 2, guard_break: 2, backlash: 2, finish: 2, elem_surge: 1, hold_the_line: 1 } } ] },
     // THE ARENA'S FOUR, A DECK FOR EACH OF ITS FOUR STAGES (the owner, 2026-12-18: "Scalable they get tougher decks as you beat them until they get final deck form 4 stages"; "Build from the
-    // drafts"; docs/FACILITY-CIRCUIT.md §2.12). `stages`: stage 1 to 4, 4, 6, 8 and 10 tactic cards over 10 energy of its element. Stage 4 is §2.9's draft (never approved) as nearly as today's cards
-    // and the robots' side allow: the draft's cards a robot cannot play yet (a block card, a card that moves its own form, a second turn) and the ones the game has not are left out and listed in
-    // §4, stage RI; today's cards of the same archetype stand in. Every deck here THE AGENT'S, PROVISIONAL, for the owner to vet card by card.
+    // drafts"; docs/FACILITY-CIRCUIT.md §2.12). Their cards are §2.9's draft (never approved) as nearly as today's cards and the robots' side allow: the draft's cards a robot cannot play yet
+    // (a block card, a card that moves its own form, a second turn) and the ones the game has not are left out and listed in §4, stage RI; today's cards of the same archetype stand in.
     // CORE · BULWARK (JELLY RAM a Brawler, HORNSHELL a Mage, HAMMER SLUG a Technician): BACKLASH (twice as hard once it has been hit: it strikes back), its Brawler's class cards, HOLD THE LINE
     carrier_core: { stages: [
-        { energy: { core: 10 }, tactics: { heavy_blow: 2, backlash: 2 } },
-        { energy: { core: 10 }, tactics: { heavy_blow: 2, backlash: 2, guard_break: 1, elem_surge: 1 } },
-        { energy: { core: 10 }, tactics: { heavy_blow: 2, backlash: 3, guard_break: 1, elem_surge: 1, hold_the_line: 1 } },
-        { energy: { core: 10 }, tactics: { heavy_blow: 2, backlash: 3, guard_break: 2, elem_surge: 1, hold_the_line: 2 } } ] },
+        { energy: { core: 8, none: 2 }, tactics: { heavy_blow: 3, backlash: 3, guard_break: 2, elem_surge: 2 } },
+        { energy: { core: 8, none: 2 }, tactics: { heavy_blow: 3, backlash: 3, guard_break: 2, elem_surge: 2, hold_the_line: 1 } },
+        { energy: { core: 8, none: 3 }, tactics: { heavy_blow: 3, backlash: 3, guard_break: 3, elem_surge: 2, hold_the_line: 1 } },
+        { energy: { core: 9, none: 3 }, tactics: { heavy_blow: 3, backlash: 3, guard_break: 3, elem_surge: 2, hold_the_line: 2 } } ] },
     // TOXIC · BLIGHT (SEEPER a Brawler, ROTSHARD a Mage, BLIGHT SPIDER a Technician): SEEP on one not poisoned, CONTAGION and NOXIOUS CLOUD to spread it, FESTER and CORRODE to wear them down
     carrier_toxic: { stages: [
-        { energy: { toxic: 10 }, tactics: { seep: 2, fester: 2 } },
-        { energy: { toxic: 10 }, tactics: { seep: 3, fester: 2, corrode: 1 } },
-        { energy: { toxic: 10 }, tactics: { seep: 3, fester: 3, corrode: 1, contagion: 1 } },
-        { energy: { toxic: 10 }, tactics: { seep: 3, fester: 3, corrode: 2, contagion: 1, noxious_cloud: 1 } } ] },
+        { energy: { toxic: 8, none: 2 }, tactics: { seep: 3, fester: 3, corrode: 3, contagion: 1 } },
+        { energy: { toxic: 8, none: 2 }, tactics: { seep: 3, fester: 3, corrode: 3, contagion: 2 } },
+        { energy: { toxic: 8, none: 3 }, tactics: { seep: 3, fester: 3, corrode: 3, contagion: 2, noxious_cloud: 1 } },
+        { energy: { toxic: 9, none: 3 }, tactics: { seep: 3, fester: 3, corrode: 3, contagion: 2, noxious_cloud: 2 } } ] },
     // ELECTRIC · CHANNELER (ELECTRO SKINK a Brawler, THUNDERHEAD a Mage, MANTA RAY a Technician): nothing for two rounds, then every card at once: AMPED, ATTUNE, its Mage's ELEMENTAL SURGE and
-    // OVERCHARGE, its Brawler's HEAVY BLOW. (Not JOLT, the tactic card that was STATIC FIELD: a GLITCH takes on no follower, js/combat.js applyGlitch, "Creatures only": §4, stage RI)
+    // OVERCHARGE, its Brawler's HEAVY BLOW; its energy gathered on its forms, so no NEUTRAL card. (Not JOLT, the tactic card that was STATIC FIELD: a GLITCH takes on no follower, js/combat.js
+    // applyGlitch, "Creatures only": §4, stage RI)
     carrier_electric: { stages: [
-        { energy: { electric: 10 }, tactics: { amped: 2, attune: 2 } },
-        { energy: { electric: 10 }, tactics: { amped: 2, attune: 2, elem_surge: 2 } },
-        { energy: { electric: 10 }, tactics: { amped: 2, attune: 2, elem_surge: 2, overcharge: 2 } },
-        { energy: { electric: 10 }, tactics: { amped: 3, attune: 2, elem_surge: 2, overcharge: 2, heavy_blow: 1 } } ] },
+        { energy: { electric: 10 }, tactics: { amped: 3, attune: 3, elem_surge: 3, heavy_blow: 1 } },
+        { energy: { electric: 10 }, tactics: { amped: 3, attune: 3, elem_surge: 3, overcharge: 1, heavy_blow: 1 } },
+        { energy: { electric: 11 }, tactics: { amped: 3, attune: 3, elem_surge: 3, overcharge: 2, heavy_blow: 1 } },
+        { energy: { electric: 12 }, tactics: { amped: 3, attune: 3, elem_surge: 3, overcharge: 2, heavy_blow: 2 } } ] },
     // FLUX · TRICKSTER (RIFT MIMIC a Brawler, VOIDSTAR a Mage, GOO PROXY a Technician): VOID PULL drags one of yours out, HEAVY BLOW and BREAKTHROUGH knock it further, CHARGE after its own walk
     carrier_flux: { stages: [
-        { energy: { flux: 10 }, tactics: { heavy_blow: 2, charge: 2 } },
-        { energy: { flux: 10 }, tactics: { heavy_blow: 2, charge: 2, void_pull: 1, elem_surge: 1 } },
-        { energy: { flux: 10 }, tactics: { heavy_blow: 2, charge: 2, void_pull: 2, elem_surge: 1, breakthrough: 1 } },
-        { energy: { flux: 10 }, tactics: { heavy_blow: 2, charge: 3, void_pull: 3, elem_surge: 1, breakthrough: 1 } } ] },
+        { energy: { flux: 8, none: 2 }, tactics: { heavy_blow: 3, charge: 3, void_pull: 2, elem_surge: 2 } },
+        { energy: { flux: 8, none: 2 }, tactics: { heavy_blow: 3, charge: 3, void_pull: 2, elem_surge: 2, breakthrough: 1 } },
+        { energy: { flux: 8, none: 3 }, tactics: { heavy_blow: 3, charge: 3, void_pull: 3, elem_surge: 2, breakthrough: 1 } },
+        { energy: { flux: 9, none: 3 }, tactics: { heavy_blow: 3, charge: 3, void_pull: 3, elem_surge: 2, breakthrough: 2 } } ] },
 };
 // how each style chooses (docs/FACILITY-CIRCUIT.md §2.8, approved; the rules here the agent's, provisional). blocks: whether its forms block (by their class's chance, js/cardbattle.js _cbFoeBlockP);
 // prey: whom every form goes for ("front": the plan's own, the one in front of it; "hunt": a slowed one of yours, else the one with least health); pick: Instinct's levels in order, then the last again
@@ -97,7 +114,7 @@ const CIRCUIT_CARDS = { teamHurt: 1 };   // (HOLD THE LINE played whenever it is
 function _ccRob() { return typeof _cb !== "undefined" && _cb && _cb.rob ? _cb.rob : null; }
 function circuitCardsOn() { return !!_ccRob() && typeof cardBattleDeckOn === "function" && cardBattleDeckOn(); }
 function circuitCardsState() { const R = _ccRob(); if (!R) return null; return { id: R.id, style: R.style, energy: { pool: R.en.pool.length, hand: R.en.hand.slice(), used: R.en.used.length, on: [...R.en.on].map(([a, L]) => [a, L.slice()]) }, tactic: { pool: R.tc.pool.length, hand: R.tc.hand.slice(), dull: R.tc.dull.slice(), used: R.tc.used.length }, inst: { ticks: R.inst.ticks, level: R.inst.level, picks: R.inst.picks.slice() }, played: R.played.slice() }; }
-function circuitDeckOf(id, stage) {   // its deck at the stage it is on (THE ARENA's: `stages`; another robot's: its deck and, a stage at a time, `more`)
+function circuitDeckOf(id, stage) {   // its deck at the stage it is on (`stages`, every robot's since 2026-12-20; a deck with `more`, the older shape, still read: its deck and, a stage at a time, `more`)
     let D = CIRCUIT_DECKS[id]; if (!D) return null; const S = stage || (typeof circuitStageOf === "function" ? circuitStageOf(id) : 1);
     if (D.stages) D = D.stages[Math.max(1, Math.min(D.stages.length, S)) - 1];
     else if (D.more && S > 1) { const t = Object.assign({}, D.tactics); for (let k = 0; k < S - 1 && k < D.more.length; k++) for (const c in D.more[k]) t[c] = (t[c] || 0) + D.more[k][c]; D = { energy: D.energy, tactics: t }; }
@@ -236,7 +253,7 @@ function _ccInstCard(a, id) { const R = _ccRob(), C = CARD_CHANCE[id]; if (!R ||
 function _ccDraw() {
     const R = _ccRob(); R.round = _cb.round; R.inst.el = {}; R.shield = false; for (const a of _cb.foes) if (a) a._cbTeamShield = false;   // (HOLD THE LINE's shield lasts till its next round, as yours)
     if (R.opened) { const n = _cbDullFlush(R); if (n) _cbLogAdd(R.name + " · " + n + (n === 1 ? " CARD" : " CARDS") + " DISCARDED AND REPLACED", "foe"); }   // (THE DISCARD: what it dulled last round, replaced first)
-    if (!R.tc.pool.length && !R.tc.hand.length && (R.tc.used.length || R.en.used.length)) { _cbPileShuffle(R, R.en.pool.concat(R.en.used), R.tc.pool.concat(R.tc.used)); R.en.used = []; R.tc.used = []; _cbLogAdd(R.name + " · SHUFFLE", "foe"); }   // (SHUFFLE, as yours: only with no tactic card in its hand)
+    if (!R.tc.pool.length && !R.en.pool.length && (R.tc.used.length || R.en.used.length)) { _cbPileShuffle(R, R.en.pool.concat(R.en.used), R.tc.pool.concat(R.tc.used)); R.en.used = []; R.tc.used = []; _cbLogAdd(R.name + " · SHUFFLE", "foe"); }   // (SHUFFLE, as yours: only once its deck is empty, both kinds, the owner, 2026-12-20, "Only when the deck is empty"; it was: with no tactic card in its hand)
     if (!R.opened) { R.opened = true; _cbPileOpen(R); return; }   // (its opening hand: six, 2 energy and 2 other cards sure)
     _cbPileDraw(R, Math.max(1, R.inst.level));   // (its round's draw: its Instinct level, off the top)
 }
