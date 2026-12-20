@@ -164,7 +164,7 @@ The agent's readings, for the owner to play and confirm or change:
 5. ~~**The floating words in a close shot:**~~ **Answered 2026-12-20: "Hide Instinct words"** (none go up in a shot, those up taken down; the numbers kept). Was: +½ INSTINCT and the hit numbers grow with the zoom and crowd the picture (`../design/battle-pace/big-hit-close.png`). Keep them, shrink them during a shot, or hide the Instinct words then?
 
 ## Whole Instinct ticks (2026-12-20; `INSTINCT-BATTLES.md` §9.45)
-1. **JELLY's trait** (designed, never built): "being pushed or pulled earns it half a tick". With whole ticks only (the owner, 2026-12-20), a whole tick, or something else?
+1. ~~**JELLY's trait**~~ **Answered 2026-12-20: "No creature should get instinct from being pushed around"**: JELLY's push tick and MOLLUSK's push-and-pull hook removed (never built). Was: "being pushed or pulled earns it half a tick", a whole tick or something else?
 2. **The pace of Instinct:** a status now earns a whole tick, twice what it did; in a battle of statuses the levels come faster. Not measured; watch it in play.
 
 ## The evolve room (2026-12-20, branch `claude/friendly-thompson-w581x0`; A in a dark room picked, built over `2026-11-17lz`, not stamped; `UI-STYLE.md` "The evolve room" and "The evolve room as built")
