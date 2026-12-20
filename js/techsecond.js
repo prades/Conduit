@@ -83,12 +83,13 @@ function _tsTaken(skip) { const s = new Set(); for (const [a, q] of _cb.slots) i
 function techSecondShape(def, S, c) {
     const { f, A, foes, E, T, q, bad } = c, id = def.id, R = TECH_SECOND.reach[id], far = P => Math.hypot(P[0] - A[0], P[1] - A[1]) > R + 0.05;
     const P = E ? q : T; if (!P) return bad(E ? "NO HEX" : "NO TARGET");
-    if (far(P)) return bad("OUT OF ITS REACH");
-    if (!_csSees(A[0], A[1], P[0], P[1])) return bad("IT CANNOT SEE THERE");
+    const pass = !!E && typeof cardBattlePassCast === "function" && cardBattlePassCast(f, E);   // (PASSING BY, 2026-12-20: struck where it now stands, from afar; its reach and sight were judged on its way, js/cardbattle.js _cbPassing)
+    if (!pass && far(P)) return bad("OUT OF ITS REACH");
+    if (!pass && !_csSees(A[0], A[1], P[0], P[1])) return bad("IT CANNOT SEE THERE");
     switch (def.kind) {
-    case "thread": {   // (the blob along the line to its target: the first enemy on it struck; the hexes before it, its trail)
+    case "thread": {   // (the blob along the line to its target: the first enemy on it struck; the hexes before it, its trail; PASSING BY: its target, the trail the line's hexes before it)
         const ang = Math.atan2(q[1] - A[1], q[0] - A[0]), tiles = _csRay(A[0], A[1], ang, Math.hypot(q[0] - A[0], q[1] - A[1]), (x, y) => _csFloor(x, y) && _csWalks(A[0], A[1], x, y));
-        let hit = null, trail = []; for (const t of tiles) { const on = _csOn(foes, [t]); if (on.length) { hit = on[0]; break; } trail.push(t); }
+        let hit = null, trail = []; if (!pass) for (const t of tiles) { const on = _csOn(foes, [t]); if (on.length) { hit = on[0]; break; } trail.push(t); } else trail = tiles.slice(0, R);
         if (!hit) { hit = E; trail = trail.filter(t => _tsKey(t) !== _tsKey(q)); }
         const h = _csSq(hit); S.hit = [h]; S.eff = trail; S.main = hit; S.mask = [hit]; S.aim = [hit]; break; }
     case "spot": {

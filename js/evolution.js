@@ -351,8 +351,8 @@ const EVOLUTIONS = {
 // mean that it can't be hit. It's now determined on the accuracy or the intelligence of the creature. And these intelligence values or accuracy values will balance out the hard-hitting creatures
 // from the weak creatures who might have higher accuracy."; asked: the name "INTELLIGENCE"; rolled "Moved or passing by"; "Attacker only"; the numbers: "We should interview based on vibes of the
 // creatures and you can set all values to match the vibe"). A form's own chance, in a card battle, to hit ONE target that moved this round or passes it by (js/cardbattle.js cardBattleIntel,
-// A MOVED TARGET). The owner gave each form its vibe (docs/COMBAT.md §12); THE TIERS' VALUES ARE THE AGENT'S, PROVISIONAL, as is the egg's (a follower with no form) and that it does not grow with
-// level (docs/OPEN-QUESTIONS.md). A retune is this one table: a tier's value, or a form's tier. A form not named here (the legacy ones, nobody has them new) is `other`.
+// A MOVED TARGET). The owner gave each form its vibe (docs/COMBAT.md §12); THE TIERS' VALUES ARE THE AGENT'S, PROVISIONAL, as is the egg's (a follower with no form). FIXED PER FORM: it never grows
+// with level (the owner, 2026-12-20: "Fixed per form"; docs/TACTIC-VETTING.md, "More open questions answered"); intelligenceOf reads the form alone. A retune is this one table: a tier's value, or a form's tier. A form not named here (the legacy ones, nobody has them new) is `other`.
 const INTELLIGENCE = {
     tiers: { lowest: 0.55, low: 0.65, average: 0.75, high: 0.85, highest: 0.95 },
     egg: "average", other: "average",

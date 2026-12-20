@@ -2310,6 +2310,29 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.viaMiss, 'act,true,false,true,true,false,true,3,false,true,false,true', 'and a roll of 0.9 misses');
         same(r.idle, true, 'no way kept out of a play-out'); same(r.pushed, 'true,true,true', 'a push in a play-out: each hex of it kept, the last where it stands');
     });
+    check('PASSING BY FOR EVERY SINGLE-TARGET ATTACK (the owner, 2026-12-20: "Yes, all single-target"): a single-target Secondary (the Blight Spider\'s TOXIC THREAD, reach 4) and Ultimate (the Sundew\'s CONSUME, reach 2) at one that was in reach as the play-out began and has left it: cast from where the follower stands, no walk; ACCURACY then INTELLIGENCE rolled: under them its own code strikes the target where it now stands (STRIKES AS IT PASSES in the log), over them a miss and nothing lands (a robot\'s form the same: below, after R4); the Secondaries that are spread attacks are never single-target', () => {
+        const r = J(`(function(){ const o = {};
+            const one = (form, role, kind, id, near, far, roll, hit) => { const { f, a } = __sp(2); TECH_SECOND.on = true; if (typeof techSecondClear === 'function') techSecondClear(); f.evolved = form; f.role = role; f.element = EVOLUTIONS[form].element; if (typeof energyFill === 'function') energyFill(f); f.ultimateCharge = 100; a.health = a.maxHealth = 1e6; a.baseMoveSpeed = a.moveSpeed = 0.05; for (const k of _CB_HARM) a[k] = 0;
+                const s0 = __hexWhere(c => _cbHexDist(f, __at(c)) === near), s1 = __hexWhere(c => _cbHexDist(f, __at(c)) === far); if (!s0 || !s1) return 'no room'; __put(a, s0);
+                __spRound([{ kind, id }]); const ord = cardBattlePlay(f, kind, id, a, true); const at0 = cardHexKey(_cbSq(f)[0], _cbSq(f)[1]), n0 = cardBattleLog().length; let walk = '?';
+                const undo = __onFoe(a, () => { __put(a, s1); }); CARD_BATTLE.deal.rnd = () => roll;
+                try { cardBattleEndTurn(); const T = cardBattleTurnInfo(); walk = String(T.actor === f && T.walk > 0); __spOut(); } finally { undo(); CARD_BATTLE.deal.rnd = null; }
+                const L = cardBattleLog().slice(n0); return [ord, walk, cardHexKey(_cbSq(f)[0], _cbSq(f)[1]) === at0, hit(f, a), L.some(x => /STRIKES AS IT PASSES/.test(x)), L.some(x => /MISSES/.test(x)), L.some(x => /MOVES/.test(x)), _cb.pass === null].join(); };
+            const poisoned = (f, a) => _CB_HARM.some(k => a[k] > 0), eaten = (f, a) => a._swallowedBy === f;
+            o.thread = one('blightspider', 'camper', 'move', 'toxic_thread', 3, 5, 0.05, poisoned); cardBattleReset();
+            o.threadMiss = one('blightspider', 'camper', 'move', 'toxic_thread', 3, 5, 0.999, poisoned); cardBattleReset();
+            o.consume = one('sundew', 'brawler', 'ult', null, 2, 4, 0.05, eaten); cardBattleReset();
+            o.consumeMiss = one('sundew', 'brawler', 'ult', null, 2, 4, 0.999, eaten); cardBattleReset();
+            o.never = one('blightspider', 'camper', 'move', 'toxic_thread', 5, 5, 0.05, poisoned); cardBattleReset();
+            o.spread = ['venom_bite', 'chomp', 'bash', 'rift_impale'].map(id => cardBattleSingle({ evolved: 'blightspider', role: 'camper', isFollower: true }, 'move', id)).join();
+            return o; })()`);
+        same(r.thread, 'true,false,true,true,true,false,false,true', 'TOXIC THREAD at one that left its reach (3 hexes off, then 5): cast from where it stands, no walk; poisoned where it stands; logged');
+        same(r.threadMiss, 'true,false,true,false,false,true,false,true', 'a roll of 0.999: a miss, nothing on it, no walk');
+        same(r.consume, 'true,false,true,true,true,false,false,true', 'CONSUME at one that left its reach (2 hexes off, then 4): swallowed from where it stands');
+        same(r.consumeMiss, 'true,false,true,false,false,true,false,true', 'a roll of 0.999: a miss');
+        same(r.never, 'true,true,false,false,false,false,true,true', 'never in its reach this round (5 hexes off): the walk toward it, as before');
+        same(r.spread, 'false,false,false,false', 'the spread Secondaries are never single-target: no passing by for them');
+    });
     check('A MOVED TARGET, THE ATTACKER\'S INTELLIGENCE (seeded; the owner, 2026-12-19, superseding the flat 75%): one that stepped to another hex still beside it is missed on a roll of its attacker\'s INTELLIGENCE or more (nothing lands, MISS said and logged with the chance) and struck under it; an egg rolls 75%; at one roll of 0.6 a QUILLSTONE (55%) misses and a TIDESTRIDER (95%) hits; one that did not move is struck whatever the roll', () => {
         const r = J(`(function(){ const o = {}; const { f, a } = __sp(2); a.health = a.maxHealth = 1e6; a.baseMoveSpeed = a.moveSpeed = 0.05;
             const step = () => { const k0 = cardHexKey(_cbSq(a)[0], _cbSq(a)[1]); const c = __hexWhere(c => _cbHexDist(f, __at(c)) === 1 && cardHexKey(c[0], c[1]) !== k0 && facilitySeesFrom(_cbSq(f)[0], _cbSq(f)[1], c[0], c[1])); if (c) __put(a, c); return !!c; };
@@ -2325,16 +2348,16 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.lowP, 0.55, 'QUILLSTONE: lowest'); same(r.low, 'true,false,true', 'a QUILLSTONE at a roll of 0.6: a miss, MISSES (IT MOVED · 55%)'); same(r.highP, 0.95, 'TIDESTRIDER: highest'); same(r.high, 'true,true,false', 'a TIDESTRIDER at the same roll: struck'); same(r.highMiss, 'true,false,true', 'and a miss at 0.95');
         same(r.flat, '0.75,0.75,0.75,,0.75', 'a body that is no follower has no INTELLIGENCE: the flat chance, kept');
     });
-    check('EVERY FORM HAS ITS INTELLIGENCE, from one table (js/evolution.js INTELLIGENCE): a tier of the five for each of the 28 forms, its value in 0..1 the tier\'s; the tiers rise; the egg\'s is average; the owner\'s vibes as set; the INFO card (VITALS) and the roster\'s card in view show it as a percent', () => {
+    check('EVERY FORM HAS ITS INTELLIGENCE, from one table (js/evolution.js INTELLIGENCE): a tier of the five for each of the 28 forms, its value in 0..1 the tier\'s, fixed per form (never grows with level, 2026-12-20); the tiers rise; the egg\'s is average; the owner\'s vibes as set; the INFO card (VITALS) and the roster\'s card in view show it as a percent', () => {
         const r = J(`(function(){ const o = {}, T = INTELLIGENCE.tiers; const ids = Object.keys(EVOLUTIONS).filter(k => !EVOLUTIONS[k].legacy); o.n = ids.length; o.named = ids.filter(k => !INTELLIGENCE.forms[k]).join();
             o.bad = Object.keys(EVOLUTIONS).filter(k => { const d = EVOLUTIONS[k]; return !(d.intelligence > 0 && d.intelligence <= 1) || T[d.intelTier] !== d.intelligence; }).join(); o.stray = Object.keys(INTELLIGENCE.forms).filter(k => !EVOLUTIONS[k] || T[INTELLIGENCE.forms[k]] === undefined).join();
             o.tiers = [T.lowest, T.low, T.average, T.high, T.highest].join(); o.egg = INTELLIGENCE.egg + ':' + INTELLIGENCE.other;
             o.some = ['quillstone', 'thunderhead', 'maw', 'tidestrider', 'dustjaw', 'dustfeeler', 'shrub', 'coralcrab', 'hovershell'].map(k => EVOLUTIONS[k].intelTier).join();
             const f = followers[0], e0 = f.evolved; const row = () => { const V = followerInfo(f).stats.find(x => x.h === 'VITALS'), r = V && V.rows.find(x => x[0] === 'INTELLIGENCE'), c = _ccFocusStats(f).find(x => x[0] === 'INTELLIGENCE'); return (r ? r[1] : 'none') + ' / ' + (c ? c[1] + ':' + c[2] : 'none'); };
-            f.evolved = 'tidestrider'; o.info = row(); f.evolved = null; o.infoEgg = row(); f.evolved = e0; o.foe = followerInfo({ health: 5, maxHealth: 5 }).stats.some(x => (x.rows || []).some(q => q[0] === 'INTELLIGENCE')); return o; })()`);
+            f.evolved = 'tidestrider'; o.info = row(); { const l0 = f.level; o.fixed = [1, 10, 30].map(l => { f.level = l; return intelligenceOf(f); }).join(); f.level = l0; } f.evolved = null; o.infoEgg = row(); f.evolved = e0; o.foe = followerInfo({ health: 5, maxHealth: 5 }).stats.some(x => (x.rows || []).some(q => q[0] === 'INTELLIGENCE')); return o; })()`);
         same(r.n, 28, 'the forms'); same(r.named, '', 'each named in the table'); same(r.bad, '', 'each form\'s value is its tier\'s, in 0..1'); same(r.stray, '', 'no stray name or tier'); same(r.tiers, '0.55,0.65,0.75,0.85,0.95', 'the tiers (the agent\'s, provisional)'); same(r.egg, 'average:average', 'an egg, and a form with no word');
         same(r.info, '95% \u00b7 its chance to hit a target that moved / 0.95:95%', 'the INFO card\'s VITALS and the roster\'s card in view say it'); same(r.infoEgg, '75% \u00b7 its chance to hit a target that moved / 0.75:75%', 'an unevolved follower\'s'); same(r.foe, false, 'a body that is no follower has none shown');
-        same(r.some, 'lowest,low,low,highest,lowest,high,high,low,high', 'QUILLSTONE, THUNDERHEAD, FROST MAW, TIDESTRIDER, DUSTJAW, DUST FEELER, THORNWHIP, STONEPETAL, MANTA RAY');
+        same(r.fixed, '0.95,0.95,0.95', 'FIXED PER FORM: the same at level 1, 10 and 30 (the owner, 2026-12-20: "Fixed per form")'); same(r.some, 'lowest,low,low,highest,lowest,high,high,low,high', 'QUILLSTONE, THUNDERHEAD, FROST MAW, TIDESTRIDER, DUSTJAW, DUST FEELER, THORNWHIP, STONEPETAL, MANTA RAY');
     });
     check('FROST MAW, SLOW, CHEAP, HITS HARD (the owner, 2026-12-19: "slow, but he hits hard and he\'s cheap"; "Ultimate 6, Secondary 1", "Raise it about 25%", "Walks 1 hex fewer"; "STATIC ORB Low, MIMIC High"): its Secondary costs 1 and its Ultimate 6; its basic hit is the ice Brawler\'s ×1.25 and no other form\'s is changed; its MOVE reaches a hex fewer than its pace gives, never under 1, OVERCLOCK on top, a robot\'s FROST MAW the same, and the MOVE card and the lit hexes say so', () => {
         const r = J(`(function(){ const o = {}; const { f, a } = __sp(2); o.costs = ENERGY_COSTS.maw.join(); o.orb = [EVOLUTIONS.staticorb.intelTier, EVOLUTIONS.staticorb.intelligence, EVOLUTIONS.mimic.intelTier].join();
@@ -2569,7 +2592,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.wrong = cardBattlePlay(f, 'chance', 'overcharge', a); o.why = _cb.say ? _cb.say.text : '';
             o.oc = cardBattlePlay(g, 'chance', 'overcharge', a); o.gLeft = cardBattleEnergyOf(g).length; o.gOrder = _cb.orders.filter(x => x.f === g).map(x => x.kind).join();
             o.bl = cardBattlePlay(h, 'block', null, null); o.hb2 = cardBattlePlay(f, 'basic', null, a); o.hand1 = cardBattleDeckState().hand.join(); o.orders = _cb.orders.length;
-            cardBattleEndTurn(); __playOut(); o.blocked = !!h._cbBlock; o.spent = !__held(f, 'heavy_blow') + ':' + !__held(f) + ':' + (g._cbMod === null); __toPick(); _cb.en.draw = 0; o.round = _cb.round;   /* (no choice to claim since 2026-12-19) */ o.hand2 = (cardBattleDeckState().hand.indexOf('focus') >= 0) + '/' + (cardBattleDeckState().hand.filter(x => x !== 'focus').length === Math.min(2, _cb.inst.level)) + '/' + __sorted(_cb.tc.used) + '/' + _cb.acted.has(g) + ':' + _cbSpent(g) + ':' + cardBattleCharged(g).map(t => t.tag).join() + '/' + _cb.acted.has(f); o.gNo = cardBattlePlay(g, 'basic', null, a) + ':' + ((cardBattleStateMarks, _cb.say) ? _cb.say.text : '');
+            cardBattleEndTurn(); __playOut(); o.blocked = !!h._cbBlock; o.spent = !__held(f, 'heavy_blow') + ':' + !__held(f) + ':' + (g._cbMod === null); __toPick(); _cb.en.draw = 0; o.round = _cb.round;   /* (no choice to claim since 2026-12-19) */ o.hand2 = (cardBattleDeckState().hand.indexOf('focus') >= 0) + '/' + (cardBattleDeckState().hand.filter(x => x !== 'focus' && x !== 'shuffle').length === Math.min(2, _cb.inst.level)) + '/' + __sorted(_cb.tc.used) + '/' + _cb.acted.has(g) + ':' + _cbSpent(g) + ':' + cardBattleCharged(g).map(t => t.tag).join() + '/' + _cb.acted.has(f); o.gNo = cardBattlePlay(g, 'basic', null, a) + ':' + ((cardBattleStateMarks, _cb.say) ? _cb.say.text : '');
             _cb.turn = { who: 'you', t0: 0 }; _cbYourTurn(); o.pick = cardBattleInstinct().pending === 0; o.draw = cardBattleDeckState().draw === _cb.inst.level; o.hand3 = __sorted(cardBattleDeckState().hand) + '/' + cardBattleDeckState().pool + '/' + cardBattleCharged(g).some(t => /OVERCHARGED|RESTS/.test(t.tag));
             return o; })()`);
         same(r.hb, true, 'HEAVY BLOW placed'); same(r.held, 'focus,overcharge/heavy_blow/2/basic:null:true/true:true', 'out of the hand, used, free on its class (its energy kept); its basic order at the enemy; the twist held on it');
@@ -2595,7 +2618,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
               _cb.tc.pool = []; _cb.en.pool = ['fire']; _cbShuffleCheck(); o.tacticsOut = cardBattleDeckState().hand.join(); _cb.en.pool = []; _cbShuffleCheck(); o.emptyHeld = __sorted(cardBattleDeckState().hand);
               o.rallied = cardBattlePlay(h, 'chance', 'cover', h); o.lastSpent = cardBattleDeckState().hand.join(); cardBattleTcRefund(h, 'cover'); o.takenBack = __sorted(cardBattleDeckState().hand);
               cardBattlePlay(h, 'chance', 'cover', h); o.byNobody = cardBattleShuffle() + ':' + _cb.youActed + ':' + cardBattleDeckState().hand.join() + ':' + cardBattleDeckState().pool; }
-            { const { f, a } = __deck(3); _cb.en.used = ['fire']; _cb.tc.hand = []; _cb.tc.used = ['rally']; _cbShuffleCheck(); o.fromYou = cardBattlePlay(player, 'shuffle', null, null) + ':' + _cb.youActed; }
+            { const { f, a } = __deck(3); _cb.en.pool = []; _cb.tc.pool = []; _cb.en.used = ['fire']; _cb.tc.hand = []; _cb.tc.used = ['rally']; _cbShuffleCheck(); o.fromYou = cardBattlePlay(player, 'shuffle', null, null) + ':' + _cb.youActed; }
             return o; })()`);
         same(r.came, 'shuffle', 'the SHUFFLE card came'); same(r.none, 0, 'an empty deck draws nothing'); same(r.card, 'true:0:FREE', 'ready, free');
         ok(/SHUFFLE/.test(r.tellS || ''), 'its tell: ' + r.tellS); same(r.tellG, '{"text":"THUNDERHEAD HAS ITS ORDER","ok":"no"}', 'FOCUS over the Mage with none in the hand: refused'); same(r.tellG2, '{"text":"FOCUS → THUNDERHEAD","ok":"now"}', 'FOCUS over the Mage'); ok(/NEEDS 1 ENERGY/.test(r.tellF) && /"no"/.test(r.tellF), 'FOCUS over the Brawler with no energy (a Mage\'s class card: 0 + 1 on another class, 2026-12-06): ' + r.tellF);
@@ -3130,7 +3153,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     run(`globalThis.__rob = (id, forms) => { const r = __deck(3); CARD_BATTLE.speedRound = true; const f = followers[0], a = r.a; a.health = 0; a.dead = true; const def = CIRCUIT.robots.find(d => d.id === id); const L = [];
             (forms || def.forms).forEach((fm, i) => { const R = circuitRival(fm, def.level, [f.x, f.y]); R.health = R.maxHealth = 1e6; R.circuitRobot = id; R.canAct = false; _cb.foes.push(R); __put(R, __hexWhere(c => _cbHexDist(followers[i] || f, __at(c)) === 1)); L.push(R); });
             for (const u of followers) { u.health = u.maxHealth = 1e6; } circuitCardsBegin(); return { f, R: L[0], S: L[1], L, rob: _cb.rob }; };
-        globalThis.__robPlan = (hand, energy, on) => { const B = _cb.rob; B.tc.pool = []; B.en.pool = []; _cbFoePlan(); for (const [u, els] of (on || [])) B.en.on.set(u, els.slice()); B.tc.hand = (hand || []).slice(); B.en.hand = (energy || []).slice();   /* (ONE DECK, 2026-12-19: the cards named are its hand, its deck empty, so its round's draw brings nothing more; it was: its two draws raised to bring them all) */
+        globalThis.__robPlan = (hand, energy, on) => { const B = _cb.rob; B.tc.pool = []; B.en.pool = []; _cbFoePlan(); B.tc.used = []; B.en.used = []; B.tc.dull = []; B.en.dull = [];   /* (nothing used or dulled either, once its plan of the old hand is made: with its deck empty its SHUFFLE would bring them back, 2026-12-20) */ for (const [u, els] of (on || [])) B.en.on.set(u, els.slice()); B.tc.hand = (hand || []).slice(); B.en.hand = (energy || []).slice();   /* (ONE DECK, 2026-12-19: the cards named are its hand, its deck empty, so its round's draw brings nothing more; it was: its two draws raised to bring them all) */
             circuitCardsPlan(); return B; };
         globalThis.__robHit = (R, t, mods) => { R._cbModsOn = mods ? mods.map(id => CARD_CHANCE[id]) : null; for (const k of _CB_HARM) t[k] = 0; t.health = t.maxHealth = 1e6; const T0 = _cb.turn; _cb.turn = { who: 'foe', a: R, t0: _cbF(), hit: 0, queue: [] };
             const h0 = t.health; applyDamage(t, 100, R, null, false, false, DMG_HIT_MAIN); const d = h0 - t.health; R._cbModsOn = null; _cb.turn = T0; return d; };`);
@@ -3320,6 +3343,25 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.drift, 'true,3', 'DRIFT SLASH: 3 of yours slashed'); same(r.fault, 'true,true,true,true,true', 'FAULTLINE: under the floor, the battle on, yours hurt, surfaced');
         same(r.vortex, 'true,3', 'SHARD VORTEX: 3 of yours'); ok(r.inst <= 2, 'its Instinct ' + r.inst + ' ticks (it was 15 when every frame\'s pull counted)');
         same(r.swallow, 'true,true,true,true', 'ABSOLUTE ZERO: held, no order for one held, the battle on'); same(r.out, true, 'let go');
+    });
+
+    check('PASSING BY FOR EVERY SINGLE-TARGET ATTACK, THE ROBOTS\' SIDE (2026-12-20; AGENTS.md, by the player\'s rules): a robot\'s form\'s single-target Secondary or Ultimate planned at one of yours that passed through its reach this round and now stands out of it: cast from where it stands, ACCURACY then INTELLIGENCE, struck where yours now stands (STRIKES AS IT PASSES), a miss lands nothing', () => {
+        const r = J(`(function(){ const o = {}; const poisoned = (f, a) => _CB_HARM.some(k => a[k] > 0), eaten = (f, a) => a._swallowedBy === f;
+            /* a robot's form: its cast planned at one of yours that then left its reach */
+            const rob1 = (form, kind, id, near, far, roll, hit) => { const { R, rob } = __rob('carrier_toxic', [form]); TECH_SECOND.on = true; if (typeof techSecondClear === 'function') techSecondClear(); R.canAct = true; R.ultimateCharge = 100; __robEmpty(rob);
+                const y = followers[0]; for (const k of _CB_HARM) y[k] = 0; for (const u of followers.slice(1)) __put(u, __hexWhere(c => _cbHexDist(R, __at(c)) >= 8) || _cbSq(u));
+                const s0 = __hexWhere(c => _cbHexDist(R, __at(c)) === near), s1 = __hexWhere(c => _cbHexDist(R, __at(c)) === far); if (!s0 || !s1) return 'no room';
+                _cb.playing = true; _cb.trail = new Map([[y, [s0.slice()]]]); __put(y, s1); const n0 = cardBattleLog().length; CARD_BATTLE.deal.rnd = () => roll;
+                _cb.turn = { who: 'foe', a: null, t0: _cbF(), hit: 0, queue: [R], run: false, speed: true }; rob.plays.set(R, { mods: [], act: null, paid: [], cast: { kind, id, aim: y, n: 1 }, castPaid: [] });
+                let on = false; try { _cbNextFoe(); on = !!(_cb.turn && _cb.turn.cast); for (let n = 0; n < 900 && _cb.turn && _cb.turn.who === 'foe' && (_cb.turn.cast || _cb.turn.a === R); n++) _simStep(false); } finally { CARD_BATTLE.deal.rnd = null; }
+                const L = cardBattleLog().slice(n0); const out = [on, hit(R, y), L.some(x => /STRIKES AS IT PASSES/.test(x)), L.some(x => /MISSES/.test(x))].join(); _cb.playing = false; _cb.trail = null; return out; };
+            o.robThread = rob1('blightspider', 'move', 'toxic_thread', 3, 6, 0.05, poisoned); cardBattleReset();
+            o.robThreadMiss = rob1('blightspider', 'move', 'toxic_thread', 3, 6, 0.999, poisoned); cardBattleReset();
+            o.robConsume = rob1('sundew', 'ult', null, 2, 4, 0.05, eaten); cardBattleReset();
+            return o; })()`);
+        same(r.robThread, 'true,true,true,false', 'a robot\'s Blight Spider: its TOXIC THREAD at one of yours that passed through its reach (3 hexes off, now 6), struck where it stands');
+        same(r.robThreadMiss, 'true,false,false,true', 'and a miss on a roll of 0.999');
+        same(r.robConsume, 'true,true,true,false', 'a robot\'s Sundew: its CONSUME the same (2 hexes off, now 4)');
     });
 
     check('EASY TO READ (2026-12-20; the owner: "make sure that the robot in battle is easy to read for the player"; "Say the robot\'s move", "Speech box out of the way", "Robot card by YOU card", "Bigger hit numbers"): its turn in the banner as ROBOT · FORM: MOVE → TARGET; its card over YOU\'s, its hand and deck counted; its challenge line short in a battle and kept off by the pins; a hit\'s number bigger, in its type\'s colour', () => {
