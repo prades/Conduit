@@ -4234,6 +4234,21 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.owed, ',true,true,false,0', 'a record of this build with no starter yet: the pick still owed, its cards as it names them');
     });
     group('THE DECK HELPER: SEARCH ENERGY, REFRESH HAND, THE DECK\'S COUNTS (the owner, 2026-12-20, docs/TACTIC-VETTING.md "The deck helper"; docs/INSTINCT-BATTLES.md §9.43)');
+    check('REFRESH HAND WHEN STUCK (the owner, 2026-12-20: "or when all your cards require energy and you don\'t have any energy or very little compared to your cards"): five cards none of yours can pay for, no energy anywhere: open though the hand is bigger than the next draw, said so, and the fresh hand at your next turn is as many cards; one payable card among them: refused as before', () => {
+        const r = J(`(function(){ const o = {}; const { f, a } = __deck(3); const E = _cb.en, T = _cb.tc; _cb.inst.level = 1;
+            const dear = ['bastion', 'flashpoint', 'shatter', 'phase_swap_tc', 'capacitor'].filter(id => CARD_CHANCE[id]); o.n = dear.length;
+            for (const u of _cbSquad()) _cb.en.on.set(u, []); T.hand = dear.slice(); E.hand = []; T.pool = ['cover', 'counter', 'perfect_block', 'brace', 'charge', 'seep', 'mark']; E.pool = []; _cb.pile = []; T.used = []; E.used = []; T.dull = []; E.dull = []; T.help = { search: false, refresh: false, n: 0 };
+            const H = cardBattleHelper(); o.state = [H.hand, H.draw, H.stuck, H.refreshOk].join(':');
+            o.tog = JSON.stringify(cardBattleHelperToggle('refresh')); o.say = (_cb.say || {}).text;
+            _cbHelpRoundEnd(); o.kept = T.help.n;
+            cardBattleHelperToggle('refresh'); T.hand = dear.slice(0, 4).concat(['heavy_blow']); const H2 = cardBattleHelper(); o.payable = [H2.stuck, H2.refreshOk].join(':'); o.tog2 = JSON.stringify(cardBattleHelperToggle('refresh'));
+            return o; })()`);
+        ok(r.n >= 4, 'enough dear cards in the game: ' + r.n);
+        same(r.state, r.n + ':1:true:true', 'hand bigger than the next draw (1), every card unpayable: open');
+        same(JSON.parse(r.tog).ok, true, 'switched on'); ok(/NOT ENOUGH ENERGY FOR YOUR CARDS/.test(r.say || ''), 'said: ' + r.say);
+        same(r.kept, r.n, 'at your round\'s end its size kept: as many fresh cards as the hand held');
+        same(r.payable, 'false:false', 'HEAVY BLOW (free on a Brawler) among them: not stuck, closed'); same(JSON.parse(r.tog2).ok, false, 'and refused');
+    });
     check('THE DRONE\'S STATE: DECK n and USED n are the piles\' counts; the toggles only while you plan (not while the round plays out, not in the enemies\' turn, not in the Circuit tutorial\'s scripted rounds, where the drone is hidden); a second tap undoes; REFRESH HAND refused while the Instinct level is below the hand\'s size (a dulled card counted), with the tell INSTINCT n · HAND n · DISCARD CARDS ONE BY ONE', () => {
         const r = J(`(function(){ const o = {}; const { f, a } = __deck(3); const E = _cb.en, T = _cb.tc;
             T.hand = ['heavy_blow', 'focus', 'rally']; E.hand = ['fire', 'fire']; T.pool = ['cover', 'counter', 'perfect_block', 'brace']; E.pool = ['ice', 'ice']; _cb.pile = []; T.used = ['charge', 'seep']; E.used = ['fire']; T.dull = []; E.dull = []; T.help = { search: false, refresh: false, n: 0 };

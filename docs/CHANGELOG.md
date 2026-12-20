@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-20
 
+### Build `2026-11-17mf` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17me`) · REFRESH HAND WHEN YOUR CARDS CAN'T BE PAID FOR
+- **The ask** (the owner, 2026-12-20): "or when all your cards require energy and you don't have any energy or very little compared to your cards. This helps you from having to individually discard each card."
+- **Built** (`js/cardbattle.js` `_cbHandStuck`, `cardBattleHelper`, `cardBattleHelperToggle`, `_cbHelpRoundEnd`): REFRESH HAND opens when the hand is no bigger than the next draw, **or** when none of its cards that are not energy can be paid for now by any of yours; then the fresh hand is as many cards as it held. The robots unchanged (open). `TACTIC-VETTING.md`, the last section.
+- **Tests:** `tests/cardbattle.js` (REFRESH HAND WHEN STUCK); cardbattle, cardfan, bundle pass.
+
 ### Build `2026-11-17me` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17md` and the branch's `lx`; stamped `ma`, `mb`, then `mc`, on the branch first) · THE DECK HELPER: SEARCH ENERGY, REFRESH HAND, THE DECK'S COUNTS
 - **The ask** (the owner, 2026-12-20, by question boxes; `TACTIC-VETTING.md`, "The deck helper"): "a deck helper little robot that kind of hovers around the hand, and its options are search energy and refresh hand".
 - **The drone** (`js/cardfan.js` `_cfBot`; game.html `#cbBot`): DECK BOT, a small drawn drone bobbing over a panel above BATTLE LOG, RUN and END TURN: DECK n · USED n and two toggles, ON, OFF or dulled with why; hidden in battle 1's scripted rounds.

@@ -220,7 +220,7 @@ function _cfBot(E) {
     const rOk = S.plan && (S.refresh || S.refreshOk), rSt = S.refresh ? "ON" : !S.refreshOk && S.hand ? "HAND " + S.hand + "<br>DRAW " + S.draw : S.plan ? "OFF" : "\u2014";
     b.querySelector(".cbb-panel").innerHTML = '<i class="cbb-row"><i class="cbb-n">DECK <b>' + S.deck + '</b> \u00b7 USED <b>' + S.used + '</b></i></i>'
         + '<span class="cbb-ts">' + tog("search", "SEARCH<br>ENERGY", S.search, S.plan, S.search ? "ON" : S.plan ? "OFF" : "\u2014", "SEARCH ENERGY: your next draw holds an energy card")
-        + tog("refresh", "REFRESH<br>HAND", S.refresh, rOk, rSt, S.refresh ? "REFRESH HAND: your hand goes and your draw comes at your next turn" : "REFRESH HAND: opens when your hand holds no more cards than your next draw (" + S.hand + " / " + S.draw + ")") + '</span>';
+        + tog("refresh", "REFRESH<br>HAND", S.refresh, rOk, rSt, S.refresh ? "REFRESH HAND: your hand goes and your draw comes at your next turn" : "REFRESH HAND: opens when your hand holds no more cards than your next draw (" + S.hand + " / " + S.draw + "), or when you cannot pay for any of your cards") + '</span>';
     b.setAttribute("aria-label", "Deck bot: " + S.deck + " cards in the deck, " + S.used + " used");
 }
 function _cfBotPlace() {   // over the corner's buttons; raised over the hand's top where a card at rest reaches under it (a wide screen's fan: its last card turned)
