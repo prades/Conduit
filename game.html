@@ -2402,6 +2402,169 @@
         body:not(.noglass).corners.deckgauge #glDeck .gd-txt { top: 52px; }
     }
     }
+    /* ── THE GLASS ROSTER (the owner, 2026-12-20, "Yes! Looks great", of design/ui-glass/roster-glass.jpg, roster-tap.jpg and roster-drag.jpg; then, over roster-drag.jpg, "This column needs better alignment also
+       let's have the equip cards as full tab/cards above the follower picture", and asked where, "They should be over the picture and they should be small or rectangle"; js/commandcenter.js "THE GLASS ROSTER"):
+       the Command Center's carousel in clear glass over the room, blurred once behind it (?glassblur=off: a darker tint and no blur); the header, the squad, the follower in view, its column and the strip each a pane
+       (the column's and the strip's panes are .cc-glpane behind them, since both scroll); the column lined up on the slant (skewed with its pane, each row stood up again); the squad's three slots recesses, each with
+       its number in a badge, ✕ a small square; the slot waiting for a follower lit, PICK A FOLLOWER, the one a card is carried over DROP · ... (data-gl); the strip's members dimmed while a slot waits; the card carried a
+       tilted copy; the follower's two equip cards two small tabs over the foot of its picture, its picture made smaller above them. Sizes the agent's, provisional. ?glass=off: the roster as it was. ── */
+    .cc-glpane { display: none; }
+    body:not(.noglass) #ccRoot.carousel { background: radial-gradient(ellipse at 50% 30%, rgba(10, 18, 40, 0.38), rgba(4, 8, 20, 0.74)); font-family: var(--gl-ff); }
+    body:not(.noglass):not(.noblur) #ccRoot.carousel { -webkit-backdrop-filter: blur(5px) saturate(1.25); backdrop-filter: blur(5px) saturate(1.25); }
+    body:not(.noglass).noblur #ccRoot.carousel { background: linear-gradient(180deg, rgba(10, 16, 34, 0.9), rgba(4, 8, 18, 0.94)); }
+    /* the panes (no blur of their own: the roster's one blur is behind them all) */
+    body:not(.noglass) #ccRoot.carousel :is(.cc-head, .cc-sqbox, .cf-card, .cc-glpane) { position: relative; isolation: isolate; }
+    body:not(.noglass) #ccRoot.carousel :where(.cc-head, .cc-sqbox, .cc-glpane) { --ge: #bfe6ff; --ge2: #5a7cff; }
+    body:not(.noglass) #ccRoot.carousel :is(.cc-head, .cc-sqbox, .cf-card, .cc-glpane)::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--gl-sk)); border: 0; border-radius: 9px; background: var(--gl-gloss), var(--gl-tint); box-shadow: var(--gl-lip); pointer-events: none; }
+    body:not(.noglass) #ccRoot.carousel :is(.cc-head, .cc-sqbox, .cf-card, .cc-glpane)::after { content: ""; display: block; position: absolute; inset: 0; width: auto; z-index: -1; transform: skewX(var(--gl-sk)); border-radius: 9px; padding: 2px; box-shadow: none; background: linear-gradient(155deg, #ffffff 0%, var(--ge) 22%, var(--ge) 62%, var(--ge2) 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+    body:not(.noglass) #ccRoot.carousel .cc-glpane { display: block; z-index: 0; pointer-events: none; }
+    body:not(.noglass) #ccRoot.carousel #ccSidePane { grid-area: side; } body:not(.noglass) #ccRoot.carousel #ccStripPane { grid-area: strip; }
+    body:not(.noglass) #ccRoot.carousel :is(.cc-side, #ccGrid) { position: relative; z-index: 1; }
+    /* the chips: a glass button ringed in its own colour (--c), each rule's own ring (a token on body would read --c there) */
+    body:not(.noglass) #ccRoot.carousel :is(.cc-close, .cc-btn, .cc-disband, .cc-pick) { color: #fff; font-family: var(--gl-ff); font-style: italic; font-weight: 800; text-shadow: var(--gl-txt); }
+    body:not(.noglass) #ccRoot.carousel :is(.cc-close, .cc-btn, .cc-disband, .cc-pick)::before { transform: skewX(var(--gl-sk)); border: 0; border-radius: 7px; background: var(--gl-chip); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 0 0 1.5px var(--c), 0 3px 8px rgba(4, 10, 26, 0.3); }
+    body:not(.noglass) #ccRoot.carousel :is(.cc-close, .cc-btn, .cc-disband, .cc-pick):hover::before { background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.12) 50%, rgba(10, 20, 40, 0.12)); }
+    body:not(.noglass) #ccRoot.carousel .cc-btn.on { color: #fff; text-shadow: var(--gl-txt); } body:not(.noglass) #ccRoot.carousel .cc-btn.on .cc-bs { color: #fff; }
+    body:not(.noglass) #ccRoot.carousel .cc-btn.on::before { background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.14) 50%, rgba(10, 20, 40, 0.1)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 0 0 1.5px var(--c), 0 0 12px var(--c); }
+    body:not(.noglass) #ccRoot.carousel :is(.cc-btn, .cc-disband):disabled::before { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 0 1.5px rgba(191, 230, 255, 0.4); }
+    /* the header */
+    body:not(.noglass) #ccRoot.slabs.carousel .cc-head { margin: 0 8px 14px; padding: 6px 14px 6px 24px; min-height: 58px; box-sizing: border-box; gap: 16px; }
+    body:not(.noglass) #ccRoot.slabs.carousel .cc-title { font: italic 800 28px/34px var(--gl-ff); letter-spacing: 0.02em; color: #fff; text-shadow: var(--gl-txt); }
+    body:not(.noglass) #ccRoot.slabs.carousel .cc-summary { font: 600 10px/1.2 var(--gl-ff); letter-spacing: 0.16em; color: #fff; text-shadow: var(--gl-txt); }
+    body:not(.noglass) #ccRoot.slabs.carousel .cc-sh-n { font: 700 24px/1 var(--gl-ff); color: #fff; text-shadow: var(--gl-txt); } body:not(.noglass) #ccRoot.slabs.carousel .cc-sh-c { font: 600 8.5px/1.4 var(--gl-ff); letter-spacing: 0.16em; color: #fff; opacity: 0.85; text-shadow: var(--gl-txt); }
+    body:not(.noglass) #ccRoot.slabs.carousel .cc-close { --c: #ff6a52; height: 40px; padding: 0 26px; font-size: 16px; letter-spacing: 0.04em; } body:not(.noglass) #ccRoot.slabs.carousel .cc-sqbtn { --c: #5fe0c8; }
+    body:not(.noglass) #ccRoot.slabs.carousel .cc-sqbtn.on { color: #fff; text-shadow: var(--gl-txt); } body:not(.noglass) #ccRoot.slabs.carousel .cc-sqbtn.on::before { background: linear-gradient(180deg, rgba(95, 224, 200, 0.7), rgba(95, 224, 200, 0.3)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 0 0 1.5px var(--c), 0 0 14px var(--c); }
+    /* the squad: its line and hint, its three slots and DISBAND */
+    body:not(.noglass) #ccRoot.carousel .cc-sqbox { margin: 0 2px; padding: 8px 14px 14px 16px; }
+    body:not(.noglass) #ccRoot.carousel .cc-sqbox-h { display: flex; align-items: baseline; gap: 28px; padding: 0 4px 10px; font: italic 600 11px/1 var(--gl-ff); letter-spacing: 0.14em; color: #fff; text-shadow: var(--gl-txt); }
+    body:not(.noglass) #ccRoot.carousel .cc-sqbox-h i { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: italic 600 10px/1 var(--gl-ff); letter-spacing: 0.14em; color: #fff; opacity: 0.88; }
+    body:not(.noglass) #ccRoot.carousel.gl-arm .cc-sqbox-h i { color: #bff6ff; opacity: 1; }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox { gap: 10px; }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-slot { --c: #8aa0c8; display: block; position: relative; height: 74px; padding: 0; overflow: visible; font-family: var(--gl-ff); text-shadow: var(--gl-txt); cursor: pointer; }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-slot::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--gl-sk)); border: 0; border-radius: 7px; background: var(--gl-rc); box-shadow: var(--gl-rcs); }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-slot.sel::before { box-shadow: var(--gl-rcs), 0 0 0 1.5px var(--c), 0 0 12px -3px var(--c); background: var(--gl-rc); }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-slot:is(.gl-armed, .gl-over)::before { background: linear-gradient(180deg, rgba(127, 232, 255, 0.28), rgba(127, 232, 255, 0.06)), var(--gl-rc); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55), 0 0 0 2px #bff6ff, 0 0 22px rgba(127, 232, 255, 0.67); }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-slot::after { content: none; display: none; }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-slot[data-gl]::after { content: attr(data-gl); display: block; position: absolute; left: auto; top: 27px; right: 48px; bottom: auto; width: auto; height: auto; z-index: 2; padding: 2px 8px; transform: none; background: none; box-shadow: none; font: italic 800 12px/16px var(--gl-ff); letter-spacing: 0.06em; color: #bff6ff; text-shadow: var(--gl-txt); white-space: nowrap; pointer-events: none; }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-slot[data-gl] .sb-sub { visibility: hidden; }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-thumb { display: block; position: absolute; left: 12px; top: 9px; width: 50px; height: 52px; box-sizing: border-box; border: 2px solid var(--c); border-radius: 7px; transform: skewX(var(--gl-sk)); background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.28), rgba(10, 20, 40, 0.5) 70%); box-shadow: 0 0 10px -2px var(--c); }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-no { display: flex; position: absolute; left: -6px; top: -8px; z-index: 3; width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(180deg, #fff, var(--c) 55%); box-shadow: 0 1px 4px rgba(4, 10, 26, 0.5); color: #05070f; font: italic 800 12px/1 var(--gl-ff); text-shadow: none; }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-txt { position: static; display: block; }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-name { position: absolute; left: 76px; right: 50px; top: 8px; padding: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: italic 800 16px/20px var(--gl-ff); letter-spacing: 0.03em; color: #fff; }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-row { display: block; }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-sub { position: absolute; left: 77px; right: 50px; top: 30px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: italic 600 10px/14px var(--gl-ff); letter-spacing: 0.14em; }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-x { position: absolute; right: 10px; top: 9px; width: 30px; height: 26px; padding: 0; font-size: 0; color: #fff; text-shadow: var(--gl-txt); }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-x::before { transform: skewX(var(--gl-sk)); border: 0; border-radius: 6px; background: var(--gl-chip); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 0 0 1.5px #ff6a52, 0 3px 8px rgba(4, 10, 26, 0.3); }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-x::after { content: "\2715"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 800 13px/1 var(--gl-ff); }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-x:hover::before { background: rgba(255, 106, 82, 0.5); } body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-x:hover { color: #fff; }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-hp { position: absolute; left: 80px; right: 74px; top: 52px; height: 7px; margin: 0; border: 0; background: none; overflow: visible; }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-hp::before { content: ""; position: absolute; inset: 0; transform: skewX(var(--gl-sk)); border-radius: 4px; background: rgba(4, 10, 24, 0.55); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.35); }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-hp u { position: relative; display: block; height: 100%; transform: skewX(var(--gl-sk)); border-radius: 4px; background: linear-gradient(180deg, #d6ffe0 0%, #5cf08a 35%, #1fb85a 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 0 6px rgba(92, 240, 138, 0.6); }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-hp u.mid { background: linear-gradient(180deg, #fff6c8, #ffd84a 45%, #d8a010); } body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-hp u.low { background: linear-gradient(180deg, #ffe0d6 0%, #ff7a52 35%, #d8361a 100%); }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-hp .sb-hpl { display: none; }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-hp .sb-hpn { position: absolute; left: auto; right: -66px; top: -5px; width: 60px; text-align: right; font: 600 12px/16px var(--gl-ff); letter-spacing: 0.06em; color: #fff; text-shadow: var(--gl-txt); }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-slot :is(.sb-xp, .sb-ult, .sb-info, .sb-peek, .sb-ultball) { display: none; }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-slot.empty::before { background: rgba(10, 20, 40, 0.22); box-shadow: inset 0 0 0 1.5px rgba(191, 230, 255, 0.55); }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-slot.empty.call::before { box-shadow: inset 0 0 0 1.5px #5fe0c8, 0 0 12px rgba(95, 224, 200, 0.4); }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-slot.empty:is(.gl-armed, .gl-over)::before { background: linear-gradient(180deg, rgba(127, 232, 255, 0.28), rgba(127, 232, 255, 0.06)), rgba(10, 20, 40, 0.22); box-shadow: 0 0 0 2px #bff6ff, 0 0 22px rgba(127, 232, 255, 0.67); }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-slot.empty .sb-no { display: flex; background: linear-gradient(180deg, #fff, #8aa0c8 55%); }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-slot.empty .sb-open { display: flex; position: absolute; inset: 0; align-items: center; justify-content: center; font: italic 800 15px/1 var(--gl-ff); letter-spacing: 0.06em; color: #fff; opacity: 0.9; }
+    body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-slot.empty[data-gl] .sb-open { visibility: hidden; } body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-slot.empty[data-gl]::after { left: 0; right: 0; top: 28px; text-align: center; }
+    body:not(.noglass) #ccRoot.carousel .cc-disband { --c: #ff6a52; width: 150px; font-size: 17px; letter-spacing: 0.04em; }
+    /* the follower in view: its pane in its element's colour, its picture, its name and numbers; the arrows two glass lenses */
+    body:not(.noglass) #ccRoot.carousel .cf-card { --ge: var(--c); --ge2: #5a1a8a; }
+    body:not(.noglass) #ccRoot.carousel .cf-card.you { --ge2: #ff9a1a; }
+    body:not(.noglass) #ccRoot.carousel .cf-art { border-radius: 8px; box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 16px -2px var(--c); }
+    body:not(.noglass) #ccRoot.carousel .cf-lv, body:not(.noglass) #ccRoot.carousel .cf-sc { padding: 3px 9px; border: 0; border-radius: 5px; background: rgba(6, 12, 28, 0.62); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.45); font: italic 700 12px/16px var(--gl-ff); letter-spacing: 0.06em; color: #fff; text-shadow: var(--gl-txt); transform: skewX(var(--gl-sk)); }
+    body:not(.noglass) #ccRoot.carousel .cf-el { left: auto; right: 10px; top: 10px; bottom: auto; padding: 3px 9px; border-radius: 5px; font: italic 800 11px/16px var(--gl-ff); letter-spacing: 0.08em; }
+    body:not(.noglass) #ccRoot.carousel .cf-sc { left: auto; right: 10px; top: 38px; bottom: auto; font-size: 10.5px; }
+    body:not(.noglass) #ccRoot.carousel .cf-name { font: italic 800 32px/1.1 var(--gl-ff); letter-spacing: 0.02em; color: #fff; text-shadow: var(--gl-txt), 0 0 18px rgba(255, 255, 255, 0.18); }
+    body:not(.noglass) #ccRoot.carousel .cf-state { padding: 2px 10px; border-radius: 5px; font: italic 800 10.5px/16px var(--gl-ff); letter-spacing: 0.1em; text-shadow: none; }
+    body:not(.noglass) #ccRoot.carousel .cf-bar { grid-template-columns: 118px minmax(0, 1fr) minmax(64px, max-content); font: italic 600 10.5px/1 var(--gl-ff); letter-spacing: 0.1em; color: #fff; text-shadow: var(--gl-txt); }
+    body:not(.noglass) #ccRoot.carousel .cf-bar i { height: 7px; border-radius: 4px; background: rgba(4, 10, 24, 0.55); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.3); overflow: hidden; }
+    body:not(.noglass) #ccRoot.carousel .cf-bar i b { border-radius: 4px; background: linear-gradient(180deg, #fff 0%, var(--c) 40%, var(--c) 100%); box-shadow: 0 0 6px var(--c); }
+    body:not(.noglass) #ccRoot.carousel .cf-bar em { font: 700 13px/1 var(--gl-ff); font-style: normal; letter-spacing: 0.04em; color: #fff; }
+    body:not(.noglass) #ccRoot.carousel :is(.cf-pch, .cf-pk, .cc-en-n) { font-family: var(--gl-ff); text-shadow: var(--gl-txt); }
+    body:not(.noglass) #ccRoot.carousel .cf-txt .cc-en-n, body:not(.noglass) #ccRoot.carousel .cf-enbox { font-family: var(--gl-ff); color: #fff; text-shadow: var(--gl-txt); }
+    body:not(.noglass) #ccRoot.carousel .cf-arrow { width: 54px; height: 54px; border: 0; background: radial-gradient(circle at 35% 22%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.1) 30%, rgba(255, 255, 255, 0.04) 60%, rgba(10, 20, 40, 0.35)), rgba(20, 34, 64, 0.35); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 2px #5fe0c8, 0 6px 16px rgba(4, 10, 26, 0.3); color: #fff; filter: drop-shadow(0 1px 1px rgba(4, 9, 22, 0.9)); }
+    body:not(.noglass) #ccRoot.carousel .cf-arrow:hover { background: radial-gradient(circle at 35% 22%, rgba(255, 255, 255, 0.9), rgba(95, 224, 200, 0.35) 40%, rgba(10, 20, 40, 0.3)); color: #fff; }
+    body:not(.noglass) #ccRoot.carousel .cf-arrow:disabled { opacity: 0.35; background: rgba(20, 34, 64, 0.35); color: #fff; box-shadow: 0 0 0 2px rgba(95, 224, 200, 0.5); }
+    /* ITS TWO EQUIP CARDS: two small rectangle tabs, one over the other, over the foot of its picture (the card's picture, CARD n · its kind, its name, what it does; an open slot "+", EMPTY, TAP TO PUT A CARD ON), its picture
+       smaller above them (the longest card name, 19 letters, and words, 36, each fit one line of a tab as wide as the picture) */
+    body:not(.noglass) #ccRoot.carousel .cf-art.gl-eq .cf-cv { height: calc(100% - 104px); align-self: flex-start; }   /* (above the tabs, not centred behind them) */
+    body:not(.noglass) #ccRoot.carousel .cf-eqtabs { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 2; display: flex; flex-direction: column; gap: 5px; }
+    body:not(.noglass) #ccRoot.carousel .cf-eqtab { --c: #bfe6ff; position: relative; flex: none; min-width: 0; height: 46px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 5px; border: 0; border-radius: 7px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.05) 46%, rgba(10, 20, 40, 0.2)), rgba(8, 14, 30, 0.74); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 0 0 1.5px var(--c), 0 6px 14px rgba(4, 10, 26, 0.45); color: #fff; font-family: var(--gl-ff); text-align: left; text-shadow: var(--gl-txt); cursor: pointer; touch-action: manipulation; }
+    body:not(.noglass):not(.noblur) #ccRoot.carousel .cf-eqtab { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+    body:not(.noglass) #ccRoot.carousel .cf-eqtab:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 0 0 1.5px var(--c), 0 0 14px -2px var(--c), 0 6px 14px rgba(4, 10, 26, 0.45); }
+    body:not(.noglass) #ccRoot.carousel .cf-eqtab.empty { --c: rgba(191, 230, 255, 0.8); background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 50%, rgba(10, 20, 40, 0.24)), rgba(14, 24, 48, 0.62); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 6px 14px rgba(4, 10, 26, 0.35); outline: 1.5px dashed rgba(191, 230, 255, 0.75); outline-offset: -1.5px; }
+    body:not(.noglass) #ccRoot.carousel .cf-eqtab.off { cursor: default; } body:not(.noglass) #ccRoot.carousel .cf-eqtab.off .cf-eqd { opacity: 0.7; }
+    body:not(.noglass) #ccRoot.carousel .cf-eqpic { flex: none; width: 30px; height: 38px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 5px; border: 1.5px solid var(--c); background: var(--tex, none) center / cover no-repeat, radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.18), rgba(6, 12, 28, 0.9) 75%); color: var(--c); font: 800 18px/1 var(--gl-ff); filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.5)); }
+    body:not(.noglass) #ccRoot.carousel .cf-eqpic svg { width: 22px; height: 22px; filter: drop-shadow(0 0 4px var(--c)); }
+    body:not(.noglass) #ccRoot.carousel .cf-eqtab.empty .cf-eqpic { border-style: dashed; background: rgba(6, 12, 28, 0.35); color: #fff; }
+    body:not(.noglass) #ccRoot.carousel .cf-eqtx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    body:not(.noglass) #ccRoot.carousel .cf-eqk { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: italic 600 7.5px/10px var(--gl-ff); letter-spacing: 0.12em; opacity: 0.85; }
+    body:not(.noglass) #ccRoot.carousel .cf-eqn { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: italic 800 12px/14px var(--gl-ff); letter-spacing: 0.03em; }
+    body:not(.noglass) #ccRoot.carousel .cf-eqd { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 500 9.5px/12px var(--gl-ff); letter-spacing: 0.02em; color: #e6eeff; }
+    /* its column: lined up on the pane's slant (the column skewed as its pane is, each row stood up again), each setting a recess, EXILE a chip */
+    @media (min-width: 821px) { body:not(.noglass) #ccRoot.carousel .cc-body { grid-template-columns: minmax(0, 1fr) 288px; } body:not(.noglass) #ccRoot.carousel :is(#ccSidePane, .cc-side) { margin-right: 26px; } }   /* (its top corner leans out by about 30 px: kept on the screen) */
+    body:not(.noglass) #ccRoot.carousel .cc-side { transform: skewX(var(--gl-sk)); padding: 16px 22px 14px 26px; gap: 8px; -webkit-mask-image: none; mask-image: none; }
+    body:not(.noglass) #ccRoot.carousel .cc-side > * { transform: skewX(calc(-1 * var(--gl-sk))); }
+    body:not(.noglass) #ccRoot.carousel .cc-dd { min-height: 50px; padding: 0 14px; color: #fff; font-family: var(--gl-ff); text-shadow: var(--gl-txt); }
+    body:not(.noglass) #ccRoot.carousel .cc-dd::before { transform: skewX(var(--gl-sk)); border: 0; border-radius: 7px; background: var(--gl-rc); box-shadow: var(--gl-rcs); }
+    body:not(.noglass) #ccRoot.carousel .cc-dd.open::before { background: linear-gradient(180deg, rgba(127, 232, 255, 0.2), rgba(127, 232, 255, 0.04)), var(--gl-rc); box-shadow: var(--gl-rcs), 0 0 0 1.5px var(--c); }
+    body:not(.noglass) #ccRoot.carousel .cc-dd .cc-dd-k { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: italic 600 9px/1.1 var(--gl-ff); letter-spacing: 0.12em; color: #fff; opacity: 0.85; }
+    body:not(.noglass) #ccRoot.carousel .cc-dd .cc-dd-v { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: italic 800 14px/1.15 var(--gl-ff); letter-spacing: 0.04em; color: #fff; }
+    body:not(.noglass) #ccRoot.carousel .cc-dd.off .cc-dd-v { font-size: 11.5px; opacity: 0.6; }
+    body:not(.noglass) #ccRoot.carousel .cc-dd .cc-dd-a { color: #fff; opacity: 0.8; }
+    body:not(.noglass) #ccRoot.carousel :is(.cc-dd-fx, .cc-note) { font: italic 600 8.5px/12px var(--gl-ff); letter-spacing: 0.08em; color: #fff; opacity: 0.85; text-shadow: var(--gl-txt); }
+    body:not(.noglass) #ccRoot.carousel .cc-exile { --c: #ff4a6a; } body:not(.noglass) #ccRoot.carousel .cc-btn.act { min-height: 40px; } body:not(.noglass) #ccRoot.carousel .cc-btn.act .cc-bl { font-size: 15px; letter-spacing: 0.04em; }
+    body:not(.noglass) #ccRoot.carousel :is(.cc-stats, .cc-stat, .cc-sec) { font-family: var(--gl-ff); text-shadow: var(--gl-txt); } body:not(.noglass) #ccRoot.carousel .cc-stat { border-bottom-color: rgba(255, 255, 255, 0.18); }
+    /* the filters: chips */
+    body:not(.noglass) #ccRoot.carousel .cc-filters { gap: 12px; } body:not(.noglass) #ccRoot.carousel .cc-filters .cc-btn.small { min-height: 34px; height: 34px; } body:not(.noglass) #ccRoot.carousel .cc-filters .cc-btn.small .cc-bl { font-size: 14px; letter-spacing: 0.05em; }
+    body:not(.noglass) #ccRoot.carousel .cc-fa { color: #fff; }
+    /* the strip: recesses, each follower's picture in a frame of its element, its number in a badge; YOU in gold, RECRUIT dashed gold */
+    body:not(.noglass) #ccRoot.carousel #ccGrid { gap: 10px; min-height: 136px; padding: 16px 16px 16px 16px; }
+    body:not(.noglass) #ccRoot.carousel #ccGrid :is(.cc-card, .cc-ytile) { height: 104px; font-family: var(--gl-ff); text-shadow: var(--gl-txt); }
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-card { max-width: 158px; padding: 9px 10px 10px 12px; touch-action: pan-x; }
+    body:not(.noglass) #ccRoot.carousel #ccGrid :is(.cc-card, .cc-ytile)::before { transform: skewX(var(--gl-sk)); border: 0; border-radius: 7px; background: var(--gl-rc); box-shadow: var(--gl-rcs); }
+    body:not(.noglass) #ccRoot.carousel #ccGrid :is(.cc-card, .cc-ytile).sel { height: 104px; } body:not(.noglass) #ccRoot.carousel #ccGrid :is(.cc-card, .cc-ytile).sel::before { background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.02)), var(--gl-rc); box-shadow: var(--gl-rcs), 0 0 0 2px var(--c), 0 0 16px -2px var(--c); }
+    body:not(.noglass) #ccRoot.carousel #ccGrid :is(.cc-card, .cc-ytile)::after { display: none; }
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-thumb, body:not(.noglass) #ccRoot.carousel #ccGrid .cc-card.sel .cc-thumb { width: 44px; height: 44px; box-sizing: border-box; border: 2px solid var(--c); border-radius: 7px; transform: skewX(var(--gl-sk)); background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.28), rgba(10, 20, 40, 0.5) 70%); box-shadow: 0 0 10px -2px var(--c); }
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-name { font: italic 800 12.5px/1 var(--gl-ff); font-size: min(12.5px, calc(100cqi * 9.4 / var(--nw, 1))); letter-spacing: 0.02em; color: #fff; }
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-status { font: italic 600 8.5px/1.2 var(--gl-ff); letter-spacing: 0.12em; }
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-bar { height: 7px; border-radius: 4px; background: rgba(4, 10, 24, 0.55); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.3); overflow: hidden; }
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-bar i { border-radius: 4px; background: linear-gradient(180deg, #d6ffe0 0%, #5cf08a 35%, #1fb85a 100%); } body:not(.noglass) #ccRoot.carousel #ccGrid .cc-bar.mid i { background: linear-gradient(180deg, #fff6c8, #ffd84a 45%, #d8a010); } body:not(.noglass) #ccRoot.carousel #ccGrid .cc-bar.low i { background: linear-gradient(180deg, #ffe0d6 0%, #ff7a52 35%, #d8361a 100%); }
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-bar .cc-hpn { display: none; } body:not(.noglass) #ccRoot.carousel #ccGrid .cc-xp { display: none; }
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-no { width: 20px; height: 20px; background: linear-gradient(180deg, #fff, var(--c) 55%); box-shadow: 0 1px 4px rgba(4, 10, 26, 0.5); font: italic 800 11px/20px var(--gl-ff); text-shadow: none; }
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-ytile { flex-basis: 86px; }
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-ytile .cc-ythumb { box-sizing: border-box; border: 2px solid var(--c); border-radius: 7px; transform: skewX(var(--gl-sk)); background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.28), rgba(10, 20, 40, 0.5) 70%); }
+    body:not(.noglass) #ccRoot.carousel .cc-yname { font: italic 800 15px/1 var(--gl-ff); color: #fff; text-shadow: var(--gl-txt); }
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-rtile { --c: #ffd84a; } body:not(.noglass) #ccRoot.carousel #ccGrid .cc-rtile::before { background: none; box-shadow: none; border: 2px dashed rgba(255, 216, 74, 0.6); }
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-rtile:hover::before { background: rgba(255, 216, 74, 0.1); }
+    body:not(.noglass) #ccRoot.carousel :is(.cc-rt-p, .cc-rt-t, .cc-rt-s) { font-family: var(--gl-ff); color: #ffe9a0; text-shadow: var(--gl-txt); }
+    /* a slot waiting: the strip's squad members dimmed, the rest ringed in white; the card carried, a tilted copy over everything, its own card dimmed */
+    body:not(.noglass) #ccRoot.carousel.gl-arm #ccGrid .cc-card.in-sq { opacity: 0.42; }
+    body:not(.noglass) #ccRoot.carousel.gl-arm #ccGrid .cc-card:not(.in-sq):not(.cc-rtile)::before { box-shadow: var(--gl-rcs), 0 0 0 2px #bff6ff, 0 0 12px rgba(127, 232, 255, 0.5); }
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-card.gl-src { opacity: 0.3; }
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-card.gl-ghost { position: fixed; z-index: 90; margin: 0; flex: none; max-width: none; pointer-events: none; transform: rotate(-5deg) scale(1.08); filter: drop-shadow(0 18px 22px rgba(4, 10, 26, 0.55)); }
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-card.gl-ghost::before { background: var(--gl-gloss), var(--gl-tint), rgba(10, 18, 38, 0.88); box-shadow: var(--gl-lip), 0 0 0 2px var(--c), 0 0 14px var(--c); }
+    /* the foot: what the follower in view can do about the squad */
+    body:not(.noglass) #ccRoot.carousel .cc-sw-l { font: italic 800 15px/1.2 var(--gl-ff); letter-spacing: 0.04em; color: #ffe14a; text-shadow: var(--gl-txt); }
+    body:not(.noglass) #ccRoot.carousel .cc-sw-l:only-child { font-size: 12px; color: #fff; }
+    body:not(.noglass) #ccRoot.carousel .cc-pick { --c: #bfe6ff; height: 42px; justify-content: center; font-size: 14px; letter-spacing: 0.04em; }
+    body:not(.noglass) #ccRoot.carousel .cc-pick .orb { display: none; } body:not(.noglass) #ccRoot.carousel .cc-pk-t { text-align: center; } body:not(.noglass) #ccRoot.carousel .cc-pk-t small { margin-top: 3px; font: italic 600 8.5px/1 var(--gl-ff); letter-spacing: 0.1em; color: #fff; opacity: 0.8; }
+    @media (max-width: 1100px) {
+        body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-thumb { display: none; }
+        body:not(.noglass) #ccRoot.carousel #ccSquadBox :is(.sb-name, .sb-sub) { left: 16px; } body:not(.noglass) #ccRoot.carousel #ccSquadBox .sb-hp { left: 18px; }
+        body:not(.noglass) #ccRoot.carousel .cf-bar { grid-template-columns: 92px minmax(0, 1fr) minmax(56px, max-content); font-size: 9.5px; letter-spacing: 0.06em; }
+    }
+    @media (max-width: 1100px), (max-height: 800px) {
+        body:not(.noglass) #ccRoot.carousel .cf-eqk { display: none; } body:not(.noglass) #ccRoot.carousel .cf-eqtabs { gap: 4px; left: 6px; right: 6px; bottom: 6px; } body:not(.noglass) #ccRoot.carousel .cf-eqtab { height: 34px; gap: 6px; padding: 2px 8px 2px 4px; }
+        body:not(.noglass) #ccRoot.carousel .cf-eqpic { width: 22px; height: 28px; font-size: 14px; } body:not(.noglass) #ccRoot.carousel .cf-eqpic svg { width: 17px; height: 17px; } body:not(.noglass) #ccRoot.carousel .cf-eqn { font-size: 11px; line-height: 13px; } body:not(.noglass) #ccRoot.carousel .cf-eqd { font-size: 9px; line-height: 11px; }
+        body:not(.noglass) #ccRoot.carousel .cf-art.gl-eq .cf-cv { height: calc(100% - 76px); }
+        body:not(.noglass) #ccRoot.carousel .cc-dd { min-height: 44px; } body:not(.noglass) #ccRoot.carousel .cc-side { padding-top: 12px; gap: 6px; }
+    }
+    @media (max-width: 820px) { body:not(.noglass) #ccRoot.carousel .cc-side { transform: none; } body:not(.noglass) #ccRoot.carousel .cc-side > * { transform: none; } }
     /* ONE AT A TIME (build 2026-11-17aa; the owner: "it's going to go through them one by one [...] show all of their attacks as a pop-up", at the bottom centre; js/cardbattle.js _cbCurrent): the
        band is one follower's pop-up, its cards bigger; the squad's names over it (done, now, next); away while the cards play out and the enemies act; the next one switches in. Sizes the agent's. */
     #cbScreen .cb-band.cb-pop { left: 50%; right: auto; width: min(720px, calc(100vw - 32px)); height: calc(286px + env(safe-area-inset-bottom, 0px)); background: none; transform: translateX(-50%); transition: transform 0.28s ease, opacity 0.28s ease; }

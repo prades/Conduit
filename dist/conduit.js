@@ -17579,6 +17579,197 @@ function ccFocusSet(u) {
 }
 function ccFocusStep(dir) { const nb = _ccNeighbour(_ccFocus, dir); return nb ? ccFocusSet(nb) : false; }
 function ccFocusYou() { return ccFocusSet(CC_YOU); }
+function ccGlass() { return ccCarousel() && typeof glassOn === "function" && glassOn(); }
+let _ccArm = -1;
+let _ccDrag = null, _ccDragEnd = 0;
+const CC_DRAG = { start: 10, ratio: 1.2, cancel: 14, settle: 350 };
+function ccArmed() { return _ccArm; }
+function ccArm(i) { _ccArm = Number.isInteger(i) && i >= 0 && i < PARTY.max && _ccArm !== i ? i : -1; if (ccOpenTab)
+    ccRender(); return _ccArm; }
+function ccPutInSlot(u, i) {
+    if (!u || u === CC_YOU || typeof partyPutInSlot !== "function")
+        return false;
+    const ok = partyPutInSlot(u, i);
+    _ccArm = -1;
+    if (ok)
+        ccFocusSet(u);
+    else if (ccOpenTab)
+        ccRender();
+    return ok;
+}
+function ccDragJustEnded() { return Date.now() - _ccDragEnd < CC_DRAG.settle; }
+function _ccGlassMarks(root) {
+    const g = ccGlass();
+    if (!g)
+        _ccArm = -1;
+    else if (_ccArm >= PARTY.max)
+        _ccArm = -1;
+    if (root && root.classList)
+        root.classList.toggle("gl-arm", _ccArm >= 0);
+    const box = document.getElementById("ccSquadBox");
+    if (!box || !box.children)
+        return;
+    const nm = u => typeof unitTypeLabel === "function" ? unitTypeLabel(u) : "FOLLOWER", D = _ccDrag && _ccDrag.on ? _ccDrag : null;
+    for (const el of box.children) {
+        if (!el.classList || !el.classList.contains("sb-slot"))
+            continue;
+        const i = +el.getAttribute("data-slot"), armed = g && i === _ccArm, over = g && !!D && D.slot === i;
+        const t = over ? (el._unit === D.u ? "" : el._unit ? (partyIsMember(D.u) ? "DROP · TRADE PLACES" : "DROP · " + nm(el._unit) + " OUT") : "DROP HERE") : armed ? "PICK A FOLLOWER" : "";
+        el.classList.toggle("gl-armed", armed);
+        el.classList.toggle("gl-over", over && !!t);
+        if (el.getAttribute("data-gl") !== (t || null)) {
+            if (t)
+                el.setAttribute("data-gl", t);
+            else
+                el.removeAttribute("data-gl");
+        }
+    }
+    const hint = document.getElementById("ccSquadHint");
+    if (hint) {
+        const h = !g ? "SELECT A FOLLOWER BELOW TO ADD, REMOVE OR SWAP IT" : _ccArm >= 0 ? "SLOT " + (_ccArm + 1) + ": TAP A FOLLOWER BELOW · TAP THE SLOT AGAIN TO STOP" : "DRAG A FOLLOWER UP INTO A SLOT \u00b7 OR TAP A SLOT, THEN A FOLLOWER";
+        if (hint.textContent !== h)
+            hint.textContent = h;
+    }
+}
+function _ccDragDown(ev) {
+    if (!ccGlass() || _ccDrag || (ev.button !== undefined && ev.button > 0))
+        return;
+    const card = ev.target && ev.target.closest ? ev.target.closest("#ccGrid .cc-card") : null;
+    if (!card || !card._unit || card.classList.contains("cc-rtile"))
+        return;
+    _ccDrag = { u: card._unit, card, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId, on: false, ghost: null, slot: -1 };
+    window.addEventListener("pointermove", _ccDragMove);
+    window.addEventListener("pointerup", _ccDragUp);
+    window.addEventListener("pointercancel", _ccDragCancel);
+}
+function _ccDragMove(ev) {
+    const D = _ccDrag;
+    if (!D || (D.id !== undefined && ev.pointerId !== D.id))
+        return;
+    const dx = ev.clientX - D.x0, dy = ev.clientY - D.y0;
+    if (!D.on) {
+        if (Math.abs(dx) > CC_DRAG.cancel && Math.abs(dx) >= Math.abs(dy)) {
+            _ccDragStop();
+            return;
+        }
+        if (!(dy < -CC_DRAG.start && Math.abs(dy) > Math.abs(dx) * CC_DRAG.ratio))
+            return;
+        D.on = true;
+        const r = D.card.getBoundingClientRect(), g = D.card.cloneNode(true);
+        g.classList.add("gl-ghost");
+        g.classList.remove("sel");
+        g._unit = null;
+        D.card.classList.add("gl-src");
+        g.style.width = r.width + "px";
+        g.style.height = r.height + "px";
+        D.ox = D.x0 - r.left;
+        D.oy = D.y0 - r.top;
+        const src = D.card.querySelector("canvas"), dst = g.querySelector("canvas");
+        if (src && dst) {
+            try {
+                dst.getContext("2d").drawImage(src, 0, 0);
+            }
+            catch (e) { }
+        }
+        D.ghost = g;
+        (D.card.parentNode || document.body).appendChild(g);
+    }
+    if (ev.cancelable)
+        ev.preventDefault();
+    D.ghost.style.left = (ev.clientX - D.ox) + "px";
+    D.ghost.style.top = (ev.clientY - D.oy - 14) + "px";
+    const at = document.elementFromPoint ? document.elementFromPoint(ev.clientX, ev.clientY) : null, slot = at && at.closest ? at.closest("#ccSquadBox .sb-slot") : null, i = slot ? +slot.getAttribute("data-slot") : -1;
+    if (i !== D.slot) {
+        D.slot = i;
+        _ccGlassMarks(document.getElementById("ccRoot"));
+    }
+}
+function _ccDragUp(ev) {
+    const D = _ccDrag;
+    if (!D || (D.id !== undefined && ev.pointerId !== D.id))
+        return;
+    const on = D.on, u = D.u, i = D.slot;
+    _ccDragStop();
+    if (on) {
+        _ccDragEnd = Date.now();
+        if (i >= 0)
+            ccPutInSlot(u, i);
+        else if (ccOpenTab)
+            ccRender();
+    }
+}
+function _ccDragCancel(ev) { const D = _ccDrag; if (!D || (D.id !== undefined && ev.pointerId !== D.id))
+    return; const on = D.on; _ccDragStop(); if (on && ccOpenTab)
+    ccRender(); }
+function _ccDragStop() {
+    const D = _ccDrag;
+    _ccDrag = null;
+    window.removeEventListener("pointermove", _ccDragMove);
+    window.removeEventListener("pointerup", _ccDragUp);
+    window.removeEventListener("pointercancel", _ccDragCancel);
+    if (!D)
+        return;
+    if (D.ghost && D.ghost.parentNode)
+        D.ghost.parentNode.removeChild(D.ghost);
+    if (D.card && D.card.classList)
+        D.card.classList.remove("gl-src");
+    _ccGlassMarks(document.getElementById("ccRoot"));
+}
+function _ccEqTabs(E, f) {
+    const show = ccGlass() && !!f && f !== CC_YOU && f.isFollower === true && typeof equipSlots === "function" && typeof equipCard === "function";
+    if (E.eq.parentNode && E.eq.parentNode.classList)
+        E.eq.parentNode.classList.toggle("gl-eq", show);
+    if (!show) {
+        if (E.eqSig !== "") {
+            E.eq.textContent = "";
+            E.eqSig = "";
+        }
+        E.eq.style.display = "none";
+        return;
+    }
+    E.eq.style.display = "";
+    const hand = typeof equipUsableCards === "function" ? equipUsableCards().filter(c => !c.attack) : [], forGood = typeof equipAllForGood === "function" && equipAllForGood(), worn = equipSlots(f);
+    const n = typeof EQUIP !== "undefined" ? EQUIP.followerSlots : 2;
+    const sig = _ccUid(f) + "|" + worn.join() + "|" + hand.map(c => c.id).join() + "|" + forGood;
+    if (E.eqSig === sig)
+        return;
+    E.eqSig = sig;
+    E.eq.textContent = "";
+    for (let slot = 0; slot < n; slot++) {
+        const c = equipCard(worn[slot]), fits = hand.some(h => typeof equipWhyNot !== "function" || !equipWhyNot(f, h.id, slot));
+        const off = typeof _cpOff === "function" ? _cpOff(c, fits, hand.length, forGood ? "NO CARDS YET" : "NO CARDS IN YOUR HAND") : null;
+        const t = _ccEl("button", "cf-eqtab" + (c ? "" : " empty") + (off ? " off" : ""));
+        t.type = "button";
+        t.setAttribute("data-slot", String(slot));
+        const pic = _ccEl("span", "cf-eqpic"), tx = _ccEl("span", "cf-eqtx");
+        tx.appendChild(_ccEl("i", "cf-eqk", "CARD " + (slot + 1) + (c && typeof equipKindLabel === "function" ? " \u00b7 " + equipKindLabel(c) : "")));
+        if (c) {
+            const col = typeof _cdKindCol === "function" ? _cdKindCol(c) : "#8fe3ff";
+            t.style.setProperty("--c", col);
+            if (typeof cardArtFaceClass === "function" && typeof cardArtMark === "function")
+                cardArtMark(pic, cardArtFaceClass(c));
+            if (typeof cardIconHas === "function" && cardIconHas(c.id))
+                pic.innerHTML = cardIconSvg(c.id);
+            tx.appendChild(_ccEl("b", "cf-eqn", c.name));
+            tx.appendChild(_ccEl("span", "cf-eqd", typeof equipShortText === "function" ? equipShortText(c) : c.text || ""));
+            t.setAttribute("aria-label", "CARD " + (slot + 1) + " · " + c.name + " · TAP TO CHANGE IT");
+        }
+        else {
+            pic.textContent = "+";
+            tx.appendChild(_ccEl("b", "cf-eqn", "EMPTY"));
+            tx.appendChild(_ccEl("span", "cf-eqd", off || "TAP TO PUT A CARD ON"));
+            t.setAttribute("aria-label", "CARD " + (slot + 1) + " · EMPTY" + (off ? " · " + off : ""));
+        }
+        t.appendChild(pic);
+        t.appendChild(tx);
+        if (off)
+            t.disabled = true;
+        else
+            _ccClick(t, () => { _ccDD = "card" + slot; if (typeof equipFollowerPick === "function")
+                equipFollowerPick(f, slot); ccRender(); });
+        E.eq.appendChild(t);
+    }
+}
 function ccOpen() {
     if (!ccOpenTab)
         _ccFocus = null;
@@ -17602,6 +17793,9 @@ function ccClose() {
     _ccDD = null;
     clearInterval(_ccTimer);
     _ccTimer = 0;
+    _ccArm = -1;
+    if (_ccDrag)
+        _ccDragStop();
     _ccFocus = null;
     _ccSwapSig = "";
     _ccFiltSig = "";
@@ -17697,6 +17891,7 @@ function ccBuildFrame() {
     sqc.id = "ccSquadCount";
     sqh.appendChild(sqc);
     sqh.appendChild(_ccEl("i", null, "SELECT A FOLLOWER BELOW TO ADD, REMOVE OR SWAP IT"));
+    sqh.lastChild.id = "ccSquadHint";
     sqx.appendChild(sqh);
     const sqr = _ccEl("div", "cc-sqbox-row"), sqb2 = _ccEl("div");
     sqb2.id = "ccSquadBox";
@@ -17716,6 +17911,12 @@ function ccBuildFrame() {
     const grid = _ccEl("div", "cc-grid");
     grid.id = "ccGrid";
     main.appendChild(grid);
+    grid.addEventListener("pointerdown", _ccDragDown);
+    for (const id of ["ccSidePane", "ccStripPane"]) {
+        const p = _ccEl("div", "cc-glpane");
+        p.id = id;
+        main.insertBefore(p, main.firstChild);
+    }
     const swp = _ccEl("div", "cc-swap");
     swp.id = "ccSwap";
     main.appendChild(swp);
@@ -17746,6 +17947,8 @@ function ccBuildFrame() {
         if (e.key === "Escape") {
             if (typeof cardPickIsOpen === "function" && cardPickIsOpen())
                 cardPickClose();
+            else if (_ccArm >= 0)
+                ccArm(-1);
             else if (ccSquadsOpen) {
                 ccSquadsOpen = false;
                 ccRender();
@@ -17811,6 +18014,7 @@ function ccRender() {
     if (sqBtn)
         sqBtn.classList.toggle("on", ccSquadsOpen);
     partyBoxRender();
+    _ccGlassMarks(root);
     {
         const c = document.getElementById("ccSquadCount");
         if (c)
@@ -17973,7 +18177,7 @@ function _ccRecruitTile(grid) {
         t.appendChild(_ccEl("div", "cc-rt-t"));
         t.appendChild(_ccEl("div", "cc-rt-s"));
         _ccClick(t, () => { const had = new Set(ccUnits({})); if (typeof recruitDo === "function")
-            recruitDo(); const fresh = ccUnits({}).filter(u => !had.has(u)); if (fresh.length === 1)
+            recruitDo(); _ccArm = -1; const fresh = ccUnits({}).filter(u => !had.has(u)); if (fresh.length === 1)
             ccFocusSet(fresh[0]); });
     }
     const cost = typeof recruitPrice === "function" ? recruitPrice() : typeof RECRUIT_COST !== "undefined" ? RECRUIT_COST : 30, have = typeof shardCount !== "undefined" ? shardCount : 0, can = have >= cost;
@@ -17997,7 +18201,7 @@ function _ccYouTile(grid) {
         t.appendChild(_ccEl("span", "cc-yname", "YOU"));
         t.appendChild(_ccEl("span", "cc-ysub"));
         t.appendChild(_ccEl("span", "cc-ypips"));
-        _ccClick(t, () => ccFocusYou());
+        _ccClick(t, () => { _ccArm = -1; ccFocusYou(); });
     }
     const on = _ccFocus === CC_YOU, cls = typeof playerClass === "function" ? playerClass() : null, sub = cls ? cls.name : "THE PLAYER";
     t.classList.toggle("sel", on);
@@ -18084,17 +18288,32 @@ function _ccMakeCard(r) {
     _ccClick(inf, () => { if (typeof unitInfoOpen === "function")
         unitInfoOpen(r.unit); });
     card.appendChild(inf);
-    _ccClick(card, () => { if (ccCarousel() && card.parentNode && card.parentNode.id === "ccGrid")
-        ccFocusSet(r.unit);
-    else {
-        ccToggle(r.unit);
-        ccRender();
-    } });
+    _ccClick(card, () => {
+        if (ccDragJustEnded())
+            return;
+        if (ccCarousel() && card.parentNode && card.parentNode.id === "ccGrid") {
+            if (_ccArm >= 0 && ccGlass()) {
+                if (partyIsMember(r.unit)) {
+                    _ccArm = -1;
+                    ccFocusSet(r.unit);
+                }
+                else
+                    ccPutInSlot(r.unit, _ccArm);
+                return;
+            }
+            ccFocusSet(r.unit);
+        }
+        else {
+            ccToggle(r.unit);
+            ccRender();
+        }
+    });
     return card;
 }
 function _ccUpdateCard(card, r) {
     card.style.setProperty("--c", _ccColour(r.element));
     card.classList.toggle("sel", r.selected);
+    card.classList.toggle("in-sq", typeof partyIsMember === "function" && partyIsMember(r.unit));
     if (typeof cardArtUnitClass === "function")
         cardArtMark(card, cardArtUnitClass(r.unit));
     const no = card.querySelector(".cc-no");
@@ -18343,6 +18562,9 @@ function _ccFocusBuild(box) {
     art.appendChild(lv);
     art.appendChild(el);
     art.appendChild(sc);
+    const eq = _ccEl("div", "cf-eqtabs");
+    eq.style.display = "none";
+    art.appendChild(eq);
     const txt = _ccEl("div", "cf-txt"), name = _ccEl("div", "cf-name"), state = _ccEl("span", "cf-state"), bars = _ccEl("div", "cf-bars");
     const rows = ["HEALTH", "POWER", "SPEED", "DEFENSE", "ATTACK"].concat(CC_MORE_STATS.map(x => x[1]), ["XP", "EVOLVES"]).map(k => { const r = _ccEl("div", "cf-bar"); r._k = k; r.appendChild(_ccEl("span", "cf-k", k)); const i = _ccEl("i"); i.appendChild(_ccEl("b")); r.appendChild(i); r.appendChild(_ccEl("em")); bars.appendChild(r); return r; });
     const en = _ccEl("div", "cf-enbox");
@@ -18359,7 +18581,7 @@ function _ccFocusBuild(box) {
     box.appendChild(prev);
     box.appendChild(card);
     box.appendChild(next);
-    return box._cf = { card, cv, lv, el, sc, name, state, rows, prev, next, txt, en, enSig: null, pc: null, pcSig: null, key: null, done: false };
+    return box._cf = { card, cv, lv, el, sc, name, state, rows, prev, next, txt, en, enSig: null, pc: null, pcSig: null, key: null, done: false, eq, eqSig: null };
 }
 function _ccFocusDraw(box) {
     const E = _ccFocusBuild(box), f = _ccFocus, list = _ccStripUnits(), walk = list.length > (f && list.indexOf(f) >= 0 ? 1 : 0);
@@ -18386,6 +18608,7 @@ function _ccFocusDraw(box) {
             E.en.appendChild(energyRow(f, "cf-en"));
         }
     }
+    _ccEqTabs(E, you ? null : f);
     if (you) {
         _ccFocusYou(E);
         return;
@@ -18502,7 +18725,11 @@ function _ccDrawSettings(side) {
     const sel = [one], S = ccSelectionSummary(sel);
     _ccDrawTeamPos(side, one);
     _ccDrawStyles(side, S, sel, true);
-    if (typeof equipRosterDraw === "function")
+    if (ccGlass()) {
+        if (typeof equipSpecialDraw === "function")
+            equipSpecialDraw(side, one);
+    }
+    else if (typeof equipRosterDraw === "function")
         equipRosterDraw(side, one);
     const row = _ccEl("div", "cc-row");
     side.appendChild(row);
@@ -59827,7 +60054,7 @@ function _partyTapped(ev) {
     const slot = t.closest(".sb-slot");
     if (!slot)
         return null;
-    return { f: slot._unit, info: !!t.closest(".sb-info"), x: !!t.closest(".sb-x"), ab: !!t.closest(".sb-ab"), ab2: !!t.closest(".sb-ab2"), ult: !!t.closest(".sb-ult, .sb-ultball"), peek: !!t.closest(".sb-peek"), call: slot._call || null };
+    return { f: slot._unit, i: typeof slot.getAttribute === "function" ? +slot.getAttribute("data-slot") : -1, info: !!t.closest(".sb-info"), x: !!t.closest(".sb-x"), ab: !!t.closest(".sb-ab"), ab2: !!t.closest(".sb-ab2"), ult: !!t.closest(".sb-ult, .sb-ultball"), peek: !!t.closest(".sb-peek"), call: slot._call || null };
 }
 function partyBarClick(ev) {
     if (ev.target && ev.target.closest && ev.target.closest(".sb-tuck")) {
@@ -60165,9 +60392,19 @@ function _partyStripTab(E) {
         tab.setAttribute("aria-label", tucked ? "Slide the squad out (" + n + ")" : "Slide the squad in");
 }
 function partyBoxClick(ev) {
+    if (typeof ccDragJustEnded === "function" && ccDragJustEnded())
+        return;
     const hit = _partyTapped(ev);
     if (!hit)
         return;
+    if (!hit.x && !hit.info && !(hit.call && !hit.f) && typeof ccGlass === "function" && ccGlass()) {
+        const on = ccArm(hit.i) === hit.i;
+        if (hit.f)
+            ccFocusSet(hit.f);
+        else if (on && typeof ccShowCandidates === "function")
+            ccShowCandidates();
+        return;
+    }
     if (!hit.f) {
         if (hit.call)
             partyAdd([hit.call]);
@@ -60427,6 +60664,37 @@ function partySwap(out, inn) {
     _partySay("SWAPPED IN · " + (typeof unitTypeLabel === "function" ? unitTypeLabel(inn) : "FOLLOWER"), "#19e6c1");
     partyBarRender(true);
     return true;
+}
+function partyPutInSlot(u, i) {
+    if (!_partyFollower(u) || !Number.isInteger(i) || i < 0 || i >= PARTY.max)
+        return false;
+    const at = partyOrdered().find(m => m.partySlot === i) || null;
+    if (at === u)
+        return true;
+    if (partyIsMember(u)) {
+        const was = u.partySlot;
+        u.partySlot = i;
+        if (at)
+            at.partySlot = was;
+        partyBarRender(true);
+        return true;
+    }
+    if (at) {
+        if (!partySwap(at, u))
+            return false;
+    }
+    else if (!partyAdd([u]))
+        return false;
+    if (!partyIsMember(u))
+        return false;
+    if (u.partySlot !== i) {
+        const other = partyOrdered().find(m => m !== u && m.partySlot === i);
+        if (other)
+            other.partySlot = u.partySlot;
+        u.partySlot = i;
+        partyBarRender(true);
+    }
+    return u.partySlot === i;
 }
 function partyDisband() {
     const mem = partyMembers();

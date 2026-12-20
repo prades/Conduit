@@ -1,6 +1,7 @@
 // THE GLASS LOOK (docs/UI-STYLE.md "The glass look"; the owner, 2026-12-20: "a more glass/glossy high tech look", "Clear glossy glass", "clear glass with coloured edges"; the drafts design/ui-glass/
 // approved, the build "Yes! Looks great"): js/config.js GLASS (the 3D game only; ?glass=off the look before it), game.html "THE GLASS LOOK" and "THE GLASS LOOK OFF A BATTLE", js/facilitynet.js
-// _fnGlassDeck (the deck's lens), js/party.js (the bays: E.glass), js/mixtool.js (ROSTER's SQUAD n/3), js/techabilities.js (a utility's name and colour for its chip).
+// _fnGlassDeck (the deck's lens), js/party.js (the bays: E.glass), js/mixtool.js (ROSTER's SQUAD n/3), js/techabilities.js (a utility's name and colour for its chip); the roster, game.html "THE GLASS ROSTER" and js/commandcenter.js (its slots tapped or
+// dragged onto, js/party.js partyPutInSlot; its equip cards as tabs on the picture, _ccEqTabs).
 // In a real browser (no Chromium: it says so and passes): the HUD off a battle in the 3D game as the draft laid it out (the strip, the lens, the bays and ROSTER, THE CORE's pane), measured on the
 // page; and the same address with ?glass=off as it was. The battle screen's glass is checked where its pieces are: tests/cardbattle.js (the pins), tests/cardfan.js (the shelf).
 const fs = require('fs');
@@ -70,6 +71,31 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
     // a tap on the lens opens the deck (the CARDS sheet); a bay tapped once waits as EQUIPMENT / STRATEGY, its words given way
     if (G) { Q('#glDeck .gd-lens').click(); out.opened = document.body.classList.contains('cardsOpen'); if (typeof cardsClose === 'function') cardsClose(); step(2); }
     var s0 = QA('#squadBar .sb-slot')[0]; if (s0) { s0.click(); step(2); out.peek = s0.classList.contains('peek'); out.peekTxt = CS(s0.querySelector('.sb-txt'), null, 'visibility'); }
+    // THE ROSTER: two followers more, out of the squad, and the roster opened on the first member (its column, its slots, the hint, its equip tabs on its picture); a card put on, the empty tab tapped;
+    // in glass, a slot tapped and then a follower out of the squad; then another dragged up onto the first slot (pointer events, as a finger's)
+    [{ element: 'fire', role: 'brawler' }, { element: 'flux', role: 'sniper' }].forEach(function (s) { var f = testChamberMember({ element: s.element, role: s.role, evolved: true, level: 10 }, [player.x - 1, player.y + 1]); if (f) { f.testChamber = false; f.element = s.element; } });
+    partySync(false); if (typeof dialogueClear === 'function') dialogueClear(); ccOpen(); var m0 = partyOrdered()[0]; ccFocusSet(m0); step(1);
+    var NM = function (u) { return u ? unitTypeLabel(u) : null; }, ORD = function () { return partyOrdered().map(function (m) { return m.partySlot + ':' + NM(m); }).join(', '); };
+    var TABS = function () { return QA('#ccRoot .cf-eqtab').map(function (t) { var p = t.querySelector('.cf-eqpic'); return { r: R(t), empty: t.classList.contains('empty'), k: t.querySelector('.cf-eqk').textContent, n: t.querySelector('.cf-eqn').textContent, d: t.querySelector('.cf-eqd').textContent, pic: !!p.querySelector('svg') || p.className !== 'cf-eqpic' }; }); };
+    var OUTS = function () { return QA('#ccGrid .cc-card').filter(function (c) { return c._unit && c._unit.isFollower && !partyIsMember(c._unit); }); };
+    var C = out.cc = { glass: ccGlass(), open: !!ccOpenTab, slots: QA('#ccSquadBox .sb-slot').length, hint: Q('#ccSquadHint') ? Q('#ccSquadHint').textContent : null, art: R('#ccRoot .cf-art'), cv: R('#ccRoot .cf-art .cf-cv'), eqShown: CS('#ccRoot .cf-eqtabs', null, 'display'),
+      rows: QA('#ccSide .cc-dd-k').map(function (e) { return e.textContent; }), tabs0: TABS(), side: R('#ccSide'), pane: R('#ccSidePane'), skew: CS('#ccSide', null, 'transform'), outs: OUTS().length };
+    equipGrant('ward_fire'); equipGrant('ward_ice'); C.put = equipPut(m0, 0, 'ward_fire'); ccRender(); step(1); C.worn = equipSlots(m0).join(); C.tabs1 = TABS(); C.ward = { n: equipCard('ward_fire').name, d: equipShortText(equipCard('ward_fire')) };
+    var et = QA('#ccRoot .cf-eqtab')[1]; if (et) { et.click(); C.pick = cardPickIsOpen() ? _cpOpen.key : null; cardPickClose(); ccRender(); }
+    if (C.glass) {
+      var sl = function (i) { return Q('#ccSquadBox .sb-slot[data-slot="' + i + '"]'); };
+      C.ord0 = ORD(); sl(2).click(); C.armed = ccArmed(); C.armGl = sl(2).getAttribute('data-gl'); C.armRoot = Q('#ccRoot').classList.contains('gl-arm'); C.armHint = Q('#ccSquadHint').textContent;
+      var o1 = OUTS()[0]; C.tapWho = o1 ? NM(o1._unit) : null; if (o1) o1.click(); C.ord1 = ORD(); C.armed1 = ccArmed(); C.focus1 = NM(ccFocusUnit());
+      var o2 = OUTS()[0]; C.dragWho = o2 ? NM(o2._unit) : null;
+      if (o2) {
+        var PE = function (type, x, y, t) { (t || window).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 7, button: 0, isPrimary: true, pointerType: 'touch' })); };
+        var cb = o2.getBoundingClientRect(), sb = sl(0).getBoundingClientRect(), x0 = cb.left + cb.width / 2, y0 = cb.top + cb.height / 2, x1 = sb.left + sb.width * 0.6, y1 = sb.top + sb.height / 2;
+        PE('pointerdown', x0, y0, o2); PE('pointermove', x0, y0 - 30); for (var k = 1; k <= 8; k++) PE('pointermove', x0 + (x1 - x0) * k / 8, y0 - 30 + (y1 - y0 + 30) * k / 8);
+        C.overGl = sl(0).getAttribute('data-gl'); C.ghost = !!Q('#ccRoot .gl-ghost'); C.src = !!Q('#ccRoot .gl-src');
+        PE('pointerup', x1, y1); C.ord2 = ORD(); C.ghost2 = !!Q('#ccRoot .gl-ghost'); C.focus2 = NM(ccFocusUnit()); C.hint2 = Q('#ccSquadHint').textContent;
+      }
+    }
+    ccClose();
   } catch (e) { out.threw = out.threw || String(e && e.stack || e).slice(0, 600); }
   out.errs = window.__errs.slice(0, 6); var pre = document.createElement('pre'); pre.id = '__gl'; pre.style.display = 'none'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
   }, 6000);
@@ -133,6 +159,41 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         ok(ON.pane[2] + 12 <= c[0], 'the squad\'s pane runs into it: ' + ON.pane + ' / ' + c);
     });
 
+    group('IN A REAL BROWSER: THE ROSTER IN GLASS (the owner\'s round 2: "This column needs better alignment", the equip cards "over the picture", "small or rectangle")');
+    const slotOf = (ord, i) => (String(ord || '').split(', ').find(s => s.startsWith(i + ':')) || '').slice(String(i).length + 1);
+    const outOf = (ord, nm) => !String(ord || '').split(', ').some(s => s.slice(s.indexOf(':') + 1) === nm);
+    const HINT = 'DRAG A FOLLOWER UP INTO A SLOT \u00b7 OR TAP A SLOT, THEN A FOLLOWER';
+    check('the roster opens in glass: the squad\'s three slots, the hint (drag or tap), the column on the slant over its own pane in the window; in the column TEAM POSITION and PLAY STYLE (SPECIAL ATTACK too, on a form some card attack is for) and no CARD 1 or CARD 2', () => {
+        if (ON === null) { console.log('       (no Chromium here: not run)'); return; }
+        ok(run, 'the page did not run'); const C = ON.cc; ok(C, 'no roster measured');
+        same(C.glass, true, 'ccGlass()'); same(C.open, true, 'the roster open'); same(C.slots, 3, 'the slots'); same(C.hint, HINT, 'the hint');
+        ok(/^matrix\(1, 0, -0\.158/.test(C.skew || ''), 'the column not on the slant: ' + C.skew); ok(C.pane && C.side && C.pane[2] <= ON.W && C.side[2] <= ON.W, 'the column out of the window: ' + C.pane + ' / ' + C.side);
+        ok(C.rows.some(k => /^TEAM POSITION/.test(k)) && C.rows.indexOf('PLAY STYLE') >= 0 && !C.rows.some(k => /^CARD \d/.test(k)), 'the column\'s rows: ' + C.rows); ok(C.outs >= 2, 'the followers out of the squad: ' + C.outs);
+    });
+    check('its two equip cards, small tabs stacked over the foot of its picture and the picture above them; empty, each a blank tab (CARD n, EMPTY, NO CARDS YET); HEAT SHIELD put on (and another card had) shows its picture, name and words, the other still blank and the same size; the blank tab tapped opens the picker for its slot', () => {
+        if (ON === null) { console.log('       (no Chromium here: not run)'); return; }
+        const C = ON.cc; ok(C && C.eqShown !== 'none', 'the tabs hidden'); same(C.tabs0.length, 2, 'the tabs');
+        C.tabs0.forEach((t, i) => { ok(t.empty && t.k === 'CARD ' + (i + 1) && t.n === 'EMPTY' && t.d === 'NO CARDS YET', 'an empty tab\'s words: ' + JSON.stringify(t)); ok(t.r[0] >= C.art[0] && t.r[2] <= C.art[2] && t.r[1] >= C.art[1] && t.r[3] <= C.art[3], 'a tab off the picture: ' + t.r + ' / ' + C.art); });
+        const [a, b] = C.tabs0; ok(b.r[1] >= a.r[3] && near(b.r[3], C.art[3] - 8, 3) && near(a.r[3] - a.r[1], b.r[3] - b.r[1]), 'not stacked at the picture\'s foot: ' + a.r + ' / ' + b.r + ' / ' + C.art);
+        ok(C.cv && C.cv[3] <= a.r[1] + 2, 'the picture runs under the tabs: ' + C.cv + ' / ' + a.r);
+        same(C.put, true, 'equipPut'); same(C.worn, 'ward_fire,', 'the card worn'); const [w, e] = C.tabs1;
+        ok(w && !w.empty && w.n === C.ward.n && w.d === C.ward.d && w.pic && /^CARD 1 \u00b7 /.test(w.k), 'the worn tab: ' + JSON.stringify(w) + ' / ' + JSON.stringify(C.ward));
+        ok(e && e.empty && e.d === 'TAP TO PUT A CARD ON' && near(e.r[3] - e.r[1], w.r[3] - w.r[1]), 'the blank tab: ' + JSON.stringify(e)); same(C.pick, 'card1', 'the picker the blank tab opened');
+    });
+    check('a squad slot tapped waits (PICK A FOLLOWER on it, the hint says what to do); a follower out of the squad tapped goes into that slot, the one there out, the wait over, the follower in view', () => {
+        if (ON === null) { console.log('       (no Chromium here: not run)'); return; }
+        const C = ON.cc; same(C.armed, 2, 'the slot waiting'); same(C.armGl, 'PICK A FOLLOWER', 'its label'); same(C.armRoot, true, 'the roster\'s gl-arm'); same(C.armHint, 'SLOT 3: TAP A FOLLOWER BELOW \u00b7 TAP THE SLOT AGAIN TO STOP', 'the hint');
+        const was = slotOf(C.ord0, 2); ok(C.tapWho && was, 'nobody to tap: ' + C.ord0); same(slotOf(C.ord1, 2), C.tapWho, 'slot 3 after the tap (' + C.ord1 + ')'); ok(outOf(C.ord1, was), was + ' still in the squad: ' + C.ord1);
+        same(C.armed1, -1, 'still waiting'); same(C.focus1, C.tapWho, 'in view');
+    });
+    check('a follower dragged up onto slot 1: over it the slot says DROP \u00b7 (the one there) OUT, a ghost follows the finger, the card itself dims; dropped, it is in slot 1, the one there out, the ghost gone, it in view', () => {
+        if (ON === null) { console.log('       (no Chromium here: not run)'); return; }
+        const C = ON.cc, was = slotOf(C.ord1, 0); ok(C.dragWho && was, 'nobody to drag: ' + C.ord1);
+        same(C.overGl, 'DROP \u00b7 ' + was + ' OUT', 'the slot\'s label'); same(C.ghost, true, 'the ghost'); same(C.src, true, 'the card dimmed');
+        same(slotOf(C.ord2, 0), C.dragWho, 'slot 1 after the drop (' + C.ord2 + ')'); ok(outOf(C.ord2, was), was + ' still in the squad: ' + C.ord2);
+        same(C.ghost2, false, 'the ghost left behind'); same(C.focus2, C.dragWho, 'in view'); same(C.hint2, HINT, 'the hint after');
+    });
+
     const OFF = realPage('dev&tutorial=skip&engine=3d&battles=cards&instinct&glass=off', POST, '1366,886');
     group('IN A REAL BROWSER: ?glass=off, THE LOOK BEFORE IT');
     check('the same address with ?glass=off: no glass, the deck\'s dial on the canvas, ALL, HOLD and COME shown, ROSTER without SQUAD n/3, the room\'s tag and the squad\'s strip where they were', () => {
@@ -143,6 +204,12 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         same(OFF.sq, null, 'ROSTER\'s SQUAD n/3'); ok(OFF.tabs !== 'none', 'ALL, HOLD and COME hidden');
         ok(OFF.strip && near(OFF.strip[2] - OFF.strip[0], 470), 'the room\'s tag: ' + OFF.strip); ok(OFF.pane && !near(OFF.pane[0], 12), 'the squad\'s strip: ' + OFF.pane);
         ok(OFF.slots.length === 3 && OFF.slots.every(b => /^LV \d+ \u00b7 FOLLOWING$/.test(b.sub)), 'the old cards\' words: ' + OFF.slots.map(b => b.sub)); same((OFF.slots[0] || {}).ab, '\u2726 MOVE', 'the old chip\'s words');
+    });
+    check('?glass=off, the roster as it was: CARD 1 and CARD 2 in the column, no tabs on the picture, the old hint, the column not slanted', () => {
+        if (OFF === null) { console.log('       (no Chromium here: not run)'); return; }
+        const C = OFF.cc; ok(C, 'no roster measured'); same(C.glass, false, 'ccGlass()'); same(C.open, true, 'the roster open');
+        ok(C.rows.indexOf('CARD 1') >= 0 && C.rows.indexOf('CARD 2') >= 0, 'the column\'s rows: ' + C.rows); same(C.eqShown, 'none', 'the tabs'); same(C.tabs0.length, 0, 'tabs made');
+        same(C.hint, 'SELECT A FOLLOWER BELOW TO ADD, REMOVE OR SWAP IT', 'the hint'); ok(!/matrix/.test(C.skew || ''), 'the column slanted: ' + C.skew);
     });
 
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');
