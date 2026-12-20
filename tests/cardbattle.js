@@ -1491,7 +1491,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.free = [playerAmmo, playerShotsFired - s0].join(); o.after = cardBattleTurnInfo().who === 'foe' || _cb.round > r0; o.hit = [DMG_HIT_SMASH.type, DMG_HIT_SMASH.player, CARD_BATTLE.smash.damage].join();
             __toYou(); o.again = [__gsUp(f), cardBattleCards(player).find(c => c.kind === 'smash').ready].join(); __gsOff(); return o; })()`);
         same(r.next, true, 'fixture: the cube next to the enemy'); same(r.card, 'true|A blow with the gun on an enemy next to you: 36, no ammo. Too far, you walk up.|true|true', 'its card'); same(r.reach, true, 'in reach'); same(r.played, true, 'played'); same(r.act, 'act,true,smash,false', 'its turn (no walk)');
-        ok(Math.abs(r.dealt - r.want) < 1.5, 'the blow took ' + r.dealt + ', not ' + r.want); ok(r.frames >= 20 && r.frames < 120, 'its turn took ' + r.frames + ' frames'); same(r.free, '0,0', 'rounds (left, fired)'); same(r.after, true, 'the enemies\' turn after it'); same(r.hit, 'crushing,true,36', 'its kind of hit and its damage');
+        ok(Math.abs(r.dealt - r.want) < 1.5, 'the blow took ' + r.dealt + ', not ' + r.want); ok(r.frames >= 12 && r.frames < 120, 'its turn took ' + r.frames + ' frames'); /* (at least the beat after its blow: 12 frames since 2026-12-20, 24 before) */ same(r.free, '0,0', 'rounds (left, fired)'); same(r.after, true, 'the enemies\' turn after it'); same(r.hit, 'crushing,true,36', 'its kind of hit and its damage');
         same(r.again, 'true,true', 'the next round (its turn, SMASH ready)');
     });
     check('SMASH on an enemy out of reach: the cube\'s turn is a walk towards it, by its own pace on the squares, round everyone, as a follower\'s (§2.39); nothing is hit, no round spent, where it stops is its square, nearer the enemy; the card is ready the next round and, next to it then, the blow lands', () => {
@@ -1989,7 +1989,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             let n = 0; for (; n < 400 && _cb.turn.who === 'act' && _cb.turn.kind === 'wait'; n++) __live(1); o.beat = n; o.after = _cb.turn.who + ':' + (_cbCurrent() === g); o.acted = _cb.acted.has(f);
             __round(); __live(2); let fired = false; for (let i = 0; i < 600 && !fired; i++) { const T2 = _cb.turn; if (T2 && T2.who === 'act' && T2.f === f && T2.kind === 'basic') fired = true; else __live(1); } o.fired = fired; o.gone = !_cb.charge.has(f); CARD_BATTLE.showAll = false; return o; })()`);
         same(r.aura, 'aura:2:true', 'its aura, its pips, its colour'); same(r.focus, 'aura:#ffe733', 'a FOCUSED one'); same(r.notPassed, true, 'not passed over as the round begins'); same(r.left, 1, 'a turn off its charge'); same(r.turn, 'act:wait:true:CHARGING · 1 TURN LEFT', 'its turn, said'); same(r.held, true, 'it holds still for it'); same(r.still, true, 'its aura while it waits');
-        ok(r.beat >= 40 && r.beat < 80, 'its moment (frames): ' + r.beat); same(r.after, 'you:true', 'then the next follower\'s turn'); same(r.acted, true, 'its turn is over'); same(r.fired, true, 'its charge done, it fires'); same(r.gone, true, 'no longer charging');
+        ok(r.beat >= 22 && r.beat < 80, 'its moment (frames): ' + r.beat);   /* (two beats: 24 frames since 2026-12-20, 48 before) */ same(r.after, 'you:true', 'then the next follower\'s turn'); same(r.acted, true, 'its turn is over'); same(r.fired, true, 'its charge done, it fires'); same(r.gone, true, 'no longer charging');
     });
 
     group('CONDUIT CARDS, THE FIRST THREE (docs/DEALT-CARDS.md §4.9; the owner, 2026-11-30: "I like the conduit cards"; "I think we should have class cards"; the cube first; with no serum, no serum card)');
@@ -3288,7 +3288,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             { const { R, rob } = __rob('carrier_fire'); TECH_SECOND.on = true; R.canAct = true; const Y = __robBunch(R); __robEmpty(rob); rob.en.on.set(R, Array(8).fill('fire'));
               __spRound(); const P = rob.plays.get(R), c = P && P.cast; o.plan = !!c && c.n >= 2 && circuitEnergyOf(R).length === 8 - cardBattleCost(R, c.kind, c.id);
               const name = c ? (_cbAllCards(R).find(k => k.kind === c.kind && (k.id || null) === (c.id || null)) || {}).name : '?'; o.name = name;
-              cardBattlePlay(Y[1], 'basic', null, R, true); cardBattleEndTurn(); __spOut(); o.hurt = Y.filter(u => u.health < 1e5).length; o.log = cardBattleLog().some(t => t.indexOf('QUILLSTONE \u00b7 ' + name) >= 0); cardBattleReset(); }
+              const cp = CARD_BATTLE.chances.primary; CARD_BATTLE.chances.primary = 0;   /* (no stun from your follower's hit before its slot: a stun landed before its slot costs it its turn, and since the quicker play-out of 2026-12-20 one has not worn off by then) */
+              try { cardBattlePlay(Y[1], 'basic', null, R, true); cardBattleEndTurn(); __spOut(); } finally { CARD_BATTLE.chances.primary = cp; } o.hurt = Y.filter(u => u.health < 1e5).length; o.log = cardBattleLog().some(t => t.indexOf('QUILLSTONE \u00b7 ' + name) >= 0); cardBattleReset(); }
             { const { R, rob } = __rob('carrier_fire'); TECH_SECOND.on = true; R.canAct = true; const Y = __robBunch(R); __robEmpty(rob); rob.en.on.set(R, Array(8).fill('fire')); o.one = !!_ccCast(rob, R, { mods: [], act: null, paid: [] }, Y[0], [Y[0]], 'ult'); cardBattleReset(); }
             { const { L, rob } = __rob('carrier_electric'); TECH_SECOND.on = true; for (const a of L) a.canAct = true; __robBunch(L[1]); __robEmpty(rob); for (const a of L) rob.en.on.set(a, Array(8).fill('electric')); __spRound(); o.surge = _cb.round + ':' + [...rob.plays.values()].filter(P => P.cast).length; cardBattleReset(); }
             return o; })()`);
@@ -3332,6 +3333,41 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(/if \(D\) own \+= _cbArea\(R, D\) \* 3;/.test(cb) && /_dlgBox\.w > 0 \? \[_dlgBox\.x/.test(cb), 'the pins keep off the talking box while it shows');
         ok(/life: moment === "challenge" \? CIRCUIT\.talkLife : 0/.test(ci), 'the challenge line is the short one');
         ok(/battleFace\(kind, px\), tc \|\| t\.color/.test(cb), 'a hit\'s number in its type\'s colour');
+    });
+
+    // A QUICKER PLAY-OUT AND THE BIG MOMENTS (2026-12-20; the owner, of a round playing out: "It pauses for too long and doesn't emphasize anything. Maybe zoom in on some important things like I
+    // mentioned"; asked: "Only the big moments", "About a third quicker"). Measured first (a robot battle timed frame by frame): a robot's form's Secondary waited out actMax (5 s) every time, and a
+    // hit waited out the attacker's real-time rest; both fixed with the beat halved.
+    check('A QUICKER PLAY-OUT: the beat after a blow 12 frames (24 before) and after a walk 6 (12); a robot\'s form\'s Secondary over once its effect is (WOBBLE SLAM, not 300 frames: its effect cleared as a follower\'s cycle clears it); your follower\'s basic hit and a robot\'s form\'s bite go without waiting out a real-time rest', () => {
+        const r = J(`(function(){ const o = { beat: CARD_BATTLE.beat, step: CARD_BATTLE.stepBeat };
+            { const { R, rob } = __rob('carrier_core', ['jellyram']); TECH_SECOND.on = true; R.canAct = true; const Y = __robBunch(R); __robEmpty(rob); let n = 0; const on = __robCast(R, rob, 'move', 'wobble_slam', Y[0], Y, () => { n++; }); o.cast = [on, n < 150, !R._altLive].join(); o.n = n; cardBattleReset(); }
+            { const { f, R, rob } = __rob('carrier_fire'); __nextTo(R, f); R.canAct = true; __robEmpty(rob); R.attackCooldown = 40; _cb.turn = { who: 'foe', a: null, t0: _cbF(), hit: 0, queue: [R], run: false }; _cbNextFoe(); o.foe = [!!(_cb.turn && _cb.turn.a === R && !_cb.turn.walk), R.attackCooldown].join(); cardBattleReset(); }
+            { const { f, a } = __deck(3); __nextTo(f, a); f.attackCooldown = 40; CARD_BATTLE.plan = false; o.mine = [cardBattlePlay(f, 'basic', null, a), f.attackCooldown].join(); CARD_BATTLE.plan = true; cardBattleReset(); }
+            return o; })()`);
+        same(r.beat + ':' + r.step, '12:6', 'the beats'); same(r.cast, 'true,true,true', 'WOBBLE SLAM over in ' + r.n + ' frames, its effect cleared'); same(r.foe, 'true,0', 'a robot\'s form\'s bite: no rest left'); same(r.mine, 'true,0', 'your basic hit: no rest left');
+    });
+    check('THE BIG MOMENTS: while a round plays out the camera goes in close on a big hit (a quarter of its most health or more), a combo, a knockout (the next turn waiting a moment) and an Ultimate (its whole turn), a bigger moment taking the camera from a smaller one; nearer and lower, then back out; never in your planning, nor without the 3D view', () => {
+        const r = J(`(function(){ const o = {}; const { f, R, L } = __rob('carrier_fire', ['quillstone', 'quillstone']); const R2 = L[1]; CARD_BATTLE.bigCam.force = true; const g = followers[1];
+            const big = () => { const B = cardBattleBig(); return B ? B.kind + ':' + B.us.map(u => u === f ? 'f' : u === R ? 'R' : u === R2 ? 'R2' : u === g ? 'g' : '?').join('') : 'none'; };
+            _cb.turn = { who: 'you', t0: _cbF() }; _cb.playing = false; applyDamage(R, R.maxHealth * 0.6, f); o.plan = big();
+            _cb.playing = true; _cb.turn = { who: 'act', f, kind: 'basic', id: null, target: R, t0: _cbF(), hit: 0, fired: false, saved: null };
+            R.health = R.maxHealth; applyDamage(R, R.maxHealth * 0.1, f); o.small = big(); R.health = R.maxHealth; applyDamage(R, R.maxHealth * 0.6, f); o.hit = big();   /* (asked for 0.6: about 0.38 lands through its defense) */
+            if (!_cb.big) return o; const C0 = cardBattleCam(); for (let i = 0; i < 25; i++) { frame++; _cbBigTick(); } const B = _cb.big, a = B.a; const C1 = cardBattleCam(); _cb.big = null; const C2 = cardBattleCam(); _cb.big = B; o.near = [a > 0.9, C1.zoom > C2.zoom * 1.2, C1.pitch < C2.pitch].join();
+            cardBattleBigCombo(R, g); o.combo = big();
+            R2.health = 5; applyDamage(R2, 50, g); o.ko = big(); o.kept = _cbBigKept(); R.health = R.maxHealth; applyDamage(R, R.maxHealth * 0.6, f); o.koStays = big();
+            for (let i = 0; i < CARD_BATTLE.bigCam.kinds.ko.keep + 1; i++) { frame++; _cbBigTick(); } o.keptAfter = _cbBigKept();
+            _cb.turn = { who: 'act', f, kind: 'ult', id: null, target: R, t0: _cbF(), hit: 0, fired: true, saved: null }; frame++; _cbBigTick(); o.ult = big();
+            for (let i = 0; i < 200; i++) { frame++; _cbBigTick(); } o.ultHeld = big(); _cb.turn = { who: 'you', t0: _cbF() }; _cb.playing = false;
+            for (let i = 0; i < 120; i++) { frame++; _cbBigTick(); } o.back = big();
+            CARD_BATTLE.bigCam.force = false; _cb.playing = true; _cb.turn = { who: 'foe', a: R, t0: _cbF(), hit: 0, queue: [], run: false }; applyDamage(g, g.maxHealth * 0.5, R); o.noView = big();
+            _cb.playing = false; cardBattleReset(); return o; })()`);
+        same(r.plan, 'none', 'not in your planning'); same(r.small, 'none', 'an everyday hit: wide as before'); same(r.hit, 'hit:fR', 'a big hit: on the attacker and its target');
+        same(r.near, 'true,true,true', 'in close and lower, then the camera\'s own'); same(r.combo, 'combo:gR', 'a combo: on the one who made it and its target');
+        same(r.ko, 'ko:gR2', 'a knockout: on the one felled and the one who felled it'); same(r.kept, true, 'the next turn waits'); same(r.koStays, 'ko:gR2', 'a smaller moment does not take the camera from it'); same(r.keptAfter, false, 'a moment only');
+        same(r.ult, 'ult:fR', 'an Ultimate: on its caster and its target'); same(r.ultHeld, 'ult:fR', 'held its whole turn'); same(r.back, 'none', 'back out once the round is over'); same(r.noView, 'none', 'no 3D view: nothing');
+    });
+    check('THE BIG MOMENTS IN THE CODE: the knockout\'s wait in the three places a turn ends after its blow (your follower\'s, an enemy\'s bite, a robot\'s form\'s cast); a combo reports to the battle (js/combat.js)', () => {
+        const s = rd('js/cardbattle.js'); same((s.match(/!_cbBigKept\(\)/g) || []).length, 3, 'three places'); ok(/cardBattleBigCombo\(t, src\)/.test(rd('js/combat.js')), 'statusComboLand');
     });
 
     group('THE CUBE\'S OPTIONS (js/cubeoptions.js; docs/INSTINCT-BATTLES.md §5d, §9.10; the owner, 2026-12-04: "a little Quartet of cards", "Six, pick four", "Three for the battle", "Any time, once a round"; 2026-12-05: "let\'s build the next part of the player cards")');

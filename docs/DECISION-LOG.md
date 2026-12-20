@@ -5103,3 +5103,11 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - **Passed over:** keeping the acting form on screen; fewer floating words; a readable turn order.
 - **The agent's, provisional:** the banner's wording (ROBOT · FORM: MOVE → TARGET), the 3 s, the card's look and what it counts (how many cards, never which, so nothing of the robot's plan shows: `INSTINCT-BATTLES.md` §9.29), the colours and the 1.5×.
 - Affected: `js/cardbattle.js`, `js/cardfan.js`, `js/dialogue.js`, `js/circuit.js`, `game.html`; `CARD-BATTLES.md` §2.98, `FACILITY-CIRCUIT.md` §4.
+
+## 2026-12-20 · A quicker play-out, the camera in on the big moments (build `2026-11-17lw`, branch `claude/zen-cerf-3m8mq5`)
+- **Asked** (the owner): "the pause whenever the battle turn is being conducted. It pauses for too long and doesn't emphasize anything. Maybe zoom in on some important things like I mentioned."
+- **Decided by the owner** (two question boxes): **"Only the big moments"**: the camera goes in close only for an Ultimate, a knockout, a big hit or a status combo, and stays wide for an ordinary hit. **"About a third quicker"**: the dead waits cut (the beat after a blow 0.4 s → 0.2 s, a turn lost to a status or a charge half as long), the attacks looking the same.
+- **Passed over:** "Every move + closer on big ones" (the agent's recommendation) and "Every move, same closeness"; "About half the time" and "A 1x / 2x speed button".
+- **Found and fixed with it** (by measuring, both the robots' and yours): a robot's form's Secondary waited out the turn's longest time, 5 s, every time; an everyday hit waited out a cooldown left from the real-time fight. With these and the halved beats, a round against an arena robot went from 3.8 s to 1.7 s on average.
+- **The agent's, provisional:** beat 12 and stepBeat 6 frames; a big hit a quarter of the target's maximum health; the shots' lengths (an Ultimate its turn and 0.4 s, a knockout 0.9 s with the next turn waiting 0.6 s, a big hit or a combo 0.67 s), how close and how low the camera goes, the 6 tiles within which the doer is in the shot too.
+- Affected: `js/cardbattle.js`, `js/combat.js`, `tests/cardbattle.js`; `CARD-BATTLES.md` §2.99, `FACILITY-CIRCUIT.md` §4. Status: **implemented**; `tests/cardbattle.js` A QUICKER PLAY-OUT, THE BIG MOMENTS. Not seen on an iPad.

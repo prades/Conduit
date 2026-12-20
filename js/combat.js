@@ -117,7 +117,7 @@ const statusComboFlashes = [];   // (each combo's flash while it lasts, { u, id,
 function statusComboNote(t, id, v) { const C = STATUS_COMBOS[id]; if (!t || !C) return; t._comboPend = (t._comboPend || 0) | C.bit; if (v !== undefined) (t._comboVal || (t._comboVal = {}))[id] = v; }
 function statusComboShown() { return typeof VIEW3D !== "undefined" && !!VIEW3D && !!VIEW3D.showing; }
 // the hit landed on t: its combos said
-function statusComboLand(t, src) { const bits = t._comboPend || 0; t._comboPend = 0; if (!bits) return 0; let n = 0; for (const id in STATUS_COMBOS) if (bits & STATUS_COMBOS[id].bit) { statusComboSay(t, id, t._comboVal ? t._comboVal[id] : undefined); n++; } return n; }
+function statusComboLand(t, src) { const bits = t._comboPend || 0; t._comboPend = 0; if (!bits) return 0; let n = 0; for (const id in STATUS_COMBOS) if (bits & STATUS_COMBOS[id].bit) { statusComboSay(t, id, t._comboVal ? t._comboVal[id] : undefined); n++; } if (n && typeof cardBattleBigCombo === "function") cardBattleBigCombo(t, src); return n; }   // (THE BIG MOMENTS: the battle's camera in on it, js/cardbattle.js)
 function statusComboSay(t, id, v) {
     const C = STATUS_COMBOS[id], f = typeof frame !== "undefined" ? frame : 0; if (!t || !C) return false;
     const at = t._comboAt || (t._comboAt = {}); if (at[id] !== undefined && f - at[id] < STATUS_COMBO.every && f >= at[id]) return false; at[id] = f;

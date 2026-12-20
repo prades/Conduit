@@ -4,6 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-20
 
+### Build `2026-11-17lw` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17lu`) · A QUICKER PLAY-OUT, THE CAMERA IN ON THE BIG MOMENTS
+- **The ask** (the owner, 2026-12-20): "the pause whenever the battle turn is being conducted. It pauses for too long and doesn't emphasize anything. Maybe zoom in on some important things like I mentioned." In question boxes: "Only the big moments", "About a third quicker" (`CARD-BATTLES.md` §2.99).
+- **Two stalls fixed** (found by timing 60 rounds against each arena robot): a robot's form's Secondary waited 5 s after its cast, its effect's mark never cleared on the robots' side (`js/cardbattle.js` `_cbFoeCastTick`); an everyday hit, yours or a robot's, waited out a cooldown left from the real-time fight (`cardBattlePlay`, `_cbNextFoe`).
+- **The waits halved:** `CARD_BATTLE.beat` 24 → 12 frames (0.2 s after a blow), `stepBeat` 12 → 6; a turn lost to a status or a charge half as long. A round: 3.8 s → 1.7 s on average.
+- **The big moments** (`CARD_BATTLE.bigCam`, `_cbBigAt`, `_cbBigTick`, `cardBattleBigCombo` from `js/combat.js` `statusComboLand`): the 3D camera eases in, lower, on an Ultimate (its turn), a knockout (0.9 s, the next turn waiting 0.6 s), a hit of a quarter of the target's maximum health or more, or a status combo (0.67 s each); an ordinary hit stays wide. The robots' forms get the same.
+- **The agent's, provisional:** the beats, the quarter, the shots' lengths, closeness and pitch.
+- **Checked:** `tests/cardbattle.js` A QUICKER PLAY-OUT, THE BIG MOMENTS, THE BIG MOMENTS IN THE CODE (two old checks' frame counts loosened to the new beat; R4's ITS PLAN check turns the extra-effect rolls off around its play-out). Not seen on an iPad.
+
 ### Build `2026-11-17lu` · branch `claude/element-chart` (over `2026-11-17lt`) · THE ROBOT EASY TO READ IN A BATTLE
 - **The ask** (the owner, 2026-12-20): "Go through and make sure that the robot in battle is easy to read for the player." After the agent's audit, the owner picked four in question boxes: "Say the robot's move", "Speech box out of the way", "Robot card by YOU card", "Bigger hit numbers" (`CARD-BATTLES.md` §2.98).
 - **Its move in the banner** (`js/cardbattle.js` `_cbFoeSay`): FIRE CARRIER · QUILLSTONE: EMBER SLASH → BRAWLER, for its hit, its Secondary, its Ultimate, a walk or a block (ENEMY TURN · QUILLSTONE before).
