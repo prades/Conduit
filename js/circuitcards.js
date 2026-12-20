@@ -129,7 +129,7 @@ const CIRCUIT_PLAY = {
 
 function _ccRob() { return typeof _cb !== "undefined" && _cb && _cb.rob ? _cb.rob : null; }
 function circuitCardsOn() { return !!_ccRob() && typeof cardBattleDeckOn === "function" && cardBattleDeckOn(); }
-function circuitCardsState() { const R = _ccRob(); if (!R) return null; return { id: R.id, style: R.style, energy: { pool: R.en.pool.length, hand: R.en.hand.slice(), used: R.en.used.length, on: [...R.en.on].map(([a, L]) => [a, L.slice()]) }, tactic: { pool: R.tc.pool.length, hand: R.tc.hand.slice(), dull: R.tc.dull.slice(), used: R.tc.used.length }, inst: { ticks: R.inst.ticks, level: R.inst.level }, played: R.played.slice() }; }
+function circuitCardsState() { const R = _ccRob(); if (!R) return null; return { id: R.id, style: R.style, energy: { pool: R.en.pool.length, hand: R.en.hand.slice(), used: R.en.used.length, on: [...R.en.on].map(([a, L]) => [a, L.slice()]) }, tactic: { pool: R.tc.pool.length, hand: R.tc.hand.slice(), dull: R.tc.dull.slice(), used: R.tc.used.length }, inst: { ticks: R.inst.ticks, level: R.inst.level }, played: R.played.slice(), refresh: !!R.refresh, refreshN: R.refreshN | 0 }; }
 function circuitDeckOf(id, stage) {   // its deck at the stage it is on (`stages`, every robot's since 2026-12-20; a deck with `more`, the older shape, still read: its deck and, a stage at a time, `more`)
     let D = CIRCUIT_DECKS[id]; if (!D) return null; const S = stage || (typeof circuitStageOf === "function" ? circuitStageOf(id) : 1);
     if (D.stages) D = D.stages[Math.max(1, Math.min(D.stages.length, S)) - 1];
@@ -271,9 +271,12 @@ function _ccInstCard(a, id) { const R = _ccRob(), C = CARD_CHANCE[id]; if (!R ||
 // ── THE ROUND BEGINS: its draw, then its plan (js/cardbattle.js _cbFoePlan: each form's prey and block roll are made first) ──
 function _ccDraw() {
     const R = _ccRob(); R.round = _cb.round; R.inst.el = {}; R.shield = false; for (const a of _cb.foes) if (a) a._cbTeamShield = false;   // (HOLD THE LINE's shield lasts till its next round, as yours)
-    if (R.opened) { const n = _cbDullFlush(R); if (n) _cbLogAdd(R.name + " · " + n + (n === 1 ? " CARD" : " CARDS") + " DISCARDED AND REPLACED", "foe"); }   // (THE DISCARD: what it dulled last round, replaced first)
+    const fresh = R.opened && R.refreshN > 0 ? R.refreshN : 0; R.refresh = false; R.refreshN = 0;   // (THE DECK HELPER's REFRESH HAND, its: decided last round, _ccDull; its hand's size kept as that round ended, circuitCardsRoundEnd)
+    if (fresh) _cbHandAllUsed(R);   // (the whole hand, what it dulled too, to its used pile: the fresh hand comes in place of the discard's replacements and its Instinct draw, below)
+    else if (R.opened) { const n = _cbDullFlush(R); if (n) _cbLogAdd(R.name + " · " + n + (n === 1 ? " CARD" : " CARDS") + " DISCARDED AND REPLACED", "foe"); }   // (THE DISCARD: what it dulled last round, replaced first)
     if (!R.tc.pool.length && !R.en.pool.length && (R.tc.used.length || R.en.used.length)) { _cbPileShuffle(R, R.en.pool.concat(R.en.used), R.tc.pool.concat(R.tc.used)); R.en.used = []; R.tc.used = []; _cbLogAdd(R.name + " · SHUFFLE", "foe"); }   // (SHUFFLE, as yours: only once its deck is empty, both kinds, the owner, 2026-12-20, "Only when the deck is empty"; it was: with no tactic card in its hand)
     if (!R.opened) { R.opened = true; _cbPileOpen(R); return; }   // (its opening hand: six, 2 energy and 2 other cards sure)
+    if (fresh) { const got = _cbPileDraw(R, fresh); _cbLogAdd(R.name + " · REFRESHES ITS HAND · " + got + (got === 1 ? " NEW CARD" : " NEW CARDS") + " · NO INSTINCT DRAW", "foe"); R.dullAt = { at: _cbF(), name: null, refresh: true }; return; }   // (a float over its card, js/cardfan.js _cfRobPlate)
     _cbPileDraw(R, Math.max(1, R.inst.level));   // (its round's draw: its Instinct level, off the top)
 }
 function _ccHunt(yours) {   // HUNTER's prey: a slowed one of yours, else the one with least health (a tie: the nearer to its forms)
@@ -316,8 +319,12 @@ function _ccDull() {   // its plan made: at most one tactic card it cannot pay f
     const R = _ccRob(); if (!R || !circuitCardsOn()) return 0;
     { const S = typeof circuitTutorialRobotScript === "function" ? circuitTutorialRobotScript(R) : null; if (S && S.calm) return 0; }   // (battle 1's Carrier, calm while the Crystal teaches: it touches no card)
     const forms = _ccForms(); if (!forms.length) return 0; let pick = null, best = -1;
-    for (const id of R.tc.hand) if (!_ccPayable(id, forms)) { const n = _ccPrice(id, forms); if (n > best) { best = n; pick = id; } }
+    let dear = 0; for (const id of R.tc.hand) if (!_ccPayable(id, forms)) { dear++; const n = _ccPrice(id, forms); if (n > best) { best = n; pick = id; } }
     if (pick === null) return 0;
+    if (R.refresh) return 2;   // (decided already this round)
+    { const n = _cbPileHandN(R), lv = Math.max(1, (R.inst && R.inst.level) || 1);   // (THE DECK HELPER, its, the owner, 2026-12-20: "When there's not enough energy to play their cards", by your rule: only while its Instinct level reaches its hand's size; else the one card dulled, below.
+        // The agent's reading: "their cards", two or more it cannot pay for; one such card is dulled as before (a refresh brings no Instinct draw, so a hand of one refreshed each round would never grow)
+        if (dear >= 2 && n > 0 && lv >= n) { R.refresh = true; _cbLogAdd(R.name + " · WILL REFRESH ITS HAND · IT CANNOT PAY FOR ITS CARDS · INSTINCT " + lv + " · HAND " + n, "foe"); return 2; } }
     R.tc.hand.splice(R.tc.hand.indexOf(pick), 1); R.tc.dull.push(pick);
     _cbLogAdd(R.name + " · DISCARDS " + CARD_CHANCE[pick].name + " · IT CANNOT PAY FOR IT", "foe");
     R.dullAt = { at: _cbF(), name: CARD_CHANCE[pick].name };   // (THE DISCARD, SEEN: a float over the robot's card, js/cardfan.js _cfRobPlate)
@@ -562,6 +569,7 @@ function circuitCardsSlotEnd() { if (!_ccRob()) return; for (const a of _cb.foes
 // ── THE ROUND ENDS: the energy left in its hand onto its forms (the form holding least; QUAKE's DUSTJAW, CHANNELER's battery, while they save); another element's energy lapses ──
 function circuitCardsRoundEnd() {
     const R = _ccRob(); if (!R) return; circuitCardsSlotEnd();
+    if (R.refresh) { const n = _cbPileHandN(R), lv = Math.max(1, (R.inst && R.inst.level) || 1); if (n > 0 && lv >= n) R.refreshN = n; else { R.refresh = false; R.refreshN = 0; } }   // (REFRESH HAND's size: its hand as its round ends, before its energy goes to its forms; the level checked again)
     /* (ONE DECK: the cards that are not energy stay in its hand, as in yours; what it dulled waits for its next round, _ccDull) */
     for (const el of R.en.hand.slice()) { const B = R.P.surge && R.save && R.save.form, S = R.P.sink ? _ccForms().find(a => _ccSinker(a) && a.element === el && (R.en.on.get(a) || []).length < _ccUltCost(a)) : B && _ccForms().indexOf(B) >= 0 && B.element === el ? B : null;   // (CHANNELER: to its battery, 2026-12-20; it was to the form holding least)   // (QUAKE: to its DUSTJAW till it holds its SINKHOLE's cost)
         const L = S || _ccForms().sort((p, q) => ((R.en.on.get(p) || []).length - (R.en.on.get(q) || []).length))[0]; if (!L) break; R.en.hand.splice(R.en.hand.indexOf(el), 1); let on = R.en.on.get(L); if (!on) { on = []; R.en.on.set(L, on); } on.push(el); }

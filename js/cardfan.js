@@ -149,15 +149,55 @@ function _cfFace(d, f) {
 function cardFanSync(E, html, away) {
     if (!E || !E.scr || typeof document === "undefined" || !document.createElement) return;
     const on = cardFanOn(); if (E.scr.classList) E.scr.classList.toggle("cf-on", on);
-    if (!on) { if (_cf && _cf.el && _cf.el.remove) _cf.el.remove(); _cf = null; return; }
+    if (!on) { if (_cf && _cf.el && _cf.el.remove) _cf.el.remove(); if (_cf && _cf.bot && _cf.bot.remove) _cf.bot.remove(); _cf = null; return; }
     if (!_cf) _cf = { el: null, key: "", up: null, html: "", view: "hand", who: undefined, popAt: -1e9 };
     if (!_cf.el || !_cf.el.isConnected) { const el = document.createElement("div"); el.id = "cbFan"; el.addEventListener("pointerdown", _cfDown); el.addEventListener("click", _cfClick); E.scr.appendChild(el); _cf.el = el; _cf.key = ""; }
     if (_cf.el.classList) _cf.el.classList.toggle("away", !!away);
+    _cfBot(E);   // (THE DECK HELPER: the drone by the hand, below)
     if (_cf.orb) return;   // (an orb held on its plate, REARRANGING: nothing made anew under the finger)
     const sq = (typeof _cb !== "undefined" && _cb.squad) || [], live = sq.map(f => f ? (typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.round(f.health || 0)) + ":" + (typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).join("") : "") + "/" + (typeof cardBattleEnergyFresh === "function" ? cardBattleEnergyFresh(f).join("") : "") + ":" + (typeof cardBattleCharged === "function" ? cardBattleCharged(f).map(t => t.tag).join("+") : "") : "").join(",");
     const key = html + "|" + live + "|" + sq.map(f => f && _cfMayReset(f) ? 1 : 0).join("") + "|" + _cf.view + "|" + (typeof innerWidth === "number" ? innerWidth + "x" + innerHeight : "") + "|" + (typeof cubeIsOpen === "function" && cubeIsOpen() ? "open" : "") + (typeof cubePower === "function" ? cubePower() : "") + "|" + _cfRobKey();
     if (_cf.key !== key) { _cf.key = key; _cf.html = html; _cfBuild(html); _cf.costK = null; }
     _cfCostLight();
+}
+// THE DECK HELPER (the owner, 2026-12-20: "a deck helper little robot that kind of hovers around the hand, and its options are search energy and refresh hand"; "A small drone by the hand";
+// docs/TACTIC-VETTING.md "The deck helper", docs/INSTINCT-BATTLES.md §9.42): a little hovering drone over the corner's buttons (BATTLE LOG, RUN, END TURN), right of the fan, bobbing (a CSS
+// animation, game.html #cbBot), and its panel: DECK n · USED n (the cards left to draw and the used pile) and its two toggles, SEARCH ENERGY and REFRESH HAND (js/cardbattle.js
+// cardBattleHelperToggle), each ON, OFF or, while they cannot be switched (not your planning, or REFRESH HAND above your Instinct level), dulled with why. A refusal for the level: the drone
+// says it in its bubble and the DISCARD chips pulse. Hidden in the Circuit tutorial's scripted rounds. Its own layer, not the fan's: made again only when its key changes. Its name, DECK BOT,
+// its look and its words the agent's, PROVISIONAL.
+const CF_BOT_SVG = '<svg viewBox="0 0 64 44" width="64" height="44" aria-hidden="true"><g class="cbb-rot"><rect x="3" y="4" width="20" height="3" rx="1.5" fill="#7ff5e0"/><rect x="41" y="4" width="20" height="3" rx="1.5" fill="#7ff5e0"/></g>'
+    + '<path d="M13 7v6M51 7v6" stroke="#5d6b85" stroke-width="2.4"/><path d="M13 13h10M51 13H41" stroke="#5d6b85" stroke-width="2.4" stroke-linecap="round"/>'
+    + '<rect x="20" y="10" width="24" height="22" rx="6" fill="#1b2436" stroke="#19e6c1" stroke-width="2"/><rect x="24" y="15" width="16" height="9" rx="3" fill="#06221f"/>'
+    + '<rect class="cbb-eye" x="27" y="18" width="4" height="3" rx="1" fill="#19e6c1"/><rect class="cbb-eye" x="33" y="18" width="4" height="3" rx="1" fill="#19e6c1"/>'
+    + '<path d="M32 10V5" stroke="#5d6b85" stroke-width="2"/><circle cx="32" cy="4" r="2" fill="#ffe733"/><path d="M26 32l-2 5M38 32l2 5" stroke="#5d6b85" stroke-width="2" stroke-linecap="round"/>'
+    + '<ellipse class="cbb-glow" cx="32" cy="41" rx="9" ry="2" fill="#19e6c1" opacity="0.35"/></svg>';
+function cardFanBot() { const B = _cf && _cf.bot; return B && B.isConnected && !B.hidden ? B : null; }   // (the tests read it)
+function _cfBot(E) {
+    const S = typeof cardBattleHelper === "function" ? cardBattleHelper() : null;
+    if (!_cf.bot || !_cf.bot.isConnected) { const b = document.createElement("div"); b.id = "cbBot"; b.innerHTML = '<div class="cbb-drone">' + CF_BOT_SVG + '<i class="cbb-say" role="status"></i></div><i class="cbb-nm">DECK BOT</i><div class="cbb-panel"></div>'; b.addEventListener("click", _cfBotTap); E.scr.appendChild(b); _cf.bot = b; _cf.botKey = ""; _cfBotPlace(); }
+    const b = _cf.bot, show = !!(S && S.on); if (b.hidden !== !show) b.hidden = !show; if (!show) return;
+    const key = [S.deck, S.used, S.search ? 1 : 0, S.refresh ? 1 : 0, S.plan ? 1 : 0, S.refreshOk ? 1 : 0, S.level, S.hand].join(":"); if (key === _cf.botKey) return; _cf.botKey = key;
+    const tog = (k, lab, on, ok, st, tip) => '<button type="button" class="cbb-t' + (on ? " on" : "") + (ok ? "" : " na") + '" data-bot="' + k + '" aria-pressed="' + (on ? "true" : "false") + '"' + (ok ? "" : ' aria-disabled="true"') + ' title="' + tip + '"><b>' + lab + '</b><i class="cbb-st">' + st + '</i></button>';
+    const rOk = S.plan && (S.refresh || S.refreshOk), rSt = S.refresh ? "ON" : !S.refreshOk && S.hand ? "NEEDS<br>LV " + S.hand : S.plan ? "OFF" : "\u2014";
+    b.querySelector(".cbb-panel").innerHTML = '<i class="cbb-row"><i class="cbb-n">DECK <b>' + S.deck + '</b> \u00b7 USED <b>' + S.used + '</b></i></i>'
+        + '<span class="cbb-ts">' + tog("search", "SEARCH<br>ENERGY", S.search, S.plan, S.search ? "ON" : S.plan ? "OFF" : "\u2014", "SEARCH ENERGY: your next draw holds an energy card")
+        + tog("refresh", "REFRESH<br>HAND", S.refresh, rOk, rSt, S.refresh ? "REFRESH HAND: a fresh hand of " + S.hand + " at your next turn, instead of the draw" : "REFRESH HAND: needs your Instinct level at least your hand's size (" + S.level + " / " + S.hand + ")") + '</span>';
+    b.setAttribute("aria-label", "Deck bot: " + S.deck + " cards in the deck, " + S.used + " used");
+}
+function _cfBotPlace() {   // over the corner's buttons; raised over the hand's top where a card at rest reaches under it (a wide screen's fan: its last card turned)
+    const B = _cf && _cf.bot; if (!B || !B.style || typeof innerWidth !== "number") return; const W = innerWidth, H = innerHeight, bw = 176, bh = 66, right = W - 12, left = right - bw;
+    let bottom = H - 160; for (const b of _cf.boxes || []) if (b[2] > left - 4 && b[0] < right && b[1] < bottom + 4) bottom = Math.min(bottom, b[1] - 6);
+    const v = Math.round(Math.max(bh + 40, bottom)); if (B._at !== v) { B._at = v; B.style.bottom = (H - v) + "px"; }
+}
+function _cfBotSay(text) {   // the drone's bubble, a moment (game.html .cbb-say.show)
+    const B = _cf && _cf.bot, q = B && B.querySelector(".cbb-say"); if (!q) return; q.textContent = text; q.classList.remove("show"); void q.offsetWidth; q.classList.add("show");
+}
+function _cfBotTap(ev) {
+    const t = ev.target && ev.target.closest ? ev.target.closest("[data-bot]") : null; if (!t || typeof cardBattleHelperToggle !== "function") return;
+    const r = cardBattleHelperToggle(t.getAttribute("data-bot")); if (_cf) _cf.botKey = "";
+    if (r && !r.ok && r.why) _cfBotSay(r.why);
+    if (r && r.discard && _cf && _cf.el && _cf.el.classList) { const F = _cf.el; F.classList.remove("cf-dullpulse"); void F.offsetWidth; F.classList.add("cf-dullpulse"); clearTimeout(_cf.pulseT); _cf.pulseT = setTimeout(() => F.classList.remove("cf-dullpulse"), 1400); }   // (the DISCARD chips pulse: "discard cards from their hand one by one")
 }
 // THE ROBOT'S CARD (the owner, 2026-12-20: "make sure that the robot in battle is easy to read for the player", "Robot card by YOU card"): in a Circuit robot's battle its plate stands at the top of
 // the squad's stack, over YOU's: its picture (the talking box's, js/dialogue.js _dlgRobotPic), its name, its element and CHALLENGER, the cards in its hand and its deck (how many, never which: what
@@ -167,10 +207,10 @@ function _cfRobInfo() {
     const r = typeof circuitRobots === "function" ? circuitRobots().find(q => q.id === R.id) : null, on = [];
     for (const [a, L] of R.en.on) if (typeof _cbFoeOk !== "function" || _cbFoeOk(a)) for (const el of L) on.push(el);
     const forms = typeof _cbFoeOk === "function" ? (_cb.foes || []).filter(a => _cbFoeOk(a) && !a.showcaseDummy).length : 0;
-    const D = R.dullAt, dull = D && typeof _cbF === "function" && _cbF() - D.at >= 0 && _cbF() - D.at < CARD_FAN.robDull ? D.name : null;   // (THE DISCARD, SEEN, 2026-12-20: the card it dulled, a moment over its card)
-    return { name: String(R.name || (r && r.def && r.def.name) || "ROBOT"), style: String(R.style || ""), col: (r && r.col) || "#ff7a3a", hand: R.en.hand.length + R.tc.hand.length, deck: R.en.pool.length + R.tc.pool.length, on, forms, draw: Math.max(1, (R.inst && R.inst.level) || 1), dull };   // (draw: its round's draw, its Instinct level, as yours: DRAWS n)
+    const D = R.dullAt, fresh = D && typeof _cbF === "function" && _cbF() - D.at >= 0 && _cbF() - D.at < CARD_FAN.robDull, dull = fresh && !D.refresh ? D.name : null, refresh = !!(fresh && D.refresh);   // (THE DISCARD, SEEN, 2026-12-20: the card it dulled, a moment over its card; THE DECK HELPER: its hand refreshed, the same way)
+    return { name: String(R.name || (r && r.def && r.def.name) || "ROBOT"), style: String(R.style || ""), col: (r && r.col) || "#ff7a3a", hand: R.en.hand.length + R.tc.hand.length, deck: R.en.pool.length + R.tc.pool.length, on, forms, draw: Math.max(1, (R.inst && R.inst.level) || 1), dull, refresh };   // (draw: its round's draw, its Instinct level, as yours: DRAWS n)
 }
-function _cfRobKey() { const I = _cfRobInfo(); return I ? [I.name, I.hand, I.deck, I.on.join(""), I.forms, I.draw, I.dull || "", typeof _dlgRobotPic === "function" && _dlgRobotPic(I.col) ? "pic" : ""].join(":") : ""; }   // (pic: made again once its picture has loaded)
+function _cfRobKey() { const I = _cfRobInfo(); return I ? [I.name, I.hand, I.deck, I.on.join(""), I.forms, I.draw, I.dull || "", I.refresh ? "r" : "", typeof _dlgRobotPic === "function" && _dlgRobotPic(I.col) ? "pic" : ""].join(":") : ""; }   // (pic: made again once its picture has loaded)
 function cardFanRobot() { return _cfRobInfo(); }   // (the tests read it)
 function _cfRobPlate() {
     const I = _cfRobInfo(); if (!I) return null;
@@ -178,8 +218,9 @@ function _cfRobPlate() {
     let h = '<i class="cf-pl"></i><i class="cf-hex"><i class="cf-pic"></i></i><span class="cf-w"><b class="cf-nm">' + _cfEsc(I.name) + '</b><i class="cf-rs">' + _cfEsc((I.style ? I.style.toUpperCase() + " \u00b7 " : "") + "CHALLENGER") + '</i>'
         + '<i class="cf-rh">HAND ' + I.hand + " \u00b7 DECK " + I.deck + " \u00b7 DRAWS " + I.draw + '</i></span>';   /* (DRAWS n, its round's draw, 2026-12-20; it read: n IN HAND, n IN DECK) */
     if (I.dull) h += '<i class="cf-rdull">\u2715 DISCARDS ' + _cfEsc(I.dull) + '</i>';
+    if (I.refresh) h += '<i class="cf-rdull cf-rref">\u21bb REFRESHES ITS HAND</i>';
     if (I.on.length) { h += '<i class="cf-ren">'; for (const el of I.on.slice(0, 8)) h += '<b style="--e:' + (typeof energyColor === "function" ? energyColor(el) : "#cfd8e3") + '"></b>'; h += '</i>'; }
-    d.innerHTML = h; d.setAttribute("aria-label", I.name + ", " + I.hand + " cards in hand, " + I.deck + " in deck, draws " + I.draw + " a round, " + I.on.length + " energy on its forms" + (I.dull ? ", discards " + I.dull : ""));
+    d.innerHTML = h; d.setAttribute("aria-label", I.name + ", " + I.hand + " cards in hand, " + I.deck + " in deck, draws " + I.draw + " a round, " + I.on.length + " energy on its forms" + (I.dull ? ", discards " + I.dull : "") + (I.refresh ? ", refreshes its hand" : ""));
     const pic = d.querySelector(".cf-pic"), src = typeof _dlgRobotPic === "function" ? _dlgRobotPic(I.col) : null;
     if (pic && src) { const cv = document.createElement("canvas"); cv.width = cv.height = 80; const g = cv.getContext && cv.getContext("2d"); if (g) g.drawImage(src, 4, 6, 72, 72); pic.appendChild(cv); }
     return d;
@@ -259,14 +300,18 @@ function _cfLayout() {
     const sc = Math.max(F.min, Math.min(F.max, H * F.scale / F.h)), cw = F.w * sc, x0 = F.left, x1 = W - F.right, avail = Math.max(cw, x1 - x0);
     const pos = cs.map((c, i) => i), last = n - 1;
     const span = last > 0 ? Math.min(F.span, (avail - cw) / last) : 0, k = span / F.span, cx = (x0 + x1) / 2;
-    const D = cardFanLow();
+    const D = cardFanLow(), boxes = [];
     cs.forEach((c, i) => {
         const low = !!D && !_cfKeep(c, D), t = pos[i] - last / 2, up = !low && !!_cf.up && c._cfKey === _cf.up, s = up ? sc * F.up : sc;
         const fo = c._cfKey === "flip" ? F.flipOff : null, mx = fo ? Math.min(cx + t * span + fo[0], W - F.right - F.w * s / 2 + 18) : cx + t * span;   // (THE SWITCH a little apart, upright at the middle card's height, kept on the screen, clear of the corner's buttons)
         const foot = low ? H - F.peek + F.h * s : up ? H - F.raise : fo ? H + F.sink : H + F.sink + t * t * F.drop * k * k, rot = up || fo || low ? 0 : t * F.tilt * k;   // (down: upright, its top F.peek above the bottom)
         c.style.transform = "translate(" + Math.round(mx - F.w / 2) + "px," + Math.round(foot - F.h + (fo ? fo[1] : 0)) + "px) rotate(" + rot.toFixed(2) + "deg) scale(" + s.toFixed(3) + ")";
         c.style.zIndex = String(up ? 60 : 10 + i); if (c.classList) c.classList.toggle("cf-up", up);
+        if (!D && !up) { const a = rot * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), oy = foot + (fo ? fo[1] : 0), hw = F.w * s / 2, hh = F.h * s; let x0b = Infinity, y0b = Infinity, x1b = -Infinity, y1b = -Infinity;   // (where it rests, its box on the screen turned: THE DECK HELPER keeps clear of it, _cfBotPlace)
+            for (const q of [[-hw, 0], [hw, 0], [-hw, -hh], [hw, -hh], [-hw + 20 * s, -hh - 48 * s], [-hw + 144 * s, -hh - 48 * s]]) { const X = mx + q[0] * ca - q[1] * sa, Y = oy + q[0] * sa + q[1] * ca; x0b = Math.min(x0b, X); x1b = Math.max(x1b, X); y0b = Math.min(y0b, Y); y1b = Math.max(y1b, Y); }   // (its DISCARD chip's top too)
+            boxes.push([x0b, y0b, x1b, y1b]); }
     });
+    if (!D) { _cf.boxes = boxes; _cfBotPlace(); }
 }
 // THE DISCARD (the owner, 2026-12-19: "Have a discard option that dulls out the card, you may refresh it [...] the option is available during the turn not after"): a tap on a card already
 // lifts it to be read and a drag plays it, so the dulling has its own control: a small chip on the card's top edge, ✕ DISCARD, while you plan your turn; tapped, the card is dimmed with DISCARD
