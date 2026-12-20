@@ -116,7 +116,7 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         at: ir && ir.width ? [Math.round(cr.right - ir.right), Math.round(ir.top - cr.top)] : null, st: st ? (getComputedStyle(st).display === 'none' ? '' : st.textContent) : null, bar: getComputedStyle(c.querySelector('.cc-bar')).display,
         eqShown: eq ? getComputedStyle(eq).display : null, eq: eq ? Array.prototype.map.call(eq.querySelectorAll('.cc-eqm'), function (t) { return (t.classList.contains('empty') ? '-' : '') + t.title; }) : null };
     });
-    // NO SQUADS BUTTON AND NO BAR AT THE FOOT (glass); THE EVOLVE BUTTON on an egg's picture: dim, LV 8, at level 5; lit at level 9 with an energy card held, a tap opening the evolve picker; no EVOLVE row
+    // NO SQUADS BUTTON AND NO BAR AT THE FOOT (glass); THE EVOLVE BUTTON on an egg's picture: dim, LV 8, at level 5; lit at level 9 with an energy card held, a tap opening the evolve room (js/evolveroom.js; tests/evolveroom.js); no EVOLVE row
     C.squadsBtn = CS('#ccSquadsBtn', null, 'display'); C.swapBar = CS('#ccSwap', null, 'display');
     var eg = testChamberMember({ element: 'ice', role: 'brawler', evolved: false, level: 5 }, [player.x - 1, player.y + 1]);
     if (eg) {
@@ -124,7 +124,7 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
       var EB = function () { var b = Q('#ccFocus .cf-evo'); return b ? { shown: CS(b, null, 'display'), t: b.textContent, off: b.disabled, go: b.classList.contains('go'), r: R(b), lab: b.getAttribute('aria-label') } : null; };
       C.evo5 = EB(); C.evoChips = QA('#ccFocus .cc-en-s').length + QA('#ccFocus .cc-en-n').length; C.evoArt = R('#ccRoot .cf-art');
       eg.level = 9; eg.xp = xpForLevel(9); energyAdd('fire', 1); ccRender(); C.evo9 = EB();
-      var eb = Q('#ccFocus .cf-evo'); if (eb) { eb.click(); C.evoPick = cardPickIsOpen() ? _cpOpen.key : null; cardPickClose(); ccRender(); }
+      C.erCan = typeof evolveRoomCan === 'function' && evolveRoomCan(); var eb = Q('#ccFocus .cf-evo'); if (eb) { eb.click(); C.evoRoom = typeof evolveRoomShown === 'function' && evolveRoomShown(); C.evoPick = cardPickIsOpen() ? _cpOpen.key : null; if (C.evoRoom) evolveRoomClose(); cardPickClose(); ccRender(); }   // (THE EVOLVE ROOM, js/evolveroom.js: tests/evolveroom.js)
       ccFocusSet(partyOrdered()[0]); ccRender(); C.evoOnEvolved = EB() ? EB().shown : null;
     }
     // THE STRIP'S ENDS: narrowed so that it scrolls; at its start a fade at its end only, in the middle at both, at its end at its start only (js/commandcenter.js _ccStripEdges)
@@ -259,12 +259,12 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         const m = S.find(x => x.m0); ok(m, 'the first squad member\'s card'); same((m || {}).eq && m.eq.join(' | '), 'CARD 1 \u00b7 ' + ON.cc.wardName + ' | -CARD 2 \u00b7 EMPTY', 'its tabs');
     });
 
-    check('the roster has no SQUADS button and no bar at the foot (the owner, 2026-12-20: "Remove these, no purpose": the squad\'s slots on top do what they did); an egg\'s picture has one EVOLVE button in place of its EVOLVE row (the owner: "Make the evolution button sleek, and maybe an icon involved as well [...] just one button"): dim with LV 8 at level 5, gold at level 9 with an energy card, a tap opening the evolve picker; none on an evolved follower', () => {
+    check('the roster has no SQUADS button and no bar at the foot (the owner, 2026-12-20: "Remove these, no purpose": the squad\'s slots on top do what they did); an egg\'s picture has one EVOLVE button in place of its EVOLVE row (the owner: "Make the evolution button sleek, and maybe an icon involved as well [...] just one button"): dim with LV 8 at level 5, gold at level 9 with an energy card, a tap opening the evolve room; none on an evolved follower', () => {
         if (ON === null) { console.log('       (no Chromium here: not run)'); return; }
         const C = ON.cc; same(C.squadsBtn, 'none', 'SQUADS'); same(C.swapBar, 'none', 'the bar at the foot');
         const a = C.evo5 || {}; same(a.shown, 'flex', 'the button at level 5'); same(a.t, 'EVOLVELV 8', 'its words'); same(a.off, true, 'it is off'); same(a.go, false, 'lit'); ok(/LV 8 FIRST/.test(a.lab || ''), 'its label says why: ' + a.lab);
         ok(a.r && C.evoArt && a.r[0] > C.evoArt[0] && a.r[2] < C.evoArt[2] && a.r[3] < C.evoArt[3] && a.r[1] > (C.evoArt[1] + C.evoArt[3]) / 2, 'on the foot of its picture: ' + a.r + ' in ' + C.evoArt); same(C.evoChips, 0, 'the EVOLVE row\'s chips and note');
-        const b = C.evo9 || {}; same(b.go, true, 'lit at level 9 with a card'); same(b.off, false, 'it is off'); same(b.t, 'EVOLVE', 'its words'); same(C.evoPick, 'evolve', 'the picker it opens (js/cardsui.js energyEvolvePick)');
+        const b = C.evo9 || {}; same(b.go, true, 'lit at level 9 with a card'); same(b.off, false, 'it is off'); same(b.t, 'EVOLVE', 'its words'); same(C.evoRoom, true, 'the evolve room it opens (js/evolveroom.js; tests/evolveroom.js)'); same(C.evoPick, null, 'no picker over it');
         same(C.evoOnEvolved, 'none', 'the button on an evolved follower');
     });
     check('the strip\'s ends fade along the pane\'s slant where more followers are hidden, so no card is cut off straight past the glass (the owner, 2026-12-20: "Also this is unclean"): at its start its end fades, in the middle both, at its end its start', () => {
@@ -290,6 +290,7 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         ok(C.rows.indexOf('CARD 1') >= 0 && C.rows.indexOf('CARD 2') >= 0, 'the column\'s rows: ' + C.rows); same(C.eqShown, 'none', 'the tabs'); same(C.tabs0.length, 0, 'tabs made');
         same(C.hint, 'SELECT A FOLLOWER BELOW TO ADD, REMOVE OR SWAP IT', 'the hint'); ok(!/matrix/.test(C.skew || ''), 'the column slanted: ' + C.skew);
         ok(C.artLook && C.artLook.border !== '0px' && C.artLook.before === 'none', 'the picture as it was (its border, no layer behind it): ' + JSON.stringify(C.artLook)); ok((C.strip || []).length && C.strip.every(x => x.cls === 'none' && x.eqShown === 'none' && x.bar !== 'none'), 'the strip\'s cards as they were (no class icon or equip tabs, the health bar): ' + JSON.stringify((C.strip || []).map(x => [x.cls, x.eqShown, x.bar]))); ok(C.squadsBtn && C.squadsBtn !== 'none', 'SQUADS: ' + C.squadsBtn); same(C.swapBar, 'flex', 'the bar at the foot'); same((C.evo5 || {}).shown, 'none', 'the EVOLVE button'); ok(C.evoChips > 0, 'the EVOLVE row: ' + C.evoChips);
+        same(C.erCan, false, 'no evolve room with the look before the glass (js/evolveroom.js evolveRoomCan: the picker as before)');
     });
 
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');

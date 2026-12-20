@@ -789,7 +789,7 @@ function _ccFocusBuild(box) {
     const lv = _ccEl("span", "cf-lv"), el = _ccEl("span", "cf-el"), sc = _ccEl("span", "cf-sc"); art.appendChild(lv); art.appendChild(el); art.appendChild(sc);   // (sc: its subclass tag, js/cards.js)
     const eq = _ccEl("div", "cf-eqtabs"); eq.style.display = "none"; art.appendChild(eq);   // (THE GLASS ROSTER: its two equip cards, small tabs over the foot of its picture, _ccEqTabs)
     const evo = _ccEl("button", "cf-evo"); evo.type = "button"; evo.style.display = "none"; art.appendChild(evo);   // (THE GLASS ROSTER: THE EVOLVE BUTTON on the foot of its picture, _ccEvoBtn)
-    _ccClick(evo, () => { const f = _ccFocus; if (f && f !== CC_YOU && !evo.disabled && typeof energyEvolvePick === "function") energyEvolvePick(f, null); });
+    _ccClick(evo, () => { const f = _ccFocus; if (!f || f === CC_YOU || evo.disabled) return; if (typeof evolveRoomOpen === "function" && evolveRoomOpen(f)) return; if (typeof energyEvolvePick === "function") energyEvolvePick(f, null); });   // (THE EVOLVE ROOM, js/evolveroom.js; where it cannot open, the picker as before)
     const txt = _ccEl("div", "cf-txt"), name = _ccEl("div", "cf-name"), state = _ccEl("span", "cf-state"), bars = _ccEl("div", "cf-bars"), strow = _ccEl("div", "cf-strow");
     const bar = (cls, k, box) => { const r = _ccEl("div", cls); r._k = k; r.appendChild(_ccEl("span", "cf-k", k)); const i = _ccEl("i"); i.appendChild(_ccEl("b")); r.appendChild(i); r.appendChild(_ccEl("em")); box.appendChild(r); return r; };
     const rows = ["HEALTH", "STRENGTH", "SPEED", "DEFENSE"].concat(CC_MORE_STATS.map(x => x[1]), ["ACCURACY", "INTELLIGENCE"]).map(k => bar("cf-bar", k, bars));

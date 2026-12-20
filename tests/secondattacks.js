@@ -165,7 +165,7 @@ function measure(w, h) {
     });
     await check('SWEET SCENT, its stockpile full: it heals itself and your followers within 3 tiles 20% of their maximum health (one farther not), and the stockpile empties; no lure', () => {
         const r = J(`(function(){ __clear(); const f = __fol('blossom', 'brawler', 'sundew'), near = __fol('fire', 'brawler'), far = __fol('ice', 'brawler'), a = __foe(f.x + 3, f.y);
-            near.x = f.x + 2; near.y = f.y; far.x = f.x - 4.5; far.y = f.y; for (const u of [f, near, far]) u.health = u.maxHealth * 0.5;
+            near.x = f.x + 2; near.y = f.y; far.x = f.x - 4.5; far.y = f.y; near.noEvolve = far.noEvolve = true; /* (level 20 and unevolved: on a frame that is a multiple of 30 the tick's evoCheck evolved them, the molt healing them in full; the frame the earlier checks leave varies) */ for (const u of [f, near, far]) u.health = u.maxHealth * 0.5;
             const h0 = [f.health, near.health, far.health]; f._nectar = 100; followerAltSet(f, 'sweet_scent'); f._altWind = 1; frame++; evolutionTick();
             return { gain: [f.health - h0[0], near.health - h0[1], far.health - h0[2]], max: [f.maxHealth, near.maxHealth], stock: f._nectar, lured: scentLure(a) }; })()`);
         ok(Math.abs(r.gain[0] - r.max[0] * 0.2) < 1e-6, 'SUNDEW healed: ' + r.gain[0]); ok(Math.abs(r.gain[1] - r.max[1] * 0.2) < 1e-6, 'the follower 2 tiles off healed: ' + r.gain[1]); same(r.gain[2], 0, 'the follower 4.5 tiles off');
