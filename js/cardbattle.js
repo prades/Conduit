@@ -533,7 +533,7 @@ function cardBattleSpeedTier(u) {
 // a block, a move, a turn lost, a hit (the hits of one blow on one target are one line), DOWN. THE AGENT'S, PROVISIONAL: the lines' words, the 200 kept, the colours.
 // Since build 2026-11-17ku (the owner, 2026-12-13: "the log should be hidden or down there as well"): no lines in sight; a BATTLE LOG button at the bottom right, over RUN and END TURN, opens the whole
 // of it (FULL LOG, as before), CLOSE at its foot
-const CB_LOG = { keep: 200, merge: 90 };
+const CB_LOG = { keep: 200, merge: 90, peek: 3 };   // (peek: THE GLASS LOOK's lines at the top left, _cbPeekDom)
 _cb.log = []; let _cbLogFull = false;
 function _cbLogName(u) { if (!u) return "IT"; if (typeof player !== "undefined" && u === player) return "YOU"; return typeof unitTypeLabel === "function" ? String(unitTypeLabel(u)) : "IT"; }
 function _cbLogAdd(text, kind, m) { const L = _cb.log || (_cb.log = []); L.push(Object.assign({ text, kind: kind || "", round: _cb.round, at: _cbF() }, m || {})); if (L.length > CB_LOG.keep) L.splice(0, L.length - CB_LOG.keep); _cbRefresh(); return L[L.length - 1]; }
@@ -571,11 +571,40 @@ function cardBattleLogBlast(target, dmg) {
 function _cbLogDom(E) {
     if (!E || !E.logFull) return; const L = _cb.log || [], full = _cbLogFull && cardBattleShown();
     if (E.logFull.classList.contains("on") !== full) E.logFull.classList.toggle("on", full);
+    _cbPeekDom(E, L, full);
     const sig = L.length + "|" + (L.length ? L[L.length - 1].text : "") + "|" + full; if (E.logSig === sig) return; E.logSig = sig; if (!full) return;   // (filled only while it is open)
     const box = E.logScroll; box.textContent = "";
     for (const e of L) { const d = document.createElement("div"); d.className = "cb-ll " + (e.kind === "hit" ? (e.bad ? "bad" : "hit") : e.kind); d.textContent = e.text; if (e.fx) { const x = document.createElement("span"); x.className = "cb-lfx"; x.textContent = " \u2014 " + e.fx; d.appendChild(x); } box.appendChild(d); }
     if (!L.length) { const d = document.createElement("div"); d.className = "cb-ll none"; d.textContent = "NOTHING YET"; box.appendChild(d); }
     box.scrollTop = 1e9;
+}
+// THE TURN'S TAG in the glass look (docs/UI-STYLE.md "The glass look"): the same words as ever (its textContent unchanged), its first part big and the rest under it (game.html .cb-tt,
+// .cb-tr); YOUR TURN's with the round before the rest, shown by the page and not in its words (.cb-tr::before). Without the glass look, the words as they were
+function _cbTurnSet(el, txt, T) {
+    const i = txt.indexOf(" \u00b7 ");
+    el.textContent = txt; if (!(typeof glassOn === "function" && glassOn()) || i < 0 || typeof document === "undefined" || !el.firstChild || !el.appendChild) return;   // (no page: the words alone)
+    el.textContent = ""; const b = document.createElement("b"), s = document.createElement("i"), r = document.createElement("span");
+    b.className = "cb-tt"; b.textContent = txt.slice(0, i); s.className = "cb-ts"; s.textContent = " \u00b7 "; r.className = "cb-tr"; r.textContent = txt.slice(i + 3);
+    if (T && T.who === "you" && b.textContent === "YOUR TURN" && _cb.round > 0) r.setAttribute("data-r", "ROUND " + _cb.round + " \u00b7 ");
+    el.appendChild(b); el.appendChild(s); el.appendChild(r);
+}
+// THE TURN'S BAND (the glass look; the owner, 2026-12-20: "Big moment, then away, It should also have a sleek design"; the draft "Keep it"): when the turn turns to yours with your planning
+// ahead, a glass band with YOUR TURN and the round springs across the middle, holds a moment and shrinks up into the tag (game.html .cb-sweep, about 1.25 s). Only your turn's (the agent's,
+// provisional)
+function _cbSweep(E, T) {
+    const el = E.sweep; if (!el) return; const yours = !!T && T.who === "you" && planOn() && !_cb.playing, was = E.sweepWho; E.sweepWho = yours;   // (sweepWho: your planning was up last time)
+    if (!yours || was === true || !(typeof glassOn === "function" && glassOn()) || !el.classList) return;
+    const r = el.querySelector ? el.querySelector("i") : null; if (r) r.textContent = _cb.round > 0 ? "ROUND " + _cb.round : "";
+    el.classList.remove("go"); void el.offsetWidth; el.classList.add("go");
+    if (typeof setTimeout === "function") { if (el._t) clearTimeout(el._t); el._t = setTimeout(() => { el._t = 0; el.classList.remove("go"); }, 1400); }
+}
+// THE LOG'S PEEK (the glass look, docs/UI-STYLE.md "The glass look"; the owner, 2026-12-20, of the log: "Last few lines"; its place "Log top left"): at the top left under the camera's
+// buttons, LOG and its last CB_LOG.peek lines, the older ones fading (game.html .cb-peek); away while the whole log is open, and without the glass look (?glass=off)
+function _cbPeekDom(E, L, full) {
+    const P = E.peek; if (!P) return; const on = typeof glassOn === "function" && glassOn() && !full && L.length > 0, last = on ? L.slice(-CB_LOG.peek) : [];
+    const sig = on ? last.map(e => e.kind + ":" + (e.bad ? 1 : 0) + ":" + e.text).join("\n") : ""; if (E.peekSig === sig) return; E.peekSig = sig; P.textContent = ""; if (!on) return;
+    const k = document.createElement("i"); k.className = "cb-peekh"; k.textContent = "LOG"; P.appendChild(k);
+    for (const e of last) { const d = document.createElement("div"); d.className = "cb-ll " + (e.kind === "hit" ? (e.bad ? "bad" : "hit") : e.kind); d.textContent = e.text; P.appendChild(d); }
 }
 // A TACTIC CARD'S SYMBOL (the owner, 2026-12-06: "when the tactic is used or executed on the battlefield, you can just have the icon or the symbol for it show up and the name of the card"; "also
 // have it like shake or rumble. And the text for it looks whack. It looks too formal"; design/battle/tactic-symbol-draft.png): its symbol on its six-sided plate, shaking, and its name in loose
@@ -1297,7 +1326,11 @@ function _cbPinGeo(V, a, side, h, l) {
     const r = typeof canvas !== "undefined" && canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.width ? canvas.width / r.width : 1;
     const tile = Math.max(Math.hypot(E1[0] - O[0], E1[1] - O[1]), Math.hypot(E2[0] - O[0], E2[1] - O[1])), px = Math.max(C.font[0] * k, Math.min(C.font[1] * k, tile * C.font[2]));
     const q = px * 0.72, bar = Math.max(3 * k, px * 0.36), len = Math.max(C.len[0] * k, Math.min(C.len[1] * k, tile * C.len[2])), b0 = P[0] + side * q * 0.95, b1 = b0 + side * len;
-    const m = typeof statusLookMask === "function" ? statusLookMask(a) : 0, iq = q * 0.62, under = m ? bar / 2 + 2 * k + iq * 2 : bar / 2;
+    const m = typeof statusLookMask === "function" ? statusLookMask(a) : 0, iq = q * 0.62, gl = typeof glassOn === "function" && glassOn() ? CB_PIN_GLASS : null;
+    if (gl) {   // (THE GLASS LOOK: the label a glass slab round its name and line, from the badge out; its conditions under it)
+        const sl = [Math.min(P[0], b1 + side * gl.pad * k), P[1] - bar / 2 - 3 * k - px * 1.05 - gl.top * k, Math.max(P[0], b1 + side * gl.pad * k), P[1] + bar / 2 + gl.foot * k], under = m ? sl[3] - P[1] + 2 * k + iq * 2 : sl[3] - P[1];
+        return { P, F, k, px, q, bar, len, b0, b1, side, m, iq, slab: sl, rect: [Math.min(P[0] - q, sl[0]), Math.min(P[1] - q, sl[1]), Math.max(P[0] + q, sl[2]), P[1] + Math.max(q * 0.9, under)] }; }
+    const under = m ? bar / 2 + 2 * k + iq * 2 : bar / 2;
     return { P, F, k, px, q, bar, len, b0, b1, side, m, iq, rect: [Math.min(P[0] - q, b1), P[1] - bar / 2 - 3 * k - px * 1.05, Math.max(P[0] + q, b1), P[1] + Math.max(q * 0.9, under)] };
 }
 const _cbPinTop = (a, lvl, top) => top + CARD_BATTLE.pin.over + lvl * CARD_BATTLE.pin.step;
@@ -1376,6 +1409,7 @@ function _cbHexPath(cx, cy, r) { ctx.beginPath(); ctx.moveTo(cx - r, cy); ctx.li
 // THE LABEL at its pin's top: the element's badge, the line that is its health bar, its name over it, its conditions under its far end; a number landing shakes it a little
 function _cbPinLabel(V, a) {
     const S = _cbPin.get(a); if (!S || !Number.isFinite(S.h)) return; const G = _cbPinGeo(V, a, S.side, S.h, S.l); if (!G) return;
+    if (G.slab) { _cbPinGlass(G, a, S); return; }   // (THE GLASS LOOK: below)
     const { P, k, px, q, bar, len, side, m, iq } = G, H = _cbHp.get(a), j = H && H.hitAt ? _cbF() - H.hitAt : 1e9, sx = j >= 0 && j < 8 ? Math.sin(j * 2.6) * 2 * k * (1 - j / 8) : 0, b0 = G.b0 + sx, b1 = G.b1 + sx, y = P[1];
     const el = a.element && a.element !== "none" && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(e => e.id === a.element) : null, col = el && !el.none ? el.color : "#ff4a3a", face = '"DejaVu Sans", "Segoe UI", system-ui, sans-serif';
     const lo = Math.min(b0, b1), f = Math.max(0, Math.min(1, S.f)), c = Math.max(f, Math.min(1, S.chip)), seg = t => side > 0 ? [lo, t * len] : [b1 + len * (1 - t), t * len];   // (from the pin out)
@@ -1401,6 +1435,56 @@ function _cbPinLabel(V, a) {
     // its element's badge, the pin's head: a hexagon in its colour, its symbol on a dark middle
     _cbHexPath(P[0], y, q); ctx.fillStyle = col; ctx.fill(); _cbHexPath(P[0], y, q * 0.78); ctx.fillStyle = "#0b1124"; ctx.fill();
     const im = el && typeof _bvGlyph === "function" ? _bvGlyph(el.id) : null; if (im) ctx.drawImage(im, P[0] - q * 0.6, y - q * 0.6, q * 1.2, q * 1.2);
+    ctx.restore();
+}
+// THE GLASS PIN (the glass look, docs/UI-STYLE.md "The glass look"; the owner, 2026-12-20: "Glass pins"; the draft approved): the element's badge a glass hexagon at the pin's head, and from it
+// out a slanted glass slab (tinted clear glass, a gloss streak, a bright lip, an edge in the element's colour) with the name and LV along its top and the health as a red tube under them, where
+// the line was (a number still lands in it: _cbPinCut); its conditions under the slab's far end. Drawn on the canvas, no blur (a pane's frosting is the page's: game.html); no shadowBlur.
+// CB_PIN_GLASS: the slab's room past the line's end, over the name and under the tube, px; its slant (the page's skewX(-9deg)). The sizes the agent's, from the draft
+const CB_PIN_GLASS = { pad: 9, top: 4, foot: 6, sk: Math.tan(9 * Math.PI / 180), face: '"GL Saira", "DejaVu Sans", "Segoe UI", system-ui, sans-serif' };
+function _cbGlassPath(x0, y0, x1, y1, r) {   // a slanted box with round corners (its top leaning right, as the page's panes)
+    const d = CB_PIN_GLASS.sk * (y1 - y0) / 2, A = [x0 + d, y0], B = [x1 + d, y0], C = [x1 - d, y1], D = [x0 - d, y1]; r = Math.max(0, Math.min(r, (y1 - y0) / 2, (x1 - x0) / 2));
+    ctx.beginPath(); ctx.moveTo((A[0] + B[0]) / 2, y0); ctx.arcTo(B[0], B[1], C[0], C[1], r); ctx.arcTo(C[0], C[1], D[0], D[1], r); ctx.arcTo(D[0], D[1], A[0], A[1], r); ctx.arcTo(A[0], A[1], B[0], B[1], r); ctx.closePath();
+}
+function _cbGlassDark(c) { const n = parseInt(String(c).slice(1, 7), 16); if (!Number.isFinite(n)) return "#3a1a10"; return "rgb(" + (((n >> 16) & 255) * 0.45 | 0) + "," + (((n >> 8) & 255) * 0.45 | 0) + "," + ((n & 255) * 0.45 | 0) + ")"; }
+function _cbPinGlass(G, a, S) {
+    const { P, k, px, q, bar, len, side, m, iq, slab } = G, Q = CB_PIN_GLASS, H = _cbHp.get(a), j = H && H.hitAt ? _cbF() - H.hitAt : 1e9, sx = j >= 0 && j < 8 ? Math.sin(j * 2.6) * 2 * k * (1 - j / 8) : 0, y = P[1];
+    const el = a.element && a.element !== "none" && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(e => e.id === a.element) : null, col = el && !el.none ? el.color : "#ff4a3a", dk = _cbGlassDark(col), ink = "rgba(4,9,22,0.92)";
+    const b0 = G.b0 + sx, b1 = G.b1 + sx, lo = Math.min(b0, b1), x0 = slab[0] + sx, y0 = slab[1], x1 = slab[2] + sx, y1 = slab[3], h = y1 - y0, f = Math.max(0, Math.min(1, S.f)), c = Math.max(f, Math.min(1, S.chip)), seg = t => side > 0 ? [lo, t * len] : [b1 + len * (1 - t), t * len];
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineJoin = "round";
+    // the slab: a soft shadow under it, the tinted glass, the gloss and the lip inside it, its coloured edge
+    _cbGlassPath(x0, y0 + 3 * k, x1, y1 + 3 * k, 7 * k); ctx.fillStyle = "rgba(4,10,26,0.22)"; ctx.fill();
+    _cbGlassPath(x0, y0, x1, y1, 7 * k); ctx.fillStyle = "rgba(22,36,66,0.42)"; ctx.fill();
+    { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, "rgba(255,255,255,0.42)"); g.addColorStop(0.42, "rgba(255,255,255,0.16)"); g.addColorStop(0.54, "rgba(200,220,255,0.05)"); g.addColorStop(1, "rgba(20,34,64,0.30)"); ctx.fillStyle = g; ctx.fill(); }
+    ctx.save(); ctx.clip(); { const w = x1 - x0, g = ctx.createLinearGradient(x0, y0, x0 + w, y0 + w * 0.25); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.09, "rgba(255,255,255,0)"); g.addColorStop(0.11, "rgba(255,255,255,0.5)"); g.addColorStop(0.21, "rgba(255,255,255,0.12)"); g.addColorStop(0.31, "rgba(255,255,255,0)"); g.addColorStop(0.62, "rgba(255,255,255,0)"); g.addColorStop(0.66, "rgba(255,255,255,0.14)"); g.addColorStop(0.72, "rgba(255,255,255,0)"); ctx.fillStyle = g; ctx.fillRect(x0 - h, y0, w + 2 * h, h * 0.48); }
+    ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.fillRect(x0 - h, y0, x1 - x0 + 2 * h, Math.max(1, k)); ctx.restore();
+    { const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, "#ffffff"); g.addColorStop(0.22, col); g.addColorStop(0.62, col); g.addColorStop(1, dk); _cbGlassPath(x0, y0, x1, y1, 7 * k); ctx.strokeStyle = g; ctx.lineWidth = 2 * k; ctx.stroke(); }
+    // the tube: a dark bed with a pale ring, the piece just lost, its health in red with a bright line along it
+    const ty0 = y - bar / 2, ty1 = y + bar / 2, rr = bar / 2;
+    _cbGlassPath(lo - k, ty0 - k, lo + len + k, ty1 + k, rr + k); ctx.fillStyle = "rgba(4,10,24,0.62)"; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,0.4)"; ctx.lineWidth = Math.max(1, k); ctx.stroke();
+    if (c > f) { const s2 = seg(c); _cbGlassPath(s2[0], ty0, s2[0] + s2[1], ty1, rr); ctx.fillStyle = "#ffe6dc"; ctx.fill(); }
+    if (f > 0) { const s2 = seg(f), g = ctx.createLinearGradient(0, ty0, 0, ty1); g.addColorStop(0, "#ffe0d6"); g.addColorStop(0.35, "#ff7a52"); g.addColorStop(1, "#d8361a"); _cbGlassPath(s2[0], ty0, s2[0] + s2[1], ty1, rr); ctx.fillStyle = g; ctx.fill();
+        if (s2[1] > 4 * k) { ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.fillRect(s2[0] + 2 * k, ty0 + k, s2[1] - 4 * k, Math.max(1, bar * 0.22)); } }
+    // the name along the top from the badge out, LV at the far end (the name made smaller to fit, then cut short)
+    const lvw = a.level ? "LV " + a.level : ""; let lvW = 0; if (lvw) { ctx.font = "700 " + Math.round(px * 0.62) + "px " + Q.face; lvW = ctx.measureText(lvw).width + 10 * k; }
+    let name = String(typeof targetName === "function" ? targetName(a) || "" : "").toUpperCase(); const full = name, room = len - 2 * k - (lvW ? lvW + 6 * k : 0); let fs = px;
+    const font = n => { ctx.font = "italic 800 " + Math.round(n) + "px " + Q.face; }; font(fs); let tw = ctx.measureText(name).width;
+    if (tw > room && tw > 0) { fs = Math.max(px * 0.78, px * room / tw); font(fs); tw = ctx.measureText(name).width; while (tw > room && name.length > 2) { name = name.slice(0, -1); tw = ctx.measureText(name + "\u2026").width; } if (name !== full) name += "\u2026"; }
+    const tx = b0 + side * 2 * k, tyb = y - bar / 2 - 3 * k; ctx.textAlign = side > 0 ? "left" : "right"; ctx.textBaseline = "bottom";
+    ctx.lineWidth = Math.max(2, 3 * k); ctx.strokeStyle = ink; ctx.strokeText(name, tx, tyb); ctx.fillStyle = "#ffffff"; ctx.fillText(name, tx, tyb);
+    if (lvw) { const lh = Math.round(px * 0.62) + 5 * k, lx = side > 0 ? b1 - lvW : b1, ly = tyb - px * 0.86; _cbGlassPath(lx, ly, lx + lvW, ly + lh, 3 * k); ctx.fillStyle = "rgba(4,10,24,0.55)"; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = Math.max(1, k); ctx.stroke();
+        ctx.font = "700 " + Math.round(px * 0.62) + "px " + Q.face; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#ffffff"; ctx.fillText(lvw, lx + lvW / 2, ly + lh / 2 + 0.5 * k); }
+    { const tg = cardBattleTagged(a); if (tg) { font(px * 0.82); ctx.textAlign = side > 0 ? "left" : "right"; ctx.textBaseline = "top"; const w = CARD_TAG.word + " \u00d7" + tg.mult, wy = y1 + 3 * k; ctx.lineWidth = Math.max(2, 3 * k); ctx.strokeStyle = ink; ctx.strokeText(w, tx, wy); ctx.fillStyle = CARD_TAG.col; ctx.fillText(w, tx, wy); } }   // (TAG TEAM's mark under the slab at the pin's end)
+    // its conditions: small hexagons hanging under the slab's far end, coming back towards the pin
+    if (m) { let n = 0; for (let i = 0; i < CB_PIN_COND.length && n < CARD_BATTLE.pin.icons; i++) { if (!(m & (1 << i))) continue; const [, cc, icon, letter] = CB_PIN_COND[i], cx = b1 - side * (iq + n * iq * 2.15), cy = y1 + 2 * k + iq;
+        _cbHexPath(cx, cy, iq * 1.14); ctx.fillStyle = "rgba(4,9,22,0.85)"; ctx.fill(); _cbHexPath(cx, cy, iq); ctx.fillStyle = cc; ctx.fill();
+        const ic = _cbPinIcon(icon); if (ic) ctx.drawImage(ic, cx - iq * 0.72, cy - iq * 0.72, iq * 1.44, iq * 1.44);
+        else if (letter) { ctx.font = "900 " + Math.round(iq * 1.3) + "px " + Q.face; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#05070f"; ctx.fillText(letter, cx, cy + iq * 0.05); }
+        n++; } }
+    // the badge at the pin's head: a hexagon of glass, its rim in the element's colour (light at the top), its symbol on clear dark glass
+    { const g = ctx.createLinearGradient(P[0] - q, y - q, P[0] + q * 0.6, y + q); g.addColorStop(0, "#ffffff"); g.addColorStop(0.4, col); g.addColorStop(1, dk); _cbHexPath(P[0], y, q); ctx.fillStyle = g; ctx.fill();
+      const g2 = ctx.createLinearGradient(0, y - q, 0, y + q); g2.addColorStop(0, "rgba(255,255,255,0.5)"); g2.addColorStop(0.55, "rgba(30,50,90,0.6)"); g2.addColorStop(1, "rgba(10,20,40,0.82)"); _cbHexPath(P[0], y, q * 0.8); ctx.fillStyle = "rgba(8,14,30,0.55)"; ctx.fill(); ctx.fillStyle = g2; ctx.fill(); }
+    const im = el && typeof _bvGlyph === "function" ? _bvGlyph(el.id) : null; if (im) ctx.drawImage(im, P[0] - q * 0.56, y - q * 0.56, q * 1.12, q * 1.12);
     ctx.restore();
 }
 // A HIT'S NUMBER, the 2D battle's way (js/battleview.js _bvNumPart): in its damage type's face (BV_FACES), knocked off the way the blow went; on an enemy it then goes back into its bar to where it is cut,
@@ -2293,7 +2377,7 @@ function _cbMake() {
     // log should be hidden or down there as well. Now that frees up the top right, so these new health bars can be more towards the right side"): an enemy's name and health are on its pin (§2.96),
     // and BATTLE LOG, RUN and END TURN stand in a column in the bottom right corner (.cb-acts), END TURN at the foot
     const scr = document.createElement("div"); scr.id = "cbScreen"; scr.setAttribute("aria-label", "Battle");
-    scr.innerHTML = '<div class="cb-turn"></div><div class="cb-inst"></div><div class="cb-res"></div><div class="cb-speed" aria-label="Order of play"></div><div class="cb-acts"></div><div class="cb-band"><div class="cb-row"></div></div>';
+    scr.innerHTML = '<div class="cb-turn"></div><div class="cb-inst"></div><div class="cb-res"></div><div class="cb-peek" aria-hidden="true"></div><div class="cb-sweep" aria-hidden="true"><b>YOUR TURN</b><i></i></div><div class="cb-speed" aria-label="Order of play"></div><div class="cb-acts"></div><div class="cb-band"><div class="cb-row"></div></div>';
     const run = document.createElement("button"); run.id = "cbRun"; run.type = "button"; run.textContent = "RUN"; run.setAttribute("aria-label", "Run from the battle");
     run.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); cardBattleRun(); });
     const end = document.createElement("button"); end.id = "cbEnd"; end.type = "button"; end.textContent = "END TURN"; end.setAttribute("aria-label", "End your turn: the orders play out");
@@ -2304,7 +2388,7 @@ function _cbMake() {
     const logFull = document.createElement("div"); logFull.className = "cb-logfull"; logFull.setAttribute("aria-label", "Battle log"); logFull.innerHTML = '<h4>BATTLE LOG</h4><div class="cb-logscroll"></div><div class="cb-logbar"><button type="button" data-log="close">CLOSE</button></div>';
     scr.appendChild(logFull);
     for (const b of scr.querySelectorAll("[data-log]")) b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); cardBattleLogShow(b.getAttribute("data-log")); _cbLogDom(_cbEls); });
-    document.body.appendChild(black); document.body.appendChild(scr); _cbEls = { black, run, scr, log, logFull, logScroll: logFull.querySelector(".cb-logscroll"), logSig: null, acts: scr.querySelector(".cb-acts"), row: scr.querySelector(".cb-row"), turn: scr.querySelector(".cb-turn"), end, inst: scr.querySelector(".cb-inst"), res: scr.querySelector(".cb-res"), speed: scr.querySelector(".cb-speed"),  band: scr.querySelector(".cb-band"), sig: "", at: -1e9 };
+    document.body.appendChild(black); document.body.appendChild(scr); _cbEls = { black, run, scr, log, logFull, logScroll: logFull.querySelector(".cb-logscroll"), logSig: null, acts: scr.querySelector(".cb-acts"), row: scr.querySelector(".cb-row"), turn: scr.querySelector(".cb-turn"), end, inst: scr.querySelector(".cb-inst"), res: scr.querySelector(".cb-res"), speed: scr.querySelector(".cb-speed"),  band: scr.querySelector(".cb-band"), peek: scr.querySelector(".cb-peek"), peekSig: null, sweep: scr.querySelector(".cb-sweep"), sweepWho: null, sig: "", at: -1e9 };   // (peek, sweep: THE GLASS LOOK's log peek and turn band, _cbLogDom and _cbSweep)
     // STEP 3, THE DRAG (§2.17): a ready card, on your turn, is pressed, dragged out of the band and let go over an enemy; let go over the band, it goes back
     const row = _cbEls.row; if (row && row.addEventListener) row.addEventListener("pointerdown", _cbDragStart);
     if (row && row.addEventListener) row.addEventListener("click", ev => { const chY = ev.target && ev.target.closest ? ev.target.closest(".cb-chip[data-you]") : null; if (chY && planOn() && !_cb.playing && cardBattleDeckOn() && typeof player !== "undefined" && player) { _cb.popPick = player; _cbRefresh(); return; }   /* (THE DECK: YOU tapped, back to your hand: rule 13a) */ const ch = ev.target && ev.target.closest ? ev.target.closest(".cb-chip[data-i]") : null; if (!ch || !planOn() || _cb.playing) return; const all = _cb.squad ? _cb.squad.slice() : []; const f = all[+ch.getAttribute("data-i")]; if (f && _cbAlive(f) && (!_cb.acted.has(f) || _cbHasBack(f))) { _cb.popPick = f; _cbRefresh(); } });   // (THE PLANNED TURN: a chip tapped picks whose cards the pop-up shows)   // (the move and the let-go are the page's while a drag is on: the band's cards are rebuilt as health changes, so the pressed one may be gone)
@@ -4113,7 +4197,8 @@ function cardBattleScreen() {
       const mv = T && T.lost ? " · " + T.lostWord : T && T.walk ? " · MOVES " + T.walk.length + (T.walk.length === 1 ? " TILE" : " TILES") : "";   // (a walk instead of its card or its bite: §2.39; a turn lost to a status: §2.52)
       const lesson = typeof circuitTutorialLessonHint === "function" ? circuitTutorialLessonHint() : "";   // (THE CIRCUIT'S TUTORIAL: the lesson's hint, the card the Crystal names, in the banner in your round: js/circuittutorial.js)
       const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : lesson && !_cb.playing ? "\u25c6 " + lesson : planOn() && !_cb.playing && E.popF && E.popF !== you && !_cbSpent(E.popF) && cardBattleChargedLine(E.popF) ? (typeof unitTypeLabel === "function" ? unitTypeLabel(E.popF) + " \u00b7 " : "") + cardBattleChargedLine(E.popF) : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cbSpent(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.kind === "conduit" && CARD_CONDUIT[T.id] ? CARD_CONDUIT[T.id].name : (T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && _cbMv(T.id) ? _cbMv(T.id).name : "BASIC ATTACK") + (T.focused ? " \u00b7 FOCUSED \u00d7" + T.focused : ""))) : T.run ? "RUNNING · " + nm(T.a) + "'S LAST HIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : _cbFoeSay(T, nm);
-      if (E.turn && E.turn._t !== txt) { E.turn._t = txt; E.turn.textContent = txt; if (E.turn.classList) E.turn.classList.toggle("yours", !!T && T.who === "you"); }
+      if (E.turn && E.turn._t !== txt) { E.turn._t = txt; _cbTurnSet(E.turn, txt, T); if (E.turn.classList) E.turn.classList.toggle("yours", !!T && T.who === "you"); }
+      _cbSweep(E, T);   // (THE GLASS LOOK: your turn's band)
       if (E.end) { const on = planOn() && !_cb.playing && !!T && T.who === "you"; if (E.end._on !== on) { E.end._on = on; E.end.style.visibility = on ? "visible" : "hidden"; } }   // (away, its place kept: RUN over it does not move, game.html .cb-acts)
       if (E.inst) { const I = _cb.inst, on = instinctOn(), dw = on && cardBattleDeckOn() ? " \u00b7 DRAW " + cardBattleDrawN() + " A ROUND" : "", it = on && I.level >= INSTINCT.top ? "INSTINCT \u00b7 LV " + I.level + " \u00b7 TOP" + dw : on ? "INSTINCT \u00b7 LV " + I.level + " \u00b7 " + "\u25cf".repeat(Math.floor(I.ticks)) + (I.ticks % 1 ? "\u25d0" : "") + "\u25cb".repeat(Math.max(0, INSTINCT.perLevel - Math.ceil(I.ticks))) + dw : "";   /* (the strip: the level, its ticks, the round's draw; the top's +1 ACTION gone, 2026-12-19) */ if (E.inst._t !== it) { E.inst._t = it; E.inst.textContent = it; } }
       if (E.res) { const R = cardBattleResonance(), rt = R ? "RESONANCE \u00b7 " + R.name + " \u00b7 " + R.line + " \u00b7 BOTH SIDES" : ""; if (E.res._t !== rt) { E.res._t = rt; E.res.innerHTML = R ? "<b>RESONANCE \u00b7 " + _cbEsc(R.name) + "</b><span>" + _cbEsc(R.line) + " \u00b7 BOTH SIDES</span>" : ""; } }   // (RESONANCE: the one on the field, while it lasts; its words in two lines, between the camera's buttons and the enemies)

@@ -695,8 +695,14 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
                 a.health = a.maxHealth / 2; for (let i = 0; i < 3; i++) { frame++; cardBattlePins(); } o.half = +_cbPin.get(a).f.toFixed(2);
                 const said = []; let fills = 0;
                 const fake = { save(){}, restore(){}, setTransform(){}, beginPath(){}, moveTo(){}, lineTo(){}, closePath(){}, fill(){ fills++; }, stroke(){}, fillRect(){}, strokeRect(){}, fillText(s){ said.push(String(s)); }, strokeText(){}, measureText(s){ return { width: String(s).length * 7 }; }, drawImage(){}, createLinearGradient(){ return { addColorStop(){} }; }, rotate(){ o.turned = true; } };
-                ctx = fake; _cbPinLabel(V, a); o.fills0 = fills; fills = 0; a.burning = 999; a.soaked = 999; _cbPinLabel(V, a); o.fills = fills; a.burning = a.soaked = 0;
+                const g0 = GLASS.on; GLASS.on = false;   /* (the look before the glass, ?glass=off) */
+                try { ctx = fake; _cbPinLabel(V, a); o.fills0 = fills; fills = 0; a.burning = 999; a.soaked = 999; _cbPinLabel(V, a); o.fills = fills; a.burning = a.soaked = 0; } finally { GLASS.on = g0; }
                 o.said = said[said.length - 1]; o.name = String(targetName(a)).toUpperCase();
+                /* THE GLASS PIN (docs/UI-STYLE.md "The glass look"): a slab (round-cornered: arcTo), the badge three hexagons, two for each condition, the name then its LV */
+                let hex = 0, slab = 0, pth = []; const said2 = [];
+                const fake2 = Object.assign({}, fake, { beginPath(){ pth = []; }, moveTo(){ pth.push('m'); }, lineTo(){ pth.push('l'); }, arcTo(){ pth.push('a'); }, clip(){}, translate(){ o.moved = true; }, fill(){ if (pth.indexOf('a') >= 0) slab++; else if (pth.length === 6) hex++; }, fillText(s){ said2.push(String(s)); } });
+                GLASS.on = true; ctx = fake2; _cbPinLabel(V, a); o.ghex0 = hex; o.gslab = slab; hex = 0; a.burning = 999; a.soaked = 999; _cbPinLabel(V, a); o.ghex = hex; a.burning = a.soaked = 0; GLASS.on = g0;
+                const n0 = String(said2[0] || '').replace(/\u2026$/, ''); o.gsaid = n0.length >= 2 && o.name.indexOf(n0) === 0 && (!a.level || said2.indexOf('LV ' + a.level) === 1) || said2.join('|');   /* (its name, cut short to fit beside its LV) */
                 const G2 = _cbPinGeo(V, a, S.side, S.h, S.l), cut = _cbPinCut(V, a, a.maxHealth / 4);
                 o.cut = !!cut && cut.F === null && cut.at[1] === G2.P[1] && Math.abs(cut.at[0] - (G2.b0 + (G2.b1 - G2.b0) * 0.25)) < 1e-6;
                 CARD_BATTLE.look = 'floor'; o.other = cardBattlePins(); CARD_BATTLE.look = o.look;
@@ -708,6 +714,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.clear, 0, 'the label kept off the other enemy\'s body, standing where it would go ("not to interfere with the other creatures in the formation")'); same(r.levelLine, true, 'the line level');
         same(r.half, 0.5, 'half its health, half its line');
         same(r.said, r.name, 'its name over its line'); same(r.fills0, 2, 'its element\'s badge (two hexagons)'); same(r.fills, 6, 'and a hexagon (two) for each of two conditions'); same(r.turned, undefined, 'nothing of it turned');
+        same(r.gslab >= 4, true, 'the glass look: a slab of glass round it (its shadow, glass, tint and the tube\'s bed and fill, round-cornered): ' + r.gslab); same(r.ghex0, 3, 'the glass look: its badge three hexagons (its rim, its dark glass, its shine)'); same(r.ghex, 7, 'and two for each of two conditions'); same(r.gsaid, true, 'its name (cut short to fit), then its LV'); same(r.moved, undefined, 'nothing of it moved by the canvas');
         same(r.cut, true, 'a hit\'s number goes to where its line is cut (a quarter of its health from half: a quarter along from the pin), not laid on the floor');
         same(r.other, null, 'no pins in another look');
         const v = rd('view3d/fields.js'), g = rd('view3d/gameview.js');
