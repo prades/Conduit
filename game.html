@@ -73,6 +73,9 @@
     @font-face { font-family: "BV Dirt"; src: url("fonts/battle/rubik-dirt.woff2") format("woff2"); font-display: swap; }
     @font-face { font-family: "BV Cinzel"; src: url("fonts/battle/cinzel-decorative-black.woff2") format("woff2"); font-weight: 900; font-display: swap; }
     @font-face { font-family: "BV Pixelify"; src: url("fonts/battle/pixelify-sans-bold.woff") format("woff"); font-weight: 700; font-display: swap; }
+    /* THE GLASS LOOK'S LETTERING (docs/UI-STYLE.md "The glass look"; the owner, 2026-12-20: "Saira"; fonts/glass, SIL Open Font License): one variable file for each style, every weight */
+    @font-face { font-family: "GL Saira"; src: url("fonts/glass/saira.woff2") format("woff2"); font-style: normal; font-weight: 100 900; font-display: swap; }
+    @font-face { font-family: "GL Saira"; src: url("fonts/glass/saira-italic.woff2") format("woff2"); font-style: italic; font-weight: 100 900; font-display: swap; }
         body { margin: 0; background: #000; overflow: hidden; touch-action: none; font-family: 'Courier New', monospace; }
         canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 
@@ -2112,6 +2115,148 @@
     #cbScreen .cb-ghost.on { transform: scale(1.12) rotate(0deg); filter: drop-shadow(0 0 14px var(--k)) brightness(1.2); }
     #cbScreen #cbRun:disabled { opacity: 0.4; }
     body.cb-on #reefTip { display: none !important; }
+    /* ── THE GLASS LOOK (docs/UI-STYLE.md "The glass look"; the owner, 2026-12-20: "a more glass/glossy high tech look", "Clear glossy glass", "clear glass with coloured edges", a little
+       glow, the slant kept, the lettering Saira; the drafts design/ui-glass/ approved: "Right as it is", the squad shelf and the turn's band "Keep it"; the build "Yes! Looks great").
+       Every rule here sits under body:not(.noglass) (?glass=off: the look before it, js/config.js GLASS); the blur behind a pane under body:not(.noblur) too (?glassblur=off).
+       A pane: the element's ::before the tinted clear glass (a gloss streak over its top half, a bright lip), its ::after the coloured edge (light at the top corner), both slanted; its
+       words white with a dark outline. A recess (a cubicle, a cubby): darker, shadowed inside. Sizes, timings and the colours of each piece are the agent's, from the drafts ── */
+    body:not(.noglass) { --gl-sk: -9deg; --gl-ink: rgba(4, 9, 22, 0.92); --gl-ff: "GL Saira", "Segoe UI", system-ui, sans-serif;
+        --gl-tint: linear-gradient(180deg, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.14) 42%, rgba(200, 220, 255, 0.04) 54%, rgba(20, 34, 64, 0.20) 100%), rgba(30, 46, 80, 0.16);
+        --gl-gloss: linear-gradient(104deg, transparent 0 9%, rgba(255, 255, 255, 0.55) 11%, rgba(255, 255, 255, 0.14) 21%, transparent 31%, transparent 62%, rgba(255, 255, 255, 0.16) 66%, transparent 72%) 0 0 / 100% 48% no-repeat;
+        --gl-lip: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.22), 0 8px 22px rgba(4, 10, 26, 0.32);
+        --gl-txt: 0 1px 0 rgba(4, 9, 22, 0.92), 0 0 1px rgba(4, 9, 22, 0.92), 0 0 2px rgba(4, 9, 22, 0.92), 0 0 8px rgba(4, 9, 22, 0.6);
+        --gl-rc: linear-gradient(180deg, rgba(4, 10, 24, 0.48), rgba(4, 10, 24, 0.26)); --gl-rcs: inset 0 2px 5px rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(255, 255, 255, 0.32), 0 1px 0 rgba(255, 255, 255, 0.10); }
+    /* the panes of the battle screen: the squad's shelf, the turn's tag, Instinct's strip, the log's peek, RESONANCE's line, the three buttons; each with its edge's colours (--ge, --ge2) */
+    body:not(.noglass) :is(#cbScreen #cbFan .cf-squad, #cbScreen #cbFan .cf-rob, #cbScreen .cb-turn, #cbScreen .cb-inst, #cbScreen .cb-peek, #cbScreen .cb-res, #cbScreen .cb-acts > button) { isolation: isolate; background: none; border: 0; border-radius: 0; clip-path: none; box-shadow: none; font-family: var(--gl-ff); color: #fff; text-shadow: var(--gl-txt); }
+    body:not(.noglass) :where(#cbScreen #cbFan .cf-squad, #cbScreen #cbFan .cf-rob, #cbScreen .cb-turn, #cbScreen .cb-inst, #cbScreen .cb-peek, #cbScreen .cb-res, #cbScreen .cb-acts > button) { --ge: #bfe6ff; --ge2: #5a7cff; --gw: rgba(127, 232, 255, 0.45); }   /* (the edge's colours, low in weight: each pane's own below) */
+    body:not(.noglass) :is(#cbScreen #cbFan .cf-squad, #cbScreen #cbFan .cf-rob, #cbScreen .cb-turn, #cbScreen .cb-inst, #cbScreen .cb-peek, #cbScreen .cb-res, #cbScreen .cb-acts > button)::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--gl-sk)); border-radius: 9px; background: var(--gl-gloss), var(--gl-tint); box-shadow: var(--gl-lip); pointer-events: none; }
+    body:not(.noglass):not(.noblur) :is(#cbScreen #cbFan .cf-squad, #cbScreen #cbFan .cf-rob, #cbScreen .cb-turn, #cbScreen .cb-inst, #cbScreen .cb-peek, #cbScreen .cb-res, #cbScreen .cb-acts > button)::before { -webkit-backdrop-filter: blur(7px) saturate(1.8) brightness(0.9); backdrop-filter: blur(7px) saturate(1.8) brightness(0.9); }
+    body:not(.noglass) :is(#cbScreen #cbFan .cf-squad, #cbScreen #cbFan .cf-rob, #cbScreen .cb-turn, #cbScreen .cb-inst, #cbScreen .cb-peek, #cbScreen .cb-res, #cbScreen .cb-acts > button)::after { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--gl-sk)); border-radius: 9px; padding: 2px; background: linear-gradient(155deg, #ffffff 0%, var(--ge) 22%, var(--ge) 62%, var(--ge2) 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+    body:not(.noglass) :is(#cbScreen .cb-turn, #cbScreen #cbEnd)::before { box-shadow: var(--gl-lip), 0 0 18px var(--gw); }   /* (a little glow: the turn's tag and END TURN) */
+
+    /* THE SQUAD'S SHELF (the owner: "They should look like they fit into little cubicles"): a pane at the bottom left, SQUAD and the deck's line along its top, a cubicle for each */
+    body:not(.noglass) #cbScreen #cbFan .cf-squad { left: calc(12px + env(safe-area-inset-left, 0px)); width: 288px; box-sizing: border-box; padding: 10px 13px 12px 15px; gap: 4px; }
+    body:not(.noglass) #cbScreen #cbFan .cf-deck { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 10px; margin: 0 2px 2px 3px; font: 600 9.5px/1.35 var(--gl-ff); letter-spacing: 0.08em; text-transform: uppercase; color: #eaf3ff; text-shadow: var(--gl-txt); opacity: 0.92; }
+    body:not(.noglass) #cbScreen #cbFan .cf-deck::before { content: "SQUAD"; font-weight: 700; font-size: 11px; letter-spacing: 0.12em; }
+    /* a cubicle: a recess in the shelf with the portrait in a cubby of its own, the name, LV, the health tube, and the energy's cubbies under them */
+    body:not(.noglass) #cbScreen #cbFan :is(.cf-chip, .cf-rob) { height: 74px; margin: 0; filter: none; font-family: var(--gl-ff); --gw: color-mix(in srgb, var(--k) 40%, transparent); }
+    body:not(.noglass) #cbScreen #cbFan .cf-chip[data-you] { height: 44px; }
+    body:not(.noglass) #cbScreen #cbFan .cf-rob { height: 60px; }
+    body:not(.noglass) #cbScreen #cbFan :is(.cf-chip, .cf-rob) .cf-pl { inset: 0 0 2px 0; transform: skewX(var(--gl-sk)); border: 0; border-radius: 6px; clip-path: none; background: var(--gl-rc); box-shadow: var(--gl-rcs); transition: box-shadow 0.18s, background 0.18s; }
+    body:not(.noglass) #cbScreen #cbFan :is(.cf-chip, .cf-rob) .cf-pl::after { display: none; }
+    body:not(.noglass) #cbScreen #cbFan :is(.cf-chip, .cf-rob) .cf-hex { left: 9px; top: 8px; width: 54px; height: 56px; transform: skewX(var(--gl-sk)); clip-path: none; border-radius: 7px; overflow: hidden; background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.28), rgba(10, 20, 40, 0.5) 70%); box-shadow: inset 0 0 0 2px var(--k), inset 0 2px 6px rgba(0, 0, 0, 0.5), 0 0 10px var(--gw); }
+    body:not(.noglass) #cbScreen #cbFan .cf-chip[data-you] .cf-hex { top: 5px; height: 32px; }
+    body:not(.noglass) #cbScreen #cbFan .cf-rob .cf-hex { top: 5px; height: 48px; }
+    body:not(.noglass) #cbScreen #cbFan :is(.cf-chip, .cf-rob) .cf-pic { inset: 0; clip-path: none; background: none; }
+    body:not(.noglass) #cbScreen #cbFan :is(.cf-chip, .cf-rob) .cf-pic canvas { position: absolute; left: -6px; top: -4px; width: calc(100% + 12px); height: calc(100% + 8px); object-fit: cover; transform: skewX(calc(-1 * var(--gl-sk))); }
+    body:not(.noglass) #cbScreen #cbFan .cf-chip[data-you] .cf-pic canvas { top: -14px; height: 60px; left: 3px; width: 48px; }
+    body:not(.noglass) #cbScreen #cbFan :is(.cf-chip, .cf-rob) .cf-w { left: 74px; right: 12px; top: 5px; }
+    body:not(.noglass) #cbScreen #cbFan .cf-chip[data-you] .cf-w { top: 3px; }
+    body:not(.noglass) #cbScreen #cbFan :is(.cf-chip, .cf-rob) .cf-nm { max-width: calc(100% - 62px); font: italic 800 15px/18px var(--gl-ff); letter-spacing: 0.04em; text-transform: uppercase; text-shadow: var(--gl-txt); }
+    body:not(.noglass) #cbScreen #cbFan .cf-rob .cf-nm { max-width: calc(100% - 60px); }
+    body:not(.noglass) #cbScreen #cbFan .cf-role { width: 16px; height: 16px; margin: 0 5px 1px 0; background: color-mix(in srgb, var(--k) 55%, rgba(4, 10, 24, 0.6)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5); }
+    body:not(.noglass) #cbScreen #cbFan .cf-lv { left: auto; right: 0; top: 2px; width: auto; padding: 0 5px; font: 700 10px/14px var(--gl-ff); letter-spacing: 0.08em; color: #fff; text-shadow: var(--gl-txt); transform: skewX(var(--gl-sk)); border-radius: 3px; background: rgba(4, 10, 24, 0.55); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4); }
+    body:not(.noglass) #cbScreen #cbFan .cf-lv::before { display: none; }
+    /* the health tube: the segments run together, a clear tube, the fill green (yellow under 60%, red under 30%); YOU's three yellow blocks */
+    body:not(.noglass) #cbScreen #cbFan .cf-bar { position: absolute; left: 2px; top: 24px; width: calc(100% - 66px); height: 7px; margin: 0; gap: 0; transform: skewX(var(--gl-sk)); border-radius: 4px; background: rgba(4, 10, 24, 0.55); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.35); }
+    body:not(.noglass) #cbScreen #cbFan .cf-bar b { background: none; box-shadow: none; }
+    body:not(.noglass) #cbScreen #cbFan .cf-bar b.on { background: linear-gradient(180deg, #d6ffe0 0%, #5cf08a 35%, #1fb85a 100%); box-shadow: none; }
+    body:not(.noglass) #cbScreen #cbFan .cf-bar.mid b.on { background: linear-gradient(180deg, #fff6c8 0%, #ffd84a 40%, #d8a010 100%); }
+    body:not(.noglass) #cbScreen #cbFan .cf-bar.low b.on { background: linear-gradient(180deg, #ffe0d6 0%, #ff7a52 35%, #d8361a 100%); }
+    body:not(.noglass) #cbScreen #cbFan .cf-bar.you { top: 23px; width: 96px; gap: 6px; overflow: visible; background: none; box-shadow: none; border-radius: 0; }
+    body:not(.noglass) #cbScreen #cbFan .cf-bar.you b { border-radius: 2px; background: rgba(4, 10, 24, 0.55); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25); }
+    body:not(.noglass) #cbScreen #cbFan .cf-bar.you b.on { background: linear-gradient(180deg, #fff6c8, #ffd84a 45%, #d8a010); box-shadow: 0 0 6px rgba(255, 216, 74, 0.55); }
+    body:not(.noglass) #cbScreen #cbFan .cf-hp { top: 19px; font: 600 11px/1 var(--gl-ff); letter-spacing: 0.04em; color: #fff; text-shadow: var(--gl-txt); }
+    body:not(.noglass) #cbScreen #cbFan .cf-chip[data-you] .cf-hp { top: 14px; }
+    /* the cubbies (the owner: "Cubbies for the energy", "up to its Ultimate"): one an energy its Ultimate costs, 2ND over the one its second attack costs, ULT over the last; js/cardfan.js _cfCubs */
+    body:not(.noglass) #cbScreen #cbFan .cf-cub { position: absolute; top: 50px; width: 15px; height: 18px; transform: skewX(var(--gl-sk)); border-radius: 4px; background: var(--gl-rc); box-shadow: var(--gl-rcs); pointer-events: none; }
+    body:not(.noglass) #cbScreen #cbFan .cf-mk { position: absolute; top: 37px; font: 700 8.5px/1 var(--gl-ff); font-style: normal; letter-spacing: 0.1em; color: #fff; text-shadow: var(--gl-txt); opacity: 0.9; pointer-events: none; white-space: nowrap; }
+    body:not(.noglass) #cbScreen #cbFan .cf-mk.ult { color: color-mix(in srgb, var(--k) 70%, #fff); }
+    /* an energy on it: a gem lit in its element's colour, in its cubby; they fill from the left, the one that pays first at the right end of the row (as before: "the right edge first") */
+    body:not(.noglass) #cbScreen #cbFan .cf-orb { top: 50px; right: auto; left: calc(var(--cx, 74px) + (var(--m, 1) - 1 - var(--n)) * var(--cs, 18.2px)); width: 15px; height: 18px; border-radius: 4px; transform: skewX(var(--gl-sk)); background: radial-gradient(circle at 35% 28%, #ffffff 0 12%, var(--e) 46%, color-mix(in srgb, var(--e) 45%, #000) 100%); box-shadow: 0 0 7px var(--e), inset 0 -2px 3px rgba(0, 0, 0, 0.35); animation: none; }
+    body:not(.noglass) #cbScreen #cbFan .cf-orb::before, body:not(.noglass) #cbScreen #cbFan .cf-orb::after { display: none; }
+    body:not(.noglass) #cbScreen #cbFan .cf-orb svg { width: 11px; height: 11px; transform: skewX(calc(-1 * var(--gl-sk))); filter: none; }
+    body:not(.noglass) #cbScreen #cbFan .cf-orb svg :is(path, circle, rect, polygon, ellipse, line, polyline) { fill: rgba(4, 9, 22, 0.85); stroke: rgba(4, 9, 22, 0.85); }
+    body:not(.noglass) #cbScreen #cbFan .cf-orb .cf-dash { inset: -3px; border-radius: 6px; border-width: 1.5px; animation: none; }
+    body:not(.noglass) #cbScreen #cbFan .cf-orb .cf-no { top: -18px; transform: translateX(-50%) skewX(calc(-1 * var(--gl-sk))); font-family: var(--gl-ff); font-weight: 800; }
+    body:not(.noglass) #cbScreen #cbFan .cf-arranging .cf-orb { transition: left 0.12s ease-out; }
+    body:not(.noglass) #cbScreen #cbFan .cf-orb.cf-pour:not(.cf-held) { animation: glPour 0.42s cubic-bezier(0.3, 1.5, 0.5, 1) backwards; }   /* (energy pours in: the owner's "energy pours in") */
+    @keyframes glPour { 0% { transform: skewX(var(--gl-sk)) translateY(-14px) scale(0.4); opacity: 0; } 100% { transform: skewX(var(--gl-sk)); opacity: 1; } }
+    body:not(.noglass) #cbScreen #cbFan .cf-orb.cf-held { transform: skewX(var(--gl-sk)) scale(1.3); box-shadow: 0 0 14px var(--e), 0 0 0 2px #ffffff; }
+    body:not(.noglass) #cbScreen #cbFan .cf-orb.cf-pay { box-shadow: 0 0 0 2px #ffffff, 0 0 12px 3px var(--e); }
+    /* what waits on it, a tab up at the cubicle's top right */
+    body:not(.noglass) #cbScreen #cbFan .cf-tag { left: auto; right: 14px; top: -7px; bottom: auto; max-width: 150px; padding: 1px 8px; font: 700 9px/12px var(--gl-ff); letter-spacing: 0.08em; color: #fff; text-shadow: var(--gl-txt); clip-path: none; border: 0; border-radius: 4px; transform: skewX(var(--gl-sk)); background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.08) 50%, rgba(10, 20, 40, 0.55)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 0 0 1.5px #7fe8ff, 0 2px 6px rgba(4, 10, 26, 0.4); }
+    body:not(.noglass) #cbScreen #cbFan .cf-tag.cf-charged { color: #1a1200; text-shadow: none; background: linear-gradient(180deg, #fff3b0, #ffd84a 50%, #e0a210); box-shadow: inset 0 1px 0 #fff, 0 0 0 1.5px #fff6b0, 0 0 8px rgba(255, 216, 74, 0.6); }
+    /* a cubicle's states: picked (it pokes out, its edge lit in its colour), a card over it (gold if it can take it, red if not), its order given (dimmed), down */
+    body:not(.noglass) #cbScreen #cbFan .cf-chip.now { margin: 0; transform: translateX(10px) scale(1.04); filter: none; }
+    body:not(.noglass) #cbScreen #cbFan :is(.cf-chip.now, .cf-rob) .cf-pl { box-shadow: var(--gl-rcs), 0 0 0 1.5px var(--k), 0 0 14px var(--gw); }
+    body:not(.noglass) #cbScreen #cbFan .cf-chip.cb-onto { filter: none; transform: translateX(10px) scale(1.04); }
+    body:not(.noglass) #cbScreen #cbFan .cf-chip.cb-onto .cf-pl { background: linear-gradient(180deg, rgba(90, 76, 10, 0.55), rgba(40, 32, 6, 0.35)); box-shadow: var(--gl-rcs), 0 0 0 2px #ffe14a, 0 0 16px rgba(255, 225, 74, 0.75); }
+    body:not(.noglass) #cbScreen #cbFan .cf-chip.cb-onto-no { filter: none; }
+    body:not(.noglass) #cbScreen #cbFan .cf-chip.cb-onto-no .cf-pl { background: linear-gradient(180deg, rgba(90, 16, 12, 0.55), rgba(40, 8, 6, 0.35)); box-shadow: var(--gl-rcs), 0 0 0 2px #ff5a46, 0 0 16px rgba(255, 74, 58, 0.7); }
+    /* the robot's card (js/cardfan.js _cfRobPlate): a pane of its own over the shelf, its edge in its colour (the shelf's pane starting under it) */
+    body:not(.noglass) #cbScreen #cbFan .cf-squad.cf-robbed { padding-top: 0; }
+    body:not(.noglass) #cbScreen #cbFan .cf-squad.cf-robbed::before, body:not(.noglass) #cbScreen #cbFan .cf-squad.cf-robbed::after { top: 70px; }
+    body:not(.noglass) #cbScreen #cbFan .cf-rob { position: relative; margin: 0 -13px 20px -15px; --ge: var(--k); --ge2: color-mix(in srgb, var(--k) 45%, #000); }
+    body:not(.noglass) #cbScreen #cbFan .cf-rob::before { box-shadow: var(--gl-lip), 0 0 14px var(--gw); }
+    body:not(.noglass) #cbScreen #cbFan .cf-rob .cf-pl { display: none; }
+    body:not(.noglass) #cbScreen #cbFan .cf-rob .cf-hex { left: 14px; }
+    body:not(.noglass) #cbScreen #cbFan .cf-rob .cf-w { left: 80px; right: 16px; top: 7px; }
+    body:not(.noglass) #cbScreen #cbFan .cf-rob :is(.cf-rs, .cf-rh) { margin-top: 3px; font: 600 9.5px/1.15 var(--gl-ff); letter-spacing: 0.08em; text-shadow: var(--gl-txt); }
+    body:not(.noglass) #cbScreen #cbFan .cf-rob .cf-rs { color: color-mix(in srgb, var(--k) 55%, #fff); }
+    body:not(.noglass) #cbScreen #cbFan .cf-ren { right: 18px; top: 9px; gap: 3px; } body:not(.noglass) #cbScreen #cbFan .cf-ren b { width: 9px; height: 11px; border-radius: 3px; transform: skewX(var(--gl-sk)); background: radial-gradient(circle at 35% 28%, #fff 0 12%, var(--e) 50%, color-mix(in srgb, var(--e) 45%, #000)); box-shadow: 0 0 5px var(--e); }
+    /* RESET, the refresh icon at a cubicle's right side: a round glass button */
+    body:not(.noglass) #cbScreen #cbFan .cf-reset { right: -48px; background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.08) 45%, rgba(20, 34, 64, 0.55) 100%); border: 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 2px var(--k, #7fe8ff), 0 0 10px var(--gw, rgba(127, 232, 255, 0.45)), 0 3px 8px rgba(4, 10, 26, 0.4); }
+
+    /* THE TURN'S TAG, top centre: its first words big, the rest small under them (js/cardbattle.js _cbTurnHTML; the same words as before); Instinct's strip under it */
+    body:not(.noglass) #cbScreen .cb-turn { transform: translateX(-50%); min-width: 300px; box-sizing: border-box; padding: 4px 26px 6px; text-align: center; font: italic 800 19px/22px var(--gl-ff); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; --ge: #ff9a7a; --ge2: #d8361a; --gw: rgba(255, 120, 90, 0.4); }
+    body:not(.noglass) #cbScreen .cb-turn.yours { --ge: #4ff2d8; --ge2: #1a8cff; --gw: rgba(79, 242, 216, 0.45); color: #fff; }
+    body:not(.noglass) #cbScreen .cb-turn .cb-ts { display: none; }
+    body:not(.noglass) #cbScreen .cb-turn .cb-tr { display: block; font: 600 11px/14px var(--gl-ff); font-style: italic; letter-spacing: 0.12em; opacity: 0.92; }
+    body:not(.noglass) #cbScreen .cb-turn .cb-tr::before { content: attr(data-r); }
+    body:not(.noglass) #cbScreen .cb-inst { top: calc(62px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); min-width: 300px; box-sizing: border-box; padding: 4px 18px 5px; text-align: center; font: italic 600 10.5px/15px var(--gl-ff); letter-spacing: 0.12em; color: #fff; --ge: #ffd84a; --ge2: #ff9a1a; --gw: rgba(255, 216, 74, 0.45); }
+    body:not(.noglass) #cbScreen .cb-res { top: calc(92px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); font-family: var(--gl-ff); font-style: italic; font-weight: 600; letter-spacing: 0.1em; --ge: #7fe8ff; --ge2: #2a6cff; }
+    body:not(.noglass) #cbScreen .cb-res b { color: #bff6ff; }
+    body:not(.noglass) #cbScreen .cb-speed i { transform: skewX(var(--gl-sk)); border: 0; border-radius: 6px; font-family: var(--gl-ff); color: #fff; text-shadow: var(--gl-txt); background: linear-gradient(180deg, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.06) 50%, rgba(10, 20, 40, 0.45)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 0 0 1.5px #4ff2d8, 0 3px 8px rgba(4, 10, 26, 0.3); }
+    body:not(.noglass) #cbScreen .cb-speed i.foe { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 0 0 1.5px #ff7a52, 0 3px 8px rgba(4, 10, 26, 0.3); }
+    body:not(.noglass) #cbScreen .cb-speed i.now { color: #05202a; text-shadow: none; background: linear-gradient(180deg, #d8fff6, #4ff2d8 55%, #1a9c8c); } body:not(.noglass) #cbScreen .cb-speed i.foe.now { background: linear-gradient(180deg, #ffe0d6, #ff7a52 55%, #c8361a); }
+    body:not(.noglass) #cbScreen .cb-speed i.cb-sph { background: none; box-shadow: none; color: #ffd84a; }
+
+    /* THE TURN'S BAND (the owner: "Big moment, then away, It should also have a sleek design"; the draft "Keep it"): when your turn comes, a slanted glass band springs across the
+       middle with YOUR TURN, holds a moment, then shrinks up into the tag (js/cardbattle.js _cbSweep) */
+    body:not(.noglass) #cbScreen .cb-sweep { position: absolute; left: -40px; right: -40px; top: 36%; height: 150px; z-index: 9; pointer-events: none; display: none; isolation: isolate; transform-origin: 50% 0; font-family: var(--gl-ff); color: #fff; text-shadow: var(--gl-txt); text-align: center; }
+    body:not(.noglass) #cbScreen .cb-sweep::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(-4deg); background: var(--gl-gloss), linear-gradient(180deg, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.14) 42%, rgba(200, 220, 255, 0.04) 54%, rgba(20, 34, 64, 0.30) 100%), rgba(20, 40, 70, 0.42); box-shadow: var(--gl-lip), 0 0 26px rgba(79, 242, 216, 0.45); }
+    body:not(.noglass) #cbScreen .cb-sweep::after { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(-4deg); padding: 2px 0; background: linear-gradient(90deg, #ffffff 0%, #4ff2d8 22%, #4ff2d8 62%, #1a8cff 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+    body:not(.noglass) #cbScreen .cb-sweep b { display: block; padding-top: 8px; font: italic 800 80px/96px var(--gl-ff); letter-spacing: 0.08em; }
+    body:not(.noglass) #cbScreen .cb-sweep i { display: block; font: italic 600 17px/22px var(--gl-ff); letter-spacing: 0.3em; opacity: 0.95; }
+    body:not(.noglass) #cbScreen .cb-sweep.go { display: block; animation: glSweep 1.25s both; }
+    @keyframes glSweep { 0% { transform: translateX(-38%) scaleY(0.6); opacity: 0; animation-timing-function: cubic-bezier(0.3, 1.4, 0.5, 1); } 22% { transform: none; opacity: 1; } 70% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.7, 0.4); } 100% { transform: translateY(calc(-36vh + 14px)) scale(0.42); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { body:not(.noglass) #cbScreen .cb-sweep.go { animation-duration: 0.01s; } }
+
+    /* THE LOG'S PEEK, top left under the camera's buttons (the owner: the log's last few lines): the last three, the older ones fading (js/cardbattle.js _cbLogDom) */
+    #cbScreen .cb-peek { display: none; }
+    body:not(.noglass) #cbScreen .cb-peek { display: block; position: absolute; left: calc(16px + env(safe-area-inset-left, 0px)); top: calc(112px + env(safe-area-inset-top, 0px)); width: 470px; max-width: calc(100vw - 360px); box-sizing: border-box; padding: 6px 18px 8px 20px; pointer-events: none; }
+    body:not(.noglass) #cbScreen .cb-peek:empty, body:not(.noglass) #cbScreen .cb-peek.off { display: none; }
+    body:not(.noglass) #cbScreen .cb-peek .cb-peekh { display: block; font: 600 9.5px/1.2 var(--gl-ff); letter-spacing: 0.14em; opacity: 0.8; margin-bottom: 2px; }
+    body:not(.noglass) #cbScreen .cb-peek .cb-ll { font: 700 12px/19px var(--gl-ff); letter-spacing: 0.05em; text-shadow: var(--gl-txt); }
+    body:not(.noglass) #cbScreen .cb-peek .cb-ll:nth-last-child(3) { opacity: 0.55; } body:not(.noglass) #cbScreen .cb-peek .cb-ll:nth-last-child(2) { opacity: 0.78; }
+    body:not(.noglass) #cbScreen .cb-peek .cb-ll:is(.hit, .round, .none) { color: #ffffff; }
+
+    /* THE BUTTONS, bottom right: BATTLE LOG, RUN, END TURN as glass (END TURN glowing) */
+    body:not(.noglass) #cbScreen .cb-acts { width: 200px; align-items: flex-end; gap: 10px; }
+    body:not(.noglass) #cbScreen .cb-acts > button { position: relative; font-family: var(--gl-ff); font-style: italic; font-weight: 800; letter-spacing: 0.12em; color: #fff; text-shadow: var(--gl-txt); transition: transform 0.1s; }
+    body:not(.noglass) #cbScreen .cb-acts > button:active { background: none; color: #fff; transform: scale(0.96); }
+    body:not(.noglass) #cbScreen .cb-acts > button:active::before { background: var(--gl-gloss), linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.2) 50%, rgba(20, 34, 64, 0.2)); }
+    body:not(.noglass) #cbScreen .cb-logtab { width: 150px; min-height: 34px; height: 34px; font-style: normal; font-weight: 600; font-size: 12px; letter-spacing: 0.16em; }
+    body:not(.noglass) #cbScreen #cbRun { width: 180px; height: 44px; font-size: 19px; --ge: #ff6a52; --ge2: #b8160c; --gw: rgba(255, 106, 82, 0.45); }
+    body:not(.noglass) #cbScreen #cbEnd { width: 200px; height: 56px; font-size: 24px; --ge: #ffe14a; --ge2: #ff8a1a; --gw: rgba(255, 225, 74, 0.55); }
+    /* the full log: a glass sheet */
+    body:not(.noglass) #cbScreen .cb-logfull { border: 0; border-radius: 9px; background: linear-gradient(180deg, rgba(40, 60, 100, 0.55), rgba(8, 14, 30, 0.88) 18%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 0 0 2px #7fe8ff, 0 10px 30px rgba(4, 10, 26, 0.5); font-family: var(--gl-ff); }
+    body:not(.noglass):not(.noblur) #cbScreen .cb-logfull { -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); }
+    body:not(.noglass) #cbScreen .cb-logfull h4 { font-family: var(--gl-ff); font-weight: 800; color: #fff; text-shadow: var(--gl-txt); }
+    body:not(.noglass) #cbScreen .cb-logfull .cb-ll { font-family: var(--gl-ff); font-weight: 600; font-size: 12px; }
+    body:not(.noglass) #cbScreen .cb-logbar { border: 0; border-top: 1px solid rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.06); }
+    body:not(.noglass) #cbScreen .cb-logbar button { color: #fff; font-family: var(--gl-ff); font-weight: 800; text-shadow: var(--gl-txt); }
     /* ONE AT A TIME (build 2026-11-17aa; the owner: "it's going to go through them one by one [...] show all of their attacks as a pop-up", at the bottom centre; js/cardbattle.js _cbCurrent): the
        band is one follower's pop-up, its cards bigger; the squad's names over it (done, now, next); away while the cards play out and the enemies act; the next one switches in. Sizes the agent's. */
     #cbScreen .cb-band.cb-pop { left: 50%; right: auto; width: min(720px, calc(100vw - 32px)); height: calc(286px + env(safe-area-inset-bottom, 0px)); background: none; transform: translateX(-50%); transition: transform 0.28s ease, opacity 0.28s ease; }

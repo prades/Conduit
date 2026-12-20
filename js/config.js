@@ -10,6 +10,13 @@ const BUILD_VERSION = "2026-11-17lu";
 // The address a picture is loaded from, by its .png path (build 2026-11-11c; tools/images.js): the one js/imgmap.js names (the picture's lossless WebP copy where that is smaller) with a
 // fingerprint of the picture, so a new build does not make a player download every picture again; a picture the map does not have yet: its path and the build.
 function imgSrc(p) { const m = typeof IMG_MAP !== "undefined" ? IMG_MAP[p] : undefined; return m || p + "?v=" + BUILD_VERSION; }
+// THE GLASS LOOK (docs/UI-STYLE.md "The glass look"; the owner, 2026-12-20: "Clear glossy glass", "clear glass with coloured edges", the slant kept; "Yes! Looks great"): the panels, the
+// squad shelf, the turn tag and band, the pins and the bars in clear glass. Its styles in game.html all sit under body:not(.noglass); its blur (the frosting behind a pane) under
+// body:not(.noblur) too. ?glass=off shows the look before it; ?glassblur=off keeps the glass and drops the blur (for an old iPad, if it is slow). The body's classes are set here,
+// this file loading inside the body
+const GLASS = { on: !(typeof location !== "undefined" && /[?&]glass=off(&|$)/.test(location.search || "")), blur: !(typeof location !== "undefined" && /[?&]glassblur=off(&|$)/.test(location.search || "")) };
+function glassOn() { return GLASS.on; }
+if (typeof document !== "undefined" && document.body && document.body.classList) { document.body.classList.toggle("noglass", !GLASS.on); document.body.classList.toggle("noblur", !GLASS.blur); }
 
 // ── GLOBAL ERROR DISPLAY ──────────────────────────────────
 // Lives in game.html (_showError), before any file loads. This file used to
