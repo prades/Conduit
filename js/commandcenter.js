@@ -228,16 +228,16 @@ function _ccStripSort(a, b) {
 }
 function _ccStripUnits() { const s = ccSortStat(), list = ccUnits(ccFilter); return s ? list.sort((a, b) => (_ccStatNum(s, b) - _ccStatNum(s, a)) || _ccStripSort(a, b)) : list.sort(_ccStripSort); }
 // THE STATS SORT (the owner, 2026-12-20: "There should be another filter option there in the middle row. It should be stats, and it has a drop down, and you can choose a stat and then filter by that stat,
-// and it'll be highest to lowest of that certain stat."): STATS in the filter row, a drop-down of the stats the card in view shows (by the same numbers; HEALTH its most, SPEED its pace under its tier) and the
-// card battles' ACCURACY and INTELLIGENCE; one picked puts the strip in its order, highest first (the squad no longer first; its slot numbers still on its cards), and each strip card says its number in place of
+// and it'll be highest to lowest of that certain stat."): STATS in the filter row, a drop-down of the stats the card in view shows (by the same numbers; HEALTH its most, SPEED its pace under its tier; STRENGTH
+// for POWER and ATTACK, and no WILL or AIM, since the owner's of the same day); one picked puts the strip in its order, highest first (the squad no longer first; its slot numbers still on its cards), and each strip card says its number in place of
 // its state. ALL, or STATS · ALL, puts the strip back in its own order. (The carousel only: the old grid sorts as it did.)
 let _ccSortList = null;
 function ccSortStats() {
     if (_ccSortList) return _ccSortList;
     const st = k => a => a.stats ? Math.round(a.stats[k] || 0) : 0;
-    const L = [{ id: "health", label: "HEALTH", get: a => Math.round(a.maxHealth || 0) }, { id: "power", label: "POWER", get: a => Math.round(a.power || 0) },
+    const L = [{ id: "health", label: "HEALTH", get: a => Math.round(a.maxHealth || 0) }, { id: "strength", label: "STRENGTH", get: ccStrength },
         { id: "speed", label: "SPEED", get: a => Math.round((a.moveSpeed || 0) * 1000), show: a => typeof cardBattleSpeedTier === "function" ? cardBattleSpeedTier(a) : null },
-        { id: "defense", label: "DEFENSE", get: st("defense") }, { id: "attack", label: "ATTACK", get: st("attack") }].concat(CC_MORE_STATS.map(([k, label]) => ({ id: k, label, get: st(k) })));
+        { id: "defense", label: "DEFENSE", get: st("defense") }].concat(CC_MORE_STATS.map(([k, label]) => ({ id: k, label, get: st(k) })));
     if (typeof accuracyOf === "function") L.push({ id: "hit", label: "ACCURACY", get: a => accuracyOf(a), show: a => typeof accuracyPct === "function" && accuracyPct(a) !== null ? accuracyPct(a) + "%" : null });
     if (typeof intelligenceOf === "function") L.push({ id: "intel", label: "INTELLIGENCE", get: a => intelligenceOf(a), show: a => typeof intelligencePct === "function" && intelligencePct(a) !== null ? intelligencePct(a) + "%" : null });
     return (_ccSortList = L);
@@ -728,20 +728,25 @@ function _ccDrawStyles(side, S, sel, car) {   // (car: the carousel, where the a
 // ── THE CAROUSEL'S PARTS (see the top of this file) ──
 // The numbers on the card in view, each with how it stands against the best of your roster (a bar's length); the health bar is how much of its own health is left. A clone has no defense or attack.
 function _ccFocusStats(f) {
-    const all = ccUnits({}), top = get => Math.max(1, ...all.map(get)), pw = a => Math.round(a.power || 0), sp = a => Math.round((a.moveSpeed || 0) * 1000), df = a => a.stats ? Math.round(a.stats.defense || 0) : 0, at = a => a.stats ? Math.round(a.stats.attack || 0) : 0;
+    const all = ccUnits({}), top = get => Math.max(1, ...all.map(get)), sp = a => Math.round((a.moveSpeed || 0) * 1000), df = a => a.stats ? Math.round(a.stats.defense || 0) : 0;
     const hp = Math.max(0, Math.round(f.health || 0)), mx = Math.max(1, Math.round(f.maxHealth || 1));
-    const rows = [["HEALTH", hp / mx, hp + " / " + mx], ["POWER", pw(f) / top(pw), String(pw(f))], ["SPEED", sp(f) / top(sp), typeof cardBattleSpeedTier === "function" ? cardBattleSpeedTier(f) : String(sp(f))]];
-    if (f.stats) rows.push(["DEFENSE", df(f) / top(df), String(df(f))], ["ATTACK", at(f) / top(at), String(at(f))]);
+    const rows = [["HEALTH", hp / mx, hp + " / " + mx], ["STRENGTH", ccStrength(f) / top(ccStrength), String(ccStrength(f))], ["SPEED", sp(f) / top(sp), typeof cardBattleSpeedTier === "function" ? cardBattleSpeedTier(f) : String(sp(f))]];
+    if (f.stats) rows.push(["DEFENSE", df(f) / top(df), String(df(f))]);
     if (f.stats) CC_MORE_STATS.forEach(([k, label]) => { const g = a => a.stats ? Math.round(a.stats[k] || 0) : 0; if (Number.isFinite(f.stats[k])) rows.push([label, g(f) / top(g), String(g(f))]); });   // (the rest of its base stats, here since 2026-12-12: the owner, "all the stats need to be consolidated into the middle section")
-    // its XP and how far it is from evolving (js/levels.js xpProgress): ASKED, "I need to see the progress. Add a progress experience bar or something so I know what's going on." The bar is how far through its level it is; EVOLVES is how far along the way from the recruit level to the evolution.
-    const p = typeof xpProgress === "function" ? xpProgress(f) : null;
-    if (p) { rows.push(["XP", p.frac, p.max ? "MAX" : Math.round(p.into) + " / " + Math.round(p.ask)]); if (p.evo) rows.push(["EVOLVES", p.evo.frac, p.evo.toGo + " TO GO"]); }
     if (typeof accuracyOf === "function" && accuracyOf(f) !== null) rows.push(["ACCURACY", accuracyOf(f), accuracyPct(f) + "%"]);   // (its chance to land any attack, in a card battle: js/evolution.js ACCURACY)
     if (typeof intelligenceOf === "function" && intelligenceOf(f) !== null) rows.push(["INTELLIGENCE", intelligenceOf(f), intelligencePct(f) + "%"]);   // (its chance to hit a target that moved, in a card battle: js/evolution.js INTELLIGENCE; the bar is the chance itself)
+    // its XP and how far it is from evolving (js/levels.js xpProgress): ASKED, "I need to see the progress. Add a progress experience bar or something so I know what's going on." The bar is how far through its level it is; EVOLVES is how far along the way from the recruit level to the evolution.
+    // (On the card, a thin bar on the line under its name since 2026-12-20, not among its stats: _ccFocusBuild.)
+    const p = typeof xpProgress === "function" ? xpProgress(f) : null;
+    if (p) { rows.push(["XP", p.frac, p.max ? "MAX" : Math.round(p.into) + " / " + Math.round(p.ask)]); if (p.evo) rows.push(["EVOLVES", p.evo.frac, p.evo.toGo + " TO GO"]); }
     return rows;
 }
-// the base stats the card in view shows after DEFENSE and ATTACK (js/unitinfo.js lists them all, BASE STATS); HP and SPEED are its HEALTH and SPEED above
-const CC_MORE_STATS = [["specialAttack", "SP. ATTACK"], ["accuracy", "AIM (REAL-TIME)"], ["will", "WILL"]];   // (the old accuracy stat, read only by the real-time game: AIM (REAL-TIME), not the card battles' ACCURACY, 2026-12-19)
+// STRENGTH (the owner, 2026-12-20: "I think power is used as attack, so that should be labeled as strength"): its attack stat, the one number the card once showed twice, as POWER and as ATTACK (a unit's
+// power is set from its stats.attack wherever it is set: js/helpers.js, js/levels.js); it scales the physical part of every hit it lands (js/damage.js dmgApply) and a Brawler's or Technician's spread blow
+function ccStrength(a) { return Math.round(a && a.stats ? a.stats.attack || 0 : a && a.power || 0); }
+// the base stats the card in view shows after DEFENSE (js/unitinfo.js lists them all, BASE STATS); HP and SPEED are its HEALTH and SPEED above. Only what the card battles read (the owner, 2026-12-20:
+// "I don't think willpower is utilized in the new format"; AIM, "Remove it too"): WILL and the old accuracy stat, AIM (REAL-TIME), are read only by the real-time fights, and are off the card.
+const CC_MORE_STATS = [["specialAttack", "SP. ATTACK"]];
 // the creature in view: its picture, name, state and numbers, with ◂ ▸ to walk the roster; built once, updated in place
 function _ccFocusBuild(box) {
     if (box._cf) return box._cf;
@@ -750,14 +755,16 @@ function _ccFocusBuild(box) {
     const card = _ccEl("div", "cf-card"), art = _ccEl("div", "cf-art"), cv = _ccEl("canvas", "cf-cv"); cv.width = 128; cv.height = 128; art.appendChild(cv);
     const lv = _ccEl("span", "cf-lv"), el = _ccEl("span", "cf-el"), sc = _ccEl("span", "cf-sc"); art.appendChild(lv); art.appendChild(el); art.appendChild(sc);   // (sc: its subclass tag, js/cards.js)
     const eq = _ccEl("div", "cf-eqtabs"); eq.style.display = "none"; art.appendChild(eq);   // (THE GLASS ROSTER: its two equip cards, small tabs over the foot of its picture, _ccEqTabs)
-    const txt = _ccEl("div", "cf-txt"), name = _ccEl("div", "cf-name"), state = _ccEl("span", "cf-state"), bars = _ccEl("div", "cf-bars");
-    const rows = ["HEALTH", "POWER", "SPEED", "DEFENSE", "ATTACK"].concat(CC_MORE_STATS.map(x => x[1]), ["XP", "EVOLVES"]).map(k => { const r = _ccEl("div", "cf-bar"); r._k = k; r.appendChild(_ccEl("span", "cf-k", k)); const i = _ccEl("i"); i.appendChild(_ccEl("b")); r.appendChild(i); r.appendChild(_ccEl("em")); bars.appendChild(r); return r; });
+    const txt = _ccEl("div", "cf-txt"), name = _ccEl("div", "cf-name"), state = _ccEl("span", "cf-state"), bars = _ccEl("div", "cf-bars"), strow = _ccEl("div", "cf-strow");
+    const bar = (cls, k, box) => { const r = _ccEl("div", cls); r._k = k; r.appendChild(_ccEl("span", "cf-k", k)); const i = _ccEl("i"); i.appendChild(_ccEl("b")); r.appendChild(i); r.appendChild(_ccEl("em")); box.appendChild(r); return r; };
+    const rows = ["HEALTH", "STRENGTH", "SPEED", "DEFENSE"].concat(CC_MORE_STATS.map(x => x[1]), ["ACCURACY", "INTELLIGENCE"]).map(k => bar("cf-bar", k, bars));
+    strow.appendChild(state); const xps = ["XP", "EVOLVES"].map(k => bar("cf-xp", k, strow));   // its XP (and EVOLVES, before it has evolved): thin bars on the line under its name, beside its state (the owner, 2026-12-20: "the XP bar can be moved to another location"; "Under its name")
     const en = _ccEl("div", "cf-enbox");   // its ENERGY slots (js/cardsui.js energyRow), under its numbers
     _ccClick(name, () => { const f = _ccFocus; if (f && f !== CC_YOU && typeof unitInfoOpen === "function") unitInfoOpen(f); });   // its INFO: a tap on its name (the owner, 2026-12-12, "Tap the name"; the ▸ after it, game.html)
-    txt.appendChild(name); txt.appendChild(state); txt.appendChild(bars); txt.appendChild(en);
+    txt.appendChild(name); txt.appendChild(strow); txt.appendChild(bars); txt.appendChild(en);
     card.appendChild(art); card.appendChild(txt); card.appendChild(_ccEl("div", "cf-none", "NOBODY HERE: TAP RECRUIT, AT THE END OF THE STRIP, TO CALL A FOLLOWER"));
     const prev = arrow(-1), next = arrow(1); box.appendChild(prev); box.appendChild(card); box.appendChild(next);
-    return box._cf = { card, cv, lv, el, sc, name, state, rows, prev, next, txt, en, enSig: null, pc: null, pcSig: null, key: null, done: false, eq, eqSig: null };
+    return box._cf = { card, cv, lv, el, sc, name, state, rows, xps, prev, next, txt, en, enSig: null, pc: null, pcSig: null, key: null, done: false, eq, eqSig: null };
 }
 function _ccFocusDraw(box) {
     const E = _ccFocusBuild(box), f = _ccFocus, list = _ccStripUnits(), walk = list.length > (f && list.indexOf(f) >= 0 ? 1 : 0);
@@ -778,10 +785,11 @@ function _ccFocusDraw(box) {
     set(E.state, "textContent", st ? st.text + (st.room ? " · " + st.room : "") : "");
     E.state.style.display = st ? "" : "none"; if (st) E.state.style.setProperty("--tc", st.col);
     const rows = _ccFocusStats(f);
-    E.rows.forEach(r => {
+    E.rows.concat(E.xps).forEach(r => {
         const v = rows.find(x => x[0] === r._k); r.style.display = v ? "" : "none"; if (!v) return;
-        const xp = r._k === "XP" || r._k === "EVOLVES", w = Math.max(xp ? 0 : 4, Math.round(Math.min(1, v[1]) * 100)) + "%", b = r.querySelector("b"), n = r.querySelector("em"), frac = v[1], cls = (xp ? "xp" : "") + (r._k === "HEALTH" ? (frac > 0.5 ? "" : frac > 0.25 ? "mid" : "low") : "");   // (an empty XP bar is empty: the others keep a sliver)
-        if (b.style.width !== w) b.style.width = w; if (r.className !== "cf-bar" + (cls ? " " + cls : "")) r.className = "cf-bar" + (cls ? " " + cls : "");
+        const xp = r._k === "XP" || r._k === "EVOLVES", w = Math.max(xp ? 0 : 4, Math.round(Math.min(1, v[1]) * 100)) + "%", b = r.querySelector("b"), n = r.querySelector("em"), frac = v[1], cls = r._k === "HEALTH" ? (frac > 0.5 ? "" : frac > 0.25 ? "mid" : "low") : "";   // (an empty XP bar is empty: the others keep a sliver)
+        const want = (xp ? "cf-xp" : "cf-bar") + (cls ? " " + cls : "");
+        if (b.style.width !== w) b.style.width = w; if (r.className !== want) r.className = want;
         set(n, "textContent", v[2]);
     });
     const key = _ccUid(f) + "|" + f.evolved + "|" + f.element; if (E.key !== key) { E.key = key; E.done = false; _ccThumb(E.cv, f); }
@@ -797,6 +805,7 @@ function _ccFocusYou(E) {
     E.sc.style.display = "none";
     set(E.state, "textContent", "THE PLAYER · YOU LEAD THE SQUAD"); E.state.style.display = ""; E.state.style.setProperty("--tc", "#ffe733");
     const H = _ccYouHits(), frac = H.hp / H.mx;
+    E.xps.forEach(r => { if (r.style.display !== "none") r.style.display = "none"; });   // (the player has no XP)
     E.rows.forEach(r => {
         const show = r._k === "HEALTH"; r.style.display = show ? "" : "none"; if (!show) return;
         const w = Math.max(4, Math.round(Math.min(1, frac) * 100)) + "%", b = r.querySelector("b"), cls2 = "cf-bar" + (frac > 0.5 ? "" : frac > 0.25 ? " mid" : " low");

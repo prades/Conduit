@@ -95,13 +95,13 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         PE('pointerup', x1, y1); C.ord2 = ORD(); C.ghost2 = !!Q('#ccRoot .gl-ghost'); C.focus2 = NM(ccFocusUnit()); C.hint2 = Q('#ccSquadHint').textContent;
       }
     }
-    // THE STATS SORT: STATS in the filter row, its list, POWER picked (the strip highest first, each card its POWER), then ALL (the strip back in its own order, the squad first)
+    // THE STATS SORT: STATS in the filter row, its list, STRENGTH picked (the strip highest first, each card its STRENGTH), then ALL (the strip back in its own order, the squad first)
     var sb = Q('#ccRoot [data-dd="stat"]'); C.statBtn = !!sb;
     if (sb) {
       sb.click(); ccRender(); C.statList = QA('#ccRoot .cc-fdd-list .cc-bl').map(function (e) { return e.textContent; });
-      var po = QA('#ccRoot .cc-fdd-list .cc-btn').filter(function (b) { return b.textContent.trim() === 'POWER'; })[0]; if (po) { po.click(); ccRender(); }
+      var po = QA('#ccRoot .cc-fdd-list .cc-btn').filter(function (b) { return b.textContent.trim() === 'STRENGTH'; })[0]; if (po) { po.click(); ccRender(); }
       C.statLabel = Q('#ccRoot [data-dd="stat"]').textContent.replace(/[\u25be\u25b4]/g, '').trim();
-      C.statStrip = QA('#ccGrid .cc-card').filter(function (c) { return c._unit; }).map(function (c) { return { p: Math.round(c._unit.power || 0), t: (c.querySelector('.cc-status') || {}).textContent }; });
+      C.statStrip = QA('#ccGrid .cc-card').filter(function (c) { return c._unit; }).map(function (c) { return { p: ccStrength(c._unit), t: (c.querySelector('.cc-status') || {}).textContent }; });
       var all = QA('#ccRoot .cc-filters > .cc-btn')[0]; if (all) { all.click(); ccRender(); }
       var c0 = QA('#ccGrid .cc-card').filter(function (c) { return c._unit; })[0]; C.statAfter = ccFilter.stat || null; C.firstAfter = c0 ? partyIsMember(c0._unit) && c0._unit.partySlot === 0 : null;
     }
@@ -205,11 +205,11 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         same(C.ghost2, false, 'the ghost left behind'); same(C.focus2, C.dragWho, 'in view'); same(C.hint2, HINT, 'the hint after');
     });
 
-    check('THE STATS SORT (the owner: "it should be stats, and it has a drop down [...] highest to lowest of that certain stat"): STATS in the filter row lists the card\'s stats and ACCURACY and INTELLIGENCE; POWER puts the strip highest first, each card its POWER; ALL puts it back, the squad first', () => {
+    check('THE STATS SORT (the owner: "it should be stats, and it has a drop down [...] highest to lowest of that certain stat"): STATS in the filter row lists the card\'s stats and ACCURACY and INTELLIGENCE; STRENGTH puts the strip highest first, each card its STRENGTH; ALL puts it back, the squad first', () => {
         if (ON === null) { console.log('       (no Chromium here: not run)'); return; }
         const C = ON.cc; same(C.statBtn, true, 'the STATS drop-down');
-        same((C.statList || []).join(), 'ALL,HEALTH,POWER,SPEED,DEFENSE,ATTACK,SP. ATTACK,AIM (REAL-TIME),WILL,ACCURACY,INTELLIGENCE', 'its list'); same(C.statLabel, 'STATS \u00b7 POWER', 'its label');
-        const S = C.statStrip || []; ok(S.length >= 5, 'the strip: ' + S.length); ok(S.every((x, i) => !i || S[i - 1].p >= x.p), 'not highest first: ' + S.map(x => x.p)); ok(S.every(x => x.t === 'POWER ' + x.p), 'a card\'s words: ' + S.map(x => x.t));
+        same((C.statList || []).join(), 'ALL,HEALTH,STRENGTH,SPEED,DEFENSE,SP. ATTACK,ACCURACY,INTELLIGENCE', 'its list'); same(C.statLabel, 'STATS \u00b7 STRENGTH', 'its label');
+        const S = C.statStrip || []; ok(S.length >= 5, 'the strip: ' + S.length); ok(S.every((x, i) => !i || S[i - 1].p >= x.p), 'not highest first: ' + S.map(x => x.p)); ok(S.every(x => x.t === 'STRENGTH ' + x.p), 'a card\'s words: ' + S.map(x => x.t));
         same(C.statAfter, null, 'ALL left the sort'); same(C.firstAfter, true, 'after ALL the strip\'s first card is not slot 1\'s');
     });
 

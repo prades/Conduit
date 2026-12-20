@@ -17545,9 +17545,9 @@ function ccSortStats() {
     if (_ccSortList)
         return _ccSortList;
     const st = k => a => a.stats ? Math.round(a.stats[k] || 0) : 0;
-    const L = [{ id: "health", label: "HEALTH", get: a => Math.round(a.maxHealth || 0) }, { id: "power", label: "POWER", get: a => Math.round(a.power || 0) },
+    const L = [{ id: "health", label: "HEALTH", get: a => Math.round(a.maxHealth || 0) }, { id: "strength", label: "STRENGTH", get: ccStrength },
         { id: "speed", label: "SPEED", get: a => Math.round((a.moveSpeed || 0) * 1000), show: a => typeof cardBattleSpeedTier === "function" ? cardBattleSpeedTier(a) : null },
-        { id: "defense", label: "DEFENSE", get: st("defense") }, { id: "attack", label: "ATTACK", get: st("attack") }].concat(CC_MORE_STATS.map(([k, label]) => ({ id: k, label, get: st(k) })));
+        { id: "defense", label: "DEFENSE", get: st("defense") }].concat(CC_MORE_STATS.map(([k, label]) => ({ id: k, label, get: st(k) })));
     if (typeof accuracyOf === "function")
         L.push({ id: "hit", label: "ACCURACY", get: a => accuracyOf(a), show: a => typeof accuracyPct === "function" && accuracyPct(a) !== null ? accuracyPct(a) + "%" : null });
     if (typeof intelligenceOf === "function")
@@ -18557,27 +18557,28 @@ function _ccDrawStyles(side, S, sel, car) {
     }
 }
 function _ccFocusStats(f) {
-    const all = ccUnits({}), top = get => Math.max(1, ...all.map(get)), pw = a => Math.round(a.power || 0), sp = a => Math.round((a.moveSpeed || 0) * 1000), df = a => a.stats ? Math.round(a.stats.defense || 0) : 0, at = a => a.stats ? Math.round(a.stats.attack || 0) : 0;
+    const all = ccUnits({}), top = get => Math.max(1, ...all.map(get)), sp = a => Math.round((a.moveSpeed || 0) * 1000), df = a => a.stats ? Math.round(a.stats.defense || 0) : 0;
     const hp = Math.max(0, Math.round(f.health || 0)), mx = Math.max(1, Math.round(f.maxHealth || 1));
-    const rows = [["HEALTH", hp / mx, hp + " / " + mx], ["POWER", pw(f) / top(pw), String(pw(f))], ["SPEED", sp(f) / top(sp), typeof cardBattleSpeedTier === "function" ? cardBattleSpeedTier(f) : String(sp(f))]];
+    const rows = [["HEALTH", hp / mx, hp + " / " + mx], ["STRENGTH", ccStrength(f) / top(ccStrength), String(ccStrength(f))], ["SPEED", sp(f) / top(sp), typeof cardBattleSpeedTier === "function" ? cardBattleSpeedTier(f) : String(sp(f))]];
     if (f.stats)
-        rows.push(["DEFENSE", df(f) / top(df), String(df(f))], ["ATTACK", at(f) / top(at), String(at(f))]);
+        rows.push(["DEFENSE", df(f) / top(df), String(df(f))]);
     if (f.stats)
         CC_MORE_STATS.forEach(([k, label]) => { const g = a => a.stats ? Math.round(a.stats[k] || 0) : 0; if (Number.isFinite(f.stats[k]))
             rows.push([label, g(f) / top(g), String(g(f))]); });
+    if (typeof accuracyOf === "function" && accuracyOf(f) !== null)
+        rows.push(["ACCURACY", accuracyOf(f), accuracyPct(f) + "%"]);
+    if (typeof intelligenceOf === "function" && intelligenceOf(f) !== null)
+        rows.push(["INTELLIGENCE", intelligenceOf(f), intelligencePct(f) + "%"]);
     const p = typeof xpProgress === "function" ? xpProgress(f) : null;
     if (p) {
         rows.push(["XP", p.frac, p.max ? "MAX" : Math.round(p.into) + " / " + Math.round(p.ask)]);
         if (p.evo)
             rows.push(["EVOLVES", p.evo.frac, p.evo.toGo + " TO GO"]);
     }
-    if (typeof accuracyOf === "function" && accuracyOf(f) !== null)
-        rows.push(["ACCURACY", accuracyOf(f), accuracyPct(f) + "%"]);
-    if (typeof intelligenceOf === "function" && intelligenceOf(f) !== null)
-        rows.push(["INTELLIGENCE", intelligenceOf(f), intelligencePct(f) + "%"]);
     return rows;
 }
-const CC_MORE_STATS = [["specialAttack", "SP. ATTACK"], ["accuracy", "AIM (REAL-TIME)"], ["will", "WILL"]];
+function ccStrength(a) { return Math.round(a && a.stats ? a.stats.attack || 0 : a && a.power || 0); }
+const CC_MORE_STATS = [["specialAttack", "SP. ATTACK"]];
 function _ccFocusBuild(box) {
     if (box._cf)
         return box._cf;
@@ -18594,13 +18595,16 @@ function _ccFocusBuild(box) {
     const eq = _ccEl("div", "cf-eqtabs");
     eq.style.display = "none";
     art.appendChild(eq);
-    const txt = _ccEl("div", "cf-txt"), name = _ccEl("div", "cf-name"), state = _ccEl("span", "cf-state"), bars = _ccEl("div", "cf-bars");
-    const rows = ["HEALTH", "POWER", "SPEED", "DEFENSE", "ATTACK"].concat(CC_MORE_STATS.map(x => x[1]), ["XP", "EVOLVES"]).map(k => { const r = _ccEl("div", "cf-bar"); r._k = k; r.appendChild(_ccEl("span", "cf-k", k)); const i = _ccEl("i"); i.appendChild(_ccEl("b")); r.appendChild(i); r.appendChild(_ccEl("em")); bars.appendChild(r); return r; });
+    const txt = _ccEl("div", "cf-txt"), name = _ccEl("div", "cf-name"), state = _ccEl("span", "cf-state"), bars = _ccEl("div", "cf-bars"), strow = _ccEl("div", "cf-strow");
+    const bar = (cls, k, box) => { const r = _ccEl("div", cls); r._k = k; r.appendChild(_ccEl("span", "cf-k", k)); const i = _ccEl("i"); i.appendChild(_ccEl("b")); r.appendChild(i); r.appendChild(_ccEl("em")); box.appendChild(r); return r; };
+    const rows = ["HEALTH", "STRENGTH", "SPEED", "DEFENSE"].concat(CC_MORE_STATS.map(x => x[1]), ["ACCURACY", "INTELLIGENCE"]).map(k => bar("cf-bar", k, bars));
+    strow.appendChild(state);
+    const xps = ["XP", "EVOLVES"].map(k => bar("cf-xp", k, strow));
     const en = _ccEl("div", "cf-enbox");
     _ccClick(name, () => { const f = _ccFocus; if (f && f !== CC_YOU && typeof unitInfoOpen === "function")
         unitInfoOpen(f); });
     txt.appendChild(name);
-    txt.appendChild(state);
+    txt.appendChild(strow);
     txt.appendChild(bars);
     txt.appendChild(en);
     card.appendChild(art);
@@ -18610,7 +18614,7 @@ function _ccFocusBuild(box) {
     box.appendChild(prev);
     box.appendChild(card);
     box.appendChild(next);
-    return box._cf = { card, cv, lv, el, sc, name, state, rows, prev, next, txt, en, enSig: null, pc: null, pcSig: null, key: null, done: false, eq, eqSig: null };
+    return box._cf = { card, cv, lv, el, sc, name, state, rows, xps, prev, next, txt, en, enSig: null, pc: null, pcSig: null, key: null, done: false, eq, eqSig: null };
 }
 function _ccFocusDraw(box) {
     const E = _ccFocusBuild(box), f = _ccFocus, list = _ccStripUnits(), walk = list.length > (f && list.indexOf(f) >= 0 ? 1 : 0);
@@ -18663,16 +18667,17 @@ function _ccFocusDraw(box) {
     if (st)
         E.state.style.setProperty("--tc", st.col);
     const rows = _ccFocusStats(f);
-    E.rows.forEach(r => {
+    E.rows.concat(E.xps).forEach(r => {
         const v = rows.find(x => x[0] === r._k);
         r.style.display = v ? "" : "none";
         if (!v)
             return;
-        const xp = r._k === "XP" || r._k === "EVOLVES", w = Math.max(xp ? 0 : 4, Math.round(Math.min(1, v[1]) * 100)) + "%", b = r.querySelector("b"), n = r.querySelector("em"), frac = v[1], cls = (xp ? "xp" : "") + (r._k === "HEALTH" ? (frac > 0.5 ? "" : frac > 0.25 ? "mid" : "low") : "");
+        const xp = r._k === "XP" || r._k === "EVOLVES", w = Math.max(xp ? 0 : 4, Math.round(Math.min(1, v[1]) * 100)) + "%", b = r.querySelector("b"), n = r.querySelector("em"), frac = v[1], cls = r._k === "HEALTH" ? (frac > 0.5 ? "" : frac > 0.25 ? "mid" : "low") : "";
+        const want = (xp ? "cf-xp" : "cf-bar") + (cls ? " " + cls : "");
         if (b.style.width !== w)
             b.style.width = w;
-        if (r.className !== "cf-bar" + (cls ? " " + cls : ""))
-            r.className = "cf-bar" + (cls ? " " + cls : "");
+        if (r.className !== want)
+            r.className = want;
         set(n, "textContent", v[2]);
     });
     const key = _ccUid(f) + "|" + f.evolved + "|" + f.element;
@@ -18703,6 +18708,8 @@ function _ccFocusYou(E) {
     E.state.style.display = "";
     E.state.style.setProperty("--tc", "#ffe733");
     const H = _ccYouHits(), frac = H.hp / H.mx;
+    E.xps.forEach(r => { if (r.style.display !== "none")
+        r.style.display = "none"; });
     E.rows.forEach(r => {
         const show = r._k === "HEALTH";
         r.style.display = show ? "" : "none";
