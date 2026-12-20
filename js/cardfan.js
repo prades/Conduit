@@ -137,6 +137,24 @@ function _cfOwnModel(s, f) {
         name: q(".cb-nm"), who: kind === "option" ? "The cube's option" : you ? "Yours" : "Its own", fx: F ? F.fx || (kind === "basic" ? "Its everyday hit." : "") : B ? B.face : q(".cb-fx"), pic, typ: pic ? typ : null, sym: pic ? null : ico && has && cardIconHas(ico) ? ico : typ && has && cardIconHas("type:" + typ) ? "type:" + typ : null,
         footL: q(".cb-rc").toLowerCase().replace(/^./, c => c.toUpperCase()).replace(/(\d+)/g, "<b>$1</b>"), footR: mods ? mods.replace(/^\+\s*/, "+ ") : "" };
 }
+// THE CLASS CARD'S FACE (the owner, 2026-12-20: "a real polish that would make each class card recognizable and apart from the regular series cards, like the tactic cards", "the class icon prominently in
+// the background, as well as a new player class background texture"; draft 1, design/cards/class/class-cards-draft1.jpg, "Approved"; docs/PLAYER-CLASSES.md): a class card (one of the cube's options,
+// js/cubeoptions.js) in a frame of its own, cut corners and a bevel in its class's colour; the shared player-class texture (the cube's screen: a glowing dot mesh and scan lines) tinted in that colour;
+// its class's icon big behind it (js/cardicons.js "class:<class>"); CLASS CARD and the class in the band; its power dots and its Instinct level; its own symbol in a round medallion; its words; THE
+// CUBE PLAYS IT at its foot. What it asks now (NEEDS 2 POWER, PICK SECOND...) on the tab over its top, as any card's. The pop-up card's own parts stay under it (the tests and the drag read them).
+const CF_CLASS_AIM = { ally: "DROP ON ONE OF YOURS", ally2: "ONE OF YOURS, THEN ANOTHER", foe: "DROP ON AN ENEMY", none: "DROP IT ON THE FIGHT" };
+function _cfClassFace(d) {
+    const id = d.dataset.id, O = typeof CUBE_OPTIONS !== "undefined" ? CUBE_OPTIONS[id] : null; if (!O || typeof cardIconSvg !== "function") return false;
+    const col = typeof classColour === "function" ? classColour(O.cls) : "#ffb347", cn = typeof className === "function" ? className(O.cls) : String(O.cls).toUpperCase(), big = cardIconSvg("class:" + O.cls);
+    const aim = CF_CLASS_AIM[O.aim === "ally" && O.pick === 2 ? "ally2" : O.aim] || CF_CLASS_AIM.none, cost = Math.max(0, Math.min(3, O.cost || 0)), dots = "<b class=\"on\"></b>".repeat(cost) + "<b></b>".repeat(3 - cost);
+    const f = document.createElement("div"); f.className = "cl-face"; f.style.setProperty("--k", col);
+    f.innerHTML = '<i class="cl-tex"></i><i class="cl-big">' + big + '</i><i class="cl-band"><span>CLASS CARD</span><span class="cl-cls">' + big + _cfEsc(cn) + '</span></i>'
+        + '<i class="cl-pw">' + dots + '</i><i class="cl-lv">LV ' + (O.level || 1) + '</i><i class="cl-med">' + cardIconSvg("option:" + id) + '</i>'
+        + '<b class="cl-nm' + (String(O.name).length > 14 ? " cl-xlong" : String(O.name).length > 11 ? " cl-long" : "") + '">' + _cfEsc(O.name) + '</b><i class="cl-aim">' + aim + '</i><span class="cl-fx">' + _cfEsc(O.fx || "") + '</span><i class="cl-ft">THE CUBE PLAYS IT \u00b7 ' + cost + " POWER" + '</i>';
+    d.appendChild(f); d.classList.add("cf-classed"); d.style.setProperty("--k", col);
+    const st = d.querySelector(".cb-st"), t = st ? String(st.textContent).trim() : ""; if (t && !/^POWER \d$/.test(t)) { const r = document.createElement("i"); r.className = "cf-st"; r.textContent = t; if (t.length > 16) r.classList.add("cf-long"); d.appendChild(r); }
+    return true;
+}
 function _cfFace(d, f) {
     if (typeof cardFaceHTML !== "function" || !d.querySelector || d.dataset.kind === "option") return false;   // (the cube's options keep the look of their own: the owner, 2026-12-05, "A look of their own")
     const kind = d.dataset.kind || "", o = kind === "chance" && d.dataset.id !== undefined ? _cfCardOf(kind, d.dataset.id) : null;   // (a BLOCK is a follower's own since 2026-12-11, drawn as its attacks are; it was a card of the hand)
@@ -224,6 +242,7 @@ function _cfBuild(html) {
     else { const art = own.map(s => s.querySelector(".cb-art")).filter(Boolean)[0], pic = art && art.style ? art.style.backgroundImage : "";   // (the creature's picture: one of its attacks')
         for (const s of own) { const d = s.cloneNode(true); d.classList.add("cf-card", "cf-own"); d._cfKey = "o|" + s.dataset.kind + "|" + (s.dataset.id || "") + "|" + i++;
             if (pic && /^(basic|move|ult)$/.test(s.dataset.kind || "") && !d.querySelector(".cb-art")) { const a = document.createElement("i"); a.className = "cb-art"; a.style.backgroundImage = pic; d.insertBefore(a, d.firstChild); d.classList.add("art", "cf-lent"); }
+            if (d.dataset.kind === "option" && _cfClassFace(d)) { rise(d); el.appendChild(d); continue; }   // (A CLASS CARD: its own face, above)
             if (_cfFace(d, who)) { rise(d); el.appendChild(d); continue; }   // (THE ONE CARD FACE, step 4: the pop-up card's own parts hidden under it, its state on the tab over its top)
             const st = d.querySelector(".cb-st"); if (st && st.textContent.length > 12) { st.classList.add("cf-long"); const parts = st.textContent.split(" \u00b7 "), sp = document.createElement("span");   // (a long band, 2 ENERGY · 1 FROM HAND, in a smaller face, a line for each part)
                 parts.forEach((t, k) => { if (k) sp.appendChild(document.createElement("br")); sp.appendChild(document.createTextNode(k < parts.length - 1 ? t + " \u00b7" : t)); }); st.textContent = ""; st.appendChild(sp); }

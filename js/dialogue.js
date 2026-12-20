@@ -23,6 +23,7 @@ const DIALOGUE = {
     lines: 3, lineH: 20, charW: 9.1, size: 15,    // lines of words a page, their pitch, a letter's width at `size` px mono (the wrap's budget), and that size
     margin: 12, above: 10,                        // the gutter at the screen's edges; the gap over the dock or the squad row
     choiceH: 40, cursor: 28,                      // the choice buttons' height; the ▼'s blink (frames)
+    choiceH3: 80,                                 // a choice of three parts (its label, `sub` and `sub2`: the starter decks' pick, 2026-12-20), the buttons' height
     perRow: 3,                                    // choices to a row; more go on another row under it (build 2026-11-09a: Side Quest's six roles)
     place: 15,                                    // frames a measured place is kept (the page's rectangles are not asked for every frame)
 };
@@ -187,12 +188,19 @@ function _dlgPath(x, y, w, h, c) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo
 // the box (js/game.js render, over the picture and under the panels)
 // a page is excited when it has a "!" or a shouted word (3 capitals or more, not a name in the tag)
 function _dlgExcited(pg) { const t = (pg || []).join(" "); return /!/.test(t) || /\b[A-Z]{3,}\b/.test(t); }
+// a line of words cut into at most `n` lines that fit `maxW` at `size` (the last line keeps the rest: uiCaptionFit shrinks it)
+function _dlgWrap(text, size, maxW, n) {
+    ctx.save(); ctx.font = typeof uiMono === "function" ? uiMono(size) : size + "px monospace"; const out = []; let cur = "";
+    for (const w of String(text).split(" ")) { const t = cur ? cur + " " + w : w; if (cur && ctx.measureText(t).width > maxW && out.length < n - 1) { out.push(cur); cur = w; } else cur = t; }
+    if (cur) out.push(cur); ctx.restore(); return out;
+}
 function dialogueDraw() {
     _dlgBox.w = 0; _dlgBtns = [];
     const L = _dlgCur; if (!L || dialoguePaused() || typeof ctx === "undefined" || typeof uiSlab !== "function") return;
     const P = dialoguePlace(), f = _dlgFrame(), pad = DIALOGUE.pad, ps = DIALOGUE.port, w = P.w, flow = _dlgFlow(L, _dlgChars(w)), pg = flow.pages[L.page], len = _dlgPageLen(L), typed = L.shown >= len, last = L.page + 1 >= flow.pages.length;
     const per = L.perRow || DIALOGUE.perRow, choices = L.choices && last && typed ? L.choices : null, rows = choices ? Math.ceil(choices.length / per) : 0;   // (more than DIALOGUE.perRow choices wrap onto more rows: Side Quest's six roles, build 2026-11-09a)
-    const h = DIALOGUE.h + (choices ? rows * (DIALOGUE.choiceH + 10) : 0), x = P.x, y = P.top !== null && P.top !== undefined ? P.top : P.bottom - h;
+    const CH = choices && choices.some(c => c && c.sub2) ? DIALOGUE.choiceH3 : DIALOGUE.choiceH;   // (a choice of three lines: every button of the box that tall)
+    const h = DIALOGUE.h + (choices ? rows * (CH + 10) : 0), x = P.x, y = P.top !== null && P.top !== undefined ? P.top : P.bottom - h;
     _dlgBox.x = x; _dlgBox.y = y; _dlgBox.w = w; _dlgBox.h = h;
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     // THE BOX: its corners cut, washed in the speaker's colour at the left, its rim in that colour
@@ -214,11 +222,15 @@ function dialogueDraw() {
         ctx.fillStyle = L.col; const cx = x + w - 24, cy = y + h - 15; ctx.beginPath(); ctx.moveTo(cx - 6, cy - 4); ctx.lineTo(cx + 6, cy - 4); ctx.lineTo(cx, cy + 4); ctx.closePath(); ctx.fill();
     }
     if (choices && typeof uiButton === "function") {
-        const k = Math.min(choices.length, per), bw = Math.floor((tw - 10 * (k - 1)) / k), by0 = y + h - pad - rows * DIALOGUE.choiceH - (rows - 1) * 10;
+        const k = Math.min(choices.length, per), bw = Math.floor((tw - 10 * (k - 1)) / k), by0 = y + h - pad - rows * CH - (rows - 1) * 10;
         choices.forEach((c, i) => {
             const row = Math.floor(i / per), col = i % per;
-            const r = { x: tx + col * (bw + 10), y: by0 + row * (DIALOGUE.choiceH + 10), w: bw, h: DIALOGUE.choiceH, label: c.label, fn: c.fn, yes: c.yes, sub: c.sub || null, card: c.card || null };
-            if (c.sub && typeof uiCaptionFit === "function") { uiButton(r, c.label, c.col || L.col, false, 15, " "); uiCaptionFit(c.sub, r.x + r.w / 2, r.y + r.h * 0.76, "#8aa0c8", "center", 12, r.w - 14); }   // (the label up top, the sub shrunk to fit under it)
+            const r = { x: tx + col * (bw + 10), y: by0 + row * (CH + 10), w: bw, h: CH, label: c.label, fn: c.fn, yes: c.yes, sub: c.sub || null, sub2: c.sub2 || null, card: c.card || null };
+            if (c.sub2 && typeof uiCaptionFit === "function") {   // (a choice of three parts: the label up top, the sub under it whole on up to two lines, the sub2 at the foot)
+                uiSlab(r.x, r.y, r.w, r.h, c.col || L.col, false, null); uiTextFit(c.label, r.x + r.w / 2, r.y + 17, 15, "#fff", "center", r.w - 20);
+                const ln = _dlgWrap(c.sub || "", 12, r.w - 16, 2), mid = r.y + (ln.length > 1 ? 37 : 44); ln.forEach((t, k) => uiCaptionFit(t, r.x + r.w / 2, mid + k * 15, "#dfe8ff", "center", 12, r.w - 14));
+                uiCaptionFit(c.sub2, r.x + r.w / 2, r.y + r.h - 12, "#8aa0c8", "center", 11, r.w - 14); }
+            else if (c.sub && typeof uiCaptionFit === "function") { uiButton(r, c.label, c.col || L.col, false, 15, " "); uiCaptionFit(c.sub, r.x + r.w / 2, r.y + r.h * 0.76, "#8aa0c8", "center", 12, r.w - 14); }   // (the label up top, the sub shrunk to fit under it)
             else uiButton(r, c.label, c.col || L.col, false, 16);
             _dlgBtns.push(r);
         });

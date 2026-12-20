@@ -14,24 +14,30 @@
 const DECKS = { most: 5, size: 30, least: 8 };   // decks a run may hold; the cards a deck may hold; the fewest a battle needs to be dealt from it (fewer: the builder says so; the battle still deals what there is)
 const TACTIC_START = { heavy_blow: 1, guard_break: 1, quick_step: 1, tag_team: 1, elem_surge: 1, focus: 1, overcharge: 1, perfect_block: 1, counter: 1, cover: 1, rally: 1, res_warp_field: 1 };   // (RESONANCE, the owner, 2026-12-07: "Starter deck + packs": one in the starting deck, WARP FIELD the agent's pick, provisional, as it helps any squad: js/cardbattle.js RESONANCE)
 // THE THREE STARTER DECKS (the owner, 2026-12-19, docs/TACTIC-VETTING.md "The three starter decks", "The draw rule, the five reworks and the decks' energy": "Pick 1 of 3 starters"; "A way of
-// playing": "Rush / Guard / Control"; "After the tutorial's eggs"; "4 cards × 3 copies"; "One that fits each deck"; "12 energy (about half)", "Mostly neutral + the deck's own"; a save that has
+// playing": "Rush / Guard / Control" (renamed SPARK / SHELL / SHIFT, 2026-12-20); "After the tutorial's eggs"; "4 cards × 3 copies"; "One that fits each deck"; "12 energy (about half)", "Mostly neutral + the deck's own"; a save that has
 // the old starter "Nothing changes for them"). THE TWO NOT PICKED (the owner, 2026-12-19: "Free with RP advancement", "1100 and 1200"; till RP is built "Not at all yet"): no shop sells them (the
-// ◆300 sale of 2026-12-19 removed); the first will be given free at RP 1100, the second at RP 1200 (DESIGNED, NOT BUILT: RP is not built; starterGive(id, true) is the way in); a save that bought one keeps it. Each is 25 cards: four tactic cards ×3, its RESONANCE card, and 12 energy: 9 NEUTRAL and 3 of its RESONANCE
-// card's element (THE AGENT'S SPLIT, PROVISIONAL). A new game owns NO tactic card until one is picked (the Circuit's tutorial offers the three once its eggs are given, js/circuittutorial.js beat
-// "deck"; where no pick will come, a game begun with &tutorial=skip or off the hexagon floor, RUSH is given at the first need: THE AGENT'S, PROVISIONAL). Picked or given, a starter's cards are
+// ◆300 sale of 2026-12-19 removed); the first will be given free at RP 1100, the second at RP 1200 (DESIGNED, NOT BUILT: RP is not built; starterGive(id, true) is the way in); a save that bought one keeps it. Each is 25 cards: four tactic cards ×3, its RESONANCE card, and 12 energy: 6 NEUTRAL and 6 of its RESONANCE
+// card's element (the owner, 2026-12-20: "6 neutral + 6 own"; it was the agent's 9 and 3; a pick from now on: a save keeps the cards it has). A new game owns NO tactic card until one is picked (the Circuit's tutorial offers the three once its eggs are given, js/circuittutorial.js beat
+// "deck"; where no pick will come, a game begun with &tutorial=skip or off the hexagon floor, SPARK is given at the first need: THE AGENT'S, PROVISIONAL). Picked or given, a starter's cards are
 // added to what you own (its 3 element energy cards too; its NEUTRAL ones are the ten every game has: no shop sells one) and its deck is built, named after it. THE OLD STARTER (TACTIC_START,
 // below: one each of twelve cards) is what a game saved before this has, kept as it was (`deckStarter` "old": no pick offered); TACTIC_START also still names the class cards (tacticClassCard).
-// The names on screen and the one line each are THE AGENT'S, PROVISIONAL (docs/OPEN-QUESTIONS.md).
+// THEIR NAMES AND WORDS (the owner, 2026-12-20: "SPARK / SHELL / SHIFT", were RUSH, GUARD and CONTROL; the pick box's script "Use as drafted"): each row of the pick box NAME · STYLE ·
+// DIFFICULTY, then its line, then its four cards. A save that names the old ids (rush, guard, control) reads them as the new (STARTER_RENAMED, deckSaveApply), and a deck it built under
+// the old name (RUSH, GUARD, CONTROL) takes the new one.
 const STARTERS = {
-    rush:    { name: "RUSH", line: "Hit first, hit twice.", cards: ["heavy_blow", "guard_break", "quick_step", "tag_team"], res: "res_warp_field", el: "flux", col: "#ff7a3a" },
-    guard:   { name: "GUARD", line: "Block, then punish.", cards: ["perfect_block", "counter", "brace", "backlash"], res: "res_frosted_ground", el: "ice", col: "#7fd8ff" },
-    control: { name: "CONTROL", line: "Move them where you want.", cards: ["undertow", "swap", "void_pull", "quake"], res: "res_riptide_current", el: "water", col: "#5fb4ff" },
+    spark: { name: "SPARK", style: "ATTACK", level: "EASY", line: "Hit first and hit hard. Push enemies back, break their blocks, and let one follower act twice.", cards: ["heavy_blow", "guard_break", "quick_step", "tag_team"], res: "res_warp_field", el: "flux", col: "#ff7a3a" },
+    shell: { name: "SHELL", style: "DEFENSE", level: "EASY", line: "Let them come to you. Block the hit, then strike back harder.", cards: ["perfect_block", "counter", "brace", "backlash"], res: "res_frosted_ground", el: "ice", col: "#7fd8ff" },
+    shift: { name: "SHIFT", style: "CONTROL", level: "TRICKY", line: "Move the fight. Pull, swap and shove enemies out of place, then hit them where they stand.", cards: ["undertow", "swap", "void_pull", "quake"], res: "res_riptide_current", el: "water", col: "#5fb4ff" },
 };
-const STARTER = { copies: 3, neutral: 9, own: 3, byDefault: "rush", rp: [1100, 1200] };   // (each tactic card's copies; its NEUTRAL and its own element's energy; the one given where no pick comes; the RP the two not picked will come free at, DESIGNED, NOT BUILT)
-let deckStarter = null;     // the run's: the starter picked ("rush", "guard", "control"), "old" (a game with the old starter), or null (none yet: the pick is owed)
+const STARTER_RENAMED = { rush: "spark", guard: "shell", control: "shift" };   // (the ids a save from 2026-12-19 to 2026-12-20 wrote: read as the new)
+const STARTER_OLD_NAME = { spark: "RUSH", shell: "GUARD", shift: "CONTROL" };   // (a deck it built under the old name, renamed)
+const STARTER = { copies: 3, neutral: 6, own: 6, byDefault: "spark", rp: [1100, 1200] };   // (each tactic card's copies; its NEUTRAL and its own element's energy; the one given where no pick comes; the RP the two not picked will come free at, DESIGNED, NOT BUILT)
+let deckStarter = null;     // the run's: the starter picked ("spark", "shell", "shift"), "old" (a game with the old starter), or null (none yet: the pick is owed)
 let deckStartersHad = [];   // the run's: every starter picked, given or bought (a save from before 2026-12-19's sale was removed)
 function starterIds() { return Object.keys(STARTERS); }
 function starterDef(id) { return Object.prototype.hasOwnProperty.call(STARTERS, id) ? STARTERS[id] : null; }
+function starterId(id) { return Object.prototype.hasOwnProperty.call(STARTER_RENAMED, id) ? STARTER_RENAMED[id] : id; }   // (an id a save wrote, the old ones read as the new)
+function starterHead(id) { const S = starterDef(id); return S ? S.name + " \u00b7 " + S.style + " \u00b7 " + S.level : ""; }   // (the pick box's row: NAME · STYLE · DIFFICULTY)
 function starterPicked() { return deckStarter; }
 function starterPending() { return deckStarter === null; }
 function starterHas(id) { return deckStartersHad.indexOf(id) >= 0; }
@@ -40,7 +46,7 @@ function starterCards(id) {   // its 25 cards as deck keys -> how many
     for (const c of S.cards) out[deckKeyTactic(c)] = STARTER.copies; out[deckKeyTactic(S.res)] = 1; out[deckKeyEnergy("none")] = STARTER.neutral; out[deckKeyEnergy(S.el)] = STARTER.own; return out;
 }
 function starterCardNames(id) { const S = starterDef(id); return S ? S.cards.map(c => tacticDef(c) ? tacticDef(c).name : c.toUpperCase()) : []; }
-function starterWords(id) { const S = starterDef(id); if (!S) return ""; const r = tacticDef(S.res), lab = typeof energyLabel === "function" ? energyLabel(S.el) : S.el.toUpperCase(); return starterCardNames(id).join(" \u00b7 ") + " \u00b7 " + (r ? r.name : "") + " \u00b7 12 ENERGY (" + STARTER.neutral + " NEUTRAL, " + STARTER.own + " " + lab + ")"; }
+function starterWords(id) { const S = starterDef(id); if (!S) return ""; const r = tacticDef(S.res), lab = typeof energyLabel === "function" ? energyLabel(S.el) : S.el.toUpperCase(); return starterCardNames(id).join(" \u00b7 ") + " \u00b7 " + (r ? r.name : "") +  " \u00b7 " + (STARTER.neutral + STARTER.own) + " ENERGY (" + STARTER.neutral + " NEUTRAL, " + STARTER.own + " " + lab + ")"; }
 // a starter given (picked, by default, or later: `later`, the RP grant to come): its tactic cards and its own element's energy added, its deck built (in place of a first deck that holds no tactic card: the tutorial's) and put in use
 function starterGive(id, later) {
     const S = starterDef(id); if (!S) return false;
@@ -231,9 +237,9 @@ deckReset(true);   // (at load: js/cubeoptions.js is not there yet, and its tabl
 function deckSaveCollect() { return { v: 1, tactics: Object.assign({}, tacticStock), decks: decks.map(d => ({ name: String(d.name || ""), cards: Object.assign({}, d.cards) })), use: deckInUseIndex(), starter: deckStarter, starters: deckStartersHad.slice(), options: typeof cubeLoadoutSave === "function" ? cubeLoadoutSave() : undefined, formations: typeof formationSave === "function" ? formationSave() : undefined }; }   // (options: the cube's four chosen for each class, js/cubeoptions.js; a record without them: the four of the lowest levels)
 function deckSaveApply(o) {   // a run saved before the decks (the owner, §6.4.49): the starting tactic cards, and a first deck made at the first need; anything odd in a record is read past
     deckReset(); if (!o || typeof o !== "object" || o.v !== 1) { tacticStock = Object.assign({}, TACTIC_START); deckStarter = "old"; return; }   // (a game saved before the decks: the old starter's twelve, as it always got)
-    deckStarter = o.starter === null && o.starters !== undefined ? null : starterDef(o.starter) ? o.starter : "old";   // (a record with no starter named: a game that has the old starter, "Nothing changes for them"; null, written by this build: its pick still owed)
+    deckStarter = o.starter === null && o.starters !== undefined ? null : starterDef(starterId(o.starter)) ? starterId(o.starter) : "old";   // (RUSH, GUARD, CONTROL: SPARK, SHELL, SHIFT since 2026-12-20)   // (a record with no starter named: a game that has the old starter, "Nothing changes for them"; null, written by this build: its pick still owed)
     if (deckStarter === "old") tacticStock = Object.assign({}, TACTIC_START);   // (the old starter's twelve under what the record names: a card that joined it after the game was saved is given, as it always was)
-    if (Array.isArray(o.starters)) for (const id of o.starters) if (starterDef(id) && deckStartersHad.indexOf(id) < 0) deckStartersHad.push(id);
+    if (Array.isArray(o.starters)) for (const id0 of o.starters) { const id = starterId(id0); if (starterDef(id) && deckStartersHad.indexOf(id) < 0) deckStartersHad.push(id); }
     if (starterDef(deckStarter) && deckStartersHad.indexOf(deckStarter) < 0) deckStartersHad.push(deckStarter);
     if (o.tactics && typeof o.tactics === "object") for (const id in o.tactics) { const n = o.tactics[id]; if (!Number.isFinite(n)) continue;
         if (tacticIs(id)) tacticStock[id] = Math.min(999, Math.max(0, Math.floor(n)));
@@ -241,6 +247,7 @@ function deckSaveApply(o) {   // a run saved before the decks (the owner, §6.4.
     if (Array.isArray(o.decks)) for (const r of o.decks.slice(0, DECKS.most)) { if (!r || typeof r !== "object") continue; const d = { name: typeof r.name === "string" && r.name.trim() ? r.name.slice(0, 24) : "DECK " + (decks.length + 1), cards: {} };
         if (r.cards && typeof r.cards === "object") for (const key in r.cards) if (deckKeyOk(key) && Number.isFinite(r.cards[key]) && r.cards[key] > 0 && deckCount(d) < DECKS.size) d.cards[key] = Math.min(DECKS.size - deckCount(d), Math.floor(r.cards[key]));
         decks.push(d); }
+    for (const d of decks) for (const id of deckStartersHad) if (d.name === STARTER_OLD_NAME[id] && starterDef(id)) d.name = starterDef(id).name;   // (a starter's deck built under its old name: RUSH is SPARK, 2026-12-20)
     deckInUse = Number.isInteger(o.use) ? Math.max(0, Math.min(Math.max(0, decks.length - 1), o.use)) : 0;
     if (typeof cubeLoadoutApply === "function") cubeLoadoutApply(o.options);
     if (typeof formationApply === "function") formationApply(o.formations);   // (FORMATIONS, js/battleformations.js; a record without them: all three empty)

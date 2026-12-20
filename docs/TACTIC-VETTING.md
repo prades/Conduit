@@ -167,3 +167,27 @@ The owner: "let's go over the starter deck. Interview me about each of the cards
 - **The starters out of the Card Shop** (`js/cardsui.js`, `js/decks.js`): the STARTER DECKS section and the ◆300 sale removed (`starterBuy`, `starterBuyWhyNot`, `STARTER.price` gone); the Crystal's line at the pick and its quest box no longer send you to the shop. `STARTER.rp` names 1100 and 1200, **designed, not built** (RP is not built); `starterGive(id, true)` is the way in for that grant. A save that bought one keeps it.
 - **ELEMENTAL SURGE refused** (`js/cardbattle.js` `_cbDeckCards`): on a form with no status of its own it is not playable: `ELEMENTAL SURGE · ITS ATTACKS PUT ON NO STATUS` (its tab `NO STATUS OF ITS OWN`), dimmed in the fan and the pop-up as another refused card; a robot never places it there (`_ccModOk`).
 - **Not built:** EVOLVE's new name and work (an interview later; off till then); the RP grant (waits on RP). UPLINK kept as it is.
+
+### More open questions answered (the owner, 2026-12-20, by question boxes; **Implemented**, not stamped: `INSTINCT-BATTLES.md` §9.41)
+
+- **SHUFFLE:** "Only when the deck is empty" (it was: whenever you hold no other tactic card and something is used).
+- **The robots' decks:** "Rebuild like starters": about half energy and half tactic cards, growing by stage (the agent drafts them; the owner plays before vetting).
+- **INTELLIGENCE:** "Fixed per form" (it never grows with level).
+- **Passing by:** "Yes, all single-target": a single-target Secondary or Ultimate strikes a target as it passes too (it was Basic hits only).
+- **The starter decks renamed:** "SPARK / SHELL / SHIFT" (were RUSH, GUARD, CONTROL). Their words in the pick box (the owner asked for "a clear easy to read script like other card game/tactic games.. research required on your part"; the agent's draft, from how card games label decks by play style and how Into the Breach describes each starting squad by its one mechanic; the owner: "Use as drafted"):
+  - **SPARK · ATTACK · EASY:** "Hit first and hit hard. Push enemies back, break their blocks, and let one follower act twice."
+  - **SHELL · DEFENSE · EASY:** "Let them come to you. Block the hit, then strike back harder."
+  - **SHIFT · CONTROL · TRICKY:** "Move the fight. Pull, swap and shove enemies out of place, then hit them where they stand."
+- **The starters' energy:** "6 neutral + 6 own" (was 9 and 3).
+- **OVERCHARGE's rest with QUICK STEP:** "Still nothing" (as built).
+- **The hand's order when it pays:** "Other elements first" (as built).
+
+#### As built (2026-12-20; branch `claude/start-game-project-HSh7Z` over `2026-11-17lu`, not stamped)
+- **SHUFFLE** comes only once the deck is empty (both kinds) and something is used, whatever else the hand holds; the robots shuffle by the same rule as their round begins (`js/cardbattle.js` `_cbShuffleCheck`, `js/circuitcards.js` `_ccDraw`).
+- **The robots' decks** rebuilt like the starters: 10 + 10, 10 + 11, 11 + 12, 12 + 13 (energy + tactic) at stages 1 to 4 for all seven, their own cards repeated, the energy mostly their element with a NEUTRAL share (none for the Electric Carrier and Brak); the agent's draft, the table in `FACILITY-CIRCUIT.md` §2.13, to vet after the owner plays. The tutorial's two battles still play through.
+- **INTELLIGENCE** fixed per form: nothing in the code grows it (checked).
+- **Passing by** for every single-target attack: TOXIC THREAD, TAPROOT and CONSUME (the only single-target Secondaries and Ultimates; every other Secondary is a spread attack) at one that left its reach are cast from where the attacker stands, ACCURACY then INTELLIGENCE, struck where the target now stands, both sides; no move kept the old walk.
+- **SPARK / SHELL / SHIFT:** the pick box's rows NAME · STYLE · DIFFICULTY, the owner's line, the four cards; the quest box, the deck's name, the Bible and the docs renamed; a save's `rush`, `guard`, `control` read as the new, a deck of the old name renamed.
+- **The starters' energy:** 6 NEUTRAL + 6 own, for a new pick.
+- **The pick shows each deck's cards** (the owner, 2026-12-20, seeing the pick box: "it's not clear that the user is receiving a deck, make these options show the cards within them in a small expandable format."; implemented after `2026-11-17lv`, not stamped): the three are no longer the dialogue box's buttons but a panel under the Crystal's line, CHOOSE YOUR STARTER DECK, each row a STARTER DECK · 25 CARDS with a strip of its contents (the four cards ×3, its RESONANCE card, its energy by element); SHOW CARDS opens one row at a time on small banners, one a kind of card (colour edge, icon, NAME, cost, ×how many), a tap on a banner unfolding its effect under it, one at a time (the owner, 2026-12-20, of the first build's card faces: "I want smaller cards. Maybe that look like, chip related. Just small little banners. And then they can be expanded. I don't like a whole screen of cards. That you have to scroll through."; the full card faces of the first build dropped); while a row is open the other two fold to a line; nothing scrolls at 1024×768. TAKE <NAME> is the one button that picks. The panel's words are the agent's, provisional (`js/circuittutorial.js` `CT_PICK`; `FACILITY-CIRCUIT.md` §0).
+- **Still open:** the Crystal's two lines at the pick; every robot deck card by card; a robot's in-reach cast is not rolled (yours is: `OPEN-QUESTIONS.md`).

@@ -612,6 +612,7 @@ function _cbSq(a) { const p = _cbPlanSq(a); if (p) return p; const s = _cb.slots
 function _cbReach(u, t, kind, id) {
     const edge = Math.max(1.5, ((t && t.bodyR) || 0) + 0.3);   // (next to it: the 8 squares round its own, 1 or 1.41 tiles off; a huge body, from its edge)
     if (kind === "smash") return edge;   // (the Gunslinger's SMASH, §2.69: close up, the squares next to it)
+    if (kind === "_ult") { const d = typeof cardUltDef === "function" ? cardUltDef(u) : null, r = d && d.reach ? (typeof d.reach === "function" ? d.reach(u) : d.reach) : 0; return r > 0 ? r : edge; }   // (an Ultimate's own reach: PASSING BY's judging alone, _cbPassAt)
     if (kind === "move" && id && typeof techSecondReach === "function" && techSecondReach(id) !== undefined) return techSecondReach(id);   // (a Technician's new Secondary: js/techsecond.js)
     if (kind === "move" && id && typeof groundMoveReach === "function" && groundMoveReach(id) !== undefined) return groundMoveReach(id);   // (a GROUND form's second attack: js/groundmoves.js)
     if (kind === "move" && id && typeof moveReach === "function") return moveReach(id);
@@ -1824,7 +1825,7 @@ function cardBattlePlay(f, kind, id, target, fire) {
     // MOVE NOW, ATTACK LATER (§2.39): it cannot hit that enemy (or reach and see that square) from its square: its turn is a walk towards one it can (the card stays ready); no way nearer, nothing is
     // played. A card played anywhere needs no walk.
     const reachT = aimK === "tile" ? aim : target;
-    if (kind !== "ult" && _cb.lay && aimK !== "any" && !_cbCanHit(f, reachT, kind, id) && !(_cb.pass && _cb.pass.by === f && _cb.pass.t === target && kind === "basic")) {   /* (PASSING BY: its basic hit at one that left its reach this round is made from where it stands, no walk: _cbSpeedOrder) */
+    if (kind !== "ult" && _cb.lay && aimK !== "any" && !_cbCanHit(f, reachT, kind, id) && !(_cb.pass && _cb.pass.by === f && _cb.pass.t === target && (kind === "basic" || (_cb.pass.cast && _cb.pass.kind === kind)))) {   /* (PASSING BY: its basic hit at one that left its reach this round is made from where it stands, no walk: _cbSpeedOrder) */
         const walk = _cbWalkPath(f, reachT, kind, id);
         if (!walk) return say("NO WAY THROUGH");
         _cb.turn = { who: "act", f, kind, id: kind === "move" ? id : null, target, t0: _cbF(), hit: 0, fired: false, saved: null, walk, wi: 0, arrived: 0 }; _cb.acted.add(f); instinctWalkStart(_cb.turn, f);
@@ -1898,14 +1899,16 @@ function _cbActEnd() {
 // out of its reach): the caller's turn goes on as usual, its energy given back by js/circuitcards.js
 function _cbFoeCast(T, a, prey, w) {
     if (typeof sideAct !== "function" || !a || !_cb.lay) return false;
-    const kind = w.cast, id = kind === "move" ? w.id : null; let C = null;
+    const kind = w.cast, id = kind === "move" ? w.id : null; let C = null, pass = false;
     const ok = sideAct("red", () => {
         const def = typeof cardShapeDef === "function" ? cardShapeDef(a, kind, id) : null, aimK = def ? cardShapeAim(def) : "foe";
         let aim = w.aim || null;
         if (aimK === "foe") aim = aim && _cbSquad().indexOf(aim) >= 0 ? aim : prey;
         else if (aimK === "tile") { const q = aim && aim.tile ? [aim.x, aim.y] : _cbSq(aim || prey), h = cardHex(q[0], q[1]); aim = { x: h[0], y: h[1], tile: true }; }
         else aim = null;
-        if (kind === "move" && aimK !== "any" && !_cbCanHit(a, aimK === "tile" ? aim : prey, kind, id)) return false;   // (from where it stands: a robot's form does not walk for its Secondary)
+        pass = aimK === "foe" && !!T.speed && _cbPassAt(a, aim, kind, id);   // (PASSING BY for every single-target attack, 2026-12-20: one of yours that passed through its reach this round, struck where it now stands; ACCURACY, then INTELLIGENCE)
+        if (pass) { _cb.pass = { by: a, t: aim, now: true, done: true, p: cardBattleIntel(a), kind, cast: true }; const m = _cbRolls(a, aim, true, true, true); if (m) { _cb.miss = m; T.miss = true; } }
+        if (kind === "move" && aimK !== "any" && !pass && !_cbCanHit(a, aimK === "tile" ? aim : prey, kind, id)) return false;   // (from where it stands: a robot's form does not walk for its Secondary)
         const S = def && typeof cardShapeFor === "function" ? cardShapeFor(a, kind, id, aim) : null; if (!S || !S.ok) return false;
         C = { who: "act", f: a, kind, id, target: aimK === "foe" ? aim : prey, t0: _cbF(), hit: 0, fired: false, saved: { alt: a.alt || null, both: !!a.altBoth }, shape: S, rob: true };
         if (kind === "move" && cardBattleSpreadOn(a, id)) { C.spread = new Set(); C.moved = new Set(); }
@@ -1918,14 +1921,16 @@ function _cbFoeCast(T, a, prey, w) {
             else if (Math.hypot(a.x - p0[0], a.y - p0[1]) > 0.5) { C.anc = [a.x, a.y]; C.px = a.x; C.py = a.y; }
         } else {
             a.ultimateCharge = Math.max(100, a.ultimateCharge || 0);   // (ENERGY IN THE HAND: paid in energy, the meter only fires it, as yours)
-            C.fired = typeof cardUltFire === "function" ? cardUltFire(a, S, C) : false;
+            if (_cbWhiffs(a)) { C.fired = true; C.whiff = true; a.ultimateCharge = 0; }   // (a single-target Ultimate missed, as yours: it goes off at nothing, spent)
+            else C.fired = typeof cardUltFire === "function" ? cardUltFire(a, S, C) : false;
             if (!C.fired) { a.ultimateCharge = 0; T.cast = null; a.alt = C.saved.alt; a.altBoth = C.saved.both; return false; }
         }
         return true;
     });
+    if (pass) { const P = _cb.pass; _cb.pass = null; if (!ok) { if (_cb.miss && _cb.miss.by === a) _cb.miss = null; T.miss = false; } else pass = P; }   // (its cast is struck at once: nothing of the pass waits)
     if (!ok) { if (T.cast === C) T.cast = null; return false; }
     const card = _cbAllCards(a).find(c => c.kind === kind && (kind !== "move" || c.id === id)), name = card && card.name ? String(card.name).toUpperCase() : kind === "ult" ? "ULTIMATE" : "SECONDARY";
-    _cbLogAdd(_cbLogName(a) + " \u00b7 " + name, "foe"); _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(a) : "IT") + " \u00b7 " + name, until: _cbF() + 120 };
+    _cbLogAdd(_cbLogName(a) + " \u00b7 " + name, "foe"); if (pass && !_cbWhiffs(a)) _cbLogAdd(_cbLogName(a) + " \u2192 " + _cbLogName(pass.t) + " \u00b7 STRIKES AS IT PASSES (" + _cbPct(pass.p) + ")", "foe"); _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(a) : "IT") + " \u00b7 " + name, until: _cbF() + 120 };
     if (typeof _cbMarketUse === "function" && typeof marketAttackKey === "function") { try { _cbMarketUse(marketAttackKey(a, kind, id), 1); } catch (e) {} }   // (THE CARD MARKET: its attack used, as yours)
     a._cbAtkRound = _cb.round; T.walk = null; T.t0 = _cbF(); T.hit = 0; _cbRefresh(); return true;
 }
@@ -2946,6 +2951,16 @@ function _cbWhiffs(f) { const M = _cb.miss; return !!M && !!M.whole && M.by === 
 function _cbPct(p) { return Math.round(p * 100) + "%"; }
 // THE WAY A BODY WENT THIS ROUND: the hex it stood on as the play-out began, then each hex it walked, was pushed or pulled onto (made at END TURN, added to only while the round plays out)
 function _cbTrailAdd(u, x, y) { const L = _cb.playing && _cb.trail ? _cb.trail.get(u) : null; if (L && L.length < 64) L.push([x, y]); }
+// PASSING BY FOR EVERY SINGLE-TARGET ATTACK (the owner, 2026-12-20: "Yes, all single-target"; docs/TACTIC-VETTING.md, "More open questions answered"): a single-target Secondary or Ultimate
+// (cardBattleSingle: TOXIC THREAD, TAPROOT, CONSUME today; a spread Secondary is never one) whose target is out of its reach at the slot but passed through it this round: cast from where its
+// attacker stands, no walk, its energy spent; ACCURACY then INTELLIGENCE, as for a moved target; on a hit its own code strikes the target where it now stands (cardBattlePassCast lets the shape
+// be laid on it from afar: js/cardshapes.js cardShapeFor, js/techsecond.js techSecondShape). Both sides (a robot's form's cast: _cbFoeCast). Not in reach on its way either: the walk, as before.
+function _cbPassAt(u, t, kind, id) {
+    if (!_cb.lay || !u || !t || !cardBattleSingle(u, kind, id)) return false;
+    const k = kind === "ult" ? "_ult" : kind; if (kind === "ult" && !(cardUltDef(u) || {}).reach) return false;
+    return !_cbCanHit(u, t, k, id) && _cbPassing(u, t, k, id);
+}
+function cardBattlePassCast(f, t) { const P = _cb.pass; return !!P && !!P.cast && P.by === f && P.t === t && _cb.phase === "on"; }   // (the shape of f's cast may be laid on t from afar: PASSING BY, 2026-12-20)
 // PASSING BY: could `u`, from where it stands now, have hit `t` this round on a hex `t` stood on or passed (its start, its way)?
 function _cbPassing(u, t, kind, id) {
     const L = _cb.trail && u && t ? _cb.trail.get(t) : null; if (!L) return false; const s = _cbSq(u);
@@ -3066,15 +3081,17 @@ function _cbSpeedOrder(o) {   // one of f's orders at its slot: "act" when its t
         if (o.aimK === "foe" && !spread && !target.isHazardTarget) {   // (A MOVED TARGET, in reach, or PASSING BY, a basic hit at one that left its reach: the attacker's INTELLIGENCE)
             const inR = o.kind === "ult" || !_cb.lay || _cbCanHit(f, target, rk, rid);
             if (!inR && rk === "basic" && _cbPassing(f, target, "basic", null)) pass = target;
+            else if (rk !== "basic" && (!C || !!C.attack) && _cbPassAt(f, target, rk, rid)) pass = target;   // (PASSING BY for every single-target attack, 2026-12-20: a Secondary's, an Ultimate's)
             if (pass && !(f._cbFocus > 1)) pc = cardBattleIntel(f);
             if (inR || pass) miss = _cbRolls(f, target, cardBattleSingle(f, rk, rid) && (!C || !!C.attack), !!pass || _cbMovedSince(target), !!pass);   /* (ACCURACY, then INTELLIGENCE; FOCUS, reworked 2026-12-19, its next attack cannot miss: neither rolled) */
         }
     }
     _cb.miss = miss || null;
     if (atk && (!C || !!C.attack)) _cbChainArm(f, rk, rid);   // (A CHAIN: each link rolls ACCURACY as it is reached, 2026-12-19)
-    _cb.pass = pass ? { by: f, t: pass, now: false, done: false, p: pc } : null;
+    _cb.pass = pass ? { by: f, t: pass, now: rk !== "basic", done: rk !== "basic", p: pc, kind: rk, cast: rk !== "basic" } : null;   // (a cast's own code strikes it, at once: `cast`)
     _cb.playPaid = o.paid || []; _cb.playFor = f;
     const ok = cardBattlePlay(f, o.kind, o.id, target), why = _cb.say ? String(_cb.say.text || "") : "";
+    if (_cb.pass && _cb.pass.cast) { if (ok && !_cbWhiffs(f)) _cbLogAdd(_cbLogName(f) + " \u2192 " + _cbLogName(_cb.pass.t) + " \u00b7 STRIKES AS IT PASSES (" + _cbPct(_cb.pass.p) + ")", "you"); _cb.pass = null; }   // (its cast went off from where it stands; nothing of it waits)
     _cb.playPaid = null; _cb.playFor = null; _cb.acted.add(f);
     if (!_cb.playing) return "next";
     if (!ok) {
@@ -3396,7 +3413,7 @@ function _cbRoundDraw() {
     _cbPileDraw(_cb, Math.max(1, on ? I.level : INSTINCT.start));   // (the level's cards, off the top: 2026-12-19, no kind named)
     _cbPileDraw(_cb, _cb.tc.draw + (_cbStyleWorn("sleight") ? 1 : 0), "tactic"); _cbPileDraw(_cb, _cb.en.draw, "energy");   // (UPLINK and SLEIGHT: one more card that is not energy, over the level)
 }
-function _cbShuffleCheck() { const E = _cb.en, T = _cb.tc; if (!E || !T) return; const want = !T.hand.some(id => id !== "shuffle") && !(T.dull && T.dull.length) && (E.used.length > 0 || T.used.length > 0), has = T.hand.indexOf("shuffle") >= 0;   // (the SHUFFLE card is in the hand only while it holds no other tactic card and something is used to bring back: the owner, 2026-12-05, "It only appears whenever you have no other tactic cards"; it was: once either kind's pool ran out)
+function _cbShuffleCheck() { const E = _cb.en, T = _cb.tc; if (!E || !T) return; const want = !E.pool.length && !T.pool.length && (E.used.length > 0 || T.used.length > 0), has = T.hand.indexOf("shuffle") >= 0;   // (the SHUFFLE card is in the hand only once the deck is empty, both kinds, and something is used to bring back: the owner, 2026-12-20, "Only when the deck is empty"; it was, from 2026-12-05: while the hand held no other tactic card, "It only appears whenever you have no other tactic cards"; before that, once either kind's pool ran out)
     if (want && !has) T.hand.push("shuffle"); else if (!want && has) T.hand = T.hand.filter(id => id !== "shuffle"); }
 function _cbShuffleBack() { const E = _cb.en, T = _cb.tc; _cbEnUnmade(); _cbPileShuffle(_cb, E.pool.concat(E.used), T.pool.concat(T.used)); E.used = []; T.used = []; T.hand = T.hand.filter(id => id !== "shuffle"); }   // (what was left in the deck and what was used, together, shuffled)
 function _cbTcSpend(id) { const T = _cb.tc, i = T.hand.indexOf(id); if (i < 0) return false; T.hand.splice(i, 1); if (id !== "shuffle") { T.used.push(id); _cbShuffleCheck(); _cbMarketUse(marketTacticKey(id), 1); } return true; }   // (THE CARD MARKET: a tactic card played is used)   // (the last tactic card played: SHUFFLE comes at once)
