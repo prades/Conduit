@@ -40,7 +40,7 @@ function cardFanOn() { return typeof cardBattleDeckOn === "function" && cardBatt
 let _cf = null;   // { el, key, up, html, view, who, popAt }: the fan's layer (#cbFan, in the battle screen), what it was made from, the card risen, the column, which set is shown
                   // ("hand" or "own"), whose cards they are, and when they were shown anew
 // the one who plays a card of the fan: the one shown (js/cardbattle.js _cbDragStart asks it, for a card in no column)
-function cardFanUnit(card) { return card && card.closest && card.closest("#cbFan") && typeof _cbEls !== "undefined" && _cbEls ? _cbEls.popF || null : null; }
+function cardFanUnit(card) { const m = card && card.closest ? card.closest(".cf-mt") : null; if (m) return m._cfU || null; return card && card.closest && card.closest("#cbFan") && typeof _cbEls !== "undefined" && _cbEls ? _cbEls.popF || null : null; }   // (a MODIFY card's attack cards, raised: their follower's, cardFanTargets)
 // the card drawn for a card of the hand: its energy card or its tactic card (BLOCK is one); none for SHUFFLE (nobody's card): it keeps its battle look
 function _cfCardOf(kind, id) {
     if (kind === "energy") return typeof energyCardOf === "function" ? energyCardOf(id) : null;
@@ -326,6 +326,7 @@ function _cfBuild(html) {
         none = _cf.view === "hand" && i === 0; const sh = document.createElement("i"); sh.className = "cf-shade"; el.appendChild(sh);   // (the corner it stands in greyed out: the owner, 2026-12-05, "that side of the screen would be grayed out and it would have a shadowy card there")
         f.innerHTML = '<i class="cf-ar">\u25B6</i><b>' + to + '</b><small>' + (none ? "NO TACTIC CARD IT CAN PLAY NOW \u00b7 " : "") + 'TAP TO SWITCH</small>'; f.setAttribute("aria-label", "Show " + to.toLowerCase()); el.appendChild(f); }
     if (_cf.up && ![...el.children].some(c => c._cfKey === _cf.up)) _cf.up = null;
+    if (_cf.mt) _cfMtMake();   // (made anew under a MODIFY card's drag: its attack cards still up)
     _cfLayout();
 }
 // A CARD DRAGGED (the owner, 2026-12-13, of a picture where an enemy stood under the risen card while one was dragged: "Cards drop while dragging"): while a card of the fan is dragged
@@ -337,7 +338,28 @@ function _cfKeep(c, D) {
     if (!D || D.kind !== "chance" || !c || !c.dataset || typeof CARD_CHANCE === "undefined") return false; const C = CARD_CHANCE[D.id], k = c.dataset.kind; if (!C) return false;
     return C.guard ? k === "block" : !!C.attack && (k === "basic" || k === "move" || k === "ult");
 }
-function cardFanDragged() { if (!_cf || !_cf.el) return; _cf.el.classList.toggle("cf-dragging", !!cardFanLow()); _cfLayout(); }
+function cardFanDragged() { if (!_cf || !_cf.el) return; const D = cardFanLow(); _cf.el.classList.toggle("cf-dragging", !!D);
+    const shown = typeof _cbEls !== "undefined" && _cbEls ? _cbEls.popF || null : null; _cf.mt = undefined; cardFanTargets(D && shown && !(typeof player !== "undefined" && shown === player) ? shown : null); }
+// A MODIFY CARD'S ATTACKS (the owner, 2026-12-20: "I can't play the card Affinity on my Manta Ray creature. I don't know why."): while a MODIFY card is dragged, one follower's attack cards
+// (its basic, SECONDARY and ULTIMATE) rise where the hand stood, to be let go on (js/cardbattle.js _cbModAt, "a MODIFY card keeps a follower's attack cards up"): dragged from a follower's TACTIC
+// CARDS, that follower's; from the cube's hand, those of the follower it was last held over (its plate, its chip or its body), js/cardbattle.js _cbDragMove. Before, no view of the hand had an
+// attack card in it: a MODIFY card could go only on the basic hit, and AFFINITY, which takes no basic hit, nowhere. The agent's, provisional
+function _cfMtOn(D) { const C = D && D.kind === "chance" && typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[D.id] : null; return !!C && !!C.attack && typeof CARD_BATTLE !== "undefined" && !!CARD_BATTLE.typed && typeof cardBattleDeckOn === "function" && cardBattleDeckOn(); }
+function cardFanTargets(f) {   // f's attack cards up for the MODIFY card dragged (null: none); the cube, or one down, leaves the last one's up
+    if (!_cf || !_cf.el) return; if (!_cfMtOn(cardFanLow())) f = null;
+    if (f && ((typeof player !== "undefined" && f === player) || (typeof _cbAlive === "function" && !_cbAlive(f)))) return;
+    if (f === _cf.mt) return; _cf.mt = f || null; _cfMtMake(); _cfLayout();
+}
+function cardFanTargetUnit() { return _cf && _cf.mt ? _cf.mt : null; }   // (the tests read it)
+function _cfMtMake() {
+    const el = _cf && _cf.el; if (!el) return; for (const c of [...el.querySelectorAll(".cf-mt")]) c.remove(); const f = _cf.mt;
+    if (!f || typeof cardBattleCards !== "function" || typeof _cbCardHTML !== "function" || typeof document === "undefined") return;
+    const box = document.createElement("div"); box.innerHTML = cardBattleCards(f).filter(c => !c.hand && (c.kind === "basic" || c.kind === "move" || c.kind === "ult")).map(_cbCardHTML).join("");
+    const cs = [...box.children], art = cs.map(s => s.querySelector(".cb-art")).filter(Boolean)[0], pic = art && art.style ? art.style.backgroundImage : "";   // (the creature's picture: one of its attacks', as its ATTACK MOVES have it)
+    for (const d of cs) { d.classList.add("cf-card", "cf-own", "cf-mt"); d._cfKey = "t|" + d.dataset.kind; d._cfU = f;
+        if (pic && !d.querySelector(".cb-art")) { const a = document.createElement("i"); a.className = "cb-art"; a.style.backgroundImage = pic; d.insertBefore(a, d.firstChild); d.classList.add("art", "cf-lent"); }
+        _cfFace(d, f); el.appendChild(d); }
+}
 function cardFanHolds(ev) {
     if (!_cf || !_cf.el || !ev || !cardFanLow()) return false; const H = typeof innerHeight === "number" ? innerHeight : 768; if (ev.clientY >= H - CARD_FAN.peek - 8) return true;
     const sq = _cf.el.querySelector(".cf-squad"), r = sq && sq.getBoundingClientRect ? sq.getBoundingClientRect() : null; if (r && r.width && ev.clientX <= r.right + 8 && ev.clientY >= r.top - 8) return true;
@@ -345,7 +367,7 @@ function cardFanHolds(ev) {
 }
 // each card's place: fanned along the bottom, the middle one highest, each turned a little from the middle; the one touched straight, bigger and risen; down, its top in sight, while a card is dragged
 function _cfLayout() {
-    const el = _cf && _cf.el; if (!el) return; const cs = [...el.children].filter(c => c.classList && c.classList.contains("cf-card")), n = cs.length; if (!n) return;
+    const el = _cf && _cf.el; if (!el) return; const all = [...el.children].filter(c => c.classList && c.classList.contains("cf-card")), cs = all.filter(c => !c.classList.contains("cf-mt")), mt = all.filter(c => c.classList.contains("cf-mt")), n = cs.length; if (!n && !mt.length) return;
     const F = CARD_FAN, W = typeof innerWidth === "number" ? innerWidth : 1024, H = typeof innerHeight === "number" ? innerHeight : 768;
     const sc = Math.max(F.min, Math.min(F.max, H * F.scale / F.h)), cw = F.w * sc, x0 = F.left, x1 = W - F.right, avail = Math.max(cw, x1 - x0);
     const pos = cs.map((c, i) => i), last = n - 1;
@@ -358,6 +380,9 @@ function _cfLayout() {
         c.style.transform = "translate(" + Math.round(mx - F.w / 2) + "px," + Math.round(foot - F.h + (fo ? fo[1] : 0)) + "px) rotate(" + rot.toFixed(2) + "deg) scale(" + s.toFixed(3) + ")";
         c.style.zIndex = String(up ? 60 : 10 + i); if (c.classList) c.classList.toggle("cf-up", up);
     });
+    const ml = mt.length - 1, msp = ml > 0 ? Math.min(F.span, (avail - cw) / ml) : 0, mk = msp / F.span;   // (A MODIFY CARD'S ATTACKS: as the hand stands, in the middle, over the hand let down)
+    mt.forEach((c, i) => { const t = i - ml / 2, foot = H + F.sink + t * t * F.drop * mk * mk;
+        c.style.transform = "translate(" + Math.round(cx + t * msp - F.w / 2) + "px," + Math.round(foot - F.h) + "px) rotate(" + (t * F.tilt * mk).toFixed(2) + "deg) scale(" + sc.toFixed(3) + ")"; c.style.zIndex = String(70 + i); });
 }
 // THE DISCARD (the owner, 2026-12-19: "Have a discard option that dulls out the card, you may refresh it [...] the option is available during the turn not after"): a tap on a card already
 // lifts it to be read and a drag plays it, so the dulling has its own control: a small chip on the card's top edge, ✕ DISCARD, while you plan your turn; tapped, the card is dimmed with DISCARD
@@ -499,7 +524,8 @@ function _caHeld() {
 function _cfMayPlay(f, kind, id, live, list) {
     if (!f || (kind !== "chance" && kind !== "block") || typeof cardBattleCards !== "function") return false;
     const C = kind === "chance" && typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[id] : null, need = !!C && (!!C.target || !!C.attack);
-    const c = (list || cardBattleCards(f)).find(x => x.hand && x.kind === kind && (kind !== "chance" || x.id === id));
+    const L = list || cardBattleCards(f), c = L.find(x => x.hand && x.kind === kind && (kind !== "chance" || x.id === id));
+    if (c && c.ready && C && C.attack && typeof CARD_BATTLE !== "undefined" && CARD_BATTLE.typed && L.some(x => !x.hand && (x.kind === "move" || x.kind === "ult"))) return true;   // (A MODIFY CARD'S ATTACKS, 2026-12-20: one that can go on its Secondary or Ultimate needs no enemy in its basic hit's reach, js/cardbattle.js _cbTcPlace; AFFINITY goes nowhere else)
     return !!c && !!c.ready && (!need || _caTcFoes(f, C, live || (_cb.foes || []).filter(_cbFoeOk)).length > 0);
 }
 // the enemies a tactic card can be used on by f from where it stands (js/cardbattle.js _cbTcPlace's rules): one enemy (in its reach, within its range, poisoned for CONTAGION); an attack card's

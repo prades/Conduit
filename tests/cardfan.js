@@ -319,6 +319,30 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
         ok(DR.arts > 0, 'the Brawler\'s attack cards with a picture: ' + DR.arts); same(DR.fade, Array(DR.arts).fill('none').join(), 'no fade over their words');
     });
 
+    // A MODIFY CARD'S ATTACKS (the owner, 2026-12-20: "I can't play the card Affinity on my Manta Ray creature. I don't know why."): no view of the hand had an attack card in it, so a MODIFY card
+    // went only on the basic hit and AFFINITY nowhere. Dragged, a MODIFY card raises the attack cards of the follower it is held over (from a follower's TACTIC CARDS, that follower's at once)
+    const MA = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
+    var H = innerHeight, br = _cbSquad().filter(function (f) { return f.role === 'brawler'; })[0], bi = _cb.squad.indexOf(br); br.evolved = 'jellyram'; br.element = 'core';
+    var chip = function () { return QA('#cbFan .cf-chip').filter(function (c) { return c.getAttribute('data-i') === String(bi); })[0]; }, raised = function () { return QA('#cbFan .cf-mt').map(function (c) { return c.dataset.kind; }).join(); };
+    var lift = function (id) { var fc = card(id), at = mid(fc); ptr('pointerdown', at, fc); ptr('pointermove', [at[0], at[1] - 40]); step(1); out.lifted = raised(); return at; };   /* (still over the hand: a follower's body passed over would raise its cards) */
+    _cb.tc.hand = ['affinity', 'affinity']; _cb.en.hand = ['electric', 'electric', 'core']; _cb.popPick = player; if (_cf) _cf.key = ''; _cbRefresh(); cardBattleScreen(); step(1);
+    var at = lift('affinity'); out.cubeStart = out.lifted; ptr('pointermove', mid(chip())); step(1); out.overPlate = raised(); out.unit = cardFanTargetUnit() === br;
+    var mv = QA('#cbFan .cf-mt').filter(function (c) { return c.dataset.kind === 'move'; })[0], r = mv.getBoundingClientRect(), to = [r.left + r.width / 2, r.top + 50]; out.top = Math.round(r.top); out.H = H;
+    ptr('pointermove', to); step(1); out.tell = (Q('.cb-tell') || {}).textContent || ''; out.lit = !!cardBattleOnto() && cardBattleOnto().f === br;
+    _cb.say = null; ptr('pointerup', to); step(1); out.say = _cb.say ? _cb.say.text : ''; out.left = _cb.tc.hand.join(); out.after = raised();
+    at = lift('affinity'); var pm = mid(chip()); ptr('pointermove', pm); step(1); _cb.say = null; ptr('pointerup', pm); step(1); out.onPlate = _cb.say ? _cb.say.text : ''; out.left2 = _cb.tc.hand.join();
+    chip().click(); step(2); cardBattleScreen(); cardFanFlip('hand'); step(1); out.its = QA('#cbFan .cf-hand').map(function (c) { return c.dataset.id; }).join();
+    at = lift('affinity'); out.itsStart = out.lifted; out.itsUnit = cardFanTargetUnit() === br; ptr('pointercancel', at); step(1); out.cancelled = raised();`));
+    if (MA) check('A MODIFY CARD\'S ATTACKS (the owner, 2026-12-20: "I can\'t play the card Affinity on my Manta Ray creature"): dragged from the cube\'s hand, a MODIFY card raises the attack cards of the follower it is held over; let go on its Secondary, it goes on that attack; on the follower itself, AFFINITY says where it goes; from a follower\'s TACTIC CARDS, that follower\'s attack cards rise at once', () => {
+        same(MA.threw, undefined, 'threw'); same((MA.errs || []).length, 0, 'page errors: ' + (MA.errs || []).join(' | '));
+        same(MA.cubeStart, '', 'from the cube\'s hand: none until it is over a follower'); same(MA.overPlate, 'basic,move,ult', 'over the Brawler\'s plate: its three attack cards up'); same(MA.unit, true, 'the Brawler\'s');
+        ok(MA.top < MA.H - 150, 'up where the hand stood, in sight: top ' + MA.top + ' of ' + MA.H);
+        ok(/AFFINITY.*ON ITS SECONDARY/.test(MA.tell), 'over its Secondary: ' + MA.tell); same(MA.lit, true, 'its plate lit');
+        ok(/AFFINITY · ON ITS SECONDARY/.test(MA.say), 'let go: on its Secondary: ' + MA.say); same(MA.left, 'affinity', 'one AFFINITY spent'); same(MA.after, '', 'the raised cards gone with the drag');
+        ok(/LET GO ON ITS SECONDARY OR ULTIMATE CARD/.test(MA.onPlate), 'on the follower itself: where it goes: ' + MA.onPlate); same(MA.left2, 'affinity', 'and nothing spent');
+        ok(/affinity/.test(MA.its), 'in the Brawler\'s TACTIC CARDS: ' + MA.its); same(MA.itsStart, 'basic,move,ult', 'lifted there: its attack cards up at once'); same(MA.itsUnit, true, 'the Brawler\'s'); same(MA.cancelled, '', 'cancelled: gone');
+    });
+
     // LAYING CARDS DOWN, drafts 3 to 5 (the owner, 2026-12-19: "Yes, build them"; docs/INSTINCT-BATTLES.md §9.36): this round's energy ringed, dashed; the cost lit while a card is dragged onto a
     // follower; RESET's energy flying back to the hand; an orb slid along its plate
     const LY = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
