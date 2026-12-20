@@ -242,7 +242,7 @@ The owner, after playing: "One thing I noticed is that the energy somehow in my 
 - **The robots** the same, each by its own level.
 - **Open** (`OPEN-QUESTIONS.md`): with the draw and the hand both the level, UPLINK, SLEIGHT and LUCKY DRAW add nothing while the hand is at its level; may they (and BACKUP, SECOND WIND's card) go over the cap?
 
-### The cards the caps silenced, and turn 1 (the owner, 2026-12-20, by question boxes; **Designed, to build**)
+### The cards the caps silenced, and turn 1 (the owner, 2026-12-20, by question boxes; **Implemented**, branch `claude/start-game-project-HSh7Z` over `2026-11-17ml`, not stamped: `INSTINCT-BATTLES.md` §9.47)
 
 The owner: "Interview me with heavy details about the features in dispute."
 
@@ -253,3 +253,9 @@ The owner: "Interview me with heavy details about the features in dispute."
 - **BACKUP and SECOND WIND:** "Yes, they may go over" (as built: their card comes to the hand even when it is full).
 - **Turn 1:** "1 energy to start": a battle's bank opens with 1 energy.
 - **The robots:** "Same rules if they hold one".
+
+#### As built (2026-12-20; branch `claude/start-game-project-HSh7Z` over `2026-11-17ml`, not stamped)
+- **The cap:** your Instinct level (the level's part never over six) plus the raises; each turn's draw the level plus the same raises. UPLINK +1 from the moment it is played; SLEIGHT +1 while any follower wears one (two count once); LUCKY DRAW +1 from the battle's start through its first turn. Over six with raises (Instinct 6 + UPLINK + SLEIGHT holds and draws 8).
+- **BACKUP and SECOND WIND:** their card into a full hand, checked.
+- **Turn 1:** the bank opens with 1 energy, its element by the deck's chips. The Circuit tutorial's scripted battles open both banks empty as before: the opening 1 broke battle 1's link lesson (its first energy shooting in at the BASIC ATTACK round's end would be lost at the cap of 1); no lesson's words changed.
+- **The robots:** the same cap and draw if a robot's forms wear them or its UPLINK is set (none does today); their banks open with 1.

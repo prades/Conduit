@@ -37,7 +37,7 @@ const CUBE_OPTIONS = {
     capacitor:     { cls: "technomancer", name: "CAPACITOR", level: 2, cost: 1, aim: "none", fx: "Energy on your followers does not lapse when this round ends." },
     salvage:       { cls: "technomancer", name: "SALVAGE", level: 2, cost: 1, aim: "ally", gain: 2, fx: "Discard a card from your hand: one of yours gains 2 energy of its own element." },
     grid_link:     { cls: "technomancer", name: "GRID LINK", level: 3, cost: 1, aim: "none", fx: "This round, energy on any of yours can pay for any of yours." },
-    uplink:        { cls: "technomancer", name: "UPLINK", level: 4, cost: 2, aim: "none", fx: "For the rest of the battle you draw one more card each turn." },
+    uplink:        { cls: "technomancer", name: "UPLINK", level: 4, cost: 2, aim: "none", fx: "For the rest of the battle your hand holds one more card and you draw one more each turn." },
     // MUTATOR
     sample:        { cls: "mutator", name: "SAMPLE", level: 1, cost: 1, aim: "none", most: 3, fx: "Draw a card for each harmful status on the enemies (3 at most)." },
     ground:        { cls: "mutator", name: "GROUND", level: 2, cost: 1, aim: "ally", fx: "One of yours: every harmful status on it is gone." },
@@ -184,7 +184,7 @@ function cubeOptionPlay(id, target) {
         T.used.push(T.hand.splice(ti, 1)[0]);
         let on = E.on.get(a); if (!on) { on = []; E.on.set(a, on); } for (let i = 0; i < O.gain; i++) on.push(a.element); ring(a); word(a, "+" + O.gain + " ENERGY");
     } else if (id === "grid_link") { Q.grid = true; what = "GRID LINK · ENERGY IS SHARED THIS ROUND";
-    } else if (id === "uplink") { T.draw++; what = "UPLINK · ONE MORE CARD A TURN";
+    } else if (id === "uplink") { T.draw++; what = "UPLINK · YOUR HAND HOLDS ONE MORE, ONE MORE DRAWN A TURN";   /* (THE HAND'S RAISES, 2026-12-20: its cap and its draw, js/cardbattle.js _cbHandRaise) */
     } else if (id === "sample") {
         let n = 0; for (const e of live) n += _cubeHarmOn(e); n = Math.min(O.most, n); if (!n) return say("NO STATUS ON THE ENEMIES"); what = "SAMPLE · " + _cubeDraw(n) + " DRAWN";
     } else if (id === "ground") {

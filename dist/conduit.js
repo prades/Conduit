@@ -12805,8 +12805,8 @@ function equipEffectText(fx) {
                                         : t.kind === "glass_cannon" ? "TACTIC: +" + _equipPct(t.bonus) + " DAMAGE, BUT ITS BLOCK CUTS ONLY " + _equipPct(t.block)
                                             : t.kind === "gambler" ? "TACTIC: EACH HIT DOES " + _equipPct(t.low) + " OR " + _equipPct(t.high) + " OF ITS DAMAGE, BY CHANCE"
                                                 : t.kind === "last_stand" ? "TACTIC: UNDER A THIRD OF ITS HEALTH, A HIT IT BLOCKS DOES NOTHING"
-                                                    : t.kind === "lucky_draw" ? (_eqHand() ? "TACTIC: YOUR FIRST DRAW OF A BATTLE BRINGS ONE MORE CARD" : "TACTIC: ONE MORE OF ITS CLASS'S CHANCE CARDS IN ITS DECK")
-                                                        : t.kind === "sleight" ? (_eqHand() ? "TACTIC: YOU DRAW ONE MORE CARD EACH TURN" : "TACTIC: IT IS DEALT A HAND OF " + (3 + t.extra) + " CARDS, NOT 3")
+                                                    : t.kind === "lucky_draw" ? (_eqHand() ? "TACTIC: ON A BATTLE'S FIRST TURN YOUR HAND HOLDS ONE MORE AND YOU DRAW ONE MORE" : "TACTIC: ONE MORE OF ITS CLASS'S CHANCE CARDS IN ITS DECK")
+                                                        : t.kind === "sleight" ? (_eqHand() ? "TACTIC: YOUR HAND HOLDS ONE MORE AND YOU DRAW ONE MORE EACH TURN (ONE SLEIGHT COUNTS)" : "TACTIC: IT IS DEALT A HAND OF " + (3 + t.extra) + " CARDS, NOT 3")
                                                             : t.kind === "stacked_deck" ? (_eqHand() ? "TACTIC: YOU SEE YOUR DECK'S TOP CARD, THE NEXT YOU DRAW" : "TACTIC: ITS FIRST HAND OF A BATTLE ALWAYS HOLDS A CHANCE CARD")
                                                                 : t.kind === "second_wind" ? (_eqHand() ? "TACTIC: THE FIRST TIME IT FALLS UNDER A THIRD OF ITS HEALTH IN A BATTLE, A PERFECT BLOCK COMES TO YOUR HAND" : "TACTIC: THE FIRST TIME IT IS UNDER A THIRD OF ITS HEALTH IN A BATTLE, IT IS DEALT A PERFECT BLOCK")
                                                                     : t.kind === "finisher" ? (_eqHand() ? "TACTIC: WHEN IT DEFEATS AN ENEMY, YOU DRAW A CARD AT ONCE" : "TACTIC: AFTER IT DEFEATS AN ENEMY, ITS NEXT HAND HOLDS AN EXTRA CHANCE CARD")
@@ -13109,7 +13109,7 @@ function _equipShort(c) {
             : t.kind === "flanker" ? "FLANKING: +" + _equipPct(t.bonus) + " DAMAGE" : t.kind === "frontliner" ? "IN FRONT: \u2212" + _equipPct(t.cut) + " DAMAGE TAKEN" : t.kind === "hit_and_run" ? "ATTACKS, THEN STEPS BACK"
                 : t.kind === "follow_up" ? "AFTER AN ALLY'S HIT: +" + _equipPct(t.bonus) : t.kind === "shatter" ? "+" + _equipPct(t.bonus) + " TO SLOWED OR STUNNED" : t.kind === "berserk" ? "HURT: UP TO +" + _equipPct(t.max) + " DAMAGE"
                     : t.kind === "glass_cannon" ? "+" + _equipPct(t.bonus) + " DAMAGE, WEAKER BLOCK" : t.kind === "gambler" ? "HITS " + _equipPct(t.low) + " OR " + _equipPct(t.high) : t.kind === "last_stand" ? "LOW HEALTH: PERFECT BLOCKS"
-                        : t.kind === "lucky_draw" ? (_eqHand() ? "FIRST DRAW: +1 CARD" : "ONE MORE CHANCE CARD") : t.kind === "sleight" ? (_eqHand() ? "+1 CARD A TURN" : "A HAND OF " + (3 + t.extra)) : t.kind === "stacked_deck" ? (_eqHand() ? "SEE YOUR DECK'S TOP CARD" : "FIRST HAND: A CHANCE CARD") : t.kind === "second_wind" ? "LOW HEALTH: A PERFECT BLOCK"
+                        : t.kind === "lucky_draw" ? (_eqHand() ? "FIRST TURN: +1 HAND" : "ONE MORE CHANCE CARD") : t.kind === "sleight" ? (_eqHand() ? "+1 HAND, +1 DRAW" : "A HAND OF " + (3 + t.extra)) : t.kind === "stacked_deck" ? (_eqHand() ? "SEE YOUR DECK'S TOP CARD" : "FIRST HAND: A CHANCE CARD") : t.kind === "second_wind" ? "LOW HEALTH: A PERFECT BLOCK"
                             : t.kind === "finisher" ? (_eqHand() ? "A KILL: DRAW A CARD" : "A KILL: AN EXTRA CHANCE CARD") : t.kind === "encore" ? "AFTER ITS ULTIMATE: METER " + t.start + "%" : t.kind === "showstopper" ? "BLOCKED HIT: +" + t.gain + "% METER"
                                 : t.kind === "sapper" ? "ITS HIT ENDS AN ENEMY'S BLOCK" : t.kind === "shield_bash" ? "BLOCK: PUSHES ENEMIES BESIDE IT" : "";
     }
@@ -31412,6 +31412,7 @@ function _cbEnBegin() {
         _cbPileShuffle(_cb, [], D.tactics);
         _cb.en.chips = (D.energy || []).slice();
         _cb.tc.name = D.deck || "";
+        _cbBankGain(_cb, ENERGY_BANK.open, Infinity);
         return;
     }
     _cb.en.pool = _cbEnPool();
@@ -31501,7 +31502,7 @@ function _cbEnLapse() {
     }
     E.placed = false;
 }
-const ENERGY_BANK = { cap: 1 };
+const ENERGY_BANK = { cap: 1, open: 1 };
 function _cbBankCap(level) { return Math.max(1, level | 0) * ENERGY_BANK.cap; }
 function cardBattleBankCap() { return _cbBankCap(_cbInstLevel()); }
 function _cbChipNext(E) { const none = typeof ENERGY_NONE !== "undefined" ? ENERGY_NONE : "none"; if (!E || !Array.isArray(E.chips) || !E.chips.length)
@@ -31983,7 +31984,12 @@ function cardBattleDulled() { return { energy: [], tactic: _cb.tc && _cb.tc.dull
 function _cbDullName(kind, id) { if (kind === "energy")
     return (typeof energyLabel === "function" ? energyLabel(id) : String(id).toUpperCase()) + " ENERGY"; const d = typeof tacticDef === "function" ? tacticDef(id) : null; return d && d.name ? d.name : String(id).toUpperCase(); }
 function _cbPileLeft(H) { return H && H.en && H.tc ? H.en.pool.length + H.tc.pool.length : 0; }
-function _cbHandMax(H) { const lv = H === _cb ? _cbInstLevel() : ((H && H.inst && H.inst.level) || 1); return Math.min(DECK_RULE.max, Math.max(1, lv | 0)); }
+function _cbHolderForms(H) { return H === _cb ? _cbSquad() : (typeof _cb.foes !== "undefined" && _cb.foes ? _cb.foes : []); }
+function _cbHolderWorn(H, kind) { return typeof _cbTactic === "function" && _cbHolderForms(H).some(f => f && _cbAlive(f) && !!_cbTactic(f, kind)); }
+function _cbHandFirst(H) { const T = H === _cb ? _cb.tc : H; return !!T && (!T.opened || !!T.first); }
+function _cbHandRaise(H) { if (!H)
+    return 0; return (H.tc ? Math.max(0, H.tc.draw | 0) : 0) + (_cbHolderWorn(H, "sleight") ? 1 : 0) + (_cbHandFirst(H) && _cbHolderWorn(H, "lucky_draw") ? 1 : 0); }
+function _cbHandMax(H) { const lv = H === _cb ? _cbInstLevel() : ((H && H.inst && H.inst.level) || 1); return Math.min(DECK_RULE.max, Math.max(1, lv | 0)) + _cbHandRaise(H); }
 function _cbPileDraw(H, n, kind, strict) {
     const P = _cbPileSync(H);
     let got = 0;
@@ -32008,7 +32014,7 @@ function _cbPileDraw(H, n, kind, strict) {
 }
 function _cbPileTop(H) { const P = _cbPileSync(H); if (!P.length)
     return null; return P[P.length - 1] === "e" ? { kind: "energy", id: H.en.pool[H.en.pool.length - 1] } : { kind: "tactic", id: H.tc.pool[H.tc.pool.length - 1] }; }
-function cardBattleDrawN() { const I = _cb.inst, lv = instinctOn() && I ? I.level : INSTINCT.start; return Math.max(1, lv) + (_cb.tc ? _cb.tc.draw | 0 : 0) + (_cbStyleWorn("sleight") ? 1 : 0); }
+function cardBattleDrawN() { const I = _cb.inst, lv = instinctOn() && I ? I.level : INSTINCT.start; return Math.max(1, lv) + _cbHandRaise(_cb); }
 function _cbRoundDraw() {
     const S = typeof circuitTutorialLessonDraw === "function" ? circuitTutorialLessonDraw() : null;
     if (S) {
@@ -32019,10 +32025,9 @@ function _cbRoundDraw() {
             _cbBankGain(_cb, k, Infinity);
         return;
     }
-    const first = !_cb.tc.opened;
+    _cb.tc.first = !_cb.tc.opened;
     _cb.tc.opened = true;
-    _cbPileDraw(_cb, _cbDullFlush(_cb, true) + Math.max(1, _cbInstLevel()) + (first && _cbStyleWorn("lucky_draw") ? 1 : 0));
-    _cbPileDraw(_cb, (_cb.tc.draw | 0) + (_cbStyleWorn("sleight") ? 1 : 0));
+    _cbPileDraw(_cb, _cbDullFlush(_cb, true) + Math.max(1, _cbInstLevel()) + _cbHandRaise(_cb));
 }
 function _cbShuffleCheck() {
     const E = _cb.en, T = _cb.tc;
@@ -38144,7 +38149,7 @@ const CUBE_OPTIONS = {
     capacitor: { cls: "technomancer", name: "CAPACITOR", level: 2, cost: 1, aim: "none", fx: "Energy on your followers does not lapse when this round ends." },
     salvage: { cls: "technomancer", name: "SALVAGE", level: 2, cost: 1, aim: "ally", gain: 2, fx: "Discard a card from your hand: one of yours gains 2 energy of its own element." },
     grid_link: { cls: "technomancer", name: "GRID LINK", level: 3, cost: 1, aim: "none", fx: "This round, energy on any of yours can pay for any of yours." },
-    uplink: { cls: "technomancer", name: "UPLINK", level: 4, cost: 2, aim: "none", fx: "For the rest of the battle you draw one more card each turn." },
+    uplink: { cls: "technomancer", name: "UPLINK", level: 4, cost: 2, aim: "none", fx: "For the rest of the battle your hand holds one more card and you draw one more each turn." },
     sample: { cls: "mutator", name: "SAMPLE", level: 1, cost: 1, aim: "none", most: 3, fx: "Draw a card for each harmful status on the enemies (3 at most)." },
     ground: { cls: "mutator", name: "GROUND", level: 2, cost: 1, aim: "ally", fx: "One of yours: every harmful status on it is gone." },
     regrow: { cls: "mutator", name: "REGROW", level: 2, cost: 1, aim: "ally", heal: 0.25, fx: "One of yours heals a quarter of its health." },
@@ -38511,7 +38516,7 @@ function cubeOptionPlay(id, target) {
     }
     else if (id === "uplink") {
         T.draw++;
-        what = "UPLINK · ONE MORE CARD A TURN";
+        what = "UPLINK · YOUR HAND HOLDS ONE MORE, ONE MORE DRAWN A TURN";
     }
     else if (id === "sample") {
         let n = 0;
@@ -39459,7 +39464,7 @@ function _cfRobInfo() {
                 on.push(el);
     const forms = typeof _cbFoeOk === "function" ? (_cb.foes || []).filter(a => _cbFoeOk(a) && !a.showcaseDummy).length : 0;
     const D = R.dullAt, fresh = D && typeof _cbF === "function" && _cbF() - D.at >= 0 && _cbF() - D.at < CARD_FAN.robDull, dull = fresh ? D.name : null;
-    return { name: String(R.name || (r && r.def && r.def.name) || "ROBOT"), style: String(R.style || ""), col: (r && r.col) || "#ff7a3a", hand: R.tc.hand.length, deck: R.tc.pool.length, bank: R.en.hand.length, on, forms, draw: Math.max(1, (R.inst && R.inst.level) || 1), dull };
+    return { name: String(R.name || (r && r.def && r.def.name) || "ROBOT"), style: String(R.style || ""), col: (r && r.col) || "#ff7a3a", hand: R.tc.hand.length, deck: R.tc.pool.length, bank: R.en.hand.length, on, forms, draw: Math.max(1, (R.inst && R.inst.level) || 1) + (typeof _cbHandRaise === "function" ? _cbHandRaise(R) : 0), dull };
 }
 function _cfRobKey() { const I = _cfRobInfo(); return I ? [I.name, I.hand, I.deck, I.bank, I.on.join(""), I.forms, I.draw, I.dull || "", typeof _dlgRobotPic === "function" && _dlgRobotPic(I.col) ? "pic" : ""].join(":") : ""; }
 function cardFanRobot() { return _cfRobInfo(); }
@@ -53691,8 +53696,13 @@ function circuitCardsBegin() {
         inst: { ticks: 0, level: INSTINCT.start, el: {} }, plays: new Map(), played: [], shield: false, round: 0, plan: null, links: [], home: new Map(), save: null, dullAt: null, evolve: U && U.evolve ? { round: U.evolve.round, done: null } : null };
     _cbPileShuffle(_cb.rob, [], D.tactics);
     _cb.rob.en.chips = D.energy.slice();
-    if (U && U.tut && typeof circuitTutorialLessonBegin === "function")
-        circuitTutorialLessonBegin(def.id);
+    if (typeof _cbBankGain === "function")
+        _cbBankGain(_cb.rob, typeof ENERGY_BANK !== "undefined" ? ENERGY_BANK.open | 0 : 1, Infinity);
+    if (U && U.tut && typeof circuitTutorialLessonBegin === "function" && circuitTutorialLessonBegin(def.id)) {
+        _cb.rob.en.hand = [];
+        if (_cb.en)
+            _cb.en.hand = [];
+    }
 }
 function _ccEvolveCard(R, el) {
     for (const [b, L] of R.en.on) {
@@ -53976,8 +53986,9 @@ function _ccDraw() {
         R.en.used = [];
         _cbLogAdd(R.name + " · SHUFFLE", "foe");
     }
+    R.first = !R.opened;
     R.opened = true;
-    _cbPileDraw(R, rep + Math.max(1, R.inst.level));
+    _cbPileDraw(R, rep + Math.max(1, R.inst.level) + (typeof _cbHandRaise === "function" ? _cbHandRaise(R) : 0));
 }
 function _ccHunt(yours) {
     const slowed = yours.filter(_ccSlow);
