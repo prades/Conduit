@@ -2479,7 +2479,13 @@
     /* the follower in view: its pane in its element's colour, its picture, its name and numbers; the arrows two glass lenses */
     body:not(.noglass) #ccRoot.carousel .cf-card { --ge: var(--c); --ge2: #5a1a8a; }
     body:not(.noglass) #ccRoot.carousel .cf-card.you { --ge2: #ff9a1a; }
-    body:not(.noglass) #ccRoot.carousel .cf-art { border-radius: 8px; box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 16px -2px var(--c); }
+    /* the follower's picture with no border, its colour and texture fading out into the stats (the owner, 2026-12-20, the picture's box circled: "This whole border let's just remove it and make the whole design kind of gradient out of existence into the stats area"): the box itself bare, its look on a layer behind that reaches past it under the stats and fades out */
+    body:not(.noglass) #ccRoot.carousel .cf-art { border: 0; border-radius: 0; box-shadow: none; background: none; overflow: visible; }
+    body:not(.noglass) #ccRoot.carousel .cf-art::before { content: ""; position: absolute; left: -18px; top: -16px; bottom: -16px; right: -70%; z-index: -1; pointer-events: none; background: radial-gradient(ellipse 44% 58% at 32% 50%, color-mix(in srgb, var(--c) 46%, transparent), rgba(5, 7, 15, 0.5) 100%), var(--tex, none) left center / cover no-repeat, rgba(5, 7, 15, 0.85);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 46%, rgba(0, 0, 0, 0.45) 70%, transparent), linear-gradient(180deg, transparent, #000 9%, #000 91%, transparent); -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(90deg, transparent, #000 9%, #000 46%, rgba(0, 0, 0, 0.45) 70%, transparent), linear-gradient(180deg, transparent, #000 9%, #000 91%, transparent); mask-composite: intersect; }   /* (soft on every side, longest towards the stats) */
+    body:not(.noglass) #ccRoot.carousel .cf-card.you .cf-art { background: none; }
+    body:not(.noglass) #ccRoot.carousel .cf-card.you .cf-art::before { background: radial-gradient(ellipse 44% 58% at 32% 50%, rgba(255, 244, 170, 0.7), rgba(255, 231, 51, 0.32) 50%, rgba(5, 7, 15, 0.45) 100%), rgba(11, 10, 4, 0.8); }
     body:not(.noglass) #ccRoot.carousel .cf-lv, body:not(.noglass) #ccRoot.carousel .cf-sc { padding: 3px 9px; border: 0; border-radius: 5px; background: rgba(6, 12, 28, 0.62); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.45); font: italic 700 12px/16px var(--gl-ff); letter-spacing: 0.06em; color: #fff; text-shadow: var(--gl-txt); transform: skewX(var(--gl-sk)); }
     body:not(.noglass) #ccRoot.carousel .cf-el { left: auto; right: 10px; top: 10px; bottom: auto; padding: 3px 9px; border-radius: 5px; font: italic 800 11px/16px var(--gl-ff); letter-spacing: 0.08em; }
     body:not(.noglass) #ccRoot.carousel .cf-sc { left: auto; right: 10px; top: 38px; bottom: auto; font-size: 10.5px; }

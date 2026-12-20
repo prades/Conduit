@@ -105,6 +105,9 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
       var all = QA('#ccRoot .cc-filters > .cc-btn')[0]; if (all) { all.click(); ccRender(); }
       var c0 = QA('#ccGrid .cc-card').filter(function (c) { return c._unit; })[0]; C.statAfter = ccFilter.stat || null; C.firstAfter = c0 ? partyIsMember(c0._unit) && c0._unit.partySlot === 0 : null;
     }
+    // THE PICTURE (glass): no border, its look on a layer behind it that reaches under the stats and fades out
+    (function () { var A = Q('#ccRoot .cf-art'), cs = A && getComputedStyle(A), bs = A && getComputedStyle(A, '::before'), ab = A && A.getBoundingClientRect(), tx = Q('#ccRoot .cf-txt');
+      C.artLook = A ? { border: cs.borderTopWidth, shadow: cs.boxShadow, bg: cs.backgroundImage, before: bs.content, mask: bs.maskImage || bs.webkitMaskImage || '', reach: Math.round(ab.right + parseFloat(bs.right) * -1), txtL: tx ? Math.round(tx.getBoundingClientRect().left) : null, artR: Math.round(ab.right) } : null; })();
     // THE STRIP CARD (glass): its class's icon at the top right in white, no words of what it is doing, no health bar, a tab for each equip card slot (m0's first its ward, put on above)
     C.wardName = equipCard('ward_fire') ? equipCard('ward_fire').name : null;
     C.strip = QA('#ccGrid .cc-card').filter(function (c) { return c._unit; }).map(function (c) {
@@ -240,6 +243,12 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         same(C.statAfter, null, 'ALL left the sort'); same(C.firstAfter, true, 'after ALL the strip\'s first card is not slot 1\'s');
     });
 
+    check('the follower\'s picture has no border, its colour and texture fading out into the stats (the owner, 2026-12-20: "This whole border let\'s just remove it and make the whole design kind of gradient out of existence into the stats area")', () => {
+        if (ON === null) { console.log('       (no Chromium here: not run)'); return; }
+        const L = ON.cc.artLook; ok(L, 'the picture'); same(L.border, '0px', 'its border'); same(L.shadow, 'none', 'its glow round the box'); same(L.bg, 'none', 'its own background');
+        ok(L.before !== 'none' && /linear-gradient/.test(L.mask), 'the layer behind it, masked to fade: ' + L.before + ' / ' + L.mask); ok(L.reach > L.txtL + 40, 'the layer does not reach under the stats: ' + L.reach + ' / ' + L.txtL);
+    });
+
     check('the strip\'s cards (the owner, 2026-12-20: "Make a brawler or follower class icon in the top right remove holding information and add equipped cards at the bottom"; then "the new icons for the follower classes does not need to have the color of the element, and these followers don\'t need to have health bars either"): each its class\'s icon at the top right in white, no words of what it is doing, no health bar, a tab for each of its two equip cards', () => {
         if (ON === null) { console.log('       (no Chromium here: not run)'); return; }
         const S = ON.cc.strip || [], NAME = { brawler: 'BRAWLER', sniper: 'MAGE', camper: 'TECHNICIAN' }; ok(S.length >= 5, 'the strip: ' + S.length);
@@ -280,7 +289,7 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         const C = OFF.cc; ok(C, 'no roster measured'); same(C.glass, false, 'ccGlass()'); same(C.open, true, 'the roster open');
         ok(C.rows.indexOf('CARD 1') >= 0 && C.rows.indexOf('CARD 2') >= 0, 'the column\'s rows: ' + C.rows); same(C.eqShown, 'none', 'the tabs'); same(C.tabs0.length, 0, 'tabs made');
         same(C.hint, 'SELECT A FOLLOWER BELOW TO ADD, REMOVE OR SWAP IT', 'the hint'); ok(!/matrix/.test(C.skew || ''), 'the column slanted: ' + C.skew);
-        ok((C.strip || []).length && C.strip.every(x => x.cls === 'none' && x.eqShown === 'none' && x.bar !== 'none'), 'the strip\'s cards as they were (no class icon or equip tabs, the health bar): ' + JSON.stringify((C.strip || []).map(x => [x.cls, x.eqShown, x.bar]))); ok(C.squadsBtn && C.squadsBtn !== 'none', 'SQUADS: ' + C.squadsBtn); same(C.swapBar, 'flex', 'the bar at the foot'); same((C.evo5 || {}).shown, 'none', 'the EVOLVE button'); ok(C.evoChips > 0, 'the EVOLVE row: ' + C.evoChips);
+        ok(C.artLook && C.artLook.border !== '0px' && C.artLook.before === 'none', 'the picture as it was (its border, no layer behind it): ' + JSON.stringify(C.artLook)); ok((C.strip || []).length && C.strip.every(x => x.cls === 'none' && x.eqShown === 'none' && x.bar !== 'none'), 'the strip\'s cards as they were (no class icon or equip tabs, the health bar): ' + JSON.stringify((C.strip || []).map(x => [x.cls, x.eqShown, x.bar]))); ok(C.squadsBtn && C.squadsBtn !== 'none', 'SQUADS: ' + C.squadsBtn); same(C.swapBar, 'flex', 'the bar at the foot'); same((C.evo5 || {}).shown, 'none', 'the EVOLVE button'); ok(C.evoChips > 0, 'the EVOLVE row: ' + C.evoChips);
     });
 
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');
