@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-20
 
+### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over `2026-11-17lv`) · THE STARTER PICK SHOWS EACH DECK'S CARDS
+- **The ask** (the owner, 2026-12-20, seeing the pick box: "it's not clear that the user is receiving a deck, make these options show the cards within them in a small expandable format.").
+- **The pick's panel** (`js/circuittutorial.js` `_ctPickMake`, `_ctPickSync`, `CT_PICK`): the Crystal's line stays in its box with no buttons; under it CHOOSE YOUR STARTER DECK, each deck a row tagged STARTER DECK · 25 CARDS with a strip of its contents; SHOW CARDS ▾ opens that row on its seven card faces (`js/cardface.js`, ×3 / ×1 / ×6 on each), one row at a time; TAKE SPARK / SHELL / SHIFT is the only button that picks. Scrolls inside; fits 1024×768, 820×1180, 1180×820. The words the agent's, provisional. The flow, the Crystal's lines, the saves and the deck given unchanged; the quest box's hint now SHOW CARDS TO LOOK INSIDE. TAKE ONE: IT IS YOUR DECK.
+- **Tests** (`tests/circuittutorial.js`): the panel's words and strips (each 25), shut by default, one row open at a time, opening never picks, TAKE SHELL picks SHELL; a real-browser check at 1024×768 (on screen shut and open, seven faces of 25, TAKE SHIFT picks SHIFT).
+- **Not changed:** `js/dialogue.js`'s three-part buttons (lv) stay, unused now.
+
 ### Build `2026-11-17lv` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17lu`) · SHUFFLE ON AN EMPTY DECK; THE ROBOTS' DECKS REBUILT; PASSING BY FOR EVERY SINGLE-TARGET ATTACK; SPARK, SHELL, SHIFT
 - **The ask** (the owner, 2026-12-20, by question boxes; `TACTIC-VETTING.md`, "More open questions answered"): SHUFFLE "Only when the deck is empty"; the robots' decks "Rebuild like starters"; INTELLIGENCE "Fixed per form"; passing by "Yes, all single-target"; the starters "SPARK / SHELL / SHIFT" with the pick box's script "Use as drafted"; their energy "6 neutral + 6 own". Canonical: `INSTINCT-BATTLES.md` §9.41.
 - **SHUFFLE** (`js/cardbattle.js` `_cbShuffleCheck`): in the hand only once the deck is empty (both kinds) and something is used, whatever else the hand holds; the robots the same (`js/circuitcards.js` `_ccDraw`).
