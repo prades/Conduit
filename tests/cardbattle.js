@@ -3265,6 +3265,28 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.k, '1.5,150,true', 'HEAVY BLOW ×1.5 on one of yours (all physical, so its armour has its say) and it is pushed; RAW POWER ×1.5'); same(r.burn, true, 'INFERNO LASH: BURNING'); same(r.rawBurn, false, 'with RAW POWER: no status');
         same(r.struck, true, 'its form was hit (BACKLASH)'); same(r.shield, '0:false', 'HOLD THE LINE stopped your blow, spent');
     });
+    check('A BLOCKED ATTACK (the owner, 2026-12-20: "if it\'s the enemy or whatever blocks your attack then you lose any modify instances and energy"; "What the attack cost", "No effect, no Instinct", partly blocked "Blocked"): a blow on a blocker has no MODIFY card\'s effect (no ×, no status), AMPED\'s next hits gone, and the attack\'s Instinct (its element and its MODIFY cards\' counts) taken back once, a level lost if it must be; a PIERCE beats the block and keeps all; the same for a robot\'s form on one of yours blocking', () => {
+        const r = J(`(function(){ const o = {}; const I0 = CARD_BATTLE.instinct; CARD_BATTLE.instinct = true; const { f, R, rob } = __rob('carrier_fire'); __nextTo(R, f);
+            const yH = (mods, blk, T) => { R._cbBlock = blk; for (const k of _CB_HARM) R[k] = 0; R.health = R.maxHealth = 1e6; const T0 = _cb.turn; const TT = T || { who: 'act', f, kind: 'basic', mods: mods ? mods.map(id => CARD_CHANCE[id]) : undefined, held: true, instK: 'basic', instId: null }; _cb.turn = TT; f._cbModsOn = TT.mods || null;
+                const h0 = R.health; applyDamage(R, 100, f, null, false, false, DMG_HIT_MAIN); const d = h0 - R.health; f._cbModsOn = null; _cb.turn = T0; R._cbBlock = false; return d; };
+            const open = yH(null, false), openAmp = yH(['amped'], false), blk = yH(null, true), blkAmp = yH(['amped'], true);
+            o.mine = [Math.round(openAmp / open * 100), Math.round(blkAmp / blk * 100), blk < open].join();
+            yH(['seep'], false); o.seepOpen = R.toxicWeakened > 0; yH(['seep'], true); o.seepBlk = R.toxicWeakened > 0; yH(['inferno_lash'], true); o.burnBlk = R.burning > 0;
+            const I = _cb.inst, el = f.element; I.level = INSTINCT.start; I.ticks = 0; I.el = {}; instinctAction(f, 'basic', null); instinctAction(f, 'basic', null); instinctAction(f, 'chance', 'amped'); const t0 = I.ticks;
+            const T = { who: 'act', f, kind: 'basic', mods: [CARD_CHANCE.amped], held: true, instK: 'basic', instId: null }; f._cbAmp = 2; f._cbAmpSet = T;
+            yH(null, true, T); o.inst = [t0, I.ticks, I.el[el], el === 'electric' ? 'same' : I.el.electric, f._cbAmp, T.blocked].join(':'); yH(null, true, T); o.once = I.ticks + ':' + I.el[el];
+            I.level = INSTINCT.start + 1; I.ticks = 0; I.el = {}; I.el[el] = 2; yH(null, true, { who: 'act', f, kind: 'basic', instK: 'basic', instId: null }); o.drop = I.level + ':' + I.ticks;
+            I.level = INSTINCT.start; I.ticks = 0; I.el = {}; instinctAction(f, 'basic', null); instinctAction(f, 'basic', null); const pp = yH(['pierce'], true, { who: 'act', f, kind: 'basic', mods: [CARD_CHANCE.pierce], held: true, instK: 'basic', instId: null }); o.pierce = (pp >= open * 0.99) + ':' + (I.ticks >= 1);
+            const rI = rob.inst; rI.level = INSTINCT.start; rI.ticks = 0; rI.el = {}; _ccInstEl(R, R.element); _ccInstEl(R, R.element); const r0 = rI.ticks;
+            f._cbBlock = false; const ro = __robHit(R, f, null), roRaw = __robHit(R, f, ['raw_power']); f._cbBlock = true; const rb = __robHit(R, f, null), rbRaw = __robHit(R, f, ['raw_power']);
+            o.rob = [Math.round(roRaw / ro * 100), Math.round(rbRaw / rb * 100)].join() + ':' + r0 + ':' + rI.ticks; for (const k of _CB_HARM) f[k] = 0; __robHit(R, f, ['seep']); o.robBurn = f.toxicWeakened > 0; f._cbBlock = false;
+            o.log = (_cb.log || []).some(L => /BLOCKED BY .*ITS CARDS DO NOTHING · NO INSTINCT/.test(L.text || L)); CARD_BATTLE.instinct = I0; return o; })()`);
+        same(r.mine, '125,100,true', 'yours: AMPED +25% on an open enemy, nothing on a blocker (whose block halves the hit)'); same(r.seepOpen, true, 'SEEP poisons an open enemy'); same(r.seepBlk, false, 'blocked: no poison'); same(r.burnBlk, true, 'INFERNO LASH makes the hit all fire, which no block stops (2026-12-11): not blocked, it burns');
+        same(r.inst, '1:0:1:' + (r.inst.split(':')[3] === 'same' ? 'same' : '0') + ':0:true', 'its element\'s tick taken back, its MODIFY card\'s count too, AMPED\'s next hits gone'); same(r.once, '0:1', 'once an attack');
+        same(r.drop, '1:2', 'a level lost if it must be'); same(r.pierce, 'true:true', 'PIERCE beats the block: its whole hit, its Instinct kept (its slow\'s ½ on top)');
+        same(r.rob, '150,100:1:0', 'a robot\'s form: RAW POWER ×1.5 on one of yours open, nothing on a blocker; its Instinct tick taken back'); same(r.robBurn, false, 'its SEEP on a blocker: no poison');
+        same(r.log, true, 'the log says so');
+    });
     check('ACTION CARDS: ON A ROLL (VANGUARD) on a form that cannot strike this round is its turn, said at its slot; each of yours it then knocks out adds 25% to its attacks; MARK (HUNTER) on its prey in reach while another of its forms can strike it: SHREDDED, its turn', () => {
         const r = J(`(function(){ const o = {}; { const { f, R, rob } = __rob('carrier_fire'); __put(R, __hexWhere(c => _cbHexDist(f, __at(c)) >= 4)); followers.forEach(u => { if (u !== f) __put(u, __hexWhere(c => _cbHexDist(R, __at(c)) >= 4)); });
             __robPlan(['on_a_roll'], [], [[R, ['fire']]]); o.act = rob.plays.get(R).act; o.word = circuitCardsSlot(R, f, false); o.roll = R._cbRoll;

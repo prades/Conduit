@@ -217,7 +217,8 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (target.untargetable) return;   // underground: nothing reaches it
     if (target._consume && typeof consumeGuard === "function") amount = consumeGuard(target, amount);   // (SUNDEW holding a catch: 75% less, js/elements.js)
     if (!isReflected && source && target.isFollower === true && typeof cardBattleCover === "function") { const _cv = cardBattleCover(target, source); if (_cv) return applyDamage(_cv, amount, source, element, isReflected, fixed, hit); }   // (COVER, a chance card: the follower beside it takes this hit)
-    const _cm = typeof cardBattleMod === "function" ? cardBattleMod(source, target, hit) : null;   // (a CHANCE CARD's twist on this blow: js/cardbattle.js CARD_CHANCE)
+    let _cm = typeof cardBattleMod === "function" ? cardBattleMod(source, target, hit) : null;   // (a CHANCE CARD's twist on this blow: js/cardbattle.js CARD_CHANCE)
+    if (!isReflected && source && target._cbBlock && _free < 1 && !(_cm && (_cm.pierce || _cm.breaks)) && typeof cardBattleBlockedAttack === "function") _cm = cardBattleBlockedAttack(source, target, _cm);   // (A BLOCKED ATTACK, 2026-12-20: a block that holds: its MODIFY cards do nothing on this blow, the attack's Instinct taken back: js/cardbattle.js)
     if (source && source.cards && !isReflected && typeof equipTacticOut === "function") amount = equipTacticOut(source, target, amount);   // (the TACTIC cards on a wearer's blow: FLANKER, FOLLOW-UP, SHATTER, BERSERK, GLASS CANNON, GAMBLER)
     if (source && source._braced && !isReflected && typeof equipTacticBraced === "function") amount *= equipTacticBraced(source, target);   // (BRACED: its next attack after a block)
     if (source && source._cbFocus > 1 && typeof cardBattleFocus === "function") amount *= cardBattleFocus(source, target);   // (FOCUS: its next attack, twice)

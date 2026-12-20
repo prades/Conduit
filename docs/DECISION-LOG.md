@@ -12,6 +12,13 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: a blocked attack loses its MODIFY cards and earns no Instinct (2026-12-20, build `2026-11-17md`)
+- **The owner:** "if it's the enemy or whatever blocks your attack then you lose any modify instances and energy"; "What the attack cost"; "No effect, no Instinct"; partly blocked "Blocked"; "Build it now".
+- **Decision:** a blow that meets a block that holds has no MODIFY card's effect; the attack earns its side no Instinct; the energy it paid stays spent; both sides.
+- **Superseded:** a blocked attack's MODIFY cards acting on the halved hit, and its element tick counted whatever happened (since `2026-11-17fn` and step 5).
+- **The agent's, provisional:** the walk before still counts; AMPED's next hits gone; VIRULENCE still poisons; a spread attack's Instinct taken back if any blow was blocked.
+- **Canonical:** `INSTINCT-BATTLES.md` §9.42. **Code:** `js/cardbattle.js`, `js/helpers.js`, `js/circuitcards.js`.
+
 ## DECISION: DEAD MAN'S SWITCH becomes the first trick card, a class of its own any class can use (2026-12-20, build `2026-11-17ma`)
 - **The owner:** "create the trick card with the same specs and treat it like its own class, even though each class can use it"; "Becomes trick only", "No attack, as before", "Takes a class card's place", "Skull and crossbones".
 - **Decision:** a cube's option of the class trick, every class's, one of the four brought; no attack for its follower that turn, its killer falls too till its next turn; 3 Instinct levels; the deck card removed and paid back.

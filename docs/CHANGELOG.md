@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-20
 
+### Build `2026-11-17md` · branch `claude/element-chart` (over `2026-11-17mb`) · A BLOCKED ATTACK
+- **The ask** (the owner, 2026-12-20): a blocked attack should lose its MODIFY cards and its energy; question boxes: "What the attack cost", "No effect, no Instinct", partly blocked "Blocked", "Build it now".
+- **The rule** (`js/cardbattle.js` `cardBattleBlockedAttack`, `js/helpers.js` `applyDamage`, `instinctUntick`'s drop, `instinctStatus`; `js/circuitcards.js` `circuitBlockedTake`): a blow on a block that holds has no MODIFY effect; the attack's Instinct (its element's count, its MODIFY cards' counts, its status's ½ on the blocker) taken back once, a level lost if it must be; the energy paid stays spent; the log and a floating BLOCKED · CARDS LOST say so; both sides. `INSTINCT-BATTLES.md` §9.42.
+- **Found:** INFERNO LASH makes a hit all fire, so no block holds against it.
+- **Checked:** `tests/cardbattle.js` A BLOCKED ATTACK (new); the cardbattle suite (341 checks) passes.
+
 ### Build `2026-11-17ma` · branch `claude/element-chart` (over `2026-11-17lz`) · DEAD MAN'S SWITCH, THE FIRST TRICK CARD
 - **The ask** (the owner, 2026-12-20): "create the trick card with the same specs and treat it like its own class, even though each class can use it"; question boxes: "Becomes trick only", "No attack, as before", "Takes a class card's place", "Skull and crossbones".
 - **The trick card** (`js/cubeoptions.js` `CUBE_OPTIONS.dead_mans_switch`, `CUBE_TRICK`): a cube's option of the class trick, every class's, one of the four brought; dropped on one of yours, its turn spent and armed as the old card (`_cbDmsArmed`); ready at Instinct 4, pays 3 levels, no power (the agent's); the cube's card for the round; in the default four first.
