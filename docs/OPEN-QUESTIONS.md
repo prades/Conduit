@@ -1591,4 +1591,5 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 - Which two class cards a class gives at first, and how the other two are got.
 - The set each class will have when it is rolled out (six each, four brought, is kept for testing only).
 - How a trick card got at a junction sits beside a class's cards (any class can use a trick card).
+- How trick cards are got: DEAD MAN'S SWITCH, the first (build `2026-11-17ma`), is every class's from the start for now; whether a player with no class yet has trick cards (today none); what an old save's paid-back DEAD MAN'S SWITCH copies should be worth (today: the cut cards' rule, Unrefined sale value).
 

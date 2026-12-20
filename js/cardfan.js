@@ -165,14 +165,15 @@ function _cfOwnModel(s, f) {
 const CF_CLASS_AIM = { ally: "DROP ON ONE OF YOURS", ally2: "ONE OF YOURS, THEN ANOTHER", foe: "DROP ON AN ENEMY", none: "DROP IT ON THE FIGHT" };
 function _cfClassFace(d) {
     const id = d.dataset.id, O = typeof CUBE_OPTIONS !== "undefined" ? CUBE_OPTIONS[id] : null; if (!O || typeof cardIconSvg !== "function") return false;
-    const col = typeof classColour === "function" ? classColour(O.cls) : "#ffb347", cn = typeof className === "function" ? className(O.cls) : String(O.cls).toUpperCase(), big = cardIconSvg("class:" + O.cls);
+    const col = typeof cubeClsColour === "function" ? cubeClsColour(O.cls) : "#ffb347", cn = typeof cubeClsName === "function" ? cubeClsName(O.cls) : String(O.cls).toUpperCase(), big = cardIconSvg("class:" + O.cls);
+    const trick = typeof CUBE_TRICK !== "undefined" && O.cls === CUBE_TRICK.cls, pay = trick && O.instinct > 0 && !O.cost ? O.instinct + " INSTINCT" : Math.max(0, Math.min(3, O.cost || 0)) + " POWER";   // (A TRICK CARD, any class's: TRICK CARD in its band, ANY CLASS for its class; its Instinct at its foot)
     const aim = CF_CLASS_AIM[O.aim === "ally" && O.pick === 2 ? "ally2" : O.aim] || CF_CLASS_AIM.none, cost = Math.max(0, Math.min(3, O.cost || 0)), dots = "<b class=\"on\"></b>".repeat(cost) + "<b></b>".repeat(3 - cost);
     const f = document.createElement("div"); f.className = "cl-face"; f.style.setProperty("--k", col);
-    f.innerHTML = '<i class="cl-tex"></i><i class="cl-big">' + big + '</i><i class="cl-band"><span>CLASS CARD</span><span class="cl-cls">' + big + _cfEsc(cn) + '</span></i>'
+    f.innerHTML = '<i class="cl-tex"></i><i class="cl-big">' + big + '</i><i class="cl-band"><span>' + (trick ? "TRICK CARD" : "CLASS CARD") + '</span><span class="cl-cls">' + big + (trick ? "ANY CLASS" : _cfEsc(cn)) + '</span></i>'
         + '<i class="cl-pw">' + dots + '</i><i class="cl-lv">LV ' + (O.level || 1) + '</i><i class="cl-med">' + cardIconSvg("option:" + id) + '</i>'
-        + '<b class="cl-nm' + (String(O.name).length > 14 ? " cl-xlong" : String(O.name).length > 11 ? " cl-long" : "") + '">' + _cfEsc(O.name) + '</b><i class="cl-aim">' + aim + '</i><span class="cl-fx">' + _cfEsc(O.fx || "") + '</span><i class="cl-ft">THE CUBE PLAYS IT \u00b7 ' + cost + " POWER" + '</i>';
-    d.appendChild(f); d.classList.add("cf-classed"); d.style.setProperty("--k", col);
-    const st = d.querySelector(".cb-st"), t = st ? String(st.textContent).trim() : ""; if (t && !/^POWER \d$/.test(t)) { const r = document.createElement("i"); r.className = "cf-st"; r.textContent = t; if (t.length > 16) r.classList.add("cf-long"); d.appendChild(r); }
+        + '<b class="cl-nm' + (String(O.name).length > 16 ? " cl-xlong cl-xxlong" : String(O.name).length > 14 ? " cl-xlong" : String(O.name).length > 11 ? " cl-long" : "") + '">' + _cfEsc(O.name) + '</b><i class="cl-aim">' + aim + '</i><span class="cl-fx">' + _cfEsc(O.fx || "") + '</span><i class="cl-ft">THE CUBE PLAYS IT \u00b7 ' + pay + '</i>';
+    d.appendChild(f); d.classList.add("cf-classed"); if (trick) d.classList.add("cf-trick"); d.style.setProperty("--k", col);
+    const st = d.querySelector(".cb-st"), t = st ? String(st.textContent).trim() : ""; if (t && !/^POWER \d$/.test(t) && !/^\d INSTINCT$/.test(t)) { const r = document.createElement("i"); r.className = "cf-st"; r.textContent = t; if (t.length > 16) r.classList.add("cf-long"); d.appendChild(r); }
     return true;
 }
 function _cfFace(d, f) {

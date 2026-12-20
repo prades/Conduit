@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-20
 
-### Build `2026-11-17ma` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17lz` and the branch's `lx`) · THE DECK HELPER: SEARCH ENERGY, REFRESH HAND, THE DECK'S COUNTS
+### Build `2026-11-17mb` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17ma` and the branch's `lx`; stamped `ma` on the branch first) · THE DECK HELPER: SEARCH ENERGY, REFRESH HAND, THE DECK'S COUNTS
 - **The ask** (the owner, 2026-12-20, by question boxes; `TACTIC-VETTING.md`, "The deck helper"): "a deck helper little robot that kind of hovers around the hand, and its options are search energy and refresh hand".
 - **The drone** (`js/cardfan.js` `_cfBot`; game.html `#cbBot`): DECK BOT, a small drawn drone bobbing over a panel above BATTLE LOG, RUN and END TURN: DECK n · USED n and two toggles, ON, OFF or dulled with why; hidden in battle 1's scripted rounds.
 - **SEARCH ENERGY:** your next draw holds the deck's next energy card; off after it. **REFRESH HAND:** only while your Instinct level is at least the hand's size (refused otherwise, the drone saying INSTINCT n · HAND n · DISCARD CARDS ONE BY ONE and the DISCARD chips pulsing); at your next turn the whole hand, dulled cards too, to the used pile and as many fresh, instead of the Instinct draw. Both free, only while you plan, undone by a second tap (`js/cardbattle.js` `cardBattleHelperToggle`, `_cbRoundDraw`, `_cbPileDrawSure`).
@@ -12,6 +12,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The agent's, provisional:** the name, look and place; SEARCH ENERGY for one draw; the readings listed in `OPEN-QUESTIONS.md`, "The deck helper". Canonical: `INSTINCT-BATTLES.md` §9.42.
 - **Tests:** `tests/cardbattle.js` (THE DECK HELPER, 5 checks), `tests/cardfan.js` (THE DRONE BY THE HAND, real browser), `tests/circuittutorial.js` (hidden in battle 1's lessons). Not seen on an iPad; not playtested.
 
+
+### Build `2026-11-17ma` · branch `claude/element-chart` (over `2026-11-17lz`) · DEAD MAN'S SWITCH, THE FIRST TRICK CARD
+- **The ask** (the owner, 2026-12-20): "create the trick card with the same specs and treat it like its own class, even though each class can use it"; question boxes: "Becomes trick only", "No attack, as before", "Takes a class card's place", "Skull and crossbones".
+- **The trick card** (`js/cubeoptions.js` `CUBE_OPTIONS.dead_mans_switch`, `CUBE_TRICK`): a cube's option of the class trick, every class's, one of the four brought; dropped on one of yours, its turn spent and armed as the old card (`_cbDmsArmed`); ready at Instinct 4, pays 3 levels, no power (the agent's); the cube's card for the round; in the default four first.
+- **Its face** (`js/cardfan.js` `_cfClassFace`, `game.html` `.cf-trick`, `.cl-xxlong`): TRICK CARD · ANY CLASS, the skull (`js/cardicons.js` `"class:trick"`, game-icons.net), purple-pink, 3 INSTINCT at its foot; the class tab lists it as ☠ TRICK (`js/cardsui.js`).
+- **The deck card removed** (`js/cardbattle.js` `CARD_CHANCE`); owned copies paid back at Unrefined (`js/decks.js` `TACTIC_CUT`); the refund line's names without underscores. Tactic cards a run can own: 81 (82); Pack 1's 75, Series 2's 77.
+- **Checked:** `tests/cardbattle.js` THE TRICK CARD (new), the frame, the class screen and the counts updated; `tests/cardface.js` 81; the touched suites (cardbattle, cardfan, cards, packs, series2, classcards, cardface, circuit) pass; in a real browser the card in a battle's fan and played on a follower.
 ### Build `2026-11-17lz` · branch `claude/friendly-thompson-w581x0` (over `2026-11-17ly`) · THE GLASS LOOK: THE BATTLE SCREEN, THE HUD OFF A BATTLE, THE ROSTER
 - **The ask** (the owner, 2026-12-20): "I want to polish the ui during and off battles. Let's do an interview about it"; then "a more glass/glossy high tech look", the slanted borders kept, clear glossy glass with coloured edges and a little glow; drafts first (`design/ui-glass/`); the drafts approved, "Yes! Looks great"; of the roster, round 2: the column lined up, and the equip cards "over the picture", "small or rectangle" (`UI-STYLE.md` "The glass look").
 - **Only the 3D game wears it** (`js/config.js` `GLASS`, `glassOn()`): the 2D frame keeps the look before it; `?glass=off` shows the look before it; `?glassblur=off` drops the blur. Lettering Saira (`fonts/glass/`, OFL).

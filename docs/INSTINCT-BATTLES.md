@@ -1015,7 +1015,7 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 | STACKED DECK (an equip card) | the next tactic card named | the deck's top card named, energy or not |
 | FINISHER (an equip card) | a tactic card drawn at a kill | the deck's next card that is not energy, up to six |
 | SECOND WIND (an equip card) | a PERFECT BLOCK to the hand | unchanged (it comes even to a hand of six) |
-| DEAD MAN'S SWITCH | 3 Instinct levels | 3 levels over level 1; paid, the draw falls with the level |
+| DEAD MAN'S SWITCH (a trick card since 2026-12-20, build `2026-11-17ma`: `PLAYER-CLASSES.md`) | 3 Instinct levels | 3 levels over level 1; paid, the draw falls with the level |
 
 - **On screen:** the fan's line reads `IN THE DECK · 19 CARDS · DRAW 1 A ROUND` (it was `ENERGY n · TACTICS n`); the Instinct choice's two buttons say what each means now (the words the agent's). The deck gauge and the deck builder read the deck as before (its energy against its other cards: still true of the deck).
 - **The Circuit's tutorial** (`js/circuittutorial.js` `circuitTutorialLessonDraw`; the agent's, provisional): battle 1's rounds are dealt by its lessons so each has the card it names: no card on the MOVE and BASIC ATTACK rounds, one energy card on the energy round ("See that card in your hand?"), the opening hand of six with the first free round. Battle 2 is dealt as any battle, but the Ice Carrier's egg's card is made sure on the round its lesson shows the egg evolving (`js/circuitcards.js` `_ccEvolveCard`: the next ice card of its deck, else one off another of its forms, else a used one): with one card a round the robot might hold none, and the lesson came a round late about one run in five until this was scripted. No vetted line became untrue.
