@@ -12,7 +12,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
-## DECISION: whole Instinct ticks; a big hit a third; no Instinct words in a zoom (2026-12-20, branch `claude/zen-cerf-3m8mq5` over `2026-11-17me`)
+## DECISION: whole Instinct ticks; a big hit a third; no Instinct words in a zoom (2026-12-20, build `2026-11-17mh`)
 - **The owner** (the open-questions interview, by question boxes): "I don't like have ticks on instinct. I just we just need to full ticks"; a status "1 tick each"; a Spine-legged block "+1 (a block worth 2)"; a level "Keep 3 ticks a level"; a big hit "A third"; the words in a zoom "Hide Instinct words"; the pace "It's fine"; the pair "Both, if near (keep)".
 - **Decision:** nothing earns half a tick: a harmful status 1 tick, a Spine-legged block 2 (a robot's Spine-legged form's too), 3 ticks a level; the camera's big hit at a third of the target's most health; no `+1 INSTINCT` words while the camera is in close.
 - **Canonical:** `INSTINCT-BATTLES.md` §9.44; `CARD-BATTLES.md` §2.99; `FACILITY-CIRCUIT.md` §4 RI. **Code:** `js/cardbattle.js` (`INSTINCT`, `INSTINCT_BLOCK`, `_cbInstBlockN`, `CARD_BATTLE.bigCam`, `cardBattleBigHides`), `js/circuitcards.js` (`circuitInstTick`).
