@@ -87,7 +87,7 @@ function _fnDial(cx, cy, N, S) {
 // THE DECK GAUGE (the owner, 2026-12-12: "Make the crystal gauge at the top right [...] show deck details in the same sort of radial format"; asked: "Energy by element, Energy vs tactics, Card count,
 // Win chance", the Crystal's charge "Replace it" (nothing in the new game drains it: js/crystalpower.js crystalSafe), a tap "Open current equipped deck"). On the hexagon floor, the deck in use (js/decks.js):
 //   THE OUTER RING   its energy cards by element, a segment of each element's colour for its share (neutral in grey)
-//   THE INNER RING   energy (teal) against tactic cards (gold), by count
+//   THE INNER RING   energy chips (teal) against cards (gold), by count (ENERGY CHIPS AND CARDS on screen since 2026-12-20)
 //   THE MIDDLE       how many cards it holds; under the dial its name and its win chance
 //   THE WIN CHANCE   (the agent's, PROVISIONAL: the formula is open, docs/CARD-MARKET.md §2d) the mean market rating of its tactic cards (js/cardmarket.js marketRating; an energy card is not rated)
 //                    against an even field (CARD_MARKET.start), as chess reads two ratings: 1 / (1 + 10^((start - mean) / 400)). Levels are not counted yet. No tactic card: no chance shown ("—").
@@ -112,7 +112,7 @@ function _fnDeckDial(cx, cy, W) {
     ctx.lineWidth = 5; ctx.strokeStyle = "rgba(14,22,46,0.85)"; ctx.beginPath(); ctx.arc(cx, cy, R2, 0, TAU); ctx.stroke();
     if (D.count) { const ef = D.energy / D.count; if (ef > 0) { ctx.strokeStyle = "#5fe0c8"; ctx.beginPath(); ctx.arc(cx, cy, R2, top, top + ef * TAU); ctx.stroke(); } if (ef < 1) { ctx.strokeStyle = "#ffd34d"; ctx.beginPath(); ctx.arc(cx, cy, R2, top + ef * TAU, top + TAU); ctx.stroke(); } }
     ctx.lineWidth = 1.5; ctx.strokeStyle = "#5fe0c8"; ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.arc(cx, cy, R1 + 6.5, 0, TAU); ctx.stroke(); ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(cx, cy, R2 - 5, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
-    _netText(String(D.count), cx, cy - 3, 17, "#fff", "center"); _netText("CARDS", cx, cy + 12, 8, "#9fb4d8", "center", true);
+    _netText(String(D.count), cx, cy - 3, 17, "#fff", "center"); _netText("IN DECK", cx, cy + 12, 8, "#9fb4d8", "center", true);
     // THE LABELS (the owner, 2026-12-12: "Identify the different parts", "Labels on the gauge"): each element's segment named with its count beside it, outside the ring; the inner ring's two
     // colours read under the name in their own colours; an empty outer ring says NO ENERGY
     if (D.energy) { let a = top; for (const e of D.els) { const sw = TAU * e.n / D.energy, m = a + sw / 2, lx = cx + Math.cos(m) * (R1 + 12), ly = cy + Math.sin(m) * (R1 + 12), right = Math.cos(m) >= 0;
@@ -120,7 +120,7 @@ function _fnDeckDial(cx, cy, W) {
     else _netText("NO ENERGY", cx, cy - R1 - 12, 9, "#8a93a8", "center", true);
     const by = cy + R1 + 20;
     _netTextFit(D.name, cx, by, 12, "#cfe0ff", "center", W - 4, true);
-    const eT = D.energy + " ENERGY", tT = D.tactic + " TACTIC", sep = " \u00b7 "; ctx.save(); ctx.font = uiMono(10); const we = ctx.measureText(eT).width, ws = ctx.measureText(sep).width, wt = ctx.measureText(tT).width; ctx.restore();
+    const eT = D.energy + " ENERGY CHIPS", tT = D.tactic + (D.tactic === 1 ? " CARD" : " CARDS"), sep = " \u00b7 ";   /* (ENERGY CHIPS AND CARDS, 2026-12-20: they read ENERGY and TACTIC) */ ctx.save(); ctx.font = uiMono(10); const we = ctx.measureText(eT).width, ws = ctx.measureText(sep).width, wt = ctx.measureText(tT).width; ctx.restore();
     const lx0 = cx - (we + ws + wt) / 2; _netText(eT, lx0, by + 14, 10, "#5fe0c8", "left", true); _netText(sep, lx0 + we, by + 14, 10, "#8a93a8", "left", true); _netText(tT, lx0 + we + ws, by + 14, 10, "#ffd34d", "left", true);
     _netText(D.win === null ? "WIN CHANCE \u2014" : "WIN CHANCE " + Math.round(D.win * 100) + "%", cx, by + 28, 10, D.win === null ? "#8a93a8" : D.win >= 0.5 ? "#9dffb6" : "#ff9a4a", "center", true);
 }
@@ -149,8 +149,8 @@ function _fnGlassDeck() {
     if (D.energy) { let a = top; const gap = D.els.length > 1 ? 0.05 : 0; for (const e of D.els) { const sw = TAU * e.n / D.energy; ring += _fnGlassArc(G.r1, a + gap / 2, a + sw - gap / 2, col(e), 8); a += sw; } }
     if (D.count) { const ef = D.energy / D.count; if (ef > 0) ring += _fnGlassArc(G.r2, top, top + ef * TAU, "#5fe0c8", 5); if (ef < 1) ring += _fnGlassArc(G.r2, top + ef * TAU, top + TAU, "#ffd34d", 5); }
     const win = D.win === null ? "WIN CHANCE \u2014" : "WIN CHANCE " + Math.round(D.win * 100) + "%", winC = D.win === null ? "#c0c8d8" : D.win >= 0.5 ? "#9dffb6" : "#ff9a4a";
-    _fnGlassEl.innerHTML = '<span class="gd-txt"><b class="gd-nm">' + esc(D.name) + '</b><i class="gd-ln"><span style="color:#7ff0dc">' + D.energy + ' ENERGY</span> \u00b7 <span style="color:#ffd34d">' + D.tactic + ' TACTIC</span> \u00b7 <span style="color:' + winC + '">' + win + '</span></i></span>'
-        + '<span class="gd-lens"><svg viewBox="0 0 100 100" aria-hidden="true">' + ring + '</svg><b>' + D.count + '</b><i>CARDS</i></span>'
+    _fnGlassEl.innerHTML = '<span class="gd-txt"><b class="gd-nm">' + esc(D.name) + '</b><i class="gd-ln"><span style="color:#7ff0dc">' + D.energy + ' ENERGY CHIPS</span> \u00b7 <span style="color:#ffd34d">' + D.tactic + (D.tactic === 1 ? ' CARD' : ' CARDS') + '</span> \u00b7 <span style="color:' + winC + '">' + win + '</span></i></span>'
+        + '<span class="gd-lens"><svg viewBox="0 0 100 100" aria-hidden="true">' + ring + '</svg><b>' + D.count + '</b><i>IN DECK</i></span>'
         + '<span class="gd-els">' + (D.energy ? D.els.map(e => '<b style="color:' + col(e) + '">' + (e.el === ENERGY_NONE ? "NEUTRAL" : String(e.el).toUpperCase()) + " " + e.n + '</b>').join("") : '<b style="color:#8a93a8">NO ENERGY</b>') + '</span>';
     return true;
 }

@@ -81,7 +81,7 @@ function cardsClose() {
 // THE RARITY CHIP (docs/CARD-SYSTEM.md: "a cartridge-inspired rarity indicator" of illuminated bars): a notched plate set into the card's edge, six segments, one lit for each step of the rarity (the lowest at the foot).
 // On a card it stands on the right edge; in a slot or a list it is the same plate laid flat and small (.mini). Its title and label say the tier ("RARITY · PRECISION · 3 OF 6").
 function _cdChip(c, mini) {
-    const en = !!c && c.kind === "energy", n = en ? 0 : equipRarityBars(c), chip = _cdEl("span", "cd-chip" + (mini ? " mini" : "") + (en ? " en" : "")), say = en ? "ENERGY CARD · NO RARITY" : "RARITY · " + equipRarityLabel(c) + " · " + n + " OF " + EQUIP_RARITIES.length;   // (an ENERGY CARD has no rarity: its chip is kept for the card's shape, unseen: js/energy.js)
+    const en = !!c && c.kind === "energy", n = en ? 0 : equipRarityBars(c), chip = _cdEl("span", "cd-chip" + (mini ? " mini" : "") + (en ? " en" : "")), say = en ? "ENERGY CHIP · NO RARITY" : "RARITY · " + equipRarityLabel(c) + " · " + n + " OF " + EQUIP_RARITIES.length;   // (an ENERGY CARD has no rarity: its chip is kept for the card's shape, unseen: js/energy.js)
     chip.title = say; chip.setAttribute("role", "img"); chip.setAttribute("aria-label", say); chip.style.setProperty("--c", _cdKindCol(c));
     // AN ENERGY CARD'S TAB (build 2026-11-13n; the owner: "Make the energy cards have a tab inside the card that says "energy" slanted border... goes off the card slightly"): on a card, in the rarity chip's
     // place, the chip is a slanted tab with ENERGY on it, in the card's element colour, standing a little off the card's right edge (game.html). In a slot or a list (.mini) it is unseen, as before.
@@ -196,10 +196,10 @@ function _cdStateOf(c) { return equipOwns(c.id) ? (equipInHand(c.id) ? "hand" : 
 function _cdOwnedCards() { return Object.values(equipCards()).filter(c => equipOwns(c.id) || equipIsFound(c.id)); }
 
 // ── a booster pack (Pack 1; Series 2 when it is on sale: js/cards.js EQUIP_PACKS): its button (two taps, as an unlock is) and what the last pack of it dealt ──
-function _cdPackKinds(pack) { return pack.kinds.map(k => k === "subclass" ? "SPECIES" : k === "class" ? "CLASS" : k.toUpperCase()).join(" AND ") + " CARDS" + (pack.tactics ? " OR TACTIC CARDS FOR YOUR DECKS" : ""); }   // (step 5: the tactic cards are rolled among them)
+function _cdPackKinds(pack) { return pack.kinds.map(k => k === "subclass" ? "SPECIES" : k === "class" ? "CLASS" : k.toUpperCase()).join(" AND ") + " CARDS" + (pack.tactics ? " OR CARDS FOR YOUR DECKS" : ""); }   // (step 5: the tactic cards are rolled among them)
 function _cdPackGuarantee(pack) { return "ONE " + equipRarityLabel({ rarity: pack.guaranteed.rarity }) + (pack.guaranteed.orHigher ? " OR BETTER" : ""); }   // (Pack 2's guarantee is "Precision or higher": js/cards.js)
 function _cdPackCards(pack) { return pack.size + (pack.energy || 0); }   // (its cards: its own and its ENERGY CARDS, js/energy.js)
-function _cdPackSub(pack) { return "◆" + pack.price + " · " + (pack.energy ? pack.energy + " ENERGY CARDS AND " : "") + pack.size + " " + _cdPackKinds(pack) + ", ALWAYS " + _cdPackGuarantee(pack) + (_cdForGood() ? " · YOURS FOR GOOD · A BOX: " : " · THEY ARE FOUND FOR THIS RUN · ◆" + EQUIP.unlockCost + " KEEPS ONE FOR GOOD · A BOX: ") + EQUIP_MARKET.box.packs + " PACKS FOR ◆" + shopBoxPrice(pack); }
+function _cdPackSub(pack) { return "◆" + pack.price + " · " + (pack.energy ? pack.energy + " ENERGY CHIPS AND " : "") + pack.size + " " + _cdPackKinds(pack) + ", ALWAYS " + _cdPackGuarantee(pack) + (_cdForGood() ? " · YOURS FOR GOOD · A BOX: " : " · THEY ARE FOUND FOR THIS RUN · ◆" + EQUIP.unlockCost + " KEEPS ONE FOR GOOD · A BOX: ") + EQUIP_MARKET.box.packs + " PACKS FOR ◆" + shopBoxPrice(pack); }
 function _cdArmed(key) { return !!_cdArm && _cdArm.id === key && _cdNow() < _cdArm.until; }
 function _cdTwoTaps(key, fn) { return () => { if (_cdArmed(key)) { _cdArm = null; fn(); } else _cdArm = { id: key, until: _cdNow() + CARDS_ARM_MS }; }; }   // (the first tap arms, the second does it: every price on the sheet)
 function _cdRv(L, box) { return { pack: L.pack, ids: L.ids.slice(), fresh: L.fresh.slice(), energy: (L.energy || []).slice(), dupes: (L.dupes || []).slice(), box: box || null }; }   // (a pack's deal, to reveal)
@@ -226,9 +226,9 @@ function _cdPackBox(pack) {
         // the last pack menu. And all of those options, you can't equip them. So make it to where you can equip those energy cards and you can equip those item cards from that screen"): the reveal's own
         // button (_cdEquipNowBtn: the EQUIP NOW pop-out, or why not), so a card can still go on after the reveal is closed
         equipPackLast.ids.map(typeof equipPackCard === "function" ? equipPackCard : equipCard).filter(Boolean).forEach(c => { const s = _cdCard(c, "found");
-            if (c.kind === "tactic") { s.appendChild(_cdEl("div", "cd-worn", "TACTIC CARD · YOU OWN " + tacticOwned(c.tacticId) + " · FOR YOUR DECKS")); row.appendChild(s); return; }   // (step 5: a tactic card dealt, built into a deck on the DECKS tab)
+            if (c.kind === "tactic") { s.appendChild(_cdEl("div", "cd-worn", "CARD · YOU OWN " + tacticOwned(c.tacticId) + " · FOR YOUR DECKS")); row.appendChild(s); return; }   // (step 5: a tactic card dealt, built into a deck on the DECKS tab)
             s.appendChild(_cdEl("div", "cd-worn", equipPackLast.fresh.indexOf(c.id) >= 0 ? _cdNewTag() : _cdDupTag(c))); s.appendChild(_cdEquipNowBtn(c)); row.appendChild(s); });
-        for (const el of equipPackLast.energy || []) { const c = typeof energyCardOf === "function" ? energyCardOf(el) : null; if (!c) continue; const s = _cdCard(c, "found"); s.appendChild(_cdEl("div", "cd-worn", "ENERGY CARD · YOU HOLD " + energyCount(el))); s.appendChild(_cdEquipNowBtn(c)); row.appendChild(s); }   // (its ENERGY CARDS: js/energy.js)
+        for (const el of equipPackLast.energy || []) { const c = typeof energyCardOf === "function" ? energyCardOf(el) : null; if (!c) continue; const s = _cdCard(c, "found"); s.appendChild(_cdEl("div", "cd-worn", "ENERGY CHIP · YOU HOLD " + energyCount(el))); s.appendChild(_cdEquipNowBtn(c)); row.appendChild(s); }   // (its ENERGY CARDS: js/energy.js)
         box.appendChild(row);
     }
     return box;
@@ -288,7 +288,7 @@ function _cdFindApply() {
 }
 function _cdFitDeck() { return typeof decksInGame === "function" && decksInGame() && typeof deckAt === "function" ? deckAt(deckInUseIndex()) : null; }   // (the shop's: the deck in use; none outside the new game)
 // ── THE CARD SHOP'S PANELS (docs/CARD-SHOP.md, stage 2): PACKS, SINGLES and SELL; the rules are js/cards.js shop* ──
-const _CD_SHOP_TABS = [["packs", "PACKS"], ["browse", "BROWSE"], ["singles", "SINGLES"], ["sell", "SELL"]], _CD_SHOP_KINDS = [["equip", "EQUIP"], ["tactic", "TACTIC"], ["energy", "ENERGY"]];
+const _CD_SHOP_TABS = [["packs", "PACKS"], ["browse", "BROWSE"], ["singles", "SINGLES"], ["sell", "SELL"]], _CD_SHOP_KINDS = [["equip", "EQUIP"], ["tactic", "CARDS"], ["energy", "ENERGY CHIPS"]];   /* (ENERGY CHIPS AND CARDS, the owner, 2026-12-20: "DECK / ENERGY CHIPS / CARDS"; they read TACTIC and ENERGY) */
 function _cdShopSub(k) {   // what each panel holds, in a line (the shop's tabs)
     if (k === "packs") return equipPacksOnSale().map(p => p.name).join(" · ") + " · BOXES";
     if (k === "browse") return "LOOK AT EVERY CARD · " + shopSinglesKeys().length;   // (EASY TO SEE, the owner 2026-12-06: "a browse feature separate to where you can just look at them")
@@ -362,7 +362,7 @@ function _cdBigBox() {
     let x0 = null; cw.addEventListener("pointerdown", e => { x0 = e.clientX; }); cw.addEventListener("pointerup", e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (n > 1 && Math.abs(dx) > 40) step(dx < 0 ? 1 : -1); });   // (a swipe: left for the next)
     mid.appendChild(cw);
     const info = _cdEl("div", "cd-biginfo");
-    info.appendChild(_cdEl("div", "cd-bigkind", (kd === "equip" ? "EQUIP CARD" : kd === "tactic" ? "TACTIC CARD" : "ENERGY CARD") + (c.rarity ? " · " + equipRarityLabel(c) : "")));
+    info.appendChild(_cdEl("div", "cd-bigkind", (kd === "equip" ? "EQUIP CARD" : kd === "tactic" ? "CARD" : "ENERGY CHIP") + (c.rarity ? " · " + equipRarityLabel(c) : "")));
     info.appendChild(_cdEl("div", "cd-bigname", c.name || ""));
     if (c.text) info.appendChild(_cdEl("div", "cd-bigtext", c.text));
     info.appendChild(_cdEl("div", "cd-bighold", _cdShopHold(key, true)));
@@ -590,9 +590,9 @@ function _cdRevealBox(rv) {
         slot.appendChild(_cdCard(c, ""));
         // (an ENERGY CARD: nothing under it but EQUIP NOW since build 2026-11-13o, the owner: "the energy should just have an equip now and no need for the text below the icon. The toxic energy is enough. And
         // equip now goes below the card"; it was ENERGY CARD · YOU HOLD n. What it does is on EQUIP NOW's pop-out)
-        if (c.kind === "tactic") { slot.appendChild(_cdEl("div", "cd-worn cr-tag new", "TACTIC CARD · YOU OWN " + tacticOwned(c.tacticId))); slot.appendChild(_cdEl("div", "cd-worn cr-tag", "FOR YOUR DECKS · THE DECKS TAB")); row.appendChild(slot); return; }   // (a TACTIC CARD, step 5: owned for the run, built into a deck on the DECKS tab; nothing to wear)
+        if (c.kind === "tactic") { slot.appendChild(_cdEl("div", "cd-worn cr-tag new", "CARD · YOU OWN " + tacticOwned(c.tacticId))); slot.appendChild(_cdEl("div", "cd-worn cr-tag", "FOR YOUR DECKS · THE DECKS TAB")); row.appendChild(slot); return; }   // (a TACTIC CARD, step 5: owned for the run, built into a deck on the DECKS tab; nothing to wear)
         if (c.kind !== "energy") slot.appendChild(_cdEl("div", "cd-worn cr-tag" + (fresh ? " new" : ""), fresh ? _cdNewTag() : _cdDupTag(c)));
-        if (_cdEnergyNoSlots(c)) { slot.appendChild(_cdEl("div", "cd-worn cr-tag new", "ENERGY CARD · YOU HOLD " + energyCount(c.el))); slot.appendChild(_cdEl("div", "cd-worn cr-tag", "IN YOUR HAND IN A BATTLE · OR GIVEN UP TO EVOLVE A FOLLOWER")); row.appendChild(slot); return; }   // (EVOLVING BY SACRIFICE: to your stock, no slot to put it in)
+        if (_cdEnergyNoSlots(c)) { slot.appendChild(_cdEl("div", "cd-worn cr-tag new", "ENERGY CHIP · YOU HOLD " + energyCount(c.el))); slot.appendChild(_cdEl("div", "cd-worn cr-tag", "IN YOUR HAND IN A BATTLE · OR GIVEN UP TO EVOLVE A FOLLOWER")); row.appendChild(slot); return; }   // (EVOLVING BY SACRIFICE: to your stock, no slot to put it in)
         {   // EQUIP NOW (build 2026-11-07rr), under each card: it opens over the reveal, which stays as it is (no redraw: the reveal never starts over). Under an ENERGY CARD too since build 2026-11-10d (the owner: "You also
             // need to be able to equip energy cards from the packs after you pull them"): the pop-out lists the followers with their energy slots (_ceEnergySlots)
             const why = _cdEquipNowWhy(c), eq = _cdEl("button", "cd-btn cr-eq"); eq.type = "button"; eq.style.setProperty("--c", "#19e6c1"); eq.appendChild(_cdEl("span", "cd-bl", "EQUIP NOW"));
@@ -704,10 +704,10 @@ function _cdDecksBody(body, sec) {
     deckEnsure(); const list = deckList(), use = deckInUseIndex(), ed = deckAt(_cdDeckEdit);
     if (!ed) {
         _cdDeckEdit = -1;
-        sec("YOUR DECKS", "A BATTLE DEALS YOUR HAND FROM THE DECK IN USE · " + DECKS.least + " TO " + DECKS.size + " CARDS · ENERGY FROM YOUR STOCK, TACTIC CARDS FROM THOSE YOU OWN");
+        sec("YOUR DECKS", "A BATTLE DRAWS YOUR CARDS FROM THE DECK IN USE, ITS ENERGY CHIPS SETTING YOUR ENERGY'S ELEMENTS · " + DECKS.least + " TO " + DECKS.size + " IN ALL · ENERGY CHIPS FROM YOUR STOCK, CARDS FROM THOSE YOU OWN");   /* (ENERGY CHIPS AND CARDS, 2026-12-20) */
         list.forEach((d, i) => {
             const row = _cdEl("div", "cd-dk" + (i === use ? " on" : "")), short = deckShort(d), n = deckCount(d);
-            const w = _cdEl("div", "cd-dkw"); w.appendChild(_cdEl("b", null, d.name)); w.appendChild(_cdEl("small", null, n + (n === 1 ? " CARD" : " CARDS") + " · " + deckCount(d, "energy") + " ENERGY · " + deckCount(d, "tactic") + " TACTIC" + (n < DECKS.least ? " · FEWER THAN " + DECKS.least : "") + (short.length ? " · " + short.length + " NOT OWNED NOW" : ""))); row.appendChild(w);
+            const w = _cdEl("div", "cd-dkw"); w.appendChild(_cdEl("b", null, d.name)); w.appendChild(_cdEl("small", null, n + " IN ALL · " + deckCount(d, "energy") + " ENERGY CHIPS · " + deckCount(d, "tactic") + (deckCount(d, "tactic") === 1 ? " CARD" : " CARDS") + (n < DECKS.least ? " · FEWER THAN " + DECKS.least : "") + (short.length ? " · " + short.length + " NOT OWNED NOW" : ""))); row.appendChild(w);
             row.appendChild(_cdBtn(i === use ? "IN USE" : "USE THIS", null, "#ffe733", () => deckUse(i), i === use));
             row.appendChild(_cdBtn("EDIT", null, "#19e6c1", () => { _cdDeckEdit = i; }));
             row.appendChild(_cdBtn("DELETE", null, "#ff5a5a", () => deckDelete(i), list.length <= 1));
@@ -718,7 +718,7 @@ function _cdDecksBody(body, sec) {
     }
     const i = _cdDeckEdit, n = deckCount(ed), bar = _cdEl("div", "cd-dkbar");
     bar.appendChild(_cdBtn("\u25c2 YOUR DECKS", null, "#19e6c1", () => { _cdDeckEdit = -1; }));
-    const t = _cdEl("div", "cd-dkw"); t.appendChild(_cdEl("b", null, ed.name)); t.appendChild(_cdEl("small", null, n + " / " + DECKS.size + " CARDS · " + deckCount(ed, "energy") + " ENERGY · " + deckCount(ed, "tactic") + " TACTIC" + (i === deckInUseIndex() ? " · IN USE" : "") + (n < DECKS.least ? " · AT LEAST " + DECKS.least + " TO PLAY WELL" : ""))); bar.appendChild(t);
+    const t = _cdEl("div", "cd-dkw"); t.appendChild(_cdEl("b", null, ed.name)); t.appendChild(_cdEl("small", null, n + " / " + DECKS.size + " IN ALL · " + deckCount(ed, "energy") + " ENERGY CHIPS · " + deckCount(ed, "tactic") + (deckCount(ed, "tactic") === 1 ? " CARD" : " CARDS") + (i === deckInUseIndex() ? " · IN USE" : "") + (n < DECKS.least ? " · AT LEAST " + DECKS.least + " TO PLAY WELL" : ""))); bar.appendChild(t);
     body.appendChild(bar);
     body.appendChild(_cdFindBar({ q: _cdDeckFind, set: q => { _cdDeckFind = q; }, fits: _cdDeckFits, toggle: () => { _cdDeckFits = !_cdDeckFits; }, label: "FITS THIS DECK", off: "" }));   // (FIND AND FIT)
     if (_cdDeckFits) body.appendChild(_cdFitLine(ed, "THIS DECK"));
@@ -730,11 +730,11 @@ function _cdDecksBody(body, sec) {
         row.appendChild(_cdBtn("\u2212", null, "#ff5a5a", () => deckRemove(i, key), !inD)); row.appendChild(_cdBtn("+", why && own ? why : null, "#3dffb0", () => deckAdd(i, key), !!why));
         body.appendChild(row);
     };
-    sec("ENERGY CARDS", "FROM YOUR STOCK · PLACED ON A FOLLOWER FOR FREE IN A BATTLE; ITS OWN ELEMENT'S STAY");
+    sec("ENERGY CHIPS", "FROM YOUR STOCK · NEVER DRAWN: THEY SET WHICH ELEMENTS THE ENERGY YOUR INSTINCT GIVES COMES IN, IN THEIR SHARES");   /* (ENERGY FROM INSTINCT, 2026-12-20; they were ENERGY CARDS, placed on a follower) */
     const els = (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).map(e => e.id).filter(el => typeof energyCardOk === "function" && energyCardOk(el) && (energyCount(el) > 0 || deckHas(ed, deckKeyEnergy(el))));   // (NEUTRAL too, §9.31)
-    if (!els.length) body.appendChild(_cdEl("div", "cd-note", "NO ENERGY CARDS IN YOUR STOCK · PACKS AND THE WORLD BRING THEM"));
-    for (const el of els) line(deckKeyEnergy(el), energyLabel(el) + " ENERGY", el === "none" ? "NO ELEMENT'S · PAYS ANY COST BUT AN ELEMENT'S OWN CARD · KEPT ON A NEUTRAL FOLLOWER" : "ELEMENT · " + energyLabel(el), energyColor(el));
-    sec("TACTIC CARDS", "PLAYED FROM THE HAND ON A FOLLOWER · A CLASS CARD FREE FOR ITS CLASS, ONE MORE ENERGY FOR ANY OTHER · PAID FROM ITS ENERGY, NEVER ITS ACTION · MORE COME IN THE PACKS");
+    if (!els.length) body.appendChild(_cdEl("div", "cd-note", "NO ENERGY CHIPS IN YOUR STOCK · PACKS AND THE WORLD BRING THEM"));
+    for (const el of els) line(deckKeyEnergy(el), energyLabel(el) + " ENERGY CHIP", el === "none" ? "NO ELEMENT'S · ITS ENERGY PAYS ANY COST BUT AN ELEMENT'S OWN CARD · KEPT ON A NEUTRAL FOLLOWER" : "ELEMENT · " + energyLabel(el), energyColor(el));
+    sec("CARDS", "DRAWN AS YOUR TURN BEGINS, AS MANY AS YOUR INSTINCT LEVEL · PLAYED FROM THE HAND ON A FOLLOWER · A CLASS CARD FREE FOR ITS CLASS, ONE MORE ENERGY FOR ANY OTHER · PAID FROM YOUR BANK AND ITS ENERGY, NEVER ITS ACTION · MORE COME IN THE PACKS");
     for (const id of tacticIds()) { const d = tacticDef(id); if (!d || (!tacticOwned(id) && !deckHas(ed, deckKeyTactic(id)))) continue; const el = tacticElement(id);
         line(deckKeyTactic(id), d.name, (typeof marketLine === "function" ? marketLine(deckKeyTactic(id)) + " · " : "") + (tacticClassCard(id) ? "" : (d.team ? "PLAYED BY YOU" : d.role ? "FOR " + tacticRoleLabel(id) + "S" : "ANY FOLLOWER") + " · ") + tacticCostWords(id) + " · " + String(d.fx || "").replace(/\s+/g, " ").trim(), el ? energyColor(el) : "#9fb0d0"); }
 }
@@ -974,7 +974,7 @@ function _cdRevealEnergyRefresh() {
     if (typeof document === "undefined" || !document.querySelectorAll) return;
     for (const sl of document.querySelectorAll('.cr-overlay .cr-slot[data-id^="energy:"]')) {
         const c = _ceCard(sl.getAttribute("data-id")); if (!c) continue;
-        const tag = sl.querySelector(".cr-tag"), eq = sl.querySelector(".cr-eq"), why = _cdEquipNowWhy(c); if (tag) tag.textContent = "ENERGY CARD · YOU HOLD " + energyCount(c.el);
+        const tag = sl.querySelector(".cr-tag"), eq = sl.querySelector(".cr-eq"), why = _cdEquipNowWhy(c); if (tag) tag.textContent = "ENERGY CHIP · YOU HOLD " + energyCount(c.el);
         if (!eq) continue; eq.disabled = !!why; const bs = eq.querySelector(".cd-bs");
         if (why) { if (bs) bs.textContent = why; else eq.appendChild(_cdEl("span", "cd-bs", why)); } else if (bs) bs.remove();
     }
@@ -985,7 +985,7 @@ function _ceRender(root, first) {
     root.textContent = "";
     const en = c.kind === "energy", box = _cdEl("div", "cp-box ce-box"); box.style.setProperty("--c", "#19e6c1");
     const head = _cdEl("div", "cp-head"), pic = _cdMini(c, "span"), hl = _cdEl("div", "cp-hl"); pic.classList.add("ce-card"); if (en) pic.classList.remove("locked"); head.appendChild(pic);   // (an energy card is counted, not kept: never "locked")
-    hl.appendChild(_cdEl("div", "cp-title", "EQUIP NOW · " + c.name)); hl.appendChild(_cdEl("div", "cp-sub", en ? "ENERGY CARD · YOU HOLD " + energyCount(c.el) + " · " + c.text : equipKindLabel(c) + " · " + equipShortText(c)));
+    hl.appendChild(_cdEl("div", "cp-title", "EQUIP NOW · " + c.name)); hl.appendChild(_cdEl("div", "cp-sub", en ? "ENERGY CHIP · YOU HOLD " + energyCount(c.el) + " · " + c.text : equipKindLabel(c) + " · " + equipShortText(c)));
     const who = _ceWho(c), n = who.length;
     hl.appendChild(_cdEl("div", "cp-sub", c.kind === "player" ? "A PLAYER CARD · IT GOES IN ONE OF YOUR TWO SLOTS" : en ? n + (n === 1 ? " FOLLOWER" : " FOLLOWERS") + " · THEIR ENERGY SLOTS · YOUR SQUAD FIRST" : n ? (c.attack ? "A SPECIAL ATTACK · " : "") + n + (n === 1 ? " FOLLOWER IT FITS" : " FOLLOWERS IT FITS") + " · YOUR SQUAD FIRST" : ""));
     head.appendChild(hl);
