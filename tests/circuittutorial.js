@@ -171,7 +171,9 @@ function toPick(G, rnd) {
         q.forms[0].health = Math.round(q.forms[0].maxHealth / 2); const u0 = R.en.used.length; R.en.hand = ['ice']; _cb.round = 2; circuitCardsPlan();
         o.r2 = q.forms.map(a => a.evolved || null).join(); o.hp = q.forms[0].health / q.forms[0].maxHealth; o.paid = R.en.used.length - u0; o.log = _cb.log.some(L => /ICE CARRIER · ICE ENERGY CARD · .* EVOLVES INTO FROST MAW/.test(L.text));
         o.said = dialogueLines().some(l => l.who === 'crystal' && l.text === CIRCUIT_TUTORIAL.lines.evolving); o.te = circuitTutorialRobotEvolve();
-        R.en.hand = ['ice', 'ice']; _cb.round = 3; circuitCardsPlan(); o.r3 = q.forms.map(a => a.evolved || null).join(); return o; })()`);
+        R.en.hand = ['ice', 'ice']; _cb.round = 3; circuitCardsPlan(); o.r3 = q.forms.map(a => a.evolved || null).join();
+        /* (THE CARD ITS EGG EVOLVES BY, SURE: ONE DECK, 2026-12-19) */ const sure = []; R.en.hand = []; R.en.on.clear(); R.en.pool = ['ice', 'ice']; R.tc.pool = ['mark']; R.pile = ['e', 't', 'e']; sure.push([_ccEvolveCard(R, 'ice'), R.en.hand.join(), R.en.pool.length, R.pile.join('')].join(':'));
+        R.en.hand = []; R.en.pool = []; R.tc.pool = []; R.pile = []; R.en.on.set(q.forms[1], ['ice']); sure.push([_ccEvolveCard(R, 'ice'), R.en.hand.join(), R.en.on.size].join(':')); R.en.hand = []; R.en.used = ['fire', 'ice']; sure.push([_ccEvolveCard(R, 'ice'), R.en.hand.join(), R.en.used.join()].join(':')); R.en.hand = []; sure.push([_ccEvolveCard(R, 'ice'), R.en.hand.length].join(':')); o.sure = sure.join(' / '); return o; })()`);
     check('what it sends out in this beat: two eggs (FROST MAW\'s and RIMESTAR\'s: an ice Brawler and an ice Mage) at your first follower\'s level, one to evolve from round 2 (the agent\'s, provisional); challenged (it leads you out of the lab, NOT IN HERE), a card battle of its two eggs against your two followers', () => {
         same(b2.U, 'maw,rimestar|true|8|{"round":2}', 'the line-up'); same(b2.on, true, 'the battle'); same(b2.foes.join(' / '), ',8,ice,brawler,maw / ,8,ice,sniper,rimestar', 'its eggs');
         same(b2.squad, 2, 'your followers in it'); same(b2.ev, '{"round":2,"done":null}', 'its cards: an egg to evolve');
@@ -180,6 +182,7 @@ function toPick(G, rnd) {
         same(JSON.stringify([b2.phase, b2.round, b2.r1, b2.early]), '["on",1,",",","]', 'the battle under way, round 1, the eggs as they came, the plan of round 1');
         same(b2.r2, 'maw,', 'round 2: the first egg evolved'); same(b2.paid, 1, 'one card paid (to its used pile)'); ok(Math.abs(b2.hp - 0.5) < 0.05, 'its share of health: ' + b2.hp);
         same(JSON.stringify([b2.log, b2.said, b2.te && b2.te.form, b2.te && b2.te.round]), '[true,true,"maw",2]', 'the log, the Crystal\'s line, the record'); same(b2.r3, 'maw,', 'round 3: no second');
+        same(b2.sure, 'true:ice:1:et / true:ice:0 / true:ice:fire / false:0', 'THE CARD IS SURE on the round named (ONE DECK, 2026-12-19: one card a round may not be energy): with none in its hand or on its egg, the next ice card of its deck comes to its hand (the pile kept true), else one off another of its forms, else one of its used cards; none anywhere, it waits');
     });
     const w2 = G.J(`(function(){ const q = circuitRobots().find(r => r.id === 'carrier_ice'); __win(q); __at(_ctStand(q.x + 1.5, q.y)); __tick(3);   /* (THE BATTLE STAGE, 2026-12-12: after it you are back where you stood, in the lab's bay, not landed by the robot it led out: you walk up to it, as a player does) */ const B = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:gift:carrier_ice'); return { beat: circuitTutorialBeat(), ch: B && B.choices.map(c => c.label + '|' + c.sub).join(), who: B && B.name, obj: __ob(), save: JSON.parse(localStorage.getItem('${SAVE}')).ctut.beat }; })()`);
     const storeEgg2 = { [SAVE]: G.store.getItem(SAVE) };
@@ -210,11 +213,25 @@ function toPick(G, rnd) {
     const ev = G.J(`(function(){ const f = circuitTutorialPicked(), sums = () => energyHeldElements().map(e => e + energyCount(e)).join(), s0 = sums(), choose = circuitTutorialChoose(), el = circuitTutorialGift(f).find(e => e !== 'fire' && e !== 'ice') || circuitTutorialGift(f)[0], want = evolutionForElement(f, el).id;
         const done = circuitTutorialGiftEvolve(f, el), s1 = sums(); __tick(1); return { choose, done, want, form: f.evolved, el: f.element === el, s0, s1, again: circuitTutorialGiftEvolve(f, el), beat: circuitTutorialBeat(), on: circuitTutorialOn(), lines: __ctLines(), hint: circuitTutorialHint(), obj: (objectiveCurrent() || {}).key || '',
             save: JSON.parse(localStorage.getItem('${SAVE}')).ctut, feed: dialogueLines().some(l => /^ctut:feed/.test(l.key || '')) }; })()`);
+    // THE STARTER DECK'S PICK (2026-12-19; the owner: "Pick 1 of 3 starters", "After the tutorial's eggs"; js/decks.js STARTERS): the beat after the evolve, the last before you are let loose
+    const storeDeck = { [SAVE]: G.store.getItem(SAVE) };
+    const dk = G.J(`(function(){ const B = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:deck'), o = { ask: CIRCUIT_TUTORIAL.deck.ask, said: CIRCUIT_TUTORIAL.deck.done, box: B ? B.choices.map(c => c.label + '|' + c.sub).join(' / ') : null, hold: B && B.hold, obj: __ob(), pend: starterPending(), own0: tacticIds().filter(id => tacticOwned(id) > 0).length, deck0: deckActive() ? deckCount(deckActive(), 'tactic') + ':' + deckCount(deckActive(), 'energy') : 'none', shop0: typeof starterBuyWhyNot };
+        o.bad = circuitTutorialDeck('nothing'); const ice0 = energyCount('ice'); dialogueClear(); o.pick = B ? B.choices[1].fn() : null; __tick(1); const d = deckActive();
+        o.got = [starterPicked(), d.name, deckCount(d), deckCount(d, 'energy'), deckHas(d, 'energy:none'), deckHas(d, 'energy:ice'), energyCount('ice') - ice0, STARTERS.guard.cards.map(c => (tacticOwned(c) >= 3) + '/' + deckHas(d, 'tactic:' + c)).join(), tacticOwned('res_frosted_ground'), tacticOwned('heavy_blow'), deckList().length].join(':');
+        o.after = [circuitTutorialBeat(), circuitTutorialOn(), circuitTutorialHint(), dialogueLines().some(l => l.key === 'ctut:deck'), (objectiveCurrent() || {}).key || '', circuitTutorialDeck('rush')].join(); o.lines = __ctLines(); o.save = JSON.parse(localStorage.getItem('${SAVE}')); o.buy = [starterHas('guard'), starterHas('rush')].join(); return o; })()`);
+    check('THE STARTER DECK\'S PICK (2026-12-19): after the evolve the Crystal asks, a box with the three (RUSH, GUARD, CONTROL), each its line and its four cards, waiting; till then your deck is the ten NEUTRAL energy cards (a Carrier\'s prize cards are yours, in no deck); the one tapped is given (its 12 tactic cards, its RESONANCE card, 3 energy of its element), its deck of 25 built and in use; then the end, the save says so and which; the other two not sold (the owner, 2026-12-19: free at RP 1100 and 1200 once RP is built)', () => {
+        same(dk.box, 'RUSH \u00b7 HIT FIRST, HIT TWICE|\u25c6 HEAVY BLOW \u00b7 GUARD BREAK \u00b7 QUICK STEP \u00b7 TAG TEAM / GUARD \u00b7 BLOCK, THEN PUNISH|\u25c6 PERFECT BLOCK \u00b7 COUNTER \u00b7 BRACE \u00b7 BACKLASH / CONTROL \u00b7 MOVE THEM WHERE YOU WANT|\u25c6 UNDERTOW \u00b7 SWAP \u00b7 VOID PULL \u00b7 QUAKE', 'the box: each deck\'s name and line, its four cards under it, one deck a row (the words the agent\'s, provisional)'); same(dk.hold, true, 'it waits');
+        same(dk.obj, 'ct:deck / PICK YOUR STARTER DECK: RUSH, GUARD OR CONTROL. / TAP ONE: IT IS YOUR DECK.', 'the quest box');
+        same(JSON.stringify([dk.pend, dk.deck0, dk.shop0, dk.bad]), '[true,"0:10","undefined",false]', 'before: the pick owed, the deck ten energy cards and no tactic card (the Carriers\' prize cards, ' + dk.own0 + ' kinds, are owned and in no deck), none sold, a deck that is not one refused');
+        same(dk.pick, true, 'GUARD tapped'); same(dk.got, 'guard:GUARD:25:12:9:3:3:true/3,true/3,true/3,true/3:1:0:1', 'GUARD is yours: its deck of 25 in use (12 energy: 9 NEUTRAL, 3 ICE given with it), each of its four cards ×3 owned (a prize card more of one) and ×3 in it, FROSTED GROUND, none of RUSH\'s, one deck');
+        same(dk.after, 'done,false,,false,,false', 'the end: no beat running, no hint, no box, no quest, a second pick refused'); ok(dk.lines.some(l => l === 'crystal:' + dk.said), 'the Crystal\'s line: ' + dk.lines.join(' | '));
+        same(JSON.stringify([dk.save.ctut.beat, dk.save.decks.starter, dk.save.decks.starters]), '["done","guard",["guard"]]', 'the save: the end, the starter picked'); same(dk.buy, 'true,false', 'GUARD is yours; RUSH is not, and no shop sells it (it will come free with RP, not built)');
+    });
     const storeDone = { [SAVE]: G.store.getItem(SAVE) };
-    check('one chosen: it evolves into that element\'s form for its class, the Crystal\'s card given and spent, the others never given (your stock as it was); "Better. Now you look like a contestant." (approved); the part built ends: no beat running, no hint, the save says done', () => {
+    check('one chosen: it evolves into that element\'s form for its class, the Crystal\'s card given and spent, the others never given (your stock as it was); "Better. Now you look like a contestant." (approved); then the starter deck\'s pick (2026-12-19), the last beat before the end', () => {
         same(JSON.stringify([ev.choose, ev.done, ev.form === ev.want, ev.el, ev.s1 === ev.s0, ev.again]), '[true,true,true,true,true,false]', 'the choice showing, evolved, its form, its element, the stock, a second');
-        same(ev.lines.join(' | '), 'crystal:' + L.better, 'the line'); same(L.better, 'Better. Now you look like a contestant.', 'the approved line');
-        same(JSON.stringify([ev.beat, ev.on, ev.hint, ev.feed]), '["done",false,"",false]', 'the beat, running, the hint, the box'); ok(!/^ct:/.test(ev.obj), 'the quest box: ' + ev.obj); same(ev.save && ev.save.beat, 'done', 'the save');
+        same(ev.lines.join(' | '), 'crystal:' + L.better + ' | crystal:' + dk.ask, 'the line, then the starter deck\'s pick asked (2026-12-19)'); same(L.better, 'Better. Now you look like a contestant.', 'the approved line');
+        same(JSON.stringify([ev.beat, ev.on, ev.hint, ev.feed]), '["deck",true,"",false]', 'the beat (the starter deck\'s pick, the last before the end: 2026-12-19), running, the hint, the box'); same(ev.obj, 'ct:deck', 'the quest box'); same(ev.save && ev.save.beat, 'deck', 'the save');
     });
 
     group('THE GAME WITHOUT EVOLVING BY SACRIFICE (not the players\' game)');
@@ -224,7 +241,7 @@ function toPick(G, rnd) {
         const r = N.J(`(function(){ const f = circuitTutorialPicked(), a = { pk: __pk, sac: energySacrificeOn(), lv: f.level, ev: f.evolved || null, beat: circuitTutorialBeat() }; dialogueClear(); __at(circuitTutorialSpots().stage); _ctGo('choose'); __tick(1);
             a.choose = circuitTutorialChoose(); const F = _dlgCur && _dlgCur.key === 'ctut:feed:forms' ? _dlgCur : null; a.n = F ? F.choices.length : 0; a.want = circuitTutorialGift(f).length; a.tap = F ? F.choices[0].fn() : null; __tick(1); a.form = !!f.evolved; a.after = circuitTutorialBeat(); return a; })()`);
         ok(r.pk && r.pk.d <= 1.8 && r.pk.stand, 'the landing: ' + JSON.stringify(r.pk));
-        same(JSON.stringify([r.sac, r.lv, r.ev, r.beat]), '[false,8,null,"carrier"]', 'sacrifice, level, form, beat'); same(JSON.stringify([r.choose, r.n === r.want && r.n > 1, r.tap, r.form, r.after]), '[true,true,true,true,"done"]', 'the box\'s buttons, a tap, evolved, the end');
+        same(JSON.stringify([r.sac, r.lv, r.ev, r.beat]), '[false,8,null,"carrier"]', 'sacrifice, level, form, beat'); same(JSON.stringify([r.choose, r.n === r.want && r.n > 1, r.tap, r.form, r.after]), '[true,true,true,true,"deck"]', 'the box\'s buttons, a tap, evolved, on to the starter deck\'s pick (2026-12-19; it was the end)');
     });
 
     group('HOLD UNTIL THE BEAT (the owner, 2026-12-12: "Hold until the beat"): NO EVOLVING BEFORE THE CRYSTAL\'S EVOLVE BEAT, BY ANY CARD OR WAY');
@@ -247,7 +264,7 @@ function toPick(G, rnd) {
     check('RELEASED AT THE BEAT: at the Crystal\'s evolve beat a card of your own evolves it as before (the Crystal\'s box goes, "Better..."); and in a game past the tutorial nothing is held', () => {
         const r = P.J(`(function(){ const f = circuitTutorialPicked(); dialogueClear(); _ctGo('choose'); const why = energyEvolveWhyNot(f, 'fire'), hold = circuitTutorialEvolveHold(f), ev = energyEvolve(f, 'fire'); __tick(1);
             return { why, hold, ev, beat: circuitTutorialBeat(), lines: __ctLines(), after: circuitTutorialEvolveHold(followers[0]) }; })()`);
-        same(JSON.stringify([r.why, r.hold, r.ev, r.beat, r.after]), '[null,null,true,"done",null]', 'at the beat: no reason, evolved, the end, nothing held after');
+        same(JSON.stringify([r.why, r.hold, r.ev, r.beat, r.after]), '[null,null,true,"deck",null]', 'at the beat: no reason, evolved, on to the starter deck\'s pick (2026-12-19; it was the end), nothing held after');
         ok(r.lines.some(l => /Better\. Now you look like a contestant\./.test(l)), 'the lines: ' + r.lines.join(' | '));
     });
 
@@ -268,17 +285,17 @@ function toPick(G, rnd) {
     const LX = (await boot('')).J('CIRCUIT_TUTORIAL.lessons');
     const LB = await boot('?hexfloor&engine=3d&battles=cards&instinct');
     toPick(LB, [0.3, 0.5, 0.1, 0.9]);
-    LB.run(`globalThis.__you = function () { for (let i = 0; i < 6000 && cardBattleActive() && !(_cb.turn && (_cb.turn.who === 'pick' || (_cb.turn.who === 'you' && !_cb.playing))); i++) _simStep(false); };
+    LB.run(`globalThis.__you = function () { for (let i = 0; i < 6000 && cardBattleActive() && !(_cb.turn && (_cb.turn.who === 'you' && !_cb.playing)); i++) _simStep(false); };
         globalThis.__ls = function () { const L = circuitTutorialLesson(); return { round: _cb.round, turn: _cb.turn && _cb.turn.who, step: L && L.step, done: L ? L.done.join() : '', hint: L ? L.hint : '', shown: (function () { try { _cbEls.at = -1e9; cardBattleScreen(); return _cbEls.turn ? String(_cbEls.turn._t || '') : 'none'; } catch (e) { return 'err ' + e.message; } })(), lines: dialogueLines().filter(l => /^ctut:(lesson|freeze)/.test(l.group || '')).map(l => l.text) }; };
         Object.defineProperty(globalThis, '__beeps', { get: () => (circuitTutorialLesson() || { beeps: [] }).beeps, configurable: true });`);
     group('THE LESSONS · BATTLE 1, THE FIRE CARRIER: MOVING, ATTACKING, ENERGY (one a round, the Crystal naming the card)');
-    const l1 = LB.J(`(function(){ __challenge('carrier_fire'); __you(); for (let i = 0; i < 40; i++) { frame++; facilityTutorialTick(); } const f = circuitTutorialPicked(), o = { r1: __ls(), beeps: __beeps.slice() };
+    const l1 = LB.J(`(function(){ __challenge('carrier_fire'); __you(); for (let i = 0; i < 40; i++) { frame++; facilityTutorialTick(); } const f = circuitTutorialPicked(), hn = () => cardBattleEnergyHand().length + ':' + cardBattleDeckState().hand.filter(x => x !== 'shuffle').length + ':' + cardBattleDeckState().left, o = { r1: __ls(), beeps: __beeps.slice() }; o.h1 = hn() + ':' + deckActive().name + ':' + starterPending();   /* (THE LESSON'S HAND, 2026-12-19: energy cards : others : left in the deck) */
         o.att = [_cbOrder(f, 'basic', null, _cb.foes[0]), _cb.say && _cb.say.text]; const sq = cardBattleWalkSquares(f), e = _cb.foes[0]; sq.sort((a, b) => Math.hypot(a[0] - e.x, a[1] - e.y) - Math.hypot(b[0] - e.x, b[1] - e.y));
-        o.walk = _cbOrder(f, 'walk', null, { x: sq[0][0], y: sq[0][1], tile: true }); o.after = __ls(); o.calm = _cb.rob.played.length; dialogueClear(); cardBattleEndTurn(); __you(); o.r2 = __ls(); o.calm2 = _cb.rob.played.length;
-        o.att2 = _cbOrder(f, 'basic', null, _cb.foes[0]); dialogueClear(); cardBattleEndTurn(); __you(); o.r3 = __ls();
+        o.walk = _cbOrder(f, 'walk', null, { x: sq[0][0], y: sq[0][1], tile: true }); o.after = __ls(); o.calm = _cb.rob.played.length; dialogueClear(); cardBattleEndTurn(); __you(); o.r2 = __ls(); o.h2 = hn(); o.calm2 = _cb.rob.played.length;
+        o.att2 = _cbOrder(f, 'basic', null, _cb.foes[0]); dialogueClear(); cardBattleEndTurn(); __you(); o.r3 = __ls(); o.h3 = hn();
         o.bas3 = [_cbOrder(f, 'basic', null, _cb.foes[0]), _cb.say && _cb.say.text]; const h = cardBattleEnergyHand(); o.att3 = cardBattleAttach(h[0], f); o.then = __ls(); o.sec = (cardBattleCards(f).find(c => c.kind === 'move') || {}).name;
         o.egg = (function () { const g = _cb.foes[0], hp = g.health; applyDamage(g, 9999, f); const left = g.health; g.health = hp; return left; })(); o.calm3 = _cb.rob.played.length;
-        o.mv = _cbOrder(f, 'move', (cardBattleCards(f).find(c => c.kind === 'move') || {}).id, _cb.foes[0]); dialogueClear(); cardBattleEndTurn(); __you(); o.r4 = __ls();
+        o.mv = _cbOrder(f, 'move', (cardBattleCards(f).find(c => c.kind === 'move') || {}).id, _cb.foes[0]); dialogueClear(); cardBattleEndTurn(); __you(); o.r4 = __ls(); o.h4 = hn() + ':' + _cb.tc.opened;
         o.egg4 = (function () { const g = _cb.foes[0], hp = g.health; applyDamage(g, 9999, f); const left = g.health; g.health = hp; g.dead = false; return left; })();
         o.robotScript = JSON.stringify(circuitTutorialRobotScript(_cb.rob)); return o; })()`);
     check('round 1 · MOVE: the Crystal\'s line and the hint (on the page in the battle); the Carrier\'s readout as it begins; an attack refused (the step\'s card only), MOVE taken; the step done', () => {
@@ -290,6 +307,7 @@ function toPick(G, rnd) {
         same(JSON.stringify([l1.r3.step, l1.r3.lines.join(), l1.r3.hint]), JSON.stringify(['energy', LX.lines.energy, LX.hints.energy]), 'round 3'); same(JSON.stringify(l1.bas3), JSON.stringify([false, LX.refuse + LX.hints.energy]), 'an attack before the energy');
         same(JSON.stringify([l1.att3, l1.then.done, l1.then.hint, l1.then.lines[0]]), JSON.stringify([true, 'move,attack,energy', 'NOW DRAG ' + l1.sec + ' ONTO THE EGG', 'Now drag ' + l1.sec + ' onto the egg.']), 'attached: the second attack named'); same(l1.mv, true, 'its second attack ordered');
         same(JSON.stringify([l1.r4.step, l1.r4.lines.join(), l1.r4.hint]), JSON.stringify(['free', LX.lines.free, '']), 'round 4');
+        same(JSON.stringify([l1.h1, l1.h2, l1.h3, l1.h4]), '["0:0:10:DECK 1:true","0:0:10","1:0:9","6:0:3:true"]', 'THE LESSON\'S HANDS (ONE DECK, 2026-12-19; the agent\'s, provisional): the deck before the starter\'s pick is the ten NEUTRAL energy cards; no card on the MOVE round nor the BASIC ATTACK round, one energy card on the energy round ("See that card in your hand?"), the opening hand of six with the first free round');
     });
     check('the robot\'s script: no tactic card in rounds 1 to 3 (its egg\'s plain hit), its egg kept at 1 health till round 4 (the lesson always comes), then neither', () => {
         same(JSON.stringify([l1.calm, l1.calm2, l1.calm3, l1.egg, l1.robotScript]), '[0,0,0,1,"{\\"calm\\":false}"]', 'its cards played, the egg kept, the script at round 4'); ok(l1.egg4 <= 0, 'round 4: the egg falls: ' + l1.egg4);
@@ -309,7 +327,7 @@ function toPick(G, rnd) {
         const all = () => { for (const f of sq()) _cbOrder(f, 'basic', null, _cb.foes.find(_cbFoeOk)) || _cbOrder(f, 'block'); dialogueClear(); o.ends.push(cardBattleEndTurn()); __you(); o.said = o.said.concat(__ls().lines); };
         all(); o.r2 = __ls(); o.ev = q.forms.map(a => a.evolved || 'egg').join(); o.evLine = dialogueLines().some(l => l.text === CIRCUIT_TUTORIAL.lines.evolving); o.evBeep = __beeps.indexOf(CIRCUIT_TUTORIAL.lessons.beeps.evolve) >= 0;
         const f1 = sq()[0]; f1.health = 2; applyDamage(f1, 9999, _cb.foes.find(_cbFoeOk)); o.spared = f1.health;
-        for (let k = 0; k < 6 && circuitTutorialLesson().step !== 'finish'; k++) { if (_cb.turn.who === 'pick') { o.picks++; instinctPick('energy'); __you(); o.said = o.said.concat(__ls().lines); continue; } all(); }
+        for (let k = 0; k < 6 && circuitTutorialLesson().step !== 'finish'; k++) { all(); }
         o.fin = __ls(); const L = circuitTutorialLesson(); o.evolved = L.evolved; o.released = L.released; o.n1 = cnt(); o.beeps = __beeps.slice(); o.boxes = [_dlgCur].concat(_dlgQueue).filter(l => l && (l.choices || []).length && /^ctut/.test(l.key || '')).length; return o; })()`);
     check('round 1 · PLANNING: the Crystal\'s line, the hint; round 2 · its egg evolves (its line, approved; its readout); the robot plays its deck by its style (no script in battle 2: no card kept for a big hit)', () => {
         same(JSON.stringify([l2.r1.step, l2.r1.lines.join(), l2.r1.hint, l2.script]), JSON.stringify(['plan', LX.lines.plan, LX.hints.plan, 'null']), 'round 1');
@@ -342,6 +360,15 @@ function toPick(G, rnd) {
         const c = LD.choose.J(`(function(){ __at(circuitTutorialSpots().stage); __tick(1); const F = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:feed'); return F ? F.pages.join(' ') + '|' + F.choices[0].label : null; })()`);
         same(g, 'BRAWLER,MAGE,TECHNICIAN', 'the egg'); same(c, 'Feed it this.|CHOOSE ITS EVOLUTION', 'the evolve');
         same([LD.carrier.J('circuitTutorialHint()'), LD.next.J('circuitTutorialHint()'), LD.done.J('circuitTutorialHint()')].join(' / '), 'CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM / CHALLENGE THE ICE CARRIER IN THE EXPERIMENT LAB / ', 'the hints');
+    });
+    // A GAME THAT HAS THE OLD STARTER ALREADY (the owner, 2026-12-19: "Nothing changes for them"): saved at the evolve by a build before the three starters (its decks' record names no starter), it is offered no pick
+    const oldChoose = JSON.parse(storeChoose[SAVE]); oldChoose.decks = { v: 1, tactics: Object.assign({}, G.J('TACTIC_START')), decks: [], use: 0 };
+    const LK = await boot('?hexfloor&engine=3d&battles=cards&instinct', storeDeck), LC = await boot('?hexfloor&engine=3d&battles=cards&instinct', { [SAVE]: JSON.stringify(oldChoose) });
+    check('a game saved at the starter deck\'s pick comes back at it, its box up again, the pick still owed; a game saved before the three starters (it has the old one) is offered none: evolved, it ends, its twelve cards as they were', () => {
+        const k = LK.J(`(function(){ __tick(2); const B = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:deck'); return [circuitTutorialBeat(), starterPending(), B ? B.choices.length : 0, followers.length].join(); })()`);
+        const c = LC.J(`(function(){ const f = circuitTutorialPicked(), b0 = circuitTutorialBeat(), p0 = starterPicked(); __at(circuitTutorialSpots().stage); __tick(1); circuitTutorialChoose(); const el = circuitTutorialGift(f)[0]; circuitTutorialGiftEvolve(f, el); __tick(2);
+            return [b0, p0, !!f.evolved, circuitTutorialBeat(), dialogueLines().some(l => l.key === 'ctut:deck'), Object.keys(TACTIC_START).every(id => tacticOwned(id) === 1), tacticIds().filter(id => tacticOwned(id) > 0).length, typeof starterBuyWhyNot === 'undefined'].join(); })()`);
+        same(k, 'deck,true,3,3', 'saved at the pick: back at it, owed, the three in its box'); same(c, 'choose,old,true,done,false,true,12,true', 'the old starter: no pick, the end, its twelve cards kept; none of the three sold (they will come with RP)');
     });
     const oldEvolve = JSON.parse(storeCarrier[SAVE]); oldEvolve.ctut = { beat: 'evolve', el: 'fire', uid: oldEvolve.ctut.uid };
     const oldWon = JSON.parse(storeCarrier[SAVE]); oldWon.ctut = { beat: 'won', el: null, uid: oldWon.ctut.uid };

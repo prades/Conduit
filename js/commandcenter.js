@@ -602,10 +602,12 @@ function _ccFocusStats(f) {
     // its XP and how far it is from evolving (js/levels.js xpProgress): ASKED, "I need to see the progress. Add a progress experience bar or something so I know what's going on." The bar is how far through its level it is; EVOLVES is how far along the way from the recruit level to the evolution.
     const p = typeof xpProgress === "function" ? xpProgress(f) : null;
     if (p) { rows.push(["XP", p.frac, p.max ? "MAX" : Math.round(p.into) + " / " + Math.round(p.ask)]); if (p.evo) rows.push(["EVOLVES", p.evo.frac, p.evo.toGo + " TO GO"]); }
+    if (typeof accuracyOf === "function" && accuracyOf(f) !== null) rows.push(["ACCURACY", accuracyOf(f), accuracyPct(f) + "%"]);   // (its chance to land any attack, in a card battle: js/evolution.js ACCURACY)
+    if (typeof intelligenceOf === "function" && intelligenceOf(f) !== null) rows.push(["INTELLIGENCE", intelligenceOf(f), intelligencePct(f) + "%"]);   // (its chance to hit a target that moved, in a card battle: js/evolution.js INTELLIGENCE; the bar is the chance itself)
     return rows;
 }
 // the base stats the card in view shows after DEFENSE and ATTACK (js/unitinfo.js lists them all, BASE STATS); HP and SPEED are its HEALTH and SPEED above
-const CC_MORE_STATS = [["specialAttack", "SP. ATTACK"], ["accuracy", "ACCURACY"], ["will", "WILL"]];
+const CC_MORE_STATS = [["specialAttack", "SP. ATTACK"], ["accuracy", "AIM (REAL-TIME)"], ["will", "WILL"]];   // (the old accuracy stat, read only by the real-time game: AIM (REAL-TIME), not the card battles' ACCURACY, 2026-12-19)
 // the creature in view: its picture, name, state and numbers, with ◂ ▸ to walk the roster; built once, updated in place
 function _ccFocusBuild(box) {
     if (box._cf) return box._cf;

@@ -43,7 +43,17 @@
 - **The rest built as drafted** ("Build it"): the box six for five, duplicates kept as cards, the rotating shelf gone, the counter's PACKS, SINGLES and SELL. **Old credits:** paid out as shards one for one (the values unchanged).
 - **Where:** the card shop is on the hexagon floor only; there buying and selling are the shop's alone. **Without `?hexfloor` the Cards sheet keeps its SHOP tab** (the agent's reading: else the game has no way to buy a pack), in shards.
 
+## 2b. The starter decks, to buy whole (the owner, 2026-12-19: "Buy them whole"; **Superseded and removed** the same day: "Free with RP advancement", "Not at all yet"; kept as history)
+
+**Now (the owner, 2026-12-19; branch `claude/start-game-project-HSh7Z` over `2026-11-17lr`, not stamped):** no shop sells a starter deck; the STARTER DECKS section and the ◆300 sale are removed. The two not picked will come **free with RP**, the first at **RP 1100**, the second at **RP 1200** (**designed, not built**: RP is not built, `INSTINCT-BATTLES.md` §9.39). A save that bought one keeps it.
+
+As it was built:
+- On PACKS, under the booster packs: **STARTER DECKS**, one button each for RUSH, GUARD and CONTROL in the packs' style (two taps): its line, its four cards, its RESONANCE card and its energy. The one you picked (and any you bought) reads YOU HAVE IT.
+- **A whole starter costs ◆300** (**the agent's, provisional**: three packs' price, for 13 picked cards and 3 energy cards). Bought, its 12 tactic cards, its RESONANCE card and 3 energy of its element are yours and its deck of 25 is built with your NEUTRAL energy (no shop sells NEUTRAL); the deck you use stays the one in use.
+- Not sold before the tutorial's pick (AFTER YOU PICK YOUR FIRST). A game with the old starter may buy all three.
+
 ## 3. Open
+- ~~**A whole starter deck's price**~~ **Answered 2026-12-19:** not sold; free at RP 1100 and 1200 once RP is built.
 - The keeper's name and its lines (its look: C, the Stocker).
 
 ## 4. Build plan (the agent's; each a build)

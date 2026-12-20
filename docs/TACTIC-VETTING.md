@@ -67,3 +67,103 @@
   - *QUICK DRAW* (the Gunslinger's option) is still spent by the next tactic card even when that card was free on its class, as with FOCUS before.
 - **The robots:** they play no tactic card yet; `FACILITY-CIRCUIT.md` §4 says these rules apply to them when they do.
 - **Not done here:** the CHANGELOG, the stamp, a play on an iPad.
+
+## The starter deck vetted (2026-12-19; main at build `2026-11-17li`; decided; **Implemented** with the two sections below, not stamped: `INSTINCT-BATTLES.md` §9.37 to §9.39)
+
+The owner: "let's go over the starter deck. Interview me about each of the cards, and let's figure out why I don't enjoy playing them." Asked by question boxes, one card at a time. The deck is `TACTIC_START` (`js/decks.js`): one copy of each of twelve cards.
+
+**The whole deck:** "Cards feel weak", "No plan to build", and "Some aren't explained and bother me".
+
+| Card | The owner's answer |
+|---|---|
+| HEAVY BLOW | "Good, keep" |
+| GUARD BREAK | "Good, keep" |
+| QUICK STEP | "Fun but confusing": how to give the second order, what counts as twice, when it plays out, whether it worked (all four) |
+| TAG TEAM | "Too fiddly" |
+| ELEMENTAL SURGE | "Fine but dull" |
+| FOCUS | "Not worth a turn" |
+| OVERCHARGE | "Makes FOCUS pointless" |
+| PERFECT BLOCK | "Good, keep" |
+| COUNTER | "Good, keep" |
+| COVER | "Not explained" |
+| RALLY | "Feels weak" |
+| WARP FIELD | "Good, keep" |
+
+- **The deck's plan:** "Pick 1 of 3 starters": three small themed starter decks, the player chooses one. The three themes are **open**.
+- **The hand** (the owner, in the same interview; it replaces the Instinct rewrite of the hand left open on 2026-12-12): "the energies should be equal to your instinct level starting I mean, plus one"; asked which reading: "How about you start with two energy and two cards otherwise other cards and then you can [...] draw a card based on your instinct level". So: **the opening hand is 2 energy cards and 2 other cards; after it, what you draw goes by your Instinct level.** How many a round at each level, and whether energy and other cards are still drawn apart, are **open**. "I wouldn't make it to where you don't have to choose anymore" (the transcript's words; its sense not confirmed).
+- **Open, the fix for each card that is not "keep":** QUICK STEP (showing the second order), TAG TEAM, ELEMENTAL SURGE, FOCUS against OVERCHARGE, COVER (showing who is covered), RALLY.
+
+### The three starter decks (the owner, 2026-12-19, by question boxes; **Implemented**, not stamped: `INSTINCT-BATTLES.md` §9.39)
+
+- **What sets them apart:** "A way of playing": **RUSH, GUARD, CONTROL** ("Rush / Guard / Control"). The decks' names on screen are **open**.
+- **When it is picked:** "After the tutorial's eggs". **Size:** "4 cards × 3 copies" (twelve tactic cards, four different). **The two not picked:** "Buy them whole" (each a set at the Card Shop; the price **open**).
+- **One RESONANCE card in each:** "One that fits each deck".
+
+| Deck | Its four cards, ×3 each | Its RESONANCE card |
+|---|---|---|
+| RUSH ("Keep the old Brawler four") | HEAVY BLOW, GUARD BREAK, QUICK STEP (reworked), TAG TEAM (reworked) | WARP FIELD, until a better fit exists (the agent's, provisional) |
+| GUARD ("Block and punish") | PERFECT BLOCK, COUNTER, BRACE, BACKLASH | FROSTED GROUND |
+| CONTROL ("Move them where you want") | UNDERTOW, SWAP, VOID PULL, QUAKE | RIPTIDE CURRENT |
+
+- **QUICK STEP reworked** (the owner): "you can make it to where there's a second roster tile for that follower and make it one first attack and second attack or whatever it might be". So: the follower with QUICK STEP on it shows **two roster tiles** for the round, its first order and its second, each given like any follower's order.
+- **TAG TEAM reworked:** "Mark the enemy instead": after that attack, the enemy hit takes ×1.5 from your next attack on it this round, whoever makes it; shown on the enemy.
+- **FOCUS, OVERCHARGE, ELEMENTAL SURGE, COVER, RALLY** (in no starter): "Rework". Each one's rework is **open** (an interview to come).
+- **Open:** each deck's energy cards (which elements, how many: a RESONANCE card needs one energy of its own element, ice, water or flux, and BRACE, BACKLASH, UNDERTOW, SWAP, VOID PULL and QUAKE cost 0 to 2 energy of any kind); what a player who already has today's starter deck gets; the robots' side of the reworked QUICK STEP and TAG TEAM (`FACILITY-CIRCUIT.md` §4, stage RI, when built).
+
+### The draw rule, the five reworks and the decks' energy (the owner, 2026-12-19, by question boxes; **Implemented**, not stamped: `INSTINCT-BATTLES.md` §9.37, §9.38)
+
+- **One shuffled deck** ("Let's just have the players start with seven cards or six cards and they're not assorted between energies and tactic cards. It's just whatever the deck decides to give you and you draw cards based on your instinct level each turn."; "One shuffled deck"): energy cards and the other cards are one pile.
+- **The opening hand:** "Open with 6, limit 6". It always holds at least 2 energy cards and at least 2 other cards ("Guarantee at least 2 energy"); the rest is chance.
+- **The hand's most:** "Total of 6", energy and other cards together (it was 6 and 6). A draw over it: "Not drawn" (the cards stay on the deck).
+- **The draw each round = your Instinct level**, and "Level one instinct is the starting level": a battle starts at Instinct level 1, so 1 card a round, more as Instinct rises. Supersedes the 1 energy + 1 tactic card a round, and "start with two energy and two cards" above.
+- **The robots:** "Yes, same rule".
+- **The reworks:**
+
+| Card | Was | Reworked (the owner's pick) |
+|---|---|---|
+| FOCUS | no attack this turn; its next attack ×2 | "Can't miss, ×2": it still skips a turn; its next attack does ×2 and cannot miss (INTELLIGENCE, a target that moved) |
+| OVERCHARGE | that attack ×2; your next draw 1 card short | "×2, it can't act next round": no order for that follower next round |
+| ELEMENTAL SURGE | that attack ×1.5, all elemental | "Sure status": that attack puts its element's own status on the enemy for certain (a 15% roll otherwise); no damage bonus |
+| COVER | the next hit on an ally beside it lands on it | "Same rule, shown clearly": a visible link between the two, and the redirect called out when it happens |
+| RALLY | its 2 nearest allies heal 15% | "Heal and clear statuses": they heal 15% and lose every harmful status |
+
+- **Each starter deck's energy:** "12 energy (about half)" (25 cards: 12 energy, 12 tactic, 1 RESONANCE); "Mostly neutral + the deck's own" (the agent's split, provisional: 9 neutral and 3 of its RESONANCE card's element: flux for RUSH, ice for GUARD, water for CONTROL).
+- **A save that has today's starter deck:** "Nothing changes for them" (the starters are the Card Shop's to buy).
+- **Open:** the decks' names on screen; a whole starter's price at the Card Shop; the Instinct upgrades that changed the hand or the draw before (what becomes of each); whether a deck may still be built with any split of energy and other cards; the robots' side of each rework (`FACILITY-CIRCUIT.md` §4, stage RI, when built).
+
+### As built (2026-12-19; the owner: "Build it"; branch `claude/start-game-project-HSh7Z`, worktree branch `starters`, over `2026-11-17li`, not stamped)
+- **The draw rule:** one shuffled pile, an opening hand of 6 with 2 energy and 2 other cards sure, 6 the hand's most, the round's draw the Instinct level, Instinct starting at 1; the robots the same. `INSTINCT-BATTLES.md` §9.37, with the table of every effect that changed the hand or the draw and what it does now.
+- **The agent's readings, each provisional** (`OPEN-QUESTIONS.md`, "The draw rule, the reworks and the starters"): the cards that are not energy stay in the hand between rounds (it was "Discarded"); the level numbers one higher for the same ticks; an Instinct upgrade names the kind of its level's card; the nearest meaning of each older draw effect.
+- **The seven reworks:** as the tables above say, both sides where a robot holds the card. `INSTINCT-BATTLES.md` §9.38.
+- **The three starter decks:** RUSH, GUARD, CONTROL, 25 cards each, picked at the tutorial's last beat, the others ◆300 each at the Card Shop (provisional); the old starter kept by a game that has it. `INSTINCT-BATTLES.md` §9.39.
+- **Still open:** the decks' names on screen; the price; the energy's split; whether a deck may be built with any split of energy and other cards (it may, today); a starter's RESONANCE card needs 2 energy of its element on a Mage (3 with 1 of any on another class), of the 3 its deck holds.
+
+### The open questions of the starters' build answered (the owner, 2026-12-19, by question boxes; **Implemented**, not stamped: `INSTINCT-BATTLES.md` §9.40)
+
+- **Tactic cards stay in the hand; a DISCARD is how they leave** (supersedes "Discarded" of 2026-12-04 and the agent's `DECK_RULE.keep`): "Have a discard option that dulls out the card, you may refresh it, but next turn it will be put in the discard and replaced, the option is available during the turn not after". So: during your turn you tap a card in the hand to dull it, and tap again to undo; dulling is offered only while you plan the turn. At the start of your next turn every dulled card goes to the used pile and is **replaced one for one, on top of the Instinct draw** ("Extra, one for one"), within the hand's 6. How many: "Any number, free" ("Multiple discard", for a hand clogged with cards you cannot pay for).
+- **Instinct:** "Levels 1 to 6, 3 points each" (the owner: "Actually 6 is the highest and Thats the max hand size too"): a battle starts at level 1, each level takes 3 points, the top is level 6 at 15 points; the draw a round = the level, so the top draws up to a whole hand of 6. (The agent's top of 5 at 12 points is superseded.)
+- **A level-up is only the bigger draw:** "No choice, just draw" (the ENERGY or TACTIC choice at each level is removed; the cards come in the deck's order). The top level's +1 action: "Drop it". EVOLVE's extra card a round: "Drop the extra card".
+- **Chains roll ACCURACY at each link:** "Roll each link": every enemy a chain would reach gets its own roll; a miss skips that one and the chain goes on (THUNDERHEAD's CHAIN LIGHTNING).
+- **Open:** whether the robots dull cards too (the agent's reading: yes, by the same rule, dulling what they cannot use); what UPLINK and SLEIGHT (one more card a round over the level) become.
+
+#### As built (2026-12-19; branch `claude/start-game-project-HSh7Z` over `2026-11-17lq`, not stamped)
+- **The discard:** a `✕ DISCARD` chip on each hand card's top edge while you plan (a tap already lifts a card to read it, a drag plays it); tapped, the card is dimmed with DISCARD across it and cannot be played, its chip `↺ KEEP` undoes it; any card, energy too; replaced one for one off the top at your next turn, before the Instinct draw, within six. Tactic cards stay in the hand as the rule (no switch).
+- **Instinct:** 1 to 6, 3 ticks a level, the draw the level, off the top; the choice, the top's +1 action and EVOLVE's extra card removed (EVOLVE does nothing for now, refused); UPLINK and SLEIGHT kept, open.
+- **Chains:** each enemy a chain reaches rolls ACCURACY on its own; a miss skips it and the chain goes on (`COMBAT.md` §12.2).
+- **The robots:** the same, dulling at the end of their plan what none of their forms can pay for or may play (the agent's reading, provisional; `FACILITY-CIRCUIT.md` §4 RI).
+- **Still open:** what EVOLVE becomes; what UPLINK and SLEIGHT become; the chip's look and words (the agent's).
+
+### The discard's open questions answered (the owner, 2026-12-19, by question boxes; **Implemented** (but EVOLVE's rework and the RP grant), not stamped: `INSTINCT-BATTLES.md` §9.38 to §9.40)
+
+- **Energy cards can be dulled:** "Yes, any card" (as built).
+- **The robots' discard:** "It shouldn't automatically discard them, but if they can't [play] them, they might have an option to use it next and it might be beneficial for them, but maybe one card that's too expensive yeah"; confirmed: "Yes, at most one, too expensive". A robot keeps the cards it cannot play this round and dulls **at most one card a turn: one it cannot pay for now**. (Supersedes the agent's rule of dulling every card it cannot pay for or play.)
+- **UPLINK** (the Technomancer's cube option): "Keep it": one more card a round over the Instinct level.
+- **EVOLVE** (the Mutator's cube option): "Change the name and rework"; what it does: "Interview me later" (off till then).
+- **The unpicked starter decks:** "Free with RP advancement": the first at **RP 1100**, the second at **RP 1200** ("1100 and 1200"). Until RP is built: "Not at all yet" (taken out of the Card Shop; the ◆300 sale removed).
+- **ELEMENTAL SURGE on a form with no status of its own:** "Can't be played there" (refused, so it cannot be wasted).
+
+#### As built (2026-12-19; branch `claude/start-game-project-HSh7Z` over `2026-11-17lr`, not stamped)
+- **The robots' discard** (`js/circuitcards.js` `_ccDull`): at the end of its plan a robot dulls **at most one** tactic card, one none of its standing forms can pay for now (its forms' energy and its hand), **the dearest** (the least any of its forms would pay, by the class-card rule; a TEAM card its team cost), **the first on a tie**; said in the log (`FIRE CARRIER · DISCARDS FLASHPOINT · IT CANNOT PAY FOR IT`). A card it can pay for but cannot play this round (another class's or element's, CHARGE before it moves) is kept.
+- **The starters out of the Card Shop** (`js/cardsui.js`, `js/decks.js`): the STARTER DECKS section and the ◆300 sale removed (`starterBuy`, `starterBuyWhyNot`, `STARTER.price` gone); the Crystal's line at the pick and its quest box no longer send you to the shop. `STARTER.rp` names 1100 and 1200, **designed, not built** (RP is not built); `starterGive(id, true)` is the way in for that grant. A save that bought one keeps it.
+- **ELEMENTAL SURGE refused** (`js/cardbattle.js` `_cbDeckCards`): on a form with no status of its own it is not playable: `ELEMENTAL SURGE · ITS ATTACKS PUT ON NO STATUS` (its tab `NO STATUS OF ITS OWN`), dimmed in the fan and the pop-up as another refused card; a robot never places it there (`_ccModOk`).
+- **Not built:** EVOLVE's new name and work (an interview later; off till then); the RP grant (waits on RP). UPLINK kept as it is.

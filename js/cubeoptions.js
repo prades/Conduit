@@ -24,27 +24,27 @@
 const CUBE_POWER = 3;
 const CUBE_OPTIONS = {
     // THE GAMBLER (its id still "gunslinger")
-    insurance:        { cls: "gunslinger", name: "INSURANCE", level: 0, cost: 1, aim: "ally", fx: "One of yours: if it would fall this round, it is left at 1 health instead." },
-    hot_streak:       { cls: "gunslinger", name: "HOT STREAK", level: 1, cost: 1, aim: "none", fx: "This round, each enemy one of yours defeats draws you a card (it comes with your next hand)." },
-    all_in:           { cls: "gunslinger", name: "ALL IN", level: 2, cost: 3, aim: "none", mult: 2, fx: "Takes all 3 power: the cube plays nothing more this battle. This round every hit your squad lands does double." },
-    wheel_of_fortune: { cls: "gunslinger", name: "WHEEL OF FORTUNE", level: 3, cost: 2, aim: "none", prizes: ["heal", "energy", "draw", "stun", "instinct", "damage"], heal: 0.25, draw: 3, dmg: 20, turns: 1,
+    insurance:        { cls: "gunslinger", name: "INSURANCE", level: 1, cost: 1, aim: "ally", fx: "One of yours: if it would fall this round, it is left at 1 health instead." },
+    hot_streak:       { cls: "gunslinger", name: "HOT STREAK", level: 2, cost: 1, aim: "none", fx: "This round, each enemy one of yours defeats draws you a card (it comes with your next hand)." },
+    all_in:           { cls: "gunslinger", name: "ALL IN", level: 3, cost: 3, aim: "none", mult: 2, fx: "Takes all 3 power: the cube plays nothing more this battle. This round every hit your squad lands does double." },
+    wheel_of_fortune: { cls: "gunslinger", name: "WHEEL OF FORTUNE", level: 4, cost: 2, aim: "none", prizes: ["heal", "energy", "draw", "stun", "instinct", "damage"], heal: 0.25, draw: 3, dmg: 20, turns: 1,
                         fx: "Spin for one of six prizes: your squad heals a quarter, +1 energy each, draw 3, every enemy STUNNED, +1 Instinct level, or 20 damage to every enemy." },
-    house_edge:       { cls: "gunslinger", name: "HOUSE EDGE", level: 3, cost: 2, aim: "none", cut: 0.25, fx: "This round every enemy's rolls (its block, its statuses) are 25 points less likely." },
-    jackpot:          { cls: "gunslinger", name: "JACKPOT", level: 4, cost: 2, aim: "none", reels: 3, fx: "Three reels, each one of your followers' elements: each gets 1 energy for every reel showing its own. Three alike: its Ultimate is ready." },
+    house_edge:       { cls: "gunslinger", name: "HOUSE EDGE", level: 4, cost: 2, aim: "none", cut: 0.25, fx: "This round every enemy's rolls (its block, its statuses) are 25 points less likely." },
+    jackpot:          { cls: "gunslinger", name: "JACKPOT", level: 5, cost: 2, aim: "none", reels: 3, fx: "Three reels, each one of your followers' elements: each gets 1 energy for every reel showing its own. Three alike: its Ultimate is ready." },
     // TECHNOMANCER
-    transfer:      { cls: "technomancer", name: "TRANSFER", level: 0, cost: 1, aim: "ally", pick: 2, fx: "One of yours, then another: the first's energy moves to the second." },
-    backup:        { cls: "technomancer", name: "BACKUP", level: 1, cost: 1, aim: "none", fx: "The tactic card you played last comes back to your hand." },
-    capacitor:     { cls: "technomancer", name: "CAPACITOR", level: 1, cost: 1, aim: "none", fx: "Energy on your followers does not lapse when this round ends." },
-    salvage:       { cls: "technomancer", name: "SALVAGE", level: 1, cost: 1, aim: "ally", gain: 2, fx: "Discard a card from your hand: one of yours gains 2 energy of its own element." },
-    grid_link:     { cls: "technomancer", name: "GRID LINK", level: 2, cost: 1, aim: "none", fx: "This round, energy on any of yours can pay for any of yours." },
-    uplink:        { cls: "technomancer", name: "UPLINK", level: 3, cost: 2, aim: "none", fx: "For the rest of the battle you draw one more tactic card each round." },
+    transfer:      { cls: "technomancer", name: "TRANSFER", level: 1, cost: 1, aim: "ally", pick: 2, fx: "One of yours, then another: the first's energy moves to the second." },
+    backup:        { cls: "technomancer", name: "BACKUP", level: 2, cost: 1, aim: "none", fx: "The tactic card you played last comes back to your hand." },
+    capacitor:     { cls: "technomancer", name: "CAPACITOR", level: 2, cost: 1, aim: "none", fx: "Energy on your followers does not lapse when this round ends." },
+    salvage:       { cls: "technomancer", name: "SALVAGE", level: 2, cost: 1, aim: "ally", gain: 2, fx: "Discard a card from your hand: one of yours gains 2 energy of its own element." },
+    grid_link:     { cls: "technomancer", name: "GRID LINK", level: 3, cost: 1, aim: "none", fx: "This round, energy on any of yours can pay for any of yours." },
+    uplink:        { cls: "technomancer", name: "UPLINK", level: 4, cost: 2, aim: "none", fx: "For the rest of the battle you draw one more tactic card each round." },
     // MUTATOR
-    sample:        { cls: "mutator", name: "SAMPLE", level: 0, cost: 1, aim: "none", most: 3, fx: "Draw a card for each harmful status on the enemies (3 at most)." },
-    ground:        { cls: "mutator", name: "GROUND", level: 1, cost: 1, aim: "ally", fx: "One of yours: every harmful status on it is gone." },
-    regrow:        { cls: "mutator", name: "REGROW", level: 1, cost: 1, aim: "ally", heal: 0.25, fx: "One of yours heals a quarter of its health." },
-    adapt:         { cls: "mutator", name: "ADAPT", level: 1, cost: 1, aim: "ally", fx: "One of yours cannot be given any status it has already had this battle." },
-    catalyst:      { cls: "mutator", name: "CATALYST", level: 2, cost: 1, aim: "none", turns: 1, fx: "Every harmful status on the enemies lasts one turn longer." },
-    evolve:        { cls: "mutator", name: "EVOLVE", level: 4, cost: 2, aim: "none", fx: "One extra Instinct upgrade, Energy or Tactic, chosen after the enemies' turn." },
+    sample:        { cls: "mutator", name: "SAMPLE", level: 1, cost: 1, aim: "none", most: 3, fx: "Draw a card for each harmful status on the enemies (3 at most)." },
+    ground:        { cls: "mutator", name: "GROUND", level: 2, cost: 1, aim: "ally", fx: "One of yours: every harmful status on it is gone." },
+    regrow:        { cls: "mutator", name: "REGROW", level: 2, cost: 1, aim: "ally", heal: 0.25, fx: "One of yours heals a quarter of its health." },
+    adapt:         { cls: "mutator", name: "ADAPT", level: 2, cost: 1, aim: "ally", fx: "One of yours cannot be given any status it has already had this battle." },
+    catalyst:      { cls: "mutator", name: "CATALYST", level: 3, cost: 1, aim: "none", turns: 1, fx: "Every harmful status on the enemies lasts one turn longer." },
+    evolve:        { cls: "mutator", name: "EVOLVE", level: 5, cost: 2, aim: "none", off: true, fx: "Nothing for now: its extra card a round was dropped (2026-12-19); what it does next is open." },   // (the owner, 2026-12-19: "Drop the extra card"; the Instinct upgrade it gave is gone with the choice: docs/OPEN-QUESTIONS.md)
 };
 CARD_BATTLE.cubeOptions = true;
 // THEIR SYMBOLS (the owner, 2026-12-05: "Symbols now, art later"; "A look of their own"): each borrows a symbol the game already has (js/cardicons.js, game-icons.net, CC BY 3.0: the credit is on the
@@ -86,10 +86,11 @@ function cubeOptionsRound() {   // (a new round, before its draw: HOT STREAK's c
     if (Q.owed > 0) { const n = _cubeDrawTactic(Q.owed); Q.owed = 0; if (n) _cb.say = { text: "YOU \u00b7 HOT STREAK \u00b7 " + n + (n === 1 ? " CARD" : " CARDS") + " IN YOUR HAND", until: _cbF() + 150 }; }
 }
 function cubeOptionsWords() { if (!cubeOptionsOn() || !_cb.cube) return ""; const n = cubePower(); return " · POWER " + "●".repeat(n) + "○".repeat(Math.max(0, CUBE_POWER - n)); }
-function _cubeLevel() { return typeof instinctOn === "function" && instinctOn() && _cb.inst ? _cb.inst.level : 0; }
+function _cubeLevel() { return typeof instinctOn === "function" && instinctOn() && _cb.inst ? _cb.inst.level : (typeof INSTINCT !== "undefined" ? INSTINCT.start : 1); }
 function _cubeWhy(id) {   // why an option cannot be played now, in words; "" when it can
     const O = CUBE_OPTIONS[id], Q = _cb.cube; if (!O || !Q) return "NOT YOURS";
     if (!_cb.turn || _cb.turn.who !== "you" || _cb.playing) return "NOT NOW";
+    if (O.off) return "NOTHING FOR NOW";   // (EVOLVE, 2026-12-19: its effect dropped, open)
     if (_cubeLevel() < O.level) return "AT INSTINCT " + O.level;
     if (_cb.youActed) return "THE CUBE HAS ACTED";
     if (Q.power < O.cost) return Q.power > 0 && O.cost > 1 ? "NEEDS " + O.cost + " POWER" : "NO POWER LEFT";   // (ALL IN: all three, so the first the cube plays)
@@ -98,20 +99,17 @@ function _cubeWhy(id) {   // why an option cannot be played now, in words; "" wh
 function cubeOptionCards() {
     const cls = _cubeCls(), col = typeof classColour === "function" ? classColour(cls) : "#ffb347", Q = _cb.cube, out = [];
     for (const id of cubeLoadout(cls)) { const O = CUBE_OPTIONS[id], why = _cubeWhy(id), on = !!Q && !!Q.pick && Q.pick.id === id;
-        out.push({ kind: "option", id, tag: (O.level ? "INSTINCT " + O.level : "FROM THE START") + " · POWER " + O.cost, name: O.name, fx: O.fx, ready: !why, why, st: on ? "PICK SECOND" : why ? why : "POWER " + O.cost, col, level: O.level, power: O.cost }); }
+        out.push({ kind: "option", id, tag: (O.level > INSTINCT.start ? "INSTINCT " + O.level : "FROM THE START") + " · POWER " + O.cost, name: O.name, fx: O.fx, ready: !why, why, st: on ? "PICK SECOND" : why ? why : "POWER " + O.cost, col, level: O.level, power: O.cost }); }
     return out;
 }
-function _cubeDrawTactic(n) { let got = 0; for (let i = 0; i < n; i++) { const t0 = _cb.tc.hand.length, e0 = _cb.en.hand.length; _cbTcDraw(1); if (_cb.tc.hand.length === t0) _cbEnDraw(1); if (_cb.tc.hand.length !== t0 || _cb.en.hand.length !== e0) got++; } return got; }   // (a tactic card each; an energy card when the deck has none)
+function _cubeDrawTactic(n) { return _cbPileDraw(_cb, n); }   // (ONE DECK, 2026-12-19: the deck's top cards, whatever they are, the hand of six its most; it was: a tactic card each)
 function _cubeYours(u) { return !!u && ((typeof player !== "undefined" && u === player) || (u.isFollower === true && u.team === "green")); }
 function _cubeEl(g) { return g && g.element && g.element !== "none" ? g.element : null; }   // (a follower not yet evolved: no element, "none")
 function _cubeBoss(e) { return !!(e && (e.isBoss || e.bossId || e.bossName)); }
 function _cubeAlly(g) { return !!g && typeof player !== "undefined" && g !== player && _cbSquad().indexOf(g) >= 0 && !g.dead && g.health > 0; }
 function _cubeNm(g) { return typeof unitTypeLabel === "function" ? unitTypeLabel(g) : "IT"; }
 function _cubeHarmOn(t) { let n = 0; for (const k of _CUBE_HARM) if (t[k] > 0) n++; if (t.frozen) n++; return n; }
-function _cubeDraw(n) {   // n cards: a tactic card, an energy card, and so on in turn (a kind that has run out: the other)
-    let got = 0; for (let i = 0; i < n; i++) { const tac = i % 2 === 0, t0 = _cb.tc.hand.length, e0 = _cb.en.hand.length; if (tac) _cbTcDraw(1); else _cbEnDraw(1); if (_cb.tc.hand.length === t0 && _cb.en.hand.length === e0) { if (tac) _cbEnDraw(1); else _cbTcDraw(1); } if (_cb.tc.hand.length > t0 || _cb.en.hand.length > e0) got++; }
-    return got;
-}
+function _cubeDraw(n) { return _cbPileDraw(_cb, n); }   // n cards off the top of the deck (ONE DECK, 2026-12-19; it was: a tactic card, an energy card, and so on in turn)
 // what letting an option go here would do (js/cardbattle.js cardBattlePreview's words)
 function cubeOptionTell(id, target) {
     const O = CUBE_OPTIONS[id]; if (!O || !cubeOptionsOn()) return null; const why = _cubeWhy(id); if (why) return { text: why, ok: "no" };
@@ -150,7 +148,7 @@ function cubeOptionPlay(id, target) {
         else if (prize === "energy") { for (const g of sq) if (_cubeEl(g)) { let on = E.on.get(g); if (!on) { on = []; E.on.set(g, on); } on.push(_cubeEl(g)); word(g, "+1 ENERGY"); } words = "+1 ENERGY EACH"; }
         else if (prize === "draw") words = _cubeDraw(O.draw) + " DRAWN";
         else if (prize === "stun") { const N = _cbTurnFrames(O.turns); let n = 0; for (const e of live) if (!_cubeBoss(e) && typeof applyStun === "function" && applyStun(e, N)) { n++; word(e, "STUNNED"); } words = n ? "EVERY ENEMY STUNNED" : "STUNNED"; }
-        else if (prize === "instinct") { I.level++; I.pending++; words = "+1 INSTINCT LEVEL (AN UPGRADE AFTER THEIR TURN)"; }
+        else if (prize === "instinct") { I.level++; I.ticks = I.level >= INSTINCT.top ? 0 : I.ticks; words = "+1 INSTINCT LEVEL \u00b7 ONE MORE CARD A ROUND"; }   // (2026-12-19: no upgrade to choose, the draw only)
         else { const src = { x: player.x, y: player.y, team: "green", element: null, isPlayer: true }; for (const e of live) if (typeof applyDamage === "function") applyDamage(e, O.dmg, src, null, false, false, typeof DMG_HIT_MAIN !== "undefined" ? DMG_HIT_MAIN : null); words = O.dmg + " DAMAGE TO EVERY ENEMY"; }
         if (FX) FX.push({ type: "ring", x: player.x, y: player.y, radius: 1.4, color: col, life: 40 }); what = "WHEEL OF FORTUNE \u00b7 " + words;
     } else if (id === "jackpot") {
@@ -185,7 +183,7 @@ function cubeOptionPlay(id, target) {
     } else if (id === "catalyst") {
         const N = _cbTurnFrames(O.turns); let n = 0; for (const e of live) for (const k of _CUBE_HARM) if (e[k] > 0) { e[k] += N; n++; } if (!n) return say("NO STATUS ON THE ENEMIES"); what = "CATALYST · " + n + (n === 1 ? " STATUS" : " STATUSES") + " A TURN LONGER";
     } else if (id === "evolve") {
-        if (!(typeof instinctOn === "function" && instinctOn())) return say("NO INSTINCT HERE"); _cb.inst.pending++; what = "EVOLVE · ONE MORE UPGRADE AFTER THEIR TURN";
+        return say("EVOLVE · NOTHING FOR NOW");   /* (2026-12-19, the owner: "Drop the extra card": its one more card a round, and the upgrade before it, gone; refused by _cubeWhy before this) */
     } else return false;
     Q.pick = null; Q.power -= O.cost; _cb.youActed = true; Q.open = false;   // (played: the hand comes back)
     _cb.say = { text: "YOU · " + what, until: _cbF() + 120 }; ring(player, 0.6); _cbRefresh(); return true;

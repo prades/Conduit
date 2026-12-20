@@ -434,7 +434,7 @@ function measure(w, h) {
     });
     check('the electric technician (the MANTA RAY since build 2026-11-17de, the Hover Shell before: a new body under the same id) is otherwise as it was: SHOCK ZAP its only move (BASH until build 2026-11-09c, the owner\'s pick in its place; the design notes give it none), no named shot, its types (Crushing, Earthquake) and subclass (Mollusk since build 2026-11-17df, the owner: "This creature is mollusk type"; the Hover Shell was a Drone), and the Technicians\' shared plain hit within 4 tiles', () => {
         const r = J(`({ form: EVOLUTIONS.hovershell, dmg: DMG_FORM.hovershell, sub: EQUIP_FORM_SUBCLASS.hovershell })`);
-        same(JSON.stringify(r.form), JSON.stringify({ id: 'hovershell', name: 'MANTA RAY', element: 'electric', role: 'camper', move: 'SHOCK ZAP', moves: ['shock_zap'], sheet: 'img/evo/hovershell.png', cell: 192, anchor: [96, 138.2], core: [96, 107.4], noGlow: true, color: '#ffee33' }), 'its form');
+        same(JSON.stringify(r.form), JSON.stringify({ id: 'hovershell', name: 'MANTA RAY', element: 'electric', role: 'camper', move: 'SHOCK ZAP', moves: ['shock_zap'], sheet: 'img/evo/hovershell.png', cell: 192, anchor: [96, 138.2], core: [96, 107.4], noGlow: true, color: '#ffee33', intelTier: 'high', intelligence: 0.85, accTier: 'steady', accuracy: 0.96 }), 'its form');
         same(JSON.stringify(r.dmg), JSON.stringify({ main: 'crushing', alt: 'earthquake' }), 'its damage types'); same(r.sub, 'mollusk', 'its subclass');
         const N = rd('js/npc.js'); ok(/const CAMPER_ENGAGE_RADIUS = 4;/.test(N) && /\} else \{\s*followerAttack\(actor, nearestEnemy\);\s*\}/.test(N.slice(N.indexOf('CAMPER (the technician)'))), 'the Technicians\' plain hit changed');
     });
