@@ -167,3 +167,17 @@ The owner: "let's go over the starter deck. Interview me about each of the cards
 - **The starters out of the Card Shop** (`js/cardsui.js`, `js/decks.js`): the STARTER DECKS section and the ◆300 sale removed (`starterBuy`, `starterBuyWhyNot`, `STARTER.price` gone); the Crystal's line at the pick and its quest box no longer send you to the shop. `STARTER.rp` names 1100 and 1200, **designed, not built** (RP is not built); `starterGive(id, true)` is the way in for that grant. A save that bought one keeps it.
 - **ELEMENTAL SURGE refused** (`js/cardbattle.js` `_cbDeckCards`): on a form with no status of its own it is not playable: `ELEMENTAL SURGE · ITS ATTACKS PUT ON NO STATUS` (its tab `NO STATUS OF ITS OWN`), dimmed in the fan and the pop-up as another refused card; a robot never places it there (`_ccModOk`).
 - **Not built:** EVOLVE's new name and work (an interview later; off till then); the RP grant (waits on RP). UPLINK kept as it is.
+
+### More open questions answered (the owner, 2026-12-20, by question boxes; **Designed, to build**)
+
+- **SHUFFLE:** "Only when the deck is empty" (it was: whenever you hold no other tactic card and something is used).
+- **The robots' decks:** "Rebuild like starters": about half energy and half tactic cards, growing by stage (the agent drafts them; the owner plays before vetting).
+- **INTELLIGENCE:** "Fixed per form" (it never grows with level).
+- **Passing by:** "Yes, all single-target": a single-target Secondary or Ultimate strikes a target as it passes too (it was Basic hits only).
+- **The starter decks renamed:** "SPARK / SHELL / SHIFT" (were RUSH, GUARD, CONTROL). Their words in the pick box (the owner asked for "a clear easy to read script like other card game/tactic games.. research required on your part"; the agent's draft, from how card games label decks by play style and how Into the Breach describes each starting squad by its one mechanic; the owner: "Use as drafted"):
+  - **SPARK · ATTACK · EASY:** "Hit first and hit hard. Push enemies back, break their blocks, and let one follower act twice."
+  - **SHELL · DEFENSE · EASY:** "Let them come to you. Block the hit, then strike back harder."
+  - **SHIFT · CONTROL · TRICKY:** "Move the fight. Pull, swap and shove enemies out of place, then hit them where they stand."
+- **The starters' energy:** "6 neutral + 6 own" (was 9 and 3).
+- **OVERCHARGE's rest with QUICK STEP:** "Still nothing" (as built).
+- **The hand's order when it pays:** "Other elements first" (as built).
