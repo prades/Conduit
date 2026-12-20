@@ -124,6 +124,14 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## The evolve room (2026-12-20, drafts on the branch `claude/friendly-thompson-w581x0`; `UI-STYLE.md` "The evolve room"; nothing built)
+1. **Which draft:** A (the turntable behind, on the floor), B (the halo of glass cases over the follower) or C (the compass round it), or parts of each.
+2. **Turning the wheel:** a swipe anywhere, a drag on the wheel itself, arrows, or a tap on a form. Does it snap to each place?
+3. **A dim form:** can the wheel stop on a locked form to show its stats and attacks (ACCEPT staying dim), or does it pass over it?
+4. **The stats against now:** show how each stat changes from the follower as it is (+10 HEALTH and the like), or the form's own alone as the drafts do?
+5. **The moment of evolving:** what happens when ACCEPT is tapped (a flash, the card breaking, the follower changing on the pedestal) and where the player goes after (back to the roster).
+6. **The room's look:** the battle stage's pale floor (A and C) or a dark room (B); the follower's own place, or the same room for every follower.
+
 ## The glass look (2026-12-20, branch `claude/friendly-thompson-w581x0` after `2026-11-17lu`, not stamped; `UI-STYLE.md` "The glass look as built")
 1. **Blurred or not:** the interview's option the owner picked read "See-through, not blurred"; the drafts the owner approved ("Yes! Looks great") were drawn with a blur behind the panes, and the build follows the drafts. `?glassblur=off` shows it without. Which is meant?
 2. **An old iPad's frame rate:** the roster blurs the whole screen while the 3D view keeps drawing behind it, and the HUD's panes blur what is under them. Not measured on a real iPad. If it is slow, the blur could drop on old iPads alone, or the view could pause while the roster is open.

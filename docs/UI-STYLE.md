@@ -71,6 +71,29 @@ The owner, 2026-12-20: "I want to polish the ui during and off battles. Let's do
 
 **Checked:** `tests/glass.js` (in a real browser at 1366 × 886: the HUD's strip, lens, bays and core measured; the roster's slots, hint, column, tabs, a card put on, a slot tapped then a follower, a drag up onto a slot; the same with `?glass=off` as before), `tests/cardbattle.js` (the pins), `tests/cardfan.js` (the shelf). Seen in the real page at 1366 × 886, 1180 × 820, 1024 × 768 and 820 × 1180. Not seen on a real iPad: the blur behind the whole roster while the 3D view draws behind it may cost an old iPad its frame rate (`OPEN-QUESTIONS.md`).
 
+## The evolve room (designed 2026-12-20; drafts to pick from, nothing built)
+
+**The owner's idea** (2026-12-20, after THE EVOLVE BUTTON was built): "maybe whenever you click evolve, you're inserted into a room where your follower is there, and behind it you can choose, you can rotate a dial, a revolving 3D dial or wheel that's laid flat horizontally, and it starts on the neutral unevolved follower, and that's absent from the wheel, and as soon as you flip through the wheel, the character or the follower switches to the follower on the wheel and lists the stats and the different attacks somewhere on the screen and asks you if you want to accept." Then four answers by question boxes: the wheel holds **"All 9, locked ones dim"**; before level 8 **"Nothing until level 8"**; the room **"A 3D room of its own"**; the process **"Drafts first"**.
+
+**What is decided** (the owner's words above):
+- The roster's EVOLVE button opens a room of its own in 3D, apart from the facility (like the battle stage's cut away).
+- The follower stands in the room. Behind it, a wheel lies flat and turns.
+- The wheel holds all nine forms of the follower's class, one for each element. A form whose element you hold an energy card for is lit; the others are dim and cannot be chosen.
+- It starts on the follower as it is now (unevolved). That follower is not one of the wheel's places.
+- As the wheel turns, the follower becomes the form the wheel stops on, and the screen shows that form's stats and attacks and asks whether to accept.
+- Before level 8 the button stays dim and does nothing (as THE EVOLVE BUTTON already does: LV 8 under it).
+
+**What stays as the game has it now** (`js/energy.js` `energyEvolve`, `js/cardsui.js` `energyEvolvePick`): evolving gives up one energy card of that element for good and cannot be undone. The room would take the card picker's place: the form chosen names the element.
+
+**The drafts** (`design/evolve-room/`, made by `node design/evolve-room/shoot.js`: still pictures at 1180 × 820, the forms' own 3D models in a toon look with ink edges like the 3D view's, the glass panes of the game; the example a Brawler holding fire, electric, ice and flux cards, turned to FROST MAW; the numbers are the catalog's, every form at level 10):
+- **A, THE TURNTABLE** (`evolve-room-a.jpg`): the pale hex floor of the battle stage; the follower on a hex pedestal in front; a wide turntable on the floor behind it, each form on a plate; the one chosen stops at the back under a beam of its colour. The stats as bars and the attacks on a tall pane on the right, ACCEPT under it. `evolve-room-a-start.jpg` is the same room as it opens: the follower unevolved, the wheel stopped on its empty place, the pane naming the energy cards you hold and the attacks it has now, ACCEPT dim (TURN THE WHEEL TO CHOOSE).
+- **B, THE HALO** (`evolve-room-b.jpg`): a dark room, a spotlight on the follower; the wheel floats above and behind it as a ring of glass cases, each form in one; the chosen case comes to the front over the follower's head and pours its light down onto it. The stats as numbers in cubbies, on a pane on the left, ACCEPT under it.
+- **C, THE COMPASS** (`evolve-room-c.jpg`): seen from high above; the follower is the hub and the wheel a ring of coloured wedges round it on the floor, the chosen one at the top under its beam. The stats as upright bars in a strip along the bottom with the attacks, ACCEPT at its right end.
+
+**The agent's, provisional (in all three):** the wheel's look; the empty place it starts on; the order of the elements round it; the words (CHOOSE A FORM, SWIPE TO TURN THE WHEEL, ACCEPT · EVOLVE, GIVES UP 1 ICE ENERGY CARD · CAN'T BE UNDONE); the WEAK and RESISTS line; the dots that show the wheel's places; the tags over the forms.
+
+**Open:** `OPEN-QUESTIONS.md` "The evolve room".
+
 ## Component sizes (1920×1080 reference; scale with the canvas)
 
 | Component | Size | Text |
