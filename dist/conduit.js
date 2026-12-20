@@ -41663,7 +41663,7 @@ const DIALOGUE = {
     lines: 3, lineH: 20, charW: 9.1, size: 15,
     margin: 12, above: 10,
     choiceH: 40, cursor: 28,
-    choiceH3: 64,
+    choiceH3: 80,
     perRow: 3,
     place: 15,
 };
@@ -41978,6 +41978,25 @@ function _dlgMix(col, a) { const m = /^#?([0-9a-f]{6})$/i.exec(String(col || "")
     return "rgba(25,230,193," + a + ")"; const v = parseInt(m[1], 16); return "rgba(" + (v >> 16) + "," + ((v >> 8) & 255) + "," + (v & 255) + "," + a + ")"; }
 function _dlgPath(x, y, w, h, c) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w - c, y); ctx.lineTo(x + w, y + c); ctx.lineTo(x + w, y + h); ctx.lineTo(x + c, y + h); ctx.lineTo(x, y + h - c); ctx.closePath(); }
 function _dlgExcited(pg) { const t = (pg || []).join(" "); return /!/.test(t) || /\b[A-Z]{3,}\b/.test(t); }
+function _dlgWrap(text, size, maxW, n) {
+    ctx.save();
+    ctx.font = typeof uiMono === "function" ? uiMono(size) : size + "px monospace";
+    const out = [];
+    let cur = "";
+    for (const w of String(text).split(" ")) {
+        const t = cur ? cur + " " + w : w;
+        if (cur && ctx.measureText(t).width > maxW && out.length < n - 1) {
+            out.push(cur);
+            cur = w;
+        }
+        else
+            cur = t;
+    }
+    if (cur)
+        out.push(cur);
+    ctx.restore();
+    return out;
+}
 function dialogueDraw() {
     _dlgBox.w = 0;
     _dlgBtns = [];
@@ -42076,9 +42095,11 @@ function dialogueDraw() {
             const row = Math.floor(i / per), col = i % per;
             const r = { x: tx + col * (bw + 10), y: by0 + row * (CH + 10), w: bw, h: CH, label: c.label, fn: c.fn, yes: c.yes, sub: c.sub || null, sub2: c.sub2 || null, card: c.card || null };
             if (c.sub2 && typeof uiCaptionFit === "function") {
-                uiButton(r, c.label, c.col || L.col, false, 15, " ");
-                uiCaptionFit(c.sub, r.x + r.w / 2, r.y + r.h * 0.6, "#dfe8ff", "center", 12, r.w - 14);
-                uiCaptionFit(c.sub2, r.x + r.w / 2, r.y + r.h * 0.84, "#8aa0c8", "center", 11, r.w - 14);
+                uiSlab(r.x, r.y, r.w, r.h, c.col || L.col, false, null);
+                uiTextFit(c.label, r.x + r.w / 2, r.y + 17, 15, "#fff", "center", r.w - 20);
+                const ln = _dlgWrap(c.sub || "", 12, r.w - 16, 2), mid = r.y + (ln.length > 1 ? 37 : 44);
+                ln.forEach((t, k) => uiCaptionFit(t, r.x + r.w / 2, mid + k * 15, "#dfe8ff", "center", 12, r.w - 14));
+                uiCaptionFit(c.sub2, r.x + r.w / 2, r.y + r.h - 12, "#8aa0c8", "center", 11, r.w - 14);
             }
             else if (c.sub && typeof uiCaptionFit === "function") {
                 uiButton(r, c.label, c.col || L.col, false, 15, " ");
