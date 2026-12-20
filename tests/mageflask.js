@@ -38,7 +38,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         globalThis.__ant = (x, y, hp) => { const e = __foe(crystal.x, crystal.y, { exact: true }); const c = _fpNearestCellOpen(x, y); e.x = c[0]; e.y = c[1]; e.moveSpeed = 0; e.baseMoveSpeed = 0; e.provoked = false; e.state = 'wander'; e.spawnProtection = 0;
             e.health = e.maxHealth = hp || 500; return e; };
         globalThis.__steps = (n, until) => { for (let i = 0; i < n; i++) { _simStep(false); if (until && until()) return i + 1; } return n; };
-        globalThis.__yourRound = () => __steps(900, () => cardBattleActive() && _cb.turn && _cb.turn.who === 'you' && !!_cb.lay && !_cb.intro);`);
+        globalThis.__yourRound = () => { const ok = __steps(900, () => cardBattleActive() && _cb.turn && _cb.turn.who === 'you' && !!_cb.lay && !_cb.intro); if (ok && _cb.en && _cb.round === 1 && !_cb.en.hand.length) _cb.en.hand = ['none', 'none'];   /* (the bank two NEUTRAL on the first round, as the opening hand's energy cards were when these were written: a Mage pays for its shot; ENERGY FROM INSTINCT, 2026-12-20, a battle's bank starts empty) */ return ok; };`);
 
     group('0. THE GAME');
     check('the new game (?instinct): card battles with the planned turn and energy in the hand; the arena\'s two explosive flasks and the sewers\' acid one are on the map', () => {

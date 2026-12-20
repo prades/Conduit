@@ -3805,7 +3805,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.noNext, null, 'no STACKED DECK, nothing named'); same(r.next, 'COUNTER', 'STACKED DECK names the next tactic card');
         same(r.sw0, '', 'SECOND WIND: nothing above a third'); same(r.sw, 'perfect_block', 'under a third: one PERFECT BLOCK to the hand, once');
         same(r.fin, 'rally:false', 'FINISHER: a kill draws a tactic card at once');
-        ok(/EACH ROUND/.test(r.words) && /DRAW A TACTIC CARD AT ONCE/.test(r.words), 'their words for the hand: ' + r.words); ok(/HAND OF 4/.test(r.oldWords), 'the old deal\'s words without the deck: ' + r.oldWords); ok(/EACH ROUND/.test(r.cardWords), 'the card itself reads the hand\'s words when shown: ' + r.cardWords);
+        ok(/EACH TURN/.test(r.words) && /DRAW A CARD AT ONCE/.test(r.words), 'their words for the hand (a CARD, a TURN since 2026-12-20): ' + r.words); ok(/HAND OF 4/.test(r.oldWords), 'the old deal\'s words without the deck: ' + r.oldWords); ok(/EACH TURN/.test(r.cardWords), 'the card itself reads the hand\'s words when shown: ' + r.cardWords);
         same(r.retired, 'true:false', 'the repair kit retired in the Instinct game, nothing else'); same(r.sweep, '2:50:{}', 'two in the bag sold for 25 shards each'); same(r.add, 0, 'none can be added'); same(r.offRetired, false, 'the deck off: the kit as before');
         same(r.slow, 'SLOWED:0', 'a slowed enemy loses its turn and the slow is spent');
         same(r.cap, '6:0:0', 'Instinct stops at level 6: nothing past it, nothing owed'); same(r.ap, 0, 'the top: no action point for the squad (2026-12-19)');
