@@ -17933,6 +17933,7 @@ function ccBuildFrame() {
     grid.id = "ccGrid";
     main.appendChild(grid);
     grid.addEventListener("pointerdown", _ccDragDown);
+    grid.addEventListener("scroll", _ccStripEdges, { passive: true });
     for (const id of ["ccSidePane", "ccStripPane"]) {
         const p = _ccEl("div", "cc-glpane");
         p.id = id;
@@ -18031,9 +18032,14 @@ function ccRender() {
     const sum = document.getElementById("ccSummary");
     if (sum)
         sum.textContent = "SQUAD " + partyMembers().length + "/" + PARTY.max + " \u00b7 " + partyPosted().length + " POSTED \u00b7 " + radialSquadStats().total + " UNITS";
+    const gl = car && ccGlass();
+    if (gl)
+        ccSquadsOpen = false;
     const sqBtn = document.getElementById("ccSquadsBtn");
-    if (sqBtn)
+    if (sqBtn) {
         sqBtn.classList.toggle("on", ccSquadsOpen);
+        sqBtn.style.display = gl ? "none" : "";
+    }
     partyBoxRender();
     _ccGlassMarks(root);
     {
@@ -18073,13 +18079,15 @@ function ccRender() {
     if (foc)
         foc.style.display = car ? "flex" : "none";
     if (swp)
-        swp.style.display = car ? "flex" : "none";
+        swp.style.display = car && !gl ? "flex" : "none";
     _ccDrawFilters(filters);
     _ccDrawGrid(grid);
+    _ccStripEdges();
     if (car) {
         try {
             _ccFocusDraw(foc);
-            _ccSwapDraw(swp);
+            if (!gl)
+                _ccSwapDraw(swp);
         }
         catch (e) { }
     }
@@ -18595,6 +18603,12 @@ function _ccFocusBuild(box) {
     const eq = _ccEl("div", "cf-eqtabs");
     eq.style.display = "none";
     art.appendChild(eq);
+    const evo = _ccEl("button", "cf-evo");
+    evo.type = "button";
+    evo.style.display = "none";
+    art.appendChild(evo);
+    _ccClick(evo, () => { const f = _ccFocus; if (f && f !== CC_YOU && !evo.disabled && typeof energyEvolvePick === "function")
+        energyEvolvePick(f, null); });
     const txt = _ccEl("div", "cf-txt"), name = _ccEl("div", "cf-name"), state = _ccEl("span", "cf-state"), bars = _ccEl("div", "cf-bars"), strow = _ccEl("div", "cf-strow");
     const bar = (cls, k, box) => { const r = _ccEl("div", cls); r._k = k; r.appendChild(_ccEl("span", "cf-k", k)); const i = _ccEl("i"); i.appendChild(_ccEl("b")); r.appendChild(i); r.appendChild(_ccEl("em")); box.appendChild(r); return r; };
     const rows = ["HEALTH", "STRENGTH", "SPEED", "DEFENSE"].concat(CC_MORE_STATS.map(x => x[1]), ["ACCURACY", "INTELLIGENCE"]).map(k => bar("cf-bar", k, bars));
@@ -18614,7 +18628,7 @@ function _ccFocusBuild(box) {
     box.appendChild(prev);
     box.appendChild(card);
     box.appendChild(next);
-    return box._cf = { card, cv, lv, el, sc, name, state, rows, xps, prev, next, txt, en, enSig: null, pc: null, pcSig: null, key: null, done: false, eq, eqSig: null };
+    return box._cf = { card, cv, lv, el, sc, name, state, rows, xps, evo, evoSig: null, prev, next, txt, en, enSig: null, pc: null, pcSig: null, key: null, done: false, eq, eqSig: null };
 }
 function _ccFocusDraw(box) {
     const E = _ccFocusBuild(box), f = _ccFocus, list = _ccStripUnits(), walk = list.length > (f && list.indexOf(f) >= 0 ? 1 : 0);
@@ -18627,7 +18641,9 @@ function _ccFocusDraw(box) {
         E.pc.style.display = you ? "" : "none";
     if (typeof cardArtUnitClass === "function")
         cardArtMark(E.card, f && !you ? cardArtUnitClass(f) : "");
-    if (you || !f || f.isFollower !== true || typeof energyRow !== "function") {
+    const evoOn = !you && !!f && f.isFollower === true && !f.evolved && ccGlass() && typeof energySacrificeOn === "function" && energySacrificeOn() && typeof energyEvolvePick === "function";
+    _ccEvoBtn(E, evoOn ? f : null);
+    if (you || !f || f.isFollower !== true || typeof energyRow !== "function" || evoOn) {
         if (E.enSig !== "") {
             E.en.textContent = "";
             E.enSig = "";
@@ -18693,6 +18709,37 @@ function _ccFocusDraw(box) {
             _ccThumb(E.cv, f);
         }
     }
+}
+function _ccStripEdges() {
+    const g = typeof document !== "undefined" && document.getElementById ? document.getElementById("ccGrid") : null;
+    if (!g || !g.classList || typeof g.classList.toggle !== "function")
+        return;
+    const on = ccGlass(), x = +g.scrollLeft || 0, max = (+g.scrollWidth || 0) - (+g.clientWidth || 0);
+    g.classList.toggle("gl-fl", on && x > 2);
+    g.classList.toggle("gl-fr", on && x < max - 2);
+}
+const CC_EVO_ICON = '<svg class="cf-evo-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l8.1 4.7v9.4L12 21.4l-8.1-4.7V7.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.2 12.6L12 8.8l3.8 3.8M8.2 16.2L12 12.4l3.8 3.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function _ccEvoBtn(E, f) {
+    const b = E.evo;
+    if (!b)
+        return;
+    if (!f) {
+        if (b.style.display !== "none")
+            b.style.display = "none";
+        E.evoSig = null;
+        return;
+    }
+    const why = energyEvolveWhyNot(f, null), held = energyHeldElements().length > 0, can = !why && held;
+    const sub = can ? "" : !((f.level || 0) >= ENERGY.evolveLevel) ? "LV " + ENERGY.evolveLevel : !why ? "NO CARDS" : "LOCKED", sig = (can ? "go" : "lock") + "|" + sub + "|" + (why || "");
+    if (b.style.display === "none")
+        b.style.display = "";
+    if (E.evoSig === sig)
+        return;
+    E.evoSig = sig;
+    b.disabled = !can;
+    b.classList.toggle("go", can);
+    b.innerHTML = (can ? CC_EVO_ICON : typeof energyGlyph === "function" ? energyGlyph("lock", "cf-evo-ic") : "") + '<span class="cf-evo-t">EVOLVE</span>' + (sub ? "<small>" + sub + "</small>" : "");
+    b.setAttribute("aria-label", can ? "EVOLVE: CHOOSE THE ENERGY CARD TO GIVE UP" : "EVOLVE: " + (why || "NO ENERGY CARDS · THEY COME IN PACKS"));
 }
 function _ccYouHits() { const mx = typeof PLAYER_HITS !== "undefined" ? PLAYER_HITS : 3, hp = typeof health === "number" ? Math.max(0, Math.min(mx, Math.round(health))) : mx; return { hp, mx }; }
 function _ccFocusYou(E) {

@@ -105,6 +105,25 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
       var all = QA('#ccRoot .cc-filters > .cc-btn')[0]; if (all) { all.click(); ccRender(); }
       var c0 = QA('#ccGrid .cc-card').filter(function (c) { return c._unit; })[0]; C.statAfter = ccFilter.stat || null; C.firstAfter = c0 ? partyIsMember(c0._unit) && c0._unit.partySlot === 0 : null;
     }
+    // NO SQUADS BUTTON AND NO BAR AT THE FOOT (glass); THE EVOLVE BUTTON on an egg's picture: dim, LV 8, at level 5; lit at level 9 with an energy card held, a tap opening the evolve picker; no EVOLVE row
+    C.squadsBtn = CS('#ccSquadsBtn', null, 'display'); C.swapBar = CS('#ccSwap', null, 'display');
+    var eg = testChamberMember({ element: 'ice', role: 'brawler', evolved: false, level: 5 }, [player.x - 1, player.y + 1]);
+    if (eg) {
+      eg.testChamber = false; eg.element = 'ice'; ccFocusSet(eg); ccRender(); step(1);
+      var EB = function () { var b = Q('#ccFocus .cf-evo'); return b ? { shown: CS(b, null, 'display'), t: b.textContent, off: b.disabled, go: b.classList.contains('go'), r: R(b), lab: b.getAttribute('aria-label') } : null; };
+      C.evo5 = EB(); C.evoChips = QA('#ccFocus .cc-en-s').length + QA('#ccFocus .cc-en-n').length; C.evoArt = R('#ccRoot .cf-art');
+      eg.level = 9; eg.xp = xpForLevel(9); energyAdd('fire', 1); ccRender(); C.evo9 = EB();
+      var eb = Q('#ccFocus .cf-evo'); if (eb) { eb.click(); C.evoPick = cardPickIsOpen() ? _cpOpen.key : null; cardPickClose(); ccRender(); }
+      ccFocusSet(partyOrdered()[0]); ccRender(); C.evoOnEvolved = EB() ? EB().shown : null;
+    }
+    // THE STRIP'S ENDS: narrowed so that it scrolls; at its start a fade at its end only, in the middle at both, at its end at its start only (js/commandcenter.js _ccStripEdges)
+    var gr = Q('#ccGrid');
+    if (gr) {
+      var GE = function (x) { gr.scrollLeft = x; _ccStripEdges(); return ['gl-fl', 'gl-fr'].filter(function (k) { return gr.classList.contains(k); }).join(); };
+      gr.style.maxWidth = '420px'; var mx = gr.scrollWidth - gr.clientWidth;
+      C.edges = { scrolls: mx > 40, start: GE(0), mid: GE(Math.round(mx / 2)), mask: CS(gr, null, 'maskImage') || CS(gr, null, 'webkitMaskImage'), end: GE(mx) };
+      gr.style.maxWidth = ''; GE(0);
+    }
     ccClose();
   } catch (e) { out.threw = out.threw || String(e && e.stack || e).slice(0, 600); }
   out.errs = window.__errs.slice(0, 6); var pre = document.createElement('pre'); pre.id = '__gl'; pre.style.display = 'none'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
@@ -213,6 +232,20 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         same(C.statAfter, null, 'ALL left the sort'); same(C.firstAfter, true, 'after ALL the strip\'s first card is not slot 1\'s');
     });
 
+    check('the roster has no SQUADS button and no bar at the foot (the owner, 2026-12-20: "Remove these, no purpose": the squad\'s slots on top do what they did); an egg\'s picture has one EVOLVE button in place of its EVOLVE row (the owner: "Make the evolution button sleek, and maybe an icon involved as well [...] just one button"): dim with LV 8 at level 5, gold at level 9 with an energy card, a tap opening the evolve picker; none on an evolved follower', () => {
+        if (ON === null) { console.log('       (no Chromium here: not run)'); return; }
+        const C = ON.cc; same(C.squadsBtn, 'none', 'SQUADS'); same(C.swapBar, 'none', 'the bar at the foot');
+        const a = C.evo5 || {}; same(a.shown, 'flex', 'the button at level 5'); same(a.t, 'EVOLVELV 8', 'its words'); same(a.off, true, 'it is off'); same(a.go, false, 'lit'); ok(/LV 8 FIRST/.test(a.lab || ''), 'its label says why: ' + a.lab);
+        ok(a.r && C.evoArt && a.r[0] > C.evoArt[0] && a.r[2] < C.evoArt[2] && a.r[3] < C.evoArt[3] && a.r[1] > (C.evoArt[1] + C.evoArt[3]) / 2, 'on the foot of its picture: ' + a.r + ' in ' + C.evoArt); same(C.evoChips, 0, 'the EVOLVE row\'s chips and note');
+        const b = C.evo9 || {}; same(b.go, true, 'lit at level 9 with a card'); same(b.off, false, 'it is off'); same(b.t, 'EVOLVE', 'its words'); same(C.evoPick, 'evolve', 'the picker it opens (js/cardsui.js energyEvolvePick)');
+        same(C.evoOnEvolved, 'none', 'the button on an evolved follower');
+    });
+    check('the strip\'s ends fade along the pane\'s slant where more followers are hidden, so no card is cut off straight past the glass (the owner, 2026-12-20: "Also this is unclean"): at its start its end fades, in the middle both, at its end its start', () => {
+        if (ON === null) { console.log('       (no Chromium here: not run)'); return; }
+        const E = ON.cc.edges || {}; same(E.scrolls, true, 'the narrowed strip scrolls'); same(E.start, 'gl-fr', 'at its start'); same(E.mid, 'gl-fl,gl-fr', 'in the middle'); same(E.end, 'gl-fl', 'at its end');
+        ok(/linear-gradient\(99deg/.test(E.mask || ''), 'the fade on the slant: ' + E.mask);
+    });
+
     const OFF = realPage('dev&tutorial=skip&engine=3d&battles=cards&instinct&glass=off', POST, '1366,886');
     group('IN A REAL BROWSER: ?glass=off, THE LOOK BEFORE IT');
     check('the same address with ?glass=off: no glass, the deck\'s dial on the canvas, ALL, HOLD and COME shown, ROSTER without SQUAD n/3, the room\'s tag and the squad\'s strip where they were', () => {
@@ -224,11 +257,12 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         ok(OFF.strip && near(OFF.strip[2] - OFF.strip[0], 470), 'the room\'s tag: ' + OFF.strip); ok(OFF.pane && !near(OFF.pane[0], 12), 'the squad\'s strip: ' + OFF.pane);
         ok(OFF.slots.length === 3 && OFF.slots.every(b => /^LV \d+ \u00b7 FOLLOWING$/.test(b.sub)), 'the old cards\' words: ' + OFF.slots.map(b => b.sub)); same((OFF.slots[0] || {}).ab, '\u2726 MOVE', 'the old chip\'s words');
     });
-    check('?glass=off, the roster as it was: CARD 1 and CARD 2 in the column, no tabs on the picture, the old hint, the column not slanted', () => {
+    check('?glass=off, the roster as it was: CARD 1 and CARD 2 in the column, no tabs on the picture, the old hint, the column not slanted, SQUADS and the bar at the foot, the EVOLVE row and no EVOLVE button', () => {
         if (OFF === null) { console.log('       (no Chromium here: not run)'); return; }
         const C = OFF.cc; ok(C, 'no roster measured'); same(C.glass, false, 'ccGlass()'); same(C.open, true, 'the roster open');
         ok(C.rows.indexOf('CARD 1') >= 0 && C.rows.indexOf('CARD 2') >= 0, 'the column\'s rows: ' + C.rows); same(C.eqShown, 'none', 'the tabs'); same(C.tabs0.length, 0, 'tabs made');
         same(C.hint, 'SELECT A FOLLOWER BELOW TO ADD, REMOVE OR SWAP IT', 'the hint'); ok(!/matrix/.test(C.skew || ''), 'the column slanted: ' + C.skew);
+        ok(C.squadsBtn && C.squadsBtn !== 'none', 'SQUADS: ' + C.squadsBtn); same(C.swapBar, 'flex', 'the bar at the foot'); same((C.evo5 || {}).shown, 'none', 'the EVOLVE button'); ok(C.evoChips > 0, 'the EVOLVE row: ' + C.evoChips);
     });
 
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');

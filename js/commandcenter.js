@@ -444,6 +444,7 @@ function ccBuildFrame() {
     main.appendChild(_ccEl("div", "cc-filters")); main.lastChild.id = "ccFilters";
     const grid = _ccEl("div", "cc-grid"); grid.id = "ccGrid"; main.appendChild(grid);
     grid.addEventListener("pointerdown", _ccDragDown);   // (THE GLASS ROSTER: a card dragged up into a squad slot)
+    grid.addEventListener("scroll", _ccStripEdges, { passive: true });   // (THE GLASS ROSTER: the strip's ends fade where more cards are hidden)
     for (const id of ["ccSidePane", "ccStripPane"]) { const p = _ccEl("div", "cc-glpane"); p.id = id; main.insertBefore(p, main.firstChild); }   // (the glass panes behind the column and the strip, which scroll: game.html "THE GLASS ROSTER")
     const swp = _ccEl("div", "cc-swap"); swp.id = "ccSwap"; main.appendChild(swp);   // THE CAROUSEL: add it to the squad, swap it in for one of the three, or take it out
     body.appendChild(main);
@@ -488,7 +489,10 @@ function ccRender() {
     if (rec) { rec.style.display = ccOpenTab === "roster" && !car ? "" : "none"; const cost = typeof recruitPrice === "function" ? recruitPrice() : typeof RECRUIT_COST !== "undefined" ? RECRUIT_COST : 30, can = shardCount >= cost; rec.classList.toggle("dim", !can); const rs = rec.querySelector(".cc-rs"); if (rs) rs.textContent = cost ? "\u25c6" + cost : "FREE"; }   // (FREE: the tutorial's first recruit, js/clone.js recruitFreeNow)   // (the carousel has no recruit button at the top: its RECRUIT is the last tile of the strip)
     const sum = document.getElementById("ccSummary");
     if (sum) sum.textContent = "SQUAD " + partyMembers().length + "/" + PARTY.max + " \u00b7 " + partyPosted().length + " POSTED \u00b7 " + radialSquadStats().total + " UNITS";   // (how full the squad is, who holds rooms, how many followers there are)
-    const sqBtn = document.getElementById("ccSquadsBtn"); if (sqBtn) sqBtn.classList.toggle("on", ccSquadsOpen);
+    // THE GLASS ROSTER has no SQUADS button and no bar at the foot (the owner, 2026-12-20, of both: "Remove these, no purpose"): the squad's slots on top show the squad, take a follower by a drag or a
+    // tap, and its ✕ takes one out, which is all the SQUADS window (YOUR SQUAD) and the bar (ADD, SWAP ... IN FOR, REMOVE FROM SQUAD) did. The look before it keeps both (?glass=off).
+    const gl = car && ccGlass(); if (gl) ccSquadsOpen = false;
+    const sqBtn = document.getElementById("ccSquadsBtn"); if (sqBtn) { sqBtn.classList.toggle("on", ccSquadsOpen); sqBtn.style.display = gl ? "none" : ""; }
     partyBoxRender(); _ccGlassMarks(root); { const c = document.getElementById("ccSquadCount"); if (c) c.textContent = "YOUR SQUAD \u00b7 " + partyMembers().length + " / " + PARTY.max; const dis = document.getElementById("ccDisband"); if (dis) dis.disabled = !partyMembers().length; }   // (the squad box: the squad at a glance, js/party.js)
     const sqWin = document.getElementById("ccSquadWin"); if (sqWin) {
         sqWin.style.display = ccSquadsOpen ? "flex" : "none";
@@ -499,8 +503,8 @@ function ccRender() {
     const filters = document.getElementById("ccFilters"), grid = document.getElementById("ccGrid"), side = document.getElementById("ccSide"), foc = document.getElementById("ccFocus"), swp = document.getElementById("ccSwap");
     if (!filters || !grid || !side) return;
     grid.style.display = car ? "flex" : "grid"; filters.style.display = "flex"; side.style.display = "flex";
-    if (foc) foc.style.display = car ? "flex" : "none"; if (swp) swp.style.display = car ? "flex" : "none";
-    _ccDrawFilters(filters); _ccDrawGrid(grid); if (car) { try { _ccFocusDraw(foc); _ccSwapDraw(swp); } catch (e) { /* never take the game down */ } }
+    if (foc) foc.style.display = car ? "flex" : "none"; if (swp) swp.style.display = car && !gl ? "flex" : "none";
+    _ccDrawFilters(filters); _ccDrawGrid(grid); _ccStripEdges(); if (car) { try { _ccFocusDraw(foc); if (!gl) _ccSwapDraw(swp); } catch (e) { /* never take the game down */ } }
     { const sg = _ccSideSigNow(); if (sg !== _ccSideSig || !side.firstChild) { _ccSideSig = sg; const keep = side.scrollTop; try { if (car) _ccDrawSettings(side); else _ccDrawSide(side); } catch (e) {} side.scrollTop = keep; } }
 }
 function ccFocusUnit() { return _ccFocus; }   // (the squad box lights the slot of the creature in view: js/party.js)
@@ -755,6 +759,8 @@ function _ccFocusBuild(box) {
     const card = _ccEl("div", "cf-card"), art = _ccEl("div", "cf-art"), cv = _ccEl("canvas", "cf-cv"); cv.width = 128; cv.height = 128; art.appendChild(cv);
     const lv = _ccEl("span", "cf-lv"), el = _ccEl("span", "cf-el"), sc = _ccEl("span", "cf-sc"); art.appendChild(lv); art.appendChild(el); art.appendChild(sc);   // (sc: its subclass tag, js/cards.js)
     const eq = _ccEl("div", "cf-eqtabs"); eq.style.display = "none"; art.appendChild(eq);   // (THE GLASS ROSTER: its two equip cards, small tabs over the foot of its picture, _ccEqTabs)
+    const evo = _ccEl("button", "cf-evo"); evo.type = "button"; evo.style.display = "none"; art.appendChild(evo);   // (THE GLASS ROSTER: THE EVOLVE BUTTON on the foot of its picture, _ccEvoBtn)
+    _ccClick(evo, () => { const f = _ccFocus; if (f && f !== CC_YOU && !evo.disabled && typeof energyEvolvePick === "function") energyEvolvePick(f, null); });
     const txt = _ccEl("div", "cf-txt"), name = _ccEl("div", "cf-name"), state = _ccEl("span", "cf-state"), bars = _ccEl("div", "cf-bars"), strow = _ccEl("div", "cf-strow");
     const bar = (cls, k, box) => { const r = _ccEl("div", cls); r._k = k; r.appendChild(_ccEl("span", "cf-k", k)); const i = _ccEl("i"); i.appendChild(_ccEl("b")); r.appendChild(i); r.appendChild(_ccEl("em")); box.appendChild(r); return r; };
     const rows = ["HEALTH", "STRENGTH", "SPEED", "DEFENSE"].concat(CC_MORE_STATS.map(x => x[1]), ["ACCURACY", "INTELLIGENCE"]).map(k => bar("cf-bar", k, bars));
@@ -764,14 +770,16 @@ function _ccFocusBuild(box) {
     txt.appendChild(name); txt.appendChild(strow); txt.appendChild(bars); txt.appendChild(en);
     card.appendChild(art); card.appendChild(txt); card.appendChild(_ccEl("div", "cf-none", "NOBODY HERE: TAP RECRUIT, AT THE END OF THE STRIP, TO CALL A FOLLOWER"));
     const prev = arrow(-1), next = arrow(1); box.appendChild(prev); box.appendChild(card); box.appendChild(next);
-    return box._cf = { card, cv, lv, el, sc, name, state, rows, xps, prev, next, txt, en, enSig: null, pc: null, pcSig: null, key: null, done: false, eq, eqSig: null };
+    return box._cf = { card, cv, lv, el, sc, name, state, rows, xps, evo, evoSig: null, prev, next, txt, en, enSig: null, pc: null, pcSig: null, key: null, done: false, eq, eqSig: null };
 }
 function _ccFocusDraw(box) {
     const E = _ccFocusBuild(box), f = _ccFocus, list = _ccStripUnits(), walk = list.length > (f && list.indexOf(f) >= 0 ? 1 : 0);
     E.card.classList.toggle("none", !f); E.prev.disabled = E.next.disabled = !walk;
     const you = f === CC_YOU; E.card.classList.toggle("you", you); E.name.classList.toggle("tap", !!f && !you); if (E.pc) E.pc.style.display = you ? "" : "none";
     if (typeof cardArtUnitClass === "function") cardArtMark(E.card, f && !you ? cardArtUnitClass(f) : "");   // its backdrop, behind its picture and its numbers (js/cardart.js); the player's card has none (it is gold)
-    if (you || !f || f.isFollower !== true || typeof energyRow !== "function") { if (E.enSig !== "") { E.en.textContent = ""; E.enSig = ""; } }
+    const evoOn = !you && !!f && f.isFollower === true && !f.evolved && ccGlass() && typeof energySacrificeOn === "function" && energySacrificeOn() && typeof energyEvolvePick === "function";   // (THE EVOLVE BUTTON in place of its EVOLVE row)
+    _ccEvoBtn(E, evoOn ? f : null);
+    if (you || !f || f.isFollower !== true || typeof energyRow !== "function" || evoOn) { if (E.enSig !== "") { E.en.textContent = ""; E.enSig = ""; } }
     else { const sig = _ccUid(f) + "|" + f.evolved + "|" + f.element + "|" + energySlots(f).join() + "|" + energyHeld().map(el => el + energyCount(el)).join() + "|" + f.level; if (E.enSig !== sig) { E.enSig = sig; E.en.textContent = ""; E.en.appendChild(energyRow(f, "cf-en")); } }   // (made again only when what it shows changes)
     _ccEqTabs(E, you ? null : f);
     if (you) { _ccFocusYou(E); return; }
@@ -794,6 +802,30 @@ function _ccFocusDraw(box) {
     });
     const key = _ccUid(f) + "|" + f.evolved + "|" + f.element; if (E.key !== key) { E.key = key; E.done = false; _ccThumb(E.cv, f); }
     if (!E.done && f.evolved && typeof EVOLUTIONS !== "undefined") { const d = EVOLUTIONS[f.evolved]; if (d && d._img && d._img.complete) { E.done = true; _ccThumb(E.cv, f); } }   // (an evolved form's picture may still have been loading)
+}
+// THE STRIP'S ENDS (the owner, 2026-12-20, of a card cut off straight at the strip's end, poking out past the glass's slant: "Also this is unclean"): in the glass roster the strip fades out, along the pane's
+// slant, at an end where more cards are hidden (gl-fl at its start once it has scrolled, gl-fr at its end while there is more to its right); a full strip that does not scroll has neither (game.html)
+function _ccStripEdges() {
+    const g = typeof document !== "undefined" && document.getElementById ? document.getElementById("ccGrid") : null; if (!g || !g.classList || typeof g.classList.toggle !== "function") return;
+    const on = ccGlass(), x = +g.scrollLeft || 0, max = (+g.scrollWidth || 0) - (+g.clientWidth || 0);
+    g.classList.toggle("gl-fl", on && x > 2); g.classList.toggle("gl-fr", on && x < max - 2);
+}
+// THE EVOLVE BUTTON (the owner, 2026-12-20, of the EVOLVE row's chips, one for each element held: "Make the evolution button sleek, and maybe an icon involved as well. Don't show every element for the
+// button just one button one button somewhere that's not gonna break apart the whole screen."): in the glass roster, one button on the foot of an unevolved follower's picture (as its bay's card has EVOLVE
+// NOW on its picture, js/squadfly.js), in place of the row and its note. Lit and glowing once it can evolve and you hold an element's energy card: a tap opens the picker of the cards you hold, each saying
+// the form it would take (js/cardsui.js energyEvolvePick; the rules js/energy.js energyEvolve). Dim with a lock till then: LV 8 while it is short of the level, NO CARDS when you hold none, LOCKED for any
+// other reason (the Circuit's tutorial holding it), the reason in full as its label. (Its words, its icon, its place and its gold: the agent's, provisional.)
+const CC_EVO_ICON = '<svg class="cf-evo-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l8.1 4.7v9.4L12 21.4l-8.1-4.7V7.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.2 12.6L12 8.8l3.8 3.8M8.2 16.2L12 12.4l3.8 3.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function _ccEvoBtn(E, f) {
+    const b = E.evo; if (!b) return;
+    if (!f) { if (b.style.display !== "none") b.style.display = "none"; E.evoSig = null; return; }
+    const why = energyEvolveWhyNot(f, null), held = energyHeldElements().length > 0, can = !why && held;
+    const sub = can ? "" : !((f.level || 0) >= ENERGY.evolveLevel) ? "LV " + ENERGY.evolveLevel : !why ? "NO CARDS" : "LOCKED", sig = (can ? "go" : "lock") + "|" + sub + "|" + (why || "");
+    if (b.style.display === "none") b.style.display = "";
+    if (E.evoSig === sig) return; E.evoSig = sig;
+    b.disabled = !can; b.classList.toggle("go", can);
+    b.innerHTML = (can ? CC_EVO_ICON : typeof energyGlyph === "function" ? energyGlyph("lock", "cf-evo-ic") : "") + '<span class="cf-evo-t">EVOLVE</span>' + (sub ? "<small>" + sub + "</small>" : "");
+    b.setAttribute("aria-label", can ? "EVOLVE: CHOOSE THE ENERGY CARD TO GIVE UP" : "EVOLVE: " + (why || "NO ENERGY CARDS · THEY COME IN PACKS"));
 }
 // the player's health: a count of hits (js/config.js PLAYER_HITS, js/init.js health), not hit points
 function _ccYouHits() { const mx = typeof PLAYER_HITS !== "undefined" ? PLAYER_HITS : 3, hp = typeof health === "number" ? Math.max(0, Math.min(mx, Math.round(health))) : mx; return { hp, mx }; }
