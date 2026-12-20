@@ -80,7 +80,7 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
     var OUTS = function () { return QA('#ccGrid .cc-card').filter(function (c) { return c._unit && c._unit.isFollower && !partyIsMember(c._unit); }); };
     var C = out.cc = { glass: ccGlass(), open: !!ccOpenTab, slots: QA('#ccSquadBox .sb-slot').length, hint: Q('#ccSquadHint') ? Q('#ccSquadHint').textContent : null, art: R('#ccRoot .cf-art'), cv: R('#ccRoot .cf-art .cf-cv'), eqShown: CS('#ccRoot .cf-eqtabs', null, 'display'),
       rows: QA('#ccSide .cc-dd-k').map(function (e) { return e.textContent; }), tabs0: TABS(), side: R('#ccSide'), pane: R('#ccSidePane'), skew: CS('#ccSide', null, 'transform'), outs: OUTS().length };
-    equipGrant('ward_fire'); equipGrant('ward_ice'); C.put = equipPut(m0, 0, 'ward_fire'); ccRender(); step(1); C.worn = equipSlots(m0).join(); C.tabs1 = TABS(); C.ward = { n: equipCard('ward_fire').name, d: equipShortText(equipCard('ward_fire')) };
+    equipGrant('ward_fire'); equipGrant('ward_ice'); C.put = equipPut(m0, 0, 'ward_fire'); ccRender(); step(1); C.worn = equipSlots(m0).join(); C.tabs1 = TABS(); C.cv1 = R('#ccRoot .cf-art .cf-cv'); C.badges = ['.cf-lv', '.cf-el', '.cf-sc'].map(function (k) { return R('#ccRoot .cf-art ' + k); }); C.ward = { n: equipCard('ward_fire').name, d: equipShortText(equipCard('ward_fire')) };
     var et = QA('#ccRoot .cf-eqtab')[1]; if (et) { et.click(); C.pick = cardPickIsOpen() ? _cpOpen.key : null; cardPickClose(); ccRender(); }
     if (C.glass) {
       var sl = function (i) { return Q('#ccSquadBox .sb-slot[data-slot="' + i + '"]'); };
@@ -94,6 +94,16 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         C.overGl = sl(0).getAttribute('data-gl'); C.ghost = !!Q('#ccRoot .gl-ghost'); C.tag = Q('#ccRoot .gl-ghost .gl-tag') ? Q('#ccRoot .gl-ghost .gl-tag').textContent : null; C.src = !!Q('#ccRoot .gl-src');
         PE('pointerup', x1, y1); C.ord2 = ORD(); C.ghost2 = !!Q('#ccRoot .gl-ghost'); C.focus2 = NM(ccFocusUnit()); C.hint2 = Q('#ccSquadHint').textContent;
       }
+    }
+    // THE STATS SORT: STATS in the filter row, its list, POWER picked (the strip highest first, each card its POWER), then ALL (the strip back in its own order, the squad first)
+    var sb = Q('#ccRoot [data-dd="stat"]'); C.statBtn = !!sb;
+    if (sb) {
+      sb.click(); ccRender(); C.statList = QA('#ccRoot .cc-fdd-list .cc-bl').map(function (e) { return e.textContent; });
+      var po = QA('#ccRoot .cc-fdd-list .cc-btn').filter(function (b) { return b.textContent.trim() === 'POWER'; })[0]; if (po) { po.click(); ccRender(); }
+      C.statLabel = Q('#ccRoot [data-dd="stat"]').textContent.replace(/[\u25be\u25b4]/g, '').trim();
+      C.statStrip = QA('#ccGrid .cc-card').filter(function (c) { return c._unit; }).map(function (c) { return { p: Math.round(c._unit.power || 0), t: (c.querySelector('.cc-status') || {}).textContent }; });
+      var all = QA('#ccRoot .cc-filters > .cc-btn')[0]; if (all) { all.click(); ccRender(); }
+      var c0 = QA('#ccGrid .cc-card').filter(function (c) { return c._unit; })[0]; C.statAfter = ccFilter.stat || null; C.firstAfter = c0 ? partyIsMember(c0._unit) && c0._unit.partySlot === 0 : null;
     }
     ccClose();
   } catch (e) { out.threw = out.threw || String(e && e.stack || e).slice(0, 600); }
@@ -170,12 +180,13 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         ok(/^matrix\(1, 0, -0\.158/.test(C.skew || ''), 'the column not on the slant: ' + C.skew); ok(C.pane && C.side && C.pane[2] <= ON.W && C.side[2] <= ON.W, 'the column out of the window: ' + C.pane + ' / ' + C.side);
         ok(C.rows.some(k => /^TEAM POSITION/.test(k)) && C.rows.indexOf('PLAY STYLE') >= 0 && !C.rows.some(k => /^CARD \d/.test(k)), 'the column\'s rows: ' + C.rows); ok(C.outs >= 2, 'the followers out of the squad: ' + C.outs);
     });
-    check('its two equip cards, small tabs stacked over the foot of its picture and the picture above them; empty, each a blank tab (CARD n, EMPTY, NO CARDS YET); HEAT SHIELD put on (and another card had) shows its picture, name and words, the other still blank and the same size; the blank tab tapped opens the picker for its slot', () => {
+    check('its two equip cards, small tabs stacked at the top of its picture, above the follower (its picture under them, its LV, element and species at the picture\'s foot); empty, each a blank tab (CARD n, EMPTY, NO CARDS YET); HEAT SHIELD put on (and another card had) shows its picture, name and words, the other still blank and the same size; the blank tab tapped opens the picker for its slot', () => {
         if (ON === null) { console.log('       (no Chromium here: not run)'); return; }
         const C = ON.cc; ok(C && C.eqShown !== 'none', 'the tabs hidden'); same(C.tabs0.length, 2, 'the tabs');
         C.tabs0.forEach((t, i) => { ok(t.empty && t.k === 'CARD ' + (i + 1) && t.n === 'EMPTY' && t.d === 'NO CARDS YET', 'an empty tab\'s words: ' + JSON.stringify(t)); ok(t.r[0] >= C.art[0] && t.r[2] <= C.art[2] && t.r[1] >= C.art[1] && t.r[3] <= C.art[3], 'a tab off the picture: ' + t.r + ' / ' + C.art); });
-        const [a, b] = C.tabs0; ok(b.r[1] >= a.r[3] && near(b.r[3], C.art[3] - 8, 3) && near(a.r[3] - a.r[1], b.r[3] - b.r[1]), 'not stacked at the picture\'s foot: ' + a.r + ' / ' + b.r + ' / ' + C.art);
-        ok(C.cv && C.cv[3] <= a.r[1] + 2, 'the picture runs under the tabs: ' + C.cv + ' / ' + a.r);
+        const [a, b] = C.tabs0; ok(b.r[1] >= a.r[3] && near(a.r[1], C.art[1] + 10, 3) && near(a.r[3] - a.r[1], b.r[3] - b.r[1]), 'not stacked at the picture\'s top: ' + a.r + ' / ' + b.r + ' / ' + C.art);
+        ok(C.cv && C.cv[1] >= b.r[3] - 2 && near(C.cv[3], C.art[3] - 2, 2), 'the follower not under the tabs: ' + C.cv + ' / ' + b.r);
+        ok(C.badges.every(r => r && r[1] >= C.tabs1[1].r[3] && r[3] <= C.art[3]), 'LV, element or species not at the foot, clear of the tabs: ' + JSON.stringify(C.badges) + ' / ' + C.tabs1[1].r);
         same(C.put, true, 'equipPut'); same(C.worn, 'ward_fire,', 'the card worn'); const [w, e] = C.tabs1;
         ok(w && !w.empty && w.n === C.ward.n && w.d === C.ward.d && w.pic && /^CARD 1 \u00b7 /.test(w.k), 'the worn tab: ' + JSON.stringify(w) + ' / ' + JSON.stringify(C.ward));
         ok(e && e.empty && e.d === 'TAP TO PUT A CARD ON' && near(e.r[3] - e.r[1], w.r[3] - w.r[1]), 'the blank tab: ' + JSON.stringify(e)); same(C.pick, 'card1', 'the picker the blank tab opened');
@@ -192,6 +203,14 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         same(C.overGl, 'DROP \u00b7 ' + was + ' OUT', 'the slot\'s label'); same(C.ghost, true, 'the ghost'); same(C.tag, C.overGl, 'the words on the ghost\'s tag'); same(C.src, true, 'the card dimmed');
         same(slotOf(C.ord2, 0), C.dragWho, 'slot 1 after the drop (' + C.ord2 + ')'); ok(outOf(C.ord2, was), was + ' still in the squad: ' + C.ord2);
         same(C.ghost2, false, 'the ghost left behind'); same(C.focus2, C.dragWho, 'in view'); same(C.hint2, HINT, 'the hint after');
+    });
+
+    check('THE STATS SORT (the owner: "it should be stats, and it has a drop down [...] highest to lowest of that certain stat"): STATS in the filter row lists the card\'s stats and ACCURACY and INTELLIGENCE; POWER puts the strip highest first, each card its POWER; ALL puts it back, the squad first', () => {
+        if (ON === null) { console.log('       (no Chromium here: not run)'); return; }
+        const C = ON.cc; same(C.statBtn, true, 'the STATS drop-down');
+        same((C.statList || []).join(), 'ALL,HEALTH,POWER,SPEED,DEFENSE,ATTACK,SP. ATTACK,AIM (REAL-TIME),WILL,ACCURACY,INTELLIGENCE', 'its list'); same(C.statLabel, 'STATS \u00b7 POWER', 'its label');
+        const S = C.statStrip || []; ok(S.length >= 5, 'the strip: ' + S.length); ok(S.every((x, i) => !i || S[i - 1].p >= x.p), 'not highest first: ' + S.map(x => x.p)); ok(S.every(x => x.t === 'POWER ' + x.p), 'a card\'s words: ' + S.map(x => x.t));
+        same(C.statAfter, null, 'ALL left the sort'); same(C.firstAfter, true, 'after ALL the strip\'s first card is not slot 1\'s');
     });
 
     const OFF = realPage('dev&tutorial=skip&engine=3d&battles=cards&instinct&glass=off', POST, '1366,886');

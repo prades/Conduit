@@ -204,7 +204,7 @@ function drawSelectedUnitRings() {
 // ═════════ THE OVERLAY (DOM) ═════════
 let _ccSideSig = "";   // the side panel is redrawn only when what it shows changes: a redraw every tick lost taps and sent the panel back to its top
 let ccSquadsOpen = false, _ccDD = null, _ccSqWinSig = "";   // the SQUADS window (YOUR SQUAD), redrawn the same way; the one settings drop-down that is open in the side panel
-let ccOpenTab = null, ccFilter = { element: null, role: null, kind: null, squad: null, species: null }, ccRerollArmed = false, _ccTimer = 0;   // ccOpenTab: "roster" while the overlay is open (its one page), null when it is shut
+let ccOpenTab = null, ccFilter = { element: null, role: null, kind: null, squad: null, species: null, stat: null }, ccRerollArmed = false, _ccTimer = 0;   // ccOpenTab: "roster" while the overlay is open (its one page), null when it is shut
 const _ccCards = new Map();   // unit → its card element (updated in place, so a click is never lost to a redraw)
 
 function _ccEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -226,7 +226,25 @@ function _ccStripSort(a, b) {
     if (ma) return (a.partySlot || 0) - (b.partySlot || 0);
     return (!!b.evolved - !!a.evolved) || ((b.level || 1) - (a.level || 1));
 }
-function _ccStripUnits() { return ccUnits(ccFilter).sort(_ccStripSort); }
+function _ccStripUnits() { const s = ccSortStat(), list = ccUnits(ccFilter); return s ? list.sort((a, b) => (_ccStatNum(s, b) - _ccStatNum(s, a)) || _ccStripSort(a, b)) : list.sort(_ccStripSort); }
+// THE STATS SORT (the owner, 2026-12-20: "There should be another filter option there in the middle row. It should be stats, and it has a drop down, and you can choose a stat and then filter by that stat,
+// and it'll be highest to lowest of that certain stat."): STATS in the filter row, a drop-down of the stats the card in view shows (by the same numbers; HEALTH its most, SPEED its pace under its tier) and the
+// card battles' ACCURACY and INTELLIGENCE; one picked puts the strip in its order, highest first (the squad no longer first; its slot numbers still on its cards), and each strip card says its number in place of
+// its state. ALL, or STATS · ALL, puts the strip back in its own order. (The carousel only: the old grid sorts as it did.)
+let _ccSortList = null;
+function ccSortStats() {
+    if (_ccSortList) return _ccSortList;
+    const st = k => a => a.stats ? Math.round(a.stats[k] || 0) : 0;
+    const L = [{ id: "health", label: "HEALTH", get: a => Math.round(a.maxHealth || 0) }, { id: "power", label: "POWER", get: a => Math.round(a.power || 0) },
+        { id: "speed", label: "SPEED", get: a => Math.round((a.moveSpeed || 0) * 1000), show: a => typeof cardBattleSpeedTier === "function" ? cardBattleSpeedTier(a) : null },
+        { id: "defense", label: "DEFENSE", get: st("defense") }, { id: "attack", label: "ATTACK", get: st("attack") }].concat(CC_MORE_STATS.map(([k, label]) => ({ id: k, label, get: st(k) })));
+    if (typeof accuracyOf === "function") L.push({ id: "hit", label: "ACCURACY", get: a => accuracyOf(a), show: a => typeof accuracyPct === "function" && accuracyPct(a) !== null ? accuracyPct(a) + "%" : null });
+    if (typeof intelligenceOf === "function") L.push({ id: "intel", label: "INTELLIGENCE", get: a => intelligenceOf(a), show: a => typeof intelligencePct === "function" && intelligencePct(a) !== null ? intelligencePct(a) + "%" : null });
+    return (_ccSortList = L);
+}
+function ccSortStat() { return ccFilter && ccFilter.stat && ccCarousel() ? ccSortStats().find(x => x.id === ccFilter.stat) || null : null; }
+function _ccStatNum(s, a) { const v = s.get(a); return Number.isFinite(v) ? v : -Infinity; }
+function _ccStatText(s, a) { const v = s.show ? s.show(a) : null; return s.label + " " + (v !== null && v !== undefined ? v : Number.isFinite(s.get(a)) ? s.get(a) : "\u2014"); }
 // the creature in view stays the same one until it is gone (dead, made again): then the one that is picked on its own (the ring's ROSTER CARD), else the first the strip lists (a squad member first), else anyone
 function _ccFocusEnsure() {
     if (_ccFocus === CC_YOU) return _ccFocus;   // (the player's card stays in view until something else is picked)
@@ -499,7 +517,7 @@ function _ccDrawFilters(box) {
     box.textContent = "";
     const add = (label, col, on, fn) => box.appendChild(_ccBtn(label, col, on, fn, "small"));
     const gap = () => { if (car && box.lastChild && box.lastChild.classList) box.lastChild.classList.add("sep"); };   // (the carousel sets the groups apart)
-    add("ALL", "#19e6c1", !ccFilter.element && !ccFilter.role && !ccFilter.kind && !ccFilter.squad && !ccFilter.species, () => { ccFilter = { element: null, role: null, kind: null, squad: null, species: null }; _ccFiltDD = null; }); gap();
+    add("ALL", "#19e6c1", !ccFilter.element && !ccFilter.role && !ccFilter.kind && !ccFilter.squad && !ccFilter.species && !ccFilter.stat, () => { ccFilter = { element: null, role: null, kind: null, squad: null, species: null, stat: null }; _ccFiltDD = null; }); gap();
     const dd = (key, title, list, cur, set) => {
         const pick = list.find(o => o.id === cur), open = _ccFiltDD === key, w = _ccEl("span", "cc-fdd" + (open ? " open" : ""));
         const b = _ccBtn(title + " \u00b7 " + (pick ? pick.label : "ALL"), pick ? pick.col : "#8aa0c8", !!pick, () => { _ccFiltDD = open ? null : key; }, "small");
@@ -510,7 +528,9 @@ function _ccDrawFilters(box) {
     dd("class", "CLASS", ATTACK_STYLES.map(x => ({ id: x.id, label: x.label, col: x.col })), ccFilter.role, v => { ccFilter.role = v; });
     dd("element", "ELEMENT", (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).filter(el => owned.indexOf(el.id) >= 0).map(el => ({ id: el.id, label: el.label, col: el.color })), ccFilter.element, v => { ccFilter.element = v; });
     const spCol = typeof CARD_ART !== "undefined" && CARD_ART.species ? CARD_ART.species : {};
-    dd("species", "SPECIES", (typeof EQUIP_SUBCLASSES !== "undefined" ? EQUIP_SUBCLASSES : []).map(s => ({ id: s.id, label: s.label, col: spCol[s.id] || "#cfd6dd" })), ccFilter.species, v => { ccFilter.species = v; }); gap();
+    dd("species", "SPECIES", (typeof EQUIP_SUBCLASSES !== "undefined" ? EQUIP_SUBCLASSES : []).map(s => ({ id: s.id, label: s.label, col: spCol[s.id] || "#cfd6dd" })), ccFilter.species, v => { ccFilter.species = v; });
+    if (car) dd("stat", "STATS", ccSortStats().map(x => ({ id: x.id, label: x.label, col: "#ffd23f" })), ccFilter.stat || null, v => { ccFilter.stat = v; });   // (THE STATS SORT: highest first)
+    gap();
     gap();
     if (car) return;   // (the carousel picks one creature at a time: no SELECT SHOWN, no CLEAR)
     const sp = _ccEl("span", "cc-spacer"); box.appendChild(sp);
@@ -611,7 +631,9 @@ function _ccUpdateCard(card, r) {
       bar.querySelector("i").style.width = Math.round(r.hp * 100) + "%"; if (bar.className !== cls) bar.className = cls; const n = bar.querySelector(".cc-hpn"); if (n && n.textContent !== hpN + "/" + mxN) n.textContent = hpN + "/" + mxN;
       const xb = card.querySelector(".cc-xp"), p = xb && typeof xpProgress === "function" ? xpProgress(u) : null;
       if (xb) { xb.style.display = p ? "" : "none"; if (p) { const xw = Math.round(p.frac * 100) + "%", xi = xb.querySelector("i"); if (xi.style.width !== xw) xi.style.width = xw; const tt = "XP " + xpText(p) + (p.evo ? " · " + xpEvoText(p) : ""); if (xb.title !== tt) xb.title = tt; } } }
-    const st = card.querySelector(".cc-status"); if (st) { st.textContent = r.status ? r.status.text + (r.status.room ? " \u00b7 " + r.status.room : "") : ""; st.setAttribute("style", r.status ? "--c:" + r.status.col + ";" : "display:none;"); }   // (a follower holding a room says which)
+    const st = card.querySelector(".cc-status"), so = ccSortStat();
+    if (st && so) { const t = _ccStatText(so, r.unit); if (st.textContent !== t) st.textContent = t; st.setAttribute("style", "--c:#ffd23f;"); }   // (THE STATS SORT: its number, in place of its state)
+    else if (st) { st.textContent = r.status ? r.status.text + (r.status.room ? " \u00b7 " + r.status.room : "") : ""; st.setAttribute("style", r.status ? "--c:" + r.status.col + ";" : "display:none;"); }   // (a follower holding a room says which)
     const tags = card.querySelector(".cc-tags"), want = [];
     want.push(({ brawler: "BRAWL", sniper: "MAGE", camper: "TECH" })[r.role] || "BRAWL");
     want.push(r.playStyle === "defensive" ? "CAUT" : r.playStyle === "aggressive" ? "RECK" : r.playStyle === "tank" ? "TANK" : "BAL");

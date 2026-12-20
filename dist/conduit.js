@@ -17517,7 +17517,7 @@ function drawSelectedUnitRings() {
 }
 let _ccSideSig = "";
 let ccSquadsOpen = false, _ccDD = null, _ccSqWinSig = "";
-let ccOpenTab = null, ccFilter = { element: null, role: null, kind: null, squad: null, species: null }, ccRerollArmed = false, _ccTimer = 0;
+let ccOpenTab = null, ccFilter = { element: null, role: null, kind: null, squad: null, species: null, stat: null }, ccRerollArmed = false, _ccTimer = 0;
 const _ccCards = new Map();
 function _ccEl(tag, cls, text) { const e = document.createElement(tag); if (cls)
     e.className = cls; if (text != null)
@@ -17539,7 +17539,24 @@ function _ccStripSort(a, b) {
         return (a.partySlot || 0) - (b.partySlot || 0);
     return (!!b.evolved - !!a.evolved) || ((b.level || 1) - (a.level || 1));
 }
-function _ccStripUnits() { return ccUnits(ccFilter).sort(_ccStripSort); }
+function _ccStripUnits() { const s = ccSortStat(), list = ccUnits(ccFilter); return s ? list.sort((a, b) => (_ccStatNum(s, b) - _ccStatNum(s, a)) || _ccStripSort(a, b)) : list.sort(_ccStripSort); }
+let _ccSortList = null;
+function ccSortStats() {
+    if (_ccSortList)
+        return _ccSortList;
+    const st = k => a => a.stats ? Math.round(a.stats[k] || 0) : 0;
+    const L = [{ id: "health", label: "HEALTH", get: a => Math.round(a.maxHealth || 0) }, { id: "power", label: "POWER", get: a => Math.round(a.power || 0) },
+        { id: "speed", label: "SPEED", get: a => Math.round((a.moveSpeed || 0) * 1000), show: a => typeof cardBattleSpeedTier === "function" ? cardBattleSpeedTier(a) : null },
+        { id: "defense", label: "DEFENSE", get: st("defense") }, { id: "attack", label: "ATTACK", get: st("attack") }].concat(CC_MORE_STATS.map(([k, label]) => ({ id: k, label, get: st(k) })));
+    if (typeof accuracyOf === "function")
+        L.push({ id: "hit", label: "ACCURACY", get: a => accuracyOf(a), show: a => typeof accuracyPct === "function" && accuracyPct(a) !== null ? accuracyPct(a) + "%" : null });
+    if (typeof intelligenceOf === "function")
+        L.push({ id: "intel", label: "INTELLIGENCE", get: a => intelligenceOf(a), show: a => typeof intelligencePct === "function" && intelligencePct(a) !== null ? intelligencePct(a) + "%" : null });
+    return (_ccSortList = L);
+}
+function ccSortStat() { return ccFilter && ccFilter.stat && ccCarousel() ? ccSortStats().find(x => x.id === ccFilter.stat) || null : null; }
+function _ccStatNum(s, a) { const v = s.get(a); return Number.isFinite(v) ? v : -Infinity; }
+function _ccStatText(s, a) { const v = s.show ? s.show(a) : null; return s.label + " " + (v !== null && v !== undefined ? v : Number.isFinite(s.get(a)) ? s.get(a) : "\u2014"); }
 function _ccFocusEnsure() {
     if (_ccFocus === CC_YOU)
         return _ccFocus;
@@ -18095,7 +18112,7 @@ function _ccDrawFilters(box) {
     const add = (label, col, on, fn) => box.appendChild(_ccBtn(label, col, on, fn, "small"));
     const gap = () => { if (car && box.lastChild && box.lastChild.classList)
         box.lastChild.classList.add("sep"); };
-    add("ALL", "#19e6c1", !ccFilter.element && !ccFilter.role && !ccFilter.kind && !ccFilter.squad && !ccFilter.species, () => { ccFilter = { element: null, role: null, kind: null, squad: null, species: null }; _ccFiltDD = null; });
+    add("ALL", "#19e6c1", !ccFilter.element && !ccFilter.role && !ccFilter.kind && !ccFilter.squad && !ccFilter.species && !ccFilter.stat, () => { ccFilter = { element: null, role: null, kind: null, squad: null, species: null, stat: null }; _ccFiltDD = null; });
     gap();
     const dd = (key, title, list, cur, set) => {
         const pick = list.find(o => o.id === cur), open = _ccFiltDD === key, w = _ccEl("span", "cc-fdd" + (open ? " open" : ""));
@@ -18114,6 +18131,8 @@ function _ccDrawFilters(box) {
     dd("element", "ELEMENT", (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).filter(el => owned.indexOf(el.id) >= 0).map(el => ({ id: el.id, label: el.label, col: el.color })), ccFilter.element, v => { ccFilter.element = v; });
     const spCol = typeof CARD_ART !== "undefined" && CARD_ART.species ? CARD_ART.species : {};
     dd("species", "SPECIES", (typeof EQUIP_SUBCLASSES !== "undefined" ? EQUIP_SUBCLASSES : []).map(s => ({ id: s.id, label: s.label, col: spCol[s.id] || "#cfd6dd" })), ccFilter.species, v => { ccFilter.species = v; });
+    if (car)
+        dd("stat", "STATS", ccSortStats().map(x => ({ id: x.id, label: x.label, col: "#ffd23f" })), ccFilter.stat || null, v => { ccFilter.stat = v; });
     gap();
     gap();
     if (car)
@@ -18349,8 +18368,14 @@ function _ccUpdateCard(card, r) {
             }
         }
     }
-    const st = card.querySelector(".cc-status");
-    if (st) {
+    const st = card.querySelector(".cc-status"), so = ccSortStat();
+    if (st && so) {
+        const t = _ccStatText(so, r.unit);
+        if (st.textContent !== t)
+            st.textContent = t;
+        st.setAttribute("style", "--c:#ffd23f;");
+    }
+    else if (st) {
         st.textContent = r.status ? r.status.text + (r.status.room ? " \u00b7 " + r.status.room : "") : "";
         st.setAttribute("style", r.status ? "--c:" + r.status.col + ";" : "display:none;");
     }
