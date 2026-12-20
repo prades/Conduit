@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-20
 
-### Not stamped · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17mi`) · FIXED: A MODIFY CARD COULD NOT GO ON A SECONDARY OR ULTIMATE (AFFINITY NOWHERE)
+### Build `2026-11-17mj` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17mi`) · FIXED: A MODIFY CARD COULD NOT GO ON A SECONDARY OR ULTIMATE (AFFINITY NOWHERE)
 - **The ask** (the owner, 2026-12-20): "I can't play the card Affinity on my Manta Ray creature. I don't know why."
 - **Why:** AFFINITY goes only on a Secondary or an Ultimate (the basic hit takes no energy bonus), and a MODIFY card goes on an attack by being let go on that attack's card. But no view of the hand had an attack card in it: a follower's TACTIC CARDS show only the hand and its ATTACK MOVES only its attacks. So every MODIFY card could go only on the basic hit (let go on the follower), and AFFINITY was refused there. A follower's TACTIC CARDS also hid a MODIFY card when no enemy was in its basic hit's reach.
 - **Fixed** (`js/cardfan.js` `cardFanTargets`, `_cfMtMake`, `_cfMayPlay`; `js/cardbattle.js` `_cbDragMove`, `_cbDragEnd`, AFFINITY's line): while a MODIFY card is dragged, the attack cards (basic, SECONDARY, ULTIMATE) of the follower it is held over rise in the middle where the hand stood, to be let go on; from a follower's TACTIC CARDS, that follower's rise at once. Let go on the follower itself, it goes on the basic hit as before; AFFINITY there now says LET GO ON ITS SECONDARY OR ULTIMATE CARD. Canonical: `CARD-BATTLES.md` "A MODIFY card's attacks rise". *The agent's, provisional:* the cards rising and where; hovering a follower to choose whose.
