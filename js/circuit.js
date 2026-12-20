@@ -69,6 +69,7 @@ const CIRCUIT = {
     colours: { fire: "#ff8a3a", ice: "#7fd8ff", electric: "#ffe733", toxic: "#8cff5a", flux: "#c07bff", core: "#ffd27a", blossom: "#ff8fd0", water: "#4fb6ff", ground: "#d2a86e" },   // the style's colour (its band, eye, capsules)
     room: 2.4,              // tiles of open floor round a robot's spot
     reach: 6,               // how near you are to it for a tap to challenge (tiles)
+    talkLife: 180,          // ITS CHALLENGE LINE IN A CARD BATTLE, frames once typed (about 3 s; the owner, 2026-12-20: the speech box "out of the way", not staying through your turn; the number the agent's, PROVISIONAL). The other lines keep the reading pace (js/dialogue.js DIALOGUE.dwell)
     popOut: 1.6,            // how far in front of it its forms land (tiles), a hex apart
     popEvery: 14,           // frames between one form and the next popping out
     vs: { hold: 1400, out: 380 },   // THE CHALLENGE'S BARS (circuitPrompt): ms a robot's own challenge holds its bars (no buttons), ms the bars take to sweep out. The agent's, provisional
@@ -294,7 +295,7 @@ function circuitChallenge(id, led) {
 }
 // THE ROBOT TALKS (js/dialogue.js): its line for a moment (hello, challenge, lose, win), once a moment until something else happens; its picture and its style's colour in the box
 function circuitSpeaker(r) { return { isRobot: true, name: r.def.name, col: r.col, style: r.def.style, id: r.id }; }
-function _ciTalk(r, moment) { const L = CIRCUIT.lines && CIRCUIT.lines[r.id], t = L && L[moment]; if (!t || typeof dialogueSay !== "function") return false; dialogueSay(circuitSpeaker(r), t, { key: "circuit:" + r.id + ":" + moment + ":" + (r.wins || 0) + ":" + (r.losses || 0), group: "circuit:" + r.id, now: moment !== "hello" }); return true; }
+function _ciTalk(r, moment) { const L = CIRCUIT.lines && CIRCUIT.lines[r.id], t = L && L[moment]; if (!t || typeof dialogueSay !== "function") return false; dialogueSay(circuitSpeaker(r), t, { key: "circuit:" + r.id + ":" + moment + ":" + (r.wins || 0) + ":" + (r.losses || 0), group: "circuit:" + r.id, now: moment !== "hello", life: moment === "challenge" ? CIRCUIT.talkLife : 0 }); return true; }
 function _ciSay(r, text) { if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y, text, color: r.col, size: 14, life: 90, vy: -0.03 }); }
 function _ciPop(A) {
     const r = A.r, i = A.made, U = A.lineup || circuitLineup(r), f = (U.eggs ? circuitRivalEgg : circuitRival)(U.forms[i], U.level, A.spots[i]); A.made++;

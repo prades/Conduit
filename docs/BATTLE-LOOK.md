@@ -123,6 +123,7 @@ What it is today:
 - **No pile-ups:** words that would overlap stack upward, the newest moving up a line until it is clear.
 - **Fonts:** free-licensed (SIL Open Font License), shipped with the game (nothing loaded from elsewhere), and cut down to the letters and digits the game shows.
 - **As built** (`2026-11-11i`): the new numbers and words are drawn only in the battle view; out of a fight they are as before. The size is 1.8× (as drafted), not twice.
+- **In the card battles since `2026-11-17lu`** (the owner, 2026-12-20: "Bigger hit numbers", in a colour per damage type; `CARD-BATTLES.md` §2.98): a hit's number 1.5× that again and in its damage type's colour (slashing red, piercing yellow, projectile cyan, crushing orange, earthquake tan, no type purple; an elemental hit its element's). The colours the agent's, provisional.
 - **Which face a number takes:**
   - The type of the hit's attack: a follower's from its form, anyone else's from the hit.
   - A hit with no type (a burn's or a poison's tick, a pool, a reflected hit, a card's echo) takes the status face.

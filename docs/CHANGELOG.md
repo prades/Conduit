@@ -4,6 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-20
 
+### Build `2026-11-17lu` · branch `claude/element-chart` (over `2026-11-17lt`) · THE ROBOT EASY TO READ IN A BATTLE
+- **The ask** (the owner, 2026-12-20): "Go through and make sure that the robot in battle is easy to read for the player." After the agent's audit, the owner picked four in question boxes: "Say the robot's move", "Speech box out of the way", "Robot card by YOU card", "Bigger hit numbers" (`CARD-BATTLES.md` §2.98).
+- **Its move in the banner** (`js/cardbattle.js` `_cbFoeSay`): FIRE CARRIER · QUILLSTONE: EMBER SLASH → BRAWLER, for its hit, its Secondary, its Ultimate, a walk or a block (ENEMY TURN · QUILLSTONE before).
+- **Its speech box:** the challenge line goes about 3 s after it is typed (`CIRCUIT.talkLife`; `js/dialogue.js` a line's `life`), and the enemies' pins keep off the box while it shows (`_cbPinCands`).
+- **Its card** (`js/cardfan.js` `_cfRobPlate`, `game.html` `.cf-rob`): a plate over YOU's with its picture, name, element, cards in hand and in deck, and the energy on its forms.
+- **Bigger hit numbers** (`CARD_BATTLE.floorLook.num` 1.5, `CARD_BATTLE.numCol`): in a colour for each damage type (elemental keeps its element's).
+- **Fixed with it:** `js/dialogue.js` `_dlgImg` asks for no picture where the page has no `Image` (a test's stand-in page).
+- **The agent's, provisional:** the 3 s, the card's look, the colours, the 1.5×.
+- **Checked:** `tests/cardbattle.js` EASY TO READ; the full run (136 suites, 13 min): all passing but two checks that fail now and then, the same on untouched main (`2026-11-17lt`): THE ROBOTS ROLL THEIR OWN ACCURACY (`cardbattle`; 1 in 5 runs on main, 2 in 7 here) and SWEET SCENT (`secondattacks`); each passed on its rerun. In a real browser, the Fire Carrier's battle (pictures `design/battle-readability/`). Not tested on an iPad.
+
 ### Build `2026-11-17lt` · branch `claude/friendly-thompson-w581x0` (over `2026-11-17ls`) · R4: THE ROBOTS' FORMS CAST THEIR SECONDARIES AND ULTIMATES
 - **The ask** (the owner, 2026-12-20): "make sure that the robots are utilizing their full kit when it comes to battles". Until now a robot's forms struck with their everyday hit only (Brak's SINKHOLE apart).
 - **The plan** (`js/circuitcards.js` `_ccCast`, `CIRCUIT_CAST`): as it plans a round a robot's form may plan its Ultimate, else its Secondary, paid then in energy as yours (the form's, then the hand), aimed where its shape takes in the most of your followers. Ultimate: 2 of yours in its shape (1 when you have one standing). Secondary: 2 for a spread one, 1 for one that is not; a shield, copies, a wall or a zone when one of yours is within 3 hexes. CHANNELER casts only in its surge round; QUAKE's DUSTJAW still saves for SINKHOLE. The thresholds are the agent's, **provisional**.

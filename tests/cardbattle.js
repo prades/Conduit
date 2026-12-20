@@ -3313,6 +3313,27 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.swallow, 'true,true,true,true', 'ABSOLUTE ZERO: held, no order for one held, the battle on'); same(r.out, true, 'let go');
     });
 
+    check('EASY TO READ (2026-12-20; the owner: "make sure that the robot in battle is easy to read for the player"; "Say the robot\'s move", "Speech box out of the way", "Robot card by YOU card", "Bigger hit numbers"): its turn in the banner as ROBOT · FORM: MOVE → TARGET; its card over YOU\'s, its hand and deck counted; its challenge line short in a battle and kept off by the pins; a hit\'s number bigger, in its type\'s colour', () => {
+        const r = J(`(function(){ const o = {}; const { f, R, rob } = __rob('carrier_fire');
+            const nm = a => a ? (_cbMine(a) ? unitTypeLabel(a) : targetName(a)) : ''; R._prey = f; const T = { who: 'foe', a: R, said: null };
+            o.hit = _cbFoeSay(T, nm); T.walk = [[0, 0], [1, 0]]; o.walk = _cbFoeSay(T, nm); T.walk = null; T.lost = 1; T.lostWord = 'BLOCKS'; o.lost = _cbFoeSay(T, nm); T.lost = 0; T.said = { kind: 'ult' }; o.ult = _cbFoeSay(T, nm);
+            o.none = _cbFoeSay({ who: 'foe', a: null }, nm);
+            const I = cardFanRobot(); o.card = [I.name, I.style, I.hand === rob.en.hand.length + rob.tc.hand.length, I.deck === rob.en.pool.length + rob.tc.pool.length, Array.isArray(I.on)].join();
+            const life = L => { dialogueClear(); dialogueSay('crystal', 'Straight at you.', L ? { life: L } : {}); let k = 0; for (; k < 600; k++) { dialogueTick(); if (k > 0 && !dialogueCurrent()) break; } dialogueClear(); return k; };
+            o.tl = CIRCUIT.talkLife; o.short = life(o.tl); o.long = life(0);
+            o.col = ['slashing', 'piercing', 'projectile', 'crushing', 'earthquake', 'status'].every(k => /^#[0-9a-f]{6}$/i.test(CARD_BATTLE.numCol[k])) + ':' + CARD_BATTLE.numCol.elemental + ':' + (CARD_BATTLE.floorLook.num > 1);
+            circuitCardsEnd(); o.after = cardFanRobot(); cardBattleReset(); return o; })()`);
+        ok(/^FIRE CARRIER · QUILLSTONE: BASIC ATTACK → .+$/.test(r.hit), 'its hit, by its everyday attack\'s name (BASIC ATTACK where it has none, as its card), and whom at: ' + r.hit);
+        ok(/^FIRE CARRIER · .+: MOVES 2 TILES → .+$/.test(r.walk), 'its walk: ' + r.walk); ok(/^FIRE CARRIER · .+ · BLOCKS$/.test(r.lost), 'a block: ' + r.lost); ok(/\(ULTIMATE\) → /.test(r.ult), 'its Ultimate, said so: ' + r.ult);
+        same(r.none, 'ENEMY TURN', 'between its forms'); same(r.card, 'FIRE CARRIER,fire,true,true,true', 'its card: its name, its element, its hand and deck counted, the energy on its forms'); same(r.after, null, 'no robot, no card');
+        ok(r.short >= r.tl && r.short < r.tl + 30 && r.long > r.short, 'its challenge line goes in about ' + r.tl + ' frames (' + r.short + '; a line of the same words otherwise ' + r.long + ')');
+        same(r.col, 'true:null:true', 'a colour for each damage type (elemental: its element\'s), the numbers bigger');
+        const cb = fs.readFileSync(path.join(ROOT, 'js/cardbattle.js'), 'utf8'), ci = fs.readFileSync(path.join(ROOT, 'js/circuit.js'), 'utf8');
+        ok(/if \(D\) own \+= _cbArea\(R, D\) \* 3;/.test(cb) && /_dlgBox\.w > 0 \? \[_dlgBox\.x/.test(cb), 'the pins keep off the talking box while it shows');
+        ok(/life: moment === "challenge" \? CIRCUIT\.talkLife : 0/.test(ci), 'the challenge line is the short one');
+        ok(/battleFace\(kind, px\), tc \|\| t\.color/.test(cb), 'a hit\'s number in its type\'s colour');
+    });
+
     group('THE CUBE\'S OPTIONS (js/cubeoptions.js; docs/INSTINCT-BATTLES.md §5d, §9.10; the owner, 2026-12-04: "a little Quartet of cards", "Six, pick four", "Three for the battle", "Any time, once a round"; 2026-12-05: "let\'s build the next part of the player cards")');
     run(`globalThis.__cube = (cls, lvl) => { const r = __deck(3); CARD_BATTLE.cubeOptions = true; playerClassKey = null; classSet(cls); for (const k in CUBE_LOADOUT) delete CUBE_LOADOUT[k]; cubeOptionsBegin(); _cb.inst.level = INSTINCT.start + (lvl || 0);   /* (lvl: the levels EARNED; a battle starts at level 1 since 2026-12-19, so each option's level is one higher than it was for the same ticks) */ _cb.tc.hand = _cb.tc.hand.slice(0, 1); _cb.en.hand = _cb.en.hand.slice(0, 1);   /* (one card of each kind in the hand, as these checks were written; the opening hand of six is checked with THE DECK) */ _cb.youActed = false;
             r.opt = () => cardBattleCards(player).map(c => c.id + (c.ready ? '+' : '-') + ':' + c.st).join(' '); r.again = () => { _cb.youActed = false; _cb.cube.power = CUBE_POWER; _cb.cube.pick = null; }; r.play = (id, t) => cardBattlePlay(player, 'option', id, t || null); r.said = () => _cb.say ? _cb.say.text : ''; return r; };
