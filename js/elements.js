@@ -67,6 +67,9 @@ const WILL_REGEN_RATE    = 0.005; // per frame passive (~0.3/sec; meaningful cos
 // and he's cheap"; asked how much harder: "Raise it about 25%"): 0.55 x 1.25 = 0.6875, the agent's rounding of "about", provisional. The one number feeds its basic hit in a card battle and in a
 // fight in real time alike; no other form's hit is changed (an unevolved ice Brawler keeps 0.55).
 const ICE_LANCE = { mult: 0.55, maw: 0.6875 };
+// A MISS IN A CARD BATTLE (js/cardbattle.js cardBattleMissed; docs/COMBAT.md §12: a miss lands nothing, "no damage, status, push"): the elements' own procs below (a burn, a slow, a disorient, a
+// bash, a shred) are set here, not through applyDamage, so each asks first. Found 2026-12-20 (a flaky check, the owner: "Yes" to fixing it): a robot's QUILLSTONE logged MISSES and still set BURNING
+function elementMissed(t, actor) { return typeof cardBattleMissed === "function" && !!t && !!actor && cardBattleMissed(t, actor); }
 const ELEMENT_ATTACKS = {
 
     // ── FIRE ─────────────────────────────────────────────
@@ -91,7 +94,7 @@ const ELEMENT_ATTACKS = {
                         applyElementalDamage(a, dmg, actor, "fire", DMG_HIT_MAIN);
                         hits++;
                         // Burn proc
-                        if (Math.random() < elementProcChance("fire")) {
+                        if (Math.random() < elementProcChance("fire") && !elementMissed(a, actor)) {
                             a.burning = 120; // frames
                             a.burnDamage = dmg * 0.08;
                         }
@@ -184,7 +187,7 @@ const ELEMENT_ATTACKS = {
             applyElementalDamage(target, (actor.stats?.attack||10) * (actor.evolved === "maw" ? ICE_LANCE.maw : ICE_LANCE.mult), actor, "ice", DMG_HIT_MAIN);   // (FROST MAW's own, harder: ICE_LANCE below)
             spawnElementEffect({ type:"impact", x:target.x, y:target.y, color:"#99ddff", radius:0.6, life:20, element:"ice" });
             // Hard freeze proc — blocked by shields
-            if (Math.random() < elementProcChance("ice") && !(target.shielded && target.shieldAmount > 0)) {
+            if (Math.random() < elementProcChance("ice") && !(target.shielded && target.shieldAmount > 0) && !elementMissed(target, actor)) {
                 // one of your followers (a robot's ice form's hit, docs/FACILITY-CIRCUIT.md R3) is not frozen but SLOWED (the owner, 2026-12-04: "freezing is now called slowed, and it makes you have
                 // one less action point for one turn"; in a card battle it loses its next turn, js/cardbattle.js _cbHeldWord), the primary attacks' slow (js/combat.js PRIMARY_STATUS_FX.slow)
                 // an enemy in a card battle is slowed too, not frozen (build 2026-11-17gw; FACILITY-CIRCUIT.md §5.11 item 8): it loses its next turn (js/cardbattle.js _cbNextFoe)
@@ -217,7 +220,7 @@ const ELEMENT_ATTACKS = {
         physical(actor, target) {
             if (!target) return { hit: false };
             // Disorient always lands even through shields
-            if (Math.random() < elementProcChance("flux")) target.disoriented = 120;
+            if (Math.random() < elementProcChance("flux") && !elementMissed(target, actor)) target.disoriented = 120;
             applyElementalDamage(target, (actor.stats?.attack||10)*0.6, actor, "flux", DMG_HIT_MAIN);
             spawnElementEffect({ type:"impact", x:target.x, y:target.y, color:"#9933ff", radius:0.8, life:25, element:"flux" });
             // Flux aura visual — opaque element-color aura around follower
@@ -241,7 +244,7 @@ const ELEMENT_ATTACKS = {
                             a.kbVY = (dy/dist) * 0.12;
                         }
                         // Pull and disorient pierce shields
-                        if (Math.random() < elementProcChance("flux")) a.disoriented = 90;
+                        if (Math.random() < elementProcChance("flux") && !elementMissed(a, actor)) a.disoriented = 90;
                         applyElementalDamage(a, (actor.stats?.specialAttack||10)*0.5, actor, "flux", DMG_HIT_SPECIAL);
                     }
                 }
@@ -262,7 +265,7 @@ const ELEMENT_ATTACKS = {
             // Core pulse visual — pulsating rings emanate from follower
             actor.corePulse = 55;
             // Knockback proc — velocity-based so the push animates over ~10 frames
-            if (Math.random() < elementProcChance("core")) {
+            if (Math.random() < elementProcChance("core") && !elementMissed(target, actor)) {
                 const dx=target.x-actor.x, dy=target.y-actor.y;
                 const dist=Math.sqrt(dx*dx+dy*dy)||1;
                 if (!(typeof cardBattlePush === "function" && cardBattlePush(target, dx, dy, 0.22 / KNOCK_PER_TILE))) {   // (a fighter of a card battle: on its squares, js/cardbattle.js)
@@ -287,7 +290,7 @@ const ELEMENT_ATTACKS = {
             applyElementalDamage(target, (actor.stats?.attack||10)*0.4, actor, "toxic", DMG_HIT_MAIN);
             spawnElementEffect({ type:"smoke", x:actor.x, y:actor.y, color:"#66ff66", radius:0.8, life:45, element:"toxic" });
             // Defense shred proc
-            if (Math.random() < elementProcChance("toxic")) {
+            if (Math.random() < elementProcChance("toxic") && !elementMissed(target, actor)) {
                 target.defenseShredded = 120;
                 target.defenseShredFactor = 0.5;
             }

@@ -928,6 +928,7 @@ const WILL_COST_PHYSICAL = 1;
 const WILL_COST_SPECIAL = 4;
 const WILL_REGEN_RATE = 0.005;
 const ICE_LANCE = { mult: 0.55, maw: 0.6875 };
+function elementMissed(t, actor) { return typeof cardBattleMissed === "function" && !!t && !!actor && cardBattleMissed(t, actor); }
 const ELEMENT_ATTACKS = {
     fire: {
         physical(actor, target) {
@@ -947,7 +948,7 @@ const ELEMENT_ATTACKS = {
                         const dmg = (actor.stats?.attack || 10) * 0.4;
                         applyElementalDamage(a, dmg, actor, "fire", DMG_HIT_MAIN);
                         hits++;
-                        if (Math.random() < elementProcChance("fire")) {
+                        if (Math.random() < elementProcChance("fire") && !elementMissed(a, actor)) {
                             a.burning = 120;
                             a.burnDamage = dmg * 0.08;
                         }
@@ -1038,7 +1039,7 @@ const ELEMENT_ATTACKS = {
                 return { hit: false };
             applyElementalDamage(target, (actor.stats?.attack || 10) * (actor.evolved === "maw" ? ICE_LANCE.maw : ICE_LANCE.mult), actor, "ice", DMG_HIT_MAIN);
             spawnElementEffect({ type: "impact", x: target.x, y: target.y, color: "#99ddff", radius: 0.6, life: 20, element: "ice" });
-            if (Math.random() < elementProcChance("ice") && !(target.shielded && target.shieldAmount > 0)) {
+            if (Math.random() < elementProcChance("ice") && !(target.shielded && target.shieldAmount > 0) && !elementMissed(target, actor)) {
                 if (((target.isFollower === true && target.team === "green") || (typeof cardBattleIn === "function" && cardBattleIn(target))) && typeof applySlow === "function" && typeof PRIMARY_STATUS_FX !== "undefined")
                     applySlow(target, PRIMARY_STATUS_FX.slow.frames, PRIMARY_STATUS_FX.slow.factor);
                 else {
@@ -1068,7 +1069,7 @@ const ELEMENT_ATTACKS = {
         physical(actor, target) {
             if (!target)
                 return { hit: false };
-            if (Math.random() < elementProcChance("flux"))
+            if (Math.random() < elementProcChance("flux") && !elementMissed(target, actor))
                 target.disoriented = 120;
             applyElementalDamage(target, (actor.stats?.attack || 10) * 0.6, actor, "flux", DMG_HIT_MAIN);
             spawnElementEffect({ type: "impact", x: target.x, y: target.y, color: "#9933ff", radius: 0.8, life: 25, element: "flux" });
@@ -1088,7 +1089,7 @@ const ELEMENT_ATTACKS = {
                             a.kbVX = (dx / dist) * 0.12;
                             a.kbVY = (dy / dist) * 0.12;
                         }
-                        if (Math.random() < elementProcChance("flux"))
+                        if (Math.random() < elementProcChance("flux") && !elementMissed(a, actor))
                             a.disoriented = 90;
                         applyElementalDamage(a, (actor.stats?.specialAttack || 10) * 0.5, actor, "flux", DMG_HIT_SPECIAL);
                     }
@@ -1105,7 +1106,7 @@ const ELEMENT_ATTACKS = {
             spawnElementEffect({ type: "impact", x: target.x, y: target.y, color: "#00ccaa", radius: 0.7, life: 20, element: "core" });
             actor.defenseBoost = 90;
             actor.corePulse = 55;
-            if (Math.random() < elementProcChance("core")) {
+            if (Math.random() < elementProcChance("core") && !elementMissed(target, actor)) {
                 const dx = target.x - actor.x, dy = target.y - actor.y;
                 const dist = Math.sqrt(dx * dx + dy * dy) || 1;
                 if (!(typeof cardBattlePush === "function" && cardBattlePush(target, dx, dy, 0.22 / KNOCK_PER_TILE))) {
@@ -1126,7 +1127,7 @@ const ELEMENT_ATTACKS = {
             actor.smokeEvasion = 0.75;
             applyElementalDamage(target, (actor.stats?.attack || 10) * 0.4, actor, "toxic", DMG_HIT_MAIN);
             spawnElementEffect({ type: "smoke", x: actor.x, y: actor.y, color: "#66ff66", radius: 0.8, life: 45, element: "toxic" });
-            if (Math.random() < elementProcChance("toxic")) {
+            if (Math.random() < elementProcChance("toxic") && !elementMissed(target, actor)) {
                 target.defenseShredded = 120;
                 target.defenseShredFactor = 0.5;
             }

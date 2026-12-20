@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-20
 
+### Not stamped · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17mk`) · FIXED: A MISSED HIT STILL SET ITS ELEMENT'S STATUS; THREE CHECKS THAT FAILED BY CHANCE
+- **The ask** (the owner, 2026-12-20, asked whether to fix the card battles' chance-based check that failed about one full run in four: "Yes").
+- **A real bug behind it** (`js/elements.js` `elementMissed`): THE ROBOTS ROLL THEIR OWN ACCURACY failed because a robot's QUILLSTONE that MISSED still set BURNING on your follower now and then. Each element's basic attack has a chance of a status of its own (fire's BURNING, ice's SLOW, flux's disorient, core's BASH push, toxic's defence shred) set straight on the target, past the miss rule ("a miss lands nothing: no damage, status or push", `COMBAT.md` §12.2). Each of the six now asks whether the blow missed; a miss puts none on. Yours and the robots' alike; nothing changes out of a card battle.
+- **Two checks fixed in the tests only:** ATTACK IF ABLE, ELSE A MOVE now rolls its follower's ACCURACY as a sure hit for its last part (it checks the walk, not the dice; it missed about once in four runs). ITS ROUND, BY YOUR RULE (the robots' round, from `2026-11-17mk`) now counts a card the robot PLAYED in its first round as it counts one it discarded (it failed whenever the shuffle dealt it HEAVY BLOW first, about two runs in seven).
+- **Checked:** `tests/cardbattle.js` A MISS PUTS NO STATUS ON (new, the burn made certain: it fails on the old code every time); the card battles' suite clean in 6 runs of 6 after both fixes (before: a failure in about one run in three); `circuit`, `circuittutorial`, `combat`, `damage`, `followercombat`, `secondattacks`, `statuslooks`, `techsecond`, `bundle`, `globals` passing. Not seen on an iPad.
+
 ### Build `2026-11-17mk` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17mj`) · THE BANK AND THE HAND CAPPED AT YOUR INSTINCT LEVEL
 - **The ask** (the owner, 2026-12-20, after playing): "One thing I noticed is that the energy somehow in my bank rose above my instinct level."; asked: "Cap, energy and my energy Bank at my instinct level and my card count"; "Yes, hand = Instinct too".
 - **The bank** (`js/cardbattle.js` `ENERGY_BANK.cap` 2 → 1): holds your Instinct level (was level × 2); energy over it is lost as it comes and said (the log's `· n LOST · THE BANK HOLDS c`, the link's float); CAPACITOR's 2 obey it. The Bible's words and the bank's `n/c` follow.
