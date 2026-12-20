@@ -1544,3 +1544,9 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 - How abstract the clay is (the owner: "a little bit more abstract"): `clayify.js --abstract`, 0.5 the agent's start; to choose on the first followers.
 - Every value the sheet marks proposed (hex codes, scale, polycounts, map sizes).
 
+## The class cards (2026-12-20, `PLAYER-CLASSES.md`, the class cards' new look)
+- Which icon each class takes (draft 1: three each), and whether draft 1's texture and frame are approved.
+- Which two class cards a class gives at first, and how the other two are got.
+- The set each class will have when it is rolled out (six each, four brought, is kept for testing only).
+- How a trick card got at a junction sits beside a class's cards (any class can use a trick card).
+
