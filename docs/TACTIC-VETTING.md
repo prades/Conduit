@@ -232,3 +232,12 @@ The owner: "I'm sorry I had you make this whole little deck bot thing, but I thi
 - **On screen:** the bank, a round meter at the top left with its orbs orbiting; the link at END TURN (the Instinct strip flaring, a line of light and the orbs flying to the bank, +n ENERGY); ENERGY CHIPS and CARDS in the deck builder, the gauge, the collection, the shop and packs.
 - **Removed:** the drone, SEARCH ENERGY, REFRESH HAND (and the robots' refresh); the DISCARD stays, cards only.
 - **The agent's readings** (`OPEN-QUESTIONS.md`, "Energy from Instinct into a bank"): the gain at the turn's end for the next turn (turn 1 has no energy), no opening hand (turn 1 draws 1), the element cycle, the look.
+
+### The bank and the hand capped at the Instinct level (the owner, 2026-12-20; **Implemented**, branch `claude/start-game-project-HSh7Z` over `2026-11-17mi`, not stamped: `INSTINCT-BATTLES.md` §9.46; supersedes the bank's cap of "your Instinct level × 2" and the hand of six at every level above)
+
+The owner, after playing: "One thing I noticed is that the energy somehow in my bank rose above my instinct level." Asked: "Cap, energy and my energy Bank at my instinct level and my card count"; confirmed: "Yes, hand = Instinct too".
+
+- **The bank** holds as much energy as your Instinct level; energy over it is lost as it comes, and said.
+- **The hand** holds as many cards as your Instinct level (six at the top); a draw over it stays on the deck; a hand already over it keeps its cards and draws none.
+- **The robots** the same, each by its own level.
+- **Open** (`OPEN-QUESTIONS.md`): with the draw and the hand both the level, UPLINK, SLEIGHT and LUCKY DRAW add nothing while the hand is at its level; may they (and BACKUP, SECOND WIND's card) go over the cap?

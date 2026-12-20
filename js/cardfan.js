@@ -245,7 +245,7 @@ function _cfLink(L) {   // THE LINK, shown: from the Instinct strip to the bank
     const end = CF_BANK.fly + Math.max(0, L.got - 1) * CF_BANK.gap;
     setTimeout(() => { for (const w of made) if (w.remove) w.remove(); }, end + 120);
     if (L.got) setTimeout(() => { if (!B.classList) return; B.classList.remove("cbk-pulse"); void B.offsetWidth; B.classList.add("cbk-pulse"); setTimeout(() => B.classList.remove("cbk-pulse"), CF_BANK.pulse); }, CF_BANK.fly - 60);
-    const t = document.createElement("div"); t.className = "cbk-float" + (L.got ? "" : " lost"); t.innerHTML = "<b>" + (L.got ? "+" + L.got + " ENERGY" : "BANK FULL") + "</b>" + (L.lost ? "<i>" + L.lost + " LOST \u00b7 THE BANK HOLDS " + (L.level * (typeof ENERGY_BANK !== "undefined" ? ENERGY_BANK.cap : 2)) + "</i>" : "");
+    const t = document.createElement("div"); t.className = "cbk-float" + (L.got ? "" : " lost"); t.innerHTML = "<b>" + (L.got ? "+" + L.got + " ENERGY" : "BANK FULL") + "</b>" + (L.lost ? "<i>" + L.lost + " LOST \u00b7 THE BANK HOLDS " + (L.level * (typeof ENERGY_BANK !== "undefined" ? ENERGY_BANK.cap : 1)) + "</i>" : "");
     t.style.setProperty("--d", Math.round(CF_BANK.fly * 0.6) + "ms"); B.appendChild(t); setTimeout(() => { if (t.remove) t.remove(); }, CF_BANK.float + end);
 }
 // THE ROBOT'S CARD (the owner, 2026-12-20: "make sure that the robot in battle is easy to read for the player", "Robot card by YOU card"): in a Circuit robot's battle its plate stands at the top of

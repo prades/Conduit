@@ -388,7 +388,7 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
 
     group('THE ENERGY BANK AND THE LINK (the owner, 2026-12-20, docs/TACTIC-VETTING.md "Energy from Instinct, an energy bank, the deck helper removed"; docs/INSTINCT-BATTLES.md §9.44): a round meter at the top left, at an old iPad\'s 1024 x 768 and 820 x 1180; the deck helper\'s drone gone');
     const BANK = (`
-    var up = function () { step(1); cardBattleScreen(); }; _cb.inst.level = 3; _cb.inst.ticks = 0; _cb.en.hand = ['fire', 'none', 'flux', 'ice']; up();
+    var up = function () { step(1); cardBattleScreen(); }; _cb.inst.level = 6; _cb.inst.ticks = 0;   /* (Instinct 6: the bank's cap is the level since 2026-12-20, 6 here as it was at level 3 under level x 2) */ _cb.en.hand = ['fire', 'none', 'flux', 'ice']; up();
     var B = Q('#cbBank'), rect = function (e) { var b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }, hit = function (p, q) { return p[0] < q[2] && q[0] < p[2] && p[1] < q[3] && q[1] < p[3]; };
     out.drone = !!Q('#cbBot'); out.shown = !!B && !B.hidden && getComputedStyle(B).display !== 'none'; out.n = (Q('#cbBank .cbk-n') || {}).textContent || ''; out.orbs = QA('#cbBank .cbk-orb').map(function (o) { return o.dataset.id + (o.classList.contains('ready') ? '+' : '-'); }).join();
     out.spin = getComputedStyle(Q('#cbBank .cbk-orbit')).animationName; out.cols = QA('#cbBank .cbk-orb').map(function (o) { return o.style.getPropertyValue('--k'); }).join();
@@ -407,10 +407,10 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
         const BK = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(BANK), size);
         if (BK) check('THE BANK at ' + nm + ': no drone; a round meter at the top left, under the log slab and the camera\'s buttons, clear of the banner, the Instinct strip, the roster and the hand; its energy as orbs orbiting (CSS), each its element\'s colour, n/CAP in its middle; an orb dragged onto a follower\'s plate goes on it; END TURN: the link, from the Instinct strip (it flares) a beam and an orb for each energy gained, flying by CSS into the bank, +n ENERGY floating, the new orbs popping in', () => {
             same(BK.threw, undefined, 'threw'); same((BK.errs || []).length, 0, 'page errors: ' + (BK.errs || []).join(' | '));
-            same(BK.drone, false, 'the drone gone'); same(BK.shown, true, 'shown'); same(BK.n, '4/6', 'its count: 4 of 6 at Instinct 3'); same(BK.orbs, 'fire+,none+,flux+,ice+', 'its orbs, ready to drag'); same(BK.spin, 'cbkSpin', 'orbiting'); ok(BK.cols.split(',').length === 4 && BK.cols.split(',').every(Boolean), 'each its element\'s colour: ' + BK.cols);
+            same(BK.drone, false, 'the drone gone'); same(BK.shown, true, 'shown'); same(BK.n, '4/6', 'its count: 4 of 6 at Instinct 6 (its cap the level, 2026-12-20)'); same(BK.orbs, 'fire+,none+,flux+,ice+', 'its orbs, ready to drag'); same(BK.spin, 'cbkSpin', 'orbiting'); ok(BK.cols.split(',').length === 4 && BK.cols.split(',').every(Boolean), 'each its element\'s colour: ' + BK.cols);
             same(BK.topLeft, true, 'at the top left: ' + BK.where); same(BK.clear, 0, 'covering nothing: ' + BK.where);
             same(BK.lifted, true, 'an orb pressed: lifted as energy, a glowing orb under the finger'); same(BK.dragged, 'flux|fire,none,ice|3/6', 'let go on the Brawler\'s plate: on it, out of the bank');
-            same(BK.ended, true, 'END TURN'); same(BK.link, '3|true|true|+3 ENERGY|3|cbkFlyY|6/6', 'the link: three orbs flying, the beam, the strip flaring, +3 ENERGY, three new orbs popping in, the bank 6 of 6'); same(BK.from, true, 'flying from the Instinct strip');
+            same(BK.ended, true, 'END TURN'); same(BK.link, '3|true|true|+3 ENERGY3 LOST \u00b7 THE BANK HOLDS 6|3|cbkFlyY|6/6', 'the link: three orbs flying, the beam, the strip flaring, +3 ENERGY (three of the level\'s six fitting, three lost and said under it), three new orbs popping in, the bank 6 of 6'); same(BK.from, true, 'flying from the Instinct strip');
         });
     }
 
