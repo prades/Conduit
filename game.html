@@ -2583,14 +2583,14 @@
     /* THE ULTIMATE'S BOX (the owner, 2026-12-20: "a large ultimate bracket thats shows a picture of its use in battle"): gold-edged glass, its picture as large as the box allows */
     /* the Ultimate's box: no frame (the owner, 2026-12-20: "It shouldn't have a border"), the word ULTIMATE large in gold, its cost as empty slots, one an energy ("the energy should be
        6 empty slots"), the picture fading out into the room at its edges ("The picture should have a fade out gradient"); sizes and the fade's shape the agent's, provisional */
-    #evoRoom .er-ult { --u: #ffd84a; position: relative; flex: 1 1 auto; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; padding: 4px 6px 0 12px; overflow: hidden; }
+    #evoRoom .er-ult { --u: #ffd84a; position: relative; flex: 1 1 auto; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; padding: 6px 24px 0 30px; overflow: hidden; }   /* (its edges the panel's text lines: .er-pane-in's 30 and 24) */
     #evoRoom .er-ult.none { display: none; }
     #evoRoom .er-ult-hd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; flex: none; }
     #evoRoom .er-ult-hd small { font: italic 900 32px/1 var(--gl-ff); letter-spacing: 0.06em; color: var(--u); text-shadow: var(--gl-txt, none), 0 0 18px rgba(255, 206, 60, 0.35); }
-    #evoRoom .er-ult-hd .er-us { display: flex; gap: 5px; padding-right: 4px; }
+    #evoRoom .er-ult-hd .er-us { display: flex; gap: 5px; padding-right: 2px; }
     #evoRoom .er-ult-hd .er-us i { width: 14px; height: 21px; flex: none; box-sizing: border-box; transform: skewX(var(--gl-sk, -9deg)); border-radius: 3px; background: rgba(4, 10, 24, 0.6); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--u) 80%, transparent), inset 0 2px 5px rgba(0, 0, 0, 0.6), 0 0 6px rgba(255, 206, 60, 0.25); }
     #evoRoom .er-ult-hd b { flex: 1 0 100%; margin-top: 2px; font: italic 900 22px/1.05 var(--gl-ff); letter-spacing: 0.03em; }
-    #evoRoom .er-ult-pic { position: relative; flex: 0 1 auto; min-height: 48px; aspect-ratio: 16 / 9; margin: 6px -6px 0 -12px;
+    #evoRoom .er-ult-pic { position: relative; flex: 0 1 auto; min-height: 48px; aspect-ratio: 16 / 9; margin: 8px 0 2px;
         -webkit-mask-image: radial-gradient(ellipse 60% 64% at 50% 42%, #000 42%, transparent 100%); mask-image: radial-gradient(ellipse 60% 64% at 50% 42%, #000 42%, transparent 100%); }
     #evoRoom .er-ult-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
     #evoRoom .er-ult.nopic .er-ult-pic { display: none; }
@@ -2630,7 +2630,7 @@
         #evoRoom .er-top { right: 16px; }
         #evoRoom .er-col { left: 16px; right: 16px; width: auto; top: auto; bottom: 116px; height: var(--er-h); flex-direction: row; }   /* (the panel and the Ultimate's box side by side) */
         #evoRoom .er-col > * { flex: 1 1 50%; }
-        #evoRoom .er-ult { padding-left: 30px; } #evoRoom .er-ult-pic { margin-left: -12px; }   /* (clear of the panel's slanted corner beside it) */
+        #evoRoom .er-ult { padding-top: 18px; }   /* (ULTIMATE level with the panel's name beside it: .er-pane-in's 18) */
         #evoRoom .er-acc { left: 16px; right: 16px; width: auto; height: 88px; }
     }
     /* THE EVOLVE BUTTON: one button on the foot of an unevolved follower's picture, dim with a lock till it can evolve, then gold and glowing (the owner, 2026-12-20: "Make the evolution button sleek"; js/commandcenter.js _ccEvoBtn) */
