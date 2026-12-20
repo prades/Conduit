@@ -65,7 +65,7 @@ function partyFlyClick(ev) {
     if (eo) { const el = eo.getAttribute("data-evo"), gift = eo.getAttribute("data-gift") === "1" && typeof circuitTutorialGiftEvolve === "function"; _sfDD = null; if ((gift ? circuitTutorialGiftEvolve(f, el) : typeof energyEvolve === "function" && energyEvolve(f, el)) && _sfEls && _sfEls.pic && _sfEls.pic.classList) { const pic = _sfEls.pic; if (pic.style && typeof pic.style.setProperty === "function") pic.style.setProperty("--pc", energyColor(el)); pic.classList.remove("pulse"); void pic.offsetWidth; pic.classList.add("pulse"); }
         partyFlyRender(true); if (typeof partyBarRender === "function") partyBarRender(true); return; }
     const ep = t.closest(".sf-pic.evo-now");
-    if (ep) { _sfDD = _sfDD === "evo" ? null : "evo"; partyFlyRender(true); return; }
+    if (ep) { if (_sfDD !== "evo" && typeof evolveRoomOpen === "function" && evolveRoomOpen(f)) return; _sfDD = _sfDD === "evo" ? null : "evo"; partyFlyRender(true); return; }   // (THE EVOLVE ROOM, js/evolveroom.js; where it cannot open, CHOOSE ITS EVOLUTION as before)
     const hx = t.closest(".sf-hexw");
     if (hx) { if (hx.disabled) return; const ev = hx.getAttribute("data-ev"), k = ev ? "ev:" + ev : "en" + hx.getAttribute("data-en"); _sfDD = _sfDD === k ? null : k; partyFlyRender(true); return; }
     const s = t.closest(".sf-slot");

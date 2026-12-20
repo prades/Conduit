@@ -73,9 +73,9 @@ The owner, 2026-12-20: "I want to polish the ui during and off battles. Let's do
 
 **Checked:** `tests/glass.js` (in a real browser at 1366 × 886: the HUD's strip, lens, bays and core measured; the roster's slots, hint, column, tabs, a card put on, a slot tapped then a follower, a drag up onto a slot; the same with `?glass=off` as before), `tests/cardbattle.js` (the pins), `tests/cardfan.js` (the shelf). Seen in the real page at 1366 × 886, 1180 × 820, 1024 × 768 and 820 × 1180. Not seen on a real iPad: the blur behind the whole roster while the 3D view draws behind it may cost an old iPad its frame rate (`OPEN-QUESTIONS.md`).
 
-## The evolve room (designed 2026-12-20; the owner's pick A, the turntable, in a dark room; not built yet)
+## The evolve room (designed 2026-12-20; the owner's pick A, the turntable, in a dark room; built on the branch `claude/friendly-thompson-w581x0` over build `2026-11-17lz`, not stamped: "The evolve room as built" below)
 
-**The pick** (the owner, 2026-12-20, of the three drafts below: **"A, dark room plz"**): A, the turntable behind the follower, in B's dark room in place of the battle stage's pale floor. Being built after build `2026-11-17lz`; nothing of it is in the game yet.
+**The pick** (the owner, 2026-12-20, of the three drafts below: **"A, dark room plz"**): A, the turntable behind the follower, in B's dark room in place of the battle stage's pale floor. Built after build `2026-11-17lz` (below).
 
 **The owner's idea** (2026-12-20, after THE EVOLVE BUTTON was built): "maybe whenever you click evolve, you're inserted into a room where your follower is there, and behind it you can choose, you can rotate a dial, a revolving 3D dial or wheel that's laid flat horizontally, and it starts on the neutral unevolved follower, and that's absent from the wheel, and as soon as you flip through the wheel, the character or the follower switches to the follower on the wheel and lists the stats and the different attacks somewhere on the screen and asks you if you want to accept." Then four answers by question boxes: the wheel holds **"All 9, locked ones dim"**; before level 8 **"Nothing until level 8"**; the room **"A 3D room of its own"**; the process **"Drafts first"**.
 
@@ -97,6 +97,26 @@ The owner, 2026-12-20: "I want to polish the ui during and off battles. Let's do
 **The agent's, provisional (in all three):** the wheel's look; the empty place it starts on; the order of the elements round it; the words (CHOOSE A FORM, SWIPE TO TURN THE WHEEL, ACCEPT · EVOLVE, GIVES UP 1 ICE ENERGY CARD · CAN'T BE UNDONE); the WEAK and RESISTS line; the dots that show the wheel's places; the tags over the forms.
 
 **Open:** `OPEN-QUESTIONS.md` "The evolve room".
+
+### The evolve room as built (2026-12-20; branch `claude/friendly-thompson-w581x0`, over build `2026-11-17lz`, not stamped)
+
+**The owner, after the build began:** of draft A's wheel, "All these creatures need to face slightly sideways they're mostly facing opposite directions right now"; then "You also need to be able to switch the different class types within this. Maybe you can shift it at the top or next to the creature at the bottom", and asked by question boxes, **"Evolve into any class"** (a tab fills the wheel with that class's forms and ACCEPT evolves it into that class for good) and **"Top, by EVOLVE"** (the tabs at the top).
+
+**Where it opens** (`js/evolveroom.js` `evolveRoomOpen`): EVOLVE on the glass roster's picture of an unevolved follower (`js/commandcenter.js`) and EVOLVE NOW on its squad card's picture (`js/squadfly.js`). It opens only in the glass look with the 3D view ready (`evolveRoomCan`); elsewhere (`?glass=off`, no 3D view, the view failed, the room's own failure) the pickers are as they were (`energyEvolvePick`; the squad card's CHOOSE ITS EVOLUTION). The tutorial's own tray (`partyFlyEvolve`) is unchanged. While the room is up the game's 3D view draws nothing (`js/view3d.js` `view3dDraw`) and the game is paused (`js/dialogue.js` `dialoguePaused`).
+
+**The room** (`view3d/evolveroom.js` `view3dEvolveRoom`, through the 3D view's `evolveRoom(canvas)`): a 3D core of its own on its own canvas over everything, a dark hex floor with lit seams and fog, the follower on a hex pedestal in front, the wheel lying flat behind it with a plate for each form and the empty place it starts on (the follower as it is). The forms on the wheel face a little sideways (half a right angle off the camera, the owner's ask). A body made once is kept while the room is open, so turning or switching class back does not make it again; new bodies are made one a frame, the chosen one first. Shutting the room drops its drawing context.
+
+**THE CLASS** (the tabs at the top, by the title EVOLVE · CHOOSE ITS CLASS AND FORM): BRAWLER, MAGE, TECHNICIAN, each with its class icon, its own class marked NOW. A tab puts that class's forms on the wheel and keeps the same element under the pointer. ACCEPT evolves it into the form chosen and its class becomes that form's for good (`js/energy.js` `energyEvolve(f, el, role)`; `energyEvolveWhyNot` takes the class too).
+
+**The panel** (on the right): on the empty place the follower as it is (name, class, level, READY TO EVOLVE), how the room works, YOUR ENERGY CARDS, its attacks now. On a form: its gem, name, element, family and everyday type; seven bars (each against the best of the wheel's forms at the follower's level); its battle cards as the card battles word them (`_cbAllCards`), BLOCK and MOVE left out; what it is weak to, resists and is immune to.
+
+**ACCEPT** (gold, under the panel): lit only for a form it can take now (level 8 and that element's energy card, or in the Circuit's tutorial the Crystal's gift): ACCEPT · EVOLVE, and under it what it costs (BECOMES A MAGE when the class changes · GIVES UP 1 ICE ENERGY CARD · CAN'T BE UNDONE; in the tutorial, THE CRYSTAL'S ICE CARD). A locked form shows a lock and the reason (NO TOXIC ENERGY CARD). On the empty place: TURN THE WHEEL TO CHOOSE. Once it evolves, the room shuts back to the roster, which shows the new form.
+
+**Turning:** a swipe across the room (150 px a place, a flick carries on), ◀ ▶, a tap on a form's tag or on a dot under the room, the arrow keys; Enter accepts; BACK or Escape shuts the room with nothing given up. The wheel settles on each place.
+
+**Layout:** at a tablet's landscape the panel is a third of the width on the right, the room on the left; in portrait (`max-aspect-ratio: 20/21`) the panel is the bottom third and the camera pulls back. Checked in pictures at 1180 × 820, 1024 × 768 and 820 × 1180; not on an iPad.
+
+**The agent's, provisional:** the room's colours, floor, light and camera; the wheel's size and its plates; the order of the elements (fire, electric, ice, flux, core, toxic, BLOSSOM, water, ground, then any other); the tabs' look and the NOW mark; the panel's rows and words; the swipe's distance and the settling; ACCEPT's words and gold; the sideways turn's amount.
 
 ## Component sizes (1920×1080 reference; scale with the canvas)
 
