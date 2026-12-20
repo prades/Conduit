@@ -105,6 +105,14 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
       var all = QA('#ccRoot .cc-filters > .cc-btn')[0]; if (all) { all.click(); ccRender(); }
       var c0 = QA('#ccGrid .cc-card').filter(function (c) { return c._unit; })[0]; C.statAfter = ccFilter.stat || null; C.firstAfter = c0 ? partyIsMember(c0._unit) && c0._unit.partySlot === 0 : null;
     }
+    // THE STRIP CARD (glass): its class's icon at the top right in white, no words of what it is doing, no health bar, a tab for each equip card slot (m0's first its ward, put on above)
+    C.wardName = equipCard('ward_fire') ? equipCard('ward_fire').name : null;
+    C.strip = QA('#ccGrid .cc-card').filter(function (c) { return c._unit; }).map(function (c) {
+      var ic = c.querySelector('.cc-cls'), st = c.querySelector('.cc-status'), eq = c.querySelector('.cc-eq'), cr = c.getBoundingClientRect(), ir = ic ? ic.getBoundingClientRect() : null;
+      return { role: c._unit.role, m0: c._unit === m0, cls: ic ? getComputedStyle(ic).display : null, svg: !!(ic && ic.querySelector('svg')), lab: ic ? ic.getAttribute('aria-label') : null, col: ic ? getComputedStyle(ic).color : null,
+        at: ir && ir.width ? [Math.round(cr.right - ir.right), Math.round(ir.top - cr.top)] : null, st: st ? (getComputedStyle(st).display === 'none' ? '' : st.textContent) : null, bar: getComputedStyle(c.querySelector('.cc-bar')).display,
+        eqShown: eq ? getComputedStyle(eq).display : null, eq: eq ? Array.prototype.map.call(eq.querySelectorAll('.cc-eqm'), function (t) { return (t.classList.contains('empty') ? '-' : '') + t.title; }) : null };
+    });
     // NO SQUADS BUTTON AND NO BAR AT THE FOOT (glass); THE EVOLVE BUTTON on an egg's picture: dim, LV 8, at level 5; lit at level 9 with an energy card held, a tap opening the evolve picker; no EVOLVE row
     C.squadsBtn = CS('#ccSquadsBtn', null, 'display'); C.swapBar = CS('#ccSwap', null, 'display');
     var eg = testChamberMember({ element: 'ice', role: 'brawler', evolved: false, level: 5 }, [player.x - 1, player.y + 1]);
@@ -228,8 +236,18 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         if (ON === null) { console.log('       (no Chromium here: not run)'); return; }
         const C = ON.cc; same(C.statBtn, true, 'the STATS drop-down');
         same((C.statList || []).join(), 'ALL,HEALTH,STRENGTH,SPEED,DEFENSE,SP. ATTACK,ACCURACY,INTELLIGENCE', 'its list'); same(C.statLabel, 'STATS \u00b7 STRENGTH', 'its label');
-        const S = C.statStrip || []; ok(S.length >= 5, 'the strip: ' + S.length); ok(S.every((x, i) => !i || S[i - 1].p >= x.p), 'not highest first: ' + S.map(x => x.p)); ok(S.every(x => x.t === 'STRENGTH ' + x.p), 'a card\'s words: ' + S.map(x => x.t));
+        const S = C.statStrip || []; ok(S.length >= 5, 'the strip: ' + S.length); ok(S.every((x, i) => !i || S[i - 1].p >= x.p), 'not highest first: ' + S.map(x => x.p)); ok(S.every(x => x.t === String(x.p)), 'a card\'s number (the number alone in glass: STATS names the stat): ' + S.map(x => x.t));
         same(C.statAfter, null, 'ALL left the sort'); same(C.firstAfter, true, 'after ALL the strip\'s first card is not slot 1\'s');
+    });
+
+    check('the strip\'s cards (the owner, 2026-12-20: "Make a brawler or follower class icon in the top right remove holding information and add equipped cards at the bottom"; then "the new icons for the follower classes does not need to have the color of the element, and these followers don\'t need to have health bars either"): each its class\'s icon at the top right in white, no words of what it is doing, no health bar, a tab for each of its two equip cards', () => {
+        if (ON === null) { console.log('       (no Chromium here: not run)'); return; }
+        const S = ON.cc.strip || [], NAME = { brawler: 'BRAWLER', sniper: 'MAGE', camper: 'TECHNICIAN' }; ok(S.length >= 5, 'the strip: ' + S.length);
+        ok(S.every(x => x.cls === 'flex' && x.svg && x.lab === NAME[x.role]), 'a class icon: ' + JSON.stringify(S.map(x => [x.role, x.cls, x.svg, x.lab])));
+        ok(S.every(x => x.col === 'rgb(238, 244, 255)'), 'not white: ' + S.map(x => x.col)); ok(S.every(x => x.at && x.at[0] >= 0 && x.at[0] <= 16 && x.at[1] >= 0 && x.at[1] <= 12), 'not at the top right: ' + JSON.stringify(S.map(x => x.at)));
+        ok(S.every(x => x.st === ''), 'words of what it is doing: ' + S.map(x => x.st)); ok(S.every(x => x.bar === 'none'), 'a health bar: ' + S.map(x => x.bar));
+        ok(S.every(x => x.eqShown === 'flex' && x.eq && x.eq.length === 2), 'two equip tabs: ' + JSON.stringify(S.map(x => x.eq)));
+        const m = S.find(x => x.m0); ok(m, 'the first squad member\'s card'); same((m || {}).eq && m.eq.join(' | '), 'CARD 1 \u00b7 ' + ON.cc.wardName + ' | -CARD 2 \u00b7 EMPTY', 'its tabs');
     });
 
     check('the roster has no SQUADS button and no bar at the foot (the owner, 2026-12-20: "Remove these, no purpose": the squad\'s slots on top do what they did); an egg\'s picture has one EVOLVE button in place of its EVOLVE row (the owner: "Make the evolution button sleek, and maybe an icon involved as well [...] just one button"): dim with LV 8 at level 5, gold at level 9 with an energy card, a tap opening the evolve picker; none on an evolved follower', () => {
@@ -262,7 +280,7 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         const C = OFF.cc; ok(C, 'no roster measured'); same(C.glass, false, 'ccGlass()'); same(C.open, true, 'the roster open');
         ok(C.rows.indexOf('CARD 1') >= 0 && C.rows.indexOf('CARD 2') >= 0, 'the column\'s rows: ' + C.rows); same(C.eqShown, 'none', 'the tabs'); same(C.tabs0.length, 0, 'tabs made');
         same(C.hint, 'SELECT A FOLLOWER BELOW TO ADD, REMOVE OR SWAP IT', 'the hint'); ok(!/matrix/.test(C.skew || ''), 'the column slanted: ' + C.skew);
-        ok(C.squadsBtn && C.squadsBtn !== 'none', 'SQUADS: ' + C.squadsBtn); same(C.swapBar, 'flex', 'the bar at the foot'); same((C.evo5 || {}).shown, 'none', 'the EVOLVE button'); ok(C.evoChips > 0, 'the EVOLVE row: ' + C.evoChips);
+        ok((C.strip || []).length && C.strip.every(x => x.cls === 'none' && x.eqShown === 'none' && x.bar !== 'none'), 'the strip\'s cards as they were (no class icon or equip tabs, the health bar): ' + JSON.stringify((C.strip || []).map(x => [x.cls, x.eqShown, x.bar]))); ok(C.squadsBtn && C.squadsBtn !== 'none', 'SQUADS: ' + C.squadsBtn); same(C.swapBar, 'flex', 'the bar at the foot'); same((C.evo5 || {}).shown, 'none', 'the EVOLVE button'); ok(C.evoChips > 0, 'the EVOLVE row: ' + C.evoChips);
     });
 
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');

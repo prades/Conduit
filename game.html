@@ -1391,7 +1391,7 @@
     #ccRoot .cc-tag.squad { color: #19e6c1; border-color: #19e6c1; }
     /* ═══ THE CAROUSEL (docs/UI-STYLE.md, "The roster"): the facility's Command Center on a tablet or a desktop (#ccRoot.carousel; .slabs is its look, on the zones page too: js/commandcenter.js ccCarousel). The squad's three slots across the top, the creature in view
        big in the middle with its settings beside it, the filters and a strip of everyone under that (RECRUIT is the strip's last tile: there is no recruit button at the top), and one bar at the foot. A phone keeps the grid of cards and the side panel ═══ */
-    .sb-no, .sb-x, .cc-disband, .cc-focus, .cc-swap, .cc-no { display: none; } .sb-row { display: contents; }
+    .sb-no, .sb-x, .cc-disband, .cc-focus, .cc-swap, .cc-no, .cc-cls, .cc-eq { display: none; } .sb-row { display: contents; }   /* (.cc-cls and .cc-eq, a strip card's class icon and equip cards: THE GLASS ROSTER's only) */
     #ccRoot.slabs { padding: 20px 16px 18px; background: linear-gradient(180deg, #080d1c, #04060e); }   /* (the 10 px at each side of the header and the body are room for the slabs' slanted edges, which the body's scroll would cut; opaque, so the plate the canvas draws behind does not show through) */
     #ccRoot.slabs .cc-body { padding: 0 10px; }
     #ccRoot.slabs .cc-head { gap: 16px; padding: 0 10px 16px; }
@@ -2561,6 +2561,20 @@
     body:not(.noglass) #ccRoot.carousel #ccGrid .cc-bar { height: 7px; border-radius: 4px; background: rgba(4, 10, 24, 0.55); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.3); overflow: hidden; }
     body:not(.noglass) #ccRoot.carousel #ccGrid .cc-bar i { border-radius: 4px; background: linear-gradient(180deg, #d6ffe0 0%, #5cf08a 35%, #1fb85a 100%); } body:not(.noglass) #ccRoot.carousel #ccGrid .cc-bar.mid i { background: linear-gradient(180deg, #fff6c8, #ffd84a 45%, #d8a010); } body:not(.noglass) #ccRoot.carousel #ccGrid .cc-bar.low i { background: linear-gradient(180deg, #ffe0d6 0%, #ff7a52 35%, #d8361a 100%); }
     body:not(.noglass) #ccRoot.carousel #ccGrid .cc-bar .cc-hpn { display: none; } body:not(.noglass) #ccRoot.carousel #ccGrid .cc-xp { display: none; }
+    /* the strip card (2026-12-20; the owner: "Make a brawler or follower class icon in the top right remove holding information and add equipped cards at the bottom"): the picture, its class's icon at the top
+       right (in white: "does not need to have the color of the element"), the name, a tab for each equip card; no health bar ("these followers don't need to have health bars either"), and the line that said what it was doing gone (a stat sort's number takes the picture's right, under the icon); the squad's number on the picture's corner */
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-card { grid-template-rows: auto auto auto; align-content: space-between; row-gap: 6px; padding-top: 8px; padding-bottom: 9px; }
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-status { grid-column: 2; grid-row: 1; align-self: end; justify-self: end; max-width: 100%; text-align: right; font: italic 800 14px/1 var(--gl-ff); letter-spacing: 0.02em; }
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-bar { display: none; }   /* (the owner: "these followers don't need to have health bars either") */
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-cls { display: flex; grid-column: 2; grid-row: 1; justify-self: end; align-self: start; width: 22px; height: 22px; color: #eef4ff; filter: drop-shadow(0 1px 0 rgba(4, 9, 22, 0.9)) drop-shadow(0 0 3px rgba(4, 9, 22, 0.7)); }   /* (white: the owner, "does not need to have the color of the element") */
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-cls svg { width: 100%; height: 100%; }
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-eq { display: flex; grid-column: 1 / -1; grid-row: 3; gap: 5px; min-width: 0; }
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-eqm { --c: #bfe6ff; position: relative; flex: 1 1 0; min-width: 0; height: 22px; border-radius: 4px; overflow: hidden; transform: skewX(var(--gl-sk)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 0 0 1.5px var(--c), 0 0 8px -2px var(--c); }
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-eqm.empty { --c: rgba(191, 230, 255, 0.5); box-shadow: none; outline: 1px dashed var(--c); outline-offset: -1px; }
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-eqi { position: absolute; inset: -2px -4px; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 50%, rgba(6, 12, 28, 0.35)), var(--tex, none) center 30% / cover no-repeat, rgba(6, 12, 28, 0.85); color: var(--c); font: 800 12px/1 var(--gl-ff); font-style: normal; transform: skewX(calc(-1 * var(--gl-sk))); }
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-eqm.empty .cc-eqi { background: rgba(6, 12, 28, 0.3); color: rgba(255, 255, 255, 0.65); }
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-eqi svg { width: 15px; height: 15px; filter: drop-shadow(0 0 3px var(--c)) drop-shadow(0 1px 0 rgba(4, 9, 22, 0.9)); }
+    body:not(.noglass) #ccRoot.carousel #ccGrid .cc-no { position: absolute; grid-column: auto; grid-row: auto; left: 6px; top: 2px; z-index: 2; }
     body:not(.noglass) #ccRoot.carousel #ccGrid .cc-no { width: 20px; height: 20px; background: linear-gradient(180deg, #fff, var(--c) 55%); box-shadow: 0 1px 4px rgba(4, 10, 26, 0.5); font: italic 800 11px/20px var(--gl-ff); text-shadow: none; }
     body:not(.noglass) #ccRoot.carousel #ccGrid .cc-ytile { flex-basis: 86px; }
     body:not(.noglass) #ccRoot.carousel #ccGrid .cc-ytile .cc-ythumb { box-sizing: border-box; border: 2px solid var(--c); border-radius: 7px; transform: skewX(var(--gl-sk)); background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.28), rgba(10, 20, 40, 0.5) 70%); }

@@ -18311,7 +18311,9 @@ function _ccMakeCard(r) {
     xp.appendChild(_ccEl("i"));
     mid.appendChild(xp);
     mid.appendChild(_ccEl("div", "cc-tags"));
+    mid.appendChild(_ccEl("div", "cc-eq"));
     card.appendChild(mid);
+    card.appendChild(_ccEl("span", "cc-cls"));
     card.appendChild(_ccEl("div", "cc-tick", "✓"));
     card.appendChild(_ccEl("div", "cc-no"));
     const inf = _ccEl("button", "cc-info", "INFO");
@@ -18378,15 +18380,21 @@ function _ccUpdateCard(card, r) {
     }
     const st = card.querySelector(".cc-status"), so = ccSortStat();
     if (st && so) {
-        const t = _ccStatText(so, r.unit);
+        const t0 = _ccStatText(so, r.unit), t = ccGlass() ? t0.slice(so.label.length + 1) : t0;
         if (st.textContent !== t)
             st.textContent = t;
         st.setAttribute("style", "--c:#ffd23f;");
+        st.title = t0;
+    }
+    else if (st && ccGlass()) {
+        st.textContent = "";
+        st.setAttribute("style", "display:none;");
     }
     else if (st) {
         st.textContent = r.status ? r.status.text + (r.status.room ? " \u00b7 " + r.status.room : "") : "";
         st.setAttribute("style", r.status ? "--c:" + r.status.col + ";" : "display:none;");
     }
+    _ccStripGlass(card, r);
     const tags = card.querySelector(".cc-tags"), want = [];
     want.push(({ brawler: "BRAWL", sniper: "MAGE", camper: "TECH" })[r.role] || "BRAWL");
     want.push(r.playStyle === "defensive" ? "CAUT" : r.playStyle === "aggressive" ? "RECK" : r.playStyle === "tank" ? "TANK" : "BAL");
@@ -18415,6 +18423,55 @@ function _ccUpdateCard(card, r) {
             card._thumbDone = true;
             _ccThumb(card._cv, r.unit);
         }
+    }
+}
+const CC_CLASS_ICON = { brawler: ["basic", "BRAWLER"], sniper: ["hearth_sigil", "MAGE"], camper: ["forgemaster", "TECHNICIAN"] };
+function _ccStripGlass(card, r) {
+    const cls = card.querySelector && card.querySelector(".cc-cls"), eq = card.querySelector && card.querySelector(".cc-eq");
+    if (!cls || !eq)
+        return;
+    const on = ccGlass() && ccCarousel(), f = r.unit;
+    if (!on) {
+        if (cls._sig !== "") {
+            cls._sig = "";
+            cls.innerHTML = "";
+        }
+        if (eq._sig !== "") {
+            eq._sig = "";
+            eq.textContent = "";
+        }
+        return;
+    }
+    const ic = CC_CLASS_ICON[f.role] || CC_CLASS_ICON.brawler, csig = ic[0];
+    if (cls._sig !== csig) {
+        cls._sig = csig;
+        cls.innerHTML = typeof cardIconSvg === "function" ? cardIconSvg(ic[0]) : "";
+        cls.title = ic[1];
+        cls.setAttribute("aria-label", ic[1]);
+    }
+    const n = typeof EQUIP !== "undefined" ? EQUIP.followerSlots : 2, worn = typeof equipSlots === "function" ? equipSlots(f) : [], sig = worn.slice(0, n).join(",") + "|" + n;
+    if (eq._sig === sig)
+        return;
+    eq._sig = sig;
+    eq.textContent = "";
+    for (let slot = 0; slot < n; slot++) {
+        const c = typeof equipCard === "function" ? equipCard(worn[slot]) : null, t = _ccEl("span", "cc-eqm" + (c ? "" : " empty")), pic = _ccEl("i", "cc-eqi");
+        if (c) {
+            t.style.setProperty("--c", typeof _cdKindCol === "function" ? _cdKindCol(c) : "#8fe3ff");
+            if (typeof cardArtFaceClass === "function" && typeof cardArtMark === "function")
+                cardArtMark(pic, cardArtFaceClass(c));
+            if (typeof cardIconHas === "function" && cardIconHas(c.id))
+                pic.innerHTML = cardIconSvg(c.id);
+            t.appendChild(pic);
+            t.title = "CARD " + (slot + 1) + " \u00b7 " + c.name;
+        }
+        else {
+            pic.textContent = "+";
+            t.appendChild(pic);
+            t.title = "CARD " + (slot + 1) + " \u00b7 EMPTY";
+        }
+        t.setAttribute("aria-label", t.title);
+        eq.appendChild(t);
     }
 }
 function _ccThumb(cv, f) {

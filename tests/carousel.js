@@ -208,7 +208,7 @@ function measure(w, h) {
     });
     check('game.html: every rule of the carousel is scoped to #ccRoot.carousel or #ccRoot.slabs (what a phone shows is not touched), and the parts it adds are hidden until then', () => {
         const h = rd('game.html'), i = h.indexOf('THE CAROUSEL (docs/UI-STYLE.md'), j = h.indexOf('the move choices on a unit\'s INFO tab'); ok(i > 0 && j > i, 'the block'); const rules = h.slice(i, j).split('\n').filter(l => /^\s+(#|\.|@media)/.test(l));   // (the carousel's rules run up to the unit info's own, which come before THE CORNERS)
-        ok(/\.sb-no, \.sb-x, \.cc-disband, \.cc-focus, \.cc-swap, \.cc-no \{ display: none; \}/.test(h), 'the hidden parts'); const loose = rules.filter(l => !/^\s+(#ccRoot\.(carousel|slabs)|@media|\.sb-no, \.sb-x)/.test(l)); same(loose.length, 0, 'unscoped rules: ' + loose.map(l => l.trim().slice(0, 60)).join(' | '));
+        ok(/\.sb-no, \.sb-x, \.cc-disband, \.cc-focus, \.cc-swap, \.cc-no, \.cc-cls, \.cc-eq \{ display: none; \}/.test(h), 'the hidden parts'); const loose = rules.filter(l => !/^\s+(#ccRoot\.(carousel|slabs)|@media|\.sb-no, \.sb-x)/.test(l)); same(loose.length, 0, 'unscoped rules: ' + loose.map(l => l.trim().slice(0, 60)).join(' | '));
     });
 
     group('THE ROSTER AS A CAROUSEL (real browser)');

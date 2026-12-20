@@ -614,7 +614,8 @@ function _ccMakeCard(r) {
     mid.appendChild(_ccEl("div", "cc-name")); mid.appendChild(_ccEl("div", "cc-sub")); mid.appendChild(_ccEl("div", "cc-status"));
     const bar = _ccEl("div", "cc-bar"); bar.appendChild(_ccEl("i")); bar.appendChild(_ccEl("em", "cc-hpn")); mid.appendChild(bar);   // its health: a mini bar with the numbers in it (12/20), yellow under half, red under a quarter (the owner, 2026-11-01)
     const xp = _ccEl("div", "cc-xp"); xp.appendChild(_ccEl("i")); mid.appendChild(xp);   // and, thin under it, its XP through its level (a clone has none)
-    mid.appendChild(_ccEl("div", "cc-tags")); card.appendChild(mid);
+    mid.appendChild(_ccEl("div", "cc-tags")); mid.appendChild(_ccEl("div", "cc-eq")); card.appendChild(mid);   // (cc-eq: its equip cards, THE GLASS ROSTER's strip)
+    card.appendChild(_ccEl("span", "cc-cls"));   // (its class's icon, top right: THE GLASS ROSTER's strip)
     card.appendChild(_ccEl("div", "cc-tick", "✓")); card.appendChild(_ccEl("div", "cc-no"));   // (cc-no: the slot number of a squad member, in the carousel's strip)
     // INFO on the card: this unit's attacks, jobs and stats (js/unitinfo.js). It does not select the card.
     const inf = _ccEl("button", "cc-info", "INFO"); inf.setAttribute("aria-label", "Info"); _ccClick(inf, () => { if (typeof unitInfoOpen === "function") unitInfoOpen(r.unit); }); card.appendChild(inf);
@@ -636,8 +637,10 @@ function _ccUpdateCard(card, r) {
       const xb = card.querySelector(".cc-xp"), p = xb && typeof xpProgress === "function" ? xpProgress(u) : null;
       if (xb) { xb.style.display = p ? "" : "none"; if (p) { const xw = Math.round(p.frac * 100) + "%", xi = xb.querySelector("i"); if (xi.style.width !== xw) xi.style.width = xw; const tt = "XP " + xpText(p) + (p.evo ? " · " + xpEvoText(p) : ""); if (xb.title !== tt) xb.title = tt; } } }
     const st = card.querySelector(".cc-status"), so = ccSortStat();
-    if (st && so) { const t = _ccStatText(so, r.unit); if (st.textContent !== t) st.textContent = t; st.setAttribute("style", "--c:#ffd23f;"); }   // (THE STATS SORT: its number, in place of its state)
+    if (st && so) { const t0 = _ccStatText(so, r.unit), t = ccGlass() ? t0.slice(so.label.length + 1) : t0; if (st.textContent !== t) st.textContent = t; st.setAttribute("style", "--c:#ffd23f;"); st.title = t0; }   // (THE STATS SORT: its number, in place of its state; THE GLASS ROSTER's the number alone, by the picture: STATS names the stat)
+    else if (st && ccGlass()) { st.textContent = ""; st.setAttribute("style", "display:none;"); }   // (THE GLASS ROSTER leaves out what it is doing, the owner: "remove holding information")
     else if (st) { st.textContent = r.status ? r.status.text + (r.status.room ? " \u00b7 " + r.status.room : "") : ""; st.setAttribute("style", r.status ? "--c:" + r.status.col + ";" : "display:none;"); }   // (a follower holding a room says which)
+    _ccStripGlass(card, r);
     const tags = card.querySelector(".cc-tags"), want = [];
     want.push(({ brawler: "BRAWL", sniper: "MAGE", camper: "TECH" })[r.role] || "BRAWL");
     want.push(r.playStyle === "defensive" ? "CAUT" : r.playStyle === "aggressive" ? "RECK" : r.playStyle === "tank" ? "TANK" : "BAL");
@@ -646,6 +649,32 @@ function _ccUpdateCard(card, r) {
     const sig = want.join("|"); if (tags._sig !== sig) { tags._sig = sig; tags.textContent = ""; want.forEach(w => tags.appendChild(_ccEl("span", "cc-tag " + w.toLowerCase(), w))); }
     const key = r.unit.evolved + "|" + r.unit.element; if (card._thumbKey !== key) { card._thumbKey = key; _ccThumb(card._cv, r.unit); }
     if (!card._thumbDone) { const d = r.unit.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[r.unit.evolved] : null; if (d && d._img && d._img.complete) { card._thumbDone = true; _ccThumb(card._cv, r.unit); } }
+}
+// THE GLASS ROSTER's strip card (2026-12-20; the owner, of a strip card, a fist drawn at its top right and three boxes under its health bar: "Make a brawler or follower class icon in the top right remove holding
+// information and add equipped cards at the bottom"; then "the new icons for the follower classes does not need to have the color of the element, and these followers don't need to have health bars either"): its class's
+// icon at the top right, in white (a Brawler the fist of the basic attack's card, a Mage the rune stone of the Mages' class cards, a Technician the gears of
+// theirs: js/cardicons.js), and a small tab for each of its equip card slots under its name (no health bar: game.html) (the card's symbol on its texture, its name in its tooltip: the card is too narrow for the name; an open slot
+// dashed, with a +). A tap on the card puts it in view, where its cards' own tabs show the names and change them (_ccEqTabs). Only in glass: the look before it keeps neither. Made again only when what it shows changes.
+const CC_CLASS_ICON = { brawler: ["basic", "BRAWLER"], sniper: ["hearth_sigil", "MAGE"], camper: ["forgemaster", "TECHNICIAN"] };
+function _ccStripGlass(card, r) {
+    const cls = card.querySelector && card.querySelector(".cc-cls"), eq = card.querySelector && card.querySelector(".cc-eq"); if (!cls || !eq) return;
+    const on = ccGlass() && ccCarousel(), f = r.unit;
+    if (!on) { if (cls._sig !== "") { cls._sig = ""; cls.innerHTML = ""; } if (eq._sig !== "") { eq._sig = ""; eq.textContent = ""; } return; }
+    const ic = CC_CLASS_ICON[f.role] || CC_CLASS_ICON.brawler, csig = ic[0];
+    if (cls._sig !== csig) { cls._sig = csig; cls.innerHTML = typeof cardIconSvg === "function" ? cardIconSvg(ic[0]) : ""; cls.title = ic[1]; cls.setAttribute("aria-label", ic[1]); }
+    const n = typeof EQUIP !== "undefined" ? EQUIP.followerSlots : 2, worn = typeof equipSlots === "function" ? equipSlots(f) : [], sig = worn.slice(0, n).join(",") + "|" + n;
+    if (eq._sig === sig) return; eq._sig = sig; eq.textContent = "";
+    for (let slot = 0; slot < n; slot++) {
+        const c = typeof equipCard === "function" ? equipCard(worn[slot]) : null, t = _ccEl("span", "cc-eqm" + (c ? "" : " empty")), pic = _ccEl("i", "cc-eqi");
+        if (c) {
+            t.style.setProperty("--c", typeof _cdKindCol === "function" ? _cdKindCol(c) : "#8fe3ff");
+            if (typeof cardArtFaceClass === "function" && typeof cardArtMark === "function") cardArtMark(pic, cardArtFaceClass(c));
+            if (typeof cardIconHas === "function" && cardIconHas(c.id)) pic.innerHTML = cardIconSvg(c.id);
+            t.appendChild(pic); t.title = "CARD " + (slot + 1) + " \u00b7 " + c.name;
+        } else { pic.textContent = "+"; t.appendChild(pic); t.title = "CARD " + (slot + 1) + " \u00b7 EMPTY"; }
+        t.setAttribute("aria-label", t.title);
+        eq.appendChild(t);
+    }
 }
 function _ccThumb(cv, f) {
     const g = cv.getContext && cv.getContext("2d"); if (!g) return; g.clearRect(0, 0, cv.width, cv.height);
