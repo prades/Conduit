@@ -1025,9 +1025,11 @@ function cardBattleStateMarks() {
         const c = _cb.charge.get(f); if (c) out.push({ u: f, kind: "aura", col: _cbCol(f), left: Math.max(0, c.left), mine: true });
         else if (f._cbFocus > 1 || _cbStalkOn(f)) out.push({ u: f, kind: "aura", col: CARD_STATE_MARKS.focus, left: 0, mine: true }); }   // (STALK too: a bonus waiting on its next hit, THE PLAYTEST)
     for (const a of _cb.foes) if (_cbFoeOk(a) && a._cbBlock) out.push({ u: a, kind: "shield", col: CARD_STATE_MARKS.foe, perfect: false, mine: false });
+    for (const a of _cb.foes) if (_cbFoeOk(a) && !a._cbBlock && a._cbTeamShield) out.push({ u: a, kind: "shield", col: CARD_STATE_MARKS.team, perfect: true, mine: false, team: true });   // (a Circuit robot's HOLD THE LINE: its forms SHIELDED, as yours are shown, till its next round; 2026-12-20)
     for (const a of _cb.foes) if (_cbFoeOk(a) && cardBattleTagged(a)) out.push({ u: a, kind: "aura", col: CARD_TAG.col, left: 0, mine: false, tag: true });   // (TAG TEAM's mark: FOCUS's aura in its own colour, round the enemy)
     for (const f of _cbSquad()) if (f && !f.dead && cardBattleTagged(f) && !out.some(m => m.u === f && m.kind === "aura")) out.push({ u: f, kind: "aura", col: CARD_TAG.col, left: 0, mine: true, tag: true });   // (a robot's TAG TEAM on one of yours)
     for (const L of cardBattleCoverLinks()) out.push({ u: L.from, to: L.to, kind: "link", col: CARD_STATE_MARKS.shield, hit: !!L.hit, mine: true });   // (COVER: a line from the one covering to each ally beside it)
+    if (typeof circuitCardsLinks === "function") for (const L of circuitCardsLinks()) out.push({ u: L.from, to: L.to, kind: "link", col: CARD_STATE_MARKS.foe, hit: false, mine: false, setup: true });   // (A CIRCUIT ROBOT'S SETUP, 2026-12-20: its setter to the one it slowed, marked or pulled, from its turn to the round's end)
     // a shield faces its nearest opponent (in the world: the 3D view stands it on that side, view3d/fields.js)
     for (const m of out) { if (m.kind !== "shield") continue; const opp = m.mine ? _cb.foes.filter(_cbFoeOk) : _cbSquad().filter(_cbAlive); let bd = Infinity; m.dx = m.mine ? 1 : -1; m.dy = 0;
         m.off = m.mine ? 0.55 : m.u.bodyR > 0 ? m.u.bodyR + 0.55 : 1.05;   // (how far in front of it, in tiles: a creature's body is long, an ant's head half a tile ahead of its middle, so its shield stands clear of its face; the agent's)
@@ -1371,6 +1373,8 @@ function _cbPinIcon(id) {
     try { const url = typeof cardIconUrl === "function" ? cardIconUrl(id, "#ffffff") : ""; if (url && typeof Image !== "undefined") { const im = new Image(); im.onload = () => _cbPinIcons.set(id, im); im.src = url; } } catch (e) { /* its colour alone */ }
     return null;
 }
+// the energy on an enemy's pin: a Circuit robot's form's own (js/circuitcards.js circuitEnergyOf), else none
+function cardBattlePinEnergy(a) { return a && a.isRival && typeof circuitEnergyOf === "function" ? circuitEnergyOf(a) : []; }
 // a flat-topped hexagon (the squad plates', game.html .cf-hex) round (cx, cy), r its half width
 function _cbHexPath(cx, cy, r) { ctx.beginPath(); ctx.moveTo(cx - r, cy); ctx.lineTo(cx - r * 0.5, cy - r * 0.9); ctx.lineTo(cx + r * 0.5, cy - r * 0.9); ctx.lineTo(cx + r, cy); ctx.lineTo(cx + r * 0.5, cy + r * 0.9); ctx.lineTo(cx - r * 0.5, cy + r * 0.9); ctx.closePath(); }
 // THE LABEL at its pin's top: the element's badge, the line that is its health bar, its name over it, its conditions under its far end; a number landing shakes it a little
@@ -1391,7 +1395,12 @@ function _cbPinLabel(V, a) {
     if (tw > room && tw > 0) { fs = Math.max(px * 0.78, px * room / tw); font(fs); tw = ctx.measureText(name).width; while (tw > room && name.length > 2) { name = name.slice(0, -1); tw = ctx.measureText(name + "…").width; } if (name !== full) name += "…"; }
     const tx = b0 + side * 2 * k, ty = y - bar / 2 - 3 * k; ctx.textAlign = side > 0 ? "left" : "right"; ctx.textBaseline = "bottom";
     ctx.lineWidth = Math.max(2, 3 * k); ctx.strokeStyle = "rgba(5,8,18,0.9)"; ctx.strokeText(name, tx, ty); ctx.fillStyle = "#ffffff"; ctx.fillText(name, tx, ty);
-    { const tg = cardBattleTagged(a); if (tg) { font(px * 0.82); ctx.textBaseline = "top"; const w = CARD_TAG.word + " \u00d7" + tg.mult, wy = y + bar / 2 + 3 * k; ctx.strokeText(w, tx, wy); ctx.fillStyle = CARD_TAG.col; ctx.fillText(w, tx, wy); ctx.textBaseline = "bottom"; } }   // (TAG TEAM's mark, 2026-12-19: its word under the line at the pin's end, in the mark's colour)
+    // A CIRCUIT ROBOT'S ENERGY, ON EACH FORM (2026-12-20; it was only lumped on the robot's card, js/cardfan.js): a dot an energy card on that form, in its element's colour (the card's dots), under
+    // the line at the pin's end; past 8, +n
+    let enRow = 0; { const E = cardBattlePinEnergy(a); if (E.length) { const r = Math.max(2.5 * k, px * 0.22), n = Math.min(E.length, 8), cy = y + bar / 2 + 3 * k + r + k; enRow = r * 2 + 4 * k;
+        for (let i = 0; i < n; i++) { const cx = b0 + side * (2 * k + r + i * r * 2.6); ctx.beginPath(); ctx.arc(cx, cy, r + k, 0, Math.PI * 2); ctx.fillStyle = "rgba(5,8,18,0.9)"; ctx.fill(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = typeof energyColor === "function" ? energyColor(E[i]) : "#cfd8e3"; ctx.fill(); }
+        if (E.length > n) { font(px * 0.7); ctx.textBaseline = "middle"; ctx.textAlign = side > 0 ? "left" : "right"; const w = "+" + (E.length - n), wx = b0 + side * (2 * k + n * r * 2.6 + r); ctx.strokeText(w, wx, cy); ctx.fillStyle = "#ffffff"; ctx.fillText(w, wx, cy); ctx.textBaseline = "bottom"; } } }
+    { const tg = cardBattleTagged(a); if (tg) { font(px * 0.82); ctx.textBaseline = "top"; const w = CARD_TAG.word + " \u00d7" + tg.mult, wy = y + bar / 2 + 3 * k + enRow; ctx.strokeText(w, tx, wy); ctx.fillStyle = CARD_TAG.col; ctx.fillText(w, tx, wy); ctx.textBaseline = "bottom"; } }   // (TAG TEAM's mark, 2026-12-19: its word under the line at the pin's end, in the mark's colour)
     // its conditions: small hexagons hanging under the line's far end, coming back towards the pin
     if (m) { let n = 0; for (let i = 0; i < CB_PIN_COND.length && n < CARD_BATTLE.pin.icons; i++) { if (!(m & (1 << i))) continue; const [, cc, icon, letter] = CB_PIN_COND[i], cx = b1 - side * (iq + n * iq * 2.15), cy = y + bar / 2 + 2 * k + iq;
         _cbHexPath(cx, cy, iq * 1.14); ctx.fillStyle = "#05070f"; ctx.fill(); _cbHexPath(cx, cy, iq); ctx.fillStyle = cc; ctx.fill();
@@ -1908,6 +1917,10 @@ function _cbFoeCast(T, a, prey, w) {
         pass = aimK === "foe" && !!T.speed && _cbPassAt(a, aim, kind, id);   // (PASSING BY for every single-target attack, 2026-12-20: one of yours that passed through its reach this round, struck where it now stands; ACCURACY, then INTELLIGENCE)
         if (pass) { _cb.pass = { by: a, t: aim, now: true, done: true, p: cardBattleIntel(a), kind, cast: true }; const m = _cbRolls(a, aim, true, true, true); if (m) { _cb.miss = m; T.miss = true; } }
         if (kind === "move" && aimK !== "any" && !pass && !_cbCanHit(a, aimK === "tile" ? aim : prey, kind, id)) return false;   // (from where it stands: a robot's form does not walk for its Secondary)
+        // THE ROLLS, AS YOURS (2026-12-20; js/cardbattle.js _cbSpeedOrder): a cast at one of yours in its reach rolls ACCURACY when it is single-target and INTELLIGENCE when that one moved, a spread
+        // Secondary neither; and a chain rolls each link. It rolled only when it struck as one passed by (a rules gap: a robot's in-reach TOXIC THREAD, TAPROOT or CONSUME never missed)
+        if (!pass && T.speed && aimK === "foe" && aim && !(kind === "move" && cardBattleSpreadOn(a, id))) { const m = _cbRolls(a, aim, cardBattleSingle(a, kind, id), _cbMovedSince(aim), false); if (m) { _cb.miss = m; T.miss = true; } }
+        if (T.speed) _cbChainArm(a, kind, id);
         const S = def && typeof cardShapeFor === "function" ? cardShapeFor(a, kind, id, aim) : null; if (!S || !S.ok) return false;
         C = { who: "act", f: a, kind, id, target: aimK === "foe" ? aim : prey, t0: _cbF(), hit: 0, fired: false, saved: { alt: a.alt || null, both: !!a.altBoth }, shape: S, rob: true };
         if (kind === "move" && cardBattleSpreadOn(a, id)) { C.spread = new Set(); C.moved = new Set(); }
@@ -1927,6 +1940,7 @@ function _cbFoeCast(T, a, prey, w) {
         return true;
     });
     if (pass) { const P = _cb.pass; _cb.pass = null; if (!ok) { if (_cb.miss && _cb.miss.by === a) _cb.miss = null; T.miss = false; } else pass = P; }   // (its cast is struck at once: nothing of the pass waits)
+    else if (!ok) { if (_cb.miss && _cb.miss.by === a) _cb.miss = null; if (_cb.chain && _cb.chain.by === a) _cb.chain = null; T.miss = false; }   // (not cast after all: its rolls go with it, its turn goes on as usual)
     if (!ok) { if (T.cast === C) T.cast = null; return false; }
     const card = _cbAllCards(a).find(c => c.kind === kind && (kind !== "move" || c.id === id)), name = card && card.name ? String(card.name).toUpperCase() : kind === "ult" ? "ULTIMATE" : "SECONDARY";
     _cbLogAdd(_cbLogName(a) + " \u00b7 " + name, "foe"); if (pass && !_cbWhiffs(a)) _cbLogAdd(_cbLogName(a) + " \u2192 " + _cbLogName(pass.t) + " \u00b7 STRIKES AS IT PASSES (" + _cbPct(pass.p) + ")", "foe"); _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(a) : "IT") + " \u00b7 " + name, until: _cbF() + 120 };
@@ -1955,16 +1969,19 @@ function _cbFoeSay(T, nm) {
     const a = T && T.a; if (!a) return "ENEMY TURN";
     const D = a.circuitRobot && typeof CIRCUIT !== "undefined" && CIRCUIT.robots ? CIRCUIT.robots.find(d => d.id === a.circuitRobot) : null, who = (D && D.name ? D.name : "ENEMY") + " \u00b7 " + nm(a);   // (its robot's name: js/circuit.js CIRCUIT.robots)
     if (T.lost) return who + " \u00b7 " + T.lostWord;
-    const prey = a._prey || a.currentTarget, at = prey && prey !== a && !prey.dead ? " \u2192 " + nm(prey) : "";
-    if (T.walk) return who + ": MOVES " + T.walk.length + (T.walk.length === 1 ? " TILE" : " TILES") + at;
+    const prey = a._prey || a.currentTarget, at = prey && prey !== a && !prey.dead ? " \u2192 " + nm(prey) : "", why = a._ccWhy ? " \u00b7 " + a._ccWhy : "";   // (ITS REASON, a Circuit robot's form's: SAVING FOR SINKHOLE, SAVING · SURGE IN 2, HURT · SLIPS AWAY: js/circuitcards.js; what it is doing now, not what it will do)
+    if (T.walk) return who + ": MOVES " + T.walk.length + (T.walk.length === 1 ? " TILE" : " TILES") + (a._ccWhy === "HURT \u00b7 SLIPS AWAY" ? "" : at) + why;
     const C = T.said, d = typeof evolvedDef === "function" ? evolvedDef(a) : null, u = C && C.kind === "ult" && typeof followerUltimate === "function" ? followerUltimate(a) : null, m = C && C.kind === "move" ? _cbMv(C.id) : null;
     const what = u && u.name ? String(u.name).toUpperCase() : C && C.kind === "ult" ? "ULTIMATE" : m && m.name ? String(m.name).toUpperCase() : d && (d.shot || d.hit) ? String(d.shot || d.hit).toUpperCase() : "BASIC ATTACK";   // (as its card is named: _cbAllCards)
-    return who + ": " + what + (C && C.kind === "ult" ? " (ULTIMATE)" : "") + at;
+    return who + ": " + what + (C && C.kind === "ult" ? " (ULTIMATE)" : "") + at + why;
 }
 function _cbFoesTurn(run) {
     if (!run && _cbSpeedOn() && !_cb.playing) { _cb.turn = { who: "you", t0: _cbF() }; _cbSpeedStart(); return; }   // (BY SPEED: no enemies' turn of their own; the round plays out, both sides mixed)
     const queue = _cb.foes.filter(_cbFoeOk).sort((p, q) => (q.baseMoveSpeed || q.moveSpeed || 0) - (p.baseMoveSpeed || p.moveSpeed || 0));   // fastest first (§2.20)
-    if (!run && !CARD_BATTLE.noPoints) for (let i = queue.length - 1; i >= 0; i--) if (cardBattleFast(queue[i], true)) queue.splice(i + 1, 0, queue[i]);   // (SPEED: a FAST one's second action point, a second go straight after its first)
+    if (!run && !CARD_BATTLE.noPoints && !_cb.rob) for (let i = queue.length - 1; i >= 0; i--) if (cardBattleFast(queue[i], true)) queue.splice(i + 1, 0, queue[i]);   // (SPEED: a FAST one's second action point, a second go straight after its first; not a Circuit robot's form with its cards: below)
+    // A CIRCUIT ROBOT WITH ITS CARDS, THE PLANNED TURN OFF (2026-12-20: only where a check turns the planned turn off; the game's battles are BY SPEED): its round is still its plan (_cbFoePlan,
+    // js/circuitcards.js), the prey and the block its plan's, no FAST second go, no style-blind block roll (it was: the old turn's action points and the dice, unplanned). ?instinct=off gives no robot its cards.
+    if (!run && _cb.rob && !_cbSpeedOn() && typeof circuitCardsPlan === "function") { _cbFoeBlockClear(); _cbFoePlan(); }
     _cb.turn = { who: "foe", a: null, t0: _cbF(), hit: 0, queue, run: !!run };
     if (!run) _cbStatusTurn("you");   // (your round over: a turn on the statuses, §2.52)
     if (!run) _cbHandDiscard();   // (the hand is discarded, step 5: the owner, DEALT-CARDS.md §6.4.69)
@@ -1985,7 +2002,7 @@ function _cbNextFoe() {
         if (a.showcaseDummy) continue;   // (THE CATALOG'S DUMMY takes no turn: js/showcase.js)
         const second = T.went.has(a); T.went.add(a); if (second && (a._cbBlock || a._cbAtkRound === _cb.round)) continue;   // (SPEED: a FAST one's second go: never a second attack, and a block is its whole turn)
         if (!second && !T.speed) a._cbBlock = false;   // (its block ends as its own turn comes: ENEMIES BLOCK TOO, below; BY SPEED its block was its plan, up for the whole round: _cbSpeedStart)
-        const P = T.speed && _cb.foePlan ? _cb.foePlan.get(a) : null;   // (BY SPEED: its plan, made at the round's start: _cbFoePlan)
+        const robP = !T.speed && !T.run && _cb.rob && _cb.foePlan ? _cb.foePlan.get(a) : null, P = T.speed && _cb.foePlan ? _cb.foePlan.get(a) : robP;   // (BY SPEED: its plan, made at the round's start: _cbFoePlan; a Circuit robot's with the planned turn off, its own: _cbFoesTurn)
         T.a = a; const live = ours.filter(ok), lure = !T.run ? _cbLure(a, live) : null, planned = !lure && P && P.prey && live.indexOf(P.prey) >= 0 ? P.prey : null, gr = !T.run && !lure && !planned ? _cbGrudge(a, live) : null;   // (DRAWN, §2.48: to the card that drew it (cards first: a lure or BAIT outranks its plan); else its plan's; else THE FOCUS, §2.46: whoever has hurt it most)
         const prey = lure || planned || gr || (!T.run && _cb.lay ? _cbFront(a, live) : ok(a.currentTarget) && ours.indexOf(a.currentTarget) >= 0 ? a.currentTarget : _cbNearest(a, live));   // (none: THE FRONT LINE, §2.40, the one in front of it; RUN's last hits as before, §2.16)
         if (!prey) continue;
@@ -1996,17 +2013,20 @@ function _cbNextFoe() {
         const slowHeld = !CARD_BATTLE.noPoints && a.slowed > 0 && a.slowFactor < 1;   // (NO ACTION POINTS: a slowed one keeps its turn and walks fewer hexes)
         const held = _cbResting(a) ? "OVERCHARGED" : a.frozen ? "FROZEN" : a.asleep > 0 ? "ASLEEP" : a.stunned > 0 ? "STUNNED" : slowHeld ? "SLOWED" : _cbSoakLoses(a) ? "SOAKED" : null, glitch = a.glitched > 0;   // (SOAKED: a chance, _cbSoakLoses)
         if (held) { if (second) continue; if (held === "SLOWED") a.slowed = 0; _cbLose(T, held); return; }
-        if (!T.run && !second && typeof circuitCardsSlot === "function") { const w = circuitCardsSlot(a, prey, glitch); if (w && w.cast) { if (_cbFoeCast(T, a, prey, w)) { if (typeof circuitCastOn === "function") circuitCastOn(a, w); return; } const w2 = typeof circuitCastOff === "function" ? circuitCastOff(a, prey, glitch) : null; if (w2) { _cbLose(T, w2); return; } } else if (w) { _cbLose(T, w); return; } }   // (R4: its Secondary or Ultimate, cast from where it stands; not castable now, its energy back and its turn as usual)   // (A CIRCUIT ROBOT: an ACTION card is its turn; its MODIFY cards on the hit it makes now)   // (SPEED: held, a FAST one's second go is lost without a second word; a slow, spent on its first go, leaves its second: "slowed no")
-        const off = !T.run && _cb.lay && typeof groundShadowStep === "function" ? groundShadowStep(a, prey) : null;   // (ADOBE'S BOULDER: on its shadow, its turn is a walk off it if it can: js/groundmoves.js)
-        if (!off && !T.run && !T.speed && !second && !glitch && _cbFoeBlocks(a)) {   // ENEMIES BLOCK TOO: its turn is a block (half damage till its next turn), marked on it
+        let away = null;   // (A CIRCUIT ROBOT's TRICKSTER slipping away on its own MOVE: its walk, js/circuitcards.js _ccAway)
+        if (!T.run && !second && typeof circuitCardsSlot === "function") { const w = circuitCardsSlot(a, prey, glitch); if (w && w.walk) away = w; else if (w && w.cast) { if (_cbFoeCast(T, a, prey, w)) { if (typeof circuitCastOn === "function") circuitCastOn(a, w); return; } const w2 = typeof circuitCastOff === "function" ? circuitCastOff(a, prey, glitch) : null; if (w2) { _cbLose(T, w2); return; } } else if (w) { _cbLose(T, w); return; } }   // (R4: its Secondary or Ultimate, cast from where it stands; not castable now, its energy back and its turn as usual)   // (A CIRCUIT ROBOT: an ACTION card is its turn; its MODIFY cards on the hit it makes now)   // (SPEED: held, a FAST one's second go is lost without a second word; a slow, spent on its first go, leaves its second: "slowed no")
+        const off = away ? away.walk : !T.run && _cb.lay && typeof groundShadowStep === "function" ? groundShadowStep(a, prey) : null;   // (ADOBE'S BOULDER: on its shadow, its turn is a walk off it if it can: js/groundmoves.js)
+        if (!off && !T.run && !T.speed && !second && !glitch && (robP ? robP.u < 0 && _cbFoeBlockP(a) > 0 : _cbFoeBlocks(a))) {   // ENEMIES BLOCK TOO: its turn is a block (half damage till its next turn), marked on it (a Circuit robot's form: by its plan)
             a._cbBlock = true; if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: a.x, y: a.y, radius: 0.8, color: CARD_BATTLE_BLOCK.col, life: 30 });
-            _cbLose(T, "BLOCKS"); return; }
+            _cbLose(T, robP && robP.why ? robP.why : "BLOCKS"); return; }
         // MOVE NOW, ATTACK LATER (§2.39): it bites the one in front if it can from its square, or its special goes off from there; else its turn is a walk towards that one
         const passes = !off && !T.run && T.speed && !second && !glitch && _cb.lay && a.isFollower === true && !_cbCanHit(a, prey, "basic") && _cbPassing(a, prey, "basic", null);   /* (PASSING BY: a robot's form, by your followers' rule: its bite at one that left its reach this round, made from where it stands) */
-        if (off) { T.walk = off; instinctWalkStart(T, a); _cbLogAdd(_cbLogName(a) + " \u00b7 STEPS OFF THE SHADOW", "foe"); }
+        if (off) { T.walk = off; instinctWalkStart(T, a); _cbLogAdd(_cbLogName(a) + " \u00b7 " + (away ? away.word : "STEPS OFF THE SHADOW"), "foe"); }
         else if (passes) { _cb.pass = { by: a, t: prey, now: false, done: false, p: cardBattleIntel(a) }; T.pass = _cb.pass; }
         else if (!T.run && _cb.lay && !_cbCanHit(a, prey, "basic")) {
-            { const walk = typeof groundShadowTrim === "function" ? groundShadowTrim(_cbWalkPath(a, prey, "basic")) : _cbWalkPath(a, prey, "basic");   /* (nor onto a boulder's shadow: js/groundmoves.js) */ if (!walk) { if (glitch) { _cbLose(T, "GLITCHED"); return; } if (typeof techSecondWallBite === "function" && techSecondWallBite(a)) { _cbLose(T, "STRIKES THE WALL"); return; } if (a._tsRoot) { _cbLose(T, "ROOTED"); return; } continue; } T.walk = walk; instinctWalkStart(T, a); _cbLogAdd(_cbLogName(a) + " \u00b7 MOVES", "foe"); }   // (GLACIER WALL, TAPROOT: js/techsecond.js)
+            { let walk = typeof groundShadowTrim === "function" ? groundShadowTrim(_cbWalkPath(a, prey, "basic")) : _cbWalkPath(a, prey, "basic");   /* (nor onto a boulder's shadow: js/groundmoves.js) */
+              if (walk && typeof circuitWalkTrim === "function") { const w2 = circuitWalkTrim(a, walk); if (!w2) { _cbLose(T, "HOLDS THE LINE"); return; } walk = w2; }   /* (A CIRCUIT ROBOT's BULWARK: no step past its line, js/circuitcards.js) */
+              if (!walk) { if (glitch) { _cbLose(T, "GLITCHED"); return; } if (typeof techSecondWallBite === "function" && techSecondWallBite(a)) { _cbLose(T, "STRIKES THE WALL"); return; } if (a._tsRoot) { _cbLose(T, "ROOTED"); return; } continue; } T.walk = walk; instinctWalkStart(T, a); _cbLogAdd(_cbLogName(a) + " \u00b7 MOVES", "foe"); }   // (GLACIER WALL, TAPROOT: js/techsecond.js)
         } else if (glitch) { _cbLose(T, "GLITCHED"); return; }
         if (!T.walk) a._cbAtkRound = _cb.round;   // (SPEED: it attacks this turn: a FAST one's second go will not attack again)
         if (T.speed && !T.walk && !T.sp) { const m = _cbRolls(a, prey, cardBattleSingle(a, "basic", null), !!T.pass || _cbMovedSince(prey), !!T.pass); if (m) { _cb.miss = m; T.miss = true; } _cbChainArm(a, "basic", null); }   // (A CHAIN, a robot's THUNDERHEAD: each link rolled, 2026-12-19)   // (THE ROLLS, by your followers' rule: its bite's ACCURACY, its own form's; at one that left its hex since the play-out began, still in reach or passing by, its INTELLIGENCE too)
@@ -2972,12 +2992,12 @@ function _cbSpeedStart() {   // END TURN: CARDS FIRST, then BY SPEED
         const C = o.kind === "chance" ? CARD_CHANCE[o.id] : null; if (!(o.kind === "block" || (C && C.self && C.guard))) continue;
         _cb.orders.splice(_cb.orders.indexOf(o), 1); const f = o.f; if (!_cbAlive(f) || _cb.out.has(f)) { _cbEnRefundOnce(f, o.paid); continue; }
         _cb.turn = { who: "you", t0: _cbF() }; _cb.acted.delete(f); _cb.playPaid = o.paid || []; _cb.playFor = f;
-        const ok = cardBattlePlay(f, o.kind, o.id, null); _cb.playPaid = null; _cb.playFor = null; _cb.acted.add(f); if (!ok) _cbEnRefundOnce(f, o.paid);
+        const ok = cardBattlePlay(f, o.kind, o.id, null); _cb.playPaid = null; _cb.playFor = null; _cb.acted.add(f); if (!ok) _cbEnRefundOnce(f, o.paid); else if (f._cbBlock) f._cbBlockRound = _cb.round;   // (a block of yours, seen: a robot's GUARD BREAK aims at one that blocked last round, js/circuitcards.js _ccBlocks)
         if (!_cb.playing) { _cb.playLoop = false; return true; }
     }
     for (const [a, P] of _cb.foePlan) {   // and each enemy whose plan was a block (held by a status, or glitched, it cannot)
         if (!_cbFoeOk(a) || a.frozen || a.asleep > 0 || a.stunned > 0 || a.glitched > 0 || (typeof groundShadowFlees === "function" && groundShadowFlees(a))) continue; const p = _cbFoeBlockP(a); if (!(p > 0 && P.u < p)) continue;   // (on a boulder's shadow, able to walk: its turn is the walk off it, js/groundmoves.js)
-        P.block = true; a._cbBlock = true; _cbLogAdd(_cbLogName(a) + " · BLOCKS", "foe");
+        P.block = true; a._cbBlock = true; _cbLogAdd(_cbLogName(a) + " · " + (P.why || "BLOCKS"), "foe");
         if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: a.x, y: a.y, radius: 0.8, color: CARD_BATTLE_BLOCK.col, life: 30 });
     }
     _cb.sq0 = new Map(); _cb.trail = new Map(); _cb.pass = null; for (const u of _cbFighters()) { const q = _cbSq(u); _cb.sq0.set(u, cardHexKey(q[0], q[1])); _cb.trail.set(u, [[q[0], q[1]]]); }   // (where everyone stands as the play-out begins: A MOVED TARGET)
@@ -3012,7 +3032,8 @@ function _cbSpeedNext() {   // the slots, one after another, until one's turn is
                 continue;
             }
             const a = N.u; if (!_cbFoeOk(a) || a.showcaseDummy) continue;
-            const P = _cb.foePlan.get(a); if (P && P.block) continue;   // (its block was its turn, up since the round's start)
+            const P = _cb.foePlan.get(a); if (P && P.block && !P.why) continue;   // (its block was its turn, up since the round's start)
+            if (P && P.block) { _cb.turn = { who: "foe", a, t0: _cbF(), hit: 0, queue: [], run: false, speed: true, lost: _cbF(), lostWord: P.why }; _cbRefresh(); return; }   // (A CIRCUIT ROBOT's form blocking by its plan: its slot a moment, its reason in the banner, HURT · BLOCKS; logged as it went up)
             _cb.turn = { who: "foe", a: null, t0: _cbF(), hit: 0, queue: [a], run: false, speed: true };
             _cbNextFoe();
             if (_cb.turn && _cb.turn.who === "foe" && _cb.turn.a) return;   // (its turn is on)

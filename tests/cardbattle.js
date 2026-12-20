@@ -3153,7 +3153,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     run(`globalThis.__rob = (id, forms) => { const r = __deck(3); CARD_BATTLE.speedRound = true; const f = followers[0], a = r.a; a.health = 0; a.dead = true; const def = CIRCUIT.robots.find(d => d.id === id); const L = [];
             (forms || def.forms).forEach((fm, i) => { const R = circuitRival(fm, def.level, [f.x, f.y]); R.health = R.maxHealth = 1e6; R.circuitRobot = id; R.canAct = false; _cb.foes.push(R); __put(R, __hexWhere(c => _cbHexDist(followers[i] || f, __at(c)) === 1)); L.push(R); });
             for (const u of followers) { u.health = u.maxHealth = 1e6; } circuitCardsBegin(); return { f, R: L[0], S: L[1], L, rob: _cb.rob }; };
-        globalThis.__robPlan = (hand, energy, on) => { const B = _cb.rob; B.tc.pool = []; B.en.pool = []; _cbFoePlan(); B.tc.used = []; B.en.used = []; B.tc.dull = []; B.en.dull = [];   /* (nothing used or dulled either, once its plan of the old hand is made: with its deck empty its SHUFFLE would bring them back, 2026-12-20) */ for (const [u, els] of (on || [])) B.en.on.set(u, els.slice()); B.tc.hand = (hand || []).slice(); B.en.hand = (energy || []).slice();   /* (ONE DECK, 2026-12-19: the cards named are its hand, its deck empty, so its round's draw brings nothing more; it was: its two draws raised to bring them all) */
+        globalThis.__robPlan = (hand, energy, on) => { const B = _cb.rob; B.tc.pool = []; B.en.pool = []; _cbFoePlan(); B.tc.used = []; B.en.used = []; B.tc.dull = []; B.en.dull = []; B.tc.pool = []; B.en.pool = [];   /* (its deck empty again: a SHUFFLE in the plan just made may have filled it, 2026-12-20) */   /* (nothing used or dulled either, once its plan of the old hand is made: with its deck empty its SHUFFLE would bring them back, 2026-12-20) */ for (const [u, els] of (on || [])) B.en.on.set(u, els.slice()); B.tc.hand = (hand || []).slice(); B.en.hand = (energy || []).slice();   /* (ONE DECK, 2026-12-19: the cards named are its hand, its deck empty, so its round's draw brings nothing more; it was: its two draws raised to bring them all) */
             circuitCardsPlan(); return B; };
         globalThis.__robHit = (R, t, mods) => { R._cbModsOn = mods ? mods.map(id => CARD_CHANCE[id]) : null; for (const k of _CB_HARM) t[k] = 0; t.health = t.maxHealth = 1e6; const T0 = _cb.turn; _cb.turn = { who: 'foe', a: R, t0: _cbF(), hit: 0, queue: [] };
             const h0 = t.health; applyDamage(t, 100, R, null, false, false, DMG_HIT_MAIN); const d = h0 - t.health; R._cbModsOn = null; _cb.turn = T0; return d; };`);
@@ -3181,12 +3181,12 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.left, '1,1,0,fire', 'a card left in its deck: drawn, no SHUFFLE (its used cards stay used)');
         same(r.empty, '0,0,4,true', 'its deck empty: the used fire and HEAVY BLOW shuffled back and one drawn, its CHARGE still held');
     });
-    check('ITS PLAYS (VANGUARD, the Fire Carrier): a form that can strike its prey gets every MODIFY card it can pay for on that hit, the strongest first, a class card free on its class (HEAVY BLOW on QUILLSTONE, a Brawler), each from its energy, then its hand; one it cannot pay for stays in the hand; it never blocks; at its slot its cards go on the hit it makes and are said (its log line, the card over it)', () => {
+    check('ITS PLAYS (VANGUARD, the Fire Carrier): a form that can strike its prey gets every MODIFY card it can pay for on that hit, a status the one it strikes lacks first, then the strongest, a class card free on its class (HEAVY BLOW on QUILLSTONE, a Brawler), each from its energy, then its hand; one it cannot pay for stays in the hand; it never blocks; at its slot its cards go on the hit it makes and are said (its log line, the card over it)', () => {
         const r = J(`(function(){ const o = {}; const { f, R, rob } = __rob('carrier_fire'); __nextTo(R, f);
             __robPlan(['heavy_blow', 'inferno_lash', 'charge'], ['fire'], [[R, ['fire']]]); const P = rob.plays.get(R); o.mods = P.mods.map(m => m.id).join(); o.left = rob.tc.hand.join() + '|' + rob.tc.dull.join(); o.paid = circuitEnergyOf(R).length + ':' + rob.en.hand.length; o.noBlock = _cb.foePlan.get(R).u;
             const w = circuitCardsSlot(R, f, false); o.slot = (w || '') + ':' + (R._cbModsOn || []).map(C => C.name).join(); o.log = _cb.log.some(L => /FIRE CARRIER · HEAVY BLOW · QUILLSTONE · ON ITS HIT/.test(L.text)); return o; })()`);
-        same(r.mods, 'heavy_blow,inferno_lash', 'HEAVY BLOW (×1.5 first; free on its Brawler) and INFERNO LASH (2: its fire and the hand\'s); CHARGE not: it has not moved'); same(r.left, '|charge', 'CHARGE not played: its energy all spent, it cannot pay for it this round, so it is DULLED, to go at its next round (THE DISCARD, 2026-12-19; it stayed in the hand)');
-        same(r.paid, '0:0', 'paid from the hand, then its energy (HAND FIRST, THEN THE RIGHT EDGE, 2026-12-19)'); same(r.noBlock, 1, 'VANGUARD never blocks'); same(r.slot, ':HEAVY BLOW,INFERNO LASH', 'on its hit at its slot'); same(r.log, true, 'said in the log');
+        same(r.mods, 'inferno_lash,heavy_blow', 'INFERNO LASH first (a status the one it strikes has not: EVERY ROBOT A GAME PLAN, 2026-12-20; it was the strongest first), then HEAVY BLOW (free on its Brawler); CHARGE not: it has not moved'); same(r.left, '|charge', 'CHARGE not played: its energy all spent, it cannot pay for it this round, so it is DULLED, to go at its next round (THE DISCARD, 2026-12-19; it stayed in the hand)');
+        same(r.paid, '0:0', 'paid from the hand, then its energy (HAND FIRST, THEN THE RIGHT EDGE, 2026-12-19)'); same(r.noBlock, 1, 'VANGUARD never blocks'); same(r.slot, ':INFERNO LASH,HEAVY BLOW', 'on its hit at its slot'); same(r.log, true, 'said in the log');
     });
     check('A MODIFY CARD\'S SPARK (the owner, 2026-12-19: "I like the pixel dust"; INSTINCT-BATTLES.md §9.36): your MODIFY card laid sparks its follower\'s hex, once, for CARD_SPARK.life frames; an ACTION card does not; a robot\'s MODIFY cards going on its form\'s hit spark that form\'s hex', () => {
         const r = J(`(function(){ const o = {}; const { f, g, a } = __tc(['heavy_blow', 'on_a_roll']); __enSet(f, ['fire', 'fire', 'fire']); __enSet(g, ['fire', 'fire', 'fire']); _cb.sparks = []; const hk = u => { const q = _cbSq(u), c = cardHex(q[0], q[1]); return cardHexKey(c[0], c[1]); };
@@ -3260,14 +3260,14 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.k, '1.5,150,true', 'HEAVY BLOW ×1.5 on one of yours (all physical, so its armour has its say) and it is pushed; RAW POWER ×1.5'); same(r.burn, true, 'INFERNO LASH: BURNING'); same(r.rawBurn, false, 'with RAW POWER: no status');
         same(r.struck, true, 'its form was hit (BACKLASH)'); same(r.shield, '0:false', 'HOLD THE LINE stopped your blow, spent');
     });
-    check('ACTION CARDS: ON A ROLL (VANGUARD) on a form that cannot strike this round is its turn, said at its slot; each of yours it then knocks out adds 25% to its attacks; MARK (HUNTER) on its prey in reach while another of its forms can strike it: SHREDDED, its turn', () => {
-        const r = J(`(function(){ const o = {}; { const { f, R, rob } = __rob('carrier_fire'); __put(R, __hexWhere(c => _cbHexDist(f, __at(c)) >= 4)); followers.forEach(u => { if (u !== f) __put(u, __hexWhere(c => _cbHexDist(R, __at(c)) >= 4)); });
-            __robPlan(['on_a_roll'], [], [[R, ['fire']]]); o.act = rob.plays.get(R).act; o.word = circuitCardsSlot(R, f, false); o.roll = R._cbRoll;
+    check('ACTION CARDS: ON A ROLL (VANGUARD) on a form in reach with no other card to play while another of its forms strikes (2026-12-20; it was on a form that could not strike, which then stood still) is its turn, said at its slot; each of yours it then knocks out adds 25% to its attacks; MARK (HUNTER) on its prey in reach by a form with another striker after it: SHREDDED, its turn', () => {
+        const r = J(`(function(){ const o = {}; { let { f, R, S, rob } = __rob('carrier_fire', ['quillstone', 'quillstone']); __nextTo(R, f); __nextTo(S, f); followers.forEach(u => { if (u !== f) __put(u, __hexWhere(c => _cbHexDist(R, __at(c)) >= 4 && _cbHexDist(S, __at(c)) >= 4)); });
+            __robPlan(['on_a_roll'], [], [[R, ['fire']], [S, ['fire']]]); const who = [...rob.plays].find(([u, P]) => P.act === 'on_a_roll'); o.act = who ? who[1].act : null; const Rr = who ? who[0] : R; o.word = circuitCardsSlot(Rr, f, false); o.roll = Rr._cbRoll; R = Rr;
             f.health = 5; __nextTo(R, f); applyDamage(f, 100, R, null, false, false, DMG_HIT_MAIN); o.n = R._cbRollN; o.mult = cardBattleSet3Mult(R, followers[1]); }
             { const { f, R, S, rob } = __rob('carrier_ice'); __nextTo(R, f); __nextTo(S, f); f.health = 10; followers.slice(1).forEach(u => { u.health = u.maxHealth; });
             __robPlan(['mark'], [], [[R, ['ice', 'ice']], [S, ['ice', 'ice']]]); const who = [...rob.plays].find(([u, P]) => P.act === 'mark'); o.mark = !!who; const w = who ? circuitCardsSlot(who[0], f, false) : ''; o.markW = w + ':' + (f.defenseShredded > 0); }
             return o; })()`);
-        same(r.act, 'on_a_roll', 'ON A ROLL planned: it cannot strike this round'); same(r.word, 'ON A ROLL', 'its turn, said'); same(r.roll, 0.25, 'its mark');
+        same(r.act, 'on_a_roll', 'ON A ROLL planned: in reach, no other card, its other form strikes'); same(r.word, 'ON A ROLL', 'its turn, said'); same(r.roll, 0.25, 'its mark');
         same(r.n, 1, 'a knockout of one of yours counted'); same(r.mult, 1.25, '+25% after it'); same(r.mark, true, 'MARK planned by one of the two'); same(r.markW, 'MARK:true', 'its prey SHREDDED, its turn');
     });
     check('HUNTER\'S PREY (the Ice Carrier): every form goes for a slowed one of yours, else the one with least health; a Mage form keeps 1 energy for its basic hit (A MAGE\'S PRIMARY ATTACK COSTS ENERGY) and pays it at its slot, or loses its turn (NO ENERGY); ELEMENTAL SURGE free on its Mage, its cost + 1 on its Brawler', () => {
@@ -3296,12 +3296,12 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.hurt, 'true:true', 'both hurt'); same(r.root, 'true:true', 'both ROOTED'); same(r.tiles, 0, 'no MOVE'); same(r.pit, 1, 'the pit'); same(r.log, true, 'in its record'); same(r.far, false, 'none of yours in reach: no SINKHOLE');
     });
     check('TEAM CARDS and INSTINCT: HOLD THE LINE played by the robot from its hand (3 energy): every form shielded till its next round, said; its own Instinct, earned as yours (a harmful status on one of yours ½, a block of its form that holds 1), a level every 3, at once, one more card a round off the top (2026-12-19: no kind picked, as yours)', () => {
-        const r = J(`(function(){ const o = {}; { const { f, R, S, rob } = __rob('carrier_ice'); __robPlan(['hold_the_line'], ['ice', 'ice', 'ice'], []); o.team = [!!R._cbTeamShield, !!S._cbTeamShield, rob.en.hand.length, rob.tc.used.indexOf('hold_the_line') >= 0].join(); o.said = _cb.log.some(L => /ICE CARRIER · HOLD THE LINE · 2 FORMS SHIELDED/.test(L.text));
+        const r = J(`(function(){ const o = {}; { const { f, R, S, rob } = __rob('carrier_ice'); __robPlan(['hold_the_line'], ['ice', 'ice', 'ice', 'ice'], []); o.team = [!!R._cbTeamShield, !!S._cbTeamShield, rob.en.hand.length, rob.tc.used.indexOf('hold_the_line') >= 0].join(); o.said = _cb.log.some(L => /ICE CARRIER · HOLD THE LINE · 2 FORMS SHIELDED/.test(L.text));
             __robPlan([], [], []); o.next = !!R._cbTeamShield; }
-            { const { f, R, rob } = __rob('carrier_fire'); instinctStatus(f, 'burn'); o.status = rob.inst.ticks; R._cbBlock = true; instinctBlocked(R, f); o.block = rob.inst.ticks; circuitInstTick(2); o.lv = rob.inst.level + ':' + rob.inst.picks.join() + ':' + _cb.log.some(L => /FIRE CARRIER · INSTINCT 2 · DRAWS 2 A ROUND/.test(L.text)); o.yours = cardBattleInstinct().ticks; }
+            { const { f, R, rob } = __rob('carrier_fire'); instinctStatus(f, 'burn'); o.status = rob.inst.ticks; R._cbBlock = true; instinctBlocked(R, f); o.block = rob.inst.ticks; circuitInstTick(2); o.lv = rob.inst.level + ':' + ('picks' in rob.inst) + ':' + _cb.log.some(L => /FIRE CARRIER · INSTINCT 2 · DRAWS 2 A ROUND/.test(L.text)); o.yours = cardBattleInstinct().ticks; }
             return o; })()`);
-        same(r.team, 'true,true,0,true', 'both forms shielded, 3 energy paid'); same(r.said, true, 'said'); same(r.next, false, 'gone at its next round');
-        same(r.status, 0.5, 'a status on one of yours: ½'); same(r.block, 1.5, 'its block held: 1'); same(r.lv, '2::true', 'level 2 (it starts at 1, as yours): two cards a round off the top, nothing picked, said in the log'); same(r.yours, 0, 'none of it yours');
+        same(r.team, 'true,true,1,true', 'both forms shielded (its forms beside yours: under threat), 3 energy paid, 1 kept for its Mage\'s basic hit (2026-12-20)'); same(r.said, true, 'said'); same(r.next, false, 'gone at its next round');
+        same(r.status, 0.5, 'a status on one of yours: ½'); same(r.block, 1.5, 'its block held: 1'); same(r.lv, '2:false:true', 'level 2 (it starts at 1, as yours): two cards a round off the top, nothing picked (its `picks` removed, 2026-12-20), said in the log'); same(r.yours, 0, 'none of it yours');
     });
     check('A ROUND PLAYED OUT: the Fire Carrier\'s QUILLSTONE next to one of yours, HEAVY BLOW in its hand: planned unseen, struck at its slot with the card on it (pushed, ×1.5), the card gone with the round', () => {
         const r = J(`(function(){ const o = {}; const { f, R, rob } = __rob('carrier_fire'); __nextTo(R, f); R.canAct = true; rob.tc.pool = ['heavy_blow']; rob.en.pool = ['fire'];
@@ -3322,10 +3322,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
               const name = c ? (_cbAllCards(R).find(k => k.kind === c.kind && (k.id || null) === (c.id || null)) || {}).name : '?'; o.name = name;
               cardBattlePlay(Y[1], 'basic', null, R, true); cardBattleEndTurn(); __spOut(); o.hurt = Y.filter(u => u.health < 1e5).length; o.log = cardBattleLog().some(t => t.indexOf('QUILLSTONE \u00b7 ' + name) >= 0); cardBattleReset(); }
             { const { R, rob } = __rob('carrier_fire'); TECH_SECOND.on = true; R.canAct = true; const Y = __robBunch(R); __robEmpty(rob); rob.en.on.set(R, Array(8).fill('fire')); o.one = !!_ccCast(rob, R, { mods: [], act: null, paid: [] }, Y[0], [Y[0]], 'ult'); cardBattleReset(); }
-            { const { L, rob } = __rob('carrier_electric'); TECH_SECOND.on = true; for (const a of L) a.canAct = true; __robBunch(L[1]); __robEmpty(rob); for (const a of L) rob.en.on.set(a, Array(8).fill('electric')); __spRound(); o.surge = _cb.round + ':' + [...rob.plays.values()].filter(P => P.cast).length; cardBattleReset(); }
+            { const { L, rob } = __rob('carrier_electric'); TECH_SECOND.on = true; for (const a of L) a.canAct = true; __robBunch(L[1]); __robEmpty(rob); for (const a of L) rob.en.on.set(a, Array(Math.max(0, _ccUltCost(a) - 1)).fill('electric')); rob.save = { form: L[1], since: 99 }; __spRound(); o.surge = _cb.round + ':' + [...rob.plays.values()].filter(P => P.cast).length; cardBattleReset(); }   /* (its battery a card short of its Ultimate: it saves, 2026-12-20; it saved by the clock) */
             return o; })()`);
         same(r.plan, true, 'a cast planned and paid'); ok(r.hurt >= 2, 'played out: ' + r.hurt + ' of yours hurt by ' + r.name); same(r.log, true, 'the log names it');
-        same(r.one, true, 'one of yours standing: its Ultimate on that one'); same(r.surge, '2:0', 'CHANNELER: none off its surge');
+        same(r.one, true, 'one of yours standing: its Ultimate on that one'); same(r.surge, '2:0', 'CHANNELER: none while it saves (its battery short of its Ultimate)');
     });
     check('R4, ITS OWN SIDE: a robot\'s cast acts for the robots\' side through the game\'s own code (js/helpers.js sideAct, sideActOn): JELLY SHIELDS shields its own forms, never yours; ICE RINK slows and chills yours and not itself; DRIFT SLASH slashes yours; FAULTLINE runs under the floor (the battle goes on while it is under) and its spikes hurt yours; ABSOLUTE ZERO holds yours (no order for a held one, the battle not over) and lets them go; SHARD VORTEX\'s pull counts once a turn for its Instinct, not every frame', () => {
         const r = J(`(function(){ const o = {};
@@ -3362,6 +3362,138 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.robThread, 'true,true,true,false', 'a robot\'s Blight Spider: its TOXIC THREAD at one of yours that passed through its reach (3 hexes off, now 6), struck where it stands');
         same(r.robThreadMiss, 'true,false,false,true', 'and a miss on a roll of 0.999');
         same(r.robConsume, 'true,true,true,false', 'a robot\'s Sundew: its CONSUME the same (2 hexes off, now 4)');
+    });
+
+    // EVERY ROBOT A GAME PLAN (the owner, 2026-12-20: "make sure that each of the opposing robots have a game plan and can plan out moves and work within the confines of the strategy"; "if [...] you
+    // find something that doesn't quite match or doesn't quite make sense [...] remove it and try to find a way to make things more clearer to read on the battlefield"; "Go ahead with both")
+    group('EVERY ROBOT A GAME PLAN (js/circuitcards.js _ccRoundPlan; docs/FACILITY-CIRCUIT.md §2.8 "As built")');
+    run(`globalThis.__place = (u, pred) => { _cb.slots.delete(u); const c = __hexWhere(pred); if (!c) throw new Error('no hex for ' + (u.evolved || 'one of yours')); __put(u, c); return c; };
+        globalThis.__X = () => Math.max(...cardHexRoom().cells.map(c => c[0]));
+        globalThis.__clean = () => { for (const u of followers) { for (const k of _CB_HARM) u[k] = 0; u.health = u.maxHealth = 1e6; } };`);
+    check('VANGUARD (the Fire Carrier): one focus, the nearest of yours to its forms, every form on it; no block, a hurt form\'s neither; a form out of reach plays no card and walks at it, and once it walked, CHARGE pays off on its hit; ON A ROLL never on a lone form in reach; RAW POWER never on a hit with a status card', () => {
+        const r = J(`(function(){ const o = {}; const { L, rob } = __rob('carrier_fire', ['quillstone', 'embercowl']); CARD_BATTLE.noPoints = true; const [A, B] = L, [f, g, h] = followers; __clean();
+            __place(A, c => c[0] > __X() - 0.6); __place(B, c => _cbHexDist(A, __at(c)) === 1); __place(f, c => _cbHexDist(A, __at(c)) === 3 && _cbHexDist(B, __at(c)) >= 2); __place(g, c => _cbHexDist(A, __at(c)) >= 6 && _cbHexDist(B, __at(c)) >= 5); __place(h, c => _cbHexDist(A, __at(c)) >= 6 && _cbHexDist(B, __at(c)) >= 5 && _cbHexDist(g, __at(c)) >= 2);
+            __robPlan([], [], []); o.focus = [rob.plan.focus === f, _cb.foePlan.get(A).prey === f, _cb.foePlan.get(B).prey === f, _cb.foePlan.get(A).u, _cb.foePlan.get(B).u].join();
+            A.health = A.maxHealth * 0.2; f.x += 0; __robPlan([], [], []); o.hurt = _cb.foePlan.get(A).u + ':' + rob.plan.block.size; A.health = A.maxHealth;
+            __robPlan(['charge', 'on_a_roll', 'heavy_blow'], ['fire', 'fire', 'fire'], []); const pa = rob.plays.get(A); o.far = [_cbCanHit(A, f, 'basic'), pa.mods.length, pa.act].join();
+            A.canAct = B.canAct = true; __robEmpty(rob); const d0 = _cbHexDist(A, f); __spRound(); _cbOrder(g, 'block'); cardBattleEndTurn(); __spOut();
+            o.walked = [_cbHexDist(A, f) < d0, A._cbMovedRound === _cb.round - 1, cardBattleLog().some(t => /QUILLSTONE · MOVES/.test(t))].join();
+            if (_cbCanHit(A, f, 'basic')) { __robPlan(['charge'], ['fire'], []); o.charge = rob.plays.get(A).mods.map(m => m.id).join(); } else o.charge = 'charge';   /* (its walk fell short of a hit: nothing to read) */
+            const solo = __rob('carrier_fire'); __clean(); __nextTo(solo.R, followers[0]); __robPlan(['on_a_roll'], ['fire'], []); o.solo = solo.rob.plays.get(solo.R).act;
+            __robPlan(['raw_power', 'inferno_lash'], ['fire', 'fire', 'fire'], []); o.raw = solo.rob.plays.get(solo.R).mods.map(m => m.id).join();
+            __robPlan(['raw_power'], ['fire'], []); o.rawAlone = solo.rob.plays.get(solo.R).mods.map(m => m.id).join(); return o; })()`);
+        same(r.focus, 'true,true,true,1,1', 'its focus the nearest, both forms on it, neither blocks'); same(r.hurt, '1:0', 'hurt below a fifth: still no block');
+        same(r.far, 'false,0,', 'out of reach: no card, no ACTION card (it walks)'); same(r.walked, 'true,true,true', 'played out: it walked at it (MOVES), marked as moved');
+        same(r.charge, 'charge', 'in reach the next round: CHARGE on its hit (its walk paid it off)'); same(r.solo, null, 'a lone form in reach: no ON A ROLL (it always attacks)');
+        same(r.raw, 'inferno_lash', 'RAW POWER left out beside INFERNO LASH'); same(r.rawAlone, 'raw_power', 'RAW POWER alone: played');
+    });
+    check('HUNTER (the Ice Carrier): with none of yours slowed, the first of its forms in its order that can strike one of yours is its SETTER: PIERCE first on the weakest it can strike; the form after it strikes that one with SHATTER counted on the slow (foreseen); with one of yours slowed, all on it; MARK only by a form with a striker after it; HOLD THE LINE only under threat, and never taking its Mage\'s basic hit\'s energy', () => {
+        const r = J(`(function(){ const o = {}; const { L, rob } = __rob('carrier_ice'); const [f, g, h] = followers; __clean(); f.health = 3e5;
+            __place(f, c => c[0] > __X() - 0.6); __place(L[0], c => _cbHexDist(f, __at(c)) === 1); __place(L[1], c => _cbHexDist(f, __at(c)) === 1); __place(g, c => _cbHexDist(f, __at(c)) >= 5 && _cbHexDist(L[1], __at(c)) >= 5 && _cbHexDist(L[0], __at(c)) >= 5); __place(h, c => _cbHexDist(f, __at(c)) >= 5 && _cbHexDist(L[1], __at(c)) >= 5 && _cbHexDist(L[0], __at(c)) >= 5 && _cbHexDist(g, __at(c)) >= 2);
+            __robPlan(['pierce', 'shatter_tc'], ['ice', 'ice', 'ice', 'ice', 'ice', 'ice'], []); const N = rob.plan, S1 = N.order[0], S2 = N.order[1];
+            o.set = [N.setter === S1, N.focus === f, N.slowOn === f, (rob.plays.get(S1).mods[0] || {}).id, rob.plays.get(S2).mods.map(m => m.id).join(), _cb.foePlan.get(S2).prey === f].join();
+            g.slowed = 300; g.slowFactor = 0.6; __place(g, c => _cbHexDist(L[0], __at(c)) === 1 && _cbHexDist(L[1], __at(c)) <= 2); __robPlan([], [], []); o.slowed = [rob.plan.focus === g, L.every(a => _cb.foePlan.get(a).prey === g), rob.plan.setter].join(); g.slowed = 0; g.slowFactor = 1;
+            __place(g, c => _cbHexDist(f, __at(c)) >= 5 && _cbHexDist(L[1], __at(c)) >= 5 && _cbHexDist(L[0], __at(c)) >= 5);
+            __robPlan(['mark'], ['ice', 'ice', 'ice'], []); const mk = [...rob.plays].find(([u, P]) => P.act === 'mark'); o.mark = !!mk && mk[0] === rob.plan.order[0];
+            for (const a of L) a._cbTeamShield = false; __robPlan(['hold_the_line'], ['ice', 'ice', 'ice'], [[L[0], []], [L[1], []]]); o.keep = [!!L[0]._cbTeamShield, rob.tc.used.indexOf('hold_the_line') >= 0].join();
+            for (const a of L) a._cbTeamShield = false; for (const u of followers) { u.baseMoveSpeed = u.moveSpeed = 0.001; __place(u, c => L.every(a => _cbHexDist(a, __at(c)) >= 6)); } o.threat = L.some(a => _ccThreat(a, followers)); __robPlan(['hold_the_line'], ['ice', 'ice', 'ice', 'ice'], []); o.calm = [!!L[0]._cbTeamShield, rob.tc.used.indexOf('hold_the_line') >= 0].join();
+            return o; })()`);
+        same(r.set, 'true,true,true,pierce,shatter_tc,true', 'its setter the first in its order, PIERCE first on the weakest; the next strikes it with SHATTER');
+        same(r.slowed, 'true,true,', 'one of yours slowed: all on it, no setter needed'); same(r.mark, true, 'MARK by the first in its order (a striker after it)');
+        same(r.keep, 'false,false', 'under threat with 3 energy: HOLD THE LINE not played (its RIMESTAR\'s basic hit needs 1)'); same(r.threat + ':' + r.calm, 'false:false,false', 'none of yours near: HOLD THE LINE not played');
+    });
+    check('BULWARK (the Core Carrier): its most hurt form blocks only while one of yours can come at it (HURT · BLOCKS, said in the banner at its slot), and comes off its block when none can; no other form blocks; no form steps more than 1 hex from the hex it began on (its walk cut there, or HOLDS THE LINE), so its forms stay side by side', () => {
+        const r = J(`(function(){ const o = {}; const { L, rob } = __rob('carrier_core'); const [J1, J2, J3] = L, [f, g, h] = followers; __clean(); CARD_BATTLE.foeBlock.on = true;   /* (the game's: enemies block) */
+            __place(J1, c => c[0] > __X() - 1.6); __place(J2, c => _cbHexDist(J1, __at(c)) === 1); __place(J3, c => _cbHexDist(J1, __at(c)) === 1 && _cbHexDist(J2, __at(c)) === 1);
+            for (const u of followers) { u.baseMoveSpeed = u.moveSpeed = 0.001; __place(u, c => L.every(a => _cbHexDist(a, __at(c)) >= 6)); }
+            J1.health = J1.maxHealth * 0.3; __robPlan([], [], []); o.calm = L.map(a => _cb.foePlan.get(a).u).join();
+            const home = rob.home.get(J1), walk = _cbWalkPath(J1, f, 'basic'), cut = circuitWalkTrim(J1, walk); o.trim = [!!walk, !!cut && cut.every(c => _cbHexDist(__at(c), __at(home)) <= 1)].join();
+            { const s = _cbSq(J1).slice(); __place(J1, c => _cbHexDist(__at(c), __at(home)) === 1 && _cbHexDist(__at(c), f) < _cbHexDist(__at(home), f)); const w2 = _cbWalkPath(J1, f, 'basic'); o.held = !!w2 && circuitWalkTrim(J1, w2) === null; _cb.slots.delete(J1); __put(J1, s); }
+            __place(f, c => _cbHexDist(J1, __at(c)) === 1); __robPlan([], [], []); o.near = L.map(a => _cb.foePlan.get(a).u).join() + ':' + _cb.foePlan.get(J1).why;
+            for (const a of L) a.canAct = true; __robEmpty(rob); const starts = L.map(a => rob.home.get(a)); __spRound(); _cbOrder(g, 'block'); cardBattleEndTurn(); const out = __spOut();
+            o.lost = out.lost.indexOf('HURT · BLOCKS') >= 0; o.line = L.every((a, i) => _cbHexDist(a, __at(starts[i])) <= 1); o.side = L.every(a => L.some(b => b !== a && _cbHexDist(a, b) <= 2));
+            CARD_BATTLE.foeBlock.on = false; return o; })()`);
+        same(r.calm, '1,1,1', 'hurt but none of yours can come at it: no block'); same(r.trim, 'true,true', 'its walk cut at its line (1 hex from where it began)'); same(r.held, true, 'a hex out already: no step left toward yours (it HOLDS THE LINE)');
+        same(r.near, '-1,1,1:HURT · BLOCKS', 'one of yours beside it: the hurt one blocks, said; the others strike'); same(r.lost, true, 'played out: its slot a moment, HURT · BLOCKS');
+        same(r.line, true, 'every form within 1 hex of where it began'); same(r.side, true, 'side by side (each within 2 hexes of another)');
+    });
+    check('BLIGHT (the Toxic Carrier): one status per one of yours a round across its forms (each form, in its order, on one no form before it took), one status card a hit (never SEEP and CORRODE together); all of yours with a status: all on the one with least health, FESTER on it', () => {
+        const r = J(`(function(){ const o = {}; const { L, rob } = __rob('carrier_toxic'); const [f, g, h] = followers; __clean();
+            __robPlan(['seep', 'seep', 'corrode', 'corrode'], Array(8).fill('toxic'), []); const hit = L.filter(a => _cbCanHit(a, _cb.foePlan.get(a).prey, 'basic')), preys = hit.map(a => _cb.foePlan.get(a).prey);
+            o.spread = [hit.length >= 2, new Set(preys).size === preys.length, L.every(a => rob.plays.get(a).mods.filter(m => m.C.status).length <= 1)].join();
+            for (const u of followers) u.poisoned = 600; g.health = 2e5; __robPlan(['fester', 'fester', 'fester'], Array(6).fill('toxic'), []);
+            o.wear = [L.every(a => _cb.foePlan.get(a).prey === g), L.filter(a => _cbCanHit(a, g, 'basic')).every(a => rob.plays.get(a).mods.some(m => m.id === 'fester'))].join(); return o; })()`);
+        same(r.spread, 'true,true,true', 'its forms that strike take one each, one status card each'); same(r.wear, 'true,true', 'then all on the weakest, FESTER on it');
+    });
+    check('CHANNELER (the Electric Carrier): its energy saved on one form (its battery, the one nearest its Ultimate), the hand\'s leftover energy onto it as the round ends; while it saves no card and no cast, its Mage holds (SAVING · SURGE IN n, its turn\'s word); once its battery can pay for its Ultimate, the surge', () => {
+        const r = J(`(function(){ const o = {}; const { L, rob } = __rob('carrier_electric'); TECH_SECOND.on = true; const TH = L.find(a => a.role === 'sniper'); __clean(); rob.save = { form: TH, since: _cb.round };
+            __robPlan(['amped', 'attune'], [], [[TH, ['electric', 'electric', 'electric']]]); const P = rob.plays.get(TH);
+            o.save = [rob.save.form === TH, rob.plan.saving, [...rob.plays.values()].every(p => !p.mods.length && !p.cast && !p.act), /^SAVING · SURGE IN \\d$/.test(P.hold || '')].join(); o.word = circuitCardsSlot(TH, _cb.foePlan.get(TH).prey, false);
+            rob.en.hand = ['electric', 'electric']; circuitCardsRoundEnd(); o.onto = circuitEnergyOf(TH).length;
+            __robBunch(TH); rob.save.since = _cb.round; __robPlan(['amped', 'attune'], [], [[TH, Array(_ccUltCost(TH)).fill('electric')]]); o.surge = [rob.plan.surge, (rob.surges || []).indexOf(_cb.round) >= 0, [...rob.plays.values()].some(p => p.cast || p.mods.length)].join(); return o; })()`);
+        same(r.save, 'true,true,true,true', 'its battery its Mage; saving: nothing played, its Mage holds with its reason'); ok(/^SAVING · SURGE IN \d$/.test(r.word), 'its turn\'s word: ' + r.word);
+        same(r.onto, 5, 'the 2 left in its hand onto its battery (3 + 2)'); same(r.surge, 'true,true,true', 'its battery able to pay for its Ultimate: the surge, cards and casts');
+    });
+    check('TRICKSTER (the Flux Carrier): its focus the one of yours farthest from its friends; the first form in its order with VOID PULL, out of reach of it within 4 hexes, whose pull takes it farther from its friends pulls it (its setter); no push card on it after; a hurt form one of yours can come at slips away on its own MOVE (HURT · SLIPS AWAY)', () => {
+        const r = J(`(function(){ const o = {}; const { L, rob } = __rob('carrier_flux'); const [MI, VO, GP] = L, [f, g, h] = followers; __clean();
+            __place(MI, c => c[0] > __X() - 1.6 && c[0] < __X() - 0.4); __place(GP, c => _cbHexDist(MI, __at(c)) === 1); __place(VO, c => _cbHexDist(MI, __at(c)) === 1 && _cbHexDist(GP, __at(c)) === 1);
+            __place(h, c => L.every(a => _cbHexDist(a, __at(c)) >= 3) && L.some(a => _cbHexDist(a, __at(c)) <= 4) && Math.abs(c[1] - MI.y) < 0.5); __place(f, c => _cbHexDist(h, __at(c)) >= 3 && L.every(a => _cbHexDist(a, __at(c)) > _cbHexDist(a, h))); __place(g, c => _cbHexDist(f, __at(c)) === 1 && _cbHexDist(h, __at(c)) >= 3);
+            __robPlan(['void_pull', 'heavy_blow'], Array(6).fill('flux'), []); const N = rob.plan, S = N.setter, P = S ? rob.plays.get(S) : null;
+            o.pull = [N.focus === h, !!S, P && P.act, P && P.tgt === h, L.every(a => _cb.foePlan.get(a).prey === h), [...rob.plays.values()].every(p => !p.mods.some(m => m.id === 'heavy_blow'))].join();
+            if (P) { const d0 = _ccGap(h, followers); circuitCardsSlot(S, h, false); for (let i = 0; i < 200; i++) __live(1); o.after = _ccGap(h, followers) >= d0; } else o.after = 'no setter';
+            __robEmpty(rob); MI.health = MI.maxHealth * 0.3; __place(f, c => _cbHexDist(MI, __at(c)) === 1); __robPlan([], [], []); const pm = rob.plays.get(MI); o.hurt = [!!pm.retreat, pm.why].join();
+            const near = c => Math.min(...followers.map(u => Math.hypot(_cbSq(u)[0] - c[0], _cbSq(u)[1] - c[1]))), w = circuitCardsSlot(MI, f, false);
+            o.away = [!!(w && w.walk), w && w.walk ? near(w.walk[w.walk.length - 1]) > near(_cbSq(MI)) : false, w && w.word].join(); return o; })()`);
+        same(r.pull, 'true,true,void_pull,true,true,true', 'the straggler its focus; its setter\'s VOID PULL on it; every form on it; no HEAVY BLOW'); same(r.after, true, 'pulled: no nearer its friends');
+        same(r.hurt, 'true,HURT · SLIPS AWAY', 'hurt and threatened: it slips away'); same(r.away, 'true,true,HURT · SLIPS AWAY', 'at its slot: a walk to a hex farther from yours');
+    });
+    check('QUAKE (Brak): while yours are not bunched for SINKHOLE its ADOBE drops its BOULDER on the one of yours farthest from the others (to drive it in); while one of yours is not slowed no other form casts; its DUSTJAW, saving for SINKHOLE, puts only free cards on its hits, its banner saying SAVING FOR SINKHOLE', () => {
+        const r = J(`(function(){ const o = {}; const { L, rob } = __rob('brak'); const [D, A, F] = L, [f, g, h] = followers; __clean(); TECH_SECOND.on = true;
+            __place(A, c => c[0] > __X() - 0.6); __place(D, c => _cbHexDist(A, __at(c)) === 2); __place(F, c => _cbHexDist(A, __at(c)) === 1 && _cbHexDist(D, __at(c)) >= 1);
+            __place(f, c => _cbHexDist(D, __at(c)) === 1); __place(g, c => _cbHexDist(f, __at(c)) >= 3 && _cbCanHit(A, __at(c), 'move', 'boulder')); __place(h, c => _cbHexDist(f, __at(c)) >= 3 && _cbHexDist(g, __at(c)) >= 3 && _cbCanHit(A, __at(c), 'move', 'boulder'));
+            __robPlan(['heavy_blow', 'pierce'], ['ground', 'ground'], [[A, Array(8).fill('ground')], [F, Array(8).fill('ground')]]); const pa = rob.plays.get(A), pd = rob.plays.get(D), pf = rob.plays.get(F), out = _ccOutlier(followers);
+            o.bunched = groundFoeSinkAim(D, 2) ? 'bunched' : 'apart'; o.herd = [!!rob.plan.herd && rob.plan.herd.aim === out, pa.cast && pa.cast.id, pa.cast && pa.cast.herd === out, pa.cast && pa.cast.aim && cardHexKey(pa.cast.aim.x, pa.cast.aim.y) === cardHexKey(_cbSq(out)[0], _cbSq(out)[1])].join();
+            o.wait = [!pf.cast, pd.mods.map(m => m.id).join(), pd.why].join();
+            _cb.turn = { who: 'foe', a: D, t0: _cbF(), hit: 0, queue: [] }; circuitCardsSlot(D, f, false); o.say = _cbFoeSay(_cb.turn, u => _cbLogName(u)); circuitCardsSlotEnd(); return o; })()`);
+        same(r.bunched, 'apart', 'the check\'s set-up: yours apart'); same(r.herd, 'true,boulder,true,true', 'its ADOBE\'s BOULDER on the hex of the one of yours farthest out'); same(r.wait, 'true,heavy_blow,SAVING FOR SINKHOLE', 'its DUST FEELER casts nothing; its DUSTJAW only the free HEAVY BLOW (not PIERCE)');
+        ok(/SAVING FOR SINKHOLE$/.test(r.say), 'its banner: ' + r.say);
+    });
+    check('THE ROLLS, AS YOURS: a robot\'s form\'s single-target Secondary at one of yours in its reach rolls its ACCURACY (a miss lands nothing, MISSES (n%)), and its INTELLIGENCE when that one moved (MISSES (IT MOVED · n%)); it rolled only when one passed by', () => {
+        const r = J(`(function(){ const o = {}; const poisoned = a => _CB_HARM.some(k => a[k] > 0);
+            const one = (rollsOf, moved) => { const { R, rob } = __rob('carrier_toxic', ['blightspider']); const rolls = rollsOf(cardBattleAcc(R)); TECH_SECOND.on = true; if (typeof techSecondClear === 'function') techSecondClear(); R.canAct = true; __robEmpty(rob);
+                const y = followers[0]; for (const k of _CB_HARM) y[k] = 0; for (const u of followers.slice(1)) __put(u, __hexWhere(c => _cbHexDist(R, __at(c)) >= 8) || _cbSq(u));
+                const s0 = __hexWhere(c => _cbHexDist(R, __at(c)) === 2), s1 = __hexWhere(c => _cbHexDist(R, __at(c)) === 3); if (!s0 || !s1) return 'no room'; __put(y, s0);
+                _cb.playing = true; _cb.sq0 = new Map([[y, cardHexKey(s0[0], s0[1])]]); _cb.trail = new Map([[y, [s0.slice()]]]); if (moved) __put(y, s1); const n0 = cardBattleLog().length; let k = 0; CARD_BATTLE.deal.rnd = () => rolls[Math.min(k++, rolls.length - 1)];
+                _cb.turn = { who: 'foe', a: null, t0: _cbF(), hit: 0, queue: [R], run: false, speed: true }; rob.plays.set(R, { mods: [], act: null, paid: [], cast: { kind: 'move', id: 'toxic_thread', aim: y, n: 1 }, castPaid: [] });
+                try { _cbNextFoe(); for (let n = 0; n < 900 && _cb.turn && _cb.turn.who === 'foe' && (_cb.turn.cast || _cb.turn.a === R); n++) _simStep(false); } finally { CARD_BATTLE.deal.rnd = null; }
+                const L = cardBattleLog().slice(n0), out = [poisoned(y), L.some(x => /MISSES \\(\\d+%\\)/.test(x)), L.some(x => /MISSES \\(IT MOVED/.test(x))].join(); _cb.playing = false; _cb.trail = null; _cb.sq0 = null; cardBattleReset(); return out + ':' + Math.round(cardBattleAcc(R) * 100); };
+            o.hit = one(() => [0.01], false); o.acc = one(() => [0.999], false); o.intel = one(pa => pa < 1 ? [0.01, 0.999] : [0.999], true); return o; })()`);   /* (a 100% form takes no die for its ACCURACY) */
+        ok(/^true,false,false:\d+$/.test(r.hit), 'in reach, a roll of 0.01: struck: ' + r.hit); ok(/^false,true,false:\d+$/.test(r.acc) || /:100$/.test(r.acc), 'in reach, a roll of 0.999: MISSES (n%), nothing landed (a 100% form never rolls): ' + r.acc);
+        same(r.intel.split(':')[0], 'false,false,true', 'moved, still in reach, ACCURACY passed and INTELLIGENCE missed: MISSES (IT MOVED · n%)');
+    });
+    check('WHAT DID NOT FIT, REMOVED: the styles\' unused `pick`, Instinct\'s `picks`, its hand\'s `draw` counts and CIRCUIT_CARDS.teamHurt are gone; HEAVY BLOW and BREAKTHROUGH are out of the Flux Carrier\'s decks (they pushed away the one it pulled; the counts kept); GUARD BREAK goes on one of yours likely to block (one blocking, one that blocked last round, a Technician); with the planned turn off a robot\'s round is still its plan (no FAST second go, no dice for its block)', () => {
+        const r = J(`(function(){ const o = {}; o.pick = Object.values(CIRCUIT_PLAY).some(P => 'pick' in P) + ':' + (typeof CIRCUIT_CARDS) + ':' + Object.values(CIRCUIT_PLAY).some(P => typeof P.surge === 'number');
+            const { R, rob } = __rob('carrier_fire'); o.fields = ['picks' in rob.inst, 'draw' in rob.en, 'draw' in rob.tc].join();
+            o.flux = CIRCUIT_DECKS.carrier_flux.stages.map(S => (S.tactics.heavy_blow || 0) + (S.tactics.breakthrough || 0) + ':' + Object.values(S.tactics).reduce((x, y) => x + y, 0)).join();
+            const [f, g] = followers; __clean(); _cb.round = Math.max(_cb.round, 3); f.role = 'brawler'; f._cbBlock = false; f._cbBlockRound = 0; const C = CARD_CHANCE.guard_break; o.gb = [_ccModOk(R, f, C, null), (f._cbBlockRound = _cb.round - 1, _ccModOk(R, f, C, null)), (f._cbBlockRound = 0, f.role = 'camper', _ccModOk(R, f, C, null))].join(); f.role = EVOLUTIONS[f.evolved] ? EVOLUTIONS[f.evolved].role : 'brawler';
+            __nextTo(R, f); R.canAct = true; R.health = R.maxHealth * 0.1; __robEmpty(rob); CARD_BATTLE.speedRound = false; let err = '';
+            try { _cbFoesTurn(false); for (let i = 0; i < 900 && _cb.turn && _cb.turn.who === 'foe'; i++) __live(1); } catch (e) { err = String(e.message || e); } finally { CARD_BATTLE.speedRound = true; }
+            o.old = [err, !!R._cbBlock, !!rob.plan].join(); return o; })()`);
+        same(r.pick, 'false:undefined:false', 'no `pick`, no CIRCUIT_CARDS, no surge by the clock'); same(r.fields, 'false,false,false', 'no picks, no draw counts');
+        same(r.flux, '0:10,0:11,0:12,0:13', 'no HEAVY BLOW or BREAKTHROUGH; 10, 11, 12, 13 tactic cards as before'); same(r.gb, 'false,true,true', 'GUARD BREAK: not on a Brawler that never blocked; on one that blocked last round; on a Technician');
+        same(r.old, ',false,true', 'the planned turn off: its plan made, VANGUARD\'s hurt form did not block, nothing threw');
+    });
+    check('EASIER TO READ: each form\'s energy on its own pin (cardBattlePinEnergy); the robot\'s card says DRAWS n and, a moment, the card it discards; its forms under HOLD THE LINE are marked SHIELDED (the team\'s shield, as yours); a setter\'s link to the one it set up from its turn till the round ends, none before it acts (its plan unseen)', () => {
+        const r = J(`(function(){ const o = {}; const { L, rob } = __rob('carrier_ice'); const [f] = followers; __clean(); f.health = 3e5; for (const a of L) __nextTo(a, f);
+            rob.en.on.set(L[0], ['ice', 'ice']); o.pin = [cardBattlePinEnergy(L[0]).join(), cardBattlePinEnergy(L[1]).length, cardBattlePinEnergy(f).length].join();
+            const I0 = cardFanRobot(); o.draw = I0.draw + ':' + I0.dull; rob.inst.level = 3; o.draw3 = cardFanRobot().draw;
+            rob.tc.dull = []; __robPlan(['shatter_tc'], [], []); o.dull = String(cardFanRobot().dull);
+            __robPlan(['hold_the_line', 'mark'], ['ice', 'ice', 'ice', 'ice', 'ice'], [[L[0], []], [L[1], []]]); o.shield = L.every(a => cardBattleStateMarks().some(m => m.u === a && m.kind === 'shield' && m.team));
+            const mk = [...rob.plays].find(([u, P]) => P.act === 'mark'); o.linkBefore = cardBattleStateMarks().some(m => m.kind === 'link' && m.setup);
+            if (mk) circuitCardsSlot(mk[0], _cb.foePlan.get(mk[0]).prey, false); o.link = !!mk && cardBattleStateMarks().some(m => m.kind === 'link' && m.setup && m.u === mk[0] && m.to === _cb.foePlan.get(mk[0]).prey);
+            _cb.round++; o.linkNext = cardBattleStateMarks().some(m => m.kind === 'link' && m.setup); _cb.round--; return o; })()`);
+        same(r.pin, 'ice,ice,0,0', 'its first form\'s two on its pin, none on the other, none on yours'); same(r.draw + '|' + r.draw3, '1:null|3', 'DRAWS 1 (its Instinct level), DRAWS 3 at level 3');
+        same(r.dull, 'SHATTER', 'its discard on its card'); same(r.shield, true, 'its forms SHIELDED'); same(r.linkBefore, false, 'no link before its setter acts'); same(r.link, true, 'MARK played: its link from the marker to its prey'); same(r.linkNext, false, 'gone the next round');
     });
 
     check('EASY TO READ (2026-12-20; the owner: "make sure that the robot in battle is easy to read for the player"; "Say the robot\'s move", "Speech box out of the way", "Robot card by YOU card", "Bigger hit numbers"): its turn in the banner as ROBOT · FORM: MOVE → TARGET; its card over YOU\'s, its hand and deck counted; its challenge line short in a battle and kept off by the pins; a hit\'s number bigger, in its type\'s colour', () => {

@@ -25,6 +25,7 @@ const CARD_FAN = {
     tilt: 5,               // degrees a card turns for each place from the middle (less as the step narrows)
     drop: 6,               // how much lower each card sits, by its place from the middle squared (points)
     sink: 2,               // the middle card's foot this far below the screen's bottom (points): its name and words in sight
+    robDull: 150,          // frames the robot's discard floats over its card (THE DISCARD, SEEN, 2026-12-20; game.html .cf-rdull)
     pop: 70,               // shown anew: each card rises this many ms after the one before (game.html cfPop, 340 ms each)
     flipOff: [34, 14],     // THE SWITCH sits this far right and down of its place in the fan, apart from the cards it is not (points), in the screen's shadowed corner (game.html .cf-shade)
     left: 300, right: 226, // the room the fan leaves at the left (the squad's chips, and RESET's icon at their right side: 262 before it) and the right (points): BATTLE LOG, RUN and END TURN's column
@@ -166,17 +167,19 @@ function _cfRobInfo() {
     const r = typeof circuitRobots === "function" ? circuitRobots().find(q => q.id === R.id) : null, on = [];
     for (const [a, L] of R.en.on) if (typeof _cbFoeOk !== "function" || _cbFoeOk(a)) for (const el of L) on.push(el);
     const forms = typeof _cbFoeOk === "function" ? (_cb.foes || []).filter(a => _cbFoeOk(a) && !a.showcaseDummy).length : 0;
-    return { name: String(R.name || (r && r.def && r.def.name) || "ROBOT"), style: String(R.style || ""), col: (r && r.col) || "#ff7a3a", hand: R.en.hand.length + R.tc.hand.length, deck: R.en.pool.length + R.tc.pool.length, on, forms };
+    const D = R.dullAt, dull = D && typeof _cbF === "function" && _cbF() - D.at >= 0 && _cbF() - D.at < CARD_FAN.robDull ? D.name : null;   // (THE DISCARD, SEEN, 2026-12-20: the card it dulled, a moment over its card)
+    return { name: String(R.name || (r && r.def && r.def.name) || "ROBOT"), style: String(R.style || ""), col: (r && r.col) || "#ff7a3a", hand: R.en.hand.length + R.tc.hand.length, deck: R.en.pool.length + R.tc.pool.length, on, forms, draw: Math.max(1, (R.inst && R.inst.level) || 1), dull };   // (draw: its round's draw, its Instinct level, as yours: DRAWS n)
 }
-function _cfRobKey() { const I = _cfRobInfo(); return I ? [I.name, I.hand, I.deck, I.on.join(""), I.forms, typeof _dlgRobotPic === "function" && _dlgRobotPic(I.col) ? "pic" : ""].join(":") : ""; }   // (pic: made again once its picture has loaded)
+function _cfRobKey() { const I = _cfRobInfo(); return I ? [I.name, I.hand, I.deck, I.on.join(""), I.forms, I.draw, I.dull || "", typeof _dlgRobotPic === "function" && _dlgRobotPic(I.col) ? "pic" : ""].join(":") : ""; }   // (pic: made again once its picture has loaded)
 function cardFanRobot() { return _cfRobInfo(); }   // (the tests read it)
 function _cfRobPlate() {
     const I = _cfRobInfo(); if (!I) return null;
     const d = document.createElement("div"); d.className = "cf-rob"; d.style.setProperty("--k", I.col);
     let h = '<i class="cf-pl"></i><i class="cf-hex"><i class="cf-pic"></i></i><span class="cf-w"><b class="cf-nm">' + _cfEsc(I.name) + '</b><i class="cf-rs">' + _cfEsc((I.style ? I.style.toUpperCase() + " \u00b7 " : "") + "CHALLENGER") + '</i>'
-        + '<i class="cf-rh">' + I.hand + " IN HAND \u00b7 " + I.deck + " IN DECK" + '</i></span>';
+        + '<i class="cf-rh">' + I.hand + " IN HAND \u00b7 " + I.deck + " IN DECK \u00b7 DRAWS " + I.draw + '</i></span>';
+    if (I.dull) h += '<i class="cf-rdull">\u2715 DISCARDS ' + _cfEsc(I.dull) + '</i>';
     if (I.on.length) { h += '<i class="cf-ren">'; for (const el of I.on.slice(0, 8)) h += '<b style="--e:' + (typeof energyColor === "function" ? energyColor(el) : "#cfd8e3") + '"></b>'; h += '</i>'; }
-    d.innerHTML = h; d.setAttribute("aria-label", I.name + ", " + I.hand + " cards in hand, " + I.deck + " in deck, " + I.on.length + " energy on its forms");
+    d.innerHTML = h; d.setAttribute("aria-label", I.name + ", " + I.hand + " cards in hand, " + I.deck + " in deck, draws " + I.draw + " a round, " + I.on.length + " energy on its forms" + (I.dull ? ", discards " + I.dull : ""));
     const pic = d.querySelector(".cf-pic"), src = typeof _dlgRobotPic === "function" ? _dlgRobotPic(I.col) : null;
     if (pic && src) { const cv = document.createElement("canvas"); cv.width = cv.height = 80; const g = cv.getContext && cv.getContext("2d"); if (g) g.drawImage(src, 4, 6, 72, 72); pic.appendChild(cv); }
     return d;

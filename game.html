@@ -2046,6 +2046,8 @@
     #cbScreen #cbFan .cf-rob .cf-hex { top: 0; } #cbScreen #cbFan .cf-rob .cf-w { top: 7px; }
     #cbScreen #cbFan .cf-rob .cf-rs, #cbScreen #cbFan .cf-rob .cf-rh { display: block; margin-top: 4px; font: 900 9px/1 monospace; font-style: normal; letter-spacing: 0.08em; color: color-mix(in srgb, var(--k) 45%, #fff); }
     #cbScreen #cbFan .cf-rob .cf-rh { color: #e8eefc; font-size: 10px; }
+    #cbScreen #cbFan .cf-rdull { position: absolute; right: 10px; top: -4px; font: 900 10px/1 monospace; font-style: normal; letter-spacing: 0.06em; color: #fff; background: rgba(150,20,30,0.9); border: 1px solid #ff8a8a; padding: 3px 6px; border-radius: 3px; animation: cfRDull 2.5s ease-out forwards; }   /* (the robot's discard, a moment over its card, rising and going: 2026-12-20) */
+    @keyframes cfRDull { 0% { opacity: 0; transform: translateY(6px); } 12% { opacity: 1; transform: translateY(0); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
     #cbScreen #cbFan .cf-ren { position: absolute; right: 18px; top: -7px; display: flex; gap: 3px; } #cbScreen #cbFan .cf-ren b { width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, var(--e) 55%, #000 140%); box-shadow: 0 0 5px var(--e); }
     /* THE HEX PLATE (build 2026-12-05): the plate with cut corners and its rim in the unit's colour, the picture in a hexagon out of its left end, the segmented bar, the energy orbs on the top edge */
     #cbScreen #cbFan .cf-pl { position: absolute; inset: 0 0 0 26px; background: linear-gradient(100deg, color-mix(in srgb, var(--k) 28%, #0d1430), #080c1c 70%); border: 2px solid var(--k); clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); }
