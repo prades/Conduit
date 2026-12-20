@@ -200,8 +200,8 @@ function xpProgress(u) {
     const L = Math.max(1, Math.min(LEVEL_CAP, u.level)), xp = Number.isFinite(u.xp) ? u.xp : xpForLevel(L), lo = xpForLevel(L), maxed = L >= LEVEL_CAP;
     const ask = maxed ? 0 : xpForLevel(L + 1) - lo, into = maxed ? 0 : Math.max(0, Math.min(ask, xp - lo));
     const out = { level: L, xp, into, ask, toNext: maxed ? 0 : Math.max(0, Math.ceil(xpForLevel(L + 1) - xp)), frac: maxed ? 1 : into / ask, max: maxed, evo: null };
-    if (u.isFollower && !u.evolved && u.team === "green" && typeof energySacrificeOn === "function" && energySacrificeOn()) {   // EVOLVING BY SACRIFICE (js/energy.js): the goal is level ENERGY.evolveLevel, whatever its element (none until it is evolved); at it, you choose
-        const goal = Math.min(LEVEL_CAP, typeof EVOLVE_LEVEL === "number" ? EVOLVE_LEVEL : 10), need = xpForLevel(goal), from = xpForLevel(LEVEL_START);
+    if (u.isFollower && !u.evolved && u.team === "green" && typeof energySacrificeOn === "function" && energySacrificeOn()) {   // EVOLVING BY SACRIFICE (js/energy.js): the goal is level ENERGY.evolveLevel (the first since 2026-12-20: AT ANY LEVEL), whatever its element (none until it is evolved); at it, you choose
+        const goal = Math.min(LEVEL_CAP, typeof ENERGY !== "undefined" ? ENERGY.evolveLevel : 1), need = xpForLevel(goal), from = xpForLevel(LEVEL_START);   // (AT ANY LEVEL, 2026-12-20: the first level, so it is ready at once; it was EVOLVE_LEVEL)
         out.evo = { level: goal, levels: Math.max(0, goal - L), toGo: L >= goal ? 0 : Math.max(0, Math.ceil(need - xp)), next: false, sacrifice: true, hold: typeof circuitTutorialEvolveHold === "function" ? circuitTutorialEvolveHold(u) : null, frac: L >= goal ? 1 : need > from ? Math.max(0, Math.min(1, (xp - from) / (need - from))) : 1 };
     }
     else if (u.isFollower && !u.evolved && typeof evolutionFor === "function" && evolutionFor(u)) {
@@ -215,7 +215,7 @@ function xpText(p) { return !p ? "" : p.max ? "MAX LEVEL" : Math.round(p.into) +
 function xpEvoText(p) {
     if (!p || !p.evo) return "";
     const e = p.evo;
-    if (e.sacrifice) return e.toGo <= 0 ? (e.hold ? "LV " + e.level + " · " + e.hold : "READY TO EVOLVE · GIVE UP AN ENERGY CARD") :   /* (THE CIRCUIT'S TUTORIAL holds it till the Crystal's beat: js/circuittutorial.js) */ "EVOLVES AT LV " + e.level + " FOR AN ENERGY CARD · " + e.toGo + " XP TO GO";   // (EVOLVING BY SACRIFICE: js/energy.js energyEvolve)
+    if (e.sacrifice) return e.toGo <= 0 ? (e.hold ? e.hold : "READY TO EVOLVE · GIVE UP AN ENERGY CHIP") :   /* (THE CIRCUIT'S TUTORIAL holds it till the Crystal's beat: js/circuittutorial.js) */ "EVOLVES AT LV " + e.level + " FOR AN ENERGY CHIP · " + e.toGo + " XP TO GO";   // (EVOLVING BY SACRIFICE: js/energy.js energyEvolve)
     return e.next ? "EVOLVES ON ITS NEXT LEVEL · " + e.toGo + " XP TO GO" : e.toGo <= 0 ? "EVOLVES NOW" : "EVOLVES AT LV " + e.level + " · " + e.levels + (e.levels === 1 ? " LEVEL" : " LEVELS") + " · " + e.toGo + " XP TO GO";
 }
 

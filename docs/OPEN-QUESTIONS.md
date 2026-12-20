@@ -124,6 +124,13 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## Followers evolve at any level (2026-12-20, branch `claude/start-game-project-HSh7Z` over `2026-11-17mm`, not stamped; `INSTINCT-BATTLES.md` §9.48)
+The agent's readings, for the owner to confirm or change:
+1. **The tutorial's hold stays:** from the pick to the Crystal's beat after battle 2 no follower can be evolved, the owner's 2026-12-12 "Hold until the beat"; so the Carriers' tutorial eggs wait for that beat, not "as soon as you have it". Lift it too?
+2. **The first follower is still made at level 8** (`CIRCUIT_TUTORIAL.level`), and the Carriers' eggs at its level: chosen "so evolving's rule holds", which no longer needs it. Keep 8, or start lower?
+3. **The slots' game** (`?instinct=off`, the capsule's) keeps evolving at level 8 on its own (`EVOLVE_LEVEL`), as the capsule is frozen; the website's background crowd is still made at that level.
+4. **The Mutator's MUTAGEN SAMPLE** (`js/inventory.js`) still says "A FORM EVOLVES AT LEVEL 8" (the old classes' item, not changed).
+
 ## Energy from Instinct into a bank (2026-12-20, branch `claude/start-game-project-HSh7Z` over `2026-11-17mf`, not stamped; `INSTINCT-BATTLES.md` §9.44)
 The agent's readings, for the owner to play and confirm or change:
 1. **When the energy comes.** The owner said both "at the end of your turn [...] shoots energy to your energy little bank" and "all your energy that you obtained during your draw phase". Built: gained at END TURN, in the bank for your next turn's planning (the dramatic moment at the end). So a battle's first turn has **no energy** (the bank "Start empty"): a Mage cannot make its basic hit, nothing costed can be played. Keep, or give the first turn its level's energy at the start (or gain at the start of each turn instead)? **Answered 2026-12-20** (the owner: "1 energy to start"): a battle's bank opens with 1 energy, the robots' too; the gain stays at END TURN; the Circuit tutorial's scripted battles open empty as before. Implemented, not stamped (`INSTINCT-BATTLES.md` §9.47).

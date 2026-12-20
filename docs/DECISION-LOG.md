@@ -12,6 +12,10 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: followers evolve at any level (2026-12-20, branch `claude/start-game-project-HSh7Z` over `2026-11-17mm`, not stamped)
+- **The owner:** "we should make it to where the followers can evolve whenever"; asked: "Any level, still an energy chip", "Anywhere out of battle", "Keeps its level", "Yes, eggs too".
+- **Decision:** no level to evolve (was 8): one energy chip of the element given up, out of a battle under way, anywhere; it keeps its level; an egg can evolve the moment you have it. The Circuit tutorial's hold until the Crystal's beat stays. **Supersedes** `INSTINCT-BATTLES.md` rule 12's "at level 8 or above".
+- **Canonical:** `INSTINCT-BATTLES.md` §9.48; `ENERGY-CARDS.md`. **Code:** `js/energy.js` (`ENERGY.evolveLevel` 1), `js/levels.js` `xpProgress`, the words in `js/cardsui.js`, `js/commandcenter.js`, `js/squadfly.js`, `js/infodex.js`, `js/unitinfo.js`, `js/recruit.js`, `js/tutorial.js`.
 ## DECISION: the bank and the hand capped at your Instinct level (2026-12-20, branch `claude/start-game-project-HSh7Z` over `2026-11-17mi`, not stamped)
 - **The owner** (after playing: "One thing I noticed is that the energy somehow in my bank rose above my instinct level."): "Cap, energy and my energy Bank at my instinct level and my card count"; "Yes, hand = Instinct too".
 - **Decision:** the energy bank holds your Instinct level (was level × 2), energy over it lost and said; the hand holds your Instinct level (six at the top; was six at every level), a draw over it left on the deck, a hand already over it kept; the robots by the same rule at their own level. **Supersedes** the cap in the decision "energy from Instinct into a bank" (below) and the hand of six of "one deck, a hand of six" (2026-12-19).

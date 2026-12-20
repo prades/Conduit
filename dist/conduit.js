@@ -6097,7 +6097,7 @@ function xpProgress(u) {
     const ask = maxed ? 0 : xpForLevel(L + 1) - lo, into = maxed ? 0 : Math.max(0, Math.min(ask, xp - lo));
     const out = { level: L, xp, into, ask, toNext: maxed ? 0 : Math.max(0, Math.ceil(xpForLevel(L + 1) - xp)), frac: maxed ? 1 : into / ask, max: maxed, evo: null };
     if (u.isFollower && !u.evolved && u.team === "green" && typeof energySacrificeOn === "function" && energySacrificeOn()) {
-        const goal = Math.min(LEVEL_CAP, typeof EVOLVE_LEVEL === "number" ? EVOLVE_LEVEL : 10), need = xpForLevel(goal), from = xpForLevel(LEVEL_START);
+        const goal = Math.min(LEVEL_CAP, typeof ENERGY !== "undefined" ? ENERGY.evolveLevel : 1), need = xpForLevel(goal), from = xpForLevel(LEVEL_START);
         out.evo = { level: goal, levels: Math.max(0, goal - L), toGo: L >= goal ? 0 : Math.max(0, Math.ceil(need - xp)), next: false, sacrifice: true, hold: typeof circuitTutorialEvolveHold === "function" ? circuitTutorialEvolveHold(u) : null, frac: L >= goal ? 1 : need > from ? Math.max(0, Math.min(1, (xp - from) / (need - from))) : 1 };
     }
     else if (u.isFollower && !u.evolved && typeof evolutionFor === "function" && evolutionFor(u)) {
@@ -6112,7 +6112,7 @@ function xpEvoText(p) {
         return "";
     const e = p.evo;
     if (e.sacrifice)
-        return e.toGo <= 0 ? (e.hold ? "LV " + e.level + " · " + e.hold : "READY TO EVOLVE · GIVE UP AN ENERGY CARD") : "EVOLVES AT LV " + e.level + " FOR AN ENERGY CARD · " + e.toGo + " XP TO GO";
+        return e.toGo <= 0 ? (e.hold ? e.hold : "READY TO EVOLVE · GIVE UP AN ENERGY CHIP") : "EVOLVES AT LV " + e.level + " FOR AN ENERGY CHIP · " + e.toGo + " XP TO GO";
     return e.next ? "EVOLVES ON ITS NEXT LEVEL · " + e.toGo + " XP TO GO" : e.toGo <= 0 ? "EVOLVES NOW" : "EVOLVES AT LV " + e.level + " · " + e.levels + (e.levels === 1 ? " LEVEL" : " LEVELS") + " · " + e.toGo + " XP TO GO";
 }
 function unitTypeLabel(a) {
@@ -9433,7 +9433,7 @@ function recruitFollower(type, element) {
     const t = FOLLOWER_TYPES[type] ? type : recruitDrawType(), e = element && unlockedElements.has(element) && element !== none ? element : none || modulationPick() || "fire";
     spawnFollowerAtCrystal(e, t);
     const def = ELEMENTS.find(x => x.id === e);
-    floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: e === none ? roleLabel(t) + " RECRUITED! \u00b7 NEUTRAL: " + (typeof energySacrificeOn === "function" && energySacrificeOn() ? "AT LV " + ENERGY.evolveLevel + ", GIVE UP AN ENERGY CARD TO EVOLVE IT" : "GIVE IT AN ENERGY CARD") : roleLabel(t) + " \u00b7 " + (def ? def.label.toUpperCase() : String(e).toUpperCase()) + " RECRUITED!", color: FOLLOWER_TYPES[t].colour, life: 120, vy: -0.2 });
+    floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: e === none ? roleLabel(t) + " RECRUITED! \u00b7 NEUTRAL: " + (typeof energySacrificeOn === "function" && energySacrificeOn() ? "AT ANY LEVEL, GIVE UP AN ENERGY CHIP TO EVOLVE IT" : "GIVE IT AN ENERGY CARD") : roleLabel(t) + " \u00b7 " + (def ? def.label.toUpperCase() : String(e).toUpperCase()) + " RECRUITED!", color: FOLLOWER_TYPES[t].colour, life: 120, vy: -0.2 });
     return true;
 }
 function recruitDo() {
@@ -14664,7 +14664,7 @@ function equipGrant(id) {
 ;
 /* js/energy.js */
 const ENERGY_NONE = "none";
-const ENERGY = { unevolvedSlots: 1, evolvedSlots: 3, evolveLevel: 8, altNeeds: 1, alt2Needs: 2, ultNeeds: 3, power: [0.25, 1, 1.25, 1.5] };
+const ENERGY = { unevolvedSlots: 1, evolvedSlots: 3, evolveLevel: 1, altNeeds: 1, alt2Needs: 2, ultNeeds: 3, power: [0.25, 1, 1.25, 1.5] };
 let energyStock = {};
 ENERGY.sacrifice = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.instinct === true;
 function energySacrificeOn() { return ENERGY.sacrifice === true; }
@@ -14805,7 +14805,7 @@ function energyEvolveWhyNot(f, el, role) {
         if (hold)
             return hold;
     }
-    if (!((f.level || 0) >= ENERGY.evolveLevel))
+    if (!((f.level || 1) >= ENERGY.evolveLevel))
         return "LV " + ENERGY.evolveLevel + " FIRST · LV " + (f.level || 1) + " NOW";
     if (el == null)
         return null;
@@ -14901,8 +14901,8 @@ function energyCardOf(el) {
     if (!energyElementOk(el))
         return null;
     return { id: "energy:" + el, kind: "energy", el, name: energyLabel(el) + " ENERGY", rarity: null,
-        text: energySacrificeOn() ? "IN YOUR HAND IN A BATTLE: " + energyLabel(el) + " FOR AN ATTACK · GIVEN UP FOR GOOD: A FOLLOWER AT LV " + ENERGY.evolveLevel + " EVOLVES INTO ITS " + energyLabel(el) + " FORM"
-            : energyLabel(el) + " FOR AN EGG: IT EVOLVES WITH IT AT LV " + ENERGY.evolveLevel + " (USED UP) · " + energyLabel(el) + " FORMS: THEIR NEXT ATTACK" };
+        text: energySacrificeOn() ? "IN YOUR HAND IN A BATTLE: " + energyLabel(el) + " FOR AN ATTACK · GIVEN UP FOR GOOD: A FOLLOWER AT ANY LEVEL EVOLVES INTO ITS " + energyLabel(el) + " FORM"
+            : energyLabel(el) + " FOR AN EGG: IT EVOLVES WITH IT AT LV " + (typeof EVOLVE_LEVEL === "number" ? EVOLVE_LEVEL : 8) + " (USED UP) · " + energyLabel(el) + " FORMS: THEIR NEXT ATTACK" };
 }
 function energyCardEl(id) { return typeof id === "string" && id.indexOf("energy:") === 0 ? id.slice(7) : null; }
 const ENERGY_GLYPHS = {
@@ -18819,7 +18819,7 @@ function _ccEvoBtn(E, f) {
         return;
     }
     const why = energyEvolveWhyNot(f, null), held = energyHeldElements().length > 0, can = !why && held;
-    const sub = can ? "" : !((f.level || 0) >= ENERGY.evolveLevel) ? "LV " + ENERGY.evolveLevel : !why ? "NO CARDS" : "LOCKED", sig = (can ? "go" : "lock") + "|" + sub + "|" + (why || "");
+    const sub = can ? "" : !why ? "NO CARDS" : "LOCKED", sig = (can ? "go" : "lock") + "|" + sub + "|" + (why || "");
     if (b.style.display === "none")
         b.style.display = "";
     if (E.evoSig === sig)
@@ -19675,8 +19675,8 @@ function _cdFaceModel(c, extra) {
         if (c.el === "none")
             m = { type: "attach", cost: null, kind: equipKindLabel(c), el: c.el, name: c.name, who: "Any follower", fx: "Pays any cost but an element's own. <<Neutral follower:>> {{+10%}} basic hit.", footL: "It <b>never evolves</b> a follower" };
         else
-            m = { type: "attach", cost: null, kind: equipKindLabel(c), el: c.el, name: c.name, who: "Any follower", fx: sac ? "<<In a battle:>> {{1}} [[" + L + "]] energy, to pay what a card costs." : "<<On an egg:>> it evolves at LV {{" + (typeof ENERGY !== "undefined" ? ENERGY.evolveLevel : 8) + "}}, used up. <<On a [[" + L + "]] form:>> its next attack.",
-                footL: sac ? "Given up: evolves a <b>LV " + (typeof ENERGY !== "undefined" ? ENERGY.evolveLevel : 8) + "</b>" : "" };
+            m = { type: "attach", cost: null, kind: equipKindLabel(c), el: c.el, name: c.name, who: "Any follower", fx: sac ? "<<In a battle:>> {{1}} [[" + L + "]] energy, to pay what a card costs." : "<<On an egg:>> it evolves at LV {{" + (typeof EVOLVE_LEVEL === "number" ? EVOLVE_LEVEL : 8) + "}}, used up. <<On a [[" + L + "]] form:>> its next attack.",
+                footL: sac ? "Given up: evolves <b>any LV</b>" : "" };
     }
     else
         m = { type: "worn", cost: null, kind: equipKindLabel(c), col: _cdKindCol(c), rarity: equipRarityBars(c), rarityName: typeof equipRarityLabel === "function" ? equipRarityLabel(c) : "", name: c.name, who: c.kind === "player" ? "Worn by you" : "Worn by a follower",
@@ -20865,7 +20865,7 @@ function energyRowNote(f, held, ready) {
         if (f.evolved)
             return "ITS ATTACKS COST ENERGY FROM YOUR HAND · YOU HOLD " + energyTotal();
         if (!held)
-            return ready ? "NEUTRAL · READY TO EVOLVE: IT NEEDS AN ENERGY CARD TO GIVE UP · THEY COME IN PACKS" : "NEUTRAL · NO ENERGY CARDS: THEY COME IN PACKS · EVOLVES AT LV " + ENERGY.evolveLevel + " FOR ONE";
+            return ready ? "NEUTRAL · READY TO EVOLVE: IT NEEDS AN ENERGY CARD TO GIVE UP · THEY COME IN PACKS" : "NEUTRAL · NO ENERGY CHIPS: THEY COME IN PACKS · EVOLVES AT ANY LEVEL FOR ONE";
         return ready ? "NEUTRAL · READY: TAP A CARD TO GIVE IT UP · IT TAKES THAT ELEMENT'S FORM FOR GOOD" : "NEUTRAL · " + (energyEvolveWhyNot(f, null) || "") + " · THEN GIVE UP A CARD TO EVOLVE IT";
     }
     const s = energySlots(f);
@@ -21404,7 +21404,7 @@ function followerInfo(a) {
     else if (!ev) {
         const f = typeof evolutionFor === "function" ? evolutionFor(a) : null;
         if (typeof energySacrificeOn === "function" && energySacrificeOn() && typeof energyFor === "function" && energyFor(a))
-            out.attacks.push({ h: a.element && a.element !== ENERGY_NONE ? "EVOLVING" : "NO ELEMENT", note: "At level " + EVOLVE_LEVEL + " or above, EVOLVE it from the roster or its squad card: one energy card of the element you choose is given up for good from your stock, and it takes that element and its form for its class. Until then it has no element. Energy cards come in packs." + (energyEvolveReady(a) ? " It is ready now." : ""), rows: [] });
+            out.attacks.push({ h: a.element && a.element !== ENERGY_NONE ? "EVOLVING" : "NO ELEMENT", note: "At any level, out of a battle, EVOLVE it from the roster or its squad card: one energy chip of the element you choose is given up for good from your stock, and it takes that element and its form for its class. Until then it has no element. Energy cards come in packs." + (energyEvolveReady(a) ? " It is ready now." : ""), rows: [] });
         else if (typeof energyFor === "function" && energyFor(a) && !energySlots(a)[0])
             out.attacks.push({ h: "NO ELEMENT", note: "Put an energy card in its ENERGY slot (the roster): it takes that card's element, and at level " + EVOLVE_LEVEL + " it evolves into its element's form (the card is used up). Energy cards come in Pack 1 and Series 2.", rows: [] });
         else
@@ -21596,17 +21596,17 @@ function infoEntries() {
     add("recruit", "allies", "THE CRYSTAL'S RECRUITS", "#19e6c1", "A new follower for shards", ["The roster's + RECRUIT (open ROSTER: the long card at the bottom left) buys a follower at the Crystal for " + recruitCost + " ◆. What comes out is a draw: a BRAWLER, a MAGE or a TECHNICIAN, of one of the six elements, with a personality to match its type. You do not choose it, and cannot change it afterwards: you level it and evolve it.",
         "A follower that falls comes back at the Crystal after a while, as it was. The Crystal pays for it: 5% of its power, up to 10% for one with three energy cards. It waits there: come back to the Crystal Chamber and the ones from your squad rejoin it, and the rest hold the Crystal Chamber, which takes any number. Nothing calls it from afar."], [["PRICE", recruitCost + " ◆", UI_GOLD], ["TYPE", "brawler, mage or technician"], ["ELEMENT", "one of the six"]]);
     const sacrifice = typeof energySacrificeOn === "function" && energySacrificeOn();
-    add("evolution", "allies", "EVOLUTION", UI_GOLD, sacrifice ? "At level " + evolveAt + ", for an energy card you give up, a follower sheds its egg" : "At level " + evolveAt + ", with an energy card, a follower sheds its egg", [sacrifice ? "A follower at level " + evolveAt + " or above can be EVOLVED from the roster or its squad card: one energy card of the element you choose is given up for good from your stock, and it evolves into that element's form for its role: it molts, the egg cracks and the machine rises out of it. The element is its own for good. It keeps that form for good, through death and a reload, and its role is fixed from then on."
+    add("evolution", "allies", "EVOLUTION", UI_GOLD, sacrifice ? "At any level, for an energy chip you give up, a follower sheds its egg" : "At level " + evolveAt + ", with an energy card, a follower sheds its egg", [sacrifice ? "A follower at any level, an egg the moment you have it, can be EVOLVED from the roster or its squad card, wherever you are out of a battle: one energy chip of the element you choose is given up for good from your stock, and it evolves into that element's form for its role at the level it is: it molts, the egg cracks and the machine rises out of it. The element is its own for good. It keeps that form for good, through death and a reload, and its role is fixed from then on."
             : "A follower that reaches level " + evolveAt + " with an ENERGY CARD in its slot evolves on the spot into its element's form for its role: it molts, the egg cracks and the machine rises out of it. The card is used up, and the element is its own for good. It keeps that form for good, through death and a reload, and its role is fixed from then on.",
-        "An evolved form fights with its NORMAL ATTACK until you choose one of its ALTERNATES, on the INDEX tab of its card, on its squad card or in the roster. A chosen alternate is then its only attack until you switch it back. A Mage or a Technician stands still to wind it up, fires, and winds up again once the effect has ended; a Brawler fires the moment an enemy is in reach, then cools down once the effect has ended, free to move. Its health, attack and special attack are multiplied too, and its form leans it toward attack or special attack."], [["AT", "level " + evolveAt, UI_GOLD], ["HEALTH & POWER", "×" + evolveMult], ["ATTACK", "normal, or a chosen alternate (locked on)"]]);
+        "An evolved form fights with its NORMAL ATTACK until you choose one of its ALTERNATES, on the INDEX tab of its card, on its squad card or in the roster. A chosen alternate is then its only attack until you switch it back. A Mage or a Technician stands still to wind it up, fires, and winds up again once the effect has ended; a Brawler fires the moment an enemy is in reach, then cools down once the effect has ended, free to move. Its health, attack and special attack are multiplied too, and its form leans it toward attack or special attack."], [["AT", sacrifice ? "any level, out of a battle" : "level " + evolveAt, UI_GOLD], ["HEALTH & POWER", "×" + evolveMult], ["ATTACK", "normal, or a chosen alternate (locked on)"]]);
     if (typeof ENERGY !== "undefined" && typeof energySacrificeOn === "function" && energySacrificeOn())
         add("energy", "allies", "ENERGY CARDS", UI_GOLD, "Your stock: the hand in a battle, and what a follower evolves for", ["Energy cards are your stock, counted by element; they belong to the run (NEW GAME clears them). In a battle they are drawn into your hand and attached to your followers, and an attack is paid in them (INSTINCT BATTLES). No follower holds them in a slot.",
-            "An unevolved follower has no element and no colour. At level " + ENERGY.evolveLevel + " or above, EVOLVE it from the roster or its squad card: one energy card of the element you choose is given up for good from your stock, and it takes that element and its form for its class. Nothing evolves on its own, and an evolved follower's second attack, extra attack and Ultimate are open: in a battle they cost energy from your hand.",
-            "Energy cards come in packs: " + (typeof EQUIP_PACK !== "undefined" ? EQUIP_PACK.energy : 4) + " in every pack, guaranteed, each of an element found. The roster's RECRUIT comes with none; a bred egg's card and the starting three's go to your stock."], [["SLOTS", "none: your stock", UI_GOLD], ["EVOLVES", "level " + ENERGY.evolveLevel + " or above, for a card you give up"], ["IN A BATTLE", "drawn into your hand, an attack's cost"]]);
+            "An unevolved follower has no element and no colour. At any level, an egg the moment you have it, EVOLVE it from the roster or its squad card, out of a battle: one energy chip of the element you choose is given up for good from your stock, and it takes that element and its form for its class. Nothing evolves on its own, and an evolved follower's second attack, extra attack and Ultimate are open: in a battle they cost energy from your hand.",
+            "Energy cards come in packs: " + (typeof EQUIP_PACK !== "undefined" ? EQUIP_PACK.energy : 4) + " in every pack, guaranteed, each of an element found. The roster's RECRUIT comes with none; a bred egg's card and the starting three's go to your stock."], [["SLOTS", "none: your stock", UI_GOLD], ["EVOLVES", "any level, for a chip you give up"], ["IN A BATTLE", "drawn into your hand, an attack's cost"]]);
     else if (typeof ENERGY !== "undefined")
         add("energy", "allies", "ENERGY CARDS", UI_GOLD, "A follower's element comes from a card", ["An unevolved follower has one ENERGY slot. With no energy card in it, it has no element: its egg's crystal is clear and its hits are plain. An energy card in it gives it that card's element; taken out, the card comes back to you.",
-            "At level " + ENERGY.evolveLevel + ", with an energy card in its slot, it evolves into its element's form; the card is used up and the element is its own for good. An evolved follower has three ENERGY slots: " + ENERGY.altNeeds + " card unlocks its second attack, " + ENERGY.alt2Needs + " its extra attack if its form has one, " + ENERGY.ultNeeds + " its Ultimate: cards of any element count. Its cards of its OWN element set the elemental part of its hits: none " + Math.round(ENERGY.power[0] * 100) + "%, one " + Math.round(ENERGY.power[1] * 100) + "%, two " + Math.round(ENERGY.power[2] * 100) + "%, three " + Math.round(ENERGY.power[3] * 100) + "%. A card of another element opens attacks and adds no power.",
-            "Energy cards come in Pack 1 and Series 2: " + (typeof EQUIP_PACK !== "undefined" ? EQUIP_PACK.energy : 2) + " in every pack, guaranteed, each of an element found (never BLOOM). They are counted, and they belong to the run (NEW GAME clears them). The roster's RECRUIT comes with none, and a bred egg with one of the element breeding picked; the purification module turns an egg's toxic one into BLOOM."], [["SLOTS", ENERGY.unevolvedSlots + " unevolved · " + ENERGY.evolvedSlots + " evolved", UI_GOLD], ["EVOLVES", "level " + ENERGY.evolveLevel + " with a card"], ["UNLOCKS", ENERGY.altNeeds + ": second attack · " + ENERGY.alt2Needs + ": extra attack · " + ENERGY.ultNeeds + ": Ultimate"]]);
+            "At level " + evolveAt + ", with an energy card in its slot, it evolves into its element's form; the card is used up and the element is its own for good. An evolved follower has three ENERGY slots: " + ENERGY.altNeeds + " card unlocks its second attack, " + ENERGY.alt2Needs + " its extra attack if its form has one, " + ENERGY.ultNeeds + " its Ultimate: cards of any element count. Its cards of its OWN element set the elemental part of its hits: none " + Math.round(ENERGY.power[0] * 100) + "%, one " + Math.round(ENERGY.power[1] * 100) + "%, two " + Math.round(ENERGY.power[2] * 100) + "%, three " + Math.round(ENERGY.power[3] * 100) + "%. A card of another element opens attacks and adds no power.",
+            "Energy cards come in Pack 1 and Series 2: " + (typeof EQUIP_PACK !== "undefined" ? EQUIP_PACK.energy : 2) + " in every pack, guaranteed, each of an element found (never BLOOM). They are counted, and they belong to the run (NEW GAME clears them). The roster's RECRUIT comes with none, and a bred egg with one of the element breeding picked; the purification module turns an egg's toxic one into BLOOM."], [["SLOTS", ENERGY.unevolvedSlots + " unevolved · " + ENERGY.evolvedSlots + " evolved", UI_GOLD], ["EVOLVES", "level " + evolveAt + " with a card"], ["UNLOCKS", ENERGY.altNeeds + ": second attack · " + ENERGY.alt2Needs + ": extra attack · " + ENERGY.ultNeeds + ": Ultimate"]]);
     add("levels", "allies", "LEVELS & XP", "#9ca8ff", "Every unit levels the same way", ["Every unit has a level and a set of base stats; its real stats are the base scaled by its level: ×" + (typeof levelFactor === "function" ? +levelFactor(typeof LEVEL_START !== "undefined" ? LEVEL_START : 5).toFixed(2) : 0.75) + " at level " + (typeof LEVEL_START !== "undefined" ? LEVEL_START : 5) + " (a recruit), ×1 at level " + (typeof LEVEL_BASE !== "undefined" ? LEVEL_BASE : 10) + ", the cap: a follower at the cap is exactly its base numbers. Creatures and clones level the same way; a boss can be set above the cap.",
         "XP comes from kills: the follower that lands the kill takes " + Math.round((typeof XP_KILLER_SHARE !== "undefined" ? XP_KILLER_SHARE : 0.6) * 100) + "% and the rest of its squad, wherever they stand, and any unit within " + (typeof XP_SHARE_RANGE !== "undefined" ? XP_SHARE_RANGE : 4) + " tiles share the rest. A kill by your own gun, or by a burn, goes to the squad and the units near it at half the worth. A follower that is not in the squad only gets XP from what it kills or fights beside. The XP for a level is its cube (level 10 is 1,000: a follower that starts at level " + (typeof LEVEL_START !== "undefined" ? LEVEL_START : 5) + " needs " + (typeof xpForLevel === "function" ? xpForLevel(evolveAt) - xpForLevel(typeof LEVEL_START !== "undefined" ? LEVEL_START : 5) : 875) + " more to evolve). A unit that dies keeps its level but loses part of its progress to the next."], [["CAP", "level " + (typeof LEVEL_CAP !== "undefined" ? LEVEL_CAP : 100)], ["ON A DEATH", "nothing lost (back at the Crystal)", "#9fe8c0"], ["EVOLVES", "at level " + evolveAt, UI_GOLD]]);
     add("bonds", "allies", "BONDS", typeof BOND_COLOUR !== "undefined" ? BOND_COLOUR : "#ff7ab8", "Two who fight side by side", ["Two followers who fight side by side for about " + sec(typeof BOND_TICK !== "undefined" && typeof BOND_POINTS !== "undefined" ? BOND_TICK * BOND_POINTS : 1200) + " bond, one partner each. A bonded pair can breed (in the roster); that, and the hearts, is all a bond does: it gives no bonus in a fight.",
@@ -21647,7 +21647,7 @@ function infoEntries() {
                 "Its hits MEND: each heals the most hurt of your followers within " + M.radius + " tiles by " + Math.round(M.share * 100) + "% of its maximum health. Its evolved Brawler and Technician hit for " + (typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.blossom ? ELEMENT_ATTACKS.blossom.mult : 0.45) + " × their attack (SUNDEW's sting " + (typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.blossom ? ELEMENT_ATTACKS.blossom.sting : 0.63) + " ×; 1 WILL); before it evolves a follower makes a plain hit (a Mage shoots). Its Ultimates are its forms' own.",
                 (() => {
                     const fs = typeof EVOLUTIONS !== "undefined" ? Object.values(EVOLUTIONS).filter(d => d.element === el.id && !d.legacy && !d.aside) : [];
-                    return fs.length ? "Its forms: " + fs.map(d => "a " + el.label.toUpperCase() + " " + roleLabel(d.role) + " evolves at level " + (typeof EVOLVE_LEVEL !== "undefined" ? EVOLVE_LEVEL : 10) + " into the " + d.name + (d.shot ? " (" + d.shot + (d.move ? "; " + d.move : "") + ")" : "")).join("; ") + ". The others are not in the game yet." : "Its forms are not in the game yet.";
+                    return fs.length ? "Its forms: " + fs.map(d => "a " + el.label.toUpperCase() + " " + roleLabel(d.role) + (sacrifice ? " evolves at any level, for an energy chip, into the " : " evolves at level " + (typeof EVOLVE_LEVEL !== "undefined" ? EVOLVE_LEVEL : 10) + " into the ") + d.name + (d.shot ? " (" + d.shot + (d.move ? "; " + d.move : "") + ")" : "")).join("; ") + ". The others are not in the game yet." : "Its forms are not in the game yet.";
                 })()], wheelRows(el.id).concat([["MEND", Math.round(M.share * 100) + "% · " + M.radius + " tiles", el.color], ["FOUND", "never: converted", UI_GOLD]]));
             return;
         }
@@ -42682,7 +42682,7 @@ const TUT_STEPS = [
         hint: () => "EVERY ELEMENT IS ONLINE FROM THE START. YOU CANNOT CHANGE WHAT A FOLLOWER IS: EVOLVE IT TO MAKE IT BETTER. YOUR SQUAD HOLDS THREE: A NEW FOLLOWER ONLY FOLLOWS YOU WHILE IT HAS ROOM, OTHERWISE IT HOLDS THE ROOM IT IS IN.", done: () => followers.filter(f => f && !f.dead).length > _fp.tut.script.baseFollowers },
     { id: "position", title: "POST YOUR FOLLOWERS", text: () => "POST TWO FOLLOWERS NEAR THE CRYSTAL: SELECT THEM AND PRESS HOLD.",
         hint: () => "HOLD POSTS A FOLLOWER IN THE ROOM IT IS IN: IT PATROLS THE ROOM AND FIGHTS ANYTHING THAT COMES IN. COME CALLS IT BACK TO YOUR SQUAD (THREE AT A TIME).", done: () => tutHeld() >= TUT.holdNeeded, onDone: () => tutReward() },
-    { id: "evolve", title: "EVOLVE A FOLLOWER", text: () => tutEvolveText(), hint: () => "KEEP IT FIGHTING. THE BAR UNDER ITS HEALTH IS ITS XP." + (tutSacrifice() ? " AT LEVEL " + EVOLVE_LEVEL + ", EVOLVE IT FROM THE ROSTER OR ITS SQUAD CARD." : ""), done: () => followers.some(f => f && f.evolved) },
+    { id: "evolve", title: "EVOLVE A FOLLOWER", text: () => tutEvolveText(), hint: () => "KEEP IT FIGHTING. THE BAR UNDER ITS HEALTH IS ITS XP." + (tutSacrifice() ? " AT ANY LEVEL, EVOLVE IT FROM THE ROSTER OR ITS SQUAD CARD." : ""), done: () => followers.some(f => f && f.evolved) },
 ];
 function tutSacrifice() { return typeof energySacrificeOn === "function" && energySacrificeOn(); }
 function tutEvolveReady() { return tutSacrifice() && typeof energyEvolveReady === "function" ? followers.find(f => f && !f.dead && !f.evolved && energyEvolveReady(f)) || null : null; }
@@ -42691,7 +42691,7 @@ function tutEvolveText() {
         return "A FOLLOWER EVOLVES AT LEVEL " + EVOLVE_LEVEL + ".";
     const f = tutEvolveReady();
     if (!f)
-        return "A FOLLOWER EVOLVES AT LEVEL " + EVOLVE_LEVEL + " FOR AN ENERGY CARD YOU GIVE UP.";
+        return "A FOLLOWER EVOLVES AT ANY LEVEL FOR AN ENERGY CHIP YOU GIVE UP.";
     const who = typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "A FOLLOWER", held = typeof energyHeldElements === "function" ? energyHeldElements().length : 1;
     return held ? who + " IS READY: OPEN THE ROSTER (BOTTOM BAR) AND TAP EVOLVE ON ITS CARD, THEN AN ENERGY CARD TO GIVE UP FOR GOOD. IT TAKES THAT ELEMENT." : who + " IS READY, BUT YOU HOLD NO ENERGY CARD TO GIVE UP: THEY COME IN PACKS.";
 }
@@ -62501,7 +62501,7 @@ function _sfEnergyDraw(E, f) {
     const s = energySlots(f), filled = s.filter(Boolean).length, open = typeof _sfDD === "string" && /^en\d$/.test(_sfDD) ? +_sfDD.slice(2) : -1;
     if (box.style && typeof box.style.setProperty === "function")
         box.style.setProperty("--c", energyElementOk(f.element) ? energyColor(f.element) : "#8fe3ff");
-    box.appendChild(mk("div", "sf-en-hd", gl("energy", "sf-en-em") + "ENERGY<small>" + (f.evolved ? filled + " / " + s.length + " FILLED" : s.length + " SLOT · " + (ENERGY.evolvedSlots - s.length) + " MORE AT LV " + ENERGY.evolveLevel) + "</small>"));
+    box.appendChild(mk("div", "sf-en-hd", gl("energy", "sf-en-em") + "ENERGY<small>" + (f.evolved ? filled + " / " + s.length + " FILLED" : s.length + " SLOT · " + (ENERGY.evolvedSlots - s.length) + " MORE AT LV " + (typeof EVOLVE_LEVEL === "number" ? EVOLVE_LEVEL : 8)) + "</small>"));
     const toks = mk("div", "sf-en-toks");
     for (let i = 0; i < ENERGY.evolvedSlots; i++) {
         const locked = i >= s.length, el = locked ? null : s[i], b = mk("button", "sf-hexw" + (open === i ? " open" : ""));
@@ -62511,7 +62511,7 @@ function _sfEnergyDraw(E, f) {
         if (h.style && typeof h.style.setProperty === "function")
             h.style.setProperty("--c", el ? energyColor(el) : "#cfd8e3");
         b.appendChild(h);
-        b.appendChild(mk("span", "sf-hex-cap", locked ? "AT LV " + ENERGY.evolveLevel : f.evolved ? "ENERGY " + (i + 1) : "ELEMENT"));
+        b.appendChild(mk("span", "sf-hex-cap", locked ? "AT LV " + (typeof EVOLVE_LEVEL === "number" ? EVOLVE_LEVEL : 8) : f.evolved ? "ENERGY " + (i + 1) : "ELEMENT"));
         b.setAttribute("aria-label", "ENERGY " + (i + 1) + ": " + (locked ? "OPENS WHEN IT EVOLVES" : el ? energyLabel(el) + " · " + energySlotRole(f, i) : "EMPTY"));
         if (locked)
             b.disabled = true;
@@ -62571,7 +62571,7 @@ function _sfEvolveDraw(E, f, held, mk, box, under, tw) {
     if (_sfDD === "evo" && !can)
         _sfDD = null;
     const hold = !can && typeof circuitTutorialEvolveHold === "function" ? circuitTutorialEvolveHold(f) : null;
-    _sfPicEvolve(E, can ? "now" : ready ? "wait" : hold && (f.level || 0) >= (typeof ENERGY !== "undefined" ? ENERGY.evolveLevel : 8) ? "hold" : null, hold);
+    _sfPicEvolve(E, can ? "now" : ready ? "wait" : hold ? "hold" : null, hold);
     if (_sfDD === "evo") {
         const tray = mk("div", "sf-en-tray sf-evc"), hd = mk("div", "sf-evc-hd");
         hd.appendChild(mk("span", "sf-evc-t", "CHOOSE ITS EVOLUTION<small>GIVE UP 1 ENERGY CARD OF ITS NEW ELEMENT \u00b7 FOR GOOD</small>"));
