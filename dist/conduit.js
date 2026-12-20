@@ -60327,7 +60327,7 @@ function partySlotsUpdate(E, lit) {
                 _sbSet(ab, "textContent", cs ? (E.glass && cs.long && !cs2 ? cs.long : E.glass && cs.long && cs.cls === "wait" ? cs.long : cs.text) : "");
                 _sbSet(ab, "className", "sb-ab" + (cs ? " " + cs.cls : ""));
                 _sbSet(ab, "title", cs && cs.title ? cs.title : "");
-                if (E.glass && cs && cs.col && ab._uc !== cs.col) {
+                if (E.glass && cs && cs.col && ab._uc !== cs.col && ab.style && typeof ab.style.setProperty === "function") {
                     ab._uc = cs.col;
                     ab.style.setProperty("--uc", cs.col);
                 }
@@ -60336,7 +60336,7 @@ function partySlotsUpdate(E, lit) {
             if (ab2) {
                 _sbSet(ab2, "textContent", cs2 ? (E.glass && cs2.long ? cs2.long : cs2.text) : "");
                 _sbSet(ab2, "className", "sb-ab2" + (cs2 ? " " + cs2.cls : ""));
-                if (E.glass && cs2 && cs2.col && ab2._uc !== cs2.col) {
+                if (E.glass && cs2 && cs2.col && ab2._uc !== cs2.col && ab2.style && typeof ab2.style.setProperty === "function") {
                     ab2._uc = cs2.col;
                     ab2.style.setProperty("--uc", cs2.col);
                 }
