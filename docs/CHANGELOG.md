@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-20
 
+### Build `2026-11-17mo` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17mn`) · A PUSH BY ITS OWN SIDE IS NO KNOCKBACK
+- **The ask** (the owner, 2026-12-20, asked: if your own card pushes one of your followers, should the robot still get its knockback tick?): **"No"**.
+- **Built** (`js/cardbattle.js` `_cbPushOwnSide`, in `cardBattlePush`): a push or pull of a fighter by its own side earns neither side a knockback tick (yours pushing yours, a robot's forms pushing its own); a push by the other side still earns the pusher's side its tick, and a JELLY's own tick (build `2026-11-17ml`) as before. Canonical: `INSTINCT-BATTLES.md` §9.45.
+- **Checked:** `tests/cardbattle.js` A JELLY PUSHED AROUND (its own-side cases now nothing for either side), `tests/circuit.js`, `tests/techsecond.js`. Not seen on an iPad.
+
 ### Build `2026-11-17mn` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17mm`) · FOLLOWERS EVOLVE AT ANY LEVEL
 - **The ask** (the owner, 2026-12-20: "it's getting really annoying having to evolve the followers and get them to level 8 or whatever, so we should make it to where the followers can evolve whenever"; by question boxes: "Any level, still an energy chip", "Anywhere out of battle", "Keeps its level", "Yes, eggs too").
 - **Built** (`js/energy.js` `ENERGY.evolveLevel` 1, was 8): an unevolved follower evolves at any level for one energy chip of the element, out of a battle under way, wherever you are (EVOLVE on the roster's picture, EVOLVE NOW on its squad card, the evolve room); it keeps its level; an egg (a Carrier's, Brak's GROUND egg) brings its element's chip and can evolve at once. The roster's EVOLVE loses its `LV 8` lock; the words that said level 8 say any level (the chip's face, the roster row, the recruit, INFO, the Infodex, the XP line READY TO EVOLVE · GIVE UP AN ENERGY CHIP). The Circuit tutorial's hold until the Crystal's beat and battle 2's egg evolving are unchanged; the slots' game keeps level 8.

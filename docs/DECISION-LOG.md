@@ -25,7 +25,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **The owner** (the open-questions interview, by question boxes): "I don't like have ticks on instinct. I just we just need to full ticks"; a status "1 tick each"; a Spine-legged block "+1 (a block worth 2)"; a level "Keep 3 ticks a level"; a big hit "A third"; the words in a zoom "Hide Instinct words"; the pace "It's fine"; the pair "Both, if near (keep)".
 - **Decision:** nothing earns half a tick: a harmful status 1 tick, a Spine-legged block 2 (a robot's Spine-legged form's too), 3 ticks a level; the camera's big hit at a third of the target's most health; no `+1 INSTINCT` words while the camera is in close.
 - **Canonical:** `INSTINCT-BATTLES.md` §9.45; `CARD-BATTLES.md` §2.99; `FACILITY-CIRCUIT.md` §4 RI. **Code:** `js/cardbattle.js` (`INSTINCT`, `INSTINCT_BLOCK`, `_cbInstBlockN`, `CARD_BATTLE.bigCam`, `cardBattleBigHides`), `js/circuitcards.js` (`circuitInstTick`).
-## DECISION: a push by its own side is no knockback for Instinct (2026-12-20, branch `claude/zen-cerf-3m8mq5` over `2026-11-17ml`)
+## DECISION: a push by its own side is no knockback for Instinct (2026-12-20, build `2026-11-17mo`)
 - **The owner** (asked: if your own card pushes one of your followers, should the robot still get its knockback tick?): **"No"**.
 - **Decision:** a push or pull by a fighter's own side earns neither side Instinct; only a push by the other side is a knockback that counts. **Canonical:** `INSTINCT-BATTLES.md` §9.45. **Code:** `js/cardbattle.js` `_cbPushOwnSide`, `cardBattlePush`.
 ## DECISION: being pushed around earns nothing, but for a JELLY (2026-12-20, build `2026-11-17ml`)
