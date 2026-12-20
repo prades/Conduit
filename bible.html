@@ -342,9 +342,10 @@
           its form's own chance (<a href="#followers-forms">the forms' table</a>: from <span class="n" data-k="INTELLIGENCE.tiers.lowest" data-f="pct">55%</span> to
           <span class="n" data-k="INTELLIGENCE.tiers.highest" data-f="pct">95%</span>; an egg's is <span class="n" data-k="INTELLIGENCE.tiers[INTELLIGENCE.egg]" data-f="pct">75%</span>); otherwise MISS · IT MOVED.
           Only the attacker's counts, never the target's. One that did not move is hit as planned. A spread attack has no roll: it strikes whoever stands in its shape when it goes off.</li>
-        <li><b>Passing by.</b> Moving out of reach does not make a target safe. A Basic hit whose target was in reach as the round began to play out, or came through reach on its way, is still
-          made from where the attacker stands: it rolls the same INTELLIGENCE, and a hit lands on the target where it now stands. Only a target that was never in reach this round is walked toward.
-          The robots' forms follow the same rule with their own forms' INTELLIGENCE.</li>
+        <li><b>Passing by.</b> Moving out of reach does not make a target safe. Any single-target attack (a Basic hit, and a single-target Secondary or Ultimate: TOXIC THREAD, TAPROOT, CONSUME;
+          the owner, 2026-12-20: “Yes, all single-target”) whose target was in reach as the round began to play out, or came through reach on its way, is still made from where the attacker stands:
+          no walk, its energy spent; it rolls ACCURACY, then INTELLIGENCE, and a hit lands on the target where it now stands. Only a target that was never in reach this round is walked toward.
+          A spread attack is never single-target. The robots' forms follow the same rule with their own forms' rolls.</li>
         <li><b>The round ends.</b> Energy cards left in the hand go onto your followers; your other cards stay in the hand (the owner, 2026-12-19). Statuses count down, and the next round begins.</li>
       </ol>
       <div class="callout"><b>There are no action points.</b> The owner removed them on 2026-12-06 (“Let's get rid of the action points”; “One thing only”). Speed gives more hexes instead: a FAST follower
@@ -380,7 +381,7 @@
         <li><b>A Secondary costs 1 to 3 energy and an Ultimate 5 to 9</b>, by its form (<a href="#followers-forms">the forms' table</a>). There is no Ultimate meter: the Ultimate is a card, paid in energy.</li>
         <li><b>The hand pays too.</b> A cost is paid from the follower's own energy first, then from energy cards still in the hand.</li>
         <li><b>A tactic card</b> has its own cost (<a href="#cards-tactic">tactic cards</a>).</li>
-        <li><b>SHUFFLE.</b> When the deck has run out, a SHUFFLE card comes by itself. Played, every used card goes back into the deck, dealt from the next round. It is your cube's one option for the round.</li>
+        <li><b>SHUFFLE.</b> Only once the deck is empty (the owner, 2026-12-20: “Only when the deck is empty”), a SHUFFLE card comes by itself, whatever else the hand holds. The robots shuffle by the same rule. Played, every used card goes back into the deck, dealt from the next round. It is your cube's one option for the round.</li>
       </ul>
 
       <h3 id="battles-instinct">Instinct</h3>
@@ -743,16 +744,16 @@
         <li>You may hold <span class="n" data-k="DECKS.most">5</span> decks. A deck holds up to <span class="n" data-k="DECKS.size">30</span> cards: energy cards and tactic cards. A battle wants at
           least <span class="n" data-k="DECKS.least">8</span> (provisional).</li>
         <li>One deck is in use. A battle deals your hand from it.</li>
-        <li><b>Three starter decks</b> (the owner, 2026-12-19: “Pick 1 of 3 starters”; “Rush / Guard / Control”): a new game owns no tactic card until you pick one, after the tutorial's eggs
-          (<a href="#circuit-tutorial">the tutorial</a>). Each is <span class="n" data-k="Object.values(starterCards(&quot;rush&quot;)).reduce(function (a, b) { return a + b; }, 0)">25</span> cards:
-          four tactic cards ×<span class="n" data-k="STARTER.copies">3</span>, one RESONANCE card, <span class="n" data-k="STARTER.neutral">9</span> NEUTRAL energy and
-          <span class="n" data-k="STARTER.own">3</span> energy of its RESONANCE card's element (the split the agent's, provisional). <b>Implemented.</b>
-          <b><span class="n" data-k="STARTERS.rush.name">RUSH</span></b>: <span class="n" data-k="starterWords(&quot;rush&quot;)">HEAVY BLOW · GUARD BREAK · QUICK STEP · TAG TEAM · WARP FIELD · 12 ENERGY (9 NEUTRAL, 3 FLUX)</span>.
-          <b><span class="n" data-k="STARTERS.guard.name">GUARD</span></b>: <span class="n" data-k="starterWords(&quot;guard&quot;)">PERFECT BLOCK · COUNTER · BRACE · BACKLASH · FROSTED GROUND · 12 ENERGY (9 NEUTRAL, 3 ICE)</span>.
-          <b><span class="n" data-k="STARTERS.control.name">CONTROL</span></b>: <span class="n" data-k="starterWords(&quot;control&quot;)">UNDERTOW · SWAP · VOID PULL · QUAKE · RIPTIDE CURRENT · 12 ENERGY (9 NEUTRAL, 3 WATER)</span>.
-          The names on screen are provisional.</li>
+        <li><b>Three starter decks</b> (the owner, 2026-12-19: “Pick 1 of 3 starters”; 2026-12-20: “SPARK / SHELL / SHIFT”): a new game owns no tactic card until you pick one, after the tutorial's eggs
+          (<a href="#circuit-tutorial">the tutorial</a>). Each is <span class="n" data-k="Object.values(starterCards(&quot;spark&quot;)).reduce(function (a, b) { return a + b; }, 0)">25</span> cards:
+          four tactic cards ×<span class="n" data-k="STARTER.copies">3</span>, one RESONANCE card, <span class="n" data-k="STARTER.neutral">6</span> NEUTRAL energy and
+          <span class="n" data-k="STARTER.own">6</span> energy of its RESONANCE card's element (the owner, 2026-12-20: “6 neutral + 6 own”). <b>Implemented.</b>
+          <b><span class="n" data-k="starterHead(&quot;spark&quot;)">SPARK · ATTACK · EASY</span></b>: “<span class="n" data-k="STARTERS.spark.line">Hit first and hit hard. Push enemies back, break their blocks, and let one follower act twice.</span>” <span class="n" data-k="starterWords(&quot;spark&quot;)">HEAVY BLOW · GUARD BREAK · QUICK STEP · TAG TEAM · WARP FIELD · 12 ENERGY (6 NEUTRAL, 6 FLUX)</span>.
+          <b><span class="n" data-k="starterHead(&quot;shell&quot;)">SHELL · DEFENSE · EASY</span></b>: “<span class="n" data-k="STARTERS.shell.line">Let them come to you. Block the hit, then strike back harder.</span>” <span class="n" data-k="starterWords(&quot;shell&quot;)">PERFECT BLOCK · COUNTER · BRACE · BACKLASH · FROSTED GROUND · 12 ENERGY (6 NEUTRAL, 6 ICE)</span>.
+          <b><span class="n" data-k="starterHead(&quot;shift&quot;)">SHIFT · CONTROL · TRICKY</span></b>: “<span class="n" data-k="STARTERS.shift.line">Move the fight. Pull, swap and shove enemies out of place, then hit them where they stand.</span>” <span class="n" data-k="starterWords(&quot;shift&quot;)">UNDERTOW · SWAP · VOID PULL · QUAKE · RIPTIDE CURRENT · 12 ENERGY (6 NEUTRAL, 6 WATER)</span>.
+          Their names were RUSH, GUARD and CONTROL; a save that has one reads it as the new. A save keeps the energy its starter gave.</li>
         <li>A game saved before the three starters keeps the old one (twelve cards, one each) and is offered no pick. Where no pick comes (a game begun without the tutorial),
-          <span class="n" data-k="STARTERS[STARTER.byDefault].name">RUSH</span> is given (the agent's, provisional).</li>
+          <span class="n" data-k="STARTERS[STARTER.byDefault].name">SPARK</span> is given (the agent's, provisional).</li>
         <li>A game with no deck is given a first one: every tactic card you own, then energy up to half the deck.</li>
         <li><b>FITS MY DECK</b> filters the cards to those the deck can pay for and that share its element or work with a card in it (the owner, 2026-12-07: “find deck compatibility”).</li>
         <li><b>Kept for good:</b> your tactic cards, energy cards and decks are kept at <code><span class="n" data-k="DECKS.keepKey">conduit_fp_keep</span></code> through a NEW GAME.</li>
@@ -827,17 +828,17 @@
         <tr><td><span class="n" data-k="CIRCUIT.robots[0].name">FIRE CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[0].style)">FIRE</span></td>
           <td><span class="n" data-k="CIRCUIT.robots[0].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">QUILLSTONE</span></td>
           <td class="num"><span class="n" data-k="CIRCUIT.robots[0].level">4</span></td>
-          <td><span class="n" data-k="CIRCUIT_DECKS.carrier_fire.energy.fire">10</span> fire energy, <span class="n" data-k="Object.values(CIRCUIT_DECKS.carrier_fire.tactics).reduce(function (a, b) { return a + b; }, 0)">10</span> tactic cards</td>
+          <td><span class="n" data-k="circuitDeckOf(&quot;carrier_fire&quot;, 1).energy.length">10</span> energy (<span class="n" data-k="circuitDeckOf(&quot;carrier_fire&quot;, 1).energy.filter(function (e) { return e === &quot;none&quot;; }).length">2</span> NEUTRAL), <span class="n" data-k="circuitDeckOf(&quot;carrier_fire&quot;, 1).tactics.length">10</span> tactic cards</td>
           <td><b>VANGUARD.</b> It always attacks and never blocks; every damage card goes on its hit. It walks the Server Room.</td></tr>
         <tr><td><span class="n" data-k="CIRCUIT.robots[1].name">ICE CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[1].style)">ICE</span></td>
           <td><span class="n" data-k="CIRCUIT.robots[1].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">FROST MAW, RIMESTAR</span></td>
           <td class="num"><span class="n" data-k="CIRCUIT.robots[1].level">6</span></td>
-          <td><span class="n" data-k="CIRCUIT_DECKS.carrier_ice.energy.ice">10</span> ice energy, <span class="n" data-k="Object.values(CIRCUIT_DECKS.carrier_ice.tactics).reduce(function (a, b) { return a + b; }, 0)">10</span> tactic cards</td>
+          <td><span class="n" data-k="circuitDeckOf(&quot;carrier_ice&quot;, 1).energy.length">10</span> energy (<span class="n" data-k="circuitDeckOf(&quot;carrier_ice&quot;, 1).energy.filter(function (e) { return e === &quot;none&quot;; }).length">2</span> NEUTRAL), <span class="n" data-k="circuitDeckOf(&quot;carrier_ice&quot;, 1).tactics.length">10</span> tactic cards</td>
           <td><b>HUNTER.</b> It slows first, then sends all its followers at the slowed one or the one of yours with least health, with MARK and FINISH. It keeps to the Experiment Lab.</td></tr>
         <tr><td><span class="n" data-k="CIRCUIT.robots[2].name">BRAK</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[2].style)">GROUND</span></td>
           <td><span class="n" data-k="CIRCUIT.robots[2].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">DUSTJAW, ADOBE, DUST FEELER</span></td>
           <td class="num"><span class="n" data-k="CIRCUIT.robots[2].level">7</span></td>
-          <td><span class="n" data-k="CIRCUIT_DECKS.brak.energy.ground">10</span> ground energy, <span class="n" data-k="Object.values(CIRCUIT_DECKS.brak.tactics).reduce(function (a, b) { return a + b; }, 0)">9</span> tactic cards</td>
+          <td><span class="n" data-k="circuitDeckOf(&quot;brak&quot;, 1).energy.length">10</span> energy (<span class="n" data-k="circuitDeckOf(&quot;brak&quot;, 1).energy.filter(function (e) { return e === &quot;none&quot;; }).length">0</span> NEUTRAL), <span class="n" data-k="circuitDeckOf(&quot;brak&quot;, 1).tactics.length">10</span> tactic cards</td>
           <td><b>QUAKE.</b> It slows all of yours first, then sinks them with SINKHOLE while they are bunched (the owner, 2026-12-13). It stands in The Underground.</td></tr>
       </table></div>
       <p><b>The arena's four</b> (the owner, 2026-12-18: “create a basic tier of interactable, duelable robots within the circuit and arena.”; “One per missing element”, “Arena rim, they roam”).
@@ -862,9 +863,11 @@
       <ul>
         <li><b>The arena's four share one stage.</b> Beat all four at it and all four move up together (“When you beat all four”). They send out
           <span class="n" data-k="CIRCUIT.arena.forms.join(&quot;, &quot;)">1, 2, 2, 3</span> followers at levels <span class="n" data-k="CIRCUIT.arena.levels.join(&quot;, &quot;)">4, 6, 8, 10</span>,
-          with 4, 6, 8 and 10 tactic cards.</li>
+          with their decks rebuilt like the starters (the owner, 2026-12-20: “Rebuild like starters”): about half energy and half tactic cards,
+          <span class="n" data-k="[1, 2, 3, 4].map(function (s) { var D = circuitDeckOf(&quot;carrier_core&quot;, s); return D.energy.length + &quot; + &quot; + D.tactics.length; }).join(&quot;, &quot;)">10 + 10, 10 + 11, 11 + 12, 12 + 13</span>
+          at stages 1 to 4, the energy mostly its own element with a few NEUTRAL where its cards take any energy (the agent's draft, to vet after the owner plays).</li>
         <li><b>The Fire Carrier, the Ice Carrier and Brak each move up on their own</b> (“Each on its own”): one win, one stage. Stage 1 is the table above. Each stage after adds
-          <span class="n" data-k="CIRCUIT.solo.level">2</span> levels, two tactic cards, and a follower of its element until it has three (the Fire Carrier: EMBER HOOD, then THERMITE BURROWER; the Ice
+          <span class="n" data-k="CIRCUIT.solo.level">2</span> levels, a tactic card and an energy card or two (the same half and half as the arena's), and a follower of its element until it has three (the Fire Carrier: EMBER HOOD, then THERMITE BURROWER; the Ice
           Carrier: IGLOO SKATER).</li>
         <li><b>Stage 4 is the last.</b> A robot there can be fought again for ever. In the tutorial no robot has a stage.</li>
         <li>The CHALLENGE? card says STAGE n OF 4 and what a win pays.</li>
@@ -893,8 +896,8 @@
         <li><b>The evolve.</b> Back at the Crystal: “<span class="n" data-k="CIRCUIT_TUTORIAL.lines.feed">Feed it this.</span>” CHOOSE ITS EVOLUTION opens your first follower's card with the
           Crystal's energy cards, one of each element that has a form for its class. The one you choose is given and spent.</li>
         <li><b>The starter deck.</b> The last thing before you are let loose (the owner, 2026-12-19: “After the tutorial's eggs”). The Crystal asks:
-          “<span class="n" data-k="CIRCUIT_TUTORIAL.deck.ask">One last thing before I let you loose: every contestant plays a deck. Three styles. Pick yours.</span>” A box shows RUSH, GUARD and CONTROL,
-          each with its line and its four cards. The one tapped is yours, its deck built and in use; the other two will come free with RP (designed, not built). Until then your deck is your ten NEUTRAL energy cards,
+          “<span class="n" data-k="CIRCUIT_TUTORIAL.deck.ask">One last thing before I let you loose: every contestant plays a deck. Three styles. Pick yours.</span>” A box shows SPARK, SHELL and SHIFT,
+          each NAME · STYLE · DIFFICULTY, its line and its four cards. The one tapped is yours, its deck built and in use; the other two will come free with RP (designed, not built). Until then your deck is your ten NEUTRAL energy cards,
           and battle 1's rounds are dealt by its lessons: no card on the MOVE and BASIC ATTACK rounds, one energy card on the energy round, the hand of six from the first free round.
           The Crystal's lines here are the agent's, provisional.</li>
       </ol>
@@ -1225,7 +1228,7 @@
       </table></div>
       <p class="muted">A form with two Secondaries pays the same for each; the table names its first. The STATIC ORB (electric Brawler) is set aside, to be METAL's Brawler; a follower that has it keeps it.
         ACCURACY is a form's chance, in a card battle, to land any single-target attack at all, rolled on every one; each form's tier is the owner's (2026-12-19), an egg's is the agent's, provisional. It is not the old aim stat, which only the real-time game reads.
-        INTELLIGENCE is a form's chance, in a card battle, to hit one target that moved or passes it by (<a href="#battles-turn">the round</a>), rolled after ACCURACY; it does not grow with level, and its values are provisional.
+        INTELLIGENCE is a form's chance, in a card battle, to hit one target that moved or passes it by (<a href="#battles-turn">the round</a>), rolled after ACCURACY; it is fixed per form and never grows with level (the owner, 2026-12-20: “Fixed per form”); the tiers' values are provisional.
         FROST MAW is slow, cheap and hits hard: its MOVE in a card battle is a hex shorter than its speed gives (never under one).
         Ten older forms are kept in the code only so an old save's follower keeps its look. The costs are approved as drafted (the owner: “Looks good”), the GROUND line's provisional.</p>
       <h4>The egg</h4>

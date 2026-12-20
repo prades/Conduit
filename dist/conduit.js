@@ -14901,15 +14901,19 @@ function energyGlyph(k, cls) { return '<svg viewBox="0 0 24 24" fill="currentCol
 const DECKS = { most: 5, size: 30, least: 8 };
 const TACTIC_START = { heavy_blow: 1, guard_break: 1, quick_step: 1, tag_team: 1, elem_surge: 1, focus: 1, overcharge: 1, perfect_block: 1, counter: 1, cover: 1, rally: 1, res_warp_field: 1 };
 const STARTERS = {
-    rush: { name: "RUSH", line: "Hit first, hit twice.", cards: ["heavy_blow", "guard_break", "quick_step", "tag_team"], res: "res_warp_field", el: "flux", col: "#ff7a3a" },
-    guard: { name: "GUARD", line: "Block, then punish.", cards: ["perfect_block", "counter", "brace", "backlash"], res: "res_frosted_ground", el: "ice", col: "#7fd8ff" },
-    control: { name: "CONTROL", line: "Move them where you want.", cards: ["undertow", "swap", "void_pull", "quake"], res: "res_riptide_current", el: "water", col: "#5fb4ff" },
+    spark: { name: "SPARK", style: "ATTACK", level: "EASY", line: "Hit first and hit hard. Push enemies back, break their blocks, and let one follower act twice.", cards: ["heavy_blow", "guard_break", "quick_step", "tag_team"], res: "res_warp_field", el: "flux", col: "#ff7a3a" },
+    shell: { name: "SHELL", style: "DEFENSE", level: "EASY", line: "Let them come to you. Block the hit, then strike back harder.", cards: ["perfect_block", "counter", "brace", "backlash"], res: "res_frosted_ground", el: "ice", col: "#7fd8ff" },
+    shift: { name: "SHIFT", style: "CONTROL", level: "TRICKY", line: "Move the fight. Pull, swap and shove enemies out of place, then hit them where they stand.", cards: ["undertow", "swap", "void_pull", "quake"], res: "res_riptide_current", el: "water", col: "#5fb4ff" },
 };
-const STARTER = { copies: 3, neutral: 9, own: 3, byDefault: "rush", rp: [1100, 1200] };
+const STARTER_RENAMED = { rush: "spark", guard: "shell", control: "shift" };
+const STARTER_OLD_NAME = { spark: "RUSH", shell: "GUARD", shift: "CONTROL" };
+const STARTER = { copies: 3, neutral: 6, own: 6, byDefault: "spark", rp: [1100, 1200] };
 let deckStarter = null;
 let deckStartersHad = [];
 function starterIds() { return Object.keys(STARTERS); }
 function starterDef(id) { return Object.prototype.hasOwnProperty.call(STARTERS, id) ? STARTERS[id] : null; }
+function starterId(id) { return Object.prototype.hasOwnProperty.call(STARTER_RENAMED, id) ? STARTER_RENAMED[id] : id; }
+function starterHead(id) { const S = starterDef(id); return S ? S.name + " \u00b7 " + S.style + " \u00b7 " + S.level : ""; }
 function starterPicked() { return deckStarter; }
 function starterPending() { return deckStarter === null; }
 function starterHas(id) { return deckStartersHad.indexOf(id) >= 0; }
@@ -14926,7 +14930,7 @@ function starterCards(id) {
 }
 function starterCardNames(id) { const S = starterDef(id); return S ? S.cards.map(c => tacticDef(c) ? tacticDef(c).name : c.toUpperCase()) : []; }
 function starterWords(id) { const S = starterDef(id); if (!S)
-    return ""; const r = tacticDef(S.res), lab = typeof energyLabel === "function" ? energyLabel(S.el) : S.el.toUpperCase(); return starterCardNames(id).join(" \u00b7 ") + " \u00b7 " + (r ? r.name : "") + " \u00b7 12 ENERGY (" + STARTER.neutral + " NEUTRAL, " + STARTER.own + " " + lab + ")"; }
+    return ""; const r = tacticDef(S.res), lab = typeof energyLabel === "function" ? energyLabel(S.el) : S.el.toUpperCase(); return starterCardNames(id).join(" \u00b7 ") + " \u00b7 " + (r ? r.name : "") + " \u00b7 " + (STARTER.neutral + STARTER.own) + " ENERGY (" + STARTER.neutral + " NEUTRAL, " + STARTER.own + " " + lab + ")"; }
 function starterGive(id, later) {
     const S = starterDef(id);
     if (!S)
@@ -15224,13 +15228,15 @@ function deckSaveApply(o) {
         deckStarter = "old";
         return;
     }
-    deckStarter = o.starter === null && o.starters !== undefined ? null : starterDef(o.starter) ? o.starter : "old";
+    deckStarter = o.starter === null && o.starters !== undefined ? null : starterDef(starterId(o.starter)) ? starterId(o.starter) : "old";
     if (deckStarter === "old")
         tacticStock = Object.assign({}, TACTIC_START);
     if (Array.isArray(o.starters))
-        for (const id of o.starters)
+        for (const id0 of o.starters) {
+            const id = starterId(id0);
             if (starterDef(id) && deckStartersHad.indexOf(id) < 0)
                 deckStartersHad.push(id);
+        }
     if (starterDef(deckStarter) && deckStartersHad.indexOf(deckStarter) < 0)
         deckStartersHad.push(deckStarter);
     if (o.tactics && typeof o.tactics === "object")
@@ -15257,6 +15263,10 @@ function deckSaveApply(o) {
                         d.cards[key] = Math.min(DECKS.size - deckCount(d), Math.floor(r.cards[key]));
             decks.push(d);
         }
+    for (const d of decks)
+        for (const id of deckStartersHad)
+            if (d.name === STARTER_OLD_NAME[id] && starterDef(id))
+                d.name = starterDef(id).name;
     deckInUse = Number.isInteger(o.use) ? Math.max(0, Math.min(Math.max(0, decks.length - 1), o.use)) : 0;
     if (typeof cubeLoadoutApply === "function")
         cubeLoadoutApply(o.options);
@@ -25557,6 +25567,10 @@ function _cbReach(u, t, kind, id) {
     const edge = Math.max(1.5, ((t && t.bodyR) || 0) + 0.3);
     if (kind === "smash")
         return edge;
+    if (kind === "_ult") {
+        const d = typeof cardUltDef === "function" ? cardUltDef(u) : null, r = d && d.reach ? (typeof d.reach === "function" ? d.reach(u) : d.reach) : 0;
+        return r > 0 ? r : edge;
+    }
     if (kind === "move" && id && typeof techSecondReach === "function" && techSecondReach(id) !== undefined)
         return techSecondReach(id);
     if (kind === "move" && id && typeof groundMoveReach === "function" && groundMoveReach(id) !== undefined)
@@ -28071,7 +28085,7 @@ function cardBattlePlay(f, kind, id, target, fire) {
         return true;
     }
     const reachT = aimK === "tile" ? aim : target;
-    if (kind !== "ult" && _cb.lay && aimK !== "any" && !_cbCanHit(f, reachT, kind, id) && !(_cb.pass && _cb.pass.by === f && _cb.pass.t === target && kind === "basic")) {
+    if (kind !== "ult" && _cb.lay && aimK !== "any" && !_cbCanHit(f, reachT, kind, id) && !(_cb.pass && _cb.pass.by === f && _cb.pass.t === target && (kind === "basic" || (_cb.pass.cast && _cb.pass.kind === kind)))) {
         const walk = _cbWalkPath(f, reachT, kind, id);
         if (!walk)
             return say("NO WAY THROUGH");
@@ -28286,7 +28300,7 @@ function _cbFoeCast(T, a, prey, w) {
     if (typeof sideAct !== "function" || !a || !_cb.lay)
         return false;
     const kind = w.cast, id = kind === "move" ? w.id : null;
-    let C = null;
+    let C = null, pass = false;
     const ok = sideAct("red", () => {
         const def = typeof cardShapeDef === "function" ? cardShapeDef(a, kind, id) : null, aimK = def ? cardShapeAim(def) : "foe";
         let aim = w.aim || null;
@@ -28298,7 +28312,16 @@ function _cbFoeCast(T, a, prey, w) {
         }
         else
             aim = null;
-        if (kind === "move" && aimK !== "any" && !_cbCanHit(a, aimK === "tile" ? aim : prey, kind, id))
+        pass = aimK === "foe" && !!T.speed && _cbPassAt(a, aim, kind, id);
+        if (pass) {
+            _cb.pass = { by: a, t: aim, now: true, done: true, p: cardBattleIntel(a), kind, cast: true };
+            const m = _cbRolls(a, aim, true, true, true);
+            if (m) {
+                _cb.miss = m;
+                T.miss = true;
+            }
+        }
+        if (kind === "move" && aimK !== "any" && !pass && !_cbCanHit(a, aimK === "tile" ? aim : prey, kind, id))
             return false;
         const S = def && typeof cardShapeFor === "function" ? cardShapeFor(a, kind, id, aim) : null;
         if (!S || !S.ok)
@@ -28348,7 +28371,13 @@ function _cbFoeCast(T, a, prey, w) {
         }
         else {
             a.ultimateCharge = Math.max(100, a.ultimateCharge || 0);
-            C.fired = typeof cardUltFire === "function" ? cardUltFire(a, S, C) : false;
+            if (_cbWhiffs(a)) {
+                C.fired = true;
+                C.whiff = true;
+                a.ultimateCharge = 0;
+            }
+            else
+                C.fired = typeof cardUltFire === "function" ? cardUltFire(a, S, C) : false;
             if (!C.fired) {
                 a.ultimateCharge = 0;
                 T.cast = null;
@@ -28359,6 +28388,17 @@ function _cbFoeCast(T, a, prey, w) {
         }
         return true;
     });
+    if (pass) {
+        const P = _cb.pass;
+        _cb.pass = null;
+        if (!ok) {
+            if (_cb.miss && _cb.miss.by === a)
+                _cb.miss = null;
+            T.miss = false;
+        }
+        else
+            pass = P;
+    }
     if (!ok) {
         if (T.cast === C)
             T.cast = null;
@@ -28366,6 +28406,8 @@ function _cbFoeCast(T, a, prey, w) {
     }
     const card = _cbAllCards(a).find(c => c.kind === kind && (kind !== "move" || c.id === id)), name = card && card.name ? String(card.name).toUpperCase() : kind === "ult" ? "ULTIMATE" : "SECONDARY";
     _cbLogAdd(_cbLogName(a) + " \u00b7 " + name, "foe");
+    if (pass && !_cbWhiffs(a))
+        _cbLogAdd(_cbLogName(a) + " \u2192 " + _cbLogName(pass.t) + " \u00b7 STRIKES AS IT PASSES (" + _cbPct(pass.p) + ")", "foe");
     _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(a) : "IT") + " \u00b7 " + name, until: _cbF() + 120 };
     if (typeof _cbMarketUse === "function" && typeof marketAttackKey === "function") {
         try {
@@ -30053,6 +30095,15 @@ function _cbWhiffs(f) { const M = _cb.miss; return !!M && !!M.whole && M.by === 
 function _cbPct(p) { return Math.round(p * 100) + "%"; }
 function _cbTrailAdd(u, x, y) { const L = _cb.playing && _cb.trail ? _cb.trail.get(u) : null; if (L && L.length < 64)
     L.push([x, y]); }
+function _cbPassAt(u, t, kind, id) {
+    if (!_cb.lay || !u || !t || !cardBattleSingle(u, kind, id))
+        return false;
+    const k = kind === "ult" ? "_ult" : kind;
+    if (kind === "ult" && !(cardUltDef(u) || {}).reach)
+        return false;
+    return !_cbCanHit(u, t, k, id) && _cbPassing(u, t, k, id);
+}
+function cardBattlePassCast(f, t) { const P = _cb.pass; return !!P && !!P.cast && P.by === f && P.t === t && _cb.phase === "on"; }
 function _cbPassing(u, t, kind, id) {
     const L = _cb.trail && u && t ? _cb.trail.get(t) : null;
     if (!L)
@@ -30356,6 +30407,8 @@ function _cbSpeedOrder(o) {
             const inR = o.kind === "ult" || !_cb.lay || _cbCanHit(f, target, rk, rid);
             if (!inR && rk === "basic" && _cbPassing(f, target, "basic", null))
                 pass = target;
+            else if (rk !== "basic" && (!C || !!C.attack) && _cbPassAt(f, target, rk, rid))
+                pass = target;
             if (pass && !(f._cbFocus > 1))
                 pc = cardBattleIntel(f);
             if (inR || pass)
@@ -30365,10 +30418,15 @@ function _cbSpeedOrder(o) {
     _cb.miss = miss || null;
     if (atk && (!C || !!C.attack))
         _cbChainArm(f, rk, rid);
-    _cb.pass = pass ? { by: f, t: pass, now: false, done: false, p: pc } : null;
+    _cb.pass = pass ? { by: f, t: pass, now: rk !== "basic", done: rk !== "basic", p: pc, kind: rk, cast: rk !== "basic" } : null;
     _cb.playPaid = o.paid || [];
     _cb.playFor = f;
     const ok = cardBattlePlay(f, o.kind, o.id, target), why = _cb.say ? String(_cb.say.text || "") : "";
+    if (_cb.pass && _cb.pass.cast) {
+        if (ok && !_cbWhiffs(f))
+            _cbLogAdd(_cbLogName(f) + " \u2192 " + _cbLogName(_cb.pass.t) + " \u00b7 STRIKES AS IT PASSES (" + _cbPct(_cb.pass.p) + ")", "you");
+        _cb.pass = null;
+    }
     _cb.playPaid = null;
     _cb.playFor = null;
     _cb.acted.add(f);
@@ -31035,7 +31093,7 @@ function _cbShuffleCheck() {
     const E = _cb.en, T = _cb.tc;
     if (!E || !T)
         return;
-    const want = !T.hand.some(id => id !== "shuffle") && !(T.dull && T.dull.length) && (E.used.length > 0 || T.used.length > 0), has = T.hand.indexOf("shuffle") >= 0;
+    const want = !E.pool.length && !T.pool.length && (E.used.length > 0 || T.used.length > 0), has = T.hand.indexOf("shuffle") >= 0;
     if (want && !has)
         T.hand.push("shuffle");
     else if (!want && has)
@@ -33813,7 +33871,7 @@ function cardShapeFor(f, kind, id, aim) {
     if (aimK === "tile" && !T)
         return bad("NO HEX");
     const q = E ? _csSq(E) : null;
-    if (def.ult && def.reach && (q || T)) {
+    if (def.ult && def.reach && (q || T) && !(E && typeof cardBattlePassCast === "function" && cardBattlePassCast(f, E))) {
         const P = q || T;
         if (Math.hypot(P[0] - A[0], P[1] - A[1]) > V(def.reach) + 0.05)
             return bad("OUT OF ITS REACH");
@@ -35388,22 +35446,26 @@ function techSecondShape(def, S, c) {
     const P = E ? q : T;
     if (!P)
         return bad(E ? "NO HEX" : "NO TARGET");
-    if (far(P))
+    const pass = !!E && typeof cardBattlePassCast === "function" && cardBattlePassCast(f, E);
+    if (!pass && far(P))
         return bad("OUT OF ITS REACH");
-    if (!_csSees(A[0], A[1], P[0], P[1]))
+    if (!pass && !_csSees(A[0], A[1], P[0], P[1]))
         return bad("IT CANNOT SEE THERE");
     switch (def.kind) {
         case "thread": {
             const ang = Math.atan2(q[1] - A[1], q[0] - A[0]), tiles = _csRay(A[0], A[1], ang, Math.hypot(q[0] - A[0], q[1] - A[1]), (x, y) => _csFloor(x, y) && _csWalks(A[0], A[1], x, y));
             let hit = null, trail = [];
-            for (const t of tiles) {
-                const on = _csOn(foes, [t]);
-                if (on.length) {
-                    hit = on[0];
-                    break;
+            if (!pass)
+                for (const t of tiles) {
+                    const on = _csOn(foes, [t]);
+                    if (on.length) {
+                        hit = on[0];
+                        break;
+                    }
+                    trail.push(t);
                 }
-                trail.push(t);
-            }
+            else
+                trail = tiles.slice(0, R);
             if (!hit) {
                 hit = E;
                 trail = trail.filter(t => _tsKey(t) !== _tsKey(q));
@@ -41601,6 +41663,7 @@ const DIALOGUE = {
     lines: 3, lineH: 20, charW: 9.1, size: 15,
     margin: 12, above: 10,
     choiceH: 40, cursor: 28,
+    choiceH3: 64,
     perRow: 3,
     place: 15,
 };
@@ -41923,7 +41986,8 @@ function dialogueDraw() {
         return;
     const P = dialoguePlace(), f = _dlgFrame(), pad = DIALOGUE.pad, ps = DIALOGUE.port, w = P.w, flow = _dlgFlow(L, _dlgChars(w)), pg = flow.pages[L.page], len = _dlgPageLen(L), typed = L.shown >= len, last = L.page + 1 >= flow.pages.length;
     const per = L.perRow || DIALOGUE.perRow, choices = L.choices && last && typed ? L.choices : null, rows = choices ? Math.ceil(choices.length / per) : 0;
-    const h = DIALOGUE.h + (choices ? rows * (DIALOGUE.choiceH + 10) : 0), x = P.x, y = P.top !== null && P.top !== undefined ? P.top : P.bottom - h;
+    const CH = choices && choices.some(c => c && c.sub2) ? DIALOGUE.choiceH3 : DIALOGUE.choiceH;
+    const h = DIALOGUE.h + (choices ? rows * (CH + 10) : 0), x = P.x, y = P.top !== null && P.top !== undefined ? P.top : P.bottom - h;
     _dlgBox.x = x;
     _dlgBox.y = y;
     _dlgBox.w = w;
@@ -42007,11 +42071,16 @@ function dialogueDraw() {
         ctx.fill();
     }
     if (choices && typeof uiButton === "function") {
-        const k = Math.min(choices.length, per), bw = Math.floor((tw - 10 * (k - 1)) / k), by0 = y + h - pad - rows * DIALOGUE.choiceH - (rows - 1) * 10;
+        const k = Math.min(choices.length, per), bw = Math.floor((tw - 10 * (k - 1)) / k), by0 = y + h - pad - rows * CH - (rows - 1) * 10;
         choices.forEach((c, i) => {
             const row = Math.floor(i / per), col = i % per;
-            const r = { x: tx + col * (bw + 10), y: by0 + row * (DIALOGUE.choiceH + 10), w: bw, h: DIALOGUE.choiceH, label: c.label, fn: c.fn, yes: c.yes, sub: c.sub || null, card: c.card || null };
-            if (c.sub && typeof uiCaptionFit === "function") {
+            const r = { x: tx + col * (bw + 10), y: by0 + row * (CH + 10), w: bw, h: CH, label: c.label, fn: c.fn, yes: c.yes, sub: c.sub || null, sub2: c.sub2 || null, card: c.card || null };
+            if (c.sub2 && typeof uiCaptionFit === "function") {
+                uiButton(r, c.label, c.col || L.col, false, 15, " ");
+                uiCaptionFit(c.sub, r.x + r.w / 2, r.y + r.h * 0.6, "#dfe8ff", "center", 12, r.w - 14);
+                uiCaptionFit(c.sub2, r.x + r.w / 2, r.y + r.h * 0.84, "#8aa0c8", "center", 11, r.w - 14);
+            }
+            else if (c.sub && typeof uiCaptionFit === "function") {
                 uiButton(r, c.label, c.col || L.col, false, 15, " ");
                 uiCaptionFit(c.sub, r.x + r.w / 2, r.y + r.h * 0.76, "#8aa0c8", "center", 12, r.w - 14);
             }
@@ -52278,32 +52347,47 @@ function circuitView() { return circuitOn() ? _ci.robots : null; }
 ;
 /* js/circuitcards.js */
 const CIRCUIT_DECKS = {
-    carrier_fire: { energy: { fire: 10 }, tactics: { heavy_blow: 2, guard_break: 1, charge: 2, inferno_lash: 2, breakthrough: 1, raw_power: 1, on_a_roll: 1 }, more: [{ charge: 1, flashpoint: 1 }, { inferno_lash: 1, heavy_blow: 1 }, { flashpoint: 1, breakthrough: 1 }] },
-    carrier_ice: { energy: { ice: 10 }, tactics: { mark: 2, pierce: 2, finish: 2, shatter_tc: 1, backlash: 1, elem_surge: 1, hold_the_line: 1 }, more: [{ pierce: 1, backlash: 1 }, { shatter_tc: 1, finish: 1 }, { mark: 1, hold_the_line: 1 }] },
-    brak: { energy: { ground: 10 }, tactics: { pierce: 3, heavy_blow: 1, guard_break: 1, backlash: 1, finish: 1, elem_surge: 1, hold_the_line: 1 }, more: [{ heavy_blow: 1, backlash: 1 }, { finish: 1, guard_break: 1 }, { elem_surge: 1, hold_the_line: 1 }] },
+    carrier_fire: { stages: [
+            { energy: { fire: 8, none: 2 }, tactics: { heavy_blow: 2, guard_break: 1, charge: 2, inferno_lash: 2, breakthrough: 1, raw_power: 1, on_a_roll: 1 } },
+            { energy: { fire: 8, none: 2 }, tactics: { heavy_blow: 2, guard_break: 1, charge: 2, inferno_lash: 2, breakthrough: 1, raw_power: 1, on_a_roll: 1, flashpoint: 1 } },
+            { energy: { fire: 8, none: 3 }, tactics: { heavy_blow: 2, guard_break: 1, charge: 2, inferno_lash: 3, breakthrough: 1, raw_power: 1, on_a_roll: 1, flashpoint: 1 } },
+            { energy: { fire: 9, none: 3 }, tactics: { heavy_blow: 3, guard_break: 1, charge: 2, inferno_lash: 3, breakthrough: 1, raw_power: 1, on_a_roll: 1, flashpoint: 1 } }
+        ] },
+    carrier_ice: { stages: [
+            { energy: { ice: 8, none: 2 }, tactics: { mark: 2, pierce: 2, finish: 2, shatter_tc: 1, backlash: 1, elem_surge: 1, hold_the_line: 1 } },
+            { energy: { ice: 8, none: 2 }, tactics: { mark: 2, pierce: 3, finish: 2, shatter_tc: 1, backlash: 1, elem_surge: 1, hold_the_line: 1 } },
+            { energy: { ice: 8, none: 3 }, tactics: { mark: 2, pierce: 3, finish: 2, shatter_tc: 2, backlash: 1, elem_surge: 1, hold_the_line: 1 } },
+            { energy: { ice: 9, none: 3 }, tactics: { mark: 2, pierce: 3, finish: 3, shatter_tc: 2, backlash: 1, elem_surge: 1, hold_the_line: 1 } }
+        ] },
+    brak: { stages: [
+            { energy: { ground: 10 }, tactics: { pierce: 3, heavy_blow: 2, guard_break: 1, backlash: 1, finish: 1, elem_surge: 1, hold_the_line: 1 } },
+            { energy: { ground: 10 }, tactics: { pierce: 3, heavy_blow: 2, guard_break: 1, backlash: 2, finish: 1, elem_surge: 1, hold_the_line: 1 } },
+            { energy: { ground: 11 }, tactics: { pierce: 3, heavy_blow: 2, guard_break: 1, backlash: 2, finish: 2, elem_surge: 1, hold_the_line: 1 } },
+            { energy: { ground: 12 }, tactics: { pierce: 3, heavy_blow: 2, guard_break: 2, backlash: 2, finish: 2, elem_surge: 1, hold_the_line: 1 } }
+        ] },
     carrier_core: { stages: [
-            { energy: { core: 10 }, tactics: { heavy_blow: 2, backlash: 2 } },
-            { energy: { core: 10 }, tactics: { heavy_blow: 2, backlash: 2, guard_break: 1, elem_surge: 1 } },
-            { energy: { core: 10 }, tactics: { heavy_blow: 2, backlash: 3, guard_break: 1, elem_surge: 1, hold_the_line: 1 } },
-            { energy: { core: 10 }, tactics: { heavy_blow: 2, backlash: 3, guard_break: 2, elem_surge: 1, hold_the_line: 2 } }
+            { energy: { core: 8, none: 2 }, tactics: { heavy_blow: 3, backlash: 3, guard_break: 2, elem_surge: 2 } },
+            { energy: { core: 8, none: 2 }, tactics: { heavy_blow: 3, backlash: 3, guard_break: 2, elem_surge: 2, hold_the_line: 1 } },
+            { energy: { core: 8, none: 3 }, tactics: { heavy_blow: 3, backlash: 3, guard_break: 3, elem_surge: 2, hold_the_line: 1 } },
+            { energy: { core: 9, none: 3 }, tactics: { heavy_blow: 3, backlash: 3, guard_break: 3, elem_surge: 2, hold_the_line: 2 } }
         ] },
     carrier_toxic: { stages: [
-            { energy: { toxic: 10 }, tactics: { seep: 2, fester: 2 } },
-            { energy: { toxic: 10 }, tactics: { seep: 3, fester: 2, corrode: 1 } },
-            { energy: { toxic: 10 }, tactics: { seep: 3, fester: 3, corrode: 1, contagion: 1 } },
-            { energy: { toxic: 10 }, tactics: { seep: 3, fester: 3, corrode: 2, contagion: 1, noxious_cloud: 1 } }
+            { energy: { toxic: 8, none: 2 }, tactics: { seep: 3, fester: 3, corrode: 3, contagion: 1 } },
+            { energy: { toxic: 8, none: 2 }, tactics: { seep: 3, fester: 3, corrode: 3, contagion: 2 } },
+            { energy: { toxic: 8, none: 3 }, tactics: { seep: 3, fester: 3, corrode: 3, contagion: 2, noxious_cloud: 1 } },
+            { energy: { toxic: 9, none: 3 }, tactics: { seep: 3, fester: 3, corrode: 3, contagion: 2, noxious_cloud: 2 } }
         ] },
     carrier_electric: { stages: [
-            { energy: { electric: 10 }, tactics: { amped: 2, attune: 2 } },
-            { energy: { electric: 10 }, tactics: { amped: 2, attune: 2, elem_surge: 2 } },
-            { energy: { electric: 10 }, tactics: { amped: 2, attune: 2, elem_surge: 2, overcharge: 2 } },
-            { energy: { electric: 10 }, tactics: { amped: 3, attune: 2, elem_surge: 2, overcharge: 2, heavy_blow: 1 } }
+            { energy: { electric: 10 }, tactics: { amped: 3, attune: 3, elem_surge: 3, heavy_blow: 1 } },
+            { energy: { electric: 10 }, tactics: { amped: 3, attune: 3, elem_surge: 3, overcharge: 1, heavy_blow: 1 } },
+            { energy: { electric: 11 }, tactics: { amped: 3, attune: 3, elem_surge: 3, overcharge: 2, heavy_blow: 1 } },
+            { energy: { electric: 12 }, tactics: { amped: 3, attune: 3, elem_surge: 3, overcharge: 2, heavy_blow: 2 } }
         ] },
     carrier_flux: { stages: [
-            { energy: { flux: 10 }, tactics: { heavy_blow: 2, charge: 2 } },
-            { energy: { flux: 10 }, tactics: { heavy_blow: 2, charge: 2, void_pull: 1, elem_surge: 1 } },
-            { energy: { flux: 10 }, tactics: { heavy_blow: 2, charge: 2, void_pull: 2, elem_surge: 1, breakthrough: 1 } },
-            { energy: { flux: 10 }, tactics: { heavy_blow: 2, charge: 3, void_pull: 3, elem_surge: 1, breakthrough: 1 } }
+            { energy: { flux: 8, none: 2 }, tactics: { heavy_blow: 3, charge: 3, void_pull: 2, elem_surge: 2 } },
+            { energy: { flux: 8, none: 2 }, tactics: { heavy_blow: 3, charge: 3, void_pull: 2, elem_surge: 2, breakthrough: 1 } },
+            { energy: { flux: 8, none: 3 }, tactics: { heavy_blow: 3, charge: 3, void_pull: 3, elem_surge: 2, breakthrough: 1 } },
+            { energy: { flux: 9, none: 3 }, tactics: { heavy_blow: 3, charge: 3, void_pull: 3, elem_surge: 2, breakthrough: 2 } }
         ] },
 };
 const CIRCUIT_PLAY = {
@@ -52632,7 +52716,7 @@ function _ccDraw() {
         if (n)
             _cbLogAdd(R.name + " · " + n + (n === 1 ? " CARD" : " CARDS") + " DISCARDED AND REPLACED", "foe");
     }
-    if (!R.tc.pool.length && !R.tc.hand.length && (R.tc.used.length || R.en.used.length)) {
+    if (!R.tc.pool.length && !R.en.pool.length && (R.tc.used.length || R.en.used.length)) {
         _cbPileShuffle(R, R.en.pool.concat(R.en.used), R.tc.pool.concat(R.tc.used));
         R.en.used = [];
         R.tc.used = [];
@@ -53282,7 +53366,7 @@ function _ctDeckLine() {
     if (typeof dialogueSay !== "function" || typeof starterIds !== "function")
         return;
     dialogueSay("crystal", CIRCUIT_TUTORIAL.deck.ask, { key: "ctut:deck", group: "ctut:deck", hold: true, perRow: 1,
-        choices: starterIds().map(id => { const S = starterDef(id); return { label: S.name + " \u00b7 " + S.line.toUpperCase().replace(/\.$/, ""), sub: "\u25c6 " + starterCardNames(id).join(" \u00b7 "), col: S.col, fn: () => circuitTutorialDeck(id) }; }) });
+        choices: starterIds().map(id => { const S = starterDef(id); return { label: starterHead(id), sub: S.line, sub2: "\u25c6 " + starterCardNames(id).join(" \u00b7 "), col: S.col, fn: () => circuitTutorialDeck(id) }; }) });
 }
 function circuitTutorialDeck(id) {
     if (_ct.beat !== "deck" || typeof starterGive !== "function" || !starterDef(id))
@@ -53685,7 +53769,7 @@ function circuitTutorialObjective() {
     if (b === "choose" && _ct.away)
         return { key: "ct:choose:talk", title: T + "EVOLVE IT", body: "GO TALK TO THE CRYSTAL: IT HAS A CARD FOR YOUR FOLLOWER.", hint: "OR EVOLVE IT WITH A CARD OF YOUR OWN, ON ITS ROSTER CARD.", col };
     if (b === "deck")
-        return { key: "ct:deck", title: T + "YOUR DECK", body: "PICK YOUR STARTER DECK: RUSH, GUARD OR CONTROL.", hint: "TAP ONE: IT IS YOUR DECK.", col };
+        return { key: "ct:deck", title: T + "YOUR DECK", body: "PICK YOUR STARTER DECK: SPARK, SHELL OR SHIFT.", hint: "TAP ONE: IT IS YOUR DECK.", col };
     if (b === "choose")
         return { key: "ct:choose", title: T + "EVOLVE IT", body: "CHOOSE YOUR FIRST FOLLOWER'S EVOLUTION.", hint: "TAP CHOOSE ITS EVOLUTION, THEN A FORM.", col };
     return null;
