@@ -176,7 +176,7 @@ function _cfRobPlate() {
     const I = _cfRobInfo(); if (!I) return null;
     const d = document.createElement("div"); d.className = "cf-rob"; d.style.setProperty("--k", I.col);
     let h = '<i class="cf-pl"></i><i class="cf-hex"><i class="cf-pic"></i></i><span class="cf-w"><b class="cf-nm">' + _cfEsc(I.name) + '</b><i class="cf-rs">' + _cfEsc((I.style ? I.style.toUpperCase() + " \u00b7 " : "") + "CHALLENGER") + '</i>'
-        + '<i class="cf-rh">' + I.hand + " IN HAND \u00b7 " + I.deck + " IN DECK \u00b7 DRAWS " + I.draw + '</i></span>';
+        + '<i class="cf-rh">HAND ' + I.hand + " \u00b7 DECK " + I.deck + " \u00b7 DRAWS " + I.draw + '</i></span>';   /* (DRAWS n, its round's draw, 2026-12-20; it read: n IN HAND, n IN DECK) */
     if (I.dull) h += '<i class="cf-rdull">\u2715 DISCARDS ' + _cfEsc(I.dull) + '</i>';
     if (I.on.length) { h += '<i class="cf-ren">'; for (const el of I.on.slice(0, 8)) h += '<b style="--e:' + (typeof energyColor === "function" ? energyColor(el) : "#cfd8e3") + '"></b>'; h += '</i>'; }
     d.innerHTML = h; d.setAttribute("aria-label", I.name + ", " + I.hand + " cards in hand, " + I.deck + " in deck, draws " + I.draw + " a round, " + I.on.length + " energy on its forms" + (I.dull ? ", discards " + I.dull : ""));

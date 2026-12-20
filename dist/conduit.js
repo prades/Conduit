@@ -26360,6 +26360,9 @@ function cardBattleStateMarks() {
         if (_cbFoeOk(a) && a._cbBlock)
             out.push({ u: a, kind: "shield", col: CARD_STATE_MARKS.foe, perfect: false, mine: false });
     for (const a of _cb.foes)
+        if (_cbFoeOk(a) && !a._cbBlock && a._cbTeamShield)
+            out.push({ u: a, kind: "shield", col: CARD_STATE_MARKS.team, perfect: true, mine: false, team: true });
+    for (const a of _cb.foes)
         if (_cbFoeOk(a) && cardBattleTagged(a))
             out.push({ u: a, kind: "aura", col: CARD_TAG.col, left: 0, mine: false, tag: true });
     for (const f of _cbSquad())
@@ -26367,6 +26370,9 @@ function cardBattleStateMarks() {
             out.push({ u: f, kind: "aura", col: CARD_TAG.col, left: 0, mine: true, tag: true });
     for (const L of cardBattleCoverLinks())
         out.push({ u: L.from, to: L.to, kind: "link", col: CARD_STATE_MARKS.shield, hit: !!L.hit, mine: true });
+    if (typeof circuitCardsLinks === "function")
+        for (const L of circuitCardsLinks())
+            out.push({ u: L.from, to: L.to, kind: "link", col: CARD_STATE_MARKS.foe, hit: false, mine: false, setup: true });
     for (const m of out) {
         if (m.kind !== "shield")
             continue;
@@ -27133,6 +27139,7 @@ function _cbPinIcon(id) {
     catch (e) { }
     return null;
 }
+function cardBattlePinEnergy(a) { return a && a.isRival && typeof circuitEnergyOf === "function" ? circuitEnergyOf(a) : []; }
 function _cbHexPath(cx, cy, r) { ctx.beginPath(); ctx.moveTo(cx - r, cy); ctx.lineTo(cx - r * 0.5, cy - r * 0.9); ctx.lineTo(cx + r * 0.5, cy - r * 0.9); ctx.lineTo(cx + r, cy); ctx.lineTo(cx + r * 0.5, cy + r * 0.9); ctx.lineTo(cx - r * 0.5, cy + r * 0.9); ctx.closePath(); }
 function _cbPinLabel(V, a) {
     const S = _cbPin.get(a);
@@ -27190,12 +27197,41 @@ function _cbPinLabel(V, a) {
     ctx.strokeText(name, tx, ty);
     ctx.fillStyle = "#ffffff";
     ctx.fillText(name, tx, ty);
+    let enRow = 0;
+    {
+        const E = cardBattlePinEnergy(a);
+        if (E.length) {
+            const r = Math.max(2.5 * k, px * 0.22), n = Math.min(E.length, 8), cy = y + bar / 2 + 3 * k + r + k;
+            enRow = r * 2 + 4 * k;
+            for (let i = 0; i < n; i++) {
+                const cx = b0 + side * (2 * k + r + i * r * 2.6);
+                ctx.beginPath();
+                ctx.arc(cx, cy, r + k, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(5,8,18,0.9)";
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fillStyle = typeof energyColor === "function" ? energyColor(E[i]) : "#cfd8e3";
+                ctx.fill();
+            }
+            if (E.length > n) {
+                font(px * 0.7);
+                ctx.textBaseline = "middle";
+                ctx.textAlign = side > 0 ? "left" : "right";
+                const w = "+" + (E.length - n), wx = b0 + side * (2 * k + n * r * 2.6 + r);
+                ctx.strokeText(w, wx, cy);
+                ctx.fillStyle = "#ffffff";
+                ctx.fillText(w, wx, cy);
+                ctx.textBaseline = "bottom";
+            }
+        }
+    }
     {
         const tg = cardBattleTagged(a);
         if (tg) {
             font(px * 0.82);
             ctx.textBaseline = "top";
-            const w = CARD_TAG.word + " \u00d7" + tg.mult, wy = y + bar / 2 + 3 * k;
+            const w = CARD_TAG.word + " \u00d7" + tg.mult, wy = y + bar / 2 + 3 * k + enRow;
             ctx.strokeText(w, tx, wy);
             ctx.fillStyle = CARD_TAG.col;
             ctx.fillText(w, tx, wy);
@@ -28323,6 +28359,15 @@ function _cbFoeCast(T, a, prey, w) {
         }
         if (kind === "move" && aimK !== "any" && !pass && !_cbCanHit(a, aimK === "tile" ? aim : prey, kind, id))
             return false;
+        if (!pass && T.speed && aimK === "foe" && aim && !(kind === "move" && cardBattleSpreadOn(a, id))) {
+            const m = _cbRolls(a, aim, cardBattleSingle(a, kind, id), _cbMovedSince(aim), false);
+            if (m) {
+                _cb.miss = m;
+                T.miss = true;
+            }
+        }
+        if (T.speed)
+            _cbChainArm(a, kind, id);
         const S = def && typeof cardShapeFor === "function" ? cardShapeFor(a, kind, id, aim) : null;
         if (!S || !S.ok)
             return false;
@@ -28399,6 +28444,13 @@ function _cbFoeCast(T, a, prey, w) {
         else
             pass = P;
     }
+    else if (!ok) {
+        if (_cb.miss && _cb.miss.by === a)
+            _cb.miss = null;
+        if (_cb.chain && _cb.chain.by === a)
+            _cb.chain = null;
+        T.miss = false;
+    }
     if (!ok) {
         if (T.cast === C)
             T.cast = null;
@@ -28462,12 +28514,12 @@ function _cbFoeSay(T, nm) {
     const D = a.circuitRobot && typeof CIRCUIT !== "undefined" && CIRCUIT.robots ? CIRCUIT.robots.find(d => d.id === a.circuitRobot) : null, who = (D && D.name ? D.name : "ENEMY") + " \u00b7 " + nm(a);
     if (T.lost)
         return who + " \u00b7 " + T.lostWord;
-    const prey = a._prey || a.currentTarget, at = prey && prey !== a && !prey.dead ? " \u2192 " + nm(prey) : "";
+    const prey = a._prey || a.currentTarget, at = prey && prey !== a && !prey.dead ? " \u2192 " + nm(prey) : "", why = a._ccWhy ? " \u00b7 " + a._ccWhy : "";
     if (T.walk)
-        return who + ": MOVES " + T.walk.length + (T.walk.length === 1 ? " TILE" : " TILES") + at;
+        return who + ": MOVES " + T.walk.length + (T.walk.length === 1 ? " TILE" : " TILES") + (a._ccWhy === "HURT \u00b7 SLIPS AWAY" ? "" : at) + why;
     const C = T.said, d = typeof evolvedDef === "function" ? evolvedDef(a) : null, u = C && C.kind === "ult" && typeof followerUltimate === "function" ? followerUltimate(a) : null, m = C && C.kind === "move" ? _cbMv(C.id) : null;
     const what = u && u.name ? String(u.name).toUpperCase() : C && C.kind === "ult" ? "ULTIMATE" : m && m.name ? String(m.name).toUpperCase() : d && (d.shot || d.hit) ? String(d.shot || d.hit).toUpperCase() : "BASIC ATTACK";
-    return who + ": " + what + (C && C.kind === "ult" ? " (ULTIMATE)" : "") + at;
+    return who + ": " + what + (C && C.kind === "ult" ? " (ULTIMATE)" : "") + at + why;
 }
 function _cbFoesTurn(run) {
     if (!run && _cbSpeedOn() && !_cb.playing) {
@@ -28476,10 +28528,14 @@ function _cbFoesTurn(run) {
         return;
     }
     const queue = _cb.foes.filter(_cbFoeOk).sort((p, q) => (q.baseMoveSpeed || q.moveSpeed || 0) - (p.baseMoveSpeed || p.moveSpeed || 0));
-    if (!run && !CARD_BATTLE.noPoints)
+    if (!run && !CARD_BATTLE.noPoints && !_cb.rob)
         for (let i = queue.length - 1; i >= 0; i--)
             if (cardBattleFast(queue[i], true))
                 queue.splice(i + 1, 0, queue[i]);
+    if (!run && _cb.rob && !_cbSpeedOn() && typeof circuitCardsPlan === "function") {
+        _cbFoeBlockClear();
+        _cbFoePlan();
+    }
     _cb.turn = { who: "foe", a: null, t0: _cbF(), hit: 0, queue, run: !!run };
     if (!run)
         _cbStatusTurn("you");
@@ -28524,7 +28580,7 @@ function _cbNextFoe() {
             continue;
         if (!second && !T.speed)
             a._cbBlock = false;
-        const P = T.speed && _cb.foePlan ? _cb.foePlan.get(a) : null;
+        const robP = !T.speed && !T.run && _cb.rob && _cb.foePlan ? _cb.foePlan.get(a) : null, P = T.speed && _cb.foePlan ? _cb.foePlan.get(a) : robP;
         T.a = a;
         const live = ours.filter(ok), lure = !T.run ? _cbLure(a, live) : null, planned = !lure && P && P.prey && live.indexOf(P.prey) >= 0 ? P.prey : null, gr = !T.run && !lure && !planned ? _cbGrudge(a, live) : null;
         const prey = lure || planned || gr || (!T.run && _cb.lay ? _cbFront(a, live) : ok(a.currentTarget) && ours.indexOf(a.currentTarget) >= 0 ? a.currentTarget : _cbNearest(a, live));
@@ -28550,9 +28606,12 @@ function _cbNextFoe() {
             _cbLose(T, held);
             return;
         }
+        let away = null;
         if (!T.run && !second && typeof circuitCardsSlot === "function") {
             const w = circuitCardsSlot(a, prey, glitch);
-            if (w && w.cast) {
+            if (w && w.walk)
+                away = w;
+            else if (w && w.cast) {
                 if (_cbFoeCast(T, a, prey, w)) {
                     if (typeof circuitCastOn === "function")
                         circuitCastOn(a, w);
@@ -28569,19 +28628,19 @@ function _cbNextFoe() {
                 return;
             }
         }
-        const off = !T.run && _cb.lay && typeof groundShadowStep === "function" ? groundShadowStep(a, prey) : null;
-        if (!off && !T.run && !T.speed && !second && !glitch && _cbFoeBlocks(a)) {
+        const off = away ? away.walk : !T.run && _cb.lay && typeof groundShadowStep === "function" ? groundShadowStep(a, prey) : null;
+        if (!off && !T.run && !T.speed && !second && !glitch && (robP ? robP.u < 0 && _cbFoeBlockP(a) > 0 : _cbFoeBlocks(a))) {
             a._cbBlock = true;
             if (typeof elementEffects !== "undefined")
                 elementEffects.push({ type: "ring", x: a.x, y: a.y, radius: 0.8, color: CARD_BATTLE_BLOCK.col, life: 30 });
-            _cbLose(T, "BLOCKS");
+            _cbLose(T, robP && robP.why ? robP.why : "BLOCKS");
             return;
         }
         const passes = !off && !T.run && T.speed && !second && !glitch && _cb.lay && a.isFollower === true && !_cbCanHit(a, prey, "basic") && _cbPassing(a, prey, "basic", null);
         if (off) {
             T.walk = off;
             instinctWalkStart(T, a);
-            _cbLogAdd(_cbLogName(a) + " \u00b7 STEPS OFF THE SHADOW", "foe");
+            _cbLogAdd(_cbLogName(a) + " \u00b7 " + (away ? away.word : "STEPS OFF THE SHADOW"), "foe");
         }
         else if (passes) {
             _cb.pass = { by: a, t: prey, now: false, done: false, p: cardBattleIntel(a) };
@@ -28589,7 +28648,15 @@ function _cbNextFoe() {
         }
         else if (!T.run && _cb.lay && !_cbCanHit(a, prey, "basic")) {
             {
-                const walk = typeof groundShadowTrim === "function" ? groundShadowTrim(_cbWalkPath(a, prey, "basic")) : _cbWalkPath(a, prey, "basic");
+                let walk = typeof groundShadowTrim === "function" ? groundShadowTrim(_cbWalkPath(a, prey, "basic")) : _cbWalkPath(a, prey, "basic");
+                if (walk && typeof circuitWalkTrim === "function") {
+                    const w2 = circuitWalkTrim(a, walk);
+                    if (!w2) {
+                        _cbLose(T, "HOLDS THE LINE");
+                        return;
+                    }
+                    walk = w2;
+                }
                 if (!walk) {
                     if (glitch) {
                         _cbLose(T, "GLITCHED");
@@ -30233,6 +30300,8 @@ function _cbSpeedStart() {
         _cb.acted.add(f);
         if (!ok)
             _cbEnRefundOnce(f, o.paid);
+        else if (f._cbBlock)
+            f._cbBlockRound = _cb.round;
         if (!_cb.playing) {
             _cb.playLoop = false;
             return true;
@@ -30246,7 +30315,7 @@ function _cbSpeedStart() {
             continue;
         P.block = true;
         a._cbBlock = true;
-        _cbLogAdd(_cbLogName(a) + " · BLOCKS", "foe");
+        _cbLogAdd(_cbLogName(a) + " · " + (P.why || "BLOCKS"), "foe");
         if (typeof elementEffects !== "undefined")
             elementEffects.push({ type: "ring", x: a.x, y: a.y, radius: 0.8, color: CARD_BATTLE_BLOCK.col, life: 30 });
     }
@@ -30359,8 +30428,13 @@ function _cbSpeedNext() {
             if (!_cbFoeOk(a) || a.showcaseDummy)
                 continue;
             const P = _cb.foePlan.get(a);
-            if (P && P.block)
+            if (P && P.block && !P.why)
                 continue;
+            if (P && P.block) {
+                _cb.turn = { who: "foe", a, t0: _cbF(), hit: 0, queue: [], run: false, speed: true, lost: _cbF(), lostWord: P.why };
+                _cbRefresh();
+                return;
+            }
             _cb.turn = { who: "foe", a: null, t0: _cbF(), hit: 0, queue: [a], run: false, speed: true };
             _cbNextFoe();
             if (_cb.turn && _cb.turn.who === "foe" && _cb.turn.a)
@@ -38054,6 +38128,7 @@ const CARD_FAN = {
     tilt: 5,
     drop: 6,
     sink: 2,
+    robDull: 150,
     pop: 70,
     flipOff: [34, 14],
     left: 300, right: 226,
@@ -38308,9 +38383,10 @@ function _cfRobInfo() {
             for (const el of L)
                 on.push(el);
     const forms = typeof _cbFoeOk === "function" ? (_cb.foes || []).filter(a => _cbFoeOk(a) && !a.showcaseDummy).length : 0;
-    return { name: String(R.name || (r && r.def && r.def.name) || "ROBOT"), style: String(R.style || ""), col: (r && r.col) || "#ff7a3a", hand: R.en.hand.length + R.tc.hand.length, deck: R.en.pool.length + R.tc.pool.length, on, forms };
+    const D = R.dullAt, dull = D && typeof _cbF === "function" && _cbF() - D.at >= 0 && _cbF() - D.at < CARD_FAN.robDull ? D.name : null;
+    return { name: String(R.name || (r && r.def && r.def.name) || "ROBOT"), style: String(R.style || ""), col: (r && r.col) || "#ff7a3a", hand: R.en.hand.length + R.tc.hand.length, deck: R.en.pool.length + R.tc.pool.length, on, forms, draw: Math.max(1, (R.inst && R.inst.level) || 1), dull };
 }
-function _cfRobKey() { const I = _cfRobInfo(); return I ? [I.name, I.hand, I.deck, I.on.join(""), I.forms, typeof _dlgRobotPic === "function" && _dlgRobotPic(I.col) ? "pic" : ""].join(":") : ""; }
+function _cfRobKey() { const I = _cfRobInfo(); return I ? [I.name, I.hand, I.deck, I.on.join(""), I.forms, I.draw, I.dull || "", typeof _dlgRobotPic === "function" && _dlgRobotPic(I.col) ? "pic" : ""].join(":") : ""; }
 function cardFanRobot() { return _cfRobInfo(); }
 function _cfRobPlate() {
     const I = _cfRobInfo();
@@ -38320,7 +38396,9 @@ function _cfRobPlate() {
     d.className = "cf-rob";
     d.style.setProperty("--k", I.col);
     let h = '<i class="cf-pl"></i><i class="cf-hex"><i class="cf-pic"></i></i><span class="cf-w"><b class="cf-nm">' + _cfEsc(I.name) + '</b><i class="cf-rs">' + _cfEsc((I.style ? I.style.toUpperCase() + " \u00b7 " : "") + "CHALLENGER") + '</i>'
-        + '<i class="cf-rh">' + I.hand + " IN HAND \u00b7 " + I.deck + " IN DECK" + '</i></span>';
+        + '<i class="cf-rh">HAND ' + I.hand + " \u00b7 DECK " + I.deck + " \u00b7 DRAWS " + I.draw + '</i></span>';
+    if (I.dull)
+        h += '<i class="cf-rdull">\u2715 DISCARDS ' + _cfEsc(I.dull) + '</i>';
     if (I.on.length) {
         h += '<i class="cf-ren">';
         for (const el of I.on.slice(0, 8))
@@ -38328,7 +38406,7 @@ function _cfRobPlate() {
         h += '</i>';
     }
     d.innerHTML = h;
-    d.setAttribute("aria-label", I.name + ", " + I.hand + " cards in hand, " + I.deck + " in deck, " + I.on.length + " energy on its forms");
+    d.setAttribute("aria-label", I.name + ", " + I.hand + " cards in hand, " + I.deck + " in deck, draws " + I.draw + " a round, " + I.on.length + " energy on its forms" + (I.dull ? ", discards " + I.dull : ""));
     const pic = d.querySelector(".cf-pic"), src = typeof _dlgRobotPic === "function" ? _dlgRobotPic(I.col) : null;
     if (pic && src) {
         const cv = document.createElement("canvas");
@@ -52405,27 +52483,26 @@ const CIRCUIT_DECKS = {
             { energy: { electric: 12 }, tactics: { amped: 3, attune: 3, elem_surge: 3, overcharge: 2, heavy_blow: 2 } }
         ] },
     carrier_flux: { stages: [
-            { energy: { flux: 8, none: 2 }, tactics: { heavy_blow: 3, charge: 3, void_pull: 2, elem_surge: 2 } },
-            { energy: { flux: 8, none: 2 }, tactics: { heavy_blow: 3, charge: 3, void_pull: 2, elem_surge: 2, breakthrough: 1 } },
-            { energy: { flux: 8, none: 3 }, tactics: { heavy_blow: 3, charge: 3, void_pull: 3, elem_surge: 2, breakthrough: 1 } },
-            { energy: { flux: 9, none: 3 }, tactics: { heavy_blow: 3, charge: 3, void_pull: 3, elem_surge: 2, breakthrough: 2 } }
+            { energy: { flux: 8, none: 2 }, tactics: { void_pull: 3, charge: 3, elem_surge: 2, tag_team: 2 } },
+            { energy: { flux: 8, none: 2 }, tactics: { void_pull: 3, charge: 3, elem_surge: 3, tag_team: 2 } },
+            { energy: { flux: 8, none: 3 }, tactics: { void_pull: 3, charge: 3, elem_surge: 3, tag_team: 3 } },
+            { energy: { flux: 9, none: 3 }, tactics: { void_pull: 3, charge: 3, elem_surge: 3, tag_team: 3, raw_power: 1 } }
         ] },
 };
 const CIRCUIT_PLAY = {
-    fire: { blocks: false, prey: "front", pick: ["tactic", "energy"], roll: true },
-    ice: { blocks: true, prey: "hunt", pick: ["energy", "tactic"], mark: true },
-    ground: { blocks: true, prey: "quake", pick: ["energy", "tactic"], sink: true, slowFirst: true },
-    core: { blocks: true, prey: "avenge", pick: ["tactic", "energy"], hurtBlocks: 0.5 },
-    toxic: { blocks: true, prey: "spread", pick: ["tactic", "energy"], fresh: true, area: true },
-    electric: { blocks: true, prey: "strong", pick: ["energy", "tactic"], surge: 3 },
-    flux: { blocks: true, prey: "stray", pick: ["tactic", "energy"], pull: true },
-    other: { blocks: true, prey: "front", pick: ["energy", "tactic"] },
+    fire: { blocks: false, prey: "nearest", roll: true },
+    ice: { blocks: true, prey: "hunt", mark: true, setSlow: true },
+    ground: { blocks: true, prey: "quake", sink: true, slowFirst: true, herd: true },
+    core: { blocks: true, prey: "avenge", hurtBlocks: 0.5, line: 1 },
+    toxic: { blocks: true, prey: "spread", fresh: true, area: true },
+    electric: { blocks: true, prey: "strong", surge: true },
+    flux: { blocks: true, prey: "stray", pull: true, retreat: 0.5 },
+    other: { blocks: true, prey: "front" },
 };
-const CIRCUIT_CARDS = { teamHurt: 1 };
 function _ccRob() { return typeof _cb !== "undefined" && _cb && _cb.rob ? _cb.rob : null; }
 function circuitCardsOn() { return !!_ccRob() && typeof cardBattleDeckOn === "function" && cardBattleDeckOn(); }
 function circuitCardsState() { const R = _ccRob(); if (!R)
-    return null; return { id: R.id, style: R.style, energy: { pool: R.en.pool.length, hand: R.en.hand.slice(), used: R.en.used.length, on: [...R.en.on].map(([a, L]) => [a, L.slice()]) }, tactic: { pool: R.tc.pool.length, hand: R.tc.hand.slice(), dull: R.tc.dull.slice(), used: R.tc.used.length }, inst: { ticks: R.inst.ticks, level: R.inst.level, picks: R.inst.picks.slice() }, played: R.played.slice() }; }
+    return null; return { id: R.id, style: R.style, energy: { pool: R.en.pool.length, hand: R.en.hand.slice(), used: R.en.used.length, on: [...R.en.on].map(([a, L]) => [a, L.slice()]) }, tactic: { pool: R.tc.pool.length, hand: R.tc.hand.slice(), dull: R.tc.dull.slice(), used: R.tc.used.length }, inst: { ticks: R.inst.ticks, level: R.inst.level }, played: R.played.slice() }; }
 function circuitDeckOf(id, stage) {
     let D = CIRCUIT_DECKS[id];
     if (!D)
@@ -52462,8 +52539,8 @@ function circuitCardsBegin() {
         return;
     const style = def.style;
     const U = typeof circuitActiveLineup === "function" ? circuitActiveLineup(def.id) : null;
-    _cb.rob = { id: def.id, name: def.name, style, P: CIRCUIT_PLAY[style] || CIRCUIT_PLAY.other, en: { pool: [], used: [], hand: [], dull: [], on: new Map(), draw: 0 }, tc: { pool: [], used: [], hand: [], dull: [], draw: 0 }, pile: [], opened: false,
-        inst: { ticks: 0, level: INSTINCT.start, el: {}, picks: [] }, plays: new Map(), played: [], shield: false, round: 0, evolve: U && U.evolve ? { round: U.evolve.round, done: null } : null };
+    _cb.rob = { id: def.id, name: def.name, style, P: CIRCUIT_PLAY[style] || CIRCUIT_PLAY.other, en: { pool: [], used: [], hand: [], dull: [], on: new Map() }, tc: { pool: [], used: [], hand: [], dull: [] }, pile: [], opened: false,
+        inst: { ticks: 0, level: INSTINCT.start, el: {} }, plays: new Map(), played: [], shield: false, round: 0, plan: null, links: [], home: new Map(), save: null, dullAt: null, evolve: U && U.evolve ? { round: U.evolve.round, done: null } : null };
     _cbPileShuffle(_cb.rob, D.energy, D.tactics);
     if (U && U.tut && typeof circuitTutorialLessonBegin === "function")
         circuitTutorialLessonBegin(def.id);
@@ -52560,6 +52637,7 @@ function circuitCardsEnd() { if (typeof circuitTutorialLessonEnd === "function")
         a._cbRoll = 0;
         a._cbRollN = 0;
         a._cbHitRound = 0;
+        a._ccWhy = null;
     } _cb.rob = null; }
 function circuitEnergyOf(a) { const R = _ccRob(); const L = R && R.en.on.get(a); return L && !a.dead ? L.slice() : []; }
 function _ccCan(a, n, el) { const R = _ccRob(); if (!R)
@@ -52650,7 +52728,7 @@ function _ccAim(a, kind, id, prey, yours) {
     }
     return best;
 }
-function _ccCast(R, a, play, prey, yours, kind) {
+function _ccCast(R, a, play, prey, yours, kind, must, reach) {
     if (typeof cardBattleCost !== "function" || typeof _cbAllCards !== "function" || !yours.length)
         return null;
     if (kind === "ult" && CIRCUIT_CAST.neverUlt[a.evolved])
@@ -52665,7 +52743,12 @@ function _ccCast(R, a, play, prey, yours, kind) {
         const B = _ccAim(a, kind, id, prey, yours);
         if (!B)
             continue;
-        const empty = !!CIRCUIT_CAST.empty[B.def.kind] && !B.S.mask.length, need = kind === "ult" ? Math.min(CIRCUIT_CAST.ultMin, yours.length) : typeof cardBattleSpreadOn === "function" && cardBattleSpreadOn(a, id) ? Math.min(CIRCUIT_CAST.moveMin, yours.length) : CIRCUIT_CAST.oneMin;
+        if (must && (B.aim && !B.aim.tile ? B.aim !== must : B.S.mask.indexOf(must) < 0))
+            continue;
+        const empty = !!CIRCUIT_CAST.empty[B.def.kind] && !B.S.mask.length;
+        if (empty && reach)
+            continue;
+        const need = kind === "ult" ? Math.min(CIRCUIT_CAST.ultMin, yours.length) : typeof cardBattleSpreadOn === "function" && cardBattleSpreadOn(a, id) ? Math.min(CIRCUIT_CAST.moveMin, yours.length) : CIRCUIT_CAST.oneMin;
         if (empty ? !near : B.n < need)
             continue;
         if (!best || B.n > best.n)
@@ -52751,16 +52834,15 @@ function _ccDraw() {
     _cbPileDraw(R, Math.max(1, R.inst.level));
 }
 function _ccHunt(yours) {
-    const slowed = yours.filter(t => t.slowed > 0 && !(t.slowFactor >= 1));
+    const slowed = yours.filter(_ccSlow);
     const L = slowed.length ? slowed : yours;
     return L.slice().sort((p, q) => (p.health - q.health) || (p.maxHealth - q.maxHealth))[0] || null;
 }
 function _ccQuake(a, yours) {
-    const L = yours.filter(t => !(t.slowed > 0 && !(t.slowFactor >= 1)) && (typeof _cbFoePreyOk !== "function" || _cbFoePreyOk(a, t)));
+    const L = yours.filter(t => !_ccSlow(t) && (typeof _cbFoePreyOk !== "function" || _cbFoePreyOk(a, t)));
     if (!L.length)
         return null;
-    const near = t => typeof _cbHexDist === "function" ? _cbHexDist(a, t) : Math.hypot(t.x - a.x, t.y - a.y), can = L.filter(t => typeof _cbCanHit === "function" && _cbCanHit(a, t, "basic"));
-    return (can.length ? can : L).slice().sort((p, q) => (near(p) - near(q)) || (p.health - q.health))[0] || null;
+    return _ccNear(a, L);
 }
 function _ccOk(a, yours) { return yours.filter(t => typeof _cbFoePreyOk !== "function" || _cbFoePreyOk(a, t)); }
 function _ccNear(a, L) { const near = t => typeof _cbHexDist === "function" ? _cbHexDist(a, t) : Math.hypot(t.x - a.x, t.y - a.y), can = L.filter(t => typeof _cbCanHit === "function" && _cbCanHit(a, t, "basic")); return (can.length ? can : L).slice().sort((p, q) => (near(p) - near(q)) || (p.health - q.health))[0] || null; }
@@ -52769,14 +52851,15 @@ function _ccHas(t, st) { return st === "poison" ? _ccPoisoned(t) : st === "shred
 function _ccAvenge(a, yours) { const t = a._cbHitBy; return t && _ccOk(a, yours).indexOf(t) >= 0 ? t : null; }
 function _ccSpread(a, yours) { const L = _ccOk(a, yours).filter(t => !(typeof _cbHasStatus === "function" && _cbHasStatus(t))); return L.length ? _ccNear(a, L) : null; }
 function _ccStrong(a, yours) { const L = _ccOk(a, yours), fresh = L.filter(t => !(t.stunned > 0)); return (fresh.length ? fresh : L).slice().sort((p, q) => ((q.level || 1) - (p.level || 1)) || (q.maxHealth - p.maxHealth))[0] || null; }
+function _ccGap(t, yours) { let g = Infinity; for (const u of yours)
+    if (u !== t)
+        g = Math.min(g, typeof _cbHexDist === "function" ? _cbHexDist(t, u) : Math.hypot(t.x - u.x, t.y - u.y)); return g; }
 function _ccStray(a, yours) {
     const L = _ccOk(a, yours);
     if (yours.length < 2 || !L.length)
         return null;
-    const gap = t => Math.min(...yours.filter(u => u !== t).map(u => typeof _cbHexDist === "function" ? _cbHexDist(t, u) : Math.hypot(t.x - u.x, t.y - u.y)));
-    return L.slice().sort((p, q) => (gap(q) - gap(p)) || (p.health - q.health))[0] || null;
+    return L.slice().sort((p, q) => (_ccGap(q, yours) - _ccGap(p, yours)) || (p.health - q.health))[0] || null;
 }
-const _CC_PREY = { avenge: _ccAvenge, spread: _ccSpread, strong: _ccStrong, stray: _ccStray };
 function _ccWithin(a, n) { return _ccYours().filter(t => typeof _cbHexDist === "function" && _cbHexDist(a, t) <= n); }
 function _ccSinker(a) { return !!a && typeof GROUND_MOVES !== "undefined" && GROUND_MOVES.ult[a.evolved] === "sinkhole" && typeof groundFoeSinkhole === "function"; }
 function _ccUltCost(a) { return typeof ENERGY_COSTS !== "undefined" && ENERGY_COSTS[a.evolved] ? ENERGY_COSTS[a.evolved][1] : Infinity; }
@@ -52835,52 +52918,203 @@ function _ccDull() {
     R.tc.hand.splice(R.tc.hand.indexOf(pick), 1);
     R.tc.dull.push(pick);
     _cbLogAdd(R.name + " · DISCARDS " + CARD_CHANCE[pick].name + " · IT CANNOT PAY FOR IT", "foe");
+    R.dullAt = { at: _cbF(), name: CARD_CHANCE[pick].name };
     return 1;
 }
-function _ccPlan() {
-    const R = _ccRob();
-    if (!circuitCardsOn())
-        return;
-    _ccDraw();
-    R.plays = new Map();
-    _ccEvolve(R);
-    const forms = _ccForms().filter(a => !(a._cbRest > 0 && a._cbRest === _cb.round)), yours = _ccYours();
-    if (!forms.length)
-        return;
-    const hunt = R.P.prey === "hunt" ? _ccHunt(yours.filter(t => typeof _cbFoePreyOk !== "function" || _cbFoePreyOk(forms[0], t))) : null;
-    for (const a of forms) {
-        const P = _cb.foePlan && _cb.foePlan.get(a);
-        if (!P)
+const CIRCUIT_PLAN = { modP: 0.6, hurt: 0.5, saveMax: 3 };
+function _ccSlow(t) { return !!t && t.slowed > 0 && !(t.slowFactor >= 1); }
+function _ccHeld(t) { return _ccSlow(t) || !!t._tsRoot || t.stunned > 0 || !!t.frozen || t.asleep > 0; }
+function _ccMoves(t, forms) { return !_ccHeld(t) && !forms.some(b => _cbCanHit(t, b, "basic")); }
+function _ccHitP(a, t, forms, kind, id) {
+    let p = 1;
+    if (typeof cardBattleSingle === "function" && cardBattleSingle(a, kind || "basic", id || null) && typeof cardBattleAcc === "function")
+        p *= cardBattleAcc(a);
+    if (_ccMoves(t, forms || _ccForms()) && typeof cardBattleIntel === "function")
+        p *= cardBattleIntel(a);
+    return p;
+}
+function _ccThreat(a, yours) { return yours.some(t => _cbCanHit(t, a, "basic") || _cbHexDist(t, a) <= (typeof _cbTiles === "function" ? _cbTiles(t) || 0 : 2) + Math.max(1, Math.floor(_cbReach(t, a, "basic") + 0.05))); }
+function _ccBest(a, L, forms, key) { return L.slice().sort((p, q) => (key(p) - key(q)) || (_ccHitP(a, q, forms) - _ccHitP(a, p, forms)) || (p.health - q.health))[0] || null; }
+function _ccCanCard(R, a, id) { return R.tc.hand.indexOf(id) >= 0 && _ccCan(a, _ccCost(a, id), _ccOwn(id)); }
+function _ccSpeed(a) { return typeof cardBattleSpeedOf === "function" ? cardBattleSpeedOf(a) : 0; }
+function _ccPullGain(a, t, yours, n) {
+    const q = _cbSq(t), s = _cbSq(a), d = Math.hypot(s[0] - q[0], s[1] - q[1]);
+    if (!(d > 1.05))
+        return false;
+    const k = Math.min(n, d - 1) / d, p = [q[0] + (s[0] - q[0]) * k, q[1] + (s[1] - q[1]) * k];
+    let g0 = Infinity, g1 = Infinity;
+    for (const u of yours)
+        if (u !== t) {
+            const w = _cbSq(u);
+            g0 = Math.min(g0, Math.hypot(w[0] - q[0], w[1] - q[1]));
+            g1 = Math.min(g1, Math.hypot(w[0] - p[0], w[1] - p[1]));
+        }
+    return g1 >= g0 - 1e-6;
+}
+function _ccOutlier(yours) {
+    let best = null, bd = -1;
+    for (const t of yours) {
+        const O = yours.filter(u => u !== t);
+        if (!O.length)
             continue;
-        if (hunt)
-            P.prey = hunt;
-        else if (R.P.prey === "quake") {
-            const q = _ccQuake(a, yours);
-            if (q)
-                P.prey = q;
+        const q = _cbSq(t);
+        let mx = 0, my = 0;
+        for (const u of O) {
+            const w = _cbSq(u);
+            mx += w[0];
+            my += w[1];
         }
-        else if (_CC_PREY[R.P.prey]) {
-            const q = _CC_PREY[R.P.prey](a, yours);
-            if (q)
-                P.prey = q;
+        const d = Math.hypot(q[0] - mx / O.length, q[1] - my / O.length);
+        if (d > bd) {
+            bd = d;
+            best = t;
         }
-        if (!R.P.blocks)
-            P.u = 1;
     }
-    if (R.P.hurtBlocks && forms.length > 1) {
-        const hurt = forms.filter(a => a.maxHealth > 0 && a.health < a.maxHealth * R.P.hurtBlocks).sort((p, q) => p.health / p.maxHealth - q.health / q.maxHealth)[0];
-        if (hurt)
-            for (const a of forms) {
-                const P = _cb.foePlan && _cb.foePlan.get(a);
-                if (P)
-                    P.u = a === hurt ? -1 : 1;
+    return best;
+}
+function _ccSaveIn(R, B) {
+    const need = _ccUltCost(B), have = (R.en.on.get(B) || []).length + R.en.hand.length, left = CIRCUIT_PLAN.saveMax - (_cb.round - R.save.since);
+    return Math.max(1, Math.min(left, Number.isFinite(need) ? Math.ceil(Math.max(0, need - have) / Math.max(0.5, R.inst.level * 0.5)) : left));
+}
+function _ccRoundPlan(R, forms, yours) {
+    const P = R.P, ok = a => _ccOk(a, yours), okT = (a, t) => !!t && ok(a).indexOf(t) >= 0;
+    const order = forms.slice().sort((p, q) => _ccSpeed(q) - _ccSpeed(p));
+    const N = { round: _cb.round, order, slot: new Map(order.map((a, i) => [a, i])), focus: null, prey: new Map(), why: new Map(), block: new Set(), hold: new Set(), retreat: new Set(), noCast: new Set(), freeOnly: new Set(), claimed: new Set(), setter: null, slowOn: null, pulled: null, herd: null, saving: false, surge: false };
+    const sp = a => Math.round(_ccSpeed(a) * 1e6) / 1e6;
+    N.before = (s, a) => sp(s) > sp(a);
+    if (!R.home)
+        R.home = new Map();
+    for (const a of forms)
+        if (!R.home.has(a)) {
+            const q = _cbSq(a);
+            R.home.set(a, cardHex(q[0], q[1]));
+        }
+    const nearest = t => Math.min(...forms.map(a => _cbHexDist(a, t)));
+    if (P.prey === "nearest") {
+        N.focus = _ccBest(order[0], yours.filter(t => forms.some(a => okT(a, t))), forms, nearest);
+        for (const a of forms)
+            N.prey.set(a, okT(a, N.focus) ? N.focus : _ccBest(a, ok(a), forms, t => _cbHexDist(a, t)));
+    }
+    else if (P.prey === "hunt") {
+        const slowed = yours.filter(_ccSlow);
+        if (slowed.length)
+            N.focus = _ccBest(order[0], slowed, forms, t => t.health);
+        else if (P.setSlow)
+            for (const a of order) {
+                if (!_ccCanCard(R, a, "pierce"))
+                    continue;
+                const L = ok(a).filter(t => _cbCanHit(a, t, "basic"));
+                if (!L.length)
+                    continue;
+                N.setter = a;
+                N.focus = N.slowOn = _ccBest(a, L, forms, t => t.health);
+                break;
             }
+        if (!N.focus)
+            N.focus = _ccBest(order[0], yours, forms, t => t.health);
+        for (const a of forms)
+            N.prey.set(a, okT(a, N.focus) ? N.focus : _ccHunt(ok(a)));
     }
-    {
-        const S = typeof circuitTutorialRobotScript === "function" ? circuitTutorialRobotScript(R) : null;
-        if (S && S.calm)
-            return;
+    else if (P.prey === "avenge") {
+        N.focus = _ccBest(order[0], yours, forms, nearest);
+        for (const a of forms)
+            N.prey.set(a, _ccAvenge(a, yours) || (okT(a, N.focus) ? N.focus : null));
+        if (P.hurtBlocks && forms.length > 1) {
+            const hurt = forms.filter(a => a.maxHealth > 0 && a.health < a.maxHealth * P.hurtBlocks && _cbFoeBlockP(a) > 0 && _ccThreat(a, yours)).sort((p, q) => p.health / p.maxHealth - q.health / q.maxHealth)[0];
+            if (hurt) {
+                N.block.add(hurt);
+                N.why.set(hurt, "HURT · BLOCKS");
+            }
+        }
+        N.line = P.line;
     }
+    else if (P.prey === "spread") {
+        for (const a of order) {
+            const L = ok(a).filter(t => !_cbHasStatus(t) && !N.claimed.has(t));
+            let t = L.length ? _ccNear(a, L) : null;
+            if (t && _cbCanHit(a, t, "basic"))
+                N.claimed.add(t);
+            else if (!t)
+                t = _ccBest(a, ok(a), forms, u => u.health / (u.maxHealth || 1));
+            N.prey.set(a, t);
+        }
+        N.focus = N.prey.get(order[0]) || null;
+    }
+    else if (P.prey === "strong") {
+        N.focus = _ccStrong(order[0], yours);
+        for (const a of forms)
+            N.prey.set(a, _ccStrong(a, yours));
+        if (P.surge) {
+            const ratio = a => (R.en.on.get(a) || []).length / Math.max(1, _ccUltCost(a));
+            if (!R.save || forms.indexOf(R.save.form) < 0)
+                R.save = { form: forms.slice().sort((p, q) => (ratio(q) - ratio(p)) || (_ccUltCost(p) - _ccUltCost(q)))[0], since: R.save ? R.save.since : _cb.round };
+            const B = R.save.form, need = _ccUltCost(B), have = (R.en.on.get(B) || []).length + R.en.hand.length;
+            N.surge = have >= need || _cb.round - R.save.since >= CIRCUIT_PLAN.saveMax;
+            N.saving = !N.surge;
+            if (N.surge) {
+                R.save.since = _cb.round + 1;
+                R.surges = (R.surges || []).concat(_cb.round).slice(-12);
+            }
+            else {
+                const w = "SAVING · SURGE IN " + _ccSaveIn(R, B);
+                for (const a of forms) {
+                    N.noCast.add(a);
+                    N.why.set(a, w);
+                    if (a.role === "sniper" && (a === B || R.en.hand.length))
+                        N.hold.add(a);
+                }
+            }
+        }
+    }
+    else if (P.prey === "stray") {
+        N.focus = _ccStray(order[0], yours) || _ccBest(order[0], yours, forms, nearest);
+        if (P.retreat)
+            for (const a of forms)
+                if (a.maxHealth > 0 && a.health < a.maxHealth * P.retreat && _ccThreat(a, yours)) {
+                    N.retreat.add(a);
+                    N.why.set(a, "HURT · SLIPS AWAY");
+                }
+        const C = CARD_CHANCE.void_pull;
+        if (P.pull && C && N.focus && yours.length > 1)
+            for (const a of order) {
+                if (N.retreat.has(a) || !_ccCanCard(R, a, "void_pull") || _cbCanHit(a, N.focus, "basic") || !(_cbHexDist(a, N.focus) <= C.range) || !_ccPullGain(a, N.focus, yours, C.pull))
+                    continue;
+                N.setter = a;
+                N.pulled = N.focus;
+                break;
+            }
+        for (const a of forms)
+            N.prey.set(a, okT(a, N.focus) ? N.focus : null);
+    }
+    else if (P.prey === "quake") {
+        for (const a of forms)
+            N.prey.set(a, _ccQuake(a, yours));
+        const D = forms.find(_ccSinker), A = forms.find(a => typeof _cbAllCards === "function" && _cbAllCards(a).some(c => c.kind === "move" && c.id === "boulder"));
+        if (P.herd && A && yours.length >= 2 && !(D && typeof groundFoeSinkAim === "function" && groundFoeSinkAim(D, 2))) {
+            const t = _ccOutlier(yours);
+            if (t)
+                N.herd = { by: A, aim: t };
+        }
+        if (yours.some(t => !_ccSlow(t)))
+            for (const a of forms)
+                N.noCast.add(a);
+        if (D && (R.en.on.get(D) || []).length < _ccUltCost(D)) {
+            N.noCast.add(D);
+            N.freeOnly.add(D);
+            N.why.set(D, "SAVING FOR SINKHOLE");
+        }
+    }
+    if (P.blocks && !N.line && !P.retreat)
+        for (const a of forms) {
+            const t = N.prey.get(a);
+            if (a.maxHealth > 0 && a.health < a.maxHealth * CIRCUIT_PLAN.hurt && _cbFoeBlockP(a) > 0 && _ccThreat(a, yours) && !(t && _cbCanHit(a, t, "basic"))) {
+                N.block.add(a);
+                N.why.set(a, "HURT · BLOCKS");
+            }
+        }
+    return N;
+}
+function _ccTeam(R, N, forms, yours) {
     for (const id of R.tc.hand.slice()) {
         const C = CARD_CHANCE[id];
         if (!C || !C.team)
@@ -52891,6 +53125,12 @@ function _ccPlan() {
         if (C.teamShield) {
             const L = forms.filter(a => !a._cbTeamShield);
             if (!L.length)
+                continue;
+            const th = forms.filter(a => _ccThreat(a, yours));
+            if (!(th.some(a => a.health < a.maxHealth * CIRCUIT_PLAN.hurt) || th.length * 2 >= forms.length))
+                continue;
+            const keep = forms.filter(a => a.role === "sniper" && !N.block.has(a) && N.prey.get(a) && _cbCanHit(a, N.prey.get(a), "basic") && !(R.en.on.get(a) || []).length).length * (typeof MAGE_BASIC_COST !== "undefined" ? MAGE_BASIC_COST : 1);
+            if (R.en.hand.length - n < keep)
                 continue;
             _ccUse(id);
             for (let k = 0; k < n; k++) {
@@ -52906,47 +53146,109 @@ function _ccPlan() {
                     floatingTexts.push({ world: true, x: a.x, y: a.y, text: C.name, color: "#ff4a5a", size: 13, life: 60, vy: -0.04 });
         }
     }
-    const order = forms.slice().sort((p, q) => (typeof cardBattleSpeedOf === "function" ? cardBattleSpeedOf(q) - cardBattleSpeedOf(p) : 0));
-    for (const a of order) {
+}
+function _ccCastAt(R, a, play, kind, id, t) {
+    if (typeof _cbAllCards !== "function" || !_cbAllCards(a).some(c => c.kind === kind && c.id === id) || (kind === "move" && typeof _cbCdLeft === "function" && _cbCdLeft(a, id) > 0))
+        return null;
+    const cost = cardBattleCost(a, kind, id), def = typeof cardShapeDef === "function" ? cardShapeDef(a, kind, id) : null;
+    if (!def || !_ccCan(a, cost, null))
+        return null;
+    const aimK = cardShapeAim(def), aim = aimK === "tile" ? _ccTile(_cbSq(t)) : aimK === "any" ? null : t;
+    if (kind === "move" && aimK !== "any" && !_cbCanHit(a, aim, kind, id))
+        return null;
+    const S = _ccShape(a, kind, id, aim);
+    if (!S || !S.ok)
+        return null;
+    const paid = _ccPay(a, cost, null);
+    if (!paid)
+        return null;
+    play.cast = { kind, id, aim, cost, n: S.mask.filter(u => _ccYours().indexOf(u) >= 0).length, herd: t };
+    play.castPaid = paid;
+    return play.cast;
+}
+function _ccPlan() {
+    const R = _ccRob();
+    if (!circuitCardsOn())
+        return;
+    _ccDraw();
+    R.plays = new Map();
+    R.plan = null;
+    R.links = [];
+    _ccEvolve(R);
+    const forms = _ccForms().filter(a => !(a._cbRest > 0 && a._cbRest === _cb.round)), yours = _ccYours();
+    if (!forms.length)
+        return;
+    const N = R.plan = _ccRoundPlan(R, forms, yours);
+    for (const a of forms) {
+        const P = _cb.foePlan && _cb.foePlan.get(a);
+        if (!P)
+            continue;
+        const q = N.prey.get(a);
+        if (q)
+            P.prey = q;
+        P.u = N.block.has(a) ? -1 : 1;
+        P.why = N.block.has(a) ? N.why.get(a) : null;
+    }
+    {
+        const S = typeof circuitTutorialRobotScript === "function" ? circuitTutorialRobotScript(R) : null;
+        if (S && S.calm) {
+            R.plan = null;
+            for (const a of forms) {
+                const P = _cb.foePlan && _cb.foePlan.get(a);
+                if (P) {
+                    P.u = 1;
+                    P.why = null;
+                }
+            }
+            return;
+        }
+    }
+    _ccTeam(R, N, forms, yours);
+    for (const a of N.order) {
         const P = _cb.foePlan && _cb.foePlan.get(a), prey = P && P.prey;
-        const play = { mods: [], act: null, paid: [] };
+        const play = { mods: [], act: null, paid: [], why: N.why.get(a) || null };
         R.plays.set(a, play);
+        if (N.block.has(a))
+            continue;
         if (R.P.sink && _ccSinker(a) && P && (R.en.on.get(a) || []).length >= _ccUltCost(a) && groundFoeSinkAim(a, 2)) {
             const paid = _ccPay(a, _ccUltCost(a), null);
             if (paid) {
                 play.ult = true;
                 play.paid = paid;
-                P.u = 1;
+                play.why = null;
                 continue;
             }
         }
-        if (!prey || (P.u < (typeof _cbFoeBlockP === "function" ? _cbFoeBlockP(a) : 0) && R.P.blocks))
+        if (!prey)
             continue;
+        if (N.retreat.has(a)) {
+            play.retreat = true;
+            continue;
+        }
+        if (N.hold.has(a)) {
+            play.hold = play.why;
+            continue;
+        }
         const reach = typeof _cbCanHit === "function" && _cbCanHit(a, prey, "basic"), keep = a.role === "sniper" ? (typeof MAGE_BASIC_COST !== "undefined" ? MAGE_BASIC_COST : 1) : 0;
         const afford = id => { const n = _ccCost(a, id), el = _ccOwn(id); return _ccCan(a, n + (reach && !play.cast ? keep : 0), el) ? n : -1; };
-        const saves = (R.P.surge && _cb.round % R.P.surge !== 0) || (R.P.sink && _ccSinker(a) && (R.en.on.get(a) || []).length < _ccUltCost(a));
-        if (!saves)
-            _ccCast(R, a, play, prey, yours, "ult");
+        const noCast = N.noCast.has(a);
+        if (N.herd && N.herd.by === a && _ccCastAt(R, a, play, "move", "boulder", N.herd.aim))
+            continue;
+        const must = N.setter && N.setter !== a && N.before(N.setter, a) ? (N.slowOn || N.pulled) : null;
+        if (!noCast)
+            _ccCast(R, a, play, prey, yours, "ult", must, reach);
         if (!play.cast) {
-            if (R.P.mark && reach && R.tc.hand.indexOf("mark") >= 0 && !(prey.defenseShredded > 0) && forms.some(b => b !== a && _cbCanHit(b, prey, "basic")) && afford("mark") >= 0) {
+            if (R.P.mark && reach && R.tc.hand.indexOf("mark") >= 0 && !(prey.defenseShredded > 0) && forms.some(b => b !== a && N.before(a, b) && N.prey.get(b) === prey && _cbCanHit(b, prey, "basic")) && afford("mark") >= 0) {
                 const paid = _ccPay(a, _ccCost(a, "mark"), _ccOwn("mark"));
                 if (paid) {
                     _ccUse("mark");
                     play.act = "mark";
                     play.paid = paid;
+                    play.link = prey;
                     continue;
                 }
             }
-            if (R.P.roll && !reach && !(a._cbRoll > 0) && R.tc.hand.indexOf("on_a_roll") >= 0 && afford("on_a_roll") >= 0) {
-                const paid = _ccPay(a, _ccCost(a, "on_a_roll"), _ccOwn("on_a_roll"));
-                if (paid) {
-                    _ccUse("on_a_roll");
-                    play.act = "on_a_roll";
-                    play.paid = paid;
-                    continue;
-                }
-            }
-            if (R.P.surge && _cb.round % R.P.surge !== 0)
+            if (N.saving)
                 continue;
             if (R.P.area || R.P.pull) {
                 let done = false;
@@ -52966,9 +53268,9 @@ function _ccPlan() {
                             continue;
                     }
                     else if (R.P.pull && C.pull && C.target) {
-                        if (reach || !(_cbHexDist(a, prey) <= C.range))
+                        if (N.setter !== a || !N.pulled)
                             continue;
-                        tgt = prey;
+                        tgt = N.pulled;
                     }
                     else
                         continue;
@@ -52979,46 +53281,126 @@ function _ccPlan() {
                     play.act = id;
                     play.tgt = tgt;
                     play.paid = paid;
+                    if (C.pull)
+                        play.link = tgt;
                     done = true;
                     break;
                 }
                 if (done)
                     continue;
             }
-            if (!saves)
-                _ccCast(R, a, play, prey, yours, "move");
+            if (!noCast)
+                _ccCast(R, a, play, prey, yours, "move", must, reach);
             if (!play.cast && !reach)
-                continue;
-            if (!play.cast && R.P.sink && _ccSinker(a) && (R.en.on.get(a) || []).length < _ccUltCost(a))
                 continue;
         }
         if (play.cast && !(play.cast.n > 0))
             continue;
         const mt = play.cast && play.cast.aim && !play.cast.aim.tile ? play.cast.aim : prey;
-        const first = R.P.slowFirst && !(mt.slowed > 0) ? "pierce" : null;
-        const cands = R.tc.hand.filter(id => { const C = CARD_CHANCE[id]; return C && C.attack && !play.mods.some(m => m.id === id) && _ccModOk(a, mt, C) && !(R.P.fresh && C.status && _ccHas(mt, C.status)); }).sort((p, q) => ((q === first) - (p === first)) || (CARD_CHANCE[q].mult || 1) - (CARD_CHANCE[p].mult || 1));
-        for (const id of cands) {
-            if (afford(id) < 0)
-                continue;
-            const paid = _ccPay(a, _ccCost(a, id), _ccOwn(id));
-            if (!paid)
-                continue;
-            _ccUse(id);
-            play.mods.push({ id, C: CARD_CHANCE[id] });
-            play.paid = play.paid.concat(paid);
+        _ccMods(R, N, a, mt, play, afford, forms);
+        if (R.P.roll && !play.cast && !play.mods.length && reach && !(a._cbRoll > 0) && R.tc.hand.indexOf("on_a_roll") >= 0 && forms.some(b => b !== a && N.prey.get(b) && _cbCanHit(b, N.prey.get(b), "basic")) && afford("on_a_roll") >= 0) {
+            const paid = _ccPay(a, _ccCost(a, "on_a_roll"), _ccOwn("on_a_roll"));
+            if (paid) {
+                _ccUse("on_a_roll");
+                play.act = "on_a_roll";
+                play.paid = paid;
+            }
         }
     }
 }
-function _ccModOk(a, t, C) {
-    if (C.cond && typeof _CB_COND !== "undefined" && _CB_COND[C.cond] && C.cond !== "slash" && !_CB_COND[C.cond](a, t, null))
+function _ccMods(R, N, a, mt, play, afford, forms) {
+    const hp = _ccHitP(a, mt, forms, play.cast ? play.cast.kind : "basic", play.cast ? play.cast.id : null);
+    const first = R.P.slowFirst && !_ccSlow(mt) ? "pierce" : N.setter === a && N.slowOn === mt ? "pierce" : null;
+    const lacks = C => !!C.status && !_ccHas(mt, C.status);
+    const cands = R.tc.hand.filter(id => {
+        const C = CARD_CHANCE[id];
+        if (!C || !C.attack || play.mods.some(m => m.id === id) || !_ccModOk(a, mt, C, N))
+            return false;
+        if (R.P.fresh && C.status && (_ccHas(mt, C.status)))
+            return false;
+        if (N.pulled === mt && (C.push || C.through))
+            return false;
+        if (N.freeOnly.has(a) && _ccCost(a, id) > 0)
+            return false;
+        if (_ccCost(a, id) >= 2 && hp < CIRCUIT_PLAN.modP)
+            return false;
+        return true;
+    })
+        .sort((p, q) => ((q === first) - (p === first)) || (lacks(CARD_CHANCE[q]) - lacks(CARD_CHANCE[p])) || (CARD_CHANCE[q].mult || 1) - (CARD_CHANCE[p].mult || 1));
+    for (const id of cands) {
+        const C = CARD_CHANCE[id];
+        if (afford(id) < 0)
+            continue;
+        const stat = m => !!(m.C.status || m.C.sure || m.C.flash);
+        if (C.raw && play.mods.some(stat))
+            continue;
+        if ((C.status || C.sure || C.flash) && play.mods.some(m => m.C.raw))
+            continue;
+        if (R.P.fresh && C.status && play.mods.some(m => m.C.status))
+            continue;
+        const paid = _ccPay(a, _ccCost(a, id), _ccOwn(id));
+        if (!paid)
+            continue;
+        _ccUse(id);
+        play.mods.push({ id, C });
+        play.paid = play.paid.concat(paid);
+        if (id === "pierce" && N.setter === a && mt === N.slowOn)
+            play.link = mt;
+    }
+}
+function _ccModOk(a, t, C, N) {
+    const foreseen = C.cond === "slowed" && N && N.slowOn === t && N.setter && N.setter !== a && N.before(N.setter, a);
+    if (C.cond && !foreseen && typeof _CB_COND !== "undefined" && _CB_COND[C.cond] && C.cond !== "slash" && !_CB_COND[C.cond](a, t, null))
         return false;
     if (C.cond === "slash" && typeof dmgFormType === "function" && dmgFormType(a, "main") !== "slashing")
         return false;
-    if (C.breaks && !t._cbBlock && !(t.className === "tank"))
+    if (C.breaks && !_ccBlocks(t))
         return false;
     if (C.sure && typeof primaryStatusOf === "function" && !primaryStatusOf(a))
         return false;
     return true;
+}
+function _ccBlocks(t) { return !!t && (!!t._cbBlock || (t._cbBlockRound > 0 && t._cbBlockRound >= _cb.round - 1) || t.role === "camper" || t.playStyle === "tank" || t.className === "tank"); }
+function circuitCardsLinks() { const R = _ccRob(); if (!R || !R.links)
+    return []; return R.links.filter(L => L.round === _cb.round && L.from && L.to && !L.from.dead && !L.to.dead && L.to.health > 0); }
+function _ccAway(a) {
+    const R = typeof _cbReachable === "function" ? _cbReachable(a) : null;
+    if (!R)
+        return null;
+    const yours = _ccYours(), own = _ccForms().filter(b => b !== a);
+    const far = c => { let d = Infinity; for (const t of yours) {
+        const q = _cbSq(t);
+        d = Math.min(d, Math.hypot(q[0] - c[0], q[1] - c[1]));
+    } return d; }, mate = c => { let d = 0; for (const b of own) {
+        const q = _cbSq(b);
+        d += Math.hypot(q[0] - c[0], q[1] - c[1]);
+    } return d; };
+    const s = _cbSq(a);
+    let best = null, bf = far(s) + 0.5, bm = Infinity;
+    for (const k of R.ends) {
+        const c = R.at.get(k), f = far(c), m = mate(c);
+        if (f > bf + 1e-6 || (Math.abs(f - bf) <= 1e-6 && m < bm)) {
+            best = k;
+            bf = f;
+            bm = m;
+        }
+    }
+    return best ? _cbPathTo(R, best) : null;
+}
+function circuitWalkTrim(a, walk) {
+    const R = _ccRob();
+    if (!R || !R.plan || !R.plan.line || !_ccMine(a) || !walk)
+        return walk;
+    const h = R.home && R.home.get(a);
+    if (!h)
+        return walk;
+    const out = [], H = { x: h[0], y: h[1] };
+    for (const c of walk) {
+        if (_cbHexDist({ x: c[0], y: c[1] }, H) > R.plan.line)
+            break;
+        out.push(c);
+    }
+    return out.length ? out : null;
 }
 function circuitCardsSlot(a, prey, glitch) {
     const R = _ccRob();
@@ -53027,6 +53409,19 @@ function circuitCardsSlot(a, prey, glitch) {
     const play = R.plays.get(a);
     if (!play)
         return null;
+    a._ccWhy = play.why || null;
+    if (play.hold) {
+        const w = play.hold;
+        play.hold = null;
+        return w;
+    }
+    if (play.retreat) {
+        play.retreat = false;
+        const walk = glitch ? null : _ccAway(a);
+        if (walk)
+            return { walk, word: play.why || "SLIPS AWAY" };
+        a._ccWhy = null;
+    }
     if (play.ult) {
         play.ult = false;
         if (!glitch && groundFoeSinkhole(a, 1)) {
@@ -53052,6 +53447,8 @@ function circuitCardsSlot(a, prey, glitch) {
         const id = play.act, C = CARD_CHANCE[id];
         play.act = null;
         let what = "";
+        if (play.link && !play.link.dead)
+            R.links.push({ from: a, to: play.link, round: _cb.round });
         if (id === "mark" && prey && _cbCanHit(a, prey, "basic")) {
             _cbTcStatus(prey, C.status, C.turns, a);
             what = _cbLogName(prey) + " SHREDDED";
@@ -53105,6 +53502,8 @@ function circuitCardsSlot(a, prey, glitch) {
         if (!p)
             return "NO ENERGY";
     }
+    if (play.link && !play.link.dead && play.mods.length)
+        R.links.push({ from: a, to: play.link, round: _cb.round });
     _ccModsOn(a, play);
     _ccInstEl(a, a.element);
     return null;
@@ -53126,15 +53525,18 @@ function _ccModsOn(a, play) {
 }
 function circuitCardsSlotEnd() { if (!_ccRob())
     return; for (const a of _cb.foes)
-    if (a && a._cbModsOn)
-        a._cbModsOn = null; }
+    if (a) {
+        if (a._cbModsOn)
+            a._cbModsOn = null;
+        a._ccWhy = null;
+    } }
 function circuitCardsRoundEnd() {
     const R = _ccRob();
     if (!R)
         return;
     circuitCardsSlotEnd();
     for (const el of R.en.hand.slice()) {
-        const S = R.P.sink ? _ccForms().find(a => _ccSinker(a) && a.element === el && (R.en.on.get(a) || []).length < _ccUltCost(a)) : null;
+        const B = R.P.surge && R.save && R.save.form, S = R.P.sink ? _ccForms().find(a => _ccSinker(a) && a.element === el && (R.en.on.get(a) || []).length < _ccUltCost(a)) : B && _ccForms().indexOf(B) >= 0 && B.element === el ? B : null;
         const L = S || _ccForms().sort((p, q) => ((R.en.on.get(p) || []).length - (R.en.on.get(q) || []).length))[0];
         if (!L)
             break;

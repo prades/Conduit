@@ -124,6 +124,18 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## Every robot a game plan (2026-12-20, branch `claude/start-game-project-HSh7Z` over `2026-11-17lv`, not stamped; `FACILITY-CIRCUIT.md` §2.8 "As built", §4 RI)
+The agent's readings, for the owner to play and confirm or change:
+1. **The order rule:** a setter counts only for the forms strictly slower than it; a tie is the battle's coin flip, so the robot counts on no setup across one. Should a tie count?
+2. **Blocks by plan, not dice:** a robot's form blocks only when under half its health, threatened and unable to strike (BULWARK: its most hurt, while threatened). Is that too rare? HOUSE EDGE (the Gambler's option) cut a robot's block odds; it now cuts nothing for a robot's forms.
+3. **BULWARK's line, 1 hex from where each form began:** if you never come near, it never comes out (there is no turn limit). Should it step out after some rounds?
+4. **The CHANNELER's battery and its surge:** saved on the form nearest its Ultimate; a surge once that form can pay for its Ultimate or after 3 rounds. Should it surge on its Secondaries sooner?
+5. **QUAKE's herding:** its ADOBE's BOULDER dropped on the hex of the one of yours farthest from the others, to make you move it (it is defeated if it stays). Is that the push you meant, or should the boulder land beside your followers instead?
+6. **The TRICKSTER slipping away:** a form under half its health, threatened, walks to the hex farthest from yours. Is half right, and should it still slip away when that leaves its friends alone?
+7. **The Flux Carrier's deck:** HEAVY BLOW and BREAKTHROUGH out (they pushed away the one it pulled); TAG TEAM and RAW POWER in, since flux has no MODIFY card. Keep, or a flux MODIFY card of its own one day?
+8. **ON A ROLL:** played only on a form in reach with no other card while another of its forms strikes; a lone form never plays it, so it can sit in the Fire Carrier's hand at stage 1. Take it out of stage 1?
+9. **What a robot shows:** its reasons (HURT · BLOCKS, HOLDS THE LINE, SAVING · SURGE IN n, SAVING FOR SINKHOLE, HURT · SLIPS AWAY) as each form acts, its energy per form on its pins, DRAWS n, its discard, its shield, a setter's link from its turn. SURGE IN n tells you when it will surge. Too much of its plan?
+
 ## The robots' full kit (2026-12-20, build `2026-11-17lt`; `FACILITY-CIRCUIT.md` §4, R4 and RI)
 1. **When a robot's form casts:** the agent's thresholds (`CIRCUIT_CAST`): an Ultimate on 2 of yours (1 when you have one standing); a spread Secondary on 2, another Secondary on 1; a shield, copies, a wall or a zone with one of yours within 3 hexes. Each style could have its own.
 2. **Block cards for the robots:** PERFECT BLOCK, COUNTER, BRACE, BASTION, ELEMENTAL BLOCK, SHIELD WALL, INTERCEPT, COVER. A robot's forms block by their class's chance, and no deck holds a block card. Should the decks get them (BULWARK's draft is mostly these)?

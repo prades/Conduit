@@ -829,17 +829,17 @@
           <td><span class="n" data-k="CIRCUIT.robots[0].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">QUILLSTONE</span></td>
           <td class="num"><span class="n" data-k="CIRCUIT.robots[0].level">4</span></td>
           <td><span class="n" data-k="circuitDeckOf(&quot;carrier_fire&quot;, 1).energy.length">10</span> energy (<span class="n" data-k="circuitDeckOf(&quot;carrier_fire&quot;, 1).energy.filter(function (e) { return e === &quot;none&quot;; }).length">2</span> NEUTRAL), <span class="n" data-k="circuitDeckOf(&quot;carrier_fire&quot;, 1).tactics.length">10</span> tactic cards</td>
-          <td><b>VANGUARD.</b> It always attacks and never blocks; every damage card goes on its hit. It walks the Server Room.</td></tr>
+          <td><b>VANGUARD.</b> All its followers on the nearest of yours; one out of reach walks at it and plays no card, then strikes with CHARGE once it has walked. It never blocks; ON A ROLL only with nothing else to play; RAW POWER never beside a status card. It walks the Server Room.</td></tr>
         <tr><td><span class="n" data-k="CIRCUIT.robots[1].name">ICE CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[1].style)">ICE</span></td>
           <td><span class="n" data-k="CIRCUIT.robots[1].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">FROST MAW, RIMESTAR</span></td>
           <td class="num"><span class="n" data-k="CIRCUIT.robots[1].level">6</span></td>
           <td><span class="n" data-k="circuitDeckOf(&quot;carrier_ice&quot;, 1).energy.length">10</span> energy (<span class="n" data-k="circuitDeckOf(&quot;carrier_ice&quot;, 1).energy.filter(function (e) { return e === &quot;none&quot;; }).length">2</span> NEUTRAL), <span class="n" data-k="circuitDeckOf(&quot;carrier_ice&quot;, 1).tactics.length">10</span> tactic cards</td>
-          <td><b>HUNTER.</b> It slows first, then sends all its followers at the slowed one or the one of yours with least health, with MARK and FINISH. It keeps to the Experiment Lab.</td></tr>
+          <td><b>HUNTER.</b> Its first follower to act puts PIERCE on the weakest of yours it can strike; the ones after it strike that one, SHATTER on the slow; with one of yours slowed, all on it. MARK only with a striker after it; HOLD THE LINE only under threat. It keeps to the Experiment Lab.</td></tr>
         <tr><td><span class="n" data-k="CIRCUIT.robots[2].name">BRAK</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[2].style)">GROUND</span></td>
           <td><span class="n" data-k="CIRCUIT.robots[2].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">DUSTJAW, ADOBE, DUST FEELER</span></td>
           <td class="num"><span class="n" data-k="CIRCUIT.robots[2].level">7</span></td>
           <td><span class="n" data-k="circuitDeckOf(&quot;brak&quot;, 1).energy.length">10</span> energy (<span class="n" data-k="circuitDeckOf(&quot;brak&quot;, 1).energy.filter(function (e) { return e === &quot;none&quot;; }).length">0</span> NEUTRAL), <span class="n" data-k="circuitDeckOf(&quot;brak&quot;, 1).tactics.length">10</span> tactic cards</td>
-          <td><b>QUAKE.</b> It slows all of yours first, then sinks them with SINKHOLE while they are bunched (the owner, 2026-12-13). It stands in The Underground.</td></tr>
+          <td><b>QUAKE.</b> It slows all of yours first, then sinks them with SINKHOLE while they are bunched (the owner, 2026-12-13). While yours are apart its ADOBE drops its BOULDER on the one farthest out, to drive it in; its DUSTJAW saves for SINKHOLE (SAVING FOR SINKHOLE). It stands in The Underground.</td></tr>
       </table></div>
       <p><b>The arena's four</b> (the owner, 2026-12-18: “create a basic tier of interactable, duelable robots within the circuit and arena.”; “One per missing element”, “Arena rim, they roam”).
         They roam the rim of <a href="#world-arena">the arena</a>'s bowl, each a stretch of its own. Their decks are the agent's, provisional; the owner plays them first.</p>
@@ -847,17 +847,22 @@
         <tr><th>Robot</th><th>Element</th><th>Its three followers</th><th>Its style, as coded</th></tr>
         <tr><td><span class="n" data-k="CIRCUIT.robots[3].name">CORE CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[3].style)">CORE</span></td>
           <td><span class="n" data-k="CIRCUIT.robots[3].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">JELLY RAM, HORNSHELL, HAMMER SLUG</span></td>
-          <td><b>BULWARK.</b> Each follower goes for the one of yours that struck it last. Its most hurt follower blocks while the others strike.</td></tr>
+          <td><b>BULWARK.</b> Each follower goes for the one of yours that struck it last. Its most hurt follower blocks while one of yours can reach it (HURT · BLOCKS), the others strike; none steps more than <span class="n" data-k="CIRCUIT_PLAY.core.line">1</span> hex from where it began (HOLDS THE LINE).</td></tr>
         <tr><td><span class="n" data-k="CIRCUIT.robots[4].name">TOXIC CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[4].style)">TOXIC</span></td>
           <td><span class="n" data-k="CIRCUIT.robots[4].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">SEEPER, ROTSHARD, BLIGHT SPIDER</span></td>
-          <td><b>BLIGHT.</b> It goes for one of yours with no status, poisons as many as it can (SEEP, CONTAGION, NOXIOUS CLOUD), then wears them down.</td></tr>
+          <td><b>BLIGHT.</b> Each follower takes a different one of yours with no status, one status card a hit (SEEP, CONTAGION, NOXIOUS CLOUD); with all of yours poisoned, all on the weakest with FESTER.</td></tr>
         <tr><td><span class="n" data-k="CIRCUIT.robots[5].name">ELECTRIC CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[5].style)">ELECTRIC</span></td>
           <td><span class="n" data-k="CIRCUIT.robots[5].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">ELECTRO SKINK, THUNDERHEAD, MANTA RAY</span></td>
-          <td><b>CHANNELER.</b> It plays no card for two rounds, then every card it can pay for on each round <span class="n" data-k="CIRCUIT_PLAY.electric.surge">3</span>. It goes for your strongest.</td></tr>
+          <td><b>CHANNELER.</b> It saves its energy on one follower, playing nothing (SAVING · SURGE IN n), until that one can pay for its Ultimate or <span class="n" data-k="CIRCUIT_PLAN.saveMax">3</span> rounds have passed; then every card and cast at once. It goes for your strongest.</td></tr>
         <tr><td><span class="n" data-k="CIRCUIT.robots[6].name">FLUX CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[6].style)">FLUX</span></td>
           <td><span class="n" data-k="CIRCUIT.robots[6].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">RIFT MIMIC, VOIDSTAR, GOO PROXY</span></td>
-          <td><b>TRICKSTER.</b> It goes for the one of yours farthest from the others and drags it out with VOID PULL.</td></tr>
+          <td><b>TRICKSTER.</b> It goes for the one of yours farthest from the others; its first follower that can drags it farther out with VOID PULL, and nothing pushes it back after. A hurt follower walks away (HURT · SLIPS AWAY).</td></tr>
       </table></div>
+      <p><b>Every robot plans its round</b> (the owner, 2026-12-20: “make sure that each of the opposing robots have a game plan and can plan out moves and work within the confines of the strategy”).
+        <b>Implemented</b>; its rules are the agent's, provisional. Once a round it picks one focus by its style, and its followers act in the battle's own order, by speed. A follower that sets up
+        (a slow, a mark, a pull) counts only for those that act after it. It weighs a hit by its follower's ACCURACY, and its INTELLIGENCE if yours is likely to move. It blocks by its plan, never by
+        dice: a follower under half its health that yours can reach blocks (HURT · BLOCKS). Its casts roll ACCURACY and INTELLIGENCE as yours do. Its reasons show in the banner. Each follower's
+        energy shows on its pin, and its card says DRAWS n and what it discards. Under HOLD THE LINE its followers wear the team's shield. A setter's link to the one it set up shows from its turn on.</p>
       <p><b>Stages</b> (the owner, 2026-12-18: “Scalable they get tougher decks as you beat them until they get final deck form 4 stages”; “Yeah, they should definitely have stages”). Every robot has
         <span class="n" data-k="CIRCUIT.arena.stages">4</span>. <b>Implemented</b>; the numbers are the agent's, provisional.</p>
       <ul>

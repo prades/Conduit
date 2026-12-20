@@ -327,10 +327,10 @@ function _ccDull() {   // its plan made: at most one tactic card it cannot pay f
 // ── EVERY ROBOT A GAME PLAN (the owner, 2026-12-20: "Can you go through each of these different types of gameplay and make sure that each of the opposing robots have a game plan and can plan
 //    out moves and work within the confines of the strategy?"; then "Go ahead with both": BRAK's ADOBE herds with its BOULDER, the TRICKSTER slips away on its forms' own MOVE). §2.8, "As built" ──
 // Once a round at its plan step (never per frame) the robot makes ONE PLAN for the round (_ccRoundPlan), shared by every style:
-//   THE ORDER   its forms in the order they will act: the battle's own, BY SPEED, the fastest first (the robot picks no order, as you pick none; a tie is the battle's coin flip, read as speed here)
+//   THE ORDER   its forms in the order they will act: the battle's own, BY SPEED, the fastest first (the robot picks no order, as you pick none; a tie is the battle's coin flip at END TURN)
 //   THE FOCUS   whom its style goes for this round, and each form's prey (the focus where that form may go for it, else its style's own pick for it)
 //   THE ROLES   a SETTER (a slow, a mark, a pull, a poison) and the STRIKERS that cash in; a BLOCKER, a HOLDER, a SAVER, a form that slips away; and the REASON for each that holds, saves or blocks
-//   THE ORDER RULE  a payoff counts on a setup only when its setter acts before it (an earlier slot); the setter is the first form, in that order, able to set up, so the forms after it cash in
+//   THE ORDER RULE  a payoff counts on a setup only when its setter acts before it (strictly faster: across a tie it cannot know); the setter is the first form, in that order, able to set up, so the forms after it cash in
 //               and the ones before it strike plainly (MARK only by a form with a striker after it; SHATTER counted on HUNTER's slow only after its setter)
 //   THE WORTH   a cast, a card or a walk is weighed by _ccHitP: ACCURACY on a single-target attack, times INTELLIGENCE on one of yours likely to move (one held by no status that can strike none
 //               of its forms from where it stands); a MODIFY card that costs 2 or more goes only on a hit at CIRCUIT_PLAN.modP or better; a style's status first on one without it; RAW POWER never
@@ -368,7 +368,7 @@ function _ccRoundPlan(R, forms, yours) {
     const P = R.P, ok = a => _ccOk(a, yours), okT = (a, t) => !!t && ok(a).indexOf(t) >= 0;
     const order = forms.slice().sort((p, q) => _ccSpeed(q) - _ccSpeed(p));
     const N = { round: _cb.round, order, slot: new Map(order.map((a, i) => [a, i])), focus: null, prey: new Map(), why: new Map(), block: new Set(), hold: new Set(), retreat: new Set(), noCast: new Set(), freeOnly: new Set(), claimed: new Set(), setter: null, slowOn: null, pulled: null, herd: null, saving: false, surge: false };
-    N.before = (s, a) => N.slot.get(s) < N.slot.get(a);
+    const sp = a => Math.round(_ccSpeed(a) * 1e6) / 1e6; N.before = (s, a) => sp(s) > sp(a);   // (strictly faster: a tie is the battle's coin flip at END TURN, which the robot cannot know, so it counts on no setup across a tie)
     if (!R.home) R.home = new Map(); for (const a of forms) if (!R.home.has(a)) { const q = _cbSq(a); R.home.set(a, cardHex(q[0], q[1])); }   // (BULWARK's line: the hex each form began on)
     const nearest = t => Math.min(...forms.map(a => _cbHexDist(a, t)));
     if (P.prey === "nearest") {   // VANGUARD: all on the nearest

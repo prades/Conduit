@@ -3264,7 +3264,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const r = J(`(function(){ const o = {}; { let { f, R, S, rob } = __rob('carrier_fire', ['quillstone', 'quillstone']); __nextTo(R, f); __nextTo(S, f); followers.forEach(u => { if (u !== f) __put(u, __hexWhere(c => _cbHexDist(R, __at(c)) >= 4 && _cbHexDist(S, __at(c)) >= 4)); });
             __robPlan(['on_a_roll'], [], [[R, ['fire']], [S, ['fire']]]); const who = [...rob.plays].find(([u, P]) => P.act === 'on_a_roll'); o.act = who ? who[1].act : null; const Rr = who ? who[0] : R; o.word = circuitCardsSlot(Rr, f, false); o.roll = Rr._cbRoll; R = Rr;
             f.health = 5; __nextTo(R, f); applyDamage(f, 100, R, null, false, false, DMG_HIT_MAIN); o.n = R._cbRollN; o.mult = cardBattleSet3Mult(R, followers[1]); }
-            { const { f, R, S, rob } = __rob('carrier_ice'); __nextTo(R, f); __nextTo(S, f); f.health = 10; followers.slice(1).forEach(u => { u.health = u.maxHealth; });
+            { const { f, R, S, rob } = __rob('carrier_ice'); __nextTo(R, f); __nextTo(S, f); f.health = 10; R.baseMoveSpeed = R.moveSpeed = 0.04; S.baseMoveSpeed = S.moveSpeed = 0.02; followers.slice(1).forEach(u => { u.health = u.maxHealth; });
             __robPlan(['mark'], [], [[R, ['ice', 'ice']], [S, ['ice', 'ice']]]); const who = [...rob.plays].find(([u, P]) => P.act === 'mark'); o.mark = !!who; const w = who ? circuitCardsSlot(who[0], f, false) : ''; o.markW = w + ':' + (f.defenseShredded > 0); }
             return o; })()`);
         same(r.act, 'on_a_roll', 'ON A ROLL planned: in reach, no other card, its other form strikes'); same(r.word, 'ON A ROLL', 'its turn, said'); same(r.roll, 0.25, 'its mark');
@@ -3388,7 +3388,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.raw, 'inferno_lash', 'RAW POWER left out beside INFERNO LASH'); same(r.rawAlone, 'raw_power', 'RAW POWER alone: played');
     });
     check('HUNTER (the Ice Carrier): with none of yours slowed, the first of its forms in its order that can strike one of yours is its SETTER: PIERCE first on the weakest it can strike; the form after it strikes that one with SHATTER counted on the slow (foreseen); with one of yours slowed, all on it; MARK only by a form with a striker after it; HOLD THE LINE only under threat, and never taking its Mage\'s basic hit\'s energy', () => {
-        const r = J(`(function(){ const o = {}; const { L, rob } = __rob('carrier_ice'); const [f, g, h] = followers; __clean(); f.health = 3e5;
+        const r = J(`(function(){ const o = {}; const { L, rob } = __rob('carrier_ice'); const [f, g, h] = followers; __clean(); f.health = 3e5; L[0].baseMoveSpeed = L[0].moveSpeed = 0.04; L[1].baseMoveSpeed = L[1].moveSpeed = 0.02;   /* (one strictly faster: a tie is a coin flip the robot cannot count on) */
             __place(f, c => c[0] > __X() - 0.6); __place(L[0], c => _cbHexDist(f, __at(c)) === 1); __place(L[1], c => _cbHexDist(f, __at(c)) === 1); __place(g, c => _cbHexDist(f, __at(c)) >= 5 && _cbHexDist(L[1], __at(c)) >= 5 && _cbHexDist(L[0], __at(c)) >= 5); __place(h, c => _cbHexDist(f, __at(c)) >= 5 && _cbHexDist(L[1], __at(c)) >= 5 && _cbHexDist(L[0], __at(c)) >= 5 && _cbHexDist(g, __at(c)) >= 2);
             __robPlan(['pierce', 'shatter_tc'], ['ice', 'ice', 'ice', 'ice', 'ice', 'ice'], []); const N = rob.plan, S1 = N.order[0], S2 = N.order[1];
             o.set = [N.setter === S1, N.focus === f, N.slowOn === f, (rob.plays.get(S1).mods[0] || {}).id, rob.plays.get(S2).mods.map(m => m.id).join(), _cb.foePlan.get(S2).prey === f].join();
@@ -3484,7 +3484,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.old, ',false,true', 'the planned turn off: its plan made, VANGUARD\'s hurt form did not block, nothing threw');
     });
     check('EASIER TO READ: each form\'s energy on its own pin (cardBattlePinEnergy); the robot\'s card says DRAWS n and, a moment, the card it discards; its forms under HOLD THE LINE are marked SHIELDED (the team\'s shield, as yours); a setter\'s link to the one it set up from its turn till the round ends, none before it acts (its plan unseen)', () => {
-        const r = J(`(function(){ const o = {}; const { L, rob } = __rob('carrier_ice'); const [f] = followers; __clean(); f.health = 3e5; for (const a of L) __nextTo(a, f);
+        const r = J(`(function(){ const o = {}; const { L, rob } = __rob('carrier_ice'); const [f] = followers; __clean(); f.health = 3e5; L[0].baseMoveSpeed = L[0].moveSpeed = 0.04; L[1].baseMoveSpeed = L[1].moveSpeed = 0.02; for (const a of L) __nextTo(a, f);
             rob.en.on.set(L[0], ['ice', 'ice']); o.pin = [cardBattlePinEnergy(L[0]).join(), cardBattlePinEnergy(L[1]).length, cardBattlePinEnergy(f).length].join();
             const I0 = cardFanRobot(); o.draw = I0.draw + ':' + I0.dull; rob.inst.level = 3; o.draw3 = cardFanRobot().draw;
             rob.tc.dull = []; __robPlan(['shatter_tc'], [], []); o.dull = String(cardFanRobot().dull);
