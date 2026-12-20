@@ -305,11 +305,11 @@ function toPick(G, rnd) {
 
     group('THE LESSONS · BATTLE 2, THE ICE CARRIER: PLANNING A TURN, ITS EGG EVOLVING, THE FINISH (no freeze, no lent COUNTER, no Instinct step: the owner, 2026-12-12)');
     const l2 = LB.J(`(function(){ dialogueClear(); circuitTutorialEgg('sniper'); __tick(60, true); for (const f of followers) f.health = f.maxHealth; const q = __challenge('carrier_ice'); __you(); const sq = () => _cbSquad().filter(f => f && f.isFollower);
-        const cnt = () => [_cb.tc.hand, _cb.tc.used, _cb.tc.pool].reduce((n, p) => n + p.filter(x => x === 'counter').length, 0); const o = { r1: __ls(), script: JSON.stringify(circuitTutorialRobotScript(_cb.rob)), n0: cnt(), ends: [], said: [] };
+        const cnt = () => [_cb.tc.hand, _cb.tc.used, _cb.tc.pool].reduce((n, p) => n + p.filter(x => x === 'counter').length, 0); const o = { r1: __ls(), script: JSON.stringify(circuitTutorialRobotScript(_cb.rob)), n0: cnt(), ends: [], said: [], picks: 0 };
         const all = () => { for (const f of sq()) _cbOrder(f, 'basic', null, _cb.foes.find(_cbFoeOk)) || _cbOrder(f, 'block'); dialogueClear(); o.ends.push(cardBattleEndTurn()); __you(); o.said = o.said.concat(__ls().lines); };
         all(); o.r2 = __ls(); o.ev = q.forms.map(a => a.evolved || 'egg').join(); o.evLine = dialogueLines().some(l => l.text === CIRCUIT_TUTORIAL.lines.evolving); o.evBeep = __beeps.indexOf(CIRCUIT_TUTORIAL.lessons.beeps.evolve) >= 0;
         const f1 = sq()[0]; f1.health = 2; applyDamage(f1, 9999, _cb.foes.find(_cbFoeOk)); o.spared = f1.health;
-        for (let k = 0; k < 6 && circuitTutorialLesson().step !== 'finish'; k++) all();   /* (no Instinct choice to make since 2026-12-19: A LEVEL'S CARD, AT RANDOM) */
+        for (let k = 0; k < 6 && circuitTutorialLesson().step !== 'finish'; k++) { if (_cb.turn.who === 'pick') { o.picks++; instinctPick('energy'); __you(); o.said = o.said.concat(__ls().lines); continue; } all(); }
         o.fin = __ls(); const L = circuitTutorialLesson(); o.evolved = L.evolved; o.released = L.released; o.n1 = cnt(); o.beeps = __beeps.slice(); o.boxes = [_dlgCur].concat(_dlgQueue).filter(l => l && (l.choices || []).length && /^ctut/.test(l.key || '')).length; return o; })()`);
     check('round 1 · PLANNING: the Crystal\'s line, the hint; round 2 · its egg evolves (its line, approved; its readout); the robot plays its deck by its style (no script in battle 2: no card kept for a big hit)', () => {
         same(JSON.stringify([l2.r1.step, l2.r1.lines.join(), l2.r1.hint, l2.script]), JSON.stringify(['plan', LX.lines.plan, LX.hints.plan, 'null']), 'round 1');

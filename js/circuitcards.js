@@ -59,28 +59,28 @@ const CIRCUIT_DECKS = {
         { energy: { flux: 10 }, tactics: { heavy_blow: 2, charge: 3, void_pull: 3, elem_surge: 1, breakthrough: 1 } } ] },
 };
 // how each style chooses (docs/FACILITY-CIRCUIT.md §2.8, approved; the rules here the agent's, provisional). blocks: whether its forms block (by their class's chance, js/cardbattle.js _cbFoeBlockP);
-// prey: whom every form goes for ("front": the plan's own, the one in front of it; "hunt": a slowed one of yours, else the one with least health)
+// prey: whom every form goes for ("front": the plan's own, the one in front of it; "hunt": a slowed one of yours, else the one with least health); pick: Instinct's levels in order, then the last again
 const CIRCUIT_PLAY = {
-    fire: { blocks: false, prey: "front", roll: true },
-    ice: { blocks: true, prey: "hunt", mark: true },
+    fire: { blocks: false, prey: "front", pick: ["tactic", "energy"], roll: true },
+    ice: { blocks: true, prey: "hunt", pick: ["energy", "tactic"], mark: true },
     // QUAKE (Brak, GROUND's stage 5; the owner, 2026-12-13: "slows all of your followers first, then sinkholes them while they're bunched up"): every form goes for one of yours not slowed yet
     // (one it can strike this round first, else the nearest), PIERCE first on it; once all are slowed, the plan's own. Its energy saved on its DUSTJAW (`sink`) for SINKHOLE, played when its
     // hole holds 2 or more of yours (js/groundmoves.js groundFoeSinkAim); DUSTJAW puts no MODIFY card on its hits meanwhile. The rules the agent's, PROVISIONAL
-    ground: { blocks: true, prey: "quake", sink: true, slowFirst: true },
+    ground: { blocks: true, prey: "quake", pick: ["energy", "tactic"], sink: true, slowFirst: true },
     // THE ARENA'S FOUR (2026-12-18; §2.8's approved styles, the rules here the agent's, PROVISIONAL; what each style asks that the robots' side cannot do yet: §4, stage RI)
     // BULWARK (core): "a hurt creature blocks while the others strike [...] strikes back at the one that hit it": its most hurt form under `hurtBlocks` of its health blocks (when another of its
     // forms stands, and its class blocks at all), the others never block that round; each form goes for the one of yours that struck it last (`avenge`), else the plan's own
-    core: { blocks: true, prey: "avenge", hurtBlocks: 0.5 },
+    core: { blocks: true, prey: "avenge", pick: ["tactic", "energy"], hurtBlocks: 0.5 },
     // BLIGHT (toxic): "Spreads its poison over as many of yours as it can (the one without a status first), then wears them down": each form goes for one of yours with no harmful status
     // (`spread`: one it can strike first, else the nearest), else the plan's own; a status card only on one that has not that status (`fresh`); CONTAGION and NOXIOUS CLOUD as its turn (`area`)
-    toxic: { blocks: true, prey: "spread", fresh: true, area: true },
+    toxic: { blocks: true, prey: "spread", pick: ["tactic", "energy"], fresh: true, area: true },
     // CHANNELER (electric): "Saves up for a turn or two, then a surge [...] stuns the strongest of yours first": no card for two rounds (its energy gathers on its forms), every card it can pay
     // for on each third round (`surge`); each form goes for the strongest of yours not stunned (`strong`: the highest level, then the most health; its forms' own hits stun)
-    electric: { blocks: true, prey: "strong", surge: 3 },
+    electric: { blocks: true, prey: "strong", pick: ["energy", "tactic"], surge: 3 },
     // TRICKSTER (flux): "pulls one of yours away from the others and strikes the one out of position": each form goes for the one of yours farthest from its nearest ally (`stray`); VOID PULL as
     // its turn on that one when it cannot strike it yet (`pull`)
-    flux: { blocks: true, prey: "stray", pull: true },
-    other: { blocks: true, prey: "front" },
+    flux: { blocks: true, prey: "stray", pick: ["tactic", "energy"], pull: true },
+    other: { blocks: true, prey: "front", pick: ["energy", "tactic"] },
 };
 const CIRCUIT_CARDS = { draw: { energy: 1, tactic: 1 }, max: 6, teamHurt: 1 };   // (a round's draw and the hand's most: yours, ENERGY_HAND and DECK_HAND; HOLD THE LINE played whenever it is paid for: teamHurt 1)
 
@@ -104,7 +104,7 @@ function circuitCardsBegin() {
     const style = def.style;
     const U = typeof circuitActiveLineup === "function" ? circuitActiveLineup(def.id) : null;   // (what the Circuit's tutorial asked of it: an egg to evolve mid-fight, js/circuit.js circuitLineup)
     _cb.rob = { id: def.id, name: def.name, style, P: CIRCUIT_PLAY[style] || CIRCUIT_PLAY.other, en: { pool: _cbShuffle(D.energy), used: [], hand: [], on: new Map(), draw: 0 }, tc: { pool: _cbShuffle(D.tactics), used: [], hand: [], draw: 0 },
-        inst: { ticks: 0, level: 0, el: {}, picks: [], rnd: 0 }, plays: new Map(), played: [], shield: false, round: 0, evolve: U && U.evolve ? { round: U.evolve.round, done: null } : null };
+        inst: { ticks: 0, level: 0, el: {}, picks: [] }, plays: new Map(), played: [], shield: false, round: 0, evolve: U && U.evolve ? { round: U.evolve.round, done: null } : null };
     if (U && U.tut && typeof circuitTutorialLessonBegin === "function") circuitTutorialLessonBegin(def.id);   // (THE CIRCUIT'S TUTORIAL: the match's scripted lesson, js/circuittutorial.js)
 }
 // ── ITS EGG EVOLVES (the owner, 2026-12-06: "one of his eggs evolves mid-fight"; "It spends an energy card": as you evolve yours, by giving up an energy card of its element; FACILITY-CIRCUIT.md §0).
@@ -143,11 +143,11 @@ function _ccBack(a, paid) { const R = _ccRob(); if (!R || !paid || !paid.length)
 function _ccCost(a, id) { return typeof tacticCostFor === "function" ? tacticCostFor(id, a.role === "hybrid" ? "brawler" : a.role) : (CARD_CHANCE[id] && CARD_CHANCE[id].cost) || 0; }   // (THE CLASS-CARD RULE: free for its class, +1 for another)
 function _ccOwn(id) { return typeof tacticNeedsOwn === "function" ? tacticNeedsOwn(id) : null; }
 
-// ── ITS INSTINCT (as yours: js/cardbattle.js instinctTick; its levels taken at once, each one more card a round at random, as yours since 2026-12-19) ──
+// ── ITS INSTINCT (as yours: js/cardbattle.js instinctTick; its levels taken at once, by its style) ──
 function circuitInstTick(n, at) {
     const R = _ccRob(); if (!R || !(n > 0) || typeof instinctOn !== "function" || !instinctOn()) return; const I = R.inst; I.ticks += n;
-    while (I.level < INSTINCT.top && I.ticks >= INSTINCT.perLevel - 1e-9) { I.ticks -= INSTINCT.perLevel; I.level++; I.rnd = (I.rnd || 0) + 1; I.picks.push("random");   // (A LEVEL'S CARD, AT RANDOM, as yours: one more card a round, energy or tactic at random each round, _ccDraw; until 2026-12-19 its style's pick)
-        _cbLogAdd(R.name + " · INSTINCT " + I.level + " · ONE MORE CARD A ROUND, AT RANDOM", "foe"); }
+    while (I.level < INSTINCT.top && I.ticks >= INSTINCT.perLevel - 1e-9) { I.ticks -= INSTINCT.perLevel; I.level++; const k = R.P.pick[Math.min(I.picks.length, R.P.pick.length - 1)]; I.picks.push(k); if (k === "energy") R.en.draw++; else R.tc.draw++;
+        _cbLogAdd(R.name + " · INSTINCT " + I.level + " · ONE MORE " + (k === "energy" ? "ENERGY" : "TACTIC") + " CARD A ROUND", "foe"); }
     if (I.level >= INSTINCT.top) I.ticks = 0;
     if (at && typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: at.x, y: at.y, text: (n >= 1 ? "+" + n : "+½") + " INSTINCT", color: "#ff4a5a", size: 11, life: 50, vy: -0.04 });
 }
@@ -157,10 +157,8 @@ function _ccInstCard(a, id) { const R = _ccRob(), C = CARD_CHANCE[id]; if (!R ||
 function _ccDraw() {
     const R = _ccRob(); R.round = _cb.round; R.inst.el = {}; R.shield = false; for (const a of _cb.foes) if (a) a._cbTeamShield = false;   // (HOLD THE LINE's shield lasts till its next round, as yours)
     if (!R.tc.pool.length && !R.tc.hand.length && (R.tc.used.length || R.en.used.length)) { R.en.pool = _cbShuffle(R.en.pool.concat(R.en.used)); R.en.used = []; R.tc.pool = _cbShuffle(R.tc.pool.concat(R.tc.used)); R.tc.used = []; _cbLogAdd(R.name + " · SHUFFLE", "foe"); }   // (SHUFFLE, as yours: only with no tactic card in its hand)
-    let xe = 0, xt = 0, eLeft = R.en.pool.length - CIRCUIT_CARDS.draw.energy - R.en.draw, tLeft = R.tc.pool.length - CIRCUIT_CARDS.draw.tactic - R.tc.draw;   // (its Instinct's cards, each energy or tactic at random, as yours: js/cardbattle.js _cbInstDraws)
-    for (let i = 0; i < (R.inst.rnd || 0); i++) { let e = _cbRnd() < INSTINCT.rndEnergy; if (e && eLeft <= 0 && tLeft > 0) e = false; else if (!e && tLeft <= 0 && eLeft > 0) e = true; if (e) { xe++; eLeft--; } else { xt++; tLeft--; } }
-    for (let i = 0; i < CIRCUIT_CARDS.draw.energy + R.en.draw + xe && R.en.hand.length < CIRCUIT_CARDS.max && R.en.pool.length; i++) R.en.hand.push(R.en.pool.pop());
-    for (let i = 0; i < CIRCUIT_CARDS.draw.tactic + R.tc.draw + xt && R.tc.hand.length < CIRCUIT_CARDS.max && R.tc.pool.length; i++) R.tc.hand.push(R.tc.pool.pop());
+    for (let i = 0; i < CIRCUIT_CARDS.draw.energy + R.en.draw && R.en.hand.length < CIRCUIT_CARDS.max && R.en.pool.length; i++) R.en.hand.push(R.en.pool.pop());
+    for (let i = 0; i < CIRCUIT_CARDS.draw.tactic + R.tc.draw && R.tc.hand.length < CIRCUIT_CARDS.max && R.tc.pool.length; i++) R.tc.hand.push(R.tc.pool.pop());
 }
 function _ccHunt(yours) {   // HUNTER's prey: a slowed one of yours, else the one with least health (a tie: the nearer to its forms)
     const slowed = yours.filter(t => t.slowed > 0 && !(t.slowFactor >= 1)); const L = slowed.length ? slowed : yours;
