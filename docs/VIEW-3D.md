@@ -596,3 +596,7 @@ The view's own part about halves, walking and in a battle (the "scene" share hol
 ## 10. The clay look behind a switch (`?clay`, 2026-12-18)
 
 With `?clay` in the address and the view on, the followers approved in clay (DUSTJAW, ADOBE, DUST FEELER, HYDRA STONE) and the cube are drawn in the clay style (`view3d/gameview.js` `clayBody`, from `design/clay/claypass.js`, the same code as the clay pictures). Nothing else changes; without the switch nothing of it is made. What it draws, what stands still and what was checked: `CLAY-STYLE.md` §9.
+
+## 11. The evolve room's own core (2026-12-20; branch `claude/friendly-thompson-w581x0` over `2026-11-17lz`, not stamped)
+
+The evolve room (`UI-STYLE.md` "The evolve room as built") is drawn by `view3d/evolveroom.js` `view3dEvolveRoom`, reached through the view's `evolveRoom(canvas)` (`view3d/gameview.js`). It is a drawing core of its own on a canvas of its own, not the game's scene: the same models (`JOBS`), the toon look and ink edges, a dark hex floor of its own. While it is up, `view3dDraw` (`js/view3d.js`) draws nothing, so only one scene draws at a time; it keeps the bodies it has made while it is open (the forms of every class it was switched to), makes new ones one a frame, and drops its drawing context when it shuts. Measured in headless Chromium: about 400 draws a frame for a Brawler's wheel, about 830 for a Mage's (more parts to its forms); not measured on an iPad (`OPEN-QUESTIONS.md` "The evolve room").

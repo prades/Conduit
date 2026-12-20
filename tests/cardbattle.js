@@ -1261,26 +1261,30 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(r.rocks >= 8 && r.down1 >= 4 && r.down1 < r.rocks && r.down2 === r.rocks, 'its rocks: ' + r.down1 + ' of ' + r.rocks + ' in its turn, ' + r.down2 + ' by the end of the next turn\'s worth');
     });
 
-    check('every Ultimate goes off in a battle and runs out (28: the water line\'s since its stage 3, DUSTJAW\'s, ADOBE\'s and DUST FEELER\'s since the ground line\'s; a form with none yet left out): played, its charge spent, its turn over in time; what it leaves is on the battle\'s clock and gone when its turns are over; your turn comes again; its follower on a square of the room after; the battle on, nothing thrown', () => {
+    check('every Ultimate goes off in a battle and runs out, landing the kinds of hit js/damage.js DMG_ULT names for it (the evolve room shows them: the owner, 2026-12-20, "Mention what type of damage the ultimate does") (28: the water line\'s since its stage 3, DUSTJAW\'s, ADOBE\'s and DUST FEELER\'s since the ground line\'s; a form with none yet left out): played, its charge spent, its turn over in time; what it leaves is on the battle\'s clock and gone when its turns are over; your turn comes again; its follower on a square of the room after; the battle on, nothing thrown', () => {
         const r = J(`(function(){ ${ULT} const out = {};
-            for (const k of Object.keys(EVOLUTIONS).filter(k => !EVOLUTIONS[k].legacy && !formUltPending(k))) {
+            /* (the kinds of hit it lands on the enemies, by its follower: js/damage.js DMG_ULT is held to them; a source-less tick, BURNING's, is a status; put back after) */
+            const _da = dmgApply, _ad = applyDamage; dmgApply = function (t, a, s, e, h) { const W = globalThis.__ultT; if (W && h && s === W.f && W.foes.indexOf(t) >= 0) W.T.add(h.type || (s.isFollower && h.which ? dmgFormType(s, h.which) : 'none')); return _da.apply(this, arguments); };
+            applyDamage = function (t, a, s, e, r, fx, h) { const W = globalThis.__ultT; if (W && !h && s === W.f && W.foes.indexOf(t) >= 0) W.T.add('plain'); return _ad.apply(this, arguments); };
+            try { for (const k of Object.keys(EVOLUTIONS).filter(k => !EVOLUTIONS[k].legacy && !formUltPending(k))) {
                 const A = __shaped(k, [[2, 0], [3, 1], [3, -1]], [[1, 0], [1, 1], [1, -1], [2, -2], [0, 1], [4, 1], [0, -1], [-1, 0]]); if (!A) { out[k] = { err: 'no room' }; continue; }
                 const f = A.f, P = A.P, aimK = cardShapeAim(cardShapeDef(f, 'ult')), aim = aimK === 'foe' ? A.foes[0] : aimK === 'tile' ? { x: P[0] + 2, y: P[1], tile: true } : null, h0 = A.foes.map(a => a.health); f.ultimateCharge = 100;
-                const o = out[k] = { played: false, frames: 0, spent: false, loose: '', clear: 0, err: '' };
+                const o = out[k] = { played: false, frames: 0, spent: false, loose: '', clear: 0, err: '' }; globalThis.__ultT = { f, foes: A.foes, T: new Set() }; const T = globalThis.__ultT.T;
                 try { o.played = cardBattlePlay(f, 'ult', null, aim); if (!o.played) { o.err = 'not played: ' + (_cb.say && _cb.say.text); continue; }
                     o.frames = act(); o.spent = f.ultimateCharge < 100; o.soaked = A.foes.some(a => a.soaked > 0); o.walled = typeof techSecondWalls === 'function' && techSecondWalls().length > 0; o.net = typeof _gm !== 'undefined' && !!_gm.net;
                     o.loose = elementEffects.filter(e => _CU_LAST[e.type] && e.life > 0 && !e._cbUlt && e.type !== 'meteorrain').map(e => e.type).join();   /* (what it left that lasts, not on the battle's clock) */
                     const left = () => elementEffects.some(e => e._cbUlt && e.life > 0) || _cbSquad().some(m => m.jellyShield && m.jellyShield._cbTurns > 0) || cardUltWalls().length > 0 || rotDecoys.length > 0 || A.foes.some(a => a._swallowedBy) || (typeof techSecondWalls === 'function' && techSecondWalls().length > 0) || (typeof _gm !== 'undefined' && !!_gm.net);   /* (a wall of the Technicians' kind: ADOBE's FORT; DUST FEELER's TUNNEL NETWORK: js/groundmoves.js) */
                     for (let n = 0; n < 12 && left() && cardBattleActive(); n++) { pass(); __live(40); } o.clear = left() ? -1 : _cb.round; foesTurn(); o.back = !!_cb.turn && _cb.turn.who === 'you';
                 } catch (e) { o.err = String(e && e.message || e); }
+                globalThis.__ultT = null; o.types = Array.from(T).sort().join(); o.table = (dmgUltTypes(k) || ['(none in the table)']).slice().sort().join();
                 const q = _cb.slots.get(f); o.on = cardBattleActive(); o.sq = !!q && __onHex(q.x, q.y) && !!_cb.lay && facilityRoomIdAt(q.x, q.y) === _cb.lay.room; o.did = A.foes.some((a, i) => a.health < h0[i]) || k === 'jellyram' || k === 'gooproxy' || k === 'coralcrab' || k === 'maw' || ((k === 'tidestrider' || k === 'divepod') && o.soaked) || (k === 'adobe' && o.walled) || (k === 'dustfeeler' && o.net);   /* (RAIN STORM and BUBBLE FLOOD hurt no one: they soak; ADOBE's FORT hurts no one: a wall across the field) */
-            }
+            } } finally { dmgApply = _da; applyDamage = _ad; globalThis.__ultT = null; }
             return out; })()`);
         const bad = [], CLEAR = { tidestrider: 4, divepod: 3, thunderhead: 3, rimestar: 3, igloo: 3, mimic: 4, voidstar: 3, rotshard: 3, shrub: 3, electroskink: 3, blightspider: 5, embercowl: 2, maw: 4, sundew: 4, jellyram: 6, gooproxy: 4, coralcrab: 6, adobe: 4, dustfeeler: 4 };   // (the round by which what it left is gone: a field of n turns has its last turn's worth as round n's enemy turn begins; a hold, a shield, a copy or a wall of n turns goes as its nth enemy turn ends, round n + 1)
         same(Object.keys(r).length, 28, 'the forms');
         for (const k in r) { const o = r[k]; if (o.err) { bad.push(k + ': ' + o.err); continue; }
             if (!o.played || !o.spent) bad.push(k + ' not played or its charge kept'); if (!(o.frames > 0 && o.frames < 300)) bad.push(k + ' its turn: ' + o.frames + ' frames'); if (o.loose) bad.push(k + ' left off the clock: ' + o.loose);
-            if (CLEAR[k] ? o.clear !== CLEAR[k] : !(o.clear > 0)) bad.push(k + ' gone by round ' + o.clear + (CLEAR[k] ? ', not ' + CLEAR[k] : '')); if (!o.back) bad.push(k + ' your turn did not come again'); if (!o.on) bad.push(k + ' ended the battle'); if (!o.sq) bad.push(k + ' its follower off the squares'); if (!o.did) bad.push(k + ' touched no enemy'); }
+            if (CLEAR[k] ? o.clear !== CLEAR[k] : !(o.clear > 0)) bad.push(k + ' gone by round ' + o.clear + (CLEAR[k] ? ', not ' + CLEAR[k] : '')); if (!o.back) bad.push(k + ' your turn did not come again'); if (!o.on) bad.push(k + ' ended the battle'); if (!o.sq) bad.push(k + ' its follower off the squares'); if (!o.did) bad.push(k + ' touched no enemy'); if (o.types !== o.table) bad.push(k + ' landed [' + o.types + '], js/damage.js DMG_ULT says [' + o.table + ']'); }
         same(bad.join(' / '), '', 'the Ultimates that did not');
     });
     check('wired: the page loads js/cardults.js after the shapes, with its boot check; an effect asks the battle\'s clock before its step; the battle asks the Ultimates at its turns', () => {
@@ -1312,7 +1316,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const r = J(`(function(){ ${ULT} const A = __shaped('thunderhead', [[2, 0]]); A.f.ultimateCharge = 100; cardBattlePlay(A.f, 'ult', null, null); __live(3); const on = cardUltFields().map(e => e.type).join(); cardBattleReset(); _cb.phase = 'off'; return { on, off: cardUltFields().length }; })()`);
         same(JSON.stringify(r), '{"on":"thunderstorm","off":0}', 'the fields handed over');
         const f = rd('view3d/fields.js'), v = rd('view3d/gameview.js');
-        ok(/FIELDS\.step\(battling\(\) \? GM\.battleFields : null, f0, GM\.meteor\)/.test(v) && /cardUltFields\(\)/.test(rd('view3d/gamemap.js')) && /'view3d\/fields\.js', 'view3d\/gameview\.js'/.test(rd('tools/view3d.js')), 'wired into the view and its build');
+        ok(/FIELDS\.step\(battling\(\) \? GM\.battleFields : null, f0, GM\.meteor\)/.test(v) && /cardUltFields\(\)/.test(rd('view3d/gamemap.js')) && /'view3d\/fields\.js',[^\]]*'view3d\/gameview\.js'/.test(rd('tools/view3d.js')), 'wired into the view and its build');
         for (const k of ['ring', 'impact', 'quill', 'wavemaker', 'hoverdrift', 'faultSpike']) ok(new RegExp('\\n    ' + k + '\\((e|p)\\) \\{').test(f), k + ' has its 3D burst');
         const b = J(`(function(){ ${ULT} const o = {}, kinds = () => [...new Set(cardUltFields().map(x => x.type || x.kind))].sort().join();
             { const A = __shaped('quillstone', [[2, 0], [0, 2]]); A.f.ultimateCharge = 100; cardBattlePlay(A.f, 'ult', null, null); __live(2); o.quills = kinds(); }

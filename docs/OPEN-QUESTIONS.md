@@ -156,13 +156,19 @@ The agent's readings, for the owner to play and confirm or change:
 1. **JELLY's trait** (designed, never built): "being pushed or pulled earns it half a tick". With whole ticks only (the owner, 2026-12-20), a whole tick, or something else?
 2. **The pace of Instinct:** a status now earns a whole tick, twice what it did; in a battle of statuses the levels come faster. Not measured; watch it in play.
 
-## The evolve room (2026-12-20, drafts on the branch `claude/friendly-thompson-w581x0`, A in a dark room picked; `UI-STYLE.md` "The evolve room"; nothing built yet)
+## The evolve room (2026-12-20, branch `claude/friendly-thompson-w581x0`; A in a dark room picked, built over `2026-11-17lz`, not stamped; `UI-STYLE.md` "The evolve room" and "The evolve room as built")
 1. ~~**Which draft**~~ **Answered 2026-12-20:** A, the turntable (the owner: "A, dark room plz").
-2. **Turning the wheel:** a swipe anywhere, a drag on the wheel itself, arrows, or a tap on a form. Does it snap to each place?
-3. **A dim form:** can the wheel stop on a locked form to show its stats and attacks (ACCEPT staying dim), or does it pass over it?
-4. **The stats against now:** show how each stat changes from the follower as it is (+10 HEALTH and the like), or the form's own alone as the drafts do?
-5. **The moment of evolving:** what happens when ACCEPT is tapped (a flash, the card breaking, the follower changing on the pedestal) and where the player goes after (back to the roster).
+2. **Turning the wheel:** a swipe anywhere, a drag on the wheel itself, arrows, or a tap on a form. Does it snap to each place? *The agent's, provisional, as built:* a swipe across the room, ◀ ▶, a tap on a form's tag or a dot, the arrow keys; it settles on each place.
+3. **A dim form:** can the wheel stop on a locked form to show its stats and attacks (ACCEPT staying dim), or does it pass over it? *The agent's, provisional, as built:* it stops there and shows them; ACCEPT shows a lock and the reason.
+4. **The stats against now:** show how each stat changes from the follower as it is (+10 HEALTH and the like), or the form's own alone as the drafts do? *The agent's, provisional, as built:* the form's own alone, each bar against the best of the wheel's forms.
+5. **The moment of evolving:** what happens when ACCEPT is tapped (a flash, the card breaking, the follower changing on the pedestal) and where the player goes after (back to the roster). *The agent's, provisional, as built:* the room shuts back to the roster, which shows the new form; no flash yet.
 6. **The room's look:** ~~the battle stage's pale floor (A and C) or a dark room (B)~~ **answered 2026-12-20: a dark room** ("A, dark room plz"). Still open: the follower's own place, or the same room for every follower (the agent's for now: the same dark room for all).
+7. ~~**Switching class in the room**~~ **Answered 2026-12-20:** "Evolve into any class" (a tab fills the wheel with that class's forms; ACCEPT evolves it into that class for good), the tabs "Top, by EVOLVE".
+8. **The tutorial's tray:** in the Circuit's tutorial the squad card's own tray after the second match (`partyFlyEvolve`) still opens the old way, not the room. Should the tutorial open the room too?
+9. **An old iPad's frame rate:** the room draws about 400 to 830 draws a frame (the Mage's wheel the most); not measured on a real iPad.
+11. ~~**The Ultimate's place**~~ **Answered 2026-12-20:** a large box of its own under the panel, with a picture of it in use in battle. Open: the pictures are the busiest moment the tool caught on the catalog's pale stage, one dummy; a dark stage like the room's, more dummies, or each picture chosen by eye could come next.
+12. **The statuses explained:** the attacks name statuses (SLOWED, POISONED, BURNING...) in the card battles' words; what each does is not said in the room. A line for each status named (STUNNED loses its turn, SLOWED one action point: the owner's rules of 2026-12-06) could go under the Secondary.
+10. **The empty place's tag:** the place it starts on is the follower as it is (no tag over it, a pale plate). Should it say something (AS IT IS)?
 
 ## The glass look (2026-12-20, build `2026-11-17lz`, branch `claude/friendly-thompson-w581x0`; `UI-STYLE.md` "The glass look as built")
 1. **Blurred or not:** the interview's option the owner picked read "See-through, not blurred"; the drafts the owner approved ("Yes! Looks great") were drawn with a blur behind the panes, and the build follows the drafts. `?glassblur=off` shows it without. Which is meant?

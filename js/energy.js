@@ -132,7 +132,11 @@ function energyStart(f, el) {
 }
 
 // ── EVOLVING BY SACRIFICE (see the top): why this follower cannot be evolved into this element's form now, or null when it can; and the deed ──
-function energyEvolveWhyNot(f, el) {
+// THE CLASS IT EVOLVES INTO (the evolve room's class tabs, js/evolveroom.js; the owner, 2026-12-20: "You also need to be able to switch the different class types within this", and asked what a switch
+// does, "Evolve into any class"): `role` (brawler, sniper, camper: js/commandcenter.js ATTACK_STYLES), when given, is the class whose form it takes; its class is that form's for good once it has
+// evolved (as an evolved form's class always is: js/evolution.js). Without it, its own class, as before.
+function _energyAs(f, role) { return f && role && role !== f.role && typeof ATTACK_STYLES !== "undefined" && ATTACK_STYLES.some(s => s.id === role) ? Object.assign({}, f, { role }) : f; }
+function energyEvolveWhyNot(f, el, role) {
     if (!energySacrificeOn()) return "NOT THIS GAME";   // (with the slots, a follower evolves on its own at level ENERGY.evolveLevel with a card in its slot: js/evolution.js evoCheck)
     if (!energyFor(f) || f.dead || f.team !== "green") return "FOLLOWERS ONLY";
     if (f.evolved) return "EVOLVED ALREADY";
@@ -142,16 +146,17 @@ function energyEvolveWhyNot(f, el) {
     if (el == null) return null;   // (asked only whether it is ready)
     if (!energyElementOk(el)) return "NO SUCH CARD";
     if (energyCount(el) < 1) return "NO " + energyLabel(el) + " ENERGY CARD";
-    if (typeof evolutionForElement === "function" && !evolutionForElement(f, el)) return "NO " + energyLabel(el) + " FORM FOR ITS CLASS YET";
+    if (typeof evolutionForElement === "function" && !evolutionForElement(_energyAs(f, role), el)) return "NO " + energyLabel(el) + " FORM FOR " + (_energyAs(f, role) !== f ? "THAT" : "ITS") + " CLASS YET";
     return null;
 }
 function energyEvolveReady(f) { return !energyEvolveWhyNot(f, null); }   // (at level ENERGY.evolveLevel or above, unevolved, yours, out of a battle: whether or not you hold a card)
 // one card of the element given up for good; it takes that element and its form (js/evolution.js evoApply: the molt, its stats, EVOLVED over its head). True when it did.
-function energyEvolve(f, el) {
-    if (energyEvolveWhyNot(f, el)) return false;
-    const d = typeof evolutionForElement === "function" ? evolutionForElement(f, el) : null; if (!d) return false;
+function energyEvolve(f, el, role) {
+    if (energyEvolveWhyNot(f, el, role)) return false;
+    const d = typeof evolutionForElement === "function" ? evolutionForElement(_energyAs(f, role), el) : null; if (!d) return false;
     energyStock[el] = energyCount(el) - 1;
     energySetElement(f, el);
+    if (_energyAs(f, role) !== f && d.role) f.role = d.role;   // (THE CLASS IT EVOLVES INTO: the form's, above)
     if (typeof evoApply === "function") evoApply(f, d); else f.evolved = d.id;
     f.energy = [];
     if (typeof partyBarRender === "function") partyBarRender(true);
