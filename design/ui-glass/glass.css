@@ -1,0 +1,55 @@
+/* The glass look, a draft (docs/UI-STYLE.md "The glass look: the interview"): clear glossy glass, coloured edges, a little glow, the slant kept.
+   Laid over the live game by design/ui-glass/shoot.js; nothing in the game loads it. */
+#gl { position: fixed; inset: 0; pointer-events: none; z-index: 99999; font-family: var(--ff, 'Saira'), system-ui, sans-serif; color: #fff; --sk: -9deg; --ink: rgba(4, 9, 22, 0.92); }
+#gl * { box-sizing: border-box; }
+#gl .g { position: absolute; --e: #7fe8ff; --e2: #2a6cff; --gw: rgba(127, 232, 255, 0.45); }
+/* the pane: its tinted clear glass, a frosted back, a bright top lip */
+#gl .g > .gl, #gl .g > .ge, #gl .g > .gs { position: absolute; inset: 0; transform: skewX(var(--sk)); border-radius: 9px; }
+#gl .g > .gl {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.14) 42%, rgba(200, 220, 255, 0.04) 54%, rgba(20, 34, 64, 0.20) 100%), rgba(30, 46, 80, 0.16);
+  -webkit-backdrop-filter: blur(7px) saturate(1.8) brightness(0.9); backdrop-filter: blur(7px) saturate(1.8) brightness(0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.22), 0 8px 22px rgba(4, 10, 26, 0.32);
+}
+/* its coloured edge, light at the top corner */
+#gl .g > .ge {
+  padding: 2px; background: linear-gradient(155deg, #ffffff 0%, var(--e) 22%, var(--e) 62%, var(--e2) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+/* the gloss: a streak across its upper half */
+#gl .g > .gs { background: linear-gradient(104deg, transparent 0 9%, rgba(255, 255, 255, 0.55) 11%, rgba(255, 255, 255, 0.14) 21%, transparent 31%, transparent 62%, rgba(255, 255, 255, 0.16) 66%, transparent 72%); clip-path: inset(0 0 52% 0 round 9px 9px 0 0); }
+#gl .g.glow > .gl { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.22), 0 8px 22px rgba(4, 10, 26, 0.32), 0 0 18px var(--gw); }
+#gl .g > .bd, #gl .ff { font-family: var(--ff, 'Saira'), system-ui, sans-serif; }
+#gl .g > .bd { position: relative; width: 100%; height: 100%; }
+#gl .t { text-shadow: 0 1px 0 var(--ink), 0 0 1px var(--ink), 0 0 2px var(--ink), 0 0 8px rgba(4, 9, 22, 0.6); }
+#gl .hd { font-style: italic; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+#gl .sm { font-weight: 600; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.92; }
+
+/* a recess in the glass (a cubicle, a cubby): darker, shadowed inside, lit along its lower lip */
+#gl .rc { position: absolute; transform: skewX(var(--sk)); border-radius: 6px; background: linear-gradient(180deg, rgba(4, 10, 24, 0.48), rgba(4, 10, 24, 0.26)); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(255, 255, 255, 0.32), 0 1px 0 rgba(255, 255, 255, 0.10); }
+#gl .rc.now { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(255, 255, 255, 0.32), 0 0 0 1.5px var(--e), 0 0 14px var(--gw); }
+
+/* the squad shelf */
+#gl .bay .pic { position: absolute; transform: skewX(var(--sk)); border-radius: 7px; overflow: hidden; background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.28), rgba(10, 20, 40, 0.5) 70%); box-shadow: inset 0 0 0 2px var(--e), inset 0 2px 6px rgba(0, 0, 0, 0.5), 0 0 10px var(--gw); }
+#gl .bay .pic img { position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); transform: skewX(calc(-1 * var(--sk))); object-fit: cover; }
+#gl .tube { position: absolute; height: 7px; transform: skewX(var(--sk)); border-radius: 4px; background: rgba(4, 10, 24, 0.55); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.35); overflow: hidden; }
+#gl .tube > b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: linear-gradient(180deg, #d6ffe0 0%, #5cf08a 35%, #1fb85a 100%); box-shadow: 0 0 6px rgba(92, 240, 138, 0.6); }
+#gl .tube.red > b { background: linear-gradient(180deg, #ffe0d6 0%, #ff7a52 35%, #d8361a 100%); box-shadow: 0 0 6px rgba(255, 110, 70, 0.6); }
+#gl .tube > b::after { content: ""; position: absolute; left: 2px; right: 2px; top: 1px; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, 0.75); }
+#gl .cub { position: absolute; width: 15px; height: 18px; }
+#gl .cub .gem { position: absolute; inset: 2px; transform: skewX(var(--sk)); border-radius: 4px; background: radial-gradient(circle at 35% 28%, #ffffff 0 12%, var(--c) 46%, var(--c2) 100%); box-shadow: 0 0 7px var(--c), inset 0 -2px 3px rgba(0, 0, 0, 0.35); }
+#gl .cub .gem svg { position: absolute; left: 50%; top: 50%; width: 11px; height: 11px; transform: translate(-50%, -50%) skewX(calc(-1 * var(--sk))); fill: rgba(4, 9, 22, 0.85); color: rgba(4, 9, 22, 0.85); }
+#gl .mark { position: absolute; font-size: 8.5px; font-weight: 700; letter-spacing: 0.1em; opacity: 0.9; }
+#gl .lv { position: absolute; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; padding: 0 5px; line-height: 14px; border-radius: 3px; transform: skewX(var(--sk)); background: rgba(4, 10, 24, 0.55); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4); }
+#gl .lv > span { display: inline-block; transform: skewX(calc(-1 * var(--sk))); }
+#gl .seg { position: absolute; height: 7px; width: 26px; transform: skewX(var(--sk)); border-radius: 2px; background: linear-gradient(180deg, #fff6c8, #ffd84a 45%, #d8a010); box-shadow: 0 0 6px rgba(255, 216, 74, 0.55); }
+
+/* the enemy pins' labels */
+#gl .hex { position: absolute; width: 30px; height: 27px; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); background: linear-gradient(160deg, #fff, var(--e) 40%, var(--e2)); }
+#gl .hex::before { content: ""; position: absolute; inset: 2.5px; clip-path: inherit; background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(30, 50, 90, 0.55) 55%, rgba(10, 20, 40, 0.75)); }
+#gl .hex svg { position: absolute; left: 50%; top: 50%; width: 15px; height: 15px; transform: translate(-50%, -50%); }
+
+/* the turn's band (the big moment) */
+#gl .band > .gl { border-radius: 0; }
+#gl .band > .ge { border-radius: 0; padding: 2px 0; }
+#gl .band > .gs { border-radius: 0; clip-path: inset(0 0 50% 0); }
+#gl .btn .bd { display: flex; align-items: center; justify-content: center; }
