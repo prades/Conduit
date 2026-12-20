@@ -281,7 +281,7 @@ function _ccInstCard(a, id) { const R = _ccRob(), C = CARD_CHANCE[id]; if (!R ||
 function _ccDraw() {
     const R = _ccRob(); R.round = _cb.round; R.inst.el = {}; R.shield = false; for (const a of _cb.foes) if (a) a._cbTeamShield = false;   // (HOLD THE LINE's shield lasts till its next round, as yours)
     const rep = R.opened ? _cbDullFlush(R, true) : 0; if (rep) _cbLogAdd(R.name + " · " + rep + (rep === 1 ? " CARD" : " CARDS") + " DISCARDED AND REPLACED", "foe");   // (THE DISCARD: what it dulled last round, replaced first, with its draw below)
-    if (!R.tc.pool.length && R.tc.used.length) { _cbPileShuffle(R, R.en.pool, R.tc.pool.concat(R.tc.used)); R.tc.used = []; _cbLogAdd(R.name + " · SHUFFLE", "foe"); }   // (SHUFFLE, as yours: only once its deck is empty, the owner, 2026-12-20, "Only when the deck is empty")
+    if (!R.tc.pool.length && R.tc.used.length) { _cbPileShuffle(R, R.en.pool, R.tc.pool.concat(R.tc.used)); R.tc.used = []; R.en.used = []; _cbLogAdd(R.name + " · SHUFFLE", "foe"); }   // (SHUFFLE, as yours: only once its deck is empty, the owner, 2026-12-20, "Only when the deck is empty")
     R.opened = true; _cbPileDraw(R, rep + Math.max(1, R.inst.level));   // (its round's draw: its Instinct level, off the top, its first round too: no opening hand since 2026-12-20. THE DECK HELPER's REFRESH HAND, its, REMOVED 2026-12-20)
 }
 function _ccHunt(yours) {   // HUNTER's prey: a slowed one of yours, else the one with least health (a tie: the nearer to its forms)

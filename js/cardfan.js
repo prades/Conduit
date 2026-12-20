@@ -218,15 +218,16 @@ function _cfBank(E) {
     if (!_cf.bank || !_cf.bank.isConnected) { const b = document.createElement("div"); b.id = "cbBank"; b.setAttribute("role", "group");
         b.innerHTML = '<i class="cbk-ring" aria-hidden="true"></i><div class="cbk-orbit"></div><b class="cbk-n"></b><i class="cbk-nm">ENERGY</i>';
         b.addEventListener("pointerdown", _cfBankDown); E.scr.appendChild(b); _cf.bank = b; _cf.bankKey = ""; if (_cf.linkId === undefined) _cf.linkId = S && S.link ? S.link.id : 0; }
-    const B = _cf.bank, show = !!(S && S.on); if (B.hidden !== !show) B.hidden = !show; if (!show) return;
+    const B = _cf.bank, show = !!(S && S.on); if (B.hidden !== !show) B.hidden = !show; if (!show || typeof B.querySelector !== "function") return;   // (a test's stand-in page: its state only)
     const yours = typeof _cb !== "undefined" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing, L = S.link, fresh = !!L && L.id !== _cf.linkId;
     const key = S.energy.join() + "|" + S.cap + "|" + (yours ? 1 : 0) + "|" + (L ? L.id : 0); if (key === _cf.bankKey) return; _cf.bankKey = key;
     const n = S.energy.length, from = fresh ? n - L.got : n, sz = n > CF_BANK.many ? CF_BANK.small : CF_BANK.orb;
-    B.style.setProperty("--o", sz + "px");
-    B.querySelector(".cbk-orbit").innerHTML = S.energy.map((el, i) => '<i class="cbk-orb' + (yours ? " ready" : "") + (i >= from ? " cbk-new" : "") + '" data-kind="energy" data-id="' + _cfEsc(el) + '" style="--k:' + _cfElCol(el) + ";--a:" + Math.round(i * 360 / Math.max(1, n)) + "deg" + (i >= from ? ";--d:" + (CF_BANK.fly + (i - from) * CF_BANK.gap) + "ms" : "") + '" title="' + _cfEsc((typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY: drag it onto one of yours") + '">' + _cfElIcon(el, Math.round(sz * 0.62)) + '</i>').join("");
-    B.querySelector(".cbk-n").innerHTML = n + "<small>/" + S.cap + "</small>";
-    B.classList.toggle("full", n >= S.cap); B.classList.toggle("empty", !n);
-    B.setAttribute("aria-label", "Energy bank: " + n + " of " + S.cap);
+    if (B.style && typeof B.style.setProperty === "function") B.style.setProperty("--o", sz + "px");
+    const orbit = B.querySelector(".cbk-orbit"), num = B.querySelector(".cbk-n"); if (!orbit || !num) return;
+    orbit.innerHTML = S.energy.map((el, i) => '<i class="cbk-orb' + (yours ? " ready" : "") + (i >= from ? " cbk-new" : "") + '" data-kind="energy" data-id="' + _cfEsc(el) + '" style="--k:' + _cfElCol(el) + ";--a:" + Math.round(i * 360 / Math.max(1, n)) + "deg" + (i >= from ? ";--d:" + (CF_BANK.fly + (i - from) * CF_BANK.gap) + "ms" : "") + '" title="' + _cfEsc((typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY: drag it onto one of yours") + '">' + _cfElIcon(el, Math.round(sz * 0.62)) + '</i>').join("");
+    num.innerHTML = n + "<small>/" + S.cap + "</small>";
+    if (B.classList) { B.classList.toggle("full", n >= S.cap); B.classList.toggle("empty", !n); }
+    if (B.setAttribute) B.setAttribute("aria-label", "Energy bank: " + n + " of " + S.cap);
     if (fresh) { _cf.linkId = L.id; _cfLink(L); }
 }
 function _cfBankDown(ev) {   // an orb pressed: lifted as an energy card of the hand was (js/cardbattle.js _cbDragStart: only ready in your planning)
