@@ -241,3 +241,15 @@ The owner, after playing: "One thing I noticed is that the energy somehow in my 
 - **The hand** holds as many cards as your Instinct level (six at the top); a draw over it stays on the deck; a hand already over it keeps its cards and draws none.
 - **The robots** the same, each by its own level.
 - **Open** (`OPEN-QUESTIONS.md`): with the draw and the hand both the level, UPLINK, SLEIGHT and LUCKY DRAW add nothing while the hand is at its level; may they (and BACKUP, SECOND WIND's card) go over the cap?
+
+### The cards the caps silenced, and turn 1 (the owner, 2026-12-20, by question boxes; **Designed, to build**)
+
+The owner: "Interview me with heavy details about the features in dispute."
+
+- **UPLINK** (the Technomancer's cube option, Instinct 4, 2 energy): "Raise your hand cap by 1": for the rest of the battle your hand holds one more than your Instinct level and you draw one more.
+- **SLEIGHT** (an equip card): "Raise your hand cap by 1": while worn, your hand holds one more and you draw one more; "No, one SLEIGHT counts" (a second worn adds nothing).
+- **LUCKY DRAW** (an equip card): "Start with +1 hand cap": the first turn of a battle your hand holds and draws one more.
+- **Stacking:** "Each adds 1, no ceiling" (6 is no longer the hand's hard ceiling when these raise it).
+- **BACKUP and SECOND WIND:** "Yes, they may go over" (as built: their card comes to the hand even when it is full).
+- **Turn 1:** "1 energy to start": a battle's bank opens with 1 energy.
+- **The robots:** "Same rules if they hold one".
