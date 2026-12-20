@@ -174,7 +174,7 @@
     <h1>Conduit</h1>
     <div class="subtitle">The game bible</div>
     <p class="lede">The Crystal runs a tournament in its facility. Gather three followers, build a deck, and challenge its robots to card battles on a floor of hexagons.</p>
-    <div class="facts"><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="Object.keys(CARD_CHANCE).length">82</span></b><span>tactic cards</span></div><div class="fact" style="--c:var(--electric)"><b><span class="n" data-k="Object.keys(EQUIP_CARDS).length">128</span></b><span>equip cards</span></div><div class="fact" style="--c:var(--violet)"><b><span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">9</span></b><span>elements</span></div><div class="fact" style="--c:var(--toxic)"><b><span class="n" data-k="Object.values(EVOLUTIONS).filter(function (e) { return !e.legacy &amp;&amp; !e.aside; }).length">27</span></b><span>follower forms</span></div><div class="fact" style="--c:var(--red)"><b><span class="n" data-k="CIRCUIT.robots.length">7</span></b><span>robots</span></div><div class="fact" style="--c:var(--ice)"><b><span class="n" data-k="battleStageHexes().cells.length">61</span></b><span>hexes in a battle</span></div><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="FACILITY_MAP.rooms.length">66</span></b><span>rooms</span></div></div>
+    <div class="facts"><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="Object.keys(CARD_CHANCE).length">81</span></b><span>tactic cards</span></div><div class="fact" style="--c:var(--electric)"><b><span class="n" data-k="Object.keys(EQUIP_CARDS).length">128</span></b><span>equip cards</span></div><div class="fact" style="--c:var(--violet)"><b><span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">9</span></b><span>elements</span></div><div class="fact" style="--c:var(--toxic)"><b><span class="n" data-k="Object.values(EVOLUTIONS).filter(function (e) { return !e.legacy &amp;&amp; !e.aside; }).length">27</span></b><span>follower forms</span></div><div class="fact" style="--c:var(--red)"><b><span class="n" data-k="CIRCUIT.robots.length">7</span></b><span>robots</span></div><div class="fact" style="--c:var(--ice)"><b><span class="n" data-k="battleStageHexes().cells.length">61</span></b><span>hexes in a battle</span></div><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="FACILITY_MAP.rooms.length">66</span></b><span>rooms</span></div></div>
     <div class="meta">Rewritten 18 December 2026 for the card game · a number or word with a dotted underline is read from the code (hover or long-press it for where) and checked by <code>tests/bible.js</code></div>
   </div>
 </header>
@@ -373,6 +373,13 @@
           but next turn it will be put in the discard and replaced, the option is available during the turn not after”; “Any number, free”). While you plan, tap a card's ✕ DISCARD chip: the card is
           dimmed with DISCARD across it and cannot be played; its chip, ↺ KEEP, undoes it. Any card of the hand may be dulled, energy too. At the start of your next turn every dulled card goes to the
           used pile and is replaced one for one off the top, before the Instinct draw, the hand still <span class="n" data-k="DECK_RULE.max">6</span> at most. (The chip is the agent's control, provisional.)</li>
+        <li><b>The deck helper</b> (the owner, 2026-12-20: “a deck helper little robot that kind of hovers around the hand, and its options are search energy and refresh hand”). A small drone, DECK BOT,
+          hovers over BATTLE LOG, RUN and END TURN: DECK n · USED n (the cards left to draw and the used pile) and two toggles, free, each turn, both at once if you like, switched only while you plan
+          and undone by a second tap. <b>SEARCH ENERGY</b>: your next draw holds at least one energy card when the deck has one (the deck's next energy card); it switches off after that draw.
+          <b>REFRESH HAND</b>: only while your Instinct level is at least the number of cards in your hand (a dulled card counts); at your next turn every card of the hand, dulled ones too, goes to the
+          used pile and as many fresh cards come, instead of the Instinct draw. Below the level the drone says so (INSTINCT 2 · HAND 5 · DISCARD CARDS ONE BY ONE) and the DISCARD chips pulse.
+          A robot refreshes its hand by the same rule when two or more of its cards are too dear for its energy; else it dulls the one dearest card. Hidden in the Circuit tutorial's scripted rounds.
+          (The name and the look are the agent's, provisional.)</li>
         <li><b>Energy is attached.</b> Drag an energy card onto a follower. Energy of the follower's own element stays on it for the battle. Energy of another element pays this round only and is gone at its end.
           Energy you leave unplaced is attached to a follower for you at END TURN.</li>
         <li><b>Each matching energy left on a follower</b> strengthens its Secondary and its Ultimate by <span class="n" data-k="ENERGY_HAND.boost" data-f="pct">10%</span>.
@@ -398,7 +405,7 @@
           (“Drop the extra card”). UPLINK (the owner, 2026-12-19: “Keep it”) and SLEIGHT still add one card a round over the level. EVOLVE is to be renamed and reworked after an interview (“Interview me later”).</li>
         <li><b>The cube's options</b> open by Instinct level (<a href="#battles-cube">your part</a>).</li>
       </ul>
-      <p class="muted">One tactic card is paid in Instinct, not energy: DEAD MAN'S SWITCH, <span class="n" data-k="CARD_CHANCE.dead_mans_switch.instinct">3</span> Instinct.</p>
+      <p class="muted">One card is paid in Instinct, not energy: the trick card DEAD MAN'S SWITCH (the cube's, any class's, since 2026-12-20), <span class="n" data-k="CUBE_OPTIONS.dead_mans_switch.instinct">3</span> Instinct.</p>
 
       <h3 id="battles-status">Statuses and combos</h3>
       <p>A status lasts a number of turns. The 3D view draws a look for each of <span class="n" data-k="STATUS_LOOKS.length">9</span> on every body. <b>Implemented.</b></p>
@@ -561,12 +568,12 @@
       </ul>
 
       <h3 id="cards-tactic">Tactic cards</h3>
-      <p>The cards you build a deck from. The code has <span class="n" data-k="Object.keys(CARD_CHANCE).length">82</span>. <b>Implemented</b>, each checked by <code>tests/cardbattle.js</code>;
+      <p>The cards you build a deck from. The code has <span class="n" data-k="Object.keys(CARD_CHANCE).length">81</span>. <b>Implemented</b>, each checked by <code>tests/cardbattle.js</code>;
         the costs and most numbers are the agent's, provisional.</p>
       <ul>
         <li><b>MODIFY</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;modify&quot;; }).length">31</span>): it goes on one attack of a follower,
           you pick which, or on its block. It is not the follower's turn. MODIFY cards stack. A card not struck with is gone with the round.</li>
-        <li><b>ACTION</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;action&quot;; }).length">33</span>): it is the follower's one thing that round.</li>
+        <li><b>ACTION</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;action&quot;; }).length">32</span>): it is the follower's one thing that round.</li>
         <li><b>ACT TWICE</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;twice&quot;; }).length">4</span>): the follower gets a second turn that round. The rare ones.
           <b>It shows as two roster tiles</b>, 1ST and 2ND, an order on each (the owner, 2026-12-19: “a second roster tile for that follower”); RESET on the 2ND takes back the second order alone.</li>
         <li><b>TEAM</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;team&quot;; }).length">7</span>) and <b>RESONANCE</b>
@@ -655,7 +662,6 @@
         <tr><td><span class="n" data-k="CARD_CHANCE.restore.name">RESTORE</span></td><td><span class="n" data-k="tacticFaceModel(&quot;restore&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;restore&quot;)">2</span></td><td><span class="n" data-k="CARD_CHANCE.restore.fx">Each heals 10% of its health and gains 1 energy of its own element.</span></td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.stand_firm.name">STAND FIRM</span></td><td><span class="n" data-k="tacticFaceModel(&quot;stand_firm&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;stand_firm&quot;)">2</span></td><td><span class="n" data-k="CARD_CHANCE.stand_firm.fx">Till its next turn, that ally cannot fall below 1 health.</span></td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.on_a_roll.name">ON A ROLL</span></td><td><span class="n" data-k="tacticFaceModel(&quot;on_a_roll&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;on_a_roll&quot;)">1</span></td><td><span class="n" data-k="CARD_CHANCE.on_a_roll.fx">No attack this turn. Each knockout: its attacks +25%, all battle.</span></td></tr>
-        <tr><td><span class="n" data-k="CARD_CHANCE.dead_mans_switch.name">DEAD MAN'S SWITCH</span></td><td><span class="n" data-k="tacticFaceModel(&quot;dead_mans_switch&quot;).who">Any follower</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;dead_mans_switch&quot;)">0</span></td><td><span class="n" data-k="CARD_CHANCE.dead_mans_switch.fx">No attack this turn. Till its next turn, the enemy that knocks it out falls too. Pays 3 Instinct, no energy.</span></td></tr>
         <tr><td><span class="n" data-k="CARD_CHANCE.refresh.name">REFRESH</span></td><td><span class="n" data-k="tacticFaceModel(&quot;refresh&quot;).who">MAGEs only</span></td><td class="num"><span class="n" data-k="tacticCost(&quot;refresh&quot;)">1</span></td><td><span class="n" data-k="CARD_CHANCE.refresh.fx">Each ally beside it: its Secondary's cooldown ends. Ready now.</span></td></tr>
       </table></div></div></details>
       <details class="dec" open><summary>The ACT TWICE cards</summary><div><div class="tw"><table>
@@ -829,17 +835,17 @@
           <td><span class="n" data-k="CIRCUIT.robots[0].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">QUILLSTONE</span></td>
           <td class="num"><span class="n" data-k="CIRCUIT.robots[0].level">4</span></td>
           <td><span class="n" data-k="circuitDeckOf(&quot;carrier_fire&quot;, 1).energy.length">10</span> energy (<span class="n" data-k="circuitDeckOf(&quot;carrier_fire&quot;, 1).energy.filter(function (e) { return e === &quot;none&quot;; }).length">2</span> NEUTRAL), <span class="n" data-k="circuitDeckOf(&quot;carrier_fire&quot;, 1).tactics.length">10</span> tactic cards</td>
-          <td><b>VANGUARD.</b> It always attacks and never blocks; every damage card goes on its hit. It walks the Server Room.</td></tr>
+          <td><b>VANGUARD.</b> All its followers on the nearest of yours; one out of reach walks at it and plays no card, then strikes with CHARGE once it has walked. It never blocks; ON A ROLL only with nothing else to play; RAW POWER never beside a status card. It walks the Server Room.</td></tr>
         <tr><td><span class="n" data-k="CIRCUIT.robots[1].name">ICE CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[1].style)">ICE</span></td>
           <td><span class="n" data-k="CIRCUIT.robots[1].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">FROST MAW, RIMESTAR</span></td>
           <td class="num"><span class="n" data-k="CIRCUIT.robots[1].level">6</span></td>
           <td><span class="n" data-k="circuitDeckOf(&quot;carrier_ice&quot;, 1).energy.length">10</span> energy (<span class="n" data-k="circuitDeckOf(&quot;carrier_ice&quot;, 1).energy.filter(function (e) { return e === &quot;none&quot;; }).length">2</span> NEUTRAL), <span class="n" data-k="circuitDeckOf(&quot;carrier_ice&quot;, 1).tactics.length">10</span> tactic cards</td>
-          <td><b>HUNTER.</b> It slows first, then sends all its followers at the slowed one or the one of yours with least health, with MARK and FINISH. It keeps to the Experiment Lab.</td></tr>
+          <td><b>HUNTER.</b> Its first follower to act puts PIERCE on the weakest of yours it can strike; the ones after it strike that one, SHATTER on the slow; with one of yours slowed, all on it. MARK only with a striker after it; HOLD THE LINE only under threat. It keeps to the Experiment Lab.</td></tr>
         <tr><td><span class="n" data-k="CIRCUIT.robots[2].name">BRAK</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[2].style)">GROUND</span></td>
           <td><span class="n" data-k="CIRCUIT.robots[2].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">DUSTJAW, ADOBE, DUST FEELER</span></td>
           <td class="num"><span class="n" data-k="CIRCUIT.robots[2].level">7</span></td>
           <td><span class="n" data-k="circuitDeckOf(&quot;brak&quot;, 1).energy.length">10</span> energy (<span class="n" data-k="circuitDeckOf(&quot;brak&quot;, 1).energy.filter(function (e) { return e === &quot;none&quot;; }).length">0</span> NEUTRAL), <span class="n" data-k="circuitDeckOf(&quot;brak&quot;, 1).tactics.length">10</span> tactic cards</td>
-          <td><b>QUAKE.</b> It slows all of yours first, then sinks them with SINKHOLE while they are bunched (the owner, 2026-12-13). It stands in The Underground.</td></tr>
+          <td><b>QUAKE.</b> It slows all of yours first, then sinks them with SINKHOLE while they are bunched (the owner, 2026-12-13). While yours are apart its ADOBE drops its BOULDER on the one farthest out, to drive it in; its DUSTJAW saves for SINKHOLE (SAVING FOR SINKHOLE). It stands in The Underground.</td></tr>
       </table></div>
       <p><b>The arena's four</b> (the owner, 2026-12-18: “create a basic tier of interactable, duelable robots within the circuit and arena.”; “One per missing element”, “Arena rim, they roam”).
         They roam the rim of <a href="#world-arena">the arena</a>'s bowl, each a stretch of its own. Their decks are the agent's, provisional; the owner plays them first.</p>
@@ -847,17 +853,22 @@
         <tr><th>Robot</th><th>Element</th><th>Its three followers</th><th>Its style, as coded</th></tr>
         <tr><td><span class="n" data-k="CIRCUIT.robots[3].name">CORE CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[3].style)">CORE</span></td>
           <td><span class="n" data-k="CIRCUIT.robots[3].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">JELLY RAM, HORNSHELL, HAMMER SLUG</span></td>
-          <td><b>BULWARK.</b> Each follower goes for the one of yours that struck it last. Its most hurt follower blocks while the others strike.</td></tr>
+          <td><b>BULWARK.</b> Each follower goes for the one of yours that struck it last. Its most hurt follower blocks while one of yours can reach it (HURT · BLOCKS), the others strike; none steps more than <span class="n" data-k="CIRCUIT_PLAY.core.line">1</span> hex from where it began (HOLDS THE LINE).</td></tr>
         <tr><td><span class="n" data-k="CIRCUIT.robots[4].name">TOXIC CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[4].style)">TOXIC</span></td>
           <td><span class="n" data-k="CIRCUIT.robots[4].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">SEEPER, ROTSHARD, BLIGHT SPIDER</span></td>
-          <td><b>BLIGHT.</b> It goes for one of yours with no status, poisons as many as it can (SEEP, CONTAGION, NOXIOUS CLOUD), then wears them down.</td></tr>
+          <td><b>BLIGHT.</b> Each follower takes a different one of yours with no status, one status card a hit (SEEP, CONTAGION, NOXIOUS CLOUD); with all of yours poisoned, all on the weakest with FESTER.</td></tr>
         <tr><td><span class="n" data-k="CIRCUIT.robots[5].name">ELECTRIC CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[5].style)">ELECTRIC</span></td>
           <td><span class="n" data-k="CIRCUIT.robots[5].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">ELECTRO SKINK, THUNDERHEAD, MANTA RAY</span></td>
-          <td><b>CHANNELER.</b> It plays no card for two rounds, then every card it can pay for on each round <span class="n" data-k="CIRCUIT_PLAY.electric.surge">3</span>. It goes for your strongest.</td></tr>
+          <td><b>CHANNELER.</b> It saves its energy on one follower, playing nothing (SAVING · SURGE IN n), until that one can pay for its Ultimate or <span class="n" data-k="CIRCUIT_PLAN.saveMax">3</span> rounds have passed; then every card and cast at once. It goes for your strongest.</td></tr>
         <tr><td><span class="n" data-k="CIRCUIT.robots[6].name">FLUX CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[6].style)">FLUX</span></td>
           <td><span class="n" data-k="CIRCUIT.robots[6].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">RIFT MIMIC, VOIDSTAR, GOO PROXY</span></td>
-          <td><b>TRICKSTER.</b> It goes for the one of yours farthest from the others and drags it out with VOID PULL.</td></tr>
+          <td><b>TRICKSTER.</b> It goes for the one of yours farthest from the others; its first follower that can drags it farther out with VOID PULL, and nothing pushes it back after. A hurt follower walks away (HURT · SLIPS AWAY).</td></tr>
       </table></div>
+      <p><b>Every robot plans its round</b> (the owner, 2026-12-20: “make sure that each of the opposing robots have a game plan and can plan out moves and work within the confines of the strategy”).
+        <b>Implemented</b>; its rules are the agent's, provisional. Once a round it picks one focus by its style, and its followers act in the battle's own order, by speed. A follower that sets up
+        (a slow, a mark, a pull) counts only for those that act after it. It weighs a hit by its follower's ACCURACY, and its INTELLIGENCE if yours is likely to move. It blocks by its plan, never by
+        dice: a follower under half its health that yours can reach blocks (HURT · BLOCKS). Its casts roll ACCURACY and INTELLIGENCE as yours do. Its reasons show in the banner. Each follower's
+        energy shows on its pin, and its card says DRAWS n and what it discards. Under HOLD THE LINE its followers wear the team's shield. A setter's link to the one it set up shows from its turn on.</p>
       <p><b>Stages</b> (the owner, 2026-12-18: “Scalable they get tougher decks as you beat them until they get final deck form 4 stages”; “Yeah, they should definitely have stages”). Every robot has
         <span class="n" data-k="CIRCUIT.arena.stages">4</span>. <b>Implemented</b>; the numbers are the agent's, provisional.</p>
       <ul>
@@ -1307,7 +1318,7 @@
 
     <section class="part" id="tech" style="--c:var(--teal)">
       <h2>How it's built <small>11</small></h2>
-      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17lz</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
+      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17mg</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
 
       <h3 id="tech-files">Pages and tools</h3>
       <div class="tw"><table>
@@ -1430,7 +1441,7 @@
   </main>
 </div>
 
-<footer>Conduit · the game bible · written against build 2026-11-17lz (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
+<footer>Conduit · the game bible · written against build 2026-11-17mg (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
 
 <script>
 // each number read from the code says where it comes from; the contents light the part in view; on a narrow screen the contents start folded

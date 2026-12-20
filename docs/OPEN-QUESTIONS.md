@@ -124,6 +124,34 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## The deck helper (2026-12-20, branch `claude/start-game-project-HSh7Z` over `2026-11-17lx`, not stamped; `INSTINCT-BATTLES.md` §9.43, `TACTIC-VETTING.md` "The deck helper")
+The agent's readings, for the owner to play and confirm or change:
+1. **REFRESH HAND against the DISCARD:** the DISCARD is free and each dulled card is replaced one for one before the Instinct draw, so dulling every card brings as many cards as REFRESH HAND and the Instinct draw too; REFRESH HAND, "instead of the draw", is only one tap. Should a refresh keep the Instinct draw, or the DISCARD's replacements come instead of it?
+2. **The hand's size for a refresh** is taken as your round ends, before its energy cards go to your followers: the energy cards left unplayed count. Right, or only the cards still in the hand at your next turn?
+3. **SEARCH ENERGY for one draw:** it switches off after the draw it served. Or should it stay on till you switch it off?
+4. **The robots refresh with two or more cards too dear** (one is dulled, as before). Right?
+5. **A refresh with a nearly empty deck** draws what is left, no shuffle of its own. Should the drone warn, or REFRESH HAND be refused, when the deck holds fewer cards than the hand?
+6. **The drone's name (DECK BOT), look and place** (over the corner's buttons): the agent's.
+
+## Every robot a game plan (2026-12-20, branch `claude/start-game-project-HSh7Z` over `2026-11-17lv`, not stamped; `FACILITY-CIRCUIT.md` §2.8 "As built", §4 RI)
+The agent's readings, for the owner to play and confirm or change:
+1. **The order rule:** a setter counts only for the forms strictly slower than it; a tie is the battle's coin flip, so the robot counts on no setup across one. Should a tie count?
+2. **Blocks by plan, not dice:** a robot's form blocks only when under half its health, threatened and unable to strike (BULWARK: its most hurt, while threatened). Is that too rare? HOUSE EDGE (the Gambler's option) cut a robot's block odds; it now cuts nothing for a robot's forms.
+3. **BULWARK's line, 1 hex from where each form began:** if you never come near, it never comes out (there is no turn limit). Should it step out after some rounds?
+4. **The CHANNELER's battery and its surge:** saved on the form nearest its Ultimate; a surge once that form can pay for its Ultimate or after 3 rounds. Should it surge on its Secondaries sooner?
+5. **QUAKE's herding:** its ADOBE's BOULDER dropped on the hex of the one of yours farthest from the others, to make you move it (it is defeated if it stays). Is that the push you meant, or should the boulder land beside your followers instead?
+6. **The TRICKSTER slipping away:** a form under half its health, threatened, walks to the hex farthest from yours. Is half right, and should it still slip away when that leaves its friends alone?
+7. **The Flux Carrier's deck:** HEAVY BLOW and BREAKTHROUGH out (they pushed away the one it pulled); TAG TEAM and RAW POWER in, since flux has no MODIFY card. Keep, or a flux MODIFY card of its own one day?
+8. **ON A ROLL:** played only on a form in reach with no other card while another of its forms strikes; a lone form never plays it, so it can sit in the Fire Carrier's hand at stage 1. Take it out of stage 1?
+9. **What a robot shows:** its reasons (HURT · BLOCKS, HOLDS THE LINE, SAVING · SURGE IN n, SAVING FOR SINKHOLE, HURT · SLIPS AWAY) as each form acts, its energy per form on its pins, DRAWS n, its discard, its shield, a setter's link from its turn. SURGE IN n tells you when it will surge. Too much of its plan?
+
+## A quicker play-out, the big moments (2026-12-20, build `2026-11-17mb`; `CARD-BATTLES.md` §2.100)
+1. **The pace:** the beat after a blow 0.2 s (`CARD_BATTLE.beat` 12 frames), after a walk 0.1 s (`stepBeat` 6). A round against an arena robot now takes about 1.7 s. Right on an iPad, or should it be quicker or slower?
+2. **What is a big hit:** a quarter or more of the target's maximum health in one blow (`CARD_BATTLE.bigCam.big` 0.25). Higher means fewer shots.
+3. **The shots' lengths and closeness** (`CARD_BATTLE.bigCam.kinds`): an Ultimate its whole turn and 0.4 s after; a knockout 0.9 s, the next turn waiting 0.6 s; a big hit or a combo 0.67 s. How close the camera goes (`fill`) and how low (`pitch` 24).
+4. **The pair:** the one who struck is in the shot with the one hit when within 6 tiles (`pair`). Or always the one hit alone?
+5. **The floating words in a close shot:** +½ INSTINCT and the hit numbers grow with the zoom and crowd the picture (`../design/battle-pace/big-hit-close.png`). Keep them, shrink them during a shot, or hide the Instinct words then?
+
 ## The evolve room (2026-12-20, branch `claude/friendly-thompson-w581x0`; A in a dark room picked, built over `2026-11-17lz`, not stamped; `UI-STYLE.md` "The evolve room" and "The evolve room as built")
 1. ~~**Which draft**~~ **Answered 2026-12-20:** A, the turntable (the owner: "A, dark room plz").
 2. **Turning the wheel:** a swipe anywhere, a drag on the wheel itself, arrows, or a tap on a form. Does it snap to each place? *The agent's, provisional, as built:* a swipe across the room, ◀ ▶, a tap on a form's tag or a dot, the arrow keys; it settles on each place.
@@ -1576,4 +1604,5 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 - Which two class cards a class gives at first, and how the other two are got.
 - The set each class will have when it is rolled out (six each, four brought, is kept for testing only).
 - How a trick card got at a junction sits beside a class's cards (any class can use a trick card).
+- How trick cards are got: DEAD MAN'S SWITCH, the first (build `2026-11-17ma`), is every class's from the start for now; whether a player with no class yet has trick cards (today none); what an old save's paid-back DEAD MAN'S SWITCH copies should be worth (today: the cut cards' rule, Unrefined sale value).
 
