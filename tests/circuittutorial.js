@@ -262,19 +262,10 @@ function toPick(G, rnd) {
     group('HOLD UNTIL THE BEAT (the owner, 2026-12-12: "Hold until the beat"): NO EVOLVING BEFORE THE CRYSTAL\'S EVOLVE BEAT, BY ANY CARD OR WAY');
     const P = await boot('?hexfloor&engine=3d&battles=cards&instinct');
     toPick(P, [0.7, 0.1, 0.4, 0.8]);
-    check('in every beat from the pick to the evolve (both matches, both eggs; before the pick you have no follower) a card of your own (a pack\'s, an egg\'s) cannot evolve any follower: refused with the reason (EVOLVE NOW\'s card, the roster picture, the Cards sheet\'s pick say it); the stock untouched', () => {
-        const r = P.J(`(function(){ const f = circuitTutorialPicked(), out = []; dialogueClear(); energyAdd('fire', 1);
-            for (const b of ['carrier', 'egg1', 'next', 'egg2']) { _ct.beat = b; out.push([b, energyEvolve(f, 'fire'), energyEvolveWhyNot(f, 'fire'), energyEvolveWhyNot(f, null), _sfEvolveOpts(f, energyHeldElements()).length, energyCount('fire'), !!f.evolved].join()); }
-            _ct.beat = 'carrier'; return { out, why: CIRCUIT_TUTORIAL.holdWhy, rival: circuitTutorialEvolveHold({ team: 'red', isRival: true }) }; })()`);
-        const w = r.why; same(w, 'NOT YET · THE CRYSTAL SAYS WHEN', 'the reason (the agent\'s words, provisional)');
-        same(r.out.join(' / '), ['carrier', 'egg1', 'next', 'egg2'].map(b => [b, false, w, w, 0, 1, false].join()).join(' / '), 'each beat: refused, the reason, none to choose on the roster card, the card kept, unevolved');
-        same(r.rival, null, 'a robot\'s egg is not held (it evolves mid-fight by its own card)');
-    });
-    check('the roster card says it where EVOLVE NOW would be (dim, the reason); the game without EVOLVING BY SACRIFICE does not evolve it on its own either (js/evolution.js evoCheck)', () => {
-        const r = P.J(`(function(){ const f = circuitTutorialPicked(), lab = { textContent: '' }, cls = new Set(), pic = { classList: { toggle: (c, on) => on ? cls.add(c) : cls.delete(c) }, querySelector: () => lab, setAttribute() {}, removeAttribute() {} };
-            _sfPicEvolve({ pic }, 'hold', circuitTutorialEvolveHold(f)); const a = [lab.textContent, cls.has('evo-wait'), cls.has('evo-now')];
-            const s0 = energySacrificeOn; energySacrificeOn = () => false; f.energy = ['fire']; const ev = evoCheck(f); energySacrificeOn = s0; f.energy = []; return { a, ev, form: f.evolved || null }; })()`);
-        same(JSON.stringify(r), JSON.stringify({ a: ['NOT YET · THE CRYSTAL SAYS WHEN', true, false], ev: false, form: null }), 'the picture, evoCheck');
+    check('THE HOLD LIFTED (the owner, 2026-12-20: "Lift hold; keep level 8"; it was "Hold until the beat", 2026-12-12): in every beat from the pick to the evolve, nothing holds your follower; a card of your own may evolve it at once, at its level, and after battle 2 the tutorial goes straight on to the starter deck\'s pick', () => {
+        const r = P.J(`(function(){ const f = circuitTutorialPicked(), lv = f.level; dialogueClear(); energyAdd('fire', 1); const holds = ['carrier', 'egg1', 'next', 'egg2'].map(b => { _ct.beat = b; return circuitTutorialEvolveHold(f); });
+            _ct.beat = 'egg2'; const why = energyEvolveWhyNot(f, 'fire'); const out = [holds.every(h => h === null), why === null, !f.evolved, f.level === lv, _ctPastEvolve()]; _ct.beat = 'carrier'; return out.join(); })()`);   /* (allowed, not done here: the check below evolves it at the beat) */
+        same(r, 'true,true,true,true,deck', 'no beat holds it; a card of your own may evolve it at once (no reason refuses it), at its own level; past the evolve beat, the starter deck\'s pick');
     });
     check('RELEASED AT THE BEAT: at the Crystal\'s evolve beat a card of your own evolves it as before (the Crystal\'s box goes, "Better..."); and in a game past the tutorial nothing is held', () => {
         const r = P.J(`(function(){ const f = circuitTutorialPicked(); dialogueClear(); _ctGo('choose'); const why = energyEvolveWhyNot(f, 'fire'), hold = circuitTutorialEvolveHold(f), ev = energyEvolve(f, 'fire'); __tick(1);

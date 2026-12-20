@@ -259,3 +259,7 @@ The owner: "Interview me with heavy details about the features in dispute."
 - **BACKUP and SECOND WIND:** their card into a full hand, checked.
 - **Turn 1:** the bank opens with 1 energy, its element by the deck's chips. The Circuit tutorial's scripted battles open both banks empty as before: the opening 1 broke battle 1's link lesson (its first energy shooting in at the BASIC ATTACK round's end would be lost at the cap of 1); no lesson's words changed.
 - **The robots:** the same cap and draw if a robot's forms wear them or its UPLINK is set (none does today); their banks open with 1.
+
+### The tutorial's evolve hold lifted (the owner, 2026-12-20; **Implemented**)
+
+Asked whether the tutorial's hold should go and whether the first follower still starts at level 8, the owner: "Lift hold; keep level 8". Built: `CIRCUIT_TUTORIAL.holdBeats` is empty (js/circuittutorial.js), so a follower may evolve the moment you have it, tutorial or not; the first follower and the Carriers' eggs still start at level 8. A follower evolved before the Crystal's evolve beat goes straight on to the starter deck's pick (`_ctPastEvolve`; it went to the end, skipping the pick). Supersedes "Hold until the beat" (2026-12-12). Tests: `tests/circuittutorial.js` (THE HOLD LIFTED; RELEASED AT THE BEAT kept).
