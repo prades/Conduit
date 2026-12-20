@@ -124,7 +124,18 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
-## The deck helper (2026-12-20, branch `claude/start-game-project-HSh7Z` over `2026-11-17lx`, not stamped; `INSTINCT-BATTLES.md` §9.43, `TACTIC-VETTING.md` "The deck helper")
+## Energy from Instinct into a bank (2026-12-20, branch `claude/start-game-project-HSh7Z` over `2026-11-17mf`, not stamped; `INSTINCT-BATTLES.md` §9.44)
+The agent's readings, for the owner to play and confirm or change:
+1. **When the energy comes.** The owner said both "at the end of your turn [...] shoots energy to your energy little bank" and "all your energy that you obtained during your draw phase". Built: gained at END TURN, in the bank for your next turn's planning (the dramatic moment at the end). So a battle's first turn has **no energy** (the bank "Start empty"): a Mage cannot make its basic hit, nothing costed can be played. Keep, or give the first turn its level's energy at the start (or gain at the start of each turn instead)?
+2. **No opening hand.** "the cards you get are also equal to the energy level": turn 1 draws 1 card. Very thin; the agent proposes an opening hand of 3 cards (or the first turn drawing as if at Instinct 3). Keep 1?
+3. **The element rule:** each energy takes the next chip of a shuffled cycle of the deck's chips (6 NEUTRAL + 6 FLUX: exactly half and half every twelve, in a random order). Or random per energy by the chips' shares, or alternate?
+4. **The cap:** energy over level × 2 is lost (said). Right? CAPACITOR's 2 also respect the cap.
+5. **The robots** gain at their round's end and a saving style pulls its saved energy onto its form; they never pull energy for the +10% boost. Right?
+6. **Not renamed:** the card faces' type line (TACTIC · FIRE) and the out-of-battle evolve flows ("GIVE UP ONE ENERGY CARD", NO ENERGY CARDS · THEY COME IN PACKS). Rename them ENERGY CHIP / CARD too?
+7. **Two tutorial lines are now untrue** (the owner's vetted lines, left): "See that card in your hand? [...] or at the end of your turn it goes on its own to a follower that can use it" and "Watch that egg! One energy card, and it evolves." New words?
+8. **LUCKY DRAW** (one more card on the battle's first draw) and the bank's look and the link's times are the agent's.
+
+## The deck helper (**Removed 2026-12-20**, these questions closed with it) (2026-12-20, branch `claude/start-game-project-HSh7Z` over `2026-11-17lx`, not stamped; `INSTINCT-BATTLES.md` §9.43, `TACTIC-VETTING.md` "The deck helper")
 The agent's readings, for the owner to play and confirm or change:
 1. **REFRESH HAND against the DISCARD:** the DISCARD is free and each dulled card is replaced one for one before the Instinct draw, so dulling every card brings as many cards as REFRESH HAND and the Instinct draw too; REFRESH HAND, "instead of the draw", is only one tap. Should a refresh keep the Instinct draw, or the DISCARD's replacements come instead of it?
 2. **The hand's size for a refresh** is taken as your round ends, before its energy cards go to your followers: the energy cards left unplayed count. Right, or only the cards still in the hand at your next turn?
