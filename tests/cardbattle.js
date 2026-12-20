@@ -4190,7 +4190,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.state = [cardBattleHelper().search, cardBattleHelper().refresh].join(); return o; })()`);
         same(r.counts, 'true,true,6,3,5,1,false', 'shown while you plan: DECK 6 (4 tactic + 2 energy left), USED 3, the hand 5, Instinct 1: REFRESH HAND not to be had');
         same(r.s1, '{"ok":true,"on":true}', 'SEARCH ENERGY on'); same(r.s2, '{"ok":true,"on":false}', 'tapped again: off');
-        same(r.low, '{"ok":false,"why":"INSTINCT 4 · HAND 5 · DISCARD CARDS ONE BY ONE","discard":true}', 'REFRESH HAND at Instinct 4 with 5 in the hand: refused, the drone points at the DISCARD chips'); same(r.say, 'INSTINCT 4 · HAND 5 · DISCARD CARDS ONE BY ONE', 'said in the tell'); same(r.lowOn, false, 'and it stays off');
+        same(r.low, '{"ok":false,"why":"HAND 5 · NEXT DRAW 4 · DISCARD CARDS ONE BY ONE","discard":true}', 'REFRESH HAND with 5 in the hand and a next draw of 4 (Instinct 4): refused, the drone points at the DISCARD chips (the owner, 2026-12-20: open when the hand holds no more than the next draw)'); same(r.say, 'HAND 5 · NEXT DRAW 4 · DISCARD CARDS ONE BY ONE', 'said in the tell'); same(r.lowOn, false, 'and it stays off');
         same(r.r1, '{"ok":true,"on":true}', 'at Instinct 5: on'); same(r.r2, '{"ok":true,"on":false}', 'tapped again: off');
         same(r.dullN, '5:false', 'a dulled card is still one of the hand\'s cards');
         same(r.playing, '{"ok":false,"why":"ONLY WHILE YOU PLAN YOUR TURN"}:false', 'not while the round plays out'); same(r.foe, 'false:false', 'nor in the enemies\' turn');
@@ -4229,7 +4229,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
     check('THE ROBOTS REFRESH ("When there\'s not enough energy to play their cards"): two or more tactic cards none of its forms can pay for and its Instinct level at least its hand\'s size: it refreshes at its next round (the whole hand used, as many fresh, no Instinct draw), said in the log and over its card; its level below its hand: the one dearest card dulled, as before; one card it cannot pay for: dulled, as before', () => {
         const r = J(`(function(){ const o = {}; const { f, R, rob } = __rob('carrier_fire'); __nextTo(R, f);
-            rob.inst.level = 2; __robPlan(['inferno_lash', 'flashpoint'], [], [[R, []]]); o.plan = [rob.refresh, rob.tc.dull.length, rob.tc.hand.join(), _cb.log.some(L => /FIRE CARRIER · WILL REFRESH ITS HAND · IT CANNOT PAY FOR ITS CARDS · INSTINCT 2 · HAND 2/.test(L.text))].join();
+            rob.inst.level = 2; __robPlan(['inferno_lash', 'flashpoint'], [], [[R, []]]); o.plan = [rob.refresh, rob.tc.dull.length, rob.tc.hand.join(), _cb.log.some(L => /FIRE CARRIER · WILL REFRESH ITS HAND · IT CANNOT PAY FOR ITS CARDS · HAND 2 · NEXT DRAW 2/.test(L.text))].join();
             circuitCardsRoundEnd(); o.n = rob.refreshN; rob.tc.pool = ['cover', 'counter', 'brace', 'charge']; rob.en.pool = []; rob.pile = []; _ccDraw();
             o.next = [rob.tc.hand.length, rob.tc.used.indexOf('inferno_lash') >= 0 && rob.tc.used.indexOf('flashpoint') >= 0, rob.tc.pool.length, rob.refresh, _cb.log.some(L => /FIRE CARRIER · REFRESHES ITS HAND · 2 NEW CARDS · NO INSTINCT DRAW/.test(L.text)), !!(rob.dullAt && rob.dullAt.refresh), cardFanRobot() ? cardFanRobot().refresh : 'none'].join();
             rob.tc.dull = []; rob.inst.level = 2; __robPlan(['inferno_lash', 'flashpoint', 'charge'], [], [[R, []]]); o.low = [rob.refresh, rob.tc.dull.join()].join('|');

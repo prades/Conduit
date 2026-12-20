@@ -324,7 +324,7 @@ function _ccDull() {   // its plan made: at most one tactic card it cannot pay f
     if (R.refresh) return 2;   // (decided already this round)
     { const n = _cbPileHandN(R), lv = Math.max(1, (R.inst && R.inst.level) || 1);   // (THE DECK HELPER, its, the owner, 2026-12-20: "When there's not enough energy to play their cards", by your rule: only while its Instinct level reaches its hand's size; else the one card dulled, below.
         // The agent's reading: "their cards", two or more it cannot pay for; one such card is dulled as before (a refresh brings no Instinct draw, so a hand of one refreshed each round would never grow)
-        if (dear >= 2 && n > 0 && lv >= n) { R.refresh = true; _cbLogAdd(R.name + " · WILL REFRESH ITS HAND · IT CANNOT PAY FOR ITS CARDS · INSTINCT " + lv + " · HAND " + n, "foe"); return 2; } }
+        if (dear >= 2 && n > 0 && lv >= n) { R.refresh = true; _cbLogAdd(R.name + " · WILL REFRESH ITS HAND · IT CANNOT PAY FOR ITS CARDS · HAND " + n + " · NEXT DRAW " + lv, "foe"); return 2; } }
     R.tc.hand.splice(R.tc.hand.indexOf(pick), 1); R.tc.dull.push(pick);
     _cbLogAdd(R.name + " · DISCARDS " + CARD_CHANCE[pick].name + " · IT CANNOT PAY FOR IT", "foe");
     R.dullAt = { at: _cbF(), name: CARD_CHANCE[pick].name };   // (THE DISCARD, SEEN: a float over the robot's card, js/cardfan.js _cfRobPlate)

@@ -31771,7 +31771,7 @@ function _cbInstLevel() { const I = _cb.inst; return instinctOn() && I ? I.level
 function cardBattleHelper() {
     const T = _cb.tc, E = _cb.en, on = cardBattleDeckOn() && !!T && !!E && !!T.opened && _cb.phase === "on", h = T && T.help ? T.help : { search: false, refresh: false, n: 0 };
     const lesson = typeof circuitTutorialLessonDraw === "function" && !!circuitTutorialLessonDraw(), level = _cbInstLevel(), hand = on ? _cbPileHandN(_cb) : 0;
-    return { on: on && !lesson, plan: on && !lesson && cardBattleDullOk(), deck: on ? _cbPileLeft(_cb) : 0, used: on ? E.used.length + T.used.length : 0, search: !!h.search, refresh: !!h.refresh, level, hand, refreshOk: hand > 0 && level >= hand };
+    return { on: on && !lesson, plan: on && !lesson && cardBattleDullOk(), deck: on ? _cbPileLeft(_cb) : 0, used: on ? E.used.length + T.used.length : 0, search: !!h.search, refresh: !!h.refresh, level, hand, draw: on ? cardBattleDrawN() : 0, refreshOk: hand > 0 && hand <= cardBattleDrawN() };
 }
 function cardBattleHelperToggle(which) {
     if (!cardBattleDullOk())
@@ -31790,33 +31790,33 @@ function cardBattleHelperToggle(which) {
         say("REFRESH HAND \u00b7 OFF");
         return { ok: true, on: false };
     }
-    const lv = _cbInstLevel(), n = _cbPileHandN(_cb);
+    const dn = cardBattleDrawN(), n = _cbPileHandN(_cb);
     if (!n) {
         const why = "NO CARDS IN YOUR HAND TO REFRESH";
         say(why);
         return { ok: false, why };
     }
-    if (lv < n) {
-        const why = "INSTINCT " + lv + " \u00b7 HAND " + n + " \u00b7 DISCARD CARDS ONE BY ONE";
+    if (n > dn) {
+        const why = "HAND " + n + " \u00b7 NEXT DRAW " + dn + " \u00b7 DISCARD CARDS ONE BY ONE";
         say(why);
         return { ok: false, why, discard: true };
     }
     h.refresh = true;
-    say("REFRESH HAND \u00b7 A FRESH HAND OF " + n + " AT YOUR NEXT TURN, INSTEAD OF THE DRAW");
+    say("REFRESH HAND \u00b7 YOUR HAND GOES, YOUR DRAW OF " + dn + " COMES AT YOUR NEXT TURN");
     return { ok: true, on: true };
 }
 function _cbHelpRoundEnd() {
     const h = _cb.tc && _cb.tc.help;
     if (!h || !h.refresh)
         return;
-    const n = _cbPileHandN(_cb), lv = _cbInstLevel();
-    if (n > 0 && lv >= n) {
-        h.n = n;
+    const n = _cbPileHandN(_cb), dn = cardBattleDrawN(), lv = _cbInstLevel();
+    if (n > 0 && n <= dn) {
+        h.n = Math.max(n, Math.max(1, lv));
         return;
     }
     h.refresh = false;
     h.n = 0;
-    _cbLogAdd("DECK BOT \u00b7 REFRESH HAND OFF \u00b7 INSTINCT " + lv + " \u00b7 HAND " + n, "you");
+    _cbLogAdd("DECK BOT \u00b7 REFRESH HAND OFF \u00b7 HAND " + n + " \u00b7 NEXT DRAW " + dn, "you");
 }
 function _cbHandAllUsed(H) {
     const E = H.en, T = H.tc;
@@ -39258,15 +39258,15 @@ function _cfBot(E) {
         b.hidden = !show;
     if (!show)
         return;
-    const key = [S.deck, S.used, S.search ? 1 : 0, S.refresh ? 1 : 0, S.plan ? 1 : 0, S.refreshOk ? 1 : 0, S.level, S.hand].join(":");
+    const key = [S.deck, S.used, S.search ? 1 : 0, S.refresh ? 1 : 0, S.plan ? 1 : 0, S.refreshOk ? 1 : 0, S.level, S.hand, S.draw].join(":");
     if (key === _cf.botKey)
         return;
     _cf.botKey = key;
     const tog = (k, lab, on, ok, st, tip) => '<button type="button" class="cbb-t' + (on ? " on" : "") + (ok ? "" : " na") + '" data-bot="' + k + '" aria-pressed="' + (on ? "true" : "false") + '"' + (ok ? "" : ' aria-disabled="true"') + ' title="' + tip + '"><b>' + lab + '</b><i class="cbb-st">' + st + '</i></button>';
-    const rOk = S.plan && (S.refresh || S.refreshOk), rSt = S.refresh ? "ON" : !S.refreshOk && S.hand ? "NEEDS<br>LV " + S.hand : S.plan ? "OFF" : "\u2014";
+    const rOk = S.plan && (S.refresh || S.refreshOk), rSt = S.refresh ? "ON" : !S.refreshOk && S.hand ? "HAND " + S.hand + "<br>DRAW " + S.draw : S.plan ? "OFF" : "\u2014";
     b.querySelector(".cbb-panel").innerHTML = '<i class="cbb-row"><i class="cbb-n">DECK <b>' + S.deck + '</b> \u00b7 USED <b>' + S.used + '</b></i></i>'
         + '<span class="cbb-ts">' + tog("search", "SEARCH<br>ENERGY", S.search, S.plan, S.search ? "ON" : S.plan ? "OFF" : "\u2014", "SEARCH ENERGY: your next draw holds an energy card")
-        + tog("refresh", "REFRESH<br>HAND", S.refresh, rOk, rSt, S.refresh ? "REFRESH HAND: a fresh hand of " + S.hand + " at your next turn, instead of the draw" : "REFRESH HAND: needs your Instinct level at least your hand's size (" + S.level + " / " + S.hand + ")") + '</span>';
+        + tog("refresh", "REFRESH<br>HAND", S.refresh, rOk, rSt, S.refresh ? "REFRESH HAND: your hand goes and your draw comes at your next turn" : "REFRESH HAND: opens when your hand holds no more cards than your next draw (" + S.hand + " / " + S.draw + ")") + '</span>';
     b.setAttribute("aria-label", "Deck bot: " + S.deck + " cards in the deck, " + S.used + " used");
 }
 function _cfBotPlace() {
@@ -53904,7 +53904,7 @@ function _ccDull() {
         const n = _cbPileHandN(R), lv = Math.max(1, (R.inst && R.inst.level) || 1);
         if (dear >= 2 && n > 0 && lv >= n) {
             R.refresh = true;
-            _cbLogAdd(R.name + " · WILL REFRESH ITS HAND · IT CANNOT PAY FOR ITS CARDS · INSTINCT " + lv + " · HAND " + n, "foe");
+            _cbLogAdd(R.name + " · WILL REFRESH ITS HAND · IT CANNOT PAY FOR ITS CARDS · HAND " + n + " · NEXT DRAW " + lv, "foe");
             return 2;
         }
     }
