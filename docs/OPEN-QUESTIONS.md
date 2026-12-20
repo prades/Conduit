@@ -124,6 +124,12 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## The glass look (2026-12-20, branch `claude/friendly-thompson-w581x0` after `2026-11-17lu`, not stamped; `UI-STYLE.md` "The glass look as built")
+1. **Blurred or not:** the interview's option the owner picked read "See-through, not blurred"; the drafts the owner approved ("Yes! Looks great") were drawn with a blur behind the panes, and the build follows the drafts. `?glassblur=off` shows it without. Which is meant?
+2. **An old iPad's frame rate:** the roster blurs the whole screen while the 3D view keeps drawing behind it, and the HUD's panes blur what is under them. Not measured on a real iPad. If it is slow, the blur could drop on old iPads alone, or the view could pause while the roster is open.
+3. **What comes next in glass:** the member card on the fly (a bay tapped: EQUIPMENT / STRATEGY), the dialogue box, the card picker, the deck's sheet and the other sheets and pop-ups.
+4. **The agent's choices to confirm:** a follower put into a full slot puts the one there out (it holds its room), two members trade places; the drop's words on a tag above the dragged card; the tabs' size and words; a bay shows its level alone (FOLLOWING left out).
+
 ## The robots' full kit (2026-12-20, build `2026-11-17lt`; `FACILITY-CIRCUIT.md` §4, R4 and RI)
 1. **When a robot's form casts:** the agent's thresholds (`CIRCUIT_CAST`): an Ultimate on 2 of yours (1 when you have one standing); a spread Secondary on 2, another Secondary on 1; a shield, copies, a wall or a zone with one of yours within 3 hexes. Each style could have its own.
 2. **Block cards for the robots:** PERFECT BLOCK, COUNTER, BRACE, BASTION, ELEMENTAL BLOCK, SHIELD WALL, INTERCEPT, COVER. A robot's forms block by their class's chance, and no deck holds a block card. Should the decks get them (BULWARK's draft is mostly these)?
