@@ -3512,22 +3512,22 @@ function _cbInstLevel() { const I = _cb.inst; return instinctOn() && I ? I.level
 function cardBattleHelper() {   // the drone's state (js/cardfan.js; the tests): shown, whether you may switch now, the counts, the toggles, and whether REFRESH HAND may be switched on
     const T = _cb.tc, E = _cb.en, on = cardBattleDeckOn() && !!T && !!E && !!T.opened && _cb.phase === "on", h = T && T.help ? T.help : { search: false, refresh: false, n: 0 };
     const lesson = typeof circuitTutorialLessonDraw === "function" && !!circuitTutorialLessonDraw(), level = _cbInstLevel(), hand = on ? _cbPileHandN(_cb) : 0;
-    return { on: on && !lesson, plan: on && !lesson && cardBattleDullOk(), deck: on ? _cbPileLeft(_cb) : 0, used: on ? E.used.length + T.used.length : 0, search: !!h.search, refresh: !!h.refresh, level, hand, refreshOk: hand > 0 && level >= hand };
+    return { on: on && !lesson, plan: on && !lesson && cardBattleDullOk(), deck: on ? _cbPileLeft(_cb) : 0, used: on ? E.used.length + T.used.length : 0, search: !!h.search, refresh: !!h.refresh, level, hand, draw: on ? cardBattleDrawN() : 0, refreshOk: hand > 0 && hand <= cardBattleDrawN() };   /* (REFRESH HAND: open when your hand holds no more cards than your next draw, the owner, 2026-12-20) */
 }
 function cardBattleHelperToggle(which) {   // a toggle tapped: { ok, on, why, discard } (discard: refused for the Instinct level, the drone points at the DISCARD chips)
     if (!cardBattleDullOk()) return { ok: false, why: "ONLY WHILE YOU PLAN YOUR TURN" }; const h = _cbHelp(), say = t => { _cb.say = { text: t, until: _cbF() + 150 }; _cbRefresh(); };
     if (which === "search") { h.search = !h.search; say(h.search ? "SEARCH ENERGY \u00b7 YOUR NEXT DRAW HOLDS AN ENERGY CARD" : "SEARCH ENERGY \u00b7 OFF"); return { ok: true, on: h.search }; }
     if (which !== "refresh") return { ok: false, why: "" };
     if (h.refresh) { h.refresh = false; h.n = 0; say("REFRESH HAND \u00b7 OFF"); return { ok: true, on: false }; }
-    const lv = _cbInstLevel(), n = _cbPileHandN(_cb);
+    const dn = cardBattleDrawN(), n = _cbPileHandN(_cb);
     if (!n) { const why = "NO CARDS IN YOUR HAND TO REFRESH"; say(why); return { ok: false, why }; }
-    if (lv < n) { const why = "INSTINCT " + lv + " \u00b7 HAND " + n + " \u00b7 DISCARD CARDS ONE BY ONE"; say(why); return { ok: false, why, discard: true }; }
-    h.refresh = true; say("REFRESH HAND \u00b7 A FRESH HAND OF " + n + " AT YOUR NEXT TURN, INSTEAD OF THE DRAW"); return { ok: true, on: true };
+    if (n > dn) { const why = "HAND " + n + " \u00b7 NEXT DRAW " + dn + " \u00b7 DISCARD CARDS ONE BY ONE"; say(why); return { ok: false, why, discard: true }; }
+    h.refresh = true; say("REFRESH HAND \u00b7 YOUR HAND GOES, YOUR DRAW OF " + dn + " COMES AT YOUR NEXT TURN"); return { ok: true, on: true };
 }
 function _cbHelpRoundEnd() {   // your round over (_cbHandDiscard, before the hand's energy cards go): REFRESH HAND's size kept, the level checked again
-    const h = _cb.tc && _cb.tc.help; if (!h || !h.refresh) return; const n = _cbPileHandN(_cb), lv = _cbInstLevel();
-    if (n > 0 && lv >= n) { h.n = n; return; }
-    h.refresh = false; h.n = 0; _cbLogAdd("DECK BOT \u00b7 REFRESH HAND OFF \u00b7 INSTINCT " + lv + " \u00b7 HAND " + n, "you");
+    const h = _cb.tc && _cb.tc.help; if (!h || !h.refresh) return; const n = _cbPileHandN(_cb), dn = cardBattleDrawN(), lv = _cbInstLevel();
+    if (n > 0 && n <= dn) { h.n = Math.max(n, Math.max(1, lv)); return; }   /* (the fresh cards: the level's draw, never fewer than the hand; UPLINK's and SLEIGHT's still come after, as ever) */
+    h.refresh = false; h.n = 0; _cbLogAdd("DECK BOT \u00b7 REFRESH HAND OFF \u00b7 HAND " + n + " \u00b7 NEXT DRAW " + dn, "you");
 }
 function _cbHandAllUsed(H) {   // every card of a holder's hand, its dulled ones too, to the used pile (SHUFFLE stays, nobody's card); how many
     const E = H.en, T = H.tc; let n = 0; for (const el of E.hand) { E.used.push(el); n++; } for (const el of E.dull || []) { E.used.push(el); n++; }

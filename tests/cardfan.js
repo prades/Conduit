@@ -406,8 +406,8 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
         same(DB.threw, undefined, 'threw'); same((DB.errs || []).length, 0, 'page errors: ' + (DB.errs || []).join(' | '));
         same(DB.shown, true, 'shown'); same(DB.drone, 'cbbBob', 'the drone, bobbing'); same(DB.n.replace(/\s+/g, ' '), 'DECK ' + DB.piles.split(',')[0] + ' · USED 3', 'the counts: ' + DB.piles);
         same(DB.clear, 0, 'nothing covered: ' + DB.dbg); same(DB.inScreen, true, 'on the screen');
-        same(DB.st0, 'off:OFF | off:na:NEEDSLV 6', 'SEARCH ENERGY off; REFRESH HAND dulled, why'); same(DB.st1, 'on:ON:true', 'SEARCH ENERGY on');
-        same(DB.refused, 'false|INSTINCT 1 · HAND 6 · DISCARD CARDS ONE BY ONE|true|true|6', 'refused, said, the six DISCARD chips pulsing');
+        same(DB.st0, 'off:OFF | off:na:HAND 6DRAW 1', 'SEARCH ENERGY off; REFRESH HAND dulled, why'); same(DB.st1, 'on:ON:true', 'SEARCH ENERGY on');
+        same(DB.refused, 'false|HAND 6 · NEXT DRAW 1 · DISCARD CARDS ONE BY ONE|true|true|6', 'refused, said, the six DISCARD chips pulsing');
         same(DB.st2, 'off:OFF', 'at Instinct 6: to be had'); same(DB.st3, 'on:ON:true', 'on'); same(DB.st4, 'off:OFF | off:OFF', 'both tapped again: off');
         same(DB.foe, 'off:na:— | off:na:—', 'not while you plan: both dulled');
     });
