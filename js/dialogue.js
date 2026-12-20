@@ -52,7 +52,7 @@ function dialogueSay(who, text, opts) {
     const key = opts.key || null;
     if (key) { if (_dlgCur && _dlgCur.key === key) return _dlgCur; const q = _dlgQueue.find(l => l.key === key); if (q) return q; }
     const sp = dialogueSpeaker(who);
-    const L = { who, id: sp.id, name: sp.name, sub: sp.sub || null, col: opts.col || sp.col, pages, flow: null, page: 0, shown: 0, t: 0, key, group: opts.group || null, hold: !!opts.hold, perRow: opts.perRow > 0 ? opts.perRow : 0,   /* (its choices to a row, when not DIALOGUE.perRow: the starter decks' three, one a row, so each one's words are read whole, 2026-12-19) */ choices: opts.choices && opts.choices.length ? opts.choices : null, onTap: typeof opts.onTap === "function" ? opts.onTap : null, at: _dlgFrame() };
+    const L = { who, id: sp.id, name: sp.name, sub: sp.sub || null, col: opts.col || sp.col, pages, flow: null, page: 0, shown: 0, t: 0, key, group: opts.group || null, hold: !!opts.hold, life: opts.life > 0 ? opts.life : 0, perRow: opts.perRow > 0 ? opts.perRow : 0,   /* (its choices to a row, when not DIALOGUE.perRow: the starter decks' three, one a row, so each one's words are read whole, 2026-12-19) */ choices: opts.choices && opts.choices.length ? opts.choices : null, onTap: typeof opts.onTap === "function" ? opts.onTap : null, at: _dlgFrame() };
     if (opts.now) { const was = _dlgCur; _dlgCur = L; if (was && !(L.group && was.group === L.group)) { was.flow = null; was.page = 0; was.shown = 0; was.t = 0; _dlgQueue.unshift(was); } }
     else _dlgQueue.push(L);
     return L;
@@ -126,7 +126,7 @@ function dialogueTick() {
     if (L.shown < len) { L.shown = Math.min(len, L.shown + DIALOGUE.cps); L.t = 0; return; }
     L.t++;
     if (L.page + 1 >= _dlgPages(L) && (L.hold || L.choices)) return;   // (a held line, or a choice to make: it waits for its sayer, or for the buttons)
-    if (L.t >= DIALOGUE.dwell + DIALOGUE.perChar * len) _dlgTurn();
+    if (L.t >= (L.life || DIALOGUE.dwell + DIALOGUE.perChar * len)) _dlgTurn();   // (a SHORT line, opts.life: its typed page stays that many frames: a robot's challenge in a card battle, js/circuit.js _ciTalk)
 }
 function _dlgTurn() { const L = _dlgCur; if (!L) return false; if (L.page + 1 < _dlgPages(L)) { L.page++; L.shown = 0; L.t = 0; return true; } _dlgCur = null; return true; }
 // a tap on the box, Enter or Space: the typing ends; else the page turns; else the line goes (a held line asks its sayer; a choice is made on its buttons)
@@ -180,7 +180,7 @@ function _dlgRobotPic(col) {
     return (_dlgRobots[col] = cv);
 }
 const _dlgImgs = {};
-function _dlgImg(p) { let im = _dlgImgs[p]; if (!im) { im = _dlgImgs[p] = new Image(); im.src = typeof imgSrc === "function" ? imgSrc(p) : p; } return im.complete && im.naturalWidth ? im : null; }
+function _dlgImg(p) { if (typeof Image === "undefined") return null; let im = _dlgImgs[p]; if (!im) { im = _dlgImgs[p] = new Image(); im.src = typeof imgSrc === "function" ? imgSrc(p) : p; } return im.complete && im.naturalWidth ? im : null; }
 // the box's outline: its corners cut, as the battle's plates (js/cardfan.js)
 function _dlgMix(col, a) { const m = /^#?([0-9a-f]{6})$/i.exec(String(col || "")); if (!m) return "rgba(25,230,193," + a + ")"; const v = parseInt(m[1], 16); return "rgba(" + (v >> 16) + "," + ((v >> 8) & 255) + "," + (v & 255) + "," + a + ")"; }
 function _dlgPath(x, y, w, h, c) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w - c, y); ctx.lineTo(x + w, y + c); ctx.lineTo(x + w, y + h); ctx.lineTo(x + c, y + h); ctx.lineTo(x, y + h - c); ctx.closePath(); }

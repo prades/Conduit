@@ -5097,3 +5097,9 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - **Fixed with it:** a field's pull counts once a turn per follower for Instinct (it counted every frame, on both sides).
 - Affected: `js/circuitcards.js`, `js/cardbattle.js`, `js/helpers.js`, `js/cardshapes.js`, `js/cardults.js`, `js/elements.js`, `js/evolution.js`, `js/techsecond.js`, `js/groundmoves.js`, `js/techabilities.js`, `js/npc.js`, `js/circuit.js`; `FACILITY-CIRCUIT.md` §4. Status: **Implemented and verified by the suites** (the full run, 136 suites); on main in build `2026-11-17lt`.
 
+## 2026-12-20 · The robot easy to read in a battle (build `2026-11-17lu`, branch `claude/element-chart`)
+- **Asked** (the owner): "Go through and make sure that the robot in battle is easy to read for the player."
+- **Decided by the owner** (two question boxes, after the agent's audit with pictures): say the robot's move in the banner; keep its speech box out of the way (off the pins, gone after a few seconds); a card for the robot by YOU's (its picture, name, style, cards in hand and energy); bigger hit numbers in a colour for each damage type.
+- **Passed over:** keeping the acting form on screen; fewer floating words; a readable turn order.
+- **The agent's, provisional:** the banner's wording (ROBOT · FORM: MOVE → TARGET), the 3 s, the card's look and what it counts (how many cards, never which, so nothing of the robot's plan shows: `INSTINCT-BATTLES.md` §9.29), the colours and the 1.5×.
+- Affected: `js/cardbattle.js`, `js/cardfan.js`, `js/dialogue.js`, `js/circuit.js`, `game.html`; `CARD-BATTLES.md` §2.98, `FACILITY-CIRCUIT.md` §4.
