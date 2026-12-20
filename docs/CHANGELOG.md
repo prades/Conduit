@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-20
 
-### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over `2026-11-17ml`) · UPLINK, SLEIGHT AND LUCKY DRAW RAISE THE HAND'S CAP; THE BANK OPENS WITH 1
+### Build `2026-11-17mm` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17ml`) · UPLINK, SLEIGHT AND LUCKY DRAW RAISE THE HAND'S CAP; THE BANK OPENS WITH 1
 - **The ask** (the owner, 2026-12-20, by question boxes; `TACTIC-VETTING.md` "The cards the caps silenced, and turn 1"): UPLINK and SLEIGHT "Raise your hand cap by 1", LUCKY DRAW "Start with +1 hand cap", "Each adds 1, no ceiling"; BACKUP and SECOND WIND may go over; "1 energy to start"; the robots "Same rules if they hold one".
 - **Built** (`js/cardbattle.js` `_cbHandRaise`, `_cbHandMax`, `cardBattleDrawN`, `_cbRoundDraw`, `ENERGY_BANK.open`): the hand holds and each turn draws your Instinct level plus its raises: UPLINK +1 for the rest of the battle once played, SLEIGHT +1 while worn (one counts), LUCKY DRAW +1 on the battle's first turn; past six with raises. A battle's bank opens with 1 energy (its element by the deck's chips). The robots the same (`js/circuitcards.js`; none holds a raise today); their banks open with 1. UPLINK's, SLEIGHT's and LUCKY DRAW's words say the hand holds one more.
 - **The Circuit tutorial:** its scripted battles open both banks empty, as before (the opening 1 would lose battle 1's first gained energy at the cap of 1); no lesson changed.
