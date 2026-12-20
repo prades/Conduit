@@ -225,7 +225,7 @@
           stage stronger (<a href="#circuit-prizes">prizes</a>).</li>
         <li><b>You build the deck.</b> Every card you get is yours for good. Decks hold energy cards and tactic cards; the card shop sells packs and singles, and its prices move with how the cards do
           in battle (<a href="#cards">the cards</a>, <a href="#cards-market">the market</a>).</li>
-        <li><b>You evolve.</b> At level <span class="n" data-k="EVOLVE_LEVEL">8</span> a follower given an element's energy card takes that element's form for its class, with a Secondary attack and an Ultimate.</li>
+        <li><b>You evolve.</b> At any level, out of a battle, a follower given an element's energy chip takes that element's form for its class, with a Secondary attack and an Ultimate.</li>
       </ol>
       <p>There is no game over. Nothing hurts the cube, the Crystal cannot fall, and a follower knocked out in a battle is back at full health when it ends (<a href="#battles-end">how a battle ends</a>).</p>
 
@@ -370,11 +370,11 @@
           energy comes in, in their shares: each new energy takes the element of the next chip in a shuffled round of all of them (6 NEUTRAL and 6 FLUX: half and half; no chip: NEUTRAL; the rule the agent's).</li>
         <li><b>Cards = your Instinct level.</b> At the start of each of your turns you draw as many cards as your Instinct level, <span class="n" data-k="INSTINCT.start">1</span> at the start of a battle
           (no opening hand: the battle's first turn draws as any). The hand holds <b>as many cards as your Instinct level</b> at most, <span class="n" data-k="DECK_RULE.max">6</span> at the top (the owner, 2026-12-20: “Cap, energy and my energy Bank at my instinct level and my card count”; “Yes, hand = Instinct too”; it was six at every level);
-          a draw over that is not drawn, the card stays on the deck, and a hand already over it (a level lost) keeps its cards and draws none. What asks for a card more (UPLINK, SLEIGHT, LUCKY DRAW) is held back by the same cap (an open question).
+          a draw over that is not drawn, the card stays on the deck, and a hand already over it (a level lost) keeps its cards and draws none. UPLINK, SLEIGHT and LUCKY DRAW each <b>raise the cap and the draw by 1</b> (the owner, 2026-12-20: “Raise your hand cap by 1”; “Each adds 1, no ceiling”): UPLINK for the rest of the battle once played, SLEIGHT while worn (one counts however many are worn), LUCKY DRAW on the battle’s first turn; with them the hand may hold more than six. BACKUP’s and SECOND WIND’s card come even into a full hand.
           The fan's line reads the count left and the draw: IN THE DECK · 12 CARDS · DRAW 1 A ROUND.</li>
         <li><b>Energy = your Instinct level, into the bank.</b> As your turn ends (END TURN) Instinct feeds your <b>energy bank</b>, a round meter at the top left under the log: as much energy as your level.
           It is shown: the Instinct strip under the banner flares, a beam of light runs to the bank and an orb for each energy flies into it, the bank pulses, “+2 ENERGY” floats by it. The bank
-          <b>starts empty</b> (“Start empty”), so your first turn has only what is free; it holds <b>as much as your Instinct level</b> (your level × <span class="n" data-k="ENERGY_BANK.cap">1</span>, since 2026-12-20; it was your level × 2; energy over that is lost, said as it comes: “INSTINCT LV 3 · +1 ENERGY TO YOUR BANK · 2 LOST · THE BANK HOLDS 3”),
+          <b>opens with <span class="n" data-k="ENERGY_BANK.open">1</span> energy</b> (the owner, 2026-12-20: “1 energy to start”; it started empty), its element by the deck’s chips, so your first turn can pay a cost of 1 (the Circuit tutorial’s scripted battles still open it empty); it holds <b>as much as your Instinct level</b> (your level × <span class="n" data-k="ENERGY_BANK.cap">1</span>, since 2026-12-20; it was your level × 2; energy over that is lost, said as it comes: “INSTINCT LV 3 · +1 ENERGY TO YOUR BANK · 2 LOST · THE BANK HOLDS 3”),
           and keeps what you do not spend from turn to turn.</li>
         <li><b>Pull energy onto your followers.</b> Drag an orb from the bank onto a follower's plate or onto it in the fight. Energy of the follower's own element stays on it for the battle; energy of another
           element pays this round only and is gone at its end. Nothing goes onto a follower on its own: what you leave stays in the bank.</li>
@@ -499,7 +499,7 @@
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.capacitor.cls].name">TECHNOMANCER</span></td><td><span class="n" data-k="CUBE_OPTIONS.capacitor.name">CAPACITOR</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.capacitor.level">2</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.capacitor.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.capacitor.fx">Energy on your followers does not lapse when this round ends.</span></td></tr>
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.salvage.cls].name">TECHNOMANCER</span></td><td><span class="n" data-k="CUBE_OPTIONS.salvage.name">SALVAGE</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.salvage.level">2</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.salvage.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.salvage.fx">Discard a card from your hand: one of yours gains 2 energy of its own element.</span></td></tr>
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.grid_link.cls].name">TECHNOMANCER</span></td><td><span class="n" data-k="CUBE_OPTIONS.grid_link.name">GRID LINK</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.grid_link.level">3</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.grid_link.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.grid_link.fx">This round, energy on any of yours can pay for any of yours.</span></td></tr>
-        <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.uplink.cls].name">TECHNOMANCER</span></td><td><span class="n" data-k="CUBE_OPTIONS.uplink.name">UPLINK</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.uplink.level">4</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.uplink.cost">2</span></td><td><span class="n" data-k="CUBE_OPTIONS.uplink.fx">For the rest of the battle you draw one more card each turn.</span></td></tr>
+        <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.uplink.cls].name">TECHNOMANCER</span></td><td><span class="n" data-k="CUBE_OPTIONS.uplink.name">UPLINK</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.uplink.level">4</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.uplink.cost">2</span></td><td><span class="n" data-k="CUBE_OPTIONS.uplink.fx">For the rest of the battle your hand holds one more card and you draw one more each turn.</span></td></tr>
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.sample.cls].name">MUTATOR</span></td><td><span class="n" data-k="CUBE_OPTIONS.sample.name">SAMPLE</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.sample.level">1</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.sample.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.sample.fx">Draw a card for each harmful status on the enemies (3 at most).</span></td></tr>
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.ground.cls].name">MUTATOR</span></td><td><span class="n" data-k="CUBE_OPTIONS.ground.name">GROUND</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.ground.level">2</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.ground.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.ground.fx">One of yours: every harmful status on it is gone.</span></td></tr>
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.regrow.cls].name">MUTATOR</span></td><td><span class="n" data-k="CUBE_OPTIONS.regrow.name">REGROW</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.regrow.level">2</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.regrow.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.regrow.fx">One of yours heals a quarter of its health.</span></td></tr>
@@ -516,7 +516,7 @@
         <li><b>Its deck:</b> energy cards and tactic cards, shuffled as the battle begins; class cards among them, free for a follower of their class.</li>
         <li><b>Its hand and its bank</b>, by your rule (the owner, 2026-12-19: “Yes, same rule”; 2026-12-20): its energy chips are never drawn, they set its energy's elements; as many cards a round as its
           own Instinct level, <span class="n" data-k="INSTINCT.start">1</span> at the start, no opening hand, its hand at most its level (<span class="n" data-k="DECK_RULE.max">6</span> at the top, 2026-12-20); as its round ends its level's energy
-          comes into its own bank (empty at the start, its level × <span class="n" data-k="ENERGY_BANK.cap">1</span> at most: its level, as yours, since 2026-12-20), which it keeps. Its card says ENERGY n; a saving style (CHANNELER, QUAKE)
+          comes into its own bank (opening with 1 energy, as yours, since 2026-12-20; its level × <span class="n" data-k="ENERGY_BANK.cap">1</span> at most: its level, as yours, since 2026-12-20), which it keeps. Its card says ENERGY n; a saving style (CHANNELER, QUAKE)
           pulls what it saves onto the form that saves it.</li>
         <li><b>Its Instinct:</b> its own meter, earned as yours is, levels 1 to 6; each level one more card a round, nothing to choose.</li>
         <li><b>Its discard</b> (the owner, 2026-12-19: “Yes, at most one, too expensive”): at the end of its plan it dulls at most one tactic card, one none of its followers can pay for now (the dearest; the first on a tie, the agent's). A card it can pay for but cannot play this round is kept. At its next round the dulled card goes and is replaced, as yours.</li>
@@ -550,7 +550,7 @@
           (the owner: “DECK / ENERGY CHIPS / CARDS”). In a battle they are never drawn: the deck's chips set the elements of the energy your Instinct gives (<a href="#battles-hand">the bank</a>).</li>
         <li><b>How you get them:</b> every booster pack holds <span class="n" data-k="EQUIP_PACK.energy">4</span>; the shop sells singles at ◆<span class="n" data-k="EQUIP_MARKET.energy">90</span>.</li>
         <li><b>In a battle</b> a chip is not used up: the deck is the same each battle. Energy pulled onto a follower of its element stays for the battle (<a href="#battles-hand">energy</a>).</li>
-        <li><b>Evolving</b> uses one up: at level <span class="n" data-k="EVOLVE_LEVEL">8</span>, give a follower an element's card and it takes that element's form for its class. The element is its own for good.</li>
+        <li><b>Evolving</b> uses one up: at any level, out of a battle, give a follower an element's chip and it takes that element's form for its class. The element is its own for good.</li>
         <li><b>NEUTRAL</b> pays any cost except the one card of a tactic card's own element. It cannot evolve a follower. A follower with no element has NEUTRAL as its element. A new game holds
           <span class="n" data-k="ENERGY_NEUTRAL.start">10</span>, and you never get another (the owner, 2026-12-07: “They are super hyper rare. You never get another one”). They are not sold.
           DOUBLE and TRIPLE NEUTRAL are on hold, not designed.</li>
@@ -1174,7 +1174,7 @@
         <li>An egg comes at level <span class="n" data-k="LEVEL_START">5</span>. The tutorial's first follower comes at
           <span class="n" data-k="CIRCUIT_TUTORIAL.level">8</span>.</li>
         <li>XP comes from the enemies your squad knocks out in battles. A follower that falls loses nothing.</li>
-        <li><b>Evolving:</b> at level <span class="n" data-k="EVOLVE_LEVEL">8</span>, give it an element's energy card. It takes the form for that element and its class; the card is used up.
+        <li><b>Evolving:</b> at any level, an egg the moment you have it, out of a battle and wherever you are, give it an element's energy chip (the owner, 2026-12-20: “Any level, still an energy chip”). It takes the form for that element and its class at the level it is; the chip is used up.
           NEUTRAL cannot evolve it. An evolved follower has its form's Secondary and Ultimate.</li>
       </ul>
 
@@ -1322,7 +1322,7 @@
 
     <section class="part" id="tech" style="--c:var(--teal)">
       <h2>How it's built <small>11</small></h2>
-      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17ml</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
+      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17mn</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
 
       <h3 id="tech-files">Pages and tools</h3>
       <div class="tw"><table>
@@ -1445,7 +1445,7 @@
   </main>
 </div>
 
-<footer>Conduit · the game bible · written against build 2026-11-17ml (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
+<footer>Conduit · the game bible · written against build 2026-11-17mn (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
 
 <script>
 // each number read from the code says where it comes from; the contents light the part in view; on a narrow screen the contents start folded

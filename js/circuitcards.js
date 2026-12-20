@@ -120,9 +120,10 @@ const CIRCUIT_PLAY = {
 // (TIDE, water, and WARDEN, blossom: no robot of theirs yet; their plans are written with their robots, §2.8.)
 // ONE DECK, A HAND OF SIX, THE DRAW BY INSTINCT (the owner, 2026-12-19, of the robots: "Yes, same rule"): its hand at most its own Instinct level, six at the top (2026-12-20, as yours,
 // js/cardbattle.js _cbHandMax; it was six at every level), its round's draw its own Instinct level (1 at the start, 6 at the top, off the top); its cards stay in its hand (DECK_RULE, _cbPile*).
+// THE HAND'S RAISES (2026-12-20, "Same rules if they hold one"): UPLINK, SLEIGHT and LUCKY DRAW raise its cap and draw as yours if its holder or forms carry one (none does today).
 // ENERGY FROM INSTINCT, ITS (the owner, 2026-12-20; the robots by the player's rules, AGENTS.md): its deck's ENERGY CHIPS are never drawn (R.en.chips: they set its energy's elements, as yours,
 // js/cardbattle.js _cbChipNext); its pile is its cards alone, and there is no opening hand (its first round draws its level, as every round). As its round ends (circuitCardsRoundEnd) it gains
-// as much energy as its Instinct level into its own bank (R.en.hand), which holds its level (2026-12-20, as yours; it was level x 2) and keeps what it does not spend; a battle starts with it empty. No bank is drawn for it: its
+// as much energy as its Instinct level into its own bank (R.en.hand), which holds its level (2026-12-20, as yours; it was level x 2) and keeps what it does not spend; a battle opens it with 1 energy (2026-12-20, as yours; it was empty). No bank is drawn for it: its
 // card says ENERGY n (js/cardfan.js _cfRobPlate), and the energy on its forms is shown as before.
 // THE DISCARD, ITS (the owner, 2026-12-19: "It shouldn't automatically discard them [...] but maybe one card that's too expensive"; "Yes, at most one, too expensive"): at the end of its plan
 // each round it dulls AT MOST ONE tactic card, and only one none of its standing forms can pay for now (with what is on it and the hand): the dearest such card, the first on a tie (_ccDull).
@@ -153,8 +154,8 @@ function circuitCardsBegin() {
     const U = typeof circuitActiveLineup === "function" ? circuitActiveLineup(def.id) : null;   // (what the Circuit's tutorial asked of it: an egg to evolve mid-fight, js/circuit.js circuitLineup)
     _cb.rob = { id: def.id, name: def.name, style, P: CIRCUIT_PLAY[style] || CIRCUIT_PLAY.other, en: { pool: [], used: [], hand: [], dull: [], on: new Map(), chips: [], cycle: [] }, tc: { pool: [], used: [], hand: [], dull: [] }, pile: [], opened: false,   /* (`draw` on each and Instinct's `picks`, read by nothing since ONE DECK, REMOVED 2026-12-20) */
         inst: { ticks: 0, level: INSTINCT.start, el: {} }, plays: new Map(), played: [], shield: false, round: 0, plan: null, links: [], home: new Map(), save: null, dullAt: null, evolve: U && U.evolve ? { round: U.evolve.round, done: null } : null };
-    _cbPileShuffle(_cb.rob, [], D.tactics); _cb.rob.en.chips = D.energy.slice();   // (its cards, one shuffle; its energy chips never drawn, they set its bank's elements: ENERGY FROM INSTINCT, 2026-12-20)
-    if (U && U.tut && typeof circuitTutorialLessonBegin === "function") circuitTutorialLessonBegin(def.id);   // (THE CIRCUIT'S TUTORIAL: the match's scripted lesson, js/circuittutorial.js)
+    _cbPileShuffle(_cb.rob, [], D.tactics); _cb.rob.en.chips = D.energy.slice(); if (typeof _cbBankGain === "function") _cbBankGain(_cb.rob, typeof ENERGY_BANK !== "undefined" ? ENERGY_BANK.open | 0 : 1, Infinity);   /* (TURN 1, as yours: its bank opens with 1 energy, its element by its chips, 2026-12-20) */   // (its cards, one shuffle; its energy chips never drawn, they set its bank's elements: ENERGY FROM INSTINCT, 2026-12-20)
+    if (U && U.tut && typeof circuitTutorialLessonBegin === "function" && circuitTutorialLessonBegin(def.id)) { _cb.rob.en.hand = []; if (_cb.en) _cb.en.hand = []; }   // (THE CIRCUIT'S TUTORIAL: the match's scripted lesson, js/circuittutorial.js; its battles open both banks EMPTY as before, 2026-12-20: battle 1's lessons fill yours themselves, the first energy shooting in as its BASIC ATTACK round ends, which an opening 1 at the cap of 1 would lose)
 }
 // ── ITS EGG EVOLVES (the owner, 2026-12-06: "one of his eggs evolves mid-fight"; "It spends an energy card": as you evolve yours, by giving up an energy card of its element; FACILITY-CIRCUIT.md §0).
 // As its round begins, from the round the tutorial named on (R.evolve.round: the agent's, PROVISIONAL), the first of its eggs still standing (its line's order: the agent's, PROVISIONAL) is given an
@@ -282,7 +283,7 @@ function _ccDraw() {
     const R = _ccRob(); R.round = _cb.round; R.inst.el = {}; R.shield = false; for (const a of _cb.foes) if (a) a._cbTeamShield = false;   // (HOLD THE LINE's shield lasts till its next round, as yours)
     const rep = R.opened ? _cbDullFlush(R, true) : 0; if (rep) _cbLogAdd(R.name + " · " + rep + (rep === 1 ? " CARD" : " CARDS") + " DISCARDED AND REPLACED", "foe");   // (THE DISCARD: what it dulled last round, replaced first, with its draw below)
     if (!R.tc.pool.length && R.tc.used.length) { _cbPileShuffle(R, R.en.pool, R.tc.pool.concat(R.tc.used)); R.tc.used = []; R.en.used = []; _cbLogAdd(R.name + " · SHUFFLE", "foe"); }   // (SHUFFLE, as yours: only once its deck is empty, the owner, 2026-12-20, "Only when the deck is empty")
-    R.opened = true; _cbPileDraw(R, rep + Math.max(1, R.inst.level));   // (its round's draw: its Instinct level, off the top, its first round too: no opening hand since 2026-12-20. THE DECK HELPER's REFRESH HAND, its, REMOVED 2026-12-20)
+    R.first = !R.opened; R.opened = true; _cbPileDraw(R, rep + Math.max(1, R.inst.level) + (typeof _cbHandRaise === "function" ? _cbHandRaise(R) : 0));   // (its round's draw: its Instinct level, off the top, its first round too: no opening hand since 2026-12-20; THE HAND'S RAISES as yours if it holds one, 2026-12-20, js/cardbattle.js _cbHandRaise. THE DECK HELPER's REFRESH HAND, its, REMOVED 2026-12-20)
 }
 function _ccHunt(yours) {   // HUNTER's prey: a slowed one of yours, else the one with least health (a tie: the nearer to its forms)
     const slowed = yours.filter(_ccSlow); const L = slowed.length ? slowed : yours;

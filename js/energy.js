@@ -27,7 +27,7 @@ const ENERGY_NONE = "none";
 //   POWER    the ELEMENTAL part of each hit an evolved follower lands with its everyday attack or a move (js/damage.js dmgApply; not its Ultimate, a status, a heal or a lure) is multiplied by
 //            ENERGY.power[its cards of its OWN element]: none 0.25, one 1 (as it was), two 1.25, three 1.5. An unevolved follower, a clone and everyone else: 1.
 // So a card of another element opens attacks and adds no power: right for a form whose attacks are mostly physical, a poor trade for one whose attacks are Elemental. Hybrids are for later.
-const ENERGY = { unevolvedSlots: 1, evolvedSlots: 3, evolveLevel: 8, altNeeds: 1, alt2Needs: 2, ultNeeds: 3, power: [0.25, 1, 1.25, 1.5] };
+const ENERGY = { unevolvedSlots: 1, evolvedSlots: 3, evolveLevel: 1, altNeeds: 1, alt2Needs: 2, ultNeeds: 3, power: [0.25, 1, 1.25, 1.5] };
 let energyStock = {};   // the run's: element id -> the cards of it you hold (not in a slot)
 // EVOLVING BY SACRIFICE (INSTINCT's step 6, build 2026-11-17fx; docs/INSTINCT-BATTLES.md §2.3 rule 12, the owner, 2026-12-01: "Evolving a follower costs an energy card, given up for good, at level 8 or above;
 // before that it has no element and no colour"; §9.7). In the Instinct game the energy cards are your STOCK alone, drawn into your hand in a battle (js/cardbattle.js): NO FOLLOWER HAS SLOTS (energySlotCount is 0,
@@ -38,6 +38,9 @@ let energyStock = {};   // the run's: element id -> the cards of it you hold (no
 // side) keeps its element. OLD SAVES (docs/DEALT-CARDS.md §6.4.49, the owner): the cards in a follower's slots come back to the stock as it loads (energyApplyRecord); an evolved follower keeps its element, an unevolved
 // one has none. The rule is read from the address once (js/config.js ENGINE_PLAN.instinct, as CARD_BATTLE's); ?instinct=off and ?engine=2d keep the slots as they were.
 // THE AGENT'S READING, PROVISIONAL (for the owner to confirm or change): you choose when to evolve (not on reaching level 8); outside a battle only; the slots' unlocking job ends in the Instinct game.
+// AT ANY LEVEL (the owner, 2026-12-20: "we should make it to where the followers can evolve whenever"; asked: "Any level, still an energy chip", "Anywhere out of battle", "Keeps its level", "Yes, eggs too"):
+// no level is asked any more (ENERGY.evolveLevel is 1, the first level; it was 8): an unevolved follower of yours, an egg the moment you have it among them, evolves out of a battle wherever you are, for one
+// energy chip of the element given up, at the level it is (its form's stats made from that level, js/levels.js _applyFollowerLevel). The slots' game (?instinct=off, the capsule's) keeps its level 8 (js/evolution.js EVOLVE_LEVEL).
 ENERGY.sacrifice = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.instinct === true;
 function energySacrificeOn() { return ENERGY.sacrifice === true; }
 
@@ -142,14 +145,14 @@ function energyEvolveWhyNot(f, el, role) {
     if (f.evolved) return "EVOLVED ALREADY";
     if (typeof cardBattleActive === "function" && cardBattleActive()) return "NOT IN A BATTLE";   // (a battle under way, js/cardbattle.js; cardBattleOn is the game's rule, not a battle)
     { const hold = typeof circuitTutorialEvolveHold === "function" ? circuitTutorialEvolveHold(f) : null; if (hold) return hold; }   // (THE CIRCUIT'S TUTORIAL: no evolving till the Crystal's beat after battle 2, the owner, 2026-12-12: "Hold until the beat"; js/circuittutorial.js)
-    if (!((f.level || 0) >= ENERGY.evolveLevel)) return "LV " + ENERGY.evolveLevel + " FIRST · LV " + (f.level || 1) + " NOW";
+    if (!((f.level || 1) >= ENERGY.evolveLevel)) return "LV " + ENERGY.evolveLevel + " FIRST · LV " + (f.level || 1) + " NOW";   // (none since 2026-12-20: ENERGY.evolveLevel is the first level, AT ANY LEVEL above)
     if (el == null) return null;   // (asked only whether it is ready)
     if (!energyElementOk(el)) return "NO SUCH CARD";
     if (energyCount(el) < 1) return "NO " + energyLabel(el) + " ENERGY CARD";
     if (typeof evolutionForElement === "function" && !evolutionForElement(_energyAs(f, role), el)) return "NO " + energyLabel(el) + " FORM FOR " + (_energyAs(f, role) !== f ? "THAT" : "ITS") + " CLASS YET";
     return null;
 }
-function energyEvolveReady(f) { return !energyEvolveWhyNot(f, null); }   // (at level ENERGY.evolveLevel or above, unevolved, yours, out of a battle: whether or not you hold a card)
+function energyEvolveReady(f) { return !energyEvolveWhyNot(f, null); }   // (at any level, unevolved, yours, out of a battle: whether or not you hold a card)
 // one card of the element given up for good; it takes that element and its form (js/evolution.js evoApply: the molt, its stats, EVOLVED over its head). True when it did.
 function energyEvolve(f, el, role) {
     if (energyEvolveWhyNot(f, el, role)) return false;
@@ -201,8 +204,8 @@ function energyCardOf(el) {
         text: "IN YOUR HAND IN A BATTLE: PAYS ANY COST BUT ONE THAT ASKS AN ELEMENT'S OWN CARD · KEPT ON A NEUTRAL FOLLOWER: +10% TO ITS BASIC HIT · IT CANNOT EVOLVE A FOLLOWER" };   // (the +10%: the owner, 2026-12-07, "All all approved")
     if (!energyElementOk(el)) return null;
     return { id: "energy:" + el, kind: "energy", el, name: energyLabel(el) + " ENERGY", rarity: null,
-        text: energySacrificeOn() ? "IN YOUR HAND IN A BATTLE: " + energyLabel(el) + " FOR AN ATTACK · GIVEN UP FOR GOOD: A FOLLOWER AT LV " + ENERGY.evolveLevel + " EVOLVES INTO ITS " + energyLabel(el) + " FORM"
-            : energyLabel(el) + " FOR AN EGG: IT EVOLVES WITH IT AT LV " + ENERGY.evolveLevel + " (USED UP) · " + energyLabel(el) + " FORMS: THEIR NEXT ATTACK" };
+        text: energySacrificeOn() ? "IN YOUR HAND IN A BATTLE: " + energyLabel(el) + " FOR AN ATTACK · GIVEN UP FOR GOOD: A FOLLOWER AT ANY LEVEL EVOLVES INTO ITS " + energyLabel(el) + " FORM"
+            : energyLabel(el) + " FOR AN EGG: IT EVOLVES WITH IT AT LV " + (typeof EVOLVE_LEVEL === "number" ? EVOLVE_LEVEL : 8) + " (USED UP) · " + energyLabel(el) + " FORMS: THEIR NEXT ATTACK" };
 }
 function energyCardEl(id) { return typeof id === "string" && id.indexOf("energy:") === 0 ? id.slice(7) : null; }
 
