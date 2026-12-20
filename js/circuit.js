@@ -668,12 +668,13 @@ function circuitApply(d, saved) {
 // and takes its turn away when a status holds it. In its turn it does what that form does every day, its own code under the robots' side (js/npc.js updateRTSNPC calls this inside sideAct("red")):
 // a Brawler's or a Technician's hit (js/combat.js followerAttack: its element's move), a Mage's shot (wound up, then sent: js/npc.js _mageShotFire; the shot hits yours, js/game.js). Its hit's
 // status (js/combat.js primaryStatusOnHit) lands on yours where the status's own rule lets it take on a follower. Out of its turn it stands still. True: the step was a robot's form's.
-// THE AGENT'S, PROVISIONAL: it goes for your squad, never for you (a creature's shot never hits you either: js/game.js); its second attack and Ultimate are R4.
+// THE AGENT'S, PROVISIONAL: it goes for your squad, never for you (a creature's shot never hits you either: js/game.js). Its second attack and Ultimate (R4, 2026-12-20) are cast by the battle
+// (js/cardbattle.js _cbFoeCast) when its robot plans one (js/circuitcards.js _ccCast); in that turn it stands here.
 function circuitFoePrey(a, t) { return !(a && a.isRival && typeof player !== "undefined" && t === player); }
 function circuitRivalAct(a) {
     if (!a || !a.isRival || a.dead) return false;
     const T = typeof cardBattleTurnInfo === "function" ? cardBattleTurnInfo() : null, t = a.currentTarget;
-    if (!T || T.who !== "foe" || T.actor !== a || !t || t.dead || !(t.health > 0)) return true;   // (not its turn: it stands)
+    if (!T || T.who !== "foe" || T.actor !== a || T.cast || !t || t.dead || !(t.health > 0)) return true;   // (not its turn: it stands; casting its Secondary or Ultimate, R4: its move's own code moves it)
     a._nearestEnemy = t; a._enemyCacheFrame = _ciF();
     const dx = t.x - a.x, dy = t.y - a.y, d = Math.hypot(dx, dy); if (d > 1e-6) { a.dirX = dx / d; a.dirY = dy / d; }   // (it faces what it fights)
     const role = a.role === "hybrid" ? "brawler" : (a.role || "brawler");

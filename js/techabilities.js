@@ -225,7 +225,7 @@ function _techSettingUp(s) { return typeof followers !== "undefined" && follower
 
 // ── COMBAT: throw a follower at an enemy ──
 function _techThrowable(g, by) { return !!g && !g.dead && g.isFollower === true && g.team === "green" && g !== by && !g._flight && !g._launchLoad && !g._siteWork && !g.returningToCrystal; }
-function _techFoeOk(foe) { return !!foe && !foe.dead && foe.team !== "green" && !(typeof isHostileTarget === "function" && !isHostileTarget(foe)); }
+function _techFoeOk(foe) { return !!foe && !foe.dead && (foe.team !== "green" || (typeof sideActing === "function" && sideActing() === "red")) && !(typeof isHostileTarget === "function" && !isHostileTarget(foe)); }   // (a robot's form's run: yours, R4)
 // (techLaunchAt, the throw at an enemy, refused since build 2026-11-17et, and techLauncherChip, the launcher's chip, went with the ability, 2026-12-18.)
 // ── EXPLORATION: set a launcher up at a site; send a follower up from it (UNREACHABLE since 2026-12-18: the map has no site and no technician has the ability; kept, not clean to take out) ──
 function techSiteSetup(s) {
@@ -1092,7 +1092,7 @@ function techFaultStep(f) {
     const F = f._fault; if (!F) return false;
     const T = TECH_AB.fault, f0 = _techFrame();
     const end = () => { f._fault = null; if (f._abBusy && f._abBusy.kind === "fault") f._abBusy = null; f.untargetable = false; if (F.trace) { F.trace.done = true; F.trace.life = T.trace; F.trace.maxLife = T.trace; } return false; };
-    if (f.dead || f._flight || f._launchLoad || f.returningToCrystal || f.retreatUntil > f0 || !_techMember(f)) return end();
+    if (f.dead || f._flight || f._launchLoad || f.returningToCrystal || f.retreatUntil > f0 || !(_techMember(f) || f.isRival)) return end();   // (a robot's form's too, in a card battle: R4)
     if (F.phase === "dive") { if (f0 - F.t0 >= F.dive) { F.phase = "to"; f.untargetable = true; } return true; }
     if (F.phase === "to") {   // under the floor to the path's start
         const p = F.pts[0], dx = p.x - f.x, dy = p.y - f.y, d = Math.hypot(dx, dy);

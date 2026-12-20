@@ -2,6 +2,21 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-20
+
+### Branch `claude/friendly-thompson-w581x0` (over build `2026-11-17ls`, not stamped) · R4: THE ROBOTS' FORMS CAST THEIR SECONDARIES AND ULTIMATES
+- **The ask** (the owner, 2026-12-20): "make sure that the robots are utilizing their full kit when it comes to battles". Until now a robot's forms struck with their everyday hit only (Brak's SINKHOLE apart).
+- **The plan** (`js/circuitcards.js` `_ccCast`, `CIRCUIT_CAST`): as it plans a round a robot's form may plan its Ultimate, else its Secondary, paid then in energy as yours (the form's, then the hand), aimed where its shape takes in the most of your followers. Ultimate: 2 of yours in its shape (1 when you have one standing). Secondary: 2 for a spread one, 1 for one that is not; a shield, copies, a wall or a zone when one of yours is within 3 hexes. CHANNELER casts only in its surge round; QUAKE's DUSTJAW still saves for SINKHOLE. The thresholds are the agent's, **provisional**.
+- **The cast** (`js/cardbattle.js` `_cbFoeCast`, `_cbFoeCastTick`): at its slot the battle casts it through your followers' own code (`cardShapeFor`, `cardShapeFire`, `cardUltFire`), with the robots' side acting. New in `js/helpers.js`: `sideActOn`, the side switch for its per-frame steps, fields, decoys and zones, carried through `js/cardshapes.js`, `js/cardults.js`, `js/elements.js`, `js/evolution.js`, `js/techsecond.js`, `js/groundmoves.js`, `js/techabilities.js` and `js/npc.js`.
+  - Its shape takes in your followers, never its own forms. JELLY SHIELDS shields its own forms; ICE RINK and DRIFT SLASH speed its own side; ION ORB's energy goes on its form.
+  - ABSOLUTE ZERO holds yours (no order for one held; the battle goes on). FAULTLINE runs under the floor and the battle goes on while it is under (`_cbFoeIn`).
+  - Its recharge, the +10% per matching energy left on it, Instinct for its element and its MODIFY cards on the cast's blows all work as yours. No MODIFY card goes on a cast that strikes nobody. A robot's form never strikes its own side's decoy.
+- **Fixed, both sides:** a field's pull (SHARD VORTEX, EVENT HORIZON) counted as a new status for Instinct every frame it pulled (+15 ticks in one cast). A drag now counts once a turn for each one pulled (`cardBattlePush`).
+- **Gaps** (`FACILITY-CIRCUIT.md` §4 RI): a robot never casts TUNNEL or TUNNEL NETWORK. Its decoys draw none of your followers' blows. Out of a card battle its forms still use the everyday hit. The block cards, the second-turn cards and the ACTION and TEAM cards in no robot's deck are unchanged.
+- **Docs:** `FACILITY-CIRCUIT.md` §4 (R4, RI), `DECISION-LOG.md`, `OPEN-QUESTIONS.md`.
+- **Tests:** `tests/cardbattle.js`, THE ROBOTS' CARDS: "R4, ITS PLAN" and "R4, ITS OWN SIDE"; the wiring check reads `elementEffectStepSided`. A scratch probe cast all 21 robot forms' Secondaries and Ultimates at three of yours: each went off, and none hurt its own side. Suites run: cardbattle, circuit, arenabots, techsecond, groundmoves, circuittutorial, battlestage, effects, underground, classstage. **Not played by a person; not seen on an iPad.**
+- **Undone first:** this branch's own unpushed Instinct change (a random extra card each round) was reverted, because main already had the owner's adjustments.
+
 ## 2026-12-19
 
 ### Build `2026-11-17ls` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17lr`) · ROBOTS DULL ONE TOO-DEAR CARD; THE STARTERS OUT OF THE SHOP; ELEMENTAL SURGE REFUSED WITHOUT A STATUS

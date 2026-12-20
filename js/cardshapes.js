@@ -99,7 +99,7 @@ const _CS_KINDS = { one: 1, chain: 1, line: 1, zigzag: 1, fan: 1, swap: 1, blast
 // `ok` false with `why` when it cannot be played so; null when the card has no shape here.
 function cardShapeFor(f, kind, id, aim) {
     const def = cardShapeDef(f, kind, id); if (!def || typeof _cb === "undefined" || !_cb.lay) return null;
-    const A = _csSq(f), foes = _cb.foes.filter(_cbFoeOk), V = v => _csV(v, f), aimK = cardShapeAim(def);
+    const A = _csSq(f), foes = typeof cardBattleStrikeList === "function" ? cardBattleStrikeList() : _cb.foes.filter(_cbFoeOk), V = v => _csV(v, f), aimK = cardShapeAim(def);   // (the enemies of whoever plays it: your squad for a robot's form's cast, R4)
     const S = { def, kind, id, A, hit: [], eff: [], links: [], rays: null, main: null, mask: [], aim: [], tile: null, ok: true, why: "", stage: "area" };
     const bad = why => { S.ok = false; S.why = why; S.maskSet = new Set(S.mask); return S; };
     const E = aimK === "foe" && aim && foes.indexOf(aim) >= 0 ? aim : null;
@@ -282,7 +282,8 @@ function _csEveryday(f) {
 }
 
 // ── WHILE IT IS PLAYED (a card's turn in a battle, js/cardbattle.js _cb.turn.shape) ──
-function _csTurn() { const T = typeof _cb !== "undefined" && _cb.phase === "on" ? _cb.turn : null; return T && T.who === "act" && T.shape ? T : null; }
+function _csTurn() { const T = typeof _cb !== "undefined" && _cb.phase === "on" ? _cb.turn : null; return !T ? null : T.who === "act" && T.shape ? T : T.who === "foe" && T.cast && T.cast.shape ? T.cast : null; }   // (a robot's form's cast too: js/cardbattle.js _cbFoeCast, R4)
+function _csOk(a) { return typeof cardBattleStrikeOk === "function" ? cardBattleStrikeOk(a) : _cbFoeOk(a); }   // (one the side acting may strike: js/cardbattle.js THE SIDE THAT STRIKES)
 // js/evolution.js _evoFoes: the enemies a move may touch, in the battle's room (the move's first look: its target; after it: the shape's enemies, wherever they stand); null: as ever
 function cardShapeFoes(x, y, r) {
     const T0 = typeof _cb !== "undefined" && _cb.phase === "on" ? _cb.turn : null;
@@ -290,19 +291,20 @@ function cardShapeFoes(x, y, r) {
     if (!T) {   // (no card's shape on: an Ultimate without one in its turn, or a field of an Ultimate running its turn's worth, js/cardults.js: the battle's creatures in its reach, none outside the battle, §2.52)
         if (!(r > 0) || !T0 || !((T0.who === "act" && T0.kind === "ult") || (typeof cardUltNow === "function" && cardUltNow()))) return null;
         const L = _cb.lay; if (L && L.room && typeof facilityRoomIdAt === "function" && facilityRoomIdAt(x, y) !== L.room) return null;
-        return _cb.foes.filter(a => _cbFoeOk(a) && Math.hypot(a.x - x, a.y - y) <= r);
+        return (typeof cardBattleStrikeList === "function" ? cardBattleStrikeList() : _cb.foes.filter(_cbFoeOk)).filter(a => Math.hypot(a.x - x, a.y - y) <= r);
     }
     const L = _cb.lay; if (L && L.room && typeof facilityRoomIdAt === "function" && facilityRoomIdAt(x, y) !== L.room) return null;   // (outside the battle's room the world goes on, §2.28)
     const S = T.shape;
-    if (S.stage === "aim") { S.stage = "area"; return S.aim.filter(a => a && (a._csTile || _cbFoeOk(a))); }
-    const m = S.mask.filter(_cbFoeOk);
+    if (S.stage === "aim") { S.stage = "area"; return S.aim.filter(a => a && (a._csTile || _csOk(a))); }
+    const m = S.mask.filter(_csOk);
     return S.def.near && r > 0 ? m.filter(a => Math.hypot(a.x - x, a.y - y) <= r + 0.3) : m;   // (near, DRIFT SLASH: its blade reaches those by where it is on its path, not all its shape at once)
 }
 // js/evolution.js _evoSees and _evoDashOk: the shape's enemies are in sight of the move and in its dash's way (the shape already took sight and walls into account)
 function cardShapeSees(a) { const T = _csTurn(); return !!T && !!a && T.shape.maskSet.has(a); }
 // js/helpers.js applyDamage: a blow of the card's follower (or of its shot or field) on an enemy of the battle off its shape does not land
 function cardShapeSpared(target, source) {
-    const T = _csTurn(); if (!T || !target || !source || target.team === "green" || !(_cb.foes.indexOf(target) >= 0 || (typeof isEnemyUnit === "function" && isEnemyUnit(target)))) return false;   // (a creature of the battle, or one outside it: §2.52)
+    const T = _csTurn(); if (!T || !target || !source) return false;
+    if (T.rob ? !(_cb.squad && _cb.squad.indexOf(target) >= 0) : (target.team === "green" || !(_cb.foes.indexOf(target) >= 0 || (typeof isEnemyUnit === "function" && isEnemyUnit(target))))) return false;   // (a creature of the battle, or one outside it: §2.52; a robot's form's cast: one of your squad, R4)
     const who = hitSource(source.by || source);
     return who === T.f && !T.shape.maskSet.has(target);
 }
@@ -313,7 +315,7 @@ function cardShapeShot(p, actor) {
     if (S.rays && S.rays.length) {
         const ang = Math.atan2(p.vy, p.vx); let best = null, bd = Infinity;
         for (const r of S.rays) { const d = Math.abs(Math.atan2(Math.sin(ang - r.ang), Math.cos(ang - r.ang))); if (d < bd) { bd = d; best = r; } }
-        const t = best && best.foe && _cbFoeOk(best.foe) ? best.foe : null; p._cbOnly = new Set(t ? [t] : []);
+        const t = best && best.foe && _csOk(best.foe) ? best.foe : null; p._cbOnly = new Set(t ? [t] : []);
         if (t) { const sp = Math.hypot(p.vx, p.vy) || 0.18, dx = t.x - p.x, dy = t.y - p.y, d = Math.hypot(dx, dy) || 1; p.vx = dx / d * sp; p.vy = dy / d * sp; p.life = Math.max(p.life || 0, Math.ceil(d / sp) + 10); }
         return;
     }
@@ -385,12 +387,12 @@ function _csSpreadSelf(f, S, how) {
 // its turn over (js/cardbattle.js _cbActEnd): each enemy of its shape its own code did not reach is struck now ("It hits every enemy in its shape"), then each struck is moved its follower's way
 function cardShapeSpreadEnd(T) {
     const f = T.f, S = T.shape, M = CARD_SPREAD_MOVES[T.id] || {}; if (!f || !S) return;
-    for (const a of S.mask) if (_cbFoeOk(a) && !T.spread.has(a)) cardBattleSpreadBlow(a, f, null);
+    for (const a of S.mask) if (_csOk(a) && !T.spread.has(a)) cardBattleSpreadBlow(a, f, null);
     if (!M.how) return;
     const n = M.n || 1, P = S.def.kind === "blast" && S.tile ? S.tile : S.A, F = _csSq(f), m = S.main ? _csSq(S.main) : null;
     const lx = m ? m[0] - S.A[0] : 0, ly = m ? m[1] - S.A[1] : 0;
     for (const a of T.spread) {
-        if (!_cbFoeOk(a) || T.moved.has(a) || typeof cardBattlePush !== "function") continue;
+        if (!_csOk(a) || T.moved.has(a) || typeof cardBattlePush !== "function") continue;
         const s = _csSq(a);
         if (M.how === "pull") { if (Math.hypot(s[0] - F[0], s[1] - F[1]) > 1.05) cardBattlePull(a, F[0], F[1], n); continue; }   // (towards it, never onto it)
         if (M.how === "aside") { const c = lx * (s[1] - S.A[1]) - ly * (s[0] - S.A[0]), k = c < 0 ? -1 : 1; if (lx || ly) cardBattlePush(a, -ly * k, lx * k, n); continue; }
@@ -404,7 +406,7 @@ function cardShapeSpreadEnd(T) {
 function cardShapeDecoyBite(d) {
     if (!d || d.dead || typeof _cb === "undefined" || _cb.phase !== "on") return;
     const R = (typeof DECOY_MIST !== "undefined" ? DECOY_MIST : 1.5) + 0.05;
-    for (const a of _cb.foes.slice()) if (_cbFoeOk(a) && Math.hypot(a.x - d.x, a.y - d.y) <= R) cardBattleSpreadBlow(a, d.by, "toxic");
+    for (const a of (typeof cardBattleStrikeList === "function" ? cardBattleStrikeList() : _cb.foes.filter(_cbFoeOk))) if (Math.hypot(a.x - d.x, a.y - d.y) <= R) cardBattleSpreadBlow(a, d.by, "toxic");   // (its side's enemies: the caller acts as the decoy's, cardShapeStays)
     if (typeof rotDecoyMist === "function") rotDecoyMist(d);
 }
 // ZIGZAG DASH'S END (§2.57; the owner, 2026-11-18: "When the electroskink uses zigzag dash, they should end up in a different location than when they started it"): it ends on the farthest free square
@@ -424,8 +426,8 @@ function _csDashEnd(f, S) {
 function _csVortexPull(e) {
     if (typeof _cb === "undefined" || _cb.phase !== "on" || typeof staticVortexGather !== "function" || typeof cardBattlePull !== "function") return;
     const G = staticVortexGather(e), tiles = VORTEX_PULL * 60 * CARD_BATTLE.turnSec;
-    for (const a of _cb.foes) {
-        if (!_cbFoeOk(a) || Math.hypot(e.x - a.x, e.y - a.y) > e.radius || !_evoSees(e.x, e.y, a) || (typeof vortexPullImmune === "function" && vortexPullImmune(a))) continue;
+    for (const a of (typeof cardBattleStrikeList === "function" ? cardBattleStrikeList() : _cb.foes.filter(_cbFoeOk))) {
+        if (Math.hypot(e.x - a.x, e.y - a.y) > e.radius || !_evoSees(e.x, e.y, a) || (typeof vortexPullImmune === "function" && vortexPullImmune(a))) continue;
         cardBattlePull(a, G.x, G.y, tiles);
     }
 }
@@ -447,6 +449,7 @@ function cardShapeBuds(n) {
 }
 // THE AREAS THAT STAY, at the turns (js/cardbattle.js): "foes", the start of the enemies' turn: each bites what stands in it; "you", the start of your round: those whose turns are over close;
 // "end", the battle over: all close (SEEDFALL's buds left heal on in real time). (The draws and the bracing count by the battle's turns as every status does: js/cardbattle.js §2.52.)
+function _csStayBite(e) { const by = e.by || (e.on && e.on.by) || e._cbBy; return typeof sideActOn === "function" ? sideActOn(by, _CS_STAYS[e.type], e) : _CS_STAYS[e.type](e); }   // (what a robot's form left bites your squad: R4)
 function cardShapeStays(at) {
     if (typeof _cb === "undefined") return;
     if (typeof techSecondTurn === "function") techSecondTurn(at);   // (the Technicians' zones on the battle's clock: js/techsecond.js)
@@ -455,7 +458,7 @@ function cardShapeStays(at) {
     if (typeof elementEffects !== "undefined") for (const e of elementEffects) {
         if (!e._cbHeld || e._ts) continue;   // (_ts: a Technician's Secondary's look, on its zone's clock: js/techsecond.js)
         if (e.type === "rotdecoy" && e.on && e.on.dead) e._cbTurns = 0;   // (its decoy broken: it closes)
-        if (at === "foes" && e._cbTurns > 0) { try { _CS_STAYS[e.type](e); } catch (err) {} e._cbTurns--; }
+        if (at === "foes" && e._cbTurns > 0) { try { _csStayBite(e); } catch (err) {} e._cbTurns--; }
         else if (e.type === "buds") { if (at === "end" && e._cbLeft > 0) { e._cbHeld = false; e.life = e._cbLeft; e.maxLife = e._cbMax; } }   // (the battle over, the buds left heal on in real time)
         else if (at === "end" || (at === "you" && !(e._cbTurns > 0))) { e._cbTurns = 0; e.life = Math.min(e.life, 24); if (e.on && e.on.until > f0) e.on.until = f0; }   // (it fades out still held: no bite of its own on the way)
     }
