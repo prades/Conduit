@@ -211,8 +211,8 @@ function cardFanSync(E, html, away) {
 // plays out meanwhile. Page elements only (no picture, no canvas)
 const CF_BANK = { orb: 20, small: 16, many: 8, ring: 38, fly: 620, gap: 90, float: 1500, pulse: 700 };
 function cardFanBank() { const B = _cf && _cf.bank; return B && B.isConnected && !B.hidden ? B : null; }   // (the tests read it)
-function _cfElCol(el) { return typeof energyColor === "function" ? energyColor(el) : "#cfd8e3"; }
-function _cfElIcon(el, px) { return typeof ELEMENT_ICON !== "undefined" && typeof iconSVG === "function" ? iconSVG(el === "none" ? "shard" : ELEMENT_ICON[el] || el, "#ffffff", px) : ""; }
+function _cfBankCol(el) { return typeof energyColor === "function" ? energyColor(el) : "#cfd8e3"; }
+function _cfBankIcon(el, px) { return typeof ELEMENT_ICON !== "undefined" && typeof iconSVG === "function" ? iconSVG(el === "none" ? "shard" : ELEMENT_ICON[el] || el, "#ffffff", px) : ""; }
 function _cfBank(E) {
     const S = typeof cardBattleBank === "function" ? cardBattleBank() : null;
     if (!_cf.bank || !_cf.bank.isConnected) { const b = document.createElement("div"); b.id = "cbBank"; b.setAttribute("role", "group");
@@ -224,7 +224,7 @@ function _cfBank(E) {
     const n = S.energy.length, from = fresh ? n - L.got : n, sz = n > CF_BANK.many ? CF_BANK.small : CF_BANK.orb;
     if (B.style && typeof B.style.setProperty === "function") B.style.setProperty("--o", sz + "px");
     const orbit = B.querySelector(".cbk-orbit"), num = B.querySelector(".cbk-n"); if (!orbit || !num) return;
-    orbit.innerHTML = S.energy.map((el, i) => '<i class="cbk-orb' + (yours ? " ready" : "") + (i >= from ? " cbk-new" : "") + '" data-kind="energy" data-id="' + _cfEsc(el) + '" style="--k:' + _cfElCol(el) + ";--a:" + Math.round(i * 360 / Math.max(1, n)) + "deg" + (i >= from ? ";--d:" + (CF_BANK.fly + (i - from) * CF_BANK.gap) + "ms" : "") + '" title="' + _cfEsc((typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY: drag it onto one of yours") + '">' + _cfElIcon(el, Math.round(sz * 0.62)) + '</i>').join("");
+    orbit.innerHTML = S.energy.map((el, i) => '<i class="cbk-orb' + (yours ? " ready" : "") + (i >= from ? " cbk-new" : "") + '" data-kind="energy" data-id="' + _cfEsc(el) + '" style="--k:' + _cfBankCol(el) + ";--a:" + Math.round(i * 360 / Math.max(1, n)) + "deg" + (i >= from ? ";--d:" + (CF_BANK.fly + (i - from) * CF_BANK.gap) + "ms" : "") + '" title="' + _cfEsc((typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY: drag it onto one of yours") + '">' + _cfBankIcon(el, Math.round(sz * 0.62)) + '</i>').join("");
     num.innerHTML = n + "<small>/" + S.cap + "</small>";
     if (B.classList) { B.classList.toggle("full", n >= S.cap); B.classList.toggle("empty", !n); }
     if (B.setAttribute) B.setAttribute("aria-label", "Energy bank: " + n + " of " + S.cap);
@@ -240,8 +240,8 @@ function _cfLink(L) {   // THE LINK, shown: from the Instinct strip to the bank
     if (inst && inst.classList) { inst.classList.remove("cb-feed"); void inst.offsetWidth; inst.classList.add("cb-feed"); clearTimeout(_cf.feedT); _cf.feedT = setTimeout(() => inst.classList.remove("cb-feed"), CF_BANK.fly + L.got * CF_BANK.gap + 200); }
     const made = [];
     if (L.got) { const bm = document.createElement("div"), dx = tx - sx, dy = ty - sy; bm.className = "cbk-beam"; bm.style.left = Math.round(sx) + "px"; bm.style.top = Math.round(sy) + "px"; bm.style.width = Math.round(Math.hypot(dx, dy)) + "px"; bm.style.transform = "rotate(" + (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1) + "deg)"; host.appendChild(bm); made.push(bm); }   // (the link itself: a line of light from the strip to the bank while they fly)
-    L.els.forEach((el, i) => { const w = document.createElement("div"); w.className = "cbk-fly"; w.style.left = Math.round(sx) + "px"; w.style.top = Math.round(sy) + "px"; w.style.setProperty("--dx", Math.round(tx - sx) + "px"); w.style.setProperty("--dy", Math.round(ty - sy) + "px"); w.style.setProperty("--d", i * CF_BANK.gap + "ms"); w.style.setProperty("--k", _cfElCol(el));
-        const c = document.createElement("i"); c.className = "cbk-fly-o"; c.innerHTML = _cfElIcon(el, 17); w.appendChild(c); host.appendChild(w); made.push(w); });
+    L.els.forEach((el, i) => { const w = document.createElement("div"); w.className = "cbk-fly"; w.style.left = Math.round(sx) + "px"; w.style.top = Math.round(sy) + "px"; w.style.setProperty("--dx", Math.round(tx - sx) + "px"); w.style.setProperty("--dy", Math.round(ty - sy) + "px"); w.style.setProperty("--d", i * CF_BANK.gap + "ms"); w.style.setProperty("--k", _cfBankCol(el));
+        const c = document.createElement("i"); c.className = "cbk-fly-o"; c.innerHTML = _cfBankIcon(el, 17); w.appendChild(c); host.appendChild(w); made.push(w); });
     const end = CF_BANK.fly + Math.max(0, L.got - 1) * CF_BANK.gap;
     setTimeout(() => { for (const w of made) if (w.remove) w.remove(); }, end + 120);
     if (L.got) setTimeout(() => { if (!B.classList) return; B.classList.remove("cbk-pulse"); void B.offsetWidth; B.classList.add("cbk-pulse"); setTimeout(() => B.classList.remove("cbk-pulse"), CF_BANK.pulse); }, CF_BANK.fly - 60);

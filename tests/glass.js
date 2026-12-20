@@ -166,11 +166,11 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         const row = [ON.quests, ON.map, ON.room, ON.cog, ON.gd && ON.gd.txt]; for (let i = 1; i < row.length; i++) ok(row[i] && row[i - 1][2] <= row[i][0], 'in a row, one over another at ' + i + ': ' + JSON.stringify(row));
         same(ON.cogTag, 'none', 'the cog\'s word');
     });
-    check('THE DECK: its lens off the strip\'s right end, in the window, its count, name and ENERGY · TACTIC · WIN CHANCE the gauge\'s, a label for each of its elements; the dial\'s tap is the lens, and the lens opens the deck', () => {
+    check('THE DECK: its lens off the strip\'s right end, in the window, its count, name and ENERGY CHIPS · CARDS · WIN CHANCE the gauge\'s, a label for each of its elements; the dial\'s tap is the lens, and the lens opens the deck', () => {
         if (!run) { console.log('       (not run)'); return; }
         const g = ON.gd; ok(g && g.inStrip && g.shown === 'block', 'the deck\'s elements in the strip, shown: ' + JSON.stringify(g));
         ok(g.lens[2] <= ON.W && g.lens[2] >= ON.W - 14 && g.lens[1] >= 0 && near(g.lens[2] - g.lens[0], 104), 'the lens: ' + g.lens);
-        same(g.n, String(ON.deck.count), 'the count'); same(g.nm, ON.deck.name, 'the name'); ok(new RegExp('^' + ON.deck.energy + ' ENERGY \u00b7 \\d+ TACTIC \u00b7 WIN CHANCE').test(g.ln), 'the line: ' + g.ln); same(g.els, Math.max(1, ON.deck.els), 'the labels');
+        same(g.n, String(ON.deck.count), 'the count'); same(g.nm, ON.deck.name, 'the name'); ok(new RegExp('^' + ON.deck.energy + ' ENERGY CHIPS \u00b7 \\d+ CARDS? \u00b7 WIN CHANCE').test(g.ln), 'the line (ENERGY CHIPS and CARDS, 2026-12-20): ' + g.ln); same(g.els, Math.max(1, ON.deck.els), 'the labels');
         ok(ON.fnRect && ON.fnRect.every((v, i) => near(v, g.lens[i], 2)), 'the tap\'s rectangle is not the lens: ' + ON.fnRect + ' / ' + g.lens); same(ON.opened, true, 'the lens tapped did not open the deck');
     });
     check('THE BOTTOM LEFT: one pane, ROSTER standing in its left end (SQUAD 3/3, no ALL, HOLD or COME, no tab to slide them in), the squad\'s three bays in a row, 276 px wide, each its picture', () => {
