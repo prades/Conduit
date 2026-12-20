@@ -3916,7 +3916,7 @@ function _cbTcPlace(f, id, target, on) {   // a tactic card of the hand placed o
     if (C.conduit && !cardBattleEnergyOf(f).length) return say("NO ENERGY ON IT TO MOVE");
     const onK = C.attack && CARD_BATTLE.typed && (on === "move" || on === "ult") ? on : "basic";   // (CARD TYPES: the attack a MODIFY card goes on)
     if (onK !== "basic" && !cardBattleCards(f).some(c => c.kind === onK)) return say("NO " + _CB_ON_WORDS[onK]);
-    if (C.affinity && onK === "basic" && !(!f.evolved && typeof ENERGY_NONE !== "undefined" && f.element === ENERGY_NONE)) return say("ON ITS SECONDARY OR ULTIMATE: ITS BASIC HIT TAKES NO ENERGY BONUS");   // (AFFINITY: never wasted)
+    if (C.affinity && onK === "basic" && !(!f.evolved && typeof ENERGY_NONE !== "undefined" && f.element === ENERGY_NONE)) return say("LET GO ON ITS SECONDARY OR ULTIMATE CARD: ITS BASIC HIT TAKES NO ENERGY BONUS");   // (AFFINITY: never wasted)
     if (C.instinct > 0 && !(instinctOn() && _cb.inst.level - INSTINCT.start >= C.instinct)) return say("NEEDS " + C.instinct + " INSTINCT OVER LEVEL " + INSTINCT.start + " \u00b7 HAS " + (instinctOn() ? _cb.inst.level - INSTINCT.start : 0));   /* (Instinct never under its starting level) */   // (DEAD MAN'S SWITCH: paid in Instinct levels)
     if (CARD_BATTLE.typed && C.attack && _cbSpent(f) && !_cb.orders.some(o => o.f === f && o.kind === onK)) return say(_cbTurnSay(f));   // (THE PLAYTEST: a MODIFY card on an attack its follower will not make this round is refused, not wasted)
     if (CARD_BATTLE.typed && !blockT && (C.guard || C.kindle || _cbActionCard(C))) { const W = _cbModsWaiting(f), k = Object.keys(W)[0]; if (k && _cbLastThing(f)) return say(_cbModsSay(W, k)); }   // (and an ACTION card that would leave them to waste)
@@ -4621,18 +4621,19 @@ function _cbDragMove(ev) {
     const D = _cbDrag; if (!D || (D.pid !== undefined && ev.pointerId !== D.pid)) return; ev.preventDefault(); ev.stopPropagation();
     D.g.style.left = (ev.clientX - D.dx) + "px"; D.g.style.top = (ev.clientY - D.dy - (D.up || 0)) + "px";   /* (it rides just above the finger: the enemy and its lit square under the finger stay in sight) */ D.g.style.width = (D.dx * 2) + "px"; D.g.style.height = (D.dy * 2) + "px";
     D.aim = _cbDragAim(D, ev); D.g.classList.toggle("on", !!D.aim);   // (its squares are lit while it is over the fight: js/cardshapes.js cardShapeDraw)
+    if (D.kind === "chance" && typeof cardFanTargets === "function") { const o = _cbOverBand(ev) ? _cbChipAlly(ev) : (_cbDragFoe(ev) || _cbFoeOnTileAt(ev)) ? null : _cbDragAlly(ev); if (o) cardFanTargets(o); }   // (A MODIFY CARD'S ATTACKS: those of the follower it is held over rise, to be let go on: js/cardfan.js)
     _cbOntoSet(D, ev);   // (the follower it would go onto: its plate and its hex lit, gold or red)
     _cbTellShow(D, ev);   // (what letting go here does, said over the card)
 }
 function _cbDragEnd(ev) {
     const D = _cbDrag; if (!D || (D.pid !== undefined && ev.pointerId !== D.pid)) return; ev.preventDefault(); ev.stopPropagation();
-    const aim = _cbDragAim(D, ev), off = !_cbOverBand(ev);
+    const aim = _cbDragAim(D, ev), off = !_cbOverBand(ev), mk = _cbModAt(D, ev);   // (read before the hand comes back up: a MODIFY card's raised attack cards go with it, js/cardfan.js cardFanTargets)
     _cbDragCancel();
     if (D.kind === "energy") { if (aim && aim !== true) cardBattleAttach(D.id, aim); return; }   // (ENERGY IN THE HAND: placed on the one it was let go on; elsewhere, nothing)
     if (D.kind === "option") { if (off && typeof player !== "undefined") cardBattlePlay(player, "option", D.id, aim === true ? null : aim); return; }   // (THE CUBE'S OPTIONS: the cube plays it, on the enemy or the one of yours it was let go on, or anywhere)
     if (D.kind === "shuffle" && cardBattleDeckOn()) { if (off) cardBattleShuffle(); return; }   // (SHUFFLE, nobody's card: let go anywhere over the fight)
     if (D.kind === "team" && cardBattleDeckOn()) { if (off) cardBattleTeam(D.id, aim && aim !== true ? aim : null); return; }   // (CASH OUT: on the one it was let go on)   // (A TEAM CARD: the cube plays it, let go anywhere over the fight)
-    { const mk = _cbModAt(D, ev); if (mk) { cardBattleModify(mk.f, D.id, mk.on); return; } }   // (CARD TYPES: a MODIFY card let go on one of a follower's attack cards: on that attack)
+    if (mk) { cardBattleModify(mk.f, D.id, mk.on); return; }   // (CARD TYPES: a MODIFY card let go on one of a follower's attack cards: on that attack)
     if (D.ally && aim === D.ally && (D.ally !== D.f || D.kind === "chance")) { cardBattlePlay(D.ally, D.kind, D.id, null); return; }   // (a tactic card on the shown one's own plate: _cbDragAim)   // (THE DECK: a tactic card let go on another of yours: that one plays it, on the nearest enemy)
     if (typeof player !== "undefined" && D.f === player && cardBattleDeckOn()) return;   // (from your own column: let go anywhere else, nothing; rule 13a)
     if (off || D.kind === "pass") cardBattlePlay(D.f, D.kind, D.id, aim === true ? null : aim);   // (let go over the fight: on what is under it, else the nearest enemy to the follower: §11.4; HOLD FIRE, §2.66, is played by a tap too)
