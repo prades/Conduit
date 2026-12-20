@@ -55,10 +55,15 @@ function _tsHurt(a, by, amt, hit) {
 }
 function _tsWord(a, text, col) { if (a && typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: a.x, y: a.y, text, color: col, size: 13, life: 50, vy: -0.04 }); }
 function _tsMine(a) { return !!a && a.isFollower === true && a.team === "green" && !a.dead && _cbAlive(a); }
-function _tsFoe(a) { return typeof _cbFoeOk === "function" && _cbFoeOk(a) && _cb.foes.indexOf(a) >= 0; }
+function _tsFoeRaw(a) { return typeof _cbFoeOk === "function" && _cbFoeOk(a) && _cb.foes.indexOf(a) >= 0; }   // (a robot's form of the battle)
+function _tsFoe(a) { return typeof _cbRedNow === "function" && _cbRedNow() ? _tsMine(a) : _tsFoeRaw(a); }   // (an enemy of the side acting: one of yours while a robot's form casts, R4)
+// A ZONE'S SIDE (R4, 2026-12-20): a zone a robot's form left (Z.red) works the other way round: it hurts or poisons yours on it, and its gifts (energy, a hex more, the goo's shield) go to the robot's forms
+function _tsEnemyOf(Z, u) { return Z.red ? _tsMine(u) : _tsFoeRaw(u); }
+function _tsAllyOf(Z, u) { return Z.red ? _tsFoeRaw(u) : _tsMine(u); }
+function _tsGive(g, el, n) { let k = 0; for (let i = 0; i < n; i++) if (g && g.isRival ? typeof circuitEnergyGive === "function" && circuitEnergyGive(g, el, 1) : _cbEnMake(g, el)) k++; return k; }   // (a robot's form: its own energy, js/circuitcards.js)
 function _tsKey(c) { return cardHexKey(c[0], c[1]); }
 function _tsAt(a) { const s = _cbSq(a); return cardHexKey(s[0], s[1]); }
-function _tsZone(k, hexes, by, left, extra) { const Z = Object.assign({ k, hexes, keys: new Set(hexes.map(_tsKey)), by, left }, extra || {}); _ts.zones.push(Z); return Z; }
+function _tsZone(k, hexes, by, left, extra) { const Z = Object.assign({ k, hexes, keys: new Set(hexes.map(_tsKey)), by, left, red: !!(by && by.isRival) }, extra || {}); _ts.zones.push(Z); return Z; }
 function _tsOn(k) { return _ts.zones.filter(Z => Z.k === k && Z.left > 0); }
 
 // ── THE SHAPES (js/cardshapes.js cardShapeFor: a card's hexes as it is dragged) ──
@@ -180,17 +185,17 @@ function _tsRoll(f, x0, y0, cut) {
 function techSecondTurn(at) {
     if (typeof _cb === "undefined") return;
     if (at === "end") { techSecondClear(); return; }
-    const C = TECH_SECOND, foes = _cb.foes.filter(_tsFoe), mine = typeof _cbSquad === "function" ? _cbSquad().filter(_tsMine) : [];
-    if (at === "foes") {
-        for (const Z of _tsOn("vent")) for (const a of foes) if (Z.keys.has(_tsAt(a))) { _tsHurt(a, Z.by, Z.amt, Z.hit); _tsWord(a, "VENT", C.col.vent); if (Z.fx) Z.fx.burstAt = Z.fx.maxLife - Z.fx.life; }   // (an enemy standing on it: half a basic hit; its look bursts)
-        for (const Z of _tsOn("trail")) for (const a of foes) if (Z.keys.has(_tsAt(a))) { _cbTcStatus(a, "poison", C.thread.poison, Z.by); }
-        return;
-    }
+    const C = TECH_SECOND, foes = _cb.foes.filter(_tsFoeRaw), mine = typeof _cbSquad === "function" ? _cbSquad().filter(_tsMine) : [];
+    // the bites as the side they bite begins its turn, the gifts as the side they help begins its: "foes" yours bite the robots' forms and a robot's help its own; "you" the other way round (R4)
+    const bite = (L, red) => { for (const Z of _tsOn("vent")) if (Z.red === red) for (const a of L) if (Z.keys.has(_tsAt(a))) { _tsHurt(a, Z.by, Z.amt, Z.hit); _tsWord(a, "VENT", C.col.vent); if (Z.fx) Z.fx.burstAt = Z.fx.maxLife - Z.fx.life; }   // (an enemy standing on it: half a basic hit; its look bursts)
+        for (const Z of _tsOn("trail")) if (Z.red === red) for (const a of L) if (Z.keys.has(_tsAt(a))) { _cbTcStatus(a, "poison", C.thread.poison, Z.by); } };
+    const help = (L, red) => { const en = typeof cardBattleEnergyOn === "function" && cardBattleEnergyOn();
+        for (const Z of _tsOn("vent")) if (Z.red === red) for (const g of L) if (Z.keys.has(_tsAt(g)) && en) { _tsGive(g, "fire", C.vent.energy); _tsWord(g, "+" + C.vent.energy + " FIRE", C.col.vent); }
+        for (const Z of _tsOn("orb")) { if (Z.red !== red) continue; const o = Z.hexes[0]; for (const g of L) { const s = _csSq(g); if (Math.hypot(s[0] - o[0], s[1] - o[1]) > C.orb.near + 0.05) continue; g._tsPaceR = _cb.round; if (en) _tsGive(g, "electric", C.orb.energy); _tsWord(g, "+1 HEX · +" + C.orb.energy + " ELECTRIC", C.col.orb); } }
+        for (const g of L) _tsStep(g, cardHex(..._cbSq(g)), true); };   // (goo under one of its side as its turn begins: picked up)
+    if (at === "foes") { bite(foes, false); help(foes, true); return; }
     if (at === "you") {
-        const en = typeof cardBattleEnergyOn === "function" && cardBattleEnergyOn();
-        for (const Z of _tsOn("vent")) for (const g of mine) if (Z.keys.has(_tsAt(g)) && en) { for (let i = 0; i < C.vent.energy; i++) _cbEnMake(g, "fire"); _tsWord(g, "+" + C.vent.energy + " FIRE", C.col.vent); }
-        for (const Z of _tsOn("orb")) { const o = Z.hexes[0]; for (const g of mine) { const s = _csSq(g); if (Math.hypot(s[0] - o[0], s[1] - o[1]) > C.orb.near + 0.05) continue; g._tsPaceR = _cb.round; if (en) for (let i = 0; i < C.orb.energy; i++) _cbEnMake(g, "electric"); _tsWord(g, "+1 HEX · +" + C.orb.energy + " ELECTRIC", C.col.orb); } }
-        for (const g of mine) _tsStep(g, cardHex(..._cbSq(g)), true);   // (goo under one of yours as its turn begins: picked up)
+        bite(mine, true); help(mine, false);
         for (const Z of _ts.zones) Z.left--;
         _ts.zones = _ts.zones.filter(Z => Z.left > 0 && Z.hexes.length);
         _tsFxSync();
@@ -231,9 +236,10 @@ function techSecondBlocks(x0, y0, x1, y1) {
 // goo shields one of yours (not the Slug that left it)
 function techSecondStep(u, c) { if (_ts.zones.length && u && c) _tsStep(u, c, false); }
 function _tsStep(u, c, standing) {
-    const k = _tsKey(c), foe = _tsFoe(u), mine = _tsMine(u); if (!foe && !mine) return;
+    const k = _tsKey(c); if (!_tsFoeRaw(u) && !_tsMine(u)) return;
     for (const Z of _ts.zones) {
         if (!(Z.left > 0) || !Z.keys.has(k)) continue;
+        const foe = _tsEnemyOf(Z, u), mine = _tsAllyOf(Z, u);   // (whose zone it is: a robot's form's, the other way round, R4)
         if (Z.k === "trail" && foe && !standing) _cbTcStatus(u, "poison", TECH_SECOND.thread.poison, Z.by);
         else if (Z.k === "orb" && !standing) { Z.left = 0; Z.hexes = []; Z.keys = new Set(); if (Z.fx) Z.fx._pop = foe ? 2 : 1; if (foe) { _tsHurt(u, Z.by, Z.amt, Z.hit); _tsWord(u, "ION ORB", TECH_SECOND.col.orb); } else _tsWord(u, "POP", TECH_SECOND.col.orb); _tsFxSync(); }   // (_pop: its look bursts, an enemy's fizzle the bigger)
         else if (Z.k === "goo" && mine && u !== Z.by) { _tsShield(u, TECH_SECOND.roll.ally); Z.hexes = Z.hexes.filter(h => _tsKey(h) !== k); Z.keys.delete(k); }
@@ -251,9 +257,9 @@ function techSecondWallBite(a) {
 }
 // THE MANTA RAY'S BASIC HIT (js/cardbattle.js cardBattleSpread): on an enemy of the battle, 1 electric energy to it, once a turn
 function techSecondBasic(f, t) {
-    if (!TECH_SECOND.on || !f || f.evolved !== "hovershell" || !_tsFoe(t) || !(typeof cardBattleEnergyOn === "function" && cardBattleEnergyOn())) return;
+    if (!TECH_SECOND.on || !f || f.evolved !== "hovershell" || !(f.isRival ? _tsMine(t) : _tsFoeRaw(t)) || !(typeof cardBattleEnergyOn === "function" && cardBattleEnergyOn())) return;   // (a robot's Manta Ray on one of yours too: its own energy, R4)
     const T = _cb.turn; if (!T || f._tsBasicT === T) return; f._tsBasicT = T;
-    let n = 0; for (let i = 0; i < TECH_SECOND.orb.basic; i++) if (_cbEnMake(f, "electric")) n++; if (n) _tsWord(f, "+" + n + " ELECTRIC", TECH_SECOND.col.orb);
+    const n = _tsGive(f, "electric", TECH_SECOND.orb.basic); if (n) _tsWord(f, "+" + n + " ELECTRIC", TECH_SECOND.col.orb);
 }
 
 // ── THE LOOK (js/cardbattle.js cardBattleReticles, every frame of the battle): the zones' hexes lit on the floor in their element's colour, a rooted enemy ringed ──

@@ -107,7 +107,7 @@ function groundUltIs(f) { return !!(f && f.evolved && GROUND_MOVES.ult[f.evolved
 // sinkholeFire's frame on it). In a card battle ROOTED is the battle's own state (js/techsecond.js) and its pushes are refused there.
 function groundFixed(a) { return !!a && (groundAnchored(a) || a._gmHeldUntil > _gmF()); }
 
-function _gmFoe(a) { return typeof _cbFoeOk === "function" && _cbFoeOk(a) && _cb.foes.indexOf(a) >= 0; }
+function _gmFoe(a) { return typeof _cbRedNow === "function" && _cbRedNow() ? cardBattleStrikeOk(a) : typeof _cbFoeOk === "function" && _cbFoeOk(a) && _cb.foes.indexOf(a) >= 0; }   // (an enemy of the side acting: one of yours while a robot's form casts, R4)
 function _gmWord(a, text, col) { if (a && typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: a.x, y: a.y, text, color: col, size: 13, life: 50, vy: -0.04 }); }
 function _gmF() { return typeof frame !== "undefined" ? frame : 0; }
 function _gmSlowOdds(f) { return typeof primaryStatusOdds === "function" ? primaryStatusOdds(f, true) : 0.15; }   // (the everyday hit's chance in a battle, the same for every form)
@@ -161,7 +161,7 @@ function groundUltShape(def, S, C) {
 // the first with no such hex, else the one with fewest. Null with no enemy, or nowhere to stand it.
 function _gmFortHexes(f) {
     if (typeof _cb === "undefined" || !_cb.lay || !f) return null;
-    const mine = (typeof _cbSquad === "function" ? _cbSquad() : []).filter(g => g && !g.dead), foes = _cb.foes.filter(_gmFoe); if (!foes.length) return null;
+    const mine = (typeof cardBattleAllies === "function" ? cardBattleAllies() : typeof _cbSquad === "function" ? _cbSquad() : []).filter(g => g && !g.dead), foes = typeof cardBattleStrikeList === "function" ? cardBattleStrikeList() : _cb.foes.filter(_gmFoe); if (!foes.length) return null;   // (its side and the other: a robot's ADOBE's fort too, R4)
     const mid = L => { let x = 0, y = 0; for (const a of L) { const s = _cbSq(a); x += s[0]; y += s[1]; } return [x / L.length, y / L.length]; };
     let M = mid(mine.length ? mine : [f]), E = mid(foes);
     if (Math.hypot(E[0] - M[0], E[1] - M[1]) < 0.75) { M = _cbSq(f); E = _cbSq(_csNearest(foes, M)); }
@@ -224,16 +224,16 @@ function groundTurn(at) {
     if (!_gm.drops.length) return;
     const due = _gm.drops.filter(D => _cb.round >= D.round + GROUND_MOVES.boulder.wait); if (!due.length) return;
     _gm.drops = _gm.drops.filter(D => due.indexOf(D) < 0);
-    for (const D of due) _gmLand(D);
+    for (const D of due) { if (typeof sideActOn === "function") sideActOn(D.by, _gmLand, D); else _gmLand(D); }   // (a robot's ADOBE's boulder: its ring hurts yours, R4)
 }
 // IT LANDS: whoever stands on its hex is defeated outright, an enemy (a boss too) or one of yours (ADOBE itself too); never the cube. Each enemy on the hexes round it takes a second attack's share
 // of ADOBE's basic hit as Earthquake (js/damage.js DMG_FORM.adobe.alt), yours none.
 function _gmLand(D) {
-    const f = D.by, f0 = _gmF(), foes = _cb.foes.filter(_gmFoe), on = a => { const s = _cbSq(a); return cardHexKey(s[0], s[1]); };
-    const crushed = foes.concat(typeof _cbSquad === "function" ? _cbSquad() : []).filter(a => on(a) === D.key), ring = new Set(D.ring.map(c => cardHexKey(c[0], c[1]))), hurt = [];
+    const f = D.by, f0 = _gmF(), foes = typeof cardBattleStrikeList === "function" ? cardBattleStrikeList() : _cb.foes.filter(_gmFoe), on = a => { const s = _cbSq(a); return cardHexKey(s[0], s[1]); };
+    const crushed = _cb.foes.filter(a => typeof _cbFoeOk === "function" && _cbFoeOk(a)).concat(typeof _cbSquad === "function" ? _cbSquad() : []).filter(a => on(a) === D.key), ring = new Set(D.ring.map(c => cardHexKey(c[0], c[1]))), hurt = [];
     for (const a of crushed) _gmCrush(a, f);
     for (const a of foes) if (!a.dead && ring.has(on(a))) { hurt.push(a); cardBattleSpreadBlow(a, f, "ground"); }
-    if (typeof _cbLogAdd === "function") _cbLogAdd("BOULDER LANDS" + (crushed.length ? " · " + crushed.map(a => _cbLogName(a)).join(", ") + " DEFEATED" : ""), "you");
+    if (typeof _cbLogAdd === "function") _cbLogAdd("BOULDER LANDS" + (crushed.length ? " · " + crushed.map(a => _cbLogName(a)).join(", ") + " DEFEATED" : ""), f && f.isRival ? "foe" : "you");
     if (typeof shake !== "undefined") shake = Math.max(shake, 6);
     if (D.fx) { D.fx.landed = f0; D.fx.life = D.fx.maxLife = GROUND_MOVES.life.fall + GROUND_MOVES.life.land; D.fx.crushed = crushed.length; D.fx.hits = hurt.map(a => [a.x, a.y]); }
 }

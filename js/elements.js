@@ -705,7 +705,8 @@ const FORM_ULTIMATES = {
     // THE JELLY RAM'S SHIELDS (its own; the name is open): a jelly shield on itself and on the other two followers of the squad, wherever they are ("Squad only": not the player). Each takes the
     // hits first, up to ULT_JELLY.soak of its wearer's max health, for ULT_JELLY.frames, and knocks the attacker back (jellyShieldTake, js/helpers.js applyDamage).
     jellyram: { name: "Jelly Shields", desc: "Jelly shields on itself and the two other squad followers: they take the hits and knock attackers back", execute(actor) {
-        const others = (typeof partyMembers === "function" ? partyMembers() : []).filter(f => f !== actor && !f.dead).slice(0, 2), wear = [actor].concat(others), f0 = typeof frame !== "undefined" ? frame : 0;
+        const side = actor.isRival ? (typeof cardBattleActive === "function" && cardBattleActive() && typeof cardBattleAllies === "function" ? sideActOn(actor, cardBattleAllies) : []) : (typeof partyMembers === "function" ? partyMembers() : []);   // (a robot's form shields its own side: R4)
+        const others = side.filter(f => f !== actor && !f.dead).slice(0, 2), wear = [actor].concat(others), f0 = typeof frame !== "undefined" ? frame : 0;
         actor.ultimateCharge = 0;
         for (const w of wear) { w.jellyShield = { hp: (w.maxHealth || 20) * ULT_JELLY.soak, until: f0 + ULT_JELLY.frames, by: actor }; spawnElementEffect({ type: "jellyshield", x: w.x, y: w.y, on: w, life: ULT_JELLY.frames, maxLife: ULT_JELLY.frames, element: null }); }
         _ultSay(actor, "JELLY SHIELDS", "#9ff0ff");
@@ -836,7 +837,8 @@ const FORM_ULTIMATES = {
         actor.ultimateCharge = 0;
         const f0 = typeof frame !== "undefined" ? frame : 0;
         for (const a of foes) if (typeof applyGlitch === "function") applyGlitch(a, D.glitch);
-        for (const f of (typeof partyMembers === "function" ? partyMembers() : []).concat([actor])) { if (f && !f.dead && !(f._voltUntil > f0 && (f._voltMove || 1) >= D.fast)) { f._voltUntil = f0 + D.frames; f._voltMove = D.fast; f._voltAtk = 1; } }   // (a voltage field as fast or faster is left as it is)
+        const side = actor.isRival ? (typeof cardBattleActive === "function" && cardBattleActive() && typeof cardBattleAllies === "function" ? sideActOn(actor, cardBattleAllies) : []) : (typeof partyMembers === "function" ? partyMembers() : []);   // (a robot's form speeds its own side: R4)
+        for (const f of side.concat([actor])) { if (f && !f.dead && !(f._voltUntil > f0 && (f._voltMove || 1) >= D.fast)) { f._voltUntil = f0 + D.frames; f._voltMove = D.fast; f._voltAtk = 1; } }   // (a voltage field as fast or faster is left as it is)
         let best = foes[0], bn = -1, bd = Infinity;   // the biggest group (most enemies within 2 tiles), the nearer on a tie
         for (const a of foes) { const n = foes.filter(b => Math.hypot(b.x - a.x, b.y - a.y) <= 2).length, d = Math.hypot(a.x - actor.x, a.y - actor.y); if (n > bn || (n === bn && d < bd)) { bn = n; bd = d; best = a; } }
         const path = _ultDriftPath(actor, best.x, best.y), life = path.length + 30;
@@ -1031,11 +1033,14 @@ function updateElementEffects() {
         }
     }
 
-    elementEffects = elementEffects.filter(elementEffectStep);
+    elementEffects = elementEffects.filter(elementEffectStepSided);
     if (typeof cardUltGate === "function") cardUltGate(null);
     if (_fxLater.length) { for (const e of _fxLater) elementEffects.push(e); _fxLater = []; }   // (made during the update: fxLater)
     fxTidy();
 }
+// an effect's frame as the side of whoever made it (a robot's form's field bites your squad: js/helpers.js sideActOn; R4, 2026-12-20)
+const _EE_ON_CASTER = { hoverdrift: 1, skinkloop: 1, thunderstorm: 1, tidalwave: 1, wavemaker: 1, whiteout: 1, whirlpool: 1, voltagefield: 1, wraithfire: 1 };   // (effects whose `on` is the one who cast them, not a victim)
+function elementEffectStepSided(e) { const by = e.by || e.caster || e._cbBy || (e.on && (e.on.by || (_EE_ON_CASTER[e.type] ? e.on : null))); return typeof sideActOn === "function" && by && by.isRival ? sideActOn(by, elementEffectStep, e) : elementEffectStep(e); }
 // a frame of one effect: false when it is over. (Its own function so that a battle of turns can count what an Ultimate leaves by its turns: js/cardults.js; in such a battle an effect of an
 // Ultimate stands still between its turns.)
 function elementEffectStep(e) {
@@ -1155,7 +1160,7 @@ function elementEffectStep(e) {
             const R = ULT_RINK, age = e.maxLife - e.life, bite = age > 0 && e.life > 0 && age % R.tick === 0, f0 = typeof frame !== "undefined" ? frame : 0;
             for (const a of actors) {
                 if (!a || a.dead || Math.hypot(a.x - e.x, a.y - e.y) > e.radius) continue;
-                if (a.isFollower === true && a.team === "green") { if (!(a._voltUntil > f0 && (a._voltMove || 1) >= R.fast)) { a._voltUntil = f0 + 2; a._voltMove = R.fast; a._voltAtk = 1; } }   // (a voltage field as fast or faster is left as it is)
+                if (a.isFollower === true && (e.by && e.by.isRival ? !!a.isRival : a.team === "green")) { if (!(a._voltUntil > f0 && (a._voltMove || 1) >= R.fast)) { a._voltUntil = f0 + 2; a._voltMove = R.fast; a._voltAtk = 1; } }   // (a voltage field as fast or faster is left as it is)
                 else if (isHostileTarget(a) && (typeof cardBattleTouches !== "function" || cardBattleTouches((e.by || e.on), a))) { if (typeof applySlow === "function") applySlow(a, 20, R.slow); if (bite) applyDamage(a, e.bite, e.by, "ice", false, false, DMG_HIT_SPECIAL); }
             }
         }

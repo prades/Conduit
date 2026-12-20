@@ -68,6 +68,8 @@ function isRivalFollower(a) { return !!a && a.isFollower === true && a.team === 
 let _sideActing = null;
 function sideAct(side, fn) { const was = _sideActing; _sideActing = side === "red" ? "red" : null; try { return fn(); } finally { _sideActing = was; } }
 function sideActing() { return _sideActing; }
+// fn(x) as the side of `u` (a robot's form, or what one left: a field, a decoy, a shot), else as it is; no closure, for the per-frame loops (js/elements.js each effect, js/npc.js each step: R4, 2026-12-20)
+function sideActOn(u, fn, x) { if (!(u && u.isRival)) return fn(x); const was = _sideActing; _sideActing = "red"; try { return fn(x); } finally { _sideActing = was; } }
 
 // ── UNITS BY COLUMN ───────────────────────────────────────
 // REPORTED: "the game runs pretty slow still." Everything with a reach looped over
