@@ -276,7 +276,8 @@ function _erAtk(g, c) {
     }
     const type = kind !== "ult" && c.dtype ? c.dtype : null, cost = _erCost(g, kind, id), tn = n => n + (n === 1 ? " TURN" : " TURNS");
     const foot = [cost ? cost + " ENERGY" : "", kind === "move" && c.recharge > 0 ? "RECHARGE " + tn(c.recharge) : "", kind === "move" && !_erEnergyGame() && c.chargeT > 0 ? "CHARGE " + tn(c.chargeT) : ""].filter(Boolean);
-    return { kind, name: String(c.name || c.tag || "").toUpperCase(), type, typeL: type && typeof DMG_LABEL !== "undefined" && DMG_LABEL[type] ? DMG_LABEL[type] : type ? String(type).toUpperCase() : "", target: F && F.target ? String(F.target) : "", shape: F ? F.shape : null, fx, foot, cost };
+    const ultTypes = kind === "ult" && typeof dmgUltTypes === "function" ? dmgUltTypes(g.evolved) : null;   // (its Ultimate's kinds of hit: js/damage.js DMG_ULT; [] for none)
+    return { kind, ultTypes, name: String(c.name || c.tag || "").toUpperCase(), type, typeL: type && typeof DMG_LABEL !== "undefined" && DMG_LABEL[type] ? DMG_LABEL[type] : type ? String(type).toUpperCase() : "", target: F && F.target ? String(F.target) : "", shape: F ? F.shape : null, fx, foot, cost };
 }
 const _ER_KIND = { basic: "BASIC ATTACK", move: "SECONDARY", ult: "ULTIMATE" };
 // who it hits, said as a sentence (the shape's words from js/cardshapes.js cardShapeFace; words it does not know are shown as they are)
@@ -310,7 +311,9 @@ function _erUltBox(a, form) {
     const pic = _erUltPic(form);
     E.ult.className = "er-ult" + (pic ? "" : " nopic");
     const n = Math.max(0, Math.min(12, a.cost | 0)), slots = n ? '<span class="er-us" role="img" aria-label="' + n + ' energy">' + '<i></i>'.repeat(n) + '</span>' : '';   // (its cost as empty slots, one an energy: the owner, "the energy should be 6 empty slots")
-    E.ult.innerHTML = '<div class="er-ult-hd"><small>ULTIMATE</small>' + slots + '<b>' + _erTx(a.name) + '</b></div>'
+    const L = t => typeof DMG_LABEL !== "undefined" && DMG_LABEL[t] ? DMG_LABEL[t] : String(t).toUpperCase(), T = a.ultTypes;   // (the kind of damage it does: the owner, "Mention what type of damage the ultimate does")
+    const types = !T ? '' : T.length ? '<span class="er-ty er-uty">' + T.map(t => _erTypeIcon(t) + '<em>' + _erTx(L(t)) + '</em>').join('<i>+</i>') + '</span>' : '<span class="er-ty er-uty none"><em>NO DAMAGE</em></span>';
+    E.ult.innerHTML = '<div class="er-ult-hd"><small>ULTIMATE</small>' + slots + '<b>' + _erTx(a.name) + '</b>' + types + '</div>'
         + (pic ? '<div class="er-ult-pic"><img alt="" decoding="async" src="' + _erTx(pic) + '"></div>' : '')
         + (a.target ? '<p class="er-tg">' + _erShapeIcon(a.shape) + _erTx(_erTargetSays(a.target)) + '</p>' : '') + (a.fx ? '<p class="er-fx">' + _erFx(a.fx) + '</p>' : '');
     const img = E.ult.querySelector("img"); if (img) img.addEventListener("error", () => { E.ult.classList.add("nopic"); EVOROOM.wrapSig = ""; }, { once: true });   // (no picture taken yet)
