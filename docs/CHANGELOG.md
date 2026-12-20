@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-20
 
-### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over `2026-11-17mm`) · FOLLOWERS EVOLVE AT ANY LEVEL
+### Build `2026-11-17mn` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17mm`) · FOLLOWERS EVOLVE AT ANY LEVEL
 - **The ask** (the owner, 2026-12-20: "it's getting really annoying having to evolve the followers and get them to level 8 or whatever, so we should make it to where the followers can evolve whenever"; by question boxes: "Any level, still an energy chip", "Anywhere out of battle", "Keeps its level", "Yes, eggs too").
 - **Built** (`js/energy.js` `ENERGY.evolveLevel` 1, was 8): an unevolved follower evolves at any level for one energy chip of the element, out of a battle under way, wherever you are (EVOLVE on the roster's picture, EVOLVE NOW on its squad card, the evolve room); it keeps its level; an egg (a Carrier's, Brak's GROUND egg) brings its element's chip and can evolve at once. The roster's EVOLVE loses its `LV 8` lock; the words that said level 8 say any level (the chip's face, the roster row, the recruit, INFO, the Infodex, the XP line READY TO EVOLVE · GIVE UP AN ENERGY CHIP). The Circuit tutorial's hold until the Crystal's beat and battle 2's egg evolving are unchanged; the slots' game keeps level 8.
 - **Checked:** `tests/energycards.js` (new AT ANY LEVEL check), `tests/squadfly.js`, `tests/glass.js`, `tests/evolveroom.js`, `tests/facilityplay.js` revised; the Bible's three evolving lines. Canonical: `INSTINCT-BATTLES.md` §9.48; open readings `OPEN-QUESTIONS.md`. Not seen on an iPad; not playtested.
