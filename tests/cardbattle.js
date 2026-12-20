@@ -3334,6 +3334,15 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(/battleFace\(kind, px\), tc \|\| t\.color/.test(cb), 'a hit\'s number in its type\'s colour');
     });
 
+    check('THE CLASS CARDS\' FACE (2026-12-20; the owner, draft 1 "Approved": the Gambler "Poker hand", the Technomancer "Circuitry", the Mutator "DNA"): each class has its icon from game-icons.net; every class card (a cube\'s option) of every class is drawn on the class face, its class\'s icon big behind it, its own symbol in the medallion', () => {
+        const r = J(`(function(){ return { src: [CLASS_ICON_SOURCE.gunslinger, CLASS_ICON_SOURCE.technomancer, CLASS_ICON_SOURCE.mutator, CARD_ICON_SOURCE['class:mutator']].join(), has: CLASS_ORDER.every(c => cardIconHas('class:' + c)),
+            sym: Object.keys(CUBE_OPTIONS).every(id => cardIconHas('option:' + id) && CLASS_ORDER.indexOf(CUBE_OPTIONS[id].cls) >= 0), aim: Object.keys(CUBE_OPTIONS).every(id => !!CF_CLASS_AIM[CUBE_OPTIONS[id].aim]), fn: typeof _cfClassFace }; })()`);
+        same(r.src, 'poker-hand,circuitry,dna1,dna1', 'the owner\'s three icons'); same(r.has, true, 'each class\'s icon'); same(r.sym, true, 'every class card a class\'s, with its symbol'); same(r.aim, true, 'every class card\'s aim worded'); same(r.fn, 'function', 'the face');
+        const fan = fs.readFileSync(path.join(ROOT, 'js/cardfan.js'), 'utf8'), page = fs.readFileSync(path.join(ROOT, 'game.html'), 'utf8');
+        ok(/d\.dataset\.kind === "option" && _cfClassFace\(d\)/.test(fan) && /cardIconSvg\("class:" \+ O\.cls\)/.test(fan), 'a class card in the fan takes the class face, its class\'s icon behind it');
+        ok(/\.cl-big \{/.test(page) && /\.cl-tex \{/.test(page) && /\.cf-card\.cf-classed \{/.test(page), 'the face\'s styles: the big icon, the shared texture');
+    });
+
     group('THE CUBE\'S OPTIONS (js/cubeoptions.js; docs/INSTINCT-BATTLES.md §5d, §9.10; the owner, 2026-12-04: "a little Quartet of cards", "Six, pick four", "Three for the battle", "Any time, once a round"; 2026-12-05: "let\'s build the next part of the player cards")');
     run(`globalThis.__cube = (cls, lvl) => { const r = __deck(3); CARD_BATTLE.cubeOptions = true; playerClassKey = null; classSet(cls); for (const k in CUBE_LOADOUT) delete CUBE_LOADOUT[k]; cubeOptionsBegin(); _cb.inst.level = INSTINCT.start + (lvl || 0);   /* (lvl: the levels EARNED; a battle starts at level 1 since 2026-12-19, so each option's level is one higher than it was for the same ticks) */ _cb.tc.hand = _cb.tc.hand.slice(0, 1); _cb.en.hand = _cb.en.hand.slice(0, 1);   /* (one card of each kind in the hand, as these checks were written; the opening hand of six is checked with THE DECK) */ _cb.youActed = false;
             r.opt = () => cardBattleCards(player).map(c => c.id + (c.ready ? '+' : '-') + ':' + c.st).join(' '); r.again = () => { _cb.youActed = false; _cb.cube.power = CUBE_POWER; _cb.cube.pick = null; }; r.play = (id, t) => cardBattlePlay(player, 'option', id, t || null); r.said = () => _cb.say ? _cb.say.text : ''; return r; };

@@ -5103,3 +5103,11 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - **Passed over:** keeping the acting form on screen; fewer floating words; a readable turn order.
 - **The agent's, provisional:** the banner's wording (ROBOT · FORM: MOVE → TARGET), the 3 s, the card's look and what it counts (how many cards, never which, so nothing of the robot's plan shows: `INSTINCT-BATTLES.md` §9.29), the colours and the 1.5×.
 - Affected: `js/cardbattle.js`, `js/cardfan.js`, `js/dialogue.js`, `js/circuit.js`, `game.html`; `CARD-BATTLES.md` §2.98, `FACILITY-CIRCUIT.md` §4.
+
+## 2026-12-20 · The class cards: what they are, and their new look (build `2026-11-17lv`, branch `claude/element-chart`)
+- **Asked** (the owner): a polish making each class card recognizable and apart from the tactic cards; the class icon prominently in the background; a new player-class background texture.
+- **Decided by the owner:** class cards and trick cards are one and the same; trick cards can be used by any class; class cards are separate from the tactic cards and the deck cards; a class's cards come as soon as it is picked or got, **2 at first** (a full set is 4); six a class kept for testing, "not the way it will be rolled out".
+- **The look** (question boxes, draft 1 "Approved"): icons from game-icons.net (the Gambler a poker hand, the Technomancer circuitry, the Mutator DNA), one shared texture coloured by class.
+- **The agent's, provisional:** the texture (the cube's screen), the frame, the medallion, the power dots, the drop line's words.
+- Open: which two cards first and how the rest are got; each class's set at roll-out; trick cards beside class cards. Affected: `js/cardicons.js`, `js/cardfan.js`, `game.html`; `PLAYER-CLASSES.md`.
+

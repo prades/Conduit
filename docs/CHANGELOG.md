@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-20
 
+### Build `2026-11-17lv` · branch `claude/element-chart` (over `2026-11-17lu`) · THE CLASS CARDS' NEW LOOK
+- **The ask** (the owner, 2026-12-20): "a real polish that would make each class card recognizable and apart from the regular series cards, like the tactic cards", "the class icon prominently in the background, as well as a new player class background texture". Draft 1 (`design/cards/class/class-cards-draft1.jpg`) approved; the icons chosen: the Gambler a poker hand, the Technomancer circuitry, the Mutator DNA (game-icons.net, CC BY 3.0) (`PLAYER-CLASSES.md`).
+- **The face** (`js/cardfan.js` `_cfClassFace`, `game.html` `.cl-*`; icons `js/cardicons.js` `"class:<class>"`): every class card (a cube's option) in the battle's fan in a frame of its own, cut corners and a bevel in its class's colour, the shared player-class texture (the cube's screen: dots and scan lines), its class's icon big behind it, CLASS CARD and the class in the band, its power dots and Instinct level, its symbol in a round medallion, where to drop it, THE CUBE PLAYS IT at its foot.
+- **Decided, not built:** class cards and trick cards are one kind, any class can use a trick card, separate from tactic and deck cards; a class gives 2 of its cards at first; six a class kept for testing only.
+- **Checked:** `tests/cardbattle.js` THE CLASS CARDS' FACE; `cardbattle`, `cardfan`, `cards`, `circuit` passing; in a real browser, each class's cards in a battle's fan. Not tested on an iPad.
+
 ### Build `2026-11-17lu` · branch `claude/element-chart` (over `2026-11-17lt`) · THE ROBOT EASY TO READ IN A BATTLE
 - **The ask** (the owner, 2026-12-20): "Go through and make sure that the robot in battle is easy to read for the player." After the agent's audit, the owner picked four in question boxes: "Say the robot's move", "Speech box out of the way", "Robot card by YOU card", "Bigger hit numbers" (`CARD-BATTLES.md` §2.98).
 - **Its move in the banner** (`js/cardbattle.js` `_cbFoeSay`): FIRE CARRIER · QUILLSTONE: EMBER SLASH → BRAWLER, for its hit, its Secondary, its Ultimate, a walk or a block (ENEMY TURN · QUILLSTONE before).
