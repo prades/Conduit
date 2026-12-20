@@ -386,6 +386,32 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
         ok(FT.shots >= 5, 'its shots: ' + FT.shots); ok(FT.back < 0.05, 'a touch brings it back: ' + FT.back); same(FT.pitchBack, 36, 'the battle camera\'s angle again');
     });
 
+    group('THE DECK HELPER (the owner, 2026-12-20, docs/TACTIC-VETTING.md "The deck helper"; docs/INSTINCT-BATTLES.md §9.42): a drone by the hand, its counts and its two toggles, at an old iPad\'s 1024 x 768');
+    const DB = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
+    var up = function () { step(1); cardBattleScreen(); }; var E = _cb.en, T = _cb.tc; E.used = ['fire', 'ice']; T.used = ['charge']; T.dull = []; E.dull = []; T.help = { search: false, refresh: false, n: 0 }; _cb.inst.level = 1; step(2); cardBattleScreen(); up();
+    var B = Q('#cbBot'), rect = function (e) { var b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }, hit = function (p, q) { return p[0] < q[2] && q[0] < p[2] && p[1] < q[3] && q[1] < p[3]; };
+    out.shown = !!B && !B.hidden && getComputedStyle(B).display !== 'none'; out.n = (Q('#cbBot .cbb-n') || {}).textContent || ''; out.piles = [_cbPileLeft(_cb), E.used.length + T.used.length].join();
+    out.drone = !!Q('#cbBot .cbb-drone svg') && getComputedStyle(Q('#cbBot .cbb-drone')).animationName;
+    var bb = rect(B), db = rect(Q('#cbBot .cbb-drone')), others = QA('#cbFan .cf-card').map(rect).concat([rect(Q('#cbEnd')), rect(Q('#cbRun')), rect(Q('#cbScreen .cb-logtab'))]).concat(QA('#cbFan .cf-chip').map(rect)).concat(QA('#cbFan .cf-dull').map(rect));
+    out.clear = others.filter(function (o) { return hit(bb, o) || hit(db, o); }).length; out.dbg = JSON.stringify([bb, db, others.filter(function (o) { return hit(bb, o) || hit(db, o); })]); out.inScreen = bb[0] >= 0 && bb[2] <= innerWidth && db[1] >= 0;
+    var tg = function (k) { return Q('#cbBot [data-bot="' + k + '"]'); }, st = function (k) { var e = tg(k); return (e.classList.contains('on') ? 'on' : 'off') + (e.classList.contains('na') ? ':na' : '') + ':' + e.querySelector('.cbb-st').textContent; };
+    out.st0 = [st('search'), st('refresh')].join(' | ');
+    tg('search').click(); up(); out.st1 = st('search') + ':' + T.help.search;
+    tg('refresh').click(); up(); out.refused = [T.help.refresh, (Q('#cbBot .cbb-say') || {}).textContent, Q('#cbBot .cbb-say').classList.contains('show'), Q('#cbFan').classList.contains('cf-dullpulse'), QA('#cbFan .cf-dull').length].join('|');
+    _cb.inst.level = 6; up(); out.st2 = st('refresh'); tg('refresh').click(); up(); out.st3 = st('refresh') + ':' + T.help.refresh;
+    tg('refresh').click(); tg('search').click(); up(); out.st4 = [st('search'), st('refresh')].join(' | ');
+    _cb.playing = true; cardBattleScreen(); out.foe = [st('search'), st('refresh')].join(' | '); _cb.playing = false; cardBattleScreen();
+    `));
+    if (DB) check('THE DRONE BY THE HAND: shown in your round, a drawn drone that bobs; DECK n · USED n as the piles; clear of the hand\'s cards, their DISCARD chips, END TURN, RUN, BATTLE LOG and the roster; SEARCH ENERGY tapped: ON; REFRESH HAND at Instinct 1 with six in the hand: dulled, NEEDS LV 6, tapped: refused, said in the drone\'s bubble, the DISCARD chips pulsing; at Instinct 6: on, tapped again: off; while the round plays out both dulled', () => {
+        same(DB.threw, undefined, 'threw'); same((DB.errs || []).length, 0, 'page errors: ' + (DB.errs || []).join(' | '));
+        same(DB.shown, true, 'shown'); same(DB.drone, 'cbbBob', 'the drone, bobbing'); same(DB.n.replace(/\s+/g, ' '), 'DECK ' + DB.piles.split(',')[0] + ' · USED 3', 'the counts: ' + DB.piles);
+        same(DB.clear, 0, 'nothing covered: ' + DB.dbg); same(DB.inScreen, true, 'on the screen');
+        same(DB.st0, 'off:OFF | off:na:NEEDSLV 6', 'SEARCH ENERGY off; REFRESH HAND dulled, why'); same(DB.st1, 'on:ON:true', 'SEARCH ENERGY on');
+        same(DB.refused, 'false|INSTINCT 1 · HAND 6 · DISCARD CARDS ONE BY ONE|true|true|6', 'refused, said, the six DISCARD chips pulsing');
+        same(DB.st2, 'off:OFF', 'at Instinct 6: to be had'); same(DB.st3, 'on:ON:true', 'on'); same(DB.st4, 'off:OFF | off:OFF', 'both tapped again: off');
+        same(DB.foe, 'off:na:— | off:na:—', 'not while you plan: both dulled');
+    });
+
     console.log('\n' + (failures ? failures + ' FAILED' : 'all passed'));
     process.exit(failures ? 1 : 0);
 })();

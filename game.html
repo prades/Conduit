@@ -2049,7 +2049,7 @@
     /* THE DECK HELPER (js/cardfan.js _cfBot; the owner, 2026-12-20: "A small drone by the hand"): over BATTLE LOG, RUN and END TURN (.cb-acts, 142 high), under the fan's top line; the drone bobs over its panel's left end. The look the agent's, provisional */
     #cbScreen #cbBot { position: absolute; right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(160px + env(safe-area-inset-bottom, 0px)); width: 176px; height: 66px; z-index: 7; pointer-events: none; }
     #cbScreen #cbBot[hidden] { display: none; }
-    #cbScreen #cbBot .cbb-drone { position: absolute; left: -8px; top: -34px; width: 64px; height: 44px; animation: cbbBob 2.6s ease-in-out infinite; z-index: 1; }
+    #cbScreen #cbBot .cbb-drone { position: absolute; left: 2px; top: -34px; width: 64px; height: 44px; animation: cbbBob 2.6s ease-in-out infinite; z-index: 1; }
     #cbScreen #cbBot .cbb-rot { transform-origin: 32px 5px; animation: cbbRot 0.18s linear infinite; }
     #cbScreen #cbBot .cbb-eye { animation: cbbBlink 4.2s steps(1) infinite; }
     @keyframes cbbBob { 50% { transform: translateY(-4px); } }
@@ -2057,7 +2057,7 @@
     @keyframes cbbBlink { 0%, 94% { opacity: 1; } 96% { opacity: 0.1; } }
     #cbScreen #cbBot .cbb-panel { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 3px; padding: 4px 5px 5px; background: rgba(9,18,30,0.9); border: 2px solid #19e6c1; clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%, 0 10px); box-sizing: border-box; color: #fff; }
     #cbScreen #cbBot .cbb-row { display: flex; align-items: baseline; justify-content: flex-end; height: 13px; font-style: normal; padding-left: 52px; }
-    #cbScreen #cbBot .cbb-nm { position: absolute; left: 56px; top: -14px; font: italic 900 9px/1 var(--neo-font); font-style: italic; letter-spacing: 0.1em; color: #19e6c1; text-shadow: 0 1px 3px #000, 0 0 5px #000; }
+    #cbScreen #cbBot .cbb-nm { position: absolute; left: 66px; top: -14px; font: italic 900 9px/1 var(--neo-font); font-style: italic; letter-spacing: 0.1em; color: #19e6c1; text-shadow: 0 1px 3px #000, 0 0 5px #000; }
     #cbScreen #cbBot .cbb-n { font: 700 10px/1 monospace; font-style: normal; letter-spacing: 0.06em; color: #c8d4ee; white-space: nowrap; }
     #cbScreen #cbBot .cbb-n b { color: #fff; font-size: 11px; }
     #cbScreen #cbBot .cbb-ts { display: flex; gap: 4px; flex: 1; }
