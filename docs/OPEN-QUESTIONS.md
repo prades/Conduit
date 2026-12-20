@@ -131,6 +131,26 @@ The first version of this file listed fifteen choices I had made that the briefs
 4. **The pair:** the one who struck is in the shot with the one hit when within 6 tiles (`pair`). Or always the one hit alone?
 5. **The floating words in a close shot:** +½ INSTINCT and the hit numbers grow with the zoom and crowd the picture (`../design/battle-pace/big-hit-close.png`). Keep them, shrink them during a shot, or hide the Instinct words then?
 
+## The evolve room (2026-12-20, drafts on the branch `claude/friendly-thompson-w581x0`, A in a dark room picked; `UI-STYLE.md` "The evolve room"; nothing built yet)
+1. ~~**Which draft**~~ **Answered 2026-12-20:** A, the turntable (the owner: "A, dark room plz").
+2. **Turning the wheel:** a swipe anywhere, a drag on the wheel itself, arrows, or a tap on a form. Does it snap to each place?
+3. **A dim form:** can the wheel stop on a locked form to show its stats and attacks (ACCEPT staying dim), or does it pass over it?
+4. **The stats against now:** show how each stat changes from the follower as it is (+10 HEALTH and the like), or the form's own alone as the drafts do?
+5. **The moment of evolving:** what happens when ACCEPT is tapped (a flash, the card breaking, the follower changing on the pedestal) and where the player goes after (back to the roster).
+6. **The room's look:** ~~the battle stage's pale floor (A and C) or a dark room (B)~~ **answered 2026-12-20: a dark room** ("A, dark room plz"). Still open: the follower's own place, or the same room for every follower (the agent's for now: the same dark room for all).
+
+## The glass look (2026-12-20, build `2026-11-17lz`, branch `claude/friendly-thompson-w581x0`; `UI-STYLE.md` "The glass look as built")
+1. **Blurred or not:** the interview's option the owner picked read "See-through, not blurred"; the drafts the owner approved ("Yes! Looks great") were drawn with a blur behind the panes, and the build follows the drafts. `?glassblur=off` shows it without. Which is meant?
+2. **An old iPad's frame rate:** the roster blurs the whole screen while the 3D view keeps drawing behind it, and the HUD's panes blur what is under them. Not measured on a real iPad. If it is slow, the blur could drop on old iPads alone, or the view could pause while the roster is open.
+3. **What comes next in glass:** the member card on the fly (a bay tapped: EQUIPMENT / STRATEGY), the dialogue box, the card picker, the deck's sheet and the other sheets and pop-ups.
+4. **The agent's choices to confirm:** a follower put into a full slot puts the one there out (it holds its room), two members trade places; the drop's words on a tag above the dragged card; the tabs' size and words; a bay shows its level alone (FOLLOWING left out).
+5. **THE STATS SORT's choices:** which stats STATS lists (the card's: HEALTH, STRENGTH, SPEED, DEFENSE, SP. ATTACK, ACCURACY, INTELLIGENCE; XP and EVOLVES left out), whether ALL should clear the sort as it clears the filters, and each strip card showing its number in place of its state while sorted.
+6. ~~**ACCURACY and INTELLIGENCE on the roster's card**~~ **Resolved 2026-12-20:** the card draws them now. They took the room WILL and AIM (REAL-TIME) left (the owner: "I don't think willpower is utilized in the new format"; AIM, "Remove it too"). `UI-STYLE.md` "The card's stats".
+7. **The INFO card, the catalog and the balance page still say ATK, WILL and AIM:** the roster's card now says STRENGTH and leaves WILL and AIM out. Should the others match (STRENGTH for ATK, WILL and AIM left out or marked real-time only)?
+8. ~~**An egg's card on a 1024×768 iPad**~~ **Resolved 2026-12-20:** it fits since the bar at the foot went and the EVOLVE row became one button (the owner: "Remove these, no purpose").
+9. **THE EVOLVE BUTTON before it is ready:** it shows dim, with a lock and LV 8 (or NO CARDS), on every unevolved follower; the owner asked for one sleek button with an icon. Should it show only once the follower can evolve, as the bay's EVOLVE NOW does? Its place (the picture's foot), words, icon and gold are the agent's.
+10. **The strip cards' class icons and equip tabs** (the owner: "Make a brawler or follower class icon in the top right remove holding information and add equipped cards at the bottom"): the owner drew a fist for a Brawler; a Mage's icon (a rune-stone) and a Technician's (gears) are the agent's, from the card icons. The equip tabs show each card's picture only, its name in its label (a name did not fit in a tab that size). With HOLDING gone, a follower holding a room no longer says which on the strip (its INFO card and the card in view still say). Keep these?
+
 ## The robots' full kit (2026-12-20, build `2026-11-17lt`; `FACILITY-CIRCUIT.md` §4, R4 and RI)
 1. **When a robot's form casts:** the agent's thresholds (`CIRCUIT_CAST`): an Ultimate on 2 of yours (1 when you have one standing); a spread Secondary on 2, another Secondary on 1; a shield, copies, a wall or a zone with one of yours within 3 hexes. Each style could have its own.
 2. **Block cards for the robots:** PERFECT BLOCK, COUNTER, BRACE, BASTION, ELEMENTAL BLOCK, SHIELD WALL, INTERCEPT, COVER. A robot's forms block by their class's chance, and no deck holds a block card. Should the decks get them (BULWARK's draft is mostly these)?
@@ -1557,4 +1577,5 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 - Which two class cards a class gives at first, and how the other two are got.
 - The set each class will have when it is rolled out (six each, four brought, is kept for testing only).
 - How a trick card got at a junction sits beside a class's cards (any class can use a trick card).
+- How trick cards are got: DEAD MAN'S SWITCH, the first (build `2026-11-17ma`), is every class's from the start for now; whether a player with no class yet has trick cards (today none); what an old save's paid-back DEAD MAN'S SWITCH copies should be worth (today: the cut cards' rule, Unrefined sale value).
 

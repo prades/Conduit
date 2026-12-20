@@ -204,7 +204,7 @@ function drawSelectedUnitRings() {
 // ═════════ THE OVERLAY (DOM) ═════════
 let _ccSideSig = "";   // the side panel is redrawn only when what it shows changes: a redraw every tick lost taps and sent the panel back to its top
 let ccSquadsOpen = false, _ccDD = null, _ccSqWinSig = "";   // the SQUADS window (YOUR SQUAD), redrawn the same way; the one settings drop-down that is open in the side panel
-let ccOpenTab = null, ccFilter = { element: null, role: null, kind: null, squad: null, species: null }, ccRerollArmed = false, _ccTimer = 0;   // ccOpenTab: "roster" while the overlay is open (its one page), null when it is shut
+let ccOpenTab = null, ccFilter = { element: null, role: null, kind: null, squad: null, species: null, stat: null }, ccRerollArmed = false, _ccTimer = 0;   // ccOpenTab: "roster" while the overlay is open (its one page), null when it is shut
 const _ccCards = new Map();   // unit → its card element (updated in place, so a click is never lost to a redraw)
 
 function _ccEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -226,7 +226,25 @@ function _ccStripSort(a, b) {
     if (ma) return (a.partySlot || 0) - (b.partySlot || 0);
     return (!!b.evolved - !!a.evolved) || ((b.level || 1) - (a.level || 1));
 }
-function _ccStripUnits() { return ccUnits(ccFilter).sort(_ccStripSort); }
+function _ccStripUnits() { const s = ccSortStat(), list = ccUnits(ccFilter); return s ? list.sort((a, b) => (_ccStatNum(s, b) - _ccStatNum(s, a)) || _ccStripSort(a, b)) : list.sort(_ccStripSort); }
+// THE STATS SORT (the owner, 2026-12-20: "There should be another filter option there in the middle row. It should be stats, and it has a drop down, and you can choose a stat and then filter by that stat,
+// and it'll be highest to lowest of that certain stat."): STATS in the filter row, a drop-down of the stats the card in view shows (by the same numbers; HEALTH its most, SPEED its pace under its tier; STRENGTH
+// for POWER and ATTACK, and no WILL or AIM, since the owner's of the same day); one picked puts the strip in its order, highest first (the squad no longer first; its slot numbers still on its cards), and each strip card says its number in place of
+// its state. ALL, or STATS · ALL, puts the strip back in its own order. (The carousel only: the old grid sorts as it did.)
+let _ccSortList = null;
+function ccSortStats() {
+    if (_ccSortList) return _ccSortList;
+    const st = k => a => a.stats ? Math.round(a.stats[k] || 0) : 0;
+    const L = [{ id: "health", label: "HEALTH", get: a => Math.round(a.maxHealth || 0) }, { id: "strength", label: "STRENGTH", get: ccStrength },
+        { id: "speed", label: "SPEED", get: a => Math.round((a.moveSpeed || 0) * 1000), show: a => typeof cardBattleSpeedTier === "function" ? cardBattleSpeedTier(a) : null },
+        { id: "defense", label: "DEFENSE", get: st("defense") }].concat(CC_MORE_STATS.map(([k, label]) => ({ id: k, label, get: st(k) })));
+    if (typeof accuracyOf === "function") L.push({ id: "hit", label: "ACCURACY", get: a => accuracyOf(a), show: a => typeof accuracyPct === "function" && accuracyPct(a) !== null ? accuracyPct(a) + "%" : null });
+    if (typeof intelligenceOf === "function") L.push({ id: "intel", label: "INTELLIGENCE", get: a => intelligenceOf(a), show: a => typeof intelligencePct === "function" && intelligencePct(a) !== null ? intelligencePct(a) + "%" : null });
+    return (_ccSortList = L);
+}
+function ccSortStat() { return ccFilter && ccFilter.stat && ccCarousel() ? ccSortStats().find(x => x.id === ccFilter.stat) || null : null; }
+function _ccStatNum(s, a) { const v = s.get(a); return Number.isFinite(v) ? v : -Infinity; }
+function _ccStatText(s, a) { const v = s.show ? s.show(a) : null; return s.label + " " + (v !== null && v !== undefined ? v : Number.isFinite(s.get(a)) ? s.get(a) : "\u2014"); }
 // the creature in view stays the same one until it is gone (dead, made again): then the one that is picked on its own (the ring's ROSTER CARD), else the first the strip lists (a squad member first), else anyone
 function _ccFocusEnsure() {
     if (_ccFocus === CC_YOU) return _ccFocus;   // (the player's card stays in view until something else is picked)
@@ -254,6 +272,112 @@ function ccFocusSet(u) {
 function ccFocusStep(dir) { const nb = _ccNeighbour(_ccFocus, dir); return nb ? ccFocusSet(nb) : false; }
 function ccFocusYou() { return ccFocusSet(CC_YOU); }   // (the strip's first tile: the player's card in view)
 
+// ── THE GLASS ROSTER (the glass look, js/config.js glassOn; the owner, 2026-12-20, "Yes! Looks great", of design/ui-glass/roster-glass.jpg, roster-tap.jpg and roster-drag.jpg; then, of the column and the cards: "This column
+// needs better alignment also let's have the equip cards as full tab/cards above the follower picture", and asked where, "They should be over the picture and they should be small or rectangle") ──
+// The carousel in clear glass (game.html "THE GLASS ROSTER"). A follower goes into a squad slot by a drag up from the strip onto the slot, or by a tap on the slot (it waits: PICK A FOLLOWER) and then on the follower
+// (js/party.js partyPutInSlot: an open slot takes it, a member in the slot swaps out and holds a room, a member moves and the two trade places). A follower's two equip cards are two small tabs over the foot of its
+// picture (_ccEqTabs), its column the rest of its settings. Only in the carousel with the glass look: elsewhere the roster is as it was.
+function ccGlass() { return ccCarousel() && typeof glassOn === "function" && glassOn(); }
+let _ccArm = -1;   // the squad slot waiting for a follower (a tap on it), -1 when none
+let _ccDrag = null, _ccDragEnd = 0;   // the card held ({ u, card, x0, y0, id, on, ghost, slot }), and when the last drag ended (the click that follows it is no tap)
+const CC_DRAG = { start: 10, ratio: 1.2, cancel: 14, settle: 350 };   // (px up before a drag starts, and how much more up than across; px across that leave it to the strip's scroll; ms after a drop when a click is not a tap: the agent's, provisional)
+function ccArmed() { return _ccArm; }
+// a tap on squad slot `i`: it waits for a follower, or (tapped again) stops waiting. Returns the slot waiting, -1 for none.
+function ccArm(i) { _ccArm = Number.isInteger(i) && i >= 0 && i < PARTY.max && _ccArm !== i ? i : -1; if (ccOpenTab) ccRender(); return _ccArm; }
+// a follower into slot `i` (the one waiting, or the one it was dropped on); the one put in comes into view
+function ccPutInSlot(u, i) {
+    if (!u || u === CC_YOU || typeof partyPutInSlot !== "function") return false;
+    const ok = partyPutInSlot(u, i); _ccArm = -1;
+    if (ok) ccFocusSet(u); else if (ccOpenTab) ccRender();
+    return ok;
+}
+function ccDragJustEnded() { return Date.now() - _ccDragEnd < CC_DRAG.settle; }
+// the slots' marks: the one waiting (PICK A FOLLOWER), the one a card is held over (DROP · ITS MEMBER OUT); the strip's squad members dimmed while a slot waits
+function _ccGlassMarks(root) {
+    const g = ccGlass(); if (!g) _ccArm = -1; else if (_ccArm >= PARTY.max) _ccArm = -1;
+    if (root && root.classList) root.classList.toggle("gl-arm", _ccArm >= 0);
+    const box = document.getElementById("ccSquadBox"); if (!box || !box.children) return;
+    const nm = u => typeof unitTypeLabel === "function" ? unitTypeLabel(u) : "FOLLOWER", D = _ccDrag && _ccDrag.on ? _ccDrag : null;
+    for (const el of box.children) {
+        if (!el.classList || !el.classList.contains("sb-slot")) continue;
+        const i = +el.getAttribute("data-slot"), armed = g && i === _ccArm, over = g && !!D && D.slot === i;
+        const t = over ? (el._unit === D.u ? "" : el._unit ? (partyIsMember(D.u) ? "DROP · TRADE PLACES" : "DROP · " + nm(el._unit) + " OUT") : "DROP HERE") : armed ? "PICK A FOLLOWER" : "";
+        el.classList.toggle("gl-armed", armed); el.classList.toggle("gl-over", over && !!t);
+        if (el.getAttribute("data-gl") !== (t || null)) { if (t) el.setAttribute("data-gl", t); else el.removeAttribute("data-gl"); }
+    }
+    const hint = document.getElementById("ccSquadHint"); if (hint) { const h = !g ? "SELECT A FOLLOWER BELOW TO ADD, REMOVE OR SWAP IT" : _ccArm >= 0 ? "SLOT " + (_ccArm + 1) + ": TAP A FOLLOWER BELOW · TAP THE SLOT AGAIN TO STOP" : "DRAG A FOLLOWER UP INTO A SLOT \u00b7 OR TAP A SLOT, THEN A FOLLOWER"; if (hint.textContent !== h) hint.textContent = h; }
+}
+// A DRAG UP FROM THE STRIP: a press on a follower's card that goes up (more up than across) lifts it; across, the strip scrolls as ever (game.html: touch-action pan-x on the glass strip's cards)
+function _ccDragDown(ev) {
+    if (!ccGlass() || _ccDrag || (ev.button !== undefined && ev.button > 0)) return;
+    const card = ev.target && ev.target.closest ? ev.target.closest("#ccGrid .cc-card") : null; if (!card || !card._unit || card.classList.contains("cc-rtile")) return;
+    _ccDrag = { u: card._unit, card, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId, on: false, ghost: null, slot: -1 };
+    window.addEventListener("pointermove", _ccDragMove); window.addEventListener("pointerup", _ccDragUp); window.addEventListener("pointercancel", _ccDragCancel);
+}
+function _ccDragMove(ev) {
+    const D = _ccDrag; if (!D || (D.id !== undefined && ev.pointerId !== D.id)) return;
+    const dx = ev.clientX - D.x0, dy = ev.clientY - D.y0;
+    if (!D.on) {
+        if (Math.abs(dx) > CC_DRAG.cancel && Math.abs(dx) >= Math.abs(dy)) { _ccDragStop(); return; }   // (across: the strip's scroll)
+        if (!(dy < -CC_DRAG.start && Math.abs(dy) > Math.abs(dx) * CC_DRAG.ratio)) return;
+        D.on = true;
+        const r = D.card.getBoundingClientRect(), g = D.card.cloneNode(true); g.classList.add("gl-ghost"); g.classList.remove("sel"); g._unit = null; D.card.classList.add("gl-src");   // (the copy first: the card itself dims)
+        g.style.width = r.width + "px"; g.style.height = r.height + "px"; D.ox = D.x0 - r.left; D.oy = D.y0 - r.top;
+        const src = D.card.querySelector("canvas"), dst = g.querySelector("canvas"); if (src && dst) { try { dst.getContext("2d").drawImage(src, 0, 0); } catch (e) { /* its picture comes back with the next redraw */ } }
+        D.tag = _ccEl("span", "gl-tag"); g.appendChild(D.tag);   // (what a drop here does, on the card under the finger: the slot's own label is under it)
+        D.ghost = g; (D.card.parentNode || document.body).appendChild(g);   // (in the strip, for its look: fixed, so the strip's scroll does not clip it)
+    }
+    if (ev.cancelable) ev.preventDefault();
+    D.ghost.style.left = (ev.clientX - D.ox) + "px"; D.ghost.style.top = (ev.clientY - D.oy - 14) + "px";
+    const at = document.elementFromPoint ? document.elementFromPoint(ev.clientX, ev.clientY) : null, slot = at && at.closest ? at.closest("#ccSquadBox .sb-slot") : null, i = slot ? +slot.getAttribute("data-slot") : -1;
+    if (i !== D.slot) { D.slot = i; _ccGlassMarks(document.getElementById("ccRoot")); if (D.tag) D.tag.textContent = slot ? slot.getAttribute("data-gl") || "" : ""; }
+}
+function _ccDragUp(ev) {
+    const D = _ccDrag; if (!D || (D.id !== undefined && ev.pointerId !== D.id)) return;
+    const on = D.on, u = D.u, i = D.slot; _ccDragStop();
+    if (on) { _ccDragEnd = Date.now(); if (i >= 0) ccPutInSlot(u, i); else if (ccOpenTab) ccRender(); }
+}
+function _ccDragCancel(ev) { const D = _ccDrag; if (!D || (D.id !== undefined && ev.pointerId !== D.id)) return; const on = D.on; _ccDragStop(); if (on && ccOpenTab) ccRender(); }
+function _ccDragStop() {
+    const D = _ccDrag; _ccDrag = null;
+    window.removeEventListener("pointermove", _ccDragMove); window.removeEventListener("pointerup", _ccDragUp); window.removeEventListener("pointercancel", _ccDragCancel);
+    if (!D) return;
+    if (D.ghost && D.ghost.parentNode) D.ghost.parentNode.removeChild(D.ghost);
+    if (D.card && D.card.classList) D.card.classList.remove("gl-src");
+    _ccGlassMarks(document.getElementById("ccRoot"));
+}
+// ITS TWO EQUIP CARDS, over the foot of its picture: a small tab each, the card's picture (its symbol on its texture), its name and what it does; an open slot a blank tab of the same size. A tap opens the card picker
+// for that slot (js/cardsui.js equipFollowerPick), as CARD 1 and CARD 2 in the column did. Made again only when what it shows changes.
+function _ccEqTabs(E, f) {
+    const show = ccGlass() && !!f && f !== CC_YOU && f.isFollower === true && typeof equipSlots === "function" && typeof equipCard === "function";
+    if (E.eq.parentNode && E.eq.parentNode.classList) E.eq.parentNode.classList.toggle("gl-eq", show);   // (its picture made smaller above them: game.html)
+    if (!show) { if (E.eqSig !== "") { E.eq.textContent = ""; E.eqSig = ""; } E.eq.style.display = "none"; return; }
+    E.eq.style.display = "";
+    const hand = typeof equipUsableCards === "function" ? equipUsableCards().filter(c => !c.attack) : [], forGood = typeof equipAllForGood === "function" && equipAllForGood(), worn = equipSlots(f);
+    const n = typeof EQUIP !== "undefined" ? EQUIP.followerSlots : 2;
+    const sig = _ccUid(f) + "|" + worn.join() + "|" + hand.map(c => c.id).join() + "|" + forGood; if (E.eqSig === sig) return; E.eqSig = sig; E.eq.textContent = "";
+    for (let slot = 0; slot < n; slot++) {
+        const c = equipCard(worn[slot]), fits = hand.some(h => typeof equipWhyNot !== "function" || !equipWhyNot(f, h.id, slot));
+        const off = typeof _cpOff === "function" ? _cpOff(c, fits, hand.length, forGood ? "NO CARDS YET" : "NO CARDS IN YOUR HAND") : null;
+        const t = _ccEl("button", "cf-eqtab" + (c ? "" : " empty") + (off ? " off" : "")); t.type = "button"; t.setAttribute("data-slot", String(slot));
+        const pic = _ccEl("span", "cf-eqpic"), tx = _ccEl("span", "cf-eqtx");
+        tx.appendChild(_ccEl("i", "cf-eqk", "CARD " + (slot + 1) + (c && typeof equipKindLabel === "function" ? " \u00b7 " + equipKindLabel(c) : "")));
+        if (c) {
+            const col = typeof _cdKindCol === "function" ? _cdKindCol(c) : "#8fe3ff"; t.style.setProperty("--c", col);
+            if (typeof cardArtFaceClass === "function" && typeof cardArtMark === "function") cardArtMark(pic, cardArtFaceClass(c));   // (its texture, as on its face: js/cardart.js)
+            if (typeof cardIconHas === "function" && cardIconHas(c.id)) pic.innerHTML = cardIconSvg(c.id);
+            tx.appendChild(_ccEl("b", "cf-eqn", c.name)); tx.appendChild(_ccEl("span", "cf-eqd", typeof equipShortText === "function" ? equipShortText(c) : c.text || ""));
+            t.setAttribute("aria-label", "CARD " + (slot + 1) + " · " + c.name + " · TAP TO CHANGE IT");
+        } else {
+            pic.textContent = "+"; tx.appendChild(_ccEl("b", "cf-eqn", "EMPTY")); tx.appendChild(_ccEl("span", "cf-eqd", off || "TAP TO PUT A CARD ON"));
+            t.setAttribute("aria-label", "CARD " + (slot + 1) + " · EMPTY" + (off ? " · " + off : ""));
+        }
+        t.appendChild(pic); t.appendChild(tx);
+        if (off) t.disabled = true; else _ccClick(t, () => { _ccDD = "card" + slot; if (typeof equipFollowerPick === "function") equipFollowerPick(f, slot); ccRender(); });
+        E.eq.appendChild(t);
+    }
+}
+
 function ccOpen() {
     // The overlay has one page, the ROSTER (the creature cards and the command panel); the callers still say ccOpen("roster"). "command" was a tab of its own (it is the
     // roster's right-hand panel now); "squad" was the old analytics tab, then the ZONES page, which went with the zones.
@@ -266,7 +390,7 @@ function ccOpen() {
 }
 function ccClose() {
     ccFilter.squad = null;   // (the list of who could fill an open slot is put away with the roster: the next ROSTER shows everyone)
-    ccOpenTab = null; ccRerollArmed = false; ccSquadsOpen = false; _ccDD = null; clearInterval(_ccTimer); _ccTimer = 0;
+    ccOpenTab = null; ccRerollArmed = false; ccSquadsOpen = false; _ccDD = null; clearInterval(_ccTimer); _ccTimer = 0; _ccArm = -1; if (_ccDrag) _ccDragStop();
     _ccFocus = null; _ccSwapSig = ""; _ccFiltSig = "";
     const root = document.getElementById("ccRoot"); if (root) root.classList.remove("open");
     if (document.body) document.body.classList.remove("ccOpen");
@@ -312,13 +436,16 @@ function ccBuildFrame() {
     const body = _ccEl("div", "cc-body"); body.id = "ccBody";
     const main = _ccEl("div", "cc-main"); main.id = "ccMain";
     // THE SQUAD BOX (the facility; js/party.js partyBoxRender): the squad's three cards at the top of the roster, so the whole squad is in view without opening SQUADS
-    const sqx = _ccEl("div", "cc-sqbox"); sqx.id = "ccSquadBoxWrap"; const sqh = _ccEl("div", "cc-sqbox-h"); const sqc = _ccEl("span", null, "YOUR SQUAD"); sqc.id = "ccSquadCount"; sqh.appendChild(sqc); sqh.appendChild(_ccEl("i", null, "SELECT A FOLLOWER BELOW TO ADD, REMOVE OR SWAP IT")); sqx.appendChild(sqh);
+    const sqx = _ccEl("div", "cc-sqbox"); sqx.id = "ccSquadBoxWrap"; const sqh = _ccEl("div", "cc-sqbox-h"); const sqc = _ccEl("span", null, "YOUR SQUAD"); sqc.id = "ccSquadCount"; sqh.appendChild(sqc); sqh.appendChild(_ccEl("i", null, "SELECT A FOLLOWER BELOW TO ADD, REMOVE OR SWAP IT")); sqh.lastChild.id = "ccSquadHint"; sqx.appendChild(sqh);
     const sqr = _ccEl("div", "cc-sqbox-row"), sqb2 = _ccEl("div"); sqb2.id = "ccSquadBox"; sqr.appendChild(sqb2);
     const dis = _ccEl("button", "cc-disband", "DISBAND"); dis.id = "ccDisband"; _ccClick(dis, () => { if (typeof partyDisband === "function") partyDisband(); ccRender(); }); sqr.appendChild(dis);   // (the carousel's: every member holds the room it is in; the squad's slots are empty)
     sqx.appendChild(sqr); main.appendChild(sqx);
     const foc = _ccEl("div", "cc-focus"); foc.id = "ccFocus"; main.appendChild(foc);   // THE CAROUSEL: the creature in view, big (js/commandcenter.js ccCarousel)
     main.appendChild(_ccEl("div", "cc-filters")); main.lastChild.id = "ccFilters";
     const grid = _ccEl("div", "cc-grid"); grid.id = "ccGrid"; main.appendChild(grid);
+    grid.addEventListener("pointerdown", _ccDragDown);   // (THE GLASS ROSTER: a card dragged up into a squad slot)
+    grid.addEventListener("scroll", _ccStripEdges, { passive: true });   // (THE GLASS ROSTER: the strip's ends fade where more cards are hidden)
+    for (const id of ["ccSidePane", "ccStripPane"]) { const p = _ccEl("div", "cc-glpane"); p.id = id; main.insertBefore(p, main.firstChild); }   // (the glass panes behind the column and the strip, which scroll: game.html "THE GLASS ROSTER")
     const swp = _ccEl("div", "cc-swap"); swp.id = "ccSwap"; main.appendChild(swp);   // THE CAROUSEL: add it to the squad, swap it in for one of the three, or take it out
     body.appendChild(main);
     const side = _ccEl("div", "cc-side"); side.id = "ccSide"; body.appendChild(side);
@@ -329,7 +456,7 @@ function ccBuildFrame() {
     const sb = _ccEl("div", "cc-sqbody"); sb.id = "ccSquadBody"; card.appendChild(sb); win.appendChild(card); root.appendChild(win);
     window.addEventListener("keydown", e => {
         if (!e || !ccOpenTab) return;
-        if (e.key === "Escape") { if (typeof cardPickIsOpen === "function" && cardPickIsOpen()) cardPickClose(); else if (ccSquadsOpen) { ccSquadsOpen = false; ccRender(); } else ccClose(); }   // (the card picker first)
+        if (e.key === "Escape") { if (typeof cardPickIsOpen === "function" && cardPickIsOpen()) cardPickClose(); else if (_ccArm >= 0) ccArm(-1); else if (ccSquadsOpen) { ccSquadsOpen = false; ccRender(); } else ccClose(); }   // (the card picker first)
         else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !ccSquadsOpen && ccCarousel() && !document.getElementById("unitInfo")) ccFocusStep(e.key === "ArrowRight" ? 1 : -1);   // (the arrows walk the roster)
     });
 }
@@ -362,8 +489,11 @@ function ccRender() {
     if (rec) { rec.style.display = ccOpenTab === "roster" && !car ? "" : "none"; const cost = typeof recruitPrice === "function" ? recruitPrice() : typeof RECRUIT_COST !== "undefined" ? RECRUIT_COST : 30, can = shardCount >= cost; rec.classList.toggle("dim", !can); const rs = rec.querySelector(".cc-rs"); if (rs) rs.textContent = cost ? "\u25c6" + cost : "FREE"; }   // (FREE: the tutorial's first recruit, js/clone.js recruitFreeNow)   // (the carousel has no recruit button at the top: its RECRUIT is the last tile of the strip)
     const sum = document.getElementById("ccSummary");
     if (sum) sum.textContent = "SQUAD " + partyMembers().length + "/" + PARTY.max + " \u00b7 " + partyPosted().length + " POSTED \u00b7 " + radialSquadStats().total + " UNITS";   // (how full the squad is, who holds rooms, how many followers there are)
-    const sqBtn = document.getElementById("ccSquadsBtn"); if (sqBtn) sqBtn.classList.toggle("on", ccSquadsOpen);
-    partyBoxRender(); { const c = document.getElementById("ccSquadCount"); if (c) c.textContent = "YOUR SQUAD \u00b7 " + partyMembers().length + " / " + PARTY.max; const dis = document.getElementById("ccDisband"); if (dis) dis.disabled = !partyMembers().length; }   // (the squad box: the squad at a glance, js/party.js)
+    // THE GLASS ROSTER has no SQUADS button and no bar at the foot (the owner, 2026-12-20, of both: "Remove these, no purpose"): the squad's slots on top show the squad, take a follower by a drag or a
+    // tap, and its ✕ takes one out, which is all the SQUADS window (YOUR SQUAD) and the bar (ADD, SWAP ... IN FOR, REMOVE FROM SQUAD) did. The look before it keeps both (?glass=off).
+    const gl = car && ccGlass(); if (gl) ccSquadsOpen = false;
+    const sqBtn = document.getElementById("ccSquadsBtn"); if (sqBtn) { sqBtn.classList.toggle("on", ccSquadsOpen); sqBtn.style.display = gl ? "none" : ""; }
+    partyBoxRender(); _ccGlassMarks(root); { const c = document.getElementById("ccSquadCount"); if (c) c.textContent = "YOUR SQUAD \u00b7 " + partyMembers().length + " / " + PARTY.max; const dis = document.getElementById("ccDisband"); if (dis) dis.disabled = !partyMembers().length; }   // (the squad box: the squad at a glance, js/party.js)
     const sqWin = document.getElementById("ccSquadWin"); if (sqWin) {
         sqWin.style.display = ccSquadsOpen ? "flex" : "none";
         const body = document.getElementById("ccSquadBody");
@@ -373,8 +503,8 @@ function ccRender() {
     const filters = document.getElementById("ccFilters"), grid = document.getElementById("ccGrid"), side = document.getElementById("ccSide"), foc = document.getElementById("ccFocus"), swp = document.getElementById("ccSwap");
     if (!filters || !grid || !side) return;
     grid.style.display = car ? "flex" : "grid"; filters.style.display = "flex"; side.style.display = "flex";
-    if (foc) foc.style.display = car ? "flex" : "none"; if (swp) swp.style.display = car ? "flex" : "none";
-    _ccDrawFilters(filters); _ccDrawGrid(grid); if (car) { try { _ccFocusDraw(foc); _ccSwapDraw(swp); } catch (e) { /* never take the game down */ } }
+    if (foc) foc.style.display = car ? "flex" : "none"; if (swp) swp.style.display = car && !gl ? "flex" : "none";
+    _ccDrawFilters(filters); _ccDrawGrid(grid); _ccStripEdges(); if (car) { try { _ccFocusDraw(foc); if (!gl) _ccSwapDraw(swp); } catch (e) { /* never take the game down */ } }
     { const sg = _ccSideSigNow(); if (sg !== _ccSideSig || !side.firstChild) { _ccSideSig = sg; const keep = side.scrollTop; try { if (car) _ccDrawSettings(side); else _ccDrawSide(side); } catch (e) {} side.scrollTop = keep; } }
 }
 function ccFocusUnit() { return _ccFocus; }   // (the squad box lights the slot of the creature in view: js/party.js)
@@ -391,7 +521,7 @@ function _ccDrawFilters(box) {
     box.textContent = "";
     const add = (label, col, on, fn) => box.appendChild(_ccBtn(label, col, on, fn, "small"));
     const gap = () => { if (car && box.lastChild && box.lastChild.classList) box.lastChild.classList.add("sep"); };   // (the carousel sets the groups apart)
-    add("ALL", "#19e6c1", !ccFilter.element && !ccFilter.role && !ccFilter.kind && !ccFilter.squad && !ccFilter.species, () => { ccFilter = { element: null, role: null, kind: null, squad: null, species: null }; _ccFiltDD = null; }); gap();
+    add("ALL", "#19e6c1", !ccFilter.element && !ccFilter.role && !ccFilter.kind && !ccFilter.squad && !ccFilter.species && !ccFilter.stat, () => { ccFilter = { element: null, role: null, kind: null, squad: null, species: null, stat: null }; _ccFiltDD = null; }); gap();
     const dd = (key, title, list, cur, set) => {
         const pick = list.find(o => o.id === cur), open = _ccFiltDD === key, w = _ccEl("span", "cc-fdd" + (open ? " open" : ""));
         const b = _ccBtn(title + " \u00b7 " + (pick ? pick.label : "ALL"), pick ? pick.col : "#8aa0c8", !!pick, () => { _ccFiltDD = open ? null : key; }, "small");
@@ -402,7 +532,9 @@ function _ccDrawFilters(box) {
     dd("class", "CLASS", ATTACK_STYLES.map(x => ({ id: x.id, label: x.label, col: x.col })), ccFilter.role, v => { ccFilter.role = v; });
     dd("element", "ELEMENT", (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).filter(el => owned.indexOf(el.id) >= 0).map(el => ({ id: el.id, label: el.label, col: el.color })), ccFilter.element, v => { ccFilter.element = v; });
     const spCol = typeof CARD_ART !== "undefined" && CARD_ART.species ? CARD_ART.species : {};
-    dd("species", "SPECIES", (typeof EQUIP_SUBCLASSES !== "undefined" ? EQUIP_SUBCLASSES : []).map(s => ({ id: s.id, label: s.label, col: spCol[s.id] || "#cfd6dd" })), ccFilter.species, v => { ccFilter.species = v; }); gap();
+    dd("species", "SPECIES", (typeof EQUIP_SUBCLASSES !== "undefined" ? EQUIP_SUBCLASSES : []).map(s => ({ id: s.id, label: s.label, col: spCol[s.id] || "#cfd6dd" })), ccFilter.species, v => { ccFilter.species = v; });
+    if (car) dd("stat", "STATS", ccSortStats().map(x => ({ id: x.id, label: x.label, col: "#ffd23f" })), ccFilter.stat || null, v => { ccFilter.stat = v; });   // (THE STATS SORT: highest first)
+    gap();
     gap();
     if (car) return;   // (the carousel picks one creature at a time: no SELECT SHOWN, no CLEAR)
     const sp = _ccEl("span", "cc-spacer"); box.appendChild(sp);
@@ -437,7 +569,7 @@ function _ccRecruitTile(grid) {
     let t = grid.querySelector(".cc-rtile");
     if (!t) {
         t = _ccEl("div", "cc-card cc-rtile"); t.appendChild(_ccEl("div", "cc-rt-p", "+")); t.appendChild(_ccEl("div", "cc-rt-t")); t.appendChild(_ccEl("div", "cc-rt-s"));
-        _ccClick(t, () => { const had = new Set(ccUnits({})); if (typeof recruitDo === "function") recruitDo(); const fresh = ccUnits({}).filter(u => !had.has(u)); if (fresh.length === 1) ccFocusSet(fresh[0]); });
+        _ccClick(t, () => { const had = new Set(ccUnits({})); if (typeof recruitDo === "function") recruitDo(); _ccArm = -1; const fresh = ccUnits({}).filter(u => !had.has(u)); if (fresh.length === 1) ccFocusSet(fresh[0]); });
     }
     const cost = typeof recruitPrice === "function" ? recruitPrice() : typeof RECRUIT_COST !== "undefined" ? RECRUIT_COST : 30, have = typeof shardCount !== "undefined" ? shardCount : 0, can = have >= cost;
     t.classList.toggle("dim", !can);
@@ -453,7 +585,7 @@ function _ccYouTile(grid) {
         t = _ccEl("button", "cc-ytile"); t.type = "button"; t.setAttribute("aria-label", "YOU · YOUR CARD AND YOUR TWO CARD SLOTS");
         const cv = _ccEl("canvas", "cc-ythumb"); cv.width = cv.height = 72; t.appendChild(cv);
         t.appendChild(_ccEl("span", "cc-yname", "YOU")); t.appendChild(_ccEl("span", "cc-ysub")); t.appendChild(_ccEl("span", "cc-ypips"));
-        _ccClick(t, () => ccFocusYou());
+        _ccClick(t, () => { _ccArm = -1; ccFocusYou(); });
     }
     const on = _ccFocus === CC_YOU, cls = typeof playerClass === "function" ? playerClass() : null, sub = cls ? cls.name : "THE PLAYER";
     t.classList.toggle("sel", on); t.setAttribute("aria-pressed", on ? "true" : "false");
@@ -482,15 +614,20 @@ function _ccMakeCard(r) {
     mid.appendChild(_ccEl("div", "cc-name")); mid.appendChild(_ccEl("div", "cc-sub")); mid.appendChild(_ccEl("div", "cc-status"));
     const bar = _ccEl("div", "cc-bar"); bar.appendChild(_ccEl("i")); bar.appendChild(_ccEl("em", "cc-hpn")); mid.appendChild(bar);   // its health: a mini bar with the numbers in it (12/20), yellow under half, red under a quarter (the owner, 2026-11-01)
     const xp = _ccEl("div", "cc-xp"); xp.appendChild(_ccEl("i")); mid.appendChild(xp);   // and, thin under it, its XP through its level (a clone has none)
-    mid.appendChild(_ccEl("div", "cc-tags")); card.appendChild(mid);
+    mid.appendChild(_ccEl("div", "cc-tags")); mid.appendChild(_ccEl("div", "cc-eq")); card.appendChild(mid);   // (cc-eq: its equip cards, THE GLASS ROSTER's strip)
+    card.appendChild(_ccEl("span", "cc-cls"));   // (its class's icon, top right: THE GLASS ROSTER's strip)
     card.appendChild(_ccEl("div", "cc-tick", "✓")); card.appendChild(_ccEl("div", "cc-no"));   // (cc-no: the slot number of a squad member, in the carousel's strip)
     // INFO on the card: this unit's attacks, jobs and stats (js/unitinfo.js). It does not select the card.
     const inf = _ccEl("button", "cc-info", "INFO"); inf.setAttribute("aria-label", "Info"); _ccClick(inf, () => { if (typeof unitInfoOpen === "function") unitInfoOpen(r.unit); }); card.appendChild(inf);
-    _ccClick(card, () => { if (ccCarousel() && card.parentNode && card.parentNode.id === "ccGrid") ccFocusSet(r.unit); else { ccToggle(r.unit); ccRender(); } });   // (the carousel's strip puts the creature in view; a card in the SQUADS window, and the grid on a phone, pick it)
+    _ccClick(card, () => {
+        if (ccDragJustEnded()) return;   // (the click after a drop is not a tap)
+        if (ccCarousel() && card.parentNode && card.parentNode.id === "ccGrid") { if (_ccArm >= 0 && ccGlass()) { if (partyIsMember(r.unit)) { _ccArm = -1; ccFocusSet(r.unit); } else ccPutInSlot(r.unit, _ccArm); return; } ccFocusSet(r.unit); }   // (THE GLASS ROSTER: a slot waiting takes the follower tapped; a squad member, dimmed, stops the wait)
+        else { ccToggle(r.unit); ccRender(); }
+    });   // (the carousel's strip puts the creature in view; a card in the SQUADS window, and the grid on a phone, pick it)
     return card;
 }
 function _ccUpdateCard(card, r) {
-    card.style.setProperty("--c", _ccColour(r.element)); card.classList.toggle("sel", r.selected);
+    card.style.setProperty("--c", _ccColour(r.element)); card.classList.toggle("sel", r.selected); card.classList.toggle("in-sq", typeof partyIsMember === "function" && partyIsMember(r.unit));
     if (typeof cardArtUnitClass === "function") cardArtMark(card, cardArtUnitClass(r.unit));   // its backdrop: its element's texture under its class's (js/cardart.js)
     const no = card.querySelector(".cc-no"); if (no) { const n = typeof partyIsMember === "function" && partyIsMember(r.unit) && r.unit.partySlot !== undefined ? String(r.unit.partySlot + 1) : ""; if (no.textContent !== n) no.textContent = n; }
     _ccNameSet(card.querySelector(".cc-name"), r.name);
@@ -499,7 +636,11 @@ function _ccUpdateCard(card, r) {
       bar.querySelector("i").style.width = Math.round(r.hp * 100) + "%"; if (bar.className !== cls) bar.className = cls; const n = bar.querySelector(".cc-hpn"); if (n && n.textContent !== hpN + "/" + mxN) n.textContent = hpN + "/" + mxN;
       const xb = card.querySelector(".cc-xp"), p = xb && typeof xpProgress === "function" ? xpProgress(u) : null;
       if (xb) { xb.style.display = p ? "" : "none"; if (p) { const xw = Math.round(p.frac * 100) + "%", xi = xb.querySelector("i"); if (xi.style.width !== xw) xi.style.width = xw; const tt = "XP " + xpText(p) + (p.evo ? " · " + xpEvoText(p) : ""); if (xb.title !== tt) xb.title = tt; } } }
-    const st = card.querySelector(".cc-status"); if (st) { st.textContent = r.status ? r.status.text + (r.status.room ? " \u00b7 " + r.status.room : "") : ""; st.setAttribute("style", r.status ? "--c:" + r.status.col + ";" : "display:none;"); }   // (a follower holding a room says which)
+    const st = card.querySelector(".cc-status"), so = ccSortStat();
+    if (st && so) { const t0 = _ccStatText(so, r.unit), t = ccGlass() ? t0.slice(so.label.length + 1) : t0; if (st.textContent !== t) st.textContent = t; st.setAttribute("style", "--c:#ffd23f;"); st.title = t0; }   // (THE STATS SORT: its number, in place of its state; THE GLASS ROSTER's the number alone, by the picture: STATS names the stat)
+    else if (st && ccGlass()) { st.textContent = ""; st.setAttribute("style", "display:none;"); }   // (THE GLASS ROSTER leaves out what it is doing, the owner: "remove holding information")
+    else if (st) { st.textContent = r.status ? r.status.text + (r.status.room ? " \u00b7 " + r.status.room : "") : ""; st.setAttribute("style", r.status ? "--c:" + r.status.col + ";" : "display:none;"); }   // (a follower holding a room says which)
+    _ccStripGlass(card, r);
     const tags = card.querySelector(".cc-tags"), want = [];
     want.push(({ brawler: "BRAWL", sniper: "MAGE", camper: "TECH" })[r.role] || "BRAWL");
     want.push(r.playStyle === "defensive" ? "CAUT" : r.playStyle === "aggressive" ? "RECK" : r.playStyle === "tank" ? "TANK" : "BAL");
@@ -508,6 +649,32 @@ function _ccUpdateCard(card, r) {
     const sig = want.join("|"); if (tags._sig !== sig) { tags._sig = sig; tags.textContent = ""; want.forEach(w => tags.appendChild(_ccEl("span", "cc-tag " + w.toLowerCase(), w))); }
     const key = r.unit.evolved + "|" + r.unit.element; if (card._thumbKey !== key) { card._thumbKey = key; _ccThumb(card._cv, r.unit); }
     if (!card._thumbDone) { const d = r.unit.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[r.unit.evolved] : null; if (d && d._img && d._img.complete) { card._thumbDone = true; _ccThumb(card._cv, r.unit); } }
+}
+// THE GLASS ROSTER's strip card (2026-12-20; the owner, of a strip card, a fist drawn at its top right and three boxes under its health bar: "Make a brawler or follower class icon in the top right remove holding
+// information and add equipped cards at the bottom"; then "the new icons for the follower classes does not need to have the color of the element, and these followers don't need to have health bars either"): its class's
+// icon at the top right, in white (a Brawler the fist of the basic attack's card, a Mage the rune stone of the Mages' class cards, a Technician the gears of
+// theirs: js/cardicons.js), and a small tab for each of its equip card slots under its name (no health bar: game.html) (the card's symbol on its texture, its name in its tooltip: the card is too narrow for the name; an open slot
+// dashed, with a +). A tap on the card puts it in view, where its cards' own tabs show the names and change them (_ccEqTabs). Only in glass: the look before it keeps neither. Made again only when what it shows changes.
+const CC_CLASS_ICON = { brawler: ["basic", "BRAWLER"], sniper: ["hearth_sigil", "MAGE"], camper: ["forgemaster", "TECHNICIAN"] };
+function _ccStripGlass(card, r) {
+    const cls = card.querySelector && card.querySelector(".cc-cls"), eq = card.querySelector && card.querySelector(".cc-eq"); if (!cls || !eq) return;
+    const on = ccGlass() && ccCarousel(), f = r.unit;
+    if (!on) { if (cls._sig !== "") { cls._sig = ""; cls.innerHTML = ""; } if (eq._sig !== "") { eq._sig = ""; eq.textContent = ""; } return; }
+    const ic = CC_CLASS_ICON[f.role] || CC_CLASS_ICON.brawler, csig = ic[0];
+    if (cls._sig !== csig) { cls._sig = csig; cls.innerHTML = typeof cardIconSvg === "function" ? cardIconSvg(ic[0]) : ""; cls.title = ic[1]; cls.setAttribute("aria-label", ic[1]); }
+    const n = typeof EQUIP !== "undefined" ? EQUIP.followerSlots : 2, worn = typeof equipSlots === "function" ? equipSlots(f) : [], sig = worn.slice(0, n).join(",") + "|" + n;
+    if (eq._sig === sig) return; eq._sig = sig; eq.textContent = "";
+    for (let slot = 0; slot < n; slot++) {
+        const c = typeof equipCard === "function" ? equipCard(worn[slot]) : null, t = _ccEl("span", "cc-eqm" + (c ? "" : " empty")), pic = _ccEl("i", "cc-eqi");
+        if (c) {
+            t.style.setProperty("--c", typeof _cdKindCol === "function" ? _cdKindCol(c) : "#8fe3ff");
+            if (typeof cardArtFaceClass === "function" && typeof cardArtMark === "function") cardArtMark(pic, cardArtFaceClass(c));
+            if (typeof cardIconHas === "function" && cardIconHas(c.id)) pic.innerHTML = cardIconSvg(c.id);
+            t.appendChild(pic); t.title = "CARD " + (slot + 1) + " \u00b7 " + c.name;
+        } else { pic.textContent = "+"; t.appendChild(pic); t.title = "CARD " + (slot + 1) + " \u00b7 EMPTY"; }
+        t.setAttribute("aria-label", t.title);
+        eq.appendChild(t);
+    }
 }
 function _ccThumb(cv, f) {
     const g = cv.getContext && cv.getContext("2d"); if (!g) return; g.clearRect(0, 0, cv.width, cv.height);
@@ -594,20 +761,25 @@ function _ccDrawStyles(side, S, sel, car) {   // (car: the carousel, where the a
 // ── THE CAROUSEL'S PARTS (see the top of this file) ──
 // The numbers on the card in view, each with how it stands against the best of your roster (a bar's length); the health bar is how much of its own health is left. A clone has no defense or attack.
 function _ccFocusStats(f) {
-    const all = ccUnits({}), top = get => Math.max(1, ...all.map(get)), pw = a => Math.round(a.power || 0), sp = a => Math.round((a.moveSpeed || 0) * 1000), df = a => a.stats ? Math.round(a.stats.defense || 0) : 0, at = a => a.stats ? Math.round(a.stats.attack || 0) : 0;
+    const all = ccUnits({}), top = get => Math.max(1, ...all.map(get)), sp = a => Math.round((a.moveSpeed || 0) * 1000), df = a => a.stats ? Math.round(a.stats.defense || 0) : 0;
     const hp = Math.max(0, Math.round(f.health || 0)), mx = Math.max(1, Math.round(f.maxHealth || 1));
-    const rows = [["HEALTH", hp / mx, hp + " / " + mx], ["POWER", pw(f) / top(pw), String(pw(f))], ["SPEED", sp(f) / top(sp), typeof cardBattleSpeedTier === "function" ? cardBattleSpeedTier(f) : String(sp(f))]];
-    if (f.stats) rows.push(["DEFENSE", df(f) / top(df), String(df(f))], ["ATTACK", at(f) / top(at), String(at(f))]);
+    const rows = [["HEALTH", hp / mx, hp + " / " + mx], ["STRENGTH", ccStrength(f) / top(ccStrength), String(ccStrength(f))], ["SPEED", sp(f) / top(sp), typeof cardBattleSpeedTier === "function" ? cardBattleSpeedTier(f) : String(sp(f))]];
+    if (f.stats) rows.push(["DEFENSE", df(f) / top(df), String(df(f))]);
     if (f.stats) CC_MORE_STATS.forEach(([k, label]) => { const g = a => a.stats ? Math.round(a.stats[k] || 0) : 0; if (Number.isFinite(f.stats[k])) rows.push([label, g(f) / top(g), String(g(f))]); });   // (the rest of its base stats, here since 2026-12-12: the owner, "all the stats need to be consolidated into the middle section")
-    // its XP and how far it is from evolving (js/levels.js xpProgress): ASKED, "I need to see the progress. Add a progress experience bar or something so I know what's going on." The bar is how far through its level it is; EVOLVES is how far along the way from the recruit level to the evolution.
-    const p = typeof xpProgress === "function" ? xpProgress(f) : null;
-    if (p) { rows.push(["XP", p.frac, p.max ? "MAX" : Math.round(p.into) + " / " + Math.round(p.ask)]); if (p.evo) rows.push(["EVOLVES", p.evo.frac, p.evo.toGo + " TO GO"]); }
     if (typeof accuracyOf === "function" && accuracyOf(f) !== null) rows.push(["ACCURACY", accuracyOf(f), accuracyPct(f) + "%"]);   // (its chance to land any attack, in a card battle: js/evolution.js ACCURACY)
     if (typeof intelligenceOf === "function" && intelligenceOf(f) !== null) rows.push(["INTELLIGENCE", intelligenceOf(f), intelligencePct(f) + "%"]);   // (its chance to hit a target that moved, in a card battle: js/evolution.js INTELLIGENCE; the bar is the chance itself)
+    // its XP and how far it is from evolving (js/levels.js xpProgress): ASKED, "I need to see the progress. Add a progress experience bar or something so I know what's going on." The bar is how far through its level it is; EVOLVES is how far along the way from the recruit level to the evolution.
+    // (On the card, a thin bar on the line under its name since 2026-12-20, not among its stats: _ccFocusBuild.)
+    const p = typeof xpProgress === "function" ? xpProgress(f) : null;
+    if (p) { rows.push(["XP", p.frac, p.max ? "MAX" : Math.round(p.into) + " / " + Math.round(p.ask)]); if (p.evo) rows.push(["EVOLVES", p.evo.frac, p.evo.toGo + " TO GO"]); }
     return rows;
 }
-// the base stats the card in view shows after DEFENSE and ATTACK (js/unitinfo.js lists them all, BASE STATS); HP and SPEED are its HEALTH and SPEED above
-const CC_MORE_STATS = [["specialAttack", "SP. ATTACK"], ["accuracy", "AIM (REAL-TIME)"], ["will", "WILL"]];   // (the old accuracy stat, read only by the real-time game: AIM (REAL-TIME), not the card battles' ACCURACY, 2026-12-19)
+// STRENGTH (the owner, 2026-12-20: "I think power is used as attack, so that should be labeled as strength"): its attack stat, the one number the card once showed twice, as POWER and as ATTACK (a unit's
+// power is set from its stats.attack wherever it is set: js/helpers.js, js/levels.js); it scales the physical part of every hit it lands (js/damage.js dmgApply) and a Brawler's or Technician's spread blow
+function ccStrength(a) { return Math.round(a && a.stats ? a.stats.attack || 0 : a && a.power || 0); }
+// the base stats the card in view shows after DEFENSE (js/unitinfo.js lists them all, BASE STATS); HP and SPEED are its HEALTH and SPEED above. Only what the card battles read (the owner, 2026-12-20:
+// "I don't think willpower is utilized in the new format"; AIM, "Remove it too"): WILL and the old accuracy stat, AIM (REAL-TIME), are read only by the real-time fights, and are off the card.
+const CC_MORE_STATS = [["specialAttack", "SP. ATTACK"]];
 // the creature in view: its picture, name, state and numbers, with ◂ ▸ to walk the roster; built once, updated in place
 function _ccFocusBuild(box) {
     if (box._cf) return box._cf;
@@ -615,22 +787,30 @@ function _ccFocusBuild(box) {
     const arrow = d => { const b = _ccEl("button", "cf-arrow " + (d < 0 ? "prev" : "next")); b.setAttribute("aria-label", d < 0 ? "Previous creature" : "Next creature"); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (d < 0 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7") + '"/></svg>'; _ccClick(b, () => ccFocusStep(d)); return b; };
     const card = _ccEl("div", "cf-card"), art = _ccEl("div", "cf-art"), cv = _ccEl("canvas", "cf-cv"); cv.width = 128; cv.height = 128; art.appendChild(cv);
     const lv = _ccEl("span", "cf-lv"), el = _ccEl("span", "cf-el"), sc = _ccEl("span", "cf-sc"); art.appendChild(lv); art.appendChild(el); art.appendChild(sc);   // (sc: its subclass tag, js/cards.js)
-    const txt = _ccEl("div", "cf-txt"), name = _ccEl("div", "cf-name"), state = _ccEl("span", "cf-state"), bars = _ccEl("div", "cf-bars");
-    const rows = ["HEALTH", "POWER", "SPEED", "DEFENSE", "ATTACK"].concat(CC_MORE_STATS.map(x => x[1]), ["XP", "EVOLVES"]).map(k => { const r = _ccEl("div", "cf-bar"); r._k = k; r.appendChild(_ccEl("span", "cf-k", k)); const i = _ccEl("i"); i.appendChild(_ccEl("b")); r.appendChild(i); r.appendChild(_ccEl("em")); bars.appendChild(r); return r; });
+    const eq = _ccEl("div", "cf-eqtabs"); eq.style.display = "none"; art.appendChild(eq);   // (THE GLASS ROSTER: its two equip cards, small tabs over the foot of its picture, _ccEqTabs)
+    const evo = _ccEl("button", "cf-evo"); evo.type = "button"; evo.style.display = "none"; art.appendChild(evo);   // (THE GLASS ROSTER: THE EVOLVE BUTTON on the foot of its picture, _ccEvoBtn)
+    _ccClick(evo, () => { const f = _ccFocus; if (f && f !== CC_YOU && !evo.disabled && typeof energyEvolvePick === "function") energyEvolvePick(f, null); });
+    const txt = _ccEl("div", "cf-txt"), name = _ccEl("div", "cf-name"), state = _ccEl("span", "cf-state"), bars = _ccEl("div", "cf-bars"), strow = _ccEl("div", "cf-strow");
+    const bar = (cls, k, box) => { const r = _ccEl("div", cls); r._k = k; r.appendChild(_ccEl("span", "cf-k", k)); const i = _ccEl("i"); i.appendChild(_ccEl("b")); r.appendChild(i); r.appendChild(_ccEl("em")); box.appendChild(r); return r; };
+    const rows = ["HEALTH", "STRENGTH", "SPEED", "DEFENSE"].concat(CC_MORE_STATS.map(x => x[1]), ["ACCURACY", "INTELLIGENCE"]).map(k => bar("cf-bar", k, bars));
+    strow.appendChild(state); const xps = ["XP", "EVOLVES"].map(k => bar("cf-xp", k, strow));   // its XP (and EVOLVES, before it has evolved): thin bars on the line under its name, beside its state (the owner, 2026-12-20: "the XP bar can be moved to another location"; "Under its name")
     const en = _ccEl("div", "cf-enbox");   // its ENERGY slots (js/cardsui.js energyRow), under its numbers
     _ccClick(name, () => { const f = _ccFocus; if (f && f !== CC_YOU && typeof unitInfoOpen === "function") unitInfoOpen(f); });   // its INFO: a tap on its name (the owner, 2026-12-12, "Tap the name"; the ▸ after it, game.html)
-    txt.appendChild(name); txt.appendChild(state); txt.appendChild(bars); txt.appendChild(en);
+    txt.appendChild(name); txt.appendChild(strow); txt.appendChild(bars); txt.appendChild(en);
     card.appendChild(art); card.appendChild(txt); card.appendChild(_ccEl("div", "cf-none", "NOBODY HERE: TAP RECRUIT, AT THE END OF THE STRIP, TO CALL A FOLLOWER"));
     const prev = arrow(-1), next = arrow(1); box.appendChild(prev); box.appendChild(card); box.appendChild(next);
-    return box._cf = { card, cv, lv, el, sc, name, state, rows, prev, next, txt, en, enSig: null, pc: null, pcSig: null, key: null, done: false };
+    return box._cf = { card, cv, lv, el, sc, name, state, rows, xps, evo, evoSig: null, prev, next, txt, en, enSig: null, pc: null, pcSig: null, key: null, done: false, eq, eqSig: null };
 }
 function _ccFocusDraw(box) {
     const E = _ccFocusBuild(box), f = _ccFocus, list = _ccStripUnits(), walk = list.length > (f && list.indexOf(f) >= 0 ? 1 : 0);
     E.card.classList.toggle("none", !f); E.prev.disabled = E.next.disabled = !walk;
     const you = f === CC_YOU; E.card.classList.toggle("you", you); E.name.classList.toggle("tap", !!f && !you); if (E.pc) E.pc.style.display = you ? "" : "none";
     if (typeof cardArtUnitClass === "function") cardArtMark(E.card, f && !you ? cardArtUnitClass(f) : "");   // its backdrop, behind its picture and its numbers (js/cardart.js); the player's card has none (it is gold)
-    if (you || !f || f.isFollower !== true || typeof energyRow !== "function") { if (E.enSig !== "") { E.en.textContent = ""; E.enSig = ""; } }
+    const evoOn = !you && !!f && f.isFollower === true && !f.evolved && ccGlass() && typeof energySacrificeOn === "function" && energySacrificeOn() && typeof energyEvolvePick === "function";   // (THE EVOLVE BUTTON in place of its EVOLVE row)
+    _ccEvoBtn(E, evoOn ? f : null);
+    if (you || !f || f.isFollower !== true || typeof energyRow !== "function" || evoOn) { if (E.enSig !== "") { E.en.textContent = ""; E.enSig = ""; } }
     else { const sig = _ccUid(f) + "|" + f.evolved + "|" + f.element + "|" + energySlots(f).join() + "|" + energyHeld().map(el => el + energyCount(el)).join() + "|" + f.level; if (E.enSig !== sig) { E.enSig = sig; E.en.textContent = ""; E.en.appendChild(energyRow(f, "cf-en")); } }   // (made again only when what it shows changes)
+    _ccEqTabs(E, you ? null : f);
     if (you) { _ccFocusYou(E); return; }
     if (!f) return;
     const col = _ccColour(f.element), st = typeof unitStatus === "function" ? unitStatus(f) : null, set = (e, p, v) => { if (e[p] !== v) e[p] = v; };
@@ -642,14 +822,39 @@ function _ccFocusDraw(box) {
     set(E.state, "textContent", st ? st.text + (st.room ? " · " + st.room : "") : "");
     E.state.style.display = st ? "" : "none"; if (st) E.state.style.setProperty("--tc", st.col);
     const rows = _ccFocusStats(f);
-    E.rows.forEach(r => {
+    E.rows.concat(E.xps).forEach(r => {
         const v = rows.find(x => x[0] === r._k); r.style.display = v ? "" : "none"; if (!v) return;
-        const xp = r._k === "XP" || r._k === "EVOLVES", w = Math.max(xp ? 0 : 4, Math.round(Math.min(1, v[1]) * 100)) + "%", b = r.querySelector("b"), n = r.querySelector("em"), frac = v[1], cls = (xp ? "xp" : "") + (r._k === "HEALTH" ? (frac > 0.5 ? "" : frac > 0.25 ? "mid" : "low") : "");   // (an empty XP bar is empty: the others keep a sliver)
-        if (b.style.width !== w) b.style.width = w; if (r.className !== "cf-bar" + (cls ? " " + cls : "")) r.className = "cf-bar" + (cls ? " " + cls : "");
+        const xp = r._k === "XP" || r._k === "EVOLVES", w = Math.max(xp ? 0 : 4, Math.round(Math.min(1, v[1]) * 100)) + "%", b = r.querySelector("b"), n = r.querySelector("em"), frac = v[1], cls = r._k === "HEALTH" ? (frac > 0.5 ? "" : frac > 0.25 ? "mid" : "low") : "";   // (an empty XP bar is empty: the others keep a sliver)
+        const want = (xp ? "cf-xp" : "cf-bar") + (cls ? " " + cls : "");
+        if (b.style.width !== w) b.style.width = w; if (r.className !== want) r.className = want;
         set(n, "textContent", v[2]);
     });
     const key = _ccUid(f) + "|" + f.evolved + "|" + f.element; if (E.key !== key) { E.key = key; E.done = false; _ccThumb(E.cv, f); }
     if (!E.done && f.evolved && typeof EVOLUTIONS !== "undefined") { const d = EVOLUTIONS[f.evolved]; if (d && d._img && d._img.complete) { E.done = true; _ccThumb(E.cv, f); } }   // (an evolved form's picture may still have been loading)
+}
+// THE STRIP'S ENDS (the owner, 2026-12-20, of a card cut off straight at the strip's end, poking out past the glass's slant: "Also this is unclean"): in the glass roster the strip fades out, along the pane's
+// slant, at an end where more cards are hidden (gl-fl at its start once it has scrolled, gl-fr at its end while there is more to its right); a full strip that does not scroll has neither (game.html)
+function _ccStripEdges() {
+    const g = typeof document !== "undefined" && document.getElementById ? document.getElementById("ccGrid") : null; if (!g || !g.classList || typeof g.classList.toggle !== "function") return;
+    const on = ccGlass(), x = +g.scrollLeft || 0, max = (+g.scrollWidth || 0) - (+g.clientWidth || 0);
+    g.classList.toggle("gl-fl", on && x > 2); g.classList.toggle("gl-fr", on && x < max - 2);
+}
+// THE EVOLVE BUTTON (the owner, 2026-12-20, of the EVOLVE row's chips, one for each element held: "Make the evolution button sleek, and maybe an icon involved as well. Don't show every element for the
+// button just one button one button somewhere that's not gonna break apart the whole screen."): in the glass roster, one button on the foot of an unevolved follower's picture (as its bay's card has EVOLVE
+// NOW on its picture, js/squadfly.js), in place of the row and its note. Lit and glowing once it can evolve and you hold an element's energy card: a tap opens the picker of the cards you hold, each saying
+// the form it would take (js/cardsui.js energyEvolvePick; the rules js/energy.js energyEvolve). Dim with a lock till then: LV 8 while it is short of the level, NO CARDS when you hold none, LOCKED for any
+// other reason (the Circuit's tutorial holding it), the reason in full as its label. (Its words, its icon, its place and its gold: the agent's, provisional.)
+const CC_EVO_ICON = '<svg class="cf-evo-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l8.1 4.7v9.4L12 21.4l-8.1-4.7V7.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.2 12.6L12 8.8l3.8 3.8M8.2 16.2L12 12.4l3.8 3.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function _ccEvoBtn(E, f) {
+    const b = E.evo; if (!b) return;
+    if (!f) { if (b.style.display !== "none") b.style.display = "none"; E.evoSig = null; return; }
+    const why = energyEvolveWhyNot(f, null), held = energyHeldElements().length > 0, can = !why && held;
+    const sub = can ? "" : !((f.level || 0) >= ENERGY.evolveLevel) ? "LV " + ENERGY.evolveLevel : !why ? "NO CARDS" : "LOCKED", sig = (can ? "go" : "lock") + "|" + sub + "|" + (why || "");
+    if (b.style.display === "none") b.style.display = "";
+    if (E.evoSig === sig) return; E.evoSig = sig;
+    b.disabled = !can; b.classList.toggle("go", can);
+    b.innerHTML = (can ? CC_EVO_ICON : typeof energyGlyph === "function" ? energyGlyph("lock", "cf-evo-ic") : "") + '<span class="cf-evo-t">EVOLVE</span>' + (sub ? "<small>" + sub + "</small>" : "");
+    b.setAttribute("aria-label", can ? "EVOLVE: CHOOSE THE ENERGY CARD TO GIVE UP" : "EVOLVE: " + (why || "NO ENERGY CARDS · THEY COME IN PACKS"));
 }
 // the player's health: a count of hits (js/config.js PLAYER_HITS, js/init.js health), not hit points
 function _ccYouHits() { const mx = typeof PLAYER_HITS !== "undefined" ? PLAYER_HITS : 3, hp = typeof health === "number" ? Math.max(0, Math.min(mx, Math.round(health))) : mx; return { hp, mx }; }
@@ -661,6 +866,7 @@ function _ccFocusYou(E) {
     E.sc.style.display = "none";
     set(E.state, "textContent", "THE PLAYER · YOU LEAD THE SQUAD"); E.state.style.display = ""; E.state.style.setProperty("--tc", "#ffe733");
     const H = _ccYouHits(), frac = H.hp / H.mx;
+    E.xps.forEach(r => { if (r.style.display !== "none") r.style.display = "none"; });   // (the player has no XP)
     E.rows.forEach(r => {
         const show = r._k === "HEALTH"; r.style.display = show ? "" : "none"; if (!show) return;
         const w = Math.max(4, Math.round(Math.min(1, frac) * 100)) + "%", b = r.querySelector("b"), cls2 = "cf-bar" + (frac > 0.5 ? "" : frac > 0.25 ? " mid" : " low");
@@ -682,7 +888,8 @@ function _ccDrawSettings(side) {
     const sel = [one], S = ccSelectionSummary(sel);
     _ccDrawTeamPos(side, one);
     _ccDrawStyles(side, S, sel, true);
-    if (typeof equipRosterDraw === "function") equipRosterDraw(side, one);   // its two equip card slots (js/cardsui.js)
+    if (ccGlass()) { if (typeof equipSpecialDraw === "function") equipSpecialDraw(side, one); }   // (THE GLASS ROSTER: its two equip cards are tabs on its picture, _ccEqTabs; its SPECIAL ATTACK stays here)
+    else if (typeof equipRosterDraw === "function") equipRosterDraw(side, one);   // its two equip card slots (js/cardsui.js)
     const row = _ccEl("div", "cc-row"); side.appendChild(row);
     const exArmed = S.followers > 0 && partyExileArmed([one]);   // EXILE (js/party.js partyExileTap): let it go for good, to make room; the first tap arms it, the second does it, and the next one comes into view
     if (S.followers) row.appendChild(_ccBtn(exArmed ? "TAP AGAIN TO EXILE" : "EXILE", "#ff3a4a", exArmed, () => { const nb = _ccNeighbour(one, 1); if (partyExileTap([one]) === "exiled") _ccFocus = nb && nb !== one && !nb.dead ? nb : null; }, "act cc-exile"));

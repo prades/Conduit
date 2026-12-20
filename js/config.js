@@ -101,6 +101,14 @@ function enginePlan(protocol, search) {
     return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam, instinct, hexfloor, capsule };
 }
 const ENGINE_PLAN = enginePlan(typeof location !== "undefined" && location ? location.protocol : "", typeof location !== "undefined" && location ? location.search : "");
+// THE GLASS LOOK (docs/UI-STYLE.md "The glass look"; the owner, 2026-12-20: "Clear glossy glass", "clear glass with coloured edges", the slant kept; "Yes! Looks great"): the panels, the
+// squad shelf, the turn tag and band, the pins and the bars in clear glass. Its styles in game.html all sit under body:not(.noglass); its blur (the frosting behind a pane) under
+// body:not(.noblur) too. It is the 3D game's (ENGINE_PLAN.view3d: the players' game, ?engine=3d): the 2D game, kept only as the 3D view's fallback and the tests' engine, keeps its look, and
+// so do the website's background and the capsule. ?glass=off shows the look before it; ?glassblur=off keeps the glass and drops the blur (for an old iPad, if it is slow). The body's classes
+// are set here, this file loading inside the body
+const GLASS = { on: ENGINE_PLAN.view3d && !(typeof location !== "undefined" && /[?&]glass=off(&|$)/.test(location.search || "")), blur: !(typeof location !== "undefined" && /[?&]glassblur=off(&|$)/.test(location.search || "")) };
+function glassOn() { return GLASS.on; }
+if (typeof document !== "undefined" && document.body && document.body.classList) { document.body.classList.toggle("noglass", !GLASS.on); document.body.classList.toggle("noblur", !GLASS.blur); }
 // A CARD BATTLE'S EDGES ON THE GRAPHICS CARD (?edge=gl; the agent's, provisional, for the owner to compare: docs/VIEW-3D.md §9, js/cardbattle.js cardBattleEdgeGL)
 const EDGE_GL_ON = typeof location !== "undefined" && !!location && /[?&]edge=gl(&|$)/.test(location.search || "");
 // the send-on to the capsule (beside this page: game.html and play.html sit at the site's top, capsule/ under it); js/init.js starts nothing while it goes (ENGINE_PLAN.capsule)
