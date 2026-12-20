@@ -124,6 +124,36 @@ function _fnDeckDial(cx, cy, W) {
     const lx0 = cx - (we + ws + wt) / 2; _netText(eT, lx0, by + 14, 10, "#5fe0c8", "left", true); _netText(sep, lx0 + we, by + 14, 10, "#8a93a8", "left", true); _netText(tT, lx0 + we + ws, by + 14, 10, "#ffd34d", "left", true);
     _netText(D.win === null ? "WIN CHANCE \u2014" : "WIN CHANCE " + Math.round(D.win * 100) + "%", cx, by + 28, 10, D.win === null ? "#8a93a8" : D.win >= 0.5 ? "#9dffb6" : "#ff9a4a", "center", true);
 }
+// THE GLASS LOOK'S DECK (the owner, 2026-12-20, the draft approved: docs/UI-STYLE.md "The glass look"): in the 3D game the dial is a round glass lens hanging off the right end of the top strip (#zoneLine), its
+// element labels in a row under it, the deck's name and its ENERGY · TACTIC · WIN CHANCE line in the strip beside it. Page elements (glass blurs what is behind it; a canvas cannot), rebuilt only when what they
+// say changes; inside #zoneLine, so they hide with it. A tap opens the deck, as the dial's did. The sizes are the agent's, from the draft.
+const FN_GLASS = { r1: 34, r2: 24, lens: 104 };
+let _fnGlassEl = null, _fnGlassSig = "";
+function _fnGlassArc(r, a0, a1, c, w) {
+    if (a1 - a0 >= Math.PI * 2 - 1e-3) return '<circle cx="50" cy="50" r="' + r + '" fill="none" stroke="' + c + '" stroke-width="' + w + '"/>';
+    const p = t => (50 + r * Math.cos(t)).toFixed(2) + " " + (50 + r * Math.sin(t)).toFixed(2);
+    return '<path d="M' + p(a0) + " A" + r + " " + r + " 0 " + (a1 - a0 > Math.PI ? 1 : 0) + " 1 " + p(a1) + '" fill="none" stroke="' + c + '" stroke-width="' + w + '"/>';
+}
+function _fnGlassDeck() {
+    const z = document.getElementById("zoneLine"); if (!z) return false;
+    if (!_fnGlassEl || !_fnGlassEl.isConnected) {
+        _fnGlassEl = document.createElement("div"); _fnGlassEl.id = "glDeck"; _fnGlassEl.setAttribute("role", "button"); _fnGlassEl.setAttribute("aria-label", "Your deck: open it"); _fnGlassSig = "";
+        _fnGlassEl.addEventListener("click", ev => { ev.stopPropagation(); deckGaugeOpen(); });
+        z.appendChild(_fnGlassEl);
+    }
+    const D = deckGaugeState(), sig = [D.name, D.count, D.energy, D.tactic, D.win === null ? "-" : Math.round(D.win * 100), D.els.map(e => e.el + e.n).join(",")].join("|");
+    if (sig === _fnGlassSig) return true;
+    _fnGlassSig = sig;
+    const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"), TAU = Math.PI * 2, top = -Math.PI / 2, G = FN_GLASS, col = e => e.el === ENERGY_NONE ? "#cfd8e3" : energyColor(e.el);
+    let ring = '<circle cx="50" cy="50" r="' + G.r1 + '" fill="none" stroke="rgba(4,10,24,.55)" stroke-width="8"/><circle cx="50" cy="50" r="' + G.r2 + '" fill="none" stroke="rgba(4,10,24,.55)" stroke-width="5"/>';
+    if (D.energy) { let a = top; const gap = D.els.length > 1 ? 0.05 : 0; for (const e of D.els) { const sw = TAU * e.n / D.energy; ring += _fnGlassArc(G.r1, a + gap / 2, a + sw - gap / 2, col(e), 8); a += sw; } }
+    if (D.count) { const ef = D.energy / D.count; if (ef > 0) ring += _fnGlassArc(G.r2, top, top + ef * TAU, "#5fe0c8", 5); if (ef < 1) ring += _fnGlassArc(G.r2, top + ef * TAU, top + TAU, "#ffd34d", 5); }
+    const win = D.win === null ? "WIN CHANCE \u2014" : "WIN CHANCE " + Math.round(D.win * 100) + "%", winC = D.win === null ? "#c0c8d8" : D.win >= 0.5 ? "#9dffb6" : "#ff9a4a";
+    _fnGlassEl.innerHTML = '<span class="gd-txt"><b class="gd-nm">' + esc(D.name) + '</b><i class="gd-ln"><span style="color:#7ff0dc">' + D.energy + ' ENERGY</span> \u00b7 <span style="color:#ffd34d">' + D.tactic + ' TACTIC</span> \u00b7 <span style="color:' + winC + '">' + win + '</span></i></span>'
+        + '<span class="gd-lens"><svg viewBox="0 0 100 100" aria-hidden="true">' + ring + '</svg><b>' + D.count + '</b><i>CARDS</i></span>'
+        + '<span class="gd-els">' + (D.energy ? D.els.map(e => '<b style="color:' + col(e) + '">' + (e.el === ENERGY_NONE ? "NEUTRAL" : String(e.el).toUpperCase()) + " " + e.n + '</b>').join("") : '<b style="color:#8a93a8">NO ENERGY</b>') + '</span>';
+    return true;
+}
 // a tap on the deck gauge: the CARDS sheet open on the deck in use, in its builder (the owner: "Open current equipped deck")
 function deckGaugeOpen() {
     if (typeof cardsOpen !== "function" || typeof deckActive !== "function" || !deckActive()) return false;
@@ -142,6 +172,7 @@ function drawFacilityNetworkHUD() {
     if (typeof HEX_FLOOR_ON !== "undefined" && HEX_FLOOR_ON) {   // THE HEXAGON FLOOR: always powered, so no ROOMS, RELAYS or NETWORK (the owner, 2026-12-12: "Remove it"); the dial is THE DECK's (below)
         const W = 172, H = 176, wide = canvas.width >= 700, zr = wide ? null : _netZoneRect(), X = zr ? Math.max(8, Math.round(zr.right - W)) : canvas.width - W - 10, Y = zr ? Math.round(zr.bottom - 2) : _fnGaugeTop();   // (at the top right, the map and the room tag moved to the left of the screen: the owner, 2026-12-12: "Move it up to the top and move the map and location title box to the left neatly", "Left side of the screen"; game.html body.deckgauge; under 700 px wide, the room tag keeps the top right and the gauge stands under it)
         if (!_fnGaugeBody && document.body) { document.body.classList.add("deckgauge"); _fnGaugeBody = true; }
+        if (wide && typeof glassOn === "function" && glassOn() && _fnGlassDeck()) { const L = FN_GLASS.lens; _fnBottom = 2 + L; _fnRect = { x: canvas.width - 12 - L, y: 2, w: L, h: L }; return; }   // (the glass look: the lens, a page element, above)
         _fnBottom = Y + H; _fnRect = { x: X, y: Y, w: W, h: H };
         ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); _fnDeckDial(X + W / 2, Y + 70, W - 20); ctx.restore();
         return;

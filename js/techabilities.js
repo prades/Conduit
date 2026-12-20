@@ -1146,8 +1146,8 @@ function techChip2State(f) {
     if (techAim && techAim.f === f && techAim.ab === ab) return { text: "✕ AIMING", cls: "aim" };
     if (f._fault) return { text: ab.icon + " UNDER", cls: "busy" };
     if (f._abBusy || f._burrow) return { text: ab.icon + " BUSY", cls: "busy" };
-    const w = techReady2In(f); if (w > 0) return { text: ab.icon + " " + Math.ceil(w / 60) + " S", cls: "wait" };
-    return { text: ab.icon + " " + ab.short, cls: "ready" };
+    const w = techReady2In(f); if (w > 0) return { text: ab.icon + " " + Math.ceil(w / 60) + " S", cls: "wait", long: ab.icon + " " + ab.short + " " + Math.ceil(w / 60) + "S", col: ab.col };
+    return { text: ab.icon + " " + ab.short, cls: "ready", col: ab.col };
 }
 function techChip2Tap(f) {
     const ab = techAbility2Of(f); if (!ab) return false;
@@ -1522,8 +1522,8 @@ function techChipState(f) {
     const ic = ab.icon || "⚡";
     if (techAim && techAim.f === f && techAim.ab === ab) return { text: "✕ AIMING", cls: "aim" };
     if (f._abBusy) return { text: ic + " " + ({ setup: "SETTING UP", combat: "THROWING", drill: "DRILLING", blight: "PLACING" }[f._abBusy.kind] || "BUSY"), cls: "busy" };
-    const w = techReadyIn(f); if (w > 0) return { text: ic + " " + Math.ceil(w / 60) + " S", cls: "wait" };
-    return { text: ic + " " + ab.short, cls: "ready" };
+    const w = techReadyIn(f); if (w > 0) return { text: ic + " " + Math.ceil(w / 60) + " S", cls: "wait", long: ic + " " + ab.short + " " + Math.ceil(w / 60) + "S", col: ab.col };
+    return { text: ic + " " + ab.short, cls: "ready", long: ic + " " + ab.name, col: ab.col };   // (long, col: the glass look's bays, which have room for the name: js/party.js)
 }
 
 // ── the INFO card's ABILITY section (js/unitinfo.js): what it does, its numbers (the provisional ones too), and when it is ready ──

@@ -229,7 +229,8 @@ function mixToolHTML() {
                 + '<button class="mt-fa come' + (mixToolComeIdle() ? ' idle" aria-disabled="true' : '') + '" data-order="follow" aria-label="Come: back to you, and anyone holding a room"><b class="' + ord("come") + '">COME</b></button></span>'
                 + '<button class="mt-cmd-roster" data-act="roster" aria-label="Roster and command center: pick your creatures by their cards and give them orders">'
                 + '<span class="mt-cmd-name"><i class="mt-cmd-emb ' + ord("roster") + '"></i><b>ROSTER</b><i class="mt-cmd-n">' + mixToolRosterN() + '</i></span>'
-                + '<span class="mt-to"><span>ORDERS TO</span><b>' + _mtEsc(mixToolWho()) + '</b></span></button>';
+                + '<span class="mt-to"><span>ORDERS TO</span><b>' + _mtEsc(mixToolWho()) + '</b></span>'
+                + (typeof glassOn === "function" && glassOn() ? '<span class="mt-cmd-sq">SQUAD ' + (typeof partyMembers === "function" ? partyMembers().length : 0) + '/' + (typeof PARTY !== "undefined" ? PARTY.max : 3) + '</span>' : '') + '</button>';   // (the glass look's ROSTER chip says how full the squad is: game.html "THE GLASS LOOK OFF A BATTLE")
             return h + '</div>';
         } else {
         // WHO: the orders go to ALL, one element, or the selected roster cards (which win)

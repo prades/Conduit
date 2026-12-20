@@ -262,7 +262,7 @@ function partySlotsBuild(root, onClick) {
 }
 function partyBarBuild(root) {
     if (!_sbEls || _sbEls.root !== root) {
-        _sbEls = partySlotsBuild(root, partyBarClick);
+        _sbEls = partySlotsBuild(root, partyBarClick); _sbEls.glass = typeof glassOn === "function" && glassOn();   // (the glass look's bays: partySlotsUpdate)
         // THE STRIP'S TAB (build 2026-11-12g; the owner: "have it to where the player can slide them all back in to the side and lock it into a smaller tab"): at the end of the cards, ◂ slides them in; tucked, the
         // small tab says how many are in it, ▸ slides them out. It stays as left (partyStripTucked, kept in the browser). Shown only in the corners layout (game.html).
         const tab = document.createElement("button"); tab.className = "sb-tuck"; tab.type = "button"; tab.innerHTML = "<i>◂</i><b></b>"; root.appendChild(tab); _sbEls.tuck = tab;
@@ -281,7 +281,7 @@ function partyStripTuck(on) {
 function _partyTapped(ev) {
     const t = ev.target && ev.target.closest ? ev.target : null; if (!t) return null;
     const slot = t.closest(".sb-slot"); if (!slot) return null;
-    return { f: slot._unit, info: !!t.closest(".sb-info"), x: !!t.closest(".sb-x"), ab: !!t.closest(".sb-ab"), ab2: !!t.closest(".sb-ab2"), ult: !!t.closest(".sb-ult, .sb-ultball"), peek: !!t.closest(".sb-peek"), call: slot._call || null };
+    return { f: slot._unit, i: typeof slot.getAttribute === "function" ? +slot.getAttribute("data-slot") : -1, info: !!t.closest(".sb-info"), x: !!t.closest(".sb-x"), ab: !!t.closest(".sb-ab"), ab2: !!t.closest(".sb-ab2"), ult: !!t.closest(".sb-ult, .sb-ultball"), peek: !!t.closest(".sb-peek"), call: slot._call || null };
 }
 function partyBarClick(ev) {
     if (ev.target && ev.target.closest && ev.target.closest(".sb-tuck")) { partyStripTuck(); return; }   // the strip's tab: in, or out again
@@ -415,12 +415,13 @@ function partySlotsUpdate(E, lit) {
         el.classList.toggle("sel", lit ? !!lit(f) : typeof selectedUnits !== "undefined" && selectedUnits.has(f));
         el.classList.toggle("peek", !lit && _sbPeek === f);
         { const cs = lit ? null : (typeof techChipState === "function" && techChipState(f)) || (typeof altChipState === "function" && altChipState(f)) || null, ab = el.querySelector(".sb-ab");   // a technician's ability chip (or a CAPACITOR DISCHARGE's: js/evolution.js altChipState): on the bar only (not the Command Center's squad box)
-          el.classList.toggle("has-ab", !!cs); if (ab) { _sbSet(ab, "textContent", cs ? cs.text : ""); _sbSet(ab, "className", "sb-ab" + (cs ? " " + cs.cls : "")); _sbSet(ab, "title", cs && cs.title ? cs.title : ""); }
           const cs2 = !lit && typeof techChip2State === "function" ? techChip2State(f) : null, ab2 = el.querySelector(".sb-ab2");   // the Thermite Burrower's second chip (FAULTLINE), above the first
-          el.classList.toggle("has-ab2", !!cs2); if (ab2) { _sbSet(ab2, "textContent", cs2 ? cs2.text : ""); _sbSet(ab2, "className", "sb-ab2" + (cs2 ? " " + cs2.cls : "")); } }
-        const name = typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "FOLLOWER", sub = "LV " + (f.level || 1) + (st ? " · " + st.text : "");
+          // (THE GLASS LOOK's bays, E.glass: a chip in the ability's colour, with its name while it is the only one: game.html "THE GLASS LOOK OFF A BATTLE")
+          el.classList.toggle("has-ab", !!cs); if (ab) { _sbSet(ab, "textContent", cs ? (E.glass && cs.long && !cs2 ? cs.long : E.glass && cs.long && cs.cls === "wait" ? cs.long : cs.text) : ""); _sbSet(ab, "className", "sb-ab" + (cs ? " " + cs.cls : "")); _sbSet(ab, "title", cs && cs.title ? cs.title : ""); if (E.glass && cs && cs.col && ab._uc !== cs.col && ab.style && typeof ab.style.setProperty === "function") { ab._uc = cs.col; ab.style.setProperty("--uc", cs.col); } }
+          el.classList.toggle("has-ab2", !!cs2); if (ab2) { _sbSet(ab2, "textContent", cs2 ? (E.glass && cs2.long ? cs2.long : cs2.text) : ""); _sbSet(ab2, "className", "sb-ab2" + (cs2 ? " " + cs2.cls : "")); if (E.glass && cs2 && cs2.col && ab2._uc !== cs2.col && ab2.style && typeof ab2.style.setProperty === "function") { ab2._uc = cs2.col; ab2.style.setProperty("--uc", cs2.col); } } }
+        const name = typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "FOLLOWER", sub = "LV " + (f.level || 1) + (st && !(E.glass && st.text === "FOLLOWING") ? " · " + st.text : "");   // (the glass look's level pill: FOLLOWING goes without saying)
         const nm = el.querySelector(".sb-name"), sb = el.querySelector(".sb-sub");
-        _sbSet(nm, "textContent", name); _sbSet(sb, "textContent", sub); if (st) sb.style.color = st.col;
+        _sbSet(nm, "textContent", name); _sbSet(sb, "textContent", sub); if (st) sb.style.color = st.col; if (E.glass && el.classList) el.classList.toggle("gl-long", name.length > 13);   // (a long name a size smaller in the glass bays)
         partySlotHealth(el, f);   // its health: the bar and the numbers in it
         _partyXpBar(el, f); _partyUltBar(el, f); _partyUltBall(el, f);
         const key = f.evolved + "|" + f.element; if (el._thumbKey !== key && typeof _ccThumb === "function") { el._thumbKey = key; el._thumbDone = false; _ccThumb(el.querySelector(".sb-thumb"), f); }
@@ -455,7 +456,10 @@ function _partyStripTab(E) {
 // THE SQUAD BOX (the Command Center's roster, the facility): a tap on a card selects that follower (the side panel then offers REMOVE FROM SQUAD); the i is its INFO; an open slot lists the followers that could fill it (the roster's NOT IN SQUAD)
 // In the carousel (js/commandcenter.js ccCarousel) a tap on a member's card puts that member in view, and its ✕ REMOVE takes it out of the squad (it holds the room it is in); on a phone the card picks the follower, as it does on the bar.
 function partyBoxClick(ev) {
+    if (typeof ccDragJustEnded === "function" && ccDragJustEnded()) return;   // (the click after a drop is not a tap)
     const hit = _partyTapped(ev); if (!hit) return;
+    // THE GLASS ROSTER (js/commandcenter.js ccGlass): a tap on a slot waits for a follower, PICK A FOLLOWER (an open slot also shows who could fill it); tapped again it stops. Its ✕ and an open slot's + CALL are as ever.
+    if (!hit.x && !hit.info && !(hit.call && !hit.f) && typeof ccGlass === "function" && ccGlass()) { const on = ccArm(hit.i) === hit.i; if (hit.f) ccFocusSet(hit.f); else if (on && typeof ccShowCandidates === "function") ccShowCandidates(); return; }
     if (!hit.f) { if (hit.call) partyAdd([hit.call]); else if (typeof ccShowCandidates === "function") ccShowCandidates(); return; }   // an open slot: the one follower that holds a room comes back; else the roster shows the followers that could fill it
     if (hit.x) { partyRemove([hit.f]); if (typeof ccRender === "function") ccRender(); return; }
     if (hit.info) { if (typeof unitInfoOpen === "function") unitInfoOpen(hit.f); return; }
@@ -589,6 +593,18 @@ function partySwap(out, inn) {
     if (!partyPost(out, to, true)) return false;
     if (!partyCall(inn, true)) { out.post = null; out.stance = "follow"; out._patrol = null; partySync(false); return false; }   // (cannot happen: a slot has just been freed)
     _partyDone([out, inn]); _partySay("SWAPPED IN · " + (typeof unitTypeLabel === "function" ? unitTypeLabel(inn) : "FOLLOWER"), "#19e6c1"); partyBarRender(true); return true;
+}
+// INTO A SLOT (the glass roster, js/commandcenter.js; the owner, 2026-12-20, of the drafts: "DRAG A FOLLOWER UP INTO A SLOT · OR TAP A SLOT, THEN A FOLLOWER"; the rules below the agent's, provisional): `u` goes into slot `i` (0 to max - 1).
+// An open slot takes it (ADD); a slot with a member swaps that member out, and it holds a room as on SWAP; a member already in the squad changes places with the slot's member (or moves into the open slot). True when `u` is then in slot `i`.
+function partyPutInSlot(u, i) {
+    if (!_partyFollower(u) || !Number.isInteger(i) || i < 0 || i >= PARTY.max) return false;
+    const at = partyOrdered().find(m => m.partySlot === i) || null;
+    if (at === u) return true;
+    if (partyIsMember(u)) { const was = u.partySlot; u.partySlot = i; if (at) at.partySlot = was; partyBarRender(true); return true; }
+    if (at) { if (!partySwap(at, u)) return false; } else if (!partyAdd([u])) return false;
+    if (!partyIsMember(u)) return false;
+    if (u.partySlot !== i) { const other = partyOrdered().find(m => m !== u && m.partySlot === i); if (other) other.partySlot = u.partySlot; u.partySlot = i; partyBarRender(true); }   // (the lowest open slot is the one a newcomer is given: it is moved to the one it was put in)
+    return u.partySlot === i;
 }
 function partyDisband() {
     const mem = partyMembers(); if (!mem.length) return 0;
