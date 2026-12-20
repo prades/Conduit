@@ -19,6 +19,28 @@ Saved from the roster poster (`docs/images/roster-poster.png`, regenerate with
 | Empty slots | dashed `#3a4a70` outline, a big dim `?`, "IN DEVELOPMENT" / "ROLE ON HOLD" |
 | The battle's faces | the only webfonts the game ships (build `2026-11-11h`, `BATTLE-LOOK.md`): seven faces in `fonts/battle`, SIL Open Font License, cut down to the letters the game writes, declared in game.html. The floor's writing in a fight is Titan One; a hit's number in a fight takes its damage type's face, and the other words the status face (build `2026-11-11i`) |
 
+## The glass look: the interview (2026-12-20; designed in part, nothing built)
+
+The owner, 2026-12-20: "I want to polish the ui during and off battles. Let's do an interview about it." Answers in question boxes, written here as they come:
+- **What to polish.** In a battle: the squad and its energy; the turn banner and the log; the enemies' pins and bars. Off a battle: the bottom-left orders (ROSTER, ALL, HOLD, COME, the squad strip), the bottom-right core, the top bar, the menus and pop-ups. (The hand of cards was not picked.)
+- **Why.** It "looks unfinished". The owner: "Not a huge fan of the current Neo futuristic look but I like the slanted borders but I'd like a more glass/glossy high tech look."
+- **How.** Drafts first: a few looks for each part as pictures; the one picked is built.
+- **The glass: clear and glossy.** See-through, not blurred, with a bright shine streak across the top and a crisp light edge. (Passed over: frosted, smoked dark, thick liquid glass.)
+- **Colour: clear glass, coloured edges.** The glass stays neutral; a panel's edge and its small details take the element's or the side's colour. (Passed over: glass tinted by element; one house tint.)
+- **Glow: a little.** Only on what matters: the active turn, a card you can play, a warning. Light otherwise comes from the glass's shine. (Passed over: none; as it is.)
+- **The slanted borders stay.**
+- **Lettering: to choose from drafts** (two or three fonts shown).
+- **In a battle, each part:**
+  - **Your squad's cards** (each follower with its energy): "They should look like they fit into little cubicles or something"; asked which picture, the owner: **"Cubbies for the energy on the roster side bar"**: on the squad's side bar each energy sits in a cubby of its own (a slot), so the energy a follower holds reads as filled and empty cubbies. **As many cubbies as its Ultimate costs**, the filled ones lit, so it shows how near its Ultimate is. (Passed over: one a card held plus an empty one; a fixed row.) (Passed over as asked: bigger orbs, glass orbs, less on a card, a clearer face; the drafts may still show them inside the bays.)
+  - **The turn banner and END TURN:** a big moment as the turn changes, then away (a sweep across the middle that shrinks to a small tag); "It should also have a sleek design". (Passed over: a slim strip at the top only; an order-of-play strip; a bigger END TURN.)
+  - **The battle log:** the last few lines on screen, **top left**, fading in and out; a tap opens the whole log. (Passed over: a tab only; words over the fighters.)
+  - **The enemies' pins:** glass pins: the leaning pins kept, as glass tags with a coloured edge. (Passed over: health over the heads; the floor's health restyled; bigger status icons.)
+- **Off a battle, each part:**
+  - **The bottom-left orders:** the owner: "These commands are almost completely useless. They don't have the ability to hold or disperse your followers anymore other than position then." (HOLD and the posts were removed 2026-12-19: followers outside the squad exist digitally.) The corner becomes **the squad's bays and ROSTER**: ALL, HOLD and COME go; a ROSTER button stays, beside your squad's cards in the same glass bays as in a battle. (Passed over: the bays alone; a formation button; an empty corner.)
+  - **The bottom-right core:** PACK and CARDS as glossy glass icon buttons. (The health bars and the cube: not picked for change.)
+  - **The top bar:** one thin glass strip across the top, holding QUESTS, the cog, the map, the room's name and the network panel. (Passed over: corner chips; the room's name big on entry; the network panel off the screen.)
+  - **The menus:** the roster carousel first. What bothers the owner there: **picking the squad** (seeing and changing who is in it). (Not picked: browsing, the look alone, too many numbers.) It becomes **three squad slots on top**, always shown above the carousel: drag a follower up into a slot, or tap a slot and then a follower. (Passed over: a tap to put one in or out; a SQUAD tab.)
+
 ## Component sizes (1920×1080 reference; scale with the canvas)
 
 | Component | Size | Text |
