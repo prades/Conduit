@@ -124,7 +124,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
-## The deck helper (2026-12-20, branch `claude/start-game-project-HSh7Z` over `2026-11-17lx`, not stamped; `INSTINCT-BATTLES.md` §9.42, `TACTIC-VETTING.md` "The deck helper")
+## The deck helper (2026-12-20, branch `claude/start-game-project-HSh7Z` over `2026-11-17lx`, not stamped; `INSTINCT-BATTLES.md` §9.43, `TACTIC-VETTING.md` "The deck helper")
 The agent's readings, for the owner to play and confirm or change:
 1. **REFRESH HAND against the DISCARD:** the DISCARD is free and each dulled card is replaced one for one before the Instinct draw, so dulling every card brings as many cards as REFRESH HAND and the Instinct draw too; REFRESH HAND, "instead of the draw", is only one tap. Should a refresh keep the Instinct draw, or the DISCARD's replacements come instead of it?
 2. **The hand's size for a refresh** is taken as your round ends, before its energy cards go to your followers: the energy cards left unplayed count. Right, or only the cards still in the hand at your next turn?

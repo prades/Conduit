@@ -4,15 +4,21 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-20
 
-### Build `2026-11-17mc` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17mb` and the branch's `lx`; stamped `ma`, then `mb`, on the branch first) · THE DECK HELPER: SEARCH ENERGY, REFRESH HAND, THE DECK'S COUNTS
+### Build `2026-11-17me` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17md` and the branch's `lx`; stamped `ma`, `mb`, then `mc`, on the branch first) · THE DECK HELPER: SEARCH ENERGY, REFRESH HAND, THE DECK'S COUNTS
 - **The ask** (the owner, 2026-12-20, by question boxes; `TACTIC-VETTING.md`, "The deck helper"): "a deck helper little robot that kind of hovers around the hand, and its options are search energy and refresh hand".
 - **The drone** (`js/cardfan.js` `_cfBot`; game.html `#cbBot`): DECK BOT, a small drawn drone bobbing over a panel above BATTLE LOG, RUN and END TURN: DECK n · USED n and two toggles, ON, OFF or dulled with why; hidden in battle 1's scripted rounds.
 - **SEARCH ENERGY:** your next draw holds the deck's next energy card; off after it. **REFRESH HAND:** only while your Instinct level is at least the hand's size (refused otherwise, the drone saying INSTINCT n · HAND n · DISCARD CARDS ONE BY ONE and the DISCARD chips pulsing); at your next turn the whole hand, dulled cards too, to the used pile and as many fresh, instead of the Instinct draw. Both free, only while you plan, undone by a second tap (`js/cardbattle.js` `cardBattleHelperToggle`, `_cbRoundDraw`, `_cbPileDrawSure`).
 - **The robots** refresh when two or more of their cards are too dear and their level allows, said in the log and over their card; else dull one card as before; no SEARCH ENERGY (a gap) (`js/circuitcards.js`).
-- **The agent's, provisional:** the name, look and place; SEARCH ENERGY for one draw; the readings listed in `OPEN-QUESTIONS.md`, "The deck helper". Canonical: `INSTINCT-BATTLES.md` §9.42.
+- **The agent's, provisional:** the name, look and place; SEARCH ENERGY for one draw; the readings listed in `OPEN-QUESTIONS.md`, "The deck helper". Canonical: `INSTINCT-BATTLES.md` §9.43.
 - **Tests:** `tests/cardbattle.js` (THE DECK HELPER, 5 checks), `tests/cardfan.js` (THE DRONE BY THE HAND, real browser), `tests/circuittutorial.js` (hidden in battle 1's lessons). Not seen on an iPad; not playtested.
 - **REFRESH HAND by the next draw** (the owner, 2026-12-20: "make it to where the shuffle hand or discard hand option isn't available until not when your instinct is level 6, but whenever the amount of cards in your hand is equal to the amount of cards you would draw next turn"): it opens when the hand holds no more than the next draw (UPLINK and SLEIGHT counted); the drone shows HAND n / DRAW n; `TACTIC-VETTING.md`, the last section. Tests: `tests/cardbattle.js`, `tests/cardfan.js`.
 
+
+### Build `2026-11-17md` · branch `claude/element-chart` (over `2026-11-17mb`) · A BLOCKED ATTACK
+- **The ask** (the owner, 2026-12-20): a blocked attack should lose its MODIFY cards and its energy; question boxes: "What the attack cost", "No effect, no Instinct", partly blocked "Blocked", "Build it now".
+- **The rule** (`js/cardbattle.js` `cardBattleBlockedAttack`, `js/helpers.js` `applyDamage`, `instinctUntick`'s drop, `instinctStatus`; `js/circuitcards.js` `circuitBlockedTake`): a blow on a block that holds has no MODIFY effect; the attack's Instinct (its element's count, its MODIFY cards' counts, its status's ½ on the blocker) taken back once, a level lost if it must be; the energy paid stays spent; the log and a floating BLOCKED · CARDS LOST say so; both sides. `INSTINCT-BATTLES.md` §9.42.
+- **Found:** INFERNO LASH makes a hit all fire, so no block holds against it.
+- **Checked:** `tests/cardbattle.js` A BLOCKED ATTACK (new); the cardbattle suite (341 checks) passes.
 ### Build `2026-11-17mb` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17ma`; first stamped lw, which main's starter pick took first) · A QUICKER PLAY-OUT, THE CAMERA IN ON THE BIG MOMENTS
 - **The ask** (the owner, 2026-12-20): "the pause whenever the battle turn is being conducted. It pauses for too long and doesn't emphasize anything. Maybe zoom in on some important things like I mentioned." In question boxes: "Only the big moments", "About a third quicker" (`CARD-BATTLES.md` §2.100).
 - **Two stalls fixed** (found by timing 60 rounds against each arena robot): a robot's form's Secondary waited 5 s after its cast, its effect's mark never cleared on the robots' side (`js/cardbattle.js` `_cbFoeCastTick`); an everyday hit, yours or a robot's, waited out a cooldown left from the real-time fight (`cardBattlePlay`, `_cbNextFoe`).

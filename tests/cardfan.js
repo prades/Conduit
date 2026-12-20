@@ -386,7 +386,7 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
         ok(FT.shots >= 5, 'its shots: ' + FT.shots); ok(FT.back < 0.05, 'a touch brings it back: ' + FT.back); same(FT.pitchBack, 36, 'the battle camera\'s angle again');
     });
 
-    group('THE DECK HELPER (the owner, 2026-12-20, docs/TACTIC-VETTING.md "The deck helper"; docs/INSTINCT-BATTLES.md §9.42): a drone by the hand, its counts and its two toggles, at an old iPad\'s 1024 x 768');
+    group('THE DECK HELPER (the owner, 2026-12-20, docs/TACTIC-VETTING.md "The deck helper"; docs/INSTINCT-BATTLES.md §9.43): a drone by the hand, its counts and its two toggles, at an old iPad\'s 1024 x 768');
     const DB = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
     var up = function () { step(1); cardBattleScreen(); }; var E = _cb.en, T = _cb.tc; E.used = ['fire', 'ice']; T.used = ['charge']; T.dull = []; E.dull = []; T.help = { search: false, refresh: false, n: 0 }; _cb.inst.level = 1; step(2); cardBattleScreen(); up();
     var B = Q('#cbBot'), rect = function (e) { var b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }, hit = function (p, q) { return p[0] < q[2] && q[0] < p[2] && p[1] < q[3] && q[1] < p[3]; };

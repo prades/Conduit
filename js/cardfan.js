@@ -199,7 +199,7 @@ function cardFanSync(E, html, away) {
     _cfCostLight();
 }
 // THE DECK HELPER (the owner, 2026-12-20: "a deck helper little robot that kind of hovers around the hand, and its options are search energy and refresh hand"; "A small drone by the hand";
-// docs/TACTIC-VETTING.md "The deck helper", docs/INSTINCT-BATTLES.md §9.42): a little hovering drone over the corner's buttons (BATTLE LOG, RUN, END TURN), right of the fan, bobbing (a CSS
+// docs/TACTIC-VETTING.md "The deck helper", docs/INSTINCT-BATTLES.md §9.43): a little hovering drone over the corner's buttons (BATTLE LOG, RUN, END TURN), right of the fan, bobbing (a CSS
 // animation, game.html #cbBot), and its panel: DECK n · USED n (the cards left to draw and the used pile) and its two toggles, SEARCH ENERGY and REFRESH HAND (js/cardbattle.js
 // cardBattleHelperToggle), each ON, OFF or, while they cannot be switched (not your planning, or REFRESH HAND above your Instinct level), dulled with why. A refusal for the level: the drone
 // says it in its bubble and the DISCARD chips pulse. Hidden in the Circuit tutorial's scripted rounds. Its own layer, not the fan's: made again only when its key changes. Its name, DECK BOT,
