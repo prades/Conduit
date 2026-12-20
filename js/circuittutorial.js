@@ -98,7 +98,7 @@ const CIRCUIT_TUTORIAL = {
     deck: { ask: "One last thing before I let you loose: every contestant plays a deck. Three styles. Pick yours.", done: "A fine choice! Now go. My Circuit is yours!" },
     rnd: null,                      // the dice (Math.random unless a test sets them)
 };
-const _ct = { lesson: null, beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, away: false, ringAt: -1e9, hintEl: null, hintNow: "", hops: [], robotEvolved: null };
+const _ct = { pickOpen: null, pickChip: null, pickEl: null, pickRows: null, pickShown: false, pickKey: "", lesson: null, beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, away: false, ringAt: -1e9, hintEl: null, hintNow: "", hops: [], robotEvolved: null };
 function _ctF() { return typeof frame !== "undefined" ? frame : 0; }
 function _ctRnd() { return (CIRCUIT_TUTORIAL.rnd || Math.random)(); }
 function _ctSkip() { return /[?&]tutorial=skip\b/.test((typeof window !== "undefined" && window.location && window.location.search) || ""); }
@@ -196,15 +196,176 @@ function _ctFeedLine() {
     if (typeof dialogueSay !== "function" || !_ct.picked) return;
     dialogueSay("crystal", CIRCUIT_TUTORIAL.lines.feed, { key: "ctut:feed", group: "ctut:feed", hold: true, choices: [{ label: "CHOOSE ITS EVOLUTION", sub: "◆ THE CRYSTAL'S ENERGY CARD · ITS FORM YOUR CHOICE", col: CIRCUIT_TUTORIAL.col, fn: () => circuitTutorialChoose() }] });
 }
-// THE STARTER DECK'S PICK (beat "deck"): the Crystal's box with the three, each its name, its line and its four cards (js/decks.js); the one tapped is given, its deck built and put in use
+// THE STARTER DECK'S PICK (beat "deck"): the Crystal's line in its box, held, and under it THE PICK'S PANEL with the three decks (js/decks.js); the one taken is given, its deck built and put in use.
+// Till 2026-12-20 the three were the dialogue box's own buttons (each NAME · STYLE · DIFFICULTY, its line, its four cards); THE PANEL (the owner, 2026-12-20, seeing that box: "it's not clear that the user
+// is receiving a deck, make these options show the cards within them in a small expandable format."): a heading over the three, each row a STARTER DECK of its 25 cards, its NAME · STYLE · DIFFICULTY and its
+// line as before, a strip of what is in it (the four tactic cards ×3, its RESONANCE card, its energy by element), and TAKE <NAME>, the one button that picks (opening a row never picks).
+// OPENED (SHOW CARDS, or a tap on the strip): its strip becomes a list of SMALL BANNERS, one a kind of card (the owner, 2026-12-20, of the first build's full card faces: "I want smaller cards. Maybe
+// that look like, chip related. Just small little banners. And then they can be expanded. I don't like a whole screen of cards. That you have to scroll through."): a colour edge by its type or element,
+// its icon, its NAME, its cost, ×how many; a tap on a banner unfolds its effect under it (its type, its cost in words, its words), one at a time; again folds it. One row open at a time; while one is,
+// the other two fold to a line (their name, SHOW CARDS, TAKE), so the panel stays short. The panel's words THE AGENT'S, PROVISIONAL (CT_PICK).
 function _ctDeckLine() {
     if (typeof dialogueSay !== "function" || typeof starterIds !== "function") return;
-    dialogueSay("crystal", CIRCUIT_TUTORIAL.deck.ask, { key: "ctut:deck", group: "ctut:deck", hold: true, perRow: 1,   /* (one deck a row: its line and its four cards read whole) */
-        choices: starterIds().map(id => { const S = starterDef(id); return { label: S.name + " \u00b7 " + S.line.toUpperCase().replace(/\.$/, ""), sub: "\u25c6 " + starterCardNames(id).join(" \u00b7 "), col: S.col, fn: () => circuitTutorialDeck(id) }; }) });
+    _ct.pickOpen = null; _ct.pickChip = null;   // (offered again: every row shut)
+    dialogueSay("crystal", CIRCUIT_TUTORIAL.deck.ask, { key: "ctut:deck", group: "ctut:deck", hold: true });   // (no buttons in the box: the decks are the panel's, under it)
 }
 function circuitTutorialDeck(id) {
     if (_ct.beat !== "deck" || typeof starterGive !== "function" || !starterDef(id)) return false;
-    starterGive(id); if (typeof dialogueDismiss === "function") dialogueDismiss("ctut:deck"); _ctSay(CIRCUIT_TUTORIAL.deck.done); _ctGo("done"); return true;
+    starterGive(id); if (typeof dialogueDismiss === "function") dialogueDismiss("ctut:deck"); _ct.pickOpen = null; _ct.pickChip = null; _ctPickSync(); _ctSay(CIRCUIT_TUTORIAL.deck.done); _ctGo("done"); return true;
+}
+// ── THE PICK'S PANEL ──
+const CT_PICK = {
+    title: "CHOOSE YOUR STARTER DECK", sub: "EACH IS A DECK OF 25 CARDS. TAKE ONE AND ALL 25 ARE YOURS.",
+    tag: n => "STARTER DECK \u00b7 " + n + " CARDS", show: "SHOW CARDS \u25be", hide: "HIDE CARDS \u25b4", take: name => "TAKE " + name,
+    w: 720, gap: 14, edge: 16,   // its widest (CSS px); the gap under the dialogue box; the screen's gutter
+    resCol: "#5ff3ff", typeCol: { action: "#ffe733", modify: "#ff9a3c", twice: "#c08aff", team: "#5cf2a6", resonance: "#5ff3ff" },   // (the marks: the card face's type bands, game.html .fc-band)
+    typeWord: { action: "ACTION", modify: "MODIFY", twice: "ACT TWICE", team: "TEAM", resonance: "RESONANCE", attach: "ENERGY" },
+};
+// each deck as the panel shows it: its words and its cards in order (the four tactic cards, its RESONANCE card, NEUTRAL energy, its element's), each with how many
+function circuitTutorialPickRows() {
+    if (typeof starterIds !== "function") return [];
+    const lab = x => typeof energyLabel === "function" ? energyLabel(x) : String(x).toUpperCase();
+    return starterIds().map(id => {
+        const S = starterDef(id), n = starterCards(id), cards = [];
+        for (const c of S.cards.concat([S.res])) { const d = tacticDef(c); cards.push({ key: deckKeyTactic(c), id: c, kind: c === S.res ? "resonance" : "tactic", type: typeof tacticType === "function" ? tacticType(c) : "action", name: d ? d.name : c.toUpperCase(), n: n[deckKeyTactic(c)] || 0 }); }
+        for (const el of ["none", S.el]) cards.push({ key: deckKeyEnergy(el), id: el, kind: "energy", type: "attach", name: lab(el) + " ENERGY", short: lab(el), n: n[deckKeyEnergy(el)] || 0 });
+        return { id, name: S.name, head: starterHead(id), line: S.line, col: S.col, total: cards.reduce((t, c) => t + c.n, 0), cards };
+    });
+}
+function _ctPickCol(c) { return c.kind === "energy" ? ((typeof _cfElCol === "function" && _cfElCol(c.id)) || "#c8d4ee") : c.kind === "resonance" ? CT_PICK.resCol : CT_PICK.typeCol[c.type] || "#ffe733"; }
+// a banner's cost (on its right): the card face's gem (js/decks.js tacticFaceModel: a class card FREE for its class); an energy card none
+function _ctPickCost(c) { if (c.kind === "energy" || typeof tacticFaceModel !== "function") return ""; const m = tacticFaceModel(c.id); return !m || m.cost === null || m.cost === undefined ? "" : m.cost === 0 ? "FREE" : String(m.cost); }
+// a banner unfolded: its type, its cost in words (js/decks.js tacticCostWords), its words as the card face says them, plain (js/cardface.js cardFacePlain)
+function _ctPickEffect(c) {
+    const plain = t => typeof cardFacePlain === "function" ? cardFacePlain(t) : String(t || "");
+    if (c.kind === "energy") { const card = typeof energyCardOf === "function" ? energyCardOf(c.id) : null, m = card && typeof _cdFaceModel === "function" ? _cdFaceModel(card) : null; return CT_PICK.typeWord.attach + " \u00b7 NO COST \u00b7 " + plain(m ? m.fx : ""); }
+    const d = typeof tacticDef === "function" ? tacticDef(c.id) : null, m = typeof tacticFaceModel === "function" ? tacticFaceModel(c.id) : null;
+    return (CT_PICK.typeWord[c.type] || "TACTIC") + " \u00b7 " + (typeof tacticCostWords === "function" ? tacticCostWords(c.id) : "") + " \u00b7 " + plain(m ? m.fx : d ? d.fx : "");
+}
+function _ctPickIcon(c) {
+    if (c.kind === "energy") return typeof iconSVG === "function" ? iconSVG(c.id === "none" ? "shard" : (typeof ELEMENT_ICON !== "undefined" && ELEMENT_ICON[c.id]) || c.id, _ctPickCol(c), 15) : "";
+    return typeof cardIconSvg === "function" ? cardIconSvg(c.id) : "";
+}
+// open a deck's row on its banners (one at a time), or shut it: never picks. Returns the row open now
+function circuitTutorialPickToggle(id) {
+    if (_ct.beat !== "deck" || typeof starterDef !== "function" || !starterDef(id)) return _ct.pickOpen || null;
+    _ct.pickOpen = _ct.pickOpen === id ? null : id; _ct.pickChip = null; _ctPickFill();
+    return _ct.pickOpen;
+}
+// unfold a banner of the open row on its effect (one at a time), or fold it: never picks. `key` its deck key ("tactic:heavy_blow", "energy:none"). Returns the banner unfolded now
+function circuitTutorialPickChip(key) {
+    const r = _ct.pickOpen ? circuitTutorialPickRows().find(x => x.id === _ct.pickOpen) : null;
+    if (_ct.beat !== "deck" || !r || !r.cards.some(c => c.key === key)) return _ct.pickChip || null;
+    _ct.pickChip = _ct.pickChip === key ? null : key; _ctPickFill(); return _ct.pickChip;
+}
+// what the panel shows (the tests read it): up or not, the row open, each row's words and its strip; the open row's banners, the one unfolded and its effect
+function circuitTutorialPickState() {
+    const rows = circuitTutorialPickRows();
+    return { shown: !!_ct.pickShown, open: _ct.pickOpen || null, chip: _ct.pickChip || null, title: CT_PICK.title, sub: CT_PICK.sub,
+        rows: rows.map(r => { const open = _ct.pickOpen === r.id, c = open && _ct.pickChip ? r.cards.find(x => x.key === _ct.pickChip) : null;
+            return { id: r.id, head: r.head, tag: CT_PICK.tag(r.total), line: r.line, take: CT_PICK.take(r.name), toggle: open ? CT_PICK.hide : CT_PICK.show, strip: open ? [] : r.cards.map(_ctPickChipWords),
+                banners: open ? r.cards.map(x => [x.name, _ctPickCost(x), "\u00d7" + x.n].filter(Boolean).join(" ")) : [], effect: c ? _ctPickEffect(c) : "" }; }) };
+}
+function _ctPickChipWords(c) { return c.kind === "energy" ? "\u25c6 " + c.n + " " + c.short : c.name + " \u00d7" + c.n; }
+const _CT_PICK_CSS = "#ctPick{position:fixed;z-index:44;display:none;box-sizing:border-box;padding:12px 14px 14px;background:rgba(7,11,24,.96);border:2px solid #19e6c1;color:#e8f0ff;" +
+    "overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);" +
+    "-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}" +
+    "#ctPick .ctp-title{font:italic 900 20px/1.1 var(--neo-font,sans-serif);letter-spacing:.08em;color:#19e6c1}" +
+    "#ctPick .ctp-sub{font:700 11px/1.3 monospace;letter-spacing:.05em;color:#8aa0c8;margin:3px 0 2px}" +
+    "#ctPick .ctp-row{margin-top:10px;padding:9px 12px 10px;border:2px solid var(--c);background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px}" +
+    "#ctPick .ctp-top{grid-column:1/3}#ctPick .ctp-body{min-width:0}" +
+    "#ctPick .ctp-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}" +
+    "#ctPick .ctp-head{font:italic 900 18px/1.1 var(--neo-font,sans-serif);letter-spacing:.05em;color:#fff}" +
+    "#ctPick .ctp-tag{font:800 11px/1 monospace;letter-spacing:.06em;color:#070b16;background:var(--c);padding:4px 8px;white-space:nowrap}" +
+    "#ctPick .ctp-line{font:600 13px/1.3 system-ui,-apple-system,sans-serif;color:#dfe8ff;margin:5px 0 7px}" +
+    "#ctPick .ctp-strip{display:flex;flex-wrap:wrap;gap:5px;cursor:pointer}" +
+    "#ctPick .ctp-chip{font:800 11px/1 system-ui,-apple-system,sans-serif;letter-spacing:.03em;text-transform:uppercase;padding:5px 7px;background:#0b1226;border-left:3px solid var(--k);color:#e8eeff;white-space:nowrap}" +
+    "#ctPick .ctp-chip i{font-style:normal;color:var(--k);margin-left:4px}" +
+    "#ctPick .ctp-acts{min-width:160px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;margin-top:6px}#ctPick .ctp-acts button{width:100%}" +
+    "#ctPick button{min-height:40px;padding:0 16px;white-space:nowrap;font:italic 900 14px/1 var(--neo-font,sans-serif);letter-spacing:.06em;cursor:pointer;touch-action:manipulation;border-radius:0}" +
+    "#ctPick .ctp-show{background:transparent;border:2px solid var(--c);color:var(--c)}" +
+    "#ctPick .ctp-take{background:var(--c);border:2px solid var(--c);color:#070b16;padding:0 20px}" +
+    /* (a row open: its strip becomes the banners; the other rows fold to a line, their name and buttons) */
+    "#ctPick .ctp-list{display:none;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:6px}" +
+    "#ctPick .ctp-row.open .ctp-strip{display:none}#ctPick .ctp-row.open .ctp-list{display:grid}" +
+    "#ctPick.has-open .ctp-row:not(.open){padding:6px 12px}#ctPick.has-open .ctp-row:not(.open) .ctp-body,#ctPick.has-open .ctp-row:not(.open) .ctp-tag{display:none}" +
+    "#ctPick.has-open .ctp-row:not(.open) .ctp-top{grid-column:1/2}#ctPick.has-open .ctp-row:not(.open) .ctp-acts{flex-direction:row;margin-top:0;align-items:center}" +
+    "#ctPick.has-open .ctp-row:not(.open) button{min-height:36px}" +
+    "#ctPick .ctp-ban{display:flex;align-items:center;gap:7px;min-height:30px;margin-bottom:5px;padding:0 8px 0 0;width:100%;box-sizing:border-box;background:#0b1226;border:0;border-left:4px solid var(--k);" +
+    "color:#e8eeff;font:800 12px/1 system-ui,-apple-system,sans-serif;font-style:normal;letter-spacing:.03em;text-transform:uppercase;text-align:left;min-width:0}" +
+    "#ctPick button.ctp-ban{min-height:30px;padding:0 8px 0 0;font:800 12px/1 system-ui,-apple-system,sans-serif;letter-spacing:.03em}" +
+    "#ctPick .ctp-ban.on{background:#16203f;box-shadow:inset 0 0 0 1px var(--k)}" +
+    "#ctPick .ctp-ic{flex:none;width:22px;height:22px;margin-left:6px;display:flex;align-items:center;justify-content:center;color:var(--k)}#ctPick .ctp-ic svg{width:16px;height:16px}" +
+    "#ctPick .ctp-nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+    "#ctPick .ctp-co{flex:none;min-width:18px;padding:3px 5px;background:#ffe733;color:#070b16;font:italic 900 11px/1 var(--neo-font,sans-serif);text-align:center;clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px)}" +
+    "#ctPick .ctp-co.free{background:#c8d4ee}" +
+    "#ctPick .ctp-x{flex:none;color:var(--k);font:italic 900 13px/1 var(--neo-font,sans-serif)}" +
+    "#ctPick .ctp-fx{grid-column:1/-1;display:none;margin:-1px 0 6px;padding:6px 9px;background:#101a36;border-left:4px solid var(--k);font:600 12px/1.3 system-ui,-apple-system,sans-serif;color:#dfe8ff}" +
+    "#ctPick .ctp-fx.on{display:block}#ctPick .ctp-fx b{color:var(--k);font-weight:800}";
+function _ctPickEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function _ctPickVar(e, k, v) { if (e && e.style && typeof e.style.setProperty === "function") e.style.setProperty(k, v); }
+// made once, at the first offer: the heading, each deck's row (its words, strip, banners, SHOW CARDS, TAKE)
+function _ctPickMake() {
+    if (_ct.pickEl || typeof document === "undefined" || !document.createElement || !document.body) return _ct.pickEl || null;
+    const st = document.createElement("style"); st.textContent = _CT_PICK_CSS; (document.head || document.body).appendChild(st);
+    const root = _ctPickEl("div"); root.id = "ctPick"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", CT_PICK.title);
+    for (const k of ["pointerdown", "pointerup", "pointermove", "touchstart", "touchend", "touchmove", "mousedown", "mouseup", "wheel", "keydown", "keyup"]) root.addEventListener(k, ev => ev.stopPropagation());   // (a touch on the panel is not a tap on the floor under it)
+    root.appendChild(_ctPickEl("div", "ctp-title", CT_PICK.title)); root.appendChild(_ctPickEl("div", "ctp-sub", CT_PICK.sub));
+    _ct.pickRows = {};
+    const mixed = (c, p) => typeof _cfMix === "function" ? _cfMix(c, "#070b18", p) : "#0b1226";
+    for (const r of circuitTutorialPickRows()) {
+        const row = _ctPickEl("div", "ctp-row"); row.setAttribute("data-id", r.id); _ctPickVar(row, "--c", r.col); _ctPickVar(row, "--bg", "linear-gradient(90deg," + mixed(r.col, 0.2) + ",#0a1022 70%)");
+        const top = _ctPickEl("div", "ctp-top"); top.appendChild(_ctPickEl("b", "ctp-head", r.head)); top.appendChild(_ctPickEl("span", "ctp-tag", CT_PICK.tag(r.total))); row.appendChild(top);
+        const body = _ctPickEl("div", "ctp-body"); body.appendChild(_ctPickEl("div", "ctp-line", r.line)); row.appendChild(body);
+        const strip = _ctPickEl("div", "ctp-strip"), list = _ctPickEl("div", "ctp-list"), bans = {};
+        r.cards.forEach((c, i) => {
+            const k = _ctPickCol(c), chip = _ctPickEl("span", "ctp-chip"); _ctPickVar(chip, "--k", k);
+            chip.appendChild(_ctPickEl("span", "", c.kind === "energy" ? "\u25c6 " + c.short : c.name)); chip.appendChild(_ctPickEl("i", "", "\u00d7" + c.n)); strip.appendChild(chip);
+            // THE BANNER: its place in the two columns set (row 2j+1), its effect's place the row under its pair (2j+2), so an unfolded one opens right under it, across both
+            const b = _ctPickEl("button", "ctp-ban"), j = Math.floor(i / 2); b.type = "button"; b.setAttribute("data-key", c.key); b.setAttribute("aria-expanded", "false"); _ctPickVar(b, "--k", k);
+            b.style.gridRow = String(2 * j + 1); b.style.gridColumn = String(i % 2 + 1);
+            const ic = _ctPickEl("span", "ctp-ic"); ic.innerHTML = _ctPickIcon(c); b.appendChild(ic); b.appendChild(_ctPickEl("span", "ctp-nm", c.name));
+            const cost = _ctPickCost(c); if (cost) b.appendChild(_ctPickEl("span", "ctp-co" + (cost === "FREE" ? " free" : ""), cost)); b.appendChild(_ctPickEl("span", "ctp-x", "\u00d7" + c.n));
+            const fx = _ctPickEl("div", "ctp-fx"); _ctPickVar(fx, "--k", k); fx.style.gridRow = String(2 * j + 2);
+            b.addEventListener("click", () => circuitTutorialPickChip(c.key)); list.appendChild(b); list.appendChild(fx); bans[c.key] = { b, fx, c };
+        });
+        strip.addEventListener("click", () => circuitTutorialPickToggle(r.id)); body.appendChild(strip); body.appendChild(list);   // (the strip opens the row too)
+        const acts = _ctPickEl("div", "ctp-acts"), show = _ctPickEl("button", "ctp-show", CT_PICK.show), take = _ctPickEl("button", "ctp-take", CT_PICK.take(r.name));
+        show.type = take.type = "button"; show.setAttribute("aria-expanded", "false");
+        show.addEventListener("click", () => circuitTutorialPickToggle(r.id)); take.addEventListener("click", () => circuitTutorialDeck(r.id));
+        acts.appendChild(show); acts.appendChild(take); row.appendChild(acts); root.appendChild(row);
+        _ct.pickRows[r.id] = { row, show, bans };
+    }
+    document.body.appendChild(root); _ct.pickEl = root; _ctPickFill(); return root;
+}
+// the rows open or shut, the banners unfolded or folded (an effect's words made when it unfolds)
+function _ctPickFill() {
+    if (!_ct.pickRows) return;
+    if (_ct.pickEl && _ct.pickEl.classList) _ct.pickEl.classList.toggle("has-open", !!_ct.pickOpen);
+    for (const id in _ct.pickRows) {
+        const R = _ct.pickRows[id], open = _ct.pickOpen === id;
+        R.row.classList.toggle("open", open); R.show.textContent = open ? CT_PICK.hide : CT_PICK.show; R.show.setAttribute("aria-expanded", open ? "true" : "false");
+        for (const key in R.bans) {
+            const B = R.bans[key], on = open && _ct.pickChip === key;
+            B.b.classList.toggle("on", on); B.b.setAttribute("aria-expanded", on ? "true" : "false"); B.fx.classList.toggle("on", on);
+            if (on) B.fx.textContent = _ctPickEffect(B.c);
+        }
+    }
+}
+// every frame (circuitTutorialTick): up while the Crystal's line asking for the pick is in its box on screen (not in a battle, not under a panel), under the box; its size kept to the screen, scrolling inside
+function _ctPickSync() {
+    const L = typeof _dlgCur !== "undefined" ? _dlgCur : null, box = typeof _dlgBox !== "undefined" ? _dlgBox : null, battle = typeof cardBattleActive === "function" && cardBattleActive();
+    const want = _ct.beat === "deck" && !!L && L.key === "ctut:deck" && !!box && box.w > 0 && !battle;
+    if (want && !_ct.pickEl) _ctPickMake();
+    _ct.pickShown = want && !!_ct.pickEl;
+    const el = _ct.pickEl; if (!el || !el.style) return;
+    if (!want) { if (el.style.display !== "none") el.style.display = "none"; return; }
+    const vv = typeof window !== "undefined" && window.visualViewport, W = (vv && vv.width) || (typeof innerWidth !== "undefined" ? innerWidth : 1024), H = (vv && vv.height) || (typeof innerHeight !== "undefined" ? innerHeight : 768);
+    const cw = typeof canvas !== "undefined" && canvas && canvas.width > 0 ? canvas.width : W, k = W / cw, key = [box.x, box.y, box.w, box.h, W, H].join();
+    if (el.style.display !== "block") el.style.display = "block";
+    if (_ct.pickKey === key) return; _ct.pickKey = key;   // (placed again only when the box or the screen moved)
+    const e = CT_PICK.edge, w = Math.min(CT_PICK.w, W - 2 * e), top = Math.round((box.y + box.h) * k + CT_PICK.gap), left = Math.round(Math.max(e, Math.min(box.x * k, W - e - w)));
+    el.style.left = left + "px"; el.style.top = top + "px"; el.style.width = w + "px"; el.style.maxHeight = Math.max(160, Math.round(H - top - e)) + "px";
 }
 function circuitTutorialDeckComing() { return circuitTutorialOn(); }   // (js/decks.js: the pick is still to come, so no starter is given by default)
 // THE CARRIERS: the match a beat is fought in, the match whose egg a beat gives, the robot
@@ -250,6 +411,7 @@ function circuitTutorialEgg(role) {
 
 // EACH FRAME (js/facilitytutorial.js facilityTutorialTick)
 function circuitTutorialTick() {
+    if (_ct.pickEl || _ct.beat === "deck") _ctPickSync();   // (THE PICK'S PANEL: up with the Crystal's line asking for it; gone once past)
     if (!_ct.beat) return;
     const C = CIRCUIT_TUTORIAL, f0 = _ctF(), S = _ct.spots;
     for (const a of _ct.three) if (a && a._flight) _ctStep(a);
@@ -396,7 +558,7 @@ function circuitTutorialObjective() {
         return { key: "ct:" + b, title: T + "AN EGG FOR YOU", body: "CHOOSE YOUR " + lab + " EGG'S CLASS.", hint: "TAP BRAWLER, MAGE OR TECHNICIAN.", col };
     }
     if (b === "choose" && _ct.away) return { key: "ct:choose:talk", title: T + "EVOLVE IT", body: "GO TALK TO THE CRYSTAL: IT HAS A CARD FOR YOUR FOLLOWER.", hint: "OR EVOLVE IT WITH A CARD OF YOUR OWN, ON ITS ROSTER CARD.", col };
-    if (b === "deck") return { key: "ct:deck", title: T + "YOUR DECK", body: "PICK YOUR STARTER DECK: RUSH, GUARD OR CONTROL.", hint: "TAP ONE: IT IS YOUR DECK.", col };
+    if (b === "deck") return { key: "ct:deck", title: T + "YOUR DECK", body: "PICK YOUR STARTER DECK: SPARK, SHELL OR SHIFT.", hint: "SHOW CARDS TO LOOK INSIDE. TAKE ONE: IT IS YOUR DECK.", col };
     if (b === "choose") return { key: "ct:choose", title: T + "EVOLVE IT", body: "CHOOSE YOUR FIRST FOLLOWER'S EVOLUTION.", hint: "TAP CHOOSE ITS EVOLUTION, THEN A FORM.", col };
     return null;
 }
