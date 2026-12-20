@@ -995,7 +995,7 @@ function cardBattlePush(t, dx, dy, tiles, to, own) {   // (own: a step of its ow
     if (t._cbBlock) return false;   // (BLOCKING, it holds its hex: §2.83)
     if (t._tsRoot) return false;   // (ROOTED, TAPROOT: it holds its hex, js/techsecond.js)
     if (!own && typeof groundAnchored === "function" && groundAnchored(t)) { t.kbVX = 0; t.kbVY = 0; return true; }   // (ANCHORED, DUSTJAW: nothing pushes or pulls it; true: the battle has dealt with it, so no knock of the game's own follows, js/groundmoves.js)
-    if (!t.isBoss && !(t.bodyR > 0) && (to || dx || dy)) { (_cb.pushQ || (_cb.pushQ = [])).push({ t, dx, dy, n: Math.max(1, Math.ceil(tiles - 1e-6)), to: to ? cardHex(to[0], to[1]) : null, k: 0 }); if (!to || t._cbPullAt !== _cb.turn) { if (to) t._cbPullAt = _cb.turn; instinctStatus(t, "knockback"); } }   // (a drag, a field's pull each frame of its turn, counts once a turn for Instinct: R4)
+    if (!t.isBoss && !(t.bodyR > 0) && (to || dx || dy)) { (_cb.pushQ || (_cb.pushQ = [])).push({ t, dx, dy, n: Math.max(1, Math.ceil(tiles - 1e-6)), to: to ? cardHex(to[0], to[1]) : null, k: 0 }); if (!own && (!to || t._cbPullAt !== _cb.turn)) { if (to) t._cbPullAt = _cb.turn; instinctStatus(t, "knockback"); instinctJellyPushed(t); } }   /* (a step of its own is no knockback: no Instinct for anyone, 2026-12-20; it gave the other side a tick till then) */   // (a drag, a field's pull each frame of its turn, counts once a turn for Instinct: R4)
     t.kbVX = 0; t.kbVY = 0; return true;
 }
 function cardBattlePull(t, x, y, tiles, own) { return cardBattlePush(t, 0, 0, tiles, [x, y], own); }
@@ -2795,6 +2795,17 @@ function cardBattleBlockedAttack(source, target, cm) {
         if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: target.x, y: target.y - 0.3, text: "BLOCKED" + (had ? " \u00b7 CARDS LOST" : ""), color: CARD_BATTLE_BLOCK.col, size: 13, life: 60, vy: -0.04 });
     }
     return cm ? (source._cbVirulent > 0 ? { virulent: true } : null) : null;
+}
+// A JELLY PUSHED AROUND (the owner, 2026-12-20, first "No creature should get instinct from being pushed around", then, of JELLY: "like spine legs do whenever they perform a block they
+// increase their instinct. Let's maybe make it toward jellies if they get pushed around they increase their instinct automatically"; INSTINCT-BATTLES.md §5b, §9.45): a JELLY pushed or pulled by
+// the other side earns its own side 1 tick (yours, or a Circuit robot's for its form), once a push (a pull's frames once a turn, as its knockback). No other creature earns for being moved.
+// THE AGENT'S, PROVISIONAL: 1 tick (as SPINE-LEGGED's block, whole ticks); only a push or pull by the other side (its own side's moving it earns nothing, as only an enemy's blow on a block counts).
+const INSTINCT_JELLY = 1;
+function _cbPushedBy() { const T = _cb.turn; return !T ? null : T.who === "act" || T.who === "you" ? "you" : T.who === "foe" ? "foe" : null; }
+function instinctJellyPushed(t) {
+    if (!instinctOn() || !t || t.dead || typeof equipSubclassOf !== "function" || equipSubclassOf(t) !== "jelly") return; const by = _cbPushedBy();
+    if (by === "foe" && _cbSquad().indexOf(t) >= 0) instinctTick(INSTINCT_JELLY, t);
+    else if (by === "you" && _cb.rob && _cb.foes.indexOf(t) >= 0 && typeof circuitInstTick === "function") circuitInstTick(INSTINCT_JELLY, t);
 }
 function instinctStatus(t, kind) { if (!instinctOn() || !t || t.dead) return; if (t._cbBlock && _cb.turn && _cb.turn.blocked) return;   /* (A BLOCKED ATTACK: its status on the blocker earns nothing, 2026-12-20) */ if (_cb.foes.indexOf(t) >= 0) instinctTick(INSTINCT.status, t); else if (_cb.rob && _cb.squad && _cb.squad.indexOf(t) >= 0 && typeof circuitInstTick === "function") circuitInstTick(INSTINCT.status, t); }   // (a harmful status on one of yours: a Circuit robot's Instinct)   // (a harmful status landed on an enemy of the battle: half)
 // THE CHOICE, after the enemies' phase (§2.5 rule 20): REMOVED 2026-12-19 (the owner: "No choice, just draw"): a level earned is only one more card a round, in the deck's order.

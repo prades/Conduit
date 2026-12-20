@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-20
 
+### Build `2026-11-17ml` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17mk`; first stamped `mk`, which main's bank cap took first) · A JELLY PUSHED AROUND
+- **The ask** (the owner, 2026-12-20): "No creature should get instinct from being pushed around"; then, of JELLY: "like spine legs do whenever they perform a block they increase their instinct. Let's maybe make it toward jellies if they get pushed around they increase their instinct automatically"; the knockback on an enemy "OK"; MOLLUSK's swap "Nope because it withdrawals your other follower cancelling it out".
+- **Built** (`js/cardbattle.js` `instinctJellyPushed`, `INSTINCT_JELLY`, from `cardBattlePush`): a JELLY (Rift Mimic, Jelly Ram, Goo Proxy) pushed or pulled by the other side earns its side 1 tick, once a push; yours, and a robot's JELLY form the same. No other creature earns for being moved: MOLLUSK's designed hook removed (never built). Pushing an enemy still earns your side its knockback tick.
+- **Fixed:** a follower's step of its own (a tactic card that steps it) counted as a knockback and gave the other side a tick; it no longer does.
+- **The agent's, provisional:** 1 tick; only the other side's push or pull counts. Canonical: `INSTINCT-BATTLES.md` §9.45.
+- **Checked:** `tests/cardbattle.js` A JELLY PUSHED AROUND (new), `tests/circuit.js`, `tests/techsecond.js`. Not seen on an iPad; not playtested.
+
 ### Build `2026-11-17mk` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17mj`) · THE BANK AND THE HAND CAPPED AT YOUR INSTINCT LEVEL
 - **The ask** (the owner, 2026-12-20, after playing): "One thing I noticed is that the energy somehow in my bank rose above my instinct level."; asked: "Cap, energy and my energy Bank at my instinct level and my card count"; "Yes, hand = Instinct too".
 - **The bank** (`js/cardbattle.js` `ENERGY_BANK.cap` 2 → 1): holds your Instinct level (was level × 2); energy over it is lost as it comes and said (the log's `· n LOST · THE BANK HOLDS c`, the link's float); CAPACITOR's 2 obey it. The Bible's words and the bank's `n/c` follow.

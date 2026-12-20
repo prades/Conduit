@@ -169,8 +169,9 @@ The agent's readings, for the owner to play and confirm or change:
 5. ~~**The floating words in a close shot:**~~ **Answered 2026-12-20: "Hide Instinct words"** (none go up in a shot, those up taken down; the numbers kept). Was: +½ INSTINCT and the hit numbers grow with the zoom and crowd the picture (`../design/battle-pace/big-hit-close.png`). Keep them, shrink them during a shot, or hide the Instinct words then?
 
 ## Whole Instinct ticks (2026-12-20; `INSTINCT-BATTLES.md` §9.45)
-1. **JELLY's trait** (designed, never built): "being pushed or pulled earns it half a tick". With whole ticks only (the owner, 2026-12-20), a whole tick, or something else?
-2. **The pace of Instinct:** a status now earns a whole tick, twice what it did; in a battle of statuses the levels come faster. Not measured; watch it in play.
+1. ~~**JELLY's trait**~~ **Answered 2026-12-20:** no creature earns for being pushed but a JELLY, which earns its side 1 tick when the other side pushes or pulls it, as SPINE-LEGGED's block (built); MOLLUSK's push, pull and swap hook removed (never built); the knockback on an enemy kept. Was: "being pushed or pulled earns it half a tick", a whole tick or something else?
+2. **Your own side pushing your follower** gives the robot a knockback tick (any harmful status on one of yours does). Should only the other side's push count? (Found 2026-12-20; left as it is.)
+3. **The pace of Instinct:** a status now earns a whole tick, twice what it did; in a battle of statuses the levels come faster. Not measured; watch it in play.
 
 ## The evolve room (2026-12-20, branch `claude/friendly-thompson-w581x0`; A in a dark room picked, built over `2026-11-17lz`, not stamped; `UI-STYLE.md` "The evolve room" and "The evolve room as built")
 1. ~~**Which draft**~~ **Answered 2026-12-20:** A, the turntable (the owner: "A, dark room plz").
