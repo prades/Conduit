@@ -12,6 +12,15 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: whole Instinct ticks; a big hit a third; no Instinct words in a zoom (2026-12-20, branch `claude/zen-cerf-3m8mq5` over `2026-11-17me`)
+- **The owner** (the open-questions interview, by question boxes): "I don't like have ticks on instinct. I just we just need to full ticks"; a status "1 tick each"; a Spine-legged block "+1 (a block worth 2)"; a level "Keep 3 ticks a level"; a big hit "A third"; the words in a zoom "Hide Instinct words"; the pace "It's fine"; the pair "Both, if near (keep)".
+- **Decision:** nothing earns half a tick: a harmful status 1 tick, a Spine-legged block 2 (a robot's Spine-legged form's too), 3 ticks a level; the camera's big hit at a third of the target's most health; no `+1 INSTINCT` words while the camera is in close.
+- **Canonical:** `INSTINCT-BATTLES.md` §9.44; `CARD-BATTLES.md` §2.99; `FACILITY-CIRCUIT.md` §4 RI. **Code:** `js/cardbattle.js` (`INSTINCT`, `INSTINCT_BLOCK`, `_cbInstBlockN`, `CARD_BATTLE.bigCam`, `cardBattleBigHides`), `js/circuitcards.js` (`circuitInstTick`).
+## DECISION: GRID LINK's borrowed energy goes home on RESET (2026-12-20, same branch; a bug fix)
+- **The owner:** "whenever I hit the refresh on my follower in a battle, after I've given him some order, it takes away the ion orb energy that I obtained that turn, and it puts it somewhere mysterious. It should just put it back onto my creature that obtained it."
+- **Found:** with GRID LINK on, an order paid with a teammate's energy moved that energy onto the one ordered; taking the order back left it there. Now the borrowed cards go back to the follower they came from, as they were (this round's marks kept). Without GRID LINK the energy was already going back right in every case tried.
+- **Canonical:** `CARD-BATTLES.md` (CHANGELOG entry). **Code:** `js/cubeoptions.js` `cubeGridBorrow`, `js/cardbattle.js` `_cbEnLendBack`.
+
 ## DECISION: the deck helper: a drone by the hand with SEARCH ENERGY and REFRESH HAND (2026-12-20, branch `claude/start-game-project-HSh7Z` over `2026-11-17lx`, not stamped)
 - **The owner** (question boxes, `TACTIC-VETTING.md`, "The deck helper"): "a deck helper little robot that kind of hovers around the hand, and its options are search energy and refresh hand"; "A small drone by the hand"; the deck's and the used pile's counts; SEARCH ENERGY "One energy guaranteed"; REFRESH HAND "Redraw the whole hand", "Up to your Instinct level", "Instead of the draw", below the level the player discards one by one; "Keep both"; "these options are free", "Each turn, both if you like"; the robots "When there's not enough energy to play their cards".
 - **Decision:** a drone over the corner's buttons shows DECK n · USED n and two free toggles, switched only while you plan; SEARCH ENERGY puts the deck's next energy card in your next draw; REFRESH HAND, only while your Instinct level is at least the hand's size, replaces the whole hand at your next turn with as many cards instead of the Instinct draw; the robots refresh by the same rule when short of energy, else dull one card.

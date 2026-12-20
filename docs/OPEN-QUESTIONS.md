@@ -145,12 +145,16 @@ The agent's readings, for the owner to play and confirm or change:
 8. **ON A ROLL:** played only on a form in reach with no other card while another of its forms strikes; a lone form never plays it, so it can sit in the Fire Carrier's hand at stage 1. Take it out of stage 1?
 9. **What a robot shows:** its reasons (HURT · BLOCKS, HOLDS THE LINE, SAVING · SURGE IN n, SAVING FOR SINKHOLE, HURT · SLIPS AWAY) as each form acts, its energy per form on its pins, DRAWS n, its discard, its shield, a setter's link from its turn. SURGE IN n tells you when it will surge. Too much of its plan?
 
-## A quicker play-out, the big moments (2026-12-20, build `2026-11-17mb`; `CARD-BATTLES.md` §2.100)
-1. **The pace:** the beat after a blow 0.2 s (`CARD_BATTLE.beat` 12 frames), after a walk 0.1 s (`stepBeat` 6). A round against an arena robot now takes about 1.7 s. Right on an iPad, or should it be quicker or slower?
-2. **What is a big hit:** a quarter or more of the target's maximum health in one blow (`CARD_BATTLE.bigCam.big` 0.25). Higher means fewer shots.
+## A quicker play-out, the big moments (2026-12-20, build `2026-11-17mb`; `CARD-BATTLES.md` §2.99)
+1. ~~**The pace:**~~ **Answered 2026-12-20: "It's fine"** (the owner; then: whole Instinct ticks, `INSTINCT-BATTLES.md` §9.44). Was: the beat after a blow 0.2 s (`CARD_BATTLE.beat` 12 frames), after a walk 0.1 s (`stepBeat` 6). A round against an arena robot now takes about 1.7 s. Right on an iPad, or should it be quicker or slower?
+2. ~~**What is a big hit:**~~ **Answered 2026-12-20: "A third"** (`big` 1/3). Was: a quarter or more of the target's maximum health in one blow (`CARD_BATTLE.bigCam.big` 0.25). Higher means fewer shots.
 3. **The shots' lengths and closeness** (`CARD_BATTLE.bigCam.kinds`): an Ultimate its whole turn and 0.4 s after; a knockout 0.9 s, the next turn waiting 0.6 s; a big hit or a combo 0.67 s. How close the camera goes (`fill`) and how low (`pitch` 24).
-4. **The pair:** the one who struck is in the shot with the one hit when within 6 tiles (`pair`). Or always the one hit alone?
-5. **The floating words in a close shot:** +½ INSTINCT and the hit numbers grow with the zoom and crowd the picture (`../design/battle-pace/big-hit-close.png`). Keep them, shrink them during a shot, or hide the Instinct words then?
+4. ~~**The pair:**~~ **Answered 2026-12-20: "Both, if near (keep)".** Was: the one who struck is in the shot with the one hit when within 6 tiles (`pair`). Or always the one hit alone?
+5. ~~**The floating words in a close shot:**~~ **Answered 2026-12-20: "Hide Instinct words"** (none go up in a shot, those up taken down; the numbers kept). Was: +½ INSTINCT and the hit numbers grow with the zoom and crowd the picture (`../design/battle-pace/big-hit-close.png`). Keep them, shrink them during a shot, or hide the Instinct words then?
+
+## Whole Instinct ticks (2026-12-20; `INSTINCT-BATTLES.md` §9.44)
+1. **JELLY's trait** (designed, never built): "being pushed or pulled earns it half a tick". With whole ticks only (the owner, 2026-12-20), a whole tick, or something else?
+2. **The pace of Instinct:** a status now earns a whole tick, twice what it did; in a battle of statuses the levels come faster. Not measured; watch it in play.
 
 ## The evolve room (2026-12-20, drafts on the branch `claude/friendly-thompson-w581x0`, A in a dark room picked; `UI-STYLE.md` "The evolve room"; nothing built yet)
 1. ~~**Which draft**~~ **Answered 2026-12-20:** A, the turntable (the owner: "A, dark room plz").

@@ -264,7 +264,7 @@ function circuitInstTick(n, at) {
     while (I.level < INSTINCT.top && I.ticks >= INSTINCT.perLevel - 1e-9) { I.ticks -= INSTINCT.perLevel; I.level++;   /* (2026-12-19: a level is one more card a round, off the top, as yours; no kind picked) */
         _cbLogAdd(R.name + " · INSTINCT " + I.level + " · DRAWS " + I.level + " A ROUND", "foe"); }
     if (I.level >= INSTINCT.top) I.ticks = 0;
-    if (at && typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: at.x, y: at.y, text: (n >= 1 ? "+" + n : "+½") + " INSTINCT", color: "#ff4a5a", size: 11, life: 50, vy: -0.04 });
+    if (at && typeof floatingTexts !== "undefined" && !(typeof cardBattleBigHides === "function" && cardBattleBigHides())) floatingTexts.push({ world: true, x: at.x, y: at.y, text: "+" + n + " INSTINCT", color: "#ff4a5a", size: 11, life: 50, vy: -0.04, inst: true });   // (whole ticks; no words in a zoom, js/cardbattle.js THE WORDS IN A ZOOM, 2026-12-20)
 }
 // A BLOCKED ATTACK (js/cardbattle.js cardBattleBlockedAttack, the owner, 2026-12-20): a form's attack that one of yours blocks earns the robot no Instinct, as yours: its element's count and its
 // MODIFY cards' counts for the round taken back, a level lost if it must be

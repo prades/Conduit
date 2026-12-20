@@ -215,11 +215,18 @@ function cubeOptionsTick() {
         for (const k of _CUBE_HARM) if (f[k] > 0) { if (ad && H && H.has(k)) f[k] = 0; else { if (!H) { H = new Set(); Q.had.set(f, H); } H.add(k); } }
         if (f.frozen) { if (ad && H && H.has("frozen")) f.frozen = false; else { if (!H) { H = new Set(); Q.had.set(f, H); } H.add("frozen"); } } }
 }
-// GRID LINK: energy borrowed onto `f` from the others of yours, up to `n` cards (another element's first: it lapses anyway); how many it holds then
-function cubeGridBorrow(f, n) {
+// GRID LINK: energy borrowed onto `f` from the others of yours, up to `n` cards (another element's first: it lapses anyway); how many it holds then. `lent` (optional) is filled
+// with { g, el, nw } for each card moved: whose it was, its element, and whether it was attached to g this round (THIS ROUND'S ENERGY, js/cardbattle.js _cbEnNw). Taken back (RESET,
+// an order lost, a cost that cannot be paid after all), each goes home to the one it came from (js/cardbattle.js _cbEnLendBack; the owner, 2026-12-20: "It should just put it back onto
+// my creature that obtained it"). Till 2026-12-20 a borrowed card stayed on the borrower, and RESET left it there.
+function cubeGridBorrow(f, n, lent) {
     const Q = _cb.cube, E = _cb.en; if (!Q || !Q.grid || !f) return 0; let a = E.on.get(f); if (!a) { a = []; E.on.set(f, a); }
-    for (const g of _cbSquad()) { if (a.length >= n) break; if (!g || g === f || !_cbAlive(g)) continue; const o = E.on.get(g); if (!o) continue; o.sort((x, y) => (x === g.element) - (y === g.element)); while (o.length && a.length < n) a.push(o.shift()); if (!o.length) E.on.delete(g); }
-    if (!a.length) E.on.delete(f); return a.length;
+    const frF = typeof _cbEnNwOf === "function" ? _cbEnNwOf(f) : a.map(() => false);
+    for (const g of _cbSquad()) { if (a.length >= n) break; if (!g || g === f || !_cbAlive(g)) continue; const o = E.on.get(g); if (!o) continue;
+        const fg = typeof _cbEnNwOf === "function" ? _cbEnNwOf(g) : o.map(() => false), P = o.map((el, i) => [el, !!fg[i]]).sort((x, y) => (x[0] === g.element) - (y[0] === g.element));
+        while (P.length && a.length < n) { const [el, nw] = P.shift(); a.push(el); frF.push(false); if (lent) lent.push({ g, el, nw }); }
+        o.length = 0; for (const [el] of P) o.push(el); if (!o.length) E.on.delete(g); if (typeof _cbEnNwSet === "function") _cbEnNwSet(g, P.map(p => p[1])); }
+    if (!a.length) E.on.delete(f); if (typeof _cbEnNwSet === "function") _cbEnNwSet(f, frF); return a.length;
 }
 function cubeGridCount(f) { const Q = _cb.cube; if (!Q || !Q.grid) return -1; let n = 0; for (const g of _cbSquad()) if (g && _cbAlive(g)) n += (_cb.en.on.get(g) || []).length; return n; }
 // HOT STREAK: each enemy of the round's that has fallen to one of yours (its last blow yours) owes a card, drawn as your next round begins

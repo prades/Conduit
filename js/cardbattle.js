@@ -2351,7 +2351,7 @@ function _cbIdleTick() {
 // draws the battle (force: the tests' sandbox, which has none). Looks only, but for the knockout's wait. fill: the share of the open part of the screen the shot fills (the idle camera's way,
 // _cbAimAt); max: the nearest it comes; near: how much nearer with no 3D view to measure by; pair: an attacker farther than this (tiles) from its target is left out of the shot; pitch: degrees
 // down while in (the battle's 36, the idle camera's 10); ease, back: a frame, in and out. The agent's numbers, provisional
-CARD_BATTLE.bigCam = { on: true, force: false, big: 0.25, ease: 0.16, back: 0.09, pitch: 24, max: 6, near: 1.8, pair: 6,
+CARD_BATTLE.bigCam = { on: true, force: false, big: 1 / 3, ease: 0.16, back: 0.09, pitch: 24, max: 6, near: 1.8, pair: 6,
     kinds: { ult: { rank: 3, fill: 0.62, hold: 24 }, ko: { rank: 2, fill: 0.55, hold: 54, keep: 36 }, combo: { rank: 1, fill: 0.6, hold: 40 }, hit: { rank: 1, fill: 0.6, hold: 40 } } };
 function _cbBigOn() {   // a round playing out, the battle's camera drawn by the 3D view
     const B = CARD_BATTLE.bigCam, T = _cb.turn; if (!B.on || _cb.phase !== "on" || !T || !(_cb.playing || T.who !== "you") || (typeof showcaseOn === "function" && showcaseOn())) return false;
@@ -2362,8 +2362,12 @@ function _cbBigAt(kind, t, by) {   // a big moment on t (by: who did it); false 
     if (G && G.until > f0 && C.kinds[G.kind].rank > K.rank) return false;
     const us = by && by !== t && Number.isFinite(by.x) && Math.hypot(by.x - t.x, by.y - t.y) <= C.pair ? [by, t] : [t];
     _cb.big = { kind, us, t0: f0, until: f0 + K.hold, keep: K.keep ? f0 + K.keep : 0, a: G ? G.a : 0, aim: G ? G.aim : null, base: G ? G.base : 0, turn: kind === "ult" ? _cb.turn : null };
+    if (typeof floatingTexts !== "undefined") for (let i = floatingTexts.length - 1; i >= 0; i--) if (floatingTexts[i] && floatingTexts[i].inst) floatingTexts.splice(i, 1);   // (the Instinct words already up go: the damage number alone, below)
     return true;
 }
+// THE WORDS IN A ZOOM (the owner, 2026-12-20, asked what pops up while the camera is in close: "Hide Instinct words"): while a big moment holds the camera, no "+1 INSTINCT" goes up (yours or a
+// robot's, js/circuitcards.js circuitInstTick) and those already up are taken down; the damage number and the rest stay. The ticks are earned as ever: only the words are not shown.
+function cardBattleBigHides() { const G = _cb.big; return !!G && G.until > _cbF() && _cbBigOn(); }
 function cardBattleBig() { const G = _cb.big; return G ? { kind: G.kind, us: G.us.slice(), a: G.a, until: G.until, keep: G.keep, aim: G.aim ? G.aim.slice() : null } : null; }   // (what the camera is on: the tests)
 function cardBattleBigCombo(t, src) { if (cardBattleActive() && t) _cbBigAt("combo", t, src ? hitSource(src) : null); }   // (A COMBO landed: js/combat.js statusComboLand)
 function _cbBigKept() { const G = _cb.big; return !!G && G.keep > _cbF() && _cbBigOn(); }   // (a knockout just seen: the next turn waits)
@@ -2716,14 +2720,16 @@ function cardBattleCover(target, source) {   // COVER: the follower that takes t
 //   LEVELS     3 ticks a level, the rest carried (§2.5). Each level earned is a choice owed, claimed AFTER THE ENEMIES' PHASE and before your next round (§2.5 rule 20): ENERGY or TACTIC.
 //              Step 1's stand-ins, with today's cards (the energy hand is step 3): ENERGY fills every follower's Ultimate meter by INSTINCT.energy; TACTIC deals every follower one more card a round for
 //              the rest of the battle. The top level's extra action point (§2.5, level 5) comes with the action points of step 2.
-//   THE STRIP  under the turn's banner: INSTINCT · LV n · the ticks toward the next as pips. A tick earned says +1 (or +½) over the squad.
+//   THE STRIP  under the turn's banner: INSTINCT · LV n · the ticks toward the next as pips. A tick earned says +1 over the squad (whole ticks only since 2026-12-20; +½ before).
 // THE SWITCH: CARD_BATTLE.instinct (js/config.js enginePlan reads the address). Off unless the address had ?instinct from build 2026-11-17fn to fs; THE GAME'S BATTLES since 2026-11-17fu (the owner, 2026-12-04: "Instinct in main no switch"): the plain address over the web has it, ?instinct=off is the way back; the tests turn it on themselves. Every number is the agent's, provisional, but the owner's 3 ticks a level and the half tick.
 CARD_BATTLE.instinct = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.instinct === true;   // (js/config.js enginePlan reads the address; nothing else does)
 // INSTINCT STARTS AT LEVEL 1 (the owner, 2026-12-19: "Level one instinct is the starting level"; docs/TACTIC-VETTING.md): a battle begins at level 1, 3 ticks a level.
 // LEVELS 1 TO 6 (the owner, 2026-12-19: "Levels 1 to 6, 3 points each"; "Actually 6 is the highest and Thats the max hand size too"): the top is level 6, at fifteen ticks; the draw a round is the
 // level, so the top draws up to a whole hand. A LEVEL-UP IS ONLY THE BIGGER DRAW ("No choice, just draw"): no ENERGY or TACTIC choice (the cards come in the deck's order), no top level's +1 action
 // ("Drop it"), no EVOLVE extra card ("Drop the extra card"). `pending` stays 0 (kept for what reads it); docs/INSTINCT-BATTLES.md §9.40.
-const INSTINCT = { start: 1, perLevel: 3, top: 6, status: 0.5, energy: 25, hands: 3, archetype: { brawler: "fire", sniper: "electric", camper: "core" } };
+// WHOLE TICKS (the owner, 2026-12-20: "I don't like have ticks on instinct. I just we just need to full ticks"; asked: a harmful status "1 tick each", a Spine-legged block "+1 (a block worth
+// 2)", a level "Keep 3 ticks a level"): nothing earns half a tick any more. A harmful status put on is 1 tick (½ from build 2026-11-17fn to 2026-12-20); INSTINCT_BLOCK below.
+const INSTINCT = { start: 1, perLevel: 3, top: 6, status: 1, energy: 25, hands: 3, archetype: { brawler: "fire", sniper: "electric", camper: "core" } };
 function _cbInstFresh() { return { ticks: 0, level: INSTINCT.start, pending: 0, el: {}, hand: 0, picks: [], bonus: 0 }; }   // (bonus: upgrades over the levels, EVOLVE's: each one more card a round)
 _cb.inst = _cbInstFresh();
 function instinctOn() { return CARD_BATTLE.instinct === true && _cb.phase === "on"; }
@@ -2732,7 +2738,7 @@ function instinctTick(n, at) {
     if (!instinctOn() || !(n > 0)) return; const I = _cb.inst; I.ticks += n;
     while (I.level < INSTINCT.top && I.ticks >= INSTINCT.perLevel - 1e-9) { I.ticks -= INSTINCT.perLevel; I.level++; }   // (a level earned: one more card a round, nothing to choose, 2026-12-19)
     if (I.level >= INSTINCT.top) I.ticks = 0;   // (THE TOP LEVEL, 6 since 2026-12-19 (5 from build 2026-11-17gw, DEALT-CARDS.md §6.4.35): nothing earned past it)
-    if (at && typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: at.x, y: at.y, text: (n >= 1 ? "+" + n : "+\u00bd") + " INSTINCT", color: "#ffe733", size: 11, life: 50, vy: -0.04 });
+    if (at && typeof floatingTexts !== "undefined" && !cardBattleBigHides()) floatingTexts.push({ world: true, x: at.x, y: at.y, text: "+" + n + " INSTINCT", color: "#ffe733", size: 11, life: 50, vy: -0.04, inst: true });   // (no words in a zoom, THE WORDS IN A ZOOM; whole ticks only since 2026-12-20)
     _cbRefresh();
 }
 function _cbInstNear(u) { let d = Infinity, at = null; for (const a of _cb.foes) if (_cbFoeOk(a)) { const k = Math.hypot(a.x - u.x, a.y - u.y); if (k < d) { d = k; at = [a.x, a.y]; } } return { d, at }; }   // (the nearest enemy standing: how far, and where)
@@ -2758,19 +2764,21 @@ function instinctUntick(n, drop) {   // ticks taken back (no lower than the leve
 }
 // A BLOCK THAT HOLDS (the owner, 2026-12-07: "in a battle, if you get a successful block, that's plus instinct"; of the agent's question: "1 tick each blow"; SPINE-LEGGED: "Extra ½ on top",
 // INSTINCT-BATTLES.md §2.5 rule 19, §9.32): an enemy of the battle's blow lands on one of yours while it is BLOCKING (BLOCK or a guard card: PERFECT BLOCK, COUNTER, BASTION, BRACE): 1 tick a blow,
-// a SPINE-LEGGED one ½ more (its trait's Instinct hook, §2.7b; the rest of its trait not built). Not a blow that breaks the block (GUARD BREAK) or goes through it (PIERCE), nor a burn's or a poison's
+// a SPINE-LEGGED one ½ more (1 more since 2026-12-20, below) (its trait's Instinct hook, §2.7b; the rest of its trait not built). Not a blow that breaks the block (GUARD BREAK) or goes through it (PIERCE), nor a burn's or a poison's
 // tick (nobody strikes it): js/helpers.js applyDamage asks it.
-const INSTINCT_BLOCK = { tick: 1, spine: 0.5 };
+// WHOLE TICKS (the owner, 2026-12-20: "+1 (a block worth 2)"): a Spine-legged one's block is 1 more, 2 in all (½ more till 2026-12-20); a Circuit robot's Spine-legged form's block the same.
+const INSTINCT_BLOCK = { tick: 1, spine: 1 };
+function _cbInstBlockN(t) { return INSTINCT_BLOCK.tick + (typeof equipSubclassOf === "function" && equipSubclassOf(t) === "spinelegged" ? INSTINCT_BLOCK.spine : 0); }
 function instinctBlocked(t, src) {
-    if (instinctOn() && t && t._cbBlock && !t.dead && src && src !== t && typeof circuitStruck === "function" && circuitStruck(_cbFrom(src), t)) { if (typeof circuitInstTick === "function") circuitInstTick(INSTINCT_BLOCK.tick, t); return; }   // (A CIRCUIT ROBOT's form blocking a blow of yours: its Instinct)
+    if (instinctOn() && t && t._cbBlock && !t.dead && src && src !== t && typeof circuitStruck === "function" && circuitStruck(_cbFrom(src), t)) { if (typeof circuitInstTick === "function") circuitInstTick(_cbInstBlockN(t), t); return; }   // (A CIRCUIT ROBOT's form blocking a blow of yours: its Instinct; a Spine-legged one 2, as yours, since 2026-12-20)
     if (!instinctOn() || !t || !t._cbBlock || t.dead || !src || src === t || _cb.foes.indexOf(src) < 0 || _cbSquad().indexOf(t) < 0) return;
-    instinctTick(INSTINCT_BLOCK.tick + (typeof equipSubclassOf === "function" && equipSubclassOf(t) === "spinelegged" ? INSTINCT_BLOCK.spine : 0), t);
+    instinctTick(_cbInstBlockN(t), t);
 }
 // A BLOCKED ATTACK (the owner, 2026-12-20: "if it's the enemy or whatever blocks your attack then you lose any modify instances and energy"; asked: "What the attack cost", "No effect, no
 // Instinct", a partly blocked attack "Blocked", "Build it now"): a blow of an attack that meets a block that holds (its target BLOCKING, some of the blow blockable, not a PIERCE or a GUARD BREAK,
 // which beat a block: js/helpers.js applyDamage asks it) has no MODIFY card's effect (no ×, no status, no push, no splash: the cards are spent with the attack, as ever); the energy the attack paid
 // stays spent; and the attack earns its side no Instinct: its own count for the round and its MODIFY cards' are taken back, once an attack, a level lost if it must be. Both sides: your followers'
-// attacks, a Circuit robot's forms' (js/circuitcards.js circuitBlockedTake); the attack's own status on the blocker earns its ½ no more (instinctStatus). The blocker's own tick (A BLOCK THAT HOLDS, above) is as it was. THE AGENT'S, PROVISIONAL: the walk before the attack
+// attacks, a Circuit robot's forms' (js/circuitcards.js circuitBlockedTake); the attack's own status on the blocker earns its tick no more (instinctStatus). The blocker's own tick (A BLOCK THAT HOLDS, above) is as it was. THE AGENT'S, PROVISIONAL: the walk before the attack
 // still counts (a move, not the attack); AMPED's next basic hits do not come; VIRULENCE (an ACTION card on the follower, not on the attack) still poisons; on a spread attack only the blows on a
 // blocker lose the cards, and the attack's Instinct is taken back if any blow of it was blocked.
 function _cbChanceId(C) { return C ? Object.keys(CARD_CHANCE).find(k => CARD_CHANCE[k] === C) || null : null; }
@@ -3350,21 +3358,30 @@ function cardBattlePayPlan(f, kind, id) { return cardBattleEnergyOn() && f && _c
 function _cbEnPay(f, kind, id) {   // pays a card's cost, the hand first, then the follower's energy from the right edge: the cards paid (.hand: those from the hand), or null when it cannot
     const n = cardBattleCost(f, kind, id), c0 = f && f.evolved && ENERGY_COSTS[f.evolved], capUse = kind === "move" && f && f._cbCap > 0 && !_cbFree2Now(f) && !!c0 && c0[0] > 0;   // (CAPACITOR: its next Secondary 1 less, spent by it)
     if (!n) { const r = []; if (capUse) { f._cbCap--; r.cap = true; } return r; } const E = _cb.en;
-    const hp = _cbEnHandPays(kind) ? E.hand.length : 0; if (typeof cubeGridBorrow === "function" && (E.on.get(f) || []).length < n - hp) cubeGridBorrow(f, n - hp);   // (GRID LINK: what the hand and it lack comes from the others)
-    const P = _cbEnPlan(f, kind, id); if (!P) return null;
+    const hp = _cbEnHandPays(kind) ? E.hand.length : 0, lent = []; if (typeof cubeGridBorrow === "function" && (E.on.get(f) || []).length < n - hp) cubeGridBorrow(f, n - hp, lent);   // (GRID LINK: what the hand and it lack comes from the others; lent: whose each was)
+    const P = _cbEnPlan(f, kind, id); if (!P) { _cbEnLendBack(f, lent); return null; }   // (it cannot pay after all: what it borrowed goes home)
     const a = E.on.get(f) || [], fr = _cbEnNwOf(f), fromH = P.hand.map(i => E.hand[i]), fromF = P.on.map(i => a[i]), onFr = P.on.map(i => !!fr[i]);
     for (let j = P.on.length - 1; j >= 0; j--) { a.splice(P.on[j], 1); fr.splice(P.on[j], 1); }
     for (const i of P.hand.slice().sort((x, y) => y - x)) E.hand.splice(i, 1);
     for (const el of fromH.concat(fromF)) E.used.push(el);
     if (!a.length) E.on.delete(f); _cbEnNwSet(f, fr);
-    const paid = fromH.concat(fromF); paid.hand = fromH; paid.handAt = P.hand.slice(); paid.onAt = P.on.slice(); paid.onNew = onFr; if (capUse) { f._cbCap--; paid.cap = true; } return paid;
+    const paid = fromH.concat(fromF); paid.hand = fromH; paid.handAt = P.hand.slice(); paid.onAt = P.on.slice(); paid.onNew = onFr; if (lent.length) paid.lent = lent; if (capUse) { f._cbCap--; paid.cap = true; } return paid;
+}
+// GRID LINK'S CARDS GO HOME (the owner, 2026-12-20, of RESET after an order: "it takes away the ion orb energy that I obtained that turn, and it puts it somewhere mysterious. It should just put
+// it back onto my creature that obtained it"): each card f borrowed (js/cubeoptions.js cubeGridBorrow: { g, el, nw }) goes off f and back onto the one it came from, its THIS ROUND'S mark with
+// it. One of that element not marked this round is taken off f first (the borrowed came unmarked). Run when its order is taken back (_cbEnRefund) and when the cost could not be paid after all.
+function _cbEnLendBack(f, lent) {
+    if (!f || !lent || !lent.length) return; const E = _cb.en; if (!E) return; const a = E.on.get(f) || [], fr = _cbEnNwOf(f);
+    for (const L of lent) { if (!L || !L.g) continue; let i = -1; for (let k = a.length - 1; k >= 0; k--) if (a[k] === L.el && !fr[k]) { i = k; break; } if (i < 0) i = a.lastIndexOf(L.el); if (i < 0) continue;
+        a.splice(i, 1); fr.splice(i, 1); let o = E.on.get(L.g); if (!o) { o = []; E.on.set(L.g, o); } const fg = _cbEnNwOf(L.g); o.push(L.el); fg.push(!!L.nw); _cbEnNwSet(L.g, fg); }
+    if (!a.length) E.on.delete(f); _cbEnNwSet(f, fr); lent.length = 0;
 }
 function _cbEnWhy(f, kind, id) {   // why a cost cannot be paid, in words
     const n = cardBattleCost(f, kind, id), have = _cbEnCount(f) + _cbEnHandCount(kind); if (n > have) return "NEEDS " + n + " ENERGY \u00b7 HAS " + have;   // (THE HAND PAYS TOO: a tactic card counts the hand's)
     const ask = _cbOwnAsk(kind, id, n); return ask ? "NEEDS " + ask.k + " " + (typeof energyLabel === "function" ? energyLabel(ask.el) : String(ask.el).toUpperCase()) + " ENERGY AMONG ITS " + n : "NEEDS " + n + " ENERGY";
 }
 function _cbOwnAsk(kind, id, n) { const el = kind === "chance" && n > 0 && cardBattleDeckOn() && typeof tacticNeedsOwn === "function" ? tacticNeedsOwn(id) : null; return el ? { el, k: Math.min(n, typeof tacticOwnCount === "function" ? tacticOwnCount(id) : 1) } : null; }   // (the element a tactic card's cost asks, and how many of it: { el, k }, or null)
-function _cbEnRefund(f, paid, nwHand) { if (paid && paid.cap && f) { f._cbCap = (f._cbCap || 0) + 1; paid.cap = false; } if (!paid || !paid.length || !f) return; const E = _cb.en;
+function _cbEnRefund(f, paid, nwHand) { if (paid && paid.cap && f) { f._cbCap = (f._cbCap || 0) + 1; paid.cap = false; } if (paid && !paid.length && paid.lent) _cbEnLendBack(f, paid.lent); if (!paid || !paid.length || !f) return; const E = _cb.en;
     const mine = !!_cb.turn && _cb.turn.who === "you" && !_cb.playing, H = paid.hand || [], F = paid.slice(H.length);   // (THE HAND PAYS TOO: in your round, a card paid from the hand goes back to the hand; later, onto the follower, as before)
     for (const el of paid) { const i = E.used.lastIndexOf(el); if (i >= 0) E.used.splice(i, 1); }
     const at = (L, j) => L && L[j] !== undefined ? L[j] : 1e9;   // (HAND FIRST: each card back in its place, the hand's and the follower's, as it was when paid)
@@ -3372,7 +3389,7 @@ function _cbEnRefund(f, paid, nwHand) { if (paid && paid.cap && f) { f._cbCap = 
     let a = E.on.get(f); if (!a) { a = []; E.on.set(f, a); } const fr = _cbEnNwOf(f);
     F.map((el, j) => [at(paid.onAt, j), el, mine && !!(paid.onNew && paid.onNew[j])]).sort((p, q) => p[0] - q[0]).forEach(([i, el, nw]) => { if (nw && nwHand) { E.hand.push(el); return; } const k = Math.min(i, a.length); a.splice(k, 0, el); fr.splice(k, 0, nw); });   // (nwHand: a tactic card taken back, its energy attached this round to the hand)
     if (!mine) for (const el of H) { a.push(el); fr.push(false); }
-    if (!a.length) E.on.delete(f); _cbEnNwSet(f, fr); }
+    if (!a.length) E.on.delete(f); _cbEnNwSet(f, fr); if (paid.lent) _cbEnLendBack(f, paid.lent); }   // (GRID LINK: what it borrowed back to whose it was)
 // THIS ROUND'S ENERGY (the owner, 2026-12-19, §9.36: "Make sure you only return energy that was placed this turn with reset button"; the draft, design/battle/laying/4-reset.jpg, approved:
 // "Yes, build them"): what you attached this round, by follower, a flag for each card on it, in its order (E.nw: f -> { el: its cards as last seen, fr: a flag each }). Kept in step by
 // attaching, paying, giving back, rearranging and RESET; anything else that changes a follower's energy (the cube's options, a card), the same count of each element stays this round's, the newest
