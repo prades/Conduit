@@ -12,6 +12,13 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: the battle screen's top corners, each corner a job (2026-12-21, branch `claude/friendly-thompson-w581x0` over `2026-11-17mq`, not stamped)
+- **The owner:** "absolute chaos on the battle screen when it comes to seeing the energy bank and the little camera shifting switches and everything clustered at the top left. So let's redesign that for small iPads as well as regular size iPads." Of three drafts on the real page at an iPad mini's sizes: **"B: each corner a job"**.
+- **Decision:** in the glass look, the energy bank in the top left corner with the log's last lines under it, 300 px wide; the 3D view's four camera buttons one glass bar in the top right corner (the round canvas buttons not drawn meanwhile). Outside a battle and with `?glass=off`, unchanged.
+- **Passed over:** A, one tidy column at the top left (the bank, the log and a camera bar stacked); C, the camera tucked behind one button that opens its four.
+- **The agent's, provisional:** the sizes, gaps and icons; a long log line wrapping onto a second.
+- **Canonical:** `UI-STYLE.md` "The battle screen's top corners". **Code:** game.html `#cbBank`, `.cb-peek`, `.cb-cam`; `js/cardbattle.js` `_cbMake`; `js/view3d.js` `view3dCamBar`, `view3dDrawButtons`.
+
 ## DECISION: followers show only their name on the map (2026-12-21, branch `claude/start-game-project-HSh7Z` over `2026-11-17mo`, not stamped)
 - **The owner:** "The followers should not have ultimate bars that charge up on the world map. They have little blinking indicators above their head that need to be removed. They don't really need any sort of bar, maybe just something that says their name."
 - **Decision:** out of a card battle your followers draw no Ultimate, health or XP bar over their heads (nor the ▲), only their name plate: own name, else form's name, else class; no level. Battles, robots' forms and the website's background unchanged; the charge kept in the data.

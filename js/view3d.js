@@ -263,7 +263,7 @@ function view3dTop(a) { return VIEW3D.view.top(a); }
 // k: a unit's own thing the view draws for it, by kind ("fireOrbit": the Quillstone's three orbiting fireballs, js/draw.js), the unit given as o. A shot in flight (followerProjectiles) is asked as an effect is.
 function view3dOwnsFx(o, k) { return VIEW3D.showing && !!o && !!VIEW3D.view && typeof VIEW3D.view.owns === "function" && VIEW3D.view.owns(o, k); }
 
-// ── THE CAMERA'S CONTROLS (the 3D view only): four round buttons under QUESTS (turn left, turn right, zoom out, zoom in); on an iPad one finger swiped sideways turns (the room goes round
+// ── THE CAMERA'S CONTROLS (the 3D view only): four round buttons under QUESTS (turn left, turn right, zoom out, zoom in; in a card battle in the glass look, a glass bar at the top right: below); on an iPad one finger swiped sideways turns (the room goes round
 // with it, and settles on a quarter turn) and two fingers pinched zoom; on a computer a drag sideways turns as a swipe does, the wheel zooms, [ and ] turn, - and = zoom.
 // The buttons' places and sizes are the agent's.
 const _V3BTN = { r: 17, y0: 80, y: 80, xs: [28, 70, 122, 164], acts: [() => view3dTurnBy(-1), () => view3dTurnBy(1), () => view3dZoomBy(-1), () => view3dZoomBy(1)], shown: false };
@@ -276,8 +276,15 @@ function _v3panelUp() { return (typeof _lastPanelOpen !== "undefined" && _lastPa
 let _v3btnAt = -1, _v3btnV = 0;
 function _v3btnTop() { const at = typeof _perf !== "undefined" && _perf ? _perf.t0 : -1; if (at > 0 && at === _v3btnAt) return _v3btnV; _v3btnAt = at; return (_v3btnV = _v3btnTop0()); }
 function _v3btnTop0() { try { if (document.body && document.body.classList.contains("deckgauge")) { const z = document.getElementById("zoneLine"), r = z && z.getBoundingClientRect(); if (r && r.height > 0) return Math.round(r.bottom) + 8 + _V3BTN.r; } } catch (e) {} return _V3BTN.y0; }
+// IN A CARD BATTLE, IN THE GLASS LOOK (the owner, 2026-12-21: "B: each corner a job"): the four are one glass bar of page buttons in the top right corner (#cbScreen .cb-cam, made with the
+// battle screen: js/cardbattle.js _cbMake), not drawn here; shown while the view draws and no panel is up. Its turns are never dimmed: in a battle the view counts as swinging the whole time
+// (view3d/gameview.js swinging: the battle's camera is not the game's), and they turn it all the same. ?glass=off keeps the round ones
+function view3dCamBar() { const b = typeof document !== "undefined" ? document.body : null; return !!b && b.classList.contains("cb-on") && !b.classList.contains("noglass"); }
+let _v3bar = null;
 function view3dDrawButtons() {
     _V3BTN.shown = false;
+    if (view3dCamBar()) { const bar = _v3bar && _v3bar.isConnected ? _v3bar : (_v3bar = document.querySelector("#cbScreen .cb-cam")); if (bar) { const on = VIEW3D.showing && !_v3panelUp(); if (bar.hidden === on) bar.hidden = !on; return; } }
+    else if (_v3bar && !_v3bar.hidden) _v3bar.hidden = true;
     if (!VIEW3D.showing || _v3panelUp() || (typeof showcaseOn === "function" && showcaseOn())) return;   // (the catalog's stage turns and zooms by its own touch: js/showcase.js)
     // under QUESTS; while the dialogue's box hangs there (js/dialogue.js, drawn just before: _dlgBox), under the box
     const B = typeof _dlgBox !== "undefined" ? _dlgBox : null, R = _V3BTN.r, Y = _v3btnTop();
