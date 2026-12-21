@@ -6128,6 +6128,15 @@ function unitTypeLabel(a) {
     }
     return "";
 }
+function followerMapName(a) {
+    if (!a)
+        return "";
+    if (a.nick)
+        return String(a.nick).toUpperCase();
+    if (a.evolved && typeof EVOLUTIONS !== "undefined" && EVOLUTIONS[a.evolved])
+        return EVOLUTIONS[a.evolved].name;
+    return roleLabel(a.role);
+}
 function drawUnitTag(a, cx, y, drawCtx) {
     if (!a || !Number.isFinite(a.level) || (drawCtx && drawCtx !== ctx))
         return;
@@ -6138,7 +6147,7 @@ function drawUnitTag(a, cx, y, drawCtx) {
     const myEl = ally && a.element && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(e => e.id === a.element) : null;
     const col = myEl ? myEl.color : ally ? "#19e6c1" : elDef ? elDef.color : "#ff8a6a";
     const role = ally && a.isFollower ? (a.role === "sniper" || a.role === "camper" ? a.role : "brawler") : null;
-    const label = "Lv " + a.level + " " + unitTypeLabel(a);
+    const label = typeof followerShowsNameOnly === "function" && followerShowsNameOnly(a) ? followerMapName(a) : "Lv " + a.level + " " + unitTypeLabel(a);
     const k = typeof view3dTagScale === "function" ? view3dTagScale() : 1;
     if (k !== 1) {
         ctx.save();
@@ -8617,6 +8626,9 @@ function _virusSprite(actor, flash, er, eg, eb, wc) {
     _virusSprites.set(key, cv);
     return cv;
 }
+function followerShowsNameOnly(a) {
+    return !!a && !!a.isFollower && a.team === "green" && !a.isRival && !(typeof cardBattleActive === "function" && cardBattleActive());
+}
 function _drawVirus(actor, px, py, drawCtx) {
     if (_virusCountFrame !== frame) {
         _virusesOnScreen = _virusesCounting;
@@ -8626,13 +8638,14 @@ function _drawVirus(actor, px, py, drawCtx) {
     _virusesCounting++;
     const _bare = typeof attractOn === "function" && attractOn();
     const _bvHud = typeof battleHidesUnitHud === "function" && battleHidesUnitHud(actor);
-    if (!_bare && !_bvHud)
+    const _mapName = followerShowsNameOnly(actor);
+    if (!_bare && !_bvHud && !_mapName)
         drawHealthBar(px - 14, py - 76, 28, 6, actor.health, actor.maxHealth, drawCtx, actor.team === "green", typeof unitLagPct === "function" ? unitLagPct(actor) : 0);
-    if (!_bare && actor.isFollower && actor.team === "green")
+    if (!_bare && !_mapName && actor.isFollower && actor.team === "green")
         drawXpBar(px - 14, py - 69, 28, 3, actor, drawCtx);
     if (!_bare && !_bvHud && typeof drawUnitTag === "function")
         drawUnitTag(actor, px, py - 87, drawCtx);
-    if (actor.isFollower && typeof actor.ultimateCharge === "number" && typeof followerUltimate === "function" && followerUltimate(actor)) {
+    if (!_mapName && actor.isFollower && typeof actor.ultimateCharge === "number" && typeof followerUltimate === "function" && followerUltimate(actor)) {
         const _uc = Math.max(0, Math.min(100, actor.ultimateCharge));
         const _ucFull = _uc >= 100;
         const _elDef = ELEMENTS.find(e => e.id === actor.element);
@@ -8708,7 +8721,8 @@ function _drawVirus(actor, px, py, drawCtx) {
         drawCtx.stroke();
         drawCtx.shadowBlur = 0;
         drawCtx.restore();
-        drawHealthBar(px - 14, py - 75, 28, 4, actor.health, actor.maxHealth, drawCtx);
+        if (!_mapName)
+            drawHealthBar(px - 14, py - 75, 28, 4, actor.health, actor.maxHealth, drawCtx);
         return;
     }
     const wc = actor.walkCycle || 0;

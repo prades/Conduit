@@ -210,34 +210,50 @@ async function boot(store) {
         same(r.half.join(), '#05070f,' + r.col[0], 'the dark slab, then the fill'); ok(near(r.edge[0], 100 + 2 + 26 * 84.5 / 169, 1e-6), 'the fill\'s edge is half way (115): ' + r.edge); same(r.empty.join(), '#05070f', 'an empty bar has no fill'); same(r.nobody, 0, 'nobody: nothing');
         ok(new Set([r.soon0[1], r.soon1[1]]).size === 2 && [r.soon0[1], r.soon1[1]].includes(r.col[1]), 'a follower one level from evolving breathes: ' + r.soon0 + ' / ' + r.soon1);
     });
-    check('…it is drawn over every follower that is on show, and over nothing else: not an enemy (a robot\'s form; nor a clone, until the clones went, 2026-12-11; nor an egg waiting on its pad, until the recruitment posts were removed, 2026-11-24)', () => {
+    check('…it is drawn over nothing on the map since 2026-12-21 (the owner: "They don\'t really need any sort of bar"): not a follower of yours out of a card battle, not an enemy (a robot\'s form)', () => {
         const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival)); canvas.width = 1280; canvas.height = 860; const fs = [${FOL('', 3, 1)}, ${FOL('', 4, 1)}]; fs.forEach((f, i) => { f.x = player.x + 1 + i; f.y = player.y + 1; });
             const foe = __foe(crystal.x, crystal.y, { exact: true }); foe.x = player.x - 1; foe.y = player.y - 1; foe.update = () => {};
             const seen = []; const was = drawXpBar; drawXpBar = (x, y, w, h, u) => seen.push(u); try { render(); } finally { drawXpBar = was; }
             const o = { mine: fs.every(f => seen.includes(f)), foe: seen.includes(foe), only: seen.every(u => u.isFollower && u.team === 'green') }; fs.forEach(f => f.dead = true); foe.dead = true; return o; })()`);
-        same(r.mine, true, 'a follower has its bar'); same(r.foe, false, 'an enemy has none'); same(r.only, true, 'only followers');
+        same(r.mine, false, 'a follower on the map has none'); same(r.foe, false, 'an enemy has none'); same(r.only, true, 'only followers');
     });
 
     console.log('\nTHE LABEL');
-    check('THE ASK: level and kind over the bar — "Lv 5 FIRE BRAWLER" for a follower, "Lv n <ITS FORM>" for a robot\'s form (an ant\'s and a clone\'s went with them, 2026-12-11)', () => {
+    check('THE ASK: a follower of yours on the map says its name alone (the owner, 2026-12-21: "maybe just something that says their name": its class unevolved, no level); a robot\'s form "Lv n <ITS FORM>" (an ant\'s and a clone\'s went with them, 2026-12-11)', () => {
         const r = run(`(function(){ const f = ${FOL('aggressive', 2, 0)}; const p = __foe(__O.x, __O.y, { form: 'quillstone', level: 4, exact: true }); p.dead = true;
             const said = []; const keep = drawPlate; drawPlate = (t, col, x, y, chip) => { if (!chip) said.push(t); return true; };
             try { drawUnitTag(f, 0, 0, ctx); drawUnitTag(p, 0, 0, ctx); } finally { drawPlate = keep; }
-            return { said, p: p.level, name: EVOLUTIONS.quillstone.name, role: f.role.toUpperCase() }; })()`);
-        same(r.said[0], 'Lv 5 FIRE ' + r.role, 'follower');
+            return { said, p: p.level, name: EVOLUTIONS.quillstone.name, role: roleLabel(f.role) }; })()`);
+        same(r.said[0], r.role, 'follower');
         same(r.said[1], 'Lv 4 ' + r.name, 'a robot\'s form');
     });
-    check('it is drawn over every unit\'s health bar: a follower\'s and a robot\'s form\'s', () => {
+    check('it is drawn over every unit: a follower\'s (no health bar under it on the map since 2026-12-21) and over a robot\'s form\'s health bar', () => {
         const src = fs.readFileSync(path.join(ROOT, 'js/draw.js'), 'utf8');
         ok(/drawHealthBar\(px-14, py-76[^\n]*\n[^\n]*\n[^\n]*\n\s*if \(!_bare && !_bvHud && typeof drawUnitTag === "function"\) drawUnitTag\(actor, px, py - /.test(src), 'not called with the health bar (js/draw.js _drawVirus)');
         const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival)); canvas.width = 1280; canvas.height = 860; const f = ${FOL('', 3, 1)}; f.x = player.x + 1; f.y = player.y + 1;
             const foe = __foe(player.x - 1, player.y - 1, { exact: true }); foe.update = () => {};
             // (an enemy that near starts the battle view, which hides every tag on purpose: its health on the roster, js/battleview.js battleHidesUnitHud; held off for this one frame)
             const tags = [], bars = []; const wt = drawUnitTag, wb = drawHealthBar, wh = battleHidesUnitHud;
-            drawUnitTag = function (u) { tags.push(u); return wt.apply(this, arguments); }; drawHealthBar = function () { bars.push(1); return wb.apply(this, arguments); }; battleHidesUnitHud = () => false;
+            drawUnitTag = function (u) { tags.push(u); return wt.apply(this, arguments); }; drawHealthBar = function () { bars.push(arguments[7]); return wb.apply(this, arguments); }; battleHidesUnitHud = () => false;
             try { render(); } finally { drawUnitTag = wt; drawHealthBar = wb; battleHidesUnitHud = wh; }
-            const o = { mine: tags.includes(f), foe: tags.includes(foe), bars: bars.length }; f.dead = true; foe.dead = true; return o; })()`);
-        same(r.mine, true, 'a follower has its tag'); same(r.foe, true, 'a robot\'s form has its tag'); ok(r.bars >= 2, 'health bars drawn: ' + r.bars);
+            const o = { mine: tags.includes(f), foe: tags.includes(foe), foeBars: bars.filter(b => b === false).length, myBars: bars.filter(b => b === true).length }; f.dead = true; foe.dead = true; return o; })()`);
+        same(r.mine, true, 'a follower has its tag'); same(r.foe, true, 'a robot\'s form has its tag'); ok(r.foeBars >= 1, 'an enemy\'s health bar drawn: ' + r.foeBars); same(r.myBars, 0, 'no follower\'s health bar on the map');
+    });
+    check('A FOLLOWER ON THE MAP SHOWS ONLY ITS NAME (the owner, 2026-12-21: "The followers should not have ultimate bars that charge up on the world map [...] maybe just something that says their name"): no health, XP or Ultimate bar, no blinking ▲; its own name, else its form\'s; in a card battle its bars as before', () => {
+        const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival)); canvas.width = 1280; canvas.height = 860; const f = ${FOL('', 1, 1)}; f.x = player.x + 1; f.y = player.y + 1; f.evolved = 'quillstone'; f.ultimateCharge = 100;
+            const o = {}; const wt = drawPlate, wb = drawHealthBar, wx = drawXpBar, wh = battleHidesUnitHud, wf = ctx.fillText, wc = cardBattleActive, wu = followerUltimate; followerUltimate = a => a && a.evolved ? FORM_ULTIMATES[a.evolved] || {} : null;   /* (its Ultimate open, whatever its energy: the ▲ is asked of both) */
+            const shot = () => { const p = [], b = [], x = [], t = []; drawPlate = function (s, col, cx, y, chip) { if (!chip) p.push(s); return wt.apply(this, arguments); }; drawHealthBar = function () { b.push(arguments[7]); return wb.apply(this, arguments); }; drawXpBar = function (a1, a2, a3, a4, u) { x.push(u === f); return wx.apply(this, arguments); };
+                ctx.fillText = function (s) { t.push(String(s)); return wf.apply(this, arguments); }; battleHidesUnitHud = () => false;
+                try { _drawVirus(f, 300, 300, ctx); } finally { drawPlate = wt; drawHealthBar = wb; drawXpBar = wx; ctx.fillText = wf; battleHidesUnitHud = wh; }
+                return { plates: p, bars: b.length, xp: x.length, up: t.includes('\u25b2') }; };
+            o.map = shot(); f.nick = 'Sparky'; o.nick = shot(); delete f.nick; f.evolved = null; o.egg = shot();
+            f.evolved = 'quillstone'; cardBattleActive = () => true; try { o.battle = shot(); } finally { cardBattleActive = wc; }
+            followerUltimate = wu; o.name = EVOLUTIONS.quillstone.name; o.role = roleLabel(f.role); f.dead = true; return o; })()`);
+        same(r.map.bars + ',' + r.map.xp + ',' + r.map.up, '0,0,false', 'on the map: no health bar, no XP bar, no ▲ (its Ultimate full)');
+        same(r.map.plates.join('|'), r.name, 'its form\'s name, no level');
+        same(r.nick.plates.join('|'), 'SPARKY', 'its own name');
+        same(r.egg.plates.join('|'), r.role, 'unevolved: its class');
+        ok(r.battle.bars >= 1 && r.battle.xp >= 1 && r.battle.up, 'in a card battle its bars as before: ' + JSON.stringify(r.battle));
     });
 
     console.log('\nKEEPING IT (the facility\'s save, js/facilitysave.js)');

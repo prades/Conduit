@@ -2,6 +2,13 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-21
+
+### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over `2026-11-17mo`) · FOLLOWERS SHOW ONLY THEIR NAME ON THE MAP
+- **The ask** (the owner, 2026-12-21: "The followers should not have ultimate bars that charge up on the world map [...] maybe just something that says their name").
+- **Built:** out of a card battle your followers have no Ultimate bar (nor its pulse and blinking ▲), health bar or XP bar over their heads; their plate says their name, else their form's, else their class, with no level (`js/draw.js` `followerShowsNameOnly`, `_drawVirus`; `js/levels.js` `followerMapName`). In a battle, the robots' forms and enemies as before; the 3D view's overlay is the same code. `UI-STYLE.md`, `DECISION-LOG.md`.
+- **Tests:** `tests/levels.js` (A FOLLOWER ON THE MAP SHOWS ONLY ITS NAME, and the XP bar and label checks changed), `tests/status.js`, `tests/battlelook.js`.
+
 ## 2026-12-20
 
 ### Build `2026-11-17mo` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17mn`) · THE TUTORIAL'S EVOLVE HOLD LIFTED

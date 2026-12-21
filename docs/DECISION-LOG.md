@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: followers show only their name on the map (2026-12-21, branch `claude/start-game-project-HSh7Z` over `2026-11-17mo`, not stamped)
+- **The owner:** "The followers should not have ultimate bars that charge up on the world map. They have little blinking indicators above their head that need to be removed. They don't really need any sort of bar, maybe just something that says their name."
+- **Decision:** out of a card battle your followers draw no Ultimate, health or XP bar over their heads (nor the ▲), only their name plate: own name, else form's name, else class; no level. Battles, robots' forms and the website's background unchanged; the charge kept in the data.
+- **The agent's, provisional:** the status chip kept over the plate; the plate's place and style unchanged.
+- **Canonical:** `UI-STYLE.md` (the squad bar's notes, "Over a follower on the map"). **Code:** `js/draw.js` `followerShowsNameOnly`, `_drawVirus`; `js/levels.js` `followerMapName`, `drawUnitTag`.
 ## DECISION: followers evolve at any level (2026-12-20, branch `claude/start-game-project-HSh7Z` over `2026-11-17mm`, not stamped)
 - **The owner:** "we should make it to where the followers can evolve whenever"; asked: "Any level, still an energy chip", "Anywhere out of battle", "Keeps its level", "Yes, eggs too".
 - **Decision:** no level to evolve (was 8): one energy chip of the element given up, out of a battle under way, anywhere; it keeps its level; an egg can evolve the moment you have it. The Circuit tutorial's hold until the Crystal's beat stays. **Supersedes** `INSTINCT-BATTLES.md` rule 12's "at level 8 or above".
