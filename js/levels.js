@@ -255,7 +255,7 @@ function drawUnitTag(a, cx, y, drawCtx) {
 }
 function _drawUnitTagIn(a, ally, col, role, label, cx, y) {
     if (typeof drawPlate === "function" && drawPlate(label, col, cx, y, false, role)) {
-        const st = ally && typeof unitStatus === "function" ? unitStatus(a) : null;
+        const st = ally && typeof unitStatus === "function" && !(typeof followerShowsNameOnly === "function" && followerShowsNameOnly(a)) ? unitStatus(a) : null;   // (your follower on the map: no status chip either, its name alone, the owner, 2026-12-21: "Yes")
         if (st && st.text !== "FOLLOWING") drawPlate(st.text, st.col, cx, y - 15, true);   // plain following is the usual state: no chip
     } else cachedText(label, "bold 7px monospace", col, cx, y);
 }

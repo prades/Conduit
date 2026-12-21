@@ -69,11 +69,13 @@ The owner, 2026-12-20: "I want to polish the ui during and off battles. Let's do
 
 **The agent's, provisional:** the tints, gloss, edges and glow; the order in the strip; the bays' words (the level alone, FOLLOWING left out); the chips' look; the tabs' size and the words on them; the drag's thresholds (`CC_DRAG`: 10 px up to lift, 14 px across to let the strip scroll); the drop tag above the card; the slot's hint words; the dimming while a slot waits; `partyPutInSlot`'s rules (out goes the one in a full slot; two members trade); THE EVOLVE BUTTON's place, words, icon and gold, and its showing dim before it is ready; the strip's fade (50 px, on the slant); the strip cards' class icons for a Mage (a rune-stone) and a Technician (gears), the equip tabs as pictures only (the card's name in its label: its name did not fit), the sorted stat's number alone; how far the picture's colour reaches under the stats and how it fades.
 
+**In glass since 2026-12-21:** the card shop's sheet (`CARD-SHOP.md` §5), a storefront of its own.
+
 **Not yet in glass:** the member card on the fly (a bay tapped: EQUIPMENT / STRATEGY), the dialogue box, the card picker, the deck's sheet and the other sheets and pop-ups (the owner picked "the menus" with the roster first).
 
 **Checked:** `tests/glass.js` (in a real browser at 1366 × 886: the HUD's strip, lens, bays and core measured; the roster's slots, hint, column, tabs, a card put on, a slot tapped then a follower, a drag up onto a slot; the same with `?glass=off` as before), `tests/cardbattle.js` (the pins), `tests/cardfan.js` (the shelf). Seen in the real page at 1366 × 886, 1180 × 820, 1024 × 768 and 820 × 1180. Not seen on a real iPad: the blur behind the whole roster while the 3D view draws behind it may cost an old iPad its frame rate (`OPEN-QUESTIONS.md`).
 
-## The battle screen's top corners on small and regular iPads (2026-12-21; the owner's pick B; branch `claude/friendly-thompson-w581x0` over build `2026-11-17mq`, not stamped)
+## The battle screen's top corners on small and regular iPads (2026-12-21; the owner's pick B; build `2026-11-17mu`, branch `claude/friendly-thompson-w581x0`)
 
 The owner, 2026-12-21: "absolute chaos on the battle screen when it comes to seeing the energy bank and the little camera shifting switches and everything clustered at the top left. So let's redesign that for small iPads as well as regular size iPads." Three drafts were shown on the real page at an iPad mini's 1133 × 690 (landscape in Safari) and 744 × 1080 (upright): A, one tidy column at the top left; **B, each corner a job**; C, the camera tucked away behind one button. The owner picked **"B: each corner a job"**. In the glass look only; `?glass=off` is as it was.
 

@@ -58,7 +58,7 @@ function cardsOpenShop() {
 }
 // THE CARD SHOP (docs/CARD-SHOP.md, stage 2): is it here (the hexagon floor, ?hexfloor), and its sheet opened from the counter
 function cardShopHere() { return typeof HEX_FLOOR_ON !== "undefined" && !!HEX_FLOOR_ON; }
-function cardShopOpen() { return cardsOpen({ shop: true }); }
+function cardShopOpen() { _cdGsVisit++; return cardsOpen({ shop: true }); }   // (a visit: the Stocker's next line, _cdGsLine)
 function cardShopIsOpen() { return cardsPanelOpen && !!_cdOpts.shop; }
 function cardsOpen(opts) {
     const root = document.getElementById("cardsRoot"); if (!root) return false;
@@ -207,30 +207,36 @@ function _cdRv(L, box) { return { pack: L.pack, ids: L.ids.slice(), fresh: L.fre
 function _cdForGood() { return typeof equipAllForGood === "function" && equipAllForGood(); }
 function _cdNewTag() { return _cdForGood() ? "NEW · YOURS FOR GOOD" : "NEW · FOUND FOR THIS RUN"; }
 function _cdDupTag(c) { return "DUPLICATE · +◆" + equipSellPrice(c) + " SHARDS (YOU HAVE IT)"; }   // (a card the collection already holds pays its sale value: js/cards.js equipPackOpen)
-function _cdPackBox(pack) {
-    pack = pack || EQUIP_PACK;
-    const box = _cdEl("div", "cd-pack"), why = equipPackWhyNot(pack), key = pack === EQUIP_PACK ? "pack" : "pack:" + pack.id, armed = _cdArmed(key);
-    box.appendChild(_cdBtn(armed ? "TAP AGAIN TO OPEN" : "OPEN A PACK ◆" + pack.price, why || (armed ? "◆" + pack.price + " OF YOUR SHARDS · " + _cdPackCards(pack) + " CARDS" : _cdPackCards(pack) + " CARDS · " + (pack.energy ? pack.energy + " ENERGY · " : "") + _cdPackGuarantee(pack) + " AT LEAST"), "#ffe733", _cdTwoTaps(key, () => {
+function _cdPackOpenBtn(pack, short) {   // its OPEN button (two taps); short: the glass shop's words
+    const why = equipPackWhyNot(pack), key = pack === EQUIP_PACK ? "pack" : "pack:" + pack.id, armed = _cdArmed(key);
+    return _cdBtn(armed ? "TAP AGAIN TO OPEN" : (short ? "OPEN ◆" : "OPEN A PACK ◆") + pack.price, why || (armed ? "◆" + pack.price + " OF YOUR SHARDS · " + _cdPackCards(pack) + " CARDS" : _cdPackCards(pack) + " CARDS · " + (pack.energy ? pack.energy + " ENERGY · " : "") + _cdPackGuarantee(pack) + " AT LEAST"), "#ffe733", _cdTwoTaps(key, () => {
         if (equipPackOpen(undefined, pack) && equipPackLast) _cdReveal = _cdRv(equipPackLast);   // (its cards come out of it: _cdRevealBox; its ENERGY CARDS after them)
-    }), !!why));
-    // ITS BOOSTER BOX (stage 2 of the card shop): six packs of it for five's price, two taps, opened one after another (each its own reveal; CONTINUE brings the next)
+    }), !!why);
+}
+function _cdPackBoxBtn(pack, short) {   // ITS BOOSTER BOX (stage 2 of the card shop): six packs of it for five's price, two taps, opened one after another (each its own reveal; CONTINUE brings the next)
     const bkey = "box:" + pack.id, bwhy = shopBoxWhyNot(pack), bp = shopBoxPrice(pack), barmed = _cdArmed(bkey), n = EQUIP_MARKET.box.packs;
-    const bb = _cdBtn(barmed ? "TAP AGAIN TO OPEN THE BOX" : "OPEN A BOX ◆" + bp, bwhy || (barmed ? "◆" + bp + " OF YOUR SHARDS · " + n + " PACKS, ONE AFTER ANOTHER" : n + " PACKS FOR THE PRICE OF " + EQUIP_MARKET.box.pays + " · ONE AFTER ANOTHER"), "#ffb347", _cdTwoTaps(bkey, () => {
+    const bb = _cdBtn(barmed ? "TAP AGAIN TO OPEN THE BOX" : short ? "BOX · " + n + " FOR " + EQUIP_MARKET.box.pays + " · ◆" + bp : "OPEN A BOX ◆" + bp, bwhy || (barmed ? "◆" + bp + " OF YOUR SHARDS · " + n + " PACKS, ONE AFTER ANOTHER" : n + " PACKS FOR THE PRICE OF " + EQUIP_MARKET.box.pays + " · ONE AFTER ANOTHER"), "#ffb347", _cdTwoTaps(bkey, () => {
         const got = shopBoxOpen(pack); if (!got) return;
         const rv = got.map((L, i) => _cdRv(L, { i: i + 1, n: got.length })); _cdReveal = rv.shift(); _cdRevealQueue = rv;
-    }), !!bwhy); bb.classList.add("cd-boxbtn"); box.appendChild(bb);
-    if (equipPackLast && (equipPackLast.pack || EQUIP_PACK.id) === pack.id) {
-        box.appendChild(_cdEl("div", "cd-note", "THE LAST PACK"));
-        const row = _cdEl("div", "cd-row");
-        // EQUIP NOW under each of them too (the owner, 2026-11-27: "after I see the cards, I'll click something and it'll go away. It'll go back to the shop menu and it'll show the pack, but it'll be under
-        // the last pack menu. And all of those options, you can't equip them. So make it to where you can equip those energy cards and you can equip those item cards from that screen"): the reveal's own
-        // button (_cdEquipNowBtn: the EQUIP NOW pop-out, or why not), so a card can still go on after the reveal is closed
-        equipPackLast.ids.map(typeof equipPackCard === "function" ? equipPackCard : equipCard).filter(Boolean).forEach(c => { const s = _cdCard(c, "found");
-            if (c.kind === "tactic") { s.appendChild(_cdEl("div", "cd-worn", "CARD · YOU OWN " + tacticOwned(c.tacticId) + " · FOR YOUR DECKS")); row.appendChild(s); return; }   // (step 5: a tactic card dealt, built into a deck on the DECKS tab)
-            s.appendChild(_cdEl("div", "cd-worn", equipPackLast.fresh.indexOf(c.id) >= 0 ? _cdNewTag() : _cdDupTag(c))); s.appendChild(_cdEquipNowBtn(c)); row.appendChild(s); });
-        for (const el of equipPackLast.energy || []) { const c = typeof energyCardOf === "function" ? energyCardOf(el) : null; if (!c) continue; const s = _cdCard(c, "found"); s.appendChild(_cdEl("div", "cd-worn", "ENERGY CHIP · YOU HOLD " + energyCount(el))); s.appendChild(_cdEquipNowBtn(c)); row.appendChild(s); }   // (its ENERGY CARDS: js/energy.js)
-        box.appendChild(row);
-    }
+    }), !!bwhy); bb.classList.add("cd-boxbtn"); return bb;
+}
+function _cdPackLast(pack, box) {   // what the last pack of it dealt, under it (nothing when the last pack was another)
+    if (!(equipPackLast && (equipPackLast.pack || EQUIP_PACK.id) === pack.id)) return;
+    box.appendChild(_cdEl("div", "cd-note", "THE LAST PACK"));
+    const row = _cdEl("div", "cd-row");
+    // EQUIP NOW under each of them too (the owner, 2026-11-27: "after I see the cards, I'll click something and it'll go away. It'll go back to the shop menu and it'll show the pack, but it'll be under
+    // the last pack menu. And all of those options, you can't equip them. So make it to where you can equip those energy cards and you can equip those item cards from that screen"): the reveal's own
+    // button (_cdEquipNowBtn: the EQUIP NOW pop-out, or why not), so a card can still go on after the reveal is closed
+    equipPackLast.ids.map(typeof equipPackCard === "function" ? equipPackCard : equipCard).filter(Boolean).forEach(c => { const s = _cdCard(c, "found");
+        if (c.kind === "tactic") { s.appendChild(_cdEl("div", "cd-worn", "CARD · YOU OWN " + tacticOwned(c.tacticId) + " · FOR YOUR DECKS")); row.appendChild(s); return; }   // (step 5: a tactic card dealt, built into a deck on the DECKS tab)
+        s.appendChild(_cdEl("div", "cd-worn", equipPackLast.fresh.indexOf(c.id) >= 0 ? _cdNewTag() : _cdDupTag(c))); s.appendChild(_cdEquipNowBtn(c)); row.appendChild(s); });
+    for (const el of equipPackLast.energy || []) { const c = typeof energyCardOf === "function" ? energyCardOf(el) : null; if (!c) continue; const s = _cdCard(c, "found"); s.appendChild(_cdEl("div", "cd-worn", "ENERGY CHIP · YOU HOLD " + energyCount(el))); s.appendChild(_cdEquipNowBtn(c)); row.appendChild(s); }   // (its ENERGY CARDS: js/energy.js)
+    box.appendChild(row);
+}
+function _cdPackBox(pack) {
+    pack = pack || EQUIP_PACK;
+    const box = _cdEl("div", "cd-pack");
+    box.appendChild(_cdPackOpenBtn(pack)); box.appendChild(_cdPackBoxBtn(pack)); _cdPackLast(pack, box);
     return box;
 }
 
@@ -288,32 +294,38 @@ function _cdFindApply() {
 }
 function _cdFitDeck() { return typeof decksInGame === "function" && decksInGame() && typeof deckAt === "function" ? deckAt(deckInUseIndex()) : null; }   // (the shop's: the deck in use; none outside the new game)
 // ── THE CARD SHOP'S PANELS (docs/CARD-SHOP.md, stage 2): PACKS, SINGLES and SELL; the rules are js/cards.js shop* ──
-const _CD_SHOP_TABS = [["packs", "PACKS"], ["browse", "BROWSE"], ["singles", "SINGLES"], ["sell", "SELL"]], _CD_SHOP_KINDS = [["equip", "EQUIP"], ["tactic", "CARDS"], ["energy", "ENERGY CHIPS"]];   /* (ENERGY CHIPS AND CARDS, the owner, 2026-12-20: "DECK / ENERGY CHIPS / CARDS"; they read TACTIC and ENERGY) */
+const _CD_SHOP_TABS = [["packs", "PACKS"], ["singles", "SINGLES"], ["sell", "SELL"]], _CD_SHOP_KINDS = [["equip", "EQUIP"], ["tactic", "CARDS"], ["energy", "ENERGY CHIPS"]];   /* (ENERGY CHIPS AND CARDS, the owner, 2026-12-20: "DECK / ENERGY CHIPS / CARDS"; they read TACTIC and ENERGY) */
 function _cdShopSub(k) {   // what each panel holds, in a line (the shop's tabs)
     if (k === "packs") return equipPacksOnSale().map(p => p.name).join(" · ") + " · BOXES";
-    if (k === "browse") return "LOOK AT EVERY CARD · " + shopSinglesKeys().length;   // (EASY TO SEE, the owner 2026-12-06: "a browse feature separate to where you can just look at them")
     if (k === "singles") return "BUY ANY CARD · " + shopSinglesKeys().length + " ON SALE";
     return "YOUR CARDS · " + Math.round(EQUIP_MARKET.sell * 100) + "% OF A CARD'S VALUE";
 }
-// the KIND and RARITY filters over a list of keys; returns the keys they let through (a kind with none is passed over for one that has some)
-function _cdShopFilter(body, keys) {
+// the KIND and RARITY filters over a list of keys; returns the keys they let through (a kind with none is passed over for one that has some). In parts, for the glass shop's toolbar too (_cdGsTools)
+function _cdShopSort(keys) {   // the keys by kind, the kind shown, its rarities present
     const by = { equip: [], tactic: [], energy: [] }; for (const k of keys) { const kd = shopKind(k); if (by[kd]) by[kd].push(k); }
     if (!by[_cdShopKind].length) { const f = _CD_SHOP_KINDS.find(([k]) => by[k].length); if (f) _cdShopKind = f[0]; }
-    const bar = _cdEl("div", "cd-deckbar cd-shopbar"); bar.appendChild(_cdEl("span", "cd-dlab", "KIND"));
-    _CD_SHOP_KINDS.forEach(([k, t]) => { const b = _cdEl("button", "cd-view" + (_cdShopKind === k ? " on" : ""), t + " " + by[k].length); b.type = "button"; b.setAttribute("aria-pressed", _cdShopKind === k ? "true" : "false"); b.setAttribute("data-kind", k);
-        if (!by[k].length) b.disabled = true; else _cdClick(b, () => { if (_cdShopKind !== k) { _cdShopKind = k; _cdShopRar = "all"; _cdArm = null; cardsRender(true); } }); bar.appendChild(b); });
     const list = by[_cdShopKind], rs = _cdShopKind === "energy" ? [] : EQUIP_RARITIES.map(r => r.id).filter(r => list.some(k => (shopCard(k) || {}).rarity === r));
     if (_cdShopRar !== "all" && rs.indexOf(_cdShopRar) < 0) _cdShopRar = "all";
-    if (rs.length > 1) {
-        bar.appendChild(_cdEl("span", "cd-dlab sep", "RARITY"));
-        [["all", "ALL"]].concat(rs.map(r => [r, equipRarityLabel({ rarity: r })])).forEach(([r, t]) => { const b = _cdEl("button", "cd-sort" + (_cdShopRar === r ? " on" : ""), t); b.type = "button"; b.setAttribute("aria-pressed", _cdShopRar === r ? "true" : "false"); b.setAttribute("data-rarity", r);
-            _cdClick(b, () => { if (_cdShopRar !== r) { _cdShopRar = r; _cdArm = null; cardsRender(true); } }); bar.appendChild(b); });
-    }
+    return { by, list, rs };
+}
+function _cdKindBtn(k, t, n) {
+    const b = _cdEl("button", "cd-view" + (_cdShopKind === k ? " on" : ""), t + " " + n); b.type = "button"; b.setAttribute("aria-pressed", _cdShopKind === k ? "true" : "false"); b.setAttribute("data-kind", k);
+    if (!n) b.disabled = true; else _cdClick(b, () => { if (_cdShopKind !== k) { _cdShopKind = k; _cdShopRar = "all"; _cdArm = null; _cdBig = null; cardsRender(true); } }); return b;
+}
+function _cdRarBtns(bar, rs) {
+    [["all", "ALL"]].concat(rs.map(r => [r, equipRarityLabel({ rarity: r })])).forEach(([r, t]) => { const b = _cdEl("button", "cd-sort" + (_cdShopRar === r ? " on" : ""), t); b.type = "button"; b.setAttribute("aria-pressed", _cdShopRar === r ? "true" : "false"); b.setAttribute("data-rarity", r);
+        _cdClick(b, () => { if (_cdShopRar !== r) { _cdShopRar = r; _cdArm = null; cardsRender(true); } }); bar.appendChild(b); });
+}
+function _cdShopFind() { const D = _cdFitDeck(), inGame = typeof decksInGame === "function" && decksInGame(); return { D, bar: _cdFindBar({ q: _cdFind, set: q => { _cdFind = q; }, fits: _cdFits && !!D, toggle: () => { _cdFits = !_cdFits; }, label: "FITS MY DECK", off: D ? "" : inGame ? "NO DECK YET" : "NO DECKS HERE" }) }; }   // (FIND AND FIT: the box, and FITS MY DECK against the deck in use)
+function _cdShopPass(list, D) { return list.filter(k => (_cdShopRar === "all" || (shopCard(k) || {}).rarity === _cdShopRar) && !(_cdFits && D && !deckFits(D, k))); }
+function _cdShopFilter(body, keys) {
+    const S = _cdShopSort(keys), bar = _cdEl("div", "cd-deckbar cd-shopbar"); bar.appendChild(_cdEl("span", "cd-dlab", "KIND"));
+    _CD_SHOP_KINDS.forEach(([k, t]) => bar.appendChild(_cdKindBtn(k, t, S.by[k].length)));
+    if (S.rs.length > 1) { bar.appendChild(_cdEl("span", "cd-dlab sep", "RARITY")); _cdRarBtns(bar, S.rs); }
     body.appendChild(bar);
-    const D = _cdFitDeck(), inGame = typeof decksInGame === "function" && decksInGame();   // (FIND AND FIT: the box, and FITS MY DECK against the deck in use)
-    body.appendChild(_cdFindBar({ q: _cdFind, set: q => { _cdFind = q; }, fits: _cdFits && !!D, toggle: () => { _cdFits = !_cdFits; }, label: "FITS MY DECK", off: D ? "" : inGame ? "NO DECK YET" : "NO DECKS HERE" }));
-    if (_cdFits && D) body.appendChild(_cdFitLine(D, "YOUR DECK IN USE, " + D.name));
-    return list.filter(k => (_cdShopRar === "all" || (shopCard(k) || {}).rarity === _cdShopRar) && !(_cdFits && D && !deckFits(D, k)));
+    const F = _cdShopFind(); body.appendChild(F.bar);
+    if (_cdFits && F.D) body.appendChild(_cdFitLine(F.D, "YOUR DECK IN USE, " + F.D.name));
+    return _cdShopPass(S.list, F.D);
 }
 // a card of the shop: its face, then one slim row under it: what you hold (short) and its price tag, BUY ◆n or SELL +◆n (two taps); no tag in BROWSE. EASY TO SEE (the owner, 2026-12-06: "it's really
 // hard to read the cards in the shop [...] consolidate the little buy icon"): the face lies flat here (no tilt), a tap on it opens THE BIG VIEW on it (_cdBigBox), the list it was in to step through.
@@ -335,6 +347,7 @@ function _cdShopAct(key, mode, big) {   // its price tag (the grid) or its butto
 }
 function _cdShopSlab(key, sell, list, look) {
     const c = shopCard(key), kd = shopKind(key), eq = kd === "equip", s = _cdCard(c, eq && shopOwned(key) ? _cdStateOf(c) : ""), mode = look ? "look" : sell ? "sell" : "buy"; s.setAttribute("data-key", key); s.classList.add("cd-findable");
+    if (!look && _cdGlassShop()) return _cdGsSlab(s, key, sell, list, mode);   // (THE CARD SHOP IN GLASS: the whole card a tap, a small price tag)
     const art = s.querySelector ? s.querySelector(".cd-art") : null;
     if (art && list) { art.classList.add("cd-tapbig"); art.setAttribute("role", "button"); art.setAttribute("aria-label", "SEE " + (c.name || "IT") + " BIG"); _cdClick(art, () => { const keys = list.filter(k => cardSearchMatch(k, _cdFind)); _cdBig = { keys, i: Math.max(0, keys.indexOf(key)), mode }; _cdArm = null; cardsRender(true); }); }   // (the big view steps through what the search shows)
     const row = _cdEl("div", "cd-tagrow"); row.appendChild(_cdEl("div", "cd-worn cd-shopline", _cdShopHold(key, false)));
@@ -382,12 +395,8 @@ function _cdShopBody(body, sec, inSheet) {
         _CD_SHOP_TABS.forEach(([k, t]) => { const b = _cdEl("button", "cd-view" + (_cdShopTab === k ? " on" : ""), t); b.type = "button"; b.setAttribute("aria-pressed", _cdShopTab === k ? "true" : "false"); b.setAttribute("data-shop", k); _cdClick(b, () => { if (_cdShopTab !== k) { _cdShopTab = k; _cdArm = null; _cdBig = null; cardsRender(true); } }); bar.appendChild(b); });
         body.appendChild(bar);
     }
-    if (_cdShopTab === "browse") {
-        sec("BROWSE", "EVERY CARD IN THE GAME, JUST TO LOOK · TAP A CARD TO SEE IT BIG, THEN ◀ ▶ OR SWIPE THROUGH THEM · BUY THEM IN SINGLES");
-        const list = _cdShopFilter(body, shopSinglesKeys()), grid = _cdEl("div", "cd-grid cd-shop cd-browse");
-        list.forEach(k => grid.appendChild(_cdShopSlab(k, false, list, true)));
-        body.appendChild(list.length ? grid : _cdEl("div", "cd-note", "NO CARDS HERE"));
-    } else if (_cdShopTab === "singles") {
+    if (_cdGlassShop()) return _cdGsBody(body);   // THE CARD SHOP IN GLASS (below)
+    if (_cdShopTab === "singles") {
         const keys = shopSinglesKeys();
         sec("SINGLES", "EVERY CARD IN THE GAME, ITS PRICE UNDER IT · TAP THE PRICE, THEN AGAIN TO BUY · TAP A CARD TO SEE IT BIG");
         const list = _cdShopFilter(body, keys), grid = _cdEl("div", "cd-grid cd-shop");
@@ -405,6 +414,141 @@ function _cdShopBody(body, sec, inSheet) {
         for (const pack of equipPacksOnSale()) { sec(pack === EQUIP_PACK ? "BOOSTER PACK" : "BOOSTER PACK · " + pack.name, _cdPackSub(pack)); body.appendChild(_cdPackBox(pack)); }
         if (inSheet) { sec("REDEEM A CODE", "TYPE A CODE AND TAP REDEEM"); body.appendChild(_cdRedeemBox()); }   // (on the hexagon floor it is on the CARDS sheet's collection)
     }
+}
+
+// ── THE CARD SHOP IN GLASS (docs/CARD-SHOP.md §5; the owner, 2026-12-21: "update the card shop screen to reflect the new glass layout, and also make heavy edits to the card shop to where it's
+// more streamlined and contemporary"; the picks "Storefront", "Merge into SINGLES" (BROWSE gone, everywhere), "Tap card, then BUY", the keeper "Small, with lines"; the drafts design/shop/glass/
+// approved: "Build it", the row under the packs "Today's movers", YOUR CARDS "Keep it"). In the 3D game (glassOn) the counter's sheet is a storefront in clear glass:
+//   PACKS     each pack a big glass tile (its foil pack, its cards, OPEN ◆n and its BOX, two taps each, as before), YOUR CARDS beside them, TODAY'S MOVERS under them (cardShopMovers: the cards
+//             trading furthest from their usual price; a tap opens one in SINGLES), what the last pack dealt under that.
+//   SINGLES   a toolbar (the search, the kinds, FILTER ▾ holding the rarities and FITS MY DECK) over a grid of cards, each with a small price tag; a tap on a card opens it in the pane beside the
+//   and SELL  grid: what you hold, its price's move, its one BUY or SELL (two taps), ◀ ▶ through the list.
+//   THE STOCKER  small in a corner, its picture the counter's own (the prop's sprite), a line that changes with the tab and each visit (_cdGsLine).
+// ?glass=off and the 2D frame keep the sheet as it was. The rules are the same (js/cards.js shop*). The look, the lines, the pack tiles' colours and the movers' rule are the agent's, provisional.
+let _cdGsFilter = false, _cdGsVisit = 0;   // (the FILTER drawer open; the visits, for the Stocker's line)
+function _cdGlassShop() { return !!_cdOpts.shop && typeof glassOn === "function" && glassOn(); }
+function _cdGsPane(cls, k) { const p = _cdEl("div", "gs-pane " + cls); if (k) p.style.setProperty("--k", k); return p; }
+// TODAY'S MOVERS: the cards on sale trading furthest from their base value (THE CARD MARKET: only the cards used in battles move), the furthest first; [{ key, v, b, d }]
+function cardShopMovers(n) {
+    const out = []; if (typeof shopSinglesKeys !== "function") return out;
+    for (const k of shopSinglesKeys()) { const b = shopBaseValue(k), v = shopValue(k); if (b > 0 && v > 0 && v !== b) out.push({ key: k, v, b, d: (v - b) / b }); }
+    out.sort((x, y) => Math.abs(y.d) - Math.abs(x.d) || (x.key < y.key ? -1 : 1)); return out.slice(0, n || 5);
+}
+// THE STOCKER'S LINE: by the tab, one after another with each visit (the agent's words, provisional; the numbers the game's)
+function _cdGsLine() {
+    const pct = Math.round(EQUIP_MARKET.sell * 100), B = EQUIP_MARKET.box;
+    const L = { packs: ["NEW STOCK! MIND THE TOWER, MIND THE TOWER\u2014", "A BOX IS " + B.packs + " PACKS FOR THE PRICE OF " + B.pays + "! I'M PRACTICALLY GIVING THEM AWAY!", "FRESH PACKS! EVERY ONE SEALED. MOSTLY SEALED."],
+        singles: ["ANY CARD YOU LIKE! I THINK IT'S HERE. SOMEWHERE.", "PRICES MOVE WHEN CARDS WIN! I CAN'T KEEP UP!", "EVERY CARD IN THE GAME, ON ONE SHELF! WHICH SHELF? HOLD ON\u2014"],
+        sell: ["SELLING? " + pct + "% OF ITS PRICE. NO HAGGLING, I'M BUSY!", "CARDS IN A DECK STAY IN THE DECK! TAKE THEM OUT FIRST!", "I'LL TAKE IT! WHERE DO I PUT IT? I'LL FIND SOMEWHERE."] }[_cdShopTab] || [""];
+    return L[_cdGsVisit % L.length];
+}
+function _cdGsKeeper() {
+    const k = _cdGsPane("gs-keeper", "#ff7ab8"), pic = _cdEl("div", "gs-stocker"), A = typeof PROP_ATLAS !== "undefined" && PROP_ATLAS.giftshop, c = A && A.cells.stocker;
+    if (c && typeof imgSrc === "function") { const z = 1.4; pic.style.cssText = "width:" + Math.round(c.w * z) + "px;height:" + Math.round(c.h * z) + "px;background-image:url(" + imgSrc("img/props/giftshop.png") + ");background-size:" + Math.round(A.sheet[0] * z) + "px " + Math.round(A.sheet[1] * z) + "px;background-position:-" + Math.round(c.x * z) + "px -" + Math.round(c.y * z) + "px"; }
+    k.appendChild(pic); const t = _cdEl("div", "gs-say"); t.appendChild(_cdEl("div", "gs-kicker", "THE STOCKER")); t.appendChild(_cdEl("div", "gs-line", _cdGsLine())); k.appendChild(t);
+    return k;
+}
+function _cdGsBody(body) {
+    body.classList.add("gs-body");
+    if (_cdShopTab !== "singles" && _cdShopTab !== "sell") return _cdGsPacks(body);
+    const sell = _cdShopTab === "sell", keys = sell ? shopSellKeys() : shopSinglesKeys(), mode = sell ? "sell" : "buy";
+    const main = _cdEl("div", "gs-main"), side = _cdEl("div", "gs-side"); body.classList.add("gs-split"); body.appendChild(main); body.appendChild(side);
+    if (!keys.length) main.appendChild(_cdEl("div", "cd-note", sell ? "NOTHING TO SELL · YOUR CARDS COME FROM PACKS AND SINGLES" : "NO CARDS ON SALE HERE"));
+    else {
+        const list = _cdGsTools(main, keys), grid = _cdEl("div", "cd-grid cd-shop gs-grid");
+        list.forEach(k => grid.appendChild(_cdShopSlab(k, sell, list)));
+        main.appendChild(list.length ? grid : _cdEl("div", "cd-note", sell ? "NOTHING OF THIS KIND TO SELL" : "NO CARDS ON SALE HERE"));
+    }
+    side.appendChild(_cdGsDetail(mode)); side.appendChild(_cdGsKeeper());
+}
+// the toolbar: the search, the kinds, FILTER ▾ (its drawer: the rarities and FITS MY DECK); returns the keys let through
+function _cdGsTools(main, keys) {
+    const S = _cdShopSort(keys), F = _cdShopFind(), bar = _cdEl("div", "gs-tools cd-shopbar"), fits = F.bar.querySelector(".cd-fits"); if (fits) fits.remove();
+    bar.appendChild(F.bar);
+    const seg = _cdEl("div", "gs-seg"); _CD_SHOP_KINDS.forEach(([k, t]) => seg.appendChild(_cdKindBtn(k, t, S.by[k].length))); bar.appendChild(seg);
+    const nOn = (_cdShopRar !== "all" ? 1 : 0) + (_cdFits && F.D ? 1 : 0), f = _cdEl("button", "cd-view gs-filter" + (_cdGsFilter ? " open" : "") + (nOn ? " on" : ""), "FILTER" + (nOn ? " · " + nOn : "") + (_cdGsFilter ? " \u25b4" : " \u25be"));
+    f.type = "button"; f.setAttribute("aria-expanded", _cdGsFilter ? "true" : "false"); _cdClick(f, () => { _cdGsFilter = !_cdGsFilter; cardsRender(true); }); bar.appendChild(f);
+    main.appendChild(bar);
+    if (_cdGsFilter) {
+        const dr = _cdEl("div", "gs-drawer cd-shopbar");
+        if (S.rs.length > 1) { dr.appendChild(_cdEl("span", "cd-dlab", "RARITY")); _cdRarBtns(dr, S.rs); }
+        if (fits) { dr.appendChild(_cdEl("span", "cd-dlab sep", "DECK")); dr.appendChild(fits); }
+        main.appendChild(dr);
+    }
+    if (_cdFits && F.D) main.appendChild(_cdFitLine(F.D, "YOUR DECK IN USE, " + F.D.name));
+    return _cdShopPass(S.list, F.D);
+}
+// a card in the glass grid: the whole card a tap (it opens in the pane), a small price tag on it (▲ ▼: its price since your last visit), a word on what you hold
+function _cdGsSlab(s, key, sell, list, mode) {
+    const c = shopCard(key) || {}, kd = shopKind(key); s.classList.add("gs-slab"); s.setAttribute("role", "button"); s.setAttribute("aria-label", "SEE " + (c.name || "IT") + " BIG");
+    if (_cdBig && _cdBig.keys[_cdBig.i] === key) s.classList.add("gs-on");
+    if (list) _cdClick(s, () => { const keys = list.filter(k => cardSearchMatch(k, _cdFind)); _cdBig = { keys, i: Math.max(0, keys.indexOf(key)), mode }; _cdArm = null; cardsRender(true); });
+    const v = sell ? shopSellPrice(key) : shopValue(key), dir = !sell && typeof marketArrow === "function" ? marketArrow(key, v) : 0;
+    s.appendChild(_cdEl("div", "gs-tag" + (sell ? " sell" : "") + (dir > 0 ? " up" : dir < 0 ? " down" : ""), (sell ? "SELL ◆" : "◆") + v + (dir > 0 ? " \u25b2" : dir < 0 ? " \u25bc" : "")));
+    const own = shopOwned(key), spare = shopSellable(key);
+    const note = sell ? (shopSellWhyNot(key) ? (spare < 1 && own > 0 ? "IN A DECK" : "KEPT") : spare < own ? spare + " TO SPARE" : "")
+        : kd === "equip" ? (equipUsable(key) ? "YOURS" : "") : own ? (kd === "energy" ? "YOU HOLD " : "YOU OWN ") + own : "";
+    if (note) s.appendChild(_cdEl("div", "gs-note", note));
+    return s;
+}
+// the pane beside the grid: the card tapped, big, with what you hold, its price's move and its one button (two taps); ◀ ▶ through the list it was opened from; ✕ to close it
+function _cdGsDetail(mode) {
+    const pane = _cdGsPane("gs-detail", mode === "sell" ? "#6dffb0" : "#ffe95c"), B = _cdBig;
+    if (B && mode === "sell") B.keys = B.keys.filter(k => shopOwned(k) > 0);   // (a card sold to the last goes from the list it steps through)
+    if (!B || !B.keys.length) { _cdBig = null; pane.classList.add("empty"); pane.appendChild(_cdEl("div", "gs-hint", mode === "sell" ? "TAP ONE OF YOUR CARDS TO SEE IT BIG AND SELL IT" : "TAP A CARD TO SEE IT BIG AND BUY IT")); return pane; }
+    const n = B.keys.length; B.i = ((B.i % n) + n) % n; const key = B.keys[B.i], c = shopCard(key) || {}, kd = shopKind(key);
+    pane.setAttribute("data-key", key);
+    const top = _cdEl("div", "gs-dtop"), step = d => { _cdBig.i += d; _cdArm = null; cardsRender(true); };
+    const arrow = (d, t) => { const a = _cdEl("button", "gs-arrow " + (d < 0 ? "prev" : "next"), t); a.type = "button"; a.setAttribute("aria-label", d < 0 ? "THE CARD BEFORE" : "THE NEXT CARD"); if (n < 2) a.disabled = true; else _cdClick(a, () => step(d)); return a; };
+    top.appendChild(arrow(-1, "\u25c0")); top.appendChild(_cdEl("span", "gs-dn", (B.i + 1) + " / " + n)); top.appendChild(arrow(1, "\u25b6"));
+    const x = _cdEl("button", "gs-dx", "\u2715"); x.type = "button"; x.setAttribute("aria-label", "CLOSE THE CARD"); _cdClick(x, () => { _cdBig = null; _cdArm = null; cardsRender(true); }); top.appendChild(x);
+    pane.appendChild(top);
+    const cw = _cdEl("div", "gs-bigcard"); cw.appendChild(_cdCard(c, kd === "equip" && shopOwned(key) ? _cdStateOf(c) : ""));
+    let x0 = null; cw.addEventListener("pointerdown", e => { x0 = e.clientX; }); cw.addEventListener("pointerup", e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (n > 1 && Math.abs(dx) > 40) step(dx < 0 ? 1 : -1); });   // (a swipe: left for the next)
+    pane.appendChild(cw);
+    pane.appendChild(_cdEl("div", "gs-hold", _cdShopHold(key, true)));
+    const v = shopValue(key), b = shopBaseValue(key), dir = typeof marketArrow === "function" ? marketArrow(key, v) : 0;
+    if (dir) pane.appendChild(_cdEl("div", "gs-move " + (dir > 0 ? "up" : "down"), (dir > 0 ? "\u25b2 UP ◆" : "\u25bc DOWN ◆") + Math.abs(v - marketSeenPrice(key)) + " SINCE YOUR LAST VISIT"));
+    else if (b > 0 && v !== b) pane.appendChild(_cdEl("div", "gs-move " + (v > b ? "up" : "down"), "TRADING AT ◆" + v + " · USUALLY ◆" + b));
+    const act = _cdShopAct(key, mode, true); act.classList.add("gs-buy"); if (mode === "sell") act.classList.add("sell"); pane.appendChild(act);
+    return pane;
+}
+// PACKS: the pack tiles and YOUR CARDS, then TODAY'S MOVERS and the Stocker, then what the last pack dealt
+function _cdGsPacks(body) {
+    body.classList.add("gs-front");
+    const top = _cdEl("div", "gs-top"); for (const pack of equipPacksOnSale()) top.appendChild(_cdGsPackTile(pack)); top.appendChild(_cdGsYours()); body.appendChild(top);
+    const low = _cdEl("div", "gs-low"); low.appendChild(_cdGsMovers()); low.appendChild(_cdGsKeeper()); body.appendChild(low);
+    for (const pack of equipPacksOnSale()) { const last = _cdGsPane("gs-last cd-pack"); _cdPackLast(pack, last); if (last.childNodes.length) body.appendChild(last); }
+}
+function _cdGsPackTile(pack) {
+    const col = pack === EQUIP_PACK ? ["#20d8c8", "#0a6b78"] : ["#b06bff", "#4a1d8a"], t = _cdGsPane("gs-pack", col[0]); t.style.setProperty("--k2", col[1]); t.setAttribute("data-pack", pack.id);
+    const art = _cdEl("div", "gs-packart"); for (let i = 0; i < 2; i++) { const f = _cdEl("div", "gs-foil"); f.appendChild(_cdEl("b", null, "CONDUIT")); f.appendChild(_cdEl("b", null, pack.name)); art.appendChild(f); } t.appendChild(art);
+    const info = _cdEl("div", "gs-packinfo");
+    info.appendChild(_cdEl("div", "gs-kicker", "BOOSTER PACK")); info.appendChild(_cdEl("div", "gs-packname", pack.name));
+    info.appendChild(_cdEl("div", "gs-packline", _cdPackCards(pack) + " CARDS · " + _cdPackGuarantee(pack) + " ALWAYS"));
+    info.appendChild(_cdEl("div", "gs-packkinds", (pack.energy ? pack.energy + " ENERGY CHIPS AND " : "") + pack.size + " " + _cdPackKinds(pack) + (_cdForGood() ? "" : " · FOUND FOR THIS RUN, ◆" + EQUIP.unlockCost + " KEEPS ONE FOR GOOD")));
+    info.appendChild(_cdPackOpenBtn(pack, true)); info.appendChild(_cdPackBoxBtn(pack, true));
+    t.appendChild(info); return t;
+}
+function _cdGsYours() {
+    const p = _cdGsPane("gs-yours", "#7fd8ff"); let deck = 0, spare = 0, worth = 0;
+    for (const k of shopSellKeys()) { deck += shopInDecks(k); if (!shopSellWhyNot(k)) { const n = shopSellable(k); spare += n; worth += n * shopSellPrice(k); } }
+    p.appendChild(_cdEl("div", "gs-kicker", "YOUR CARDS"));
+    [["CARDS IN YOUR DECKS", String(deck)], ["CARDS TO SPARE", String(spare)], ["WORTH IF SOLD", "◆" + worth], ["ON SALE IN SINGLES", String(shopSinglesKeys().length)]].forEach(([a, v]) => { const r = _cdEl("div", "gs-stat"); r.appendChild(_cdEl("span", null, a)); r.appendChild(_cdEl("b", null, v)); p.appendChild(r); });
+    return p;
+}
+function _cdGsMovers() {
+    const p = _cdGsPane("gs-movers", "#ffe95c"), head = _cdEl("div", "gs-mhead"), M = cardShopMovers(5);
+    head.appendChild(_cdEl("div", "gs-title", "TODAY'S MOVERS")); head.appendChild(_cdEl("div", "gs-sub", "THE CARDS TRADING FURTHEST FROM THEIR USUAL PRICE · TAP ONE TO SEE IT"));
+    const all = _cdEl("button", "cd-view gs-all", "ALL SINGLES \u25b8"); all.type = "button"; _cdClick(all, () => { _cdShopTab = "singles"; _cdArm = null; _cdBig = null; cardsRender(true); }); head.appendChild(all);
+    p.appendChild(head);
+    if (!M.length) { p.appendChild(_cdEl("div", "gs-hint", "NO PRICE HAS MOVED YET · A CARD'S PRICE RISES AS IT WINS IN CARD BATTLES AND FALLS AS IT LOSES")); return p; }
+    const row = _cdEl("div", "gs-mrow");
+    M.forEach(m => { const c = shopCard(m.key); if (!c) return; const w = _cdEl("div", "gs-mover"); w.setAttribute("data-key", m.key); w.setAttribute("role", "button"); w.setAttribute("aria-label", "SEE " + c.name);
+        w.appendChild(_cdCard(c, "")); const t = _cdEl("div", "gs-mtag"); t.appendChild(_cdEl("span", "gs-tag", "◆" + m.v)); t.appendChild(_cdEl("span", "gs-dir " + (m.d > 0 ? "up" : "down"), (m.d > 0 ? "\u25b2 UP " : "\u25bc DOWN ") + Math.round(Math.abs(m.d) * 100) + "%")); w.appendChild(t);
+        _cdClick(w, () => { const kd = shopKind(m.key), keys = shopSinglesKeys().filter(k => shopKind(k) === kd); _cdShopTab = "singles"; _cdShopKind = kd; _cdShopRar = "all"; _cdBig = { keys, i: Math.max(0, keys.indexOf(m.key)), mode: "buy" }; _cdArm = null; cardsRender(true); });
+        row.appendChild(w); });
+    p.appendChild(row); return p;
 }
 
 // ── THE COLLECTION: A FEATURED CARD OVER A RAIL OF MINI CARDS (ASKED 2026-11-01: "make it sortable by rarity or by the element ... the player can swipe through, and the card that is selected in the slider is
@@ -544,7 +688,7 @@ function _cdTabs(nOwned) {
         return bar;
     }
     const tabs = [["cards", "CARDS", "THE COLLECTION · " + nOwned + " OWNED"]];
-    if (!cardShopHere()) tabs.push(["shop", "SHOP", "PACKS · BROWSE · SINGLES · SELL"]);   // (on the hexagon floor the card shop's counter sells: docs/CARD-SHOP.md, stage 2)
+    if (!cardShopHere()) tabs.push(["shop", "SHOP", "PACKS · SINGLES · SELL"]);   // (on the hexagon floor the card shop's counter sells: docs/CARD-SHOP.md, stage 2)
     if (typeof decksInGame === "function" && decksInGame()) { const d = deckActive(); tabs.push(["decks", "DECKS", deckList().length + (deckList().length === 1 ? " DECK" : " DECKS") + " · IN USE: " + (d ? d.name : "NONE")]); }   // (THE DECK, js/decks.js: the decks a battle is dealt from)
     if (typeof formationsInGame === "function" && formationsInGame()) tabs.push(["formations", "FORMATIONS", "IN USE: " + FORMATIONS.names[formationInUse]]);   // (FORMATIONS, js/battleformations.js: who stands where when a fight begins)
     if (typeof cubeOptionsInGame === "function" && cubeOptionsInGame()) tabs.push(["options", typeof className === "function" ? className(playerClassKey) : "YOUR CLASS", "YOUR CUBE'S OPTIONS \u00b7 4 OF " + cubeOptionIds(playerClassKey).length + " BROUGHT"]);   // (THE CLASS SCREEN, js/cubeoptions.js: the four options the cube brings to a battle)
@@ -637,7 +781,7 @@ function cardsRender(force) {
     if (_cdTab === "shop" && cardShopHere()) _cdTab = "cards";   // (on the hexagon floor the CARDS sheet has no SHOP: the counter sells)
     const pane = _cdOpts.shop ? "shop:" + _cdShopTab : _cdTab === "shop" ? "shop:" + _cdShopTab : _cdTab;
     const keep = root._tab === pane && root.querySelector(".cd-body") ? root.querySelector(".cd-body").scrollTop : 0;   // (the place in the list, kept; a menu switched to starts at its top)
-    root.textContent = "";
+    root.textContent = ""; if (root.classList) root.classList.toggle("cd-gshop", _cdGlassShop());   // (THE CARD SHOP IN GLASS: game.html "THE CARD SHOP IN GLASS")
     const owned = equipOwnedList().length, all = Object.values(equipCards()), start = !!_cdOpts.start, mine = _cdOwnedCards();
     const head = _cdEl("div", "cd-head"), tb = _cdEl("div", "cd-titlebox");
     tb.appendChild(_cdEl("div", "cd-title", _cdOpts.shop ? "THE CARD SHOP" : "CARDS"));
@@ -672,7 +816,7 @@ function cardsRender(force) {
     root.appendChild(body); body.scrollTop = keep; root._tab = pane;
     _cdFindApply();   // (FIND AND FIT: what the search hides)
     const rl = root.querySelector && root.querySelector(".cd-rail"); if (rl && rl._minis) _cdRailCenter(rl, false);   // (now that it is on the page: the selected mini to the middle of the rail)
-    if (_cdBig && (_cdOpts.shop || _cdTab === "shop") && _cdShopTab !== "packs") root.appendChild(_cdBigBox()); else _cdBig = null;   // (THE BIG VIEW, over the shop's list)
+    if (_cdBig && (_cdOpts.shop || _cdTab === "shop") && _cdShopTab !== "packs") { if (!_cdGlassShop()) root.appendChild(_cdBigBox()); } else _cdBig = null;   // (in glass the card opened is in the pane beside the list)   // (THE BIG VIEW, over the shop's list)
     if (_cdReveal) root.appendChild(_cdRevealBox(_cdReveal));   // (a pack just opened: its cards come out of it, over the sheet)
 }
 

@@ -73,11 +73,11 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('the status colours are the game\'s palette (teal following, ice holding, red fighting)', () => { for (const [k, v] of Object.entries({ follow: '#19e6c1', hold: '#8fe3ff', fight: '#ff4a1c' })) same(run(`STATUS_COL.${k}`), v, k); });
 
     group('ABOVE THEIR HEADS, IN THE GAME\'S STYLE');
-    check('THE ASK: a unit\'s plate has its name (your follower on the map its name alone since 2026-12-21, no level) AND a status chip over it (drawPlate called twice for your own units, once for an enemy)', () => {
+    check('THE ASK: a unit\'s plate has its name; your follower on the map its name alone (since 2026-12-21: no level, and no status chip either, the owner: "Yes"), an enemy its plate alone', () => {
         const r = J(`(function(){ __fresh(); const calls = []; const keep = drawPlate; drawPlate = (t, col, x, y, chip) => { calls.push([t, !!chip, y]); return true; };
             const f = followers[0]; f.level = 6; f.stance = 'hold'; f.job = { type: 'move', target: { x: f.x, y: f.y } }; drawUnitTag(f, 0, 100, ctx);   // (plain FOLLOWING has no chip any more: it is the usual state)
             const e = __foe(__O.x + 4, __O.y, { exact: true }); const n0 = calls.length; drawUnitTag(e, 0, 100, ctx); drawPlate = keep; e.dead = true; return { calls, n0, nEnemy: calls.length - n0, name: followerMapName(f) }; })()`);
-        same(r.calls[0][1], false, 'the name plate first'); same(r.calls[0][0], r.name, 'its name alone: ' + r.calls[0][0]); same(r.calls[1][1], true, 'a status chip'); ok(r.calls[1][2] < r.calls[0][2], 'the chip is above the plate'); same(r.nEnemy, 1, 'an enemy gets no status chip');
+        same(r.calls[0][1], false, 'the name plate first'); same(r.calls[0][0], r.name, 'its name alone: ' + r.calls[0][0]); same(r.n0, 1, 'no status chip over your follower on the map (HOLDING), its name alone'); same(r.nEnemy, 1, 'an enemy gets no status chip');
     });
     check('the status bar is a slanted slab in the new style (a polygon with a hi-vis outline, not a flat rect), teal for yours, red-edged for an enemy', () => {
         const r = J(`(function(){ const ops = []; const rec = new Proxy({}, { get(t, k) { return (...a) => { ops.push([k, a]); }; }, set(t, k, v) { ops.push(['set:' + k, v]); return true; } });

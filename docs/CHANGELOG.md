@@ -4,12 +4,21 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-21
 
-### Branch `claude/friendly-thompson-w581x0` (over `2026-11-17mq`, not stamped) · THE BATTLE SCREEN'S TOP CORNERS: EACH CORNER A JOB
+### Build `2026-11-17mu` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17mt`) · THE BATTLE SCREEN'S TOP CORNERS: EACH CORNER A JOB
 - **The ask** (the owner, 2026-12-21): "absolute chaos on the battle screen when it comes to seeing the energy bank and the little camera shifting switches and everything clustered at the top left. So let's redesign that for small iPads as well as regular size iPads." Three drafts on the real page at an iPad mini's sizes; the owner picked **"B: each corner a job"** (passed over: A, one tidy column at the top left; C, the camera tucked behind one button).
 - **The top left** (glass look only): THE ENERGY BANK in the corner itself, a tenth smaller (94 px), the log's last lines under it, 300 px wide (was 470), in the squad shelf's column, out of the open part of the screen the battle's camera fits the fighters into; a long log line wraps onto a second instead of being cut. game.html `#cbBank`, `.cb-peek`.
 - **The top right:** the 3D view's four camera buttons as one glass bar in the corner (turn left, turn right, zoom out, zoom in), page buttons made with the battle screen (`js/cardbattle.js` `_cbMake`, `.cb-cam`); the round buttons on the canvas are not drawn while it is up (`js/view3d.js` `view3dCamBar`). Outside a battle, and with `?glass=off`, all as before.
 - **The agent's, provisional:** the sizes, gaps and icons. `UI-STYLE.md` "The battle screen's top corners"; `VIEW-3D.md` (the controls); `INSTINCT-BATTLES.md` §9.44 (the bank).
 - **Checked:** `tests/cardfan.js` THE BANK at 1024 × 768 and 820 × 1180 (the bank in the corner over the log; the bar in the top right corner, clear of the banner, the Instinct strip, the bank and the log, the round buttons not drawn; its buttons turn and zoom; with `?glass=off` no bar and the round buttons drawn). Seen in the real page at 1133 × 690, 1180 × 820, 744 × 1080, 1024 × 768 and 820 × 1180. Not seen on a real iPad.
+
+### Build `2026-11-17mt` · branch `claude/element-chart` (over main's `2026-11-17ms`) · THE CARD SHOP IN GLASS
+- **The ask** (the owner, 2026-12-21: "update the card shop screen to reflect the new glass layout, and also make heavy edits to the card shop to where it's more streamlined and contemporary"; by question boxes "Storefront", "Merge into SINGLES", "Tap card, then BUY", the keeper "Small, with lines"; of the drafts `design/shop/glass/`: "Build it", "Today's movers", YOUR CARDS "Keep it").
+- **Built** (`js/cardsui.js` "THE CARD SHOP IN GLASS", game.html): in the 3D game the counter's sheet is clear glass over the blurred room. PACKS: each pack a tile (foil packs, OPEN and its BOX, two taps), YOUR CARDS beside them, TODAY'S MOVERS under them (`cardShopMovers`: the cards trading furthest from their usual price; a tap opens one in SINGLES). SINGLES and SELL: the search, the kinds and FILTER ▾ (the rarities and FITS MY DECK in its drawer) over a grid of small cards with small price tags; a tap opens the card in a pane beside the grid with its one BUY or SELL (two taps). The Stocker small in a corner with a line that changes by tab and visit. **BROWSE merged into SINGLES everywhere.** No rule changed; `?glass=off` keeps the old sheet. Canonical: `CARD-SHOP.md` §5.
+- **Checked:** `tests/glass.js` (THE CARD SHOP IN GLASS, new, in a real browser), `tests/market.js` and `tests/cards.js` (BROWSE gone). The Stocker's lines, the movers' rule and the tiles' colours are the agent's, provisional.
+
+### Build `2026-11-17ms` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17mq`; stamped `mr` on the branch first) · NO STATUS CHIP OVER YOUR FOLLOWERS ON THE MAP
+- **The ask** (the owner, 2026-12-21, asked whether the status chip above the name, e.g. HOLDING, should go too: "Yes"): your follower out of a card battle shows its name alone (`js/levels.js` `_drawUnitTagIn`). Battles, enemies and robots' forms unchanged.
+- **Tests:** `tests/status.js` (the plate check); status, levels, battlelook, bundle pass.
 
 ### Build `2026-11-17mq` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17mp`) · FIXED: A MISSED HIT STILL SET ITS ELEMENT'S STATUS; CHECKS THAT FAILED BY CHANCE
 - **The ask** (the owner, 2026-12-20, asked whether to fix the card battles' chance-based check that failed about one full run in four: "Yes").
