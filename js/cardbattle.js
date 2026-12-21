@@ -3141,7 +3141,9 @@ function cardBattleSpeedRound() { return _cbSpeedOn(); }
 function cardBattleSpeedOf(u) { if (!u) return 0; const fd = u.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[u.evolved] : null; return (u.baseMoveSpeed || u.moveSpeed || 0) * (u.paceMult > 0 ? u.paceMult : 1) * (fd && fd.pace > 0 ? fd.pace : 1); }   // (its lasting pace: cardBattleSpeedTier's)
 function cardBattleSpeedOrder() { return _cb.sqAll.map(s => ({ n: s.n, u: s.u, side: s.side, now: s === _cb.slot, done: !!s.done, word: s.word || null })); }   // (the round's order, shown only while it plays out)
 function _cbSpeedClear() { _cb.foePlan = new Map(); _cb.sq = []; _cb.sqAll = []; _cb.slot = null; _cb.sq0 = null; _cb.miss = null; _cb.chain = null; _cb.ticked = new Set(); _cb.trail = null; _cb.pass = null; }
-function _cbFoePreyOk(a, t) { return !!t && !t.dead && !(t.health <= 0) && (typeof circuitFoePrey !== "function" || circuitFoePrey(a, t)) && _cbSmokeOk(a, t); }
+function _cbFoePreyOk(a, t) { return !!t && !t.dead && !(t.health <= 0) && !t._swallowedBy && !t.untargetable && (typeof circuitFoePrey !== "function" || circuitFoePrey(a, t)) && _cbSmokeOk(a, t); }
+// NONE HELD (2026-12-21; the owner: in a fight with the ICE CARRIER "it'll like freeze up [...] the turns are skipping"): one of yours held inside a robot's form (its FROST MAW's ABSOLUTE ZERO, a
+// CONSUME) or out of reach of a blow (untargetable) is no prey: a form that went for it waited out its whole turn, foeMax, 3.5 s of nothing, its blow never landing (docs/CARD-BATTLES.md §2.52)
 function _cbFoePlan() {   // THE PLAN: each enemy's, unseen
     _cb.foePlan = new Map(); const ours = _cbSquad(); if (typeof player !== "undefined" && player && !player.dead && !(typeof hudSlim === "function" && hudSlim())) ours.push(player);
     for (const a of _cb.foes) { if (!_cbFoeOk(a) || a.showcaseDummy) continue;
