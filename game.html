@@ -3272,25 +3272,25 @@
     /* ── THE CARD SHOP IN GLASS (js/cardsui.js "THE CARD SHOP IN GLASS"; docs/CARD-SHOP.md §5; the owner, 2026-12-21: "Storefront", "Tap card, then BUY", the keeper "Small, with lines", and of the
        drafts design/shop/glass/ "Build it"): the counter's sheet in the 3D game (#cardsRoot.cd-gshop, set only while glassOn) as clear glass panes over the room, blurred; PACKS the pack tiles, YOUR
        CARDS and TODAY'S MOVERS; SINGLES and SELL the toolbar, a grid of small cards with price tags and the pane beside it. ?glass=off keeps the sheet as it was. Sizes and colours the agent's ── */
-    #cardsRoot.cd-gshop { --k: #ffe95c; font-family: var(--gl-ff); background: radial-gradient(ellipse at 50% 28%, rgba(14, 26, 54, 0.42), rgba(4, 8, 20, 0.86)); }
-    body:not(.noblur) #cardsRoot.cd-gshop { -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); }
-    #cardsRoot.cd-gshop :is(.gs-pane, .cd-head) { position: relative; isolation: isolate; box-sizing: border-box; background: var(--gl-tint); box-shadow: var(--gl-lip); clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
-    #cardsRoot.cd-gshop :is(.gs-pane, .cd-head)::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--gl-gloss); opacity: 0.7; pointer-events: none; }
-    #cardsRoot.cd-gshop :is(.gs-pane, .cd-head)::after { content: ""; position: absolute; inset: 0; z-index: -1; padding: 1.5px; background: linear-gradient(160deg, rgba(255, 255, 255, 0.9), var(--k, #7fd8ff) 40%, rgba(255, 255, 255, 0.15)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
-    #cardsRoot.cd-gshop :is(.gs-kicker, .gs-sub, .gs-hint, .gs-hold, .gs-move, .gs-note, .gs-packline, .gs-packkinds, .gs-stat span, .cd-summary) { font: 700 11px/1.45 var(--gl-ff); letter-spacing: 0.13em; color: #c3d4ef; text-shadow: var(--gl-txt); }
-    #cardsRoot.cd-gshop :is(.gs-title, .gs-packname, .cd-title, .gs-line, .gs-stat b, .cd-sh-n) { font-family: var(--gl-ff); font-style: italic; font-weight: 800; letter-spacing: 0.03em; text-shadow: var(--gl-txt); }
+    #cardsRoot:is(.cd-gshop, .cd-gdeck) { --k: #ffe95c; font-family: var(--gl-ff); background: radial-gradient(ellipse at 50% 28%, rgba(14, 26, 54, 0.42), rgba(4, 8, 20, 0.86)); }
+    body:not(.noblur) #cardsRoot:is(.cd-gshop, .cd-gdeck) { -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); }
+    #cardsRoot:is(.cd-gshop, .cd-gdeck) :is(.gs-pane, .cd-head) { position: relative; isolation: isolate; box-sizing: border-box; background: var(--gl-tint); box-shadow: var(--gl-lip); clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
+    #cardsRoot:is(.cd-gshop, .cd-gdeck) :is(.gs-pane, .cd-head)::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--gl-gloss); opacity: 0.7; pointer-events: none; }
+    #cardsRoot:is(.cd-gshop, .cd-gdeck) :is(.gs-pane, .cd-head)::after { content: ""; position: absolute; inset: 0; z-index: -1; padding: 1.5px; background: linear-gradient(160deg, rgba(255, 255, 255, 0.9), var(--k, #7fd8ff) 40%, rgba(255, 255, 255, 0.15)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+    #cardsRoot:is(.cd-gshop, .cd-gdeck) :is(.gs-kicker, .gs-sub, .gs-hint, .gs-hold, .gs-move, .gs-note, .gs-packline, .gs-packkinds, .gs-stat span, .cd-summary) { font: 700 11px/1.45 var(--gl-ff); letter-spacing: 0.13em; color: #c3d4ef; text-shadow: var(--gl-txt); }
+    #cardsRoot:is(.cd-gshop, .cd-gdeck) :is(.gs-title, .gs-packname, .cd-title, .gs-line, .gs-stat b, .cd-sh-n) { font-family: var(--gl-ff); font-style: italic; font-weight: 800; letter-spacing: 0.03em; text-shadow: var(--gl-txt); }
     /* the head and the tabs */
-    #cardsRoot.cd-gshop .cd-head { gap: 14px; padding: 10px 16px 10px 22px; margin-bottom: 10px; }
-    #cardsRoot.cd-gshop .cd-title { font-size: 28px; color: #ffe95c; } #cardsRoot.cd-gshop .cd-sh-c { display: none; }
-    #cardsRoot.cd-gshop .cd-sh-n { font-size: 24px; color: #ffe95c; padding: 6px 16px; background: var(--gl-rc); box-shadow: var(--gl-rcs); clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
-    #cardsRoot.cd-gshop .cd-close { font-family: var(--gl-ff); font-size: 15px; color: #ff9a9a; background: var(--gl-rc); border: 0; box-shadow: var(--gl-rcs); text-shadow: var(--gl-txt); }
-    #cardsRoot.cd-gshop .cd-tabs { margin: 0 0 12px 4px; gap: 8px; }
-    #cardsRoot.cd-gshop .cd-tab { min-width: 132px; align-items: center; padding: 8px 22px; font-family: var(--gl-ff); color: #eef4ff; text-shadow: var(--gl-txt); background: var(--gl-rc); border: 0; box-shadow: var(--gl-rcs); }
-    #cardsRoot.cd-gshop .cd-tab small { display: none; } #cardsRoot.cd-gshop .cd-tl { font-size: 17px; }
-    #cardsRoot.cd-gshop .cd-tab.on { color: #1a1200; text-shadow: none; background: linear-gradient(180deg, #fff7a8, #ffd400); box-shadow: 0 0 14px rgba(255, 212, 0, 0.4); }
+    #cardsRoot:is(.cd-gshop, .cd-gdeck) .cd-head { gap: 14px; padding: 10px 16px 10px 22px; margin-bottom: 10px; }
+    #cardsRoot:is(.cd-gshop, .cd-gdeck) .cd-title { font-size: 28px; color: #ffe95c; } #cardsRoot:is(.cd-gshop, .cd-gdeck) .cd-sh-c { display: none; }
+    #cardsRoot:is(.cd-gshop, .cd-gdeck) .cd-sh-n { font-size: 24px; color: #ffe95c; padding: 6px 16px; background: var(--gl-rc); box-shadow: var(--gl-rcs); clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+    #cardsRoot:is(.cd-gshop, .cd-gdeck) .cd-close { font-family: var(--gl-ff); font-size: 15px; color: #ff9a9a; background: var(--gl-rc); border: 0; box-shadow: var(--gl-rcs); text-shadow: var(--gl-txt); }
+    #cardsRoot:is(.cd-gshop, .cd-gdeck) .cd-tabs { margin: 0 0 12px 4px; gap: 8px; }
+    #cardsRoot:is(.cd-gshop, .cd-gdeck) .cd-tab { min-width: 132px; align-items: center; padding: 8px 22px; font-family: var(--gl-ff); color: #eef4ff; text-shadow: var(--gl-txt); background: var(--gl-rc); border: 0; box-shadow: var(--gl-rcs); }
+    #cardsRoot:is(.cd-gshop, .cd-gdeck) .cd-tab small { display: none; } #cardsRoot:is(.cd-gshop, .cd-gdeck) .cd-tl { font-size: 17px; }
+    #cardsRoot:is(.cd-gshop, .cd-gdeck) .cd-tab.on { color: #1a1200; text-shadow: none; background: linear-gradient(180deg, #fff7a8, #ffd400); box-shadow: 0 0 14px rgba(255, 212, 0, 0.4); }
     /* the buttons and chips */
-    #cardsRoot.cd-gshop .cd-view { font-family: var(--gl-ff); font-size: 13px; color: #eef4ff; text-shadow: var(--gl-txt); background: var(--gl-chip, rgba(255, 255, 255, 0.12)); border: 0; box-shadow: var(--gl-rcs); padding: 8px 14px; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
-    #cardsRoot.cd-gshop :is(.cd-view, .cd-sort).on { color: #1a1200; text-shadow: none; background: linear-gradient(180deg, #fff7a8, #ffd400); }
+    #cardsRoot:is(.cd-gshop, .cd-gdeck) .cd-view { font-family: var(--gl-ff); font-size: 13px; color: #eef4ff; text-shadow: var(--gl-txt); background: var(--gl-chip, rgba(255, 255, 255, 0.12)); border: 0; box-shadow: var(--gl-rcs); padding: 8px 14px; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+    #cardsRoot:is(.cd-gshop, .cd-gdeck) :is(.cd-view, .cd-sort).on { color: #1a1200; text-shadow: none; background: linear-gradient(180deg, #fff7a8, #ffd400); }
     #cardsRoot.cd-gshop .cd-btn { font-family: var(--gl-ff); align-items: center; border: 0; color: #1a1200; background: linear-gradient(180deg, #fff7a8, #ffd400); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
     #cardsRoot.cd-gshop .cd-btn .cd-bs { font: 600 10px var(--gl-ff); color: rgba(26, 18, 0, 0.72); letter-spacing: 0.06em; }
     #cardsRoot.cd-gshop .cd-btn.cd-boxbtn { color: #ffe95c; background: var(--gl-rc); box-shadow: var(--gl-rcs); text-shadow: var(--gl-txt); } #cardsRoot.cd-gshop .cd-btn.cd-boxbtn .cd-bs { color: #c3d4ef; }
@@ -3337,8 +3337,8 @@
     #cardsRoot.cd-gshop .gs-side { position: sticky; top: 0; flex: none; width: 330px; display: flex; flex-direction: column; gap: 12px; }
     #cardsRoot.cd-gshop .gs-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
     #cardsRoot.cd-gshop .gs-tools .cd-findbar { flex: 1 1 280px; display: flex; align-items: center; gap: 6px; margin: 0; }
-    #cardsRoot.cd-gshop .cd-find-in { flex: 1; min-width: 0; font: 700 13px var(--gl-ff); letter-spacing: 0.08em; color: #fff; background: var(--gl-rc); border: 0; box-shadow: var(--gl-rcs); padding: 10px 14px; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
-    #cardsRoot.cd-gshop .cd-findn { font: 700 10px var(--gl-ff); color: #8ea4c8; letter-spacing: 0.08em; white-space: nowrap; }
+    #cardsRoot:is(.cd-gshop, .cd-gdeck) .cd-find-in { flex: 1; min-width: 0; font: 700 13px var(--gl-ff); letter-spacing: 0.08em; color: #fff; background: var(--gl-rc); border: 0; box-shadow: var(--gl-rcs); padding: 10px 14px; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+    #cardsRoot:is(.cd-gshop, .cd-gdeck) .cd-findn { font: 700 10px var(--gl-ff); color: #8ea4c8; letter-spacing: 0.08em; white-space: nowrap; }
     #cardsRoot.cd-gshop .gs-seg { display: flex; gap: 6px; }
     #cardsRoot.cd-gshop .gs-drawer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -2px 0 10px; padding: 10px 12px; background: var(--gl-rc); box-shadow: var(--gl-rcs); }
     #cardsRoot.cd-gshop .gs-drawer .cd-sort { font: italic 800 12px var(--gl-ff); color: #eef4ff; background: rgba(255, 255, 255, 0.1); border: 0; padding: 6px 10px; text-shadow: var(--gl-txt); cursor: pointer; }
@@ -3360,6 +3360,132 @@
     #cardsRoot.cd-gshop .gs-side .gs-keeper { width: auto; }
     /* an iPad held upright: the pane under the toolbar's width, the tiles one a row */
     @media (max-width: 900px) { #cardsRoot.cd-gshop .gs-side { width: 270px; } #cardsRoot.cd-gshop .gs-bigcard .cd-art { zoom: 0.9; } #cardsRoot.cd-gshop .gs-low { flex-direction: column; } #cardsRoot.cd-gshop .gs-keeper { width: auto; } #cardsRoot.cd-gshop .gs-side .gs-stocker { display: none; } }
+    /* ── THE DECK'S SHEET IN GLASS (js/cardsui.js "THE DECK'S SHEET IN GLASS"; docs/UI-STYLE.md "The deck's sheet in glass"; the owner, 2026-12-21: "Glass + easier", the builder's two sides and
+       IN FULL, "Drag in and out", "Chips + share bar", "Deck boxes"; the drafts design/ui-glass/deck-*.jpg, "A: tiles", "Yes, build it"): the DECKS tab in the 3D game (#cardsRoot.cd-gdeck, set only
+       while glassOn) in the card shop's glass sheet (the rules above it share); YOUR DECKS the deck boxes, the builder your cards and the deck's column side by side. Sizes and colours the agent's ── */
+    #cardsRoot.cd-gdeck .cd-body.decks { display: flex; flex-direction: column; overflow: hidden; padding: 0 2px 4px; }
+    #cardsRoot.cd-gdeck :is(.gd-kick, .gd-swords, .gd-hint, .gd-empty, .gd-none, .gd-pips span, .gd-binfo > span, .cd-fitline) { font: 700 10.5px/1.3 var(--gl-ff); letter-spacing: 0.14em; color: #c3d4ef; text-shadow: var(--gl-txt); }
+    #cardsRoot.cd-gdeck .gd-kick { margin: 0 0 7px; } #cardsRoot.cd-gdeck .gd-kick b { color: #ffe95c; font-weight: 800; }
+    #cardsRoot.cd-gdeck .gd-kick.big { font: italic 800 20px/1 var(--gl-ff); letter-spacing: 0.04em; color: #ffe95c; margin-bottom: 4px; }
+    #cardsRoot.cd-gdeck button { font-family: var(--gl-ff); cursor: pointer; }
+    #cardsRoot.cd-gdeck .gd-build { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+    #cardsRoot.cd-gdeck .cd-fitline { margin: -4px 0 0 6px; font-size: 9.5px; }
+    /* the bar across the top */
+    #cardsRoot.cd-gdeck .gd-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+    #cardsRoot.cd-gdeck :is(.gd-back, .gd-usethis, .gd-seg button) { border: 0; padding: 10px 15px; font: italic 800 13px/1 var(--gl-ff); letter-spacing: 0.06em; color: #eef4ff; text-shadow: var(--gl-txt); background: var(--gl-rc); box-shadow: var(--gl-rcs); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+    #cardsRoot.cd-gdeck .gd-name { display: flex; align-items: center; gap: 9px; margin-right: auto; min-width: 0; }
+    #cardsRoot.cd-gdeck .gd-name b { font: italic 800 26px/1 var(--gl-ff); letter-spacing: 0.04em; color: #fff; text-shadow: var(--gl-txt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #cardsRoot.cd-gdeck .gd-name i { font: normal 800 10px/1 var(--gl-ff); letter-spacing: 0.14em; color: #1a1200; background: linear-gradient(180deg, #fff7a8, #ffd400); padding: 4px 8px; clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }
+    #cardsRoot.cd-gdeck .gd-name .gd-usethis { padding: 7px 12px; font-size: 11px; color: #ffe95c; }
+    #cardsRoot.cd-gdeck .gd-seg { display: flex; align-items: center; gap: 4px; padding: 3px 4px 3px 12px; background: rgba(4, 10, 24, 0.28); box-shadow: var(--gl-rcs); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+    #cardsRoot.cd-gdeck .gd-seg span { font: 700 9.5px/1 var(--gl-ff); letter-spacing: 0.16em; color: #c3d4ef; margin-right: 4px; }
+    #cardsRoot.cd-gdeck .gd-seg button { box-shadow: none; background: transparent; }
+    #cardsRoot.cd-gdeck .gd-seg button.on { color: #1a1200; text-shadow: none; background: linear-gradient(180deg, #fff7a8, #ffd400); }
+    #cardsRoot.cd-gdeck .gd-top .cd-findbar { flex: 0 1 410px; display: flex; align-items: center; gap: 6px; margin: 0; min-width: 0; }
+    #cardsRoot.cd-gdeck .gd-top .cd-findn { min-width: 0; white-space: nowrap; font-size: 9.5px; }
+    #cardsRoot.cd-gdeck .gd-top .cd-find-in { padding: 10px 12px; font-size: 11px; }
+    #cardsRoot.cd-gdeck .gd-top .cd-findx { flex: none; padding: 9px 11px; }
+    #cardsRoot.cd-gdeck .gd-top .cd-fits { flex: none; padding: 9px 12px; font: italic 800 12px/1 var(--gl-ff); white-space: nowrap; }
+    /* the two panes */
+    #cardsRoot.cd-gdeck .gd-split { flex: 1; min-height: 0; display: flex; gap: 12px; }
+    #cardsRoot.cd-gdeck .gd-split > .gs-pane { min-height: 0; display: flex; flex-direction: column; padding: 14px 14px 12px; }
+    #cardsRoot.cd-gdeck .gd-coll { flex: 1; min-width: 0; --k: #7fd8ff; }
+    #cardsRoot.cd-gdeck .gd-deck { flex: none; width: 310px; --k: #ffe95c; transition: box-shadow 0.15s; }
+    #cardsRoot.cd-gdeck .full-deck .gd-coll { flex: none; width: 270px; }
+    #cardsRoot.cd-gdeck .full-deck .gd-deck { flex: 1; width: auto; min-width: 0; }
+    #cardsRoot.cd-gdeck .gd-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, 140px); gap: 14px 8px; align-content: start; padding: 2px 2px 8px; -webkit-overflow-scrolling: touch; }
+    #cardsRoot.cd-gdeck .gd-cell { position: relative; width: 140px; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: grab; }
+    #cardsRoot.cd-gdeck .gd-cell .cd-card { width: 140px; padding: 0; gap: 0; pointer-events: none; } #cardsRoot.cd-gdeck .gd-cell .cd-card .cd-art { zoom: 0.62; margin: 0; filter: drop-shadow(0 0 7px color-mix(in srgb, var(--e) 45%, transparent)); }
+    #cardsRoot.cd-gdeck .gd-cell.all .cd-card { opacity: 0.45; filter: saturate(0.55); }
+    #cardsRoot.cd-gdeck .gd-pips { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+    #cardsRoot.cd-gdeck .gd-pips i { width: 11px; height: 11px; transform: skewX(var(--gl-sk)); background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4); }
+    #cardsRoot.cd-gdeck .gd-pips i.on { background: var(--e); box-shadow: 0 0 6px var(--e), inset 0 1px 0 rgba(255, 255, 255, 0.7); }
+    #cardsRoot.cd-gdeck .gd-pips i.short { background: #ff5a5a; box-shadow: 0 0 6px #ff5a5a; }
+    #cardsRoot.cd-gdeck .gd-pips span { margin-left: 4px; font-size: 9.5px; letter-spacing: 0.12em; color: #eef4ff; white-space: nowrap; }
+    #cardsRoot.cd-gdeck .gd-cell.all .gd-pips span { color: #ffe95c; }
+    #cardsRoot.cd-gdeck .gd-empty { padding: 18px 10px; text-align: center; border: 2px dashed rgba(255, 255, 255, 0.28); border-radius: 8px; grid-column: 1 / -1; }
+    /* the deck's count, its share bar and its chips */
+    #cardsRoot.cd-gdeck .gd-count { margin-bottom: 8px; }
+    #cardsRoot.cd-gdeck .gd-cn { display: flex; align-items: baseline; gap: 6px; }
+    #cardsRoot.cd-gdeck .gd-cn b { font: italic 800 30px/1 var(--gl-ff); color: #fff; text-shadow: var(--gl-txt); }
+    #cardsRoot.cd-gdeck .gd-cn span { font: italic 800 17px/1 var(--gl-ff); color: #c3d4ef; text-shadow: var(--gl-txt); }
+    #cardsRoot.cd-gdeck .gd-cn em { margin-left: auto; font: normal 700 9.5px/1 var(--gl-ff); letter-spacing: 0.16em; color: #c3d4ef; text-shadow: var(--gl-txt); }
+    #cardsRoot.cd-gdeck .gd-count.few em { color: #ffb347; }
+    #cardsRoot.cd-gdeck .gd-cbar { position: relative; height: 7px; margin-top: 6px; background: rgba(4, 10, 24, 0.45); box-shadow: var(--gl-rcs); transform: skewX(var(--gl-sk)); }
+    #cardsRoot.cd-gdeck .gd-cbar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #ffd400, #fff7a8); box-shadow: 0 0 8px rgba(255, 212, 0, 0.6); }
+    #cardsRoot.cd-gdeck .gd-count.few .gd-cbar i { background: linear-gradient(90deg, #ff8a3c, #ffc46a); }
+    #cardsRoot.cd-gdeck .gd-cbar u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: rgba(255, 255, 255, 0.7); }
+    #cardsRoot.cd-gdeck .gd-share { margin-bottom: 9px; }
+    #cardsRoot.cd-gdeck .gd-sbar { display: flex; gap: 2px; height: 14px; padding: 2px; transform: skewX(var(--gl-sk)); background: rgba(4, 10, 24, 0.4); box-shadow: var(--gl-rcs); }
+    #cardsRoot.cd-gdeck .gd-sbar i { background: linear-gradient(180deg, color-mix(in srgb, var(--e) 60%, #fff), var(--e) 55%, color-mix(in srgb, var(--e) 70%, #000)); box-shadow: 0 0 8px color-mix(in srgb, var(--e) 60%, transparent); }
+    #cardsRoot.cd-gdeck .gd-swords { margin-top: 5px; font-size: 9.5px; letter-spacing: 0.12em; } #cardsRoot.cd-gdeck .gd-swords b { font-weight: 800; }
+    #cardsRoot.cd-gdeck .gd-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 10px; }
+    #cardsRoot.cd-gdeck .full-deck .gd-deck .gd-chips { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+    #cardsRoot.cd-gdeck .gd-chip { min-width: 0; overflow: hidden; display: flex; align-items: center; height: 34px; background: color-mix(in srgb, var(--e) 14%, rgba(4, 10, 24, 0.4)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--e) 55%, transparent); clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); }
+    #cardsRoot.cd-gdeck .gd-chip.in { background: color-mix(in srgb, var(--e) 34%, rgba(4, 10, 24, 0.3)); box-shadow: inset 0 0 0 1.5px var(--e), inset 0 1px 0 rgba(255, 255, 255, 0.6); }
+    #cardsRoot.cd-gdeck .gd-chip.short { box-shadow: inset 0 0 0 1.5px #ff5a5a; }
+    #cardsRoot.cd-gdeck .gd-pm { flex: none; width: 26px; height: 34px; border: 0; padding: 0; background: transparent; color: #fff; font: 800 18px/1 var(--gl-ff); text-shadow: var(--gl-txt); touch-action: manipulation; }
+    #cardsRoot.cd-gdeck .gd-pm:disabled { opacity: 0.25; cursor: default; }
+    #cardsRoot.cd-gdeck .gd-cm { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 3px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8)); }
+    #cardsRoot.cd-gdeck .gd-cm b { font: italic 800 15px/1 var(--gl-ff); color: #fff; text-shadow: var(--gl-txt); } #cardsRoot.cd-gdeck .gd-cm small { font: 700 9px/1 var(--gl-ff); color: #c3d4ef; text-shadow: var(--gl-txt); }
+    #cardsRoot.cd-gdeck .gd-none { grid-column: 1 / -1; font-size: 9.5px; }
+    /* the tiles */
+    #cardsRoot.cd-gdeck .gd-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; padding: 1px 2px 4px; -webkit-overflow-scrolling: touch; }
+    #cardsRoot.cd-gdeck .gd-tile { flex: none; position: relative; display: flex; align-items: center; gap: 9px; height: 40px; padding: 0 10px 0 6px; overflow: hidden; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: grab; background: linear-gradient(90deg, color-mix(in srgb, var(--e) 38%, rgba(4, 10, 24, 0.5)), rgba(4, 10, 24, 0.42) 70%); box-shadow: inset 3px 0 0 var(--e), inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.12); clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+    #cardsRoot.cd-gdeck .gd-tile.short { box-shadow: inset 3px 0 0 #ff5a5a, inset 0 0 0 1.5px #ff5a5a; }
+    #cardsRoot.cd-gdeck .gd-tile.out { opacity: 0.4; }
+    #cardsRoot.cd-gdeck .gd-gem { flex: none; width: 24px; height: 26px; display: grid; place-items: center; margin-left: 4px; font: normal 800 13px/1 var(--gl-ff); color: #1a1200; background: linear-gradient(180deg, #fff, #cfe0ff); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+    #cardsRoot.cd-gdeck .gd-gem.free { width: auto; padding: 0 6px; font-size: 9px; letter-spacing: 0.06em; clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
+    #cardsRoot.cd-gdeck .gd-tn { flex: 1; min-width: 0; font: italic 800 13.5px/1 var(--gl-ff); letter-spacing: 0.03em; color: #fff; text-shadow: var(--gl-txt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #cardsRoot.cd-gdeck .gd-sym { position: absolute; right: 38px; top: 50%; width: 46px; height: 46px; transform: translateY(-50%); color: var(--e); opacity: 0.3; pointer-events: none; } #cardsRoot.cd-gdeck .gd-sym svg { width: 100%; height: 100%; }
+    #cardsRoot.cd-gdeck .gd-x { position: relative; font: italic 800 14px/1 var(--gl-ff); color: #ffe95c; text-shadow: var(--gl-txt); white-space: nowrap; }
+    #cardsRoot.cd-gdeck .full-deck .gd-coll .gd-x { font: normal 700 10.5px/1 var(--gl-ff); letter-spacing: 0.1em; color: #c3d4ef; }
+    #cardsRoot.cd-gdeck .gd-hint { flex: none; padding-top: 8px; font-size: 9.5px; letter-spacing: 0.15em; color: rgba(238, 244, 255, 0.78); text-align: center; }
+    #cardsRoot.cd-gdeck .gd-hint.good { color: #6dffb0; } #cardsRoot.cd-gdeck .gd-hint.bad { color: #ff8a8a; }
+    /* the deck in full: its count and energy across its top, its cards as faces in stacks, ×n */
+    #cardsRoot.cd-gdeck .gd-dhead { display: grid; grid-template-columns: 200px 1fr; gap: 24px; align-items: start; margin-bottom: 8px; }
+    #cardsRoot.cd-gdeck .gd-dhead .gd-count { margin: 4px 0 0; }
+    #cardsRoot.cd-gdeck .gd-dhead .gd-cn { flex-wrap: wrap; row-gap: 5px; } #cardsRoot.cd-gdeck .gd-dhead .gd-cn em { flex-basis: 100%; margin-left: 0; order: 3; }
+    #cardsRoot.cd-gdeck .gd-dgrid { padding-top: 10px; }
+    #cardsRoot.cd-gdeck .gd-stack[data-n="2"] .cd-art { filter: drop-shadow(5px -5px 0 color-mix(in srgb, var(--e) 50%, #0b1224)); }
+    #cardsRoot.cd-gdeck .gd-stack[data-n="3"] .cd-art { filter: drop-shadow(5px -5px 0 color-mix(in srgb, var(--e) 50%, #0b1224)) drop-shadow(5px -5px 0 color-mix(in srgb, var(--e) 35%, #0b1224)); }
+    #cardsRoot.cd-gdeck .gd-x.big { position: absolute; right: -4px; bottom: -6px; padding: 4px 10px; font-size: 17px; color: #1a1200; text-shadow: none; background: linear-gradient(180deg, #fff7a8, #ffd400); clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+    #cardsRoot.cd-gdeck .gd-short { position: absolute; left: 0; bottom: -6px; padding: 3px 6px; font: normal 800 8.5px/1 var(--gl-ff); letter-spacing: 0.08em; color: #fff; background: #d83a3a; }
+    /* a card dragged: the copy under the finger, the place it came from dimmed, the deck's column lit */
+    #cardsRoot.cd-gdeck .gd-ghost { position: fixed; left: 0; top: 0; z-index: 99; margin: 0; pointer-events: none; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.6)); will-change: transform; }
+    #cardsRoot.cd-gdeck .gd-ghost.cd-card { padding: 0; gap: 0; } #cardsRoot.cd-gdeck .gd-ghost.cd-card .cd-art { zoom: 0.62; margin: 0; }
+    #cardsRoot.cd-gdeck .gd-lifted { opacity: 0.35; }
+    #cardsRoot.cd-gdeck .gd-deck.gd-hot { --k: #6dffb0; box-shadow: var(--gl-lip), 0 0 0 2px #6dffb0, 0 0 26px rgba(109, 255, 176, 0.45); }
+    #cardsRoot.cd-gdeck .gd-deck.gd-no { --k: #ff7a7a; box-shadow: var(--gl-lip), 0 0 0 2px #ff7a7a, 0 0 22px rgba(255, 90, 90, 0.4); }
+    #cardsRoot.cd-gdeck .gd-deck.gd-out { --k: #ff7a7a; opacity: 0.85; }
+    /* YOUR DECKS: the deck boxes */
+    #cardsRoot.cd-gdeck .gd-btop { margin: 2px 0 14px 6px; }
+    #cardsRoot.cd-gdeck .gd-boxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; overflow-y: auto; padding: 4px 4px 10px; align-content: start; }
+    #cardsRoot.cd-gdeck .gd-box { position: relative; isolation: isolate; display: flex; flex-direction: column; padding: 14px 14px 12px; cursor: pointer; touch-action: manipulation; background: var(--gl-tint); box-shadow: var(--gl-lip); clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
+    #cardsRoot.cd-gdeck .gd-box::after { content: ""; position: absolute; inset: 0; z-index: -1; padding: 1.5px; background: linear-gradient(160deg, rgba(255, 255, 255, 0.9), var(--e, #7fd8ff) 40%, rgba(255, 255, 255, 0.15)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+    #cardsRoot.cd-gdeck .gd-box.use::after { padding: 2.5px; background: linear-gradient(160deg, #fff, #ffd400 40%, rgba(255, 255, 255, 0.2)); }
+    #cardsRoot.cd-gdeck .gd-bx { position: relative; height: 150px; margin: 4px 0 12px; display: grid; place-items: center; }
+    #cardsRoot.cd-gdeck .gd-bx > i { position: absolute; inset: 0; }
+    #cardsRoot.cd-gdeck .gd-bx .gd-front { clip-path: polygon(calc(50% - 74px) 40px, calc(50% + 50px) 40px, calc(50% + 50px) 146px, calc(50% - 74px) 146px); background: linear-gradient(165deg, color-mix(in srgb, var(--e) 70%, #fff) 0%, var(--e) 38%, color-mix(in srgb, var(--e) 45%, #000) 100%); }
+    #cardsRoot.cd-gdeck .gd-bx .gd-lid { clip-path: polygon(calc(50% - 74px) 40px, calc(50% + 50px) 40px, calc(50% + 78px) 18px, calc(50% - 46px) 18px); background: linear-gradient(90deg, color-mix(in srgb, var(--e) 55%, #fff), color-mix(in srgb, var(--e) 75%, #fff)); }
+    #cardsRoot.cd-gdeck .gd-bx .gd-side { clip-path: polygon(calc(50% + 50px) 40px, calc(50% + 78px) 18px, calc(50% + 78px) 124px, calc(50% + 50px) 146px); background: linear-gradient(180deg, color-mix(in srgb, var(--e) 55%, #000), color-mix(in srgb, var(--e) 28%, #000)); }
+    #cardsRoot.cd-gdeck .gd-bsyms { position: absolute; left: calc(50% - 74px); width: 124px; top: 54px; display: flex; justify-content: center; gap: 3px; }
+    #cardsRoot.cd-gdeck .gd-bsyms i { width: 34px; height: 34px; color: #fff; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6)); } #cardsRoot.cd-gdeck .gd-bsyms svg { width: 100%; height: 100%; }
+    #cardsRoot.cd-gdeck .gd-bel { position: absolute; left: calc(50% - 74px); width: 124px; top: 104px; display: flex; justify-content: center; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7)); }
+    #cardsRoot.cd-gdeck .gd-binfo > b { display: block; font: italic 800 22px/1 var(--gl-ff); letter-spacing: 0.04em; color: #fff; text-shadow: var(--gl-txt); }
+    #cardsRoot.cd-gdeck .gd-binfo > span { display: block; margin: 5px 0 9px; font-size: 9.5px; letter-spacing: 0.12em; }
+    #cardsRoot.cd-gdeck .gd-binfo > em { position: absolute; right: 14px; top: 14px; font: normal 800 10px/1 var(--gl-ff); letter-spacing: 0.14em; color: #1a1200; background: linear-gradient(180deg, #fff7a8, #ffd400); padding: 5px 9px; clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }
+    #cardsRoot.cd-gdeck .gd-bact { display: flex; gap: 8px; margin-top: auto; padding-top: 4px; }
+    #cardsRoot.cd-gdeck .gd-bact button { flex: 1; border: 0; padding: 12px 0; font: italic 800 13px/1 var(--gl-ff); letter-spacing: 0.06em; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); touch-action: manipulation; }
+    #cardsRoot.cd-gdeck .gd-use { color: #1a1200; background: linear-gradient(180deg, #fff7a8, #ffd400); }
+    #cardsRoot.cd-gdeck .gd-use:disabled { color: #ffe95c; background: var(--gl-rc); box-shadow: var(--gl-rcs); text-shadow: var(--gl-txt); cursor: default; }
+    #cardsRoot.cd-gdeck .gd-del { flex: 0 0 104px !important; color: #ff9a9a; background: var(--gl-rc); box-shadow: var(--gl-rcs); text-shadow: var(--gl-txt); }
+    #cardsRoot.cd-gdeck .gd-del.armed { flex-basis: 150px !important; color: #fff; background: linear-gradient(180deg, #ff9a3c, #e0571a); }
+    #cardsRoot.cd-gdeck .gd-del:disabled { opacity: 0.35; cursor: default; }
+    #cardsRoot.cd-gdeck .gd-box.new .gd-bx { border: 2px dashed rgba(255, 255, 255, 0.35); border-radius: 10px; }
+    #cardsRoot.cd-gdeck .gd-box.new .gd-bx b { font: 800 54px/1 var(--gl-ff); color: rgba(255, 255, 255, 0.7); }
+    /* an iPad held upright: the deck's column narrower, its chips two a row; the deck in full, its head in one column */
+    @media (max-width: 900px) { #cardsRoot.cd-gdeck .gd-deck { width: 262px; } #cardsRoot.cd-gdeck .gd-chips { grid-template-columns: repeat(2, 1fr); } #cardsRoot.cd-gdeck .full-deck .gd-coll { width: 230px; } #cardsRoot.cd-gdeck .gd-dhead { grid-template-columns: 1fr; gap: 6px; } #cardsRoot.cd-gdeck .gd-top .cd-findbar { flex: 1 1 260px; } }
     /* PHONES ARE NOT SUPPORTED (build 2026-11-11a; the check is in the head, deviceIsPhone): a phone sees this and nothing else, in the start screen's look */
     #phoneGate { display: none; }
     html.phone-gate, html.phone-gate body { background: #050a12; overflow: hidden; }
