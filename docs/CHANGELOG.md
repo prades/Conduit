@@ -4,11 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-21
 
-### Not stamped · branch `claude/zen-cerf-3m8mq5` (over `2026-11-17mx`) · NONE HELD IS PREY: THE PLAY-OUT NO LONGER FREEZES AFTER ABSOLUTE ZERO
+### Not stamped · branch `claude/zen-cerf-3m8mq5` (over `2026-11-17mx`) · NONE HELD IS PREY: THE PLAY-OUT NO LONGER FREEZES AFTER ABSOLUTE ZERO; SAFE AFTER RELEASE
 - **The ask** (the owner, 2026-12-21): "whenever I am in the middle of a fight and creatures start using their ultimates, particularly the ice carrier [...] when it comes to the playing out of the orders, it'll like freeze up, but not because the game is lagging [...] the turns are skipping because the players are stunned".
 - **Found** (a 16-round fight with the ICE CARRIER at stage 4, measured): after its FROST MAW's ABSOLUTE ZERO swallowed your followers, its RIMESTAR still went for one inside the Maw; the blow could never land, so its turn ran to its end, 3.5 s of nothing, 4 to 6 times a fight. **Fixed:** one of yours held inside a form, or out of reach of a blow, is no enemy's prey nor in a robot's plan or card aim (`js/cardbattle.js` `_cbFoePreyOk`, `js/circuitcards.js` `_ccYours`); the same fight's play-out about 1,800 steps where it was 2,900 to 3,200 (`CARD-BATTLES.md` "None held is prey"; `FACILITY-CIRCUIT.md` §4).
-- **Open, the owner's:** the hold itself: ABSOLUTE ZERO holds 3 for 3 turns, costs 6 energy, and the Maw goes first, so once cast your squad stays held (`OPEN-QUESTIONS.md` "the hold that never ends").
-- **Checked:** `tests/arenabots.js` NONE HELD IS PREY (two checks; both fail without the fix).
+- **Safe after release** (asked: ABSOLUTE ZERO holds 3 for 3 turns, costs 6 energy, and the Maw goes first, so once cast your squad stayed held for good; the owner: "Safe after release"): one let go by a hold (ABSOLUTE ZERO, CONSUME), either side's, cannot be held again that round nor the next (`js/cardults.js` `CARD_ULT.safeTurns` 2); a hold's card with only such ones in reach says JUST LET GO · SAFE FOR NOW. Measured: 3 turns free between two holds, where it was 1 (`DECISION-LOG.md`).
+- **Checked:** `tests/arenabots.js` NONE HELD IS PREY (three checks, the fight's dice fixed; each fails without its fix).
 
 ### Build `2026-11-17mx` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17mw`) · THE EQUIP LIBRARY IN GLASS; EVERY EVOLVE OPENS THE EVOLVE ROOM
 - **The ask** (the owner, 2026-12-21): "Next, can we work on that equip library? Make it [glass], make it more appealing"; an interview (`UI-STYLE.md` "The equip library in glass: the interview"), two drafts, then **"I like B, but one of the cards, it looks like it's cut off a little bit. Just fix that and we'll be golden"**.

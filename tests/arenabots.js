@@ -289,8 +289,9 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
 
 
     group('NONE HELD IS PREY (2026-12-21; the owner, of the ICE CARRIER: "the playing out of the orders, it\'ll like freeze up [...] the turns are skipping")');
-    const H = await boot(Q);
-    const held = H.J(`(function(){ const o = { threw: '' }; try { _ci.rec.stage = 4; const q = __challenge('carrier_ice'); const mine = _cb.squad.filter(f => f && !f.dead), maw = q.forms[0];
+    const SEED = 2, H = await boot(Q);   // (its dice: a fight in which its FROST MAW casts ABSOLUTE ZERO three times, measured)
+    const held = H.J(`(function(){ const SEED = ${SEED}; const o = { threw: '' }; try { { let z = SEED >>> 0; Math.random = () => { z = (z + 0x6D2B79F5) >>> 0; let t = z; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }   /* (the dice fixed, so the fight is the same each run) */
+        _ci.rec.stage = 4; const q = __challenge('carrier_ice'); const mine = _cb.squad.filter(f => f && !f.dead), maw = q.forms[0];
         for (const f of followers) f.health = f.maxHealth = 1e6; for (const f of q.forms) f.health = f.maxHealth = 1e6;
         for (let i = 0; i < 400 && !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you' && !_cb.playing); i++) __step();
         /* every one of yours but the first held inside its FROST MAW, as its ABSOLUTE ZERO leaves them (js/elements.js) */
@@ -300,17 +301,23 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
         /* then the fight itself, 16 rounds, everyone too tough to fall: its FROST MAW's ABSOLUTE ZERO swallows yours (twice in such a fight, measured), and no form of it may stand out a whole
            turn (foeMax) with no walk, cast or blow of its own: one that went for a follower inside the Maw did, its blow never landing (4 to 6 times in such a fight before the fix) */
         o.zero = 0; o.stood = 0; o.most = 0; let last = null, n = 0;
+        const seen = new Map();   /* (SAFE AFTER RELEASE: each of yours, held or not as each of your turns begins) */
         for (let k = 0; k < 16 && cardBattleActive(); k++) { for (let i = 0; i < 3000 && !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you' && !_cb.playing); i++) __step(); if (!cardBattleActive()) break;
+            for (const f of _cb.squad) if (f && !f.dead) { if (!seen.has(f)) seen.set(f, []); seen.get(f).push(f._swallowedBy ? 1 : 0); }
             for (const f of _cb.squad.filter(f => f && !f.dead)) { try { _cbOrder(f, 'basic'); } catch (e) {} } try { cardBattleEndTurn(); } catch (e) {}
             for (let i = 0; i < 6000 && (i < 6 || !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you' && !_cb.playing)) && cardBattleActive(); i++) { __step(); const T = _cb.turn, a = T && T.who === 'foe' && T.a && !T.walk && !T.cast && !T.lost && !T.field && !T.hit ? T.a : null;
                 if (a && a === last) n++; else { if (n >= CARD_BATTLE.foeMax - 2) o.stood++; last = a; n = 0; } o.most = Math.max(o.most, n); } }
+        o.gaps = []; for (const L of seen.values()) { const w = L.join(''); for (const m of w.matchAll(/1(0+)(?=1)/g)) o.gaps.push(m[1].length); } o.safe = CARD_ULT.safeTurns;   /* (the turns free between two holds) */
         o.zero = _cb.log.filter(l => / · ABSOLUTE ZERO$/.test(String(l.t || l.text || l))).length; o.foeMax = CARD_BATTLE.foeMax;
         for (const f of mine) { f._swallowedBy = null; f.untargetable = false; f.stunned = 0; } __win(q); } catch (e) { o.threw = String(e && e.stack || e).slice(0, 400); } return o; })()`);
     check('one of yours held inside a robot\'s form (ABSOLUTE ZERO) is no form\'s prey nor in its plan; one not held still is', () => {
         same(held.threw, '', 'it threw'); ok(held.n >= 1, 'none held'); same(held.preyOk, held.preyOk.split(',').map(() => 'false').join(), 'a held one is prey'); same(held.freeOk, true, 'the free one is prey'); same(held.yours, 1, 'the robot\'s plan sees (_ccYours)');
     });
     check('a fight of 16 rounds with the ICE CARRIER at stage 4, everyone too tough to fall: no form of it stands out a whole turn (foeMax) with no blow of its own landing', () => {
-        same(held.threw, '', 'it threw'); console.log('         (ABSOLUTE ZERO ' + held.zero + ' times; the longest stand ' + held.most + ' steps, foeMax ' + held.foeMax + ')'); same(held.stood, 0, 'turns stood out to the end');
+        same(held.threw, '', 'it threw'); ok(held.zero >= 2, 'ABSOLUTE ZERO cast ' + held.zero + ' times: the fight no longer tests it'); console.log('         (ABSOLUTE ZERO ' + held.zero + ' times; the longest stand ' + held.most + ' steps, foeMax ' + held.foeMax + ')'); same(held.stood, 0, 'turns stood out to the end');
+    });
+    check('SAFE AFTER RELEASE (the owner, 2026-12-21: "Safe after release"): one let go by ABSOLUTE ZERO is not swallowed again in the round it is let go nor the next (CARD_ULT.safeTurns 2): between two holds, its turns free are 3 or more (it was 1: swallowed again the round it came out, for good)', () => {
+        same(held.threw, '', 'it threw'); console.log('         (turns free between holds: ' + (held.gaps.join(', ') || 'no second hold') + ')'); same(held.safe, 2, 'safeTurns'); ok(held.gaps.length >= 1, 'no second hold: the fight no longer tests it'); ok(held.gaps.every(g => g >= held.safe + 1), 'held again too soon: ' + held.gaps.join());
     });
     console.log(failures ? `\n${failures} FAILING` : '\nALL PASS');
     failLoudExit(failures);
