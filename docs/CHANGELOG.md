@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-21
 
-### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over `2026-11-17mp`) · NO STATUS CHIP OVER YOUR FOLLOWERS ON THE MAP
+### Build `2026-11-17mr` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17mp`) · NO STATUS CHIP OVER YOUR FOLLOWERS ON THE MAP
 - **The ask** (the owner, 2026-12-21, asked whether the status chip above the name, e.g. HOLDING, should go too: "Yes"): your follower out of a card battle shows its name alone (`js/levels.js` `_drawUnitTagIn`). Battles, enemies and robots' forms unchanged.
 - **Tests:** `tests/status.js` (the plate check); status, levels, battlelook, bundle pass.
 
