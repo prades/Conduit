@@ -11,13 +11,17 @@
 // A press anywhere but on the card or the stack puts the card away and leaves the member picked (partyFlyPressAway); the next member tapped on the stack opens their card again.
 // ASKED (2026-11-01): "be able to equip different equipment cards from the on-screen roster open tab, like the active squad bar." ITS TWO EQUIP CARD SLOTS are on the card (CARD 1 and CARD 2, as on the roster's
 // settings column: js/cardsui.js equipRosterDraw): tap a slot for the hand's cards (EMPTY, then each card, the ones that do not fit saying why), tap one and the member wears it at once (js/cards.js equipPut),
-// its rarity chip beside the name; one list is open at a time, and a press away closes the card as before.
+// its rarity chip beside the name; one list is open at a time, and a press away closes the card as before. (Since 2026-12-21 a slot opens the library of cards, the roster's card picker: _sfPick.)
 // ASKED (2026-11-10): "Whenever I open the pop-out menu for a follower, make it to where it hides the mini roster and the battle tactics menu, and puts the creature information over that, so it doesn't
 // invade on the world view", "when the player clicks away from the menu in some way, the menu refreshes to the normal look", and "a little tab ... where the player can return to the mini roster battle
 // tactics menu without having to interact with the world or click a button they don't want to". While the card is open the stack and the tool's orders give way to it (game.html body.flyOpen; the
 // enemy card stayed until build 2026-11-12g, when it, CARDS and the PACK give way too: "Keep it down low at the bottom of the screen") and it stands where they stood; its tab, ◂ SQUAD & ORDERS, or a
 // press anywhere else puts it away and brings them back, the member still picked.
-let _sfEls = null, _sfSig = "", _sfDD = null;   // _sfDD: the slot whose list of cards is open on the card (0, 1 or "sp", its SPECIAL ATTACK; "en0" to "en2", an ENERGY slot's tray; "evo", CHOOSE ITS EVOLUTION), or null (its ATTACK has no list since build 2026-11-12g)
+// IN GLASS (the owner, 2026-12-21, an interview and two marked-up drafts, docs/UI-STYLE.md "The member card on the fly in glass"): the same place at the bottom left, shorter; a glass ✕ in its corner for the tab;
+// its picture framed, its level at the picture's top left and its kind and element at the top right, EVOLVE an icon button under it (only while it can evolve; nothing there once evolved); its name, INDEX and a
+// small DISMISS at the top; HP, XP, POWER and SPEED as bars (a full POWER or SPEED bar the best in the game at the level cap, partyFlyStatTop); its map utility, information only; its stance four icon buttons;
+// its equip cards as tabs, each its picture, name and words. Off the card: its tags, its attack choice (set in the roster), MOVE TO, and the line of what its energy opens (kept, not shown).
+let _sfEls = null, _sfSig = "", _sfDD = null;   // _sfDD: what is open on the card (until 2026-12-21 a slot's list of cards too, 0, 1 or "sp": a slot opens the library now, _sfPick; "en0" to "en2", an ENERGY slot's tray; "evo", CHOOSE ITS EVOLUTION), or null (its ATTACK has no list since build 2026-11-12g)
 function partyFlyEl() { return typeof document !== "undefined" && document.getElementById ? document.getElementById("squadFly") : null; }
 // the member whose card is open: the last one tapped that is still picked, else the first that is picked; nobody when nothing is picked, when the card was put away (the member
 // is still picked: partyFlyPressAway), or when this is not the corners layout
@@ -32,29 +36,27 @@ function partyFlyBuild(root) {
     // menu needed and the energy slots should be above the followers picture and they could react to the energy placements in the picture"): three columns. At the left its ENERGY over its picture (each slot's
     // line runs down into the picture, which glows in the colours of the energy in it and hops when one goes in: _sfEnergyDraw); its name over the middle and the right; in the middle how it is, what its
     // energy opens and DISMISS; at the right its ATTACK, every choice a button (_sfMovesDraw), and its card slots. An energy token's tray lies over the middle and the right while it is open.
-    root.innerHTML = '<div class="sf-card"><button class="sf-back" type="button" data-act="back" aria-label="Back to the squad and its orders">◂ SQUAD &amp; ORDERS</button>'
-        + '<div class="sf-left"><div class="sf-energy"></div><div class="sf-pic"><canvas class="sf-thumb" width="280" height="280"></canvas><i class="sf-burst"></i><b class="sf-evnow"></b></div></div>'   // (its ENERGY over its picture: _sfEnergyDraw)
-        + '<div class="sf-head"><span class="sf-ht"><b class="sf-name"></b><i class="sf-sub"></i></span><button class="sf-btn sf-index" data-act="index">INDEX ▸</button></div>'
-        + '<div class="sf-mid"><div class="sf-tags"></div><div class="sf-hp"><span>HP</span><span class="sb-hp"><u></u></span><em class="sf-hpn"></em></div><div class="sf-xp"><span>XP</span><span class="sb-xp"><u></u></span><em class="sf-xpn"></em></div><div class="sf-evo"></div><div class="sf-kv"><span>POWER<b class="sf-pw"></b></span><span>SPEED<b class="sf-sp"></b></span></div><div class="sf-en-unl"></div>'   // (what its energy opens: _sfEnergyDraw)
-        + '<div class="sf-btns sf-swaprow"><button class="sf-btn sf-swap" data-act="swap">SWAP PLACES ⇄<small class="sf-swapw"></small></button></div>'   // (GRAVITY ENGINEER's SWAP: shown only while that role is awake, js/playercards.js)
-        + '<div class="sf-btns"><button class="sf-btn sf-moveto" data-act="moveto">MOVE TO ▸<small class="sf-movew">Tap a spot: it holds there</small></button></div>'   /* (THE FOLLOWER'S CLOSE-UP: js/view3d.js view3dFocusCam) */
-        + '<div class="sf-btns"><button class="sf-btn sf-dismiss" data-act="dismiss">DISMISS FROM SQUAD<small>Holds the room it is in</small></button></div></div>'
-        + '<div class="sf-body"><div class="sf-stance"></div><div class="sf-moves"></div><div class="sf-cards"></div></div>'   /* (sf-stance: how it fights, CAUTIOUS to TANK, _sfStanceDraw) */   // (the right: what scrolls when the card is taller than its room)
+    root.innerHTML = '<div class="sf-card"><button class="sf-x" type="button" data-act="back" aria-label="Close: back to the squad and its orders">\u2715</button>'
+        + '<div class="sf-left"><div class="sf-energy"></div><div class="sf-pic"><canvas class="sf-thumb" width="280" height="280"></canvas><i class="sf-burst"></i><b class="sf-evnow"></b><span class="sf-picft"><b class="sf-plv"></b><i class="sf-pkind"></i></span></div>'   // (its ENERGY over its picture: _sfEnergyDraw; its level, kind and element at the picture's top)
+        + '<button class="sf-evbtn" type="button" data-act="evolve" aria-label="EVOLVE: CHOOSE ITS EVOLUTION">' + SF_EVOLVE_ICON + '<span>EVOLVE</span></button></div>'   // (EVOLVE under the picture, only while it can: _sfPicEvolve)
+        + '<div class="sf-head"><span class="sf-ht"><b class="sf-name"></b><i class="sf-sub"></i></span><button class="sf-btn sf-dismiss" data-act="dismiss" aria-label="Dismiss from the squad: it holds the room it is in">DISMISS</button><button class="sf-btn sf-index" data-act="index">INDEX \u25b8</button></div>'
+        + '<div class="sf-mid"><div class="sf-hp"><span>HP</span><span class="sb-hp"><u></u></span><em class="sf-hpn"></em></div><div class="sf-xp"><span>XP</span><span class="sb-xp"><u></u></span><em class="sf-xpn"></em></div><div class="sf-evo"></div>'
+        + '<div class="sf-stat sf-pwr"><span>PWR</span><span class="sf-sbar"><u></u></span><em class="sf-pw"></em></div><div class="sf-stat sf-spd"><span>SPD</span><span class="sf-sbar"><u></u></span><em class="sf-sp"></em></div><div class="sf-en-unl"></div>'   // (POWER and SPEED, bars: partyFlyStatTop; what its energy opens, not shown)
+        + '<div class="sf-utils"></div>'   // (its map utility, information only: _sfUtilsDraw)
+        + '<div class="sf-btns sf-swaprow"><button class="sf-btn sf-swap" data-act="swap">SWAP PLACES \u21c4<small class="sf-swapw"></small></button></div></div>'   // (GRAVITY ENGINEER's SWAP: shown only while that role is awake, js/playercards.js)
+        + '<div class="sf-body"><div class="sf-stance"></div><div class="sf-cards"></div></div>'   /* (sf-stance: how it fights, CAUTIOUS to TANK, _sfStanceDraw) */   // (the right: what scrolls when the card is taller than its room)
         + '<div class="sf-trayw"></div></div>';   // (an energy token's tray, over the middle and the right: _sfEnergyTray)
     root.addEventListener("click", partyFlyClick);
     if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("pointerdown", partyFlyPressAway, true);   // (capture: before the floor's own press)
     if (typeof document !== "undefined" && document.fonts && typeof document.fonts.addEventListener === "function") document.fonts.addEventListener("loadingdone", () => partyFlyRender(true));   // (a font that loads after it was placed changes its height: it is placed again)
     const q = s => root.querySelector(s);
-    _sfEls = { root, card: q(".sf-card"), thumb: q(".sf-thumb"), name: q(".sf-name"), sub: q(".sf-sub"), tags: q(".sf-tags"), hp: q(".sb-hp u"), hpn: q(".sf-hpn"), xp: q(".sf-xp .sb-xp u"), xpn: q(".sf-xpn"), evo: q(".sf-evo"), pw: q(".sf-pw"), sp: q(".sf-sp"), cards: q(".sf-cards"), cardSig: "", energy: q(".sf-energy"), enSig: "", body: q(".sf-body"), subject: null, thumbKey: null,
-               moves: q(".sf-moves"), moveSig: "", pic: q(".sf-pic"), unl: q(".sf-en-unl"), trayw: q(".sf-trayw"), enPrev: null };
+    _sfEls = { root, card: q(".sf-card"), thumb: q(".sf-thumb"), name: q(".sf-name"), sub: q(".sf-sub"), hp: q(".sb-hp u"), hpn: q(".sf-hpn"), xp: q(".sf-xp .sb-xp u"), xpn: q(".sf-xpn"), evo: q(".sf-evo"), pw: q(".sf-pw"), sp: q(".sf-sp"), cards: q(".sf-cards"), cardSig: "", energy: q(".sf-energy"), enSig: "", body: q(".sf-body"), subject: null, thumbKey: null,
+               pic: q(".sf-pic"), unl: q(".sf-en-unl"), trayw: q(".sf-trayw"), enPrev: null, pwb: q(".sf-pwr u"), spb: q(".sf-spd u"), plv: q(".sf-plv"), pkind: q(".sf-pkind"), evb: q(".sf-evbtn"), utils: q(".sf-utils"), utSig: "" };
     return _sfEls;
 }
 function partyFlyClick(ev) {
     const t = ev && ev.target && ev.target.closest ? ev.target : null; if (!t) return;
     const f = _sfEls ? _sfEls.subject : null; if (!f) return;
-    // A CARD SLOT's list: a card picked goes on (EMPTY takes the card off); the slot's own row opens or shuts its list (one open at a time)
-    const o = t.closest(".sf-opt");
-    if (o) { if (o.disabled) return; const raw = o.getAttribute("data-slot"), id = o.getAttribute("data-card") || null; if (raw === "alt") { if (typeof followerAltChoose === "function") followerAltChoose(f, id); } else if (raw === "sp") { if (typeof equipSpecialPut === "function") equipSpecialPut(f, id); } else if (typeof equipPut === "function") equipPut(f, +raw, id); _sfDD = null; partyFlyRender(true); if (typeof partyBarRender === "function") partyBarRender(true); return; }
     // ITS ENERGY (_sfEnergyDraw): a token opens its slot's tray (a second tap shuts it); a token in the tray goes in that slot, TAKE OUT takes the card out (js/energy.js energyPut: the roster's rules)
     const et = t.closest(".sf-entok");
     if (et) { if (et.disabled) return; const ev = et.getAttribute("data-ev"), slot = +et.getAttribute("data-slot"), id = et.getAttribute("data-card") || null;
@@ -64,16 +66,16 @@ function partyFlyClick(ev) {
     const eo = t.closest(".sf-evc-opt");
     if (eo) { const el = eo.getAttribute("data-evo"), gift = eo.getAttribute("data-gift") === "1" && typeof circuitTutorialGiftEvolve === "function"; _sfDD = null; if ((gift ? circuitTutorialGiftEvolve(f, el) : typeof energyEvolve === "function" && energyEvolve(f, el)) && _sfEls && _sfEls.pic && _sfEls.pic.classList) { const pic = _sfEls.pic; if (pic.style && typeof pic.style.setProperty === "function") pic.style.setProperty("--pc", energyColor(el)); pic.classList.remove("pulse"); void pic.offsetWidth; pic.classList.add("pulse"); }
         partyFlyRender(true); if (typeof partyBarRender === "function") partyBarRender(true); return; }
-    const ep = t.closest(".sf-pic.evo-now");
+    const ep = t.closest(".sf-pic.evo-now") || t.closest(".sf-evbtn.on");   // (EVOLVE under the picture, or the lit picture itself)
     if (ep) { if (_sfDD !== "evo" && typeof evolveRoomOpen === "function" && evolveRoomOpen(f)) return; _sfDD = _sfDD === "evo" ? null : "evo"; partyFlyRender(true); return; }   // (THE EVOLVE ROOM, js/evolveroom.js; where it cannot open, CHOOSE ITS EVOLUTION as before)
     const hx = t.closest(".sf-hexw");
     if (hx) { if (hx.disabled) return; const ev = hx.getAttribute("data-ev"), k = ev ? "ev:" + ev : "en" + hx.getAttribute("data-en"); _sfDD = _sfDD === k ? null : k; partyFlyRender(true); return; }
     const s = t.closest(".sf-slot");
-    if (s) { if (s.disabled) return; const raw = s.getAttribute("data-slot"), slot = raw === "sp" ? raw : +raw; _sfDD = _sfDD === slot ? null : slot; partyFlyRender(true); return; }
+    if (s) { if (s.disabled) return; const raw = s.getAttribute("data-slot"); _sfDD = null; _sfPick(f, raw === "sp" ? raw : +raw); return; }   // (THE LIBRARY: the card picker, _sfPick)
     const b = t.closest("[data-act]"); if (!b) return;
     const act = b.getAttribute("data-act");
     if (act === "evoshut") { _sfDD = null; partyFlyRender(true); return; }
-    if (act === "back") { _sfAway = true; _sfDD = null; partyFlyRender(true); return; }   // ◂ SQUAD & ORDERS: put away as a press elsewhere puts it, the member still picked; the stack and the tool are back
+    if (act === "back") { _sfAway = true; _sfDD = null; partyFlyRender(true); return; }   // its ✕ (◂ SQUAD & ORDERS until 2026-12-21): put away as a press elsewhere puts it, the member still picked; the stack and the tool are back
     if (act === "index") { if (typeof unitInfoOpen === "function") unitInfoOpen(f); return; }
     if (act === "stance") { if (typeof ccApplyPlayStyle === "function") ccApplyPlayStyle([f], b.getAttribute("data-style")); partyFlyRender(true); if (typeof partyBarRender === "function") partyBarRender(true); return; }   /* (its STANCE: the roster's PLAY STYLE, js/commandcenter.js) */
     if (act === "moveto") { _sfMoveTo = _sfMoveTo === f ? null : f; partyFlyRender(true); return; }   /* (MOVE TO: the next tap on the floor sends it there to hold, partyFlyMoveTap; a second press calls it off) */
@@ -89,7 +91,7 @@ function partyFlyClick(ev) {
 function partyFlyPressAway(ev) {
     const E = _sfEls; if (!E || !E.subject || (typeof E.root.getClientRects === "function" && !E.root.getClientRects().length)) return;
     const t = ev && ev.target && ev.target.closest ? ev.target : null;
-    if (t && (t.closest(".sf-card") || t.closest("#squadBar") || t.closest("#unitInfo"))) return;
+    if (t && (t.closest(".sf-card") || t.closest("#squadBar") || t.closest("#unitInfo") || t.closest("#cardPick"))) return;   // (the library of cards a slot opens is not away from it)
     if (_sfMoveTo && E.subject === _sfMoveTo && !_sfMoveTo.dead) return;   /* (MOVE TO is waiting for its spot: the press is that spot, partyFlyMoveTap; the card stays) */
     _sfAway = true; partyFlyRender(true);
 }
@@ -131,7 +133,45 @@ function _sfStanceDraw(E, f) {
     if (box._sig === sig) return; box._sig = sig; box.textContent = ""; if (box.style) box.style.display = list.length ? "" : "none"; if (!list.length) return;
     const hd = document.createElement("div"); hd.className = "sf-mv-hd"; hd.textContent = "STANCE"; box.appendChild(hd);
     const row = document.createElement("div"); row.className = "sf-strow"; box.appendChild(row);
-    for (const p of list) { const b = document.createElement("button"); b.type = "button"; b.className = "sf-st" + (p.id === cur ? " on" : ""); b.setAttribute("data-act", "stance"); b.setAttribute("data-style", p.id); b.textContent = p.label; b.title = p.blurb || ""; row.appendChild(b); }
+    for (const p of list) { const b = document.createElement("button"); b.type = "button"; b.className = "sf-st" + (p.id === cur ? " on" : ""); b.setAttribute("data-act", "stance"); b.setAttribute("data-style", p.id); b.innerHTML = _sfStanceIcon(p.id) + "<span>" + p.label + "</span>"; b.title = p.blurb || ""; row.appendChild(b); }   // (an icon over its word: the owner, 2026-12-21, "Icons with a word")
+}
+// each stance's icon (the agent's, provisional): an eye CAUTIOUS, scales BALANCED, a bolt RECKLESS, a shield TANK
+const SF_STANCE_ICONS = { defensive: '<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>', balanced: '<path d="M12 3v18M7 21h10M4 7h16"/><path d="M4 7l-3 6h6ZM20 7l-3 6h6Z"/>',
+    aggressive: '<path d="M13 2 4 14h7l-1 8 9-12h-7Z"/>', tank: '<path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5Z"/>' };
+function _sfStanceIcon(id) { return '<svg class="sf-sti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + (SF_STANCE_ICONS[id] || SF_STANCE_ICONS.balanced) + '</svg>'; }
+// EVOLVE's icon (the owner, 2026-12-21: "a nice icon button"; the icon the agent's): a hexagon with an arrow up
+const SF_EVOLVE_ICON = '<svg class="sf-evi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4Z" fill="rgba(255,255,255,0.18)"/><path d="M12 16.5V8.2"/><path d="M8.4 11.6 12 8l3.6 3.6"/></svg>';
+// THE TOP OF A POWER OR SPEED BAR (the owner, 2026-12-21: "Bars like HP and XP", full at "Best in the game"): the highest POWER and SPEED any follower can have at the level cap, worked out from the rules that make
+// them (js/species.js applyPersonality, js/levels.js levelledStats and _applyFollowerLevel, js/helpers.js spawnFollowerAtCrystal's speed) over every personality and every form; equip cards are not counted, so a card can fill the bar.
+let _sfTop = null;
+function partyFlyStatTop() {
+    if (_sfTop) return _sfTop;
+    let pw = 1, sp = 1;
+    const def = typeof NPC_TYPES !== "undefined" && NPC_TYPES.virus ? NPC_TYPES.virus : { moveSpeed: 0.02 }, keys = typeof PERSONALITIES !== "undefined" ? Object.keys(PERSONALITIES) : [];
+    const forms = [null].concat(typeof EVOLUTIONS !== "undefined" ? Object.keys(EVOLUTIONS).filter(id => !EVOLUTIONS[id].legacy) : []), cap = typeof LEVEL_CAP === "number" ? LEVEL_CAP : 10;
+    for (const k of keys) {
+        const b = applyPersonality(k), st = levelledStats(b, cap);
+        sp = Math.max(sp, Math.round((def.moveSpeed + (b.speed - 10) * 0.001) * 1000));
+        for (const id of forms) {
+            let a = st.attack;
+            if (id) { a = Math.round(a * (typeof EVOLVE_MULT === "number" ? EVOLVE_MULT : 1)); const L = typeof dmgLean === "function" ? dmgLean({ isFollower: true, evolved: id }) : 0; if (L) a = Math.max(1, Math.round(a * (1 - DMG_LEAN_STEP * L))); }
+            pw = Math.max(pw, a);
+        }
+    }
+    return (_sfTop = { power: pw, speed: sp });
+}
+// ITS MAP UTILITY, information only (the owner, 2026-12-21: "Yes, info only"; used from its bay as before): its chip's mark, its name and the first sentence of what it does (js/techabilities.js techAbilityInfo).
+// FAULTLINE is no map utility (the owner: "Card and bay chip"; it is the Thermite Burrower's Ultimate): only its first ability is listed.
+function _sfUtilsDraw(E, f) {
+    const box = E.utils; if (!box) return;
+    const ab = typeof techAbilityOf === "function" ? techAbilityOf(f) : null, sig = ab ? ab.id + "|" + (f.uid || f.id || "") : "none";
+    if (sig === E.utSig) return; E.utSig = sig; box.textContent = "";
+    const mk = (tag, cls, txt) => { const e = document.createElement(tag); e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    box.appendChild(mk("div", "sf-mv-hd", "MAP UTILITIES"));
+    if (!ab) { box.appendChild(mk("div", "sf-ut none", "NO MAP UTILITY YET")); return; }
+    const info = typeof techAbilityInfo === "function" ? techAbilityInfo(f) : null, line = String(info && info.note || "").split(/(?<=\.)\s/)[0];
+    const row = mk("div", "sf-ut"); if (row.style && typeof row.style.setProperty === "function") row.style.setProperty("--uc", ab.col || "#8fe3ff");
+    row.appendChild(mk("i", "sf-uti", ab.icon || "\u25c8")); row.appendChild(mk("b", "sf-utn", ab.name)); row.appendChild(mk("span", "sf-utx", line)); box.appendChild(row);
 }
 function partyFlyMoveArmed() { return !!_sfMoveTo && !_sfMoveTo.dead; }
 function _sfSet(el, prop, v) { if (el && el[prop] !== v) el[prop] = v; }
@@ -143,7 +183,7 @@ function _sfSwapDraw(E, f) {
     if (w) _sfSet(w, "textContent", why || "YOU TAKE ITS PLACE, IT TAKES YOURS"); if (b) _sfSet(b, "disabled", !!why);
 }
 // ITS TWO EQUIP CARD SLOTS (js/cards.js; the same rows as the roster's CARD 1 and CARD 2, js/cardsui.js equipRosterDraw): the slot's row names the card it wears (EMPTY when none; NO CARDS IN YOUR HAND, and no list, when the hand
-// is empty), with the card's rarity chip; its list, when it is open, is EMPTY and then every card the hand holds, the ones that do not fit this follower disabled and saying why, the one worn lit. Redrawn only when any of it changes.
+// is empty), with the card's rarity chip; a tap opens the library of the cards it can take (_sfPick, since 2026-12-21; a list under the slot before). Redrawn only when any of it changes.
 function _sfCardsDraw(E, f) {
     const box = E.cards; if (!box) return;
     const can = !!f && f.isFollower === true && typeof equipSlots === "function" && typeof EQUIP !== "undefined";
@@ -158,48 +198,29 @@ function _sfCardsDraw(E, f) {
     for (const slot of [0, 1].concat(typeof equipSpecialFor === "function" && equipSpecialFor(f) ? ["sp"] : [])) {   // (its SPECIAL ATTACK only on a form some card attack is for)
         const sp = slot === "sp", hand = all.filter(c => !!c.attack === sp), why0 = c => sp ? equipSpecialWhyNot(f, c.id) : equipWhyNot(f, c.id, slot);
         const cur = sp ? f.special || null : equipSlots(f)[slot], card = typeof equipCard === "function" ? equipCard(cur) : null, shown = hand.filter(c => c.id === cur || !why0(c));
-        const usable = !!card || shown.length > 0, open = _sfDD === slot && usable;   // (a slot with no card on and none that fits it is off: nothing to list)
-        const b = mk("button", "sf-slot" + (open ? " open" : "") + (usable ? "" : " off") + (sp ? " sp" : "")); b.type = "button"; b.setAttribute("data-slot", String(slot));
-        b.appendChild(mk("span", "sf-sk", sp ? "SPECIAL ATTACK" : "CARD " + (slot + 1))); b.appendChild(mk("span", "sf-sv", usable ? (card ? card.name : "EMPTY") : hand.length ? "NO CARD FITS" : sp ? "NO CARD ATTACKS IN YOUR HAND" : "NO CARDS IN YOUR HAND"));
-        if (card) { const ch = chip(card); if (ch) b.appendChild(ch); }
-        b.appendChild(mk("span", "sf-sa", open ? "▴" : "▾"));
+        const usable = !!card || shown.length > 0;   // (a slot with no card on and none that fits it is off: nothing to pick)
+        // A TAB (the owner, 2026-12-21: "Picture + name + text", as the roster's tabs, js/commandcenter.js _ccEqTabs): the card's picture, CARD n and its kind, its name, its words; an empty slot a blank tab of the same size
+        const b = mk("button", "sf-slot" + (usable ? "" : " off") + (sp ? " sp" : "") + (card ? "" : " empty")); b.type = "button"; b.setAttribute("data-slot", String(slot));
+        if (card && b.style && typeof b.style.setProperty === "function" && typeof _cdKindCol === "function") b.style.setProperty("--e", _cdKindCol(card));
+        const pic = mk("span", "sf-spic", card ? null : "+"); if (card) { if (typeof cardIconHas === "function" && cardIconHas(card.id)) pic.innerHTML = cardIconSvg(card.id); else pic.textContent = "\u25c6"; } b.appendChild(pic);
+        const tx = mk("span", "sf-stx"); b.appendChild(tx);
+        const k = mk("span", "sf-sk", sp ? "SPECIAL ATTACK" : "CARD " + (slot + 1)); if (card && typeof equipKindLabel === "function") k.appendChild(mk("i", "sf-skk", " \u00b7 " + equipKindLabel(card))); tx.appendChild(k);
+        tx.appendChild(mk("span", "sf-sv", usable ? (card ? card.name : "EMPTY") : hand.length ? "NO CARD FITS" : sp ? "NO CARD ATTACKS IN YOUR HAND" : "NO CARDS IN YOUR HAND"));
+        tx.appendChild(mk("span", "sf-sfx", card ? (typeof equipShortText === "function" ? equipShortText(card) : card.text || "") : usable ? "TAP TO PUT A CARD ON" : ""));
+        if (card) { const ch = chip(card); if (ch) b.appendChild(ch); }   // (its rarity chip: kept, not shown in glass)
         if (!usable) b.disabled = true;
         box.appendChild(b);
-        if (!open) continue;
-        const list = mk("div", "sf-slot-list");
-        const opt = (label, sub, on, off, id, c) => { const el = mk("button", "sf-opt" + (on ? " on" : "")); el.type = "button"; el.setAttribute("data-slot", String(slot)); el.setAttribute("data-card", id || ""); el.appendChild(mk("span", "sf-ol", label)); if (sub) el.appendChild(mk("small", "sf-os", sub)); if (c) { const ch = chip(c); if (ch) el.appendChild(ch); const fx = typeof equipShortText === "function" ? equipShortText(c) : c.text; if (fx) el.appendChild(mk("small", "sf-ofx", fx)); } if (off) el.disabled = true; list.appendChild(el); };   // (sf-ofx: what the card does, short)
-        opt("EMPTY", cur ? "TAKE IT OFF" : "", !cur, !cur, null, null);
-        shown.forEach(c => opt(c.name, "", c.id === cur, false, c.id, c));
-        box.appendChild(list);
     }
 }
-// ITS ATTACK (the owner, 2026-11-07: "the alternate attacks must be visible from the index and the pop out menu on the HUD"), EVERY CHOICE A BUTTON since build 2026-11-12g (the owner: "make the move selection
-// already selectable with out the drop down menu needed"; it was one row whose list opened): NORMAL ATTACK, each move it may lock on (js/moves.js followerAltSet), and BOTH with each (build 2026-11-11s: its normal
-// attack and that move, switching on their own); the one chosen lit, and under them what it does (WINDING UP or COOLING DOWN while it does, written in place: the buttons are not made again under a finger)
-function _sfMoveLine(f, cur, both) {
-    if (!cur) return "ITS EVERYDAY HITS";
-    if (both) return "SWITCHES ON ITS OWN · " + (typeof moveBothText === "function" ? moveBothText(cur.id) : "");
-    const cools = typeof altCools === "function" && altCools(f), fr = typeof frame !== "undefined" ? frame : 0;
-    return f._altWind > 0 ? "LOCKED ON · WINDING UP" : cools && (f._altReadyAt || 0) > fr ? "LOCKED ON · COOLING DOWN" : cools ? "LOCKED ON · STRIKES, THEN COOLS DOWN" : "LOCKED ON · WINDS UP IN PLACE";   // (short: the owner, 2026-11-07, "use shortened text"; a Brawler cools down after it since build 2026-11-10a)
+// THE LIBRARY (the owner, 2026-12-21: "The player wants to add a new equipped card or change one out it needs to open up a new screen that has a library of possible choices", the list that dropped down under the slot
+// crossed out): a tap on a slot opens the roster's card picker for that slot (js/cardsui.js equipFollowerPick, equipSpecialPick: every card the slot can take in full, EMPTY first, the one worn marked WORN), over the
+// game; a card tapped goes on and the picker closes, this card staying open with the slot showing it.
+function _sfPick(f, slot) {
+    const ok = slot === "sp" ? typeof equipSpecialPick === "function" && equipSpecialPick(f) : typeof equipFollowerPick === "function" && equipFollowerPick(f, slot);
+    if (ok && typeof _cpOpen !== "undefined" && _cpOpen && typeof _cpOpen.put === "function") { const put = _cpOpen.put; _cpOpen.put = id => { put(id); partyFlyRender(true); if (typeof partyBarRender === "function") partyBarRender(true); }; }
+    return !!ok;
 }
-function _sfMovesDraw(E, f) {
-    const box = E.moves; if (!box) return;
-    const ev = typeof followerMoveDef === "function" ? followerMoveDef(f) : null, altIds = ev && typeof evoMoveIds === "function" ? evoMoveIds(ev).filter(id => evoMoveAllowed(f, ev, id)) : [];   // (its alternates: js/moves.js; BASH before it evolves, build 2026-11-07ss)
-    const cur = altIds.length && typeof evoMoveOf === "function" ? evoMoveOf(f, ev) : null, both = !!cur && !!f.altBoth;
-    const sig = altIds.length ? [f.uid || f.id || "", cur ? cur.id : "", both ? "both" : "", altIds.join()].join("|") : "";
-    if (sig !== E.moveSig) {
-        E.moveSig = sig; box.textContent = ""; if (box.style) box.style.display = altIds.length ? "" : "none"; if (!altIds.length) return;
-        const mk = (tag, cls, txt) => { const e = document.createElement(tag); e.className = cls; if (txt != null) e.textContent = txt; return e; };
-        box.appendChild(mk("div", "sf-mv-hd", "ATTACK"));
-        const opt = (label, on, id) => { const el = mk("button", "sf-opt sf-mv" + (on ? " on" : "")); el.type = "button"; el.setAttribute("data-slot", "alt"); el.setAttribute("data-card", id || ""); el.setAttribute("aria-pressed", on ? "true" : "false"); el.appendChild(mk("span", "sf-ol", label)); box.appendChild(el); };
-        opt("NORMAL ATTACK", !cur, null);
-        for (const id of altIds) opt(MOVES[id].name, !!cur && cur.id === id && !both, id);
-        for (const id of altIds) opt("BOTH \u00b7 " + MOVES[id].name, both && cur.id === id, "both:" + id);
-        box.appendChild(mk("div", "sf-mv-tx", ""));
-    }
-    if (!altIds.length) return;
-    const tx = box.querySelector ? box.querySelector(".sf-mv-tx") : null; if (tx) _sfSet(tx, "textContent", _sfMoveLine(f, cur, both));
-}
+// ITS ATTACK came off this card on 2026-12-21 (the owner: "Stance, Equip cards, Move To + Dismiss"; the attack choice is set in the roster window's column, js/commandcenter.js).
 // ITS ENERGY (build 2026-11-10e: the owner picked draft B of three, "B looks great and explains progression. Nice touch"; in place of build 2026-11-10d's ENERGY row, the owner: "You also need to be able to
 // equip energy cards ... from the pop-out menus as well. Fly-out menu for the roster"). A bright band under its name, in its element's colour, with ENERGY and the energy mark (js/energy.js energyGlyph), and three hex
 // tokens: an egg's one slot (ELEMENT) and two locked until it evolves (AT LV 8; the owner's rule: one slot until it evolves), or an evolved one's three (ENERGY 1 to 3). A token shows its card's symbol in its colour,
@@ -251,6 +272,7 @@ function _sfEvoImgs(f, held) { return _sfEvolveOpts(f, held).map(o => typeof _ev
 function _sfPicEvolve(E, state, why) {   // the picture's EVOLVE NOW: "now" lit, "wait" dim (ready, no card), "hold" dim with `why` (the Circuit's tutorial holds it), null nothing
     const pic = E.pic; if (!pic || !pic.classList) return;
     pic.classList.toggle("evo-now", state === "now"); pic.classList.toggle("evo-wait", state === "wait" || state === "hold"); pic.classList.toggle("evo-open", state === "now" && _sfDD === "evo");
+    if (E.evb && E.evb.classList) E.evb.classList.toggle("on", state === "now");   // EVOLVE under the picture: only while it can evolve (the owner, 2026-12-21: nothing there once evolved)
     const lab = pic.querySelector ? pic.querySelector(".sf-evnow") : null; if (lab) _sfSet(lab, "textContent", state === "now" ? "EVOLVE NOW" : state === "wait" ? "READY TO EVOLVE \u00b7 NEEDS AN ENERGY CARD" : state === "hold" ? String(why || "") : "");
     if (typeof pic.setAttribute === "function" && typeof pic.removeAttribute === "function") { if (state === "now") { pic.setAttribute("role", "button"); pic.setAttribute("aria-label", "EVOLVE NOW: CHOOSE ITS EVOLUTION"); } else { pic.removeAttribute("role"); pic.removeAttribute("aria-label"); } }
 }
@@ -314,21 +336,16 @@ function partyFlyRender(force) {
     const root = partyFlyEl(); if (!root) return;
     const f = partyFlySubject(), bar = typeof _sbEls !== "undefined" ? _sbEls : null, slot = f && bar ? (f.partySlot !== undefined ? bar.slots[f.partySlot] : null) : null;   // (the clone's card is its own: js/party.js _partyCloneCard)
     if (!f || !slot) { if (_sfEls) { _sfEls.subject = null; _sfEls.cardSig = ""; } _sfDD = null; if (root.classList) root.classList.remove("on"); _sfCorner(false); _sfSig = ""; return; }
-    const E = partyFlyBuild(root); if (E.subject !== f) { _sfDD = null; E.cardSig = ""; E.moveSig = ""; E.enSig = ""; E.enPrev = null; E.thumbKey = null; } E.subject = f;   // (another member's card, or the card opened again: its own slots, no list open, no flash)
-    const def = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(e => e.id === f.element) : null, col = def ? def.color : "#19e6c1", st = typeof unitStatus === "function" ? unitStatus(f) : null;
+    const E = partyFlyBuild(root); if (E.subject !== f) { _sfDD = null; E.cardSig = ""; E.utSig = ""; E.enSig = ""; E.enPrev = null; E.thumbKey = null; } E.subject = f;   // (another member's card, or the card opened again: its own slots, no list open, no flash)
+    const def = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(e => e.id === f.element) : null, col = def ? def.color : "#19e6c1";
     if (E.card && E.card.style && typeof E.card.style.setProperty === "function") E.card.style.setProperty("--c", col);
     if (typeof cardArtUnitClass === "function") cardArtMark(E.card, cardArtUnitClass(f));   // its backdrop (js/cardart.js); a clone has no element or class to show
-    const role = ({ brawler: "BRAWL", sniper: "MAGE", camper: "TECH" })[f.role === "hybrid" ? "brawler" : f.role] || "BRAWL", style = f.playStyle === "defensive" ? "CAUT" : f.playStyle === "aggressive" ? "RECK" : f.playStyle === "tank" ? "TANK" : "BAL";
     const roleName = ({ brawler: "BRAWLER", sniper: "MAGE", camper: "TECHNICIAN" })[f.role === "hybrid" ? "brawler" : f.role] || "BRAWLER";
     const hp = Math.max(0, Math.round(f.health || 0)), mx = Math.max(1, Math.round(f.maxHealth || 1)), frac = Math.max(0, Math.min(1, hp / mx));
     _sfSet(E.name, "textContent", typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "FOLLOWER");
     _sfSet(E.sub, "textContent", (def ? def.label.toUpperCase() : "") + " · LV " + (f.level || 1) + " · " + roleName + (f.evolved ? " · EVOLVED" : ""));
-    const tagList = [st ? st.text : "FOLLOWING", role, style, "SQUAD"], tags = tagList.join("|"), tcol = st ? st.col : "#19e6c1";
-    if (_sfSig !== tags + "|" + tcol || force) {
-        _sfSig = tags + "|" + tcol; E.tags.innerHTML = "";
-        const mk = (cls, txt) => { const s = document.createElement("span"); s.className = cls; s.textContent = txt; return s; };
-        const a = mk("sf-tag", tagList[0]); if (a.style) a.style.background = tcol; E.tags.appendChild(a); for (const t of tagList.slice(1)) E.tags.appendChild(mk("sf-rt", t));
-    }
+    { const sk = typeof equipSubclassOf === "function" ? equipSubclassOf(f) : null, sd = sk && typeof EQUIP_SUBCLASSES !== "undefined" ? EQUIP_SUBCLASSES.find(x => x.id === sk) : null, pk = (sd ? sd.label + "\n" : "") + (def ? def.label.toUpperCase() : "");
+      _sfSet(E.plv, "textContent", "LV " + (f.level || 1)); _sfSet(E.pkind, "textContent", pk); if (E.pkind && E.pkind.style) _sfSet(E.pkind.style, "color", col); }   // its level, kind and element at the picture's top (the owner, 2026-12-21: "The attributes should be at the top of the pic")
     { const dm = E.root.querySelector ? E.root.querySelector(".sf-dismiss") : null; if (dm && dm.style) { const v = ""; if (dm.style.display !== v) dm.style.display = v; } }   // (a clone is not dismissed from the squad: it is released at the Clone Bay)
     const w = Math.round(frac * 100) + "%", cls = frac > 0.5 ? "" : frac > 0.25 ? "mid" : "low";
     if (E.hp) { if (E.hp.style && E.hp.style.width !== w) E.hp.style.width = w; _sfSet(E.hp, "className", cls); }
@@ -336,11 +353,12 @@ function partyFlyRender(force) {
       if (E.xp && E.xp.style && p) { const xw = Math.round(p.frac * 100) + "%"; if (E.xp.style.width !== xw) E.xp.style.width = xw; }
       if (E.xpn) _sfSet(E.xpn, "textContent", p ? (p.max ? "MAX" : Math.round(p.into) + " / " + Math.round(p.ask)) : "");
       if (E.evo) { _sfSet(E.evo, "textContent", p ? (p.evo ? xpEvoText(p) : f.evolved ? "EVOLVED" : "") : ""); if (E.evo.classList) E.evo.classList.toggle("soon", !!(p && p.evo && p.evo.levels <= 1)); } }
-    _sfSet(E.hpn, "textContent", hp + " / " + mx); _sfSet(E.pw, "textContent", String(Math.round(f.power || 0))); _sfSet(E.sp, "textContent", String(((f.moveSpeed || 0) * 1000).toFixed(0)));
-    { const mv = E.root.querySelector ? E.root.querySelector(".sf-moveto") : null, armed = _sfMoveTo === f; if (mv) { if (mv.classList) mv.classList.toggle("on", armed); const sm = mv.querySelector(".sf-movew"); if (sm) _sfSet(sm, "textContent", armed ? "Now tap where it goes" : "Tap a spot: it holds there"); } }   /* (MOVE TO, waiting for its spot: lit) */
+    const pwv = Math.round(f.power || 0), spv = Math.round((f.moveSpeed || 0) * 1000), top = partyFlyStatTop(), bw = (v, t) => Math.round(Math.max(0, Math.min(1, v / t)) * 100) + "%";
+    _sfSet(E.hpn, "textContent", hp + " / " + mx); _sfSet(E.pw, "textContent", String(pwv)); _sfSet(E.sp, "textContent", String(spv));
+    if (E.pwb && E.pwb.style) _sfSet(E.pwb.style, "width", bw(pwv, top.power)); if (E.spb && E.spb.style) _sfSet(E.spb.style, "width", bw(spv, top.speed));   // (POWER and SPEED as bars, full at the best in the game: partyFlyStatTop)
     _sfStanceDraw(E, f);  // how it fights
     _sfEnergyDraw(E, f);  // its ENERGY panel, under its name
-    _sfMovesDraw(E, f);   // its ATTACK, every choice a button
+    _sfUtilsDraw(E, f);   // its map utility, information only
     _sfCardsDraw(E, f);   // its two equip card slots
     _sfSwapDraw(E, f);    // GRAVITY ENGINEER's SWAP, while that role is awake
     const ed = f.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[f.evolved] : null, ready = !ed || (typeof _evoImg === "function" && !!_evoImg(ed));   // (its form's sheet not here yet: drawn again when it is)
@@ -354,14 +372,14 @@ function partyFlyRender(force) {
     if (typeof slot.getBoundingClientRect === "function" && root.style) {
         const q = s => { const el = typeof document !== "undefined" && document.querySelector ? document.querySelector(s) : null; return el && typeof el.getBoundingClientRect === "function" ? el.getBoundingClientRect() : null; };
         const br = bar && bar.root && bar.root.getBoundingClientRect ? bar.root.getBoundingClientRect() : slot.getBoundingClientRect(), H = typeof innerHeight === "number" ? innerHeight : 700;
-        const tool = q("#mixTool .mt-panel"), tab = q("#squadFly .sf-back");
+        const tool = q("#mixTool .mt-panel"), tab = q("#squadFly .sf-x");
         const left = Math.round(tool && tool.width > 0 ? tool.left : br.width > 0 ? br.left : 14), own = typeof root.getBoundingClientRect === "function" ? root.getBoundingClientRect() : null, cw = own && own.width || 340, ch = own && own.height || 322;   // (its left on the orders' since build 2026-11-12g: the squad is a strip along the bottom now, the orders the corner)   // (hidden, the strip and the tool keep their places: visibility, not display)
         let floor = tool && tool.height > 0 ? tool.bottom : H - 8, ceil = 8;
         const under = b => b && b.width > 0 && b.height > 0 && b.left < left + cw && b.right > left;
         { const b = q("#coreHud"); if (under(b) && b.top > H * 0.3) floor = Math.min(floor, b.top - 8); }   // (THE CORE, should it lie under its width. The dock, CARDS, the PACK and the enemy card are hidden while it is open, so it keeps the foot: game.html body.flyOpen, build 2026-11-12g)
         for (const sel of ["#hudLeft", "#hudCentre", "#facilityNewChip", "#btnQuests"]) { const b = q(sel); if (under(b) && b.bottom < H / 2) ceil = Math.max(ceil, b.bottom + 8); }   // (the top left: QUESTS since build 2026-11-12g; the crystals, the bars and NEW GAME before THE CORE)
         if (typeof _dlgBox !== "undefined" && _dlgBox.w > 0 && _dlgBox.x < left + cw && _dlgBox.x + _dlgBox.w > left && _dlgBox.y + _dlgBox.h < H / 2) ceil = Math.max(ceil, Math.round(_dlgBox.y + _dlgBox.h) + 8);   // (the Crystal's words under QUESTS: js/dialogue.js)
-        const lift = own && tab && tab.height > 0 ? Math.max(0, own.top - tab.top) : 0;   // (how far the tab stands above it)
+        const lift = own && tab && tab.height > 0 ? Math.max(0, own.top - tab.top) : 0;   // (how far its ✕ stands above it)
         // taller than the room between them (a list or a tray open on a short screen, builds 2026-11-10d and e): its right column scrolls inside it, so it never runs under the top left or the dock
         const sc = E.body, hid = sc && sc.scrollHeight > sc.offsetHeight ? sc.scrollHeight - sc.offsetHeight : 0, natural = ch + hid, room = floor - ceil - lift;   // (its box, not its client height: a scrollbar is not its content)   // (its body: its ATTACK and its card slots, the right of the card, build 2026-11-12g)
         if (sc && sc.style) { const cap = natural > room ? Math.max(48, Math.floor(sc.scrollHeight - (natural - room))) : 0, was = parseFloat(sc.style.maxHeight) || 0; if (Math.abs(cap - was) >= 1) { sc.style.maxHeight = cap ? cap + "px" : ""; sc.style.overflowY = cap ? "auto" : ""; sc.style.overflowX = cap ? "hidden" : ""; } }   // (whole pixels, written only when it moves: a fraction flipped it every render)

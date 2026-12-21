@@ -34,10 +34,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const e = J(`__tag({ level: 4, team: 'red', element: 'fire', speciesName: 'ant', className: 'scout' })`)[0];
         same(e.role, null, 'an enemy has an emblem');
     });
-    check('QUIET: the plain FOLLOWING chip is not drawn; any other status still gets its chip', () => {
+    check('QUIET: the plain FOLLOWING chip is not drawn; since 2026-12-21 (the owner) no status chip over your follower on the map at all, its name alone', () => {
         const base = "{ level: 4, team: 'green', isFollower: true, element: 'fire', role: 'brawler', x: 5, y: 2, health: 10, maxHealth: 10, job: ";
         const plain = J(`__tag(Object.assign(${base}null }, { stance: 'follow' }))`); ok(!plain.some(c => c.chip && c.text === 'FOLLOWING'), 'the usual state still has a chip');
-        const post = J(`__tag(Object.assign(${base}{ type: 'move', target: { x: 5, y: 2 } } }, { stance: 'hold' }))`); ok(post.some(c => c.chip), 'a post has no chip: ' + JSON.stringify(post));
+        const post = J(`__tag(Object.assign(${base}{ type: 'move', target: { x: 5, y: 2 } } }, { stance: 'hold' }))`); ok(!post.some(c => c.chip), 'your follower on the map has a chip (none since 2026-12-21, the owner: its name alone): ' + JSON.stringify(post));
     });
     check('every emblem draws, makes its own cached plate, and widens it to fit', () => {
         run('drawPlate = __draw; _plateCache.clear();');

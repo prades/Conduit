@@ -189,7 +189,7 @@ const OLD = { bloom: 'petalBlaze', quillstone: 'quillBurst', reaver: 'arcVolley'
         same(r.info, 'NORMAL ATTACK,SONIC ROLL,CAPACITOR DISCHARGE,BOTH · SONIC ROLL*,BOTH · CAPACITOR DISCHARGE', 'its INFO\'s choices'); ok(/BOTH, switching on its own/.test(r.note), 'its INFO says nothing of BOTH: ' + r.note);
         ok(/^ALTERNATE · SONIC ROLL · BOTH, /.test(r.alts[0]), 'its INFO\'s SONIC ROLL: ' + r.alts[0]);
         same(r.texts.join('|'), 'EVERYDAY HITS ' + J('BOTH_REST_SECONDS') + ' S, THEN SONIC ROLL|CHARGES TO FULL, THEN ITS EVERYDAY HITS|ITS HITS FILL IT, FULL IT USES SWEET SCENT', 'how each switches');
-        const sf = rd('js/squadfly.js'); ok(/followerAltChoose\(f, id\)/.test(sf) && /"both:" \+ id/.test(sf), 'its squad card does not offer BOTH');
+        const sf = rd('js/squadfly.js'); ok(!/followerAltChoose/.test(sf), 'its squad card still offers an attack (taken off it 2026-12-21, the owner: the choice is the Command Center\'s and the INFO\'s)');
     });
     run('_evoFoesSeen = __keepSeen;');
 

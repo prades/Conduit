@@ -55,7 +55,7 @@ const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', f
     targetSet(e, true); mixToolRender(true); frameNow(); await wait(60);
     // a tablet: the picked member's card is open, in the squad's corner (since build 2026-11-10c the stack and the tool's orders give way to it); then put away, the member still picked: the stack and the orders are back
     var vis = function(s){ var el = $(s); return el ? getComputedStyle(el).visibility : null; };
-    out.card = snap(); out.card.corner = [vis('#squadBar'), vis('#mixTool .mt-main')].join(); out.card.tab = rect('#squadFly .sf-back');
+    out.card = snap(); out.card.corner = [vis('#squadBar'), vis('#mixTool .mt-main')].join(); out.card.tab = rect('#squadFly .sf-x');
     if (hudCorners()) { _sfAway = true; partyFlyRender(true); frameNow(); await wait(30); }
     out.shut = snap();
     // the third member's card, the lowest on the stack: in the same corner, clear of the dock and the enemy card
@@ -111,7 +111,7 @@ for (const [w, h] of [[360, 740], [390, 844], [421, 800], [560, 800], [561, 800]
         const b = r.shut.bar; if (!phone) { ok(b[0] >= Math.max(r.shut.dock[2], r.shut.toolBox[2]) - 1, 'the strip ' + b + ' is not right of the dock ' + r.shut.dock + ' and the orders ' + r.shut.toolBox); ok(b[2] - b[0] > b[3] - b[1], 'the cards are not side by side: ' + b); }
         same(r.empty.bar[3] - r.empty.bar[1], r.shut.bar[3] - r.shut.bar[1], 'the bar changed height with open slots'); same(r.shut.slots.length, 3, 'slots'); ok(r.shut.slots.every(q => q[3] - q[1] === r.shut.slots[0][3] - r.shut.slots[0][1]), 'the slots are not all one height: ' + JSON.stringify(r.shut.slots));
     });
-    if (!phone) check(w + ': the corners (THE BOTTOM ROW, build 2026-11-12g): the orders at the bottom left with the dock standing on them; with a creature near the enemy card stands in the orders\' place, over them; the squad a strip of cards right of them, along the bottom (over THE CORE under 1020 px); THE CORE at the bottom right, CARDS and the PACK in its slab (build 2026-11-12h); a picked member\'s card stays at the foot where the orders stand (the strip, the orders, the dock, the enemy card, CARDS and the PACK give way to it), clear of THE CORE, its tab on top of it', () => {
+    if (!phone) check(w + ': the corners (THE BOTTOM ROW, build 2026-11-12g): the orders at the bottom left with the dock standing on them; with a creature near the enemy card stands in the orders\' place, over them; the squad a strip of cards right of them, along the bottom (over THE CORE under 1020 px); THE CORE at the bottom right, CARDS and the PACK in its slab (build 2026-11-12h); a picked member\'s card stays at the foot where the orders stand (the strip, the orders, the dock, the enemy card, CARDS and the PACK give way to it), clear of THE CORE, its \u2715 at its top right corner', () => {
         const s = r.shut, c = r.card, T = s.toolBox; ok(s.bar && T && s.foe && s.dock && c && c.fly, 'a piece is missing: ' + JSON.stringify({ bar: s.bar, tool: T, foe: s.foe, dock: s.dock, fly: c && c.fly }));
         ok(T[0] <= 20 && s.dock[0] <= 20 && (s.foe ? s.dock[3] <= s.foe[1] && s.foe[1] - s.dock[3] <= 16 : Math.abs(s.dock[3] - T[1]) <= 2), 'the dock ' + s.dock + ' does not stand on the orders ' + T + ' (or, with the enemy card up, on it: ' + s.foe + ', the upright card since build 2026-11-13f) at the left');
         same(s.panel, null, 'the orders show under the enemy card'); ok(s.foe[0] <= 24 && Math.abs(s.foe[3] - T[3]) <= 2 && !cross(s.foe, s.dock), 'the enemy card ' + s.foe + ' is not in the orders\' place ' + T + ', clear of the dock ' + s.dock);
@@ -121,7 +121,7 @@ for (const [w, h] of [[360, 740], [390, 844], [421, 800], [560, 800], [561, 800]
         same(c.corner, 'hidden,hidden', 'the strip and the orders while the card is open'); same(c.bar, null, 'the strip'); same(c.panel, null, 'the orders'); same(c.foe, null, 'the enemy card stayed (the owner: "Keep it down low at the bottom of the screen")'); same(c.kit, null, 'CARDS stayed'); same(c.pack, null, 'the PACK stayed');
         ok(Math.abs(c.fly[0] - T[0]) <= 2 && Math.abs(c.fly[3] - T[3]) <= 2, 'the member\'s card ' + c.fly + ' is not at the foot where the orders ' + T + ' stand');
         ok(!cross(c.fly, c.core) && inside(c.fly, w, h), 'the member\'s card ' + c.fly + ' lies over THE CORE ' + c.core + ', or off the screen');
-        ok(c.tab && c.tab[1] >= 0 && c.tab[3] <= c.fly[1] + 1 && c.tab[0] >= c.fly[0], 'its tab ' + c.tab + ' is not on top of it ' + c.fly);
+        ok(c.tab && c.tab[1] >= 0 && c.tab[1] < c.fly[1] && c.tab[3] > c.fly[1] && c.tab[2] >= c.fly[2] - 40, 'its \u2715 ' + c.tab + ' is not at its top right corner ' + c.fly);   // (its \u2715 since 2026-12-21, the tab before)
         ok(r.lit.flyAfter === false, 'the card stays after the member is let go');
     });
     if (!phone) check(w + ': the third member\'s card (the last on the strip) stands where the first\'s does, clear of the dock and the enemy card, on the screen', () => {

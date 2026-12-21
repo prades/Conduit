@@ -995,7 +995,7 @@ function cardBattlePush(t, dx, dy, tiles, to, own) {   // (own: a step of its ow
     if (t._cbBlock) return false;   // (BLOCKING, it holds its hex: §2.83)
     if (t._tsRoot) return false;   // (ROOTED, TAPROOT: it holds its hex, js/techsecond.js)
     if (!own && typeof groundAnchored === "function" && groundAnchored(t)) { t.kbVX = 0; t.kbVY = 0; return true; }   // (ANCHORED, DUSTJAW: nothing pushes or pulls it; true: the battle has dealt with it, so no knock of the game's own follows, js/groundmoves.js)
-    if (!t.isBoss && !(t.bodyR > 0) && (to || dx || dy)) { (_cb.pushQ || (_cb.pushQ = [])).push({ t, dx, dy, n: Math.max(1, Math.ceil(tiles - 1e-6)), to: to ? cardHex(to[0], to[1]) : null, k: 0 }); if (!own && (!to || t._cbPullAt !== _cb.turn)) { if (to) t._cbPullAt = _cb.turn; instinctStatus(t, "knockback"); instinctJellyPushed(t); } }   /* (a step of its own is no knockback: no Instinct for anyone, 2026-12-20; it gave the other side a tick till then) */   // (a drag, a field's pull each frame of its turn, counts once a turn for Instinct: R4)
+    if (!t.isBoss && !(t.bodyR > 0) && (to || dx || dy)) { (_cb.pushQ || (_cb.pushQ = [])).push({ t, dx, dy, n: Math.max(1, Math.ceil(tiles - 1e-6)), to: to ? cardHex(to[0], to[1]) : null, k: 0 }); if (!own && (!to || t._cbPullAt !== _cb.turn)) { if (to) t._cbPullAt = _cb.turn; if (!_cbPushOwnSide(t)) instinctStatus(t, "knockback"); instinctJellyPushed(t); } }   /* (a step of its own is no knockback: no Instinct for anyone, 2026-12-20; it gave the other side a tick till then) */   // (a drag, a field's pull each frame of its turn, counts once a turn for Instinct: R4)
     t.kbVX = 0; t.kbVY = 0; return true;
 }
 function cardBattlePull(t, x, y, tiles, own) { return cardBattlePush(t, 0, 0, tiles, [x, y], own); }
@@ -2811,6 +2811,9 @@ function cardBattleBlockedAttack(source, target, cm) {
 // THE AGENT'S, PROVISIONAL: 1 tick (as SPINE-LEGGED's block, whole ticks); only a push or pull by the other side (its own side's moving it earns nothing, as only an enemy's blow on a block counts).
 const INSTINCT_JELLY = 1;
 function _cbPushedBy() { const T = _cb.turn; return !T ? null : T.who === "act" || T.who === "you" ? "you" : T.who === "foe" ? "foe" : null; }
+// A PUSH BY ITS OWN SIDE (the owner, 2026-12-20, asked whether the robot should still get its knockback tick when your own card pushes one of your followers: "No"): a push or pull of a
+// fighter by its own side is no knockback for Instinct, for either side (yours moving yours, a robot's moving its own forms). Till then any push on one of yours earned the robot a tick.
+function _cbPushOwnSide(t) { const by = _cbPushedBy(); return by === "you" ? _cbSquad().indexOf(t) >= 0 : by === "foe" ? _cb.foes.indexOf(t) >= 0 : false; }
 function instinctJellyPushed(t) {
     if (!instinctOn() || !t || t.dead || typeof equipSubclassOf !== "function" || equipSubclassOf(t) !== "jelly") return; const by = _cbPushedBy();
     if (by === "foe" && _cbSquad().indexOf(t) >= 0) instinctTick(INSTINCT_JELLY, t);

@@ -577,7 +577,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             for (const f of followers) f.playStyle = undefined; return o; })()`);
         same(JSON.stringify([r.label, r.blurb, r.set, r.styles]), '["TANK","DAMAGE ABSORPTION",2,"balanced,tank,tank"]', 'the style, set on a Mage and a Brawler');
         same(JSON.stringify([r.saved, r.reach, r.tag, r.cards, r.column]), '[true,1,"tank",false,true]', 'saved, the usual reach out of a battle, its roster row, no TAUNT card, a tank');
-        ok(/r\.playStyle === "tank" \? "TANK"/.test(rd('js/commandcenter.js')) && /f\.playStyle === "tank" \? "TANK"/.test(rd('js/squadfly.js')) && /class="cb-sub">LV ' \+ \(f\.level \|\| 1\) \+ \(_cbTank\(f\) \? " · TANK" : ""\)/.test(rd('js/cardbattle.js')), 'the roster card\'s, the squad bar\'s and the battle column\'s TANK');
+        ok(/r\.playStyle === "tank" \? "TANK"/.test(rd('js/commandcenter.js')) && /SF_STANCE_ICONS = \{[^}]*\btank: '/.test(rd('js/squadfly.js')) && !/sf-tag/.test(rd('js/squadfly.js')) && /class="cb-sub">LV ' \+ \(f\.level \|\| 1\) \+ \(_cbTank\(f\) \? " · TANK" : ""\)/.test(rd('js/cardbattle.js')), 'the roster card\'s TANK, the squad card\'s TANK button (its tags off it since 2026-12-21, the owner) and the battle column\'s TANK');
     });
     check('no play style changes damage (the owner: "Don\'t change the damage numbers on any of the roles"): a hit by a TANK on its turn deals what the same hit deals when it is BALANCED, CAUTIOUS or RECKLESS', () => {
         const r = J(`(function(){ const { t, m, b } = __tanks(); const a = __ant(player.x + 2.4, player.y); a.health = a.maxHealth = 1e6; cardBattleChoose(a); __ticks(1); __nextTo(t, a); cardBattlePlay(t, 'basic', null, a);
@@ -622,7 +622,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('the roster calls them CAUTIOUS, BALANCED, RECKLESS and TANK, with their words; the saved ids are kept; the tags say CAUT and RECK', () => {
         const r = J(`PLAY_STYLES.map(p => p.id + ':' + p.label + ':' + p.blurb)`);
         same(r.join('|'), 'defensive:CAUTIOUS:PREFERS TO KEEP ITS DISTANCE|balanced:BALANCED:THE USUAL REACH|aggressive:RECKLESS:MAXIMUM OUTPUT, WHATEVER TOUCHES IT|tank:TANK:DAMAGE ABSORPTION', 'the play styles');
-        ok(/"defensive" \? "CAUT" : r\.playStyle === "aggressive" \? "RECK"/.test(rd('js/commandcenter.js')) && /"defensive" \? "CAUT" : f\.playStyle === "aggressive" \? "RECK"/.test(rd('js/squadfly.js')), 'the roster card\'s and the squad bar\'s tags');
+        ok(/"defensive" \? "CAUT" : r\.playStyle === "aggressive" \? "RECK"/.test(rd('js/commandcenter.js')) && !/sf-tag/.test(rd('js/squadfly.js')) && /_sfStanceIcon\(p\.id\)|_sfStanceIcon\(/.test(rd('js/squadfly.js')), 'the roster card\'s tags, and the squad card\'s stance buttons in their place (its tags off it since 2026-12-21, the owner)');
     });
     check('IN YOUR SQUAD, THE FORMATION (the owner, 2026-12-05: "Where it walks to attack" stopped): a CAUTIOUS Mage that cannot see from its own square walks the fewest steps, as BALANCED does (it walked to the farthest square till then)', () => {
         const r = J(`(function(){ __fresh(1); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const f = followers[0]; f.role = 'sniper'; f.moveSpeed = f.baseMoveSpeed = 0.028; const a = __ant(player.x + 2, player.y); cardBattleChoose(a); __ticks(1);
@@ -3625,9 +3625,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             clear(f); _cb.turn = { who: 'foe', a: R, t0: _cbF() }; const y0 = yt(); cardBattlePull(f, R.x, R.y, 1); cardBattlePull(f, R.x, R.y, 1); o.pullOnce = yt() - y0;
             f.evolved = 'quillstone'; o.notJelly = push(f, 'foe'); o.robByYou = push(R, 'you'); o.robByFoe = push(R, 'foe'); cardBattleReset(); return o; })()`);
         same(r.sub, 'jelly', 'the robot\'s JELLY RAM form is JELLY'); same(r.mine, 'jelly', 'yours made a JELLY RAM');
-        same(r.yoursByFoe, '1:1', 'yours pushed by the robot: you 1 (JELLY), the robot 1 (its knockback)'); same(r.yoursByYou.split(':')[0], '0', 'moved by its own side: no JELLY tick'); same(r.own, '0:0', 'a step of its own: nothing');
+        same(r.yoursByFoe, '1:1', 'yours pushed by the robot: you 1 (JELLY), the robot 1 (its knockback)'); same(r.yoursByYou, '0:0', 'moved by its own side: nothing, for either side (the owner, 2026-12-20: "No" knockback tick for the robot)'); same(r.own, '0:0', 'a step of its own: nothing');
         same(r.pullOnce, 1, 'a pull\'s frames: once a turn'); same(r.notJelly, '0:1', 'not JELLY: nothing for being pushed (the robot\'s knockback tick only)');
-        same(r.robByYou, '1:1', 'the robot\'s JELLY form pushed by yours: the robot 1, you 1 (your knockback)'); same(r.robByFoe.split(':')[1], '0', 'moved by its own side: no JELLY tick for the robot');
+        same(r.robByYou, '1:1', 'the robot\'s JELLY form pushed by yours: the robot 1, you 1 (your knockback)'); same(r.robByFoe, '0:0', 'moved by its own side: nothing, for either side');
     });
     check('THE BIG MOMENTS IN THE CODE: the knockout\'s wait in the three places a turn ends after its blow (your follower\'s, an enemy\'s bite, a robot\'s form\'s cast); a combo reports to the battle (js/combat.js)', () => {
         const s = rd('js/cardbattle.js'); same((s.match(/!_cbBigKept\(\)/g) || []).length, 3, 'three places'); ok(/cardBattleBigCombo\(t, src\)/.test(rd('js/combat.js')), 'statusComboLand');
