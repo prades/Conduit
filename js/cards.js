@@ -518,11 +518,11 @@ function equipPlayerKitText(cls, k) {
     if (k.freeze) out.push("A HIT ON AN ENEMY ALREADY SLOWED FREEZES IT FOR " + sec2(k.freeze.frames / EQUIP_FPS) + ", ONCE IN " + sec2(k.freeze.again / EQUIP_FPS));
     if (k.pull > 0) out.push("EVERY HIT PULLS THE TARGET TOWARD YOU (NOT A BOSS)");
     if (k.slower > 0) out.push("YOUR GUN FIRES " + _equipPct(k.slower) + " SLOWER");
-    if (k.relays && st) out.push("ENEMIES WITHIN " + k.relays.radius + " TILES OF AN ONLINE RELAY, WHILE THEY STAY, TO " + st);
+    if (k.relays && st) out.push("ENEMIES WITHIN " + k.relays.radius + " TILES OF AN ONLINE RELAY, WHILE THEY STAY: " + st);
     if (k.lamp && st) out.push("WHILE YOUR LAMP IS OVERCHARGED, EVERY " + sec2(k.lamp.every / EQUIP_FPS) + ": AN ELECTRIC ZAP ON EVERY ENEMY IN ITS LIGHT, AND " + st);
     if (k.swap) out.push("SWAP: TRADE PLACES WITH A SQUAD MEMBER FROM ITS CARD, ONCE IN " + sec2(k.swap.every / EQUIP_FPS));
     if (k.shield) out.push("A POWER CELL ALSO RAISES A PHOTONIC SHIELD IN FRONT OF YOU: " + k.shield.width + " TILES WIDE, " + sec2(k.shield.frames / EQUIP_FPS));
-    if (k.pool && st) out.push("ENEMIES IN YOUR SERUM'S POOL, ON EVERY HEAL BEAT, TO " + st);
+    if (k.pool && st) out.push("ENEMIES IN YOUR SERUM'S POOL, ON EVERY HEAL BEAT: " + st);
     if (k.freeRevive) out.push("A FALLEN FOLLOWER COMES BACK AT NO COST TO THE CRYSTAL");
     if (k.seedfall) out.push("EVERY " + k.seedfall.every + "TH SHOT THAT HITS PLANTS A SMALL SEEDFALL WHERE IT HITS, " + k.seedfall.radius + " TILE ROUND FOR " + sec2(k.seedfall.frames / EQUIP_FPS) + ": ENEMIES IN IT BITTEN, YOUR FOLLOWERS IN IT MENDED");
     if (k.grove) out.push("EVERY ONLINE RELAY MENDS YOUR FOLLOWERS WITHIN " + k.grove.radius + " TILES OF IT " + _equipPct(k.grove.share) + " OF THEIR HEALTH EVERY " + sec2(k.grove.every / EQUIP_FPS));
