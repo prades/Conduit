@@ -652,6 +652,8 @@ const CARD_ITEMS = {
                "gel_membrane", "stinger_tendril", "nematocyst", "amorphous_body",   // the Jelly's four: "Approve all four" (live since build 2026-11-07u)
                "spare_parts_kit", "capacitor_bank", "field_multitool", "double_cell"],   // the Technician's four: "Approve all four" (live since build 2026-11-07v). Every built card has its item now, bar the Brawler's three (skipped)
 };
+// THE CUT OF 2026-12-04, built 2026-12-21 (js/cards.js EQUIP_RETIRED): the 21 auras are no cards, so their items (baked, approved) are off the list; their models and pictures stay in design/ and img/
+{ const isCard = id => typeof EQUIP_CARDS === "undefined" || !!EQUIP_CARDS[id]; CARD_ITEMS.ids = CARD_ITEMS.ids.filter(isCard); CARD_ITEMS.approved = CARD_ITEMS.approved.filter(isCard); }
 function cardArtItemsPreview() { try { return typeof location !== "undefined" && /[?&]cardart=items\b/.test(location.search || ""); } catch (e) { return false; } }
 // the picture of a card's item, or "" (none baked, or not approved and no preview)
 function cardArtItemUrl(c) {

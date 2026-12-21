@@ -39,7 +39,9 @@ async function boot(search, store) {
     const sb = makeBrowserSandbox(store || {}); sb.location.search = (search || '') + ((search || '') ? '&' : '?') + 'oldsewers';   /* (THE OLD SEWERS' purification gates these checks: since 2026-12-07 what it opened is open from the start, tests/underground.js; the gate is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */
     sb.console = Object.assign({}, console, { error: (...a) => { if (!/the cards screen could not open/.test(String(a[0]))) console.error(...a); } });
     const context = vm.createContext(sb);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) { /* the page's own boot check says */ } } try { vm.runInContext(FOE, context); } catch (e) {}
+    // (THE CARD AUDIT OF 2026-12-21: BLOOM's three auras were cut with the others, and its three Player cards are out for now: js/cards.js EQUIP_RETIRED, EQUIP_PLAYER_LIVE. Their code stays; these checks put the
+    // auras back as a FIXTURE and turn the Player cards on, as soon as the cards are made, to prove it: tests/classcards.js and tests/playercards.js prove the game as it is)
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) { /* the page's own boot check says */ } if (/js\/cards\.js$/.test(rel)) vm.runInContext('EQUIP_PLAYER_LIVE.on = true; for (const row of EQUIP_AURAS) { const id = row[0]; delete EQUIP_RETIRED[id]; EQUIP_CARDS[id] = Object.assign({ id, name: row[1], kind: "class", match: "sniper", rarity: row[3], text: equipEffectText(row[4]), pack: "series2" }, row[4]); } _equipReg = null; _equipOwned = null;', context); } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`facilityBlackoutSet(false); gameState.running = true; canvas.width = 1280; canvas.height = 860; if (typeof facilitySpawnTick === 'function') facilitySpawnTick = () => {};
@@ -97,7 +99,7 @@ async function boot(search, store) {
     await check('their words are made from their numbers, and their kind lines name BLOOM', () => {
         const r = J(`${JSON.stringify(NINE.map(n => n[0]))}.map(id => [EQUIP_CARDS[id].text, equipKindLabel(EQUIP_CARDS[id])])`);
         const W = [
-            ['+25% TO WHAT ITS MEND HEALS', 'ELEMENT · BLOOM'], ['+50% TO WHAT ITS MEND HEALS', 'ELEMENT · BLOOM'], ['15% PER HIT TO DEWBURST: ITS MEND HEALS 3 TIMES AS MUCH', 'ELEMENT · BLOOM'],
+            ['+25% TO WHAT ITS MEND HEALS', 'ELEMENT · BLOOM'], ['+50% TO WHAT ITS MEND HEALS', 'ELEMENT · BLOOM'], ['15% PER HIT: DEWBURST: ITS MEND HEALS 3 TIMES AS MUCH', 'ELEMENT · BLOOM'],
             ['AURA: +5% ATTACK TO EVERY FOLLOWER WITHIN 4 TILES IN ITS ROOM', 'CLASS · BLOOM MAGE'], ['AURA: +7.5% ATTACK TO EVERY FOLLOWER WITHIN 4 TILES IN ITS ROOM', 'CLASS · BLOOM MAGE'],
             ['AURA: +10% ATTACK TO EVERY FOLLOWER WITHIN 4 TILES IN ITS ROOM · EACH OF THEIR HITS: 10% TO MEND', 'CLASS · BLOOM MAGE'],
             ['YOUR ROUNDS ARE BLOOM · EVERY 5TH SHOT THAT HITS PLANTS A SMALL SEEDFALL WHERE IT HITS, 1 TILE ROUND FOR 2 SECONDS: ENEMIES IN IT BITTEN, YOUR FOLLOWERS IN IT MENDED', 'PLAYER · GAMBLER · BLOOM'],

@@ -124,11 +124,11 @@ function measure(w, h, query) {
     await check('a card\'s reasons: SAME ELEMENT, WORKS WITH (each card of the deck it pairs with), PAYS FOR (an energy card a card of the deck asks); an equip card by its element', () => {
         const o = J(`(function(){ const d = __deck({ "energy:toxic": 3, "tactic:fester": 1, "tactic:virulence": 1, "tactic:stalk": 1 });
             return { seep: deckFitReasons(d, "tactic:seep"), charge: deckFitReasons(d, "tactic:charge"), fester: deckFitReasons(d, "tactic:fester"), toxic: deckFitReasons(d, "energy:toxic"), fire: deckFitReasons(d, "energy:fire"),
-                venom: deckFitReasons(d, "venom_gland"), ember: deckFitReasons(d, "ember_plating"), aura: deckFitReasons(__deck({ "energy:fire": 2 }), "kindling_band") }; })()`);
+                venom: deckFitReasons(d, "venom_gland"), ember: deckFitReasons(d, "ember_plating"), aura: deckFitReasons(__deck({ "energy:fire": 2 }), "cinderbrand") }; })()`);
         sameJ(o.seep, ['SAME ELEMENT', 'WORKS WITH FESTER'], 'SEEP (toxic; FESTER pays off its poison; two cards that both poison do not pair)');
         sameJ(o.charge, ['WORKS WITH STALK'], 'CHARGE (fire, a toxic deck)'); sameJ(o.fester, ['SAME ELEMENT', 'WORKS WITH VIRULENCE'], 'FESTER, already in the deck: not with itself');
         sameJ(o.toxic, ['SAME ELEMENT', 'PAYS FOR VIRULENCE'], 'a toxic energy card'); sameJ(o.fire, [], 'a fire energy card');
-        sameJ(o.venom, ['SAME ELEMENT'], 'VENOM GLAND (a toxic equip card)'); sameJ(o.ember, [], 'EMBER PLATING (fire) in a toxic deck'); sameJ(o.aura, ['SAME ELEMENT'], 'KINDLING BAND (a fire Mage\'s aura) in a fire deck');
+        sameJ(o.venom, ['SAME ELEMENT'], 'VENOM GLAND (a toxic equip card)'); sameJ(o.ember, [], 'EMBER PLATING (fire) in a toxic deck'); sameJ(o.aura, ['SAME ELEMENT'], 'CINDERBRAND (fire) in a fire deck (KINDLING BAND, a fire Mage\'s aura, till the auras were cut, 2026-12-21)');
     });
     await check('FITS: it can be paid for and has a reason; an empty deck fits everything', () => {
         const o = J(`(function(){ const d = __deck({ "energy:fire": 2, "tactic:fester": 1 }), e = __deck({});
