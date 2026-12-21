@@ -82,6 +82,15 @@ The owner, 2026-12-20: "I want to polish the ui during and off battles. Let's do
 - **EVOLVE:** "Evolve should be in all caps and have a nice icon button under the roster picture": **EVOLVE** in capitals on a gold glass button with an icon (a hexagon with an arrow up, the agent's), under the follower's picture, only while it can evolve. (In the drafts an evolved follower shows a dim EVOLVED plate there: the agent's, to approve or drop.)
 - **The info line** ("ITS ATTACKS ARE PAID IN ENERGY..." / "READY · TAP ITS PICTURE TO EVOLVE"): not mentioned by the owner; left off the drafts (the agent's reading), and it can come back.
 - **The drafts** (2026-12-21, `design/ui-glass/fly-shoot.js` over the live game, the words, stats, cards and utilities read from the follower's real card): **A** (picture | stats and map utilities | stance, equip cards, MOVE TO and DISMISS: `fly-A-crop.jpg`, `fly-A-evolve-crop.jpg`) and **B** (picture | equip cards and map utilities | stats, stance, MOVE TO and DISMISS: `fly-B-crop.jpg`, `fly-B-maw-crop.jpg`). Each utility's line is the first sentence of its INFO note, cut at two lines. Waiting for the owner's pick.
+- **The owner's markup on draft A** (2026-12-21, a picture drawn on: the tags crossed out, arrows from the picture's words to its top corners, POWER and SPEED, the stance and FAULTLINE circled; then two rounds of question boxes):
+  - **Layout:** **"A"**.
+  - **The tags** (FOLLOWING, its class, its stance's short word, SQUAD): crossed out, **off the card**.
+  - **The picture:** **"The attributes should be at the top of the pic"**: its level at the top left, its kind and element at the top right.
+  - **POWER and SPEED:** **"Bars like HP and XP"**, a full bar **"Best in the game"**: the highest any follower reaches at the level cap (measured over every element, class and both stages at level 10 in the draft: POWER 18, SPEED 28; a card that raises it past that fills the bar, as FROST MAW's IMPACT TEST shows).
+  - **Stance:** **"Icons with a word"**: four glass buttons, an icon over its word (an eye CAUTIOUS, scales BALANCED, a bolt RECKLESS, a shield TANK: the icons the agent's).
+  - **FAULTLINE:** "Remove [Faultline] as a utility", then **"Card and bay chip"**: not a map utility, off the card and off the THERMITE BURROWER's bay (its second chip, `techAbility2Of`, `party.js` `.sb-ab2`); it stays its Ultimate in battle.
+  - **Once evolved:** **"Nothing"** under the picture (no EVOLVED plate).
+  - The second draft, A with these: `fly-A2-crop.jpg`, `fly-A2-evolve-crop.jpg`, `fly-A2-maw-crop.jpg` (`node design/ui-glass/fly-shoot.js`; `... 2 v1` remakes the first drafts).
 
 **Not yet in glass:** the member card on the fly (a bay tapped: EQUIPMENT / STRATEGY; interviewed 2026-12-21, above), the dialogue box, the card picker, the deck's sheet and the other sheets and pop-ups (the owner picked "the menus" with the roster first).
 

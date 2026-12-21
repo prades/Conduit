@@ -30,7 +30,7 @@ const CSS = `
 #flyDraft .fd-name { font: italic 800 22px/1 var(--gl-ff); letter-spacing: 0.04em; text-transform: uppercase; } #flyDraft .fd-sub { display: block; margin-top: 4px; font: 600 10px/1 var(--gl-ff); letter-spacing: 0.12em; opacity: 0.85; }
 #flyDraft .fd-index { margin-left: auto; margin-right: 26px; height: 28px; padding: 0 12px; flex-direction: row; font-size: 12px; }
 #flyDraft .fd-tags { display: flex; gap: 5px; margin-bottom: 8px; } #flyDraft .fd-tag { padding: 2px 7px; border-radius: 4px; font: 700 9px/12px var(--gl-ff); letter-spacing: 0.1em; background: var(--gl-rc); box-shadow: var(--gl-rcs); transform: skewX(var(--gl-sk)); } #flyDraft .fd-tag.lit { background: color-mix(in srgb, var(--c) 60%, transparent); box-shadow: inset 0 1px 0 rgba(255,255,255,0.7); }
-#flyDraft .fd-bar { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 8px; margin: 0 0 6px; font: 700 10px/1 var(--gl-ff); letter-spacing: 0.1em; }
+#flyDraft .fd-bar { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 8px; margin: 0 0 6px; font: 700 10px/1 var(--gl-ff); letter-spacing: 0.1em; }
 #flyDraft .fd-tube { height: 9px; border-radius: 5px; background: var(--gl-rc); box-shadow: var(--gl-rcs); overflow: hidden; transform: skewX(var(--gl-sk)); } #flyDraft .fd-tube u { display: block; height: 100%; border-radius: 5px; background: linear-gradient(180deg, #b8ffcf, #3fe07a 60%, #1fae55); box-shadow: inset 0 1px 0 rgba(255,255,255,0.8); } #flyDraft .fd-tube.xp u { background: linear-gradient(180deg, #e6dcff, #a58bff 60%, #6f52e8); }
 #flyDraft .fd-kv { display: flex; gap: 18px; margin: 8px 0 0; font: 700 10px/1 var(--gl-ff); letter-spacing: 0.12em; } #flyDraft .fd-kv b { font: italic 800 15px/1 var(--gl-ff); margin-left: 6px; }
 #flyDraft .fd-ut { display: flex; flex-direction: column; gap: 5px; } #flyDraft .fd-u { display: grid; grid-template-columns: auto 1fr; gap: 3px 8px; align-items: center; padding: 5px 8px; }
@@ -45,6 +45,9 @@ const CSS = `
 #flyDraft .fd-eq .fd-et i { font: 700 8px/1 var(--gl-ff); font-style: normal; letter-spacing: 0.14em; color: var(--e); } #flyDraft .fd-eq .fd-et b { font: italic 800 12.5px/1.05 var(--gl-ff); letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #flyDraft .fd-eq .fd-et span { font: 500 9.5px/1.2 var(--gl-ff); opacity: 0.9; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 #flyDraft .fd-eq.empty { --e: rgba(191,230,255,0.8); background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.04) 50%, rgba(10,20,40,0.24)), rgba(14,24,48,0.62); box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 6px 14px rgba(4,10,26,0.35); outline: 1.5px dashed rgba(191,230,255,0.75); outline-offset: -1.5px; }
+#flyDraft .fd-pic .fd-ft.top { top: 8px; bottom: auto; align-items: flex-start; }
+#flyDraft .fd-tube.pw u { background: linear-gradient(180deg, #ffd9c4, #ff7a45 60%, #e0451f); } #flyDraft .fd-tube.spd u { background: linear-gradient(180deg, #d4f6ff, #3fd2ff 60%, #1a9ee0); }
+#flyDraft .fd-st2 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } #flyDraft .fd-st2 .fd-btn { height: 50px; min-width: 0; padding: 0; font-size: 9px; gap: 4px; letter-spacing: 0.06em; } #flyDraft .fd-st2 .fd-btn svg { width: 20px; height: 20px; transform: skewX(calc(var(--gl-sk) * -1)); }
 #flyDraft .fd-col { position: absolute; display: flex; flex-direction: column; gap: 6px; }
 #flyDraft .fd-row { display: flex; gap: 8px; } #flyDraft .fd-row .fd-btn { flex: 1; height: 40px; }
 `;
@@ -54,7 +57,7 @@ const EVO_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-widt
 async function main() {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] });
   const p = await b.newPage({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: DSF });
-  const errs = []; p.on('pageerror', e => errs.push(String(e)));
+  const errs = []; p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.text().startsWith('top')) console.log(m.text()); });
   await p.goto('file:///home/user/Conduit/game.html?dev&tutorial=skip&engine=3d&battles=cards&instinct');
   await p.waitForFunction(() => typeof STARTUP !== 'undefined' && STARTUP.state === 'done' && typeof VIEW3D !== 'undefined' && (VIEW3D.state === 'ready' || VIEW3D.state === 'failed'), null, { timeout: 180000 });
   await p.evaluate(() => {
@@ -64,13 +67,17 @@ async function main() {
     [{ element: 'fire', role: 'camper', evolved: true, level: 12 }, { element: 'ice', role: 'brawler', evolved: true, level: 10 }, { element: 'flux', role: 'sniper', evolved: false, level: 9 }]
       .forEach(s => { const f = testChamberMember(s, [player.x - 1, player.y + 1]); if (f) { f.testChamber = false; f.element = s.element; } });
     partySync(false); equipDevSet('all'); partyTick();
+    const top = { pw: 1, sp: 1 }, n0 = followers.length;
+    for (const e of ELEMENTS) for (const r of TEST_CHAMBER.roles) for (const ev of [false, true]) { const f = testChamberMember({ element: e.id, role: r, evolved: ev, level: LEVEL_CAP }, [2, 2]); if (!f) continue;
+      top.pw = Math.max(top.pw, Math.round(f.power || 0)); top.sp = Math.max(top.sp, Math.round((f.moveSpeed || 0) * 1000)); }
+    followers.splice(n0); partySync(false); window.__top = top; console.log('top', JSON.stringify(top));
     const m = followers.filter(f => f.isFollower), hand = equipUsableCards().filter(c => !c.attack);
     const put = (f, slot) => { const c = hand.find(c => !equipWhyNot(f, c.id, slot) && !(equipSlots(f) || []).includes(c.id)); if (c) equipPut(f, slot, c.id); };
     put(m[0], 0); put(m[0], 1); put(m[1], 0);   // (the burrower two cards, the maw one and an empty slot, the mage none)
   });
   for (let i = 0; i < 30; i++) await p.evaluate(() => { const V = VIEW3D.view; if (V && V.dry) V.dry(false); render(); });
   await p.waitForTimeout(1500);
-  const shots = [['A', 0], ['B', 0], ['A-evolve', 2], ['B-maw', 1]];
+  const shots = (process.argv[3] === 'v1' ? [['A', 0], ['B', 0], ['A-evolve', 2], ['B-maw', 1]] : [['A2', 0], ['A2-evolve', 2], ['A2-maw', 1]]);
   for (const [name, k] of shots) {
     await p.evaluate(({ k, layout, CSS, EVO_ICON }) => {
       const m = followers.filter(f => f.isFollower)[k]; selectedUnits.clear(); selectedUnits.add(m); _sfLast = m; _sfAway = false; partyTick(); partyFlyRender(true);
@@ -88,7 +95,7 @@ async function main() {
         return '<div class="fd-eq" style="--e:' + e + '"><span class="fd-ep">' + ic + '</span><span class="fd-et"><i>CARD ' + (slot + 1) + (typeof equipKindLabel === 'function' ? ' · ' + equipKindLabel(c) : '') + '</i><b>' + c.name + '</b><span>' + (typeof equipShortText === 'function' ? equipShortText(c) : c.text || '') + '</span></span></div>'; }).join('');
       const uts = []; const a1 = techAbilityOf(m), a2 = techAbility2Of(m);
       const first = s => String(s || '').split(/(?<=\.)\s/)[0];
-      if (a1) { const I = techAbilityInfo(m); uts.push([a1, first(I && I.note)]); } if (a2) { const I = typeof techAbility2Info === 'function' ? techAbility2Info(m) : null; uts.push([a2, first(I && I.note)]); }
+      if (a1) { const I = techAbilityInfo(m); uts.push([a1, first(I && I.note)]); } if (a2 && layout !== 'A2') { const I = typeof techAbility2Info === 'function' ? techAbility2Info(m) : null; uts.push([a2, first(I && I.note)]); }
       const utHTML = '<div class="fd-k">MAP UTILITIES</div>' + (uts.length ? uts.map(([a, line]) => '<div class="fd-u fd-rc" style="--uc:' + a.col + '"><i>' + a.icon + '</i><b>' + a.name + '</b><span>' + line + '</span></div>').join('') : '<div class="fd-u fd-rc none">NO MAP UTILITY YET</div>');
       const stHTML = '<div class="fd-k">STANCE</div><div class="fd-st">' + D.stance.map(([t, on]) => '<button class="fd-btn' + (on ? ' on' : '') + '">' + t + '</button>').join('') + '</div>';
       const kv = []; for (let i = 0; i + 1 < D.kv.length; i += 2) kv.push('<span>' + D.kv[i] + '<b>' + D.kv[i + 1] + '</b></span>');
@@ -107,10 +114,25 @@ async function main() {
       else html += '<div class="fd-col" style="left:200px;top:62px;width:236px"><div class="fd-k">EQUIP CARDS</div>' + eqHTML + '<div style="height:2px"></div>' + utHTML + '</div>'
         + '<div class="fd-col" style="left:452px;top:62px;width:222px">' + statsHTML + '<div style="height:2px"></div>' + stHTML + '</div>'
         + '<div class="fd-col" style="left:446px;top:282px;width:226px">' + btnHTML + '</div>';
+      if (layout === 'A2') {   // the owner's markup, 2026-12-21: the tags off; LV and its kind and element at the top of the picture; POWER and SPEED as bars (full: the best in the game at the level cap);
+        // the stance four icon buttons with a word; FAULTLINE not a map utility; nothing under the picture once it has evolved
+        const T = window.__top || { pw: 1, sp: 1 }, pwv = +D.kv[1] || 0, spv = +D.kv[3] || 0, pc = v => Math.max(4, Math.min(100, v * 100)) + '%';
+        const bar = (k, cls, w, n) => '<div class="fd-bar"><span>' + k + '</span><span class="fd-tube ' + cls + '"><u style="width:' + w + '"></u></span><span>' + n + '</span></div>';
+        const bars = bar('HP', '', D.hpw, D.hp) + bar('XP', 'xp', D.xpw, D.xp) + bar('PWR', 'pw', pc(pwv / T.pw), pwv) + bar('SPD', 'spd', pc(spv / T.sp), spv);
+        const ICON = { CAUTIOUS: '<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>', BALANCED: '<path d="M12 3v18M7 21h10M4 7h16"/><path d="M4 7l-3 6h6ZM20 7l-3 6h6Z"/>',
+          RECKLESS: '<path d="M13 2 4 14h7l-1 8 9-12h-7Z"/>', TANK: '<path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5Z"/>' };
+        const st2 = '<div class="fd-k">STANCE</div><div class="fd-st2">' + D.stance.map(([t, on]) => '<button class="fd-btn' + (on ? ' on' : '') + '"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">' + (ICON[t.trim()] || '') + '</svg>' + t + '</button>').join('') + '</div>';
+        html = '<button class="fd-x">✕</button><div class="fd-pic fd-rc">' + (D.pic ? '<img src="' + D.pic + '">' : '') + '<div class="fd-ft top"><b>LV ' + D.lv + '</b><i>' + (sp ? sp + '<br>' : '') + String(D.el).toUpperCase() + '</i></div></div>'
+          + (D.evolved ? '' : '<button class="fd-evo">' + EVO_ICON + 'EVOLVE</button>')
+          + '<div class="fd-head"><span><b class="fd-name">' + D.name + '</b><i class="fd-sub">' + D.sub + '</i></span><button class="fd-btn fd-index">INDEX ▸</button></div>'
+          + '<div class="fd-col" style="left:200px;top:64px;width:226px">' + bars + '<div style="height:6px"></div>' + utHTML + '</div>'
+          + '<div class="fd-col" style="left:442px;top:62px;width:234px">' + st2 + '<div style="height:2px"></div><div class="fd-k">EQUIP CARDS</div>' + eqHTML + '</div>'
+          + '<div class="fd-col" style="left:436px;top:282px;width:240px">' + btnHTML + '</div>';
+      }
       let st = document.getElementById('flyDraftCss'); if (!st) { st = document.createElement('style'); st.id = 'flyDraftCss'; st.textContent = CSS; document.head.appendChild(st); }
       let d = document.getElementById('flyDraft'); if (!d) { d = document.createElement('div'); d.id = 'flyDraft'; document.body.appendChild(d); }
       d.style.setProperty('--c', col); d.innerHTML = html; F.style.visibility = 'hidden';
-    }, { k, layout: name[0], CSS, EVO_ICON });
+    }, { k, layout: name.slice(0, 2) === 'A2' ? 'A2' : name[0], CSS, EVO_ICON });
     for (let i = 0; i < 4; i++) await p.evaluate(() => { const V = VIEW3D.view; if (V && V.dry) V.dry(false); render(); });
     await p.waitForTimeout(900);
     await p.screenshot({ path: path.join(OUT, 'fly-' + name + (name === 'A' ? '-full' : '') + '.jpg'), type: 'jpeg', quality: 88 });
