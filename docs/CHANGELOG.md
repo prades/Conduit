@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-21
 
-### After `2026-11-17mw` · branch `claude/zen-cerf-3m8mq5` (not stamped) · THE EQUIP LIBRARY IN GLASS
+### Build `2026-11-17mx` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17mw`) · THE EQUIP LIBRARY IN GLASS; EVERY EVOLVE OPENS THE EVOLVE ROOM
 - **The ask** (the owner, 2026-12-21): "Next, can we work on that equip library? Make it [glass], make it more appealing"; an interview (`UI-STYLE.md` "The equip library in glass: the interview"), two drafts, then **"I like B, but one of the cards, it looks like it's cut off a little bit. Just fix that and we'll be golden"**.
 - **Built** (`js/cardsui.js` `_cpSide`, `_cpCentre`, `_cpRender`; `game.html` THE EQUIP LIBRARY IN GLASS): every picker on the library's screen in glass (a follower's CARD 1, CARD 2 and SPECIAL ATTACK, its energy slots, EVOLVE's energy, your two slots, the Command Center's): a column at the left with the slot, the follower (picture, name, level, element, class) and the card worn now, pinned while the others slide; each card glowing in its colour with REPLACES (its name) or INTO THE EMPTY SLOT under it; the card in the middle bigger and lit. **The fix:** the row exactly three card slots wide, so no card in view is cut; it opens on the first card. Upright, the column is a strip across the top. The old look unchanged.
 - **The agent's, provisional:** the sizes, the glow, the dimming behind, the upright strip. **Open:** the card faces' WORN / WORN BY A FOLLOWER in the library (the agent suggested hiding it).
