@@ -939,7 +939,8 @@ function _energyEvolveRow(f, cls) {
     return row;
 }
 // the picker over the roster: one card for each element you hold, named with how many and the form it would take; a tap gives one up for good (js/energy.js energyEvolve)
-function energyEvolvePick(f, el) {
+function energyEvolvePick(f, el, noRoom) {
+    if (!noRoom && typeof evolveRoomOpen === "function" && evolveRoomOpen(f)) return true;   // (the owner, 2026-12-21: "Evolve should bring up the new evolution room": THE EVOLVE ROOM, js/evolveroom.js, wherever it can open; this picker only where it cannot, or after the room failed: noRoom)
     const cards = energyHeldElements().map(x => { const c = energyCardOf(x), d = typeof evolutionForElement === "function" ? evolutionForElement(f, x) : null; c.name = c.name + " ×" + energyCount(x); c.text = d ? "GIVE ONE UP FOR GOOD · " + _cpWho(f) + " EVOLVES INTO THE " + d.name : "NO " + energyLabel(x) + " FORM FOR ITS CLASS YET"; return c; });
     return cardPickOpen({ who: f, key: "evolve", title: "EVOLVE · " + _cpWho(f), sub: "GIVE UP ONE ENERGY CARD FOR GOOD · IT TAKES THAT ELEMENT AND ITS FORM", col: el && energyElementOk(el) ? energyColor(el) : "#ffe733", cur: null, noEmpty: true,
         note: "TAP A CARD TO GIVE IT UP · IT CANNOT BE UNDONE", cards, why: c => energyEvolveWhyNot(f, c.el), put: id => energyEvolve(f, energyCardEl(id)) });

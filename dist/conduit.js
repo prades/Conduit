@@ -21130,7 +21130,9 @@ function _energyEvolveRow(f, cls) {
     row.appendChild(_ccEl("span", "cc-en-n", energyRowNote(f, held.length > 0, ready)));
     return row;
 }
-function energyEvolvePick(f, el) {
+function energyEvolvePick(f, el, noRoom) {
+    if (!noRoom && typeof evolveRoomOpen === "function" && evolveRoomOpen(f))
+        return true;
     const cards = energyHeldElements().map(x => { const c = energyCardOf(x), d = typeof evolutionForElement === "function" ? evolutionForElement(f, x) : null; c.name = c.name + " ×" + energyCount(x); c.text = d ? "GIVE ONE UP FOR GOOD · " + _cpWho(f) + " EVOLVES INTO THE " + d.name : "NO " + energyLabel(x) + " FORM FOR ITS CLASS YET"; return c; });
     return cardPickOpen({ who: f, key: "evolve", title: "EVOLVE · " + _cpWho(f), sub: "GIVE UP ONE ENERGY CARD FOR GOOD · IT TAKES THAT ELEMENT AND ITS FORM", col: el && energyElementOk(el) ? energyColor(el) : "#ffe733", cur: null, noEmpty: true,
         note: "TAP A CARD TO GIVE IT UP · IT CANNOT BE UNDONE", cards, why: c => energyEvolveWhyNot(f, c.el), put: id => energyEvolve(f, energyCardEl(id)) });
@@ -74937,7 +74939,7 @@ function _erFail(e) {
     if (typeof console !== "undefined" && console.warn)
         console.warn("the evolve room is off: " + EVOROOM.err);
     if (f && typeof energyEvolvePick === "function")
-        energyEvolvePick(f, null);
+        energyEvolvePick(f, null, true);
 }
 function evolveRoomAccept() {
     const R = EVOROOM;
