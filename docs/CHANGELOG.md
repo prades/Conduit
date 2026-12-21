@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-21
 
-### Branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17my`, not stamped) · THE DECK'S SHEET IN GLASS
+### Build `2026-11-17mz` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17my`) · THE DECK'S SHEET IN GLASS
 - **The ask** (the owner, 2026-12-21): "Okay, let's work on the deck in the cards menu now"; by question boxes "Glass + easier", the builder with "the cards in the collection on the left" and the deck "a short view [...] with little tiles or tabs column on the right" and a toggle for which "you'd rather see in full", "Drag in and out", "Chips + share bar", "Deck boxes"; of the drafts (`design/ui-glass/deck-*.jpg`) "A: tiles", "Yes, build it".
 - **Built** (`js/cardsui.js` "THE DECK'S SHEET IN GLASS", game.html "THE DECK'S SHEET IN GLASS"; the 3D game's CARDS menu, DECKS tab, in the glass look only): YOUR DECKS as deck boxes (each in its main element's colour with three card symbols, its counts and share bar, USE, DELETE; NEW DECK); a tap opens the builder: your cards on the left and your deck as a column of tiles on the right, or with IN FULL: YOUR DECK your cards as tiles and the deck's cards in full; a card dragged onto the deck goes in, one dragged off comes out, the deck lit green or red with the reason while it is dragged; the energy chips with − and + and the share bar. The deck rules are unchanged (`DECKS`, `deckAdd`, `deckRemove`, `deckWhyNot`).
 - **The agent's, provisional:** the drag's feel (a sideways finger or a 0.28 s hold picks a card up, an up or down finger scrolls), the words, the tile order, DELETE taking two taps, the sizes. `UI-STYLE.md` "The deck's sheet in glass".
