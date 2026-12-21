@@ -4,6 +4,10 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-21
 
+### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over `2026-11-17mp`) · NO STATUS CHIP OVER YOUR FOLLOWERS ON THE MAP
+- **The ask** (the owner, 2026-12-21, asked whether the status chip above the name, e.g. HOLDING, should go too: "Yes"): your follower out of a card battle shows its name alone (`js/levels.js` `_drawUnitTagIn`). Battles, enemies and robots' forms unchanged.
+- **Tests:** `tests/status.js` (the plate check); status, levels, battlelook, bundle pass.
+
 ### Build `2026-11-17mp` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17mo`) · FOLLOWERS SHOW ONLY THEIR NAME ON THE MAP
 - **The ask** (the owner, 2026-12-21: "The followers should not have ultimate bars that charge up on the world map [...] maybe just something that says their name").
 - **Built:** out of a card battle your followers have no Ultimate bar (nor its pulse and blinking ▲), health bar or XP bar over their heads; their plate says their name, else their form's, else their class, with no level (`js/draw.js` `followerShowsNameOnly`, `_drawVirus`; `js/levels.js` `followerMapName`). In a battle, the robots' forms and enemies as before; the 3D view's overlay is the same code. `UI-STYLE.md`, `DECISION-LOG.md`.

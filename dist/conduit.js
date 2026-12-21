@@ -6165,7 +6165,7 @@ function drawUnitTag(a, cx, y, drawCtx) {
 }
 function _drawUnitTagIn(a, ally, col, role, label, cx, y) {
     if (typeof drawPlate === "function" && drawPlate(label, col, cx, y, false, role)) {
-        const st = ally && typeof unitStatus === "function" ? unitStatus(a) : null;
+        const st = ally && typeof unitStatus === "function" && !(typeof followerShowsNameOnly === "function" && followerShowsNameOnly(a)) ? unitStatus(a) : null;
         if (st && st.text !== "FOLLOWING")
             drawPlate(st.text, st.col, cx, y - 15, true);
     }
