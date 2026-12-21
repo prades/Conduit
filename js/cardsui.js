@@ -115,8 +115,8 @@ function _cdFaceModel(c, extra) {
     if (c.kind === "tactic" && c.face) m = Object.assign({}, c.face);
     else if (c.kind === "energy") { const L = typeof energyLabel === "function" ? energyLabel(c.el) : String(c.el).toUpperCase(), sac = typeof energySacrificeOn !== "function" || energySacrificeOn();   // (today's two uses, said short: js/energy.js energyCardOf's words)
         if (c.el === "none") m = { type: "attach", cost: null, kind: equipKindLabel(c), el: c.el, name: c.name, who: "Any follower", fx: "Pays any cost but an element's own. <<Neutral follower:>> {{+10%}} basic hit.", footL: "It <b>never evolves</b> a follower" };   // (NEUTRAL, docs/INSTINCT-BATTLES.md §9.31: it pays, is kept on a follower with no element, and never evolves one)
-        else m = { type: "attach", cost: null, kind: equipKindLabel(c), el: c.el, name: c.name, who: "Any follower", fx: sac ? "<<In a battle:>> {{1}} [[" + L + "]] energy, to pay what a card costs." : "<<On an egg:>> it evolves at LV {{" + (typeof ENERGY !== "undefined" ? ENERGY.evolveLevel : 8) + "}}, used up. <<On a [[" + L + "]] form:>> its next attack.",
-            footL: sac ? "Given up: evolves a <b>LV " + (typeof ENERGY !== "undefined" ? ENERGY.evolveLevel : 8) + "</b>" : "" }; }
+        else m = { type: "attach", cost: null, kind: equipKindLabel(c), el: c.el, name: c.name, who: "Any follower", fx: sac ? "<<In a battle:>> {{1}} [[" + L + "]] energy, to pay what a card costs." : "<<On an egg:>> it evolves at LV {{" + (typeof EVOLVE_LEVEL === "number" ? EVOLVE_LEVEL : 8) + "}}, used up. <<On a [[" + L + "]] form:>> its next attack.",
+            footL: sac ? "Given up: evolves <b>any LV</b>" : "" }; }
     else m = { type: "worn", cost: null, kind: equipKindLabel(c), col: _cdKindCol(c), rarity: equipRarityBars(c), rarityName: typeof equipRarityLabel === "function" ? equipRarityLabel(c) : "", name: c.name, who: c.kind === "player" ? "Worn by you" : "Worn by a follower",
         fx: typeof equipShortText === "function" ? equipShortText(c) : c.text || "", sym: typeof cardIconHas === "function" && cardIconHas(c.id) ? c.id : null };
     if (_CD_STATE[extra]) m.typeNote = _CD_STATE[extra];
@@ -777,7 +777,7 @@ function energyRow(f, cls) {
     return row;
 }
 // EVOLVING BY SACRIFICE (INSTINCT's step 6, build 2026-11-17fx; js/energy.js energyEvolve): in place of the slots, EVOLVE: for an unevolved follower a chip for each element you hold cards of (FIRE ×2), each
-// opening the picker (energyEvolvePick) once it is level 8 or above, and a line saying where it stands; for an evolved one, ENERGY and a line: its attacks are paid in energy from your hand in a battle
+// opening the picker (energyEvolvePick) at any level (since 2026-12-20), and a line saying where it stands; for an evolved one, ENERGY and a line: its attacks are paid in energy from your hand in a battle
 function _energyEvolveRow(f, cls) {
     const row = _ccEl("div", cls), held = energyHeldElements(), ready = energyEvolveReady(f);   // (an element's cards: NEUTRAL never evolves one, §9.31)
     row.appendChild(_ccEl("span", "cc-en-k", f.evolved ? "ENERGY" : "EVOLVE"));
@@ -804,7 +804,7 @@ function energyEvolvePick(f, el) {
 function energyRowNote(f, held, ready) {
     if (typeof energySacrificeOn === "function" && energySacrificeOn()) {   // (EVOLVING BY SACRIFICE)
         if (f.evolved) return "ITS ATTACKS COST ENERGY FROM YOUR HAND · YOU HOLD " + energyTotal();
-        if (!held) return ready ? "NEUTRAL · READY TO EVOLVE: IT NEEDS AN ENERGY CARD TO GIVE UP · THEY COME IN PACKS" : "NEUTRAL · NO ENERGY CARDS: THEY COME IN PACKS · EVOLVES AT LV " + ENERGY.evolveLevel + " FOR ONE";
+        if (!held) return ready ? "NEUTRAL · READY TO EVOLVE: IT NEEDS AN ENERGY CARD TO GIVE UP · THEY COME IN PACKS" : "NEUTRAL · NO ENERGY CHIPS: THEY COME IN PACKS · EVOLVES AT ANY LEVEL FOR ONE";
         return ready ? "NEUTRAL · READY: TAP A CARD TO GIVE IT UP · IT TAKES THAT ELEMENT'S FORM FOR GOOD" : "NEUTRAL · " + (energyEvolveWhyNot(f, null) || "") + " · THEN GIVE UP A CARD TO EVOLVE IT";
     }
     const s = energySlots(f);

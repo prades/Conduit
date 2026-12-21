@@ -241,3 +241,25 @@ The owner, after playing: "One thing I noticed is that the energy somehow in my 
 - **The hand** holds as many cards as your Instinct level (six at the top); a draw over it stays on the deck; a hand already over it keeps its cards and draws none.
 - **The robots** the same, each by its own level.
 - **Open** (`OPEN-QUESTIONS.md`): with the draw and the hand both the level, UPLINK, SLEIGHT and LUCKY DRAW add nothing while the hand is at its level; may they (and BACKUP, SECOND WIND's card) go over the cap?
+
+### The cards the caps silenced, and turn 1 (the owner, 2026-12-20, by question boxes; **Implemented**, branch `claude/start-game-project-HSh7Z` over `2026-11-17ml`, not stamped: `INSTINCT-BATTLES.md` §9.47)
+
+The owner: "Interview me with heavy details about the features in dispute."
+
+- **UPLINK** (the Technomancer's cube option, Instinct 4, 2 energy): "Raise your hand cap by 1": for the rest of the battle your hand holds one more than your Instinct level and you draw one more.
+- **SLEIGHT** (an equip card): "Raise your hand cap by 1": while worn, your hand holds one more and you draw one more; "No, one SLEIGHT counts" (a second worn adds nothing).
+- **LUCKY DRAW** (an equip card): "Start with +1 hand cap": the first turn of a battle your hand holds and draws one more.
+- **Stacking:** "Each adds 1, no ceiling" (6 is no longer the hand's hard ceiling when these raise it).
+- **BACKUP and SECOND WIND:** "Yes, they may go over" (as built: their card comes to the hand even when it is full).
+- **Turn 1:** "1 energy to start": a battle's bank opens with 1 energy.
+- **The robots:** "Same rules if they hold one".
+
+#### As built (2026-12-20; branch `claude/start-game-project-HSh7Z` over `2026-11-17ml`, not stamped)
+- **The cap:** your Instinct level (the level's part never over six) plus the raises; each turn's draw the level plus the same raises. UPLINK +1 from the moment it is played; SLEIGHT +1 while any follower wears one (two count once); LUCKY DRAW +1 from the battle's start through its first turn. Over six with raises (Instinct 6 + UPLINK + SLEIGHT holds and draws 8).
+- **BACKUP and SECOND WIND:** their card into a full hand, checked.
+- **Turn 1:** the bank opens with 1 energy, its element by the deck's chips. The Circuit tutorial's scripted battles open both banks empty as before: the opening 1 broke battle 1's link lesson (its first energy shooting in at the BASIC ATTACK round's end would be lost at the cap of 1); no lesson's words changed.
+- **The robots:** the same cap and draw if a robot's forms wear them or its UPLINK is set (none does today); their banks open with 1.
+
+### The tutorial's evolve hold lifted (the owner, 2026-12-20; **Implemented**)
+
+Asked whether the tutorial's hold should go and whether the first follower still starts at level 8, the owner: "Lift hold; keep level 8". Built: `CIRCUIT_TUTORIAL.holdBeats` is empty (js/circuittutorial.js), so a follower may evolve the moment you have it, tutorial or not; the first follower and the Carriers' eggs still start at level 8. A follower evolved before the Crystal's evolve beat goes straight on to the starter deck's pick (`_ctPastEvolve`; it went to the end, skipping the pick). Supersedes "Hold until the beat" (2026-12-12). Tests: `tests/circuittutorial.js` (THE HOLD LIFTED; RELEASED AT THE BEAT kept).

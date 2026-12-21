@@ -13,7 +13,7 @@
 //   THE CLASS    three tabs by EVOLVE at the top: BRAWLER, MAGE, TECHNICIAN. One puts that class's forms on the wheel (the same element kept under the pointer); ACCEPT then evolves it into that
 //                class's form, its class the form's for good (js/energy.js energyEvolve's `role`)
 //   THE PANEL    on the right: the form under the pointer, its element, family and everyday type, its numbers (each bar against the best of the wheel's), its Ultimate (as tall
-//                as what is in it); on the empty place, the follower as it is and how the room works. ACCEPT · EVOLVE under it, lit only for a form it can take now (level 8 and that element's energy card,
+//                as what is in it); on the empty place, the follower as it is and how the room works. ACCEPT · EVOLVE under it, lit only for a form it can take now (any level since 2026-12-20, and that element's energy card,
 //                or the Circuit's tutorial's gift); a locked form says why
 //   ITS ATTACKS  round the follower on the pedestal, no box (the owner, 2026-12-20, of draft A's attack tiles: "Move these attack display tiles to these new locations drop the border and make
 //                it kind of wrap around the [creature] and have icons for piercing and crushing or whatever it might be and explain the attacks the secondary mostly"): the basic attack on its

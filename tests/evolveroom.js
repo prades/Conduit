@@ -129,12 +129,12 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         same(r.els, 'start,fire,electric,ice,flux,core,toxic,blossom,water,ground', 'its places'); same(r.lit, 'start,ice', 'lit: the empty place and ICE (its one card)'); same(r.why, 'NO FIRE ENERGY CARD', 'a locked one says why');
         ok(r.ids.indexOf(',maw,') > 0 && r.mage.indexOf(',rimestar,') > 0 && r.ids !== r.mage, 'each class its own forms: ' + r.ids + ' / ' + r.mage); same(r.mageLit, 'start,ice', 'the same cards light the same elements as a Mage');
     });
-    check('short of level 8 every form is locked with the reason; the Circuit\'s tutorial gift lights each element the Crystal gives, as any class', () => {
-        const r = J(`(function(){ __clear(); energyAdd('ice', 1); const f = __mk('brawler'); f.level = 5; const low = evolveRoomPlaces(f, 'brawler').filter(p => p.id).map(p => p.lit ? '+' : p.why); f.level = 9;
+    check('no level asked (AT ANY LEVEL, the owner, 2026-12-20): at level 5 the form of the element it holds a chip of is lit, the others locked by their chip; the Circuit\'s tutorial gift lights each element the Crystal gives, as any class', () => {
+        const r = J(`(function(){ __clear(); energyAdd('ice', 1); const f = __mk('brawler'); f.level = 5; const low = evolveRoomPlaces(f, 'brawler').filter(p => p.id).filter(p => p.lit).map(p => p.el); f.level = 9;
             const keep = { beat: _ct.beat, picked: _ct.picked, away: _ct.away }; _ct.beat = 'choose'; _ct.picked = f; _ct.away = false;
             const g = evolveRoomPlaces(f, 'camper').filter(p => p.gift).map(p => p.el + (p.lit ? '+' : '-')), found = elementsFound().filter(el => energyElementOk(el) && evolutionForElement(Object.assign({}, f, { role: 'camper' }), el));
             Object.assign(_ct, keep); return { low: Array.from(new Set(low)).join('|'), gift: g.join(), found: found.map(el => el + '+').join() }; })()`);
-        same(r.low, 'LV 8 FIRST · LV 5 NOW', 'locked by its level'); ok(r.gift.length > 0, 'the gift lights its elements'); same(r.gift, r.found, 'each element found with a Technician form');
+        same(r.low, 'ice', 'at level 5: ICE lit (its one chip)'); ok(r.gift.length > 0, 'the gift lights its elements'); same(r.gift, r.found, 'each element found with a Technician form');
     });
 
     group('ACCEPT (js/evolveroom.js evolveRoomAccept: the room\'s state as the page has it, without the page)');

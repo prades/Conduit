@@ -2,13 +2,43 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
-## 2026-12-20
+## 2026-12-21
 
-### Not stamped · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17mk`) · FIXED: A MISSED HIT STILL SET ITS ELEMENT'S STATUS; THREE CHECKS THAT FAILED BY CHANCE
+### Build `2026-11-17mq` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17mp`) · FIXED: A MISSED HIT STILL SET ITS ELEMENT'S STATUS; CHECKS THAT FAILED BY CHANCE
 - **The ask** (the owner, 2026-12-20, asked whether to fix the card battles' chance-based check that failed about one full run in four: "Yes").
 - **A real bug behind it** (`js/elements.js` `elementMissed`): THE ROBOTS ROLL THEIR OWN ACCURACY failed because a robot's QUILLSTONE that MISSED still set BURNING on your follower now and then. Each element's basic attack has a chance of a status of its own (fire's BURNING, ice's SLOW, flux's disorient, core's BASH push, toxic's defence shred) set straight on the target, past the miss rule ("a miss lands nothing: no damage, status or push", `COMBAT.md` §12.2). Each of the six now asks whether the blow missed; a miss puts none on. Yours and the robots' alike; nothing changes out of a card battle.
-- **Two checks fixed in the tests only:** ATTACK IF ABLE, ELSE A MOVE now rolls its follower's ACCURACY as a sure hit for its last part (it checks the walk, not the dice; it missed about once in four runs). ITS ROUND, BY YOUR RULE (the robots' round, from `2026-11-17mk`) now counts a card the robot PLAYED in its first round as it counts one it discarded (it failed whenever the shuffle dealt it HEAVY BLOW first, about two runs in seven).
+- **A check fixed in the tests only:** ATTACK IF ABLE, ELSE A MOVE now rolls its follower's ACCURACY as a sure hit for its last part (it checks the walk, not the dice; it missed about once in four runs). ITS ROUND, BY YOUR RULE (the robots' round) failed by chance too, whenever the shuffle dealt HEAVY BLOW first; main's `2026-11-17mm` fixed it at the same time (measured by the cap itself), and its fix is the one kept.
 - **Checked:** `tests/cardbattle.js` A MISS PUTS NO STATUS ON (new, the burn made certain: it fails on the old code every time); the card battles' suite clean in 6 runs of 6 after both fixes (before: a failure in about one run in three); `circuit`, `circuittutorial`, `combat`, `damage`, `followercombat`, `secondattacks`, `statuslooks`, `techsecond`, `bundle`, `globals` passing. Not seen on an iPad.
+
+### Build `2026-11-17mp` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17mo`) · FOLLOWERS SHOW ONLY THEIR NAME ON THE MAP
+- **The ask** (the owner, 2026-12-21: "The followers should not have ultimate bars that charge up on the world map [...] maybe just something that says their name").
+- **Built:** out of a card battle your followers have no Ultimate bar (nor its pulse and blinking ▲), health bar or XP bar over their heads; their plate says their name, else their form's, else their class, with no level (`js/draw.js` `followerShowsNameOnly`, `_drawVirus`; `js/levels.js` `followerMapName`). In a battle, the robots' forms and enemies as before; the 3D view's overlay is the same code. `UI-STYLE.md`, `DECISION-LOG.md`.
+- **Tests:** `tests/levels.js` (A FOLLOWER ON THE MAP SHOWS ONLY ITS NAME, and the XP bar and label checks changed), `tests/status.js`, `tests/battlelook.js`.
+
+## 2026-12-20
+
+### Build `2026-11-17mo` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17mn`) · THE TUTORIAL'S EVOLVE HOLD LIFTED
+- **The ask** (the owner, 2026-12-20: "Lift hold; keep level 8"): tutorial eggs and your first follower may evolve the moment you have them; the first follower and the eggs still start at level 8.
+- **Built:** `js/circuittutorial.js` `holdBeats` emptied; a follower already evolved after battle 2 goes on to the starter deck's pick (`_ctPastEvolve`), as does a save made at the evolve beat after it evolved. `TACTIC-VETTING.md`, the last section.
+- **Tests:** `tests/circuittutorial.js` (the hold's two checks replaced by THE HOLD LIFTED); circuittutorial, energycards, squadfly, evolveroom, bundle pass.
+
+### Build `2026-11-17mn` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17mm`) · FOLLOWERS EVOLVE AT ANY LEVEL
+- **The ask** (the owner, 2026-12-20: "it's getting really annoying having to evolve the followers and get them to level 8 or whatever, so we should make it to where the followers can evolve whenever"; by question boxes: "Any level, still an energy chip", "Anywhere out of battle", "Keeps its level", "Yes, eggs too").
+- **Built** (`js/energy.js` `ENERGY.evolveLevel` 1, was 8): an unevolved follower evolves at any level for one energy chip of the element, out of a battle under way, wherever you are (EVOLVE on the roster's picture, EVOLVE NOW on its squad card, the evolve room); it keeps its level; an egg (a Carrier's, Brak's GROUND egg) brings its element's chip and can evolve at once. The roster's EVOLVE loses its `LV 8` lock; the words that said level 8 say any level (the chip's face, the roster row, the recruit, INFO, the Infodex, the XP line READY TO EVOLVE · GIVE UP AN ENERGY CHIP). The Circuit tutorial's hold until the Crystal's beat and battle 2's egg evolving are unchanged; the slots' game keeps level 8.
+- **Checked:** `tests/energycards.js` (new AT ANY LEVEL check), `tests/squadfly.js`, `tests/glass.js`, `tests/evolveroom.js`, `tests/facilityplay.js` revised; the Bible's three evolving lines. Canonical: `INSTINCT-BATTLES.md` §9.48; open readings `OPEN-QUESTIONS.md`. Not seen on an iPad; not playtested.
+
+### Build `2026-11-17mm` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17ml`) · UPLINK, SLEIGHT AND LUCKY DRAW RAISE THE HAND'S CAP; THE BANK OPENS WITH 1
+- **The ask** (the owner, 2026-12-20, by question boxes; `TACTIC-VETTING.md` "The cards the caps silenced, and turn 1"): UPLINK and SLEIGHT "Raise your hand cap by 1", LUCKY DRAW "Start with +1 hand cap", "Each adds 1, no ceiling"; BACKUP and SECOND WIND may go over; "1 energy to start"; the robots "Same rules if they hold one".
+- **Built** (`js/cardbattle.js` `_cbHandRaise`, `_cbHandMax`, `cardBattleDrawN`, `_cbRoundDraw`, `ENERGY_BANK.open`): the hand holds and each turn draws your Instinct level plus its raises: UPLINK +1 for the rest of the battle once played, SLEIGHT +1 while worn (one counts), LUCKY DRAW +1 on the battle's first turn; past six with raises. A battle's bank opens with 1 energy (its element by the deck's chips). The robots the same (`js/circuitcards.js`; none holds a raise today); their banks open with 1. UPLINK's, SLEIGHT's and LUCKY DRAW's words say the hand holds one more.
+- **The Circuit tutorial:** its scripted battles open both banks empty, as before (the opening 1 would lose battle 1's first gained energy at the cap of 1); no lesson changed.
+- **Checked:** `tests/cardbattle.js` THE HAND'S RAISES AND TURN 1 (new) and the checks that assumed an empty opening bank or the cap holding the raises back, revised; `tests/circuittutorial.js` unchanged. Canonical: `INSTINCT-BATTLES.md` §9.47. Not seen on an iPad; not playtested.
+
+### Build `2026-11-17ml` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17mk`; first stamped `mk`, which main's bank cap took first) · A JELLY PUSHED AROUND
+- **The ask** (the owner, 2026-12-20): "No creature should get instinct from being pushed around"; then, of JELLY: "like spine legs do whenever they perform a block they increase their instinct. Let's maybe make it toward jellies if they get pushed around they increase their instinct automatically"; the knockback on an enemy "OK"; MOLLUSK's swap "Nope because it withdrawals your other follower cancelling it out".
+- **Built** (`js/cardbattle.js` `instinctJellyPushed`, `INSTINCT_JELLY`, from `cardBattlePush`): a JELLY (Rift Mimic, Jelly Ram, Goo Proxy) pushed or pulled by the other side earns its side 1 tick, once a push; yours, and a robot's JELLY form the same. No other creature earns for being moved: MOLLUSK's designed hook removed (never built). Pushing an enemy still earns your side its knockback tick.
+- **Fixed:** a follower's step of its own (a tactic card that steps it) counted as a knockback and gave the other side a tick; it no longer does.
+- **The agent's, provisional:** 1 tick; only the other side's push or pull counts. Canonical: `INSTINCT-BATTLES.md` §9.45.
+- **Checked:** `tests/cardbattle.js` A JELLY PUSHED AROUND (new), `tests/circuit.js`, `tests/techsecond.js`. Not seen on an iPad; not playtested.
 
 ### Build `2026-11-17mk` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17mj`) · THE BANK AND THE HAND CAPPED AT YOUR INSTINCT LEVEL
 - **The ask** (the owner, 2026-12-20, after playing): "One thing I noticed is that the energy somehow in my bank rose above my instinct level."; asked: "Cap, energy and my energy Bank at my instinct level and my card count"; "Yes, hand = Instinct too".

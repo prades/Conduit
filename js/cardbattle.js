@@ -995,7 +995,7 @@ function cardBattlePush(t, dx, dy, tiles, to, own) {   // (own: a step of its ow
     if (t._cbBlock) return false;   // (BLOCKING, it holds its hex: §2.83)
     if (t._tsRoot) return false;   // (ROOTED, TAPROOT: it holds its hex, js/techsecond.js)
     if (!own && typeof groundAnchored === "function" && groundAnchored(t)) { t.kbVX = 0; t.kbVY = 0; return true; }   // (ANCHORED, DUSTJAW: nothing pushes or pulls it; true: the battle has dealt with it, so no knock of the game's own follows, js/groundmoves.js)
-    if (!t.isBoss && !(t.bodyR > 0) && (to || dx || dy)) { (_cb.pushQ || (_cb.pushQ = [])).push({ t, dx, dy, n: Math.max(1, Math.ceil(tiles - 1e-6)), to: to ? cardHex(to[0], to[1]) : null, k: 0 }); if (!to || t._cbPullAt !== _cb.turn) { if (to) t._cbPullAt = _cb.turn; instinctStatus(t, "knockback"); } }   // (a drag, a field's pull each frame of its turn, counts once a turn for Instinct: R4)
+    if (!t.isBoss && !(t.bodyR > 0) && (to || dx || dy)) { (_cb.pushQ || (_cb.pushQ = [])).push({ t, dx, dy, n: Math.max(1, Math.ceil(tiles - 1e-6)), to: to ? cardHex(to[0], to[1]) : null, k: 0 }); if (!own && (!to || t._cbPullAt !== _cb.turn)) { if (to) t._cbPullAt = _cb.turn; instinctStatus(t, "knockback"); instinctJellyPushed(t); } }   /* (a step of its own is no knockback: no Instinct for anyone, 2026-12-20; it gave the other side a tick till then) */   // (a drag, a field's pull each frame of its turn, counts once a turn for Instinct: R4)
     t.kbVX = 0; t.kbVY = 0; return true;
 }
 function cardBattlePull(t, x, y, tiles, own) { return cardBattlePush(t, 0, 0, tiles, [x, y], own); }
@@ -2796,6 +2796,17 @@ function cardBattleBlockedAttack(source, target, cm) {
     }
     return cm ? (source._cbVirulent > 0 ? { virulent: true } : null) : null;
 }
+// A JELLY PUSHED AROUND (the owner, 2026-12-20, first "No creature should get instinct from being pushed around", then, of JELLY: "like spine legs do whenever they perform a block they
+// increase their instinct. Let's maybe make it toward jellies if they get pushed around they increase their instinct automatically"; INSTINCT-BATTLES.md §5b, §9.45): a JELLY pushed or pulled by
+// the other side earns its own side 1 tick (yours, or a Circuit robot's for its form), once a push (a pull's frames once a turn, as its knockback). No other creature earns for being moved.
+// THE AGENT'S, PROVISIONAL: 1 tick (as SPINE-LEGGED's block, whole ticks); only a push or pull by the other side (its own side's moving it earns nothing, as only an enemy's blow on a block counts).
+const INSTINCT_JELLY = 1;
+function _cbPushedBy() { const T = _cb.turn; return !T ? null : T.who === "act" || T.who === "you" ? "you" : T.who === "foe" ? "foe" : null; }
+function instinctJellyPushed(t) {
+    if (!instinctOn() || !t || t.dead || typeof equipSubclassOf !== "function" || equipSubclassOf(t) !== "jelly") return; const by = _cbPushedBy();
+    if (by === "foe" && _cbSquad().indexOf(t) >= 0) instinctTick(INSTINCT_JELLY, t);
+    else if (by === "you" && _cb.rob && _cb.foes.indexOf(t) >= 0 && typeof circuitInstTick === "function") circuitInstTick(INSTINCT_JELLY, t);
+}
 function instinctStatus(t, kind) { if (!instinctOn() || !t || t.dead) return; if (t._cbBlock && _cb.turn && _cb.turn.blocked) return;   /* (A BLOCKED ATTACK: its status on the blocker earns nothing, 2026-12-20) */ if (_cb.foes.indexOf(t) >= 0) instinctTick(INSTINCT.status, t); else if (_cb.rob && _cb.squad && _cb.squad.indexOf(t) >= 0 && typeof circuitInstTick === "function") circuitInstTick(INSTINCT.status, t); }   // (a harmful status on one of yours: a Circuit robot's Instinct)   // (a harmful status landed on an enemy of the battle: half)
 // THE CHOICE, after the enemies' phase (§2.5 rule 20): REMOVED 2026-12-19 (the owner: "No choice, just draw"): a level earned is only one more card a round, in the deck's order.
 // THE PLANNED TURN, STEP 2 (build 2026-11-17fq; docs/INSTINCT-BATTLES.md §2.4, §2.15, §9 step 2; the owner, 2026-12-04: "Step 2"). With CARD_BATTLE.plan (the same ?instinct switch):
@@ -3279,7 +3290,7 @@ function _cbEnPool() {   // the battle's pool: the stock and the squad's worn ca
 }
 function _cbEnBegin() {
     _cb.en = _cbEnFresh(); _cb.tc = _cbTcFresh(); _cb.pile = []; _cb.link = null; if (typeof cubeOptionsBegin === "function") cubeOptionsBegin();   /* (THE CUBE'S OPTIONS: three power points, full) */ if (CARD_BATTLE.energy !== true) return;
-    if (CARD_BATTLE.deck === true) { const D = typeof deckBattleCards === "function" ? deckBattleCards() : { energy: [], tactics: [], deck: "" }; _cbPileShuffle(_cb, [], D.tactics); _cb.en.chips = (D.energy || []).slice(); _cb.tc.name = D.deck || ""; return; }   // (THE DECK: its cards shuffled into the pile; its energy chips never drawn, they set the bank's elements: ENERGY FROM INSTINCT, below)
+    if (CARD_BATTLE.deck === true) { const D = typeof deckBattleCards === "function" ? deckBattleCards() : { energy: [], tactics: [], deck: "" }; _cbPileShuffle(_cb, [], D.tactics); _cb.en.chips = (D.energy || []).slice(); _cb.tc.name = D.deck || ""; _cbBankGain(_cb, ENERGY_BANK.open, Infinity); return; }   /* (TURN 1: the bank opens with ENERGY_BANK.open, its element by the chips' rule, 2026-12-20) */   // (THE DECK: its cards shuffled into the pile; its energy chips never drawn, they set the bank's elements: ENERGY FROM INSTINCT, below)
     _cb.en.pool = _cbEnPool();
 }
 function _cbEnDraw(n) { const E = _cb.en; if (cardBattleDeckOn()) return _cbBankGain(_cb, n, cardBattleBankCap()).got;   /* (ENERGY FROM INSTINCT: energy made into the bank, in the chips' elements, within its cap; it was the deck's next energy cards) */ for (let i = 0; i < n && E.hand.length < ENERGY_HAND.max; i++) { if (!E.pool.length) { if (cardBattleDeckOn() || !E.used.length) break;   /* (THE DECK: an empty deck stays empty until SHUFFLE, §2.5a) */ E.pool = _cbShuffle(E.used); E.used = []; } E.hand.push(E.pool.pop()); } }
@@ -3315,14 +3326,15 @@ function _cbEnLapse() {   // your round over: energy of another element is gone 
 // ENERGY FROM INSTINCT, INTO A BANK (the owner, 2026-12-20, docs/TACTIC-VETTING.md "Energy from Instinct, an energy bank, the deck helper removed": "energies and tactic cards are different
 // things, and instinct is tied to the amount of energies you get per turn [...] at the end of your turn it shows the link between instinct and energy and shoots energy to your energy little bank
 // on the top left"; "Energy = level, cards = level"; "Start empty"; docs/INSTINCT-BATTLES.md §9.44). With THE DECK:
-//   THE BANK      _cb.en.hand (the list the energy cards of the hand were: everything that paid from the hand, attached from it, gave back to it, reads it as before). A battle starts with it empty.
+//   THE BANK      _cb.en.hand (the list the energy cards of the hand were: everything that paid from the hand, attached from it, gave back to it, reads it as before). A battle opens it with 1
+//                 energy (ENERGY_BANK.open; the owner, 2026-12-20: "1 energy to start"; it was empty, "Start empty"), its element by the chips' rule below.
 //                 It holds up to your Instinct level (ENERGY_BANK.cap, 1 a level since 2026-12-20, the owner: "Cap, energy and my energy Bank at my instinct level"; it was level x 2); energy over that is lost as it comes, and said. Unused energy stays in it between turns (never sent to a follower on its own).
 //   THE GAIN      as your turn ends (END TURN, _cbBankEnd): as much energy as your Instinct level, into the bank; the link shown (js/cardfan.js _cfLink). In the bank for your next turn's planning
 //                 (the agent's reading of "at the end of your turn [...] shoots energy to your energy little bank" with "all your energy that you obtained during your draw phase", provisional).
 //   ITS ELEMENTS  set by the deck's ENERGY CHIPS (_cb.en.chips, never drawn): each new energy takes the element of the next chip in a shuffled cycle of all of them, the cycle shuffled anew once
 //                 used up, so 6 NEUTRAL and 6 FLUX chips give half and half over every twelve (the agent's rule, provisional). A deck with no chip: NEUTRAL.
 // A Circuit robot the same, its holder its own (js/circuitcards.js): its bank R.en.hand, its chips R.en.chips, its gain as its round ends.
-const ENERGY_BANK = { cap: 1 };   // (the bank's most: this many a level; the owner, 2026-12-20: "Cap, energy and my energy Bank at my instinct level and my card count"; it was "your Instinct level x 2")
+const ENERGY_BANK = { cap: 1, open: 1 };   // (open: a battle's bank opens with this much, the owner, 2026-12-20: "1 energy to start"; it was "Start empty". cap: the bank's most, this many a level; the owner, 2026-12-20: "Cap, energy and my energy Bank at my instinct level and my card count"; it was "your Instinct level x 2")
 function _cbBankCap(level) { return Math.max(1, level | 0) * ENERGY_BANK.cap; }
 function cardBattleBankCap() { return _cbBankCap(_cbInstLevel()); }
 function _cbChipNext(E) { const none = typeof ENERGY_NONE !== "undefined" ? ENERGY_NONE : "none"; if (!E || !Array.isArray(E.chips) || !E.chips.length) return none; if (!Array.isArray(E.cycle) || !E.cycle.length) E.cycle = _cbShuffle(E.chips.slice()); return E.cycle.pop() || none; }
@@ -3501,11 +3513,11 @@ function _cbBandAlly(ev) {   // one of yours under the finger over the pop-up: i
 CARD_BATTLE.deck = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.instinct === true;
 const DECK_HAND = { draw: 1, max: 6 };
 // THE STYLE CARDS ON THE HAND (build 2026-11-17gw; the owner, 2026-12-05, DEALT-CARDS.md §6.4.91): the worn cards about the old deal, rewritten for the shared hand (one energy and one tactic card a round):
-//   SLEIGHT       your hand draws one more tactic card each round
+//   SLEIGHT       your hand draws one more tactic card each round (since 2026-12-20 and holds one more: THE HAND'S RAISES, _cbHandRaise)
 //   STACKED DECK  you see which tactic card you will draw next round (the deck's line in the fan: NEXT: its name)
 //   SECOND WIND   the first time its wearer falls under a third of its health in a battle, a PERFECT BLOCK comes to your hand
 //   FINISHER      when its wearer defeats an enemy, you draw a tactic card at once
-//   LUCKY DRAW    once a battle, one extra tactic card (THE AGENT'S READING: in the opening hand)
+//   LUCKY DRAW    once a battle, one extra tactic card (THE AGENT'S READING: in the opening hand; since 2026-12-20 the battle's first turn holds and draws one more: _cbHandRaise)
 // Where two followers wear the same card, it counts once (the agent's, said in the question). THE AGENT'S, PROVISIONAL: SECOND WIND's PERFECT BLOCK, played, goes with the used cards as any card does.
 function _cbStyleWorn(kind) { return typeof _cbTactic === "function" && _cbSquad().some(f => f && _cbAlive(f) && !!_cbTactic(f, kind)); }
 function cardBattleNextTactic() { if (!cardBattleDeckOn() || !_cbStyleWorn("stacked_deck")) return null; const top = _cbPileTop(_cb), id = top ? top.id : null, d = top && top.kind === "tactic" && typeof tacticDef === "function" ? tacticDef(id) : null; return d ? d.name : top && top.kind === "energy" ? (typeof energyLabel === "function" ? energyLabel(id) : String(id).toUpperCase()) + " ENERGY" : id ? String(id).toUpperCase() : "NONE"; }   // (ONE DECK: the deck's top card, energy or not)
@@ -3528,8 +3540,8 @@ function _cbTcDraw(n) { return _cbPileDraw(_cb, n, "tactic", true); }   // (ONE 
 //   THE HAND     as many cards as its holder's Instinct level at most, six at the top (_cbHandMax; the owner, 2026-12-20: "Yes, hand = Instinct too"; it was six at every level; SHUFFLE, which
 //                comes by itself, is not counted; the bank is not the hand); a draw over it is not drawn, the card stays on the deck.
 //   EACH TURN    at its start, as many cards as your Instinct level (1 at the start, 6 at the top), off the top; the battle's first turn too (no opening hand since 2026-12-20). What adds a card
-//                a round (UPLINK, SLEIGHT) asks for one over the level, and LUCKY DRAW one more on the battle's first draw (the agent's reading, provisional); since 2026-12-20 the hand's
-//                cap (its level) holds them back, so they add nothing while the hand is at its level (docs/OPEN-QUESTIONS.md).
+//                a round (UPLINK, SLEIGHT) asks for one over the level, and LUCKY DRAW one more on the battle's first draw; since 2026-12-20 (the owner, docs/TACTIC-VETTING.md "The cards
+//                the caps silenced, and turn 1") each RAISES THE HAND'S CAP too, so the extra card fits (_cbHandRaise below).
 //   KEPT         the cards stay in the hand when your round ends (2026-12-19); a DISCARD is how a card leaves.
 //   THE DISCARD  (the owner, 2026-12-19: "Have a discard option that dulls out the card [...]"; "Extra, one for one"; "Any number, free"): while you plan your turn, any CARD of the hand may be
 //                DULLED (cardBattleDull) and undone (cardBattleUndull); energy is in the bank, not the hand, so no energy is dulled since 2026-12-20. A dulled card waits in its holder's
@@ -3567,9 +3579,19 @@ function _cbInstLevel() { const I = _cb.inst; return instinctOn() && I ? I.level
 function cardBattleDulled() { return { energy: [], tactic: _cb.tc && _cb.tc.dull ? _cb.tc.dull.slice() : [] }; }
 function _cbDullName(kind, id) { if (kind === "energy") return (typeof energyLabel === "function" ? energyLabel(id) : String(id).toUpperCase()) + " ENERGY"; const d = typeof tacticDef === "function" ? tacticDef(id) : null; return d && d.name ? d.name : String(id).toUpperCase(); }
 function _cbPileLeft(H) { return H && H.en && H.tc ? H.en.pool.length + H.tc.pool.length : 0; }
-// THE HAND'S MOST IS ITS INSTINCT LEVEL (the owner, 2026-12-20: "Cap, energy and my energy Bank at my instinct level and my card count"; asked: "Yes, hand = Instinct too"), never over DECK_RULE.max;
-// a hand already over it (a level lost) keeps its cards and draws none
-function _cbHandMax(H) { const lv = H === _cb ? _cbInstLevel() : ((H && H.inst && H.inst.level) || 1); return Math.min(DECK_RULE.max, Math.max(1, lv | 0)); }
+// THE HAND'S MOST IS ITS INSTINCT LEVEL (the owner, 2026-12-20: "Cap, energy and my energy Bank at my instinct level and my card count"; asked: "Yes, hand = Instinct too"), the level's part never
+// over DECK_RULE.max; a hand already over it (a level lost, a raise ended) keeps its cards and draws none.
+// THE HAND'S RAISES (the owner, 2026-12-20, docs/TACTIC-VETTING.md "The cards the caps silenced, and turn 1"; "Each adds 1, no ceiling"): over the level's part, each raises the hand's cap AND its
+// turn's draw by 1, so the hand may go over six:
+//   UPLINK      the Technomancer's cube option: once played, for the rest of the battle ("Raise your hand cap by 1"; tc.draw, set by js/cubeoptions.js)
+//   SLEIGHT     an equip card, worn by any follower of the holder's: while worn ("No, one SLEIGHT counts": two worn are still +1)
+//   LUCKY DRAW  an equip card, worn: the battle's first turn only, its cap and its draw ("Start with +1 hand cap")
+// A Circuit robot by the same rule ("Same rules if they hold one"): its forms' worn cards and its tc.draw; no robot holds one today.
+function _cbHolderForms(H) { return H === _cb ? _cbSquad() : (typeof _cb.foes !== "undefined" && _cb.foes ? _cb.foes : []); }
+function _cbHolderWorn(H, kind) { return typeof _cbTactic === "function" && _cbHolderForms(H).some(f => f && _cbAlive(f) && !!_cbTactic(f, kind)); }
+function _cbHandFirst(H) { const T = H === _cb ? _cb.tc : H; return !!T && (!T.opened || !!T.first); }   // (the battle's first turn: before its first draw, and through the turn it was made)
+function _cbHandRaise(H) { if (!H) return 0; return (H.tc ? Math.max(0, H.tc.draw | 0) : 0) + (_cbHolderWorn(H, "sleight") ? 1 : 0) + (_cbHandFirst(H) && _cbHolderWorn(H, "lucky_draw") ? 1 : 0); }
+function _cbHandMax(H) { const lv = H === _cb ? _cbInstLevel() : ((H && H.inst && H.inst.level) || 1); return Math.min(DECK_RULE.max, Math.max(1, lv | 0)) + _cbHandRaise(H); }
 function _cbPileDraw(H, n, kind, strict) {   // n cards off the pile into the hand: the top, or the next of a kind ("energy", "tactic"; none left: the top, unless strict); how many came
     const P = _cbPileSync(H); let got = 0;
     for (let i = 0; i < n; i++) { if (_cbPileHandN(H) >= _cbHandMax(H) || !P.length) break; let at = P.length - 1;
@@ -3578,13 +3600,12 @@ function _cbPileDraw(H, n, kind, strict) {   // n cards off the pile into the ha
     return got;
 }
 function _cbPileTop(H) { const P = _cbPileSync(H); if (!P.length) return null; return P[P.length - 1] === "e" ? { kind: "energy", id: H.en.pool[H.en.pool.length - 1] } : { kind: "tactic", id: H.tc.pool[H.tc.pool.length - 1] }; }
-function cardBattleDrawN() { const I = _cb.inst, lv = instinctOn() && I ? I.level : INSTINCT.start; return Math.max(1, lv) + (_cb.tc ? _cb.tc.draw | 0 : 0) + (_cbStyleWorn("sleight") ? 1 : 0); }   // (the cards a turn of yours draws, over the discard's replacements)
+function cardBattleDrawN() { const I = _cb.inst, lv = instinctOn() && I ? I.level : INSTINCT.start; return Math.max(1, lv) + _cbHandRaise(_cb); }   // (the cards a turn of yours draws, over the discard's replacements: the level and THE HAND'S RAISES)
 function _cbRoundDraw() {
     const S = typeof circuitTutorialLessonDraw === "function" ? circuitTutorialLessonDraw() : null;   // (THE CIRCUIT'S TUTORIAL: a lesson's round draws no card, and its bank holds the energy its lesson names, js/circuittutorial.js)
     if (S) { if (_cb.tc.opened) _cbDullFlush(_cb); const k = (S.energy | 0) - _cb.en.hand.length; if (k > 0) _cbBankGain(_cb, k, Infinity); return; }
-    const first = !_cb.tc.opened; _cb.tc.opened = true;   // (ENERGY FROM INSTINCT, 2026-12-20: no opening hand; the battle's first turn draws as any)
-    _cbPileDraw(_cb, _cbDullFlush(_cb, true) + Math.max(1, _cbInstLevel()) + (first && _cbStyleWorn("lucky_draw") ? 1 : 0));   // (THE DISCARD's replacements and the level's cards, off the top; LUCKY DRAW: one more on the first, the agent's reading)
-    _cbPileDraw(_cb, (_cb.tc.draw | 0) + (_cbStyleWorn("sleight") ? 1 : 0));   // (UPLINK and SLEIGHT: one more card asked over the level; the hand's cap, its level, holds it back since 2026-12-20, _cbHandMax)
+    _cb.tc.first = !_cb.tc.opened; _cb.tc.opened = true;   // (ENERGY FROM INSTINCT, 2026-12-20: no opening hand; the battle's first turn draws as any; `first`: LUCKY DRAW's turn)
+    _cbPileDraw(_cb, _cbDullFlush(_cb, true) + Math.max(1, _cbInstLevel()) + _cbHandRaise(_cb));   // (THE DISCARD's replacements, the level's cards and THE HAND'S RAISES, off the top, within the cap they raise too, 2026-12-20)
 }
 function _cbShuffleCheck() { const E = _cb.en, T = _cb.tc; if (!E || !T) return; const want = !E.pool.length && !T.pool.length && (E.pool.length + T.used.length > 0), has = T.hand.indexOf("shuffle") >= 0;   // (the SHUFFLE card is in the hand only once the deck is empty, both kinds, and something is used to bring back: the owner, 2026-12-20, "Only when the deck is empty"; it was, from 2026-12-05: while the hand held no other tactic card, "It only appears whenever you have no other tactic cards"; before that, once either kind's pool ran out)
     if (want && !has) T.hand.push("shuffle"); else if (!want && has) T.hand = T.hand.filter(id => id !== "shuffle"); }

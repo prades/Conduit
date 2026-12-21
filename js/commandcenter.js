@@ -842,14 +842,14 @@ function _ccStripEdges() {
 // THE EVOLVE BUTTON (the owner, 2026-12-20, of the EVOLVE row's chips, one for each element held: "Make the evolution button sleek, and maybe an icon involved as well. Don't show every element for the
 // button just one button one button somewhere that's not gonna break apart the whole screen."): in the glass roster, one button on the foot of an unevolved follower's picture (as its bay's card has EVOLVE
 // NOW on its picture, js/squadfly.js), in place of the row and its note. Lit and glowing once it can evolve and you hold an element's energy card: a tap opens the picker of the cards you hold, each saying
-// the form it would take (js/cardsui.js energyEvolvePick; the rules js/energy.js energyEvolve). Dim with a lock till then: LV 8 while it is short of the level, NO CARDS when you hold none, LOCKED for any
+// the form it would take (js/cardsui.js energyEvolvePick; the rules js/energy.js energyEvolve). Dim with a lock till then (no level asked since 2026-12-20, js/energy.js AT ANY LEVEL): NO CARDS when you hold none, LOCKED for any
 // other reason (the Circuit's tutorial holding it), the reason in full as its label. (Its words, its icon, its place and its gold: the agent's, provisional.)
 const CC_EVO_ICON = '<svg class="cf-evo-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l8.1 4.7v9.4L12 21.4l-8.1-4.7V7.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.2 12.6L12 8.8l3.8 3.8M8.2 16.2L12 12.4l3.8 3.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function _ccEvoBtn(E, f) {
     const b = E.evo; if (!b) return;
     if (!f) { if (b.style.display !== "none") b.style.display = "none"; E.evoSig = null; return; }
     const why = energyEvolveWhyNot(f, null), held = energyHeldElements().length > 0, can = !why && held;
-    const sub = can ? "" : !((f.level || 0) >= ENERGY.evolveLevel) ? "LV " + ENERGY.evolveLevel : !why ? "NO CARDS" : "LOCKED", sig = (can ? "go" : "lock") + "|" + sub + "|" + (why || "");
+    const sub = can ? "" : !why ? "NO CARDS" : "LOCKED", sig = (can ? "go" : "lock") + "|" + sub + "|" + (why || "");
     if (b.style.display === "none") b.style.display = "";
     if (E.evoSig === sig) return; E.evoSig = sig;
     b.disabled = !can; b.classList.toggle("go", can);

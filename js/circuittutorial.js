@@ -64,7 +64,7 @@ const CIRCUIT_TUTORIAL = {
     },
     // HOLD UNTIL THE BEAT (the owner, 2026-12-12: "Hold until the beat"): in these beats no follower can be evolved, by any card or way, until the Crystal's evolve beat after battle 2 (circuitTutorialEvolveHold);
     // where you would try, this reason (the agent's words, PROVISIONAL)
-    holdBeats: { carrier: 1, egg1: 1, next: 1, egg2: 1 },   // (from the pick on: before it you have no follower to hold)
+    holdBeats: {},   // (LIFTED 2026-12-20, the owner: "Lift hold; keep level 8": a follower may evolve the moment you have it, tutorial or not; it was { carrier, egg1, next, egg2 })
     holdWhy: "NOT YET · THE CRYSTAL SAYS WHEN",
     // THE SCRIPTED LESSONS inside the two Carrier matches (the owner, 2026-12-05 and 06; FACILITY-CIRCUIT.md §0: the five-turn lesson "Split across both": battle 1 teaches moving, attacking and energy;
     // battle 2 planning a turn and shows the Carrier's egg evolving; the freeze with the lent COUNTER CUT, the owner, 2026-12-12: "Cut the freeze"; Instinct's step out till Instinct is rewritten,
@@ -110,6 +110,7 @@ function circuitTutorialHint() { return _ct.hintNow; }
 function circuitTutorialRobotEvolve() { return _ct.robotEvolved; }
 // HOLD UNTIL THE BEAT (the owner, 2026-12-12): in the tutorial's beats before the Crystal's evolve beat, a reason no follower of yours can be evolved (js/energy.js energyEvolveWhyNot, js/evolution.js
 // evoCheck, js/squadfly.js's picture); null when it may (from the evolve beat on, a game past the tutorial, or not one of yours)
+function _ctPastEvolve() { return typeof starterPicked === "function" && starterPicked() ? "done" : "deck"; }   // (past the evolve beat: the starter deck's pick, unless it was made)
 function circuitTutorialEvolveHold(f) { if (!_ct.beat || !CIRCUIT_TUTORIAL.holdBeats[_ct.beat] || !f || f.team === "red" || f.isRival) return null; return CIRCUIT_TUTORIAL.holdWhy; }   // (the Carrier's egg evolved mid-fight: { robot, form, round }, or null)
 
 // WHETHER A GAME BEGINS WITH IT (js/facilityplay.js facilityPlayStart, before anyone is made): on the hexagon floor, a new game (no follower saved) or one saved during it. A game saved without it
@@ -132,7 +133,7 @@ function circuitTutorialStart(F, saved) {
     else if (beat === "open" || beat === "three" || beat === "evolve") beat = "carrier";
     if (beat !== "open" && beat !== "won" && beat !== "done") {   // who picked you (its uid, saved), else your first follower
         _ct.picked = (d && d.uid && mine.find(f => f.uid === d.uid)) || mine[0] || null; _ct.uid = (_ct.picked && _ct.picked.uid) || null;
-        if (beat === "choose" && (!_ct.picked || _ct.picked.evolved)) beat = "done";   // (saved the moment it evolved: past it)
+        if (beat === "choose" && (!_ct.picked || _ct.picked.evolved)) beat = _ctPastEvolve();   // (saved the moment it evolved: past it, on to the starter deck's pick if it is still owed)
     }
     if (beat === "open") { const at = _ct.spots.start; player.x = player.targetX = player.visualX = at[0]; player.y = player.targetY = player.visualY = at[1]; player.fpPath = null; }   // you, in the Crystal's hall
     _ctGo(beat, !!d);
@@ -405,7 +406,7 @@ function circuitTutorialEgg(role) {
     const col = typeof circuitColour === "function" ? circuitColour(el) : C.col;
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y, text: "◆ " + (typeof energyLabel === "function" ? energyLabel(el) : el) + " " + roleLabel(role) + " EGG · LV " + lv, color: col, size: 14, life: 120, vy: -0.03 });
     _ctRing(r.x, r.y, col, 0.9);
-    _ctGo(_ct.beat === "egg1" ? "next" : (_ct.picked && !_ct.picked.dead && !_ct.picked.evolved ? "choose" : "done"));
+    _ctGo(_ct.beat === "egg1" ? "next" : (_ct.picked && !_ct.picked.dead && !_ct.picked.evolved ? "choose" : _ctPastEvolve()));   /* (evolved already, the hold lifted 2026-12-20: straight on to the starter deck's pick) */
     return a;
 }
 

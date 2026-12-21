@@ -221,12 +221,12 @@ function _sfEnergyDraw(E, f) {
     if (sac) { _sfEvolveDraw(E, f, held, mk, box, under, tw); return; }   // (EVOLVING BY SACRIFICE: EVOLVE in the band's place)
     const s = energySlots(f), filled = s.filter(Boolean).length, open = typeof _sfDD === "string" && /^en\d$/.test(_sfDD) ? +_sfDD.slice(2) : -1;
     if (box.style && typeof box.style.setProperty === "function") box.style.setProperty("--c", energyElementOk(f.element) ? energyColor(f.element) : "#8fe3ff");
-    box.appendChild(mk("div", "sf-en-hd", gl("energy", "sf-en-em") + "ENERGY<small>" + (f.evolved ? filled + " / " + s.length + " FILLED" : s.length + " SLOT · " + (ENERGY.evolvedSlots - s.length) + " MORE AT LV " + ENERGY.evolveLevel) + "</small>"));
+    box.appendChild(mk("div", "sf-en-hd", gl("energy", "sf-en-em") + "ENERGY<small>" + (f.evolved ? filled + " / " + s.length + " FILLED" : s.length + " SLOT · " + (ENERGY.evolvedSlots - s.length) + " MORE AT LV " + (typeof EVOLVE_LEVEL === "number" ? EVOLVE_LEVEL : 8)) + "</small>"));
     const toks = mk("div", "sf-en-toks");
     for (let i = 0; i < ENERGY.evolvedSlots; i++) {
         const locked = i >= s.length, el = locked ? null : s[i], b = mk("button", "sf-hexw" + (open === i ? " open" : "")); b.type = "button"; b.setAttribute("data-en", String(i));
         const h = mk("span", "sf-hex " + (locked ? "locked" : el ? "full" : "empty"), "<b>" + gl(locked ? "lock" : el || "energy", "sf-hex-gl") + "</b>"); if (h.style && typeof h.style.setProperty === "function") h.style.setProperty("--c", el ? energyColor(el) : "#cfd8e3");
-        b.appendChild(h); b.appendChild(mk("span", "sf-hex-cap", locked ? "AT LV " + ENERGY.evolveLevel : f.evolved ? "ENERGY " + (i + 1) : "ELEMENT"));
+        b.appendChild(h); b.appendChild(mk("span", "sf-hex-cap", locked ? "AT LV " + (typeof EVOLVE_LEVEL === "number" ? EVOLVE_LEVEL : 8) : f.evolved ? "ENERGY " + (i + 1) : "ELEMENT"));
         b.setAttribute("aria-label", "ENERGY " + (i + 1) + ": " + (locked ? "OPENS WHEN IT EVOLVES" : el ? energyLabel(el) + " · " + energySlotRole(f, i) : "EMPTY"));
         if (locked) b.disabled = true;   // (it opens when it evolves)
         toks.appendChild(b);
@@ -239,7 +239,7 @@ function _sfEnergyDraw(E, f) {
 }
 // EVOLVING BY SACRIFICE (INSTINCT's step 6, build 2026-11-17fx; js/energy.js energyEvolve). Since build 2026-11-17hi (the owner, 2026-12-06: "make it to where the evolution is more clean. I don't want to have
 // all the energies piled up there next to it in the roster picture. Let's make it to where there's like a highlighted creature picture, and it says evolution or evolve now"; and "you get to choose what the
-// evolution is") there is no band of energy tokens over the picture: the picture fills the left of the card. Once the follower can evolve (level 8 or above, and an energy card held of an element with a form
+// evolution is") there is no band of energy tokens over the picture: the picture fills the left of the card. Once the follower can evolve (any level since 2026-12-20, and an energy card held of an element with a form
 // for its class) the picture glows and says EVOLVE NOW; a tap on it opens CHOOSE ITS EVOLUTION over the middle and the right: one card for each form it can take, its picture, its name, its element and the card
 // it costs (YOU HOLD n). A tap on one gives that card up and it evolves (the picture flashes in its new colour); a second tap on the picture, or ✕, shuts it. Ready with no card to give: READY TO EVOLVE ·
 // NEEDS AN ENERGY CARD on the picture, dim. Under the numbers, where it stands; an evolved one's line, its attacks paid in energy from your hand in a battle.
@@ -259,8 +259,8 @@ function _sfEvolveDraw(E, f, held, mk, box, under, tw) {
     const pill = (lit, k, txt) => under.appendChild(mk("span", lit ? "on" : "", gl(k, "sf-en-pg") + txt));
     if (f.evolved) { _sfPicEvolve(E, null); pill(true, "open", "ITS ATTACKS ARE PAID IN ENERGY FROM YOUR HAND IN A BATTLE"); return; }
     if (_sfDD === "evo" && !can) _sfDD = null;
-    const hold = !can && typeof circuitTutorialEvolveHold === "function" ? circuitTutorialEvolveHold(f) : null;   // (THE CIRCUIT'S TUTORIAL holds evolving till the Crystal's beat: its reason on the picture, where EVOLVE NOW would be, once it is of the level)
-    _sfPicEvolve(E, can ? "now" : ready ? "wait" : hold && (f.level || 0) >= (typeof ENERGY !== "undefined" ? ENERGY.evolveLevel : 8) ? "hold" : null, hold);
+    const hold = !can && typeof circuitTutorialEvolveHold === "function" ? circuitTutorialEvolveHold(f) : null;   // (THE CIRCUIT'S TUTORIAL holds evolving till the Crystal's beat: its reason on the picture, where EVOLVE NOW would be)
+    _sfPicEvolve(E, can ? "now" : ready ? "wait" : hold ? "hold" : null, hold);
     if (_sfDD === "evo") {   // CHOOSE ITS EVOLUTION: one card for each form it can take
         const tray = mk("div", "sf-en-tray sf-evc"), hd = mk("div", "sf-evc-hd");
         hd.appendChild(mk("span", "sf-evc-t", "CHOOSE ITS EVOLUTION<small>GIVE UP 1 ENERGY CARD OF ITS NEW ELEMENT \u00b7 FOR GOOD</small>"));
