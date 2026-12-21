@@ -2299,7 +2299,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             __spRound(); o.ord = cardBattlePlay(f, 'basic', null, a, true); o.inReach = _cb.orders[0].inReach; let rolls = 0;
             const undo = __onFoe(a, () => {}); let out; try { cardBattleEndTurn(); CARD_BATTLE.deal.rnd = () => { rolls++; return 0.5; }; const T = cardBattleTurnInfo(); o.first = [T.who, T.actor === f, T.walk > 0].join(); o.pass = !!_cb.pass; out = __spOut(); } finally { undo(); CARD_BATTLE.deal.rnd = null; }
             o.rolls = rolls; o.hit = a.health < a.maxHealth; o.nearer = _cbHexDist(f, a) < 3; o.log = cardBattleLog().slice(-6).filter(x => /MOVES/.test(x)).length > 0;
-            __spRound(); __nextTo(f, a); cardBattlePlay(f, 'basic', null, a, true); cardBattleEndTurn(); __spOut(); o.hit2 = a.health < a.maxHealth; return o; })()`);
+            __spRound(); __nextTo(f, a); cardBattlePlay(f, 'basic', null, a, true); CARD_BATTLE.deal.rnd = () => 0; try { cardBattleEndTurn(); __spOut(); } finally { CARD_BATTLE.deal.rnd = null; } o.hit2 = a.health < a.maxHealth; return o; })()`);   /* (its ACCURACY rolled 0, a sure hit: this checks the walk, not the dice; unrolled it missed about once in four runs, 2026-12-20) */
         same(r.far, true, 'a hex 3 off'); same(r.ord, true, 'ordered'); same(r.inReach, false, 'out of reach when ordered');
         same(r.first, 'act,true,true', 'its slot: a walk, not a hit'); same(r.pass, false, 'no passing blow'); same(r.hit, false, 'nothing landed on it'); same(r.nearer, true, 'it walked toward it'); same(r.log, true, 'the log says it moves'); same(r.hit2, true, 'next round, beside it: struck');
     });
@@ -2509,6 +2509,17 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.low, '1,false,true,90', 'a QUILLSTONE robot form at 0.93: MISSES (90%), nothing landed');
         same(r.mid, '1,true,false,96', 'a JELLY RAM robot form at the same roll: struck');
         same(r.sure, '1,true,false,100', 'a BLIGHT SPIDER robot form at 0.9999: struck');
+    });
+    check('A MISS PUTS NO STATUS ON (docs/COMBAT.md §12, "no damage, status, push"; found 2026-12-20, the robots\' check above failing about once in four runs): a robot\'s QUILLSTONE form that misses, its fire\'s burn certain (elementProcChance 1), sets no BURNING and takes no health; one that hits does burn (js/elements.js elementMissed)', () => {
+        const r = J(`(function(){ const o = {}; const { f, a } = __sp(2); a.health = a.maxHealth = 1e6; a.baseMoveSpeed = a.moveSpeed = 0.001; f.health = f.maxHealth = 1e6; const keep = elementProcChance; elementProcChance = () => 1;
+            const one = roll => { const R = circuitRival('quillstone', 4, [a.x, a.y]); if (!R) return 'none'; R.health = R.maxHealth = 1e6; _cb.foes.push(R); __put(R, __hexWhere(c => _cbHexDist(a, __at(c)) >= 4)); __nextTo(f, R);
+                R.baseMoveSpeed = R.moveSpeed = 0.015; f.baseMoveSpeed = f.moveSpeed = 0.02; __spRound(); _cb.foePlan.get(R).prey = f; f.health = f.maxHealth; f.burning = 0; f.burnDamage = 0; const n0 = cardBattleLog().length; cardBattlePlay(followers[1], 'basic', null, a, true); const undo = __onFoe(a, () => {});
+                CARD_BATTLE.deal.rnd = () => roll; try { cardBattleEndTurn(); __spOut(); } finally { undo(); CARD_BATTLE.deal.rnd = null; }
+                const L = cardBattleLog().slice(n0), res = [L.some(x => x.indexOf('MISSES (90%)') >= 0), f.burning > 0 || L.some(x => /BURNING/.test(x)), f.health < f.maxHealth].join();
+                R.dead = true; _cb.foes = _cb.foes.filter(x => x !== R); _cb.slots.delete(R); actors = actors.filter(x => x !== R); __nextTo(f, a); f.burning = 0; return res; };
+            try { o.miss = one(0.93); o.hit = one(0.5); } finally { elementProcChance = keep; } return o; })()`);
+        same(r.miss, 'true,false,false', 'missed at 0.93: MISSES (90%), no BURNING, no health lost');
+        same(r.hit, 'false,true,true', 'struck at 0.5: burning, health lost (the burn was certain)');
     });
 
     group('ENERGY IN THE HAND, STEP 3 (docs/INSTINCT-BATTLES.md §2.2, §2.3, §2.7a, §9 step 3; the owner, 2026-12-04: "Step 3")');

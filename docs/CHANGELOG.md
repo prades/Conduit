@@ -2,7 +2,34 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-21
+
+### Build `2026-11-17mt` · branch `claude/element-chart` (over main's `2026-11-17ms`) · THE CARD SHOP IN GLASS
+- **The ask** (the owner, 2026-12-21: "update the card shop screen to reflect the new glass layout, and also make heavy edits to the card shop to where it's more streamlined and contemporary"; by question boxes "Storefront", "Merge into SINGLES", "Tap card, then BUY", the keeper "Small, with lines"; of the drafts `design/shop/glass/`: "Build it", "Today's movers", YOUR CARDS "Keep it").
+- **Built** (`js/cardsui.js` "THE CARD SHOP IN GLASS", game.html): in the 3D game the counter's sheet is clear glass over the blurred room. PACKS: each pack a tile (foil packs, OPEN and its BOX, two taps), YOUR CARDS beside them, TODAY'S MOVERS under them (`cardShopMovers`: the cards trading furthest from their usual price; a tap opens one in SINGLES). SINGLES and SELL: the search, the kinds and FILTER ▾ (the rarities and FITS MY DECK in its drawer) over a grid of small cards with small price tags; a tap opens the card in a pane beside the grid with its one BUY or SELL (two taps). The Stocker small in a corner with a line that changes by tab and visit. **BROWSE merged into SINGLES everywhere.** No rule changed; `?glass=off` keeps the old sheet. Canonical: `CARD-SHOP.md` §5.
+- **Checked:** `tests/glass.js` (THE CARD SHOP IN GLASS, new, in a real browser), `tests/market.js` and `tests/cards.js` (BROWSE gone). The Stocker's lines, the movers' rule and the tiles' colours are the agent's, provisional.
+
+### Build `2026-11-17ms` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17mq`; stamped `mr` on the branch first) · NO STATUS CHIP OVER YOUR FOLLOWERS ON THE MAP
+- **The ask** (the owner, 2026-12-21, asked whether the status chip above the name, e.g. HOLDING, should go too: "Yes"): your follower out of a card battle shows its name alone (`js/levels.js` `_drawUnitTagIn`). Battles, enemies and robots' forms unchanged.
+- **Tests:** `tests/status.js` (the plate check); status, levels, battlelook, bundle pass.
+
+### Build `2026-11-17mq` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17mp`) · FIXED: A MISSED HIT STILL SET ITS ELEMENT'S STATUS; CHECKS THAT FAILED BY CHANCE
+- **The ask** (the owner, 2026-12-20, asked whether to fix the card battles' chance-based check that failed about one full run in four: "Yes").
+- **A real bug behind it** (`js/elements.js` `elementMissed`): THE ROBOTS ROLL THEIR OWN ACCURACY failed because a robot's QUILLSTONE that MISSED still set BURNING on your follower now and then. Each element's basic attack has a chance of a status of its own (fire's BURNING, ice's SLOW, flux's disorient, core's BASH push, toxic's defence shred) set straight on the target, past the miss rule ("a miss lands nothing: no damage, status or push", `COMBAT.md` §12.2). Each of the six now asks whether the blow missed; a miss puts none on. Yours and the robots' alike; nothing changes out of a card battle.
+- **A check fixed in the tests only:** ATTACK IF ABLE, ELSE A MOVE now rolls its follower's ACCURACY as a sure hit for its last part (it checks the walk, not the dice; it missed about once in four runs). ITS ROUND, BY YOUR RULE (the robots' round) failed by chance too, whenever the shuffle dealt HEAVY BLOW first; main's `2026-11-17mm` fixed it at the same time (measured by the cap itself), and its fix is the one kept.
+- **Checked:** `tests/cardbattle.js` A MISS PUTS NO STATUS ON (new, the burn made certain: it fails on the old code every time); the card battles' suite clean in 6 runs of 6 after both fixes (before: a failure in about one run in three); `circuit`, `circuittutorial`, `combat`, `damage`, `followercombat`, `secondattacks`, `statuslooks`, `techsecond`, `bundle`, `globals` passing. The full run at `mq`: 138 suites in 11.9 min, all passing. Not seen on an iPad.
+
+### Build `2026-11-17mp` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17mo`) · FOLLOWERS SHOW ONLY THEIR NAME ON THE MAP
+- **The ask** (the owner, 2026-12-21: "The followers should not have ultimate bars that charge up on the world map [...] maybe just something that says their name").
+- **Built:** out of a card battle your followers have no Ultimate bar (nor its pulse and blinking ▲), health bar or XP bar over their heads; their plate says their name, else their form's, else their class, with no level (`js/draw.js` `followerShowsNameOnly`, `_drawVirus`; `js/levels.js` `followerMapName`). In a battle, the robots' forms and enemies as before; the 3D view's overlay is the same code. `UI-STYLE.md`, `DECISION-LOG.md`.
+- **Tests:** `tests/levels.js` (A FOLLOWER ON THE MAP SHOWS ONLY ITS NAME, and the XP bar and label checks changed), `tests/status.js`, `tests/battlelook.js`.
+
 ## 2026-12-20
+
+### Build `2026-11-17mo` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17mn`) · THE TUTORIAL'S EVOLVE HOLD LIFTED
+- **The ask** (the owner, 2026-12-20: "Lift hold; keep level 8"): tutorial eggs and your first follower may evolve the moment you have them; the first follower and the eggs still start at level 8.
+- **Built:** `js/circuittutorial.js` `holdBeats` emptied; a follower already evolved after battle 2 goes on to the starter deck's pick (`_ctPastEvolve`), as does a save made at the evolve beat after it evolved. `TACTIC-VETTING.md`, the last section.
+- **Tests:** `tests/circuittutorial.js` (the hold's two checks replaced by THE HOLD LIFTED); circuittutorial, energycards, squadfly, evolveroom, bundle pass.
 
 ### Build `2026-11-17mo` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17mn`) · A PUSH BY ITS OWN SIDE IS NO KNOCKBACK
 - **The ask** (the owner, 2026-12-20, asked: if your own card pushes one of your followers, should the robot still get its knockback tick?): **"No"**.

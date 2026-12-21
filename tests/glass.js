@@ -17,6 +17,7 @@ function group(n) { console.log('\n' + n); }
 function check(name, fn) { try { fn(); console.log('  ok   ' + name); } catch (e) { failures++; console.log('  FAIL ' + name + ' — ' + e.message); } }
 function ok(c, m) { if (!c) throw new Error(m); }
 function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); }
+function sameJ(a, b, m) { same(JSON.stringify(a), JSON.stringify(b), m); }
 const near = (a, b, d) => Math.abs(a - b) <= (d || 1);
 
 function findChromium() {
@@ -139,6 +140,42 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
   } catch (e) { out.threw = out.threw || String(e && e.stack || e).slice(0, 600); }
   out.errs = window.__errs.slice(0, 6); var pre = document.createElement('pre'); pre.id = '__gl'; pre.style.display = 'none'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
   }, 6000);
+})(0);`;
+
+// THE CARD SHOP'S PAGE SCRIPT: the game on the hexagon floor in the 3D view, ◆1200, three cards rated (PIERCE 1300, HEAVY BLOW 1120, BLOCK 940: THE CARD MARKET), the shop opened and worked through
+const SHOP_POST = `window.__errs = []; window.addEventListener('error', function (e) { window.__errs.push(String(e.message)); });
+(function wait(n) {
+  var ready = typeof STARTUP !== 'undefined' && (STARTUP.state === 'done' || STARTUP.state === 'failed') && typeof VIEW3D !== 'undefined' && (VIEW3D.state === 'ready' || VIEW3D.state === 'failed');
+  if (!ready && n < 1200) return setTimeout(function () { wait(n + 1); }, 100);
+  var out = {}, Q = function (s) { return document.querySelector(s); }, QA = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var R = function (e) { if (typeof e === 'string') e = Q(e); if (!e) return null; var b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]; };
+  var T = function (e) { return e ? e.textContent : null; }, click = function (e) { if (typeof e === 'string') e = Q(e); if (e) e.dispatchEvent(new MouseEvent('click', { bubbles: true })); };
+  var pause = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  (async function () { try {
+    gameState.running = true; facilityBlackoutSet(false); if (typeof dialogueClear === 'function') dialogueClear();
+    shardCount = 1200; _mk.r['tactic:pierce'] = 1300; _mk.r['tactic:heavy_blow'] = 1120; _mk.r['tactic:block'] = 940;
+    cardShopOpen(); await pause(200);
+    out.cls = Q('#cardsRoot').classList.contains('cd-gshop'); out.tabs = QA('#cardsRoot .cd-tab .cd-tl').map(T).join('|');
+    out.packs = QA('#cardsRoot .gs-pack').map(function (t) { return [T(t.querySelector('.gs-packname'))].concat(QA('#cardsRoot .gs-pack[data-pack="' + t.getAttribute('data-pack') + '"] .cd-btn .cd-bl').map(T)); });
+    out.yours = QA('#cardsRoot .gs-yours .gs-stat').map(function (r) { return [T(r.querySelector('span')), T(r.querySelector('b'))]; }); out.onSale = shopSinglesKeys().length;
+    out.movers = QA('#cardsRoot .gs-mover').map(function (m) { return m.getAttribute('data-key'); }); out.moversWant = cardShopMovers(5).map(function (m) { return m.key; });
+    out.line = T(Q('#cardsRoot .gs-keeper .gs-line')); out.stocker = (Q('#cardsRoot .gs-stocker') || { style: {} }).style.backgroundImage;
+    click('#cardsRoot .cd-tab[data-shop="singles"]'); await pause(150); click('#cardsRoot .gs-tools [data-kind="equip"]'); await pause(120);
+    var eq = shopSinglesKeys().filter(function (k) { return shopKind(k) === 'equip'; }).length;
+    out.singles = { equip: eq, slabs: QA('#cardsRoot .gs-grid .gs-slab').length, tags: QA('#cardsRoot .gs-grid .gs-tag').length, btns: QA('#cardsRoot .gs-grid .cd-btn').length, hint: T(Q('#cardsRoot .gs-detail .gs-hint')),
+      side: R('#cardsRoot .gs-side'), main: R('#cardsRoot .gs-main'), wide: Q('#cardsRoot .cd-body').scrollWidth > Q('#cardsRoot .cd-body').clientWidth + 2 };
+    click('#cardsRoot .gs-filter'); await pause(120); out.singles.drawer = Q('#cardsRoot .gs-drawer') ? { rar: QA('#cardsRoot .gs-drawer .cd-sort').length, fits: !!Q('#cardsRoot .gs-drawer .cd-fits') } : null; click('#cardsRoot .gs-filter'); await pause(100);
+    click('#cardsRoot .gs-slab[data-key="frost_lining"]'); await pause(120); var s0 = shardCount, bb = function () { return T(Q('#cardsRoot .gs-detail .gs-buy .cd-bl')); };
+    out.buy = { key: Q('#cardsRoot .gs-detail').getAttribute('data-key'), btn: bb() }; click('#cardsRoot .gs-detail .gs-buy'); await pause(80); out.buy.armed = bb(); click('#cardsRoot .gs-detail .gs-buy'); await pause(120);
+    out.buy.spent = s0 - shardCount; out.buy.owns = equipOwns('frost_lining'); out.buy.after = (Q('#cardsRoot .gs-detail') || { getAttribute: function () { return null; } }).getAttribute('data-key');
+    click('#cardsRoot .cd-tab[data-shop="packs"]'); await pause(150); click('#cardsRoot .gs-mover'); await pause(150);
+    out.mover = { tab: _cdShopTab, kind: _cdShopKind, key: (Q('#cardsRoot .gs-detail') || { getAttribute: function () { return null; } }).getAttribute('data-key') };
+    click('#cardsRoot .cd-tab[data-shop="sell"]'); await pause(150); click('#cardsRoot .gs-tools [data-kind="equip"]'); await pause(120);
+    out.sell = { slabs: QA('#cardsRoot .gs-grid .gs-slab').length, tags: QA('#cardsRoot .gs-grid .gs-tag.sell').length };
+    click('#cardsRoot .gs-slab[data-key="frost_lining"]'); await pause(120); var s1 = shardCount; out.sell.btn = bb(); click('#cardsRoot .gs-detail .gs-buy'); await pause(80); click('#cardsRoot .gs-detail .gs-buy'); await pause(120);
+    out.sell.got = shardCount - s1; out.sell.owns = equipOwns('frost_lining'); out.sell.shown = !!Q('#cardsRoot .gs-slab[data-key="frost_lining"]');
+  } catch (e) { out.threw = String(e && e.stack || e).slice(0, 600); }
+  out.errs = window.__errs; var pre = document.createElement('pre'); pre.id = '__gl'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre); })();
 })(0);`;
 
 (async () => {
@@ -292,6 +329,31 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         ok(C.artLook && C.artLook.border !== '0px' && C.artLook.before === 'none', 'the picture as it was (its border, no layer behind it): ' + JSON.stringify(C.artLook)); ok((C.strip || []).length && C.strip.every(x => x.cls === 'none' && x.eqShown === 'none' && x.bar !== 'none'), 'the strip\'s cards as they were (no class icon or equip tabs, the health bar): ' + JSON.stringify((C.strip || []).map(x => [x.cls, x.eqShown, x.bar]))); ok(C.squadsBtn && C.squadsBtn !== 'none', 'SQUADS: ' + C.squadsBtn); same(C.swapBar, 'flex', 'the bar at the foot'); same((C.evo5 || {}).shown, 'none', 'the EVOLVE button'); ok(C.evoChips > 0, 'the EVOLVE row: ' + C.evoChips);
         same(C.erCan, false, 'no evolve room with the look before the glass (js/evolveroom.js evolveRoomCan: the picker as before)');
     });
+
+    // THE CARD SHOP IN GLASS (docs/CARD-SHOP.md §5; js/cardsui.js "THE CARD SHOP IN GLASS"; the owner, 2026-12-21: "Storefront", "Merge into SINGLES", "Tap card, then BUY", the keeper "Small, with
+    // lines", the drafts design/shop/glass/ "Build it"): the counter's sheet in the 3D game, an old iPad's width; ?glass=off keeps the sheet as it was (tests/market.js reads that look)
+    const SH = realPage('dev&tutorial=skip&engine=3d&battles=cards&instinct', SHOP_POST, '1180,820');
+    group('IN A REAL BROWSER: THE CARD SHOP IN GLASS (1180 × 820)');
+    const shopRun = (fn) => () => { if (SH === null) { console.log('       (no Chromium here: not run)'); return; } ok(!SH.none, 'the page left no result'); same(SH.threw || '', '', 'it threw'); same((SH.errs || []).join(), '', 'page errors'); fn(SH); };
+    check('PACKS: the sheet in glass (THE CARD SHOP, three tabs PACKS, SINGLES, SELL); each pack a tile with OPEN and its BOX; YOUR CARDS beside them; TODAY\'S MOVERS the cards trading furthest from their usual price; the Stocker with a line and its picture', shopRun(S => {
+        same(S.cls, true, 'the sheet\'s glass class'); same(S.tabs, 'PACKS|SINGLES|SELL', 'the tabs');
+        sameJ(S.packs, [['PACK 1', 'OPEN ◆100', 'BOX · 6 FOR 5 · ◆500'], ['SERIES 2', 'OPEN ◆150', 'BOX · 6 FOR 5 · ◆750']], 'the pack tiles');
+        sameJ(S.yours.map(r => r[0]), ['CARDS IN YOUR DECKS', 'CARDS TO SPARE', 'WORTH IF SOLD', 'ON SALE IN SINGLES'], 'YOUR CARDS'); same(S.yours[3][1], String(S.onSale), 'on sale');
+        sameJ(S.movers, S.moversWant, 'the movers, the furthest from their price first'); ok(S.movers[0] === 'tactic:pierce', 'PIERCE (rated 1300) first: ' + S.movers);
+        ok(S.line && S.line.length > 10, 'the Stocker\'s line: ' + S.line); ok(/giftshop/.test(S.stocker || ''), 'its picture: ' + S.stocker);
+    }));
+    check('SINGLES: a toolbar (the search, the kinds, FILTER), a grid of cards each with a small price tag and no button; the pane beside it says to tap a card; FILTER opens a drawer of the rarities and FITS MY DECK', shopRun(S => {
+        const G = S.singles; same(G.slabs, G.equip, 'every equip card in the grid'); same(G.tags, G.equip, 'a price tag on each'); same(G.btns, 0, 'buttons in the grid'); ok(/^TAP A CARD/.test(G.hint), 'the pane: ' + G.hint);
+        ok(G.side && G.main && G.side[0] >= G.main[2] - 1, 'the pane to the right of the grid: ' + G.side + ' / ' + G.main); same(G.wide, false, 'the sheet wider than the window');
+        ok(G.drawer && G.drawer.rar >= 3 && G.drawer.fits, 'the drawer: ' + JSON.stringify(G.drawer));
+    }));
+    check('a card tapped opens in the pane (its BUY ◆90); BUY then a second tap pays and it is yours, the pane still on it; a mover tapped opens SINGLES on it', shopRun(S => {
+        const B = S.buy; same(B.key, 'frost_lining', 'the card in the pane'); same(B.btn, 'BUY ◆90', 'its button'); same(B.armed, 'TAP AGAIN TO BUY', 'the first tap'); sameJ([B.spent, B.owns, B.after], [90, true, 'frost_lining'], 'the second');
+        sameJ(S.mover, { tab: 'singles', kind: 'tactic', key: 'tactic:pierce' }, 'PIERCE from TODAY\'S MOVERS');
+    }));
+    check('SELL: your cards with green SELL tags; one tapped opens in the pane, SELL then a second tap pays 10% and it leaves the list', shopRun(S => {
+        const L = S.sell; ok(L.tags >= 1 && L.tags === L.slabs, 'the SELL tags: ' + L.tags + ' of ' + L.slabs); same(L.btn, 'SELL +◆9', 'FROST LINING\'s button'); sameJ([L.got, L.owns, L.shown], [9, false, false], 'sold');
+    }));
 
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');
     failLoudExit(failures);

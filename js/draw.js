@@ -539,19 +539,26 @@ function _virusSprite(actor, flash, er, eg, eb, wc) {
     return cv;
 }
 
+// Is this one of your followers out of a card battle, which shows its name and no bar (the owner, 2026-12-21)? Not a robot's form (team red), not on the website's background (it shows nothing).
+function followerShowsNameOnly(a) {
+    return !!a && !!a.isFollower && a.team === "green" && !a.isRival && !(typeof cardBattleActive === "function" && cardBattleActive());
+}
 function _drawVirus(actor, px, py, drawCtx) {
     // How many were drawn last frame — the crowd test for the bubbles.
     if (_virusCountFrame !== frame) { _virusesOnScreen = _virusesCounting; _virusesCounting = 0; _virusCountFrame = frame; }
     _virusesCounting++;
     const _bare = typeof attractOn === "function" && attractOn();   // (the website's background: a searcher wears no bar and no name, js/attract.js)
     const _bvHud = typeof battleHidesUnitHud === "function" && battleHidesUnitHud(actor);   // the battle view: its health on the roster, no name over it (js/battleview.js)
-    if (!_bare && !_bvHud) drawHealthBar(px-14, py-76, 28, 6, actor.health, actor.maxHealth, drawCtx, actor.team === "green", typeof unitLagPct === "function" ? unitLagPct(actor) : 0);
-    if (!_bare && actor.isFollower && actor.team === "green") drawXpBar(px-14, py-69, 28, 3, actor, drawCtx);   // its XP, thin, under the health bar (js/levels.js xpProgress)
+    // YOUR FOLLOWER ON THE MAP (the owner, 2026-12-21: "The followers should not have ultimate bars that charge up on the world map [...] They don't really need any sort of bar, maybe just something
+    // that says their name"): out of a card battle, no health, XP or Ultimate bar over it, only its name plate (js/levels.js drawUnitTag: its name, else its form's, else its class). Enemies and the robots' forms as ever.
+    const _mapName = followerShowsNameOnly(actor);
+    if (!_bare && !_bvHud && !_mapName) drawHealthBar(px-14, py-76, 28, 6, actor.health, actor.maxHealth, drawCtx, actor.team === "green", typeof unitLagPct === "function" ? unitLagPct(actor) : 0);
+    if (!_bare && !_mapName && actor.isFollower && actor.team === "green") drawXpBar(px-14, py-69, 28, 3, actor, drawCtx);   // its XP, thin, under the health bar (js/levels.js xpProgress)
     // Its level, kind and what it is doing, over the bar and the ultimate bar (js/levels.js).
     if (!_bare && !_bvHud && typeof drawUnitTag === "function") drawUnitTag(actor, px, py - 87, drawCtx);
 
-    // ── ULTIMATE CHARGE BAR ───────────────────────────────
-    if (actor.isFollower && typeof actor.ultimateCharge === "number" && typeof followerUltimate === "function" && followerUltimate(actor)) {   // (none without an Ultimate: an unevolved follower, a flagged form; build 2026-11-09b)
+    // ── ULTIMATE CHARGE BAR ─────────────────────────────── (in a card battle only since 2026-12-21: on the map a follower shows its name alone)
+    if (!_mapName && actor.isFollower && typeof actor.ultimateCharge === "number" && typeof followerUltimate === "function" && followerUltimate(actor)) {   // (none without an Ultimate: an unevolved follower, a flagged form; build 2026-11-09b)
         const _uc = Math.max(0, Math.min(100, actor.ultimateCharge));
         const _ucFull = _uc >= 100;
         const _elDef = ELEMENTS.find(e => e.id === actor.element);
@@ -609,7 +616,7 @@ function _drawVirus(actor, px, py, drawCtx) {
         drawCtx.stroke();
         drawCtx.shadowBlur =0;
         drawCtx.restore();
-        drawHealthBar(px-14, py-75, 28, 4, actor.health, actor.maxHealth, drawCtx);
+        if (!_mapName) drawHealthBar(px-14, py-75, 28, 4, actor.health, actor.maxHealth, drawCtx);
         return;
     }
 

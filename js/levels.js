@@ -228,6 +228,14 @@ function unitTypeLabel(a) {
     if (a.isFollower) { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === a.element) : null; return e && e.none ? roleLabel(a.role) : (e ? e.label : String(a.element || "").toUpperCase()) + " " + roleLabel(a.role); }   // (its element's name: BLOOM's id is "blossom"; NO ELEMENT, its role alone)
     return "";
 }
+// YOUR FOLLOWER'S NAME ON THE MAP (the owner, 2026-12-21: "maybe just something that says their name"): its own name if it has one (js/redeem.js unitSetNick), else its form's (QUILLSTONE), else,
+// unevolved, its class (MAGE, BRAWLER, TECHNICIAN). No level.
+function followerMapName(a) {
+    if (!a) return "";
+    if (a.nick) return String(a.nick).toUpperCase();
+    if (a.evolved && typeof EVOLUTIONS !== "undefined" && EVOLUTIONS[a.evolved]) return EVOLUTIONS[a.evolved].name;
+    return roleLabel(a.role);
+}
 // Drawn centred above a health bar whose top edge is at y: the name plate (level and kind; js/draw.js drawPlate), and over it, for your own units, a chip saying what they
 // are doing (js/status.js unitStatus). `y` is the bottom edge of the plate.
 function drawUnitTag(a, cx, y, drawCtx) {
@@ -240,14 +248,14 @@ function drawUnitTag(a, cx, y, drawCtx) {
     const myEl = ally && a.element && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(e => e.id === a.element) : null;
     const col = myEl ? myEl.color : ally ? "#19e6c1" : elDef ? elDef.color : "#ff8a6a";
     const role = ally && a.isFollower ? (a.role === "sniper" || a.role === "camper" ? a.role : "brawler") : null;
-    const label = "Lv " + a.level + " " + unitTypeLabel(a);
+    const label = typeof followerShowsNameOnly === "function" && followerShowsNameOnly(a) ? followerMapName(a) : "Lv " + a.level + " " + unitTypeLabel(a);   // (your follower on the map: its name alone, the owner, 2026-12-21; js/draw.js)
     const k = typeof view3dTagScale === "function" ? view3dTagScale() : 1;   /* (up close with the low camera: no bigger than the cap, js/view3d.js) */
     if (k !== 1) { ctx.save(); ctx.translate(cx, y); ctx.scale(k, k); ctx.translate(-cx, -y); }
     try { _drawUnitTagIn(a, ally, col, role, label, cx, y); } finally { if (k !== 1) ctx.restore(); }
 }
 function _drawUnitTagIn(a, ally, col, role, label, cx, y) {
     if (typeof drawPlate === "function" && drawPlate(label, col, cx, y, false, role)) {
-        const st = ally && typeof unitStatus === "function" ? unitStatus(a) : null;
+        const st = ally && typeof unitStatus === "function" && !(typeof followerShowsNameOnly === "function" && followerShowsNameOnly(a)) ? unitStatus(a) : null;   // (your follower on the map: no status chip either, its name alone, the owner, 2026-12-21: "Yes")
         if (st && st.text !== "FOLLOWING") drawPlate(st.text, st.col, cx, y - 15, true);   // plain following is the usual state: no chip
     } else cachedText(label, "bold 7px monospace", col, cx, y);
 }
