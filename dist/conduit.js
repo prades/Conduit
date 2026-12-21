@@ -39637,6 +39637,7 @@ function cardFanSync(E, html, away) {
         _cf.html = html;
         _cfBuild(html);
         _cf.costK = null;
+        _cfBankDock();
     }
     _cfCostLight();
 }
@@ -39650,13 +39651,14 @@ function _cfBank(E) {
         const b = document.createElement("div");
         b.id = "cbBank";
         b.setAttribute("role", "group");
-        b.innerHTML = '<i class="cbk-ring" aria-hidden="true"></i><div class="cbk-orbit"></div><b class="cbk-n"></b><i class="cbk-nm">ENERGY</i>';
+        b.innerHTML = '<i class="cbk-ring" aria-hidden="true"></i><i class="cbk-tube" aria-hidden="true"></i><div class="cbk-orbit"></div><b class="cbk-n"></b><i class="cbk-nm">ENERGY</i><i class="cbk-hint">DRAG ENERGY ONTO A FOLLOWER</i><div class="cbk-inst" aria-hidden="true"></div>';
         b.addEventListener("pointerdown", _cfBankDown);
         E.scr.appendChild(b);
         _cf.bank = b;
         _cf.bankKey = "";
         if (_cf.linkId === undefined)
             _cf.linkId = S && S.link ? S.link.id : 0;
+        _cfBankDock();
     }
     const B = _cf.bank, show = !!(S && S.on);
     if (B.hidden !== !show)
@@ -39664,7 +39666,8 @@ function _cfBank(E) {
     if (!show || typeof B.querySelector !== "function")
         return;
     const yours = typeof _cb !== "undefined" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing, L = S.link, fresh = !!L && L.id !== _cf.linkId;
-    const key = S.energy.join() + "|" + S.cap + "|" + (yours ? 1 : 0) + "|" + (L ? L.id : 0);
+    const I = typeof _cb !== "undefined" && _cb.inst && typeof instinctOn === "function" && instinctOn() ? _cb.inst : null;
+    const key = S.energy.join() + "|" + S.cap + "|" + (yours ? 1 : 0) + "|" + (L ? L.id : 0) + "|" + (I ? I.level + ":" + I.ticks : "");
     if (key === _cf.bankKey)
         return;
     _cf.bankKey = key;
@@ -39674,12 +39677,19 @@ function _cfBank(E) {
     const orbit = B.querySelector(".cbk-orbit"), num = B.querySelector(".cbk-n");
     if (!orbit || !num)
         return;
-    orbit.innerHTML = S.energy.map((el, i) => '<i class="cbk-orb' + (yours ? " ready" : "") + (i >= from ? " cbk-new" : "") + '" data-kind="energy" data-id="' + _cfEsc(el) + '" style="--k:' + _cfBankCol(el) + ";--a:" + Math.round(i * 360 / Math.max(1, n)) + "deg" + (i >= from ? ";--d:" + (CF_BANK.fly + (i - from) * CF_BANK.gap) + "ms" : "") + '" title="' + _cfEsc((typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY: drag it onto one of yours") + '">' + _cfBankIcon(el, Math.round(sz * 0.62)) + '</i>').join("");
+    orbit.innerHTML = S.energy.map((el, i) => '<i class="cbk-orb' + (yours ? " ready" : "") + (i >= from ? " cbk-new" : "") + '" data-kind="energy" data-id="' + _cfEsc(el) + '" style="--k:' + _cfBankCol(el) + ";--a:" + Math.round(i * 360 / Math.max(1, n)) + "deg" + (i >= from ? ";--d:" + (CF_BANK.fly + (i - from) * CF_BANK.gap) + "ms" : "") + '" title="' + _cfEsc((typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY: drag it onto one of yours") + '">' + _cfBankIcon(el, Math.round(sz * 0.62)) + '</i>').join("")
+        + '<i class="cbk-slot" aria-hidden="true"></i>'.repeat(Math.max(0, Math.min(12, S.cap - n)));
+    {
+        const G = B.querySelector(".cbk-inst");
+        if (G)
+            G.innerHTML = I ? _cfInstGauge(I) : "";
+    }
     num.innerHTML = n + "<small>/" + S.cap + "</small>";
     if (B.classList) {
         B.classList.toggle("full", n >= S.cap);
         B.classList.toggle("empty", !n);
         B.classList.toggle("yours", yours && n > 0);
+        B.classList.toggle("many", n > 6);
     }
     if (B.setAttribute)
         B.setAttribute("aria-label", "Energy bank: " + n + " of " + S.cap);
@@ -39687,6 +39697,29 @@ function _cfBank(E) {
         _cf.linkId = L.id;
         _cfLink(L);
     }
+}
+function _cfInstGauge(I) {
+    const per = INSTINCT.perLevel, top = I.level >= INSTINCT.top, R = 26, c = 31, gp = 16, P = a => [c + R * Math.cos(a * Math.PI / 180), c + R * Math.sin(a * Math.PI / 180)];
+    let arcs = "";
+    for (let i = 0; i < per; i++) {
+        const on = top || i < Math.floor(I.ticks), half = !on && i === Math.floor(I.ticks) && I.ticks % 1, A = P(-90 + i * 360 / per + gp / 2), B = P(-90 + (i + 1) * 360 / per - gp / 2);
+        arcs += '<path class="' + (on ? "on" : half ? "half" : "") + '" d="M' + A[0].toFixed(1) + " " + A[1].toFixed(1) + " A" + R + " " + R + " 0 0 1 " + B[0].toFixed(1) + " " + B[1].toFixed(1) + '"/>';
+    }
+    return '<svg viewBox="0 0 62 62">' + arcs + '</svg><b>' + I.level + '</b><i>' + (top ? "TOP" : "INSTINCT") + '</i>';
+}
+function _cfBankDock() {
+    const B = _cf && _cf.bank;
+    if (!B || !B.style)
+        return;
+    const sq = _cf.el && _cf.el.querySelector ? _cf.el.querySelector(".cf-squad") : null, glass = typeof document !== "undefined" && !!document.body && !document.body.classList.contains("noglass");
+    if (!glass || !sq || !sq.offsetWidth) {
+        B.style.left = B.style.bottom = B.style.width = "";
+        return;
+    }
+    const H = _cf.el.clientHeight || (typeof innerHeight === "number" ? innerHeight : 768);
+    B.style.left = (sq.offsetLeft + 4) + "px";
+    B.style.width = (sq.offsetWidth - 8) + "px";
+    B.style.bottom = (H - sq.offsetTop + 4) + "px";
 }
 function _cfBankDown(ev) {
     if (typeof _cbDragStart !== "function")
@@ -39716,7 +39749,8 @@ function _cfLink(L) {
     const B = _cf.bank, host = B.parentNode;
     if (!host)
         return;
-    const inst = host.querySelector ? host.querySelector(".cb-inst") : null, ri = inst && inst.textContent && inst.getBoundingClientRect ? inst.getBoundingClientRect() : null, rb = B.getBoundingClientRect ? B.getBoundingClientRect() : null;
+    const gauge = B.querySelector ? B.querySelector(".cbk-inst") : null, glass = !!gauge && !!gauge.textContent && !!gauge.getBoundingClientRect && gauge.getBoundingClientRect().width > 0;
+    const inst = glass ? gauge : host.querySelector ? host.querySelector(".cb-inst") : null, ri = inst && inst.textContent && inst.getBoundingClientRect ? inst.getBoundingClientRect() : null, to = glass ? B.querySelector(".cbk-orbit") || B : B, rb = to.getBoundingClientRect ? to.getBoundingClientRect() : null;
     const W = typeof innerWidth === "number" ? innerWidth : 1024, sx = ri && ri.width ? ri.left + ri.width / 2 : W / 2, sy = ri && ri.height ? ri.top + ri.height / 2 : 60, tx = rb ? rb.left + rb.width / 2 : 70, ty = rb ? rb.top + rb.height / 2 : 210;
     if (inst && inst.classList) {
         inst.classList.remove("cb-feed");
@@ -55084,7 +55118,7 @@ const CIRCUIT_TUTORIAL = {
             plan: "Two followers, two orders. Give each one a card, then END TURN: they play out in the order you gave them.",
             finish: "Now finish the match! Give my crowd a knockout!",
         },
-        hints: { move: "DRAG MOVE ONTO A LIT HEX · END TURN", attack: "DRAG BASIC ATTACK ONTO THE EGG", energy: "DRAG THE ENERGY FROM YOUR BANK (TOP LEFT) ONTO YOUR FOLLOWER", energyThen: "NOW DRAG {SECOND} ONTO THE EGG",
+        hints: { move: "DRAG MOVE ONTO A LIT HEX · END TURN", attack: "DRAG BASIC ATTACK ONTO THE EGG", energy: "DRAG THE ENERGY FROM YOUR BANK ONTO YOUR FOLLOWER", energyThen: "NOW DRAG {SECOND} ONTO THE EGG",
             plan: "AN ORDER FOR EACH FOLLOWER · END TURN", wait: "PLAN YOUR TURN · AN ORDER FOR EACH",
             finish: "KNOCK OUT THE CARRIER'S EGGS" },
         beeps: { start: "BEEP BOOP · CHALLENGER DETECTED", evolve: "BZZT · ◆ ENERGY · EVOLVE", lost: "BWOOOP" },

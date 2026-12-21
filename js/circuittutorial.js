@@ -82,7 +82,7 @@ const CIRCUIT_TUTORIAL = {
             plan: "Two followers, two orders. Give each one a card, then END TURN: they play out in the order you gave them.",
             finish: "Now finish the match! Give my crowd a knockout!",
         },
-        hints: { move: "DRAG MOVE ONTO A LIT HEX · END TURN", attack: "DRAG BASIC ATTACK ONTO THE EGG", energy: "DRAG THE ENERGY FROM YOUR BANK (TOP LEFT) ONTO YOUR FOLLOWER", energyThen: "NOW DRAG {SECOND} ONTO THE EGG",
+        hints: { move: "DRAG MOVE ONTO A LIT HEX · END TURN", attack: "DRAG BASIC ATTACK ONTO THE EGG", energy: "DRAG THE ENERGY FROM YOUR BANK ONTO YOUR FOLLOWER", energyThen: "NOW DRAG {SECOND} ONTO THE EGG",
             plan: "AN ORDER FOR EACH FOLLOWER · END TURN", wait: "PLAN YOUR TURN · AN ORDER FOR EACH",
             finish: "KNOCK OUT THE CARRIER'S EGGS" },
         beeps: { start: "BEEP BOOP · CHALLENGER DETECTED", evolve: "BZZT · ◆ ENERGY · EVOLVE", lost: "BWOOOP" },   // (WHIRR · FULL POWER, BEEP? and ...BEEP? went with the freeze and the coaching, 2026-12-12)

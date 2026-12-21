@@ -2079,8 +2079,41 @@
     #cbScreen #cbBank { position: absolute; left: calc(18px + env(safe-area-inset-left, 0px)); top: calc(212px + env(safe-area-inset-top, 0px)); width: 104px; height: 104px; z-index: 7; pointer-events: none; --o: 20px; }
     #cbScreen #cbBank[hidden] { display: none; }
     #cbScreen #cbBank.yours { pointer-events: auto; border-radius: 50%; cursor: grab; touch-action: none; }   /* (in your planning the whole ring takes a press: the orb nearest the finger is lifted, js/cardfan.js _cfBankDown, 2026-12-21) */
-    /* (in the glass look, the top left's corner itself, the log under it: the owner, 2026-12-21, "B: each corner a job", of the top left's "absolute chaos" on small and regular iPads; a tenth smaller, its insides scaled with it) */
-    body:not(.noglass) #cbScreen #cbBank { left: calc(16px + env(safe-area-inset-left, 0px)); top: calc(10px + env(safe-area-inset-top, 0px)); transform: scale(0.9); transform-origin: 0 0; }
+    /* (the ring's own parts; THE ENERGY CONDUIT's, below, only in the glass look) */
+    #cbScreen #cbBank :is(.cbk-tube, .cbk-hint, .cbk-inst, .cbk-slot) { display: none; }
+    /* THE ENERGY CONDUIT (js/cardfan.js _cfBank, _cfBankDock, _cfInstGauge; the owner, 2026-12-21: the strip on the shelf with the energy in it, "square or slanted rectangle chips for each energy with an icon", and words saying to take the energy to your follower): in the glass look the bank is one piece over the roster's shelf (its left, width and bottom set from the shelf's place), Instinct's gold gauge at its left end feeding a glass tube, each energy a slanted chip in its element's colour, an empty slot for the room left under the cap. Its sizes, colours and words the agent's, provisional. (Until 2026-12-21 the top left corner itself: "B: each corner a job") */
+    body:not(.noglass) #cbScreen #cbBank { top: auto; left: calc(16px + env(safe-area-inset-left, 0px)); bottom: 360px; width: 280px; height: 68px; transform: none; --o: 26px; }
+    body:not(.noglass) #cbScreen #cbBank.yours { border-radius: 34px; }
+    body:not(.noglass) #cbScreen #cbBank .cbk-ring { display: none; }
+    body:not(.noglass) #cbScreen #cbBank .cbk-tube { display: block; position: absolute; left: 30px; right: 0; top: 16px; height: 42px; border-radius: 21px; overflow: hidden; background: linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0.06) 45%, rgba(10,30,60,0.5) 55%, rgba(255,255,255,0.12)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -2px 6px rgba(120,220,255,0.35), 0 0 0 1.5px rgba(127,232,255,0.7), 0 6px 16px rgba(4,10,26,0.4); }
+    body:not(.noglass):not(.noblur) #cbScreen #cbBank .cbk-tube { -webkit-backdrop-filter: blur(6px) saturate(1.5); backdrop-filter: blur(6px) saturate(1.5); }
+    body:not(.noglass) #cbScreen #cbBank .cbk-tube::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 0 40%, rgba(200,245,255,0.32) 48%, transparent 56%); background-size: 220% 100%; animation: cbkFlow 2.6s linear infinite; }
+    @keyframes cbkFlow { from { background-position: 120% 0; } to { background-position: -100% 0; } }
+    body:not(.noglass) #cbScreen #cbBank.full .cbk-tube { box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -2px 6px rgba(255,220,80,0.35), 0 0 0 1.5px #ffd21f, 0 0 14px rgba(255,210,31,0.4), 0 6px 16px rgba(4,10,26,0.4); }
+    body:not(.noglass) #cbScreen #cbBank.cbk-pulse .cbk-tube { animation: cbkPulse 0.7s ease-out; }
+    body:not(.noglass) #cbScreen #cbBank .cbk-orbit { position: absolute; left: 70px; right: 50px; top: 16px; bottom: auto; height: 42px; inset: 16px 50px auto 70px; display: flex; align-items: center; gap: 5px; animation: none; }
+    body:not(.noglass) #cbScreen #cbBank.many .cbk-orbit { gap: 3px; }   /* (more than the cap, energy given back: the chips narrower, none past the count) */
+    body:not(.noglass) #cbScreen #cbBank .cbk-orb, body:not(.noglass) #cbScreen #cbBank .cbk-slot { position: relative; left: auto; top: auto; flex: 0 1 30px; min-width: 0; height: 28px; border-radius: 5px; transform: skewX(var(--gl-sk)); }
+    body:not(.noglass) #cbScreen #cbBank .cbk-orb { width: auto; border: 1.5px solid rgba(255,255,255,0.85); background: linear-gradient(180deg, color-mix(in srgb, var(--k) 45%, #ffffff) 0%, var(--k) 48%, color-mix(in srgb, var(--k) 55%, #000000) 100%); box-shadow: 0 0 10px var(--k), inset 0 1px 0 rgba(255,255,255,0.7); }
+    body:not(.noglass) #cbScreen #cbBank .cbk-orb > svg { transform: skewX(calc(-1 * var(--gl-sk))); animation: none; width: 15px; height: 15px; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.6)); }
+    body:not(.noglass) #cbScreen #cbBank .cbk-orb .cf-payno { transform: skewX(calc(-1 * var(--gl-sk))); }
+    body:not(.noglass) #cbScreen #cbBank .cbk-slot { display: block; box-sizing: border-box; border: 1.5px dashed rgba(160,240,255,0.45); background: rgba(6,16,34,0.35); }
+    body:not(.noglass) #cbScreen #cbBank .cbk-n { left: auto; right: 12px; top: 22px; font: italic 900 18px/1 var(--gl-ff); }
+    body:not(.noglass) #cbScreen #cbBank .cbk-n small { font-size: 11px; }
+    body:not(.noglass) #cbScreen #cbBank .cbk-nm { left: auto; right: 12px; top: 41px; font: 700 7.5px/1 var(--gl-ff); letter-spacing: 0.16em; color: #9fe8ff; }
+    body:not(.noglass) #cbScreen #cbBank .cbk-hint { display: none; position: absolute; right: 14px; top: 0; font: 700 8.5px/1 var(--gl-ff); font-style: normal; letter-spacing: 0.14em; color: #ffffff; text-shadow: 0 1px 3px #000, 0 0 6px #000; pointer-events: none; white-space: nowrap; }
+    body:not(.noglass) #cbScreen #cbBank.yours .cbk-hint { display: block; }
+    body:not(.noglass) #cbScreen #cbBank.yours .cbk-hint::after { content: " \25BE"; color: #ffe733; }
+    body:not(.noglass) #cbScreen #cbBank .cbk-inst { display: block; position: absolute; left: 0; top: 6px; width: 62px; height: 62px; border-radius: 50%; background: radial-gradient(circle, rgba(40,30,6,0.92) 0 52%, rgba(10,14,26,0.95) 53%); box-shadow: 0 0 0 2px rgba(5,8,16,0.8), 0 0 18px rgba(255,200,30,0.45); pointer-events: none; }
+    body:not(.noglass) #cbScreen #cbBank .cbk-inst:empty { display: none; }
+    body:not(.noglass) #cbScreen #cbBank .cbk-inst svg { position: absolute; inset: 0; }
+    body:not(.noglass) #cbScreen #cbBank .cbk-inst path { fill: none; stroke: rgba(255,231,51,0.22); stroke-width: 5; stroke-linecap: round; }
+    body:not(.noglass) #cbScreen #cbBank .cbk-inst path.on { stroke: #ffd21f; filter: drop-shadow(0 0 3px #ffd21f); } body:not(.noglass) #cbScreen #cbBank .cbk-inst path.half { stroke: #b08f1a; }
+    body:not(.noglass) #cbScreen #cbBank .cbk-inst b { position: absolute; left: 0; right: 0; top: 14px; text-align: center; font: italic 900 22px/1 var(--neo-font); color: #ffffff; text-shadow: 0 2px 3px #000; }
+    body:not(.noglass) #cbScreen #cbBank .cbk-inst i { position: absolute; left: 0; right: 0; top: 38px; text-align: center; font: italic 900 6.5px/1 var(--neo-font); font-style: italic; letter-spacing: 0.04em; color: #ffe733; }
+    body:not(.noglass) #cbScreen #cbBank .cbk-inst.cb-feed { animation: cbkFeed 0.45s ease-in-out 3; }
+    body:not(.noglass) #cbScreen #cbBank .cbk-float { left: 72px; top: -30px; }
+    body:not(.noglass) #cbScreen .cb-inst { display: none; }   /* (Instinct is the conduit's gauge in the glass look) */
     #cbScreen #cbBank .cbk-ring { position: absolute; inset: 0; border-radius: 50%; box-sizing: border-box; border: 3px solid #5ff0ff; background: radial-gradient(circle at 50% 50%, rgba(10,24,44,0.55) 0 30%, rgba(8,16,30,0.82) 31% 62%, rgba(14,40,70,0.9) 63% 100%); box-shadow: 0 0 0 2px rgba(5,8,16,0.75), 0 0 14px rgba(95,240,255,0.35) inset; }
     #cbScreen #cbBank .cbk-ring::after { content: ""; position: absolute; inset: 14px; border-radius: 50%; border: 1.5px dashed rgba(95,240,255,0.35); }
     #cbScreen #cbBank.full .cbk-ring { border-color: #ffe733; box-shadow: 0 0 0 2px rgba(5,8,16,0.75), 0 0 16px rgba(255,231,51,0.45) inset; }
@@ -2303,9 +2336,9 @@
     @keyframes glSweep { 0% { transform: translateX(-38%) scaleY(0.6); opacity: 0; animation-timing-function: cubic-bezier(0.3, 1.4, 0.5, 1); } 22% { transform: none; opacity: 1; } 70% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.7, 0.4); } 100% { transform: translateY(calc(-36vh + 14px)) scale(0.42); opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { body:not(.noglass) #cbScreen .cb-sweep.go { animation-duration: 0.01s; } }
 
-    /* THE LOG'S PEEK, top left under THE ENERGY BANK (the owner: the log's last few lines): the last three, the older ones fading (js/cardbattle.js _cbLogDom); 300 wide since 2026-12-21 ("B: each corner a job"), clear of the turn's banner on an iPad mini upright */
+    /* THE LOG'S PEEK, in the top left corner (the owner: the log's last few lines): the last three, the older ones fading (js/cardbattle.js _cbLogDom); 300 wide since 2026-12-21 ("B: each corner a job"), clear of the turn's banner on an iPad mini upright; up in the corner itself since THE ENERGY CONDUIT took the bank down to the roster the same day */
     #cbScreen .cb-peek { display: none; }
-    body:not(.noglass) #cbScreen .cb-peek { display: block; position: absolute; left: calc(16px + env(safe-area-inset-left, 0px)); top: calc(112px + env(safe-area-inset-top, 0px)); width: 300px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 6px 18px 8px 20px; pointer-events: none; }
+    body:not(.noglass) #cbScreen .cb-peek { display: block; position: absolute; left: calc(16px + env(safe-area-inset-left, 0px)); top: calc(12px + env(safe-area-inset-top, 0px)); width: 300px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 6px 18px 8px 20px; pointer-events: none; }
     body:not(.noglass) #cbScreen .cb-peek:empty, body:not(.noglass) #cbScreen .cb-peek.off { display: none; }
     /* THE CAMERA'S BAR (js/cardbattle.js _cbMake, js/view3d.js view3dCamBar; the owner, 2026-12-21: "B: each corner a job"): the 3D view's four camera buttons as one glass pane in the top right corner, turn left and right, a line, zoom out and in; without the glass look it is away and the round ones are drawn as ever. Its sizes the agent's */
     #cbScreen .cb-cam { display: none; }

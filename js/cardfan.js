@@ -195,13 +195,13 @@ function cardFanSync(E, html, away) {
     if (_cf.orb) return;   // (an orb held on its plate, REARRANGING: nothing made anew under the finger)
     const sq = (typeof _cb !== "undefined" && _cb.squad) || [], live = sq.map(f => f ? (typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.round(f.health || 0)) + ":" + (typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).join("") : "") + "/" + (typeof cardBattleEnergyFresh === "function" ? cardBattleEnergyFresh(f).join("") : "") + ":" + (typeof cardBattleCharged === "function" ? cardBattleCharged(f).map(t => t.tag).join("+") : "") : "").join(",");
     const key = html + "|" + live + "|" + sq.map(f => f && _cfMayReset(f) ? 1 : 0).join("") + "|" + _cf.view + "|" + (typeof innerWidth === "number" ? innerWidth + "x" + innerHeight : "") + "|" + (typeof cubeIsOpen === "function" && cubeIsOpen() ? "open" : "") + (typeof cubePower === "function" ? cubePower() : "") + "|" + _cfRobKey();
-    if (_cf.key !== key) { _cf.key = key; _cf.html = html; _cfBuild(html); _cf.costK = null; }
+    if (_cf.key !== key) { _cf.key = key; _cf.html = html; _cfBuild(html); _cf.costK = null; _cfBankDock(); }   // (THE ENERGY CONDUIT over the shelf made anew)
     _cfCostLight();
 }
 // THE DECK HELPER (the drone by the hand, DECK n · USED n, SEARCH ENERGY, REFRESH HAND; 2026-12-20) REMOVED the same day (the owner: "I'm sorry I had you make this whole little deck bot thing,
 // but I think the real solution here is to have it to where energies and tactic cards are different things"; "Remove it"). In its place:
 // THE ENERGY BANK (the owner, 2026-12-20: "shoots energy to your energy little bank on the top left [...] a little circular little meter that has all your energy [...] and you can pull the
-// energies to your followers like normal"; docs/TACTIC-VETTING.md, docs/INSTINCT-BATTLES.md §9.44, docs/UI-STYLE.md): a round meter at the top left (#cbBank, game.html: in the glass look the corner itself with the log under it, the owner's "B: each corner a job", 2026-12-21), the
+// energies to your followers like normal"; docs/TACTIC-VETTING.md, docs/INSTINCT-BATTLES.md §9.44, docs/UI-STYLE.md): a round meter at the top left (#cbBank, game.html; in the glass look since 2026-12-21 THE ENERGY CONDUIT on the roster's shelf, below), the
 // bank's energy (js/cardbattle.js cardBattleBank: _cb.en.hand) as orbs of their elements' colours with their icons orbiting slowly inside its ring, n/CAP in its middle, ENERGY under it. In
 // your planning an orb is dragged onto one of yours as an energy card of the hand was (js/cardbattle.js _cbDragStart, cardBattleAttach), and lit with a number when a cost would take it
 // (_cfCostLight). Its own layer, made again only when its key changes; the spin is the page's (a CSS animation), nothing per frame here. The look, sizes and times the agent's, PROVISIONAL.
@@ -209,6 +209,14 @@ function cardFanSync(E, html, away) {
 // left"): as your turn ends (js/cardbattle.js _cbBankEnd: a new _cb.link) the Instinct strip under the banner flares, an orb for each energy gained flies from it to the bank in an arc, one
 // after another, the bank pulses as they land and "+n ENERGY" floats by it ("n LOST · THE BANK IS FULL" under it when some was over the cap). Under a second and a half for six; the round
 // plays out meanwhile. Page elements only (no picture, no canvas)
+// THE ENERGY CONDUIT (the owner, 2026-12-21: Instinct to "tie into" the roster at the bottom left; of three drafts "C: The strip on the shelf", then "energy should be incorporated into that as
+// well. It doesn't have to be a little rotating energy bank [...] This whole little diagram down here should look really cool"; of three more, the conduit tube, its pull tabs then dropped: "make
+// it like square or slanted rectangle chips for each energy with an icon and have it somewhere on there it says like take energies or taking energy to your follower"): IN THE GLASS LOOK the bank
+// is no longer a ring at the top left but one piece docked on top of the roster's shelf (_cfBankDock): Instinct a round gold gauge at its left end (its level, its ticks as arcs: .cbk-inst),
+// feeding a glass tube (.cbk-tube) in which each energy is a slanted chip in its element's colour with its icon (the same .cbk-orb elements, laid in a row by game.html), an empty slot for
+// each the cap has room for (the cap is the Instinct level), n/CAP at the right, DRAG ENERGY ONTO A FOLLOWER over it in your planning. Instinct's strip under the banner is away in the glass
+// look; THE LINK flies from the gauge into the tube. It stays a layer of the battle screen's own (not the fan's, which goes while the round plays out, as the energy comes in). The look, sizes
+// and words the agent's, provisional. Without the glass look (?glass=off) the ring at the top left as before
 const CF_BANK = { orb: 20, small: 16, many: 8, ring: 38, fly: 620, gap: 90, float: 1500, pulse: 700 };
 function cardFanBank() { const B = _cf && _cf.bank; return B && B.isConnected && !B.hidden ? B : null; }   // (the tests read it)
 function _cfBankCol(el) { return typeof energyColor === "function" ? energyColor(el) : "#cfd8e3"; }
@@ -216,23 +224,39 @@ function _cfBankIcon(el, px) { return typeof ELEMENT_ICON !== "undefined" && typ
 function _cfBank(E) {
     const S = typeof cardBattleBank === "function" ? cardBattleBank() : null;
     if (!_cf.bank || !_cf.bank.isConnected) { const b = document.createElement("div"); b.id = "cbBank"; b.setAttribute("role", "group");
-        b.innerHTML = '<i class="cbk-ring" aria-hidden="true"></i><div class="cbk-orbit"></div><b class="cbk-n"></b><i class="cbk-nm">ENERGY</i>';
-        b.addEventListener("pointerdown", _cfBankDown); E.scr.appendChild(b); _cf.bank = b; _cf.bankKey = ""; if (_cf.linkId === undefined) _cf.linkId = S && S.link ? S.link.id : 0; }
+        b.innerHTML = '<i class="cbk-ring" aria-hidden="true"></i><i class="cbk-tube" aria-hidden="true"></i><div class="cbk-orbit"></div><b class="cbk-n"></b><i class="cbk-nm">ENERGY</i><i class="cbk-hint">DRAG ENERGY ONTO A FOLLOWER</i><div class="cbk-inst" aria-hidden="true"></div>';   // (tube, hint, inst: THE ENERGY CONDUIT's, the glass look only)
+        b.addEventListener("pointerdown", _cfBankDown); E.scr.appendChild(b); _cf.bank = b; _cf.bankKey = ""; if (_cf.linkId === undefined) _cf.linkId = S && S.link ? S.link.id : 0; _cfBankDock(); }
     const B = _cf.bank, show = !!(S && S.on); if (B.hidden !== !show) B.hidden = !show; if (!show || typeof B.querySelector !== "function") return;   // (a test's stand-in page: its state only)
     const yours = typeof _cb !== "undefined" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing, L = S.link, fresh = !!L && L.id !== _cf.linkId;
-    const key = S.energy.join() + "|" + S.cap + "|" + (yours ? 1 : 0) + "|" + (L ? L.id : 0); if (key === _cf.bankKey) return; _cf.bankKey = key;
+    const I = typeof _cb !== "undefined" && _cb.inst && typeof instinctOn === "function" && instinctOn() ? _cb.inst : null;   // (THE ENERGY CONDUIT's gauge)
+    const key = S.energy.join() + "|" + S.cap + "|" + (yours ? 1 : 0) + "|" + (L ? L.id : 0) + "|" + (I ? I.level + ":" + I.ticks : ""); if (key === _cf.bankKey) return; _cf.bankKey = key;
     const n = S.energy.length, from = fresh ? n - L.got : n, sz = n > CF_BANK.many ? CF_BANK.small : CF_BANK.orb;
     if (B.style && typeof B.style.setProperty === "function") B.style.setProperty("--o", sz + "px");
     const orbit = B.querySelector(".cbk-orbit"), num = B.querySelector(".cbk-n"); if (!orbit || !num) return;
-    orbit.innerHTML = S.energy.map((el, i) => '<i class="cbk-orb' + (yours ? " ready" : "") + (i >= from ? " cbk-new" : "") + '" data-kind="energy" data-id="' + _cfEsc(el) + '" style="--k:' + _cfBankCol(el) + ";--a:" + Math.round(i * 360 / Math.max(1, n)) + "deg" + (i >= from ? ";--d:" + (CF_BANK.fly + (i - from) * CF_BANK.gap) + "ms" : "") + '" title="' + _cfEsc((typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY: drag it onto one of yours") + '">' + _cfBankIcon(el, Math.round(sz * 0.62)) + '</i>').join("");
+    orbit.innerHTML = S.energy.map((el, i) => '<i class="cbk-orb' + (yours ? " ready" : "") + (i >= from ? " cbk-new" : "") + '" data-kind="energy" data-id="' + _cfEsc(el) + '" style="--k:' + _cfBankCol(el) + ";--a:" + Math.round(i * 360 / Math.max(1, n)) + "deg" + (i >= from ? ";--d:" + (CF_BANK.fly + (i - from) * CF_BANK.gap) + "ms" : "") + '" title="' + _cfEsc((typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY: drag it onto one of yours") + '">' + _cfBankIcon(el, Math.round(sz * 0.62)) + '</i>').join("")
+        + '<i class="cbk-slot" aria-hidden="true"></i>'.repeat(Math.max(0, Math.min(12, S.cap - n)));   // (THE ENERGY CONDUIT: the room left under the cap, an empty slot each; never shown in the ring)
+    { const G = B.querySelector(".cbk-inst"); if (G) G.innerHTML = I ? _cfInstGauge(I) : ""; }
     num.innerHTML = n + "<small>/" + S.cap + "</small>";
-    if (B.classList) { B.classList.toggle("full", n >= S.cap); B.classList.toggle("empty", !n); B.classList.toggle("yours", yours && n > 0); }   // (yours: the whole ring takes a press, _cfBankDown)
+    if (B.classList) { B.classList.toggle("full", n >= S.cap); B.classList.toggle("empty", !n); B.classList.toggle("yours", yours && n > 0); B.classList.toggle("many", n > 6); }   // (yours: the whole ring takes a press, _cfBankDown)
     if (B.setAttribute) B.setAttribute("aria-label", "Energy bank: " + n + " of " + S.cap);
     if (fresh) { _cf.linkId = L.id; _cfLink(L); }
 }
 // an orb pressed: lifted as an energy card of the hand was (js/cardbattle.js _cbDragStart: only ready in your planning). A PRESS ANYWHERE ON THE RING (2026-12-21; the owner: "I want the
 // players to be able to move the energy from their bank to their followers on the side roster"; the drag was there, but an orb is about 20 px and spinning, and a finger 20 px off lifted nothing):
 // in your planning the whole ring takes the press (#cbBank.yours), and the orb nearest the finger is lifted. The agent's, provisional
+function _cfInstGauge(I) {   // THE ENERGY CONDUIT's gauge: the level in its middle, INSTINCT under it, its ticks to the next level as arcs round it (all lit at the top level)
+    const per = INSTINCT.perLevel, top = I.level >= INSTINCT.top, R = 26, c = 31, gp = 16, P = a => [c + R * Math.cos(a * Math.PI / 180), c + R * Math.sin(a * Math.PI / 180)];
+    let arcs = ""; for (let i = 0; i < per; i++) { const on = top || i < Math.floor(I.ticks), half = !on && i === Math.floor(I.ticks) && I.ticks % 1, A = P(-90 + i * 360 / per + gp / 2), B = P(-90 + (i + 1) * 360 / per - gp / 2);
+        arcs += '<path class="' + (on ? "on" : half ? "half" : "") + '" d="M' + A[0].toFixed(1) + " " + A[1].toFixed(1) + " A" + R + " " + R + " 0 0 1 " + B[0].toFixed(1) + " " + B[1].toFixed(1) + '"/>'; }
+    return '<svg viewBox="0 0 62 62">' + arcs + '</svg><b>' + I.level + '</b><i>' + (top ? "TOP" : "INSTINCT") + '</i>';
+}
+// THE ENERGY CONDUIT docked on the shelf (the glass look): over the roster's shelf, its width, from the shelf's place in the fan (offsets: the fan's slide away while the round plays out is not
+// counted, so it stays put); read once each time the fan is made anew (_cfBuild), not each frame
+function _cfBankDock() {
+    const B = _cf && _cf.bank; if (!B || !B.style) return; const sq = _cf.el && _cf.el.querySelector ? _cf.el.querySelector(".cf-squad") : null, glass = typeof document !== "undefined" && !!document.body && !document.body.classList.contains("noglass");
+    if (!glass || !sq || !sq.offsetWidth) { B.style.left = B.style.bottom = B.style.width = ""; return; }
+    const H = _cf.el.clientHeight || (typeof innerHeight === "number" ? innerHeight : 768); B.style.left = (sq.offsetLeft + 4) + "px"; B.style.width = (sq.offsetWidth - 8) + "px"; B.style.bottom = (H - sq.offsetTop + 4) + "px";
+}
 function _cfBankDown(ev) {
     if (typeof _cbDragStart !== "function") return; const hit = ev.target && ev.target.closest ? ev.target.closest(".cbk-orb.ready") : null; if (hit) { _cbDragStart(ev); return; }
     const B = _cf && _cf.bank; if (!B || !B.classList || !B.classList.contains("yours")) return; let o = null, bd = Infinity;
@@ -241,7 +265,8 @@ function _cfBankDown(ev) {
 }
 function _cfLink(L) {   // THE LINK, shown: from the Instinct strip to the bank
     if (typeof document === "undefined" || !_cf || !_cf.bank) return; const B = _cf.bank, host = B.parentNode; if (!host) return;
-    const inst = host.querySelector ? host.querySelector(".cb-inst") : null, ri = inst && inst.textContent && inst.getBoundingClientRect ? inst.getBoundingClientRect() : null, rb = B.getBoundingClientRect ? B.getBoundingClientRect() : null;
+    const gauge = B.querySelector ? B.querySelector(".cbk-inst") : null, glass = !!gauge && !!gauge.textContent && !!gauge.getBoundingClientRect && gauge.getBoundingClientRect().width > 0;   // (THE ENERGY CONDUIT: from its gauge, into its tube)
+    const inst = glass ? gauge : host.querySelector ? host.querySelector(".cb-inst") : null, ri = inst && inst.textContent && inst.getBoundingClientRect ? inst.getBoundingClientRect() : null, to = glass ? B.querySelector(".cbk-orbit") || B : B, rb = to.getBoundingClientRect ? to.getBoundingClientRect() : null;
     const W = typeof innerWidth === "number" ? innerWidth : 1024, sx = ri && ri.width ? ri.left + ri.width / 2 : W / 2, sy = ri && ri.height ? ri.top + ri.height / 2 : 60, tx = rb ? rb.left + rb.width / 2 : 70, ty = rb ? rb.top + rb.height / 2 : 210;
     if (inst && inst.classList) { inst.classList.remove("cb-feed"); void inst.offsetWidth; inst.classList.add("cb-feed"); clearTimeout(_cf.feedT); _cf.feedT = setTimeout(() => inst.classList.remove("cb-feed"), CF_BANK.fly + L.got * CF_BANK.gap + 200); }
     const made = [];
@@ -490,6 +515,7 @@ function _cfOrbHold(ev, orb, ch) {
     if (ev.preventDefault) ev.preventDefault();
 }
 // RESET's energy flying back (the draft, 4-reset.jpg): each of this round's energy given back leaves its orb as a small card of its colour and arcs to its orb in the bank at the top left
+// (in the glass look since 2026-12-21, its chip in THE ENERGY CONDUIT on the roster's shelf)
 // (ENERGY FROM INSTINCT, 2026-12-20; it arced down to its card in the hand). The look and the times the agent's, provisional
 function _cfFlyBack(from) {
     if (typeof document === "undefined" || !_cf || !_cf.el || !_cf.el.parentNode) return; const host = _cf.el.parentNode, made = [];

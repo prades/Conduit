@@ -4394,6 +4394,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(/function _cfLink\(L\)/.test(fan) && /querySelector\("\.cb-inst"\)/.test(fan) && /cbk-beam/.test(fan) && /cbk-fly/.test(fan) && /cbk-float/.test(fan) && /cbk-pulse/.test(fan), 'the link: from the strip, a beam, the flying orbs, the float, the pulse');
         ok(/#cbScreen #cbBank \{/.test(css) && /@keyframes cbkSpin/.test(css) && /@keyframes cbkFlyX/.test(css) && /@keyframes cbkBeam/.test(css) && !/#cbBank[^\n]*shadowBlur/.test(css), 'by CSS');
         ok(/if \(s\.dataset\.kind === "energy"\) continue;/.test(fan), 'no energy card in the fan');
+        ok(/function _cfBankDock\(\)/.test(fan) && /function _cfInstGauge\(I\)/.test(fan) && /class="cbk-inst"/.test(fan) && /class="cbk-slot"/.test(fan) && /body:not\(\.noglass\) #cbScreen #cbBank \.cbk-tube \{/.test(css) && /body:not\(\.noglass\) #cbScreen \.cb-inst \{ display: none; \}/.test(css), 'THE ENERGY CONDUIT (2026-12-21): docked on the shelf, its Instinct gauge, its empty slots, its tube in the glass look only, the strip under the banner away there');
     });
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');
     process.exit(failures ? 1 : 0);
