@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-21
 
+### Build `2026-11-17mt` · branch `claude/element-chart` (over main's `2026-11-17ms`) · THE CARD SHOP IN GLASS
+- **The ask** (the owner, 2026-12-21: "update the card shop screen to reflect the new glass layout, and also make heavy edits to the card shop to where it's more streamlined and contemporary"; by question boxes "Storefront", "Merge into SINGLES", "Tap card, then BUY", the keeper "Small, with lines"; of the drafts `design/shop/glass/`: "Build it", "Today's movers", YOUR CARDS "Keep it").
+- **Built** (`js/cardsui.js` "THE CARD SHOP IN GLASS", game.html): in the 3D game the counter's sheet is clear glass over the blurred room. PACKS: each pack a tile (foil packs, OPEN and its BOX, two taps), YOUR CARDS beside them, TODAY'S MOVERS under them (`cardShopMovers`: the cards trading furthest from their usual price; a tap opens one in SINGLES). SINGLES and SELL: the search, the kinds and FILTER ▾ (the rarities and FITS MY DECK in its drawer) over a grid of small cards with small price tags; a tap opens the card in a pane beside the grid with its one BUY or SELL (two taps). The Stocker small in a corner with a line that changes by tab and visit. **BROWSE merged into SINGLES everywhere.** No rule changed; `?glass=off` keeps the old sheet. Canonical: `CARD-SHOP.md` §5.
+- **Checked:** `tests/glass.js` (THE CARD SHOP IN GLASS, new, in a real browser), `tests/market.js` and `tests/cards.js` (BROWSE gone). The Stocker's lines, the movers' rule and the tiles' colours are the agent's, provisional.
+
 ### Build `2026-11-17ms` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17mq`; stamped `mr` on the branch first) · NO STATUS CHIP OVER YOUR FOLLOWERS ON THE MAP
 - **The ask** (the owner, 2026-12-21, asked whether the status chip above the name, e.g. HOLDING, should go too: "Yes"): your follower out of a card battle shows its name alone (`js/levels.js` `_drawUnitTagIn`). Battles, enemies and robots' forms unchanged.
 - **Tests:** `tests/status.js` (the plate check); status, levels, battlelook, bundle pass.
