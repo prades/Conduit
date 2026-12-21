@@ -10,6 +10,10 @@
 //   RULES         a class card fits its class only (a hybrid is a Brawler, an evolved form its own role), not the player, not a clone, not out of the hand, not twice; a role switched or a card put back takes it (and its bonus) off
 //   SAVE          the collection and the cards a follower wears survive saving and loading, a respawn and a body restored; a bonus is never added twice
 //   SCREENS       (real browser) the sheet, the roster's slots and the stats on the card in view; opening and closing the sheet again and again changes nothing
+// THE CARD AUDIT OF 2026-12-21 (docs/CARD-AUDIT-2026-12-21.md; the owner: "Build what I approved", the cut of 2026-12-04; "Act earlier in the round"): IMPACT TEST, STRESS TESTED, POWER SURGE and
+// CORE REINFORCEMENT are CUT (paid back once at their sale value), SPEED TRIAL and PROTOTYPE X move their wearer a speed tier up in a card battle's order (group 0, the game as it is). The stat
+// plumbing the six proved (a bonus made from the base, added once, the health rule, the save, the screens) is still the game's (Pack 1's and Series 2's stat cards use it): groups 1 to 9 prove it
+// with THE SIX AS THEY WERE put back as a FIXTURE (SIX_FIXTURE), in the sandbox and in the real page alike.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -34,12 +38,17 @@ function findChromium() {
     for (const p of ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome']) if (fs.existsSync(p)) return p;
     return null;
 }
-// A context with the game loaded: `search` is the address's query, `store` the browser's storage.
-async function boot(search, store) {
+// THE SIX AS THEY WERE (a fixture for the plumbing; js/cards.js cuts four and re-makes two since 2026-12-21): back at the front of the registry, not retired, the registry and collection read anew
+const SIX_FIXTURE = `(function(){ var six = [["impact_test", "IMPACT TEST", "brawler", "attack", "+50% ATTACK DAMAGE"], ["stress_tested", "STRESS TESTED", "brawler", "maxHealth", "+50% MAXIMUM HEALTH"], ["power_surge", "POWER SURGE", "sniper", "specialAttack", "+50% ELEMENTAL ATTACK POWER"], ["speed_trial", "SPEED TRIAL", "sniper", "attackSpeed", "+50% ATTACK SPEED"], ["prototype_x", "PROTOTYPE X", "camper", "attackSpeed", "+50% ATTACK SPEED"], ["core_reinforcement", "CORE REINFORCEMENT", "camper", "maxHealth", "+50% MAXIMUM HEALTH"]];
+    var rest = {}; for (var k in EQUIP_CARDS) rest[k] = EQUIP_CARDS[k]; for (var k2 in rest) delete EQUIP_CARDS[k2];
+    six.forEach(function (r) { var b = {}; b[r[3]] = 0.5; delete EQUIP_RETIRED[r[0]]; EQUIP_CARDS[r[0]] = { id: r[0], name: r[1], kind: "class", match: r[2], rarity: "crystalline", text: r[4], bonus: b }; });
+    for (var k3 in rest) if (!EQUIP_CARDS[k3]) EQUIP_CARDS[k3] = rest[k3]; _equipReg = null; _equipOwned = null; })();`;
+// A context with the game loaded: `search` is the address's query, `store` the browser's storage; `bare`: the game as it is (no fixture)
+async function boot(search, store, bare) {
     const sb = makeBrowserSandbox(store || {}); sb.location.search = search || '';
     sb.console = Object.assign({}, console, { error: (...a) => { if (!/the cards screen could not open/.test(String(a[0]))) console.error(...a); } });
     const ctx = vm.createContext(sb);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), ctx, { filename: rel }); } catch (e) { /* the page's own boot check says */ } } try { vm.runInContext(FOE, ctx); } catch (e) {}
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), ctx, { filename: rel }); } catch (e) { /* the page's own boot check says */ } if (!bare && /js\/cards\.js$/.test(rel)) vm.runInContext(SIX_FIXTURE, ctx); } try { vm.runInContext(FOE, ctx); } catch (e) {}   // (the fixture as soon as the cards are made: before anything reads the collection)
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     vm.runInContext(`gameState.running = true; facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860;
         globalThis.__fresh = n => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; respawnQueue.length = 0; selectedUnits.clear(); floatingTexts.length = 0; shardCount = 5000;
@@ -75,6 +84,7 @@ const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', f
   var st = function(v, k){ return Math.max(1, Math.round(v * k * 1000) / 1000); };
   var byText = function(sel, t){ return $$(sel).filter(function(e){ return e.textContent.indexOf(t) === 0; })[0]; };
   try {
+    ${SIX_FIXTURE}
     out.dev = equipDev; out.wide = typeof hudCorners === 'function' && hudCorners(); out.startOpen = $('#cardsRoot').className.indexOf('open') >= 0;
     gameState.running = true; facilityBlackoutSet(false); if (typeof classPickerClose === 'function') classPickerClose(); classPickerOpen = false;
     shardCount = 5000; for (var i = followers.length; i < 4; i++) recruitFollower(); for (var k = 0; k < followers.length; k++) followers[k].returningToCrystal = false; partyTick(); await wait(50);
@@ -131,6 +141,23 @@ const st = (v, k) => Math.max(1, Math.round(v * k * 1000) / 1000);   // a stat a
 const restOf = (n, k) => Math.max(1, Math.round((n + 1) / k) - 1);   // the rest after an attack of n frames at attack speed x k: the period (n + 1) over k, less the attack's own frame
 
 (async () => {
+    group('0. THE CARD AUDIT OF 2026-12-21: the game as it is (no fixture)');
+    {   const B = await boot('', { conduit_fp_cards: JSON.stringify({ v: 1, owned: ['impact_test', 'power_surge', 'speed_trial'] }) }, true);
+        await check('IMPACT TEST, STRESS TESTED, POWER SURGE and CORE REINFORCEMENT are cut (no card, in no pack, not sold); a copy owned leaves the collection, paid back once at its sale value (◆65 a Crystalline card); SPEED TRIAL stays', () => {
+            const r = B.J(`(function(){ const o = { gone: ['impact_test', 'stress_tested', 'power_surge', 'core_reinforcement'].map(id => !!EQUIP_CARDS[id]), kept: ['speed_trial', 'prototype_x'].map(id => !!EQUIP_CARDS[id]) };
+                o.owned = [...equipOwnedSet()].sort(); o.due = equipRefundDue(); o.sale = equipRetiredValue('impact_test'); o.sold = shopSinglesKeys().filter(k => ['impact_test', 'power_surge'].indexOf(k) >= 0).length;
+                o.stored = JSON.parse(localStorage.getItem('conduit_fp_cards')); _equipOwned = null; o.again = equipRefundDue(); return o; })()`);
+            same(r.gone.join(), 'false,false,false,false', 'a cut card is still a card'); same(r.kept.join(), 'true,true', 'the speed cards'); same(r.sale, 65, 'a Crystalline card\'s sale value');
+            same(r.owned.join(), 'speed_trial', 'the collection'); same(r.sold, 0, 'a cut card on sale'); same(JSON.stringify(r.stored.paid.sort()), JSON.stringify(['impact_test', 'power_surge']), 'paid, written');
+            same(r.due + r.again, 0, 'owed again once paid (the boot\'s first card tick paid the ◆130 into the run\'s shards)');
+            const B0 = B.J('shardCount'); ok(B0 >= 130, 'the shards paid back: ' + B0);
+        });
+        await check('SPEED TRIAL (a Mage) and PROTOTYPE X (a Technician) are speed cards: no attack-speed bonus; in a battle\'s order ONE SPEED TIER UP (js/cards.js equipSpeedEdge), their words say it', () => {
+            const r = B.J(`(function(){ const m = __mk('ice', 'sniper'), t = __mk('core', 'camper'); m.cards = ['speed_trial', null]; t.cards = ['prototype_x', null]; equipFound.push('speed_trial', 'prototype_x');
+                return { as: [equipBonus(m, 'attackSpeed'), equipBonus(t, 'attackSpeed')], edge: [equipSpeedEdge(m), equipSpeedEdge(t)], words: EQUIP_CARDS.speed_trial.text }; })()`);
+            same(r.as.join(), '0,0', 'an attack-speed bonus'); same(JSON.stringify(r.edge), JSON.stringify([{ tie: false, tier: 1 }, { tie: false, tier: 1 }]), 'the edge'); ok(/^ACTS EARLIER: ONE SPEED TIER UP/.test(r.words), 'the words: ' + r.words);
+        });
+    }
     const G = await boot('', {}), run = G.run, J = G.J;
 
     group('1. THE SIX CARDS: names, classes, bonuses, rarity, and nothing else');
