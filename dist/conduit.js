@@ -62393,27 +62393,6 @@ function partyFlyClick(ev) {
     const f = _sfEls ? _sfEls.subject : null;
     if (!f)
         return;
-    const o = t.closest(".sf-opt");
-    if (o) {
-        if (o.disabled)
-            return;
-        const raw = o.getAttribute("data-slot"), id = o.getAttribute("data-card") || null;
-        if (raw === "alt") {
-            if (typeof followerAltChoose === "function")
-                followerAltChoose(f, id);
-        }
-        else if (raw === "sp") {
-            if (typeof equipSpecialPut === "function")
-                equipSpecialPut(f, id);
-        }
-        else if (typeof equipPut === "function")
-            equipPut(f, +raw, id);
-        _sfDD = null;
-        partyFlyRender(true);
-        if (typeof partyBarRender === "function")
-            partyBarRender(true);
-        return;
-    }
     const et = t.closest(".sf-entok");
     if (et) {
         if (et.disabled)
@@ -62469,9 +62448,9 @@ function partyFlyClick(ev) {
     if (s) {
         if (s.disabled)
             return;
-        const raw = s.getAttribute("data-slot"), slot = raw === "sp" ? raw : +raw;
-        _sfDD = _sfDD === slot ? null : slot;
-        partyFlyRender(true);
+        const raw = s.getAttribute("data-slot");
+        _sfDD = null;
+        _sfPick(f, raw === "sp" ? raw : +raw);
         return;
     }
     const b = t.closest("[data-act]");
@@ -62534,7 +62513,7 @@ function partyFlyPressAway(ev) {
     if (!E || !E.subject || (typeof E.root.getClientRects === "function" && !E.root.getClientRects().length))
         return;
     const t = ev && ev.target && ev.target.closest ? ev.target : null;
-    if (t && (t.closest(".sf-card") || t.closest("#squadBar") || t.closest("#unitInfo")))
+    if (t && (t.closest(".sf-card") || t.closest("#squadBar") || t.closest("#unitInfo") || t.closest("#cardPick")))
         return;
     if (_sfMoveTo && E.subject === _sfMoveTo && !_sfMoveTo.dead)
         return;
@@ -62723,8 +62702,8 @@ function _sfCardsDraw(E, f) {
     for (const slot of [0, 1].concat(typeof equipSpecialFor === "function" && equipSpecialFor(f) ? ["sp"] : [])) {
         const sp = slot === "sp", hand = all.filter(c => !!c.attack === sp), why0 = c => sp ? equipSpecialWhyNot(f, c.id) : equipWhyNot(f, c.id, slot);
         const cur = sp ? f.special || null : equipSlots(f)[slot], card = typeof equipCard === "function" ? equipCard(cur) : null, shown = hand.filter(c => c.id === cur || !why0(c));
-        const usable = !!card || shown.length > 0, open = _sfDD === slot && usable;
-        const b = mk("button", "sf-slot" + (open ? " open" : "") + (usable ? "" : " off") + (sp ? " sp" : "") + (card ? "" : " empty"));
+        const usable = !!card || shown.length > 0;
+        const b = mk("button", "sf-slot" + (usable ? "" : " off") + (sp ? " sp" : "") + (card ? "" : " empty"));
         b.type = "button";
         b.setAttribute("data-slot", String(slot));
         if (card && b.style && typeof b.style.setProperty === "function" && typeof _cdKindCol === "function")
@@ -62744,7 +62723,7 @@ function _sfCardsDraw(E, f) {
             k.appendChild(mk("i", "sf-skk", " \u00b7 " + equipKindLabel(card)));
         tx.appendChild(k);
         tx.appendChild(mk("span", "sf-sv", usable ? (card ? card.name : "EMPTY") : hand.length ? "NO CARD FITS" : sp ? "NO CARD ATTACKS IN YOUR HAND" : "NO CARDS IN YOUR HAND"));
-        tx.appendChild(mk("span", "sf-sfx", card ? (typeof equipShortText === "function" ? equipShortText(card) : card.text || "") : usable ? (open ? "PICK ONE BELOW" : "TAP TO PUT A CARD ON") : ""));
+        tx.appendChild(mk("span", "sf-sfx", card ? (typeof equipShortText === "function" ? equipShortText(card) : card.text || "") : usable ? "TAP TO PUT A CARD ON" : ""));
         if (card) {
             const ch = chip(card);
             if (ch)
@@ -62753,23 +62732,16 @@ function _sfCardsDraw(E, f) {
         if (!usable)
             b.disabled = true;
         box.appendChild(b);
-        if (!open)
-            continue;
-        const list = mk("div", "sf-slot-list");
-        const opt = (label, sub, on, off, id, c) => { const el = mk("button", "sf-opt" + (on ? " on" : "")); el.type = "button"; el.setAttribute("data-slot", String(slot)); el.setAttribute("data-card", id || ""); el.appendChild(mk("span", "sf-ol", label)); if (sub)
-            el.appendChild(mk("small", "sf-os", sub)); if (c) {
-            const ch = chip(c);
-            if (ch)
-                el.appendChild(ch);
-            const fx = typeof equipShortText === "function" ? equipShortText(c) : c.text;
-            if (fx)
-                el.appendChild(mk("small", "sf-ofx", fx));
-        } if (off)
-            el.disabled = true; list.appendChild(el); };
-        opt("EMPTY", cur ? "TAKE IT OFF" : "", !cur, !cur, null, null);
-        shown.forEach(c => opt(c.name, "", c.id === cur, false, c.id, c));
-        box.appendChild(list);
     }
+}
+function _sfPick(f, slot) {
+    const ok = slot === "sp" ? typeof equipSpecialPick === "function" && equipSpecialPick(f) : typeof equipFollowerPick === "function" && equipFollowerPick(f, slot);
+    if (ok && typeof _cpOpen !== "undefined" && _cpOpen && typeof _cpOpen.put === "function") {
+        const put = _cpOpen.put;
+        _cpOpen.put = id => { put(id); partyFlyRender(true); if (typeof partyBarRender === "function")
+            partyBarRender(true); };
+    }
+    return !!ok;
 }
 function _sfEnergyDraw(E, f) {
     const box = E.energy;

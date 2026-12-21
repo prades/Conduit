@@ -11,7 +11,7 @@
 // A press anywhere but on the card or the stack puts the card away and leaves the member picked (partyFlyPressAway); the next member tapped on the stack opens their card again.
 // ASKED (2026-11-01): "be able to equip different equipment cards from the on-screen roster open tab, like the active squad bar." ITS TWO EQUIP CARD SLOTS are on the card (CARD 1 and CARD 2, as on the roster's
 // settings column: js/cardsui.js equipRosterDraw): tap a slot for the hand's cards (EMPTY, then each card, the ones that do not fit saying why), tap one and the member wears it at once (js/cards.js equipPut),
-// its rarity chip beside the name; one list is open at a time, and a press away closes the card as before.
+// its rarity chip beside the name; one list is open at a time, and a press away closes the card as before. (Since 2026-12-21 a slot opens the library of cards, the roster's card picker: _sfPick.)
 // ASKED (2026-11-10): "Whenever I open the pop-out menu for a follower, make it to where it hides the mini roster and the battle tactics menu, and puts the creature information over that, so it doesn't
 // invade on the world view", "when the player clicks away from the menu in some way, the menu refreshes to the normal look", and "a little tab ... where the player can return to the mini roster battle
 // tactics menu without having to interact with the world or click a button they don't want to". While the card is open the stack and the tool's orders give way to it (game.html body.flyOpen; the
@@ -21,7 +21,7 @@
 // its picture framed, its level at the picture's top left and its kind and element at the top right, EVOLVE an icon button under it (only while it can evolve; nothing there once evolved); its name, INDEX and a
 // small DISMISS at the top; HP, XP, POWER and SPEED as bars (a full POWER or SPEED bar the best in the game at the level cap, partyFlyStatTop); its map utility, information only; its stance four icon buttons;
 // its equip cards as tabs, each its picture, name and words. Off the card: its tags, its attack choice (set in the roster), MOVE TO, and the line of what its energy opens (kept, not shown).
-let _sfEls = null, _sfSig = "", _sfDD = null;   // _sfDD: the slot whose list of cards is open on the card (0, 1 or "sp", its SPECIAL ATTACK; "en0" to "en2", an ENERGY slot's tray; "evo", CHOOSE ITS EVOLUTION), or null (its ATTACK has no list since build 2026-11-12g)
+let _sfEls = null, _sfSig = "", _sfDD = null;   // _sfDD: what is open on the card (until 2026-12-21 a slot's list of cards too, 0, 1 or "sp": a slot opens the library now, _sfPick; "en0" to "en2", an ENERGY slot's tray; "evo", CHOOSE ITS EVOLUTION), or null (its ATTACK has no list since build 2026-11-12g)
 function partyFlyEl() { return typeof document !== "undefined" && document.getElementById ? document.getElementById("squadFly") : null; }
 // the member whose card is open: the last one tapped that is still picked, else the first that is picked; nobody when nothing is picked, when the card was put away (the member
 // is still picked: partyFlyPressAway), or when this is not the corners layout
@@ -57,9 +57,6 @@ function partyFlyBuild(root) {
 function partyFlyClick(ev) {
     const t = ev && ev.target && ev.target.closest ? ev.target : null; if (!t) return;
     const f = _sfEls ? _sfEls.subject : null; if (!f) return;
-    // A CARD SLOT's list: a card picked goes on (EMPTY takes the card off); the slot's own row opens or shuts its list (one open at a time)
-    const o = t.closest(".sf-opt");
-    if (o) { if (o.disabled) return; const raw = o.getAttribute("data-slot"), id = o.getAttribute("data-card") || null; if (raw === "alt") { if (typeof followerAltChoose === "function") followerAltChoose(f, id); } else if (raw === "sp") { if (typeof equipSpecialPut === "function") equipSpecialPut(f, id); } else if (typeof equipPut === "function") equipPut(f, +raw, id); _sfDD = null; partyFlyRender(true); if (typeof partyBarRender === "function") partyBarRender(true); return; }
     // ITS ENERGY (_sfEnergyDraw): a token opens its slot's tray (a second tap shuts it); a token in the tray goes in that slot, TAKE OUT takes the card out (js/energy.js energyPut: the roster's rules)
     const et = t.closest(".sf-entok");
     if (et) { if (et.disabled) return; const ev = et.getAttribute("data-ev"), slot = +et.getAttribute("data-slot"), id = et.getAttribute("data-card") || null;
@@ -74,7 +71,7 @@ function partyFlyClick(ev) {
     const hx = t.closest(".sf-hexw");
     if (hx) { if (hx.disabled) return; const ev = hx.getAttribute("data-ev"), k = ev ? "ev:" + ev : "en" + hx.getAttribute("data-en"); _sfDD = _sfDD === k ? null : k; partyFlyRender(true); return; }
     const s = t.closest(".sf-slot");
-    if (s) { if (s.disabled) return; const raw = s.getAttribute("data-slot"), slot = raw === "sp" ? raw : +raw; _sfDD = _sfDD === slot ? null : slot; partyFlyRender(true); return; }
+    if (s) { if (s.disabled) return; const raw = s.getAttribute("data-slot"); _sfDD = null; _sfPick(f, raw === "sp" ? raw : +raw); return; }   // (THE LIBRARY: the card picker, _sfPick)
     const b = t.closest("[data-act]"); if (!b) return;
     const act = b.getAttribute("data-act");
     if (act === "evoshut") { _sfDD = null; partyFlyRender(true); return; }
@@ -94,7 +91,7 @@ function partyFlyClick(ev) {
 function partyFlyPressAway(ev) {
     const E = _sfEls; if (!E || !E.subject || (typeof E.root.getClientRects === "function" && !E.root.getClientRects().length)) return;
     const t = ev && ev.target && ev.target.closest ? ev.target : null;
-    if (t && (t.closest(".sf-card") || t.closest("#squadBar") || t.closest("#unitInfo"))) return;
+    if (t && (t.closest(".sf-card") || t.closest("#squadBar") || t.closest("#unitInfo") || t.closest("#cardPick"))) return;   // (the library of cards a slot opens is not away from it)
     if (_sfMoveTo && E.subject === _sfMoveTo && !_sfMoveTo.dead) return;   /* (MOVE TO is waiting for its spot: the press is that spot, partyFlyMoveTap; the card stays) */
     _sfAway = true; partyFlyRender(true);
 }
@@ -186,7 +183,7 @@ function _sfSwapDraw(E, f) {
     if (w) _sfSet(w, "textContent", why || "YOU TAKE ITS PLACE, IT TAKES YOURS"); if (b) _sfSet(b, "disabled", !!why);
 }
 // ITS TWO EQUIP CARD SLOTS (js/cards.js; the same rows as the roster's CARD 1 and CARD 2, js/cardsui.js equipRosterDraw): the slot's row names the card it wears (EMPTY when none; NO CARDS IN YOUR HAND, and no list, when the hand
-// is empty), with the card's rarity chip; its list, when it is open, is EMPTY and then every card the hand holds, the ones that do not fit this follower disabled and saying why, the one worn lit. Redrawn only when any of it changes.
+// is empty), with the card's rarity chip; a tap opens the library of the cards it can take (_sfPick, since 2026-12-21; a list under the slot before). Redrawn only when any of it changes.
 function _sfCardsDraw(E, f) {
     const box = E.cards; if (!box) return;
     const can = !!f && f.isFollower === true && typeof equipSlots === "function" && typeof EQUIP !== "undefined";
@@ -201,25 +198,27 @@ function _sfCardsDraw(E, f) {
     for (const slot of [0, 1].concat(typeof equipSpecialFor === "function" && equipSpecialFor(f) ? ["sp"] : [])) {   // (its SPECIAL ATTACK only on a form some card attack is for)
         const sp = slot === "sp", hand = all.filter(c => !!c.attack === sp), why0 = c => sp ? equipSpecialWhyNot(f, c.id) : equipWhyNot(f, c.id, slot);
         const cur = sp ? f.special || null : equipSlots(f)[slot], card = typeof equipCard === "function" ? equipCard(cur) : null, shown = hand.filter(c => c.id === cur || !why0(c));
-        const usable = !!card || shown.length > 0, open = _sfDD === slot && usable;   // (a slot with no card on and none that fits it is off: nothing to list)
+        const usable = !!card || shown.length > 0;   // (a slot with no card on and none that fits it is off: nothing to pick)
         // A TAB (the owner, 2026-12-21: "Picture + name + text", as the roster's tabs, js/commandcenter.js _ccEqTabs): the card's picture, CARD n and its kind, its name, its words; an empty slot a blank tab of the same size
-        const b = mk("button", "sf-slot" + (open ? " open" : "") + (usable ? "" : " off") + (sp ? " sp" : "") + (card ? "" : " empty")); b.type = "button"; b.setAttribute("data-slot", String(slot));
+        const b = mk("button", "sf-slot" + (usable ? "" : " off") + (sp ? " sp" : "") + (card ? "" : " empty")); b.type = "button"; b.setAttribute("data-slot", String(slot));
         if (card && b.style && typeof b.style.setProperty === "function" && typeof _cdKindCol === "function") b.style.setProperty("--e", _cdKindCol(card));
         const pic = mk("span", "sf-spic", card ? null : "+"); if (card) { if (typeof cardIconHas === "function" && cardIconHas(card.id)) pic.innerHTML = cardIconSvg(card.id); else pic.textContent = "\u25c6"; } b.appendChild(pic);
         const tx = mk("span", "sf-stx"); b.appendChild(tx);
         const k = mk("span", "sf-sk", sp ? "SPECIAL ATTACK" : "CARD " + (slot + 1)); if (card && typeof equipKindLabel === "function") k.appendChild(mk("i", "sf-skk", " \u00b7 " + equipKindLabel(card))); tx.appendChild(k);
         tx.appendChild(mk("span", "sf-sv", usable ? (card ? card.name : "EMPTY") : hand.length ? "NO CARD FITS" : sp ? "NO CARD ATTACKS IN YOUR HAND" : "NO CARDS IN YOUR HAND"));
-        tx.appendChild(mk("span", "sf-sfx", card ? (typeof equipShortText === "function" ? equipShortText(card) : card.text || "") : usable ? (open ? "PICK ONE BELOW" : "TAP TO PUT A CARD ON") : ""));
+        tx.appendChild(mk("span", "sf-sfx", card ? (typeof equipShortText === "function" ? equipShortText(card) : card.text || "") : usable ? "TAP TO PUT A CARD ON" : ""));
         if (card) { const ch = chip(card); if (ch) b.appendChild(ch); }   // (its rarity chip: kept, not shown in glass)
         if (!usable) b.disabled = true;
         box.appendChild(b);
-        if (!open) continue;
-        const list = mk("div", "sf-slot-list");
-        const opt = (label, sub, on, off, id, c) => { const el = mk("button", "sf-opt" + (on ? " on" : "")); el.type = "button"; el.setAttribute("data-slot", String(slot)); el.setAttribute("data-card", id || ""); el.appendChild(mk("span", "sf-ol", label)); if (sub) el.appendChild(mk("small", "sf-os", sub)); if (c) { const ch = chip(c); if (ch) el.appendChild(ch); const fx = typeof equipShortText === "function" ? equipShortText(c) : c.text; if (fx) el.appendChild(mk("small", "sf-ofx", fx)); } if (off) el.disabled = true; list.appendChild(el); };   // (sf-ofx: what the card does, short)
-        opt("EMPTY", cur ? "TAKE IT OFF" : "", !cur, !cur, null, null);
-        shown.forEach(c => opt(c.name, "", c.id === cur, false, c.id, c));
-        box.appendChild(list);
     }
+}
+// THE LIBRARY (the owner, 2026-12-21: "The player wants to add a new equipped card or change one out it needs to open up a new screen that has a library of possible choices", the list that dropped down under the slot
+// crossed out): a tap on a slot opens the roster's card picker for that slot (js/cardsui.js equipFollowerPick, equipSpecialPick: every card the slot can take in full, EMPTY first, the one worn marked WORN), over the
+// game; a card tapped goes on and the picker closes, this card staying open with the slot showing it.
+function _sfPick(f, slot) {
+    const ok = slot === "sp" ? typeof equipSpecialPick === "function" && equipSpecialPick(f) : typeof equipFollowerPick === "function" && equipFollowerPick(f, slot);
+    if (ok && typeof _cpOpen !== "undefined" && _cpOpen && typeof _cpOpen.put === "function") { const put = _cpOpen.put; _cpOpen.put = id => { put(id); partyFlyRender(true); if (typeof partyBarRender === "function") partyBarRender(true); }; }
+    return !!ok;
 }
 // ITS ATTACK came off this card on 2026-12-21 (the owner: "Stance, Equip cards, Move To + Dismiss"; the attack choice is set in the roster window's column, js/commandcenter.js).
 // ITS ENERGY (build 2026-11-10e: the owner picked draft B of three, "B looks great and explains progression. Nice touch"; in place of build 2026-11-10d's ENERGY row, the owner: "You also need to be able to
