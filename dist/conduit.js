@@ -39679,6 +39679,7 @@ function _cfBank(E) {
     if (B.classList) {
         B.classList.toggle("full", n >= S.cap);
         B.classList.toggle("empty", !n);
+        B.classList.toggle("yours", yours && n > 0);
     }
     if (B.setAttribute)
         B.setAttribute("aria-label", "Energy bank: " + n + " of " + S.cap);
@@ -39688,10 +39689,26 @@ function _cfBank(E) {
     }
 }
 function _cfBankDown(ev) {
-    const o = ev.target && ev.target.closest ? ev.target.closest(".cbk-orb") : null;
-    if (!o || typeof _cbDragStart !== "function")
+    if (typeof _cbDragStart !== "function")
         return;
-    _cbDragStart(ev);
+    const hit = ev.target && ev.target.closest ? ev.target.closest(".cbk-orb.ready") : null;
+    if (hit) {
+        _cbDragStart(ev);
+        return;
+    }
+    const B = _cf && _cf.bank;
+    if (!B || !B.classList || !B.classList.contains("yours"))
+        return;
+    let o = null, bd = Infinity;
+    for (const q of B.querySelectorAll(".cbk-orb.ready")) {
+        const r = q.getBoundingClientRect(), d = Math.hypot(r.left + r.width / 2 - ev.clientX, r.top + r.height / 2 - ev.clientY);
+        if (d < bd) {
+            bd = d;
+            o = q;
+        }
+    }
+    if (o)
+        _cbDragStart({ target: o, clientX: ev.clientX, clientY: ev.clientY, pointerId: ev.pointerId, preventDefault: () => ev.preventDefault(), stopPropagation: () => ev.stopPropagation() });
 }
 function _cfLink(L) {
     if (typeof document === "undefined" || !_cf || !_cf.bank)

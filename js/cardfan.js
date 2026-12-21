@@ -226,12 +226,18 @@ function _cfBank(E) {
     const orbit = B.querySelector(".cbk-orbit"), num = B.querySelector(".cbk-n"); if (!orbit || !num) return;
     orbit.innerHTML = S.energy.map((el, i) => '<i class="cbk-orb' + (yours ? " ready" : "") + (i >= from ? " cbk-new" : "") + '" data-kind="energy" data-id="' + _cfEsc(el) + '" style="--k:' + _cfBankCol(el) + ";--a:" + Math.round(i * 360 / Math.max(1, n)) + "deg" + (i >= from ? ";--d:" + (CF_BANK.fly + (i - from) * CF_BANK.gap) + "ms" : "") + '" title="' + _cfEsc((typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY: drag it onto one of yours") + '">' + _cfBankIcon(el, Math.round(sz * 0.62)) + '</i>').join("");
     num.innerHTML = n + "<small>/" + S.cap + "</small>";
-    if (B.classList) { B.classList.toggle("full", n >= S.cap); B.classList.toggle("empty", !n); }
+    if (B.classList) { B.classList.toggle("full", n >= S.cap); B.classList.toggle("empty", !n); B.classList.toggle("yours", yours && n > 0); }   // (yours: the whole ring takes a press, _cfBankDown)
     if (B.setAttribute) B.setAttribute("aria-label", "Energy bank: " + n + " of " + S.cap);
     if (fresh) { _cf.linkId = L.id; _cfLink(L); }
 }
-function _cfBankDown(ev) {   // an orb pressed: lifted as an energy card of the hand was (js/cardbattle.js _cbDragStart: only ready in your planning)
-    const o = ev.target && ev.target.closest ? ev.target.closest(".cbk-orb") : null; if (!o || typeof _cbDragStart !== "function") return; _cbDragStart(ev);
+// an orb pressed: lifted as an energy card of the hand was (js/cardbattle.js _cbDragStart: only ready in your planning). A PRESS ANYWHERE ON THE RING (2026-12-21; the owner: "I want the
+// players to be able to move the energy from their bank to their followers on the side roster"; the drag was there, but an orb is about 20 px and spinning, and a finger 20 px off lifted nothing):
+// in your planning the whole ring takes the press (#cbBank.yours), and the orb nearest the finger is lifted. The agent's, provisional
+function _cfBankDown(ev) {
+    if (typeof _cbDragStart !== "function") return; const hit = ev.target && ev.target.closest ? ev.target.closest(".cbk-orb.ready") : null; if (hit) { _cbDragStart(ev); return; }
+    const B = _cf && _cf.bank; if (!B || !B.classList || !B.classList.contains("yours")) return; let o = null, bd = Infinity;
+    for (const q of B.querySelectorAll(".cbk-orb.ready")) { const r = q.getBoundingClientRect(), d = Math.hypot(r.left + r.width / 2 - ev.clientX, r.top + r.height / 2 - ev.clientY); if (d < bd) { bd = d; o = q; } }
+    if (o) _cbDragStart({ target: o, clientX: ev.clientX, clientY: ev.clientY, pointerId: ev.pointerId, preventDefault: () => ev.preventDefault(), stopPropagation: () => ev.stopPropagation() });
 }
 function _cfLink(L) {   // THE LINK, shown: from the Instinct strip to the bank
     if (typeof document === "undefined" || !_cf || !_cf.bank) return; const B = _cf.bank, host = B.parentNode; if (!host) return;

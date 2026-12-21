@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-21
 
+### Branch `claude/friendly-thompson-w581x0` (over `2026-11-17mu`, not stamped) · THE BANK TAKES A PRESS ANYWHERE ON ITS RING
+- **The ask** (the owner, 2026-12-21): "I want the players to be able to move the energy from their bank to their followers on the side roster."
+- **What was there:** dragging an orb from the bank onto a follower's plate in the side roster already laid the energy on it (the plate lighting gold under the finger). Tried with real touch events in a real browser at 1133 × 690 and 744 × 1080: it worked with the finger within about 12 px of an orb's middle, but an orb is about 20 px and spinning, and 20 px off nothing was lifted; a press on the ring's middle (the count) did nothing.
+- **Changed** (`js/cardfan.js` `_cfBankDown`, game.html `#cbBank.yours`): in your planning the whole ring takes a press and lifts the orb nearest the finger. The agent's, provisional.
+- **Checked:** `tests/cardfan.js` THE BANK (the ring's middle pressed: an orb lifted; let go of, back), at 1024 × 768 and 820 × 1180; real touch in a real browser (the ring's middle and 20 px off an orb: lifted and laid on the Brawler's plate; 30 px off, outside the ring, nothing). Not seen on a real iPad.
+
 ### Build `2026-11-17mu` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17mt`) · THE BATTLE SCREEN'S TOP CORNERS: EACH CORNER A JOB
 - **The ask** (the owner, 2026-12-21): "absolute chaos on the battle screen when it comes to seeing the energy bank and the little camera shifting switches and everything clustered at the top left. So let's redesign that for small iPads as well as regular size iPads." Three drafts on the real page at an iPad mini's sizes; the owner picked **"B: each corner a job"** (passed over: A, one tidy column at the top left; C, the camera tucked behind one button).
 - **The top left** (glass look only): THE ENERGY BANK in the corner itself, a tenth smaller (94 px), the log's last lines under it, 300 px wide (was 470), in the squad shelf's column, out of the open part of the screen the battle's camera fits the fighters into; a long log line wraps onto a second instead of being cut. game.html `#cbBank`, `.cb-peek`.
