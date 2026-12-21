@@ -64,7 +64,7 @@ function _cfChipCol(ch, f) {
 // creature's picture in a hexagon standing out of the plate's left end (the Command Center's thumbnail, js/commandcenter.js _ccThumb; the cube's own, _cbYouThumb), its name and level, its health
 // as a segmented bar (green, yellow under 60%, red under 30%) with its numbers, and each energy on it an orb of its element's colour with the element's icon (js/icons.js), a ring spinning round it.
 // The old words stay in the chip, out of sight, for a screen reader and the tests. The look, the segments and the colours' steps are the agent's.
-const CF_PLATE = { segs: 12, mid: 0.6, low: 0.3, thumb: 96, youRow: 0, youFit: 0.86 };   // (youRow: the cube's facing in its sheet, js/hdsprites.js hdRow: 0 turned to the side)
+const CF_PLATE = { segs: 12, mid: 0.6, low: 0.3, thumb: 144, youRow: 0, youFit: 0.86 };   // (thumb: the picture's canvas, 144 since 2026-12-21: about the plate's window at an iPad's 2 pixels a point, 96 was stretched soft; youRow: the cube's facing in its sheet, js/hdsprites.js hdRow: 0 turned to the side)
 const _cfThumbs = new Map();   // a unit's picture, drawn once (its key: the unit's id, form and element), the same canvas moved into each new plate
 function _cfThumb(f, you, col, tile) {   // (tile: its 2ND roster tile's own copy, 2026-12-19: one canvas cannot stand in two plates)
     const key = (you ? "you|" + col : (f.uid || f.id || "") + "|" + (f.evolved || "") + "|" + (f.element || "")) + (tile ? "|" + tile : ""); let cv = _cfThumbs.get(key);
@@ -195,7 +195,7 @@ function cardFanSync(E, html, away) {
     if (_cf.orb) return;   // (an orb held on its plate, REARRANGING: nothing made anew under the finger)
     const sq = (typeof _cb !== "undefined" && _cb.squad) || [], live = sq.map(f => f ? (typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.round(f.health || 0)) + ":" + (typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).join("") : "") + "/" + (typeof cardBattleEnergyFresh === "function" ? cardBattleEnergyFresh(f).join("") : "") + ":" + (typeof cardBattleCharged === "function" ? cardBattleCharged(f).map(t => t.tag).join("+") : "") : "").join(",");
     const key = html + "|" + live + "|" + sq.map(f => f && _cfMayReset(f) ? 1 : 0).join("") + "|" + _cf.view + "|" + (typeof innerWidth === "number" ? innerWidth + "x" + innerHeight : "") + "|" + (typeof cubeIsOpen === "function" && cubeIsOpen() ? "open" : "") + (typeof cubePower === "function" ? cubePower() : "") + "|" + _cfRobKey();
-    if (_cf.key !== key) { _cf.key = key; _cf.html = html; _cfBuild(html); _cf.costK = null; _cfBankDock(); }   // (THE ENERGY CONDUIT over the shelf made anew)
+    if (_cf.key !== key) { _cf.key = key; _cf.html = html; _cfBuild(html); _cf.costK = null; _cfSquadLean(); _cfBankDock(); }   // (THE ENERGY CONDUIT over the shelf made anew)
     _cfCostLight();
 }
 // THE DECK HELPER (the drone by the hand, DECK n · USED n, SEARCH ENERGY, REFRESH HAND; 2026-12-20) REMOVED the same day (the owner: "I'm sorry I had you make this whole little deck bot thing,
@@ -256,6 +256,16 @@ function _cfBankDock() {
     const B = _cf && _cf.bank; if (!B || !B.style) return; const sq = _cf.el && _cf.el.querySelector ? _cf.el.querySelector(".cf-squad") : null, glass = typeof document !== "undefined" && !!document.body && !document.body.classList.contains("noglass");
     if (!glass || !sq || !sq.offsetWidth) { B.style.left = B.style.bottom = B.style.width = ""; return; }
     const H = _cf.el.clientHeight || (typeof innerHeight === "number" ? innerHeight : 768); B.style.left = (sq.offsetLeft + 4) + "px"; B.style.width = (sq.offsetWidth - 8) + "px"; B.style.bottom = (H - sq.offsetTop + 4) + "px";
+}
+// THE PLATES FOLLOW THE SHELF'S LEAN (the owner, 2026-12-21, the lower plates circled where their right ends went past the shelf's slanted edge, "shown corrections by shifting it to the
+// left"): in the glass look the shelf leans with the kit (skewX(--gl-sk) about its middle) and each plate leans about its own, so each plate is moved sideways by the shelf's lean at its own
+// height (--lean, game.html): right above the shelf's middle, left below it. Read once each time the fan is made anew; none without the glass look
+function _cfSquadLean() {
+    const sq = _cf && _cf.el && _cf.el.querySelector ? _cf.el.querySelector(".cf-squad") : null; if (!sq || !sq.querySelectorAll) return;
+    const B = typeof document !== "undefined" ? document.body : null; let t = 0;
+    if (B && B.classList && !B.classList.contains("noglass") && typeof getComputedStyle === "function") { const cs = getComputedStyle(B), a = cs && typeof cs.getPropertyValue === "function" ? parseFloat(cs.getPropertyValue("--gl-sk")) : NaN; if (isFinite(a)) t = Math.tan(a * Math.PI / 180); }   // (a test's stand-in page: no lean)
+    const mid = (sq.offsetHeight || 0) / 2;
+    for (const c of sq.querySelectorAll(".cf-chip, .cf-rob")) if (c.style && typeof c.style.setProperty === "function") c.style.setProperty("--lean", (t && c.offsetHeight ? (c.offsetTop + c.offsetHeight / 2 - mid) * t : 0).toFixed(1) + "px");
 }
 function _cfBankDown(ev) {
     if (typeof _cbDragStart !== "function") return; const hit = ev.target && ev.target.closest ? ev.target.closest(".cbk-orb.ready") : null; if (hit) { _cbDragStart(ev); return; }

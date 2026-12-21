@@ -485,6 +485,14 @@ const IMG_MAP = {
     "img/hd/egg_ice.png": "img/hd/egg_ice.webp?v=b6113c96",
     "img/hd/egg_neutral.png": "img/hd/egg_neutral.webp?v=34445e7e",
     "img/hd/egg_toxic.png": "img/hd/egg_toxic.webp?v=70e8ed0e",
+    "img/hd/eggpic_blossom.png": "img/hd/eggpic_blossom.webp?v=a4400071",
+    "img/hd/eggpic_core.png": "img/hd/eggpic_core.webp?v=12d710f6",
+    "img/hd/eggpic_electric.png": "img/hd/eggpic_electric.webp?v=0c456d5e",
+    "img/hd/eggpic_fire.png": "img/hd/eggpic_fire.webp?v=7dc0f224",
+    "img/hd/eggpic_flux.png": "img/hd/eggpic_flux.webp?v=f3e44f17",
+    "img/hd/eggpic_ice.png": "img/hd/eggpic_ice.webp?v=1bfe7504",
+    "img/hd/eggpic_neutral.png": "img/hd/eggpic_neutral.webp?v=36531873",
+    "img/hd/eggpic_toxic.png": "img/hd/eggpic_toxic.webp?v=d55ff9d9",
     "img/hd/player.png": "img/hd/player.webp?v=bf6740cf",
     "img/hd/player_angry.png": "img/hd/player_angry.webp?v=861fe59a",
     "img/hd/player_coat.png": "img/hd/player_coat.webp?v=b136a579",
@@ -18519,11 +18527,64 @@ function _ccStripGlass(card, r) {
         eq.appendChild(t);
     }
 }
+const CC_EGG_PIC = { row: 1, col: 0, fit: 0.8, wait: 300, tries: 40, ground: [90, 206], core: [90, 86], shadow: [56, 17, 0.5], glow: [34, 0.55] };
+function _ccEggPic(cv, f) {
+    if (typeof _hdImg !== "function")
+        return 0;
+    const el = f.element, own = typeof HD_ELEMENTS !== "undefined" && HD_ELEMENTS.indexOf(el) >= 0, tint = !own && typeof HD_EGG_TINT !== "undefined" ? HD_EGG_TINT[el] : null, key = own ? el : "neutral";
+    const pic = _hdImg("eggpic_" + key), sheet = pic || typeof HD_BOX === "undefined" || !HD_BOX.egg ? null : _hdImg("egg_" + key);
+    if (!pic && !sheet)
+        return 0;
+    const g = cv.getContext && cv.getContext("2d");
+    if (!g)
+        return 0;
+    const B = pic ? { x: 0, y: 0, w: pic.naturalWidth || pic.width, h: pic.naturalHeight || pic.height } : { x: CC_EGG_PIC.col * HD_BOX.egg.cw, y: CC_EGG_PIC.row * HD_BOX.egg.ch, w: HD_BOX.egg.cw, h: HD_BOX.egg.ch };
+    const W = cv.width, H = cv.height, k = Math.min(W / B.w, H / B.h) * CC_EGG_PIC.fit;
+    g.clearRect(0, 0, W, H);
+    g.save();
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = "high";
+    const x0 = (W - B.w * k) / 2, y0 = (H - B.h * k) / 2, P = CC_EGG_PIC, rg = typeof g.createRadialGradient === "function";
+    if (pic && rg) {
+        const S = P.shadow, gx = x0 + P.ground[0] * k, gy = y0 + P.ground[1] * k, gr = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+        gr.addColorStop(0, "rgba(0,0,0," + S[2] + ")");
+        gr.addColorStop(1, "rgba(0,0,0,0)");
+        g.save();
+        g.translate(gx, gy);
+        g.scale(S[0] * k, S[1] * k);
+        g.fillStyle = gr;
+        g.beginPath();
+        g.arc(0, 0, 1, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
+    }
+    g.drawImage(pic || sheet, B.x, B.y, B.w, B.h, x0, y0, B.w * k, B.h * k);
+    const def = pic && rg && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(e => e.id === el) : null, gc = def ? (def.none ? null : def.color) : pic && rg && el !== "none" ? "#b4bcc8" : null;
+    if (gc) {
+        const R = P.glow[0] * k, cx = x0 + P.core[0] * k, cy = y0 + P.core[1] * k, gr = g.createRadialGradient(cx, cy, 0, cx, cy, R);
+        gr.addColorStop(0, gc);
+        gr.addColorStop(1, "rgba(0,0,0,0)");
+        g.save();
+        g.globalAlpha = P.glow[1];
+        g.fillStyle = gr;
+        g.fillRect(cx - R, cy - R, R * 2, R * 2);
+        g.restore();
+    }
+    if (tint) {
+        g.globalCompositeOperation = "source-atop";
+        g.globalAlpha = 0.45;
+        g.fillStyle = tint;
+        g.fillRect(0, 0, W, H);
+    }
+    g.restore();
+    return pic ? 2 : 1;
+}
 function _ccThumb(cv, f) {
     const g = cv.getContext && cv.getContext("2d");
     if (!g)
         return;
     g.clearRect(0, 0, cv.width, cv.height);
+    cv._ccEggFor = null;
     const d = f.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[f.evolved] : null, im = d && typeof _evoImg === "function" ? _evoImg(d) : null;
     if (im) {
         try {
@@ -18532,6 +18593,30 @@ function _ccThumb(cv, f) {
             return;
         }
         catch (e) { }
+    }
+    if (!d) {
+        let got = 0;
+        try {
+            got = _ccEggPic(cv, f);
+        }
+        catch (e) { }
+        if (got === 2)
+            return;
+        if (typeof _hdImg === "function" && typeof setTimeout === "function") {
+            cv._ccEggFor = f;
+            let n = 0;
+            const again = () => { if (cv._ccEggFor !== f)
+                return; let ok = 0; try {
+                ok = _ccEggPic(cv, f);
+            }
+            catch (e) { } if (ok === 2)
+                cv._ccEggFor = null;
+            else if (++n < CC_EGG_PIC.tries)
+                setTimeout(again, CC_EGG_PIC.wait); };
+            setTimeout(again, CC_EGG_PIC.wait);
+        }
+        if (got)
+            return;
     }
     g.save();
     const k = cv.width / 72;
@@ -39366,7 +39451,7 @@ function _cfChipCol(ch, f) {
         return typeof classColour === "function" && typeof playerClassKey !== "undefined" ? classColour(playerClassKey) : "#ffe733";
     return f && f.element && typeof energyColor === "function" ? energyColor(f.element) : "#19e6c1";
 }
-const CF_PLATE = { segs: 12, mid: 0.6, low: 0.3, thumb: 96, youRow: 0, youFit: 0.86 };
+const CF_PLATE = { segs: 12, mid: 0.6, low: 0.3, thumb: 144, youRow: 0, youFit: 0.86 };
 const _cfThumbs = new Map();
 function _cfThumb(f, you, col, tile) {
     const key = (you ? "you|" + col : (f.uid || f.id || "") + "|" + (f.evolved || "") + "|" + (f.element || "")) + (tile ? "|" + tile : "");
@@ -39639,6 +39724,7 @@ function cardFanSync(E, html, away) {
         _cf.html = html;
         _cfBuild(html);
         _cf.costK = null;
+        _cfSquadLean();
         _cfBankDock();
     }
     _cfCostLight();
@@ -39722,6 +39808,22 @@ function _cfBankDock() {
     B.style.left = (sq.offsetLeft + 4) + "px";
     B.style.width = (sq.offsetWidth - 8) + "px";
     B.style.bottom = (H - sq.offsetTop + 4) + "px";
+}
+function _cfSquadLean() {
+    const sq = _cf && _cf.el && _cf.el.querySelector ? _cf.el.querySelector(".cf-squad") : null;
+    if (!sq || !sq.querySelectorAll)
+        return;
+    const B = typeof document !== "undefined" ? document.body : null;
+    let t = 0;
+    if (B && B.classList && !B.classList.contains("noglass") && typeof getComputedStyle === "function") {
+        const cs = getComputedStyle(B), a = cs && typeof cs.getPropertyValue === "function" ? parseFloat(cs.getPropertyValue("--gl-sk")) : NaN;
+        if (isFinite(a))
+            t = Math.tan(a * Math.PI / 180);
+    }
+    const mid = (sq.offsetHeight || 0) / 2;
+    for (const c of sq.querySelectorAll(".cf-chip, .cf-rob"))
+        if (c.style && typeof c.style.setProperty === "function")
+            c.style.setProperty("--lean", (t && c.offsetHeight ? (c.offsetTop + c.offsetHeight / 2 - mid) * t : 0).toFixed(1) + "px");
 }
 function _cfBankDown(ev) {
     if (typeof _cbDragStart !== "function")

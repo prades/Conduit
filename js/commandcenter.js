@@ -676,10 +676,38 @@ function _ccStripGlass(card, r) {
         eq.appendChild(t);
     }
 }
+// AN UNEVOLVED FOLLOWER'S PICTURE (the owner, 2026-12-21: "The icon for unevolved followers is inaccurate. It's a big blurry blob when it should be a nice, cool, mechanical little creature
+// that I designed"): its egg, the clear glass egg on its dark metal legs with its element's crystal inside, one still frame facing the camera: its portrait (img/hd/eggpic_<element>.png,
+// the same model as its sheet baked at three times the pixels: design/evolutions/eggpics.js); while the portrait loads, the frame of its sheet the game draws it from (js/hdsprites.js).
+// NO ELEMENT and an element with no egg of its own the grey crystal, WATER's tinted as the game tints it (HD_EGG_TINT). Every small picture of a follower is drawn here (the roster's
+// plates, the squad bar, the member card, the INFO card, the talking box...). Till then a glossy orb in the element's colour, kept now only while neither has loaded (drawn again when one
+// comes, unless the canvas has been given another follower meanwhile). As the game draws it on the floor (js/hdsprites.js drawHdEgg): a soft shadow at its feet, and its crystal's glow in its
+// element's colour (none with NO ELEMENT, unlit). The facing, the fit, the shadow's and the glow's sizes the agent's, provisional
+const CC_EGG_PIC = { row: 1, col: 0, fit: 0.8, wait: 300, tries: 40, ground: [90, 206], core: [90, 86], shadow: [56, 17, 0.5], glow: [34, 0.55] };   // (ground, core: where the feet and the crystal are in a portrait, px; shadow: half its width and height, its darkness; glow: its radius, its strength)
+function _ccEggPic(cv, f) {
+    if (typeof _hdImg !== "function") return 0;
+    const el = f.element, own = typeof HD_ELEMENTS !== "undefined" && HD_ELEMENTS.indexOf(el) >= 0, tint = !own && typeof HD_EGG_TINT !== "undefined" ? HD_EGG_TINT[el] : null, key = own ? el : "neutral";
+    const pic = _hdImg("eggpic_" + key), sheet = pic || typeof HD_BOX === "undefined" || !HD_BOX.egg ? null : _hdImg("egg_" + key); if (!pic && !sheet) return 0;
+    const g = cv.getContext && cv.getContext("2d"); if (!g) return 0; const B = pic ? { x: 0, y: 0, w: pic.naturalWidth || pic.width, h: pic.naturalHeight || pic.height } : { x: CC_EGG_PIC.col * HD_BOX.egg.cw, y: CC_EGG_PIC.row * HD_BOX.egg.ch, w: HD_BOX.egg.cw, h: HD_BOX.egg.ch };
+    const W = cv.width, H = cv.height, k = Math.min(W / B.w, H / B.h) * CC_EGG_PIC.fit;
+    g.clearRect(0, 0, W, H); g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+    const x0 = (W - B.w * k) / 2, y0 = (H - B.h * k) / 2, P = CC_EGG_PIC, rg = typeof g.createRadialGradient === "function";
+    if (pic && rg) { const S = P.shadow, gx = x0 + P.ground[0] * k, gy = y0 + P.ground[1] * k, gr = g.createRadialGradient(0, 0, 0, 0, 0, 1); gr.addColorStop(0, "rgba(0,0,0," + S[2] + ")"); gr.addColorStop(1, "rgba(0,0,0,0)");
+        g.save(); g.translate(gx, gy); g.scale(S[0] * k, S[1] * k); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1, 0, Math.PI * 2); g.fill(); g.restore(); }   // (the shadow at its feet, under it)
+    g.drawImage(pic || sheet, B.x, B.y, B.w, B.h, x0, y0, B.w * k, B.h * k);
+    const def = pic && rg && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(e => e.id === el) : null, gc = def ? (def.none ? null : def.color) : pic && rg && el !== "none" ? "#b4bcc8" : null;
+    if (gc) { const R = P.glow[0] * k, cx = x0 + P.core[0] * k, cy = y0 + P.core[1] * k, gr = g.createRadialGradient(cx, cy, 0, cx, cy, R); gr.addColorStop(0, gc); gr.addColorStop(1, "rgba(0,0,0,0)");
+        g.save(); g.globalAlpha = P.glow[1]; g.fillStyle = gr; g.fillRect(cx - R, cy - R, R * 2, R * 2); g.restore(); }   // (its crystal's glow, as on the floor; js/hdsprites.js: 0.4 to 0.55 there, breathing)
+    if (tint) { g.globalCompositeOperation = "source-atop"; g.globalAlpha = 0.45; g.fillStyle = tint; g.fillRect(0, 0, W, H); }   // (as js/hdsprites.js _hdTinted washes the sheet)
+    g.restore(); return pic ? 2 : 1;   // (2 the portrait; 1 the sheet's frame only, the portrait tried again; 0 nothing yet)
+}
 function _ccThumb(cv, f) {
-    const g = cv.getContext && cv.getContext("2d"); if (!g) return; g.clearRect(0, 0, cv.width, cv.height);
+    const g = cv.getContext && cv.getContext("2d"); if (!g) return; g.clearRect(0, 0, cv.width, cv.height); cv._ccEggFor = null;
     const d = f.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[f.evolved] : null, im = d && typeof _evoImg === "function" ? _evoImg(d) : null;
     if (im) { try { const C = d.cell || 144, k = C / 144; evoCellPart(g, im, d.sheet, C, 0, 2, 8 * k, 6 * k, 128 * k, 128 * k, 0, 0, cv.width, cv.height); return; } catch (e) {} }   // (the form's own cell: the Electro Skink's is 192)
+    if (!d) { let got = 0; try { got = _ccEggPic(cv, f); } catch (e) {} if (got === 2) return;
+        if (typeof _hdImg === "function" && typeof setTimeout === "function") { cv._ccEggFor = f; let n = 0; const again = () => { if (cv._ccEggFor !== f) return; let ok = 0; try { ok = _ccEggPic(cv, f); } catch (e) {} if (ok === 2) cv._ccEggFor = null; else if (++n < CC_EGG_PIC.tries) setTimeout(again, CC_EGG_PIC.wait); }; setTimeout(again, CC_EGG_PIC.wait); }
+        if (got) return; }   // (its portrait still loading: the sheet's frame, else the orb below, meanwhile)
     g.save(); const k = cv.width / 72; if (k !== 1) g.scale(k, k);   // (drawn for 72 px: the carousel's big picture is the same, scaled, and an egg's is a glossy orb)
     g.fillStyle = _ccColour(f.element); g.globalAlpha = 0.85; g.beginPath();
     {
