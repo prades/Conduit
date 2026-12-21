@@ -108,6 +108,11 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         globalThis.__clear = () => { actors = actors.filter(a => !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; energyReset(); };`);
 
     group('THE CLASS IT EVOLVES INTO (js/energy.js energyEvolve\'s role; the owner, 2026-12-20: "Evolve into any class")');
+    check('EVERY EVOLVE OPENS THE ROOM (the owner, 2026-12-21: "Evolve should bring up the new evolution room"): the old picker (js/cardsui.js energyEvolvePick, the roster\'s EVOLVE chips) tries the room first; the room\'s own failure opens the picker without trying it again', () => {
+        const cu = rd('js/cardsui.js'), er = rd('js/evolveroom.js');
+        ok(/function energyEvolvePick\(f, el, noRoom\) \{\n    if \(!noRoom && typeof evolveRoomOpen === "function" && evolveRoomOpen\(f\)\) return true;/.test(cu), 'the picker does not try the room first');
+        ok(/energyEvolvePick\(f, null, true\)/.test(er), 'the room\'s failure would try the room again');
+    });
     check('without a class, as before: its own class\'s form; a class given: that class\'s form, the card given up, its class the form\'s for good; the same class given is as none', () => {
         const r = J(`(function(){ __clear(); energyAdd('ice', 3); const a = __mk('brawler'), b = __mk('brawler'), c = __mk('camper');
             const o = { a: [energyEvolve(a, 'ice'), a.evolved, a.role].join(), why: energyEvolveWhyNot(b, 'ice', 'sniper'), b: [energyEvolve(b, 'ice', 'sniper'), b.evolved, b.role, b.element].join(), c: [energyEvolve(c, 'ice', 'camper'), c.evolved, c.role].join(), ice: energyCount('ice') };

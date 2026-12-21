@@ -159,7 +159,7 @@ function evolveRoomStep(now) {
 function _erFail(e) {
     const f = EVOROOM.f; EVOROOM.err = String((e && e.message) || e); evolveRoomClose();
     if (typeof console !== "undefined" && console.warn) console.warn("the evolve room is off: " + EVOROOM.err);
-    if (f && typeof energyEvolvePick === "function") energyEvolvePick(f, null);
+    if (f && typeof energyEvolvePick === "function") energyEvolvePick(f, null, true);   // (true: not the room again)
 }
 
 // ── ACCEPT: the form under the pointer taken: its card given up (or the Crystal's given and spent), it evolves into it as that class, the room shut. True when it did

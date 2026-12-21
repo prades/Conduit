@@ -939,9 +939,10 @@ function _energyEvolveRow(f, cls) {
     return row;
 }
 // the picker over the roster: one card for each element you hold, named with how many and the form it would take; a tap gives one up for good (js/energy.js energyEvolve)
-function energyEvolvePick(f, el) {
+function energyEvolvePick(f, el, noRoom) {
+    if (!noRoom && typeof evolveRoomOpen === "function" && evolveRoomOpen(f)) return true;   // (the owner, 2026-12-21: "Evolve should bring up the new evolution room": THE EVOLVE ROOM, js/evolveroom.js, wherever it can open; this picker only where it cannot, or after the room failed: noRoom)
     const cards = energyHeldElements().map(x => { const c = energyCardOf(x), d = typeof evolutionForElement === "function" ? evolutionForElement(f, x) : null; c.name = c.name + " ×" + energyCount(x); c.text = d ? "GIVE ONE UP FOR GOOD · " + _cpWho(f) + " EVOLVES INTO THE " + d.name : "NO " + energyLabel(x) + " FORM FOR ITS CLASS YET"; return c; });
-    return cardPickOpen({ key: "evolve", title: "EVOLVE · " + _cpWho(f), sub: "GIVE UP ONE ENERGY CARD FOR GOOD · IT TAKES THAT ELEMENT AND ITS FORM", col: el && energyElementOk(el) ? energyColor(el) : "#ffe733", cur: null, noEmpty: true,
+    return cardPickOpen({ who: f, key: "evolve", title: "EVOLVE · " + _cpWho(f), sub: "GIVE UP ONE ENERGY CARD FOR GOOD · IT TAKES THAT ELEMENT AND ITS FORM", col: el && energyElementOk(el) ? energyColor(el) : "#ffe733", cur: null, noEmpty: true,
         note: "TAP A CARD TO GIVE IT UP · IT CANNOT BE UNDONE", cards, why: c => energyEvolveWhyNot(f, c.el), put: id => energyEvolve(f, energyCardEl(id)) });
 }
 // what its energy cards do now, in a line
@@ -960,7 +961,7 @@ function energyRowNote(f, held, ready) {
 function energyFollowerPick(f, slot) {
     const cur = energySlots(f)[slot], els = energyHeld().filter(el => el !== cur).concat(cur ? [cur] : []);
     const cards = els.map(el => { const c = energyCardOf(el); if (el !== cur) c.name = c.name + " ×" + energyCount(el); return c; });
-    return cardPickOpen({ key: "energy" + slot, title: "ENERGY " + (slot + 1) + " · " + _cpWho(f), sub: f.evolved ? "ITS OWN ELEMENT: ITS NEXT ATTACK · ANOTHER: A HYBRID" : "ITS ELEMENT · USED UP WHEN IT EVOLVES", col: cur ? energyColor(cur) : "#cfd8e3",
+    return cardPickOpen({ who: f, key: "energy" + slot, title: "ENERGY " + (slot + 1) + " · " + _cpWho(f), sub: f.evolved ? "ITS OWN ELEMENT: ITS NEXT ATTACK · ANOTHER: A HYBRID" : "ITS ELEMENT · USED UP WHEN IT EVOLVES", col: cur ? energyColor(cur) : "#cfd8e3",
         cur: cur ? "energy:" + cur : null, cards, why: c => energyWhyNot(f, slot, c.el), put: id => energyPut(f, slot, energyCardEl(id)) });
 }
 // ITS SPECIAL ATTACK (the owner, 2026-11-06: "You must change it in a separate menu inside of index/roster card system. Including access main hud"): a slot of its own under CARD 1 and CARD 2, its picker listing the card
@@ -978,13 +979,14 @@ function _cpOff(card, fits, inHand, none) { return card || fits ? null : inHand 
 // CARDS screen's card: its art, its name and kind, and its short text), sliding sideways. EMPTY comes first (it takes the card off); the card worn is marked WORN. A card the slot cannot take is not shown
 // (the owner, 2026-11-07: "don't display cards that aren't available to the follower, and use shortened text"). A tap on a card puts it on and the pop-out closes; ✕, a tap outside the box or Escape closes it
 // with nothing changed. (The HUD's pop-out keeps its list, the same cards with the same short text: js/squadfly.js.)
-let _cpOpen = null;   // { key, title, sub, col, cur, cards, why(c) -> reason or null, put(id or null) }
+let _cpOpen = null;   // { key, title, sub, col, cur, cards, why(c) -> reason or null, put(id or null), who (the follower, or "you": the glass look's column) }
 function cardPickIsOpen() { return !!_cpOpen; }
 function cardPickOpen(o) {
     if (!o || typeof document === "undefined" || !document.body) return false;
     _cpOpen = o; let root = document.getElementById("cardPick");
     if (!root) { root = _cdEl("div"); root.id = "cardPick"; root.setAttribute("role", "dialog"); document.body.appendChild(root); root.addEventListener("click", ev => { if (ev.target === root) cardPickClose(); }); }
     _cpRender(root); if (root.classList) root.classList.add("open");
+    if (typeof root._cpGo === "function") root._cpGo();   // (shown: the row centred now, and again on the next frame)
     return true;
 }
 function cardPickClose() {
@@ -1005,30 +1007,69 @@ function _cpRender(root) {
         t.appendChild(_cdEl("span", "cp-nm", c ? c.name : "EMPTY"));   // (first: the tile reads as the card's name)
         const st = c ? (worn ? "WORN" : "") : cur ? "TAKE IT OFF" : ""; if (st) t.appendChild(_cdEl("span", "cp-st", st));
         if (c) { t.appendChild(_cdChip(c, true)); t.appendChild(_cdCard(c, "")); } else { const e = _cdEl("div", "cp-blank"); e.appendChild(_cdEl("span", null, "EMPTY")); t.appendChild(e); }   // (WORN is the tile's own mark: the card's face keeps no state line)
+        if (c) { t.style.setProperty("--e", _cpCol(c)); if (!worn && !o.noEmpty) t.appendChild(_cdEl("span", "cp-rep", curCard ? "REPLACES " + curCard.name : "INTO THE EMPTY SLOT")); }   // (IN GLASS: its glow, and what it replaces)
         if (off) t.disabled = true; else _cdClick(t, () => { o.put(id); cardPickClose(); });
         rail.appendChild(t);
     };
+    const curCard = cur ? o.cards.find(c => c.id === cur) || null : null;
     if (!o.noEmpty) tile(null); for (const c of shown) tile(c);   // (noEmpty: nothing to take off, EVOLVE's picker)
+    _cpSide(box, o, curCard);
     const arrow = (cls, dir, label) => { const a = _cdEl("button", "cp-arrow " + cls, label); a.type = "button"; a.setAttribute("aria-label", dir < 0 ? "BACK" : "ON"); _cdClick(a, () => { const w = ((rail.children[1] || rail.firstChild || {}).offsetWidth || 240) + 18; if (typeof rail.scrollBy === "function") rail.scrollBy({ left: dir * w, behavior: "smooth" }); else rail.scrollLeft += dir * w; }); return a; };
     wrap.appendChild(arrow("prev", -1, "‹")); wrap.appendChild(rail); wrap.appendChild(arrow("next", 1, "›")); box.appendChild(wrap);
     box.appendChild(_cdEl("div", "cp-note", shown.some(c => c.id !== cur) ? o.note || "TAP A CARD TO PUT IT ON" : o.cards.length ? "NO OTHER CARD FITS" : o.noEmpty ? "NO ENERGY CARDS · THEY COME IN PACKS" : "NO CARDS IN YOUR HAND"));
     root.appendChild(box);
-    const sel = rail.querySelector ? (rail.querySelector(".cp-tile.worn") || rail.children[1] || rail.firstChild) : null;   // (the card worn in the middle, else the first card)
-    const centre = () => { if (sel && Number.isFinite(sel.offsetLeft) && rail.clientWidth) rail.scrollLeft = sel.offsetLeft + sel.offsetWidth / 2 - rail.clientWidth / 2; };
-    if (typeof requestAnimationFrame === "function") requestAnimationFrame(centre); else centre();
+    const vis = t => !!t && !(t.offsetWidth === 0 && t.getClientRects && !t.getClientRects().length);   // (in glass the card worn is out of the row: the column's)
+    const pick = () => { const worn0 = rail.querySelector ? rail.querySelector(".cp-tile.worn") : null; return vis(worn0) ? worn0 : [...rail.children].find(t => vis(t) && !(t.classList && (t.classList.contains("worn") || t.classList.contains("empty")))) || rail.children[1] || rail.firstChild || null; };   // (the card worn in the middle, else the first card: chosen once the screen is shown)
+    const centre = () => { const sel = pick(); if (sel && Number.isFinite(sel.offsetLeft) && rail.clientWidth) { const sb = rail.style.scrollBehavior; rail.style.scrollBehavior = "auto"; rail.scrollLeft = sel.offsetLeft + sel.offsetWidth / 2 - rail.clientWidth / 2; rail.style.scrollBehavior = sb; } _cpCentre(rail); };   // (opened on it at once, not slid to)
+    root._cpGo = centre; if (root.classList && root.classList.contains("open")) centre(); if (typeof requestAnimationFrame === "function") requestAnimationFrame(centre); else centre();
+    let q = false; rail.addEventListener("scroll", () => { if (q) return; q = true; const go = () => { q = false; _cpCentre(rail); }; if (typeof requestAnimationFrame === "function") requestAnimationFrame(go); else go(); });
+}
+// THE EQUIP LIBRARY IN GLASS (the owner, 2026-12-21: "Make it [glass], make it more appealing"; draft B, "I like B, but one of the cards, it looks like it's cut off a little bit. Just fix that";
+// docs/UI-STYLE.md "The equip library in glass"): the glass look's own parts, shown only there (game.html THE EQUIP LIBRARY IN GLASS): a column at the left with the slot, the follower (its picture,
+// name, level, element and class) and the card worn now, pinned while the others slide; each card glowing in its colour with a line, REPLACES (its name) or INTO THE EMPTY SLOT; the card nearest
+// the row's middle bigger and lit (.ctr), the row three cards wide so none is cut when it stops. The card worn stays in the row for the old look (hidden in glass: it is the column's).
+function _cpCol(c) { try { return typeof _cdKindCol === "function" ? _cdKindCol(c) : "#8fe3ff"; } catch (e) { return "#8fe3ff"; } }
+function _cpCentre(rail) {
+    const kids = rail.children; if (!kids || !kids.length || !rail.getBoundingClientRect) return;
+    const r = rail.getBoundingClientRect(), mid = r.left + r.width / 2; let best = null, bd = Infinity;
+    for (const t of kids) { if (t.offsetParent === null && t.getClientRects && !t.getClientRects().length) continue; const b = t.getBoundingClientRect(), d = Math.abs(b.left + b.width / 2 - mid); if (d < bd) { bd = d; best = t; } }
+    for (const t of kids) if (t.classList) t.classList.toggle("ctr", t === best);
+}
+function _cpSide(box, o, cur) {
+    const side = _cdEl("div", "cp-side"), [slot, ...rest] = String(o.title || "").split(" · ");
+    side.appendChild(_cdEl("div", "cp-sslot", slot)); side.appendChild(_cdEl("div", "cp-ssub", o.side || (o.noEmpty ? "GIVE ONE UP FOR GOOD" : "CHOOSE A CARD")));
+    const f = o.who && typeof o.who === "object" ? o.who : null;
+    if (f) {
+        const pic = _cdEl("div", "cp-spic"), cv = _cdEl("canvas"); cv.width = cv.height = 280; pic.appendChild(cv); side.appendChild(pic);
+        try { if (typeof _ccThumb === "function") _ccThumb(cv, f); } catch (e) {}
+        const el = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(e => e.id === f.element) : null; if (el) side.style.setProperty("--fc", el.color);
+        const cls = ({ brawler: "BRAWLER", sniper: "MAGE", camper: "TECHNICIAN" })[f.role === "hybrid" ? "brawler" : f.role] || "BRAWLER";
+        side.appendChild(_cdEl("div", "cp-snm", _cpWho(f)));
+        const sub = _cdEl("div", "cp-ssb"); sub.appendChild(_cdEl("span", null, "LV " + (f.level || 1) + " · ")); sub.appendChild(_cdEl("b", null, el ? String(el.label || el.id).toUpperCase() : "NEUTRAL")); sub.appendChild(_cdEl("span", null, " · " + cls + (f.evolved ? " · EVOLVED" : ""))); side.appendChild(sub);
+    } else side.appendChild(_cdEl("div", "cp-snm", rest.length ? rest.join(" · ") : o.who === "you" ? "YOU" : ""));
+    if (!o.noEmpty) {
+        side.appendChild(_cdEl("div", "cp-sk", "WORN NOW"));
+        if (cur) {
+            const chip = _cdEl("div", "cp-schip"), ic = _cdEl("span", "cp-sci"); chip.style.setProperty("--e", _cpCol(cur));
+            ic.innerHTML = typeof cardIconHas === "function" && cardIconHas(cur.id) ? cardIconSvg(cur.id) : "◆"; chip.appendChild(ic);
+            let kind = "", text = cur.text || ""; try { if (typeof equipKindLabel === "function") kind = equipKindLabel(cur) || ""; } catch (e) {} try { if (typeof equipShortText === "function" && cur.kind !== "energy") text = equipShortText(cur) || text; } catch (e) {}
+            chip.appendChild(_cdEl("i", null, kind)); chip.appendChild(_cdEl("b", null, cur.name)); chip.appendChild(_cdEl("span", null, text)); side.appendChild(chip);
+        } else side.appendChild(_cdEl("div", "cp-schip none", "EMPTY SLOT"));
+    }
+    box.appendChild(side);
 }
 // the pickers: a follower's CARD 1 or CARD 2, its SPECIAL ATTACK, your own slot
 function _cpWho(f) { return typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "FOLLOWER"; }
 function equipFollowerPick(f, slot) {
-    return cardPickOpen({ key: "card" + slot, title: "CARD " + (slot + 1) + " · " + _cpWho(f), col: "#ffe733", cur: equipSlots(f)[slot] || null,
+    return cardPickOpen({ who: f, key: "card" + slot, title: "CARD " + (slot + 1) + " · " + _cpWho(f), col: "#ffe733", cur: equipSlots(f)[slot] || null,
         cards: equipUsableCards().filter(c => !c.attack), why: c => equipWhyNot(f, c.id, slot), put: id => equipPut(f, slot, id) });
 }
 function equipSpecialPick(f) {
-    return cardPickOpen({ key: "special", title: "SPECIAL ATTACK · " + _cpWho(f), sub: "ITS PRIMARY ATTACK WHILE SET", col: "#ff9a3a", cur: f.special || null,
+    return cardPickOpen({ who: f, key: "special", title: "SPECIAL ATTACK · " + _cpWho(f), sub: "ITS PRIMARY ATTACK WHILE SET", col: "#ff9a3a", cur: f.special || null,
         cards: equipSpecialCards(), why: c => equipSpecialWhyNot(f, c.id), put: id => equipSpecialPut(f, id) });
 }
 function equipPlayerPick(slot) {
-    return cardPickOpen({ key: "pslot" + slot, title: "YOUR SLOT " + (slot + 1), col: "#ffe733", cur: equipPlayer[slot] || null,
+    return cardPickOpen({ who: "you", key: "pslot" + slot, title: "YOUR SLOT " + (slot + 1), col: "#ffe733", cur: equipPlayer[slot] || null,
         cards: equipUsableCards(), why: c => equipPlayerWhyNot(c.id, slot), put: id => equipPlayerPut(slot, id) });
 }
 // ── EQUIP NOW (build 2026-11-07rr; the owner: "whenever you open up a new pack or whenever you're looking through your collection, you can select equip now and it pulls up a sliding roster menu where you can
