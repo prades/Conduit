@@ -48,6 +48,8 @@ const CSS = `
 #flyDraft .fd-pic .fd-ft.top { top: 8px; bottom: auto; align-items: flex-start; }
 #flyDraft .fd-tube.pw u { background: linear-gradient(180deg, #ffd9c4, #ff7a45 60%, #e0451f); } #flyDraft .fd-tube.spd u { background: linear-gradient(180deg, #d4f6ff, #3fd2ff 60%, #1a9ee0); }
 #flyDraft .fd-st2 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } #flyDraft .fd-st2 .fd-btn { height: 50px; min-width: 0; padding: 0; font-size: 9px; gap: 4px; letter-spacing: 0.06em; } #flyDraft .fd-st2 .fd-btn svg { width: 20px; height: 20px; transform: skewX(calc(var(--gl-sk) * -1)); }
+#flyDraft.short { height: 282px; } #flyDraft.short .fd-pic { height: 192px; } #flyDraft.short .fd-evo { top: 222px; height: 38px; }
+#flyDraft .fd-dis { margin-left: auto; height: 26px; padding: 0 10px; flex-direction: row; font-size: 10.5px; } #flyDraft .fd-dis + .fd-index { margin-left: 8px; }
 #flyDraft .fd-col { position: absolute; display: flex; flex-direction: column; gap: 6px; }
 #flyDraft .fd-row { display: flex; gap: 8px; } #flyDraft .fd-row .fd-btn { flex: 1; height: 40px; }
 `;
@@ -77,7 +79,7 @@ async function main() {
   });
   for (let i = 0; i < 30; i++) await p.evaluate(() => { const V = VIEW3D.view; if (V && V.dry) V.dry(false); render(); });
   await p.waitForTimeout(1500);
-  const shots = (process.argv[3] === 'v1' ? [['A', 0], ['B', 0], ['A-evolve', 2], ['B-maw', 1]] : [['A2', 0], ['A2-evolve', 2], ['A2-maw', 1]]);
+  const shots = (process.argv[3] === 'v1' ? [['A', 0], ['B', 0], ['A-evolve', 2], ['B-maw', 1]] : (process.argv[3] === 'v2' ? [['A2', 0], ['A2-evolve', 2], ['A2-maw', 1]] : [['A3', 0], ['A3-evolve', 2], ['A3-maw', 1]]));
   for (const [name, k] of shots) {
     await p.evaluate(({ k, layout, CSS, EVO_ICON }) => {
       const m = followers.filter(f => f.isFollower)[k]; selectedUnits.clear(); selectedUnits.add(m); _sfLast = m; _sfAway = false; partyTick(); partyFlyRender(true);
@@ -95,7 +97,7 @@ async function main() {
         return '<div class="fd-eq" style="--e:' + e + '"><span class="fd-ep">' + ic + '</span><span class="fd-et"><i>CARD ' + (slot + 1) + (typeof equipKindLabel === 'function' ? ' · ' + equipKindLabel(c) : '') + '</i><b>' + c.name + '</b><span>' + (typeof equipShortText === 'function' ? equipShortText(c) : c.text || '') + '</span></span></div>'; }).join('');
       const uts = []; const a1 = techAbilityOf(m), a2 = techAbility2Of(m);
       const first = s => String(s || '').split(/(?<=\.)\s/)[0];
-      if (a1) { const I = techAbilityInfo(m); uts.push([a1, first(I && I.note)]); } if (a2 && layout !== 'A2') { const I = typeof techAbility2Info === 'function' ? techAbility2Info(m) : null; uts.push([a2, first(I && I.note)]); }
+      if (a1) { const I = techAbilityInfo(m); uts.push([a1, first(I && I.note)]); } if (a2 && layout[0] !== 'A' || a2 && layout === 'A') { const I = typeof techAbility2Info === 'function' ? techAbility2Info(m) : null; uts.push([a2, first(I && I.note)]); }
       const utHTML = '<div class="fd-k">MAP UTILITIES</div>' + (uts.length ? uts.map(([a, line]) => '<div class="fd-u fd-rc" style="--uc:' + a.col + '"><i>' + a.icon + '</i><b>' + a.name + '</b><span>' + line + '</span></div>').join('') : '<div class="fd-u fd-rc none">NO MAP UTILITY YET</div>');
       const stHTML = '<div class="fd-k">STANCE</div><div class="fd-st">' + D.stance.map(([t, on]) => '<button class="fd-btn' + (on ? ' on' : '') + '">' + t + '</button>').join('') + '</div>';
       const kv = []; for (let i = 0; i + 1 < D.kv.length; i += 2) kv.push('<span>' + D.kv[i] + '<b>' + D.kv[i + 1] + '</b></span>');
@@ -114,7 +116,7 @@ async function main() {
       else html += '<div class="fd-col" style="left:200px;top:62px;width:236px"><div class="fd-k">EQUIP CARDS</div>' + eqHTML + '<div style="height:2px"></div>' + utHTML + '</div>'
         + '<div class="fd-col" style="left:452px;top:62px;width:222px">' + statsHTML + '<div style="height:2px"></div>' + stHTML + '</div>'
         + '<div class="fd-col" style="left:446px;top:282px;width:226px">' + btnHTML + '</div>';
-      if (layout === 'A2') {   // the owner's markup, 2026-12-21: the tags off; LV and its kind and element at the top of the picture; POWER and SPEED as bars (full: the best in the game at the level cap);
+      if (layout === 'A2' || layout === 'A3') {   // the owner's markup, 2026-12-21: the tags off; LV and its kind and element at the top of the picture; POWER and SPEED as bars (full: the best in the game at the level cap);
         // the stance four icon buttons with a word; FAULTLINE not a map utility; nothing under the picture once it has evolved
         const T = window.__top || { pw: 1, sp: 1 }, pwv = +D.kv[1] || 0, spv = +D.kv[3] || 0, pc = v => Math.max(4, Math.min(100, v * 100)) + '%';
         const bar = (k, cls, w, n) => '<div class="fd-bar"><span>' + k + '</span><span class="fd-tube ' + cls + '"><u style="width:' + w + '"></u></span><span>' + n + '</span></div>';
@@ -127,12 +129,13 @@ async function main() {
           + '<div class="fd-head"><span><b class="fd-name">' + D.name + '</b><i class="fd-sub">' + D.sub + '</i></span><button class="fd-btn fd-index">INDEX ▸</button></div>'
           + '<div class="fd-col" style="left:200px;top:64px;width:226px">' + bars + '<div style="height:6px"></div>' + utHTML + '</div>'
           + '<div class="fd-col" style="left:442px;top:62px;width:234px">' + st2 + '<div style="height:2px"></div><div class="fd-k">EQUIP CARDS</div>' + eqHTML + '</div>'
-          + '<div class="fd-col" style="left:436px;top:282px;width:240px">' + btnHTML + '</div>';
+          + (layout === 'A2' ? '<div class="fd-col" style="left:436px;top:282px;width:240px">' + btnHTML + '</div>' : '');
+        if (layout === 'A3') html = html.replace('<button class="fd-btn fd-index">', '<button class="fd-btn fd-dis red">DISMISS</button><button class="fd-btn fd-index">');   // (the owner's second markup, 2026-12-21: MOVE TO off, DISMISS one small button; the card shorter)
       }
       let st = document.getElementById('flyDraftCss'); if (!st) { st = document.createElement('style'); st.id = 'flyDraftCss'; st.textContent = CSS; document.head.appendChild(st); }
       let d = document.getElementById('flyDraft'); if (!d) { d = document.createElement('div'); d.id = 'flyDraft'; document.body.appendChild(d); }
-      d.style.setProperty('--c', col); d.innerHTML = html; F.style.visibility = 'hidden';
-    }, { k, layout: name.slice(0, 2) === 'A2' ? 'A2' : name[0], CSS, EVO_ICON });
+      d.style.setProperty('--c', col); d.classList.toggle('short', layout === 'A3'); d.innerHTML = html; F.style.visibility = 'hidden';
+    }, { k, layout: /^A[23]/.test(name) ? name.slice(0, 2) : name[0], CSS, EVO_ICON });
     for (let i = 0; i < 4; i++) await p.evaluate(() => { const V = VIEW3D.view; if (V && V.dry) V.dry(false); render(); });
     await p.waitForTimeout(900);
     await p.screenshot({ path: path.join(OUT, 'fly-' + name + (name === 'A' ? '-full' : '') + '.jpg'), type: 'jpeg', quality: 88 });

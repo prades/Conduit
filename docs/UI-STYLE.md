@@ -90,7 +90,11 @@ The owner, 2026-12-20: "I want to polish the ui during and off battles. Let's do
   - **Stance:** **"Icons with a word"**: four glass buttons, an icon over its word (an eye CAUTIOUS, scales BALANCED, a bolt RECKLESS, a shield TANK: the icons the agent's).
   - **FAULTLINE:** "Remove [Faultline] as a utility", then **"Card and bay chip"**: not a map utility, off the card and off the THERMITE BURROWER's bay (its second chip, `techAbility2Of`, `party.js` `.sb-ab2`); it stays its Ultimate in battle.
   - **Once evolved:** **"Nothing"** under the picture (no EVOLVED plate).
-  - The second draft, A with these: `fly-A2-crop.jpg`, `fly-A2-evolve-crop.jpg`, `fly-A2-maw-crop.jpg` (`node design/ui-glass/fly-shoot.js`; `... 2 v1` remakes the first drafts).
+  - The second draft, A with these: `fly-A2-crop.jpg`, `fly-A2-evolve-crop.jpg`, `fly-A2-maw-crop.jpg` (`node design/ui-glass/fly-shoot.js`; `... 2 v1` and `... 2 v2` remake the earlier drafts).
+- **The owner's second markup, on FROST MAW's card** (2026-12-21: MOVE TO and DISMISS crossed out, an arrow down at the bottom left; then question boxes):
+  - **The buttons:** **"Off, keep only DISMISS"**: MOVE TO off the card; DISMISS one small button (in the draft a small red-edged glass button beside INDEX ▸ at the top: its place the agent's).
+  - **The arrow:** **"Card gets shorter"**: with the buttons gone the card shrinks (336 px to about 282 in the draft, the picture shorter to match).
+  - The third draft: `fly-A3-crop.jpg`, `fly-A3-evolve-crop.jpg`, `fly-A3-maw-crop.jpg`.
 
 **Not yet in glass:** the member card on the fly (a bay tapped: EQUIPMENT / STRATEGY; interviewed 2026-12-21, above), the dialogue box, the card picker, the deck's sheet and the other sheets and pop-ups (the owner picked "the menus" with the roster first).
 
