@@ -201,7 +201,7 @@ function cardFanSync(E, html, away) {
 // THE DECK HELPER (the drone by the hand, DECK n · USED n, SEARCH ENERGY, REFRESH HAND; 2026-12-20) REMOVED the same day (the owner: "I'm sorry I had you make this whole little deck bot thing,
 // but I think the real solution here is to have it to where energies and tactic cards are different things"; "Remove it"). In its place:
 // THE ENERGY BANK (the owner, 2026-12-20: "shoots energy to your energy little bank on the top left [...] a little circular little meter that has all your energy [...] and you can pull the
-// energies to your followers like normal"; docs/TACTIC-VETTING.md, docs/INSTINCT-BATTLES.md §9.44, docs/UI-STYLE.md): a round meter under the top left's log slab (#cbBank, game.html), the
+// energies to your followers like normal"; docs/TACTIC-VETTING.md, docs/INSTINCT-BATTLES.md §9.44, docs/UI-STYLE.md): a round meter at the top left (#cbBank, game.html: in the glass look the corner itself with the log under it, the owner's "B: each corner a job", 2026-12-21), the
 // bank's energy (js/cardbattle.js cardBattleBank: _cb.en.hand) as orbs of their elements' colours with their icons orbiting slowly inside its ring, n/CAP in its middle, ENERGY under it. In
 // your planning an orb is dragged onto one of yours as an energy card of the hand was (js/cardbattle.js _cbDragStart, cardBattleAttach), and lit with a number when a cost would take it
 // (_cfCostLight). Its own layer, made again only when its key changes; the spin is the page's (a CSS animation), nothing per frame here. The look, sizes and times the agent's, PROVISIONAL.

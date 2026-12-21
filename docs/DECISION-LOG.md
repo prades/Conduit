@@ -12,6 +12,13 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: the battle screen's top corners, each corner a job (2026-12-21, build `2026-11-17mu`, branch `claude/friendly-thompson-w581x0`)
+- **The owner:** "absolute chaos on the battle screen when it comes to seeing the energy bank and the little camera shifting switches and everything clustered at the top left. So let's redesign that for small iPads as well as regular size iPads." Of three drafts on the real page at an iPad mini's sizes: **"B: each corner a job"**.
+- **Decision:** in the glass look, the energy bank in the top left corner with the log's last lines under it, 300 px wide; the 3D view's four camera buttons one glass bar in the top right corner (the round canvas buttons not drawn meanwhile). Outside a battle and with `?glass=off`, unchanged.
+- **Passed over:** A, one tidy column at the top left (the bank, the log and a camera bar stacked); C, the camera tucked behind one button that opens its four.
+- **The agent's, provisional:** the sizes, gaps and icons; a long log line wrapping onto a second.
+- **Canonical:** `UI-STYLE.md` "The battle screen's top corners". **Code:** game.html `#cbBank`, `.cb-peek`, `.cb-cam`; `js/cardbattle.js` `_cbMake`; `js/view3d.js` `view3dCamBar`, `view3dDrawButtons`.
+
 ## DECISION: the card shop in glass, a storefront; BROWSE merged into SINGLES (2026-12-21, build `2026-11-17mt`, branch `claude/element-chart`)
 The owner asked for the card shop in the glass look, "more streamlined and contemporary", and picked by question boxes a storefront (pack tiles, cards under them, SELL a tab), three tabs (BROWSE merged into SINGLES), a tap on a card opening it big with one BUY (a second tap confirms; the grid only price tags) and the Stocker small with lines; of the drafts: "Build it", TODAY'S MOVERS under the packs, YOUR CARDS kept. No rule changed. The lines, the movers' rule and the tiles' colours are the agent's, provisional. `CARD-SHOP.md` §5.
 

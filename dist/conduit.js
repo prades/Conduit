@@ -30263,7 +30263,7 @@ function _cbMake() {
     const scr = document.createElement("div");
     scr.id = "cbScreen";
     scr.setAttribute("aria-label", "Battle");
-    scr.innerHTML = '<div class="cb-turn"></div><div class="cb-inst"></div><div class="cb-res"></div><div class="cb-peek" aria-hidden="true"></div><div class="cb-sweep" aria-hidden="true"><b>YOUR TURN</b><i></i></div><div class="cb-speed" aria-label="Order of play"></div><div class="cb-acts"></div><div class="cb-band"><div class="cb-row"></div></div>';
+    scr.innerHTML = '<div class="cb-turn"></div><div class="cb-inst"></div><div class="cb-res"></div><div class="cb-peek" aria-hidden="true"></div><div class="cb-cam" role="group" aria-label="Camera" hidden></div><div class="cb-sweep" aria-hidden="true"><b>YOUR TURN</b><i></i></div><div class="cb-speed" aria-label="Order of play"></div><div class="cb-acts"></div><div class="cb-band"><div class="cb-row"></div></div>';
     const run = document.createElement("button");
     run.id = "cbRun";
     run.type = "button";
@@ -30287,6 +30287,28 @@ function _cbMake() {
         acts.appendChild(run);
         acts.appendChild(end);
     }
+    {
+        const cam = scr.querySelector(".cb-cam"), ic = d => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+        const B = [["cb-turnb", "Turn the camera left", "M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5", () => view3dTurnBy(-1)], ["cb-turnb", "Turn the camera right", "M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5", () => view3dTurnBy(1)], null,
+            ["", "Zoom out", "M6 12h12", () => view3dZoomBy(-1)], ["", "Zoom in", "M6 12h12M12 6v12", () => view3dZoomBy(1)]];
+        for (const b of B) {
+            if (!b) {
+                const s = document.createElement("i");
+                s.className = "cb-camsep";
+                cam.appendChild(s);
+                continue;
+            }
+            const k = document.createElement("button");
+            k.type = "button";
+            if (b[0])
+                k.className = b[0];
+            k.setAttribute("aria-label", b[1]);
+            k.innerHTML = ic(b[2]);
+            k.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (typeof view3dTurnBy === "function")
+                b[3](); });
+            cam.appendChild(k);
+        }
+    }
     const logFull = document.createElement("div");
     logFull.className = "cb-logfull";
     logFull.setAttribute("aria-label", "Battle log");
@@ -30296,7 +30318,7 @@ function _cbMake() {
         b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); cardBattleLogShow(b.getAttribute("data-log")); _cbLogDom(_cbEls); });
     document.body.appendChild(black);
     document.body.appendChild(scr);
-    _cbEls = { black, run, scr, log, logFull, logScroll: logFull.querySelector(".cb-logscroll"), logSig: null, acts: scr.querySelector(".cb-acts"), row: scr.querySelector(".cb-row"), turn: scr.querySelector(".cb-turn"), end, inst: scr.querySelector(".cb-inst"), res: scr.querySelector(".cb-res"), speed: scr.querySelector(".cb-speed"), band: scr.querySelector(".cb-band"), peek: scr.querySelector(".cb-peek"), peekSig: null, sweep: scr.querySelector(".cb-sweep"), sweepWho: null, sig: "", at: -1e9 };
+    _cbEls = { black, run, scr, log, logFull, logScroll: logFull.querySelector(".cb-logscroll"), logSig: null, acts: scr.querySelector(".cb-acts"), row: scr.querySelector(".cb-row"), turn: scr.querySelector(".cb-turn"), end, inst: scr.querySelector(".cb-inst"), res: scr.querySelector(".cb-res"), speed: scr.querySelector(".cb-speed"), band: scr.querySelector(".cb-band"), peek: scr.querySelector(".cb-peek"), peekSig: null, cam: scr.querySelector(".cb-cam"), sweep: scr.querySelector(".cb-sweep"), sweepWho: null, sig: "", at: -1e9 };
     const row = _cbEls.row;
     if (row && row.addEventListener)
         row.addEventListener("pointerdown", _cbDragStart);
@@ -74290,8 +74312,21 @@ function _v3btnTop0() { try {
     }
 }
 catch (e) { } return _V3BTN.y0; }
+function view3dCamBar() { const b = typeof document !== "undefined" ? document.body : null; return !!b && b.classList.contains("cb-on") && !b.classList.contains("noglass"); }
+let _v3bar = null;
 function view3dDrawButtons() {
     _V3BTN.shown = false;
+    if (view3dCamBar()) {
+        const bar = _v3bar && _v3bar.isConnected ? _v3bar : (_v3bar = document.querySelector("#cbScreen .cb-cam"));
+        if (bar) {
+            const on = VIEW3D.showing && !_v3panelUp();
+            if (bar.hidden === on)
+                bar.hidden = !on;
+            return;
+        }
+    }
+    else if (_v3bar && !_v3bar.hidden)
+        _v3bar.hidden = true;
     if (!VIEW3D.showing || _v3panelUp() || (typeof showcaseOn === "function" && showcaseOn()))
         return;
     const B = typeof _dlgBox !== "undefined" ? _dlgBox : null, R = _V3BTN.r, Y = _v3btnTop();
