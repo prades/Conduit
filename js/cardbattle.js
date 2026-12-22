@@ -4112,7 +4112,12 @@ function _cbTcPlace(f, id, target, on) {   // a tactic card of the hand placed o
     if (C.onOnly && C.onOnly.indexOf(onK) < 0) return say("LET GO ON ITS " + C.onOnly.map(k => _CB_ON_WORDS[k]).join(" OR ") + " CARD");
     if (C.deadReck) { const mid = onK === "move" ? (cardBattleCards(f).find(c => c.kind === "move") || {}).id : null;
         if (!cardBattleSingle(f, onK, mid)) return say("ONLY ON A SINGLE-TARGET ATTACK"); }
-    if ((C.hairTrigger || C.lateBloom) && !_cb.orders.some(o => o.f === f && (o.kind === "basic" || o.kind === "move" || o.kind === "ult"))) return say("ORDER AN ATTACK FIRST");
+    // (HAIR TRIGGER / LATE BLOOM, 2026-12-22 fix: the marker may be placed before or after its attack order, as every other MODIFY/marker card
+    // waits for the attack it twists; it is read by round at the play-out, so card-first works. It was refused without an order already given,
+    // while the hand showed it ready — the owner: "I tried using light bloom and it's not working in card battle". A second copy is refused:
+    // the marker is already on it. Placed and then no attack ordered this round, it is spent with no attack to twist, as a MODIFY card is.)
+    if (C.hairTrigger && f._cbHairR === _cb.round) return say("IT ALREADY ACTS FIRST THIS ROUND");
+    if (C.lateBloom && f._cbLateR === _cb.round) return say("IT ALREADY ACTS LAST THIS ROUND");
     if ((C.planted || C.sightline) && _cb.orders.some(o => o.f === f && o.kind === "walk")) return say("ITS MOVE IS ALREADY ORDERED");
     if (C.fieldRig && !_cbSquad().some(g => g && g !== f && _cbAlive(g) && _cbHexDist(f, g) <= 1)) return say("NO ALLY BESIDE IT");
     if (C.reap && pick && !_cbHarmN(pick)) return say("NOTHING TO REAP");
