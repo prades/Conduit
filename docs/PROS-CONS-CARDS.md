@@ -1,10 +1,11 @@
 # The pros/cons set — 19 drawback cards
 
-**Status: Implemented** on branch `pros-cons-cards` (2026-12-22, over `origin/main`
-`f60814e`, build `2026-11-17mz`). **Verified** by `tests/cardbattle.js` group
-"THE PROS/CONS SET" plus the updated card-count checks there; see the build
-report for the exact suites run. **Not human-playtested, not iPad-verified, not
-pushed, not stamped as a build.**
+**Status: Implemented and merged** (PR #83, 2026-12-22; stamped build
+`2026-11-17na`, PR #84, so the players' page and shop carry them).
+**Verified** by `tests/cardbattle.js` group "THE PROS/CONS SET" plus the
+updated card-count checks there. **Not iPad-verified.** The owner played
+LATE BLOOM the day it landed and reported it not working; see the marker
+note below and the fix on branch `bloom-fix`.
 
 The owner vetted 24 proposed drawback cards card by card on 2026-12-22: 19 kept,
 5 cut (STYLE LOCK, COUNTERWEIGHT, REDLINE, BACKSTOP, SPLIT CURRENT — not built).
@@ -21,9 +22,10 @@ He then answered the build spec's open calls and said "Just write them."
   (FIELD RIG, SIGHTLINE: free for their class, 1 energy for another).
 - **Rarity by listed cost**, as every tactic card: 0–1 Unrefined, 2 Refined.
 - **Refuse, don't waste.** A card that would do nothing is refused with its
-  reason and costs nothing (a chain/spread for DEAD RECKONING, no attack order
-  for HAIR TRIGGER / LATE BLOOM, no ally beside it for FIELD RIG, nothing to
-  reap, no other hand card for ASH LEDGER, debt already 2 for OVERDRAFT).
+  reason and costs nothing (a chain/spread for DEAD RECKONING, a second
+  HAIR TRIGGER / LATE BLOOM on a follower already marked this round, no ally
+  beside it for FIELD RIG, nothing to reap, no other hand card for
+  ASH LEDGER, debt already 2 for OVERDRAFT).
 - **Markers are visible**: state words on the follower's plate, a log line when
   they bite, DEBT by the bank, PACE TRADE / HAIR TRIGGER / LATE BLOOM on the
   order strip.
@@ -88,11 +90,22 @@ He then answered the build spec's open calls and said "Just write them."
 
 - **HAIR TRIGGER** (cost 1, fire home) — it acts first this round, ahead of
   speed order (BLOCKs still resolve cards-first); its attack that round does
-  25% less damage and its ACCURACY is 10 points lower. Needs an attack order.
+  25% less damage and its ACCURACY is 10 points lower.
 - **LATE BLOOM** (cost 0, blossom home) — it acts last this round; its attack
   that round does +50% damage. With BACKLASH's ×2 that is ×3 in all
-  (multiplicative — the owner). Needs an attack order; stunned or fallen
-  before its slot, the order and the card are lost.
+  (multiplicative — the owner). Stunned or fallen before its slot, the order
+  and the card are lost.
+- **Either marker may be placed before or after its attack order** (fix,
+  2026-12-22, branch `bloom-fix`): as first built they were refused without
+  an attack order already given, while the hand showed them ready — the
+  owner, playing LATE BLOOM card-first as every other MODIFY/marker card
+  allows: "I tried using light bloom and it's not working in card battle."
+  The marker is read by round at the play-out, so card-first now works;
+  placed and then no attack ordered that round, it is spent with no attack
+  to twist, as a MODIFY card is. A second copy on a marked follower is
+  refused. EARLY BLOOM was checked the same day and already worked placed
+  before or after its Ultimate was ordered (after: 2 energy back to the
+  bank, its own 1 paid).
 
 ### Class cards
 

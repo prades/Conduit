@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-22
 
+### Build `2026-11-17nb` · branch `bloom-fix` (over main's `2026-11-17na`) · LATE BLOOM WORKS CARD-FIRST
+- **The ask** (the owner, 2026-12-22, playing the new set): "So I tried using light bloom and it's not working in card battle."
+- **Cause:** LATE BLOOM and HAIR TRIGGER were refused unless an attack order was already given ("ORDER AN ATTACK FIRST"), while the hand showed them ready and every other MODIFY/marker card can be placed first and waits for its attack. Played card-first — the natural sequence — the card bounced. Order-first it worked (acts last, +50%, verified in the play-out).
+- **Built:** the markers may now be placed before or after the attack order (`js/cardbattle.js` `_cbTcPlace`); the marker is read by round at the play-out, so no rule, cost or number changed. A second copy on a follower already marked this round is refused instead of wasted. Placed and then no attack ordered that round, it is spent with no attack to twist, as a MODIFY card is. EARLY BLOOM checked the same day: already worked before or after its Ultimate was ordered. Stamped `2026-11-17nb` so the players' bundle carries the fix.
+- **Checked:** `tests/cardbattle.js` THE BLOOMS AS A PLAYER PLAYS THEM (ready in hand, placed card-first, duplicate refused, acts last at +50% in the play-out; HAIR TRIGGER after its order first; EARLY BLOOM both sequences), cardbattle, cardface and packs suites; a screenshot of the battle with LATE BLOOM placed. Not seen on a real iPad.
+
 ### Build `2026-11-17na` · branch `shop-pros-cons-cards` (over main's `2026-11-17mz`) · THE PROS/CONS SET REACHES THE PLAYERS' PAGE
 - **The ask** (the owner, 2026-12-22, after PR #83 merged): "I don't see the cards in the shop."
 - **Cause:** the nineteen were in the sources and in every pool the shop and packs draw from (`shopSinglesKeys`, `equipPackTactics`: all of `CARD_CHANCE`), but the branch was never stamped, so `dist/conduit.js` — the one file `play.html` loads over the web — still held build `2026-11-17mz`'s code with none of them, and the unchanged build number let caches keep it.
