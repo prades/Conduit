@@ -229,16 +229,16 @@ function _cfBank(E) {
     const B = _cf.bank, show = !!(S && S.on); if (B.hidden !== !show) B.hidden = !show; if (!show || typeof B.querySelector !== "function") return;   // (a test's stand-in page: its state only)
     const yours = typeof _cb !== "undefined" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing, L = S.link, fresh = !!L && L.id !== _cf.linkId;
     const I = typeof _cb !== "undefined" && _cb.inst && typeof instinctOn === "function" && instinctOn() ? _cb.inst : null;   // (THE ENERGY CONDUIT's gauge)
-    const key = S.energy.join() + "|" + S.cap + "|" + (yours ? 1 : 0) + "|" + (L ? L.id : 0) + "|" + (I ? I.level + ":" + I.ticks : ""); if (key === _cf.bankKey) return; _cf.bankKey = key;
+    const key = S.energy.join() + "|" + S.cap + "|" + (S.debt || 0) + "|" + (yours ? 1 : 0) + "|" + (L ? L.id : 0) + "|" + (I ? I.level + ":" + I.ticks : ""); if (key === _cf.bankKey) return; _cf.bankKey = key;
     const n = S.energy.length, from = fresh ? n - L.got : n, sz = n > CF_BANK.many ? CF_BANK.small : CF_BANK.orb;
     if (B.style && typeof B.style.setProperty === "function") B.style.setProperty("--o", sz + "px");
     const orbit = B.querySelector(".cbk-orbit"), num = B.querySelector(".cbk-n"); if (!orbit || !num) return;
     orbit.innerHTML = S.energy.map((el, i) => '<i class="cbk-orb' + (yours ? " ready" : "") + (i >= from ? " cbk-new" : "") + '" data-kind="energy" data-id="' + _cfEsc(el) + '" style="--k:' + _cfBankCol(el) + ";--a:" + Math.round(i * 360 / Math.max(1, n)) + "deg" + (i >= from ? ";--d:" + (CF_BANK.fly + (i - from) * CF_BANK.gap) + "ms" : "") + '" title="' + _cfEsc((typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY: drag it onto one of yours") + '">' + _cfBankIcon(el, Math.round(sz * 0.62)) + '</i>').join("")
         + '<i class="cbk-slot" aria-hidden="true"></i>'.repeat(Math.max(0, Math.min(12, S.cap - n)));   // (THE ENERGY CONDUIT: the room left under the cap, an empty slot each; never shown in the ring)
     { const G = B.querySelector(".cbk-inst"); if (G) G.innerHTML = I ? _cfInstGauge(I) : ""; }
-    num.innerHTML = n + "<small>/" + S.cap + "</small>";
+    num.innerHTML = n + "<small>/" + S.cap + "</small>" + (S.debt ? '<small class="cbk-debt">DEBT ' + S.debt + "</small>" : "");   // (OVERDRAFT, 2026-12-22: the debt by the bank)
     if (B.classList) { B.classList.toggle("full", n >= S.cap); B.classList.toggle("empty", !n); B.classList.toggle("yours", yours && n > 0); B.classList.toggle("many", n > 6); }   // (yours: the whole ring takes a press, _cfBankDown)
-    if (B.setAttribute) B.setAttribute("aria-label", "Energy bank: " + n + " of " + S.cap);
+    if (B.setAttribute) B.setAttribute("aria-label", "Energy bank: " + n + " of " + S.cap + (S.debt ? ", debt " + S.debt : ""));
     if (fresh) { _cf.linkId = L.id; _cfLink(L); }
 }
 // an orb pressed: lifted as an energy card of the hand was (js/cardbattle.js _cbDragStart: only ready in your planning). A PRESS ANYWHERE ON THE RING (2026-12-21; the owner: "I want the

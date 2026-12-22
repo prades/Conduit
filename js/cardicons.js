@@ -173,6 +173,11 @@ const CARD_ICON_BORROW = { crushing_tide: "type:crushing", seep: "venom_gland", 
     // THE WARDS (docs/WARD-CARDS.md, build 2026-11-17ju): COVER's ringed shield, one symbol for all eight, coloured by the element each resists (the agent's pick)
     ward_fire: "cover", ward_electric: "cover", ward_ice: "cover", ward_flux: "cover", ward_core: "cover", ward_toxic: "cover", ward_blossom: "cover", ward_water: "cover", ward_ground: "cover",
     // RESONANCE, the Mages' set (docs/FIELD-SPELLS-DRAFT.md, built 2026-12-07): the elements' SIGIL cards' symbol (one glyph for all of them), so it marks the type and the card's element colours it (water has no sigil card: core's)
+    // THE PROS/CONS SET (2026-12-22): borrowed as the others are; the agent's picks
+    overdraft: "double_cell", pace_trade: "swap", shoulder_to_shoulder: "tag_team", dead_reckoning: "hunter_optics", short_fuse: "overclock_chip",
+    open_stance: "cover", planted_feet: "bedrock_matrix", early_bloom: "regrowth_sac", miswire: "charged_wiring", reap_the_rot: "mireblight",
+    ash_ledger: "stacked_deck", field_rig: "field_multitool", sightline: "hunter_optics", catchwire: "flux_cell", late_bloom: "sap_vein", hair_trigger: "quick_step",
+    res_crosscurrent: "voltaic_sigil", res_thin_air: "warp_sigil", res_open_circuit: "keystone_sigil",
     res_ember_forge: "hearth_sigil", res_static_field: "voltaic_sigil", res_frosted_ground: "glacial_sigil", res_warp_field: "warp_sigil", res_miasma: "miasma_sigil", res_greenhouse: "petal_sigil", res_riptide_current: "keystone_sigil" };
 for (const id in CARD_ICON_BORROW) { const from = CARD_ICON_BORROW[id]; if (CARD_ICONS[from]) { CARD_ICONS[id] = CARD_ICONS[from]; CARD_ICON_SOURCE[id] = CARD_ICON_SOURCE[from]; } }
 function cardIconDeckKeys(ids) { for (const id of ids) if (CARD_ICONS[id] && !CARD_ICONS["tactic:" + id]) { CARD_ICONS["tactic:" + id] = CARD_ICONS[id]; CARD_ICON_SOURCE["tactic:" + id] = CARD_ICON_SOURCE[id]; } }   // (js/decks.js, once its cards are known)
