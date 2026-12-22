@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-22
 
+### Build `2026-11-17na` · branch `shop-pros-cons-cards` (over main's `2026-11-17mz`) · THE PROS/CONS SET REACHES THE PLAYERS' PAGE
+- **The ask** (the owner, 2026-12-22, after PR #83 merged): "I don't see the cards in the shop."
+- **Cause:** the nineteen were in the sources and in every pool the shop and packs draw from (`shopSinglesKeys`, `equipPackTactics`: all of `CARD_CHANCE`), but the branch was never stamped, so `dist/conduit.js` — the one file `play.html` loads over the web — still held build `2026-11-17mz`'s code with none of them, and the unchanged build number let caches keep it.
+- **Built:** stamped `2026-11-17na` (`node tools/stamp.js`, TypeScript 6): `dist/conduit.js` and `play.html` remade with the nineteen in them, `dist/view3d.js`, `balance.html`, `catalog.html`, and the build named in `game.html`, `js/config.js`, `bible.html`, `index.html`. No game rule, price or pool changed.
+- **Checked:** bundle, packs, cardbattle and cardface suites; the shop screenshot with new cards on sale. Not human-playtested, not seen on a real iPad.
+
 ### Branch `pros-cons-cards` (over main's `2026-11-17mz`, not stamped, not pushed) · THE PROS/CONS SET: 19 DRAWBACK CARDS
 - **The ask** (the owner, 2026-12-22): 24 proposed pros/cons cards vetted card by card — 19 kept, 5 cut — the build spec's open calls answered, then "Just write them".
 - **Built** (`docs/PROS-CONS-CARDS.md`; definitions in `js/cardbattle.js` `CARD_CHANCE`): OVERDRAFT, PACE TRADE and SHOULDER TO SHOULDER (TEAM); DEAD RECKONING, SHORT FUSE, PLANTED FEET, EARLY BLOOM and MISWIRE (MODIFY on an attack); OPEN STANCE and CATCHWIRE (MODIFY on its block, halving nothing); HAIR TRIGGER and LATE BLOOM (markers on the attack order, not its turn); FIELD RIG and SIGHTLINE (class cards, free for their class, 1 for another, starter stock unchanged); REAP THE ROT and ASH LEDGER (ACTION; ASH LEDGER's burned card is gone for the battle, SHUFFLE does not bring it back); CROSSCURRENT, THIN AIR and OPEN CIRCUIT (RESONANCE, both sides; OPEN CIRCUIT fills core's slot). Player pools only: none is in a robot deck; the both-sides caps, damage, accuracy and energy-boost hooks read robot forms (`FACILITY-CIRCUIT.md` §4). Tactic cards a run can own: 81 → 100; Pack 1's pool 75 → 94, Series 2's 77 → 96.
