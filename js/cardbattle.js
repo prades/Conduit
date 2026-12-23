@@ -537,7 +537,7 @@ function cardBattleSpeedTier(u) {
 const CB_LOG = { keep: 200, merge: 90, peek: 3 };   // (peek: THE GLASS LOOK's lines at the top left, _cbPeekDom)
 _cb.log = []; let _cbLogFull = false;
 function _cbLogName(u) { if (!u) return "IT"; if (typeof player !== "undefined" && u === player) return "YOU"; return typeof unitTypeLabel === "function" ? String(unitTypeLabel(u)) : "IT"; }
-function _cbLogAdd(text, kind, m) { const L = _cb.log || (_cb.log = []); L.push(Object.assign({ text, kind: kind || "", round: _cb.round, at: _cbF() }, m || {})); if (L.length > CB_LOG.keep) L.splice(0, L.length - CB_LOG.keep); _cbRefresh(); return L[L.length - 1]; }
+function _cbLogAdd(text, kind, m) { const L = _cb.log || (_cb.log = []); L.push(Object.assign({ text, kind: kind || "", round: _cb.round, at: _cbF() }, m || {})); if (L.length > CB_LOG.keep) L.splice(0, L.length - CB_LOG.keep); _cbRefresh(); const e = L[L.length - 1]; if (typeof _cbReadEvent === "function") _cbReadEvent(e); return e; }
 function cardBattleLog() { return (_cb.log || []).map(e => e.text + (e.fx ? " \u2014 " + e.fx : "")); }
 // A STATUS PUT ON (the owner, 2026-12-06: "also what poison and status conditions happened"): each tick, every fighter's statuses against the last tick's; one that comes on is a line, whatever put
 // it there (a card, a hit, an enemy's special, a tactic card): ANT WORKER · POISONED. THE AGENT'S, PROVISIONAL: the names (the battle's own words where it has them).
@@ -561,7 +561,7 @@ function cardBattleLogHit(target, source, dmg) {   // (js/helpers.js applyDamage
     const onFoe = _cb.foes.indexOf(target) >= 0; if (!onFoe && !_cbMine(target)) return;
     const src = hitSource(source), L = _cb.log || (_cb.log = []), last = L[L.length - 1];
     const e = last && last.kind === "hit" && last.src === src && last.tgt === target && _cbF() - last.at < CB_LOG.merge ? last : _cbLogAdd("", "hit", { src, tgt: target, dmg: 0, bad: !onFoe });
-    e.dmg += dmg; e.at = _cbF(); e.text = _cbLogName(src) + " → " + _cbLogName(target) + " −" + Math.max(1, Math.round(e.dmg)) + (target.health <= 0 ? " · DOWN" : ""); _cbRefresh();
+    e.dmg += dmg; e.at = _cbF(); e._readDirty = true; e.text = _cbLogName(src) + " → " + _cbLogName(target) + " −" + Math.max(1, Math.round(e.dmg)) + (target.health <= 0 ? " · DOWN" : ""); _cbRefresh();
 }
 // a flask's blast (js/hazards.js _hzBlast) hurts with no one behind it, so the hook above passes it by: each one in the battle it hurts gets a line, "BLAST → ANT −20"
 function cardBattleLogBlast(target, dmg) {
@@ -607,6 +607,157 @@ function _cbPeekDom(E, L, full) {
     const k = document.createElement("i"); k.className = "cb-peekh"; k.textContent = "LOG"; P.appendChild(k);
     for (const e of last) { const d = document.createElement("div"); d.className = "cb-ll " + (e.kind === "hit" ? (e.bad ? "bad" : "hit") : e.kind); d.textContent = e.text; P.appendChild(d); }
 }
+
+// ── READABLE PLAY-OUT (owner, 2026-12-22: play-out "very fast and unreadable"; research
+// ~/workspace/your_files/conduit-battle-animation-research-2026-12-22.md: Atlas Reactor phases,
+// Pokemon captions, Hearthstone card dwell/history, XCOM status flags, kill beat, tempo controls).
+// Presentation only: log entries during play-out become a one-at-a-time caption queue; the next
+// speed slot waits for the current caption (tap advances). Glass panes reuse game.html --gl-* vars.
+// Layout (owner, 2026-12-22, build ne): caption/recap/log dock to the right side rail in game.html
+// (under the camera bar, above BATTLE LOG/RUN/END TURN) so the battlefield stays visible/uncluttered.
+// Face-down reveal (owner, 2026-12-22, build ni): "whenever the battle combat initiates cards show
+// up face down and show up from the players icon" — every tactic card committed for the round
+// (yours: placed cards, chance orders, TEAM/pace, instant tactic log lines; a robot's: its planned
+// ACTION/MODIFY/TEAM cards via circuitCardsCommitted) appears at _cbSpeedStart as a small glass
+// card-back token fanning from its unit's icon, identity nowhere in the DOM, and flips only when
+// its caption becomes current, landing readable in the side-rail dwell tray (MODIFY stacked).
+// Attack cards (basic/Secondary/Ultimate orders) are not tokened. Unrevealed tokens clear at recap.
+// Future AI: dwell frames in CB_READ.dwell; _cbReadPhase at _cbSpeedStart/_cbSpeedEnd; recap reads
+// _cbRead.roundEvents; skip never skips recap. No rules/numbers changed.
+const CB_READ = { dwell: { phase: 40, card: 64, kill: 88, status: 52, hit: 34, minor: 22 }, phases: { CARDS: "#7fe8ff", "BLOCK / TEAM": "#5cf2a6", ATTACKS: "#ff9a52", UPKEEP: "#c99cff" } };
+const _cbRead = { q: [], cur: null, until: 0, speed: 1, skip: false, phase: "", cards: [], roundEvents: [], recap: null, holdNext: false, pendingFinish: false, face: [], unrevealed: 0 };
+
+function _cbReadType(id) { try { return typeof tacticType === "function" ? tacticType(id) || "" : ""; } catch (e) { return ""; } }
+function _cbReadFaceAdd(u, side, id) { const C = typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[id] : null; if (!u || !C) return null;
+    const t = { u, side, id, name: C.name, ctype: _cbReadType(id), sub: C.fx || "", revealed: false, el: null, fan: _cbRead.face.filter(q => q.u === u).length };
+    _cbRead.face.push(t); return t; }
+function _cbReadFaceCollect() {   // at combat initiation, before placed cards are cleared: who committed how many, never what (DOM carries no identity)
+    _cbRead.face = []; _cbRead.unrevealed = 0; _cbRead.planning = []; const counted = {};
+    for (const r of (_cb.tcPlaced || [])) if (r && !r.used && _cbReadFaceAdd(r.f, "you", r.id)) counted[CARD_CHANCE[r.id].name] = (counted[CARD_CHANCE[r.id].name] || 0) + 1;
+    for (const o of (_cb.orders || [])) if (o && o.kind === "chance" && _cbReadFaceAdd(o.f, "you", o.id)) counted[CARD_CHANCE[o.id].name] = (counted[CARD_CHANCE[o.id].name] || 0) + 1;
+    if ((_cb.pace || []).length && typeof player !== "undefined" && _cbReadFaceAdd(player, "you", "pace_trade")) counted[CARD_CHANCE.pace_trade.name] = (counted[CARD_CHANCE.pace_trade.name] || 0) + 1;
+    for (const e of (_cb.log || [])) { if (!e || e.round !== _cb.round || e.kind !== "tactic") continue;   // TEAM/instant tactic cards already played in planning: token at the cube, reveal in the rail
+        const nm = String(e.text || "").split(" · ")[1] || ""; _cbRead.planning.push({ name: nm, text: e.text, fx: e.fx || "" });
+        if (counted[nm] > 0) { counted[nm]--; continue; }
+        let id = null; for (const k in (typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE : {})) if (CARD_CHANCE[k].name === nm) { id = k; break; }
+        if (id && typeof player !== "undefined") _cbReadFaceAdd(player, "you", id); }
+    if (typeof circuitCardsCommitted === "function") for (const c of circuitCardsCommitted()) _cbReadFaceAdd(c.u, "foe", c.id);
+    _cbReadFaceDom(); }
+function _cbReadFaceDom() { const E = _cbEls; if (!E || !E.face || typeof document === "undefined" || !document.createElement) return;
+    for (const t of _cbRead.face) { if (t.el || t.revealed) continue; const d = document.createElement("i");
+        d.className = "cb-facecard " + t.side; if (d.setAttribute) d.setAttribute("aria-hidden", "true"); if (d.style && d.style.setProperty) d.style.setProperty("--fan", t.fan); E.face.appendChild(d); t.el = d; }
+    _cbReadFaceFollow(); }
+function _cbReadFaceFollow() { for (const t of _cbRead.face) { if (!t.el || t.revealed || !t.el.style) continue;
+        const at = typeof _cbPopAt === "function" ? _cbPopAt(t.u) : null; if (!at) continue;
+        const n = _cbRead.face.filter(q => q.u === t.u && !q.revealed).length, dx = (t.fan - (n - 1) / 2) * 17;
+        t.el.style.left = Math.round(at[0] + dx) + "px"; t.el.style.top = Math.round(at[1] - 4 - t.fan * 2) + "px"; } }
+function _cbReadFaceClear() { for (const t of _cbRead.face) if (t.el && t.el.parentNode) t.el.parentNode.removeChild(t.el); _cbRead.face = []; }
+function _cbReadFacePlanning() {   // TEAM/instant/guard cards resolved in planning: their flip is the CARDS-phase caption
+    for (const e of (_cbRead.planning || [])) { const t = _cbRead.face.find(q => !q.revealed && !q.queued && q.side === "you" && q.name === e.name); if (!t) continue; t.queued = true;
+        _cbReadPush({ kind: "card", text: e.text, sub: e.fx || t.sub, side: "you", raw: e.text, tray: [{ card: t.name, ctype: t.ctype, sub: e.fx || t.sub, side: "you" }] }); }
+    _cbRead.planning = []; }
+function _cbReadReveal(ev) { if (!ev || ev._revealed) return; ev._revealed = true;
+    for (const c of (ev.tray || [])) { const t = _cbRead.face.find(q => !q.revealed && q.name === c.card && q.side === c.side);   // same side only: your HEAVY BLOW never flips the robot's token
+        if (t) { t.revealed = true; if (t.el) { t.el.classList.add("flip"); const el = t.el; t.el = null;
+            if (typeof setTimeout === "function") setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 520); else if (el.parentNode) el.parentNode.removeChild(el); } }
+        _cbRead.cards.push({ card: c.card, ctype: c.ctype, sub: c.sub || "", fresh: true }); if (_cbRead.cards.length > 6) _cbRead.cards.shift(); } }
+function _cbReadSentence(e) {
+    let t = String(e.text || "").trim(); if (!t) return "";
+    if (e.kind === "hit") { const m = t.match(/^(.*?) → (.*?) −(\d+)( · DOWN)?$/); if (m) return m[4] ? m[1] + " knocks out " + m[2] + "!" : m[1] + " hits " + m[2] + " for " + m[3] + "."; }
+    if (/· DOWN$/.test(t)) return t.replace(" · DOWN", " is knocked out!");
+    if (e.kind === "stmine" || e.kind === "stfoe") { const p = t.split(" · "); return p[0] + " is " + p.slice(1).join(" · ") + "."; }
+    if (/· BLOCKS$/.test(t)) return t.replace(" · BLOCKS", " blocks — half damage until its next turn.");
+    if (/MISSES/.test(t)) return t.replace(" · MISSES", " misses") + ".";
+    return t.replace(/ · /g, " — ") + (/[.!]$/.test(t) ? "" : ".");
+}
+function _cbReadKind(e) {
+    const t = String(e.text || "");
+    if (/· DOWN|KNOCK/.test(t)) return "kill";
+    if (e.kind === "tactic" || (e.mods && e.mods.length)) return "card";
+    if (e.kind === "stmine" || e.kind === "stfoe") return "status";
+    if (e.kind === "hit") return "hit";
+    return "minor";
+}
+function _cbReadPush(ev) {
+    if (_cbRead.skip && ev.kind !== "phase") { _cbRead.roundEvents.push(ev); return; }
+    const last = _cbRead.q[_cbRead.q.length - 1];
+    if (last && ev.kind === "minor" && last.kind === "minor" && last.text === ev.text) { last.n = (last.n || 1) + 1; return; }   // batch trivial repeats
+    _cbRead.q.push(ev); _cbRead.roundEvents.push(ev); _cbReadTick();
+}
+function _cbReadEvent(e) {
+    if (!_cb.playing || !e || e.kind === "round" || !e.text) return;
+    if (e._readSeen && !e._readDirty) return; e._readSeen = true; e._readDirty = false;
+    let kind = _cbReadKind(e); const side = e.kind === "foe" || e.kind === "stfoe" || (e.kind === "hit" && e.bad) ? "foe" : "you";
+    const tok = _cbRead.face.find(q => !q.revealed && q.side === side && String(e.text).indexOf(q.name) >= 0);
+    if (tok && kind !== "kill") kind = "card";   // a robot's card line (kind "foe") reveals like yours
+    const ev = { kind, text: _cbReadSentence(e), sub: e.fx || "", side, raw: e.text, tray: [] };
+    if (e.mods && e.mods.length) for (const mn of e.mods) ev.tray.push({ card: mn, ctype: "modify", sub: e.fx || "", side });
+    else if (kind === "card") { const nm = tok ? tok.name : String(e.text).split(" · ").slice(1).join(" · ") || e.text;
+        let type = tok ? tok.ctype : ""; if (!tok) try { for (const id in (typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE : {})) if (CARD_CHANCE[id].name === nm) { type = _cbReadType(id); break; } } catch (err) {}
+        ev.card = nm; ev.ctype = type; ev.tray.push({ card: nm, ctype: type, sub: e.fx || (tok ? tok.sub : ""), side }); }   // tray waits for the caption: no identity leak while queued
+    _cbReadPush(ev);
+}
+function _cbReadPhase(name) {
+    _cbRead.phase = name;
+    _cbReadPush({ kind: "phase", text: name, sub: name === "CARDS" ? "Face-down cards flip as they resolve." : name === "BLOCK / TEAM" ? "Blocks and team cards go up." : name === "ATTACKS" ? "Attacks resolve in speed order." : "Statuses tick and the round settles.", side: "you", raw: name });
+}
+function _cbReadReset() { _cbReadFaceClear(); _cbRead.q = []; _cbRead.cur = null; _cbRead.until = 0; _cbRead.skip = false; _cbRead.phase = ""; _cbRead.cards = []; _cbRead.roundEvents = []; _cbRead.holdNext = false; _cbRead.pendingFinish = false; _cbRead.unrevealed = 0; }
+function _cbReadReal() { const E = _cbEls; return !!(E && E.readPhase && E.readPhase.style && E.readPhase.style.setProperty) && !(typeof _simGhost !== "undefined" && _simGhost); }   // (a test stub page has no setProperty: captions record, never gate)
+function _cbReadHold() { return !!(_cbReadReal() && (_cb.playing || _cbRead.pendingFinish) && !_cbRead.skip && _cbRead.cur && _cbF() < _cbRead.until); }
+function _cbReadTick() {
+    const f0 = _cbF();
+    if (_cbRead.cur && f0 >= _cbRead.until) _cbRead.cur = null;
+    if (!_cbRead.cur && _cbRead.q.length) { _cbRead.cur = _cbRead.q.shift(); _cbReadReveal(_cbRead.cur); _cbRead.until = f0 + Math.max(8, Math.round((CB_READ.dwell[_cbRead.cur.kind] || 30) / _cbRead.speed)); }
+    _cbReadDom();
+    if (_cbRead.pendingFinish && !_cbRead.cur && !_cbRead.q.length) { _cbRead.pendingFinish = false; if (typeof _cbSpeedFinish === "function") _cbSpeedFinish(); return; }
+    if (_cbRead.holdNext && !_cbReadHold() && !_cbRead.q.length && _cb.playing) { _cbRead.holdNext = false; if (typeof _cbSpeedNext === "function") _cbSpeedNext(); }
+}
+function _cbReadAdvance() { _cbRead.until = 0; _cbReadTick(); }
+function _cbReadSkip() { _cbReadFaceClear(); _cbRead.skip = true; _cbRead.q = []; _cbRead.cur = null; _cbRead.until = 0; _cbReadDom(); if (_cbRead.pendingFinish) { _cbRead.pendingFinish = false; if (typeof _cbSpeedFinish === "function") _cbSpeedFinish(); return; } if (_cbRead.holdNext) { _cbRead.holdNext = false; if (_cb.playing && typeof _cbSpeedNext === "function") _cbSpeedNext(); } }
+function _cbReadSpeed() { _cbRead.speed = _cbRead.speed === 1 ? 2 : _cbRead.speed === 2 ? 0.5 : 1; _cbReadDom(); return _cbRead.speed; }
+function _cbReadMarks() {
+    const out = [];
+    if (_cb.res) out.push({ text: "RESONANCE · " + _cb.res.C.name + " — all battle, both sides", cls: "res" });
+    for (const u of _cbFighters()) { if (!u || u.dead || !(u.health > 0)) continue; const bits = [];
+        for (const [k, w] of CB_LOG_STATUS) if ((k === "frozen" ? !!u[k] : u[k] > 0) && bits.indexOf(w) < 0) bits.push(w + (typeof u[k] === "number" && u[k] > 90 ? " " + Math.ceil(u[k] / 120) + "R" : ""));
+        if (u._cbBlock) bits.push("BLOCKING");
+        if (bits.length) out.push({ text: _cbLogName(u) + " · " + bits.join(" · "), cls: _cb.foes.indexOf(u) >= 0 ? "foe" : "you" }); }
+    return out;
+}
+function _cbReadRecap() {
+    const evs = _cbRead.roundEvents.filter(e => e.kind !== "phase");
+    if (!evs.length) return;
+    const kills = evs.filter(e => e.kind === "kill"), cards = evs.filter(e => e.kind === "card");
+    _cbRead.unrevealed = _cbRead.face.filter(t => !t.revealed).length; _cbReadFaceClear();
+    _cbRead.recap = { round: _cb.round, evs, kills, cards, marks: _cbReadMarks(), unrevealed: _cbRead.unrevealed };
+    _cbReadDom();
+}
+function _cbReadDom() {
+    const E = _cbEls; if (!E || !E.read || typeof document === "undefined") return;
+    const cur = _cbRead.cur, on = !!((_cb.playing || _cbRead.pendingFinish) && (cur || _cbRead.q.length));
+    E.read.classList.toggle("on", on);
+    if (on && cur) {
+        E.readPhase.textContent = cur.kind === "phase" ? cur.text : (_cbRead.phase || "PLAY-OUT");
+        if (E.readPhase.style && E.readPhase.style.setProperty) E.readPhase.style.setProperty("--pc", CB_READ.phases[E.readPhase.textContent] || "#7fe8ff");
+        E.readCap.textContent = (cur.kind === "kill" ? "KO · " : "") + cur.text + (cur.n > 1 ? " ×" + cur.n : "");
+        E.readSub.textContent = cur.sub || "";
+        E.read.className = "cb-read on " + cur.kind + " " + (cur.side || "you");
+        E.readCards.textContent = "";
+        for (const c of _cbRead.cards) { const d = document.createElement("div"); d.className = "cb-readcard" + (c.ctype === "modify" ? " modify" : "") + (c.fresh ? " reveal" : ""); d.innerHTML = "<b></b><span></span>"; if (d.querySelector && d.querySelector("b")) d.querySelector("b").textContent = (c.ctype ? c.ctype.toUpperCase() + " · " : "") + c.card; if (d.querySelector && d.querySelector("span")) d.querySelector("span").textContent = c.sub || ""; E.readCards.appendChild(d); }
+        E.readMarks.textContent = "";
+        for (const m of _cbReadMarks()) { const d = document.createElement("i"); d.className = m.cls; d.textContent = m.text; E.readMarks.appendChild(d); }
+        if (E.readSpeed) E.readSpeed.textContent = _cbRead.speed + "×";
+    }
+    if (E.recap) { const R = _cbRead.recap; E.recap.classList.toggle("on", !!R);
+        if (R && E.recapSig !== R.round + ":" + R.evs.length) { E.recapSig = R.round + ":" + R.evs.length;
+            E.recapBody.textContent = "";
+            const head = document.createElement("div"); head.className = "cb-recaphead"; head.textContent = "ROUND " + R.round + " RECAP" + (R.kills.length ? " · " + R.kills.length + " KO" : "") + (R.cards.length ? " · " + R.cards.length + " CARD" + (R.cards.length > 1 ? "S" : "") : "") + (R.unrevealed ? " · " + R.unrevealed + " UNREVEALED" : ""); E.recapBody.appendChild(head);
+            for (const e of R.evs) { const d = document.createElement("div"); d.className = "cb-recapev " + e.kind + " " + (e.side || "you"); d.textContent = (e.kind === "kill" ? "KO · " : "") + e.text + (e.sub ? " — " + e.sub : ""); E.recapBody.appendChild(d); }
+            for (const m of R.marks) { const d = document.createElement("div"); d.className = "cb-recapev mark " + m.cls; d.textContent = m.text; E.recapBody.appendChild(d); }
+        } }
+}
+function cardBattleReadState() { return { phase: _cbRead.phase, cur: _cbRead.cur ? _cbRead.cur.text : null, queued: _cbRead.q.length, speed: _cbRead.speed, skip: _cbRead.skip, recap: !!_cbRead.recap, cards: _cbRead.cards.map(c => c.card), facedown: _cbRead.face.filter(t => !t.revealed).length, unrevealed: _cbRead.unrevealed }; }
+
 // A TACTIC CARD'S SYMBOL (the owner, 2026-12-06: "when the tactic is used or executed on the battlefield, you can just have the icon or the symbol for it show up and the name of the card"; "also
 // have it like shake or rumble. And the text for it looks whack. It looks too formal"; design/battle/tactic-symbol-draft.png): its symbol on its six-sided plate, shaking, and its name in loose
 // tilted letters, pop up over the one that used it and float away in under a second (game.html .cb-tpop). Yours in the card's colour; an enemy's in red (`foe`: ready for when enemies play tactic
@@ -1949,7 +2100,7 @@ function cardBattlePlay(f, kind, id, target, fire) {
         if (L.length) { f._cbMods = f._cbMods.filter(m => m.on !== kind); f._cbModsOn = L; T.mods = L; T.held = true; T.chance = L.map(C => C.name).join(" + "); T.chanceId = Object.keys(CARD_CHANCE).find(k => CARD_CHANCE[k] === L[0]) || null; if (T.chanceId) cardBattleTacticPop(f, T.chanceId);
  } }
     if (f._cbFocus > 1 && cardBattleDeckOn()) T.focused = f._cbFocus;   // (FOCUS spent on this attack: said in the banner and the log, THE PLAYTEST)
-    { const fx = chance ? chance.fx : card && card.fx && kind !== "basic" ? card.fx : null; _cbLogAdd(_cbLogName(f) + " \u00b7 " + (chance ? chance.name : card && card.name ? String(card.name).toUpperCase() : kind === "basic" ? "BASIC ATTACK" : String(kind).toUpperCase()) + (T.focused ? " \u00b7 FOCUSED \u00d7" + T.focused : ""), "you", fx ? { fx: String(fx) } : null); }   // (THE BATTLE LOG: what it plays, as it plays out)   // (its blow this turn carries the card's twist: js/helpers.js applyDamage)   // (what it does, after its name; a plain basic hit's line, "Its target", says nothing)
+    { const fx = chance ? chance.fx : card && card.fx && kind !== "basic" ? card.fx : null; _cbLogAdd(_cbLogName(f) + " \u00b7 " + (chance ? chance.name : card && card.name ? String(card.name).toUpperCase() : kind === "basic" ? "BASIC ATTACK" : String(kind).toUpperCase()) + (T.focused ? " \u00b7 FOCUSED \u00d7" + T.focused : ""), "you", (fx || T.mods) ? { fx: fx ? String(fx) : "", mods: T.mods ? T.mods.map(C => C.name) : null } : null); }   // (THE BATTLE LOG: what it plays, as it plays out)   // (its blow this turn carries the card's twist: js/helpers.js applyDamage)   // (what it does, after its name; a plain basic hit's line, "Its target", says nothing)
     const payK = chance && !held ? "chance" : kind, payId = chance && !held ? T.chanceId : id;   // (a placed twist was paid as it was placed, step 5: this is its basic hit, free)
     if (kind === "move") {
         f.alt = id; f.altBoth = false; f._altWind = 0; f._altLive = null; f._altReadyAt = 0; f._altRest = false; f._altTurn = false;
@@ -2458,7 +2609,7 @@ function _cbMake() {
     // log should be hidden or down there as well. Now that frees up the top right, so these new health bars can be more towards the right side"): an enemy's name and health are on its pin (§2.96),
     // and BATTLE LOG, RUN and END TURN stand in a column in the bottom right corner (.cb-acts), END TURN at the foot
     const scr = document.createElement("div"); scr.id = "cbScreen"; scr.setAttribute("aria-label", "Battle");
-    scr.innerHTML = '<div class="cb-turn"></div><div class="cb-inst"></div><div class="cb-res"></div><div class="cb-peek" aria-hidden="true"></div><div class="cb-cam" role="group" aria-label="Camera" hidden></div><div class="cb-sweep" aria-hidden="true"><b>YOUR TURN</b><i></i></div><div class="cb-speed" aria-label="Order of play"></div><div class="cb-acts"></div><div class="cb-band"><div class="cb-row"></div></div>';
+    scr.innerHTML = '<div class="cb-face" aria-hidden="true"></div><div class="cb-read" aria-live="polite"><div class="cb-readphase"></div><div class="cb-readcap"></div><div class="cb-readsub"></div><div class="cb-readcards"></div><div class="cb-readmarks"></div><div class="cb-readctl"><button type="button" data-read="advance">TAP ▸ NEXT</button><button type="button" data-read="speed">1×</button><button type="button" data-read="skip">SKIP TO RECAP</button></div></div><div class="cb-recap" aria-label="Round recap"><div class="cb-recapbody"></div><button type="button" data-read="close">CONTINUE</button></div><div class="cb-turn"></div><div class="cb-inst"></div><div class="cb-res"></div><div class="cb-peek" aria-hidden="true"></div><div class="cb-cam" role="group" aria-label="Camera" hidden></div><div class="cb-sweep" aria-hidden="true"><b>YOUR TURN</b><i></i></div><div class="cb-speed" aria-label="Order of play"></div><div class="cb-acts"></div><div class="cb-band"><div class="cb-row"></div></div>';
     const run = document.createElement("button"); run.id = "cbRun"; run.type = "button"; run.textContent = "RUN"; run.setAttribute("aria-label", "Run from the battle");
     run.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); cardBattleRun(); });
     const end = document.createElement("button"); end.id = "cbEnd"; end.type = "button"; end.textContent = "END TURN"; end.setAttribute("aria-label", "End your turn: the orders play out");
@@ -2478,7 +2629,8 @@ function _cbMake() {
     const logFull = document.createElement("div"); logFull.className = "cb-logfull"; logFull.setAttribute("aria-label", "Battle log"); logFull.innerHTML = '<h4>BATTLE LOG</h4><div class="cb-logscroll"></div><div class="cb-logbar"><button type="button" data-log="close">CLOSE</button></div>';
     scr.appendChild(logFull);
     for (const b of scr.querySelectorAll("[data-log]")) b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); cardBattleLogShow(b.getAttribute("data-log")); _cbLogDom(_cbEls); });
-    document.body.appendChild(black); document.body.appendChild(scr); _cbEls = { black, run, scr, log, logFull, logScroll: logFull.querySelector(".cb-logscroll"), logSig: null, acts: scr.querySelector(".cb-acts"), row: scr.querySelector(".cb-row"), turn: scr.querySelector(".cb-turn"), end, inst: scr.querySelector(".cb-inst"), res: scr.querySelector(".cb-res"), speed: scr.querySelector(".cb-speed"),  band: scr.querySelector(".cb-band"), peek: scr.querySelector(".cb-peek"), peekSig: null, cam: scr.querySelector(".cb-cam"), sweep: scr.querySelector(".cb-sweep"), sweepWho: null, sig: "", at: -1e9 };   // (peek, sweep: THE GLASS LOOK's log peek and turn band, _cbLogDom and _cbSweep)
+    for (const b of scr.querySelectorAll("[data-read]")) b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); const a = b.getAttribute("data-read"); if (a === "advance") _cbReadAdvance(); else if (a === "speed") _cbReadSpeed(); else if (a === "skip") _cbReadSkip(); else if (a === "close") { _cbRead.recap = null; _cbReadDom(); } });
+    document.body.appendChild(black); document.body.appendChild(scr); _cbEls = { black, run, scr, log, logFull, logScroll: logFull.querySelector(".cb-logscroll"), logSig: null, acts: scr.querySelector(".cb-acts"), row: scr.querySelector(".cb-row"), turn: scr.querySelector(".cb-turn"), end, inst: scr.querySelector(".cb-inst"), res: scr.querySelector(".cb-res"), speed: scr.querySelector(".cb-speed"),  band: scr.querySelector(".cb-band"), peek: scr.querySelector(".cb-peek"), peekSig: null, read: scr.querySelector(".cb-read"), readPhase: scr.querySelector(".cb-readphase"), readCap: scr.querySelector(".cb-readcap"), readSub: scr.querySelector(".cb-readsub"), readCards: scr.querySelector(".cb-readcards"), readMarks: scr.querySelector(".cb-readmarks"), readSpeed: scr.querySelector("[data-read=speed]"), face: scr.querySelector(".cb-face"), recap: scr.querySelector(".cb-recap"), recapBody: scr.querySelector(".cb-recapbody"), recapSig: null, cam: scr.querySelector(".cb-cam"), sweep: scr.querySelector(".cb-sweep"), sweepWho: null, sig: "", at: -1e9 };   // (peek, sweep: THE GLASS LOOK's log peek and turn band, _cbLogDom and _cbSweep)
     // STEP 3, THE DRAG (§2.17): a ready card, on your turn, is pressed, dragged out of the band and let go over an enemy; let go over the band, it goes back
     const row = _cbEls.row; if (row && row.addEventListener) row.addEventListener("pointerdown", _cbDragStart);
     if (row && row.addEventListener) row.addEventListener("click", ev => { const chY = ev.target && ev.target.closest ? ev.target.closest(".cb-chip[data-you]") : null; if (chY && planOn() && !_cb.playing && cardBattleDeckOn() && typeof player !== "undefined" && player) { _cb.popPick = player; _cbRefresh(); return; }   /* (THE DECK: YOU tapped, back to your hand: rule 13a) */ const ch = ev.target && ev.target.closest ? ev.target.closest(".cb-chip[data-i]") : null; if (!ch || !planOn() || _cb.playing) return; const all = _cb.squad ? _cb.squad.slice() : []; const f = all[+ch.getAttribute("data-i")]; if (f && _cbAlive(f) && (!_cb.acted.has(f) || _cbHasBack(f))) { _cb.popPick = f; _cbRefresh(); } });   // (THE PLANNED TURN: a chip tapped picks whose cards the pop-up shows)   // (the move and the let-go are the page's while a drag is on: the band's cards are rebuilt as health changes, so the pressed one may be gone)
@@ -2491,7 +2643,7 @@ function _cbDom() {
     if (E.black.style.opacity !== o) E.black.style.opacity = o; if (E.black.style.background !== bg) E.black.style.background = bg;
     const on = cardBattleShown(), body = typeof document !== "undefined" && document.body;
     if (body && body.classList && body.classList.contains("cb-on") !== on) body.classList.toggle("cb-on", on);   // (game.html: the battle screen shown, the rest of the HUD out of the way)
-    if (on && _cbF() - E.at >= CARD_BATTLE.every) { E.at = _cbF(); cardBattleScreen(); _cbLogDom(E); } if (_cbPops.length) _cbPopsFollow();
+    _cbReadTick(); if (on && _cbF() - E.at >= CARD_BATTLE.every) { E.at = _cbF(); cardBattleScreen(); _cbLogDom(E); } if (_cbPops.length) _cbPopsFollow(); if (_cbRead.face.length) { _cbReadFaceDom(); }
 }
 // ── THE BATTLE SCREEN'S CARDS (§2.9, §2.18, §2.19, §2.21, §2.22, §2.25): each member's own BASIC ATTACK (always ready), each second attack it may use (ready, or the turns until it is; its
 // recharge from its wait time, CARD_BATTLE.turnSec a turn), and its Ultimate (by its meter, §2.11). Their names and effect lines are the game's own (js/moves.js MOVES, js/unitinfo.js
@@ -3259,8 +3411,9 @@ function _cbMissSay() {
 }
 function _cbSpeedStart() {   // END TURN: CARDS FIRST, then BY SPEED
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you") return false;
+    _cbReadReset(); _cbRead.recap = null; _cbReadFaceCollect();   // face-down tokens emerge from each icon as combat initiates
     _cbBankEnd(); _cbTcPlacedClear();   // (as END TURN before: ENERGY FROM INSTINCT into the bank, the link shown; a placed tactic card can no longer be taken back)
-    _cb.playing = true; for (const f of _cbSquad()) if (f) _cb.acted.add(f); _cb.popPick = null; _cb.miss = null; _cb.chain = null; _cb.ticked = new Set(); _cb.playLoop = true;
+    _cb.playing = true; _cbReadPhase("CARDS"); _cbReadFacePlanning(); for (const f of _cbSquad()) if (f) _cb.acted.add(f); _cb.popPick = null; _cb.miss = null; _cb.chain = null; _cb.ticked = new Set(); _cb.playLoop = true;
     for (const o of _cb.orders.slice()) {   // CARDS FIRST: every BLOCK ordered (a guard card of the old deal too) is up now
         const C = o.kind === "chance" ? CARD_CHANCE[o.id] : null; if (!(o.kind === "block" || (C && C.self && C.guard))) continue;
         _cb.orders.splice(_cb.orders.indexOf(o), 1); const f = o.f; if (!_cbAlive(f) || _cb.out.has(f)) { _cbEnRefundOnce(f, o.paid); continue; }
@@ -3268,7 +3421,7 @@ function _cbSpeedStart() {   // END TURN: CARDS FIRST, then BY SPEED
         const ok = cardBattlePlay(f, o.kind, o.id, null); _cb.playPaid = null; _cb.playFor = null; _cb.acted.add(f); if (!ok) _cbEnRefundOnce(f, o.paid); else if (f._cbBlock) f._cbBlockAt = (_cb.fights || 0) * 1e4 + _cb.round;   // (a block of yours, seen: a robot's GUARD BREAK aims at one that blocked last round, js/circuitcards.js _ccBlocks)
         if (!_cb.playing) { _cb.playLoop = false; return true; }
     }
-    for (const [a, P] of _cb.foePlan) {   // and each enemy whose plan was a block (held by a status, or glitched, it cannot)
+    _cbReadPhase("BLOCK / TEAM"); for (const [a, P] of _cb.foePlan) {   // and each enemy whose plan was a block (held by a status, or glitched, it cannot)
         if (!_cbFoeOk(a) || a.frozen || a.asleep > 0 || a.stunned > 0 || a.glitched > 0 || (typeof groundShadowFlees === "function" && groundShadowFlees(a))) continue; const p = _cbFoeBlockP(a); if (!(p > 0 && P.u < p)) continue;   // (on a boulder's shadow, able to walk: its turn is the walk off it, js/groundmoves.js)
         P.block = true; a._cbBlock = true; _cbLogAdd(_cbLogName(a) + " · " + (P.why || "BLOCKS"), "foe");
         if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: a.x, y: a.y, radius: 0.8, color: CARD_BATTLE_BLOCK.col, life: 30 });
@@ -3289,13 +3442,14 @@ function _cbSpeedStart() {   // END TURN: CARDS FIRST, then BY SPEED
     _cb.sqAll = L; _cb.sq = L.slice(); _cb.slot = null;
     if (L.length) _cbLogAdd("BY SPEED · " + L.map(s => _cbLogName(s.u)).join(", "), "round");
     for (let i = 1; i < L.length; i++) if (L[i].sp === L[i - 1].sp) _cbLogAdd("A TIE · A COIN FLIP · " + _cbLogName(L[i - 1].u) + " FIRST", "round");
-    _cb.turn = { who: "you", t0: _cbF() }; _cb.playLoop = false; _cbRefresh(); _cbSpeedNext(); return true;
+    _cb.turn = { who: "you", t0: _cbF() }; _cb.playLoop = false; _cbReadPhase("ATTACKS"); _cbRefresh(); _cbSpeedNext(); return true;
 }
 function _cbSpeedNext() {   // the slots, one after another, until one's turn is on (it brings the next when it ends: _cbAfterAct, _cbNextFoe)
-    if (_cb.playLoop || !_cb.playing) return; _cb.playLoop = true;
+    if (_cb.playLoop || !_cb.playing) return; if (_cbReadReal() && (_cbReadHold() || _cbRead.q.length)) { _cbRead.holdNext = true; _cbReadTick(); if (_cbReadHold() || _cbRead.q.length) return; } _cb.playLoop = true;
     try {
         for (let guard = 0; guard < 512; guard++) {
             if (!_cb.playing) return;
+            if (guard > 0 && _cbReadReal() && (_cbReadHold() || _cbRead.q.length)) { _cbRead.holdNext = true; return; }   // (READABLE PLAY-OUT: captions gate between slots too, not only at entry)
             if (!_cb.foes.some(_cbFoeIn)) { _cbMissSay(); _cb.playing = false; _cb.orders.length = 0; _cb.sq = []; _cb.slot = null; _cb.miss = null; _cb.chain = null; _cb.pass = null; _cb.turn = { who: "you", t0: _cbF() }; _cbRefresh(); return; }   // (none left: the battle ends, cardBattleTick)
             const S = _cb.slot;
             if (S && S.side === "you" && S.left && S.left.length) { if (_cbSpeedOrder(S.left.shift()) === "act") return; continue; }
@@ -3366,7 +3520,7 @@ function _cbSpeedOrder(o) {   // one of f's orders at its slot: "act" when its t
     if (T && T.who === "act") { if (_cb.miss) T.miss = true; if (_cb.pass && T.f === f && T.kind === "basic") T.pass = _cb.pass; else _cb.pass = null; return "act"; }
     _cb.pass = null; return "next";
 }
-function _cbSpeedEnd() {   // THE ROUND'S END: what began and ended the enemies' turn before, then Instinct's choice or your next round
+function _cbSpeedEnd() { _cbReadPhase("UPKEEP");   // THE ROUND'S END: what began and ended the enemies' turn before, then Instinct's choice or your next round
     _cbMissSay(); _cb.playing = false; _cb.playLoop = false; _cb.slot = null; _cb.sq = []; _cb.miss = null; _cb.chain = null; _cb.pass = null; _cb.trail = null; _cb.orders.length = 0; _cb.turn = { who: "you", t0: _cbF() };
     if (!_cb.foes.some(_cbFoeIn)) { _cbRefresh(); return; }
     const all = _cbFighters(); _cbStatusTick(all.filter(a => !_cb.ticked.has(a)), "act"); _cbStatusTick(all, "take"); _cb.ticked = new Set();
@@ -3376,7 +3530,8 @@ function _cbSpeedEnd() {   // THE ROUND'S END: what began and ended the enemies'
     if (typeof cardUltWindow === "function" && cardUltWindow()) { _cb.turn = { who: "foe", a: null, t0: _cbF(), hit: 0, queue: [], run: false, speed: true, end: true, field: _cbF() }; _cbRefresh(); return; }   // (an Ultimate's field, its turn's worth)
     _cbSpeedFinish();
 }
-function _cbSpeedFinish() { _cb.sqAll = []; _cb.slot = null; _cbYourTurn(); _cbRefresh(); }
+function _cbSpeedFinish() { if (_cbReadReal() && !_cbRead.skip && (_cbRead.cur || _cbRead.q.length)) { _cbRead.pendingFinish = true; _cbReadTick(); return; }   // (READABLE PLAY-OUT: recap waits for the caption queue)
+    _cb.sqAll = []; _cb.slot = null; if (!_cbRead.roundEvents.some(e => e.kind !== "phase")) { _cbRead.unrevealed = _cbRead.face.filter(t => !t.revealed).length; _cbReadFaceClear(); } _cbReadRecap(); _cbYourTurn(); _cbRefresh(); }
 // ENERGY IN THE HAND, STEP 3 (build 2026-11-17fs; docs/INSTINCT-BATTLES.md §2.2, §2.3, §2.7a, §9 step 3; the owner, 2026-12-04: "Step 3"). With CARD_BATTLE.energy (the same ?instinct switch):
 //   THE HAND     a shared hand of energy cards, one drawn at the start of each of your rounds (one more for each ENERGY upgrade of Instinct), from THE POOL: the run's energy stock and the energy
 //                cards the squad wears, as copies (nothing is consumed; the deck the player builds is step 4; an empty pool takes the used cards back, in place of step 4's SHUFFLE card).
