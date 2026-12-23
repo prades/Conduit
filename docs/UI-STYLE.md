@@ -670,6 +670,16 @@ The owner, 2026-12-20: "a deck helper little robot that kind of hovers around th
 - **Its tell:** a refusal in a red bubble beside the drone (the robot's discard float's look), 3 s, and in the battle's banner; refused for the Instinct level, the DISCARD chips pulse three times (`cfDullPulse`).
 - **A robot's refresh:** a teal float over its card, **↻ REFRESHES ITS HAND**, the discard float's place and timing.
 
+## The INFO pop-out in glass (2026-12-23)
+
+The owner: the info page in "the new glass look", "not just a texture swap", a "real breathable pop out that show the picture", attack pictures if possible, "compact", a "flip sort of index"; the index at the top of the pop-out, and the same pop-out found in the Command Center roster.
+
+- **Layout** (`js/unitinfo.js` `unitInfoShow`, CSS `#unitInfo` in game.html): a wide glass pane (max ~1010x648, one screen on an iPad). Left, a stage: the creature's picture ~300px on its element backdrop, lifted so it pops out over the panel's top edge, element glow behind it, HP bar under it. Right: name, element · level · rating, then the index, then the page, then flip arrows and dots.
+- **The index:** binder tabs across the top — OVERVIEW / ATTACKS / PASSIVE / STATS — the open tab lit in the element's colour and joined to the page. Flip arrows and dots under the page, swipe on the panel, and Left/Right arrow keys turn pages (slide animation, one transform). Escape, the X, or a tap outside close.
+- **Pages:** OVERVIEW (vitals chips incl. ACCURACY/INTELLIGENCE and live statuses, attack style, passive, attacks as tappable shape pictures, stance — compact, no scroll for the core); ATTACKS (every attack with a hex-shape picture — one target / all round it / a line / a fan / it chains — drawn from the attack's own words, beside its rows and mode choices); PASSIVE (passive + form ability, NONE honest); STATS (JOBS stance, VITALS, base stats, traits). Data is `followerInfo` unchanged; no rules changed.
+- **Glass:** Saira, clear tinted pane with gloss and coloured edge, exactly one 4px backdrop blur (the pane), recesses unblurred, no per-element filters but the picture's one drop shadow (the grid paint lesson). `?glass=off` keeps the layout in the old lettering.
+- **Where it opens:** the Command Center roster (INFO button, tap the follower's picture, tap the focused name), battle plates, radial menu, squad tray — all the same pop-out through `unitInfoOpen`.
+
 ## Phones (not supported since build `2026-11-11a`)
 The owner, 2026-11-11: "Can we make a distinction between phones and like my iPad and old iPads? If so, let's make it to where if you log in on a phone, it tells you you have to play on an iPad, and we're going to quit developing for the phone."
 - A phone sees one screen in the start screen's look: CONDUIT, C.O.R.E. STRATEGY, a tablet drawn in green, PLAY ON AN iPAD, and "Conduit is made for the iPad. Phones are not supported: open this page on an iPad to play." The game does not start behind it.

@@ -2,7 +2,13 @@
 //  UNIT INFO — the INFO tab on every card: a follower's attacks, jobs and stats
 // ─────────────────────────────────────────────────────────
 // REPORTED: "I would like an info tab for each of the followers and their different attacks and jobs", "on each card". Every card (the Command
-// Center's roster cards, the phone roster) has an INFO button that opens this: ATTACKS, JOBS and STATS tabs.
+// Center's roster cards, the phone roster) has an INFO button that opens this. REDESIGNED 2026-12-23 (the owner: the info page in "the new glass
+// look", "not just a texture swap", "real breathable pop out that show the picture", "show some attack pictures if possible", "compact" with a
+// "flip sort of index"; then: the index at the top of the pop-out, and the same pop-out from the Command Center roster): a glass pop-out, the
+// creature's picture large and breaking out of its stage, an index of tabs across the top (OVERVIEW / ATTACKS / PASSIVE / STATS) with flip
+// arrows, dots, swipe and arrow keys, and a small hex-shape picture on every attack. Same data, no rules changed; JOBS lives in STATS (and the
+// stance on OVERVIEW), the passive gets its own page. The Command Center roster, battle plates, radial menu and squad tray all open this same
+// pop-out through unitInfoOpen.
 // The numbers are the game's own constants (evolution.js, species.js, elements.js), read, not retyped, so the page cannot drift from play.
 // The Ultimates are each evolved form's own (js/elements.js FORM_ULTIMATES, since build 2026-11-09b): each works within ULT_REACH tiles of the follower. An unevolved follower has none; a form
 // without one of its own is flagged (followerUltPending): NOT DESIGNED YET.
@@ -173,40 +179,147 @@ function _uiBirthRows(a) {
 }
 function unitInfo(a) { return followerInfo(a); }
 
-// ── THE OVERLAY ──
+// ── THE OVERLAY: the glass pop-out with its index (2026-12-23, see the header) ──
 function unitInfoClose() { const r = document.getElementById("unitInfo"); if (r && r.parentNode) r.parentNode.removeChild(r); }
 function _uiEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-function _uiRenderSections(body, secs) {
+
+// An attack's shape, as a picture: which hexes it takes, drawn from what its own words say (a ring, a line, a fan, a chain, one target).
+function _uiShapeKind(sec) {
+    const t = (sec.h + " " + (sec.note || "") + " " + (sec.rows || []).map(r => r[0] + " " + r[1]).join(" ")).toLowerCase();
+    if (/chain|jumps|arcs to|hop/.test(t)) return "chain";
+    if (/fan|quills|icicles|volley|barrage/.test(t)) return "fan";
+    if (/straight line|on its line|through them|dashes|skates|rolls through/.test(t)) return "line";
+    if (/all round|ring|around it|round it|radius|area|circle|everything near|within \d+ tiles of it/.test(t)) return "ring";
+    if (/heal|allies|ally/.test(t) && !/enemy|damage/.test(t)) return "ally";
+    return "one";
+}
+const _UI_SHAPE_WORD = { one: "ONE TARGET", ring: "ALL ROUND IT", line: "A LINE", fan: "A FAN", chain: "IT CHAINS", ally: "YOUR SIDE" };
+function _uiShapeDraw(cv, kind, colour) {
+    try {
+        const g = cv.getContext("2d"), W = cv.width, H = cv.height; g.clearRect(0, 0, W, H);
+        const R = Math.min(W, H) / 7.2, cx = W / 2, cy = H / 2, hex = (x, y, fill, stroke) => { g.beginPath(); for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k + Math.PI / 6, px = x + R * 0.92 * Math.cos(a), py = y + R * 0.92 * Math.sin(a); k ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1; g.stroke(); } };
+        const at = (q, r) => [cx + R * 1.74 * (q + r / 2), cy + R * 1.5 * r];
+        const hot = new Set();
+        if (kind === "ring" || kind === "ally") for (const [q, r] of [[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]]) hot.add(q + "," + r);
+        else if (kind === "line") for (const q of [1, 2]) hot.add(q + ",0");
+        else if (kind === "fan") for (const [q, r] of [[1,0],[1,-1],[2,-1],[2,-2]]) hot.add(q + "," + r);
+        else if (kind === "chain") for (const [q, r] of [[1,0],[2,-1],[2,-2]]) hot.add(q + "," + r);
+        else hot.add("2,0");
+        for (let q = -2; q <= 2; q++) for (let r = -2; r <= 2; r++) { if (Math.abs(q + r) > 2) continue; const [x, y] = at(q, r), on = hot.has(q + "," + r);
+            hex(x, y, q === 0 && r === 0 ? "#ffffff" : on ? colour : "rgba(140,170,220,0.10)", on ? "rgba(255,255,255,0.85)" : "rgba(140,170,220,0.28)"); }
+        if (kind === "chain") { g.strokeStyle = colour; g.lineWidth = 2; g.beginPath(); [[0,0],[1,0],[2,-1],[2,-2]].forEach(([q, r], k) => { const [x, y] = at(q, r); k ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
+    } catch (e) { /* a picture must never take the info down */ }
+}
+function _uiAttackThumb(sec, colour, big) {
+    const wrap = _uiEl("div", "ui-thumb" + (big ? " big" : ""));
+    const cv = _uiEl("canvas", "ui-shape"); cv.width = big ? 132 : 84; cv.height = big ? 96 : 62; wrap.appendChild(cv);
+    const kind = _uiShapeKind(sec); _uiShapeDraw(cv, kind, colour);
+    wrap.appendChild(_uiEl("div", "ui-thumbword", _UI_SHAPE_WORD[kind]));
+    return wrap;
+}
+const _UI_ATTACKISH = /^(MAIN ATTACK|SPECIAL ATTACK|ALTERNATE|ULTIMATE|SIGNATURE|SECOND ATTACK|EXTRA ATTACK)/;
+function _uiRenderSections(body, secs, colour) {
     body.textContent = "";
     for (const s of secs) {
-        const sec = _uiEl("div", "ui-sec"); sec.appendChild(_uiEl("div", "ui-h", s.h));
-        if (s.note) sec.appendChild(_uiEl("div", "ui-note", s.note));
-        if (s.choices) { const row = _uiEl("div", "ui-choices"); for (const c of s.choices) { const b = _uiEl("button", "ui-choice" + (c.on ? " on" : ""), c.label); b.addEventListener("click", ev => { ev.stopPropagation(); if (c.act) c.act(); else if (s.unit && typeof followerAltChoose === "function") followerAltChoose(s.unit, c.id); if (typeof unitInfoOpen === "function") unitInfoOpen(s.unit, "attacks"); }); row.appendChild(b); } sec.appendChild(row); }
-        for (const r of s.rows || []) { const row = _uiEl("div", "ui-row"); row.appendChild(_uiEl("span", "ui-k", r[0])); row.appendChild(_uiEl("span", "ui-v", r[1])); sec.appendChild(row); }
-        body.appendChild(sec);
+        const sec = _uiEl("div", "ui-sec" + (_UI_ATTACKISH.test(s.h) ? " ui-atk" : "") + (/^PASSIVE/.test(s.h) ? " ui-passive" : ""));
+        if (_UI_ATTACKISH.test(s.h)) sec.appendChild(_uiAttackThumb(s, colour, true));
+        const tx = _uiEl("div", "ui-sectx"); tx.appendChild(_uiEl("div", "ui-h", s.h));
+        if (s.note) tx.appendChild(_uiEl("div", "ui-note", s.note));
+        if (s.choices) { const row = _uiEl("div", "ui-choices"); for (const c of s.choices) { const b = _uiEl("button", "ui-choice" + (c.on ? " on" : ""), c.label); b.addEventListener("click", ev => { ev.stopPropagation(); if (c.act) c.act(); else if (s.unit && typeof followerAltChoose === "function") followerAltChoose(s.unit, c.id); if (typeof unitInfoOpen === "function") unitInfoOpen(s.unit, "attacks"); }); row.appendChild(b); } tx.appendChild(row); }
+        for (const r of s.rows || []) { const row = _uiEl("div", "ui-row"); row.appendChild(_uiEl("span", "ui-k", r[0])); row.appendChild(_uiEl("span", "ui-v", r[1])); tx.appendChild(row); }
+        sec.appendChild(tx); body.appendChild(sec);
     }
 }
-// info: from followerInfo. `tab`: which tab to open on.
+// OVERVIEW: the whole follower on one breathable page — vitals, its passive, its attacks as pictures, where it stands.
+function _uiRenderOverview(body, info, pages) {
+    body.textContent = "";
+    const a = info.unit || {};
+    const chips = _uiEl("div", "ui-chips");
+    const chip = (k, v) => { const c = _uiEl("div", "ui-chip"); c.appendChild(_uiEl("span", null, k)); c.appendChild(_uiEl("b", null, v)); chips.appendChild(c); };
+    chip("LEVEL", String(a.level || 1));
+    if (a.maxHealth) chip("HEALTH", Math.max(0, Math.round(a.health || 0)) + " / " + Math.round(a.maxHealth));
+    if (a.power) chip("POWER", String(Math.round(a.power)));
+    if (typeof accuracyPct === "function" && accuracyPct(a) !== null) chip("ACCURACY", accuracyPct(a) + "%");
+    if (typeof intelligencePct === "function" && intelligencePct(a) !== null) chip("INTELLIGENCE", intelligencePct(a) + "%");
+    const harm = ["burning", "poisoned", "stunned", "glitched", "asleep", "slowed", "soaked", "blinded"].filter(k => a[k] > 0 || (k === "stunned" && a.frozen));
+    if (harm.length) chip("NOW", harm.map(k => k.toUpperCase()).join(" · "));
+    body.appendChild(chips);
+    const style = info.attacks.find(s => /^ATTACK STYLE/.test(s.h));
+    if (style) { const sec = _uiEl("div", "ui-sec ui-style"); sec.appendChild(_uiEl("div", "ui-h", style.h));
+        const ps = (style.rows || []).find(r => r[0] === "PLAY STYLE");
+        sec.appendChild(_uiEl("div", "ui-note", (style.note || "") + (ps ? " Play style: " + ps[1] + "." : ""))); body.appendChild(sec); }
+    for (const s of pages.passive) { const sec = _uiEl("div", "ui-sec ui-passive"); sec.appendChild(_uiEl("div", "ui-h", s.h)); if (s.note) sec.appendChild(_uiEl("div", "ui-note", s.note)); body.appendChild(sec); }
+    const atks = pages.attacks.filter(s => _UI_ATTACKISH.test(s.h));
+    if (atks.length) { const sec = _uiEl("div", "ui-sec"); sec.appendChild(_uiEl("div", "ui-h", "ITS ATTACKS"));
+        const row = _uiEl("div", "ui-atkrow");
+        for (const s of atks) { const b = _uiEl("button", "ui-atkchip"); b.appendChild(_uiAttackThumb(s, info.color, false));
+            b.appendChild(_uiEl("span", null, s.h.replace(/^(MAIN ATTACK|SPECIAL ATTACK|ALTERNATE|ULTIMATE|SIGNATURE|SECOND ATTACK|EXTRA ATTACK) · /, "")));
+            b.addEventListener("click", () => { const r = document.getElementById("unitInfo"); if (r && r._uiShow) r._uiShow("attacks"); }); row.appendChild(b); }
+        sec.appendChild(row); body.appendChild(sec); }
+    for (const s of info.jobs) { const sec = _uiEl("div", "ui-sec"); sec.appendChild(_uiEl("div", "ui-h", s.h));
+        for (const r of s.rows || []) { const row = _uiEl("div", "ui-row"); row.appendChild(_uiEl("span", "ui-k", r[0])); row.appendChild(_uiEl("span", "ui-v", r[1])); sec.appendChild(row); } body.appendChild(sec); }
+}
+// info: from followerInfo. `tab`: which page of the index to open on (overview / attacks / passive / stats; the old jobs opens stats).
 function unitInfoShow(info, tab) {
     unitInfoClose();
+    const passive = info.attacks.filter(s => /^(PASSIVE|ABILITY)/.test(s.h));
+    const pages = { passive, attacks: info.attacks.filter(s => !/^(PASSIVE|ABILITY)/.test(s.h)), stats: info.jobs.concat(info.stats) };
+    const ORDER = [["overview", "OVERVIEW"], ["attacks", "ATTACKS"], ["passive", "PASSIVE"], ["stats", "STATS"]];
     const root = _uiEl("div", "ui-over"); root.id = "unitInfo"; root.addEventListener("click", () => unitInfoClose());
     const card = _uiEl("div", "ui-card"); card.style.setProperty("--c", info.color); card.addEventListener("click", e => e.stopPropagation());
-    const head = _uiEl("div", "ui-head");
-    const cv = _uiEl("canvas", "ui-art"); cv.width = 96; cv.height = 96; head.appendChild(cv);
+    // the stage: its picture, large, popping out over the panel's edge, its element glowing behind it
+    const stage = _uiEl("div", "ui-stage");
+    const glow = _uiEl("div", "ui-glow"); stage.appendChild(glow);
+    const cv = _uiEl("canvas", "ui-art"); cv.width = 288; cv.height = 288; stage.appendChild(cv);
     if (info.unit && typeof cardArtUnitClass === "function") cardArtMark(cv, cardArtUnitClass(info.unit));   // a follower's picture on its backdrop (js/cardart.js)
+    const a = info.unit || {};
+    if (a.maxHealth) { const hp = _uiEl("div", "ui-hp"); const bar = _uiEl("div", "ui-hpbar"); const fill = _uiEl("div", "ui-hpfill");
+        fill.style.width = Math.max(0, Math.min(100, (a.health || 0) / a.maxHealth * 100)) + "%"; bar.appendChild(fill); hp.appendChild(bar);
+        hp.appendChild(_uiEl("div", "ui-hpword", Math.max(0, Math.round(a.health || 0)) + " / " + Math.round(a.maxHealth) + " HP")); stage.appendChild(hp); }
+    card.appendChild(stage);
+    const main = _uiEl("div", "ui-main");
+    const head = _uiEl("div", "ui-head");
     const ht = _uiEl("div", "ui-ht"); ht.appendChild(_uiEl("div", "ui-title", info.title)); ht.appendChild(_uiEl("div", "ui-sub", info.sub)); head.appendChild(ht);
-    const x = _uiEl("button", "ui-close", "✕"); x.addEventListener("click", () => unitInfoClose()); head.appendChild(x); card.appendChild(head);
-    const tabs = _uiEl("div", "ui-tabs"), body = _uiEl("div", "ui-body");
-    const show = id => { tabs.querySelectorAll(".ui-tab").forEach(t => t.classList.toggle("on", t.getAttribute("data-tab") === id)); _uiRenderSections(body, info[id]); };
-    [["attacks", "ATTACKS"], ["jobs", "JOBS"], ["stats", "STATS"]].forEach(t => { const b = _uiEl("button", "ui-tab", t[1]); b.setAttribute("data-tab", t[0]); b.addEventListener("click", () => show(t[0])); tabs.appendChild(b); });
-    card.appendChild(tabs); card.appendChild(body); root.appendChild(card); document.body.appendChild(root);
-    show(tab || "attacks");
-    // the picture
-    try {
-        const g = cv.getContext("2d");
-        if (info.unit && typeof _ccThumb === "function") { const t = _uiEl("canvas"); t.width = 72; t.height = 72; _ccThumb(t, info.unit); g.drawImage(t, 0, 0, 96, 96); }
-    } catch (e) { /* a picture must never take the info down */ }
+    const x = _uiEl("button", "ui-close", "✕"); x.setAttribute("aria-label", "Close"); x.addEventListener("click", () => unitInfoClose()); head.appendChild(x); main.appendChild(head);
+    // THE INDEX: across the top of the pop-out, like the tabs of a binder; flip arrows and dots under the page
+    const tabs = _uiEl("div", "ui-tabs"); tabs.setAttribute("role", "tablist");
+    const body = _uiEl("div", "ui-body");
+    const foot = _uiEl("div", "ui-foot");
+    const prev = _uiEl("button", "ui-flip", "◀"); prev.setAttribute("aria-label", "Previous page");
+    const dots = _uiEl("div", "ui-dots");
+    const next = _uiEl("button", "ui-flip", "▶"); next.setAttribute("aria-label", "Next page");
+    foot.appendChild(prev); foot.appendChild(dots); foot.appendChild(next);
+    let cur = "overview";
+    const show = (id, dir) => { cur = ORDER.some(t => t[0] === id) ? id : "overview";
+        tabs.querySelectorAll(".ui-tab").forEach(t => { const on = t.getAttribute("data-tab") === cur; t.classList.toggle("on", on); t.setAttribute("aria-selected", on ? "true" : "false"); });
+        dots.querySelectorAll(".ui-dot").forEach((d, k) => d.classList.toggle("on", ORDER[k][0] === cur));
+        body.classList.remove("flip-l", "flip-r"); void body.offsetWidth; if (dir) body.classList.add(dir > 0 ? "flip-r" : "flip-l");
+        if (cur === "overview") _uiRenderOverview(body, info, pages); else _uiRenderSections(body, pages[cur], info.color);
+        body.scrollTop = 0; };
+    const flip = d => { const k = ORDER.findIndex(t => t[0] === cur); show(ORDER[(k + d + ORDER.length) % ORDER.length][0], d); };
+    ORDER.forEach(t => { const b = _uiEl("button", "ui-tab", t[1]); b.setAttribute("data-tab", t[0]); b.setAttribute("role", "tab");
+        b.addEventListener("click", () => show(t[0], ORDER.findIndex(o => o[0] === t[0]) - ORDER.findIndex(o => o[0] === cur))); tabs.appendChild(b);
+        const d = _uiEl("button", "ui-dot"); d.setAttribute("aria-label", t[1]); d.addEventListener("click", () => show(t[0])); dots.appendChild(d); });
+    prev.addEventListener("click", () => flip(-1)); next.addEventListener("click", () => flip(1));
+    root._uiShow = show; root._uiFlip = flip;
+    let tx0 = null;
+    card.addEventListener("touchstart", e => { tx0 = e.touches && e.touches[0] ? e.touches[0].clientX : null; }, { passive: true });
+    card.addEventListener("touchend", e => { if (tx0 === null || !e.changedTouches || !e.changedTouches[0]) return; const dx = e.changedTouches[0].clientX - tx0; tx0 = null; if (Math.abs(dx) > 56) flip(dx < 0 ? 1 : -1); }, { passive: true });
+    main.appendChild(tabs); main.appendChild(body); main.appendChild(foot); card.appendChild(main);
+    root.appendChild(card); document.body.appendChild(root);
+    show(tab === "jobs" ? "stats" : tab || "overview");
+    // the picture, drawn large from the roster's own thumbnail painter
+    const drawPic = () => { try { const g = cv.getContext("2d"); g.clearRect(0, 0, 288, 288);
+        if (info.unit && typeof _ccThumb === "function") { const t = _uiEl("canvas"); t.width = 216; t.height = 216; _ccThumb(t, info.unit); g.drawImage(t, 0, 0, 288, 288); } } catch (e) {} };
+    drawPic();
+    // an evolved form's sheet may still be loading (the orb stands in meanwhile): redraw until its own picture is there
+    if (info.unit && info.unit.evolved && typeof _evoImg === "function" && typeof EVOLUTIONS !== "undefined" && EVOLUTIONS[info.unit.evolved] && !_evoImg(EVOLUTIONS[info.unit.evolved])) {
+        let tries = 0; const again = () => { if (!document.getElementById("unitInfo") || ++tries > 16) return; drawPic();
+            if (!_evoImg(EVOLUTIONS[info.unit.evolved])) setTimeout(again, 250); }; setTimeout(again, 250); }
     return root;
 }
 function unitInfoOpen(unit, tab) { return unit ? unitInfoShow(unitInfo(unit), tab) : null; }
-window.addEventListener("keydown", e => { if (e && e.key === "Escape") unitInfoClose(); });
+window.addEventListener("keydown", e => { if (!e) return; const r = document.getElementById("unitInfo"); if (!r) return;
+    if (e.key === "Escape") unitInfoClose();
+    else if (e.key === "ArrowRight" && r._uiFlip) r._uiFlip(1);
+    else if (e.key === "ArrowLeft" && r._uiFlip) r._uiFlip(-1); });

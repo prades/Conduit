@@ -113,12 +113,20 @@ function findChromium() {
           out.open = !!document.getElementById('unitInfo'); out.selectedByInfo = selectedUnits.size !== sel0; out.focusedByInfo = ccFocusUnit() !== foc0;
           out.tabs = Array.prototype.map.call(document.querySelectorAll('#unitInfo .ui-tab'), function(t){ return t.textContent; });
           out.title = document.querySelector('#unitInfo .ui-title').textContent; out.secs = document.querySelectorAll('#unitInfo .ui-sec').length;
-          document.querySelector('#unitInfo .ui-tab[data-tab="jobs"]').click(); out.jobsH = document.querySelector('#unitInfo .ui-h').textContent; out.jobsV = document.querySelector('#unitInfo .ui-v').textContent;
-          document.querySelector('#unitInfo .ui-tab[data-tab="stats"]').click(); out.statsH = document.querySelector('#unitInfo .ui-h').textContent;
+          out.openTab = document.querySelector('#unitInfo .ui-tab.on').textContent;
+          out.chips = document.querySelectorAll('#unitInfo .ui-chip').length; out.atkChips = document.querySelectorAll('#unitInfo .ui-atkchip').length;
+          out.artW = document.querySelector('#unitInfo .ui-art').getBoundingClientRect().width;
+          document.querySelector('#unitInfo .ui-tab[data-tab="attacks"]').click(); out.atkThumbs = document.querySelectorAll('#unitInfo .ui-sec.ui-atk .ui-shape').length;
+          document.querySelector('#unitInfo .ui-tab[data-tab="passive"]').click(); out.passiveH = document.querySelector('#unitInfo .ui-h').textContent;
+          document.querySelector('#unitInfo .ui-tab[data-tab="stats"]').click(); out.jobsH = document.querySelector('#unitInfo .ui-h').textContent; out.jobsV = document.querySelector('#unitInfo .ui-v').textContent;
+          out.statsHasVitals = Array.prototype.some.call(document.querySelectorAll('#unitInfo .ui-h'), function(h){ return /VITALS/.test(h.textContent); });
+          document.querySelectorAll('#unitInfo .ui-flip')[1].click(); out.flipTab = document.querySelector('#unitInfo .ui-tab.on').textContent;
+          window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' })); out.keyTab = document.querySelector('#unitInfo .ui-tab.on').textContent;
           document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); out.closedByEsc = !document.getElementById('unitInfo');
           if (!ccOpenTab) { ccOpen(); await wait(300); btns = document.querySelectorAll('#ccGrid .cc-card:not(.cc-rtile) .cc-info'); }
           btns[1].click(); await wait(50); document.getElementById('unitInfo').click(); out.closedByOutside = !document.getElementById('unitInfo');
           btns[1].click(); await wait(50); document.querySelector('#unitInfo .ui-close').click(); out.closedByX = !document.getElementById('unitInfo'); out.reopenTab = (btns[2].click(), document.querySelector('#unitInfo .ui-tab.on').textContent); unitInfoClose();
+          var pic = document.querySelector('#ccGrid .cc-card:not(.cc-rtile) .cc-thumb'); pic.click(); await wait(50); out.picOpen = !!document.getElementById('unitInfo'); out.picTabs = Array.prototype.map.call(document.querySelectorAll('#unitInfo .ui-tab'), function(t){ return t.textContent; }); unitInfoClose();
           // the creature in view: its INFO a tap on its name on the card in the middle (the owner, 2026-12-12, "Tap the name"; no INFO button in the settings column)
           out.sideBtn = Array.prototype.some.call(document.querySelectorAll('#ccSide .cc-btn'), function(b){ var l = b.querySelector('.cc-bl'); return l && /INFO/.test(l.textContent); });
           var inf = document.querySelector('#ccFocus .cf-name.tap');
@@ -136,8 +144,8 @@ function findChromium() {
         check('the instrument ran', () => { ok(r, 'the probe produced nothing'); same(r.err, undefined, 'the probe threw'); });
         if (r && !r.err) {
             check('THE ASK: every roster card has an INFO button, and it opens the info without selecting the card (or putting it in view)', () => { same(r.carousel, true, 'a tablet shows the carousel'); ok(r.cards >= 3, 'cards ' + r.cards); same(r.infos, r.cards, 'a card has no INFO'); same(r.open, true, 'did not open'); same(r.selectedByInfo, false, 'it selected the card'); same(r.focusedByInfo, false, 'it put the card in view'); });
-            check('it has ATTACKS, JOBS and STATS tabs, the unit\'s name, and switches between them; JOBS says it is in the squad', () => { same(r.tabs.join(), 'ATTACKS,JOBS,STATS', 'tabs'); ok(r.title.length > 3, 'title'); ok(r.secs >= 3, 'sections ' + r.secs); same(r.jobsH, 'RIGHT NOW', 'jobs tab ' + r.jobsH); ok(/IN THE SQUAD|HOLDING/.test(r.jobsV), 'jobs value ' + r.jobsV); ok(/VITALS/.test(r.statsH), 'stats tab ' + r.statsH); });
-            check('Escape, a tap outside and the X close it; it always opens on ATTACKS', () => { same(r.closedByEsc, true, 'esc'); same(r.closedByOutside, true, 'outside'); same(r.closedByX, true, 'x'); same(r.reopenTab, 'ATTACKS', 'tab'); });
+            check('the glass pop-out (2026-12-23): OVERVIEW / ATTACKS / PASSIVE / STATS index, opens OVERVIEW with chips, attack pictures, big picture; shape pictures on ATTACKS; PASSIVE own page; STATS keeps JOBS+VITALS; flip and arrow key turn pages', () => { same(r.tabs.join(), 'OVERVIEW,ATTACKS,PASSIVE,STATS', 'index'); same(r.openTab, 'OVERVIEW', 'opens'); ok(r.title.length > 3, 'title'); ok(r.chips >= 3, 'chips ' + r.chips); ok(r.atkChips >= 1, 'attack pictures ' + r.atkChips); ok(r.artW >= 180, 'picture width ' + r.artW); ok(r.atkThumbs >= 1, 'shape pictures ' + r.atkThumbs); ok(/^PASSIVE/.test(r.passiveH), 'passive ' + r.passiveH); same(r.jobsH, 'RIGHT NOW', 'jobs in stats'); ok(/IN THE SQUAD|HOLDING/.test(r.jobsV), 'jobs value ' + r.jobsV); same(r.statsHasVitals, true, 'vitals'); same(r.flipTab, 'OVERVIEW', 'flip wraps'); same(r.keyTab, 'STATS', 'arrow key'); });
+            check('Escape, outside tap and X close it; opens on OVERVIEW; roster picture tap opens same pop-out with its index (2026-12-23)', () => { same(r.closedByEsc, true, 'esc'); same(r.closedByOutside, true, 'outside'); same(r.closedByX, true, 'x'); same(r.reopenTab, 'OVERVIEW', 'tab'); same(r.picOpen, true, 'picture tap'); same((r.picTabs || []).join(), 'OVERVIEW,ATTACKS,PASSIVE,STATS', 'same index'); });
             check('the creature in view opens its INFO with a tap on its name (2026-12-12; no INFO button in the settings column)', () => { same(r.sideBtn, false, 'an INFO button in the settings'); same(r.sideInfo, true, 'the name is not marked as a tap'); same(r.sideOpen, true, 'did not open'); same(r.sideTitle, r.focusName, 'not the creature in view'); });
         }
     }
