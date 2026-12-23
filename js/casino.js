@@ -2,12 +2,16 @@
 // have playable games in the casino too", then "Roulette, Blackjack with jackpot", "JACKPOT deals it", "Conduit-style deck", "Win credits, bet shards", "No limits",
 // "21 plus elements", and of what to build first "Blackjack"). JACKPOT's counter in The Casino (the Northwest Gallery, sd_nw_gallery) is a station: its use opens this table.
 //   THE OWNER'S RULES  JACKPOT deals; classic 21: hit or stand, closest to 21 without going over beats him, he hits to 17; a hand all of one element suit pays extra;
-//                      the deck is a casino deck in the game's look (cards numbered 1 to 11 in element suits); the stake is shards (◆), a win pays CASINO CREDITS; no limits.
+//                      the deck is a casino deck in the game look (cards numbered 1 to 11 in element suits); the stake is shards, a win paid CASINO CREDITS until the owner,
+//                      2026-12-23: "make it to where the casino downstairs pays out in normal shards and the rewards or the prizes that you can obtain also can be bought
+//                      with real shards" — so a win now pays normal shards into the same balance everything else uses, and the banned shelf takes shards too; no limits.
+//                      A save still holding casino credits has them paid out as shards ONE FOR ONE on load (casinoApply + casinoConvertCredits), the card shop
+//                      stage-2 pattern (js/cards.js equipCreditsTick); nothing owned is taken.
 //   THE AGENT'S, PROVISIONAL (OPEN-QUESTIONS.md §2-casino): the suits are the six elements found (elementsFound: 6 × 11 = 66 cards, shuffled fresh each hand); a card counts
-//                      its number (no ace counted two ways); the bets (◆10, 25, 50, 100); a win gives the shards back and pays credits equal to the bet, a two-card 21 pays half
+//                      its number (no ace counted two ways); the bets (◆10, 25, 50, 100); a win gives the shards back and pays shards equal to the bet, a two-card 21 pays half
 //                      as much again, a winning hand all of one suit pays double; a tie gives the shards back; JACKPOT's reel lands on a mood at each turn of the hand (no words
-//                      of his: his lines wait on the owner). What credits buy (banned cards, the owner's) is not built: they are only kept, with the save.
-let casinoCredits = 0;   // (set by facilityResetState: js/facilityplay.js; put back by the save: js/facilitysave.js `credits`)
+//                      of his: his lines wait on the owner). What the winnings buy is the banned shelf below, at 100 shards a card (the owner's "~100", kept: a Pack 1's price).
+let _casinoCreditsOwed = 0;   // a save's old casino credits, paid as shards one for one once the save's shards are back (casinoConvertCredits; js/facilitysave.js)
 const BJ = { bets: [10, 25, 50, 100], dealerStands: 17, target: 21, high: 11, natural: 1.5, oneSuit: 2 };
 const BJ_MOODS = { happy: "😀", angry: "😡", money: "🤑", laughing: "😂" };   // JACKPOT's four moods (FACILITY-CIRCUIT.md §0)
 let bjOpen = false, _bj = null, _bjShelf = false, _bjShelfSay = "";
@@ -23,18 +27,18 @@ function bjDeck(rnd) {
 function bjValue(hand) { let v = 0; for (const c of hand) v += c.n; return v; }
 function bjOneSuit(hand) { return hand.length > 1 && hand.every(c => c.s === hand[0].s); }
 function bjNatural(hand) { return hand.length === 2 && bjValue(hand) === BJ.target; }
-// the hand's end: { result: "win" | "lose" | "push", shards back, credits paid, why }
+// the hand's end: { result: "win" | "lose" | "push", shards: the stake back, won: the winnings in shards, why }
 function bjSettle(you, him, bet) {
     const y = bjValue(you), h = bjValue(him);
-    if (y > BJ.target) return { result: "lose", shards: 0, credits: 0, why: "BUST" };
+    if (y > BJ.target) return { result: "lose", shards: 0, won: 0, why: "BUST" };
     if (h > BJ.target || y > h) {
         let c = bet; const tags = [];
         if (bjNatural(you)) { c = Math.ceil(c * BJ.natural); tags.push("BLACKJACK"); }
         if (bjOneSuit(you)) { c = c * BJ.oneSuit; tags.push("ONE SUIT ×" + BJ.oneSuit); }
-        return { result: "win", shards: bet, credits: c, why: (h > BJ.target ? "JACKPOT BUSTS" : "YOU WIN") + (tags.length ? " · " + tags.join(" · ") : "") };
+        return { result: "win", shards: bet, won: c, why: (h > BJ.target ? "JACKPOT BUSTS" : "YOU WIN") + (tags.length ? " · " + tags.join(" · ") : "") };
     }
-    if (y === h) return { result: "push", shards: bet, credits: 0, why: "A TIE: YOUR SHARDS BACK" };
-    return { result: "lose", shards: 0, credits: 0, why: "JACKPOT WINS" };
+    if (y === h) return { result: "push", shards: bet, won: 0, why: "A TIE: YOUR SHARDS BACK" };
+    return { result: "lose", shards: 0, won: 0, why: "JACKPOT WINS" };
 }
 // a hand from the bet to its end, by the caller's hits and stand (the page and the tests both play through these)
 function bjDeal(bet, rnd) {
@@ -61,17 +65,24 @@ function bjStand() {
 function _bjEnd() {
     const r = bjSettle(_bj.you, _bj.him, _bj.bet);
     _bj.over = true; _bj.end = r;
-    if (typeof shardCount === "number") shardCount += r.shards;
-    casinoCredits += r.credits;
+    if (typeof shardCount === "number") shardCount += r.shards + r.won;   // stake back and winnings, all normal shards (2026-12-23)
     _bj.mood = r.result === "win" ? "angry" : r.result === "push" ? "happy" : r.why === "BUST" ? "laughing" : "money";
 }
 function bjState() { return _bj; }
-function casinoSnapshot() { return { credits: casinoCredits }; }
-function casinoApply(d) { casinoCredits = d && Number.isFinite(d.credits) ? Math.max(0, d.credits | 0) : 0; }
+function casinoSnapshot() { return _casinoCreditsOwed > 0 ? { credits: _casinoCreditsOwed } : {}; }   // (the save field stays; only not-yet-converted old credits are kept in it)
+function casinoApply(d) { _casinoCreditsOwed = d && Number.isFinite(d.credits) && d.credits > 0 ? Math.min(999999, Math.ceil(d.credits)) : 0; }
+function casinoReset() { _casinoCreditsOwed = 0; }
+// OLD CASINO CREDITS PAID OUT as shards one for one (2026-12-23), once the save's shard balance is back (js/facilitysave.js calls this after restoring it; the tables call it too, as a net)
+function casinoConvertCredits() {
+    if (!(_casinoCreditsOwed > 0) || typeof shardCount !== "number") return 0;
+    const n = _casinoCreditsOwed; shardCount += n; _casinoCreditsOwed = 0;
+    if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "+" + n + " SHARDS · YOUR CASINO CREDITS ARE SHARDS NOW, ONE FOR ONE", color: "#ffe733", life: 220, vy: -0.2, size: 14 });
+    return n;
+}
 
 // ── THE ROULETTE WHEEL (the owner, 2026-12-18: "Elements", "Nobody", "Bet one element"): the wheel's slots are the elements; it spins by itself; you bet shards on one
-// element, and when the ball lands on it you win many times your shards in credits. THE AGENT'S, PROVISIONAL: the slots are the six elements found and one HOUSE slot (nobody's:
-// every bet loses), seven alike; the bets are blackjack's; a win gives the shards back and pays credits five times the bet (fair odds would be six: the house's edge).
+// element, and when the ball lands on it you win many times your shards, in shards (credits until 2026-12-23, above). THE AGENT'S, PROVISIONAL: the slots are the six elements found and one HOUSE slot (nobody's:
+// every bet loses), seven alike; the bets are blackjack's; a win gives the shards back and pays five times the bet (fair odds would be six: the house's edge).
 const RL = { pay: 5, house: "house" };
 let rlOpen = false, _rl = null;
 function rlSlots() { return bjSuits().concat([RL.house]); }
@@ -80,21 +91,23 @@ function rlSpin(el, bet, rnd) {
     if (!BJ.bets.includes(bet)) return { ok: false, why: "NO SUCH BET" };
     if (el === RL.house || !slots.includes(el)) return { ok: false, why: "NO SUCH ELEMENT" };
     if (have < bet) return { ok: false, why: "NEED ◆" + bet };
-    const land = slots[Math.floor(rnd() * slots.length) % slots.length], win = land === el, credits = win ? bet * RL.pay : 0;
-    shardCount = have - bet + (win ? bet : 0); casinoCredits += credits;
-    _rl = { el, bet, land, win, credits, at: Date.now() };
-    return { ok: true, land, win, credits };
+    const land = slots[Math.floor(rnd() * slots.length) % slots.length], win = land === el, won = win ? bet * RL.pay : 0;
+    shardCount = have - bet + (win ? bet + won : 0);
+    _rl = { el, bet, land, win, won, at: Date.now() };
+    return { ok: true, land, win, won };
 }
 
-// ── THE BANNED SHELF (the owner, 2026-12-19: "Pick any, fixed price", "~100 credits", "As many as you buy", "100 like the rest"): JACKPOT's counter sells every banned card (js/decks.js
-// tacticBanned: the casino's four; the card market's own bans when they are built) for credits, one at a time, as many as you can pay for; each goes into your collection to put in a deck
+// ── THE BANNED SHELF (the owner, 2026-12-19: "Pick any, fixed price", "~100 credits", "As many as you buy", "100 like the rest"; 2026-12-23: the prizes "also can be bought with real shards", so the 100 is 100 shards now):
+// JACKPOT's counter sells every banned card (js/decks.js
+// tacticBanned: the casino's four; the card market's own bans when they are built) for shards, one at a time, as many as you can pay for; each goes into your collection to put in a deck
 const CASINO_SHELF = { price: 100 };
 function casinoShelf() { return typeof tacticIds === "function" && typeof tacticBanned === "function" ? tacticIds().filter(tacticBanned) : []; }
 function casinoBuy(id) {
     if (casinoShelf().indexOf(id) < 0) return { ok: false, why: "NOT ON THE SHELF" };
-    if (casinoCredits < CASINO_SHELF.price) return { ok: false, why: "NEED " + CASINO_SHELF.price + " CREDITS" };
+    const have = typeof shardCount === "number" ? shardCount : 0;
+    if (have < CASINO_SHELF.price) return { ok: false, why: "NEED " + CASINO_SHELF.price + " SHARDS" };
     if (typeof tacticAdd !== "function" || !tacticAdd(id, 1)) return { ok: false, why: "NOT ON THE SHELF" };
-    casinoCredits -= CASINO_SHELF.price; return { ok: true };
+    shardCount = have - CASINO_SHELF.price; return { ok: true };
 }
 
 // ── the station: JACKPOT's counter ──
@@ -106,6 +119,7 @@ if (typeof STATION_KINDS !== "undefined") STATION_KINDS.roulette = { name: "THE 
 
 // ── the table: a sheet over the game ──
 function bjOpenTable() {
+    casinoConvertCredits();
     if (typeof document === "undefined" || !document.body) return false;
     let root = document.getElementById("bjRoot");
     if (!root) { _bjStyle(); root = document.createElement("div"); root.id = "bjRoot"; document.body.appendChild(root); }
@@ -131,7 +145,7 @@ function bjRender() {
     const head = _bjEl("div", "bj-head");
     const reel = _bjEl("div", "bj-reel", BJ_MOODS[_bj ? _bj.mood : "happy"]); reel.title = "JACKPOT'S REEL"; head.appendChild(reel);
     const tb = _bjEl("div", "bj-titlebox"); tb.appendChild(_bjEl("div", "bj-title", "JACKPOT'S BLACKJACK")); tb.appendChild(_bjEl("div", "bj-sub", "CLOSEST TO 21 WITHOUT GOING OVER · HE HITS TO 17 · ONE SUIT PAYS DOUBLE")); head.appendChild(tb);
-    const purse = _bjEl("div", "bj-purse"); purse.appendChild(_bjEl("div", "", "◆ " + (typeof shardCount === "number" ? shardCount : 0))); purse.appendChild(_bjEl("div", "bj-cr", "CREDITS " + casinoCredits)); head.appendChild(purse);
+    const purse = _bjEl("div", "bj-purse"); purse.appendChild(_bjEl("div", "", "◆ " + (typeof shardCount === "number" ? shardCount : 0))); purse.appendChild(_bjEl("div", "bj-cr", "SHARDS")); head.appendChild(purse);
     if (!_bj || _bj.over) head.appendChild(_bjBtn(_bjShelf ? "THE TABLE" : "BANNED SHELF", () => { _bjShelf = !_bjShelf; _bjShelfSay = ""; }));
     head.appendChild(_bjBtn("LEAVE", bjClose));
     root.appendChild(head);
@@ -143,7 +157,7 @@ function bjRender() {
         felt.appendChild(row("YOU", _bj.you, false));
         const act = _bjEl("div", "bj-act");
         if (!_bj.over) { act.appendChild(_bjBtn("HIT", bjHit)); act.appendChild(_bjBtn("STAND", bjStand)); act.appendChild(_bjEl("div", "bj-note", "BET ◆" + _bj.bet)); }
-        else { const e = _bj.end; act.appendChild(_bjEl("div", "bj-end " + e.result, e.why + (e.credits ? " · +" + e.credits + " CREDITS" : ""))); }
+        else { const e = _bj.end; act.appendChild(_bjEl("div", "bj-end " + e.result, e.why + (e.won ? " · +" + e.won + " SHARDS" : ""))); }
         felt.appendChild(act);
     } else felt.appendChild(_bjEl("div", "bj-note big", "PLACE A BET TO DEAL"));
     if (!_bj || _bj.over) {
@@ -157,7 +171,7 @@ function bjRender() {
 function _bjPlain(s) { return String(s || "").replace(/<<|>>|\{\{|\}\}|\[\[|\]\]/g, "").replace(/<[^>]*>/g, ""); }
 function _bjShelfBody() {
     const box = _bjEl("div", "bj-shelf");
-    box.appendChild(_bjEl("div", "bj-note big", "BANNED CARDS · " + CASINO_SHELF.price + " CREDITS EACH · PLAYED ONLY IN THE UNDERGROUND"));
+    box.appendChild(_bjEl("div", "bj-note big", "BANNED CARDS · " + CASINO_SHELF.price + " SHARDS EACH · PLAYED ONLY IN THE UNDERGROUND"));
     if (_bjShelfSay) box.appendChild(_bjEl("div", "bj-note", _bjShelfSay));
     const row = _bjEl("div", "bj-shelfrow");
     for (const id of casinoShelf()) {
@@ -166,7 +180,7 @@ function _bjShelfBody() {
         c.appendChild(_bjEl("div", "bj-scn", d.name));
         c.appendChild(_bjEl("div", "bj-scf", _bjPlain(d.face)));
         c.appendChild(_bjEl("div", "bj-scc", (d.team ? cost + " ENERGY FROM YOUR HAND" : cost + " ENERGY") + " · YOU OWN " + (typeof tacticOwned === "function" ? tacticOwned(id) : 0)));
-        c.appendChild(_bjBtn("BUY · " + CASINO_SHELF.price, () => { const r = casinoBuy(id); _bjShelfSay = r.ok ? d.name + " IS YOURS · PUT IT IN A DECK" : r.why; }, casinoCredits < CASINO_SHELF.price));
+        c.appendChild(_bjBtn("BUY · " + CASINO_SHELF.price, () => { const r = casinoBuy(id); _bjShelfSay = r.ok ? d.name + " IS YOURS · PUT IT IN A DECK" : r.why; }, (typeof shardCount === "number" ? shardCount : 0) < CASINO_SHELF.price));
         row.appendChild(c);
     }
     box.appendChild(row); return box;
@@ -214,6 +228,7 @@ const RL_SPIN_MS = 1800;
 let _rlPick = null, _rlTimer = 0;
 function _rlInfo(id) { if (id === RL.house) return { label: "HOUSE", color: "#ffcf3a" }; const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === id) : null; return e ? { label: e.label, color: e.color } : { label: String(id).toUpperCase(), color: "#ccc" }; }
 function rlOpenTable() {
+    casinoConvertCredits();
     if (typeof document === "undefined" || !document.body) return false;
     let root = document.getElementById("bjRoot");
     if (!root) { _bjStyle(); root = document.createElement("div"); root.id = "bjRoot"; document.body.appendChild(root); }
@@ -225,8 +240,8 @@ function rlRender() {
     root.textContent = "";
     const slots = rlSlots(), spinning = !!_rl && Date.now() - _rl.at < RL_SPIN_MS;
     const head = _bjEl("div", "bj-head");
-    const tb = _bjEl("div", "bj-titlebox"); tb.appendChild(_bjEl("div", "bj-title", "THE ROULETTE WHEEL")); tb.appendChild(_bjEl("div", "bj-sub", "PICK AN ELEMENT · BET · THE BALL PAYS " + RL.pay + "× YOUR BET IN CREDITS · HOUSE TAKES ALL")); head.appendChild(tb);
-    const purse = _bjEl("div", "bj-purse"); purse.appendChild(_bjEl("div", "", "◆ " + (typeof shardCount === "number" ? shardCount - (spinning && _rl.win ? _rl.bet : 0) : 0))); purse.appendChild(_bjEl("div", "bj-cr", "CREDITS " + (casinoCredits - (spinning ? _rl.credits : 0)))); head.appendChild(purse);
+    const tb = _bjEl("div", "bj-titlebox"); tb.appendChild(_bjEl("div", "bj-title", "THE ROULETTE WHEEL")); tb.appendChild(_bjEl("div", "bj-sub", "PICK AN ELEMENT · BET · THE BALL PAYS " + RL.pay + "× YOUR BET IN SHARDS · HOUSE TAKES ALL")); head.appendChild(tb);
+    const purse = _bjEl("div", "bj-purse"); purse.appendChild(_bjEl("div", "", "◆ " + (typeof shardCount === "number" ? shardCount - (spinning && _rl.win ? _rl.bet + _rl.won : 0) : 0))); purse.appendChild(_bjEl("div", "bj-cr", "SHARDS")); head.appendChild(purse);
     head.appendChild(_bjBtn("LEAVE", rlClose, false, rlRender));
     root.appendChild(head);
     const felt = _bjEl("div", "bj-felt");
@@ -236,7 +251,7 @@ function rlRender() {
     slots.forEach((s, i) => { const l = _bjEl("div", "rl-lab", _rlInfo(s).label); l.style.transform = "rotate(" + (i * seg + seg / 2) + "deg) translateY(-104px)"; wheel.appendChild(l); });
     if (_rl) { const i = slots.indexOf(_rl.land), stop = 360 * 4 - (i * seg + seg / 2); wheel.style.transform = "rotate(" + stop + "deg)"; if (spinning) wheel.classList.add("spin"); }
     wrap.appendChild(wheel); wrap.appendChild(_bjEl("div", "rl-pointer")); felt.appendChild(wrap);
-    if (_rl && !spinning) { const L = _rlInfo(_rl.land); felt.appendChild(_bjEl("div", "bj-end " + (_rl.win ? "win" : "lose"), "THE BALL LANDS ON " + L.label + (_rl.win ? " · +" + _rl.credits + " CREDITS" : " · YOUR ◆" + _rl.bet + " IS THE HOUSE'S"))); }
+    if (_rl && !spinning) { const L = _rlInfo(_rl.land); felt.appendChild(_bjEl("div", "bj-end " + (_rl.win ? "win" : "lose"), "THE BALL LANDS ON " + L.label + (_rl.win ? " · +" + _rl.won + " SHARDS" : " · YOUR ◆" + _rl.bet + " IS THE HOUSE'S"))); }
     if (!spinning) {
         const picks = _bjEl("div", "bj-bets"); picks.appendChild(_bjEl("div", "bj-note", "ELEMENT"));
         for (const s of slots) { if (s === RL.house) continue; const I = _rlInfo(s), b = _bjBtn(I.label, () => { _rlPick = s; }, false, rlRender); b.classList.add("rl-el"); if (_rlPick === s) b.classList.add("on"); if (b.style && b.style.setProperty) b.style.setProperty("--c", I.color); picks.appendChild(b); }

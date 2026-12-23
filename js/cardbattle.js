@@ -2939,7 +2939,7 @@ const CARD_CHANCE = {
     late_bloom:    { name: "LATE BLOOM", tc: 5, el: "blossom", role: null, cost: 0, self: true, notTurn: true, mark: true, lateBloom: true, tgt: "Itself", shape: "self", face: "It acts {{last}} this round. Its attack this round does {{+50%}} damage." },
     hair_trigger:  { name: "HAIR TRIGGER", tc: 5, el: "fire", role: null, cost: 1, self: true, notTurn: true, mark: true, hairTrigger: true, tgt: "Itself", shape: "self", face: "It acts {{first}} this round. Attack: {{25%}} less damage, ACCURACY {{10}} lower." },
     // THE CASINO'S BANNED CARDS (the owner, 2026-12-19, docs/FACILITY-CIRCUIT.md §0, the casino: "Tactic cards, TEAM cards", "Just too strong", "4", "2 and 2"; each approved one by one):
-    // bought at JACKPOT's counter for casino credits (js/casino.js), never in a pack or the card shop, played only in The Underground (a deck holding one is refused upstairs: js/decks.js
+    // bought at JACKPOT's counter for 100 shards (casino credits until 2026-12-23) (js/casino.js), never in a pack or the card shop, played only in The Underground (a deck holding one is refused upstairs: js/decks.js
     // deckBanned, js/circuit.js circuitChallenge). SURE THING, a stronger FOCUS ("Approve"): it attacks this turn as usual, its next attack after that ×3 (_cbSureNext). ALL-NIGHTER ("Twice,
     // cheaper"): DOUBLE TIME for 1. HOUSE RULES, a stronger HOLD THE LINE ("Approve"): every enemy hit on each nothing till your next round (_cbTeamShield "all"). CASH OUT ("3 to one follower"):
     // the follower it is let go on gains 3 energy of its own element. THE AGENT'S, PROVISIONAL: the names, the words, no class or element (any follower plays them), the cube's colour.
