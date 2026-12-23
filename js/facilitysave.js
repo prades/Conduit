@@ -165,6 +165,9 @@ function facilitySaveApply(d) {
     if (typeof energySaveApply === "function") energySaveApply(d.energy);
     if (typeof marketSaveApply === "function") marketSaveApply(d.market);   // THE CARD MARKET (a game saved before it, or anything odd: everyone at 1000)
     if (typeof deckSaveApply === "function") deckSaveApply(d.decks);   // the run's decks (js/decks.js; a game saved before them: the starting tactic cards, a first deck at the first battle)   // the run's ENERGY CARDS (js/energy.js; a game saved before them has none)
+    // WATER ALREADY OWNED KEEPS ITS ACCESS (SUDS, 2026-12-23): a save from before him that already holds water energy, a water follower, or a deck holding a water energy card
+    // counts as having had WATER, so the shop and packs keep dealing it; nothing owned is taken away
+    if (typeof elementHadAdd === "function" && ((d.energy && d.energy.water > 0) || JSON.stringify(d.decks || []).indexOf("energy:water") >= 0 || (typeof followers !== "undefined" && followers.some(f => f && f.element === "water")))) elementHadAdd("water");
     if (typeof equipSaveApply === "function") equipSaveApply(d.cards);   // the hand and the player's slots (a game saved before the cards has none: the hand is empty; the followers' own cards came back with them)
     if (typeof serumApply === "function") serumApply(d.serum);
     if (Number.isFinite(d.pult) && typeof playerUltimate !== "undefined") { playerUltimate = Math.max(0, Math.min(typeof PLAYER_ULT_MAX === "number" ? PLAYER_ULT_MAX : 100, d.pult)); if (typeof _lastUltInt !== "undefined") _lastUltInt = -1; }   // your ULTIMATE bar as it was (a game saved before has none: empty, as before)

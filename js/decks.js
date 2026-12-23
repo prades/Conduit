@@ -278,5 +278,6 @@ function cardsKeepApply() {   // a fresh game in the new game: the cards and dec
     if (!o || typeof o !== "object" || o.v !== 1) return false;
     deckSaveApply({ v: 1, tactics: o.tactics, decks: o.decks, use: o.use, starter: o.starter, starters: o.starters });
     if (typeof energySaveApply === "function") energySaveApply(o.energy);
+    if (typeof elementHadAdd === "function" && ((o.energy && o.energy.water > 0) || JSON.stringify(o.decks || []).indexOf("energy:water") >= 0)) elementHadAdd("water");   // (cards kept from before SUDS: water already owned keeps its shop and pack access, js/circuit.js circuitWaterUnlock)
     return true;
 }
