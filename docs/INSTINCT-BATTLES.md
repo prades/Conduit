@@ -1202,3 +1202,17 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 - 2026-12-01: the owner's direction and first answers (`DEALT-CARDS.md` §6, §6.1).
 - 2026-12-02 to 04: the Notion page, Instinct's rules in full (§6.2).
 - 2026-12-04: the owner's answers to the differences (§6.3); this document written; the fourteen questions answered one by one (§6.4): §2 and §3 rewritten to them; then six more (§6.4.23 to 28): archetypes are elements, eight of them.
+
+## §9.50 SURGE CARDS + BLOCK EVERY OTHER TURN (the owner, 2026-12-23; build `2026-11-17od`, branch `surge-cards-block-cooldown`, not pushed/merged)
+
+The ask: "you'll be powered up this turn but next turn you'll be glitched. Or next turn you'll be poisoned... The block given to the followers by default it's every other turn. you can't use it twice in a row basically."
+
+- **GLITCH SURGE** (`glitch_surge`, electric, cost 1, MODIFY, Unrefined): "That attack: ×2 damage. Next turn it is GLITCHED."
+- **VENOM SURGE** (`venom_surge`, toxic, cost 1, MODIFY, Unrefined): "That attack: ×2 damage. Next turn it is POISONED 2 turns."
+- **Balance (provisional):** RAW POWER is cost 1, ×1.5, no status. Both surge cards are cost 1, ×2 — the extra half pays for next turn's status, so neither is strictly worse. Glitch costs the follower its next attack/BLOCK (it may still MOVE, as a glitched enemy may walk); poison is the followers' own poison (`applyFollowerPoison`, tick 0.06 × the surging follower's power) for 2 turns.
+- **Pools:** player only — shop singles, packs and the deck editor like other tactic cards (`tc: 5`); no robot deck (the pros/cons precedent).
+- **Placement:** on an attack card, pinned there; on the follower, rides its ordered attack or waits (`on: "any"`) for the next Basic/Secondary/Ultimate chosen, converting to that attack. Refused if its turn is already spent on a non-attack. This is surge-only handling; it does not assume the unmerged RAW POWER both-ways branch.
+- **Timing:** scheduled in `cardBattlePlay` when the boosted attack actually plays (hit, whiff/miss, KO), applied at the next round's start in `_cbYourTurn` (`_cbSurgeDueApply`) with floating text, log line and `cardBattleCharged` tag. Planning cancel/refund schedules nothing; a failed Ultimate unschedules. No attack ordered that round: spent with the round, as other MODIFY cards.
+- **GLITCHED on yours:** `_cbGlitchR` marks the round; attack and BLOCK cards greyed/refused, MOVE stays legal.
+- **BLOCK cooldown:** `_cbBlockCdR` per unit. Set when a block that went up ends (`_cbBlockClear` for yours, `_cbFoeBlockClear`/foe turn for enemies), so the next planning round is unavailable and the round after is ready. BRACE: the block continues through the next round and the cooldown follows its end. UI: the BLOCK card itself greyed out (`greyed` on the card, grayscale/dim in game.html) with a small "COOLING DOWN" note and refusal "COOLING DOWN · READY NEXT TURN"; no banner or squad tag (owner, 2026-12-23: "Why don't you just have the block card grayed out"), `_cbOrder` refuses, guard MODIFY cards greyed/refused in `_cbDeckCards`/`_cbTcPlace`, robot planning in `js/circuitcards.js` skips cooldown forms, enemy block resolution checks it too. Cancel/change in planning never consumes it. Reset per battle in `_cbFocusClear`.
+- **Future AI:** names, ×2, glitch 1 turn and poison 2 turns are provisional and unplaytested; do not tune from the stale sims. If the RAW POWER both-ways branch merges, surge's `any` handling should be reconciled with it rather than duplicated.
