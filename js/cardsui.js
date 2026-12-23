@@ -62,7 +62,7 @@ function cardShopOpen() { _cdGsVisit++; return cardsOpen({ shop: true }); }   //
 function cardShopIsOpen() { return cardsPanelOpen && !!_cdOpts.shop; }
 function cardsOpen(opts) {
     const root = document.getElementById("cardsRoot"); if (!root) return false;
-    _cdOpts = opts || {}; _cdArm = null; _cdSig = ""; _cdReveal = null; _cdRevealQueue = []; cardsPanelOpen = true; _cdFind = ""; _cdDeckFind = "";   // (FIND AND FIT: the searches start empty)
+    _cdOpts = opts || {}; _cdArm = null; _cdSig = ""; _cdDetail = false; _cdCollFind = ""; _cdReveal = null; _cdRevealQueue = []; cardsPanelOpen = true; _cdFind = ""; _cdDeckFind = "";   // (FIND AND FIT: the searches start empty)
     if (_cdOpts.start) _cdTab = "cards";   // (the start of a run: the hand is chosen from the collection)
     root.classList.add("open"); if (document.body) document.body.classList.add("cardsOpen");
     clearInterval(_cdTimer); _cdTimer = setInterval(cardsRender, 400);
@@ -564,6 +564,7 @@ function _cdGsMovers() {
 //                With nothing owned, ALL is shown. A card taken into the run (kept for good and brought along) is LIT GOLD FROM BEHIND, on its mini card and on the stage: the gold of the buttons that buy.
 // The view, the order and the card selected are kept while the sheet is open and between openings (_cdView, _cdSort, _cdSel). Sliding the rail redraws only the stage, never the rail under the finger.
 let _cdSort = "rarity", _cdSel = null;
+let _cdDetail = false, _cdCollFind = "";   // (THE COLLECTION GRID, glass, 2026-12-23: whether the side detail is up, and its search words; the grid opens with no card up front)
 const CD_RAIL = { settle: 110, wheel: 60 };
 const _CD_EL_ORDER = ["fire", "toxic", "electric", "ice", "flux", "core", "blossom", "water", "ground"], _CD_ROLE_ORDER = ["brawler", "sniper", "camper"];   // (BLOOM, the seventh, last: its cards since build 2026-11-09a)
 const _CD_INFO_STATE = { hand: "IN YOUR HAND", found: "FOUND THIS RUN", locked: "LOCKED", "": "YOURS FOR GOOD" };
@@ -658,8 +659,9 @@ function _cdRailInput(rail) {
 }
 // THE COLLECTION: `list` the cards of the view shown ("owned" or "all"), with the counts of both for its buttons
 function _cdDeckBox(list, view, nOwned, nAll) {
-    const box = _cdEl("div", "cd-deckbox"), order = equipCollectionOrder(list, _cdSort);
-    if (!order.some(c => c.id === _cdSel)) _cdSel = order.length ? order[0].id : null;
+    const box = _cdEl("div", "cd-deckbox"), order = equipCollectionOrder(list, _cdSort), glass = _cdGlassCards();
+    if (!glass && !order.some(c => c.id === _cdSel)) _cdSel = order.length ? order[0].id : null;
+    if (glass && _cdDetail && !order.some(c => c.id === _cdSel)) _cdDetail = false;   // (the card up on the side left the view shown: back to the full grid)
     const bar = _cdEl("div", "cd-deckbar"); bar.appendChild(_cdEl("span", "cd-dlab", "SHOW"));
     [["owned", "OWNED " + nOwned, !nOwned], ["all", "ALL " + nAll, false]].forEach(([k, t, off]) => {
         const b = _cdEl("button", "cd-view" + (view === k ? " on" : ""), t); b.setAttribute("aria-pressed", view === k ? "true" : "false");
@@ -668,6 +670,7 @@ function _cdDeckBox(list, view, nOwned, nAll) {
     bar.appendChild(_cdEl("span", "cd-dlab sep", "SORT BY"));
     [["rarity", "RARITY"], ["element", "ELEMENT"]].forEach(([k, t]) => { const b = _cdEl("button", "cd-sort" + (_cdSort === k ? " on" : ""), t); b.setAttribute("aria-pressed", _cdSort === k ? "true" : "false"); _cdClick(b, () => { if (_cdSort !== k) { _cdSort = k; cardsRender(true); } }); bar.appendChild(b); });
     const pos = _cdEl("span", "cd-dpos"); bar.appendChild(pos); box.appendChild(bar);
+    if (glass) return _cdCollGrid(box, order, pos);
     const stage = _cdEl("div", "cd-stage"); box.appendChild(stage);   // (nothing beside it: the hand's notch and the player's slots are gone from here, build 2026-11-01l)
     const rbox = _cdEl("div", "cd-railbox"), prev = _cdEl("button", "cd-rnav", "◀"), next = _cdEl("button", "cd-rnav", "▶"), rail = _cdEl("div", "cd-rail");
     prev.setAttribute("aria-label", "THE CARD BEFORE"); next.setAttribute("aria-label", "THE NEXT CARD"); rail.tabIndex = 0; rail.setAttribute("role", "listbox"); rail.setAttribute("aria-label", "THE COLLECTION · SLIDE THROUGH IT");
@@ -676,6 +679,64 @@ function _cdDeckBox(list, view, nOwned, nAll) {
     _cdClick(prev, () => _cdRailStep(rail, -1)); _cdClick(next, () => _cdRailStep(rail, 1));
     rbox.appendChild(prev); rbox.appendChild(rail); rbox.appendChild(next); box.appendChild(rbox);
     _cdRailInput(rail); _cdRailMark(rail); _cdStageFill(stage, equipCard(_cdSel));
+    return box;
+}
+
+// THE COLLECTION GRID (the owner, 2026-12-23, correcting the polished stage: "I want it to where it's rich where you can see the cards whenever you open up that menu, see all your different
+// cards, and it doesn't have a giant big card up front. Rather you click a card and it pulls it up on the side menu"): in glass the collection opens as a scrollable grid of every card of the
+// view (its real face, small), SHOW / SORT BY / a search over it; no card is up front. A tap on a tile pulls that card up in a detail panel on the right (its face large, its labels and its
+// buttons: _cdInfo, so UNLOCK / TAKE INTO THE RUN / EQUIP NOW are the same as the stage's were), the grid staying beside it, dimmed a little, the tile lit. Another tap swaps the panel,
+// ◀ ▶ step through the view's order, ✕ puts it away and the grid takes the width back. The panel and the grid's place survive a redraw (an action's, the sheet's own), so a two-tap UNLOCK
+// arms in place. There was no drag here to keep (the rail slid; the grid scrolls). ?glass=off and the 2D game keep the stage and rail above.
+function _cdCollGrid(box, order, pos) {
+    const wrap = _cdEl("div", "cd-collwrap" + (_cdDetail ? " has-detail" : "")), grid = _cdEl("div", "cd-collgrid"), side = _cdEl("aside", "cd-sidedetail");
+    grid.setAttribute("data-keep", "collgrid"); grid.setAttribute("role", "listbox"); grid.setAttribute("aria-label", "THE COLLECTION · TAP A CARD TO SEE IT ON THE SIDE");
+    side.setAttribute("aria-label", "THE CARD YOU TAPPED");
+    const tiles = [];
+    const say = () => { const shown = tiles.filter(t => t.style.display !== "none").length; pos.textContent = _cdCollFind.trim() ? shown + " OF " + order.length + " MATCH" : order.length + (order.length === 1 ? " CARD" : " CARDS") + " · TAP ONE"; };
+    const mark = () => tiles.forEach(t => { const on = _cdDetail && t._id === _cdSel; t.classList.toggle("on", on); t.setAttribute("aria-selected", on ? "true" : "false"); });
+    const fill = () => {
+        side.textContent = ""; const c = equipCard(_cdSel), i = order.findIndex(x => x.id === _cdSel); if (!c || i < 0) return;
+        side.style.setProperty("--c", _cdKindCol(c));
+        const top = _cdEl("div", "cd-sidetop"), prev = _cdEl("button", "cd-sidenav", "◀"), next = _cdEl("button", "cd-sidenav", "▶"), x = _cdEl("button", "cd-sidex", "✕ BACK");
+        prev.type = next.type = x.type = "button"; prev.setAttribute("aria-label", "THE CARD BEFORE"); next.setAttribute("aria-label", "THE NEXT CARD");
+        prev.disabled = i <= 0; next.disabled = i >= order.length - 1;
+        _cdClick(prev, () => pick(order[i - 1].id)); _cdClick(next, () => pick(order[i + 1].id)); _cdClick(x, close);
+        top.appendChild(prev); top.appendChild(_cdEl("span", "cd-siden", (i + 1) + " / " + order.length)); top.appendChild(next); top.appendChild(x); side.appendChild(top);
+        const face = _cdEl("div", "cd-sideface"), card = _cdCard(c, _cdStateOf(c)); card.classList.add("feat"); face.appendChild(card); side.appendChild(face);
+        const info = _cdInfo(c); side.appendChild(info);
+        const acts = info.querySelector(".cd-iacts"); if (acts) side.appendChild(acts);   // (its buttons stick to the panel's foot, always in reach: game.html)
+    };
+    const pick = id => { if (!id) return; _cdSel = id; _cdDetail = true; _cdArm = null; wrap.classList.add("has-detail"); mark(); fill(); };
+    const close = () => { _cdDetail = false; _cdArm = null; wrap.classList.remove("has-detail"); mark(); };
+    order.forEach(c => {
+        const st = _cdStateOf(c), worn = equipWearers(c.id), t = _cdEl("button", "cd-tile" + (st ? " " + st : ""));
+        t.type = "button"; t._id = c.id; t.setAttribute("data-id", c.id); t.setAttribute("role", "option"); t.style.setProperty("--c", _cdKindCol(c));
+        t.setAttribute("aria-label", c.name + " · " + equipKindLabel(c) + " · " + equipRarityLabel(c) + " · " + _CD_INFO_STATE[st]);
+        t.appendChild(_cdCard(c, st));
+        t.appendChild(_cdEl("span", "cd-tilefoot", equipRarityLabel(c) + " · " + (st === "hand" ? "IN HAND ✓" : st === "found" ? "FOUND ★" : st === "locked" ? "LOCKED ◆" + EQUIP.unlockCost : worn ? "WORN BY " + worn : "YOURS")));
+        t._words = (c.name + " " + equipKindLabel(c) + " " + equipRarityLabel(c) + " " + (c.text || "")).toLowerCase();
+        _cdClick(t, () => pick(c.id)); grid.appendChild(t); tiles.push(t);
+    });
+    grid.addEventListener("keydown", ev => {   // the arrow keys walk the grid (the tiles are buttons: Enter or Space taps the one focused)
+        const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 0, ArrowUp: 0 }[ev.key]; if (d === undefined) return;
+        const shown = tiles.filter(t => t.style.display !== "none"), i = shown.indexOf(document.activeElement); if (i < 0) return;
+        let step = d;
+        if (!step) { const cols = Math.max(1, Math.round(grid.clientWidth / 162)); step = (ev.key === "ArrowDown" ? cols : -cols); }
+        const j = Math.max(0, Math.min(shown.length - 1, i + step)); if (shown[j]) { ev.preventDefault(); shown[j].focus(); }
+    });
+    // the search, in the bar beside SHOW / SORT BY: as you type, the tiles that do not match hide (the sheet is not redrawn, so the keyboard stays up)
+    const bar = box.querySelector(".cd-deckbar"), inp = _cdEl("input", "cd-redeem-in cd-collfind");
+    inp.type = "text"; inp.placeholder = "SEARCH YOUR CARDS"; inp.maxLength = 40; inp.value = _cdCollFind; inp.setAttribute("enterkeyhint", "search");
+    inp.setAttribute("autocomplete", "off"); inp.setAttribute("autocapitalize", "none"); inp.setAttribute("autocorrect", "off"); inp.spellcheck = false; inp.setAttribute("aria-label", "Search the collection");
+    const apply = () => { const w = _cdCollFind.toLowerCase().split(/\s+/).filter(Boolean);
+        tiles.forEach(t => { t.style.display = w.every(x => t._words.indexOf(x) >= 0) ? "" : "none"; }); say(); };
+    inp.addEventListener("input", () => { _cdCollFind = inp.value; apply(); });
+    for (const ty of ["keydown", "keyup", "keypress"]) inp.addEventListener(ty, ev => { if (ev.key === "Escape") return; ev.stopPropagation(); if (ty === "keydown" && ev.key === "Enter") { ev.preventDefault(); inp.blur(); } });
+    inp.addEventListener("pointerdown", ev => ev.stopPropagation()); inp.addEventListener("click", ev => ev.stopPropagation());
+    if (bar) bar.insertBefore(inp, pos);
+    wrap.appendChild(grid); wrap.appendChild(side); box.appendChild(wrap);
+    apply(); mark(); if (_cdDetail) fill();
     return box;
 }
 
@@ -783,7 +844,7 @@ function cardsRender(force) {
     const pane = _cdOpts.shop ? "shop:" + _cdShopTab : _cdTab === "shop" ? "shop:" + _cdShopTab : _cdTab;
     const keep = root._tab === pane && root.querySelector(".cd-body") ? root.querySelector(".cd-body").scrollTop : 0;   // (the place in the list, kept; a menu switched to starts at its top)
     const keepS = {}; if (root.querySelectorAll) Array.prototype.forEach.call(root.querySelectorAll("[data-keep]"), e => { keepS[e.getAttribute("data-keep")] = e.scrollTop; });   // (the deck's sheet in glass: each pane's place in its list, kept)
-    root.textContent = ""; if (root.classList) { root.classList.toggle("cd-gshop", _cdGlassShop()); root.classList.toggle("cd-gdeck", _cdGlassDeck()); }   // (THE CARD SHOP IN GLASS, THE DECK'S SHEET IN GLASS: game.html)
+    root.textContent = ""; if (root.classList) { root.classList.toggle("cd-gshop", _cdGlassShop()); root.classList.toggle("cd-gdeck", _cdGlassDeck()); root.classList.toggle("cd-gcards", _cdGlassCards()); }   // (THE CARD SHOP IN GLASS, THE DECK'S SHEET IN GLASS, THE CARD MENU IN GLASS: game.html)
     const owned = equipOwnedList().length, all = Object.values(equipCards()), start = !!_cdOpts.start, mine = _cdOwnedCards();
     const head = _cdEl("div", "cd-head"), tb = _cdEl("div", "cd-titlebox");
     tb.appendChild(_cdEl("div", "cd-title", _cdOpts.shop ? "THE CARD SHOP" : "CARDS"));
@@ -808,7 +869,8 @@ function cardsRender(force) {
         // THE CARDS: the collection (OWNED or ALL) on its stage and rail; a card taken into the run is lit gold
         if (start) body.appendChild(_cdEl("div", "cd-banner", "A NEW RUN · CHOOSE UP TO " + EQUIP.startPick + " CARDS TO TAKE WITH YOU, THEN START"));
         const view = _cdView === "owned" && mine.length ? "owned" : "all";
-        sec("THE COLLECTION", view === "owned" ? (_cdForGood() ? "YOUR CARDS, YOURS FOR GOOD" : "YOUR CARDS: KEPT FOR GOOD, AND FOUND THIS RUN (★) · LIT GOLD: TAKEN INTO THE RUN") + " · SLIDE THROUGH THEM: THE ONE IN THE MIDDLE IS SHOWN · ALL SHOWS EVERY CARD IN THE GAME"
+        sec("THE COLLECTION", _cdGlassCards() ? (view === "owned" ? (_cdForGood() ? "YOUR CARDS, YOURS FOR GOOD" : "YOUR CARDS: KEPT FOR GOOD, AND FOUND THIS RUN (★) · LIT GOLD: TAKEN INTO THE RUN") : (_cdForGood() ? "EVERY CARD IN THE GAME · THEY COME FROM PACKS AND THE CARD SHOP" : "EVERY CARD IN THE GAME · UNLOCK ONE FOR GOOD FROM HERE · LIT GOLD: TAKEN INTO THE RUN")) + " · TAP A CARD AND IT COMES UP ON THE SIDE"
+                                               : view === "owned" ? (_cdForGood() ? "YOUR CARDS, YOURS FOR GOOD" : "YOUR CARDS: KEPT FOR GOOD, AND FOUND THIS RUN (★) · LIT GOLD: TAKEN INTO THE RUN") + " · SLIDE THROUGH THEM: THE ONE IN THE MIDDLE IS SHOWN · ALL SHOWS EVERY CARD IN THE GAME"
                                                : (_cdForGood() ? "EVERY CARD IN THE GAME · THEY COME FROM PACKS AND THE CARD SHOP" : "EVERY CARD IN THE GAME · UNLOCK ONE FOR GOOD FROM HERE · LIT GOLD: TAKEN INTO THE RUN") + " · SLIDE THROUGH THEM: THE ONE IN THE MIDDLE IS SHOWN");
         if (all.length) body.appendChild(_cdDeckBox(view === "owned" ? mine : all, view, mine.length, all.length));
         if (cardShopHere() && !start) { sec("REDEEM A CODE", "TYPE A CODE AND TAP REDEEM"); body.appendChild(_cdRedeemBox()); }   // (on the hexagon floor it moved here from the SHOP, which is the counter's there: docs/CARD-SHOP.md, stage 2)
@@ -900,6 +962,9 @@ let _cdDeckFull = "coll";   // the builder's IN FULL: "coll" (your cards as face
 let _cdGdSay = null, _cdGdDragging = null;   // the hint's word after a drop or a tap ({ text, bad, until }); the drag under way
 const CD_GD = { start: 8, hold: 280, say: 2600, pips: 6 };   // px a finger moves before a drag; ms a still finger holds before one; ms a word stays; the most pips under a card
 function _cdGlassDeck() { return !_cdOpts.shop && _cdTab === "decks" && typeof glassOn === "function" && glassOn() && typeof decksInGame === "function" && decksInGame(); }
+// THE CARD MENU IN GLASS (the owner, 2026-12-23: the bottom-right CARDS menu "not yet transitioned to the new glass UI"): every tab the shop's counter and the DECKS tab do not already
+// wear in glass (CARDS the collection, FORMATIONS, the class options, the in-sheet SHOP) wears it too, in the 3D game only; ?glass=off and the 2D game keep the old sheet.
+function _cdGlassCards() { return !_cdGlassShop() && !_cdGlassDeck() && typeof glassOn === "function" && glassOn(); }
 function _cdGdElIcon(el, size) { const s = size || 16; return el && el !== "none" && typeof ELEMENT_ICON !== "undefined" && ELEMENT_ICON[el] && typeof iconSVG === "function" ? iconSVG(ELEMENT_ICON[el], "#fff", s) : '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="none" stroke="#fff" stroke-width="2.2"/></svg>'; }   // (NEUTRAL: an empty hex)
 function _cdGdTCol(id) { const el = tacticElement(id); return el ? energyColor(el) : "#9fb0d0"; }
 function _cdGdEnergyEls(d) { return (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).map(e => e.id).filter(el => typeof energyCardOk === "function" && energyCardOk(el) && (energyCount(el) > 0 || deckHas(d, deckKeyEnergy(el)))); }
