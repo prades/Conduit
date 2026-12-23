@@ -245,6 +245,27 @@ const DECK_POST = `window.__errs = []; window.addEventListener('error', function
         ok(blurs.length >= 3 && blurs.every(l => /:not\(\.noblur\)/.test(l)), 'a glass blur not under :not(.noblur)');
     });
 
+    group('THE COLLECTION GRID NEVER PAINTS HOLLOW (the owner, 2026-12-23: "some of the cards are completely invisible and have hollow spaces in the grid where they should be", on an iPad)');
+    check('no grid entrance starts invisible, off-screen tiles skip paint, and nothing repaints the whole sheet forever', () => {
+        const html = rd('game.html');
+        const mini = html.match(/@keyframes cdgMiniIn \{[^}]*\}/), rise = html.match(/@keyframes cdgRise \{[^}]*\}/);
+        ok(mini && !/opacity/.test(mini[0]), 'a tile entrance that starts at opacity 0 leaves hollow tiles when frames stall');
+        ok(rise && !/opacity/.test(rise[0]), 'the sheet body entrance starts invisible');
+        ok(/\.cd-tile \{[^}]*content-visibility: auto/.test(html), 'off-screen tiles are all painted at once');
+        ok(/\.cd-tile:nth-child\(-n\+14\) \{ animation: cdgMiniIn/.test(html), 'every tile animates, not just the first screenful');
+        ok(!/cdgSheen [^;]*infinite/.test(html) && !/cdgPulse [^;]*infinite/.test(html), 'a full-sheet animation runs forever over the grid');
+        ok(/\.cd-tile \.fc-card \{ filter: none; \}/.test(html), 'each tile face carries a drop-shadow filter in the grid');
+    });
+    check('the DECK EDITOR collection grid paints whole too (the owner, 2026-12-23, correcting the menu: the glitch was in the deck editor browsing the collection)', () => {
+        const html = rd('game.html');
+        ok(/\.cd-gdeck \.gd-cell \{[^}]*content-visibility: auto/.test(html), 'off-screen deck-editor cells are all painted at once');
+        ok(/\.cd-gdeck \.gd-tile \{[^}]*content-visibility: auto/.test(html), 'off-screen deck-editor tiles are all painted at once');
+        ok(/\.cd-gdeck \.gd-cell \.cd-card \.cd-art \{[^}]*filter: none;/.test(html), 'each deck-editor face carries a drop-shadow filter');
+        ok(!/\.gd-cell\.all \.cd-card \{[^}]*filter:/.test(html), 'all-in cells carry a saturate filter');
+        ok(!/\.gd-stack\[data-n="[23]"\] \.cd-art \{[^}]*filter:/.test(html), 'stacked deck cards carry drop-shadow filters');
+        ok(/body:not\(\.noblur\) #cardsRoot\.cd-gdeck \{[^}]*backdrop-filter: blur\(4px\)/.test(html), 'the deck editor sheet blurs the live game at 10px');
+    });
+
     const ON = realPage('dev&tutorial=skip&engine=3d&battles=cards&instinct', POST, '1366,886');
     group('IN A REAL BROWSER: THE HUD OFF A BATTLE IN GLASS (1366 × 886, the draft\'s size)');
     const run = ON && !ON.none && !ON.threw;
