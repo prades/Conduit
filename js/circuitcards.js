@@ -47,6 +47,14 @@ const CIRCUIT_DECKS = {
         { energy: { ground: 10 }, tactics: { pierce: 3, heavy_blow: 2, guard_break: 1, backlash: 2, finish: 1, elem_surge: 1, hold_the_line: 1 } },
         { energy: { ground: 11 }, tactics: { pierce: 3, heavy_blow: 2, guard_break: 1, backlash: 2, finish: 2, elem_surge: 1, hold_the_line: 1 } },
         { energy: { ground: 12 }, tactics: { pierce: 3, heavy_blow: 2, guard_break: 2, backlash: 2, finish: 2, elem_surge: 1, hold_the_line: 1 } } ] },
+    // SUDS (TIDE; HYDRA STONE a Brawler, TIDESTRIDER a Mage, DIVEPOD a Technician; the owner, 2026-12-23): SPLASH to soak the ones beside his target, UNDERTOW to pull one of
+    // yours into the current, RIPTIDE on his Brawler to push and soak, ELEMENTAL SURGE free on his Mage so its soak lands for sure, HOLD THE LINE late. Only cards his planner
+    // and slot actually resolve (below); WASH AWAY, CRUSHING TIDE and TIDAL SURGE are left out until a robot can play them. The agent's deck, PROVISIONAL.
+    suds: { stages: [
+        { energy: { water: 8, none: 2 }, tactics: { splash: 3, undertow: 2, riptide: 2, elem_surge: 3 } },
+        { energy: { water: 8, none: 2 }, tactics: { splash: 3, undertow: 3, riptide: 2, elem_surge: 3 } },
+        { energy: { water: 8, none: 3 }, tactics: { splash: 3, undertow: 3, riptide: 3, elem_surge: 3 } },
+        { energy: { water: 9, none: 3 }, tactics: { splash: 3, undertow: 3, riptide: 3, elem_surge: 3, hold_the_line: 1 } } ] },
     // THE ARENA'S FOUR, A DECK FOR EACH OF ITS FOUR STAGES (the owner, 2026-12-18: "Scalable they get tougher decks as you beat them until they get final deck form 4 stages"; "Build from the
     // drafts"; docs/FACILITY-CIRCUIT.md §2.12). Their cards are §2.9's draft (never approved) as nearly as today's cards and the robots' side allow: the draft's cards a robot cannot play yet
     // (a block card, a card that moves its own form, a second turn) and the ones the game has not are left out and listed in §4, stage RI; today's cards of the same archetype stand in.
@@ -115,9 +123,13 @@ const CIRCUIT_PLAY = {
     // ally (`stray`) is its focus; the first form in its order with VOID PULL whose pull takes that one farther from its friends pulls it (`pull`), and no push card goes on it after; a form under
     // `retreat` of its health that one of yours can come at walks away on its own MOVE (the owner, 2026-12-20: "Go ahead with both"; SMOKE STEP is not played by a robot)
     flux: { blocks: true, prey: "stray", pull: true, retreat: 0.5 },
+    // TIDE (SUDS, water, 2026-12-23; §2.8's style, written with his robot): spreads SOAKED over as many of yours as it can (BLIGHT's spread, `fresh` so no soak is wasted on
+    // one already soaked), pulls one of yours out of position with UNDERTOW (`tidePull`: the first form that can, on a target it cannot strike, within the card's range), and
+    // blocks when hurt. The rules the agent's, PROVISIONAL.
+    water: { blocks: true, prey: "spread", fresh: true, tidePull: true },
     other: { blocks: true, prey: "front" },
 };
-// (TIDE, water, and WARDEN, blossom: no robot of theirs yet; their plans are written with their robots, §2.8.)
+// (WARDEN, blossom: no robot of theirs yet; its plan is written with its robot, §2.8.)
 // ONE DECK, A HAND OF SIX, THE DRAW BY INSTINCT (the owner, 2026-12-19, of the robots: "Yes, same rule"): its hand at most its own Instinct level, six at the top (2026-12-20, as yours,
 // js/cardbattle.js _cbHandMax; it was six at every level), its round's draw its own Instinct level (1 at the start, 6 at the top, off the top); its cards stay in its hand (DECK_RULE, _cbPile*).
 // THE HAND'S RAISES (2026-12-20, "Same rules if they hold one"): UPLINK, SLEIGHT and LUCKY DRAW raise its cap and draw as yours if its holder or forms carry one (none does today).
@@ -484,11 +496,15 @@ function _ccPlan() {
         if (N.saving) continue;   // (CHANNELER: no card while it saves)
         // THE ARENA'S STYLES' ACTION CARDS (2026-12-18), each its form's turn as MARK is: CONTAGION on a poisoned one of yours with another, not poisoned, beside it; NOXIOUS CLOUD (or any card of its shape) with two
         // of yours in its hexes (one, when one is all you have standing) and one of them without its status; VOID PULL by its plan's puller on the straggler out of its reach, within the card's range
-        if (R.P.area || R.P.pull) { let done = false;
+        if (R.P.area || R.P.pull || R.P.tidePull) { let done = false;
             for (const id of R.tc.hand.slice()) { const C = CARD_CHANCE[id]; if (!C || C.attack || C.team || (C.elOnly && C.elOnly !== a.element) || afford(id) < 0) continue; let tgt = null;
                 if (R.P.area && C.contagion) { tgt = yours.find(t => _ccPoisoned(t) && yours.some(u => u !== t && !_ccPoisoned(u) && _cbHexDist(u, t) <= 1)) || null; if (!tgt) continue; }
                 else if (R.P.area && (C.cloud || C.field)) { const L = _ccWithin(a, C.cloud || C.field), st = C.status || "poison"; if (L.length < Math.min(2, yours.length) || !L.some(t => !_ccHas(t, st))) continue; }
                 else if (R.P.pull && C.pull && C.target) { if (N.setter !== a || !N.pulled) continue; tgt = N.pulled; }
+                else if (R.P.tidePull && C.pull && C.target) {   // TIDE's UNDERTOW: on one of yours it cannot strike, within range, not already soaked first; pulling it toward this form
+                    const L = yours.filter(t => t && !t.dead && t.health > 0 && _cbHexDist(a, t) <= C.range && !_cbCanHit(a, t, "basic"));
+                    tgt = L.filter(t => !(t.soaked > 0)).sort((p, q) => _cbHexDist(a, p) - _cbHexDist(a, q))[0] || L.sort((p, q) => _cbHexDist(a, p) - _cbHexDist(a, q))[0] || null;
+                    if (!tgt) continue; }
                 else continue;
                 const paid = _ccPay(a, _ccCost(a, id), _ccOwn(id)); if (!paid) continue; _ccUse(id); play.act = id; play.tgt = tgt; play.paid = paid; if (C.pull) play.link = tgt; done = true; break; }
             if (done) continue; }

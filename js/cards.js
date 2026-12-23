@@ -598,8 +598,8 @@ function equipWriteOwned() {
 function equipUnlockWhyNot(id) {
     const c = equipCard(id); if (!c) return "NO SUCH CARD";
     if (equipOwns(id)) return "ALREADY UNLOCKED";
-    if (equipAllForGood()) return "FROM A PACK OR THE CARD SHOP";   // (the new game: a card is yours for good when you get it; nothing to unlock. The words the agent's)
-    { const pk = equipPackOf(c); if (pk && pk.unlockNeedsFind && !equipIsFound(id)) return "FIND IT IN A PACK FIRST"; }
+    if (equipAllForGood()) return "FROM THE CARD SHOP OR A QUEST";   // (the new game: a card is yours for good when you get it; nothing to unlock; equipment cards are in no pack since 2026-12-23. The words the agent's)
+    // (equipment cards are in no pack since 2026-12-23, equipPackPool: no card has to be found in one before it can be kept)
     const have = typeof shardCount === "number" ? shardCount : 0;
     return have < EQUIP.unlockCost ? "NEED ◆" + (EQUIP.unlockCost - have) + " MORE" : null;
 }
@@ -1275,11 +1275,14 @@ function equipDewburst(f) {
 }
 // BLOOM'S MEND MADE BIGGER (build 2026-11-09a; js/elements.js elementMend asks): its wearer's SAP VEIN or NECTAR HEART (+ their share) and, at its chance, DEWBURST (× its mult). { k: the multiple, dew: DEWBURST rolled }
 function bloomMendMult(src) { const dew = equipDewburst(src); return { k: (1 + Math.max(0, equipBonus(src, "mend") || 0)) * dew, dew: dew > 1 }; }
-function equipPackPool(pack) { pack = pack || EQUIP_PACK; return Object.values(equipCards()).filter(c => !c.test && equipBloomReady(c) && c.pack === pack.id && pack.kinds.indexOf(c.kind) >= 0 && (!pack.eligible || pack.eligible.indexOf(c.rarity) >= 0) && !!pack.rarities && pack.rarities[c.rarity] > 0); }
+// EQUIPMENT CARDS ARE IN NO PACK (the owner, 2026-12-23: "remove equipment cards from the packs", with SUDS's insect quest paying a first-tier one): a pack deals its energy
+// cards and its tactic cards for your decks (equipPackTactics) and nothing else. Owned equipment cards are kept, the shop's singles still sell them, and quest and robot
+// prizes still give them; only the packs' pool is empty. (It was: every equip card naming the pack, of its kinds and rarities.)
+function equipPackPool(pack) { return []; }
 // THE TACTIC CARDS A PACK DEALS (step 5 of the Instinct battles, build 2026-11-17fw; js/decks.js): every tactic card whose rarity (by its cost) the pack's odds allow, as cards of the deck's keys ("tactic:<id>"), rolled
 // with the equip cards as one pool (the owner: "the 4 others mix tactic cards and the older equip cards by the pack's odds"); sold as singles by the card shop (shopSinglesKeys)
 function equipPackTactics(pack) { pack = pack || EQUIP_PACK; if (!pack.tactics || typeof tacticIds !== "function" || typeof tacticCardOf !== "function") return []; return tacticIds().filter(id => typeof tacticBanned !== "function" || !tacticBanned(id)).map(tacticCardOf).filter(c => c && (!pack.eligible || pack.eligible.indexOf(c.rarity) >= 0) && !!pack.rarities && pack.rarities[c.rarity] > 0); }
-function equipPackDeals(pack) { return equipPackPool(pack).concat(equipPackTactics(pack)); }   // (everything a pack can deal: its equip cards and its tactic cards)
+function equipPackDeals(pack) { return equipPackPool(pack).concat(equipPackTactics(pack)); }   // (everything a pack can deal: its tactic cards for your decks; no equipment cards since 2026-12-23, equipPackPool)
 function equipPackCard(id) { return equipCard(id) || (typeof deckKeyKind === "function" && deckKeyKind(id) === "tactic" && typeof tacticCardOf === "function" ? tacticCardOf(deckKeyId(id)) : null); }   // (a dealt id as a card: an equip card, or a tactic card by its deck key)
 function equipPackIsTactic(id) { return typeof deckKeyKind === "function" && deckKeyKind(id) === "tactic"; }
 // the ids a pack deals (in no set order), or null when it cannot be made (nor from a pack that is not on sale)

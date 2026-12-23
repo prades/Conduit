@@ -196,7 +196,7 @@ function _cdStateOf(c) { return equipOwns(c.id) ? (equipInHand(c.id) ? "hand" : 
 function _cdOwnedCards() { return Object.values(equipCards()).filter(c => equipOwns(c.id) || equipIsFound(c.id)); }
 
 // ── a booster pack (Pack 1; Series 2 when it is on sale: js/cards.js EQUIP_PACKS): its button (two taps, as an unlock is) and what the last pack of it dealt ──
-function _cdPackKinds(pack) { return pack.kinds.map(k => k === "subclass" ? "SPECIES" : k === "class" ? "CLASS" : k.toUpperCase()).join(" AND ") + " CARDS" + (pack.tactics ? " OR CARDS FOR YOUR DECKS" : ""); }   // (step 5: the tactic cards are rolled among them)
+function _cdPackKinds(pack) { return "CARDS FOR YOUR DECKS"; }   // (no equipment cards in packs since 2026-12-23, js/cards.js equipPackPool: a pack's cards are its deck tactic cards, with its energy)
 function _cdPackGuarantee(pack) { return "ONE " + equipRarityLabel({ rarity: pack.guaranteed.rarity }) + (pack.guaranteed.orHigher ? " OR BETTER" : ""); }   // (Pack 2's guarantee is "Precision or higher": js/cards.js)
 function _cdPackCards(pack) { return pack.size + (pack.energy || 0); }   // (its cards: its own and its ENERGY CARDS, js/energy.js)
 function _cdPackSub(pack) { return "◆" + pack.price + " · " + (pack.energy ? pack.energy + " ENERGY CHIPS AND " : "") + pack.size + " " + _cdPackKinds(pack) + ", ALWAYS " + _cdPackGuarantee(pack) + (_cdForGood() ? " · YOURS FOR GOOD · A BOX: " : " · THEY ARE FOUND FOR THIS RUN · ◆" + EQUIP.unlockCost + " KEEPS ONE FOR GOOD · A BOX: ") + EQUIP_MARKET.box.packs + " PACKS FOR ◆" + shopBoxPrice(pack); }

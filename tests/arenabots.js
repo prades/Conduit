@@ -140,7 +140,7 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
         same(stages.rows.map(r => r.stage + ':' + r.pay).join(), '1:10,2:20,3:30,4:40', 'the stages and their shards');
         stages.rows.forEach((r, i) => { for (const b of r.bots) same([b.n, b.lv, b.en, b.tc, b.full].join(), [[1, 2, 2, 3][i], [4, 6, 8, 10][i], [10, 10, 11, 12][i], [10, 11, 12, 13][i], [1, 2, 2, 3][i]].join(), 'stage ' + r.stage + ': forms, level, energy, tactic cards, capsules lit (' + b.forms + ')'); });
         same(stages.rows[3].bots.map(b => b.forms).join(), 'jellyram+hornshell+hammerslug,seeper+rotshard+blightspider,electroskink+thunderhead+hovershell,mimic+voidstar+gooproxy', 'stage 4\'s forms');
-        same(stages.s4, 'mimic:10,voidstar:10,gooproxy:10', 'the Flux Carrier\'s three out at stage 4'); same(stages.playable, true, 'a deck with a card the robots cannot play, more than 3 of one, or another element\'s energy'); same(stages.half, Array(7).fill('10/10 10/11 11/12 12/13').join(' | '), 'every robot\'s deck, stage 1 to 4, energy/tactic: about half and half, the tactic cards growing (2026-12-20)');
+        same(stages.s4, 'mimic:10,voidstar:10,gooproxy:10', 'the Flux Carrier\'s three out at stage 4'); same(stages.playable, true, 'a deck with a card the robots cannot play, more than 3 of one, or another element\'s energy'); same(stages.half, Array(8).fill('10/10 10/11 11/12 12/13').join(' | '), 'every robot\'s deck, stage 1 to 4, energy/tactic: about half and half, the tactic cards growing (2026-12-20)');
         for (const r of stages.rows) for (const b of r.bots) ok(stages.rows.indexOf(r) === 0 || b.cards !== stages.rows[stages.rows.indexOf(r) - 1].bots[r.bots.indexOf(b)].cards, 'a stage whose deck did not change');
     });
     check('wins at stage 2, 3 and 4 pay ◆20, ◆30 and ◆40; the pack and ward were paid once a robot (four packs, four wards); at stage 4 all four beaten again stay at stage 4, each win ◆40', () => {
@@ -159,7 +159,7 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
         same(JSON.stringify(fire.save), JSON.stringify({ beaten: ['carrier_core', 'carrier_toxic', 'carrier_fire'], stage: 1, beat: ['carrier_core', 'carrier_toxic'], stages: { carrier_fire: 2 }, prize: [] }), 'the save'); same(JSON.stringify([fire.packs, fire.beaten, fire.key, fire.fields]), '[1,true,true,43]', 'Toasty\'s first win, the key, the fields');
     });
     check('loaded, the stage and the beaten are as they were; THE FIRST WIN IS NOT PAID TWICE (until 2026-12-18 a robot\'s `beaten` was not saved, and a reload paid its pack and ward again): Toasty and the Core Carrier, beaten again, give no pack, the Core Carrier its ◆10; the two not yet beaten give theirs, and the fourth moves all up', () => {
-        same(JSON.stringify([load.n, load.stage, load.beat]), '[7,1,"true,true,false,false"]', 'loaded'); ok(/carrier_fire:true/.test(load.beaten) && /carrier_ice:false/.test(load.beaten) && /carrier_core:true/.test(load.beaten) && /carrier_flux:false/.test(load.beaten), 'beaten once: ' + load.beaten);
+        same(JSON.stringify([load.n, load.stage, load.beat]), '[8,1,"true,true,false,false"]', 'loaded'); ok(/carrier_fire:true/.test(load.beaten) && /carrier_ice:false/.test(load.beaten) && /carrier_core:true/.test(load.beaten) && /carrier_flux:false/.test(load.beaten), 'beaten once: ' + load.beaten);
         same(JSON.stringify([load.firePacks, load.core, load.el, load.up]), '[0,"0,10",1,2]', 'no pack for the two beaten before, one for the Electric Carrier, stage 2 after the Flux Carrier');
     });
     const old = JSON.parse(store[SAVE]); delete old.crob; const O = await boot(Q, Object.assign({}, store, { [SAVE]: JSON.stringify(old) }));
@@ -172,7 +172,7 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
         same(JSON.stringify(N.J(`({ stage: circuitArenaStage(), beaten: circuitRobots().filter(q => q.beaten).length, beat: Object.keys(_ci.rec.beat).length })`)), '{"stage":1,"beaten":0,"beat":0}', 'a new game');
     });
     check('a malformed crob loads as far as it makes sense and throws nothing (a stage out of range: 1; a list that is no list: none; ids that are no arena robot\'s: dropped); all four beaten at a stage below the last and not moved up: moved up on load', () => {
-        same(JSON.stringify(M.J(`({ stage: circuitArenaStage(), beat: Object.keys(_ci.rec.beat).join(), beaten: Object.keys(_ci.rec.beaten).length, n: circuitRobots().length })`)), '{"stage":1,"beat":"carrier_flux","beaten":0,"n":7}', 'the malformed one');
+        same(JSON.stringify(M.J(`({ stage: circuitArenaStage(), beat: Object.keys(_ci.rec.beat).join(), beaten: Object.keys(_ci.rec.beaten).length, n: circuitRobots().length })`)), '{"stage":1,"beat":"carrier_flux","beaten":0,"n":8}', 'the malformed one');
         same(JSON.stringify(U.J(`({ stage: circuitArenaStage(), beat: Object.keys(_ci.rec.beat).length, full: circuitArenaRobots().map(q => q.full).join() })`)), '{"stage":3,"beat":0,"full":"2,2,2,2"}', 'all four beaten at 2');
     });
 
@@ -202,7 +202,7 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
         same(rew.save, 'carrier_core:3,carrier_core:4', 'the save'); ok(/STAGE 3 OF 4/.test(rew.card3) && !/SHARDS|A WIN/.test(rew.card3), 'the Toxic Carrier\'s challenge at stage 3 (its stage, and no pay since the two bars of 2026-11-17lg): ' + rew.card3);
     });
     check('the picks are cards the game has, of the robot\'s own element, a MODIFY card at stage 4 where its element has one (flux has none: PHASE SWAP, an ACTION card); Brak has none (GROUND has no tactic card)', () => {
-        same(rew.types, 'fire:on_a_roll/action/fire,inferno_lash/modify/fire | ice:mark/action/ice,shatter_tc/modify/ice | core:quake/action/core,elem_block/modify/core | toxic:contagion/action/toxic,corrode/modify/toxic | electric:static_field/action/electric,amped/modify/electric | flux:void_pull/action/flux,phase_swap_tc/action/flux', 'each pick: its card, type and element');
+        same(rew.types, 'fire:on_a_roll/action/fire,inferno_lash/modify/fire | ice:mark/action/ice,shatter_tc/modify/ice | core:quake/action/core,elem_block/modify/core | toxic:contagion/action/toxic,corrode/modify/toxic | electric:static_field/action/electric,amped/modify/electric | flux:void_pull/action/flux,phase_swap_tc/action/flux | suds:undertow/action/water,riptide/modify/water', 'each pick: its card, type and element');
     });
     const Y = await boot(Q); Y.run(`${HOOK} globalThis.__solo = ${Z.run('String(__solo)')};`);
     const solo = Y.J(`(function(){ const o = { fire: [], ice: [], brak: [] }, row = id => { const r = __bot(id), U = circuitLineup(r), D = circuitDeckOf(id); return [circuitStageOf(r), U.forms.join('+'), U.level, D.energy.length, D.tactics.length].join(':'); };
