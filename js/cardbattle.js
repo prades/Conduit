@@ -790,6 +790,77 @@ function _cbIsAttack(kind) { return kind !== "walk" && kind !== "block" && kind 
 // reach from it) and the new one taken; its own next order (a second action point) starts there. Played out, the orders go in the order given, so the hex is left before it is walked onto.
 function _cbPlanSq(a) { if (!_cb.orders || !_cb.orders.length || _cb.playing || !planOn()) return null; let t = null; for (const o of _cb.orders) if (o.f === a && o.kind === "walk" && o.target) t = o.target; return t ? [t.x, t.y] : null; }
 function _cbSq(a) { const p = _cbPlanSq(a); if (p) return p; const s = _cb.slots.get(a); return s ? [s.x, s.y] : [a.x, a.y]; }
+// THE MOVE PREVIEW (the owner, 2026-12-23: "whenever you declare a movement on your creature it has like a little movement arrow of the path that the creature will take and it has a dotted lined silhouette of the creature 3D of course in the area where the creature will be at. And this also allows another creature follower to move to that spot in that same turn" — that spot: the hex it LEAVES, THE PLANNED SQUARE above; then, the same day, "I'm really not a fan of the dotted lines. I'd rather like a 3D sort of like big style square type of bond [band]", "holographic or translucent", "Looks backwards", and of the blocky band "the arrows look too blocky now... I just want it to look clean... things are overlapping"): while you plan (never in the play-out, never an enemy's: their plan is secret), each MOVE ordered lays one clean tapered ribbon of translucent hologram glass along its path (direction streaks inlaid in its surface, arrowhead its flared tapered end, nothing stacked on it) to a solid translucent glass ghost of the creature on its destination hex (view3d/gameview.js moveGhosts draws both in 3D; _cbMovePreviewDraw/_cbMoveGhostFallbackDraw below are the same shapes in 2D where the view has no band/body). No dotted lines anywhere in the preview. The hex it leaves is ringed faint: free for the next follower's MOVE, chain moves included. Taking a MOVE back takes its preview (and, _cbClashBack, any MOVE onto its hex) with it. A MOVE card dragged over a legal hex previews the same way before it is dropped.
+function _cbMoveCol(f) { const el = f && f.element && f.element !== "none" && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(e => e.id === f.element) : null; return el && !el.none && el.color ? el.color : "#19e6c1"; }
+function cardBattleMovePreviews() {
+    if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you") return [];
+    const out = [];
+    for (const o of _cb.orders || []) { if (o.kind !== "walk" || !o.target || !o.walkPath || !o.walkPath.length) continue;
+        out.push({ u: o.f, from: o.walkFrom || _cbSq(o.f), path: o.walkPath, to: [o.target.x, o.target.y], col: _cbMoveCol(o.f), drag: false }); }
+    const D = typeof _cbDrag !== "undefined" ? _cbDrag : null;
+    if (D && D.kind === "walk" && D.f && D.aim && D.aim.tile && _cb.lay) { const path = _cbStepPath(D.f, D.aim.x, D.aim.y);
+        if (path && path.length) out.push({ u: D.f, from: _cbSq(D.f), path, to: [D.aim.x, D.aim.y], col: _cbMoveCol(D.f), drag: true }); }
+    return out;
+}
+function _cbMovePreviewDraw(V) {   // the clean ribbon in 2D (the 3D view draws its own single ribbon in the scene and says so, V.moveBand: view3d/gameview.js): one tapered translucent strip with mitered joins, its arrowhead the flared tapered end, direction streaks clipped inside its surface — nothing stacked on it — on the floor under the bodies (cardBattleFloorDraw)
+    if (V && V.moveBand) return;
+    const P = cardBattleMovePreviews(); if (!P.length || typeof ctx === "undefined") return;
+    const t = _cbF(); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineJoin = "round"; ctx.lineCap = "round";
+    const pt = q => V.screenNow(q[0], q[1], cardBattleLift(q[0], q[1]));
+    const hexRing = (q, col, alpha, w) => { const C = cardHexCorners(q[0], q[1], 0.04).map(c => pt(c)); if (!C.every(c => c && Number.isFinite(c[0]) && Number.isFinite(c[1]))) return;
+        ctx.beginPath(); ctx.moveTo(C[0][0], C[0][1]); for (let i = 1; i < 6; i++) ctx.lineTo(C[i][0], C[i][1]); ctx.closePath();
+        ctx.globalAlpha = alpha; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); };
+    for (const m of P) {
+        const pts = [m.from].concat(m.path).map(pt); if (!pts.every(c => c && Number.isFinite(c[0]) && Number.isFinite(c[1]))) continue;
+        hexRing(m.from, m.col, 0.28, 3);   // the hex it leaves: free for the next follower
+        hexRing(m.to, m.col, 0.65, 4);
+        const lens = []; let total = 0; for (let i = 0; i + 1 < pts.length; i++) { const L = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); lens.push(L); total += L; }
+        if (total < 8) continue;
+        const at = s => { let k = 0; while (k < lens.length - 1 && s > lens[k]) { s -= lens[k]; k++; }
+            const A = pts[k], B = pts[k + 1], L = lens[k] || 1, u = Math.min(1, Math.max(0, s / L));
+            return { x: A[0] + (B[0] - A[0]) * u, y: A[1] + (B[1] - A[1]) * u, dx: (B[0] - A[0]) / L, dy: (B[1] - A[1]) / L, k }; };
+        const arrow = Math.min(34, total * 0.42), st = [];   // stations: [distance, half-width, path point or -1]
+        let cum = 0; for (let i = 0; i < pts.length; i++) { if (cum < total - arrow) st.push([cum, cum < 26 ? 3 + 5 * (cum / 26) : 8, i]); cum += lens[i] || 0; }
+        st.push([Math.max(0, total - arrow), 8, -1]); st.push([total - arrow * 0.55, 15, -1]); st.push([total + 6, 0.4, -1]);   // flare, then taper to the tip on the destination
+        const edge = side => st.map(([s, half, pi]) => { const a = at(Math.min(s, total)); let nx = -a.dy, ny = a.dx;
+            if (pi > 0 && pi < lens.length) { const A = pts[pi - 1], B = pts[pi], C = pts[pi + 1];
+                const d0 = [B[0] - A[0], B[1] - A[1]], d1 = [C[0] - B[0], C[1] - B[1]], l0 = Math.hypot(d0[0], d0[1]) || 1, l1 = Math.hypot(d1[0], d1[1]) || 1;
+                let mx = -d0[1] / l0 - d1[1] / l1, my = d0[0] / l0 + d1[0] / l1; const ml = Math.hypot(mx, my) || 1; mx /= ml; my /= ml;
+                const grow = Math.min(1.35, 1 / Math.max(0.55, mx * nx + my * ny)); nx = mx * grow; ny = my * grow; }
+            const ext = s > total ? s - total : 0;
+            return [a.x + a.dx * ext + side * nx * half, a.y + a.dy * ext + side * ny * half]; });
+        const L = edge(1), R = edge(-1).reverse();
+        const shape = () => { ctx.beginPath(); ctx.moveTo(L[0][0], L[0][1]); for (let i = 1; i < L.length; i++) ctx.lineTo(L[i][0], L[i][1]);
+            for (const q of R) ctx.lineTo(q[0], q[1]); ctx.closePath(); };
+        ctx.globalAlpha = 0.3; ctx.fillStyle = m.col; shape(); ctx.fill();   // one translucent strip: the floor shows through it
+        ctx.save(); shape(); ctx.clip();   // the direction streaks live inside the surface, clipped by it, flowing origin -> destination
+        ctx.globalAlpha = 0.55; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4;
+        for (let i = 0; i < 3; i++) { const s = 12 + ((t * 1.1 + i * total / 3) % Math.max(24, total - 24)), a = at(s);
+            ctx.beginPath(); ctx.moveTo(a.x - a.dx * 7 - a.dy * -8, a.y - a.dy * 7 + a.dx * -8); ctx.lineTo(a.x + a.dx * 7, a.y + a.dy * 7);
+            ctx.lineTo(a.x - a.dx * 7 - a.dy * 8, a.y - a.dy * 7 + a.dx * 8); ctx.stroke(); }   // the streak's point leads (+dx), arms trail, inside the ribbon
+        ctx.restore();
+        ctx.globalAlpha = 0.6; ctx.strokeStyle = m.col; ctx.lineWidth = 2; shape(); ctx.stroke();
+    }
+    ctx.restore();
+}
+function _cbMoveGhostFallbackDraw(V) {   // no 3D body to clone (or no 3D view): a solid translucent glass silhouette standing on the destination hex, over the picture (cardBattleReticles)
+    const P = cardBattleMovePreviews(); if (!P.length || typeof ctx === "undefined") return;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineJoin = "round"; ctx.lineCap = "round";
+    for (const m of P) { if (V && typeof V.has === "function" && V.has(m.u)) continue;   // the view stands its real ghost there
+        let b = null, top = null;
+        if (V) { const L = cardBattleLift(m.to[0], m.to[1]); b = V.screenNow(m.to[0], m.to[1], L); top = V.screenNow(m.to[0], m.to[1], L + (typeof V.top === "function" ? V.top(m.u) : 64)); }
+        else if (typeof _gunScreen === "function") { const q = _gunScreen({ x: m.to[0], y: m.to[1] }); b = [q.x, q.y]; top = [q.x, q.y - 72]; }
+        if (!b || !top || !Number.isFinite(b[0] + b[1] + top[0] + top[1])) continue;
+        const h = Math.max(36, b[1] - top[1]), w = h * 0.34, cx = (b[0] + top[0]) / 2;
+        const body = () => { ctx.beginPath(); ctx.moveTo(b[0] - w, b[1]); ctx.quadraticCurveTo(cx - w * 1.05, b[1] - h * 0.55, cx - w * 0.42, b[1] - h * 0.82);
+            ctx.quadraticCurveTo(cx, b[1] - h * 1.08, cx + w * 0.42, b[1] - h * 0.82); ctx.quadraticCurveTo(cx + w * 1.05, b[1] - h * 0.55, b[0] + w, b[1]); ctx.closePath(); };
+        const g = ctx.createLinearGradient(0, b[1] - h, 0, b[1]); g.addColorStop(0, m.col); g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.globalAlpha = 0.34; ctx.fillStyle = g; body(); ctx.fill();   // solid hologram glass: filled, see-through, never dotted
+        ctx.globalAlpha = 0.85; ctx.strokeStyle = m.col; ctx.lineWidth = 3; body(); ctx.stroke();
+        ctx.globalAlpha = 0.7; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(b[0], b[1], w, w * 0.34, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+}
 function _cbReachBonus(u, kind) {   // PLANTED FEET / SIGHTLINE (2026-12-22): +1 hex on that attack (a Mage's Basic 3 -> 4); never an Ultimate
     if (!u || kind === "ult" || kind === "_ult") return 0;
     if (kind === "basic" && u._cbSightR === _cb.round) return 1;
@@ -1268,6 +1339,7 @@ function cardBattleFloorDraw(V) {
     if (typeof cardUltDraw === "function") cardUltDraw(V);   // (the squares of an Ultimate's field while it lasts, faint: §2.65)
     if (typeof techSecondDraw === "function") techSecondDraw(V);   // (the Technicians' zones: js/techsecond.js)
     if (typeof cardShapeDraw === "function") cardShapeDraw(V);   // (a card being dragged: its squares lit on the floor, §2.48; where a follower picked can walk)
+    _cbMovePreviewDraw(V);   // (THE MOVE PREVIEW: a declared MOVE's clean hologram ribbon, 2026-12-23; in 3D the view draws it in the scene)
     _cbFoeTileDraw(V);   // (the enemy a dragged card is over: its square lit)
     _cbSparkDraw(V);   // (a MODIFY card's spark on its follower's hex: below)
     _cbWaveDraw(V);   // (a RESONANCE card's wave over the field: below)
@@ -1351,6 +1423,7 @@ function cardBattleReticles() {
     const V = typeof VIEW3D !== "undefined" && VIEW3D.showing && VIEW3D.view && typeof VIEW3D.view.screenNow === "function" ? VIEW3D.view : null, pulse = 3 * Math.sin(_cbF() * 0.15);
     if (V && !(typeof view3dBattleFloorDrawn === "function" && view3dBattleFloorDrawn())) cardBattleFloorDraw(V);   // (the floor's lit hexes: in the 3D view's floor layer, under the bodies, js/view3d.js; here over the picture only where it could not)
     _cbStateDraw(V);   // (who blocks, who charges: on their bodies, every frame of the battle)
+    _cbMoveGhostFallbackDraw(V);   // (THE MOVE PREVIEW's glass silhouette where the view has no body to ghost, 2026-12-23)
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.strokeStyle = "#ff4a3a"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.globalAlpha = 0.9;
     for (const a of _cb.foes) {
         if (!_cbFoeOk(a) || a.showcase || a.showcaseDummy) continue;   // (THE CATALOG'S STAGE: no marks and no bar on its two, js/showcase.js)
@@ -3136,7 +3209,8 @@ function _cbOrder(f, kind, id, target) {   // a card dropped in your round: held
     if (CARD_BATTLE.typed && kind !== "shuffle") { const W = _cbModsWaiting(f), k = Object.keys(W).find(q => q !== kind); if (k && !W[kind] && _cbLastThing(f)) return say(_cbModsSay(W, k)); }   // (THE PLAYTEST: its last thing would leave the MODIFY cards on another attack to waste)
     if (cardBattleEnergyOn() && cardBattleCost(f, kind, id) > _cbEnCount(f) + _cbEnHandCount(kind)) return say("NEEDS " + cardBattleCost(f, kind, id) + " ENERGY · HAS " + (_cbEnCount(f) + _cbEnHandCount(kind)));   // (ENERGY IN THE HAND; THE HAND PAYS TOO: an attack counts the hand's)
     const card = cardBattleCards(f).find(c => c.kind === kind && ((kind !== "move" && kind !== "chance") || c.id === id)); if (!card) return false; if (!card.ready && !(card.queued && _cbSecondOk(f) && _cb.acted.has(f))) return card.why ? say(card.why) : false;   // (a card already its order may be ordered again on a second action point, step 5)
-    if (kind === "walk") { const t = target && target.tile && Number.isFinite(target.x) && Number.isFinite(target.y) ? cardHex(target.x, target.y) : null; if (!t) return say("DROP IT ON A HEX"); if (!(_cb.lay && _cbStepPath(f, t[0], t[1]))) return say("OUT OF ITS REACH"); target = { x: t[0], y: t[1], tile: true }; }
+    let walkPath = null, walkFrom = null;
+    if (kind === "walk") { const t = target && target.tile && Number.isFinite(target.x) && Number.isFinite(target.y) ? cardHex(target.x, target.y) : null; if (!t) return say("DROP IT ON A HEX"); walkPath = _cb.lay ? _cbStepPath(f, t[0], t[1]) : null; if (!walkPath) return say("OUT OF ITS REACH"); walkFrom = _cbSq(f).slice(); target = { x: t[0], y: t[1], tile: true }; }   // (THE MOVE PREVIEW, 2026-12-23: the path it will take, kept on the order for its arrow and ghost)
     const live = _cb.foes.filter(_cbFoeOk), aimK = kind === "walk" ? "tile" : (() => { const def = typeof cardShapeDef === "function" ? cardShapeDef(f, kind === "chance" ? "basic" : kind, kind === "chance" ? null : id) : null; return def ? cardShapeAim(def) : "foe"; })();
     const fl = kind === "basic" && target && target.isHazardTarget ? target : null;   // (A FLASK IN A BATTLE: a Mage's basic card on it, cardBattleFlask)
     if (fl && !cardBattleFlask(f, fl)) return false;   // (out of its sight it is still its order: a walk toward it, as for an enemy out of reach, _cbFlaskPlay)
@@ -3145,7 +3219,7 @@ function _cbOrder(f, kind, id, target) {   // a card dropped in your round: held
     let tc = null; if (cardBattleDeckOn() && (kind === "chance" || kind === "shuffle")) { tc = kind === "chance" ? id : kind;   // (BLOCK is the follower's own since 2026-12-11, §9.33: no card of the hand)
         if (!_cbTcSpend(tc)) { _cbEnRefund(f, paid); return say("NOT IN THE HAND"); } }   // (THE DECK: the hand's card leaves the hand as it is held; taken back, it comes back)
     const lock = _cbSpeedOn() && aimK === "tile" && foe && !fl ? (() => { const q = _cbSq(foe), h = cardHex(q[0], q[1]); return { x: h[0], y: h[1], tile: true }; })() : null;   // (BY SPEED, HITS WHO'S THERE: a blast dropped on an enemy keeps the hex it stands on now)
-    _cb.orders.push({ f, kind, id: kind === "move" || kind === "chance" ? id : null, target: kind === "walk" ? target : (lock || fl || foe || (aimK === "tile" && target && target.tile ? target : null)), aimK, inReach, paid, tc, free2, at: ++_cbSeq });
+    _cb.orders.push({ f, kind, walkPath, walkFrom, id: kind === "move" || kind === "chance" ? id : null, target: kind === "walk" ? target : (lock || fl || foe || (aimK === "tile" && target && target.tile ? target : null)), aimK, inReach, paid, tc, free2, at: ++_cbSeq });
     if (free2) f._cbFree2--;   // (DOUBLE TIME's free order: spent by this one)
     if (_cb.acted.has(f)) _cbSecondUse(f); _cb.acted.add(f); _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 ORDER " + _cb.orders.length + " \u00b7 " + card.name, until: _cbF() + 90 }; _cbAdvance(f);
     if (typeof circuitTutorialLessonOrdered === "function") circuitTutorialLessonOrdered(f, kind, id);   // (THE CIRCUIT'S TUTORIAL: the lesson's step done)
@@ -3201,7 +3275,8 @@ function _cbDropOrder(o) {   // an order taken out of the plan: its energy and i
     const i = _cb.orders.indexOf(o); if (i < 0) return; _cb.orders.splice(i, 1); const f = o.f; _cbEnRefund(f, o.paid); if (o.free2) f._cbFree2 = (f._cbFree2 || 0) + 1; if (o.tc) _cbTcBack(o.tc); if (_cb.orders.some(x => x.f === f)) _cbSecondBack(f); else _cb.acted.delete(f);   // (its second order taken back: the second action point is its own again, step 5)
 }
 // a MOVE ordered onto a hex someone stands on for the plan (another of yours, or one who was to leave it and now stays)
-function _cbPlanClash(w) { const k = cardHexKey(w.target.x, w.target.y); for (const [a] of _cb.slots) { if (!a || a === w.f || a.dead || _cb.out.has(a)) continue; const q = _cbSq(a); if (cardHexKey(q[0], q[1]) === k) return true; } return false; }
+function _cbPlanClash(w) { const k = cardHexKey(w.target.x, w.target.y), path = (w.walkPath || []).slice(0, -1).map(c => cardHexKey(c[0], c[1]));   // destination, or a hex its path threads (THE MOVE PREVIEW, 2026-12-23: a route through a hex someone was leaving goes back too when they stay)
+    for (const [a] of _cb.slots) { if (!a || a === w.f || a.dead || _cb.out.has(a)) continue; const q = _cbSq(a), qk = cardHexKey(q[0], q[1]); if (qk === k || path.indexOf(qk) >= 0) return true; } return false; }
 function cardBattleEndTurn() {   // END TURN: the orders play out, in the order given
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you" || (!_cb.orders.length && !_cb.guarded && !_cb.kindled)) return false;   // (nothing ordered: nothing to play out; a turn is not skipped)
     if (_cbSpeedOn()) return _cbSpeedStart();   // (BOTH SIDES PLAN: cards first, then both sides by speed)
@@ -3385,7 +3460,7 @@ function _cbSpeedOn() { return !!CARD_BATTLE.speedRound && planOn(); }
 function cardBattleSpeedRound() { return _cbSpeedOn(); }
 function cardBattleSpeedOf(u) { if (!u) return 0; const fd = u.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[u.evolved] : null; return (u.baseMoveSpeed || u.moveSpeed || 0) * (u.paceMult > 0 ? u.paceMult : 1) * (fd && fd.pace > 0 ? fd.pace : 1); }   // (its lasting pace: cardBattleSpeedTier's)
 function cardBattleSpeedOrder() { return _cb.sqAll.map(s => ({ n: s.n, u: s.u, side: s.side, now: s === _cb.slot, done: !!s.done, word: s.word || null, pace: !!s.pace })); }   // (pace: PACE TRADE, 2026-12-22, marked on the strip)   // (the round's order, shown only while it plays out)
-function _cbSpeedClear() { _cb.foePlan = new Map(); _cb.sq = []; _cb.sqAll = []; _cb.slot = null; _cb.sq0 = null; _cb.miss = null; _cb.chain = null; _cb.ticked = new Set(); _cb.trail = null; _cb.pass = null; }
+function _cbSpeedClear() { _cb.moveWait = []; _cb.foePlan = new Map(); _cb.sq = []; _cb.sqAll = []; _cb.slot = null; _cb.sq0 = null; _cb.miss = null; _cb.chain = null; _cb.ticked = new Set(); _cb.trail = null; _cb.pass = null; }
 function _cbFoePreyOk(a, t) { return !!t && !t.dead && !(t.health <= 0) && (typeof circuitFoePrey !== "function" || circuitFoePrey(a, t)) && _cbSmokeOk(a, t); }
 function _cbFoePlan() {   // THE PLAN: each enemy's, unseen
     _cb.foePlan = new Map(); const ours = _cbSquad(); if (typeof player !== "undefined" && player && !player.dead && !(typeof hudSlim === "function" && hudSlim())) ours.push(player);
@@ -3413,7 +3488,7 @@ function _cbSpeedStart() {   // END TURN: CARDS FIRST, then BY SPEED
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you") return false;
     _cbReadReset(); _cbRead.recap = null; _cbReadFaceCollect();   // face-down tokens emerge from each icon as combat initiates
     _cbBankEnd(); _cbTcPlacedClear();   // (as END TURN before: ENERGY FROM INSTINCT into the bank, the link shown; a placed tactic card can no longer be taken back)
-    _cb.playing = true; _cbReadPhase("CARDS"); _cbReadFacePlanning(); for (const f of _cbSquad()) if (f) _cb.acted.add(f); _cb.popPick = null; _cb.miss = null; _cb.chain = null; _cb.ticked = new Set(); _cb.playLoop = true;
+    _cb.moveWait = []; _cb.playing = true; _cbReadPhase("CARDS"); _cbReadFacePlanning(); for (const f of _cbSquad()) if (f) _cb.acted.add(f); _cb.popPick = null; _cb.miss = null; _cb.chain = null; _cb.ticked = new Set(); _cb.playLoop = true;
     for (const o of _cb.orders.slice()) {   // CARDS FIRST: every BLOCK ordered (a guard card of the old deal too) is up now
         const C = o.kind === "chance" ? CARD_CHANCE[o.id] : null; if (!(o.kind === "block" || (C && C.self && C.guard))) continue;
         _cb.orders.splice(_cb.orders.indexOf(o), 1); const f = o.f; if (!_cbAlive(f) || _cb.out.has(f)) { _cbEnRefundOnce(f, o.paid); continue; }
@@ -3454,7 +3529,12 @@ function _cbSpeedNext() {   // the slots, one after another, until one's turn is
             const S = _cb.slot;
             if (S && S.side === "you" && S.left && S.left.length) { if (_cbSpeedOrder(S.left.shift()) === "act") return; continue; }
             if (S && !S.done) { S.done = true; _cbMissSay(); _cb.miss = null; _cb.chain = null; _cb.pass = null; if (!S.u.dead) { _cbStatusTick([S.u], "act"); _cb.ticked.add(S.u); } }   // (its slot over: its own statuses count a turn)
-            const N = _cb.sq.shift(); if (!N) break;
+            if (_cb.moveWait && _cb.moveWait.length) {   // a chain MOVE whose hex has cleared (or never will): it goes now, before the next slot (and before the round ends, if the vacator was last)
+                const wi = _cb.moveWait.findIndex(o => { if (o.kind !== "walk" || !o.target) return false; const dk = cardHexKey(o.target.x, o.target.y);
+                    const occ = _cbFighters().find(a => a && a !== o.f && !a.dead && a.health > 0 && !_cb.out.has(a) && cardHexKey(_cbSq(a)[0], _cbSq(a)[1]) === dk);
+                    return !occ || !((_cb.orders || []).some(x => x.f === occ && x.kind === "walk") || (_cb.sq || []).some(S2 => S2.u === occ && S2.side === "you") || (_cb.slot && _cb.slot.u === occ && !_cb.slot.done)); });
+                if (wi >= 0) { const o = _cb.moveWait.splice(wi, 1)[0]; if (_cbSpeedOrder(o) === "act") return; continue; } }
+            const N = _cb.sq.shift(); if (!N) { if (_cb.moveWait && _cb.moveWait.length) { const o = _cb.moveWait.shift(); if (_cbSpeedOrder(o) === "act") return; continue; } break; }
             _cb.slot = N; _cbRefresh();
             if (N.side === "you") {
                 const f = N.u; N.left = _cb.orders.filter(o => o.f === f); _cb.orders = _cb.orders.filter(o => o.f !== f);
@@ -3502,6 +3582,13 @@ function _cbSpeedOrder(o) {   // one of f's orders at its slot: "act" when its t
     _cb.miss = miss || null;
     if (atk && (!C || !!C.attack)) _cbChainArm(f, rk, rid);   // (A CHAIN: each link rolls ACCURACY as it is reached, 2026-12-19)
     _cb.pass = pass ? { by: f, t: pass, now: rk !== "basic", done: rk !== "basic", p: pc, kind: rk, cast: rk !== "basic" } : null;   // (a cast's own code strikes it, at once: `cast`)
+    if (o.kind === "walk" && o.target) {   // A CHAIN MOVE BY SPEED (2026-12-23): its hex is the one an ally is leaving, but speed puts it first — it waits for that ally's slot, then moves; if the ally never leaves (stunned, rooted, down where it stands) it holds where it is, said in the log, never stacked on the hex
+        const dk = cardHexKey(o.target.x, o.target.y);
+        const occ = _cbFighters().find(a => a && a !== f && !a.dead && (a.health > 0 || (typeof player !== "undefined" && a === player)) && !_cb.out.has(a) && cardHexKey(_cbSq(a)[0], _cbSq(a)[1]) === dk);
+        if (occ) { const pending = (_cb.orders || []).some(x => x.f === occ && x.kind === "walk") || (_cb.sq || []).some(S => S.u === occ && S.side === "you") || (_cb.slot && _cb.slot.u === occ && !_cb.slot.done);
+            if (pending && !o._waited) { o._waited = true; (_cb.moveWait = _cb.moveWait || []).push(o); const S = _cb.slot; if (S && S.u === f && S.left && S.left.length) { for (const x of S.left.splice(0)) _cb.moveWait.push(x); }   // its later orders wait with it (an attack planned from the destination must not fire from the origin)
+                _cbLogAdd(lab + " \u00b7 WAITS FOR " + _cbLogName(occ) + " TO CLEAR ITS HEX", "you"); _cb.acted.add(f); return "next"; }
+            _cbLogAdd(lab + " \u00b7 ITS HEX STAYED TAKEN \u00b7 HOLDS", "you"); return lost("ITS HEX STAYED TAKEN"); } }
     _cb.playPaid = o.paid || []; _cb.playFor = f;
     const ok = cardBattlePlay(f, o.kind, o.id, target), why = _cb.say ? String(_cb.say.text || "") : "";
     if (_cb.pass && _cb.pass.cast) { if (ok && !_cbWhiffs(f)) _cbLogAdd(_cbLogName(f) + " \u2192 " + _cbLogName(_cb.pass.t) + " \u00b7 STRIKES AS IT PASSES (" + _cbPct(_cb.pass.p) + ")", "you"); _cb.pass = null; }   // (its cast went off from where it stands; nothing of it waits)
@@ -3520,7 +3607,7 @@ function _cbSpeedOrder(o) {   // one of f's orders at its slot: "act" when its t
     if (T && T.who === "act") { if (_cb.miss) T.miss = true; if (_cb.pass && T.f === f && T.kind === "basic") T.pass = _cb.pass; else _cb.pass = null; return "act"; }
     _cb.pass = null; return "next";
 }
-function _cbSpeedEnd() { _cbReadPhase("UPKEEP");   // THE ROUND'S END: what began and ended the enemies' turn before, then Instinct's choice or your next round
+function _cbSpeedEnd() { _cb.moveWait = []; _cbReadPhase("UPKEEP");   // THE ROUND'S END: what began and ended the enemies' turn before, then Instinct's choice or your next round
     _cbMissSay(); _cb.playing = false; _cb.playLoop = false; _cb.slot = null; _cb.sq = []; _cb.miss = null; _cb.chain = null; _cb.pass = null; _cb.trail = null; _cb.orders.length = 0; _cb.turn = { who: "you", t0: _cbF() };
     if (!_cb.foes.some(_cbFoeIn)) { _cbRefresh(); return; }
     const all = _cbFighters(); _cbStatusTick(all.filter(a => !_cb.ticked.has(a)), "act"); _cbStatusTick(all, "take"); _cb.ticked = new Set();
