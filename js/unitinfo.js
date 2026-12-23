@@ -98,6 +98,9 @@ function followerInfo(a) {
     const out = { kind: "follower", unit: a, title, sub: _uiLabel(a.element) + " · LV " + (a.level || 1) + (ev ? " · EVOLVED" : "") + (fk ? " · RATED " + Math.round(marketRating(fk)) : ""), color: _uiColour(a.element), attacks: [], jobs: [], stats: [] };
     // ATTACKS
     out.attacks.push({ h: "ATTACK STYLE · " + r.label, note: r.text, rows: ps ? [["PLAY STYLE", ps.label + " (" + ps.blurb.toLowerCase() + ")"], ["ENGAGE REACH", _uiX(ps.reach) + " its usual"]] : [] });
+    { const P = typeof passiveOf === "function" ? passiveOf(a) : null;   // (PASSIVES, 2026-12-23: always on, with its info; none said honestly)
+      if (P) for (const p of P) out.attacks.push({ h: "PASSIVE · " + p.name, note: p.rule, rows: [] });
+      else out.attacks.push({ h: "PASSIVE · NONE", note: ev ? "This form has no always-on passive ability." : "No passive until it evolves; each form's passive shows in the evolution room before you choose.", rows: [] }); }
     { const mainName = ev && (ev.shot || ev.hit); if (mainName && SHOT_INFO[mainName]) out.attacks.push({ h: "MAIN ATTACK · " + mainName, note: ev.name, rows: SHOT_INFO[mainName]() }); }
     {   // its SPECIAL ATTACK, a card attack set in its own menu (js/cards.js equipSpecial): its primary attack while set (js/combat.js cardAttackTry)
         const sc = typeof equipSpecial === "function" ? equipSpecial(a) : null;

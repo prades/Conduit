@@ -195,6 +195,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     // VENOM BITE's mark (js/evolution.js venomMark; build 2026-11-09c): a marked enemy takes more from your side's next few hits; a set amount is left as it is
     if (!fixed && target && target._venomHits > 0 && typeof venomMark === "function") amount = venomMark(target, source, amount);
     // RAIN DANCER (the Tidestrider's ability, js/evolution.js; docs/WATER-LINE.md stage 3): its hits on a soaked enemy land harder; a set amount is left as it is
+    if (!fixed && !isReflected && source && typeof passivesOutMult === "function") amount *= passivesOutMult(source);   // (JELLY BODY +25% for a round)
     if (!fixed && !isReflected && source && source.evolved === "tidestrider" && target && target.soaked > 0 && typeof rainDancerMult === "function") amount *= rainDancerMult(source, target);
     // EQUIP CARDS (js/cards.js): the share of every hit a follower deals that its cards add (the Core cards' DAMAGE DEALT); a set amount is left as it is
     if (!fixed && source && source.isFollower && source.team === "green" && source.cards && typeof equipMult === "function") amount *= equipMult(source, "damage");
@@ -237,7 +238,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (target._cbBlock && (target._cbPerfect || target._cbCounter || target._cbBast) && _free < 1 && typeof cardBattleGuard === "function") { const _fr = amount * _free; amount = cardBattleGuard(target, source, amount - _fr) + _fr; if (!(amount > 0)) return; }   // (THE BLOCK RULE: a guard card acts on the part it can block, and waits through a blow it cannot)   // (PERFECT BLOCK: the blow does nothing; COUNTER: its striker is hit back; BASTION: two blows nothing, each striker SHREDDED)
     { const _a0 = amount;
       if (target._guardUntil > 0 && typeof shellGuardCut === "function") amount = shellGuardCut(target, amount);   // (the Hammer Slug's SHELL GUARD: less while it braces, js/evolution.js; build 2026-11-09c)
-      if (amount === _a0 && typeof followerBlockCut === "function" && !(_cm && _cm.pierce)) amount = amount * _free + followerBlockCut(target, amount * (1 - _free));   // (THE BLOCK RULE: half the part it can block)   // (PIERCE: its hit ignores a block, the block stays)
+      if (amount === _a0 && typeof followerBlockCut === "function" && !(_cm && _cm.pierce) && !(source && source.evolved === "adobe" && hit && hit.which === "main" && typeof passivesNoMove === "function" && passivesNoMove(source))) amount = amount * _free + followerBlockCut(target, amount * (1 - _free));   // (HIGH GROUND: a still Adobe GRAVEL ignores BLOCK halving, physical part)   // (THE BLOCK RULE: half the part it can block)   // (PIERCE: its hit ignores a block, the block stays)
       if (amount === _a0 && target._cbHalf > 0 && typeof cardBattleWall === "function") amount *= cardBattleWall(target);   // (SHIELD WALL: half, not on top of a block's half)
       if (!isReflected && source && typeof equipTacticBlocked === "function") {   // THE TACTIC CARDS (js/cards.js EQUIP_TACTICS): THORNS and BRACED on a blocked hit; BULWARK for the follower beside a blocker
           if (amount < _a0 && typeof followerBlocking === "function" && followerBlocking(target)) amount = equipTacticBlocked(target, source, _a0, amount);
@@ -316,7 +317,8 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     }
     if (typeof target.onHit    === "function")  target.onHit(source);
     if (source && !isReflected && dmg > 0 && target.evolved === "hydrastone" && typeof soakAttackers === "function") soakAttackers(target, source);   // SOAKS ATTACKERS (the Hydra Stone's ability, js/evolution.js; docs/WATER-LINE.md stage 3): the enemy that hit it is SOAKED
-    if (source && !isReflected && !fixed && dmg > 0 && hit && hit.which === "main" && source.isFollower && typeof primaryStatusOnHit === "function") primaryStatusOnHit(source, target);   // (a primary attack's status, js/combat.js)
+    if (source && !isReflected && !fixed && dmg > 0 && hit && hit.which === "main" && source.isFollower && typeof primaryStatusOnHit === "function") primaryStatusOnHit(source, target);
+    if (source && !isReflected && dmg > 0 && hit && hit.which === "main" && source.evolved === "dustjaw" && target.health > 0 && typeof passivesNoMove === "function" && passivesNoMove(source) && typeof _cbTcStatus === "function") { _cbTcStatus(target, "slow", 1, source); if (typeof _cbLogAdd === "function") _cbLogAdd(_cbLogName(target) + " · ANCHORED AMBUSH · SLOWED", source.isRival ? "foe" : "you"); }   // (DUSTJAW no-move BITE slows)   // (a primary attack's status, js/combat.js)
     // ── BEETLE REFLECT — returns the same damage to attacker, no amplification ──
     if (target.reflectDamage && source && !source.dead && !isReflected) {
         applyDamage(source, dmg, target, null, true);
