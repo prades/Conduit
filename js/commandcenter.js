@@ -617,8 +617,10 @@ function _ccMakeCard(r) {
     mid.appendChild(_ccEl("div", "cc-tags")); mid.appendChild(_ccEl("div", "cc-eq")); card.appendChild(mid);   // (cc-eq: its equip cards, THE GLASS ROSTER's strip)
     card.appendChild(_ccEl("span", "cc-cls"));   // (its class's icon, top right: THE GLASS ROSTER's strip)
     card.appendChild(_ccEl("div", "cc-tick", "✓")); card.appendChild(_ccEl("div", "cc-no"));   // (cc-no: the slot number of a squad member, in the carousel's strip)
-    // INFO on the card: this unit's attacks, jobs and stats (js/unitinfo.js). It does not select the card.
+    // INFO on the card: the glass pop-out with its index (js/unitinfo.js; the owner, 2026-12-23: the index "needs to be found also in the
+    // roster in the command center roster"). The INFO button, and a tap on the follower's picture, open it; neither selects the card.
     const inf = _ccEl("button", "cc-info", "INFO"); inf.setAttribute("aria-label", "Info"); _ccClick(inf, () => { if (typeof unitInfoOpen === "function") unitInfoOpen(r.unit); }); card.appendChild(inf);
+    cv.title = "INFO"; _ccClick(cv, () => { if (typeof unitInfoOpen === "function") unitInfoOpen(r.unit); });
     _ccClick(card, () => {
         if (ccDragJustEnded()) return;   // (the click after a drop is not a tap)
         if (ccCarousel() && card.parentNode && card.parentNode.id === "ccGrid") { if (_ccArm >= 0 && ccGlass()) { if (partyIsMember(r.unit)) { _ccArm = -1; ccFocusSet(r.unit); } else ccPutInSlot(r.unit, _ccArm); return; } ccFocusSet(r.unit); }   // (THE GLASS ROSTER: a slot waiting takes the follower tapped; a squad member, dimmed, stops the wait)
