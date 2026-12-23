@@ -312,6 +312,15 @@ function _ccUltCost(a) { return typeof ENERGY_COSTS !== "undefined" && ENERGY_CO
 function _ccUse(id) { const R = _ccRob(), i = R.tc.hand.indexOf(id); if (i < 0) return false; R.tc.hand.splice(i, 1); R.tc.used.push(id); if (typeof _cbMarketUse === "function" && typeof marketTacticKey === "function") { try { _cbMarketUse(marketTacticKey(id), 1); } catch (e) {} } return true; }
 function _ccTell(a, id, what) { const R = _ccRob(), C = CARD_CHANCE[id]; R.played.push({ round: _cb.round, id, form: a ? _cbLogName(a) : null }); _cbLogAdd(R.name + " · " + C.name + (a ? " · " + _cbLogName(a) : "") + (what ? " · " + what : ""), "foe"); if (typeof cardBattleTacticPop === "function" && a) cardBattleTacticPop(a, id, true); }
 function circuitCardsPlan() { _ccPlan(); _ccDull(); }
+// Committed cards for the face-down reveal (owner, 2026-12-22, js/cardbattle.js CB_READ): planned
+// ACTION/MODIFY cards per form, plus a TEAM card already played this round (anchored to its first
+// standing form). Presentation only; identities stay internal until each caption reveals them.
+function circuitCardsCommitted() { const R = _ccRob(), out = []; if (!R || !circuitCardsOn()) return out;
+    for (const p of (R.played || [])) if (p.round === _cb.round && CARD_CHANCE[p.id] && CARD_CHANCE[p.id].team) { const a = _ccForms()[0]; if (a) out.push({ u: a, id: p.id }); }
+    if (R.plays) for (const [a, play] of R.plays) { if (!a || !play) continue;
+        if (play.act) out.push({ u: a, id: play.act });
+        for (const m of (play.mods || [])) out.push({ u: a, id: m.id }); }
+    return out; }
 function _ccPayable(id, forms) {   // could any of its standing forms pay for this tactic card now? (THE DISCARD, its: the owner, 2026-12-19; who may play it is not asked)
     const R = _ccRob(), C = CARD_CHANCE[id]; if (!R || !C) return true;
     if (C.team) { const n = typeof tacticCost === "function" ? tacticCost(id) : C.cost || 0; return R.en.hand.length >= n && (!C.teamEl || R.en.hand.indexOf(C.teamEl) >= 0); }   // (a TEAM card: paid from its hand alone)

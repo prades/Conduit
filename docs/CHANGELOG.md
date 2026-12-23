@@ -4,6 +4,26 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-22
 
+### Build `2026-11-17ni` · branch `readable-combat-playout` (over main's `2026-11-17nb`, not pushed, not merged) · FACE-DOWN CARDS FLIP AS THEY RESOLVE
+- **The ask** (the owner, 2026-12-22): "whenever the battle combat initiates cards show up face down and show up from the players icon", revealed when played.
+- **Built, presentation only:** at combat initiation each committed tactic card (yours and a robot's planned ACTION/MODIFY/TEAM) emerges as a small glass card-back token fanning from its unit's icon — who and how many, no identity in the DOM — and flips only when its caption is current, landing readable in the side-rail dwell tray (MODIFY stacked). Tray filling deferred till reveal, so queued card events no longer leak. Attack-card orders are not tokened; unresolved cards clear at the recap as UNREVEALED. No rule or number changed.
+- **Checked:** stamp `2026-11-17ni` (TypeScript 6), bundle grep, cardbattle/cardface/bundle suites, v3 screenshots from `play.html`. Not human-playtested, not seen on a real iPad, not pushed/merged.
+
+### Build `2026-11-17ne` · branch `readable-combat-playout` (over main's `2026-11-17nb`, not pushed, not merged) · READABLE PLAY-OUT MOVES TO THE SIDE
+- **The ask** (the owner, 2026-12-22, on the screenshots): "all that is happening in front of the battle, make it happen on the side of the battle or at least somewhere where the battlefield is still visible and not cluttered".
+- **Built, presentation only:** caption bar, phase banner, card dwell tray, status/BLOCKING/RESONANCE marks, KO beat and TAP ▸ NEXT / speed / SKIP TO RECAP now dock to a right-hand glass rail under the camera bar, above BATTLE LOG/RUN/END TURN; the end-of-round recap and the full battle log dock to the same rail instead of standing centre/full-height. Small pin status icons stay on units. No rule or number changed.
+- **Checked:** stamp `2026-11-17ne` (TypeScript 6), bundle grep, cardbattle/cardface/bundle suites, v2 screenshots from `play.html` read for board visibility. Not human-playtested, not seen on a real iPad, not pushed/merged.
+
+### Build `2026-11-17nd` · branch `readable-combat-playout` (over main's `2026-11-17nb`, not pushed, not merged) · READABLE PLAY-OUT SCREENSHOT FIXES
+- **Found taking the screenshots** (owner approved headless Chromium, 2026-12-22; a cached Chrome was used, the download approval timed out): captions gated only at `_cbSpeedNext` entry, so slots inside the loop ran ahead of the queue; the recap could cover undrained captions; MODIFY cards on an attack never reached the dwell tray (their log line carried no card names).
+- **Fixed, presentation only:** captions gate between slots too; recap waits for the caption queue (`pendingFinish`, SKIP still skips to it); attack log lines carry their MODIFY names and the tray shows them outlined. No rule or number changed.
+- **Checked:** screenshots from `play.html` at 1180×820 in `~/workspace/your_files/readable-combat-screenshots/` (phase, caption, MODIFY dwell, status/BLOCKING/RESONANCE marks, KO, recap, log/controls), read for cut-off/overlap; cardbattle/cardface/bundle suites. Not human-playtested, not seen on a real iPad, not pushed/merged.
+
+### Build `2026-11-17nc` · branch `readable-combat-playout` (over main's `2026-11-17nb`, not pushed, not merged) · READABLE PLAY-OUT IN GLASS
+- **The ask** (the owner, 2026-12-22): play-out "very fast and unreadable"; research how similar games do battle animations, then build the recommendations "true to the natural aesthetic of the game which would be the glass textures".
+- **Built** (`docs/CARD-BATTLES.md` §2.100; `js/cardbattle.js` CB_READ; game.html READABLE PLAY-OUT, reusing `--gl-*` glass vars): one-at-a-time glass caption bar (plain sentence per event, repeats batched), phase banners CARDS → BLOCK / TEAM → ATTACKS → UPKEEP, card dwell tray with MODIFY cards outlined and effect words, persistent status/BLOCKING/RESONANCE marks, KO kill beat naming the killer, dismissible end-of-round recap over the full-round log, TAP ▸ NEXT / 0.5×·1×·2× / SKIP TO RECAP. Next speed slot waits for the caption in a real browser only (test stubs record without gating). No rule or number changed.
+- **Checked:** stamp `2026-11-17nc` (TypeScript 6), bundle grep for caption strings, cardbattle/cardface/bundle suites (see report), screenshots from play.html. Not human-playtested, not seen on a real iPad, not pushed/merged.
+
 ### Build `2026-11-17nb` · branch `bloom-fix` (over main's `2026-11-17na`) · LATE BLOOM WORKS CARD-FIRST
 - **The ask** (the owner, 2026-12-22, playing the new set): "So I tried using light bloom and it's not working in card battle."
 - **Cause:** LATE BLOOM and HAIR TRIGGER were refused unless an attack order was already given ("ORDER AN ATTACK FIRST"), while the hand showed them ready and every other MODIFY/marker card can be placed first and waits for its attack. Played card-first — the natural sequence — the card bounced. Order-first it worked (acts last, +50%, verified in the play-out).
