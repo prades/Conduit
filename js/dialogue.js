@@ -159,7 +159,7 @@ function _dlgPortrait(L, cx, cy, s, f) {
         if (img) { ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.ellipse(cx, cy + s * 0.37, s * 0.24, s * 0.09, 0, 0, Math.PI * 2); ctx.fill(); _hdBlit(ctx, img, HD_BOX.player, typeof hdCol === "function" ? hdCol(false, f) : 0, typeof hdRow === "function" ? hdRow(1, 1) : 0, cx, cy + s * 0.37, s * 0.0075); return; }
     }
     if (who === "sidequest" && typeof sqPortrait === "function") { sqPortrait(cx, cy, s, f); return; }
-    if (who && typeof who === "object" && who.isRobot) { const cv = _dlgRobotPic(L.col); if (cv) { ctx.drawImage(cv, cx - s * 0.46, cy - s * 0.5, s * 0.92, s * 0.92); return; } }
+    if (who && typeof who === "object" && who.isRobot) { const cv = _dlgRobotPic(L.col, who.id); if (cv) { ctx.drawImage(cv, cx - s * 0.46, cy - s * 0.5, s * 0.92, s * 0.92); return; } }
     if (who && typeof who === "object" && !who.isRobot && typeof _ccThumb === "function" && typeof document !== "undefined" && document.createElement) {
         const ready = !(who.evolved && typeof EVOLUTIONS !== "undefined" && EVOLUTIONS[who.evolved] && typeof _evoImg === "function" && !_evoImg(EVOLUTIONS[who.evolved]));   // (its sheet still loading: drawn again next frame, then kept)
         if (!L.cv || !L.cvDone) { const cv = L.cv || document.createElement("canvas"); if (cv) { cv.width = cv.height = 160; try { _ccThumb(cv, who); _dlgSoft(cv); L.cv = cv; L.cvDone = ready; } catch (e) { L.cv = null; } } }
@@ -171,9 +171,32 @@ function _dlgPortrait(L, cx, cy, s, f) {
 }
 // a picture's edge faded out round it (the big portrait stands in its glow, no square behind it)
 function _dlgSoft(cv) { const g = cv.getContext && cv.getContext("2d"); if (!g || !g.createRadialGradient) return; const W = cv.width, gr = g.createRadialGradient(W / 2, W * 0.54, W * 0.3, W / 2, W * 0.54, W * 0.5); gr.addColorStop(0, "#000"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.save(); g.globalCompositeOperation = "destination-in"; g.fillStyle = gr; g.fillRect(0, 0, W, W); g.restore(); }
+// TOASTY'S PICTURE (the owner, 2026-12-23: the fire Carrier redesigned as a sleek stainless smart toaster with a Mr Game & Watch LED screen face, and "No toast"; his 3D body is
+// view3d/robot.js view3dToasty): drawn once on a canvas in the same shapes — long stainless body, empty slots glowing on top, big black LED screen with a pixel feisty grin, timer
+// digits and a browning row, side lever, spring legs.
+let _dlgToasty = null;
+function _dlgToastyPic() {
+    if (_dlgToasty) return _dlgToasty; if (typeof document === "undefined" || !document.createElement) return null;
+    const cv = document.createElement("canvas"); cv.width = cv.height = 160; const g = cv.getContext && cv.getContext("2d"); if (!g) return null;
+    const rr = (x, y, w, h, r, fill) => { g.fillStyle = fill; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fill(); };
+    g.save(); g.translate(80, 86); g.rotate(-0.04);   // mid-bounce, a touch cocked: feisty
+    for (const sx of [-28, 28]) { g.strokeStyle = "#9aa5b1"; g.lineWidth = 4; g.beginPath(); g.moveTo(sx - 7, 50); g.lineTo(sx + 7, 56); g.lineTo(sx - 7, 62); g.stroke(); rr(sx - 15, 64, 32, 9, 4, "#12151a"); rr(sx - 15, 64, 32, 4, 2, "#ff8a3a"); }   // spring legs, shoes
+    rr(-56, -42, 112, 96, 20, "#c9d1d9"); rr(-56, 36, 112, 18, 9, "#ff8a3a");   // stainless body, fire band
+    rr(-48, -52, 96, 15, 7, "#9aa5b1");   // top plate
+    for (const sx of [-24, 24]) { rr(sx - 16, -50, 32, 9, 4, "#1d2129"); rr(sx - 12, -48, 24, 4, 2, "#ff6a1f"); }   // empty slots, elements glowing. No toast.
+    rr(-46, -34, 92, 72, 12, "#9aa5b1"); rr(-42, -30, 84, 64, 10, "#07090d");   // the big black LED screen, steel-rimmed
+    const FACE = [".##.........##.", "..##.......##..", "...##.....##...", "...............", "..#..#..#..#...", "...##.##.##....", "....#...#......"];
+    FACE.forEach((row, rI) => row.split("").forEach((px, cI) => { if (px === "#") rr(-36 + cI * 5.2, -9 + rI * 5.4, 4.2, 4.2, 1, "#ffb03a"); }));   // pixel LED feisty grin
+    g.fillStyle = "#ffe9c9"; g.font = "900 11px monospace"; g.textAlign = "left"; g.fillText("2:25", -38, -17);   // timer digits, decoration
+    ["#f6e3c2", "#eec27f", "#dd9a4a", "#b06a2e", "#6e3f16"].forEach((hex, i) => rr(-24 + i * 13, 25, 7, 7, 2, hex));   // browning row
+    rr(56, -26, 7, 40, 3, "#1d2129"); rr(60, -30, 12, 16, 5, "#232830"); rr(60, -30, 12, 5, 2, "#ff8a3a");   // side lever in its slot
+    g.restore(); _dlgSoft(cv);
+    return (_dlgToasty = cv);
+}
 // A CIRCUIT ROBOT's picture: the Carrier (img/hud/robot-carrier.png, from the robots' review sheet, design/robots/robots-draft1.png), its accents (robot-carrier-accent.png) washed in its style's colour; made once a colour
 const _dlgRobots = {};
-function _dlgRobotPic(col) {
+function _dlgRobotPic(col, id) {
+    if (id === "carrier_fire") return _dlgToastyPic();   // TOASTY (2026-12-23): his own picture, drawn below; the other robots keep the Carrier's
     if (_dlgRobots[col]) return _dlgRobots[col]; if (typeof document === "undefined" || !document.createElement) return null;
     const im = _dlgImg("img/hud/robot-carrier.png"), ac = _dlgImg("img/hud/robot-carrier-accent.png"); if (!im || !ac) return null;
     const cv = document.createElement("canvas"), t = document.createElement("canvas"); cv.width = cv.height = t.width = t.height = 160; const g = cv.getContext("2d"), h = t.getContext("2d"); if (!g || !h) return null;

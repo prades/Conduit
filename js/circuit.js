@@ -28,7 +28,7 @@ const CIRCUIT = {
     robots: [
         // `area`: the part of the hexagon floor it hangs out in (the owner, 2026-12-06: "the carriers are movable. They move around and hang out around the server room and the experiment lab";
         // "Fire: Server Room"; of the tutorial's Main Hallway: "it starts in the server room and hang out there forever"), tools/hexfloor.js `zones`; `toward`/`dist` only where the area is missing
-        { id: "carrier_fire", style: "fire", name: "FIRE CARRIER", forms: ["quillstone"], level: 4, toward: [1, 0.15], dist: 6, area: "front_lobby", more: ["embercowl", "thermite"], grow: [1, 2, 2, 3] },   // (`more`, `grow`: its stages 2 to 4, CIRCUIT.solo below)
+        { id: "carrier_fire", style: "fire", name: "TOASTY", forms: ["quillstone"], level: 4, toward: [1, 0.15], dist: 6, area: "front_lobby", more: ["embercowl", "thermite"], grow: [1, 2, 2, 3] },   // TOASTY (the owner, 2026-12-23: first redesign robot, the fire carrier, a little jumpy feisty toaster; redo his lines too): the id stays carrier_fire (saves, decks, prizes untouched); the look is view3d/robot.js view3dToasty, his lines below. (`more`, `grow`: its stages 2 to 4, CIRCUIT.solo below)
         { id: "carrier_ice", style: "ice", name: "ICE CARRIER", forms: ["maw", "rimestar"], level: 6, toward: [-1, -0.2], dist: 7, area: "hx_lab", more: ["igloo"], grow: [2, 2, 3, 3] },
         // BRAK, the GROUND robot (docs/GROUND-LINE.md §5.9; the owner, 2026-12-13: "GROUND: yes, a new one", its name "Brak", "GROUND robot: the Underground", "GROUND robot: all three", "GROUND robot:
         // quake"): DUSTJAW, ADOBE and DUST FEELER; `room`: a room of the floor it keeps to (its own cells, not a sketch's area), `near` a buried spot of DUST FEELER's it stands by (js/groundmoves.js
@@ -76,11 +76,12 @@ const CIRCUIT = {
     // WHAT EACH ROBOT SAYS, in the talking box with its picture (js/dialogue.js; the owner, 2026-12-05: "I want different creatures to talk, and even the robots", at four moments: "When you walk up,
     // On the challenge, When it loses, When it wins"). Each in its style's voice (§2.8: fire VANGUARD presses forward, ice HUNTER picks off the weak). The agent's lines, approved (the owner, 2026-12-05: "Push and approve").
     lines: {
-        carrier_fire: { hello: "Fresh off the lab floor? Good. I don't wait and I don't block. Tap me when you want a fight.",
-                        challenge: "Straight at you. No tricks, no waiting!",
-                        lose: "Ha! You hit harder than you look. Take the pack. You earned it.",
-                        win: "Too slow! Patch your squad up and come back hotter.",
-                            energy: "Here, a fire energy card. Try my element sometime. It hits first." },   /* (a win's energy card: the agent's line, PROVISIONAL) */
+        // TOASTY'S LINES, redone with him (the owner, 2026-12-23: feisty, jumpy; the agent's words, PROVISIONAL, for the owner to vet): short, hot, always bouncing; he still says the same things (tap to fight, no waiting, take the pack, come back, try fire)
+        carrier_fire: { hello: "POP! I'm Toasty! Fresh off the lab floor? PERFECT. I don't wait and I don't block. Tap me and let's GO!",
+                        challenge: "Lever down, elements hot \u2014 straight at you. No tricks, no waiting!",
+                        lose: "DING! ...Okay. Okay! You hit harder than you look. Take the pack. You earned it.",
+                        win: "Too slow, too cold! Patch your squad up and come back hotter!",
+                            energy: "Here \u2014 a fire energy card, still warm. Try my element sometime. It hits first." },
         carrier_ice:  { hello: "Careful, challenger. I find the weakest one in your squad, and I finish it first.",
                         challenge: "Let's see who cracks first in the cold.",
                         lose: "...Well played. I didn't see that coming.",
@@ -489,7 +490,7 @@ function _ciEggTick() {
 function circuitEggObjective() {
     const r = _ciEggRobot(); if (!r) return null;
     const lab = typeof energyLabel === "function" ? energyLabel(r.def.style) : String(r.def.style).toUpperCase();
-    if (_ci.egg.away !== false) return { key: "ci:egg:" + r.id + ":talk", title: "THE CIRCUIT · AN EGG FOR YOU", body: "GO TALK TO THE " + r.def.name + ": IT HAS AN EGG FOR YOU.", hint: "IT WAITS WHERE YOU BEAT IT.", col: r.col };
+    if (_ci.egg.away !== false) return { key: "ci:egg:" + r.id + ":talk", title: "THE CIRCUIT · AN EGG FOR YOU", body: "GO TALK TO " + (r.id === "carrier_fire" ? "" : "THE ") + r.def.name + ": IT HAS AN EGG FOR YOU."   /* (Toasty is a name, not a title: GO TALK TO TOASTY) */, hint: "IT WAITS WHERE YOU BEAT IT.", col: r.col };
     return { key: "ci:egg:" + r.id, title: "THE CIRCUIT · AN EGG FOR YOU", body: "CHOOSE YOUR " + lab + " EGG'S CLASS.", hint: "TAP BRAWLER, MAGE OR TECHNICIAN.", col: r.col };
 }
 // THE SAVE (js/facilitysave.js `cegg`): the Carrier whose egg waits; put back after the robots are placed (js/facilityplay.js). A Carrier the game no longer has: nothing waits
@@ -749,7 +750,7 @@ function circuitPrompt(r, how) {
 // the two pictures: the robot's (its style's colour on its accents) and your cube's; again a little later while a picture is still loading
 function _ciVsPics(r, n) {
     const el = _ci.el, cs = el && el.querySelectorAll ? el.querySelectorAll("canvas.vs-pic") : null; if (!cs || cs.length < 2 || _ci.prompt !== r) return;
-    let done = 0; const R = typeof _dlgRobotPic === "function" ? _dlgRobotPic(r.col) : null, g = cs[0].getContext ? cs[0].getContext("2d") : null;
+    let done = 0; const R = typeof _dlgRobotPic === "function" ? _dlgRobotPic(r.col, r.id) : null, g = cs[0].getContext ? cs[0].getContext("2d") : null;
     if (R && g) { g.clearRect(0, 0, cs[0].width, cs[0].height); g.drawImage(R, 0, 0, cs[0].width, cs[0].height); done++; }
     try { if (typeof _cfYouModel === "function" && _cfYouModel(cs[1])) done++; else if (typeof _cbYouThumb === "function") _cbYouThumb(cs[1], "#19e6c1"); } catch (e) { /* (no picture: the plate alone) */ }
     if (done < 2 && n < 20 && typeof setTimeout === "function") setTimeout(() => _ciVsPics(r, n + 1), 250);

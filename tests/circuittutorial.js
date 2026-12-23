@@ -5,7 +5,7 @@
 // Checked: with &tutorial=skip the hexagon floor as it was (three followers, the Main Hallway). A new game on the hexagon floor: no follower, no blackout, no class picker, no cards screen; you by
 // the Crystal, its opening lines in order, the walk hint on screen only, the quest box; the lit ring; there, once the lines are read, three creatures hop out of the Crystal, one of each class, in
 // none of your lists and held from the followers' AI; one hops over and lands by you: yours at level 8, unevolved, the other two back into the Crystal and gone. No evolve before battle 1. Battle 1:
-// the Fire Carrier's one egg at your follower's level against your one follower; won, its box with the three classes (walked away from, it closes, the Carrier waiting where it is); the class chosen,
+// Toasty's one egg at your follower's level against your one follower; won, its box with the three classes (walked away from, it closes, the Carrier waiting where it is); the class chosen,
 // a fire egg at that level hops to you. Battle 2: the Ice Carrier's two eggs against your two followers, one evolved by an energy card as round 2 begins; won, its egg. Then, at the Crystal, "Feed it
 // this." and CHOOSE ITS EVOLUTION with the Crystal's cards; the form chosen; "Better...". Saved and loaded at each beat; old saves (the superseded evolve, the old end, no record) handled. In a real
 // browser (no Chromium: it says so and passes) the opening, the pick and battle 1's egg drawn, with no error.
@@ -105,26 +105,26 @@ function toPick(G, rnd) {
         const r = G.J(`(function(){ const f = circuitTutorialPicked(); __tick(60, true); return { pk: __pk, beat: circuitTutorialBeat(), n: followers.length, mine: followers[0] === f, squad: partyMembers().indexOf(f) >= 0, level: f.level, evolved: f.evolved || null, hp: f.health === f.maxHealth,
             show: actors.filter(a => a._ctShow).length, gone: actors.filter(a => a.isFollower && a !== f && !a.isRival).length, held: circuitTutorialHolds(f) }; })()`);
         ok(r.pk, 'none picked you'); ok(r.pk.d <= 1.8, 'it landed ' + r.pk.d.toFixed(2) + ' tiles from you'); ok(r.pk.stand, 'it landed where it cannot stand');
-        same(JSON.stringify([r.beat, r.n, r.mine, r.squad, r.level, r.evolved, r.hp]), '["carrier",1,true,true,8,null,true]', 'the beat (on to the Fire Carrier), yours, level, form, health');
+        same(JSON.stringify([r.beat, r.n, r.mine, r.squad, r.level, r.evolved, r.hp]), '["carrier",1,true,true,8,null,true]', 'the beat (on to Toasty), yours, level, form, health');
         same(JSON.stringify([r.show, r.gone, r.held]), '[0,0,false]', 'the ones on show, the other two left in the world, the AI holding yours');
     });
-    check('NO EVOLVE BEFORE BATTLE 1 (the owner, 2026-12-06: "Move it after battle 2"): no "Feed it this.", no FEED IT, no card from the Crystal; the line at the pick, then the way to the Fire Carrier; it stays in its first form; the save holds the beat and who picked you', () => {
+    check('NO EVOLVE BEFORE BATTLE 1 (the owner, 2026-12-06: "Move it after battle 2"): no "Feed it this.", no FEED IT, no card from the Crystal; the line at the pick, then the way to Toasty; it stays in its first form; the save holds the beat and who picked you', () => {
         const r = G.J(`(function(){ const f = circuitTutorialPicked(), st = energyHeldElements().length; __tick(120, true); return { lines: __ctLines(), feed: dialogueLines().some(l => /^ctut:feed/.test(l.key || '')), ev: f.evolved || null, st, st1: energyHeldElements().length, gift: circuitTutorialGift(f).length, choose: circuitTutorialChoose(),
             opts: _sfEvolveOpts(f, energyHeldElements()).length, obj: objectiveCurrent().key, ob: [objectiveCurrent().body, objectiveCurrent().hint], hint: circuitTutorialHint(), save: facilitySaveCollect().ctut, uid: followerUid(f), stored: JSON.parse(localStorage.getItem('${SAVE}') || 'null') }; })()`);
         same(r.lines.join(' | '), 'crystal:' + L.picked + ' | crystal:' + L.go, 'the lines'); same(L.picked, 'It picked you. Good instinct. But nobody walks onto my stage in their first form.', 'the line at the pick (approved, the owner, 2026-12-12: "Keep all 3 sentences")');
         same(JSON.stringify([r.feed, r.ev, r.st, r.st1, r.gift, r.choose, r.opts]), '[false,null,0,0,0,false,0]', 'no box to feed it, its form, no card given, none after, the Crystal\'s cards, CHOOSE ITS EVOLUTION, its roster card\'s choices');
-        same(JSON.stringify([r.obj, r.hint]), '["ct:carrier","CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM"]', 'the quest box, the hint'); same(r.ob.join(' / '), 'CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM. / ONE EGG AGAINST ONE. WALK UP TO IT AND TAP IT.', 'its words');
+        same(JSON.stringify([r.obj, r.hint]), '["ct:carrier","CHALLENGE TOASTY IN THE SERVER ROOM"]', 'the quest box, the hint'); same(r.ob.join(' / '), 'CHALLENGE TOASTY, THE FIRE CARRIER, IN THE SERVER ROOM. / ONE EGG AGAINST ONE. WALK UP TO HIM AND TAP HIM.', 'its words');
         same(JSON.stringify(r.save), JSON.stringify({ beat: 'carrier', uid: r.uid }), 'the save'); same(JSON.stringify(r.stored && r.stored.ctut), JSON.stringify(r.save), 'written to storage at the beat');
     });
     const storeCarrier = { [SAVE]: G.store.getItem(SAVE) };
 
-    group('BATTLE 1 · THE FIRE CARRIER: EGGS, 1 AGAINST 1, AT YOUR FOLLOWER\'S LEVEL (the owner: "Fire, then the next", "Match your follower")');
+    group('BATTLE 1 · TOASTY: EGGS, 1 AGAINST 1, AT YOUR FOLLOWER\'S LEVEL (the owner: "Fire, then the next", "Match your follower")');
     check('what it sends out in this beat: one egg of its own form\'s (QUILLSTONE\'s: a fire Brawler), at your first follower\'s level, none evolving; the Ice Carrier\'s is its own forms (not its match yet); its CHALLENGE? card says so', () => {
         const r = G.J(`(function(){ const R = id => circuitRobots().find(q => q.id === id), U = circuitLineup(R('carrier_fire')), I = circuitLineup(R('carrier_ice')); circuitPrompt(R('carrier_fire')); const txt = document.getElementById('circuitPrompt') ? document.getElementById('circuitPrompt').innerHTML : ''; circuitPrompt(null);
             return { U, I: [I.tut, I.eggs, I.forms.join()], lv: circuitTutorialPicked().level, txt }; })()`);
-        same(JSON.stringify([r.U.forms, r.U.eggs, r.U.level, r.U.evolve, r.U.tut]), JSON.stringify([['quillstone'], true, r.lv, null, true]), 'the Fire Carrier\'s line-up'); same(r.lv, 8, 'your follower\'s level');
+        same(JSON.stringify([r.U.forms, r.U.eggs, r.U.level, r.U.evolve, r.U.tut]), JSON.stringify([['quillstone'], true, r.lv, null, true]), 'Toasty\'s line-up'); same(r.lv, 8, 'your follower\'s level');
         same(r.I.join('|'), 'false|false|maw,rimestar', 'the Ice Carrier\'s, outside its match');
-        ok(!r.txt || (/<h3>FIRE CARRIER<\/h3>/.test(r.txt) && !/SENDS OUT/.test(r.txt)), 'the challenge: its name, no line-up under it (the owner, 2026-12-18): ' + r.txt.slice(0, 200));
+        ok(!r.txt || (/<h3>TOASTY<\/h3>/.test(r.txt) && !/SENDS OUT/.test(r.txt)), 'the challenge: its name, no line-up under it (the owner, 2026-12-18): ' + r.txt.slice(0, 200));
     });
     const b1 = G.J(`(function(){ const r = __challenge('carrier_fire'), f = circuitTutorialPicked(); return { on: cardBattleActive(), foes: _cb.foes.map(a => [a.isRival, a.evolved || null, a.level, a.element, a.role, a.circuitEggOf, a.circuitRobot].join()), squad: _cbSquad().filter(u => u && u.isFollower).length, mine: _cbSquad().indexOf(f) >= 0, rob: !!_cb.rob, ev: _cb.rob ? _cb.rob.evolve : 'none' }; })()`);
     check('challenged: a card battle with its one egg (unevolved, level 8, fire, a Brawler, of the robot\'s side) against your one follower; the robot\'s cards in play, nothing to evolve', () => {
@@ -133,19 +133,19 @@ function toPick(G, rnd) {
     const w1 = G.J(`(function(){ const r = circuitRobots().find(q => q.id === 'carrier_fire'), st = energyHeldElements().length; __win(r); const B = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:gift:carrier_fire');
         return { beat: circuitTutorialBeat(), beaten: r.beaten, lines: dialogueLines().filter(l => l.who === 'robot').map(l => l.text), ch: B && B.choices.map(c => c.label + '|' + c.sub).join(), hold: B && B.hold, who: B && B.name, obj: [objectiveCurrent().key, objectiveCurrent().body, objectiveCurrent().hint].join(' / '), held: circuitTutorialHoldsRobot(r), save: circuitTutorialSave().beat, stored: JSON.parse(localStorage.getItem('${SAVE}')).ctut.beat }; })()`);
     const storeEgg1 = { [SAVE]: G.store.getItem(SAVE) };
-    check('won: on to its egg; the Fire Carrier\'s line, then its box with BRAWLER, MAGE and TECHNICIAN, each a fire egg at level 8 (the owner: "Your choice"), waiting; it stays where it is; the quest box; saved at the beat', () => {
+    check('won: on to its egg; Toasty\'s line, then its box with BRAWLER, MAGE and TECHNICIAN, each a fire egg at level 8 (the owner: "Your choice"), waiting; it stays where it is; the quest box; saved at the beat', () => {
         same(JSON.stringify([w1.beat, w1.beaten, w1.save, w1.stored]), '["egg1",true,"egg1","egg1"]', 'the beat, beaten, the save, in storage');
-        ok(w1.lines.indexOf("A deal's a deal. One of my eggs is yours. Pick its class.") > w1.lines.indexOf('Ha! You hit harder than you look. Take the pack. You earned it.'), 'its lines: ' + JSON.stringify(w1.lines));
-        same(w1.ch, 'BRAWLER|◆ FIRE EGG · LV 8,MAGE|◆ FIRE EGG · LV 8,TECHNICIAN|◆ FIRE EGG · LV 8', 'the choices'); same(JSON.stringify([w1.hold, w1.who, w1.held]), '[true,"FIRE CARRIER",true]', 'it waits, its speaker, held where it is');
+        ok(w1.lines.indexOf("POP! A deal's a deal. One of my eggs is yours. Pick its class \u2014 Brawler, Mage, Technician. Quick, before I cool down!") > w1.lines.indexOf('DING! ...Okay. Okay! You hit harder than you look. Take the pack. You earned it.'), 'its lines: ' + JSON.stringify(w1.lines));
+        same(w1.ch, 'BRAWLER|◆ FIRE EGG · LV 8,MAGE|◆ FIRE EGG · LV 8,TECHNICIAN|◆ FIRE EGG · LV 8', 'the choices'); same(JSON.stringify([w1.hold, w1.who, w1.held]), '[true,"TOASTY",true]', 'it waits, its speaker, held where it is');
         same(w1.obj, "ct:egg1 / CHOOSE YOUR FIRE EGG'S CLASS. / TAP BRAWLER, MAGE OR TECHNICIAN.", 'the quest box');
     });
     G.run(`globalThis.__gift = function () { const B = [_dlgCur].concat(_dlgQueue).find(l => l && /^ctut:gift/.test(l.key || '')); return B ? B.choices.map(c => c.label).join() : null; };
         globalThis.__ob = function () { const o = objectiveCurrent(); return [o.key, o.body, o.hint].join(' / '); };`);
     const wa = G.J(`(function(){ const r = circuitRobots().find(q => q.id === 'carrier_fire'), x = r.x, y = r.y, back = [player.x, player.y]; __at(circuitTutorialSpots().stage); __tick(1); const a = { gift: __gift(), ob: __ob() }; __tick(900); a.still = r.x === x && r.y === y; a.gone = __gift();
         const C = CIRCUIT_TUTORIAL, dx = back[0] - r.x, dy = back[1] - r.y, d = Math.hypot(dx, dy) || 1; __at([r.x + dx / d * (C.talk - C.talkBack / 2), r.y + dy / d * (C.talk - C.talkBack / 2)]); __tick(1); a.edge = __gift(); __at(back); __tick(1); a.back = __gift(); a.obBack = __ob(); return a; })()`);
-    check('walked away from the Fire Carrier: its box closes, the quest box says GO TALK TO THE FIRE CARRIER; it does not stroll off (15 seconds); within the margin still closed; back by it the box comes up again', () => {
+    check('walked away from Toasty: its box closes, the quest box says GO TALK TO TOASTY; it does not stroll off (15 seconds); within the margin still closed; back by it the box comes up again', () => {
         same(JSON.stringify([wa.gift, wa.gone, wa.still]), '[null,null,true]', 'the box away, a while later, the robot where it was');
-        same(wa.ob, 'ct:egg1:talk / GO TALK TO THE FIRE CARRIER: IT HAS AN EGG FOR YOU. / IT WAITS WHERE YOU BEAT IT.', 'the quest box away');
+        same(wa.ob, 'ct:egg1:talk / GO TALK TO TOASTY: IT HAS AN EGG FOR YOU. / IT WAITS WHERE YOU BEAT IT.', 'the quest box away');
         same(JSON.stringify([wa.edge, wa.back]), '[null,"BRAWLER,MAGE,TECHNICIAN"]', 'at the edge, back'); same(wa.obBack, w1.obj, 'the quest box back');
     });
 
@@ -158,7 +158,7 @@ function toPick(G, rnd) {
         same(JSON.stringify(e1.mid), '{"hop":true,"held":true}', 'on its hop'); same(e1.n, 2, 'your followers'); same(e1.f, 'sniper,8,,true,true,true,false', 'its class, level, form, yours, in the squad, full health, landed');
         ok(e1.d <= 2.6 && e1.stand, 'it landed ' + e1.d.toFixed(2) + ' tiles from you, standing: ' + e1.stand); same(JSON.stringify([e1.sac, e1.card]), '[true,1]', 'sacrifice on, its fire card');
     });
-    check('then on to the next Carrier: the Crystal\'s line, the hint and quest box to the Ice Carrier in the Experiment Lab; the Fire Carrier\'s box gone and it free to stroll; saved at the beat, both followers in the save', () => {
+    check('then on to the next Carrier: the Crystal\'s line, the hint and quest box to the Ice Carrier in the Experiment Lab; Toasty\'s box gone and it free to stroll; saved at the beat, both followers in the save', () => {
         same(e1.lines.join(' | '), '', 'no line (the Crystal\'s line 3 cut, the owner, 2026-12-12: the quest box points the way)'); same(L.next, undefined, 'the cut line is gone from the code'); same(JSON.stringify([e1.beat, e1.hint, e1.gift, e1.held, e1.save, e1.nsaved]), '["next","CHALLENGE THE ICE CARRIER IN THE EXPERIMENT LAB",null,false,"next",2]', 'the beat, the hint, the box, the robot, the save');
         same(e1.obj, 'ct:next / CHALLENGE THE ICE CARRIER IN THE EXPERIMENT LAB. / TWO EGGS AGAINST TWO. WALK UP TO IT AND TAP IT.', 'the quest box');
     });
@@ -251,7 +251,7 @@ function toPick(G, rnd) {
 
     group('THE GAME WITHOUT EVOLVING BY SACRIFICE (not the players\' game)');
     const N = await boot('?hexfloor');
-    check('without EVOLVING BY SACRIFICE: picked, on to the Fire Carrier unevolved; at the evolve CHOOSE ITS EVOLUTION gives the forms as the box\'s own buttons, a tap the form at once', () => {
+    check('without EVOLVING BY SACRIFICE: picked, on to Toasty unevolved; at the evolve CHOOSE ITS EVOLUTION gives the forms as the box\'s own buttons, a tap the form at once', () => {
         toPick(N, [0.1, 0.7, 0.3, 0.2]);
         const r = N.J(`(function(){ const f = circuitTutorialPicked(), a = { pk: __pk, sac: energySacrificeOn(), lv: f.level, ev: f.evolved || null, beat: circuitTutorialBeat() }; dialogueClear(); __at(circuitTutorialSpots().stage); _ctGo('choose'); __tick(1);
             a.choose = circuitTutorialChoose(); const F = _dlgCur && _dlgCur.key === 'ctut:feed:forms' ? _dlgCur : null; a.n = F ? F.choices.length : 0; a.want = circuitTutorialGift(f).length; a.tap = F ? F.choices[0].fn() : null; __tick(1); a.form = !!f.evolved; a.after = circuitTutorialBeat(); return a; })()`);
@@ -294,7 +294,7 @@ function toPick(G, rnd) {
     LB.run(`globalThis.__you = function () { for (let i = 0; i < 6000 && cardBattleActive() && !(_cb.turn && (_cb.turn.who === 'you' && !_cb.playing)); i++) _simStep(false); };
         globalThis.__ls = function () { const L = circuitTutorialLesson(); return { round: _cb.round, turn: _cb.turn && _cb.turn.who, step: L && L.step, done: L ? L.done.join() : '', hint: L ? L.hint : '', shown: (function () { try { _cbEls.at = -1e9; cardBattleScreen(); return _cbEls.turn ? String(_cbEls.turn._t || '') : 'none'; } catch (e) { return 'err ' + e.message; } })(), lines: dialogueLines().filter(l => /^ctut:(lesson|freeze)/.test(l.group || '')).map(l => l.text) }; };
         Object.defineProperty(globalThis, '__beeps', { get: () => (circuitTutorialLesson() || { beeps: [] }).beeps, configurable: true });`);
-    group('THE LESSONS · BATTLE 1, THE FIRE CARRIER: MOVING, ATTACKING, ENERGY (one a round, the Crystal naming the card)');
+    group('THE LESSONS · BATTLE 1, TOASTY: MOVING, ATTACKING, ENERGY (one a round, the Crystal naming the card)');
     const l1 = LB.J(`(function(){ __challenge('carrier_fire'); __you(); for (let i = 0; i < 40; i++) { frame++; facilityTutorialTick(); } const f = circuitTutorialPicked(), hn = () => cardBattleEnergyHand().length + ':' + cardBattleDeckState().hand.filter(x => x !== 'shuffle').length + ':' + cardBattleDeckState().left, o = { r1: __ls(), beeps: __beeps.slice() }; o.link = [cardBattleBank().link]; o.h1 = hn() + ':' + deckActive().name + ':' + starterPending();   /* (THE LESSON'S HAND AND BANK, 2026-12-20: the bank's energy : the cards : left in the deck) */
         o.att = [_cbOrder(f, 'basic', null, _cb.foes[0]), _cb.say && _cb.say.text]; const sq = cardBattleWalkSquares(f), e = _cb.foes[0]; sq.sort((a, b) => Math.hypot(a[0] - e.x, a[1] - e.y) - Math.hypot(b[0] - e.x, b[1] - e.y));
         o.walk = _cbOrder(f, 'walk', null, { x: sq[0][0], y: sq[0][1], tile: true }); o.after = __ls(); o.calm = _cb.rob.played.length; dialogueClear(); cardBattleEndTurn(); __you(); o.r2 = __ls(); o.h2 = hn(); o.link.push(cardBattleBank().link); o.calm2 = _cb.rob.played.length;
@@ -369,7 +369,7 @@ function toPick(G, rnd) {
         const g = LD.egg1.J(`(function(){ const r = circuitRobots().find(q => q.id === 'carrier_fire'); __at(_ctStand(r.x + 1.5, r.y)); __tick(1); const B = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:gift:carrier_fire'); return B ? B.choices.map(c => c.label).join() : null; })()`);
         const c = LD.choose.J(`(function(){ __at(circuitTutorialSpots().stage); __tick(1); const F = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:feed'); return F ? F.pages.join(' ') + '|' + F.choices[0].label : null; })()`);
         same(g, 'BRAWLER,MAGE,TECHNICIAN', 'the egg'); same(c, 'Feed it this.|CHOOSE ITS EVOLUTION', 'the evolve');
-        same([LD.carrier.J('circuitTutorialHint()'), LD.next.J('circuitTutorialHint()'), LD.done.J('circuitTutorialHint()')].join(' / '), 'CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM / CHALLENGE THE ICE CARRIER IN THE EXPERIMENT LAB / ', 'the hints');
+        same([LD.carrier.J('circuitTutorialHint()'), LD.next.J('circuitTutorialHint()'), LD.done.J('circuitTutorialHint()')].join(' / '), 'CHALLENGE TOASTY IN THE SERVER ROOM / CHALLENGE THE ICE CARRIER IN THE EXPERIMENT LAB / ', 'the hints');
     });
     // A GAME THAT HAS THE OLD STARTER ALREADY (the owner, 2026-12-19: "Nothing changes for them"): saved at the evolve by a build before the three starters (its decks' record names no starter), it is offered no pick
     const oldChoose = JSON.parse(storeChoose[SAVE]); oldChoose.decks = { v: 1, tactics: Object.assign({}, G.J('TACTIC_START')), decks: [], use: 0 };
@@ -383,9 +383,9 @@ function toPick(G, rnd) {
     const oldEvolve = JSON.parse(storeCarrier[SAVE]); oldEvolve.ctut = { beat: 'evolve', el: 'fire', uid: oldEvolve.ctut.uid };
     const oldWon = JSON.parse(storeCarrier[SAVE]); oldWon.ctut = { beat: 'won', el: null, uid: oldWon.ctut.uid };
     const LE = await boot('?hexfloor&engine=3d&battles=cards&instinct', { [SAVE]: JSON.stringify(oldEvolve) }), LW = await boot('?hexfloor&engine=3d&battles=cards&instinct', { [SAVE]: JSON.stringify(oldWon) });
-    check('a game saved at the old evolve (FEED IT before the first match: superseded) comes back on the way to the Fire Carrier, its follower unevolved, no box; one saved at the old end ("won") stays passed (untouched)', () => {
+    check('a game saved at the old evolve (FEED IT before the first match: superseded) comes back on the way to Toasty, its follower unevolved, no box; one saved at the old end ("won") stays passed (untouched)', () => {
         const e = LE.J(`({ beat: circuitTutorialBeat(), ev: followers.map(f => f.evolved || null).join(), feed: dialogueLines().some(l => /^ctut:feed/.test(l.key || '')), hint: circuitTutorialHint() })`), w = LW.J(q);
-        same(JSON.stringify(e), JSON.stringify({ beat: 'carrier', ev: '', feed: false, hint: 'CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM' }), 'the old evolve');
+        same(JSON.stringify(e), JSON.stringify({ beat: 'carrier', ev: '', feed: false, hint: 'CHALLENGE TOASTY IN THE SERVER ROOM' }), 'the old evolve');
         same(JSON.stringify([w.beat, w.on, w.n, w.hint]), '["won",false,1,""]', 'the old end');
     });
     const OLD = JSON.parse(SKIP.J(`(function(){ facilitySaveWrite(); return localStorage.getItem('${SAVE}'); })()`) || 'null');
@@ -431,11 +431,11 @@ function toPick(G, rnd) {
         ok(!R.none, 'the page left no result'); same(R.threw || '', '', 'it threw'); same((R.errs || []).join(), '', 'page errors'); same(R.start + ',' + R.view, 'done,ready', 'the start and the view (' + R.error + ')');
         same(R.open, 'open,0,TAP THE FLOOR TO WALK,false,false', 'the beat, the followers, the hint, the blackout, the cards screen');
     });
-    check('at the ring the three hop out and the 3D view draws them; one picks you: yours at level 8, unevolved, by you, drawn; no FEED IT; the hint to the Fire Carrier; its match: one egg, level 8, drawn, against your one follower', () => {
+    check('at the ring the three hop out and the 3D view draws them; one picks you: yours at level 8, unevolved, by you, drawn; no FEED IT; the hint to Toasty; its match: one egg, level 8, drawn, against your one follower', () => {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
         same(R.three, 'three', 'the beat at the ring'); ok(R.shown < 200, 'the three never landed'); same(R.drawn, 'true,true,true', 'drawn');
         ok(R.picked < 600, 'none picked you'); same(R.f, '8,,true,true,true', 'its level, form, in your squad, by you (' + R.d + ' tiles), drawn'); same(R.feed, false, 'no box to feed it');
-        same(R.after, 'carrier,false,CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM', 'the beat, its form, the hint'); same(R.b1, ',8,quillstone,true|1', 'battle 1: its egg (form, level, what it grows into, drawn), your followers');
+        same(R.after, 'carrier,false,CHALLENGE TOASTY IN THE SERVER ROOM', 'the beat, its form, the hint'); same(R.b1, ',8,quillstone,true|1', 'battle 1: its egg (form, level, what it grows into, drawn), your followers');
     });
 
     // THE PICK'S PANEL IN A REAL BROWSER at 1024 x 768 (the owner, 2026-12-20: "show the cards within them in a small expandable format"): a new game put at the pick; the panel measured shut, a row
