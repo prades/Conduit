@@ -2243,6 +2243,68 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.back, true, 'the first taken back'); same(r.left, 0, 'the MOVE onto its hex taken back too'); same(r.gFree, true, 'its action point its own again');
         same(r.end, true, 'END TURN'); same(r.fAt, true, 'the first ends where it was sent'); same(r.gAt, true, 'the second on the hex the first left');
     });
+    check('THE MOVE PREVIEW + CHAIN MOVE BY SPEED (the owner, 2026-12-23: a clean hologram ribbon along the path, a translucent glass ghost where it will be, another follower may move to the hex it leaves; no dotted lines): previews carry path/destination only while planning; the destination is reserved, a swap onto a hex nobody leaves is refused; by speed the faster follower waits for the hex to clear and still lands there; the blocker stunned, it holds and never stacks; taking the first MOVE back takes both previews', () => {
+        { const cb = rd('js/cardbattle.js'), gv = rd('view3d/gameview.js');
+          const seg = (src, a, b) => src.slice(src.indexOf(a), src.indexOf(b, src.indexOf(a)));
+          ok(!/setLineDash/.test(seg(cb, 'function _cbMovePreviewDraw', 'function _cbReachBonus')), 'the 2D ribbon/ghost fallback draws no dotted lines');
+          ok(!/wireframe|PointsMaterial/.test(seg(gv, 'const ghosts = new Map()', '// ONE FRAME:')), 'the 3D ribbon/ghost is solid hologram glass, no wireframe or dotted vertices');
+          ok(/ribbonBuild/.test(gv) && /moveBand: true/.test(gv), 'the view builds the ribbon and says so, so the floor layer does not draw it twice');
+          // CLEAN, NOT BLOCKY (the owner, 2026-12-23, of the square band: "the arrows look too blocky now... just plopped in... I just want it to look clean... things are overlapping"): ONE continuous ribbon geometry, direction in its surface texture, arrowhead its own flared end — no segment boxes, joints, spine, chevron meshes or cone stacked on the path
+          const rib = seg(gv, 'const ghosts = new Map()', 'function ghostBuild');
+          ok(/function ribbonGeometry/.test(rib) && /new T\.BufferGeometry/.test(rib) && /ribbonTexture/.test(rib), 'the path is one extruded ribbon geometry with an inlaid streak texture');
+          ok(!/BoxGeometry|ConeGeometry|bandSeg|chevMat|chevrons\.push/.test(rib), 'no boxes, cone, segments or chevron meshes overlapping the path');
+          ok(/hexRingGeometry/.test(rib), 'the hex outlines are single annulus strips, not six overlapping segments');
+          // DIRECTION (the owner, 2026-12-23: "Looks backwards"): texture u grows along travel and the chevron in the texture points +u; the flow offset falls so the streaks drift origin -> destination; the ribbon tip station sits past the destination along the final step; the ghost faces that step; the 2D streak point and tip likewise lead
+          ok(/uv\.push\(s \/ 0\.62/.test(rib), 'ribbon u grows with distance along the path (travel direction)');
+          ok(/c\.lineTo\(ox \+ 150, 32\)/.test(rib) && /c\.moveTo\(ox \+ 92, 7\)/.test(rib), 'the inlaid chevron point (x=150) leads its arms (x=92) along +u');
+          ok(/B\.tex\.offset\.x = -\(\(f0 \* 0\.0055\) % 1\)/.test(rib), 'the streak flow runs origin -> destination (falling offset)');
+          ok(/st\.push\(\[tipS, 0\.004\]\)/.test(rib) && /tipS = total \+ 0\.07/.test(rib), 'the arrow tip is the ribbon end, on the destination along the final step');
+          ok(/face = Math\.PI \/ 2 - Math\.atan2\(m\.to\[1\] - pa\[1\], m\.to\[0\] - pa\[0\]\)/.test(gv) && /h\.rotation\.y = face/.test(gv), 'the ghost faces its final step, not back at its origin');
+          const cb2 = seg(cb, 'function _cbMovePreviewDraw', 'function _cbMoveGhostFallbackDraw');
+          ok(/ctx\.lineTo\(a\.x \+ a\.dx \* 7, a\.y \+ a\.dy \* 7\)/.test(cb2) && /a\.x - a\.dx \* 7/.test(cb2), 'the 2D streak point leads (+dx), arms behind, clipped inside the ribbon');
+          ok(/st\.push\(\[total \+ 6, 0\.4, -1\]\)/.test(cb2), 'the 2D ribbon tip leads into the destination');
+          ok(/ctx\.clip\(\)/.test(cb2), 'the 2D streaks are clipped inside the ribbon surface, nothing on top'); }
+        const setup = () => { const { f, a } = __plan(3); const g = followers[1]; for (const u of followers) { u.moveSpeed = u.baseMoveSpeed = 0.028; __nextTo(u, a); } a.canAct = false; CARD_BATTLE.speedRound = true;
+            const K = q => cardHexKey(q[0], q[1]), f0 = _cbSq(f).slice(), g0 = _cbSq(g).slice();
+            const to = cardBattleWalkSquares(f).find(c => K(c) !== K(g0) && Math.hypot(c[0] - g0[0], c[1] - g0[1]) > 1.5);
+            return { f, g, a, K, f0, g0, to }; };
+        const r = J(`(function(){ const o = {}; const S = (${setup.toString()})(); const { f, g, a, K, f0, g0, to } = S; o.to = !!to; if (!to) return o;
+            o.swapBefore = cardBattleWalkSquares(g).some(c => K(c) === K(f0));
+            o.fOrd = cardBattlePlay(f, 'walk', null, { x: to[0], y: to[1], tile: true }, true);
+            let P = cardBattleMovePreviews(); o.p1 = P.length + ':' + (P[0] && P[0].u === f) + ':' + (P[0] && K(P[0].to) === K(to)) + ':' + (P[0] && P[0].path.length > 0) + ':' + (P[0] && K(P[0].from) === K(f0));
+            o.destTaken = !cardBattleWalkSquares(g).some(c => K(c) === K(to));
+            o.gOrd = cardBattlePlay(g, 'walk', null, { x: f0[0], y: f0[1], tile: true }, true);
+            P = cardBattleMovePreviews(); o.p2 = P.length;
+            o.back = cardBattleUnorder(f); o.pAfterBack = cardBattleMovePreviews().length + ':' + cardBattleOrders().length;
+            cardBattlePlay(f, 'walk', null, { x: to[0], y: to[1], tile: true }, true);
+            cardBattlePlay(g, 'walk', null, { x: f0[0], y: f0[1], tile: true }, true);
+            g.baseMoveSpeed = g.moveSpeed = 0.04; f.baseMoveSpeed = f.moveSpeed = 0.01;   /* the second is faster: by speed it would arrive before the hex clears */
+            o.end = cardBattleEndTurn(); o.pPlaying = cardBattleMovePreviews().length; __playOut();
+            const sf = _cb.slots.get(f), sg = _cb.slots.get(g);
+            o.fAt = !!sf && K([sf.x, sf.y]) === K(to); o.gAt = !!sg && K([sg.x, sg.y]) === K(f0);
+            o.waited = cardBattleLog().some(x => /WAITS FOR .* TO CLEAR ITS HEX/.test(x));
+            o.noStack = !(sf && sg && K([sf.x, sf.y]) === K([sg.x, sg.y]));
+            return o; })()`);
+        same(r.to, true, 'a hex to send the first to'); same(r.swapBefore, false, 'before any MOVE, the other hex is taken (no swap)');
+        same(r.fOrd, true, 'first MOVE ordered'); same(r.p1, '1:true:true:true:true', 'one preview: its creature, destination, a real path, its origin: ' + r.p1);
+        same(r.destTaken, true, 'the ghost hex is reserved'); same(r.gOrd, true, 'second ordered into the vacated hex'); same(r.p2, 2, 'two previews');
+        same(r.back, true, 'first taken back'); same(r.pAfterBack, '0:0', 'both previews and orders gone (cancel cascade)');
+        same(r.end, true, 'END TURN'); same(r.pPlaying, 0, 'no previews in the play-out (enemy plans stay secret too)');
+        same(r.fAt, true, 'the slower first ends where sent'); same(r.gAt, true, 'the faster second waited and landed on the vacated hex');
+        same(r.waited, true, 'the wait is said in the log'); same(r.noStack, true, 'never two on one hex');
+        const r2 = J(`(function(){ const o = {}; const S = (${setup.toString()})(); const { f, g, K, f0, g0, to } = S; if (!to) return o;
+            cardBattlePlay(f, 'walk', null, { x: to[0], y: to[1], tile: true }, true);
+            cardBattlePlay(g, 'walk', null, { x: f0[0], y: f0[1], tile: true }, true);
+            g.baseMoveSpeed = g.moveSpeed = 0.04; f.baseMoveSpeed = f.moveSpeed = 0.01; f.stunned = 600;
+            cardBattleEndTurn(); __playOut();
+            const sf = _cb.slots.get(f), sg = _cb.slots.get(g);
+            o.fStays = !!sf && K([sf.x, sf.y]) === K(f0); o.gHolds = !!sg && K([sg.x, sg.y]) === K(g0);
+            o.held = cardBattleLog().some(x => /ITS HEX STAYED TAKEN/.test(x));
+            o.noStack = !(sf && sg && K([sf.x, sf.y]) === K([sg.x, sg.y])); o.left = (_cb.moveWait || []).length;
+            return o; })()`);
+        same(r2.fStays, true, 'stunned blocker stays'); same(r2.gHolds, true, 'the waiter holds where it was');
+        same(r2.held, true, 'said in the log'); same(r2.noStack, true, 'no stacking'); same(r2.left, 0, 'nothing left waiting');
+    });
     check('a held attack whose target is gone when its turn comes goes to the nearest enemy in reach; none in reach, it is lost; a held MOVE walks where it was dropped; a BLOCK order holds; the turn\'s camera is drawn toward the one acting', () => {
         const r = J(`(function(){ const o = {}; const { f, a } = __plan(3); const g = followers[1], h = followers[2]; const b = __walker(a.x + 5, a.y); b.health = b.maxHealth = 1e6; b.canAct = false; a.canAct = false; _cb.foes.push(b); _cb.slots.set(b, { x: b.x, y: b.y }); __nextTo(f, a); __nextTo(g, a); { const tk = new Set([..._cb.slots.entries()].filter(e => e[0] !== h).map(e => cardHexKey(e[1].x, e[1].y))), c3 = cardHexRoom().cells.filter(c => !tk.has(cardHexKey(c[0], c[1])) && Math.abs(Math.hypot(c[0] - a.x, c[1] - a.y) - 3) < 0.4 && cardHexNb(c[0], c[1]).some(n => cardHexRoom().keys.has(cardHexKey(n[0], n[1])) && !tk.has(cardHexKey(n[0], n[1]))))[0]; h.x = h.targetX = h.visualX = c3[0]; h.y = h.targetY = h.visualY = c3[1]; _cb.slots.set(h, { x: c3[0], y: c3[1] }); }   /* (three tiles off on a hex of THE BATTLE STAGE's field with a free one beside it, 2026-12-12) */
             const near = cardHexNb(_cbSq(h)[0], _cbSq(h)[1]).filter(c => cardHexRoom().keys.has(cardHexKey(c[0], c[1])) && ![..._cb.slots.values()].some(q => cardHexKey(q.x, q.y) === cardHexKey(c[0], c[1])))[0]; cardBattlePlay(f, 'basic', null, a, true);   /* (a hex of the field: THE BATTLE STAGE's, 2026-12-12) */ cardBattlePlay(g, 'basic', null, a, true); o.walk = cardBattlePlay(h, 'walk', null, { x: near[0], y: near[1], tile: true });
