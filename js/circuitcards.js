@@ -274,7 +274,7 @@ function circuitCastOff(a, prey, glitch) {
 
 // ── ITS INSTINCT (as yours: js/cardbattle.js instinctTick; its levels taken at once, by its style) ──
 function circuitInstTick(n, at) {
-    const R = _ccRob(); if (!R || !(n > 0) || typeof instinctOn !== "function" || !instinctOn()) return; const I = R.inst; I.ticks += n;
+    const R = _ccRob(); if (!R || !(n > 0) || typeof instinctOn !== "function" || !instinctOn()) return; if (typeof passivesWakeBlocks === "function" && passivesWakeBlocks(at)) return; const I = R.inst; I.ticks += n;
     while (I.level < INSTINCT.top && I.ticks >= INSTINCT.perLevel - 1e-9) { I.ticks -= INSTINCT.perLevel; I.level++;   /* (2026-12-19: a level is one more card a round, off the top, as yours; no kind picked) */
         _cbLogAdd(R.name + " · INSTINCT " + I.level + " · DRAWS " + I.level + " A ROUND", "foe"); }
     if (I.level >= INSTINCT.top) I.ticks = 0;
@@ -601,6 +601,8 @@ function circuitCardsRoundEnd() {
     const R = _ccRob(); if (!R) return; circuitCardsSlotEnd();
     for (const el of R.en.hand.slice()) { const B = R.P.surge && R.save && R.save.form, S = R.P.sink ? _ccForms().find(a => _ccSinker(a) && a.element === el && (R.en.on.get(a) || []).length < _ccUltCost(a)) : B && _ccForms().indexOf(B) >= 0 && B.element === el ? B : null;   // (QUAKE: to its DUSTJAW till it holds its SINKHOLE's cost; CHANNELER: to its battery)
         if (!S) continue; R.en.hand.splice(R.en.hand.indexOf(el), 1); let on = R.en.on.get(S); if (!on) { on = []; R.en.on.set(S, on); } on.push(el); }
+    { const th = _ccForms().find(a => a.evolved === "thunderhead" && !a.dead && a.health > 0);   // (GROUNDING ROD, the robot side: first lapsing electric to its Thunderhead)
+      if (th) for (const [a, L] of R.en.on) { if (a === th || !a || a.dead) continue; const i = L.indexOf("electric"); if (i >= 0 && a.element !== "electric") { L.splice(i, 1); let on = R.en.on.get(th); if (!on) { on = []; R.en.on.set(th, on); } on.push("electric"); if (typeof _cbLogAdd === "function") _cbLogAdd(_cbLogName(th) + " · GROUNDING ROD · +1 ELECTRIC", "foe"); break; } } }
     for (const [a, L] of R.en.on) { if (!a || a.dead || !(a.health > 0)) { for (const el of L) R.en.used.push(el); R.en.on.delete(a); continue; } const keep = L.filter(el => el === a.element); for (const el of L) if (el !== a.element) R.en.used.push(el); if (keep.length) R.en.on.set(a, keep); else R.en.on.delete(a); }
     if (typeof _cbBankGain === "function" && (typeof _cb === "undefined" || _cb.phase === "on")) { const lv = Math.max(1, (R.inst && R.inst.level) || 1), r = _cbBankGain(R, lv, _ccBankCap(R)); R.gain = { round: _cb.round, got: r.got, lost: r.lost };
         _cbLogAdd(R.name + " · INSTINCT LV " + lv + " · +" + r.got + " ENERGY" + (r.lost ? " · " + r.lost + " LOST" : ""), "foe"); }

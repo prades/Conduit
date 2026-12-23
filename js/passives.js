@@ -1,0 +1,212 @@
+// FOLLOWER PASSIVES (the owner, 2026-12-23: the vetted package, "update the evolution room to display current
+// abilities"; docs/PASSIVES.md). Always-on form abilities in card battles, both sides (a robot's forms too).
+// No information passives. FORM_PASSIVES is the one registry the evolution room, INFO and the battle plate
+// read; a form with no entry has none and is shown as PASSIVE · NONE. The hooks live in js/cardbattle.js,
+// js/techsecond.js, js/helpers.js, js/npc.js and js/circuitcards.js and call in here.
+// Numbers the owner left open, chosen here and stated in docs/PASSIVES.md: Jelly Ram +25% for a round;
+// Rotshard bomb 2x a basic hit (Ultimate-level), enemies only, radius 2, at the end of the 3rd round after
+// it is set; Blight thread 2 turns, crossing it POISONED 1 turn + SLOWED 1 turn; Dust Feeler TREMOR SENSE:
+// enemies ending a MOVE within 2 hexes are SLOWED 1 turn (once each a round); Ember pickup on the target's
+// hex (or the nearest free hex by it), picked up by Ember Hood or an ally ending a MOVE on/through it or
+// standing on it at round start, gone at the end of the next round.
+const FORM_PASSIVES = {
+    maw: [{ name: "COLD SNAP", rule: "Enemies next to it when the round begins MOVE 1 hex fewer that round (never under 1). With SLOWED, only the worse of the two counts." }],
+    rimestar: [{ name: "PERMAFROST AIM", rule: "Its attacks on a SLOWED enemy skip the INTELLIGENCE roll: moving does not dodge it." }],
+    mimic: [{ name: "ECHO STEP", rule: "MOVE 3 hexes. If its MOVE ends next to an enemy, it swaps order slots with that enemy once a round: it moves before that enemy acts." }],
+    voidstar: [{ name: "EVENT SHADOW", rule: "An enemy that attacked it last round and missed, or was blocked, is GLITCHED this round." }],
+    gooproxy: [{ name: "SPLIT ATTENTION", rule: "The first attack each round on an ally next to it rolls INTELLIGENCE, even if that ally did not move." }],
+    embercowl: [{ name: "EMBER PICKUP", rule: "Every attack it makes (Basic, Secondary, Ultimate) leaves a fire-energy pickup on the target's hex. It or an ally moving onto or through it gains 1 fire energy. Gone at the end of the next round." }],
+    thermite: [{ name: "DEEP BURROW", rule: "Next to its own THERMAL VENT it counts as BLOCKING for free. Its BLOCK stops 65% of blockable damage instead of half." }],
+    electroskink: [{ name: "STATIC WAKE", rule: "Enemies it passes next to during a MOVE gain no Instinct ticks that round. It wins pace ties in the order." }],
+    thunderhead: [{ name: "GROUNDING ROD", rule: "The first electric energy that would lapse on any ally each round moves to it instead (once a round)." }],
+    hovershell: [{ name: "CONDUCTIVE SKIN", rule: "Allies next to it treat electric energy as matching for the +10% Secondary/Ultimate bonus, whatever their element (total bonus still capped at +30%)." }],
+    jellyram: [{ name: "JELLY BODY", rule: "Knockback and pushes do not move it. A push that tries makes its attacks 25% stronger for one round." }],
+    hornshell: [{ name: "ECHO PULSE RECHARGE", rule: "ECHO PULSE recharges 1 round after it is cast (it used to be ready every round)." }],
+    hammerslug: [{ name: "GOO ECONOMY", rule: "Its shield goo lasts 1 extra turn if an ally is next to the goo at the round's end (once per goo)." }],
+    seeper: [{ name: "PRESSURE VALVE", rule: "A second stack of a status it already has vents instead: enemies next to it gain that status for 1 turn, and it gains nothing." }],
+    rotshard: [{ name: "DECOY BOMB", rule: "Its ROTTEN DECOY explodes at the end of the 3rd round after it is set: Ultimate-level damage (2x a basic hit) to enemies within 2 hexes. Destroying the decoy first stops the blast. The timer and blast ring show on the floor." }],
+    blightspider: [{ name: "THREAD TRIP", rule: "It lays a poison thread on every hex it moves through (2 turns). An enemy crossing the thread is POISONED and SLOWED for 1 turn. Its TOXIC THREAD trail works the same way." }],
+    dustjaw: [{ name: "ANCHORED AMBUSH", rule: "Nothing can push or pull it. If it did not move this round, its BITE also applies SLOWED for 1 turn." }],
+    adobe: [{ name: "BRICK ARMOUR · HIGH GROUND", rule: "Physical hits hurt it less. If it did not move this round, its GRAVEL ignores BLOCK's halving (the physical part)." }],
+    dustfeeler: [{ name: "BURIED · TREMOR SENSE", rule: "Attacks from far away hurt it less. Enemies ending a MOVE within 2 hexes of it are SLOWED for 1 turn (once each a round)." }],
+    hydrastone: [{ name: "SOAKS ATTACKERS · UNDERCURRENT", rule: "An enemy whose hit lands on it is SOAKED. Enemies it pushes move 1 extra hex if the landing hex is free." }],
+    tidestrider: [{ name: "RAIN DANCER", rule: "Its hits on a soaked enemy land harder." }],
+    divepod: [{ name: "SONAR PING · PRESSURE SEAL", rule: "Now and then it marks the nearest enemy so your side hits it harder. Its MURK also blocks enemy tactic-card targeting lines through it." }],
+    sundew: [{ name: "NECTAR DRIP", rule: "An ally ending a MOVE next to it heals 1 (once per ally a round)." }],
+    shrub: [{ name: "BRAMBLE LINE", rule: "An enemy crossing a hex next to it during a MOVE loses 1 hex of that move (once per enemy)." }],
+    coralcrab: [{ name: "ROOTED GROUND", rule: "Allies next to it cannot be pushed." }],
+};
+function passiveOf(u) { const id = typeof u === "string" ? u : u && u.evolved; return (id && FORM_PASSIVES[id]) || null; }
+function passiveText(u) { const P = passiveOf(u); return P ? P.map(p => p.name + ": " + p.rule).join(" ") : "PASSIVE · NONE"; }
+
+const PASSIVES = { jellyMult: 1.25, bombMult: 2, bombRounds: 3, bombR: 2, threadTurns: 2, emberCol: "#ff7a2a", threadCol: "#8dff4a", bombCol: "#ff4a1c" };
+const _ps = { cold: new Set(), shadow: [], splitUsed: new Set(), wake: new Set(), nectar: new Set(), tremor: new Set(), bramble: new Set(), emberPend: null, venting: false };
+function _psOn() { return typeof _cb !== "undefined" && _cb.phase === "on"; }
+function _psSquad() { return typeof _cbSquad === "function" ? _cbSquad().filter(a => a && !a.dead && a.health > 0) : []; }
+function _psFoes() { return (_cb.foes || []).filter(a => a && !a.dead && a.health > 0 && !_cb.out.has(a)); }
+function _psAllies(u) { return _psSquad().indexOf(u) >= 0 ? _psSquad() : _psFoes().indexOf(u) >= 0 ? _psFoes() : []; }
+function _psEnemies(u) { return _psSquad().indexOf(u) >= 0 ? _psFoes() : _psFoes().indexOf(u) >= 0 ? _psSquad() : []; }
+function _psAdj(a, b) { return !!a && !!b && a !== b && typeof _cbHexDist === "function" && _cbHexDist(a, b) <= 1; }
+function _psLog(u, words) { if (typeof _cbLogAdd === "function") _cbLogAdd(_cbLogName(u) + " · " + words, _psSquad().indexOf(u) >= 0 ? "you" : "foe"); }
+function _psWord(u, text, col) { if (u && typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: u.x, y: u.y, text, color: col || "#ffe733", size: 12, life: 55, vy: -0.04 }); }
+function _psMoved(u) { const s0 = _cb.sq0 && _cb.sq0.get(u); if (!s0) return false; const q = _cbSq(u); return cardHexKey(q[0], q[1]) !== s0; }
+
+// round start (js/cardbattle.js _cbYourTurn, after the round count rises): COLD SNAP's snapshot, EVENT
+// SHADOW lands, per-round marks clear, DEEP BURROW re-read, ember pickups under a standing ally collected
+function passivesRoundStart() {
+    if (!_psOn()) return;
+    _ps.cold = new Set(); _ps.splitUsed.clear(); _ps.wake.clear(); _ps.nectar.clear(); _ps.tremor.clear(); _ps.bramble.clear(); _ps.emberPend = null;
+    for (const side of [_psSquad(), _psFoes()]) for (const u of side) if (u.evolved === "maw") for (const e of _psEnemies(u)) if (_psAdj(u, e)) { _ps.cold.add(e); _psLog(e, "COLD SNAP · MOVE −1"); }
+    const due = _ps.shadow.filter(r => r.round === _cb.round - 1); _ps.shadow = _ps.shadow.filter(r => r.round >= _cb.round);
+    for (const r of due) if (r.u && !r.u.dead && r.u.health > 0 && typeof _cbTcStatus === "function") { _cbTcStatus(r.u, "glitch", 1, r.by); _psLog(r.u, "EVENT SHADOW · GLITCHED"); _psWord(r.u, "GLITCHED", "#bb66ff"); }
+    passivesBurrowSync();
+    if (typeof _ts !== "undefined") for (const Z of _ts.zones.slice()) if (Z.k === "ember" && Z.left > 0) for (const g of _psAllies(Z.by)) if (cardHexKey(_cbSq(g)[0], _cbSq(g)[1]) === [...Z.keys][0]) { passivesEmberTake(Z, g); break; }
+}
+// MOVE hexes (js/cardbattle.js _cbTiles): Rift Mimic 3, COLD SNAP −1 (worse-of with SLOWED)
+function passivesTiles(u, n) {
+    if (!_psOn() || !u || !(n > 0)) return n;
+    if (u.evolved === "mimic") n = Math.max(n, 3);
+    if (_ps.cold.has(u) && !(u.slowed > 0)) n = Math.max(1, n - 1);
+    return n;
+}
+// BRAMBLE LINE: entering a hex next to an enemy Thornwhip costs an extra hex of the move, once per enemy
+function passivesStepCost(u, x, y, used) {
+    if (!_psOn() || !u || used) return 1;
+    for (const e of _psEnemies(u)) if (e.evolved === "shrub") { const q = _cbSq(e); if (Math.hypot(q[0] - x, q[1] - y) < 1.2) return 2; }
+    return 1;
+}
+// a hex entered on a walk (js/cardbattle.js _cbWalkTick): STATIC WAKE, THREAD TRIP laying + crossing,
+// ember pickup, BRAMBLE LINE said once
+function passivesStep(u, c) {
+    if (!_psOn() || !u || !c) return;
+    if (u.evolved === "electroskink") for (const e of _psEnemies(u)) { const q = _cbSq(e); if (Math.hypot(q[0] - c[0], q[1] - c[1]) < 1.2 && e._psWakeR !== _cb.round) { e._psWakeR = _cb.round; _psLog(e, "STATIC WAKE · NO INSTINCT THIS ROUND"); _psWord(e, "STATIC WAKE", "#ffe733"); } }
+    if (u.evolved === "blightspider" && typeof _tsZone === "function") { const k = cardHexKey(c[0], c[1]); const has = _ts.zones.some(Z => Z.k === "webthread" && Z.by === u && Z.left > 0 && Z.keys.has(k)); if (!has) _tsZone("webthread", [[c[0], c[1]]], u, PASSIVES.threadTurns); }
+    if (typeof _ts !== "undefined") { const k = cardHexKey(c[0], c[1]);
+        for (const Z of _ts.zones) { if (!(Z.left > 0) || !Z.keys.has(k)) continue;
+            if ((Z.k === "webthread" || Z.k === "trail") && _psEnemies(Z.by).indexOf(u) >= 0 && u._psTripR !== _cb.round) { u._psTripR = _cb.round; if (typeof _cbTcStatus === "function") { _cbTcStatus(u, "poison", 1, Z.by); _cbTcStatus(u, "slow", 1, Z.by); } _psLog(u, "THREAD TRIP · POISONED · SLOWED"); _psWord(u, "THREAD TRIP", PASSIVES.threadCol); }
+            else if (Z.k === "ember" && _psAllies(Z.by).indexOf(u) >= 0) passivesEmberTake(Z, u);
+        } }
+    if (!_ps.bramble.has(u)) for (const e of _psEnemies(u)) if (e.evolved === "shrub") { const q = _cbSq(e); if (Math.hypot(q[0] - c[0], q[1] - c[1]) < 1.2) { _ps.bramble.add(u); _psLog(u, "BRAMBLE LINE · −1 HEX"); break; } }
+}
+// a MOVE ended (walk arrival): NECTAR DRIP, TREMOR SENSE
+function passivesMoveEnd(u) {
+    if (!_psOn() || !u || u.dead) return;
+    for (const a of _psAllies(u)) if (a !== u && a.evolved === "sundew" && _psAdj(a, u) && !_ps.nectar.has(u)) { _ps.nectar.add(u); if (u.health < u.maxHealth) { u.health = Math.min(u.maxHealth, u.health + 1); _psLog(u, "NECTAR DRIP · +1"); _psWord(u, "+1", "#7dff9a"); } }
+    for (const e of _psEnemies(u)) if (e.evolved === "dustfeeler" && _cbHexDist(e, u) <= 2 && !_ps.tremor.has(u)) { _ps.tremor.add(u); if (typeof _cbTcStatus === "function") _cbTcStatus(u, "slow", 1, e); _psLog(u, "TREMOR SENSE · SLOWED"); _psWord(u, "SLOWED", "#ffcf73"); }
+    passivesBurrowSync();
+}
+// DEEP BURROW: a Thermite next to its own vent counts as BLOCKING (free); leaving the vent ends only the
+// burrow's block, never a BLOCK it ordered
+function passivesBurrowSync() {
+    if (!_psOn() || typeof _ts === "undefined") return;
+    for (const u of _psSquad().concat(_psFoes())) { if (u.evolved !== "thermite") continue;
+        const near = _ts.zones.some(Z => Z.k === "vent" && Z.by === u && Z.left > 0 && Z.hexes.some(h => Math.hypot(h[0] - _cbSq(u)[0], h[1] - _cbSq(u)[1]) < 1.2));
+        if (near && !u._cbBlock) { u._cbBlock = true; u._psBurrow = true; _psLog(u, "DEEP BURROW · BLOCKING"); }
+        else if (!near && u._psBurrow) { u._cbBlock = false; u._psBurrow = false; } }
+}
+// the rolls (js/cardbattle.js _cbRolls): PERMAFROST AIM skips INTELLIGENCE vs SLOWED; SPLIT ATTENTION
+// forces it on the first attack on an ally next to a Goo Proxy; EVENT SHADOW records a miss on a Voidstar
+function passivesRolls(u, t, moved) {
+    let force = false, skip = false;
+    if (u && u.evolved === "rimestar" && t && t.slowed > 0) skip = true;
+    if (t && !moved) for (const a of _psAllies(t)) if (a !== t && a.evolved === "gooproxy" && _psAdj(a, t) && !_ps.splitUsed.has(a)) { _ps.splitUsed.add(a); force = true; _psLog(t, "SPLIT ATTENTION · INTELLIGENCE ROLLS"); break; }
+    return { force, skip };
+}
+function passivesMissed(u, t) { if (t && t.evolved === "voidstar" && u && _psEnemies(t).indexOf(u) >= 0) _ps.shadow.push({ u, by: t, round: _cb.round }); }
+function passivesBlocked(u, t) { passivesMissed(u, t); }   // EVENT SHADOW: blocked counts as missed (js/cardbattle.js cardBattleBlockedAttack)
+// STATIC WAKE: a marked unit's ticks do not land (js/cardbattle.js instinctTick, js/circuitcards.js circuitInstTick)
+function passivesWakeBlocks(at) { return !!at && at._psWakeR === _cb.round && _psOn(); }
+// EMBER PICKUP: noted as the attack is ordered/cast, left as its slot ends
+function passivesAttackNote(u, target) { if (u && u.evolved === "embercowl") _ps.emberPend = { u, target: target || null, round: _cb.round }; }
+function passivesSlotEnd(u) {
+    const P = _ps.emberPend; if (!P || P.u !== u) return; _ps.emberPend = null;
+    if (!_psOn() || u.dead || typeof _tsZone !== "function") return;
+    const at = P.target && !P.target.dead ? _cbSq(P.target) : _cbSq(u);
+    const taken = new Set(); for (const a of _psSquad().concat(_psFoes())) taken.add(cardHexKey(_cbSq(a)[0], _cbSq(a)[1]));
+    let hex = cardHex(at[0], at[1]);
+    if (taken.has(cardHexKey(hex[0], hex[1]))) { const free = cardHexNb(hex[0], hex[1]).filter(h => !taken.has(cardHexKey(h[0], h[1]))); if (free.length) hex = free[0]; }
+    _tsZone("ember", [hex], u, 2); _psLog(u, "EMBER PICKUP LEFT"); _psWord({ x: hex[0], y: hex[1] }, "EMBER", PASSIVES.emberCol);
+}
+function passivesEmberTake(Z, g) {
+    if (!Z || !(Z.left > 0) || !g) return; Z.left = 0; Z.hexes = []; Z.keys = new Set();
+    const n = typeof _tsGive === "function" ? _tsGive(g, "fire", 1) : 0;
+    _psLog(g, "EMBER PICKUP · +" + (n || 1) + " FIRE"); _psWord(g, "+1 FIRE", PASSIVES.emberCol);
+}
+// PRESSURE VALVE (js/cardbattle.js _cbTcStatus, js/status.js primaryStatusOnHit): true when the status vented
+const _PS_STATUS = { poison: t => t.poisoned > 0 || t.toxicWeakened > 0, slow: t => t.slowed > 0, glitch: t => t.glitched > 0, blind: t => t.blinded > 0, burn: t => t.burning > 0, soak: t => t.soaked > 0, stun: t => t.stunned > 0, shred: t => t.defenseShredded > 0 };
+function passivesValve(t, kind, src) {
+    if (!_psOn() || _ps.venting || !t || t.evolved !== "seeper" || !_PS_STATUS[kind] || !_PS_STATUS[kind](t)) return false;
+    _ps.venting = true;
+    try { for (const e of _psEnemies(t)) if (_psAdj(t, e) && typeof _cbTcStatus === "function") _cbTcStatus(e, kind, 1, t); } finally { _ps.venting = false; }
+    _psLog(t, "PRESSURE VALVE · " + kind.toUpperCase() + " VENTED"); _psWord(t, "PRESSURE VALVE", "#8dff4a");
+    return true;
+}
+// pushes (js/cardbattle.js cardBattlePush): JELLY BODY and ROOTED GROUND refuse, UNDERCURRENT adds a hex
+function passivesPushRefuse(t, own) {
+    if (!_psOn() || !t || own) return false;
+    if (t.evolved === "jellyram") { t._psJellyUntil = _cb.round + 1; _psLog(t, "JELLY BODY · +25% ATTACK"); _psWord(t, "JELLY BODY", "#33e6c4"); return true; }
+    for (const a of _psAllies(t)) if (a !== t && a.evolved === "coralcrab" && _psAdj(a, t)) { _psLog(t, "ROOTED GROUND · NOT PUSHED"); return true; }
+    return false;
+}
+function passivesPushTiles(src, tiles, to) { return src && src.evolved === "hydrastone" && !to ? tiles + 1 : tiles; }   // UNDERCURRENT (pushes only, not pulls)
+// outgoing damage (js/helpers.js applyDamage): JELLY BODY's round of +25%
+function passivesOutMult(src) { return src && src.evolved === "jellyram" && src._psJellyUntil >= _cb.round && _psOn() ? PASSIVES.jellyMult : 1; }
+// ADOBE HIGH GROUND / DUSTJAW AMBUSH read the round's movement
+function passivesNoMove(u) { return !!u && !_psMoved(u); }
+// CONDUCTIVE SKIN (js/cardbattle.js cardBattleEnergyBoost): electric counts as matching next to a Manta Ray
+function passivesConductive(f) { if (!f || f.element === "electric") return false; return _psAllies(f).some(a => a !== f && a.evolved === "hovershell" && _psAdj(a, f)); }
+// GROUNDING ROD, player side (js/cardbattle.js _cbEnLapse): first lapsing electric on an ally goes to the
+// Thunderhead instead; returns the holder or null. Robot side mirrors in js/circuitcards.js.
+function passivesGroundingRodPlayer(E) {
+    const th = _psSquad().find(a => a.evolved === "thunderhead"); if (!th || !E) return null;
+    for (const [f, a] of E.on) { if (f === th || !_cbAlive(f)) continue; const i = a.indexOf("electric"); if (i >= 0 && f.element !== "electric") { a.splice(i, 1); let on = E.on.get(th); if (!on) { on = []; E.on.set(th, on); } on.push("electric"); _psLog(th, "GROUNDING ROD · +1 ELECTRIC"); return th; } }
+    return null;
+}
+// round end (js/cardbattle.js _cbSpeedEnd): GOO ECONOMY, DECOY BOMB timers
+function passivesRoundEnd() {
+    if (!_psOn()) return;
+    if (typeof _ts !== "undefined") for (const Z of _ts.zones) { if (Z.k !== "goo" || !(Z.left > 0) || Z._psGooExt) continue;
+        const near = _psAllies(Z.by).some(g => g !== Z.by && Z.hexes.some(h => Math.hypot(h[0] - _cbSq(g)[0], h[1] - _cbSq(g)[1]) < 1.2));
+        if (near) { Z.left++; Z._psGooExt = true; _psLog(Z.by, "GOO ECONOMY · GOO LASTS A TURN MORE"); } }
+    if (typeof rotDecoys !== "undefined") for (const d of rotDecoys.slice()) { if (!d || d.dead || !d._psBomb) continue;
+        d._psBomb.left--;
+        if (d._psBomb.left > 0) { _psLog(d.by, "DECOY BOMB · " + d._psBomb.left + (d._psBomb.left === 1 ? " ROUND" : " ROUNDS")); _psWord(d, "BOMB " + d._psBomb.left, PASSIVES.bombCol); continue; }
+        passivesBombBlast(d); }
+}
+function passivesBombBlast(d) {
+    const by = d.by; d.dead = true; d._psBomb = null;
+    _psLog(by, "DECOY BOMB · IT BLOWS"); _psWord(d, "BOOM", PASSIVES.bombCol);
+    if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: d.x, y: d.y, radius: 2, color: PASSIVES.bombCol, life: 40 });
+    const s = typeof cardBattleSpreadAmt === "function" ? cardBattleSpreadAmt(by) : { amount: 10, hit: null };
+    const amt = s.amount / (typeof CARD_SPREAD !== "undefined" && CARD_SPREAD.share > 0 ? CARD_SPREAD.share : 1) * PASSIVES.bombMult;
+    for (const e of _psEnemies(by)) { const q = _cbSq(e); if (Math.hypot(q[0] - d.x, q[1] - d.y) <= PASSIVES.bombR + 0.05 && typeof applyDamage === "function") applyDamage(e, amt, by, "toxic", false, false, s.hit); }
+}
+// DECOY BOMB set (js/cardshapes.js cardShapeFire): timer + blast ring are drawn by passivesDraw
+function passivesDecoySet(f, d) { if (f && f.evolved === "rotshard" && d) { d._psBomb = { left: PASSIVES.bombRounds }; _psLog(f, "DECOY BOMB · 3 ROUNDS"); _psWord(d, "BOMB 3", PASSIVES.bombCol); } }
+// the floor marks the zones do not draw: ember pickups, web thread, the bomb's blast ring + timer
+function passivesDraw(V) {
+    if (!V || typeof ctx === "undefined" || !_psOn()) return;
+    const hex = (x, y, k) => { const L = typeof cardBattleLift === "function" ? cardBattleLift(x, y) : 0, P = cardHexCorners(x, y, k); ctx.beginPath(); for (let i = 0; i < P.length; i++) { const q = V.screenNow(P[i][0], P[i][1], L); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); } ctx.closePath(); };
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineWidth = 2;
+    if (typeof _ts !== "undefined") for (const Z of _ts.zones) { if (!(Z.left > 0) || (Z.k !== "ember" && Z.k !== "webthread")) continue;
+        ctx.fillStyle = ctx.strokeStyle = Z.k === "ember" ? PASSIVES.emberCol : PASSIVES.threadCol;
+        for (const c of Z.hexes) { hex(c[0], c[1], Z.k === "ember" ? 0.3 : 0.06); ctx.globalAlpha = Z.k === "ember" ? 0.75 : 0.3; ctx.fill(); ctx.globalAlpha = 0.95; ctx.stroke(); } }
+    if (typeof rotDecoys !== "undefined") for (const d of rotDecoys) { if (!d || d.dead || !d._psBomb) continue;
+        ctx.strokeStyle = PASSIVES.bombCol; ctx.globalAlpha = 0.8; ctx.setLineDash([6, 5]);
+        for (const c of cardHexDisc(d.x, d.y, PASSIVES.bombR, false)) { hex(c[0], c[1], 0.06); ctx.stroke(); }
+        ctx.setLineDash([]);
+        const L = typeof cardBattleLift === "function" ? cardBattleLift(d.x, d.y) : 0, P = V.screenNow(d.x, d.y, L);
+        ctx.globalAlpha = 1; ctx.fillStyle = PASSIVES.bombCol; ctx.font = "bold 15px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("BOMB " + d._psBomb.left, P[0], P[1] - 34); }
+    ctx.restore();
+}
+// PRESSURE SEAL: an enemy Divepod MURK cuts a tactic-card targeting line through it
+function passivesMurkBlocks(f, e) {
+    if (!_psOn() || typeof _ts === "undefined" || !f || !e) return false;
+    const a = _cbSq(f), b = _cbSq(e), L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!(L > 1.05)) return false;
+    const k0 = cardHexKey(a[0], a[1]), k1 = cardHexKey(b[0], b[1]);
+    for (const Z of _ts.zones) { if (Z.k !== "murk" || !(Z.left > 0) || !Z.by || Z.by.evolved !== "divepod" || _psEnemies(f).indexOf(Z.by) < 0) continue;
+        for (let s = 0.25; s < L; s += 0.25) { const k = cardHexKey(a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L); if (k !== k0 && k !== k1 && Z.keys.has(k)) return true; } }
+    return false;
+}
+function passivesClear() { _ps.cold.clear(); _ps.shadow = []; _ps.splitUsed.clear(); _ps.wake.clear(); _ps.nectar.clear(); _ps.tremor.clear(); _ps.bramble.clear(); _ps.emberPend = null; }

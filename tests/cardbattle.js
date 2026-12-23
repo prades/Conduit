@@ -1371,10 +1371,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(r && !r.none, 'no square by a wall'); same(JSON.stringify([r.wall, r.atWall, r.back]), '[true,"0,0","-1,0"]', 'against the wall: taken by the battle, not moved; then a square the other way');
         same(JSON.stringify([r.boss, r.atBoss]), '[true,"-1,0"]', 'a boss: the battle\'s, and not moved'); same(r.pulled, '-3,0', 'a pull of 9 tiles to a square 2 away: on that square, no further');
     });
-    check('yours are pushed as theirs are (a creature\'s knock of 2 tiles: 2 squares); out of a battle a knock is the game\'s own', () => {
+    check('JELLY BODY (PASSIVES, 2026-12-23): a Jelly Ram is not pushed and its attack is up; out of a battle a knock is the game\'s own', () => {
         const r = J(`(function(){ ${REL} const A = __shaped('jellyram', [[1, 0]], [[-1, 0], [-2, 0], [-3, 0]]); if (!A) return null; const f = A.f, took = applyKnockback(f, A.foes[0], 2 * KNOCK_PER_TILE); __live(1);
             const o = { took, sq: rel(A, f), kb: (f.kbVX || 0) + (f.kbVY || 0) }; __fresh(1); const g = followers[0], e = __ant(g.x + 1, g.y); o.out = applyKnockback(e, g, KNOCK_PER_TILE); o.outKb = +Math.hypot(e.kbVX || 0, e.kbVY || 0).toFixed(2); o.phase = cardBattlePhase(); return o; })()`);
-        ok(r, 'no room'); same(JSON.stringify([r.took, r.sq, r.kb]), '[true,"-2,0",0]', 'one of yours knocked 2 tiles: 2 squares away from the creature'); same(JSON.stringify([r.out, r.outKb, r.phase]), '[true,0.28,"off"]', 'out of a battle: the knock\'s own motion');
+        ok(r, 'no room'); same(JSON.stringify([r.took, r.sq, r.kb]), '[true,"0,0",0]', 'the Jelly Ram held its hex (JELLY BODY)'); same(JSON.stringify([r.out, r.outKb, r.phase]), '[true,0.28,"off"]', 'out of a battle: the knock\'s own motion');
     });
     check('a biter thrown off a jelly shield in its own turn (JELLY SHIELDS: its 1 tile) ends its turn a square back, and that is its square from then on', () => {
         const r = J(`(function(){ ${REL} const A = __shaped('jellyram', [[1, 0]], [[2, 0], [3, 0], [0, -1]]); if (!A) return null; const f = A.f, a = A.foes[0]; f.jellyShield = { hp: 1e6, until: frame + 1e6, by: f };
@@ -3687,9 +3687,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             clear(f); _cb.turn = { who: 'foe', a: R, t0: _cbF() }; const y0 = yt(); cardBattlePull(f, R.x, R.y, 1); cardBattlePull(f, R.x, R.y, 1); o.pullOnce = yt() - y0;
             f.evolved = 'quillstone'; o.notJelly = push(f, 'foe'); o.robByYou = push(R, 'you'); o.robByFoe = push(R, 'foe'); cardBattleReset(); return o; })()`);
         same(r.sub, 'jelly', 'the robot\'s JELLY RAM form is JELLY'); same(r.mine, 'jelly', 'yours made a JELLY RAM');
-        same(r.yoursByFoe, '1:1', 'yours pushed by the robot: you 1 (JELLY), the robot 1 (its knockback)'); same(r.yoursByYou, '0:0', 'moved by its own side: nothing, for either side (the owner, 2026-12-20: "No" knockback tick for the robot)'); same(r.own, '0:0', 'a step of its own: nothing');
-        same(r.pullOnce, 1, 'a pull\'s frames: once a turn'); same(r.notJelly, '0:1', 'not JELLY: nothing for being pushed (the robot\'s knockback tick only)');
-        same(r.robByYou, '1:1', 'the robot\'s JELLY form pushed by yours: the robot 1, you 1 (your knockback)'); same(r.robByFoe, '0:0', 'moved by its own side: nothing, for either side');
+        same(r.yoursByFoe, '0:0', 'JELLY BODY (2026-12-23): yours is not pushed at all, no ticks either side; its attack is up instead'); same(r.yoursByYou, '0:0', 'moved by its own side: nothing, for either side (the owner, 2026-12-20: "No" knockback tick for the robot)'); same(r.own, '0:0', 'a step of its own: nothing');
+        same(r.pullOnce, 0, 'JELLY BODY: a pull does not move it either'); same(r.notJelly, '0:1', 'not JELLY: nothing for being pushed (the robot\'s knockback tick only)');
+        same(r.robByYou, '0:0', 'the robot\'s JELLY RAM likewise refuses the push (JELLY BODY, both sides)'); same(r.robByFoe, '0:0', 'moved by its own side: nothing, for either side');
     });
     check('THE BIG MOMENTS IN THE CODE: the knockout\'s wait in the three places a turn ends after its blow (your follower\'s, an enemy\'s bite, a robot\'s form\'s cast); a combo reports to the battle (js/combat.js)', () => {
         const s = rd('js/cardbattle.js'); same((s.match(/!_cbBigKept\(\)/g) || []).length, 3, 'three places'); ok(/cardBattleBigCombo\(t, src\)/.test(rd('js/combat.js')), 'statusComboLand');

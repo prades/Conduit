@@ -344,7 +344,7 @@ function cardShapeFire(f, id, S) {
     if (S.def.stays) {   // (held: no bites of its own while the battle is on; its life put out of reach, its age kept for its look)
         const held = newFx.filter(e => e.by === f && _CS_STAYS[e.type] || (e.type === "rotdecoy" && newDc.indexOf(e.on) >= 0));
         for (const e of held) { e._cbHeld = true; e._cbTurns = !spread ? CARD_SHAPE_STAY : e.type === "rotdecoy" ? Infinity : 0; e._cbSpread = spread; e.life += 1e5; e.maxLife += 1e5;   /* (a spread Secondary: "One hit when cast", nothing left to bite; its decoy stands till it is broken) */ if (e.type === "staticVortex") _csVortexPull(e); if (e.type === "whirlpool") _CS_STAYS.whirlpool(e); }   // (STATIC VORTEX draws them in as it opens: §2.63; WHIRLPOOL draws them in and bites them as it opens: "hits them while they are pulled", the agent's reading)
-        for (const d of newDc) { d._cbHeld = true; d.until += 1e5; if (spread) { const hp = Math.max(1, Math.round((f.maxHealth || 20) * CARD_SPREAD.decoyHp)); d.health = d.maxHealth = hp; } }   // (the owner: "a pretty low HP so the enemy players can take it out really fast")
+        for (const d of newDc) { if (typeof passivesDecoySet === "function") passivesDecoySet(f, d); d._cbHeld = true; d.until += 1e5; if (spread) { const hp = Math.max(1, Math.round((f.maxHealth || 20) * CARD_SPREAD.decoyHp)); d.health = d.maxHealth = hp; } }   // (the owner: "a pretty low HP so the enemy players can take it out really fast")
         if (f._altLive && f._altLive.list) f._altLive.list = f._altLive.list.filter(([k, o]) => !(k === "fx" && held.indexOf(o) >= 0) && !(k === "dc" && newDc.indexOf(o) >= 0));   // (the card's turn does not wait for them)
     }
     return true;
