@@ -465,6 +465,102 @@ const GAMEVIEW = (function () {
   function dryParts() { const o = stats.t || (stats.t = {}); o.prep = stats.ms; o.shadow = o.scene = o.ink = o.comp = 0; stats.edge = false; }   // (the readout's 3D parts of a frame with no picture: all of it prep, js/view3d.js view3dDraw)
   const stats = { frames: 0, draws: 0, tris: 0, bodies: 0, ms: 0, fx: false, built: CORE.built(), webgl: CORE.gl2 ? 2 : 1 };   // (fx: this frame's floor marks were laid on)
   const SEWER_GM = { col: h => GM.sewerCol(h), tone: (a, b) => GM.sewerTone(a, b), nest: f => GM.nestTone(f), culvert: id => GM.culvertShut(id), waterLow: id => GM.waterLow(id) };   // (the sewers' colours as the 2D has them, as the purification runs, and the Nest's state: js/facilitysewers.js)
+  // THE MOVE PREVIEW'S RIBBON + GHOST (the owner, 2026-12-23: first "a dotted lined silhouette of the creature 3D of course in the area where the creature will be at", then "I'm really not a fan of the dotted lines. I'd rather like a 3D sort of like big style square type of bond [band]", "holographic or translucent", of that band "Looks backwards", and of its successor "the arrows look too blocky now... just plopped in... I just want it to look clean... things are overlapping and I don't like things that are overlapping like that"): while planning, each declared MOVE lays ONE continuous tapered ribbon of translucent hologram glass along the exact hex path it will walk — a single extruded strip with mitered joins, no segment boxes, joints, spine or chevron blocks stacked on it. Direction lives in the ribbon's own surface: a soft chevron light-streak texture inlaid in the glass, flowing origin -> destination, and the ribbon itself flares and tapers to its arrow tip on the destination hex. One clean hex outline marks the destination, a fainter one the hex it leaves. A solid translucent glass copy of the creature's own 3D body stands on the destination, turned to face along its final step, subtle back-face rim. No dotted lines, no wireframe. Everything see-through (depthWrite off, depthTest on so units occlude it cleanly, low opacity) and the pulse restrained. Made once per (creature, path); taken away when the order goes or the play-out begins (cardBattleMovePreviews is planning-only). A creature with no body here still gets its ribbon; the game draws a clean translucent silhouette instead of the ghost (js/cardbattle.js _cbMoveGhostFallbackDraw).
+  const ghosts = new Map();
+  const RIB = { half: 0.105, lift: 0.05, thick: 0.035 };   // the ribbon: slim and raised just off the floor, hologram glass, not a slab
+  let ribTex = null;
+  function ribbonTexture() {   // the inlaid light streak: one soft chevron per repeat, edges fading out across the ribbon's width, so direction is in the surface, never a mesh on top
+    if (ribTex) return ribTex;
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const c = cv.getContext('2d');
+    const g = c.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.22, 'rgba(255,255,255,0.3)'); g.addColorStop(0.5, 'rgba(255,255,255,0.4)'); g.addColorStop(0.78, 'rgba(255,255,255,0.3)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = g; c.fillRect(0, 0, 256, 64);
+    c.strokeStyle = 'rgba(255,255,255,0.95)'; c.lineWidth = 19; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.shadowColor = 'rgba(255,255,255,0.9)'; c.shadowBlur = 12;
+    for (const ox of [-256, 0, 256]) { c.beginPath(); c.moveTo(ox + 92, 7); c.lineTo(ox + 150, 32); c.lineTo(ox + 92, 57); c.stroke(); }   // the chevron point leads (+u, the travel direction), arms trail; drawn thrice so the repeat wraps clean
+    ribTex = new T.CanvasTexture(cv); ribTex.wrapS = ribTex.wrapT = T.RepeatWrapping; ribTex.anisotropy = 4; return ribTex; }
+  function ribbonGeometry(P) {   // ONE extruded strip along the path: mitered joins, tapered tail, flared arrow tip on the destination; top + side skirts in a single geometry, nothing overlapping
+    const seg = [], cum = [0]; let total = 0;
+    for (let i = 0; i + 1 < P.length; i++) { const dx = P[i + 1][0] - P[i][0], dz = P[i + 1][1] - P[i][1], L = Math.hypot(dx, dz) || 1e-4;
+      seg.push({ dx: dx / L, dz: dz / L, L }); total += L; cum.push(total); }
+    const at = s => { let k = 0; while (k < seg.length - 1 && s > cum[k + 1]) k++; const t = Math.min(1, Math.max(0, (s - cum[k]) / seg[k].L));
+      return { p: [P[k][0] + (P[k + 1][0] - P[k][0]) * t, P[k][1] + (P[k + 1][1] - P[k][1]) * t, P[k][2] + (P[k + 1][2] - P[k][2]) * t], d: seg[k] }; };
+    const arrow = Math.min(0.5, total * 0.42), tipS = total + 0.07;
+    const st = [];   // stations along the ribbon: [distance, half-width]
+    const halfAt = s => s < 0.34 ? 0.035 + (RIB.half - 0.035) * (s / 0.34) : RIB.half;   // a tapered tail where it leaves the creature
+    for (let i = 0; i < P.length; i++) if (cum[i] < total - arrow) st.push([cum[i], halfAt(cum[i]), i]);
+    st.push([Math.max(0, total - arrow), RIB.half]); st.push([total - arrow * 0.55, 0.19]); st.push([tipS, 0.004]);   // the integrated arrowhead: flare, then taper to the tip on the destination
+    const pos = [], uv = [], col = [], idx = [];
+    st.forEach(([s, half, pi], i) => { const { p, d } = at(Math.min(s, total));
+      let nx = -d.dz, nz = d.dx;   // at a bend, the miter normal: the two segments' normals averaged, lengthened to keep the edges meeting, clamped so a sharp turn never spikes
+      if (pi > 0 && pi < seg.length) { const q = seg[pi - 1], r = seg[pi];
+        let mx = -q.dz - r.dz, mz = q.dx + r.dx; const ml = Math.hypot(mx, mz) || 1; mx /= ml; mz /= ml;
+        const grow = Math.min(1.35, 1 / Math.max(0.55, mx * nx + mz * nz)); nx = mx * grow; nz = mz * grow; }
+      const y = p[2] + RIB.lift, ext = s > total ? s - total : 0, cx = p[0] + d.dx * ext, cz = p[1] + d.dz * ext;
+      const L = [cx + nx * half, cz + nz * half], R = [cx - nx * half, cz - nz * half];
+      pos.push(L[0], y, L[1], R[0], y, R[1], L[0], y - RIB.thick, L[1], R[0], y - RIB.thick, R[1]);   // top-left, top-right, skirt-left, skirt-right
+      uv.push(s / 0.62, 0, s / 0.62, 1, s / 0.62, 0.16, s / 0.62, 0.84);
+      col.push(1, 1, 1, 1, 1, 1, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5);   // the skirts shaded down: one glass strip with a side, not stacked pieces
+      if (i) { const a = (i - 1) * 4, b = i * 4;
+        idx.push(a, b, a + 1, b, b + 1, a + 1,          // top
+                 a + 2, a, b + 2, b + 2, a, b,          // left skirt
+                 a + 1, a + 3, b + 1, b + 1, a + 3, b + 3); } });   // right skirt
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    geo.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+    geo.setIndex(idx); return { geo, total }; }
+  function hexRingGeometry(q, w) {   // one clean flat hex outline (a single annulus strip, no six overlapping segments)
+    const R = 0.92 / Math.sqrt(3), pos = [], idx = [];
+    for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3, ca = Math.cos(a), sa = Math.sin(a);
+      pos.push(q[0] + ca * (R + w / 2), q[2] + RIB.lift - 0.012, q[1] + sa * (R + w / 2), q[0] + ca * (R - w / 2), q[2] + RIB.lift - 0.012, q[1] + sa * (R - w / 2));
+      const b = i * 2, n = ((i + 1) % 6) * 2; idx.push(b, n, b + 1, n, n + 1, b + 1); }
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); return geo; }
+  function ribbonBuild(m, col) {   // the whole preview path: one ribbon, two hex outlines — three meshes, nothing plopped on anything
+    const group = new T.Group(); group.userData.noInk = true;
+    const tex = ribbonTexture().clone(); tex.needsUpdate = true;   // its own offset, so each ribbon's streaks flow on their own clock
+    const glass = new T.MeshBasicMaterial({ color: col, map: tex, vertexColors: true, transparent: true, opacity: 0.85, depthWrite: false, side: T.DoubleSide }); glass.userData.noInk = true;
+    const ring = new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.65, depthWrite: false, side: T.DoubleSide }); ring.userData.noInk = true;
+    const faint = new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.2, depthWrite: false, side: T.DoubleSide }); faint.userData.noInk = true;
+    const P = [m.from].concat(m.path).map(q => [q[0], q[1], GM.liftPx(q[0], q[1]) / UPX]);
+    const { geo, total } = ribbonGeometry(P);
+    const to = [m.to[0], m.to[1], GM.liftPx(m.to[0], m.to[1]) / UPX], from = [m.from[0], m.from[1], GM.liftPx(m.from[0], m.from[1]) / UPX];
+    const geos = [geo, hexRingGeometry(to, 0.055), hexRingGeometry(from, 0.035)];
+    geos.forEach((g, i) => { const mesh = new T.Mesh(g, i === 0 ? glass : i === 1 ? ring : faint);
+      mesh.castShadow = false; mesh.receiveShadow = false; mesh.frustumCulled = false; mesh.userData.noInk = true; mesh.layers.set(2); mesh.renderOrder = 6 - i; group.add(mesh); });
+    scene.add(group);
+    return { group, mats: [glass, ring, faint], glass, tex, geos, total }; }
+  function ribbonDrop(B) { if (!B) return; scene.remove(B.group); for (const mt of B.mats) mt.dispose(); for (const g of B.geos) g.dispose(); B.tex.dispose(); }
+  function ribbonFlow(B, f0) {   // the inlaid streaks drift origin -> destination inside the surface (offset falling moves the pattern along +u, the travel direction)
+    if (B) B.tex.offset.x = -((f0 * 0.0055) % 1); }
+  function ghostBuild(b, col) {   // the solid translucent glass copy of the creature's body, plus its soft glow rim
+    const holder = b.holder.clone(true), rim = b.holder.clone(true);
+    const glass = new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.25, roughness: 0.15, metalness: 0, flatShading: true, transparent: true, opacity: 0.34, depthWrite: false }); glass.userData.noInk = true;
+    const glow = new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.08, depthWrite: false, side: T.BackSide, blending: T.AdditiveBlending }); glow.userData.noInk = true;
+    for (const [h, mat] of [[holder, glass], [rim, glow]]) h.traverse(o => { o.userData.noInk = true; o.castShadow = false; o.receiveShadow = false; if (o.isMesh) { o.material = mat; o.layers.set(2); } });
+    holder.visible = true; rim.visible = true; scene.add(holder); scene.add(rim);
+    return { holder, rim, glass, glow }; }
+  function moveGhosts(list, f0) {
+    const seen = new Set();
+    if (list) for (const m of list) { const u = m.u; if (!u || !m.to || !m.path || !m.path.length) continue;
+      const b = live.get(u), hasBody = !!(b && b.holder && shown.has(u)); seen.add(u);
+      const col = new T.Color(m.col || "#19e6c1"); col.offsetHSL(0, 0.3, -0.16);   // deepened: element colours are pale, and a hologram at low opacity must still read as its element
+      const bandKey = m.from.map(v => v.toFixed(2)).join(",") + ">" + m.path.map(q => q.map(v => v.toFixed(2)).join(",")).join(";") + "|" + (m.col || "");
+      const ghostKey = hasBody ? b.key + "@" + m.to[0].toFixed(2) + "," + m.to[1].toFixed(2) : "";
+      let G = ghosts.get(u); if (!G) { G = { bandKey: "", ghostKey: null, band: null, ghost: null }; ghosts.set(u, G); }
+      if (G.bandKey !== bandKey) { ribbonDrop(G.band); G.band = ribbonBuild(m, col); G.bandKey = bandKey; }
+      if (G.ghostKey !== ghostKey) { if (G.ghost) { scene.remove(G.ghost.holder); scene.remove(G.ghost.rim); G.ghost.glass.dispose(); G.ghost.glow.dispose(); G.ghost = null; }
+        if (hasBody) G.ghost = ghostBuild(b, col); G.ghostKey = ghostKey; }
+      const pulse = 0.92 + 0.08 * Math.sin(f0 * 0.1);   // restrained: the hologram breathes, it does not flash
+      if (G.band) { G.band.glass.opacity = 0.85 * pulse; ribbonFlow(G.band, f0); }
+      if (G.ghost && hasBody) { const bh = b.holder, y = GM.liftPx(m.to[0], m.to[1]) / UPX + (bh.position.y - GM.liftPx(u.x, u.y) / UPX);
+        const pa = m.path.length > 1 ? m.path[m.path.length - 2] : m.from, face = Math.PI / 2 - Math.atan2(m.to[1] - pa[1], m.to[0] - pa[0]);   // faceOf's angle for the final step's direction: the ghost lands facing the way it travelled, not back at its origin
+        for (const [h, k] of [[G.ghost.holder, 1], [G.ghost.rim, 1.035]]) { h.position.set(m.to[0], y, m.to[1]); h.rotation.copy(bh.rotation); h.rotation.y = face;
+          h.scale.set(bh.scale.x * k, bh.scale.y * k, bh.scale.z * k); h.visible = true; }
+        G.ghost.glass.opacity = 0.34 * pulse; G.ghost.glow.opacity = 0.1 * pulse; } }
+    for (const [u, G] of ghosts) if (!seen.has(u)) { ribbonDrop(G.band);
+      if (G.ghost) { scene.remove(G.ghost.holder); scene.remove(G.ghost.rim); G.ghost.glass.dispose(); G.ghost.glow.dispose(); } ghosts.delete(u); }
+    return ghosts.size;
+  }
   // ONE FRAME: the world and everyone where the game's step left them, drawn. floorMarks(g): the game's own marks on the floor, drawn into g
   function draw(floorMarks) { const t0 = performance.now(), f0 = GM.frame, dt = snap || lastF === null ? 0 : Math.min(0.1, Math.max(0, (f0 - lastF) / 60)); lastF = f0; stamp++; rubbleTick();   // (dt: of the game's own clock, its steps of a sixtieth, as its animations go)
     try { fluxSync(); } catch (e) {} try { hazardSync(); } catch (e) {} stageTick(); fit(f0); place(dt); seeThrough(f0); lights(); doors(); crystal(f0); if (world.sewer && world.sewer.tick) world.sewer.tick(f0, SEWER_GM);   // (the sewers' water and falls: their colours and their current)
@@ -478,6 +574,7 @@ const GAMEVIEW = (function () {
     faintStep(f0);
     stats.fields = FIELDS.step(battling() ? GM.battleFields : null, f0, GM.meteor);   // (the Ultimates' fields in a battle, in 3D: view3d/fields.js; after ATT.draw, so a field the registry drew this frame is left to it)
     stats.marks = MARKS.step(battling() ? GM.battleMarks : null, f0, u => { const b = live.get(u); return ((b && b.top) || 22) / UPX; }, cam);   // (who blocks, who charges, on their bodies: a hologram shield, an aura; view3d/fields.js battleMarksMake)
+    stats.ghosts = moveGhosts(battling() ? GM.movePreviews : null, f0);   // THE MOVE PREVIEW's hologram ribbon + glass ghost on their destination hexes (above)
     stats.pins = PINS.step(battling() ? GM.battlePins : null, pinShown);   // (each enemy's pin, from behind it up to its name and health: view3d/fields.js battlePinsMake; js/cardbattle.js cardBattlePins)
     stats.statuses = LOOKS.step(shown, looksMask, looksBody, f0, cam, GM.comboFlashes);   // (the statuses on their bodies: view3d/statuses.js; after the faints, so a body put away this frame is its own colour again)
     if (noPic) { cullStep(); stale = true; snap = false; stats.frames++; stats.dry = (stats.dry || 0) + 1; stats.bodies = shown.size; stats.fx3d = ATT.stats; stats.ms = performance.now() - t0; dryParts(); return; }   // (a frame with no picture: above)
@@ -555,7 +652,7 @@ const GAMEVIEW = (function () {
       catch (e) { return String((e && e.message) || e); } finally { if (b) scene.remove(b.holder); } },
     dry(on) { noPic = !!on; return noPic; },   // (for the tests: frames with no picture, above)
     bodyKey(a) { const b = live.get(a); return b ? b.key : null; }, bodyOf(a) { const b = live.get(a); return b ? b.holder : null; },   // (whose body a unit has, and the body: for the tests)
-    draw, has(a) { return shown.has(a); }, top(a) { const b = live.get(a); return (b && b.top) || 22; },
+    draw, moveBand: true, has(a) { return shown.has(a); }, top(a) { const b = live.get(a); return (b && b.top) || 22; },
     // a body's real size, in tiles: { h: its height, r: its half breadth } (measured once, its legs and feelers left out: view3d/statuses.js sizeOf); null for one not drawn. (The battle's pinned labels, js/cardbattle.js)
     size(a) { const b = live.get(a); if (!b || !b.holder || !shown.has(a)) return null; try { const s = LOOKS.sizeOf(b), k = b.holder.scale.x || 1; return { h: s.h * k, r: Math.max(s.hl, s.hw) * k }; } catch (e) { return null; } },
     // a facility item the game still draws over the picture (js/facilityplay.js facilityDrawItems): one this view does not build (a pickup, a station's ring), in a room it has built
