@@ -60,7 +60,7 @@ function onePage(query, post) {
         same(r.map(q => q.id).join(), 'carrier_fire,carrier_ice,brak,carrier_core,carrier_toxic,carrier_electric,carrier_flux', 'the robots (Brak, GROUND\'s robot, since its stage 5; the arena\'s four since 2026-12-18: tests/arenabots.js)'); same(r.map(q => q.style).join(), 'fire,ice,ground,core,toxic,electric,flux', 'their styles');
         ok(r.every(q => q.col && q.full && q.walk), 'a colour, its capsules, its ground: ' + JSON.stringify(r)); ok(r.every(q => !q.hp && !q.unit), 'a robot has health or is a unit of the world');
     });
-    check('STROLL AND PAUSE (the owner, 2026-12-06: "the carriers are movable. They move around and hang out around the server room and the experiment lab"; "Fire: Server Room"; "Stroll and pause"): the Fire Carrier in the Server Room and the Ice Carrier in the Experiment Lab, from the start; with you far away each walks to another spot in its own area and makes it its home; with you near it stops and faces you', () => {
+    check('STROLL AND PAUSE (the owner, 2026-12-06: "the carriers are movable. They move around and hang out around the server room and the experiment lab"; "Fire: Server Room"; "Stroll and pause"): Toasty in the Server Room and the Ice Carrier in the Experiment Lab, from the start; with you far away each walks to another spot in its own area and makes it its home; with you near it stops and faces you', () => {
         const r = HEX.J(`(function(){ circuitTick(); const o = {}; const R = circuitRobots().filter(q => !q.rim);   /* (the arena's four roam its rim their own way: tests/arenabots.js) */ o.zones = R.map(q => !!q.zone && _ciIn(q.zone, q.x, q.y)).join(); o.areas = R.map(q => q.def.area || q.def.room).join();
             const p0 = [player.x, player.y]; player.x = -999; player.y = -999; const s0 = R.map(q => [q.x, q.y]); for (const q of R) q.rest = 0;
             let moved = R.map(() => false), inside = true; for (let i = 0; i < 4000 && !(moved.every(Boolean) && !R.some(q => q.walk)); i++) { frame++; circuitTick(); R.forEach((q, k) => { if (Math.hypot(q.x - s0[k][0], q.y - s0[k][1]) > 1) moved[k] = true; if (!_ciIn(q.zone, q.x, q.y)) inside = false; }); }
@@ -97,7 +97,7 @@ function onePage(query, post) {
         const r = HEX.J(`(function(){ const q = circuitRobots().find(x => x.id === 'carrier_fire'), o = {};
             circuitPrompt(q); const h = String(_ci.el.innerHTML); o.asked = _ci.prompt === q;
             o.bars = ['vs-bar them', 'vs-bar you', 'class="vs-vs"', 'class="vs-flash"'].map(k => h.indexOf(k) >= 0).join();
-            o.pics = (h.match(/<canvas class="vs-pic"/g) || []).length; o.them = /FIRE \\u00b7 CHALLENGER \\u00b7 STAGE 1 OF 4<\\/i><h3>FIRE CARRIER<\\/h3>/.test(h) && !/SENDS OUT|A WIN|RATED/.test(h);
+            o.pics = (h.match(/<canvas class="vs-pic"/g) || []).length; o.them = /FIRE \\u00b7 CHALLENGER \\u00b7 STAGE 1 OF 4<\\/i><h3>TOASTY<\\/h3>/.test(h) && !/SENDS OUT|A WIN|RATED/.test(h);
             o.you = /<h3>YOU<\\/h3>/.test(h) && /YOUR SQUAD \\u00b7 3 FOLLOWERS/.test(h); o.btns = /data-act="go" data-id="carrier_fire">CHALLENGE</.test(h) + ':' + /data-act="no">NOT NOW</.test(h);
             circuitPrompt(q, 'auto'); const a = String(_ci.el.innerHTML); o.auto = /CHALLENGES YOU!/.test(a) + ':' + /<button/.test(a);
             _ciVsLeave(); o.leave = _ci.leaving + ':' + (_ci.prompt === null); _ciVsStop(); circuitPrompt(null); o.shut = _ci.prompt === null; return o; })()`);
@@ -164,8 +164,8 @@ function onePage(query, post) {
     const w1 = E1.J(`(function(){ __keep([5]); const pr = (circuitPrompt(circuitRobots()[0]), _ci.el ? String(_ci.el.innerHTML || _ci.el.textContent || '') : ''); circuitPrompt(null); const n0 = followers.length, w = __won('carrier_fire'), e1 = __egg('carrier_fire'), w2 = __won('carrier_ice'), e2 = __egg('carrier_ice');
         return { fire: [w.battle, w.beaten, e1.pending, e1.box, e1.held, e1.saved], ice: [w2.battle, w2.beaten, e2.pending, e2.box, e2.held, e2.saved], prompt: /EGG/.test(pr), n: [n0, followers.length], due: circuitEggDue(circuitRobots()[0], null), key: 'cegg' in facilitySaveCollect(),
             old: [circuitEggApply({ robot: 'carrier_fire' }), circuitEggPending(), circuitEggApply('junk'), circuitEggObjective()] }; })()`);
-    check('with one follower, the Fire Carrier beaten and then the Ice Carrier: no egg waits, no box, neither is held, nothing of it in the save, the CHALLENGE? card names no egg, and you still have one follower', () => {
-        same(JSON.stringify(w1.fire), '[true,true,null,false,false,null]', 'the Fire Carrier'); same(JSON.stringify(w1.ice), '[true,true,null,false,false,null]', 'the Ice Carrier');
+    check('with one follower, Toasty beaten and then the Ice Carrier: no egg waits, no box, neither is held, nothing of it in the save, the CHALLENGE? card names no egg, and you still have one follower', () => {
+        same(JSON.stringify(w1.fire), '[true,true,null,false,false,null]', 'Toasty'); same(JSON.stringify(w1.ice), '[true,true,null,false,false,null]', 'the Ice Carrier');
         same(JSON.stringify([w1.prompt, w1.n, w1.due]), '[false,[1,1],false]', 'its card, your followers, the rule');
     });
     check('a game saved before, with a Carrier\'s egg waiting (cegg): it waits no more, no quest box; the save keeps the field, empty', () => {
