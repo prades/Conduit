@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-24
 
+### Build `2026-11-17qi` · branch `hallway-interior-design` (over build `2026-11-17qh` on `palm-trees`; not pushed, not merged) · THE HALLWAY, DECLUTTERED
+- **The ask** (the owner, 2026-12-24): "clean up that hallway, it's got a lot of different stuff ... almost like they just moved in, it's so cluttered"; an interior-designer pass for the flagship Circuit headquarters, palms stay.
+- **Built** (`design/maps/hex-ground-floor/furnishing.py`, regenerated `furnishing.json`/`.svg`, `js/hexfloormap.js`): the hallway's wall run repeated vending machine + cooler + bin four times (12 pieces crowding both walls and the palms). One repurposed amenity nook stays — the first vending machine and cooler by the Lounge sofas, old human machines the robots keep as hangout furniture — and every bin and the other three sets are gone (hallway props 22 → 12). Palms, pools, cascades, sofas and the grand stair untouched; plants keep their exact hexes, so the palm mapping holds. Freed hexes are open floor (collision only loses the removed pieces).
+- **Checked:** before/after screenshots from stamped `play.html`, same camera, read; tests bundle/hexfloor. Not human-playtested, not seen on a real iPad.
+
 ### Build `2026-11-17qh` · branch `palm-trees` (over build `2026-11-17qg` on the same branch; not pushed, not merged) · NO BORDER THROUGH THE FRONDS
 - **The ask** (the owner, 2026-12-24, of build `qg`): "I don't like how you can see the border through the tree trunks. Or through the ferns. Can you make it so we don't see the border through the ferns but keep the border maybe?"
 - **Built** (`view3d/core.js`, `design/props/models/plant.js`): the canopy carried no ink line and was left out of the ink line's drawing altogether, so every outline behind it — trunk, wall, furniture — was drawn straight through the fronds. A new `inkMask` solid (the canopy, crownshaft and coconuts) still carries no line of its own, but is drawn into that pass in a sentinel colour: what stands behind it is hidden there, its silhouette against another solid still takes the border, and its interior depth edges are suppressed so overlapping leaflets do not ink each other. Trunk outline, leaflet girth and dark rims unchanged; masks cast no shadow.
