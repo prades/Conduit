@@ -4,6 +4,52 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-23
 
+### Build `2026-11-17qc` · branch `enemy-card-topright` (over build `2026-11-17qb` on the same branch; not pushed, not merged) · ENERGY DIAL, NO FRACTION
+- **The ask** (the owner, 2026-12-23, of build `qb`): the 2/3 in the energy bank dial looks shoddy.
+- **Built** (`js/cardfan.js`, CSS in game.html): the fraction is gone — the dial's middle is one clean big energy number, radial boxes still show the cap (lit ones the amount); extra past the cap still only grows the number.
+- **Checked:** screenshot from stamped `play.html` read/checked; tests bundle/enemycard/cardbattle/glass. Not human-playtested, not seen on a real iPad.
+
+### Build `2026-11-17qb` · branch `enemy-card-topright` (over build `2026-11-17py` on the same branch; not pushed, not merged) · THE ENEMY ROBOT'S CARD, MODULES SEPARATED
+- **The ask** (the owner, 2026-12-23, of build `py`): the modules are pushed too far into each other / blending, and the DECK part sits on top of the ENERGY BANK part.
+- **Built** (CSS in game.html, bank dial markup in `js/cardfan.js`): card 292×200 (was ×168); hero, bank/hand/forms grid and DECK each get a clear 10px gap (hero 9–71, grid 81–145, deck 155–191), grid columns gap 6→9px, DECK is `box-sizing: border-box` (its padding no longer grows it up over the bank), circuitry traces moved into the gaps, readable rail shifted under the taller card. The ENERGY BANK is now its own little circular module inlaid/attached in the card (the owner's circular exception, energy only): radial boxes round the dial show the cap, lit ones the amount, count in the middle; extra energy past the cap lights every box and only the number grows (+n EXTRA), so it never clutters. Same glass/circuitry/modular two-cut rectangle, same public counts only.
+- **Checked:** close-up screenshot from stamped `play.html` read/checked for no overlap; tests bundle/enemycard/cardbattle/glass. Not human-playtested, not seen on a real iPad.
+
+### Build `2026-11-17py` · branch `enemy-card-topright` (over build `2026-11-17px` on the same branch; not pushed, not merged) · THE ENEMY ROBOT'S CARD, SIMPLIFIED TO THE GLASS UI
+- **The ask** (the owner, 2026-12-23, of build `px`): it should resemble the other upgraded UI elements, with just a little extra emphasis on circuitry and a modular design.
+- **Built** (CSS in game.html, gear icons removed in `js/cardfan.js`): smaller 292×168 rectangular pane, two corners cut, using exactly the shared glass materials (`--gl-tint/gloss/lip/rc/rcs/chip`, Saira, skewed recess modules like the roster/INFO). INSTINCT and DECK are little modular recess pieces; energy bank/hand/forms are recess modules with segmented bars. Only extra: thin circuitry traces with square nodes joining the modules. No gears, rivets, circles or pentagon. Same public counts only.
+- **Checked:** screenshots from stamped `play.html` read/checked; tests bundle/enemycard/cardbattle/glass passing (exit 0, TypeScript 6.0.3). Not human-playtested, not seen on a real iPad.
+
+### Build `2026-11-17px` · branch `enemy-card-topright` (over build `2026-11-17pv` on the same branch; not pushed, not merged) · THE ENEMY ROBOT'S CARD, DASHBOARD RECTANGLE
+- **The ask** (the owner, 2026-12-23, of build `pv`): rectangular with two corners cut off, little modular cut-off pieces for Instinct and the deck cards, bars and gears like a dashboard.
+- **Built** (CSS in game.html, gear icons in `js/cardfan.js`): smaller 304×180 rectangular glass card, exactly two corners cut (top-left, bottom-right); INSTINCT and DECK are little modular cut-off plates with gear icons and rectangular segmented bars; energy bank/hand/forms are bolted dashboard modules with square rivets. No circles, pentagon or organic shapes. Same public counts only.
+- **Checked:** close-up screenshot read against the spec first, then wide; tests bundle/enemycard/cardbattle/glass. Not human-playtested, not seen on a real iPad.
+
+### Build `2026-11-17pv` · branch `enemy-card-topright` (over build `2026-11-17pr` on the same branch; not pushed, not merged) · THE ENEMY ROBOT'S CARD, NO CIRCLES
+- **The ask** (the owner, 2026-12-23, of build `pr`): an NFL roster card has no circular elements — remove them all.
+- **Built** (CSS in game.html, comment in `js/cardfan.js`): every circle, capsule and rounded/organic shape is off the card. Angular broadcast glass only: the plate, portrait, INSTINCT strip, energy-bank hero, hand/forms panels and deck ribbon are asymmetric diagonal-clipped panels at offset angles (less rigid by cuts and offsets, not curves), segmented bars and bank chips are parallelograms, energy on forms is diamond pips. Still compact 318×188 top-right, no pentagon, no square rectangle, same public counts only.
+- **Checked:** see the build report (`conduit-robot-card-topright-2026-12-23.md`): tests and play.html screenshots (battle + closeup). Not human-playtested, not seen on a real iPad.
+
+### Build `2026-11-17pr` · branch `enemy-card-topright` (over build `2026-11-17pq` on the same branch; not pushed, not merged) · THE ENEMY ROBOT'S CARD, NO PENTAGON, SOFTER GLASS
+- **The ask** (the owner, 2026-12-23, of build `pq`): "It looks better. I just don't like that little sink little pentagon up there that looks so ugly... and also the background shape is not right. I need a little bit less rigid."
+- **Built** (`js/cardfan.js` `_cfRobPlate`, CSS in game.html): the gold SYNC pentagon badge is gone entirely — INSTINCT level and tick segments sit integrated in a clean rounded line under the robot's name. The stepped rigid shard background becomes a softer organic glass silhouette (curved/flowing asymmetric edges), with rounded interlocking portrait, energy-bank hero, hand/forms and deck panels. Same compact 318×188 top-right card, same public counts only.
+- **Checked:** see the build report (`conduit-robot-card-topright-2026-12-23.md`): tests and play.html screenshots (battle + closeup). Not human-playtested, not seen on a real iPad.
+
+### Build `2026-11-17pq` · branch `enemy-card-topright` (over build `2026-11-17pm` on the same branch; not pushed, not merged) · THE ENEMY ROBOT'S CARD, SMALLER GLASS SHARD
+- **The ask** (the owner, 2026-12-23, of build `pm`): "it needs the glass aesthetic bro, and it needs to be smaller and I don't like the square rectangular look".
+- **Built** (CSS in game.html): the top-right enemy robot status card shrinks from 386×254 to 318×188 and loses the square rectangle — a stepped, diagonal-clipped translucent glass shard (one backdrop blur on the whole card) with offset interlocking portrait/SYNC, energy-bank hero, hand/forms and deck panels, segmented bars in each. Same public counts only.
+- **Checked:** see the build report (`conduit-robot-card-topright-2026-12-23.md`): tests and play.html screenshots (battle + closeup). Not human-playtested, not seen on a real iPad.
+
+### Build `2026-11-17pm` · branch `enemy-card-topright` (over build `2026-11-17pe` on the same branch; not pushed, not merged) · THE ENEMY ROBOT'S STATUS CARD
+- **The ask** (the owner, 2026-12-23, of build `pe`'s plain rows): "I want it to look like a real like status card like an NFL sort of roster card thing with like bars and interlocking elements of the whole card that displayed different parts of the kit".
+- **Built** (`js/cardfan.js` `_cfRobPlate`, CSS in game.html): the top-right enemy robot card is now a broadcast roster/status card in its team colour — big portrait plate with element band, name/CHALLENGER plate, overlapping gold SYNC badge (INSTINCT level + tick segments), angled interlocking panels with ENERGY BANK as the hero stat (big count, glowing segmented energy chips), HAND and FORMS UP (energy dots on its forms inside that panel), and a DECK strip with remaining segmented bar and DRAWS badge. Same public counts only, never which cards or its plan; readable rail/recap/log shifted under the taller card.
+- **Checked:** see the build report (`conduit-robot-card-topright-2026-12-23.md`): tests and play.html screenshots (battle + closeup). Not human-playtested, not seen on a real iPad.
+
+### Build `2026-11-17pe` · branch `enemy-card-topright` (over main's `2026-11-17pb`; not pushed, not merged) · THE ENEMY ROBOT'S CARD AT THE TOP RIGHT, WITH ITS KIT
+- **The ask** (the owner, 2026-12-23, correcting build `pc`): "No that's not what I was talking about ... whenever you're in a battle and you see the enemy robots card it says their instinct level and stuff that needs to be upgraded and put in the top right", with "bars and icons for the different pieces of his kit".
+- **Reverted:** build `pc`'s follower enemy-card move — that card is back bottom-left exactly as on main.
+- **Built** (`js/cardfan.js` `_cfRobPlate`/`_cfRobInfo`, CSS in game.html): the Circuit robot's card is a glass pane at the battle's top right (it topped the squad's stack over YOU's), its kit as icon + bar rows — INSTINCT level/ticks, ENERGY BANK against its cap, HAND against its cap, DECK + DRAWS, FORMS standing, energy dots on its forms. Counts only, never which cards or its plan. The readable rail/recap/log sit under it, no overlap.
+- **Checked:** see the build report (`conduit-robot-card-topright-2026-12-23.md`): tests and play.html battle screenshots. Not human-playtested, not seen on a real iPad.
+
 ### Build `2026-11-17pa` · branch `roster-grid` (over main's `2026-11-17on`; not pushed, not merged) · THE ROSTER GRID, FITTED, NO SCROLLBAR
 - **The ask** (the owner, 2026-12-23, of the class grid screenshot): "make sure that that grid is fitted within the little window there and get rid of the scroll bar and it will make it slicker in some way that keeps that diagonal design".
 - **Built** (`js/commandcenter.js` `_ccGridFit`, CSS in game.html): the groups are laid out in columns and the tiles auto-scaled (112px down to 72px, picture/name/equip tabs with them) to the biggest size that puts every group inside the slanted pane at once — class as one column of three sections, element/species as several columns of sections. Content inset from both slanted edges (no header crossing the diagonal); a sheen and hairlines run along the slant; tiles and pane keep the -9deg diagonal. No scrollbar ever shown; a roster too big even at the smallest tile scrolls invisibly. Grouping/filters/index pop-out/drag-into-team unchanged.
