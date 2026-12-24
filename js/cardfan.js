@@ -106,6 +106,16 @@ function _cfPlate(c, ch, f) {
     if (!you && f && typeof glassOn === "function" && glassOn()) { const K = _cfCubs(f, en.length); h += K.html; c.style.setProperty("--m", String(en.length)); c.style.setProperty("--cs", K.cs + "px"); c.style.setProperty("--cx", CF_CUBS.x + "px"); }   // (THE GLASS LOOK: its cubbies, the energy in them)
     c.innerHTML = h;
     const pic = c.querySelector(".cf-pic"); if (pic) pic.appendChild(_cfThumb(f || {}, you, col, ch.getAttribute("data-n") === "2" ? 2 : 0));
+    // DICE CORE (owner 2026-12-24): little dice-core button bottom-right on its battle roster card, public live face, tap to inspect mods / open the upgrade
+    // screen; creature-Instinct ticks ON THE FOLLOWER plate, never on the die.
+    if (!you && f && typeof diceChipButton === "function") {
+        const chip = diceChipButton(f, "cf-dice"); if (chip) c.appendChild(chip);
+        if (typeof diceTicksOf === "function") { const tk = document.createElement("span"); tk.className = "cf-dticks" + (diceUpgradesReady(f) > 0 ? " ready" : "");
+            const n = diceUpgradesReady(f) > 0 ? 3 : diceTicksOf(f) % 3;
+            tk.title = "Creature Instinct " + (diceTicksOf(f) % 3) + "/3" + (diceUpgradesReady(f) > 0 ? " · UPGRADE READY — tap its die" : "");
+            for (let i = 0; i < 3; i++) { const d = document.createElement("i"); if (i < n) d.className = "on"; tk.appendChild(d); }
+            c.appendChild(tk); }
+    }
     const ri = role ? c.querySelector(".cf-role") : null; if (ri) ri.appendChild(_cfRoleIcon(role));
 }
 // THE CUBBIES (the glass look, docs/UI-STYLE.md; the owner, 2026-12-20: "Cubbies for the energy on the roster side bar", "up to its Ultimate"; the draft approved, "Keep it"): under a

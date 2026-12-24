@@ -727,6 +727,8 @@ function _ccMakeCard(r) {
     card.appendChild(_ccEl("div", "cc-tick", "✓")); card.appendChild(_ccEl("div", "cc-no"));   // (cc-no: the slot number of a squad member, in the carousel's strip)
     // INFO on the card: the glass pop-out with its index (js/unitinfo.js; the owner, 2026-12-23: the index "needs to be found also in the
     // roster in the command center roster"). The INFO button, and a tap on the follower's picture, open it; neither selects the card.
+    // NO dice icon on command-center roster cards (owner 2026-12-24: "I do not want the dice icon there") — the die lives
+    // inside the creature view (INFO pop-out, js/unitinfo.js) and on the battle roster / mini squad roster (js/cardfan.js).
     const inf = _ccEl("button", "cc-info", "INFO"); inf.setAttribute("aria-label", "Info"); _ccClick(inf, () => { if (typeof unitInfoOpen === "function") unitInfoOpen(r.unit); }); card.appendChild(inf);
     cv.title = "INFO"; _ccClick(cv, () => { if (typeof unitInfoOpen === "function") unitInfoOpen(r.unit); });
     _ccClick(card, () => {

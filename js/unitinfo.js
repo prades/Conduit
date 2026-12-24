@@ -192,7 +192,7 @@ function unitInfo(a) { return followerInfo(a); }
 // ── THE OVERLAY: the glass pop-out with its index (2026-12-23, see the header) ──
 let _uiLive = null;   // the living stage while the pop-out is open: { stage, raf } (view3d/indexstage.js)
 function _uiLiveStop() { if (!_uiLive) return; const L = _uiLive; _uiLive = null; if (L.raf) cancelAnimationFrame(L.raf); try { L.stage.close(); } catch (e) {} }
-function unitInfoClose() { _uiLiveStop(); const r = document.getElementById("unitInfo"); if (r && r.parentNode) r.parentNode.removeChild(r); }
+function unitInfoClose() { _uiLiveStop(); const r = document.getElementById("unitInfo"); if (r) { const p = r.querySelector(".dc-panel"); if (p && p._dcStop) p._dcStop(); if (r.parentNode) r.parentNode.removeChild(r); } }
 // the living creature over the picture: its model's id (its form's, or its egg's), the 3D view's stage, one frame loop.
 // Returns true when the model stands; false leaves the picture (no view yet, no model, a fault — never the pop-out's fault).
 function _uiLiveStart(stageEl, info) {
@@ -307,11 +307,24 @@ function unitInfoShow(info, tab) {
     if (a.maxHealth) { const hp = _uiEl("div", "ui-hp"); const bar = _uiEl("div", "ui-hpbar"); const fill = _uiEl("div", "ui-hpfill");
         fill.style.width = Math.max(0, Math.min(100, (a.health || 0) / a.maxHealth * 100)) + "%"; bar.appendChild(fill); hp.appendChild(bar);
         hp.appendChild(_uiEl("div", "ui-hpword", Math.max(0, Math.round(a.health || 0)) + " / " + Math.round(a.maxHealth) + " HP")); stage.appendChild(hp); }
+    // its die, on the creature card inside the creature view (owner 2026-12-24: click the creature in the roster, see the
+    // dice on its card there; roster spots are reserved for follower items). Tap = inspect mods. No energy art behind it.
+    if (info.unit && typeof diceChipButton === "function") {
+        const openDice = () => { const p = diceCorePanel(info.unit, () => { if (p._dcStop) p._dcStop(); p.remove(); card.classList.remove("dc-open"); }); card.classList.add("dc-open"); card.appendChild(p); };
+        const chip = diceChipButton(info.unit, "ui-dice", openDice); if (chip) stage.appendChild(chip);
+    }
     card.appendChild(stage);
     const main = _uiEl("div", "ui-main");
     const head = _uiEl("div", "ui-head");
     const ht = _uiEl("div", "ui-ht"); ht.appendChild(_uiEl("div", "ui-title", info.title)); ht.appendChild(_uiEl("div", "ui-sub", info.sub)); head.appendChild(ht);
     const x = _uiEl("button", "ui-close", "✕"); x.setAttribute("aria-label", "Close"); x.addEventListener("click", () => unitInfoClose()); head.appendChild(x); main.appendChild(head);
+    // THE DICE CORE (the owner, 2026-12-24: a button on this pop-up, in both rosters — this same pop-out is what the Command Center roster and
+    // the bottom squad roster both open, so the button lives here once): inspect its species die in 3D and tune one face (js/dicecore.js).
+    if (info.unit && typeof diceCorePanel === "function") {
+        const dc = _uiEl("button", "ui-dicecore", "◆  INSPECT DICE CORE");
+        dc.addEventListener("click", () => { const p = diceCorePanel(info.unit, () => { if (p._dcStop) p._dcStop(); p.remove(); card.classList.remove("dc-open"); }); card.classList.add("dc-open"); card.appendChild(p); });   // dc-open hides the INFO contents + card glass so the dice panel blurs the live world, not a double tint (owner 2026-12-24)
+        main.appendChild(dc);
+    }
     // THE INDEX: across the top of the pop-out, like the tabs of a binder; flip arrows and dots under the page
     const tabs = _uiEl("div", "ui-tabs"); tabs.setAttribute("role", "tablist");
     const scrollWrap = _uiEl("div", "ui-scrollwrap");
