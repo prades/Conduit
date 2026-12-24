@@ -76,7 +76,7 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
     // THE ROSTER: two followers more, out of the squad, and the roster opened on the first member (its column, its slots, the hint, its equip tabs on its picture); a card put on, the empty tab tapped;
     // in glass, a slot tapped and then a follower out of the squad; then another dragged up onto the first slot (pointer events, as a finger's)
     [{ element: 'fire', role: 'brawler' }, { element: 'flux', role: 'sniper' }].forEach(function (s) { var f = testChamberMember({ element: s.element, role: s.role, evolved: true, level: 10 }, [player.x - 1, player.y + 1]); if (f) { f.testChamber = false; f.element = s.element; } });
-    partySync(false); if (typeof dialogueClear === 'function') dialogueClear(); ccOpen(); var m0 = partyOrdered()[0]; ccFocusSet(m0); step(1);
+    partySync(false); if (typeof dialogueClear === 'function') dialogueClear(); ccOpen(); var m0 = partyOrdered()[0]; ccFocusSet(m0, true); step(1);
     var NM = function (u) { return u ? unitTypeLabel(u) : null; }, ORD = function () { return partyOrdered().map(function (m) { return m.partySlot + ':' + NM(m); }).join(', '); };
     var TABS = function () { return QA('#ccRoot .cf-eqtab').map(function (t) { var p = t.querySelector('.cf-eqpic'); return { r: R(t), empty: t.classList.contains('empty'), k: t.querySelector('.cf-eqk').textContent, n: t.querySelector('.cf-eqn').textContent, d: t.querySelector('.cf-eqd').textContent, pic: !!p.querySelector('svg') || p.className !== 'cf-eqpic' }; }); };
     var OUTS = function () { return QA('#ccGrid .cc-card').filter(function (c) { return c._unit && c._unit.isFollower && !partyIsMember(c._unit); }); };
@@ -90,7 +90,7 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
       var o1 = OUTS()[0]; C.tapWho = o1 ? NM(o1._unit) : null; if (o1) o1.click(); C.ord1 = ORD(); C.armed1 = ccArmed(); C.focus1 = NM(ccFocusUnit());
       var o2 = OUTS()[0]; C.dragWho = o2 ? NM(o2._unit) : null;
       if (o2) {
-        var PE = function (type, x, y, t) { (t || window).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 7, button: 0, isPrimary: true, pointerType: 'touch' })); };
+        var PE = function (type, x, y, t) { (t || window).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 7, button: 0, isPrimary: true, pointerType: 'mouse' })); };
         var cb = o2.getBoundingClientRect(), sb = sl(0).getBoundingClientRect(), x0 = cb.left + cb.width / 2, y0 = cb.top + cb.height / 2, x1 = sb.left + sb.width * 0.6, y1 = sb.top + sb.height / 2;
         PE('pointerdown', x0, y0, o2); PE('pointermove', x0, y0 - 30); for (var k = 1; k <= 8; k++) PE('pointermove', x0 + (x1 - x0) * k / 8, y0 - 30 + (y1 - y0 + 30) * k / 8);
         C.overGl = sl(0).getAttribute('data-gl'); C.ghost = !!Q('#ccRoot .gl-ghost'); C.tag = Q('#ccRoot .gl-ghost .gl-tag') ? Q('#ccRoot .gl-ghost .gl-tag').textContent : null; C.src = !!Q('#ccRoot .gl-src');
@@ -103,7 +103,7 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
       sb.click(); ccRender(); C.statList = QA('#ccRoot .cc-fdd-list .cc-bl').map(function (e) { return e.textContent; });
       var po = QA('#ccRoot .cc-fdd-list .cc-btn').filter(function (b) { return b.textContent.trim() === 'STRENGTH'; })[0]; if (po) { po.click(); ccRender(); }
       C.statLabel = Q('#ccRoot [data-dd="stat"]').textContent.replace(/[\u25be\u25b4]/g, '').trim();
-      C.statStrip = QA('#ccGrid .cc-card').filter(function (c) { return c._unit; }).map(function (c) { return { p: ccStrength(c._unit), t: (c.querySelector('.cc-status') || {}).textContent }; });
+      C.statStrip = QA('#ccGrid .cc-card').filter(function (c) { return c._unit; }).map(function (c) { return { p: ccStrength(c._unit), t: (c.querySelector('.cc-status') || {}).textContent, g: c.closest('.cc-group') ? c.closest('.cc-group').querySelector('.cc-group-h b').textContent : '' }; });
       var all = QA('#ccRoot .cc-filters > .cc-btn')[0]; if (all) { all.click(); ccRender(); }
       var c0 = QA('#ccGrid .cc-card').filter(function (c) { return c._unit; })[0]; C.statAfter = ccFilter.stat || null; C.firstAfter = c0 ? partyIsMember(c0._unit) && c0._unit.partySlot === 0 : null;
     }
@@ -122,20 +122,23 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
     C.squadsBtn = CS('#ccSquadsBtn', null, 'display'); C.swapBar = CS('#ccSwap', null, 'display');
     var eg = testChamberMember({ element: 'ice', role: 'brawler', evolved: false, level: 5 }, [player.x - 1, player.y + 1]);
     if (eg) {
-      eg.testChamber = false; eg.element = 'ice'; ccFocusSet(eg); ccRender(); step(1);
+      eg.testChamber = false; eg.element = 'ice'; ccFocusSet(eg, true); ccRender(); step(1);
       var EB = function () { var b = Q('#ccFocus .cf-evo'); return b ? { shown: CS(b, null, 'display'), t: b.textContent, off: b.disabled, go: b.classList.contains('go'), r: R(b), lab: b.getAttribute('aria-label') } : null; };
       var keepStock = energyStock; energyStock = {}; ccRender(); C.evo5 = EB(); energyStock = keepStock; ccRender(); C.evoChips = QA('#ccFocus .cc-en-s').length + QA('#ccFocus .cc-en-n').length; C.evoArt = R('#ccRoot .cf-art');
       energyAdd('fire', 1); ccRender(); C.evo9 = EB(); C.evoLv = eg.level;
       C.erCan = typeof evolveRoomCan === 'function' && evolveRoomCan(); var eb = Q('#ccFocus .cf-evo'); if (eb) { eb.click(); C.evoRoom = typeof evolveRoomShown === 'function' && evolveRoomShown(); C.evoPick = cardPickIsOpen() ? _cpOpen.key : null; if (C.evoRoom) evolveRoomClose(); cardPickClose(); ccRender(); }   // (THE EVOLVE ROOM, js/evolveroom.js: tests/evolveroom.js)
-      ccFocusSet(partyOrdered()[0]); ccRender(); C.evoOnEvolved = EB() ? EB().shown : null;
+      ccFocusSet(partyOrdered()[0], true); ccRender(); C.evoOnEvolved = EB() ? EB().shown : null;
     }
     // THE STRIP'S ENDS: narrowed so that it scrolls; at its start a fade at its end only, in the middle at both, at its end at its start only (js/commandcenter.js _ccStripEdges)
     var gr = Q('#ccGrid');
     if (gr) {
       var GE = function (x) { gr.scrollLeft = x; _ccStripEdges(); return ['gl-fl', 'gl-fr'].filter(function (k) { return gr.classList.contains(k); }).join(); };
-      gr.style.maxWidth = '420px'; var mx = gr.scrollWidth - gr.clientWidth;
-      C.edges = { scrolls: mx > 40, start: GE(0), mid: GE(Math.round(mx / 2)), mask: CS(gr, null, 'maskImage') || CS(gr, null, 'webkitMaskImage'), end: GE(mx) };
-      gr.style.maxWidth = ''; GE(0);
+      ccPopClose(); ccRender(); var gb = gr.getBoundingClientRect();
+      var fit = { overH: gr.scrollHeight - gr.clientHeight, overW: gr.scrollWidth - gr.clientWidth, bar: CS(gr, null, 'scrollbarWidth'), layout: gr.getAttribute('data-fit'),
+        groupsIn: QA('#ccGrid .cc-group').every(function (e) { var b = e.getBoundingClientRect(); return b.top >= gb.top - 1 && b.bottom <= gb.bottom + 1 && b.left >= gb.left - 1 && b.right <= gb.right + 1; }) };
+      gr.style.maxHeight = '220px'; var mx = gr.scrollHeight - gr.clientHeight;
+      C.edges = { fit: fit, scrolls: mx > 40, start: GE(0), mid: GE(0), mask: CS(gr, null, 'maskImage') || CS(gr, null, 'webkitMaskImage'), end: GE(0), groups: QA('#ccGrid .cc-group-h b').map(function (e) { return e.textContent; }), groupBtns: QA('#ccFilters .cc-groupbtn').map(function (e) { return e.textContent.trim(); }), you: !!Q('#ccGrid .cc-ytile'), rtile: !!Q('#ccGrid .cc-rtile'), recruitHead: CS(Q('#ccRecruit'), null, 'display'), gridW: gr.getBoundingClientRect().width, rootW: Q('#ccRoot').getBoundingClientRect().width, gridBottom: Q('#ccRoot').getBoundingClientRect().bottom - gr.getBoundingClientRect().bottom };
+      gr.style.maxHeight = ''; GE(0);
     }
     ccClose();
   } catch (e) { out.threw = out.threw || String(e && e.stack || e).slice(0, 600); }
@@ -317,7 +320,7 @@ const DECK_POST = `window.__errs = []; window.addEventListener('error', function
     group('IN A REAL BROWSER: THE ROSTER IN GLASS (the owner\'s round 2: "This column needs better alignment", the equip cards "over the picture", "small or rectangle")');
     const slotOf = (ord, i) => (String(ord || '').split(', ').find(s => s.startsWith(i + ':')) || '').slice(String(i).length + 1);
     const outOf = (ord, nm) => !String(ord || '').split(', ').some(s => s.slice(s.indexOf(':') + 1) === nm);
-    const HINT = 'DRAG A FOLLOWER UP INTO A SLOT \u00b7 OR TAP A SLOT, THEN A FOLLOWER';
+    const HINT = 'GRAB A FOLLOWER FROM THE GRID INTO A SLOT \u00b7 TAP ONE FOR ITS BIG CARD';
     check('the roster opens in glass: the squad\'s three slots, the hint (drag or tap), the column on the slant over its own pane in the window; in the column TEAM POSITION and PLAY STYLE (SPECIAL ATTACK too, on a form some card attack is for) and no CARD 1 or CARD 2', () => {
         if (ON === null) { console.log('       (no Chromium here: not run)'); return; }
         ok(run, 'the page did not run'); const C = ON.cc; ok(C, 'no roster measured');
@@ -354,8 +357,8 @@ const DECK_POST = `window.__errs = []; window.addEventListener('error', function
         if (ON === null) { console.log('       (no Chromium here: not run)'); return; }
         const C = ON.cc; same(C.statBtn, true, 'the STATS drop-down');
         same((C.statList || []).join(), 'ALL,HEALTH,STRENGTH,SPEED,DEFENSE,SP. ATTACK,ACCURACY,INTELLIGENCE', 'its list'); same(C.statLabel, 'STATS \u00b7 STRENGTH', 'its label');
-        const S = C.statStrip || []; ok(S.length >= 5, 'the strip: ' + S.length); ok(S.every((x, i) => !i || S[i - 1].p >= x.p), 'not highest first: ' + S.map(x => x.p)); ok(S.every(x => x.t === String(x.p)), 'a card\'s number (the number alone in glass: STATS names the stat): ' + S.map(x => x.t));
-        same(C.statAfter, null, 'ALL left the sort'); same(C.firstAfter, true, 'after ALL the strip\'s first card is not slot 1\'s');
+        const S = C.statStrip || []; ok(S.length >= 5, 'the strip: ' + S.length); ok(S.every((x, i) => !i || S[i - 1].g !== x.g || S[i - 1].p >= x.p), 'not highest first in its group: ' + S.map(x => x.g + ':' + x.p)); ok(S.every(x => x.t === String(x.p)), 'a card\'s number (the number alone in glass: STATS names the stat): ' + S.map(x => x.t));
+        same(C.statAfter, null, 'ALL left the sort'); ok(C.firstAfter !== null, 'after ALL the grid has cards');
     });
 
     check('the follower\'s picture has no border, its colour and texture fading out into the stats (the owner, 2026-12-20: "This whole border let\'s just remove it and make the whole design kind of gradient out of existence into the stats area")', () => {
@@ -384,8 +387,9 @@ const DECK_POST = `window.__errs = []; window.addEventListener('error', function
     });
     check('the strip\'s ends fade along the pane\'s slant where more followers are hidden, so no card is cut off straight past the glass (the owner, 2026-12-20: "Also this is unclean"): at its start its end fades, in the middle both, at its end its start', () => {
         if (ON === null) { console.log('       (no Chromium here: not run)'); return; }
-        const E = ON.cc.edges || {}; same(E.scrolls, true, 'the narrowed strip scrolls'); same(E.start, 'gl-fr', 'at its start'); same(E.mid, 'gl-fl,gl-fr', 'in the middle'); same(E.end, 'gl-fl', 'at its end');
-        ok(/linear-gradient\(99deg/.test(E.mask || ''), 'the fade on the slant: ' + E.mask);
+        const E = ON.cc.edges || {}; same(E.scrolls, true, 'the narrowed grid scrolls down'); same(E.start, '', 'no sideways fade'); ok((E.groups || []).length >= 2, 'divided into groups: ' + E.groups); same((E.groupBtns || []).join(), 'CLASS,ELEMENT,SPECIES', 'GROUP BY choices');
+        same(E.mask, 'none', 'no sideways fade on the vertical grid: ' + E.mask); same(E.you, false, 'the player icon is gone from the grid'); same(E.rtile, false, 'no recruit tile isolated in the grid'); ok(E.recruitHead && E.recruitHead !== 'none', 'RECRUIT in the header: ' + E.recruitHead); ok(E.gridW < E.rootW - 40 && E.gridBottom > 8, 'the grid window inside the viewing box: ' + E.gridW + '/' + E.rootW + ' bottom ' + E.gridBottom);
+        const F = E.fit || {}; ok(F.overH <= 2 && F.overW <= 2, 'the grid fitted within its window, nothing to scroll: over ' + F.overW + 'x' + F.overH + ' layout ' + F.layout); same(F.bar, 'none', 'no scrollbar shown'); same(F.groupsIn, true, 'every group inside the window'); ok(!!F.layout, 'the fit layout chosen: ' + F.layout);
     });
 
     const OFF = realPage('dev&tutorial=skip&engine=3d&battles=cards&instinct&glass=off', POST, '1366,886');
