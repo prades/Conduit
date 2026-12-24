@@ -186,7 +186,8 @@ function _cbDiceBegin() {
             if (_cbSquad().indexOf(u) >= 0) { for (let i = 0; i < n; i++) if (_cb.en && _cb.en.hand.length < cardBattleBankCap()) _cb.en.hand.push(u.element); }
             else if (typeof circuitEnergyGive === "function") circuitEnergyGive(u, u.element, n); },
         tech: u => { const m = _cb.cd.get(u); if (m) for (const id in m) m[id] = 0; },
-        say: (u, face, bonus) => { _cbLogAdd(_cbLogName(u) + " \u00b7 DICE " + (bonus ? "BONUS " : "") + diceFaceLabel(face), _cbSquad().indexOf(u) >= 0 ? "you" : "foe");
+        say: (u, face, bonus) => { const tr = typeof diceTraitOf === "function" ? diceTraitOf(u) : "";
+            _cbLogAdd(_cbLogName(u) + " \u00b7 DICE " + (bonus ? "BONUS " : "") + (face === "fumble" ? "RECKLESS " : face === "block" && tr === "tank" ? "TANK " : "") + diceFaceLabel(face) + (face === "block" && tr === "tank" ? " (+1 energy)" : ""), _cbSquad().indexOf(u) >= 0 ? "you" : "foe");
             if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: u.x, y: u.y - 0.4, text: "\u25c6 " + diceFaceLabel(face), color: "#ffd97a", size: 13, life: 70, vy: -0.04 }); },
     });
 }
@@ -196,7 +197,8 @@ function _cbDiceRound() {
     if (!diceScheduledRound(_cb.round)) return;
     const units = _cbSquad().concat(_cb.foes || []).filter(u => u && !u.dead && u.health > 0);
     diceRollAll(units);   // public, both sides
-    for (const u of _cb.foes || []) while (u && !u.dead && diceUpgradesReady(u) > 0 && diceAutoUpgrade(u)) {}   // robots auto-select by behaviour
+    // (NO auto-select, owner 2026-12-24: the behavior is just the type of dice that you get — upgrades are picked by hand;
+    // robots do not spend theirs until a robot upgrade-pick exists. Their trait die still rolls in public.)
     _cbRefresh();
 }
 function _cbBegin(foe, far) {
@@ -1693,7 +1695,8 @@ function _cbPinLabel(V, a) {
         for (let i = 0; i < n; i++) { const cx = b0 + side * (2 * k + r + i * r * 2.6); ctx.beginPath(); ctx.arc(cx, cy, r + k, 0, Math.PI * 2); ctx.fillStyle = "rgba(5,8,18,0.9)"; ctx.fill(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = typeof energyColor === "function" ? energyColor(E[i]) : "#cfd8e3"; ctx.fill(); }
         if (E.length > n) { font(px * 0.7); ctx.textBaseline = "middle"; ctx.textAlign = side > 0 ? "left" : "right"; const w = "+" + (E.length - n), wx = b0 + side * (2 * k + n * r * 2.6 + r); ctx.strokeText(w, wx, cy); ctx.fillStyle = "#ffffff"; ctx.fillText(w, wx, cy); ctx.textBaseline = "bottom"; } } }
     { const tg = cardBattleTagged(a); if (tg) { font(px * 0.82); ctx.textBaseline = "top"; const w = CARD_TAG.word + " \u00d7" + tg.mult, wy = y + bar / 2 + 3 * k + enRow; ctx.strokeText(w, tx, wy); ctx.fillStyle = CARD_TAG.col; ctx.fillText(w, tx, wy); ctx.textBaseline = "bottom"; } }   // (TAG TEAM's mark, 2026-12-19: its word under the line at the pin's end, in the mark's colour)
-    { const dl = typeof diceLiveLabel === "function" ? diceLiveLabel(a) : ""; if (dl) { font(px * 0.82); ctx.textBaseline = "top"; const w = "\u25c6 " + dl, wy = y + bar / 2 + 3 * k + enRow;   // (DICE: the enemy's public face on its pin)
+    { const dl = typeof diceLiveLabel === "function" ? diceLiveLabel(a) : "", tr = typeof diceTraitOf === "function" ? diceTraitOf(a).toUpperCase() : "";
+      if (tr || dl) { font(px * 0.82); ctx.textBaseline = "top"; const w = "\u25c6 " + [tr, dl].filter(Boolean).join(" \u00b7 "), wy = y + bar / 2 + 3 * k + enRow;   // (DICE: enemy trait + public face on its pin)
         ctx.strokeText(w, tx, wy); ctx.fillStyle = "#ffd97a"; ctx.fillText(w, tx, wy); ctx.textBaseline = "bottom"; } }
     // its conditions: small hexagons hanging under the line's far end, coming back towards the pin
     if (m) { let n = 0; for (let i = 0; i < CB_PIN_COND.length && n < CARD_BATTLE.pin.icons; i++) { if (!(m & (1 << i))) continue; const [, cc, icon, letter] = CB_PIN_COND[i], cx = b1 - side * (iq + n * iq * 2.15), cy = y + bar / 2 + 2 * k + iq;
@@ -1743,7 +1746,8 @@ function _cbPinGlass(G, a, S) {
     ctx.lineWidth = Math.max(2, 3 * k); ctx.strokeStyle = ink; ctx.strokeText(name, tx, tyb); ctx.fillStyle = "#ffffff"; ctx.fillText(name, tx, tyb);
     if (lvw) { const lh = Math.round(px * 0.62) + 5 * k, lx = side > 0 ? b1 - lvW : b1, ly = tyb - px * 0.86; _cbGlassPath(lx, ly, lx + lvW, ly + lh, 3 * k); ctx.fillStyle = "rgba(4,10,24,0.55)"; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = Math.max(1, k); ctx.stroke();
         ctx.font = "700 " + Math.round(px * 0.62) + "px " + Q.face; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#ffffff"; ctx.fillText(lvw, lx + lvW / 2, ly + lh / 2 + 0.5 * k); }
-    { const dl = typeof diceLiveLabel === "function" ? diceLiveLabel(a) : ""; if (dl) { font(px * 0.82); ctx.textAlign = side > 0 ? "left" : "right"; ctx.textBaseline = "top"; const w = "\u25c6 " + dl, wy = y1 + 3 * k; ctx.lineWidth = Math.max(2, 3 * k); ctx.strokeStyle = ink; ctx.strokeText(w, tx, wy); ctx.fillStyle = "#ffd97a"; ctx.fillText(w, tx, wy); } }   // (DICE: the enemy's public face under its glass pin)
+    { const dl = typeof diceLiveLabel === "function" ? diceLiveLabel(a) : "", tr = typeof diceTraitOf === "function" ? diceTraitOf(a).toUpperCase() : "";
+      if (tr || dl) { font(px * 0.82); ctx.textAlign = side > 0 ? "left" : "right"; ctx.textBaseline = "top"; const w = "\u25c6 " + [tr, dl].filter(Boolean).join(" \u00b7 "), wy = y1 + 3 * k; ctx.lineWidth = Math.max(2, 3 * k); ctx.strokeStyle = ink; ctx.strokeText(w, tx, wy); ctx.fillStyle = "#ffd97a"; ctx.fillText(w, tx, wy); } }   // (DICE: enemy trait + public face under its glass pin)
     { const tg = cardBattleTagged(a); if (tg) { font(px * 0.82); ctx.textAlign = side > 0 ? "left" : "right"; ctx.textBaseline = "top"; const w = CARD_TAG.word + " \u00d7" + tg.mult, wy = y1 + 3 * k; ctx.lineWidth = Math.max(2, 3 * k); ctx.strokeStyle = ink; ctx.strokeText(w, tx, wy); ctx.fillStyle = CARD_TAG.col; ctx.fillText(w, tx, wy); } }   // (TAG TEAM's mark under the slab at the pin's end)
     // its conditions: small hexagons hanging under the slab's far end, coming back towards the pin
     if (m) { let n = 0; for (let i = 0; i < CB_PIN_COND.length && n < CARD_BATTLE.pin.icons; i++) { if (!(m & (1 << i))) continue; const [, cc, icon, letter] = CB_PIN_COND[i], cx = b1 - side * (iq + n * iq * 2.15), cy = y1 + 2 * k + iq;
@@ -2927,6 +2931,7 @@ const CARD_CHANCE = {
     // PROVISIONAL: the words; AMPED's +25% on the attack it is put on too; AFFINITY only on an attack that takes the energy's bonus; HANDOFF's ally the one beside the enemy nearest the card's
     // follower; DEAD MAN'S SWITCH's 3 Instinct paid as 3 of the squad's levels (a trick card since 2026-12-20).
     raw_power:     { name: "RAW POWER", tc: 5, el: null, role: null, cost: 1, attack: true, mult: 1.5, raw: true, tgt: "One of its attacks", shape: "attack", face: "<<That attack:>> {{×1.5}} damage. It puts on no status." },
+    temper:        { name: "TEMPER", tc: 5, dice: true, el: null, role: null, cost: 1, self: true, notTurn: true, mark: true, now: true, temper: true, tgt: "Itself", shape: "self", face: "Its showing dice face upgraded: modifier {{+0.25}}, {{1 round}}. Never wasted." },
     honed_edge:    { name: "HONED EDGE", tc: 5, el: null, role: null, cost: 1, attack: true, mult: 1.5, cond: "slash", tgt: "One of its attacks", shape: "attack", face: "<<That attack:>> {{×1.5}} damage if it is Slashing." },
     affinity:      { name: "AFFINITY", tc: 5, el: "electric", role: null, cost: 1, attack: true, mult: 1, affinity: 2, tgt: "One of its attacks", shape: "attack", face: "<<That attack:>> each energy of its own element on it adds {{20%}}, not 10%." },
     amped:         { name: "AMPED", tc: 5, el: "electric", role: null, cost: 1, attack: true, mult: 1.25, amp: 2, tgt: "One of its attacks", shape: "attack", face: "<<That attack:>> {{+25%}} damage, and its next {{2}} basic hits too." },
@@ -4051,7 +4056,7 @@ function _cbDeckCards(f, all) {   // its cards with the deck: its own (its BLOCK
         if ((c.kind === "chance" && c.id) || (c.kind === "block" && c.hand)) { const t = tacticType(c.kind === "block" ? "block" : c.id); if (t) { c.ttype = t; c.tag = TACTIC_TYPE_WORDS[t]; } const G = c.kind === "chance" && CARD_CHANCE[c.id] && CARD_CHANCE[c.id].guard;   // (G: a block card, MODIFYING the block)
             if ((t === "action" || t === "resonance") && (c.kind === "chance" || c.kind === "block") && c.hand && c.ready && !c.queued && !c.placed && _cbSpent(f)) { c.ready = false; c.why = c.st = _cbTurnSay(f, all); }   // (RESONANCE: the follower's turn, as an ACTION card)
             else if ((t === "action" || t === "resonance") && c.hand && c.ready && !c.queued && !c.placed && _cbLastThing(f)) { const W = _cbModsWaiting(f), k = Object.keys(W)[0]; if (k) { c.ready = false; c.why = c.st = _cbModsSay(W, k); } }   // (THE PLAYTEST: it would leave the MODIFY cards on its attack to waste)
-            else if (t === "modify" && c.hand && c.ready && !c.placed && _cbSpent(f) && (G ? !_cbBlockTurn(f) : !_cb.orders.some(o => o.f === f && (o.kind === "basic" || o.kind === "move" || o.kind === "ult")))) { c.ready = false; c.why = c.st = _cbTurnSay(f, all); }   // (a MODIFY card on one whose turn is not an attack: it would be wasted; a block card, on one whose turn is not its block)
+            else if (t === "modify" && c.hand && c.ready && !c.placed && _cbSpent(f) && !(CARD_CHANCE[c.id] && CARD_CHANCE[c.id].temper) && (G ? !_cbBlockTurn(f) : !_cb.orders.some(o => o.f === f && (o.kind === "basic" || o.kind === "move" || o.kind === "ult")))) { c.ready = false; c.why = c.st = _cbTurnSay(f, all); }   // TEMPER never wasted, even with no attack ordered: never greyed for that
             else if (G && c.hand && c.ready && !c.placed && !_cbBlockTurn(f) && _cbLastThing(f)) { const W = _cbModsWaiting(f), k = Object.keys(W)[0]; if (k) { c.ready = false; c.why = c.st = _cbModsSay(W, k); } } }   // (its block would be its turn and leave the MODIFY cards on its attack to waste)
         else if ((c.kind === "basic" || c.kind === "move" || c.kind === "ult") && f._cbMods && f._cbMods.length) { const n = f._cbMods.filter(m => m.on === c.kind).map(m => m.C.name); if (n.length) c.mods = n; }
         else if (c.kind === "block" && !c.hand) { const n = (_cb.tcPlaced || []).filter(r => r.f === f && r.C && r.C.guard).map(r => r.C.name); if (n.length) c.mods = n; } }   // (its block's cards, §9.33)
@@ -4340,9 +4345,9 @@ function _cbModsMerge(L, target, source, hit) {   // the MODIFY cards on one att
 }
 function cardBattleModify(f, id, on) { return _cbTcPlace(f, id, null, on); }   // (CARD TYPES: a MODIFY card dropped on one of f's attack cards)
 function _cbModAt(D, ev) {   // a MODIFY card over one of a follower's attack cards: { f, on }, else null
-    if (!D || D.kind !== "chance" || !CARD_BATTLE.typed || !cardBattleDeckOn() || typeof document === "undefined" || !document.elementFromPoint || !ev) return null; const C = CARD_CHANCE[D.id]; if (!C || !(C.attack || C.guard)) return null;
+    if (!D || D.kind !== "chance" || !CARD_BATTLE.typed || !cardBattleDeckOn() || typeof document === "undefined" || !document.elementFromPoint || !ev) return null; const C = CARD_CHANCE[D.id]; if (!C || !(C.attack || C.guard || C.temper)) return null;   // TEMPER dropped on an attack card tempers that follower (attack-first order)
     const u = document.elementFromPoint(ev.clientX, ev.clientY), ac = u && u.closest ? u.closest(".cb-card") : null, k = ac && ac.dataset ? ac.dataset.kind : null;
-    if (C.guard ? k !== "block" : (k !== "basic" && k !== "move" && k !== "ult")) return null;   // (a block card over a follower's own BLOCK, §9.33)
+    if (C.guard ? k !== "block" : (k !== "basic" && k !== "move" && k !== "ult")) return null;   // TEMPER over any of its attack cards, as a MODIFY card   // (a block card over a follower's own BLOCK, §9.33)
     const af = (ac.closest(".cb-col") || {})._f || (typeof cardFanUnit === "function" ? cardFanUnit(ac) : null); return af ? { f: af, on: k } : null;
 }
 function _cbHarmN(t) { let n = 0; for (const k of _CB_HARM) if (t && t[k] > 0) n++; if (t && t.frozen) n++; return n; }   // (REAP THE ROT: what _cbTcWash would take off)
@@ -4550,6 +4555,9 @@ function _cbTcSelf(f, C, live, mates, word) {
     if (C.roll) { word(f, C.name, "#ff8844"); return C.name + " · EACH ENEMY IT KNOCKS OUT: ITS ATTACKS +" + Math.round(C.roll * 100) + "%"; }
     if (C.dms) { word(f, "SWITCH ARMED", "#dd88ff"); return C.name + " · " + C.instinct + " INSTINCT PAID · THE ENEMY THAT KNOCKS IT OUT FALLS TOO"; }
     // THE PROS/CONS SET (2026-12-22): the order markers and FIELD RIG (adjacency at play only, the owner; the Technician can still attack)
+    if (C.temper) { const r = typeof diceTemperApply === "function" ? diceTemperApply(f) : null; word(f, "TEMPER", "#ffb04a");
+        return C.name + " \u00b7 " + (!r ? "NO DICE CORE IN THIS BATTLE" : r.gained ? "NO FACE SHOWING: GAINS POWER THIS ROUND"
+            : diceFaceLabel(r.face) + " TEMPERED" + (r.stacks > 1 ? " x" + r.stacks : "") + (r.mult ? " \u00b7 x" + r.mult.toFixed(2).replace(/0$/, "") : r.cut ? " \u00b7 CUTS TO x" + r.cut.toFixed(2).replace(/0$/, "") : "")); }
     if (C.hairTrigger) { word(f, "HAIR TRIGGER", "#ff8844"); return C.name + " \u00b7 IT ACTS FIRST \u00b7 ITS ATTACK \u221225% DAMAGE, ACCURACY \u221210"; }
     if (C.lateBloom) { word(f, "LATE BLOOM", elCol); return C.name + " \u00b7 IT ACTS LAST \u00b7 ITS ATTACK +50% DAMAGE"; }
     if (C.sightline) { word(f, "SIGHTLINE", elCol); return C.name + " \u00b7 ITS BASIC +1 HEX AND CANNOT MISS \u00b7 ITS NEXT MOVE 0"; }
