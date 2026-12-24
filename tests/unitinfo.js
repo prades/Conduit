@@ -98,6 +98,17 @@ function findChromium() {
     check('the buttons are wired on the roster card, the carousel\'s name and the phone roster card (source; the Clone Bay\'s went with it, 2026-12-11)', () => {
         ok(/cc-info[\s\S]{0,200}unitInfoOpen\(r\.unit\)/.test(rd('js/commandcenter.js')) && /_ccClick\(name, \(\) => \{ const f = _ccFocus; if \(f && f !== CC_YOU && typeof unitInfoOpen === "function"\) unitInfoOpen\(f\)/.test(rd('js/commandcenter.js')), 'Command Center'); ok(/"INFO"[\s\S]{0,260}unitInfoOpen\(r\.f\)/.test(rd('js/radialmenu.js')), 'phone roster');
     });
+    check('the living creature (2026-12-24): the pop-out starts the 3D stage over the picture, close stops it, no view/model leaves the picture (source)', () => {
+        const ui = rd('js/unitinfo.js');
+        ok(/_uiLiveStart\(artWrap, info\)/.test(ui) && /VIEW3D\.view\.indexStage/.test(ui) && /evolvedDef\(a\)/.test(ui) && /hdEggSheet\(a\)/.test(ui), 'stage start/model id');
+        ok(/function unitInfoClose\(\) \{ _uiLiveStop\(\);/.test(ui) && /cancelAnimationFrame/.test(ui) && /stage\.close\(\)/.test(ui), 'close stops the loop and lets the stage go');
+        ok(/indexStage\(cv\) \{ return view3dIndexStage/.test(rd('view3d/gameview.js')) && /'view3d\/indexstage\.js'/.test(rd('tools/view3d.js')), 'the 3D view carries the stage');
+        ok(/\.ui-live/.test(rd('game.html')) && /\.ui-artwrap/.test(rd('game.html')), 'stage frame CSS');
+        const st = rd('view3d/indexstage.js');   // straight on, flat grounded (the owner, 2026-12-24: the Rotshard turned to the side/diagonal)
+        ok(/face: 0\b/.test(st) && /body\.wrap\.rotation\.set\(0, STAGE\.face, 0\)/.test(st) && /body\.wrap\.position\.y = 0/.test(st), 'no side turn, no roll, no bob off the pedestal');
+        ok(!/ground\(x\)/.test(st) && /M\.rotWash/.test(st), 'its own flat base (pool/rubble) stands on the pedestal; the additive wash stays hidden');
+        ok(/id === 'rotshard'/.test(st) && /body\.upright\.rotation\.set\(0, 0, 0\)/.test(st), 'the Rotshard held upright in its index');
+    });
     const bin = findChromium();
     if (!bin) console.log('  (no Chromium here: skipped)');
     else {
@@ -115,6 +126,14 @@ function findChromium() {
           out.title = document.querySelector('#unitInfo .ui-title').textContent; out.secs = document.querySelectorAll('#unitInfo .ui-sec').length;
           out.openTab = document.querySelector('#unitInfo .ui-tab.on').textContent;
           out.chips = document.querySelectorAll('#unitInfo .ui-chip').length; out.atkChips = document.querySelectorAll('#unitInfo .ui-atkchip').length;
+          var uiBody = document.querySelector('#unitInfo .ui-body'), uiWrap = document.querySelector('#unitInfo .ui-scrollwrap');
+          out.scrollArrows = document.querySelectorAll('#unitInfo .ui-scroll-arrow').length;
+          out.scrollbarWidth = getComputedStyle(uiBody).scrollbarWidth; out.touchAction = getComputedStyle(uiBody).touchAction;
+          out.overviewOverflow = uiBody.scrollHeight > uiBody.clientHeight + 2;
+          out.scrollAtTop = uiWrap.className;
+          document.querySelector('#unitInfo .ui-scroll-arrow.down').click(); await wait(450);
+          out.scrolledByArrow = uiBody.scrollTop; out.scrollAfterDown = uiWrap.className;
+          uiBody.scrollTop = 0; await wait(50);
           out.artW = document.querySelector('#unitInfo .ui-art').getBoundingClientRect().width;
           document.querySelector('#unitInfo .ui-tab[data-tab="attacks"]').click(); out.atkThumbs = document.querySelectorAll('#unitInfo .ui-sec.ui-atk .ui-shape').length;
           document.querySelector('#unitInfo .ui-tab[data-tab="passive"]').click(); out.passiveH = document.querySelector('#unitInfo .ui-h').textContent;
@@ -145,6 +164,7 @@ function findChromium() {
         if (r && !r.err) {
             check('THE ASK: every roster card has an INFO button, and it opens the info without selecting the card (or putting it in view)', () => { same(r.carousel, true, 'a tablet shows the carousel'); ok(r.cards >= 3, 'cards ' + r.cards); same(r.infos, r.cards, 'a card has no INFO'); same(r.open, true, 'did not open'); same(r.selectedByInfo, false, 'it selected the card'); same(r.focusedByInfo, false, 'it put the card in view'); });
             check('the glass pop-out (2026-12-23): OVERVIEW / ATTACKS / PASSIVE / STATS index, opens OVERVIEW with chips, attack pictures, big picture; shape pictures on ATTACKS; PASSIVE own page; STATS keeps JOBS+VITALS; flip and arrow key turn pages', () => { same(r.tabs.join(), 'OVERVIEW,ATTACKS,PASSIVE,STATS', 'index'); same(r.openTab, 'OVERVIEW', 'opens'); ok(r.title.length > 3, 'title'); ok(r.chips >= 3, 'chips ' + r.chips); ok(r.atkChips >= 1, 'attack pictures ' + r.atkChips); ok(r.artW >= 180, 'picture width ' + r.artW); ok(r.atkThumbs >= 1, 'shape pictures ' + r.atkThumbs); ok(/^PASSIVE/.test(r.passiveH), 'passive ' + r.passiveH); same(r.jobsH, 'RIGHT NOW', 'jobs in stats'); ok(/IN THE SQUAD|HOLDING/.test(r.jobsV), 'jobs value ' + r.jobsV); same(r.statsHasVitals, true, 'vitals'); same(r.flipTab, 'OVERVIEW', 'flip wraps'); same(r.keyTab, 'STATS', 'arrow key'); });
+            check('no native scrollbar, big grey scroll arrows top and bottom (2026-12-24): finger-drag stays (touch-action pan-y), down arrow tap-scrolls, end arrows dim by class', () => { same(r.scrollArrows, 2, 'two arrows'); same(r.scrollbarWidth, 'none', 'native bar hidden'); same(r.touchAction, 'pan-y', 'finger drag'); ok(r.overviewOverflow, 'overview overflows in the test viewport'); ok(/scrollable/.test(r.scrollAtTop) && /can-down/.test(r.scrollAtTop) && !/can-up/.test(r.scrollAtTop), 'at top: down lit, up dim ' + r.scrollAtTop); ok(r.scrolledByArrow > 40, 'arrow scrolled ' + r.scrolledByArrow); ok(/can-up/.test(r.scrollAfterDown), 'after scrolling: up lit ' + r.scrollAfterDown); });
             check('Escape, outside tap and X close it; opens on OVERVIEW; roster picture tap opens same pop-out with its index (2026-12-23)', () => { same(r.closedByEsc, true, 'esc'); same(r.closedByOutside, true, 'outside'); same(r.closedByX, true, 'x'); same(r.reopenTab, 'OVERVIEW', 'tab'); same(r.picOpen, true, 'picture tap'); same((r.picTabs || []).join(), 'OVERVIEW,ATTACKS,PASSIVE,STATS', 'same index'); });
             check('the creature in view opens its INFO with a tap on its name (2026-12-12; no INFO button in the settings column)', () => { same(r.sideBtn, false, 'an INFO button in the settings'); same(r.sideInfo, true, 'the name is not marked as a tap'); same(r.sideOpen, true, 'did not open'); same(r.sideTitle, r.focusName, 'not the creature in view'); });
         }

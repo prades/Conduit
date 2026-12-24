@@ -9,6 +9,16 @@
 // arrows, dots, swipe and arrow keys, and a small hex-shape picture on every attack. Same data, no rules changed; JOBS lives in STATS (and the
 // stance on OVERVIEW), the passive gets its own page. The Command Center roster, battle plates, radial menu and squad tray all open this same
 // pop-out through unitInfoOpen.
+// LIVING IN 3D (2026-12-24, the owner: "whenever I'm looking at the index of the creature I want the creature to be breathing, living and
+// breathing in 3D space"): the stage picture is augmented by the creature's own 3D model on a hex pedestal (view3d/indexstage.js),
+// breathing — its model's idle pose continuous plus a subtle bob/sway/squash by element. Same pop-out, so every path that opens it
+// (Command Center roster, bottom squad roster/tray, battle plates, radial) gets the living creature. The static picture stays
+// underneath as the fallback: no 3D view, no model, or any failure leaves it standing. One rAF loop while open, cancelled and the
+// stage's GL context let go on close (unitInfoClose), so nothing runs or holds the GPU behind a shut pop-out.
+// SCROLL ARROWS, NO SCROLLBAR (2026-12-24, the owner, of the overview: he hates the scrollbar; finger-drag scrolling stays, with two big
+// grey dulled arrows, one at the top and one at the bottom of the scrolling area, so the player knows it scrolls): the native bar is hidden
+// on the shared page body (every index tab), touch/wheel scrolling is untouched, and the arrows dim at the end they cannot go past and
+// vanish when a page fits. They also tap-scroll by most of a page.
 // The numbers are the game's own constants (evolution.js, species.js, elements.js), read, not retyped, so the page cannot drift from play.
 // The Ultimates are each evolved form's own (js/elements.js FORM_ULTIMATES, since build 2026-11-09b): each works within ULT_REACH tiles of the follower. An unevolved follower has none; a form
 // without one of its own is flagged (followerUltPending): NOT DESIGNED YET.
@@ -180,7 +190,27 @@ function _uiBirthRows(a) {
 function unitInfo(a) { return followerInfo(a); }
 
 // ── THE OVERLAY: the glass pop-out with its index (2026-12-23, see the header) ──
-function unitInfoClose() { const r = document.getElementById("unitInfo"); if (r && r.parentNode) r.parentNode.removeChild(r); }
+let _uiLive = null;   // the living stage while the pop-out is open: { stage, raf } (view3d/indexstage.js)
+function _uiLiveStop() { if (!_uiLive) return; const L = _uiLive; _uiLive = null; if (L.raf) cancelAnimationFrame(L.raf); try { L.stage.close(); } catch (e) {} }
+function unitInfoClose() { _uiLiveStop(); const r = document.getElementById("unitInfo"); if (r && r.parentNode) r.parentNode.removeChild(r); }
+// the living creature over the picture: its model's id (its form's, or its egg's), the 3D view's stage, one frame loop.
+// Returns true when the model stands; false leaves the picture (no view yet, no model, a fault — never the pop-out's fault).
+function _uiLiveStart(stageEl, info) {
+    try {
+        const a = info.unit; if (!a || typeof VIEW3D === "undefined" || VIEW3D.state !== "ready" || !VIEW3D.view || typeof VIEW3D.view.indexStage !== "function") return false;
+        const d = typeof evolvedDef === "function" ? evolvedDef(a) : null;
+        const id = d ? d.id : (typeof hdEggSheet === "function" ? hdEggSheet(a) : null); if (!id) return false;
+        const cv = _uiEl("canvas", "ui-live"); cv.setAttribute("aria-hidden", "true"); stageEl.appendChild(cv);
+        const stage = VIEW3D.view.indexStage(cv);
+        if (!stage.set(id, info.color, a.element)) { try { stage.close(); } catch (e) {} cv.remove(); return false; }
+        cv.classList.add("on");
+        const L = _uiLive = { stage, raf: 0 };
+        const step = now => { if (_uiLive !== L) return; try { stage.frame(now); } catch (e) { _uiLiveStop(); cv.remove(); return; } L.raf = requestAnimationFrame(step); };
+        L.raf = requestAnimationFrame(step);
+        return true;
+    } catch (e) { return false; }
+}
+function unitInfoLiveInfo() { return _uiLive ? _uiLive.stage.info() : null; }   // (for the tests: which model stands, its breath phase, frames drawn)
 function _uiEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
 // An attack's shape, as a picture: which hexes it takes, drawn from what its own words say (a ring, a line, a fan, a chain, one target).
@@ -270,7 +300,8 @@ function unitInfoShow(info, tab) {
     // the stage: its picture, large, popping out over the panel's edge, its element glowing behind it
     const stage = _uiEl("div", "ui-stage");
     const glow = _uiEl("div", "ui-glow"); stage.appendChild(glow);
-    const cv = _uiEl("canvas", "ui-art"); cv.width = 288; cv.height = 288; stage.appendChild(cv);
+    const artWrap = _uiEl("div", "ui-artwrap"); stage.appendChild(artWrap);
+    const cv = _uiEl("canvas", "ui-art"); cv.width = 288; cv.height = 288; artWrap.appendChild(cv);
     if (info.unit && typeof cardArtUnitClass === "function") cardArtMark(cv, cardArtUnitClass(info.unit));   // a follower's picture on its backdrop (js/cardart.js)
     const a = info.unit || {};
     if (a.maxHealth) { const hp = _uiEl("div", "ui-hp"); const bar = _uiEl("div", "ui-hpbar"); const fill = _uiEl("div", "ui-hpfill");
@@ -283,7 +314,19 @@ function unitInfoShow(info, tab) {
     const x = _uiEl("button", "ui-close", "✕"); x.setAttribute("aria-label", "Close"); x.addEventListener("click", () => unitInfoClose()); head.appendChild(x); main.appendChild(head);
     // THE INDEX: across the top of the pop-out, like the tabs of a binder; flip arrows and dots under the page
     const tabs = _uiEl("div", "ui-tabs"); tabs.setAttribute("role", "tablist");
+    const scrollWrap = _uiEl("div", "ui-scrollwrap");
     const body = _uiEl("div", "ui-body");
+    const scrollUp = _uiEl("button", "ui-scroll-arrow up", "▲"); scrollUp.setAttribute("aria-label", "Scroll up");
+    const scrollDown = _uiEl("button", "ui-scroll-arrow down", "▼"); scrollDown.setAttribute("aria-label", "Scroll down");
+    const scrollArrows = () => { const max = body.scrollHeight - body.clientHeight;
+        scrollWrap.classList.toggle("scrollable", max > 2);
+        scrollWrap.classList.toggle("can-up", body.scrollTop > 2);
+        scrollWrap.classList.toggle("can-down", body.scrollTop < max - 2); };
+    scrollUp.addEventListener("click", () => { body.scrollTop -= Math.max(120, body.clientHeight * 0.8); scrollArrows(); });
+    scrollDown.addEventListener("click", () => { body.scrollTop += Math.max(120, body.clientHeight * 0.8); scrollArrows(); });
+    body.addEventListener("scroll", scrollArrows, { passive: true });
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(scrollArrows).observe(scrollWrap);   // the pane settling (fonts, stage) can change whether it overflows
+    scrollWrap.appendChild(body); scrollWrap.appendChild(scrollUp); scrollWrap.appendChild(scrollDown);
     const foot = _uiEl("div", "ui-foot");
     const prev = _uiEl("button", "ui-flip", "◀"); prev.setAttribute("aria-label", "Previous page");
     const dots = _uiEl("div", "ui-dots");
@@ -295,7 +338,7 @@ function unitInfoShow(info, tab) {
         dots.querySelectorAll(".ui-dot").forEach((d, k) => d.classList.toggle("on", ORDER[k][0] === cur));
         body.classList.remove("flip-l", "flip-r"); void body.offsetWidth; if (dir) body.classList.add(dir > 0 ? "flip-r" : "flip-l");
         if (cur === "overview") _uiRenderOverview(body, info, pages); else _uiRenderSections(body, pages[cur], info.color);
-        body.scrollTop = 0; };
+        body.scrollTop = 0; scrollArrows(); requestAnimationFrame(scrollArrows); setTimeout(scrollArrows, 160); setTimeout(scrollArrows, 500); };
     const flip = d => { const k = ORDER.findIndex(t => t[0] === cur); show(ORDER[(k + d + ORDER.length) % ORDER.length][0], d); };
     ORDER.forEach(t => { const b = _uiEl("button", "ui-tab", t[1]); b.setAttribute("data-tab", t[0]); b.setAttribute("role", "tab");
         b.addEventListener("click", () => show(t[0], ORDER.findIndex(o => o[0] === t[0]) - ORDER.findIndex(o => o[0] === cur))); tabs.appendChild(b);
@@ -305,13 +348,14 @@ function unitInfoShow(info, tab) {
     let tx0 = null;
     card.addEventListener("touchstart", e => { tx0 = e.touches && e.touches[0] ? e.touches[0].clientX : null; }, { passive: true });
     card.addEventListener("touchend", e => { if (tx0 === null || !e.changedTouches || !e.changedTouches[0]) return; const dx = e.changedTouches[0].clientX - tx0; tx0 = null; if (Math.abs(dx) > 56) flip(dx < 0 ? 1 : -1); }, { passive: true });
-    main.appendChild(tabs); main.appendChild(body); main.appendChild(foot); card.appendChild(main);
+    main.appendChild(tabs); main.appendChild(scrollWrap); main.appendChild(foot); card.appendChild(main);
     root.appendChild(card); document.body.appendChild(root);
     show(tab === "jobs" ? "stats" : tab || "overview");
     // the picture, drawn large from the roster's own thumbnail painter
     const drawPic = () => { try { const g = cv.getContext("2d"); g.clearRect(0, 0, 288, 288);
         if (info.unit && typeof _ccThumb === "function") { const t = _uiEl("canvas"); t.width = 216; t.height = 216; _ccThumb(t, info.unit); g.drawImage(t, 0, 0, 288, 288); } } catch (e) {} };
     drawPic();
+    _uiLiveStart(artWrap, info);   // the living creature over the picture (2026-12-24; the picture is the fallback)
     // an evolved form's sheet may still be loading (the orb stands in meanwhile): redraw until its own picture is there
     if (info.unit && info.unit.evolved && typeof _evoImg === "function" && typeof EVOLUTIONS !== "undefined" && EVOLUTIONS[info.unit.evolved] && !_evoImg(EVOLUTIONS[info.unit.evolved])) {
         let tries = 0; const again = () => { if (!document.getElementById("unitInfo") || ++tries > 16) return; drawPic();
