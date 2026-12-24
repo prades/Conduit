@@ -787,6 +787,8 @@ const GAMEVIEW = (function () {
     covers(id) { return !!world.rooms[id]; },
     // THE EVOLVE ROOM (view3d/evolveroom.js; js/evolveroom.js): its 3D room, drawn by a core of its own on the canvas given; the game shuts it (close) when the room shuts
     evolveRoom(cv) { return view3dEvolveRoom({ canvas: cv, JOBS, sharp: state.sharp }); },
+    // THE INDEX'S LIVING CREATURE (view3d/indexstage.js; js/unitinfo.js): its 3D stage, drawn by a core of its own on the canvas given; the game shuts it (close) when the pop-out shuts
+    indexStage(cv) { return view3dIndexStage({ canvas: cv, JOBS, sharp: state.sharp }); },
     edge(k) { CORE.edge(k); },
     // GRAPHICS: LOW (js/config.js gfxLow; the owner, 2026-12-13: "Shadows off"): no shadows drawn, the shadow map and the light's casting off (view3d/core.js draw), switched the frame it is chosen; HIGH as ever
     gfxLow(on) { on = !!on; if (on === lowWas) return; lowWas = on; state.shadows = SHADOWS && !on; },   // (only as it changes: a test's own state.shadows = false stands till then)   // (a card battle's edges on the graphics card at that strength, the next frame drawn (?edge=gl): view3d/core.js; stats.edge says the frame drawn had them)
