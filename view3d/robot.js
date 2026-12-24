@@ -35,106 +35,115 @@ function view3dCarrier(T, acc) {
 }
 
 
-// TOASTY, THE FIRE CARRIER (the owner, 2026-12-23: "add Toasty to be our first redesign robot it'll be the fire carrier and he'll be like a little jumpy like little toaster character who's like feisty";
-// then his reference, a sleek stainless smart toaster: "Here he is, he needs a Mr game n watch like led screen"; then "No toast").
-// The first Carrier redesign: a sleek stainless smart toaster, long rounded metal body, empty top slots with the heating elements glowing, a side lever — and NO toast, ever. His face is
-// the whole front: a big black LED screen in the Mr Game & Watch manner, segmented/pixel expressions (feisty grin, angry, happy, dizzy, blink) with little LED icons, timer digits and a
-// browning row as decoration. No anime face; the LED screen is the character. Stubby spring legs, a cord tail with its plug, heat puffs and sparks. Front is +z, a tile is 1, stands on
-// y = 0. `tick(frame)` is its jumpy idle (hop, squash, lever click, feisty shake, expression changes); `setFull(n)` as the Carrier's: the slot elements and dial lit while it holds a form.
-// Same squad, stats and deck as the Fire Carrier always had (js/circuit.js carrier_fire): look and lines only.
+// TOASTY, THE FIRE CARRIER — v2 (the owner, 2026-12-23 evening interview, superseding the morning Toasty where it differs): a sleek stainless smart toaster,
+// pristine showroom finish, small (knee-height; gameview scales him 1.05, not 1.3), empty glowing slots and NO toast, warm amber/orange glow. NO legs and NO
+// cord: he scoots/hovers just off the floor on a warm underglow, feisty and impatient, a morning person in his motion (short darts, tilts, a hover bob — no
+// hops). A little lever sits almost flush in his flank, barely popping out of the body. His face is a BLANK BLACK SCREEN, silent: Toasty is a robot with a
+// soul, and he manipulates the few display gestures a smart breakfast device has — morning (sun, 7:00), timing (a countdown), readiness (READY, browning
+// bars), weather (sun behind cloud, degrees) — bending them into easily-read faces and reactions. Not a fixed LED face, no pixel grin, no decoration
+// clutter: one simple gesture at a time on black, with blank beats between. Front is +z, a tile is 1, he hovers over y = 0.
+// `tick(frame)` is the hover/scoot and the screen gestures (deterministic from the frame; the order is shuffled per cycle so it reads as his whim);
+// `setFull(n)` as the Carrier's: the slot elements lit while he holds a form, dark when empty. Same squad, stats and deck (js/circuit.js carrier_fire):
+// look only. For staging/screenshots, globalThis.__TOASTY_GESTURE may name one gesture ("blank", "morning", "timer", "ready", "weather", "clock") to hold it.
 function view3dToasty(T, acc) {
   const lin = hex => new T.Color(hex).convertSRGBToLinear();
   const std = (hex, metal, rough) => { const m = new T.MeshStandardMaterial({ metalness: metal, roughness: rough }); m.color = lin(hex); return m; };
   const glow = (hex, k) => { const m = new T.MeshBasicMaterial({ toneMapped: false }); m.color = lin(hex); if (k != null && k !== 1) m.color.multiplyScalar(k); return m; };
-  const steel = std('#dde5ec', 0.35, 0.32), steelDk = std('#aeb9c4', 0.4, 0.38), graphite = std('#1d2129', 0.65, 0.42),   // (low metalness: the toon view has no env map, high metal reads black)
-    rubber = std('#12151a', 0.1, 0.85), screen = std('#07090d', 0.35, 0.22), band = std(acc, 0.3, 0.4), dark = std('#2a3038', 0.4, 0.6);
-  const lit = glow(acc, 1.15), elemLit = glow('#ff6a1f', 1.6);
-  const steamMat = new T.MeshStandardMaterial({ color: lin('#ffffff'), transparent: true, opacity: 0.3, roughness: 1, metalness: 0, depthWrite: false });
+  const steel = std('#c9d3dd', 0.35, 0.24), steelDk = std('#9fabb7', 0.4, 0.32), graphite = std('#1d2129', 0.65, 0.42),   // (low metalness: the toon view has no env map, high metal reads black; pristine: pale and smooth)
+    rubber = std('#12151a', 0.1, 0.85), screen = std('#05070a', 0.35, 0.18), band = std(acc, 0.3, 0.4), dark = std('#2a3038', 0.4, 0.6);
+  const lit = glow(acc, 1.15), elemLit = glow('#ff7a26', 1.6);
+  const steamMat = new T.MeshStandardMaterial({ color: lin('#ffffff'), transparent: true, opacity: 0.22, roughness: 1, metalness: 0, depthWrite: false });
+  const underMat = new T.MeshBasicMaterial({ color: lin('#ff8a2a'), transparent: true, opacity: 0.34, depthWrite: false, toneMapped: false });
   const at = (m, x, y, z) => { m.position.set(x, y, z); return m; };
-  const holder = new T.Group(), rig = new T.Group(), cores = [], sparks = [], steams = [];
+  const holder = new T.Group(), rig = new T.Group(), cores = [], steams = [];
   holder.add(rig);
-  // its stubby spring legs and shoes (they squash with the hop: tick)
-  const legs = [];
-  for (const sx of [-0.16, 0.16]) for (const sz of [-0.2, 0.22]) { const leg = new T.Group(); leg.position.set(sx, 0, sz);
-    for (let i = 0; i < 3; i++) { const ring = new T.Mesh(new T.TorusGeometry(0.04, 0.012, 6, 14), steelDk); ring.rotation.x = Math.PI / 2; leg.add(at(ring, 0, 0.045 + i * 0.04, 0)); }
-    leg.add(at(cbox(0.15, 0.05, 0.2, 0.018, rubber), 0, 0.025, 0.02));
-    leg.add(at(cbox(0.15, 0.035, 0.06, 0.012, band), 0, 0.04, 0.1));
-    rig.add(leg); legs.push(leg); }
-  const bodyG = new T.Group(); bodyG.position.y = 0.15; rig.add(bodyG);   // everything above the legs hops as one
-  // the sleek stainless body: long front to back, rounded, a fire band low round it, a darker steel skirt
+  // the hover: a warm amber underglow pool he floats on (the 3D view makes its own ground contact; no legs, no cord, nothing baked under him)
+  const under = new T.Mesh(new T.CircleGeometry(0.34, 28), underMat); under.rotation.x = -Math.PI / 2; under.userData.noInk = true; rig.add(at(under, 0, 0.012, 0));
+  const underRing = new T.Mesh(new T.TorusGeometry(0.3, 0.012, 8, 36), glow('#ffb03a', 1.2)); underRing.rotation.x = Math.PI / 2; underRing.userData.noInk = true; rig.add(at(underRing, 0, 0.02, 0));
+  const bodyG = new T.Group(); bodyG.position.y = 0.1; rig.add(bodyG);   // the whole toaster hovers as one (tick bobs and darts it)
+  // the sleek stainless body: long front to back, rounded, pristine; a fire band low round it, a darker steel skirt, a dark hover base underneath
   bodyG.add(at(cbox(0.56, 0.5, 0.78, 0.11, steel), 0, 0.27, 0));
   bodyG.add(at(cbox(0.57, 0.08, 0.79, 0.03, band), 0, 0.07, 0));
+  bodyG.add(at(cbox(0.46, 0.06, 0.66, 0.025, graphite), 0, 0.015, 0));        // the hover base, tucked under the body
   bodyG.add(at(cbox(0.5, 0.05, 0.7, 0.02, steelDk), 0, 0.53, 0));            // the top plate
-  // the two empty slots along the top, heating elements glowing inside. NO TOAST (the owner, 2026-12-23).
+  // the two empty slots along the top, heating elements glowing warm amber inside. NO TOAST (the owner, 2026-12-23).
   for (const s of [-1, 1]) { const x = s * 0.13;
     bodyG.add(at(cbox(0.16, 0.03, 0.56, 0.012, graphite), x, 0.555, -0.02));
     const elem = cbox(0.1, 0.012, 0.48, 0.005, elemLit); elem.userData.noInk = true; bodyG.add(at(elem, x, 0.565, -0.02)); cores.push(elem);
     for (let i = 0; i < 5; i++) bodyG.add(at(cbox(0.13, 0.014, 0.018, 0.004, graphite), x, 0.568, -0.22 + i * 0.1)); }   // element ribs across the glow
-  // THE LED SCREEN FACE: a big black panel over the whole front, steel-rimmed. The expression is a pixel grid of LED dots (below).
+  // THE BLANK BLACK SCREEN: a big dark panel over the whole front, steel-rimmed, and nothing on it but what Toasty chooses to show (the canvas below).
   bodyG.add(at(cbox(0.5, 0.44, 0.035, 0.05, steelDk), 0, 0.29, 0.385));
   bodyG.add(at(cbox(0.45, 0.39, 0.03, 0.04, screen), 0, 0.29, 0.4));
-  const LED_COLS = 15, LED_ROWS = 9, ledOn = glow('#ffb03a', 1.35), ledDim = glow('#3a2a18', 0.7), leds = [];
-  for (let rI = 0; rI < LED_ROWS; rI++) for (let cI = 0; cI < LED_COLS; cI++) {
-    const d = cbox(0.018, 0.018, 0.008, 0.003, ledDim); d.userData.noInk = true;
-    d.position.set(-0.182 + cI * 0.026, 0.435 - rI * 0.033, 0.42); bodyG.add(d); leds.push(d); }
-  // expressions as pixel rows (# = lit): feisty grin, angry, happy, dizzy. Blink is the feisty eyes shut a moment.
-  const FACES = {
-    feisty: ["...............", ".##.........##.", "..##.......##..", "...##.....##...", "...............", "..#..#..#..#...", "...##.##.##....", "....#...#......", "..............."],
-    angry:  ["...............", ".###.......###.", "...##.....##...", "....#.....#....", "...............", ".....#####.....", "....#.....#....", "...#.......#...", "..............."],
-    happy:  ["...............", "..##.......##..", ".#..#.....#..#.", "...............", "...............", "...#.......#...", "....#.....#....", ".....#####.....", "..............."],
-    dizzy:  ["...............", ".#.#.......#.#.", "..#.........#..", ".#.#.......#.#.", "...............", ".....#.#.#.....", "......#.#......", "...............", "..............."],
-    blink:  ["...............", "...............", ".###.......###.", "...............", "...............", "..#..#..#..#...", "...##.##.##....", "....#...#......", "..............."],
+  // the screen's canvas: one simple smart-breakfast gesture at a time, big and amber on black, bent into a reaction. Few icons, no clutter.
+  let scrCv = null, scrG = null, scrTex = null;
+  try { if (typeof document !== "undefined" && document.createElement) { scrCv = document.createElement('canvas'); scrCv.width = 512; scrCv.height = 448; scrG = scrCv.getContext('2d');
+    if (scrG && T.CanvasTexture) { scrTex = new T.CanvasTexture(scrCv); scrTex.anisotropy = 4;
+      const face = new T.Mesh(new T.PlaneGeometry(0.43, 0.375), new T.MeshBasicMaterial({ map: scrTex, toneMapped: false, transparent: true }));
+      face.userData.noInk = true; bodyG.add(at(face, 0, 0.29, 0.417)); } } } catch (e) { scrG = null; }
+  const AMBER = '#ffb03a', PALE = '#ffe9c9', ORANGE = '#ff7a26';
+  const sun = (g, x, y, r, col) => { g.strokeStyle = col; g.lineWidth = 13; g.lineCap = 'round';
+    g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.stroke();
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.beginPath();
+      g.moveTo(x + Math.cos(a) * (r + 14), y + Math.sin(a) * (r + 14)); g.lineTo(x + Math.cos(a) * (r + 34), y + Math.sin(a) * (r + 34)); g.stroke(); } };
+  const bars = (g, x, y, n, col) => { for (let i = 0; i < 5; i++) { g.fillStyle = i < n ? col : 'rgba(255,176,58,0.22)';
+    g.beginPath(); const bx = x + i * 46; g.roundRect ? g.roundRect(bx, y, 34, 20, 9) : g.rect(bx, y, 34, 20); g.fill(); } };
+  const text = (g, s, x, y, px, col) => { g.fillStyle = col; g.font = '900 ' + px + 'px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y); };
+  const dot = (g, x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); };
+  // each gesture: (g, u) with u 0..1 through its moment. The soul is in the arrangement: icons become eyes, a timer becomes impatience, READY is a grin.
+  const GESTURES = {
+    blank: g => { dot(g, 206, 210, 13, AMBER); dot(g, 306, 210, 13, AMBER); },   // blank black, just him looking back
+    morning: (g, u) => { sun(g, 256, 268 - u * 66, 58, AMBER); text(g, '7:00', 256, 392, 64, PALE); },   // the sun comes up: a morning person, awake before you
+    timer: (g, u) => { const left = Math.max(0, 3 - Math.floor(u * 3.999));   // impatience: browning bars slant like brows over a countdown
+      g.strokeStyle = ORANGE; g.lineWidth = 20; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(120, 92); g.lineTo(216, 128); g.moveTo(392, 92); g.lineTo(296, 128); g.stroke();
+      text(g, '0:0' + left, 256, 268, 150, PALE); bars(g, 132, 372, 5 - left, AMBER); },
+    ready: (g, u) => { text(g, 'READY', 256, 168, 104, AMBER); bars(g, 132, 262, 1 + Math.floor(u * 4.999), ORANGE);
+      g.strokeStyle = PALE; g.lineWidth = 17; g.lineCap = 'round'; g.beginPath(); g.arc(256, 316, 74, 0.25, Math.PI - 0.25); g.stroke(); },   // readiness, grinning
+    weather: g => { sun(g, 178, 150, 44, AMBER);   // weather: sun peeking over a cloud, the temperature for a mouth
+      g.strokeStyle = PALE; g.lineWidth = 16; g.lineCap = 'round'; g.beginPath();
+      g.arc(232, 238, 58, Math.PI * 0.95, Math.PI * 1.95); g.arc(316, 222, 72, Math.PI * 1.05, Math.PI * 2.02); g.lineTo(392, 292); g.lineTo(176, 292); g.closePath(); g.stroke();
+      text(g, '72°', 256, 378, 76, PALE); },
+    clock: (g, u) => { g.strokeStyle = AMBER; g.lineWidth = 16; g.beginPath(); g.arc(256, 224, 118, 0, 6.2832); g.stroke();   // timing: hands whirling, hurry up
+      const a = -Math.PI / 2 + u * Math.PI * 6, b = -Math.PI / 2 + u * Math.PI * 1.5;
+      g.lineCap = 'round'; g.strokeStyle = PALE; g.lineWidth = 15;
+      g.beginPath(); g.moveTo(256, 224); g.lineTo(256 + Math.cos(a) * 92, 224 + Math.sin(a) * 92); g.stroke();
+      g.strokeStyle = ORANGE; g.beginPath(); g.moveTo(256, 224); g.lineTo(256 + Math.cos(b) * 64, 224 + Math.sin(b) * 64); g.stroke();
+      dot(g, 256, 224, 14, AMBER); },
   };
-  let faceName = "";
-  const setFace = name => { if (name === faceName) return; faceName = name; const rows = FACES[name] || FACES.feisty;
-    leds.forEach((d, i) => { const rI = (i / LED_COLS) | 0, cI = i % LED_COLS; d.material = rows[rI][cI] === "#" ? ledOn : ledDim; }); };
-  setFace("feisty");
-  // LED decoration round the face: timer digits top-left, little icons top-right, a browning row under the chin (the reference's touchscreen furniture)
-  const deco = [];
-  const decoDot = (x, y, hex) => { const d = cbox(0.014, 0.014, 0.008, 0.003, glow(hex, 1.1)); d.userData.noInk = true; d.position.set(x, y, 0.42); bodyG.add(d); deco.push(d); return d; };
-  const DIGITS = { "2": ["###", "..#", "###", "#..", "###"], ":": ["...", ".#.", "...", ".#.", "..."], "5": ["###", "#..", "###", "..#", "###"] };
-  "2:25".split("").forEach((ch, di) => { DIGITS[ch].forEach((row, rI) => row.split("").forEach((px, cI) => {
-    if (px === "#") decoDot(-0.19 + di * 0.045 + cI * 0.013, 0.485 - rI * 0.013, "#ffe9c9"); })); });
-  for (let i = 0; i < 3; i++) { const ring = new T.Mesh(new T.TorusGeometry(0.016, 0.005, 6, 16), glow(i === 1 ? "#ffb03a" : "#8a94a2", 1.1));
-    ring.userData.noInk = true; ring.position.set(0.13 + i * 0.05, 0.47, 0.42); bodyG.add(ring); }
-  ["#f6e3c2", "#eec27f", "#dd9a4a", "#b06a2e", "#6e3f16"].forEach((hex, i) => {   // the browning row, pale to dark
-    const sq = cbox(0.03, 0.03, 0.008, 0.004, glow(hex, 0.95)); sq.userData.noInk = true; sq.position.set(-0.09 + i * 0.045, 0.105, 0.42); bodyG.add(sq); });
-  const dialLight = new T.Mesh(new T.SphereGeometry(0.018, 10, 8), lit); dialLight.userData.noInk = true;
-  bodyG.add(at(dialLight, 0.19, 0.105, 0.42)); cores.push(dialLight);
-  // the side lever: a long black slot on its right flank near the front, a stem and a knob. It clicks down and springs back (tick)
-  bodyG.add(at(cbox(0.03, 0.34, 0.09, 0.012, graphite), 0.285, 0.3, 0.24));
-  const lever = new T.Group(); lever.position.set(0.29, 0.42, 0.24); bodyG.add(lever);
-  const stem = new T.Mesh(new T.CylinderGeometry(0.013, 0.013, 0.09, 8), steelDk); stem.rotation.z = Math.PI / 2; lever.add(at(stem, 0.04, 0, 0));
-  lever.add(at(cbox(0.06, 0.11, 0.07, 0.02, graphite), 0.1, 0, 0));
-  lever.add(at(cbox(0.062, 0.03, 0.072, 0.01, band), 0.1, 0.035, 0));
-  // its cord tail, trailing out the back to a plug
-  const cordPts = [new T.Vector3(-0.18, 0.16, -0.39), new T.Vector3(-0.34, 0.08, -0.54), new T.Vector3(-0.24, 0.02, -0.7), new T.Vector3(-0.42, 0.02, -0.82)];
-  rig.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(cordPts), 20, 0.017, 7), rubber));
-  const plug = cbox(0.07, 0.05, 0.1, 0.015, graphite); plug.position.set(-0.46, 0.035, -0.86); plug.rotation.y = 0.6; rig.add(plug);
-  for (const s of [-1, 1]) { const prong = cbox(0.012, 0.012, 0.05, 0.003, steel); prong.position.set(-0.46 + s * 0.018, 0.045, -0.93); prong.rotation.y = 0.6; rig.add(prong); }
-  // sparks off the elements and heat puffs (cheap, deterministic: tick). No crumbs: no toast.
-  for (let i = 0; i < 8; i++) { const c = new T.Mesh(new T.TetrahedronGeometry(0.013), glow('#ffcf7a', 1.3)); c.userData.noInk = true; rig.add(c); sparks.push(c); }
-  for (let i = 0; i < 3; i++) { const p = new T.Mesh(new T.SphereGeometry(0.05, 10, 8), steamMat.clone()); p.userData.noInk = true; bodyG.add(p); steams.push(p); }
+  let shown = '';
+  const showGesture = (name, u) => { if (!scrG) return; const key = name + ':' + Math.floor(u * 24); if (key === shown) return; shown = key;
+    const g = scrG; g.clearRect(0, 0, 512, 448); g.fillStyle = '#05070a'; g.fillRect(0, 0, 512, 448);
+    (GESTURES[name] || GESTURES.blank)(g, u); if (scrTex) scrTex.needsUpdate = true; };
+  showGesture('blank', 0);
+  // the little lever: almost flush in his right flank, barely popping out of the body (the owner, 2026-12-23 evening). It nudges, it does not stick out.
+  bodyG.add(at(cbox(0.018, 0.26, 0.07, 0.008, graphite), 0.282, 0.3, 0.24));
+  const lever = new T.Group(); lever.position.set(0.285, 0.4, 0.24); bodyG.add(lever);
+  lever.add(at(cbox(0.035, 0.085, 0.055, 0.014, graphite), 0.012, 0, 0));
+  lever.add(at(cbox(0.037, 0.024, 0.057, 0.008, band), 0.012, 0.028, 0));
+  // a wisp of heat off the slots (silent, screen only: no sparks, no sound, nothing bouncing out of him)
+  for (let i = 0; i < 3; i++) { const p = new T.Mesh(new T.SphereGeometry(0.045, 10, 8), steamMat.clone()); p.userData.noInk = true; bodyG.add(p); steams.push(p); }
   holder.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  under.castShadow = under.receiveShadow = false; underRing.castShadow = underRing.receiveShadow = false;
   steams.forEach(p => { p.castShadow = false; p.receiveShadow = false; });
-  const setFull = n => { cores.forEach((c, i) => { c.material = n > 0 ? (i < 2 ? elemLit : lit) : dark; }); };
-  // THE JUMPY IDLE: a hop every ~1.4 s (squash, leap, land squash), the lever clicking down before it and springing back at the top, a feisty shake now and then, and the LED face
-  // cycling its expressions (feisty most of the time; angry, happy, dizzy and a blink between hops). All from the frame number.
-  const tick = f => { const t = (f % 84) / 84, hop = t < 0.16 ? 0 : t < 0.46 ? Math.sin((t - 0.16) / 0.3 * Math.PI) : 0;
-    const squash = t < 0.16 ? Math.sin(t / 0.16 * Math.PI) * 0.15 : t >= 0.46 && t < 0.62 ? Math.sin((t - 0.46) / 0.16 * Math.PI) * 0.12 : 0;
-    rig.position.y = hop * 0.16; rig.scale.set(1 + squash * 0.5, 1 - squash, 1 + squash * 0.5);
-    rig.rotation.z = Math.sin(f / 9) * 0.018 + (t > 0.66 && t < 0.82 ? Math.sin((t - 0.66) / 0.16 * Math.PI * 6) * 0.032 : 0);
-    rig.rotation.x = -hop * 0.09;
-    legs.forEach((leg, i) => { leg.scale.y = 1 - squash * 0.7 + hop * (i % 2 ? 0.22 : 0.05); leg.rotation.x = hop * (i < 2 ? 0.25 : -0.3); });
-    lever.position.y = 0.42 - (t < 0.14 ? t / 0.14 * 0.2 : t < 0.3 ? 0.2 : 0);   // pressed down the slot, then it springs back
-    const cyc = (f % 420) / 420;
-    setFace((f % 173) < 5 ? "blink" : cyc < 0.55 ? "feisty" : cyc < 0.7 ? "angry" : cyc < 0.88 ? "happy" : "dizzy");
-    sparks.forEach((c, i) => { const ct = ((f + i * 37) % 84) / 84, a = i * 2.4;
-      c.position.set(Math.cos(a) * (0.16 + ct * 0.26), 0.78 + Math.sin(ct * Math.PI) * 0.2 - ct * 0.42, Math.sin(a) * (0.2 + ct * 0.24));
-      c.rotation.set(f / 7 + i, f / 9 + i * 2, 0); c.visible = ct < 0.66; });
+  const setFull = n => { cores.forEach(c => { c.material = n > 0 ? elemLit : dark; }); };
+  // THE HOVER/SCOOT IDLE: he floats, impatient — a gentle bob, short sideways darts he tilts into, a feisty shiver, the flush lever nudging as a gesture
+  // lands. The screen holds a blank beat, then one gesture, then blank: the order shuffled each cycle by a frame hash, so it reads as his whim, not a loop.
+  const ORDER = ['morning', 'timer', 'ready', 'weather', 'clock'];
+  const tick = f => {
+    const bob = Math.sin(f / 21) * 0.022, dart = Math.sin(f / 53) > 0.86 ? Math.sin((f % 333) / 333 * Math.PI) : 0;
+    rig.position.y = 0.035 + bob; rig.position.x = Math.sin(f / 67) * 0.03 + dart * 0.05;
+    rig.rotation.z = Math.sin(f / 31) * 0.02 - dart * 0.07 + (f % 211 < 9 ? Math.sin(f * 2.4) * 0.012 : 0);   // tilt into the dart; a shiver now and then
+    rig.rotation.x = Math.sin(f / 43) * 0.015 - dart * 0.03;
+    underMat.opacity = 0.3 + Math.sin(f / 21) * 0.07; under.scale.setScalar(1 - bob * 1.6);
+    lever.position.y = 0.4 - (f % 150 < 26 ? Math.sin((f % 150) / 26 * Math.PI) * 0.07 : 0);   // a small nudge down the flush slot, then back
+    const held = (typeof globalThis !== 'undefined' && globalThis.__TOASTY_GESTURE) || null;
+    if (held && GESTURES[held]) showGesture(held, ((f % 150) / 150));
+    else { const cyc = Math.floor(f / 900), t = f % 900, slot = Math.floor(t / 180), u = (t % 180) / 180;
+      const pick = ORDER[(slot * 2 + cyc * 3 + ((cyc * slot) % 3)) % ORDER.length];
+      showGesture(u < 0.22 ? 'blank' : pick, Math.max(0, (u - 0.22) / 0.78)); }
     steams.forEach((p, i) => { const st = ((f + i * 41) % 123) / 123;
-      p.position.set((i - 1) * 0.13 + Math.sin((f + i * 30) / 16) * 0.03, 0.66 + st * 0.32, -0.05 + i * 0.08);
-      const sc = 0.5 + st * 1.05; p.scale.set(sc, sc * 0.8, sc); p.material.opacity = 0.28 * (1 - st); }); };
+      p.position.set((i - 1) * 0.13 + Math.sin((f + i * 30) / 16) * 0.03, 0.66 + st * 0.3, -0.05 + i * 0.08);
+      const sc = 0.5 + st * 1.0; p.scale.set(sc, sc * 0.8, sc); p.material.opacity = 0.2 * (1 - st); }); };
   tick(0);
   return { holder, cores, setFull, tick };
 }

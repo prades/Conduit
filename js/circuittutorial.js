@@ -48,7 +48,7 @@ const CIRCUIT_TUTORIAL = {
                "Everyone here battles everyone, chasing the best deck and the best three followers. And you have... nothing. Come, step into the light."],
         you: "?",
         three: "Three of my creations, fresh out of the Crystal. Hold still. You don't choose them. They choose you.",
-        go: "Your first match is waiting in the Server Room: Toasty, the fire Carrier. He is small, he is loud, and he is already bouncing. Walk up and challenge him. Give my crowd a show!",
+        go: "Your first match is waiting in the Server Room: Toasty, the fire Carrier. He is small, he is silent, and he is already hovering impatiently, flashing READY on his screen. Walk up and challenge him. Give my crowd a show!",
         // THE AGENT'S DRAFTS, 2026-12-12 (the Carriers' eggs; listed for the owner line by line in FACILITY-CIRCUIT.md §0)
         // APPROVED word for word (the owner, 2026-12-12: lines 1, 2, 4, 5, 6 and 7 of FACILITY-CIRCUIT.md §0's draft lines; line 1 "Keep all 3 sentences"). Line 3 (the Crystal after the fire egg)
         // and line 10 (the refusing Crystal) were CUT the same day: after the fire egg no line, the quest box points the way
@@ -56,7 +56,7 @@ const CIRCUIT_TUTORIAL = {
         evolving: "Watch that egg! One energy card, and it evolves. Your turn comes after this match.",
         back: "Three followers! Now come back to my hall. Your first one has waited long enough.",
         ready: "Two Carriers down. And nobody goes far in my Circuit in their first form.",
-        gift: { carrier_fire: "POP! A deal's a deal. One of my eggs is yours. Pick its class \u2014 Brawler, Mage, Technician. Quick, before I cool down!",
+        gift: { carrier_fire: "A deal's a deal. One of my eggs is yours. Pick its class \u2014 Brawler, Mage, Technician. Quick, before I cool down!",
                 carrier_ice: "You cracked my eggs. Fair is fair: choose one, any class." },
         // APPROVED word for word (the owner, 2026-12-05: "Yes lines good"); their moment moved after battle 2 (the owner, 2026-12-06: "Move it after battle 2")
         feed: "Feed it this.",
@@ -85,7 +85,7 @@ const CIRCUIT_TUTORIAL = {
         hints: { move: "DRAG MOVE ONTO A LIT HEX · END TURN", attack: "DRAG BASIC ATTACK ONTO THE EGG", energy: "DRAG THE ENERGY FROM YOUR BANK ONTO YOUR FOLLOWER", energyThen: "NOW DRAG {SECOND} ONTO THE EGG",
             plan: "AN ORDER FOR EACH FOLLOWER · END TURN", wait: "PLAN YOUR TURN · AN ORDER FOR EACH",
             finish: "KNOCK OUT TOASTY'S EGGS" },
-        beeps: { start: "POP! · CHALLENGER DETECTED", evolve: "DING! · ◆ ENERGY · EVOLVE", lost: "BWOOOP... I'M DONE" },   // (WHIRR · FULL POWER, BEEP? and ...BEEP? went with the freeze and the coaching, 2026-12-12)
+        beeps: { start: "READY · CHALLENGER DETECTED", evolve: "◆ ENERGY · EVOLVE", lost: "0:00 · I'M DONE" },   // (WHIRR · FULL POWER, BEEP? and ...BEEP? went with the freeze and the coaching, 2026-12-12)
         refuse: "\u25c6 FIRST: ",   // (an order the lesson does not want this turn: the banner says so, with the step's hint)
         finishBy: 4,                    // battle 2: the round the finish comes at the latest, if the Carrier's egg has not evolved by then (the agent's, PROVISIONAL)
     },
