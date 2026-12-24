@@ -134,8 +134,12 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
     if (gr) {
       var GE = function (x) { gr.scrollLeft = x; _ccStripEdges(); return ['gl-fl', 'gl-fr'].filter(function (k) { return gr.classList.contains(k); }).join(); };
       ccPopClose(); ccRender(); var gb = gr.getBoundingClientRect();
+      var gs = QA('#ccGrid .cc-group'), tile0 = Q('#ccGrid .cc-card'), pane = Q('#ccStripPane');
       var fit = { overH: gr.scrollHeight - gr.clientHeight, overW: gr.scrollWidth - gr.clientWidth, bar: CS(gr, null, 'scrollbarWidth'), layout: gr.getAttribute('data-fit'),
-        groupsIn: QA('#ccGrid .cc-group').every(function (e) { var b = e.getBoundingClientRect(); return b.top >= gb.top - 1 && b.bottom <= gb.bottom + 1 && b.left >= gb.left - 1 && b.right <= gb.right + 1; }) };
+        align: CS(gr, null, 'alignContent'), tileW: tile0 ? Math.round(tile0.getBoundingClientRect().width) : null,
+        secGap: gs.length > 1 ? Math.round(gs[1].getBoundingClientRect().top - gs[0].getBoundingClientRect().bottom) : null,
+        paneH: pane ? Math.round(pane.getBoundingClientRect().height) : null, gridH: Math.round(gb.height),
+        groupsIn: gs.every(function (e) { var b = e.getBoundingClientRect(); return b.top >= gb.top - 1 && b.bottom <= gb.bottom + 1 && b.left >= gb.left - 1 && b.right <= gb.right + 1; }) };
       gr.style.maxHeight = '220px'; var mx = gr.scrollHeight - gr.clientHeight;
       C.edges = { fit: fit, scrolls: mx > 40, start: GE(0), mid: GE(0), mask: CS(gr, null, 'maskImage') || CS(gr, null, 'webkitMaskImage'), end: GE(0), groups: QA('#ccGrid .cc-group-h b').map(function (e) { return e.textContent; }), groupBtns: QA('#ccFilters .cc-groupbtn').map(function (e) { return e.textContent.trim(); }), you: !!Q('#ccGrid .cc-ytile'), rtile: !!Q('#ccGrid .cc-rtile'), recruitHead: CS(Q('#ccRecruit'), null, 'display'), gridW: gr.getBoundingClientRect().width, rootW: Q('#ccRoot').getBoundingClientRect().width, gridBottom: Q('#ccRoot').getBoundingClientRect().bottom - gr.getBoundingClientRect().bottom };
       gr.style.maxHeight = ''; GE(0);
@@ -390,6 +394,7 @@ const DECK_POST = `window.__errs = []; window.addEventListener('error', function
         const E = ON.cc.edges || {}; same(E.scrolls, true, 'the narrowed grid scrolls down'); same(E.start, '', 'no sideways fade'); ok((E.groups || []).length >= 2, 'divided into groups: ' + E.groups); same((E.groupBtns || []).join(), 'CLASS,ELEMENT,SPECIES', 'GROUP BY choices');
         same(E.mask, 'none', 'no sideways fade on the vertical grid: ' + E.mask); same(E.you, false, 'the player icon is gone from the grid'); same(E.rtile, false, 'no recruit tile isolated in the grid'); ok(E.recruitHead && E.recruitHead !== 'none', 'RECRUIT in the header: ' + E.recruitHead); ok(E.gridW < E.rootW - 40 && E.gridBottom > 8, 'the grid window inside the viewing box: ' + E.gridW + '/' + E.rootW + ' bottom ' + E.gridBottom);
         const F = E.fit || {}; ok(F.overH <= 2 && F.overW <= 2, 'the grid fitted within its window, nothing to scroll: over ' + F.overW + 'x' + F.overH + ' layout ' + F.layout); same(F.bar, 'none', 'no scrollbar shown'); same(F.groupsIn, true, 'every group inside the window'); ok(!!F.layout, 'the fit layout chosen: ' + F.layout);
+        same(F.align, 'start', 'sections top-aligned, not spread to the foot (the owner, 2026-12-23: "Awkward spacing")'); ok(F.tileW > 100 && F.tileW <= 200, 'tiles a fixed width, not stretched wide: ' + F.tileW); ok(Math.abs(F.paneH - F.gridH) <= 2, 'the glass pane the window\'s height, not stretched past it: ' + F.paneH + '/' + F.gridH); ok(E.gridBottom > 60, 'the window fits its content, not the whole height: bottom gap ' + E.gridBottom);
     });
 
     const OFF = realPage('dev&tutorial=skip&engine=3d&battles=cards&instinct&glass=off', POST, '1366,886');
