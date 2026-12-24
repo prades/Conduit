@@ -3623,14 +3623,14 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const nm = a => a ? (_cbMine(a) ? unitTypeLabel(a) : targetName(a)) : ''; R._prey = f; const T = { who: 'foe', a: R, said: null };
             o.hit = _cbFoeSay(T, nm); T.walk = [[0, 0], [1, 0]]; o.walk = _cbFoeSay(T, nm); T.walk = null; T.lost = 1; T.lostWord = 'BLOCKS'; o.lost = _cbFoeSay(T, nm); T.lost = 0; T.said = { kind: 'ult' }; o.ult = _cbFoeSay(T, nm);
             o.none = _cbFoeSay({ who: 'foe', a: null }, nm);
-            const I = cardFanRobot(); o.card = [I.name, I.style, I.hand === rob.tc.hand.length && I.bank === rob.en.hand.length, I.deck === rob.en.pool.length + rob.tc.pool.length, Array.isArray(I.on)].join();
+            const I = cardFanRobot(); o.card = [I.name, I.style, I.hand === rob.tc.hand.length && I.bank === rob.en.hand.length, I.deck === rob.en.pool.length + rob.tc.pool.length, Array.isArray(I.on), I.level === rob.inst.level && I.cap >= I.bank && I.handMax >= 1].join();
             const life = L => { dialogueClear(); dialogueSay('crystal', 'Straight at you.', L ? { life: L } : {}); let k = 0; for (; k < 600; k++) { dialogueTick(); if (k > 0 && !dialogueCurrent()) break; } dialogueClear(); return k; };
             o.tl = CIRCUIT.talkLife; o.short = life(o.tl); o.long = life(0);
             o.col = ['slashing', 'piercing', 'projectile', 'crushing', 'earthquake', 'status'].every(k => /^#[0-9a-f]{6}$/i.test(CARD_BATTLE.numCol[k])) + ':' + CARD_BATTLE.numCol.elemental + ':' + (CARD_BATTLE.floorLook.num > 1);
             circuitCardsEnd(); o.after = cardFanRobot(); cardBattleReset(); return o; })()`);
         ok(/^TOASTY · QUILLSTONE: BASIC ATTACK → .+$/.test(r.hit), 'its hit, by its everyday attack\'s name (BASIC ATTACK where it has none, as its card), and whom at: ' + r.hit);
         ok(/^TOASTY · .+: MOVES 2 TILES → .+$/.test(r.walk), 'its walk: ' + r.walk); ok(/^TOASTY · .+ · BLOCKS$/.test(r.lost), 'a block: ' + r.lost); ok(/\(ULTIMATE\) → /.test(r.ult), 'its Ultimate, said so: ' + r.ult);
-        same(r.none, 'ENEMY TURN', 'between its forms'); same(r.card, 'TOASTY,fire,true,true,true', 'its card: its name, its element, its hand (its cards) and bank counted apart (the bank opens with 1 since 2026-12-20, so the two no longer sum alike), its deck, the energy on its forms'); same(r.after, null, 'no robot, no card');
+        same(r.none, 'ENEMY TURN', 'between its forms'); same(r.card, 'TOASTY,fire,true,true,true,true', 'its card: its name, its element, its hand (its cards) and bank counted apart (the bank opens with 1 since 2026-12-20, so the two no longer sum alike), its deck, the energy on its forms'); same(r.after, null, 'no robot, no card');
         ok(r.short >= r.tl && r.short < r.tl + 30 && r.long > r.short, 'its challenge line goes in about ' + r.tl + ' frames (' + r.short + '; a line of the same words otherwise ' + r.long + ')');
         same(r.col, 'true:null:true', 'a colour for each damage type (elemental: its element\'s), the numbers bigger');
         const cb = fs.readFileSync(path.join(ROOT, 'js/cardbattle.js'), 'utf8'), ci = fs.readFileSync(path.join(ROOT, 'js/circuit.js'), 'utf8');
