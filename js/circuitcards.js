@@ -523,7 +523,7 @@ function _ccMods(R, N, a, mt, play, afford, forms) {
     const hp = _ccHitP(a, mt, forms, play.cast ? play.cast.kind : "basic", play.cast ? play.cast.id : null);
     const first = R.P.slowFirst && !_ccSlow(mt) ? "pierce" : N.setter === a && N.slowOn === mt ? "pierce" : null;   // (QUAKE: PIERCE first on one not slowed; HUNTER: its setter's PIERCE on its focus)
     const lacks = C => !!C.status && !_ccHas(mt, C.status);
-    const cands = R.tc.hand.filter(id => { const C = CARD_CHANCE[id]; if (!C || !C.attack || play.mods.some(m => m.id === id) || !_ccModOk(a, mt, C, N)) return false;
+    const cands = R.tc.hand.filter(id => { const C = CARD_CHANCE[id]; if (!C || !(C.attack || C.temper) || play.mods.some(m => m.id === id) || !_ccModOk(a, mt, C, N)) return false;   // TEMPER: a robot with it in its deck tempers its showing face on its hit (owner: robots get dice cards too)
         if (R.P.fresh && C.status && (_ccHas(mt, C.status))) return false;   // (BLIGHT: never a status it has)
         if (N.pulled === mt && (C.push || C.through)) return false;   // (TRICKSTER: nothing pushes back the one it pulled)
         if (N.freeOnly.has(a) && _ccCost(a, id) > 0) return false;   // (QUAKE: DUSTJAW saving for SINKHOLE: only free cards)
@@ -590,7 +590,9 @@ function circuitCardsSlot(a, prey, glitch) {
     return null;
 }
 function _ccModsOn(a, play) {   // its MODIFY cards on the attack it makes now
-    if (!play.mods.length) return; for (const m of play.mods) if (m.C.rest && typeof _cbRestSet === "function") _cbRestSet(a, m.C);   /* (OVERCHARGE: it rests next round, as yours) */
+    if (!play.mods.length) return;
+    for (const m of play.mods) if (m.C.temper && typeof diceTemperApply === "function") diceTemperApply(a);   // TEMPER card: its showing face upgraded for the round
+    for (const m of play.mods) if (m.C.rest && typeof _cbRestSet === "function") _cbRestSet(a, m.C);   /* (OVERCHARGE: it rests next round, as yours) */
     a._cbModsOn = play.mods.map(m => m.C); for (const m of play.mods) { _ccTell(a, m.id, "ON ITS HIT"); _ccInstCard(a, m.id); } play.mods = []; if (typeof cardBattleSpark === "function") cardBattleSpark(a);   // (A MODIFY CARD'S SPARK on its form's hex as its cards go on: js/cardbattle.js, as yours)
 }
 function circuitCardsSlotEnd() { if (!_ccRob()) return; for (const a of _cb.foes) if (a) { if (a._cbModsOn) a._cbModsOn = null; a._ccWhy = null; } }

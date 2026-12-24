@@ -316,7 +316,9 @@ function unitInfoShow(info, tab) {
     card.appendChild(stage);
     const main = _uiEl("div", "ui-main");
     const head = _uiEl("div", "ui-head");
-    const ht = _uiEl("div", "ui-ht"); ht.appendChild(_uiEl("div", "ui-title", info.title)); ht.appendChild(_uiEl("div", "ui-sub", info.sub)); head.appendChild(ht);
+    const ht = _uiEl("div", "ui-ht"); ht.appendChild(_uiEl("div", "ui-title", info.title));
+    if (info.unit && typeof diceTraitBadge === "function") { const tb = diceTraitBadge(info.unit, "ui-trait"); if (tb) ht.appendChild(tb); }   // (behavior trait word+glyph under the name: the type of die it gets, owner 2026-12-24)
+    ht.appendChild(_uiEl("div", "ui-sub", info.sub)); head.appendChild(ht);
     const x = _uiEl("button", "ui-close", "✕"); x.setAttribute("aria-label", "Close"); x.addEventListener("click", () => unitInfoClose()); head.appendChild(x); main.appendChild(head);
     // THE DICE CORE (the owner, 2026-12-24: a button on this pop-up, in both rosters — this same pop-out is what the Command Center roster and
     // the bottom squad roster both open, so the button lives here once): inspect its species die in 3D and tune one face (js/dicecore.js).

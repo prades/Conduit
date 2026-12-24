@@ -110,6 +110,7 @@ function _cfPlate(c, ch, f) {
     // screen; creature-Instinct ticks ON THE FOLLOWER plate, never on the die.
     if (!you && f && typeof diceChipButton === "function") {
         const chip = diceChipButton(f, "cf-dice"); if (chip) c.appendChild(chip);
+        if (typeof diceTraitBadge === "function") { const tb = diceTraitBadge(f, "cf-trait", true); if (tb) c.appendChild(tb); }   // (behavior trait glyph bottom-left; die bottom-right, owner 2026-12-24)
         if (typeof diceTicksOf === "function") { const tk = document.createElement("span"); tk.className = "cf-dticks" + (diceUpgradesReady(f) > 0 ? " ready" : "");
             const n = diceUpgradesReady(f) > 0 ? 3 : diceTicksOf(f) % 3;
             tk.title = "Creature Instinct " + (diceTicksOf(f) % 3) + "/3" + (diceUpgradesReady(f) > 0 ? " · UPGRADE READY — tap its die" : "");

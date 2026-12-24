@@ -9,7 +9,8 @@
 // battle, upgrade in battle tied to creature Instinct, milestones from KOs + wins. OWNER 2026-12-24 (build it): the dice feature is
 // viewable in battles and the roster — a small picture of the die beside the follower's icon, tap to inspect its mods. Battle slice
 // below: scheduled roll end of round 2 then every two turns (wired in js/cardbattle.js), public faces, COIL class payoff / STEADY
-// neutral, creature Instinct 3 ticks -> dice upgrade (player opens it from the roster plate; AUTO-SELECT by behaviour), bonus rolls
+// neutral, creature Instinct 3 ticks -> dice upgrade (player opens it from the roster plate and picks by hand — NO auto-select,
+// owner 2026-12-24: "the behavior is just the type of dice that you get"), bonus rolls
 // stack uncapped. Numbers provisional. Deferred: element feeding, tier-2 dice pack, energy overhaul (docs/DICE-CORE.md).
 // The four family dice are the expert proposal of 2026-12-24 (docs/DICE-CORE.md): mollusk d6, spine-leg d8, elemental d8
 // (the +3 SURGE face lives there), jelly d10. Form→family mapping below is the agent's, provisional; an unevolved follower shows
@@ -46,7 +47,7 @@ const DICE_FAMILIES = {
     spineleg:  { label: "SPINE-LEG", shape: "SOLID D8",      sides: 8,  look: "A solid obsidian d8 with bone-tipped points. Fragile and dangerous in the hand.",
                  faces: ["double", "power", "power", "pierce", "stride", "flurry", "steady", "coil"], signature: "flurry", flaw: "No defense face at all. Powerful forms carry a second COIL.", tune: "steady" },
     elemental: { label: "ELEMENTAL", shape: "SOLID D8",      sides: 8,  look: "A solid d8 in its element's colour, glowing from inside. You can't pin weather.",
-                 faces: ["phase", "phase", "charge", "surge", "stride", "power", "burst", "coil"], signature: "burst", flaw: "No better-blocking face; hits that land, land full.", tune: "stride" },
+                 faces: ["phase", "charge", "surge", "stride", "power", "burst", "steady", "coil"], signature: "burst", flaw: "No better-blocking face; hits that land, land full. (Base PHASE x2 -> PHASE + STEADY, expert 2026-12-24: tick/upgrade parity; cautious earns the 2nd PHASE back.)", tune: "steady" },
     jelly:     { label: "JELLY",     shape: "SOLID D10",      sides: 10, look: "A solid gel d10 with bubbles suspended inside. Squashes on landing, wobbles back to shape.",
                  faces: ["absorb", "absorb", "absorb", "wobble", "wobble", "sting", "charge", "steady", "steady", "coil"], signature: "sting", flaw: "Low threat. No double damage, no chase. Hitting it feels wrong.", tune: "steady" },
 };
@@ -62,35 +63,116 @@ const DICE_FORM_FAMILY = {
     mimic: "elemental", tidestrider: "elemental", adobe: "elemental", bloom: "elemental", reaver: "elemental", serpent: "elemental",
     manta: "elemental", halo: "elemental", prism: "elemental", voltring: "elemental", staticorb: "elemental",
 };
-// the die a follower carries: its family, its faces (the tuning swap applied), its COIL count. Pure data — the battle will read this later.
+// ── BEHAVIOR TRAITS = THE TYPE OF DICE YOU GET (owner 2026-12-24: behavior styles are headline; "I don't think we need
+// to have the auto select thing anymore. The behavior is just the type of dice that you get"). The four behaviors are the
+// actual PLAY STYLES (js/commandcenter.js PLAY_STYLES): CAUTIOUS, BALANCED, RECKLESS, TANK. Each rewrites two faces of the
+// species die (expert layouts 2026-12-24 mapped onto the play styles, docs/DICE-CORE.md): TANK blocks/absorbs (+energy on a
+// BLOCK roll), CAUTIOUS avoids (PHASE/WOBBLE, never DOUBLE), RECKLESS swings huge with EXACTLY 2 FUMBLE faces on every family
+// (owner: extra fumbles; attack still goes, less damage), BALANCED gets one extra STEADY face (expert decision
+// 2026-12-24, replacing the STRIDE placeholder). Signature + COIL untouchable; flaw bends,
+// never breaks. There is NO auto-select anywhere: upgrades are picked by hand, the trait only decides the die.
+const DICE_TRAITS = {
+    tank:       { label: "TANK",       read: "stands and blocks — BLOCK faces, and a BLOCK roll gains energy", svg: '<path d="M12 3 L19 5.5 V11 C19 16 15.8 19.4 12 21 C8.2 19.4 5 16 5 11 V5.5 Z"/>' },
+    cautious:   { label: "CAUTIOUS",   read: "isn't there — PHASE/WOBBLE avoid faces, never DOUBLE DAMAGE", svg: '<path d="M2.5 12 C5.5 6.5 9 4.5 12 4.5 C15 4.5 18.5 6.5 21.5 12 C18.5 17.5 15 19.5 12 19.5 C9 19.5 5.5 17.5 2.5 12 Z"/><circle cx="12" cy="12" r="3.2"/>' },
+    reckless:   { label: "RECKLESS",   read: "hits harder, fumbles often — 2 FUMBLE faces", svg: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M13 4 L10.5 9 L14 12.5 L10 20"/><circle cx="8" cy="8" r="1.1" fill="currentColor"/><circle cx="16.5" cy="16.5" r="1.1" fill="currentColor"/>' },
+    balanced:   { label: "BALANCED",   read: "steady — one extra STEADY face, ticks and upgrades come sooner", svg: '<path d="M3 15 H21"/><circle cx="12" cy="8" r="2.6"/><path d="M6 19.5 H18"/>' },
+};
+const DICE_TRAIT_LAYOUTS = {
+    mollusk: {
+        tank:       ["block", "block", "drawin", "charge", "coil", "shell"],
+        cautious:   ["block", "phase", "drawin", "steady", "coil", "shell"],
+        reckless:   ["double", "power", "fumble", "fumble", "coil", "shell"],
+        balanced:   ["block", "drawin", "steady", "steady", "coil", "shell"],
+    },
+    spineleg: {
+        tank:       ["block", "block", "power", "pierce", "stride", "flurry", "steady", "coil"],
+        cautious:   ["phase", "phase", "power", "pierce", "stride", "flurry", "steady", "coil"],
+        reckless:   ["double", "double", "power", "pierce", "flurry", "fumble", "fumble", "coil"],
+        balanced:   ["double", "power", "pierce", "stride", "flurry", "steady", "steady", "coil"],
+    },
+    elemental: {
+        tank:       ["block", "block", "phase", "surge", "stride", "burst", "steady", "coil"],
+        cautious:   ["phase", "phase", "charge", "surge", "stride", "burst", "steady", "coil"],
+        reckless:   ["double", "burst", "surge", "charge", "phase", "fumble", "fumble", "coil"],
+        balanced:   ["phase", "charge", "surge", "stride", "burst", "steady", "steady", "coil"],
+    },
+    jelly: {
+        tank:       ["absorb", "absorb", "absorb", "block", "block", "wobble", "sting", "charge", "steady", "coil"],
+        cautious:   ["absorb", "absorb", "wobble", "wobble", "phase", "phase", "sting", "charge", "steady", "coil"],
+        reckless:   ["absorb", "absorb", "wobble", "power", "power", "fumble", "fumble", "sting", "charge", "coil"],
+        balanced:   ["absorb", "absorb", "wobble", "wobble", "sting", "charge", "steady", "steady", "steady", "coil"],
+    },
+};
+// which behavior a follower carries: its PLAY STYLE is the trait (owner correction 2026-12-24 — the four behaviors are the
+// play styles CAUTIOUS / BALANCED / RECKLESS / TANK, js/commandcenter.js PLAY_STYLES ids defensive/balanced/aggressive/tank).
+// An explicit diceTrait/behaviorTrait (tank/cautious/reckless/balanced) wins; personality is only a fallback when no play
+// style is set (cautious -> CAUTIOUS, aggressive/wild -> RECKLESS); unset -> BALANCED, the roster default.
+function diceTraitOf(u) {
+    const t = u && (u.diceTrait || u.behaviorTrait);
+    if (t && DICE_TRAITS[t]) return t;
+    const ps = u && u.playStyle;
+    if (ps === "defensive") return "cautious";   // roster label CAUTIOUS
+    if (ps === "tank") return "tank";
+    if (ps === "aggressive") return "reckless";   // roster label RECKLESS
+    if (ps === "balanced") return "balanced";
+    const p = u && u.personality;
+    if (p === "cautious") return "cautious";
+    if (p === "aggressive" || p === "wild") return "reckless";
+    return "balanced";
+}
+function diceBehaviourOf(u) { return diceTraitOf(u); }   // (old name, kept for callers/tests; the trait is the die type now)
+// the soft slot upgrades/edit replace: STEADY where the trait leaves one; where the trait ate it, its soft face
+// (reckless FUMBLE, tank mollusk CHARGE; balanced keeps STEADY x2/x3). Expert grammar, 2026-12-24. TEMPER is a CARD, not an upgrade (owner).
+function diceTraitSoftFace(famId, trait) {
+    const faces = (DICE_TRAIT_LAYOUTS[famId] || {})[trait] || [];
+    if (faces.includes("steady")) return "steady";
+    return trait === "reckless" ? "fumble" : trait === "tank" ? "charge" : "steady";   // (balanced/cautious keep STEADY)
+}
+// the die a follower carries: family shape/signature, the TRAIT layout's faces (the tuning swap applied to the soft slot),
+// its COIL count. Pure data — battle and panel read this.
 function diceCoreOf(a) {
     const famId = (a && a.evolved && DICE_FORM_FAMILY[a.evolved]) || "elemental";
-    const fam = DICE_FAMILIES[famId], faces = fam.faces.slice();
-    const swap = a && typeof a.diceCoreSwap === "string" && diceCoreSwapOk(famId, a.diceCoreSwap) ? a.diceCoreSwap : null;
-    if (swap) { const k = faces.indexOf(fam.tune); if (k >= 0) faces[k] = swap; }
-    return { family: famId, fam, faces, swap, tune: fam.tune, coils: faces.filter(f => f === "coil").length,
+    const fam = DICE_FAMILIES[famId], trait = diceTraitOf(a);
+    const faces = DICE_TRAIT_LAYOUTS[famId][trait].slice(), tune = diceTraitSoftFace(famId, trait);
+    const swap = a && typeof a.diceCoreSwap === "string" && diceCoreSwapOk(famId, a.diceCoreSwap, trait) ? a.diceCoreSwap : null;
+    if (swap) { const k = faces.indexOf(tune); if (k >= 0) faces[k] = swap; }
+    return { family: famId, fam, trait, faces, swap, tune, coils: faces.filter(f => f === "coil").length,
              unformed: !(a && a.evolved), form: a && a.evolved ? a.evolved : null };
 }
-// what the tuning slot may become: weight a face the die already has — never the signature, COIL, DOUBLE DAMAGE or SURGE (those stay
-// single-copy by design), and never the slot's own face (that is "no swap").
-function diceCoreSwapOk(famId, face) {
+// what the tuning slot may become: weight a face this trait's die already has — never the signature, COIL, DOUBLE DAMAGE or
+// SURGE, and never the slot's own face (that is "no swap"). Without a trait (save validation), valid on any trait's die.
+function diceCoreSwapOk(famId, face, trait) {
     const fam = DICE_FAMILIES[famId]; if (!fam || !DICE_FACES[face]) return false;
-    if (face === fam.tune || face === fam.signature || face === "coil" || face === "double" || face === "surge") return false;
-    return fam.faces.includes(face);
+    if (face === fam.signature || face === "coil" || face === "double" || face === "surge") return false;
+    const traits = trait && DICE_TRAIT_LAYOUTS[famId][trait] ? [trait] : Object.keys(DICE_TRAIT_LAYOUTS[famId]);
+    return traits.some(t => face !== diceTraitSoftFace(famId, t) && DICE_TRAIT_LAYOUTS[famId][t].includes(face));
 }
 function diceCoreSwapChoices(a) {
     const d = diceCoreOf(a), seen = [];
-    for (const f of d.fam.faces) if (!seen.includes(f) && diceCoreSwapOk(d.family, f)) seen.push(f);
+    for (const f of DICE_TRAIT_LAYOUTS[d.family][d.trait]) if (!seen.includes(f) && diceCoreSwapOk(d.family, f, d.trait)) seen.push(f);
     return seen;
 }
 // set (or clear, with null) the tuning swap; persisted in the follower's record (js/facilitysave.js followerRecord/followerBuild).
 function diceCoreSetSwap(a, face) {
     if (!a) return false;
     if (face === null || face === undefined) { delete a.diceCoreSwap; }
-    else if (diceCoreSwapOk(diceCoreOf(a).family, face)) a.diceCoreSwap = face;
+    else if (diceCoreSwapOk(diceCoreOf(a).family, face, diceTraitOf(a))) a.diceCoreSwap = face;
     else return false;
     if (typeof facilitySaveWrite === "function") { try { facilitySaveWrite(); } catch (e) {} }
     return true;
+}
+// the trait badge: glyph (+ word unless glyphOnly) in strong glass. Creature card (word, under the name), battle
+// mini-roster (glyph bottom-left; the die stays bottom-right), inspect header. Enemy trait is public (pin, js/cardbattle.js).
+function diceTraitBadge(a, cls, glyphOnly) {
+    if (typeof document === "undefined" || !a) return null;
+    const trait = diceTraitOf(a), T = DICE_TRAITS[trait];
+    const b = document.createElement("span");
+    b.className = "dice-trait trait-" + trait + (cls ? " " + cls : "");
+    b.title = T.label + " — " + T.read;
+    b.setAttribute("aria-label", b.title);
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + T.svg + "</svg>" +
+        (glyphOnly ? "" : "<b>" + T.label + "</b>");
+    return b;
 }
 
 // ── THE SOLID DIE: real dice proportions (owner 2026-12-24, third pass) ──
@@ -390,7 +472,7 @@ function diceCorePanel(a, onBack) {
     head.appendChild(back);
     const ht = _dcEl("div", "dc-ht");
     ht.appendChild(_dcEl("div", "dc-title", "DICE CORE"));
-    ht.appendChild(_dcEl("div", "dc-sub", (d.unformed ? "UNFORMED · " : "") + d.fam.label + " · " + d.fam.shape + " · " + d.fam.sides + " FACES"));
+    ht.appendChild(_dcEl("div", "dc-sub", (d.unformed ? "UNFORMED · " : "") + DICE_TRAITS[d.trait].label + " · " + d.fam.label + " · " + d.fam.shape + " · " + d.fam.sides + " FACES"));
     head.appendChild(ht); root.appendChild(head);
     const mid = _dcEl("div", "dc-mid");
     const stage = _dcEl("div", "dc-stage");
@@ -401,6 +483,8 @@ function diceCorePanel(a, onBack) {
     stage.appendChild(_dcEl("div", "dc-look", d.fam.look));
     mid.appendChild(stage);
     const side = _dcEl("div", "dc-side");
+    { const tb = diceTraitBadge(a, "dc-trait"); if (tb) { const tr = _dcEl("div", "dc-traitrow"); tr.appendChild(tb);
+        tr.appendChild(_dcEl("span", "dc-traitread", DICE_TRAITS[d.trait].read + ". The behavior is the type of die it gets.")); side.appendChild(tr); } }
     { const up = diceUpgradePanel(a, () => { const fresh = diceCorePanel(a, onBack); root.replaceWith(fresh); }); if (up) side.appendChild(up); }
     const counts = {}; for (const f of diceFacesOf(a)) counts[f] = (counts[f] || 0) + 1;   // (behaviour layout + battle upgrades included)
     const list = _dcEl("div", "dc-faces");
@@ -419,7 +503,7 @@ function diceCorePanel(a, onBack) {
     // EDIT: the one tuning slot, weighted outside battle and saved on this follower
     const edit = _dcEl("div", "dc-edit");
     edit.appendChild(_dcEl("div", "dc-eh", "EDIT DICE CORE"));
-    edit.appendChild(_dcEl("div", "dc-en", "Weight one face: its " + DICE_FACES[d.tune].label + " face becomes a second copy of the face you pick. Saved on this follower."));
+    edit.appendChild(_dcEl("div", "dc-en", "Weight one face: its soft " + DICE_FACES[d.tune].label + " slot becomes a second copy of the face you pick. Saved on this follower."));
     const row = _dcEl("div", "dc-erow");
     const mkBtn = (face, label) => { const b = _dcEl("button", "dc-ebtn" + ((d.swap || null) === face ? " on" : ""), label);
         b.addEventListener("click", () => { if (diceCoreSetSwap(a, face)) { const fresh = diceCorePanel(a, onBack); root.replaceWith(fresh); } });
@@ -427,7 +511,7 @@ function diceCorePanel(a, onBack) {
     mkBtn(null, DICE_FACES[d.tune].label + " (AS BORN)");
     for (const f of diceCoreSwapChoices(a)) mkBtn(f, "＋ " + DICE_FACES[f].label);
     edit.appendChild(row); side.appendChild(edit);
-    side.appendChild(_dcEl("div", "dc-note", "Rolls at the end of round 2, then every two turns, in public. A face lasts 1 round (an upgraded core can hold it 2). Behaviour (" + diceBehaviourOf(a).toUpperCase() + ") bends the layout: cautious avoids attacks and blocks for energy, reckless hits harder but can FUMBLE, aggressive moves extra steps. Numbers provisional."));
+    side.appendChild(_dcEl("div", "dc-note", "Rolls at the end of round 2, then every two turns, in public. A face lasts 1 round (an upgraded core can hold it 2; LONG FACE never extends a FUMBLE). Numbers provisional."));
     mid.appendChild(side); root.appendChild(mid);
     // rotation: idle spin, drag to turn the solid die over in your hand (Three.js scene: diceCoreMount)
     const state = { rx: d.family === "jelly" ? -0.52 : -0.42, ry: 0.6, drag: null, alive: true, dispose: null };
@@ -442,17 +526,16 @@ function diceCorePanel(a, onBack) {
 
 // ── THE BATTLE SLICE (owner 2026-12-24: "build the dice feature", viewable in battles and the roster) ──
 // Rules as directed: first scheduled roll END of round 2 (live round 3), then every two turns; no reroll; face 1 round base,
-// 2 with the LONG FACE upgrade; damage faces are regular multipliers; COIL = class payoff only (no stall); STEADY neutral and
-// grants a creature-Instinct tick; 3 ticks = a dice upgrade the PLAYER opens from the roster plate (never a forced menu), with
-// AUTO-SELECT by behaviour (cautious/reckless/aggressive) and manual choice kept; no tick cap; KO = a tick; ticks reset after
+// 2 with the LONG FACE upgrade (does nothing on STEADY, never a FUMBLE); damage faces are regular multipliers; COIL = class payoff only (no stall);
+// STEADY neutral and grants a creature-Instinct tick; 3 ticks = a dice upgrade the PLAYER opens from the roster plate and
+// picks BY HAND (never a forced menu, NO auto-select — owner 2026-12-24); no tick cap; KO = a tick; ticks reset after
 // battle; bonus rolls stack uncapped and can land COIL. Player Instinct is untouched (hand size etc).
 // Provisional (agent numbers, owner to tune): POWER x1.25, DOUBLE x2, FLURRY x1.5, BURST x1.25, COIL brawler x1.5 / mage +1 energy
 // and x1.25 / technician clears recharge; incoming cuts BLOCK x0.7 SHELL x0.6 ABSORB x0.65 WOBBLE x0.8 STING x0.75 DRAW-IN x0.85;
-// PHASE eats the first targeted hit; PIERCE ignores block; STRIDE +1 tile a face. Tick sources beyond STEADY/KO map the existing
-// tick sources confirmed (owner 2026-12-24): STEADY roll, COIL roll, KO, holding BLOCK, landing a status, same-element
-// combo, moving closer — each 1 tick, both sides (js/cardbattle.js + js/circuitcards.js). NO tick: signature face, bonus roll, element feeding.
-// Behaviour: the follower's play style (defensive=CAUTIOUS, aggressive=RECKLESS, balanced/tank=AGGRESSIVE), personality as
-// fallback (cautious=cautious, aggressive/wild=reckless, else aggressive) — provisional mapping of the owner's three types.
+// PHASE eats the first targeted hit; PIERCE ignores block; STRIDE +1 tile a face. Tick sources confirmed (owner 2026-12-24):
+// STEADY roll, COIL roll, KO, holding BLOCK, landing a status, same-element combo, moving closer — each 1 tick, both sides
+// (js/cardbattle.js + js/circuitcards.js). NO tick: signature face, bonus roll, element feeding.
+// The behavior trait is just the type of dice it gets (DICE_TRAIT_LAYOUTS above; mapping provisional). It does not pick upgrades.
 const DICE_BATTLE = { firstRollRound: 3, every: 2, ticksPerUpgrade: 3,
     mult: { power: 1.25, double: 2, flurry: 1.5, burst: 1.25, fumble: 0.5 },   // FUMBLE: less damage, attack not lost (owner, provisional x0.5)
     coilMult: { brawler: 1.5, sniper: 1.25, camper: 1 },
@@ -469,33 +552,14 @@ function diceStateOf(u) {
     if (!st) { st = { ticks: 0, spent: 0, upgrades: [], faces: [] }; _diceB.map.set(u, st); }
     return st;
 }
-function diceBehaviourOf(u) {
-    const ps = u && u.playStyle;
-    if (ps === "defensive" || ps === "tank") return "cautious";
-    if (ps === "aggressive") return "reckless";
-    if (ps === "balanced") return "aggressive";
-    const p = u && u.personality;
-    if (p === "cautious") return "cautious";
-    if (p === "aggressive" || p === "wild") return "reckless";
-    return "aggressive";
-}
-// the faces it rolls now: born faces (tuning swap in) with battle upgrades applied in order
+// the faces it rolls now: its trait layout (tuning swap in) with battle upgrades applied in order. An upgrade converts the
+// soft slot (STEADY, or the trait's soft face where STEADY was eaten).
 function diceFacesOf(u) {
     const d = diceCoreOf(u), faces = d.faces.slice(), st = diceStateOf(u);
-    // BEHAVIOUR LAYS OUT THE DIE (owner 2026-12-24, provisional layouts): defensive/cautious enables avoiding attacks
-    // (an attack face becomes PHASE) plus blocking extras (its BLOCK also gains energy, diceRoll); reckless increases
-    // damage on a face (POWER becomes DOUBLE DAMAGE) but adds a FUMBLE face (less damage, attack not lost);
-    // aggressive moves extra steps (STEADY becomes STRIDE). Species keeps signature/flaw/shape; AUTO-SELECT reads the same behaviour.
-    { const beh = diceBehaviourOf(u);
-      if (beh === "cautious") { const k = faces.findIndex(f => f === "power" || f === "stride"); if (k >= 0) faces[k] = "phase";
-          const j = faces.indexOf("steady"); if (j >= 0 && !faces.includes("block")) faces[j] = "block"; }
-      else if (beh === "reckless") { const k = faces.indexOf("power"); if (k >= 0) faces[k] = "double";
-          const j = faces.indexOf("steady"); if (j >= 0) faces[j] = "fumble"; }
-      else if (beh === "aggressive") { const k = faces.indexOf("steady"); if (k >= 0) faces[k] = "stride"; } }   // (aggressive: move extra steps)
     if (st) for (const id of st.upgrades) {
-        const target = id === "temper" ? "power" : id === "coilweight" ? "coil" : id === "sigweight" ? d.fam.signature : null;
+        const target = id === "coilweight" ? "coil" : id === "sigweight" ? d.fam.signature : null;
         if (!target) continue;
-        let k = faces.indexOf("steady"); if (k < 0) k = faces.indexOf(d.tune);
+        const k = faces.indexOf(d.tune);
         if (k >= 0) faces[k] = target;
     }
     return faces;
@@ -516,16 +580,15 @@ function diceTick(u, n, why) {
 function diceTicksOf(u) { const st = diceStateOf(u); return st ? st.ticks : 0; }
 function diceUpgradesReady(u) { const st = diceStateOf(u); return st ? Math.max(0, Math.floor(st.ticks / DICE_BATTLE.ticksPerUpgrade) - st.spent) : 0; }
 const DICE_UPGRADES = [
-    { id: "temper",     label: "TEMPER",  note: "Playing TEMPER always increases the modifier amount: STEADY becomes POWER, and every TEMPER raises its attack modifier by +0.25 (provisional step)." },
-    { id: "longface",   label: "LONG FACE",      note: "Rolled faces last 2 rounds instead of 1." },
-    { id: "coilweight", label: "SECOND COIL",    note: "Its STEADY face becomes another COIL class-payoff face." },
-    { id: "sigweight",  label: "SIGNATURE WEIGHT", note: "Its STEADY face becomes a second copy of its signature face." },
+    { id: "longface",   label: "LONG FACE",      note: "Rolled faces last 2 rounds instead of 1. Does nothing on STEADY; never extends a FUMBLE." },
+    { id: "coilweight", label: "SECOND COIL",    note: "Its soft slot becomes another COIL class-payoff face." },
+    { id: "sigweight",  label: "SIGNATURE WEIGHT", note: "Its soft slot becomes a second copy of its signature face." },
     { id: "bonusface",  label: "BONUS FACE",   note: "Upgrade and you get an extra face: every scheduled roll also rolls a bonus face beside it, stacking. Duration provisional." },
 ];
 function diceUpgradeOptions(u) {
     const st = diceStateOf(u); if (!st) return [];
-    const faces = diceFacesOf(u), hasSlot = faces.includes("steady") || faces.includes(diceCoreOf(u).tune);
-    return DICE_UPGRADES.filter(o => o.id === "temper" ? true : (o.id === "longface" || o.id === "bonusface") ? !st.upgrades.includes(o.id) : hasSlot);   // TEMPER always playable: it always increases the modifier amount (owner)
+    const faces = diceFacesOf(u), hasSlot = faces.includes(diceCoreOf(u).tune);   // the soft slot (STEADY or the trait soft face)
+    return DICE_UPGRADES.filter(o => (o.id === "longface" || o.id === "bonusface") ? !st.upgrades.includes(o.id) : hasSlot);   // TEMPER is a card (CARD_CHANCE.temper), never an upgrade (owner 2026-12-24)
 }
 function diceUpgradeApply(u, id) {
     const st = diceStateOf(u); if (!st || diceUpgradesReady(u) < 1) return false;
@@ -533,25 +596,15 @@ function diceUpgradeApply(u, id) {
     st.upgrades.push(id); st.spent++;
     return true;
 }
-const DICE_AUTO = {   // AUTO-SELECT priority by behaviour (provisional)
-    cautious:   ["longface", "bonusface", "temper", "sigweight", "coilweight"],
-    reckless:   ["bonusface", "coilweight", "temper", "sigweight", "longface"],
-    aggressive: ["temper", "bonusface", "coilweight", "sigweight", "longface"],
-};
-function diceAutoUpgrade(u) {
-    const opts = diceUpgradeOptions(u).map(o => o.id);
-    const pick = (DICE_AUTO[diceBehaviourOf(u)] || []).find(id => opts.includes(id)) || opts[0];
-    return pick ? diceUpgradeApply(u, pick) : false;
-}
 // one roll. bonus=true: a bonus face (roll card — works in round 1, before the first scheduled roll, owner — or the
 // BONUS FACE upgrade) — stacks beside the scheduled face, uncapped, can land COIL (owner).
 function diceRoll(u, bonus, rng) {
     const st = diceStateOf(u); if (!st || !u || u.dead) return null;
     const faces = diceFacesOf(u);
     const face = faces[Math.floor((rng || Math.random)() * faces.length)] || "steady";
-    st.faces.push({ face, until: _diceB.round + diceDurationOf(u) - 1, bonus: !!bonus });
+    st.faces.push({ face, until: _diceB.round + (face === "fumble" || face === "steady" ? 0 : diceDurationOf(u) - 1), bonus: !!bonus });   // LONG FACE does nothing on STEADY, never extends a FUMBLE
     if (face === "steady" && !bonus) diceTick(u, 1, "steady");   // (bonus roll: no tick — owner 2026-12-24)
-    else if (face === "block" && diceBehaviourOf(u) === "cautious" && _diceHooks.energy) _diceHooks.energy(u, 1);   // (defensive layout: blocking also gains energy, provisional)                       // rolling STEADY grants a tick (owner)
+    else if (face === "block" && diceTraitOf(u) === "tank" && _diceHooks.energy) _diceHooks.energy(u, 1);   // (TANK trait: a BLOCK roll also gains energy of its colour, provisional)
     else if (face === "charge" && _diceHooks.energy) _diceHooks.energy(u, 1);
     else if (face === "surge" && _diceHooks.energy) _diceHooks.energy(u, 3);
     else if (face === "coil") {
@@ -569,21 +622,40 @@ function diceBonusRoll(u, rng) { return diceRoll(u, true, rng); }   // the roll-
 // scheduled rolls for a round beginning: round 3, 5, 7… (= end of round 2, 4, 6…)
 function diceScheduledRound(round) { return round >= DICE_BATTLE.firstRollRound && (round - DICE_BATTLE.firstRollRound) % DICE_BATTLE.every === 0; }
 function diceRollAll(units) { const out = []; for (const u of units || []) { const f = diceRoll(u, false); if (f) out.push([u, f]); } return out; }
+// TEMPER, THE CARD (owner 2026-12-24: "Temper was supposed to be a card" — not a dice upgrade): temporarily upgrade the
+// showing face for one round; attack-increase effects work by a modifier amount and playing TEMPER always increases that
+// modifier amount, never wasted (+0.25 a copy, provisional). A damage face's multiplier rises by the step (POWER x1.25 ->
+// x1.5, FUMBLE x0.5 -> x0.75 toward neutral, then POWER-level); STEADY becomes POWER; a guard face cuts 0.10 deeper
+// (floor x0.30); any other face, or no live face at all, gains a POWER face beside it for the round. Duplicates stack
+// on the same face. Returns what it did, for the log; null outside a battle.
+const DICE_TEMPER_STEP = 0.25;
+function diceTemperApply(u) {
+    const st = diceStateOf(u); if (!st || !u || u.dead) return null;
+    const live = diceLiveFaces(u);
+    const dmg = f => f.face === "coil" ? (DICE_BATTLE.coilMult[u.role] || DICE_BATTLE.coilMult.brawler) : DICE_BATTLE.mult[f.face] || 0;
+    let f = live.filter(x => dmg(x) > 0).sort((a, b) => dmg(b) - dmg(a))[0]
+        || live.find(x => x.face === "steady") || live.find(x => DICE_BATTLE.cut[x.face]) || null;
+    if (!f) { f = { face: "power", until: _diceB.round, bonus: true, temper: 0 }; st.faces.push(f);
+        return { face: "power", gained: true, mult: DICE_BATTLE.mult.power }; }
+    if (f.face === "steady") f.face = "power";
+    f.temper = (f.temper || 0) + 1;
+    const out = { face: f.face, stacks: f.temper };
+    if (dmg(f) > 0) out.mult = dmg(f) + DICE_TEMPER_STEP * f.temper;
+    else if (DICE_BATTLE.cut[f.face]) out.cut = Math.max(0.3, DICE_BATTLE.cut[f.face] - 0.1 * f.temper);
+    return out;
+}
 // effects, read by js/cardbattle.js / js/helpers.js
-function dicePowerMult(u) { const st = diceStateOf(u); const n = st ? st.upgrades.filter(id => id === "temper").length : 0;
-    return DICE_BATTLE.mult.power + 0.25 * Math.max(0, n - 1); }   // each extra TEMPER increases the modifier amount (owner; +0.25 provisional)
 function diceDamageMult(u) {
     let k = 1;
     for (const f of diceLiveFaces(u)) {
-        if (f.face === "power") k *= dicePowerMult(u);
-        else if (DICE_BATTLE.mult[f.face]) k *= DICE_BATTLE.mult[f.face];
-        else if (f.face === "coil") k *= DICE_BATTLE.coilMult[u.role] || DICE_BATTLE.coilMult.brawler;
+        const base = f.face === "coil" ? (DICE_BATTLE.coilMult[u.role] || DICE_BATTLE.coilMult.brawler) : DICE_BATTLE.mult[f.face];
+        if (base) k *= base + DICE_TEMPER_STEP * (f.temper || 0);   // TEMPER card stacks raise the modifier amount
     }
     return k;
 }
 function diceIncomingCut(u) {
     let k = 1;
-    for (const f of diceLiveFaces(u)) if (DICE_BATTLE.cut[f.face]) k *= DICE_BATTLE.cut[f.face];
+    for (const f of diceLiveFaces(u)) if (DICE_BATTLE.cut[f.face]) k *= Math.max(0.3, DICE_BATTLE.cut[f.face] - 0.1 * (f.temper || 0));
     return k;
 }
 function dicePhaseEat(u) {
@@ -597,7 +669,7 @@ function dicePierces(u) { return diceFaceLive(u, "pierce"); }
 function diceStrideOf(u) { return diceLiveFaces(u).filter(f => f.face === "stride").length; }
 function diceDrawIn(u) { return diceFaceLive(u, "drawin"); }
 function diceFaceLabel(face) { return DICE_FACES[face] ? DICE_FACES[face].label : String(face || "").toUpperCase(); }
-function diceLiveLabel(u) { const f = diceLiveFaces(u); return f.length ? f.map(x => diceFaceLabel(x.face)).join(" + ") : ""; }
+function diceLiveLabel(u) { const f = diceLiveFaces(u); return f.length ? f.map(x => diceFaceLabel(x.face) + (x.temper ? " TEMPERED" + (x.temper > 1 ? " x" + x.temper : "") : "")).join(" + ") : ""; }
 // THE DICE ICON (owner 2026-12-24: the old flat glyph alone was "not a very good dice icon"): a solid die drawn per family —
 // mollusk isometric cube d6, spine-leg/elemental octahedron d8, jelly trapezohedron d10 — shaded facets in the species
 // material, glass sweep, engraved medallion with the face glyph. Same shapes/materials as the 3D die in the panel.
@@ -697,8 +769,8 @@ function diceClosePanel() {
     const over = document.getElementById("diceOver");
     if (over) { const p = over.querySelector(".dc-panel"); if (p && p._dcStop) p._dcStop(); over.remove(); }
 }
-// the upgrade section inside the panel (battle only): manual options + AUTO-SELECT by behaviour. No forced menu — the player
-// opens this from the roster plate whenever an upgrade is ready (owner).
+// the upgrade section inside the panel (battle only): manual options only — NO auto-select (owner 2026-12-24: the behavior
+// is just the type of dice that you get). No forced menu — the player opens this from the roster plate when ready.
 function diceUpgradePanel(a, refresh) {
     const st = diceStateOf(a); if (!st) return null;
     const box = _dcEl("div", "dc-up");
@@ -706,13 +778,9 @@ function diceUpgradePanel(a, refresh) {
     box.appendChild(_dcEl("div", "dc-eh", "CREATURE INSTINCT · " + ticks + "/" + DICE_BATTLE.ticksPerUpgrade + " TICKS" + (ready ? " · " + ready + " UPGRADE" + (ready > 1 ? "S" : "") + " READY" : "")));
     const live = diceLiveLabel(a);
     box.appendChild(_dcEl("div", "dc-en", (live ? "Live face: " + live + ". " : "No face live yet — first roll at the end of round 2. ") +
-        "Behaviour: " + diceBehaviourOf(a).toUpperCase() + ". Ticks reset after battle."));
+        DICE_TRAITS[diceTraitOf(a)].label + " die. Pick any upgrade by hand. Ticks reset after battle."));
     if (st.upgrades.length) box.appendChild(_dcEl("div", "dc-en", "Upgrades taken: " + st.upgrades.map(id => (DICE_UPGRADES.find(o => o.id === id) || {}).label || id).join(", ")));
     if (ready > 0) {
-        const row = _dcEl("div", "dc-erow");
-        const auto = _dcEl("button", "dc-ebtn dc-auto", "AUTO-SELECT (" + diceBehaviourOf(a).toUpperCase() + ")");
-        auto.addEventListener("click", () => { if (diceAutoUpgrade(a) && refresh) refresh(); });
-        row.appendChild(auto); box.appendChild(row);
         for (const o of diceUpgradeOptions(a)) {
             const b = _dcEl("button", "dc-ebtn dc-upbtn", o.label + " — " + o.note);
             b.addEventListener("click", () => { if (diceUpgradeApply(a, o.id) && refresh) refresh(); });
