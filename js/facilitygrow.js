@@ -69,6 +69,13 @@ function undergroundApply(M) {
     // THE CASINO'S BLACKJACK (docs/FACILITY-CIRCUIT.md §0; the owner, 2026-12-18): JACKPOT's counter is a station (js/casino.js STATION_KINDS.blackjack)
     if (M.props.some(p => p.id === "sd_casino_counter") && !M.stations.some(s => s.id === "st_casino_blackjack")) M.stations.push({ id: "st_casino_blackjack", room: "sd_nw_gallery", prop: "sd_casino_counter", kind: "blackjack" });
     if (M.props.some(p => p.id === "sd_casino_roulette") && !M.stations.some(s => s.id === "st_casino_roulette")) M.stations.push({ id: "st_casino_roulette", room: "sd_nw_gallery", prop: "sd_casino_roulette", kind: "roulette" });   // (its wheel: js/casino.js STATION_KINDS.roulette)
+    // THE HOLD'EM TABLE (docs/FACILITY-CIRCUIT.md §0; the owner, 2026-12-24: a table on the map in the casino, the game zooms into it, and the table is "the
+    // actual table that they use for the game"): its own oval poker-table model (design/props/models/casino.js holdem_table.4x3) east of JACKPOT's counter,
+    // its station opens js/holdem.js, which zooms the camera into this table as the grey shadow-ball robots show up at its seats.
+    const heProp = M.props.find(p => p.id === "sd_casino_holdem");
+    if (!heProp) M.props.push({ id: "sd_casino_holdem", room: "sd_nw_gallery", shape: "rect", rect: [230, 170, 310, 230], status: "placed", kind: "holdem_table", note: "the hold'em table (js/holdem.js)" });
+    else heProp.kind = "holdem_table";   // (a map made before the model existed drew it as the roulette table)
+    if (!M.stations.some(s => s.id === "st_casino_holdem")) M.stations.push({ id: "st_casino_holdem", room: "sd_nw_gallery", prop: "sd_casino_holdem", kind: "holdem" });
     const props = new Set(M.props.map(p => p.id)); M.stations = M.stations.filter(s => !s.prop || props.has(s.prop));
     M._underground = true;
     return M;
