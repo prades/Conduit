@@ -221,7 +221,8 @@ function followerRecord(a) {
         altBoth: a.altBoth || undefined,       // that alternate AND its normal attack, switching on their own (js/moves.js BOTH)
         special: typeof equipSpecialRecord === "function" ? equipSpecialRecord(a) : undefined,   // its SPECIAL ATTACK card (js/cards.js)
         cards: typeof equipRecord === "function" ? equipRecord(a) : undefined,   // its equip cards (js/cards.js)
-        energy: Array.isArray(a.energy) && typeof energyElementOk === "function" ? a.energy.map(x => energyElementOk(x) ? x : null) : undefined   // its ENERGY CARDS' slots (js/energy.js); a record from before them has none (it is migrated on load)
+        energy: Array.isArray(a.energy) && typeof energyElementOk === "function" ? a.energy.map(x => energyElementOk(x) ? x : null) : undefined,   // its ENERGY CARDS' slots (js/energy.js); a record from before them has none (it is migrated on load)
+        dice: typeof a.diceCoreSwap === "string" ? a.diceCoreSwap : undefined   // its DICE CORE tuning swap (js/dicecore.js, 2026-12-24); an old record has none (the die as born)
     };
 }
 function spawnFollowerFromSave(entry) {
@@ -249,6 +250,7 @@ function followerBuild(entry) {
     if (typeof entry.nick === "string" && typeof unitSetNick === "function") unitSetNick(npc, entry.nick);   // its name, cleaned as a name is set (js/redeem.js)
     if (entry.evolved && typeof EVOLUTIONS !== "undefined" && EVOLUTIONS[entry.evolved]) npc.evolved = entry.evolved;   // (set before its level, so the evolved stats apply)
     if (entry.evoWait && !npc.evolved) npc._evoOnLevelUp = true;
+    if (typeof entry.dice === "string" && typeof diceCoreSwapOk === "function" && typeof diceCoreOf === "function" && diceCoreSwapOk(diceCoreOf(npc).family, entry.dice)) npc.diceCoreSwap = entry.dice;   // its DICE CORE tuning swap, validated against its family (js/dicecore.js); a stale/illegal one is dropped; no save written mid-load
     if (entry.move) npc.move = entry.move; if (typeof entry.alt === "string") npc.alt = typeof moveAltCarried === "function" ? moveAltCarried(npc, entry.alt) : entry.alt; if (entry.altBoth && npc.alt) npc.altBoth = true;
     if (entry.playStyle) npc.playStyle = entry.playStyle;
     if (entry.conv && typeof entry.conv.from === "string") { npc.convertedFrom = entry.conv.from; npc.convertedAt = Number(entry.conv.at) || 0; }   // (what it was before its conversion: js/conversion.js)

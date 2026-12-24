@@ -462,6 +462,7 @@ function partyBoxClick(ev) {
     if (!hit.x && !hit.info && !(hit.call && !hit.f) && typeof ccGlass === "function" && ccGlass()) { const on = ccArm(hit.i) === hit.i; if (hit.f) ccFocusSet(hit.f); else if (on && typeof ccShowCandidates === "function") ccShowCandidates(); return; }
     if (!hit.f) { if (hit.call) partyAdd([hit.call]); else if (typeof ccShowCandidates === "function") ccShowCandidates(); return; }   // an open slot: the one follower that holds a room comes back; else the roster shows the followers that could fill it
     if (hit.x) { partyRemove([hit.f]); if (typeof ccRender === "function") ccRender(); return; }
+    if (hit.dice) { if (typeof diceOpenPanel === "function") diceOpenPanel(hit.f); return; }
     if (hit.info) { if (typeof unitInfoOpen === "function") unitInfoOpen(hit.f); return; }
     if (typeof ccCarousel === "function" && ccCarousel() && typeof ccFocusSet === "function") { ccFocusSet(hit.f); return; }
     if (typeof ccToggle === "function") ccToggle(hit.f);

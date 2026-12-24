@@ -92,6 +92,7 @@ const SUITES = [
     ['unit status + hold fix',   'status.js'],
     ['unit name plate',          'plate.js'],
     ['unit info tab',            'unitinfo.js'],
+    ['dice core roster panel',   'dicecore.js'],
     ['INFO panel + ring',        'infodex.js'],
     ['game index + icons',       'index.js'],
     ['HUD layout',               'hud.js'],
