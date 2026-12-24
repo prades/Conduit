@@ -371,6 +371,18 @@ for at in ((42.4, 14.4), (44.2, 15.6)):   # (the cases: where the mech bay stood
 for at in ((37.6, 19.2), (41.2, 21.0)):   # (the cut-outs: either side of the way in from the stairs and the Lounge, faced to it)
     floor_piece('show_room', 'cut-out', at, 0.72, 0.5, (39.0, 25.0))
 run('lab_hallway', 'R', ['vending machine', 'cooler', 'bin', 'plant', None, 'plant'], None)   # (no corner planters: the owner, 2026-11-29, of the agent's planters' leaves, "the worst looking plants")
+# THE HALLWAY, DECLUTTERED (the owner, 2026-12-24: "clean up that hallway ... almost like they just moved in, it's so cluttered"; interior-design pass, flagship Circuit headquarters):
+# the wall run repeated vending/cooler/bin four times over (12 human-amenity pieces crowding both walls and the palms). Now ONE repurposed amenity nook stays — the first
+# vending machine + cooler, by the Lounge sofas, old human machines the robots keep as hangout furniture — and every bin and the other three sets go, so the avenue
+# reads palms, pools and open floor. The plants keep their exact hexes (the palms, view3d/gamemap.js hx_plant_1..6); only the amenity pieces are dropped from P.
+_kept_amenity = set()
+def _hallway_keep(p):
+    room, k, label, hs = p
+    if room != 'lab_hallway' or label not in ('vending machine', 'cooler', 'bin'): return True
+    if label in ('vending machine', 'cooler') and label not in _kept_amenity:
+        _kept_amenity.add(label); return True
+    return False
+P[:] = [p for p in P if _hallway_keep(p)]
 run('hx_stairs_hallway', 'R', ['plant', None, None, None], None)   # (no corner planters: the owner, 2026-11-29, of the agent's planters' leaves, "the worst looking plants")
 run('hx_observation_way', 'R', ['plant', None, None, None], None)   # (no corner planters: the owner, 2026-11-29, of the agent's planters' leaves, "the worst looking plants")   # (the way to the Observation Deck: the old deck is the observatory, joined on by its door; area 7 is not it)
 # (the Warehouse's crates, barrels, cart and locker went with it: the Gift Shop, above)
