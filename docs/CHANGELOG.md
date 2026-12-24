@@ -2,6 +2,23 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-24
+
+### Build `2026-11-17qh` · branch `palm-trees` (over build `2026-11-17qg` on the same branch; not pushed, not merged) · NO BORDER THROUGH THE FRONDS
+- **The ask** (the owner, 2026-12-24, of build `qg`): "I don't like how you can see the border through the tree trunks. Or through the ferns. Can you make it so we don't see the border through the ferns but keep the border maybe?"
+- **Built** (`view3d/core.js`, `design/props/models/plant.js`): the canopy carried no ink line and was left out of the ink line's drawing altogether, so every outline behind it — trunk, wall, furniture — was drawn straight through the fronds. A new `inkMask` solid (the canopy, crownshaft and coconuts) still carries no line of its own, but is drawn into that pass in a sentinel colour: what stands behind it is hidden there, its silhouette against another solid still takes the border, and its interior depth edges are suppressed so overlapping leaflets do not ink each other. Trunk outline, leaflet girth and dark rims unchanged; masks cast no shadow.
+- **Checked:** screenshots from stamped `play.html` read; tests bundle/hexfloor. Not human-playtested, not seen on a real iPad.
+
+### Build `2026-11-17qg` · branch `palm-trees` (over build `2026-11-17qf` on the same branch; not pushed, not merged) · PALM FRONDS WITH GIRTH
+- **The ask** (the owner, 2026-12-24, of build `qf`): the trunk does keep its outline, but the fronds need more girth on the leaves "so that it has its own border".
+- **Built** (`design/props/models/plant.js` `palmTree`): leaflets roughly twice as wide in every tier (pairs trimmed slightly so the canopy does not turn to mush), fuller at the base and slower to taper, and each leaflet now carries a dark rim strip down both edges — the canopy's silhouette has its own border, no ink-outline pass on the leaflets. Trunk, planter, placement and collision unchanged.
+- **Checked:** screenshots from stamped `play.html` (avenue + close-up) read; tests bundle/hexfloor. Not human-playtested, not seen on a real iPad.
+
+### Build `2026-11-17qf` · branch `palm-trees` (over build `2026-11-17qc` on main; not pushed, not merged) · THE RESORT PALMS
+- **The ask** (the owner, 2026-12-24, seeing a palm on Overwatch's Circuit Royale): "I want there to be some palm trees in the map... I don't want them to be shoddy quality. I want you to just take time and do a real polished tree."
+- **Built** (`design/props/models/plant.js` `palmTree`, `view3d/gamemap.js`): eight of the hexagon floor's plant props are full palm trees in resort planters — the hangout avenue's six (`hx_plant_1..6`) and the two on the way to the Observation Deck (`hx_plant_9/10`); the other plants stay potted. Three variants (height/lean/seed): a leaning ring-banded trunk with root flare, green crownshaft, coconut cluster, and three tiers of pinnate fronds plus upright spears and a sparse dead skirt — every leaflet a folded, tapered ribbon angled forward in a V off a tapered rachis, dark at the base to sunlit at the tip, all leaflets of a tree one merged vertex-coloured geometry. Pale stone planter drum with teal band, soil, mulch and three warm uplights. Same props and footprints as the plants they replace (collision unchanged); 3D only, the baked potted-plant sheet remains the 2D fallback.
+- **Checked:** screenshots from stamped `play.html` (map avenue + close-up) read and iterated (trunk thinned, crownshaft shrunk, leaflets widened/deepened); tests bundle/hexfloor. Not human-playtested, not seen on a real iPad; canopy sway not built (props are static merged geometry).
+
 ## 2026-12-23
 
 ### Build `2026-11-17qc` · branch `enemy-card-topright` (over build `2026-11-17qb` on the same branch; not pushed, not merged) · ENERGY DIAL, NO FRACTION
