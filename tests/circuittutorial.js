@@ -135,7 +135,7 @@ function toPick(G, rnd) {
     const storeEgg1 = { [SAVE]: G.store.getItem(SAVE) };
     check('won: on to its egg; Toasty\'s line, then its box with BRAWLER, MAGE and TECHNICIAN, each a fire egg at level 8 (the owner: "Your choice"), waiting; it stays where it is; the quest box; saved at the beat', () => {
         same(JSON.stringify([w1.beat, w1.beaten, w1.save, w1.stored]), '["egg1",true,"egg1","egg1"]', 'the beat, beaten, the save, in storage');
-        ok(w1.lines.indexOf("POP! A deal's a deal. One of my eggs is yours. Pick its class \u2014 Brawler, Mage, Technician. Quick, before I cool down!") > w1.lines.indexOf('DING! ...Okay. Okay! You hit harder than you look. Take the pack. You earned it.'), 'its lines: ' + JSON.stringify(w1.lines));
+        ok(w1.lines.indexOf("A deal's a deal. One of my eggs is yours. Pick its class \u2014 Brawler, Mage, Technician. Quick, before I cool down!") > w1.lines.indexOf('...Okay. Okay! You hit harder than you look. Take the pack. You earned it.'), 'its lines: ' + JSON.stringify(w1.lines));
         same(w1.ch, 'BRAWLER|◆ FIRE EGG · LV 8,MAGE|◆ FIRE EGG · LV 8,TECHNICIAN|◆ FIRE EGG · LV 8', 'the choices'); same(JSON.stringify([w1.hold, w1.who, w1.held]), '[true,"TOASTY",true]', 'it waits, its speaker, held where it is');
         same(w1.obj, "ct:egg1 / CHOOSE YOUR FIRE EGG'S CLASS. / TAP BRAWLER, MAGE OR TECHNICIAN.", 'the quest box');
     });

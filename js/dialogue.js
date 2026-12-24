@@ -171,25 +171,27 @@ function _dlgPortrait(L, cx, cy, s, f) {
 }
 // a picture's edge faded out round it (the big portrait stands in its glow, no square behind it)
 function _dlgSoft(cv) { const g = cv.getContext && cv.getContext("2d"); if (!g || !g.createRadialGradient) return; const W = cv.width, gr = g.createRadialGradient(W / 2, W * 0.54, W * 0.3, W / 2, W * 0.54, W * 0.5); gr.addColorStop(0, "#000"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.save(); g.globalCompositeOperation = "destination-in"; g.fillStyle = gr; g.fillRect(0, 0, W, W); g.restore(); }
-// TOASTY'S PICTURE (the owner, 2026-12-23: the fire Carrier redesigned as a sleek stainless smart toaster with a Mr Game & Watch LED screen face, and "No toast"; his 3D body is
-// view3d/robot.js view3dToasty): drawn once on a canvas in the same shapes — long stainless body, empty slots glowing on top, big black LED screen with a pixel feisty grin, timer
-// digits and a browning row, side lever, spring legs.
+// TOASTY'S PICTURE (the owner, 2026-12-23 evening interview, v2: sleek stainless smart toaster, pristine, small, blank black screen with a few
+// smart-breakfast gestures bent into reactions, empty glowing slots, no toast, NO legs — he hovers — a little flush lever, no cord, silent;
+// his 3D body is view3d/robot.js view3dToasty): drawn once on a canvas in the same shapes, holding the READY gesture.
 let _dlgToasty = null;
 function _dlgToastyPic() {
     if (_dlgToasty) return _dlgToasty; if (typeof document === "undefined" || !document.createElement) return null;
     const cv = document.createElement("canvas"); cv.width = cv.height = 160; const g = cv.getContext && cv.getContext("2d"); if (!g) return null;
     const rr = (x, y, w, h, r, fill) => { g.fillStyle = fill; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fill(); };
-    g.save(); g.translate(80, 86); g.rotate(-0.04);   // mid-bounce, a touch cocked: feisty
-    for (const sx of [-28, 28]) { g.strokeStyle = "#9aa5b1"; g.lineWidth = 4; g.beginPath(); g.moveTo(sx - 7, 50); g.lineTo(sx + 7, 56); g.lineTo(sx - 7, 62); g.stroke(); rr(sx - 15, 64, 32, 9, 4, "#12151a"); rr(sx - 15, 64, 32, 4, 2, "#ff8a3a"); }   // spring legs, shoes
-    rr(-56, -42, 112, 96, 20, "#c9d1d9"); rr(-56, 36, 112, 18, 9, "#ff8a3a");   // stainless body, fire band
-    rr(-48, -52, 96, 15, 7, "#9aa5b1");   // top plate
-    for (const sx of [-24, 24]) { rr(sx - 16, -50, 32, 9, 4, "#1d2129"); rr(sx - 12, -48, 24, 4, 2, "#ff6a1f"); }   // empty slots, elements glowing. No toast.
-    rr(-46, -34, 92, 72, 12, "#9aa5b1"); rr(-42, -30, 84, 64, 10, "#07090d");   // the big black LED screen, steel-rimmed
-    const FACE = [".##.........##.", "..##.......##..", "...##.....##...", "...............", "..#..#..#..#...", "...##.##.##....", "....#...#......"];
-    FACE.forEach((row, rI) => row.split("").forEach((px, cI) => { if (px === "#") rr(-36 + cI * 5.2, -9 + rI * 5.4, 4.2, 4.2, 1, "#ffb03a"); }));   // pixel LED feisty grin
-    g.fillStyle = "#ffe9c9"; g.font = "900 11px monospace"; g.textAlign = "left"; g.fillText("2:25", -38, -17);   // timer digits, decoration
-    ["#f6e3c2", "#eec27f", "#dd9a4a", "#b06a2e", "#6e3f16"].forEach((hex, i) => rr(-24 + i * 13, 25, 7, 7, 2, hex));   // browning row
-    rr(56, -26, 7, 40, 3, "#1d2129"); rr(60, -30, 12, 16, 5, "#232830"); rr(60, -30, 12, 5, 2, "#ff8a3a");   // side lever in its slot
+    g.save(); g.translate(80, 82); g.rotate(-0.03);   // hovering, a touch cocked: feisty, impatient
+    g.fillStyle = "rgba(255,138,42,0.35)"; g.beginPath(); g.ellipse(0, 66, 46, 9, 0, 0, 6.2832); g.fill();   // the warm underglow he floats on (no legs)
+    g.strokeStyle = "#ffb03a"; g.lineWidth = 3; g.beginPath(); g.ellipse(0, 66, 40, 7, 0, 0, 6.2832); g.stroke();
+    rr(-54, -40, 108, 94, 20, "#dde5ec"); rr(-54, 36, 108, 18, 9, "#ff8a3a");   // pristine stainless body, fire band
+    rr(-40, 52, 80, 8, 4, "#1d2129");   // the hover base, tucked under
+    rr(-46, -50, 92, 15, 7, "#aeb9c4");   // top plate
+    for (const sx of [-23, 23]) { rr(sx - 15, -48, 30, 9, 4, "#1d2129"); rr(sx - 11, -46, 22, 4, 2, "#ff7a26"); }   // empty slots, elements glowing amber. No toast.
+    rr(-44, -32, 88, 70, 12, "#aeb9c4"); rr(-40, -28, 80, 62, 10, "#05070a");   // the blank black screen, steel-rimmed
+    g.fillStyle = "#ffb03a"; g.font = "900 19px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText("READY", 0, -12);   // one gesture, held: readiness
+    for (let i = 0; i < 5; i++) rr(-31 + i * 14, 2, 10, 6, 3, i < 5 ? "#ff7a26" : "rgba(255,176,58,0.25)");   // browning bars, full
+    g.strokeStyle = "#ffe9c9"; g.lineWidth = 4; g.lineCap = "round"; g.beginPath(); g.arc(0, 14, 15, 0.3, Math.PI - 0.3); g.stroke();   // the grin under it
+    rr(54, -24, 4, 34, 2, "#1d2129"); rr(56, -28, 7, 13, 3, "#232830"); rr(56, -28, 7, 4, 2, "#ff8a3a");   // the little lever, almost flush
     g.restore(); _dlgSoft(cv);
     return (_dlgToasty = cv);
 }
