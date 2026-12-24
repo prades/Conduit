@@ -114,7 +114,11 @@ function view3dRoomRecord(F, R, lab, live) {
     const kit = s.kind === 'boulder' && circle ? 'boulder.' + Math.round(s.r * 100) + '.' + (seed % 6) : s.kind === 'floodlight' && s.mast ? 'mast' : null;
     if (kit) { const bz = bowlOf(s.room); const o = { id: s.id, kind: s.kind, room: s.room, bb: s.bb, c, fam: 'arenakit', variant: kit, cover: !!s.cover, low: !!s.low };
       if (kit === 'mast' && bz) o.face = Math.atan2(bz.c[0] - c[0], bz.c[1] - c[1]); if (lab && circle) o.r = s.r; return o; }
-    if (s.kind === 'plant') variant = seed % 3 === 0 ? 'd' + (seed % 2) : 'p' + (seed % 4);
+    // THE RESORT PALMS (2026-12-24; the owner, of Circuit Royale's palms: "I want there to be some palm trees in the map... a real polished tree"):
+    // the hangout avenue's six planters and the two on the way to the Observation Deck are full palm trees (design/props/models/plant.js
+    // palm0..2, three heights/leans in turn); the other plant props stay potted plants. Same props, same footprints: only the model changes.
+    const PALMS = { hx_plant_1: 'palm0', hx_plant_2: 'palm1', hx_plant_3: 'palm2', hx_plant_4: 'palm0', hx_plant_5: 'palm1', hx_plant_6: 'palm2', hx_plant_9: 'palm1', hx_plant_10: 'palm0' };
+    if (s.kind === 'plant') variant = PALMS[s.id] || (seed % 3 === 0 ? 'd' + (seed % 2) : 'p' + (seed % 4));
     else if (fam) variant = G.psResolve(fam, dk, dims, s.kind === 'relay' || s.kind === 'charger' ? 'on' : null, seed);   // (dk: the kind it is drawn as, six-sided for the cargo FLUX MOVE can move)
     // (a prop of THE SEWER KIT that has states: every state's model is built, and the one the game last set is the one shown: design/style-evolution/round2/chamber.js, view3d/gameview.js propState)
     const sts = fam === 'sewer' ? G.psStates(fam, s.kind, dims) : [], state = sts.length ? (sts.indexOf(G.propState(s.id)) >= 0 ? G.propState(s.id) : sts[0]) : null; if (state) variant = G.psResolve(fam, s.kind, dims, state, seed);
