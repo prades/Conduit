@@ -577,22 +577,27 @@ function ccGroups(rows) {
     }
     return by(ATTACK_STYLES.map(x => ({ id: x.id, label: x.label + "S", col: x.col })), u => ATTACK_STYLES.some(x => x.id === u.role) ? u.role : "brawler");
 }
-// THE GRID FITS ITS WINDOW (the owner, 2026-12-23: "fitted within the little window there and get rid of the scroll bar ... keeps that diagonal design"): the groups are
-// laid out in columns (class: one column of three sections; element: three columns of sections, so nine small groups take the same room as three big ones) and the tiles
-// scaled, choosing the layout with the biggest tiles that puts every group inside the pane at once. The content is inset from both slanted edges, so no header or tile
-// crosses the diagonal. Sizes are the agent's, provisional. A roster that cannot fit even at the smallest tile keeps that tile and scrolls with no bar shown (game.html).
+// THE GRID FITS ITS WINDOW (the owner, 2026-12-23: "fitted within the little window there and get rid of the scroll bar ... keeps that diagonal design"; then, of his
+// five followers with TECHNICIANS pushed to the foot and a huge empty middle: "Awkward spacing"): the groups are laid out in columns and the tiles scaled, choosing the
+// layout with the biggest tiles that puts every group inside the pane at once — and the WINDOW then shrinks to that layout (width and height), sections top-aligned
+// close together, tiles a fixed width (never stretched wide to fill a sparse row), so a small roster is a compact pane, not a tall empty one. The content is inset
+// from both slanted edges, so no header or tile crosses the diagonal. Sizes are the agent's, provisional. A roster that cannot fit even at the smallest tile keeps
+// that tile, takes the whole room, and scrolls with no bar shown (game.html).
 let _ccFitSig = "";
 function _ccGridFit(grid, groups) {
-    const W = grid.clientWidth || 0, H = grid.clientHeight || 0;
+    // the room there is, from the body (not the grid's own box: the window is sized to its content below, so its box would shrink the next fit)
+    const body = document.getElementById("ccBody"), sq = document.getElementById("ccSquadBoxWrap"), fl = document.getElementById("ccFilters");
+    const W = body && body.clientWidth ? Math.min(1020, body.clientWidth - 48) : grid.clientWidth || 0;
+    const H = body && body.clientHeight && sq && fl ? body.clientHeight - sq.offsetHeight - fl.offsetHeight - 46 : grid.clientHeight || 0;   // the two row gaps and the foot margin
     if (!W || !H || !groups.length) return;
-    const padX = 42, padY = 30, innerW = W - padX * 2, innerH = H - padY;
+    const padX = 56, padY = 30, innerW = W - padX * 2, innerH = H - padY;   // 56: clear of the pane's slant at the top corner, where a header would cross it
     let best = null;
     for (let gcols = 1; gcols <= 4 && gcols <= groups.length; gcols++) for (let cols = 1; cols <= 7; cols++) {
         const gap = 10, ggap = 20;
-        const tileW = (innerW - (gcols - 1) * ggap - gcols * (cols - 1) * gap) / (gcols * cols);
-        if (tileW < 112 || tileW > 236) continue;
+        const tileW = Math.min(190, Math.floor((innerW - (gcols - 1) * ggap - gcols * (cols - 1) * gap) / (gcols * cols)));
+        if (tileW < 128) continue;
         for (let tileH = 112; tileH >= 72; tileH -= 2) {
-            const s = tileH / 112, head = Math.round(30 * Math.max(0.72, s)), rowGap = Math.round(14 * s);
+            const s = tileH / 112, head = Math.round(30 * Math.max(0.72, s)), rowGap = Math.round(16 * s);
             let total = 0;
             for (let i = 0; i < groups.length; i += gcols) {
                 let chunk = 0;
@@ -601,25 +606,29 @@ function _ccGridFit(grid, groups) {
             }
             if (total > innerH) continue;
             let empty = 0; for (const g of groups) empty += Math.ceil(g.rows.length / cols) * cols - g.rows.length;
-            const score = tileH * 1000 - empty * 18 - Math.abs(tileW - 185) * 0.6 - gcols * 6 - (innerH - total) * 0.35;
-            if (!best || score > best.score) best = { score, gcols, cols, tileH, s };
+            const winW = padX * 2 + gcols * (cols * tileW + (cols - 1) * gap) + (gcols - 1) * ggap, winH = total + padY;
+            // biggest tiles first, then the compact balanced pane: few empty slots, little window area, tiles near their natural width
+            const score = tileH * 1000 - empty * 26 - (winW * winH) / 9000 - Math.abs(tileW - 182) * 0.5 - gcols * 4;
+            if (!best || score > best.score) best = { score, gcols, cols, tileH, tileW, s, winW, winH };
             break;   // the tallest tile that fits this layout; a shorter one never wins
         }
     }
-    if (!best) {   // too many followers for the window even small: smallest tiles, most columns, invisible scroll
-        let cols = 7; while (cols > 1 && (innerW - (cols - 1) * 10) / cols < 112) cols--;
-        best = { gcols: 1, cols, tileH: 72, s: 72 / 112 };
+    if (!best) {   // too many followers for the room even small: smallest tiles, most columns, the whole room, invisible scroll
+        let cols = 7; while (cols > 1 && (innerW - (cols - 1) * 10) / cols < 128) cols--;
+        best = { gcols: 1, cols, tileH: 72, tileW: Math.min(190, Math.floor((innerW - (cols - 1) * 10) / cols)), s: 72 / 112, winW: W, winH: H };
     }
     const s = best.s, vars = {
-        "--rg-gcols": best.gcols, "--rg-cols": best.cols, "--rg-h": best.tileH + "px", "--rg-s": s.toFixed(3),
+        "--rg-gcols": best.gcols, "--rg-cols": best.cols, "--rg-w": best.tileW + "px", "--rg-h": best.tileH + "px", "--rg-s": s.toFixed(3),
         "--rg-gap": Math.round(10 * Math.max(0.7, s)) + "px", "--rg-ggap": "20px",
         "--rg-head": Math.round(18 * Math.max(0.78, s)) + "px", "--rg-thumb": Math.round(47 * s) + "px",
         "--rg-name": (14 * Math.max(0.75, s)).toFixed(1) + "px", "--rg-eqh": Math.round(20 * Math.max(0.65, s)) + "px",
         "--rg-cls": Math.round(22 * Math.max(0.75, s)) + "px",
     };
-    const sig = W + "x" + H + "|" + groups.map(g => g.rows.length).join(",") + "|" + JSON.stringify(vars);
+    const sig = W + "x" + H + "|" + groups.map(g => g.rows.length).join(",") + "|" + JSON.stringify(vars) + "|" + best.winW + "x" + best.winH;
     if (sig === _ccFitSig) return; _ccFitSig = sig;
     for (const k in vars) grid.style.setProperty(k, String(vars[k]));
+    grid.style.width = best.winW + "px"; grid.style.height = best.winH + "px";   // the window fits its content (the pane behind it the same, or the glass would stretch past it)
+    const pane = document.getElementById("ccStripPane"); if (pane) { pane.style.width = best.winW + "px"; pane.style.height = best.winH + "px"; }
     grid.setAttribute("data-fit", best.gcols + "x" + best.cols + "@" + best.tileH);
 }
 function _ccDrawGrid(grid) {
@@ -637,7 +646,7 @@ function _ccDrawGrid(grid) {
             if (!groups.length) grid.appendChild(_ccEl("div", "cc-empty", "NOBODY HERE: TAP + RECRUIT ABOVE TO CALL A FOLLOWER"));
             groups.forEach(g => {
                 const sec = _ccEl("div", "cc-group"); sec.style.setProperty("--c", g.col);
-                const h = _ccEl("div", "cc-group-h"); h.appendChild(_ccEl("b", null, g.label)); h.appendChild(_ccEl("span", null, g.rows.length + (g.rows.length === 1 ? " FOLLOWER" : " FOLLOWERS"))); sec.appendChild(h);
+                const h = _ccEl("div", "cc-group-h"); h.title = g.label + " · " + g.rows.length + (g.rows.length === 1 ? " FOLLOWER" : " FOLLOWERS"); h.appendChild(_ccEl("b", null, g.label)); h.appendChild(_ccEl("span", null, String(g.rows.length))); sec.appendChild(h);   // the count alone: "TECHNICIANS 1 FOLLOWER" is wider than a tile and pushed past the pane's edge
                 const cards = _ccEl("div", "cc-group-cards");
                 g.rows.forEach(r => { let card = _ccCards.get(r.unit); if (!card) { card = _ccMakeCard(r); _ccCards.set(r.unit, card); } cards.appendChild(card); });
                 sec.appendChild(cards); grid.appendChild(sec);
