@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
-### Not stamped · branch `claude/element-chart` (over main `ua`) · THE ROSTER'S CARDS DRAG INTO THE SQUAD AGAIN
+### Build `2026-11-17uf` · branch `claude/element-chart` (over main `ua`) · THE ROSTER'S CARDS DRAG INTO THE SQUAD AGAIN
 - **The ask** (the owner): "I'm no longer able to drag the roster cards in the command center to the squad to replace members anymore."
 - **Found:** since build `2026-11-17sx` (the full-width roster cards) the card held was laid out in the grid (`position: relative` over the ghost's `fixed`): it showed at the grid's foot, pushing the rows apart, never under the finger. And nothing kept the browser from taking a finger's drag for a scroll, which cancels it (the deck's sheet does).
 - **Fixed:** the card held stays under the finger with its words above it (`game.html`); once a card is up the grid cannot scroll (`js/commandcenter.js` `_ccDragBlock`); a long press selects no text. With every card in sight, nothing to scroll, a finger lifts a card at once; a grid that scrolls still wants the short hold (`CC_DRAG.hold`, 220 ms).
