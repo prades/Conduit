@@ -756,5 +756,8 @@ The owner: "Interview me about each of these edits that you made. I like some of
 - **The enemy's side:** "Mirror my side": the robot, its energy, a block for each of its creatures, top right.
 - **Over an enemy's head in the fight:** "A small health bar only".
 - **Which blocks have a pop-out:** "Followers and enemy creatures" only (not your energy, not YOU or the robot; the log's and the two emblems' are the owner's own, above).
-- **Not yet answered** (the last box was closed unanswered): when END TURN asks; the log as one block or two; health as a bar or with numbers; the die's mark on the block.
+- **When END TURN asks:** "If all the moves have been conducted, then the [END TURN] button should expand" (heard as "the intern button"): an emblem while followers still have moves, the whole button once every move is made.
+- **The log:** "One BATTLE LOG block": labelled, showing the latest line; a tap pops the recent lines out. The separate button goes.
+- **Health on a block:** "Bar only"; the numbers in the pop-out.
+- **The die's roll on a block:** "It's very important that the player is able to see the name of the rolls face and be able to click to see more information about what it does and maybe have like a simplified little symbol language that could shorthand the effects on the main screen". So: the face's name on the block, its effect in a shorthand of small symbols beside it, the full words in the pop-out. The symbols are to be drafted for the owner (nothing decided).
 
