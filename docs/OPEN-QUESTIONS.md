@@ -10,6 +10,8 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Open 2026-12-25, the glass gems** (build `2026-11-17ty`; `UI-STYLE.md` "The glass gems and one shell for every screen"): the agent's, to approve or change: each icon's picture and colour; the bank's part alone on the tab over a card (1 FROM BANK, where it was 2 ENERGY · 1 FROM BANK); the stance as an icon alone on short roster cards; the map opening on the place you stand in with a YOU pin.
 
+**Open 2026-12-25, the card makers** (`CARD-MAKERS.md` §3; a draft look, nothing built): which of the seven companies stay and their names; the maker by what a card does, by element or by class; which cards get one; a picture for every card or a few for each maker.
+
 **Closed 2026-12-25, one follower, two stances** (`DICE-CORE.md`): a follower of yours with no play style picked is BALANCED everywhere, its die too (the owner: "BALANCED everywhere").
 
 **Closed 2026-12-25, the robots' dice** (`DICE-CORE.md`): a robot's form is BALANCED, as a follower of yours with no play style picked (the owner: "Make robots BALANCED too").
