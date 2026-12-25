@@ -109,7 +109,7 @@ function unitsNear(x, r) {
 // singularity). They still take the damage and the slow; they just cannot be
 // dragged in and held.
 function vortexPullImmune(a) {
-    return !!a && (!!a.isBoss || (typeof groundFixed === "function" && groundFixed(a)) || (typeof diceAnchored === "function" && diceAnchored(a)));   // (ANCHORED DUSTJAW / DICE ANCHOR: rooted, no pull)
+    return !!a && (!!a.isBoss || (typeof groundFixed === "function" && groundFixed(a)) || (typeof diceKitStand === "function" && diceKitStand(a)));   // (ANCHORED DUSTJAW; a golem's STANDING ORDER: no pull)
 }
 
 function isNeutralBystander(a) {
@@ -212,17 +212,19 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     // (a burn's or a pool's tick, a reflected hit, a card's echo).
     let _share = 1;   // (the hit's part with no bonus in it, js/damage.js dmgBaseShare: the battle view lands the rest second, js/battleview.js)
     let _free = 0;   // (THE BLOCK RULE, js/damage.js DMG_UNBLOCK: the share of this blow no block of a card battle touches; a blow with no hit of its own, by the element it is given)
+    if (!fixed && !isReflected && source && typeof diceKitElement === "function") element = diceKitElement(source, element, target);   // (THE DICE, ANOTHER VISITOR and ON DISPLAY: the element its attack is of, js/dicekits.js)
     if (hit && !fixed && !isReflected && typeof dmgApply === "function") { amount = dmgApply(target, amount, source, element, hit); if (typeof dmgBaseShare === "number") _share = dmgBaseShare; if (typeof dmgFreeShare === "number") _free = dmgFreeShare; }
     else { const _el = element || (source && source.element); _free = element && element !== "none" ? 1 : 0; if (_el && target.element) amount *= getElementMultiplier(_el, target.element); if (!fixed && !isReflected && typeof soakedMult === "function") { const _sk = soakedMult(target, _el); if (_sk !== 1) { amount *= _sk; if (typeof statusComboNote === "function") statusComboNote(target, STATUS_COMBO_SOAK[_el]); } } }   // (SOAKED: a plain electric, toxic or ice hit, all of it, js/combat.js)
     if (!target._cbBlock || isReflected || typeof DMG_UNBLOCK === "undefined" || !DMG_UNBLOCK.on) _free = 0;
     if (target.untargetable) return;   // underground: nothing reaches it
     if (target._consume && typeof consumeGuard === "function") amount = consumeGuard(target, amount);   // (SUNDEW holding a catch: 75% less, js/elements.js)
     if (!isReflected && !fixed && source && source !== target && amount > 0 && typeof diceFumbleRecoil === "function") diceFumbleRecoil(source);   // (DICE hurtful FUMBLE: recoil on attacking, before PHASE/block can dodge it; once a round, floors at 1 HP)
-    if (!isReflected && source && source !== target && !(typeof diceLockOn === "function" && diceLockOn(source)) && typeof dicePhaseEat === "function" && dicePhaseEat(target)) {   // (DICE PHASE: first targeted hit slips through; LOCK-ON cannot be avoided)
-        if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: target.x, y: target.y, text: "PHASED", color: "#b9a7ff", size: 13, life: 60, vy: -0.04 }); return; }
+    if (!isReflected && !fixed && source && source !== target && typeof diceKitEvade === "function") {   // (THE DICE KITS, js/dicekits.js: whom it is on, GAINS ALTITUDE, KICKING LEG, THINS OUT; ROOM FOR TWO's shelter)
+        diceKitStrike(source, target); if (diceKitEvade(source, target)) return; diceKitIn(target, hit);
+        const _sh = diceKitShelter(target, source); if (_sh) return diceKitSheltered(_sh, target, _raw, source, element, hit); }
     if (!isReflected && source && target.isFollower === true && typeof cardBattleCover === "function") { const _cv = cardBattleCover(target, source); if (_cv) return applyDamage(_cv, amount, source, element, isReflected, fixed, hit); }   // (COVER, a chance card: the follower beside it takes this hit)
     let _cm = typeof cardBattleMod === "function" ? cardBattleMod(source, target, hit) : null;
-    if (!isReflected && source && typeof dicePierces === "function" && dicePierces(source)) _cm = Object.assign({}, _cm, { pierce: true });   // (DICE PIERCE: through a block)   // (a CHANCE CARD's twist on this blow: js/cardbattle.js CARD_CHANCE)
+    // (a CHANCE CARD's twist on this blow: js/cardbattle.js CARD_CHANCE)
     if (!isReflected && source && target._cbBlock && _free < 1 && !(_cm && (_cm.pierce || _cm.breaks)) && typeof cardBattleBlockedAttack === "function") _cm = cardBattleBlockedAttack(source, target, _cm);   // (A BLOCKED ATTACK, 2026-12-20: a block that holds: its MODIFY cards do nothing on this blow, the attack's Instinct taken back: js/cardbattle.js)
     if (source && source.cards && !isReflected && typeof equipTacticOut === "function") amount = equipTacticOut(source, target, amount);   // (the TACTIC cards on a wearer's blow: FLANKER, FOLLOW-UP, SHATTER, BERSERK, GLASS CANNON, GAMBLER)
     if (source && source._braced && !isReflected && typeof equipTacticBraced === "function") amount *= equipTacticBraced(source, target);   // (BRACED: its next attack after a block)
@@ -232,13 +234,14 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (source && !isReflected && !fixed && typeof cardBattleResHit === "function") amount *= cardBattleResHit(source, target);   // (RESONANCE, EMBER FORGE on the field: a fire creature's blows +35%, either side's, not a Brawler's: js/cardbattle.js)
     if (source && !isReflected && typeof cubeAllIn === "function") amount *= cubeAllIn(source, target);
     if (source && !isReflected && typeof cardBattleSet3Mult === "function") amount *= cardBattleSet3Mult(source, target);
-    if (source && !isReflected && !fixed && typeof diceDamageMult === "function") amount *= diceDamageMult(source);   // (DICE damage faces: regular multipliers, both sides)   // (AMPED's next basic hits, ON A ROLL, FOR THE FALLEN: js/cardbattle.js)   // (ALL IN, the Gambler's option: this round every hit your squad lands, double: js/cubeoptions.js)
+    if (source && !isReflected && !fixed && typeof diceDamageMult === "function") amount = amount * diceDamageMult(source, target) + diceKitAdd(source);   // (DICE damage faces, both sides; DENT COMES BACK's share)   // (AMPED's next basic hits, ON A ROLL, FOR THE FALLEN: js/cardbattle.js)   // (ALL IN, the Gambler's option: this round every hit your squad lands, double: js/cubeoptions.js)
     if (_cm) { if (_cm.mult > 0) amount *= _cm.mult; if (_cm.cond === "status" && _cm.mult > 1 && typeof statusComboNote === "function") statusComboNote(target, "festers", _cm.mult); if (_cm.breaks && target._cbBlock) { target._cbBlock = false; if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: target.x, y: target.y, text: "GUARD BROKEN", color: "#ffb347", size: 13, life: 50, vy: -0.04 }); } }
     if (target._cbTeamShield && !isReflected && typeof cardBattleTeamShield === "function" && cardBattleTeamShield(target, source, amount)) return;
     if (source && !isReflected && !fixed && typeof cardBattleShoulderIn === "function") amount *= cardBattleShoulderIn(target, source, hit);   // (SHOULDER TO SHOULDER, 2026-12-22: spread hits a quarter more on yours this round)
     if (!isReflected && source && typeof cardBattleBlastShield === "function" && cardBattleBlastShield(target, source, hit)) return;   // (BLAST SHIELD, a TEAM card: this round an enemy's spread hit does nothing to yours)   // (HOLD THE LINE, a TEAM card: the next enemy hit on each of yours does nothing, js/cardbattle.js)
     if (!isReflected && source && typeof cardBattleStruck === "function") cardBattleStruck(target, source);   // (WAS HIT: BACKLASH's condition, js/cardbattle.js)
     if (target._cbBlock && _free >= 1 && amount > 0 && typeof floatingTexts !== "undefined" && target._unblockAt !== (typeof frame !== "undefined" ? frame : 0)) { target._unblockAt = typeof frame !== "undefined" ? frame : 0; floatingTexts.push({ world: true, x: target.x, y: target.y, text: "UNBLOCKABLE", color: "#ffb347", size: 12, life: 45, vy: -0.04 }); }   // (THE BLOCK RULE: said where a block meets a blow it cannot touch)
+    if (target._cbBlock && !isReflected && source && !(_cm && _cm.pierce) && _free < 1 && typeof diceKitWasted === "function") diceKitWasted(source);   // (NOTHING WASTED: a block held)
     if (target._cbBlock && !isReflected && source && amount > 0 && !(_cm && _cm.pierce) && _free < 1 && typeof instinctBlocked === "function") instinctBlocked(target, source);   // (A BLOCK THAT HOLDS: an enemy's blow on one of yours blocking earns Instinct, js/cardbattle.js; a GUARD BREAK has ended the block above)
     if (target._cbBlock && (target._cbPerfect || target._cbCounter || target._cbBast) && _free < 1 && typeof cardBattleGuard === "function") { const _fr = amount * _free; amount = cardBattleGuard(target, source, amount - _fr) + _fr; if (!(amount > 0)) return; }   // (THE BLOCK RULE: a guard card acts on the part it can block, and waits through a blow it cannot)   // (PERFECT BLOCK: the blow does nothing; COUNTER: its striker is hit back; BASTION: two blows nothing, each striker SHREDDED)
     { const _a0 = amount;
@@ -282,7 +285,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     // THE CAP (docs/COMBAT.md COMBAT.hitCap): no single hit takes more than this share of one of your units' max health, so every one of them survives at least three hits of anything.
     const _mine = target.team === "green" && target.isFollower;
     if (_mine && typeof COMBAT !== "undefined") amount = Math.min(amount, (target.maxHealth || 20) * COMBAT.hitCap);
-    let dmg = amount;
+    let dmg = !fixed && !isReflected && typeof diceKitCap === "function" ? diceKitCap(target, amount) : amount;   // (ONE ROOM DEEPER)
     if (target.perk && !fixed) {
         const pk = PERKS[target.perk];
         if (pk && pk.modifyIncomingDamage) dmg = pk.modifyIncomingDamage(target, dmg, source);
@@ -303,6 +306,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (source && !isReflected && dmg > 0 && typeof cardBattleHurt === "function") cardBattleHurt(target, source, dmg);
     if (source && !isReflected && dmg > 0 && typeof cardBattleLogHit === "function") cardBattleLogHit(target, source, dmg);   // CARD BATTLES: THE BATTLE LOG (js/cardbattle.js)   // CARD BATTLES: each creature's tally of who has hurt it most (js/cardbattle.js §2.46)
     if (source && source.isFollower === true && !isReflected && dmg > 0 && source.team !== target.team && typeof equipTacticNote === "function") equipTacticNote(source, target);   // (who has hit it this round: FOLLOW-UP)
+    if (source && !isReflected && !fixed && dmg > 0 && typeof diceKitHurt === "function") diceKitHurt(target, source, dmg, _raw, element, hit);   // (THE DICE KITS: what a blow that landed sets off, js/dicekits.js)
     if (_cm) cardBattleModHit(source, target, _cm, _raw);   // (HEAVY BLOW's push; the twist is spent)
     if (typeof target.hitFlash !== "undefined") target.hitFlash = 6;
     if (typeof target.hitStun  !== "undefined") target.hitStun  = 6;

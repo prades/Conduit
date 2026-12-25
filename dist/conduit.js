@@ -5771,7 +5771,7 @@ function primaryStatusOnHit(src, t, rnd) {
     if (!src || !src.isFollower || !(src.team === "green" || rival) || !t || t.dead || !(t.health > 0) || (rival ? t.team !== "green" : t.team === "green"))
         return null;
     const kind = primaryStatusOf(src);
-    if (!kind)
+    if (!kind || (typeof diceKitNoStatus === "function" && diceKitNoStatus(t)))
         return null;
     if (typeof passivesValve === "function" && passivesValve(t, kind, src))
         return kind;
@@ -5813,7 +5813,7 @@ function primaryStatusOnHit(src, t, rnd) {
 }
 const FOLLOWER_POISON = { frames: 180, perTick: 0.06, col: "#8cff5a" };
 function applyFollowerPoison(t, perTick, frames) {
-    if (!t || t.dead || !t.isFollower || t.team !== "green" || !(frames > 0) || !(perTick > 0))
+    if (!t || t.dead || !t.isFollower || t.team !== "green" || !(frames > 0) || !(perTick > 0) || (typeof diceKitNoStatus === "function" && diceKitNoStatus(t)))
         return false;
     const fresh = !(t.poisoned > 0);
     t.poisonDamage = fresh ? perTick : Math.max(t.poisonDamage || 0, perTick);
@@ -5918,7 +5918,7 @@ function applyKnockback(t, from, push) {
         return false;
     if (typeof groundFixed === "function" && groundFixed(t))
         return false;
-    if (typeof diceAnchored === "function" && diceAnchored(t))
+    if (typeof diceKitStand === "function" && diceKitStand(t))
         return false;
     if (typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(t, true))
         return false;
@@ -6582,7 +6582,7 @@ function unitsNear(x, r) {
     return out;
 }
 function vortexPullImmune(a) {
-    return !!a && (!!a.isBoss || (typeof groundFixed === "function" && groundFixed(a)) || (typeof diceAnchored === "function" && diceAnchored(a)));
+    return !!a && (!!a.isBoss || (typeof groundFixed === "function" && groundFixed(a)) || (typeof diceKitStand === "function" && diceKitStand(a)));
 }
 function isNeutralBystander(a) {
     return !!(a && a.isNeutralRecruit && a.team === "red");
@@ -6695,6 +6695,8 @@ function applyDamage(target, amount, source = null, element = null, isReflected 
     }
     let _share = 1;
     let _free = 0;
+    if (!fixed && !isReflected && source && typeof diceKitElement === "function")
+        element = diceKitElement(source, element, target);
     if (hit && !fixed && !isReflected && typeof dmgApply === "function") {
         amount = dmgApply(target, amount, source, element, hit);
         if (typeof dmgBaseShare === "number")
@@ -6724,10 +6726,14 @@ function applyDamage(target, amount, source = null, element = null, isReflected 
         amount = consumeGuard(target, amount);
     if (!isReflected && !fixed && source && source !== target && amount > 0 && typeof diceFumbleRecoil === "function")
         diceFumbleRecoil(source);
-    if (!isReflected && source && source !== target && !(typeof diceLockOn === "function" && diceLockOn(source)) && typeof dicePhaseEat === "function" && dicePhaseEat(target)) {
-        if (typeof floatingTexts !== "undefined")
-            floatingTexts.push({ world: true, x: target.x, y: target.y, text: "PHASED", color: "#b9a7ff", size: 13, life: 60, vy: -0.04 });
-        return;
+    if (!isReflected && !fixed && source && source !== target && typeof diceKitEvade === "function") {
+        diceKitStrike(source, target);
+        if (diceKitEvade(source, target))
+            return;
+        diceKitIn(target, hit);
+        const _sh = diceKitShelter(target, source);
+        if (_sh)
+            return diceKitSheltered(_sh, target, _raw, source, element, hit);
     }
     if (!isReflected && source && target.isFollower === true && typeof cardBattleCover === "function") {
         const _cv = cardBattleCover(target, source);
@@ -6735,8 +6741,6 @@ function applyDamage(target, amount, source = null, element = null, isReflected 
             return applyDamage(_cv, amount, source, element, isReflected, fixed, hit);
     }
     let _cm = typeof cardBattleMod === "function" ? cardBattleMod(source, target, hit) : null;
-    if (!isReflected && source && typeof dicePierces === "function" && dicePierces(source))
-        _cm = Object.assign({}, _cm, { pierce: true });
     if (!isReflected && source && target._cbBlock && _free < 1 && !(_cm && (_cm.pierce || _cm.breaks)) && typeof cardBattleBlockedAttack === "function")
         _cm = cardBattleBlockedAttack(source, target, _cm);
     if (source && source.cards && !isReflected && typeof equipTacticOut === "function")
@@ -6756,7 +6760,7 @@ function applyDamage(target, amount, source = null, element = null, isReflected 
     if (source && !isReflected && typeof cardBattleSet3Mult === "function")
         amount *= cardBattleSet3Mult(source, target);
     if (source && !isReflected && !fixed && typeof diceDamageMult === "function")
-        amount *= diceDamageMult(source);
+        amount = amount * diceDamageMult(source, target) + diceKitAdd(source);
     if (_cm) {
         if (_cm.mult > 0)
             amount *= _cm.mult;
@@ -6780,6 +6784,8 @@ function applyDamage(target, amount, source = null, element = null, isReflected 
         target._unblockAt = typeof frame !== "undefined" ? frame : 0;
         floatingTexts.push({ world: true, x: target.x, y: target.y, text: "UNBLOCKABLE", color: "#ffb347", size: 12, life: 45, vy: -0.04 });
     }
+    if (target._cbBlock && !isReflected && source && !(_cm && _cm.pierce) && _free < 1 && typeof diceKitWasted === "function")
+        diceKitWasted(source);
     if (target._cbBlock && !isReflected && source && amount > 0 && !(_cm && _cm.pierce) && _free < 1 && typeof instinctBlocked === "function")
         instinctBlocked(target, source);
     if (target._cbBlock && (target._cbPerfect || target._cbCounter || target._cbBast) && _free < 1 && typeof cardBattleGuard === "function") {
@@ -6852,7 +6858,7 @@ function applyDamage(target, amount, source = null, element = null, isReflected 
     const _mine = target.team === "green" && target.isFollower;
     if (_mine && typeof COMBAT !== "undefined")
         amount = Math.min(amount, (target.maxHealth || 20) * COMBAT.hitCap);
-    let dmg = amount;
+    let dmg = !fixed && !isReflected && typeof diceKitCap === "function" ? diceKitCap(target, amount) : amount;
     if (target.perk && !fixed) {
         const pk = PERKS[target.perk];
         if (pk && pk.modifyIncomingDamage)
@@ -6886,6 +6892,8 @@ function applyDamage(target, amount, source = null, element = null, isReflected 
         cardBattleLogHit(target, source, dmg);
     if (source && source.isFollower === true && !isReflected && dmg > 0 && source.team !== target.team && typeof equipTacticNote === "function")
         equipTacticNote(source, target);
+    if (source && !isReflected && !fixed && dmg > 0 && typeof diceKitHurt === "function")
+        diceKitHurt(target, source, dmg, _raw, element, hit);
     if (_cm)
         cardBattleModHit(source, target, _cm, _raw);
     if (typeof target.hitFlash !== "undefined")
@@ -23197,52 +23205,60 @@ catch (e) { }
 ;
 /* js/dicecore.js */
 const DICE_FACES = {
-    block: { label: "BETTER BLOCK", note: "Its block bites deeper." },
-    drawin: { label: "DRAW-IN", note: "Attackers are pulled to it." },
-    steady: { label: "STEADY", note: "Neutral: no effect. The first face an upgrade replaces." },
-    shell: { label: "SHELL", note: "Closed shell: guards itself and a neighbour." },
-    double: { label: "DOUBLE DAMAGE", note: "Its next attack hits twice as hard. Public — they can see it coming." },
+    double: { label: "DOUBLE DAMAGE", note: "Its attack hits twice as hard. Both sides see it coming." },
     power: { label: "POWER", note: "Its attacks hit harder." },
-    pierce: { label: "PIERCE", note: "Its hit goes through a block." },
-    stride: { label: "STRIDE", note: "It moves further." },
-    flurry: { label: "FLURRY", note: "A fan of spines: a bonus hit." },
-    coil: { label: "COIL · CLASS PAYOFF", note: "No stall, no drawback: its class payoff for the round." },
-    phase: { label: "PHASE", note: "The first attack aimed at it slips through it." },
-    charge: { label: "CHARGE", note: "Energy of its own element, at once." },
-    surge: { label: "SURGE", note: "A burst of three energy, at once. Never duplicated." },
-    burst: { label: "ELEMENT BURST", note: "Its element splashes on the hit." },
-    absorb: { label: "ABSORB", note: "It soaks the hit into itself." },
-    wobble: { label: "WOBBLE", note: "Knocks fail on it; it slips aside after a hit." },
-    sting: { label: "SHIELD/STING", note: "Shields a neighbour, or stings on contact." },
-    anchor: { label: "ANCHOR", note: "Rooted: it cannot be moved or displaced this round." },
-    lockon: { label: "LOCK-ON", note: "Its attacks cannot be avoided (PHASE/WOBBLE do not apply) and gain accuracy (+15, provisional)." },
-    settle: { label: "SETTLE", note: "Sinks into the terrain: harder to hit, and rooted — it cannot be displaced." },
-    shift: { label: "SHIFT", note: "One heavy step further. The battlefield rearranges around it." },
-    retract: { label: "RETRACT", note: "Pulls into its shell: a big damage cut, but its own attacks are halved." },
-    shedshell: { label: "SHED SHELL", note: "Drops its guard for speed: moves further, but hits on it land harder." },
-    venombite: { label: "VENOM BITE", note: "It does not spike; it makes leaving expensive. Attacks hit a little harder." },
-    moltguard: { label: "MOLT-GUARD", note: "A thin disposable shell: soaks part of the hit, never a wall." },
-    autotomy: { label: "AUTOTOMY", note: "Sheds a limb and is gone: the first attack aimed at it slips past." },
-    driftfront: { label: "DRIFT-FRONT", note: "Weather moving through: it moves further." },
-    drift: { label: "DRIFT", note: "The current takes it: it moves further." },
-    evade: { label: "EVADE PROTOCOL", note: "A predictable dodge: hits slide off it. A program, not an instinct." },
-    overcharge: { label: "OVERCHARGE", note: "It braces by powering systems: energy of its own element, at once." },
-    stinghit: { label: "STING", note: "Touching it is the mistake: its attacks hit harder." },
     fumble: { label: "FUMBLE", note: "Reckless: hits at x0.75 and hurts itself (10% of its max HP, never below 1 HP). No attack, no recoil." },
+    coil: { label: "COIL \u00b7 CLASS PAYOFF", note: "No stall, no drawback: its class payoff for the round." },
+    loosebrick: { label: "LOOSE BRICK", note: "It throws a piece of itself: 40% more damage, but it takes 25% more this round." },
+    halfburied: { label: "HALF BURIED", note: "It sinks into the ground: 20% harder to hit, but it cannot move." },
+    groundswell: { label: "GROUND SWELL", note: "Where its MOVE stops, every enemy beside it is pushed back 1 hex." },
+    newcourse: { label: "NEW COURSE", note: "Each hit on it makes the next one 15% weaker, up to 45%." },
+    standing: { label: "STANDING ORDER", note: "Give it the same kind of order as last round, and no stun, slow or push can stop it." },
+    carvedin: { label: "CARVED IN", note: "A RESONANCE card it plays costs 1 less." },
+    bitestep: { label: "BITE, STEP BACK", note: "After its attack lands, it steps 1 hex away, free." },
+    kickleg: { label: "KICKING LEG", note: "The first hit on it does nothing, but it loses 8% of its health." },
+    threeleg: { label: "THREE-LEG RUN", note: "It moves 1 hex farther and ignores slows; 2 farther under half health." },
+    spinecage: { label: "SPINE CAGE", note: "An enemy beside it does 25% less to it and is pricked back. Hits from afar are full." },
+    clawcarapace: { label: "CLAW AND CARAPACE", note: "After its basic attack, it also blocks for the rest of the round." },
+    regrow: { label: "GROWS IT BACK", note: "It heals 10%." },
+    jumpsgap: { label: "JUMPS THE GAP", note: "Its attack also hits one enemy beside the target for 30%, in its element." },
+    thinsout: { label: "THINS OUT", note: "The first attack on it passes through; its own attack does 25% less." },
+    landsahead: { label: "LANDS AHEAD", note: "Its MOVE is an arrival: past bodies, walls and floor traps." },
+    banksfire: { label: "BANKS THE FIRE", note: "1 energy of its element now, and 1 more at the round's end if nothing hit it. No protection." },
+    visitor: { label: "ANOTHER VISITOR", note: "Its attacks take the element of the last energy put on it." },
+    calm: { label: "CALM FIRST", note: "If it does not move or attack this round, its Ultimate costs 2 less next round." },
+    shutson: { label: "SHUTS ON IT", note: "The first enemy to hit it from beside is caught at once: it cannot move until the end of next round." },
+    roomdeeper: { label: "ONE ROOM DEEPER", note: "No single hit takes more than a fifth of its health; its own attacks do half." },
+    draghouse: { label: "DRAGS THE HOUSE", note: "A MOVE of 1 hex also blocks." },
+    shutlid: { label: "SHUT LID", note: "If it does not attack, it takes 40% less and no bad status gets in." },
+    roomfortwo: { label: "ROOM FOR TWO", note: "The most hurt ally beside it shelters inside: hits on that ally land on it, 40% weaker." },
+    closedearly: { label: "CLOSED EARLY", note: "Block cards cost it nothing." },
+    dentback: { label: "DENT COMES BACK", note: "Its attack adds a quarter of the damage it took last round." },
+    dentslide: { label: "DENT AND SLIDE", note: "The first hit does 25% less and slides it 1 hex straight away." },
+    pours: { label: "POURS THROUGH", note: "Its MOVE can go straight through others." },
+    ripples: { label: "RIPPLES ON", note: "A third of every hit passes to whoever stands right behind it, friend or enemy." },
+    ondisplay: { label: "ON DISPLAY", note: "Its attack counts as its own element or the last that hit it, whichever works better." },
+    passeson: { label: "PASSES IT ON", note: "The next MODIFY card costs 1 less on it, and 1 less on one ally beside it." },
+    onetrack: { label: "ONE TRACK", note: "30% harder on the same enemy it attacked last time." },
+    altitude: { label: "GAINS ALTITUDE", note: "Attacks from right beside it miss; only attacks from 2 or more hexes away can hit it." },
+    docks: { label: "DOCKS ON", note: "Its MOVE can go to any free hex beside an ally within 5 hexes." },
+    reroute: { label: "REROUTES POWER", note: "Each energy on it cuts damage by 10%, up to 30%." },
+    seenbefore: { label: "SEEN IT BEFORE", note: "If the last enemy to hit it uses the same kind of attack on it again, that hit does half." },
+    nothingwasted: { label: "NOTHING WASTED", note: "If its attack misses or is blocked, the energy spent on it comes back." },
 };
 const DICE_FAMILIES = {
     golem: { label: "GOLEM", shape: "SOLID D6", sides: 6, look: "A solid stone block, chiselled seams. Lands with a thunk, barely rolls — built, heavy, simple.",
-        faces: ["block", "power", "charge", "steady", "coil", "anchor"], signature: "anchor", flaw: "No born ESCAPE or MOVEMENT. Behavior can buy them, at a tradeoff: it is the wall.", tune: "steady" },
+        faces: [], signature: "standing", flaw: "No born ESCAPE or MOVEMENT. Slow, and it does what it was told." },
     mollusk: { label: "MOLLUSK", shape: "SOLID D10", sides: 10, look: "A solid hard-shell d10, nacre spiral-inlaid. Same shape as the jelly's gel, told apart by shell and faces.",
-        faces: ["block", "block", "block", "drawin", "drawin", "steady", "steady", "charge", "coil", "shell"], signature: "shell", flaw: "BRACE is half its born die; everything else is weak or bought with armor.", tune: "steady" },
+        faces: [], signature: "roomfortwo", flaw: "BRACE is half its born die, and its best faces ask it to hold back." },
     spineleg: { label: "SPINE-LEG", shape: "SOLID D8", sides: 8, look: "A solid obsidian d8 with bone-tipped points. Fragile and dangerous in the hand.",
-        faces: ["double", "power", "power", "pierce", "stride", "flurry", "steady", "coil"], signature: "flurry", flaw: "No born BRACE. It strikes and escapes; pinned, it is fragile.", tune: "steady" },
+        faces: [], signature: "clawcarapace", flaw: "No born BRACE. It gives up a part to keep the rest; caught, it is fragile." },
     elemental: { label: "ELEMENTAL", shape: "SOLID D8", sides: 8, look: "A solid d8 in its element's colour, glowing from inside. You can't pin weather.",
-        faces: ["phase", "charge", "surge", "stride", "power", "burst", "steady", "coil"], signature: "burst", flaw: "One of everything, strongly none of it. Its BRACE charges; it never blocks.", tune: "steady" },
+        faces: [], signature: "visitor", flaw: "It never blocks: its BRACE only gathers energy." },
     jelly: { label: "JELLY", shape: "SOLID D10", sides: 10, look: "A solid gel d10 with bubbles suspended inside. Squashes on landing, wobbles back to shape.",
-        faces: ["absorb", "absorb", "absorb", "wobble", "wobble", "sting", "charge", "steady", "steady", "coil"], signature: "sting", flaw: "No real block or pierce. It drifts, stings, and will not be grasped.", tune: "steady" },
+        faces: [], signature: "ondisplay", flaw: "It lets things happen to it first. Its low threat grows only as it is hit." },
     drone: { label: "DRONE", shape: "SOLID D12", sides: 12, look: "A solid gunmetal dodecahedron, machined panels and a glowing lens. It does not spike; it executes its program.",
-        faces: ["power", "pierce", "pierce", "stride", "stride", "charge", "charge", "phase", "steady", "steady", "coil", "lockon"], signature: "lockon", flaw: "Duplicated verbs, predictable. Precision and tempo, never soaking.", tune: "steady" },
+        faces: [], signature: "seenbefore", flaw: "It follows a rule, and you know the rule: change target, change attack, come from afar." },
 };
 const DICE_FORM_FAMILY = {
     igloo: "golem", adobe: "golem", hydrastone: "golem", rotshard: "golem", coralcrab: "golem",
@@ -23258,7 +23274,7 @@ const DICE_TRAITS = {
     tank: { label: "TANK", read: "stands and braces — +2 BRACE faces, and a BRACE roll gains energy", svg: '<path d="M12 3 L19 5.5 V11 C19 16 15.8 19.4 12 21 C8.2 19.4 5 16 5 11 V5.5 Z"/>' },
     cautious: { label: "CAUTIOUS", read: "isn't there — +2 ESCAPE faces, never DOUBLE DAMAGE", svg: '<path d="M2.5 12 C5.5 6.5 9 4.5 12 4.5 C15 4.5 18.5 6.5 21.5 12 C18.5 17.5 15 19.5 12 19.5 C9 19.5 5.5 17.5 2.5 12 Z"/><circle cx="12" cy="12" r="3.2"/>' },
     reckless: { label: "RECKLESS", read: "hits harder, one hurtful FUMBLE — x0.75 and it hurts itself", svg: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M13 4 L10.5 9 L14 12.5 L10 20"/><circle cx="8" cy="8" r="1.1" fill="currentColor"/><circle cx="16.5" cy="16.5" r="1.1" fill="currentColor"/>' },
-    balanced: { label: "BALANCED", read: "steady — one STEADY face plus its species primary", svg: '<path d="M3 15 H21"/><circle cx="12" cy="8" r="2.6"/><path d="M6 19.5 H18"/>' },
+    balanced: { label: "BALANCED", read: "patient — its species' own quiet face, plus one more of its first colour", svg: '<path d="M3 15 H21"/><circle cx="12" cy="8" r="2.6"/><path d="M6 19.5 H18"/>' },
 };
 const DICE_CATEGORIES = {
     aggression: { label: "AGGRESSION", color: "#ff5a4e", svg: '<path d="M5 19 L17 7 M13 5 H19 V11 M6 13 L11 18"/>' },
@@ -23268,23 +23284,23 @@ const DICE_CATEGORIES = {
     core: { label: "CORE", color: "#ffd97a", svg: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/>' },
 };
 const DICE_SURVIVAL = {
-    golem: { primary: "brace", core: { aggression: 1, escape: 0, movement: 0, brace: 1 },
-        flavor: { aggression: ["power"], escape: ["settle"], movement: ["shift"], brace: ["block"] } },
-    spineleg: { primary: "aggression", core: { aggression: 2, escape: 1, movement: 1, brace: 0 },
-        flavor: { aggression: ["pierce"], escape: ["autotomy"], movement: ["stride"], brace: ["moltguard"] } },
-    elemental: { primary: "escape", core: { aggression: 1, escape: 1, movement: 1, brace: 1 },
-        flavor: { aggression: ["power"], escape: ["phase"], movement: ["driftfront"], brace: ["charge"] } },
-    mollusk: { primary: "brace", core: { aggression: 1, escape: 1, movement: 1, brace: 3 },
-        flavor: { aggression: ["venombite"], escape: ["retract"], movement: ["shedshell"], brace: ["block", "drawin"] } },
-    jelly: { primary: "escape", core: { aggression: 1, escape: 2, movement: 1, brace: 2 },
-        flavor: { aggression: ["stinghit"], escape: ["wobble"], movement: ["drift"], brace: ["absorb"] } },
-    drone: { primary: "aggression", core: { aggression: 3, escape: 1, movement: 2, brace: 2 },
-        flavor: { aggression: ["pierce", "power"], escape: ["evade"], movement: ["stride"], brace: ["overcharge"] } },
+    golem: { primary: "brace", core: { aggression: 1, escape: 0, movement: 0, brace: 1 }, empty: "carvedin",
+        flavor: { aggression: ["loosebrick"], escape: ["halfburied"], movement: ["groundswell"], brace: ["newcourse"] } },
+    spineleg: { primary: "aggression", core: { aggression: 2, escape: 1, movement: 1, brace: 0 }, empty: "regrow",
+        flavor: { aggression: ["bitestep"], escape: ["kickleg"], movement: ["threeleg"], brace: ["spinecage"] } },
+    elemental: { primary: "escape", core: { aggression: 1, escape: 1, movement: 1, brace: 1 }, empty: "calm",
+        flavor: { aggression: ["jumpsgap"], escape: ["thinsout"], movement: ["landsahead"], brace: ["banksfire"] } },
+    mollusk: { primary: "brace", core: { aggression: 1, escape: 1, movement: 1, brace: 3 }, empty: "closedearly",
+        flavor: { aggression: ["shutson"], escape: ["roomdeeper"], movement: ["draghouse"], brace: ["shutlid"] } },
+    jelly: { primary: "escape", core: { aggression: 1, escape: 2, movement: 1, brace: 2 }, empty: "passeson",
+        flavor: { aggression: ["dentback"], escape: ["dentslide"], movement: ["pours"], brace: ["ripples"] } },
+    drone: { primary: "aggression", core: { aggression: 3, escape: 1, movement: 2, brace: 2 }, empty: "nothingwasted",
+        flavor: { aggression: ["onetrack"], escape: ["altitude"], movement: ["docks"], brace: ["reroute"] } },
 };
 function diceCategoryOf(face, famId) {
     if (face === "double" || face === "fumble")
         return "aggression";
-    if (face === "steady" || face === "coil")
+    if (face === "coil")
         return "core";
     const S = DICE_SURVIVAL[famId];
     if (S)
@@ -23316,7 +23332,7 @@ function diceFormulaFaces(famId, trait) {
         faces.push("double", "fumble");
     }
     else {
-        faces.push("steady");
+        faces.push(S.empty);
         addCat(S.primary);
     }
     faces.push("coil", DICE_FAMILIES[famId].signature);
@@ -23352,11 +23368,9 @@ function diceTraitOf(u) {
 function diceBehaviourOf(u) { return diceTraitOf(u); }
 function diceTraitSoftFace(famId, trait) {
     const faces = (DICE_TRAIT_LAYOUTS[famId] || {})[trait] || [];
-    if (faces.includes("steady"))
-        return "steady";
     if (trait === "reckless")
         return "fumble";
-    return faces[faces.length - 3] || "steady";
+    return faces[faces.length - 3];
 }
 function diceFormOf(a) {
     if (!a)
@@ -23392,7 +23406,7 @@ function diceCoreSwapOk(famId, face, trait) {
     const fam = DICE_FAMILIES[famId];
     if (!fam || !DICE_FACES[face])
         return false;
-    if (face === fam.signature || face === "coil" || face === "double" || face === "surge")
+    if (face === fam.signature || face === DICE_SURVIVAL[famId].empty || face === "coil" || face === "double")
         return false;
     const traits = trait && DICE_TRAIT_LAYOUTS[famId][trait] ? [trait] : Object.keys(DICE_TRAIT_LAYOUTS[famId]);
     return traits.some(t => face !== diceTraitSoftFace(famId, t) && DICE_TRAIT_LAYOUTS[famId][t].includes(face));
@@ -23491,7 +23505,11 @@ function _diceHexRgb(hex) { const n = parseInt(String(hex || "#8fe3ff").replace(
 function _diceCss(rgb, a) { return "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + "," + (a == null ? 1 : a) + ")"; }
 function _diceShade(rgb, k) { return rgb.map(m => Math.max(0, Math.min(255, Math.round(m * k)))); }
 function _diceMix(rgb, other, k) { return rgb.map((m, i) => Math.round(m + (other[i] - m) * k)); }
+const DICE_GLYPH_OF = { loosebrick: "flurry", halfburied: "settle", groundswell: "burst", newcourse: "stack", standing: "standing", carvedin: "carved", bitestep: "bite", kickleg: "autotomy", threeleg: "stride", spinecage: "cage", clawcarapace: "shell",
+    regrow: "plus", jumpsgap: "overcharge", thinsout: "phase", landsahead: "land", banksfire: "charge", visitor: "visitor", calm: "wobble", shutson: "drawin", roomdeeper: "rooms", draghouse: "drag", shutlid: "block", roomfortwo: "two", closedearly: "settle",
+    dentback: "absorb", dentslide: "slide", pours: "wobble", ripples: "ripples", ondisplay: "visitor", passeson: "pass", onetrack: "lockon", altitude: "up", docks: "dock", reroute: "overcharge", seenbefore: "eye", nothingwasted: "pass" };
 function _diceGlyph(g, face, x, y, r, col) {
+    face = DICE_GLYPH_OF[face] || face;
     g.save();
     g.translate(x, y);
     g.strokeStyle = col;
@@ -23657,6 +23675,103 @@ function _diceGlyph(g, face, x, y, r, col) {
     else if (face === "venombite" || face === "stinghit") {
         line(-0.35, 0.85, 0.45, -0.85);
         circ(0.45, 0.55, 0.16, true);
+    }
+    else if (face === "stack") {
+        for (const q of [-0.55, 0, 0.55])
+            line(-0.7, q, 0.7, q);
+    }
+    else if (face === "standing") {
+        line(-0.6, 0.8, 0.6, 0.8);
+        line(0, 0.8, 0, -0.2);
+        circ(0, -0.52, 0.3);
+    }
+    else if (face === "carved") {
+        g.strokeRect(-0.62 * r, -0.8 * r, 1.24 * r, 1.6 * r);
+        line(-0.3, -0.35, 0.3, -0.35);
+        line(-0.3, 0.05, 0.3, 0.05);
+        line(-0.3, 0.45, 0.1, 0.45);
+    }
+    else if (face === "bite") {
+        line(-0.75, -0.6, -0.1, 0.05);
+        line(-0.1, 0.05, -0.75, 0.7);
+        line(0.2, 0.05, 0.85, 0.05);
+        line(0.55, -0.25, 0.85, 0.05);
+        line(0.55, 0.35, 0.85, 0.05);
+    }
+    else if (face === "cage") {
+        circ(0, 0, 0.36);
+        for (let k = 0; k < 6; k++) {
+            const a = k / 6 * Math.PI * 2;
+            line(Math.cos(a) * 0.5, Math.sin(a) * 0.5, Math.cos(a) * 0.9, Math.sin(a) * 0.9);
+        }
+    }
+    else if (face === "plus") {
+        line(0, -0.7, 0, 0.7);
+        line(-0.7, 0, 0.7, 0);
+    }
+    else if (face === "land") {
+        g.setLineDash([r * 0.2, r * 0.16]);
+        g.beginPath();
+        g.arc(0, 0.5 * r, 0.7 * r, Math.PI, 0);
+        g.stroke();
+        g.setLineDash([]);
+        circ(0.7, 0.55, 0.2, true);
+    }
+    else if (face === "visitor") {
+        circ(0, 0, 0.72);
+        circ(0.12, -0.08, 0.3, true);
+    }
+    else if (face === "rooms") {
+        circ(0, 0, 0.78);
+        circ(0.1, 0.08, 0.5);
+        circ(0.18, 0.14, 0.22, true);
+    }
+    else if (face === "drag") {
+        g.beginPath();
+        g.arc(0.2 * r, 0.1 * r, 0.5 * r, Math.PI, 0);
+        g.stroke();
+        line(-0.3, 0.1, 0.7, 0.1);
+        line(-0.9, 0.5, 0.7, 0.5);
+    }
+    else if (face === "two") {
+        circ(-0.28, 0, 0.5);
+        circ(0.38, 0.12, 0.28, true);
+    }
+    else if (face === "slide") {
+        circ(-0.35, 0, 0.4);
+        line(0.25, -0.3, 0.8, -0.3);
+        line(0.25, 0, 0.9, 0);
+        line(0.25, 0.3, 0.8, 0.3);
+    }
+    else if (face === "ripples") {
+        for (const q of [0.3, 0.6, 0.9]) {
+            g.beginPath();
+            g.arc(-0.5 * r, 0, q * 1.3 * r, -0.7, 0.7);
+            g.stroke();
+        }
+    }
+    else if (face === "pass") {
+        circ(-0.45, 0, 0.26, true);
+        line(-0.1, 0, 0.8, 0);
+        line(0.45, -0.35, 0.8, 0);
+        line(0.45, 0.35, 0.8, 0);
+    }
+    else if (face === "up") {
+        line(0, 0.8, 0, -0.75);
+        line(-0.45, -0.3, 0, -0.75);
+        line(0.45, -0.3, 0, -0.75);
+    }
+    else if (face === "dock") {
+        circ(-0.35, 0, 0.36);
+        circ(0.35, 0, 0.36);
+    }
+    else if (face === "eye") {
+        g.beginPath();
+        g.moveTo(-0.85 * r, 0);
+        g.quadraticCurveTo(0, -0.85 * r, 0.85 * r, 0);
+        g.quadraticCurveTo(0, 0.85 * r, -0.85 * r, 0);
+        g.stroke();
+        circ(0, 0, 0.24, true);
     }
     else
         circ(0, 0, 0.4);
@@ -24229,9 +24344,8 @@ function diceCorePanel(a, onBack) {
     return root;
 }
 const DICE_BATTLE = { firstRollRound: 3, every: 2,
-    mult: { power: 1.25, double: 2, flurry: 1.5, burst: 1.25, fumble: 0.75, venombite: 1.1, stinghit: 1.15, retract: 0.5 },
-    coilMult: { brawler: 1.5, sniper: 1.25, camper: 1 },
-    cut: { block: 0.7, shell: 0.6, absorb: 0.65, wobble: 0.8, sting: 0.75, drawin: 0.85, settle: 0.75, retract: 0.55, moltguard: 0.75, shedshell: 1.15 } };
+    mult: { power: 1.25, double: 2, fumble: 0.75 },
+    coilMult: { brawler: 1.5, sniper: 1.25, camper: 1 } };
 let _diceB = null;
 let _diceHooks = {};
 function diceBattleHooks(h) { _diceHooks = h || {}; }
@@ -24252,8 +24366,8 @@ function diceStateOf(u) {
 const DICE_BUILDS = ["aggression", "escape", "movement", "brace"];
 const DICE_UPGRADE_COST = 2;
 function diceUpgradeSlot(faces, famId, cat) {
-    for (const f of ["steady", "fumble"]) {
-        const k = faces.indexOf(f);
+    {
+        const k = faces.indexOf("fumble");
         if (k >= 0)
             return k;
     }
@@ -24301,14 +24415,11 @@ function diceRoll(u, bonus, rng) {
     if (!st || !u || u.dead)
         return null;
     const faces = diceFacesOf(u);
-    const face = faces[Math.floor((rng || Math.random)() * faces.length)] || "steady";
+    const face = faces[Math.floor((rng || Math.random)() * faces.length)];
     st.faces.push({ face, until: _diceB.round, bonus: !!bonus });
-    if ((face === "charge" || face === "overcharge") && _diceHooks.energy)
+    diceKitRolled(u, face);
+    if (face !== "banksfire" && diceTraitOf(u) === "tank" && diceCategoryOf(face, diceCoreOf(u).family) === "brace" && _diceHooks.energy)
         _diceHooks.energy(u, 1);
-    else if (diceTraitOf(u) === "tank" && diceCategoryOf(face, diceCoreOf(u).family) === "brace" && _diceHooks.energy)
-        _diceHooks.energy(u, 1);
-    else if (face === "surge" && _diceHooks.energy)
-        _diceHooks.energy(u, 3);
     else if (face === "coil") {
         if (u.role === "sniper" && _diceHooks.energy)
             _diceHooks.energy(u, 1);
@@ -24355,8 +24466,7 @@ function diceLinkAll(units) {
                 _diceLinkSame(g.u, g.own, st, cat);
             for (const f of got) {
                 st.faces.push({ face: f, until: _diceB.round, bonus: true, link: cat });
-                if ((f === "charge" || f === "overcharge") && _diceHooks.energy)
-                    _diceHooks.energy(g.u, 1);
+                diceKitRolled(g.u, f);
             }
             g.own.linked = cat;
         });
@@ -24369,13 +24479,11 @@ function diceLinkAll(units) {
 }
 function _diceLinkSame(u, own, st, cat) {
     const f = own.face;
-    if (f === "charge" || f === "overcharge") {
-        if (_diceHooks.energy)
-            _diceHooks.energy(u, 1);
-    }
-    else if (cat === "movement" || f === "phase" || f === "autotomy")
+    if (f === "banksfire")
+        diceKitRolled(u, f);
+    else if (cat === "movement" || f === "kickleg" || f === "thinsout")
         st.faces.push({ face: f, until: _diceB.round, bonus: true, link: cat });
-    else if (DICE_BATTLE.cut[f] || DICE_BATTLE.mult[f] > 1)
+    else if (DICE_KIT_NUM.includes(f) || DICE_BATTLE.mult[f] > 1)
         own.temper = (own.temper || 0) + 1;
     else
         st.faces.push({ face: "power", until: _diceB.round, bonus: true, link: cat });
@@ -24389,29 +24497,25 @@ function diceTemperApply(u) {
     const live = diceLiveFaces(u);
     const dmg = f => f.face === "coil" ? (DICE_BATTLE.coilMult[u.role] || DICE_BATTLE.coilMult.brawler) : DICE_BATTLE.mult[f.face] || 0;
     let f = live.filter(x => dmg(x) > 0).sort((a, b) => dmg(b) - dmg(a))[0]
-        || live.find(x => x.face === "steady") || live.find(x => DICE_BATTLE.cut[x.face]) || null;
+        || live.find(x => DICE_KIT_NUM.includes(x.face)) || null;
     if (!f) {
         f = { face: "power", until: _diceB.round, bonus: true, temper: 0 };
         st.faces.push(f);
         return { face: "power", gained: true, mult: DICE_BATTLE.mult.power };
     }
-    if (f.face === "steady")
-        f.face = "power";
     f.temper = (f.temper || 0) + 1;
     const out = { face: f.face, stacks: f.temper };
     if (dmg(f) > 0)
         out.mult = dmg(f) + DICE_TEMPER_STEP * f.temper;
-    else if (DICE_BATTLE.cut[f.face])
-        out.cut = Math.max(0.3, DICE_BATTLE.cut[f.face] - 0.1 * f.temper);
     return out;
 }
-function diceDamageMult(u) {
+function diceDamageMult(u, target) {
     let k = 1, own = 1, shared = 1;
     for (const f of diceLiveFaces(u)) {
-        const base = f.face === "coil" ? (DICE_BATTLE.coilMult[u.role] || DICE_BATTLE.coilMult.brawler) : DICE_BATTLE.mult[f.face];
-        if (!base)
+        const base = f.face === "coil" ? (DICE_BATTLE.coilMult[u.role] || DICE_BATTLE.coilMult.brawler) : DICE_BATTLE.mult[f.face], kit = base ? null : diceKitMult(f, u, target);
+        if (!base && !kit)
             continue;
-        const m = base + DICE_TEMPER_STEP * (f.temper || 0);
+        const m = kit || base + DICE_TEMPER_STEP * (f.temper || 0);
         if (f.link) {
             if (m > shared)
                 shared = m;
@@ -24441,37 +24545,22 @@ function diceFumbleRecoil(u) {
 }
 function diceIncomingCut(u, source) {
     let k = 1, own = 1, shared = 1;
-    const locked = source && diceLockOn(source);
-    for (const f of diceLiveFaces(u))
-        if (DICE_BATTLE.cut[f.face] && !(locked && (f.face === "wobble" || f.face === "evade"))) {
-            const c = Math.max(0.3, DICE_BATTLE.cut[f.face] - 0.1 * (f.temper || 0));
-            if (f.link) {
-                if (c < shared)
-                    shared = c;
-            }
-            else if (f.linked)
-                own *= c;
-            else
-                k *= c;
+    for (const f of diceLiveFaces(u)) {
+        const c0 = diceKitCut(f, u, source);
+        if (!c0)
+            continue;
+        const c = Math.max(0.3, c0);
+        if (f.link) {
+            if (c < shared)
+                shared = c;
         }
+        else if (f.linked)
+            own *= c;
+        else
+            k *= c;
+    }
     return k * (own <= 1 ? Math.min(own, shared) : own * shared);
 }
-function dicePhaseEat(u) {
-    const st = diceStateOf(u);
-    if (!st)
-        return false;
-    const live = diceLiveFaces(u), i = live.findIndex(f => f.face === "phase" || f.face === "autotomy");
-    if (i < 0)
-        return false;
-    st.faces.splice(st.faces.indexOf(live[i]), 1);
-    return true;
-}
-function dicePierces(u) { return diceFaceLive(u, "pierce"); }
-function diceStrideOf(u) { return diceLiveFaces(u).filter(f => ["stride", "shift", "shedshell", "drift", "driftfront"].includes(f.face)).length; }
-function diceDrawIn(u) { return diceFaceLive(u, "drawin"); }
-function diceAnchored(u) { return diceFaceLive(u, "anchor") || diceFaceLive(u, "settle"); }
-function diceLockOn(u) { return diceFaceLive(u, "lockon"); }
-const DICE_LOCKON_ACC = 0.15;
 function diceFaceLabel(face) { return DICE_FACES[face] ? DICE_FACES[face].label : String(face || "").toUpperCase(); }
 function diceLiveLabel(u) { const f = diceLiveFaces(u); return f.length ? f.map(x => diceFaceLabel(x.face) + (x.temper ? " TEMPERED" + (x.temper > 1 ? " x" + x.temper : "") : "")).join(" + ") : ""; }
 function diceLiveColor(u) { const f = diceLiveFaces(u)[0]; return f ? diceFaceColor(f.face, diceCoreOf(u).family) : "#ffd97a"; }
@@ -24694,6 +24783,402 @@ function diceUpgradePanel(a, refresh) {
         box.appendChild(_dcEl("div", "dc-en dc-why", why));
     return box;
 }
+;
+/* js/dicekits.js */
+const DICE_KIT = {
+    looseBrick: 1.4, looseOpen: 1.25, buried: 0.20, course: 0.15, courseMax: 0.45,
+    legCost: 0.08, legLow: 0.5, cage: 0.75, cagePrick: 0.25, regrow: 0.10,
+    jump: 0.3, thin: 0.75, calm: 2,
+    room: 0.2, roomOut: 0.5, lid: 0.6, shelter: 0.6,
+    dentBack: 0.25, dent: 0.75, ripple: 1 / 3,
+    track: 1.3, dock: 5, reroute: 0.10, rerouteMax: 0.30, seen: 0.5,
+};
+const DICE_KIT_NUM = ["loosebrick", "newcourse", "halfburied", "spinecage", "shutlid", "dentback", "dentslide", "onetrack", "reroute"];
+function _dkOn() { return typeof _diceB !== "undefined" && !!_diceB && typeof _cb !== "undefined" && _cb.phase === "on"; }
+function _dkSt(u) {
+    if (!_dkOn() || !u)
+        return null;
+    if (!_diceB.kit)
+        _diceB.kit = new Map();
+    let s = _diceB.kit.get(u);
+    if (!s) {
+        s = { track: { turn: null, cur: null, prev: null }, seen: null, took: {}, courseR: 0, course: new Set(), hitEl: null, lastEl: null, now: null, was: null, act: null, land: null, held: 0, calm: 0, hitR: 0 };
+        _diceB.kit.set(u, s);
+    }
+    return s;
+}
+function _dkFace(u, face, own) { if (!_dkOn() || !u || u.dead)
+    return null; return diceLiveFaces(u).find(f => f.face === face && !(own && f.link)) || null; }
+function _dkBy(s) { return s && s.by && !s.isFollower ? s.by : s; }
+function _dkSide(u) { return typeof _psAllies === "function" ? _psAllies(u) : []; }
+function _dkFoes(u) { return typeof _psEnemies === "function" ? _psEnemies(u) : []; }
+function _dkBeside(a, b) { return !!a && !!b && a !== b && _cbHexDist(a, b) <= 1; }
+function _dkSay(u, words, col) { if (typeof _psLog === "function")
+    _psLog(u, words); if (typeof _psWord === "function")
+    _psWord(u, words.split(" \u00b7 ")[0], col || diceLiveColor(u)); }
+function _dkTurn() { return _cb.turn || {}; }
+function _dkEnergyOn(u) { return (typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(u) : []).concat(typeof circuitEnergyOf === "function" ? circuitEnergyOf(u) : []); }
+function _dkAttacks(s) { return !!s && s.now === "attack"; }
+function diceKitRolled(u, face) {
+    if (face === "banksfire" && _diceHooks.energy)
+        _diceHooks.energy(u, 1);
+    if (face === "regrow" && u.maxHealth > 0 && u.health > 0 && u.health < u.maxHealth) {
+        const n = Math.min(u.maxHealth - u.health, u.maxHealth * DICE_KIT.regrow);
+        u.health += n;
+        if (_dkOn())
+            _dkSay(u, "GROWS IT BACK \u00b7 +" + Math.round(n) + " HEALTH", "#7dff9a");
+    }
+}
+function diceKitElement(source, element, target) {
+    const s = _dkBy(source), st = _dkOn() ? _dkSt(s) : null;
+    if (!st)
+        return element;
+    if (_dkFace(s, "visitor") && st.lastEl && st.lastEl !== "none")
+        return st.lastEl;
+    if (_dkFace(s, "ondisplay") && st.hitEl && st.hitEl !== "none" && target && target.element && getElementMultiplier(st.hitEl, target.element) > getElementMultiplier(element || s.element, target.element))
+        return st.hitEl;
+    return element;
+}
+function diceKitStrike(source, target) {
+    const s = _dkBy(source), st = _dkOn() ? _dkSt(s) : null;
+    if (!st)
+        return;
+    const T = _dkTurn(), k = st.track;
+    if (k.turn === T)
+        return;
+    k.turn = T;
+    k.prev = k.cur;
+    k.cur = target;
+}
+function diceKitEvade(source, target) {
+    if (!_dkOn() || !target)
+        return false;
+    const s = _dkBy(source);
+    if (!s || _dkSide(target).indexOf(s) >= 0)
+        return false;
+    if (_dkFace(target, "altitude") && _dkBeside(s, target)) {
+        _dkSay(target, "TOO HIGH \u00b7 A HIT FROM BESIDE MISSES");
+        return true;
+    }
+    const f = diceLiveFaces(target).find(x => (x.face === "kickleg" || x.face === "thinsout") && !x.used);
+    if (!f)
+        return false;
+    f.used = true;
+    if (f.face === "thinsout") {
+        _dkSay(target, "THINS OUT \u00b7 IT PASSES THROUGH");
+        return true;
+    }
+    if (!f.link)
+        target.health = Math.max(1, target.health - (target.maxHealth || target.health) * DICE_KIT.legCost);
+    _dkSay(target, "KICKS OFF A LEG" + (f.link ? "" : " \u00b7 \u2212" + Math.round((target.maxHealth || 0) * DICE_KIT.legCost) + " HEALTH"));
+    return true;
+}
+let _dkIn = false;
+function diceKitShelter(target, source) {
+    if (_dkIn || !_dkOn() || !target)
+        return null;
+    const s = _dkBy(source), L = _dkSide(target);
+    if (!s || L.indexOf(s) >= 0)
+        return null;
+    for (const m of L) {
+        if (m === target || !_dkFace(m, "roomfortwo", true) || !_dkBeside(m, target))
+            continue;
+        const hurt = L.filter(a => a !== m && _dkBeside(a, m) && a.health < a.maxHealth).sort((a, b) => a.health / a.maxHealth - b.health / b.maxHealth)[0];
+        if (hurt === target)
+            return m;
+    }
+    return null;
+}
+function diceKitSheltered(m, target, amount, source, element, hit) { _dkIn = true; try {
+    _dkSay(m, "ROOM FOR TWO \u00b7 IT TAKES " + _cbLogName(target) + "'S HIT");
+    applyDamage(m, amount * DICE_KIT.shelter, source, element, false, false, hit);
+}
+finally {
+    _dkIn = false;
+} }
+function diceKitMult(f, u, target) {
+    const t = DICE_TEMPER_STEP * (f.temper || 0);
+    if (f.face === "loosebrick")
+        return DICE_KIT.looseBrick + t;
+    if (f.face === "onetrack") {
+        const st = _dkSt(u);
+        return st && target && st.track.prev === target ? DICE_KIT.track + t : null;
+    }
+    if (f.link)
+        return null;
+    return f.face === "thinsout" ? DICE_KIT.thin : f.face === "roomdeeper" ? DICE_KIT.roomOut : null;
+}
+function diceKitCut(f, u, source) {
+    if (!_dkOn())
+        return null;
+    const K = DICE_KIT, st = _dkSt(u), s = _dkBy(source), T = _dkTurn(), up = 0.1 * (f.temper || 0);
+    if (!st)
+        return null;
+    switch (f.face) {
+        case "loosebrick": return f.link ? null : K.looseOpen;
+        case "newcourse": {
+            if (st.courseR !== _cb.round) {
+                st.courseR = _cb.round;
+                st.course = new Set();
+            }
+            const n = [...st.course].filter(x => x !== T).length;
+            st.course.add(T);
+            return n ? 1 - Math.min(K.courseMax, n * (K.course + up / 2)) : null;
+        }
+        case "spinecage": return s && _dkBeside(s, u) ? K.cage - up : null;
+        case "shutlid": return _dkAttacks(st) ? null : K.lid - up;
+        case "dentslide":
+            if (!f.at)
+                f.at = T;
+            return f.at === T ? K.dent - up : null;
+        case "ripples": return 1 - K.ripple;
+        case "reroute": {
+            const n = Math.min(K.rerouteMax + up, _dkEnergyOn(u).length * (K.reroute + up / 3));
+            return n > 0 ? 1 - n : null;
+        }
+        case "seenbefore": return st.seen && s && st.seen.by === s && st.seen.turn !== T && st.seen.kind === st.kindIn ? K.seen : null;
+    }
+    return null;
+}
+function diceKitIn(target, hit) { const st = _dkOn() ? _dkSt(target) : null; if (st)
+    st.kindIn = (hit && hit.which) || "other"; }
+function diceKitAdd(source) {
+    const s = _dkBy(source), f = _dkFace(s, "dentback");
+    if (!f)
+        return 0;
+    const st = _dkSt(s), T = _dkTurn();
+    if (st.dentT === T)
+        return 0;
+    st.dentT = T;
+    return (st.took[_cb.round - 1] || 0) * (DICE_KIT.dentBack + 0.1 * (f.temper || 0));
+}
+function diceKitCap(target, amount) { return _dkFace(target, "roomdeeper") ? Math.min(amount, (target.maxHealth || amount) * DICE_KIT.room) : amount; }
+function diceKitHurt(target, source, dmg, raw, element, hit) {
+    if (!_dkOn() || !target || !(dmg > 0))
+        return;
+    const s = _dkBy(source), t = _dkSt(target), a = _dkSt(s), T = _dkTurn();
+    if (!s || !t || !a || s === target)
+        return;
+    const foe = _dkFoes(target).indexOf(s) >= 0;
+    if (!foe)
+        return;
+    t.took[_cb.round] = (t.took[_cb.round] || 0) + dmg;
+    t.hitR = _cb.round;
+    t.hitEl = element || s.element || t.hitEl;
+    t.seen = { by: s, turn: T, kind: (hit && hit.which) || "other" };
+    a.land = { round: _cb.round, turn: T, t: target, x: _cbSq(target)[0], y: _cbSq(target)[1] };
+    const beside = _dkBeside(s, target);
+    if (_dkFace(s, "jumpsgap") && a.jumpT !== T) {
+        const to = _dkFoes(s).filter(e => e !== target && _dkBeside(e, target)).sort((p, q) => p.health - q.health)[0];
+        a.jumpT = T;
+        if (to) {
+            _dkSay(s, "JUMPS THE GAP \u00b7 " + _cbLogName(to));
+            applyDamage(to, raw * DICE_KIT.jump, s, element || s.element, true);
+        }
+    }
+    if (beside && _dkFace(target, "spinecage") && t.cageT !== T && s.health > 0) {
+        t.cageT = T;
+        _dkSay(target, "SPINE CAGE \u00b7 PRICKS " + _cbLogName(s));
+        applyDamage(s, _cbBasicOf(target).amount * DICE_KIT.cagePrick, target, null, true);
+    }
+    if (beside) {
+        const f = diceLiveFaces(target).find(x => x.face === "shutson" && !x.used);
+        if (f) {
+            f.used = true;
+            a.held = _cb.round + 1;
+            _dkSay(target, "SHUTS ON IT \u00b7 " + _cbLogName(s) + " CANNOT MOVE TILL THE END OF NEXT ROUND");
+        }
+    }
+    {
+        const f = diceLiveFaces(target).find(x => x.face === "dentslide" && !x.slid);
+        if (f && target.health > 0) {
+            f.slid = true;
+            const p = _cbSq(target), q = _cbSq(s);
+            if (!diceKitHeld(target))
+                cardBattlePush(target, p[0] - q[0], p[1] - q[1], 1, null, true);
+        }
+    }
+    if (_dkFace(target, "ripples")) {
+        const p = _cbSq(target), q = _cbSq(s), L = Math.hypot(p[0] - q[0], p[1] - q[1]) || 1;
+        let b = null, bv = 0.5;
+        for (const c of cardHexNb(p[0], p[1])) {
+            const v = ((c[0] - p[0]) * (p[0] - q[0]) + (c[1] - p[1]) * (p[1] - q[1])) / L;
+            if (v > bv) {
+                bv = v;
+                b = c;
+            }
+        }
+        const at = b ? _dkSide(target).concat(_dkFoes(target)).find(x => x !== target && x !== s && cardHexKey(_cbSq(x)[0], _cbSq(x)[1]) === cardHexKey(b[0], b[1])) : null;
+        if (at) {
+            _dkSay(target, "RIPPLES ON \u00b7 " + _cbLogName(at));
+            applyDamage(at, dmg / 2, s, null, true, true);
+        }
+    }
+}
+function diceKitNoStatus(t) { return !!_dkFace(t, "shutlid") && !_dkAttacks(_dkSt(t)); }
+function diceKitAccCut(t) { const f = _dkFace(t, "halfburied"); return f ? DICE_KIT.buried + 0.1 * (f.temper || 0) : 0; }
+function diceKitHeld(u) { const s = _dkOn() ? _dkSt(u) : null; return !!s && s.held >= _cb.round; }
+function _dkFree(u, n) { if (!(u.slowed > 0))
+    return n; const s0 = u.slowed; u.slowed = 0; try {
+    return Math.max(n, _cbTiles0(u));
+}
+finally {
+    u.slowed = s0;
+} }
+function diceKitTiles(u, n) {
+    if (!_dkOn() || !u)
+        return n;
+    if (diceKitHeld(u) || _dkFace(u, "halfburied", true))
+        return 0;
+    if (diceKitStand(u, "walk"))
+        n = _dkFree(u, n);
+    if (_dkFace(u, "threeleg"))
+        n = _dkFree(u, n) + (u.health < u.maxHealth * DICE_KIT.legLow ? 2 : 1);
+    const L = diceLiveFaces(u), own = L.find(f => f.linked === "movement");
+    return n > 0 && own ? n + L.filter(f => f.link && f.face === own.face).length : n;
+}
+function diceKitPass(u) { return !!_dkFace(u, "pours"); }
+function diceKitReach(u, R) {
+    const lands = !!_dkFace(u, "landsahead"), docks = !!_dkFace(u, "docks");
+    if (!R || (!lands && !docks))
+        return;
+    const G = R.G, H = typeof cardHexRoom === "function" ? cardHexRoom() : null, cells = (H && H.cells) || G.cells;
+    if (!cells)
+        return;
+    const add = c => { const k = G.K(c[0], c[1]); if (k === G.k0 || G.taken.has(k))
+        return; const cc = [c[0], c[1]]; cc.hop = true; if (!R.steps.has(k))
+        R.order.push(k); R.at.set(k, cc); R.steps.set(k, R.n); R.prev.set(k, G.k0); if (R.ends.indexOf(k) < 0)
+        R.ends.push(k); };
+    const far = c => _dkHexes(G.c0, c), mates = docks ? _dkSide(u).filter(a => a !== u).map(a => _cbSq(a)) : [];
+    for (const c of cells) {
+        const d = far(c);
+        if (lands && d <= R.n)
+            add(c);
+        else if (docks && d <= DICE_KIT.dock && !R.steps.has(G.K(c[0], c[1])) && mates.some(m => _dkHexes(m, c) === 1))
+            add(c);
+    }
+}
+function _dkHexes(a, b) { const c = q => { const k = cardHexQR(q[0], q[1]), x = k[0] - (k[1] - _cbHexOdd(k[1])) / 2, z = k[1]; return [x, -x - z, z]; }, u = c(a), v = c(b); return Math.max(Math.abs(u[0] - v[0]), Math.abs(u[1] - v[1]), Math.abs(u[2] - v[2])); }
+function diceKitWalkEnd(u, T) {
+    if (!_dkOn() || !u)
+        return;
+    if (_dkFace(u, "groundswell")) {
+        const p = _cbSq(u), L = _dkFoes(u).filter(e => _dkBeside(e, u));
+        if (L.length)
+            _dkSay(u, "GROUND SWELL");
+        for (const e of L) {
+            const q = _cbSq(e);
+            cardBattlePush(e, q[0] - p[0], q[1] - p[1], 1);
+        }
+    }
+    if (_dkFace(u, "draghouse") && T && T.walk && T.walk.length === 1 && !u._cbBlock && !cardBattleBlockTired(u)) {
+        u._cbBlock = true;
+        u._cbBlockAt = (_cb.fights || 0) * 1e4 + _cb.round;
+        _dkSay(u, "DRAGS THE HOUSE \u00b7 BLOCKS");
+    }
+}
+function diceKitStand(u, kind) { const s = _dkFace(u, "standing", true) ? _dkSt(u) : null; if (!s || !s.was || s.was === "none")
+    return false; return (_cb.playing ? s.now : kind) === s.was; }
+function diceKitPlan() {
+    if (!_dkOn())
+        return;
+    const kind = k => k === "basic" || k === "move" || k === "ult" ? "attack" : k;
+    for (const f of _psSquad()) {
+        const o = _cb.orders.find(x => x.f === f), s = _dkSt(f);
+        s.now = o ? (o.kind === "chance" ? (CARD_CHANCE[o.id] && !CARD_CHANCE[o.id].self ? "attack" : "card") : kind(o.kind)) : f._cbBlock ? "block" : f._cbActWord ? "card" : "none";
+        s.act = null;
+    }
+    for (const a of _psFoes()) {
+        const P = _cb.foePlan && _cb.foePlan.get(a), s = _dkSt(a);
+        s.act = null;
+        s.now = P && P.u < _cbFoeBlockP(a) && !cardBattleBlockTired(a) ? "block" : P && P.prey && _cbCanHit(a, P.prey, "basic") ? "attack" : "walk";
+    }
+}
+function diceKitActed(u, kind, paid) { const s = _dkOn() ? _dkSt(u) : null; if (s)
+    s.act = { round: _cb.round, kind, paid: paid || [], bad: false }; }
+function diceKitWasted(u) { const s = _dkOn() ? _dkSt(_dkBy(u)) : null; if (s && s.act && s.act.round === _cb.round)
+    s.act.bad = true; }
+function diceKitSlotEnd(u) {
+    const s = _dkOn() && u && !u.dead ? _dkSt(u) : null;
+    if (!s)
+        return;
+    const A = s.act && s.act.round === _cb.round ? s.act : null;
+    s.act = null;
+    if (A && s.land && s.land.round === _cb.round && _dkFace(u, "bitestep") && !diceKitHeld(u)) {
+        const p = _cbSq(u);
+        if (cardBattlePush(u, p[0] - s.land.x, p[1] - s.land.y, 1, null, true))
+            _dkSay(u, "BITE, STEP BACK");
+    }
+    if (A && A.bad && A.paid.length && !A.paid._back && _dkFace(u, "nothingwasted")) {
+        let n = 0;
+        for (const el of A.paid)
+            if (_cb.foes.indexOf(u) >= 0 ? typeof circuitEnergyGive === "function" && circuitEnergyGive(u, el, 1) : _cbEnMake(u, el))
+                n++;
+        if (n)
+            _dkSay(u, "NOTHING WASTED \u00b7 +" + n + " ENERGY BACK");
+    }
+    if (A && A.kind === "basic" && _dkFace(u, "clawcarapace") && !u._cbBlock)
+        s.brace = true;
+}
+function diceKitTick() { if (!_dkOn() || !_diceB.kit || (_cb.pushQ && _cb.pushQ.length))
+    return; for (const [u, s] of _diceB.kit)
+    if (s.brace) {
+        s.brace = false;
+        if (u && !u.dead && u.health > 0) {
+            u._cbBlock = true;
+            _dkSay(u, "CLAW AND CARAPACE \u00b7 BLOCKS");
+        }
+    } }
+function diceKitRoundEnd() {
+    if (!_dkOn())
+        return;
+    for (const u of _psSquad().concat(_psFoes())) {
+        const s = _dkSt(u);
+        if (_dkFace(u, "banksfire") && s.hitR !== _cb.round && _diceHooks.energy) {
+            _diceHooks.energy(u, 1);
+            _dkSay(u, "BANKS THE FIRE \u00b7 NOTHING HIT IT \u00b7 +1 ENERGY");
+        }
+        if (_dkFace(u, "calm") && s.now !== "attack" && s.now !== "walk") {
+            s.calm = _cb.round + 1;
+            _dkSay(u, "CALM FIRST \u00b7 ITS ULTIMATE COSTS " + DICE_KIT.calm + " LESS NEXT ROUND");
+        }
+        s.was = s.now;
+        s.now = null;
+    }
+}
+function _dkPasser(f) {
+    if (_dkFace(f, "passeson", true) && _dkSt(f).passOwn !== _cb.round)
+        return { j: f, key: "passOwn" };
+    const j = _dkSide(f).find(a => a !== f && _dkBeside(a, f) && _dkFace(a, "passeson", true) && _dkSt(a).passAlly !== _cb.round);
+    return j ? { j, key: "passAlly" } : null;
+}
+function diceKitCost(f, kind, id, n) {
+    if (!_dkOn() || !(n > 0))
+        return n;
+    if (kind === "ult") {
+        const s = _dkSt(f);
+        return s.calm === _cb.round ? Math.max(1, n - DICE_KIT.calm) : n;
+    }
+    const C = kind === "chance" ? CARD_CHANCE[id] : null;
+    if (!C)
+        return n;
+    if (C.guard && _dkFace(f, "closedearly", true))
+        return 0;
+    if (C.res && _dkFace(f, "carvedin", true))
+        return n - 1;
+    return tacticType(id) === "modify" && _dkPasser(f) ? n - 1 : n;
+}
+function diceKitPaid(f, kind, id, paid) { const C = _dkOn() && kind === "chance" ? CARD_CHANCE[id] : null; if (!C || !paid || tacticType(id) !== "modify" || (C.guard && _dkFace(f, "closedearly", true)) || !(tacticCostFor(id, _cbRole(f)) > 0))
+    return; const P = _dkPasser(f); if (P) {
+    _dkSt(P.j)[P.key] = _cb.round;
+    paid.dk = P;
+} }
+function diceKitRefund(paid) { if (paid && paid.dk && _dkOn()) {
+    _dkSt(paid.dk.j)[paid.dk.key] = 0;
+    paid.dk = null;
+} }
+function diceKitEnergy(u, el) { const s = _dkOn() ? _dkSt(u) : null; if (s)
+    s.lastEl = el; }
 ;
 /* js/unitinfo.js */
 const ROLE_INFO = {
@@ -29933,13 +30418,13 @@ function _cbTiles(u) {
     if (u && u._cbRootedR === _cb.round && _cb.phase === "on")
         return 0;
     let n = _cbTiles0(u);
-    if (n > 0 && typeof diceStrideOf === "function")
-        n += diceStrideOf(u);
     if (n > 0 && u && u._cbOverUntil >= _cb.round && _cb.phase === "on")
         n += CARD_CHANCE.overclock.teamFast;
     if (typeof passivesTiles === "function")
         n = passivesTiles(u, n);
-    return typeof techSecondTiles === "function" ? techSecondTiles(u, n) : n;
+    if (typeof techSecondTiles === "function")
+        n = techSecondTiles(u, n);
+    return typeof diceKitTiles === "function" ? diceKitTiles(u, n) : n;
 }
 function _cbTiles0(u) {
     const fd = u && u.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[u.evolved] : null, slow = u && u.slowed > 0 && u.slowFactor >= 0 && u.slowFactor < 1 ? u.slowFactor : 1;
@@ -30913,7 +31398,7 @@ function _cbReachable(u) {
     const n = _cbTiles(u), G = n ? _cbGrid(u) : null;
     if (!G)
         return null;
-    const { taken, k0 } = G, open = typeof equipBattle === "function" && equipBattle(u, "hover") ? G.pass : G.open, at = new Map([[k0, G.c0]]), steps = new Map([[k0, 0]]), prev = new Map(), order = [k0];
+    const { taken, k0 } = G, open = typeof equipBattle === "function" && equipBattle(u, "hover") || (typeof diceKitPass === "function" && diceKitPass(u)) ? G.pass : G.open, at = new Map([[k0, G.c0]]), steps = new Map([[k0, 0]]), prev = new Map(), order = [k0];
     const slow = typeof techSecondSlowAt === "function";
     const brambleUsed = new Map([[k0, false]]);
     for (let i = 0; i < order.length; i++) {
@@ -30936,6 +31421,8 @@ function _cbReachable(u) {
         }
     }
     const R = { G, n, at, steps, prev, order, ends: order.filter(k => k !== k0 && !taken.has(k)) };
+    if (typeof diceKitReach === "function")
+        diceKitReach(u, R);
     if (typeof groundTunnelReach === "function")
         groundTunnelReach(u, R);
     return R;
@@ -31151,6 +31638,8 @@ function cardBattleOutside(t, src) {
     return _cbMine(hitSource(s));
 }
 function cardBattleStatusOk(t, push) {
+    if (!push && _cb.phase === "on" && typeof diceKitNoStatus === "function" && diceKitNoStatus(t))
+        return false;
     if (!push && t && _cb.phase === "on" && _cb.foes.indexOf(t) >= 0 && _cb.turn && _cb.turn.who === "act" && _cb.turn.mods && _cb.turn.mods.some(C => C.raw))
         return false;
     if (!push && t && _cb.phase === "on" && _cb.rob && _cb.turn && _cb.turn.who === "foe" && _cb.turn.a && _cb.turn.a._cbModsOn && _cb.turn.a._cbModsOn.some(C => C.raw) && _cb.squad && _cb.squad.indexOf(t) >= 0)
@@ -31307,7 +31796,7 @@ function _cbWalkTick(T, u) {
         return false;
     }
     const dx = c[0] - u.x, dy = c[1] - u.y, d = Math.hypot(dx, dy), sp = CARD_BATTLE.stepPace;
-    if (d <= sp || c.tunnel) {
+    if (d <= sp || c.tunnel || c.hop) {
         if (c.tunnel && typeof groundTunnelPop === "function")
             groundTunnelPop(u, c);
         u.x = c[0];
@@ -31323,6 +31812,8 @@ function _cbWalkTick(T, u) {
             T.arrived = f0;
             _cb.slots.set(u, { x: c[0], y: c[1] });
             instinctWalkEnd(T, u);
+            if (typeof diceKitWalkEnd === "function")
+                diceKitWalkEnd(u, T);
             if (u.isFollower)
                 _cbMoved(u);
             if (typeof passivesMoveEnd === "function")
@@ -31420,7 +31911,9 @@ function cardBattlePush(t, dx, dy, tiles, to, own) {
         t.kbVY = 0;
         return true;
     }
-    if (!own && typeof diceAnchored === "function" && diceAnchored(t)) {
+    if (own && typeof diceKitHeld === "function" && diceKitHeld(t))
+        return false;
+    if (!own && typeof diceKitStand === "function" && diceKitStand(t)) {
         t.kbVX = 0;
         t.kbVY = 0;
         return true;
@@ -34053,7 +34546,7 @@ function _cbNextFoe() {
         T.pass = null;
         T.said = null;
         const slowHeld = !CARD_BATTLE.noPoints && a.slowed > 0 && a.slowFactor < 1;
-        const held = _cbResting(a) ? "OVERCHARGED" : a.frozen ? "FROZEN" : a.asleep > 0 ? "ASLEEP" : a.stunned > 0 ? "STUNNED" : slowHeld ? "SLOWED" : _cbSoakLoses(a) ? "SOAKED" : null, glitch = a.glitched > 0;
+        const held = _cbResting(a) ? "OVERCHARGED" : a.frozen ? "FROZEN" : a.asleep > 0 ? "ASLEEP" : a.stunned > 0 && !(typeof diceKitStand === "function" && diceKitStand(a)) ? "STUNNED" : slowHeld ? "SLOWED" : _cbSoakLoses(a) ? "SOAKED" : null, glitch = a.glitched > 0;
         if (held) {
             if (second)
                 continue;
@@ -34126,6 +34619,10 @@ function _cbNextFoe() {
                         _cbLose(T, "ROOTED");
                         return;
                     }
+                    if (typeof diceKitHeld === "function" && diceKitHeld(a)) {
+                        _cbLose(T, "HELD");
+                        return;
+                    }
                     continue;
                 }
                 T.walk = walk;
@@ -34139,6 +34636,10 @@ function _cbNextFoe() {
         }
         if (!T.walk) {
             a._cbAtkRound = _cb.round;
+            if (typeof diceKitActed === "function") {
+                diceKitActed(a, "basic", a._dkPaid || []);
+                a._dkPaid = null;
+            }
             if (typeof passivesAttackNote === "function")
                 passivesAttackNote(a, prey);
         }
@@ -34147,6 +34648,8 @@ function _cbNextFoe() {
             if (m) {
                 _cb.miss = m;
                 T.miss = true;
+                if (m.whole && typeof diceKitWasted === "function")
+                    diceKitWasted(a);
             }
             _cbChainArm(a, "basic", null);
         }
@@ -34261,6 +34764,8 @@ function _cbTurnTick() {
         return;
     }
     _cbPushes();
+    if (typeof diceKitTick === "function")
+        diceKitTick();
     _cbSlide();
     _cbHoldUntil();
     if (_cbReadWaits())
@@ -35135,13 +35640,6 @@ function cardBattleCover(target, source) {
             return g;
         }
     for (const g of _cbSquad())
-        if (g && g !== target && !g.dead && g.health > 0 && typeof diceDrawIn === "function" && diceDrawIn(g) && _cbHexDist(g, target) <= 2) {
-            if (typeof floatingTexts !== "undefined")
-                floatingTexts.push({ world: true, x: g.x, y: g.y, text: "DRAW-IN", color: "#ffd97a", size: 13, life: 60, vy: -0.04 });
-            _cbLogAdd(_cbLogName(g) + " \u00b7 DRAW-IN \u00b7 TAKES THE HIT FOR " + _cbLogName(target), "you");
-            return g;
-        }
-    for (const g of _cbSquad())
         if (g && g !== target && g._cbIntercept > 0 && !g.dead && g.health > 0 && _cbSquad().indexOf(target) >= 0 && _cbHexDist(g, target) <= g._cbIntercept) {
             g._cbIntercept = 0;
             if (typeof floatingTexts !== "undefined")
@@ -35730,7 +36228,7 @@ function _cbPlanClash(w) {
     return false;
 }
 function cardBattleEndTurn() {
-    if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you" || (!_cb.orders.length && !_cb.guarded && !_cb.kindled && !_cbSquad().some(cardBattleBlockTired)))
+    if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you" || (!_cb.orders.length && !_cb.guarded && !_cb.kindled && !_cbSquad().some(cardBattleBlockTired) && _cbSquad().some(f => cardBattleCards(f).some(c => c.ready && !c.hand))))
         return false;
     if (_cbSpeedOn())
         return _cbSpeedStart();
@@ -35855,8 +36353,8 @@ function _cbRolls(u, t, single, moved, pass, kind) {
     const ps = typeof passivesRolls === "function" ? passivesRolls(u, t, moved) : { force: false, skip: false };
     if (single && !sight) {
         let pa = cardBattleAcc(u);
-        if (typeof diceLockOn === "function" && diceLockOn(u))
-            pa += (typeof DICE_LOCKON_ACC !== "undefined" ? DICE_LOCKON_ACC : 0.15);
+        if (typeof diceKitAccCut === "function")
+            pa -= diceKitAccCut(t);
         if (_cbResKey() === "thin_air")
             pa -= 0.10;
         if (u._cbHairR === _cb.round)
@@ -35882,7 +36380,7 @@ function _cbRolls(u, t, single, moved, pass, kind) {
 }
 function cardBattleChain(u, kind, id) { if (!u || (kind !== "basic" && kind !== "move" && kind !== "ult"))
     return false; const d = typeof cardShapeDef === "function" ? cardShapeDef(u, kind, id) : null; return !!d && d.kind === "chain"; }
-function _cbChainArm(u, kind, id) { const p = Math.min(1, cardBattleAcc(u) + (typeof diceLockOn === "function" && diceLockOn(u) ? (typeof DICE_LOCKON_ACC !== "undefined" ? DICE_LOCKON_ACC : 0.15) : 0)); _cb.chain = u && !(u._cbFocus > 1) && p < 1 && cardBattleChain(u, kind, id) ? { by: u, p, rolled: new Map() } : null; }
+function _cbChainArm(u, kind, id) { const p = Math.min(1, cardBattleAcc(u)); _cb.chain = u && !(u._cbFocus > 1) && p < 1 && cardBattleChain(u, kind, id) ? { by: u, p, rolled: new Map() } : null; }
 function _cbChainMiss(t) {
     const K = _cb.chain;
     if (!K || !t || _cb.phase !== "on" || t === K.by || t.dead)
@@ -36072,6 +36570,8 @@ function _cbSpeedStart() {
     _cbReadFaceCollect();
     _cbBankEnd();
     _cbTcPlacedClear();
+    if (typeof diceKitPlan === "function")
+        diceKitPlan();
     _cb.moveWait = [];
     _cb.playing = true;
     _cbReadPhase("CARDS");
@@ -36238,6 +36738,8 @@ function _cbSpeedNext() {
                 S.done = true;
                 if (typeof passivesSlotEnd === "function")
                     passivesSlotEnd(S.u);
+                if (typeof diceKitSlotEnd === "function")
+                    diceKitSlotEnd(S.u);
                 _cbMissSay();
                 _cb.miss = null;
                 _cb.chain = null;
@@ -36286,7 +36788,7 @@ function _cbSpeedNext() {
                     N.left = [];
                     continue;
                 }
-                if (f.stunned > 0) {
+                if (f.stunned > 0 && !(typeof diceKitStand === "function" && diceKitStand(f))) {
                     for (const o of N.left)
                         _cbEnRefundOnce(f, o.paid);
                     N.left = [];
@@ -36369,6 +36871,11 @@ function _cbSpeedOrder(o) {
         }
     }
     _cb.miss = miss || null;
+    if (atk && typeof diceKitActed === "function") {
+        diceKitActed(f, rk, o.paid);
+        if (miss && miss.whole)
+            diceKitWasted(f);
+    }
     if (atk && (!C || !!C.attack))
         _cbChainArm(f, rk, rid);
     _cb.pass = pass ? { by: f, t: pass, now: rk !== "basic", done: rk !== "basic", p: pc, kind: rk, cast: rk !== "basic" } : null;
@@ -36471,6 +36978,8 @@ function _cbSpeedEnd() {
     _cbHandDiscard();
     if (typeof passivesRoundEnd === "function")
         passivesRoundEnd();
+    if (typeof diceKitRoundEnd === "function")
+        diceKitRoundEnd();
     _cbEnLapse();
     _cbSerumDose();
     if (typeof circuitCardsRoundEnd === "function")
@@ -36577,6 +37086,8 @@ function cardBattleAttach(el, f) {
     fr.push(true);
     _cbEnNwSet(f, fr);
     E.placed = true;
+    if (typeof diceKitEnergy === "function")
+        diceKitEnergy(f, el);
     const kept = el === f.element, lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase();
     _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " · +" + lab + " ENERGY · " + (kept ? "KEPT" : "THIS ROUND ONLY"), until: _cbF() + 120 };
     if (typeof floatingTexts !== "undefined")
@@ -36712,7 +37223,8 @@ function cardBattleCost(f, kind, id) {
             : kind === "move" ? (c ? Math.max(0, (typeof techSecondCost === "function" && techSecondCost(id) !== undefined ? techSecondCost(id) : c[0]) - (f._cbCap > 0 ? 1 : 0) - _cbEqCut(f, "move")
                 - (_cbModFlag(f, "move", "shortFuse") ? 1 : 0) - (f._cbRigDiscR === _cb.round ? 1 : 0) + (f._cbFuseDebt > 0 ? 1 : 0) + (f._cbRigDebt > 0 ? 1 : 0)) : 0)
                 : kind === "ult" ? (c ? Math.max(0, c[1] - (_cbModFlag(f, "ult", "earlyBloom") ? 2 : 0) - _cbEqCut(f, "ult")) : 0) : kind === "chance" && cardBattleDeckOn() && typeof tacticCostFor === "function" ? tacticCostFor(id, _cbRole(f)) : 0;
-    return n > 0 ? Math.max(0, n - _cbResCut(kind, id)) : n;
+    const n2 = n > 0 ? Math.max(0, n - _cbResCut(kind, id)) : n;
+    return typeof diceKitCost === "function" ? diceKitCost(f, kind, id, n2) : n2;
 }
 function _cbFree2Now(f) { return !!f && f._cbFree2 > 0 && !!_cb.acted && _cb.acted.has(f); }
 function _cbEnHandPays(kind) { return (kind === "chance" || kind === "move" || kind === "ult" || kind === "basic" || kind === "dice") && cardBattleDeckOn() && !!_cb.en; }
@@ -36772,7 +37284,8 @@ function _cbEnPay(f, kind, id) {
     } if (rigDebtUse) {
         f._cbRigDebt--;
         r.rigDebt = true;
-    } return r; };
+    } if (typeof diceKitPaid === "function")
+        diceKitPaid(f, kind, id, r); return r; };
     if (!n)
         return spendMarks([]);
     const E = _cb.en;
@@ -36851,6 +37364,8 @@ function _cbEnWhy(f, kind, id) {
 }
 function _cbOwnAsk(kind, id, n) { const el = kind === "chance" && n > 0 && cardBattleDeckOn() && typeof tacticNeedsOwn === "function" ? tacticNeedsOwn(id) : null; return el ? { el, k: Math.min(n, typeof tacticOwnCount === "function" ? tacticOwnCount(id) : 1) } : null; }
 function _cbEnRefund(f, paid, nwHand) {
+    if (typeof diceKitRefund === "function")
+        diceKitRefund(paid);
     if (paid && paid.cap && f) {
         f._cbCap = (f._cbCap || 0) + 1;
         paid.cap = false;
@@ -36955,6 +37470,8 @@ function _cbEnNwBack(f) {
         E.on.delete(f);
     for (const el of back)
         E.hand.push(el);
+    if (typeof diceKitEnergy === "function")
+        diceKitEnergy(f, a.length ? a[a.length - 1] : null);
     E.placed = Array.from(E.nw.keys()).some(g => !!_cbEnNw(g));
     return back.length;
 }
@@ -37671,7 +38188,8 @@ function _cbEnMake(f, el) { const E = _cb.en; if (!E || !f || typeof energyCardO
     return false; let a = E.on.get(f); if (!a) {
     a = [];
     E.on.set(f, a);
-} a.push(el); E.made[el] = (E.made[el] || 0) + 1; return true; }
+} a.push(el); E.made[el] = (E.made[el] || 0) + 1; if (typeof diceKitEnergy === "function")
+    diceKitEnergy(f, el); return true; }
 function _cbEnUnmade() { const E = _cb.en; if (!E || !E.made)
     return; for (const el in E.made) {
     let n = E.made[el] | 0;
@@ -38555,7 +39073,7 @@ function _cbTcSelf(f, C, live, mates, word) {
         const r = typeof diceTemperApply === "function" ? diceTemperApply(f) : null;
         word(f, "TEMPER", "#ffb04a");
         return C.name + " \u00b7 " + (!r ? "NO DICE CORE IN THIS BATTLE" : r.gained ? "NO FACE SHOWING: GAINS POWER THIS ROUND"
-            : diceFaceLabel(r.face) + " TEMPERED" + (r.stacks > 1 ? " x" + r.stacks : "") + (r.mult ? " \u00b7 x" + r.mult.toFixed(2).replace(/0$/, "") : r.cut ? " \u00b7 CUTS TO x" + r.cut.toFixed(2).replace(/0$/, "") : ""));
+            : diceFaceLabel(r.face) + " TEMPERED" + (r.stacks > 1 ? " x" + r.stacks : "") + (r.mult ? " \u00b7 x" + r.mult.toFixed(2).replace(/0$/, "") : ""));
     }
     if (C.hairTrigger) {
         word(f, "HAIR TRIGGER", "#ff8844");
@@ -61485,14 +62003,15 @@ function _ccBack(a, paid) { const R = _ccRob(); if (!R || !paid || !paid.length)
         R.en.used.splice(i, 1);
     L.push(e);
 } }
-function _ccCost(a, id) { return typeof tacticCostFor === "function" ? tacticCostFor(id, a.role === "hybrid" ? "brawler" : a.role) : (CARD_CHANCE[id] && CARD_CHANCE[id].cost) || 0; }
+function _ccCost(a, id) { const n = typeof tacticCostFor === "function" ? tacticCostFor(id, a.role === "hybrid" ? "brawler" : a.role) : (CARD_CHANCE[id] && CARD_CHANCE[id].cost) || 0; return typeof diceKitCost === "function" ? diceKitCost(a, "chance", id, n) : n; }
 function _ccOwn(id) { return typeof tacticNeedsOwn === "function" ? tacticNeedsOwn(id) : null; }
 function circuitEnergyGive(a, el, n) { const R = _ccRob(); if (!R || !a || a.dead || !_ccMine(a) || !el)
     return 0; let L = R.en.on.get(a); if (!L) {
     L = [];
     R.en.on.set(a, L);
 } const k = Math.max(0, n | 0); for (let i = 0; i < k; i++)
-    L.push(el); return k; }
+    L.push(el); if (k && typeof diceKitEnergy === "function")
+    diceKitEnergy(a, el); return k; }
 const CIRCUIT_CAST = { ultMin: 2, moveMin: 2, oneMin: 1, near: 3, never: { tunnel: 1 }, neverUlt: { dustjaw: 1, dustfeeler: 1 }, empty: { self: 1, copies: 1, fort: 1, decoy: 1, wall: 1, area: 1, spot: 1 } };
 function _ccShape(a, kind, id, aim) { if (typeof sideAct !== "function" || typeof cardShapeFor !== "function")
     return null; try {
@@ -61573,7 +62092,12 @@ function _ccInstEl(a, el) { const R = _ccRob(); if (!R || !el || (typeof instinc
     circuitInstTick(1, a);
 } }
 function circuitCastOn(a, w) { const R = _ccRob(); if (!R || !w)
-    return; R.played.push({ round: _cb.round, id: w.cast === "ult" ? "ultimate" : w.id, form: _cbLogName(a) }); _ccInstEl(a, a.element); }
+    return; if (typeof diceKitActed === "function") {
+    const q = R.plays.get(a);
+    diceKitActed(a, w.cast, (q && q.castPaid) || []);
+    if (_cb.miss && _cb.miss.by === a && _cb.miss.whole)
+        diceKitWasted(a);
+} R.played.push({ round: _cb.round, id: w.cast === "ult" ? "ultimate" : w.id, form: _cbLogName(a) }); _ccInstEl(a, a.element); }
 function circuitCastOff(a, prey, glitch) {
     const R = _ccRob(), play = R && R.plays.get(a);
     if (!play)
@@ -61589,6 +62113,7 @@ function circuitCastOff(a, prey, glitch) {
         const p = _ccPay(a, MAGE_BASIC_COST, null);
         if (!p)
             return "NO ENERGY";
+        a._dkPaid = p;
     }
     _ccInstEl(a, a.element);
     return null;
@@ -61689,7 +62214,7 @@ function _ccStray(a, yours) {
 }
 function _ccWithin(a, n) { return _ccYours().filter(t => typeof _cbHexDist === "function" && _cbHexDist(a, t) <= n); }
 function _ccSinker(a) { return !!a && typeof GROUND_MOVES !== "undefined" && GROUND_MOVES.ult[a.evolved] === "sinkhole" && typeof groundFoeSinkhole === "function"; }
-function _ccUltCost(a) { return typeof ENERGY_COSTS !== "undefined" && ENERGY_COSTS[a.evolved] ? ENERGY_COSTS[a.evolved][1] : Infinity; }
+function _ccUltCost(a) { const n = typeof ENERGY_COSTS !== "undefined" && ENERGY_COSTS[a.evolved] ? ENERGY_COSTS[a.evolved][1] : Infinity; return typeof diceKitCost === "function" ? diceKitCost(a, "ult", null, n) : n; }
 function _ccUse(id) { const R = _ccRob(), i = R.tc.hand.indexOf(id); if (i < 0)
     return false; R.tc.hand.splice(i, 1); R.tc.used.push(id); if (typeof _cbMarketUse === "function" && typeof marketTacticKey === "function") {
     try {
@@ -62196,6 +62721,8 @@ function _ccMods(R, N, a, mt, play, afford, forms) {
         if (!paid)
             continue;
         _ccUse(id);
+        if (typeof diceKitPaid === "function")
+            diceKitPaid(a, "chance", id, []);
         play.mods.push({ id, C });
         play.paid = play.paid.concat(paid);
         if (id === "pierce" && N.setter === a && mt === N.slowOn)
@@ -62355,6 +62882,7 @@ function circuitCardsSlot(a, prey, glitch) {
         const p = _ccPay(a, MAGE_BASIC_COST, null);
         if (!p)
             return "NO ENERGY";
+        a._dkPaid = p;
     }
     if (play.link && !play.link.dead && play.mods.length)
         R.links.push({ from: a, to: play.link, round: _cb.round });

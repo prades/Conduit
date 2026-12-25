@@ -98,7 +98,9 @@ Supersedes, further down: creature-Instinct ticks, the LONG FACE / SECOND COIL /
 - **Colour links** ("color links are cool"): two or more of one side that roll the same colour on a scheduled roll share their abilities that round; a dashed line in the colour joins them. The agent's, provisional: numbers do not multiply, the best counts; a drawback is not shared (RETRACT's weak attacks, SHED SHELL's open shell); DOUBLE is shared as POWER; the same face is stronger once, by TEMPER's rule; FUMBLE, COIL, STEADY and the unique face link nobody.
 - **Energy from your followers** ("Energy cards are not in the battles. [...] The follower you have in formation slot 1 gives you the first energy that you get. And then it goes from there"; a knocked-out one: "Yes, it does leave the energy cycle"): squad slot 1, 2, 3 and round again, carried on between turns. Energy chips are out of every deck and stay to evolve followers. `INSTINCT-BATTLES.md` §9.44's chips rule is superseded.
 
-**Open:** what STEADY does now its tick is gone (today: nothing, so BALANCED dice carry a dead face); the 21 cards that ask their own element's energy (each starter's RESONANCE card among them) cannot be played without a follower of that element; whether a 2-energy face is worth the same on a d6 and a d12.
+**Open:** eleven cards still ask one energy of their own element and cannot be played without a follower of it (the RESONANCE cards ask none since 2026-12-25); whether a 2-energy face is worth the same on a d6 and a d12.
+
+**2026-12-25, later: the species' own faces** (every flavour named below, the unique faces and STEADY) are replaced by the kits picked in interviews: `DICE-SPECIES-KITS.md`. The formula (core counts, the four colours, two behaviour faces) stands.
 
 ## Survival-face formula (owner 2026-12-25, branch `survival-face-formula`, local only)
 

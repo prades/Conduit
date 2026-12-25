@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
+### Not stamped · branch `claude/start-game-project-HSh7Z` (over build `2026-11-17tz`) · THE SIX SPECIES' DICE KITS
+- **The ask** (the owner): "start building the six dice kits", picked face by face in interviews the same day.
+- **Built:** 36 faces, six a species, with their effects for yours and the robots' (`js/dicekits.js`; `DICE-SPECIES-KITS.md`, "As built" the agent's readings). STEADY is gone: BALANCED carries its species' own empty face.
+- **Fixed on the way:** with all of your squad held inside a FROST MAW, END TURN was refused for want of an order and the battle could not go on; it now ends the turn.
+- **Not verified:** played by a person; an iPad; the balance.
+
 ### Build `2026-11-17tz` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17ty`) · DICE LINKS AND BUILDS, ENERGY FROM YOUR FOLLOWERS, THE EQUIP CARDS THAT WORK
 - **The ask** (the owner, 2026-12-25): dice energy onto the roller; one roll in round 1 on the follower you pick; upgrades for 2 energy; colour links; energy from the followers in slot order, no energy cards in battles; "get rid of the equip cards and just keep the equip cards that actually work"; "if you had designed cards as well, go ahead with those into the repo".
 - **Dice and energy:** `DICE-CORE.md`, its section "Links, builds, the first roll and dice energy". Robots the same. A starter deck is 13 cards (its 12 energy out), with 6 chips to evolve followers. A saved deck is read without its chips; the chips stay owned.

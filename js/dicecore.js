@@ -31,52 +31,62 @@
 // crystal, no caltrop spikes), and a pentagonal-trapezohedron d10, all chamfer-bevelled like manufactured dice, lit with shadows
 // on a glass pedestal, species material + icon texture per face. Drag to rotate, slow idle spin. Icons only, never numerals.
 const DICE_FACES = {
-    block:   { label: "BETTER BLOCK",  note: "Its block bites deeper." },
-    drawin:  { label: "DRAW-IN",       note: "Attackers are pulled to it." },
-    steady:  { label: "STEADY",        note: "Neutral: no effect. The first face an upgrade replaces." },
-    shell:   { label: "SHELL", note: "Closed shell: guards itself and a neighbour." },
-    double:  { label: "DOUBLE DAMAGE", note: "Its next attack hits twice as hard. Public — they can see it coming." },
+    // every die's
+    double:  { label: "DOUBLE DAMAGE", note: "Its attack hits twice as hard. Both sides see it coming." },
     power:   { label: "POWER",         note: "Its attacks hit harder." },
-    pierce:  { label: "PIERCE",        note: "Its hit goes through a block." },
-    stride:  { label: "STRIDE",        note: "It moves further." },
-    flurry:  { label: "FLURRY", note: "A fan of spines: a bonus hit." },
-    coil:    { label: "COIL · CLASS PAYOFF", note: "No stall, no drawback: its class payoff for the round." },
-    phase:   { label: "PHASE",         note: "The first attack aimed at it slips through it." },
-    charge:  { label: "CHARGE",        note: "Energy of its own element, at once." },
-    surge:   { label: "SURGE",         note: "A burst of three energy, at once. Never duplicated." },
-    burst:   { label: "ELEMENT BURST", note: "Its element splashes on the hit." },
-    absorb:  { label: "ABSORB",        note: "It soaks the hit into itself." },
-    wobble:  { label: "WOBBLE",        note: "Knocks fail on it; it slips aside after a hit." },
-    sting:   { label: "SHIELD/STING", note: "Shields a neighbour, or stings on contact." },
-    anchor:  { label: "ANCHOR", note: "Rooted: it cannot be moved or displaced this round." },
-    lockon:  { label: "LOCK-ON", note: "Its attacks cannot be avoided (PHASE/WOBBLE do not apply) and gain accuracy (+15, provisional)." },
-    settle:  { label: "SETTLE",       note: "Sinks into the terrain: harder to hit, and rooted — it cannot be displaced." },
-    shift:   { label: "SHIFT",        note: "One heavy step further. The battlefield rearranges around it." },
-    retract: { label: "RETRACT",      note: "Pulls into its shell: a big damage cut, but its own attacks are halved." },
-    shedshell:{ label: "SHED SHELL",  note: "Drops its guard for speed: moves further, but hits on it land harder." },
-    venombite:{ label: "VENOM BITE",  note: "It does not spike; it makes leaving expensive. Attacks hit a little harder." },
-    moltguard:{ label: "MOLT-GUARD",  note: "A thin disposable shell: soaks part of the hit, never a wall." },
-    autotomy:{ label: "AUTOTOMY",     note: "Sheds a limb and is gone: the first attack aimed at it slips past." },
-    driftfront:{ label: "DRIFT-FRONT",note: "Weather moving through: it moves further." },
-    drift:   { label: "DRIFT",        note: "The current takes it: it moves further." },
-    evade:   { label: "EVADE PROTOCOL",note: "A predictable dodge: hits slide off it. A program, not an instinct." },
-    overcharge:{ label: "OVERCHARGE", note: "It braces by powering systems: energy of its own element, at once." },
-    stinghit:{ label: "STING",        note: "Touching it is the mistake: its attacks hit harder." },
     fumble:  { label: "FUMBLE",        note: "Reckless: hits at x0.75 and hurts itself (10% of its max HP, never below 1 HP). No attack, no recoil." },
+    coil:    { label: "COIL \u00b7 CLASS PAYOFF", note: "No stall, no drawback: its class payoff for the round." },
+    // THE SPECIES' OWN (docs/DICE-SPECIES-KITS.md, the owner's picks, 2026-12-25; what they do: js/dicekits.js)
+    loosebrick:   { label: "LOOSE BRICK",    note: "It throws a piece of itself: 40% more damage, but it takes 25% more this round." },
+    halfburied:   { label: "HALF BURIED",    note: "It sinks into the ground: 20% harder to hit, but it cannot move." },
+    groundswell:  { label: "GROUND SWELL",   note: "Where its MOVE stops, every enemy beside it is pushed back 1 hex." },
+    newcourse:    { label: "NEW COURSE",     note: "Each hit on it makes the next one 15% weaker, up to 45%." },
+    standing:     { label: "STANDING ORDER", note: "Give it the same kind of order as last round, and no stun, slow or push can stop it." },
+    carvedin:     { label: "CARVED IN",      note: "A RESONANCE card it plays costs 1 less." },
+    bitestep:     { label: "BITE, STEP BACK", note: "After its attack lands, it steps 1 hex away, free." },
+    kickleg:      { label: "KICKING LEG",    note: "The first hit on it does nothing, but it loses 8% of its health." },
+    threeleg:     { label: "THREE-LEG RUN",  note: "It moves 1 hex farther and ignores slows; 2 farther under half health." },
+    spinecage:    { label: "SPINE CAGE",     note: "An enemy beside it does 25% less to it and is pricked back. Hits from afar are full." },
+    clawcarapace: { label: "CLAW AND CARAPACE", note: "After its basic attack, it also blocks for the rest of the round." },
+    regrow:       { label: "GROWS IT BACK",  note: "It heals 10%." },
+    jumpsgap:     { label: "JUMPS THE GAP",  note: "Its attack also hits one enemy beside the target for 30%, in its element." },
+    thinsout:     { label: "THINS OUT",      note: "The first attack on it passes through; its own attack does 25% less." },
+    landsahead:   { label: "LANDS AHEAD",    note: "Its MOVE is an arrival: past bodies, walls and floor traps." },
+    banksfire:    { label: "BANKS THE FIRE", note: "1 energy of its element now, and 1 more at the round's end if nothing hit it. No protection." },
+    visitor:      { label: "ANOTHER VISITOR", note: "Its attacks take the element of the last energy put on it." },
+    calm:         { label: "CALM FIRST",     note: "If it does not move or attack this round, its Ultimate costs 2 less next round." },
+    shutson:      { label: "SHUTS ON IT",    note: "The first enemy to hit it from beside is caught at once: it cannot move until the end of next round." },
+    roomdeeper:   { label: "ONE ROOM DEEPER", note: "No single hit takes more than a fifth of its health; its own attacks do half." },
+    draghouse:    { label: "DRAGS THE HOUSE", note: "A MOVE of 1 hex also blocks." },
+    shutlid:      { label: "SHUT LID",       note: "If it does not attack, it takes 40% less and no bad status gets in." },
+    roomfortwo:   { label: "ROOM FOR TWO",   note: "The most hurt ally beside it shelters inside: hits on that ally land on it, 40% weaker." },
+    closedearly:  { label: "CLOSED EARLY",   note: "Block cards cost it nothing." },
+    dentback:     { label: "DENT COMES BACK", note: "Its attack adds a quarter of the damage it took last round." },
+    dentslide:    { label: "DENT AND SLIDE", note: "The first hit does 25% less and slides it 1 hex straight away." },
+    pours:        { label: "POURS THROUGH",  note: "Its MOVE can go straight through others." },
+    ripples:      { label: "RIPPLES ON",     note: "A third of every hit passes to whoever stands right behind it, friend or enemy." },
+    ondisplay:    { label: "ON DISPLAY",     note: "Its attack counts as its own element or the last that hit it, whichever works better." },
+    passeson:     { label: "PASSES IT ON",   note: "The next MODIFY card costs 1 less on it, and 1 less on one ally beside it." },
+    onetrack:     { label: "ONE TRACK",      note: "30% harder on the same enemy it attacked last time." },
+    altitude:     { label: "GAINS ALTITUDE", note: "Attacks from right beside it miss; only attacks from 2 or more hexes away can hit it." },
+    docks:        { label: "DOCKS ON",       note: "Its MOVE can go to any free hex beside an ally within 5 hexes." },
+    reroute:      { label: "REROUTES POWER", note: "Each energy on it cuts damage by 10%, up to 30%." },
+    seenbefore:   { label: "SEEN IT BEFORE", note: "If the last enemy to hit it uses the same kind of attack on it again, that hit does half." },
+    nothingwasted:{ label: "NOTHING WASTED", note: "If its attack misses or is blocked, the energy spent on it comes back." },
 };
 const DICE_FAMILIES = {
     golem:     { label: "GOLEM",     shape: "SOLID D6",   sides: 6,  look: "A solid stone block, chiselled seams. Lands with a thunk, barely rolls — built, heavy, simple.",
-                 faces: ["block", "power", "charge", "steady", "coil", "anchor"], signature: "anchor", flaw: "No born ESCAPE or MOVEMENT. Behavior can buy them, at a tradeoff: it is the wall.", tune: "steady" },
+                 faces: [], signature: "standing", flaw: "No born ESCAPE or MOVEMENT. Slow, and it does what it was told." },
     mollusk:   { label: "MOLLUSK",   shape: "SOLID D10",  sides: 10, look: "A solid hard-shell d10, nacre spiral-inlaid. Same shape as the jelly's gel, told apart by shell and faces.",
-                 faces: ["block", "block", "block", "drawin", "drawin", "steady", "steady", "charge", "coil", "shell"], signature: "shell", flaw: "BRACE is half its born die; everything else is weak or bought with armor.", tune: "steady" },
+                 faces: [], signature: "roomfortwo", flaw: "BRACE is half its born die, and its best faces ask it to hold back." },
     spineleg:  { label: "SPINE-LEG", shape: "SOLID D8",      sides: 8,  look: "A solid obsidian d8 with bone-tipped points. Fragile and dangerous in the hand.",
-                 faces: ["double", "power", "power", "pierce", "stride", "flurry", "steady", "coil"], signature: "flurry", flaw: "No born BRACE. It strikes and escapes; pinned, it is fragile.", tune: "steady" },
+                 faces: [], signature: "clawcarapace", flaw: "No born BRACE. It gives up a part to keep the rest; caught, it is fragile." },
     elemental: { label: "ELEMENTAL", shape: "SOLID D8",      sides: 8,  look: "A solid d8 in its element's colour, glowing from inside. You can't pin weather.",
-                 faces: ["phase", "charge", "surge", "stride", "power", "burst", "steady", "coil"], signature: "burst", flaw: "One of everything, strongly none of it. Its BRACE charges; it never blocks.", tune: "steady" },
+                 faces: [], signature: "visitor", flaw: "It never blocks: its BRACE only gathers energy." },
     jelly:     { label: "JELLY",     shape: "SOLID D10",      sides: 10, look: "A solid gel d10 with bubbles suspended inside. Squashes on landing, wobbles back to shape.",
-                 faces: ["absorb", "absorb", "absorb", "wobble", "wobble", "sting", "charge", "steady", "steady", "coil"], signature: "sting", flaw: "No real block or pierce. It drifts, stings, and will not be grasped.", tune: "steady" },
+                 faces: [], signature: "ondisplay", flaw: "It lets things happen to it first. Its low threat grows only as it is hit." },
     drone:     { label: "DRONE",     shape: "SOLID D12",     sides: 12, look: "A solid gunmetal dodecahedron, machined panels and a glowing lens. It does not spike; it executes its program.",
-                 faces: ["power", "pierce", "pierce", "stride", "stride", "charge", "charge", "phase", "steady", "steady", "coil", "lockon"], signature: "lockon", flaw: "Duplicated verbs, predictable. Precision and tempo, never soaking.", tune: "steady" },
+                 faces: [], signature: "seenbefore", flaw: "It follows a rule, and you know the rule: change target, change attack, come from afar." },
 };
 // form id → dice family, FROM THE REAL SPECIES TABLE (js/cards.js EQUIP_FORM_SUBCLASS; spinelegged → spineleg).
 // Counts (28 forms incl. Static Orb aside): spine-legged 6, mollusk 5, elemental 4, drone 4, jelly 4, golem 5. (Manta Ray mollusk -> jelly, owner 2026-12-24.)
@@ -103,7 +113,7 @@ const DICE_TRAITS = {
     tank:       { label: "TANK",       read: "stands and braces — +2 BRACE faces, and a BRACE roll gains energy", svg: '<path d="M12 3 L19 5.5 V11 C19 16 15.8 19.4 12 21 C8.2 19.4 5 16 5 11 V5.5 Z"/>' },
     cautious:   { label: "CAUTIOUS",   read: "isn't there — +2 ESCAPE faces, never DOUBLE DAMAGE", svg: '<path d="M2.5 12 C5.5 6.5 9 4.5 12 4.5 C15 4.5 18.5 6.5 21.5 12 C18.5 17.5 15 19.5 12 19.5 C9 19.5 5.5 17.5 2.5 12 Z"/><circle cx="12" cy="12" r="3.2"/>' },
     reckless:   { label: "RECKLESS",   read: "hits harder, one hurtful FUMBLE — x0.75 and it hurts itself", svg: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M13 4 L10.5 9 L14 12.5 L10 20"/><circle cx="8" cy="8" r="1.1" fill="currentColor"/><circle cx="16.5" cy="16.5" r="1.1" fill="currentColor"/>' },
-    balanced:   { label: "BALANCED",   read: "steady — one STEADY face plus its species primary", svg: '<path d="M3 15 H21"/><circle cx="12" cy="8" r="2.6"/><path d="M6 19.5 H18"/>' },
+    balanced:   { label: "BALANCED",   read: "patient — its species' own quiet face, plus one more of its first colour", svg: '<path d="M3 15 H21"/><circle cx="12" cy="8" r="2.6"/><path d="M6 19.5 H18"/>' },
 };
 // ── THE SURVIVAL-FACE FORMULA (owner 2026-12-25) ──
 // Edit THIS table to retune the game: core counts = born identity, flavor = what a category means for that species
@@ -116,25 +126,25 @@ const DICE_CATEGORIES = {
     core:       { label: "CORE",       color: "#ffd97a", svg: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/>' },
 };
 const DICE_SURVIVAL = {
-    golem:     { primary: "brace",      core: { aggression: 1, escape: 0, movement: 0, brace: 1 },
-                 flavor: { aggression: ["power"], escape: ["settle"], movement: ["shift"], brace: ["block"] } },
-    spineleg:  { primary: "aggression", core: { aggression: 2, escape: 1, movement: 1, brace: 0 },
-                 flavor: { aggression: ["pierce"], escape: ["autotomy"], movement: ["stride"], brace: ["moltguard"] } },
-    elemental: { primary: "escape",     core: { aggression: 1, escape: 1, movement: 1, brace: 1 },
-                 flavor: { aggression: ["power"], escape: ["phase"], movement: ["driftfront"], brace: ["charge"] } },
-    mollusk:   { primary: "brace",      core: { aggression: 1, escape: 1, movement: 1, brace: 3 },
-                 flavor: { aggression: ["venombite"], escape: ["retract"], movement: ["shedshell"], brace: ["block", "drawin"] } },
-    jelly:     { primary: "escape",     core: { aggression: 1, escape: 2, movement: 1, brace: 2 },
-                 flavor: { aggression: ["stinghit"], escape: ["wobble"], movement: ["drift"], brace: ["absorb"] } },
-    drone:     { primary: "aggression", core: { aggression: 3, escape: 1, movement: 2, brace: 2 },
-                 flavor: { aggression: ["pierce", "power"], escape: ["evade"], movement: ["stride"], brace: ["overcharge"] } },
-};
+    golem:     { primary: "brace",      core: { aggression: 1, escape: 0, movement: 0, brace: 1 }, empty: "carvedin",
+                 flavor: { aggression: ["loosebrick"], escape: ["halfburied"], movement: ["groundswell"], brace: ["newcourse"] } },
+    spineleg:  { primary: "aggression", core: { aggression: 2, escape: 1, movement: 1, brace: 0 }, empty: "regrow",
+                 flavor: { aggression: ["bitestep"], escape: ["kickleg"], movement: ["threeleg"], brace: ["spinecage"] } },
+    elemental: { primary: "escape",     core: { aggression: 1, escape: 1, movement: 1, brace: 1 }, empty: "calm",
+                 flavor: { aggression: ["jumpsgap"], escape: ["thinsout"], movement: ["landsahead"], brace: ["banksfire"] } },
+    mollusk:   { primary: "brace",      core: { aggression: 1, escape: 1, movement: 1, brace: 3 }, empty: "closedearly",
+                 flavor: { aggression: ["shutson"], escape: ["roomdeeper"], movement: ["draghouse"], brace: ["shutlid"] } },
+    jelly:     { primary: "escape",     core: { aggression: 1, escape: 2, movement: 1, brace: 2 }, empty: "passeson",
+                 flavor: { aggression: ["dentback"], escape: ["dentslide"], movement: ["pours"], brace: ["ripples"] } },
+    drone:     { primary: "aggression", core: { aggression: 3, escape: 1, movement: 2, brace: 2 }, empty: "nothingwasted",
+                 flavor: { aggression: ["onetrack"], escape: ["altitude"], movement: ["docks"], brace: ["reroute"] } },
+};   // (empty: the face BALANCED carries in STEADY's place, the owner, 2026-12-25: "BALANCED only", "different for each")
 function diceCategoryOf(face, famId) {
     if (face === "double" || face === "fumble") return "aggression";
-    if (face === "steady" || face === "coil") return "core";
+    if (face === "coil") return "core";
     const S = DICE_SURVIVAL[famId];
     if (S) for (const cat of Object.keys(S.flavor)) if (S.flavor[cat].includes(face)) return cat;
-    return "core";   // the species' unique face: just another face (owner 2026-12-25, no mini-ultimate)
+    return "core";   // its empty face, and the species' unique face: just another face (owner 2026-12-25, no mini-ultimate)
 }
 function diceFaceColor(face, famId) { return DICE_CATEGORIES[diceCategoryOf(face, famId)].color; }
 function _diceFlavorFace(famId, cat, occurrence) {
@@ -148,7 +158,7 @@ function diceFormulaFaces(famId, trait) {
     if (trait === "tank") { addCat("brace"); addCat("brace"); }
     else if (trait === "cautious") { addCat("escape"); addCat("escape"); }
     else if (trait === "reckless") { faces.push("double", "fumble"); }
-    else { faces.push("steady"); addCat(S.primary); }   // BALANCED
+    else { faces.push(S.empty); addCat(S.primary); }   // BALANCED: its species' empty face (never the one an upgrade or an edit takes)
     faces.push("coil", DICE_FAMILIES[famId].signature);
     return faces;
 }
@@ -180,9 +190,8 @@ function diceBehaviourOf(u) { return diceTraitOf(u); }   // (old name, kept for 
 // (reckless FUMBLE, tank mollusk CHARGE; balanced keeps STEADY x2/x3). Expert grammar, 2026-12-24. TEMPER is a CARD, not an upgrade (owner).
 function diceTraitSoftFace(famId, trait) {
     const faces = (DICE_TRAIT_LAYOUTS[famId] || {})[trait] || [];
-    if (faces.includes("steady")) return "steady";
     if (trait === "reckless") return "fumble";
-    return faces[faces.length - 3] || "steady";   // second behavior-flex face (tank/cautious carry no STEADY now)
+    return faces[faces.length - 3];   // (the second behaviour face: before COIL and the unique one)
 }
 // the die a follower carries: family shape/signature, the TRAIT layout's faces (the tuning swap applied to the soft slot),
 // its COIL count. Pure data — battle and panel read this.
@@ -213,7 +222,7 @@ function diceCoreOf(a) {
 // SURGE, and never the slot's own face (that is "no swap"). Without a trait (save validation), valid on any trait's die.
 function diceCoreSwapOk(famId, face, trait) {
     const fam = DICE_FAMILIES[famId]; if (!fam || !DICE_FACES[face]) return false;
-    if (face === fam.signature || face === "coil" || face === "double" || face === "surge") return false;
+    if (face === fam.signature || face === DICE_SURVIVAL[famId].empty || face === "coil" || face === "double") return false;
     const traits = trait && DICE_TRAIT_LAYOUTS[famId][trait] ? [trait] : Object.keys(DICE_TRAIT_LAYOUTS[famId]);
     return traits.some(t => face !== diceTraitSoftFace(famId, t) && DICE_TRAIT_LAYOUTS[famId][t].includes(face));
 }
@@ -289,7 +298,12 @@ function _diceCss(rgb, a) { return "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2
 function _diceShade(rgb, k) { return rgb.map(m => Math.max(0, Math.min(255, Math.round(m * k)))); }
 function _diceMix(rgb, other, k) { return rgb.map((m, i) => Math.round(m + (other[i] - m) * k)); }
 // a face's icon, drawn as line-work at (x, y) with radius r — icons only, never numerals
+// the species' own faces borrow the drawn marks nearest in meaning (PROVISIONAL, no new art: the owner's to change)
+const DICE_GLYPH_OF = { loosebrick: "flurry", halfburied: "settle", groundswell: "burst", newcourse: "stack", standing: "standing", carvedin: "carved", bitestep: "bite", kickleg: "autotomy", threeleg: "stride", spinecage: "cage", clawcarapace: "shell",
+    regrow: "plus", jumpsgap: "overcharge", thinsout: "phase", landsahead: "land", banksfire: "charge", visitor: "visitor", calm: "wobble", shutson: "drawin", roomdeeper: "rooms", draghouse: "drag", shutlid: "block", roomfortwo: "two", closedearly: "settle",
+    dentback: "absorb", dentslide: "slide", pours: "wobble", ripples: "ripples", ondisplay: "visitor", passeson: "pass", onetrack: "lockon", altitude: "up", docks: "dock", reroute: "overcharge", seenbefore: "eye", nothingwasted: "pass" };
 function _diceGlyph(g, face, x, y, r, col) {
+    face = DICE_GLYPH_OF[face] || face;
     g.save(); g.translate(x, y); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = Math.max(1.4, r * 0.16); g.lineCap = "round"; g.lineJoin = "round";
     const line = (x1, y1, x2, y2) => { g.beginPath(); g.moveTo(x1 * r, y1 * r); g.lineTo(x2 * r, y2 * r); g.stroke(); };
     const circ = (cx, cy, cr, fill) => { g.beginPath(); g.arc(cx * r, cy * r, cr * r, 0, Math.PI * 2); fill ? g.fill() : g.stroke(); };
@@ -317,6 +331,23 @@ function _diceGlyph(g, face, x, y, r, col) {
     else if (face === "autotomy" || face === "evade") { g.setLineDash([r * 0.22, r * 0.18]); circ(0, 0, 0.68); g.setLineDash([]); circ(0, 0, 0.2, true); }
     else if (face === "overcharge") { line(-0.2, -0.85, -0.45, 0.1); line(-0.45, 0.1, -0.05, 0.1); line(-0.05, 0.1, -0.3, 0.85); line(0.35, -0.85, 0.1, 0.1); line(0.1, 0.1, 0.5, 0.1); line(0.5, 0.1, 0.25, 0.85); }
     else if (face === "venombite" || face === "stinghit") { line(-0.35, 0.85, 0.45, -0.85); circ(0.45, 0.55, 0.16, true); }
+    else if (face === "stack") { for (const q of [-0.55, 0, 0.55]) line(-0.7, q, 0.7, q); }
+    else if (face === "standing") { line(-0.6, 0.8, 0.6, 0.8); line(0, 0.8, 0, -0.2); circ(0, -0.52, 0.3); }
+    else if (face === "carved") { g.strokeRect(-0.62 * r, -0.8 * r, 1.24 * r, 1.6 * r); line(-0.3, -0.35, 0.3, -0.35); line(-0.3, 0.05, 0.3, 0.05); line(-0.3, 0.45, 0.1, 0.45); }
+    else if (face === "bite") { line(-0.75, -0.6, -0.1, 0.05); line(-0.1, 0.05, -0.75, 0.7); line(0.2, 0.05, 0.85, 0.05); line(0.55, -0.25, 0.85, 0.05); line(0.55, 0.35, 0.85, 0.05); }
+    else if (face === "cage") { circ(0, 0, 0.36); for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; line(Math.cos(a) * 0.5, Math.sin(a) * 0.5, Math.cos(a) * 0.9, Math.sin(a) * 0.9); } }
+    else if (face === "plus") { line(0, -0.7, 0, 0.7); line(-0.7, 0, 0.7, 0); }
+    else if (face === "land") { g.setLineDash([r * 0.2, r * 0.16]); g.beginPath(); g.arc(0, 0.5 * r, 0.7 * r, Math.PI, 0); g.stroke(); g.setLineDash([]); circ(0.7, 0.55, 0.2, true); }
+    else if (face === "visitor") { circ(0, 0, 0.72); circ(0.12, -0.08, 0.3, true); }
+    else if (face === "rooms") { circ(0, 0, 0.78); circ(0.1, 0.08, 0.5); circ(0.18, 0.14, 0.22, true); }
+    else if (face === "drag") { g.beginPath(); g.arc(0.2 * r, 0.1 * r, 0.5 * r, Math.PI, 0); g.stroke(); line(-0.3, 0.1, 0.7, 0.1); line(-0.9, 0.5, 0.7, 0.5); }
+    else if (face === "two") { circ(-0.28, 0, 0.5); circ(0.38, 0.12, 0.28, true); }
+    else if (face === "slide") { circ(-0.35, 0, 0.4); line(0.25, -0.3, 0.8, -0.3); line(0.25, 0, 0.9, 0); line(0.25, 0.3, 0.8, 0.3); }
+    else if (face === "ripples") { for (const q of [0.3, 0.6, 0.9]) { g.beginPath(); g.arc(-0.5 * r, 0, q * 1.3 * r, -0.7, 0.7); g.stroke(); } }
+    else if (face === "pass") { circ(-0.45, 0, 0.26, true); line(-0.1, 0, 0.8, 0); line(0.45, -0.35, 0.8, 0); line(0.45, 0.35, 0.8, 0); }
+    else if (face === "up") { line(0, 0.8, 0, -0.75); line(-0.45, -0.3, 0, -0.75); line(0.45, -0.3, 0, -0.75); }
+    else if (face === "dock") { circ(-0.35, 0, 0.36); circ(0.35, 0, 0.36); }
+    else if (face === "eye") { g.beginPath(); g.moveTo(-0.85 * r, 0); g.quadraticCurveTo(0, -0.85 * r, 0.85 * r, 0); g.quadraticCurveTo(0, 0.85 * r, -0.85 * r, 0); g.stroke(); circ(0, 0, 0.24, true); }
     else circ(0, 0, 0.4);
     g.restore();
 }
@@ -689,9 +720,8 @@ function diceCorePanel(a, onBack) {
 // Provisional (agent numbers, owner to tune): POWER x1.25, DOUBLE x2, FLURRY x1.5, BURST x1.25, COIL brawler x1.5 / mage +1 energy and x1.25 / technician clears recharge; incoming cuts BLOCK x0.7
 // SHELL x0.6 ABSORB x0.65 WOBBLE x0.8 STING x0.75 DRAW-IN x0.85; PHASE eats the first targeted hit; PIERCE ignores block; STRIDE +1 tile a face.
 const DICE_BATTLE = { firstRollRound: 3, every: 2,
-    mult: { power: 1.25, double: 2, flurry: 1.5, burst: 1.25, fumble: 0.75, venombite: 1.1, stinghit: 1.15, retract: 0.5 },   // FUMBLE: one hurtful face (owner+expert 2026-12-24, provisional x0.75 + recoil below)
-    coilMult: { brawler: 1.5, sniper: 1.25, camper: 1 },
-    cut: { block: 0.7, shell: 0.6, absorb: 0.65, wobble: 0.8, sting: 0.75, drawin: 0.85, settle: 0.75, retract: 0.55, moltguard: 0.75, shedshell: 1.15 } };
+    mult: { power: 1.25, double: 2, fumble: 0.75 },   // (every die's; the species' own: js/dicekits.js DICE_KIT)
+    coilMult: { brawler: 1.5, sniper: 1.25, camper: 1 } };
 let _diceB = null;   // { round, map: Map(unit -> {upgrades:[a colour each], faces:[{face,until,bonus,link,linked}]}) }
 let _diceHooks = {}; // set by js/cardbattle.js: { energy(unit,n), tech(unit), say(unit,face,bonus), link({cat, units}) }
 function diceBattleHooks(h) { _diceHooks = h || {}; }
@@ -706,12 +736,12 @@ function diceStateOf(u) {
 }
 // THE BUILD: AN UPGRADE COSTS 2 ENERGY AND TURNS ONE FACE INTO THE COLOUR YOU PICK (the owner, 2026-12-25: "upgrading the dice will cost 2 energy, and it will allow you to spec into a certain build";
 // "2 energy upgrade replace the 3 tick one. Yes."). The four colours are the four builds. It lasts the battle, counts from the die's next roll, and cannot be taken back. Creature Instinct's
-// ticks, LONG FACE, SECOND COIL, UNIQUE WEIGHT and BONUS FACE are REMOVED with it. THE AGENT'S, PROVISIONAL: which face gives way (diceUpgradeSlot: STEADY first, then FUMBLE, then one of the
-// colour it has most of; never its unique face or COIL); no limit but the energy. Paid as an attack is, your bank first (js/cardbattle.js cardBattleDicePay).
+// ticks, LONG FACE, SECOND COIL, UNIQUE WEIGHT and BONUS FACE are REMOVED with it. THE AGENT'S, PROVISIONAL: which face gives way (diceUpgradeSlot: FUMBLE first, then one of the
+// colour it has most of; never its unique face, its empty face or COIL); no limit but the energy. Paid as an attack is, your bank first (js/cardbattle.js cardBattleDicePay).
 const DICE_BUILDS = ["aggression", "escape", "movement", "brace"];
 const DICE_UPGRADE_COST = 2;
 function diceUpgradeSlot(faces, famId, cat) {   // the face an upgrade to `cat` replaces: its place in `faces`, or -1 (every face that can change is that colour already)
-    for (const f of ["steady", "fumble"]) { const k = faces.indexOf(f); if (k >= 0) return k; }
+    { const k = faces.indexOf("fumble"); if (k >= 0) return k; }
     const n = {}, at = {}; faces.forEach((f, i) => { const c = diceCategoryOf(f, famId); if (c === "core" || c === cat) return; n[c] = (n[c] || 0) + 1; at[c] = i; });
     const from = Object.keys(n).sort((x, y) => n[y] - n[x])[0]; return from ? at[from] : -1;
 }
@@ -742,11 +772,10 @@ function diceUpgradeApply(u, id) {   // the upgrade itself (the energy is the ca
 function diceRoll(u, bonus, rng) {
     const st = diceStateOf(u); if (!st || !u || u.dead) return null;
     const faces = diceFacesOf(u);
-    const face = faces[Math.floor((rng || Math.random)() * faces.length)] || "steady";
+    const face = faces[Math.floor((rng || Math.random)() * faces.length)];
     st.faces.push({ face, until: _diceB.round, bonus: !!bonus });
-    if ((face === "charge" || face === "overcharge") && _diceHooks.energy) _diceHooks.energy(u, 1);   // BRACE-as-charge (elemental/drone)
-    else if (diceTraitOf(u) === "tank" && diceCategoryOf(face, diceCoreOf(u).family) === "brace" && _diceHooks.energy) _diceHooks.energy(u, 1);   // TANK: a BRACE roll gains energy
-    else if (face === "surge" && _diceHooks.energy) _diceHooks.energy(u, 3);
+    diceKitRolled(u, face);   // (BANKS THE FIRE's energy, GROWS IT BACK: js/dicekits.js)
+    if (face !== "banksfire" && diceTraitOf(u) === "tank" && diceCategoryOf(face, diceCoreOf(u).family) === "brace" && _diceHooks.energy) _diceHooks.energy(u, 1);   // TANK: a BRACE roll gains energy
     else if (face === "coil") {
         if (u.role === "sniper" && _diceHooks.energy) _diceHooks.energy(u, 1);
         if (u.role === "camper" && _diceHooks.tech) _diceHooks.tech(u);
@@ -761,11 +790,11 @@ function diceScheduledRound(round) { return round >= DICE_BATTLE.firstRollRound 
 function diceRollAll(units, rng) { const out = []; for (const u of units || []) { const f = diceRoll(u, false, rng); if (f) out.push([u, f]); } return out; }
 // THE COLOUR LINK (the owner, 2026-12-25: "color links are cool"): two or more of one side that roll the same colour on a scheduled roll share their abilities for the round. The rolls come before
 // you plan, so a link is always seen before it is used. Rules (THE AGENT'S, PROVISIONAL, kept small so a link is never a jackpot):
-//   WHAT LINKS     AGGRESSION, ESCAPE, MOVEMENT and BRACE; never a unique face, COIL or STEADY. A FUMBLE links with nobody and is never shared.
-//   DIFFERENT FACES  each has the other's too. Their numbers do not multiply: the best one counts (diceDamageMult, diceIncomingCut). A drawback stays its own (RETRACT's weaker attacks, SHED SHELL's
-//                  harder hits); DOUBLE DAMAGE is shared as POWER.
-//   THE SAME FACE  each one's own is stronger, once however many match, by the rule TEMPER has (+0.25, or a cut 0.10 deeper); a MOVEMENT face one more hex; PHASE and AUTOTOMY a second attack; an
-//                  energy face one more energy; PIERCE and EVADE PROTOCOL... as TEMPER does with a face that has no number: a POWER face beside it.
+//   WHAT LINKS     AGGRESSION, ESCAPE, MOVEMENT and BRACE; never a unique face, an empty one or COIL. A FUMBLE links with nobody and is never shared.
+//   DIFFERENT FACES  each has the other's too. Their numbers do not multiply: the best one counts (diceDamageMult, diceIncomingCut). A price stays its own (LOOSE BRICK's harder hits, KICKING LEG's
+//                  health, HALF BURIED's standing still: js/dicekits.js); DOUBLE DAMAGE is shared as POWER.
+//   THE SAME FACE  each one's own is stronger, once however many match, by the rule TEMPER has (+0.25, or a cut 0.10 deeper); a MOVEMENT face one more hex; KICKING LEG and THINS OUT a second attack;
+//                  BANKS THE FIRE one more energy; a face that has no number, as TEMPER does: a POWER face beside it.
 function diceLinkAll(units) {   // one side's scheduled rolls just made: its links, [{ cat, units }]
     const by = {}, out = [];
     for (const u of units || []) { const own = u && !u.dead ? diceLiveFaces(u).find(f => !f.bonus && !f.link) : null; if (!own || own.face === "fumble") continue;
@@ -777,7 +806,7 @@ function diceLinkAll(units) {   // one side's scheduled rolls just made: its lin
             const st = diceStateOf(g.u); let same = false; const got = [];
             faces.forEach((f, k) => { if (k === i) return; if (f === g.own.face) { same = true; return; } const s = f === "double" ? "power" : f; if (s !== g.own.face && !got.includes(s)) got.push(s); });
             if (same) _diceLinkSame(g.u, g.own, st, cat);
-            for (const f of got) { st.faces.push({ face: f, until: _diceB.round, bonus: true, link: cat }); if ((f === "charge" || f === "overcharge") && _diceHooks.energy) _diceHooks.energy(g.u, 1); }
+            for (const f of got) { st.faces.push({ face: f, until: _diceB.round, bonus: true, link: cat }); diceKitRolled(g.u, f); }
             g.own.linked = cat;
         });
         const L = { cat, units: G.map(g => g.u) }; out.push(L); if (_diceHooks.link) _diceHooks.link(L);
@@ -786,9 +815,9 @@ function diceLinkAll(units) {   // one side's scheduled rolls just made: its lin
 }
 function _diceLinkSame(u, own, st, cat) {   // the same face matched: its own, once stronger
     const f = own.face;
-    if (f === "charge" || f === "overcharge") { if (_diceHooks.energy) _diceHooks.energy(u, 1); }
-    else if (cat === "movement" || f === "phase" || f === "autotomy") st.faces.push({ face: f, until: _diceB.round, bonus: true, link: cat });
-    else if (DICE_BATTLE.cut[f] || DICE_BATTLE.mult[f] > 1) own.temper = (own.temper || 0) + 1;
+    if (f === "banksfire") diceKitRolled(u, f);
+    else if (cat === "movement" || f === "kickleg" || f === "thinsout") st.faces.push({ face: f, until: _diceB.round, bonus: true, link: cat });
+    else if (DICE_KIT_NUM.includes(f) || DICE_BATTLE.mult[f] > 1) own.temper = (own.temper || 0) + 1;
     else st.faces.push({ face: "power", until: _diceB.round, bonus: true, link: cat });
 }
 function diceLinkOf(u) { const f = diceLiveFaces(u).find(x => x.linked); return f ? f.linked : null; }
@@ -804,22 +833,20 @@ function diceTemperApply(u) {
     const live = diceLiveFaces(u);
     const dmg = f => f.face === "coil" ? (DICE_BATTLE.coilMult[u.role] || DICE_BATTLE.coilMult.brawler) : DICE_BATTLE.mult[f.face] || 0;
     let f = live.filter(x => dmg(x) > 0).sort((a, b) => dmg(b) - dmg(a))[0]
-        || live.find(x => x.face === "steady") || live.find(x => DICE_BATTLE.cut[x.face]) || null;
+        || live.find(x => DICE_KIT_NUM.includes(x.face)) || null;
     if (!f) { f = { face: "power", until: _diceB.round, bonus: true, temper: 0 }; st.faces.push(f);
         return { face: "power", gained: true, mult: DICE_BATTLE.mult.power }; }
-    if (f.face === "steady") f.face = "power";
     f.temper = (f.temper || 0) + 1;
     const out = { face: f.face, stacks: f.temper };
     if (dmg(f) > 0) out.mult = dmg(f) + DICE_TEMPER_STEP * f.temper;
-    else if (DICE_BATTLE.cut[f.face]) out.cut = Math.max(0.3, DICE_BATTLE.cut[f.face] - 0.1 * f.temper);
     return out;
 }
 // effects, read by js/cardbattle.js / js/helpers.js
-function diceDamageMult(u) {
+function diceDamageMult(u, target) {
     let k = 1, own = 1, shared = 1;
     for (const f of diceLiveFaces(u)) {
-        const base = f.face === "coil" ? (DICE_BATTLE.coilMult[u.role] || DICE_BATTLE.coilMult.brawler) : DICE_BATTLE.mult[f.face];
-        if (!base) continue; const m = base + DICE_TEMPER_STEP * (f.temper || 0);   // TEMPER card stacks raise the modifier amount
+        const base = f.face === "coil" ? (DICE_BATTLE.coilMult[u.role] || DICE_BATTLE.coilMult.brawler) : DICE_BATTLE.mult[f.face], kit = base ? null : diceKitMult(f, u, target);   // (the species' own faces: js/dicekits.js)
+        if (!base && !kit) continue; const m = kit || base + DICE_TEMPER_STEP * (f.temper || 0);   // TEMPER card stacks raise the modifier amount
         if (f.link) { if (m > shared) shared = m; } else if (f.linked) own *= m; else k *= m;   // (THE COLOUR LINK: the best of its own and what is shared, never their product; a shared drawback is dropped)
     }
     return k * (shared > 1 && own >= 1 ? Math.max(own, shared) : own * shared);
@@ -842,26 +869,12 @@ function diceFumbleRecoil(u) {
 }
 function diceIncomingCut(u, source) {
     let k = 1, own = 1, shared = 1;
-    const locked = source && diceLockOn(source);   // LOCK-ON: WOBBLE avoidance does not apply
-    for (const f of diceLiveFaces(u)) if (DICE_BATTLE.cut[f.face] && !(locked && (f.face === "wobble" || f.face === "evade"))) {
-        const c = Math.max(0.3, DICE_BATTLE.cut[f.face] - 0.1 * (f.temper || 0));
+    for (const f of diceLiveFaces(u)) {
+        const c0 = diceKitCut(f, u, source); if (!c0) continue; const c = Math.max(0.3, c0);   // (js/dicekits.js)
         if (f.link) { if (c < shared) shared = c; } else if (f.linked) own *= c; else k *= c;   // (THE COLOUR LINK: the deepest cut counts, never their product; a shared drawback is dropped)
     }
     return k * (own <= 1 ? Math.min(own, shared) : own * shared);
 }
-function dicePhaseEat(u) {
-    const st = diceStateOf(u); if (!st) return false;
-    const live = diceLiveFaces(u), i = live.findIndex(f => f.face === "phase" || f.face === "autotomy");
-    if (i < 0) return false;
-    st.faces.splice(st.faces.indexOf(live[i]), 1);
-    return true;
-}
-function dicePierces(u) { return diceFaceLive(u, "pierce"); }
-function diceStrideOf(u) { return diceLiveFaces(u).filter(f => ["stride", "shift", "shedshell", "drift", "driftfront"].includes(f.face)).length; }
-function diceDrawIn(u) { return diceFaceLive(u, "drawin"); }
-function diceAnchored(u) { return diceFaceLive(u, "anchor") || diceFaceLive(u, "settle"); }   // GOLEM signature ANCHOR (owner+expert 2026-12-24): rooted, cannot be displaced (js/cardbattle.js cardBattlePush, js/combat.js applyKnockback)
-function diceLockOn(u) { return diceFaceLive(u, "lockon"); }   // DRONE signature LOCK-ON (expert 2026-12-24): attacks cannot be avoided (PHASE/WOBBLE), +15 accuracy provisional (js/helpers.js, js/cardbattle.js _cbRolls)
-const DICE_LOCKON_ACC = 0.15;
 function diceFaceLabel(face) { return DICE_FACES[face] ? DICE_FACES[face].label : String(face || "").toUpperCase(); }   // ability only in battle (owner 2026-12-25)
 function diceLiveLabel(u) { const f = diceLiveFaces(u); return f.length ? f.map(x => diceFaceLabel(x.face) + (x.temper ? " TEMPERED" + (x.temper > 1 ? " x" + x.temper : "") : "")).join(" + ") : ""; }
 function diceLiveColor(u) { const f = diceLiveFaces(u)[0]; return f ? diceFaceColor(f.face, diceCoreOf(u).family) : "#ffd97a"; }

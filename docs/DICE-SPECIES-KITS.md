@@ -1,12 +1,12 @@
 # The species' dice kits, by interview
 
-**Status: Designed (all six, 2026-12-25), nothing built.** Next: the build, after the push of build `ts`'s work (the owner: "Push, then build"). The owner, 2026-12-25, of a flat list of discounts for the empty face: "Not a fan of that, need interviews, for each species and they're whole dice kit"; "consult a crack team of species, analyst, both fictional and ecological [...] I want them to be specific to the species that's conducting it". The team's reports: `../design/dice/ecology.md`, `fiction.md`, `options.md` (every option offered). The numbers in the options are placeholders.
+**Status: Implemented** (all six, 2026-12-25; `js/dicekits.js`, the faces' table `js/dicecore.js` `DICE_SURVIVAL`), yours and a robot's alike; checked by `tests/cardbattle.js` THE DICE KITS (each face, and a soak against every robot) and `tests/dicecore.js`. Not played by a person, not seen on an iPad. The owner, 2026-12-25, of a flat list of discounts for the empty face: "Not a fan of that, need interviews, for each species and they're whole dice kit"; "consult a crack team of species, analyst, both fictional and ecological [...] I want them to be specific to the species that's conducting it". The team's reports: `../design/dice/ecology.md`, `fiction.md`, `options.md` (every option offered). The numbers in the options are placeholders.
 
 **Rules decided**
 - The empty face makes something cheaper, a different thing for each species ("I like the dynamic of modify cards costing less for that empty face, and it'd be different for each").
 - Its benefit is for the follower that rolled it, "and that's not exclusive. Maybe you would have a follower that shares it, species that shares".
 - It is on BALANCED dice only, in STEADY's place ("BALANCED only").
-- To change with it when built: the 2-energy upgrade and the roster's edit slot both replace STEADY first, which would throw the empty face away.
+- An upgrade and the roster's edit slot never take the empty face (they took STEADY first): FUMBLE goes first, then one of the colour the die has most of.
 
 ## GOLEM (decided 2026-12-25)
 | Slot | Pick | What it does |
@@ -67,3 +67,16 @@
 | ESCAPE | GAINS ALTITUDE | attacks from right beside it miss; only attacks from 2 or more hexes away can hit it |
 | Unique | SEEN IT BEFORE | if the last enemy to hit it uses the same kind of attack on it again, that hit does half (in LOCK-ON's place) |
 | Empty | NOTHING WASTED | if its attack misses or is blocked, the energy spent on it comes back |
+
+## As built: the agent's readings, PROVISIONAL
+- **A link shares what is good, never its price:** LOOSE BRICK's harder hits, HALF BURIED's standing still, KICKING LEG's health, THINS OUT's and ONE ROOM DEEPER's weaker attack stay with the one that rolled it. The same face on two: its number is stronger, or a second hit slips, or one more hex, or one more energy; a face with no number gets POWER beside it.
+- **"A hit" is one blow**, "an attack" a whole turn's blows: KICKING LEG and THINS OUT stop one blow; NEW COURSE, ONE TRACK, SEEN IT BEFORE and DENT COMES BACK count attacks.
+- **BITE, STEP BACK** goes before CLAW AND CARAPACE's block. SHUTS ON IT stops the step at once. The one it holds can still attack, and can still be pushed.
+- **CLAW AND CARAPACE** gives a block, not an order: it does not count for "no block twice in a row". DRAGS THE HOUSE's block does.
+- **SHUT LID** is open on a follower ordered to attack; blocks, moves and ACTION cards keep it shut.
+- **STANDING ORDER** knows four kinds of order: attack, move, block, a card.
+- **CALM FIRST** counts a round of blocking, an ACTION card or nothing. The Ultimate never goes under 1.
+- **LANDS AHEAD** goes as far as its MOVE would, by one jump. **DOCKS ON** is besides its usual MOVE.
+- **ANOTHER VISITOR** reads the last energy put on it, even once spent; with none, its own element.
+- **RIPPLES ON:** what is passed on is not cut again.
+- **The marks on the faces** borrow the drawn ones or are plain strokes: no new art yet.
