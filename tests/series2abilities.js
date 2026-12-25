@@ -2,12 +2,12 @@
 // ASKED (the owner, 2026-11-01): "Series 2. Pick a price and set the odds for the pack and make it to where another rarity is unlocked", and asked which: "Prototype unlocks": Series 2 deals up to PROTOTYPE, one ability for each
 // species and class (docs/SERIES-2.md). Each is worn here by a follower of the identity it is for (and by one it is not, where that matters), and set off through the game's own damage path.
 //   TIDE SHELL      (spine-legged, was crustacean) SHELL BLOCK: an enemy's hit blocked whole; ready again 8 s after a block
-//   REGROWTH SAC    (mollusk)    REGROWTH: 0.5% of its maximum HP back every second
+//   REGROWTH SAC    (mollusk)    REGROWTH: 0.5% of its maximum HP back every second; since the card audit of 2026-12-21 2% as each of its turns in a card battle begins, nothing by the clock
 //   STORM HEART     (elemental)  NOVA: every 6th hit bursts on every enemy within 1.5 tiles of the target, for 60% of its special attack
-//   OVERCLOCK CHIP  (drone)      OVERCLOCK: every 12 s, +50% attack speed for 3 s
+//   OVERCLOCK CHIP  (drone)      OVERCLOCK: every 12 s, +50% attack speed for 3 s; since 2026-12-21 BURST CHIP, a second basic attack once a battle (the drone ladder re-made)
 //   AMORPHOUS BODY  (jelly)      ABSORB: a hit after 5 s without one does 40% less
 //   CLEAVER ARM and CHAIN CONDUIT (brawler, mage): CUT in Build B (2026-11-02c) with the other Brawler and Mage class cards; their code stays, worn by no card (tests/classcards.js)
-//   DOUBLE CELL     (technician) DOUBLE CHARGE: a second charge of its ability, refilled one cooldown after it is spent
+//   DOUBLE CELL     (technician) DOUBLE CHARGE: a second charge of its ability, refilled one cooldown after it is spent; since 2026-12-21 its Secondary and Ultimate 1 energy less in a battle
 // And the Precision cards that are new kinds: ATTUNED CORE (its own element's status) and the two-stat cards (HUNTER OPTICS).
 const fs = require('fs');
 const vm = require('vm');
@@ -38,9 +38,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     group('THE PROTOTYPE CARDS: one ability for each species and class');
     check('every Prototype species card of Series 2, and the Technician\'s, has an ability its words describe: shell block, regrowth, nova, overclock, absorb, double charge (the Mage\'s and the Brawler\'s Prototypes are an aura and an opportunity card since Build B)', () => {
         const r = J(`Object.values(EQUIP_CARDS).filter(c => c.pack === 'series2' && c.rarity === 'prototype' && c.ability).map(c => [c.match, c.ability && c.ability.kind, c.text.split(':')[0]])`);
-        same(r.map(x => x[0] + '=' + x[1]).join(), 'spinelegged=shellBlock,mollusk=regrowth,elemental=nova,drone=overclock,jelly=absorb,camper=doubleCharge', 'the abilities');
-        same(r.map(x => x[2]).join(), 'SHELL BLOCK,REGROWTH,NOVA,OVERCLOCK,ABSORB,DOUBLE CHARGE', 'their words');
-        same(J(`Object.values(EQUIP_CARDS).filter(c => c.pack === 'series2' && c.rarity === 'prototype' && !c.ability).map(c => c.aura ? 'aura' : c.opportunity ? 'opportunity' : c.kind === 'player' ? 'player' : c.attack ? 'attack' : c.tactic ? 'tactic' : c.id).join()`), 'attack,attack,attack,attack,aura,aura,aura,aura,aura,aura,aura,tactic,tactic,opportunity,' + Array(18).fill('player').join(), 'the Prototypes without an ability (the four card attacks, the seven Prototype auras with BLOOM\'s EVERBLOOM CROWN, the opportunity card and the 18 Player cards (21 till three were retired, 2026-12-11) with BLOOM\'s three, build 2026-11-09a: tests/bloomcards.js)');
+        same(r.map(x => x[0] + '=' + x[1]).join(), 'spinelegged=shellBlock,mollusk=regrowth,elemental=nova,jelly=absorb', 'the abilities (OVERCLOCK CHIP and DOUBLE CELL battle effects since the card audit of 2026-12-21)');
+        same(r.map(x => x[2]).join(), 'SHELL BLOCK,REGROWTH,NOVA,ABSORB', 'their words');
+        same(J(`Object.values(EQUIP_CARDS).filter(c => c.pack === 'series2' && c.rarity === 'prototype' && !c.ability).map(c => c.aura ? 'aura' : c.opportunity ? 'opportunity' : c.kind === 'player' ? 'player' : c.attack ? 'attack' : c.tactic ? 'tactic' : c.battle ? 'battle:' + c.id : c.id).join()`), 'battle:overclock_chip,battle:double_cell,attack,attack,attack,attack,tactic,tactic,opportunity,' + Array(18).fill('player').join(), 'the Prototypes without an ability (OVERCLOCK CHIP and DOUBLE CELL, battle effects since 2026-12-21; the four card attacks, the opportunity card and the 18 Player cards (21 till three were retired, 2026-12-11) with BLOOM\'s three, build 2026-11-09a: tests/bloomcards.js; the Prototype auras cut, 2026-12-21)');
     });
     check('TIDE SHELL on a Crustacean (a Quillstone): an enemy\'s hit is BLOCKED whole; the next one lands; 8 s after the block the shell is ready again; on a follower it does not fit (a Jelly Ram) it blocks nothing', () => {
         const r = J(`(function(){ __fresh(); frame = 1000; const q = __wear('quillstone', 'tide_shell', 0, 0), a = __ant(1, 0), o = {};
@@ -55,17 +55,15 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             frame += 301; h = j.health; applyDamage(j, 20, a); o.later = h - j.health; return o; })()`);
         ok(r.next > 0 && Math.abs(r.first - r.next * 0.6) < 0.01 && r.word, 'the first hit (after a long while) is not 60% of a full one: ' + JSON.stringify(r)); ok(Math.abs(r.later - r.next * 0.6) < 0.01, 'a hit 5 s after the last is not 60%: ' + JSON.stringify(r));
     });
-    check('REGROWTH SAC on a Mollusk (a Hornshell): 0.5% of its maximum HP back every second, through the card tick; nothing past full; not while it is down', () => {
+    check('REGROWTH SAC (the card audit of 2026-12-21: it healed 0.5% a second by the real clock, through a battle\'s planning too) heals nothing by the clock now: its 2% a turn is a card battle\'s, as each of its turns begins (tests/cardbattle.js); its words say so', () => {
         const r = J(`(function(){ __fresh(); frame = 9000; const m = __wear('hornshell', 'regrowth_sac', 0, 0), o = {}; m.health = m.maxHealth * 0.5; const h0 = m.health;
-            for (let i = 0; i < 20; i++) { frame += EQUIP.every; equipTick(true); } o.tenSeconds = Math.round((m.health - h0) / m.maxHealth * 1000) / 10;
-            m.health = m.maxHealth - 0.01; for (let i = 0; i < 4; i++) equipTick(true); o.capped = m.health === m.maxHealth; return o; })()`);
-        same(r.tenSeconds, 5, '% healed in 10 s'); same(r.capped, true, 'healed past full');
+            for (let i = 0; i < 20; i++) { frame += EQUIP.every; equipTick(true); } o.tenSeconds = m.health - h0; o.words = EQUIP_CARDS.regrowth_sac.text; return o; })()`);
+        same(r.tenSeconds, 0, 'healed by the clock'); ok(/^REGROWTH: AS EACH OF ITS TURNS IN A BATTLE BEGINS, IT REGAINS 2% OF ITS MAXIMUM HP$/.test(r.words), 'its words: ' + r.words);
     });
-    check('OVERCLOCK CHIP on a Drone (a Static Orb): 12 s after it is worn its attack speed is +50% for 3 s (OVERCLOCK), then back; the rest between its attacks is shorter while it runs', () => {
+    check('OVERCLOCK CHIP (BURST CHIP on screen since 2026-12-21; the drone ladder re-made: "once a battle, after its basic attack, it attacks again at once", tests/cardbattle.js): no attack speed, and no OVERCLOCK popping every 12 s', () => {
         const r = J(`(function(){ __fresh(); frame = 20000; const d = __wear('staticorb', 'overclock_chip', 0, 0), o = { base: equipBonus(d, 'attackSpeed'), rest0: followerRest(d, 60) }; equipTick(true);
-            frame += 700; equipTick(true); o.before = equipBonus(d, 'attackSpeed'); frame += 30; equipTick(true); o.on = [equipBonus(d, 'attackSpeed'), __said('OVERCLOCK'), followerRest(d, 60)];
-            frame += 200; o.after = equipBonus(d, 'attackSpeed'); return o; })()`);
-        same(r.base, 0, 'a bonus before'); same(r.before, 0, 'it came early'); same(r.on[0], 0.5, 'the bonus while it runs'); same(r.on[1], true, 'no OVERCLOCK'); ok(r.on[2] < r.rest0, 'the rest is not shorter: ' + r.on[2] + ' vs ' + r.rest0); same(r.after, 0, 'it did not end');
+            for (let i = 0; i < 60; i++) { frame += EQUIP.every; equipTick(true); } o.after = [equipBonus(d, 'attackSpeed'), __said('OVERCLOCK'), followerRest(d, 60)]; o.name = EQUIP_CARDS.overclock_chip.name; o.burst = !!equipBattle(d, 'burst'); return o; })()`);
+        same(r.base, 0, 'a bonus'); same(r.after.join(), '0,false,' + r.rest0, 'its clock'); same(r.name, 'BURST CHIP', 'its name on screen'); same(r.burst, true, 'its battle effect');
     });
     check('STORM HEART on an Elemental (an Ember Cowl): its 6th hit bursts (NOVA) on every enemy within 1.5 tiles of the target, the target too, for 60% of its special attack; the 5th does not; one farther off is untouched', () => {
         const r = J(`(function(){ __fresh(); const c = [..._fp.cellsP.values()].find(q => [1, 2, 3, 4, 5].every(k => _fp.cellsP.has((q[0] + k) + ',' + q[1])) && facilitySeesFrom(q[0], q[1], q[0] + 5, q[1]));   // (on the floor, in sight: the burst strikes at once, and nothing strikes through a wall: build 2026-11-06i)
@@ -78,22 +76,22 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const r = J(`(function(){ __fresh(); const b = __wear('quillstone', null, 0, 0), t = __ant(1, 0), n = __ant(1.6, 0.4); applyDamage(t, 20, b); return [!!EQUIP_CARDS.cleaver_arm, !!EQUIP_CARDS.chain_conduit, 5000 - n.health, __said('CLEAVE') || __said('CHAIN')]; })()`);
         same(r.join(), 'false,false,0,false', 'the cut cards, the one beside struck, the words');
     });
-    check('DOUBLE CELL on a Technician (a flux one\'s FLUX MOVE): the card tick fills a second charge; the first use spends it (ready again at once), the second waits the whole cooldown; the charge is back one cooldown after it was spent', () => {
-        const r = J(`(function(){ __fresh(); frame = 40000; const f = __wear('gooproxy', 'double_cell', 0, 0), o = {}; equipTick(true); o.spare = f._abSpare;
-            const cd = TECH_AB.flux.cooldown; o.first = techCooldown(f, cd); o.second = techCooldown(f, cd); frame += cd - 10; equipTick(true); o.early = f._abSpare; frame += 20; equipTick(true); o.back = f._abSpare;
-            const plain = __wear('gooproxy', null, 3, 0); o.plain = techCooldown(plain, cd); return o; })()`);
-        same(r.spare, 1, 'no second charge'); same(r.first, 1, 'the first use waited'); ok(r.second > 100, 'the second use did not wait the cooldown: ' + r.second); same(r.early, 0, 'the charge came back early'); same(r.back, 1, 'the charge did not come back'); ok(r.plain > 100, 'a technician without it');
+    check('DOUBLE CELL (the card audit of 2026-12-21, the owner: "Secondary costs 1 less", the big ones the Ultimate too): no second charge of its map ability; in a battle its Secondary and its Ultimate each cost 1 energy less (js/cards.js equipCostCut); SPARE PARTS KIT, CAPACITOR BANK and FIELD MULTITOOL (its +10% HP kept) its Secondary 1 less', () => {
+        const r = J(`(function(){ __fresh(); frame = 40000; const f = __wear('gooproxy', 'double_cell', 0, 0), o = {}; equipTick(true); o.spare = f._abSpare || 0; o.cut = [equipCostCut(f, 'move'), equipCostCut(f, 'ult')];
+            const g = __wear('gooproxy', 'field_multitool', 3, 0); o.mt = [equipCostCut(g, 'move'), equipCostCut(g, 'ult'), equipBonus(g, 'maxHealth'), equipBonus(g, 'cooldown')];
+            o.small = ['spare_parts_kit', 'capacitor_bank'].map(id => { const h = __wear('gooproxy', id, 5, 0); return equipCostCut(h, 'move') + '/' + equipCostCut(h, 'ult'); }); return o; })()`);
+        same(r.spare, 0, 'a second charge'); same(r.cut.join(), '1,1', 'DOUBLE CELL\'s discounts'); same(r.mt.join(), '1,0,0.1,0', 'FIELD MULTITOOL'); same(r.small.join(), '1/0,1/0', 'the small two');
     });
 
     group('THE NEW PRECISION KINDS');
     check('ATTUNED CORE on an Elemental sets its own element\'s status, the one Pack 1\'s Precision card of that element sets (a fire one: BURN, an ice one: SLOWED)', () => {
         const r = J(`(function(){ __fresh(); const keep = Math.random; Math.random = () => 0; try { const fe = __wear('embercowl', 'attuned_core', 0, 0), t = __ant(1, 0); applyDamage(t, 10, fe); const fire = [t.burning > 0 || !!t.burnTimer || __said('BURN'), __said('BURN')];
-                floatingTexts.length = 0; const ie = __wear('igloo', 'attuned_core', 0, 4), t2 = __ant(1, 4); applyDamage(t2, 10, ie); return { el: [fe.element, ie.element], fire, ice: [t2.slowed > 0, __said('SLOWED')] }; } finally { Math.random = keep; } })()`);
+                floatingTexts.length = 0; /* (the FROST MAW: the IGLOO SKATER is a Golem since 2026-12-24) */ const ie = __wear('maw', 'attuned_core', 0, 4), t2 = __ant(1, 4); applyDamage(t2, 10, ie); return { el: [fe.element, ie.element], fire, ice: [t2.slowed > 0, __said('SLOWED')] }; } finally { Math.random = keep; } })()`);
         same(r.el.join(), 'fire,ice', 'fixture: the elements'); same(r.fire[1], true, 'the fire one did not burn'); same(r.ice.join(), 'true,true', 'the ice one did not slow');
     });
-    check('a card of two stats (HUNTER OPTICS, on a Drone) adds both, and its words name both', () => {
+    check('HUNTER OPTICS (the drone ladder re-made, 2026-12-21): no stat bonus (its +10% damage, +10% attack speed gone); in a battle +20% to an enemy with no other enemy beside it (tests/cardbattle.js), as its words say', () => {
         const r = J(`(function(){ __fresh(); const d = __wear('staticorb', 'hunter_optics', 0, 0); return [equipBonus(d, 'damage'), equipBonus(d, 'attackSpeed'), EQUIP_CARDS.hunter_optics.text]; })()`);
-        same(r[0] + '|' + r[1], '0.1|0.1', 'its two bonuses'); ok(/DAMAGE DEALT/.test(r[2]) && /ATTACK SPEED/.test(r[2]), 'its words: ' + r[2]);
+        same(r[0] + '|' + r[1], '0|0', 'its bonuses'); same(r[2], '+20% DAMAGE TO AN ENEMY WITH NO OTHER ENEMY BESIDE IT', 'its words');
     });
 
     group('THE PAGE');

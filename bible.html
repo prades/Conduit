@@ -174,7 +174,7 @@
     <h1>Conduit</h1>
     <div class="subtitle">The game bible</div>
     <p class="lede">The Crystal runs a tournament in its facility. Gather three followers, build a deck, and challenge its robots to card battles on a floor of hexagons.</p>
-    <div class="facts"><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="Object.keys(CARD_CHANCE).length">100</span></b><span>tactic cards</span></div><div class="fact" style="--c:var(--electric)"><b><span class="n" data-k="Object.keys(EQUIP_CARDS).length">128</span></b><span>equip cards</span></div><div class="fact" style="--c:var(--violet)"><b><span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">9</span></b><span>elements</span></div><div class="fact" style="--c:var(--toxic)"><b><span class="n" data-k="Object.values(EVOLUTIONS).filter(function (e) { return !e.legacy &amp;&amp; !e.aside; }).length">27</span></b><span>follower forms</span></div><div class="fact" style="--c:var(--red)"><b><span class="n" data-k="CIRCUIT.robots.length">7</span></b><span>robots</span></div><div class="fact" style="--c:var(--ice)"><b><span class="n" data-k="battleStageHexes().cells.length">61</span></b><span>hexes in a battle</span></div><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="FACILITY_MAP.rooms.length">66</span></b><span>rooms</span></div></div>
+    <div class="facts"><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="Object.keys(CARD_CHANCE).length">101</span></b><span>tactic cards</span></div><div class="fact" style="--c:var(--electric)"><b><span class="n" data-k="Object.keys(EQUIP_CARDS).length">109</span></b><span>equip cards</span></div><div class="fact" style="--c:var(--violet)"><b><span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">9</span></b><span>elements</span></div><div class="fact" style="--c:var(--toxic)"><b><span class="n" data-k="Object.values(EVOLUTIONS).filter(function (e) { return !e.legacy &amp;&amp; !e.aside; }).length">27</span></b><span>follower forms</span></div><div class="fact" style="--c:var(--red)"><b><span class="n" data-k="CIRCUIT.robots.length">8</span></b><span>robots</span></div><div class="fact" style="--c:var(--ice)"><b><span class="n" data-k="battleStageHexes().cells.length">61</span></b><span>hexes in a battle</span></div><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="FACILITY_MAP.rooms.length">66</span></b><span>rooms</span></div></div>
     <div class="meta">Rewritten 18 December 2026 for the card game · a number or word with a dotted underline is read from the code (hover or long-press it for where) and checked by <code>tests/bible.js</code></div>
   </div>
 </header>
@@ -274,7 +274,7 @@
       <div class="tbw"><span class="stamp">TO BE WRITTEN</span><h4>The followers and the Carriers</h4>
         <p class="q">What the followers are, why the Crystal makes them, why the Carriers carry eggs, and why a follower fights for you.<br><em>What the game already says:</em>
           “<span class="n" data-k="CIRCUIT_TUTORIAL.lines.three">Three of my creations, fresh out of the Crystal. Hold still. You don't choose them. They choose you.</span>” ·
-          “<span class="n" data-k="CIRCUIT_TUTORIAL.lines.gift.carrier_fire">A deal's a deal. One of my eggs is yours. Pick its class.</span>” (the Fire Carrier)</p></div>
+          “<span class="n" data-k="CIRCUIT_TUTORIAL.lines.gift.carrier_fire">A deal's a deal. One of my eggs is yours. Pick its class — Brawler, Mage, Technician. Quick, before I cool down!</span>” (the Fire Carrier)</p></div>
       <div class="tbw"><span class="stamp">TO BE WRITTEN</span><h4>Side Quest, the holders and their lines</h4>
         <p class="q">Side Quest's and the holders' words, from a character interview still to come. One line is the owner's already, Side Quest's call when a mine goes off in SURGE's match:
           “Wow, that's a nasty hit, and that's a dirty trick by Surge. How's our newcomer gonna overcome this one?”<br><em>What the game already says:</em> nothing: Side Quest is not placed on the
@@ -284,7 +284,7 @@
           “<span class="n" data-k="CIRCUIT_TUTORIAL.lines.better">Better. Now you look like a contestant.</span>” (the tutorial's last line)</p></div>
       <div class="tbw"><span class="stamp">TO BE WRITTEN</span><h4>Names and words</h4>
         <p class="q">The canon names of the floor's areas (those on screen are the agent's, provisional), the robots still to come, and the second robot of the card shop, a cheerful salesbot with no
-          name yet.<br><em>What the game already says:</em> the three robots' names, <span class="n" data-k="CIRCUIT.robots[0].name">FIRE CARRIER</span>,
+          name yet.<br><em>What the game already says:</em> the three robots' names, <span class="n" data-k="CIRCUIT.robots[0].name">TOASTY</span>,
           <span class="n" data-k="CIRCUIT.robots[1].name">ICE CARRIER</span> and <span class="n" data-k="CIRCUIT.robots[2].name">BRAK</span>.</p></div>
     </section>
 
@@ -366,15 +366,16 @@
         turn it shows the link between instinct and energy and shoots energy to your energy little bank on the top left [...] you can pull the energies to your followers like normal, but the cards you get are
         also equal to the energy level, and those are drawn in at the beginning of each turn. You can still have up to 6.” <b>Implemented</b> (not stamped; the readings marked are the agent's, provisional).</p>
       <ul>
-        <li><b>Your DECK holds ENERGY CHIPS and CARDS</b> (“DECK / ENERGY CHIPS / CARDS”: the chips were energy cards, the cards tactic cards). <b>The chips are never drawn.</b> They set which elements your
-          energy comes in, in their shares: each new energy takes the element of the next chip in a shuffled round of all of them (6 NEUTRAL and 6 FLUX: half and half; no chip: NEUTRAL; the rule the agent's).</li>
+        <li><b>Your DECK holds CARDS alone</b> (the owner, 2026-12-25: “Energy cards are not in the battles”). <b>Your energy comes from your followers:</b> each new energy is the element of the next of
+          them, squad slot 1, 2, 3 and round again, carried on from turn to turn (“the follower you have in formation slot 1 gives you the first energy that you get. And then it goes from there”). One knocked
+          out is passed over. A follower with no element gives NEUTRAL. A card that asks its own element's energy needs a follower of that element. A robot's forms give its energy the same way.</li>
         <li><b>Cards = your Instinct level.</b> At the start of each of your turns you draw as many cards as your Instinct level, <span class="n" data-k="INSTINCT.start">1</span> at the start of a battle
           (no opening hand: the battle's first turn draws as any). The hand holds <b>as many cards as your Instinct level</b> at most, <span class="n" data-k="DECK_RULE.max">6</span> at the top (the owner, 2026-12-20: “Cap, energy and my energy Bank at my instinct level and my card count”; “Yes, hand = Instinct too”; it was six at every level);
           a draw over that is not drawn, the card stays on the deck, and a hand already over it (a level lost) keeps its cards and draws none. UPLINK, SLEIGHT and LUCKY DRAW each <b>raise the cap and the draw by 1</b> (the owner, 2026-12-20: “Raise your hand cap by 1”; “Each adds 1, no ceiling”): UPLINK for the rest of the battle once played, SLEIGHT while worn (one counts however many are worn), LUCKY DRAW on the battle’s first turn; with them the hand may hold more than six. BACKUP’s and SECOND WIND’s card come even into a full hand.
           The fan's line reads the count left and the draw: IN THE DECK · 12 CARDS · DRAW 1 A ROUND.</li>
         <li><b>Energy = your Instinct level, into the bank.</b> As your turn ends (END TURN) Instinct feeds your <b>energy bank</b>, a round meter at the top left under the log: as much energy as your level.
           It is shown: the Instinct strip under the banner flares, a beam of light runs to the bank and an orb for each energy flies into it, the bank pulses, “+2 ENERGY” floats by it. The bank
-          <b>opens with <span class="n" data-k="ENERGY_BANK.open">1</span> energy</b> (the owner, 2026-12-20: “1 energy to start”; it started empty), its element by the deck’s chips, so your first turn can pay a cost of 1 (the Circuit tutorial’s scripted battles still open it empty); it holds <b>as much as your Instinct level</b> (your level × <span class="n" data-k="ENERGY_BANK.cap">1</span>, since 2026-12-20; it was your level × 2; energy over that is lost, said as it comes: “INSTINCT LV 3 · +1 ENERGY TO YOUR BANK · 2 LOST · THE BANK HOLDS 3”),
+          <b>opens with <span class="n" data-k="ENERGY_BANK.open">1</span> energy</b> (the owner, 2026-12-20: “1 energy to start”; it started empty), your first follower’s element, so your first turn can pay a cost of 1 (the Circuit tutorial’s scripted battles still open it empty); it holds <b>as much as your Instinct level</b> (your level × <span class="n" data-k="ENERGY_BANK.cap">1</span>, since 2026-12-20; it was your level × 2; energy over that is lost, said as it comes: “INSTINCT LV 3 · +1 ENERGY TO YOUR BANK · 2 LOST · THE BANK HOLDS 3”),
           and keeps what you do not spend from turn to turn.</li>
         <li><b>Pull energy onto your followers.</b> Drag an orb from the bank onto a follower's plate or onto it in the fight. Energy of the follower's own element stays on it for the battle; energy of another
           element pays this round only and is gone at its end. Nothing goes onto a follower on its own: what you leave stays in the bank.</li>
@@ -496,12 +497,12 @@
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.jackpot.cls].name">GAMBLER</span></td><td><span class="n" data-k="CUBE_OPTIONS.jackpot.name">JACKPOT</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.jackpot.level">5</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.jackpot.cost">2</span></td><td><span class="n" data-k="CUBE_OPTIONS.jackpot.fx">Three reels, each one of your followers' elements: each gets 1 energy for every reel showing its own. Three alike: its Ultimate is ready.</span></td></tr>
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.transfer.cls].name">TECHNOMANCER</span></td><td><span class="n" data-k="CUBE_OPTIONS.transfer.name">TRANSFER</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.transfer.level">1</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.transfer.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.transfer.fx">One of yours, then another: the first's energy moves to the second.</span></td></tr>
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.backup.cls].name">TECHNOMANCER</span></td><td><span class="n" data-k="CUBE_OPTIONS.backup.name">BACKUP</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.backup.level">2</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.backup.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.backup.fx">The card you played last comes back to your hand.</span></td></tr>
-        <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.capacitor.cls].name">TECHNOMANCER</span></td><td><span class="n" data-k="CUBE_OPTIONS.capacitor.name">CAPACITOR</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.capacitor.level">2</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.capacitor.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.capacitor.fx">Energy on your followers does not lapse when this round ends.</span></td></tr>
+        <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.capacitor.cls].name">TECHNOMANCER</span></td><td><span class="n" data-k="CUBE_OPTIONS.capacitor.name">HOLD CHARGE</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.capacitor.level">2</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.capacitor.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.capacitor.fx">Energy on your followers does not lapse when this round ends.</span></td></tr>
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.salvage.cls].name">TECHNOMANCER</span></td><td><span class="n" data-k="CUBE_OPTIONS.salvage.name">SALVAGE</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.salvage.level">2</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.salvage.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.salvage.fx">Discard a card from your hand: one of yours gains 2 energy of its own element.</span></td></tr>
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.grid_link.cls].name">TECHNOMANCER</span></td><td><span class="n" data-k="CUBE_OPTIONS.grid_link.name">GRID LINK</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.grid_link.level">3</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.grid_link.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.grid_link.fx">This round, energy on any of yours can pay for any of yours.</span></td></tr>
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.uplink.cls].name">TECHNOMANCER</span></td><td><span class="n" data-k="CUBE_OPTIONS.uplink.name">UPLINK</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.uplink.level">4</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.uplink.cost">2</span></td><td><span class="n" data-k="CUBE_OPTIONS.uplink.fx">For the rest of the battle your hand holds one more card and you draw one more each turn.</span></td></tr>
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.sample.cls].name">MUTATOR</span></td><td><span class="n" data-k="CUBE_OPTIONS.sample.name">SAMPLE</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.sample.level">1</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.sample.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.sample.fx">Draw a card for each harmful status on the enemies (3 at most).</span></td></tr>
-        <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.ground.cls].name">MUTATOR</span></td><td><span class="n" data-k="CUBE_OPTIONS.ground.name">GROUND</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.ground.level">2</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.ground.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.ground.fx">One of yours: every harmful status on it is gone.</span></td></tr>
+        <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.ground.cls].name">MUTATOR</span></td><td><span class="n" data-k="CUBE_OPTIONS.ground.name">EARTHING</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.ground.level">2</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.ground.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.ground.fx">One of yours: every harmful status on it is gone.</span></td></tr>
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.regrow.cls].name">MUTATOR</span></td><td><span class="n" data-k="CUBE_OPTIONS.regrow.name">REGROW</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.regrow.level">2</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.regrow.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.regrow.fx">One of yours heals a quarter of its health.</span></td></tr>
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.adapt.cls].name">MUTATOR</span></td><td><span class="n" data-k="CUBE_OPTIONS.adapt.name">ADAPT</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.adapt.level">2</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.adapt.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.adapt.fx">One of yours cannot be given any status it has already had this battle.</span></td></tr>
         <tr><td><span class="n" data-k="CLASSES[CUBE_OPTIONS.catalyst.cls].name">MUTATOR</span></td><td><span class="n" data-k="CUBE_OPTIONS.catalyst.name">CATALYST</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.catalyst.level">3</span></td><td class="num"><span class="n" data-k="CUBE_OPTIONS.catalyst.cost">1</span></td><td><span class="n" data-k="CUBE_OPTIONS.catalyst.fx">Every harmful status on the enemies lasts one turn longer.</span></td></tr>
@@ -513,8 +514,8 @@
       <p>The robots play the card battles by your rules (the owner, 2026-12-04: “the robots end up having the same sort of dynamics where they have a deck and they have creatures”; 2026-12-12:
         “I'm tired of hearing the robot doesn't do something. Create Robot cards battles with all instincts and class cards just no class users now.”). <b>Implemented</b>, with the gaps named.</p>
       <ul>
-        <li><b>Its deck:</b> energy cards and tactic cards, shuffled as the battle begins; class cards among them, free for a follower of their class.</li>
-        <li><b>Its hand and its bank</b>, by your rule (the owner, 2026-12-19: “Yes, same rule”; 2026-12-20): its energy chips are never drawn, they set its energy's elements; as many cards a round as its
+        <li><b>Its deck:</b> tactic cards, shuffled as the battle begins; class cards among them, free for a follower of their class.</li>
+        <li><b>Its hand and its bank</b>, by your rule (the owner, 2026-12-19: “Yes, same rule”; 2026-12-20): its forms give its energy in their elements by turn; as many cards a round as its
           own Instinct level, <span class="n" data-k="INSTINCT.start">1</span> at the start, no opening hand, its hand at most its level (<span class="n" data-k="DECK_RULE.max">6</span> at the top, 2026-12-20); as its round ends its level's energy
           comes into its own bank (opening with 1 energy, as yours, since 2026-12-20; its level × <span class="n" data-k="ENERGY_BANK.cap">1</span> at most: its level, as yours, since 2026-12-20), which it keeps. Its card says ENERGY n; a saving style (CHANNELER, QUAKE)
           pulls what it saves onto the form that saves it.</li>
@@ -544,12 +545,20 @@
         its name, who can use it, its target, its effect, a foot line (the owner, 2026-12-06: “making the cards really easy to read and understand”). <code>js/cardface.js</code>,
         <code>docs/CARD-READABILITY.md</code>. <b>Implemented</b> in the shop, the collection and the battle's hand.</p>
 
+      <h3 id="battles-dice">The dice</h3>
+      <p>Every creature has one die, its <b>dice core</b>: its species picks the shape, its behaviour the faces (the owner, 2026-12-24 and 25; the full account <code>docs/DICE-CORE.md</code>). The numbers are provisional.</p>
+      <ul>
+        <li><b>Round 1:</b> one roll a side, yours on the follower you tap. <b>Round <span class="n" data-k="DICE_BATTLE.firstRollRound">3</span> and every second round after:</b> everyone rolls, in the open, before you plan. A face lasts its round.</li>
+        <li><b>Four colours:</b> AGGRESSION, ESCAPE, MOVEMENT, BRACE. <b>Colour links:</b> followers of one side that roll the same colour share their abilities for the round.</li>
+        <li><b>Upgrades:</b> <span class="n" data-k="DICE_UPGRADE_COST">2</span> energy turns one face into the colour you pick, for the battle.</li>
+        <li><b>A face's energy</b> goes onto the creature that rolled it. The robots play by the same rules.</li>
+      </ul>
+
       <h3 id="cards-energy">Energy chips (energy cards)</h3>
       <ul>
         <li><b>One for each of the <span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">9</span> elements, and NEUTRAL.</b> Called ENERGY CHIPS in a deck since 2026-12-20
-          (the owner: “DECK / ENERGY CHIPS / CARDS”). In a battle they are never drawn: the deck's chips set the elements of the energy your Instinct gives (<a href="#battles-hand">the bank</a>).</li>
+          (the owner: “DECK / ENERGY CHIPS / CARDS”). Since 2026-12-25 they are in no deck and no battle: they evolve followers.</li>
         <li><b>How you get them:</b> every booster pack holds <span class="n" data-k="EQUIP_PACK.energy">4</span>; the shop sells singles at ◆<span class="n" data-k="EQUIP_MARKET.energy">90</span>.</li>
-        <li><b>In a battle</b> a chip is not used up: the deck is the same each battle. Energy pulled onto a follower of its element stays for the battle (<a href="#battles-hand">energy</a>).</li>
         <li><b>Evolving</b> uses one up: at any level, out of a battle, give a follower an element's chip and it takes that element's form for its class. The element is its own for good.</li>
         <li><b>NEUTRAL</b> pays any cost except the one card of a tactic card's own element. It cannot evolve a follower. A follower with no element has NEUTRAL as its element. A new game holds
           <span class="n" data-k="ENERGY_NEUTRAL.start">10</span>, and you never get another (the owner, 2026-12-07: “They are super hyper rare. You never get another one”). They are not sold.
@@ -572,10 +581,10 @@
       </ul>
 
       <h3 id="cards-tactic">Tactic cards</h3>
-      <p>The cards you build a deck from. The code has <span class="n" data-k="Object.keys(CARD_CHANCE).length">100</span>. <b>Implemented</b>, each checked by <code>tests/cardbattle.js</code>;
+      <p>The cards you build a deck from. The code has <span class="n" data-k="Object.keys(CARD_CHANCE).length">101</span>. <b>Implemented</b>, each checked by <code>tests/cardbattle.js</code>;
         the costs and most numbers are the agent's, provisional.</p>
       <ul>
-        <li><b>MODIFY</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;modify&quot;; }).length">42</span>): it goes on one attack of a follower,
+        <li><b>MODIFY</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;modify&quot;; }).length">43</span>): it goes on one attack of a follower,
           you pick which, or on its block. It is not the follower's turn. MODIFY cards stack. A card not struck with is gone with the round.</li>
         <li><b>ACTION</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;action&quot;; }).length">34</span>): it is the follower's one thing that round.</li>
         <li><b>ACT TWICE</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;twice&quot;; }).length">4</span>): the follower gets a second turn that round. The rare ones.
@@ -711,13 +720,13 @@
 
       <h3 id="cards-equip">Equip cards</h3>
       <p>Cards a follower wears: <span class="n" data-k="EQUIP.followerSlots">2</span> slots each, and <span class="n" data-k="EQUIP.playerSlots">2</span> for you. They are slotted on the roster and
-        work while worn. They never go in a deck. The game has <span class="n" data-k="Object.keys(EQUIP_CARDS).length">128</span>, in six rarities
+        work while worn. They never go in a deck. The game has <span class="n" data-k="Object.keys(EQUIP_CARDS).length">109</span>, in six rarities
         (<span class="n" data-k="EQUIP_RARITIES.map(function (r) { return r.label; }).join(&quot;, &quot;)">UNREFINED, REFINED, PRECISION, PROTOTYPE, LUSTROUS, CRYSTALLINE</span>).</p>
       <div class="tw"><table>
         <tr><th>Kind</th><th class="num">Cards</th><th>What they are</th></tr>
-        <tr><td>Element</td><td class="num"><span class="n" data-k="Object.values(EQUIP_CARDS).filter(function (c) { return c.kind === &quot;element&quot;; }).length">21</span></td><td>For a follower of one element.</td></tr>
+        <tr><td>Element</td><td class="num"><span class="n" data-k="Object.values(EQUIP_CARDS).filter(function (c) { return c.kind === &quot;element&quot;; }).length">23</span></td><td>For a follower of one element.</td></tr>
         <tr><td>Ward</td><td class="num"><span class="n" data-k="Object.values(EQUIP_CARDS).filter(function (c) { return c.kind === &quot;ward&quot;; }).length">9</span></td><td>Resists one element (below).</td></tr>
-        <tr><td>Class</td><td class="num"><span class="n" data-k="Object.values(EQUIP_CARDS).filter(function (c) { return c.kind === &quot;class&quot;; }).length">34</span></td><td>For a Brawler, a Mage or a Technician.</td></tr>
+        <tr><td>Class</td><td class="num"><span class="n" data-k="Object.values(EQUIP_CARDS).filter(function (c) { return c.kind === &quot;class&quot;; }).length">13</span></td><td>For a Brawler, a Mage or a Technician.</td></tr>
         <tr><td>Species</td><td class="num"><span class="n" data-k="Object.values(EQUIP_CARDS).filter(function (c) { return c.kind === &quot;subclass&quot;; }).length">20</span></td><td>For one species of form (a Mollusk, an Elemental, a Spine-legged...).</td></tr>
         <tr><td>Form</td><td class="num"><span class="n" data-k="Object.values(EQUIP_CARDS).filter(function (c) { return c.kind === &quot;form&quot;; }).length">4</span></td><td>For one form.</td></tr>
         <tr><td>Style</td><td class="num"><span class="n" data-k="Object.values(EQUIP_CARDS).filter(function (c) { return c.kind === &quot;tactic&quot;; }).length">22</span></td><td>Pay off a way of playing. (The code calls this kind “tactic”; they are not the deck's tactic cards.)</td></tr>
@@ -751,25 +760,25 @@
         <figcaption>The DECKS menu of the CARDS screen, a deck being edited: its energy cards, then its tactic cards, each with its market rating and record, who plays it free, and its words.
           SEARCH and FITS THIS DECK at the top. (The header's “HAND 0 / 3” and “A CARD COSTS ◆1000” are words left from the old hand: see <a href="#open-conflicts">part 12</a>.)</figcaption></figure>
       <ul>
-        <li>You may hold <span class="n" data-k="DECKS.most">5</span> decks. A deck holds up to <span class="n" data-k="DECKS.size">30</span> in all: ENERGY CHIPS (energy cards) and CARDS (tactic cards), so named on screen since 2026-12-20. A battle wants at
+        <li>You may hold <span class="n" data-k="DECKS.most">5</span> decks. A deck holds up to <span class="n" data-k="DECKS.size">30</span> cards (tactic cards; no energy since 2026-12-25). A battle wants at
           least <span class="n" data-k="DECKS.least">8</span> (provisional).</li>
         <li>One deck is in use. A battle deals your hand from it.</li>
         <li><b>Three starter decks</b> (the owner, 2026-12-19: “Pick 1 of 3 starters”; 2026-12-20: “SPARK / SHELL / SHIFT”): a new game owns no tactic card until you pick one, after the tutorial's eggs
-          (<a href="#circuit-tutorial">the tutorial</a>). Each is <span class="n" data-k="Object.values(starterCards(&quot;spark&quot;)).reduce(function (a, b) { return a + b; }, 0)">25</span> cards:
-          four tactic cards ×<span class="n" data-k="STARTER.copies">3</span>, one RESONANCE card, <span class="n" data-k="STARTER.neutral">6</span> NEUTRAL energy and
-          <span class="n" data-k="STARTER.own">6</span> energy of its RESONANCE card's element (the owner, 2026-12-20: “6 neutral + 6 own”). <b>Implemented.</b>
-          <b><span class="n" data-k="starterHead(&quot;spark&quot;)">SPARK · ATTACK · EASY</span></b>: “<span class="n" data-k="STARTERS.spark.line">Hit first and hit hard. Push enemies back, break their blocks, and let one follower act twice.</span>” <span class="n" data-k="starterWords(&quot;spark&quot;)">HEAVY BLOW · GUARD BREAK · QUICK STEP · TAG TEAM · WARP FIELD · 12 ENERGY (6 NEUTRAL, 6 FLUX)</span>.
-          <b><span class="n" data-k="starterHead(&quot;shell&quot;)">SHELL · DEFENSE · EASY</span></b>: “<span class="n" data-k="STARTERS.shell.line">Let them come to you. Block the hit, then strike back harder.</span>” <span class="n" data-k="starterWords(&quot;shell&quot;)">PERFECT BLOCK · COUNTER · BRACE · BACKLASH · FROSTED GROUND · 12 ENERGY (6 NEUTRAL, 6 ICE)</span>.
-          <b><span class="n" data-k="starterHead(&quot;shift&quot;)">SHIFT · CONTROL · TRICKY</span></b>: “<span class="n" data-k="STARTERS.shift.line">Move the fight. Pull, swap and shove enemies out of place, then hit them where they stand.</span>” <span class="n" data-k="starterWords(&quot;shift&quot;)">UNDERTOW · SWAP · VOID PULL · QUAKE · RIPTIDE CURRENT · 12 ENERGY (6 NEUTRAL, 6 WATER)</span>.
+          (<a href="#circuit-tutorial">the tutorial</a>). Each is <span class="n" data-k="Object.values(starterCards(&quot;spark&quot;)).reduce(function (a, b) { return a + b; }, 0)">13</span> cards:
+          four tactic cards ×<span class="n" data-k="STARTER.copies">3</span>, and one RESONANCE card; with it come
+          <span class="n" data-k="STARTER.own">6</span> energy chips of that card's element, to evolve followers with. <b>Implemented.</b>
+          <b><span class="n" data-k="starterHead(&quot;spark&quot;)">SPARK · ATTACK · EASY</span></b>: “<span class="n" data-k="STARTERS.spark.line">Hit first and hit hard. Push enemies back, break their blocks, and let one follower act twice.</span>” <span class="n" data-k="starterWords(&quot;spark&quot;)">HEAVY BLOW · GUARD BREAK · QUICK STEP · TAG TEAM · WARP FIELD · WITH 6 FLUX ENERGY CHIPS TO EVOLVE FOLLOWERS</span>.
+          <b><span class="n" data-k="starterHead(&quot;shell&quot;)">SHELL · DEFENSE · EASY</span></b>: “<span class="n" data-k="STARTERS.shell.line">Let them come to you. Block the hit, then strike back harder.</span>” <span class="n" data-k="starterWords(&quot;shell&quot;)">PERFECT BLOCK · COUNTER · BRACE · BACKLASH · FROSTED GROUND · WITH 6 ICE ENERGY CHIPS TO EVOLVE FOLLOWERS</span>.
+          <b><span class="n" data-k="starterHead(&quot;shift&quot;)">SHIFT · CONTROL · TRICKY</span></b>: “<span class="n" data-k="STARTERS.shift.line">Move the fight. Pull, swap and shove enemies out of place, then hit them where they stand.</span>” <span class="n" data-k="starterWords(&quot;shift&quot;)">UNDERTOW · SWAP · VOID PULL · QUAKE · RIPTIDE CURRENT · WITH 6 WATER ENERGY CHIPS TO EVOLVE FOLLOWERS</span>.
           Their names were RUSH, GUARD and CONTROL; a save that has one reads it as the new. A save keeps the energy its starter gave.</li>
         <li>A game saved before the three starters keeps the old one (twelve cards, one each) and is offered no pick. Where no pick comes (a game begun without the tutorial),
           <span class="n" data-k="STARTERS[STARTER.byDefault].name">SPARK</span> is given (the agent's, provisional).</li>
-        <li>A game with no deck is given a first one: every tactic card you own, then energy up to half the deck.</li>
-        <li><b>FITS MY DECK</b> filters the cards to those the deck can pay for and that share its element or work with a card in it (the owner, 2026-12-07: “find deck compatibility”).</li>
+        <li>A game with no deck is given a first one: every tactic card you own.</li>
+        <li><b>FITS MY DECK</b> filters the cards to those your squad's elements can pay for and that share its element or work with a card in it (the owner, 2026-12-07: “find deck compatibility”).</li>
         <li><b>Kept for good:</b> your tactic cards, energy cards and decks are kept at <code><span class="n" data-k="DECKS.keepKey">conduit_fp_keep</span></code> through a NEW GAME.</li>
       </ul>
       <p><b>The deck gauge</b> is the dial at the top right of the screen (the owner, 2026-12-12: “Make the crystal gauge at the top right [...] show deck details in the same sort of radial format”;
-        “Energy by element, Energy vs tactics, Card count, Win chance”). It shows the deck in use: the outer ring its energy chips by element, the inner ring energy chips against cards, the count IN DECK in
+        “Energy by element, Energy vs tactics, Card count, Win chance”). It shows the deck in use: the outer ring your squad's elements in the order they give energy, the inner ring its cards of the most it can hold, the count IN DECK in
         the middle, and under it the deck's name and its <b>WIN CHANCE</b> (<a href="#betting-built">betting and prediction</a>). A tap opens the deck. It took the place of the Crystal's charge,
         which nothing drains any more. <b>Implemented.</b></p>
 
@@ -832,40 +841,40 @@
         A loss costs nothing.</p>
 
       <h3 id="circuit-robots">The robots</h3>
-      <p><b>Implemented:</b> <span class="n" data-k="CIRCUIT.robots.length">7</span>. Their looks are the Carrier's, each in its style's colour. Every level, deck and place is the agent's, provisional.</p>
+      <p><b>Implemented:</b> <span class="n" data-k="CIRCUIT.robots.length">8</span>. Their looks are the Carrier's, each in its style's colour. Every level, deck and place is the agent's, provisional.</p>
       <div class="tw"><table>
         <tr><th>Robot</th><th>Element</th><th>It sends out</th><th class="num">Level</th><th>Its deck</th><th>Its style, as coded</th></tr>
-        <tr><td><span class="n" data-k="CIRCUIT.robots[0].name">FIRE CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[0].style)">FIRE</span></td>
+        <tr><td><span class="n" data-k="CIRCUIT.robots[0].name">TOASTY</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[0].style)">FIRE</span></td>
           <td><span class="n" data-k="CIRCUIT.robots[0].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">QUILLSTONE</span></td>
           <td class="num"><span class="n" data-k="CIRCUIT.robots[0].level">4</span></td>
-          <td><span class="n" data-k="circuitDeckOf(&quot;carrier_fire&quot;, 1).energy.length">10</span> energy (<span class="n" data-k="circuitDeckOf(&quot;carrier_fire&quot;, 1).energy.filter(function (e) { return e === &quot;none&quot;; }).length">2</span> NEUTRAL), <span class="n" data-k="circuitDeckOf(&quot;carrier_fire&quot;, 1).tactics.length">10</span> tactic cards</td>
+          <td><span class="n" data-k="circuitDeckOf(&quot;carrier_fire&quot;, 1).energy.length">0</span> energy (<span class="n" data-k="circuitDeckOf(&quot;carrier_fire&quot;, 1).energy.filter(function (e) { return e === &quot;none&quot;; }).length">0</span> NEUTRAL), <span class="n" data-k="circuitDeckOf(&quot;carrier_fire&quot;, 1).tactics.length">10</span> tactic cards</td>
           <td><b>VANGUARD.</b> All its followers on the nearest of yours; one out of reach walks at it and plays no card, then strikes with CHARGE once it has walked. It never blocks; ON A ROLL only with nothing else to play; RAW POWER never beside a status card. It walks the Server Room.</td></tr>
         <tr><td><span class="n" data-k="CIRCUIT.robots[1].name">ICE CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[1].style)">ICE</span></td>
           <td><span class="n" data-k="CIRCUIT.robots[1].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">FROST MAW, RIMESTAR</span></td>
           <td class="num"><span class="n" data-k="CIRCUIT.robots[1].level">6</span></td>
-          <td><span class="n" data-k="circuitDeckOf(&quot;carrier_ice&quot;, 1).energy.length">10</span> energy (<span class="n" data-k="circuitDeckOf(&quot;carrier_ice&quot;, 1).energy.filter(function (e) { return e === &quot;none&quot;; }).length">2</span> NEUTRAL), <span class="n" data-k="circuitDeckOf(&quot;carrier_ice&quot;, 1).tactics.length">10</span> tactic cards</td>
+          <td><span class="n" data-k="circuitDeckOf(&quot;carrier_ice&quot;, 1).energy.length">0</span> energy (<span class="n" data-k="circuitDeckOf(&quot;carrier_ice&quot;, 1).energy.filter(function (e) { return e === &quot;none&quot;; }).length">0</span> NEUTRAL), <span class="n" data-k="circuitDeckOf(&quot;carrier_ice&quot;, 1).tactics.length">10</span> tactic cards</td>
           <td><b>HUNTER.</b> Its first follower to act puts PIERCE on the weakest of yours it can strike; the ones after it strike that one, SHATTER on the slow; with one of yours slowed, all on it. MARK only with a striker after it; HOLD THE LINE only under threat. It keeps to the Experiment Lab.</td></tr>
         <tr><td><span class="n" data-k="CIRCUIT.robots[2].name">BRAK</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[2].style)">GROUND</span></td>
           <td><span class="n" data-k="CIRCUIT.robots[2].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">DUSTJAW, ADOBE, DUST FEELER</span></td>
           <td class="num"><span class="n" data-k="CIRCUIT.robots[2].level">7</span></td>
-          <td><span class="n" data-k="circuitDeckOf(&quot;brak&quot;, 1).energy.length">10</span> energy (<span class="n" data-k="circuitDeckOf(&quot;brak&quot;, 1).energy.filter(function (e) { return e === &quot;none&quot;; }).length">0</span> NEUTRAL), <span class="n" data-k="circuitDeckOf(&quot;brak&quot;, 1).tactics.length">10</span> tactic cards</td>
+          <td><span class="n" data-k="circuitDeckOf(&quot;brak&quot;, 1).energy.length">0</span> energy (<span class="n" data-k="circuitDeckOf(&quot;brak&quot;, 1).energy.filter(function (e) { return e === &quot;none&quot;; }).length">0</span> NEUTRAL), <span class="n" data-k="circuitDeckOf(&quot;brak&quot;, 1).tactics.length">10</span> tactic cards</td>
           <td><b>QUAKE.</b> It slows all of yours first, then sinks them with SINKHOLE while they are bunched (the owner, 2026-12-13). While yours are apart its ADOBE drops its BOULDER on the one farthest out, to drive it in; its DUSTJAW saves for SINKHOLE (SAVING FOR SINKHOLE). It stands in The Underground.</td></tr>
       </table></div>
       <p><b>The arena's four</b> (the owner, 2026-12-18: “create a basic tier of interactable, duelable robots within the circuit and arena.”; “One per missing element”, “Arena rim, they roam”).
         They roam the rim of <a href="#world-arena">the arena</a>'s bowl, each a stretch of its own. Their decks are the agent's, provisional; the owner plays them first.</p>
       <div class="tw"><table>
         <tr><th>Robot</th><th>Element</th><th>Its three followers</th><th>Its style, as coded</th></tr>
-        <tr><td><span class="n" data-k="CIRCUIT.robots[3].name">CORE CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[3].style)">CORE</span></td>
-          <td><span class="n" data-k="CIRCUIT.robots[3].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">JELLY RAM, HORNSHELL, HAMMER SLUG</span></td>
+        <tr><td><span class="n" data-k="CIRCUIT.robots[3].name">SUDS</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[3].style)">WATER</span></td>
+          <td><span class="n" data-k="CIRCUIT.robots[3].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">HYDRA STONE, TIDESTRIDER, DIVEPOD</span></td>
           <td><b>BULWARK.</b> Each follower goes for the one of yours that struck it last. Its most hurt follower blocks while one of yours can reach it (HURT · BLOCKS), the others strike; none steps more than <span class="n" data-k="CIRCUIT_PLAY.core.line">1</span> hex from where it began (HOLDS THE LINE).</td></tr>
-        <tr><td><span class="n" data-k="CIRCUIT.robots[4].name">TOXIC CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[4].style)">TOXIC</span></td>
-          <td><span class="n" data-k="CIRCUIT.robots[4].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">SEEPER, ROTSHARD, BLIGHT SPIDER</span></td>
+        <tr><td><span class="n" data-k="CIRCUIT.robots[4].name">CORE CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[4].style)">CORE</span></td>
+          <td><span class="n" data-k="CIRCUIT.robots[4].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">JELLY RAM, HORNSHELL, HAMMER SLUG</span></td>
           <td><b>BLIGHT.</b> Each follower takes a different one of yours with no status, one status card a hit (SEEP, CONTAGION, NOXIOUS CLOUD); with all of yours poisoned, all on the weakest with FESTER.</td></tr>
-        <tr><td><span class="n" data-k="CIRCUIT.robots[5].name">ELECTRIC CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[5].style)">ELECTRIC</span></td>
-          <td><span class="n" data-k="CIRCUIT.robots[5].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">ELECTRO SKINK, THUNDERHEAD, MANTA RAY</span></td>
+        <tr><td><span class="n" data-k="CIRCUIT.robots[5].name">TOXIC CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[5].style)">TOXIC</span></td>
+          <td><span class="n" data-k="CIRCUIT.robots[5].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">SEEPER, ROTSHARD, BLIGHT SPIDER</span></td>
           <td><b>CHANNELER.</b> It saves its energy on one follower, playing nothing (SAVING · SURGE IN n), until that one can pay for its Ultimate or <span class="n" data-k="CIRCUIT_PLAN.saveMax">3</span> rounds have passed; then every card and cast at once. It goes for your strongest.</td></tr>
-        <tr><td><span class="n" data-k="CIRCUIT.robots[6].name">FLUX CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[6].style)">FLUX</span></td>
-          <td><span class="n" data-k="CIRCUIT.robots[6].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">RIFT MIMIC, VOIDSTAR, GOO PROXY</span></td>
+        <tr><td><span class="n" data-k="CIRCUIT.robots[6].name">ELECTRIC CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[6].style)">ELECTRIC</span></td>
+          <td><span class="n" data-k="CIRCUIT.robots[6].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">ELECTRO SKINK, THUNDERHEAD, MANTA RAY</span></td>
           <td><b>TRICKSTER.</b> It goes for the one of yours farthest from the others; its first follower that can drags it farther out with VOID PULL, and nothing pushes it back after. A hurt follower walks away (HURT · SLIPS AWAY).</td></tr>
       </table></div>
       <p><b>Every robot plans its round</b> (the owner, 2026-12-20: “make sure that each of the opposing robots have a game plan and can plan out moves and work within the confines of the strategy”).
@@ -879,7 +888,7 @@
         <li><b>The arena's four share one stage.</b> Beat all four at it and all four move up together (“When you beat all four”). They send out
           <span class="n" data-k="CIRCUIT.arena.forms.join(&quot;, &quot;)">1, 2, 2, 3</span> followers at levels <span class="n" data-k="CIRCUIT.arena.levels.join(&quot;, &quot;)">4, 6, 8, 10</span>,
           with their decks rebuilt like the starters (the owner, 2026-12-20: “Rebuild like starters”): about half energy and half tactic cards,
-          <span class="n" data-k="[1, 2, 3, 4].map(function (s) { var D = circuitDeckOf(&quot;carrier_core&quot;, s); return D.energy.length + &quot; + &quot; + D.tactics.length; }).join(&quot;, &quot;)">10 + 10, 10 + 11, 11 + 12, 12 + 13</span>
+          <span class="n" data-k="[1, 2, 3, 4].map(function (s) { var D = circuitDeckOf(&quot;carrier_core&quot;, s); return D.energy.length + &quot; + &quot; + D.tactics.length; }).join(&quot;, &quot;)">0 + 10, 0 + 11, 0 + 12, 0 + 13</span>
           at stages 1 to 4, the energy mostly its own element with a few NEUTRAL where its cards take any energy (the agent's draft, to vet after the owner plays).</li>
         <li><b>The Fire Carrier, the Ice Carrier and Brak each move up on their own</b> (“Each on its own”): one win, one stage. Stage 1 is the table above. Each stage after adds
           <span class="n" data-k="CIRCUIT.solo.level">2</span> levels, a tactic card and an energy card or two (the same half and half as the arena's), and a follower of its element until it has three (the Fire Carrier: EMBER HOOD, then THERMITE BURROWER; the Ice
@@ -890,7 +899,7 @@
       <ul>
         <li><b>Stroll and pause.</b> A Carrier walks to a spot in its area, lingers, and wanders on; it stops while you are near.</li>
         <li><b>It talks</b>, in its style's voice: when you walk up, on the challenge, when it loses, when it wins, and with a win's energy card.
-          The Fire Carrier: “<span class="n" data-k="CIRCUIT.lines.carrier_fire.challenge">Straight at you. No tricks, no waiting!</span>”</li>
+          The Fire Carrier: “<span class="n" data-k="CIRCUIT.lines.carrier_fire.challenge">Lever down, elements hot — straight at you. No tricks, no waiting!</span>”</li>
         <li><b>Its rating and record</b> are on its CHALLENGE? card (<a href="#cards-market">the market</a>).</li>
       </ul>
 
@@ -931,7 +940,7 @@
         <li><b>Every win: shards</b>, by the stage the robot is on: ◆<span class="n" data-k="CIRCUIT.arena.shards.join(&quot;, ◆&quot;)">10, ◆20, ◆30, ◆40</span> (“By stage: 10/20/30/40”, “Shards on
           every win”). A stand-in until the crowd's purse is built (<a href="#betting-designed">betting</a>).</li>
         <li><b>Every win: <span class="n" data-k="CIRCUIT.energy.n">1</span> energy card of its element</b> (“Every win”). The Fire Carrier:
-          “<span class="n" data-k="CIRCUIT.lines.carrier_fire.energy">Here, a fire energy card. Try my element sometime. It hits first.</span>” Brak gives a GROUND card too, once GROUND is met.</li>
+          “<span class="n" data-k="CIRCUIT.lines.carrier_fire.energy">Here — a fire energy card, still warm. Try my element sometime. It hits first.</span>” Brak gives a GROUND card too, once GROUND is met.</li>
         <li><b>The first win at stage 3: a tactic card of its element. The first win at stage 4: a MODIFY card of it</b> (“Stages 3 and 4 only”). Once a robot a stage. Fire: ON A ROLL, INFERNO LASH.
           Ice: MARK, SHATTER. Core: QUAKE, ELEMENTAL BLOCK. Toxic: CONTAGION, CORRODE. Electric: JOLT, AMPED. Flux: VOID PULL, PHASE SWAP (flux has no MODIFY card). Brak: none (GROUND has no tactic
           card).</li>
@@ -1322,7 +1331,7 @@
 
     <section class="part" id="tech" style="--c:var(--teal)">
       <h2>How it's built <small>11</small></h2>
-      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17tp</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
+      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17tq</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
 
       <h3 id="tech-files">Pages and tools</h3>
       <div class="tw"><table>
@@ -1445,7 +1454,7 @@
   </main>
 </div>
 
-<footer>Conduit · the game bible · written against build 2026-11-17tp (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
+<footer>Conduit · the game bible · written against build 2026-11-17tq (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
 
 <script>
 // each number read from the code says where it comes from; the contents light the part in view; on a narrow screen the contents start folded

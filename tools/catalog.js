@@ -22,7 +22,7 @@ async function collect() {
     vm.runInContext('location.search = "?testchamber&showcase"; Math.random = (function () { let s = 20261130; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; })();', context);   // (the same page every time: what the game draws at random is drawn from a fixed seed here)
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
-    vm.runInContext('gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); canvas.width = 1280; canvas.height = 860;', context);
+    vm.runInContext('gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); canvas.width = 1280; canvas.height = 860; if (typeof UNIT_BATTLE_UNITS !== "undefined") UNIT_BATTLE_UNITS.on = true;', context);   // (A CARD BATTLE'S UNITS, the card audit of 2026-12-21: js/unitinfo.js)
     return JSON.parse(vm.runInContext(`JSON.stringify((function(){
         const R = v => Math.round(v), spd = u => { const fd = u.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[u.evolved] : null; return Math.round((u.baseMoveSpeed || u.moveSpeed || 0) * (fd && fd.pace > 0 ? fd.pace : 1) * 60 * 100) / 100; };   // (tiles a second; a form's own pace in it, the Electro Skink's)
         const L = t => t && typeof DMG_LABEL !== "undefined" && DMG_LABEL[t] ? DMG_LABEL[t] : (t ? String(t).toUpperCase() : null);
@@ -42,7 +42,7 @@ async function collect() {
                 _sc.subj = f; _sc.entry = e;
                 const d = f.evolved ? evolvedDef(f) : null, I = followerInfo(f), cards = _cbAllCards(f);
                 E.name = d ? String(d.name).toUpperCase() : E.name; E.role = e.role; E.cls = roleLabel(e.role); E.form = f.evolved || null;
-                E.stats = [["HEALTH", R(f.maxHealth)], ["ATTACK", R(f.stats.attack)], ["DEFENSE", R(f.stats.defense)], ["SP. ATTACK", R(f.stats.specialAttack)], ["AIM (REAL-TIME)", R(f.stats.accuracy)], ["WILL", R(f.stats.will)], ["SPEED", spd(f) + " tiles/s"]]; if (typeof accuracyPct === "function" && accuracyPct(f) !== null) E.stats.push(["ACCURACY", accuracyPct(f) + "%"]); if (typeof intelligencePct === "function" && intelligencePct(f) !== null) E.stats.push(["INTELLIGENCE", intelligencePct(f) + "%"]);   /* (in a card battle, its chance to hit a target that moved: js/evolution.js) */
+                E.stats = [["HEALTH", R(f.maxHealth)], ["ATTACK", R(f.stats.attack)], ["DEFENSE", R(f.stats.defense)], ["SP. ATTACK", R(f.stats.specialAttack)], ["SPEED", typeof unitBattleSpeed === "function" ? unitBattleSpeed(f) : spd(f) + " tiles/s"]];   /* (its speed tier and the hexes a MOVE walks; AIM and WILL, the real time's, not shown: the card audit of 2026-12-21) */ if (typeof accuracyPct === "function" && accuracyPct(f) !== null) E.stats.push(["ACCURACY", accuracyPct(f) + "%"]); if (typeof intelligencePct === "function" && intelligencePct(f) !== null) E.stats.push(["INTELLIGENCE", intelligencePct(f) + "%"]);   /* (in a card battle, its chance to hit a target that moved: js/evolution.js) */
                 const st = d && typeof PRIMARY_STATUS !== "undefined" ? PRIMARY_STATUS[d.id] : null, fam = d ? dmgSubclass(f) : null;
                 E.types = [["CLASS", roleLabel(e.role)], ["ELEMENT", e.kind === "young" ? "ITS CARD'S (" + e.elements.length + " TO CHOOSE)" : elLabel(e.element)]];
                 if (fam) E.types.push(["FAMILY", sub(fam)]);
@@ -53,7 +53,7 @@ async function collect() {
                 for (const p of showcasePlays()) {
                     const kind = p.id.split(":")[0], c = cards.find(x => x.kind === kind && (kind !== "move" || x.id === p.id.split(":")[1]));
                     let rows = [], note = "";
-                    if (kind === "basic") { const nm = d && (d.shot || d.hit); const si = nm && typeof SHOT_INFO !== "undefined" && SHOT_INFO[nm] ? SHOT_INFO[nm]() : null; if (si) rows = si; else { const m = I.attacks.find(a => a && /^MAIN ATTACK/.test(a.h)); if (m) { rows = m.rows || []; note = m.note || ""; } } if (!rows.length && e.role === "sniper" && typeof MAGE_SHOT_MULT !== "undefined") rows = [["DAMAGE", MAGE_SHOT_MULT + "× special attack"]]; }
+                    if (kind === "basic") { const nm = d && (d.shot || d.hit); const si = nm && typeof SHOT_INFO !== "undefined" && SHOT_INFO[nm] ? SHOT_INFO[nm]() : null; if (si) rows = typeof unitBattleRows === "function" ? unitBattleRows(si, f, "basic") : si; else { const m = I.attacks.find(a => a && /^MAIN ATTACK/.test(a.h)); if (m) { rows = m.rows || []; note = m.note || ""; } } if (!rows.length && e.role === "sniper" && typeof MAGE_SHOT_MULT !== "undefined") rows = [["DAMAGE", MAGE_SHOT_MULT + "× special attack"]]; }
                     else { const a = infoOf(I, p.name); if (a) { rows = (a.rows || []).filter(r => r[0] !== "CHARGE"); note = kind === "ult" ? strip(a.note) : (a.note && a.note !== E.name ? a.note : ""); } }
                     E.plays.push({ id: p.id, name: p.name, tag: kind === "basic" ? "BASIC ATTACK" : kind === "ult" ? "ULTIMATE" : "ATTACK", fx: (c && c.fx) || p.fx || "", note, rows: rows.map(r => [String(r[0]), String(r[1])]), play: true });
                 }

@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
+### Build `2026-11-17tq` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17tp`) · DICE LINKS AND BUILDS, ENERGY FROM YOUR FOLLOWERS, THE EQUIP CARDS THAT WORK
+- **The ask** (the owner, 2026-12-25): dice energy onto the roller; one roll in round 1 on the follower you pick; upgrades for 2 energy; colour links; energy from the followers in slot order, no energy cards in battles; "get rid of the equip cards and just keep the equip cards that actually work"; "if you had designed cards as well, go ahead with those into the repo".
+- **Dice and energy:** `DICE-CORE.md`, its section "Links, builds, the first roll and dice energy". Robots the same. A starter deck is 13 cards (its 12 energy out), with 6 chips to evolve followers. A saved deck is read without its chips; the chips stay owned.
+- **Equip cards:** `EQUIP-CARDS-REWORK.md`, its last section, built. Cut: the 21 Mage auras and four Crystalline stat cards, each copy owned paid back once. Re-made in battle terms: the attack-speed, cooldown, meter and seconds cards, and the four card attacks (a third attack with an energy cost). New from the approved plan: DYNAMO, SPLIT BOLT, LEY LINE, RIPOSTE. The 18 Player cards are out for now, owned copies kept.
+- **Not verified:** played by a person; an iPad.
+
+
 ### Build `2026-11-17tp` · branch `survival-face-formula` (off main `te`; local only, not pushed, not merged) · SURVIVAL-FACE FORMULA + UI
 - **The ask** (owner 2026-12-25): standardize behavior traits with an editable formula per behavior × species — universal survival categories (escape, aggression, movement, brace) flavored per species — with an understandable UI (interviewed): category big left with icon, ability right, grouped stacked copy tabs, colour as trim, behavior selector at the top changeable outside battle, unique face just another face, battle shows ability only in category colour. Mini-ultimate **skipped** (no overpowered lucky-d12 PvP swing).
 - **Built:** `DICE_SURVIVAL` table generates all 24 layouts (unique+COIL locked normal + species core + behavior flex exactly 2); species-flavored faces (SHED SHELL, SETTLE, RETRACT, MOLT-GUARD, AUTOTOMY, DRIFT, EVADE PROTOCOL, OVERCHARGE…), STEADY only on BALANCED, SURGE off the elemental die, TANK BRACE roll gains energy. Full account: docs/DICE-CORE.md.

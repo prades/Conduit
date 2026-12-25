@@ -142,7 +142,7 @@ The Circuit's robots play by the player's rules (`AGENTS.md`; `FACILITY-CIRCUIT.
 ## 6. What happens next
 Once the owner answers, the build: `js/cards.js` (the rows, the words, the hooks), `js/cardbattle.js` (the round and MOVE hooks), `js/energy.js` (BATTERY, SCAVENGER, FOCUSING PRISM), the tests (`tests/packs.js`, `tests/series2.js`, `tests/series2abilities.js`, `tests/classcards.js`, `tests/crystalline.js`, `tests/market.js`, `tests/cardart.js`, `tests/bloomcards.js`, `tests/cardbattle.js`), a measured pass of every new effect in the tactic trial's scripted battle, the canonical docs (`SERIES-2.md`, `UNIVERSAL-AND-PLAYER-CARDS.md`, `DEALT-CARDS.md`, `INSTINCT-BATTLES.md` §2.8), the Bible, the symbol sheet redrawn (§2 item 2), `CHANGELOG.md` and `DECISION-LOG.md`.
 
-## The card audit of 2026-12-21 and the owner's answers (**Designed, to build**)
+## The card audit of 2026-12-21 and the owner's answers (**Implemented** 2026-12-25)
 
 The owner: "We need to do a severe audit of the cards, and especially the equip cards. Make sure they match the card battle dynamics. I'm noticing like attack speed doesn't make sense." The audit (every card, what it says, what it does in a card battle, a verdict) is `CARD-AUDIT-2026-12-21.md`. Asked by question boxes:
 
@@ -154,3 +154,5 @@ The owner: "We need to do a severe audit of the cards, and especially the equip 
 - **ENCORE and SHOWSTOPPER:** "Ultimate costs less": ENCORE 1 less, SHOWSTOPPER 2 less.
 - **The four card attacks:** "A third attack option": the card adds an attack the follower can choose as its turn's action, with an energy cost; its basic hit and reach stay its own.
 - **Clashing names** (two CAPACITORs, OVERCLOCK and OVERCLOCK CHIP, two SHATTERs, GROUND the cube option and the element): "Rename the older ones": the deck cards keep their names; the equip cards and cube options get new names (the agent proposes, the owner approves).
+
+**2026-12-25, brought in** (the owner: "get rid of the equip cards and just keep the equip cards that actually work, we can use them later"; "if you had designed cards as well, go ahead with those into the repo"): the build above, laid over main's `2026-11-17tp`. Packs still deal no equip card (the owner, 2026-12-23). The Golem species (2026-12-24) has no species cards; its forms no longer wear the Elemental ones.
