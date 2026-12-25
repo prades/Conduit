@@ -12,7 +12,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
-## DECISION: safe after release, a hold cannot repeat at once (2026-12-21, build `2026-11-17to`, branch `claude/zen-cerf-3m8mq5`)
+## DECISION: safe after release, a hold cannot repeat at once (2026-12-21, build `2026-11-17tr`, branch `claude/zen-cerf-3m8mq5`)
 - **Context:** the owner, of a battle with the ICE CARRIER: "it'll like freeze up [...] the turns are skipping because the players are stunned". Measured: its FROST MAW's ABSOLUTE ZERO (up to 3 within 3 hexes, 3 turns, 6 energy, the Maw the fastest) swallowed your squad again the round it was let go, for good; and its RIMESTAR stood out whole turns going for one inside (fixed apart: "None held is prey").
 - **Decision** (asked by a question box; the owner: "Safe after release"): one let go by a hold (ABSOLUTE ZERO, CONSUME), either side's, cannot be held again in the round it is let go nor the next (`CARD_ULT.safeTurns` 2); a card battle only. A hold's card with only such ones in reach says JUST LET GO · SAFE FOR NOW.
 - **Alternatives passed over:** a shorter hold in a battle (1 turn); the robots alone holding back 3 rounds; leaving it.

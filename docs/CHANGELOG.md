@@ -4,11 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
-### Build `2026-11-17to` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17te`) · NONE HELD IS PREY: THE PLAY-OUT NO LONGER FREEZES AFTER ABSOLUTE ZERO; SAFE AFTER RELEASE
+### Build `2026-11-17tr` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17tp`) · NONE HELD IS PREY: THE PLAY-OUT NO LONGER FREEZES AFTER ABSOLUTE ZERO; SAFE AFTER RELEASE
 - **The ask** (the owner, 2026-12-21): "whenever I am in the middle of a fight and creatures start using their ultimates, particularly the ice carrier [...] when it comes to the playing out of the orders, it'll like freeze up, but not because the game is lagging [...] the turns are skipping because the players are stunned".
 - **Found** (a 16-round fight with the ICE CARRIER at stage 4, measured): after its FROST MAW's ABSOLUTE ZERO swallowed your followers, its RIMESTAR still went for one inside the Maw; the blow could never land, so its turn ran to its end, 3.5 s of nothing, 4 to 6 times a fight. **Fixed:** one of yours held inside a form, or out of reach of a blow, is no enemy's prey nor in a robot's plan or card aim (`js/cardbattle.js` `_cbFoePreyOk`, `js/circuitcards.js` `_ccYours`); the same fight's play-out about 1,800 steps where it was 2,900 to 3,200 (`CARD-BATTLES.md` "None held is prey"; `FACILITY-CIRCUIT.md` §4).
 - **Safe after release** (asked: ABSOLUTE ZERO holds 3 for 3 turns, costs 6 energy, and the Maw goes first, so once cast your squad stayed held for good; the owner: "Safe after release"): one let go by a hold (ABSOLUTE ZERO, CONSUME), either side's, cannot be held again that round nor the next (`js/cardults.js` `CARD_ULT.safeTurns` 2); a hold's card with only such ones in reach says JUST LET GO · SAFE FOR NOW. Measured: 3 turns free between two holds, where it was 1 (`DECISION-LOG.md`).
 - **Checked:** `tests/arenabots.js` NONE HELD IS PREY (three checks, the fight's dice fixed; each fails without its fix).
+
+### Build `2026-11-17tp` · branch `survival-face-formula` (off main `te`; local only, not pushed, not merged) · SURVIVAL-FACE FORMULA + UI
+- **The ask** (owner 2026-12-25): standardize behavior traits with an editable formula per behavior × species — universal survival categories (escape, aggression, movement, brace) flavored per species — with an understandable UI (interviewed): category big left with icon, ability right, grouped stacked copy tabs, colour as trim, behavior selector at the top changeable outside battle, unique face just another face, battle shows ability only in category colour. Mini-ultimate **skipped** (no overpowered lucky-d12 PvP swing).
+- **Built:** `DICE_SURVIVAL` table generates all 24 layouts (unique+COIL locked normal + species core + behavior flex exactly 2); species-flavored faces (SHED SHELL, SETTLE, RETRACT, MOLT-GUARD, AUTOTOMY, DRIFT, EVADE PROTOCOL, OVERCHARGE…), STEADY only on BALANCED, SURGE off the elemental die, TANK BRACE roll gains energy. Full account: docs/DICE-CORE.md.
+- **Checked:** tests dicecore + bundle passing (TypeScript 6), cardbattle 2 pre-existing failures (see-through view, TANK block timing); screenshots from stamped `play.html` read (inspect tank/cautious switch, battle SHED SHELL log). Not human/iPad-verified.
 
 ## 2026-12-24
 
