@@ -378,6 +378,9 @@ function unitInfoShow(info, tab) {
     return root;
 }
 function unitInfoOpen(unit, tab) { return unit ? unitInfoShow(unitInfo(unit), tab) : null; }
+// Open straight into the dice-core inspect (the roster grid cell's DICE › text button, js/commandcenter.js): the creature view with its
+// INSPECT DICE CORE panel already up. The die picture lives in here, never as an icon on the roster card (owner 2026-12-24).
+function unitInfoOpenDice(unit) { const root = unitInfoOpen(unit); if (!root) return null; const dc = root.querySelector && root.querySelector(".ui-dicecore"); if (dc) dc.click(); return root; }
 window.addEventListener("keydown", e => { if (!e) return; const r = document.getElementById("unitInfo"); if (!r) return;
     if (e.key === "Escape") unitInfoClose();
     else if (e.key === "ArrowRight" && r._uiFlip) r._uiFlip(1);
