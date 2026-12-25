@@ -24,10 +24,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run(`JSON.stringify(${s})`));
 
-    console.log('\nTHE FOUR FAMILY DICE');
-    check('mollusk solid d6, spine-leg solid d8, elemental solid d8 with the +3 SURGE, jelly solid d10; faces are effects, counts match the die', () => {
+    console.log('\nTHE SIX FAMILY DICE');
+    check('golem solid d6 stone block, spine-leg solid d8, elemental solid d8 with the +3 SURGE, mollusk solid d10 shell, jelly solid d10 gel, drone solid d12 gunmetal; faces are effects, counts match the die', () => {
         const f = J(`Object.fromEntries(Object.entries(DICE_FAMILIES).map(([k, v]) => [k, { sides: v.sides, n: v.faces.length, faces: v.faces }]))`);
-        same(f.mollusk.sides, 6, 'mollusk sides'); same(f.spineleg.sides, 8, 'spine-leg sides');
+        same(f.golem.sides, 6, 'golem sides'); same(f.mollusk.sides, 10, 'mollusk sides'); same(f.drone.sides, 12, 'drone sides'); same(f.spineleg.sides, 8, 'spine-leg sides');
         same(f.elemental.sides, 8, 'elemental sides'); same(f.jelly.sides, 10, 'jelly sides');
         for (const k of Object.keys(f)) same(f[k].n, f[k].sides, k + ' face count');
         same(f.elemental.faces.filter(x => x === 'surge').length, 1, 'one SURGE, on the elemental');
@@ -38,32 +38,45 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
     check('COIL counts: one each (mollusk provisional trade), every family names a signature and a flaw', () => {
         const s = J(`Object.fromEntries(Object.entries(DICE_FAMILIES).map(([k, v]) => [k, { coil: v.faces.filter(x => x === 'coil').length, sig: v.faces.includes(v.signature), flaw: !!v.flaw }]))`);
-        same(s.mollusk.coil, 1, 'mollusk COIL'); same(s.spineleg.coil, 1, 'spine-leg COIL');
+        same(s.golem.coil, 1, 'golem COIL'); same(s.mollusk.coil, 1, 'mollusk COIL'); same(s.drone.coil, 1, 'drone COIL'); same(s.spineleg.coil, 1, 'spine-leg COIL');
         same(s.elemental.coil, 1, 'elemental COIL'); same(s.jelly.coil, 1, 'jelly COIL');
         for (const k of Object.keys(s)) ok(s[k].sig && s[k].flaw, k + ' signature/flaw');
     });
     check('forms map to families by body plan; an unevolved follower is UNFORMED', () => {
         same(run(`diceCoreOf({ evolved: 'hammerslug' }).family`), 'mollusk', 'Hammer Slug');
+        for (const id of ['igloo','adobe','hydrastone','rotshard']) same(run(`diceCoreOf({ evolved: '${id}' }).family`), 'golem', id + ' is golem (owner 2026-12-24)');
+        for (const id of ['sundew','voidstar','hornshell','dustjaw','hovershell','hammerslug']) same(run(`diceCoreOf({ evolved: '${id}' }).family`), 'mollusk', id + ' is mollusk d10 (real species table)');
+        same(run(`diceCoreOf({ evolved: 'coralcrab' }).family`), 'golem', 'Stonepetal moved spine-legged -> golem (owner 2026-12-24)');
+        // dice family follows EQUIP_FORM_SUBCLASS for every form (drone d12, expert 2026-12-24)
+        const mismatch = J(`Object.entries(EQUIP_FORM_SUBCLASS).filter(([id, sub]) => DICE_FORM_FAMILY[id] !== (sub === 'spinelegged' ? 'spineleg' : sub)).map(([id]) => id)`);
+        same(mismatch.join(), '', 'dice mapping follows real species table: ' + mismatch.join());
+        const counts = J(`Object.values(EQUIP_FORM_SUBCLASS).reduce((n, s) => (n[s] = (n[s] || 0) + 1, n), {})`);
+        same(JSON.stringify(counts), JSON.stringify({ spinelegged: 6, drone: 4, jelly: 3, elemental: 4, mollusk: 6, golem: 5 }), 'species counts');
+        for (const id of ['staticorb','rimestar','divepod','thermite']) {
+            same(run(`equipSubclassOf({ evolved: '${id}' })`), 'drone', id + ' is drone');
+            same(run(`diceCoreOf({ evolved: '${id}' }).family`), 'drone', id + ' drone d12'); }
+        same(run(`equipSubclassOf({ evolved: 'igloo' })`), 'golem', 'roster species igloo golem');
+        same(run(`equipSubclassOf({ evolved: 'rotshard' })`), 'golem', 'roster species rotshard golem');
         same(run(`diceCoreOf({ evolved: 'quillstone' }).family`), 'spineleg', 'Quillstone');
         same(run(`diceCoreOf({ evolved: 'jellyram' }).family`), 'jelly', 'Jelly Ram');
         same(run(`diceCoreOf({ evolved: 'thunderhead' }).family`), 'elemental', 'Thunderhead');
         same(run(`diceCoreOf({}).unformed`), true, 'unevolved unformed');
         // owner playtest 2026-12-24 "it's all d8s": a robot egg's destined form picks its shape, not the elemental default
         same(run(`diceCoreOf({ circuitEggOf: 'jellyram' }).family`), 'jelly', 'robot egg of Jelly Ram is the d10');
-        same(run(`diceCoreOf({ circuitEggOf: 'hammerslug' }).family`), 'mollusk', 'robot egg of Hammer Slug is the d6');
+        same(run(`diceCoreOf({ circuitEggOf: 'hammerslug' }).family`), 'mollusk', 'robot egg of Hammer Slug is the d10');
         same(run(`diceCoreOf({ circuitEggOf: 'jellyram' }).unformed`), false, 'destined egg is formed');
         same(run(`diceCoreOf({ element: 'core', role: 'brawler' }).family`), 'jelly', 'unevolved core brawler destined Jelly Ram d10');
-        same(run(`diceCoreOf({ element: 'core', role: 'camper' }).family`), 'mollusk', 'unevolved core technician destined Hammer Slug d6');
-        ok(/dc-shapes/.test(rd('js/dicecore.js')) && /THE SHAPES/.test(rd('js/dicecore.js')), 'inspect panel shows all four shapes side by side');
+        same(run(`diceCoreOf({ element: 'core', role: 'camper' }).family`), 'mollusk', 'unevolved core technician destined Hammer Slug d10');
+        ok(/dc-shapes/.test(rd('js/dicecore.js')) && /THE SHAPES/.test(rd('js/dicecore.js')) && /"golem", "spineleg", "elemental", "mollusk", "jelly", "drone"/.test(rd('js/dicecore.js')), 'inspect panel shows all six shapes side by side');
         const unmapped = J(`Object.keys(EVOLUTIONS).filter(id => !DICE_FORM_FAMILY[id])`);
         same(unmapped.join(), '', 'every form mapped (provisional): ' + unmapped.join());
     });
 
     check('real dice proportions (owner 2026-12-24: solid dice, no long skinny one): d6 cube, both d8s the same regular octahedron, d10 trapezohedron, each about as tall as wide', () => {
-        const dims = J(`Object.fromEntries(['mollusk','spineleg','elemental','jelly'].map(k => { const g = _diceGeom(k);
+        const dims = J(`Object.fromEntries(['golem','mollusk','spineleg','elemental','jelly','drone'].map(k => { const g = _diceGeom(k);
             const ext = [0,1,2].map(m => Math.max(...g.v.map(v => v[m])) - Math.min(...g.v.map(v => v[m])));
             return [k, { ext, faces: g.f.length, verts: g.v.length }]; }))`);
-        same(dims.mollusk.faces, 6, 'd6 faces'); same(dims.spineleg.faces, 8, 'spine d8 faces');
+        same(dims.golem.faces, 6, 'golem d6 faces'); same(dims.mollusk.faces, 10, 'mollusk d10 faces'); same(dims.drone.faces, 12, 'drone d12 faces'); same(dims.spineleg.faces, 8, 'spine d8 faces');
         same(dims.elemental.faces, 8, 'elemental d8 faces'); same(dims.jelly.faces, 10, 'd10 faces');
         for (const k of Object.keys(dims)) { const e = dims[k].ext;
             ok(Math.max(...e) / Math.min(...e) < 1.12, k + ' is long/skinny: ' + e.join('x')); }
@@ -88,8 +101,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             diceCoreSetSwap(a, 'block'); const after = diceCoreOf(a).faces;
             diceCoreSetSwap(a, null); const cleared = diceCoreOf(a).faces;
             return { before, after, cleared, swap: a.diceCoreSwap || null }; })()`);
-        same(out.after.filter(x => x === 'block').length, 3, 'BLOCK weighted to three');
-        same(out.after.filter(x => x === 'charge').length, 0, 'its soft CHARGE slot traded');
+        same(out.after.filter(x => x === 'block').length, 4, 'BLOCK weighted to four');
+        same(out.after.filter(x => x === 'steady').length, 0, 'its soft STEADY slot traded (tank mollusk d10)');
         same(out.cleared.join(), out.before.join(), 'cleared is as born'); same(out.swap, null, 'swap cleared');
     });
     check('the swap survives the follower record round-trip; an illegal saved swap is dropped', () => {
@@ -110,7 +123,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
     check('battle wiring: rolls in cardbattle, dice picture on roster + battle plate, ticks on the follower', () => {
         ok(/_cbDiceRound/.test(rd('js/cardbattle.js')) && /diceScheduledRound/.test(rd('js/cardbattle.js')), 'scheduled rolls wired');
-        ok(!/cc-dice|diceChipButton/.test(rd('js/commandcenter.js')) && !/sb-dice/.test(rd('js/party.js')) && /ui-dice/.test(rd('js/unitinfo.js')) && /cf-dice/.test(rd('js/cardfan.js')), 'no dice icon on command-center roster cards; creature view + battle roster/mini squad only, item slots free');
+        ok(!/diceChipButton/.test(rd('js/commandcenter.js')) && /cc-dicebtn/.test(rd('js/commandcenter.js')) && !/sb-dice/.test(rd('js/party.js')) && /ui-dice/.test(rd('js/unitinfo.js')) && /cf-dice/.test(rd('js/cardfan.js')), 'no dice icon on command-center roster cards; creature view + battle roster/mini squad only, item slots free');
         ok(/function _diceIcon/.test(rd('js/dicecore.js')) && /_diceIcon\(cv\.getContext/.test(rd('js/dicecore.js')), 'solid per-family dice icon (d6 cube / d8 octahedron / d10 trapezohedron), not a flat glyph');
         ok(/diceChipButton/.test(rd('js/cardfan.js')) && /cf-dticks/.test(rd('js/cardfan.js')), 'battle plate die + follower ticks');
         ok((rd('js/cardbattle.js').match(/diceTick\(t, 1, "block"\)/g)||[]).length >= 2, 'holding BLOCK gives a creature tick, both sides');
@@ -185,15 +198,23 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(out.live3.length, 2, 'scheduled roll + upgrade bonus face stack');
     });
     console.log('\nBEHAVIOR TRAITS = THE PLAY STYLES (owner 2026-12-24)');
-    check('16 expert layouts exact: TANK blocks, CAUTIOUS avoids/no DOUBLE, RECKLESS one hurtful FUMBLE, BALANCED extra STEADY; signature+COIL kept', () => {
+    check('24 expert layouts exact (golem+mollusk+drone expert 2026-12-24): TANK blocks, CAUTIOUS avoids/no DOUBLE, RECKLESS one hurtful FUMBLE, BALANCED extra STEADY; signature+COIL kept', () => {
         const L = J(`DICE_TRAIT_LAYOUTS`);
         const want = {
-            mollusk: { tank: 'block,block,drawin,charge,coil,shell', cautious: 'block,phase,drawin,steady,coil,shell',
-                reckless: 'double,power,drawin,fumble,coil,shell', balanced: 'block,drawin,steady,steady,coil,shell' },
+            golem: { tank: 'block,block,drawin,charge,coil,anchor', cautious: 'block,phase,power,steady,coil,anchor',
+                reckless: 'double,power,charge,fumble,coil,anchor', balanced: 'block,power,steady,steady,coil,anchor' },
+            mollusk: { tank: 'block,block,block,drawin,drawin,charge,charge,steady,coil,shell',
+                cautious: 'block,block,phase,phase,drawin,steady,steady,charge,coil,shell',
+                reckless: 'double,power,power,block,drawin,drawin,fumble,charge,coil,shell',
+                balanced: 'block,block,drawin,drawin,steady,steady,steady,charge,coil,shell' },
             spineleg: { tank: 'block,block,power,pierce,stride,flurry,steady,coil', cautious: 'phase,phase,power,pierce,stride,flurry,steady,coil',
                 reckless: 'double,double,power,pierce,flurry,stride,fumble,coil', balanced: 'double,power,pierce,stride,flurry,steady,steady,coil' },
             elemental: { tank: 'block,block,phase,surge,stride,burst,steady,coil', cautious: 'phase,phase,charge,surge,stride,burst,steady,coil',
                 reckless: 'double,burst,surge,charge,phase,stride,fumble,coil', balanced: 'phase,charge,surge,stride,burst,steady,steady,coil' },
+            drone: { tank: 'block,block,power,pierce,pierce,stride,stride,charge,charge,steady,coil,lockon',
+                cautious: 'power,pierce,stride,stride,charge,charge,phase,phase,steady,steady,coil,lockon',
+                reckless: 'double,power,power,pierce,pierce,stride,stride,charge,charge,fumble,coil,lockon',
+                balanced: 'pierce,pierce,stride,stride,charge,charge,phase,steady,steady,steady,coil,lockon' },
             jelly: { tank: 'absorb,absorb,absorb,block,block,wobble,sting,charge,steady,coil',
                 cautious: 'absorb,absorb,wobble,wobble,phase,phase,sting,charge,steady,coil',
                 reckless: 'absorb,absorb,absorb,wobble,power,power,fumble,sting,charge,coil',
@@ -241,6 +262,30 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(out.got.join(), 'core:1', 'only TANK BLOCK gains energy');
         same(out.until.join(), 'fumble:3,power:4', 'LONG FACE: POWER 2 rounds, FUMBLE never extended');
         same(out.balUntil.join(), 'steady:3', 'LONG FACE does nothing on STEADY');
+    });
+    check('ANCHOR signature: rooted, cannot be displaced (push/knockback/pull refuse while live)', () => {
+        const out = J(`(function(){ diceBattleBegin(3);
+            const u = { evolved: 'igloo', element: 'ice', role: 'camper', playStyle: 'balanced', health: 50, maxHealth: 50, x: 0, y: 0 };
+            const f = diceFacesOf(u); const face = diceRoll(u, false, () => (f.indexOf('anchor') + 0.5) / f.length);
+            const anchored = diceAnchored(u), kb = applyKnockback(u, { x: -1, y: 0 }, 0.28), pull = vortexPullImmune(u);
+            diceBattleRound(4); const expired = diceAnchored(u);
+            diceBattleEnd(); return { face, anchored, kb, pull, expired, vx: u.kbVX || 0 }; })()`);
+        same(out.face, 'anchor', 'rolled ANCHOR'); same(out.anchored, true, 'anchored live');
+        same(out.kb, false, 'knockback refused'); same(out.pull, true, 'pull immune'); same(out.vx, 0, 'not moved');
+        same(out.expired, false, 'anchor lasts the round');
+        ok(/diceAnchored\(t\)/.test(rd('js/cardbattle.js')), 'battle push refuses anchored');
+    });
+    check('LOCK-ON signature: PHASE/WOBBLE avoidance does not apply, +15 accuracy provisional', () => {
+        const out = J(`(function(){ diceBattleBegin(3);
+            const u = { evolved: 'divepod', element: 'water', role: 'camper', playStyle: 'balanced', health: 50, maxHealth: 50, x: 0, y: 0 };
+            const f = diceFacesOf(u); const face = diceRoll(u, false, () => (f.indexOf('lockon') + 0.5) / f.length);
+            const t = { evolved: 'jellyram', element: 'core', role: 'brawler', playStyle: 'balanced', health: 50, maxHealth: 50, x: 1, y: 0 };
+            const tf = diceFacesOf(t); diceRoll(t, false, () => (tf.indexOf('wobble') + 0.5) / tf.length);
+            const cutLocked = diceIncomingCut(t, u), cutPlain = diceIncomingCut(t, null);
+            diceBattleEnd(); return { face, locked: true, cutLocked, cutPlain, acc: DICE_LOCKON_ACC }; })()`);
+        same(out.face, 'lockon', 'rolled LOCK-ON'); same(out.cutLocked, 1, 'WOBBLE bypassed');
+        same(out.cutPlain, 0.8, 'WOBBLE cuts without lock-on'); same(out.acc, 0.15, '+15 accuracy provisional');
+        ok(/diceLockOn\(source\)/.test(rd('js/helpers.js')) && /diceLockOn\(u\)/.test(rd('js/cardbattle.js')), 'lock-on wired phase + accuracy');
     });
     console.log('\nTEMPER IS A CARD (owner 2026-12-24: "Temper was supposed to be a card")');
     check('no TEMPER upgrade; TEMPER card in Series 2 pack only, MODIFY, cost 1 provisional', () => {

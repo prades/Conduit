@@ -12,8 +12,12 @@
 // neutral, creature Instinct 3 ticks -> dice upgrade (player opens it from the roster plate and picks by hand — NO auto-select,
 // owner 2026-12-24: "the behavior is just the type of dice that you get"), bonus rolls
 // stack uncapped. Numbers provisional. Deferred: element feeding, tier-2 dice pack, energy overhaul (docs/DICE-CORE.md).
-// The four family dice are the expert proposal of 2026-12-24 (docs/DICE-CORE.md): mollusk d6, spine-leg d8, elemental d8
-// (the +3 SURGE face lives there), jelly d10. Form→family mapping below is the agent's, provisional; an unevolved follower shows
+// The six family dice (docs/DICE-CORE.md): GOLEM d6 stone block (owner 2026-12-24: Igloo Skater, Adobe, Hydra Stone,
+// Rotshard are the new golem species; golem takes the d6), spine-leg d8, elemental d8 (the +3 SURGE face lives there),
+// mollusk d10 hard shell, jelly d10 soft gel, DRONE d12 gunmetal dodecahedron (expert 2026-12-24: d12 spent on drone,
+// programmed redundancy, LOCK-ON signature). Form→family mapping below follows the REAL species table
+// (js/cards.js EQUIP_FORM_SUBCLASS) — the earlier provisional body-plan family reading was wrong (corrected 2026-12-24);
+// an unevolved follower shows
 // an UNFORMED elemental die (its species is not chosen yet).
 // OWNER 2026-12-24 (second pass): glass is a hard staple — no old flat look in this panel; nobody has a four-sided die.
 // OWNER 2026-12-24 (third pass): "why can't you just use 3JS to make a solid freaking dice and don't make a freaking long skinny one
@@ -39,29 +43,37 @@ const DICE_FACES = {
     absorb:  { label: "ABSORB",        note: "It soaks the hit into itself." },
     wobble:  { label: "WOBBLE",        note: "Knocks fail on it; it slips aside after a hit." },
     sting:   { label: "SIGNATURE · SHIELD/STING", note: "Shields a neighbour, or stings on contact." },
+    anchor:  { label: "SIGNATURE · ANCHOR", note: "Rooted: it cannot be moved or displaced this round." },
+    lockon:  { label: "SIGNATURE · LOCK-ON", note: "Its attacks cannot be avoided (PHASE/WOBBLE do not apply) and gain accuracy (+15, provisional)." },
     fumble:  { label: "FUMBLE",        note: "Reckless: hits at x0.75 and hurts itself (10% of its max HP, never below 1 HP). No attack, no recoil." },
 };
 const DICE_FAMILIES = {
-    mollusk:   { label: "MOLLUSK",   shape: "SOLID D6",   sides: 6,  look: "A solid nacre cube, spiral-inlaid. Lands with a thunk, barely rolls — a wall you can read by silhouette.",
-                 faces: ["block", "block", "drawin", "steady", "coil", "shell"], signature: "shell", flaw: "No power, no chase. (Provisional 2026-12-24: one STEADY traded for COIL so every class payoff exists.)", tune: "steady" },
+    golem:     { label: "GOLEM",     shape: "SOLID D6",   sides: 6,  look: "A solid stone block, chiselled seams. Lands with a thunk, barely rolls — built, heavy, simple.",
+                 faces: ["block", "power", "charge", "steady", "coil", "anchor"], signature: "anchor", flaw: "No draw-in, no avoid face as born. It does not pull the fight or slip it; it is the wall.", tune: "steady" },
+    mollusk:   { label: "MOLLUSK",   shape: "SOLID D10",  sides: 10, look: "A solid hard-shell d10, nacre spiral-inlaid. Same shape as the jelly's gel, told apart by shell and faces.",
+                 faces: ["block", "block", "block", "drawin", "drawin", "steady", "steady", "charge", "coil", "shell"], signature: "shell", flaw: "No power, no chase as born. Less spike, more consistency: guard and pull are half the die.", tune: "steady" },
     spineleg:  { label: "SPINE-LEG", shape: "SOLID D8",      sides: 8,  look: "A solid obsidian d8 with bone-tipped points. Fragile and dangerous in the hand.",
                  faces: ["double", "power", "power", "pierce", "stride", "flurry", "steady", "coil"], signature: "flurry", flaw: "No defense face at all. Powerful forms carry a second COIL.", tune: "steady" },
     elemental: { label: "ELEMENTAL", shape: "SOLID D8",      sides: 8,  look: "A solid d8 in its element's colour, glowing from inside. You can't pin weather.",
                  faces: ["phase", "charge", "surge", "stride", "power", "burst", "steady", "coil"], signature: "burst", flaw: "No better-blocking face; hits that land, land full. (Base PHASE x2 -> PHASE + STEADY, expert 2026-12-24: tick/upgrade parity; cautious earns the 2nd PHASE back.)", tune: "steady" },
     jelly:     { label: "JELLY",     shape: "SOLID D10",      sides: 10, look: "A solid gel d10 with bubbles suspended inside. Squashes on landing, wobbles back to shape.",
                  faces: ["absorb", "absorb", "absorb", "wobble", "wobble", "sting", "charge", "steady", "steady", "coil"], signature: "sting", flaw: "Low threat. No double damage, no chase. Hitting it feels wrong.", tune: "steady" },
+    drone:     { label: "DRONE",     shape: "SOLID D12",     sides: 12, look: "A solid gunmetal dodecahedron, machined panels and a glowing lens. It does not spike; it executes its program.",
+                 faces: ["power", "pierce", "pierce", "stride", "stride", "charge", "charge", "phase", "steady", "steady", "coil", "lockon"], signature: "lockon", flaw: "No BLOCK, DRAW-IN, ABSORB or DOUBLE as born. Precision and tempo, never soaking.", tune: "steady" },
 };
-// form id → family (the agent's reading of each form's body plan, provisional — docs/DICE-CORE.md). Anything unlisted falls back by grammar:
-// armoured/shelled → mollusk, sharp/fast → spine-leg, ethereal/elemental → elemental, soft/goo → jelly; the fallback is elemental.
+// form id → dice family, FROM THE REAL SPECIES TABLE (js/cards.js EQUIP_FORM_SUBCLASS; spinelegged → spineleg).
+// Counts (28 forms incl. Static Orb aside): spine-legged 6, mollusk 6, elemental 4, drone 4, jelly 3, golem 5.
+// DRONE d12 (expert 2026-12-24): Static Orb, Rimestar, Divepod, Thermite Burrower.
+// Legacy retired forms have no subclass; their mapping stays the old provisional body-plan reading.
 const DICE_FORM_FAMILY = {
-    hammerslug: "mollusk", hornshell: "mollusk", hovershell: "mollusk", igloo: "mollusk", divepod: "mollusk", hydrastone: "mollusk",
-    coralcrab: "mollusk", warden: "mollusk", petal: "mollusk",
-    quillstone: "spineleg", blightspider: "spineleg", electroskink: "spineleg", thermite: "spineleg", dustjaw: "spineleg",
-    dustfeeler: "spineleg", maw: "spineleg", shrub: "spineleg",
-    jellyram: "jelly", gooproxy: "jelly", seeper: "jelly", caldera: "jelly", sundew: "jelly",
-    thunderhead: "elemental", voidstar: "elemental", embercowl: "elemental", rimestar: "elemental", rotshard: "elemental",
-    mimic: "elemental", tidestrider: "elemental", adobe: "elemental", bloom: "elemental", reaver: "elemental", serpent: "elemental",
-    manta: "elemental", halo: "elemental", prism: "elemental", voltring: "elemental", staticorb: "elemental",
+    igloo: "golem", adobe: "golem", hydrastone: "golem", rotshard: "golem", coralcrab: "golem",   // GOLEM (owner 2026-12-24; Stonepetal moved spine-legged -> golem)
+    sundew: "mollusk", voidstar: "mollusk", hornshell: "mollusk", dustjaw: "mollusk", hovershell: "mollusk", hammerslug: "mollusk",
+    quillstone: "spineleg", seeper: "spineleg", electroskink: "spineleg", dustfeeler: "spineleg", tidestrider: "spineleg", blightspider: "spineleg",
+    maw: "elemental", embercowl: "elemental", thunderhead: "elemental", shrub: "elemental",
+    mimic: "jelly", jellyram: "jelly", gooproxy: "jelly",
+    staticorb: "drone", rimestar: "drone", divepod: "drone", thermite: "drone",
+    warden: "mollusk", petal: "mollusk", caldera: "jelly",   // legacy, provisional
+    bloom: "elemental", reaver: "elemental", serpent: "elemental", manta: "elemental", halo: "elemental", prism: "elemental", voltring: "elemental",   // legacy, provisional
 };
 // ── BEHAVIOR TRAITS = THE TYPE OF DICE YOU GET (owner 2026-12-24: behavior styles are headline; "I don't think we need
 // to have the auto select thing anymore. The behavior is just the type of dice that you get"). The four behaviors are the
@@ -78,11 +90,17 @@ const DICE_TRAITS = {
     balanced:   { label: "BALANCED",   read: "steady — one extra STEADY face, ticks and upgrades come sooner", svg: '<path d="M3 15 H21"/><circle cx="12" cy="8" r="2.6"/><path d="M6 19.5 H18"/>' },
 };
 const DICE_TRAIT_LAYOUTS = {
+    golem: {
+        tank:       ["block", "block", "drawin", "charge", "coil", "anchor"],
+        cautious:   ["block", "phase", "power", "steady", "coil", "anchor"],
+        reckless:   ["double", "power", "charge", "fumble", "coil", "anchor"],
+        balanced:   ["block", "power", "steady", "steady", "coil", "anchor"],
+    },
     mollusk: {
-        tank:       ["block", "block", "drawin", "charge", "coil", "shell"],
-        cautious:   ["block", "phase", "drawin", "steady", "coil", "shell"],
-        reckless:   ["double", "power", "drawin", "fumble", "coil", "shell"],
-        balanced:   ["block", "drawin", "steady", "steady", "coil", "shell"],
+        tank:       ["block", "block", "block", "drawin", "drawin", "charge", "charge", "steady", "coil", "shell"],
+        cautious:   ["block", "block", "phase", "phase", "drawin", "steady", "steady", "charge", "coil", "shell"],
+        reckless:   ["double", "power", "power", "block", "drawin", "drawin", "fumble", "charge", "coil", "shell"],
+        balanced:   ["block", "block", "drawin", "drawin", "steady", "steady", "steady", "charge", "coil", "shell"],
     },
     spineleg: {
         tank:       ["block", "block", "power", "pierce", "stride", "flurry", "steady", "coil"],
@@ -101,6 +119,12 @@ const DICE_TRAIT_LAYOUTS = {
         cautious:   ["absorb", "absorb", "wobble", "wobble", "phase", "phase", "sting", "charge", "steady", "coil"],
         reckless:   ["absorb", "absorb", "absorb", "wobble", "power", "power", "fumble", "sting", "charge", "coil"],
         balanced:   ["absorb", "absorb", "wobble", "wobble", "sting", "charge", "steady", "steady", "steady", "coil"],
+    },
+    drone: {
+        tank:       ["block", "block", "power", "pierce", "pierce", "stride", "stride", "charge", "charge", "steady", "coil", "lockon"],
+        cautious:   ["power", "pierce", "stride", "stride", "charge", "charge", "phase", "phase", "steady", "steady", "coil", "lockon"],
+        reckless:   ["double", "power", "power", "pierce", "pierce", "stride", "stride", "charge", "charge", "fumble", "coil", "lockon"],
+        balanced:   ["pierce", "pierce", "stride", "stride", "charge", "charge", "phase", "steady", "steady", "steady", "coil", "lockon"],
     },
 };
 // which behavior a follower carries: its PLAY STYLE is the trait (owner correction 2026-12-24 — the four behaviors are the
@@ -193,12 +217,16 @@ function diceTraitBadge(a, cls, glyphOnly) {
 // d6 = cube, d8 = regular octahedron (spine-leg AND elemental, identical proportions — no long skinny crystal),
 // d10 = pentagonal trapezohedron (ten kite faces). Every die is roughly as tall as it is wide, like a manufactured die.
 function _diceGeom(famId) {
-    if (famId === "mollusk") {   // the cube
+    if (famId === "golem") {   // the stone block cube
         const v = [], h = 0.78;
         for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) v.push([x * h, y * h, z * h]);
         return { v, f: [[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]], bevel: 0.11 };
     }
-    if (famId === "jelly") {   // a true d10: two apexes, two rings of five — squat and solid, NEVER a pyramid/d4
+    if (famId === "drone") {   // a true d12: pentagonal dodecahedron, chunky (expert 2026-12-24)
+        const v = [[-0.62,-0.62,-0.62],[-0.62,-0.62,0.62],[-0.62,0.62,-0.62],[-0.62,0.62,0.62],[0.62,-0.62,-0.62],[0.62,-0.62,0.62],[0.62,0.62,-0.62],[0.62,0.62,0.62],[0,-1.0032,-0.3832],[0,-1.0032,0.3832],[0,1.0032,-0.3832],[0,1.0032,0.3832],[-0.3832,0,-1.0032],[-0.3832,0,1.0032],[0.3832,0,-1.0032],[0.3832,0,1.0032],[-1.0032,-0.3832,0],[-1.0032,0.3832,0],[1.0032,-0.3832,0],[1.0032,0.3832,0]];
+        return { v, f: [[4,8,0,12,14],[1,9,5,15,13],[14,12,2,10,6],[13,15,7,11,3],[8,9,1,16,0],[2,17,3,11,10],[9,8,4,18,5],[7,19,6,10,11],[0,16,17,2,12],[16,1,13,3,17],[18,4,14,6,19],[5,18,19,7,15]], bevel: 0.1 };
+    }
+    if (famId === "jelly" || famId === "mollusk") {   // a true d10: jelly soft gel / mollusk hard shell, same shape: two apexes, two rings of five — squat and solid, NEVER a pyramid/d4
         const v = [[0, 1.04, 0], [0, -1.04, 0]];
         for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; v.push([Math.cos(a), 0.40, Math.sin(a)]); }
         for (let k = 0; k < 5; k++) { const a = (k + 0.5) / 5 * Math.PI * 2; v.push([Math.cos(a), -0.40, Math.sin(a)]); }
@@ -212,7 +240,7 @@ function _diceGeom(famId) {
     const v = [[0, r, 0], [0, -r, 0], [r, 0, 0], [0, 0, r], [-r, 0, 0], [0, 0, -r]];
     return { v, f: [[0,2,3],[0,3,4],[0,4,5],[0,5,2],[1,3,2],[1,4,3],[1,5,4],[1,2,5]], bevel: 0.12 };
 }
-const _DICE_TINT = { mollusk: [232, 220, 196], spineleg: [120, 130, 160], elemental: null, jelly: [140, 230, 220] };   // elemental: the follower's element colour
+const _DICE_TINT = { golem: [168, 152, 132], mollusk: [232, 220, 196], spineleg: [120, 130, 160], elemental: null, jelly: [140, 230, 220], drone: [150, 170, 196] };   // elemental: the follower's element colour
 function _diceHexRgb(hex) { const n = parseInt(String(hex || "#8fe3ff").replace("#", ""), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
 function _diceCss(rgb, a) { return "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + "," + (a == null ? 1 : a) + ")"; }
 function _diceShade(rgb, k) { return rgb.map(m => Math.max(0, Math.min(255, Math.round(m * k)))); }
@@ -238,6 +266,8 @@ function _diceGlyph(g, face, x, y, r, col) {
     else if (face === "absorb") { g.beginPath(); g.moveTo(0, -0.9 * r); g.quadraticCurveTo(0.72 * r, 0.05 * r, 0.55 * r, 0.45 * r); g.quadraticCurveTo(0.38 * r, 0.88 * r, 0, 0.88 * r); g.quadraticCurveTo(-0.38 * r, 0.88 * r, -0.55 * r, 0.45 * r); g.quadraticCurveTo(-0.72 * r, 0.05 * r, 0, -0.9 * r); g.stroke(); circ(0, 0.32, 0.16, true); }
     else if (face === "wobble") { g.beginPath(); for (let k = 0; k <= 24; k++) { const t = k / 24, px = (-0.85 + t * 1.7) * r, py = Math.sin(t * Math.PI * 3) * 0.42 * r; k ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke(); }
     else if (face === "sting") { g.beginPath(); g.arc(0, -0.1 * r, 0.68 * r, Math.PI, 0); g.stroke(); for (const o of [-0.45, 0, 0.45]) { g.beginPath(); g.moveTo(o * r, -0.08 * r); g.quadraticCurveTo((o + 0.22) * r, 0.4 * r, o * r, 0.85 * r); g.stroke(); } }
+    else if (face === "lockon") { circ(0, 0, 0.62); circ(0, 0, 0.3); circ(0, 0, 0.11, true); line(0, -0.9, 0, -0.5); line(0, 0.5, 0, 0.9); line(-0.9, 0, -0.5, 0); line(0.5, 0, 0.9, 0); }
+    else if (face === "anchor") { circ(0, -0.62, 0.2); line(0, -0.42, 0, 0.72); line(-0.42, -0.18, 0.42, -0.18); g.beginPath(); g.arc(0, 0.18, 0.62, Math.PI * 0.15, Math.PI * 0.85); g.stroke(); line(-0.62, 0.32, -0.82, 0.05); line(0.62, 0.32, 0.82, 0.05); }
     else if (face === "fumble") { line(-0.55, -0.7, 0.1, 0.1); line(0.1, 0.1, -0.25, 0.8); circ(0.45, 0.55, 0.18, true); }
     else circ(0, 0, 0.4);
     g.restore();
@@ -246,7 +276,9 @@ function _diceGlyph(g, face, x, y, r, col) {
 function _diceFaceTexture(THREE, famId, face, tint, seed) {
     const cv = document.createElement("canvas"); cv.width = cv.height = 256;
     const g = cv.getContext("2d");
-    const pal = famId === "mollusk" ? { hi: [250, 240, 216], mid: [232, 214, 178], lo: [188, 158, 116], glyph: "#5b4632", ring: "rgba(122,90,54,0.55)" }
+    const pal = famId === "drone" ? { hi: [118, 134, 156], mid: [62, 76, 96], lo: [26, 34, 48], glyph: "#eaf4ff", ring: "rgba(190,220,255,0.55)" }
+        : famId === "golem" ? { hi: [196, 182, 160], mid: [150, 134, 112], lo: [96, 84, 68], glyph: "#2e261c", ring: "rgba(46,38,28,0.6)" }
+        : famId === "mollusk" ? { hi: [250, 240, 216], mid: [232, 214, 178], lo: [188, 158, 116], glyph: "#5b4632", ring: "rgba(122,90,54,0.55)" }
         : famId === "spineleg" ? { hi: [62, 74, 104], mid: [30, 38, 58], lo: [10, 13, 24], glyph: "#ffffff", ring: "rgba(190,210,255,0.5)" }
         : famId === "jelly" ? { hi: [176, 248, 234], mid: [72, 205, 190], lo: [20, 130, 140], glyph: "#ffffff", ring: "rgba(255,255,255,0.55)" }
         : { hi: _diceMix(tint, [255, 255, 255], 0.22), mid: _diceShade(tint, 0.78), lo: _diceShade(tint, 0.38), glyph: (tint[0] * 0.3 + tint[1] * 0.59 + tint[2] * 0.11) > 165 ? "#14213d" : "#ffffff", ring: "rgba(20,33,61,0.4)" };
@@ -254,7 +286,24 @@ function _diceFaceTexture(THREE, famId, face, tint, seed) {
     grad.addColorStop(0, _diceCss(pal.hi)); grad.addColorStop(0.5, _diceCss(pal.mid)); grad.addColorStop(1, _diceCss(pal.lo));
     g.fillStyle = grad; g.fillRect(0, 0, 256, 256);
     const rnd = k => { const x = Math.sin(seed * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
-    if (famId === "mollusk") {   // nacre spiral inlay
+    if (famId === "drone") {   // machined gunmetal panels: seams, rivets, vents; LOCK-ON face a glowing lens
+        g.strokeStyle = "rgba(8,12,20,0.65)"; g.lineWidth = 5; g.strokeRect(10, 10, 236, 236);
+        g.lineWidth = 3; g.beginPath(); g.moveTo(10, 86); g.lineTo(246, 86); g.moveTo(170, 10); g.lineTo(170, 246); g.stroke();
+        g.fillStyle = "rgba(220,238,255,0.75)";
+        for (const [rx, ry] of [[24,24],[232,24],[24,232],[232,232],[182,24],[24,98]]) { g.beginPath(); g.arc(rx, ry, 4, 0, Math.PI * 2); g.fill(); }
+        g.strokeStyle = "rgba(190,220,255,0.4)"; g.lineWidth = 4;
+        for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(26, 200 + k * 14); g.lineTo(96, 200 + k * 14); g.stroke(); }
+        if (face === "lockon") { const lens = g.createRadialGradient(128, 128, 4, 128, 128, 74);
+            lens.addColorStop(0, "rgba(255,255,255,0.95)"); lens.addColorStop(0.35, "rgba(140,220,255,0.65)"); lens.addColorStop(1, "rgba(20,60,110,0.1)");
+            g.fillStyle = lens; g.beginPath(); g.arc(128, 128, 74, 0, Math.PI * 2); g.fill(); }
+    } else if (famId === "golem") {   // chiselled stone: seams, cracks, grit
+        g.strokeStyle = "rgba(52,42,30,0.5)"; g.lineWidth = 4;
+        g.strokeRect(14, 14, 228, 228);
+        g.lineWidth = 2.5; g.beginPath();
+        g.moveTo(20, 70); g.lineTo(80, 96); g.lineTo(118, 84); g.moveTo(236, 180); g.lineTo(178, 158); g.lineTo(150, 186);
+        g.moveTo(60, 236); g.lineTo(88, 190); g.stroke();
+        for (let k = 0; k < 130; k++) { g.fillStyle = "rgba(40,32,22," + (0.08 + rnd(k) * 0.2) + ")"; g.beginPath(); g.arc(rnd(k + 7) * 256, rnd(k + 31) * 256, 1 + rnd(k + 3) * 2.4, 0, Math.PI * 2); g.fill(); }
+    } else if (famId === "mollusk") {   // nacre spiral inlay
         g.strokeStyle = "rgba(150,110,70,0.4)"; g.lineWidth = 3;
         for (const rr of [86, 66, 47]) { g.beginPath(); g.arc(128, 128, rr, 0.4, Math.PI * 1.8); g.stroke(); }
         g.strokeStyle = "rgba(255,255,255,0.35)"; g.lineWidth = 10;
@@ -387,7 +436,9 @@ function diceCoreMount(cv, a, state, root) {
         const fill = new THREE.DirectionalLight(0xbcd4ff, 0.32); fill.position.set(3, -1.4, 2.6); scene.add(fill);
         const disposables = [];
         const track = x => { disposables.push(x); return x; };
-        const matBase = d.family === "mollusk" ? { roughness: 0.34, metalness: 0.04, clearcoat: 0.75, clearcoatRoughness: 0.32 }
+        const matBase = d.family === "drone" ? { roughness: 0.34, metalness: 0.72, clearcoat: 0.7, clearcoatRoughness: 0.24 }
+            : d.family === "golem" ? { roughness: 0.82, metalness: 0.02, clearcoat: 0.08, clearcoatRoughness: 0.6 }
+            : d.family === "mollusk" ? { roughness: 0.3, metalness: 0.04, clearcoat: 0.85, clearcoatRoughness: 0.28 }
             : d.family === "spineleg" ? { roughness: 0.24, metalness: 0.22, clearcoat: 1, clearcoatRoughness: 0.18 }
             : d.family === "jelly" ? { roughness: 0.16, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.12, transparent: true, opacity: 0.9 }
             : { roughness: 0.2, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.14, emissive: new THREE.Color(tint[0] / 255, tint[1] / 255, tint[2] / 255), emissiveIntensity: 0.22 };
@@ -397,7 +448,7 @@ function diceCoreMount(cv, a, state, root) {
             tex.anisotropy = maxAniso;
             return track(new THREE.MeshPhysicalMaterial({ ...matBase, map: tex }));
         });
-        const bevelCol = d.family === "mollusk" ? [214, 192, 154] : d.family === "spineleg" ? [64, 78, 110]
+        const bevelCol = d.family === "drone" ? [44, 56, 74] : d.family === "golem" ? [110, 96, 78] : d.family === "mollusk" ? [214, 192, 154] : d.family === "spineleg" ? [64, 78, 110]
             : d.family === "jelly" ? [96, 214, 200] : _diceShade(tint, 0.62);
         materials.push(track(new THREE.MeshPhysicalMaterial({ ...matBase, color: new THREE.Color(bevelCol[0] / 255, bevelCol[1] / 255, bevelCol[2] / 255) })));
         const die = new THREE.Group();
@@ -405,7 +456,7 @@ function diceCoreMount(cv, a, state, root) {
         mesh.castShadow = true; mesh.receiveShadow = true;
         die.add(mesh);
         const edges = new THREE.LineSegments(track(new THREE.EdgesGeometry(mesh.geometry, 12)),
-            track(new THREE.LineBasicMaterial({ color: d.family === "mollusk" ? 0x8a6c44 : 0xffffff, transparent: true, opacity: d.family === "mollusk" ? 0.4 : 0.34 })));
+            track(new THREE.LineBasicMaterial({ color: d.family === "golem" ? 0x3a3024 : d.family === "mollusk" ? 0x8a6c44 : 0xffffff, transparent: true, opacity: d.family === "golem" || d.family === "mollusk" ? 0.45 : 0.34 })));
         die.add(edges);
         if (d.family === "spineleg") {   // bone caps on the six points — still a solid die, not a caltrop
             const capGeo = track(new THREE.SphereGeometry(0.062, 18, 14));
@@ -496,11 +547,11 @@ function diceCorePanel(a, onBack) {
     stage.appendChild(_dcEl("div", "dc-drag", "DRAG TO ROTATE"));
     stage.appendChild(_dcEl("div", "dc-look", d.fam.look));
     {   // every shape there is, side by side (owner 2026-12-24: "make sure that different dice shapes are possible...
-        // we have the other dice options available"): mollusk d6 cube, spine-leg d8, elemental d8, jelly d10 gel.
+        // we have the other dice options available"): golem d6, spine-leg d8, elemental d8, mollusk d10 shell, jelly d10 gel, drone d12 gunmetal.
         const strip = _dcEl("div", "dc-shapes");
         strip.appendChild(_dcEl("div", "dc-shapes-h", "THE SHAPES — BY SPECIES"));
         const row = _dcEl("div", "dc-shapes-row");
-        for (const famId of ["mollusk", "spineleg", "elemental", "jelly"]) {
+        for (const famId of ["golem", "spineleg", "elemental", "mollusk", "jelly", "drone"]) {
             const F = DICE_FAMILIES[famId], cell = _dcEl("div", "dc-shape" + (famId === d.family ? " on" : ""));
             const ic = _dcEl("canvas", "dc-shape-ic"); ic.width = 96; ic.height = 96;
             try { _diceIcon(ic.getContext("2d"), { evolved: Object.keys(DICE_FORM_FAMILY).find(k => DICE_FORM_FAMILY[k] === famId), element: a && a.element }, F.signature); } catch (e) {}
@@ -701,9 +752,10 @@ function diceFumbleRecoil(u) {
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: u.x, y: (u.y || 0) - 0.7, text: "FUMBLE -" + amt, color: "#ff7a52", size: 13, life: 70, vy: -0.04 });
     return amt;
 }
-function diceIncomingCut(u) {
+function diceIncomingCut(u, source) {
     let k = 1;
-    for (const f of diceLiveFaces(u)) if (DICE_BATTLE.cut[f.face]) k *= Math.max(0.3, DICE_BATTLE.cut[f.face] - 0.1 * (f.temper || 0));
+    const locked = source && diceLockOn(source);   // LOCK-ON: WOBBLE avoidance does not apply
+    for (const f of diceLiveFaces(u)) if (DICE_BATTLE.cut[f.face] && !(locked && f.face === "wobble")) k *= Math.max(0.3, DICE_BATTLE.cut[f.face] - 0.1 * (f.temper || 0));
     return k;
 }
 function dicePhaseEat(u) {
@@ -716,15 +768,20 @@ function dicePhaseEat(u) {
 function dicePierces(u) { return diceFaceLive(u, "pierce"); }
 function diceStrideOf(u) { return diceLiveFaces(u).filter(f => f.face === "stride").length; }
 function diceDrawIn(u) { return diceFaceLive(u, "drawin"); }
+function diceAnchored(u) { return diceFaceLive(u, "anchor"); }   // GOLEM signature ANCHOR (owner+expert 2026-12-24): rooted, cannot be displaced (js/cardbattle.js cardBattlePush, js/combat.js applyKnockback)
+function diceLockOn(u) { return diceFaceLive(u, "lockon"); }   // DRONE signature LOCK-ON (expert 2026-12-24): attacks cannot be avoided (PHASE/WOBBLE), +15 accuracy provisional (js/helpers.js, js/cardbattle.js _cbRolls)
+const DICE_LOCKON_ACC = 0.15;
 function diceFaceLabel(face) { return DICE_FACES[face] ? DICE_FACES[face].label : String(face || "").toUpperCase(); }
 function diceLiveLabel(u) { const f = diceLiveFaces(u); return f.length ? f.map(x => diceFaceLabel(x.face) + (x.temper ? " TEMPERED" + (x.temper > 1 ? " x" + x.temper : "") : "")).join(" + ") : ""; }
 // THE DICE ICON (owner 2026-12-24: the old flat glyph alone was "not a very good dice icon"): a solid die drawn per family —
-// mollusk isometric cube d6, spine-leg/elemental octahedron d8, jelly trapezohedron d10 — shaded facets in the species
+// golem isometric stone cube d6, spine-leg/elemental octahedron d8, mollusk shell / jelly gel trapezohedron d10 — shaded facets in the species
 // material, glass sweep, engraved medallion with the face glyph. Same shapes/materials as the 3D die in the panel.
 function _diceIcon(g, a, face) {
     const d = diceCoreOf(a), fam = d.family;
     const tint = _DICE_TINT[fam] || _diceHexRgb(typeof _uiColour === "function" ? _uiColour(a && a.element) : "#8fe3ff");
-    const pal = fam === "mollusk" ? { hi: [250, 240, 216], mid: [232, 214, 178], lo: [188, 158, 116], glyph: "#5b4632", edge: "rgba(90,66,38,0.85)" }
+    const pal = fam === "drone" ? { hi: [126, 144, 168], mid: [66, 82, 104], lo: [30, 40, 56], glyph: "#eaf4ff", edge: "rgba(200,228,255,0.9)" }
+        : fam === "golem" ? { hi: [198, 184, 162], mid: [150, 134, 112], lo: [98, 86, 70], glyph: "#2e261c", edge: "rgba(46,38,28,0.9)" }
+        : fam === "mollusk" ? { hi: [250, 240, 216], mid: [232, 214, 178], lo: [188, 158, 116], glyph: "#5b4632", edge: "rgba(90,66,38,0.85)" }
         : fam === "spineleg" ? { hi: [108, 128, 178], mid: [52, 68, 112], lo: [22, 30, 56], glyph: "#ffffff", edge: "rgba(214,228,255,0.9)" }
         : fam === "jelly" ? { hi: [186, 250, 238], mid: [72, 205, 190], lo: [18, 124, 134], glyph: "#ffffff", edge: "rgba(255,255,255,0.85)" }
         : { hi: _diceMix(tint, [255, 255, 255], 0.38), mid: _diceShade(tint, 0.92), lo: _diceShade(tint, 0.45),
@@ -735,12 +792,23 @@ function _diceIcon(g, a, face) {
     g.save();
     g.shadowColor = "rgba(0,0,0,0.55)"; g.shadowBlur = 5; g.shadowOffsetY = 3;
     let silhouette;
-    if (fam === "mollusk") {   // solid cube, three faces
+    if (fam === "drone") {   // solid d12 dodecahedron, pentagon facets, gunmetal panels
+        silhouette = [[48, 4], [84, 24], [92, 58], [70, 88], [26, 88], [4, 58], [12, 24]];
+        poly([[48, 4], [84, 24], [68, 42], [48, 32], [28, 42], [12, 24]], C(pal.hi));
+        poly([[12, 24], [28, 42], [30, 68], [4, 58]], C(pal.mid));
+        poly([[84, 24], [92, 58], [66, 68], [68, 42]], C(_diceShade(pal.mid, 0.82)));
+        poly([[28, 42], [48, 32], [68, 42], [66, 68], [48, 78], [30, 68]], C(_diceMix(pal.mid, pal.lo, 0.4)));
+        poly([[30, 68], [48, 78], [26, 88], [4, 58]], C(_diceShade(pal.lo, 1.15)));
+        poly([[66, 68], [92, 58], [70, 88], [48, 78]], C(pal.lo));
+        g.shadowBlur = 0; g.shadowOffsetY = 0;
+        g.fillStyle = "rgba(220,238,255,0.8)";
+        for (const [rx, ry] of [[20, 34], [76, 34], [48, 14]]) { g.beginPath(); g.arc(rx, ry, 2.2, 0, Math.PI * 2); g.fill(); }
+    } else if (fam === "golem") {   // solid stone cube, three faces
         silhouette = [[48, 8], [82, 27], [82, 65], [48, 84], [14, 65], [14, 27]];
         poly([[48, 8], [82, 27], [48, 46], [14, 27]], C(pal.hi));
         poly([[14, 27], [48, 46], [48, 84], [14, 65]], C(pal.mid));
         poly([[82, 27], [48, 46], [48, 84], [82, 65]], C(pal.lo));
-    } else if (fam === "jelly") {   // solid d10 trapezohedron, kite facets, bubbles in the gel
+    } else if (fam === "jelly" || fam === "mollusk") {   // solid d10 trapezohedron, kite facets (jelly bubbles / mollusk shell spiral)
         silhouette = [[48, 5], [75, 29], [87, 57], [48, 91], [9, 57], [21, 29]];
         poly([[48, 5], [75, 29], [48, 40], [21, 29]], C(pal.hi));
         poly([[21, 29], [48, 40], [28, 60], [9, 57]], C(pal.mid));
@@ -749,9 +817,11 @@ function _diceIcon(g, a, face) {
         poly([[87, 57], [48, 91], [68, 60]], C(pal.lo));
         poly([[48, 40], [68, 60], [48, 91], [28, 60]], C(_diceMix(pal.mid, pal.lo, 0.45)));
         g.shadowBlur = 0; g.shadowOffsetY = 0;
-        for (const [bx, by, br] of [[30, 38, 4], [66, 44, 3], [38, 72, 3.4], [60, 74, 2.6]]) {
+        if (fam === "jelly") for (const [bx, by, br] of [[30, 38, 4], [66, 44, 3], [38, 72, 3.4], [60, 74, 2.6]]) {
             g.beginPath(); g.arc(bx, by, br, 0, Math.PI * 2); g.fillStyle = "rgba(255,255,255,0.35)"; g.fill();
             g.strokeStyle = "rgba(255,255,255,0.7)"; g.lineWidth = 1.2; g.stroke(); }
+        else { g.strokeStyle = "rgba(122,90,54,0.65)"; g.lineWidth = 2;   // mollusk: nacre spiral on the shell
+            for (const rr of [15, 10, 5.5]) { g.beginPath(); g.arc(48, 52, rr, 0.4, Math.PI * 1.85); g.stroke(); } }
     } else {   // solid d8 octahedron (spine-leg obsidian / elemental lit from inside)
         silhouette = [[48, 5], [85, 48], [48, 91], [11, 48]];
         poly([[48, 5], [11, 48], [48, 48]], C(pal.hi));
@@ -773,7 +843,7 @@ function _diceIcon(g, a, face) {
     // engraved medallion + face glyph, readable at chip size
     g.save();
     g.beginPath(); g.arc(48, 50, 17, 0, Math.PI * 2);
-    g.fillStyle = fam === "mollusk" ? "rgba(255,250,236,0.55)" : "rgba(8,14,30,0.34)"; g.fill();
+    g.fillStyle = fam === "mollusk" || fam === "golem" ? "rgba(255,250,236,0.55)" : "rgba(8,14,30,0.34)"; g.fill();
     g.strokeStyle = face === "coil" ? "#ffd97a" : pal.edge; g.lineWidth = 2.2; g.stroke();
     _diceGlyph(g, face, 49.5, 51.5, 11.5, "rgba(0,0,0,0.45)");
     _diceGlyph(g, face, 48, 50, 11.5, face === "coil" ? "#ffd97a" : pal.glyph);

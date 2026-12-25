@@ -37,7 +37,7 @@ function findChromium() {
 }
 
 const SPECIES = ['spinelegged', 'mollusk', 'elemental', 'drone', 'jelly'];   // (spinelegged: the Crustacean, renamed in build 2026-11-08h)
-const COLOURS = { spinelegged: '#e7ad78', mollusk: '#e3d6ff', elemental: '#f2f7ff', drone: '#b6c4d6', jelly: '#e39cff' };   // CHITIN AMBER, NACRE, PRISM WHITE, GUNMETAL, GEL ORCHID (docs/UI-STYLE.md)
+const COLOURS = { spinelegged: '#e7ad78', mollusk: '#e3d6ff', elemental: '#f2f7ff', drone: '#b6c4d6', jelly: '#e39cff', golem: '#c9b18c' };   // golem STONE, agent's provisional (owner 2026-12-24 species)   // CHITIN AMBER, NACRE, PRISM WHITE, GUNMETAL, GEL ORCHID (docs/UI-STYLE.md)
 const RACES = ['ant', 'beetle', 'scorpion', 'spider', 'mantis', 'moth'];   // (and the roly-poly from build 2026-11-13aa till it was deleted, 2026-12-11: docs/ELECTRIC-BREED.md)
 const EMBLEM_RACES = RACES.slice();   // the races with an emblem: every one
 const SHORT = { slashing: 'SLASH', piercing: 'PIERCE', projectile: 'SHOT', crushing: 'CRUSH', earthquake: 'QUAKE', elemental: 'ELEM' };   // approved: "Short words"
@@ -198,7 +198,7 @@ function measure(w, h) {
         }
     });
     await check('every backdrop with a species is the approved one (design/ui-mocks/part2-looks-art.js backdrop3, "small"), for each element, class and species (90), bar 0.38 written for .38 and an xlink:href beside the href', () => {
-        const bad = J(`(function(){ const out = []; for (const el of CARD_ART_ELEMENTS) for (const cls of CARD_ART_CLASSES) for (const sp of CARD_ART_SPECIES) {
+        const bad = J(`(function(){ const out = []; for (const el of CARD_ART_ELEMENTS) for (const cls of CARD_ART_CLASSES) for (const sp of CARD_ART_SPECIES.filter(x => x !== 'golem')) {   // golem: no approved mock yet, provisional
             const col = sp === 'elemental' ? cardArtElementColour(el) : __P2.THEMES[sp].col, want = __P2.backdrop3(el, cls, sp, 'small').split('color="' + col + '" opacity=".38">').join('color="' + col + '" opacity="0.38">').replace(/<use href="#(\\w+)" x="300"/, '<use href="#$1" xlink:href="#$1" x="300"');
             if (cardArtMixSvg(el, cls, sp) !== want) out.push(el + ' ' + cls + ' ' + sp); } return out; })()`);
         same(bad.join(', '), '', 'not as approved');
@@ -206,9 +206,9 @@ function measure(w, h) {
 
     group('THE EMBLEMS (js/cardart.js CARD_ART_EMBLEMS)');
     await check('fourteen: the five species\' and the nine elements\' (WATER\'s since stage 4, GROUND\'s since its stage 4) (the six enemy races\' went with the creatures, 2026-12-11), each the approved drawing in its approved colour; BLOOM\'s (build 2026-11-08i, approved 2026-11-08) in its pink (the roly-poly\'s, build 2026-11-14h, deleted with it 2026-12-11)', () => {
-        same(J('Object.keys(CARD_ART_EMBLEMS).sort().join()'), J('CARD_ART_SPECIES.concat(CARD_ART_ELEMENTS).sort().join()'), 'the emblems'); same(J('Object.keys(CARD_ART_EMBLEMS)').length, 14, 'how many (WATER\'s since stage 4, docs/WATER-LINE.md, and GROUND\'s since its stage 4, docs/GROUND-LINE.md §5.8: the agent\'s, provisional)'); same(J('CARD_ART_EMBLEMS.blossom.col'), '#ff7ab8', 'BLOOM\'s colour'); same(J('CARD_ART_EMBLEMS.water.col'), '#2f8cff', 'WATER\'s colour');
+        same(J('Object.keys(CARD_ART_EMBLEMS).sort().join()'), J('CARD_ART_SPECIES.concat(CARD_ART_ELEMENTS).sort().join()'), 'the emblems'); same(J('Object.keys(CARD_ART_EMBLEMS)').length, 15, 'how many (WATER\'s since stage 4, docs/WATER-LINE.md, and GROUND\'s since its stage 4, docs/GROUND-LINE.md §5.8: the agent\'s, provisional)'); same(J('CARD_ART_EMBLEMS.blossom.col'), '#ff7ab8', 'BLOOM\'s colour'); same(J('CARD_ART_EMBLEMS.water.col'), '#2f8cff', 'WATER\'s colour');
         same(J('typeof CARD_ART_RACES + typeof DMG_RACE'), 'undefinedundefined', 'the races (gone)'); same(J('CARD_ART_ELEMENTS.slice().sort().join()'), J('ELEMENTS.filter(e => !e.none && !e.nocard).map(e => e.id).sort().join()'), 'the elements (NO ELEMENT has none: build 2026-11-09s; GROUND\'s comes with its cards, `nocard` till then: docs/GROUND-LINE.md §5 stage 4)');
-        for (const k of J('Object.keys(CARD_ART_EMBLEMS)').filter(k => k !== 'blossom' && k !== 'water' && k !== 'ground'))   /* (GROUND's, its stage 4, the agent's quick draft: no approved mock to match yet, docs/GROUND-LINE.md §5.8) */ { same(J(`cardArtEmblemPath(${JSON.stringify(k)}) === __P2.ICONS[${JSON.stringify(k)}].d`), true, k + ' is not the approved drawing'); same(J(`CARD_ART_EMBLEMS[${JSON.stringify(k)}].col`), J(`__P2.ICONS[${JSON.stringify(k)}].col`), k + '\'s colour'); }
+        for (const k of J('Object.keys(CARD_ART_EMBLEMS)').filter(k => k !== 'blossom' && k !== 'water' && k !== 'ground' && k !== 'golem'))   /* (GROUND's, its stage 4, the agent's quick draft: no approved mock to match yet, docs/GROUND-LINE.md §5.8) */ { same(J(`cardArtEmblemPath(${JSON.stringify(k)}) === __P2.ICONS[${JSON.stringify(k)}].d`), true, k + ' is not the approved drawing'); same(J(`CARD_ART_EMBLEMS[${JSON.stringify(k)}].col`), J(`__P2.ICONS[${JSON.stringify(k)}].col`), k + '\'s colour'); }
         for (const sp of SPECIES) same(J(`CARD_ART_EMBLEMS[${JSON.stringify(sp)}].col`), COLOURS[sp], sp + ' is not in its species\' colour');
     });
     await check('each is one flat shape on a 32-unit square: one path, every number of it inside the square, in one colour (its cut-outs are wound against it, so the ordinary fill leaves them open)', () => {
@@ -234,7 +234,7 @@ function measure(w, h) {
         }
         same(J('(s => (s.match(/M/g) || []).length)(cardArtOrderSvg("all"))'), 3, 'ALL: three cards'); same(J('(s => (s.match(/M/g) || []).length)(cardArtOrderSvg("run"))'), 2, 'RUN: two chevrons'); same(J('(s => (s.match(/M/g) || []).length)(cardArtOrderSvg("attack"))'), 3, 'ATTACK: three slashes'); same(J('(s => (s.match(/M/g) || []).length)(cardArtOrderSvg("come"))'), 13, 'COME: four chevrons (two bars and a knee each) round a dot'); same(J('(s => (s.match(/M/g) || []).length)(cardArtOrderSvg("hold"))'), 3, 'HOLD: a flag, its pole and its base'); same(J('(s => (s.match(/M/g) || []).length)(cardArtOrderSvg("roster"))'), 4, 'ROSTER: four cards');
         same(J('[cardArtOrderClass("all"), cardArtOrderClass("run"), cardArtOrderClass("attack"), cardArtOrderClass("come"), cardArtOrderClass("hold"), cardArtOrderClass("roster"), cardArtOrderClass("nothing"), cardArtOrderSvg("nothing")].join()'), 'cao-all,cao-run,cao-attack,cao-come,cao-hold,cao-roster,,', 'the classes');
-        same(J('Object.keys(CARD_ART_EMBLEMS).length'), 14, 'the fourteen are as they were (the races\' went with the creatures, 2026-12-11; GROUND\'s since its stage 4)');
+        same(J('Object.keys(CARD_ART_EMBLEMS).length'), 15, 'the fourteen are as they were (the races\' went with the creatures, 2026-12-11; GROUND\'s since its stage 4)');
         const mt = rd('js/mixtool.js'); ok(/ord\("all"\)/.test(mt) && /ord\("run"\)/.test(mt) && /ord\("attack"\)/.test(mt) && /ord\("come"\)/.test(mt) && /ord\("hold"\)/.test(mt) && /ord\("roster"\)/.test(mt), 'js/mixtool.js: the card at the left and the command card');
     });
 
@@ -248,7 +248,7 @@ function measure(w, h) {
         await check('it ran', () => { ok(T, 'no result'); ok(!T.err, T.err); same((T.errs || []).length, 0, 'page errors: ' + JSON.stringify(T.errs)); });
         if (!T || T.err) continue;
         await check('every new picture is one the browser can draw: the five species card faces (300 x 420), a backdrop of each species (300 x 175), the seventeen emblems (32 x 32); the emblems\' rules set their picture and their colour', () => {
-            same(T.images.length, 5 + 5 + 14, 'pictures (the fourteen emblems: WATER\'s since stage 4, GROUND\'s since its stage 4; the roly-poly\'s gone 2026-12-11, the six races\' the same day)');
+            same(T.images.length, 5 + 5 + 15, 'pictures (the fourteen emblems: WATER\'s since stage 4, GROUND\'s since its stage 4; the roly-poly\'s gone 2026-12-11, the six races\' the same day)');
             for (const [k, s] of T.images) { ok(s && s[0] > 0, k + ' did not load'); same(s.join('x'), /^c:/.test(k) ? '300x420' : /^f:/.test(k) ? '300x175' : '32x32', k); }
             for (const sp of SPECIES) ok(new RegExp('\\.cae-' + sp + '\\{--emb:url\\("data:image/svg\\+xml,[^"]+"\\);--emc:' + COLOURS[sp] + '\\}').test(T.css), 'the rule for ' + sp + '\'s emblem');
         });
