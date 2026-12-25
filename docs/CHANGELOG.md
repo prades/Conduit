@@ -4,13 +4,27 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
-### Build `2026-11-17ui` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17uh`; first stamped `ub` on the branch, a name main's own `ub` took too) · THE POOLS' CASCADES ON THEIR WALLS
+### Build `2026-11-17uk` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17uj`; stamped `ub` and `ui` on the branch first, names main's own builds took too) · THE POOLS' CASCADES ON THEIR WALLS
 - **The ask** (the owner, with a picture of the Main Hallway in 3D): "I need this display with all the hexagons on it to be moved to the wall along with the river. It should match up perfectly."
 - **The cause:** the pools' back edges were drawn by hand and not snapped with the floor's walls; the west pool's ran about 6 degrees off its wall (its cascade a tile out at one end, through the wall's corner at the other), the north pool's a third of a tile out and past its wall's end.
 - **Changed** (`design/maps/hex-ground-floor/furnishing.py`, then `node tools/hexfloor.js`): each pool's back is laid on its wall and each cascade stands on the wall over exactly the stretch the water touches (`FACILITY.md`, the hexagon ground floor, 2026-12-25). The west pool's cascade is 7 tiles long now (`cascadewall.7x1`; `hexequip.js` `CASCADE_USED` [7, 19]; `img/props/hexequip.png` baked again, every other piece's place on the sheet unchanged).
 - **Made files:** `design/maps/hex-ground-floor/furnishing.json` and `.svg`, `js/hexfloormap.js`, `design/props/out/hexequip.json`, `img/props/hexequip.png` and its WebP, `js/propatlas.js`, `js/imgmap.js`, `dist/conduit.js`, `play.html`, `dist/view3d.js`.
 - **Verified:** pictures of the 3D view before and after (four camera turns at the west pool, two at the north pool's end); **the full run** (140 suites, 14 min): one failing, `tests/cardbattle.js`, two checks. THUNDERSTORM out of a battle: the test's follower stands on the Main Hallway's middle open cell, which moved a row (two cells became water), and a palm stood between it and its target; the check now picks a spot in sight of its target (a test fix, the game's rules untouched). THE ROBOTS ROLL THEIR OWN INTELLIGENCE passed on both reruns (it fails now and then). `tests/cardbattle.js` rerun twice: all passing.
 
+
+### Build `2026-11-17uj` · branch `claude/zen-cerf-3m8mq5` (over `ue` and main's `2026-11-17uh`) · A MAGE'S SECOND ATTACK REACHES 4 HEXES
+- **The ask** (the owner, 2026-12-25, to shortening the Mages' second attacks to 4 hexes for both sides): "Yeah, that'll probably be good".
+- **Changed:** every Mage's Secondary is aimed 4 hexes off at most, yours and the robots' (they reached 4 to 7: HEXFIRE, STATIC VORTEX, ICICLE VOLLEY, ROTTEN DECOY, BOLT BARRAGE, BOULDER 7, MAELSTROM 6.5). A fan's shots stop there too, and INFO says so. An area still covers the hexes round where it lands.
+- **Not changed:** the Ultimates, the other classes, fights in real time. `CARD-BATTLES.md` §2.92b.
+- **Checked:** `tests/cardbattle.js` A MAGE'S SECONDARY REACHES 4 HEXES; `tests/groundmoves.js`. **Full run before main's `uh` was merged in: 140 suites, all passing;** at `uj` the twelve it touches pass.
+
+### Build `2026-11-17ue` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17ua`) · HEXFIRE COSTS MORE, EMBER HOOD IS SLOW
+- **The ask** (the owner, 2026-12-25): "make sure mages can only attack 3 square tiles away [...] I got attacked by a enemy mage the very first round"; "He might have had the energy for it, for like a hex fire"; "That move should cost more."; "And maybe nerf his speed too."
+- **Found:** a Mage's basic shot does stop at 3 hexes. HEXFIRE (EMBER HOOD's Secondary) reaches 7, and cost the 1 energy every battle opens with: against one follower, TOASTY's EMBER HOOD cast it in round 1 in 14 fights of 14.
+- **Changed:** HEXFIRE costs 2 energy, on both sides (the 2 is the agent's, provisional). In the same fights it never came before round 3.
+- **Changed:** EMBER HOOD is SLOW in a card battle, on both sides (it was NORMAL): it walks 1 hex, not 2, and acts later in the round (`EVOLUTIONS.embercowl.cardPace` 0.65, provisional; a naturally quick one stays NORMAL). Walking the map with you it is as fast as before.
+- **Not changed:** how far any attack reaches. The Mages' other Secondaries reach 4 to 7 hexes: `OPEN-QUESTIONS.md` asks.
+- **Checked:** `tests/cardbattle.js` HEXFIRE COSTS MORE THAN A BATTLE OPENS WITH, EMBER HOOD IS SLOW.
 
 ### Build `2026-11-17uh` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17uf`) · THE ROBOTS' DICE BALANCED TOO
 - **The ask** (the owner, 2026-12-25, told that a robot's Brawler could still roll DOUBLE when an unpicked one of yours could not): "Make robots BALANCED too".
@@ -47,6 +61,8 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 ### Build `2026-11-17tx` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17tv`) · THE SOCKET SYMBOL WITHOUT ITS WHITE SQUARE
 - **The ask** (the owner, 2026-12-25, shown MISWIRE before and after and asked whether to take the white square off): "Yea".
 - **Changed:** the symbol MISWIRE, CONDUIT and the CHARGED WIRING equip card share (`js/cardicons.js` `charged_wiring`) is the socket alone, in the card's hexagon; its square wall plate is gone. `tests/cardface.js` holds that no card symbol is a filled square plate.
+- **Full run at `2026-11-17tx`** (after the push, a quick push): 140 suites, one failing: `circuittutorial`, one check, by chance (1 run in 8 when repeated). The tutorial egg's PHASE dice face eats one hit whole, and the check strikes it once; forced, PHASE gives the same failure. The check puts the egg's dice away first now (a test's change, after `2026-11-17ty`); the game is as it was.
+- **The collection's slide check** (`tests/cards.js`; failed once in the full runs of `tv` and `ua`, only on a busy computer; a test's change, after `2026-11-17ua`): the page's clock there is sped up, so the end of the key's long slide landed after the check had set the rail, and carried it on a card or two. In each run looked at the game picked the card in the middle, as it should. The check holds the rail in place till it rests: 12 of 12 with six running at once, where 5 of 6 failed before.
 
 ### Build `2026-11-17tv` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17tu`) · THE FAILING TESTS GONE THROUGH
 - **The ask** (the owner, 2026-12-25, of the 19 suites failing on main): "Go through the failing tests next".

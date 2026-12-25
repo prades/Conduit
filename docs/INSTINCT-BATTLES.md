@@ -63,7 +63,7 @@ Secondary 1 to 3 by how much it does (the measured trial of `balance.html` where
 | Form | Element · class | Secondary | Cost | Ultimate | Cost |
 |---|---|---|---|---|---|
 | QUILLSTONE | fire Brawler | QUILL BURST | 2 | QUILLSTORM | 8 |
-| EMBER HOOD | fire Mage | HEXFIRE | 1 | METEOR RAIN | 9 |
+| EMBER HOOD | fire Mage | HEXFIRE | 2 *(1 till 2026-12-25; the owner: "That move should cost more"; the 2 the agent's, provisional)* | METEOR RAIN | 9 |
 | THERMITE BURROWER | fire Technician | MAGMA VENT | 1 | FAULTLINE | 7 |
 | ELECTRO SKINK | electric Brawler | ZIGZAG DASH | 2 | LIGHTNING CIRCUIT | 8 |
 | STATIC ORB | electric Brawler | SONIC ROLL | 3 | OVERDRIVE | 7 |
