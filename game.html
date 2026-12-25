@@ -3404,7 +3404,9 @@
     body:not(.noglass) #ccRoot.carousel.rostergrid .cc-group-h::after { content: ""; flex: 1; min-width: 12px; height: 2px; border-radius: 2px; transform: skewX(var(--gl-sk)); background: linear-gradient(90deg, var(--c), transparent); opacity: 0.65; }
     body:not(.noglass) #ccRoot.carousel.rostergrid .cc-group-cards { display: grid; grid-template-columns: repeat(var(--rg-cols), minmax(0, 1fr)); gap: var(--rg-gap); }   /* cards stretch to fill the full top-element width exactly (owner 2026-12-24) */
     body:not(.noglass) #ccRoot.carousel.rostergrid #ccGrid .cc-card { height: var(--rg-h); max-width: none; min-width: 0; row-gap: calc(6px * var(--rg-s)); padding-top: calc(8px * var(--rg-s)); padding-bottom: calc(9px * var(--rg-s)); }
-    body:not(.noglass) #ccRoot.carousel.rostergrid #ccGrid .cc-card { touch-action: pan-y; cursor: grab; }
+    body:not(.noglass) #ccRoot.carousel.rostergrid #ccGrid .cc-card { touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    body:not(.noglass) #ccRoot.carousel.rostergrid #ccGrid .cc-card.gl-ghost { position: fixed; overflow: visible; }   /* (the card held stays under the finger: the grid's own position and overflow, below, put it in a row of its own and cut its words off) */
+    body:not(.noglass) #ccRoot.carousel.rostergrid #ccGrid .cc-card.gl-ghost .cc-thumb { border-radius: 12px 0 0 12px; }
     body:not(.noglass) #ccRoot.carousel.rostergrid #ccGrid .cc-thumb, body:not(.noglass) #ccRoot.carousel.rostergrid #ccGrid .cc-card.sel .cc-thumb { width: var(--rg-thumb); height: var(--rg-thumb); }
     body:not(.noglass) #ccRoot.carousel.rostergrid #ccGrid .cc-name { font-size: var(--rg-name); font-size: min(var(--rg-name), calc(100cqi * 10.6 / var(--nw, 1))); }
     body:not(.noglass) #ccRoot.carousel.rostergrid #ccGrid .cc-eqm { height: var(--rg-eqh); }

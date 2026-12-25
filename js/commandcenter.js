@@ -332,7 +332,7 @@ function _ccDragMove(ev) {
     const D = _ccDrag; if (!D || (D.id !== undefined && ev.pointerId !== D.id)) return;
     const dx = ev.clientX - D.x0, dy = ev.clientY - D.y0;
     if (!D.on) {
-        if (D.hold && !D.held) { if (Math.hypot(dx, dy) > CC_DRAG.cancel) _ccDragStop(); return; }   // (a finger that moves at once is scrolling the grid)
+        if (D.hold && !D.held) { if (Math.hypot(dx, dy) <= CC_DRAG.cancel) return; if (_ccGridScrolls()) { _ccDragStop(); return; } D.held = true; }   // (a finger that moves at once is scrolling the grid; with every card in sight there is nothing to scroll, so it lifts the card)
         if (Math.abs(dx) > CC_DRAG.cancel && Math.abs(dx) >= Math.abs(dy) && !D.held) { _ccDragStop(); return; }   // (across: the strip's scroll)
         if (!D.held && !(dy < -CC_DRAG.start && Math.abs(dy) > Math.abs(dx) * CC_DRAG.ratio)) return;
         D.on = true;
@@ -347,6 +347,9 @@ function _ccDragMove(ev) {
     const at = document.elementFromPoint ? document.elementFromPoint(ev.clientX, ev.clientY) : null, slot = at && at.closest ? at.closest("#ccSquadBox .sb-slot") : null, i = slot ? +slot.getAttribute("data-slot") : -1;
     if (i !== D.slot) { D.slot = i; _ccGlassMarks(document.getElementById("ccRoot")); if (D.tag) D.tag.textContent = slot ? slot.getAttribute("data-gl") || "" : ""; }
 }
+function _ccGridScrolls() { const g = document.getElementById("ccGrid"); return !!g && g.scrollHeight > g.clientHeight + 2; }
+// A FINGER'S DRAG NEVER SCROLLS (as the deck's sheet, js/cardsui.js _cdGdDown): once a card is up, or with nothing to scroll, the browser is kept from taking the finger for a scroll, which would cancel the drag
+function _ccDragBlock(ev) { if (_ccDrag && (_ccDrag.on || !_ccGridScrolls()) && ev.cancelable) ev.preventDefault(); }
 function _ccDragUp(ev) {
     const D = _ccDrag; if (!D || (D.id !== undefined && ev.pointerId !== D.id)) return;
     const on = D.on, u = D.u, i = D.slot; _ccDragStop();
@@ -458,6 +461,7 @@ function ccBuildFrame() {
     const foc = _ccEl("div", "cc-focus"); foc.id = "ccFocus"; main.appendChild(foc);   // THE CAROUSEL: the creature in view, big (js/commandcenter.js ccCarousel)
     main.appendChild(_ccEl("div", "cc-filters")); main.lastChild.id = "ccFilters";
     const grid = _ccEl("div", "cc-grid"); grid.id = "ccGrid"; main.appendChild(grid);
+    grid.addEventListener("touchmove", _ccDragBlock, { passive: false });   // (on from the start: Safari heeds only a listener there when the touch began)
     grid.addEventListener("pointerdown", _ccDragDown);   // (THE GLASS ROSTER: a card dragged up into a squad slot)
     grid.addEventListener("scroll", _ccStripEdges, { passive: true });   // (THE GLASS ROSTER: the strip's ends fade where more cards are hidden)
     for (const id of ["ccSidePane", "ccStripPane"]) { const p = _ccEl("div", "cc-glpane"); p.id = id; main.insertBefore(p, main.firstChild); }   // (the glass panes behind the column and the strip, which scroll: game.html "THE GLASS ROSTER")

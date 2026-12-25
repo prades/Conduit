@@ -97,6 +97,7 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         var cb = o2.getBoundingClientRect(), sb = sl(0).getBoundingClientRect(), x0 = cb.left + cb.width / 2, y0 = cb.top + cb.height / 2, x1 = sb.left + sb.width * 0.6, y1 = sb.top + sb.height / 2;
         PE('pointerdown', x0, y0, o2); PE('pointermove', x0, y0 - 30); for (var k = 1; k <= 8; k++) PE('pointermove', x0 + (x1 - x0) * k / 8, y0 - 30 + (y1 - y0 + 30) * k / 8);
         C.overGl = sl(0).getAttribute('data-gl'); C.ghost = !!Q('#ccRoot .gl-ghost'); C.tag = Q('#ccRoot .gl-ghost .gl-tag') ? Q('#ccRoot .gl-ghost .gl-tag').textContent : null; C.src = !!Q('#ccRoot .gl-src');
+        (function () { var g = Q('#ccRoot .gl-ghost'), q = g && g.getBoundingClientRect(), T = new Event('touchmove', { bubbles: true, cancelable: true }); C.ghostUnder = !!q && x1 >= q.left && x1 <= q.right && y1 >= q.top - 4 && y1 <= q.bottom; C.ghostPos = g ? getComputedStyle(g).position + ' ' + getComputedStyle(g).overflow : null; o2.dispatchEvent(T); C.noScroll = T.defaultPrevented; })();
         PE('pointerup', x1, y1); C.ord2 = ORD(); C.ghost2 = !!Q('#ccRoot .gl-ghost'); C.focus2 = NM(ccFocusUnit()); C.hint2 = Q('#ccSquadHint').textContent;
       }
     }
@@ -367,6 +368,7 @@ const DECK_POST = `window.__errs = []; window.addEventListener('error', function
         if (ON === null) { console.log('       (no Chromium here: not run)'); return; }
         const C = ON.cc, was = slotOf(C.ord1, 0); ok(C.dragWho && was, 'nobody to drag: ' + C.ord1);
         same(C.overGl, 'DROP \u00b7 ' + was + ' OUT', 'the slot\'s label'); same(C.ghost, true, 'the ghost'); same(C.tag, C.overGl, 'the words on the ghost\'s tag'); same(C.src, true, 'the card dimmed');
+        same(C.ghostPos, 'fixed visible', 'the ghost out of the grid\'s rows (2026-12-25: the grid\'s own position had put it at the foot of the grid, out of sight)'); same(C.ghostUnder, true, 'the ghost under the finger'); same(C.noScroll, true, 'a finger\'s drag never scrolls the grid (which would cancel it)');
         same(slotOf(C.ord2, 0), C.dragWho, 'slot 1 after the drop (' + C.ord2 + ')'); ok(outOf(C.ord2, was), was + ' still in the squad: ' + C.ord2);
         same(C.ghost2, false, 'the ghost left behind'); same(C.focus2, C.dragWho, 'in view'); same(C.hint2, HINT, 'the hint after');
     });

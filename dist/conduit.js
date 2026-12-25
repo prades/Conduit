@@ -18093,9 +18093,13 @@ function _ccDragMove(ev) {
     const dx = ev.clientX - D.x0, dy = ev.clientY - D.y0;
     if (!D.on) {
         if (D.hold && !D.held) {
-            if (Math.hypot(dx, dy) > CC_DRAG.cancel)
+            if (Math.hypot(dx, dy) <= CC_DRAG.cancel)
+                return;
+            if (_ccGridScrolls()) {
                 _ccDragStop();
-            return;
+                return;
+            }
+            D.held = true;
         }
         if (Math.abs(dx) > CC_DRAG.cancel && Math.abs(dx) >= Math.abs(dy) && !D.held) {
             _ccDragStop();
@@ -18137,6 +18141,9 @@ function _ccDragMove(ev) {
             D.tag.textContent = slot ? slot.getAttribute("data-gl") || "" : "";
     }
 }
+function _ccGridScrolls() { const g = document.getElementById("ccGrid"); return !!g && g.scrollHeight > g.clientHeight + 2; }
+function _ccDragBlock(ev) { if (_ccDrag && (_ccDrag.on || !_ccGridScrolls()) && ev.cancelable)
+    ev.preventDefault(); }
 function _ccDragUp(ev) {
     const D = _ccDrag;
     if (!D || (D.id !== undefined && ev.pointerId !== D.id))
@@ -18371,6 +18378,7 @@ function ccBuildFrame() {
     const grid = _ccEl("div", "cc-grid");
     grid.id = "ccGrid";
     main.appendChild(grid);
+    grid.addEventListener("touchmove", _ccDragBlock, { passive: false });
     grid.addEventListener("pointerdown", _ccDragDown);
     grid.addEventListener("scroll", _ccStripEdges, { passive: true });
     for (const id of ["ccSidePane", "ccStripPane"]) {
