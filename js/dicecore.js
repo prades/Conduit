@@ -172,8 +172,8 @@ for (const famId of Object.keys(DICE_SURVIVAL)) {
 // play styles CAUTIOUS / BALANCED / RECKLESS / TANK, js/commandcenter.js PLAY_STYLES ids defensive/balanced/aggressive/tank).
 // An explicit diceTrait/behaviorTrait (tank/cautious/reckless/balanced) wins. No play style picked: BALANCED, as the roster
 // and the battle take it (the owner, 2026-12-25: "BALANCED everywhere"; until then its personality gave it a die the roster
-// did not name). A ROBOT's form (isRival) has no play style for anyone to pick: its personality still gives it its die
-// (cautious -> CAUTIOUS, aggressive/wild -> RECKLESS), as before (docs/OPEN-QUESTIONS.md asks the owner).
+// did not name). A ROBOT's form has no play style for anyone to pick, so it is BALANCED (the owner, the same day: "Make
+// robots BALANCED too"). Personality gives no die.
 function diceTraitOf(u) {
     const t = u && (u.diceTrait || u.behaviorTrait);
     if (t && DICE_TRAITS[t]) return t;
@@ -181,11 +181,7 @@ function diceTraitOf(u) {
     if (ps === "defensive") return "cautious";   // roster label CAUTIOUS
     if (ps === "tank") return "tank";
     if (ps === "aggressive") return "reckless";   // roster label RECKLESS
-    if (ps === "balanced") return "balanced";
-    const p = u && u.isRival ? u.personality : null;
-    if (p === "cautious") return "cautious";
-    if (p === "aggressive" || p === "wild") return "reckless";
-    return "balanced";
+    return "balanced";   // (picked, or none picked)
 }
 function diceBehaviourOf(u) { return diceTraitOf(u); }   // (old name, kept for callers/tests; the trait is the die type now)
 // the die a follower carries: family shape/signature, the TRAIT layout's faces,

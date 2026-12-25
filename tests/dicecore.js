@@ -208,7 +208,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         // the owner, 2026-12-25: "BALANCED everywhere": a follower of yours with no play style picked, whatever its personality; the roster says the same
         for (const p of ['cautious', 'aggressive', 'wild']) same(run(`diceTraitOf({ isFollower: true, personality: '${p}' })`), 'balanced', 'none picked, ' + p);
         same(run(`diceTraitOf({ isFollower: true, personality: 'wild', playStyle: 'defensive' })`), 'cautious', 'the style picked, not its personality');
-        same(run(`diceTraitOf({ isFollower: true, isRival: true, personality: 'cautious' })`) + run(`diceTraitOf({ isFollower: true, isRival: true, personality: 'wild' })`), 'cautiousreckless', 'a robot\'s form as before: its personality');
+        // "Make robots BALANCED too": a robot's form and its egg, made by the Circuit's own makers, every class, ten of each
+        const robots = J(`(function(){ const out = {}; for (const id of ['hammerslug', 'maw', 'embercowl', 'rimestar', 'coralcrab', 'divepod']) for (const mk of [circuitRival, circuitRivalEgg]) for (let i = 0; i < 10; i++) {
+            const f = mk(id, 5); if (!f) { out['none:' + id] = 1; continue; } out[f.role] = 1; const k = f.isRival + ':' + diceTraitOf(f); out[k] = (out[k] || 0) + 1; const n = actors.indexOf(f); if (n >= 0) actors.splice(n, 1); } return out; })()`);
+        same(JSON.stringify(robots, ['brawler', 'sniper', 'camper', 'true:balanced']), '{"brawler":1,"sniper":1,"camper":1,"true:balanced":120}', 'robots, all of them: ' + JSON.stringify(robots)); same(Object.keys(robots).length, 4, 'nothing else: ' + JSON.stringify(robots));
         same(run(`diceTraitOf({})`), 'balanced', 'unset is balanced');
         same(run(`DICE_TRAITS[diceTraitOf({ playStyle: 'tank' })].label`), 'TANK', 'label');
     });
