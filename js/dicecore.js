@@ -89,13 +89,13 @@ const DICE_FAMILIES = {
                  faces: [], signature: "seenbefore", flaw: "It follows a rule, and you know the rule: change target, change attack, come from afar." },
 };
 // form id → dice family, FROM THE REAL SPECIES TABLE (js/cards.js EQUIP_FORM_SUBCLASS; spinelegged → spineleg).
-// Counts (28 forms incl. Static Orb aside): spine-legged 6, mollusk 5, elemental 4, drone 4, jelly 4, golem 5. (Manta Ray mollusk -> jelly, owner 2026-12-24.)
+// Counts (28 forms incl. Static Orb aside): spine-legged 5, mollusk 5, elemental 4, drone 4, jelly 4, golem 6. (Manta Ray mollusk -> jelly, owner 2026-12-24; Quillstone spine-legged -> golem, owner 2026-12-25.)
 // DRONE d12 (expert 2026-12-24): Static Orb, Rimestar, Divepod, Thermite Burrower.
 // Legacy retired forms have no subclass; their mapping stays the old provisional body-plan reading.
 const DICE_FORM_FAMILY = {
-    igloo: "golem", adobe: "golem", hydrastone: "golem", rotshard: "golem", coralcrab: "golem",   // GOLEM (owner 2026-12-24; Stonepetal moved spine-legged -> golem)
+    igloo: "golem", adobe: "golem", hydrastone: "golem", rotshard: "golem", coralcrab: "golem", quillstone: "golem",   // GOLEM (owner 2026-12-24; Stonepetal moved spine-legged -> golem; Quillstone too, owner 2026-12-25: "quillstone should be a golem")
     sundew: "mollusk", voidstar: "mollusk", hornshell: "mollusk", dustjaw: "mollusk", hammerslug: "mollusk",
-    quillstone: "spineleg", seeper: "spineleg", electroskink: "spineleg", dustfeeler: "spineleg", tidestrider: "spineleg", blightspider: "spineleg",
+    seeper: "spineleg", electroskink: "spineleg", dustfeeler: "spineleg", tidestrider: "spineleg", blightspider: "spineleg",
     maw: "elemental", embercowl: "elemental", thunderhead: "elemental", shrub: "elemental",
     mimic: "jelly", jellyram: "jelly", gooproxy: "jelly", hovershell: "jelly",   // MANTA RAY mollusk -> jelly (owner 2026-12-24)
     staticorb: "drone", rimestar: "drone", divepod: "drone", thermite: "drone",

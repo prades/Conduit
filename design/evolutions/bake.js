@@ -203,7 +203,9 @@ const JOBS = [
   // No. 927 (forms15.js; draft 2026-11-11), the QUILLSTONE with its own attacks: the action block (cols 8-15) is its everyday hit's dive; then three extra blocks (job.blocks, 8 frames each, values handed to update(t, act, value)):
   //   16-23 QUILL BURST: it turns its back to the enemy (turn 0 to 1), the quills leave (fly) and shrink to nothing (q);   24-31 it turns back with no quills (turn 1 to 0), then they grow back (q 0 to 1);   32-39 standing with no quills (the idle loop).
   // Bake it alone in a 192 px cell (the dive needs room): node design/evolutions/bake.js <three> img/evo quillstone 192 2.2667   (it was 144 px, form 361, before: its sheet is bigger now, the same pixels a unit)
-  { id: 'quillstone', form: 927, color: '#ff3300', idleAct: 0, action: [0, 1.0], pulse: true, blocks: [
+  // No. 958 (forms15.js; 2026-12-25), the QUILLSTONE in basalt: No. 927's shape, attacks and blocks in dull dark stone, deep red crystal quills, the two front spikes stone (the owner: "quillstone should be a golem";
+  //   of the drafts: "Dark body", "QUILLSTONE: C", "QUILLSTONE: keep stone spikes"; docs/QUILLSTONE-GOLEM.md). Baked the same way.
+  { id: 'quillstone', form: 958, color: '#ff3300', idleAct: 0, action: [0, 1.0], pulse: true, blocks: [
     [{ turn: 0.12, q: 1 }, { turn: 0.4, q: 1 }, { turn: 0.8, q: 1 }, { turn: 1, q: 1, act: 0.5 }, { turn: 1, q: 0.9, fly: 0.6, act: 0.5 }, { turn: 1, q: 0.5, fly: 1.3 }, { turn: 1, q: 0.1, fly: 2.0 }, { turn: 1, q: 0, fly: 2.6 }],
     [{ turn: 0.85, q: 0 }, { turn: 0.6, q: 0 }, { turn: 0.3, q: 0 }, { turn: 0, q: 0 }, { turn: 0, q: 0.2 }, { turn: 0, q: 0.5 }, { turn: 0, q: 0.8 }, { turn: 0, q: 1 }],
     [0, 1, 2, 3, 4, 5, 6, 7].map(() => ({ turn: 0, q: 0 }))] },
