@@ -66,6 +66,7 @@ function cardsOpen(opts) {
     if (_cdOpts.start) _cdTab = "cards";   // (the start of a run: the hand is chosen from the collection)
     root.classList.add("open"); if (document.body) document.body.classList.add("cardsOpen");
     clearInterval(_cdTimer); _cdTimer = setInterval(cardsRender, 400);
+    if (typeof cardMakersWarm === "function") cardMakersWarm();   // (the makers' frames and letters, once: js/cardmakers.js; each product comes as its card is shown)
     cardsRender(); return true;
 }
 let _cdMkVisit = false;   // (the shop was shown since the sheet opened)
@@ -110,6 +111,11 @@ const _CD_STATE = { hand: "IN YOUR HAND", found: "FOUND THIS RUN", locked: "LOCK
 // who, the target, the effect, the foot. Its state ("IN YOUR HAND", "FOUND THIS RUN", "LOCKED") is the note at the band's end. A TACTIC card is its own model (js/decks.js tacticFaceModel); an ENERGY
 // card ATTACH, its moving world and 3D gem (js/energygem.js) in the picture's place, its words today's (step 6 rewrites them); an EQUIP card WORN, its symbol, its SHORT words (js/cards.js
 // equipShortText: its full words are the big view's, until step 7 puts them in turns and hexes). The battle's fan still draws _cdSlab below (step 4). `extra` and `short` as _cdSlab's.
+// who wears a piece of gear, as a deck card says who plays it (js/cards.js equipFit: its element, its class, its species, its form; anyone)
+function _cdWornBy(c) {
+    const form = c.kind === "form" && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[c.match] : null;
+    return c.kind === "player" ? "Worn by you" : c.kind === "element" ? _equipElementLabel(c.match) + " followers only" : c.kind === "class" ? (typeof roleLabel === "function" ? roleLabel(c.match) : String(c.match).toUpperCase()) + "s only" : c.kind === "subclass" ? equipSubclassLabel(c.match) + " followers only" : form ? form.name + " only" : "Any follower";
+}
 function _cdFaceModel(c, extra) {
     if (!c) return null; let m;
     if (c.kind === "tactic" && c.face) m = Object.assign({}, c.face);
@@ -117,7 +123,7 @@ function _cdFaceModel(c, extra) {
         if (c.el === "none") m = { type: "attach", cost: null, kind: equipKindLabel(c), el: c.el, name: c.name, who: "Any follower", fx: "Pays any cost but an element's own. <<Neutral follower:>> {{+10%}} basic hit.", footL: "It <b>never evolves</b> a follower" };   // (NEUTRAL, docs/INSTINCT-BATTLES.md §9.31: it pays, is kept on a follower with no element, and never evolves one)
         else m = { type: "attach", cost: null, kind: equipKindLabel(c), el: c.el, name: c.name, who: "Any follower", fx: sac ? "<<In a battle:>> {{1}} [[" + L + "]] energy, to pay what a card costs." : "<<On an egg:>> it evolves at LV {{" + (typeof EVOLVE_LEVEL === "number" ? EVOLVE_LEVEL : 8) + "}}, used up. <<On a [[" + L + "]] form:>> its next attack.",
             footL: sac ? "Given up: evolves <b>any LV</b>" : "" }; }
-    else m = { type: "worn", cost: null, kind: equipKindLabel(c), col: _cdKindCol(c), rarity: equipRarityBars(c), rarityName: typeof equipRarityLabel === "function" ? equipRarityLabel(c) : "", name: c.name, who: c.kind === "player" ? "Worn by you" : "Worn by a follower",
+    else m = { card: c.id, type: "worn", cost: null, kind: equipKindLabel(c), el: c.kind === "element" || c.kind === "ward" ? c.match : null, role: c.kind === "class" ? c.match : null, col: _cdKindCol(c), rarity: equipRarityBars(c), rarityName: typeof equipRarityLabel === "function" ? equipRarityLabel(c) : "", name: c.name, who: _cdWornBy(c),
         fx: typeof equipShortText === "function" ? equipShortText(c) : c.text || "", sym: typeof cardIconHas === "function" && cardIconHas(c.id) ? c.id : null };
     if (_CD_STATE[extra]) m.typeNote = _CD_STATE[extra];
     return m;
@@ -126,7 +132,7 @@ function _cdCard(c, extra) {
     const s = _cdEl("div", "cd-card cd-fcard" + (extra ? " " + extra : "")), m = _cdFaceModel(c, extra); s.style.setProperty("--c", _cdKindCol(c));
     const art = _cdEl("div", "cd-art"); art.innerHTML = typeof cardFaceHTML === "function" && m ? cardFaceHTML(m) : ""; s.appendChild(art);
     const fc = art.firstElementChild;
-    if (c && c.kind !== "energy" && c.kind !== "tactic" && fc) {   // the approved art kept on the flat face: the card's texture behind its symbol (its element's, class's or species'), its species' emblem before its kind
+    if (c && c.kind !== "energy" && c.kind !== "tactic" && fc && !fc.classList.contains("mk")) {   // (a maker's card shows its product: js/cardmakers.js) the approved art kept on the flat face: the card's texture behind its symbol (its element's, class's or species'), its species' emblem before its kind
         if (typeof cardArtFaceClass === "function") cardArtMark(fc.querySelector(".fc-art"), cardArtFaceClass(c));
         if (typeof cardArtKindEmblemClass === "function") cardArtMark(fc.querySelector(".fc-kind"), cardArtKindEmblemClass(c), "emb");
     }
@@ -805,7 +811,7 @@ function _cdRevealBox(rv) {
         // equip now goes below the card"; it was ENERGY CARD · YOU HOLD n. What it does is on EQUIP NOW's pop-out)
         if (c.kind === "tactic") { slot.appendChild(_cdEl("div", "cd-worn cr-tag new", "CARD · YOU OWN " + tacticOwned(c.tacticId))); slot.appendChild(_cdEl("div", "cd-worn cr-tag", "FOR YOUR DECKS · THE DECKS TAB")); row.appendChild(slot); return; }   // (a TACTIC CARD, step 5: owned for the run, built into a deck on the DECKS tab; nothing to wear)
         if (c.kind !== "energy") slot.appendChild(_cdEl("div", "cd-worn cr-tag" + (fresh ? " new" : ""), fresh ? _cdNewTag() : _cdDupTag(c)));
-        if (_cdEnergyNoSlots(c)) { slot.appendChild(_cdEl("div", "cd-worn cr-tag new", "ENERGY CHIP · YOU HOLD " + energyCount(c.el))); slot.appendChild(_cdEl("div", "cd-worn cr-tag", "IN YOUR HAND IN A BATTLE · OR GIVEN UP TO EVOLVE A FOLLOWER")); row.appendChild(slot); return; }   // (EVOLVING BY SACRIFICE: to your stock, no slot to put it in)
+        if (_cdEnergyNoSlots(c)) { slot.appendChild(_cdEl("div", "cd-worn cr-tag new", "ENERGY CHIP · YOU HOLD " + energyCount(c.el))); slot.appendChild(_cdEl("div", "cd-worn cr-tag", "IN YOUR DECK FOR A BATTLE · OR GIVEN UP TO EVOLVE A FOLLOWER")); row.appendChild(slot); return; }   // (EVOLVING BY SACRIFICE: to your stock, no slot to put it in)
         {   // EQUIP NOW (build 2026-11-07rr), under each card: it opens over the reveal, which stays as it is (no redraw: the reveal never starts over). Under an ENERGY CARD too since build 2026-11-10d (the owner: "You also
             // need to be able to equip energy cards from the packs after you pull them"): the pop-out lists the followers with their energy slots (_ceEnergySlots)
             const why = _cdEquipNowWhy(c), eq = _cdEl("button", "cd-btn cr-eq"); eq.type = "button"; eq.style.setProperty("--c", "#19e6c1"); eq.appendChild(_cdEl("span", "cd-bl", "EQUIP NOW"));
@@ -924,7 +930,7 @@ function _cdDecksBody(body, sec) {
     const list = deckList(), use = deckInUseIndex(), ed = deckAt(_cdDeckEdit);
     if (!ed) {
         _cdDeckEdit = -1;
-        sec("YOUR DECKS", "A BATTLE DRAWS YOUR CARDS FROM THE DECK IN USE, ITS ENERGY CHIPS SETTING YOUR ENERGY'S ELEMENTS · " + DECKS.least + " TO " + DECKS.size + " IN ALL · ENERGY CHIPS FROM YOUR STOCK, CARDS FROM THOSE YOU OWN");   /* (ENERGY CHIPS AND CARDS, 2026-12-20) */
+        sec("YOUR DECKS", "A BATTLE DRAWS YOUR CARDS FROM THE DECK IN USE, ITS ENERGY PULLED OUT BY YOUR FOLLOWERS, IN SQUAD ORDER · " + DECKS.least + " TO " + DECKS.size + " IN ALL · ENERGY CHIPS FROM YOUR STOCK, CARDS FROM THOSE YOU OWN");   /* (ENERGY CHIPS AND CARDS, 2026-12-20) */
         list.forEach((d, i) => {
             const row = _cdEl("div", "cd-dk" + (i === use ? " on" : "")), short = deckShort(d), n = deckCount(d);
             const w = _cdEl("div", "cd-dkw"); w.appendChild(_cdEl("b", null, d.name)); w.appendChild(_cdEl("small", null, n + " IN ALL · " + deckCount(d, "energy") + " ENERGY CHIPS · " + deckCount(d, "tactic") + (deckCount(d, "tactic") === 1 ? " CARD" : " CARDS") + (n < DECKS.least ? " · FEWER THAN " + DECKS.least : "") + (short.length ? " · " + short.length + " NOT OWNED NOW" : ""))); row.appendChild(w);
@@ -950,7 +956,7 @@ function _cdDecksBody(body, sec) {
         row.appendChild(_cdBtn("\u2212", null, "#ff5a5a", () => deckRemove(i, key), !inD)); row.appendChild(_cdBtn("+", why && own ? why : null, "#3dffb0", () => deckAdd(i, key), !!why));
         body.appendChild(row);
     };
-    sec("ENERGY CHIPS", "FROM YOUR STOCK · NEVER DRAWN: THEY SET WHICH ELEMENTS THE ENERGY YOUR INSTINCT GIVES COMES IN, IN THEIR SHARES");   /* (ENERGY FROM INSTINCT, 2026-12-20; they were ENERGY CARDS, placed on a follower) */
+    sec("ENERGY CHIPS", "FROM YOUR STOCK · ALL THE ENERGY A BATTLE GIVES YOU: EACH FOLLOWER IN TURN PULLS ONE OF ITS OWN ELEMENT, ELSE ANY · SPENT, IT IS GONE TILL THE BATTLE ENDS");   /* (ENERGY FROM INSTINCT, 2026-12-20; they were ENERGY CARDS, placed on a follower) */
     const els = (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).map(e => e.id).filter(el => typeof energyCardOk === "function" && energyCardOk(el) && (energyCount(el) > 0 || deckHas(ed, deckKeyEnergy(el))));   // (NEUTRAL too, §9.31)
     if (!els.length) body.appendChild(_cdEl("div", "cd-note", "NO ENERGY CHIPS IN YOUR STOCK · PACKS AND THE WORLD BRING THEM"));
     for (const el of els) line(deckKeyEnergy(el), energyLabel(el) + " ENERGY CHIP", el === "none" ? "NO ELEMENT'S · ITS ENERGY PAYS ANY COST BUT AN ELEMENT'S OWN CARD · KEPT ON A NEUTRAL FOLLOWER" : "ELEMENT · " + energyLabel(el), energyColor(el));

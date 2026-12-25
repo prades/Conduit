@@ -78,10 +78,10 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
             CARD_BATTLE.chances.ult = 0.25; const U2 = cardShapeFace(A.f, 'ult', null); o.rolled = cardFacePlain(U2.fx); o.hand = cardUltSays(A.f); o.info = (unitInfo(A.f).attacks.find(s => s.h === 'ULTIMATE · SINKHOLE').rows.find(r => r[0] === 'ROOTED') || [])[1]; CARD_BATTLE.chances.ult = 1;
             CARD_BATTLE.energy = false; return o; })()`);
         ok(r, 'no room');
-        same(JSON.stringify(r.cost), '[2,8]', 'the costs'); same(r.reach, 3, 'FROM UNDER\'s reach');
+        same(JSON.stringify(r.cost), '[2,5]', 'the costs'); same(r.reach, 3, 'FROM UNDER\'s reach');
         same(r.move, 'Line of 3 hexes · Each enemy hit: 60% of its basic hit. 15% chance SLOWED 1 turn.', 'FROM UNDER\'s words'); same(r.says, r.move, 'the pop-up\'s line');
         same(r.ult, '1 enemy in 6 hexes · It + the 6 round it hurt and ROOTED 1 turn: no MOVE.', 'SINKHOLE\'s words'); ok(r.tgt === '1 enemy in 6 hexes' && r.tgt.length <= 20, 'who it is dropped on is short, as the other Ultimates\' (the card face has one line for it: tests/cardface.js measures it in a browser): "' + r.tgt + '"');
-        same(r.rolled, 'It + the 6 round it hurt and ROOTED 1 turn: no MOVE.', 'SINKHOLE\'s words at the game\'s chance for an Ultimate\'s own effect (25%): THE HOLD IS CERTAIN (the owner, 2026-12-12: "DUSTJAW: holds every time"), so no chance is said'); ok(r.hand.length <= 82 && /^1 enemy in 6 hexes · It \+ the 6 round it hurt and ROOTED/.test(r.hand), 'the card in the hand keeps where it lands (a line of 82 letters or fewer): ' + r.hand.length + ' "' + r.hand + '"'); same(r.info, 'each enemy hit, every time, through its next turn (2 s in real time): it cannot move and nothing pushes or pulls it, but it still attacks', 'its INFO row');
+        same(r.rolled, 'It + the 6 round it hurt and ROOTED 1 turn: no MOVE.', 'SINKHOLE\'s words at the game\'s chance for an Ultimate\'s own effect (25%): THE HOLD IS CERTAIN (the owner, 2026-12-12: "DUSTJAW: holds every time"), so no chance is said'); ok(r.hand.length <= 82 && /^1 enemy in 6 hexes · It \+ the 6 round it hurt and ROOTED/.test(r.hand), 'the card in the hand keeps where it lands (a line of 82 letters or fewer): ' + r.hand.length + ' "' + r.hand + '"'); same(r.info, 'each enemy hit, every time, through its next turn: it cannot move and nothing pushes or pulls it, but it still attacks', 'its INFO row');
         ok(!!r.mShape && !!r.uShape, 'each card\'s shape icon');
     });
 
@@ -265,7 +265,7 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
         ok(r, 'no room');
         same(r.cards, 'basic=GRAVEL,move:boulder=BOULDER,ult=FORT,block=BLOCK,walk=MOVE', 'ADOBE\'s cards');
         same(JSON.stringify(r.move), JSON.stringify(['ATTACK', 'earthquake', true]), 'BOULDER\'s card (its tag, its kind of damage, ready)'); same(JSON.stringify(r.ult), JSON.stringify(['ULTIMATE', 'FORT']), 'FORT\'s card');
-        same(JSON.stringify(r.cost), '[2,8]', 'the costs'); same(r.reach, 4, 'BOULDER\'s reach'); same(JSON.stringify(r.aim), '["tile","any"]', 'where each is dropped'); same(r.spread, false, 'BOULDER a spread attack by the table');
+        same(JSON.stringify(r.cost), '[2,5]', 'the costs'); same(r.reach, 4, 'BOULDER\'s reach'); same(JSON.stringify(r.aim), '["tile","any"]', 'where each is dropped'); same(r.spread, false, 'BOULDER a spread attack by the table');
         same(r.mface, 'A hex and 6 round it · End of next round: its hex DEFEATED, yours too. Round it: 60% of its basic hit.', 'BOULDER\'s words'); same(r.mshape, 'area', 'its face\'s shape');
         same(r.uface, 'Across the field · A brick wall, 12 health a hex, 3 turns. Nothing walks or attacks through it.', 'FORT\'s words'); same(r.ushape, 'line', 'its face\'s shape');
         ok(r.says && r.says.length <= 120, 'the pop-up\'s line: ' + r.says); ok(r.hand && r.hand.length <= 82, 'the Ultimate\'s pop-up line: ' + r.hand);
@@ -451,10 +451,10 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
             o.icon = !!ULT_ICONS.adobe && ultIconSvg('adobe').indexOf(ULT_ICONS.adobe) > 0; return o; })()`);
         ok(r, 'no room');
         same(r.heads, 'ALTERNATE · BOULDER | ATTACK | ABILITY · BRICK ARMOUR | ULTIMATE · FORT', 'its sections in a battle'); same(r.out, r.heads, 'and out of one');
-        same(r.keys, 'REACH,WIND-UP,LANDS,DAMAGE,IN A CARD BATTLE,EFFECT', 'BOULDER\'s rows (a Mage\'s time is a wind-up)'); same(r.ukeys, 'WHERE,LASTS,HEALTH,EFFECT,ENERGY,CHARGE', 'FORT\'s rows');
+        same(r.keys, 'REACH,LANDS,DAMAGE,IN A CARD BATTLE,EFFECT,COST', 'BOULDER\'s rows, in a battle\'s units (2026-12-25)'); same(r.ukeys, 'WHERE,LASTS,HEALTH,EFFECT,COST', 'FORT\'s rows');
         same(r.choices, 'NORMAL ATTACK,BOULDER,BOTH · BOULDER', 'the choice of attack');
         same(JSON.stringify(r.rows), JSON.stringify(['Its brick slides out, a tremor runs along the floor, and gravel bursts up under the nearest enemy: a direct hit. It runs under the room\'s walls and cover (a wall a card raises still stops it)',
-            'where the nearest enemy it can see within 7 tiles stands', '60% of its shot to each enemy within 1.2 tiles of it, earthquake', '×0.7 the physical part of the hit, on top of its species\' own resistance', '3 turns (6 s in real time), or until it is knocked down', '12 a hex (a block in real time); an enemy that cannot get round it strikes it', '8 in a card battle']), 'its numbers');
+            'where the nearest enemy it can see within 7 hexes stands', '60% of its shot to each enemy within 1.2 hexes of it, earthquake', '×0.7 the physical part of the hit, on top of its species\' own resistance', '3 turns, or until it is knocked down', '12 a hex; an enemy that cannot get round it strikes it', null]), 'its numbers');
         same(r.locked, 'SECOND ATTACK · BOULDER · LOCKED | ULTIMATE · FORT · LOCKED', 'with no energy card: both locked, as every form\'s'); same(r.icon, true, 'the Ultimate\'s symbol');
     });
     group('DUST FEELER (stage 3c): TUNNEL, BURIED and TUNNEL NETWORK, cards of the card battles');
@@ -467,7 +467,7 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
             CARD_BATTLE.energy = false; return o; })()`);
         ok(r, 'no room');
         same(r.cards, 'basic=RUBBLE BLAST,move:tunnel=TUNNEL,ult=TUNNEL NETWORK,block=BLOCK,walk=MOVE', 'DUST FEELER\'s cards'); same(JSON.stringify(r.ult), JSON.stringify(['ULTIMATE', 'TUNNEL NETWORK']), 'its Ultimate\'s card');
-        same(JSON.stringify(r.cost), '[2,8]', 'the costs'); same(r.reach, 6, 'TUNNEL\'s reach'); same(JSON.stringify(r.aim), '["tile","any"]', 'where each is dropped'); same(r.spread, false, 'TUNNEL a spread attack by the table');
+        same(JSON.stringify(r.cost), '[2,5]', 'the costs'); same(r.reach, 6, 'TUNNEL\'s reach'); same(JSON.stringify(r.aim), '["tile","any"]', 'where each is dropped'); same(r.spread, false, 'TUNNEL a spread attack by the table');
         same(r.mface, 'A hex in 6, walls too · From its hex. ONLY YOURS go through: a trip is a whole MOVE. Open 2 turns.', 'TUNNEL\'s words'); same(r.mshape, 'line', 'its face\'s shape');
         same(r.uface, 'Your whole squad · 3 turns: a follower\'s MOVE can come up on any empty hex, under walls too.', 'TUNNEL NETWORK\'s words'); same(r.ushape, 'all', 'its face\'s shape');
         ok(r.says && r.says.length <= 120, 'the pop-up\'s line: ' + r.says); ok(r.hand && r.hand.length <= 82, 'the Ultimate\'s pop-up line: ' + r.hand);
@@ -570,8 +570,8 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
             cardBattleReset(); CARD_BATTLE.on = false; o.out = heads(); o.icon = !!ULT_ICONS.dustfeeler && ultIconSvg('dustfeeler').indexOf(ULT_ICONS.dustfeeler) > 0; return o; })()`);
         ok(r, 'no room');
         same(r.heads, 'ALTERNATE · TUNNEL | ATTACK | ABILITY · BURIED | ULTIMATE · TUNNEL NETWORK', 'its sections in a battle'); same(r.out, r.heads, 'and out of one');
-        same(r.keys, 'REACH,WIND-UP,OPEN,IN A CARD BATTLE,EFFECT', 'TUNNEL\'s rows'); same(r.ukeys, 'LASTS,IN A CARD BATTLE,IN REAL TIME,ENERGY,CHARGE', 'TUNNEL NETWORK\'s rows');
-        ok(/×0\.7/.test(r.ab) && /6 hexes/.test(r.ab) && /1\.6 tiles/.test(r.ab), 'BURIED\'s row: ' + r.ab); same(r.icon, true, 'the Ultimate\'s symbol');
+        same(r.keys, 'REACH,OPEN,IN A CARD BATTLE,EFFECT,COST', 'TUNNEL\'s rows'); same(r.ukeys, 'LASTS,IN A CARD BATTLE,IN REAL TIME,COST', 'TUNNEL NETWORK\'s rows');
+        ok(/×0\.7/.test(r.ab) && /not next to it/.test(r.ab), 'BURIED\'s row: ' + r.ab); same(r.icon, true, 'the Ultimate\'s symbol');
     });
     check('the 2D frame draws DUST FEELER\'s looks without an error, through their whole lives (js/elements.js): TUNNEL, a trip\'s puff and TUNNEL NETWORK, in a card battle and in a fight in real time', () => {
         const r = J(`(function(){ let err = null, ph = 'cb'; const seen = new Set();
@@ -602,9 +602,9 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
             o.icon = typeof ULT_ICONS !== 'undefined' && !!ULT_ICONS.dustjaw && ultIconSvg('dustjaw').indexOf(ULT_ICONS.dustjaw) > 0; return o; })()`);
         ok(r, 'no room');
         same(r.dustjaw, 'ALTERNATE · FROM UNDER | ATTACK | ABILITY · ANCHORED | ULTIMATE · SINKHOLE', 'DUSTJAW\'s sections in a battle'); same(r.out, r.dustjaw, 'and out of one');
-        same(r.keys, 'REACH,COOLDOWN,DAMAGE,SLOWED,IN A CARD BATTLE,EFFECT', 'FROM UNDER\'s rows (a Brawler\'s time is a cooldown)'); same(r.ukeys, 'WHERE,DAMAGE,ROOTED,ENERGY,CHARGE', 'SINKHOLE\'s rows'); same(r.choices, 'NORMAL ATTACK,FROM UNDER,BOTH · FROM UNDER', 'the choice of attack');
-        same(JSON.stringify(r.rows), JSON.stringify(['a row of 3 tiles from it, toward the nearest enemy it can see', '2.5 s', '60% of its bite (0.33× its attack) to each enemy on the row, earthquake', '25% of the enemies it hits, as its bite slows', 'a row of 3 hexes, cut where a wall stands: 60% of its basic hit to each enemy on it, 15% chance SLOWED 1 turn',
-            'an enemy it can see within 6 tiles (in a card battle: the enemy its card is dropped on, within 6 hexes) and the 6 hexes touching its own', '×2 its power to each enemy on them, earthquake', 'each enemy hit, every time, through its next turn (2 s in real time): it cannot move and nothing pushes or pulls it, but it still attacks', '8 in a card battle']), 'its numbers');
+        same(r.keys, 'REACH,RECHARGE,DAMAGE,SLOWED,IN A CARD BATTLE,EFFECT,COST', 'FROM UNDER\'s rows (its RECHARGE in turns)'); same(r.ukeys, 'WHERE,DAMAGE,ROOTED,COST', 'SINKHOLE\'s rows'); same(r.choices, 'NORMAL ATTACK,FROM UNDER,BOTH · FROM UNDER', 'the choice of attack');
+        same(JSON.stringify(r.rows), JSON.stringify(['a row of 3 hexes from it, toward the nearest enemy it can see', null, '60% of its bite (0.33× its attack) to each enemy on the row, earthquake', '25% of the enemies it hits, as its bite slows', 'a row of 3 hexes, cut where a wall stands: 60% of its basic hit to each enemy on it, 15% chance SLOWED 1 turn',
+            'an enemy it can see within 6 hexes (in a card battle: the enemy its card is dropped on, within 6 hexes) and the 6 hexes touching its own', '×2 its power to each enemy on them, earthquake', 'each enemy hit, every time, through its next turn: it cannot move and nothing pushes or pulls it, but it still attacks', null]), 'its numbers');
         ok(/sink into the pit/.test(r.note) && /teeth/.test(r.note) && /tap ULTIMATE on its squad card/.test(r.note), 'its Ultimate\'s words (they sink, its teeth; fired from its squad card, as every Ultimate): "' + r.note + '"');
         same(r.locked, 'SECOND ATTACK · FROM UNDER · LOCKED | ULTIMATE · SINKHOLE · LOCKED', 'with no energy card: both locked, as every form\'s');
         same(r.adobe, 'ALTERNATE · BOULDER | ATTACK | ABILITY · BRICK ARMOUR | ULTIMATE · FORT', 'ADOBE\'s'); same(r.dustfeeler, 'ALTERNATE · TUNNEL | ATTACK | ABILITY · BURIED | ULTIMATE · TUNNEL NETWORK', 'DUST FEELER\'s (its own: above)');

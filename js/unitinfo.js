@@ -126,7 +126,8 @@ function followerInfo(a) {
     { const mainName = ev && (ev.shot || ev.hit); if (mainName && SHOT_INFO[mainName]) out.attacks.push({ h: "MAIN ATTACK · " + mainName, note: ev.name, rows: SHOT_INFO[mainName]() }); }
     {   // its SPECIAL ATTACK, a card attack set in its own menu (js/cards.js equipSpecial): its primary attack while set (js/combat.js cardAttackTry)
         const sc = typeof equipSpecial === "function" ? equipSpecial(a) : null;
-        if (sc) { const A = sc.attack, w = typeof cardAttackReadyIn === "function" ? cardAttackReadyIn(a) : 0;
+        if (sc && unitBattleUnits() && typeof EQUIP_CARD_ATK !== "undefined" && EQUIP_CARD_ATK.on) out.attacks.push({ h: "SPECIAL ATTACK · " + sc.name, note: "A third attack card in a card battle, beside its basic hit and its Secondary: chosen as its turn's action, from where it stands, with its class's reach. Its basic hit stays its own.", rows: [["EFFECT", typeof equipCardAtkSays === "function" ? equipCardAtkSays(sc.attack) : sc.text]] });   // (A THIRD ATTACK OPTION, the card audit of 2026-12-21)
+        else if (sc) { const A = sc.attack, w = typeof cardAttackReadyIn === "function" ? cardAttackReadyIn(a) : 0;
             out.attacks.push({ h: "SPECIAL ATTACK · " + sc.name, note: "Its primary attack while the card is set (SPECIAL ATTACK, on the roster and its squad card). It makes no everyday hit between strikes.",
                 rows: [["REACH", A.reach + " tiles, an enemy it can see"], ...(A.mult ? [["DAMAGE", _uiX(A.mult) + " its attack"]] : []), ["WAIT", A.wait + " s " + (A.lasts ? "after it ends (it lasts " + A.lasts + " s)" : "between strikes")], ["READY", w > 0 ? "in " + Math.ceil(w / 60) + " s" : "now"], ["EFFECT", sc.text]] }); }
     }   // a form's named everyday attack (FIREBALL, CHAIN LIGHTNING, BURROW STRIKE)
@@ -177,7 +178,7 @@ function followerInfo(a) {
     const tr = [], add = (tab, key, label) => { const t = tab && key && tab[key]; if (t) tr.push([label, t.name + " — " + t.description]); };
     if (typeof COMBAT_TRAITS !== "undefined") { add(COMBAT_TRAITS, a.combatTrait, "COMBAT"); add(NATURAL_TRAITS, a.naturalTrait, "NATURE"); add(PERKS, a.perk, "PERK"); }
     if (tr.length) out.stats.push({ h: "TRAITS", rows: tr });
-    return out;
+    return unitBattleUnits() ? _ubInfo(out, a) : out;   // (STATS IN A CARD BATTLE'S UNITS, the card audit of 2026-12-21: below)
 }
 
 // THE CARD MARKET (docs/CARD-MARKET.md, js/cardmarket.js): its form's rating and record (W-L), and each of its attack cards' (BASIC, each second attack, its ULTIMATE), as the card battles have rated them
@@ -194,6 +195,56 @@ function _uiBirthRows(a) {
     return [["ORIGIN", a.bred ? "BRED · GEN " + a.bred.gen : "RECRUITED"], ["HP STAT", n(a.base.hp)]];
 }
 function unitInfo(a) { return followerInfo(a); }
+
+// ── STATS IN A CARD BATTLE'S UNITS (the card audit of 2026-12-21, docs/CARD-AUDIT-2026-12-21.md §0 and #19): the INFO card, the catalog (tools/catalog.js) and the balance page (tools/balance.js) spoke
+// the real time's units (tiles a second, seconds, wind-ups, attack speed, AIM and WILL), which nothing in a card battle reads. Where the card battles are the game (or `UNIT_BATTLE_UNITS.on`, the pages
+// made from the code), they say what a battle reads: SPEED as its tier (FAST, NORMAL, SLOW) and the hexes a MOVE walks; a reach in hexes; a Secondary's RECHARGE in turns (a Brawler's and a
+// Technician's: a Mage's has none); a status's time in turns (2 s of the old clock a turn, a part a whole one); what it costs in energy; no rest between hits, no AIM, no WILL (kept in the data).
+// The numbers are the game's own; only the units change. THE AGENT'S, PROVISIONAL: the wording.
+const UNIT_BATTLE_UNITS = { on: false };
+function unitBattleUnits() { return UNIT_BATTLE_UNITS.on === true || (typeof CARD_BATTLE !== "undefined" && (CARD_BATTLE.on === true || CARD_BATTLE.energy === true)); }
+function _ubTurnSec() { return typeof CARD_BATTLE !== "undefined" && CARD_BATTLE.turnSec > 0 ? CARD_BATTLE.turnSec : 2; }
+function _ubTurns(sec) { const n = Math.max(1, Math.ceil((sec || 0) / _ubTurnSec() - 1e-9)); return n + (n === 1 ? " turn" : " turns"); }
+function _ubHexes(n) { const v = Number(n); return (Math.round(v * 10) / 10) + (v === 1 ? " hex" : " hexes"); }
+function _ubText(v) {   // a row's words: tiles as hexes, seconds as turns, what is said of the real time in brackets and its WILL out
+    return String(v).replace(/\s*\([^()]*\bin real time\b[^()]*\)/g, "").replace(/\s*\(1 WILL; without WILL a quarter\)/g, "").replace(/\s*\(less with attack-speed cards\)|\s*\(less with attack speed\)/g, "")
+        .replace(/(\d+(?:\.\d+)?) tiles?\b/gi, (m, n) => _ubHexes(n)).replace(/(\d+(?:\.\d+)?) ?s\b(?![a-z])/g, (m, n) => _ubTurns(Number(n)));
+}
+// a follower's SPEED in a battle: its tier and the hexes a MOVE walks (js/cardbattle.js cardBattleSpeedTier, _cbTiles0)
+function unitBattleSpeed(f) {
+    const t = typeof cardBattleSpeedTier === "function" ? cardBattleSpeedTier(f) : "", n = typeof _cbTiles0 === "function" ? _cbTiles0(f) : 0;
+    return (t || "NORMAL") + (n > 0 ? " \u00b7 " + n + (n === 1 ? " HEX" : " HEXES") + " A MOVE" : "");
+}
+// what a card of f's costs in energy where energy pays for attacks ("basic", "move" with its id, "ult"); 0 for none
+function unitBattleCost(f, kind, id) {
+    if (!f) return 0; const c = f.evolved && typeof ENERGY_COSTS !== "undefined" ? ENERGY_COSTS[f.evolved] : null, cut = typeof equipCostCut === "function" ? equipCostCut(f, kind) : 0;
+    if (kind === "basic") return f.role === "sniper" && typeof MAGE_BASIC_COST !== "undefined" ? MAGE_BASIC_COST : 0;
+    if (kind === "move") { if (typeof equipCardAtkIs === "function" && equipCardAtkIs(id)) return equipCardAtkCost(id); const t = id && typeof techSecondCost === "function" ? techSecondCost(id) : undefined; return c ? Math.max(0, (t !== undefined ? t : c[0]) - cut) : 0; }
+    return kind === "ult" && c ? Math.max(ULT_COST_LEAST, c[1] - cut) : 0;
+}
+// an attack's rows in a battle's units (kind: "basic", "move", "ult" or null; cools: its RECHARGE counts, a Brawler's or a Technician's Secondary)
+function unitBattleRows(rows, f, kind, id, cools) {
+    const out = [];
+    for (const r of rows || []) { if (!r) continue; const k = String(r[0]), v = String(r[1]);
+        if (kind === "ult" && (k === "ENERGY" || k === "CHARGE") && unitBattleCost(f, kind, id) > 0) continue;   // (its COST says it, below; the meter buys nothing where energy pays)
+        if (k === "WIND-UP" || k === "COOLDOWN") { const m = /(\d+(?:\.\d+)?) ?s\b/.exec(v); if (kind === "move" && cools && m) out.push(["RECHARGE", _ubTurns(Number(m[1])).toUpperCase()]); continue; }   // (a battle's RECHARGE n TURNS comes from the same wait: js/cardbattle.js _cbAllCards)
+        if ((k === "EVERY" || k === "REST" || k === "WAIT" || k === "READY" || k === "CHARGE") && /\d ?s\b|\bs\b/.test(v) && !/round|turn/i.test(v)) continue;   // (a rest between hits, a real-time wait: none in a battle)
+        out.push([k, _ubText(v)]); }
+    if (kind) { const n = unitBattleCost(f, kind, id); if (n > 0) out.push(["COST", n + " ENERGY"]); }
+    return out;
+}
+// followerInfo's sections and stats in a battle's units
+function _ubInfo(out, a) {
+    const cools = typeof altCools === "function" && altCools(a), mvIds = (typeof followerMoveDef === "function" && typeof evoMoveIds === "function" && followerMoveDef(a)) ? evoMoveIds(followerMoveDef(a)) : [];
+    for (const s of out.attacks) { if (!s || !s.rows) continue; const h = String(s.h || "");
+        const mv = /^(ALTERNATE|SIGNATURE|SECOND ATTACK|EXTRA ATTACK) /.test(h) ? (typeof MOVES !== "undefined" ? mvIds.find(id => MOVES[id] && h.indexOf(MOVES[id].name) >= 0) : null) || mvIds[0] : null;
+        const kind = /^MAIN ATTACK/.test(h) ? "basic" : mv ? "move" : /^ULTIMATE/.test(h) && !/LOCKED|NOT DESIGNED/.test(h) ? "ult" : /^SPECIAL ATTACK/.test(h) ? "move" : null, id = /^SPECIAL ATTACK/.test(h) && a.special ? a.special : mv && typeof techSecondId === "function" ? techSecondId(a, mv) : mv;
+        s.rows = unitBattleRows(s.rows, a, kind, id, kind === "move" && !/^SPECIAL ATTACK/.test(h) && cools);
+        if (s.note) s.note = _ubText(s.note); }
+    for (const s of out.stats) { if (!s || !s.rows) continue;
+        s.rows = s.rows.filter(r => r && r[0] !== "AIM (REAL-TIME)" && r[0] !== "ACCURACY STAT" && r[0] !== "WILL" && !/^AIM\b/.test(String(r[0]))).map(r => r[0] === "SPEED" ? ["SPEED", unitBattleSpeed(a)] : r); }
+    return out;
+}
 
 // ── THE OVERLAY: the glass pop-out with its index (2026-12-23, see the header) ──
 let _uiLive = null;   // the living stage while the pop-out is open: { stage, raf } (view3d/indexstage.js)

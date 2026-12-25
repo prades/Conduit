@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
-### Build `2026-11-17ul` · branch `claude/sharp-meitner-whvn59` · QUILLSTONE IS A GOLEM, IN DARK BASALT
+### Build `2026-11-17ur` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17up`; stamped `ul` on the branch first) · QUILLSTONE IS A GOLEM, IN DARK BASALT
 - **The ask** (the owner): "Let's look into quillstone should be a golem"; by question boxes, "species only", "No look change", "dark basalt, red crystals", "Texture changes ok, could make it less robot looking", "Dark body"; of three drafts in the game's 3D view, "QUILLSTONE: C", "keep stone spikes".
 - **Changed, its species** (`js/cards.js` `EQUIP_FORM_SUBCLASS`, `js/dicecore.js`): GOLEM, not SPINE-LEGGED. So, by GOLEM's rules as they are: the stone d6 with ANCHOR (not the spine-leg d8); weak to Earthquake and Projectile (not Crushing and Earthquake), still resisting Slashing and Piercing; its lean +1 (not −1); no extra Instinct tick for a block that holds; the four SPINE-LEGGED cards no longer fit it (a saved one wearing one has it taken off), and there is no GOLEM card. A robot's QUILLSTONE (TOASTY's) reads the same tables. Its moves, ability and Ultimate are unchanged.
 - **Changed, its look** (`design/evolutions/forms15.js` No. 958, in place of No. 927; `bake.js`): the same shape and moves, its body dull dark basalt (rough grain, facets a little out of true, no pale edge lines), its quills deep red crystals, its front spikes stone. The 2D sheet baked again and cropped (`img/evo/quillstone.png`, `js/evopack.js`; the stone darkened for the baker's brighter light), its catalog picture taken again.
@@ -12,6 +12,48 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Verified:** the drafts and the build seen in the game's 3D view (`design/evolutions/quillstone/rounds/round1.jpg`), the 2D sheet and the catalog picture looked at; the suites above and the full run (below).
 - **Open:** GOLEM's own row, lean, battle trait and card; QUILLSTONE's attack card picture still the black gem (`OPEN-QUESTIONS.md`, `QUILLSTONE-GOLEM.md` §5).
 
+
+### Build `2026-11-17up` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17uo`) · THE DICE, THROWN
+- **The ask** (the owner): "I want an actual dice roll with each of the rolls [...] a 3D physical roll [...] a little pin, and it pulls out, pops up"; then, of how it is laid out: "fitted little blocks [...] It needs to be the same size".
+- **Built** (`js/diceroll.js`): every roll shown as its 3D dice thrown together over the battle, then a card for each to look through, the creature's picture beside its die. `DICE-CORE.md` "The dice, thrown"; the rule of one size, `UI-STYLE.md` "Uniformity".
+- **Not verified:** on an iPad, for speed most of all: up to six dice drawn in 3D over the battle.
+
+### Build `2026-11-17uo` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17un`) · THE CARD MAKERS
+- **The ask** (the owner): "I want to make the cards look super cool now. [...] futuristic, commercialized [...] different suppliers, different manufacturers"; of the draft: "I say cook. Don't make the cards that were removed."
+- **Changed:** every card still in the game (101 of the deck, 92 of gear) is a product of one of seven rival companies, each with its own card shape, material, letters, logo and slogan: GRUDGE HEAVY hits, MOTHERWALL guards, MOREWATT! powers up, KELVIN+CROSS aims, HONEYBANE poisons and heals, ELSEWHERE moves things, OFFBRAND cheats. Each card has a 3D picture of its own product. In the battle's hand, the deck sheet, the collection, the shop, packs and pickers.
+- **Not changed:** any rule, cost, word or number. The cut cards and the 18 Player cards (out for now) have no maker; energy cards and the followers' attack cards look as they did.
+- **Fixed on the way:** the small marks in the ACTION, ACT TWICE and TEAM tags were dark on dark; a class card's cost note in the hand was in the battle's letters, not its own.
+- **How:** `js/cardmakers.js`, `js/cardface.js`; pictures `img/goods/` made by `tools/goods.js` from the models in `design/cards/makers/studio/`; `fonts/makers/`. `CARD-MAKERS.md`.
+- **Not verified:** an iPad.
+
+### Build `2026-11-17un` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17ul`) · THE ULTIMATES CHEAPER, FULL TANK
+- **The ask** (the owner): "One per follower", of how many a battle should see; "as long as the ultimates don't do too much damage, I think it'd be fine if you lowered the threshold".
+- **Changed:** an Ultimate costs 4, 5 or 6 energy (5 and 6, 7 and 8, 9 before), never under 3 by its discounts (`js/cardbattle.js` `ENERGY_COSTS`, `ULT_COST_LEAST`). The robots' the same. (3 to 5 at first, in the unpushed `um`; then the owner, of an Ultimate in round 1: "Increase ult cost".)
+- **FULL TANK**, a new equip card any follower wears (the owner: "We can have cards where you start with energy"; of its catch: "While it holds energy"): 2 energy of its element on it as the battle starts; every hit on it does 10% more for each energy on it, shown on its plate. Dealt by Series 2, Precision, the CHARGED WIRING symbol: the agent's, PROVISIONAL. No robot wears equip cards, so nothing to match there.
+- **METEOR RAIN** (EMBER HOOD) in a card battle: each rock ×0.3 of its special attack; it was the real-time ×6.5, a knockout for anyone hit (`js/elements.js` `ULT_METEOR.cardMult`, the agent's, PROVISIONAL).
+- **Measured** (`tests/cardbattle.js`'s harness, scripted players): the others' Ultimates do 0 to 5 basic hits to an enemy as they land; METEOR RAIN 2.9 then, 4.5 in all. 40 fights of a player who saves for them: 0 Ultimates at the old prices, 0.45 a fight at these, 0.50 with one FULL TANK worn (40 fights each, so about the same). A round's energy, not the deck's 12, is what holds it back.
+- **Not verified:** played by a person; an iPad.
+
+### Build `2026-11-17ul` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17uk`) · DICE LEVELS WITH SHARDS, A ROLL LASTS UNTIL THE NEXT, ENERGY BACK IN THE DECK
+- **The ask** (the owner): "put the energy back into the deck. But your followers draw it out systematically"; "whenever you roll the dice, the effect lasts for until you roll the dice again"; "upgrade the followers' dice outside of the battle [...] 50 to 100 shards each upgrade"; "Approve the list and both suggestions, start building".
+- **Energy:** the deck's energy is a battle's supply, pulled by your followers in squad order; spent, it is gone till the battle ends. Robots the same. What is left shows over your bank and on the robot's card.
+- **Dice:** a face lasts until the next roll. On a follower's die panel an effect goes up three levels, ◆50, ◆75, ◆100, six a die. The arena's robots have 0, 2, 4, 6 a form by stage. Removed: the 2-energy upgrade in battle, the roster's face swap.
+- **Fixed on the way:** a pull still on could drag a creature onto the hex another was walking to.
+- **Not verified:** played by a person; an iPad; the balance.
+
+### Build `2026-11-17ul`, the same push · THE SIX SPECIES' DICE KITS
+- **The ask** (the owner): "start building the six dice kits", picked face by face in interviews the same day.
+- **Built:** 36 faces, six a species, with their effects for yours and the robots' (`js/dicekits.js`; `DICE-SPECIES-KITS.md`, "As built" the agent's readings). STEADY is gone: BALANCED carries its species' own empty face.
+- **Fixed on the way:** with all of your squad held inside a FROST MAW, END TURN was refused for want of an order and the battle could not go on; it now ends the turn.
+- **Not verified:** played by a person; an iPad; the balance.
+
+### Build `2026-11-17ul`, the same push (its upgrades and its decks without energy changed above, before it reached main) · DICE LINKS AND BUILDS, ENERGY FROM YOUR FOLLOWERS, THE EQUIP CARDS THAT WORK
+- **The ask** (the owner, 2026-12-25): dice energy onto the roller; one roll in round 1 on the follower you pick; upgrades for 2 energy; colour links; energy from the followers in slot order, no energy cards in battles; "get rid of the equip cards and just keep the equip cards that actually work"; "if you had designed cards as well, go ahead with those into the repo".
+- **Dice and energy:** `DICE-CORE.md`, its section "Links, builds, the first roll and dice energy". Robots the same. A starter deck is 13 cards (its 12 energy out), with 6 chips to evolve followers. A saved deck is read without its chips; the chips stay owned.
+- **Equip cards:** `EQUIP-CARDS-REWORK.md`, its last section, built. Cut: the 21 Mage auras and four Crystalline stat cards, each copy owned paid back once. Re-made in battle terms: the attack-speed, cooldown, meter and seconds cards, and the four card attacks (a third attack with an energy cost). New from the approved plan: DYNAMO, SPLIT BOLT, LEY LINE, RIPOSTE. The 18 Player cards are out for now, owned copies kept.
+- **Not verified:** played by a person; an iPad.
+- **No block twice in a row** (the owner: "you can't block twice in a row"): a creature that blocked last round cannot block this one, by BLOCK or a block card, either side's (`js/cardbattle.js` `cardBattleBlockTired`). Provisional readings: each creature by itself; BRACE keeps its two rounds; DEEP BURROW's passive block is not counted.
+- **Also** (2026-12-25): a RESONANCE card takes any energy (`js/decks.js` `RESONANCE_COST`). The six species' dice kits decided by interview: `DICE-SPECIES-KITS.md` (built, above).
 
 ### Build `2026-11-17uk` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17uj`; stamped `ub` and `ui` on the branch first, names main's own builds took too) · THE POOLS' CASCADES ON THEIR WALLS
 - **The ask** (the owner, with a picture of the Main Hallway in 3D): "I need this display with all the hexagons on it to be moved to the wall along with the river. It should match up perfectly."

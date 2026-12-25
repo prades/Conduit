@@ -1,6 +1,6 @@
 # QUILLSTONE as a GOLEM, in basalt
 
-- **Status:** **Implemented**, build `2026-11-17ul` on the branch `claude/sharp-meitner-whvn59` (the owner, 2026-12-25; what was checked is in `CHANGELOG.md`). Its id stays `quillstone` (saves keep it), its element fire, its class Brawler. **Its species is GOLEM** (it was SPINE-LEGGED). **No move, ability or Ultimate changed.**
+- **Status:** **Implemented**, build `2026-11-17ur` on the branch `claude/sharp-meitner-whvn59` (the owner, 2026-12-25; what was checked is in `CHANGELOG.md`). Its id stays `quillstone` (saves keep it), its element fire, its class Brawler. **Its species is GOLEM** (it was SPINE-LEGGED). **No move, ability or Ultimate changed.**
 - **Pictures:** `../design/evolutions/quillstone/rounds/round1.jpg` (the drafts as the owner saw them: the black gem as it was, then A, B and C in the game's 3D view).
 
 ## 1. The owner's words, in order (2026-12-25)

@@ -153,18 +153,20 @@ const SAMPLES = {
     })();
     if (!bin) { console.log('  (no Chromium: the fit is not checked)'); }
     else {
-        // a page of the game's styles and the four scripts the face needs, every sample on it; each zone measured
+        // a page of the game's styles and the scripts the face needs, every sample on it; each zone measured. A card of the game (a tactic card, a piece of gear) is its maker's card since 2026-12-25
+        // (js/cardmakers.js, tests/cardmakers.js): its words flow in one box, its who and target on one line or two, its font sizes its own; a sample here names no card, so it is the plain face
         const styles = (rd('game.html').match(/<style[^>]*>[\s\S]*?<\/style>/gi) || []).join('\n');
         const page = '<!doctype html><html><head><meta charset="utf-8"><base href="file://' + ROOT + '/">' + styles + '</head><body style="background:#000;margin:0"><div id="cards" style="display:flex;flex-wrap:wrap;gap:8px"></div>'
-            + ['js/config.js', 'js/icons.js', 'js/cardicons.js', 'js/cardface.js'].map(s => '<script src="' + s + '"></script>').join('') + '<script>'
+            + ['js/config.js', 'js/imgmap.js', 'js/icons.js', 'js/cardicons.js', 'js/cardface.js', 'js/cardmakers.js'].map(s => '<script src="' + s + '"></script>').join('') + '<script>'
             + 'var S = ' + JSON.stringify(Object.assign({}, SAMPLES, REAL, SHOP, ATK)) + ', out = {}; var box = document.getElementById("cards");'
             + 'for (var k in S) { var d = document.createElement("div"); d.innerHTML = cardFaceHTML(S[k]); var c = d.firstChild; c.id = "c-" + k; box.appendChild(c); }'
-            + 'document.fonts.ready.then(function () { for (var k in S) { var c = document.getElementById("c-" + k), r = c.getBoundingClientRect(), bad = [];'
+            + 'Promise.all(["Stencil", "Unbounded", "Dela", "Michroma", "Bodoni", "Syncopate", "Marker", "Archivo"].map(function (f) { return document.fonts.load("16px \'MK " + f + "\'"); })).then(function () { return document.fonts.ready; }).then(function () { for (var k in S) { var c = document.getElementById("c-" + k), r = c.getBoundingClientRect(), bad = [];'
             + '  if (Math.round(r.width) !== 225 || Math.round(r.height) !== 315) bad.push("size " + r.width + "x" + r.height);'
             + '  [].forEach.call(c.children, function (z) { var b = z.getBoundingClientRect(); if (b.width && (b.left < r.left - 1 || b.right > r.right + 1 || b.top < r.top - 1 || b.bottom > r.bottom + 1)) bad.push(z.className + " outside"); });'
             + '  ["fc-name", "fc-who", "fc-tgt", "fc-band", "fc-foot"].forEach(function (n) { var z = c.querySelector("." + n); if (z && z.scrollWidth > z.clientWidth + 1) bad.push(n + " cut (" + z.scrollWidth + " > " + z.clientWidth + ")"); });'
             + '  var fx = c.querySelector(".fc-fx"); if (fx.scrollHeight > fx.clientHeight + 1) bad.push("effect cut (" + fx.scrollHeight + " > " + fx.clientHeight + ")");'
             + '  var lh = parseFloat(getComputedStyle(fx).lineHeight), b0 = fx.style.bottom; fx.style.bottom = "auto"; var lines = Math.round(fx.offsetHeight / lh); fx.style.bottom = b0; if (lines > 3) bad.push("effect " + lines + " lines");'
+            + '  var low = c.querySelector(".fc-low"); if (low && low.scrollHeight > low.clientHeight + 1) bad.push("its words cut (" + low.scrollHeight + " > " + low.clientHeight + ")"); if (/^[ts]-(?!energy_)/.test(k) && !low) bad.push("no maker");'
             + '  out[k] = { bad: bad, body: parseFloat(getComputedStyle(fx).fontSize), font: getComputedStyle(fx).fontFamily }; }'
             + '  var p = document.createElement("pre"); p.id = "__cf"; p.textContent = JSON.stringify(out); document.body.appendChild(p); });</script></body></html>';
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cf-')), file = path.join(dir, 'face.html'); fs.writeFileSync(file, page);

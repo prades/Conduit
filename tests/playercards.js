@@ -30,10 +30,12 @@ function near(a, b, tol, m) { if (!(Math.abs(a - b) <= tol)) throw new Error(`${
 const SIX = [['incendiary_gunner', 'INCENDIARY GUNNER', 'fire'], ['blight_shooter', 'BLIGHT SHOOTER', 'toxic'], ['arc_slinger', 'ARC SLINGER', 'electric'],
              ['cryo_marksman', 'CRYO MARKSMAN', 'ice'], ['rift_runner', 'RIFT RUNNER', 'flux'], ['breach_gunner', 'BREACH GUNNER', 'core']];
 
-async function boot(search, store) {
+// THE PLAYER CARDS REMOVED FOR NOW (the card audit of 2026-12-21, the owner: "Remove for now"): out of packs and the shops, owned ones kept and tagged INACTIVE, a role worn doing nothing (js/cards.js
+// EQUIP_PLAYER_LIVE). Their kits' code stays for when the cube's cards are redesigned: these checks turn it on (`live`, as the game had it) to prove it, and THE REMOVAL group proves the game as it is.
+async function boot(search, store, bare) {
     const sb = makeBrowserSandbox(store || {}); sb.location.search = (search || '') + ((search || '') ? '&' : '?') + 'oldsewers';   /* (THE OLD SEWERS' purification gates these checks: since 2026-12-07 what it opened is open from the start, tests/underground.js; the gate is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */
     const context = vm.createContext(sb);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) { /* the page's own boot check says */ } } try { vm.runInContext(FOE, context); } catch (e) {}
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) { /* the page's own boot check says */ } if (!bare && /js\/cards\.js$/.test(rel)) vm.runInContext('EQUIP_PLAYER_LIVE.on = true;', context); } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`facilityBlackoutSet(false); gameState.running = true; globalThis.__sentries = _fp.items.filter(i => i.fp === 'prop' && i.kind === 'sentry'); _fp.items = _fp.items.filter(i => !(i.fp === 'prop' && i.kind === 'sentry'));   // (no sentries: they would shoot the creatures; FORGEMASTER's check puts one back)
@@ -77,7 +79,7 @@ function findChromium() {
     for (const p of ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome']) if (fs.existsSync(p)) return p;
     return null;
 }
-const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
+const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ EQUIP_PLAYER_LIVE.on = true; setTimeout(async function(){
   var out = {}, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }, $ = function(s){ return document.querySelector(s); }, $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var click = function(el){ if (el) el.dispatchEvent(new MouseEvent('click', { bubbles: true })); if (el && el.closest && el.closest('#squadBar') && document.querySelector('#squadBar .sb-slot.peek')) el.dispatchEvent(new MouseEvent('click', { bubbles: true })); };   // (a card on the strip: the first tap lights it, the second opens it since build 2026-11-13j; this taps through)
   try {
@@ -141,15 +143,15 @@ function page(w, h, query) {
     await check('their words are made from their numbers; the kind line reads PLAYER · GAMBLER · FIRE (a test card still PLAYER); Pack 1\'s words are as they were', () => {
         const r = J(`({ t: EQUIP_PLAYER_CARDS.slice(0, 6).map(r => EQUIP_CARDS[r[0]].text), k: EQUIP_PLAYER_CARDS.slice(0, 6).map(r => equipKindLabel(EQUIP_CARDS[r[0]])), test: equipKindLabel({ kind: 'player', match: null }),
             p1: ['cinderbrand', 'mireblight', 'static_lock', 'rime_snare', 'siphon_field', 'repulsor_pulse'].map(id => EQUIP_CARDS[id].text) })`);
-        same(r.t[0], 'YOUR ROUNDS ARE FIRE · EVERY HIT TO BURN: 3 DAMAGE A SECOND FOR 3 SECONDS', 'INCENDIARY GUNNER');
-        same(r.t[1], 'YOUR ROUNDS ARE TOXIC · EVERY HIT TO POISON: IT HITS 40% WEAKER FOR 4 SECONDS', 'BLIGHT SHOOTER');
+        same(r.t[0], 'YOUR ROUNDS ARE FIRE · EVERY HIT: BURNING 2 TURNS, 6 DAMAGE A TURN', 'INCENDIARY GUNNER');
+        same(r.t[1], 'YOUR ROUNDS ARE TOXIC · EVERY HIT: POISONED 2 TURNS (IT HITS 40% WEAKER)', 'BLIGHT SHOOTER');
         same(r.t[2], 'YOUR ROUNDS ARE ELECTRIC · EACH SHOT JUMPS TO ONE MORE ENEMY WITHIN 2.6 TILES FOR 60%', 'ARC SLINGER');
-        same(r.t[3], 'YOUR ROUNDS ARE ICE · EVERY HIT TO SLOW BY 25% FOR 2 SECONDS · A HIT ON AN ENEMY ALREADY SLOWED FREEZES IT FOR 1.25 SECONDS, ONCE IN 5 SECONDS · YOUR GUN FIRES 20% SLOWER', 'CRYO MARKSMAN');
+        same(r.t[3], 'YOUR ROUNDS ARE ICE · EVERY HIT: SLOWED 1 TURN (IT WALKS FEWER HEXES) · A HIT ON AN ENEMY ALREADY SLOWED FREEZES IT FOR 1.25 SECONDS, ONCE IN 5 SECONDS · YOUR GUN FIRES 20% SLOWER', 'CRYO MARKSMAN');
         same(r.t[4], 'YOUR ROUNDS ARE FLUX · EVERY HIT PULLS THE TARGET TOWARD YOU (NOT A BOSS)', 'RIFT RUNNER');
-        same(r.t[5], 'YOUR ROUNDS ARE CORE · EVERY HIT TO KNOCK THE TARGET BACK', 'BREACH GUNNER');
+        same(r.t[5], 'YOUR ROUNDS ARE CORE · EVERY HIT: KNOCK THE TARGET BACK', 'BREACH GUNNER');
         same(r.k.join('|'), 'PLAYER · GAMBLER · FIRE|PLAYER · GAMBLER · TOXIC|PLAYER · GAMBLER · ELECTRIC|PLAYER · GAMBLER · ICE|PLAYER · GAMBLER · FLUX|PLAYER · GAMBLER · CORE', 'the kind lines'); same(r.test, 'PLAYER', 'a test card');
-        same(r.p1.join('|'), ['15% PER HIT TO BURN: 3 DAMAGE A SECOND FOR 3 SECONDS', '15% PER HIT TO POISON: IT HITS 40% WEAKER FOR 4 SECONDS', '10% PER HIT TO GLITCH: ITS WIND-UPS FAIL FOR 0.5 SECONDS', '20% PER HIT TO SLOW BY 25% FOR 2 SECONDS',
-            '15% PER HIT TO HEAL 10% OF THE DAMAGE DEALT', '15% PER HIT TO KNOCK THE TARGET BACK'].join('|'), 'Pack 1\'s Precision words');
+        same(r.p1.join('|'), ['15% PER HIT: BURNING 2 TURNS, 6 DAMAGE A TURN', '15% PER HIT: POISONED 2 TURNS (IT HITS 40% WEAKER)', '10% PER HIT: GLITCHED: IT LOSES ITS NEXT ATTACK', '20% PER HIT: SLOWED 1 TURN (IT WALKS FEWER HEXES)',
+            '15% PER HIT: HEAL 10% OF THE DAMAGE DEALT', '15% PER HIT: KNOCK THE TARGET BACK'].join('|'), 'Pack 1\'s Precision words');
     });
     await check('where they come from: they are Series 2\'s, so found before they are kept (no outright ◆1,000 unlock); Series 2 deals them at Prototype since the following update\'s Part 1d ("All 18 together": its pool was 63, the 18 among them; 15 since three were retired, 2026-12-11; 2,000 seeded packs deal every one of them, none before the purification; the card shop sells each as a single once Series 2 is open, none before); found, ◆1,000 keeps one for good; Side Quest sells the toxic three (tests/sidequest.js); ?cards=all has every Player card to hand', () => {
         const r = J(`(function(){ __gs(); const keepQD = questDone; shardCount = 5000; const o = {};
@@ -230,7 +232,7 @@ function page(w, h, query) {
     });
     await check('INCENDIARY GUNNER: every round that hits sets BURN (3 a second for 3 s: 1 a tick, 180 frames); a second round refreshes it, never stacks', () => {
         const r = J(`(function(){ __gs('incendiary_gunner'); const e = __dummy(3, 0); __shoot(e); const o = { a: [e.burning, e.burnDamage, __said('BURN')] }; __frames(30); __shoot(e); o.b = [e.burning, e.burnDamage]; return o; })()`);
-        same(r.a.join('|'), '180|1|true', 'after one round'); same(r.b.join('|'), '180|1', 'after a second (refreshed, not stacked)');
+        same(r.a.join('|'), '240|1|true', 'after one round (2 turns: in turns since 2026-12-21)'); same(r.b.join('|'), '240|1', 'after a second (refreshed, not stacked)');
     });
     await check('BLIGHT SHOOTER: every round that hits WEAKENS (the game\'s POISON: its bite 40% weaker for 4 s)', () => {
         const r = J(`(function(){ __gs('blight_shooter'); const e = __dummy(3, 0), s = __shoot(e); return [s.el, e.toxicWeakened, e.toxicWeakenFactor, __said('POISON')]; })()`);
@@ -279,7 +281,7 @@ function page(w, h, query) {
         const r = J(`(function(){ __gs('incendiary_gunner'); const m = __dummy(3, 0), a0 = playerAmmo, sm = __shoot(m); const o = { mg: [playerWeapon, sm.fired, sm.el, sm.dmg === weaponDamage(), sm.dmg > 0, a0 - playerAmmo, sm.cd === weaponCooldown(), m.burning] };
             __gs0('incendiary_gunner'); const n = __dummy(3, 0), a1 = playerAmmo, p1 = followerProjectiles.length; setPlayerAttackMode(true, true); const sn = __shoot(n);
             o.none = [playerWeapon, equipPlayerRole().id, playerGunRole().id, playerAttackMode, sn.fired, followerProjectiles.length - p1, a1 - playerAmmo, sn.lost, n.burning || 0]; return o; })()`);
-        same(r.mg.join('|'), 'machinegun|true|fire|true|true|1|true|180', 'the machine gun (in hand, fired, fire, its damage, a round spent, its rest, the burn)');
+        same(r.mg.join('|'), 'machinegun|true|fire|true|true|1|true|240', 'the machine gun (in hand, fired, fire, its damage, a round spent, its rest, the burn)');
         same(r.none.join('|'), '|incendiary_gunner|incendiary_gunner|false|false|0|0|0|0', 'before the locker (no weapon in hand; the role awake; nothing armed, fired, flown, spent, lost or set)');
     });
     await check('a round that kills sets nothing on the dead; nothing throws', () => {
@@ -296,9 +298,9 @@ function page(w, h, query) {
         same(r.rows.length, 6, 'the roles'); TECH.forEach(([id, name, el], i) => same(r.rows[i], [id, name, 'player', 'technomancer', el, 'prototype', 'series2'].join(), name));
         const n = r.nums; same([n[0], n[1]].join(), [n[2], n[2]].join(), 'the relays\' area against the potion\'s'); same(n[3], 120, 'the lamp\'s beat (2 s)'); same(n[4], n[5], 'the swap\'s wait against the technicians\''); same(n[6] + ',' + n[8], n[7] + ',' + n[9], 'the shield against the core technician\'s'); same(n[10], 'el', 'FORGEMASTER\'s kit (its element alone)');
         same(r.texts[0], 'NOTHING FOR NOW', 'FORGEMASTER (its turrets went, 2026-12-11: OPEN)');
-        same(r.texts[1], 'ENEMIES WITHIN 3 TILES OF AN ONLINE RELAY, WHILE THEY STAY, TO POISON: IT HITS 40% WEAKER FOR 4 SECONDS', 'SMOG ENGINEER');
-        same(r.texts[2], 'WHILE YOUR LAMP IS OVERCHARGED, EVERY 2 SECONDS: AN ELECTRIC ZAP ON EVERY ENEMY IN ITS LIGHT, AND GLITCH: ITS WIND-UPS FAIL FOR 0.5 SECONDS', 'ARC WARDEN');
-        same(r.texts[3], 'ENEMIES WITHIN 3 TILES OF AN ONLINE RELAY, WHILE THEY STAY, TO SLOW BY 25% FOR 2 SECONDS', 'CRYO TECH');
+        same(r.texts[1], 'ENEMIES WITHIN 3 TILES OF AN ONLINE RELAY, WHILE THEY STAY: POISONED 2 TURNS (IT HITS 40% WEAKER)', 'SMOG ENGINEER');
+        same(r.texts[2], 'WHILE YOUR LAMP IS OVERCHARGED, EVERY 2 SECONDS: AN ELECTRIC ZAP ON EVERY ENEMY IN ITS LIGHT, AND GLITCHED: IT LOSES ITS NEXT ATTACK', 'ARC WARDEN');
+        same(r.texts[3], 'ENEMIES WITHIN 3 TILES OF AN ONLINE RELAY, WHILE THEY STAY: SLOWED 1 TURN (IT WALKS FEWER HEXES)', 'CRYO TECH');
         same(r.texts[4], 'SWAP: TRADE PLACES WITH A SQUAD MEMBER FROM ITS CARD, ONCE IN 60 SECONDS', 'GRAVITY ENGINEER');
         same(r.texts[5], 'A POWER CELL ALSO RAISES A PHOTONIC SHIELD IN FRONT OF YOU: 3 TILES WIDE, 20 SECONDS', 'BULWARK ENGINEER');
         same(r.kinds.join('|'), 'PLAYER · TECHNOMANCER · FIRE|PLAYER · TECHNOMANCER · TOXIC|PLAYER · TECHNOMANCER · ELECTRIC|PLAYER · TECHNOMANCER · ICE|PLAYER · TECHNOMANCER · FLUX|PLAYER · TECHNOMANCER · CORE', 'the kind lines (the element is still said there)');
@@ -330,7 +332,7 @@ function page(w, h, query) {
             let h = H(); equipTick(true); o.first = [h[0] - a.health, h[1] - b.health, a.glitched || 0, b.glitched || 0, _tc.fx.filter(z => !z.low).length]; o.dmg = technoArcDamage();
             h = H(); equipTick(true); o.again = h[0] - a.health; frame += 120; h = H(); equipTick(true); o.later = h[0] - a.health;
             _fp.tut.boostUntil = 0; frame += 120; h = H(); equipTick(true); o.off = h[0] - a.health; return o; })()`);
-        same(r.reach, 6.96, 'the overcharged lamp\'s reach'); ok(r.first[0] > 0, 'the creature in the light took nothing'); same(r.first[1], 0, 'the creature out of the light'); same(r.first[2] + ',' + r.first[3], '30,0', 'the glitch (0.5 s), on the near one only');
+        same(r.reach, 6.96, 'the overcharged lamp\'s reach'); ok(r.first[0] > 0, 'the creature in the light took nothing'); same(r.first[1], 0, 'the creature out of the light'); same(r.first[2] + ',' + r.first[3], '120,0', 'the glitch (1 turn since 2026-12-21; it was 0.5 s), on the near one only');
         ok(r.first[4] >= 1, 'no bolt drawn from your hand'); same(r.again, 0, 'a second zap within 120 frames'); ok(r.later > 0, 'no zap 120 frames later'); same(r.off, 0, 'a zap with the overcharge over');
     });
     await check('GRAVITY ENGINEER: SWAP trades places with a squad member on your stretch of floor; then not again for 60 s (it says when); never with one not in the squad, nor across a doorway into another part of the map; nothing without the role', () => {
@@ -361,8 +363,8 @@ function page(w, h, query) {
         const r = J(`({ rows: EQUIP_PLAYER_CARDS.slice(12, 15).map(row => { const c = EQUIP_CARDS[row[0]]; return [c.id, c.name, c.kind, c.match, c.kit.el, c.rarity, c.pack].join(); }), texts: EQUIP_PLAYER_CARDS.slice(12, 15).map(row => EQUIP_CARDS[row[0]].text),
             kinds: EQUIP_PLAYER_CARDS.slice(12, 15).map(row => equipKindLabel(EQUIP_CARDS[row[0]])), gone: ['spark_geneticist', 'splicer', 'core_shaper'].filter(id => !!EQUIP_CARDS[id]).join() })`);
         same(r.rows.length, 3, 'the roles'); MUT.forEach(([id, name, el], i) => same(r.rows[i], [id, name, 'player', 'mutator', el, 'prototype', 'series2'].join(), name)); same(r.gone, '', 'a retired card');
-        same(r.texts[0], "ENEMIES IN YOUR SERUM'S POOL, ON EVERY HEAL BEAT, TO BURN: 3 DAMAGE A SECOND FOR 3 SECONDS", 'ASH SURGEON');
-        same(r.texts[1], "ENEMIES IN YOUR SERUM'S POOL, ON EVERY HEAL BEAT, TO POISON: IT HITS 40% WEAKER FOR 4 SECONDS", 'PLAGUE DOCTOR');
+        same(r.texts[0], "ENEMIES IN YOUR SERUM'S POOL, ON EVERY HEAL BEAT: BURNING 2 TURNS, 6 DAMAGE A TURN", 'ASH SURGEON');
+        same(r.texts[1], "ENEMIES IN YOUR SERUM'S POOL, ON EVERY HEAL BEAT: POISONED 2 TURNS (IT HITS 40% WEAKER)", 'PLAGUE DOCTOR');
         same(r.texts[2], "A FALLEN FOLLOWER COMES BACK AT NO COST TO THE CRYSTAL", 'CRYO GENETICIST');
         same(r.kinds.join('|'), 'PLAYER · MUTATOR · FIRE|PLAYER · MUTATOR · TOXIC|PLAYER · MUTATOR · ICE', 'the kind lines');
     });
@@ -371,7 +373,7 @@ function page(w, h, query) {
                 const a = __dummy(1.5, 0), b = __dummy(3, 0.2); serumSplash(player.x, player.y); serumTick(); const first = [a.burning || 0, a.toxicWeakened || 0, b.burning || 0, b.toxicWeakened || 0]; __frames(30);
                 const res = { first: first.join(), renewed: [a.burning || 0, a.toxicWeakened || 0], healed: f.health > h0 }; for (const e of [a, b]) e.dead = true; actors = actors.filter(x => !x.dead); serumZones = []; return res; };
             o.ash = pool('ash_surgeon'); o.plague = pool('plague_doctor'); o.none = pool(null); return o; })()`);
-        same(r.ash.first, '180,0,0,0', 'ASH SURGEON\'s first beat (in the pool, and 3 tiles off)'); ok(r.ash.renewed[0] >= 175, 'the burn was not renewed on the next beat: ' + r.ash.renewed[0]);
+        same(r.ash.first, '240,0,0,0', 'ASH SURGEON\'s first beat (in the pool, and 3 tiles off)'); ok(r.ash.renewed[0] >= 235, 'the burn was not renewed on the next beat: ' + r.ash.renewed[0]);
         same(r.plague.first, '0,240,0,0', 'PLAGUE DOCTOR\'s first beat'); ok(r.plague.renewed[1] >= 235, 'the weakness was not renewed on the next beat: ' + r.plague.renewed[1]);
         same(r.none.first, '0,0,0,0', 'no role'); same([r.ash.healed, r.plague.healed, r.none.healed].join(), 'true,true,true', 'the pool healed your follower');
     });
@@ -411,6 +413,19 @@ function page(w, h, query) {
         same([P.swap.shown, P.swap.text, P.swap.disabled].join('|'), 'true|YOU TAKE ITS PLACE, IT TAKES YOURS|false', 'the row before'); same(P.swap.moved, true, 'places traded');
         same([P.swap.after, P.swap.offAfter].join('|'), 'SWAP READY IN 60 S|true', 'the row after'); same(P.swap.hidden, true, 'the row without the role');
     });
+
+    group('THE REMOVAL (the card audit of 2026-12-21, the owner: "Remove for now"): the game as it is');
+    {   const G = await boot('', { conduit_fp_cards: JSON.stringify({ v: 1, owned: ['incendiary_gunner', 'forgemaster'] }) }, true);
+        await check('no pack deals a Player card (20,000 seeded Series 2 packs, purified), the card shop and Side Quest sell none, none goes into your slots (INACTIVE FOR NOW); one owned stays yours, its face tagged INACTIVE, its words beginning INACTIVE FOR NOW (FORGEMASTER: NOTHING FOR NOW); a role worn does nothing', () => {
+            const r = G.J(`(function(){ const keep = questDone; questDone = q => q === 'purify' || keep(q); try { let n = 0; for (let s = 1; s <= 20000; s++) { const ids = equipPackRoll(s, EQUIP_PACK2) || []; for (const id of ids) if (EQUIP_CARDS[id] && EQUIP_CARDS[id].kind === 'player') n++; }
+                const o = { dealt: n, pool: equipPackPool(EQUIP_PACK2).filter(c => c.kind === 'player').length, shop: shopSinglesKeys().filter(k => EQUIP_CARDS[k] && EQUIP_CARDS[k].kind === 'player').length, buy: shopBuyWhyNot('arc_slinger'), sq: typeof sqStock === 'function' ? sqStock().length : 0 };
+                playerClassKey = 'gunslinger'; o.owned = [equipOwns('incendiary_gunner'), equipOwns('forgemaster')]; o.put = [equipPlayerWhyNot('incendiary_gunner', 0), equipPlayerPut(0, 'incendiary_gunner')]; equipFound.push('incendiary_gunner'); equipPlayer[0] = 'incendiary_gunner'; equipTick(true);
+                o.kept = equipPlayer[0]; o.role = equipPlayerRole(); o.kind = equipKindLabel(EQUIP_CARDS.incendiary_gunner); o.text = EQUIP_CARDS.incendiary_gunner.text; o.forge = EQUIP_CARDS.forgemaster.text; o.test = equipKindLabel({ kind: 'player', test: true }); return o; } finally { questDone = keep; } })()`);
+            same(r.dealt + '|' + r.pool + '|' + r.shop + '|' + r.sq, '0|0|0|0', 'dealt, in the pool, on sale, at Side Quest\'s'); same(r.buy, 'INACTIVE FOR NOW', 'a single bought'); same(r.owned.join(), 'true,true', 'the ones owned');
+            same(r.put.join(), 'INACTIVE FOR NOW,false', 'put in a slot'); same(r.kept, 'incendiary_gunner', 'one already worn stays (nothing breaks)'); same(r.role, null, 'a role awake'); same(r.kind, 'PLAYER · GAMBLER · FIRE · INACTIVE', 'its tag');
+            ok(/^INACTIVE FOR NOW · YOUR ROUNDS ARE FIRE/.test(r.text), 'its words: ' + r.text); same(r.forge, 'INACTIVE FOR NOW · NOTHING FOR NOW', 'FORGEMASTER'); same(r.test, 'PLAYER', 'a test card is not tagged');
+        });
+    }
 
     console.log(failures ? `\n${failures} failure(s)` : '\nall passed');
     failLoudExit(failures);

@@ -1,0 +1,70 @@
+<!doctype html><meta charset="utf8"><title>the seven makers' frames</title>
+<!-- THE FRAMES (docs/CARD-MAKERS.md): each maker's card with nothing on it, 360 x 504 (the game's 225 x 315, times 1.6), baked by tools/goods.js at twice that into img/goods/frame-<maker>.webp.
+     Everything slow to draw (masks, noise, blends) is here and never on a live card. The words, the gem, the type and the product are the game's own (js/cardmakers.js; game.html .mk). -->
+<style>
+@font-face{font-family:stencil;src:url(../src/fonts/stencil.woff2)}@font-face{font-family:bigst;src:url(../src/fonts/bigstencil.woff2);font-weight:900}@font-face{font-family:mono;src:url(../src/fonts/mono.woff2);font-weight:400 800}
+body{margin:0;background:transparent}*{box-sizing:border-box}
+.f{position:relative;width:360px;height:504px;overflow:hidden;margin:0 0 20px}.f *{position:absolute}.f .in *{position:absolute}
+.shine{inset:0;mix-blend-mode:screen;background:linear-gradient(115deg,transparent 34%,rgba(255,255,255,.05) 41%,rgba(255,255,255,.2) 46%,rgba(255,255,255,.03) 52%,transparent 60%)}
+/* GRUDGE: painted steel, bolted on */
+.grudge .b{inset:0;clip-path:polygon(46px 0,340px 0,360px 20px,360px 196px,350px 206px,350px 262px,360px 272px,360px 470px,326px 504px,20px 504px,0 484px,0 272px,10px 262px,10px 206px,0 196px,0 46px);background:linear-gradient(180deg,#ff6a2c,#ff4a12 30%,#d93200)}
+.grudge .in{inset:9px;clip-path:polygon(42px 0,328px 0,342px 14px,342px 184px,331px 196px,331px 254px,342px 266px,342px 458px,314px 486px,14px 486px,0 472px,0 266px,11px 254px,11px 196px,0 184px,0 42px);background:radial-gradient(120% 70% at 56% 22%,#5a5f6a 0,#2b2f37 46%,#14161b 100%)}
+.grudge .big{left:-6px;top:78px;font:900 150px/.8 bigst;color:#ff4a12;opacity:.4;letter-spacing:-.02em;white-space:nowrap}
+.grudge .haz{left:9px;right:9px;top:244px;height:15px;background:repeating-linear-gradient(115deg,#ffc21a 0 17px,#15161a 17px 34px);box-shadow:0 3px 8px #000}
+.grudge .plate{left:9px;right:9px;top:259px;bottom:9px;background:linear-gradient(180deg,#24272e,#14161a 70%);clip-path:polygon(0 0,100% 0,100% 208px,314px 100%,14px 100%,0 222px)}
+.grudge .plate i{inset:0;opacity:.09;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Cg fill='%23fff'%3E%3Crect x='3' y='7' width='13' height='4' rx='2' transform='rotate(45 9 9)'/%3E%3Crect x='20' y='24' width='13' height='4' rx='2' transform='rotate(45 26 26)'/%3E%3Crect x='20' y='7' width='13' height='4' rx='2' transform='rotate(-45 26 9)'/%3E%3Crect x='3' y='24' width='13' height='4' rx='2' transform='rotate(-45 9 26)'/%3E%3C/g%3E%3C/svg%3E")}
+.grudge .wear{inset:0;mix-blend-mode:multiply;opacity:.85}
+.bolt{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#8d929a 45%,#3a3d44 80%);box-shadow:0 1px 3px #000}.bolt i{left:3px;right:3px;top:6.5px;height:2px;background:#22242a}
+/* MOTHERWALL: thick white ceramic */
+.motherwall .b{inset:0;border-radius:52px;background:linear-gradient(160deg,#fffdf7,#ddd5c4 60%,#c2b8a4);box-shadow:inset 0 3px 3px #fff,inset 0 -7px 12px rgba(90,72,40,.4)}
+.motherwall .in{inset:12px;border-radius:41px;overflow:hidden;background:linear-gradient(180deg,#f7f3ea 60%,#ece5d6);box-shadow:0 0 0 2px rgba(90,72,40,.25),inset 0 0 0 2px #fff}
+.motherwall .sky{left:0;right:0;top:0;height:250px;background:radial-gradient(75% 95% at 50% 88%,#7ff4e6 0,#1fa3b8 32%,#0f4a7c 66%,#0c2a52 100%)}.motherwall svg{inset:0;width:100%;height:100%}
+/* MOREWATT!: foil and ink */
+.morewatt .b{inset:0;clip-path:polygon(0 26px,96px 26px,108px 0,252px 0,264px 26px,360px 26px,360px 232px,346px 252px,360px 272px,360px 504px,0 504px,0 272px,14px 252px,0 232px);background:conic-gradient(from 210deg at 50% 40%,#ff2fae,#ffe52a,#5ff6ff,#ff2fae,#fff36a,#7a4bff,#5ff6ff,#ff2fae)}
+.morewatt .in{inset:0;clip-path:polygon(8px 34px,101px 34px,113px 8px,247px 8px,259px 34px,352px 34px,352px 229px,337px 252px,352px 275px,352px 496px,8px 496px,8px 275px,23px 252px,8px 229px);background:#ffe11f}
+.rays{left:-60px;top:-90px;width:480px;height:480px;background:repeating-conic-gradient(from 0deg at 50% 50%,#ffe11f 0 9deg,#ffc400 9deg 18deg)}
+.dots{left:0;right:0;top:0;height:270px;background:radial-gradient(circle,#ff2fae 34%,transparent 37%) 0 0/13px 13px;-webkit-mask:linear-gradient(200deg,transparent 45%,#000 120%);mask:linear-gradient(200deg,transparent 45%,#000 120%)}
+.ink{left:-10px;right:-10px;top:252px;height:320px;background:#1a0d3a;transform:skewY(-3.4deg);transform-origin:0 0;border-top:7px solid #ff2fae}
+/* KELVIN+CROSS: black, one cut */
+.kelvin .b{inset:0;clip-path:polygon(0 0,268px 0,360px 118px,360px 504px,0 504px);background:linear-gradient(135deg,#f4fbff,#6b7681 18%,#20252b 40%,#8c98a4 62%,#2a3037 80%,#dfeaf2)}
+.kelvin .in{inset:0;clip-path:polygon(3px 3px,266.500px 3px,357px 119px,357px 501px,3px 501px);background:radial-gradient(95% 62% at 56% 30%,#2b3b4c 0,#101822 50%,#06080b 100%)}
+.kelvin .in::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.026) 0 1px,transparent 1px 3px)}
+.kelvin .rule{left:24px;right:3px;top:264px;height:1.500px;background:linear-gradient(90deg,#8fdcff,rgba(143,220,255,.15))}
+/* HONEYBANE: an apothecary's label */
+.honeybane .b{inset:0;-webkit-mask:radial-gradient(circle at 0 0,transparent 26px,#000 26.6px) 0 0/51% 51% no-repeat,radial-gradient(circle at 100% 0,transparent 26px,#000 26.6px) 100% 0/51% 51% no-repeat,radial-gradient(circle at 0 100%,transparent 26px,#000 26.6px) 0 100%/51% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent 26px,#000 26.6px) 100% 100%/51% 51% no-repeat;background:linear-gradient(150deg,#ffe9a8,#c98a1c 26%,#fff0bd 48%,#a96d10 72%,#f3cf72)}
+.honeybane .in{inset:6px;-webkit-mask:radial-gradient(circle at 0 0,transparent 25px,#000 25.6px) 0 0/51% 51% no-repeat,radial-gradient(circle at 100% 0,transparent 25px,#000 25.6px) 100% 0/51% 51% no-repeat,radial-gradient(circle at 0 100%,transparent 25px,#000 25.6px) 0 100%/51% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent 25px,#000 25.6px) 100% 100%/51% 51% no-repeat;background:#f7f0dc}
+.honeybane .glass{left:0;right:0;top:0;height:252px;background:radial-gradient(70% 75% at 50% 52%,#4d7f22 0,#22481a 48%,#0b1d0a 100%)}.honeybane .glass svg{inset:0;width:100%;height:100%}
+.honeybane .gl{left:0;right:0;top:252px;height:5px;background:linear-gradient(90deg,#a96d10,#ffe9a8,#a96d10)}.honeybane .ln{left:12px;right:12px;top:263px;bottom:11px;border:1.500px solid #b98a2a;border-top:0;opacity:.45}
+/* ELSEWHERE: the card itself has moved */
+.elsewhere .half{overflow:hidden;background:conic-gradient(from 120deg at 50% 50%,#ff8be6,#8a5bff,#5ff3ff,#c9a4ff,#ff8be6,#7a3cff,#5ff3ff,#ff8be6)}
+.elsewhere .h1{left:0;top:0;width:346px;height:250px;clip-path:polygon(18px 0,346px 0,346px 226px,0 250px,0 18px)}.elsewhere .h2{left:14px;top:236px;width:346px;height:268px;clip-path:polygon(0 24px,346px 0,346px 250px,328px 268px,0 268px)}
+.elsewhere .h1>div,.elsewhere .h2>div{inset:0}
+.elsewhere .h1>div{clip-path:polygon(20px 5px,341px 5px,341px 221px,5px 244.500px,5px 20px);background:radial-gradient(80% 90% at 42% 42%,#6a38c4 0,#2b1562 50%,#0f0729 100%)}
+.elsewhere .h2>div{clip-path:polygon(5px 29px,341px 5.300px,341px 248px,326px 263px,5px 263px);background:linear-gradient(180deg,#f6f1ff,#dccff9)}
+.elsewhere .slit{left:0;top:227px;width:360px;height:32px;clip-path:polygon(0 26px,360px 0,360px 7px,0 33px);background:linear-gradient(90deg,#ff5fd8,#fff,#5ff3ff)}
+.elsewhere .bar{left:26px;right:28px;bottom:9px;height:9px;opacity:.8}
+/* OFFBRAND: somebody else's card, and tape */
+.offbrand .b{inset:0;clip-path:polygon(4px 9px,58px 3px,130px 8px,206px 1px,290px 7px,352px 2px,357px 78px,351px 160px,358px 248px,352px 330px,359px 420px,353px 499px,270px 502px,188px 496px,96px 503px,9px 498px,2px 410px,8px 316px,1px 226px,7px 120px);background:#b98d5a}
+.offbrand .kraft{inset:0;background:linear-gradient(165deg,#d9ae77,#b98a55 60%,#9c7043)}
+.offbrand .under{left:10px;right:10px;top:14px;height:246px;background:#ff4a12;clip-path:polygon(0 0,100% 2%,99% 98%,2% 100%);overflow:hidden}
+.offbrand .big{left:6px;top:78px;font:900 146px/.8 bigst;color:#17181c;opacity:.85}
+.tape{background:linear-gradient(180deg,rgba(255,255,255,.35),transparent 18%,transparent 80%,rgba(0,0,0,.25)),repeating-linear-gradient(0deg,#b9bdc3 0 2px,#a9adb4 2px 3px,#c4c8ce 3px 5px);clip-path:polygon(0 0,2% 18%,0 36%,2.500% 55%,0 78%,1.500% 100%,98% 100%,100% 80%,98% 60%,100% 40%,98.500% 20%,100% 0)}
+</style><body></body><script>
+const range = n => Array.from({ length: n }, (_, i) => i);
+const code = (w, h, c) => { let x = 0, s = '', a = 9; while (x < w) { a = (a * 73 + 41) % 997; const b = 1 + a % 4, g = 1 + (a >> 3) % 3; s += '<rect x="' + x + '" width="' + b + '" height="' + h + '"/>'; x += b + g; } return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" style="width:100%;height:100%;display:block"><g fill="' + c + '">' + s + '</g></svg>'; };
+const FRAMES = {
+    grudge: `<div class="b"><div class="in"><div class="big">GRUDGE</div><svg style="left:0;top:0;width:342px;height:250px" viewBox="0 0 342 250"><g stroke="#ff4a12" stroke-width="2" opacity=".55" fill="none"><path d="M250 20H326V96"/><path d="M262 32H314V84" opacity=".5"/></g></svg></div>
+        <div class="haz"></div><div class="plate"><i></i></div>
+        <svg class="wear" viewBox="0 0 360 504"><filter id="gw"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="4" seed="11"/><feColorMatrix values="0 0 0 0 .12  0 0 0 0 .11  0 0 0 0 .12  0 0 0 -13 5.300"/></filter><mask id="gm"><rect width="360" height="504" fill="#fff"/><path d="M52 11H330L349 28V192L340 202V258L349 270V464L322 493H24L11 480V270L20 258V202L11 192V52Z" fill="#000"/></mask><rect width="360" height="504" filter="url(#gw)" mask="url(#gm)"/></svg><div class="shine"></div></div>
+        ${[[332, 16, 20], [14, 230, 70], [331, 230, 120]].map(b => `<div class="bolt" style="left:${b[0]}px;top:${b[1]}px"><i style="transform:rotate(${b[2]}deg)"></i></div>`).join('')}`,
+    motherwall: `<div class="b"><div class="in"><div class="sky"><svg viewBox="0 0 336 250"><g fill="none" stroke="#bff8ff">${range(7).map(i => `<path d="M${168 - 70 - i * 30} 264V170A${70 + i * 30} ${70 + i * 30} 0 0 1 ${168 + 70 + i * 30} 170V264" stroke-width="${9 - i}" opacity="${0.34 - i * 0.04}"/>`).join('')}</g></svg></div></div><div class="shine" style="opacity:.8"></div></div>`,
+    morewatt: `<div class="b"><div class="in"><div class="rays"></div><div class="dots"></div><svg style="left:0;top:0" width="360" height="200" viewBox="0 0 360 200"><path d="M8 34H232L214 82H86L66 150L8 162Z" fill="#ff2fae"/><path d="M8 34H222L206 75H80L60 143L8 154Z" fill="#1a0d3a"/></svg><div class="ink"></div></div><div class="shine"></div></div>`,
+    kelvin: `<div class="b"><div class="in"><svg style="left:0;top:0" width="360" height="264" viewBox="0 0 360 264"><g stroke="#8fdcff" fill="none"><circle cx="190" cy="140" r="112" opacity=".22"/><circle cx="190" cy="140" r="150" opacity=".15"/><circle cx="190" cy="140" r="186" opacity=".1"/><path d="M0 140H360M190 0V264" opacity=".2"/></g>${range(36).map(i => `<path d="M3 ${8 + i * 7}H${i % 5 ? 9 : 16}" stroke="#8fa3b4" stroke-width="1" opacity=".7"/>`).join('')}</svg></div><div class="rule"></div><div class="shine" style="opacity:.7"></div></div>`,
+    honeybane: `<div class="b"><div class="in"><div class="glass"><svg viewBox="0 0 348 252"><defs><pattern id="hx" width="34.640" height="60" patternUnits="userSpaceOnUse"><path d="M17.320 0V10L0 20V40L17.320 50V60M17.320 10L34.640 20V40L17.320 50" fill="none" stroke="#e0a83a" stroke-width="1.600"/></pattern><radialGradient id="hf"><stop offset=".25" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient><mask id="hm"><rect width="348" height="252" fill="url(#hf)"/></mask></defs><rect width="348" height="252" fill="url(#hx)" mask="url(#hm)" opacity=".8"/></svg></div><div class="gl"></div><div class="ln"></div></div><div class="shine"></div></div>`,
+    elsewhere: `<div class="half h1"><div><svg width="346" height="250" viewBox="0 0 346 250"><g stroke="#8a5bff" fill="none" opacity=".5">${range(11).map(i => `<path d="M${-60 + i * 46} 250L${120 + i * 11} 96" stroke-width="1.200"/>`).join('')}${[110, 124, 146, 180, 226].map(y => `<path d="M0 ${y}H350" stroke-width="1.200"/>`).join('')}</g></svg><div class="shine"></div></div></div><div class="slit"></div><div class="half h2"><div></div></div><div class="bar">${code(300, 9, '#22143f')}</div>`,
+    offbrand: `<div class="b"><div class="kraft"></div><svg style="inset:0" width="360" height="504"><filter id="kr"><feTurbulence type="fractalNoise" baseFrequency=".012 .55" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .25  0 0 0 0 .14  0 0 0 0 .05  0 0 0 -3 1.700"/></filter><rect width="360" height="504" filter="url(#kr)" opacity=".34"/></svg>
+        <div class="under"><div class="big">GRUDGE</div><svg style="inset:0" width="340" height="246" viewBox="0 0 340 246"><path d="M14 176L70 84L104 184L150 78L190 188L232 74L270 180L326 82" fill="none" stroke="#0c0a09" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" opacity=".92"/></svg><div style="inset:0;background:radial-gradient(80% 90% at 50% 50%,transparent 30%,rgba(20,8,2,.6))"></div></div>
+        <div class="tape" style="left:-14px;top:238px;width:112px;height:28px;transform:rotate(-7deg)"></div><div class="tape" style="right:-20px;top:14px;width:104px;height:28px;transform:rotate(38deg)"></div></div>`,
+};
+for (const k in FRAMES) { const d = document.createElement('div'); d.className = 'f ' + k; d.id = k; d.innerHTML = FRAMES[k]; document.body.appendChild(d); }
+</script>

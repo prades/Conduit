@@ -211,7 +211,7 @@ async function boot(store, search) {
     check('WHAT THE PURIFICATION OPENED, OPEN FROM THE START (the owner, 2026-12-07: "Open from the start"): in a new game Series 2 is on sale, BLOOM\'s cards and breeding are ready, Side Quest sells his toxic and BLOOM Player cards (the arena\'s tanks and the ant raids went with the creatures, 2026-12-11); with ?oldsewers they wait for the purification as before', () => {
         const q = `(function(){ return { pack2: equipPackLocked(EQUIP_PACK2), bloom: convertReady(), side: sqStock().length, lounge: sqSewersDone(), open: purifyOpen() }; })()`;
         const r = G.J(q);
-        same(JSON.stringify(r), JSON.stringify({ pack2: false, bloom: true, side: 6, lounge: true, open: true }), 'a new game');
+        same(JSON.stringify(r), JSON.stringify({ pack2: false, bloom: true, side: 0, lounge: true, open: true }), 'a new game (Side Quest\'s six Player cards out for now, the owner, 2026-12-21)');
         const o = OSW.J(q);
         same(JSON.stringify([o.pack2, o.bloom, o.side, o.lounge, o.open]), JSON.stringify([true, false, 0, false, false]), 'the old Sewers, before the purification');
     });
