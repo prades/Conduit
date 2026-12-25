@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
+### Build `2026-11-17uo` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17un`) · THE DICE, THROWN
+- **The ask** (the owner): "I want an actual dice roll with each of the rolls [...] a 3D physical roll [...] a little pin, and it pulls out, pops up"; then, of how it is laid out: "fitted little blocks [...] It needs to be the same size".
+- **Built** (`js/diceroll.js`): every roll shown as its 3D dice thrown together over the battle, then a card for each to look through. `DICE-CORE.md` "The dice, thrown"; the rule of one size, `UI-STYLE.md` "Uniformity".
+- **Not verified:** on an iPad, for speed most of all: up to six dice drawn in 3D over the battle.
+
 ### Build `2026-11-17un` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17ul`) · THE ULTIMATES CHEAPER, FULL TANK
 - **The ask** (the owner): "One per follower", of how many a battle should see; "as long as the ultimates don't do too much damage, I think it'd be fine if you lowered the threshold".
 - **Changed:** an Ultimate costs 4, 5 or 6 energy (5 and 6, 7 and 8, 9 before), never under 3 by its discounts (`js/cardbattle.js` `ENERGY_COSTS`, `ULT_COST_LEAST`). The robots' the same. (3 to 5 at first, in the unpushed `um`; then the owner, of an Ultimate in round 1: "Increase ult cost".)
