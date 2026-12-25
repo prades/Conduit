@@ -4,6 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
+### Build `2026-11-17uy` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17uw`) · ONE DECK, ONE HAND, A DISCARD PILE
+- **The ask** (the owner): "we should have energies in the deck, and have [...] a graveyard or a discard pile, and every single time energy card is used [...] or tactic card is used, it goes into the discard pile, and we have alerts [...] no shuffle cards"; "you draw five at first, and then you draw equal to your instinct level and also you have an energy max hand size is 7".
+- **Changed:** energy cards are shuffled in with your tactic cards and drawn into your hand. Five cards at first, then your Instinct level a turn, seven at most. END TURN no longer gives energy; the energy bank is gone. Everything used goes to your discard pile. An empty deck draws nothing. No SHUFFLE card. The robots play by the same rule.
+- **New on screen:** your deck and discard pile by Instinct's gauge, with counts; the deck glows amber when it cannot fill your next draw and red when empty, with one short line. Tap the discard pile to look through it. DISCARD works on energy cards. On an upright iPad a long hand stands in two rows.
+- **Card words:** the cards that spoke of the bank speak of your hand. OVERDRAFT, CROSSCURRENT and OPEN CIRCUIT were given a new meaning without a bank (the agent's, provisional).
+- **Measured:** a 25-card deck is empty as round 8 to 12 begins (12 battles, no person playing).
+- **Not built:** anything that brings cards back; its interview is owed.
+- **Known:** the Circuit tutorial's two battles, before you have a deck, still give energy as your turn ends.
+- **Not verified:** an iPad. `DECK-ECONOMY.md`; `tests/onehand.js`.
+
 ### Build `2026-11-17uw` · branch `claude/zen-cerf-3m8mq5` (its `2026-11-17us` and `ut` over `2026-11-17ur` and `uu`; `uv` on the branch without `uu`) · CARD WORDS AND NO EARLY DICE, MERGED
 - **Changed:** nothing in play beyond `us`, `ut`, `ur` and `uu` below. `tests/market.js` reads the big view's card and the pane beside it (the old text box went in `us`); `tests/cards.js` the ward's words.
 - **Known:** `tests/party.js`, "a posted follower sent at a creature", misses at random, on main's `ur` too (2 of its 4 runs seen); real-time orders, not touched here.

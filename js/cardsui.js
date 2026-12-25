@@ -933,7 +933,7 @@ function _cdDecksBody(body, sec) {
     const list = deckList(), use = deckInUseIndex(), ed = deckAt(_cdDeckEdit);
     if (!ed) {
         _cdDeckEdit = -1;
-        sec("YOUR DECKS", "A BATTLE DRAWS YOUR CARDS FROM THE DECK IN USE, ITS ENERGY PULLED OUT BY YOUR FOLLOWERS, IN SQUAD ORDER · " + DECKS.least + " TO " + DECKS.size + " IN ALL · ENERGY CHIPS FROM YOUR STOCK, CARDS FROM THOSE YOU OWN");   /* (ENERGY CHIPS AND CARDS, 2026-12-20) */
+        sec("YOUR DECKS", "A BATTLE DRAWS YOUR CARDS AND YOUR ENERGY FROM THE DECK IN USE · " + DECKS.least + " TO " + DECKS.size + " IN ALL · ENERGY CHIPS FROM YOUR STOCK, CARDS FROM THOSE YOU OWN");   /* (ENERGY CHIPS AND CARDS, 2026-12-20) */
         list.forEach((d, i) => {
             const row = _cdEl("div", "cd-dk" + (i === use ? " on" : "")), short = deckShort(d), n = deckCount(d);
             const w = _cdEl("div", "cd-dkw"); w.appendChild(_cdEl("b", null, d.name)); w.appendChild(_cdEl("small", null, n + " IN ALL · " + deckCount(d, "energy") + " ENERGY CHIPS · " + deckCount(d, "tactic") + (deckCount(d, "tactic") === 1 ? " CARD" : " CARDS") + (n < DECKS.least ? " · FEWER THAN " + DECKS.least : "") + (short.length ? " · " + short.length + " NOT OWNED NOW" : ""))); row.appendChild(w);
@@ -963,7 +963,7 @@ function _cdDecksBody(body, sec) {
     const els = (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).map(e => e.id).filter(el => typeof energyCardOk === "function" && energyCardOk(el) && (energyCount(el) > 0 || deckHas(ed, deckKeyEnergy(el))));   // (NEUTRAL too, §9.31)
     if (!els.length) body.appendChild(_cdEl("div", "cd-note", "NO ENERGY CHIPS IN YOUR STOCK · PACKS AND THE WORLD BRING THEM"));
     for (const el of els) line(deckKeyEnergy(el), energyLabel(el) + " ENERGY CHIP", el === "none" ? "NO ELEMENT'S · ITS ENERGY PAYS ANY COST BUT AN ELEMENT'S OWN CARD · KEPT ON A NEUTRAL FOLLOWER" : "ELEMENT · " + energyLabel(el), energyColor(el));
-    sec("CARDS", "DRAWN AS YOUR TURN BEGINS, AS MANY AS YOUR INSTINCT LEVEL · PLAYED FROM THE HAND ON A FOLLOWER · A CLASS CARD FREE FOR ITS CLASS, ONE MORE ENERGY FOR ANY OTHER · PAID FROM YOUR BANK AND ITS ENERGY, NEVER ITS ACTION · MORE COME IN THE PACKS");
+    sec("CARDS", "DRAWN AS YOUR TURN BEGINS, FIVE AT FIRST, THEN AS MANY AS YOUR INSTINCT LEVEL · PLAYED FROM THE HAND ON A FOLLOWER · A CLASS CARD FREE FOR ITS CLASS, ONE MORE ENERGY FOR ANY OTHER · PAID FROM YOUR HAND'S ENERGY AND ITS OWN, NEVER ITS ACTION · MORE COME IN THE PACKS");
     for (const id of tacticIds()) { const d = tacticDef(id); if (!d || (!tacticOwned(id) && !deckHas(ed, deckKeyTactic(id)))) continue; const el = tacticElement(id);
         line(deckKeyTactic(id), d.name, (typeof marketLine === "function" ? marketLine(deckKeyTactic(id)) + " · " : "") + (tacticClassCard(id) ? "" : (d.team ? "PLAYED BY YOU" : d.role ? "FOR " + tacticRoleLabel(id) + "S" : "ANY FOLLOWER") + " · ") + tacticCostWords(id) + " · " + String(d.fx || "").replace(/\s+/g, " ").trim(), el ? energyColor(el) : "#9fb0d0"); }
 }

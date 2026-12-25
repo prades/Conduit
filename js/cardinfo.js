@@ -55,7 +55,7 @@ const CARD_INFO_TACTIC = {
     corrode:       ["The +25% is for your whole squad, so attack with this follower first.", "The others attack the same enemy after it", "It attacks last"],
     virulence:     ["Every enemy it hits, every time. An attack that hits many poisons them all.", "Its Secondary hits several enemies", "The battle is nearly over"],
     noxious_cloud: ["It counts from where the follower stands. Walk in one round, play it the next.", "Two or more enemies are close", "Only one is in the cloud: SEEP is cheaper"],
-    reap_the_rot:  ["It takes the statuses off, so your bank gains but the enemy recovers.", "The enemy is about to fall anyway", "You still need those statuses on it"],
+    reap_the_rot:  ["It takes the statuses off, so you gain energy but the enemy recovers.", "The enemy is about to fall anyway", "You still need those statuses on it"],
     // water
     crushing_tide: ["It reaches every enemy at any distance: no walking and no aiming.", "There are three or more enemies", "One enemy is left: a basic hit does more"],
     splash:        ["The enemy you hit is not SOAKED, only those beside it. Electric, ice and toxic hits then do +25% to them.", "An electric, ice or toxic ally attacks next", "The enemy stands alone"],
@@ -77,7 +77,7 @@ const CARD_INFO_TACTIC = {
     conduit_tc:    ["Energy keeps its element when it moves. It only makes a follower of that element hit harder.", "The ally needs 1 or 2 more for an attack", "Its own Ultimate is close"],
     attune:        ["Brawlers hit half physical, half element. This brings out the element: three quarters of the hit, and no BLOCK stops that part.", "The enemy is weak to its element", "Its attack is Elemental already: no change"],
     static_field:  ["It works before they act, so it is this round's attack that they lose.", "Several enemies stand close", "Only one is close enough"],
-    capacitor:     ["Your bank only holds as much as your Instinct level. What does not fit is lost.", "Its Secondary is dear and your bank has room", "Your bank is nearly full"],
+    capacitor:     ["Your hand holds 7 cards. Energy that does not fit is lost.", "Its Secondary is dear and your hand has room", "Your hand is nearly full"],
     discharge:     ["Each part hits in that energy's own element, so mixed energy can find a weakness.", "It holds three or more energy", "It is saving for its Ultimate"],
     affinity:      ["Energy adds nothing to a basic hit. It is for a Secondary or an Ultimate.", "It holds two or more of its element", "It holds none"],
     amped:         ["The two basic hits after it keep the bonus in later rounds too.", "Early in a fight", "The battle is nearly over"],
@@ -128,7 +128,7 @@ const CARD_INFO_TACTIC = {
     all_nighter:   ["The free order is the 2nd. Give the cheap attack first, the expensive one second.", "Its Ultimate can go second", "It has nothing dear to spend on"],
     // TEAM
     hold_the_line: ["It stops element damage too, and any size of hit.", "A big attack is coming", "Enemies hit many times: a small one uses it up"],
-    power_share:   ["It costs 2 and gives 3 while all three stand. The energy lands on them, not in your bank.", "All three stand", "Only one or two are left: you lose energy"],
+    power_share:   ["It costs 2 and gives 3 while all three stand. The energy lands on them, not in your hand.", "All three stand", "Only one or two are left: you lose energy"],
     overclock:     ["Walking nearer to an enemy earns Instinct, for each follower that does.", "In the first round, to reach them", "Everyone is in reach already"],
     blast_shield:  ["Every enemy Secondary counts as a spread attack. Earthquakes too.", "Your squad stands close together", "They have energy only for basic hits"],
     for_the_fallen:["With two lost, your last follower does +50% this round.", "The last one stands with a big attack", "Everyone still stands: it cannot be played"],
@@ -145,9 +145,9 @@ const CARD_INFO_TACTIC = {
     res_miasma:         ["The 1 energy toxic cards become free: SEEP, FESTER, LINGER.", "Your deck is mostly toxic", "Theirs is"],
     res_greenhouse:     ["MEND goes from 25% to about 34% health.", "You bring MEND, RALLY or RESTORE", "They heal more than you"],
     res_riptide_current:["Every PUSH and PULL on an enemy is +1 Instinct, now for less energy.", "You push and pull often", "Your deck has few of them"],
-    res_crosscurrent:   ["Energy of its own element left on a follower counts twice.", "You save up on one follower", "Your bank is where you keep energy"],
+    res_crosscurrent:   ["Energy of its own element left on a follower counts twice.", "You save up on one follower", "You keep a full hand"],
     res_thin_air:       ["Only attacks on 1 enemy can miss. Spread attacks never roll.", "You use spread attacks", "Yours are single shots"],
-    res_open_circuit:   ["It suits Ultimates: more energy kept, fewer cards to spend it on.", "You are saving for Ultimates", "You live off your cards"]
+    res_open_circuit:   ["Both decks run out sooner.", "Your deck is bigger than theirs", "Your deck is running low"]
 };
 // the cube's class cards (js/cubeoptions.js)
 const CARD_INFO_OPTION = {

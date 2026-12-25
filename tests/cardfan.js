@@ -34,7 +34,7 @@ function onePage(query, post, size) {
     const m = dom.match(/<pre id="__tc"[^>]*>([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : { none: true };
 }
 // a battle in the test chamber with the deck, opened on your round with a hand of FIRE and ICE, HEAVY BLOW, FOCUS, SEEP and BLOCK; then `body` (it fills `out`)
-const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefined') CARD_BATTLE.speedFast = Infinity;   /* (SPEED, 2026-12-05: these checks run with one action point each, as tests/cardbattle.js's older ones) */ window.addEventListener('error', function (e) { window.__errs.push(String(e.message)); });
+const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefined') CARD_BATTLE.oneHand = false;   /* (ONE HAND has a suite of its own, tests/onehand.js; these are the bank's) */ if (typeof CARD_BATTLE !== 'undefined') CARD_BATTLE.speedFast = Infinity;   /* (SPEED, 2026-12-05: these checks run with one action point each, as tests/cardbattle.js's older ones) */ window.addEventListener('error', function (e) { window.__errs.push(String(e.message)); });
 (function wait(n) {
   var ready = typeof STARTUP !== 'undefined' && (STARTUP.state === 'done' || STARTUP.state === 'failed') && typeof VIEW3D !== 'undefined' && (VIEW3D.state === 'ready' || VIEW3D.state === 'failed');
   if (!ready && n < 1200) return setTimeout(function () { wait(n + 1); }, 100);
@@ -70,7 +70,7 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
     check('its look: the pop-up hidden under it, its place kept; every card the one card face, flat (docs/CARD-READABILITY.md §9 step 4, build 2026-11-17ja); a follower\'s own cards too, the pop-up card\'s parts hidden under the face; the cube\'s options their own look', () => {
         const h = rd('game.html'), f = rd('js/cardfan.js');
         ok(/#cbScreen\.cf-on \.cb-band \{ visibility: hidden; \}/.test(h), 'the pop-up hidden, its place kept');
-        ok(/:is\(#cardsRoot, #cardPick, #cbFan\) \.cd-art \{/.test(h) && /:is\(#cardsRoot, #cardPick, #cbFan\) \.cd-fcard \.cd-art \{ perspective: none;/.test(h), 'the card\'s face, flat');
+        ok(/:is\(#cardsRoot, #cardPick, #cbFan(, #cbPile)?\) \.cd-art \{/.test(h) && /:is\(#cardsRoot, #cardPick, #cbFan(, #cbPile)?\) \.cd-fcard \.cd-art \{ perspective: none;/.test(h), 'the card\'s face, flat');
         ok(/#cbScreen #cbFan \.cf-card\.cf-faced > :not\(\.cf-face\):not\(\.cb-liquid\):not\(\.cf-st\) \{ display: none !important; \}/.test(h), 'an own card\'s old parts hidden, the liquid border and the tab kept');
         ok(/if \(_cfFace\(d, who\)\) \{ rise\(d\); el\.appendChild\(d\); continue; \}/.test(f) && /d\.dataset\.kind === "option"\) return false;/.test(f), 'an own card on the face; the cube\'s options not');
         ok(/!\/\^\(FREE\|READY\|\\d\+ ENERGY\)\$\/\.test\(String\(st\.textContent\)\.trim\(\)\)/.test(f), 'no tab that only says what the gem says');
@@ -381,7 +381,7 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
         same(LY.att, true, 'fire attached'); same(LY.dash, 'fire,ice,fire*d', 'the new fire at the left end, ringed dashed'); same(LY.resetBtn, true, 'RESET for it alone');
         same(LY.onto, true, 'CORRODE over the Brawler\'s plate'); same(LY.payHand, 'ice:1', 'the bank\'s ice lit, 1 (the bank since 2026-12-20; it was the hand\'s energy card)'); same(LY.dimHand, 0, 'no other energy in the bank');
         same(LY.payOrbs, 'pay2,dim,dim', 'its first orb (the right edge) lit, 2; the rest dimmed'); same(LY.noShow, 'none', 'no number on a dimmed orb');
-        ok(/^COSTS 2 · 1 FROM YOUR BANK · 1 OFF .+$/.test(LY.words), 'its words: ' + LY.words); same(LY.cleared, '0:true', 'let go of: nothing lit, no words');
+        ok(/^COSTS 2 · 1 FROM YOUR (BANK|HAND) · 1 OFF .+$/.test(LY.words), 'its words: ' + LY.words); same(LY.cleared, '0:true', 'let go of: nothing lit, no words');
         same(LY.fly, 1, 'RESET: one flies back to the bank'); same(LY.reset, 'fire,ice|fire,ice|0', 'this round\'s fire back in the bank; the two from before stay');
         same(LY.before, 'fire,ice,fire*d', 'a fire attached again'); same(LY.held, 'true:true:2,3,1:block', 'held over the right edge: the others make room (each a place left), its number 1, theirs 2 and 3, shown');
         same(LY.slid, 'fire,fire,ice|0', 'let go at the right edge: it pays first, its mark with it'); same(LY.after, 'fire*d,fire,ice:false', 'the plate drawn anew, the ring on it at the right edge');
