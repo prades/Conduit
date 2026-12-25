@@ -4,6 +4,31 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
+### Build `2026-11-17uw` · branch `claude/zen-cerf-3m8mq5` (its `2026-11-17us` and `ut` over `2026-11-17ur` and `uu`; `uv` on the branch without `uu`) · CARD WORDS AND NO EARLY DICE, MERGED
+- **Changed:** nothing in play beyond `us`, `ut`, `ur` and `uu` below. `tests/market.js` reads the big view's card and the pane beside it (the old text box went in `us`); `tests/cards.js` the ward's words.
+- **Known:** `tests/party.js`, "a posted follower sent at a creature", misses at random, on main's `ur` too (2 of its 4 runs seen); real-time orders, not touched here.
+
+### Build `2026-11-17ut` · branch `claude/zen-cerf-3m8mq5` (over its `2026-11-17us`) · NO DICE BEFORE ROUND 3
+- **The ask** (the owner): "the enemy player got a roll first [...] you don't even need dice rolls in the beginning two turns"; "no dice rolls until [...] the beginning of the third turn, I think".
+- **Changed:** round 1's one roll a side is off, for you and the robots alike. The first dice are round 3's, everyone's at once, then every second round as before.
+- **Not verified:** an iPad. `DICE-CORE.md`.
+
+### Build `2026-11-17us` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17up`) · CARD WORDS AND THE CARD POP-OUT
+- **The ask** (the owner): "vet all the cards for wording and see if we can't find a commonality in some sort of easy to read script"; "a smaller pop out, that's kind of see-through [...] that can be seen in the card battle"; "things that they might not know that the card provides them"; "like this will increase your instinct if played in conjunction with another card".
+- **Changed:** every tactic, equip and attack card says it one way: when, what, to whom, for how long, But: the catch.
+- **New:** tap a card in the battle and a small pane of see-through glass opens beside it: how it is played, GOOD TO KNOW, INSTINCT (with what it pairs with right now), when it is good and when not, its statuses explained. Tap away to close. The same pane in the shop, the collection and the big view (`js/cardinfo.js`).
+- **Put right:** TEAM cards said they are paid from your hand (it is the bank); BLOCK said it halves damage (it halves physical damage).
+- **Not changed:** any rule, cost or number.
+- **Not verified:** an iPad. `CARD-WORDS.md`.
+
+### Build `2026-11-17uu` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17ur`) · TAKE A CARD FROM ANOTHER CREATURE
+- **The ask** (the owner): "when you're equipping a card, make sure that it shows you items that are equipped to other creatures that you can equip to the creature that you're adjusting"; of what a tap does: "Move it over".
+- **Changed:** the equip screen shows, under each card another creature wears, that creature's picture and TAKE IT FROM (its name). A tap moves the card over. Three tabs over the cards: ALL, FREE, ON OTHERS. The word WORN is gone from the cards there (every card said it). EQUIP NOW says whom a card comes off.
+- **A rule changed** (the owner's): a gear card is on one creature at a time. It used to go on any number.
+- **Old saves:** creatures that shared a card keep one between them: the squad first, then the evolved, then the highest level (the agent's, provisional). The screen says how many came off. No card is lost.
+- **Not changed:** which cards fit whom; tactic and energy cards; the robots; the 2D game.
+- **Not verified:** an iPad.
+
 ### Build `2026-11-17ur` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17up`; stamped `ul` on the branch first) · QUILLSTONE IS A GOLEM, IN DARK BASALT
 - **The ask** (the owner): "Let's look into quillstone should be a golem"; by question boxes, "species only", "No look change", "dark basalt, red crystals", "Texture changes ok, could make it less robot looking", "Dark body"; of three drafts in the game's 3D view, "QUILLSTONE: C", "keep stone spikes".
 - **Changed, its species** (`js/cards.js` `EQUIP_FORM_SUBCLASS`, `js/dicecore.js`): GOLEM, not SPINE-LEGGED. So, by GOLEM's rules as they are: the stone d6 with ANCHOR (not the spine-leg d8); weak to Earthquake and Projectile (not Crushing and Earthquake), still resisting Slashing and Piercing; its lean +1 (not −1); no extra Instinct tick for a block that holds; the four SPINE-LEGGED cards no longer fit it (a saved one wearing one has it taken off), and there is no GOLEM card. A robot's QUILLSTONE (TOASTY's) reads the same tables. Its moves, ability and Ultimate are unchanged.
@@ -11,7 +36,6 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Tests changed** (they used QUILLSTONE as the spine-legged example; a Seeper now, or GOLEM's values): `cards`, `damage`, `dicecore`, `cardbattle`, `equipnow`, `series2abilities`, `speciesart`, and after main's dice kits came in, `diceroll`, `cardart` (GOLEM in its list of species' layers) and `cardmarket` (its HEAVY BLOW check with the dice put away: a GOLEM face now and then kept the blow from landing).
 - **Verified:** the drafts and the build seen in the game's 3D view (`design/evolutions/quillstone/rounds/round1.jpg`), the 2D sheet and the catalog picture looked at; **the full run** after the merge (142 suites, 16 min): five failing, all tests that used QUILLSTONE as a spine-legged form (main's new dice tests among them; they pass on main alone), fixed as above; those five suites then passing, `cardmarket` five times in a row.
 - **Open:** GOLEM's own row, lean, battle trait and card; QUILLSTONE's attack card picture still the black gem (`OPEN-QUESTIONS.md`, `QUILLSTONE-GOLEM.md` §5).
-
 
 ### Build `2026-11-17up` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17uo`) · THE DICE, THROWN
 - **The ask** (the owner): "I want an actual dice roll with each of the rolls [...] a 3D physical roll [...] a little pin, and it pulls out, pops up"; then, of how it is laid out: "fitted little blocks [...] It needs to be the same size".

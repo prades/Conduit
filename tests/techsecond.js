@@ -59,8 +59,8 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
         ok(r, 'no room');
         const want = { toxic_thread: [2, 4], thermal_vent: [1, 2], ion_orb: [1, 2], glacier_wall: [2, 2], goo_roll: [2, 3], phase_field: [2, 2], taproot: [2, 2], murk: [2, 2] };
         for (const id in want) { same(JSON.stringify(r[id].slice(0, 2)), JSON.stringify(want[id]), id + ': cost, reach'); ok(r[id][2] && r[id][2].length > 20, id + ': its words: ' + r[id][2]); ok(!!r[id][3], id + ': its shape\'s icon'); }
-        same(r.toxic_thread[2], '1 enemy in a line of 4 · POISONED 2 turns, no damage. Its trail stays 2 turns: an enemy on it POISONED.', 'TOXIC THREAD\'s words');
-        same(r.taproot[2], '1 enemy within 2 · ROOTED through its next turn: it cannot move, but it still attacks.', 'TAPROOT\'s words');
+        same(r.toxic_thread[2], '1 enemy in a line of 4 · POISONED for 2 turns, no damage. Its trail, 2 turns: enemies on it are POISONED.', 'TOXIC THREAD\'s words');
+        same(r.taproot[2], '1 enemy within 2 · ROOTED through its next turn: it cannot move, but it can still attack.', 'TAPROOT\'s words');
     });
 
     group('TOXIC THREAD (the Blight Spider)');

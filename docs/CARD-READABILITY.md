@@ -139,6 +139,7 @@ One face for every card (`02-grammar.png`). The game's card stays 225 × 315 poi
 | BURNING … BLINDED | §3.4, each in its own colour (the 3D view's status colours, `EFFECTS.md` §3b) | |
 
 ### 4.3 Wording rules (the agent's)
+**Superseded 2026-12-25 by the script of `CARD-WORDS.md` §3** (the owner's yes): when, what, to whom, how long, But: the catch. Kept as history.
 - **Lead with when, then what:** "Its next basic hit: ×1.5 damage…", "Each hit: 15% chance…", "When it blocks a hit: …".
 - **Numbers in the battle's units:** turns, hexes, ×damage, %. Never seconds on a battle card.
 - **Statuses and moves are KEYWORDS** in capitals and colour; everything else is plain sentence case.

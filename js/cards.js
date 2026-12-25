@@ -14,7 +14,7 @@
 //             where the follower's numbers are made from its base (js/levels.js _applyFollowerLevel: attack, SP.ATK, defense, maximum health; js/combat.js followerRest: the rest between attacks; js/helpers.js applyDamage: the damage it deals),
 //             so it is never saved, never added twice, and comes off with the card (equipRefresh). A proc (equipOnHit, from applyDamage) rolls once for each hit a follower lands and sets a status on the target (js/combat.js) that is refreshed, never stacked.
 //   SUBCLASS  a tag on each evolved form (EQUIP_FORM_SUBCLASS, the user's roster chart): spine-legged (it was crustacean), mollusk, elemental, drone or jelly. An egg has none until it evolves, nor do the ten retired forms. It decides nothing yet: it is for the cards to classify by.
-//   SLOTS     every follower has two (f.cards = [id | null, id | null]); the player has two, for PLAYER cards (equipPlayer). A unit cannot wear the same card twice; any number of units can wear the same card, because a card is a TYPE you own, never used up.
+//   SLOTS     every follower has two (f.cards = [id | null, id | null]); the player has two, for PLAYER cards (equipPlayer). A unit cannot wear the same card twice; in the players' game a card is on ONE creature at a time (the owner, 2026-12-25: "Move it over"; equipOneEach): put on another, it comes off the first. (Without the decks, the old game: any number of units can wear the same card, a card being a TYPE you own, never used up.)
 //   FITS      a card is one kind: ELEMENT (a follower of that element), CLASS (a follower of that role: brawler, mage or technician; a Mage's AURA names an element too, and is worn by a Mage of that element), SUBCLASS (a follower of that
 //             subclass) or PLAYER (the player's slots, and nothing else: a ROLE for one of the player's classes, awake while you are that class, asleep in its slot while you are another; EQUIP_PLAYER_CARDS, js/playercards.js).
 //             The UNIVERSAL kind (any follower, and the player) is retired (the owner, 2026-11-02; docs/UNIVERSAL-AND-PLAYER-CARDS.md).
@@ -553,6 +553,92 @@ function equipShortText(c) {
     const t = c && c.text || ""; if (t.length <= EQUIP_SHORT.max) return t;
     return _equipShort(c) || t;
 }
+// THE FACE'S WORDS (docs/CARD-WORDS.md; the owner, 2026-12-25: "some sort of easy to read script that works well for all cards"): what a piece of gear says on its card, in the one script every card
+// is written in ("WHEN: what it does. BUT: the catch."), in the face's markup (js/cardface.js). Built from the card's own numbers, as its short text is, so tuning a number tunes the words. A card with
+// none here (a Player card, off since 2026-12-21) keeps its short text. The short text above is still what the pickers' lines and the rosters say
+const _EQUIP_FACE_STAT = { attack: "attack", specialAttack: "special attack", attackSpeed: "attack speed", defense: "defense", maxHealth: "max health", damage: "damage, all attacks" };
+const _EQUIP_FACE_STATUS = { burn: "BURNING", poison: "POISONED", slow: "SLOWED", soak: "SOAKED", glitch: "GLITCHED" };
+function equipFaceText(c) { return (c && _equipFace(c)) || equipShortText(c); }
+function _equipFace(c) {
+    const N = v => "{{" + v + "}}", K = w => "[[" + w + "]]", W = (w, t) => "<<" + w + ":>> " + t, pct = n => _equipPct(n), T = n => N(n + (n === 1 ? " turn" : " turns")), H = n => N(n + (n === 1 ? " hex" : " hexes"));
+    const less = n => N(n) + " less", els = "of its element";
+    if (c.kit) return "";
+    if (c.ward) return "Takes " + N(pct(_equipWardCut())) + " less " + K(_equipElementLabel(c.ward)) + " damage.";
+    const stat = b => Object.keys(b).map(k => k === "mend" ? "Its MEND heals " + N(pct(b[k])) + " more." : _EQUIP_FACE_STAT[k] ? N("+" + pct(b[k])) + " " + _EQUIP_FACE_STAT[k] + "." : "").filter(Boolean).join(" ");
+    const b = c.battle;
+    if (b) {
+        const pre = c.bonus ? stat(c.bonus) + " " : "";
+        switch (b.kind) {
+        case "speed": return pre + (b.tier > 0 ? "Acts " + N("one step") + " sooner in the round." : "Wins every tie for who acts first.");
+        case "cost": return pre + (b.sec > 0 && b.ult > 0 ? "Its Secondary and Ultimate each cost " + less(b.sec) + "." : b.sec > 0 ? "Its Secondary costs " + less(b.sec) + "." : "Its Ultimate costs " + less(b.ult) + ".");
+        case "battery": return W("Battle start", "it has " + N(b.n) + " energy " + els + ".");
+        case "scavenger": return W("Each knockout it makes", "gain " + N(b.n) + " energy " + els + ".");
+        case "hover": return "Its MOVE can pass over others.";
+        case "target_lock": return N("+" + pct(b.bonus)) + " damage to an enemy it hit last round.";
+        case "isolated": return N("+" + pct(b.bonus)) + " damage to an enemy with no other enemy beside it.";
+        case "burst": return W("Once a battle", "its basic hit strikes " + N("twice") + ".");
+        case "ride": return W("Once a battle", "after its MOVE, it gets another MOVE.");
+        case "crash": return W("Pushing an enemy into anything", (b.share === 0.5 ? N("half") : N(pct(b.share)) + " of") + " its basic hit, to both, Crushing.");
+        case "riposte": return W("When it blocks a hit", "it hits back, once a turn.");
+        case "dynamo": return W("Each turn", "gain " + N(b.n) + " energy " + els + ".");
+        case "split": return "Its basic hit also strikes " + N(1) + " enemy beside the target, for " + (b.share === 0.5 ? N("half") : N(pct(b.share))) + ".";
+        }
+        return "";
+    }
+    if (c.bonus) return stat(c.bonus);
+    const a = c.ability;
+    if (a) switch (a.kind) {
+        case "shellBlock": return a.turns > 0 ? W("First hit of the battle", N("no") + " damage. Ready again " + T(a.turns) + " later.") : "";
+        case "regrowth": return a.perTurn > 0 ? W("Each turn", "it heals " + N(pct(a.perTurn)) + " health.") : "";
+        case "nova": return "<<Every " + N(a.every + "th") + " hit:>> also bursts on enemies near the target.";
+        case "absorb": return W("After a round with no hits on it", "the next hit does " + N("\u2212" + pct(a.cut)) + ".");
+        default: return "";
+    }
+    const k = c.attack;
+    if (k) {
+        if (!EQUIP_CARD_ATK.on) return ""; const w = "New attack, " + N(EQUIP_CARD_ATK.cost[c.rarity] || 2) + " energy";
+        if (k.kind === "spikeTrio") return W(w, "toxic spikes under " + N(1) + " enemy.");
+        if (k.kind === "searedCharge") return W(w, "a fiery charge into " + N(1) + " enemy.");
+        if (k.kind === "voltageField") return W(w, "shocks every enemy within " + H(k.radius) + ".");
+        if (k.kind === "wraithfire") return W(w, "a fire ghost, then a blast. <<But:>> it gives " + N(pct(k.give)) + " health.");
+        return "";
+    }
+    if (c.opportunity) return N("+" + pct(c.opportunity)) + " damage for each weakness it hits.";
+    const t = c.tactic, third = "Under " + N("a third") + " health";
+    if (t) switch (t.kind) {
+        case "thorns": return W("When it blocks a hit", "the attacker takes " + N(pct(t.share)) + " of its attack.");
+        case "braced": return W("After it blocks a hit", "its next attack does " + N("+" + pct(t.bonus)) + " damage.");
+        case "bulwark": return W("While it blocks", "allies beside it take " + N(pct(t.cut)) + " less damage.");
+        case "flanker": return N("+" + pct(t.bonus)) + " damage to an enemy with an ally on its far side.";
+        case "frontliner": return N(pct(t.cut)) + " less damage from an enemy it is nearest to.";
+        case "hit_and_run": return W("After it attacks", "it steps back " + H(t.hexes) + ".");
+        case "follow_up": return N("+" + pct(t.bonus)) + " damage to an enemy an ally hit this round.";
+        case "shatter": return N("+" + pct(t.bonus)) + " damage to a [[SLOWED]] or [[STUNNED]] enemy.";
+        case "berserk": return "The less health it has, the more damage: up to " + N("+" + pct(t.max)) + ".";
+        case "glass_cannon": return N("+" + pct(t.bonus)) + " damage. <<But:>> its [[BLOCK]] stops only " + N(pct(t.block)) + ", not half.";
+        case "gambler": return W("Each hit, by luck", N(pct(t.low)) + " or " + N(pct(t.high)) + " damage.");
+        case "last_stand": return W(third, "hits it blocks do " + N("no") + " damage.");
+        case "spiked": return W("Hit from up close", "the attacker takes " + N(pct(t.share)) + " of it back.");
+        case "lucky_draw": return _eqHand() ? W("First turn", "draw " + N(t.extra) + " more card.") : "";
+        case "sleight": return _eqHand() ? W("Each turn", "draw " + N(t.extra) + " more card. Your hand holds " + N(t.extra) + " more.") : "";
+        case "stacked_deck": return _eqHand() ? "You can see the next card in your deck." : "";
+        case "second_wind": return W("First time under " + N("a third") + " health", "you get a PERFECT BLOCK.");
+        case "finisher": return _eqHand() ? W("Each knockout it makes", "draw " + N(1) + " card.") : "";
+        case "encore": case "showstopper": return "Its Ultimate costs " + less(t.ult) + ".";
+        case "full_tank": return W("Battle start", N(t.n) + " energy. <<But:>> it takes " + N("+" + pct(t.hurt)) + " damage for each energy on it.");
+        case "sapper": return "Its hit ends an enemy's [[BLOCK]].";
+        case "shield_bash": return W("When it blocks", K("PUSH") + " enemies beside it " + H(t.hexes) + ".");
+        default: return "";
+    }
+    const p = c.proc;
+    if (p) { const ch = N(pct(p.chance)) + " chance ";
+        if (p.kind === "attuned") return W("Each hit", ch + "to cause its element's status.");
+        if (p.kind === "siphon") return W("Each hit", ch + "to heal " + N(pct(p.share)) + " of the damage.");
+        if (p.kind === "knockback") return W("Each hit", ch + "to [[PUSH]] the enemy.");
+        if (p.kind === "dewburst") return W("Each hit", ch + "its MEND heals " + (p.mult === 3 ? N("triple") : N(p.mult + " times")) + ".");
+        const w = _EQUIP_FACE_STATUS[p.kind]; return w ? W("Each hit", ch + "the enemy is " + K(w) + (p.kind === "glitch" ? "" : " for " + T(p.turns)) + ".") : ""; }
+    return "";
+}
 function _equipShort(c) {
     const sec = n => (Math.round(n * 10) / 10) + " S";
     if (c.kit) return _equipKitShort(c.match, c.kit);
@@ -822,6 +908,7 @@ function equipSpecialPut(f, id) {   // (id null empties it); true when it change
     if (!f) return false;
     if (id == null) { if (!f.special) return false; f.special = undefined; return true; }
     if (f.special === id || equipSpecialWhyNot(f, id)) return false;
+    if (equipOneEach()) equipTakeOff(id, f);
     f.special = id; return true;
 }
 function equipSpecial(f) { const c = f && f.special ? equipCard(f.special) : null; return c && c.attack && !equipFit(f, c) ? c : null; }   // the card attack it fights with, or null
@@ -947,7 +1034,41 @@ function equipPut(f, slot, id) {
     const c = equipSlots(f);
     if (id == null) { if (!c[slot]) return false; c[slot] = null; f.cards = c[0] || c[1] ? c : undefined; equipRefresh(f); return true; }
     if (equipWhyNot(f, id, slot) || c[slot] === id) return false;
+    if (equipOneEach()) equipTakeOff(id, f);   // (from whoever had it)
     c[slot] = id; f.cards = c; equipRefresh(f); return true;
+}
+// ── ONE CREATURE AT A TIME (the owner, 2026-12-25: "when you're equipping a card, make sure that it shows you items that are equipped to other creatures that you can equip to the creature that you're
+// adjusting"; asked what a tap on one does, of moving it over, both wearing it, or a swap: "Move it over"). In the players' game (the decks: decksInGame) a card is on one creature: put on another it comes
+// off the first, whose slot is left empty. A creature that has fallen and is on its way back keeps its cards (its entry in respawnQueue), and they can be taken from it the same. A game saved when several
+// could wear one card: one keeps it (equipOneEachSettle), the rest lose it, and the screen says so. Your own slots take Player cards only, so they never meet a follower's.
+function equipOneEach() { return typeof decksInGame === "function" && decksInGame(); }
+function _equipHolds(w, id) { return !!w && !w.sacrificed && (w.special === id || (Array.isArray(w.cards) && (w.cards[0] === id || w.cards[1] === id))); }
+// who else wears it (a follower, or the entry of one on its way back), or null; `not`: the creature being dressed
+function equipWearer(id, not) {
+    if (typeof followers !== "undefined") for (const f of followers) if (f !== not && _equipHolds(f, id)) return f;
+    if (typeof respawnQueue !== "undefined") for (const e of respawnQueue) if (e !== not && _equipHolds(e, id)) return e;
+    return null;
+}
+// off everyone but `not`; how many it came off
+function equipTakeOff(id, not) {
+    let n = 0;
+    const off = (w, live) => { if (w === not || !_equipHolds(w, id)) return; if (w.special === id) w.special = undefined; const c = w.cards;
+        if (Array.isArray(c)) { const k = [c[0] === id ? null : c[0] || null, c[1] === id ? null : c[1] || null]; w.cards = k[0] || k[1] ? k : undefined; } n++; if (live) equipRefresh(w); };
+    if (typeof followers !== "undefined") for (const f of followers) off(f, true);
+    if (typeof respawnQueue !== "undefined") for (const e of respawnQueue) off(e, false);
+    return n;
+}
+// a game saved before the rule: of the creatures wearing one card, the first in the roster's order keeps it (the squad, then the evolved, then the highest level: the agent's, PROVISIONAL); how many cards came off
+const _equipSeen = new Set();
+function equipOneEachSettle() {
+    if (!equipOneEach() || typeof followers === "undefined") return 0;
+    _equipSeen.clear(); let twice = null;
+    const see = id => { if (!id) return; if (_equipSeen.has(id)) (twice = twice || []).push(id); else _equipSeen.add(id); };
+    for (const f of followers) if (f && (f.cards || f.special)) { if (f.cards) { see(f.cards[0]); see(f.cards[1]); } see(f.special); }
+    if (!twice) return 0;
+    let n = 0; for (const id of new Set(twice)) { const on = followers.filter(f => _equipHolds(f, id)); if (typeof _ccStripSort === "function" && typeof partyIsMember === "function") on.sort(_ccStripSort); n += equipTakeOff(id, on[0]); }
+    if (n && typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "A CARD IS ON ONE CREATURE AT A TIME NOW · " + n + " CAME OFF", color: "#ffe733", life: 300, vy: -0.12, size: 14 });
+    return n;
 }
 // ── EQUIP NOW (build 2026-11-07rr; js/cardsui.js equipNowOpen): a card put on from the CARDS screen (the collection, or a pack just opened) onto a follower's slot, its SPECIAL ATTACK, or one of yours ──
 // The slot's own rules decide (equipWhyNot, equipSpecialWhyNot, equipPlayerWhyNot), with one more way in: a card kept for good that is not in the hand is TAKEN INTO THE RUN as it goes on, while the hand has room
@@ -1383,6 +1504,7 @@ const _equipAuraPt = { x: 0, y: 0 };
 function equipTick(force) {
     if (!force && typeof frame === "number" && frame % EQUIP.every) return;
     if (typeof followers !== "undefined") for (const f of followers) if (f && (f.cards || f.special)) { equipValid(f); if (!f.dead && f.cards) _equipAbilityTick(f); }
+    equipOneEachSettle();   // (a game saved when several could wear one card: after the cards that no longer fit came off)
     { const kept = [null, null]; for (let i = 0; i < EQUIP.playerSlots; i++) { const id = equipPlayer[i]; if (id && !_equipPlayerWhy(id, i, kept, true)) kept[i] = id; } for (let i = 0; i < EQUIP.playerSlots; i++) if (equipPlayer[i] !== kept[i]) equipPlayer[i] = kept[i]; }   // (each slot against those before it: of two that clash the first stays; a role asleep stays)
     _equipAuraTick();   // (after the cards that no longer fit came off)
     equipRefundTick();
