@@ -1389,6 +1389,21 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const o = { took, sq: rel(A, f), kb: (f.kbVX || 0) + (f.kbVY || 0) }; __fresh(1); const g = followers[0], e = __ant(g.x + 1, g.y); o.out = applyKnockback(e, g, KNOCK_PER_TILE); o.outKb = +Math.hypot(e.kbVX || 0, e.kbVY || 0).toFixed(2); o.phase = cardBattlePhase(); return o; })()`);
         ok(r, 'no room'); same(JSON.stringify([r.took, r.sq, r.kb]), '[true,"0,0",0]', 'the Jelly Ram held its hex (JELLY BODY)'); same(JSON.stringify([r.out, r.outKb, r.phase]), '[true,0.28,"off"]', 'out of a battle: the knock\'s own motion');
     });
+    check('SETTLED WEIGHT (GOLEM\'s battle trait, the owner, 2026-12-25: "Pushes and pulls move a GOLEM 1 hex less, so a 1-hex push does nothing to it"): a GOLEM pushed 1 holds its hex, 2 moves 1, 3 moves 2; a pull of 9 to a hex 3 away moves it 2; a robot\'s GOLEM form the same; a Seeper (not a GOLEM) moved in full; a GOLEM\'s own step in full; the log says it', () => {
+        const r = J(`(function(){ ${REL} const A = __shaped('quillstone', [[1, 0]], [[-1, 0], [-2, 0], [-3, 0], [2, 0], [3, 0]]); if (!A) return null; const f = A.f, a = A.foes[0], o = { sub: equipSubclassOf(f) };
+            o.p1 = [cardBattlePush(f, -1, 0, 1), _cb.pushQ ? _cb.pushQ.length : 0].join(); __live(1); o.at1 = rel(A, f);
+            cardBattlePush(f, -1, 0, 2); __live(1); o.at2 = rel(A, f); cardBattlePush(f, -1, 0, 3); __live(1); o.at3 = rel(A, f);
+            cardBattlePull(f, A.P[0], A.P[1], 9); __live(1); o.pulled = rel(A, f);
+            a.evolved = 'adobe'; o.foeSub = equipSubclassOf(a); cardBattlePush(a, 1, 0, 2); __live(1); o.foe = rel(A, a);
+            f.evolved = 'seeper'; cardBattlePush(f, -1, 0, 1); __live(1); o.seeper = rel(A, f); f.evolved = 'quillstone';
+            cardBattlePush(f, 1, 0, 1, null, true); __live(1); o.own = rel(A, f);
+            o.log = cardBattleLog().filter(t => /SETTLED WEIGHT/.test(t)); return o; })()`);
+        ok(r, 'no room'); same(r.sub, 'golem', 'the Quillstone a GOLEM');
+        same(r.p1, 'true,0', 'pushed 1: the battle\'s (no knock of the game\'s own), nothing queued'); same(r.at1, '0,0', 'held its hex');
+        same(r.at2 + ' ' + r.at3, '-1,0 -3,0', 'pushed 2: 1 hex; then pushed 3: 2 more'); same(r.pulled, '-1,0', 'a pull of 9 tiles to a hex 3 away: 2 hexes');
+        same(r.foeSub + ' ' + r.foe, 'golem 2,0', 'a robot\'s GOLEM form pushed 2: 1 hex'); same(r.seeper, '-2,0', 'a Seeper pushed 1: 1 hex, in full'); same(r.own, '-1,0', 'a GOLEM\'s own step of 1: in full');
+        ok(r.log.some(t => /SETTLED WEIGHT · NOT MOVED/.test(t)) && r.log.some(t => /SETTLED WEIGHT · MOVED 1 HEX LESS/.test(t)), 'the log: ' + r.log.join(' | '));
+    });
     check('a biter thrown off a jelly shield in its own turn (JELLY SHIELDS: its 1 tile) ends its turn a square back, and that is its square from then on', () => {
         const r = J(`(function(){ ${REL} const A = __shaped('jellyram', [[1, 0]], [[2, 0], [3, 0], [0, -1]]); if (!A) return null; const f = A.f, a = A.foes[0]; f.jellyShield = { hp: 1e6, until: frame + 1e6, by: f };
             const h = f.health; const wq = __off(A.P, [0, -1]); cardBattlePlay(f, 'walk', null, { x: wq[0], y: wq[1], tile: true }); let bit = false, mine = 0;
@@ -3376,11 +3391,11 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
     check('ITS CARDS ON THE BLOW: a MODIFY card on a robot form\'s hit acts on one of yours as yours do on its forms (HEAVY BLOW ×1.5, RAW POWER ×1.5 and no status, INFERNO LASH BURNING); a robot form\'s BACKLASH reads a blow of yours on it; HOLD THE LINE on its forms stops a blow of yours', () => {
         const r = J(`(function(){ const o = {}; const { f, R, rob } = __rob('carrier_fire'); __nextTo(R, f);
-            const plain = __robHit(R, f, null), raw = __robHit(R, f, ['raw_power']); R._cbModsOn = [CARD_CHANCE.heavy_blow]; const m = cardBattleMod(R, f, DMG_HIT_MAIN); R._cbModsOn = null; _cb.pushQ = []; __robHit(R, f, ['heavy_blow']); o.k = [m && m.mult, Math.round(raw / plain * 100), (_cb.pushQ || []).some(q => q.t === f)].join(); _cb.pushQ = [];
+            const plain = __robHit(R, f, null), raw = __robHit(R, f, ['raw_power']); R._cbModsOn = [CARD_CHANCE.heavy_blow]; const m = cardBattleMod(R, f, DMG_HIT_MAIN); R._cbModsOn = null; const ev = f.evolved; f.evolved = 'seeper'; _cb.pushQ = []; __robHit(R, f, ['heavy_blow']); o.k = [m && m.mult, Math.round(raw / plain * 100), (_cb.pushQ || []).some(q => q.t === f)].join(); f.evolved = ev; _cb.pushQ = []; __robHit(R, f, ['heavy_blow']); o.golem = equipSubclassOf(f) + ':' + (_cb.pushQ || []).some(q => q.t === f); _cb.pushQ = [];   /* (pushed: a Seeper; the Quillstone __deck gives is a GOLEM since 2026-12-25, and HEAVY BLOW's 1 hex does not move a GOLEM, SETTLED WEIGHT) */
             __robHit(R, f, ['inferno_lash']); o.burn = f.burning > 0; for (const k of _CB_HARM) f[k] = 0; __robHit(R, f, ['inferno_lash', 'raw_power']); o.rawBurn = f.burning > 0;
             R._cbHitRound = 0; applyDamage(R, 10, f, null, false, false, DMG_HIT_MAIN); o.struck = R._cbHitRound === _cb.round;
             R._cbTeamShield = true; const h0 = R.health; applyDamage(R, 1000, f, null, false, false, DMG_HIT_MAIN); o.shield = (h0 - R.health) + ':' + R._cbTeamShield; return o; })()`);
-        same(r.k, '1.5,150,true', 'HEAVY BLOW ×1.5 on one of yours (all physical, so its armour has its say) and it is pushed; RAW POWER ×1.5'); same(r.burn, true, 'INFERNO LASH: BURNING'); same(r.rawBurn, false, 'with RAW POWER: no status');
+        same(r.k, '1.5,150,true', 'HEAVY BLOW ×1.5 on one of yours (all physical, so its armour has its say) and it is pushed; RAW POWER ×1.5'); same(r.golem, 'golem:false', 'HEAVY BLOW\'s push of 1 on a GOLEM: not moved (SETTLED WEIGHT)'); same(r.burn, true, 'INFERNO LASH: BURNING'); same(r.rawBurn, false, 'with RAW POWER: no status');
         same(r.struck, true, 'its form was hit (BACKLASH)'); same(r.shield, '0:false', 'HOLD THE LINE stopped your blow, spent');
     });
     check('A BLOCKED ATTACK (the owner, 2026-12-20: "if it\'s the enemy or whatever blocks your attack then you lose any modify instances and energy"; "What the attack cost", "No effect, no Instinct", partly blocked "Blocked"): a blow on a blocker has no MODIFY card\'s effect (no ×, no status), AMPED\'s next hits gone, and the attack\'s Instinct (its element and its MODIFY cards\' counts) taken back once, a level lost if it must be; a PIERCE beats the block and keeps all; the same for a robot\'s form on one of yours blocking', () => {
@@ -3710,10 +3725,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const clear = (u) => { for (const k of _CB_HARM) u[k] = 0; u._cbBlock = false; u._cbPullAt = null; }; const push = (u, who, own) => { clear(u); _cb.turn = who === 'foe' ? { who: 'foe', a: R, t0: _cbF() } : { who: 'act', f: g, t0: _cbF() }; const y0 = yt(), r0 = rt(); cardBattlePush(u, 1, 0, 1, null, own); return (yt() - y0) + ':' + (rt() - r0); };
             o.sub = equipSubclassOf(R); f.evolved = 'jellyram'; o.mine = equipSubclassOf(f); o.yoursByFoe = push(f, 'foe'); o.yoursByYou = push(f, 'you'); o.own = push(f, 'foe', true);
             clear(f); _cb.turn = { who: 'foe', a: R, t0: _cbF() }; const y0 = yt(); cardBattlePull(f, R.x, R.y, 1); cardBattlePull(f, R.x, R.y, 1); o.pullOnce = yt() - y0;
-            f.evolved = 'quillstone'; o.notJelly = push(f, 'foe'); o.robByYou = push(R, 'you'); o.robByFoe = push(R, 'foe'); cardBattleReset(); return o; })()`);
+            f.evolved = 'seeper'; o.notJelly = push(f, 'foe'); f.evolved = 'quillstone'; o.golem = push(f, 'foe'); o.robByYou = push(R, 'you'); o.robByFoe = push(R, 'foe'); cardBattleReset(); return o; })()`);
         same(r.sub, 'jelly', 'the robot\'s JELLY RAM form is JELLY'); same(r.mine, 'jelly', 'yours made a JELLY RAM');
         same(r.yoursByFoe, '0:0', 'JELLY BODY (2026-12-23): yours is not pushed at all, no ticks either side; its attack is up instead'); same(r.yoursByYou, '0:0', 'moved by its own side: nothing, for either side (the owner, 2026-12-20: "No" knockback tick for the robot)'); same(r.own, '0:0', 'a step of its own: nothing');
-        same(r.pullOnce, 0, 'JELLY BODY: a pull does not move it either'); same(r.notJelly, '0:1', 'not JELLY: nothing for being pushed (the robot\'s knockback tick only)');
+        same(r.pullOnce, 0, 'JELLY BODY: a pull does not move it either'); same(r.notJelly, '0:1', 'not JELLY (a Seeper): nothing for being pushed (the robot\'s knockback tick only)'); same(r.golem, '0:0', 'a GOLEM pushed 1 holds its hex (SETTLED WEIGHT, 2026-12-25): no knockback, so no tick for the robot either');
         same(r.robByYou, '0:0', 'the robot\'s JELLY RAM likewise refuses the push (JELLY BODY, both sides)'); same(r.robByFoe, '0:0', 'moved by its own side: nothing, for either side');
     });
     check('THE BIG MOMENTS IN THE CODE: the knockout\'s wait in the three places a turn ends after its blow (your follower\'s, an enemy\'s bite, a robot\'s form\'s cast); a combo reports to the battle (js/combat.js)', () => {

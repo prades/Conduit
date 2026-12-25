@@ -366,7 +366,7 @@ The elemental share of each form's main attack (the range runs from a wild to an
 | STATIC ORB | Brawler · electric | Drone | 0 | 25–33% |
 | JELLY RAM | Brawler · core | Jelly | 0 | 25–33% |
 | RIFT MIMIC | Brawler · flux | Jelly | 0 | 25–33% |
-| QUILLSTONE | Brawler · fire | Golem since 2026-12-25 (Spine-legged before; `QUILLSTONE-GOLEM.md`) | +1 (Golem's, provisional; −1 before) | 21–29% as Spine-legged (not worked out again) |
+| QUILLSTONE | Brawler · fire | Golem since 2026-12-25 (Spine-legged before; `QUILLSTONE-GOLEM.md`) | +1 (Golem's, kept by the owner 2026-12-25: "GOLEM: +1 toward SP.ATK"; −1 before) | 21–29% as Spine-legged (not worked out again) |
 | SEEPER | Brawler · toxic | Spine-legged | −1 | 21–29% |
 | ELECTRO SKINK | Brawler · electric | Spine-legged (none until build `2026-11-08h`) | −1 | 21–29% (by the rule, as the other −1 Brawlers; not measured) |
 | THORNWHIP (built `2026-11-08j`; it was the lotus lantern) | Mage · bloom | Elemental | +2 | 82–87% |
@@ -403,6 +403,7 @@ The owner asked for a draft of the enemy side and approved it as drafted; the re
 | Elemental | Earthquake, Projectile | Slashing, Piercing (Slashing, Elemental till the wheel of twelve, 2026-12-07: §11) |
 | Drone | Crushing, Elemental | Piercing, Projectile |
 | Jelly | Slashing, Elemental | Crushing, Projectile |
+| Golem (Igloo Skater, Adobe, Hydra Stone, Rotshard, Stonepetal, Quillstone; the species since 2026-12-24) | Crushing, Earthquake | Piercing, Projectile ("cracked by force": the owner, 2026-12-25, of three the agent offered; the Elementals' row, provisional, till then) |
 
 - An egg (no subclass yet) has no row.
 - The Mutator's clone takes hits by its race's row (§7.3).

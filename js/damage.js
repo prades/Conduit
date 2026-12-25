@@ -39,7 +39,7 @@ const DMG_SUBCLASS = {
     elemental:  { weak: ["earthquake", "projectile"], resist: ["slashing", "piercing"] },   // (resisted Elemental till the wheel of twelve, 2026-12-07: the owner, "Fix Elemental", then "Slashing + piercing": the Mages hurt each other plainly)
     drone:      { weak: ["crushing", "elemental"],    resist: ["piercing", "projectile"] },
     jelly:      { weak: ["slashing", "elemental"],    resist: ["crushing", "projectile"] },
-    golem:      { weak: ["earthquake", "projectile"], resist: ["slashing", "piercing"] },   // PROVISIONAL (owner 2026-12-24 golem species): the elemental row all four golems had before, so nothing changes until the owner picks
+    golem:      { weak: ["crushing", "earthquake"],   resist: ["piercing", "projectile"] },   // "cracked by force" (the owner, 2026-12-25, of three the agent offered): force cracks stone, points bounce off (it had the Elementals' row, provisional, from 2026-12-24)
 };
 // Each form's attacks (docs/COMBAT.md §7.4): its main attack (the plain hit and its element's physical move, or a Mage's shot) and its alternate (its signature
 // move or a technician's ability). An element special is Elemental for everyone.
@@ -143,7 +143,7 @@ function dmgRowMult(row, type) { return !row || !type ? 1 : row.immune && row.im
 function dmgLean(f) {
     const id = dmgFormId(f); if (!id) return 0;
     const s = typeof EQUIP_FORM_SUBCLASS !== "undefined" ? EQUIP_FORM_SUBCLASS[id] : null;
-    let L = s === "elemental" || s === "golem" ? 1 : (s === "spinelegged" || s === "mollusk") ? -1 : 0;   // golem +1 provisional: the lean its four forms had as elementals
+    let L = s === "elemental" || s === "golem" ? 1 : (s === "spinelegged" || s === "mollusk") ? -1 : 0;   // golem +1: the lean its forms had as elementals, kept (the owner, 2026-12-25: "GOLEM: +1 toward SP.ATK")
     if (DMG_FORM[id] && DMG_FORM[id].main === "elemental") L += 1;
     return L;
 }

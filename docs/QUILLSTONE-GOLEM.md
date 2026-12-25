@@ -11,11 +11,11 @@
 
 ## 2. The species (`js/cards.js` `EQUIP_FORM_SUBCLASS`, `js/dicecore.js` `DICE_FORM_FAMILY`)
 Everything a species decides follows GOLEM's rules as they are, the same as the five GOLEMs before it (Igloo Skater, Adobe, Hydra Stone, Rotshard, Stonepetal; `DICE-CORE.md`):
-- **Its die:** the GOLEM's stone d6, with its signature ANCHOR (pushes, pulls, knockback and a vortex's pull do not move it). It rolled the spine-leg d8 before.
-- **What hurts it** (`js/damage.js` `DMG_SUBCLASS`): GOLEM's row, weak to Earthquake and Projectile, resisting Slashing and Piercing. As SPINE-LEGGED it was weak to Crushing and Earthquake, resisting the same two. GOLEM's row is provisional (the Elemental row its first four forms had), as `DICE-CORE.md` says.
-- **Its lean** (`COMBAT.md` §7.7, `js/damage.js` `dmgLean`): GOLEM's +1 (ATK ×0.9, SP.ATK ×1.1), provisional with the row. It was −1 (ATK ×1.1, SP.ATK ×0.9). Its overall damage moves little (a lean moves stat from one side to the other); the share of its hits that is elemental grows.
-- **In a card battle:** SPINE-LEGGED's extra Instinct tick for a block that holds (`INSTINCT-BATTLES.md` §5b, §9.45) no longer applies to it; GOLEM has no battle trait of its own yet.
-- **Its species cards:** it wears GOLEM's, and there is no GOLEM card yet. The four SPINE-LEGGED cards (CHITIN SCALE, BARNACLE BRACER, PINCER CLAMP, TIDE SHELL) no longer fit it: on a saved QUILLSTONE wearing one, the game takes it off, as it does any card that stops fitting (`js/cards.js` `equipTick`, `equipValid`).
+- **Its die:** the GOLEM's stone d6 and its kit (`DICE-SPECIES-KITS.md`: LOOSE BRICK, HALF BURIED, GROUND SWELL, NEW COURSE, STANDING ORDER in ANCHOR's place, CARVED IN). It rolled the spine-leg d8 before.
+- **What hurts it** (`js/damage.js` `DMG_SUBCLASS`): GOLEM's row, weak to Crushing and Earthquake, resisting Piercing and Projectile (the owner's, 2026-12-25: "GOLEM: cracked by force"). As SPINE-LEGGED it was weak to the same two, resisting Slashing and Piercing. From the merge till that answer GOLEM had the Elementals' row (weak to Earthquake and Projectile), provisional.
+- **Its lean** (`COMBAT.md` §7.7, `js/damage.js` `dmgLean`): GOLEM's +1 (ATK ×0.9, SP.ATK ×1.1), kept by the owner 2026-12-25 ("GOLEM: +1 toward SP.ATK"). It was −1 (ATK ×1.1, SP.ATK ×0.9). Its overall damage moves little (a lean moves stat from one side to the other); the share of its hits that is elemental grows.
+- **In a card battle:** SPINE-LEGGED's extra Instinct tick for a block that holds (`INSTINCT-BATTLES.md` §5b, §9.45) no longer applies to it. GOLEM's trait since 2026-12-25 is SETTLED WEIGHT: a push or a pull moves it 1 hex less (§5b).
+- **Its species cards:** it wears GOLEM's, and there is no GOLEM card (the owner, 2026-12-25: "GOLEM: none for now"). The four SPINE-LEGGED cards (CHITIN SCALE, BARNACLE BRACER, PINCER CLAMP, TIDE SHELL) no longer fit it: on a saved QUILLSTONE wearing one, the game takes it off, as it does any card that stops fitting (`js/cards.js` `equipTick`, `equipValid`).
 - **The robots:** a robot's QUILLSTONE (TOASTY's, `js/circuit.js`) reads the same tables, so it is a GOLEM too; nothing of the robots' own changed.
 - The roster's species tag, filter and group, the species layer on its card frame and the catalog read the table, so they say GOLEM.
 
@@ -29,6 +29,6 @@ Everything a species decides follows GOLEM's rules as they are, the same as the 
 The stone's colour (`#3d3a37`), its grain, how far the facets are moved, the crystals' red and sheen, the baker's darkening (×0.3).
 
 ## 5. Open, for the owner
-- **GOLEM's own rules:** its damage row, its lean and a card-battle trait of its own are still the provisional ones (`DICE-CORE.md`, `OPEN-QUESTIONS.md`). They now decide six forms, a Brawler among them.
-- **Its attack card picture** (`img/cards/attack/quillstone_ember_slash.png`, `ATTACK-CARD-ART.md`) still shows the black gem; a new one waits for the owner's approval of a draft.
-- No GOLEM species card exists, so QUILLSTONE has no species card to wear.
+- **GOLEM's own rules: answered 2026-12-25** by interview (`OPEN-QUESTIONS.md`): its row "cracked by force", its lean kept, SETTLED WEIGHT its trait, no GOLEM card for now, all six kept.
+- **Its attack card picture** (`img/cards/attack/quillstone_ember_slash.png`, `ATTACK-CARD-ART.md`) still shows the black gem. The owner: "QUILLSTONE: redraw the card". A draft in basalt, waiting for the owner's yes: `../design/cards/attack/drafts/quillstone_basalt/` (the job `quillstone_emberslash_basalt` in `bake_attack.js`; the stone darkened and the fire's lights turned down for this card only, the agent's).
+- **GOLEM's look on cards** (colour, texture, emblem): drafts for the owner, `../design/cards/golem/`.

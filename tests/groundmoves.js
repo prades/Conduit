@@ -363,7 +363,7 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
         same(JSON.stringify(r.rooted), JSON.stringify({ round: true, off: false, said: false, flees: false, dead: true }), 'one ROOTED (still there, defeated)');
         same(JSON.stringify(r.trim), JSON.stringify([true, null, true]), 'a walk ending on the shadow stops a hex short; one that is only the shadow is no walk; one that does not reach it is as it was');
     });
-    check('BRICK ARMOUR ("Brick armour"): a Slashing, Piercing or Crushing hit\'s physical part on ADOBE ×0.7 more, on top of its species row (an Elemental resists Slashing and Piercing already); an Earthquake or Projectile hit, an Elemental one, and other forms as before; a robot\'s ADOBE too', () => {
+    check('BRICK ARMOUR ("Brick armour"): a Slashing, Piercing or Crushing hit\'s physical part on ADOBE ×0.7 more, on top of its species row (a GOLEM\'s since 2026-12-25: it resists Piercing already, Crushing cracks it); an Earthquake or Projectile hit, an Elemental one, and other forms as before; a robot\'s ADOBE too', () => {
         const r = J(`(function(){ const o = {}; const A = __gm('adobe', [[2, 0]]); if (!A) return null; const t = A.f, src = { isFollower: true, team: 'red', element: 'none', stats: { attack: 10, specialAttack: 10 }, level: 5 };
             const hit = ty => dmgApply(t, 10, src, null, { which: 'main', stat: 'atk', type: ty });
             const off = {}, on = {}; GROUND_MOVES.armour.adobe = 0; for (const ty of ['slashing', 'piercing', 'crushing', 'earthquake', 'projectile']) off[ty] = hit(ty); GROUND_MOVES.armour.adobe = 1; for (const ty of ['slashing', 'piercing', 'crushing', 'earthquake', 'projectile']) on[ty] = hit(ty);
@@ -372,7 +372,7 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
             return o; })()`);
         ok(r, 'no room');
         same(JSON.stringify(r.mult), JSON.stringify([0.7, 0.7, 1, 1, 1]), 'its multiplier by kind');
-        same(JSON.stringify(r.ratio), JSON.stringify([+((0.49 + 1) / (0.7 + 1)).toFixed(4), +((0.49 + 1) / (0.7 + 1)).toFixed(4), +((0.7 + 1) / 2).toFixed(4), 1, 1]), 'the whole hit, half physical and half of no element (Slashing and Piercing: 0.49 + 1 against 0.7 + 1; Crushing: 0.7 + 1 against 1 + 1; Earthquake and Projectile the same)');
+        same(JSON.stringify(r.ratio), JSON.stringify([+((0.7 + 1) / 2).toFixed(4), +((0.49 + 1) / (0.7 + 1)).toFixed(4), +((1.75 * 0.7 + 1) / (1.75 + 1)).toFixed(4), 1, 1]), 'the whole hit, half physical and half of no element, on GOLEM\'s row ("cracked by force", 2026-12-25: weak to Crushing and Earthquake, resists Piercing and Projectile): Slashing 0.7 + 1 against 1 + 1; Piercing 0.49 + 1 against 0.7 + 1; Crushing 1.225 + 1 against 1.75 + 1; Earthquake and Projectile the same');
         same(JSON.stringify(r.forms), '[true,false,false]', 'a robot\'s ADOBE armoured; DUSTJAW not; a body that is no follower not');
     });
     check('FORT ("Builds a fort", "Across the field", "Everything, both ways", "Whichever comes first", "ADOBE: the game places it"): dropped anywhere, a wall of hexes rises square to the line between the sides, halfway, across the room; nobody stands on it, no line crosses it (ADOBE\'s gravel neither), an enemy with no way strikes it (12 health a hex); it stands 3 turns; its look in GROUND\'s colours; its meter spent', () => {
