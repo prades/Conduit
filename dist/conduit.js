@@ -25481,7 +25481,8 @@ function diceThrowInfo(u, face, mine) {
 }
 function diceTile(W, H) {
     const w = Math.floor(Math.min(306, W / 3 - 14)), lines = w < 290 ? 4 : 3, info = 82 + lines * 18, h = Math.floor(Math.min(info + 22 + 150, (H - 24 - 62) / 2)), well = h - info - 22;
-    return { w, h, info, well, lines, px: Math.min(60, Math.floor(well / 2) - 12) };
+    const px = Math.min(60, Math.floor(well / 2) - 12), pic = Math.min(well - 20, w - 2 * px - 34);
+    return { w, h, info, well, lines, px, pic, die: Math.round((10 + pic + w) / 2) };
 }
 function diceEven(geo) { if (!geo.even) {
     const q = diceRestTurn(geo, 0);
@@ -25498,7 +25499,7 @@ function _drPlaces(items, W, H) {
     const T = diceTile(W, H), both = items.some(i => i.mine) && items.some(i => !i.mine);
     for (const mine of [false, true]) {
         const L = items.filter(i => i.mine === mine), step = Math.min(W / 3, T.w + 40), x0 = W / 2 - step * (L.length - 1) / 2, top = both ? (mine ? H - 12 - T.h : 12) : (H - T.h) / 2;
-        L.forEach((it, k) => { it.x = x0 + step * k; it.top = top; it.y = top + T.info + 22 + T.well / 2; });
+        L.forEach((it, k) => { it.left = x0 + step * k - T.w / 2; it.x = it.left + T.die; it.top = top; it.y = top + T.info + 22 + T.well / 2; });
     }
     return T;
 }
@@ -25523,12 +25524,15 @@ function diceRollShow(list, opt) {
     D.holder = holder;
     items.forEach((it, i) => {
         const t = el("div", "dr-tile " + (it.mine ? "mine" : "foe"));
-        t.style.cssText = "left:" + Math.round(it.x - T.w / 2) + "px;top:" + Math.round(it.top) + "px;width:" + T.w + "px;height:" + T.h + "px";
+        t.style.cssText = "left:" + Math.round(it.left) + "px;top:" + Math.round(it.top) + "px;width:" + T.w + "px;height:" + T.h + "px";
         t.style.setProperty("--k", it.color);
         t.style.setProperty("--info", T.info + "px");
         t.style.setProperty("--well", T.well + "px");
         t.style.setProperty("--lines", T.lines);
+        t.style.setProperty("--pic", T.pic + "px");
+        t.style.setProperty("--die", T.die + "px");
         t.appendChild(el("i", "dr-well"));
+        t.appendChild(_drPicture(it.u));
         const c = el("button", "dr-pop");
         c.type = "button";
         c.appendChild(el("span", "dr-who", it.name));
@@ -25574,6 +25578,78 @@ function diceRollShow(list, opt) {
         _drFlat(D); });
     requestAnimationFrame(() => _drTick(D));
     return true;
+}
+function _drPicture(u) {
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = 256;
+    cv.className = "dr-pic";
+    const src = document.createElement("canvas");
+    src.width = src.height = 288;
+    src._ccWhole = true;
+    let n = 0;
+    const draw = () => { try {
+        if (typeof _ccThumb === "function")
+            _ccThumb(src, u);
+        _drFit(src, cv);
+    }
+    catch (e) { } if (++n < 10)
+        setTimeout(() => { if (cv.isConnected)
+            draw(); }, 300); };
+    draw();
+    return cv;
+}
+function _drBounds(on, N) {
+    const seen = new Uint8Array(N * N);
+    let best = null, most = 0;
+    for (let s = 0; s < N * N; s++) {
+        if (!on[s] || seen[s])
+            continue;
+        const Q = [s], b = [N, N, 0, 0];
+        seen[s] = 1;
+        let k = 0;
+        while (Q.length) {
+            const c = Q.pop(), x = c % N, y = (c - x) / N;
+            k++;
+            b[0] = Math.min(b[0], x);
+            b[1] = Math.min(b[1], y);
+            b[2] = Math.max(b[2], x + 1);
+            b[3] = Math.max(b[3], y + 1);
+            for (let dy = -1; dy <= 1; dy++)
+                for (let dx = -1; dx <= 1; dx++) {
+                    const X = x + dx, Y = y + dy, m = Y * N + X;
+                    if (X >= 0 && Y >= 0 && X < N && Y < N && on[m] && !seen[m]) {
+                        seen[m] = 1;
+                        Q.push(m);
+                    }
+                }
+        }
+        if (k > most) {
+            most = k;
+            best = b;
+        }
+    }
+    return best;
+}
+function _drFit(src, cv) {
+    const g = cv.getContext("2d"), W = src.width, N = 72, q = W / N, on = new Uint8Array(N * N);
+    let b = null;
+    try {
+        const d = src.getContext("2d").getImageData(0, 0, W, W).data;
+        for (let y = 0; y < W; y++)
+            for (let x = 0; x < W; x++)
+                if (d[(y * W + x) * 4 + 3] > 60)
+                    on[Math.floor(y / q) * N + Math.floor(x / q)] = 1;
+        b = _drBounds(on, N);
+    }
+    catch (e) { }
+    g.clearRect(0, 0, cv.width, cv.height);
+    g.imageSmoothingQuality = "high";
+    if (!b) {
+        g.drawImage(src, 0, 0, cv.width, cv.height);
+        return;
+    }
+    const x = b[0] * q, y = b[1] * q, w = (b[2] - b[0]) * q, h = (b[3] - b[1]) * q, k = cv.width * 0.86 / Math.max(w, h);
+    g.drawImage(src, x, y, w, h, (cv.width - w * k) / 2, (cv.height - h * k) / 2, w * k, h * k);
 }
 function _drFlat(D) { if (D.flat || D.ready)
     return; D.flat = true; for (const it of D.items) {
@@ -25751,7 +25827,10 @@ function diceShowBig(i) {
     D.root.classList.add("one");
     it.tile.classList.add("sel");
     const add = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; if (text)
-        e.textContent = text; b.appendChild(e); return e; }, cv = add("canvas", "dr-face");
+        e.textContent = text; b.appendChild(e); return e; }, two = add("div", "dr-two");
+    two.appendChild(_drPicture(it.u));
+    const cv = two.appendChild(document.createElement("canvas"));
+    cv.className = "dr-face";
     cv.width = cv.height = 160;
     try {
         _diceGlyph(cv.getContext("2d"), it.face, 80, 80, 54, it.color);

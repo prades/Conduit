@@ -4,7 +4,8 @@
 // a stop on the face it rolled, then a pin rising from each with its card. A tap while they roll lands them; a tap on a card opens it large, ◀ ▶ through them all; a tap anywhere else, or CONTINUE,
 // goes on. The dice are the panel's own solids (js/dicecore.js _diceSolidBuild). Hidden till they land: what the chips and the log already know (body.dice-rolling, game.html).
 // EVERY ROLL IN THE SAME BLOCK (the owner, the same day: "all of these different elements of the display to be in fitted little blocks of the screen [...] It needs to be the same size"): a tile a die, all
-// one size whatever the die, the words or how many are thrown; in each, the words' block above (the same lines at the same places) and the tray its die rolls into, every die drawn as wide as the others.
+// one size whatever the die, the words or how many are thrown; in each, the words' block above (the same lines at the same places) and the tray below, the creature's picture
+// on its left (the owner: "the pictures of the creatures [...] inside the tile to fill up the extra space") and its die rolling in on its right, every die drawn as wide as the others.
 // Without a page that can draw it (the tests, no WebGL) or with CARD_BATTLE.diceShow false: the words over the followers, as before. THE AGENT'S, PROVISIONAL: every time, distance and place here.
 const DICE_THROW = { after: 1150, time: 1250, late: 160, dist: 11, roll: 0.82, pop: 90, pitch: 70, wait: 4000 };   // ms after the round's band, of a roll, between the first and the last; how far a
 // die comes (its half sizes) and over what radius it rolls; ms between the pins; the camera's angle down; ms the 3D dice are waited for (then their drawn icons)
@@ -44,9 +45,9 @@ function diceThrowInfo(u, face, mine) {
 }
 
 // ── the page ──
-// ONE SIZE OF TILE for the window: { w, h, info (the words' block), well (the tray), px (a die's half width), lines (of its words) }
+// ONE SIZE OF TILE for the window: { w, h, info (the words' block), well (the tray), pic (the creature's picture, square), die (the die's middle, from the tile's left), px (a die's half width), lines (of its words) }
 function diceTile(W, H) {
-    const w = Math.floor(Math.min(306, W / 3 - 14)), lines = w < 290 ? 4 : 3, info = 82 + lines * 18, h = Math.floor(Math.min(info + 22 + 150, (H - 24 - 62) / 2)), well = h - info - 22; return { w, h, info, well, lines, px: Math.min(60, Math.floor(well / 2) - 12) };
+    const w = Math.floor(Math.min(306, W / 3 - 14)), lines = w < 290 ? 4 : 3, info = 82 + lines * 18, h = Math.floor(Math.min(info + 22 + 150, (H - 24 - 62) / 2)), well = h - info - 22; const px = Math.min(60, Math.floor(well / 2) - 12), pic = Math.min(well - 20, w - 2 * px - 34); return { w, h, info, well, lines, px, pic, die: Math.round((10 + pic + w) / 2) };
 }
 function diceEven(geo) { if (!geo.even) { const q = diceRestTurn(geo, 0); geo.even = 1 / Math.max(...geo.v.map(v => { const p = _drApply(q, v); return Math.hypot(p[0], p[2]); })); } return geo.even; }   // (seen from above every kind of die as wide as the others)
 let _dr = null;       // the roll on show: { root, items, t0, landed, big, timer }
@@ -59,7 +60,7 @@ function _drStill() { return typeof matchMedia === "function" && matchMedia("(pr
 function _drPlaces(items, W, H) {   // where each tile stands: theirs along the top, yours along the bottom; one side alone in the middle. x, y: its tray's middle, where its die stops
     const T = diceTile(W, H), both = items.some(i => i.mine) && items.some(i => !i.mine);
     for (const mine of [false, true]) { const L = items.filter(i => i.mine === mine), step = Math.min(W / 3, T.w + 40), x0 = W / 2 - step * (L.length - 1) / 2, top = both ? (mine ? H - 12 - T.h : 12) : (H - T.h) / 2;
-        L.forEach((it, k) => { it.x = x0 + step * k; it.top = top; it.y = top + T.info + 22 + T.well / 2; }); }
+        L.forEach((it, k) => { it.left = x0 + step * k - T.w / 2; it.x = it.left + T.die; it.top = top; it.y = top + T.info + 22 + T.well / 2; }); }
     return T;
 }
 function diceRollShow(list, opt) {   // list: [[follower, face]], just rolled
@@ -70,8 +71,8 @@ function diceRollShow(list, opt) {   // list: [[follower, face]], just rolled
     const D = _dr = { root, items, T, t0: performance.now() + (O.now ? 60 : DICE_THROW.after), landed: false, big: -1, W, H, dice: null };
     const holder = el("div", "dr-dice"); root.appendChild(holder); D.holder = holder;
     items.forEach((it, i) => {
-        const t = el("div", "dr-tile " + (it.mine ? "mine" : "foe")); t.style.cssText = "left:" + Math.round(it.x - T.w / 2) + "px;top:" + Math.round(it.top) + "px;width:" + T.w + "px;height:" + T.h + "px"; t.style.setProperty("--k", it.color); t.style.setProperty("--info", T.info + "px"); t.style.setProperty("--well", T.well + "px"); t.style.setProperty("--lines", T.lines);
-        t.appendChild(el("i", "dr-well")); const c = el("button", "dr-pop"); c.type = "button"; c.appendChild(el("span", "dr-who", it.name)); c.appendChild(el("b", "dr-lab", it.label)); c.appendChild(el("span", "dr-note", it.note)); c.appendChild(el("span", "dr-foot", it.foot));
+        const t = el("div", "dr-tile " + (it.mine ? "mine" : "foe")); t.style.cssText = "left:" + Math.round(it.left) + "px;top:" + Math.round(it.top) + "px;width:" + T.w + "px;height:" + T.h + "px"; t.style.setProperty("--k", it.color); t.style.setProperty("--info", T.info + "px"); t.style.setProperty("--well", T.well + "px"); t.style.setProperty("--lines", T.lines); t.style.setProperty("--pic", T.pic + "px"); t.style.setProperty("--die", T.die + "px");
+        t.appendChild(el("i", "dr-well")); t.appendChild(_drPicture(it.u)); const c = el("button", "dr-pop"); c.type = "button"; c.appendChild(el("span", "dr-who", it.name)); c.appendChild(el("b", "dr-lab", it.label)); c.appendChild(el("span", "dr-note", it.note)); c.appendChild(el("span", "dr-foot", it.foot));
         t.appendChild(c); t.appendChild(el("i", "dr-pin")); c.addEventListener("click", ev => { ev.stopPropagation(); diceShowBig(i); }); holder.before(t); it.el = c; it.tile = t; });
     const go = el("button", "dr-go", "CONTINUE \u25b8"); go.type = "button"; go.addEventListener("click", ev => { ev.stopPropagation(); diceShowClose(); }); root.appendChild(go);
     root.addEventListener("click", () => { if (_dr !== D) return; if (!D.landed) diceShowLand(); else if (D.big >= 0) diceShowBig(-1); else diceShowClose(); });
@@ -80,6 +81,25 @@ function diceRollShow(list, opt) {   // list: [[follower, face]], just rolled
     if (_drStill()) D.t0 = -1e9;
     _diceLoadThree().then(THREE => { if (_dr === D) _drBuild(THREE, D); }).catch(() => { if (_dr === D) _drFlat(D); });
     requestAnimationFrame(() => _drTick(D)); return true;
+}
+// THE CREATURE'S PICTURE (js/commandcenter.js _ccThumb, the whole of its frame): every one in the middle and as large as the others, whatever its own frame left round it (the owner's rule of one size)
+function _drPicture(u) {
+    const cv = document.createElement("canvas"); cv.width = cv.height = 256; cv.className = "dr-pic"; const src = document.createElement("canvas"); src.width = src.height = 288; src._ccWhole = true; let n = 0;
+    const draw = () => { try { if (typeof _ccThumb === "function") _ccThumb(src, u); _drFit(src, cv); } catch (e) {} if (++n < 10) setTimeout(() => { if (cv.isConnected) draw(); }, 300); }; draw(); return cv;   // (again as its picture arrives)
+}
+function _drBounds(on, N) {   // the largest piece of an N by N grid of filled squares (a bubble or a spark beside it left out): [x0, y0, x1, y1], or null
+    const seen = new Uint8Array(N * N); let best = null, most = 0;
+    for (let s = 0; s < N * N; s++) { if (!on[s] || seen[s]) continue; const Q = [s], b = [N, N, 0, 0]; seen[s] = 1; let k = 0;
+        while (Q.length) { const c = Q.pop(), x = c % N, y = (c - x) / N; k++; b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x + 1); b[3] = Math.max(b[3], y + 1);
+            for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy, m = Y * N + X; if (X >= 0 && Y >= 0 && X < N && Y < N && on[m] && !seen[m]) { seen[m] = 1; Q.push(m); } } }
+        if (k > most) { most = k; best = b; } }
+    return best;
+}
+function _drFit(src, cv) {
+    const g = cv.getContext("2d"), W = src.width, N = 72, q = W / N, on = new Uint8Array(N * N); let b = null;
+    try { const d = src.getContext("2d").getImageData(0, 0, W, W).data; for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 60) on[Math.floor(y / q) * N + Math.floor(x / q)] = 1; b = _drBounds(on, N); } catch (e) {}
+    g.clearRect(0, 0, cv.width, cv.height); g.imageSmoothingQuality = "high"; if (!b) { g.drawImage(src, 0, 0, cv.width, cv.height); return; }
+    const x = b[0] * q, y = b[1] * q, w = (b[2] - b[0]) * q, h = (b[3] - b[1]) * q, k = cv.width * 0.86 / Math.max(w, h); g.drawImage(src, x, y, w, h, (cv.width - w * k) / 2, (cv.height - h * k) / 2, w * k, h * k);
 }
 function _drFlat(D) { if (D.flat || D.ready) return; D.flat = true; for (const it of D.items) { const c = document.createElement("canvas"); c.width = c.height = 128; c.className = "dr-flat"; c.style.cssText = "left:" + (it.x - D.T.px) + "px;top:" + (it.y - D.T.px) + "px;width:" + D.T.px * 2 + "px;height:" + D.T.px * 2 + "px"; try { _diceIcon(c.getContext("2d"), it.u, it.face); } catch (e) {} D.root.appendChild(c); } }   // (no 3D: the die's drawn icon, still)
 function _drStageOf(THREE) {
@@ -122,7 +142,7 @@ function diceShowLand() {   // the dice down (a tap lands them at once): the pin
 function diceShowBig(i) {   // one card large, and through them all; -1: back to them
     const D = _dr; if (!D || !D.landed) return; if (D.bigEl) { D.bigEl.remove(); D.bigEl = null; } D.items.forEach(it => it.tile.classList.remove("sel")); const n = D.items.length; if (i < 0) { D.big = -1; D.root.classList.remove("one"); return; }
     i = ((i % n) + n) % n; D.big = i; const it = D.items[i], b = document.createElement("div"); b.className = "dr-big " + (it.mine ? "mine" : "foe"); b.style.setProperty("--k", it.color); D.root.classList.add("one"); it.tile.classList.add("sel");
-    const add = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; if (text) e.textContent = text; b.appendChild(e); return e; }, cv = add("canvas", "dr-face"); cv.width = cv.height = 160; try { _diceGlyph(cv.getContext("2d"), it.face, 80, 80, 54, it.color); } catch (e) {}
+    const add = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; if (text) e.textContent = text; b.appendChild(e); return e; }, two = add("div", "dr-two"); two.appendChild(_drPicture(it.u)); const cv = two.appendChild(document.createElement("canvas")); cv.className = "dr-face"; cv.width = cv.height = 160; try { _diceGlyph(cv.getContext("2d"), it.face, 80, 80, 54, it.color); } catch (e) {}
     add("span", "dr-who", it.name + (it.mine ? "" : " \u00b7 ENEMY")); add("b", "dr-lab", it.label); add("span", "dr-cat", DICE_CATEGORIES[it.cat].label); add("span", "dr-note", it.note); if (it.level) add("span", "dr-lv", it.level); if (it.link) add("span", "dr-link", it.link); add("span", "dr-till", "UNTIL ITS NEXT ROLL");
     if (n > 1) { const nav = add("div", "dr-nav"), step = (d, w, l) => { const e = document.createElement("button"); e.type = "button"; e.textContent = w; e.setAttribute("aria-label", l); e.addEventListener("click", ev => { ev.stopPropagation(); diceShowBig((D.big + d + n) % n); }); nav.appendChild(e); };
         step(-1, "\u25c0", "The one before"); const c = document.createElement("i"); c.textContent = (i + 1) + " / " + n; nav.appendChild(c); step(1, "\u25b6", "The next one"); }
