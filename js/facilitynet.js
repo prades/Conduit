@@ -86,8 +86,8 @@ function _fnDial(cx, cy, N, S) {
 }
 // THE DECK GAUGE (the owner, 2026-12-12: "Make the crystal gauge at the top right [...] show deck details in the same sort of radial format"; asked: "Energy by element, Energy vs tactics, Card count,
 // Win chance", the Crystal's charge "Replace it" (nothing in the new game drains it: js/crystalpower.js crystalSafe), a tap "Open current equipped deck"). On the hexagon floor, the deck in use (js/decks.js):
-//   THE OUTER RING   the energy your squad gives: a segment a follower, its element's colour, in squad order from the top (2026-12-25; it was the deck's energy chips)
-//   THE INNER RING   its cards (gold), of the most a deck holds (2026-12-25; it was chips against cards)
+//   THE OUTER RING   its energy cards by element, a segment of each element's colour for its share (neutral in grey)
+//   THE INNER RING   energy chips (teal) against cards (gold), by count (ENERGY CHIPS AND CARDS on screen since 2026-12-20)
 //   THE MIDDLE       how many cards it holds; under the dial its name and its win chance
 //   THE WIN CHANCE   (the agent's, PROVISIONAL: the formula is open, docs/CARD-MARKET.md §2d) the mean market rating of its tactic cards (js/cardmarket.js marketRating; an energy card is not rated)
 //                    against an even field (CARD_MARKET.start), as chess reads two ratings: 1 / (1 + 10^((start - mean) / 400)). Levels are not counted yet. No tactic card: no chance shown ("—").
@@ -96,11 +96,12 @@ function deckGaugeState() {
     let energy = 0, tactic = 0, rSum = 0;
     if (d && d.cards) for (const key in d.cards) {
         const n = Math.max(0, d.cards[key] | 0), k = deckKeyKind(key); if (!n) continue;
-        if (k === "tactic") { tactic += n; rSum += n * (typeof marketRating === "function" ? marketRating(key) : start); }
+        if (k === "energy") { energy += n; const el = deckKeyId(key), e = els.find(q => q.el === el); if (e) e.n += n; else els.push({ el, n }); }
+        else if (k === "tactic") { tactic += n; rSum += n * (typeof marketRating === "function" ? marketRating(key) : start); }
     }
-    if (typeof deckSquadEnergy === "function") for (const el of deckSquadEnergy()) { els.push({ el, n: 1 }); energy++; }   // (your squad, in the order it gives energy)
+    els.sort((a, b) => b.n - a.n || (a.el < b.el ? -1 : 1));
     const win = tactic ? 1 / (1 + Math.pow(10, (start - rSum / tactic) / 400)) : null;
-    return { name: d ? d.name : "NO DECK", count: tactic, energy, tactic, els, win };
+    return { name: d ? d.name : "NO DECK", count: energy + tactic, energy, tactic, els, win };
 }
 function _fnDeckDial(cx, cy, W) {
     const D = deckGaugeState(), TAU = Math.PI * 2, top = -Math.PI / 2, R1 = 40, R2 = 28;
@@ -109,17 +110,18 @@ function _fnDeckDial(cx, cy, W) {
     ctx.lineCap = "butt"; ctx.lineWidth = 9; ctx.strokeStyle = "rgba(14,22,46,0.85)"; ctx.beginPath(); ctx.arc(cx, cy, R1, 0, TAU); ctx.stroke();
     if (D.energy) { let a = top; const gap = D.els.length > 1 ? 0.04 : 0; for (const e of D.els) { const sw = TAU * e.n / D.energy; ctx.strokeStyle = e.el === ENERGY_NONE ? "#cfd8e3" : energyColor(e.el); ctx.beginPath(); ctx.arc(cx, cy, R1, a + gap / 2, a + sw - gap / 2); ctx.stroke(); a += sw; } }
     ctx.lineWidth = 5; ctx.strokeStyle = "rgba(14,22,46,0.85)"; ctx.beginPath(); ctx.arc(cx, cy, R2, 0, TAU); ctx.stroke();
-    if (D.count) { ctx.strokeStyle = "#ffd34d"; ctx.beginPath(); ctx.arc(cx, cy, R2, top, top + Math.min(1, D.count / DECKS.size) * TAU); ctx.stroke(); }
+    if (D.count) { const ef = D.energy / D.count; if (ef > 0) { ctx.strokeStyle = "#5fe0c8"; ctx.beginPath(); ctx.arc(cx, cy, R2, top, top + ef * TAU); ctx.stroke(); } if (ef < 1) { ctx.strokeStyle = "#ffd34d"; ctx.beginPath(); ctx.arc(cx, cy, R2, top + ef * TAU, top + TAU); ctx.stroke(); } }
     ctx.lineWidth = 1.5; ctx.strokeStyle = "#5fe0c8"; ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.arc(cx, cy, R1 + 6.5, 0, TAU); ctx.stroke(); ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(cx, cy, R2 - 5, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
     _netText(String(D.count), cx, cy - 3, 17, "#fff", "center"); _netText("IN DECK", cx, cy + 12, 8, "#9fb4d8", "center", true);
     // THE LABELS (the owner, 2026-12-12: "Identify the different parts", "Labels on the gauge"): each element's segment named with its count beside it, outside the ring; the inner ring's two
     // colours read under the name in their own colours; an empty outer ring says NO ENERGY
     if (D.energy) { let a = top; for (const e of D.els) { const sw = TAU * e.n / D.energy, m = a + sw / 2, lx = cx + Math.cos(m) * (R1 + 12), ly = cy + Math.sin(m) * (R1 + 12), right = Math.cos(m) >= 0;
-        _netText((e.el === ENERGY_NONE ? "NEUTRAL" : String(e.el).toUpperCase()), lx + (right ? 2 : -2), ly, 9, e.el === ENERGY_NONE ? "#cfd8e3" : energyColor(e.el), Math.abs(Math.cos(m)) < 0.2 ? "center" : right ? "left" : "right", true); a += sw; } }
-    else _netText("NO SQUAD", cx, cy - R1 - 12, 9, "#8a93a8", "center", true);
+        _netText((e.el === ENERGY_NONE ? "NEUTRAL" : String(e.el).toUpperCase()) + " " + e.n, lx + (right ? 2 : -2), ly, 9, e.el === ENERGY_NONE ? "#cfd8e3" : energyColor(e.el), Math.abs(Math.cos(m)) < 0.2 ? "center" : right ? "left" : "right", true); a += sw; } }
+    else _netText("NO ENERGY", cx, cy - R1 - 12, 9, "#8a93a8", "center", true);
     const by = cy + R1 + 20;
     _netTextFit(D.name, cx, by, 12, "#cfe0ff", "center", W - 4, true);
-    const tT = D.tactic + (D.tactic === 1 ? " CARD" : " CARDS");   /* (no energy in a deck since 2026-12-25) */ ctx.save(); ctx.restore(); _netText(tT, cx, by + 14, 10, "#ffd34d", "center", true);
+    const eT = D.energy + " ENERGY CHIPS", tT = D.tactic + (D.tactic === 1 ? " CARD" : " CARDS"), sep = " \u00b7 ";   /* (ENERGY CHIPS AND CARDS, 2026-12-20: they read ENERGY and TACTIC) */ ctx.save(); ctx.font = uiMono(10); const we = ctx.measureText(eT).width, ws = ctx.measureText(sep).width, wt = ctx.measureText(tT).width; ctx.restore();
+    const lx0 = cx - (we + ws + wt) / 2; _netText(eT, lx0, by + 14, 10, "#5fe0c8", "left", true); _netText(sep, lx0 + we, by + 14, 10, "#8a93a8", "left", true); _netText(tT, lx0 + we + ws, by + 14, 10, "#ffd34d", "left", true);
     _netText(D.win === null ? "WIN CHANCE \u2014" : "WIN CHANCE " + Math.round(D.win * 100) + "%", cx, by + 28, 10, D.win === null ? "#8a93a8" : D.win >= 0.5 ? "#9dffb6" : "#ff9a4a", "center", true);
 }
 // THE GLASS LOOK'S DECK (the owner, 2026-12-20, the draft approved: docs/UI-STYLE.md "The glass look"): in the 3D game the dial is a round glass lens hanging off the right end of the top strip (#zoneLine), its
@@ -145,11 +147,11 @@ function _fnGlassDeck() {
     const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"), TAU = Math.PI * 2, top = -Math.PI / 2, G = FN_GLASS, col = e => e.el === ENERGY_NONE ? "#cfd8e3" : energyColor(e.el);
     let ring = '<circle cx="50" cy="50" r="' + G.r1 + '" fill="none" stroke="rgba(4,10,24,.55)" stroke-width="8"/><circle cx="50" cy="50" r="' + G.r2 + '" fill="none" stroke="rgba(4,10,24,.55)" stroke-width="5"/>';
     if (D.energy) { let a = top; const gap = D.els.length > 1 ? 0.05 : 0; for (const e of D.els) { const sw = TAU * e.n / D.energy; ring += _fnGlassArc(G.r1, a + gap / 2, a + sw - gap / 2, col(e), 8); a += sw; } }
-    if (D.count) ring += _fnGlassArc(G.r2, top, top + Math.min(1, D.count / DECKS.size) * TAU, "#ffd34d", 5);
+    if (D.count) { const ef = D.energy / D.count; if (ef > 0) ring += _fnGlassArc(G.r2, top, top + ef * TAU, "#5fe0c8", 5); if (ef < 1) ring += _fnGlassArc(G.r2, top + ef * TAU, top + TAU, "#ffd34d", 5); }
     const win = D.win === null ? "WIN CHANCE \u2014" : "WIN CHANCE " + Math.round(D.win * 100) + "%", winC = D.win === null ? "#c0c8d8" : D.win >= 0.5 ? "#9dffb6" : "#ff9a4a";
-    _fnGlassEl.innerHTML = '<span class="gd-txt"><b class="gd-nm">' + esc(D.name) + '</b><i class="gd-ln"><span style="color:#ffd34d">' + D.tactic + (D.tactic === 1 ? ' CARD' : ' CARDS') + '</span> \u00b7 <span style="color:' + winC + '">' + win + '</span></i></span>'
+    _fnGlassEl.innerHTML = '<span class="gd-txt"><b class="gd-nm">' + esc(D.name) + '</b><i class="gd-ln"><span style="color:#7ff0dc">' + D.energy + ' ENERGY CHIPS</span> \u00b7 <span style="color:#ffd34d">' + D.tactic + (D.tactic === 1 ? ' CARD' : ' CARDS') + '</span> \u00b7 <span style="color:' + winC + '">' + win + '</span></i></span>'
         + '<span class="gd-lens"><svg viewBox="0 0 100 100" aria-hidden="true">' + ring + '</svg><b>' + D.count + '</b><i>IN DECK</i></span>'
-        + '<span class="gd-els">' + (D.energy ? D.els.map(e => '<b style="color:' + col(e) + '">' + (e.el === ENERGY_NONE ? "NEUTRAL" : String(e.el).toUpperCase()) + '</b>').join("") : '<b style="color:#8a93a8">NO SQUAD</b>') + '</span>';
+        + '<span class="gd-els">' + (D.energy ? D.els.map(e => '<b style="color:' + col(e) + '">' + (e.el === ENERGY_NONE ? "NEUTRAL" : String(e.el).toUpperCase()) + " " + e.n + '</b>').join("") : '<b style="color:#8a93a8">NO ENERGY</b>') + '</span>';
     return true;
 }
 // a tap on the deck gauge: the CARDS sheet open on the deck in use, in its builder (the owner: "Open current equipped deck")

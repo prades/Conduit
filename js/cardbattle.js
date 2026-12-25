@@ -3839,7 +3839,7 @@ function _cbEnPool() {   // the battle's pool: the stock and the squad's worn ca
 function _cbEnBegin() {
     _cb.debt = 0; _cb.pace = []; _cb.pacePick = null; _cb.shoulder = 0; _cb.ashPick = null;   // (the pros/cons set, 2026-12-22: a battle begins owing nothing)
     _cb.en = _cbEnFresh(); _cb.tc = _cbTcFresh(); _cb.pile = []; _cb.link = null; if (typeof cubeOptionsBegin === "function") cubeOptionsBegin();   /* (THE CUBE'S OPTIONS: three power points, full) */ if (CARD_BATTLE.energy !== true) return;
-    if (CARD_BATTLE.deck === true) { const D = typeof deckBattleCards === "function" ? deckBattleCards() : { energy: [], tactics: [], deck: "" }; _cbPileShuffle(_cb, [], D.tactics); _cb.en.order = _cbElOrder(); _cb.tc.name = D.deck || ""; _cbBankGain(_cb, ENERGY_BANK.open, Infinity); return; }   /* (TURN 1: the bank opens with ENERGY_BANK.open, your first follower's element) */   // (THE DECK: its cards shuffled into the pile; the energy comes from your followers: ENERGY FROM YOUR FOLLOWERS, below)
+    if (CARD_BATTLE.deck === true) { const D = typeof deckBattleCards === "function" ? deckBattleCards() : { energy: [], tactics: [], deck: "" }; _cbPileShuffle(_cb, [], D.tactics); _cb.en.order = _cbElOrder(); _cbSupplySet(_cb, D.energy); _cb.tc.name = D.deck || ""; _cbBankGain(_cb, ENERGY_BANK.open, Infinity); return; }   /* (TURN 1: the bank opens with ENERGY_BANK.open, your first follower's element) */   // (THE DECK: its cards shuffled into the pile; the energy comes from your followers: ENERGY FROM YOUR FOLLOWERS, below)
     _cb.en.pool = _cbEnPool();
 }
 function _cbEnDraw(n) { const E = _cb.en; if (cardBattleDeckOn()) return _cbBankGain(_cb, n, cardBattleBankCap()).got;   /* (ENERGY FROM INSTINCT: energy made into the bank, in the chips' elements, within its cap; it was the deck's next energy cards) */ for (let i = 0; i < n && E.hand.length < ENERGY_HAND.max; i++) { if (!E.pool.length) { if (cardBattleDeckOn() || !E.used.length) break;   /* (THE DECK: an empty deck stays empty until SHUFFLE, §2.5a) */ E.pool = _cbShuffle(E.used); E.used = []; } E.hand.push(E.pool.pop()); } }
@@ -3892,25 +3892,34 @@ function cardBattleBankCap() { return _cbBankCap(_cbInstLevel()); }
 function _cbElOrder() { return _cbSquadNow().filter(f => f && f.isFollower !== false).sort((a, b) => (a.partySlot === undefined ? 99 : a.partySlot) - (b.partySlot === undefined ? 99 : b.partySlot)); }   // (squad slot 1, 2, 3)
 function _cbElNext(E) {   // the next energy's element: the next one standing in the holder's order
     const none = typeof ENERGY_NONE !== "undefined" ? ENERGY_NONE : "none", L = E && E.order; if (E && E.chips && E.chips.length) return E.chips[(E.at = E.at || 0, E.at++ % E.chips.length)];   // (chips: a list a test sets, in its order; the game sets none)
-    if (!L || !L.length) return none; for (let k = 0; k < L.length; k++) { const u = L[(E.at || 0) % L.length]; E.at = ((E.at || 0) + 1) % L.length; if (u && !u.dead && u.health > 0) return u.element || none; } return none;
+    const S = E && Array.isArray(E.supply) ? E.supply : null; if (S && !S.length) return null; let el = none;   // (the deck is out of energy)
+    if (L && L.length) for (let k = 0; k < L.length; k++) { const u = L[(E.at || 0) % L.length]; E.at = ((E.at || 0) + 1) % L.length; if (u && !u.dead && u.health > 0) { el = u.element || none; break; } }
+    if (!S) return el; const i = S.indexOf(el); return S.splice(i >= 0 ? i : 0, 1)[0];
 }
+// ENERGY FROM THE DECK (the owner, 2026-12-25: "I think I want to put the energy back into the deck. But your followers draw it out systematically."): the energy cards in your deck are the battle's
+// SUPPLY (E.supply, shuffled, apart from the pile the tactic cards are drawn from: "Separate"). Each energy your Instinct gives is pulled out of it by the next follower in squad order, one of that
+// follower's own element; with none left, the next energy in the deck, whatever it is ("Pulls any energy"). Spent, it is "Gone for the battle": SHUFFLE does not bring it back, and an empty
+// supply gives none. What the bank has no room for is not pulled (the agent's, PROVISIONAL: nothing is lost to a full bank any more). Energy a card or a die makes is on top of the supply.
+// Null: no supply, the followers give their elements without end (CARD_BATTLE.supply false: the older checks; the tutorial's scripted battles).
+function _cbSupplySet(H, energy) { H.en.supply = CARD_BATTLE.supply !== false && Array.isArray(energy) ? _cbShuffle(energy.slice()) : null; }
+function cardBattleSupply(H) { const S = H ? H.en && H.en.supply : _cb.en && _cb.en.supply; return Array.isArray(S) ? S.length : null; }   // (how many are left; null: without end)
 function cardBattleEnergyNext(n) {   // the elements the next n energy of yours would be (the bank's hint), nothing changed
-    const E = _cb.en; if (!E || !cardBattleDeckOn()) return []; const c = { order: E.order, chips: E.chips, at: E.at }, out = []; for (let i = 0; i < n; i++) out.push(_cbElNext(c)); return out;
+    const E = _cb.en; if (!E || !cardBattleDeckOn()) return []; const c = { order: E.order, chips: E.chips, at: E.at, supply: E.supply ? E.supply.slice() : null }, out = []; for (let i = 0; i < n; i++) { const el = _cbElNext(c); if (el) out.push(el); } return out;
 }
-function _cbBankGain(H, n, cap) {   // n energy into a holder's bank, in its followers' elements by turn, within `cap`: { got, els, lost }
-    const E = H && H.en, els = []; let lost = 0; if (!E) return { got: 0, els, lost }; if (!Array.isArray(E.hand)) E.hand = []; const top = Number.isFinite(cap) ? cap : Infinity;
-    for (let i = 0; i < (n | 0); i++) { const el = _cbElNext(E); if (E.hand.length < top) { E.hand.push(el); els.push(el); } else lost++; }
-    return { got: els.length, els, lost };
+function _cbBankGain(H, n, cap) {   // n energy into a holder's bank, in its followers' elements by turn, within `cap`: { got, els, lost, dry } (lost: past the cap, with a supply left in the deck; dry: the deck had none to give)
+    const E = H && H.en, els = []; let lost = 0, dry = 0; if (!E) return { got: 0, els, lost, dry }; if (!Array.isArray(E.hand)) E.hand = []; const top = Number.isFinite(cap) ? cap : Infinity;
+    for (let i = 0; i < (n | 0); i++) { if (E.supply && E.hand.length >= top) { lost++; continue; } const el = _cbElNext(E); if (!el) { dry++; continue; } if (E.hand.length < top) { E.hand.push(el); els.push(el); } else lost++; }
+    return { got: els.length, els, lost, dry };
 }
 function cardBattleBank() {   // the bank as the HUD draws it (js/cardfan.js _cfBank; the tests): on, its energy, its cap, the level, the last link
-    const on = cardBattleDeckOn() && !!_cb.en, L = _cb.link; return { on, energy: on ? _cb.en.hand.slice() : [], cap: on ? cardBattleBankCap() : 0, level: _cbInstLevel(), next: on ? cardBattleEnergyNext(1)[0] : null, debt: _cb.debt || 0, link: L ? { id: L.id, got: L.got, lost: L.lost, els: L.els.slice(), level: L.lv, at: L.at } : null };   // (debt: OVERDRAFT, shown by the bank, js/cardfan.js _cfBank)
+    const on = cardBattleDeckOn() && !!_cb.en, L = _cb.link; return { on, energy: on ? _cb.en.hand.slice() : [], cap: on ? cardBattleBankCap() : 0, level: _cbInstLevel(), next: on ? cardBattleEnergyNext(1)[0] || null : null, left: on ? cardBattleSupply() : null, debt: _cb.debt || 0, link: L ? { id: L.id, got: L.got, lost: L.lost, els: L.els.slice(), level: L.lv, at: L.at } : null };   // (debt: OVERDRAFT, shown by the bank, js/cardfan.js _cfBank)
 }
 function _cbBankEnd() {   // END TURN: your turn over (without THE DECK: the old rule, a card of the hand to the one with the least)
     if (!cardBattleDeckOn()) { _cbEnAuto(); return null; }
     const S = typeof circuitTutorialLessonDraw === "function" ? circuitTutorialLessonDraw() : null; if (S && S.hold) return null;   // (THE CIRCUIT'S TUTORIAL: battle 1's MOVE round gains none, so the energy lesson's round holds just the one it names)
     const lv = Math.max(1, _cbInstLevel()), owed = (_cb.debt || 0) > 0 ? 1 : 0, r = _cbBankGain(_cb, Math.max(0, lv - owed), _cbBankCap(lv)); if (owed) _cb.debt--;   // (OVERDRAFT: each of the next two gains 1 less, counted down here)
     _cb.link = { id: (_cb.link ? _cb.link.id : 0) + 1, lv, got: r.got, lost: r.lost, els: r.els, at: _cbF() };   // (the link, shown: js/cardfan.js _cfLink)
-    _cbLogAdd("INSTINCT LV " + lv + " \u00b7 +" + r.got + " ENERGY TO YOUR BANK" + (owed ? " \u00b7 DEBT: 1 LESS" + (_cb.debt ? ", " + _cb.debt + " TO GO" : ", PAID OFF") : "") + (r.lost ? " \u00b7 " + r.lost + " LOST \u00b7 THE BANK HOLDS " + _cbBankCap(lv) : ""), "you");
+    _cbLogAdd("INSTINCT LV " + lv + " \u00b7 +" + r.got + " ENERGY TO YOUR BANK" + (owed ? " \u00b7 DEBT: 1 LESS" + (_cb.debt ? ", " + _cb.debt + " TO GO" : ", PAID OFF") : "") + (r.lost ? (_cb.en.supply ? " \u00b7 THE BANK IS FULL \u00b7 " + r.lost + " STAYED IN YOUR DECK" : " \u00b7 " + r.lost + " LOST \u00b7 THE BANK HOLDS " + _cbBankCap(lv)) : "") + (r.dry ? " \u00b7 YOUR DECK IS OUT OF ENERGY" : ""), "you");
     return r;
 }
 // A MAGE'S PRIMARY ATTACK COSTS ENERGY (the owner, 2026-12-07: "I think mages should cost 1 energy to use their primary attack"): a Mage's (role sniper) basic hit costs MAGE_BASIC_COST, paid

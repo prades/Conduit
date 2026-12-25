@@ -216,18 +216,20 @@ function circuitTutorialDeck(id) {
 }
 // ── THE PICK'S PANEL ──
 const CT_PICK = {
-    title: "CHOOSE YOUR STARTER DECK", sub: "EACH IS A DECK OF 13 CARDS. TAKE ONE AND ALL 13 ARE YOURS, WITH 6 ENERGY CHIPS TO EVOLVE FOLLOWERS.",
+    title: "CHOOSE YOUR STARTER DECK", sub: "EACH IS A DECK OF 25 CARDS. TAKE ONE AND ALL 25 ARE YOURS.",
     tag: n => "STARTER DECK \u00b7 " + n + " CARDS", show: "SHOW CARDS \u25be", hide: "HIDE CARDS \u25b4", take: name => "TAKE " + name,
     w: 720, gap: 14, edge: 16,   // its widest (CSS px); the gap under the dialogue box; the screen's gutter
     resCol: "#5ff3ff", typeCol: { action: "#ffe733", modify: "#ff9a3c", twice: "#c08aff", team: "#5cf2a6", resonance: "#5ff3ff" },   // (the marks: the card face's type bands, game.html .fc-band)
     typeWord: { action: "ACTION", modify: "MODIFY", twice: "ACT TWICE", team: "TEAM", resonance: "RESONANCE", attach: "ENERGY" },
 };
-// each deck as the panel shows it: its words and its cards in order (the four tactic cards, its RESONANCE card), each with how many
+// each deck as the panel shows it: its words and its cards in order (the four tactic cards, its RESONANCE card, NEUTRAL energy, its element's), each with how many
 function circuitTutorialPickRows() {
     if (typeof starterIds !== "function") return [];
+    const lab = x => typeof energyLabel === "function" ? energyLabel(x) : String(x).toUpperCase();
     return starterIds().map(id => {
         const S = starterDef(id), n = starterCards(id), cards = [];
         for (const c of S.cards.concat([S.res])) { const d = tacticDef(c); cards.push({ key: deckKeyTactic(c), id: c, kind: c === S.res ? "resonance" : "tactic", type: typeof tacticType === "function" ? tacticType(c) : "action", name: d ? d.name : c.toUpperCase(), n: n[deckKeyTactic(c)] || 0 }); }
+        for (const el of ["none", S.el]) cards.push({ key: deckKeyEnergy(el), id: el, kind: "energy", type: "attach", name: lab(el) + " ENERGY", short: lab(el), n: n[deckKeyEnergy(el)] || 0 });
         return { id, name: S.name, head: starterHead(id), line: S.line, col: S.col, total: cards.reduce((t, c) => t + c.n, 0), cards };
     });
 }
