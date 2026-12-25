@@ -4,6 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
+### Build `2026-11-17uu` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17up`) · TAKE A CARD FROM ANOTHER CREATURE
+- **The ask** (the owner): "when you're equipping a card, make sure that it shows you items that are equipped to other creatures that you can equip to the creature that you're adjusting"; of what a tap does: "Move it over".
+- **Changed:** the equip screen shows, under each card another creature wears, that creature's picture and TAKE IT FROM (its name). A tap moves the card over. Three tabs over the cards: ALL, FREE, ON OTHERS. The word WORN is gone from the cards there (every card said it). EQUIP NOW says whom a card comes off.
+- **A rule changed** (the owner's): a gear card is on one creature at a time. It used to go on any number.
+- **Old saves:** creatures that shared a card keep one between them: the squad first, then the evolved, then the highest level (the agent's, provisional). The screen says how many came off. No card is lost.
+- **Not changed:** which cards fit whom; tactic and energy cards; the robots; the 2D game.
+- **Not verified:** an iPad.
+
 ### Build `2026-11-17up` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17uo`) · THE DICE, THROWN
 - **The ask** (the owner): "I want an actual dice roll with each of the rolls [...] a 3D physical roll [...] a little pin, and it pulls out, pops up"; then, of how it is laid out: "fitted little blocks [...] It needs to be the same size".
 - **Built** (`js/diceroll.js`): every roll shown as its 3D dice thrown together over the battle, then a card for each to look through, the creature's picture beside its die. `DICE-CORE.md` "The dice, thrown"; the rule of one size, `UI-STYLE.md` "Uniformity".

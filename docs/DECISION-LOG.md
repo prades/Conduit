@@ -12,6 +12,13 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: a gear card is on one creature at a time (2026-12-25, build `2026-11-17uu`, branch `claude/friendly-thompson-w581x0`)
+- **Context:** the owner: "Make it to where when you're equipping a card, make sure that it shows you items that are equipped to other creatures that you can equip to the creature that you're adjusting." Until then any number of creatures could wear one card (the agent's rule of 2026-11-01), and the screen did not say who wore what.
+- **Decision (the owner):** "Move it over": tapping a card another creature wears takes it off that creature and puts it on this one. The owner was told in the question that a card could then be on one creature only, and that creatures sharing one would keep one between them. (Passed over: both wearing it, as it was; a swap.)
+- **The agent's, provisional:** which creature keeps a card an old save shared (the first in the roster's order: the squad by its place, then the evolved, then the highest level; the screen says how many came off); a creature on its way back from a fall can have its card taken too; the free cards first; ALL, FREE and ON OTHERS; the type word WORN hidden on this screen, since every card said it.
+- **Supersedes** "any number of units may wear it" (`TUTORIAL.md` §18, `OPEN-QUESTIONS.md`) and EQUIP NOW's "the same card can go on more followers" (below), in the players' game. The 2D game keeps the old rule.
+- **Code:** `js/cards.js` `equipOneEach`, `equipWearer`, `equipTakeOff`, `equipOneEachSettle`; `js/cardsui.js` `_cpRender`, `_cpTabs`. **Tests:** `tests/oneeach.js`. **Canonical:** `UI-STYLE.md` "The equip library in glass".
+
 ## DECISION: every card is made by one of seven rival companies (2026-12-25, build `2026-11-17uo`)
 - **Context:** the owner wanted the cards "futuristic, commercialized", with "different suppliers, different manufacturers", as Borderlands and Destiny have for their guns.
 - **Decision (the owner):** the seven-maker draft goes into the game ("I say cook"), for the cards still in the game only ("Don't make the cards that were removed").
@@ -3374,7 +3381,7 @@ Implemented and tested (the nearby suites and a browser run of the whole trip); 
 ### Chosen by the agent (provisional)
 - **SWITCH** is read as "replace the card in that slot"; the card switched off stays yours (in the hand or found), worn by nobody until put on again. If "switch" meant something else (e.g. swapping a card between two followers), it is a small change.
 - Only the followers the card fits are shown (as the pop-outs since build `pp`).
-- The box stays open after a card goes on, so the same card can go on more followers; ✕, a tap outside or Escape closes it.
+- The box stays open after a card goes on, so the same card can go on more followers (superseded 2026-12-25 in the players' game: a card is on one creature at a time, above); ✕, a tap outside or Escape closes it.
 - A card kept for good but not in the hand goes into the hand as it goes on, while the hand has room; with a full hand EQUIP NOW is off (YOUR HAND IS FULL (3)).
 - The look: teal box and buttons, amber SWITCH, gold WORN ✓; the button sits under TAKE INTO THE RUN.
 
