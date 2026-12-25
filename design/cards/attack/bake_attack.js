@@ -135,6 +135,16 @@ const SAMPLES = {
     lights: { hemi: [0xd0a0b8, 0x1a0610, 0.45], key: [0xfff0f6, 1.0], rim: 2.4, back: 1.4, low: [0xff7ab8, 2.2, 0, 0.4, 2.2] },
     cam: { pos: [0.7, 1.15, 6.3], look: [-0.15, 0.2, 0], fov: 38, roll: -0.18 },
   },
+  // ROUND 3 (the owner, 2026-12-25: STONEPETAL is a stone tulip, design No. 955, docs/STONEPETAL-TULIP.md; "Draw the STAKE RING card and show me first"): the same style, ring and garden, its new
+  // model inside: it has no claws or legs, so it rocks back on its heel (its body slam's wind-up) and raises its grass, stood on end as when it digs in.
+  coralcrab_stakering_r3: {
+    style: 'tech', form: 955, color: '#ff7ab8', rim: '#ff9ccc', fx: '#ff7ab8', world: 'blossom', seed: 955,
+    pose: { t: 0.65, act: 1, v: { dig: 0.55, open: 0 } }, yaw: 0.3, ink: 0.013,   // (ink: the black outline the owner asked for on its grass, as the 3D view draws it, round every part of it)
+    ring: { n: 12, r: 1.42, h: [0.3, 0.95], w: 0.12, dim: [0.4, 0.2] },
+    tone: { sky: '#14030c', hz: ['rgba(58,10,38,0)', 'rgba(80,16,52,0.85)', '#3a0a26'], halo: 'rgba(10,2,6,1)', white: '255,230,242', ringWhite: '#ffe6f2', star: '255,236,246', vig: 'rgba(10,2,6,0.6)', foot: ['rgba(12,3,8,0)', 'rgba(12,3,8,0.65)'], worldK: 0.8, ringGlow: [0.4, 0.15] },
+    lights: { hemi: [0xc8a8b8, 0x1a0a14, 0.32], key: [0xfff0f6, 0.75], rim: 1.7, back: 1.0, low: [0xff7ab8, 0.9, 0, 0.4, 2.2] },
+    cam: { pos: [0.8, 1.7, 8.2], look: [-0.05, 0.42, 0], fov: 38, roll: -0.18 },
+  },
   // ---------- FOLLOWERS, ROUND 2 (the owner, 2026-11-17: "Continue") ----------
   // THE VOIDSTAR (flux Mage, evolved form 'voidstar', design No. 946: design/evolutions/bake.js JOBS, forms24.js _starfish) casting MAELSTROM (docs/COMBAT.md; the owner, 2026-11-12: "a little
   // maelstrom AoE effect that throws like purple crystals everywhere"), in the Mage style as the Ember Hood's: its pose the reach as the swirl opens (the sheet's extra block, column 22:
@@ -1521,6 +1531,10 @@ window.__card = async function (P, W, H, modelOnly) {
     bb.children.forEach(c => { if (c === tube || c === keel || !c.visible || (c.isLight && JELLY) || (!JELLY && c.isMesh && c.geometry.type === 'CylinderGeometry')) return; c.position.y *= PL; const [y2, z2, th] = bend(c.position.y, c.position.z); c.position.y = y2; c.position.z = z2;   // (sat on the plumper body, then carried by the fold)
       if (c.isLight) return;   // (round 3: his own glow light carried inside the fold with him, as in the model it sits inside his body; round 2 left it where it was)
       c.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), -(c === head ? Math.max(0, th - (Q.headTip || 0)) : th))); });   // (his head tipped forward again off the top of the fold, looking out)
+  }
+  if (P.ink) {   // A BLACK OUTLINE round every part of it (the Stonepetal's round 3; the owner, 2026-12-25: "it should have that border, that black outline"): each part's shape again, black, a little fatter, seen from inside
+    const parts = []; B.g.traverse(m => { if (m.isMesh && m.geometry.attributes.normal && !(m.material && m.material.isMeshBasicMaterial)) parts.push(m); });
+    for (const m of parts) { const geo = m.geometry.clone(), q = geo.attributes.position, n = geo.attributes.normal; let k = P.ink; const sc = new T.Vector3(); m.updateWorldMatrix(true, false); m.getWorldScale(sc); k /= Math.max(0.001, (Math.abs(sc.x) + Math.abs(sc.y) + Math.abs(sc.z)) / 3); for (let i = 0; i < q.count; i++) q.setXYZ(i, q.getX(i) + n.getX(i) * k, q.getY(i) + n.getY(i) * k, q.getZ(i) + n.getZ(i) * k); m.add(new T.Mesh(geo, new T.MeshBasicMaterial({ color: 0x0b0609, side: T.BackSide, toneMapped: false }))); }
   }
   if (P.raise) {   // RAISING ITS FRONT LEGS (followers round 1, the Stonepetal: "while they raise their claws or whatever they have"; it has stake legs, no claws): this render only, the game's
     // model is not changed. Each front leg (the meshes hung straight on the model's scaled group, forward of its middle: its short segment, its knee and its stake) is raised as an
