@@ -4,11 +4,17 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
-### Build `2026-11-17ud` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17ua`) · THE ROBOTS' DICE BALANCED TOO
+### Build `2026-11-17uh` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17uf`) · THE ROBOTS' DICE BALANCED TOO
 - **The ask** (the owner, 2026-12-25, told that a robot's Brawler could still roll DOUBLE when an unpicked one of yours could not): "Make robots BALANCED too".
 - **Changed:** a robot's form, and its egg, carries the BALANCED die (`js/dicecore.js` `diceTraitOf`). Before, its personality gave it: every Brawler RECKLESS (DOUBLE and FUMBLE), half the Mages CAUTIOUS. Personality now gives no die to anyone; a form's species still does (its shape and its faces).
 - **Not changed:** each robot's way of playing its cards, and a play style you pick for a follower of yours.
 - **Checked:** @@
+
+### Build `2026-11-17uf` · branch `claude/element-chart` (over main `ua`) · THE ROSTER'S CARDS DRAG INTO THE SQUAD AGAIN
+- **The ask** (the owner): "I'm no longer able to drag the roster cards in the command center to the squad to replace members anymore."
+- **Found:** since build `2026-11-17sx` (the full-width roster cards) the card held was laid out in the grid (`position: relative` over the ghost's `fixed`): it showed at the grid's foot, pushing the rows apart, never under the finger. And nothing kept the browser from taking a finger's drag for a scroll, which cancels it (the deck's sheet does).
+- **Fixed:** the card held stays under the finger with its words above it (`game.html`); once a card is up the grid cannot scroll (`js/commandcenter.js` `_ccDragBlock`); a long press selects no text. With every card in sight, nothing to scroll, a finger lifts a card at once; a grid that scrolls still wants the short hold (`CC_DRAG.hold`, 220 ms).
+- **Checked:** real touches in Chromium at 1180 x 820 (12 followers) and 1024 x 768 (27): held and dragged onto slot 1, the member there swapped out. `tests/glass.js` holds the ghost under the finger and the scroll blocked. `glass`, `commandcenter`, `party`, `carousel`, `evolveroom`, `bundle` passing. Not seen on an iPad (Safari's own scroll could not be tried here).
 
 ### Build `2026-11-17ua` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17tz`) · NO PLAY STYLE PICKED IS BALANCED, ITS DIE TOO
 - **The ask** (the owner, 2026-12-25, asked which a follower with no play style picked should be, BALANCED or its personality): "BALANCED everywhere".

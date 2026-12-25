@@ -12,7 +12,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
-## DECISION: the robots' dice are BALANCED too (2026-12-25, build `2026-11-17ud`)
+## DECISION: the robots' dice are BALANCED too (2026-12-25, build `2026-11-17uh`)
 - **Context:** with no play style picked made BALANCED (below), a robot's form alone took its die from its personality: Brawlers RECKLESS, half the Mages CAUTIOUS.
 - **Decision (the owner):** "Make robots BALANCED too". Passed over: leaving them; a style for each robot.
 - **Effect:** both sides' unpicked followers roll the same kind of die; no robot rolls DOUBLE or FUMBLE by its die's behavior.
