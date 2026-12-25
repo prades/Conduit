@@ -2620,6 +2620,7 @@
     body.noglass #cbScreen #cbBank.piles .cbk-orbit { animation: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
     #cbScreen #cbBank.piles .cbk-pile { flex: 1 1 0; min-width: 0; height: 42px; display: flex; align-items: center; justify-content: center; gap: 5px; margin: 0; padding: 0 2px; border: 0; border-radius: 10px; background: none; color: #ffffff; font-family: var(--gl-ff, monospace); font-style: normal; pointer-events: none; text-shadow: 0 1px 3px #000; -webkit-tap-highlight-color: transparent; }
     #cbScreen #cbBank.piles .cbk-pile i { display: flex; flex: none; }
+    #cbScreen #cbBank.piles .cbk-pile.disc i { transform: rotate(180deg); }   /* (the draw's card and arrow turned over: a card going down onto the pile) */
     #cbScreen #cbBank.piles .cbk-pile strong { font: italic 900 21px/1 var(--gl-ff, monospace); }
     #cbScreen #cbBank.piles .cbk-pile small { font: 700 8px/1 var(--gl-ff, monospace); letter-spacing: 0.1em; color: #cfeaff; }
     #cbScreen #cbBank.piles .cbk-pile.disc { pointer-events: auto; cursor: pointer; border-left: 1px solid rgba(190,235,255,0.35); border-radius: 0 20px 20px 0; }
