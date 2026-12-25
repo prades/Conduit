@@ -94,6 +94,7 @@ window.uniDraftC = function (opt) {
   // bottom left, leaning: your energy, you, yours (each lower block a step to the left, the slanted edges in one line)
   const Pl = { you: [], foe: [] }; const rowsL = mine.length + 2, xl = i => M + 12 + i * LEAN, yl = i => H - M - 4 - U - (rowsL - 1 - i) * (U + G);
   { const cv = document.createElement('canvas'); cv.width = cv.height = 144; try { if (!(typeof _cfYouModel === 'function' && _cfYouModel(cv))) _cbYouThumb(cv, '#8aa0c8'); } catch (e) {}
+    if (O.you && window.youTile) youTile(O.you, { root, x: (xl(0) + xl(1)) / 2 - 2, y: yl(0), el, ecol, I, bank, D, G, icon: (e, z) => typeof _cfBankIcon === 'function' ? _cfBankIcon(e, z).replace('<svg', '<svg style="width:' + z + 'px;height:' + z + 'px"') : '', cube: () => { const c = document.createElement('canvas'); c.width = c.height = 144; try { if (!(typeof _cfYouModel === 'function' && _cfYouModel(c))) _cbYouThumb(c, '#8aa0c8'); } catch (e) {} return c; } }); else
     duo((xl(0) + xl(1)) / 2, yl(0), '#ffd84a', 'you', cv, I.level, bank.energy, bank.cap, bank.left, '<div class="nm" style="left:60px">YOU<small>OPTIONS \u22ef</small></div><div class="die" style="left:60px;top:24px"><i class="seg"></i><i class="seg"></i><i class="seg"></i><span style="margin-left:auto;font-size:10.5px">HAND ' + D.handN + ' \u00b7 DECK ' + D.left + '</span></div>'); }
   mine.forEach((f, i) => Pl.you.push([unit(xl(i + 2), yl(i + 2), f, false), f]));
   // top right, the same lean: the robot, its energy, its forms
