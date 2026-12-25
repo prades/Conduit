@@ -62,3 +62,28 @@ window.youTile = function (kind, C) {
   }
   return box;
 };
+// THE TRACK TILE (the owner's pick of the four, 2026-12-25: "C"), for either side: the energy in a channel on the top edge with the deck's count as its end cap, the picture a large hexagon out of the
+// left, Instinct's level on a gold hexagon and its ticks as diamonds, a meter on the bottom edge (your health; the robot's forms still standing)
+window.trackTile = function (C) {
+  const { root, x, y, el, ecol, icon } = C, NS = 'http://www.w3.org/2000/svg', FF = 'var(--gl-ff, sans-serif)', HEX = 'polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%)', ge = C.ge || '#bfe6ff', ge2 = C.ge2 || '#5a7cff';
+  const box = el('div'); box.style.cssText = 'position:absolute;left:' + Math.round(x) + 'px;top:' + Math.round(y) + 'px;width:260px;height:96px;isolation:isolate'; root.appendChild(box);
+  const put = (html, css) => { const e = el('div', '', html); e.style.cssText = 'position:absolute;' + css; box.appendChild(e); return e; }, txt = (t, css) => put(t, 'white-space:nowrap;font-style:italic;font-family:' + FF + ';' + css);
+  const pts = [[0, 12], [226, 12], [239, 96], [13, 96]], id = 'tk' + Math.round(x) + '_' + Math.round(y);
+  put('', 'inset:0;clip-path:polygon(' + pts.map(q => q[0] + 'px ' + q[1] + 'px').join(',') + ');background:var(--gl-gloss), var(--gl-tint);-webkit-backdrop-filter:blur(7px) saturate(1.8) brightness(0.9);backdrop-filter:blur(7px) saturate(1.8) brightness(0.9)');
+  const s = document.createElementNS(NS, 'svg'); s.setAttribute('width', 260); s.setAttribute('height', 96); s.style.cssText = 'position:absolute;left:0;top:0;overflow:visible';
+  s.innerHTML = '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="0.25" stop-color="' + ge + '"/><stop offset="0.62" stop-color="' + ge + '"/><stop offset="1" stop-color="' + ge2 + '"/></linearGradient></defs><polygon points="' + pts.map(q => q.join(',')).join(' ') + '" fill="none" stroke="url(#' + id + ')" stroke-width="2" stroke-linejoin="round"/>'; box.appendChild(s);
+  const orb = e => '<i style="display:flex;align-items:center;justify-content:center;width:22px;height:20px;clip-path:' + HEX + ';background:' + (e ? ecol(e) : 'rgba(255,255,255,0.20)') + '">' + (e ? icon(e, 13) : '') + '</i>', n = Math.min(5, Math.max(C.cap, C.energy.length)), ticks = Math.max(0, Math.min(3, Math.floor(C.ticks)));
+  put('', 'left:62px;top:-2px;width:' + (n * 26 + 46) + 'px;height:27px;transform:skewX(9deg);border-radius:4px;background:rgba(8,14,32,0.85);box-shadow:0 0 0 1.5px rgba(255,255,255,0.8), 0 3px 6px rgba(4,10,26,0.5)');
+  put(Array.from({ length: n }, (_, i) => orb(C.energy[i])).join(''), 'left:68px;top:2px;display:flex;gap:4px');
+  put('<b style="font:italic 800 13px/1 ' + FF + ';color:#ffe9a0">' + (C.left === null ? '\u221e' : C.left) + '</b><small style="font:italic 700 6px/1 ' + FF + ';letter-spacing:0.06em;color:#ffe9a0;margin-top:1px">DECK</small>', 'left:' + (68 + n * 26 + 2) + 'px;top:0;width:34px;height:23px;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:skewX(9deg);border-radius:3px;box-shadow:inset 0 0 0 1.5px #ffd84a;background:rgba(255,216,74,0.14)');
+  put('', 'left:-12px;top:20px;width:78px;height:72px;clip-path:' + HEX + ';background:linear-gradient(155deg,#fff,' + ge + ' 40%,' + ge2 + ')'); put('', 'left:-10px;top:22px;width:74px;height:68px;clip-path:' + HEX + ';background:radial-gradient(circle at 50% 60%, #4a6298, #16203c 78%)');
+  if (C.pic) { C.pic.style.cssText = 'position:absolute;left:1px;top:30px;width:52px;height:52px;object-fit:contain'; box.appendChild(C.pic); }
+  put('<b style="font:italic 800 15px/1 ' + FF + ';color:#1a1405;text-shadow:none">' + C.level + '</b>', 'left:-14px;top:6px;width:32px;height:28px;clip-path:' + HEX + ';background:linear-gradient(160deg,#fff3c4,#ffb300);display:flex;align-items:center;justify-content:center');
+  txt(C.name, 'left:76px;top:32px;font:italic 800 17px/18px ' + FF + ';letter-spacing:0.05em'); txt(C.tag, 'right:36px;top:35px;font:italic 700 9.5px/14px ' + FF + ';letter-spacing:0.08em' + (C.tagCol ? ';color:' + C.tagCol : ''));
+  txt(C.line2, 'left:80px;top:52px;font:italic 800 10.5px/14px ' + FF + ';letter-spacing:0.05em');
+  txt('INSTINCT', 'left:83px;top:68px;font:italic 700 8px/12px ' + FF + ';letter-spacing:0.1em');
+  put([0, 1, 2].map(i => '<i style="display:inline-block;width:7px;height:7px;margin-right:5px;transform:rotate(45deg);background:' + (i < ticks ? '#ffd84a' : 'rgba(4,9,22,0.6)') + ';box-shadow:' + (i < ticks ? '0 0 5px #ffd84a' : '0 0 0 1.2px rgba(255,255,255,0.75)') + '"></i>').join(''), 'left:132px;top:69px;white-space:nowrap');
+  const m = C.meter; if (m) put(Array.from({ length: m.of }, (_, i) => '<i style="background:' + (i < m.on ? m.col : 'rgba(255,255,255,0.10)') + (i < m.on ? ';box-shadow:0 0 5px ' + m.col : '') + '"></i>').join('') + '<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:skewX(-9deg);font:italic 800 7.5px/1 ' + FF + ';letter-spacing:0.1em;color:' + (m.ink || '#1a1405') + ';text-shadow:none">' + m.label + '</span>',
+    'right:26px;bottom:-4px;width:84px;height:14px;transform:skewX(9deg);border-radius:3px;background:rgba(8,14,32,0.82);box-shadow:0 0 0 1.5px rgba(255,255,255,0.75), 0 2px 5px rgba(4,10,26,0.5);display:grid;grid-template-columns:repeat(' + m.of + ',1fr);gap:1.5px;padding:1.5px;box-sizing:border-box');
+  return box;
+};
