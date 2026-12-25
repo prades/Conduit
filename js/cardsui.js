@@ -66,6 +66,7 @@ function cardsOpen(opts) {
     if (_cdOpts.start) _cdTab = "cards";   // (the start of a run: the hand is chosen from the collection)
     root.classList.add("open"); if (document.body) document.body.classList.add("cardsOpen");
     clearInterval(_cdTimer); _cdTimer = setInterval(cardsRender, 400);
+    if (typeof cardMakersWarm === "function") cardMakersWarm();   // (the makers' frames and letters, once: js/cardmakers.js; each product comes as its card is shown)
     cardsRender(); return true;
 }
 let _cdMkVisit = false;   // (the shop was shown since the sheet opened)
@@ -110,6 +111,11 @@ const _CD_STATE = { hand: "IN YOUR HAND", found: "FOUND THIS RUN", locked: "LOCK
 // who, the target, the effect, the foot. Its state ("IN YOUR HAND", "FOUND THIS RUN", "LOCKED") is the note at the band's end. A TACTIC card is its own model (js/decks.js tacticFaceModel); an ENERGY
 // card ATTACH, its moving world and 3D gem (js/energygem.js) in the picture's place, its words today's (step 6 rewrites them); an EQUIP card WORN, its symbol, its SHORT words (js/cards.js
 // equipShortText: its full words are the big view's, until step 7 puts them in turns and hexes). The battle's fan still draws _cdSlab below (step 4). `extra` and `short` as _cdSlab's.
+// who wears a piece of gear, as a deck card says who plays it (js/cards.js equipFit: its element, its class, its species, its form; anyone)
+function _cdWornBy(c) {
+    const form = c.kind === "form" && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[c.match] : null;
+    return c.kind === "player" ? "Worn by you" : c.kind === "element" ? _equipElementLabel(c.match) + " followers only" : c.kind === "class" ? (typeof roleLabel === "function" ? roleLabel(c.match) : String(c.match).toUpperCase()) + "s only" : c.kind === "subclass" ? equipSubclassLabel(c.match) + " followers only" : form ? form.name + " only" : "Any follower";
+}
 function _cdFaceModel(c, extra) {
     if (!c) return null; let m;
     if (c.kind === "tactic" && c.face) m = Object.assign({}, c.face);
@@ -117,7 +123,7 @@ function _cdFaceModel(c, extra) {
         if (c.el === "none") m = { type: "attach", cost: null, kind: equipKindLabel(c), el: c.el, name: c.name, who: "Any follower", fx: "Pays any cost but an element's own. <<Neutral follower:>> {{+10%}} basic hit.", footL: "It <b>never evolves</b> a follower" };   // (NEUTRAL, docs/INSTINCT-BATTLES.md §9.31: it pays, is kept on a follower with no element, and never evolves one)
         else m = { type: "attach", cost: null, kind: equipKindLabel(c), el: c.el, name: c.name, who: "Any follower", fx: sac ? "<<In a battle:>> {{1}} [[" + L + "]] energy, to pay what a card costs." : "<<On an egg:>> it evolves at LV {{" + (typeof EVOLVE_LEVEL === "number" ? EVOLVE_LEVEL : 8) + "}}, used up. <<On a [[" + L + "]] form:>> its next attack.",
             footL: sac ? "Given up: evolves <b>any LV</b>" : "" }; }
-    else m = { type: "worn", cost: null, kind: equipKindLabel(c), col: _cdKindCol(c), rarity: equipRarityBars(c), rarityName: typeof equipRarityLabel === "function" ? equipRarityLabel(c) : "", name: c.name, who: c.kind === "player" ? "Worn by you" : "Worn by a follower",
+    else m = { card: c.id, type: "worn", cost: null, kind: equipKindLabel(c), el: c.kind === "element" || c.kind === "ward" ? c.match : null, role: c.kind === "class" ? c.match : null, col: _cdKindCol(c), rarity: equipRarityBars(c), rarityName: typeof equipRarityLabel === "function" ? equipRarityLabel(c) : "", name: c.name, who: _cdWornBy(c),
         fx: typeof equipShortText === "function" ? equipShortText(c) : c.text || "", sym: typeof cardIconHas === "function" && cardIconHas(c.id) ? c.id : null };
     if (_CD_STATE[extra]) m.typeNote = _CD_STATE[extra];
     return m;
@@ -126,7 +132,7 @@ function _cdCard(c, extra) {
     const s = _cdEl("div", "cd-card cd-fcard" + (extra ? " " + extra : "")), m = _cdFaceModel(c, extra); s.style.setProperty("--c", _cdKindCol(c));
     const art = _cdEl("div", "cd-art"); art.innerHTML = typeof cardFaceHTML === "function" && m ? cardFaceHTML(m) : ""; s.appendChild(art);
     const fc = art.firstElementChild;
-    if (c && c.kind !== "energy" && c.kind !== "tactic" && fc) {   // the approved art kept on the flat face: the card's texture behind its symbol (its element's, class's or species'), its species' emblem before its kind
+    if (c && c.kind !== "energy" && c.kind !== "tactic" && fc && !fc.classList.contains("mk")) {   // (a maker's card shows its product: js/cardmakers.js) the approved art kept on the flat face: the card's texture behind its symbol (its element's, class's or species'), its species' emblem before its kind
         if (typeof cardArtFaceClass === "function") cardArtMark(fc.querySelector(".fc-art"), cardArtFaceClass(c));
         if (typeof cardArtKindEmblemClass === "function") cardArtMark(fc.querySelector(".fc-kind"), cardArtKindEmblemClass(c), "emb");
     }

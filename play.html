@@ -75,6 +75,15 @@
     @font-face { font-family: "BV Cinzel"; src: url("fonts/battle/cinzel-decorative-black.woff2") format("woff2"); font-weight: 900; font-display: swap; }
     @font-face { font-family: "BV Pixelify"; src: url("fonts/battle/pixelify-sans-bold.woff") format("woff"); font-weight: 700; font-display: swap; }
     /* THE GLASS LOOK'S LETTERING (docs/UI-STYLE.md "The glass look"; the owner, 2026-12-20: "Saira"; fonts/glass, SIL Open Font License): one variable file for each style, every weight */
+    @font-face { font-family: "MK Stencil"; src: url("fonts/makers/saira-stencil-one.woff2") format("woff2"); font-display: swap; }
+    @font-face { font-family: "MK Unbounded"; src: url("fonts/makers/unbounded-extrabold.woff2") format("woff2"); font-display: swap; }
+    @font-face { font-family: "MK Dela"; src: url("fonts/makers/dela-gothic-one.woff2") format("woff2"); font-display: swap; }
+    @font-face { font-family: "MK Michroma"; src: url("fonts/makers/michroma.woff2") format("woff2"); font-display: swap; }
+    @font-face { font-family: "MK Bodoni"; src: url("fonts/makers/bodoni-moda-bold.woff2") format("woff2"); font-display: swap; }
+    @font-face { font-family: "MK Bodoni Italic"; src: url("fonts/makers/bodoni-moda-italic.woff2") format("woff2"); font-display: swap; }
+    @font-face { font-family: "MK Syncopate"; src: url("fonts/makers/syncopate-bold.woff2") format("woff2"); font-display: swap; }
+    @font-face { font-family: "MK Marker"; src: url("fonts/makers/permanent-marker.woff2") format("woff2"); font-display: swap; }
+    @font-face { font-family: "MK Archivo"; src: url("fonts/makers/archivo-narrowed.woff2") format("woff2"); font-weight: 500 900; font-display: swap; }
     @font-face { font-family: "GL Saira"; src: url("fonts/glass/saira.woff2") format("woff2"); font-style: normal; font-weight: 100 900; font-display: swap; }
     @font-face { font-family: "GL Saira"; src: url("fonts/glass/saira-italic.woff2") format("woff2"); font-style: italic; font-weight: 100 900; font-display: swap; }
         body { margin: 0; background: #000; overflow: hidden; touch-action: none; font-family: 'Courier New', monospace; }
@@ -981,6 +990,48 @@
     .fc-fx .fc-lead { color: #ffb067; font-weight: 800; }
     .fc-foot { left: 12px; right: 12px; bottom: 9px; height: 18px; display: flex; align-items: center; justify-content: space-between; gap: 6px; font: 700 10.5px/1 system-ui, -apple-system, sans-serif; letter-spacing: 0.06em; color: #9fb0d0; text-transform: uppercase; white-space: nowrap; }
     .fc-foot b { color: #fff; font-weight: 800; }
+    /* THE CARD MAKERS (docs/CARD-MAKERS.md; the owner, 2026-12-25: "I say cook"): a card of one of the seven companies (js/cardmakers.js cardMakerFaceHTML), 225 x 315 as every card. Its frame is one baked
+       picture (tools/goods.js) and its product another, so nothing here is slow: no filter, no mask, no blend. --gx, --gy: its gem's corner; --nx: its words' left; --t, --t2: its words' colours */
+    .mk { --gx: 9px; --gy: 9px; --nx: 14px; --t: #f2f3f5; --t2: #ffb38f; --mk: #ff4a12; --pip: rgba(150,150,165,0.35); color: var(--t); font-family: "MK Archivo", system-ui, -apple-system, sans-serif; }
+    .mk .fc-face { clip-path: none; background: center / 100% 100% no-repeat; }
+    .mk .fc-frame { display: none; }
+    .mk .fc-art { left: 0; right: 0; top: 0; height: 166px; display: block; overflow: visible; background: none; }
+    .mk .fc-prod { position: absolute; left: 6px; top: 8px; width: 214px; height: 160px; pointer-events: none; -webkit-user-drag: none; user-select: none; }
+    .mk .fc-cost { left: var(--gx); top: var(--gy); width: 40px; height: 44px; } .mk .fc-cost .fc-gem { width: 40px; height: 44px; } .mk .fc-cost b { font-size: 25px; } .mk .fc-cost.free b { font-size: 13px; }
+    .mk .fc-cost .fc-own { right: 9px; bottom: -17px; }
+    .mk .fc-band { left: calc(var(--gx) + 44px); right: auto; top: calc(var(--gy) + 4px); height: 21px; padding: 0 10px 0 8px; gap: 5px; font-size: 16px; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+    .mk .fc-band svg { width: 14px; height: 14px; } .mk .fc-band small { margin-left: 4px; max-width: none; font-size: 9px; } .mk .fc-band.worn { color: #fff; background: #1a2340; box-shadow: none; font-size: 14px; }
+    .mk.no-cost .fc-band { left: calc(var(--gx) + 3px); padding-left: 10px; }
+    .mk .fc-kind { left: calc(var(--gx) + 8px); top: calc(var(--gy) + 47px); width: 24px; height: 24px; box-sizing: border-box; font-size: 0; letter-spacing: 0; color: #fff; overflow: hidden; }
+    .mk .fc-kind.el { border-radius: 50%; border: 2px solid #fff; background: #0b1020; display: flex; align-items: center; justify-content: center; }
+    .mk .fc-kind svg { width: 15px; height: 15px; flex: none; }
+    .mk.no-cost .fc-kind { left: calc(var(--gx) + 6px); top: calc(var(--gy) + 30px); }
+    .mk .fc-name { left: var(--nx); right: 6px; top: 164px; height: 28px; line-height: 28px; overflow: visible; text-overflow: clip; text-shadow: none; color: var(--t); letter-spacing: 0; font-weight: 400; font-style: normal; }
+    .mk .fc-low { left: var(--nx); right: 13px; top: 194px; bottom: 28px; overflow: hidden; }
+    .mk .fc-line { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; }
+    .mk .fc-who, .mk .fc-tgt { display: flex; align-items: center; gap: 4px; height: 13px; padding: 0; border: 0; background: none; overflow: visible; font: 700 10.8px/1 "MK Archivo", system-ui, sans-serif; letter-spacing: 0.01em; text-transform: none; color: var(--t2); }
+    .mk .fc-line.long > div { font-size: 9.9px; gap: 3px; } .mk .fc-line.long { gap: 2px 6px; }
+    .mk .fc-low.tight .fc-line { gap: 0 6px; } .mk .fc-low.tight .fc-line > div { height: 12px; } .mk .fc-low.tight .fc-fx { margin-top: 3px; font-size: 13.5px !important; line-height: 1.12; } .mk .fc-low.tight .fc-foot { margin-top: 2px; }
+    .mk .fc-tgt { color: var(--t); } .mk .fc-tgt svg { width: 11px; height: 11px; color: var(--mk); } .mk .fc-who .fc-ri { width: 11px; height: 11px; }
+    .mk .fc-fx { margin-top: 5px; font-family: "MK Archivo", system-ui, -apple-system, sans-serif; font-weight: 600; line-height: 1.17; color: var(--t); overflow: visible; }
+    .mk .fc-fx k { font: inherit; font-weight: 900; letter-spacing: 0; } .mk .fc-fx n { font-weight: 900; color: inherit; } .mk .fc-fx .fc-lead { color: var(--t2); font-weight: 800; }
+    .mk .fc-foot { height: auto; margin-top: 4px; font: 700 10.5px/1.1 "MK Archivo", system-ui, sans-serif; letter-spacing: 0.01em; text-transform: none; color: var(--t2); } .mk .fc-foot b { color: inherit; font-weight: 900; }
+    .mk .fc-say { margin-top: 5px; font: 500 10.5px/1.1 "MK Archivo", system-ui, sans-serif; color: var(--t2); opacity: 0.85; }
+    .mk .fc-rar { left: var(--nx); right: auto; top: auto; bottom: 14px; gap: 2.5px; } .mk .fc-rar i { width: 9px; height: 5px; background: var(--pip); } .mk .fc-rar i.on { background: var(--mk); box-shadow: none; }
+    .mk .fc-mkn { right: 13px; bottom: 9px; height: 16px; display: flex; align-items: center; gap: 4px; white-space: nowrap; } .mk .fc-mkn b { font-weight: 400; line-height: 1; } .mk .fc-mkn svg { width: 16px; height: 16px; flex: none; }
+    .mk-grudge .fc-name, .mk-grudge .fc-mkn b { font-family: "MK Stencil", var(--neo-font); } .mk-grudge .fc-name { color: #fff; top: 165px; text-shadow: 0 2px 0 #000; } .mk-grudge .fc-mkn { right: 24px; } .mk-grudge .fc-mkn b { font-size: 10.6px; color: #fff; }
+    .mk-motherwall { --gx: 14px; --gy: 14px; --nx: 20px; --t: #17304f; --t2: #1f7180; --mk: #12a5a8; --pip: #cfc6b4; } .mk-motherwall .fc-name, .mk-motherwall .fc-mkn b { font-family: "MK Unbounded", var(--neo-font); letter-spacing: -0.04em; } .mk-motherwall .fc-name { color: #0f2a4e; }
+    .mk-motherwall .fc-prod { left: 9px; top: 10px; width: 207px; height: 155px; } .mk-motherwall .fc-low { right: 16px; bottom: 31px; } .mk-motherwall .fc-rar { bottom: 20px; } .mk-motherwall .fc-rar i { border-radius: 3px; } .mk-motherwall .fc-mkn { right: 20px; bottom: 15px; } .mk-motherwall .fc-mkn b { font-size: 9.4px; color: #0f2a4e; }
+    .mk-morewatt { --gx: 10px; --gy: 26px; --nx: 13px; --t: #fff; --t2: #ffe11f; --mk: #5ff6ff; --pip: #46307e; } .mk-morewatt .fc-name, .mk-morewatt .fc-mkn b { font-family: "MK Dela", var(--neo-font); } .mk-morewatt .fc-name { color: #fff; top: 165px; transform: rotate(-3.4deg); transform-origin: 0 50%; text-shadow: 2px 2px 0 #ff2fae; }
+    .mk-morewatt .fc-prod { left: 8px; top: 7px; width: 214px; height: 160px; } .mk-morewatt .fc-rar i { transform: skewX(-18deg); } .mk-morewatt .fc-mkn b { font-size: 10.6px; color: #ffe11f; }
+    .mk-kelvin { --nx: 15px; --t: #e3ecf4; --t2: #9db4c6; --mk: #8fdcff; --pip: #2f3842; } .mk-kelvin .fc-name, .mk-kelvin .fc-mkn b { font-family: "MK Michroma", var(--neo-font); } .mk-kelvin .fc-name { color: #fff; letter-spacing: 0.1em; top: 168px; } .mk-kelvin .fc-fx { font-weight: 550; } .mk-kelvin .fc-fx n { color: #fff; }
+    .mk-kelvin .fc-rar { bottom: 16px; } .mk-kelvin .fc-rar i { height: 2px; } .mk-kelvin .fc-mkn b { font-size: 7.8px; letter-spacing: 0.1em; color: #dfeaf2; }
+    .mk-honeybane { --gx: 15px; --gy: 14px; --nx: 17px; --t: #25331a; --t2: #8a5a08; --mk: #d98a0c; --pip: #ddcfa4; } .mk-honeybane .fc-name, .mk-honeybane .fc-mkn b { font-family: "MK Bodoni", serif; letter-spacing: -0.01em; } .mk-honeybane .fc-name { color: #1f3312; top: 163px; text-transform: lowercase; } .mk-honeybane .fc-name::first-letter { text-transform: uppercase; }
+    .mk-honeybane .fc-low { right: 15px; bottom: 28px; } .mk-honeybane .fc-say { font: 400 11.5px/1.1 "MK Bodoni Italic", serif; } .mk-honeybane .fc-rar { left: 19px; bottom: 14px; } .mk-honeybane .fc-rar i { width: 8px; height: 9px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); } .mk-honeybane .fc-mkn { right: 19px; bottom: 11px; } .mk-honeybane .fc-mkn b { font-size: 13px; color: #1f3312; }
+    .mk-elsewhere { --gx: 8px; --gy: 8px; --nx: 19px; --t: #22143f; --t2: #6334c9; --mk: #7a3cff; --pip: #c3b1ec; } .mk-elsewhere .fc-name, .mk-elsewhere .fc-mkn b { font-family: "MK Syncopate", var(--neo-font); letter-spacing: -0.05em; } .mk-elsewhere .fc-name { color: #1c0d44; top: 169px; }
+    .mk-elsewhere .fc-low { top: 197px; bottom: 32px; } .mk-elsewhere .fc-rar { bottom: 19px; } .mk-elsewhere .fc-mkn { right: 16px; bottom: 14px; } .mk-elsewhere .fc-mkn b { font-size: 9px; color: #1c0d44; }
+    .mk-offbrand { --t: #1d150c; --t2: #7a1010; --mk: #b30f0f; --pip: rgba(40,20,5,0.28); } .mk-offbrand .fc-name, .mk-offbrand .fc-mkn b { font-family: "MK Marker", var(--neo-font); } .mk-offbrand .fc-name { color: #15110c; transform: rotate(-2deg); transform-origin: 0 50%; } .mk-offbrand .fc-fx { font-weight: 700; } .mk-offbrand .fc-fx n { color: #a30c0c; }
+    .mk-offbrand .fc-rar i { transform: rotate(-6deg); } .mk-offbrand .fc-mkn { transform: rotate(-3deg); } .mk-offbrand .fc-mkn b { font-size: 11.6px; color: #15110c; }
     /* THE CARD FACE ON THE CARDS SCREENS (CARD-READABILITY.md §9 step 3, build 2026-11-17ix; the owner: "A: Flat"): js/cardsui.js _cdCard. Flat, the state a glow; an energy card's world in the picture's place */
     :is(#cardsRoot, #cardPick, #cbFan) .cd-fcard .cd-art { perspective: none; }
     :is(#cardsRoot, #cardPick, #cbFan) .cd-fcard .fc-art[class*="cat-c-"] { background: linear-gradient(180deg, rgba(8,12,26,0.3), rgba(8,12,26,0.62)), var(--tex, none) center 30% / cover no-repeat; }   /* its texture behind its symbol (THE 3D CARDS' textures, kept on the flat face) */
@@ -2253,7 +2304,7 @@
     /* THE DECK (build 2026-11-17fv; js/cardbattle.js _cbEnHandHTML): the hand's tactic cards, a chip each, and what the deck still holds */
     #cbScreen .cb-enh.cb-tch { flex-wrap: wrap; height: auto; min-height: 30px; }
     #cbScreen .cb-card.cb-tc { flex: 0 0 auto; width: auto; min-width: 84px; height: 28px; padding: 0 8px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; color: var(--k); clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px); background: linear-gradient(160deg, #1a2140, #0b1124); }
-    #cbScreen .cb-card.cb-tc b { font: italic 900 11px/1 var(--neo-font); letter-spacing: 0.06em; } #cbScreen .cb-card.cb-tc small { font: 700 8px/1 monospace; color: #9fb0d6; letter-spacing: 0.06em; } #cbScreen .cb-card.cb-tc.wait { opacity: 0.55; } #cbScreen .cb-card.cb-tc.queued { opacity: 1; border: 1px solid #ffe733; }
+    #cbScreen .cb-card.cb-tc > b { font: italic 900 11px/1 var(--neo-font); letter-spacing: 0.06em; } #cbScreen .cb-card.cb-tc > small { font: 700 8px/1 monospace; color: #9fb0d6; letter-spacing: 0.06em; } #cbScreen .cb-card.cb-tc.wait { opacity: 0.55; } #cbScreen .cb-card.cb-tc.queued { opacity: 1; border: 1px solid #ffe733; }
     #cbScreen .cb-enn.cb-left { margin-left: auto; }
     #cbScreen #cbRun { display: block; width: 100%; height: 44px; border: 2px solid #ff4a1c; background: linear-gradient(180deg, #3a1a1a, #12080a); color: #fff; font: italic 900 20px/1 var(--neo-font); letter-spacing: 0.08em; clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%, 0 10px); cursor: pointer; touch-action: manipulation; }
     #cbScreen .cb-band { position: absolute; left: 0; right: 0; bottom: 0; height: calc(250px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to bottom, rgba(5,8,16,0), rgba(5,8,16,0.84) 26px, rgba(5,8,16,0.95)); pointer-events: auto; }

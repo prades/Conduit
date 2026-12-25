@@ -4,6 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
+### Not stamped · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17un`) · THE CARD MAKERS
+- **The ask** (the owner): "I want to make the cards look super cool now. [...] futuristic, commercialized [...] different suppliers, different manufacturers"; of the draft: "I say cook. Don't make the cards that were removed."
+- **Changed:** every card still in the game (101 of the deck, 92 of gear) is a product of one of seven rival companies, each with its own card shape, material, letters, logo and slogan: GRUDGE HEAVY hits, MOTHERWALL guards, MOREWATT! powers up, KELVIN+CROSS aims, HONEYBANE poisons and heals, ELSEWHERE moves things, OFFBRAND cheats. Each card has a 3D picture of its own product. In the battle's hand, the deck sheet, the collection, the shop, packs and pickers.
+- **Not changed:** any rule, cost, word or number. The cut cards and the 18 Player cards (out for now) have no maker; energy cards and the followers' attack cards look as they did.
+- **Fixed on the way:** the small marks in the ACTION, ACT TWICE and TEAM tags were dark on dark; a class card's cost note in the hand was in the battle's letters, not its own.
+- **How:** `js/cardmakers.js`, `js/cardface.js`; pictures `img/goods/` made by `tools/goods.js` from the models in `design/cards/makers/studio/`; `fonts/makers/`. `CARD-MAKERS.md`.
+- **Not verified:** an iPad.
+
 ### Build `2026-11-17un` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17ul`) · THE ULTIMATES CHEAPER, FULL TANK
 - **The ask** (the owner): "One per follower", of how many a battle should see; "as long as the ultimates don't do too much damage, I think it'd be fine if you lowered the threshold".
 - **Changed:** an Ultimate costs 4, 5 or 6 energy (5 and 6, 7 and 8, 9 before), never under 3 by its discounts (`js/cardbattle.js` `ENERGY_COSTS`, `ULT_COST_LEAST`). The robots' the same. (3 to 5 at first, in the unpushed `um`; then the owner, of an Ultimate in round 1: "Increase ult cost".)

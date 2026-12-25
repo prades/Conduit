@@ -12,6 +12,13 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: every card is made by one of seven rival companies (2026-12-25, branch `claude/friendly-thompson-w581x0`, not stamped)
+- **Context:** the owner wanted the cards "futuristic, commercialized", with "different suppliers, different manufacturers", as Borderlands and Destiny have for their guns.
+- **Decision (the owner):** the seven-maker draft goes into the game ("I say cook"), for the cards still in the game only ("Don't make the cards that were removed").
+- **The agent's, provisional:** the names, slogans and products, and the maker by what the card does. A look only: no rule reads a maker.
+- **Supersedes** the flat face's symbol in a hexagon (`CARD-READABILITY.md` step 3, "A: Flat") for these cards; its reading order, words and type tags stay.
+- **Canonical:** `CARD-MAKERS.md`. **Code:** `js/cardmakers.js`. **Tests:** `tests/cardmakers.js`, `tests/cardface.js`.
+
 ## DECISION: a Mage's Secondary reaches 4 hexes (2026-12-25, build `2026-11-17uj`)
 - **Context:** the Mages' basic shot stops at 3 hexes, but their Secondaries reached 4 to 7, so one could hit from across the field.
 - **Decision (the owner):** 4 hexes for every Mage's Secondary, on both sides ("Yeah, that'll probably be good", to the agent's proposal). Ultimates keep their own reach, since they take many rounds to pay for.

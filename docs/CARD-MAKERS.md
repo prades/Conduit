@@ -1,14 +1,16 @@
 # Card makers: rival companies behind the cards
 
-- **Status: Proposed** (2026-12-25). A look drafted for the owner; nothing is built, no rule changes, no maker, name or slogan approved.
-- **Branch:** `claude/friendly-thompson-w581x0`, over main's `2026-11-17uj`.
-- **Pictures:** `../design/cards/makers/` (`1-seven-makers.jpg`, `2-in-the-hand.jpg` today against the draft, `3-in-a-battle.jpg`, and `card-makers.html`, each card to tilt with a finger). Sources in its `src/`.
+- **Status: Implemented**, not stamped (2026-12-25; the owner: "I say cook. Don't make the cards that were removed"). A look only: no rule reads a maker. The direction is the owner's; each name, slogan, picture and which maker makes which card is the agent's, **provisional**.
+- **Branch:** `claude/friendly-thompson-w581x0`, over main's `2026-11-17un`.
+- **Pictures:** `../design/cards/makers/` (`1-seven-makers.jpg`, `2-in-the-hand.jpg` today against the draft, `3-in-a-battle.jpg`, and `card-makers.html`, each card to tilt with a finger; the draft's sources in its `src/`). As built: `4-in-the-game.jpg`, `5-the-deck-sheet.jpg`, `6-all-193.jpg` (every card, maker by maker).
 - **Related:** `CARD-READABILITY.md` (the one card face and its reading order), `UI-STYLE.md`, `CARD-SHOP.md`, `FACILITY-CIRCUIT.md` §0 (the Underground).
 
 ## 1. The ask (the owner, 2026-12-25)
 "I want to make the cards look super cool now. [...] can we try to think about a new design that looks futuristic, commercialized? [...] I like the Borderlands idea where they have like different suppliers, different manufacturers for their different guns. Bungie did the same thing".
 
-## 2. The draft (all the agent's, to approve, change or cut)
+Then, of the draft: "I say cook. Don't make the cards that were removed. I'm pretty sure, check to make sure that recently a large portion of cards were removed." They were: 25 equip cards cut for good and the 18 Player cards out for now in build `2026-11-17ul`, others before.
+
+## 2. The makers (the words and pictures the agent's, provisional)
 **A card is a product, and a company made it.** Each maker has its own card shape, material, lettering, logo and slogan, and the picture is the thing it sells. The maker follows from **what the card does**, so the shape tells you the job before you read.
 
 | Maker | Its job | Elements it mostly covers | Slogan | The look | Drawn on |
@@ -25,15 +27,26 @@
 
 **Names:** seven made up for this. A quick web search of the five least ordinary (Motherwall, Honeybane, Morewatt, Kelvin Cross, Grudge Heavy) found no company or game using them; ELSEWHERE and OFFBRAND, ordinary words, were not searched. It is not a trademark check.
 
-## 3. Open (for the owner)
-1. Which makers stay, and their names and slogans.
-2. The maker by what the card does (drafted), or by element, or by class.
-3. Which cards get a maker: the tactic cards only, or the equip cards, energy cards and packs too. The followers' own attack cards are drafted as untouched: a creature's attack is not a product.
-4. A picture for each card (about 100 tactic cards) or a few products for each maker with the card's symbol.
-5. Whether a maker ever means anything in the rules (say, several cards of one maker in a deck). Not proposed; the draft is a look only.
-6. Rarity: the same six bars, or the material getting better with it.
+## 3. What is built
+- **193 cards**, every card a run can own: the 101 of the deck and 92 of gear, each made by one maker with a product of its own (`js/cardmakers.js` `CARD_MAKERS`, its `deck` and `gear`). **None** for a card removed (`EQUIP_RETIRED`), for the 18 Player cards (`EQUIP_PLAYER_LIVE` off; they show the plain face, INACTIVE, where a sheet lists them), for energy cards or for a follower's own attack cards: a creature's attack is not a product.
+- **Where:** everywhere the one card face is drawn: the battle's hand, the deck sheet, the collection, the card shop, a pack, the pickers. `js/cardface.js` `cardFaceHTML` asks `cardMakerOf(o.card)` and hands the card to `cardMakerFaceHTML`; a card with no maker is the plain face as before.
+- **A card is two pictures and live words:** its maker's frame (`img/goods/frame-<maker>.webp`, 720 x 1008) and its product (`img/goods/<card id>.webp`, 600 x 448, clear), with the game's own words over them: cost gem, type tag, the element under the gem, name, who and target, effect, note, rarity as six pips, the maker's name and logo. The slogan stands where the effect is short and no note needs the room.
+- **Sizes:** a name is as big as its maker's letters let it fit (`cardMakerNameSize`, by the letters' own widths, so no name is cut); an effect is bigger the shorter it is (`CARD_MAKER_FX`), three lines at most.
+- **Loading:** 7.1 MB in all, each product fetched as its card is shown; a battle fetches its deck's before the first deal, and the Cards sheet the seven frames and the letters as it opens (`cardMakersWarm`).
+- **Letters:** nine typefaces cut to the letters used, 64 KB in all, with their licences (`fonts/makers/README.md`).
 
-## 4. For the builder, if approved
-- The frames use masks, noise filters and blend modes, fine for a draft and too slow to draw live in a hand on an old iPad: bake each maker's frame and each product to a picture, and lay the words over it (`js/cardface.js` `cardFaceHTML` is the one place every card is drawn).
-- Seen in a real battle's hand in Chromium at 1180 x 820 and 1024 x 768 by swapping the six drafted cards in. **Not seen on an iPad.** Long names (SHOULDER TO SHOULDER) and four-line effects are not tried in any maker's face.
-- The fonts in `src/fonts/` come from Google Fonts; check each one's licence file before any goes into the game.
+### Making or changing one (for a builder)
+1. A new card: add its id to its maker's `deck` or `gear` in `js/cardmakers.js` and its model to that maker's file in `design/cards/makers/studio/` (built from `kit.js`, three.js).
+2. `node tools/goods.js <card id>` bakes it (`frames` for the seven frames, a maker's name for all of its own, nothing for all 200: about a minute; `--sheet=file.png` for a look at them together).
+3. `node tools/images.js` (or the stamp) writes its fingerprint in `js/imgmap.js` (`IMG_GOODS`).
+4. `tests/cardmakers.js` fails for a card with no maker or no picture, a picture or a maker's line left behind by a removed card; `tests/cardface.js` measures every card's words in a real browser.
+
+## 4. Open (for the owner)
+1. Names and slogans, and any card that sits with the wrong maker or has the wrong product.
+2. The 18 Player cards: no maker until the cube's cards are redesigned.
+3. Energy cards and the packs themselves: as they were. Packs sold by a maker would be a natural next step; not proposed as a rule.
+4. Whether a maker ever means anything in the rules (say, several cards of one maker in a deck). Not proposed.
+5. Rarity: the same six pips as before; the material does not get better with it.
+
+## 5. Checked
+In Chromium at 1180 x 820 and 1024 x 768: the hand, a card raised, the deck sheet, the collection, the shop and a pack; every card's words measured. **Not seen on an iPad.** The names were not checked as trademarks (a quick web search of the five least ordinary found no company or game using them).

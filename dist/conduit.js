@@ -309,6 +309,7 @@ function minimizeControlsMenu() {
 }
 ;
 /* js/imgmap.js */
+const IMG_GOODS = { "adrenaline": "f23825cd", "affinity": "d797ebde", "all_nighter": "c6bf0e39", "amorphous_body": "47315506", "amped": "7452f3a5", "arc_capacitor": "a2557cc9", "ash_ledger": "01510ca2", "attune": "17c86dad", "attuned_core": "a32a6e8f", "backlash": "9d7f7b03", "bait": "4caf9d4d", "barnacle_bracer": "5f081c10", "bastion": "ff1e7b05", "bedrock_matrix": "f7fc4bfb", "berserk": "aa70918c", "blast_shield": "544c5056", "bloom_burst": "5f7fb524", "brace": "8fb8087d", "braced": "716f98ab", "breakthrough": "04d549bd", "bulwark": "c97c9e15", "capacitor": "c112d77e", "capacitor_bank": "c8616665", "cash_out": "f0886708", "catchwire": "309166aa", "charge": "3bacb30d", "charged_wiring": "f079d09c", "chitin_scale": "83ba2550", "cinderbrand": "6ae0fd63", "cleanse": "4ef4f0c2", "conduit_tc": "69599e92", "contagion": "d2e3b7cc", "corrode": "b54b62f6", "corrosive_reservoir": "cbc9a03c", "counter": "06b20280", "cover": "2ecb2322", "crashing_wave": "5c5b58a8", "crushing_tide": "3b50449d", "crystal_spike_trio": "eb4a21c7", "current_rider": "03d2240b", "dead_reckoning": "67a7ef52", "dewburst": "169103b5", "discharge": "af96bd80", "double_cell": "a32cc1c7", "double_time": "39b2fa5b", "dynamo": "7afd246d", "early_bloom": "47453d96", "elem_block": "bc132ab9", "elem_surge": "d0f7701f", "ember_plating": "60a5fe65", "encore": "981dff44", "faultline_talon": "39647388", "fester": "ae392aea", "field_multitool": "37e22bb9", "field_rig": "48a9c260", "finish": "fa13c33d", "finisher": "94486bf5", "flanker": "81e8d25f", "flashpoint": "1c9bca36", "flux_cell": "30a1da1b", "focus": "d8f1cb2a", "focusing_prism": "25e2e52b", "follow_up": "cf5df7b1", "for_the_fallen": "f4643b73", "frame-elsewhere": "f80cf052", "frame-grudge": "665fbf30", "frame-honeybane": "f4c96af2", "frame-kelvin": "5b27d78e", "frame-morewatt": "5aa9da98", "frame-motherwall": "65e7c1ee", "frame-offbrand": "8fc4c2c4", "frontliner": "b335f409", "frost_lining": "97fa5883", "full_tank": "1f85405b", "furnace_heart": "458dc3af", "gambler": "bc70c524", "gel_membrane": "3c49fb8f", "glass_cannon": "f82e2952", "guard_break": "c592a44a", "gyro_stabilizer": "602797d5", "hair_trigger": "87d22e3a", "handoff": "042a57f3", "heavy_blow": "b97aea9a", "hit_and_run": "a35cf983", "hold_the_line": "ce839f25", "honed_edge": "33c14f71", "house_rules": "53608333", "hunter_optics": "eb4cfc6b", "impact_studs": "9450d668", "inferno_lash": "32d31852", "intercept": "5339dfc6", "kindle": "c7cb3c36", "last_stand": "3b8651fa", "late_bloom": "27e56fee", "ley_line": "7b507f90", "linger": "848918cb", "lucky_draw": "ed30c6dd", "mantle_gel": "81153f20", "mark": "baab6ce4", "mend": "a62091bd", "mireblight": "86e43289", "miswire": "bbfa213c", "nacre_pearl": "79d617b1", "nectar_heart": "e5a400f1", "nematocyst": "c7daed76", "noxious_cloud": "ea58f730", "on_a_roll": "f5b052ab", "open_stance": "1b94f899", "overcharge": "74842ca1", "overclock": "6e0c3750", "overclock_chip": "ff473eda", "overdraft": "b44a5e80", "pace_trade": "cf81ebfa", "perfect_block": "0ba8269f", "permafrost_shell": "92909614", "phase_swap_tc": "097c2b9d", "pierce": "f6b04842", "pincer_clamp": "25243108", "planted_feet": "935a0c6a", "power_share": "7cafcc8b", "pressure_spur": "4a276d1a", "prototype_x": "65b48837", "quake": "7b223471", "quick_step": "93a3a1f4", "rally": "965bf891", "raw_power": "34a3e181", "raw_shard": "fd830ae1", "reap_the_rot": "42798196", "refresh": "ca9c9869", "regrowth_sac": "a22d7a6c", "repulsor_pulse": "57bbf7c5", "res_crosscurrent": "de896795", "res_ember_forge": "887ab73f", "res_frosted_ground": "0a3a6d1f", "res_greenhouse": "b307fa98", "res_miasma": "4ac1bf74", "res_open_circuit": "3061e271", "res_riptide_current": "1a7952a2", "res_static_field": "b4bfbb2f", "res_thin_air": "55af9c0a", "res_warp_field": "84afca3c", "restore": "b219dcc3", "rime_snare": "6809a0c2", "riposte": "fa663463", "riptide": "ca234b96", "rupture_fang": "ee39fae5", "sap_vein": "6439fd14", "sapper": "79ec1342", "seared_charge": "0c1f9fa4", "second_wind": "8d0a6ab7", "seep": "6e34e46b", "servo_oil": "2a268185", "shatter": "4f48d73f", "shatter_tc": "7c9816d5", "shield_bash": "da95d33c", "shield_wall": "27e045f2", "short_fuse": "06fb40f8", "shoulder_to_shoulder": "63ac8832", "showstopper": "b7070658", "sightline": "27a8b9d5", "siphon_field": "fcb96961", "siphon_slime": "2116e799", "sleight": "c3a6dd83", "smoke_step": "be3e07c1", "spare_parts_kit": "037cae50", "speed_trial": "9b44ee87", "spiked_plating": "5e36a090", "splash": "1caad143", "split_bolt": "c8394ab5", "stacked_deck": "2cb83a54", "stalk": "c0108505", "stand_firm": "6d532f2d", "static_field": "6ccdcf00", "static_lock": "46178bab", "stinger_tendril": "aa4d9394", "storm_heart": "52a16b98", "sure_thing": "59429472", "swap": "b956d478", "tag_team": "05d517de", "temper": "0795fb50", "thorns": "bb2ed30a", "tidal_surge": "661c4b4b", "tide_shell": "65f9e074", "undertow": "98780930", "venom_gland": "028c33fe", "virulence": "6b9b7ea8", "void_pull": "2cea0f04", "voltage_field": "e1998d57", "vortex_core": "aa86e7f3", "ward_blossom": "e769f3c5", "ward_core": "78f8d5be", "ward_electric": "08653e05", "ward_fire": "f01d1377", "ward_flux": "a50a04d2", "ward_ground": "3d045ed6", "ward_ice": "fb24b8a6", "ward_toxic": "48ddf0c1", "ward_water": "85875cfc", "wash_away": "5fff8a4a", "wraithfire": "2e355b4f" };
 const IMG_MAP = {
     "img/cards/amorphous_body.png": "img/cards/amorphous_body.webp?v=32b78058",
     "img/cards/arc_capacitor.png": "img/cards/arc_capacitor.webp?v=e03a6d7e",
@@ -13008,11 +13009,11 @@ const CARD_FACE_TYPES = {
 const CARD_FACE_STATUS = { BURNING: "#ff8844", POISONED: "#8cff5a", SOAKED: "#5fb4ff", SHREDDED: "#ff6a5a", SLOWED: "#aeeaff", STUNNED: "#ffee55", GLITCHED: "#fff27a", BLINDED: "#cfd8e3", ASLEEP: "#c9b6ff" };
 const CARD_FACE_ROLE = { brawler: "#ff7a4a", sniper: "#c58bff", camper: "#5ff0ff" };
 const _CF_GLYPH = {
-    action: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#070b16"/><path d="M5 4 L12 8 L5 12 Z" fill="currentColor"/></svg>',
-    twice: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#070b16"/><path d="M3.5 4.5 L8 8 L3.5 11.5 Z M8.5 4.5 L13 8 L8.5 11.5 Z" fill="currentColor"/></svg>',
+    action: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#070b16"/><path d="M5.5 4 L12 8 L5.5 12 Z" fill="#ffe733"/></svg>',
+    twice: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#070b16"/><path d="M3.5 4.5 L8 8 L3.5 11.5 Z M8.5 4.5 L13 8 L8.5 11.5 Z" fill="#c08aff"/></svg>',
     resonance: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2" fill="currentColor"/><circle cx="8" cy="8" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.7"/></svg>',
     modify: '<svg viewBox="0 0 16 16"><path d="M8 1 V5 M8 11 V15 M1 8 H5 M11 8 H15" stroke="currentColor" stroke-width="2.4"/><circle cx="8" cy="8" r="2.4" fill="currentColor"/></svg>',
-    team: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#070b16"/><circle cx="8" cy="5" r="2.1" fill="currentColor"/><circle cx="4.6" cy="10.6" r="2.1" fill="currentColor"/><circle cx="11.4" cy="10.6" r="2.1" fill="currentColor"/></svg>',
+    team: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#070b16"/><circle cx="8" cy="5" r="2.1" fill="#5cf2a6"/><circle cx="4.6" cy="10.6" r="2.1" fill="#5cf2a6"/><circle cx="11.4" cy="10.6" r="2.1" fill="#5cf2a6"/></svg>',
     undecided: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.8 6.2 Q6 3.8 8.2 3.8 Q10.4 3.9 10.3 6 Q10.2 7.4 8.4 8.2 V9.6" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="8.4" cy="12" r="1.1" fill="currentColor"/></svg>',
     worn: '<svg viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 6 H10 M6 9 H10" stroke="currentColor" stroke-width="1.6"/></svg>',
     attach: '<svg viewBox="0 0 16 16"><path d="M8 1 L14 8 L8 15 L2 8 Z" fill="currentColor"/></svg>',
@@ -13032,14 +13033,15 @@ const CARD_FACE_SHAPES = {
 };
 function _cfaceEsc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 function _cfElCol(el) { const e = el && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === el) : null; return e ? e.color : null; }
+function _cfElIcon(el, col, px) { return typeof iconSVG === "function" ? iconSVG(typeof ELEMENT_ICON !== "undefined" && ELEMENT_ICON[el] || el, col, px) : ""; }
 function _cfMix(a, b, p) {
     const h = s => { s = String(s).replace("#", ""); if (s.length === 3)
         s = s.split("").map(x => x + x).join(""); const n = parseInt(s.slice(0, 6), 16); return isNaN(n) ? [143, 227, 255] : [n >> 16 & 255, n >> 8 & 255, n & 255]; };
     const A = h(a), B = h(b);
     return "#" + A.map((v, i) => Math.round(v * p + B[i] * (1 - p)).toString(16).padStart(2, "0")).join("");
 }
-function cardFaceFx(t) {
-    return _cfaceEsc(t).replace(/\[\[([^\]]+)\]\]/g, (m, w) => { const s = CARD_FACE_STATUS[w], e = _cfElCol(w.toLowerCase()); return '<k style="color:' + (s || e || "#fff") + '">' + w + "</k>"; })
+function cardFaceFx(t, shade) {
+    return _cfaceEsc(t).replace(/\[\[([^\]]+)\]\]/g, (m, w) => { const s = CARD_FACE_STATUS[w], e = _cfElCol(w.toLowerCase()), k = s || e || "#fff"; return '<k style="color:' + (shade ? shade(k) : k) + '">' + w + "</k>"; })
         .replace(/\{\{([^}]+)\}\}/g, "<n>$1</n>").replace(/&lt;&lt;(.+?)&gt;&gt;/g, '<span class="fc-lead">$1</span>');
 }
 function cardFacePlain(t) { return String(t == null ? "" : t).replace(/\[\[([^\]]+)\]\]/g, "$1").replace(/\{\{([^}]+)\}\}/g, "$1").replace(/<<(.+?)>>/g, "$1"); }
@@ -13052,7 +13054,7 @@ function cardFaceHTML(o) {
     if (o.cost !== null && o.cost !== undefined) {
         const free = o.cost === 0 || o.cost === "FREE", oc = o.own ? _cfElCol(o.own) || "#fff" : "";
         cost = '<div class="fc-cost' + (free ? " free" : "") + '"><svg class="fc-gem" viewBox="0 0 46 50"><polygon points="23,1 44,13 44,37 23,49 2,37 2,13" fill="' + (free ? "#c8d4ee" : (o.gem || "#ffe733")) + '" stroke="#070b16" stroke-width="2"/><polygon points="23,6 39,15 39,35 23,44 7,35 7,15" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/></svg><b>' + (free ? "FREE" : _cfaceEsc(o.cost)) + "</b>"
-            + (o.own ? '<span class="fc-own" style="border-color:' + oc + '">' + (typeof iconSVG === "function" ? iconSVG(o.own, oc, 14) : "") + "</span>" : "") + "</div>";
+            + (o.own ? '<span class="fc-own" style="border-color:' + oc + '">' + _cfElIcon(o.own, oc, 14) + "</span>" : "") + "</div>";
     }
     const rar = o.rarity ? '<div class="fc-rar" role="img" aria-label="RARITY · ' + (o.rarityName ? _cfaceEsc(o.rarityName) + " · " : "") + o.rarity + ' OF 6">' + [1, 2, 3, 4, 5, 6].map(i => '<i class="' + (i <= o.rarity ? "on" : "") + '"></i>').join("") + "</div>" : "";
     const sym = id => typeof cardIconSvg === "function" ? cardIconSvg(id) : "";
@@ -13061,6 +13063,9 @@ function cardFaceHTML(o) {
         : '<div class="fc-art"><svg class="fc-plate" viewBox="0 0 100 100"><polygon points="50,3 93,27 93,73 50,97 7,73 7,27" fill="#070b16" stroke="' + c + '" stroke-width="4"/></svg><span class="fc-sym">'
             + (o.sym ? sym(o.sym) : o.elsym && typeof iconSVG === "function" ? iconSVG(o.elsym, "#fff", 74) : "") + "</span>" + badge + "</div>";
     const band = T ? '<div class="fc-band ' + T[1] + '">' + (_CF_GLYPH[T[1]] || "") + T[0] + (o.typeNote ? "<small>" + _cfaceEsc(o.typeNote) + "</small>" : "") + "</div>" : "";
+    const mk = o.card && typeof cardMakerOf === "function" ? cardMakerOf(o.card) : null;
+    if (mk)
+        return cardMakerFaceHTML(o, mk, { vars, col: c, rar, band, cost });
     const shape = (CARD_FACE_SHAPES[o.shape] || CARD_FACE_SHAPES.one)(c);
     const name = String(o.name || "");
     return '<div class="fc-card' + (o.cost === null || o.cost === undefined ? " no-cost" : "") + '" style="' + vars + '"><div class="fc-face"></div>' + art + rar
@@ -13071,6 +13076,110 @@ function cardFaceHTML(o) {
         + '<div class="fc-fx' + (o.target ? "" : " no-tgt") + '">' + cardFaceFx(o.fx) + "</div>"
         + '<div class="fc-foot"><span>' + _cfFoot(o.footL) + "</span><span>" + _cfFoot(o.footR) + "</span></div>"
         + '<div class="fc-frame"></div></div>';
+}
+;
+/* js/cardmakers.js */
+const CARD_MAKERS = {
+    grudge: { name: "GRUDGE HEAVY", does: "HITS HARD", say: "Built angry.", size: 23, room: 197, ls: 0, k: "#ff9a5c", col: "#ff4a12",
+        deck: "breakthrough heavy_blow guard_break quick_step tag_team charge inferno_lash flashpoint raw_power on_a_roll adrenaline quake planted_feet hair_trigger for_the_fallen shoulder_to_shoulder backlash temper res_ember_forge",
+        gear: "ember_plating furnace_heart cinderbrand impact_studs bedrock_matrix repulsor_pulse stinger_tendril seared_charge pressure_spur faultline_talon rupture_fang berserk shatter sapper glass_cannon",
+        W: [260, 363, 300, 540, 379, 660, 402, 614, 610, 654, 628, 662, 576, 676, 662, 687, 670, 568, 680, 616, 576, 660, 716, 330, 425, 683, 541, 885, 716, 698, 645, 698, 674, 612, 581, 690, 663, 996, 678, 633, 618] },
+    motherwall: { name: "motherwall", does: "GUARDS", say: "Stay behind us.", size: 16.5, room: 187, ls: -0.04, light: true, k: "#0a7f8a", col: "#12a5a8",
+        deck: "shield_wall perfect_block counter cover intercept brace bastion elem_block hold_the_line blast_shield open_stance stand_firm res_frosted_ground",
+        gear: "frost_lining permafrost_shell ward_fire ward_electric ward_ice ward_flux ward_core ward_toxic ward_blossom ward_water ward_ground chitin_scale barnacle_bracer tide_shell mantle_gel nacre_pearl gel_membrane amorphous_body riposte thorns braced bulwark frontliner last_stand spiked_plating shield_bash second_wind",
+        W: [242, 338, 291, 620, 377, 935, 536, 850, 850, 880, 817, 867, 769, 905, 867, 977, 895, 942, 936, 803, 781, 970, 947, 362, 815, 882, 772, 1255, 983, 970, 825, 971, 863, 857, 829, 884, 951, 1375, 896, 940, 819] },
+    morewatt: { name: "MOREWATT!", does: "POWERS UP", say: "You will never need this much.", size: 21, room: 194, ls: 0, k: "#5ff6ff", col: "#ff2fae",
+        deck: "capacitor elem_surge overcharge double_time kindle conduit_tc attune static_field discharge affinity amped refresh power_share overclock overdraft short_fuse miswire field_rig res_static_field res_crosscurrent res_open_circuit",
+        gear: "charged_wiring arc_capacitor static_lock spare_parts_kit capacitor_bank field_multitool double_cell dynamo ley_line encore showstopper full_tank storm_heart voltage_field overclock_chip speed_trial",
+        W: [200, 309, 294, 572, 490, 917, 588, 835, 881, 924, 884, 856, 777, 876, 856, 943, 894, 943, 893, 867, 860, 919, 918, 661, 884, 916, 804, 1093, 919, 971, 889, 971, 883, 924, 939, 920, 903, 1096, 880, 943, 865] },
+    kelvin: { name: "KELVIN+CROSS", does: "AIMS", say: "One shot. Billed accordingly.", size: 17.5, room: 194, ls: 0.1, k: "#8fdcff", col: "#dfeaf2",
+        deck: "mark focus finish pierce stalk shatter_tc dead_reckoning sightline honed_edge pace_trade ash_ledger",
+        gear: "rime_snare pincer_clamp raw_shard focusing_prism gyro_stabilizer hunter_optics split_bolt flanker follow_up finisher",
+        W: [284, 277, 219, 684, 500, 951, 951, 951, 951, 1000, 951, 951, 969, 951, 969, 1062, 1031, 1047, 1078, 875, 844, 1063, 1066, 281, 837, 984, 812, 1371, 1133, 1047, 972, 1047, 1019, 1046, 936, 1035, 1000, 1625, 1062, 1062, 999] },
+    honeybane: { name: "Honeybane", does: "POISONS AND HEALS", say: "The cure is sold separately.", size: 23, room: 190, ls: -0.01, light: true, lower: true, k: "#3f8f0a", col: "#d98a0c",
+        deck: "contagion seep fester linger corrode virulence noxious_cloud mend cleanse restore bloom_burst wash_away rally reap_the_rot handoff late_bloom early_bloom res_miasma res_greenhouse",
+        gear: "venom_gland corrosive_reservoir mireblight siphon_field sap_vein nectar_heart dewburst siphon_slime regrowth_sac nematocyst crystal_spike_trio attuned_core",
+        W: [250, 378, 260, 530, 359, 660, 494, 600, 570, 640, 534, 610, 540, 600, 610, 800, 710, 725, 770, 644, 619, 769, 806, 430, 545, 780, 632, 914, 782, 774, 686, 774, 756, 605, 699, 740, 801, 1120, 808, 749, 626, 580, 638, 528, 638, 533, 412, 640, 628, 326, 335, 648, 364, 892, 628, 567, 638, 638, 495, 452, 369, 629, 570, 827, 585, 601, 486] },
+    elsewhere: { name: "ELSEWHERE", does: "MOVES THINGS", say: "You were never here.", size: 19, room: 188, ls: -0.05, light: true, k: "#6b2bff", col: "#7a3cff",
+        deck: "swap smoke_step bait void_pull phase_swap_tc splash undertow riptide tidal_surge crushing_tide catchwire res_warp_field res_riptide_current res_thin_air",
+        gear: "flux_cell vortex_core current_rider crashing_wave servo_oil hit_and_run wraithfire",
+        W: [376, 375, 221, 675, 540, 907, 480, 806, 794, 814, 815, 855, 720, 854, 855, 914, 930, 908, 987, 861, 796, 982, 1033, 391, 691, 931, 816, 1243, 1040, 1033, 904, 1033, 924, 845, 781, 997, 902, 1312, 881, 871, 837] },
+    offbrand: { name: "OFFBRAND", does: "CHEATS", say: "No receipt. No refunds.", size: 24, room: 194, ls: 0, light: true, k: "#b30f0f", col: "#b30f0f",
+        deck: "sure_thing all_nighter house_rules cash_out",
+        gear: "gambler lucky_draw sleight stacked_deck prototype_x",
+        W: [370, 261, 266, 579, 609, 687, 322, 650, 562, 582, 580, 501, 576, 537, 529, 702, 687, 611, 589, 627, 575, 789, 695, 516, 669, 776, 633, 974, 685, 744, 640, 744, 646, 576, 607, 695, 584, 994, 623, 493, 664] },
+};
+const CARD_MAKER_CHARS = " !'+-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+const CARD_MAKER_LOGO = {
+    grudge: c => '<path d="M14 2H34L46 14V34L34 46H14L2 34V14Z" fill="' + c + '"/><path d="M35 17H20L15 21V29L20 33H33V25H24" fill="none" stroke="#14161a" stroke-width="6.5"/>',
+    motherwall: c => '<g fill="none" stroke="' + c + '" stroke-width="5.5" stroke-linecap="round"><path d="M4 42V24A20 20 0 0 1 44 24V42"/><path d="M14 42V25A10 10 0 0 1 34 25V42"/></g><circle cx="24" cy="38" r="4.5" fill="' + c + '"/>',
+    morewatt: c => '<path d="M28 1 L6 27 H19 L14 47 L42 18 H27 L33 1Z" fill="' + c + '"/><path d="M39 30V46M31 38H47" stroke="' + c + '" stroke-width="6"/>',
+    kelvin: c => '<circle cx="24" cy="24" r="14" fill="none" stroke="' + c + '" stroke-width="2.8"/><path d="M24 1V18M24 30V47M1 24H18M30 24H47" stroke="' + c + '" stroke-width="2.8"/><circle cx="24" cy="24" r="3" fill="#ff4a4a"/>',
+    honeybane: c => '<path d="M24 1L44 12.5V35.5L24 47L4 35.5V12.5Z" fill="none" stroke="' + c + '" stroke-width="3.5"/><path d="M24 10C30 19 34 23 34 28.5A10 10 0 0 1 14 28.5C14 23 18 19 24 10Z" fill="' + c + '"/><path d="M14 28.5A10 10 0 0 0 34 28.5Z" fill="#5fb80f"/>',
+    elsewhere: c => '<path d="M2 5H32V22L2 25Z" fill="' + c + '"/><path d="M16 27L46 24V43H16Z" fill="' + c + '" opacity="0.62"/>',
+    offbrand: c => '<circle cx="24" cy="24" r="19" fill="none" stroke="' + c + '" stroke-width="4"/><path d="M18 35V14H26A6 6 0 0 1 26 26H18M25 26L31 35" fill="none" stroke="' + c + '" stroke-width="4"/><path d="M3 41L45 8" stroke="' + c + '" stroke-width="6"/>',
+};
+let _cmOf = null;
+function cardMakerOf(id) {
+    if (!_cmOf) {
+        _cmOf = {};
+        for (const m in CARD_MAKERS)
+            (CARD_MAKERS[m].deck + " " + CARD_MAKERS[m].gear).split(" ").forEach(c => { _cmOf[c] = m; });
+    }
+    return typeof id === "string" && Object.prototype.hasOwnProperty.call(_cmOf, id) ? _cmOf[id] : null;
+}
+function goodsSrc(n) { const v = typeof IMG_GOODS !== "undefined" ? IMG_GOODS[n] : null; return "img/goods/" + n + ".webp?v=" + (v || (typeof BUILD_VERSION !== "undefined" ? BUILD_VERSION : "")); }
+function cardMakerLogo(m, col) { const f = CARD_MAKER_LOGO[m]; return f ? '<svg viewBox="0 0 48 48" aria-hidden="true">' + f(col || CARD_MAKERS[m].col) + "</svg>" : ""; }
+function cardMakerNameSize(m, name) {
+    const M = CARD_MAKERS[m], s = String(name || ""), t = M.lower ? s.charAt(0) + s.slice(1).toLowerCase() : s;
+    let w = 0;
+    for (const ch of t) {
+        const i = CARD_MAKER_CHARS.indexOf(ch);
+        w += (i >= 0 && M.W[i] || 900) / 1000 + M.ls;
+    }
+    return Math.floor(Math.min(M.size, M.room / Math.max(0.5, w * 1.015)) * 10) / 10;
+}
+const CARD_MAKER_FX = [[13, 24], [18, 20], [30, 18], [42, 16.5], [62, 15.2], [999, 14.2]];
+const CARD_MAKER_SAY = 40;
+function _cmKey(M, col) { return !col || col === "#fff" ? M.k : M.light ? _cfMix(col, "#101018", 0.5) : col; }
+function cardMakerFaceHTML(o, m, p) {
+    const M = CARD_MAKERS[m], name = String(o.name || ""), plain = cardFacePlain(o.fx), foot = _cfFoot(o.footL), note = foot || o.footR, fz = CARD_MAKER_FX.find(r => plain.length <= r[0])[1];
+    const ec = o.el ? _cfElCol(o.el) : null, badge = ec && !o.own ? _cfElIcon(o.el, ec, 15) : "";
+    const both = (String(o.who || "") + String(o.target || "")).length + (o.role ? 3 : 0), long = both > 33 ? both > 40 && plain.length > 60 ? " long tight" : " long" : "", shape = (CARD_FACE_SHAPES[o.shape] || CARD_FACE_SHAPES.one)("currentColor");
+    return '<div class="fc-card mk mk-' + m + (M.light ? " mk-light" : "") + (p.cost ? "" : " no-cost") + '" style="' + p.vars + '"><div class="fc-face" style="background-image:url(\'' + goodsSrc("frame-" + m) + '\')"></div>'
+        + '<div class="fc-art"><img class="fc-prod" alt="" draggable="false" loading="lazy" src="' + goodsSrc(o.card) + '"></div>' + p.rar
+        + '<div class="fc-kind' + (badge ? " el" : "") + '"' + (badge ? ' style="border-color:' + ec + '"' : "") + ">" + badge + _cfaceEsc(o.kind) + "</div>" + p.band + p.cost
+        + '<div class="fc-name" style="font-size:' + cardMakerNameSize(m, name) + 'px">' + _cfaceEsc(name) + "</div>"
+        + '<div class="fc-low' + (/tight/.test(long) ? " tight" : "") + '"><div class="fc-line' + long + '"><div class="fc-who">' + (o.role ? '<svg class="fc-ri" viewBox="0 0 16 16"><polygon points="' + _CF_HEX + '" fill="' + (CARD_FACE_ROLE[o.role] || p.col) + '"/></svg>' : "") + _cfaceEsc(o.who) + "</div>"
+        + (o.target ? '<div class="fc-tgt">' + shape + _cfaceEsc(o.target) + "</div>" : "") + "</div>"
+        + '<div class="fc-fx' + (o.target ? "" : " no-tgt") + '" style="font-size:' + fz + 'px">' + cardFaceFx(o.fx, c => _cmKey(M, c)) + "</div>"
+        + '<div class="fc-foot"><span>' + foot + "</span><span>" + _cfFoot(o.footR) + "</span></div>"
+        + (!note && plain.length <= CARD_MAKER_SAY ? '<div class="fc-say">' + _cfaceEsc(M.say) + "</div>" : "") + "</div>"
+        + '<div class="fc-mkn"><b>' + _cfaceEsc(M.name) + "</b>" + cardMakerLogo(m) + '</div><div class="fc-frame"></div></div>';
+}
+let _cmWarm = {};
+function cardMakersWarm(ids) {
+    if (typeof Image !== "function" || typeof document === "undefined")
+        return 0;
+    let n = 0;
+    const get = k => { if (_cmWarm[k])
+        return; const im = new Image(); im.src = goodsSrc(k); _cmWarm[k] = /^frame-/.test(k) ? im : true; n++; };
+    for (const m in CARD_MAKERS)
+        get("frame-" + m);
+    for (const id of ids || [])
+        if (cardMakerOf(id))
+            get(id);
+    if (!_cmWarm.fonts && document.fonts && typeof document.fonts.load === "function") {
+        _cmWarm.fonts = true;
+        for (const f of ["MK Stencil", "MK Unbounded", "MK Dela", "MK Michroma", "MK Bodoni", "MK Syncopate", "MK Marker", "MK Archivo"])
+            try {
+                const r = document.fonts.load("16px '" + f + "'");
+                if (r && r.catch)
+                    r.catch(() => { });
+            }
+            catch (e) { }
+    }
+    return n;
 }
 ;
 /* js/cards.js */
@@ -15749,7 +15858,7 @@ function tacticFaceModel(id) {
     const lab = x => typeof energyLabel === "function" ? energyLabel(x) : String(x).toUpperCase(), role = d.role ? tacticRoleLabel(id) : "";
     const who = d.banned ? "Underground only" : d.team ? "Played by you" : cls ? role + " class card" : d.role ? role + "s only" : d.elOnly ? lab(d.elOnly) + " followers only" : "Any follower";
     const footL = d.foot ? d.foot : d.team ? "Any energy <b>in your hand</b>" : cls ? "Other classes pay <b>" + (c + 1) + " energy</b>" : d.res ? "Mages pay <b>" + c + "</b>, others <b>" + (c + RESONANCE_COST.other) + "</b>" : own ? "1 of the " + c + " must be <b>" + lab(own) + "</b>" : "";
-    return { type: tacticType(id), cost: cls ? 0 : c, own: own || null, kind: "TACTIC" + (el ? " \u00b7 " + lab(el) : "") + (d.banned ? " \u00b7 BANNED" : ""), el, rarity: TACTIC_RARITY_BARS.indexOf(tacticRarity(id)) + 1, name: d.name, who,
+    return { card: id, type: tacticType(id), cost: cls ? 0 : c, own: own || null, kind: "TACTIC" + (el ? " \u00b7 " + lab(el) : "") + (d.banned ? " \u00b7 BANNED" : ""), el, rarity: TACTIC_RARITY_BARS.indexOf(tacticRarity(id)) + 1, name: d.name, who,
         role: d.role || null, target: d.tgt || "", shape: d.shape || "one", fx: d.face || d.fx || "", footL, footR: "", sym: id };
 }
 function tacticRoleLabel(id) { const d = tacticDef(id); return d && d.role ? (typeof roleLabel === "function" ? roleLabel(d.role) : String(d.role).toUpperCase()) : "ANY"; }
@@ -20670,6 +20779,8 @@ function cardsOpen(opts) {
         document.body.classList.add("cardsOpen");
     clearInterval(_cdTimer);
     _cdTimer = setInterval(cardsRender, 400);
+    if (typeof cardMakersWarm === "function")
+        cardMakersWarm();
     cardsRender();
     return true;
 }
@@ -20726,6 +20837,10 @@ function _cdKindCol(c) {
     return (c.kind === "subclass" && typeof cardArtSpeciesColour === "function" && cardArtSpeciesColour(c.match)) || "#8fe3ff";
 }
 const _CD_STATE = { hand: "IN YOUR HAND", found: "FOUND THIS RUN", locked: "LOCKED" };
+function _cdWornBy(c) {
+    const form = c.kind === "form" && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[c.match] : null;
+    return c.kind === "player" ? "Worn by you" : c.kind === "element" ? _equipElementLabel(c.match) + " followers only" : c.kind === "class" ? (typeof roleLabel === "function" ? roleLabel(c.match) : String(c.match).toUpperCase()) + "s only" : c.kind === "subclass" ? equipSubclassLabel(c.match) + " followers only" : form ? form.name + " only" : "Any follower";
+}
 function _cdFaceModel(c, extra) {
     if (!c)
         return null;
@@ -20741,7 +20856,7 @@ function _cdFaceModel(c, extra) {
                 footL: sac ? "Given up: evolves <b>any LV</b>" : "" };
     }
     else
-        m = { type: "worn", cost: null, kind: equipKindLabel(c), col: _cdKindCol(c), rarity: equipRarityBars(c), rarityName: typeof equipRarityLabel === "function" ? equipRarityLabel(c) : "", name: c.name, who: c.kind === "player" ? "Worn by you" : "Worn by a follower",
+        m = { card: c.id, type: "worn", cost: null, kind: equipKindLabel(c), el: c.kind === "element" || c.kind === "ward" ? c.match : null, role: c.kind === "class" ? c.match : null, col: _cdKindCol(c), rarity: equipRarityBars(c), rarityName: typeof equipRarityLabel === "function" ? equipRarityLabel(c) : "", name: c.name, who: _cdWornBy(c),
             fx: typeof equipShortText === "function" ? equipShortText(c) : c.text || "", sym: typeof cardIconHas === "function" && cardIconHas(c.id) ? c.id : null };
     if (_CD_STATE[extra])
         m.typeNote = _CD_STATE[extra];
@@ -20754,7 +20869,7 @@ function _cdCard(c, extra) {
     art.innerHTML = typeof cardFaceHTML === "function" && m ? cardFaceHTML(m) : "";
     s.appendChild(art);
     const fc = art.firstElementChild;
-    if (c && c.kind !== "energy" && c.kind !== "tactic" && fc) {
+    if (c && c.kind !== "energy" && c.kind !== "tactic" && fc && !fc.classList.contains("mk")) {
         if (typeof cardArtFaceClass === "function")
             cardArtMark(fc.querySelector(".fc-art"), cardArtFaceClass(c));
         if (typeof cardArtKindEmblemClass === "function")
@@ -45895,6 +46010,13 @@ function _cfFace(d, f) {
         face.appendChild(a);
     }
     face.classList.add("cf-face");
+    {
+        const im = face.querySelector(".fc-prod");
+        if (im) {
+            im.loading = "eager";
+            im.decoding = "sync";
+        }
+    }
     d.appendChild(face);
     d.classList.add("cf-faced");
     const st = d.querySelector(".cb-st");
@@ -45902,6 +46024,7 @@ function _cfFace(d, f) {
         d.appendChild(_cfTab(st.textContent));
     return true;
 }
+function _cfDeckIds() { const D = typeof deckActive === "function" ? deckActive() : null; return D && D.cards && typeof deckKeyKind === "function" ? Object.keys(D.cards).filter(k => deckKeyKind(k) === "tactic").map(deckKeyId) : []; }
 function cardFanSync(E, html, away) {
     if (!E || !E.scr || typeof document === "undefined" || !document.createElement)
         return;
@@ -45916,8 +46039,11 @@ function cardFanSync(E, html, away) {
         _cf = null;
         return;
     }
-    if (!_cf)
+    if (!_cf) {
         _cf = { el: null, key: "", up: null, html: "", view: "hand", who: undefined, popAt: -1e9 };
+        if (typeof cardMakersWarm === "function")
+            cardMakersWarm(_cfDeckIds());
+    }
     if (!_cf.el || !_cf.el.isConnected) {
         const el = document.createElement("div");
         el.id = "cbFan";
