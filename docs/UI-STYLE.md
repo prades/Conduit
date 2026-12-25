@@ -742,3 +742,19 @@ Pictures: `../design/ui/battle-uniform/draft-b-1180.jpg` (at rest), `draft-b-pop
 - **Pop-outs, all one size** (236 by 150), pulled from a block by a pin with a diamond at each end, one open at a time, never over the hand (held above it, the pin turning square): a follower's or an enemy's (class and level, health in numbers, energy with its second attack's and Ultimate's price, what its die shows and does, INFO and ITS DIE); your energy's (the bank, what comes next, what the deck holds, YOUR DECK and HOW IT WORKS); the log's (its last six lines).
 - The agent's, to settle with the owner: which blocks get pop-outs and what each holds; whether an enemy's health should also show over its body in the fight (the floating tags are gone here as in draft A).
 
+### The uniform battle screen: the owner's interview on draft B (2026-12-25; **Designed** in part, nothing built)
+The owner: "Interview me about each of these edits that you made. I like some of them, but at the same time, it's not the glass look that I really adore." Their answers, by question box:
+- **Surface:** "Glass like the game now": frosted and see-through with a soft light rim, as the battle's panels today. (Passed over: a darker glass; draft B's dark blocks.)
+- **Shape, the corners:** not plain cut corners. "I was thinking more like the edges would be part of the design like like the emblem for the creature would be a part of the edge you know and then at the bottom left or bottom right edge would be like an energy meter that has like doesn't say exactly how much energy they have. It just has like a meter of five bars that has like low energy, medium energy and high energy and it just you can. It's all in one bar like it says high energy inside the bar like lightly you know."
+- **Which emblem on the corner:** "Its picture": the creature's own picture breaks out of the corner; no separate emblem. (Passed over: its element's, its class's, its die's mark.)
+- **What the energy meter measures:** "Maybe like a meter from zero energy to enough to fire off the secondary and enough to fire off it's ultimate perhaps".
+- **Size:** "Draft B's size": 44 px tall, narrow columns.
+- **Colour:** "A thin color stripe only", in the creature's element's colour; the glass the star.
+- **The squad list:** "Keep the lean": the slanted, staggered shelf of the game now, every block one size. (Draft A's and B's straight column passed over.)
+- **The hand:** "Slight fan": cards one size with even gaps, a small tilt on the outer ones.
+- **FORFEIT and END TURN:** "I'm thinking you could condense those and that to emblems and then whenever you click it a small pop out appears asking you if you want to are you sure and tell him what you're doing obviously and then for battle log maybe you could make that one actually spell it out and then they click it and automatically shows up pops out".
+- **The enemy's side:** "Mirror my side": the robot, its energy, a block for each of its creatures, top right.
+- **Over an enemy's head in the fight:** "A small health bar only".
+- **Which blocks have a pop-out:** "Followers and enemy creatures" only (not your energy, not YOU or the robot; the log's and the two emblems' are the owner's own, above).
+- **Not yet answered** (the last box was closed unanswered): when END TURN asks; the log as one block or two; health as a bar or with numbers; the die's mark on the block.
+
