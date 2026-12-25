@@ -4,6 +4,26 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-24
 
+### Build `2026-11-17sx` · branch `roster-large-dice-inspect` (amends `sv`; local only, not pushed, not merged) · ROSTER FITS THE TOP ELEMENTS
+- **The ask** (owner, 2026-12-24, of `sv`): "make it fit the top elements so the menu doesn't appear smaller than them."
+- **Built:** roster pane always full command-center width (header/squad/filter row width, edges aligned), cards stretch proportionately to fill it exactly (1fr columns, aspect ~2.35, height adjusts to room), picture/name/tags/equip/DICE › scale with card height (cqh), little white space, no empty interior. Uneven group counts leave inherent empty slots in the short section.
+- **Checked:** screenshots 11 + 3 followers 1366x1024 from stamped `play.html` read (pane edges align with filter row, cards filled), tests commandcenter/bundle passing, glass updated to assert full-width fit (suite timed out at 280s in card-shop/deck sections, no failures in output seen). Not human/iPad-verified.
+
+### Build `2026-11-17sv` · branch `roster-large-dice-inspect` (amends `su`; local only, not pushed, not merged) · ROSTER CELLS FILLED
+- **The ask** (owner, 2026-12-24, of `su`): cards mostly empty dark space, tiny picture, empty dashed equip row, diagonal pane wasting corners; proportionate icons, little white space.
+- **Built:** cells 304x129 at iPad width: picture fills left 38% full height (tighter crop), name/element/LV/HP/class+behavior tags/compact equip slots stack fills right, DICE › integrated bottom-right, rectangular glass pane (no diagonal waste), sections tight, window sized to content.
+- **Checked:** screenshots 11 + 3 followers 1366x1024 read (cards filled, HP readable), tests commandcenter/glass/bundle passing, bundle grep. Not human/iPad-verified.
+
+### Build `2026-11-17su` · branch `roster-large-dice-inspect` (amends `ss`; local only, not pushed, not merged) · ROSTER PROPORTIONATE, LITTLE WHITE SPACE
+- **The ask** (owner, 2026-12-24, of `ss`): "that looks awful... so much white space... I don't need it to fill the whole screen. I want icons that fit a proportionate amount of space... little white space."
+- **Built:** full-screen stretch removed. Tiles fixed proportionate size (up to 272x156, aspect ~1.75, content scaled inside), window shrinks to content + slim padding, sections top-aligned close together. DICE › per cell kept. Too-big roster scrolls invisibly at smallest tiles.
+- **Checked:** screenshots 3 + 11 followers iPad viewport from stamped `play.html`, tests commandcenter/glass/bundle. Not human/iPad-verified.
+
+### Build `2026-11-17ss` · branch `roster-large-dice-inspect` (off main `sq`, PR #108 merged; local only, not pushed, not merged) · COMMAND-CENTER ROSTER LARGE + DICE INSPECT PER CELL
+- **The ask** (owner iPad playtest, 2026-12-24 evening): command-center roster "really small ... isolated in the middle of the screen" — make it bigger; "each of those little grid lines needs to have a way to inspect the dice."
+- **Built:** the `roster-large-window` layout (`pi`, off `pb`) reconciled onto `sq`: window takes most of the room below the filters (no 1020px cap, no shrink-to-content), sections/tiles stretch to fill evenly, tile content scales with tile height, too-big roster scrolls invisibly. Each grid cell gets a subtle **DICE ›** text button opening that follower's dice-core inspect (`unitInfoOpenDice`). Tension documented: earlier the same day the owner said no dice *icon* on command-center roster cards — so this is text only, no icon/badge; the die picture stays inside the inspect it opens.
+- **Checked:** tests commandcenter/glass/unitinfo/bundle; screenshots iPad-ish viewport from stamped `play.html`. Not human-playtested, not iPad-verified.
+
 ### Build `2026-11-17sq` · branch `dice-shapes-forfeit` (off main `sm`, PR #107 merged; local only, not pushed, not merged) · DICE SHAPES + FORFEIT ON CURRENT MAIN
 - **The ask** (owner playtest, 2026-12-24): dice update "looks kind of good" but "it's all d8s" — other dice shapes must be possible/available; and run/surrender execution wrong: surrender concludes the battle, enemy gets no last hit, surrender page shows the winner and their team.
 - **Dice root cause:** geometry/icons/mapping were already per-family (mollusk d6 cube, spine-leg d8, elemental d8 crystal, jelly d10 gel), but `diceCoreOf` only read `evolved` — every robot egg (destined form in `circuitEggOf`) and every unevolved follower defaulted to elemental d8. **Built:** `diceFormOf` reads evolved → `circuitEggOf` → element+role's current form; truly unformed (no element yet) stays UNFORMED d8 and says it takes its species' shape on evolving. Inspect panel gains **THE SHAPES** glass strip (d6/d8/d8/d10 icons side by side, its own lit); chips carry `data-family`/`data-shape`.

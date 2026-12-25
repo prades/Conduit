@@ -577,59 +577,60 @@ function ccGroups(rows) {
     }
     return by(ATTACK_STYLES.map(x => ({ id: x.id, label: x.label + "S", col: x.col })), u => ATTACK_STYLES.some(x => x.id === u.role) ? u.role : "brawler");
 }
-// THE GRID FITS ITS WINDOW (the owner, 2026-12-23: "fitted within the little window there and get rid of the scroll bar ... keeps that diagonal design"; then, of his
-// five followers with TECHNICIANS pushed to the foot and a huge empty middle: "Awkward spacing"): the groups are laid out in columns and the tiles scaled, choosing the
-// layout with the biggest tiles that puts every group inside the pane at once — and the WINDOW then shrinks to that layout (width and height), sections top-aligned
-// close together, tiles a fixed width (never stretched wide to fill a sparse row), so a small roster is a compact pane, not a tall empty one. The content is inset
-// from both slanted edges, so no header or tile crosses the diagonal. Sizes are the agent's, provisional. A roster that cannot fit even at the smallest tile keeps
-// that tile, takes the whole room, and scrolls with no bar shown (game.html).
+// THE GRID FITS THE TOP ELEMENTS (owner 2026-12-24, of sv: "make it fit the top elements so the menu doesn't appear smaller than them"):
+// the pane is ALWAYS the full command-center width (header/squad/filter row width), never a smaller box under them. Cards stretch
+// proportionately to fill that width exactly (1fr columns), height adjusts to the room, content scales with the card (cqh in CSS),
+// little white space, no empty interior. Too-big roster: smallest tiles, invisible scroll.
 let _ccFitSig = "";
 function _ccGridFit(grid, groups) {
-    // the room there is, from the body (not the grid's own box: the window is sized to its content below, so its box would shrink the next fit)
     const body = document.getElementById("ccBody"), sq = document.getElementById("ccSquadBoxWrap"), fl = document.getElementById("ccFilters");
-    const W = body && body.clientWidth ? Math.min(1020, body.clientWidth - 48) : grid.clientWidth || 0;
-    const H = body && body.clientHeight && sq && fl ? body.clientHeight - sq.offsetHeight - fl.offsetHeight - 46 : grid.clientHeight || 0;   // the two row gaps and the foot margin
-    if (!W || !H || !groups.length) return;
-    const padX = 56, padY = 30, innerW = W - padX * 2, innerH = H - padY;   // 56: clear of the pane's slant at the top corner, where a header would cross it
+    const W = body && body.clientWidth ? body.clientWidth - 20 : grid.clientWidth || 0;
+    const H = body && body.clientHeight && sq && fl ? body.clientHeight - sq.offsetHeight - fl.offsetHeight - 32 : grid.clientHeight || 0;
+    if (!W || !H) return;
+    const padX = 16, padY = 28, innerW = W - padX * 2, innerH = H - padY;
     let best = null;
-    for (let gcols = 1; gcols <= 4 && gcols <= groups.length; gcols++) for (let cols = 1; cols <= 7; cols++) {
-        const gap = 10, ggap = 20;
-        const tileW = Math.min(190, Math.floor((innerW - (gcols - 1) * ggap - gcols * (cols - 1) * gap) / (gcols * cols)));
-        if (tileW < 128) continue;
-        for (let tileH = 112; tileH >= 72; tileH -= 2) {
-            const s = tileH / 112, head = Math.round(30 * Math.max(0.72, s)), rowGap = Math.round(16 * s);
-            let total = 0;
-            for (let i = 0; i < groups.length; i += gcols) {
-                let chunk = 0;
-                for (let j = i; j < Math.min(i + gcols, groups.length); j++) { const rows = Math.ceil(groups[j].rows.length / cols); chunk = Math.max(chunk, head + rows * tileH + (rows - 1) * gap); }
-                total += chunk + (i ? rowGap : 0);
-            }
-            if (total > innerH) continue;
-            let empty = 0; for (const g of groups) empty += Math.ceil(g.rows.length / cols) * cols - g.rows.length;
-            const winW = padX * 2 + gcols * (cols * tileW + (cols - 1) * gap) + (gcols - 1) * ggap, winH = total + padY;
-            // biggest tiles first, then the compact balanced pane: few empty slots, little window area, tiles near their natural width
-            const score = tileH * 1000 - empty * 26 - (winW * winH) / 9000 - Math.abs(tileW - 182) * 0.5 - gcols * 4;
-            if (!best || score > best.score) best = { score, gcols, cols, tileH, tileW, s, winW, winH };
-            break;   // the tallest tile that fits this layout; a shorter one never wins
+    if (groups.length) for (let gcols = 1; gcols <= 4 && gcols <= groups.length; gcols++) for (let cols = 1; cols <= 7; cols++) {
+        const gap = 10, ggap = 14, head = 30, rowGap = 12;
+        const tileW = (innerW - (gcols - 1) * ggap - gcols * (cols - 1) * gap) / (gcols * cols);   // exact fill of the full width
+        if (tileW < 218 || tileW > 460) continue;
+        // rows per stacked chunk of sections; height that fits the room
+        let chunks = [];
+        for (let i = 0; i < groups.length; i += gcols) {
+            let rows = 0; for (let j = i; j < Math.min(i + gcols, groups.length); j++) rows = Math.max(rows, Math.ceil(groups[j].rows.length / cols));
+            chunks.push(rows);
         }
+        const rowTotal = chunks.reduce((a, b) => a + b, 0), fixed = chunks.length * head + (chunks.length - 1) * rowGap + chunks.reduce((a, r) => a + (r - 1) * gap, 0);
+        const maxH = (innerH - fixed) / rowTotal;
+        if (maxH < 104) continue;
+        const tileH = Math.round(Math.min(tileW / 2.35, maxH, 176));
+        if (tileH < 104) continue;
+        const total = fixed + rowTotal * tileH;
+        let empty = 0; for (const g of groups) empty += Math.ceil(g.rows.length / cols) * cols - g.rows.length;
+        const aspect = tileW / tileH;
+        // proportionate cards first (aspect ~2.35), few empty slots, height well used but pane may end above the room's foot
+        const score = -Math.abs(aspect - 2.35) * 150 - empty * 95 - Math.max(0, innerH - total) * 0.22 - Math.abs(tileW - 330) * 0.18;
+        if (!best || score > best.score) best = { score, gcols, cols, tileW: Math.round(tileW), tileH, s: tileH / 124, winW: W, winH: total + padY, scroll: false };
     }
-    if (!best) {   // too many followers for the room even small: smallest tiles, most columns, the whole room, invisible scroll
-        let cols = 7; while (cols > 1 && (innerW - (cols - 1) * 10) / cols < 128) cols--;
-        best = { gcols: 1, cols, tileH: 72, tileW: Math.min(190, Math.floor((innerW - (cols - 1) * 10) / cols)), s: 72 / 112, winW: W, winH: H };
+    if (!best) {
+        let cols = 7; while (cols > 1 && (innerW - (cols - 1) * 10) / cols < 218) cols--;
+        const tileW = Math.floor((innerW - (cols - 1) * 10) / cols);
+        best = { gcols: 1, cols, tileW, tileH: 112, s: 112 / 124, winW: W, winH: H, scroll: !!groups.length };
     }
     const s = best.s, vars = {
         "--rg-gcols": best.gcols, "--rg-cols": best.cols, "--rg-w": best.tileW + "px", "--rg-h": best.tileH + "px", "--rg-s": s.toFixed(3),
-        "--rg-gap": Math.round(10 * Math.max(0.7, s)) + "px", "--rg-ggap": "20px",
-        "--rg-head": Math.round(18 * Math.max(0.78, s)) + "px", "--rg-thumb": Math.round(47 * s) + "px",
-        "--rg-name": (14 * Math.max(0.75, s)).toFixed(1) + "px", "--rg-eqh": Math.round(20 * Math.max(0.65, s)) + "px",
-        "--rg-cls": Math.round(22 * Math.max(0.75, s)) + "px",
+        "--rg-gap": "10px", "--rg-ggap": "14px",
+        "--rg-head": "18px", "--rg-thumb": Math.round(best.tileH) + "px",
+        "--rg-name": "19px", "--rg-eqh": "26px",
+        "--rg-cls": Math.round(24 * Math.max(0.85, Math.min(1.3, s))) + "px",
     };
     const sig = W + "x" + H + "|" + groups.map(g => g.rows.length).join(",") + "|" + JSON.stringify(vars) + "|" + best.winW + "x" + best.winH;
     if (sig === _ccFitSig) return; _ccFitSig = sig;
     for (const k in vars) grid.style.setProperty(k, String(vars[k]));
-    grid.style.width = best.winW + "px"; grid.style.height = best.winH + "px";   // the window fits its content (the pane behind it the same, or the glass would stretch past it)
+    grid.style.width = best.winW + "px"; grid.style.height = best.winH + "px";
+    grid.classList.toggle("rg-scroll", best.scroll);
+    grid.querySelectorAll(".cc-group-cards").forEach(cards => { for (let i = 0; i < cards.children.length; i++) cards.children[i].style.gridColumn = ""; });
     const pane = document.getElementById("ccStripPane"); if (pane) { pane.style.width = best.winW + "px"; pane.style.height = best.winH + "px"; }
-    grid.setAttribute("data-fit", best.gcols + "x" + best.cols + "@" + best.tileH);
+    grid.setAttribute("data-fit", best.gcols + "x" + best.cols + "@" + best.tileW + "x" + best.tileH);
 }
 function _ccDrawGrid(grid) {
     const car = ccCarousel(), gl = car && ccGlass(), rows = car ? _ccStripUnits().map(ccRow) : ccUnits(ccFilter).map(ccRow).sort((a, b) => (b.evolved - a.evolved) || (b.level - a.level));
@@ -717,7 +718,7 @@ function _ccYouThumb(cv) {
 }
 function _ccMakeCard(r) {
     const card = _ccEl("div", "cc-card"); card._unit = r.unit;
-    const cv = _ccEl("canvas", "cc-thumb"); cv.width = 72; cv.height = 72; card.appendChild(cv); card._cv = cv;
+    const cv = _ccEl("canvas", "cc-thumb"); cv.width = 160; cv.height = 160; card.appendChild(cv); card._cv = cv;
     const mid = _ccEl("div", "cc-mid");
     mid.appendChild(_ccEl("div", "cc-name")); mid.appendChild(_ccEl("div", "cc-sub")); mid.appendChild(_ccEl("div", "cc-status"));
     const bar = _ccEl("div", "cc-bar"); bar.appendChild(_ccEl("i")); bar.appendChild(_ccEl("em", "cc-hpn")); mid.appendChild(bar);   // its health: a mini bar with the numbers in it (12/20), yellow under half, red under a quarter (the owner, 2026-11-01)
@@ -730,6 +731,10 @@ function _ccMakeCard(r) {
     // NO dice icon on command-center roster cards (owner 2026-12-24: "I do not want the dice icon there") — the die lives
     // inside the creature view (INFO pop-out, js/unitinfo.js) and on the battle roster / mini squad roster (js/cardfan.js).
     const inf = _ccEl("button", "cc-info", "INFO"); inf.setAttribute("aria-label", "Info"); _ccClick(inf, () => { if (typeof unitInfoOpen === "function") unitInfoOpen(r.unit); }); card.appendChild(inf);
+    // DICE › (the owner, 2026-12-24 evening: "each of those little grid lines needs to have a way to inspect the dice"): a subtle TEXT button on each
+    // grid cell opening that follower's dice-core inspect. Deliberately not a dice icon/badge on the card — earlier the same day he said "I do not want
+    // the dice icon there" (above); the die picture itself stays inside the creature view / inspect panel it opens.
+    const db = _ccEl("button", "cc-dicebtn", "DICE \u203a"); db.setAttribute("aria-label", "Inspect dice"); _ccClick(db, () => { if (typeof unitInfoOpenDice === "function") unitInfoOpenDice(r.unit); else if (typeof unitInfoOpen === "function") unitInfoOpen(r.unit); }); card.appendChild(db);
     cv.title = "INFO"; _ccClick(cv, () => { if (typeof unitInfoOpen === "function") unitInfoOpen(r.unit); });
     _ccClick(card, () => {
         if (ccDragJustEnded()) return;   // (the click after a drop is not a tap)
@@ -743,7 +748,7 @@ function _ccUpdateCard(card, r) {
     if (typeof cardArtUnitClass === "function") cardArtMark(card, cardArtUnitClass(r.unit));   // its backdrop: its element's texture under its class's (js/cardart.js)
     const no = card.querySelector(".cc-no"); if (no) { const n = typeof partyIsMember === "function" && partyIsMember(r.unit) && r.unit.partySlot !== undefined ? String(r.unit.partySlot + 1) : ""; if (no.textContent !== n) no.textContent = n; }
     _ccNameSet(card.querySelector(".cc-name"), r.name);
-    card.querySelector(".cc-sub").textContent = _ccElLabel(r.element) + " · LV " + r.level;
+    card.querySelector(".cc-sub").textContent = _ccElLabel(r.element) + " · LV " + r.level + " · HP " + Math.max(0, Math.round(r.unit.health || 0)) + "/" + Math.max(1, Math.round(r.unit.maxHealth || 1));
     { const bar = card.querySelector(".cc-bar"), u = r.unit, hpN = Math.max(0, Math.round(u.health || 0)), mxN = Math.max(1, Math.round(u.maxHealth || 1)), cls = "cc-bar" + (r.hp > 0.5 ? "" : r.hp > 0.25 ? " mid" : " low");
       bar.querySelector("i").style.width = Math.round(r.hp * 100) + "%"; if (bar.className !== cls) bar.className = cls; const n = bar.querySelector(".cc-hpn"); if (n && n.textContent !== hpN + "/" + mxN) n.textContent = hpN + "/" + mxN;
       const xb = card.querySelector(".cc-xp"), p = xb && typeof xpProgress === "function" ? xpProgress(u) : null;
@@ -816,7 +821,7 @@ function _ccEggPic(cv, f) {
 function _ccThumb(cv, f) {
     const g = cv.getContext && cv.getContext("2d"); if (!g) return; g.clearRect(0, 0, cv.width, cv.height); cv._ccEggFor = null;
     const d = f.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[f.evolved] : null, im = d && typeof _evoImg === "function" ? _evoImg(d) : null;
-    if (im) { try { const C = d.cell || 144, k = C / 144; evoCellPart(g, im, d.sheet, C, 0, 2, 8 * k, 6 * k, 128 * k, 128 * k, 0, 0, cv.width, cv.height); return; } catch (e) {} }   // (the form's own cell: the Electro Skink's is 192)
+    if (im) { try { const C = d.cell || 144, k = C / 144; evoCellPart(g, im, d.sheet, C, 0, 2, (cv.width > 72 ? 17 : 8) * k, (cv.width > 72 ? 13 : 6) * k, (cv.width > 72 ? 110 : 128) * k, (cv.width > 72 ? 112 : 128) * k, 0, 0, cv.width, cv.height); return; } catch (e) {} }   // (the form's own cell: the Electro Skink's is 192)
     if (!d) { let got = 0; try { got = _ccEggPic(cv, f); } catch (e) {} if (got === 2) return;
         if (typeof _hdImg === "function" && typeof setTimeout === "function") { cv._ccEggFor = f; let n = 0; const again = () => { if (cv._ccEggFor !== f) return; let ok = 0; try { ok = _ccEggPic(cv, f); } catch (e) {} if (ok === 2) cv._ccEggFor = null; else if (++n < CC_EGG_PIC.tries) setTimeout(again, CC_EGG_PIC.wait); }; setTimeout(again, CC_EGG_PIC.wait); }
         if (got) return; }   // (its portrait still loading: the sheet's frame, else the orb below, meanwhile)
