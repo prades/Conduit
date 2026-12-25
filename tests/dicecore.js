@@ -48,6 +48,13 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(run(`diceCoreOf({ evolved: 'jellyram' }).family`), 'jelly', 'Jelly Ram');
         same(run(`diceCoreOf({ evolved: 'thunderhead' }).family`), 'elemental', 'Thunderhead');
         same(run(`diceCoreOf({}).unformed`), true, 'unevolved unformed');
+        // owner playtest 2026-12-24 "it's all d8s": a robot egg's destined form picks its shape, not the elemental default
+        same(run(`diceCoreOf({ circuitEggOf: 'jellyram' }).family`), 'jelly', 'robot egg of Jelly Ram is the d10');
+        same(run(`diceCoreOf({ circuitEggOf: 'hammerslug' }).family`), 'mollusk', 'robot egg of Hammer Slug is the d6');
+        same(run(`diceCoreOf({ circuitEggOf: 'jellyram' }).unformed`), false, 'destined egg is formed');
+        same(run(`diceCoreOf({ element: 'core', role: 'brawler' }).family`), 'jelly', 'unevolved core brawler destined Jelly Ram d10');
+        same(run(`diceCoreOf({ element: 'core', role: 'camper' }).family`), 'mollusk', 'unevolved core technician destined Hammer Slug d6');
+        ok(/dc-shapes/.test(rd('js/dicecore.js')) && /THE SHAPES/.test(rd('js/dicecore.js')), 'inspect panel shows all four shapes side by side');
         const unmapped = J(`Object.keys(EVOLUTIONS).filter(id => !DICE_FORM_FAMILY[id])`);
         same(unmapped.join(), '', 'every form mapped (provisional): ' + unmapped.join());
     });
@@ -178,24 +185,24 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(out.live3.length, 2, 'scheduled roll + upgrade bonus face stack');
     });
     console.log('\nBEHAVIOR TRAITS = THE PLAY STYLES (owner 2026-12-24)');
-    check('16 expert layouts exact: TANK blocks, CAUTIOUS avoids/no DOUBLE, RECKLESS 2 FUMBLE, BALANCED extra STEADY; signature+COIL kept', () => {
+    check('16 expert layouts exact: TANK blocks, CAUTIOUS avoids/no DOUBLE, RECKLESS one hurtful FUMBLE, BALANCED extra STEADY; signature+COIL kept', () => {
         const L = J(`DICE_TRAIT_LAYOUTS`);
         const want = {
             mollusk: { tank: 'block,block,drawin,charge,coil,shell', cautious: 'block,phase,drawin,steady,coil,shell',
-                reckless: 'double,power,fumble,fumble,coil,shell', balanced: 'block,drawin,steady,steady,coil,shell' },
+                reckless: 'double,power,drawin,fumble,coil,shell', balanced: 'block,drawin,steady,steady,coil,shell' },
             spineleg: { tank: 'block,block,power,pierce,stride,flurry,steady,coil', cautious: 'phase,phase,power,pierce,stride,flurry,steady,coil',
-                reckless: 'double,double,power,pierce,flurry,fumble,fumble,coil', balanced: 'double,power,pierce,stride,flurry,steady,steady,coil' },
+                reckless: 'double,double,power,pierce,flurry,stride,fumble,coil', balanced: 'double,power,pierce,stride,flurry,steady,steady,coil' },
             elemental: { tank: 'block,block,phase,surge,stride,burst,steady,coil', cautious: 'phase,phase,charge,surge,stride,burst,steady,coil',
-                reckless: 'double,burst,surge,charge,phase,fumble,fumble,coil', balanced: 'phase,charge,surge,stride,burst,steady,steady,coil' },
+                reckless: 'double,burst,surge,charge,phase,stride,fumble,coil', balanced: 'phase,charge,surge,stride,burst,steady,steady,coil' },
             jelly: { tank: 'absorb,absorb,absorb,block,block,wobble,sting,charge,steady,coil',
                 cautious: 'absorb,absorb,wobble,wobble,phase,phase,sting,charge,steady,coil',
-                reckless: 'absorb,absorb,wobble,power,power,fumble,fumble,sting,charge,coil',
+                reckless: 'absorb,absorb,absorb,wobble,power,power,fumble,sting,charge,coil',
                 balanced: 'absorb,absorb,wobble,wobble,sting,charge,steady,steady,steady,coil' },
         };
         for (const fam of Object.keys(want)) for (const tr of Object.keys(want[fam])) {
             same(L[fam][tr].join(), want[fam][tr], fam + '/' + tr);
             same(L[fam][tr].filter(x => x === 'coil').length, 1, fam + '/' + tr + ' one COIL');
-            if (tr === 'reckless') same(L[fam][tr].filter(x => x === 'fumble').length, 2, fam + ' reckless exactly 2 FUMBLE');
+            if (tr === 'reckless') same(L[fam][tr].filter(x => x === 'fumble').length, 1, fam + ' reckless exactly one hurtful FUMBLE');
             if (tr === 'balanced') ok(L[fam][tr].filter(x => x === 'steady').length >= 2, fam + ' balanced extra STEADY');
             if (tr === 'cautious') ok(!L[fam][tr].includes('double'), fam + ' cautious never DOUBLE');
             if (tr === 'tank') ok(L[fam][tr].filter(x => x === 'block').length >= 2, fam + ' tank BLOCK faces');
@@ -262,10 +269,26 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             diceBattleEnd(); return { m0, m1, m2, r1, r2, rb, mb, bl, rc, mc, mc2, rd2, md, cut0, cut1, re, expired }; })()`);
         same(out.m0, 1.25, 'POWER x1.25'); same(out.m1, 1.5, 'TEMPER: stronger POWER x1.5'); same(out.m2, 1.75, 'duplicate stacks +0.25');
         same(out.rb.face, 'power', 'STEADY becomes POWER'); same(out.mb, 1.5, '...tempered POWER'); ok(/POWER TEMPERED/.test(out.bl), 'label says TEMPERED');
-        same(out.mc, 0.75, 'FUMBLE x0.5 -> x0.75 toward neutral'); same(out.mc2, 1, 'second copy reaches neutral');
+        same(out.mc, 1, 'hurtful FUMBLE x0.75 + TEMPER = x1.0'); same(out.mc2, 1.25, 'second copy x1.25; recoil unchanged');
         same(out.rd2.gained, true, 'no live face gains POWER'); same(out.md, 1.25, 'gained POWER x1.25');
         same(out.cut0, 0.7, 'BLOCK cut'); same(out.cut1, 0.6, 'tempered BLOCK cuts deeper');
         same(out.expired, 1, 'temper lasts the round only');
+    });
+    check('hurtful FUMBLE recoil (owner+expert 2026-12-24): x0.75, 10% max HP once a round, floor 1 HP, TEMPER does not shrink it', () => {
+        const out = J(`(function(){ diceBattleBegin(3);
+            const u = { evolved: 'quillstone', element: 'fire', role: 'brawler', playStyle: 'aggressive', health: 100, maxHealth: 100, x: 0, y: 0 };
+            const f = diceFacesOf(u); diceRoll(u, false, () => (f.indexOf('fumble') + 0.5) / f.length);
+            const mult = diceDamageMult(u), r1 = diceFumbleRecoil(u), hp1 = u.health, r2 = diceFumbleRecoil(u);
+            const v = { evolved: 'quillstone', element: 'fire', role: 'brawler', playStyle: 'aggressive', health: 5, maxHealth: 100, x: 0, y: 0 };
+            diceRoll(v, false, () => (f.indexOf('fumble') + 0.5) / f.length); diceTemperApply(v);
+            const vm = diceDamageMult(v), rv = diceFumbleRecoil(v), vhp = v.health;
+            const w = { evolved: 'quillstone', element: 'fire', role: 'brawler', playStyle: 'aggressive', health: 100, maxHealth: 100, x: 0, y: 0 };
+            const rw = diceFumbleRecoil(w);   // no live FUMBLE / no attack: no recoil
+            diceBattleEnd(); return { mult, r1, hp1, r2, vm, rv, vhp, rw, whp: w.health }; })()`);
+        same(out.mult, 0.75, 'FUMBLE x0.75'); same(out.r1, 10, 'recoil 10% max HP'); same(out.hp1, 90, 'hp after');
+        same(out.r2, 0, 'once a round'); same(out.vm, 1, 'TEMPER x1.0'); same(out.rv, 4, 'recoil floors at 1 HP, TEMPER unchanged');
+        same(out.vhp, 1, 'never self-KO'); same(out.rw, 0, 'no live face no recoil'); same(out.whp, 100, 'untouched');
+        ok(/diceFumbleRecoil\(source\)/.test(rd('js/helpers.js')), 'recoil wired into applyDamage (attacking)');
     });
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');
     failLoudExit(failures);
