@@ -4,6 +4,10 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
+### Build `2026-11-17uv` · branch `claude/zen-cerf-3m8mq5` (its `2026-11-17us` and `ut` over main's `2026-11-17ur`) · THE TWO MERGED WITH QUILLSTONE THE GOLEM
+- **Changed:** nothing in play beyond `us`, `ut` and `ur` below. `tests/market.js` reads the big view's card and the pane beside it (the old text box went in `us`); `tests/cards.js` the ward's words.
+- **Known:** `tests/party.js`, "a posted follower sent at a creature", misses at random, on main's `ur` too (2 of its 4 runs seen); real-time orders, not touched here.
+
 ### Build `2026-11-17ut` · branch `claude/zen-cerf-3m8mq5` (over its `2026-11-17us`) · NO DICE BEFORE ROUND 3
 - **The ask** (the owner): "the enemy player got a roll first [...] you don't even need dice rolls in the beginning two turns"; "no dice rolls until [...] the beginning of the third turn, I think".
 - **Changed:** round 1's one roll a side is off, for you and the robots alike. The first dice are round 3's, everyone's at once, then every second round as before.
