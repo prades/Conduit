@@ -115,6 +115,7 @@ function cardShapeFor(f, kind, id, aim) {
     const q = E ? _csSq(E) : null;
     if (def.ult && def.reach && (q || T) && !(E && typeof cardBattlePassCast === "function" && cardBattlePassCast(f, E))) { const P = q || T; if (Math.hypot(P[0] - A[0], P[1] - A[1]) > V(def.reach) + 0.05) return bad("OUT OF ITS REACH"); if (!_csSees(A[0], A[1], P[0], P[1])) return bad("IT CANNOT SEE THERE"); }   // (PASSING BY, 2026-12-20: a single-target Ultimate at one that passed it, from afar: no reach here, judged on its way, js/cardbattle.js _cbPassing)   // (an Ultimate goes off from where it stands: no walk first, §11.17)
     if (def.noBoss && E && (E.bossName || E.bossId || E.isBoss)) return bad("NOT A BOSS");
+    if (def.kind === "one" && def.lasts === "sta" && E && typeof cardUltHoldOk === "function" && !cardUltHoldOk(E)) return bad("JUST LET GO · SAFE FOR NOW");   // (CONSUME: SAFE AFTER RELEASE, js/cardults.js)
     switch (def.kind) {
     case "one": {
         S.hit = [q]; S.main = E; S.mask = [E]; S.aim = [E];

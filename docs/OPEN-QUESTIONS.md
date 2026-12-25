@@ -10,6 +10,8 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Open 2026-12-21, the card shop in glass** (build `2026-11-17mt`; `CARD-SHOP.md` §5): the agent's, to approve or change: the Stocker's nine lines (three a tab), TODAY'S MOVERS as the five cards furthest from their usual price (the market has no "day": a new game shows none moved), the pack tiles' teal and violet (the reveal's pack edge stays yellow for Pack 1).
 
+**Closed 2026-12-21, the hold that never ends** (`CARD-BATTLES.md` "None held is prey"): the FROST MAW's ABSOLUTE ZERO swallowed your squad again the round it was let go, for good. The owner: "Safe after release": one let go by a hold cannot be held again that round nor the next (`DECISION-LOG.md`). Still the agent's: the words JUST LET GO · SAFE FOR NOW.
+
 **Open 2026-11-27, the enemies' attacks in 3D** (built on branch `claude/battle-anims-enemies`, no build yet; `VIEW-3D.md` §4.7, the enemy line; videos for the owner). The looks are proposed, not approved. The agent's choices, to confirm or change:
 1. **The bite's look:** the game has no effect for a bite, so the 3D draws one: the snap of the sickle jaws (pale sweeps meeting, a red flash) and two red cuts across the one it hit, laid flat to the camera, with sparks and dust. Red is the bite telegraph's enemy red (`#ff4a3a`).
 2. **Who a bite hit** is read from the game: the one whose health fell as it landed (its target, or another of yours in reach; you: your last hit's frame). A bite that lands on no one is drawn as the snap alone.
