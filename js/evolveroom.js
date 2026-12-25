@@ -207,8 +207,8 @@ function _erBuild() {
 function _erTabs() {
     const R = EVOROOM, E = R.E; if (!E) return; E.cls.textContent = "";
     for (const id of _erRoles()) {
-        const st = typeof ATTACK_STYLES !== "undefined" ? ATTACK_STYLES.find(s => s.id === id) : null, ic = typeof CC_CLASS_ICON !== "undefined" ? CC_CLASS_ICON[id] : null, on = id === R.role, own = id === _erRoleOf(R.f);
-        const b = _erEl("button", "er-tab" + (on ? " on" : "") + (own ? " own" : ""), (ic && typeof cardIconSvg === "function" ? cardIconSvg(ic[0]) : "") + "<span>" + _erTx(st ? st.label : roleLabel(id)) + "</span>" + (own ? "<i>NOW</i>" : ""));
+        const st = typeof ATTACK_STYLES !== "undefined" ? ATTACK_STYLES.find(s => s.id === id) : null, ic = typeof CLASS_ICON !== "undefined" && typeof iconSVG === "function" ? iconSVG(CLASS_ICON[id], (typeof CARD_FACE_ROLE !== "undefined" && CARD_FACE_ROLE[id]) || "#5ff0ff", 22) : "", on = id === R.role, own = id === _erRoleOf(R.f);
+        const b = _erEl("button", "er-tab" + (on ? " on" : "") + (own ? " own" : ""), ic + "<span>" + _erTx(st ? st.label : roleLabel(id)) + "</span>" + (own ? "<i>NOW</i>" : ""));
         b.type = "button"; b.setAttribute("data-role", id); b.setAttribute("role", "tab"); b.setAttribute("aria-selected", on ? "true" : "false");
         b.setAttribute("aria-label", (st ? st.label : id) + (own ? " · ITS CLASS NOW" : " · ITS FORMS ON THE WHEEL, ITS CLASS IF IT EVOLVES AS ONE"));
         if (st) b.style.setProperty("--k", st.col);
@@ -216,12 +216,14 @@ function _erTabs() {
     }
 }
 // the tags over the forms: an element's name (the form's, on the one under the pointer), a lock on one it cannot take yet; the empty place has none
+function _erElGem(el, px) { return typeof iconSVG === "function" && typeof ELEMENT_ICON !== "undefined" ? iconSVG(ELEMENT_ICON[el] || "neutral", typeof energyColor === "function" && el && el !== "none" ? energyColor(el) : "#dfe7f5", px) : ""; }   // (an element's gem, a coloured square before: 2026-12-25)
+function _erLock(px) { return typeof iconSVG === "function" ? iconSVG("lock", "#b9c8e8", px) : _ER_LOCK; }
 function _erTagsBuild() {
     const R = EVOROOM, E = R.E; if (!E) return; E.tags.textContent = ""; R.tagEls = [];
     R.places.forEach((p, k) => {
         if (!p.d) { R.tagEls.push(null); return; }
         const t = _erEl("button", "er-tag" + (p.lit ? "" : " lock")); t.type = "button"; t.setAttribute("data-k", String(k)); t.style.setProperty("--c", p.col);
-        t.innerHTML = '<i>' + (p.lit ? "" : _ER_LOCK) + '</i><span></span>'; E.tags.appendChild(t); R.tagEls.push(t);
+        t.innerHTML = '<i>' + (p.lit ? _erElGem(p.el, 20) : _erLock(18)) + '</i><span></span>'; E.tags.appendChild(t); R.tagEls.push(t);
     });
 }
 function _erTagsPlace() {
@@ -382,9 +384,9 @@ function _erPane() {
     if (!p.d) {   // the follower as it is
         const held = typeof energyHeldElements === "function" ? energyHeldElements() : [], name = String(f.name || (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "YOUR FOLLOWER")).toUpperCase();
         const A = _erAtks(f); E.atkL.innerHTML = _erAtkHTML(A.basic); E.atkR.innerHTML = _erAtkHTML(A.second); E.wk.innerHTML = "";
-        E.paneIn.innerHTML = '<div class="er-hd"><i class="er-gem"></i><b>' + _erTx(name) + '</b><small>' + _erTx(lab(_erRoleOf(f))) + ' \u00b7 LV ' + (f.level || 1) + ' \u00b7 ' + (energyEvolveWhyNot(f, null) ? "NOT READY" : "READY TO EVOLVE") + '</small></div>' + _erPassiveHTML(f)
+        E.paneIn.innerHTML = '<div class="er-hd"><i class="er-gem">' + _erElGem(f.element, 28) + '</i><b>' + _erTx(name) + '</b><small>' + _erTx(lab(_erRoleOf(f))) + ' \u00b7 LV ' + (f.level || 1) + ' \u00b7 ' + (energyEvolveWhyNot(f, null) ? "NOT READY" : "READY TO EVOLVE") + '</small></div>' + _erPassiveHTML(f)
             + '<p class="er-say">Turn the wheel: your follower becomes each form as it comes round, its stats here and its attacks round it. A lit form can be taken: it gives up one energy card of its element, for good. A dim one needs that card. The tabs at the top put another class\'s forms on the wheel: it becomes that class if it evolves as one.</p>'
-            + '<div class="er-k">YOUR ENERGY CARDS</div><div class="er-chips">' + (held.length ? held.map(el => '<span style="--c:' + energyColor(el) + '">' + _erTx(energyLabel(el)) + ' \u00d7' + energyCount(el) + '</span>').join("") : '<span class="none">NONE \u00b7 THEY COME IN PACKS</span>') + '</div>'
+            + '<div class="er-k">YOUR ENERGY CARDS</div><div class="er-chips">' + (held.length ? held.map(el => '<span style="--c:' + energyColor(el) + '">' + _erElGem(el, 17) + _erTx(energyLabel(el)) + ' \u00d7' + energyCount(el) + '</span>').join("") : '<span class="none">NONE \u00b7 THEY COME IN PACKS</span>') + '</div>'
             ;
         _erUltBox(A.ult, f.evolved || null);
         E.acc.className = "er-acc dim"; E.acc.disabled = true; E.acc.innerHTML = "<b>TURN THE WHEEL TO CHOOSE</b>"; E.acc.setAttribute("aria-label", "TURN THE WHEEL TO CHOOSE A FORM");
@@ -395,13 +397,13 @@ function _erPane() {
     const sub = [energyLabel(p.el), famL, L(typeof dmgFormType === "function" ? dmgFormType(g, "main") : null)].filter(Boolean).join(" \u00b7 ");
     const row = typeof dmgRow === "function" && fam ? dmgRow(g) : null;
     const A = _erAtks(g); E.atkL.innerHTML = _erAtkHTML(A.basic); E.atkR.innerHTML = _erAtkHTML(A.second); E.wk.innerHTML = _erWkHTML(row);
-    E.paneIn.innerHTML = '<div class="er-hd"><i class="er-gem"></i><b>' + _erTx(String(p.d.name).toUpperCase()) + '</b><small>' + _erTx(sub) + '</small></div>' + _erPassiveHTML(g)
+    E.paneIn.innerHTML = '<div class="er-hd"><i class="er-gem">' + _erElGem(p.el, 28) + '</i><b>' + _erTx(String(p.d.name).toUpperCase()) + '</b><small>' + _erTx(sub) + '</small></div>' + _erPassiveHTML(g)
         + '<div class="er-stats">' + _erRows(g).map(r => '<div class="er-st"><span>' + r[0] + '</span><i><b style="width:' + Math.round(Math.max(0.03, Math.min(1, r[1])) * 100) + '%"></b></i><em>' + _erTx(r[2]) + '</em></div>').join("") + '</div>'
         ;
     _erUltBox(A.ult, p.d.id);
     const turns = R.role !== _erRoleOf(f), cost = p.gift ? "THE CRYSTAL'S " + energyLabel(p.el) + " CARD" : "GIVES UP 1 " + energyLabel(p.el) + " ENERGY CARD";
-    if (p.lit) { E.acc.className = "er-acc"; E.acc.disabled = false; E.acc.innerHTML = "<b>ACCEPT \u00b7 EVOLVE</b><small>" + (turns ? "BECOMES A " + _erTx(lab(R.role)) + " \u00b7 " : "") + _erTx(cost) + " \u00b7 CAN'T BE UNDONE</small>"; E.acc.setAttribute("aria-label", "ACCEPT: EVOLVE INTO THE " + String(p.d.name).toUpperCase() + (turns ? ", A " + lab(R.role) : "") + " · " + cost + " · CAN'T BE UNDONE"); }
-    else { E.acc.className = "er-acc dim lock"; E.acc.disabled = true; E.acc.innerHTML = "<b>" + _ER_LOCK + " LOCKED</b><small>" + _erTx(p.why || "") + "</small>"; E.acc.setAttribute("aria-label", "LOCKED: " + (p.why || "")); }
+    if (p.lit) { E.acc.className = "er-acc"; E.acc.disabled = false; E.acc.innerHTML = "<b>" + (typeof iconSVG === "function" ? iconSVG("up", "#4dffa6", 26) : "") + "ACCEPT \u00b7 EVOLVE</b><small>" + (turns ? "BECOMES A " + _erTx(lab(R.role)) + " \u00b7 " : "") + _erTx(cost) + " \u00b7 CAN'T BE UNDONE</small>"; E.acc.setAttribute("aria-label", "ACCEPT: EVOLVE INTO THE " + String(p.d.name).toUpperCase() + (turns ? ", A " + lab(R.role) : "") + " · " + cost + " · CAN'T BE UNDONE"); }
+    else { E.acc.className = "er-acc dim lock"; E.acc.disabled = true; E.acc.innerHTML = "<b>" + _erLock(20) + " LOCKED</b><small>" + _erTx(p.why || "") + "</small>"; E.acc.setAttribute("aria-label", "LOCKED: " + (p.why || "")); }
 }
 // for the tests: what the room shows
 function evolveRoomInfo() {

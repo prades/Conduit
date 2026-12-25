@@ -10,8 +10,9 @@
 const UI_FONT = '"DejaVu Sans","Segoe UI",system-ui,sans-serif';
 const UI_TEAL = "#19e6c1", UI_GOLD = "#ffe733", UI_VIOLET = "#a64dff", UI_ICE = "#8fe3ff", UI_RED = "#ff4a1c", UI_INK = "#05070f";
 
-function uiFont(px)  { return "italic 900 " + Math.round(px) + "px " + UI_FONT; }
-function uiMono(px)  { return "bold " + Math.round(px) + "px monospace"; }
+function _uiGl() { return typeof glassOn === "function" && glassOn(); }   // (the glass look's own lettering on the canvas too, 2026-12-25)
+function uiFont(px)  { return _uiGl() ? "italic 800 " + Math.round(px) + 'px "GL Saira",' + UI_FONT : "italic 900 " + Math.round(px) + "px " + UI_FONT; }
+function uiMono(px)  { return _uiGl() ? "600 " + (Math.round(px) + 1) + 'px "GL Saira",' + UI_FONT : "bold " + Math.round(px) + "px monospace"; }
 // A bigger tap target on a touch screen, the same on a desktop: sizes the panels use are multiplied by this.
 function uiScale() { return typeof canvas !== "undefined" && canvas.width < 600 ? 1.0 : 1.15; }
 
@@ -20,8 +21,22 @@ function uiSlabPath(x, y, w, h) {
     ctx.beginPath(); ctx.moveTo(x + s, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w - s, y + h); ctx.lineTo(x, y + h); ctx.closePath();
 }
 // col: the outline colour. on: filled with the colour (the active state). fill: the idle fill. dim: a disabled look.
+// (in the glass look, 2026-12-25: a slanted pane of clear glass, its sheen, its lit top edge and its edge in the colour; `on`, lit glass of the colour. A solid ground under it where `fill` was asked for,
+// so words over a busy place stay readable. No blur and no shadow: it is drawn every frame)
+function _uiGlassSlab(x, y, w, h, col, on, fill, dim) {
+    const s = Math.min(9, h * 0.16), r = Math.min(8, h * 0.2), P = (i) => { const a = x + i, b = y + i, W = w - 2 * i, H = h - 2 * i, q = Math.max(2, r - i);
+        ctx.beginPath(); ctx.moveTo(a + s + q, b); ctx.arcTo(a + W, b, a + W - s, b + H, q); ctx.arcTo(a + W - s, b + H, a, b + H, q); ctx.arcTo(a, b + H, a + s, b, q); ctx.arcTo(a + s, b, a + W, b, q); ctx.closePath(); };
+    ctx.save(); if (dim) ctx.globalAlpha = 0.45;
+    P(0); let g = ctx.createLinearGradient(0, y, 0, y + h);
+    if (on) { g.addColorStop(0, "#ffffff"); g.addColorStop(0.16, col); g.addColorStop(1, col); ctx.fillStyle = g; ctx.fill(); }
+    else { ctx.fillStyle = "rgba(10,20,44,0.72)"; ctx.fill(); g.addColorStop(0, "rgba(255,255,255,0.40)"); g.addColorStop(0.48, "rgba(255,255,255,0.10)"); g.addColorStop(0.5, "rgba(255,255,255,0.02)"); g.addColorStop(1, "rgba(120,170,255,0.14)"); ctx.fillStyle = g; ctx.fill();
+        ctx.globalAlpha *= 0.16; ctx.fillStyle = col; ctx.fill(); ctx.globalAlpha = dim ? 0.45 : 1; }
+    ctx.save(); ctx.clip(); ctx.fillStyle = "rgba(255,255,255,0.16)"; const c = x + Math.min(w * 0.16, 46), t = Math.min(w * 0.14, 34); ctx.beginPath(); ctx.moveTo(c + s * 2, y); ctx.lineTo(c + s * 2 + t, y); ctx.lineTo(c + t - s, y + h); ctx.lineTo(c - s, y + h); ctx.closePath(); ctx.fill(); ctx.restore();
+    P(0.8); ctx.lineWidth = 1.8; g = ctx.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, "#ffffff"); g.addColorStop(0.3, col); g.addColorStop(1, col); ctx.strokeStyle = g; ctx.stroke();
+    ctx.restore();
+}
 function uiSlab(x, y, w, h, col, on, fill, dim) {
-    col = col || UI_TEAL;
+    col = col || UI_TEAL; if (typeof glassOn === "function" && glassOn()) { _uiGlassSlab(x, y, w, h, col, on, fill, dim); return; }
     ctx.save();
     if (dim) ctx.globalAlpha = 0.4;
     uiSlabPath(x, y, w, h);
@@ -31,9 +46,19 @@ function uiSlab(x, y, w, h, col, on, fill, dim) {
     ctx.lineWidth = 2.5; ctx.strokeStyle = col; ctx.stroke();
     ctx.restore();
 }
+// (the big panel in the glass look: rounded clear glass dark enough to read on, a sheen across its top corner, its edge running from white into the colour)
+function _uiGlassPanel(x, y, w, h, col) {
+    const s = Math.min(16, h * 0.05), r = 14, P = i => { const a = x + i, b = y + i, W = w - 2 * i, H = h - 2 * i, q = r - i;
+        ctx.beginPath(); ctx.moveTo(a + s + q, b); ctx.arcTo(a + W, b, a + W - s, b + H, q); ctx.arcTo(a + W - s, b + H, a, b + H, q); ctx.arcTo(a, b + H, a + s, b, q); ctx.arcTo(a + s, b, a + W, b, q); ctx.closePath(); };
+    ctx.save(); P(0); ctx.fillStyle = "rgba(9,18,40,0.86)"; ctx.fill();
+    let g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, "rgba(255,255,255,0.30)"); g.addColorStop(Math.min(0.5, 90 / Math.max(1, h)), "rgba(255,255,255,0.05)"); g.addColorStop(1, "rgba(110,160,255,0.10)"); ctx.fillStyle = g; ctx.fill();
+    ctx.save(); ctx.clip(); ctx.fillStyle = "rgba(255,255,255,0.09)"; const c = x + w * 0.1, t = Math.min(90, w * 0.12), d = h * 0.3; ctx.beginPath(); ctx.moveTo(c + d, y); ctx.lineTo(c + d + t, y); ctx.lineTo(c + t, y + h); ctx.lineTo(c, y + h); ctx.closePath(); ctx.fill(); ctx.restore();
+    P(1); ctx.lineWidth = 2; g = ctx.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, "#ffffff"); g.addColorStop(0.25, col); g.addColorStop(1, "#5a7cff"); ctx.strokeStyle = g; ctx.stroke(); ctx.restore();
+}
 // The big panel: a tall slab with a dark wash, a glowing outline and an optional italic title.
 function uiPanel(x, y, w, h, col, title, titleSize) {
     col = col || UI_TEAL;
+    if (typeof glassOn === "function" && glassOn()) { _uiGlassPanel(x, y, w, h, col); if (title) uiText(title, x + 26, y + (titleSize || 30) * 0.95 + 8, titleSize || 30, "#ffffff", "left"); return; }
     ctx.save();
     const s = Math.min(18, h * 0.05);
     ctx.beginPath(); ctx.moveTo(x + s, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w - s, y + h); ctx.lineTo(x, y + h); ctx.closePath();

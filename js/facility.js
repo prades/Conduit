@@ -602,10 +602,24 @@ function _facProject(x, y, level, W, H) {
     const c = facilityInspect.cam, F = facilityGet(), cx = (F.bounds.minX + F.bounds.maxX) / 2 + c.x, cy = (F.bounds.minY + F.bounds.maxY) / 2 + c.y, z = c.z;
     return [(x - cx - (y - cy)) * _facTW() * z + W / 2, (x - cx + (y - cy)) * _facTH() * z + H / 2 - _facLevelPx(F, level) * z];
 }
+// FIT: the rooms near where you are (2026-12-25: it fitted the whole map, whose far places, the Sewers, the subway and the battle stage, are hundreds of tiles off, so the floor you stood on was off
+// the screen). Rooms whose boxes are within 8 tiles of each other are one place; a drag still pans to the others
+const FAC_NEAR = 8;
+function _facHere(F) {
+    const box = r => { let a = Infinity, b = -Infinity, c = Infinity, d = -Infinity; for (const [x, y] of r.poly) { a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); d = Math.max(d, y); } return [a, b, c, d]; };
+    const all = F.rooms.filter(_facOnMap).map(r => ({ r, b: box(r) })); if (!all.length) return [];
+    const P = typeof player !== "undefined" && player ? player : null, gap = (b, x, y) => Math.max(b[0] - x, x - b[1], b[2] - y, y - b[3], 0);
+    const at = P ? all.slice().sort((m, n) => gap(m.b, P.x, P.y) - gap(n.b, P.x, P.y))[0] : all[0], got = new Set([at]), todo = [at];
+    while (todo.length) { const m = todo.pop().b; for (const o of all) if (!got.has(o) && o.b[0] - m[1] <= FAC_NEAR && m[0] - o.b[1] <= FAC_NEAR && o.b[2] - m[3] <= FAC_NEAR && m[2] - o.b[3] <= FAC_NEAR) { got.add(o); todo.push(o); } }
+    return [...got].map(o => o.r);
+}
+function _facOnMap(r) { return !(r.raw && r.raw.stage); }   // (the battle stage is no place to walk to: docs/BATTLE-STAGE.md)
 function facilityFit(W, H) {
-    const F = facilityGet(), b = F.bounds; let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-    for (const [x, y] of [[b.minX, b.minY], [b.maxX, b.minY], [b.maxX, b.maxY], [b.minX, b.maxY]]) { const sx = (x - y) * _facTW(), sy = (x + y) * _facTH(); minX = Math.min(minX, sx); maxX = Math.max(maxX, sx); minY = Math.min(minY, sy); maxY = Math.max(maxY, sy); }
-    facilityInspect.cam = { x: 0, y: 0, z: Math.max(0.05, Math.min((W * 0.94) / (maxX - minX), (H - 100) / (maxY - minY))) }; facilityInspect.fitted = true;
+    const F = facilityGet(), b = F.bounds, tw = _facTW(), th = _facTH(); let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const r of _facHere(F)) for (const [x, y] of r.poly) { const sx = (x - y) * tw, sy = (x + y) * th - _facLevelPx(F, r.level); minX = Math.min(minX, sx); maxX = Math.max(maxX, sx); minY = Math.min(minY, sy); maxY = Math.max(maxY, sy); }
+    if (!(maxX > minX)) { minX = -tw; maxX = tw; minY = -th; maxY = th; }
+    const u = (minX + maxX) / 2 / tw, v = (minY + maxY) / 2 / th;
+    facilityInspect.cam = { x: (u + v) / 2 - (b.minX + b.maxX) / 2, y: (v - u) / 2 - (b.minY + b.maxY) / 2, z: Math.max(0.05, Math.min(1, (W * 0.9) / (maxX - minX), (H - 170) / (maxY - minY))) }; facilityInspect.fitted = true;
 }
 function facilityInspectDraw() {
     const root = typeof document !== "undefined" ? document.getElementById("facilityInspect") : null; if (!root || !facilityInspect.on) return;
@@ -613,22 +627,26 @@ function facilityInspectDraw() {
     const W = cv.width = Math.max(300, window.innerWidth), H = cv.height = Math.max(300, window.innerHeight), g = cv.getContext("2d");
     if (!facilityInspect.fitted) facilityFit(W, H);
     const F = facilityGet(), P = (p, lv) => _facProject(p[0], p[1], lv, W, H), z = facilityInspect.cam.z;
-    g.fillStyle = "#060914"; g.fillRect(0, 0, W, H);
+    const gl = typeof glassOn === "function" && glassOn(); g.fillStyle = "#060914"; g.fillRect(0, 0, W, H);
+    if (gl) { const bg = g.createRadialGradient(W * 0.5, H * 0.46, 0, W * 0.5, H * 0.46, Math.max(W, H) * 0.7); bg.addColorStop(0, "#1c3260"); bg.addColorStop(0.55, "#0d1838"); bg.addColorStop(1, "#050a1a"); g.fillStyle = bg; g.fillRect(0, 0, W, H); }   // (the glass look: rooms as lit panes on a deep blue, their names in its lettering, YOU where you stand, 2026-12-25)
     const path = (pts, lv) => { g.beginPath(); pts.forEach((p, i) => { const q = P(p, lv); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath(); };
     // the outer boundary: drawn, hatched, and labelled as not walkable
     if (F.outer) { path(F.outer.poly, 0); g.fillStyle = "rgba(138,148,184,0.16)"; g.fill(); g.setLineDash([8, 6]); g.lineWidth = 2; g.strokeStyle = FAC_COLOURS.outer; g.stroke(); g.setLineDash([]); const c = P(_facCentroidOfBand(F.outer.poly), 0); _facLabel(g, "OUTER PATH · BOUNDARY ONLY · NOT WALKABLE", c[0], c[1], FAC_COLOURS.outer, 11 * Math.max(0.8, Math.min(1.4, z * 3))); }
     // rooms, low to high, so a raised room covers what is behind it
-    for (const r of F.rooms.slice().sort((a, b) => a.level - b.level)) {
+    for (const r of F.rooms.filter(_facOnMap).sort((a, b) => a.level - b.level)) {
         const col = r.level ? FAC_COLOURS.raised : FAC_COLOURS.ground;
         if (r.level) { for (let i = 0; i < r.poly.length; i++) { const a = r.poly[i], b = r.poly[(i + 1) % r.poly.length], a0 = P(a, 0), b0 = P(b, 0), a1 = P(a, r.level), b1 = P(b, r.level); g.beginPath(); g.moveTo(a0[0], a0[1]); g.lineTo(b0[0], b0[1]); g.lineTo(b1[0], b1[1]); g.lineTo(a1[0], a1[1]); g.closePath(); g.fillStyle = "rgba(255,231,51,0.10)"; g.fill(); } }
-        path(r.poly, r.level); g.fillStyle = r.id === "arena" ? "rgba(255,45,149,0.08)" : r.level ? "rgba(255,231,51,0.12)" : "rgba(25,230,193,0.09)"; g.fill(); g.lineWidth = 2; g.strokeStyle = col; g.stroke();
+        path(r.poly, r.level); g.fillStyle = r.id === "arena" ? "rgba(255,45,149,0.08)" : r.level ? "rgba(255,231,51,0.12)" : "rgba(25,230,193,0.09)"; g.fill();
+        if (gl) { let y0 = Infinity, y1 = -Infinity; for (const p of r.poly) { const q = P(p, r.level); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); } const pg = g.createLinearGradient(0, y0, 0, y1 + 1); pg.addColorStop(0, "rgba(255,255,255,0.34)"); pg.addColorStop(0.5, "rgba(255,255,255,0.08)"); pg.addColorStop(1, "rgba(120,170,255,0.16)"); g.fillStyle = pg; g.fill(); g.lineWidth = 5; g.strokeStyle = col + "44"; g.stroke(); }
+        g.lineWidth = 2; g.strokeStyle = col; g.stroke();
         const c = P(_facCentroid(r.poly), r.level);
         _facLabel(g, r.label.toUpperCase() + "  L" + r.level + (r.raw.development === "blocked_off_for_now" ? " · BLOCKED OFF" : ""), c[0], c[1], col, 11 * Math.max(0.8, Math.min(1.5, z * 3)));
     }
+    if (gl && typeof player !== "undefined" && player && typeof player.x === "number") { const rm = facilityRoomAt(player.x, player.y, F), q = P([player.x, player.y], rm ? rm.level : 0); g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(q[0] - 9, q[1] - 15); g.arc(q[0], q[1] - 20, 10.5, Math.PI * 0.84, Math.PI * 0.16); g.closePath(); g.fillStyle = "#19e6c1"; g.fill(); g.lineWidth = 2; g.strokeStyle = "#ffffff"; g.stroke(); g.beginPath(); g.arc(q[0], q[1] - 20, 4, 0, Math.PI * 2); g.fillStyle = "#ffffff"; g.fill(); _facLabel(g, "YOU", q[0], q[1] - 40, "#ffffff", 14); }
 }
 function _facCentroidOfBand(poly) { const b = poly.reduce((m, p) => ({ x0: Math.min(m.x0, p[0]), x1: Math.max(m.x1, p[0]), y0: Math.min(m.y0, p[1]), y1: Math.max(m.y1, p[1]) }), { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity }); return [(b.x0 + b.x1) / 2, b.y0 + 2.2]; }
 function _facLabel(g, text, x, y, col, size) {
-    g.save(); g.font = "italic 900 " + Math.round(size) + "px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 3; g.strokeStyle = "rgba(5,7,15,0.85)"; g.strokeText(text, x, y); g.fillStyle = col; g.fillText(text, x, y); g.restore();
+    g.save(); g.font = typeof glassOn === "function" && glassOn() ? "italic 800 " + Math.round(size * 1.1) + 'px "GL Saira", "Segoe UI", system-ui, sans-serif' : "italic 900 " + Math.round(size) + "px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 3; g.strokeStyle = "rgba(5,7,15,0.85)"; g.strokeText(text, x, y); g.fillStyle = col; g.fillText(text, x, y); g.restore();
 }
 
 function facilityInspectBuild() {

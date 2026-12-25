@@ -689,6 +689,34 @@ The owner: the info page in "the new glass look", "not just a texture swap", a "
 - **Where it opens:** the Command Center roster (INFO button, tap the follower's picture, tap the focused name), battle plates, radial menu, squad tray — all the same pop-out through `unitInfoOpen`.
 - **The creature alive in 3D** (build `2026-11-17rl`, branch `index-living-3d` over main `rb`, local, not pushed/merged; the owner, 2026-12-24: "whenever I'm looking at the index of the creature I want the creature to be breathing, living and breathing in 3D space"): the stage picture is augmented by the creature's own 3D model (its form's, or its egg's) standing on a small hex pedestal in its element's colour, breathing — the model's own idle pose runs continuously and the body adds a subtle base-anchored squash-and-stretch, tempo/amplitude leaning by element (fire/electric quicker, ice/ground slower and heavier, water/blossom softer; numbers the agent's, provisional). Straight on and flat grounded (the owner, 2026-12-24, of the Rotshard turned to the side/diagonal): it faces the camera with no side turn, turntable sway, roll/tilt or bob off the pedestal; its own flat base (pool, rubble, skirt — the `userData.ground` parts) stands flat on the pedestal, and the Rotshard's leaning crystal is held upright in the index alone (it still leans in the game). `view3d/indexstage.js` is the stage (a 3D core of its own, the evolve room's pedestal the precedent), reached as `VIEW3D.view.indexStage(canvas)`; `js/unitinfo.js` owns the lifecycle — one rAF loop while the pop-out is open, cancelled and the GL context let go on close, so nothing renders behind a shut pop-out. The static picture stays underneath as the fallback: no 3D view ready, no model, or any fault leaves it standing, and the pop-out never breaks for the stage. Same pop-out, so the Command Center roster, the bottom squad roster/tray, battle plates and the radial menu all get the living creature. Not human/iPad-verified.
 
+## The glass gems and one shell for every screen (2026-12-25; branch `claude/friendly-thompson-w581x0`, build `2026-11-17ty`)
+
+**The ask** (the owner): "Can you go through all of the UI designs that were conducted within the last week and make adjustments to them that best suits the direction you would have taken? Give me some juicier icons and fix it up in that glass aesthetic that you have got me addicted to." The owner left the direction to the agent, so everything here is the agent's choice and **provisional**; what the owner had already decided that week (the roster grid by class, DICE › as words, FORFEIT, the robot card's cut corners, the collection's grid, the dice's faces, the shard "twin and chip") was kept.
+
+**The gems** (`js/icons.js` "THE GLASS GEMS"): `iconSVG(id, colour, px)` for the page, `iconPicture(id, colour, px)` for a canvas or a style. Each is a small lit object, not a line drawing: a bright rim, a body in its own colour, a highlight at the top left. An icon means one thing everywhere:
+
+| Where | Icons |
+|---|---|
+| Elements | fire, electric, ice, flux, core, toxic, bloom (three square crystals, the owner's), water, ground, neutral (a 3D hexagon, the owner's) |
+| Classes (never in the element's colour, the owner's) | brawler a fist, mage a four-point star, technician cogs |
+| Stances | cautious an eye, balanced scales, reckless a burst (a bolt is electric), tank a shield |
+| Main screen | QUESTS a scroll, MAP a folded map, settings a cog, PACK a backpack, CARDS a hand of cards, ROSTER a creature |
+| Money and cards | shard, booster pack, deck, hand, draw, energy bank |
+
+- `hudGemsPut()` adds the HUD's gems beside the old icons, which `?glass=off` keeps. ROSTER's and the ◆ marks' pictures are the page's `--ix-roster` and `--ix-shard`.
+- `shardMarks(el)` turns each ◆ under `el` into the shard's picture and keeps the sign in the words, for a reader and the tests.
+- The symbols on the cards' own faces are not part of the set and did not change.
+
+**One shell** (`game.html` "ONE SHELL FOR EVERY CARD SCREEN"): the Command Center's slanted glass head and tabs for CARDS, DECKS, FORMATIONS and THE CARD SHOP. One gold glass (`--gl-gold`, `--gl-goldr`) marks what is chosen or the main button: the open tab, a filter, USE, OPEN, RECRUIT. Clear glass (`--gl-chip`) is every other button, a red edge is CLOSE and BACK.
+
+**Sizes:** from 740 px of height the shop's packs stand as a display over their words, under it beside them. On an upright iPad FORMATIONS' followers go under the field, three to a row. A roster card under 124 px high shows its stance as the icon alone. On the small iPad the collection's side panel puts the card beside its words.
+
+**The canvas's panels** (`js/uikit.js`): `uiPanel` and `uiSlab` draw glass and use its lettering while the glass look is on, so the quest box, dialogue choices, settings and inventory follow without changes of their own.
+
+**The map** (`js/facility.js` `facilityFit`, `_facHere`): FIT is the rooms within 8 tiles of each other round where you stand; a drag still reaches the rest. YOU is a teal pin (glass look only). The battle stage is not drawn.
+
+**Tests:** `tests/glass.js` (the HUD's gems, ROSTER's picture, the map, the ◆ marks, FORMATIONS upright), `tests/cardfan.js` (the tab over a card says the bank's part alone).
+
 ## Phones (not supported since build `2026-11-11a`)
 The owner, 2026-11-11: "Can we make a distinction between phones and like my iPad and old iPads? If so, let's make it to where if you log in on a phone, it tells you you have to play on an iPad, and we're going to quit developing for the phone."
 - A phone sees one screen in the start screen's look: CONDUIT, C.O.R.E. STRATEGY, a tablet drawn in green, PLAY ON AN iPAD, and "Conduit is made for the iPad. Phones are not supported: open this page on an iPad to play." The game does not start behind it.

@@ -26,7 +26,7 @@
 // table (DICE_SURVIVAL below) generates every layout; no per-creature hand-tuning. Numbers/tradeoffs provisional.
 // OWNER 2026-12-24 (second pass): glass is a hard staple — no old flat look in this panel; nobody has a four-sided die.
 // OWNER 2026-12-24 (third pass): "why can't you just use 3JS to make a solid freaking dice and don't make a freaking long skinny one
-// either. Use real freaking dice." So the die is a real solid in the game's own Three.js (vendor/three.min.js, r128, lazy-loaded
+// either. Use real freaking dice." So the die is a real solid in the game's own Three.js (r128, fetched by js/view3d.js view3dThree, lazy-loaded
 // only when the panel opens): a proper cube d6, regular octahedron d8s (spine-leg and elemental the SAME proportions — no stretched
 // crystal, no caltrop spikes), and a pentagonal-trapezohedron d10, all chamfer-bevelled like manufactured dice, lit with shadows
 // on a glass pedestal, species material + icon texture per face. Drag to rotate, slow idle spin. Icons only, never numerals.
@@ -231,6 +231,17 @@ function diceCoreSetSwap(a, face) {
     if (typeof facilitySaveWrite === "function") { try { facilitySaveWrite(); } catch (e) {} }
     return true;
 }
+// THE GLASS GEMS for the behaviours and the categories (js/icons.js; the owner, 2026-12-25: "Give me some juicier icons"): which icon, in which colour; the thin line drawings where there is none.
+// The dice's own faces keep their engraved glyphs (the owner: "confirmed fine"). Which icon each has is the agent's, PROVISIONAL
+const DICE_TRAIT_GEM = { tank: ["shield", "#7fb8ff"], cautious: ["eye", "#4dffc0"], reckless: ["burst", "#ff7a3d"], balanced: ["scales", "#ffd84a"] };
+// its own die's picture in a button, in place of the ◆ (only in glass)
+function diceIconInto(btn, a) {
+    if (typeof glassOn !== "function" || !glassOn() || typeof document === "undefined") return; const c = document.createElement("canvas"); c.width = c.height = 96; c.className = "dc-btn-die";
+    try { _diceIcon(c.getContext("2d"), a, DICE_FAMILIES[diceCoreOf(a).family].signature); } catch (e) { return; }
+    btn.textContent = String(btn.textContent).replace(/^\u25c6\s*/, ""); btn.insertBefore(c, btn.firstChild);
+}
+const DICE_CAT_GEM = { aggression: ["swords", "#ff5a4e"], escape: ["wing", "#37d5e8"], movement: ["end", "#62e884"], brace: ["shield", "#ffb84d"], core: ["core", "#ffd97a"] };
+function _diceGem(g, px) { return g && typeof glassOn === "function" && glassOn() && typeof iconSVG === "function" ? iconSVG(g[0], g[1], px) : ""; }
 // the trait badge: glyph (+ word unless glyphOnly) in strong glass. Creature card (word, under the name), battle
 // mini-roster (glyph bottom-left; the die stays bottom-right), inspect header. Enemy trait is public (pin, js/cardbattle.js).
 function diceTraitBadge(a, cls, glyphOnly) {
@@ -240,7 +251,7 @@ function diceTraitBadge(a, cls, glyphOnly) {
     b.className = "dice-trait trait-" + trait + (cls ? " " + cls : "");
     b.title = T.label + " — " + T.read;
     b.setAttribute("aria-label", b.title);
-    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + T.svg + "</svg>" +
+    b.innerHTML = (_diceGem(DICE_TRAIT_GEM[trait], 18) || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + T.svg + "</svg>") +
         (glyphOnly ? "" : "<b>" + T.label + "</b>");
     return b;
 }
@@ -434,13 +445,8 @@ function _diceSolidGeometry(THREE, geo) {
 let _diceThreePromise = null;
 function _diceLoadThree() {
     if (typeof window !== "undefined" && window.THREE) return Promise.resolve(window.THREE);
-    if (!_diceThreePromise) _diceThreePromise = new Promise((ok, no) => {
-        const s = document.createElement("script");
-        s.src = "vendor/three.min.js" + (typeof BUILD_VERSION !== "undefined" ? "?v=" + BUILD_VERSION : "");
-        s.onload = () => window.THREE ? ok(window.THREE) : no(new Error("three.js did not arrive"));
-        s.onerror = () => { _diceThreePromise = null; no(new Error("three.js did not load")); };
-        document.head.appendChild(s);
-    });
+    if (!_diceThreePromise) _diceThreePromise = (typeof view3dThree === "function" ? view3dThree() : Promise.reject(new Error("no 3D loader")))   // (fetched only through js/view3d.js, once for the view and the die)
+        .then(() => { if (!window.THREE) throw new Error("three.js did not arrive"); return window.THREE; }).catch(e => { _diceThreePromise = null; throw e; });
     return _diceThreePromise;
 }
 // mount the solid die on the panel canvas: Three.js scene, glass pedestal, soft shadow, drag state shared with the panel.
@@ -582,7 +588,7 @@ function diceCorePanel(a, onBack) {
         bar.appendChild(_dcEl("span", "dc-behavior-h", inBattle ? "BEHAVIOR · LOCKED IN BATTLE" : "BEHAVIOR · CHANGE OUTSIDE BATTLE"));
         const opts = [["cautious", "defensive"], ["balanced", "balanced"], ["reckless", "aggressive"], ["tank", "tank"]];
         for (const [trait, style] of opts) {
-            const b = _dcEl("button", "dc-behavior-btn" + (trait === d.trait ? " on" : ""), DICE_TRAITS[trait].label);
+            const b = _dcEl("button", "dc-behavior-btn" + (trait === d.trait ? " on" : ""), DICE_TRAITS[trait].label), bg = _diceGem(DICE_TRAIT_GEM[trait], 20); if (bg) b.insertAdjacentHTML("afterbegin", bg);
             b.disabled = inBattle; b.title = DICE_TRAITS[trait].read;
             b.addEventListener("click", () => {
                 if (typeof _diceB !== "undefined" && _diceB) return;
@@ -634,7 +640,7 @@ function diceCorePanel(a, onBack) {
         const row = _dcEl("div", "dc-face cat-" + cat);
         row.style.setProperty("--cat", C.color);
         const catBox = _dcEl("div", "dc-cat");
-        catBox.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + C.svg + "</svg>";
+        catBox.innerHTML = _diceGem(DICE_CAT_GEM[cat], 26) || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + C.svg + "</svg>";
         catBox.appendChild(_dcEl("b", null, C.label));
         row.appendChild(catBox);
         const ic = _dcEl("canvas", "dc-ic"); ic.width = 56; ic.height = 56;
@@ -876,50 +882,51 @@ function _diceIcon(g, a, face) {
         g.fillStyle = fill; g.fill(); g.strokeStyle = pal.edge; g.lineWidth = 2.4; g.lineJoin = "round"; g.stroke(); };
     const C = c => _diceCss(c);
     g.save();
-    g.shadowColor = "rgba(0,0,0,0.55)"; g.shadowBlur = 5; g.shadowOffsetY = 3;
+    // its soft drop shadow: the solid's outline a little below it in four faint strokes, wide to narrow (no canvas blur: it is slow on an old iPad)
+    const cast = pts => { g.save(); g.translate(0, 3); g.beginPath(); pts.forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.lineJoin = "round"; g.strokeStyle = "rgba(0,0,0,0.13)"; for (const w of [10, 7.5, 5, 2.5]) { g.lineWidth = w; g.stroke(); } g.restore(); return pts; };
     let silhouette;
     if (fam === "drone") {   // solid d12 dodecahedron, pentagon facets, gunmetal panels
-        silhouette = [[48, 4], [84, 24], [92, 58], [70, 88], [26, 88], [4, 58], [12, 24]];
+        silhouette = cast([[48, 4], [84, 24], [92, 58], [70, 88], [26, 88], [4, 58], [12, 24]]);
         poly([[48, 4], [84, 24], [68, 42], [48, 32], [28, 42], [12, 24]], C(pal.hi));
         poly([[12, 24], [28, 42], [30, 68], [4, 58]], C(pal.mid));
         poly([[84, 24], [92, 58], [66, 68], [68, 42]], C(_diceShade(pal.mid, 0.82)));
         poly([[28, 42], [48, 32], [68, 42], [66, 68], [48, 78], [30, 68]], C(_diceMix(pal.mid, pal.lo, 0.4)));
         poly([[30, 68], [48, 78], [26, 88], [4, 58]], C(_diceShade(pal.lo, 1.15)));
         poly([[66, 68], [92, 58], [70, 88], [48, 78]], C(pal.lo));
-        g.shadowBlur = 0; g.shadowOffsetY = 0;
+       
         g.fillStyle = "rgba(220,238,255,0.8)";
         for (const [rx, ry] of [[20, 34], [76, 34], [48, 14]]) { g.beginPath(); g.arc(rx, ry, 2.2, 0, Math.PI * 2); g.fill(); }
     } else if (fam === "golem") {   // solid stone cube, three faces
-        silhouette = [[48, 8], [82, 27], [82, 65], [48, 84], [14, 65], [14, 27]];
+        silhouette = cast([[48, 8], [82, 27], [82, 65], [48, 84], [14, 65], [14, 27]]);
         poly([[48, 8], [82, 27], [48, 46], [14, 27]], C(pal.hi));
         poly([[14, 27], [48, 46], [48, 84], [14, 65]], C(pal.mid));
         poly([[82, 27], [48, 46], [48, 84], [82, 65]], C(pal.lo));
     } else if (fam === "jelly" || fam === "mollusk") {   // solid d10 trapezohedron, kite facets (jelly bubbles / mollusk shell spiral)
-        silhouette = [[48, 5], [75, 29], [87, 57], [48, 91], [9, 57], [21, 29]];
+        silhouette = cast([[48, 5], [75, 29], [87, 57], [48, 91], [9, 57], [21, 29]]);
         poly([[48, 5], [75, 29], [48, 40], [21, 29]], C(pal.hi));
         poly([[21, 29], [48, 40], [28, 60], [9, 57]], C(pal.mid));
         poly([[75, 29], [87, 57], [68, 60], [48, 40]], C(_diceShade(pal.mid, 0.82)));
         poly([[9, 57], [28, 60], [48, 91]], C(_diceShade(pal.lo, 1.15)));
         poly([[87, 57], [48, 91], [68, 60]], C(pal.lo));
         poly([[48, 40], [68, 60], [48, 91], [28, 60]], C(_diceMix(pal.mid, pal.lo, 0.45)));
-        g.shadowBlur = 0; g.shadowOffsetY = 0;
+       
         if (fam === "jelly") for (const [bx, by, br] of [[30, 38, 4], [66, 44, 3], [38, 72, 3.4], [60, 74, 2.6]]) {
             g.beginPath(); g.arc(bx, by, br, 0, Math.PI * 2); g.fillStyle = "rgba(255,255,255,0.35)"; g.fill();
             g.strokeStyle = "rgba(255,255,255,0.7)"; g.lineWidth = 1.2; g.stroke(); }
         else { g.strokeStyle = "rgba(122,90,54,0.65)"; g.lineWidth = 2;   // mollusk: nacre spiral on the shell
             for (const rr of [15, 10, 5.5]) { g.beginPath(); g.arc(48, 52, rr, 0.4, Math.PI * 1.85); g.stroke(); } }
     } else {   // solid d8 octahedron (spine-leg obsidian / elemental lit from inside)
-        silhouette = [[48, 5], [85, 48], [48, 91], [11, 48]];
+        silhouette = cast([[48, 5], [85, 48], [48, 91], [11, 48]]);
         poly([[48, 5], [11, 48], [48, 48]], C(pal.hi));
         poly([[48, 5], [48, 48], [85, 48]], C(pal.mid));
         poly([[11, 48], [48, 91], [48, 48]], C(_diceShade(pal.mid, 0.78)));
         poly([[85, 48], [48, 48], [48, 91]], C(pal.lo));
-        if (fam === "spineleg") { g.shadowBlur = 0; g.shadowOffsetY = 0;   // bone caps on the points
+        if (fam === "spineleg") {   // bone caps on the points
             for (const [vx, vy] of silhouette) { g.beginPath(); g.arc(vx, vy, 4, 0, Math.PI * 2);
                 g.fillStyle = "#f3e7cf"; g.fill(); g.strokeStyle = "rgba(90,70,40,0.8)"; g.lineWidth = 1.2; g.stroke(); } }
     }
     // glass sweep across the solid
-    g.shadowBlur = 0; g.shadowOffsetY = 0;
+   
     g.beginPath(); silhouette.forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.clip();
     const sweep = g.createLinearGradient(8, 0, 88, 96);
     sweep.addColorStop(0.18, "rgba(255,255,255,0)"); sweep.addColorStop(0.38, "rgba(255,255,255,0.42)");

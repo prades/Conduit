@@ -88,7 +88,7 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
     var cs = QA('#cbFan .cf-card'), r = cs.map(function (c) { return c.getBoundingClientRect(); });
     out.big = Math.round(Math.min.apply(null, r.map(function (b) { return b.height; }))); out.inScreen = r.every(function (b) { return b.bottom > 700 && b.top > 400; });
     out.order = r.every(function (b, i) { return i === 0 || b.left > r[i - 1].left; }); out.middleHigher = r[1].top < r[0].top && r[2].top < r[3].top;   /* (four cards: the energy is the bank's since 2026-12-20, not the hand's) */
-    out.st = QA('#cbFan .cf-st').map(function (e) { return e.textContent; }).join(' / '); out.stCut = QA('#cbFan .cf-st').filter(function (e) { return e.scrollWidth > e.clientWidth + 1; }).map(function (e) { return e.textContent; }).join(' / ');
+    out.st = QA('#cbFan .cf-st').map(function (e) { return e.getAttribute('aria-label') || e.textContent; }).join(' / '); out.stSeen = QA('#cbFan .cf-st').map(function (e) { return e.textContent + '|' + e.querySelectorAll('svg').length; }).join(' / '); out.stCut = QA('#cbFan .cf-st').filter(function (e) { return e.scrollWidth > e.clientWidth + 1; }).map(function (e) { return e.textContent; }).join(' / ');
     // THE AURAS: every follower lit (an energy card goes on any); drawn as a light on each one's hex
     var anm = function (L) { return L.map(function (u) { return _cbSquad().indexOf(u) >= 0 ? u.role : _cb.foes.indexOf(u) >= 0 ? 'foe' : '?'; }).sort().join(); };
     out.aura0 = anm(cardAuraUpdate(true)); var ng = 0, og = ctx.createRadialGradient; ctx.createRadialGradient = function () { ng++; return og.apply(ctx, arguments); }; try { cardBattleReticles(); } finally { ctx.createRadialGradient = og; } out.auraDrawn = ng;
@@ -126,7 +126,7 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
             same(R.fan && R.on, true, 'the fan'); same(R.band, 'hidden', 'the pop-up');
             same(R.cards, 'chance:heavy_blow+ chance:focus+ chance:seep+ chance:perfect_block+', 'the cards (+ ready, - not now: HEAVY BLOW, FOCUS and PERFECT BLOCK free on their class, SEEP paid by the bank, THE HAND PAYS TOO); no energy card (the bank\'s since 2026-12-20)'); same(R.faces, 4, 'faces');
             ok(R.big >= 200, 'giant: ' + R.big + ' points high'); same(R.inScreen, true, 'in the bottom of the screen'); same(R.order, true, 'left to right'); same(R.middleHigher, true, 'fanned');
-            ok(/1 ENERGY · 1 FROM BANK/.test(R.st) && !/(^| \/ )(FREE|READY|\d+ ENERGY)( \/ |$)/.test(R.st), 'what each asks, over its top, only what the gem does not say (FREE is the gem\'s since step 4; SEEP 1 from the hand): ' + R.st); same(R.stCut, '', 'no tab cut off');
+            ok(/1 ENERGY · 1 FROM BANK/.test(R.st) && !/(^| \/ )(FREE|READY|\d+ ENERGY)( \/ |$)/.test(R.st), 'what each asks, over its top, only what the gem does not say (FREE is the gem\'s since step 4; SEEP 1 from the hand): ' + R.st); same(R.stCut, '', 'no tab cut off'); ok(/(^| \/ )1 FROM BANK\|1( \/ |$)/.test(R.stSeen), 'in the glass look the tab shows the bank\'s part alone, with its icon (2026-12-25): ' + R.stSeen);
         });
         check('THE ONE CARD FACE (CARD-READABILITY §9 step 4): each hand card\'s type in its band, its cost in its gem; a follower\'s attacks ACTION, with their names and kinds, the old parts hidden', () => {
             same(R.bands, 'MODIFY,ACTION,MODIFY,MODIFY', 'the bands (PERFECT BLOCK a MODIFY card, on the block, 2026-12-11; no ATTACH: no energy card in the hand since 2026-12-20)'); ok(/^-?,?/.test(R.gems) && /FREE/.test(R.gems) && /1/.test(R.gems), 'the gems: ' + R.gems);
@@ -212,7 +212,7 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
     var c = cardBattleCards(br).filter(function (x) { return x.kind === 'move'; })[0]; out.mvReady = c.ready; out.mvSt = c.st;
     E.hand = []; c = cardBattleCards(br).filter(function (x) { return x.kind === 'move'; })[0]; out.mvNo = [c.ready, c.st].join('|'); out.mvWhy = cardBattlePlay(br, 'move', mv.id, a); out.mvWhySay = _cb.say && _cb.say.text;
     E.hand = ['ice']; cardBattleScreen(); var ch = QA('#cbFan .cf-chip').filter(function (x) { return x.getAttribute('data-i') === String(bi); })[0]; if (ch) ch.click(); step(2); cardBattleScreen();
-    var fc = QA('#cbFan .cf-own').filter(function (x) { return x.dataset.kind === 'move'; })[0]; out.fanReady = !!fc && fc.classList.contains('ready'); var fs = fc && (fc.querySelector('.cf-st') || fc.querySelector('.cb-st')); out.fanSt = fs ? fs.innerText.replace(/\\s+/g, ' ').trim() : ''; out.fanCut = !!fs && (fs.scrollWidth > fs.clientWidth + 1 || fs.scrollHeight > fs.clientHeight + 1); out.fanOver = !!fs && fs.getBoundingClientRect().top < fc.getBoundingClientRect().top + 4 && getComputedStyle(fs).position === 'absolute';
+    var fc = QA('#cbFan .cf-own').filter(function (x) { return x.dataset.kind === 'move'; })[0]; out.fanReady = !!fc && fc.classList.contains('ready'); var fs = fc && (fc.querySelector('.cf-st') || fc.querySelector('.cb-st')); out.fanSt = fs ? (fs.getAttribute('aria-label') || fs.innerText).replace(/\\s+/g, ' ').trim() : ''; out.fanCut = !!fs && (fs.scrollWidth > fs.clientWidth + 1 || fs.scrollHeight > fs.clientHeight + 1); out.fanOver = !!fs && fs.getBoundingClientRect().top < fc.getBoundingClientRect().top + 4 && getComputedStyle(fs).position === 'absolute';
     out.ordered = cardBattlePlay(br, 'move', mv.id, a); out.oHand = E.hand.join(); out.oOn = cardBattleEnergyOf(br).length; out.oOrders = _cb.orders.length;
     cardBattleUnorder(br); out.uHand = E.hand.join(); out.uOn = cardBattleEnergyOf(br).length; out.uOrders = _cb.orders.length;
     var u = cardBattleCost(sn, 'ult'); out.u = u; E.on.clear(); E.on.set(sn, own(sn, u - 2)); E.hand = ['fire', 'ice']; step(1);
@@ -255,6 +255,20 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
         same(RS.end, true, 'END TURN'); same(RS.playing, '', 'no icon while the orders play out');
     });
 
+    // THE ORDERS RUN THROUGH THE CAPTIONS (2026-12-25): the round waits for its captions between slots; from build 2026-11-17ni to tu that wait was taken for a round with nobody left to act, and every order was
+    // thrown away for an enemies' turn of the old kind. Only a real page has captions that gate (js/cardbattle.js _cbReadReal), so it is looked at here
+    const RO = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
+    var ran = 0, old = 0, ks = window._cbSpeedOrder, kf = window._cbFoesTurn; window._cbSpeedOrder = function () { ran++; return ks.apply(this, arguments); }; window._cbFoesTurn = function () { if (_cb.playing) old++; return kf.apply(this, arguments); };
+    out.real = _cbReadReal(); out.held = 0; out.rounds = []; es.concat(_cb.squad).forEach(function (u) { u.health = u.maxHealth = 1e6; });
+    for (var R = 0; R < 3; R++) { for (var g = 0; g < 2500 && !(_cb.turn && _cb.turn.who === 'you' && !_cb.playing && _cbCurrent()); g++) step(1);
+        var n = 0, r0 = ran, rd = _cb.round; _cb.squad.forEach(function (f) { f.stunned = 0; f.frozen = false; if (cardBattlePlay(f, 'basic', null, a)) n++; }); if (!_cb.playing) cardBattleEndTurn();
+        for (g = 0; g < 2500 && _cb.round === rd; g++) { step(1); if (_cbReadWaits()) out.held++; } out.rounds.push([n, ran - r0, _cb.round - rd].join('/')); }
+    out.old = old;`));
+    if (RO) check('THE ORDERS RUN THROUGH THE CAPTIONS (2026-12-25): with the captions read out, each of your three followers\' orders is played at its slot, round after round; no enemies\' turn of the old kind cuts in while the round waits', () => {
+        ok(!RO.none && !RO.threw, 'the page: ' + (RO.threw || 'nothing')); same(RO.real, true, 'the captions gate here'); ok(RO.held > 20, 'the round waited for them: ' + RO.held + ' frames'); same(RO.old, 0, 'enemy turns of the old kind mid-round');
+        same(RO.rounds.join(' '), '3/3/1 3/3/1 3/3/1', 'orders given/played/rounds on');
+    });
+
     // THE DISCARD (the owner, 2026-12-19: "Have a discard option that dulls out the card, you may refresh it, but next turn it will be put in the discard and replaced, the option is available during the turn not after")
     const DC = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
     _cb.en.hand = ['fire', 'ice']; _cb.tc.hand = ['heavy_blow', 'focus', 'rally']; _cb.en.dull = []; _cb.tc.dull = []; _cb.popPick = player; step(1); cardBattleScreen();
@@ -264,12 +278,13 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
     out.after = _cb.tc.hand.join() + '|' + _cb.tc.dull.join() + '|' + QA('#cbFan .cf-dulled').length + '|' + ((Q('#cbFan .cf-dulled .cf-dullmark') || {}).textContent || '') + '|' + chips() + '|' + (typeof _cbDrag !== 'undefined' && !!_cbDrag);
     var dim = Q('#cbFan .cf-dulled .cd-card'); out.dim = dim ? getComputedStyle(dim).filter : '';
     var un = Q('#cbFan .cf-dull.undo'); if (un) { un.click(); step(1); cardBattleScreen(); } out.undo = _cb.tc.hand.slice().sort().join() + '|' + _cb.tc.dull.length + '|' + QA('#cbFan .cf-dulled').length;
-    cardBattlePlay(_cb.squad[0], 'basic', null, a); out.end = cardBattleEndTurn(); step(1); cardBattleScreen(); out.playing = QA('#cbFan .cf-dull').length;`));
+    cardBattlePlay(_cb.squad[0], 'basic', null, a); out.end = cardBattleEndTurn(); cardBattleScreen(); out.during = _cb.playing; out.playing = QA('#cbFan .cf-dull').length;`));
     if (DC) check('THE DISCARD in the fan (the owner, 2026-12-19): a ✕ DISCARD chip on each card of the hand while you plan, in sight and on top; tapped (nothing lifted), the card is dulled: dimmed, DISCARD across it, its chip ↺ KEEP; tapped again, it is back; no chip while the round plays out', () => {
         same(DC.threw, undefined, 'threw'); same((DC.errs || []).length, 0, 'page errors: ' + (DC.errs || []).join(' | '));
         same(DC.chips, 'tactic:focus,tactic:heavy_blow,tactic:rally', 'a chip on each card of the hand (no energy in it since 2026-12-20: the bank\'s)'); same(DC.chipSeen, true, 'the chip in sight, nothing over it');
         same(DC.after, 'focus,rally|heavy_blow|1|DISCARD|tactic:focus,tactic:heavy_blow!,tactic:rally|false', 'dulled: out of the playable hand, shown dimmed with DISCARD, its chip KEEP; nothing lifted');
-        ok(/grayscale/.test(DC.dim), 'dimmed: ' + DC.dim); same(DC.undo, 'focus,heavy_blow,rally|0|0', 'KEEP: back in the hand'); same(DC.end, true, 'END TURN'); same(DC.playing, 0, 'no chip while the round plays out');
+        ok(/grayscale/.test(DC.dim), 'dimmed: ' + DC.dim); same(DC.undo, 'focus,heavy_blow,rally|0|0', 'KEEP: back in the hand'); same(DC.end, true, 'END TURN'); same(DC.during, true, 'read while it plays out');   // (read as END TURN is given, 2026-12-25: a step later the round had now and then played out already, by the fight's dice)
+        same(DC.playing, 0, 'no chip while the round plays out');
     });
 
     // TEAM CARDS (docs/TEAM-CARDS.md; the owner, 2026-12-07): in your hand as cards with a TEAM band; picked up, every follower lit; let go over the fight, the cube plays it

@@ -64,7 +64,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(f
 function measure() {
     const bin = findChromium(); if (!bin) return null;
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'at-')), file = path.join(dir, 'game.html');
-    fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/"><script>try { localStorage.setItem("conduit_fp_save", "visitor-save"); localStorage.setItem("other_site_key", "visitor"); } catch (e) {}</script>').replace(/<\/body>/i, () => SCRIPT));
+    fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/"><script>(function () { var s = 7; Math.random = function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; })(); try { localStorage.setItem("conduit_fp_save", "visitor-save"); localStorage.setItem("other_site_key", "visitor"); } catch (e) {}</script>').replace(/<\/body>/i, () => SCRIPT));
     let dom = '';
     try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=1300,800', '--virtual-time-budget=60000', '--dump-dom', 'file://' + file + '?attract'], { encoding: 'utf8', timeout: 150000, maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = (e.stdout && e.stdout.toString()) || ''; }
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}

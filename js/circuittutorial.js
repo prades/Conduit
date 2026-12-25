@@ -242,7 +242,7 @@ function _ctPickEffect(c) {
     return (CT_PICK.typeWord[c.type] || "TACTIC") + " \u00b7 " + (typeof tacticCostWords === "function" ? tacticCostWords(c.id) : "") + " \u00b7 " + plain(m ? m.fx : d ? d.fx : "");
 }
 function _ctPickIcon(c) {
-    if (c.kind === "energy") return typeof iconSVG === "function" ? iconSVG(c.id === "none" ? "shard" : (typeof ELEMENT_ICON !== "undefined" && ELEMENT_ICON[c.id]) || c.id, _ctPickCol(c), 15) : "";
+    if (c.kind === "energy") return typeof iconSVG === "function" ? iconSVG((typeof ELEMENT_ICON !== "undefined" && ELEMENT_ICON[c.id]) || c.id, _ctPickCol(c), 15) : "";
     return typeof cardIconSvg === "function" ? cardIconSvg(c.id) : "";
 }
 // open a deck's row on its banners (one at a time), or shut it: never picks. Returns the row open now

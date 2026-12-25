@@ -86,7 +86,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     group('THE NEW PRECISION KINDS');
     check('ATTUNED CORE on an Elemental sets its own element\'s status, the one Pack 1\'s Precision card of that element sets (a fire one: BURN, an ice one: SLOWED)', () => {
         const r = J(`(function(){ __fresh(); const keep = Math.random; Math.random = () => 0; try { const fe = __wear('embercowl', 'attuned_core', 0, 0), t = __ant(1, 0); applyDamage(t, 10, fe); const fire = [t.burning > 0 || !!t.burnTimer || __said('BURN'), __said('BURN')];
-                floatingTexts.length = 0; /* (the FROST MAW: the IGLOO SKATER is a Golem since 2026-12-24) */ const ie = __wear('maw', 'attuned_core', 0, 4), t2 = __ant(1, 4); applyDamage(t2, 10, ie); return { el: [fe.element, ie.element], fire, ice: [t2.slowed > 0, __said('SLOWED')] }; } finally { Math.random = keep; } })()`);
+                floatingTexts.length = 0; const ie = __wear('maw', 'attuned_core', 0, 4), t2 = __ant(1, 4); applyDamage(t2, 10, ie); return { el: [fe.element, ie.element], fire, ice: [t2.slowed > 0, __said('SLOWED')] }; } finally { Math.random = keep; } })()`);
         same(r.el.join(), 'fire,ice', 'fixture: the elements'); same(r.fire[1], true, 'the fire one did not burn'); same(r.ice.join(), 'true,true', 'the ice one did not slow');
     });
     check('HUNTER OPTICS (the drone ladder re-made, 2026-12-21): no stat bonus (its +10% damage, +10% attack speed gone); in a battle +20% to an enemy with no other enemy beside it (tests/cardbattle.js), as its words say', () => {

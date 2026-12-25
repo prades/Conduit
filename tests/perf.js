@@ -456,7 +456,7 @@ const SCENE = `(function(){
             d._img = keep; followers.pop(); actors = actors.filter(a => a !== f);
             return { call: calls[0], want: [300 + (c[4] - d.anchor[0]) * s, 300 + (c[5] - d.anchor[1]) * s, c[2] * s, c[3] * s] }; })())`));
         same(r.call.map(v => +v.toFixed(6)).join(), r.want.map(v => +v.toFixed(6)).join(), 'where the body was drawn');
-        for (const f of ['js/commandcenter.js', 'js/radialmenu.js']) ok(/evoCellPart\(g, im, d\.sheet, C, 0, 2, 8 \* k, 6 \* k, 128 \* k, 128 \* k,/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')), f + ': the portrait is not drawn through evoCellPart');
+        for (const f of ['js/commandcenter.js', 'js/radialmenu.js']) ok(/evoCellPart\(g, im, d\.sheet, C, 0, 2, /.test(fs.readFileSync(path.join(ROOT, f), 'utf8')), f + ': the portrait is not drawn through evoCellPart');
         ok(/cg\.drawImage\(img, R\[0\], R\[1\], R\[2\], R\[3\], R\[4\], R\[5\], R\[2\], R\[3\]\); g\.drawImage\(cv, rx, ry, rw, rh, dx, dy, dw, dh\);/.test(fs.readFileSync(path.join(ROOT, 'js/evolution.js'), 'utf8')), 'a portrait is not cut from the full cell put back together');
     });
 

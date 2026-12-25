@@ -714,7 +714,8 @@ function _cdCollGrid(box, order, pos) {
         t.type = "button"; t._id = c.id; t.setAttribute("data-id", c.id); t.setAttribute("role", "option"); t.style.setProperty("--c", _cdKindCol(c));
         t.setAttribute("aria-label", c.name + " · " + equipKindLabel(c) + " · " + equipRarityLabel(c) + " · " + _CD_INFO_STATE[st]);
         t.appendChild(_cdCard(c, st));
-        t.appendChild(_cdEl("span", "cd-tilefoot", equipRarityLabel(c) + " · " + (st === "hand" ? "IN HAND ✓" : st === "found" ? "FOUND ★" : st === "locked" ? "LOCKED ◆" + EQUIP.unlockCost : worn ? "WORN BY " + worn : "YOURS")));
+        const ft = _cdEl("span", "cd-tilefoot"), ig = st === "locked" ? _cdGem("lock", "#b9c8e8", 12) : st === "found" ? _cdGem("star", "#ffd84a", 12) : "", fs = _cdEl("span", null, st === "hand" ? "IN HAND ✓" : st === "found" ? "FOUND" : st === "locked" ? "◆" + EQUIP.unlockCost : worn ? "WORN BY " + worn : "YOURS");
+        if (ig) fs.insertAdjacentHTML("afterbegin", ig); ft.appendChild(_cdEl("b", null, equipRarityLabel(c))); ft.appendChild(fs); t.appendChild(ft);   // (its rarity at the left, its state at the right with a lock: one line of both was cut)
         t._words = (c.name + " " + equipKindLabel(c) + " " + equipRarityLabel(c) + " " + (c.text || "")).toLowerCase();
         _cdClick(t, () => pick(c.id)); grid.appendChild(t); tiles.push(t);
     });
@@ -741,11 +742,18 @@ function _cdCollGrid(box, order, pos) {
 }
 
 // ── THE TWO MENUS: CARDS (the collection) and SHOP (the packs, the market) ──
+// THE GLASS GEMS on the card screens (js/icons.js; the owner, 2026-12-25: "Give me some juicier icons"), only where the sheet is in glass; which icon each has is the agent's, PROVISIONAL
+const _CD_TAB_GEM = { cards: ["hand", "#5ff0ff"], shop: ["booster", "#ffb03a"], decks: ["deck", "#8fb4ff"], formations: ["squad", "#4dffa6"], options: ["core", "#19e6c1"], packs: ["booster", "#ffb03a"], singles: ["hand", "#5ff0ff"], sell: ["shard", "#ffcf3a"] };
+function _cdInGlass() { return _cdGlassShop() || _cdGlassDeck() || _cdGlassCards(); }
+function _cdGem(id, col, px) { return _cdInGlass() && typeof iconSVG === "function" ? iconSVG(id, col, px) : ""; }
+function _cdTabWords(k, t) { const g = _CD_TAB_GEM[k], ig = g ? _cdGem(g[0], g[1], 20) : "", e = _cdEl("span", "cd-tl", t); if (ig) e.insertAdjacentHTML("afterbegin", ig); return e; }
+// your shards at the head: the number, with the shard's gem in glass (a ◆ in the look before it)
+function _cdShardsSay(el) { const n = typeof shardCount === "number" ? shardCount : 0, ig = _cdGem("shard", "#ffcf3a", 24), k = (ig ? "g" : "") + n; if (el._n === k) return; el._n = k; if (ig) el.innerHTML = ig + "<b>" + n + "</b>"; else el.textContent = "\u25c6 " + n; }
 function _cdTabs(nOwned) {
     const bar = _cdEl("div", "cd-tabs"); bar.setAttribute("role", "tablist");
     if (_cdOpts.shop) {   // THE CARD SHOP's sheet (the counter): its three panels as its tabs
         _CD_SHOP_TABS.forEach(([k, t]) => { const b = _cdEl("button", "cd-tab" + (_cdShopTab === k ? " on" : "")); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", _cdShopTab === k ? "true" : "false"); b.setAttribute("data-shop", k);
-            b.appendChild(_cdEl("span", "cd-tl", t)); b.appendChild(_cdEl("small", null, _cdShopSub(k))); _cdClick(b, () => { if (_cdShopTab !== k) { _cdShopTab = k; _cdArm = null; _cdBig = null; cardsRender(true); } }); bar.appendChild(b); });
+            b.appendChild(_cdTabWords(k, t)); b.appendChild(_cdEl("small", null, _cdShopSub(k))); _cdClick(b, () => { if (_cdShopTab !== k) { _cdShopTab = k; _cdArm = null; _cdBig = null; cardsRender(true); } }); bar.appendChild(b); });
         return bar;
     }
     const tabs = [["cards", "CARDS", "THE COLLECTION · " + nOwned + " OWNED"]];
@@ -755,7 +763,7 @@ function _cdTabs(nOwned) {
     if (typeof cubeOptionsInGame === "function" && cubeOptionsInGame()) tabs.push(["options", typeof className === "function" ? className(playerClassKey) : "YOUR CLASS", "YOUR CUBE'S OPTIONS \u00b7 4 OF " + cubeOptionIds(playerClassKey).length + " BROUGHT"]);   // (THE CLASS SCREEN, js/cubeoptions.js: the four options the cube brings to a battle)
     tabs.forEach(([k, t, sub]) => {
         const b = _cdEl("button", "cd-tab" + (_cdTab === k ? " on" : "")); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", _cdTab === k ? "true" : "false");
-        b.appendChild(_cdEl("span", "cd-tl", t)); b.appendChild(_cdEl("small", null, sub));
+        b.appendChild(_cdTabWords(k, t)); b.appendChild(_cdEl("small", null, sub));
         const open = () => { if (_cdTab !== k) { _cdTab = k; _cdArm = null; cardsRender(true); } };
         _cdClick(b, open); bar.appendChild(b);
         if (k === "shop" && typeof sqShopFace === "function" && sqShopFace()) bar.appendChild(_cdSqFace(open));   // (Side Quest's face beside SHOP, once he has given you his pack: below)
@@ -836,7 +844,7 @@ function _cdSigNow() {
 }
 function cardsRender(force) {
     const root = document.getElementById("cardsRoot"); if (!root || !cardsPanelOpen) return;
-    const sh = root.querySelector(".cd-sh-n"); if (sh) { const t = "◆ " + (typeof shardCount === "number" ? shardCount : 0); if (sh.textContent !== t) sh.textContent = t; }
+    const sh = root.querySelector(".cd-sh-n"); if (sh) _cdShardsSay(sh);
     if (_cdReveal && !force && root.querySelector(".cr-overlay")) return;   // (a pack's cards are being revealed: the sheet under it waits, so the reveal never starts over)
     if (_cdGdDragging && !force) return;   // (a card is being dragged on the deck's sheet: never redrawn under the finger)
     const sg = _cdSigNow(); if (!force && sg === _cdSig && root.firstChild) return; _cdSig = sg;
@@ -847,10 +855,10 @@ function cardsRender(force) {
     root.textContent = ""; if (root.classList) { root.classList.toggle("cd-gshop", _cdGlassShop()); root.classList.toggle("cd-gdeck", _cdGlassDeck()); root.classList.toggle("cd-gcards", _cdGlassCards()); }   // (THE CARD SHOP IN GLASS, THE DECK'S SHEET IN GLASS, THE CARD MENU IN GLASS: game.html)
     const owned = equipOwnedList().length, all = Object.values(equipCards()), start = !!_cdOpts.start, mine = _cdOwnedCards();
     const head = _cdEl("div", "cd-head"), tb = _cdEl("div", "cd-titlebox");
-    tb.appendChild(_cdEl("div", "cd-title", _cdOpts.shop ? "THE CARD SHOP" : "CARDS"));
+    { const t = _cdEl("div", "cd-title", _cdOpts.shop ? "THE CARD SHOP" : "CARDS"), ig = _cdGem("deck", "#8fb4ff", 30); if (ig) t.insertAdjacentHTML("afterbegin", ig); tb.appendChild(t); }
     tb.appendChild(_cdEl("div", "cd-summary", _cdOpts.shop ? "THE STOCKER'S COUNTER · BUY AND SELL"
         : (_cdForGood() ? owned + " OF " + all.length + " CARDS YOURS" : "HAND " + equipHand.length + (equipDev === "all" ? "" : " / " + EQUIP.startPick) + " · " + owned + " OF " + all.length + " UNLOCKED") + (equipFound.length ? " · " + equipFound.length + " FOUND" : "") + (equipDev ? " · TEST CARDS (?cards)" : ""))); head.appendChild(tb);
-    const sb = _cdEl("div", "cd-shards"); sb.appendChild(_cdEl("div", "cd-sh-n", "◆ " + (typeof shardCount === "number" ? shardCount : 0))); sb.appendChild(_cdEl("div", "cd-sh-c", _cdOpts.shop ? "YOUR SHARDS · EVERYTHING HERE IS PAID IN SHARDS" : _cdForGood() ? "YOUR SHARDS" : "YOUR SHARDS · A CARD COSTS ◆" + EQUIP.unlockCost)); head.appendChild(sb);
+    const sb = _cdEl("div", "cd-shards"); { const n = _cdEl("div", "cd-sh-n"); _cdShardsSay(n); sb.appendChild(n); } sb.appendChild(_cdEl("div", "cd-sh-c", _cdOpts.shop ? "YOUR SHARDS · EVERYTHING HERE IS PAID IN SHARDS" : _cdForGood() ? "YOUR SHARDS" : "YOUR SHARDS · A CARD COSTS ◆" + EQUIP.unlockCost)); head.appendChild(sb);
     const x = _cdEl("button", "cd-close", start ? "START THE RUN ▸" : "✕ CLOSE"); _cdClick(x, cardsClose); head.appendChild(x); root.appendChild(head);
     root.appendChild(_cdTabs(mine.length));
     const body = _cdEl("div", "cd-body " + (_cdOpts.shop ? "shop" : _cdTab));
@@ -873,7 +881,8 @@ function cardsRender(force) {
                                                : view === "owned" ? (_cdForGood() ? "YOUR CARDS, YOURS FOR GOOD" : "YOUR CARDS: KEPT FOR GOOD, AND FOUND THIS RUN (★) · LIT GOLD: TAKEN INTO THE RUN") + " · SLIDE THROUGH THEM: THE ONE IN THE MIDDLE IS SHOWN · ALL SHOWS EVERY CARD IN THE GAME"
                                                : (_cdForGood() ? "EVERY CARD IN THE GAME · THEY COME FROM PACKS AND THE CARD SHOP" : "EVERY CARD IN THE GAME · UNLOCK ONE FOR GOOD FROM HERE · LIT GOLD: TAKEN INTO THE RUN") + " · SLIDE THROUGH THEM: THE ONE IN THE MIDDLE IS SHOWN");
         if (all.length) body.appendChild(_cdDeckBox(view === "owned" ? mine : all, view, mine.length, all.length));
-        if (cardShopHere() && !start) { sec("REDEEM A CODE", "TYPE A CODE AND TAP REDEEM"); body.appendChild(_cdRedeemBox()); }   // (on the hexagon floor it moved here from the SHOP, which is the counter's there: docs/CARD-SHOP.md, stage 2)
+        if (cardShopHere() && !start) { sec("REDEEM A CODE", _cdGlassCards() ? "" : "TYPE A CODE AND TAP REDEEM"); const h = body.lastChild, rb = _cdRedeemBox();
+            if (_cdGlassCards()) { const bar = _cdEl("div", "cd-redeembar"); h.insertAdjacentHTML("afterbegin", _cdGem("star", "#ffd84a", 20)); if (h.firstChild !== h.lastChild) h.appendChild(h.firstChild); bar.appendChild(h); bar.appendChild(rb); body.appendChild(bar); } else body.appendChild(rb); }   // (on the hexagon floor it moved here from the SHOP, which is the counter's there: docs/CARD-SHOP.md, stage 2)
         if (all.length && typeof CARD_ICON_CREDIT !== "undefined") body.appendChild(_cdEl("i", "cd-credit", CARD_ICON_CREDIT));   // (the symbols' authors, as their licence asks: js/cardicons.js)
         else body.appendChild(_cdEl("div", "cd-note", "NO CARDS YET · THE FIRST ONES ARE STILL BEING DESIGNED"));
     }
@@ -882,6 +891,7 @@ function cardsRender(force) {
     _cdFindApply();   // (FIND AND FIT: what the search hides)
     const rl = root.querySelector && root.querySelector(".cd-rail"); if (rl && rl._minis) _cdRailCenter(rl, false);   // (now that it is on the page: the selected mini to the middle of the rail)
     if (_cdBig && (_cdOpts.shop || _cdTab === "shop") && _cdShopTab !== "packs") { if (!_cdGlassShop()) root.appendChild(_cdBigBox()); } else _cdBig = null;   // (in glass the card opened is in the pane beside the list)   // (THE BIG VIEW, over the shop's list)
+    if (_cdInGlass() && typeof shardMarks === "function") shardMarks(root);   // (every ◆ of the sheet as the shard's own picture, js/icons.js)
     if (_cdReveal) root.appendChild(_cdRevealBox(_cdReveal));   // (a pack just opened: its cards come out of it, over the sheet)
 }
 
@@ -961,7 +971,7 @@ function _cdGlassDeck() { return !_cdOpts.shop && _cdTab === "decks" && typeof g
 // THE CARD MENU IN GLASS (the owner, 2026-12-23: the bottom-right CARDS menu "not yet transitioned to the new glass UI"): every tab the shop's counter and the DECKS tab do not already
 // wear in glass (CARDS the collection, FORMATIONS, the class options, the in-sheet SHOP) wears it too, in the 3D game only; ?glass=off and the 2D game keep the old sheet.
 function _cdGlassCards() { return !_cdGlassShop() && !_cdGlassDeck() && typeof glassOn === "function" && glassOn(); }
-function _cdGdElIcon(el, size) { const s = size || 16; return el && el !== "none" && typeof ELEMENT_ICON !== "undefined" && ELEMENT_ICON[el] && typeof iconSVG === "function" ? iconSVG(ELEMENT_ICON[el], "#fff", s) : '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="none" stroke="#fff" stroke-width="2.2"/></svg>'; }   // (NEUTRAL: an empty hex)
+function _cdGdElIcon(el, size, col) { const id = (typeof ELEMENT_ICON !== "undefined" && ELEMENT_ICON[el]) || "neutral"; return typeof iconSVG === "function" ? iconSVG(id, col || (el && el !== "none" && typeof energyColor === "function" ? energyColor(el) : "#dfe7f5"), size || 16) : ""; }   // (the element's gem, in its colour; NEUTRAL the hexagon)
 function _cdGdTCol(id) { const el = tacticElement(id); return el ? energyColor(el) : "#9fb0d0"; }
 function _cdGdTactics(d) { const cost = id => { const m = tacticFaceModel(id); return m && typeof m.cost === "number" ? m.cost : 0; }; return tacticIds().filter(id => tacticDef(id) && deckHas(d, deckKeyTactic(id))).sort((a, b) => cost(a) - cost(b) || tacticDef(a).name.localeCompare(tacticDef(b).name)); }
 function _cdGdKick(t, lead) { const k = _cdEl("div", "gd-kick", t); if (lead) k.appendChild(_cdEl("b", null, lead)); return k; }
@@ -1090,7 +1100,7 @@ function _cdGdBoxes(body) {
         b.setAttribute("data-deck", String(i)); b.setAttribute("role", "button"); b.setAttribute("aria-label", "BUILD " + d.name); b.style.setProperty("--e", els.length ? energyColor(els[0]) : "#9fb0d0");
         ["gd-lid", "gd-front", "gd-side"].forEach(c => bx.appendChild(_cdEl("i", c)));
         _cdGdTactics(d).slice(0, 3).forEach(id => { const s = _cdEl("i"); if (typeof cardIconSvg === "function") s.innerHTML = cardIconSvg(id); syms.appendChild(s); }); bx.appendChild(syms);
-        if (els[0]) be.innerHTML = _cdGdElIcon(els[0], 22); bx.appendChild(be); b.appendChild(bx);
+        if (els[0]) be.innerHTML = _cdGdElIcon(els[0], 34); bx.appendChild(be); b.appendChild(bx);
         if (i === use) inf.appendChild(_cdEl("em", null, "IN USE")); inf.appendChild(_cdEl("b", null, d.name));
         inf.appendChild(_cdEl("span", null, deckCount(d, "tactic") + (deckCount(d, "tactic") === 1 ? " CARD" : " CARDS") + (n < DECKS.least ? " \u00b7 FEWER THAN " + DECKS.least : "") + (short.length ? " \u00b7 " + short.length + " NOT OWNED NOW" : "")));
         b.appendChild(inf);
@@ -1100,7 +1110,7 @@ function _cdGdBoxes(body) {
         act.appendChild(del); b.appendChild(act);
         _cdClick(b, () => { _cdDeckEdit = i; _cdArm = null; cardsRender(true); }); row.appendChild(b);
     });
-    if (list.length < DECKS.most) { const nb = _cdEl("div", "gd-box new"), bx = _cdEl("div", "gd-bx"), inf = _cdEl("div", "gd-binfo"); nb.setAttribute("role", "button"); nb.setAttribute("data-deck", "new"); bx.appendChild(_cdEl("b", null, "+")); inf.appendChild(_cdEl("b", null, "NEW DECK")); inf.appendChild(_cdEl("span", null, "AN EMPTY DECK TO BUILD")); nb.appendChild(bx); nb.appendChild(inf);
+    if (list.length < DECKS.most) { const nb = _cdEl("div", "gd-box new"), bx = _cdEl("div", "gd-bx"), inf = _cdEl("div", "gd-binfo"); nb.setAttribute("role", "button"); nb.setAttribute("data-deck", "new"); { const p = _cdEl("b", "gd-plus", "+"); bx.appendChild(p); if (typeof iconSVG === "function") bx.insertAdjacentHTML("afterbegin", iconSVG("deck", "#8fb4ff", 74)); } inf.appendChild(_cdEl("b", null, "NEW DECK")); inf.appendChild(_cdEl("span", null, "AN EMPTY DECK TO BUILD")); nb.appendChild(bx); nb.appendChild(inf);
         _cdClick(nb, () => { const k = deckNew(); if (k >= 0) _cdDeckEdit = k; cardsRender(true); }); row.appendChild(nb); }
     body.appendChild(top); body.appendChild(row);
 }

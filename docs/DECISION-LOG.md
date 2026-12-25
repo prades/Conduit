@@ -12,6 +12,13 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: the week's screens in one glass, with the glass gems (2026-12-25, branch `claude/friendly-thompson-w581x0`, build `2026-11-17ty`)
+- **Context:** the owner: "Can you go through all of the UI designs that were conducted within the last week and make adjustments to them that best suits the direction you would have taken? Give me some juicier icons and fix it up in that glass aesthetic that you have got me addicted to."
+- **Decision:** the direction is the agent's by the owner's word: one icon set for every screen, one head and tab shell for the card screens, one gold glass for what is chosen, the last flat panels in glass. Looks only; no rule, number or save changed.
+- **Kept, the owner's of the same week:** the roster grid by class with DICE › as words, FORFEIT, the robot card's rectangle with two corners cut, the collection's grid with the card at the side, the dice's faces, the shard "twin and chip", bloom's three crystals, neutral's hexagon, the cards' own symbols.
+- **Provisional, to approve or change:** `OPEN-QUESTIONS.md` "the glass gems".
+- **Canonical:** `UI-STYLE.md` "The glass gems and one shell for every screen". **Code:** `js/icons.js`, `game.html`, `js/uikit.js`, `js/facility.js`. **Test:** `tests/glass.js`.
+
 ## DECISION: STONEPETAL is a stone tulip (2026-12-25, build `2026-11-17tt`)
 - **The owner:** a pen sketch and "it's a stone tulip with pink grass hairs on the head and around the base"; "rocks and shuffles", "body slam", "digs in", "blooms open", "match the tulip", "no face"; then a dark, plain, thick shell, not a ball, opening only a little, and thick outlined grass, three blades on top and a few patches below.
 - **Supersedes** its look of 2026-11-08 (No. 914, the rocky tick with square pink crystals) and the crystals of its rocks. Its rules and numbers stand. Source: `STONEPETAL-TULIP.md`.
