@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
+### Build `2026-11-17ud` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17ua`) · THE ROBOTS' DICE BALANCED TOO
+- **The ask** (the owner, 2026-12-25, told that a robot's Brawler could still roll DOUBLE when an unpicked one of yours could not): "Make robots BALANCED too".
+- **Changed:** a robot's form, and its egg, carries the BALANCED die (`js/dicecore.js` `diceTraitOf`). Before, its personality gave it: every Brawler RECKLESS (DOUBLE and FUMBLE), half the Mages CAUTIOUS. Personality now gives no die to anyone; a form's species still does (its shape and its faces).
+- **Not changed:** each robot's way of playing its cards, and a play style you pick for a follower of yours.
+- **Checked:** @@
+
 ### Build `2026-11-17ua` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17tz`) · NO PLAY STYLE PICKED IS BALANCED, ITS DIE TOO
 - **The ask** (the owner, 2026-12-25, asked which a follower with no play style picked should be, BALANCED or its personality): "BALANCED everywhere".
 - **Changed:** such a follower of yours carries the BALANCED die (`js/dicecore.js` `diceTraitOf`), as the roster, INFO's "Play style" and the battle already took it. Before, its personality gave the die. By class, 4,000 made of each: a Brawler went from RECKLESS (all of them) to BALANCED, so no DOUBLE and no FUMBLE until you pick RECKLESS; a Mage from CAUTIOUS (half) to BALANCED; a Technician was BALANCED already. A style you picked is as it was. Nothing in a save changes: a face you swapped on such a die stays saved, and counts where the die now carried may hold it.
