@@ -27,5 +27,5 @@
 The white of the flowers (the owner asked that the pink be grass); the back (a third petal, three patches of grass); its size (about 1 tall with its grass, the stone about 0.7); every timing of the moves; the wall's shapes.
 
 ## 5. Open, for the owner
-- **The STAKE RING attack card's picture** (`../img/cards/attack/coralcrab_stake_ring.png`) still shows the old crab with crystals. A new one is a draft to approve first (`ATTACK-CARD-ART.md`).
+- *(Done: the STAKE RING attack card's picture, on its TAPROOT card too, approved 2026-12-25, in build `2026-11-17tu`; `ATTACK-CARD-ART.md` §4.)*
 - STAKE RING's own spikes, in fights in real time only (the 3D view's fallback), are still pink crystals; so are the 2D fallback's drawings of its wall. Not developed any more (`DEVELOPMENT-FRAMEWORK.md` §2).
