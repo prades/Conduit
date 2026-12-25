@@ -157,7 +157,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const mk = (evolved, playStyle, role) => ({ evolved, playStyle, role: role || 'brawler', element: 'core', health: 50, maxHealth: 50 });
             const put = (u, face) => { diceStateOf(u).faces = [{ face, until: 3, bonus: false }]; return u; };
             const go = L => { diceBattleBegin(3); L.forEach(([u, f]) => put(u, f)); const k = diceLinkAll(L.map(x => x[0])); const r = { n: k.map(x => x.cat + x.units.length).join(), faces: L.map(x => diceLiveFaces(x[0]).map(f => f.face).join('+')), dealt: L.map(x => +diceDamageMult(x[0]).toFixed(3)), temper: L.map(x => diceLiveFaces(x[0])[0].temper || 0) }; diceBattleEnd(); return r; };
-            const g = () => mk('igloo', 'tank'), m = () => mk('hammerslug', 'tank'), s = () => mk('quillstone', 'aggressive'), e = () => mk('embercowl', 'balanced', 'sniper');
+            const g = () => mk('igloo', 'tank'), m = () => mk('hammerslug', 'tank'), s = () => mk('seeper', 'aggressive'), e = () => mk('embercowl', 'balanced', 'sniper');
             o.brace = go([[g(), 'newcourse'], [m(), 'shutlid']]); o.dbl = go([[s(), 'double'], [g(), 'loosebrick']]); o.same = go([[g(), 'newcourse'], [g(), 'newcourse'], [g(), 'newcourse']]); o.leg = go([[s(), 'kickleg'], [s(), 'kickleg']]); o.step = go([[s(), 'bitestep'], [s(), 'bitestep']]);
             o.none = [go([[s(), 'fumble'], [g(), 'loosebrick']]).n, go([[s(), 'coil'], [g(), 'coil']]).n, go([[g(), 'carvedin'], [g(), 'carvedin']]).n, go([[g(), 'standing'], [g(), 'standing']]).n, go([[g(), 'newcourse'], [s(), 'bitestep']]).n];
             got.length = 0; o.en = go([[e(), 'banksfire'], [g(), 'newcourse']]); o.got = got.slice(); return o; })()`);
