@@ -1191,6 +1191,12 @@ const CARD_BATTLE_BLOCK = { col: "#8fe3ff" };
 // ENEMIES BLOCK TOO (docs/DEALT-CARDS.md §2.6; the owner, 2026-11-29: "if you can make it to where the enemies block too, that'd be cool"): on its turn a creature of the battle may block instead of
 // attacking: half damage from every blow (js/npc.js followerBlockCut: `_cbBlock`, as a follower's) until its own next turn; BLOCKING beside its name in the battle's list, and said when a card is dragged
 // onto it. Not on RUN's last hits (a boss too since 2026-12-11, below). How often, by its class (tougher blocks more): THE AGENT'S, PROVISIONAL.
+// NO BLOCK TWICE IN A ROW (the owner, 2026-12-25: "I think that we should make it to where you can't block twice in a row"): a creature that blocked last round cannot block this one, by its own
+// BLOCK or by a block card, either side's. Each creature by itself: another of yours still can. THE AGENT'S READINGS, PROVISIONAL: BRACE still lasts its two rounds (then the round after is the
+// one it cannot); DEEP BURROW's block, a passive beside its vent, neither counts nor is stopped. Kept as the round plays out, once every block is up (_cbSpeedStart: _cbBlockAt).
+CARD_BATTLE.noBlockTwice = true;
+function _cbBlockMark() { const k = (_cb.fights || 0) * 1e4 + _cb.round; for (const u of _cbSquad().concat(_cb.foes || [])) if (u && u._cbBlock && !u._psBurrow) u._cbBlockAt = k; }
+function cardBattleBlockTired(u) { return CARD_BATTLE.noBlockTwice === true && _cb.phase === "on" && _cb.round > 1 && !!u && u._cbBlockAt === (_cb.fights || 0) * 1e4 + _cb.round - 1; }
 CARD_BATTLE.foeBlock = { on: true, chance: { tank: 0.35, striker: 0.15, scout: 0.1, worker: 0.1 }, other: 0.12 };
 // EVERY CREATURE BLOCKS (the owner, 2026-12-11, docs/INSTINCT-BATTLES.md §9.33: "Everyone, bosses too"): a boss and a big-bodied creature block too, by their class's chance (else `other`):
 // the agent's, provisional; it was never one of them
@@ -3366,6 +3372,7 @@ function _cbOrder(f, kind, id, target) {   // a card dropped in your round: held
     if ((kind === "team" || (kind === "chance" && CARD_CHANCE[id] && CARD_CHANCE[id].team)) && cardBattleDeckOn()) return cardBattleTeam(id, f);   // (A TEAM CARD: the cube's, played at once; CASH OUT on `f`)
     { const g = typeof circuitTutorialLessonGate === "function" ? circuitTutorialLessonGate(f, kind, id) : null; if (g) { _cb.say = { text: g, until: _cbF() + 150 }; _cbRefresh(); return false; } }   // (THE CIRCUIT'S TUTORIAL: the card the Crystal names this turn, js/circuittutorial.js)
     if (_cb.acted.has(f) && f._cbSpeedPt && _cbIsAttack(kind) && !(f._cbExtra > 1) && !(_cb.instAp > 0) && _cb.orders.some(o => o.f === f && _cbIsAttack(o.kind))) return say("ONE ATTACK A TURN \u00b7 ITS SECOND POINT MOVES, BLOCKS OR PLAYS A TACTIC CARD");   // (SPEED: a FAST one's second point is never a second attack)
+    if (kind === "block" && cardBattleBlockTired(f)) return say("BLOCKED LAST ROUND \u00b7 IT CANNOT BLOCK TWICE IN A ROW");
     if (_cb.acted.has(f) && f._cbRide > 0 && kind !== "walk" && !(f._cbExtra > f._cbRide) && !(_cb.instAp > 0)) return say("CURRENT RIDER \u00b7 ITS SECOND ORDER IS A MOVE");   // (CURRENT RIDER's free order is a MOVE: THE EQUIP CARDS IN A BATTLE)
     if (_cb.acted.has(f)) { if (!_cbSecondOk(f)) return say(_cbTurnSay(f)); }   // (FOCUS IS ITS TURN: the playtest, docs/TACTIC-PLAYTEST.md) (one action point a turn, §2.15; a second one, ADRENALINE or DOUBLE TIME, step 5: spent as the order is given, below)
     if (CARD_BATTLE.typed && kind !== "shuffle") { const W = _cbModsWaiting(f), k = Object.keys(W).find(q => q !== kind); if (k && !W[kind] && _cbLastThing(f)) return say(_cbModsSay(W, k)); }   // (THE PLAYTEST: its last thing would leave the MODIFY cards on another attack to waste)
@@ -3445,7 +3452,7 @@ function _cbDropOrder(o) {   // an order taken out of the plan: its energy and i
 function _cbPlanClash(w) { const k = cardHexKey(w.target.x, w.target.y), path = (w.walkPath || []).slice(0, -1).map(c => cardHexKey(c[0], c[1]));   // destination, or a hex its path threads (THE MOVE PREVIEW, 2026-12-23: a route through a hex someone was leaving goes back too when they stay)
     for (const [a] of _cb.slots) { if (!a || a === w.f || a.dead || _cb.out.has(a)) continue; const q = _cbSq(a), qk = cardHexKey(q[0], q[1]); if (qk === k || path.indexOf(qk) >= 0) return true; } return false; }
 function cardBattleEndTurn() {   // END TURN: the orders play out, in the order given
-    if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you" || (!_cb.orders.length && !_cb.guarded && !_cb.kindled)) return false;   // (nothing ordered: nothing to play out; a turn is not skipped)
+    if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you" || (!_cb.orders.length && !_cb.guarded && !_cb.kindled && !_cbSquad().some(cardBattleBlockTired))) return false;   /* (one that cannot block again may have nothing left to do: the turn can end all the same, 2026-12-25) */   // (nothing ordered: nothing to play out; a turn is not skipped)
     if (_cbSpeedOn()) return _cbSpeedStart();   // (BOTH SIDES PLAN: cards first, then both sides by speed)
     _cbBankEnd(); _cbTcPlacedClear();   // (ENERGY FROM INSTINCT: your level's energy into the bank, the link shown; without THE DECK, ENERGY IN THE HAND's card to the one with the least, §2.9; a placed tactic card can no longer be taken back)
     _cb.playing = true; for (const f of _cbSquad()) if (f) _cb.acted.add(f); _cb.popPick = null; _cbNextOrder(); return true;
@@ -3673,9 +3680,10 @@ function _cbSpeedStart() {   // END TURN: CARDS FIRST, then BY SPEED
     }
     _cbReadPhase("BLOCK / TEAM"); for (const [a, P] of _cb.foePlan) {   // and each enemy whose plan was a block (held by a status, or glitched, it cannot)
         if (!_cbFoeOk(a) || a.frozen || a.asleep > 0 || a.stunned > 0 || a.glitched > 0 || (typeof groundShadowFlees === "function" && groundShadowFlees(a))) continue; const p = _cbFoeBlockP(a); if (!(p > 0 && P.u < p)) continue;   // (on a boulder's shadow, able to walk: its turn is the walk off it, js/groundmoves.js)
-        P.block = true; a._cbBlock = true; _cbLogAdd(_cbLogName(a) + " · " + (P.why || "BLOCKS"), "foe");
+        if (cardBattleBlockTired(a)) continue; P.block = true; a._cbBlock = true; _cbLogAdd(_cbLogName(a) + " · " + (P.why || "BLOCKS"), "foe");
         if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: a.x, y: a.y, radius: 0.8, color: CARD_BATTLE_BLOCK.col, life: 30 });
     }
+    _cbBlockMark();   // (NO BLOCK TWICE IN A ROW)
     _cb.sq0 = new Map(); _cb.trail = new Map(); _cb.pass = null; for (const u of _cbFighters()) { const q = _cbSq(u); _cb.sq0.set(u, cardHexKey(q[0], q[1])); _cb.trail.set(u, [[q[0], q[1]]]); }   // (where everyone stands as the play-out begins: A MOVED TARGET)
     const L = []; for (const f of _cbSquad()) if (f && _cb.orders.some(o => o.f === f)) L.push({ u: f, side: "you" });   // BY SPEED: your followers with an order, and every enemy
     for (const a of _cb.foes) if (_cbFoeOk(a) && !a.showcaseDummy) L.push({ u: a, side: "foe", word: _cb.foePlan.get(a) && _cb.foePlan.get(a).block ? "BLOCKS" : null });
@@ -4204,6 +4212,7 @@ function _cbDeckCards(f, all) {   // its cards with the deck: its own (its BLOCK
             else if (G && c.hand && c.ready && !c.placed && !_cbBlockTurn(f) && _cbLastThing(f)) { const W = _cbModsWaiting(f), k = Object.keys(W)[0]; if (k) { c.ready = false; c.why = c.st = _cbModsSay(W, k); } } }   // (its block would be its turn and leave the MODIFY cards on its attack to waste)
         else if ((c.kind === "basic" || c.kind === "move" || c.kind === "ult") && f._cbMods && f._cbMods.length) { const n = f._cbMods.filter(m => m.on === c.kind).map(m => m.C.name); if (n.length) c.mods = n; }
         else if (c.kind === "block" && !c.hand) { const n = (_cb.tcPlaced || []).filter(r => r.f === f && r.C && r.C.guard).map(r => r.C.name); if (n.length) c.mods = n; } }   // (its block's cards, §9.33)
+    if (cardBattleBlockTired(f)) for (const c of out) if (!c.queued && !c.placed && (c.kind === "block" || (c.kind === "chance" && CARD_CHANCE[c.id] && CARD_CHANCE[c.id].guard))) { c.ready = false; c.why = c.st = "BLOCKED LAST ROUND"; }   // (NO BLOCK TWICE IN A ROW)
     const mv = out.findIndex(c => c.kind === "walk"); if (mv >= 0 && mv !== out.length - 1) out.push(out.splice(mv, 1)[0]);   // (MOVE last, as before)
     return out;
 }
@@ -4534,6 +4543,7 @@ function _cbTcPlace(f, id, target, on) {   // a tactic card of the hand placed o
         pick = foe && can(foe) ? foe : !foe ? (_cbNearest(f, live.filter(can)) || null) : null;
         if (!pick) return say(C.contagion ? "NO POISONED ENEMY" + (foe ? " THERE" : "") : C.reach ? "OUT OF ITS REACH" : C.phase ? "NEEDS TWO ENEMIES WITHIN " + C.range + " HEXES" : C.range ? "NOT WITHIN " + C.range + " HEXES" : "NO ENEMY");
     }
+    if (C.guard && cardBattleBlockTired(f)) return say("BLOCKED LAST ROUND \u00b7 IT CANNOT BLOCK TWICE IN A ROW");
     const blockT = !!C.guard && _cbBlockTurn(f);   // (EVERY CREATURE BLOCKS, §9.33: a block card MODIFIES its block; on one whose turn is already its block it goes on that block, no turn more)
     if ((C.guard || C.kindle || _cbActionCard(C)) && _cbSpent(f) && !blockT) return say(_cbTurnSay(f));   // (CARD TYPES: every ACTION card)   // (a block card is its follower's action; KINDLE costs its action point, the owner's edit)
     // THE NEXT SET: what a card needs before it is paid (said, nothing spent)

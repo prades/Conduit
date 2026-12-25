@@ -9,6 +9,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Dice and energy:** `DICE-CORE.md`, its section "Links, builds, the first roll and dice energy". Robots the same. A starter deck is 13 cards (its 12 energy out), with 6 chips to evolve followers. A saved deck is read without its chips; the chips stay owned.
 - **Equip cards:** `EQUIP-CARDS-REWORK.md`, its last section, built. Cut: the 21 Mage auras and four Crystalline stat cards, each copy owned paid back once. Re-made in battle terms: the attack-speed, cooldown, meter and seconds cards, and the four card attacks (a third attack with an energy cost). New from the approved plan: DYNAMO, SPLIT BOLT, LEY LINE, RIPOSTE. The 18 Player cards are out for now, owned copies kept.
 - **Not verified:** played by a person; an iPad.
+- **No block twice in a row** (the owner: "you can't block twice in a row"): a creature that blocked last round cannot block this one, by BLOCK or a block card, either side's (`js/cardbattle.js` `cardBattleBlockTired`). Provisional readings: each creature by itself; BRACE keeps its two rounds; DEEP BURROW's passive block is not counted.
 - **Also** (2026-12-25): a RESONANCE card takes any energy (`js/decks.js` `RESONANCE_COST`). The six species' dice kits decided by interview, not built: `DICE-SPECIES-KITS.md`.
 
 ### Build `2026-11-17tu` · branch `claude/element-chart` (over main `tt`) · STONEPETAL'S ATTACK CARD PICTURE

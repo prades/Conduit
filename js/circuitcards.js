@@ -414,7 +414,7 @@ function _ccRoundPlan(R, forms, yours) {
     } else if (P.prey === "avenge") {   // BULWARK: back at the one that struck it, else the nearest of yours to its line; its most hurt form blocks while threatened
         N.focus = _ccBest(order[0], yours, forms, nearest);
         for (const a of forms) N.prey.set(a, _ccAvenge(a, yours) || (okT(a, N.focus) ? N.focus : null));
-        if (P.hurtBlocks && forms.length > 1) { const hurt = forms.filter(a => a.maxHealth > 0 && a.health < a.maxHealth * P.hurtBlocks && _cbFoeBlockP(a) > 0 && _ccThreat(a, yours)).sort((p, q) => p.health / p.maxHealth - q.health / q.maxHealth)[0];
+        if (P.hurtBlocks && forms.length > 1) { const hurt = forms.filter(a => a.maxHealth > 0 && a.health < a.maxHealth * P.hurtBlocks && !cardBattleBlockTired(a) && _cbFoeBlockP(a) > 0 && _ccThreat(a, yours)).sort((p, q) => p.health / p.maxHealth - q.health / q.maxHealth)[0];
             if (hurt) { N.block.add(hurt); N.why.set(hurt, "HURT · BLOCKS"); } }
         N.line = P.line;
     } else if (P.prey === "spread") {   // BLIGHT: one status per one of yours this round, across its forms; then the weakest
@@ -445,7 +445,7 @@ function _ccRoundPlan(R, forms, yours) {
         if (D && (R.en.on.get(D) || []).length < _ccUltCost(D)) { N.noCast.add(D); N.freeOnly.add(D); N.why.set(D, "SAVING FOR SINKHOLE"); }
     }
     // HURT · BLOCKS (every style that blocks, but BULWARK's own above and the TRICKSTER's walk away): a form under CIRCUIT_PLAN.hurt of its health, threatened, that cannot strike its prey this round
-    if (P.blocks && !N.line && !P.retreat) for (const a of forms) { const t = N.prey.get(a); if (a.maxHealth > 0 && a.health < a.maxHealth * CIRCUIT_PLAN.hurt && _cbFoeBlockP(a) > 0 && _ccThreat(a, yours) && !(t && _cbCanHit(a, t, "basic"))) { N.block.add(a); N.why.set(a, "HURT · BLOCKS"); } }
+    if (P.blocks && !N.line && !P.retreat) for (const a of forms) { const t = N.prey.get(a); if (a.maxHealth > 0 && a.health < a.maxHealth * CIRCUIT_PLAN.hurt && !cardBattleBlockTired(a) && _cbFoeBlockP(a) > 0 && _ccThreat(a, yours) && !(t && _cbCanHit(a, t, "basic"))) { N.block.add(a); N.why.set(a, "HURT · BLOCKS"); } }
     return N;
 }
 // a TEAM card (the robot plays it itself, paid from its hand alone): HOLD THE LINE only under threat (a form of its hurt and threatened, or half its forms threatened, 2026-12-20; it was whenever it
