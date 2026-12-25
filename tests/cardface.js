@@ -137,6 +137,11 @@ const SAMPLES = {
         ok(!/tag: "CHANCE"|\|\| "CHANCE"/.test(rd('js/cardbattle.js')), 'a CHANCE tag left');
     });
 
+    check('no card symbol starts with a filled square plate behind it (the socket MISWIRE, CONDUIT and CHARGED WIRING share had one, spilling out of the hexagon; the owner, 2026-12-25)', () => {
+        const src = rd('js/cardicons.js'), PLATE = /"(\w+)": "<path d=\\"M\d+[ ,]\d+[vh]-?4\d\d[hv]-?4\d\d[VvHh][-\d.]+[zH]/g, bad = [...src.matchAll(PLATE)].map(m => m[1]);
+        ok(/"charged_wiring": "<path d=\\"M256 87c93\.2/.test(src), 'the socket alone'); ok(!bad.length, 'a plate behind: ' + bad.join()); ok([...'"x": "<path d=\\"M23 23v466h466V23z'.matchAll(PLATE)].length === 1, 'the look-out sees the old plate');
+    });
+
     group('THE FIT (real browser, 225 x 315)');
     const bin = (() => {
         const fromEnv = process.env.CHROMIUM_PATH; if (fromEnv && fs.existsSync(fromEnv)) return fromEnv;

@@ -12,7 +12,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
-## DECISION: the week's screens in one glass, with the glass gems (2026-12-25, branch `claude/friendly-thompson-w581x0`, build `2026-11-17tw`)
+## DECISION: the week's screens in one glass, with the glass gems (2026-12-25, branch `claude/friendly-thompson-w581x0`, build `2026-11-17ty`)
 - **Context:** the owner: "Can you go through all of the UI designs that were conducted within the last week and make adjustments to them that best suits the direction you would have taken? Give me some juicier icons and fix it up in that glass aesthetic that you have got me addicted to."
 - **Decision:** the direction is the agent's by the owner's word: one icon set for every screen, one head and tab shell for the card screens, one gold glass for what is chosen, the last flat panels in glass. Looks only; no rule, number or save changed.
 - **Kept, the owner's of the same week:** the roster grid by class with DICE › as words, FORFEIT, the robot card's rectangle with two corners cut, the collection's grid with the card at the side, the dice's faces, the shard "twin and chip", bloom's three crystals, neutral's hexagon, the cards' own symbols.
