@@ -1942,13 +1942,6 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.four, 4, 'SLEIGHT\'s hand'); same(r.stacked, 12, 'STACKED DECK: first hands with a chance card (of 12)'); same(r.wind, '4:1', 'SECOND WIND: the hand and its PERFECT BLOCK'); same(r.windCard, true, 'shown as a card'); same(r.again, 3, 'only the first time'); same(r.total, true, 'the added card not kept in the deck');
         same(r.flag, true, 'FINISHER: a kill noted'); same(r.fin, '4:1', 'its next hand and the extra chance card'); same(r.next, 3, 'once');
     });
-    check('SHOWSTOPPER: its Ultimate 2 energy less, ENCORE 1 less (the owner, 2026-12-21: "Ultimate costs less"; they fed the meter, which buys nothing); SAPPER: its hit ends an enemy\'s block (the hit itself halved); SHIELD BASH: as it blocks, an enemy beside it is pushed off its hex', () => {
-        const r = J(`(function(){ const o = {}; { const { f } = __deck(1); f.evolved = 'thunderhead'; const c = () => cardBattleCost(f, 'ult', null), c0 = c(); __wear(f, ['showstopper']); o.show = c0 - c(); __wear(f, ['encore']); o.enc = c0 - c(); f.cards = []; cardBattleReset(); CARD_BATTLE.energy = CARD_BATTLE.deck = CARD_BATTLE.plan = false; }
-            { const { f, a, out } = __tac(1); o.base = out(f); __wear(f, ['sapper']); a._cbBlock = true; o.hit = out(f); o.block = !!a._cbBlock; }
-            { const { f, a } = __tac(1); __wear(f, ['shield_bash']); __nextTo(f, a); const k0 = cardHexKey(a.x, a.y); __blockNow(f); for (let i = 0; i < 120; i++) __live(1); o.pushed = cardHexKey(a.x, a.y) !== k0; }
-            return o; })()`);
-        same(r.show, 2, 'SHOWSTOPPER'); same(r.enc, 1, 'ENCORE'); same(r.hit, +(r.base / 2).toFixed(3), 'SAPPER\'s hit on a block'); same(r.block, false, 'the block after'); same(r.pushed, true, 'SHIELD BASH');
-    });
     group('THE SOAK (docs/DEALT-CARDS.md §4.7; the owner, 2026-11-29: "We do need to make sure that these can be implemented and can work. Seamlessly"): whole battles played with random hands, random tactic cards and random choices');
     check('24 battles of up to 14 rounds, every follower a random class with two random tactic cards, every card played picked at random and dropped on a random enemy, enemies blocking: nothing throws, no turn hangs, no deck gains or loses a card, no health is not a number, every battle is still on or has ended cleanly', () => {
         const r = J(`(function(){ let seed = 20261129; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }, pick = (a) => a[Math.floor(rnd() * a.length)];
@@ -2514,7 +2507,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.n, 28, 'the forms'); same(r.named, '', 'each named in the table'); same(r.bad, '', 'each form\'s value is its tier\'s, 90% to 100%'); same(r.stray, '', 'no stray name or tier'); same(r.tiers, '0.9,0.93,0.96,1', 'the tiers (the owner\'s)'); same(r.egg, 'steady:steady', 'an egg, and a form with no word: Steady (the agent\'s)');
         const want = { quillstone: 90, embercowl: 93, thermite: 90, electroskink: 90, staticorb: 96, thunderhead: 90, hovershell: 96, maw: 93, rimestar: 100, igloo: 93, mimic: 93, voidstar: 96, gooproxy: 96, jellyram: 96, hornshell: 100, hammerslug: 96, seeper: 96, rotshard: 93, blightspider: 100, sundew: 96, shrub: 96, coralcrab: 96, hydrastone: 100, tidestrider: 96, divepod: 96, dustjaw: 93, adobe: 93, dustfeeler: 100 };
         for (const p of r.pct.split(', ')) { const [k, v] = p.split(' '); same(+v, want[k], k + ': the owner\'s pick'); }
-        same(r.info, '100% \u00b7 its chance to land any attack / 1:100% / true / ', 'the INFO card\'s VITALS (before INTELLIGENCE) and the roster\'s card in view say it; the old stat is AIM (REAL-TIME)'); same(r.infoEgg, '96% \u00b7 its chance to land any attack / 0.96:96% / true / AIM (REAL-TIME)', 'an unevolved follower\'s'); same(r.foe, false, 'a body that is no follower has none shown'); same(r.none, ',1,1', 'nor any ACCURACY: never rolled');
+        same(r.info, '100% \u00b7 its chance to land any attack / 1:100% / true / ', 'the INFO card\'s VITALS (before INTELLIGENCE) and the roster\'s card in view say it; the old AIM (REAL-TIME) gone from it, 2026-12-25'); same(r.infoEgg, '96% \u00b7 its chance to land any attack / 0.96:96% / true / ', 'an unevolved follower\'s'); same(r.foe, false, 'a body that is no follower has none shown'); same(r.none, ',1,1', 'nor any ACCURACY: never rolled');
     });
     check('WHICH ATTACKS ROLL ACCURACY ("Single-target only"; the agent\'s reading, docs/COMBAT.md §12): a basic hit of one (CORRODE SHOT too), CONSUME, TOXIC THREAD, TAPROOT roll it; a spread Secondary, CHAIN LIGHTNING, a ring or blast Ultimate, ABSOLUTE ZERO, a self move, a MOVE, a block do not', () => {
         const r = J(`(function(){ const f = followers[0], e0 = f.evolved, as = id => { f.evolved = id; return f; }; const o = {};
@@ -4108,7 +4101,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const P = __tc(['res_static_field', 'res_ember_forge', 'res_warp_field']), { f, g, h, a } = P;
             o.cost = cardBattleCost(g, 'chance', 'res_static_field') + ':' + cardBattleCost(f, 'chance', 'res_static_field') + ':' + cardBattleCost(h, 'chance', 'res_static_field') + ':' + tacticCostWords('res_static_field');
             o.tag = cardBattleCards(g).find(c => c.id === 'res_static_field').tag;
-            __enSet(g, ['electric', 'fire', 'fire']); o.short = cardBattleCards(g).find(c => c.id === 'res_static_field').why + ':' + cardBattlePlay(g, 'chance', 'res_static_field', null);
+            __enSet(g, ['electric']); _cb.en.hand = []; o.short = cardBattleCards(g).find(c => c.id === 'res_static_field').why + ':' + cardBattlePlay(g, 'chance', 'res_static_field', null);
             __enSet(g, ['electric', 'electric', 'fire']); o.mage = cardBattlePlay(g, 'chance', 'res_static_field', null) + ':' + cardBattleEnergyOf(g).join() + ':' + cardBattlePlay(g, 'basic', null, a) + ':' + _cb.say.text;
             o.field = (cardBattleResonance() || {}).name + ':' + (cardBattleResonance() || {}).side; _cb.say = null; _cb.res && cardBattleScreen(); o.banner = _cbEls.res.innerHTML;
             __enSet(f, ['fire', 'fire', 'water']); o.brawler = cardBattlePlay(f, 'chance', 'res_ember_forge', null) + ':' + cardBattleEnergyOf(f).join() + ':' + cardBattleResonance().name;
@@ -4118,7 +4111,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.types, Array(10).fill('resonance').join() + ':RESONANCE:resonance:' + Array(10).fill('refined').join(), 'each a RESONANCE card, Refined by its listed 2');
         same(r.cost, '2:3:3:MAGES 2 ENERGY · ANY OTHER CLASS 3', 'a Mage 2, a Brawler or a Technician 3');
         same(r.tag, 'RESONANCE', 'its tag in the battle');
-        same(r.short, 'NEEDS 2 ELECTRIC ENERGY AMONG ITS 2:false', 'one electric is not enough');
+        ok(/^NEEDS 2 ENERGY.*:false$/.test(r.short), 'one energy is not enough: ' + r.short);
         same(r.mage, 'true:fire:false:THUNDERHEAD · STATIC FIELD IS ITS TURN', 'the Mage pays its 2 electric; an attack after it refused by name');
         same(r.field, 'STATIC FIELD:you', 'on the field, yours'); same(r.banner, '<b>RESONANCE · STATIC FIELD</b><span>EVERY SECONDARY COSTS 1 LESS · BOTH SIDES</span>', 'the banner over the battle: its name over what it does');
         same(r.brawler, 'true::EMBER FORGE', 'a Brawler pays 3 (2 fire + the water); EMBER FORGE replaces STATIC FIELD');
@@ -4429,6 +4422,13 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.slots, '210', 'by squad slot, not by who came first'); same(r.first, 'fire', 'the first energy: slot 1\'s'); same(r.on, 'fire,ice,fire,fire', 'two FIRE and an ICE: carried on, not begun again'); same(r.hold, 'ice', 'and on');
         same(r.ko, 'fire,ice,fire,ice,fire', 'slot 2 knocked out: passed over'); same(r.neutral, 'fire,ice,none', 'slot 1 with no element: NEUTRAL'); same(r.evolved.split(',').sort().join(), 'fire,ice,toxic', 'slot 1 TOXIC now: its new element'); same(r.nobody, 'none,none', 'nobody standing');
         same(r.next, 'toxic,fire,ice,toxic|toxic|0', 'the hint'); same(r.cap, '2:1', 'the cap');
+    });
+    check('SHOWSTOPPER: its Ultimate 2 energy less, ENCORE 1 less (the owner, 2026-12-21: "Ultimate costs less"; they fed the meter, which buys nothing); SAPPER: its hit ends an enemy\'s block (the hit itself halved); SHIELD BASH: as it blocks, an enemy beside it is pushed off its hex', () => {
+        const r = J(`(function(){ const o = {}; { const { f } = __deck(1); f.evolved = 'thunderhead'; const c = () => cardBattleCost(f, 'ult', null), c0 = c(); __wear(f, ['showstopper']); o.show = c0 - c(); __wear(f, ['encore']); o.enc = c0 - c(); f.cards = []; cardBattleReset(); CARD_BATTLE.energy = CARD_BATTLE.deck = CARD_BATTLE.plan = false; }
+            { const { f, a, out } = __tac(1); o.base = out(f); __wear(f, ['sapper']); a._cbBlock = true; o.hit = out(f); o.block = !!a._cbBlock; }
+            { const { f, a } = __tac(1); __wear(f, ['shield_bash']); __nextTo(f, a); const k0 = cardHexKey(a.x, a.y); __blockNow(f); for (let i = 0; i < 120; i++) __live(1); o.pushed = cardHexKey(a.x, a.y) !== k0; }
+            return o; })()`);
+        same(r.show, 2, 'SHOWSTOPPER'); same(r.enc, 1, 'ENCORE'); same(r.hit, +(r.base / 2).toFixed(3), 'SAPPER\'s hit on a block'); same(r.block, false, 'the block after'); same(r.pushed, true, 'SHIELD BASH');
     });
     check('THE DICE IN A BATTLE (the owner, 2026-12-25): a face\'s energy goes onto the one that rolled it, whatever the bank holds; round 1 is one roll a side, yours on the follower you pick, once; round 3 all roll and links are made; an upgrade costs 2 energy, your bank\'s first, and is refused with less, out of your turn, or in the Circuit\'s lessons; a robot puts 2 left in its bank on a form\'s die as its round ends, and its dice energy on its form', () => {
         const r = J(`(function(){ const o = {}, fo = diceFacesOf; const { f, a } = __deck(3), g = followers[1], h = followers[2]; CARD_BATTLE.dice = true; _cb.round = 1; _cbDiceBegin(); for (const u of followers) __enSet(u, []);

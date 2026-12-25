@@ -443,7 +443,7 @@ const GAMEVIEW = (function () {
   const actOf = (job, i) => job.pulse ? Math.sin(Math.PI * (i + 0.5) / 8) : job.action[0] + (job.action[1] - job.action[0]) * (i + 0.5) / 8;
   const periodOf = job => job.period || TAU / 1.6;
   function morePoses(job) { const P = periodOf(job), out = []; for (let i = 0; i < 8; i++) { out.push([1.0 + i * 0.06, actOf(job, i)]);
-    if (job.blocks) for (const bl of job.blocks) { const b = bl[i]; out.push([b.t != null ? b.t : i * P / 8, b.act != null ? b.act : job.idleAct, b]); } else if (job.consume) out.push([i < 4 ? i * 0.1 : (i - 4) * P / 4, 0, job.consume[i]]); } return out; }
+    if (job.blocks) for (const bl of job.blocks) { const b = bl[i]; out.push([b.t != null ? b.t : i * P / 8, b.act != null ? b.act : job.idleAct, b]); } else if (job.consume) out.push([i < 4 ? i * 0.1 : (i - 4) * P / 4, 0, job.consume[i]]); } if (job.poses) out.push(...job.poses); return out; }   // (poses: those an attack gives a body beside its sheet's, the Stonepetal's petals open)
   function formBody(id) {
     const job = JOBS[id], def = job ? (typeof job.form === 'number' ? FORMS2 : FORMS)[job.form] : null; if (!def) return null;
     if (CLAY && CLAY.ids.has(id)) { const c = clayBody(id, job, def); if (c) return c; }

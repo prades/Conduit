@@ -25,7 +25,7 @@ async function collect() {
         ids.sort((a, b) => EL_ORDER.indexOf(EVOLUTIONS[a].element) - EL_ORDER.indexOf(EVOLUTIONS[b].element) || ['brawler', 'sniper', 'camper'].indexOf(EVOLUTIONS[a].role) - ['brawler', 'sniper', 'camper'].indexOf(EVOLUTIONS[b].role));
         for (const id of ids) {
             const d = EVOLUTIONS[id];
-            spawnFollowerAtCrystal(d.element); const f = followers[followers.length - 1];
+            const rnd = Math.random; Math.random = () => 0.5; try { spawnFollowerAtCrystal(d.element); } finally { Math.random = rnd; } const f = followers[followers.length - 1];   /* (the same follower each time: its SPEED tier came out of a random nature, so the page never matched itself) */
             f.role = d.role; f.evolved = id; f.base = ${STD}; f.level = LEVEL_CAP; _applyFollowerLevel(f, true); f.currentWill = 100; f.ultimateCharge = 0; f.energy = [d.element, d.element, d.element]; if (typeof energyElementOk === 'function' && !energyElementOk(d.element)) { f.testChamber = true; f.element = d.element; }   /* (WATER, not found yet: its own cards as the test chamber holds them, js/energy.js) */
             const info = followerInfo(f), t = (typeof DMG_FORM !== 'undefined' && DMG_FORM[id]) || {};
             const rows = [], nm = d.shot || d.hit || null, si = nm && typeof SHOT_INFO !== 'undefined' && SHOT_INFO[nm] ? SHOT_INFO[nm]() : null;
