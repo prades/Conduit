@@ -24,6 +24,7 @@ const CARD_BATTLE = {
     dice: true,                 // DICE CORE in battle (owner 2026-12-24, js/dicecore.js): species dice roll in public end of round 2, then every two turns
     far: 6,                     // tiles: an enemy chosen farther than this is walked to, then the black (§2.27)
     mageReach: 3,               // tiles: how far a Mage's basic shot reaches (the owner, 2026-12-11: "Mages should only be able to shoot 3 tiles for their basic"); before, as far as it could see
+    mageMoveReach: 4,           // hexes: the farthest a Mage's Secondary is aimed, either side (the owner, 2026-12-25, of the agent's "shorten the Mages' second attacks to 4 hexes": "Yeah, that'll probably be good"); they reached 4 to 7. Its Ultimate keeps its own reach; a fight in real time keeps the moves' own
     group: 3.5,                 // tiles round the creature: the others in the battle with it
     most: 4,                    // creatures in one battle at most
     walk: 36,                   // frames walking towards a far enemy before the black (0.6 s)
@@ -959,15 +960,16 @@ function _cbReachBonus(u, kind) {   // PLANTED FEET / SIGHTLINE (2026-12-22): +1
     if (kind === "basic" && u._cbSightR === _cb.round) return 1;
     return _cbModFlag(u, kind === "chance" ? "basic" : kind, "planted") ? 1 : 0;
 }
+function _cbMageCap(u, r) { return u && u.role === "sniper" ? Math.min(r, CARD_BATTLE.mageMoveReach) : r; }   // (a Mage's Secondary, §2.92b)
 function _cbReach(u, t, kind, id) {
     const edge = Math.max(1.5, ((t && t.bodyR) || 0) + 0.3);   // (next to it: the 8 squares round its own, 1 or 1.41 tiles off; a huge body, from its edge)
     if (kind === "smash") return edge;   // (the Gunslinger's SMASH, §2.69: close up, the squares next to it)
     if (kind === "_ult") { const d = typeof cardUltDef === "function" ? cardUltDef(u) : null, r = d && d.reach ? (typeof d.reach === "function" ? d.reach(u) : d.reach) : 0; return r > 0 ? r : edge; }   // (an Ultimate's own reach: PASSING BY's judging alone, _cbPassAt)
     if (kind === "move" && id && typeof techSecondReach === "function" && techSecondReach(id) !== undefined) return techSecondReach(id) + _cbReachBonus(u, kind);   // (a Technician's new Secondary: js/techsecond.js; PLANTED FEET's +1, 2026-12-22)
-    if (kind === "move" && id && typeof groundMoveReach === "function" && groundMoveReach(id) !== undefined) return groundMoveReach(id) + _cbReachBonus(u, kind);   // (a GROUND form's second attack: js/groundmoves.js)
-    if (kind === "move" && id && typeof moveReach === "function") return moveReach(id) + _cbReachBonus(u, kind);
+    if (kind === "move" && id && typeof groundMoveReach === "function" && groundMoveReach(id) !== undefined) return _cbMageCap(u, groundMoveReach(id)) + _cbReachBonus(u, kind);   // (a GROUND form's second attack: js/groundmoves.js)
+    if (kind === "move" && id && typeof moveReach === "function") return _cbMageCap(u, moveReach(id)) + _cbReachBonus(u, kind);
     const sp = typeof equipSpecial === "function" ? equipSpecial(u) : null; if (sp && sp.attack && sp.attack.reach > 0) return sp.attack.reach + _cbReachBonus(u, kind);   // (a card attack set: js/cards.js cardAttackTry)
-    if (u.role === "sniper") return (kind === "basic" || kind === "chance" ? CARD_BATTLE.mageReach : Infinity) + _cbReachBonus(u, kind);   // (a Mage's basic shot: 3 tiles, the owner, 2026-12-11; its other attacks as before; a robot's form too: a follower's reach, js/circuit.js)
+    if (u.role === "sniper") return (kind === "basic" || kind === "chance" ? CARD_BATTLE.mageReach : Infinity) + _cbReachBonus(u, kind);   // (a Mage's basic shot: 3 tiles, the owner, 2026-12-11; its Secondary: _cbMageCap; a robot's form too: a follower's reach, js/circuit.js)
     return edge + _cbReachBonus(u, kind);
 }
 function _cbHitsFrom(x, y, u, t, kind, id, at) {   /* (`at`: a hex the target stood on or passed this round, in place of where it stands: PASSING BY, _cbPassing) */

@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
+### Build `2026-11-17uf` · branch `claude/zen-cerf-3m8mq5` (over `ue`) · A MAGE'S SECOND ATTACK REACHES 4 HEXES
+- **The ask** (the owner, 2026-12-25, to shortening the Mages' second attacks to 4 hexes for both sides): "Yeah, that'll probably be good".
+- **Changed:** every Mage's Secondary is aimed 4 hexes off at most, yours and the robots' (they reached 4 to 7: HEXFIRE, STATIC VORTEX, ICICLE VOLLEY, ROTTEN DECOY, BOLT BARRAGE, BOULDER 7, MAELSTROM 6.5). A fan's shots stop there too, and INFO says so. An area still covers the hexes round where it lands.
+- **Not changed:** the Ultimates, the other classes, fights in real time. `CARD-BATTLES.md` §2.92b.
+- **Checked:** `tests/cardbattle.js` A MAGE'S SECONDARY REACHES 4 HEXES; `tests/groundmoves.js`.
+
 ### Build `2026-11-17ue` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17ua`) · HEXFIRE COSTS MORE, EMBER HOOD IS SLOW
 - **The ask** (the owner, 2026-12-25): "make sure mages can only attack 3 square tiles away [...] I got attacked by a enemy mage the very first round"; "He might have had the energy for it, for like a hex fire"; "That move should cost more."; "And maybe nerf his speed too."
 - **Found:** a Mage's basic shot does stop at 3 hexes. HEXFIRE (EMBER HOOD's Secondary) reaches 7, and cost the 1 energy every battle opens with: against one follower, TOASTY's EMBER HOOD cast it in round 1 in 14 fights of 14.

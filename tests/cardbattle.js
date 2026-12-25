@@ -314,7 +314,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             /* a battle it never has a turn in: it winds up nothing while the fight lines up, and is free when the battle is over */
             __fresh(2); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const g = partyMembers()[0]; g.evolved = 'thunderhead'; g.element = 'electric'; g.role = 'sniper'; g._moltAt = -9999; energyFill(g); g.alt = 'static_vortex';
             const b = __ant(player.x + 2, player.y); b.health = b.maxHealth = 1e6; cardBattleHit(player, b); let m = 0, intro = 0; while (!cardBattleTurn() && m < 900) { __live(1); m++; if (g._altWind > 0) intro++; } o.turn = cardBattleTurn(); o.introWind = intro;
-            /* its own turn: its move winds up and fires */
+            /* its own turn: its move winds up and fires (from 3 hexes: a Mage's Secondary reaches 4, 2026-12-25) */
+            { const h = cardHex(b.x - 3, b.y); g.x = g.targetX = g.visualX = h[0]; g.y = g.targetY = g.visualY = h[1]; _cb.slots.set(g, { x: h[0], y: h[1] }); }
             o.played = cardBattlePlay(g, 'move', 'static_vortex', b); let k = 0, wind = 0, fired = false; while (cardBattleTurn() === 'act' && k < 400) { __live(1); k++; if (g._altWind > 0) wind++; if (elementEffects.some(e => e.type === 'staticVortex' && e.by === g)) fired = true; } o.wind = wind; o.fired = fired;
             while (cardBattleTurn() !== 'you' && k < 900) { __live(1); k++; } cardBattleEnd(); let q = 0; while (cardBattleActive() && q < 900) { __live(1); q++; } o.windEnd = g._altWind; return o; })()`);   /* (the battle over without another turn of its own; not RUN: the enemies' last hits it gives leave marks on you that outlive __fresh and made the next check's tap a plain walk) */
         same(JSON.stringify([r.wound, r.windAfter]), JSON.stringify([true, 0]), 'wound up in real time, then dropped when the view came on'); ok(r.nearer > 1, 'it followed you (' + r.nearer + ' tiles nearer)');
@@ -836,7 +837,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(r, 'no room'); ok(r.moved >= 3, 'the dash carried it ' + r.moved); ok(r.fromEnd <= 1.5 && r.fromStart >= 2, 'its new square: ' + r.fromEnd + ' from where the dash ended, ' + r.fromStart + ' from where it started');
     });
     check('a fan (ICICLE VOLLEY): each icicle the first enemy on its line; one behind another on the same line is untouched', () => {
-        const r = J(`(function(){ const A = __shaped('rimestar', [[3, 0], [5, 0], [4, 1]]); return A && __card(A.f, 'move', 'icicle_volley', A.foes[0], A.foes); })()`);
+        const r = J(`(function(){ const A = __shaped('rimestar', [[3, 0], [4, 0], [3, 1]]); return A && __card(A.f, 'move', 'icicle_volley', A.foes[0], A.foes); })()`);   // (all within 4 hexes, a Mage's Secondary's reach since 2026-12-25)
         ok(r, 'no room'); same(JSON.stringify([r.played, r.hurt]), '[true,"101"]', 'played; who was hurt');
     });
     check('(THE OLD RULE, CARD_BATTLE.spread off) a blast on a floor square (MAELSTROM): it opens on the square it is let go on and hurts only the enemies in its area; it stays 2 enemy turns, biting at the start of each and never between, and closes as your next turn comes', () => {
@@ -2440,13 +2441,23 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.fixed, '0.95,0.95,0.95', 'FIXED PER FORM: the same at level 1, 10 and 30 (the owner, 2026-12-20: "Fixed per form")'); same(r.some, 'lowest,low,low,highest,lowest,high,high,low,high', 'QUILLSTONE, THUNDERHEAD, FROST MAW, TIDESTRIDER, DUSTJAW, DUST FEELER, THORNWHIP, STONEPETAL, MANTA RAY');
     });
     check('HEXFIRE COSTS MORE THAN A BATTLE OPENS WITH (the owner, 2026-12-25, hit by a robot\'s in round 1: "That move should cost more"): 2 energy on either side, over the 1 each bank opens with, so it cannot be cast in round 1', () => {
-        const r = J(`(function(){ const e0 = CARD_BATTLE.energy, f = { evolved: 'embercowl', element: 'fire', role: 'sniper' }; __sp(2); CARD_BATTLE.energy = true; const o = [cardBattleCost(Object.assign({ team: 'blue' }, f), 'move', 'hexfire'), cardBattleCost(Object.assign({ team: 'red' }, f), 'move', 'hexfire'), ENERGY_BANK.open]; CARD_BATTLE.energy = e0; return JSON.stringify(o); })()`);
+        const r = J(`(function(){ const e0 = CARD_BATTLE.energy, f = { evolved: 'embercowl', element: 'fire', role: 'sniper' }; __sp(2); CARD_BATTLE.energy = true; const o = [cardBattleCost(Object.assign({ team: 'blue' }, f), 'move', 'hexfire'), cardBattleCost(Object.assign({ team: 'red' }, f), 'move', 'hexfire'), ENERGY_BANK.open]; CARD_BATTLE.energy = e0; return o; })()`);
         same(r.join(), '2,2,1', 'yours, a robot\'s, and the energy a battle opens with');
+    });
+    check('A MAGE\'S SECONDARY REACHES 4 HEXES (the owner, 2026-12-25): every Mage form\'s, on either side, is aimed 4 hexes off at most (PLANTED FEET\'s +1 on top) and a fan\'s shots stop there too; another class\'s and the Ultimates\' reach are as they were, and so is every move\'s own reach in real time', () => {
+        const r = J(`(function(){ const { f, a } = __sp(2), o = { n: 0, over: [], fan: {} }, mk = (id, team) => ({ evolved: id, role: EVOLUTIONS[id].role, element: EVOLUTIONS[id].element, team, x: f.x, y: f.y });
+            for (const id of Object.keys(EVOLUTIONS)) if (EVOLUTIONS[id].role === 'sniper') for (const m of evoMoveIds(EVOLUTIONS[id])) for (const t of ['blue', 'red']) { o.n++; const x = _cbReach(mk(id, t), a, 'move', m); if (!(x > 0) || x > 4) o.over.push(id + ':' + m + ':' + x); }
+            o.hex = [_cbReach(mk('embercowl'), a, 'move', 'hexfire'), moveReach('hexfire'), _cbReach(mk('embercowl'), a, 'basic', null)].join(); o.other = _cbReach(mk('quillstone'), a, 'move', 'quill_burst') === moveReach('quill_burst'); o.ult = _cbReach(mk('voidstar'), a, '_ult', null) === cardUltDef(mk('voidstar')).reach();
+            const as = id => { f.evolved = id; f.role = EVOLUTIONS[id].role; f.element = EVOLUTIONS[id].element; };
+            for (const [id, m] of [['rimestar', 'icicle_volley'], ['tidestrider', 'bolt_barrage']]) { as(id); __stand(f, a, 2); const S = cardShapeFor(f, 'move', m, a), A = _cbSq(f); o.fan[id] = S && S.ok ? S.hit.length > 0 && S.hit.every(c => Math.hypot(c[0] - A[0], c[1] - A[1]) <= 4.3) : 'no shape'; }
+            as('rimestar'); __stand(f, a, 4); o.at4 = _cbCanHit(f, a, 'move', 'icicle_volley'); __stand(f, a, 5); { const far = () => { const S = cardShapeFor(f, 'move', 'icicle_volley', a); return !!S && S.mask.indexOf(a) >= 0; }, p0 = _cb.pass; o.pass = [far()]; _cb.pass = { by: f, t: a, cast: true }; o.pass.push(far()); _cb.pass = p0; } o.at5 = _cbCanHit(f, a, 'move', 'icicle_volley'); return o; })()`);
+        ok(r.n > 20, 'forms and moves read: ' + r.n); same(r.over.join(), '', 'none over 4'); same(r.hex, '4,7,3', 'HEXFIRE in a card battle, in real time, and the basic shot'); same(r.other, true, 'a Brawler\'s as it was'); same(r.ult, true, 'an Ultimate\'s as it was');
+        same(JSON.stringify(r.fan), '{"rimestar":true,"tidestrider":true}', 'the fans stop there'); same([r.at4, r.at5].join(), 'true,false', '4 hexes yes, 5 no'); same(r.pass.join(), 'false,true', 'at 5 hexes its fan reaches only one that PASSED BY');
     });
     check('EMBER HOOD IS SLOW (the owner, 2026-12-25: "maybe nerf his speed too"): at the pace every Mage has it walks 1 hex and is named SLOW, on either side, after another Mage in the order; out of a card battle its pace is as it was', () => {
         const r = J(`(function(){ __sp(2); const m = (id, team) => ({ evolved: id, role: 'sniper', element: 'fire', team, baseMoveSpeed: 0.023, moveSpeed: 0.023 }), o = [];
             for (const u of [m('embercowl', 'blue'), m('embercowl', 'red'), m('rimestar', 'red')]) o.push([_cbTiles0(u), cardBattleSpeedTier(u)].join(' '));
-            o.push(cardBattleSpeedOf(m('embercowl')) < cardBattleSpeedOf(m('rimestar'))); o.push(EVOLUTIONS.embercowl.pace === undefined); return JSON.stringify(o); })()`);
+            o.push(cardBattleSpeedOf(m('embercowl')) < cardBattleSpeedOf(m('rimestar'))); o.push(EVOLUTIONS.embercowl.pace === undefined); return o; })()`);
         same(r.join(), '1 SLOW,1 SLOW,2 NORMAL,true,true', 'yours, a robot\'s, another Mage, the order, the map');
     });
     check('FROST MAW, SLOW, CHEAP, HITS HARD (the owner, 2026-12-19: "slow, but he hits hard and he\'s cheap"; "Ultimate 6, Secondary 1", "Raise it about 25%", "Walks 1 hex fewer"; "STATIC ORB Low, MIMIC High"): its Secondary costs 1 and its Ultimate 6; its basic hit is the ice Brawler\'s ×1.25 and no other form\'s is changed; its MOVE reaches a hex fewer than its pace gives, never under 1, OVERCLOCK on top, a robot\'s FROST MAW the same, and the MOVE card and the lit hexes say so', () => {
