@@ -214,7 +214,7 @@ const DECK_POST = `window.__errs = []; window.addEventListener('error', function
     var owned = tacticIds().filter(function (id) { return tacticOwned(id) > 0; }).length, lefts = {};
     QA('#cardsRoot .gd-coll .gd-cell').forEach(function (c) { lefts[Math.round(c.getBoundingClientRect().left)] = 1; });
     out.build = { edit: _cdDeckEdit, mode: Q('#cardsRoot .gd-build').className, on: T('#cardsRoot .gd-seg button.on'), name: T('#cardsRoot .gd-name b'), cells: QA('#cardsRoot .gd-coll .gd-cell.cd-findable').length, owned: owned, cols: Object.keys(lefts).length,
-      coll: R('#cardsRoot .gd-coll'), deck: R('#cardsRoot .gd-deck'), count: T('#cardsRoot .gd-cn'), share: T('#cardsRoot .gd-deck .gd-swords'), chips: QA('#cardsRoot .gd-chip').map(function (c) { return c.getAttribute('data-key'); }),
+      coll: R('#cardsRoot .gd-coll'), deck: R('#cardsRoot .gd-deck'), count: T('#cardsRoot .gd-cn'), share: T('#cardsRoot .gd-deck .gd-swords'), squad: deckSquadEnergy().map(energyLabel), chips: QA('#cardsRoot .gd-chip').map(function (c) { return c.getAttribute('data-key'); }),
       tiles: QA('#cardsRoot .gd-deck .gd-tile').map(function (t) { return t.getAttribute('data-key') + T(t.querySelector('.gd-x')); }), pips: T('#cardsRoot .gd-cell[data-key="tactic:heavy_blow"] .gd-pips'), wide: Q('#cardsRoot .cd-body').scrollWidth > Q('#cardsRoot .cd-body').clientWidth + 2 };
     var dk = mid('#cardsRoot .gd-deck'), cl = mid('#cardsRoot .gd-coll');
     out.in = { before: has('tactic:perfect_block'), seen: await drag('#cardsRoot .gd-cell[data-key="tactic:perfect_block"]', dk, 'mouse'), after: has('tactic:perfect_block') };
@@ -224,8 +224,6 @@ const DECK_POST = `window.__errs = []; window.addEventListener('error', function
     out.upward = { ghost: !!Q('#cardsRoot .gd-ghost'), dragging: !!_cdGdDragging }; P('pointerup', null, a0[0] + 2, a0[1] - 40, 'touch'); await pause(60); out.upward.after = has('tactic:counter');
     click('#cardsRoot .gd-cell[data-key="tactic:counter"]'); await pause(60); out.tap = { hint: T('#cardsRoot .gd-deck .gd-hint'), after: has('tactic:counter') };
     var g = Q('#cardsRoot .gd-coll .gd-grid'); g.scrollTop = 150; var kept0 = g.scrollTop; cardsRender(true); out.kept = [kept0, Q('#cardsRoot .gd-coll .gd-grid').scrollTop];
-    var chip = '#cardsRoot .gd-chip[data-key="energy:none"] .gd-pm', n0 = has('energy:none'); click(QA(chip)[1]); await pause(60); var n1 = has('energy:none'); click(QA(chip)[0]); await pause(60);
-    var fp = QA('#cardsRoot .gd-chip[data-key="energy:flux"] .gd-pm')[1]; out.chips = { n: [n0, n1, has('energy:none')], fluxPlus: [fp.disabled, fp.title], text: T('#cardsRoot .gd-chip[data-key="energy:flux"] .gd-cm b') + T('#cardsRoot .gd-chip[data-key="energy:flux"] .gd-cm small'), cols: (function () { var L = {}; QA('#cardsRoot .gd-chip').forEach(function (c) { L[Math.round(c.getBoundingClientRect().left)] = 1; }); return Object.keys(L).length; })() };
     click('#cardsRoot .gd-seg button[data-full="deck"]'); await pause(120);
     out.full = { mode: Q('#cardsRoot .gd-build').className, on: T('#cardsRoot .gd-seg button.on'), tiles: QA('#cardsRoot .gd-coll .gd-tile').length, left: T('#cardsRoot .gd-coll .gd-tile[data-key="tactic:counter"] .gd-x'), stacks: QA('#cardsRoot .gd-deck .gd-stack').map(function (t) { return t.getAttribute('data-key') + T(t.querySelector('.gd-x')); }),
       coll: R('#cardsRoot .gd-coll'), deck: R('#cardsRoot .gd-deck') };
@@ -288,11 +286,11 @@ const DECK_POST = `window.__errs = []; window.addEventListener('error', function
         const row = [ON.quests, ON.map, ON.room, ON.cog, ON.gd && ON.gd.txt]; for (let i = 1; i < row.length; i++) ok(row[i] && row[i - 1][2] <= row[i][0], 'in a row, one over another at ' + i + ': ' + JSON.stringify(row));
         same(ON.cogTag, 'none', 'the cog\'s word');
     });
-    check('THE DECK: its lens off the strip\'s right end, in the window, its count, name and ENERGY CHIPS · CARDS · WIN CHANCE the gauge\'s, a label for each of its elements; the dial\'s tap is the lens, and the lens opens the deck', () => {
+    check('THE DECK: its lens off the strip\'s right end, in the window, its count, name and CARDS · WIN CHANCE the gauge\'s, a label for each follower\'s element in squad order (2026-12-25); the dial\'s tap is the lens, and the lens opens the deck', () => {
         if (!run) { console.log('       (not run)'); return; }
         const g = ON.gd; ok(g && g.inStrip && g.shown === 'block', 'the deck\'s elements in the strip, shown: ' + JSON.stringify(g));
         ok(g.lens[2] <= ON.W && g.lens[2] >= ON.W - 14 && g.lens[1] >= 0 && near(g.lens[2] - g.lens[0], 104), 'the lens: ' + g.lens);
-        same(g.n, String(ON.deck.count), 'the count'); same(g.nm, ON.deck.name, 'the name'); ok(new RegExp('^' + ON.deck.energy + ' ENERGY CHIPS \u00b7 \\d+ CARDS? \u00b7 WIN CHANCE').test(g.ln), 'the line (ENERGY CHIPS and CARDS, 2026-12-20): ' + g.ln); same(g.els, Math.max(1, ON.deck.els), 'the labels');
+        same(g.n, String(ON.deck.count), 'the count'); same(g.nm, ON.deck.name, 'the name'); ok(/^\d+ CARDS? \u00b7 WIN CHANCE/.test(g.ln), 'the line (no energy in a deck since 2026-12-25): ' + g.ln); same(g.els, Math.max(1, ON.deck.els), 'the labels');
         ok(ON.fnRect && ON.fnRect.every((v, i) => near(v, g.lens[i], 2)), 'the tap\'s rectangle is not the lens: ' + ON.fnRect + ' / ' + g.lens); same(ON.opened, true, 'the lens tapped did not open the deck');
     });
     check('THE BOTTOM LEFT: one pane, ROSTER standing in its left end (SQUAD 3/3, no ALL, HOLD or COME, no tab to slide them in), the squad\'s three bays in a row, 276 px wide, each its picture', () => {
@@ -450,12 +448,12 @@ const DECK_POST = `window.__errs = []; window.addEventListener('error', function
     const deckRun = (D, fn) => () => { if (D === null) { console.log('       (no Chromium here: not run)'); return; } ok(!D.none, 'the page left no result'); same(D.threw || '', '', 'it threw'); same((D.errs || []).join(), '', 'page errors'); fn(D); };
     check('YOUR DECKS: a deck box each (its name, IN USE on the one in use, its first three card symbols, its share bar, USE or IN USE) and a NEW DECK box; nothing wider than the window', deckRun(DK, D => {
         const B = D.boxes; same(B.cls, true, 'the sheet\'s glass class'); same(B.kick, 'YOUR DECKS · 3 OF 5', 'the head'); sameJ(B.names, ['SPARK', 'SHELL', 'SHIFT', 'NEW DECK'], 'the boxes'); sameJ(B.use, ['0'], 'IN USE');
-        same(B.bars, 3, 'a share bar on each deck'); sameJ(B.syms, [3, 3, 3], 'three symbols on each box'); sameJ(B.useBtns, ['IN USE', 'USE', 'USE'], 'the buttons'); same(B.wide, false, 'wider than the window');
+        same(B.bars, 0, 'no energy bar on a deck (2026-12-25)'); sameJ(B.syms, [3, 3, 3], 'three symbols on each box'); sameJ(B.useBtns, ['IN USE', 'USE', 'USE'], 'the buttons'); same(B.wide, false, 'wider than the window');
     }));
-    check('a box tapped opens the builder: YOUR CARDS in full on the left (every card you own, five across), YOUR DECK a column on the right (the count, the share bar, a chip for each element, its cards as tiles), a card\'s pips say how many are in', deckRun(DK, D => {
+    check('a box tapped opens the builder: YOUR CARDS in full on the left (every card you own, five across), YOUR DECK a column on the right (the count, the energy your squad gives in turn, its cards as tiles), a card\'s pips say how many are in', deckRun(DK, D => {
         const U = D.build; sameJ([U.edit, U.mode, U.on, U.name], [0, 'gd-build full-coll', 'YOUR CARDS', 'SPARK'], 'the builder'); same(U.cells, U.owned, 'a card for each you own'); same(U.cols, 5, 'the grid\'s columns');
         ok(U.deck[0] >= U.coll[2] && near(U.deck[2] - U.deck[0], 310, 2), 'the deck a 310 px column to the right: ' + U.coll + ' / ' + U.deck); same(U.wide, false, 'wider than the window');
-        same(U.count, '25/ 30IN YOUR DECK', 'the count'); same(U.share, 'FLUX 50% · NEUTRAL 50%', 'the share'); sameJ(U.chips, ['energy:fire', 'energy:electric', 'energy:ice', 'energy:flux', 'energy:core', 'energy:water', 'energy:none'], 'the chips: the elements you own chips of, then NEUTRAL');
+        same(U.count, '13/ 30IN YOUR DECK', 'the count'); same(U.share, U.squad.map((e, i) => (i + 1) + ' ' + e).join(' · ') || 'NO SQUAD YET', 'the energy: the squad\'s elements in turn'); ok(U.squad.length > 0, 'a squad'); sameJ(U.chips, [], 'no chip to put in (2026-12-25)');
         sameJ(U.tiles, ['tactic:guard_break×3', 'tactic:heavy_blow×3', 'tactic:quick_step×3', 'tactic:tag_team×3', 'tactic:res_warp_field×1'], 'the tiles, cheapest first'); same(U.pips, 'ALL 3 IN', 'HEAVY BLOW\'s pips');
     }));
     check('a card dragged onto the deck goes in (the deck lit while it is over it, +1 said); one with every copy already in is refused, the deck red and the reason said; a finger held still on a tile then moved off the deck takes one out', deckRun(DK, D => {
@@ -466,9 +464,7 @@ const DECK_POST = `window.__errs = []; window.addEventListener('error', function
     check('a finger moving up the list picks nothing up (the list scrolls); a tap says how to drag; the lists keep their place when the sheet is drawn again', deckRun(DK, D => {
         sameJ(D.upward, { ghost: false, dragging: false, after: 0 }, 'a finger moving up'); sameJ(D.tap, { hint: 'DRAG IT ONTO YOUR DECK TO PUT ONE IN', after: 0 }, 'a tap'); sameJ(D.kept, [150, 150], 'the grid\'s scroll');
     }));
-    check('the chips: + puts a chip in, − takes one out; + is off with the reason when every one you own is in; three chips across', deckRun(DK, D => {
-        const C = D.chips; sameJ(C.n, [6, 7, 6], 'NEUTRAL in and out'); sameJ(C.fluxPlus, [true, 'EVERY ONE YOU OWN IS IN IT'], 'FLUX\'s +'); same(C.text, '6/6', 'FLUX\'s chip'); same(C.cols, 3, 'the chips\' columns');
-    }));
+
     check('IN FULL: YOUR DECK puts your cards in a column of tiles (n LEFT) and the deck\'s cards in full, a stack for each with ×n; a tile dragged across goes in', deckRun(DK, D => {
         const F = D.full; sameJ([F.mode, F.on, F.left], ['gd-build full-deck', 'YOUR DECK', '3 LEFT'], 'the switch'); same(F.tiles, D.build.owned, 'a tile for each card you own');
         sameJ(F.stacks, ['tactic:guard_break×2', 'tactic:heavy_blow×3', 'tactic:perfect_block×1', 'tactic:quick_step×3', 'tactic:tag_team×3', 'tactic:res_warp_field×1'], 'the stacks');
@@ -480,8 +476,8 @@ const DECK_POST = `window.__errs = []; window.addEventListener('error', function
     }));
     const DU = realPage('dev&tutorial=skip&engine=3d&battles=cards&instinct', DECK_POST, '820,1180');
     group('IN A REAL BROWSER: THE DECK\'S SHEET IN GLASS, AN iPAD UPRIGHT (820 × 1180)');
-    check('upright: the deck a 262 px column, its chips two across, your cards beside it three across; nothing wider than the window; a drag still goes in', deckRun(DU, D => {
-        const U = D.build; ok(U.deck[0] >= U.coll[2] && near(U.deck[2] - U.deck[0], 262, 2), 'the deck column: ' + U.coll + ' / ' + U.deck); same(U.cols, 3, 'the grid\'s columns'); same(D.chips.cols, 2, 'the chips\' columns');
+    check('upright: the deck a 262 px column, your cards beside it three across; nothing wider than the window; a drag still goes in', deckRun(DU, D => {
+        const U = D.build; ok(U.deck[0] >= U.coll[2] && near(U.deck[2] - U.deck[0], 262, 2), 'the deck column: ' + U.coll + ' / ' + U.deck); same(U.cols, 3, 'the grid\'s columns');
         same(U.wide, false, 'wider than the window'); same(D.boxes.wide, false, 'the boxes wider than the window'); sameJ([D.in.after, D.outHold.after], [1, 2], 'in and out');
     }));
 

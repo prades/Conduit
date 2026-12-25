@@ -1479,7 +1479,7 @@
     /* DICE CHIPS + STANDALONE PANEL (owner 2026-12-24): a picture of its die beside its icon on the roster / battle plate,
        tap to inspect mods; the salvaged energy gem behind the glyph is hidden for now (owner 2026-12-24, art preserved,
        DICE_ENERGY_ART_ON in js/dicecore.js); strong glass. Ticks live on
-       the follower plate (.cf-dticks), never on the die. */
+       the follower plate; a link's face lit round its edge. */
     .dice-over { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; background: rgba(3,6,16,0.35); }
     .dice-over-card { position: relative; width: min(880px, 94vw); height: min(620px, 92vh); --c: #8fe3ff; }
     .dice-over .dc-panel { border-radius: 16px; }
@@ -1510,16 +1510,15 @@
     .dice-chip-art { position: absolute; left: 50%; top: 52%; width: 26px; height: 26px; transform: translate(-50%,-50%); object-fit: contain; opacity: 0.85; pointer-events: none; }
     .dice-chip-die { position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; transform: translate(-50%,-50%); pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.7)); }
     .dice-chip-face { position: absolute; left: 30px; top: 50%; transform: translateY(-50%); white-space: nowrap; padding: 2px 8px; border-radius: 7px; font: italic 900 10px/1.3 var(--gl-ff, sans-serif); letter-spacing: 0.06em; color: #ffe9b0; background: linear-gradient(180deg, rgba(60,44,8,0.55), rgba(20,14,4,0.55)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 4px 10px rgba(4,10,26,0.4); pointer-events: none; }
+    .dice-chip-face.link { box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 0 0 1.5px currentColor, 0 0 12px -2px currentColor; }
+    :is(#unitInfo, #diceOver) .dc-ebtn:disabled { opacity: 0.45; cursor: default; }
+    :is(#unitInfo, #diceOver) .dc-why { color: #ffd97a; }
     .dice-chip.ready::before { box-shadow: inset 0 1px 0 #fff, inset 0 0 0 2px #ffd97a, 0 0 16px rgba(255,217,122,0.85); }
     .dice-chip:active { filter: brightness(1.3); }
     #unitInfo .ui-stage .dice-chip.ui-dice { position: absolute; right: 10px; bottom: 10px; z-index: 5; width: 46px; height: 46px; }
     #unitInfo .ui-stage .dice-chip.ui-dice .dice-chip-die { width: 42px; height: 42px; }
     #cbScreen #cbFan .cf-chip .dice-chip.cf-dice { position: absolute; right: 6px; bottom: 2px; z-index: 5; width: 32px; height: 32px; }
     #cbScreen #cbFan .cf-chip .dice-chip.cf-dice .dice-chip-face { left: auto; right: 36px; }
-    #cbScreen #cbFan .cf-dticks { position: absolute; right: 44px; bottom: 6px; z-index: 5; display: flex; gap: 3px; }
-    #cbScreen #cbFan .cf-dticks i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.18); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.5); }
-    #cbScreen #cbFan .cf-dticks i.on { background: #ffe733; box-shadow: 0 0 7px rgba(255,231,51,0.9); }
-    #cbScreen #cbFan .cf-dticks.ready i.on { background: #ffd97a; }
     @media (max-width: 860px) { :is(#unitInfo, #diceOver) .dc-mid { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); column-gap: 18px; } :is(#unitInfo, #diceOver) .dc-panel { padding: 18px 18px 14px; } }
     /* the roster header's title and summary line (js/commandcenter.js) */
     #ccRoot .cc-head .cc-title { flex: none; } #ccRoot .cc-summary { flex: 1; font: 800 13px monospace; color: #8aa0c8; letter-spacing: 0.5px; }

@@ -122,16 +122,12 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(/unitInfoOpen\(f\)|unitInfoOpen\(hit\.f\)/.test(rd('js/party.js')), 'bottom squad roster opens it');
         ok(/js\/dicecore\.js/.test(rd('game.html')), 'dicecore.js is loaded');
     });
-    check('battle wiring: rolls in cardbattle, dice picture on roster + battle plate, ticks on the follower', () => {
+    check('battle wiring: rolls in cardbattle, dice picture on roster + battle plate, no ticks', () => {
         ok(/_cbDiceRound/.test(rd('js/cardbattle.js')) && /diceScheduledRound/.test(rd('js/cardbattle.js')), 'scheduled rolls wired');
         ok(!/diceChipButton/.test(rd('js/commandcenter.js')) && /cc-dicebtn/.test(rd('js/commandcenter.js')) && !/sb-dice/.test(rd('js/party.js')) && /ui-dice/.test(rd('js/unitinfo.js')) && /cf-dice/.test(rd('js/cardfan.js')), 'no dice icon on command-center roster cards; creature view + battle roster/mini squad only, item slots free');
         ok(/function _diceIcon/.test(rd('js/dicecore.js')) && /_diceIcon\(cv\.getContext/.test(rd('js/dicecore.js')), 'solid per-family dice icon (d6 cube / d8 octahedron / d10 trapezohedron), not a flat glyph');
-        ok(/diceChipButton/.test(rd('js/cardfan.js')) && /cf-dticks/.test(rd('js/cardfan.js')), 'battle plate die + follower ticks');
-        ok((rd('js/cardbattle.js').match(/diceTick\(t, 1, "block"\)/g)||[]).length >= 2, 'holding BLOCK gives a creature tick, both sides');
-        ok(/diceTick\(lander, 1, "status"\)/.test(rd('js/cardbattle.js')) && /diceTick\(f, 1, "combo"\)/.test(rd('js/cardbattle.js')) && /diceTick\(a, 1, "combo"\)/.test(rd('js/circuitcards.js')), 'landing a status + same-element combo give creature ticks, both sides');
-        ok(!/signature[^\n]*diceTick|diceTick\([^)]*"signature"/.test(rd('js/dicecore.js')) && /diceTick\(u, 1, "walk"\)/.test(rd('js/cardbattle.js')), 'moving closer ticks; signature face gives no tick');
-        ok(/diceTick\(u, 1, "coil"\)/.test(rd('js/dicecore.js')), 'COIL tick yes, signature no');
-        ok(/face === "steady" && !bonus/.test(rd('js/dicecore.js')) && /if \(!bonus\) diceTick\(u, 1, "coil"\)/.test(rd('js/dicecore.js')), 'bonus roll no tick');
+        ok(/diceChipButton/.test(rd('js/cardfan.js')), 'battle plate die');
+        ok(!/diceTick|cf-dticks|diceUpgradesReady/.test(rd('js/cardbattle.js') + rd('js/circuitcards.js') + rd('js/cardfan.js') + rd('js/dicecore.js') + rd('game.html')), 'creature Instinct ticks gone (the owner, 2026-12-25: the 2 energy upgrade replaces them)');
         ok(/DICE_ENERGY_ART_ON = false/.test(rd('js/dicecore.js')) && /diceEnergyArt/.test(rd('js/dicecore.js')), 'salvaged energy art hidden in dice UI, helper/art preserved');
         ok(!/a miss/.test(rd('js/dicecore.js')), 'STEADY/COIL never called a miss');
         ok(!/AUTO-SELECT|diceAutoUpgrade|DICE_AUTO|dc-auto/.test(rd('js/dicecore.js') + rd('js/cardbattle.js') + rd('game.html')), 'no auto-select anywhere (owner: behavior is just the type of dice you get)');
@@ -146,21 +142,16 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const out = J(`[1,2,3,4,5,6,7].map(r => diceScheduledRound(r))`);
         same(out.join(), 'false,false,true,false,true,false,true', 'roll rounds');
     });
-    check('STEADY tick, 3 ticks an upgrade picked by hand (no auto-select), duration 2, ticks reset', () => {
-        const out = J(`(function(){ diceBattleBegin(3);
-            const a = { evolved: 'hammerslug', element: 'core', role: 'brawler', playStyle: 'balanced' };
-            const faces = diceFacesOf(a); const k = faces.indexOf('steady');
-            const f1 = diceRoll(a, false, () => (k + 0.5) / faces.length);
-            diceTick(a, 2, 'ko');
-            const ready = diceUpgradesReady(a), beh = diceTraitOf(a);
-            const auto = diceUpgradeApply(a, 'longface'); const ups = diceStateOf(a).upgrades.slice();
-            const dur = diceDurationOf(a);
-            diceBattleEnd(); const after = diceTicksOf(a);
-            return { f1, ready, beh, auto, ups, dur, after }; })()`);
-        same(out.f1, 'steady', 'rolled STEADY'); same(out.ready, 1, 'STEADY+2 ticks = upgrade ready');
-        same(out.beh, 'balanced', 'BALANCED carries the STEADY face'); same(out.auto, true, 'manual upgrade applied');
-        same(out.ups.join(), 'longface', 'LONG FACE taken by hand'); same(out.dur, 2, 'faces last 2 rounds');
-        same(out.after, 0, 'ticks reset after battle');
+    check('AN UPGRADE turns one face into the colour picked: STEADY first, then FUMBLE, then one of the colour it has most of; never its unique face or COIL; the species\' own face of that colour; gone with the battle', () => {
+        const out = J(`(function(){ diceBattleBegin(3); const n = (u, c) => diceFacesOf(u).filter(f => diceCategoryOf(f, diceCoreOf(u).family) === c).length;
+            const a = { evolved: 'hammerslug', element: 'core', role: 'brawler', playStyle: 'balanced' }, r = { evolved: 'quillstone', element: 'fire', role: 'brawler', playStyle: 'aggressive' }, t = { evolved: 'igloo', element: 'ice', role: 'camper', playStyle: 'tank' };
+            const o = {}; o.opts = diceUpgradeOptions(a).map(x => x.id + ':' + x.from + '>' + x.face); const a0 = n(a, 'aggression'); diceUpgradeApply(a, 'aggression'); o.a = [diceFacesOf(a).includes('steady'), n(a, 'aggression') - a0, diceFacesOf(a).length];
+            o.r = diceUpgradeOptions(r).find(x => x.id === 'escape').from; o.t = diceUpgradeOptions(t).find(x => x.id === 'aggression').from;
+            let k = 0; while (diceUpgradeApply(t, 'aggression') && k < 20) k++; o.full = [k, diceFacesOf(t).join(), diceUpgradeOptions(t).some(x => x.id === 'aggression')];
+            diceBattleEnd(); o.after = diceFacesOf(a).includes('steady'); return o; })()`);
+        same(out.opts.join(), 'aggression:steady>venombite,escape:steady>retract,movement:steady>shedshell,brace:steady>block', 'the four builds of a BALANCED HAMMER SLUG');
+        same(out.a.join(), 'false,1,10', 'STEADY gone, one more AGGRESSION, still ten faces'); same(out.r, 'fumble', 'a RECKLESS die: FUMBLE goes first'); same(out.t, 'block', 'a TANK golem: one of its BLOCKs');
+        same(out.full.join('|'), '3|power,power,power,power,coil,anchor|false', 'every face but COIL and ANCHOR can be turned, then no more'); same(out.after, true, 'the battle over: the die as born');
     });
     check('bonus rolls stack uncapped beside the scheduled face and can land COIL; multipliers multiply', () => {
         const out = J(`(function(){ diceBattleBegin(3);
@@ -187,17 +178,22 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(out.tech, 1, 'COIL-technician recharge hook');
     });
 
-    check('bonus face is upgrade-linked; roll cards work in round 1', () => {
-        const out = J(`(function(){ diceBattleBegin(1);
-            const a = { evolved: 'quillstone', element: 'fire', role: 'brawler', playStyle: 'aggressive' };
-            const r1 = diceBonusRoll(a, () => 0.01); const live1 = diceLiveFaces(a).length;
-            diceTick(a, 3, 'ko'); const up = diceUpgradeApply(a, 'bonusface');
-            diceBattleRound(3); diceRoll(a, false, () => 0.01);
-            const live3 = diceLiveFaces(a).map(f => f.face + (f.bonus ? '+' : ''));
-            diceBattleEnd(); return { r1, live1, up, live3 }; })()`);
-        same(out.live1, 1, 'round-1 bonus face live before any scheduled roll');
-        same(out.up, true, 'BONUS FACE upgrade taken');
-        same(out.live3.length, 2, 'scheduled roll + upgrade bonus face stack');
+    check('roll cards work in round 1 (a bonus face, before any scheduled roll)', () => {
+        same(J(`(function(){ diceBattleBegin(1); const a = { evolved: 'quillstone', element: 'fire', role: 'brawler', playStyle: 'aggressive' }; diceBonusRoll(a, () => 0.01); const n = diceLiveFaces(a).length; diceBattleEnd(); return n; })()`), 1, 'live at once');
+    });
+    check('THE COLOUR LINK: the same colour shares; the best number counts, never the product; a drawback is not shared, DOUBLE only as POWER; the same face makes its own stronger once; FUMBLE, COIL, STEADY and the unique face link nobody', () => {
+        const out = J(`(function(){ const o = {}, got = []; diceBattleHooks({ energy: (u, n) => got.push(u.element + n) });
+            const mk = (evolved, playStyle, role) => ({ evolved, playStyle, role: role || 'brawler', element: 'core', health: 50, maxHealth: 50 });
+            const put = (u, face) => { diceStateOf(u).faces = [{ face, until: 3, bonus: false }]; return u; };
+            const go = L => { diceBattleBegin(3); L.forEach(([u, f]) => put(u, f)); const k = diceLinkAll(L.map(x => x[0])); const r = { n: k.map(x => x.cat + x.units.length).join(), faces: L.map(x => diceLiveFaces(x[0]).map(f => f.face).join('+')), dealt: L.map(x => +diceDamageMult(x[0]).toFixed(3)), taken: L.map(x => +diceIncomingCut(x[0], null).toFixed(3)), tiles: L.map(x => diceStrideOf(x[0])) }; diceBattleEnd(); return r; };
+            const g = () => mk('igloo', 'tank'), m = () => mk('hammerslug', 'tank'), s = () => mk('quillstone', 'aggressive'), e = () => mk('embercowl', 'balanced', 'sniper');
+            o.brace = go([[g(), 'block'], [m(), 'drawin']]); o.dbl = go([[s(), 'double'], [g(), 'power']]); o.shed = go([[m(), 'shedshell'], [s(), 'stride']]); o.ret = go([[m(), 'retract'], [s(), 'autotomy']]);
+            o.same = go([[g(), 'block'], [g(), 'block'], [g(), 'block']]); o.none = [go([[s(), 'fumble'], [g(), 'power']]).n, go([[s(), 'coil'], [g(), 'coil']]).n, go([[m(), 'steady'], [e(), 'steady']]).n, go([[g(), 'anchor'], [m(), 'shell']]).n, go([[g(), 'block'], [s(), 'pierce']]).n];
+            got.length = 0; o.en = go([[e(), 'charge'], [g(), 'block']]); o.got = got.slice(); return o; })()`);
+        same(JSON.stringify(out.brace), JSON.stringify({ n: 'brace2', faces: ['block+drawin', 'drawin+block'], dealt: [1, 1], taken: [0.7, 0.7], tiles: [0, 0] }), 'BLOCK and DRAW-IN: both block and pull, x0.7 (not x0.6)');
+        same(out.dbl.dealt.join(), '2,1.25', 'DOUBLE keeps its x2, its partner gets POWER'); same(out.shed.tiles.join() + '|' + out.shed.taken.join(), '2,2|1.15,1', 'SHED SHELL shares its speed, not its open shell');
+        same(out.ret.dealt.join() + '|' + out.ret.taken.join(), '0.5,1|0.55,0.55', 'RETRACT shares its cut, not its weak attacks'); same(out.same.taken.join(), '0.6,0.6,0.6', 'three BLOCKs: each 0.10 deeper, once'); same(out.none.join('|'), '||||', 'nothing to link');
+        same(out.got.join(), 'core1', 'a shared CHARGE: +1 energy of its own element to the one it is shared with');
     });
     console.log('\nBEHAVIOR TRAITS = THE PLAY STYLES (owner 2026-12-24)');
     check('survival-face formula layouts exact (owner 2026-12-25): unique+COIL locked normal, species core + behavior flex exactly 2, no mini-ultimate', () => {
@@ -243,27 +239,11 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(run(`diceTraitOf({})`), 'balanced', 'unset is balanced');
         same(run(`DICE_TRAITS[diceTraitOf({ playStyle: 'tank' })].label`), 'TANK', 'label');
     });
-    check('TANK BRACE roll gains energy, CAUTIOUS BRACE does not; LONG FACE does nothing on STEADY, never extends FUMBLE', () => {
-        const out = J(`(function(){ diceBattleBegin(3); const got = [];
-            diceBattleHooks({ energy: (u, n) => got.push(u.element + ':' + n) });
-            const tank = { evolved: 'hammerslug', element: 'core', role: 'brawler', playStyle: 'tank' };
-            const tf = diceFacesOf(tank); diceRoll(tank, false, () => (tf.indexOf('block') + 0.5) / tf.length);
-            const caut = { evolved: 'hammerslug', element: 'core', role: 'brawler', playStyle: 'defensive' };
-            const cf = diceFacesOf(caut); diceRoll(caut, false, () => (cf.indexOf('block') + 0.5) / cf.length);
-            const reck = { evolved: 'quillstone', element: 'fire', role: 'brawler', playStyle: 'aggressive' };
-            diceTick(reck, 6, 'ko'); diceUpgradeApply(reck, 'longface');
-            const rf = diceFacesOf(reck);
-            diceRoll(reck, false, () => (rf.indexOf('fumble') + 0.5) / rf.length);
-            diceRoll(reck, true, () => (rf.indexOf('pierce') + 0.5) / rf.length);
-            const until = diceStateOf(reck).faces.map(f => f.face + ':' + f.until);
-            const bal = { evolved: 'hammerslug', element: 'core', role: 'brawler', playStyle: 'balanced' };
-            diceTick(bal, 3, 'ko'); diceUpgradeApply(bal, 'longface');
-            const bf = diceFacesOf(bal); diceRoll(bal, false, () => (bf.indexOf('steady') + 0.5) / bf.length);
-            const balUntil = diceStateOf(bal).faces.map(f => f.face + ':' + f.until);
-            diceBattleEnd(); return { got, until, balUntil }; })()`);
-        same(out.got.join(), 'core:1', 'only TANK BRACE gains energy');
-        same(out.until.join(), 'fumble:3,pierce:4', 'LONG FACE: PIERCE 2 rounds, FUMBLE never extended');
-        same(out.balUntil.join(), 'steady:3', 'LONG FACE does nothing on STEADY');
+    check('TANK BRACE roll gains energy, CAUTIOUS BRACE does not', () => {
+        const out = J(`(function(){ diceBattleBegin(3); const got = []; diceBattleHooks({ energy: (u, n) => got.push(u.element + ':' + n) });
+            for (const ps of ['tank', 'defensive']) { const u = { evolved: 'hammerslug', element: 'core', role: 'brawler', playStyle: ps }, f = diceFacesOf(u); diceRoll(u, false, () => (f.indexOf('block') + 0.5) / f.length); }
+            diceBattleEnd(); return got; })()`);
+        same(out.join(), 'core:1', 'only TANK BRACE gains energy');
     });
     check('ANCHOR signature: rooted, cannot be displaced (push/knockback/pull refuse while live)', () => {
         const out = J(`(function(){ diceBattleBegin(3);
@@ -291,7 +271,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
     console.log('\nTEMPER IS A CARD (owner 2026-12-24: "Temper was supposed to be a card")');
     check('no TEMPER upgrade; TEMPER card in Series 2 pack only, MODIFY, cost 1 provisional', () => {
-        ok(!run(`DICE_UPGRADES.some(o => o.id === 'temper')`), 'TEMPER still an upgrade');
+        ok(!run(`DICE_BUILDS.some(o => o.id === 'temper')`), 'TEMPER still an upgrade');
         const c = J(`(function(){ const C = CARD_CHANCE.temper; return { name: C.name, cost: C.cost, dice: !!C.dice, type: tacticType('temper'),
             p1: equipPackTactics(EQUIP_PACK).some(x => x.id === 'tactic:temper'), p2: equipPackTactics(EQUIP_PACK2).some(x => x.id === 'tactic:temper') }; })()`);
         same(c.name, 'TEMPER', 'card name'); same(c.cost, 1, 'cost 1 (provisional)'); same(c.dice, true, 'dice-effect card');
