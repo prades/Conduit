@@ -1,0 +1,59 @@
+# Follower passives
+
+- **Status:** **Implemented** on branch `follower-passives` over build `2026-11-17oa` (the owner, 2026-12-23: the vetted package from the balancing interview, plus "update the evolution room to display current abilities"). Not pushed, not merged; push and merge are the owner's separate calls. Card battles only; a robot's forms get the same passives.
+- **Source:** the interview of 2026-12-23 over the expert report (the follower-balance sim: toxic 73%, core 66%, brak 58%, electric 42%, fire 41%, flux 37%, ice 33%; water/blossom untested). Direction: bring weaker squads up, no flat toxic nerf; **no information passives anywhere** (the owner).
+- **Where:** `js/passives.js` is the one registry (`FORM_PASSIVES`) and the hooks' home; call sites in `js/cardbattle.js`, `js/techsecond.js`, `js/cardshapes.js`, `js/helpers.js`, `js/npc.js`, `js/circuitcards.js`. Display: the evolution room (`js/evolveroom.js`, a PASSIVE block in every form's pane and on empty places), INFO (`js/unitinfo.js`), the battle plate's words (`js/cardfan.js`), the energy-evolution picker and the squad-fly evolution tray. A form with no passive shows **PASSIVE · NONE** honestly.
+
+## 1. The rules, exactly as built
+
+Numbers the owner left open are the agent's, marked *(chosen)*.
+
+| Form | Passive | Rule |
+|---|---|---|
+| Hornshell (core) | **ECHO PULSE RECHARGE** | ECHO PULSE recharges **1 round** after casting (it was ready every round; the Mage trim). |
+| Frost Maw (ice) | **COLD SNAP** | Enemies next to it when the round begins MOVE **1 hex fewer** that round, never under 1. With SLOWED only the worse counts. No Ultimate-cost or slow-duration change. |
+| Rimestar (ice) | **PERMAFROST AIM** | Its attacks on a SLOWED enemy skip the INTELLIGENCE roll. |
+| Igloo Skater (ice) | **none** | No BLACK ICE, no wall recharge change (owner). |
+| Rift Mimic (flux) | **ECHO STEP** + MOVE 3 | MOVE **3 hexes** (was 2). If its MOVE ends next to an enemy it swaps order slots with that enemy once a round *(chosen reading: the swap is settled as the round's order is laid out, so the Mimic moves before that enemy acts — its MOVE is normally its whole action, so a literal end-of-move swap would do nothing)*. A robot Mimic swaps from where it stands. |
+| Voidstar (flux) | **EVENT SHADOW** | An enemy that attacked it last round and missed, or was blocked, is **GLITCHED** this round. |
+| Goo Proxy (flux) | **SPLIT ATTENTION** | The first attack each round on an ally next to it rolls INTELLIGENCE even if that ally did not move (once per Proxy a round). |
+| Quillstone (fire) | **none** | (owner) |
+| Ember Hood (fire) | **EMBER PICKUP** | **Every** attack (Basic, Secondary, Ultimate) leaves a fire-energy pickup on the target's hex (or the nearest free hex by it), shown as a lit hex token. Ember Hood or an ally moving onto/through it, or standing on it at round start, gains **1 fire energy**. Gone at the end of the next round. |
+| Thermite Burrower (fire) | **DEEP BURROW** | Next to its own THERMAL VENT it counts as BLOCKING for free (and so holds its hex against pushes). Its BLOCK stops **65%** of blockable damage instead of half. |
+| Electro Skink (electric) | **STATIC WAKE** | Enemies it passes next to during a MOVE gain **no Instinct ticks that round** (once per enemy; the marked unit's own ticks are denied, its team's pool otherwise untouched *(chosen reading)*). It **wins pace ties** in the order. |
+| Thunderhead (electric) | **GROUNDING ROD** | The first electric energy that would lapse on any ally each round moves to it instead (once a round; both sides' lapse). |
+| Manta Ray (electric) | **CONDUCTIVE SKIN** | Allies next to it treat electric energy as matching for the +10% Secondary/Ultimate bonus, whatever their element. Total matching bonus still capped at **+30%** (MISWIRE stays uncapped, as before). |
+| Jelly Ram (core) | **JELLY BODY** | Knockback and pushes **do not move it**. A push that tries makes its attacks **+25%** *(chosen)* for one round. |
+| Hammer Slug (core) | **GOO ECONOMY** | Its shield goo lasts **1 extra turn** if an ally is next to the goo at the round's end (once per goo). |
+| Seeper (toxic) | **PRESSURE VALVE** | A second stack of a status it already has (poison/slow/glitch/blind/burn/soak/stun/shred) vents instead: enemies next to it gain that status for **1 turn**, it gains nothing. |
+| Rotshard (toxic) | **DECOY BOMB** | Its ROTTEN DECOY explodes at the **end of the 3rd round** after it is set: **2× a basic hit** *(chosen, Ultimate-level)* to **enemies only** *(chosen: no friendly fire)* within **2 hexes**. Destroying the decoy first stops the blast. No BRITTLE poison. The floor shows a dashed blast ring and a **BOMB n** timer. |
+| Blight Spider (toxic) | **THREAD TRIP** | It lays a poison thread on every hex it moves through (**2 turns** *(chosen)*). An enemy crossing the thread is **POISONED and SLOWED 1 turn** (once per enemy a round). Its TOXIC THREAD Secondary trail works the same way, so the kit reads as one thread. |
+| Dustjaw (brak) | **ANCHORED AMBUSH** | Nothing can push or pull it (existing, now named). If it did not move this round, its BITE also applies **SLOWED 1 turn**. |
+| Adobe (brak) | **BRICK ARMOUR · HIGH GROUND** | Physical hits hurt it less (existing). If it did not move this round, its GRAVEL ignores BLOCK's halving on the physical part. |
+| Dust Feeler (brak) | **BURIED · TREMOR SENSE** | Attacks from far away hurt it less (existing). **TREMOR SENSE** *(the non-information replacement, chosen)*: enemies ending a MOVE within **2 hexes** of it are **SLOWED 1 turn**, once each a round. |
+| Hydra Stone (water) | **SOAKS ATTACKERS · UNDERCURRENT** | An enemy whose hit lands on it is SOAKED (existing). Enemies it **pushes** move **1 extra hex** if the landing hex is free (pulls unchanged). |
+| Tidestrider (water) | **RAIN DANCER** (existing only) | Its hits on a soaked enemy land harder. Neither proposed new passive (owner). |
+| Divepod (water) | **SONAR PING · PRESSURE SEAL** | Sonar mark (existing). Its **MURK also blocks enemy tactic-card targeting lines** through it. |
+| Sundew (blossom) | **NECTAR DRIP** | An ally ending a MOVE next to it heals **1** (once per ally a round; the owner kept heal 1). |
+| Thornwhip (blossom) | **BRAMBLE LINE** | An enemy crossing a hex next to it during a MOVE loses **1 hex** of that move (once per enemy; the hex costs 2 to enter). |
+| Stonepetal (blossom) | **ROOTED GROUND** | Allies next to it cannot be pushed. |
+
+## 2. Reading them in battle
+
+Every passive that fires writes a rail/log line (`COLD SNAP · MOVE −1`, `JELLY BODY · +25% ATTACK`, `DECOY BOMB · 2 ROUNDS`, …) and most put a floating word over the unit. Ember pickups and Blight thread are lit hexes on the floor; the decoy bomb draws its dashed blast ring with the countdown. The battle plate's words carry the passive's name and rule; INFO and the evolution room show the full text before you choose.
+
+## 3. Robots
+
+The same passives apply to a robot's forms (fair, the standing rule): its Ember Hood leaves pickups its allies collect, its Mimic swaps order slots, its Seeper vents, and so on. The planner was **not** otherwise changed in this build: the expert's flags stand — brak SINKHOLE is planned only by the QUAKE style's saving logic, TUNNEL is never cast by a robot (its tunnel use is green-side only, so casting it would do nothing), and flux Ultimates still need 2 of yours in shape. Not worsened; a planner pass is its own job.
+
+## 4. Known rough edges
+
+- Dashes, swaps and teleports bypass the per-hex walk hooks, so STATIC WAKE / THREAD TRIP / ember collection do not trigger along them (the same gap the Technician zones have).
+- ECHO STEP's reading (above) is the agent's; if the owner meant a literal post-move swap of remaining actions, it needs a different mechanism.
+- STATIC WAKE denies the marked unit's ticks; whether it should deny its whole team's is the owner's call.
+- Balance is unproven: the sim that motivated the package has not been re-run with passives. Numbers marked *(chosen)* are first guesses.
+- Not human-playtested, not seen on a real iPad.
+
+## 5. Checked
+
+`tests/passives.js` (registry/display incl. PASSIVE · NONE; cold snap/permafrost/mimic move; event shadow; ember pickup + deep burrow 65%; static wake + grounding rod; jelly/valve/thread; decoy bomb timer/blast/destroyed; hornshell recharge, dustjaw slow, bramble cost, undercurrent) and `tests/cardbattle.js` (its Jelly push check now asserts JELLY BODY). Screenshots from `play.html`: evolution room abilities, Ember pickup, Rotshard timer, Jelly Ram, Blight thread (see the build report).

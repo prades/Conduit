@@ -82,7 +82,7 @@ function tacticIds() { const ids = Object.keys(TACTIC_START); return typeof CARD
 // RESONANCE (the owner, 2026-12-06/07, docs/FIELD-SPELLS-DRAFT.md: "RESONANCE", "I want resonance now"): a card whose effect lasts the whole battle (js/cardbattle.js RESONANCE); its band crystal cyan
 // TEAM (the owner, 2026-12-07, docs/TEAM-CARDS.md: "a team card [...] would affect the entire team"): the cube plays it from the hand, on every follower at once (js/cardbattle.js cardBattleTeam)
 const TACTIC_TYPE_WORDS = { modify: "MODIFY", action: "ACTION", twice: "ACT TWICE", resonance: "RESONANCE", team: "TEAM" };
-function tacticType(id) { const d = tacticDef(id); if (!d || id === "shuffle") return null; return d.team ? "team" : d.res ? "resonance" : d.attack || d.guard ? "modify" : d.twice || d.ap ? "twice" : "action"; }   // (a block card MODIFIES its follower's own block, §9.33)
+function tacticType(id) { const d = tacticDef(id); if (!d || id === "shuffle") return null; return d.team ? "team" : d.res ? "resonance" : d.attack || d.guard || d.mark ? "modify" : d.twice || d.ap ? "twice" : "action"; }   // (a block card MODIFIES its follower's own block, §9.33)
 function tacticTeam(id) { const d = tacticDef(id); return !!d && !!d.team; }   // (a TEAM card: the cube's, paid by any energy in the hand, docs/TEAM-CARDS.md)
 function tacticDef(id) { if (id === "block") return TACTIC_BLOCK; if (id === "shuffle") return TACTIC_SHUFFLE; return typeof CARD_CHANCE !== "undefined" && CARD_CHANCE[id] ? CARD_CHANCE[id] : null; }
 function tacticIs(id) { return typeof CARD_CHANCE !== "undefined" && !!CARD_CHANCE[id]; }   // (a card a run can own: a chance card; never SHUFFLE, nor BLOCK since 2026-12-11)
@@ -101,7 +101,7 @@ const RESONANCE_COST = { mage: "sniper", own: 2, other: 1 };
 // THE CLASS CARDS (the owner, 2026-12-06, docs/TACTIC-VETTING.md: "For the class cards it's free for the class or requires no suited energy but regular energy", "Free"; "Class card made it cost more
 // for other classes still usable", "+1 energy"): the cards of a class from the start (TACTIC_START's with a `role`, not step 5's `tc` cards: ADRENALINE, DOUBLE TIME and RIPTIDE keep their class and
 // element rules). FREE on a follower of its class; on any other, its listed cost + 1, in any energy. `role` the follower's class (js/cardbattle.js _cbRole); none: the listed cost
-function tacticClassCard(id) { const d = tacticDef(id); return !!d && !!d.role && !d.tc && id in TACTIC_START; }
+function tacticClassCard(id) { const d = tacticDef(id); return !!d && !!d.role && (d.classCard === true || (!d.tc && id in TACTIC_START)); }   // (FIELD RIG, SIGHTLINE, 2026-12-22: class cards by their flag, not in TACTIC_START, so starter stock is unchanged)
 function tacticCostFor(id, role) { const c = tacticCost(id); { const d = tacticDef(id); if (d && d.res) return role && role !== RESONANCE_COST.mage ? c + RESONANCE_COST.other : c; } if (!role || !tacticClassCard(id)) return c; return tacticDef(id).role === role ? 0 : c + 1; }
 function tacticCostWords(id) {   // the cost as a card says it (the CARDS screen's slab, the DECKS builder)
     const c = tacticCost(id), own = tacticNeedsOwn(id), lab = x => typeof energyLabel === "function" ? energyLabel(x) : String(x).toUpperCase();
@@ -278,5 +278,6 @@ function cardsKeepApply() {   // a fresh game in the new game: the cards and dec
     if (!o || typeof o !== "object" || o.v !== 1) return false;
     deckSaveApply({ v: 1, tactics: o.tactics, decks: o.decks, use: o.use, starter: o.starter, starters: o.starters });
     if (typeof energySaveApply === "function") energySaveApply(o.energy);
+    if (typeof elementHadAdd === "function" && ((o.energy && o.energy.water > 0) || JSON.stringify(o.decks || []).indexOf("energy:water") >= 0)) elementHadAdd("water");   // (cards kept from before SUDS: water already owned keeps its shop and pack access, js/circuit.js circuitWaterUnlock)
     return true;
 }

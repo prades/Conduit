@@ -64,7 +64,7 @@ function followerNextTo(a, e, d) {
     return false;
 }
 function followerBlocking(a) { return !!a && (!!a._cbBlock || a._blockUntil > (typeof frame !== "undefined" ? frame : 0)); }
-function followerBlockCut(t, amount) { return followerBlocking(t) ? amount * (1 - FOLLOWER_BLOCK.cut) : amount; }
+function followerBlockCut(t, amount) { return followerBlocking(t) && !(t._cbOpenStance || t._cbCatchwire) ? amount * (1 - (t.evolved === "thermite" ? 0.65 : FOLLOWER_BLOCK.cut)) : amount; }   // (DEEP BURROW: a Thermite Burrower BLOCK stops 65%, js/passives.js)   // (OPEN STANCE / CATCHWIRE, 2026-12-22: the block halves nothing, though it still counts as blocking)
 function _tacticOk(a) { return !!a && a.isFollower === true && a.team === "green" && !a.dead && !(typeof cardBattleSquadHeld === "function" && cardBattleSquadHeld(a)); }
 // THE CHOICE, each frame its enemy is known (updateRTSNPC's follow branch): true when this frame is taken (a block begun, a step back under way)
 function followerTactic(actor, foe, d) {

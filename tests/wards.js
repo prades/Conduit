@@ -83,28 +83,28 @@ const WARDS = [['ward_fire', 'HEAT SHIELD', 'fire'], ['ward_electric', 'GROUNDIN
     });
 
     group('THE PACKS AND THE SHOP');
-    check('Pack 1 deals the wards: BLOOM\'s when BLOOM\'s cards are dealt (from the start since THE UNDERGROUND; before, once the purification module had run), not WATER\'s while nothing is water (then it does); the shop\'s singles are what can be dealt', () => {
+    check('no pack deals a ward (equipment cards out of the packs, the owner, 2026-12-23); the shop singles sell them: BLOOM\'s when BLOOM\'s cards are ready, not WATER\'s until SUDS is beaten (then it does) — was Pack 1 deals the wards: BLOOM\'s when BLOOM\'s cards are dealt (from the start since THE UNDERGROUND; before, once the purification module had run), not WATER\'s while nothing is water (then it does); the shop\'s singles are what can be dealt', () => {
         const r = J(`(function(){ const Q = questState('purify'), keep = [Q.installedAt, Q.purifiedAt], w = () => equipPackPool(EQUIP_PACK).filter(function(c){ return c.kind === "ward"; }).map(function(c){ return c.match; }).sort().join(), sold = () => shopSinglesKeys().filter(function(k){ return /^ward_/.test(k); }).length;
             const o = {}; Q.installedAt = 0; Q.purifiedAt = 0; o.before = w(); o.soldBefore = sold(); o.bloomBefore = equipBloomReady(EQUIP_CARDS.sap_vein); Q.installedAt = 1; Q.purifiedAt = 2; o.after = w();
             const water = ELEMENTS.find(function(e){ return e.id === "water"; }); water.unfound = false; o.water = w(); water.unfound = true; Q.installedAt = keep[0]; Q.purifiedAt = keep[1];
             o.series2 = equipPackPool(EQUIP_PACK2).filter(function(c){ return c.kind === "ward"; }).length; return o; })()`);
         const six = 'core,electric,fire,flux,ice,toxic';   // (BLOOM's cards open from the start since THE UNDERGROUND: js/conversion.js convertReady; its ward goes with them)
-        same(r.before, r.bloomBefore ? 'blossom,' + six : six, 'before the purification (BLOOM\'s ward as BLOOM\'s cards: ' + (r.bloomBefore ? 'open from the start)' : 'not yet)')); same(r.soldBefore, r.bloomBefore ? 7 : 6, 'sold before'); same(r.after, 'blossom,core,electric,fire,flux,ice,toxic', 'after');
-        same(r.water, 'blossom,core,electric,fire,flux,ice,toxic,water', 'once something is water (GROUND\'s not: nothing is GROUND yet, docs/GROUND-LINE.md §5.8)'); same(r.series2, 0, 'Series 2 deals none');
+        same(r.before, '', 'no ward in Pack 1 before'); same(r.soldBefore, r.bloomBefore ? 7 : 6, 'sold before'); same(r.after, '', 'no ward in Pack 1 after');
+        same(r.water, '', 'still none in a pack once water is found (SUDS, 2026-12-23)'); same(r.series2, 0, 'Series 2 deals none');
     });
-    check('in 3000 packs each ward of the six comes up, about as often as each other Refined card of Pack 1', () => {
+    check('in 3000 packs no ward and no equipment card comes up at all (the owner, 2026-12-23)', () => {
         const r = J(`(function(){ const n = {}; for (let s = 1; s <= 3000; s++) for (const id of equipPackRoll(s)) n[id] = (n[id] || 0) + 1; return { w: ["ward_fire", "ward_electric", "ward_ice", "ward_flux", "ward_core", "ward_toxic"].map(function(i){ return n[i] || 0; }), r: ["furnace_heart", "corrosive_reservoir", "vortex_core"].map(function(i){ return n[i] || 0; }) }; })()`);
-        ok(r.w.every(x => x > 0), 'a ward never came: ' + r.w); const mw = r.w.reduce((a, b) => a + b) / r.w.length, mr = r.r.reduce((a, b) => a + b) / r.r.length; ok(Math.abs(mw - mr) / mr < 0.25, 'wards ' + mw + ' a card against the Refined element cards\' ' + mr);
+        same(r.w.join(), '0,0,0,0,0,0', 'a ward came out of a pack'); same(r.r.join(), '0,0,0', 'an equipment card came out of a pack');
     });
 
     group('THE CIRCUIT (js/circuit.js circuitWardPrize)');
-    check('a robot\'s first defeat gives its element\'s ward, kept for good and found at once (the FIRE CARRIER: HEAT SHIELD; the ICE CARRIER: INSULATED HIDE); a style whose ward is not in the game yet gives none', () => {
+    check('a robot\'s first defeat gives its element\'s ward, kept for good and found at once (the TOASTY: HEAT SHIELD; the ICE CARRIER: INSULATED HIDE); a style whose ward is not in the game yet gives none', () => {
         const r = J(`(function(){ const o = {}; equipOwnedSet().delete('ward_fire'); equipOwnedSet().delete('ward_ice');
             o.fire = circuitWardPrize({ def: { style: 'fire' }, x: 0, y: 0 }); o.ownFire = equipOwns('ward_fire'); o.foundFire = equipIsFound('ward_fire');
             o.ice = circuitWardPrize({ def: { style: 'ice' }, x: 0, y: 0 }); o.ownIce = equipOwns('ward_ice'); o.water = circuitWardPrize({ def: { style: 'water' }, x: 0, y: 0 }); o.none = circuitWardPrize(null);
             o.word = floatingTexts.some(function(t){ return t.text === 'AND HEAT SHIELD!'; }); o.styles = CIRCUIT.robots.map(function(R){ return R.style; }).join(); return o; })()`);
-        same(r.fire, 'ward_fire', 'the FIRE CARRIER'); same(r.ownFire, true, 'kept for good'); same(r.foundFire, true, 'found'); same(r.ice, 'ward_ice', 'the ICE CARRIER'); same(r.ownIce, true, 'kept');
-        same(r.water, null, 'water'); same(r.none, null, 'no robot'); same(r.word, true, 'its word over the robot'); same(r.styles, 'fire,ice,ground,core,toxic,electric,flux', 'the robots today (Brak, GROUND\'s, since its stage 5; the arena\'s four since 2026-12-18)');
+        same(r.fire, 'ward_fire', 'the TOASTY'); same(r.ownFire, true, 'kept for good'); same(r.foundFire, true, 'found'); same(r.ice, 'ward_ice', 'the ICE CARRIER'); same(r.ownIce, true, 'kept');
+        same(r.water, null, 'water'); same(r.none, null, 'no robot'); same(r.word, true, 'its word over the robot'); same(r.styles, 'fire,ice,ground,water,core,toxic,electric,flux', 'the robots today (Brak, GROUND\'s; SUDS, WATER\'s, 2026-12-23; the arena\'s four since 2026-12-18)');
         ok(rd('js/circuit.js').indexOf('circuitWardPrize(r);') > rd('js/circuit.js').indexOf('function circuitReward('), 'the first win\'s reward gives the ward');
     });
 

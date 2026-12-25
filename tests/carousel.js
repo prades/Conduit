@@ -203,7 +203,7 @@ function measure(w, h) {
     });
     check('no recruit button at the top of the carousel: the header\'s RECRUIT is hidden there (it stays on a phone), the strip\'s last tile recruits, and the shards say YOUR SHARDS', () => {
         const c = rd('js/commandcenter.js');
-        ok(/rec\.style\.display = ccOpenTab === "roster" && !car \? "" : "none"/.test(c), 'the header\'s RECRUIT'); ok(/_ccClick\(t, \(\) => \{ const had = new Set\(ccUnits\(\{\}\)\); if \(typeof recruitDo === "function"\) recruitDo\(\);/.test(c), 'the tile recruits'); ok(/car \? "YOUR SHARDS"/.test(c), 'the shards');
+        ok(/rec\.style\.display = ccOpenTab === "roster" && \(!car \|\| gl\) \? "" : "none"/.test(c), 'the header\'s RECRUIT'); ok(/_ccClick\(t, \(\) => \{ const had = new Set\(ccUnits\(\{\}\)\); if \(typeof recruitDo === "function"\) recruitDo\(\);/.test(c), 'the tile recruits'); ok(/car \? "YOUR SHARDS"/.test(c), 'the shards');
         ok(/if \(car\) return;   \/\/ \(the carousel picks one creature at a time: no SELECT SHOWN, no CLEAR\)/.test(c), 'SELECT SHOWN / CLEAR');
     });
     check('game.html: every rule of the carousel is scoped to #ccRoot.carousel or #ccRoot.slabs (what a phone shows is not touched), and the parts it adds are hidden until then', () => {

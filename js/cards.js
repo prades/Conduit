@@ -34,7 +34,7 @@ const EQUIP = { followerSlots: 2, playerSlots: 2, startPick: 3, unlockCost: 1000
 
 // The five subclasses.
 const EQUIP_SUBCLASSES = [
-    { id: "spinelegged", label: "SPINE-LEGGED" }, { id: "mollusk", label: "MOLLUSK" }, { id: "elemental", label: "ELEMENTAL" }, { id: "drone", label: "DRONE" }, { id: "jelly", label: "JELLY" },
+    { id: "spinelegged", label: "SPINE-LEGGED" }, { id: "mollusk", label: "MOLLUSK" }, { id: "elemental", label: "ELEMENTAL" }, { id: "drone", label: "DRONE" }, { id: "jelly", label: "JELLY" }, { id: "golem", label: "GOLEM" },   // GOLEM (owner 2026-12-24): Igloo Skater, Adobe, Hydra Stone, Rotshard — built things; no golem species cards yet (open)
 ];
 // Which subclass each evolved form is (js/evolution.js EVOLUTIONS ids): the user's consolidated roster chart, with the game's spellings (Sonic Orb is the Static Orb, Seaper the Seeper, Emberhood the Ember Hood, Void Star the Voidstar,
 // Horn Shell the Hornshell, Rime Star the Rimestar, Thermite Brawler the Thermite Burrower). The ten retired forms (EVOLUTIONS marked legacy) are not in it: they have none.
@@ -43,10 +43,10 @@ const EQUIP_SUBCLASSES = [
 // BRACER, PINCER CLAMP, TIDE SHELL: their ids kept, for saves).
 const EQUIP_FORM_SUBCLASS = {
     quillstone: "spinelegged", staticorb: "drone", mimic: "jelly", jellyram: "jelly", seeper: "spinelegged", maw: "elemental", electroskink: "spinelegged", sundew: "mollusk",   // the brawlers (SUNDEW, BLOOM's: a mollusk, docs/CONVERSION.md §2)
-    embercowl: "elemental", thunderhead: "elemental", voidstar: "mollusk", hornshell: "mollusk", rotshard: "elemental", rimestar: "drone", shrub: "elemental",   // the mages (the THORNWHIP, BLOOM's: the lotus lantern's Elemental, kept)
-    dustjaw: "mollusk", adobe: "elemental", dustfeeler: "spinelegged",   // THE GROUND LINE (the owner, 2026-12-12, a question box naming each creature: "DUSTJAW: Mollusk", "ADOBE: Elemental", "DUST FEELER: Spine-legged"; docs/GROUND-LINE.md §5.3)
-    hydrastone: "elemental", tidestrider: "spinelegged", divepod: "drone",   // THE WATER LINE (the owner, 2026-11-29, a question box: the Hydra Stone Elemental, the Tidestrider Spine-legged, the Divepod Drone; docs/WATER-LINE.md)
-    thermite: "drone", hovershell: "mollusk", gooproxy: "jelly", hammerslug: "mollusk", blightspider: "spinelegged", igloo: "elemental", coralcrab: "spinelegged",   // the technicians (the CORAL CRAB, BLOOM's: Spine-legged, it was Crustacean, docs/CONVERSION.md §2; the MANTA RAY, id hovershell, a Mollusk: the owner, 2026-11-23, "This creature is mollusk type"; the Hover Shell before it was a Drone)
+    embercowl: "elemental", thunderhead: "elemental", voidstar: "mollusk", hornshell: "mollusk", rotshard: "golem", rimestar: "drone", shrub: "elemental",   // the mages (the THORNWHIP, BLOOM's: the lotus lantern's Elemental, kept)
+    dustjaw: "mollusk", adobe: "golem", dustfeeler: "spinelegged",   // THE GROUND LINE (the owner, 2026-12-12, a question box naming each creature: "DUSTJAW: Mollusk", "ADOBE: Elemental", "DUST FEELER: Spine-legged"; docs/GROUND-LINE.md §5.3)
+    hydrastone: "golem", tidestrider: "spinelegged", divepod: "drone",   // THE WATER LINE (the owner, 2026-11-29, a question box: the Hydra Stone Elemental, the Tidestrider Spine-legged, the Divepod Drone; docs/WATER-LINE.md)
+    thermite: "drone", hovershell: "jelly", gooproxy: "jelly", hammerslug: "mollusk", blightspider: "spinelegged", igloo: "golem", coralcrab: "golem",   // the technicians (the CORAL CRAB, BLOOM's: Spine-legged, it was Crustacean, docs/CONVERSION.md §2; the MANTA RAY, id hovershell, a Jelly: the owner, 2026-12-24, "the manta ray should be a jelly" (it was a Mollusk since 2026-11-23, a Drone before that))
 };
 // A card's rarity, lowest first: the names are the older doc's, shown as bars lit one for each step (js/cardsui.js).
 const EQUIP_RARITIES = [
@@ -598,8 +598,8 @@ function equipWriteOwned() {
 function equipUnlockWhyNot(id) {
     const c = equipCard(id); if (!c) return "NO SUCH CARD";
     if (equipOwns(id)) return "ALREADY UNLOCKED";
-    if (equipAllForGood()) return "FROM A PACK OR THE CARD SHOP";   // (the new game: a card is yours for good when you get it; nothing to unlock. The words the agent's)
-    { const pk = equipPackOf(c); if (pk && pk.unlockNeedsFind && !equipIsFound(id)) return "FIND IT IN A PACK FIRST"; }
+    if (equipAllForGood()) return "FROM THE CARD SHOP OR A QUEST";   // (the new game: a card is yours for good when you get it; nothing to unlock; equipment cards are in no pack since 2026-12-23. The words the agent's)
+    // (equipment cards are in no pack since 2026-12-23, equipPackPool: no card has to be found in one before it can be kept)
     const have = typeof shardCount === "number" ? shardCount : 0;
     return have < EQUIP.unlockCost ? "NEED ◆" + (EQUIP.unlockCost - have) + " MORE" : null;
 }
@@ -1275,11 +1275,15 @@ function equipDewburst(f) {
 }
 // BLOOM'S MEND MADE BIGGER (build 2026-11-09a; js/elements.js elementMend asks): its wearer's SAP VEIN or NECTAR HEART (+ their share) and, at its chance, DEWBURST (× its mult). { k: the multiple, dew: DEWBURST rolled }
 function bloomMendMult(src) { const dew = equipDewburst(src); return { k: (1 + Math.max(0, equipBonus(src, "mend") || 0)) * dew, dew: dew > 1 }; }
-function equipPackPool(pack) { pack = pack || EQUIP_PACK; return Object.values(equipCards()).filter(c => !c.test && equipBloomReady(c) && c.pack === pack.id && pack.kinds.indexOf(c.kind) >= 0 && (!pack.eligible || pack.eligible.indexOf(c.rarity) >= 0) && !!pack.rarities && pack.rarities[c.rarity] > 0); }
+// EQUIPMENT CARDS ARE IN NO PACK (the owner, 2026-12-23: "remove equipment cards from the packs", with SUDS's insect quest paying a first-tier one): a pack deals its energy
+// cards and its tactic cards for your decks (equipPackTactics) and nothing else. Owned equipment cards are kept, the shop's singles still sell them, and quest and robot
+// prizes still give them; only the packs' pool is empty. (It was: every equip card naming the pack, of its kinds and rarities.)
+function equipPackPool(pack) { return []; }
 // THE TACTIC CARDS A PACK DEALS (step 5 of the Instinct battles, build 2026-11-17fw; js/decks.js): every tactic card whose rarity (by its cost) the pack's odds allow, as cards of the deck's keys ("tactic:<id>"), rolled
 // with the equip cards as one pool (the owner: "the 4 others mix tactic cards and the older equip cards by the pack's odds"); sold as singles by the card shop (shopSinglesKeys)
-function equipPackTactics(pack) { pack = pack || EQUIP_PACK; if (!pack.tactics || typeof tacticIds !== "function" || typeof tacticCardOf !== "function") return []; return tacticIds().filter(id => typeof tacticBanned !== "function" || !tacticBanned(id)).map(tacticCardOf).filter(c => c && (!pack.eligible || pack.eligible.indexOf(c.rarity) >= 0) && !!pack.rarities && pack.rarities[c.rarity] > 0); }
-function equipPackDeals(pack) { return equipPackPool(pack).concat(equipPackTactics(pack)); }   // (everything a pack can deal: its equip cards and its tactic cards)
+// dice-effect cards (TEMPER, dice:true) are the second pack's only (owner 2026-12-24); the dice pack proper is not built yet
+function equipPackTactics(pack) { pack = pack || EQUIP_PACK; if (!pack.tactics || typeof tacticIds !== "function" || typeof tacticCardOf !== "function") return []; return tacticIds().filter(id => (typeof tacticBanned !== "function" || !tacticBanned(id)) && !(tacticDef(id) && tacticDef(id).dice && pack.id !== "series2")).map(tacticCardOf).filter(c => c && (!pack.eligible || pack.eligible.indexOf(c.rarity) >= 0) && !!pack.rarities && pack.rarities[c.rarity] > 0); }
+function equipPackDeals(pack) { return equipPackPool(pack).concat(equipPackTactics(pack)); }   // (everything a pack can deal: its tactic cards for your decks; no equipment cards since 2026-12-23, equipPackPool)
 function equipPackCard(id) { return equipCard(id) || (typeof deckKeyKind === "function" && deckKeyKind(id) === "tactic" && typeof tacticCardOf === "function" ? tacticCardOf(deckKeyId(id)) : null); }   // (a dealt id as a card: an equip card, or a tactic card by its deck key)
 function equipPackIsTactic(id) { return typeof deckKeyKind === "function" && deckKeyKind(id) === "tactic"; }
 // the ids a pack deals (in no set order), or null when it cannot be made (nor from a pack that is not on sale)

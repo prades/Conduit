@@ -32,7 +32,7 @@ const TECH_SECOND = {
     roll: { ally: 30, self: 10, goo: 2 },            // shields; the goo's turns
     field: { turns: 2, r: 1 },
     murk: { turns: 2, r: 1 },
-    col: { trail: "#8dff4a", vent: "#ff7a2a", orb: "#ffe733", wall: "#9fe8ff", goo: "#ffcf73", field: "#c98bff", murk: "#3a8fb0", root: "#ff8fc8" },
+    col: { trail: "#8dff4a", vent: "#ff7a2a", orb: "#ffe733", wall: "#9fe8ff", goo: "#ffcf73", field: "#c98bff", murk: "#3a8fb0", root: "#ff8fc8", ember: "#ff7a2a", webthread: "#8dff4a" },
 };
 const _ts = { zones: [], rooted: new Set(), shielded: new Set(), fx: [] };   // the battle's: each zone { k, hexes, keys, by, left, amt, hit, hp, fx }; fx: the looks held (THE LOOK IN 3D)
 function techSecondOn() { return !!TECH_SECOND.on; }
@@ -130,7 +130,7 @@ function techSecondFire(f, id, S) {
         return true; }
     case "thermal_vent": { const h = _tsHalf(f), Z = _tsZone("vent", [S.tile], f, C.vent.turns, { amt: h.amount, hit: h.hit });
         _tsFx({ type: "magmavent", by: f, x: S.tile[0], y: S.tile[1], radius: TS_FX.ventR, bite: 0, burstAt: -1e9, element: "fire", _cbHeld: true }, Z);   // (_cbHeld: none of MAGMA VENT's own bites, js/elements.js; burstAt: no burst as it opens, "Only while on it")
-        _tsWord({ x: S.tile[0], y: S.tile[1] }, "THERMAL VENT", col.vent); return true; }
+        _tsWord({ x: S.tile[0], y: S.tile[1] }, "THERMAL VENT", col.vent); if (typeof passivesBurrowSync === "function") passivesBurrowSync(); return true; }
     case "ion_orb": { const h = _tsHalf(f), Z = _tsZone("orb", [S.tile], f, C.orb.turns, { amt: h.amount, hit: h.hit });
         _tsFx({ type: "tsorb", by: f, x: S.tile[0], y: S.tile[1], near: C.orb.near, element: "electric" }, Z); _tsWord({ x: S.tile[0], y: S.tile[1] }, "ION ORB", col.orb); return true; }
     case "glacier_wall": { const hp = new Map(S.hit.map(c => [_tsKey(c), C.wall.hp])), Z = _tsZone("wall", S.hit.slice(), f, C.wall.turns, { hp });
@@ -225,9 +225,9 @@ function techSecondSlowAt(k) { for (const Z of _ts.zones) if (Z.k === "field" &&
 // GLACIER WALL's hexes (js/cardbattle.js _cbGrid: none walks onto them, nor is pushed)
 function techSecondWalls() { const out = []; for (const Z of _ts.zones) if (Z.k === "wall" && Z.left > 0) for (const c of Z.hexes) out.push(c); return out; }
 // a line from (x0, y0) to (x1, y1) cut by a wall's hex, or (longer than a step) by murk: a hex it crosses, not the ones it starts or ends on (js/cardbattle.js _cbHitsFrom, js/cardshapes.js _csSees)
-function techSecondBlocks(x0, y0, x1, y1) {
+function techSecondBlocks(x0, y0, x1, y1, tactic) {   // (PRESSURE SEAL: MURK also blocks enemy tactic-card targeting lines, js/passives.js)
     if (!_ts.zones.length) return false;
-    const walls = [], murk = []; for (const Z of _ts.zones) { if (!(Z.left > 0)) continue; if (Z.k === "wall") walls.push(Z.keys); else if (Z.k === "murk") murk.push(Z.keys); }
+    const walls = [], murk = []; for (const Z of _ts.zones) { if (!(Z.left > 0)) continue; if (Z.k === "wall") walls.push(Z.keys); else if (Z.k === "murk" && (!tactic || Z.by && Z.by.evolved === "divepod")) murk.push(Z.keys); }
     if (!walls.length && !murk.length) return false;
     const L = Math.hypot(x1 - x0, y1 - y0), k0 = cardHexKey(x0, y0), k1 = cardHexKey(x1, y1), ranged = L > 1.05;
     for (let s = 0.25; s < L; s += 0.25) { const k = cardHexKey(x0 + (x1 - x0) * s / L, y0 + (y1 - y0) * s / L); if (k === k0 || k === k1) continue; if (walls.some(w => w.has(k)) || (ranged && murk.some(m => m.has(k)))) return true; }

@@ -1,7 +1,8 @@
 // THE GLASS LOOK (docs/UI-STYLE.md "The glass look"; the owner, 2026-12-20: "a more glass/glossy high tech look", "Clear glossy glass", "clear glass with coloured edges"; the drafts design/ui-glass/
 // approved, the build "Yes! Looks great"): js/config.js GLASS (the 3D game only; ?glass=off the look before it), game.html "THE GLASS LOOK" and "THE GLASS LOOK OFF A BATTLE", js/facilitynet.js
 // _fnGlassDeck (the deck's lens), js/party.js (the bays: E.glass), js/mixtool.js (ROSTER's SQUAD n/3), js/techabilities.js (a utility's name and colour for its chip); the roster, game.html "THE GLASS ROSTER" and js/commandcenter.js (its slots tapped or
-// dragged onto, js/party.js partyPutInSlot; its equip cards as tabs on the picture, _ccEqTabs).
+// dragged onto, js/party.js partyPutInSlot; its equip cards as tabs on the picture, _ccEqTabs); the card shop's sheet; the deck's sheet (the owner, 2026-12-21: "A: tiles", "Yes, build it"), game.html "THE DECK'S
+// SHEET IN GLASS" and js/cardsui.js (the deck boxes, the builder, a card dragged in and out, the energy chips, the switch IN FULL).
 // In a real browser (no Chromium: it says so and passes): the HUD off a battle in the 3D game as the draft laid it out (the strip, the lens, the bays and ROSTER, THE CORE's pane), measured on the
 // page; and the same address with ?glass=off as it was. The battle screen's glass is checked where its pieces are: tests/cardbattle.js (the pins), tests/cardfan.js (the shelf).
 const fs = require('fs');
@@ -75,7 +76,7 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
     // THE ROSTER: two followers more, out of the squad, and the roster opened on the first member (its column, its slots, the hint, its equip tabs on its picture); a card put on, the empty tab tapped;
     // in glass, a slot tapped and then a follower out of the squad; then another dragged up onto the first slot (pointer events, as a finger's)
     [{ element: 'fire', role: 'brawler' }, { element: 'flux', role: 'sniper' }].forEach(function (s) { var f = testChamberMember({ element: s.element, role: s.role, evolved: true, level: 10 }, [player.x - 1, player.y + 1]); if (f) { f.testChamber = false; f.element = s.element; } });
-    partySync(false); if (typeof dialogueClear === 'function') dialogueClear(); ccOpen(); var m0 = partyOrdered()[0]; ccFocusSet(m0); step(1);
+    partySync(false); if (typeof dialogueClear === 'function') dialogueClear(); ccOpen(); var m0 = partyOrdered()[0]; ccFocusSet(m0, true); step(1);
     var NM = function (u) { return u ? unitTypeLabel(u) : null; }, ORD = function () { return partyOrdered().map(function (m) { return m.partySlot + ':' + NM(m); }).join(', '); };
     var TABS = function () { return QA('#ccRoot .cf-eqtab').map(function (t) { var p = t.querySelector('.cf-eqpic'); return { r: R(t), empty: t.classList.contains('empty'), k: t.querySelector('.cf-eqk').textContent, n: t.querySelector('.cf-eqn').textContent, d: t.querySelector('.cf-eqd').textContent, pic: !!p.querySelector('svg') || p.className !== 'cf-eqpic' }; }); };
     var OUTS = function () { return QA('#ccGrid .cc-card').filter(function (c) { return c._unit && c._unit.isFollower && !partyIsMember(c._unit); }); };
@@ -89,7 +90,7 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
       var o1 = OUTS()[0]; C.tapWho = o1 ? NM(o1._unit) : null; if (o1) o1.click(); C.ord1 = ORD(); C.armed1 = ccArmed(); C.focus1 = NM(ccFocusUnit());
       var o2 = OUTS()[0]; C.dragWho = o2 ? NM(o2._unit) : null;
       if (o2) {
-        var PE = function (type, x, y, t) { (t || window).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 7, button: 0, isPrimary: true, pointerType: 'touch' })); };
+        var PE = function (type, x, y, t) { (t || window).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 7, button: 0, isPrimary: true, pointerType: 'mouse' })); };
         var cb = o2.getBoundingClientRect(), sb = sl(0).getBoundingClientRect(), x0 = cb.left + cb.width / 2, y0 = cb.top + cb.height / 2, x1 = sb.left + sb.width * 0.6, y1 = sb.top + sb.height / 2;
         PE('pointerdown', x0, y0, o2); PE('pointermove', x0, y0 - 30); for (var k = 1; k <= 8; k++) PE('pointermove', x0 + (x1 - x0) * k / 8, y0 - 30 + (y1 - y0 + 30) * k / 8);
         C.overGl = sl(0).getAttribute('data-gl'); C.ghost = !!Q('#ccRoot .gl-ghost'); C.tag = Q('#ccRoot .gl-ghost .gl-tag') ? Q('#ccRoot .gl-ghost .gl-tag').textContent : null; C.src = !!Q('#ccRoot .gl-src');
@@ -102,7 +103,7 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
       sb.click(); ccRender(); C.statList = QA('#ccRoot .cc-fdd-list .cc-bl').map(function (e) { return e.textContent; });
       var po = QA('#ccRoot .cc-fdd-list .cc-btn').filter(function (b) { return b.textContent.trim() === 'STRENGTH'; })[0]; if (po) { po.click(); ccRender(); }
       C.statLabel = Q('#ccRoot [data-dd="stat"]').textContent.replace(/[\u25be\u25b4]/g, '').trim();
-      C.statStrip = QA('#ccGrid .cc-card').filter(function (c) { return c._unit; }).map(function (c) { return { p: ccStrength(c._unit), t: (c.querySelector('.cc-status') || {}).textContent }; });
+      C.statStrip = QA('#ccGrid .cc-card').filter(function (c) { return c._unit; }).map(function (c) { return { p: ccStrength(c._unit), t: (c.querySelector('.cc-status') || {}).textContent, g: c.closest('.cc-group') ? c.closest('.cc-group').querySelector('.cc-group-h b').textContent : '' }; });
       var all = QA('#ccRoot .cc-filters > .cc-btn')[0]; if (all) { all.click(); ccRender(); }
       var c0 = QA('#ccGrid .cc-card').filter(function (c) { return c._unit; })[0]; C.statAfter = ccFilter.stat || null; C.firstAfter = c0 ? partyIsMember(c0._unit) && c0._unit.partySlot === 0 : null;
     }
@@ -121,20 +122,27 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
     C.squadsBtn = CS('#ccSquadsBtn', null, 'display'); C.swapBar = CS('#ccSwap', null, 'display');
     var eg = testChamberMember({ element: 'ice', role: 'brawler', evolved: false, level: 5 }, [player.x - 1, player.y + 1]);
     if (eg) {
-      eg.testChamber = false; eg.element = 'ice'; ccFocusSet(eg); ccRender(); step(1);
+      eg.testChamber = false; eg.element = 'ice'; ccFocusSet(eg, true); ccRender(); step(1);
       var EB = function () { var b = Q('#ccFocus .cf-evo'); return b ? { shown: CS(b, null, 'display'), t: b.textContent, off: b.disabled, go: b.classList.contains('go'), r: R(b), lab: b.getAttribute('aria-label') } : null; };
       var keepStock = energyStock; energyStock = {}; ccRender(); C.evo5 = EB(); energyStock = keepStock; ccRender(); C.evoChips = QA('#ccFocus .cc-en-s').length + QA('#ccFocus .cc-en-n').length; C.evoArt = R('#ccRoot .cf-art');
       energyAdd('fire', 1); ccRender(); C.evo9 = EB(); C.evoLv = eg.level;
       C.erCan = typeof evolveRoomCan === 'function' && evolveRoomCan(); var eb = Q('#ccFocus .cf-evo'); if (eb) { eb.click(); C.evoRoom = typeof evolveRoomShown === 'function' && evolveRoomShown(); C.evoPick = cardPickIsOpen() ? _cpOpen.key : null; if (C.evoRoom) evolveRoomClose(); cardPickClose(); ccRender(); }   // (THE EVOLVE ROOM, js/evolveroom.js: tests/evolveroom.js)
-      ccFocusSet(partyOrdered()[0]); ccRender(); C.evoOnEvolved = EB() ? EB().shown : null;
+      ccFocusSet(partyOrdered()[0], true); ccRender(); C.evoOnEvolved = EB() ? EB().shown : null;
     }
     // THE STRIP'S ENDS: narrowed so that it scrolls; at its start a fade at its end only, in the middle at both, at its end at its start only (js/commandcenter.js _ccStripEdges)
     var gr = Q('#ccGrid');
     if (gr) {
       var GE = function (x) { gr.scrollLeft = x; _ccStripEdges(); return ['gl-fl', 'gl-fr'].filter(function (k) { return gr.classList.contains(k); }).join(); };
-      gr.style.maxWidth = '420px'; var mx = gr.scrollWidth - gr.clientWidth;
-      C.edges = { scrolls: mx > 40, start: GE(0), mid: GE(Math.round(mx / 2)), mask: CS(gr, null, 'maskImage') || CS(gr, null, 'webkitMaskImage'), end: GE(mx) };
-      gr.style.maxWidth = ''; GE(0);
+      ccPopClose(); ccRender(); var gb = gr.getBoundingClientRect();
+      var gs = QA('#ccGrid .cc-group'), tile0 = Q('#ccGrid .cc-card'), pane = Q('#ccStripPane');
+      var fit = { overH: gr.scrollHeight - gr.clientHeight, overW: gr.scrollWidth - gr.clientWidth, bar: CS(gr, null, 'scrollbarWidth'), layout: gr.getAttribute('data-fit'),
+        align: CS(gr, null, 'alignContent'), tileW: tile0 ? Math.round(tile0.getBoundingClientRect().width) : null,
+        secGap: gs.length > 1 ? Math.round(gs[1].getBoundingClientRect().top - gs[0].getBoundingClientRect().bottom) : null,
+        paneH: pane ? Math.round(pane.getBoundingClientRect().height) : null, gridH: Math.round(gb.height), bottom: Math.round(Q('#ccRoot').getBoundingClientRect().bottom - gb.bottom),
+        groupsIn: gs.every(function (e) { var b = e.getBoundingClientRect(); return b.top >= gb.top - 1 && b.bottom <= gb.bottom + 1 && b.left >= gb.left - 1 && b.right <= gb.right + 1; }) };
+      gr.style.maxHeight = '220px'; var mx = gr.scrollHeight - gr.clientHeight;
+      C.edges = { fit: fit, scrolls: mx > 40, start: GE(0), mid: GE(0), mask: CS(gr, null, 'maskImage') || CS(gr, null, 'webkitMaskImage'), end: GE(0), groups: QA('#ccGrid .cc-group-h b').map(function (e) { return e.textContent; }), groupBtns: QA('#ccFilters .cc-groupbtn').map(function (e) { return e.textContent.trim(); }), you: !!Q('#ccGrid .cc-ytile'), rtile: !!Q('#ccGrid .cc-rtile'), recruitHead: CS(Q('#ccRecruit'), null, 'display'), gridW: gr.getBoundingClientRect().width, rootW: Q('#ccRoot').getBoundingClientRect().width, gridBottom: Q('#ccRoot').getBoundingClientRect().bottom - gr.getBoundingClientRect().bottom };
+      gr.style.maxHeight = ''; GE(0);
     }
     ccClose();
   } catch (e) { out.threw = out.threw || String(e && e.stack || e).slice(0, 600); }
@@ -178,6 +186,62 @@ const SHOP_POST = `window.__errs = []; window.addEventListener('error', function
   out.errs = window.__errs; var pre = document.createElement('pre'); pre.id = '__gl'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre); })();
 })(0);`;
 
+// THE DECK'S SHEET'S PAGE SCRIPT: the game on the hexagon floor in the 3D view, more cards (the shell and shift starter cards, ice and water chips) and two more decks (SHELL, SHIFT: their
+// starter decks), the cards sheet opened on DECKS and worked through: the boxes, the builder, a drag in by mouse, one refused, one out by a finger's hold, a finger moving up the list, the chips,
+// the switch IN FULL, the search, then the boxes' USE, DELETE and NEW DECK
+const DECK_POST = `window.__errs = []; window.addEventListener('error', function (e) { window.__errs.push(String(e.message)); });
+(function wait(n) {
+  var ready = typeof STARTUP !== 'undefined' && (STARTUP.state === 'done' || STARTUP.state === 'failed') && typeof VIEW3D !== 'undefined' && (VIEW3D.state === 'ready' || VIEW3D.state === 'failed');
+  if (!ready && n < 1200) return setTimeout(function () { wait(n + 1); }, 100);
+  var out = {}, Q = function (s) { return document.querySelector(s); }, QA = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var R = function (e) { if (typeof e === 'string') e = Q(e); if (!e) return null; var b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]; };
+  var T = function (e) { if (typeof e === 'string') e = Q(e); return e ? e.textContent : null; }, click = function (e) { if (typeof e === 'string') e = Q(e); if (e) e.dispatchEvent(new MouseEvent('click', { bubbles: true })); };
+  var pause = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); }, has = function (k) { return deckHas(deckAt(0), k); };
+  var mid = function (e) { var b = (typeof e === 'string' ? Q(e) : e).getBoundingClientRect(); return [b.left + b.width / 2, b.top + Math.min(b.height / 2, 60)]; };
+  var P = function (type, el, x, y, kind) { (el || document.body).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: kind || 'mouse', isPrimary: true, button: 0, clientX: x, clientY: y })); };
+  var drag = async function (sel, to, kind, hold) { var el = Q(sel), a = mid(el); P('pointerdown', el, a[0], a[1], kind); if (hold) await pause(hold); var steps = 10;
+    for (var k = 1; k <= steps; k++) { P('pointermove', null, a[0] + (to[0] - a[0]) * k / steps, a[1] + (to[1] - a[1]) * k / steps, kind); }
+    var d = Q('#cardsRoot .gd-deck'), seen = { ghost: !!Q('#cardsRoot .gd-ghost'), hot: d.classList.contains('gd-hot'), no: d.classList.contains('gd-no'), out: d.classList.contains('gd-out'), hint: T(d.querySelector('.gd-hint')) };
+    P('pointerup', null, to[0], to[1], kind); await pause(80); seen.after = T('#cardsRoot .gd-deck .gd-hint'); seen.ghostAfter = !!Q('#cardsRoot .gd-ghost'); return seen; };
+  (async function () { try {
+    gameState.running = true; facilityBlackoutSet(false); if (typeof dialogueClear === 'function') dialogueClear();
+    ['perfect_block', 'counter', 'brace', 'backlash', 'undertow', 'swap', 'void_pull', 'quake'].forEach(function (id) { tacticAdd(id, 3); }); ['ice', 'water'].forEach(function (el) { energyAdd(el, 6); });
+    ['shell', 'shift'].forEach(function (s) { var i = deckNew(starterDef(s).name); deckAt(i).cards = Object.assign({}, starterCards(s)); });
+    cardsOpen(); _cdTab = 'decks'; _cdDeckEdit = -1; cardsRender(true); await pause(150);
+    out.boxes = { cls: Q('#cardsRoot').classList.contains('cd-gdeck'), kick: T('#cardsRoot .gd-btop .gd-kick'), names: QA('#cardsRoot .gd-box[data-deck] .gd-binfo > b').map(T), use: QA('#cardsRoot .gd-box.use').map(function (b) { return b.getAttribute('data-deck'); }),
+      bars: QA('#cardsRoot .gd-box:not(.new) .gd-sbar').length, syms: QA('#cardsRoot .gd-box:not(.new)').map(function (b) { return b.querySelectorAll('.gd-bsyms svg').length; }), useBtns: QA('#cardsRoot .gd-box .gd-use').map(T), wide: Q('#cardsRoot .cd-body').scrollWidth > Q('#cardsRoot .cd-body').clientWidth + 2 };
+    click('#cardsRoot .gd-box[data-deck="0"]'); await pause(150);
+    var owned = tacticIds().filter(function (id) { return tacticOwned(id) > 0; }).length, lefts = {};
+    QA('#cardsRoot .gd-coll .gd-cell').forEach(function (c) { lefts[Math.round(c.getBoundingClientRect().left)] = 1; });
+    out.build = { edit: _cdDeckEdit, mode: Q('#cardsRoot .gd-build').className, on: T('#cardsRoot .gd-seg button.on'), name: T('#cardsRoot .gd-name b'), cells: QA('#cardsRoot .gd-coll .gd-cell.cd-findable').length, owned: owned, cols: Object.keys(lefts).length,
+      coll: R('#cardsRoot .gd-coll'), deck: R('#cardsRoot .gd-deck'), count: T('#cardsRoot .gd-cn'), share: T('#cardsRoot .gd-deck .gd-swords'), chips: QA('#cardsRoot .gd-chip').map(function (c) { return c.getAttribute('data-key'); }),
+      tiles: QA('#cardsRoot .gd-deck .gd-tile').map(function (t) { return t.getAttribute('data-key') + T(t.querySelector('.gd-x')); }), pips: T('#cardsRoot .gd-cell[data-key="tactic:heavy_blow"] .gd-pips'), wide: Q('#cardsRoot .cd-body').scrollWidth > Q('#cardsRoot .cd-body').clientWidth + 2 };
+    var dk = mid('#cardsRoot .gd-deck'), cl = mid('#cardsRoot .gd-coll');
+    out.in = { before: has('tactic:perfect_block'), seen: await drag('#cardsRoot .gd-cell[data-key="tactic:perfect_block"]', dk, 'mouse'), after: has('tactic:perfect_block') };
+    out.refused = { before: has('tactic:heavy_blow'), seen: await drag('#cardsRoot .gd-cell[data-key="tactic:heavy_blow"]', dk, 'mouse'), after: has('tactic:heavy_blow'), bad: Q('#cardsRoot .gd-deck .gd-hint').classList.contains('bad') };
+    out.outHold = { before: has('tactic:guard_break'), seen: await drag('#cardsRoot .gd-deck .gd-tile[data-key="tactic:guard_break"]', cl, 'touch', CD_GD.hold + 120), after: has('tactic:guard_break') };
+    var c0 = Q('#cardsRoot .gd-cell[data-key="tactic:counter"]'), a0 = mid(c0); P('pointerdown', c0, a0[0], a0[1], 'touch'); P('pointermove', null, a0[0] + 2, a0[1] - 40, 'touch'); await pause(CD_GD.hold + 120);
+    out.upward = { ghost: !!Q('#cardsRoot .gd-ghost'), dragging: !!_cdGdDragging }; P('pointerup', null, a0[0] + 2, a0[1] - 40, 'touch'); await pause(60); out.upward.after = has('tactic:counter');
+    click('#cardsRoot .gd-cell[data-key="tactic:counter"]'); await pause(60); out.tap = { hint: T('#cardsRoot .gd-deck .gd-hint'), after: has('tactic:counter') };
+    var g = Q('#cardsRoot .gd-coll .gd-grid'); g.scrollTop = 150; var kept0 = g.scrollTop; cardsRender(true); out.kept = [kept0, Q('#cardsRoot .gd-coll .gd-grid').scrollTop];
+    var chip = '#cardsRoot .gd-chip[data-key="energy:none"] .gd-pm', n0 = has('energy:none'); click(QA(chip)[1]); await pause(60); var n1 = has('energy:none'); click(QA(chip)[0]); await pause(60);
+    var fp = QA('#cardsRoot .gd-chip[data-key="energy:flux"] .gd-pm')[1]; out.chips = { n: [n0, n1, has('energy:none')], fluxPlus: [fp.disabled, fp.title], text: T('#cardsRoot .gd-chip[data-key="energy:flux"] .gd-cm b') + T('#cardsRoot .gd-chip[data-key="energy:flux"] .gd-cm small'), cols: (function () { var L = {}; QA('#cardsRoot .gd-chip').forEach(function (c) { L[Math.round(c.getBoundingClientRect().left)] = 1; }); return Object.keys(L).length; })() };
+    click('#cardsRoot .gd-seg button[data-full="deck"]'); await pause(120);
+    out.full = { mode: Q('#cardsRoot .gd-build').className, on: T('#cardsRoot .gd-seg button.on'), tiles: QA('#cardsRoot .gd-coll .gd-tile').length, left: T('#cardsRoot .gd-coll .gd-tile[data-key="tactic:counter"] .gd-x'), stacks: QA('#cardsRoot .gd-deck .gd-stack').map(function (t) { return t.getAttribute('data-key') + T(t.querySelector('.gd-x')); }),
+      coll: R('#cardsRoot .gd-coll'), deck: R('#cardsRoot .gd-deck') };
+    out.full.in = { seen: await drag('#cardsRoot .gd-coll .gd-tile[data-key="tactic:counter"]', mid('#cardsRoot .gd-deck .gd-grid'), 'mouse'), after: has('tactic:counter') };
+    click('#cardsRoot .gd-seg button[data-full="coll"]'); await pause(100);
+    var f = Q('#cardsRoot .cd-find-in'); f.value = 'counter'; f.dispatchEvent(new Event('input', { bubbles: true })); await pause(120);
+    out.search = QA('#cardsRoot .gd-coll .cd-findable').filter(function (e) { return e.offsetParent; }).map(function (e) { return e.getAttribute('data-key'); }); click('#cardsRoot .cd-findx'); await pause(100);
+    click('#cardsRoot .gd-back'); await pause(120); out.back = _cdDeckEdit;
+    click('#cardsRoot .gd-box[data-deck="1"] .gd-use'); await pause(100); out.use = [deckInUseIndex(), _cdDeckEdit];
+    click('#cardsRoot .gd-box[data-deck="2"] .gd-del'); await pause(80); out.del = [T('#cardsRoot .gd-box[data-deck="2"] .gd-del'), deckList().length]; click('#cardsRoot .gd-box[data-deck="2"] .gd-del'); await pause(100); out.del.push(deckList().length);
+    click('#cardsRoot .gd-box.new'); await pause(120); out.made = [_cdDeckEdit, deckList().length, deckCount(deckAt(_cdDeckEdit)), T('#cardsRoot .gd-name b')];
+    GLASS.on = false; cardsRender(true); out.off = { cls: Q('#cardsRoot').classList.contains('cd-gdeck'), build: !!Q('#cardsRoot .gd-build') }; GLASS.on = true;
+  } catch (e) { out.threw = String(e && e.stack || e).slice(0, 600); }
+  out.errs = window.__errs; var pre = document.createElement('pre'); pre.id = '__gl'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre); })();
+})(0);`;
+
 (async () => {
     group('THE SWITCH');
     check('the look is the 3D game\'s only (js/config.js GLASS: the view on, and not ?glass=off); ?glassblur=off keeps it without the blur; game.html puts every rule of it under body:not(.noglass), its blur under :not(.noblur) too', () => {
@@ -186,6 +250,27 @@ const SHOP_POST = `window.__errs = []; window.addEventListener('error', function
         ok(/blur: !\(.*glassblur=off/.test(cfg) && /classList\.toggle\("noglass", !GLASS\.on\)/.test(cfg) && /classList\.toggle\("noblur", !GLASS\.blur\)/.test(cfg), 'the body\'s switches');
         const blurs = html.split('\n').filter(l => /backdrop-filter: blur\(7px\)/.test(l) && /noglass/.test(l));
         ok(blurs.length >= 3 && blurs.every(l => /:not\(\.noblur\)/.test(l)), 'a glass blur not under :not(.noblur)');
+    });
+
+    group('THE COLLECTION GRID NEVER PAINTS HOLLOW (the owner, 2026-12-23: "some of the cards are completely invisible and have hollow spaces in the grid where they should be", on an iPad)');
+    check('no grid entrance starts invisible, off-screen tiles skip paint, and nothing repaints the whole sheet forever', () => {
+        const html = rd('game.html');
+        const mini = html.match(/@keyframes cdgMiniIn \{[^}]*\}/), rise = html.match(/@keyframes cdgRise \{[^}]*\}/);
+        ok(mini && !/opacity/.test(mini[0]), 'a tile entrance that starts at opacity 0 leaves hollow tiles when frames stall');
+        ok(rise && !/opacity/.test(rise[0]), 'the sheet body entrance starts invisible');
+        ok(/\.cd-tile \{[^}]*content-visibility: auto/.test(html), 'off-screen tiles are all painted at once');
+        ok(/\.cd-tile:nth-child\(-n\+14\) \{ animation: cdgMiniIn/.test(html), 'every tile animates, not just the first screenful');
+        ok(!/cdgSheen [^;]*infinite/.test(html) && !/cdgPulse [^;]*infinite/.test(html), 'a full-sheet animation runs forever over the grid');
+        ok(/\.cd-tile \.fc-card \{ filter: none; \}/.test(html), 'each tile face carries a drop-shadow filter in the grid');
+    });
+    check('the DECK EDITOR collection grid paints whole too (the owner, 2026-12-23, correcting the menu: the glitch was in the deck editor browsing the collection)', () => {
+        const html = rd('game.html');
+        ok(/\.cd-gdeck \.gd-cell \{[^}]*content-visibility: auto/.test(html), 'off-screen deck-editor cells are all painted at once');
+        ok(/\.cd-gdeck \.gd-tile \{[^}]*content-visibility: auto/.test(html), 'off-screen deck-editor tiles are all painted at once');
+        ok(/\.cd-gdeck \.gd-cell \.cd-card \.cd-art \{[^}]*filter: none;/.test(html), 'each deck-editor face carries a drop-shadow filter');
+        ok(!/\.gd-cell\.all \.cd-card \{[^}]*filter:/.test(html), 'all-in cells carry a saturate filter');
+        ok(!/\.gd-stack\[data-n="[23]"\] \.cd-art \{[^}]*filter:/.test(html), 'stacked deck cards carry drop-shadow filters');
+        ok(/body:not\(\.noblur\) #cardsRoot\.cd-gdeck \{[^}]*backdrop-filter: blur\(4px\)/.test(html), 'the deck editor sheet blurs the live game at 10px');
     });
 
     const ON = realPage('dev&tutorial=skip&engine=3d&battles=cards&instinct', POST, '1366,886');
@@ -239,7 +324,7 @@ const SHOP_POST = `window.__errs = []; window.addEventListener('error', function
     group('IN A REAL BROWSER: THE ROSTER IN GLASS (the owner\'s round 2: "This column needs better alignment", the equip cards "over the picture", "small or rectangle")');
     const slotOf = (ord, i) => (String(ord || '').split(', ').find(s => s.startsWith(i + ':')) || '').slice(String(i).length + 1);
     const outOf = (ord, nm) => !String(ord || '').split(', ').some(s => s.slice(s.indexOf(':') + 1) === nm);
-    const HINT = 'DRAG A FOLLOWER UP INTO A SLOT \u00b7 OR TAP A SLOT, THEN A FOLLOWER';
+    const HINT = 'GRAB A FOLLOWER FROM THE GRID INTO A SLOT \u00b7 TAP ONE FOR ITS BIG CARD';
     check('the roster opens in glass: the squad\'s three slots, the hint (drag or tap), the column on the slant over its own pane in the window; in the column TEAM POSITION and PLAY STYLE (SPECIAL ATTACK too, on a form some card attack is for) and no CARD 1 or CARD 2', () => {
         if (ON === null) { console.log('       (no Chromium here: not run)'); return; }
         ok(run, 'the page did not run'); const C = ON.cc; ok(C, 'no roster measured');
@@ -276,8 +361,8 @@ const SHOP_POST = `window.__errs = []; window.addEventListener('error', function
         if (ON === null) { console.log('       (no Chromium here: not run)'); return; }
         const C = ON.cc; same(C.statBtn, true, 'the STATS drop-down');
         same((C.statList || []).join(), 'ALL,HEALTH,STRENGTH,SPEED,DEFENSE,SP. ATTACK,ACCURACY,INTELLIGENCE', 'its list'); same(C.statLabel, 'STATS \u00b7 STRENGTH', 'its label');
-        const S = C.statStrip || []; ok(S.length >= 5, 'the strip: ' + S.length); ok(S.every((x, i) => !i || S[i - 1].p >= x.p), 'not highest first: ' + S.map(x => x.p)); ok(S.every(x => x.t === String(x.p)), 'a card\'s number (the number alone in glass: STATS names the stat): ' + S.map(x => x.t));
-        same(C.statAfter, null, 'ALL left the sort'); same(C.firstAfter, true, 'after ALL the strip\'s first card is not slot 1\'s');
+        const S = C.statStrip || []; ok(S.length >= 5, 'the strip: ' + S.length); ok(S.every((x, i) => !i || S[i - 1].g !== x.g || S[i - 1].p >= x.p), 'not highest first in its group: ' + S.map(x => x.g + ':' + x.p)); ok(S.every(x => x.t === String(x.p)), 'a card\'s number (the number alone in glass: STATS names the stat): ' + S.map(x => x.t));
+        same(C.statAfter, null, 'ALL left the sort'); ok(C.firstAfter !== null, 'after ALL the grid has cards');
     });
 
     check('the follower\'s picture has no border, its colour and texture fading out into the stats (the owner, 2026-12-20: "This whole border let\'s just remove it and make the whole design kind of gradient out of existence into the stats area")', () => {
@@ -306,8 +391,10 @@ const SHOP_POST = `window.__errs = []; window.addEventListener('error', function
     });
     check('the strip\'s ends fade along the pane\'s slant where more followers are hidden, so no card is cut off straight past the glass (the owner, 2026-12-20: "Also this is unclean"): at its start its end fades, in the middle both, at its end its start', () => {
         if (ON === null) { console.log('       (no Chromium here: not run)'); return; }
-        const E = ON.cc.edges || {}; same(E.scrolls, true, 'the narrowed strip scrolls'); same(E.start, 'gl-fr', 'at its start'); same(E.mid, 'gl-fl,gl-fr', 'in the middle'); same(E.end, 'gl-fl', 'at its end');
-        ok(/linear-gradient\(99deg/.test(E.mask || ''), 'the fade on the slant: ' + E.mask);
+        const E = ON.cc.edges || {}; same(E.scrolls, true, 'a window capped below its content scrolls invisibly (proportionate window sized to content)'); same(E.start, '', 'no sideways fade'); ok((E.groups || []).length >= 2, 'divided into groups: ' + E.groups); same((E.groupBtns || []).join(), 'CLASS,ELEMENT,SPECIES', 'GROUP BY choices');
+        same(E.mask, 'none', 'no sideways fade on the vertical grid: ' + E.mask); same(E.you, false, 'the player icon is gone from the grid'); same(E.rtile, false, 'no recruit tile isolated in the grid'); ok(E.recruitHead && E.recruitHead !== 'none', 'RECRUIT in the header: ' + E.recruitHead); ok(Math.abs(E.gridW - (E.rootW - 56)) <= 2, 'the grid fits the top elements width, not smaller (owner 2026-12-24): ' + E.gridW + '/' + E.rootW);
+        const F = E.fit || {}; ok(F.overH <= 2 && F.overW <= 2, 'the grid fitted within its window, nothing to scroll: over ' + F.overW + 'x' + F.overH + ' layout ' + F.layout); same(F.bar, 'none', 'no scrollbar shown'); same(F.groupsIn, true, 'every group inside the window'); ok(!!F.layout, 'the fit layout chosen: ' + F.layout);
+        same(F.align, 'start', 'sections sized to content, little white space (owner 2026-12-24)'); ok(F.tileW >= 218 && F.tileW <= 460, 'proportionate tiles stretched to fill width: ' + F.tileW); ok(Math.abs(F.paneH - F.gridH) <= 2, 'the glass pane the window\'s height: ' + F.paneH + '/' + F.gridH);
     });
 
     const OFF = realPage('dev&tutorial=skip&engine=3d&battles=cards&instinct&glass=off', POST, '1366,886');
@@ -353,6 +440,49 @@ const SHOP_POST = `window.__errs = []; window.addEventListener('error', function
     }));
     check('SELL: your cards with green SELL tags; one tapped opens in the pane, SELL then a second tap pays 10% and it leaves the list', shopRun(S => {
         const L = S.sell; ok(L.tags >= 1 && L.tags === L.slabs, 'the SELL tags: ' + L.tags + ' of ' + L.slabs); same(L.btn, 'SELL +◆9', 'FROST LINING\'s button'); sameJ([L.got, L.owns, L.shown], [9, false, false], 'sold');
+    }));
+
+    // THE DECK'S SHEET IN GLASS (docs/UI-STYLE.md "The deck's sheet in glass"; the owner, 2026-12-21: "Glass + easier", the builder "kind of like" a collection on the left and the deck a column of
+    // tiles on the right with a switch for which is seen in full, "Drag in and out", "Chips + share bar", "Deck boxes"; the drafts design/ui-glass/deck-*.jpg "A: tiles", "Yes, build it"): js/cardsui.js
+    // "THE DECK'S SHEET IN GLASS", game.html "THE DECK'S SHEET IN GLASS"; ?glass=off and the 2D game keep the rows (tests/deckfit.js reads them)
+    const DK = realPage('dev&tutorial=skip&engine=3d&battles=cards&instinct', DECK_POST, '1180,820');
+    group('IN A REAL BROWSER: THE DECK\'S SHEET IN GLASS (1180 × 820)');
+    const deckRun = (D, fn) => () => { if (D === null) { console.log('       (no Chromium here: not run)'); return; } ok(!D.none, 'the page left no result'); same(D.threw || '', '', 'it threw'); same((D.errs || []).join(), '', 'page errors'); fn(D); };
+    check('YOUR DECKS: a deck box each (its name, IN USE on the one in use, its first three card symbols, its share bar, USE or IN USE) and a NEW DECK box; nothing wider than the window', deckRun(DK, D => {
+        const B = D.boxes; same(B.cls, true, 'the sheet\'s glass class'); same(B.kick, 'YOUR DECKS · 3 OF 5', 'the head'); sameJ(B.names, ['SPARK', 'SHELL', 'SHIFT', 'NEW DECK'], 'the boxes'); sameJ(B.use, ['0'], 'IN USE');
+        same(B.bars, 3, 'a share bar on each deck'); sameJ(B.syms, [3, 3, 3], 'three symbols on each box'); sameJ(B.useBtns, ['IN USE', 'USE', 'USE'], 'the buttons'); same(B.wide, false, 'wider than the window');
+    }));
+    check('a box tapped opens the builder: YOUR CARDS in full on the left (every card you own, five across), YOUR DECK a column on the right (the count, the share bar, a chip for each element, its cards as tiles), a card\'s pips say how many are in', deckRun(DK, D => {
+        const U = D.build; sameJ([U.edit, U.mode, U.on, U.name], [0, 'gd-build full-coll', 'YOUR CARDS', 'SPARK'], 'the builder'); same(U.cells, U.owned, 'a card for each you own'); same(U.cols, 5, 'the grid\'s columns');
+        ok(U.deck[0] >= U.coll[2] && near(U.deck[2] - U.deck[0], 310, 2), 'the deck a 310 px column to the right: ' + U.coll + ' / ' + U.deck); same(U.wide, false, 'wider than the window');
+        same(U.count, '25/ 30IN YOUR DECK', 'the count'); same(U.share, 'FLUX 50% · NEUTRAL 50%', 'the share'); sameJ(U.chips, ['energy:fire', 'energy:electric', 'energy:ice', 'energy:flux', 'energy:core', 'energy:water', 'energy:none'], 'the chips: the elements you own chips of, then NEUTRAL');
+        sameJ(U.tiles, ['tactic:guard_break×3', 'tactic:heavy_blow×3', 'tactic:quick_step×3', 'tactic:tag_team×3', 'tactic:res_warp_field×1'], 'the tiles, cheapest first'); same(U.pips, 'ALL 3 IN', 'HEAVY BLOW\'s pips');
+    }));
+    check('a card dragged onto the deck goes in (the deck lit while it is over it, +1 said); one with every copy already in is refused, the deck red and the reason said; a finger held still on a tile then moved off the deck takes one out', deckRun(DK, D => {
+        const I = D.in; sameJ([I.before, I.after], [0, 1], 'PERFECT BLOCK in'); sameJ([I.seen.ghost, I.seen.hot, I.seen.hint, I.seen.after, I.seen.ghostAfter], [true, true, 'LET GO TO PUT ONE IN', '+1 PERFECT BLOCK', false], 'while and after');
+        const F = D.refused; sameJ([F.before, F.after, F.seen.no, F.seen.hot, F.seen.hint, F.bad], [3, 3, true, false, 'EVERY ONE YOU OWN IS IN IT', true], 'HEAVY BLOW refused');
+        const O = D.outHold; sameJ([O.before, O.after, O.seen.out, O.seen.hint, O.seen.after], [3, 2, true, 'LET GO TO TAKE ONE OUT', '−1 GUARD BREAK'], 'GUARD BREAK out');
+    }));
+    check('a finger moving up the list picks nothing up (the list scrolls); a tap says how to drag; the lists keep their place when the sheet is drawn again', deckRun(DK, D => {
+        sameJ(D.upward, { ghost: false, dragging: false, after: 0 }, 'a finger moving up'); sameJ(D.tap, { hint: 'DRAG IT ONTO YOUR DECK TO PUT ONE IN', after: 0 }, 'a tap'); sameJ(D.kept, [150, 150], 'the grid\'s scroll');
+    }));
+    check('the chips: + puts a chip in, − takes one out; + is off with the reason when every one you own is in; three chips across', deckRun(DK, D => {
+        const C = D.chips; sameJ(C.n, [6, 7, 6], 'NEUTRAL in and out'); sameJ(C.fluxPlus, [true, 'EVERY ONE YOU OWN IS IN IT'], 'FLUX\'s +'); same(C.text, '6/6', 'FLUX\'s chip'); same(C.cols, 3, 'the chips\' columns');
+    }));
+    check('IN FULL: YOUR DECK puts your cards in a column of tiles (n LEFT) and the deck\'s cards in full, a stack for each with ×n; a tile dragged across goes in', deckRun(DK, D => {
+        const F = D.full; sameJ([F.mode, F.on, F.left], ['gd-build full-deck', 'YOUR DECK', '3 LEFT'], 'the switch'); same(F.tiles, D.build.owned, 'a tile for each card you own');
+        sameJ(F.stacks, ['tactic:guard_break×2', 'tactic:heavy_blow×3', 'tactic:perfect_block×1', 'tactic:quick_step×3', 'tactic:tag_team×3', 'tactic:res_warp_field×1'], 'the stacks');
+        ok(F.deck[0] >= F.coll[2] && F.coll[2] - F.coll[0] < 300, 'your cards a narrow column on the left: ' + F.coll + ' / ' + F.deck); sameJ([F.in.after, F.in.seen.hot, F.in.seen.after], [1, true, '+1 COUNTER'], 'COUNTER dragged in');
+    }));
+    check('the search finds by name; back to the boxes; USE puts a deck in use without opening it; DELETE takes two taps; NEW DECK opens an empty deck; ?glass=off keeps the rows', deckRun(DK, D => {
+        sameJ(D.search, ['tactic:counter'], 'the search'); same(D.back, -1, '◂ DECKS'); sameJ(D.use, [1, -1], 'USE'); sameJ(D.del, ['SURE? TAP AGAIN', 3, 2], 'DELETE'); sameJ(D.made, [2, 3, 0, 'DECK 3'], 'NEW DECK');
+        sameJ(D.off, { cls: false, build: false }, 'without the glass');
+    }));
+    const DU = realPage('dev&tutorial=skip&engine=3d&battles=cards&instinct', DECK_POST, '820,1180');
+    group('IN A REAL BROWSER: THE DECK\'S SHEET IN GLASS, AN iPAD UPRIGHT (820 × 1180)');
+    check('upright: the deck a 262 px column, its chips two across, your cards beside it three across; nothing wider than the window; a drag still goes in', deckRun(DU, D => {
+        const U = D.build; ok(U.deck[0] >= U.coll[2] && near(U.deck[2] - U.deck[0], 262, 2), 'the deck column: ' + U.coll + ' / ' + U.deck); same(U.cols, 3, 'the grid\'s columns'); same(D.chips.cols, 2, 'the chips\' columns');
+        same(U.wide, false, 'wider than the window'); same(D.boxes.wide, false, 'the boxes wider than the window'); sameJ([D.in.after, D.outHold.after], [1, 2], 'in and out');
     }));
 
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');

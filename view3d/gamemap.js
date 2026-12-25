@@ -30,7 +30,8 @@ const VIEW3D_GAME = (0, eval)(`({
   roomOf(x, y) { return typeof facilityRoomIdAt === "function" ? facilityRoomIdAt(x, y) : null; },   // CARD BATTLES: everyone in the battle, for the view to keep in sight (view3d/gameview.js seeThrough)
   get meteor() { return typeof cardUltNumbers === "function" ? cardUltNumbers() : null; },   // (METEOR RAIN's own timings, for its rocks in 3D: view3d/fields.js)
   get battleMarks() { return typeof cardBattleStateMarks === "function" ? cardBattleStateMarks() : null; },   // CARD BATTLES: who blocks and who charges, for the view to mark on their bodies (view3d/fields.js battleMarksMake)
-  get battlePins() { return typeof cardBattlePins === "function" ? cardBattlePins() : null; },   // CARD BATTLES: each enemy's pin, for the view to stand behind it (view3d/fields.js battlePinsMake)
+  get battlePins() { return typeof cardBattlePins === "function" ? cardBattlePins() : null; },
+  get movePreviews() { return typeof cardBattleMovePreviews === "function" ? cardBattleMovePreviews() : null; },   // THE MOVE PREVIEW (2026-12-23): declared MOVEs while planning, for the hologram ribbon + glass ghost on each destination hex (view3d/gameview.js moveGhosts); the player's only, never an enemy's   // CARD BATTLES: each enemy's pin, for the view to stand behind it (view3d/fields.js battlePinsMake)
   statusMask(u) { return typeof statusLookMask === "function" ? statusLookMask(u) : 0; },   // STATUS LOOKS: which statuses a unit carries now, a bit each (js/combat.js STATUS_LOOKS), for the view to draw on its body (view3d/statuses.js)
   get comboFlashes() { return typeof statusComboNow === "function" ? statusComboNow() : null; },   // A COMBO LANDS: the flashes of the combos now (js/combat.js statusComboSay), for the view to draw on their bodies (view3d/statuses.js)
   get battleFields() { return typeof cardUltFields === "function" ? cardUltFields() : null; },   // CARD BATTLES: the fields the Ultimates left, for the view to draw (view3d/fields.js)
@@ -38,6 +39,8 @@ const VIEW3D_GAME = (0, eval)(`({
   ultHidden(e) { return !!e && !!e._cbUlt && typeof cardUltShown === "function" && !cardUltShown(e); },   // CARD BATTLES: an Ultimate's field not seen now, outside its caster's turn (docs/CARD-BATTLES.md §2.68): the attacks' registry leaves it out then, as view3d/fields.js does
   get focusCam() { return typeof view3dFocusCam === "function" ? view3dFocusCam() : null; },   // THE FOLLOWER'S CLOSE-UP (js/view3d.js): the camera on a squad member, or null
   get battleCam() { return typeof cardBattleCam === "function" ? cardBattleCam(true) : null; },   // CARD BATTLES (js/cardbattle.js): the battle's camera, or null (true: asked by the view, which draws with it: its fit and idle camera read the picture as drawn with that)
+  get holdemCam() { return typeof heCam === "function" ? heCam() : null; },   // THE HOLD'EM TABLE (js/holdem.js): the map camera zoomed into the casino table, cardBattleCam's shape, or null on the map as usual
+  get holdem() { return typeof heViewState === "function" ? heViewState() : null; },   // THE HOLD'EM TABLE in the world: the shadow balls and the cards on the map table's felt (view3d/gameview.js holdemTick)
   get stage() { return typeof battleStageView === "function" ? battleStageView() : null; }, get stageRoom() { return typeof BATTLE_STAGE !== "undefined" ? BATTLE_STAGE.room : 'battle_stage'; },   // THE BATTLE STAGE (js/battlestage.js): its look and furniture while a battle is on it, or null
   solidOpen(id) { const F = typeof _fp !== "undefined" && _fp ? _fp.F : null; if (!F || !F.solids) return false; if (this._solF !== F) { this._solF = F; this._sol = new Map(F.solids.map(q => [q.id, q])); } const s = this._sol.get(id); return !!(s && s.open); },   // A SOLID TAKEN OFF ITS TILE (js/facilityplay.js facilitySolidSet): a flask that went off, till it comes back (view3d/gameview.js hazardSync)
   rubble(id) { const r = typeof _techRubble === "function" ? _techRubble(id) : null; return r ? { room: r.room, open: typeof techRubbleOpen === "function" && techRubbleOpen(r) } : null; },   // A RUBBLE PATCH (js/techabilities.js): its room, and whether it is drilled through (the Sewers' rubble in 3D: view3d/gameview.js)
@@ -113,7 +116,11 @@ function view3dRoomRecord(F, R, lab, live) {
     const kit = s.kind === 'boulder' && circle ? 'boulder.' + Math.round(s.r * 100) + '.' + (seed % 6) : s.kind === 'floodlight' && s.mast ? 'mast' : null;
     if (kit) { const bz = bowlOf(s.room); const o = { id: s.id, kind: s.kind, room: s.room, bb: s.bb, c, fam: 'arenakit', variant: kit, cover: !!s.cover, low: !!s.low };
       if (kit === 'mast' && bz) o.face = Math.atan2(bz.c[0] - c[0], bz.c[1] - c[1]); if (lab && circle) o.r = s.r; return o; }
-    if (s.kind === 'plant') variant = seed % 3 === 0 ? 'd' + (seed % 2) : 'p' + (seed % 4);
+    // THE RESORT PALMS (2026-12-24; the owner, of Circuit Royale's palms: "I want there to be some palm trees in the map... a real polished tree"):
+    // the hangout avenue's six planters and the two on the way to the Observation Deck are full palm trees (design/props/models/plant.js
+    // palm0..2, three heights/leans in turn); the other plant props stay potted plants. Same props, same footprints: only the model changes.
+    const PALMS = { hx_plant_1: 'palm0', hx_plant_2: 'palm1', hx_plant_3: 'palm2', hx_plant_4: 'palm0', hx_plant_5: 'palm1', hx_plant_6: 'palm2', hx_plant_9: 'palm1', hx_plant_10: 'palm0' };
+    if (s.kind === 'plant') variant = PALMS[s.id] || (seed % 3 === 0 ? 'd' + (seed % 2) : 'p' + (seed % 4));
     else if (fam) variant = G.psResolve(fam, dk, dims, s.kind === 'relay' || s.kind === 'charger' ? 'on' : null, seed);   // (dk: the kind it is drawn as, six-sided for the cargo FLUX MOVE can move)
     // (a prop of THE SEWER KIT that has states: every state's model is built, and the one the game last set is the one shown: design/style-evolution/round2/chamber.js, view3d/gameview.js propState)
     const sts = fam === 'sewer' ? G.psStates(fam, s.kind, dims) : [], state = sts.length ? (sts.indexOf(G.propState(s.id)) >= 0 ? G.propState(s.id) : sts[0]) : null; if (state) variant = G.psResolve(fam, s.kind, dims, state, seed);

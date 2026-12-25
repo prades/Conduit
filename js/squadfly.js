@@ -292,7 +292,7 @@ function _sfEvolveDraw(E, f, held, mk, box, under, tw) {
             const b = mk("button", "sf-evc-opt"); b.type = "button"; b.setAttribute("data-evo", o.el); b.setAttribute("aria-label", "EVOLVE INTO THE " + o.d.name + " \u00b7 GIVE UP 1 " + energyLabel(o.el) + " ENERGY CARD");
             if (b.style && typeof b.style.setProperty === "function") b.style.setProperty("--c", energyColor(o.el));
             const cv = mk("canvas", "sf-evc-pic"); cv.width = 160; cv.height = 160; if (typeof _ccThumb === "function") _ccThumb(cv, { evolved: o.d.id, element: o.el, role: f.role });
-            b.appendChild(cv); b.appendChild(mk("span", "sf-evc-nm", o.d.name));
+            b.appendChild(cv); b.appendChild(mk("span", "sf-evc-nm", o.d.name)); if (typeof passiveOf === "function") { const P = passiveOf(o.d.id); b.appendChild(mk("span", "sf-evc-ps", P ? "PASSIVE · " + P.map(p => p.name).join(" · ") : "PASSIVE · NONE")); }
             if (o.gift) b.setAttribute("data-gift", "1");
             b.appendChild(mk("span", "sf-evc-el", gl(o.el, "sf-evc-gl") + "1 " + energyLabel(o.el) + " CARD<small>" + (o.gift ? "THE CRYSTAL'S CARD" : "YOU HOLD " + energyCount(o.el)) + "</small>"));
             row.appendChild(b);

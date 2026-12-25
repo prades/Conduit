@@ -119,7 +119,13 @@
 //          FLOOR, tile by tile (drawEvoGroundOnTile, called from the floor-tile
 //          draw), clipped to each tile and so under every unit and whatever
 //          stands on the tile. Drawn with the body in depth order, a pool wider
-//          than its owner painted over the units beside it in a bundle.
+//          than its owner painted over the units beside it in a bundle. THE 2D
+//          GAME ONLY (the owner, 2026-12-23): in the 3D view the baked pool is
+//          not drawn at all — it is not part of the 3D model, and the view makes
+//          its own ground contact (the body's shadow). Four forms carry one:
+//          FROST MAW, SEEPER, RIFT MIMIC, ROTSHARD; no other form has a ground
+//          sheet, and the models' own ground pieces are already hidden in 3D
+//          (view3d/gameview.js, view3d/evolveroom.js).
 
 const EVOLVE_LEVEL = 8;   // (10 until the energy cards, build 2026-11-09s: at level 8 with an energy card it evolves, js/energy.js; the owner, 2026-11-09)
 const EVOLVE_MULT  = 1.25;
@@ -1828,6 +1834,7 @@ function _drawEvolvedBody(f, px, py, g) {
 let _evoGround = [];
 function evoGroundBegin() {
     _evoGround = [];
+    if (typeof VIEW3D !== "undefined" && VIEW3D.showing) return;   // (the 3D view: no baked ground pools, above; the list is rebuilt every frame, so a view that stops showing gets them back)
     if (typeof followers === "undefined") return;
     const f0 = typeof frame !== "undefined" ? frame : 0;
     for (const f of followers) {
@@ -1839,7 +1846,7 @@ function evoGroundBegin() {
 }
 // Called as the floor tile at (tx, ty), whose top corner is at (px, py), is drawn: paint this tile's share of every
 // pool near it, clipped to the tile.
-// THE POOL LIES UNDER ITS OWNER (the owner, 2026-11-23, of the 3D view: "some of the creatures that have effects on the ground, it's not positioned correctly. For instance, the frost maw and
+// THE POOL LIES UNDER ITS OWNER (the 2D game; in the 3D view it is not drawn at all since 2026-12-23, above. The owner, 2026-11-23, of the 3D view then: "some of the creatures that have effects on the ground, it's not positioned correctly. For instance, the frost maw and
 // the rot shard"). It is put where the body's feet are, as js/game.js puts the body: on its own floor's height (facilityLiftRel), and in THE 3D VIEW half a tile down the screen (view3dFeet:
 // the view stands a body in the middle of its tile, where the 2D drawing puts its feet at the tile's top corner; until build 2026-11-17cv the pool was left at the corner, half a tile behind
 // its body). In a turned view it is the pool as that turn sees it (its facing row, as js/game.js turns a body the 2D draws). Which tiles are near it is asked on the screen, from where it is

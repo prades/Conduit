@@ -27,6 +27,15 @@
 // looks at that member, ✕ REMOVE takes it out, DISBAND the lot), the creature in view big in the middle with ◂ ▸ to walk the roster and its settings beside it (PLAY STYLE, its card slots, EXILE; since 2026-12-12 no attack to pick and no RE-ROLL, every stat on the card in the middle, its INFO a tap on its name), the filters and a strip
 // of everyone under that (the squad first, a RECRUIT tile at its end), and one bar at the foot: ADD TO SQUAD, SWAP IN FOR one of the three, or REMOVE. What is in view is the roster's own FOCUS (_ccFocus): looking at a creature does not change
 // who the orders in the world go to (that is the squad bar's pick: js/squadfly.js), and the settings and the squad buttons are for the one in view. A phone keeps the grid of cards and the side panel below.
+// THE ROSTER GRID (the owner, 2026-12-23: followers "in the middle screen at first. when no follower is selected and they're all going to be divided by their class and you can
+// actually change the way they're filtered by the ways that I had before. and you can have them by element, you can have them by species. and when you click one it pulls up a
+// larger menu picture index of that follower and from here you can grab any of these different creatures from the grid and move them into your team. At the top"): in the glass
+// roster the middle is the grouped grid (GROUP BY CLASS by default, ELEMENT or SPECIES; the CLASS/ELEMENT/SPECIES/STATS filters as before), nobody in view at first, the team
+// across the top as before. A tap on a follower pulls up the big picture card and its settings as a pop-out (its name, or INDEX, opens the INFO index); ALL FOLLOWERS puts it
+// away. Grabbing: drag a card up into a team slot (a mouse at once; a finger presses and holds a beat first, so a swipe still scrolls the grid), or tap a slot then a follower.
+// The grid FITS its window (the owner, 2026-12-23, of the class grid: "make sure that that grid is fitted within the little window there and get rid of the scroll bar and
+// it will make it slicker in some way that keeps that diagonal design"): _ccGridFit lays the groups out in columns and scales the tiles so every group is inside the
+// slanted pane at once, no scrollbar ever shown; a roster too big even at the smallest tile scrolls invisibly (a swipe/wheel, no bar). ?glass=off keeps the carousel as it was.
 // YOU (build 2026-11-01l; the owner: "I want a new player icon and player card in the roster that the player can equip their cards to their own player"): the strip's FIRST tile is the player (its own picture, gold), always
 // there whatever the filters; a tap puts the PLAYER'S CARD in view (CC_YOU: its picture, its class, its health and its two cards, each a mini card that opens its slot's list), with YOUR SLOT 1 and YOUR SLOT 2 beside it
 // (Player cards only: js/cardsui.js equipPlayerRosterDraw). ◂ ▸ walk the creatures: from the player they go to the first or the last of the strip.
@@ -214,7 +223,8 @@ function _ccElLabel(id) { const e = (typeof ELEMENTS !== "undefined" ? ELEMENTS 
 
 // ── THE CAROUSEL: which creature is in view, and the order the strip and the arrows walk ──
 function ccCarousel() { return typeof hudCorners === "function" && hudCorners(); }
-let _ccFocus = null;   // the creature in view (the roster's own pick: not the selection the orders in the world follow), or CC_YOU: the player's card
+let _ccFocus = null, _ccPop = false, _ccGroup = "class";   // the creature in view; _ccPop: its big card is pulled up over the roster grid; _ccGroup: the grid's division (class/element/species)
+// the creature in view (the roster's own pick: not the selection the orders in the world follow), or CC_YOU: the player's card
 const CC_YOU = { ccYou: true };   // (the player's place in the carousel: not a unit, never in ccUnits)
 function ccFocusIsYou() { return _ccFocus === CC_YOU; }
 let _ccSwapSig = "", _ccFiltSig = "", _ccUidN = 0;
@@ -250,6 +260,7 @@ function _ccFocusEnsure() {
     if (_ccFocus === CC_YOU) return _ccFocus;   // (the player's card stays in view until something else is picked)
     const all = ccUnits({});
     if (_ccFocus && all.indexOf(_ccFocus) >= 0) return _ccFocus;
+    if (ccGlass()) { _ccFocus = null; _ccPop = false; return null; }   // (THE ROSTER GRID: nobody is picked for you; the grid is the first screen)
     const sel = ccSelectionList().filter(a => all.indexOf(a) >= 0);
     _ccFocus = (sel.length === 1 ? sel[0] : null) || _ccStripUnits()[0] || all.sort(_ccStripSort)[0] || null;
     return _ccFocus;
@@ -265,12 +276,15 @@ function _ccScrollToFocus() {
     const g = grid.getBoundingClientRect(), c = card.getBoundingClientRect();
     if (c.left < g.left + 8) grid.scrollLeft += c.left - g.left - 8; else if (c.right > g.right - 8) grid.scrollLeft += c.right - g.right + 8;
 }
-function ccFocusSet(u) {
-    if (!u || u.dead) return false;
-    _ccFocus = u; _ccDD = null; ccRerollArmed = false; if (ccOpenTab) ccRender(); _ccScrollToFocus(); return true;
+function ccFocusSet(u, pop) {
+    if (!u || (u !== CC_YOU && u.dead)) return false;
+    _ccFocus = u; _ccPop = ccGlass() ? !!pop : false; _ccDD = null; ccRerollArmed = false; if (ccOpenTab) ccRender(); _ccScrollToFocus(); return true;
 }
-function ccFocusStep(dir) { const nb = _ccNeighbour(_ccFocus, dir); return nb ? ccFocusSet(nb) : false; }
-function ccFocusYou() { return ccFocusSet(CC_YOU); }   // (the strip's first tile: the player's card in view)
+function ccFocusStep(dir) { const nb = _ccNeighbour(_ccFocus, dir); return nb ? ccFocusSet(nb, _ccPop) : false; }
+function ccFocusYou() { return ccFocusSet(CC_YOU, true); }
+// THE ROSTER GRID's division, and putting the big card away (nobody selected, the grid again)
+function ccGroupBy(g) { if (["class", "element", "species"].indexOf(g) < 0) return _ccGroup; _ccGroup = g; if (ccOpenTab) ccRender(); return _ccGroup; }
+function ccPopClose() { _ccFocus = null; _ccPop = false; _ccDD = null; if (ccOpenTab) ccRender(); }   // (the strip's first tile: the player's card in view)
 
 // ── THE GLASS ROSTER (the glass look, js/config.js glassOn; the owner, 2026-12-20, "Yes! Looks great", of design/ui-glass/roster-glass.jpg, roster-tap.jpg and roster-drag.jpg; then, of the column and the cards: "This column
 // needs better alignment also let's have the equip cards as full tab/cards above the follower picture", and asked where, "They should be over the picture and they should be small or rectangle") ──
@@ -280,7 +294,7 @@ function ccFocusYou() { return ccFocusSet(CC_YOU); }   // (the strip's first til
 function ccGlass() { return ccCarousel() && typeof glassOn === "function" && glassOn(); }
 let _ccArm = -1;   // the squad slot waiting for a follower (a tap on it), -1 when none
 let _ccDrag = null, _ccDragEnd = 0;   // the card held ({ u, card, x0, y0, id, on, ghost, slot }), and when the last drag ended (the click that follows it is no tap)
-const CC_DRAG = { start: 10, ratio: 1.2, cancel: 14, settle: 350 };   // (px up before a drag starts, and how much more up than across; px across that leave it to the strip's scroll; ms after a drop when a click is not a tap: the agent's, provisional)
+const CC_DRAG = { start: 10, ratio: 1.2, cancel: 14, settle: 350, hold: 220 };   // (hold: ms a finger rests on a grid card before it lifts, so a swipe scrolls)   // (px up before a drag starts, and how much more up than across; px across that leave it to the strip's scroll; ms after a drop when a click is not a tap: the agent's, provisional)
 function ccArmed() { return _ccArm; }
 // a tap on squad slot `i`: it waits for a follower, or (tapped again) stops waiting. Returns the slot waiting, -1 for none.
 function ccArm(i) { _ccArm = Number.isInteger(i) && i >= 0 && i < PARTY.max && _ccArm !== i ? i : -1; if (ccOpenTab) ccRender(); return _ccArm; }
@@ -305,21 +319,22 @@ function _ccGlassMarks(root) {
         el.classList.toggle("gl-armed", armed); el.classList.toggle("gl-over", over && !!t);
         if (el.getAttribute("data-gl") !== (t || null)) { if (t) el.setAttribute("data-gl", t); else el.removeAttribute("data-gl"); }
     }
-    const hint = document.getElementById("ccSquadHint"); if (hint) { const h = !g ? "SELECT A FOLLOWER BELOW TO ADD, REMOVE OR SWAP IT" : _ccArm >= 0 ? "SLOT " + (_ccArm + 1) + ": TAP A FOLLOWER BELOW · TAP THE SLOT AGAIN TO STOP" : "DRAG A FOLLOWER UP INTO A SLOT \u00b7 OR TAP A SLOT, THEN A FOLLOWER"; if (hint.textContent !== h) hint.textContent = h; }
+    const hint = document.getElementById("ccSquadHint"); if (hint) { const h = !g ? "SELECT A FOLLOWER BELOW TO ADD, REMOVE OR SWAP IT" : _ccArm >= 0 ? "SLOT " + (_ccArm + 1) + ": TAP A FOLLOWER BELOW · TAP THE SLOT AGAIN TO STOP" : "GRAB A FOLLOWER FROM THE GRID INTO A SLOT \u00b7 TAP ONE FOR ITS BIG CARD"; if (hint.textContent !== h) hint.textContent = h; }
 }
 // A DRAG UP FROM THE STRIP: a press on a follower's card that goes up (more up than across) lifts it; across, the strip scrolls as ever (game.html: touch-action pan-x on the glass strip's cards)
 function _ccDragDown(ev) {
     if (!ccGlass() || _ccDrag || (ev.button !== undefined && ev.button > 0)) return;
     const card = ev.target && ev.target.closest ? ev.target.closest("#ccGrid .cc-card") : null; if (!card || !card._unit || card.classList.contains("cc-rtile")) return;
-    _ccDrag = { u: card._unit, card, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId, on: false, ghost: null, slot: -1 };
+    _ccDrag = { u: card._unit, card, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId, on: false, ghost: null, slot: -1, hold: ev.pointerType && ev.pointerType !== "mouse" ? setTimeout(() => { if (_ccDrag && !_ccDrag.on) { _ccDrag.held = true; _ccDragMove({ clientX: _ccDrag.x0, clientY: _ccDrag.y0 - CC_DRAG.start - 1, pointerId: _ccDrag.id, cancelable: false }); } }, CC_DRAG.hold) : null };
     window.addEventListener("pointermove", _ccDragMove); window.addEventListener("pointerup", _ccDragUp); window.addEventListener("pointercancel", _ccDragCancel);
 }
 function _ccDragMove(ev) {
     const D = _ccDrag; if (!D || (D.id !== undefined && ev.pointerId !== D.id)) return;
     const dx = ev.clientX - D.x0, dy = ev.clientY - D.y0;
     if (!D.on) {
-        if (Math.abs(dx) > CC_DRAG.cancel && Math.abs(dx) >= Math.abs(dy)) { _ccDragStop(); return; }   // (across: the strip's scroll)
-        if (!(dy < -CC_DRAG.start && Math.abs(dy) > Math.abs(dx) * CC_DRAG.ratio)) return;
+        if (D.hold && !D.held) { if (Math.hypot(dx, dy) > CC_DRAG.cancel) _ccDragStop(); return; }   // (a finger that moves at once is scrolling the grid)
+        if (Math.abs(dx) > CC_DRAG.cancel && Math.abs(dx) >= Math.abs(dy) && !D.held) { _ccDragStop(); return; }   // (across: the strip's scroll)
+        if (!D.held && !(dy < -CC_DRAG.start && Math.abs(dy) > Math.abs(dx) * CC_DRAG.ratio)) return;
         D.on = true;
         const r = D.card.getBoundingClientRect(), g = D.card.cloneNode(true); g.classList.add("gl-ghost"); g.classList.remove("sel"); g._unit = null; D.card.classList.add("gl-src");   // (the copy first: the card itself dims)
         g.style.width = r.width + "px"; g.style.height = r.height + "px"; D.ox = D.x0 - r.left; D.oy = D.y0 - r.top;
@@ -339,7 +354,7 @@ function _ccDragUp(ev) {
 }
 function _ccDragCancel(ev) { const D = _ccDrag; if (!D || (D.id !== undefined && ev.pointerId !== D.id)) return; const on = D.on; _ccDragStop(); if (on && ccOpenTab) ccRender(); }
 function _ccDragStop() {
-    const D = _ccDrag; _ccDrag = null;
+    const D = _ccDrag; _ccDrag = null; if (D && D.hold) clearTimeout(D.hold);
     window.removeEventListener("pointermove", _ccDragMove); window.removeEventListener("pointerup", _ccDragUp); window.removeEventListener("pointercancel", _ccDragCancel);
     if (!D) return;
     if (D.ghost && D.ghost.parentNode) D.ghost.parentNode.removeChild(D.ghost);
@@ -381,7 +396,7 @@ function _ccEqTabs(E, f) {
 function ccOpen() {
     // The overlay has one page, the ROSTER (the creature cards and the command panel); the callers still say ccOpen("roster"). "command" was a tab of its own (it is the
     // roster's right-hand panel now); "squad" was the old analytics tab, then the ZONES page, which went with the zones.
-    if (!ccOpenTab) _ccFocus = null;   // (the carousel opens on the creature picked on its own, else the squad's first)
+    if (!ccOpenTab) { _ccFocus = null; _ccPop = false; _ccGroup = "class"; }   // (THE ROSTER GRID opens on nobody, divided by class)
     ccOpenTab = "roster"; ccRerollArmed = false;
     const root = document.getElementById("ccRoot"); if (!root) return;
     root.classList.add("open"); document.body.classList.add("ccOpen");
@@ -391,7 +406,7 @@ function ccOpen() {
 function ccClose() {
     ccFilter.squad = null;   // (the list of who could fill an open slot is put away with the roster: the next ROSTER shows everyone)
     ccOpenTab = null; ccRerollArmed = false; ccSquadsOpen = false; _ccDD = null; clearInterval(_ccTimer); _ccTimer = 0; _ccArm = -1; if (_ccDrag) _ccDragStop();
-    _ccFocus = null; _ccSwapSig = ""; _ccFiltSig = "";
+    _ccFocus = null; _ccPop = false; _ccSwapSig = ""; _ccFiltSig = ""; _ccGridSig = "";
     const root = document.getElementById("ccRoot"); if (root) root.classList.remove("open");
     if (document.body) document.body.classList.remove("ccOpen");
     _ccCards.clear();
@@ -401,7 +416,7 @@ function ccClose() {
 function ccShowUnit(u) {
     if (!u || u.dead) return false;
     ccSetSelection([u]); ccOpen();
-    if (ccCarousel()) { ccFocusSet(u); return true; }
+    if (ccCarousel()) { ccFocusSet(u, true); return true; }
     const card = _ccCards.get(u); if (card && card.scrollIntoView) card.scrollIntoView({ block: "center" });
     return true;
 }
@@ -413,7 +428,7 @@ function ccShowNew(f) {
     if (!f || f.dead) return false;
     let shown = false;
     if (ccOpenTab) {
-        if (ccCarousel()) shown = ccFocusSet(f);
+        if (ccCarousel()) shown = ccFocusSet(f, true);
         else { ccRender(); const card = _ccCards.get(f); if (card && card.scrollIntoView) card.scrollIntoView({ block: "center" }); shown = !!card; }
     }
     if (typeof radialShowNew === "function" && radialShowNew(f)) shown = true;
@@ -446,7 +461,8 @@ function ccBuildFrame() {
     grid.addEventListener("pointerdown", _ccDragDown);   // (THE GLASS ROSTER: a card dragged up into a squad slot)
     grid.addEventListener("scroll", _ccStripEdges, { passive: true });   // (THE GLASS ROSTER: the strip's ends fade where more cards are hidden)
     for (const id of ["ccSidePane", "ccStripPane"]) { const p = _ccEl("div", "cc-glpane"); p.id = id; main.insertBefore(p, main.firstChild); }   // (the glass panes behind the column and the strip, which scroll: game.html "THE GLASS ROSTER")
-    const swp = _ccEl("div", "cc-swap"); swp.id = "ccSwap"; main.appendChild(swp);   // THE CAROUSEL: add it to the squad, swap it in for one of the three, or take it out
+    const swp = _ccEl("div", "cc-swap"); swp.id = "ccSwap"; main.appendChild(swp);
+    const popb = _ccEl("div", "cc-popback"); popb.id = "ccPopBack"; _ccClick(popb, () => ccPopClose()); root.appendChild(popb);   // (THE ROSTER GRID: tap outside the big card to put it away)   // THE CAROUSEL: add it to the squad, swap it in for one of the three, or take it out
     body.appendChild(main);
     const side = _ccEl("div", "cc-side"); side.id = "ccSide"; body.appendChild(side);
     root.appendChild(body);
@@ -456,7 +472,7 @@ function ccBuildFrame() {
     const sb = _ccEl("div", "cc-sqbody"); sb.id = "ccSquadBody"; card.appendChild(sb); win.appendChild(card); root.appendChild(win);
     window.addEventListener("keydown", e => {
         if (!e || !ccOpenTab) return;
-        if (e.key === "Escape") { if (typeof cardPickIsOpen === "function" && cardPickIsOpen()) cardPickClose(); else if (_ccArm >= 0) ccArm(-1); else if (ccSquadsOpen) { ccSquadsOpen = false; ccRender(); } else ccClose(); }   // (the card picker first)
+        if (e.key === "Escape") { if (typeof cardPickIsOpen === "function" && cardPickIsOpen()) cardPickClose(); else if (_ccArm >= 0) ccArm(-1); else if (_ccPop) ccPopClose(); else if (ccSquadsOpen) { ccSquadsOpen = false; ccRender(); } else ccClose(); }   // (the card picker first)
         else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !ccSquadsOpen && ccCarousel() && !document.getElementById("unitInfo")) ccFocusStep(e.key === "ArrowRight" ? 1 : -1);   // (the arrows walk the roster)
     });
 }
@@ -484,14 +500,16 @@ function ccRender() {
     const car = ccCarousel();   // the carousel: the header's slab buttons and the one-creature layout (a phone keeps the grid of cards and the side panel)
     if (root.classList) { root.classList.toggle("slabs", car); root.classList.toggle("carousel", car); }
     if (car) _ccFocusEnsure();
+    const gl = car && ccGlass();   // (THE ROSTER GRID in glass; ?glass=off keeps the carousel)
     const rec = document.getElementById("ccRecruit");
     const shp = document.getElementById("ccShards"); if (shp) ccShardsUpdate(shp, car);
-    if (rec) { rec.style.display = ccOpenTab === "roster" && !car ? "" : "none"; const cost = typeof recruitPrice === "function" ? recruitPrice() : typeof RECRUIT_COST !== "undefined" ? RECRUIT_COST : 30, can = shardCount >= cost; rec.classList.toggle("dim", !can); const rs = rec.querySelector(".cc-rs"); if (rs) rs.textContent = cost ? "\u25c6" + cost : "FREE"; }   // (FREE: the tutorial's first recruit, js/clone.js recruitFreeNow)   // (the carousel has no recruit button at the top: its RECRUIT is the last tile of the strip)
+    if (rec) { rec.style.display = ccOpenTab === "roster" && (!car || gl) ? "" : "none"; const cost = typeof recruitPrice === "function" ? recruitPrice() : typeof RECRUIT_COST !== "undefined" ? RECRUIT_COST : 30, can = shardCount >= cost; rec.classList.toggle("dim", !can); const rs = rec.querySelector(".cc-rs"); if (rs) rs.textContent = cost ? "\u25c6" + cost : "FREE"; }   // (FREE: the tutorial's first recruit, js/clone.js recruitFreeNow)   // (the roster grid's RECRUIT is this header button, beside the shards, the owner 2026-12-23: not isolated on the little bar with the player icon, which is gone from the grid; the ?glass=off carousel keeps its strip tile)
     const sum = document.getElementById("ccSummary");
     if (sum) sum.textContent = "SQUAD " + partyMembers().length + "/" + PARTY.max + " \u00b7 " + partyPosted().length + " POSTED \u00b7 " + radialSquadStats().total + " UNITS";   // (how full the squad is, who holds rooms, how many followers there are)
     // THE GLASS ROSTER has no SQUADS button and no bar at the foot (the owner, 2026-12-20, of both: "Remove these, no purpose"): the squad's slots on top show the squad, take a follower by a drag or a
     // tap, and its ✕ takes one out, which is all the SQUADS window (YOUR SQUAD) and the bar (ADD, SWAP ... IN FOR, REMOVE FROM SQUAD) did. The look before it keeps both (?glass=off).
-    const gl = car && ccGlass(); if (gl) ccSquadsOpen = false;
+    if (gl) ccSquadsOpen = false;
+    if (root.classList) { root.classList.toggle("rostergrid", gl); root.classList.toggle("cc-pop", gl && _ccPop && !!_ccFocus); }
     const sqBtn = document.getElementById("ccSquadsBtn"); if (sqBtn) { sqBtn.classList.toggle("on", ccSquadsOpen); sqBtn.style.display = gl ? "none" : ""; }
     partyBoxRender(); _ccGlassMarks(root); { const c = document.getElementById("ccSquadCount"); if (c) c.textContent = "YOUR SQUAD \u00b7 " + partyMembers().length + " / " + PARTY.max; const dis = document.getElementById("ccDisband"); if (dis) dis.disabled = !partyMembers().length; }   // (the squad box: the squad at a glance, js/party.js)
     const sqWin = document.getElementById("ccSquadWin"); if (sqWin) {
@@ -502,9 +520,9 @@ function ccRender() {
     }
     const filters = document.getElementById("ccFilters"), grid = document.getElementById("ccGrid"), side = document.getElementById("ccSide"), foc = document.getElementById("ccFocus"), swp = document.getElementById("ccSwap");
     if (!filters || !grid || !side) return;
-    grid.style.display = car ? "flex" : "grid"; filters.style.display = "flex"; side.style.display = "flex";
-    if (foc) foc.style.display = car ? "flex" : "none"; if (swp) swp.style.display = car && !gl ? "flex" : "none";
-    _ccDrawFilters(filters); _ccDrawGrid(grid); _ccStripEdges(); if (car) { try { _ccFocusDraw(foc); if (!gl) _ccSwapDraw(swp); } catch (e) { /* never take the game down */ } }
+    grid.style.display = car && !gl ? "flex" : gl ? "grid" : "block"; filters.style.display = "flex"; side.style.display = gl && !_ccPop ? "none" : "flex";
+    if (foc) foc.style.display = car && (!gl || _ccPop) ? "flex" : "none"; if (swp) swp.style.display = car && !gl ? "flex" : "none";
+    _ccDrawFilters(filters); _ccDrawGrid(grid); _ccStripEdges(); if (car && (!gl || _ccPop)) { try { _ccFocusDraw(foc); if (!gl) _ccSwapDraw(swp); } catch (e) { /* never take the game down */ } }
     { const sg = _ccSideSigNow(); if (sg !== _ccSideSig || !side.firstChild) { _ccSideSig = sg; const keep = side.scrollTop; try { if (car) _ccDrawSettings(side); else _ccDrawSide(side); } catch (e) {} side.scrollTop = keep; } }
 }
 function ccFocusUnit() { return _ccFocus; }   // (the squad box lights the slot of the creature in view: js/party.js)
@@ -517,7 +535,7 @@ function _ccDrawFilters(box) {
     // IN SQUAD and NOT IN SQUAD are gone; an OPEN SLOT still lists who is not in the squad, and ALL clears that.
     const unlocked = typeof unlockedElements !== "undefined" ? unlockedElements : new Set(), car = ccCarousel();
     const owned = typeof elementsOwned === "function" ? elementsOwned() : [...unlocked];   // (BLOOM once one of yours is: js/config.js)
-    const sg = JSON.stringify(ccFilter) + "|" + unlocked.size + "|" + owned.join() + "|" + car + "|" + _ccFiltDD; if (sg === _ccFiltSig && box.firstChild) return; _ccFiltSig = sg;
+    const sg = JSON.stringify(ccFilter) + "|" + unlocked.size + "|" + owned.join() + "|" + car + "|" + _ccFiltDD + "|" + _ccGroup + "|" + ccGlass(); if (sg === _ccFiltSig && box.firstChild) return; _ccFiltSig = sg;
     box.textContent = "";
     const add = (label, col, on, fn) => box.appendChild(_ccBtn(label, col, on, fn, "small"));
     const gap = () => { if (car && box.lastChild && box.lastChild.classList) box.lastChild.classList.add("sep"); };   // (the carousel sets the groups apart)
@@ -533,6 +551,10 @@ function _ccDrawFilters(box) {
     dd("element", "ELEMENT", (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).filter(el => owned.indexOf(el.id) >= 0).map(el => ({ id: el.id, label: el.label, col: el.color })), ccFilter.element, v => { ccFilter.element = v; });
     const spCol = typeof CARD_ART !== "undefined" && CARD_ART.species ? CARD_ART.species : {};
     dd("species", "SPECIES", (typeof EQUIP_SUBCLASSES !== "undefined" ? EQUIP_SUBCLASSES : []).map(s => ({ id: s.id, label: s.label, col: spCol[s.id] || "#cfd6dd" })), ccFilter.species, v => { ccFilter.species = v; });
+    if (car && ccGlass()) {   // (THE ROSTER GRID: how the middle is divided; the filters above still narrow it)
+        const lab = _ccEl("span", "cc-grouplab", "GROUP BY"); box.appendChild(lab);
+        [["class", "CLASS", "#ff8a5c"], ["element", "ELEMENT", "#19e6c1"], ["species", "SPECIES", "#c79bff"]].forEach(([g, t, c]) => { const b = _ccBtn(t, c, _ccGroup === g, () => ccGroupBy(g), "small cc-groupbtn"); b.setAttribute("data-group", g); box.appendChild(b); });
+    }
     if (car) dd("stat", "STATS", ccSortStats().map(x => ({ id: x.id, label: x.label, col: "#ffd23f" })), ccFilter.stat || null, v => { ccFilter.stat = v; });   // (THE STATS SORT: highest first)
     gap();
     gap();
@@ -542,22 +564,109 @@ function _ccDrawFilters(box) {
     box.appendChild(_ccBtn("CLEAR", "#ff4a1c", false, () => ccClearSelection(), "small"));
 }
 
+let _ccGridSig = "";
+// THE ROSTER GRID's divisions: the followers shown, split and ordered. Class (Brawler/Mage/Technician), element, or species (an unevolved follower has none yet).
+function ccGroups(rows) {
+    const by = (defs, keyOf) => defs.map(d => ({ ...d, rows: rows.filter(r => keyOf(r.unit) === d.id) })).filter(g => g.rows.length);
+    if (_ccGroup === "element") return by((typeof ELEMENTS !== "undefined" ? ELEMENTS : []).map(e => ({ id: e.id, label: e.label, col: e.color })), u => u.element);
+    if (_ccGroup === "species") {
+        const spCol = typeof CARD_ART !== "undefined" && CARD_ART.species ? CARD_ART.species : {};
+        const defs = (typeof EQUIP_SUBCLASSES !== "undefined" ? EQUIP_SUBCLASSES : []).map(x => ({ id: x.id, label: x.label, col: spCol[x.id] || "#cfd6dd" }));
+        defs.push({ id: null, label: "NOT EVOLVED YET", col: "#8aa0c8" });
+        return by(defs, u => typeof equipSubclassOf === "function" ? equipSubclassOf(u) : null);
+    }
+    return by(ATTACK_STYLES.map(x => ({ id: x.id, label: x.label + "S", col: x.col })), u => ATTACK_STYLES.some(x => x.id === u.role) ? u.role : "brawler");
+}
+// THE GRID FITS THE TOP ELEMENTS (owner 2026-12-24, of sv: "make it fit the top elements so the menu doesn't appear smaller than them"):
+// the pane is ALWAYS the full command-center width (header/squad/filter row width), never a smaller box under them. Cards stretch
+// proportionately to fill that width exactly (1fr columns), height adjusts to the room, content scales with the card (cqh in CSS),
+// little white space, no empty interior. Too-big roster: smallest tiles, invisible scroll.
+let _ccFitSig = "";
+function _ccGridFit(grid, groups) {
+    const body = document.getElementById("ccBody"), sq = document.getElementById("ccSquadBoxWrap"), fl = document.getElementById("ccFilters");
+    const W = body && body.clientWidth ? body.clientWidth - 20 : grid.clientWidth || 0;
+    const H = body && body.clientHeight && sq && fl ? body.clientHeight - sq.offsetHeight - fl.offsetHeight - 32 : grid.clientHeight || 0;
+    if (!W || !H) return;
+    const padX = 16, padY = 28, innerW = W - padX * 2, innerH = H - padY;
+    let best = null;
+    if (groups.length) for (let gcols = 1; gcols <= 4 && gcols <= groups.length; gcols++) for (let cols = 1; cols <= 7; cols++) {
+        const gap = 10, ggap = 14, head = 30, rowGap = 12;
+        const tileW = (innerW - (gcols - 1) * ggap - gcols * (cols - 1) * gap) / (gcols * cols);   // exact fill of the full width
+        if (tileW < 218 || tileW > 460) continue;
+        // rows per stacked chunk of sections; height that fits the room
+        let chunks = [];
+        for (let i = 0; i < groups.length; i += gcols) {
+            let rows = 0; for (let j = i; j < Math.min(i + gcols, groups.length); j++) rows = Math.max(rows, Math.ceil(groups[j].rows.length / cols));
+            chunks.push(rows);
+        }
+        const rowTotal = chunks.reduce((a, b) => a + b, 0), fixed = chunks.length * head + (chunks.length - 1) * rowGap + chunks.reduce((a, r) => a + (r - 1) * gap, 0);
+        const maxH = (innerH - fixed) / rowTotal;
+        if (maxH < 104) continue;
+        const tileH = Math.round(Math.min(tileW / 2.35, maxH, 176));
+        if (tileH < 104) continue;
+        const total = fixed + rowTotal * tileH;
+        let empty = 0; for (const g of groups) empty += Math.ceil(g.rows.length / cols) * cols - g.rows.length;
+        const aspect = tileW / tileH;
+        // proportionate cards first (aspect ~2.35), few empty slots, height well used but pane may end above the room's foot
+        const score = -Math.abs(aspect - 2.35) * 150 - empty * 95 - Math.max(0, innerH - total) * 0.22 - Math.abs(tileW - 330) * 0.18;
+        if (!best || score > best.score) best = { score, gcols, cols, tileW: Math.round(tileW), tileH, s: tileH / 124, winW: W, winH: total + padY, scroll: false };
+    }
+    if (!best) {
+        let cols = 7; while (cols > 1 && (innerW - (cols - 1) * 10) / cols < 218) cols--;
+        const tileW = Math.floor((innerW - (cols - 1) * 10) / cols);
+        best = { gcols: 1, cols, tileW, tileH: 112, s: 112 / 124, winW: W, winH: H, scroll: !!groups.length };
+    }
+    const s = best.s, vars = {
+        "--rg-gcols": best.gcols, "--rg-cols": best.cols, "--rg-w": best.tileW + "px", "--rg-h": best.tileH + "px", "--rg-s": s.toFixed(3),
+        "--rg-gap": "10px", "--rg-ggap": "14px",
+        "--rg-head": "18px", "--rg-thumb": Math.round(best.tileH) + "px",
+        "--rg-name": "19px", "--rg-eqh": "26px",
+        "--rg-cls": Math.round(24 * Math.max(0.85, Math.min(1.3, s))) + "px",
+    };
+    const sig = W + "x" + H + "|" + groups.map(g => g.rows.length).join(",") + "|" + JSON.stringify(vars) + "|" + best.winW + "x" + best.winH;
+    if (sig === _ccFitSig) return; _ccFitSig = sig;
+    for (const k in vars) grid.style.setProperty(k, String(vars[k]));
+    grid.style.width = best.winW + "px"; grid.style.height = best.winH + "px";
+    grid.classList.toggle("rg-scroll", best.scroll);
+    grid.querySelectorAll(".cc-group-cards").forEach(cards => { for (let i = 0; i < cards.children.length; i++) cards.children[i].style.gridColumn = ""; });
+    const pane = document.getElementById("ccStripPane"); if (pane) { pane.style.width = best.winW + "px"; pane.style.height = best.winH + "px"; }
+    grid.setAttribute("data-fit", best.gcols + "x" + best.cols + "@" + best.tileW + "x" + best.tileH);
+}
 function _ccDrawGrid(grid) {
-    const car = ccCarousel(), rows = car ? _ccStripUnits().map(ccRow) : ccUnits(ccFilter).map(ccRow).sort((a, b) => (b.evolved - a.evolved) || (b.level - a.level));
-    if (car) for (const r of rows) r.selected = r.unit === _ccFocus;   // (the card lit in the strip is the creature in view)
+    const car = ccCarousel(), gl = car && ccGlass(), rows = car ? _ccStripUnits().map(ccRow) : ccUnits(ccFilter).map(ccRow).sort((a, b) => (b.evolved - a.evolved) || (b.level - a.level));
+    if (car) for (const r of rows) r.selected = r.unit === _ccFocus && (!gl || _ccPop);   // (the card lit is the one pulled up; at first, none)
     const keep = new Set(rows.map(r => r.unit));
     for (const [u, el] of _ccCards) if (!keep.has(u)) { el.remove(); _ccCards.delete(u); }
-    const tile = car ? _ccRecruitTile(grid) : null; if (!car) { const t = grid.querySelector(".cc-rtile"); if (t) t.remove(); }
-    const you = car ? _ccYouTile(grid) : null; if (!car) { const t = grid.querySelector(".cc-ytile"); if (t) t.remove(); }
+    const tile = car && !gl ? _ccRecruitTile(grid) : null; if (!car || gl) { const t = grid.querySelector(".cc-rtile"); if (t) t.remove(); }   // (the grid's RECRUIT is the header button)
+    const you = car && !gl ? _ccYouTile(grid) : null; if (!car || gl) { const t = grid.querySelector(".cc-ytile"); if (t) t.remove(); }   // (no player icon in the grid, the owner 2026-12-23; the carousel keeps YOU)
+    if (gl) {   // THE ROSTER GRID: sections in the middle, each a header and its cards, nothing else
+        const groups = ccGroups(rows);
+        const sig = _ccGroup + "|" + groups.map(g => g.label + ":" + g.rows.map(r => _ccUid(r.unit)).join(",")).join("|");
+        if (sig !== _ccGridSig) {
+            _ccGridSig = sig; grid.textContent = "";
+            if (!groups.length) grid.appendChild(_ccEl("div", "cc-empty", "NOBODY HERE: TAP + RECRUIT ABOVE TO CALL A FOLLOWER"));
+            groups.forEach(g => {
+                const sec = _ccEl("div", "cc-group"); sec.style.setProperty("--c", g.col);
+                const h = _ccEl("div", "cc-group-h"); h.title = g.label + " · " + g.rows.length + (g.rows.length === 1 ? " FOLLOWER" : " FOLLOWERS"); h.appendChild(_ccEl("b", null, g.label)); h.appendChild(_ccEl("span", null, String(g.rows.length))); sec.appendChild(h);   // the count alone: "TECHNICIANS 1 FOLLOWER" is wider than a tile and pushed past the pane's edge
+                const cards = _ccEl("div", "cc-group-cards");
+                g.rows.forEach(r => { let card = _ccCards.get(r.unit); if (!card) { card = _ccMakeCard(r); _ccCards.set(r.unit, card); } cards.appendChild(card); });
+                sec.appendChild(cards); grid.appendChild(sec);
+            });
+            grid.scrollTop = 0;
+        }
+        _ccGridFit(grid, groups);
+        rows.forEach(r => { const card = _ccCards.get(r.unit); if (card) _ccUpdateCard(card, r); });
+        return;
+    }
+    _ccGridSig = "";
     if (you && grid.firstChild !== you && typeof grid.insertBefore === "function") grid.insertBefore(you, grid.firstChild);   // (YOU is the strip's first tile: the creatures follow it)
     let prev = you;
     rows.forEach(r => {
         let card = _ccCards.get(r.unit);
         if (!card) { card = _ccMakeCard(r); _ccCards.set(r.unit, card); }
-        // keep the order the sort gave, moving a card only when it is out of place (a click in progress is never on a moved card)
         const want = prev ? prev.nextSibling : grid.firstChild;
         if (card !== want) grid.insertBefore(card, want);
-        _ccUpdateCard(card, r);   // (after it is on the page: its name is measured in its own type, _ccNameSet)
+        _ccUpdateCard(card, r);
         prev = card;
     });
     if (tile && grid.lastChild !== tile) grid.appendChild(tile);   // (RECRUIT is the strip's last tile)
@@ -569,7 +678,7 @@ function _ccRecruitTile(grid) {
     let t = grid.querySelector(".cc-rtile");
     if (!t) {
         t = _ccEl("div", "cc-card cc-rtile"); t.appendChild(_ccEl("div", "cc-rt-p", "+")); t.appendChild(_ccEl("div", "cc-rt-t")); t.appendChild(_ccEl("div", "cc-rt-s"));
-        _ccClick(t, () => { const had = new Set(ccUnits({})); if (typeof recruitDo === "function") recruitDo(); _ccArm = -1; const fresh = ccUnits({}).filter(u => !had.has(u)); if (fresh.length === 1) ccFocusSet(fresh[0]); });
+        _ccClick(t, () => { const had = new Set(ccUnits({})); if (typeof recruitDo === "function") recruitDo(); _ccArm = -1; const fresh = ccUnits({}).filter(u => !had.has(u)); if (fresh.length === 1) ccFocusSet(fresh[0], true); });
     }
     const cost = typeof recruitPrice === "function" ? recruitPrice() : typeof RECRUIT_COST !== "undefined" ? RECRUIT_COST : 30, have = typeof shardCount !== "undefined" ? shardCount : 0, can = have >= cost;
     t.classList.toggle("dim", !can);
@@ -609,7 +718,7 @@ function _ccYouThumb(cv) {
 }
 function _ccMakeCard(r) {
     const card = _ccEl("div", "cc-card"); card._unit = r.unit;
-    const cv = _ccEl("canvas", "cc-thumb"); cv.width = 72; cv.height = 72; card.appendChild(cv); card._cv = cv;
+    const cv = _ccEl("canvas", "cc-thumb"); cv.width = 160; cv.height = 160; card.appendChild(cv); card._cv = cv;
     const mid = _ccEl("div", "cc-mid");
     mid.appendChild(_ccEl("div", "cc-name")); mid.appendChild(_ccEl("div", "cc-sub")); mid.appendChild(_ccEl("div", "cc-status"));
     const bar = _ccEl("div", "cc-bar"); bar.appendChild(_ccEl("i")); bar.appendChild(_ccEl("em", "cc-hpn")); mid.appendChild(bar);   // its health: a mini bar with the numbers in it (12/20), yellow under half, red under a quarter (the owner, 2026-11-01)
@@ -617,11 +726,19 @@ function _ccMakeCard(r) {
     mid.appendChild(_ccEl("div", "cc-tags")); mid.appendChild(_ccEl("div", "cc-eq")); card.appendChild(mid);   // (cc-eq: its equip cards, THE GLASS ROSTER's strip)
     card.appendChild(_ccEl("span", "cc-cls"));   // (its class's icon, top right: THE GLASS ROSTER's strip)
     card.appendChild(_ccEl("div", "cc-tick", "✓")); card.appendChild(_ccEl("div", "cc-no"));   // (cc-no: the slot number of a squad member, in the carousel's strip)
-    // INFO on the card: this unit's attacks, jobs and stats (js/unitinfo.js). It does not select the card.
+    // INFO on the card: the glass pop-out with its index (js/unitinfo.js; the owner, 2026-12-23: the index "needs to be found also in the
+    // roster in the command center roster"). The INFO button, and a tap on the follower's picture, open it; neither selects the card.
+    // NO dice icon on command-center roster cards (owner 2026-12-24: "I do not want the dice icon there") — the die lives
+    // inside the creature view (INFO pop-out, js/unitinfo.js) and on the battle roster / mini squad roster (js/cardfan.js).
     const inf = _ccEl("button", "cc-info", "INFO"); inf.setAttribute("aria-label", "Info"); _ccClick(inf, () => { if (typeof unitInfoOpen === "function") unitInfoOpen(r.unit); }); card.appendChild(inf);
+    // DICE › (the owner, 2026-12-24 evening: "each of those little grid lines needs to have a way to inspect the dice"): a subtle TEXT button on each
+    // grid cell opening that follower's dice-core inspect. Deliberately not a dice icon/badge on the card — earlier the same day he said "I do not want
+    // the dice icon there" (above); the die picture itself stays inside the creature view / inspect panel it opens.
+    const db = _ccEl("button", "cc-dicebtn", "DICE \u203a"); db.setAttribute("aria-label", "Inspect dice"); _ccClick(db, () => { if (typeof unitInfoOpenDice === "function") unitInfoOpenDice(r.unit); else if (typeof unitInfoOpen === "function") unitInfoOpen(r.unit); }); card.appendChild(db);
+    cv.title = "INFO"; _ccClick(cv, () => { if (typeof unitInfoOpen === "function") unitInfoOpen(r.unit); });
     _ccClick(card, () => {
         if (ccDragJustEnded()) return;   // (the click after a drop is not a tap)
-        if (ccCarousel() && card.parentNode && card.parentNode.id === "ccGrid") { if (_ccArm >= 0 && ccGlass()) { if (partyIsMember(r.unit)) { _ccArm = -1; ccFocusSet(r.unit); } else ccPutInSlot(r.unit, _ccArm); return; } ccFocusSet(r.unit); }   // (THE GLASS ROSTER: a slot waiting takes the follower tapped; a squad member, dimmed, stops the wait)
+        if (ccCarousel() && card.closest && card.closest("#ccGrid")) { if (_ccArm >= 0 && ccGlass()) { if (partyIsMember(r.unit)) { _ccArm = -1; ccFocusSet(r.unit, true); } else ccPutInSlot(r.unit, _ccArm); return; } ccFocusSet(r.unit, true); }   // (THE GLASS ROSTER: a slot waiting takes the follower tapped; a squad member, dimmed, stops the wait)
         else { ccToggle(r.unit); ccRender(); }
     });   // (the carousel's strip puts the creature in view; a card in the SQUADS window, and the grid on a phone, pick it)
     return card;
@@ -631,7 +748,7 @@ function _ccUpdateCard(card, r) {
     if (typeof cardArtUnitClass === "function") cardArtMark(card, cardArtUnitClass(r.unit));   // its backdrop: its element's texture under its class's (js/cardart.js)
     const no = card.querySelector(".cc-no"); if (no) { const n = typeof partyIsMember === "function" && partyIsMember(r.unit) && r.unit.partySlot !== undefined ? String(r.unit.partySlot + 1) : ""; if (no.textContent !== n) no.textContent = n; }
     _ccNameSet(card.querySelector(".cc-name"), r.name);
-    card.querySelector(".cc-sub").textContent = _ccElLabel(r.element) + " · LV " + r.level;
+    card.querySelector(".cc-sub").textContent = _ccElLabel(r.element) + " · LV " + r.level + " · HP " + Math.max(0, Math.round(r.unit.health || 0)) + "/" + Math.max(1, Math.round(r.unit.maxHealth || 1));
     { const bar = card.querySelector(".cc-bar"), u = r.unit, hpN = Math.max(0, Math.round(u.health || 0)), mxN = Math.max(1, Math.round(u.maxHealth || 1)), cls = "cc-bar" + (r.hp > 0.5 ? "" : r.hp > 0.25 ? " mid" : " low");
       bar.querySelector("i").style.width = Math.round(r.hp * 100) + "%"; if (bar.className !== cls) bar.className = cls; const n = bar.querySelector(".cc-hpn"); if (n && n.textContent !== hpN + "/" + mxN) n.textContent = hpN + "/" + mxN;
       const xb = card.querySelector(".cc-xp"), p = xb && typeof xpProgress === "function" ? xpProgress(u) : null;
@@ -676,10 +793,38 @@ function _ccStripGlass(card, r) {
         eq.appendChild(t);
     }
 }
+// AN UNEVOLVED FOLLOWER'S PICTURE (the owner, 2026-12-21: "The icon for unevolved followers is inaccurate. It's a big blurry blob when it should be a nice, cool, mechanical little creature
+// that I designed"): its egg, the clear glass egg on its dark metal legs with its element's crystal inside, one still frame facing the camera: its portrait (img/hd/eggpic_<element>.png,
+// the same model as its sheet baked at three times the pixels: design/evolutions/eggpics.js); while the portrait loads, the frame of its sheet the game draws it from (js/hdsprites.js).
+// NO ELEMENT and an element with no egg of its own the grey crystal, WATER's tinted as the game tints it (HD_EGG_TINT). Every small picture of a follower is drawn here (the roster's
+// plates, the squad bar, the member card, the INFO card, the talking box...). Till then a glossy orb in the element's colour, kept now only while neither has loaded (drawn again when one
+// comes, unless the canvas has been given another follower meanwhile). As the game draws it on the floor (js/hdsprites.js drawHdEgg): a soft shadow at its feet, and its crystal's glow in its
+// element's colour (none with NO ELEMENT, unlit). The facing, the fit, the shadow's and the glow's sizes the agent's, provisional
+const CC_EGG_PIC = { row: 1, col: 0, fit: 0.8, wait: 300, tries: 40, ground: [90, 206], core: [90, 86], shadow: [56, 17, 0.5], glow: [34, 0.55] };   // (ground, core: where the feet and the crystal are in a portrait, px; shadow: half its width and height, its darkness; glow: its radius, its strength)
+function _ccEggPic(cv, f) {
+    if (typeof _hdImg !== "function") return 0;
+    const el = f.element, own = typeof HD_ELEMENTS !== "undefined" && HD_ELEMENTS.indexOf(el) >= 0, tint = !own && typeof HD_EGG_TINT !== "undefined" ? HD_EGG_TINT[el] : null, key = own ? el : "neutral";
+    const pic = _hdImg("eggpic_" + key), sheet = pic || typeof HD_BOX === "undefined" || !HD_BOX.egg ? null : _hdImg("egg_" + key); if (!pic && !sheet) return 0;
+    const g = cv.getContext && cv.getContext("2d"); if (!g) return 0; const B = pic ? { x: 0, y: 0, w: pic.naturalWidth || pic.width, h: pic.naturalHeight || pic.height } : { x: CC_EGG_PIC.col * HD_BOX.egg.cw, y: CC_EGG_PIC.row * HD_BOX.egg.ch, w: HD_BOX.egg.cw, h: HD_BOX.egg.ch };
+    const W = cv.width, H = cv.height, k = Math.min(W / B.w, H / B.h) * CC_EGG_PIC.fit;
+    g.clearRect(0, 0, W, H); g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+    const x0 = (W - B.w * k) / 2, y0 = (H - B.h * k) / 2, P = CC_EGG_PIC, rg = typeof g.createRadialGradient === "function";
+    if (pic && rg) { const S = P.shadow, gx = x0 + P.ground[0] * k, gy = y0 + P.ground[1] * k, gr = g.createRadialGradient(0, 0, 0, 0, 0, 1); gr.addColorStop(0, "rgba(0,0,0," + S[2] + ")"); gr.addColorStop(1, "rgba(0,0,0,0)");
+        g.save(); g.translate(gx, gy); g.scale(S[0] * k, S[1] * k); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1, 0, Math.PI * 2); g.fill(); g.restore(); }   // (the shadow at its feet, under it)
+    g.drawImage(pic || sheet, B.x, B.y, B.w, B.h, x0, y0, B.w * k, B.h * k);
+    const def = pic && rg && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(e => e.id === el) : null, gc = def ? (def.none ? null : def.color) : pic && rg && el !== "none" ? "#b4bcc8" : null;
+    if (gc) { const R = P.glow[0] * k, cx = x0 + P.core[0] * k, cy = y0 + P.core[1] * k, gr = g.createRadialGradient(cx, cy, 0, cx, cy, R); gr.addColorStop(0, gc); gr.addColorStop(1, "rgba(0,0,0,0)");
+        g.save(); g.globalAlpha = P.glow[1]; g.fillStyle = gr; g.fillRect(cx - R, cy - R, R * 2, R * 2); g.restore(); }   // (its crystal's glow, as on the floor; js/hdsprites.js: 0.4 to 0.55 there, breathing)
+    if (tint) { g.globalCompositeOperation = "source-atop"; g.globalAlpha = 0.45; g.fillStyle = tint; g.fillRect(0, 0, W, H); }   // (as js/hdsprites.js _hdTinted washes the sheet)
+    g.restore(); return pic ? 2 : 1;   // (2 the portrait; 1 the sheet's frame only, the portrait tried again; 0 nothing yet)
+}
 function _ccThumb(cv, f) {
-    const g = cv.getContext && cv.getContext("2d"); if (!g) return; g.clearRect(0, 0, cv.width, cv.height);
+    const g = cv.getContext && cv.getContext("2d"); if (!g) return; g.clearRect(0, 0, cv.width, cv.height); cv._ccEggFor = null;
     const d = f.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[f.evolved] : null, im = d && typeof _evoImg === "function" ? _evoImg(d) : null;
-    if (im) { try { const C = d.cell || 144, k = C / 144; evoCellPart(g, im, d.sheet, C, 0, 2, 8 * k, 6 * k, 128 * k, 128 * k, 0, 0, cv.width, cv.height); return; } catch (e) {} }   // (the form's own cell: the Electro Skink's is 192)
+    if (im) { try { const C = d.cell || 144, k = C / 144; evoCellPart(g, im, d.sheet, C, 0, 2, (cv.width > 72 ? 17 : 8) * k, (cv.width > 72 ? 13 : 6) * k, (cv.width > 72 ? 110 : 128) * k, (cv.width > 72 ? 112 : 128) * k, 0, 0, cv.width, cv.height); return; } catch (e) {} }   // (the form's own cell: the Electro Skink's is 192)
+    if (!d) { let got = 0; try { got = _ccEggPic(cv, f); } catch (e) {} if (got === 2) return;
+        if (typeof _hdImg === "function" && typeof setTimeout === "function") { cv._ccEggFor = f; let n = 0; const again = () => { if (cv._ccEggFor !== f) return; let ok = 0; try { ok = _ccEggPic(cv, f); } catch (e) {} if (ok === 2) cv._ccEggFor = null; else if (++n < CC_EGG_PIC.tries) setTimeout(again, CC_EGG_PIC.wait); }; setTimeout(again, CC_EGG_PIC.wait); }
+        if (got) return; }   // (its portrait still loading: the sheet's frame, else the orb below, meanwhile)
     g.save(); const k = cv.width / 72; if (k !== 1) g.scale(k, k);   // (drawn for 72 px: the carousel's big picture is the same, scaled, and an egg's is a glossy orb)
     g.fillStyle = _ccColour(f.element); g.globalAlpha = 0.85; g.beginPath();
     {
@@ -886,6 +1031,9 @@ function _ccDrawSettings(side) {
     const one = _ccFocus; if (!one) { _ccDD = null; return; }
     if (one === CC_YOU) { _ccDrawYouSettings(side); return; }
     const sel = [one], S = ccSelectionSummary(sel);
+    if (ccGlass() && _ccPop) { const r0 = _ccEl("div", "cc-row cc-poprow"); side.appendChild(r0);
+        r0.appendChild(_ccBtn("\u25c2 ALL FOLLOWERS", "#8fe3ff", false, () => ccPopClose(), "wide"));
+        r0.appendChild(_ccBtn("INDEX \u25b8", "#ffd23f", false, () => { if (typeof unitInfoOpen === "function") unitInfoOpen(one); }, "wide")); }
     _ccDrawTeamPos(side, one);
     _ccDrawStyles(side, S, sel, true);
     if (ccGlass()) { if (typeof equipSpecialDraw === "function") equipSpecialDraw(side, one); }   // (THE GLASS ROSTER: its two equip cards are tabs on its picture, _ccEqTabs; its SPECIAL ATTACK stays here)
@@ -911,6 +1059,7 @@ function _ccDrawTeamPos(side, f) {
 }
 // the settings column for the player's card (CC_YOU): YOUR SLOT 1 and YOUR SLOT 2 (js/cardsui.js), then what the player is (its class, its rank, its health)
 function _ccDrawYouSettings(side) {
+    if (ccGlass() && _ccPop) { const r0 = _ccEl("div", "cc-row cc-poprow"); side.appendChild(r0); r0.appendChild(_ccBtn("\u25c2 ALL FOLLOWERS", "#8fe3ff", false, () => ccPopClose(), "wide")); }
     if (typeof equipPlayerRosterDraw === "function") equipPlayerRosterDraw(side);
     const cls = typeof playerClass === "function" ? playerClass() : null, H = _ccYouHits(), idx = _ccEl("div", "cc-stats");
     idx.appendChild(_ccEl("div", "cc-sec", "YOU"));

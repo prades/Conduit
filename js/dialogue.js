@@ -159,7 +159,7 @@ function _dlgPortrait(L, cx, cy, s, f) {
         if (img) { ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.ellipse(cx, cy + s * 0.37, s * 0.24, s * 0.09, 0, 0, Math.PI * 2); ctx.fill(); _hdBlit(ctx, img, HD_BOX.player, typeof hdCol === "function" ? hdCol(false, f) : 0, typeof hdRow === "function" ? hdRow(1, 1) : 0, cx, cy + s * 0.37, s * 0.0075); return; }
     }
     if (who === "sidequest" && typeof sqPortrait === "function") { sqPortrait(cx, cy, s, f); return; }
-    if (who && typeof who === "object" && who.isRobot) { const cv = _dlgRobotPic(L.col); if (cv) { ctx.drawImage(cv, cx - s * 0.46, cy - s * 0.5, s * 0.92, s * 0.92); return; } }
+    if (who && typeof who === "object" && who.isRobot) { const cv = _dlgRobotPic(L.col, who.id); if (cv) { ctx.drawImage(cv, cx - s * 0.46, cy - s * 0.5, s * 0.92, s * 0.92); return; } }
     if (who && typeof who === "object" && !who.isRobot && typeof _ccThumb === "function" && typeof document !== "undefined" && document.createElement) {
         const ready = !(who.evolved && typeof EVOLUTIONS !== "undefined" && EVOLUTIONS[who.evolved] && typeof _evoImg === "function" && !_evoImg(EVOLUTIONS[who.evolved]));   // (its sheet still loading: drawn again next frame, then kept)
         if (!L.cv || !L.cvDone) { const cv = L.cv || document.createElement("canvas"); if (cv) { cv.width = cv.height = 160; try { _ccThumb(cv, who); _dlgSoft(cv); L.cv = cv; L.cvDone = ready; } catch (e) { L.cv = null; } } }
@@ -171,9 +171,69 @@ function _dlgPortrait(L, cx, cy, s, f) {
 }
 // a picture's edge faded out round it (the big portrait stands in its glow, no square behind it)
 function _dlgSoft(cv) { const g = cv.getContext && cv.getContext("2d"); if (!g || !g.createRadialGradient) return; const W = cv.width, gr = g.createRadialGradient(W / 2, W * 0.54, W * 0.3, W / 2, W * 0.54, W * 0.5); gr.addColorStop(0, "#000"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.save(); g.globalCompositeOperation = "destination-in"; g.fillStyle = gr; g.fillRect(0, 0, W, W); g.restore(); }
+// TOASTY'S PICTURE (the owner, 2026-12-23 evening interview, v2: sleek stainless smart toaster, pristine, small, blank black screen with a few
+// smart-breakfast gestures bent into reactions, empty glowing slots, no toast, NO legs — he hovers — a little flush lever, no cord, silent;
+// his 3D body is view3d/robot.js view3dToasty): drawn once on a canvas in the same shapes, holding the READY gesture.
+let _dlgToasty = null;
+function _dlgToastyPic() {
+    if (_dlgToasty) return _dlgToasty; if (typeof document === "undefined" || !document.createElement) return null;
+    const cv = document.createElement("canvas"); cv.width = cv.height = 160; const g = cv.getContext && cv.getContext("2d"); if (!g) return null;
+    const rr = (x, y, w, h, r, fill) => { g.fillStyle = fill; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fill(); };
+    g.save(); g.translate(80, 82); g.rotate(-0.03);   // hovering, a touch cocked: feisty, impatient
+    g.fillStyle = "rgba(255,138,42,0.35)"; g.beginPath(); g.ellipse(0, 66, 46, 9, 0, 0, 6.2832); g.fill();   // the warm underglow he floats on (no legs)
+    g.strokeStyle = "#ffb03a"; g.lineWidth = 3; g.beginPath(); g.ellipse(0, 66, 40, 7, 0, 0, 6.2832); g.stroke();
+    rr(-54, -40, 108, 94, 20, "#dde5ec"); rr(-54, 36, 108, 18, 9, "#ff8a3a");   // pristine stainless body, fire band
+    rr(-40, 52, 80, 8, 4, "#1d2129");   // the hover base, tucked under
+    rr(-46, -50, 92, 15, 7, "#aeb9c4");   // top plate
+    for (const sx of [-23, 23]) { rr(sx - 15, -48, 30, 9, 4, "#1d2129"); rr(sx - 11, -46, 22, 4, 2, "#ff7a26"); }   // empty slots, elements glowing amber. No toast.
+    rr(-44, -32, 88, 70, 12, "#aeb9c4"); rr(-40, -28, 80, 62, 10, "#05070a");   // the blank black screen, steel-rimmed
+    g.fillStyle = "#ffb03a"; g.font = "900 19px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText("READY", 0, -12);   // one gesture, held: readiness
+    for (let i = 0; i < 5; i++) rr(-31 + i * 14, 2, 10, 6, 3, i < 5 ? "#ff7a26" : "rgba(255,176,58,0.25)");   // browning bars, full
+    g.strokeStyle = "#ffe9c9"; g.lineWidth = 4; g.lineCap = "round"; g.beginPath(); g.arc(0, 14, 15, 0.3, Math.PI - 0.3); g.stroke();   // the grin under it
+    rr(54, -24, 4, 34, 2, "#1d2129"); rr(56, -28, 7, 13, 3, "#232830"); rr(56, -28, 7, 4, 2, "#ff8a3a");   // the little lever, almost flush
+    g.restore(); _dlgSoft(cv);
+    return (_dlgToasty = cv);
+}
+// SUDS'S PICTURE (the owner, 2026-12-23: the water robot in the Purification Chamber; his 3D body is view3d/robot.js view3dSuds): drawn once on a canvas in the same shapes —
+// the rounded pressure hull, glass dome over the bubbling filter tank, gill-frond filter pipes, side purification tanks with gauges, porthole eyes, mouth grille, paddle arms.
+let _dlgSuds = null;
+function _dlgSudsPic() {
+    if (_dlgSuds) return _dlgSuds; if (typeof document === "undefined" || !document.createElement) return null;
+    const cv = document.createElement("canvas"); cv.width = cv.height = 160; const g = cv.getContext && cv.getContext("2d"); if (!g) return null;
+    const rr = (x, y, w, h, r, fill) => { g.fillStyle = fill; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fill(); };
+    const ell = (x, y, rx, ry, fill, stroke) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.2832); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = 3; g.stroke(); } };
+    g.save(); g.translate(80, 88);
+    for (const s of [-1, 1]) { rr(s * 34 - 7, 52, 14, 8, 3, "#1d2a33"); }   // skid feet
+    for (const s of [-1, 1]) {   // side purification tanks and paddle arms
+        rr(s * 58 - 13, -18, 26, 62, 12, "#f2e7cf"); rr(s * 58 - 13, 4, 26, 8, 3, "#4fb6ff");
+        ell(s * 58, -24, 10, 10, "#1d2a33"); g.strokeStyle = "#4fb6ff"; g.lineWidth = 3; g.beginPath(); g.moveTo(s * 58, -24); g.lineTo(s * 58 + s * 6, -30); g.stroke();
+        g.strokeStyle = "#6fa8b8"; g.lineWidth = 6; g.beginPath(); g.moveTo(s * 44, 34); g.lineTo(s * 62, 48); g.stroke();
+        g.save(); g.translate(s * 66, 54); g.rotate(s * 0.4); rr(-5, -14, 10, 28, 5, "#4fb6ff"); g.restore();
+    }
+    ell(0, 8, 52, 46, "#bfe3ea", "#6fa8b8");   // the pressure hull
+    g.strokeStyle = "#4fb6ff"; g.lineWidth = 7; g.beginPath(); g.ellipse(0, 8, 50, 44, 0, 0.35, 2.8); g.stroke();   // its water band
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) {   // gill fronds: feathery filter pipes
+        g.strokeStyle = "#4fb6ff"; g.lineWidth = 5; g.lineCap = "round"; g.beginPath();
+        g.moveTo(s * 42, -22 + i * 13); g.quadraticCurveTo(s * 62, -30 + i * 13, s * 72, -42 + i * 15); g.stroke();
+        g.strokeStyle = "#6fa8b8"; g.lineWidth = 3;
+        for (let j = 0; j < 4; j++) { const u = 0.3 + j * 0.2; g.beginPath(); g.moveTo(s * (42 + 30 * u), -22 + i * 13 - 18 * u); g.lineTo(s * (46 + 30 * u), -34 + i * 13 - 18 * u); g.stroke(); }
+    }
+    rr(-24, -58, 48, 18, 7, "#6fa8b8");   // the filter tank
+    g.beginPath(); g.arc(0, -56, 27, Math.PI, 0); g.closePath(); g.fillStyle = "rgba(191,234,255,0.5)"; g.fill(); g.strokeStyle = "#4fb6ff"; g.lineWidth = 3; g.stroke();   // the glass dome
+    ell(0, -50, 21, 8, "rgba(47,140,255,0.55)");   // clean water in it
+    for (const [bx, by, br] of [[-11, -62, 3.5], [2, -72, 4.5], [12, -60, 3], [-3, -58, 2.5]]) ell(bx, by, br, br, "rgba(232,251,255,0.85)");
+    for (const s of [-1, 1]) { ell(s * 20, -8, 11, 11, "#dff6ff", "#1d2a33"); ell(s * 20, -8, 4, 4, "#1d2a33"); }   // porthole eyes
+    ell(0, 22, 12, 12, null, "#1d2a33");   // the mouth grille
+    g.strokeStyle = "#6fa8b8"; g.lineWidth = 3; for (const mx of [-6, 0, 6]) { g.beginPath(); g.moveTo(mx, 13); g.lineTo(mx, 31); g.stroke(); }
+    g.restore(); _dlgSoft(cv);
+    return (_dlgSuds = cv);
+}
 // A CIRCUIT ROBOT's picture: the Carrier (img/hud/robot-carrier.png, from the robots' review sheet, design/robots/robots-draft1.png), its accents (robot-carrier-accent.png) washed in its style's colour; made once a colour
 const _dlgRobots = {};
-function _dlgRobotPic(col) {
+function _dlgRobotPic(col, id) {
+    if (id === "carrier_fire") return _dlgToastyPic();   // TOASTY (2026-12-23): his own picture, drawn below; the other robots keep the Carrier's
+    if (id === "suds") return _dlgSudsPic();   // SUDS (2026-12-23): his own picture, drawn above
     if (_dlgRobots[col]) return _dlgRobots[col]; if (typeof document === "undefined" || !document.createElement) return null;
     const im = _dlgImg("img/hud/robot-carrier.png"), ac = _dlgImg("img/hud/robot-carrier-accent.png"); if (!im || !ac) return null;
     const cv = document.createElement("canvas"), t = document.createElement("canvas"); cv.width = cv.height = t.width = t.height = 160; const g = cv.getContext("2d"), h = t.getContext("2d"); if (!g || !h) return null;

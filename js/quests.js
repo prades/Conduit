@@ -41,7 +41,10 @@ const QUEST_PURIFY = {
     closing: 1500,       // frames the closing line stays on the plate (25 s)
     gate: "sewer_gate_boss", sample: "pk_sewer_sample", puzzle: "sewer_sample", room: "sewers", outfall: "sewer_outfall",
 };
-const QUEST_FRESH = { purify: () => ({ discoveredAt: 0, puzzleAt: 0, puzzleHow: "", samplesAt: 0, turnedInAt: 0, moduleAt: 0, gateAt: 0, installedAt: 0, purifiedAt: 0, bossStartedAt: 0, bossResolvedAt: 0, bossOutcome: "", bossDefeated: 0, cycleLeft: 0, closeLeft: 0, drops: 0, antKills: 0, nestSeenAt: 0, trioAt: 0, trioKills: 0, trioDeadAt: 0, queenOutAt: 0 }) };   // (nestSeenAt: the first time you stood in the Nest, js/population.js; trioAt, trioKills, trioDeadAt, queenOutAt: the ambush, QUEST_PURIFY.trio)
+const QUEST_FRESH = { purify: () => ({ discoveredAt: 0, puzzleAt: 0, puzzleHow: "", samplesAt: 0, turnedInAt: 0, moduleAt: 0, gateAt: 0, installedAt: 0, purifiedAt: 0, bossStartedAt: 0, bossResolvedAt: 0, bossOutcome: "", bossDefeated: 0, cycleLeft: 0, closeLeft: 0, drops: 0, antKills: 0, nestSeenAt: 0, trioAt: 0, trioKills: 0, trioDeadAt: 0, queenOutAt: 0 }),
+    // SUDS's insects (the owner, 2026-12-23; js/circuit.js CIRCUIT_INSECTS): startedAt, the kinds caught (`caught`, their ids comma-joined so the save's shape stays numbers and
+    // strings), and the reward given (rewardAt, rewardCard: the first-tier equipment card chosen)
+    suds: () => ({ startedAt: 0, caught: "", rewardAt: 0, rewardCard: "" }) };   // (nestSeenAt: the first time you stood in the Nest, js/population.js; trioAt, trioKills, trioDeadAt, queenOutAt: the ambush, QUEST_PURIFY.trio)
 
 function _questFrame() { return typeof frame !== "undefined" ? frame : 0; }
 function _questNow() { return typeof techClock === "number" ? techClock : _questFrame(); }   // the play clock (saved; nothing passes while the game is closed)

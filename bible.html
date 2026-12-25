@@ -174,7 +174,7 @@
     <h1>Conduit</h1>
     <div class="subtitle">The game bible</div>
     <p class="lede">The Crystal runs a tournament in its facility. Gather three followers, build a deck, and challenge its robots to card battles on a floor of hexagons.</p>
-    <div class="facts"><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="Object.keys(CARD_CHANCE).length">81</span></b><span>tactic cards</span></div><div class="fact" style="--c:var(--electric)"><b><span class="n" data-k="Object.keys(EQUIP_CARDS).length">128</span></b><span>equip cards</span></div><div class="fact" style="--c:var(--violet)"><b><span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">9</span></b><span>elements</span></div><div class="fact" style="--c:var(--toxic)"><b><span class="n" data-k="Object.values(EVOLUTIONS).filter(function (e) { return !e.legacy &amp;&amp; !e.aside; }).length">27</span></b><span>follower forms</span></div><div class="fact" style="--c:var(--red)"><b><span class="n" data-k="CIRCUIT.robots.length">7</span></b><span>robots</span></div><div class="fact" style="--c:var(--ice)"><b><span class="n" data-k="battleStageHexes().cells.length">61</span></b><span>hexes in a battle</span></div><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="FACILITY_MAP.rooms.length">66</span></b><span>rooms</span></div></div>
+    <div class="facts"><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="Object.keys(CARD_CHANCE).length">101</span></b><span>tactic cards</span></div><div class="fact" style="--c:var(--electric)"><b><span class="n" data-k="Object.keys(EQUIP_CARDS).length">128</span></b><span>equip cards</span></div><div class="fact" style="--c:var(--violet)"><b><span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">9</span></b><span>elements</span></div><div class="fact" style="--c:var(--toxic)"><b><span class="n" data-k="Object.values(EVOLUTIONS).filter(function (e) { return !e.legacy &amp;&amp; !e.aside; }).length">27</span></b><span>follower forms</span></div><div class="fact" style="--c:var(--red)"><b><span class="n" data-k="CIRCUIT.robots.length">8</span></b><span>robots</span></div><div class="fact" style="--c:var(--ice)"><b><span class="n" data-k="battleStageHexes().cells.length">61</span></b><span>hexes in a battle</span></div><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="FACILITY_MAP.rooms.length">66</span></b><span>rooms</span></div></div>
     <div class="meta">Rewritten 18 December 2026 for the card game · a number or word with a dotted underline is read from the code (hover or long-press it for where) and checked by <code>tests/bible.js</code></div>
   </div>
 </header>
@@ -274,7 +274,7 @@
       <div class="tbw"><span class="stamp">TO BE WRITTEN</span><h4>The followers and the Carriers</h4>
         <p class="q">What the followers are, why the Crystal makes them, why the Carriers carry eggs, and why a follower fights for you.<br><em>What the game already says:</em>
           “<span class="n" data-k="CIRCUIT_TUTORIAL.lines.three">Three of my creations, fresh out of the Crystal. Hold still. You don't choose them. They choose you.</span>” ·
-          “<span class="n" data-k="CIRCUIT_TUTORIAL.lines.gift.carrier_fire">A deal's a deal. One of my eggs is yours. Pick its class.</span>” (the Fire Carrier)</p></div>
+          “<span class="n" data-k="CIRCUIT_TUTORIAL.lines.gift.carrier_fire">A deal's a deal. One of my eggs is yours. Pick its class — Brawler, Mage, Technician. Quick, before I cool down!</span>” (the Fire Carrier)</p></div>
       <div class="tbw"><span class="stamp">TO BE WRITTEN</span><h4>Side Quest, the holders and their lines</h4>
         <p class="q">Side Quest's and the holders' words, from a character interview still to come. One line is the owner's already, Side Quest's call when a mine goes off in SURGE's match:
           “Wow, that's a nasty hit, and that's a dirty trick by Surge. How's our newcomer gonna overcome this one?”<br><em>What the game already says:</em> nothing: Side Quest is not placed on the
@@ -284,7 +284,7 @@
           “<span class="n" data-k="CIRCUIT_TUTORIAL.lines.better">Better. Now you look like a contestant.</span>” (the tutorial's last line)</p></div>
       <div class="tbw"><span class="stamp">TO BE WRITTEN</span><h4>Names and words</h4>
         <p class="q">The canon names of the floor's areas (those on screen are the agent's, provisional), the robots still to come, and the second robot of the card shop, a cheerful salesbot with no
-          name yet.<br><em>What the game already says:</em> the three robots' names, <span class="n" data-k="CIRCUIT.robots[0].name">FIRE CARRIER</span>,
+          name yet.<br><em>What the game already says:</em> the three robots' names, <span class="n" data-k="CIRCUIT.robots[0].name">TOASTY</span>,
           <span class="n" data-k="CIRCUIT.robots[1].name">ICE CARRIER</span> and <span class="n" data-k="CIRCUIT.robots[2].name">BRAK</span>.</p></div>
     </section>
 
@@ -572,19 +572,19 @@
       </ul>
 
       <h3 id="cards-tactic">Tactic cards</h3>
-      <p>The cards you build a deck from. The code has <span class="n" data-k="Object.keys(CARD_CHANCE).length">81</span>. <b>Implemented</b>, each checked by <code>tests/cardbattle.js</code>;
+      <p>The cards you build a deck from. The code has <span class="n" data-k="Object.keys(CARD_CHANCE).length">101</span>. <b>Implemented</b>, each checked by <code>tests/cardbattle.js</code>;
         the costs and most numbers are the agent's, provisional.</p>
       <ul>
-        <li><b>MODIFY</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;modify&quot;; }).length">31</span>): it goes on one attack of a follower,
+        <li><b>MODIFY</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;modify&quot;; }).length">43</span>): it goes on one attack of a follower,
           you pick which, or on its block. It is not the follower's turn. MODIFY cards stack. A card not struck with is gone with the round.</li>
-        <li><b>ACTION</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;action&quot;; }).length">32</span>): it is the follower's one thing that round.</li>
+        <li><b>ACTION</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;action&quot;; }).length">34</span>): it is the follower's one thing that round.</li>
         <li><b>ACT TWICE</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;twice&quot;; }).length">4</span>): the follower gets a second turn that round. The rare ones.
           <b>It shows as two roster tiles</b>, 1ST and 2ND, an order on each (the owner, 2026-12-19: “a second roster tile for that follower”); RESET on the 2ND takes back the second order alone.</li>
-        <li><b>TEAM</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;team&quot;; }).length">7</span>) and <b>RESONANCE</b>
-          (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;resonance&quot;; }).length">7</span>): below.</li>
+        <li><b>TEAM</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;team&quot;; }).length">10</span>) and <b>RESONANCE</b>
+          (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;resonance&quot;; }).length">10</span>): below.</li>
       </ul>
       <p><b>Who can play it.</b> Most cards: any follower. Some are one class's or one element's only. <b>A class card is free for its class and costs its listed cost + 1, in any energy, for another class</b>
-        (the owner, 2026-12-06: “For the class cards it's free for the class”; “Class card made it cost more for other classes still usable”, “+1 energy”). The class cards are the eleven of the old starter deck:
+        (the owner, 2026-12-06: “For the class cards it's free for the class”; “Class card made it cost more for other classes still usable”, “+1 energy”). The class cards are the eleven of the old starter deck, and FIELD RIG (a Technician's) and SIGHTLINE (a Mage's) from the pros/cons set (2026-12-22, <code>docs/PROS-CONS-CARDS.md</code>):
         a Brawler's, a Mage's or a Technician's.</p>
       <p><b>Seven cards reworked</b> (the owner, 2026-12-19, card by card: “Fun but confusing”, “Too fiddly”, “Not worth a turn”...). <b>Implemented</b>; the robots play them by the same rules.</p>
       <div class="tw"><table>
@@ -832,10 +832,10 @@
         A loss costs nothing.</p>
 
       <h3 id="circuit-robots">The robots</h3>
-      <p><b>Implemented:</b> <span class="n" data-k="CIRCUIT.robots.length">7</span>. Their looks are the Carrier's, each in its style's colour. Every level, deck and place is the agent's, provisional.</p>
+      <p><b>Implemented:</b> <span class="n" data-k="CIRCUIT.robots.length">8</span>. Their looks are the Carrier's, each in its style's colour. Every level, deck and place is the agent's, provisional.</p>
       <div class="tw"><table>
         <tr><th>Robot</th><th>Element</th><th>It sends out</th><th class="num">Level</th><th>Its deck</th><th>Its style, as coded</th></tr>
-        <tr><td><span class="n" data-k="CIRCUIT.robots[0].name">FIRE CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[0].style)">FIRE</span></td>
+        <tr><td><span class="n" data-k="CIRCUIT.robots[0].name">TOASTY</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[0].style)">FIRE</span></td>
           <td><span class="n" data-k="CIRCUIT.robots[0].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">QUILLSTONE</span></td>
           <td class="num"><span class="n" data-k="CIRCUIT.robots[0].level">4</span></td>
           <td><span class="n" data-k="circuitDeckOf(&quot;carrier_fire&quot;, 1).energy.length">10</span> energy (<span class="n" data-k="circuitDeckOf(&quot;carrier_fire&quot;, 1).energy.filter(function (e) { return e === &quot;none&quot;; }).length">2</span> NEUTRAL), <span class="n" data-k="circuitDeckOf(&quot;carrier_fire&quot;, 1).tactics.length">10</span> tactic cards</td>
@@ -855,17 +855,17 @@
         They roam the rim of <a href="#world-arena">the arena</a>'s bowl, each a stretch of its own. Their decks are the agent's, provisional; the owner plays them first.</p>
       <div class="tw"><table>
         <tr><th>Robot</th><th>Element</th><th>Its three followers</th><th>Its style, as coded</th></tr>
-        <tr><td><span class="n" data-k="CIRCUIT.robots[3].name">CORE CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[3].style)">CORE</span></td>
-          <td><span class="n" data-k="CIRCUIT.robots[3].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">JELLY RAM, HORNSHELL, HAMMER SLUG</span></td>
+        <tr><td><span class="n" data-k="CIRCUIT.robots[3].name">SUDS</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[3].style)">WATER</span></td>
+          <td><span class="n" data-k="CIRCUIT.robots[3].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">HYDRA STONE, TIDESTRIDER, DIVEPOD</span></td>
           <td><b>BULWARK.</b> Each follower goes for the one of yours that struck it last. Its most hurt follower blocks while one of yours can reach it (HURT · BLOCKS), the others strike; none steps more than <span class="n" data-k="CIRCUIT_PLAY.core.line">1</span> hex from where it began (HOLDS THE LINE).</td></tr>
-        <tr><td><span class="n" data-k="CIRCUIT.robots[4].name">TOXIC CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[4].style)">TOXIC</span></td>
-          <td><span class="n" data-k="CIRCUIT.robots[4].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">SEEPER, ROTSHARD, BLIGHT SPIDER</span></td>
+        <tr><td><span class="n" data-k="CIRCUIT.robots[4].name">CORE CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[4].style)">CORE</span></td>
+          <td><span class="n" data-k="CIRCUIT.robots[4].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">JELLY RAM, HORNSHELL, HAMMER SLUG</span></td>
           <td><b>BLIGHT.</b> Each follower takes a different one of yours with no status, one status card a hit (SEEP, CONTAGION, NOXIOUS CLOUD); with all of yours poisoned, all on the weakest with FESTER.</td></tr>
-        <tr><td><span class="n" data-k="CIRCUIT.robots[5].name">ELECTRIC CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[5].style)">ELECTRIC</span></td>
-          <td><span class="n" data-k="CIRCUIT.robots[5].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">ELECTRO SKINK, THUNDERHEAD, MANTA RAY</span></td>
+        <tr><td><span class="n" data-k="CIRCUIT.robots[5].name">TOXIC CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[5].style)">TOXIC</span></td>
+          <td><span class="n" data-k="CIRCUIT.robots[5].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">SEEPER, ROTSHARD, BLIGHT SPIDER</span></td>
           <td><b>CHANNELER.</b> It saves its energy on one follower, playing nothing (SAVING · SURGE IN n), until that one can pay for its Ultimate or <span class="n" data-k="CIRCUIT_PLAN.saveMax">3</span> rounds have passed; then every card and cast at once. It goes for your strongest.</td></tr>
-        <tr><td><span class="n" data-k="CIRCUIT.robots[6].name">FLUX CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[6].style)">FLUX</span></td>
-          <td><span class="n" data-k="CIRCUIT.robots[6].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">RIFT MIMIC, VOIDSTAR, GOO PROXY</span></td>
+        <tr><td><span class="n" data-k="CIRCUIT.robots[6].name">ELECTRIC CARRIER</span></td><td><span class="n" data-k="energyLabel(CIRCUIT.robots[6].style)">ELECTRIC</span></td>
+          <td><span class="n" data-k="CIRCUIT.robots[6].forms.map(function (id) { return EVOLUTIONS[id].name; }).join(&quot;, &quot;)">ELECTRO SKINK, THUNDERHEAD, MANTA RAY</span></td>
           <td><b>TRICKSTER.</b> It goes for the one of yours farthest from the others; its first follower that can drags it farther out with VOID PULL, and nothing pushes it back after. A hurt follower walks away (HURT · SLIPS AWAY).</td></tr>
       </table></div>
       <p><b>Every robot plans its round</b> (the owner, 2026-12-20: “make sure that each of the opposing robots have a game plan and can plan out moves and work within the confines of the strategy”).
@@ -890,7 +890,7 @@
       <ul>
         <li><b>Stroll and pause.</b> A Carrier walks to a spot in its area, lingers, and wanders on; it stops while you are near.</li>
         <li><b>It talks</b>, in its style's voice: when you walk up, on the challenge, when it loses, when it wins, and with a win's energy card.
-          The Fire Carrier: “<span class="n" data-k="CIRCUIT.lines.carrier_fire.challenge">Straight at you. No tricks, no waiting!</span>”</li>
+          The Fire Carrier: “<span class="n" data-k="CIRCUIT.lines.carrier_fire.challenge">Lever down, elements hot — straight at you. No tricks, no waiting!</span>”</li>
         <li><b>Its rating and record</b> are on its CHALLENGE? card (<a href="#cards-market">the market</a>).</li>
       </ul>
 
@@ -931,7 +931,7 @@
         <li><b>Every win: shards</b>, by the stage the robot is on: ◆<span class="n" data-k="CIRCUIT.arena.shards.join(&quot;, ◆&quot;)">10, ◆20, ◆30, ◆40</span> (“By stage: 10/20/30/40”, “Shards on
           every win”). A stand-in until the crowd's purse is built (<a href="#betting-designed">betting</a>).</li>
         <li><b>Every win: <span class="n" data-k="CIRCUIT.energy.n">1</span> energy card of its element</b> (“Every win”). The Fire Carrier:
-          “<span class="n" data-k="CIRCUIT.lines.carrier_fire.energy">Here, a fire energy card. Try my element sometime. It hits first.</span>” Brak gives a GROUND card too, once GROUND is met.</li>
+          “<span class="n" data-k="CIRCUIT.lines.carrier_fire.energy">Here — a fire energy card, still warm. Try my element sometime. It hits first.</span>” Brak gives a GROUND card too, once GROUND is met.</li>
         <li><b>The first win at stage 3: a tactic card of its element. The first win at stage 4: a MODIFY card of it</b> (“Stages 3 and 4 only”). Once a robot a stage. Fire: ON A ROLL, INFERNO LASH.
           Ice: MARK, SHATTER. Core: QUAKE, ELEMENTAL BLOCK. Toxic: CONTAGION, CORRODE. Electric: JOLT, AMPED. Flux: VOID PULL, PHASE SWAP (flux has no MODIFY card). Brak: none (GROUND has no tactic
           card).</li>
@@ -1322,7 +1322,7 @@
 
     <section class="part" id="tech" style="--c:var(--teal)">
       <h2>How it's built <small>11</small></h2>
-      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17mx</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
+      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17to</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
 
       <h3 id="tech-files">Pages and tools</h3>
       <div class="tw"><table>
@@ -1445,7 +1445,7 @@
   </main>
 </div>
 
-<footer>Conduit · the game bible · written against build 2026-11-17mx (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
+<footer>Conduit · the game bible · written against build 2026-11-17to (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
 
 <script>
 // each number read from the code says where it comes from; the contents light the part in view; on a narrow screen the contents start folded

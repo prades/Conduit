@@ -12,7 +12,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
-## DECISION: safe after release, a hold cannot repeat at once (2026-12-21, not stamped, over build `2026-11-17mx`, branch `claude/zen-cerf-3m8mq5`)
+## DECISION: safe after release, a hold cannot repeat at once (2026-12-21, build `2026-11-17to`, branch `claude/zen-cerf-3m8mq5`)
 - **Context:** the owner, of a battle with the ICE CARRIER: "it'll like freeze up [...] the turns are skipping because the players are stunned". Measured: its FROST MAW's ABSOLUTE ZERO (up to 3 within 3 hexes, 3 turns, 6 energy, the Maw the fastest) swallowed your squad again the round it was let go, for good; and its RIMESTAR stood out whole turns going for one inside (fixed apart: "None held is prey").
 - **Decision** (asked by a question box; the owner: "Safe after release"): one let go by a hold (ABSOLUTE ZERO, CONSUME), either side's, cannot be held again in the round it is let go nor the next (`CARD_ULT.safeTurns` 2); a card battle only. A hold's card with only such ones in reach says JUST LET GO · SAFE FOR NOW.
 - **Alternatives passed over:** a shorter hold in a battle (1 turn); the robots alone holding back 3 rounds; leaving it.
@@ -5258,3 +5258,10 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - **Decided:** the hand's cap is the Instinct level (the level's part at most six) plus its raises, the turn's draw the level plus the same raises; the bank opens a battle with 1 energy. Supersedes `INSTINCT-BATTLES.md` §9.46's "add nothing at the cap" and §9.44's "Start empty".
 - **The agent's, provisional:** LUCKY DRAW's turn runs from the battle's start through its first draw's turn; UPLINK counts from the moment it is played; the Circuit tutorial's scripted battles open both banks empty (the opening 1 broke battle 1's link lesson).
 - Affected: `js/cardbattle.js`, `js/circuitcards.js`, `js/cubeoptions.js`, `js/cards.js`, `js/cardfan.js`, `tests/cardbattle.js`; `INSTINCT-BATTLES.md` §9.47, `TACTIC-VETTING.md`, `OPEN-QUESTIONS.md`, `FACILITY-CIRCUIT.md` §4 RI. Status: **implemented**, not stamped; `tests/cardbattle.js` THE HAND'S RAISES AND TURN 1.
+
+## 2026-12-21 · The deck's sheet in glass: deck boxes, a builder of your cards and your deck, cards dragged in and out (build `2026-11-17mz`, branch `claude/friendly-thompson-w581x0`)
+- **Asked** (the owner, by question boxes): "Glass + easier"; the collection on the left, the deck a column of tiles or tabs on the right, a toggle for which is seen in full; "Drag in and out"; "Chips + share bar"; "Deck boxes"; of the drafts "A: tiles", "Yes, build it".
+- **Decided:** the DECKS tab in the glass look is the drafted A: deck boxes, then a builder with YOUR CARDS | YOUR DECK in full, the deck's cards as tiles, a card dragged in or out, the chips with − and + and the share bar. No deck rule changed.
+- **Not chosen:** B, the deck's cards as stacked tabs by card type; a tap to add or take out; the chips among the cards; the rows in glass.
+- **The agent's, provisional:** the drag's distances and hold, the words, the tile order, DELETE taking two taps, the IN FULL choice not saved, the sizes and colours.
+- Affected: `js/cardsui.js`, `game.html`, `tests/glass.js`; `UI-STYLE.md`, `OPEN-QUESTIONS.md`. Status: **implemented**, build `2026-11-17mz`; `tests/glass.js` THE DECK'S SHEET IN GLASS. Not seen on an iPad.

@@ -610,7 +610,7 @@ function visibleTilesForDraw() {
 // THE FLOOR'S MARKS THAT ARE PLAY, on the floor tile `obj` whose top corner is at (px, py): pools, fire, acid, auras and the like, and the long-press ring. Drawn after the tile itself;
 // threeD: by THE 3D VIEW (js/view3d.js), into a layer it lays on its own floor, which is its own (so not the facility's coverings and decals, nor the tile's dark: the view has its own)
 function drawFloorTileMarks(obj, px, py, threeD) {
-    if (typeof drawEvoGroundOnTile === "function") drawEvoGroundOnTile(obj.x, obj.y, px, py);   // pools of evolved followers lie on the floor
+    if (!threeD && typeof drawEvoGroundOnTile === "function") drawEvoGroundOnTile(obj.x, obj.y, px, py);   // pools of evolved followers lie on the floor in the 2D game only: in the 3D view the old baked ground sheet is not drawn (the owner, 2026-12-23: the leakage on the ground "shouldn't be" there, it is not part of the 3D model, and the 3D view makes its own ground contact — its shadow under the body)
     if (typeof drawFireOnTile === "function") drawFireOnTile(obj.x, obj.y, px, py);   // burning ground (js/firebombs.js)
     if (!threeD) facilityDrawFloorOn(obj, px, py);   // the facility's floor coverings and decals (js/facilitydecor.js)
     if (typeof drawAcidOnTile === "function") drawAcidOnTile(obj.x, obj.y, px, py);   // a hazard container's acid (js/hazards.js): over the floor's paint, as the serum's pool is
