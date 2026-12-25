@@ -29332,6 +29332,7 @@ function _cbReadPhase(name) {
 function _cbReadReset() { _cbReadFaceClear(); _cbRead.q = []; _cbRead.cur = null; _cbRead.until = 0; _cbRead.skip = false; _cbRead.phase = ""; _cbRead.cards = []; _cbRead.roundEvents = []; _cbRead.holdNext = false; _cbRead.pendingFinish = false; _cbRead.unrevealed = 0; }
 function _cbReadReal() { const E = _cbEls; return !!(E && E.readPhase && E.readPhase.style && E.readPhase.style.setProperty) && !(typeof _simGhost !== "undefined" && _simGhost); }
 function _cbReadHold() { return !!(_cbReadReal() && (_cb.playing || _cbRead.pendingFinish) && !_cbRead.skip && _cbRead.cur && _cbF() < _cbRead.until); }
+function _cbReadWaits() { return !!(_cbRead.pendingFinish || (_cb.playing && _cbRead.holdNext)); }
 function _cbReadTick() {
     const f0 = _cbF();
     if (_cbRead.cur && f0 >= _cbRead.until)
@@ -33234,6 +33235,8 @@ function _cbTurnTick() {
     _cbPushes();
     _cbSlide();
     _cbHoldUntil();
+    if (_cbReadWaits())
+        return;
     if (T.who === "you" && _cbWaitBeat())
         return;
     if (T.who === "you" && _cbChargeFire())

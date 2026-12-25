@@ -793,6 +793,7 @@ function _cbReadPhase(name) {
 function _cbReadReset() { _cbReadFaceClear(); _cbRead.q = []; _cbRead.cur = null; _cbRead.until = 0; _cbRead.skip = false; _cbRead.phase = ""; _cbRead.cards = []; _cbRead.roundEvents = []; _cbRead.holdNext = false; _cbRead.pendingFinish = false; _cbRead.unrevealed = 0; }
 function _cbReadReal() { const E = _cbEls; return !!(E && E.readPhase && E.readPhase.style && E.readPhase.style.setProperty) && !(typeof _simGhost !== "undefined" && _simGhost); }   // (a test stub page has no setProperty: captions record, never gate)
 function _cbReadHold() { return !!(_cbReadReal() && (_cb.playing || _cbRead.pendingFinish) && !_cbRead.skip && _cbRead.cur && _cbF() < _cbRead.until); }
+function _cbReadWaits() { return !!(_cbRead.pendingFinish || (_cb.playing && _cbRead.holdNext)); }   // (the round held for its captions: _cbSpeedNext's next slot, or _cbSpeedFinish; both set only where captions gate, _cbReadReal)
 function _cbReadTick() {
     const f0 = _cbF();
     if (_cbRead.cur && f0 >= _cbRead.until) _cbRead.cur = null;
@@ -2508,6 +2509,7 @@ function _cbTurnTick() {
     _cbPushes();   // (the pushes and pulls of this frame, on the squares: §2.63)
     _cbSlide();
     _cbHoldUntil();   // (the statuses kept as an end time do not run out in real time: §2.52)
+    if (_cbReadWaits()) return;   // (THE CAPTIONS ARE BEING READ: the round's next slot, or its end, waits for them, js/cardbattle.js _cbReadTick; nothing else may take the turn meanwhile. Until 2026-12-25 the lines below took the wait for a round with nobody left to act, gave the enemies a turn of the old kind and threw the orders away)
     if (T.who === "you" && _cbWaitBeat()) return;   // (a follower with nothing to play: its turn is seen, a moment)
     if (T.who === "you" && _cbChargeFire()) return;   // (a charged attack fires at its follower's turn)
     if (T.who === "you" && !_cb.foes.some(_cbFoeOk) && _cb.foes.some(_cbFoeIn)) {   // (every enemy left is held inside one of yours, ABSOLUTE ZERO, CONSUME: nothing to strike; your squad waits a moment, said in the banner, and the round passes)
