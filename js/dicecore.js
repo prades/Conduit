@@ -678,17 +678,10 @@ function diceCorePanel(a, onBack) {
 }
 
 // ── THE BATTLE SLICE (owner 2026-12-24: "build the dice feature", viewable in battles and the roster) ──
-// Rules as directed: first scheduled roll END of round 2 (live round 3), then every two turns; no reroll; face 1 round base,
-// 2 with the LONG FACE upgrade (does nothing on STEADY, never a FUMBLE); damage faces are regular multipliers; COIL = class payoff only (no stall);
-// STEADY neutral and grants a creature-Instinct tick; 3 ticks = a dice upgrade the PLAYER opens from the roster plate and
-// picks BY HAND (never a forced menu, NO auto-select — owner 2026-12-24); no tick cap; KO = a tick; ticks reset after
-// battle; bonus rolls stack uncapped and can land COIL. Player Instinct is untouched (hand size etc).
-// Provisional (agent numbers, owner to tune): POWER x1.25, DOUBLE x2, FLURRY x1.5, BURST x1.25, COIL brawler x1.5 / mage +1 energy
-// and x1.25 / technician clears recharge; incoming cuts BLOCK x0.7 SHELL x0.6 ABSORB x0.65 WOBBLE x0.8 STING x0.75 DRAW-IN x0.85;
-// PHASE eats the first targeted hit; PIERCE ignores block; STRIDE +1 tile a face. Tick sources confirmed (owner 2026-12-24):
-// STEADY roll, COIL roll, KO, holding BLOCK, landing a status, same-element combo, moving closer — each 1 tick, both sides
-// (js/cardbattle.js + js/circuitcards.js). NO tick: signature face, bonus roll, element feeding.
-// The behavior trait is just the type of dice it gets (DICE_TRAIT_LAYOUTS above; mapping provisional). It does not pick upgrades.
+// The rolls: round 1, one a side (yours on the follower you pick); round 3 and every second round after, everyone, in the open, before you plan; no reroll; a face lasts its round. Matching colours
+// link (THE COLOUR LINK, below). An upgrade: 2 energy, one face the colour picked (THE BUILD, below). A face's energy goes onto the one that rolled it.
+// Provisional (agent numbers, owner to tune): POWER x1.25, DOUBLE x2, FLURRY x1.5, BURST x1.25, COIL brawler x1.5 / mage +1 energy and x1.25 / technician clears recharge; incoming cuts BLOCK x0.7
+// SHELL x0.6 ABSORB x0.65 WOBBLE x0.8 STING x0.75 DRAW-IN x0.85; PHASE eats the first targeted hit; PIERCE ignores block; STRIDE +1 tile a face.
 const DICE_BATTLE = { firstRollRound: 3, every: 2,
     mult: { power: 1.25, double: 2, flurry: 1.5, burst: 1.25, fumble: 0.75, venombite: 1.1, stinghit: 1.15, retract: 0.5 },   // FUMBLE: one hurtful face (owner+expert 2026-12-24, provisional x0.75 + recoil below)
     coilMult: { brawler: 1.5, sniper: 1.25, camper: 1 },
@@ -959,7 +952,7 @@ function diceChipButton(a, cls, onTap) {
     const cv = document.createElement("canvas"); cv.width = 96; cv.height = 96; cv.className = "dice-chip-die";
     try { _diceIcon(cv.getContext("2d"), a, diceLiveFaces(a)[0] ? diceLiveFaces(a)[0].face : d.fam.signature); } catch (e) {}
     b.appendChild(cv);
-    if (live || ready) { const s = document.createElement("span"); s.className = "dice-chip-face" + (link ? " link" : ""); s.textContent = ready ? "ROLL" : (link ? "LINK \u00b7 " : "") + live; s.style.color = ready ? "#ffd97a" : diceLiveColor(a); b.appendChild(s); }
+    if (live || ready) { const s = document.createElement("span"); s.className = "dice-chip-face" + (link ? " link" : ""); s.textContent = ready ? "ROLL" : link ? DICE_CATEGORIES[link].label + " LINK" : live;   /* (a link: its colour alone, its shared abilities in the die's panel and the log; the whole list hid the plate's energy) */ s.style.color = ready ? "#ffd97a" : diceLiveColor(a); b.appendChild(s); }
     b.addEventListener("click", ev => { ev.stopPropagation(); if (onTap) onTap(a); else if (ready && cardBattleOpenRoll(a)) return; else diceOpenPanel(a); });
     return b;
 }
