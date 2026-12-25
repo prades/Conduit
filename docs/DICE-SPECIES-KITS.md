@@ -38,11 +38,31 @@
 | Unique | ANOTHER VISITOR | its attacks take the element of the last energy put on it |
 | Empty | CALM FIRST | if it does not move **and** does not attack this round, its Ultimate costs 2 less next round (the owner: "You have to make it where it doesn't move or attack calm 1st is cool") |
 
-## MOLLUSK (in progress)
+## MOLLUSK (decided 2026-12-25)
 | Slot | Pick | What it does |
 |---|---|---|
 | AGGRESSION | SHUTS ON IT | the first enemy to hit it from beside is caught **at once** and cannot move until the end of next round (the owner: "that way you can trap those pesky spine legs from tapping and getting away": it stops BITE, STEP BACK) |
 | ESCAPE | ONE ROOM DEEPER | no single hit takes more than a fifth of its health; its own attacks do half |
 | MOVEMENT | DRAGS THE HOUSE | it may move 1 hex and block in one order |
+| BRACE | SHUT LID | if it does not attack, 40% less damage and no bad status gets in |
+| Unique | ROOM FOR TWO | the most hurt ally beside it shelters inside: hits on that ally land on it, 40% weaker |
+| Empty | CLOSED EARLY | block cards cost it nothing |
 
-**Open:** the mollusk's BRACE, unique and empty faces; JELLY; DRONE.
+## JELLY (decided 2026-12-25)
+| Slot | Pick | What it does |
+|---|---|---|
+| AGGRESSION | DENT COMES BACK | its attack adds a quarter of the damage it took last round |
+| ESCAPE | DENT AND SLIDE | the first hit does 25% less and slides it 1 hex straight away |
+| MOVEMENT | POURS THROUGH | it can move straight through others |
+| BRACE | RIPPLES ON | a third of every hit passes to whoever stands right behind it, friend or enemy |
+| Unique | ON DISPLAY | its attack counts as its own element or the last that hit it, whichever works better |
+| Empty | PASSES IT ON | the next MODIFY card costs 1 less on it and 1 less on one ally beside it (the species that shares) |
+
+## DRONE (in progress)
+| Slot | Pick | What it does |
+|---|---|---|
+| AGGRESSION | ONE TRACK | 30% harder on the same enemy it attacked last time |
+| MOVEMENT | DOCKS ON | it can fly to any free hex beside an ally within 5 hexes |
+| BRACE | REROUTES POWER | each energy on it cuts damage by 10%, up to 30% |
+
+**Open:** the drone's ESCAPE (the first three options turned down), unique and empty faces.
