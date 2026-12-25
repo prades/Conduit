@@ -34,7 +34,7 @@ const EQUIP = { followerSlots: 2, playerSlots: 2, startPick: 3, unlockCost: 1000
 
 // The five subclasses.
 const EQUIP_SUBCLASSES = [
-    { id: "spinelegged", label: "SPINE-LEGGED" }, { id: "mollusk", label: "MOLLUSK" }, { id: "elemental", label: "ELEMENTAL" }, { id: "drone", label: "DRONE" }, { id: "jelly", label: "JELLY" },
+    { id: "spinelegged", label: "SPINE-LEGGED" }, { id: "mollusk", label: "MOLLUSK" }, { id: "elemental", label: "ELEMENTAL" }, { id: "drone", label: "DRONE" }, { id: "jelly", label: "JELLY" }, { id: "golem", label: "GOLEM" },   // GOLEM (owner 2026-12-24): Igloo Skater, Adobe, Hydra Stone, Rotshard — built things; no golem species cards yet (open)
 ];
 // Which subclass each evolved form is (js/evolution.js EVOLUTIONS ids): the user's consolidated roster chart, with the game's spellings (Sonic Orb is the Static Orb, Seaper the Seeper, Emberhood the Ember Hood, Void Star the Voidstar,
 // Horn Shell the Hornshell, Rime Star the Rimestar, Thermite Brawler the Thermite Burrower). The ten retired forms (EVOLUTIONS marked legacy) are not in it: they have none.
@@ -43,10 +43,10 @@ const EQUIP_SUBCLASSES = [
 // BRACER, PINCER CLAMP, TIDE SHELL: their ids kept, for saves).
 const EQUIP_FORM_SUBCLASS = {
     quillstone: "spinelegged", staticorb: "drone", mimic: "jelly", jellyram: "jelly", seeper: "spinelegged", maw: "elemental", electroskink: "spinelegged", sundew: "mollusk",   // the brawlers (SUNDEW, BLOOM's: a mollusk, docs/CONVERSION.md §2)
-    embercowl: "elemental", thunderhead: "elemental", voidstar: "mollusk", hornshell: "mollusk", rotshard: "elemental", rimestar: "drone", shrub: "elemental",   // the mages (the THORNWHIP, BLOOM's: the lotus lantern's Elemental, kept)
-    dustjaw: "mollusk", adobe: "elemental", dustfeeler: "spinelegged",   // THE GROUND LINE (the owner, 2026-12-12, a question box naming each creature: "DUSTJAW: Mollusk", "ADOBE: Elemental", "DUST FEELER: Spine-legged"; docs/GROUND-LINE.md §5.3)
-    hydrastone: "elemental", tidestrider: "spinelegged", divepod: "drone",   // THE WATER LINE (the owner, 2026-11-29, a question box: the Hydra Stone Elemental, the Tidestrider Spine-legged, the Divepod Drone; docs/WATER-LINE.md)
-    thermite: "drone", hovershell: "mollusk", gooproxy: "jelly", hammerslug: "mollusk", blightspider: "spinelegged", igloo: "elemental", coralcrab: "spinelegged",   // the technicians (the CORAL CRAB, BLOOM's: Spine-legged, it was Crustacean, docs/CONVERSION.md §2; the MANTA RAY, id hovershell, a Mollusk: the owner, 2026-11-23, "This creature is mollusk type"; the Hover Shell before it was a Drone)
+    embercowl: "elemental", thunderhead: "elemental", voidstar: "mollusk", hornshell: "mollusk", rotshard: "golem", rimestar: "drone", shrub: "elemental",   // the mages (the THORNWHIP, BLOOM's: the lotus lantern's Elemental, kept)
+    dustjaw: "mollusk", adobe: "golem", dustfeeler: "spinelegged",   // THE GROUND LINE (the owner, 2026-12-12, a question box naming each creature: "DUSTJAW: Mollusk", "ADOBE: Elemental", "DUST FEELER: Spine-legged"; docs/GROUND-LINE.md §5.3)
+    hydrastone: "golem", tidestrider: "spinelegged", divepod: "drone",   // THE WATER LINE (the owner, 2026-11-29, a question box: the Hydra Stone Elemental, the Tidestrider Spine-legged, the Divepod Drone; docs/WATER-LINE.md)
+    thermite: "drone", hovershell: "jelly", gooproxy: "jelly", hammerslug: "mollusk", blightspider: "spinelegged", igloo: "golem", coralcrab: "golem",   // the technicians (the CORAL CRAB, BLOOM's: Spine-legged, it was Crustacean, docs/CONVERSION.md §2; the MANTA RAY, id hovershell, a Jelly: the owner, 2026-12-24, "the manta ray should be a jelly" (it was a Mollusk since 2026-11-23, a Drone before that))
 };
 // A card's rarity, lowest first: the names are the older doc's, shown as bars lit one for each step (js/cardsui.js).
 const EQUIP_RARITIES = [
@@ -130,11 +130,11 @@ function equipEffectText(fx) {
             : t.kind === "glass_cannon" ? "TACTIC: +" + _equipPct(t.bonus) + " DAMAGE, BUT ITS BLOCK CUTS ONLY " + _equipPct(t.block)
             : t.kind === "gambler" ? "TACTIC: EACH HIT DOES " + _equipPct(t.low) + " OR " + _equipPct(t.high) + " OF ITS DAMAGE, BY CHANCE"
             : t.kind === "last_stand" ? "TACTIC: UNDER A THIRD OF ITS HEALTH, A HIT IT BLOCKS DOES NOTHING"
-            : t.kind === "lucky_draw" ? (_eqHand() ? "TACTIC: ONCE A BATTLE, YOU DRAW ONE EXTRA TACTIC CARD" : "TACTIC: ONE MORE OF ITS CLASS'S CHANCE CARDS IN ITS DECK")
-            : t.kind === "sleight" ? (_eqHand() ? "TACTIC: YOUR HAND DRAWS ONE MORE TACTIC CARD EACH ROUND" : "TACTIC: IT IS DEALT A HAND OF " + (3 + t.extra) + " CARDS, NOT 3")
-            : t.kind === "stacked_deck" ? (_eqHand() ? "TACTIC: YOU SEE WHICH TACTIC CARD YOU WILL DRAW NEXT ROUND" : "TACTIC: ITS FIRST HAND OF A BATTLE ALWAYS HOLDS A CHANCE CARD")
+            : t.kind === "lucky_draw" ? (_eqHand() ? "TACTIC: ON A BATTLE'S FIRST TURN YOUR HAND HOLDS ONE MORE AND YOU DRAW ONE MORE" : "TACTIC: ONE MORE OF ITS CLASS'S CHANCE CARDS IN ITS DECK")
+            : t.kind === "sleight" ? (_eqHand() ? "TACTIC: YOUR HAND HOLDS ONE MORE AND YOU DRAW ONE MORE EACH TURN (ONE SLEIGHT COUNTS)" : "TACTIC: IT IS DEALT A HAND OF " + (3 + t.extra) + " CARDS, NOT 3")
+            : t.kind === "stacked_deck" ? (_eqHand() ? "TACTIC: YOU SEE YOUR DECK'S TOP CARD, THE NEXT YOU DRAW" : "TACTIC: ITS FIRST HAND OF A BATTLE ALWAYS HOLDS A CHANCE CARD")
             : t.kind === "second_wind" ? (_eqHand() ? "TACTIC: THE FIRST TIME IT FALLS UNDER A THIRD OF ITS HEALTH IN A BATTLE, A PERFECT BLOCK COMES TO YOUR HAND" : "TACTIC: THE FIRST TIME IT IS UNDER A THIRD OF ITS HEALTH IN A BATTLE, IT IS DEALT A PERFECT BLOCK")
-            : t.kind === "finisher" ? (_eqHand() ? "TACTIC: WHEN IT DEFEATS AN ENEMY, YOU DRAW A TACTIC CARD AT ONCE" : "TACTIC: AFTER IT DEFEATS AN ENEMY, ITS NEXT HAND HOLDS AN EXTRA CHANCE CARD")
+            : t.kind === "finisher" ? (_eqHand() ? "TACTIC: WHEN IT DEFEATS AN ENEMY, YOU DRAW A CARD AT ONCE" : "TACTIC: AFTER IT DEFEATS AN ENEMY, ITS NEXT HAND HOLDS AN EXTRA CHANCE CARD")
             : t.kind === "encore" ? "TACTIC: AFTER ITS ULTIMATE, ITS METER STARTS AT " + t.start + "%, NOT EMPTY"
             : t.kind === "showstopper" ? "TACTIC: EACH HIT IT BLOCKS ADDS " + t.gain + "% TO ITS ULTIMATE METER"
             : t.kind === "sapper" ? "TACTIC: ITS HIT ON A BLOCKING ENEMY ENDS THAT BLOCK"
@@ -462,8 +462,8 @@ function _equipShort(c) {
         : t.kind === "flanker" ? "FLANKING: +" + _equipPct(t.bonus) + " DAMAGE" : t.kind === "frontliner" ? "IN FRONT: \u2212" + _equipPct(t.cut) + " DAMAGE TAKEN" : t.kind === "hit_and_run" ? "ATTACKS, THEN STEPS BACK"
         : t.kind === "follow_up" ? "AFTER AN ALLY'S HIT: +" + _equipPct(t.bonus) : t.kind === "shatter" ? "+" + _equipPct(t.bonus) + " TO SLOWED OR STUNNED" : t.kind === "berserk" ? "HURT: UP TO +" + _equipPct(t.max) + " DAMAGE"
         : t.kind === "glass_cannon" ? "+" + _equipPct(t.bonus) + " DAMAGE, WEAKER BLOCK" : t.kind === "gambler" ? "HITS " + _equipPct(t.low) + " OR " + _equipPct(t.high) : t.kind === "last_stand" ? "LOW HEALTH: PERFECT BLOCKS"
-        : t.kind === "lucky_draw" ? (_eqHand() ? "ONCE: AN EXTRA TACTIC CARD" : "ONE MORE CHANCE CARD") : t.kind === "sleight" ? (_eqHand() ? "+1 TACTIC CARD A ROUND" : "A HAND OF " + (3 + t.extra)) : t.kind === "stacked_deck" ? (_eqHand() ? "SEE YOUR NEXT TACTIC CARD" : "FIRST HAND: A CHANCE CARD") : t.kind === "second_wind" ? "LOW HEALTH: A PERFECT BLOCK"
-        : t.kind === "finisher" ? (_eqHand() ? "A KILL: DRAW A TACTIC CARD" : "A KILL: AN EXTRA CHANCE CARD") : t.kind === "encore" ? "AFTER ITS ULTIMATE: METER " + t.start + "%" : t.kind === "showstopper" ? "BLOCKED HIT: +" + t.gain + "% METER"
+        : t.kind === "lucky_draw" ? (_eqHand() ? "FIRST TURN: +1 HAND" : "ONE MORE CHANCE CARD") : t.kind === "sleight" ? (_eqHand() ? "+1 HAND, +1 DRAW" : "A HAND OF " + (3 + t.extra)) : t.kind === "stacked_deck" ? (_eqHand() ? "SEE YOUR DECK'S TOP CARD" : "FIRST HAND: A CHANCE CARD") : t.kind === "second_wind" ? "LOW HEALTH: A PERFECT BLOCK"
+        : t.kind === "finisher" ? (_eqHand() ? "A KILL: DRAW A CARD" : "A KILL: AN EXTRA CHANCE CARD") : t.kind === "encore" ? "AFTER ITS ULTIMATE: METER " + t.start + "%" : t.kind === "showstopper" ? "BLOCKED HIT: +" + t.gain + "% METER"
         : t.kind === "sapper" ? "ITS HIT ENDS AN ENEMY'S BLOCK" : t.kind === "shield_bash" ? "BLOCK: PUSHES ENEMIES BESIDE IT" : ""; }
     const p = c.proc;
     if (p) { if (p.kind === "attuned") return _equipPct(p.chance) + " PER HIT: ITS ELEMENT'S STATUS"; const w = _EQUIP_STATUS_WORDS[p.kind]; return w ? _equipPct(p.chance) + " PER HIT TO " + w : ""; }
@@ -598,8 +598,8 @@ function equipWriteOwned() {
 function equipUnlockWhyNot(id) {
     const c = equipCard(id); if (!c) return "NO SUCH CARD";
     if (equipOwns(id)) return "ALREADY UNLOCKED";
-    if (equipAllForGood()) return "FROM A PACK OR THE CARD SHOP";   // (the new game: a card is yours for good when you get it; nothing to unlock. The words the agent's)
-    { const pk = equipPackOf(c); if (pk && pk.unlockNeedsFind && !equipIsFound(id)) return "FIND IT IN A PACK FIRST"; }
+    if (equipAllForGood()) return "FROM THE CARD SHOP OR A QUEST";   // (the new game: a card is yours for good when you get it; nothing to unlock; equipment cards are in no pack since 2026-12-23. The words the agent's)
+    // (equipment cards are in no pack since 2026-12-23, equipPackPool: no card has to be found in one before it can be kept)
     const have = typeof shardCount === "number" ? shardCount : 0;
     return have < EQUIP.unlockCost ? "NEED ◆" + (EQUIP.unlockCost - have) + " MORE" : null;
 }
@@ -1275,11 +1275,15 @@ function equipDewburst(f) {
 }
 // BLOOM'S MEND MADE BIGGER (build 2026-11-09a; js/elements.js elementMend asks): its wearer's SAP VEIN or NECTAR HEART (+ their share) and, at its chance, DEWBURST (× its mult). { k: the multiple, dew: DEWBURST rolled }
 function bloomMendMult(src) { const dew = equipDewburst(src); return { k: (1 + Math.max(0, equipBonus(src, "mend") || 0)) * dew, dew: dew > 1 }; }
-function equipPackPool(pack) { pack = pack || EQUIP_PACK; return Object.values(equipCards()).filter(c => !c.test && equipBloomReady(c) && c.pack === pack.id && pack.kinds.indexOf(c.kind) >= 0 && (!pack.eligible || pack.eligible.indexOf(c.rarity) >= 0) && !!pack.rarities && pack.rarities[c.rarity] > 0); }
+// EQUIPMENT CARDS ARE IN NO PACK (the owner, 2026-12-23: "remove equipment cards from the packs", with SUDS's insect quest paying a first-tier one): a pack deals its energy
+// cards and its tactic cards for your decks (equipPackTactics) and nothing else. Owned equipment cards are kept, the shop's singles still sell them, and quest and robot
+// prizes still give them; only the packs' pool is empty. (It was: every equip card naming the pack, of its kinds and rarities.)
+function equipPackPool(pack) { return []; }
 // THE TACTIC CARDS A PACK DEALS (step 5 of the Instinct battles, build 2026-11-17fw; js/decks.js): every tactic card whose rarity (by its cost) the pack's odds allow, as cards of the deck's keys ("tactic:<id>"), rolled
 // with the equip cards as one pool (the owner: "the 4 others mix tactic cards and the older equip cards by the pack's odds"); sold as singles by the card shop (shopSinglesKeys)
-function equipPackTactics(pack) { pack = pack || EQUIP_PACK; if (!pack.tactics || typeof tacticIds !== "function" || typeof tacticCardOf !== "function") return []; return tacticIds().filter(id => typeof tacticBanned !== "function" || !tacticBanned(id)).map(tacticCardOf).filter(c => c && (!pack.eligible || pack.eligible.indexOf(c.rarity) >= 0) && !!pack.rarities && pack.rarities[c.rarity] > 0); }
-function equipPackDeals(pack) { return equipPackPool(pack).concat(equipPackTactics(pack)); }   // (everything a pack can deal: its equip cards and its tactic cards)
+// dice-effect cards (TEMPER, dice:true) are the second pack's only (owner 2026-12-24); the dice pack proper is not built yet
+function equipPackTactics(pack) { pack = pack || EQUIP_PACK; if (!pack.tactics || typeof tacticIds !== "function" || typeof tacticCardOf !== "function") return []; return tacticIds().filter(id => (typeof tacticBanned !== "function" || !tacticBanned(id)) && !(tacticDef(id) && tacticDef(id).dice && pack.id !== "series2")).map(tacticCardOf).filter(c => c && (!pack.eligible || pack.eligible.indexOf(c.rarity) >= 0) && !!pack.rarities && pack.rarities[c.rarity] > 0); }
+function equipPackDeals(pack) { return equipPackPool(pack).concat(equipPackTactics(pack)); }   // (everything a pack can deal: its tactic cards for your decks; no equipment cards since 2026-12-23, equipPackPool)
 function equipPackCard(id) { return equipCard(id) || (typeof deckKeyKind === "function" && deckKeyKind(id) === "tactic" && typeof tacticCardOf === "function" ? tacticCardOf(deckKeyId(id)) : null); }   // (a dealt id as a card: an equip card, or a tactic card by its deck key)
 function equipPackIsTactic(id) { return typeof deckKeyKind === "function" && deckKeyKind(id) === "tactic"; }
 // the ids a pack deals (in no set order), or null when it cannot be made (nor from a pack that is not on sale)

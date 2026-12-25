@@ -6,7 +6,7 @@
 
 // The build this file belongs to — the same as window.__PAGE_BUILD and the
 // ?v= on every script tag in game.html (the boot check compares them).
-const BUILD_VERSION = "2026-11-17lk";
+const BUILD_VERSION = "2026-11-17ua";
 // The address a picture is loaded from, by its .png path (build 2026-11-11c; tools/images.js): the one js/imgmap.js names (the picture's lossless WebP copy where that is smaller) with a
 // fingerprint of the picture, so a new build does not make a player download every picture again; a picture the map does not have yet: its path and the build.
 function imgSrc(p) { const m = typeof IMG_MAP !== "undefined" ? IMG_MAP[p] : undefined; return m || p + "?v=" + BUILD_VERSION; }
@@ -28,9 +28,11 @@ const ELEMENTS = [
     // `converted`: it only ever comes from the purification module's conversion (js/conversion.js): never a recruit, an egg, a post or a creature (elementsFound, below).
     { id:"blossom",  label:"BLOOM",    color:"#ff7ab8", converted: true },
     // WATER, the eighth (docs/WATER-LINE.md; the owner, 2026-11-28/29: "Waterline is called water"; built in part, stage 1: its match-ups, js/elements.js, and its status SOAKED, js/combat.js).
-    // `unfound`: nothing makes it yet: no recruit, egg, creature, energy card or form is WATER (elementsFound, below; js/energy.js energyElementOk) until the line's later stages are built. Its colour,
-    // the water's light of its approved models (design/evolutions/water/), is the agent's, PROVISIONAL.
-    { id:"water",    label:"WATER",    color:"#2f8cff", unfound: true },
+    // `unfound`: no recruit, egg or creature is WATER (elementsFound, below), and its energy card is dealt by no pack and sold by no shop until SUDS, the Purification Chamber's robot, is
+    // beaten (the owner, 2026-12-23: "add the water robot in the purification chamber area of the sewers and you can battle him and he'll give you a water energy card. And unlock the water
+    // energy in the shop. And card packs"; js/circuit.js circuitWaterUnlock). `hadFound`, as GROUND's below: once a save has had WATER (that win, or a save that already owned water
+    // energy, a water follower or a deck holding one: js/facilitysave.js, js/decks.js), its cards count as found in that save. Its colour is the agent's, PROVISIONAL.
+    { id:"water",    label:"WATER",    color:"#2f8cff", unfound: true, hadFound: true },
     // GROUND, the ninth (docs/GROUND-LINE.md; the owner, 2026-12-11: "Start building"; stage 1: on the element chart since build 2026-11-17jn, js/elements.js; its status is the game's SLOWED).
     // `unfound`, as WATER: nothing makes it: no recruit, egg, creature or pack card is GROUND; its three forms (stage 2) are made only in the test chamber. Its colour, a dusty tan, is the agent's, PROVISIONAL.
     // Its cards since its stage 4 (docs/GROUND-LINE.md §5.8, 2026-12-12): a GROUND energy card can be held, decked and saved, as WATER's; none is dealt (a pack's pool is elementsFound) and its ward
@@ -101,6 +103,14 @@ function enginePlan(protocol, search) {
     return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam, instinct, hexfloor, capsule };
 }
 const ENGINE_PLAN = enginePlan(typeof location !== "undefined" && location ? location.protocol : "", typeof location !== "undefined" && location ? location.search : "");
+// THE GLASS LOOK (docs/UI-STYLE.md "The glass look"; the owner, 2026-12-20: "Clear glossy glass", "clear glass with coloured edges", the slant kept; "Yes! Looks great"): the panels, the
+// squad shelf, the turn tag and band, the pins and the bars in clear glass. Its styles in game.html all sit under body:not(.noglass); its blur (the frosting behind a pane) under
+// body:not(.noblur) too. It is the 3D game's (ENGINE_PLAN.view3d: the players' game, ?engine=3d): the 2D game, kept only as the 3D view's fallback and the tests' engine, keeps its look, and
+// so do the website's background and the capsule. ?glass=off shows the look before it; ?glassblur=off keeps the glass and drops the blur (for an old iPad, if it is slow). The body's classes
+// are set here, this file loading inside the body
+const GLASS = { on: ENGINE_PLAN.view3d && !(typeof location !== "undefined" && /[?&]glass=off(&|$)/.test(location.search || "")), blur: !(typeof location !== "undefined" && /[?&]glassblur=off(&|$)/.test(location.search || "")) };
+function glassOn() { return GLASS.on; }
+if (typeof document !== "undefined" && document.body && document.body.classList) { document.body.classList.toggle("noglass", !GLASS.on); document.body.classList.toggle("noblur", !GLASS.blur); }
 // A CARD BATTLE'S EDGES ON THE GRAPHICS CARD (?edge=gl; the agent's, provisional, for the owner to compare: docs/VIEW-3D.md §9, js/cardbattle.js cardBattleEdgeGL)
 const EDGE_GL_ON = typeof location !== "undefined" && !!location && /[?&]edge=gl(&|$)/.test(location.search || "");
 // the send-on to the capsule (beside this page: game.html and play.html sit at the site's top, capsule/ under it); js/init.js starts nothing while it goes (ENGINE_PLAN.capsule)

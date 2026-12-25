@@ -37,9 +37,9 @@ function onePage(query, post) {
 group('THE CODE');
 check('with noPic on, a frame of the view is all of a frame but its drawing: the one line that leaves stands after the camera, the walls, the bodies, the attacks and the fields, and before the floor\'s marks and the drawing; the next drawn frame asks for fresh shadows', () => {
     const g = rd('view3d/gameview.js'), d = g.slice(g.indexOf('  function draw(floorMarks) {'), g.indexOf('  return {', g.indexOf('  function draw(floorMarks) {')));
-    const at = d.indexOf('if (noPic) {'), fields = d.indexOf('stats.fields = FIELDS.step('), marks = d.indexOf('marks(floorMarks)'), core = d.indexOf('CORE.draw(cam, null, { fx, fresh: stale }); stale = false;');
+    const at = d.indexOf('if (noPic) {'), fields = d.indexOf('stats.fields = FIELDS.step('), marks = d.indexOf('marks(floorMarks, '), core = d.indexOf('CORE.draw(cam, null, { fx, fresh: stale }); stale = false;');
     ok(at > 0 && fields > 0 && marks > 0 && core > 0, 'the frame\'s parts'); ok(fields < at && at < marks && marks < core, 'the line that leaves is not between the fields and the drawing');
-    for (const part of ['fit(f0); place(dt); seeThrough(f0); lights(); doors(); crystal(f0);', 'ATT.begin(f0);', 'ATT.draw(f0, shown);', 'faintStep(f0);']) ok(d.indexOf(part) > 0 && d.indexOf(part) < at, part + ' is not before it');
+    for (const part of ['fit(f0); place(dt);', 'seeThrough(f0); lights(); doors(); crystal(f0);', 'ATT.begin(f0);', 'ATT.draw(f0, shown);', 'faintStep(f0);']) ok(d.indexOf(part) > 0 && d.indexOf(part) < at, part + ' is not before it');
     ok(/if \(noPic\) \{ cullStep\(\); stale = true; snap = false; stats\.frames\+\+; stats\.dry = \(stats\.dry \|\| 0\) \+ 1;[^}]*return; \}/.test(d), 'what a frame with no picture counts');
     ok(/dry\(on\) \{ noPic = !!on; return noPic; \}/.test(g), 'the view\'s dry(on)'); ok(/\(drawn\+\+ % 2 === 0 \|\| back \|\| !!opts\.test \|\| !!\(more && more\.fresh\)\)/.test(rd('view3d/core.js')), 'view3d/core.js: fresh shadows');   // (back: the shadows switched on again, GRAPHICS: HIGH after LOW: also a frame's own)
     ok(/noPic = false, stale = false;/.test(g), 'it is off unless a test turns it on'); ok(!/\.dry\(/.test(rd('js/view3d.js') + rd('js/game.js')), 'the game turns it on');

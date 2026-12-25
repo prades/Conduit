@@ -25,6 +25,11 @@ function view3dCore(opts) {
   const idCol = id => [((id * 67 + 13) % 251) / 251, ((id * 131 + 7) % 241) / 241, ((id * 29 + 101) % 239) / 239];
   const holderOf = o => { let root = null; for (let q = o; q; q = q.parent) if (q.userData.inkGroup) root = q; return root || o; };
   const noInk = o => { for (let q = o; q; q = q.parent) if (q.userData.noInk) return true; return [].concat(o.material).some(m => (m.userData && m.userData.noInk) || (m.transparent && m.opacity < 0.3)); };
+  // inkMask (with noInk): a solid that carries no ink line of its own but still hides the lines behind it — a palm's canopy (the owner, 2026-12-24: "I
+  // don't like how you can see the border through the ferns. Can you make it so we don't see the border through the ferns but keep the border?"). It is
+  // drawn into the ink line's pass in a sentinel colour no solid's own colour can be (idCol never reaches 1), so what stands behind it is depth-hidden
+  // there, its silhouette against another solid still takes the line, and the screen pass suppresses its interior depth edges (overlapping leaflets).
+  const inkMask = o => { for (let q = o; q; q = q.parent) if (q.userData.inkMask) return true; return false; }, MASK_ID = [1, 0, 1];
   const sig = m => m.map || m.emissiveMap || m.alphaMap ? m.uuid : m.isMeshBasicMaterial ? ['b', m.color.getHex(), m.opacity, m.transparent, m.blending, m.depthWrite, m.side, m.polygonOffset].join(',')
     : m.isMeshToonMaterial ? ['t', m.color.getHex(), m.emissive.getHex(), m.emissiveIntensity, m.opacity, m.transparent, m.depthWrite, m.side, m.vertexColors, m.gradientMap ? m.gradientMap.uuid : 0].join(',') : m.uuid;   // (two plain materials of one colour are one material)
   // every still mesh under root as one mesh a material, in root's own space; each vertex carries its solid's colour for the ink line. Plain materials (no picture, not see-through,
@@ -35,18 +40,18 @@ function view3dCore(opts) {
   // square for those two drawings (layer 3), and its meshes by material (layer 1) are left out of them: one draw a square there, not one a material
   function dropArray() { this.array = null; }
   function mergeStill(root, o2) {
-    const chunk = o2 && o2.chunk, from = o2 && o2.from, copies = o2 && o2.copy ? new Map() : null;
+    const chunk = o2 && o2.chunk, from = o2 && o2.from, copies = o2 && o2.copy ? new Map() : null, masks = o2 && o2.copy ? new Map() : null;   // (masks: the inkMask solids' own copies, apart from the solids' so they cast no shadow)
     root.updateMatrixWorld(true); const inv = new T.Matrix4().copy(root.matrixWorld).invert(), buckets = new Map(), gone = [], v = new T.Vector3();
     root.traverse(o => { if (!o.isMesh || o.isInstancedMesh || !shownChain(o)) return; for (let q = o; q && q !== root; q = q.parent) if (q.userData.dynamic) return; if (o.userData.dynamic) return;
       const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, mats = [].concat(o.material), pos = geo.attributes.position, nor = geo.attributes.normal, uv = geo.attributes.uv, col = geo.attributes.color;
       const groups = Array.isArray(o.material) && geo.groups.length ? geo.groups : [{ start: 0, count: pos.count, materialIndex: 0 }];
-      const m4 = new T.Matrix4().multiplyMatrices(inv, o.matrixWorld), n3 = new T.Matrix3().getNormalMatrix(m4), flip = m4.determinant() < 0, ni = noInk(o), id = ni ? 0 : idOf(holderOf(o));
+      const m4 = new T.Matrix4().multiplyMatrices(inv, o.matrixWorld), n3 = new T.Matrix3().getNormalMatrix(m4), flip = m4.determinant() < 0, ni = noInk(o), mask = ni && inkMask(o), id = ni ? 0 : idOf(holderOf(o));
       let where = ''; if (chunk) { if (!geo.boundingBox) geo.computeBoundingBox(); geo.boundingBox.getCenter(v).applyMatrix4(m4); where = '|' + Math.floor((v.x - (from ? from[0] : 0)) / chunk) + ',' + Math.floor((v.z - (from ? from[1] : 0)) / chunk); }
-      for (const gr of groups) { const mat = mats[gr.materialIndex] || mats[0], paint = plain(mat), k = (paint ? [mat.type, mat.side, mat.depthWrite, mat.toneMapped, mat.polygonOffset, mat.gradientMap ? mat.gradientMap.uuid : 0].join(',') : sig(mat)) + '|' + (ni ? 1 : 0) + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0) + '|' + (o.renderOrder || 0) + where;
-        let b = buckets.get(k); if (!b) { let m2 = mat; if (paint) { m2 = mat.clone(); m2.color.setRGB(1, 1, 1); m2.vertexColors = true; } b = { mat: m2, ni, cast: o.castShadow, recv: o.receiveShadow, order: o.renderOrder || 0, pos: [], nor: [], uv: [], col: [], idc: [], needUv: !!(mat.map || mat.emissiveMap), needCol: paint || !!mat.vertexColors }; buckets.set(k, b); }
+      for (const gr of groups) { const mat = mats[gr.materialIndex] || mats[0], paint = plain(mat), k = (paint ? [mat.type, mat.side, mat.depthWrite, mat.toneMapped, mat.polygonOffset, mat.gradientMap ? mat.gradientMap.uuid : 0].join(',') : sig(mat)) + '|' + (ni ? 1 : 0) + (mask ? 1 : 0) + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0) + '|' + (o.renderOrder || 0) + where;
+        let b = buckets.get(k); if (!b) { let m2 = mat; if (paint) { m2 = mat.clone(); m2.color.setRGB(1, 1, 1); m2.vertexColors = true; } b = { mat: m2, ni, mask, cast: o.castShadow, recv: o.receiveShadow, order: o.renderOrder || 0, pos: [], nor: [], uv: [], col: [], idc: [], needUv: !!(mat.map || mat.emissiveMap), needCol: paint || !!mat.vertexColors }; buckets.set(k, b); }
         const tint = paint ? mat.color : null, own = mat.vertexColors ? col : null;
-        const c = idCol(id + (o.userData.inkIds ? o.userData.inkIds[gr.materialIndex] || 0 : 0));
-        let cp = null; if (copies && !ni) { cp = copies.get(where); if (!cp) copies.set(where, cp = { pos: [], idc: [] }); }
+        const c = mask ? MASK_ID : idCol(id + (o.userData.inkIds ? o.userData.inkIds[gr.materialIndex] || 0 : 0));
+        let cp = null; if (copies && (!ni || mask)) { const into = mask ? masks : copies; cp = into.get(where); if (!cp) into.set(where, cp = { pos: [], idc: [] }); }
         const push = i => { v.fromBufferAttribute(pos, i).applyMatrix4(m4); b.pos.push(v.x, v.y, v.z); if (cp) { cp.pos.push(v.x, v.y, v.z); cp.idc.push(c[0], c[1], c[2]); } else b.idc.push(c[0], c[1], c[2]);
           if (nor) { v.fromBufferAttribute(nor, i).applyMatrix3(n3).normalize(); b.nor.push(v.x, v.y, v.z); } else b.nor.push(0, 1, 0);
           if (b.needUv) b.uv.push(uv ? uv.getX(i) : 0, uv ? uv.getY(i) : 0); if (b.needCol) b.col.push((own ? own.getX(i) : 1) * (tint ? tint.r : 1), (own ? own.getY(i) : 1) * (tint ? tint.g : 1), (own ? own.getZ(i) : 1) * (tint ? tint.b : 1)); };
@@ -56,14 +61,15 @@ function view3dCore(opts) {
     const attr = (list, n) => { const a = new T.Float32BufferAttribute(list, n); if (o2 && o2.copy) a.onUpload(dropArray); return a; };   // (a room's own: not kept in memory once it is on the graphics card)
     for (const b of buckets.values()) { if (!b.pos.length) continue; const g = new T.BufferGeometry(); g.setAttribute('position', attr(b.pos, 3)); g.setAttribute('normal', attr(b.nor, 3)); if (b.needUv) g.setAttribute('uv', attr(b.uv, 2)); if (b.needCol) g.setAttribute('color', attr(b.col, 3)); if (b.idc.length) g.setAttribute('idc', attr(b.idc, 3)); g.computeBoundingSphere();
       if (o2 && o2.copy) { g.computeBoundingBox(); g.computeBoundingSphere(); }   // (its bounds while its points are still here: a card battle's see-through tests by them, view3d/gameview.js)
-      const m = new T.Mesh(g, b.mat); m.castShadow = b.cast; m.receiveShadow = b.recv; m.renderOrder = b.order; m.userData.merged = true; if (b.ni) m.layers.set(2); else if (copies) m.layers.set(1); root.add(m); }
+      const m = new T.Mesh(g, b.mat); m.castShadow = b.cast; m.receiveShadow = b.recv; m.renderOrder = b.order; m.userData.merged = true; if (b.ni && !b.mask) m.layers.set(2); else if (copies) m.layers.set(1); root.add(m); }   // (a mask with no copy of its own stays on layer 0, where the ink line's drawing sees its sentinel colour; with copies, its copy below does that)
     if (copies) for (const cp of copies.values()) { const g = new T.BufferGeometry(); g.setAttribute('position', attr(cp.pos, 3)); g.setAttribute('idc', attr(cp.idc, 3)); g.computeBoundingSphere(); const m = new T.Mesh(g, idMat); m.layers.set(3); m.castShadow = true; m.userData.merged = true; root.add(m); }
+    if (masks) for (const cp of masks.values()) { const g = new T.BufferGeometry(); g.setAttribute('position', attr(cp.pos, 3)); g.setAttribute('idc', attr(cp.idc, 3)); g.computeBoundingSphere(); const m = new T.Mesh(g, idMat); m.layers.set(3); m.castShadow = false; m.userData.merged = true; root.add(m); }
     return buckets.size;
   }
   // what still moves (the squad's parts, the crystal): each vertex its solid's colour; what carries no line goes to layer 2, which the line's drawing leaves out
-  function tagInk(root) { root.traverse(o => { if (o.isSprite || o.isLine || o.isPoints) { o.layers.set(2); return; } if (!o.isMesh || o.userData.merged || o.userData.gone || (o.geometry.attributes.idc && o.geometry.userData.ink === undefined)) return; if (noInk(o)) { o.layers.set(2); return; }
-    const id = idOf(holderOf(o)); let g = o.geometry; if (g.userData.ink !== undefined) { if (g.userData.ink === id) return; g = o.geometry = g.clone(); }
-    const n = g.attributes.position.count, a = new Float32Array(n * 3), set = (i, c) => { a[i * 3] = c[0]; a[i * 3 + 1] = c[1]; a[i * 3 + 2] = c[2]; }, base = idCol(id); for (let i = 0; i < n; i++) set(i, base);
+  function tagInk(root) { root.traverse(o => { if (o.isSprite || o.isLine || o.isPoints) { o.layers.set(2); return; } if (!o.isMesh || o.userData.merged || o.userData.gone || (o.geometry.attributes.idc && o.geometry.userData.ink === undefined)) return; const mask = noInk(o) && inkMask(o); if (noInk(o) && !mask) { o.layers.set(2); return; }
+    const id = mask ? -1 : idOf(holderOf(o)); let g = o.geometry; if (g.userData.ink !== undefined) { if (g.userData.ink === id) return; g = o.geometry = g.clone(); }
+    const n = g.attributes.position.count, a = new Float32Array(n * 3), set = (i, c) => { a[i * 3] = c[0]; a[i * 3 + 1] = c[1]; a[i * 3 + 2] = c[2]; }, base = mask ? MASK_ID : idCol(id); for (let i = 0; i < n; i++) set(i, base);
     if (o.userData.inkIds && g.groups.length) for (const gr of g.groups) { const c = idCol(id + (o.userData.inkIds[gr.materialIndex] || 0)); for (let i = gr.start; i < gr.start + gr.count; i++) set(g.index ? g.index.getX(i) : i, c); }
     g.setAttribute('idc', new T.BufferAttribute(a, 3)); g.userData.ink = id; }); }
   // a form's parts that never move against their parent (found by posing it many ways and watching) are merged with that parent's other still parts
@@ -141,7 +147,7 @@ function view3dCore(opts) {
       if (useFx > 0.5) { vec2 fu = vUv; if (fxWorld > 0.5) { vec4 wp = invPV * vec4(vUv * 2.0 - 1.0, texture2D(tDepth, vUv).x * 2.0 - 1.0, 1.0); vec2 dd = wp.xz / wp.w - fxP; fu = vec2(fxC.x + (dd.x - dd.y) * fxS.x, fxC.y - (dd.x + dd.y) * fxS.y); }
         vec4 f = texture2D(tFx, fu); float on = 1.0 - step(0.02, length(texture2D(tId, vUv).rgb - floorId)); c = mix(c, f.rgb, f.a * on); }
       float k = step(0.004, length(texture2D(tId, uA).rgb - texture2D(tId, uB).rgb) + length(texture2D(tId, uC).rgb - texture2D(tId, uD).rgb));
-      if (useDepth > 0.5) { float dA = lin(uA) - dOff, dB = lin(uB) - dOff, dC = lin(uC) - dOff, dD = lin(uD) - dOff; k = max(k, smoothstep(dK, dK * 2.2, (abs(dA - dB) + abs(dC - dD)) / min(min(dA, dB), min(dC, dD)))); }
+      if (useDepth > 0.5 && length(texture2D(tId, vUv).rgb - vec3(1.0, 0.0, 1.0)) > 0.01) { float dA = lin(uA) - dOff, dB = lin(uB) - dOff, dC = lin(uC) - dOff, dD = lin(uD) - dOff; k = max(k, smoothstep(dK, dK * 2.2, (abs(dA - dB) + abs(dC - dD)) / min(min(dA, dB), min(dC, dD)))); }   // (the sentinel is an inkMask solid: no depth line inside it, its silhouette line above still stands)
       c = mix(c, ink, k); if (edgeK > 0.0) { float r = length(vUv - 0.5); c = mix(c, texture2D(tEdge, vUv).rgb, edgeK * clamp((r - edgeR.x) / (edgeR.y - edgeR.x), 0.0, 1.0)); }
       gl_FragColor = vec4(c, 1.0); }` });
   const quadScene = new T.Scene(), quadCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new T.Mesh(new T.PlaneGeometry(2, 2), comp); quad.frustumCulled = false; quadScene.add(quad);
@@ -179,6 +185,7 @@ function view3dCore(opts) {
     const t3 = now(); times.scene = Math.max(0, t1 - t0 - times.shadow); times.ink = t2 - t1; times.comp = t3 - t2; }
   const size = () => ({ w: cssW, h: cssH, pxW, pxH });
   return { opts, state, renderer, scene, P, ctx, gl2, depthOK, SEE, mergeStill, tagInk, mergeRigid, Batch, antBody, idCol, newInk: () => ++idCount * 3, countMeshes, buildWorld, openRoom, aimLight, resize, size, draw,
-    built: () => built, solids: () => idCount, key: () => key, resized() { sized = ''; }, times, edge(k) { edgeK = k > 0 ? Math.min(1, k) : 0; },
+    built: () => built, solids: () => idCount, key: () => key, resized() { sized = ''; }, times, floorOK: () => !!keyIds.floor && state.ink,   // (floorOK: more.fx can be laid on the floor alone now: the ink line's pass is on and the floor has its colour there)
+    edge(k) { edgeK = k > 0 ? Math.min(1, k) : 0; },
     idMat, inkU: comp.uniforms };   // (THE LOW CAMERA's, view3d/lowcam.js: the ink line's drawing bent too; its edges by depth told the floor is seen at a slant; dOff: depth counted from there, a long lens's)
 }

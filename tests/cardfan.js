@@ -24,12 +24,12 @@ function findChromium() {
     return null;
 }
 // the game's page in a real browser at an old iPad's size (software WebGL), as tests/testchamber.js runs it; its result is a hidden block (a page that leaves none is run once more)
-function realPage(query, post) { const r = onePage(query, post); return r && r.none ? onePage(query, post) : r; }
-function onePage(query, post) {
+function realPage(query, post, size) { const r = onePage(query, post, size); return r && r.none ? onePage(query, post, size) : r; }
+function onePage(query, post, size) {
     const bin = findChromium(); if (!bin) return null;
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cf-')), file = path.join(dir, 'game.html'), prof = path.join(dir, 'profile');
     fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => '<script>' + FOE + '</script><script>' + post + '</script></body>')); let dom = '';
-    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files', '--user-data-dir=' + prof, '--window-size=1024,768', '--virtual-time-budget=60000', '--dump-dom', 'file://' + file + '?' + query], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 240000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = String(e.stdout || ''); }
+    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files', '--user-data-dir=' + prof, '--window-size=' + (size || '1024,768'), '--virtual-time-budget=60000', '--dump-dom', 'file://' + file + '?' + query], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 240000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = String(e.stdout || ''); }
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     const m = dom.match(/<pre id="__tc"[^>]*>([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : { none: true };
 }
@@ -62,7 +62,7 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
         ok(/if \(typeof cardFanSync === "function"\) cardFanSync\(E, cols\.length \? cols\[0\]\.html : "", !\(T0 && T0\.who === "you" && cur\)\);/.test(c), 'the fan made from the pop-up\'s column');
         ok(/f = \(col && col\._f\) \|\| \(typeof cardFanUnit === "function" \? cardFanUnit\(card\) : null\)/.test(c), 'a card of the fan lifted as the pop-up\'s');
         ok(/function cardFanOn\(\) \{ return typeof cardBattleDeckOn === "function" && cardBattleDeckOn\(\) && !\(typeof location !== "undefined" && \/\[\?&\]fan=off/.test(f), 'on with the deck, ?fan=off off');
-        ok(/if \(V && typeof cardAuraDraw === "function"\) cardAuraDraw\(V\);[^\n]*\n    if \(V && typeof cardUltDraw === "function"\) cardUltDraw\(V\);[^\n]*\n(    if \(V && typeof techSecondDraw[^\n]*\n)?    if \(V && typeof cardShapeDraw === "function"\) cardShapeDraw\(V\);/.test(c), 'the auras drawn first: under a field\'s squares and the dragged card\'s');
+        ok(/if \(typeof cardAuraDraw === "function"\) cardAuraDraw\(V\);[^\n]*\n    if \(typeof cardUltDraw === "function"\) cardUltDraw\(V\);[^\n]*\n(    if \(typeof techSecondDraw[^\n]*\n)?    if \(typeof cardShapeDraw === "function"\) cardShapeDraw\(V\);/.test(c), 'the auras drawn first: under a field\'s squares and the dragged card\'s (js/cardbattle.js cardBattleFloorDraw, since 2026-12-19)');
         ok(/function cardAuraOn\(\) \{ return typeof cardBattleDeckOn === "function" && cardBattleDeckOn\(\) && !\(typeof location !== "undefined" && \/\[\?&\]aura=off/.test(f), 'the auras with the deck, ?aura=off off');
         ok(/card\.classList\.contains\("placed"\)\) \{ ev\.preventDefault\(\); ev\.stopPropagation\(\); cardBattleTcRefund\(f, card\.dataset\.id \|\| null\); return; \}/.test(c) && /typeof _cbHasBack === "function" && _cbHasBack\(f\)/.test(f), 'a placed card tapped is taken back; a chip opens one with something to take back');
         ok(/_cdCard\(o, ""\)/.test(f) && /energyCardOf\(id\)/.test(f) && /tacticCardOf\(t\)/.test(f), 'the hand drawn as the CARDS screen\'s cards');
@@ -87,8 +87,8 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
     out.chipNow = (Q('#cbFan .cf-chip.now') || {}).textContent || '';
     var cs = QA('#cbFan .cf-card'), r = cs.map(function (c) { return c.getBoundingClientRect(); });
     out.big = Math.round(Math.min.apply(null, r.map(function (b) { return b.height; }))); out.inScreen = r.every(function (b) { return b.bottom > 700 && b.top > 400; });
-    out.order = r.every(function (b, i) { return i === 0 || b.left > r[i - 1].left; }); out.middleHigher = r[2].top < r[0].top && r[3].top < r[5].top;
-    out.st = QA('#cbFan .cf-st').map(function (e) { return e.textContent; }).join(' / '); out.stCut = QA('#cbFan .cf-st').filter(function (e) { return e.scrollWidth > e.clientWidth + 1; }).map(function (e) { return e.textContent; }).join(' / ');
+    out.order = r.every(function (b, i) { return i === 0 || b.left > r[i - 1].left; }); out.middleHigher = r[1].top < r[0].top && r[2].top < r[3].top;   /* (four cards: the energy is the bank's since 2026-12-20, not the hand's) */
+    out.st = QA('#cbFan .cf-st').map(function (e) { return e.getAttribute('aria-label') || e.textContent; }).join(' / '); out.stSeen = QA('#cbFan .cf-st').map(function (e) { return e.textContent + '|' + e.querySelectorAll('svg').length; }).join(' / '); out.stCut = QA('#cbFan .cf-st').filter(function (e) { return e.scrollWidth > e.clientWidth + 1; }).map(function (e) { return e.textContent; }).join(' / ');
     // THE AURAS: every follower lit (an energy card goes on any); drawn as a light on each one's hex
     var anm = function (L) { return L.map(function (u) { return _cbSquad().indexOf(u) >= 0 ? u.role : _cb.foes.indexOf(u) >= 0 ? 'foe' : '?'; }).sort().join(); };
     out.aura0 = anm(cardAuraUpdate(true)); var ng = 0, og = ctx.createRadialGradient; ctx.createRadialGradient = function () { ng++; return og.apply(ctx, arguments); }; try { cardBattleReticles(); } finally { ctx.createRadialGradient = og; } out.auraDrawn = ng;
@@ -98,7 +98,7 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
     out.tapHigher = card('focus').getBoundingClientRect().top < card('seep').getBoundingClientRect().top - 60;
     out.auraFocus = anm(cardAuraUpdate(true));   // (FOCUS risen: a Mage's class card, free on the Mage and 1 from the hand on any other since 2026-12-06: every one of yours)
     // ICE dragged onto the Mage's chip: the Mage has it, the hand has it no more
-    var mage = (_cb.squad || []).findIndex(function (f) { return f.role === 'sniper'; }), ice = card('ice'), from = mid(ice), chip = QA('#cbFan .cf-chip').filter(function (c) { return c.getAttribute('data-i') === String(mage); })[0], to = mid(chip);
+    var mage = (_cb.squad || []).findIndex(function (f) { return f.role === 'sniper'; }), ice = Q('#cbBank .cbk-orb[data-id="ice"]'), from = mid(ice),   /* (ICE: an orb of THE ENERGY BANK at the top left, 2026-12-20; it was a card of the hand) */ chip = QA('#cbFan .cf-chip').filter(function (c) { return c.getAttribute('data-i') === String(mage); })[0], to = mid(chip);
     ptr('pointerdown', from, ice); for (var k = 1; k <= 6; k++) ptr('pointermove', [from[0] + (to[0] - from[0]) * k / 6, from[1] + (to[1] - from[1]) * k / 6]); ptr('pointerup', to);
     out.mageEnergy = cardBattleEnergyOf(_cb.squad[mage]).join(); out.handAfter = _cb.en.hand.join(); step(2); cardBattleScreen();
     out.mageChip = (QA('#cbFan .cf-chip').filter(function (c) { return c.getAttribute('data-i') === String(mage); })[0] || {}).textContent || '';
@@ -122,24 +122,24 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
     if (!R) console.log('  (no Chromium here: the real-browser checks are skipped)');
     else {
         check('the page started, the battle opened on your round, nothing threw', () => { same(R.threw, undefined, 'threw'); same(R.chose, true, 'the battle'); same((R.errs || []).length, 0, 'page errors: ' + (R.errs || []).join(' | ')); });
-        check('the fan is on and the pop-up hidden; the hand is six big cards, each a CARDS-screen face, in order, fanned (the middle higher), in the bottom of the screen', () => {
+        check('the fan is on and the pop-up hidden; the hand is four big cards (the energy in the bank), each a CARDS-screen face, in order, fanned (the middle higher), in the bottom of the screen', () => {
             same(R.fan && R.on, true, 'the fan'); same(R.band, 'hidden', 'the pop-up');
-            same(R.cards, 'energy:fire+ energy:ice+ chance:heavy_blow+ chance:focus+ chance:seep+ chance:perfect_block+', 'the cards (+ ready, - not now: HEAVY BLOW, FOCUS and PERFECT BLOCK free on their class, SEEP paid by the hand, THE HAND PAYS TOO)'); same(R.faces, 6, 'faces');
+            same(R.cards, 'chance:heavy_blow+ chance:focus+ chance:seep+ chance:perfect_block+', 'the cards (+ ready, - not now: HEAVY BLOW, FOCUS and PERFECT BLOCK free on their class, SEEP paid by the bank, THE HAND PAYS TOO); no energy card (the bank\'s since 2026-12-20)'); same(R.faces, 4, 'faces');
             ok(R.big >= 200, 'giant: ' + R.big + ' points high'); same(R.inScreen, true, 'in the bottom of the screen'); same(R.order, true, 'left to right'); same(R.middleHigher, true, 'fanned');
-            ok(/1 ENERGY · 1 FROM HAND/.test(R.st) && !/(^| \/ )(FREE|READY|\d+ ENERGY)( \/ |$)/.test(R.st), 'what each asks, over its top, only what the gem does not say (FREE is the gem\'s since step 4; SEEP 1 from the hand): ' + R.st); same(R.stCut, '', 'no tab cut off');
+            ok(/1 ENERGY · 1 FROM BANK/.test(R.st) && !/(^| \/ )(FREE|READY|\d+ ENERGY)( \/ |$)/.test(R.st), 'what each asks, over its top, only what the gem does not say (FREE is the gem\'s since step 4; SEEP 1 from the hand): ' + R.st); same(R.stCut, '', 'no tab cut off'); ok(/(^| \/ )1 FROM BANK\|1( \/ |$)/.test(R.stSeen), 'in the glass look the tab shows the bank\'s part alone, with its icon (2026-12-25): ' + R.stSeen);
         });
         check('THE ONE CARD FACE (CARD-READABILITY §9 step 4): each hand card\'s type in its band, its cost in its gem; a follower\'s attacks ACTION, with their names and kinds, the old parts hidden', () => {
-            same(R.bands, 'ATTACH,ATTACH,MODIFY,ACTION,MODIFY,MODIFY', 'the bands (PERFECT BLOCK a MODIFY card, on the block, 2026-12-11)'); ok(/^-?,?/.test(R.gems) && /FREE/.test(R.gems) && /1/.test(R.gems), 'the gems: ' + R.gems);
+            same(R.bands, 'MODIFY,ACTION,MODIFY,MODIFY', 'the bands (PERFECT BLOCK a MODIFY card, on the block, 2026-12-11; no ATTACH: no energy card in the hand since 2026-12-20)'); ok(/^-?,?/.test(R.gems) && /FREE/.test(R.gems) && /1/.test(R.gems), 'the gems: ' + R.gems);
             ok(/^basic:faced:ACTION:[^:]+:BASIC ATTACK[^:]*:none \| move:faced:ACTION:[^:]+:SECONDARY[^:]*:none \| block:faced:ACTION:BLOCK:BLOCK:none$/.test(R.ownFace), 'the Brawler\'s own cards, its BLOCK last (every follower\'s own since 2026-12-11): ' + R.ownFace);
         });
         check('the squad\'s chips stacked at the left with their words; YOU first and shown', () => {
             same(R.chips.length, 4, 'chips'); ok(/^YOU.*YOUR HAND/.test(R.chips[0]), 'YOU: ' + R.chips[0]); ok(R.chips.slice(1).every(c => /LV \d+ · \d+\/\d+ · NO ENERGY/.test(c)), 'the followers: ' + R.chips.join(' | ')); ok(/^YOU/.test(R.chipNow), 'shown: ' + R.chipNow);
         });
         check('a tap on a card raises it straight above the others, and nothing is played', () => { same(R.tapUp, true, 'risen'); same(R.tapStraight, true, 'straight'); same(R.tapHigher, true, 'above'); same(R.tapKept, true, 'the hand kept'); same(R.tapNoDrag, true, 'no drag left'); });
-        check('an energy card dragged onto a follower\'s chip goes on that follower; its chip says so', () => { same(R.mageEnergy, 'ice', 'the Mage\'s energy'); same(R.handAfter, 'fire', 'the hand'); ok(/1 ENERGY/.test(R.mageChip), 'the chip: ' + R.mageChip); });
+        check('an orb of the bank dragged onto a follower\'s chip goes on that follower (it was an energy card of the hand); its chip says so', () => { same(R.mageEnergy, 'ice', 'the Mage\'s energy'); same(R.handAfter, 'fire', 'the bank'); ok(/1 ENERGY/.test(R.mageChip), 'the chip: ' + R.mageChip); });
         check('a follower\'s chip tapped shows its ATTACK MOVES in the hand\'s place, rising in, the switch at the end (the owner, 2026-12-05: "Toggle only"); YOU tapped comes back to your hand; out of your round the fan goes away', () => {
             same(R.shown, true, 'shown'); same(R.own, 'basic,move,block', 'its own cards (no MOVE card since build 2026-11-17gq: the plate is dragged to move, the owner: "Remove the card"; its own BLOCK since 2026-12-11)'); same(R.ownView, 'own,own,own,FLIP:TACTIC CARDS', 'the fan: its attacks and its block, then the switch'); same(R.ownPop, 3, 'rising in'); same(R.ownArt, 'basic:none,move:none,block:none', 'an unevolved form (' + R.brawlerForm + ') has no attack pictures (the 22 evolved forms have: ATTACK-CARD-ART.md), so none is lent');
-            same(R.back, true, 'YOU'); same(R.youView, 'hand,hand,hand,hand,hand', 'YOU: your hand, ICE gone onto the Mage (the cube has no own cards, so no switch)'); same(R.away, true, 'away (ordered ' + R.ordered + ', ended ' + R.ended + ', ' + R.endWho + ', the pop-up ' + R.bandAway + ')'); same(R.bandAway, true, 'the pop-up away too');
+            same(R.back, true, 'YOU'); same(R.youView, 'hand,hand,hand,hand', 'YOU: your hand of four cards (the cube has no own cards, so no switch)'); same(R.away, true, 'away (ordered ' + R.ordered + ', ended ' + R.ended + ', ' + R.endWho + ', the pop-up ' + R.bandAway + ')'); same(R.bandAway, true, 'the pop-up away too');
         });
         check('THE SWITCH, a shadowy card in a greyed-out corner, shows the Brawler\'s TACTIC CARDS: no energy card (the owner: "they don\'t have energy cards in their hand"), only the hand\'s tactic cards it can play now ("Ones it can play now"); ATTACK MOVES at the end; tapped again, its attacks', () => {
             same(R.shade, 'none', 'the corner shaded, letting taps through'); ok(/^(hand,)*FLIP:ATTACK MOVES$/.test(R.handView), 'its tactic side: ' + R.handView); ok(!/energy/.test(R.itsCards), 'no energy card: ' + R.itsCards);
@@ -171,13 +171,17 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
     out.guardBack = cardBattleTcRefund(cp, 'perfect_block'); out.guardOff = [_cb.acted.has(cp), !!cp._cbBlock, !!_cb.guarded, _cb.en.hand.join()].join();
     _cb.en.hand = ['ice', 'ice']; _cb.tc.hand.push('rally'); out.rally = cardBattlePlay(cp, 'chance', 'rally', null); out.rallyList = cardBattleTcPlaced(cp).join(); out.rallyBack = cardBattleTcRefund(cp, 'rally');
     _cb.en.hand = ['fire', 'fire', 'fire']; _cb.tc.hand.push('adrenaline'); out.adr = cardBattlePlay(br, 'chance', 'adrenaline', null); out.adrExtra = br._cbExtra;
-    cardBattlePlay(br, 'basic', null, a); cardBattlePlay(br, 'basic', null, a); out.adrOrders = _cb.orders.filter(function (o) { return o.f === br; }).length;
+    var tiles = function () { step(2); cardBattleScreen(); return QA('#cbFan .cf-chip').filter(function (c) { return c.getAttribute('data-i') === String(bi); }).map(function (c) { var t = c.querySelector('.cf-tag'), rs = c.querySelector('.cf-reset'); return (c.getAttribute('data-n') || '-') + ':' + (c.classList.contains('now') ? 'now' : c.classList.contains('held') ? 'held' : 'next') + ':' + (t ? t.textContent : '') + (rs ? ':R' + (rs.getAttribute('data-n') || '') : ''); }).join(' | '); };   /* (TWO ROSTER TILES, 2026-12-19: the plates of one follower) */
+    _cb.popPick = br; out.tiles0 = tiles(); out.deckLine = (Q('#cbFan .cf-deck') || {}).textContent || '';
+    cardBattlePlay(br, 'basic', null, a); _cb.popPick = br; out.tiles1 = tiles(); cardBattlePlay(br, 'basic', null, a); out.tiles2 = tiles();
+    var r2 = QA('#cbFan .cf-reset').filter(function (b) { return b.getAttribute('data-i') === String(bi) && b.getAttribute('data-n') === '2'; })[0]; if (r2) r2.click(); out.tilesR = tiles() + ' / ' + _cb.orders.filter(function (o) { return o.f === br; }).length; cardBattlePlay(br, 'basic', null, a);
+    out.adrOrders = _cb.orders.filter(function (o) { return o.f === br; }).length;
     out.adrNo = cardBattleTcRefund(br, 'adrenaline'); out.adrSay = _cb.say && _cb.say.text; cardBattleUnorder(br); out.adrYes = cardBattleTcRefund(br, 'adrenaline'); out.adrAfter = [br._cbExtra, _cb.acted.has(br), _cb.orders.length, _cb.en.hand.length].join();
     out.ended = cardBattleEndTurn(); out.afterEnd = cardBattleTcPlaced(br).length;`));
     if (TB) {
         check('THE HAND PAYS TOO (the owner, 2026-12-05: "one energy on a follower and one energy in your hand, the [...] tactic card, should light up and use your energy"): CORRODE (2) with one on the Brawler and one in the hand is ready, and paid from both', () => {
             same(TB.threw, undefined, 'threw'); same((TB.errs || []).length, 0, 'page errors: ' + (TB.errs || []).join(' | ')); same(TB.near, true, 'an ant beside the Brawler');
-            same(TB.hbReady, true, 'ready'); ok(/^2 ENERGY · 1 FROM HAND/.test(TB.hbSt), 'what it says: ' + TB.hbSt);
+            same(TB.hbReady, true, 'ready'); ok(/^2 ENERGY · 1 FROM BANK/.test(TB.hbSt), 'what it says: ' + TB.hbSt);
             same(TB.placed, true, 'placed'); same(TB.paidHand, '', 'the hand\'s card spent'); same(TB.paidOn, '', 'the Brawler\'s spent'); same(TB.mod, 'CORRODE', 'on its next basic hit'); same(TB.orders, 1, 'its basic order at the ant'); same(TB.inst, 1, 'counted for Instinct');
         });
         check('TAKING A TACTIC CARD BACK (the owner, 2026-12-05: "you then see it in the followers little action menu, and you can [...] refund it there, and the energy spent on it this turn will be returned to the hand"): the chip of one with its order opens its cards; the placed card is there; a tap takes it back', () => {
@@ -188,6 +192,9 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
             same(TB.guard, true, 'PERFECT BLOCK placed'); same(TB.guardOn, 'true,true,true', 'its action, its block, a guard on'); same(TB.guardBack, true, 'taken back'); same(TB.guardOff, 'false,false,false,ice', 'its action point back, no block, the energy in the hand');
             same(TB.rally, true, 'RALLY placed'); same(TB.rallyList, '', 'not among its cards'); same(TB.rallyBack, false, 'not taken back');
             same(TB.adr, true, 'ADRENALINE placed'); same(TB.adrExtra, 1, 'a second action point'); same(TB.adrOrders, 2, 'two orders'); same(TB.adrNo, false, 'refused'); ok(/SECOND ORDER FIRST/.test(TB.adrSay || ''), 'why: ' + TB.adrSay);
+            same(TB.tiles0, '1:now:1ST \u00b7 WAITING:R1 | 2:next:2ND \u00b7 WAITING', 'TWO ROSTER TILES (2026-12-19; the owner: "a second roster tile for that follower"): placed, its two plates, 1ST and 2ND, each saying what it holds (RESET on the 1ST: the card can be taken back)'); same(TB.tiles1, '1:held:1ST \u00b7 BASIC ATTACK:R1 | 2:now:2ND \u00b7 WAITING', 'its first order on the 1ST, the 2ND lit');
+            same(TB.tiles2, '1:held:1ST \u00b7 BASIC ATTACK:R1 | 2:held:2ND \u00b7 BASIC ATTACK:R2', 'its second on the 2ND, a RESET on each'); same(TB.tilesR, '1:held:1ST \u00b7 BASIC ATTACK:R1 | 2:now:2ND \u00b7 WAITING / 1', 'RESET tapped on the 2ND plate: its second order alone back');
+            ok(/^IN THE DECK \u00b7 \d+ CARDS? \u00b7 DRAW \d A ROUND/.test(TB.deckLine), 'the deck\'s line: one count and the draw (ONE DECK, 2026-12-19): ' + TB.deckLine);
             same(TB.adrYes, true, 'one order taken back: then it can be'); same(TB.adrAfter, '0,true,1,3', 'one action point, its one order, the three energy cards in the hand'); same(TB.ended, true, 'END TURN'); same(TB.afterEnd, 0, 'nothing to take back');
         });
     }
@@ -205,7 +212,7 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
     var c = cardBattleCards(br).filter(function (x) { return x.kind === 'move'; })[0]; out.mvReady = c.ready; out.mvSt = c.st;
     E.hand = []; c = cardBattleCards(br).filter(function (x) { return x.kind === 'move'; })[0]; out.mvNo = [c.ready, c.st].join('|'); out.mvWhy = cardBattlePlay(br, 'move', mv.id, a); out.mvWhySay = _cb.say && _cb.say.text;
     E.hand = ['ice']; cardBattleScreen(); var ch = QA('#cbFan .cf-chip').filter(function (x) { return x.getAttribute('data-i') === String(bi); })[0]; if (ch) ch.click(); step(2); cardBattleScreen();
-    var fc = QA('#cbFan .cf-own').filter(function (x) { return x.dataset.kind === 'move'; })[0]; out.fanReady = !!fc && fc.classList.contains('ready'); var fs = fc && (fc.querySelector('.cf-st') || fc.querySelector('.cb-st')); out.fanSt = fs ? fs.innerText.replace(/\\s+/g, ' ').trim() : ''; out.fanCut = !!fs && (fs.scrollWidth > fs.clientWidth + 1 || fs.scrollHeight > fs.clientHeight + 1); out.fanOver = !!fs && fs.getBoundingClientRect().top < fc.getBoundingClientRect().top + 4 && getComputedStyle(fs).position === 'absolute';
+    var fc = QA('#cbFan .cf-own').filter(function (x) { return x.dataset.kind === 'move'; })[0]; out.fanReady = !!fc && fc.classList.contains('ready'); var fs = fc && (fc.querySelector('.cf-st') || fc.querySelector('.cb-st')); out.fanSt = fs ? (fs.getAttribute('aria-label') || fs.innerText).replace(/\\s+/g, ' ').trim() : ''; out.fanCut = !!fs && (fs.scrollWidth > fs.clientWidth + 1 || fs.scrollHeight > fs.clientHeight + 1); out.fanOver = !!fs && fs.getBoundingClientRect().top < fc.getBoundingClientRect().top + 4 && getComputedStyle(fs).position === 'absolute';
     out.ordered = cardBattlePlay(br, 'move', mv.id, a); out.oHand = E.hand.join(); out.oOn = cardBattleEnergyOf(br).length; out.oOrders = _cb.orders.length;
     cardBattleUnorder(br); out.uHand = E.hand.join(); out.uOn = cardBattleEnergyOf(br).length; out.uOrders = _cb.orders.length;
     var u = cardBattleCost(sn, 'ult'); out.u = u; E.on.clear(); E.on.set(sn, own(sn, u - 2)); E.hand = ['fire', 'ice']; step(1);
@@ -215,12 +222,12 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
     cardBattleUnorder(sn); out.ulBack = [E.hand.slice().sort().join(), cardBattleEnergyOf(sn).length].join('|');`));
     if (AT) check('THE ATTACKS TOO (the owner, 2026-12-05: "The attacks also need to draw from the energy from the hand and be applicable or selectable"; "Both attacks"): the Secondary and the Ultimate count the hand\'s energy, light up in the fan, pay from both and give the hand\'s back when taken back', () => {
         same(AT.threw, undefined, 'threw'); same((AT.errs || []).length, 0, 'page errors: ' + (AT.errs || []).join(' | ')); same(AT.near, true, 'an ant beside the Brawler'); ok(!!AT.mvId && AT.n >= 1, 'the Brawler (' + AT.forms + ') Secondary ' + AT.mvId + ' costs ' + AT.n);
-        same(AT.mvReady, true, 'its Secondary ready with ' + (AT.n - 1) + ' on it and 1 in the hand'); same(AT.mvSt, AT.n + ' ENERGY · 1 FROM HAND', 'what it says');
+        same(AT.mvReady, true, 'its Secondary ready with ' + (AT.n - 1) + ' on it and 1 in the hand'); same(AT.mvSt, AT.n + ' ENERGY · 1 FROM BANK', 'what it says');
         same(AT.mvNo, 'false|' + (AT.n - 1) + '/' + AT.n + ' ENERGY', 'the hand empty: not ready'); same(AT.mvWhy, false, 'not ordered'); ok(/NEEDS \d+ ENERGY · HAS \d+/.test(AT.mvWhySay || ''), 'why: ' + AT.mvWhySay);
-        same(AT.fanReady, true, 'lit up in the fan (the turn view)'); same(AT.fanSt, AT.n + ' ENERGY · 1 FROM HAND', 'the fan\'s band'); same(AT.fanCut, false, 'the band not cut'); same(AT.fanOver, true, 'its tab over the card\'s top (a picture card\'s old rule had put it at the foot: fixed in step 5)');
+        same(AT.fanReady, true, 'lit up in the fan (the turn view)'); same(AT.fanSt, AT.n + ' ENERGY · 1 FROM BANK', 'the fan\'s band'); same(AT.fanCut, false, 'the band not cut'); same(AT.fanOver, true, 'its tab over the card\'s top (a picture card\'s old rule had put it at the foot: fixed in step 5)');
         same(AT.ordered, true, 'ordered'); same(AT.oHand, '', 'the hand\'s card spent'); same(AT.oOn, 0, 'the Brawler\'s spent'); same(AT.oOrders, 1, 'its order');
         same(AT.uHand, 'ice', 'taken back: the hand\'s card back in the hand'); same(AT.uOn, AT.n - 1, 'its own back on it'); same(AT.uOrders, 0, 'no order');
-        same(AT.ulReady, true, 'the Mage\'s Ultimate (' + AT.u + ') ready with ' + (AT.u - 2) + ' on it and 2 in the hand'); same(AT.ulSt, AT.u + ' ENERGY · 2 FROM HAND', 'what it says'); same(AT.ulNo, 'false|' + (AT.u - 1) + '/' + AT.u + ' ENERGY', 'one in the hand: not ready');
+        same(AT.ulReady, true, 'the Mage\'s Ultimate (' + AT.u + ') ready with ' + (AT.u - 2) + ' on it and 2 in the hand'); same(AT.ulSt, AT.u + ' ENERGY · 2 FROM BANK', 'what it says'); same(AT.ulNo, 'false|' + (AT.u - 1) + '/' + AT.u + ' ENERGY', 'one in the hand: not ready');
         same(AT.ulOrdered, true, 'ordered'); same(AT.ulHand, '', 'both hand cards spent'); same(AT.ulOn, 0, 'its own spent'); same(AT.ulBack, 'fire,ice|' + (AT.u - 2), 'taken back: the hand\'s two to the hand, its own to it');
     });
 
@@ -248,6 +255,38 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
         same(RS.end, true, 'END TURN'); same(RS.playing, '', 'no icon while the orders play out');
     });
 
+    // THE ORDERS RUN THROUGH THE CAPTIONS (2026-12-25): the round waits for its captions between slots; from build 2026-11-17ni to tu that wait was taken for a round with nobody left to act, and every order was
+    // thrown away for an enemies' turn of the old kind. Only a real page has captions that gate (js/cardbattle.js _cbReadReal), so it is looked at here
+    const RO = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
+    var ran = 0, old = 0, ks = window._cbSpeedOrder, kf = window._cbFoesTurn; window._cbSpeedOrder = function () { ran++; return ks.apply(this, arguments); }; window._cbFoesTurn = function () { if (_cb.playing) old++; return kf.apply(this, arguments); };
+    out.real = _cbReadReal(); out.held = 0; out.rounds = []; es.concat(_cb.squad).forEach(function (u) { u.health = u.maxHealth = 1e6; });
+    for (var R = 0; R < 3; R++) { for (var g = 0; g < 2500 && !(_cb.turn && _cb.turn.who === 'you' && !_cb.playing && _cbCurrent()); g++) step(1);
+        var n = 0, r0 = ran, rd = _cb.round; _cb.squad.forEach(function (f) { f.stunned = 0; f.frozen = false; if (cardBattlePlay(f, 'basic', null, a)) n++; }); if (!_cb.playing) cardBattleEndTurn();
+        for (g = 0; g < 2500 && _cb.round === rd; g++) { step(1); if (_cbReadWaits()) out.held++; } out.rounds.push([n, ran - r0, _cb.round - rd].join('/')); }
+    out.old = old;`));
+    if (RO) check('THE ORDERS RUN THROUGH THE CAPTIONS (2026-12-25): with the captions read out, each of your three followers\' orders is played at its slot, round after round; no enemies\' turn of the old kind cuts in while the round waits', () => {
+        ok(!RO.none && !RO.threw, 'the page: ' + (RO.threw || 'nothing')); same(RO.real, true, 'the captions gate here'); ok(RO.held > 20, 'the round waited for them: ' + RO.held + ' frames'); same(RO.old, 0, 'enemy turns of the old kind mid-round');
+        same(RO.rounds.join(' '), '3/3/1 3/3/1 3/3/1', 'orders given/played/rounds on');
+    });
+
+    // THE DISCARD (the owner, 2026-12-19: "Have a discard option that dulls out the card, you may refresh it, but next turn it will be put in the discard and replaced, the option is available during the turn not after")
+    const DC = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
+    _cb.en.hand = ['fire', 'ice']; _cb.tc.hand = ['heavy_blow', 'focus', 'rally']; _cb.en.dull = []; _cb.tc.dull = []; _cb.popPick = player; step(1); cardBattleScreen();
+    var chips = function () { return QA('#cbFan .cf-dull').map(function (b) { return b.getAttribute('data-dk') + ':' + b.getAttribute('data-did') + (b.classList.contains('undo') ? '!' : ''); }).sort().join(); };
+    out.chips = chips(); var hb = QA('#cbFan .cf-dull').filter(function (b) { return b.getAttribute('data-did') === 'heavy_blow'; })[0];
+    if (hb) { var hr = hb.getBoundingClientRect(), at = [(hr.left + hr.right) / 2, (hr.top + hr.bottom) / 2]; out.chipSeen = hr.width > 40 && hr.top > 0 && document.elementFromPoint(at[0], at[1]) === hb; ptr('pointerdown', at, hb); ptr('pointerup', at); hb.click(); step(1); cardBattleScreen(); }
+    out.after = _cb.tc.hand.join() + '|' + _cb.tc.dull.join() + '|' + QA('#cbFan .cf-dulled').length + '|' + ((Q('#cbFan .cf-dulled .cf-dullmark') || {}).textContent || '') + '|' + chips() + '|' + (typeof _cbDrag !== 'undefined' && !!_cbDrag);
+    var dim = Q('#cbFan .cf-dulled .cd-card'); out.dim = dim ? getComputedStyle(dim).filter : '';
+    var un = Q('#cbFan .cf-dull.undo'); if (un) { un.click(); step(1); cardBattleScreen(); } out.undo = _cb.tc.hand.slice().sort().join() + '|' + _cb.tc.dull.length + '|' + QA('#cbFan .cf-dulled').length;
+    cardBattlePlay(_cb.squad[0], 'basic', null, a); out.end = cardBattleEndTurn(); cardBattleScreen(); out.during = _cb.playing; out.playing = QA('#cbFan .cf-dull').length;`));
+    if (DC) check('THE DISCARD in the fan (the owner, 2026-12-19): a ✕ DISCARD chip on each card of the hand while you plan, in sight and on top; tapped (nothing lifted), the card is dulled: dimmed, DISCARD across it, its chip ↺ KEEP; tapped again, it is back; no chip while the round plays out', () => {
+        same(DC.threw, undefined, 'threw'); same((DC.errs || []).length, 0, 'page errors: ' + (DC.errs || []).join(' | '));
+        same(DC.chips, 'tactic:focus,tactic:heavy_blow,tactic:rally', 'a chip on each card of the hand (no energy in it since 2026-12-20: the bank\'s)'); same(DC.chipSeen, true, 'the chip in sight, nothing over it');
+        same(DC.after, 'focus,rally|heavy_blow|1|DISCARD|tactic:focus,tactic:heavy_blow!,tactic:rally|false', 'dulled: out of the playable hand, shown dimmed with DISCARD, its chip KEEP; nothing lifted');
+        ok(/grayscale/.test(DC.dim), 'dimmed: ' + DC.dim); same(DC.undo, 'focus,heavy_blow,rally|0|0', 'KEEP: back in the hand'); same(DC.end, true, 'END TURN'); same(DC.during, true, 'read while it plays out');   // (read as END TURN is given, 2026-12-25: a step later the round had now and then played out already, by the fight's dice)
+        same(DC.playing, 0, 'no chip while the round plays out');
+    });
+
     // TEAM CARDS (docs/TEAM-CARDS.md; the owner, 2026-12-07): in your hand as cards with a TEAM band; picked up, every follower lit; let go over the fight, the cube plays it
     const TM = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
     _cb.en.hand = ['ice', 'water', 'fire']; _cb.tc.hand = ['hold_the_line', 'power_share']; _cb.popPick = player; step(2); cardBattleScreen();
@@ -261,8 +300,8 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
     out.after = QA('#cbFan .cf-card').map(function (c) { return c.dataset.kind + ':' + (c.dataset.id || '') + (c.classList.contains('ready') ? '+' : '-'); }).join(' ');`));
     if (TM) check('TEAM CARDS in the fan (docs/TEAM-CARDS.md): in your hand with a TEAM band in its colour; HOLD THE LINE picked up lights every follower and says so; let go over the fight, the cube plays it: every follower shielded, three energy cards of your hand spent, the card gone; POWER SHARE ready for a squad of no element (NEUTRAL); then waits for energy', () => {
         same(TM.threw, undefined, 'threw'); same((TM.errs || []).length, 0, 'page errors: ' + (TM.errs || []).join(' | ')); ok(TM.n >= 2, 'a squad of ' + TM.n);
-        same(TM.cards, 'energy:ice+ energy:water+ energy:fire+ team:hold_the_line+ team:power_share+', 'the hand: three energy cards and the two TEAM cards, ready');
-        same(TM.band, 'TEAM|rgb(92, 242, 166)', 'its band'); same(TM.ps, '2 FROM HAND', 'the test chamber\'s squad has no element: its own is NEUTRAL, so POWER SHARE gives each a NEUTRAL card (INSTINCT-BATTLES §9.31)'); same(TM.st, '3 FROM HAND', 'what it costs');
+        same(TM.cards, 'team:hold_the_line+ team:power_share+', 'the hand: the two TEAM cards, ready (the three energy in the bank, 2026-12-20)');
+        same(TM.band, 'TEAM|rgb(92, 242, 166)', 'its band'); same(TM.ps, '2 FROM BANK', 'the test chamber\'s squad has no element: its own is NEUTRAL, so POWER SHARE gives each a NEUTRAL card (INSTINCT-BATTLES §9.31)'); same(TM.st, '3 FROM BANK', 'what it costs');
         same(TM.lit, TM.n, 'picked up: every follower lit'); same(TM.tell, 'HOLD THE LINE · EVERY FOLLOWER SHIELDED', 'what letting it go does');
         same(TM.played, Array(TM.n).fill('true').join() + '||power_share|YOU · HOLD THE LINE · ' + TM.n + ' FOLLOWERS SHIELDED', 'played by the cube: each shielded, the hand\'s energy spent, the card gone');
         same(TM.marks, TM.n, 'a shield on each body'); same(TM.after, 'team:power_share-', 'POWER SHARE waits for energy in the hand');
@@ -287,12 +326,66 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
     var bi = (_cb.squad || []).findIndex(function (f) { return f.role === 'brawler'; }), bf = _cb.squad[bi]; bf.evolved = 'jellyram'; bf.element = 'core';   /* (an evolved one: the chamber's squad is not, and only an evolved form's attack cards have pictures) */ var bch = QA('#cbFan .cf-chip').filter(function (c) { return c.getAttribute('data-i') === String(bi); })[0]; bch.click(); step(2); cardBattleScreen();
     var arts = QA('#cbFan .cf-own.art.cf-faced'); out.arts = arts.length; out.fade = arts.map(function (c) { return getComputedStyle(c, '::after').content; }).join();`));
     if (DR) check('A CARD DRAGGED (the owner, 2026-12-13: "Cards drop while dragging"): the hand slides down, its tops in sight, the one dragged gone from it and the shadow at the bottom too; the middle of where it stood is the fight, its tops and the squad\'s plates still the hand\'s place; cancelled, it comes back as it was, nothing played. A follower\'s attack card with a picture has no fade over its face\'s words (the owner\'s picture of 2026-12-13)', () => {
-        same(DR.threw, undefined, 'threw'); same((DR.errs || []).length, 0, 'page errors: ' + (DR.errs || []).join(' | ')); ok(DR.n >= 5, DR.n + ' cards');
+        same(DR.threw, undefined, 'threw'); same((DR.errs || []).length, 0, 'page errors: ' + (DR.errs || []).join(' | ')); ok(DR.n >= 4, DR.n + ' cards (the energy in the bank since 2026-12-20)');
         same(DR.risen, true, 'risen first, as in the picture'); same(DR.drag, true, 'dragged'); same(DR.low, true, 'every card down, its top within ' + 'CARD_FAN.peek of the bottom'); same(DR.gone, '0', 'the one dragged not in the hand'); same(DR.shadow, '0', 'no shadow over the fight\'s foot');
         same([DR.mid, DR.peek, DR.chip, DR.above].join(), 'false,true,true,false', 'where it stood: the fight; its tops and a plate: the hand\'s place; above: the fight');
         same(DR.back, true, 'cancelled: back as it was'); same(DR.kept, true, 'nothing played'); same(DR.bandAgain, true, 'and its place the hand\'s again');
         same(DR.keep, 'true,false,false', 'a MODIFY card keeps a follower\'s attack card up (to be let go on: js/cardbattle.js _cbModAt), nothing else');
         ok(DR.arts > 0, 'the Brawler\'s attack cards with a picture: ' + DR.arts); same(DR.fade, Array(DR.arts).fill('none').join(), 'no fade over their words');
+    });
+
+    // A MODIFY CARD'S ATTACKS (the owner, 2026-12-20: "I can't play the card Affinity on my Manta Ray creature. I don't know why."): no view of the hand had an attack card in it, so a MODIFY card
+    // went only on the basic hit and AFFINITY nowhere. Dragged, a MODIFY card raises the attack cards of the follower it is held over (from a follower's TACTIC CARDS, that follower's at once)
+    const MA = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
+    var H = innerHeight, br = _cbSquad().filter(function (f) { return f.role === 'brawler'; })[0], bi = _cb.squad.indexOf(br); br.evolved = 'jellyram'; br.element = 'core';
+    var chip = function () { return QA('#cbFan .cf-chip').filter(function (c) { return c.getAttribute('data-i') === String(bi); })[0]; }, raised = function () { return QA('#cbFan .cf-mt').map(function (c) { return c.dataset.kind; }).join(); };
+    var lift = function (id) { var fc = card(id), at = mid(fc); ptr('pointerdown', at, fc); ptr('pointermove', [at[0], at[1] - 40]); step(1); out.lifted = raised(); return at; };   /* (still over the hand: a follower's body passed over would raise its cards) */
+    _cb.tc.hand = ['affinity', 'affinity']; _cb.en.hand = ['electric', 'electric', 'core']; _cb.popPick = player; if (_cf) _cf.key = ''; _cbRefresh(); cardBattleScreen(); step(1);
+    var at = lift('affinity'); out.cubeStart = out.lifted; ptr('pointermove', mid(chip())); step(1); out.overPlate = raised(); out.unit = cardFanTargetUnit() === br;
+    var mv = QA('#cbFan .cf-mt').filter(function (c) { return c.dataset.kind === 'move'; })[0], r = mv.getBoundingClientRect(), to = [r.left + r.width / 2, r.top + 50]; out.top = Math.round(r.top); out.H = H;
+    ptr('pointermove', to); step(1); out.tell = (Q('.cb-tell') || {}).textContent || ''; out.lit = !!cardBattleOnto() && cardBattleOnto().f === br;
+    _cb.say = null; ptr('pointerup', to); step(1); out.say = _cb.say ? _cb.say.text : ''; out.left = _cb.tc.hand.join(); out.after = raised();
+    at = lift('affinity'); var pm = mid(chip()); ptr('pointermove', pm); step(1); _cb.say = null; ptr('pointerup', pm); step(1); out.onPlate = _cb.say ? _cb.say.text : ''; out.left2 = _cb.tc.hand.join();
+    chip().click(); step(2); cardBattleScreen(); cardFanFlip('hand'); step(1); out.its = QA('#cbFan .cf-hand').map(function (c) { return c.dataset.id; }).join();
+    at = lift('affinity'); out.itsStart = out.lifted; out.itsUnit = cardFanTargetUnit() === br; ptr('pointercancel', at); step(1); out.cancelled = raised();`));
+    if (MA) check('A MODIFY CARD\'S ATTACKS (the owner, 2026-12-20: "I can\'t play the card Affinity on my Manta Ray creature"): dragged from the cube\'s hand, a MODIFY card raises the attack cards of the follower it is held over; let go on its Secondary, it goes on that attack; on the follower itself, AFFINITY says where it goes; from a follower\'s TACTIC CARDS, that follower\'s attack cards rise at once', () => {
+        same(MA.threw, undefined, 'threw'); same((MA.errs || []).length, 0, 'page errors: ' + (MA.errs || []).join(' | '));
+        same(MA.cubeStart, '', 'from the cube\'s hand: none until it is over a follower'); same(MA.overPlate, 'basic,move,ult', 'over the Brawler\'s plate: its three attack cards up'); same(MA.unit, true, 'the Brawler\'s');
+        ok(MA.top < MA.H - 150, 'up where the hand stood, in sight: top ' + MA.top + ' of ' + MA.H);
+        ok(/AFFINITY.*ON ITS SECONDARY/.test(MA.tell), 'over its Secondary: ' + MA.tell); same(MA.lit, true, 'its plate lit');
+        ok(/AFFINITY · ON ITS SECONDARY/.test(MA.say), 'let go: on its Secondary: ' + MA.say); same(MA.left, 'affinity', 'one AFFINITY spent'); same(MA.after, '', 'the raised cards gone with the drag');
+        ok(/LET GO ON ITS SECONDARY OR ULTIMATE CARD/.test(MA.onPlate), 'on the follower itself: where it goes: ' + MA.onPlate); same(MA.left2, 'affinity', 'and nothing spent');
+        ok(/affinity/.test(MA.its), 'in the Brawler\'s TACTIC CARDS: ' + MA.its); same(MA.itsStart, 'basic,move,ult', 'lifted there: its attack cards up at once'); same(MA.itsUnit, true, 'the Brawler\'s'); same(MA.cancelled, '', 'cancelled: gone');
+    });
+
+    // LAYING CARDS DOWN, drafts 3 to 5 (the owner, 2026-12-19: "Yes, build them"; docs/INSTINCT-BATTLES.md §9.36): this round's energy ringed, dashed; the cost lit while a card is dragged onto a
+    // follower; RESET's energy flying back to the hand; an orb slid along its plate
+    const LY = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
+    var br = _cbSquad().filter(function (f) { return f.role === 'brawler'; })[0], bi = _cb.squad.indexOf(br), chip = function () { return QA('#cbFan .cf-chip').filter(function (c) { return c.getAttribute('data-i') === String(bi); })[0]; };
+    var orbs = function () { return Array.prototype.slice.call(chip().querySelectorAll('.cf-orb')); }, read = function () { return orbs().map(function (o) { return o.dataset.el + (o.classList.contains('cf-new') ? '*' : '') + (o.querySelector('.cf-dash') ? 'd' : ''); }).join(); };
+    _cb.en.on.set(br, ['fire', 'ice']); _cb.en.hand = ['ice', 'fire']; _cb.tc.hand = ['corrode', 'focus']; out.att = cardBattleAttach('fire', br); step(2); cardBattleScreen();
+    out.dash = read(); out.resetBtn = !!chip().querySelector('.cf-reset');
+    var cc = card('corrode'), at = mid(cc); ptr('pointerdown', at, cc); ptr('pointermove', [at[0], at[1] - 40]); var cm = mid(chip()); ptr('pointermove', cm); step(1); cardBattleScreen();
+    out.onto = _cbDrag && _cbDrag.onto === br; out.payHand = QA('#cbBank .cbk-orb.cf-pay').map(function (d) { var b = d.querySelector('.cf-payno'); return d.dataset.id + ':' + (b ? b.textContent : ''); }).join();
+    out.dimHand = QA('#cbBank .cbk-orb.cf-dim').length; out.payOrbs = orbs().map(function (o) { return o.classList.contains('cf-pay') ? 'pay' + o.querySelector('.cf-no').textContent : o.classList.contains('cf-dim') ? 'dim' : '-'; }).join();
+    var ce = Q('#cbScreen .cb-cost'); out.words = ce && ce.style.display !== 'none' ? ce.textContent : ''; out.noShow = getComputedStyle(orbs()[1].querySelector('.cf-no')).display;
+    ptr('pointercancel', cm); step(1); cardBattleScreen(); out.cleared = QA('#cbFan .cf-pay, #cbFan .cf-dim, #cbFan .cf-payno, #cbBank .cf-pay, #cbBank .cf-dim, #cbBank .cf-payno').length + ':' + !Q('#cbScreen .cb-cost');
+    var rs = chip().querySelector('.cf-reset'); if (rs) rs.click(); out.fly = QA('#cbScreen .cf-fly').length; out.reset = _cb.en.hand.slice().sort().join() + '|' + cardBattleEnergyOf(br).join() + '|' + cardBattleEnergyFresh(br).length;
+    _cb.en.hand = ['fire']; cardBattleAttach('fire', br); step(2); cardBattleScreen(); out.before = read();
+    var o2 = orbs()[2], o0 = orbs()[0], p2 = mid(o2), p0 = mid(o0); ptr('pointerdown', p2, o2); ptr('pointermove', [p2[0] + 12, p2[1]]); ptr('pointermove', [p0[0], p2[1]]);
+    out.held = chip().classList.contains('cf-arranging') + ':' + o2.classList.contains('cf-held') + ':' + orbs().map(function (o) { return o.querySelector('.cf-no').textContent; }).join() + ':' + getComputedStyle(o0.querySelector('.cf-no')).display;
+    ptr('pointerup', [p0[0], p2[1]]); out.slid = cardBattleEnergyOf(br).join() + '|' + cardBattleEnergyFresh(br).join(); step(2); cardBattleScreen(); out.after = read() + ':' + chip().classList.contains('cf-arranging');
+    out.tap = (function () { var o = orbs()[1], p = mid(o); ptr('pointerdown', p, o); ptr('pointerup', p); return cardBattleEnergyOf(br).join(); })();`));
+    if (LY) check('LAYING CARDS DOWN (the owner, 2026-12-19, the drafts approved: "Yes, build them"): energy attached this round wears a dashed ring and RESET shows for it; a tactic card dragged onto a follower lights what it would pay, the hand\'s first, then the orbs from the right edge, numbered, the rest dimmed, its words under the line; RESET sends this round\'s energy flying back to the hand; an orb held and slid along its plate drops where it is let go, numbered while held, its ring with it', () => {
+        same(LY.threw, undefined, 'threw'); same((LY.errs || []).length, 0, 'page errors: ' + (LY.errs || []).join(' | '));
+        same(LY.att, true, 'fire attached'); same(LY.dash, 'fire,ice,fire*d', 'the new fire at the left end, ringed dashed'); same(LY.resetBtn, true, 'RESET for it alone');
+        same(LY.onto, true, 'CORRODE over the Brawler\'s plate'); same(LY.payHand, 'ice:1', 'the bank\'s ice lit, 1 (the bank since 2026-12-20; it was the hand\'s energy card)'); same(LY.dimHand, 0, 'no other energy in the bank');
+        same(LY.payOrbs, 'pay2,dim,dim', 'its first orb (the right edge) lit, 2; the rest dimmed'); same(LY.noShow, 'none', 'no number on a dimmed orb');
+        ok(/^COSTS 2 · 1 FROM YOUR BANK · 1 OFF .+$/.test(LY.words), 'its words: ' + LY.words); same(LY.cleared, '0:true', 'let go of: nothing lit, no words');
+        same(LY.fly, 1, 'RESET: one flies back to the bank'); same(LY.reset, 'fire,ice|fire,ice|0', 'this round\'s fire back in the bank; the two from before stay');
+        same(LY.before, 'fire,ice,fire*d', 'a fire attached again'); same(LY.held, 'true:true:2,3,1:block', 'held over the right edge: the others make room (each a place left), its number 1, theirs 2 and 3, shown');
+        same(LY.slid, 'fire,fire,ice|0', 'let go at the right edge: it pays first, its mark with it'); same(LY.after, 'fire*d,fire,ice:false', 'the plate drawn anew, the ring on it at the right edge');
+        same(LY.tap, 'fire,fire,ice', 'a tap on an orb moves nothing');
     });
 
     // THE BATTLE'S CAMERA ON THE STAGE (the owner, 2026-12-13, of a picture where the enemies stood under the cards and the squad's plates: "Always fit everyone"; of the idle camera: "if idle zoom
@@ -331,6 +424,56 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
         same(FT.early, 0, 'not before the wait'); ok(FT.on > 0.95, 'in close after it: ' + FT.on); ok(FT.nearer >= 1.8, 'close: ' + FT.nearer + ' times the battle camera'); ok(FT.pitch < 11, 'down near the ground: ' + FT.pitch + ' degrees');
         ok(FT.shots >= 5, 'its shots: ' + FT.shots); ok(FT.back < 0.05, 'a touch brings it back: ' + FT.back); same(FT.pitchBack, 36, 'the battle camera\'s angle again');
     });
+
+    group('THE ENERGY BANK AND THE LINK (the owner, 2026-12-20, docs/TACTIC-VETTING.md "Energy from Instinct, an energy bank, the deck helper removed"; docs/INSTINCT-BATTLES.md §9.44): THE ENERGY CONDUIT on the roster\'s shelf since 2026-12-21 (it was a round meter at the top left), at an old iPad\'s 1024 x 768 and 820 x 1180; the deck helper\'s drone gone');
+    const BANK = (`
+    var up = function () { step(1); cardBattleScreen(); }; _cb.inst.level = 6; _cb.inst.ticks = 0;   /* (Instinct 6: the bank's cap is the level since 2026-12-20, 6 here as it was at level 3 under level x 2) */ _cb.en.hand = ['fire', 'none', 'flux', 'ice']; up();
+    var B = Q('#cbBank'), rect = function (e) { var b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }, hit = function (p, q) { return p[0] < q[2] && q[0] < p[2] && p[1] < q[3] && q[1] < p[3]; };
+    out.drone = !!Q('#cbBot'); out.shown = !!B && !B.hidden && getComputedStyle(B).display !== 'none'; out.n = (Q('#cbBank .cbk-n') || {}).textContent || ''; out.orbs = QA('#cbBank .cbk-orb').map(function (o) { return o.dataset.id + (o.classList.contains('ready') ? '+' : '-'); }).join();
+    out.spin = getComputedStyle(Q('#cbBank .cbk-orbit')).animationName; out.cols = QA('#cbBank .cbk-orb').map(function (o) { return o.style.getPropertyValue('--k'); }).join();
+    var tube = rect(Q('#cbBank .cbk-tube')), os = QA('#cbBank .cbk-orb').map(rect); out.row = os.every(function (r, i) { return Math.abs(r[1] - os[0][1]) < 2 && (!i || r[0] > os[i - 1][2]) && r[0] >= tube[0] && r[2] <= tube[2] && r[1] >= tube[1] && r[3] <= tube[3]; }) && getComputedStyle(Q('#cbBank .cbk-orb')).transform !== 'none';   /* (THE ENERGY CONDUIT, 2026-12-21: slanted chips in a row in the tube) */
+    out.slots = QA('#cbBank .cbk-slot').length; var gz = Q('#cbBank .cbk-inst'); out.gauge = [(gz.querySelector('b') || {}).textContent, (gz.querySelector('i') || {}).textContent, QA('#cbBank .cbk-inst path.on').length, rect(gz)[2] <= os[0][0]].join(); var hn = Q('#cbBank .cbk-hint'); out.hint = getComputedStyle(hn).display !== 'none' && hn.getBoundingClientRect().width > 0 ? hn.textContent : 'hidden';
+    out.instGone = getComputedStyle(Q('#cbScreen .cb-inst')).display;
+    var SQ = Q('#cbFan .cf-squad'), SR = SQ.getBoundingClientRect(), tk = Math.tan(-9 * Math.PI / 180), sm = (SR.top + SR.bottom) / 2, gaps = QA('#cbFan .cf-squad .cf-chip').map(function (c) { var p = c.querySelector('.cf-pl').getBoundingClientRect(); return [Math.round(SR.right + (p.top - sm) * tk - p.right), Math.round(p.left - (SR.left + (p.bottom - sm) * tk)), c.hasAttribute('data-you') || c.classList.contains('now')]; });
+    var fg = gaps.filter(function (g) { return !g[2]; }); out.lean = fg.length >= 2 && fg.every(function (g) { return Math.abs(g[0] - fg[0][0]) <= 1 && Math.abs(g[1] - fg[0][1]) <= 1; }) && gaps.every(function (g) { return g[0] >= 0 && g[1] >= 0; }); out.gaps = gaps.map(function (g) { return g.join('/'); }).join(' ');   /* (THE PLATES FOLLOW THE SHELF'S SLANT, 2026-12-21: each the same in from both slanted edges; the picked one inside too) */
+    var eggF = (_cb.squad || []).filter(function (f) { return !f.evolved; })[0], ec = eggF ? QA('#cbFan .cf-chip').filter(function (c) { return c.getAttribute('data-i') === String(_cb.squad.indexOf(eggF)); })[0] : null, ecv = ec ? ec.querySelector('.cf-pic canvas') : null;
+    out.eggPic = !!eggF && !!ecv && ecv.width === 144 && Object.keys(_hdImgs).some(function (k) { return /^eggpic_/.test(k); });   /* (AN UNEVOLVED FOLLOWER'S PICTURE IS ITS EGG, 2026-12-21: its portrait asked for, the plate's picture 144 px) */
+    var bc = mid(B); out.ringYours = B.classList.contains('yours'); ptr('pointerdown', bc); out.ringLift = !!_cbDrag && _cbDrag.kind === 'energy' && !!_cbDrag.id && !!Q('#cbScreen .cbk-ghost'); ptr('pointercancel', bc); up(); out.ringBack = !_cbDrag && _cb.en.hand.length === 4;   /* (A PRESS ANYWHERE ON THE RING, 2026-12-21: its middle, the count, lifts the orb nearest the finger) */
+    var bb = rect(B), peek = Q('#cbScreen .cb-peek'), others = [rect(Q('#cbScreen .cb-turn')), rect(Q('#cbScreen .cb-inst')), rect(Q('#cbFan .cf-squad'))].concat(peek && getComputedStyle(peek).display !== 'none' ? [rect(peek)] : []).concat(QA('#cbFan .cf-card').map(rect));
+    var pk = peek && getComputedStyle(peek).display !== 'none' ? rect(peek) : null;
+    var fy = new DOMMatrix(getComputedStyle(Q('#cbFan')).transform).m42 || 0, sq = rect(Q('#cbFan .cf-squad')).map(function (v, i) { return i % 2 ? v - fy : v; });   /* (the shelf where it comes to rest: the fan may still be sliding in, 60 px, 0.25 s, while the conduit stays put) */
+    out.clear = others.filter(function (o) { return hit(bb, o); }).length; out.where = bb.map(Math.round).join() + ' over the shelf ' + sq.map(Math.round).join(); out.docked = Math.abs(bb[3] - (sq[1] - 4)) < 3 && bb[0] >= sq[0] && bb[2] <= sq[2];   /* (THE ENERGY CONDUIT, 2026-12-21: docked on top of the roster's shelf, its column) */
+    out.peekTL = !!pk && pk[0] < 30 && pk[1] >= 0 && pk[1] < 30;   /* (the log in the top left corner the bank left) */
+    view3dDrawButtons(); var cam = Q('#cbScreen .cb-cam'), cr = cam && !cam.hidden && getComputedStyle(cam).display !== 'none' ? rect(cam) : null, bs = QA('#cbScreen .cb-cam button');   /* (THE CAMERA'S BAR: shown by the drawn frame's view3dDrawButtons, called here, a drawn frame being dear) */
+    out.cam = cr ? [innerWidth - cr[2] <= 24, cr[1] >= 0 && cr[1] < 30, bs.length, [rect(Q('#cbScreen .cb-turn')), rect(Q('#cbScreen .cb-inst')), bb].concat(pk ? [pk] : []).filter(function (o) { return hit(cr, o); }).length, _V3BTN.shown].join() : 'none';
+    var t0 = VIEW3D.turn, z0 = VIEW3D.zoom; bs[1].click(); var t1 = VIEW3D.turn; bs[0].click(); var t2 = VIEW3D.turn; bs[2].click(); var z1 = VIEW3D.zoom; bs[3].click(); var z2 = VIEW3D.zoom;
+    out.camTaps = [(t1 - t0 + 4) % 4, t2 === t0, z1 < z0, Math.abs(z2 - z0) < 1e-9].join();
+    document.body.classList.add('noglass'); try { view3dDrawButtons(); out.noglass = getComputedStyle(cam).display + ',' + _V3BTN.shown; } finally { document.body.classList.remove('noglass'); } view3dDrawButtons();
+    var bi = (_cb.squad || []).findIndex(function (f) { return f.role === 'brawler'; }), orb = Q('#cbBank .cbk-orb[data-id="flux"]'), from = mid(orb), chip = QA('#cbFan .cf-chip').filter(function (c) { return c.getAttribute('data-i') === String(bi); })[0], to = mid(chip);
+    ptr('pointerdown', from, orb); out.lifted = !!_cbDrag && _cbDrag.kind === 'energy' && _cbDrag.id === 'flux' && !!Q('#cbScreen .cbk-ghost');
+    for (var k = 1; k <= 6; k++) ptr('pointermove', [from[0] + (to[0] - from[0]) * k / 6, from[1] + (to[1] - from[1]) * k / 6]); ptr('pointerup', to); up();
+    out.dragged = cardBattleEnergyOf(_cb.squad[bi]).join() + '|' + _cb.en.hand.join() + '|' + (Q('#cbBank .cbk-n') || {}).textContent + '|' + QA('#cbBank .cbk-slot').length;
+    var st = window.setTimeout; window.setTimeout = function (fn, d) { return d > 300 ? 0 : st(fn, d); };   /* (the link's pieces kept to be read: a frame here costs a second) */
+    try { cardBattlePlay(_cb.squad[bi], 'block', null, null); out.ended = cardBattleEndTurn(); cardBattleScreen(); } finally { window.setTimeout = st; }
+    out.link = [QA('#cbScreen .cbk-fly').length, !!Q('#cbScreen .cbk-beam'), Q('#cbBank .cbk-inst').classList.contains('cb-feed'), ((Q('#cbBank .cbk-float') || {}).textContent || ''), QA('#cbBank .cbk-orb.cbk-new').length, getComputedStyle(Q('#cbScreen .cbk-fly-o')).animationName, (Q('#cbBank .cbk-n') || {}).textContent].join('|');
+    var f0 = rect(Q('#cbScreen .cbk-fly')), ri = rect(Q('#cbBank .cbk-inst')); out.from = Math.abs(f0[0] - (ri[0] + ri[2]) / 2) < 4 && Math.abs(f0[1] - (ri[1] + ri[3]) / 2) < 4;   /* (from THE ENERGY CONDUIT's gauge, 2026-12-21; it was the Instinct strip under the banner) */
+    out.slots2 = QA('#cbBank .cbk-slot').length; _cb.inst.level = 3; _cb.inst.ticks = 1.5; up(); out.gauge2 = [(gz.querySelector('b') || {}).textContent, (gz.querySelector('i') || {}).textContent, QA('#cbBank .cbk-inst path.on').length, QA('#cbBank .cbk-inst path.half').length].join();
+    `);
+    for (const [size, nm] of [['1024,768', 'an old iPad\'s 1024 x 768'], ['820,1180', '820 x 1180, upright']]) {
+        const BK = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(BANK), size);
+        if (BK) check('THE BANK at ' + nm + ': no drone; THE ENERGY CONDUIT (2026-12-21) docked on top of the roster\'s shelf, Instinct a gold gauge at its left end, the strip under the banner away, the log slab in the top left corner, the camera\'s buttons a glass bar in the top right corner, clear of the banner, the roster and the hand; its energy as slanted chips in a row in its tube, each its element\'s colour, an empty slot for each the cap has room for, n/CAP at its right, DRAG ENERGY ONTO A FOLLOWER over it in your planning; a chip dragged onto a follower\'s plate goes on it; END TURN: the link, from the gauge (it flares) a beam and a chip for each energy gained, flying by CSS into the tube, +n ENERGY floating, the new chips popping in', () => {
+            same(BK.threw, undefined, 'threw'); same((BK.errs || []).length, 0, 'page errors: ' + (BK.errs || []).join(' | '));
+            same(BK.drone, false, 'the drone gone'); same(BK.shown, true, 'shown'); same(BK.n, '4/6', 'its count: 4 of 6 at Instinct 6 (its cap the level, 2026-12-20)'); same(BK.orbs, 'fire+,none+,flux+,ice+', 'its orbs, ready to drag'); same(BK.spin, 'none', 'not orbiting: in a row'); same(BK.row, true, 'slanted chips in a row inside the tube'); same(BK.slots, 2, 'an empty slot each for the room left: 2 (4 of 6)');
+            same(BK.gauge, '6,TOP,3,true', 'the gauge: Instinct 6, TOP, its three arcs lit, left of the chips'); same(BK.gauge2, '3,INSTINCT,1,1', 'at Instinct 3 with 1.5 ticks: 3, INSTINCT, one arc lit and one half'); same(BK.hint, 'DRAG ENERGY ONTO A FOLLOWER', 'its words over it in your planning ("it says like take energies or taking energy to your follower")'); same(BK.instGone, 'none', 'the Instinct strip under the banner away (in the gauge)');
+            same(BK.lean, true, 'THE PLATES FOLLOW THE SHELF\'S SLANT (the owner, 2026-12-21, the lower plates circled past the slanted edge): every follower\'s plate the same in from both edges, none past them, the picked one too (right/left/picked): ' + BK.gaps); same(BK.eggPic, true, 'an unevolved follower\'s plate shows its egg (the owner, 2026-12-21: "a nice, cool, mechanical little creature that I designed"): its portrait asked for, its picture 144 px'); ok(BK.cols.split(',').length === 4 && BK.cols.split(',').every(Boolean), 'each its element\'s colour: ' + BK.cols);
+            same(BK.docked, true, 'docked on top of the roster\'s shelf, in its column: ' + BK.where); same(BK.clear, 0, 'covering nothing: ' + BK.where); same(BK.peekTL, true, 'the log in the top left corner');
+            same([BK.ringYours, BK.ringLift, BK.ringBack].join(), 'true,true,true', 'a press anywhere on the ring (its middle, the count) lifts the orb nearest the finger ("move the energy from their bank to their followers on the side roster", 2026-12-21); let go of, it is back');
+            same(BK.cam, 'true,true,4,0,false', 'THE CAMERA\'S BAR (the owner, 2026-12-21: "B: each corner a job"): one glass bar in the top right corner, its four buttons, clear of the banner, the bank and the log; the round buttons not drawn');
+            same(BK.camTaps, '1,true,true,true', 'its buttons: turn right a quarter, turn left back, zoom out, zoom in back'); same(BK.noglass, 'none,true', 'without the glass look (?glass=off): no bar, the round buttons drawn as ever');
+            same(BK.lifted, true, 'a chip pressed: lifted as energy, a glowing orb under the finger'); same(BK.dragged, 'flux|fire,none,ice|3/6|3', 'let go on the Brawler\'s plate: on it, out of the bank, a third empty slot');
+            same(BK.ended, true, 'END TURN'); same(BK.link, '3|true|true|+3 ENERGY3 LOST \u00b7 THE BANK HOLDS 6|3|cbkFlyY|6/6', 'the link: three chips flying, the beam, the gauge flaring, +3 ENERGY (three of the level\'s six fitting, three lost and said under it), three new chips popping in, the bank 6 of 6'); same(BK.from, true, 'flying from the gauge'); same(BK.slots2, 0, 'full: no empty slot');
+        });
+    }
 
     console.log('\n' + (failures ? failures + ' FAILED' : 'all passed'));
     process.exit(failures ? 1 : 0);

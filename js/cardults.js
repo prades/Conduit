@@ -41,6 +41,7 @@ const CARD_ULTS = {   // kind: its shape; reach: how far its card may be dropped
 };
 for (const k in CARD_ULTS) CARD_ULTS[k].ult = true;
 const CARD_ULT = {
+    safeTurns: 2,                             // SAFE AFTER RELEASE (the owner, 2026-12-21: "Safe after release"): turns one let go by a hold (ABSOLUTE ZERO, CONSUME) cannot be held again, the turn it is let go counted
     netReach: 6,                              // squares from the Spider its network's tile may be (the agent's, approved with the page)
     netPods: [[0, -2], [-2, 1], [2, 1]],      // its three pods round that tile, each 2 squares from it (the same)
 };
@@ -99,8 +100,8 @@ function cardUltShape(def, S, C) {
         break; }
     case "swallow": {   // (ABSOLUTE ZERO: the nearest in its reach that it sees, not a boss, up to its number; its reach dashed)
         S.eff = _csDisc(A[0], A[1], V(def.r), true).filter(c => floorSees(A, c));
-        const can = _csOn(foes, S.eff).filter(a => !a.bossName && !a.bossId && !a.isBoss && !a._swallowedBy).sort((a, b) => { const p = _csSq(a), o = _csSq(b); return Math.hypot(p[0] - A[0], p[1] - A[1]) - Math.hypot(o[0] - A[0], o[1] - A[1]); }).slice(0, ULT_ZERO.max);
-        if (!can.length) return bad("NO ENEMY IN ITS REACH");
+        const near = _csOn(foes, S.eff).filter(a => !a.bossName && !a.bossId && !a.isBoss && !a._swallowedBy), can = near.filter(cardUltHoldOk).sort((a, b) => { const p = _csSq(a), o = _csSq(b); return Math.hypot(p[0] - A[0], p[1] - A[1]) - Math.hypot(o[0] - A[0], o[1] - A[1]); }).slice(0, ULT_ZERO.max);
+        if (!can.length) return bad(near.length ? "JUST LET GO · SAFE FOR NOW" : "NO ENEMY IN ITS REACH");   // (SAFE AFTER RELEASE: cardUltHoldOk)
         S.hit = can.map(_csSq); S.mask = can; S.aim = can.slice();
         break; }
     case "self": { S.mask = []; S.aim = foes.slice(); break; }   // (JELLY SHIELDS: on itself and the squad; no squares)
@@ -157,7 +158,7 @@ function cardUltFire(f, S, T) {
     finally { S.stage = "area"; }
     if (!fired) return false;
     const now = typeof elementEffects !== "undefined" ? elementEffects.filter(e => !fx0.has(e)) : [];
-    if (def.kind === "drift" && typeof applyGlitch === "function") for (const a of S.mask) if (a !== S.main && _cbFoeOk(a)) applyGlitch(a, ULT_DRIFT.glitch);   // (its own code met only the one it was dropped on: the rest of its reach interrupted as it does)
+    if (def.kind === "drift" && typeof applyGlitch === "function") for (const a of S.mask) if (a !== S.main && (typeof cardBattleStrikeOk === "function" ? cardBattleStrikeOk(a) : _cbFoeOk(a))) applyGlitch(a, ULT_DRIFT.glitch);   // (its own code met only the one it was dropped on: the rest of its reach interrupted as it does)
     if (f.evolved === "rotshard") for (const e of now) if (e.type === "toxicpuddle") { e._cbFull = true; e.radius = ULT_PUDDLE.radius; }   // (full size from the start: §2.64)
     if (def.kind === "copies") {   // (each copy on its square; held as a decoy is: through its enemy turns, then it bursts)
         const mine = typeof rotDecoys !== "undefined" ? rotDecoys.filter(d => !dc0.has(d) && d.by === f) : [], n = Math.round(ULT_PROXY.frames / _cuTurn());
@@ -168,8 +169,8 @@ function cardUltFire(f, S, T) {
         O.parts = S.wall.map((c, i) => ({ x: c[0], y: c[1], r: (O.parts[i] || O.parts[0]).r })); O.x = O.parts[0].x; O.y = O.parts[0].y;
         O._cbTurns = Math.round(TECH_AB.pillar.life / _cuTurn()); O._cbHeld = true; O.until = 1e12;
     }
-    if (def.kind === "swallow" || f.evolved === "sundew") for (const a of _cb.foes) if (a && a._swallowedBy === f) _cb.slots.delete(a);   // (inside it: its square is free till it is let go)
-    if (def.kind === "self") for (const m of _cbSquad().concat([f])) if (m && m.jellyShield && m.jellyShield.by === f && !m.jellyShield._cbTurns) { m.jellyShield._cbTurns = Math.round(ULT_JELLY.frames / _cuTurn()); m.jellyShield.until = 1e12; }
+    if (def.kind === "swallow" || f.evolved === "sundew") for (const a of _cb.foes.concat(_cb.squad || [])) if (a && a._swallowedBy === f) _cb.slots.delete(a);   // (one of yours, inside a robot's form: R4)   // (inside it: its square is free till it is let go)
+    if (def.kind === "self") for (const m of (typeof cardBattleAllies === "function" ? cardBattleAllies() : _cbSquad()).concat([f])) if (m && m.jellyShield && m.jellyShield.by === f && !m.jellyShield._cbTurns) { m.jellyShield._cbTurns = Math.round(ULT_JELLY.frames / _cuTurn()); m.jellyShield.until = 1e12; }
     if (Math.hypot(f.x - p0[0], f.y - p0[1]) > 0.5) { T.anc = [f.x, f.y]; T.px = f.x; T.py = f.y; }   // (carried as it went off: held where it was carried, its square after, as a dash's: §2.57)
     _cuMark(T);
     return true;
@@ -231,10 +232,10 @@ function cardUltTurnEnd() {
     const N = _cuTurn();
     if (typeof elementEffects !== "undefined" && typeof elementEffectStep === "function") {
         const gone = new Set();
-        for (const e of elementEffects.slice()) { if (e._cbUlt !== "sta") continue; e._cbStep = true; let alive = true; for (let i = 0; i < N && alive; i++) alive = elementEffectStep(e); e._cbStep = false; if (!alive) gone.add(e); }
+        for (const e of elementEffects.slice()) { if (e._cbUlt !== "sta") continue; e._cbStep = true; let alive = true; for (let i = 0; i < N && alive; i++) alive = typeof elementEffectStepSided === "function" ? elementEffectStepSided(e) : elementEffectStep(e); e._cbStep = false; if (!alive) gone.add(e); }   // (a robot's form's hold as its side: R4)
         if (gone.size) elementEffects = elementEffects.filter(e => !gone.has(e));
     }
-    for (const m of _cbSquad()) { const J = m && m.jellyShield; if (J && J._cbTurns > 0 && --J._cbTurns <= 0) J.until = 0; }   // (a jelly shield's turns: its last over, it is gone)
+    for (const m of _cbSquad().concat(_cb.foes)) { const J = m && m.jellyShield; if (J && J._cbTurns > 0 && --J._cbTurns <= 0) J.until = 0; }   // (a robot's forms' too: R4)   // (a jelly shield's turns: its last over, it is gone)
     if (typeof techReefs !== "undefined") for (const O of techReefs) {   // (REEF PILLAR: a turn's mending of yours near it, then a turn less to stand)
         if (!(O._cbTurns > 0)) continue;
         if (typeof healUnit === "function" && typeof followers !== "undefined") for (const a of followers) { if (!a || a.dead || a.team !== "green" || !(a.maxHealth > 0) || !(a.health < a.maxHealth)) continue; if (O.parts.some(c => Math.hypot(a.x - c.x, a.y - c.y) <= c.r + O.mendReach && _csSees(c.x, c.y, a.x, a.y))) healUnit(a, a.maxHealth * O.mend * (N / O.every), O.by); }
@@ -243,9 +244,13 @@ function cardUltTurnEnd() {
     cardUltGate(null); _cuResquare();
 }
 // one let go by what held it (spat out, set down) takes the free square nearest where it was put
-function _cuResquare() {
-    for (const a of _cb.foes) { if (!a || a.dead || !(a.health > 0) || a._swallowedBy || _cb.slots.has(a)) continue; const c = _cuFreeNear(a.x, a.y, a); if (c) { _cb.slots.set(a, { x: c[0], y: c[1] }); a.x = c[0]; a.y = c[1]; if (Number.isFinite(a.visualX)) { a.visualX = a.x; a.visualY = a.y; } } }
+function _cuResquare() {   // (one of yours let go by a robot's form too: R4)
+    for (const a of _cb.foes.concat(_cb.squad || [])) { if (!a || a.dead || !(a.health > 0) || a._swallowedBy || _cb.slots.has(a) || _cb.out.has(a)) continue; const c = _cuFreeNear(a.x, a.y, a); if (c) { _cb.slots.set(a, { x: c[0], y: c[1] }); a.x = c[0]; a.y = c[1]; if (Number.isFinite(a.visualX)) { a.visualX = a.x; a.visualY = a.y; } } }
 }
+// SAFE AFTER RELEASE (the owner, 2026-12-21: "Safe after release", asked of the ICE CARRIER's FROST MAW swallowing your squad again the round it was let go, for good): one let go by a hold
+// (ABSOLUTE ZERO, CONSUME), either side's, cannot be held again in the round it is let go nor the next (CARD_ULT.safeTurns); in a card battle only (js/elements.js lets it go)
+function cardUltLetGo(a) { if (a && typeof _cb !== "undefined" && _cb.phase === "on") a._cbHoldSafe = _cb.round + CARD_ULT.safeTurns - 1; }
+function cardUltHoldOk(a) { return !a || !(typeof _cb !== "undefined" && _cb.phase === "on" && a._cbHoldSafe >= _cb.round); }
 // an enemy held inside one of yours (ABSOLUTE ZERO, CONSUME): still in the battle, though it cannot be struck nor act
 function cardUltHeldFoe(a) { return !!a && !a.dead && a.health > 0 && !!a._swallowedBy && typeof _cbMine === "function" && _cbMine(a._swallowedBy); }
 // the squares a battle's wall stands on (REEF PILLAR's spikes): nobody walks through them (js/cardbattle.js _cbGrid)
@@ -257,8 +262,9 @@ function cardUltWalls() {
 // the battle is over (js/cardbattle.js cardBattleEnd, cardBattleReset): its fields close, its holds let go, its shields, copies and walls go
 function cardUltEnd() {
     const f0 = typeof frame !== "undefined" ? frame : 0;
+    if (typeof followers !== "undefined") for (const m of followers.concat(_cb.foes || [])) if (m) m._cbHoldSafe = 0;   // (SAFE AFTER RELEASE: for this battle only)
     if (typeof elementEffects !== "undefined") for (const e of elementEffects) { if (!e._cbUlt) continue; const win = e._cbUlt === "win"; e._cbUlt = null; e._cbLive = 0; e.life = Math.min(e.life, win ? 24 : 1); }
-    if (typeof followers !== "undefined") for (const m of followers) if (m && m.jellyShield && m.jellyShield._cbTurns !== undefined) m.jellyShield.until = Math.min(m.jellyShield.until, f0);
+    if (typeof followers !== "undefined") for (const m of followers.concat(_cb.foes || [])) if (m && m.jellyShield && m.jellyShield._cbTurns !== undefined) m.jellyShield.until = Math.min(m.jellyShield.until, f0);
     if (typeof techReefs !== "undefined") for (const O of techReefs) if (O._cbHeld) { O._cbTurns = 0; O._cbHeld = false; O.until = typeof _techFrame === "function" ? _techFrame() : 0; }
 }
 // THE FIELD'S SQUARES, FAINT (the owner, 2026-11-20: "you can have the tiles faint right now", till the fields' own animation is in the battle's view; §2.65): the squares of each

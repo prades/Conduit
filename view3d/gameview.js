@@ -118,7 +118,7 @@ const GAMEVIEW = (function () {
   // (js/view3d.js view3dFocusCam), that member is kept in sight the same way; what may stand in the way is found again when it walks into another room (seeRoom).
   let seeRoom = null, seeSig = null, seeSame = 0;
   function seeThroughStep(f0) {
-    const list = battling() ? GM.battleFighters : GM.focusSeen;
+    const list = battling() ? GM.battleFighters : holding() ? [] : GM.focusSeen;   // (HOLD'EM: NO see-through at the table, as at blackjack's (build qy) — the counter, stools and casino behind it are the scene the camera was framed on, and fading them washes the felt and leaves stray glass over it; nothing but bodies, which are never faded, stands between the south-east camera and the felt)
     if (!list || !list.length) { if (faded.size || cut.size || seeList) seeRestore(); seeRoom = null; return; }
     if (f0 - seeAt < 15) return; seeAt = f0;
     // in a battle, nothing moved since the last lines (no fighter, the camera, what may stand in the way): the same lines would find the same things, so they are not cast again
@@ -142,11 +142,13 @@ const GAMEVIEW = (function () {
     for (const o of dirty) o.instanceMatrix.needsUpdate = true;
   }
   const battling = () => { const B = GM.battleCam; return !!B && B.k > 1e-4; };   // CARD BATTLES (js/cardbattle.js): off the game's own camera, as in a swing, the game's drawing over the picture waits
+  const holding = () => { const H = GM.holdemCam; return !!H && H.k > 1e-4; };   // THE HOLD'EM TABLE (js/holdem.js heCam): the same camera zoomed into the casino table, the 2D over the picture waiting the same way
   // the middle of the screen: the player's ground on the camera's floor (the game's _fpCam: the camera rides the player's floor), then TILE_H px up the screen, as _fpP has it
   function place(dt) { const W = game.width, H = game.height, pl = GM.player, k = GM.viewZoom || 1, d = yawLeft(), step = (Math.PI / 2) * (dt || 0) / SWING;
     yaw = !dt || twist() || Math.abs(d) <= step ? yawWant() : yaw + Math.sign(d) * step;
-    // A CARD BATTLE's camera (js/cardbattle.js cardBattleCam): eased (B.k) to the middle of the fight, lower, turned to the side and nearer
-    const B = GM.battleCam, bk = B ? B.k : 0, Fc = bk ? null : GM.focusCam, fk = Fc ? Fc.k : 0, fz = fk ? 1 + (Fc.zoom - 1) * fk : 1, elv = ELV + (bk ? (B.pitch - ELV) * bk : 0), kz = k * fz * (bk ? 1 + (B.zoom - 1) * bk : 1);   // (Fc: THE FOLLOWER'S CLOSE-UP, js/view3d.js view3dFocusCam: on a squad member, nearer)
+    // A CARD BATTLE's camera (js/cardbattle.js cardBattleCam), or THE HOLD'EM TABLE's (js/holdem.js heCam: the literal zoom into the map table):
+    // eased (B.k) to its middle, turned and nearer, in this same scene — never a separate one
+    const B = GM.battleCam || GM.holdemCam, bk = B ? B.k : 0, Fc = bk ? null : GM.focusCam, fk = Fc ? Fc.k : 0, fz = fk ? 1 + (Fc.zoom - 1) * fk : 1, elv = ELV + (bk ? (B.pitch - ELV) * bk : 0), kz = k * fz * (bk ? 1 + (B.zoom - 1) * bk : 1);   // (Fc: THE FOLLOWER'S CLOSE-UP, js/view3d.js view3dFocusCam: on a squad member, nearer)
     const a0 = Math.PI / 4 - yaw, a = !bk ? a0 : B.dir === undefined ? a0 - B.yaw * bk : a0 + bk * (B.side ? wrapA(B.dir - a0) : acrossTurn(B.dir, a0)), ca = Math.cos(a), sa = Math.sin(a); DIR.set(Math.cos(elv) * ca, Math.sin(elv), Math.cos(elv) * sa); UPV.set(-Math.sin(elv) * ca, Math.cos(elv), -Math.sin(elv) * sa);   // (lined up, B.dir: it looks across the line, from the side the battle chose or the nearer one)
     cam.left = -W / 2 / UNIT / kz; cam.right = W / 2 / UNIT / kz; cam.top = H / 2 / UNIT / kz; cam.bottom = -H / 2 / UNIT / kz;
     const FA = fk ? focusAim(Fc, a, W / 2 / UNIT / kz, 0.6 * H / 2 / UNIT / kz / Math.max(0.25, Math.sin(elv))) : null;   // (THE FOLLOWER'S CLOSE-UP: the point the camera looks at, so the member stands up and to the right of the middle)
@@ -285,6 +287,151 @@ const GAMEVIEW = (function () {
       const F = stageFloor(S); if (F) { F.field.material = stageMat(S.look); F.apron.material = stageMat(S.look, true); } STAGE.look = S.look.key; STAGE.set = stageSet(S); STAGE.set.visible = true; seeList = null; }
     catch (e) { STAGE.broke = String((e && e.stack) || e); if (typeof console !== 'undefined' && console.warn) console.warn('the battle stage\'s look is off: ' + STAGE.broke); } }
 
+  // ── THE HOLD'EM TABLE IN THE WORLD (js/holdem.js heCam/heViewState; docs/FACILITY-CIRCUIT.md §0, The Casino; the owner, 2026-12-24: blackjack and
+  // Hold'em use the actual game's engine and graphics, a literal camera zoom into the map table, and play there — no separate scene or renderer).
+  // The camera is this view's own, eased in place() as a card battle's is (GM.holdemCam); what is added here is only what stands at the map table
+  // while it is zoomed in: five little grey shadow-ball robots at their seats (undesigned placeholders, the owner's direction), the cards dealt on
+  // that table model's felt, the pot and the dealer button. Built once, kept, hidden on the map as usual; a failure here leaves the glass table
+  // playing over the zoomed map and never stops the view. Sizes/places the agent's, provisional (the table model: design/props/models/casino.js
+  // holdem_table.4x3, felt radii 1.82 x 1.28 tiles, its top 30px + the painted top over the floor).
+  const HE3 = { g: null, balls: [], cards: new Map(), tex: new Map(), pot: null, potAt: null, btn: null, ring: null, broke: null, flyN: 0 };
+  function he3Tex(key, draw) { let t = HE3.tex.get(key); if (t) return t;
+    const c = document.createElement('canvas'); c.width = 128; c.height = 176; draw(c.getContext('2d'), 128, 176);
+    t = new T.CanvasTexture(c); t.anisotropy = 4; if (T.sRGBEncoding) t.encoding = T.sRGBEncoding; HE3.tex.set(key, t); return t; }
+  function he3Face(card) { return he3Tex('f' + card.r + card.s, (x, w, h) => {
+    x.fillStyle = '#0b1124'; x.fillRect(0, 0, w, h); x.strokeStyle = card.col; x.lineWidth = 9; x.strokeRect(6, 6, w - 12, h - 12);
+    x.fillStyle = '#ffffff'; x.font = 'italic 900 62px sans-serif'; x.textAlign = 'center'; x.fillText(card.label, w / 2, 92);
+    x.fillStyle = card.col; x.font = '900 21px sans-serif'; x.fillText(card.s.toUpperCase(), w / 2, 134); }); }
+  function he3Back() { return he3Tex('back', (x, w, h) => {
+    x.fillStyle = '#4a0d2a'; x.fillRect(0, 0, w, h); x.strokeStyle = '#ffcf3a'; x.lineWidth = 7; x.strokeRect(6, 6, w - 12, h - 12);
+    x.strokeStyle = 'rgba(255,207,58,0.35)'; x.lineWidth = 3;
+    for (let i = -4; i < 9; i++) { x.beginPath(); x.moveTo(i * 24, 0); x.lineTo(i * 24 + 70, h); x.stroke(); }
+    x.fillStyle = '#ffcf3a'; x.font = '900 52px sans-serif'; x.textAlign = 'center'; x.fillText('◆', w / 2, 110); }); }
+  function he3Mat(m) { if (!m.isShaderMaterial) m.onBeforeCompile = lightPatch; return m; }   // (lit as the room is, as everything built here is)
+  function he3Build() {
+    const g = HE3.g = new T.Group(); g.visible = false; g.userData.holdem = true; scene.add(g);
+    const add = (parent, geo, mat, x, y, z) => { const o = new T.Mesh(geo, he3Mat(mat)); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; parent.add(o); return o; };
+    HE3.add = add;
+    // the five shadow balls (seat 0 is you, in-world as yourself: no ball there, only the turn ring when it is yours)
+    for (let i = 1; i < 6; i++) {
+      const bot = new T.Group(); g.add(bot);
+      // its stool: a red cushion disc on a stem, blackjack's stools in miniature, so the ball reads seated, not a dome on a pedestal.
+      // 2026-12-24, the owner on build qz: Hold'em "looks really square and it doesn't look like my map... kind of like a mock version of it"
+      // (blackjack by then "kind of fixed") — its balls were huge grey domes (r 0.30) on pedestals where blackjack's are little (r 0.21);
+      // these now match that scale (r 0.22) and sit lower on smaller stools, so the table and the casino carry the frame, not the balls.
+      add(bot, new T.CylinderGeometry(0.20, 0.21, 0.08, 20), new T.MeshStandardMaterial({ color: 0x641826, roughness: 0.8, metalness: 0.08 }), 0, 0.30, 0);
+      add(bot, new T.CylinderGeometry(0.045, 0.045, 0.26, 12), new T.MeshStandardMaterial({ color: 0x1a2030, roughness: 0.45, metalness: 0.5 }), 0, 0.13, 0);
+      add(bot, new T.CylinderGeometry(0.14, 0.16, 0.04, 20), new T.MeshStandardMaterial({ color: 0x12182a, roughness: 0.55, metalness: 0.35 }), 0, 0.02, 0);
+      const blob = add(bot, new T.CircleGeometry(0.28, 24), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.38, depthWrite: false }), 0, 0.015, 0);
+      blob.rotation.x = -Math.PI / 2; blob.castShadow = false;
+      const mat = new T.MeshStandardMaterial({ color: 0x39415a, roughness: 0.6, metalness: 0.08, transparent: true, opacity: 0.98, emissive: 0x05070c, emissiveIntensity: 0.55 });
+      const ball = add(bot, new T.SphereGeometry(0.22, 28, 22), mat, 0, 0.56, 0); ball.scale.y = 1.05;
+      const rim = new T.Mesh(new T.SphereGeometry(0.232, 28, 22), new T.MeshBasicMaterial({ color: 0x9fb4d8, transparent: true, opacity: 0.03, side: T.BackSide, depthWrite: false }));
+      rim.position.copy(ball.position); rim.scale.y = 1.05; rim.visible = false; bot.add(rim);   // (kept for the tell scale copy; drawn it read as a snow-globe dome)
+      const eyeM = new T.MeshStandardMaterial({ color: 0xeaf6ff, roughness: 0.25, metalness: 0.1, emissive: 0x8fb4ff, emissiveIntensity: 0.9 });
+      const eyes = [add(bot, new T.SphereGeometry(0.031, 10, 8), eyeM, -0.075, 0.60, 0.20), add(bot, new T.SphereGeometry(0.031, 10, 8), eyeM, 0.075, 0.60, 0.20)];
+      HE3.balls[i] = { bot, ball, rim, eyes };
+    }
+    // the pot: a little heap of chips on the felt, sliding to the winner
+    HE3.pot = new T.Group(); g.add(HE3.pot);
+    [0xff4a4a, 0x2f8cff, 0x2affd5, 0xffcf3a, 0xb78aff].forEach((col, j) => {
+      for (let n = 0; n < 3; n++) add(HE3.pot, new T.CylinderGeometry(0.065, 0.065, 0.022, 16),
+        new T.MeshStandardMaterial({ color: col, roughness: 0.4, metalness: 0.2 }), (j % 3 - 1) * 0.15, 0.012 + Math.floor(j / 3) * 0.024 + n * 0.004, (j % 2) * 0.12 - 0.06);
+    });
+    HE3.btn = add(g, new T.CylinderGeometry(0.075, 0.075, 0.028, 18), new T.MeshStandardMaterial({ color: 0xf8f4e8, roughness: 0.3, metalness: 0.2 }), 0, 0, 0);   // the dealer button, at its seat
+    HE3.ring = add(g, new T.TorusGeometry(0.37, 0.024, 8, 40), new T.MeshBasicMaterial({ color: 0xffcf3a, transparent: true, opacity: 0.9 }), 0, 0.03, 0);   // whose turn it is, round its seat
+    HE3.ring.rotation.x = Math.PI / 2; HE3.ring.castShadow = false;
+    if (LOW) LOW.wrap(g);
+    return g;
+  }
+  // one card on the felt, flying in from the deck the table model carries (at [1.38, -0.72], on its east rail) the first time it is dealt
+  function he3Card(key, card, faceUp, x, z, ry, w, d, feltY, now, instant) {
+    let e = HE3.cards.get(key);
+    const id = card.r + card.s + (faceUp ? 'u' : 'd');
+    if (!e) {
+      const side = he3Mat(new T.MeshStandardMaterial({ color: 0x0b1124, roughness: 0.5 }));
+      const m = new T.Mesh(new T.BoxGeometry(w, 0.016, d), [side, side, he3Mat(new T.MeshBasicMaterial({})), side, side, side]);
+      m.castShadow = true; m.receiveShadow = true; HE3.g.add(m);
+      e = { m, id: '', at: now + (HE3.flyN++ % 12) * 70, to: null };
+      HE3.cards.set(key, e);
+    }
+    if (e.id !== id) {   // a new card here (or a back turned face up at showdown): its face, and it flies in again
+      e.id = id; e.m.material[2].map = faceUp ? he3Face(card) : he3Back(); e.m.material[2].needsUpdate = true;
+      e.at = now + (HE3.flyN++ % 12) * 70; e.from = null;
+    }
+    e.m.visible = true; e.m.rotation.y = ry;
+    const to = e.to = { x, y: feltY, z };
+    if (!e.from) e.from = { x: 1.38, y: feltY + 0.10, z: -0.72 };
+    const k = instant ? 1 : Math.max(0, Math.min(1, (now - e.at) / 460)), ease = 1 - Math.pow(1 - k, 3);
+    e.m.position.set(e.from.x + (to.x - e.from.x) * ease, to.y + Math.sin(ease * Math.PI) * 0.34 + (e.from.y - to.y) * (1 - ease), e.from.z + (to.z - e.from.z) * ease);
+    e.m.rotation.x = (1 - ease) * 0.9;
+  }
+  function holdemTick(f0) {
+    if (HE3.broke) return;
+    try {
+      const S = GM.holdem;
+      if (!S) { if (HE3.g) HE3.g.visible = false; return; }
+      const g = HE3.g || he3Build();
+      g.visible = true;
+      const floorY = GM.liftPx(S.x, S.y) / UPX, feltY = 30 / 73.48469228349533 + 0.055;   // (the table model's felt top, over its floor: px(30) and the painted top)
+      g.position.set(S.x, floorY, S.y);
+      const now = performance.now(), t = f0 / 60;
+      // the balls show up at their seats as the camera lands, staggered; a folded one sinks and dims; a tell is its motion
+      for (let i = 1; i < 6; i++) {
+        const B = HE3.balls[i], at = S.seatsAt[i], seat = S.seats[i];
+        const appear = Math.max(0, Math.min(1, (S.k - 0.22 - i * 0.07) / 0.24));
+        const pop = appear <= 0 ? 0.001 : 1 + Math.sin(appear * Math.PI) * 0.16;
+        B.bot.visible = appear > 0;
+        B.bot.position.set(at[0], (1 - appear) * 0.55, at[1]);
+        B.bot.rotation.y = Math.atan2(-at[0], -at[1]);   // eyes to the table
+        B.bot.scale.setScalar(Math.max(0.001, appear) * pop);
+        const folded = seat && seat.folded && !S.over;
+        B.ball.material.opacity = folded ? 0.88 : 0.98; B.ball.material.color.setHex(folded ? 0x272e42 : 0x39415a);
+        B.ball.scale.set(1, 1.05, 1); B.ball.position.y = 0.56 + Math.sin(t * 1.6 + i * 1.9) * 0.022 - (folded ? 0.06 : 0);
+        B.ball.rotation.z = 0;
+        if (S.winners.includes(i)) B.ball.position.y += Math.abs(Math.sin(t * 5)) * 0.10;
+        if (S.tellSeat === i) {   // its tell, each ball in its own way (the captions say it too: js/holdem.js)
+          const k = Math.sin(t * 22);
+          if (i === 1) B.ball.scale.set(1 - 0.15 * Math.abs(k), 1.05 + 0.10 * Math.abs(k), 1 - 0.15 * Math.abs(k));        // LEDGER: its shadow tightens
+          else if (i === 2) B.ball.position.y += Math.abs(k) * 0.14;                                                       // FIZZ: it bobs twice
+          else if (i === 3) B.ball.material.opacity = k > 0 ? 0.55 : 0.98;                                                  // ORB-9: its edges flicker
+          else if (i === 4) B.ball.rotation.z = k * 0.22;                                                                  // MULE-4: it wobbles side to side
+          else B.ball.scale.setScalar(1 + 0.16 * Math.abs(k));                                                             // REELDEAL: it pulses bigger
+        }
+        B.rim.position.y = B.ball.position.y; B.rim.scale.copy(B.ball.scale).multiplyScalar(1.05);
+        B.eyes.forEach((e, j) => { e.position.y = B.ball.position.y + 0.04; e.position.x = (j ? 0.075 : -0.075) * B.ball.scale.x; });
+      }
+      // the cards on the felt: the board across the middle, each seat's two in front of it (backs for the bots till showdown)
+      const want = new Set();
+      S.board.forEach((card, k) => { const key = 'b' + k; want.add(key); he3Card(key, card, true, (k - 2) * 0.47, -0.06, 0, 0.40, 0.56, feltY, now, S.instant); });
+      S.seats.forEach((seat, i) => {
+        if (!seat.hole.length || (seat.folded && !S.showdown)) return;
+        const at = S.seatsAt[i], a = Math.atan2(at[1], at[0]);
+        const cx = Math.cos(a) * 1.34, cz = Math.sin(a) * (i === 0 ? 0.72 : 0.90);   // in front of the seat, inside the betting line (yours further in, clear of you)
+        seat.hole.forEach((card, k) => {
+          const key = 'h' + i + '-' + k; want.add(key);
+          const off = (k - 0.5) * 0.38;
+          he3Card(key, card, i === 0 || S.showdown, cx - Math.sin(a) * off, cz + Math.cos(a) * off, Math.PI / 2 - a, 0.34, 0.48, feltY + 0.004, now, S.instant);
+        });
+      });
+      for (const [key, e] of HE3.cards) if (!want.has(key)) e.m.visible = false;
+      if (!want.size) HE3.flyN = 0;
+      // the pot, and the dealer button at its seat
+      HE3.pot.visible = S.pot > 0 || S.over;
+      const pw = S.over && S.winners.length ? S.seatsAt[S.winners[0]] : null;
+      const potTo = pw ? [pw[0] * 0.62, feltY + 0.01, pw[1] * 0.62] : [0, feltY + 0.01, 0.34];   // between the board and your cards, over neither
+      if (!HE3.potAt) HE3.potAt = potTo.slice();
+      for (let j = 0; j < 3; j++) HE3.potAt[j] += (potTo[j] - HE3.potAt[j]) * 0.07;
+      HE3.pot.position.set(HE3.potAt[0], HE3.potAt[1], HE3.potAt[2]);
+      const ba = S.seatsAt[S.button] || S.seatsAt[0], bang = Math.atan2(ba[1], ba[0]) + 0.42;   // beside its seat's cards, not over them
+      HE3.btn.position.set(Math.cos(bang) * 1.58, feltY + 0.016, Math.sin(bang) * 1.06);
+      // whose turn: the gold ring round its seat (yours included)
+      const turnAt = S.turn >= 0 ? S.seatsAt[S.turn] : null;
+      HE3.ring.visible = !!turnAt && S.k > 0.85;
+      if (turnAt) { HE3.ring.position.set(turnAt[0], 0.03, turnAt[1]); const p = 1 + Math.sin(t * 4) * 0.06; HE3.ring.scale.set(p, p, 1); }
+    } catch (e) { HE3.broke = String((e && e.stack) || e); if (HE3.g) HE3.g.visible = false; if (typeof console !== 'undefined' && console.warn) console.warn('the hold\'em table in the world is off: ' + HE3.broke); }
+  }
+
   // ── THE DOORS: each as open as the game's (js/facilitystyle.js facilityDoorsTick eases them) ──
   let doorItems = null; const doorSt = new Map();
   function doors() { const fp = GM.fp; if (!fp || !fp.items) return; if (doorItems !== fp.items) { doorItems = fp.items; doorSt.clear(); for (const it of fp.items) if (it.fp === 'door' && it.st) doorSt.set(it.id, it.st); }
@@ -296,7 +443,7 @@ const GAMEVIEW = (function () {
   const actOf = (job, i) => job.pulse ? Math.sin(Math.PI * (i + 0.5) / 8) : job.action[0] + (job.action[1] - job.action[0]) * (i + 0.5) / 8;
   const periodOf = job => job.period || TAU / 1.6;
   function morePoses(job) { const P = periodOf(job), out = []; for (let i = 0; i < 8; i++) { out.push([1.0 + i * 0.06, actOf(job, i)]);
-    if (job.blocks) for (const bl of job.blocks) { const b = bl[i]; out.push([b.t != null ? b.t : i * P / 8, b.act != null ? b.act : job.idleAct, b]); } else if (job.consume) out.push([i < 4 ? i * 0.1 : (i - 4) * P / 4, 0, job.consume[i]]); } return out; }
+    if (job.blocks) for (const bl of job.blocks) { const b = bl[i]; out.push([b.t != null ? b.t : i * P / 8, b.act != null ? b.act : job.idleAct, b]); } else if (job.consume) out.push([i < 4 ? i * 0.1 : (i - 4) * P / 4, 0, job.consume[i]]); } if (job.poses) out.push(...job.poses); return out; }   // (poses: those an attack gives a body beside its sheet's, the Stonepetal's petals open)
   function formBody(id) {
     const job = JOBS[id], def = job ? (typeof job.form === 'number' ? FORMS2 : FORMS)[job.form] : null; if (!def) return null;
     if (CLAY && CLAY.ids.has(id)) { const c = clayBody(id, job, def); if (c) return c; }
@@ -397,9 +544,10 @@ const GAMEVIEW = (function () {
     b.ang = -Math.atan2(fy, fx); stand(b, a.x, a.y, 0, 1); b.top = 64; shown.add(a); return true; }
   // THE CIRCUIT'S ROBOTS (js/circuit.js; the owner's pick, the Carrier, "each in its style's colour": view3d/robot.js): each where the game stands it, turned to its facing, its capsules lit while
   // they hold a form and dark once it has popped out. A body per robot, kept as a unit's is; its fault never stops the view (it is then not drawn)
-  function robot(r) { try { if (bad.has('carrier')) return false; const key = 'carrier:' + r.col, b = bodyFor(r, key, () => { const C = view3dCarrier(T, r.col); C.holder.userData.inkGroup = true; toonify(C.holder, look.grad, { sat: 1.0 }); tagInk(C.holder); C.holder.visible = false; scene.add(C.holder); if (LOW) LOW.wrap(C.holder); return { key, holder: C.holder, C, ang: null }; }); if (!b) return false;
-      b.C.setFull(r.full); b.ang = Math.atan2(Math.cos(r.dir), Math.sin(r.dir)); stand(b, r.x, r.y, 0, 1); return true; }
-    catch (e) { bad.add('carrier'); const b = live.get(r); if (b) { b.holder.visible = false; live.delete(r); } if (typeof console !== 'undefined' && console.warn) console.warn('the 3D view draws no robot: ' + ((e && e.message) || e)); return false; } }
+  function robot(r) { const toasty = r.id === 'carrier_fire', suds = r.id === 'suds', badKey = toasty ? 'toasty' : suds ? 'suds' : 'carrier';   // TOASTY (2026-12-23) the jumpy toaster and SUDS the axolotl purification sub (view3d/robot.js); the rest keep the Carrier drum
+    try { if (bad.has(badKey)) return false; const key = toasty ? 'toasty' : suds ? 'suds' : 'carrier:' + r.col, b = bodyFor(r, key, () => { const C = toasty ? view3dToasty(T, r.col) : suds ? view3dSuds(T, r.col) : view3dCarrier(T, r.col); C.holder.userData.inkGroup = true; toonify(C.holder, look.grad, { sat: 1.0 }); tagInk(C.holder); C.holder.visible = false; scene.add(C.holder); if (LOW) LOW.wrap(C.holder); return { key, holder: C.holder, C, ang: null }; }); if (!b) return false;
+      b.C.setFull(r.full); if (b.C.tick) b.C.tick(GM.frame); b.ang = Math.atan2(Math.cos(r.dir), Math.sin(r.dir)); stand(b, r.x, r.y, 0, toasty ? 1.05 : suds ? 1.15 : 1); return true; }   // (Toasty small, knee-height, per the owner's 2026-12-23 evening interview — the screen gestures are big and simple so they still read; Suds a touch larger, for his dome and gills)
+    catch (e) { bad.add(badKey); const b = live.get(r); if (b) { b.holder.visible = false; live.delete(r); } if (typeof console !== 'undefined' && console.warn) console.warn('the 3D view draws no robot: ' + ((e && e.message) || e)); return false; } }
   // where a unit stands on the world this view has built (a room's floor, a way out's dark apron, a door's tunnel): elsewhere it is the game's own drawing
   const onWorld = (x, y) => { const k = K(Math.round(x), Math.round(y)), b = world.band.get(k); return !!world.roomAt(x, y) || world.aprons.has(k) || !!(b && b.header); };
   // made now, behind the start screen: the cube, the squad as it is
@@ -410,8 +558,10 @@ const GAMEVIEW = (function () {
   const fxCv = document.createElement('canvas'), fxG = fxCv.getContext('2d'), fxTex = new T.CanvasTexture(fxCv); let fxDrew = false;
   fxTex.generateMipmaps = false; fxTex.minFilter = fxTex.magFilter = T.LinearFilter; fxTex.wrapS = fxTex.wrapT = T.ClampToEdgeWrapping;
   for (const k of ['fill', 'stroke', 'fillRect', 'strokeRect', 'drawImage', 'fillText', 'strokeText', 'putImageData']) { const f = fxG[k]; if (typeof f === 'function') fxG[k] = function () { fxDrew = true; return f.apply(this, arguments); }; }   // (whether anything was drawn: the layer is sent to the graphics card only then)
-  function marks(floorMarks) { const W = game.width, H = game.height; if (fxCv.width !== W || fxCv.height !== H) { fxCv.width = W; fxCv.height = H; } else { fxG.setTransform(1, 0, 0, 1, 0, 0); fxG.clearRect(0, 0, W, H); }
-    fxDrew = false; if (floorMarks) { fxG.save(); try { floorMarks(fxG); } finally { fxG.restore(); } } if (fxDrew) fxTex.needsUpdate = true; return fxDrew ? fxTex : null; }
+  // (bat: A CARD BATTLE's marks, the hexes it lights, drawn where the battle's camera has them on the screen, so laid as the screen is; the owner, 2026-12-19: "the tile highlight is going above
+  // the creature drawings [...] Fix it": in the layer they lie on the floor under the bodies, where they were drawn over everything)
+  function marks(floorMarks, bat) { const W = game.width, H = game.height; if (fxCv.width !== W || fxCv.height !== H) { fxCv.width = W; fxCv.height = H; } else { fxG.setTransform(1, 0, 0, 1, 0, 0); fxG.clearRect(0, 0, W, H); }
+    fxDrew = false; if (floorMarks) { fxG.save(); try { floorMarks(fxG, !!bat); } finally { fxG.restore(); } } if (fxDrew) fxTex.needsUpdate = true; return fxDrew ? fxTex : null; }
 
   const OWN = new Set(['wall', 'door', 'prop', 'fixture', 'wdecor', 'fill', 'pillar', 'rigpad', 'tank', 'stair', 'rockbend']);   // (the facility's items this view builds: js/facilityplay.js _fp.items)
   const WDECOR = BUILT_WALL_DECOR;   // (the wall's things it builds, round2/chamber.js and live/floor.js; any other, a shelf, a clock, a sign, is not drawn while the view shows: keeps, below)
@@ -463,9 +613,105 @@ const GAMEVIEW = (function () {
   function dryParts() { const o = stats.t || (stats.t = {}); o.prep = stats.ms; o.shadow = o.scene = o.ink = o.comp = 0; stats.edge = false; }   // (the readout's 3D parts of a frame with no picture: all of it prep, js/view3d.js view3dDraw)
   const stats = { frames: 0, draws: 0, tris: 0, bodies: 0, ms: 0, fx: false, built: CORE.built(), webgl: CORE.gl2 ? 2 : 1 };   // (fx: this frame's floor marks were laid on)
   const SEWER_GM = { col: h => GM.sewerCol(h), tone: (a, b) => GM.sewerTone(a, b), nest: f => GM.nestTone(f), culvert: id => GM.culvertShut(id), waterLow: id => GM.waterLow(id) };   // (the sewers' colours as the 2D has them, as the purification runs, and the Nest's state: js/facilitysewers.js)
+  // THE MOVE PREVIEW'S RIBBON + GHOST (the owner, 2026-12-23: first "a dotted lined silhouette of the creature 3D of course in the area where the creature will be at", then "I'm really not a fan of the dotted lines. I'd rather like a 3D sort of like big style square type of bond [band]", "holographic or translucent", of that band "Looks backwards", and of its successor "the arrows look too blocky now... just plopped in... I just want it to look clean... things are overlapping and I don't like things that are overlapping like that"): while planning, each declared MOVE lays ONE continuous tapered ribbon of translucent hologram glass along the exact hex path it will walk — a single extruded strip with mitered joins, no segment boxes, joints, spine or chevron blocks stacked on it. Direction lives in the ribbon's own surface: a soft chevron light-streak texture inlaid in the glass, flowing origin -> destination, and the ribbon itself flares and tapers to its arrow tip on the destination hex. One clean hex outline marks the destination, a fainter one the hex it leaves. A solid translucent glass copy of the creature's own 3D body stands on the destination, turned to face along its final step, subtle back-face rim. No dotted lines, no wireframe. Everything see-through (depthWrite off, depthTest on so units occlude it cleanly, low opacity) and the pulse restrained. Made once per (creature, path); taken away when the order goes or the play-out begins (cardBattleMovePreviews is planning-only). A creature with no body here still gets its ribbon; the game draws a clean translucent silhouette instead of the ghost (js/cardbattle.js _cbMoveGhostFallbackDraw).
+  const ghosts = new Map();
+  const RIB = { half: 0.105, lift: 0.05, thick: 0.035 };   // the ribbon: slim and raised just off the floor, hologram glass, not a slab
+  let ribTex = null;
+  function ribbonTexture() {   // the inlaid light streak: one soft chevron per repeat, edges fading out across the ribbon's width, so direction is in the surface, never a mesh on top
+    if (ribTex) return ribTex;
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const c = cv.getContext('2d');
+    const g = c.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.22, 'rgba(255,255,255,0.3)'); g.addColorStop(0.5, 'rgba(255,255,255,0.4)'); g.addColorStop(0.78, 'rgba(255,255,255,0.3)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = g; c.fillRect(0, 0, 256, 64);
+    c.strokeStyle = 'rgba(255,255,255,0.95)'; c.lineWidth = 19; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.shadowColor = 'rgba(255,255,255,0.9)'; c.shadowBlur = 12;
+    for (const ox of [-256, 0, 256]) { c.beginPath(); c.moveTo(ox + 92, 7); c.lineTo(ox + 150, 32); c.lineTo(ox + 92, 57); c.stroke(); }   // the chevron point leads (+u, the travel direction), arms trail; drawn thrice so the repeat wraps clean
+    ribTex = new T.CanvasTexture(cv); ribTex.wrapS = ribTex.wrapT = T.RepeatWrapping; ribTex.anisotropy = 4; return ribTex; }
+  function ribbonGeometry(P) {   // ONE extruded strip along the path: mitered joins, tapered tail, flared arrow tip on the destination; top + side skirts in a single geometry, nothing overlapping
+    const seg = [], cum = [0]; let total = 0;
+    for (let i = 0; i + 1 < P.length; i++) { const dx = P[i + 1][0] - P[i][0], dz = P[i + 1][1] - P[i][1], L = Math.hypot(dx, dz) || 1e-4;
+      seg.push({ dx: dx / L, dz: dz / L, L }); total += L; cum.push(total); }
+    const at = s => { let k = 0; while (k < seg.length - 1 && s > cum[k + 1]) k++; const t = Math.min(1, Math.max(0, (s - cum[k]) / seg[k].L));
+      return { p: [P[k][0] + (P[k + 1][0] - P[k][0]) * t, P[k][1] + (P[k + 1][1] - P[k][1]) * t, P[k][2] + (P[k + 1][2] - P[k][2]) * t], d: seg[k] }; };
+    const arrow = Math.min(0.5, total * 0.42), tipS = total + 0.07;
+    const st = [];   // stations along the ribbon: [distance, half-width]
+    const halfAt = s => s < 0.34 ? 0.035 + (RIB.half - 0.035) * (s / 0.34) : RIB.half;   // a tapered tail where it leaves the creature
+    for (let i = 0; i < P.length; i++) if (cum[i] < total - arrow) st.push([cum[i], halfAt(cum[i]), i]);
+    st.push([Math.max(0, total - arrow), RIB.half]); st.push([total - arrow * 0.55, 0.19]); st.push([tipS, 0.004]);   // the integrated arrowhead: flare, then taper to the tip on the destination
+    const pos = [], uv = [], col = [], idx = [];
+    st.forEach(([s, half, pi], i) => { const { p, d } = at(Math.min(s, total));
+      let nx = -d.dz, nz = d.dx;   // at a bend, the miter normal: the two segments' normals averaged, lengthened to keep the edges meeting, clamped so a sharp turn never spikes
+      if (pi > 0 && pi < seg.length) { const q = seg[pi - 1], r = seg[pi];
+        let mx = -q.dz - r.dz, mz = q.dx + r.dx; const ml = Math.hypot(mx, mz) || 1; mx /= ml; mz /= ml;
+        const grow = Math.min(1.35, 1 / Math.max(0.55, mx * nx + mz * nz)); nx = mx * grow; nz = mz * grow; }
+      const y = p[2] + RIB.lift, ext = s > total ? s - total : 0, cx = p[0] + d.dx * ext, cz = p[1] + d.dz * ext;
+      const L = [cx + nx * half, cz + nz * half], R = [cx - nx * half, cz - nz * half];
+      pos.push(L[0], y, L[1], R[0], y, R[1], L[0], y - RIB.thick, L[1], R[0], y - RIB.thick, R[1]);   // top-left, top-right, skirt-left, skirt-right
+      uv.push(s / 0.62, 0, s / 0.62, 1, s / 0.62, 0.16, s / 0.62, 0.84);
+      col.push(1, 1, 1, 1, 1, 1, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5);   // the skirts shaded down: one glass strip with a side, not stacked pieces
+      if (i) { const a = (i - 1) * 4, b = i * 4;
+        idx.push(a, b, a + 1, b, b + 1, a + 1,          // top
+                 a + 2, a, b + 2, b + 2, a, b,          // left skirt
+                 a + 1, a + 3, b + 1, b + 1, a + 3, b + 3); } });   // right skirt
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    geo.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+    geo.setIndex(idx); return { geo, total }; }
+  function hexRingGeometry(q, w) {   // one clean flat hex outline (a single annulus strip, no six overlapping segments)
+    const R = 0.92 / Math.sqrt(3), pos = [], idx = [];
+    for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3, ca = Math.cos(a), sa = Math.sin(a);
+      pos.push(q[0] + ca * (R + w / 2), q[2] + RIB.lift - 0.012, q[1] + sa * (R + w / 2), q[0] + ca * (R - w / 2), q[2] + RIB.lift - 0.012, q[1] + sa * (R - w / 2));
+      const b = i * 2, n = ((i + 1) % 6) * 2; idx.push(b, n, b + 1, n, n + 1, b + 1); }
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); return geo; }
+  function ribbonBuild(m, col) {   // the whole preview path: one ribbon, two hex outlines — three meshes, nothing plopped on anything
+    const group = new T.Group(); group.userData.noInk = true;
+    const tex = ribbonTexture().clone(); tex.needsUpdate = true;   // its own offset, so each ribbon's streaks flow on their own clock
+    const glass = new T.MeshBasicMaterial({ color: col, map: tex, vertexColors: true, transparent: true, opacity: 0.85, depthWrite: false, side: T.DoubleSide }); glass.userData.noInk = true;
+    const ring = new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.65, depthWrite: false, side: T.DoubleSide }); ring.userData.noInk = true;
+    const faint = new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.2, depthWrite: false, side: T.DoubleSide }); faint.userData.noInk = true;
+    const P = [m.from].concat(m.path).map(q => [q[0], q[1], GM.liftPx(q[0], q[1]) / UPX]);
+    const { geo, total } = ribbonGeometry(P);
+    const to = [m.to[0], m.to[1], GM.liftPx(m.to[0], m.to[1]) / UPX], from = [m.from[0], m.from[1], GM.liftPx(m.from[0], m.from[1]) / UPX];
+    const geos = [geo, hexRingGeometry(to, 0.055), hexRingGeometry(from, 0.035)];
+    geos.forEach((g, i) => { const mesh = new T.Mesh(g, i === 0 ? glass : i === 1 ? ring : faint);
+      mesh.castShadow = false; mesh.receiveShadow = false; mesh.frustumCulled = false; mesh.userData.noInk = true; mesh.layers.set(2); mesh.renderOrder = 6 - i; group.add(mesh); });
+    scene.add(group);
+    return { group, mats: [glass, ring, faint], glass, tex, geos, total }; }
+  function ribbonDrop(B) { if (!B) return; scene.remove(B.group); for (const mt of B.mats) mt.dispose(); for (const g of B.geos) g.dispose(); B.tex.dispose(); }
+  function ribbonFlow(B, f0) {   // the inlaid streaks drift origin -> destination inside the surface (offset falling moves the pattern along +u, the travel direction)
+    if (B) B.tex.offset.x = -((f0 * 0.0055) % 1); }
+  function ghostBuild(b, col) {   // the solid translucent glass copy of the creature's body, plus its soft glow rim
+    const holder = b.holder.clone(true), rim = b.holder.clone(true);
+    const glass = new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.25, roughness: 0.15, metalness: 0, flatShading: true, transparent: true, opacity: 0.34, depthWrite: false }); glass.userData.noInk = true;
+    const glow = new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.08, depthWrite: false, side: T.BackSide, blending: T.AdditiveBlending }); glow.userData.noInk = true;
+    for (const [h, mat] of [[holder, glass], [rim, glow]]) h.traverse(o => { o.userData.noInk = true; o.castShadow = false; o.receiveShadow = false; if (o.isMesh) { o.material = mat; o.layers.set(2); } });
+    holder.visible = true; rim.visible = true; scene.add(holder); scene.add(rim);
+    return { holder, rim, glass, glow }; }
+  function moveGhosts(list, f0) {
+    const seen = new Set();
+    if (list) for (const m of list) { const u = m.u; if (!u || !m.to || !m.path || !m.path.length) continue;
+      const b = live.get(u), hasBody = !!(b && b.holder && shown.has(u)); seen.add(u);
+      const col = new T.Color(m.col || "#19e6c1"); col.offsetHSL(0, 0.3, -0.16);   // deepened: element colours are pale, and a hologram at low opacity must still read as its element
+      const bandKey = m.from.map(v => v.toFixed(2)).join(",") + ">" + m.path.map(q => q.map(v => v.toFixed(2)).join(",")).join(";") + "|" + (m.col || "");
+      const ghostKey = hasBody ? b.key + "@" + m.to[0].toFixed(2) + "," + m.to[1].toFixed(2) : "";
+      let G = ghosts.get(u); if (!G) { G = { bandKey: "", ghostKey: null, band: null, ghost: null }; ghosts.set(u, G); }
+      if (G.bandKey !== bandKey) { ribbonDrop(G.band); G.band = ribbonBuild(m, col); G.bandKey = bandKey; }
+      if (G.ghostKey !== ghostKey) { if (G.ghost) { scene.remove(G.ghost.holder); scene.remove(G.ghost.rim); G.ghost.glass.dispose(); G.ghost.glow.dispose(); G.ghost = null; }
+        if (hasBody) G.ghost = ghostBuild(b, col); G.ghostKey = ghostKey; }
+      const pulse = 0.92 + 0.08 * Math.sin(f0 * 0.1);   // restrained: the hologram breathes, it does not flash
+      if (G.band) { G.band.glass.opacity = 0.85 * pulse; ribbonFlow(G.band, f0); }
+      if (G.ghost && hasBody) { const bh = b.holder, y = GM.liftPx(m.to[0], m.to[1]) / UPX + (bh.position.y - GM.liftPx(u.x, u.y) / UPX);
+        const pa = m.path.length > 1 ? m.path[m.path.length - 2] : m.from, face = Math.PI / 2 - Math.atan2(m.to[1] - pa[1], m.to[0] - pa[0]);   // faceOf's angle for the final step's direction: the ghost lands facing the way it travelled, not back at its origin
+        for (const [h, k] of [[G.ghost.holder, 1], [G.ghost.rim, 1.035]]) { h.position.set(m.to[0], y, m.to[1]); h.rotation.copy(bh.rotation); h.rotation.y = face;
+          h.scale.set(bh.scale.x * k, bh.scale.y * k, bh.scale.z * k); h.visible = true; }
+        G.ghost.glass.opacity = 0.34 * pulse; G.ghost.glow.opacity = 0.1 * pulse; } }
+    for (const [u, G] of ghosts) if (!seen.has(u)) { ribbonDrop(G.band);
+      if (G.ghost) { scene.remove(G.ghost.holder); scene.remove(G.ghost.rim); G.ghost.glass.dispose(); G.ghost.glow.dispose(); } ghosts.delete(u); }
+    return ghosts.size;
+  }
   // ONE FRAME: the world and everyone where the game's step left them, drawn. floorMarks(g): the game's own marks on the floor, drawn into g
   function draw(floorMarks) { const t0 = performance.now(), f0 = GM.frame, dt = snap || lastF === null ? 0 : Math.min(0.1, Math.max(0, (f0 - lastF) / 60)); lastF = f0; stamp++; rubbleTick();   // (dt: of the game's own clock, its steps of a sixtieth, as its animations go)
-    try { fluxSync(); } catch (e) {} try { hazardSync(); } catch (e) {} stageTick(); fit(f0); place(dt); seeThrough(f0); lights(); doors(); crystal(f0); if (world.sewer && world.sewer.tick) world.sewer.tick(f0, SEWER_GM);   // (the sewers' water and falls: their colours and their current)
+    try { fluxSync(); } catch (e) {} try { hazardSync(); } catch (e) {} stageTick(); fit(f0); place(dt); holdemTick(f0); seeThrough(f0); lights(); doors(); crystal(f0); if (world.sewer && world.sewer.tick) world.sewer.tick(f0, SEWER_GM);   // (the sewers' water and falls: their colours and their current)
     const pr = GM.roomAt(GM.player.visualX, GM.player.visualY, GM.fp.F), room = pr && world.rooms[pr.id] ? pr.id : roomWas; if (LOW) LOW.room(room); if (room) { CORE.openRoom(world, room, dt, (((GM.viewTurn || 0) + Math.round(twist() / (Math.PI / 2))) % 4 + 4) % 4, LOW ? lowSinks(f0, room) : undefined); roomWas = room; }   // (twisted: the walls in front from the quarter turn it is nearest)
     ATT.begin(f0); shown.clear(); if (!GM.hidePlayer) cube(f0, dt);   // (the catalog's stage hides the cube: js/showcase.js)
     for (const a of GM.actors) { if (a._swallowedBy) { const hp = ATT.held(a); if (hp) { if (GM.dummy(a)) dummy(a, f0, hp); else follower(a, f0, dt, hp); } continue; }   // (swallowed: drawn only while it is pulled in, a robot's form too, since 2026-12-11)
@@ -476,11 +722,13 @@ const GAMEVIEW = (function () {
     faintStep(f0);
     stats.fields = FIELDS.step(battling() ? GM.battleFields : null, f0, GM.meteor);   // (the Ultimates' fields in a battle, in 3D: view3d/fields.js; after ATT.draw, so a field the registry drew this frame is left to it)
     stats.marks = MARKS.step(battling() ? GM.battleMarks : null, f0, u => { const b = live.get(u); return ((b && b.top) || 22) / UPX; }, cam);   // (who blocks, who charges, on their bodies: a hologram shield, an aura; view3d/fields.js battleMarksMake)
+    stats.ghosts = moveGhosts(battling() ? GM.movePreviews : null, f0);   // THE MOVE PREVIEW's hologram ribbon + glass ghost on their destination hexes (above)
     stats.pins = PINS.step(battling() ? GM.battlePins : null, pinShown);   // (each enemy's pin, from behind it up to its name and health: view3d/fields.js battlePinsMake; js/cardbattle.js cardBattlePins)
     stats.statuses = LOOKS.step(shown, looksMask, looksBody, f0, cam, GM.comboFlashes);   // (the statuses on their bodies: view3d/statuses.js; after the faints, so a body put away this frame is its own colour again)
     if (noPic) { cullStep(); stale = true; snap = false; stats.frames++; stats.dry = (stats.dry || 0) + 1; stats.bodies = shown.size; stats.fx3d = ATT.stats; stats.ms = performance.now() - t0; dryParts(); return; }   // (a frame with no picture: above)
     if (LOW && stats.frames % 30 === 0) LOW.wrap(scene);   // (THE LOW CAMERA: whatever was made since, an attack's effect, bent too)
-    const fx = turning() || battling() || (LOW && !CORE.depthOK) ? null : marks(floorMarks); if (LOW) { lowLight(); if (fx) lowMarks(); } else CORE.aimLight(at.x, at.z, Math.max(game.width, game.height) / UNIT / (GM.viewZoom || 1)); cullStep(); const tPre = performance.now(); CORE.draw(cam, null, { fx, fresh: stale }); stale = false; stats.edge = CORE.times.edge;   // (the floor's marks are laid out for a quarter turn: none while it swings)
+    const bat = battling() || holding(), fx = bat ? (CORE.floorOK() ? marks(floorMarks, true) : null) : turning() || (LOW && !CORE.depthOK) ? null : marks(floorMarks, false); stats.bfloor = bat && CORE.floorOK();   // (a battle's: laid as the screen is, the camera turning or not; THE LOW CAMERA too, its picture where screenNow has it)
+    if (LOW) { lowLight(); if (fx) { if (bat) CORE.inkU.fxWorld.value = 0; else lowMarks(); } } else CORE.aimLight(at.x, at.z, Math.max(game.width, game.height) / UNIT / (GM.viewZoom || 1)); cullStep(); const tPre = performance.now(); CORE.draw(cam, null, { fx, fresh: stale }); stale = false; stats.edge = CORE.times.edge;   // (the floor's marks are laid out for a quarter turn: none while it swings)
     { const T = CORE.times, o = stats.t || (stats.t = {}); o.prep = tPre - t0; o.shadow = T.shadow; o.scene = T.scene; o.ink = T.ink; o.comp = T.comp; }   // (the readout's 3D parts: js/view3d.js view3dDraw)
     snap = false; stats.frames++; stats.bodies = shown.size; stats.fx3d = ATT.stats; stats.fx = !!fx; stats.draws = CORE.renderer.info.render.calls; stats.tris = CORE.renderer.info.render.triangles; stats.ms = performance.now() - t0; }
   // THE LOW CAMERA's walls that sink (stage 3): besides the walls in front of the room you are in (the game's camera's rule, by its quarter turn, as ever), any wall that covers a body there
@@ -505,10 +753,10 @@ const GAMEVIEW = (function () {
   function lowBodies(room) { const pts = [], add = (x, y) => { const h = GM.liftPx(x, y) / UPX; for (const up of SINK_UP) pts.push([x, h + up, y]); }; add(GM.player.visualX, GM.player.visualY);
     for (const a of GM.actors || []) if (a && !a.dead && a.isFollower && Number.isFinite(a.x)) { const r = GM.roomAt(a.x, a.y, GM.fp.F); if (r && r.id === room && !(r.raw && r.raw.hex_floor && Math.hypot(a.x - GM.player.visualX, a.y - GM.player.visualY) > 9)) add(a.x, a.y); } return pts; }   // (THE HEXAGON GROUND FLOOR is one room: only the followers within 9 tiles of you count, or a wall goes down for one across the floor. Provisional)
   function lowSinks(f0, room) { if (room === sinkRoom && f0 - sinkAt < LOW_SINK_EVERY && f0 >= sinkAt) return sinkSet; sinkAt = f0; sinkRoom = room; sinkSet.clear();
-    if (battling() && GM.battleCam.k > 0.5) return sinkSet;   // (today's battle camera: today's rule)
+    if ((battling() && GM.battleCam.k > 0.5) || (holding() && GM.holdemCam.k > 0.5)) return sinkSet;   // (today's battle camera, or the hold'em table's: today's rule)
     const P = LOW.pivot(), Fw = LOW.fwd(); return coverGroups(lowBodies(room), [cam.position.x, cam.position.y, cam.position.z], [P.x, P.z], [Fw.x, Fw.y], LOW.k(), sinkSet); }
   // THE LOW CAMERA's light: the shadows' square on the floor it sees, ahead of the player (a battle: on the battle, as ever); the ink line's depth counted from near the camera's aim (a long lens's)
-  function lowLight() { const P = LOW.pivot(), Fw = LOW.fwd(), e = battling() ? Math.min(1, GM.battleCam.k) : 0, z = GM.viewZoom || 1;
+  function lowLight() { const P = LOW.pivot(), Fw = LOW.fwd(), e = battling() ? Math.min(1, GM.battleCam.k) : holding() ? Math.min(1, GM.holdemCam.k) : 0, z = GM.viewZoom || 1;
     CORE.aimLight(P.x + Fw.x * 5 * (1 - e) + (at.x - P.x) * e, P.z + Fw.y * 5 * (1 - e) + (at.z - P.z) * e, e > 0.99 ? Math.max(game.width, game.height) / UNIT / z : 26 / Math.min(1, z));
     CORE.inkU.dOff.value = Math.max(0, (cam.userData.focusD || 0) - BACK); CORE.inkU.dK.value = LOWCAM.dK + (0.008 - LOWCAM.dK) * e; }
   // THE LOW CAMERA's floor marks: the game draws them flat, as at its own angle unturned and at MARKS_K of its scale about the screen's middle (js/view3d.js _view3dFloorMarks), a picture
@@ -537,12 +785,16 @@ const GAMEVIEW = (function () {
     hides(x, y, up, rm) { if (!LOW || !LOW.k()) return false; const h = GM.liftPx(x, y) / UPX; return LOW.below(x, h, y, up || 0) || LOW.far(x, y, rm) || lowOccluded(x, y, h + (up || 0)); },
     owns(o, k) { return ATT.owns(o, k); },   // (an effect of the game's this frame's picture draws in 3D: the game leaves out its 2D drawing of it, js/view3d.js view3dOwnsFx; k: a unit's own, by kind)
     covers(id) { return !!world.rooms[id]; },
+    // THE EVOLVE ROOM (view3d/evolveroom.js; js/evolveroom.js): its 3D room, drawn by a core of its own on the canvas given; the game shuts it (close) when the room shuts
+    evolveRoom(cv) { return view3dEvolveRoom({ canvas: cv, JOBS, sharp: state.sharp }); },
+    // THE INDEX'S LIVING CREATURE (view3d/indexstage.js; js/unitinfo.js): its 3D stage, drawn by a core of its own on the canvas given; the game shuts it (close) when the pop-out shuts
+    indexStage(cv) { return view3dIndexStage({ canvas: cv, JOBS, sharp: state.sharp }); },
     edge(k) { CORE.edge(k); },
     // GRAPHICS: LOW (js/config.js gfxLow; the owner, 2026-12-13: "Shadows off"): no shadows drawn, the shadow map and the light's casting off (view3d/core.js draw), switched the frame it is chosen; HIGH as ever
     gfxLow(on) { on = !!on; if (on === lowWas) return; lowWas = on; state.shadows = SHADOWS && !on; },   // (only as it changes: a test's own state.shadows = false stands till then)   // (a card battle's edges on the graphics card at that strength, the next frame drawn (?edge=gl): view3d/core.js; stats.edge says the frame drawn had them)
     show(on) { canvas.style.display = on ? 'block' : 'none'; if (on) { snap = true; fitAt = -1e9; } },
     fieldKinds: FIELDS.kinds,   // (the fields this view draws in a battle: js/cardults.js keeps the faint squares for the rest)
-    swinging() { return turning() || battling() || (!LOW && !!GM.focusCam); },   // (THE FOLLOWER'S CLOSE-UP with the game's own camera too: the 2D is laid out round you, js/view3d.js)   // (swinging round to a quarter turn, or swiped off one: js/view3d.js view3dSwinging)
+    swinging() { return turning() || battling() || holding() || (!LOW && !!GM.focusCam); },   // (THE FOLLOWER'S CLOSE-UP with the game's own camera too: the 2D is laid out round you, js/view3d.js)   // (swinging round to a quarter turn, or swiped off one: js/view3d.js view3dSwinging)
     // for tests (tests/view3d.js): a form or an egg built as a follower's body is, and put in every pose the game can ask of it (its sheet's idle, action and block columns), without
     // drawing: why it fails, or null
     checkBody(id) { let b = null; try { if (!JOBS[id]) return 'no model'; b = formBody(id); if (!b) return 'not built';
@@ -550,7 +802,7 @@ const GAMEVIEW = (function () {
       catch (e) { return String((e && e.message) || e); } finally { if (b) scene.remove(b.holder); } },
     dry(on) { noPic = !!on; return noPic; },   // (for the tests: frames with no picture, above)
     bodyKey(a) { const b = live.get(a); return b ? b.key : null; }, bodyOf(a) { const b = live.get(a); return b ? b.holder : null; },   // (whose body a unit has, and the body: for the tests)
-    draw, has(a) { return shown.has(a); }, top(a) { const b = live.get(a); return (b && b.top) || 22; },
+    draw, moveBand: true, has(a) { return shown.has(a); }, top(a) { const b = live.get(a); return (b && b.top) || 22; },
     // a body's real size, in tiles: { h: its height, r: its half breadth } (measured once, its legs and feelers left out: view3d/statuses.js sizeOf); null for one not drawn. (The battle's pinned labels, js/cardbattle.js)
     size(a) { const b = live.get(a); if (!b || !b.holder || !shown.has(a)) return null; try { const s = LOOKS.sizeOf(b), k = b.holder.scale.x || 1; return { h: s.h * k, r: Math.max(s.hl, s.hw) * k }; } catch (e) { return null; } },
     // a facility item the game still draws over the picture (js/facilityplay.js facilityDrawItems): one this view does not build (a pickup, a station's ring), in a room it has built
@@ -591,6 +843,9 @@ const GAMEVIEW = (function () {
       return out; },
     stageInfo() { stageTick(); const F = STAGE.floor, G = STAGE.set; return { look: STAGE.look, rim: !!(STAGE.rim && STAGE.rim.visible), rimTop: STAGE.rim ? STAGE_RIM.steps[STAGE_RIM.steps.length - 1][1] : 0, rings: STAGE.rim ? STAGE_RIM.steps.map(q => [q[0], q[1]]) : [], floorMap: F && F.field.material.map ? F.field.material.map.image && F.field.material.map.image.width : 0, floor: !!F, fieldHexes: F ? F.field.geometry.attributes.position.count / 18 : 0, floorMat: F ? F.field.material.uuid : null, floorColor: F ? F.field.material.color.getHexString() : null, apronColor: F ? F.apron.material.color.getHexString() : null, pieces: G ? G.children.filter(h => h.userData.stagePiece).length : 0, shown: G ? G.visible : false, sets: STAGE.sets.size, broke: STAGE.broke, at: G ? G.children.filter(h => h.userData.stagePiece).map(h => [h.userData.stagePiece, +h.position.x.toFixed(2), +h.position.z.toFixed(2), +h.position.y.toFixed(3)]) : [], centre: GM.stage ? GM.stage.centre : null, rimY: GM.stage && GM.stage.centre && STAGE.rim ? +(GM.liftPx(GM.stage.centre[0], GM.stage.centre[1]) / UPX + STAGE_RIM.steps[STAGE_RIM.steps.length - 1][1]).toFixed(3) : null }; },   // (THE BATTLE STAGE's look: for the tests)
     fainting() { return faints.length; },   // (how many bodies are fainting now: for the tests)
+    holdemInfo() { holdemTick(GM.frame); const S = GM.holdem; return { on: !!S, k: S ? +S.k.toFixed(3) : 0, broke: HE3.broke,
+      balls: HE3.balls.filter(b => b && b.bot.visible).length, cards: [...HE3.cards.values()].filter(e => e.m.visible).length,
+      at: HE3.g ? [+HE3.g.position.x.toFixed(2), +HE3.g.position.z.toFixed(2)] : null, cam: [+cam.position.x.toFixed(2), +cam.position.y.toFixed(2), +cam.position.z.toFixed(2)] }; },   // (THE HOLD'EM TABLE in the world: for the tests)
     seeDebug() { return { same: seeSame, broke: seeBroke, faded: faded.size, cut: cut.size, list: seeList ? seeList.length : 0, boxes: seeBoxes ? seeBoxes.length : 0, sets: seeSets ? seeSets.map(S => S.boxes.length) : [] }; },   // (for the tests)
     screenOf(x, y, hPx) { place(); if (LOW) return LOW.toScreen(cam, x, (hPx || 0) / UPX, y, game.width, game.height).slice(0, 2); const v = new T.Vector3(x, (hPx || 0) / UPX, y).project(cam); return [(v.x + 1) / 2 * game.width, (1 - v.y) / 2 * game.height]; },
     // the same by the camera as the last frame drew it, not placed again (a card battle's reticles ask it every frame, js/cardbattle.js: placing it would cut a turn's swing short)

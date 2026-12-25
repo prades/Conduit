@@ -75,6 +75,17 @@ function onePage(page, query, post) {
             if (e.kind === 'form') { const F = forms[e.form]; same(e.plays.filter(p => p.play).map(p => p.id).join(), ['basic'].concat(F.moves.map(m => 'move:' + m)).concat(F.ult ? ['ult'] : []).join(), e.id + ': its attacks'); ok(!F.ult || e.plays.some(p => p.tag === 'ULTIMATE' && p.name === F.ult), e.id + ': its Ultimate named'); }
         }
     });
+    check('INTELLIGENCE is among each follower\'s stats, read from the code (the owner, 2026-12-19; js/evolution.js INTELLIGENCE): a form its own percent, an unevolved follower the egg\'s', () => {
+        const want = ON.J(`(function(){ const o = { egg: Math.round(INTELLIGENCE.tiers[INTELLIGENCE.egg] * 100) + '%' }; for (const id of Object.keys(EVOLUTIONS)) o[id] = Math.round(EVOLUTIONS[id].intelligence * 100) + '%'; return o; })()`);
+        for (const e of D.entries) { const row = (e.stats || []).find(r => r[0] === 'INTELLIGENCE'); ok(row, e.id + ' has no INTELLIGENCE'); same(row[1], e.form ? want[e.form] : want.egg, e.id + ' INTELLIGENCE'); }
+        const maw = D.entries.find(e => e.form === 'maw'); ok(maw, 'no FROST MAW'); same(maw.stats.find(r => r[0] === 'INTELLIGENCE')[1], '65%', 'FROST MAW');
+    });
+    check('ACCURACY is among each follower\'s stats, before INTELLIGENCE, read from the code (the owner, 2026-12-19; js/evolution.js ACCURACY): a form its own tier\'s percent, an unevolved follower the egg\'s; the old accuracy stat is AIM (REAL-TIME)', () => {
+        const want = ON.J(`(function(){ const o = { egg: Math.round(ACCURACY.tiers[ACCURACY.egg] * 100) + '%' }; for (const id of Object.keys(EVOLUTIONS)) o[id] = Math.round(EVOLUTIONS[id].accuracy * 100) + '%'; return o; })()`);
+        for (const e of D.entries) { const k = (e.stats || []).map(r => r[0]), row = (e.stats || []).find(r => r[0] === 'ACCURACY'); ok(row, e.id + ' has no ACCURACY'); same(row[1], e.form ? want[e.form] : want.egg, e.id + ' ACCURACY'); ok(k.indexOf('ACCURACY') === k.indexOf('INTELLIGENCE') - 1, e.id + ': ACCURACY just before INTELLIGENCE'); ok(k.indexOf('AIM (REAL-TIME)') >= 0, e.id + ': the old stat named AIM (REAL-TIME)'); }
+        const at = id => { const e = D.entries.find(x => x.form === id); return e ? e.stats.find(r => r[0] === 'ACCURACY')[1] : 'none'; };
+        same([at('quillstone'), at('maw'), at('jellyram'), at('rimestar')].join(), '90%,93%,96%,100%', 'QUILLSTONE Wild, FROST MAW Loose, JELLY RAM Steady, RIMESTAR Never misses');
+    });
     check('every entry has its picture (img/catalog, taken from the stage by tools/catalogshots.js) and the page shows it', () => {
         for (const e of D.entries) { ok(fs.existsSync(path.join(ROOT, CAT.picOf(e.id))), e.id + ': no picture at ' + CAT.picOf(e.id)); ok(made.html.indexOf('src="' + CAT.picOf(e.id) + '"') > 0, e.id + ': the page does not show its picture'); }
     });

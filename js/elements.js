@@ -63,6 +63,13 @@ const WILL_COST_PHYSICAL = 1;
 const WILL_COST_SPECIAL  = 4;
 const WILL_REGEN_RATE    = 0.005; // per frame passive (~0.3/sec; meaningful cost)
 
+// THE ICE BRAWLER'S FROST LANCE: `mult` x its attack (0.55, as it was). FROST MAW's own is a quarter harder (the owner, 2026-12-19, of FROST MAW: "See like for him he's like slow, but he hits hard
+// and he's cheap"; asked how much harder: "Raise it about 25%"): 0.55 x 1.25 = 0.6875, the agent's rounding of "about", provisional. The one number feeds its basic hit in a card battle and in a
+// fight in real time alike; no other form's hit is changed (an unevolved ice Brawler keeps 0.55).
+const ICE_LANCE = { mult: 0.55, maw: 0.6875 };
+// A MISS IN A CARD BATTLE (js/cardbattle.js cardBattleMissed; docs/COMBAT.md §12: a miss lands nothing, "no damage, status, push"): the elements' own procs below (a burn, a slow, a disorient, a
+// bash, a shred) are set here, not through applyDamage, so each asks first. Found 2026-12-20 (a flaky check, the owner: "Yes" to fixing it): a robot's QUILLSTONE logged MISSES and still set BURNING
+function elementMissed(t, actor) { return typeof cardBattleMissed === "function" && !!t && !!actor && cardBattleMissed(t, actor); }
 const ELEMENT_ATTACKS = {
 
     // ── FIRE ─────────────────────────────────────────────
@@ -87,7 +94,7 @@ const ELEMENT_ATTACKS = {
                         applyElementalDamage(a, dmg, actor, "fire", DMG_HIT_MAIN);
                         hits++;
                         // Burn proc
-                        if (Math.random() < elementProcChance("fire")) {
+                        if (Math.random() < elementProcChance("fire") && !elementMissed(a, actor)) {
                             a.burning = 120; // frames
                             a.burnDamage = dmg * 0.08;
                         }
@@ -176,11 +183,11 @@ const ELEMENT_ATTACKS = {
             if (!target) return { hit: false };
             // Frost lance — single target, high accuracy
             const hitChance = Math.min(0.98, 0.6 + (actor.stats?.accuracy||10) / 50);
-            if (Math.random() > hitChance) return { hit: false };
-            applyElementalDamage(target, (actor.stats?.attack||10)*0.55, actor, "ice", DMG_HIT_MAIN);
+            if (!(typeof cardBattleActive === "function" && cardBattleActive()) && Math.random() > hitChance) return { hit: false };   // (in a card battle the form's ACCURACY is rolled instead, at its slot: js/cardbattle.js _cbRolls; the owner, 2026-12-19, "A tier per form")
+            applyElementalDamage(target, (actor.stats?.attack||10) * (actor.evolved === "maw" ? ICE_LANCE.maw : ICE_LANCE.mult), actor, "ice", DMG_HIT_MAIN);   // (FROST MAW's own, harder: ICE_LANCE below)
             spawnElementEffect({ type:"impact", x:target.x, y:target.y, color:"#99ddff", radius:0.6, life:20, element:"ice" });
             // Hard freeze proc — blocked by shields
-            if (Math.random() < elementProcChance("ice") && !(target.shielded && target.shieldAmount > 0)) {
+            if (Math.random() < elementProcChance("ice") && !(target.shielded && target.shieldAmount > 0) && !elementMissed(target, actor)) {
                 // one of your followers (a robot's ice form's hit, docs/FACILITY-CIRCUIT.md R3) is not frozen but SLOWED (the owner, 2026-12-04: "freezing is now called slowed, and it makes you have
                 // one less action point for one turn"; in a card battle it loses its next turn, js/cardbattle.js _cbHeldWord), the primary attacks' slow (js/combat.js PRIMARY_STATUS_FX.slow)
                 // an enemy in a card battle is slowed too, not frozen (build 2026-11-17gw; FACILITY-CIRCUIT.md §5.11 item 8): it loses its next turn (js/cardbattle.js _cbNextFoe)
@@ -213,7 +220,7 @@ const ELEMENT_ATTACKS = {
         physical(actor, target) {
             if (!target) return { hit: false };
             // Disorient always lands even through shields
-            if (Math.random() < elementProcChance("flux")) target.disoriented = 120;
+            if (Math.random() < elementProcChance("flux") && !elementMissed(target, actor)) target.disoriented = 120;
             applyElementalDamage(target, (actor.stats?.attack||10)*0.6, actor, "flux", DMG_HIT_MAIN);
             spawnElementEffect({ type:"impact", x:target.x, y:target.y, color:"#9933ff", radius:0.8, life:25, element:"flux" });
             // Flux aura visual — opaque element-color aura around follower
@@ -237,7 +244,7 @@ const ELEMENT_ATTACKS = {
                             a.kbVY = (dy/dist) * 0.12;
                         }
                         // Pull and disorient pierce shields
-                        if (Math.random() < elementProcChance("flux")) a.disoriented = 90;
+                        if (Math.random() < elementProcChance("flux") && !elementMissed(a, actor)) a.disoriented = 90;
                         applyElementalDamage(a, (actor.stats?.specialAttack||10)*0.5, actor, "flux", DMG_HIT_SPECIAL);
                     }
                 }
@@ -258,7 +265,7 @@ const ELEMENT_ATTACKS = {
             // Core pulse visual — pulsating rings emanate from follower
             actor.corePulse = 55;
             // Knockback proc — velocity-based so the push animates over ~10 frames
-            if (Math.random() < elementProcChance("core")) {
+            if (Math.random() < elementProcChance("core") && !elementMissed(target, actor)) {
                 const dx=target.x-actor.x, dy=target.y-actor.y;
                 const dist=Math.sqrt(dx*dx+dy*dy)||1;
                 if (!(typeof cardBattlePush === "function" && cardBattlePush(target, dx, dy, 0.22 / KNOCK_PER_TILE))) {   // (a fighter of a card battle: on its squares, js/cardbattle.js)
@@ -283,7 +290,7 @@ const ELEMENT_ATTACKS = {
             applyElementalDamage(target, (actor.stats?.attack||10)*0.4, actor, "toxic", DMG_HIT_MAIN);
             spawnElementEffect({ type:"smoke", x:actor.x, y:actor.y, color:"#66ff66", radius:0.8, life:45, element:"toxic" });
             // Defense shred proc
-            if (Math.random() < elementProcChance("toxic")) {
+            if (Math.random() < elementProcChance("toxic") && !elementMissed(target, actor)) {
                 target.defenseShredded = 120;
                 target.defenseShredFactor = 0.5;
             }
@@ -659,9 +666,9 @@ const FORM_ULTIMATES = {
     } },
     // REEF PILLAR (the coral crab's: the owner's design and name, 2026-11-08: "A giant spike erupts from the ground between the target and the technician the crystal heels solely"; asked,
     // "Blocks and heals only"): the nearest enemy it can see within TECH_AB.pillar.reach is its target; a giant crystal spike erupts on the line between them, a lesser one either side of it,
-    // standing like a wall in the enemy's way (js/techabilities.js techReefPillar: REEF's own rock and crystal): enemies cannot pass it, your followers near it are mended, and it hurts no one.
+    // standing like a wall in the enemy's way (js/techabilities.js techReefPillar: its own dark stone, pink grass and white flowers since 2026-12-25): enemies cannot pass it, your followers near it are mended, and it hurts no one.
     // Nothing in reach, or no floor for it: the charge is kept. Its numbers are the agent's, provisional (TECH_AB.pillar).
-    coralcrab: { name: "Reef Pillar", desc: "A giant crystal spike erupts between it and an enemy, a lesser one either side: a wall in the enemy's way that mends your followers near it. It hurts no one", execute(actor) {
+    coralcrab: { name: "Reef Pillar", desc: "A giant stone erupts between it and an enemy, a lesser one either side: a wall in the enemy's way that mends your followers near it. It hurts no one", execute(actor) {
         const P = typeof TECH_AB !== "undefined" ? TECH_AB.pillar : null;
         if (!P || typeof techReefPillar !== "function" || typeof _evoFoesSeen !== "function") return;
         const foes = _evoFoesSeen(actor.x, actor.y, P.reach).sort((a, b) => Math.hypot(a.x - actor.x, a.y - actor.y) - Math.hypot(b.x - actor.x, b.y - actor.y));
@@ -701,7 +708,8 @@ const FORM_ULTIMATES = {
     // THE JELLY RAM'S SHIELDS (its own; the name is open): a jelly shield on itself and on the other two followers of the squad, wherever they are ("Squad only": not the player). Each takes the
     // hits first, up to ULT_JELLY.soak of its wearer's max health, for ULT_JELLY.frames, and knocks the attacker back (jellyShieldTake, js/helpers.js applyDamage).
     jellyram: { name: "Jelly Shields", desc: "Jelly shields on itself and the two other squad followers: they take the hits and knock attackers back", execute(actor) {
-        const others = (typeof partyMembers === "function" ? partyMembers() : []).filter(f => f !== actor && !f.dead).slice(0, 2), wear = [actor].concat(others), f0 = typeof frame !== "undefined" ? frame : 0;
+        const side = actor.isRival ? (typeof cardBattleActive === "function" && cardBattleActive() && typeof cardBattleAllies === "function" ? sideActOn(actor, cardBattleAllies) : []) : (typeof partyMembers === "function" ? partyMembers() : []);   // (a robot's form shields its own side: R4)
+        const others = side.filter(f => f !== actor && !f.dead).slice(0, 2), wear = [actor].concat(others), f0 = typeof frame !== "undefined" ? frame : 0;
         actor.ultimateCharge = 0;
         for (const w of wear) { w.jellyShield = { hp: (w.maxHealth || 20) * ULT_JELLY.soak, until: f0 + ULT_JELLY.frames, by: actor }; spawnElementEffect({ type: "jellyshield", x: w.x, y: w.y, on: w, life: ULT_JELLY.frames, maxLife: ULT_JELLY.frames, element: null }); }
         _ultSay(actor, "JELLY SHIELDS", "#9ff0ff");
@@ -832,7 +840,8 @@ const FORM_ULTIMATES = {
         actor.ultimateCharge = 0;
         const f0 = typeof frame !== "undefined" ? frame : 0;
         for (const a of foes) if (typeof applyGlitch === "function") applyGlitch(a, D.glitch);
-        for (const f of (typeof partyMembers === "function" ? partyMembers() : []).concat([actor])) { if (f && !f.dead && !(f._voltUntil > f0 && (f._voltMove || 1) >= D.fast)) { f._voltUntil = f0 + D.frames; f._voltMove = D.fast; f._voltAtk = 1; } }   // (a voltage field as fast or faster is left as it is)
+        const side = actor.isRival ? (typeof cardBattleActive === "function" && cardBattleActive() && typeof cardBattleAllies === "function" ? sideActOn(actor, cardBattleAllies) : []) : (typeof partyMembers === "function" ? partyMembers() : []);   // (a robot's form speeds its own side: R4)
+        for (const f of side.concat([actor])) { if (f && !f.dead && !(f._voltUntil > f0 && (f._voltMove || 1) >= D.fast)) { f._voltUntil = f0 + D.frames; f._voltMove = D.fast; f._voltAtk = 1; } }   // (a voltage field as fast or faster is left as it is)
         let best = foes[0], bn = -1, bd = Infinity;   // the biggest group (most enemies within 2 tiles), the nearer on a tie
         for (const a of foes) { const n = foes.filter(b => Math.hypot(b.x - a.x, b.y - a.y) <= 2).length, d = Math.hypot(a.x - actor.x, a.y - actor.y); if (n > bn || (n === bn && d < bd)) { bn = n; bd = d; best = a; } }
         const path = _ultDriftPath(actor, best.x, best.y), life = path.length + 30;
@@ -1027,11 +1036,14 @@ function updateElementEffects() {
         }
     }
 
-    elementEffects = elementEffects.filter(elementEffectStep);
+    elementEffects = elementEffects.filter(elementEffectStepSided);
     if (typeof cardUltGate === "function") cardUltGate(null);
     if (_fxLater.length) { for (const e of _fxLater) elementEffects.push(e); _fxLater = []; }   // (made during the update: fxLater)
     fxTidy();
 }
+// an effect's frame as the side of whoever made it (a robot's form's field bites your squad: js/helpers.js sideActOn; R4, 2026-12-20)
+const _EE_ON_CASTER = { hoverdrift: 1, skinkloop: 1, thunderstorm: 1, tidalwave: 1, wavemaker: 1, whiteout: 1, whirlpool: 1, voltagefield: 1, wraithfire: 1 };   // (effects whose `on` is the one who cast them, not a victim)
+function elementEffectStepSided(e) { const by = e.by || e.caster || e._cbBy || (e.on && (e.on.by || (_EE_ON_CASTER[e.type] ? e.on : null))); return typeof sideActOn === "function" && by && by.isRival ? sideActOn(by, elementEffectStep, e) : elementEffectStep(e); }
 // a frame of one effect: false when it is over. (Its own function so that a battle of turns can count what an Ultimate leaves by its turns: js/cardults.js; in such a battle an effect of an
 // Ultimate stands still between its turns.)
 function elementEffectStep(e) {
@@ -1098,7 +1110,7 @@ function elementEffectStep(e) {
             if (e.life <= 0 || gone || !prey || prey.dead) {
                 if (prey && !prey.dead) {   // (spat out in front of it)
                     const fx = by ? (by.dirX || 0) : 0, fy = by ? (by.dirY || 1) : 1, Lf = Math.hypot(fx, fy) || 1, c = typeof _fpNearestCellOpen === "function" ? _fpNearestCellOpen(e.x + fx / Lf * 1.1, e.y + fy / Lf * 1.1) : null;
-                    prey._swallowedBy = null; prey.untargetable = false; prey.stunned = 0; if (c) { prey.x = c[0]; prey.y = c[1]; } else { prey.x = e.x + fx / Lf * 1.1; prey.y = e.y + fy / Lf * 1.1; }
+                    prey._swallowedBy = null; prey.untargetable = false; prey.stunned = 0; if (typeof cardUltLetGo === "function") cardUltLetGo(prey); if (c) { prey.x = c[0]; prey.y = c[1]; } else { prey.x = e.x + fx / Lf * 1.1; prey.y = e.y + fy / Lf * 1.1; }
                 } else if (prey) { prey._swallowedBy = null; }
                 if (by && by._consume) by._consume = null;
                 e.life = 0;
@@ -1111,7 +1123,7 @@ function elementEffectStep(e) {
                 if (!a || a.dead) return;
                 if (!done) { a.x = e.x; a.y = e.y; a.stunned = Math.max(a.stunned || 0, 2); return; }
                 const an = i / Math.max(1, e.held.length) * Math.PI * 2, c = typeof _fpNearestCellOpen === "function" ? _fpNearestCellOpen(e.x + Math.cos(an) * 1.2, e.y + Math.sin(an) * 1.2) : null;
-                a._swallowedBy = null; a.untargetable = false; a.stunned = 0; if (c) { a.x = c[0]; a.y = c[1]; } else { a.x = e.x + Math.cos(an) * 1.2; a.y = e.y + Math.sin(an) * 1.2; }
+                a._swallowedBy = null; a.untargetable = false; a.stunned = 0; if (typeof cardUltLetGo === "function") cardUltLetGo(a); if (c) { a.x = c[0]; a.y = c[1]; } else { a.x = e.x + Math.cos(an) * 1.2; a.y = e.y + Math.sin(an) * 1.2; }
             });
             if (done) e.life = 0;
         }
@@ -1151,7 +1163,7 @@ function elementEffectStep(e) {
             const R = ULT_RINK, age = e.maxLife - e.life, bite = age > 0 && e.life > 0 && age % R.tick === 0, f0 = typeof frame !== "undefined" ? frame : 0;
             for (const a of actors) {
                 if (!a || a.dead || Math.hypot(a.x - e.x, a.y - e.y) > e.radius) continue;
-                if (a.isFollower === true && a.team === "green") { if (!(a._voltUntil > f0 && (a._voltMove || 1) >= R.fast)) { a._voltUntil = f0 + 2; a._voltMove = R.fast; a._voltAtk = 1; } }   // (a voltage field as fast or faster is left as it is)
+                if (a.isFollower === true && (e.by && e.by.isRival ? !!a.isRival : a.team === "green")) { if (!(a._voltUntil > f0 && (a._voltMove || 1) >= R.fast)) { a._voltUntil = f0 + 2; a._voltMove = R.fast; a._voltAtk = 1; } }   // (a voltage field as fast or faster is left as it is)
                 else if (isHostileTarget(a) && (typeof cardBattleTouches !== "function" || cardBattleTouches((e.by || e.on), a))) { if (typeof applySlow === "function") applySlow(a, 20, R.slow); if (bite) applyDamage(a, e.bite, e.by, "ice", false, false, DMG_HIT_SPECIAL); }
             }
         }

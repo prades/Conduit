@@ -231,6 +231,8 @@ A follower's **main attack** is its everyday hit: a Brawler's or Technician's pl
 
 **Every element has Slashing, Piercing, Crushing and Elemental, but five gaps are open** (build `2026-11-13j`; the owner, 2026-11-13: "they're gonna have each damage type, represented like piercing, slashing, crushing and magic or elemental"). Among the main and alternate attacks of an element's three forms (`DMG_FORM`, js/damage.js) the four were all present in `13j`; in `13k` the owner read the retypes and said the Jelly Ram's, the Thermite Burrower's, the Goo Proxy's and the Seeper's could change, and they were put back to what they were (JELLY RAM main Crushing, THERMITE main Piercing, GOO PROXY main Crushing, SEEPER's ERUPTION Earthquake). What stays from `13j`: STATIC ORB's alt Piercing, IGLOO's main Crushing, HAMMER SLUG's main Piercing, HORNSHELL's alt Elemental (ECHO PULSE's own hit already was), THERMITE's alt Crushing (MAGMA VENT's burst). **SUNDEW's SWEET SCENT is Elemental and POISONS** what it lures (its bites 40% weaker for 3 s; the owner: "have it poison"; the length and strength are the agent's). **THE GAPS, awaiting the owner:** core Slashing, fire Slashing, flux Piercing, toxic Crushing, blossom Slashing; `tests/damage.js` lists them exactly. **THERMITE DRILL is no longer used on enemies** (the owner: "you can't use that on enemies"): it drills rubble from its long-press ring only; the chip and the enemy card are refused. Projectile and Earthquake stay where they were. A move with a type of its own (ZIGZAG DASH, SKATE CHARGE, WOBBLE SLAM, STAKE RING...) keeps it. **GROUND has neither Slashing nor Crushing, by the owner's choice** (2026-12-11, the exception named in the question: its four are Piercing, Elemental, Projectile and Earthquake; `GROUND-LINE.md` §3.5). **Since GROUND's stage 2** (branch `claude/element-chart`, no build of its own yet; `GROUND-LINE.md` §5.2) its three forms' everyday attacks are in `DMG_FORM` (DUSTJAW's BITE Piercing, ADOBE's GRAVEL Elemental, DUST FEELER's RUBBLE BLAST Projectile; Earthquake comes with stage 3), and the exception is written in the code as `DMG_NO_TYPE` (`js/damage.js`: `{ ground: ["slashing", "crushing"] }`). No rule of the game reads it: `tests/damage.js` and the balance page's coverage grid (`tools/balance.js`) do, so GROUND's two cells read "none, on purpose" and are not counted with the gaps awaiting an answer.
 
+**The Ultimates' kinds of hit, in one table** (2026-12-20; the owner, of the evolve room: "Mention what type of damage the ultimate does"; `js/damage.js` `DMG_ULT`, `dmgUltTypes`): each Ultimate passes its own hit to the damage code, so its kind was written only in its own code; the table gathers them as the code has them in a card battle, read only by what shows them (the evolve room). Elemental: most (METEOR RAIN, WHITEOUT and the rest); Crushing: VOID STAR's, THERMITE BURROWER's FAULTLINE, the RIFT MIMIC's; Crushing and Elemental: the Static Orb's OVERDRIVE; Slashing and Elemental: the MANTA RAY's DRIFT SLASH; Earthquake: DUSTJAW's SINKHOLE; no damage: FROST MAW's ABSOLUTE ZERO, JELLY RAM's, CORAL CRAB's REEF PILLAR, TIDESTRIDER's RAIN STORM, DIVEPOD's BUBBLE FLOOD, ADOBE's FORT, DUST FEELER's TUNNEL NETWORK. A status an Ultimate leaves (BURNING's tick) is not its hit. `tests/cardbattle.js` plays every Ultimate and fails when the kinds it lands on the enemies are not the table's.
+
 **METEOR RAIN, the Ember Hood's Ultimate** (build `2026-11-15i`; the owner, 2026-11-15: meteor rain picked of six directions; the rocks "All random", the craters for show only, the "Same total" as VOLCANIC ERUPTION, which it replaces; `js/elements.js` `ULT_METEOR`). It goes for the biggest enemy within 12 tiles. After a 40-frame cast, 14 rocks fall over about 2.7 s, each at a random spot within 3.2 tiles of where that enemy stood (seen from there; no two within 0.9 tiles; fewer in a small room), each marked on the floor half a second before. A rock hurts every enemy within 1.5 tiles of its strike that can be seen from it for 6.5 × the Hood's special attack (fire, a special hit) and burns it (3 s, 0.05 × its special attack a tick). The craters hurt nothing. No enemy in reach: the charge is kept. The measure: three still ants take 464 from the eruption and about that from a rain on average; a rain lands two to nine hits on the three. The owner's: the four choices above. The agent's, provisional: every number.
 
 **Energy power** (build `2026-11-13y`; `docs/ENERGY-CARDS.md`): the elemental part of an evolved follower's everyday hits and moves is × 0.25, 1, 1.25 or 1.5 with none, one, two or three energy cards of its own element in its slots; the physical part is not touched, nor an Ultimate's hit. An attack typed Elemental (three quarters elemental) gains and loses the most; a mostly physical one the least.
@@ -772,3 +774,103 @@ A moved object keeps its kind and its traits. It gives cover, and is seen over, 
 - **The Elemental body** (the owner, "Fix Elemental", then "Slashing + piercing"): the Elemental subclass resists **Slashing and Piercing** (it resisted Slashing and Elemental), so the seven Elemental forms (the Maw, Ember Hood, Thunderhead, Rotshard, Thornwhip, Hydra Stone, Igloo) take elemental hits plainly. Weak to Earthquake and Projectile as before (§7.8).
 - **The robots** (`FACILITY-CIRCUIT.md` §4): their hits meet the same function, so they play by the wheel with no change.
 - **Tests:** `tests/damage.js`, `tests/infodex.js`, `tests/index.js`, `tests/conversion.js` (updated to the wheel). **Not playtested; not seen on an iPad.**
+
+## 12. INTELLIGENCE (the owner, 2026-12-19; implemented on the branch `claude/start-game-project-HSh7Z` over `2026-11-17li`, not stamped)
+
+**The owner:** "One thing we need to check is if accuracy plays into it at all, or it could be called intelligence, perhaps. Basically, when a skirmish is taking place between two followers, and one follower moves past another follower who is targeting it. The fact that it moved positions doesn't mean that it can't be hit. It's now determined on the accuracy or the intelligence of the creature. And these intelligence values or accuracy values will balance out the hard-hitting creatures from the weak creatures who might have higher accuracy." Asked by question boxes: the name, **"INTELLIGENCE"**; when it is rolled, **"Moved or passing by"**; the target's part, **"Attacker only"**; the numbers, "We should interview based on vibes of the creatures and you can set all values to match the vibe"; during it, "Should be taking into consideration, more numbers like how powerful it is and how long it takes to power up and I'm thinking for the thunderhead it's it's powerful, but it takes a lot to charge up and it's low accuracy".
+
+**The stat:** each form's own chance, in a card battle, to hit ONE target that moved this round or passes it by. Only the attacker's counts. The rule, how passing by is judged and what is not built: `INSTINCT-BATTLES.md` §9, "A moved target: the attacker's INTELLIGENCE". The code: `js/evolution.js` `INTELLIGENCE` (the one table: a form's tier, a tier's value), `intelligenceOf`; `js/cardbattle.js` `cardBattleIntel`.
+
+**The agent's, provisional** (`OPEN-QUESTIONS.md` §2-intel): the five tiers' values (lowest 55%, low 65%, average 75%, the flat value before, high 85%, highest 95%); the tier read from each vibe; an egg's (a follower with no form: average); a legacy form's (average). ~~That it does not grow with level~~ **decided 2026-12-20** (the owner: "Fixed per form"): INTELLIGENCE is fixed per form and never grows with level (`intelligenceOf` reads the form alone; `tests/cardbattle.js` checks levels 1, 10 and 30). It is not the old ACCURACY base stat (`stats.accuracy`, the real-time fights' own hit chance), which is unchanged and still shown.
+
+**Passing by for every single-target attack** (the owner, 2026-12-20: "Yes, all single-target"; `INSTINCT-BATTLES.md` §9.41; implemented on the branch over `2026-11-17lu`, not stamped): passing by was the Basic hit's alone; now a single-target Secondary or Ultimate (TOXIC THREAD, TAPROOT, CONSUME) at one that was in its reach as the round began to play out, or on its way, and has left it, is cast from where the attacker stands, no walk, its energy spent, ACCURACY then INTELLIGENCE, its own code striking the target where it now stands; both sides. A spread attack is never single-target, so never rolled. No move had to keep the old walk.
+
+| Form | Element, class | The owner's vibe | Tier | INTELLIGENCE |
+|---|---|---|---|---|
+| QUILLSTONE | fire Brawler | Wild, erratic | lowest | 55% |
+| EMBER HOOD | fire Mage | Average | average | 75% |
+| THERMITE BURROWER | fire Technician | Single-minded | low | 65% |
+| ELECTRO SKINK | electric Brawler | Average | average | 75% |
+| STATIC ORB | electric Brawler (set aside) | High; then, told it is a hard hitter set High: "STATIC ORB Low, MIMIC High" | low | 65% |
+| THUNDERHEAD | electric Mage | powerful, slow to charge, "low accuracy" | low | 65% |
+| MANTA RAY | electric Technician | Calm, precise | high | 85% |
+| FROST MAW | ice Brawler | "slow, but he hits hard and he's cheap" (the tier is the agent's reading) | low | 65% |
+| RIMESTAR | ice Mage | Sharp | high | 85% |
+| IGLOO SKATER | ice Technician | Goofy | low | 65% |
+| RIFT MIMIC | flux Brawler | High; kept: "STATIC ORB Low, MIMIC High" | high | 85% |
+| VOIDSTAR | flux Mage | High | high | 85% |
+| GOO PROXY | flux Technician | Sloppy, unfocused | low | 65% |
+| JELLY RAM | core Brawler | Average | average | 75% |
+| HORNSHELL | core Mage | Patient, deliberate | high | 85% |
+| HAMMER SLUG | core Technician | Careful craftsman | high | 85% |
+| SEEPER | toxic Brawler | Mindless ooze | lowest | 55% |
+| ROTSHARD | toxic Mage | Decaying, erratic | low | 65% |
+| BLIGHT SPIDER | toxic Technician | Patient trapper | high | 85% |
+| SUNDEW | blossom Brawler | Average | average | 75% |
+| THORNWHIP | blossom Mage | Whip-crack precise | high | 85% |
+| STONEPETAL | blossom Technician | Gentle, slow | low | 65% |
+| HYDRA STONE | water Brawler | Churning | low | 65% |
+| TIDESTRIDER | water Mage | Reads the water | highest | 95% |
+| DIVEPOD | water Technician | Average | average | 75% |
+| DUSTJAW | ground Brawler | Blind lunge | lowest | 55% |
+| ADOBE | ground Mage | Average | average | 75% |
+| DUST FEELER | ground Technician | Feels everything | high | 85% |
+
+### 12.1 FROST MAW: slow, cheap, hits hard (the owner, 2026-12-19)
+
+The owner, of FROST MAW in the interview: "See like for him he's like slow, but he hits hard and he's cheap". Its numbers did not say so (a middling hit; the dearest Ultimate, 9); told this, and that STATIC ORB and RIFT MIMIC, both hard hitters, were set High, the owner: "Fix as suggested", then by question boxes:
+- **Cheap: "Ultimate 6, Secondary 1"**: `ENERGY_COSTS.maw` from [2, 9] to [1, 6] (CHOMP 1, ABSOLUTE ZERO 6).
+- **Hits hard: "Raise it about 25%"**: its basic hit, the ice Brawler's frost lance, from 0.55 to **0.6875** × its attack (`js/elements.js` `ICE_LANCE.maw`; ×1.25 exactly, the agent's reading of "about", provisional). The one number is its basic hit in a card battle and in a fight in real time alike. No other form's damage is changed; an unevolved ice Brawler keeps 0.55. `balance.html` was remade; **the measured trial (`node tools/balance-trial.js`, `design/balance-trial.json`) was not rerun**, so its measured row for FROST MAW is the old hit's.
+- **Slow: "Walks 1 hex fewer"**: its MOVE in a card battle reaches one hex fewer than its pace gives, never under 1 (`EVOLUTIONS.maw.moveLess`, `js/cardbattle.js` `_cbTiles0`): 2 where another walks 3, 1 where another walks 2. Yours and a robot's FROST MAW alike (the Ice Carrier sends one), its walk toward a target too; the MOVE card's words and the hexes lit read the same number; OVERCLOCK and the like add on top. Its place in the round's order (BY SPEED) is unchanged.
+- **INTELLIGENCE: "STATIC ORB Low, MIMIC High"**: STATIC ORB to low (65%); RIFT MIMIC stays high.
+
+### 12.2 ACCURACY: each form's own chance to land any attack (the owner, 2026-12-19; implemented on the branch over `2026-11-17ln`, not stamped)
+
+**The owner:** "I think that accuracy and intelligence can be both incorporated. Accuracy being rolled every time an attack is hit or used, and intelligence being calculated when a character moves." Then, by question boxes: where it comes from, **"A tier per form"** (not the old per-follower `stats.accuracy`); a target that stood still, **"Rarely: 90 to 100% hit"**; a target that moved, **"Both rolls"** (ACCURACY as for any attack, then INTELLIGENCE as well: both must succeed); which attacks, **"Single-target only"**; the tiers and each form's, **"Interview me form by form"**: Wild 90%, Loose 93%, Steady 96%, Never misses 100%.
+
+**The rule (implemented):** in a card battle, BY SPEED (the planned turn, the game's), every single-target attack rolls its attacker's ACCURACY with the battle's dice as it is made at its slot. A miss lands **nothing**: no damage, status or push on its target or on anyone (CONSUME swallows no one, TOXIC THREAD poisons no one, TAPROOT roots no one); `MISS` over the target, `→ … · MISSES (96%)` in the log; its energy, card and recharge are spent. At a target that moved or passes by, ACCURACY first, then INTELLIGENCE (§12); the log says which missed (`MISSES (93%)`, or `MISSES (IT MOVED · 65%)`). A 100% form takes no die. Yours and a robot's forms on the same code path, each its own form's tier. `?instinct=off` (the old order) rolls neither, as before. Code: `js/evolution.js` `ACCURACY` (the one table), `accuracyOf`; `js/cardbattle.js` `cardBattleAcc`, `cardBattleSingle`, `_cbRolls`, `_cbMissOn`, `_cbWhiffs`.
+
+**Fixed 2026-12-20 (build `2026-11-17mq`): the elements' own procs obey the miss** (`js/elements.js` `elementMissed`): each element's basic attack has a chance of a status of its own (fire's BURNING, ice's SLOW, flux's disorient, core's BASH push, toxic's defence shred), set straight on the target and not through the damage, so a missed blow still set it (a robot's QUILLSTONE logged `MISSES (90%)` and the follower burned anyway, about one battle in five with that robot). Each proc now asks `cardBattleMissed` first and a miss puts none on. Out of a card battle nothing changes. Checked by `tests/cardbattle.js` A MISS PUTS NO STATUS ON (the burn made certain: it failed on the old code every time).
+
+**Single-target (the agent's reading of "Single-target only", provisional):** a Basic hit of one (an egg's, every form's but THUNDERHEAD's; ROTSHARD's CORRODE SHOT too: its armour-eating round the target is no blow of its own), CONSUME (SUNDEW's Ultimate), TOXIC THREAD and TAPROOT (the Technicians' one-enemy Secondaries). **Never rolled:** every spread Secondary (all the others but GROUND's and SEEDFALL's), CHAIN LIGHTNING (THUNDERHEAD's basic, a chain; *a chain rolls at each link since 2026-12-19, below*), lines, fans, cones, blasts, rings, fields, ABSOLUTE ZERO (it swallows up to its number), self and ally moves, MOVE, BLOCK.
+
+**Chains roll at each link** (the owner, 2026-12-19: "Roll each link"; implemented, not stamped): a chain attack (its card shape's kind is a chain: THUNDERHEAD's CHAIN LIGHTNING, SONIC ROLL, SHOCK ZAP, CAPACITOR DISCHARGE, ARC VOLLEY, PINBALL, any Ultimate laid as a chain) rolls its attacker's ACCURACY for **each enemy it reaches, its first target too**, once each, as the chain reaches it. A miss skips that enemy alone (MISS over it; `→ … · MISSES (90%) · THE CHAIN GOES ON` in the log; no damage, status or push on it) and the chain goes on to the next as it would have (the jumps' damage steps down as before). INTELLIGENCE is not rolled per link (a chain is not single-target); a first target that moved keeps its own INTELLIGENCE roll as any attack aimed at one enemy. FOCUS: no roll; a 100% form takes no die. BY SPEED only, as ACCURACY. Yours and a robot's forms by the same code (`js/cardbattle.js` `cardBattleChain`, `_cbChainArm`, `_cbChainMiss`). **The agent's, provisional:** which attacks count as chains (the shape's kind), the first target rolled too, the log's words.
+
+**Cards that touch missing:** FOCUS ("cannot miss") skips both rolls; SURE THING's ×3 is a FOCUS, so it skips them too (banned, your side only); BLINDED keeps its own 50% roll on each blow, after ACCURACY; ELEMENTAL SURGE's "for sure" is its status, not the hit: a missed attack lands no status; PIERCE and GUARD BREAK are about a block, not a miss: unchanged; TAG TEAM tags only an enemy hit. **The old ice lance's own hit chance** (`stats.accuracy`, `js/elements.js`) is not rolled in a card battle any more: the form's ACCURACY is ("A tier per form"); in real time it is as it was.
+
+**Shown:** the INFO card's VITALS, `ACCURACY 96% · its chance to land any attack`, just before INTELLIGENCE; the roster's card in view (a bar, drawn since 2026-12-20: the card's fixed bars had left it out till then, `UI-STYLE.md` "The card's stats"). The old per-follower stat is **AIM (REAL-TIME)** on the INFO card's BASE STATS and the catalog (off the roster's card since 2026-12-20, the owner: "Remove it too") (`SP.ATK / AIM` on the info dex), so the two are not confused. The catalog and the balance page (a column, its tier's name in the cell's title), and the Bible (the round's rules, the forms' table), are made from the code.
+
+**The egg's and a legacy form's (no tier named): Steady, 96%, the agent's, provisional** (`OPEN-QUESTIONS.md` §2-acc).
+
+| Form | Element, class | Tier | ACCURACY |
+|---|---|---|---|
+| QUILLSTONE (`quillstone`) | fire Brawler | Wild | 90% |
+| EMBER HOOD (`embercowl`) | fire Mage | Loose | 93% |
+| THERMITE BURROWER (`thermite`) | fire Technician | Wild | 90% |
+| ELECTRO SKINK (`electroskink`) | electric Brawler | Wild | 90% |
+| STATIC ORB (`staticorb`) | electric Brawler (set aside) | Steady | 96% |
+| THUNDERHEAD (`thunderhead`) | electric Mage | Wild | 90% |
+| MANTA RAY (`hovershell`) | electric Technician | Steady | 96% |
+| FROST MAW (`maw`) | ice Brawler | Loose | 93% |
+| RIMESTAR (`rimestar`) | ice Mage | Never misses | 100% |
+| IGLOO SKATER (`igloo`) | ice Technician | Loose | 93% |
+| RIFT MIMIC (`mimic`) | flux Brawler | Loose | 93% |
+| VOIDSTAR (`voidstar`) | flux Mage | Steady | 96% |
+| GOO PROXY (`gooproxy`) | flux Technician | Steady | 96% |
+| JELLY RAM (`jellyram`) | core Brawler | Steady | 96% |
+| HORNSHELL (`hornshell`) | core Mage | Never misses | 100% |
+| HAMMER SLUG (`hammerslug`) | core Technician | Steady | 96% |
+| SEEPER (`seeper`) | toxic Brawler | Steady | 96% |
+| ROTSHARD (`rotshard`) | toxic Mage | Loose | 93% |
+| BLIGHT SPIDER (`blightspider`) | toxic Technician | Never misses | 100% |
+| SUNDEW (`sundew`) | blossom Brawler | Steady | 96% |
+| THORNWHIP (`shrub`) | blossom Mage | Steady | 96% |
+| STONEPETAL (`coralcrab`) | blossom Technician | Steady | 96% |
+| HYDRA STONE (`hydrastone`) | water Brawler | Never misses | 100% |
+| TIDESTRIDER (`tidestrider`) | water Mage | Steady | 96% |
+| DIVEPOD (`divepod`) | water Technician | Steady | 96% |
+| DUSTJAW (`dustjaw`) | ground Brawler | Loose | 93% |
+| ADOBE (`adobe`) | ground Mage | Loose | 93% |
+| DUST FEELER (`dustfeeler`) | ground Technician | Never misses | 100% |
+
+**Tests:** `tests/cardbattle.js` (the table complete and in range, the owner's picks; which attacks roll; a still target at one seeded roll, 90% missing where 96% hits, 100% never missing and taking no die; a moved target needing both, the log naming which; FOCUS skipping both; a miss sparing everyone of the other side, a missed TAPROOT rooting no one; the robots' forms rolling their own), `tests/unitinfo.js`, `tests/carousel.js` (the rows; AIM (REAL-TIME)), `tests/catalog.js`, `tests/balance.js`, `tests/followercombat.js` (the form's fields), the Bible.

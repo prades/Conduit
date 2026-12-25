@@ -227,7 +227,7 @@ function realPage() {
     check('no names and no small bars over the units from halfway into the view (js/draw.js asks, for a follower: a robot\'s form is one)', () => {
         const D = rd('js/draw.js');
         same((D.match(/const _bvHud = typeof battleHidesUnitHud === "function" && battleHidesUnitHud\(actor\);/g) || []).length, 1, 'the unit drawer does not ask (one since the creatures\' went, 2026-12-11)');
-        ok(/if \(!_bare && !_bvHud\) drawHealthBar\(/.test(D), 'the small bars are drawn');
+        ok(/if \(!_bare && !_bvHud && !_mapName\) drawHealthBar\(/.test(D), 'the small bars are drawn');
         ok(/if \(!_bare && !_bvHud && typeof drawUnitTag === "function"\)/.test(D), 'the names are drawn');
         const r = J(`(function(){ __calm(); __mid(); const foe = __foe(2, 0), o = {}; __off(); o.off = battleHidesUnitHud(foe); _bv.k = 0.4; o.little = battleHidesUnitHud(foe); __on(); o.on = battleHidesUnitHud(foe); __calm(); __off(); return o; })()`);
         same(JSON.stringify(r), JSON.stringify({ off: false, little: false, on: true }), 'over a robot\'s form (out, a little in, in; the creatures\' own drawer went with them, 2026-12-11)');

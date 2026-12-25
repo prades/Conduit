@@ -98,7 +98,8 @@ function _fmnHexXY(d, s) { const col = FORMATIONS.depth - 1 - d, r = s + (FORMAT
 let _fmnDrag = null, _fmnNoTap = 0;
 function formationsBody(body, sec, el, btn, click) {
     const i = _cdFmnTab, squad = _fmnSquad(), busy = typeof cardBattleActive === "function" && cardBattleActive(), tap = fn => () => { if (_cdNowFmn() < _fmnNoTap) return; fn(); };
-    sec("FORMATIONS", "WHERE EACH FOLLOWER STANDS WHEN A FIGHT BEGINS · THE ONE IN USE IS EVERY FIGHT'S · DRAG A FOLLOWER ONTO A HEX · A, B AND C ARE ITS TEAM POSITIONS" + (busy ? " · NOT IN A BATTLE" : ""));
+    const gl = typeof glassOn === "function" && glassOn() && typeof _cdGlassCards === "function" && _cdGlassCards();
+    sec("FORMATIONS", gl ? "WHERE EACH FOLLOWER STANDS AS A FIGHT BEGINS · DRAG ONE ONTO A HEX" + (busy ? " · NOT IN A BATTLE" : "") : "WHERE EACH FOLLOWER STANDS WHEN A FIGHT BEGINS · THE ONE IN USE IS EVERY FIGHT'S · DRAG A FOLLOWER ONTO A HEX · A, B AND C ARE ITS TEAM POSITIONS" + (busy ? " · NOT IN A BATTLE" : ""));
     const tabs = el("div", "fm-tabs");
     FORMATIONS.names.forEach((n, j) => { const t = el("button", "fm-tab" + (j === i ? " on" : "") + (j === formationInUse ? " use" : ""), (j + 1) + " · " + n); t.type = "button"; t.setAttribute("data-fm", j); click(t, () => { _cdFmnTab = j; _fmnPick = null; cardsRender(true); }); tabs.appendChild(t); });
     body.appendChild(tabs);
@@ -113,7 +114,8 @@ function formationsBody(body, sec, el, btn, click) {
         field.appendChild(h);
     }
     FORMATIONS.cols.forEach((c, d) => { if (!c) return; const xy = _fmnHexXY(d, mid), lab = el("div", "fm-col", c); lab.style.left = xy[0] + "px"; lab.style.top = (FMN_HEX.y0 + W * FMN_HEX.h + FMN_HEX.h / 2 + 4) + "px"; field.appendChild(lab); });
-    { const xy = _fmnHexXY(FORMATIONS.depth - 1, 0), you = el("div", "fm-hex you"); you.appendChild(el("i", "fm-you")); you.style.left = (xy[0] - FMN_HEX.w * 1.1) + "px"; you.style.top = (FMN_HEX.y0 + mid * FMN_HEX.h + FMN_HEX.h / 4) + "px"; field.appendChild(you);
+    { const xy = _fmnHexXY(FORMATIONS.depth - 1, 0), you = el("div", "fm-hex you"); if (gl) { const cv = document.createElement("canvas"); cv.width = cv.height = 192; cv.className = "fm-pic cube"; you.appendChild(cv); _fmnCube(cv); } else you.appendChild(el("i", "fm-you"));   // (in glass the cube itself, a yellow square before)
+       you.style.left = (xy[0] - FMN_HEX.w * 1.1) + "px"; you.style.top = (FMN_HEX.y0 + mid * FMN_HEX.h + FMN_HEX.h / 4) + "px"; field.appendChild(you);
       const lab = el("div", "fm-col", "YOU"); lab.style.left = you.style.left; lab.style.top = (parseFloat(you.style.top) + FMN_HEX.h + 4) + "px"; field.appendChild(lab); }
     wrap.appendChild(field);
     const side = el("div", "fm-side"); side.setAttribute("data-off", "1");
@@ -121,7 +123,7 @@ function formationsBody(body, sec, el, btn, click) {
     squad.forEach(f => {
         const c = _fmnCellOf(i, f), row = el("button", "fm-card" + (_fmnPick === f ? " sel" : "")); row.type = "button"; row.setAttribute("data-uid", _fmnUid(f));
         const cv = document.createElement("canvas"); cv.width = cv.height = 96; cv.className = "fm-pic"; row.appendChild(cv); _fmnThumb(cv, f);
-        const w = el("div", "fm-cw"); w.appendChild(el("b", null, _fmnName(f))); const L = formationLetter(formationPos(f, i)); w.appendChild(el("small", null, _fmnRole(f) + " · " + (c ? (L ? L + " · " : "") + _fmnWhere(c) : "NOT PLACED") + (_fmnPick === f ? " · PICKED" : ""))); row.appendChild(w);
+        const w = el("div", "fm-cw"); w.appendChild(el("b", null, _fmnName(f))); const L = formationLetter(formationPos(f, i)); w.appendChild(el("small", null, _fmnRole(f) + " · " + (c ? (L ? L + " · " : "") + _fmnWhere(c) : "NOT PLACED") + (_fmnPick === f ? " · PICKED" : ""))); if (gl && typeof iconSVG === "function" && typeof CLASS_ICON !== "undefined") { const r = typeof formationRole === "function" ? formationRole(f) : "brawler"; w.lastChild.insertAdjacentHTML("afterbegin", iconSVG(CLASS_ICON[r] || "brawler", typeof CARD_FACE_ROLE !== "undefined" ? CARD_FACE_ROLE[r] || "#ff7a4a" : "#ff7a4a", 16)); } row.appendChild(w);
         if (!busy) { click(row, tap(() => { _fmnPick = _fmnPick === f ? null : f; cardsRender(true); })); _fmnDragFrom(row, f, i); }
         side.appendChild(row);
     });
@@ -129,6 +131,8 @@ function formationsBody(body, sec, el, btn, click) {
     side.appendChild(btn(i === formationInUse ? "IN USE" : "USE THIS", i === formationInUse ? "EVERY FIGHT BEGINS WITH IT" : null, "#ffe733", () => formationUse(i), i === formationInUse || busy));
     wrap.appendChild(side); body.appendChild(wrap);
 }
+// the cube you are, on its hex (js/cardfan.js _cfYouModel, its 3D picture; the command center's while that is not there)
+function _fmnCube(cv) { let n = 0; const draw = () => { try { if (typeof _cfYouModel === "function" && _cfYouModel(cv)) return; if (typeof _ccYouThumb === "function" && _ccYouThumb(cv)) return; } catch (e) {} if (++n < 12) setTimeout(draw, 300); }; draw(); }
 function _cdNowFmn() { return typeof performance !== "undefined" && performance.now ? performance.now() : Date.now(); }
 function _fmnWhere(c) { const r = FORMATIONS.wide === 3 ? ["TOP", "MIDDLE", "BOTTOM"][c.s + 1] : "ROW " + (c.s + (FORMATIONS.wide - 1) / 2 + 1); return (c.d === 0 ? "FRONT" : c.d === FORMATIONS.depth - 1 ? "BACK" : "COLUMN " + (c.d + 1)) + " · " + r; }
 // THE DRAG: pressed on a follower (on the grid or in the list) and moved, its picture is lifted and follows the finger; the hex under it lit; let go on a hex, placed there; let go off the grid

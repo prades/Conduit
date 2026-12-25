@@ -118,6 +118,7 @@ function testChamberStart(F) {
 // EVERY ELEMENT'S ENERGY CARDS IN YOUR STOCK (TEST_CHAMBER.stock of each, filled back up to it): put in a follower's slots on the roster as any card is. The number of elements filled.
 function testChamberEnergy() {
     if (!testChamberOn() || typeof energyAdd !== "function" || typeof ELEMENTS === "undefined") return 0;
+    if (typeof deckEnsure === "function") { try { deckEnsure(); } catch (e) {} }   // (THE STARTER DECK, 2026-12-19: the chamber's game is given SPARK (RUSH till 2026-12-20) and its 6 FLUX energy first, js/decks.js, so the fill below still leaves TEST_CHAMBER.stock of each)
     let n = 0; for (const e of ELEMENTS) { if (!_tcElementOk(e.id)) continue; const short = TEST_CHAMBER.stock - energyCount(e.id); if (short > 0) energyAdd(e.id, short); n++; }
     if (typeof partyBarRender === "function") { try { partyBarRender(true); } catch (e) {} }
     return n;

@@ -28,6 +28,8 @@ const VIEW3D_FILES = ["vendor/three.min.js", "dist/view3d.js"];
 function _view3dLoad(src) {
     return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = () => ok(); s.onerror = () => no(new Error("did not load: " + src)); document.head.appendChild(s); });
 }
+// three.js, for what draws a solid of its own (the die, js/dicecore.js): the same fetch as the view's
+function view3dThree() { return _view3dLoad(VIEW3D_FILES[0]); }
 function _view3dFail(e) {
     VIEW3D.state = "failed"; VIEW3D.error = String((e && e.message) || e); VIEW3D.stack = e && e.stack ? String(e.stack).slice(0, 900) : null; VIEW_TURN = 0; VIEW3D.twist = 0;   /* (stack: where, for whoever looks into it) */
     if (VIEW3D.showing) { VIEW3D.showing = false; try { VIEW3D.view.show(false); } catch (x) { /* it is going anyway */ } }
@@ -102,7 +104,7 @@ let _view3dZoomed = null;
 const VIEW3D_FOCUS = { zoom: 1.9, ease: 22, right: 0.16, up: 0.13 };   // (how much nearer at the full ease; frames to ease in or out; right, up: where on the screen the member stands, from the middle, of the screen's width and height: up and to the right, clear of its card at the bottom left. The owner, 2026-11-23: "make it to where the camera shifts where the middle is to somewhere more towards the top right middle ... so that you can see the creature selected")
 let _v3fk = 0, _v3fx = 0, _v3fy = 0, _v3fOn = false;
 function view3dFocusUnit() {
-    if (!VIEW3D.showing || (typeof cardBattleOn === "function" && cardBattleOn()) || (typeof cardBattleActive === "function" && cardBattleActive())) return null;
+    if (!VIEW3D.showing || (typeof heOpen !== "undefined" && (heOpen || _heCam.table)) || (typeof cardBattleOn === "function" && cardBattleOn()) || (typeof cardBattleActive === "function" && cardBattleActive())) return null;   // (at the hold'em table the camera is the table's: js/holdem.js heCam)
     const f = typeof partyFlySubject === "function" ? partyFlySubject() : null; return f && !f.dead ? f : null;
 }
 function _view3dFocusStep() {
@@ -152,13 +154,26 @@ function view3dShowing() { return VIEW3D.showing; }
 function view3dPropState(id, state) { return !!VIEW3D.view && typeof VIEW3D.view.propState === "function" && VIEW3D.view.propState(id, state); }
 // The frame's 3D picture, from the game as this step left it. tiles: the floor's tiles on the screen (js/game.js visibleTilesForDraw), whose marks go on the view's floor.
 function view3dDraw(tiles) {
+    _v3bf = false;
     if (!VIEW3D.showing) return;
+    if (typeof evolveRoomShown === "function" && evolveRoomShown()) return;   // (THE EVOLVE ROOM over everything, js/evolveroom.js: the world under it is not drawn, its last picture kept)
     try { if (typeof VIEW3D.view.gfxLow === "function") VIEW3D.view.gfxLow(typeof gfxLow !== "undefined" && !!gfxLow);   // (GRAPHICS: LOW draws no shadows, switched the frame it is chosen: view3d/gameview.js; the owner, 2026-12-13: "Shadows off")
         if (typeof VIEW3D.view.edge === "function") VIEW3D.view.edge(typeof cardBattleEdgeGL === "function" ? cardBattleEdgeGL() : 0);   // (a card battle's edges on the graphics card, ?edge=gl: js/cardbattle.js)
-        VIEW3D.view.draw(g => _view3dFloorMarks(g, tiles || visibleTilesForDraw())); VIEW3D.shown++; } catch (e) { _view3dFail(e); }
+        VIEW3D.view.draw((g, battle) => battle ? _view3dBattleFloor(g) : _view3dFloorMarks(g, tiles || visibleTilesForDraw())); VIEW3D.shown++; } catch (e) { _view3dFail(e); }
     { const t = VIEW3D.view && VIEW3D.view.stats && VIEW3D.view.stats.t; if (t && typeof perfPartAdd === "function") { perfPartAdd("v3prep", t.prep); perfPartAdd("v3shadow", t.shadow); perfPartAdd("v3scene", t.scene); perfPartAdd("v3ink", t.ink); perfPartAdd("v3comp", t.comp); } }   // (the readout's 3D, in its parts: view3d/gameview.js, view3d/core.js; js/game.js perfParts)
     _v3iso.x = NaN;   // (THE LOW CAMERA has moved: the last point asked of it is asked again)
 }
+// A CARD BATTLE'S LIT HEXES UNDER THE BODIES (the owner, 2026-12-19: "the tile highlight is going above the creature drawings, and it makes it to where it's really crummy looking. Fix it"):
+// what the battle lights on its floor (js/cardbattle.js cardBattleFloorDraw: the auras, a dragged card's hexes, where a follower can walk, the Technicians' zones, an Ultimate's squares, a
+// MODIFY card's spark) drawn into the view's layer g, which it lays on the floor alone (view3d/core.js), so a body stands over them. The game's drawing context is g meanwhile. Each frame the
+// view draws the battle's floor so, view3dBattleFloorDrawn says so, and js/cardbattle.js cardBattleReticles does not draw them again over the picture (where it cannot: the ink line off)
+let _v3bf = false;
+function _view3dBattleFloor(g) {
+    if (typeof cardBattleFloorDraw !== "function" || typeof cardBattleActive !== "function" || !cardBattleActive()) return;
+    const keep = ctx; ctx = g;
+    try { cardBattleFloorDraw(VIEW3D.view); _v3bf = true; } catch (e) { /* the old way draws them this frame: never the view's failure */ } finally { ctx = keep; }
+}
+function view3dBattleFloorDrawn() { return _v3bf; }
 // The floor's marks on those tiles, as js/game.js draws them on its own floor (drawFloorTileMarks), drawn into the view's layer g: the game's drawing context is g meanwhile.
 function _view3dFloorMarks(g, tiles) {
     if (view3dLow()) return _view3dFloorMarksLow(g);
@@ -250,7 +265,7 @@ function view3dTop(a) { return VIEW3D.view.top(a); }
 // k: a unit's own thing the view draws for it, by kind ("fireOrbit": the Quillstone's three orbiting fireballs, js/draw.js), the unit given as o. A shot in flight (followerProjectiles) is asked as an effect is.
 function view3dOwnsFx(o, k) { return VIEW3D.showing && !!o && !!VIEW3D.view && typeof VIEW3D.view.owns === "function" && VIEW3D.view.owns(o, k); }
 
-// ── THE CAMERA'S CONTROLS (the 3D view only): four round buttons under QUESTS (turn left, turn right, zoom out, zoom in); on an iPad one finger swiped sideways turns (the room goes round
+// ── THE CAMERA'S CONTROLS (the 3D view only): four round buttons under QUESTS (turn left, turn right, zoom out, zoom in; in a card battle in the glass look, a glass bar at the top right: below); on an iPad one finger swiped sideways turns (the room goes round
 // with it, and settles on a quarter turn) and two fingers pinched zoom; on a computer a drag sideways turns as a swipe does, the wheel zooms, [ and ] turn, - and = zoom.
 // The buttons' places and sizes are the agent's.
 const _V3BTN = { r: 17, y0: 80, y: 80, xs: [28, 70, 122, 164], acts: [() => view3dTurnBy(-1), () => view3dTurnBy(1), () => view3dZoomBy(-1), () => view3dZoomBy(1)], shown: false };
@@ -263,8 +278,16 @@ function _v3panelUp() { return (typeof _lastPanelOpen !== "undefined" && _lastPa
 let _v3btnAt = -1, _v3btnV = 0;
 function _v3btnTop() { const at = typeof _perf !== "undefined" && _perf ? _perf.t0 : -1; if (at > 0 && at === _v3btnAt) return _v3btnV; _v3btnAt = at; return (_v3btnV = _v3btnTop0()); }
 function _v3btnTop0() { try { if (document.body && document.body.classList.contains("deckgauge")) { const z = document.getElementById("zoneLine"), r = z && z.getBoundingClientRect(); if (r && r.height > 0) return Math.round(r.bottom) + 8 + _V3BTN.r; } } catch (e) {} return _V3BTN.y0; }
+// IN A CARD BATTLE, IN THE GLASS LOOK (the owner, 2026-12-21: "B: each corner a job"): the four are one glass bar of page buttons in the top right corner (#cbScreen .cb-cam, made with the
+// battle screen: js/cardbattle.js _cbMake), not drawn here; shown while the view draws and no panel is up. Its turns are never dimmed: in a battle the view counts as swinging the whole time
+// (view3d/gameview.js swinging: the battle's camera is not the game's), and they turn it all the same. ?glass=off keeps the round ones
+function view3dCamBar() { const b = typeof document !== "undefined" ? document.body : null; return !!b && b.classList.contains("cb-on") && !b.classList.contains("noglass"); }
+let _v3bar = null;
 function view3dDrawButtons() {
     _V3BTN.shown = false;
+    if (typeof heOpen !== "undefined" && (heOpen || _heCam.table)) return;   // (seated at the hold'em table: its camera is the table's)
+    if (view3dCamBar()) { const bar = _v3bar && _v3bar.isConnected ? _v3bar : (_v3bar = document.querySelector("#cbScreen .cb-cam")); if (bar) { const on = VIEW3D.showing && !_v3panelUp(); if (bar.hidden === on) bar.hidden = !on; return; } }
+    else if (_v3bar && !_v3bar.hidden) _v3bar.hidden = true;
     if (!VIEW3D.showing || _v3panelUp() || (typeof showcaseOn === "function" && showcaseOn())) return;   // (the catalog's stage turns and zooms by its own touch: js/showcase.js)
     // under QUESTS; while the dialogue's box hangs there (js/dialogue.js, drawn just before: _dlgBox), under the box
     const B = typeof _dlgBox !== "undefined" ? _dlgBox : null, R = _V3BTN.r, Y = _v3btnTop();
@@ -290,7 +313,7 @@ function view3dButtonTap(x, y) {
     for (let i = 0; i < _V3BTN.xs.length; i++) if (Math.hypot(x - _V3BTN.xs[i], y - _V3BTN.y) <= _V3BTN.r + 6) { _V3BTN.acts[i](); return true; }
     return false;
 }
-function _v3gestureTarget() { return VIEW3D.showing && !(typeof techAimActive === "function" && techAimActive()) && !_v3panelUp(); }
+function _v3gestureTarget() { return VIEW3D.showing && !(typeof heOpen !== "undefined" && (heOpen || _heCam.table)) && !(typeof techAimActive === "function" && techAimActive()) && !_v3panelUp(); }   // (seated at the hold'em table, fingers and keys leave its camera alone)
 // ONE FINGER SWIPED SIDEWAYS TURNS THE ROOM (the owner, 2026-11-17: "let's just do it where it's one finger will allow you to rotate the camera. And you swipe it"; before, two fingers twisted it,
 // and before that only past 40 degrees of twist: "It won't allow me to use my fingers to rotate the screen"). On a press the game left plain (not on a creature or its card's buttons, the gun's
 // shot, the dialogue's box, an aim, a ring: js/input.js), once the finger has gone VIEW3D_CAM.swipeStart px more sideways than up or down (the game's own drag: a tap stays a tap), the room goes

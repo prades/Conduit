@@ -9,6 +9,9 @@
 //                       a great slot machine bolted to the floor behind his counter (the owner, interviewed 2026-12-12: "Bolted in place"), his face the reel's one big window showing his mood
 //                       (HAPPY here: the face at rest; the reel spinning and the other moods come with his talk, not built), a ring of bulbs, a lever arm, a coin tray (the owner: "Coins spill")
 //   casino_counter.4x1  his counter: a red lacquered front with a brass band and gold trim, a dark top with stacks of chips and a bell
+//   holdem_table.4x3    the hold'em table (the owner, 2026-12-24: a table on the map in the casino, and "you'll need to make the table the actual table that they use
+//                       for the game"): an oval green felt with a gold betting line and HOLD'EM on it, a padded dark rail with brass studs and cup holders, cup holders at the six
+//                       seats and the deck on its east rail (the felt otherwise bare for the live cards), on two pedestals — the same table js/holdem.js zooms into
 (function () {
   const S = STY, mt = S.mat;
   const at = (m, x, y, z) => { m.position.set(x, y, z); return m; };
@@ -126,12 +129,57 @@
     g.add(at(sign, 0, Ht * 0.62 + 0.08, Wd / 2 + 0.02));
     return { g };
   }
-  PROPS.casino = { variants: ['slot_machine', 'roulette_table.3x2', 'jackpot.2x1', 'casino_counter.4x1'], canvas: [1400, 1000], exposure: 1.0, build(name) {
+
+  // ═════════ THE HOLD'EM TABLE (4 by 3): an oval poker table, the one js/holdem.js plays on ═════════
+  function holdem() {
+    const g = G(), Ht = px(30), RX = 1.82, RZ = 1.28;   // the felt's radii, inside the 4x3 footprint
+    const dark = S.std('#241a2e', 0.35, 0.45), railM = S.std('#3a1c10', 0.3, 0.35);
+    // two pedestals with feet, and the apron under the felt
+    [-1.05, 1.05].forEach(x => {
+      g.add(at(cylM(0.34, 0.5, Ht - 0.1, dark, 20), x, (Ht - 0.1) / 2, 0));
+      const foot = cylM(0.62, 0.68, 0.07, black, 24); foot.scale.z = 0.72; g.add(at(foot, x, 0.035, 0));
+      const collar = cylM(0.42, 0.42, 0.06, brass, 20); g.add(at(collar, x, Ht - 0.16, 0));
+    });
+    const apron = cylM(1, 0.94, 0.14, woodDk, 48); apron.scale.set(RX + 0.06, 1, RZ + 0.06); g.add(at(apron, 0, Ht - 0.07, 0));
+    // the felt: green, with the gold betting line, HOLD'EM and the six seat spots painted on
+    const feltTop = face(2, 2, (c, w, h) => {
+      const gr = c.createRadialGradient(w/2, h/2, 40, w/2, h/2, w/2);
+      gr.addColorStop(0, '#23834c'); gr.addColorStop(1, '#0e4d29'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+      c.strokeStyle = 'rgba(232,198,90,0.85)'; c.lineWidth = 7;
+      c.beginPath(); c.ellipse(w/2, h/2, w*0.40, h*0.40, 0, 0, TAU); c.stroke();
+      c.strokeStyle = 'rgba(232,198,90,0.35)'; c.lineWidth = 3;
+      c.beginPath(); c.ellipse(w/2, h/2, w*0.465, h*0.465, 0, 0, TAU); c.stroke();
+      txt(c, "HOLD'EM", w/2, h*0.30, 54, 'rgba(255,233,168,0.9)', 'italic bold ');
+      txt(c, '◆', w/2, h*0.68, 44, 'rgba(255,233,168,0.55)');
+    }, 0.92);
+    const feltM = cylM(1, 1, 0.05, felt, 48); feltM.scale.set(RX, 1, RZ); g.add(at(feltM, 0, Ht + 0.01, 0));
+    const top = new T.Mesh(new T.CircleGeometry(1, 48), feltTop.material);
+    top.scale.set(RX, RZ, 1); top.rotation.x = -PI / 2; g.add(at(top, 0, Ht + 0.037, 0));
+    // the padded rail round the rim, brass studs and a cup holder at every seat
+    const rail = new T.Mesh(new T.TorusGeometry(1, 0.075, 12, 64), railM);
+    rail.scale.set(RX + 0.05, RZ + 0.05, 1); rail.rotation.x = PI / 2; g.add(at(rail, 0, Ht + 0.045, 0));
+    for (let i = 0; i < 24; i++) { const a = i / 24 * TAU;
+      g.add(at(new T.Mesh(new T.SphereGeometry(0.022, 8, 6), i % 2 ? brass : bulb), Math.cos(a) * (RX + 0.05), Ht + 0.115, Math.sin(a) * (RZ + 0.05))); }
+    const topG = G(); topG.position.y = Ht + 0.04; g.add(topG);
+    const cardBack = S.std('#6e1238', 0.2, 0.35);
+    // a cup holder in the rail at every seat — and nothing else on the felt: the live game deals its own cards, pot and
+    // dealer button there (view3d/gameview.js holdemTick), and the model's old seat cards/chips cluttered them (2026-12-24)
+    const seats = [[0, 1], [-0.86, 0.42], [-0.62, -0.78], [0, -1], [0.62, -0.78], [0.86, 0.42]];
+    seats.forEach(([sx, sz]) => {
+      const a = Math.atan2(sz, sx), cx = Math.cos(a) * (RX + 0.05), cz = Math.sin(a) * (RZ + 0.05);
+      const cup = cylM(0.075, 0.06, 0.035, black, 16); topG.add(at(cup, cx, 0.075, cz));       // the cup holder in the rail
+    });
+    // the deck alone, on the east rail: the live cards fly in from it
+    const deck = BX(0.16, 0.06, 0.24, cardBack, 0.01); deck.rotation.y = 0.5; topG.add(at(deck, 1.38, 0.03, -0.72));
+    return { g };
+  }
+  PROPS.casino = { variants: ['slot_machine', 'roulette_table.3x2', 'jackpot.2x1', 'casino_counter.4x1', 'holdem_table.4x3'], canvas: [1800, 1000], exposure: 1.0, build(name) {
     const [kind, dims] = name.split('.');
     if (kind === 'slot_machine') return slot();
     if (kind === 'roulette_table') return roulette();
     if (kind === 'jackpot') return jackpot();
     if (kind === 'casino_counter') return counter(dims ? +dims.split('x')[0] : 4);
+    if (kind === 'holdem_table') return holdem();
     throw new Error('no such casino variant ' + name);
   } };
 })();

@@ -39,6 +39,7 @@ const DMG_SUBCLASS = {
     elemental:  { weak: ["earthquake", "projectile"], resist: ["slashing", "piercing"] },   // (resisted Elemental till the wheel of twelve, 2026-12-07: the owner, "Fix Elemental", then "Slashing + piercing": the Mages hurt each other plainly)
     drone:      { weak: ["crushing", "elemental"],    resist: ["piercing", "projectile"] },
     jelly:      { weak: ["slashing", "elemental"],    resist: ["crushing", "projectile"] },
+    golem:      { weak: ["earthquake", "projectile"], resist: ["slashing", "piercing"] },   // PROVISIONAL (owner 2026-12-24 golem species): the elemental row all four golems had before, so nothing changes until the owner picks
 };
 // Each form's attacks (docs/COMBAT.md §7.4): its main attack (the plain hit and its element's physical move, or a Mage's shot) and its alternate (its signature
 // move or a technician's ability). An element special is Elemental for everyone.
@@ -80,6 +81,18 @@ const DMG_FORM = {
     adobe:      { main: "elemental", alt: "earthquake" },   // (BOULDER, its second attack: "earthquake damage to tiles around it", the owner, 2026-12-11; js/groundmoves.js)
     dustfeeler: { main: "projectile" },
 };
+// THE ULTIMATES' TYPES (the owner, 2026-12-20, of the evolve room: "Mention what type of damage the ultimate does"): the kinds of hit each form's Ultimate lands on enemies in a card battle,
+// as its own code has it (each Ultimate passes its hit to applyDamage itself: js/elements.js, js/cardults.js, js/groundmoves.js; DMG_HIT_SPECIAL is Elemental); [] for one that does no damage
+// (it swallows, shields, walls, soaks or tunnels). Read only by what shows it (js/evolveroom.js); tests/cardbattle.js plays every Ultimate and holds this to the kinds it actually lands. A status
+// it leaves (BURNING's tick) is not the Ultimate's own hit.
+const DMG_ULT = {
+    quillstone: ["elemental"], embercowl: ["elemental"], thermite: ["crushing"], electroskink: ["elemental"], staticorb: ["crushing", "elemental"], thunderhead: ["elemental"],
+    hovershell: ["slashing", "elemental"], maw: [], rimestar: ["elemental"], igloo: ["elemental"], hammerslug: ["elemental"], voidstar: ["crushing"], mimic: ["crushing"], jellyram: [],
+    gooproxy: ["elemental"], hornshell: ["elemental"], seeper: ["elemental"], rotshard: ["elemental"], blightspider: ["elemental"], shrub: ["elemental"], sundew: ["elemental"], coralcrab: [],
+    hydrastone: ["elemental"], tidestrider: [], divepod: [], dustjaw: ["earthquake"], adobe: [], dustfeeler: [],
+};
+// a form's Ultimate's kinds of hit (a copy), or null for a form not in the table
+function dmgUltTypes(id) { id = id && DMG_RETIRED[id] || id; return id && DMG_ULT[id] ? DMG_ULT[id].slice() : null; }
 // THE FOUR TYPES PER ELEMENT (the owner, 2026-11-13: every element has Slashing, Piercing, Crushing and Elemental among its forms' attacks) has one exception, the owner's own (2026-12-11, asked with
 // the exception named in the option: docs/GROUND-LINE.md §3.5): GROUND has no Slashing and no Crushing attack. No rule of the game reads this: the balance page's coverage grid (tools/balance.js)
 // and tests/damage.js do, so a cell left empty on purpose is not listed as one waiting for an attack.
@@ -130,7 +143,7 @@ function dmgRowMult(row, type) { return !row || !type ? 1 : row.immune && row.im
 function dmgLean(f) {
     const id = dmgFormId(f); if (!id) return 0;
     const s = typeof EQUIP_FORM_SUBCLASS !== "undefined" ? EQUIP_FORM_SUBCLASS[id] : null;
-    let L = s === "elemental" ? 1 : (s === "spinelegged" || s === "mollusk") ? -1 : 0;
+    let L = s === "elemental" || s === "golem" ? 1 : (s === "spinelegged" || s === "mollusk") ? -1 : 0;   // golem +1 provisional: the lean its four forms had as elementals
     if (DMG_FORM[id] && DMG_FORM[id].main === "elemental") L += 1;
     return L;
 }

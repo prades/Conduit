@@ -65,7 +65,7 @@ function drawFloatingTexts() {
         const _dy = isBanner(t) ? (_row++) * 18 : 0;   // banners shown together stack, one line under the other
         const [tx, ty] = floatingTextScreen(t);
         ctx.globalAlpha = alpha;
-        const font = t.size ? `bold ${t.size}px monospace` : "bold 13px monospace";
+        const font = typeof glassOn === "function" && glassOn() ? `italic 800 ${(t.size || 13) + 2}px "GL Saira", "Segoe UI", system-ui, sans-serif` : t.size ? `bold ${t.size}px monospace` : "bold 13px monospace";   // (the glass look's own lettering, 2026-12-25)
         if (stamp) {
             cachedText(String(t.text), font, "#000", tx + 1, ty + 1 + _dy);
             cachedText(String(t.text), font, t.color, tx, ty + _dy);

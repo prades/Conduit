@@ -117,7 +117,7 @@ const statusComboFlashes = [];   // (each combo's flash while it lasts, { u, id,
 function statusComboNote(t, id, v) { const C = STATUS_COMBOS[id]; if (!t || !C) return; t._comboPend = (t._comboPend || 0) | C.bit; if (v !== undefined) (t._comboVal || (t._comboVal = {}))[id] = v; }
 function statusComboShown() { return typeof VIEW3D !== "undefined" && !!VIEW3D && !!VIEW3D.showing; }
 // the hit landed on t: its combos said
-function statusComboLand(t, src) { const bits = t._comboPend || 0; t._comboPend = 0; if (!bits) return 0; let n = 0; for (const id in STATUS_COMBOS) if (bits & STATUS_COMBOS[id].bit) { statusComboSay(t, id, t._comboVal ? t._comboVal[id] : undefined); n++; } return n; }
+function statusComboLand(t, src) { const bits = t._comboPend || 0; t._comboPend = 0; if (!bits) return 0; let n = 0; for (const id in STATUS_COMBOS) if (bits & STATUS_COMBOS[id].bit) { statusComboSay(t, id, t._comboVal ? t._comboVal[id] : undefined); n++; } if (n && typeof cardBattleBigCombo === "function") cardBattleBigCombo(t, src); return n; }   // (THE BIG MOMENTS: the battle's camera in on it, js/cardbattle.js)
 function statusComboSay(t, id, v) {
     const C = STATUS_COMBOS[id], f = typeof frame !== "undefined" ? frame : 0; if (!t || !C) return false;
     const at = t._comboAt || (t._comboAt = {}); if (at[id] !== undefined && f - at[id] < STATUS_COMBO.every && f >= at[id]) return false; at[id] = f;
@@ -140,7 +140,7 @@ function primaryStatusOf(f) { const id = typeof dmgFormId === "function" ? dmgFo
 function primaryStatusOnHit(src, t, rnd) {   // called by applyDamage for a hit of `which` "main" from a follower of yours that landed (rnd: a draw, for tests); or of a robot's form on one of yours
     const rival = typeof isRivalFollower === "function" && isRivalFollower(src);   // (A ROBOT'S FORM, js/circuit.js: its status on one of yours, where the status's own function lets it take on a follower)
     if (!src || !src.isFollower || !(src.team === "green" || rival) || !t || t.dead || !(t.health > 0) || (rival ? t.team !== "green" : t.team === "green")) return null;
-    const kind = primaryStatusOf(src); if (!kind) return null;
+    const kind = primaryStatusOf(src); if (!kind) return null; if (typeof passivesValve === "function" && passivesValve(t, kind, src)) return kind;   // (PRESSURE VALVE)
     { const odds = primaryStatusOdds(src) - (rival && typeof cubeFoeRollCut === "function" ? cubeFoeRollCut(src) : 0); if (((rnd || Math.random)()) >= odds) return null; }   // (HOUSE EDGE, the Gambler's option: a robot's form's roll less likely this round, js/cubeoptions.js)
     const fx = PRIMARY_STATUS_FX[kind], boss = !!(t.bossId || t.bossName || t.isBoss); let fresh = false;
     if (kind === "stun") { if (boss) return null; fresh = applyStun(t, fx.frames); }
@@ -230,6 +230,7 @@ function applySleep(t, frames) {
 function applyKnockback(t, from, push) {
     if (!t || t.dead || t.untargetable || !from || !(push > 0)) return false;
     if (typeof groundFixed === "function" && groundFixed(t)) return false;   // (ANCHORED, DUSTJAW: it stands in the ground, nothing pushes it; and one held in its SINKHOLE in real time: js/groundmoves.js)
+    if (typeof diceAnchored === "function" && diceAnchored(t)) return false;   // (DICE ANCHOR live: rooted, cannot be displaced, js/dicecore.js)
     if (typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(t, true)) return false;   // (true: a push, which a spread Secondary keeps: js/cardbattle.js)   // (a card's turn in a battle: none on an enemy of it off the card's shape, js/cardbattle.js)
     if (typeof cardBattlePush === "function" && cardBattlePush(t, t.x - from.x, t.y - from.y, push / (typeof KNOCK_PER_TILE !== "undefined" ? KNOCK_PER_TILE : 0.28))) return true;   // (a fighter of a card battle: moved on its squares, by the push's own tiles, js/cardbattle.js §2.63)
     const dx = t.x - from.x, dy = t.y - from.y, d = Math.sqrt(dx * dx + dy * dy) || 1;

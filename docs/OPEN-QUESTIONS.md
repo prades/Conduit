@@ -8,6 +8,16 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Closed 2026-11-14, the balance targets** (build `2026-11-14t`; the owner: "Freeze the targets"): fixed at Brawler 79, Mage 44, Technician 35. Still open: SUNDEW at 69% of its target after its sting's buff, the Hornshell at 69%, the Rimestar and the Frost Maw at 74%, the Goo Proxy at 75% (the last three within a point or two of their bands). As it stood: **the balance targets move** (build `2026-11-14q`): a role's target is the middle score of its forms, so lifting some forms raises the target and others fall out of the band without changing (the Rimestar). The owner has not set fixed targets; until then a pass can chase its own tail. SUNDEW is at 55% of the Brawler target with its heal measured (about 8 a second): what lifts it is not decided.
 
+**Open 2026-12-25, the glass gems** (build `2026-11-17ty`; `UI-STYLE.md` "The glass gems and one shell for every screen"): the agent's, to approve or change: each icon's picture and colour; the bank's part alone on the tab over a card (1 FROM BANK, where it was 2 ENERGY · 1 FROM BANK); the stance as an icon alone on short roster cards; the map opening on the place you stand in with a YOU pin.
+
+**Closed 2026-12-25, one follower, two stances** (`DICE-CORE.md`): a follower of yours with no play style picked is BALANCED everywhere, its die too (the owner: "BALANCED everywhere").
+
+**Open 2026-12-25, the robots' dice:** a robot's form has no play style, so its personality still gives its die: every Brawler RECKLESS, half the Mages CAUTIOUS, Technicians BALANCED. In the battle's own rules (where it stands, whom it walks to) it is taken as BALANCED. Leave it, make them BALANCED too, or give each robot a style of its own?
+
+**Open 2026-12-21, the card shop in glass** (build `2026-11-17mt`; `CARD-SHOP.md` §5): the agent's, to approve or change: the Stocker's nine lines (three a tab), TODAY'S MOVERS as the five cards furthest from their usual price (the market has no "day": a new game shows none moved), the pack tiles' teal and violet (the reveal's pack edge stays yellow for Pack 1).
+
+**Closed 2026-12-21, the hold that never ends** (`CARD-BATTLES.md` "None held is prey"): the FROST MAW's ABSOLUTE ZERO swallowed your squad again the round it was let go, for good. The owner: "Safe after release": one let go by a hold cannot be held again that round nor the next (`DECISION-LOG.md`). Still the agent's: the words JUST LET GO · SAFE FOR NOW.
+
 **Open 2026-11-27, the enemies' attacks in 3D** (built on branch `claude/battle-anims-enemies`, no build yet; `VIEW-3D.md` §4.7, the enemy line; videos for the owner). The looks are proposed, not approved. The agent's choices, to confirm or change:
 1. **The bite's look:** the game has no effect for a bite, so the 3D draws one: the snap of the sickle jaws (pale sweeps meeting, a red flash) and two red cuts across the one it hit, laid flat to the camera, with sparks and dust. Red is the bite telegraph's enemy red (`#ff4a3a`).
 2. **Who a bite hit** is read from the game: the one whose health fell as it landed (its target, or another of yours in reach; you: your last hit's frame). A bite that lands on no one is drawn as the snap alone.
@@ -24,7 +34,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 3. **SWEET SCENT's lure:** a curling wisp of scent from each lured enemy back to the Sundew, pink stars while it is stunned and a plum haze while it is poisoned; the 2D draws none of it.
 4. **CONSUME:** a bead of nectar going round the closed bud for each bite still to come (from the draft in `view3d/fields.js`), a pink pulse on each bite, the one spat out splashed with nectar.
 5. **PINK THICKET's vines:** black thorny vines coiling round each enemy held in it and tightening on each bite; the 2D shows the bushes and the aura only.
-6. **REEF PILLAR's crystals:** the giant middle spike about two and a half tiles tall (the 2D's is 150 px up the screen: drawn at full height in 3D it stood about four times the Stonepetal's height, so it was cut to six tenths) with four lesser crystals round it; each side part three leaning crystals; it crumbles when a battle takes it away standing.
+6. *(Answered 2026-12-25: its rocks "match the tulip", `STONEPETAL-TULIP.md`.)* **REEF PILLAR's crystals:** the giant middle spike about two and a half tiles tall (the 2D's is 150 px up the screen: drawn at full height in 3D it stood about four times the Stonepetal's height, so it was cut to six tenths) with four lesser crystals round it; each side part three leaning crystals; it crumbles when a battle takes it away standing.
 8. **SWEET SCENT's cloud** is drawn as soft pink lumps with a rim so it shows on the pale floor; in the videos it reads as round pink puffs more than a haze. **REEF PILLAR's middle** is a big heap of stone with the crystal breaking out of it; whether the spike should stand clearer of the stone.
 9. **In a battle CONSUME's clock is held** (its life stands still while it is shown): the swallowing and closing are timed from when the view first saw it; the battle video ends while it still digests, so its bites and the spit are seen outside a battle only.
 7. **The glow of the pink crystals, buds, thorns and stones:** as every inked solid of the kit, their glow does not reach the screen (`VIEW-3D.md` §6, FOUND, NOT FIXED): they show in their base colours.
@@ -124,7 +134,101 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
-## The battle walked through (2026-12-19; `INSTINCT-BATTLES.md` §9.36; decided, nothing built)
+## The socket symbol's white square (**Answered 2026-12-25**, build `2026-11-17tx`)
+
+- MISWIRE, CONDUIT and the CHARGED WIRING equip card share one symbol (`js/cardicons.js` `charged_wiring`), an electrical socket that was drawn as a solid white plate spilling out of the card's hexagon. The agent proposed taking the plate off, with a picture; the owner: "Yea". Done.
+
+## Followers evolve at any level (2026-12-20, branch `claude/start-game-project-HSh7Z` over `2026-11-17mm`, not stamped; `INSTINCT-BATTLES.md` §9.48)
+The agent's readings, for the owner to confirm or change:
+1. **The tutorial's hold stays:** from the pick to the Crystal's beat after battle 2 no follower can be evolved, the owner's 2026-12-12 "Hold until the beat"; so the Carriers' tutorial eggs wait for that beat, not "as soon as you have it". Lift it too?
+2. **The first follower is still made at level 8** (`CIRCUIT_TUTORIAL.level`), and the Carriers' eggs at its level: chosen "so evolving's rule holds", which no longer needs it. Keep 8, or start lower?
+3. **The slots' game** (`?instinct=off`, the capsule's) keeps evolving at level 8 on its own (`EVOLVE_LEVEL`), as the capsule is frozen; the website's background crowd is still made at that level.
+4. **The Mutator's MUTAGEN SAMPLE** (`js/inventory.js`) still says "A FORM EVOLVES AT LEVEL 8" (the old classes' item, not changed).
+
+## Energy from Instinct into a bank (2026-12-20, branch `claude/start-game-project-HSh7Z` over `2026-11-17mf`, not stamped; `INSTINCT-BATTLES.md` §9.44)
+The agent's readings, for the owner to play and confirm or change:
+1. **When the energy comes.** The owner said both "at the end of your turn [...] shoots energy to your energy little bank" and "all your energy that you obtained during your draw phase". Built: gained at END TURN, in the bank for your next turn's planning (the dramatic moment at the end). So a battle's first turn has **no energy** (the bank "Start empty"): a Mage cannot make its basic hit, nothing costed can be played. Keep, or give the first turn its level's energy at the start (or gain at the start of each turn instead)? **Answered 2026-12-20** (the owner: "1 energy to start"): a battle's bank opens with 1 energy, the robots' too; the gain stays at END TURN; the Circuit tutorial's scripted battles open empty as before. Implemented, not stamped (`INSTINCT-BATTLES.md` §9.47).
+2. **No opening hand.** "the cards you get are also equal to the energy level": turn 1 draws 1 card. Very thin; the agent proposes an opening hand of 3 cards (or the first turn drawing as if at Instinct 3). Keep 1?
+3. **The element rule:** each energy takes the next chip of a shuffled cycle of the deck's chips (6 NEUTRAL + 6 FLUX: exactly half and half every twelve, in a random order). Or random per energy by the chips' shares, or alternate?
+4. **The cap:** energy over level × 2 is lost (said). Right? CAPACITOR's 2 also respect the cap. **Answered 2026-12-20** (the owner: "Cap, energy and my energy Bank at my instinct level and my card count"; "Yes, hand = Instinct too"): the bank holds your level, the hand your level (six at the top); CAPACITOR's 2 obey the cap (the agent's reading). Implemented, not stamped (`INSTINCT-BATTLES.md` §9.46; below).
+5. **The robots** gain at their round's end and a saving style pulls its saved energy onto its form; they never pull energy for the +10% boost. Right?
+6. **Not renamed:** the card faces' type line (TACTIC · FIRE) and the out-of-battle evolve flows ("GIVE UP ONE ENERGY CARD", NO ENERGY CARDS · THEY COME IN PACKS). Rename them ENERGY CHIP / CARD too?
+7. **Two tutorial lines are now untrue** (the owner's vetted lines, left): "See that card in your hand? [...] or at the end of your turn it goes on its own to a follower that can use it" and "Watch that egg! One energy card, and it evolves." New words?
+8. **LUCKY DRAW** (one more card on the battle's first draw; **answered 2026-12-20**, "Start with +1 hand cap": the first turn holds and draws one more, §9.47) and the bank's look and the link's times are the agent's.
+
+## The bank and the hand capped at the Instinct level (2026-12-20, branch `claude/start-game-project-HSh7Z` over `2026-11-17mi`, not stamped; `INSTINCT-BATTLES.md` §9.46)
+1. **Cards that add a card.** Each turn draws your level and the hand holds your level, so a turn fills the hand back to the level and **UPLINK (one more a round), SLEIGHT (one more a round) and LUCKY DRAW (one more on the first draw) now add nothing** while the hand is at its level. Built: the cap holds them (the owner: the hand caps at the level). May they go over the cap (by one, or up to six)? And BACKUP's draw and SECOND WIND's PERFECT BLOCK: SECOND WIND puts its card in the hand directly, so it can go one over today (not cut); keep, or cut it to the cap too? **Answered 2026-12-20** (`TACTIC-VETTING.md`, "The cards the caps silenced, and turn 1"): UPLINK and SLEIGHT "Raise your hand cap by 1" (one SLEIGHT counts), LUCKY DRAW "Start with +1 hand cap" (the first turn), "Each adds 1, no ceiling" (past six); BACKUP and SECOND WIND "Yes, they may go over"; the robots "Same rules if they hold one". Implemented, not stamped (`INSTINCT-BATTLES.md` §9.47).
+2. **Energy given back** (an order taken back, RESET) returns to the bank uncut, even when the level fell meanwhile (it was the bank's). Right?
+3. **CAPACITOR** (2 energy into the bank) at Instinct 1 gives 1, the other lost (the agent's reading of the cap). Right, or should it be allowed over?
+
+## The deck helper (**Removed 2026-12-20**, these questions closed with it) (2026-12-20, branch `claude/start-game-project-HSh7Z` over `2026-11-17lx`, not stamped; `INSTINCT-BATTLES.md` §9.43, `TACTIC-VETTING.md` "The deck helper")
+The agent's readings, for the owner to play and confirm or change:
+1. **REFRESH HAND against the DISCARD:** the DISCARD is free and each dulled card is replaced one for one before the Instinct draw, so dulling every card brings as many cards as REFRESH HAND and the Instinct draw too; REFRESH HAND, "instead of the draw", is only one tap. Should a refresh keep the Instinct draw, or the DISCARD's replacements come instead of it?
+2. **The hand's size for a refresh** is taken as your round ends, before its energy cards go to your followers: the energy cards left unplayed count. Right, or only the cards still in the hand at your next turn?
+3. **SEARCH ENERGY for one draw:** it switches off after the draw it served. Or should it stay on till you switch it off?
+4. **The robots refresh with two or more cards too dear** (one is dulled, as before). Right?
+5. **A refresh with a nearly empty deck** draws what is left, no shuffle of its own. Should the drone warn, or REFRESH HAND be refused, when the deck holds fewer cards than the hand?
+6. **The drone's name (DECK BOT), look and place** (over the corner's buttons): the agent's.
+
+## Every robot a game plan (2026-12-20, branch `claude/start-game-project-HSh7Z` over `2026-11-17lv`, not stamped; `FACILITY-CIRCUIT.md` §2.8 "As built", §4 RI)
+The agent's readings, for the owner to play and confirm or change:
+1. **The order rule:** a setter counts only for the forms strictly slower than it; a tie is the battle's coin flip, so the robot counts on no setup across one. Should a tie count?
+2. **Blocks by plan, not dice:** a robot's form blocks only when under half its health, threatened and unable to strike (BULWARK: its most hurt, while threatened). Is that too rare? HOUSE EDGE (the Gambler's option) cut a robot's block odds; it now cuts nothing for a robot's forms.
+3. **BULWARK's line, 1 hex from where each form began:** if you never come near, it never comes out (there is no turn limit). Should it step out after some rounds?
+4. **The CHANNELER's battery and its surge:** saved on the form nearest its Ultimate; a surge once that form can pay for its Ultimate or after 3 rounds. Should it surge on its Secondaries sooner?
+5. **QUAKE's herding:** its ADOBE's BOULDER dropped on the hex of the one of yours farthest from the others, to make you move it (it is defeated if it stays). Is that the push you meant, or should the boulder land beside your followers instead?
+6. **The TRICKSTER slipping away:** a form under half its health, threatened, walks to the hex farthest from yours. Is half right, and should it still slip away when that leaves its friends alone?
+7. **The Flux Carrier's deck:** HEAVY BLOW and BREAKTHROUGH out (they pushed away the one it pulled); TAG TEAM and RAW POWER in, since flux has no MODIFY card. Keep, or a flux MODIFY card of its own one day?
+8. **ON A ROLL:** played only on a form in reach with no other card while another of its forms strikes; a lone form never plays it, so it can sit in the Fire Carrier's hand at stage 1. Take it out of stage 1?
+9. **What a robot shows:** its reasons (HURT · BLOCKS, HOLDS THE LINE, SAVING · SURGE IN n, SAVING FOR SINKHOLE, HURT · SLIPS AWAY) as each form acts, its energy per form on its pins, DRAWS n, its discard, its shield, a setter's link from its turn. SURGE IN n tells you when it will surge. Too much of its plan?
+
+## A quicker play-out, the big moments (2026-12-20, build `2026-11-17mb`; `CARD-BATTLES.md` §2.99)
+1. ~~**The pace:**~~ **Answered 2026-12-20: "It's fine"** (the owner; then: whole Instinct ticks, `INSTINCT-BATTLES.md` §9.45). Was: the beat after a blow 0.2 s (`CARD_BATTLE.beat` 12 frames), after a walk 0.1 s (`stepBeat` 6). A round against an arena robot now takes about 1.7 s. Right on an iPad, or should it be quicker or slower?
+2. ~~**What is a big hit:**~~ **Answered 2026-12-20: "A third"** (`big` 1/3). Was: a quarter or more of the target's maximum health in one blow (`CARD_BATTLE.bigCam.big` 0.25). Higher means fewer shots.
+3. **The shots' lengths and closeness** (`CARD_BATTLE.bigCam.kinds`): an Ultimate its whole turn and 0.4 s after; a knockout 0.9 s, the next turn waiting 0.6 s; a big hit or a combo 0.67 s. How close the camera goes (`fill`) and how low (`pitch` 24).
+4. ~~**The pair:**~~ **Answered 2026-12-20: "Both, if near (keep)".** Was: the one who struck is in the shot with the one hit when within 6 tiles (`pair`). Or always the one hit alone?
+5. ~~**The floating words in a close shot:**~~ **Answered 2026-12-20: "Hide Instinct words"** (none go up in a shot, those up taken down; the numbers kept). Was: +½ INSTINCT and the hit numbers grow with the zoom and crowd the picture (`../design/battle-pace/big-hit-close.png`). Keep them, shrink them during a shot, or hide the Instinct words then?
+
+## Whole Instinct ticks (2026-12-20; `INSTINCT-BATTLES.md` §9.45)
+1. ~~**JELLY's trait**~~ **Answered 2026-12-20:** no creature earns for being pushed but a JELLY, which earns its side 1 tick when the other side pushes or pulls it, as SPINE-LEGGED's block (built); MOLLUSK's push, pull and swap hook removed (never built); the knockback on an enemy kept. Was: "being pushed or pulled earns it half a tick", a whole tick or something else?
+2. ~~**Your own side pushing your follower**~~ **Answered 2026-12-20: "No"**: a push by a fighter's own side earns neither side a knockback tick (built). Was: it gave the robot a tick.
+3. **The pace of Instinct:** a status now earns a whole tick, twice what it did; in a battle of statuses the levels come faster. Not measured; watch it in play.
+
+## The evolve room (2026-12-20, branch `claude/friendly-thompson-w581x0`; A in a dark room picked, built over `2026-11-17lz`, not stamped; `UI-STYLE.md` "The evolve room" and "The evolve room as built")
+1. ~~**Which draft**~~ **Answered 2026-12-20:** A, the turntable (the owner: "A, dark room plz").
+2. **Turning the wheel:** a swipe anywhere, a drag on the wheel itself, arrows, or a tap on a form. Does it snap to each place? *The agent's, provisional, as built:* a swipe across the room, ◀ ▶, a tap on a form's tag or a dot, the arrow keys; it settles on each place.
+3. **A dim form:** can the wheel stop on a locked form to show its stats and attacks (ACCEPT staying dim), or does it pass over it? *The agent's, provisional, as built:* it stops there and shows them; ACCEPT shows a lock and the reason.
+4. **The stats against now:** show how each stat changes from the follower as it is (+10 HEALTH and the like), or the form's own alone as the drafts do? *The agent's, provisional, as built:* the form's own alone, each bar against the best of the wheel's forms.
+5. **The moment of evolving:** what happens when ACCEPT is tapped (a flash, the card breaking, the follower changing on the pedestal) and where the player goes after (back to the roster). *The agent's, provisional, as built:* the room shuts back to the roster, which shows the new form; no flash yet.
+6. **The room's look:** ~~the battle stage's pale floor (A and C) or a dark room (B)~~ **answered 2026-12-20: a dark room** ("A, dark room plz"). Still open: the follower's own place, or the same room for every follower (the agent's for now: the same dark room for all).
+7. ~~**Switching class in the room**~~ **Answered 2026-12-20:** "Evolve into any class" (a tab fills the wheel with that class's forms; ACCEPT evolves it into that class for good), the tabs "Top, by EVOLVE".
+8. **The tutorial's tray:** in the Circuit's tutorial the squad card's own tray after the second match (`partyFlyEvolve`) still opens the old way, not the room. Should the tutorial open the room too?
+9. **An old iPad's frame rate:** the room draws about 400 to 830 draws a frame (the Mage's wheel the most); not measured on a real iPad.
+11. ~~**The Ultimate's place**~~ **Answered 2026-12-20:** a large box of its own under the panel, with a picture of it in use in battle. Open: the pictures are the busiest moment the tool caught on the catalog's pale stage, one dummy; a dark stage like the room's, more dummies, or each picture chosen by eye could come next.
+12. **The statuses explained:** the attacks name statuses (SLOWED, POISONED, BURNING...) in the card battles' words; what each does is not said in the room. A line for each status named (STUNNED loses its turn, SLOWED one action point: the owner's rules of 2026-12-06) could go under the Secondary.
+10. **The empty place's tag:** the place it starts on is the follower as it is (no tag over it, a pale plate). Should it say something (AS IT IS)?
+
+## The glass look (2026-12-20, build `2026-11-17lz`, branch `claude/friendly-thompson-w581x0`; `UI-STYLE.md` "The glass look as built")
+1. **Blurred or not:** the interview's option the owner picked read "See-through, not blurred"; the drafts the owner approved ("Yes! Looks great") were drawn with a blur behind the panes, and the build follows the drafts. `?glassblur=off` shows it without. Which is meant?
+2. **An old iPad's frame rate:** the roster blurs the whole screen while the 3D view keeps drawing behind it, and the HUD's panes blur what is under them. Not measured on a real iPad. If it is slow, the blur could drop on old iPads alone, or the view could pause while the roster is open.
+3. **What comes next in glass:** the dialogue box, the CARDS menu's CARDS and FORMATIONS tabs and the other sheets and pop-ups (the member card on the fly in glass since build `2026-11-17mv`; the card picker, the equip library, build `2026-11-17mx`; the deck's sheet, the DECKS tab, build `2026-11-17mz`: `UI-STYLE.md`).
+4. **The equip library's card faces** (2026-12-21): each card in the library still says WORN / WORN BY A FOLLOWER, as in the collection; the agent suggested hiding it there, beside the column's WORN NOW. Not answered.
+4. **The agent's choices to confirm:** a follower put into a full slot puts the one there out (it holds its room), two members trade places; the drop's words on a tag above the dragged card; the tabs' size and words; a bay shows its level alone (FOLLOWING left out).
+5. **THE STATS SORT's choices:** which stats STATS lists (the card's: HEALTH, STRENGTH, SPEED, DEFENSE, SP. ATTACK, ACCURACY, INTELLIGENCE; XP and EVOLVES left out), whether ALL should clear the sort as it clears the filters, and each strip card showing its number in place of its state while sorted.
+6. ~~**ACCURACY and INTELLIGENCE on the roster's card**~~ **Resolved 2026-12-20:** the card draws them now. They took the room WILL and AIM (REAL-TIME) left (the owner: "I don't think willpower is utilized in the new format"; AIM, "Remove it too"). `UI-STYLE.md` "The card's stats".
+7. **The INFO card, the catalog and the balance page still say ATK, WILL and AIM:** the roster's card now says STRENGTH and leaves WILL and AIM out. Should the others match (STRENGTH for ATK, WILL and AIM left out or marked real-time only)?
+8. ~~**An egg's card on a 1024×768 iPad**~~ **Resolved 2026-12-20:** it fits since the bar at the foot went and the EVOLVE row became one button (the owner: "Remove these, no purpose").
+9. **THE EVOLVE BUTTON before it is ready:** it shows dim, with a lock and LV 8 (or NO CARDS), on every unevolved follower; the owner asked for one sleek button with an icon. Should it show only once the follower can evolve, as the bay's EVOLVE NOW does? Its place (the picture's foot), words, icon and gold are the agent's.
+10. **The strip cards' class icons and equip tabs** (the owner: "Make a brawler or follower class icon in the top right remove holding information and add equipped cards at the bottom"): the owner drew a fist for a Brawler; a Mage's icon (a rune-stone) and a Technician's (gears) are the agent's, from the card icons. The equip tabs show each card's picture only, its name in its label (a name did not fit in a tab that size). With HOLDING gone, a follower holding a room no longer says which on the strip (its INFO card and the card in view still say). Keep these?
+
+## The robots' full kit (2026-12-20, build `2026-11-17lt`; `FACILITY-CIRCUIT.md` §4, R4 and RI)
+1. **When a robot's form casts:** the agent's thresholds (`CIRCUIT_CAST`): an Ultimate on 2 of yours (1 when you have one standing); a spread Secondary on 2, another Secondary on 1; a shield, copies, a wall or a zone with one of yours within 3 hexes. Each style could have its own.
+2. **Block cards for the robots:** PERFECT BLOCK, COUNTER, BRACE, BASTION, ELEMENTAL BLOCK, SHIELD WALL, INTERCEPT, COVER. A robot's forms block by their class's chance, and no deck holds a block card. Should the decks get them (BULWARK's draft is mostly these)?
+3. **The second-turn cards and the rest:** QUICK STEP, ADRENALINE, DOUBLE TIME, and the ACTION and TEAM cards in no robot's deck. Same question.
+4. **A robot's decoys** (ROTTEN DECOY, PROXY SWARM's copies): they burst and poison yours, but you choose your own targets, so they draw none of your followers' blows. Should a decoy force your basic hits onto it?
+5. **TUNNEL and TUNNEL NETWORK:** never cast by a robot, because only your followers go through a tunnel. Should a robot's tunnels carry its own forms?
+
+## The battle walked through (2026-12-19; `INSTINCT-BATTLES.md` §9.36; decided; laying cards implemented)
 1. ~~**Which rating is your RP**~~ **Answered 2026-12-19:** a new rating, your own, from 1000, moving like chess.
 2. **RP's levels:** *answered in part 2026-12-19:* steps of 100 a tier (1000, 1100, 1200 ...). Still open: which robot, arena stage and tournament is which tier; how much a win gives and a loss takes.
 3. **Karma's other effects** (the owner: "Not sure yet", beside how you are treated and shop prices). *How RP turns into karma, answered 2026-12-19:* karma is RP's tier (a level every 100 RP above 1000, the agent's reading).
@@ -132,6 +236,46 @@ The first version of this file listed fifteen choices I had made that the briefs
 5. ~~**The ACT TWICE walk**~~ **Answered 2026-12-19:** as far as its own MOVE; RESET steps it back.
 6. **The attack's icon:** a symbol for each damage kind (slash, pierce, crush) and for an elemental hit; drafted in the pictures.
 7. **Readability** of the cards and the preview: the owner's "later topic".
+
+## The draw rule, the reworks and the starters (2026-12-19, branch `claude/start-game-project-HSh7Z`, worktree branch `starters`, over `2026-11-17li`, not stamped; `INSTINCT-BATTLES.md` §9.37 to §9.39, `TACTIC-VETTING.md`)
+Built at the owner's "Build it". What is the agent's, to confirm or change, the first the one that matters most:
+1. ~~**Do the cards that are not energy stay in the hand between rounds?**~~ **Answered 2026-12-19:** yes, with a DISCARD (`INSTINCT-BATTLES.md` §9.40). Built: yes (`DECK_RULE.keep`), read from "Open with 6, limit 6" and a draw over it "Not drawn". It supersedes "Discarded" (2026-12-04). If they should still be discarded each round, it is one line; then the opening six are play-or-lose and each later round holds only its draw.
+2. ~~**A hand that cannot be emptied stops the draw.**~~ **Answered 2026-12-19:** the DISCARD, any number, free. With cards kept and a draw that is "not drawn" at six, six cards nobody can pay for hold the hand shut (energy cards always leave it, so it takes six tactic cards). No way to discard one is built (but the Technomancer's SALVAGE). A discard? A larger hand? Leave it?
+3. ~~**Instinct's levels after "level one is the starting level":**~~ **Answered 2026-12-19:** levels 1 to 6, 3 points each. built as every level one number higher for the same ticks, the top still 5 (so twelve ticks, not fifteen), the cube's options and DEAD MAN'S SWITCH moved with it. Or should the top be 6, or the ticks change?
+4. ~~**What an Instinct upgrade (ENERGY or TACTIC) is now.**~~ **Answered 2026-12-19:** "No choice, just draw". Built: it names the kind of that level's card each round (the next energy card, or the next that is not), the first card always the deck's top. Or should the choice go, every card off the top?
+5. **Each older draw effect's nearest meaning** (the table in `INSTINCT-BATTLES.md` §9.37): EVOLVE and UPLINK and SLEIGHT one more card a round over the level; HOT STREAK, SAMPLE and the WHEEL's prize the deck's top cards; CAPACITOR the next two energy cards; LUCKY DRAW a third sure card that is not energy in the opening hand; STACKED DECK the deck's top card named; FINISHER the next card that is not energy. BACKUP's and SECOND WIND's card comes even to a hand of six.
+6. ~~**The SHUFFLE card** still comes when you hold no other tactic card and something is used. With one card a round at level 1 that is often. Keep, or only when the deck is empty?~~ **Answered 2026-12-20** ("Only when the deck is empty") and built (`INSTINCT-BATTLES.md` §9.41), the robots too.
+7. ~~**The starter decks' names on screen** (RUSH, GUARD, CONTROL as the owner said them), **their one line each**~~ **Answered 2026-12-20** ("SPARK / SHELL / SHIFT"; the pick box's script "Use as drafted") and built (§9.41): each row NAME · STYLE · DIFFICULTY, the owner's line, its four cards; old saves' ids read as the new. Still the agent's: **the Crystal's two lines** at the pick.
+8. ~~**A whole starter's price:** ◆300 (three packs').~~ **Answered 2026-12-19:** not sold at all; free at RP 1100 and 1200 once RP is built (the sale removed).
+9. ~~**The starters' energy:** 9 NEUTRAL and 3 of the RESONANCE card's element.~~ **Answered 2026-12-20** ("6 neutral + 6 own") and built, for new picks (a save keeps what it has).
+10. **Where no pick comes** (a game begun without the tutorial): SPARK (RUSH till 2026-12-20) is given.
+11. **Until the pick** the deck is the ten NEUTRAL energy cards, and battle 1's hands are dealt by its lessons (none, none, one energy card, then the six).
+12. ~~**ELEMENTAL SURGE on a form with no status of its own**~~ **Answered and built 2026-12-19:** "Can't be played there": refused by name (`ELEMENTAL SURGE · ITS ATTACKS PUT ON NO STATUS`), never placed there by a robot. Still the agent's: the words.
+13. **TAG TEAM's mark** is orange (`#ff9f1c`), FOCUS's aura borrowed; **COVER's link** a dashed blue line; **the two tiles' words** (`1ST · WAITING`, `2ND · BASIC ATTACK`); **OVERCHARGED · NO ORDER**. All the agent's.
+14. **OVERCHARGE's rest and a second order:** a resting follower gets none that round, QUICK STEP or not.
+15. ~~**The robots' decks** are unchanged (10 energy, 4 to 10 tactic cards): under one pile a small deck is mostly energy. Rebuild them?~~ **Answered 2026-12-20** ("Rebuild like starters") and built as the agent's draft (`FACILITY-CIRCUIT.md` §2.13, the table). **Open, the agent's, to vet after the owner plays:** every deck card by card; the counts (10 + 10, 10 + 11, 11 + 12, 12 + 13); the NEUTRAL share (2, 2, 3, 3; none for the Electric Carrier and Brak); whether the arena's stage 1 should stay lighter for the basic tier.
+16. **A robot's cast at one of yours still in its reach rolls neither ACCURACY nor INTELLIGENCE** (found 2026-12-20; yours roll both on a single-target Secondary or Ultimate; a robot's passing cast is rolled). Match it?
+
+
+8. **The tile's spark: its colour.** The pixel burst is chosen and built (2026-12-19) in the draft's digital cyan; the card's own colour (its element) is the other choice, not answered. Also the agent's and provisional: its half second and the pixels' number and drift.
+9. **Drafts 2 to 5 of laying cards** (the RESONANCE wave, the cost lit while dragging, RESET giving back this round's energy, rearranging the attached energy; `../design/battle/laying/`): waiting for the owner's approval.
+
+8. ~~**The tile's spark: its colour.**~~ **Answered 2026-12-19** ("Yes, build them", asked whether that kept the cyan): the cyan stays. Still the agent's and provisional: its half second and the pixels' number and drift.
+9. ~~**Drafts 2 to 5 of laying cards**~~ **Approved and built 2026-12-19** ("Yes, build them"; asked whether attacks pay from the hand too: "Attacks + cards: hand first"). Still the agent's and provisional: the dashed ring, the numbers' look, the cost words, the fly back, the wave's timings and size.
+10. **A tactic card taken back: where its energy goes** (§9.36, the agent's reading): its hand-paid energy and any attached this round go to the hand; the follower's energy from earlier rounds goes back on it in its place. The owner's 2026-12-05 rule said "the energy spent on it this turn will be returned to the hand" (until now all of it went to the hand); the 2026-12-19 rule says "only return energy that was placed this turn". Confirm, or send all of it to the hand again?
+11. **The hand's order when it pays** (the agent's, provisional): the other elements' energy cards pay before the follower's own (its own does not lapse at the round's end). Keep, or the hand's cards in the order they were drawn?
+## The discard, Instinct 1 to 6, chains per link (2026-12-19, branch `claude/start-game-project-HSh7Z` over `2026-11-17lq`, not stamped; `INSTINCT-BATTLES.md` §9.40, `COMBAT.md` §12.2)
+The agent's, to confirm or change:
+1. **The discard's control:** a `✕ DISCARD` chip on each hand card's top edge (a tap lifts a card, a drag plays it, so the dulling has its own control), `↺ KEEP` to undo, the card greyed with DISCARD across it. Or a long press?
+2. **Energy cards can be dulled too** ("the card"). A dulled energy card is not given to a follower at the round's end; it goes to the used pile and is replaced.
+3. **No dulling in the Circuit tutorial's scripted rounds of battle 1** (their hands are the lessons).
+4. ~~**A dulled tactic card keeps SHUFFLE away**~~ **Moot 2026-12-20:** SHUFFLE comes only once the deck is empty, whatever the hand holds.
+5. **What EVOLVE becomes** (the Mutator's option; its extra card dropped, it does nothing now and is refused). *Answered in part 2026-12-19:* "Change the name and rework"; what it does: **"Interview me later"** (an interview owed; off till then).
+6. **What UPLINK and SLEIGHT become** (kept: one more card a round over the level). *UPLINK answered 2026-12-19:* "Keep it". SLEIGHT still open. *Both answered 2026-12-20:* each raises the hand's cap and draw by 1 (`INSTINCT-BATTLES.md` §9.47).
+7. ~~**The robots dull** at the end of their plan what none of their forms can pay for or may play this round.~~ **Answered and built 2026-12-19:** at most one card a turn, one it cannot pay for now (the dearest, the first on a tie: the agent's), the rest kept.
+9. **The starter decks given with RP** (the owner, 2026-12-19: "Free with RP advancement", "1100 and 1200"): designed, **waiting on RP** (not built). Which of the two comes first (the agent's reading: the first in the list of three you did not pick), and what a game that already has both gets, are open.
+8. **Chains:** which attacks are chains (the card shape's kind: CHAIN LIGHTNING, SONIC ROLL, SHOCK ZAP, CAPACITOR DISCHARGE, ARC VOLLEY, PINBALL); the first target rolled too; a first target that moved keeps its INTELLIGENCE roll.
+
 ## The robots' rewards and every robot's stages (2026-12-18, over `2026-11-17lb`, not stamped; `FACILITY-CIRCUIT.md` §2.13)
 
 The owner: "So, no, I don't think the carriers should give followers or eggs. They can give maybe an energy card of their type [...] Yeah, they should definitely have stages. And maybe higher rewards you can get, cards of that type." Built from his answers. The decks are not to be vetted now ("I'd like to just play them first").
@@ -984,10 +1128,33 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 6. **An Ultimate out of its reach or sight** at its slot walks toward its target, its energy back (an Ultimate cannot walk first otherwise, §11.17). Keep?
 7. **The planned square** (§9.2): a MOVE onto a hex an ally was to leave, played before that ally (it is faster), is refused (`THAT HEX IS TAKEN`) and the follower stays. Keep, or let it wait for the hex?
 8. **A follower stunned after it was ordered** (by a faster enemy) loses its turn, its energy back. Keep?
-9. **The 75% for every attack aimed at one target**, an Ultimate's too, and an enemy's bite; the enemies' specials (LEAP STRIKE, GROUND SLAM, CALL FOR BACKUP) hit as they go off, no roll. A Technician's attack: its own reach, the same 75% (the owner's "provisionally" a Mage's). Keep?
+9. *(Answered in part 2026-12-19: the chance is the attacker's INTELLIGENCE, §2-intel.)* **The 75% for every attack aimed at one target**, an Ultimate's too, and an enemy's bite; the enemies' specials (LEAP STRIKE, GROUND SLAM, CALL FOR BACKUP) hit as they go off, no roll. A Technician's attack: its own reach, the same 75% (the owner's "provisionally" a Mage's). Keep?
 10. **Statuses:** a fighter's own (a stun, a slow, a burn's tick) count a turn right after its slot, so one put on it after it acted costs its next; the rest at the round's end. Keep?
 11. **The enemies' plan:** whom they go for and whether they block, picked as the round begins (before your cards); a lure or BAIT you place outranks it, SMOKE STEP hides from it; HOUSE EDGE, played while you plan, still lowers their block odds (the roll is read against the odds at END TURN). Keep?
 12. **The strip** along the bottom while the round plays out (yours teal, theirs red, the one acting lit, `· BLOCKS` on a blocker) and the log's lines (`BY SPEED · ...`, `A TIE · A COIN FLIP · MAGE FIRST`, `... MISSES (IT MOVED)`): words and look the agent's ("Will make it pretty later").
+
+### 2-intel. INTELLIGENCE and FROST MAW (2026-12-19; `COMBAT.md` §12, `INSTINCT-BATTLES.md` §9; implemented, not stamped): what is the agent's
+1. **The tiers' values** (lowest 55%, low 65%, average 75%, high 85%, highest 95%) and the tier read from each of the owner's vibes. One table to retune: `js/evolution.js` `INTELLIGENCE`.
+2. **An egg's** (a follower with no form): average, 75%. A legacy form's: average.
+3. ~~**Does it grow with level?** It does not today.~~ **Answered 2026-12-20** ("Fixed per form"): it never grows; confirmed in the code.
+4. **Passing by, as judged** (the agent's reading of "moves past another follower who is targeting it"): a Basic hit whose target is out of reach at its slot is still made if the target could have been hit this round from where the attacker stands now, on the hex it started the play-out on or a hex of its way; the hit lands where the target now stands, whatever is between them then. Confirm, or should a wall between them at the slot stop it, or the reach be judged from where the attacker stood when the target passed?
+5. ~~**Passing by is a Basic hit only.** Should a Secondary or an Ultimate strike as it passes too?~~ **Answered 2026-12-20** ("Yes, all single-target") and built (`INSTINCT-BATTLES.md` §9.41): TOXIC THREAD, TAPROOT and CONSUME, both sides; no move kept its old walk. Still the agent's: TOXIC THREAD from afar makes its trail of the line's hexes before its target, up to its reach.
+6. **Its look:** a passing blow is an impact on the target and the number; the attacker turns to it and holds still. No reach or lunge is drawn. Enough for now?
+7. **Should cards or statuses change INTELLIGENCE** (BLINDED lowering it, a FOCUS raising it)? Nothing does today; BLIND's own 50% miss is a separate roll.
+8. ~~**INTELLIGENCE and ACCURACY:**~~ **Answered 2026-12-19** ("I think that accuracy and intelligence can be both incorporated"): both, ACCURACY a tier per form rolled on every single-target attack, INTELLIGENCE after it at a moved target (§2-acc, `COMBAT.md` §12.2). The old base stat is called AIM (REAL-TIME) on the cards.
+9. **The robots do not weigh it** when choosing a target (`FACILITY-CIRCUIT.md` §4, RI).
+10. **FROST MAW: answered 2026-12-19** (the owner's "slow, but he hits hard and he's cheap" against its numbers; "Fix as suggested"): "Ultimate 6, Secondary 1"; "Raise it about 25%"; "Walks 1 hex fewer"; "STATIC ORB Low, MIMIC High". The agent's: the hit at exactly ×1.25 (0.6875 × attack); the same number in the real-time fights. **The measured balance trial was not rerun** (`node tools/balance-trial.js`): `balance.html`'s measured row for FROST MAW is the old hit's, and its cheaper costs are not in the trial at all.
+11. **THUNDERHEAD** ("powerful, but it takes a lot to charge up and it's low accuracy"): only its INTELLIGENCE (low) was set; its costs ([2, 8]) and damage are unchanged. A retune to ask about, as FROST MAW's was?
+
+### 2-acc. ACCURACY (2026-12-19; `COMBAT.md` §12.2; implemented, not stamped): what is the agent's
+1. **An egg's** (a follower with no form) and a legacy form's: Steady, 96%.
+2. **Which attacks are single-target:** a Basic hit of one, CONSUME, TOXIC THREAD, TAPROOT. Not: CHAIN LIGHTNING (THUNDERHEAD's basic chains on, so it never rolls, and its Wild tier counts only where it rolls), ABSOLUTE ZERO (up to its number), lines, fans, cones, blasts, rings, spread Secondaries. ROTSHARD's CORRODE SHOT rolls, and a miss spares those round its target too. Should a chain roll on its first link?
+3. **A miss lands nothing on anyone** of the other side during that attack (a splash, a status, a push), and a missed CONSUME, TOXIC THREAD or TAPROOT does not go off at all; its energy, card, recharge and Ultimate meter are spent.
+4. **The old ice lance's own hit chance** (`stats.accuracy`) is no longer rolled in a card battle: the form's ACCURACY is. In real time it is as it was.
+5. **The MISS of ACCURACY** is the plain MISS over the target; INTELLIGENCE's keeps MISS · IT MOVED.
+6. **Only BY SPEED** (the planned turn, every player's): `?instinct=off` rolls neither ACCURACY nor INTELLIGENCE.
+7. **Should cards or statuses change ACCURACY** (BLINDED, a FOCUS other than "cannot miss")? Nothing does; BLIND's own 50% stays a separate roll on each blow.
+8. **The robots do not weigh it** when picking a target (`FACILITY-CIRCUIT.md` §4, RI).
 
 ### 2-graftlab. GRAFT's lab (the owner, 2026-12-11: "And graft has a lab in the sewers"; `FACILITY-CIRCUIT.md` §0, The Underground): decided in part, not built
 1. ~~**Where:**~~ **Answered 2026-12-18: the Purification Chamber.**
@@ -1475,4 +1642,11 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 - ADOBE's approved clay shape (a straight stack on four thick legs, amber glass inside; `CLAY-STYLE.md` §8.1) differs from its game model (a flared bell on four blocks): if the followers become clay in the game, does ADOBE's game model change to it, and do its rules (it slides on its blocks, nothing steps) stay?
 - How abstract the clay is (the owner: "a little bit more abstract"): `clayify.js --abstract`, 0.5 the agent's start; to choose on the first followers.
 - Every value the sheet marks proposed (hex codes, scale, polycounts, map sizes).
+
+## The class cards (2026-12-20, `PLAYER-CLASSES.md`, the class cards' new look)
+- ~~Which icon each class takes, and whether draft 1's look is approved~~ (answered 2026-12-20: poker hand, circuitry, DNA; the look approved; built in `2026-11-17ly`).
+- Which two class cards a class gives at first, and how the other two are got.
+- The set each class will have when it is rolled out (six each, four brought, is kept for testing only).
+- How a trick card got at a junction sits beside a class's cards (any class can use a trick card).
+- How trick cards are got: DEAD MAN'S SWITCH, the first (build `2026-11-17ma`), is every class's from the start for now; whether a player with no class yet has trick cards (today none); what an old save's paid-back DEAD MAN'S SWITCH copies should be worth (today: the cut cards' rule, Unrefined sale value).
 

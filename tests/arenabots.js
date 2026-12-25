@@ -20,11 +20,12 @@ function ok(c, m) { if (!c) throw new Error(m); }
 function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); }
 const SAVE = 'conduit_fp_save', IDS = 'carrier_core,carrier_toxic,carrier_electric,carrier_flux';
 
-async function boot(search, store) {
+async function boot(search, store, seed) {   // (seed: its dice fixed from the first script on, so a fight is the same each run)
     const sb = makeBrowserSandbox(store || {}); sb.location.search = search || '';
     const context = vm.createContext(sb);
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
+    if (seed) run(`{ let z = ${seed}; Math.random = () => { z = (z + 0x6D2B79F5) >>> 0; let t = z; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }`);
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     run(`gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); canvas.width = 1280; canvas.height = 860; innerWidth = 1100; CARD_BATTLE.on = true; CARD_BATTLE.force3d = true;
@@ -36,7 +37,7 @@ async function boot(search, store) {
         globalThis.__challenge = function (id) { if (typeof dialogueClear === 'function') dialogueClear(); const r = __bot(id); __at([r.x + 1.2, r.y]); __tick(2); circuitChallenge(id); for (let i = 0; i < 3000 && !(_ci.active && _ci.active.battle); i++) __tick(1); return r; };
         globalThis.__win = function (r) { r.forms.forEach(f => { f.health = 0; f.dead = true; }); __tick(5); cardBattleEnd(); __tick(CARD_BATTLE.easeOut + 8); };   // (every form of it down: the Circuit's win, then the battle ended)
         globalThis.__beat = function (id) { const r = __challenge(id); __win(r); return r; };
-        globalThis.__step = function () { _simStep(false); const T = cardBattleTurnInfo(); if (T && T.who === 'pick') instinctPick('energy'); };   /* (a step with no picture; your own Instinct level, when one is due, taken at once) */
+        globalThis.__step = function () { _simStep(false); };   /* (a step with no picture; your own Instinct level, when one is due, taken at once) */
         __tick(2);`);
     return { run, J, store: sb.localStorage };
 }
@@ -103,7 +104,7 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
     const duel = A.J(`(function(){ const q = __bot('carrier_core'), o = {}; circuitArenaPut('carrier_core', 0.5); const rx = q.x, ry = q.y; __at([q.x + 1.2, q.y]); __tick(2); const px = player.x, py = player.y, sq = followers.map(f => [f, f.x, f.y]), others = circuitArenaRobots().filter(z => z !== q).map(z => [z, z.x, z.y]);
         const sh = shardCount; circuitChallenge('carrier_core'); for (let i = 0; i < 3000 && !(_ci.active && _ci.active.battle); i++) __tick(1); __tick(30);
         o.battle = cardBattlePhase(); o.room = facilityRoomIdAt(player.x, player.y); const st = battleStageState(); o.look = st.look ? [st.look.room, st.look.bowl].join() : null; o.forms = q.forms.map(f => f.evolved + ':' + f.level).join(); o.robotOn = facilityRoomIdAt(q.x, q.y); o.rob = _cb.rob ? [_cb.rob.id, _cb.rob.style, _cb.rob.P.prey].join() : null;
-        o.deck = _cb.rob ? _cb.rob.en.pool.length + _cb.rob.en.hand.length + ':' + (_cb.rob.tc.pool.length + _cb.rob.tc.hand.length) : null;
+        o.deck = _cb.rob ? _cb.rob.en.chips.length + ':' + (_cb.rob.tc.pool.length + _cb.rob.tc.hand.length) : null;   /* (its energy chips, never drawn since 2026-12-20, and its cards) */
         o.othersStill = others.every(([z, x, y]) => z.x === x && z.y === y); o.ward0 = equipOwns('ward_core');
         __win(q); o.after = cardBattlePhase(); o.back = +Math.hypot(player.x - px, player.y - py).toFixed(4); o.robotBack = +Math.hypot(q.x - rx, q.y - ry).toFixed(4); o.squadBack = sq.every(([f, x, y]) => f.dead || Math.hypot(f.x - x, f.y - y) < 0.01);
         o.paid = __pays.join(); o.packs = __packs; o.ward = equipOwns('ward_core'); o.beaten = [q.beaten, circuitArenaBeat('carrier_core'), circuitArenaStage()].join(); o.notice = [floatingTexts.some(t => /\\+\\u25c610 SHARDS/.test(t.text)), (_ci.notes || []).some(t => /\\+\\u25c610 SHARDS \\u00b7 CORE CARRIER \\u00b7 STAGE 1 OF 4/.test(t.text))].join();   /* (it waits under the pack's reveal) */
@@ -111,9 +112,9 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
         __at([-999, -999]); q.rim.rest = 0; const x1 = q.x, y1 = q.y; __tick(200); o.reveal = [typeof cardsPanelOpen !== 'undefined' && !!cardsPanelOpen, q.x === x1 && q.y === y1].join(); cardsPanelOpen = false;   /* (the pack's reveal is a panel: nobody moves under it) */ __tick(2); o.said = floatingTexts.some(t => /\\+\\u25c610 SHARDS \\u00b7 CORE CARRIER/.test(t.text)); __tick(400); o.roamsOn = Math.hypot(q.x - x1, q.y - y1) > 0.5 && facilityRoomIdAt(q.x, q.y) === 'arena';
         circuitArenaPut('carrier_core', 0.5); __pays.length = 0; __beat('carrier_core'); o.again = [__pays.join(), __packs, circuitArenaStage()].join();
         circuitPrompt(q); o.card2 = String(_ci.el.innerHTML); circuitPrompt(null); return o; })()`);
-    check('a duel with one is a card battle on the battle stage\'s round court (the arena\'s look), its one form out at level 4 with its stage 1 deck (10 energy, 4 tactic cards), the robot on the stage, the other three held still; won, everyone is back where they stood and it roams on', () => {
+    check('a duel with one is a card battle on the battle stage\'s round court (the arena\'s look), its one form out at level 4 with its stage 1 deck (10 energy, 10 tactic cards: rebuilt like the starters, 2026-12-20; it was 10 and 4), the robot on the stage, the other three held still; won, everyone is back where they stood and it roams on', () => {
         same(JSON.stringify([duel.battle, duel.room, duel.look, duel.robotOn]), '["on","battle_stage","arena,true","battle_stage"]', 'on, on the stage, the arena\'s bowl look, the robot there');
-        same(duel.forms, 'jellyram:4', 'its form'); same(duel.rob, 'carrier_core,core,avenge', 'its cards\' side'); same(duel.deck, '10:4', 'its deck'); same(duel.othersStill, true, 'the others moved during the battle');
+        same(duel.forms, 'jellyram:4', 'its form'); same(duel.rob, 'carrier_core,core,avenge', 'its cards\' side'); same(duel.deck, '10:10', 'its deck'); same(duel.othersStill, true, 'the others moved during the battle');
         same(JSON.stringify([duel.back, duel.robotBack, duel.squadBack, duel.reveal, duel.roamsOn]), '[0,0,true,"true,true",true]', 'you, it and your squad back; held while the pack\'s reveal is open; then it roams on');
     });
     check('the first win pays ◆10 (said on the screen), the booster pack and CORE\'s ward once, is kept in the save at once and rated by the card market; a rematch pays ◆10 again and nothing else, its challenge then says BEATEN', () => {
@@ -129,17 +130,18 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
         __pays.length = 0; for (let s = 2; s <= 4; s++) { for (const id of ids) { if (circuitArenaBeat(id)) continue; __beat(id); } if (s < 4) o.rows.push(row()); } o.pays = __pays.slice(); o.packs = __packs; o.wards = ['core', 'toxic', 'electric', 'flux'].map(e => equipOwns('ward_' + e)).join();
         __pays.length = 0; for (const id of ids) __beat(id); o.last = [circuitArenaStage(), ids.map(circuitArenaBeat).join(), __pays.join('+'), __packs];
         const q4 = __challenge('carrier_flux'); o.s4 = q4.forms.map(f => f.evolved + ':' + f.level).join(); __win(q4);
-        o.playable = ids.every(id => CIRCUIT_DECKS[id].stages.length === 4 && CIRCUIT_DECKS[id].stages.every(S => Object.keys(S.tactics).every(t => { const C = CARD_CHANCE[t]; return !!C && Object.values(S.tactics).every(n => n <= 3) && (C.attack || C.teamShield || t === 'mark' || C.contagion || C.cloud || C.field || (C.pull && C.target)); }) && Object.keys(S.energy).join() === __bot(id).def.style));
+        o.playable = ids.every(id => CIRCUIT_DECKS[id].stages.length === 4 && CIRCUIT_DECKS[id].stages.every(S => Object.keys(S.tactics).every(t => { const C = CARD_CHANCE[t]; return !!C && Object.values(S.tactics).every(n => n <= 3) && (C.attack || C.teamShield || t === 'mark' || C.contagion || C.cloud || C.field || (C.pull && C.target)); }) && Object.keys(S.energy).every(e => e === __bot(id).def.style || e === 'none') && (S.energy[__bot(id).def.style] || 0) >= 0.7 * Object.values(S.energy).reduce((x, y) => x + y, 0)));
+        o.half = Object.keys(CIRCUIT_DECKS).map(id => [1, 2, 3, 4].map(s => { const D = circuitDeckOf(id, s); return D.energy.length + '/' + D.tactics.length; }).join(' ')).join(' | ');
         o.saved = facilitySaveCollect().crob; return o; })()`);
     check('three of the four beaten: still stage 1; the fourth: ALL move up to stage 2 together (said on the screen), nobody beaten at it yet, the win paid at stage 1\'s rate', () => {
         same(JSON.stringify(stages.three), '[1,"true,true,true,false"]', 'three beaten'); same(JSON.stringify(stages.up), '[2,"false,false,false,false","10",true]', 'the fourth');
-        same(stages.s2 + ' / ' + stages.s2deck, 'seeper:6,rotshard:6 / 6', 'the Toxic Carrier at stage 2: two forms at level 6, 6 tactic cards');
+        same(stages.s2 + ' / ' + stages.s2deck, 'seeper:6,rotshard:6 / 11', 'the Toxic Carrier at stage 2: two forms at level 6, 11 tactic cards (2026-12-20; it was 6)');
     });
-    check('each stage sends more forms at a higher level with a larger deck, and pays more: 1 form at level 4 with 4 tactic cards for ◆10; 2 at 6 with 6 for ◆20; 2 at 8 with 8 for ◆30; 3 at 10 with 10 for ◆40; 10 energy of its own element throughout; every card one the game has, at most 3 of it, and one the robots\' side can play', () => {
+    check('each stage sends more forms at a higher level with a larger deck, and pays more: 1 form at level 4 for ◆10; 2 at 6 for ◆20; 2 at 8 for ◆30; 3 at 10 for ◆40; its deck about half energy and half tactic cards at every stage, the tactic cards growing (rebuilt like the starters, the owner, 2026-12-20: 10 + 10, 10 + 11, 11 + 12, 12 + 13; it was 10 energy under 4, 6, 8 and 10), its energy its own element and at most 30% NEUTRAL; every card one the game has, at most 3 of it, and one the robots\' side can play', () => {
         same(stages.rows.map(r => r.stage + ':' + r.pay).join(), '1:10,2:20,3:30,4:40', 'the stages and their shards');
-        stages.rows.forEach((r, i) => { for (const b of r.bots) same([b.n, b.lv, b.en, b.tc, b.full].join(), [[1, 2, 2, 3][i], [4, 6, 8, 10][i], 10, [4, 6, 8, 10][i], [1, 2, 2, 3][i]].join(), 'stage ' + r.stage + ': forms, level, energy, tactic cards, capsules lit (' + b.forms + ')'); });
+        stages.rows.forEach((r, i) => { for (const b of r.bots) same([b.n, b.lv, b.en, b.tc, b.full].join(), [[1, 2, 2, 3][i], [4, 6, 8, 10][i], [10, 10, 11, 12][i], [10, 11, 12, 13][i], [1, 2, 2, 3][i]].join(), 'stage ' + r.stage + ': forms, level, energy, tactic cards, capsules lit (' + b.forms + ')'); });
         same(stages.rows[3].bots.map(b => b.forms).join(), 'jellyram+hornshell+hammerslug,seeper+rotshard+blightspider,electroskink+thunderhead+hovershell,mimic+voidstar+gooproxy', 'stage 4\'s forms');
-        same(stages.s4, 'mimic:10,voidstar:10,gooproxy:10', 'the Flux Carrier\'s three out at stage 4'); same(stages.playable, true, 'a deck with a card the robots cannot play, more than 3 of one, or another element\'s energy');
+        same(stages.s4, 'mimic:10,voidstar:10,gooproxy:10', 'the Flux Carrier\'s three out at stage 4'); same(stages.playable, true, 'a deck with a card the robots cannot play, more than 3 of one, or another element\'s energy'); same(stages.half, Array(8).fill('10/10 10/11 11/12 12/13').join(' | '), 'every robot\'s deck, stage 1 to 4, energy/tactic: about half and half, the tactic cards growing (2026-12-20)');
         for (const r of stages.rows) for (const b of r.bots) ok(stages.rows.indexOf(r) === 0 || b.cards !== stages.rows[stages.rows.indexOf(r) - 1].bots[r.bots.indexOf(b)].cards, 'a stage whose deck did not change');
     });
     check('wins at stage 2, 3 and 4 pay ◆20, ◆30 and ◆40; the pack and ward were paid once a robot (four packs, four wards); at stage 4 all four beaten again stay at stage 4, each win ◆40', () => {
@@ -155,10 +157,10 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
         const r = __bot('carrier_fire'), b = __packs, w = equipOwns('ward_fire'); circuitChallenge('carrier_fire', true); for (let i = 0; i < 3000 && !(_ci.active && _ci.active.battle); i++) __tick(1); __win(r); o.firePacks = __packs - b;
         __pays.length = 0; __beat('carrier_core'); o.core = [__packs - b, __pays.join()].join(); __beat('carrier_electric'); o.el = __packs - b; __beat('carrier_flux'); o.up = circuitArenaStage(); return o; })()`);
     check('the save keeps every robot beaten once, the arena\'s stage and who is beaten at it, in one field (crob) of the game\'s own save (43 fields since the casino\'s credits, 2026-12-18)', () => {
-        same(JSON.stringify(fire.save), JSON.stringify({ beaten: ['carrier_core', 'carrier_toxic', 'carrier_fire'], stage: 1, beat: ['carrier_core', 'carrier_toxic'], stages: { carrier_fire: 2 }, prize: [] }), 'the save'); same(JSON.stringify([fire.packs, fire.beaten, fire.key, fire.fields]), '[1,true,true,43]', 'the Fire Carrier\'s first win, the key, the fields');
+        same(JSON.stringify(fire.save), JSON.stringify({ beaten: ['carrier_core', 'carrier_toxic', 'carrier_fire'], stage: 1, beat: ['carrier_core', 'carrier_toxic'], stages: { carrier_fire: 2 }, prize: [] }), 'the save'); same(JSON.stringify([fire.packs, fire.beaten, fire.key, fire.fields]), '[1,true,true,43]', 'Toasty\'s first win, the key, the fields');
     });
-    check('loaded, the stage and the beaten are as they were; THE FIRST WIN IS NOT PAID TWICE (until 2026-12-18 a robot\'s `beaten` was not saved, and a reload paid its pack and ward again): the Fire Carrier and the Core Carrier, beaten again, give no pack, the Core Carrier its ◆10; the two not yet beaten give theirs, and the fourth moves all up', () => {
-        same(JSON.stringify([load.n, load.stage, load.beat]), '[7,1,"true,true,false,false"]', 'loaded'); ok(/carrier_fire:true/.test(load.beaten) && /carrier_ice:false/.test(load.beaten) && /carrier_core:true/.test(load.beaten) && /carrier_flux:false/.test(load.beaten), 'beaten once: ' + load.beaten);
+    check('loaded, the stage and the beaten are as they were; THE FIRST WIN IS NOT PAID TWICE (until 2026-12-18 a robot\'s `beaten` was not saved, and a reload paid its pack and ward again): Toasty and the Core Carrier, beaten again, give no pack, the Core Carrier its ◆10; the two not yet beaten give theirs, and the fourth moves all up', () => {
+        same(JSON.stringify([load.n, load.stage, load.beat]), '[8,1,"true,true,false,false"]', 'loaded'); ok(/carrier_fire:true/.test(load.beaten) && /carrier_ice:false/.test(load.beaten) && /carrier_core:true/.test(load.beaten) && /carrier_flux:false/.test(load.beaten), 'beaten once: ' + load.beaten);
         same(JSON.stringify([load.firePacks, load.core, load.el, load.up]), '[0,"0,10",1,2]', 'no pack for the two beaten before, one for the Electric Carrier, stage 2 after the Flux Carrier');
     });
     const old = JSON.parse(store[SAVE]); delete old.crob; const O = await boot(Q, Object.assign({}, store, { [SAVE]: JSON.stringify(old) }));
@@ -171,7 +173,7 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
         same(JSON.stringify(N.J(`({ stage: circuitArenaStage(), beaten: circuitRobots().filter(q => q.beaten).length, beat: Object.keys(_ci.rec.beat).length })`)), '{"stage":1,"beaten":0,"beat":0}', 'a new game');
     });
     check('a malformed crob loads as far as it makes sense and throws nothing (a stage out of range: 1; a list that is no list: none; ids that are no arena robot\'s: dropped); all four beaten at a stage below the last and not moved up: moved up on load', () => {
-        same(JSON.stringify(M.J(`({ stage: circuitArenaStage(), beat: Object.keys(_ci.rec.beat).join(), beaten: Object.keys(_ci.rec.beaten).length, n: circuitRobots().length })`)), '{"stage":1,"beat":"carrier_flux","beaten":0,"n":7}', 'the malformed one');
+        same(JSON.stringify(M.J(`({ stage: circuitArenaStage(), beat: Object.keys(_ci.rec.beat).join(), beaten: Object.keys(_ci.rec.beaten).length, n: circuitRobots().length })`)), '{"stage":1,"beat":"carrier_flux","beaten":0,"n":8}', 'the malformed one');
         same(JSON.stringify(U.J(`({ stage: circuitArenaStage(), beat: Object.keys(_ci.rec.beat).length, full: circuitArenaRobots().map(q => q.full).join() })`)), '{"stage":3,"beat":0,"full":"2,2,2,2"}', 'all four beaten at 2');
     });
 
@@ -201,7 +203,7 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
         same(rew.save, 'carrier_core:3,carrier_core:4', 'the save'); ok(/STAGE 3 OF 4/.test(rew.card3) && !/SHARDS|A WIN/.test(rew.card3), 'the Toxic Carrier\'s challenge at stage 3 (its stage, and no pay since the two bars of 2026-11-17lg): ' + rew.card3);
     });
     check('the picks are cards the game has, of the robot\'s own element, a MODIFY card at stage 4 where its element has one (flux has none: PHASE SWAP, an ACTION card); Brak has none (GROUND has no tactic card)', () => {
-        same(rew.types, 'fire:on_a_roll/action/fire,inferno_lash/modify/fire | ice:mark/action/ice,shatter_tc/modify/ice | core:quake/action/core,elem_block/modify/core | toxic:contagion/action/toxic,corrode/modify/toxic | electric:static_field/action/electric,amped/modify/electric | flux:void_pull/action/flux,phase_swap_tc/action/flux', 'each pick: its card, type and element');
+        same(rew.types, 'fire:on_a_roll/action/fire,inferno_lash/modify/fire | ice:mark/action/ice,shatter_tc/modify/ice | core:quake/action/core,elem_block/modify/core | toxic:contagion/action/toxic,corrode/modify/toxic | electric:static_field/action/electric,amped/modify/electric | flux:void_pull/action/flux,phase_swap_tc/action/flux | suds:undertow/action/water,riptide/modify/water', 'each pick: its card, type and element');
     });
     const Y = await boot(Q); Y.run(`${HOOK} globalThis.__solo = ${Z.run('String(__solo)')};`);
     const solo = Y.J(`(function(){ const o = { fire: [], ice: [], brak: [] }, row = id => { const r = __bot(id), U = circuitLineup(r), D = circuitDeckOf(id); return [circuitStageOf(r), U.forms.join('+'), U.level, D.energy.length, D.tactics.length].join(':'); };
@@ -209,15 +211,15 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
         for (const [k, id] of [['fire', 'carrier_fire'], ['ice', 'carrier_ice'], ['brak', 'brak']]) { for (let n = 0; n < 5; n++) { o[k].push(row(id)); const w = __solo(id); sh.push(w.out ? w.out.shards : null); if (n === 1) o[k + '2'] = w.forms + '/' + w.deck; if (n === 0) o[k + 'E'] = w.out && w.out.energy; } o[k + 'Card'] = [tacticOwned(k === 'fire' ? 'on_a_roll' : 'mark'), tacticOwned(k === 'fire' ? 'inferno_lash' : 'shatter_tc')]; }
         o.sh = sh.join(); o.en = [__given.fire, __given.ice, __given.ground].join(); o.arena1 = circuitArenaStage(); o.others = [circuitStageOf('carrier_core')].join();
         circuitPrompt(__bot('carrier_fire')); o.card = String(_ci.el.innerHTML); circuitPrompt(null); o.save = facilitySaveCollect().crob; o.eggs = [circuitEggPending(), [...elementsHad].join()]; facilitySaveWrite(); return o; })()`);
-    check('the Fire Carrier, the Ice Carrier and Brak have four stages, EACH ON ITS OWN: stage 1 is what each was; each win moves that one up; +2 levels a stage, two cards more in its deck, forms of its element up to three; stage 4 stays; the arena\'s stage is not touched', () => {
-        same(solo.fire.join(' '), '1:quillstone:4:10:10 2:quillstone+embercowl:6:10:12 3:quillstone+embercowl:8:10:14 4:quillstone+embercowl+thermite:10:10:16 4:quillstone+embercowl+thermite:10:10:16', 'the Fire Carrier');
-        same(solo.ice.join(' '), '1:maw+rimestar:6:10:10 2:maw+rimestar:8:10:12 3:maw+rimestar+igloo:10:10:14 4:maw+rimestar+igloo:12:10:16 4:maw+rimestar+igloo:12:10:16', 'the Ice Carrier');
-        same(solo.brak.join(' '), '1:dustjaw+adobe+dustfeeler:7:10:9 2:dustjaw+adobe+dustfeeler:9:10:11 3:dustjaw+adobe+dustfeeler:11:10:13 4:dustjaw+adobe+dustfeeler:13:10:15 4:dustjaw+adobe+dustfeeler:13:10:15', 'Brak');
-        same(solo.fire2 + ' | ' + solo.ice2, 'quillstone:6,embercowl:6/12 | maw:8,rimestar:8/12', 'what came out at stage 2, and the deck in the battle'); same([solo.arena0, solo.arena1, solo.others].join(), '1,1,1', 'the arena');
+    check('Toasty, the Ice Carrier and Brak have four stages, EACH ON ITS OWN: stage 1\'s tactic cards what each had (Brak one more HEAVY BLOW, 2026-12-20); each win moves that one up; +2 levels a stage, its deck about half energy and half tactic cards, a card or two more a stage (2026-12-20; it was two tactic cards more over 10 energy), forms of its element up to three; stage 4 stays; the arena\'s stage is not touched', () => {
+        same(solo.fire.join(' '), '1:quillstone:4:10:10 2:quillstone+embercowl:6:10:11 3:quillstone+embercowl:8:11:12 4:quillstone+embercowl+thermite:10:12:13 4:quillstone+embercowl+thermite:10:12:13', 'Toasty');
+        same(solo.ice.join(' '), '1:maw+rimestar:6:10:10 2:maw+rimestar:8:10:11 3:maw+rimestar+igloo:10:11:12 4:maw+rimestar+igloo:12:12:13 4:maw+rimestar+igloo:12:12:13', 'the Ice Carrier');
+        same(solo.brak.join(' '), '1:dustjaw+adobe+dustfeeler:7:10:10 2:dustjaw+adobe+dustfeeler:9:10:11 3:dustjaw+adobe+dustfeeler:11:11:12 4:dustjaw+adobe+dustfeeler:13:12:13 4:dustjaw+adobe+dustfeeler:13:12:13', 'Brak');
+        same(solo.fire2 + ' | ' + solo.ice2, 'quillstone:6,embercowl:6/11 | maw:8,rimestar:8/11', 'what came out at stage 2, and the deck in the battle'); same([solo.arena0, solo.arena1, solo.others].join(), '1,1,1', 'the arena');
     });
     check('their wins pay ◆10, ◆20, ◆30, ◆40, ◆40 by that robot\'s stage, an energy card each win (Brak\'s GROUND card too: its GROUND egg, given first, makes GROUND\'s cards found), the stage 3 and 4 cards once (Brak none); their CHALLENGE? card says the stage and the pay; all kept in the save', () => {
         same(solo.sh, '10,20,30,40,40,10,20,30,40,40,10,20,30,40,40', 'the shards'); same(solo.en, '5,5,5', 'energy cards'); same([solo.fireE, solo.iceE, solo.brakE].join(), 'fire,ice,ground', 'the first win\'s energy card');
-        ok(/STAGE 4 OF 4 \u00b7 BEATEN<\/i><h3>FIRE CARRIER</.test(solo.card), 'the Fire Carrier\'s challenge (its stage and BEATEN over its name; no pay since the two bars of 2026-11-17lg): ' + solo.card);
+        ok(/STAGE 4 OF 4 \u00b7 BEATEN<\/i><h3>TOASTY</.test(solo.card), 'Toasty\'s challenge (its stage and BEATEN over its name; no pay since the two bars of 2026-11-17lg): ' + solo.card);
         same(JSON.stringify(solo.save.stages), '{"carrier_fire":4,"carrier_ice":4,"brak":4}', 'the stages saved'); same(solo.save.prize.join(), 'carrier_fire:3,carrier_fire:4,carrier_ice:3,carrier_ice:4', 'the cards saved'); same(JSON.stringify(solo.eggs), '[null,"ground"]', 'no Carrier egg; Brak\'s GROUND egg given');
     });
     const YS = { [SAVE]: Y.store.getItem(SAVE) }, YL = await boot(Q, Object.assign({}, YS));
@@ -238,17 +240,17 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
     const P = await boot(Q);
     const play = P.J(`(function(){ const out = {}; _ci.rec.stage = 4; for (const q of circuitArenaRobots()) q.full = 3;
         for (const f of followers) { f.health = f.maxHealth = 1e6; }
-        for (const id of '${IDS}'.split(',')) { const o = out[id] = { threw: '' }; try { const q = __challenge(id); o.n = q.forms.length; for (const f of q.forms) f.health = f.maxHealth = 1e6; const R = _cb.rob; o.style = R.style; o.deck = R.en.pool.length + R.en.hand.length + ':' + (R.tc.pool.length + R.tc.hand.length);
+        for (const id of '${IDS}'.split(',')) { const o = out[id] = { threw: '' }; try { const q = __challenge(id); o.n = q.forms.length; for (const f of q.forms) f.health = f.maxHealth = 1e6; const R = _cb.rob; o.style = R.style; o.deck = R.en.chips.length + ':' + (R.tc.pool.length + R.tc.hand.length);   /* (its energy chips, never drawn since 2026-12-20, and its cards) */
                 let rounds = 0; o.statuses = new Set(); for (let k = 0; k < 9 && cardBattleActive(); k++) { for (let i = 0; i < 400 && !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you' && !_cb.playing); i++) __step(); try { _cbOrder(followers.find(f => !f.dead && _cb.squad.indexOf(f) >= 0), 'block'); cardBattleEndTurn(); } catch (e) {} for (let i = 0; i < 1500 && (i < 6 || !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you' && !_cb.playing)); i++) { __step(); for (const f of followers) { if (f.poisoned > 0) o.statuses.add('poison'); if (f.stunned > 0) o.statuses.add('stun'); if (f.blinded > 0) o.statuses.add('blind'); if (f.glitched > 0) o.statuses.add('glitch'); } } rounds = _cb.round; }
-                o.rounds = rounds; o.played = [...new Set(R.played.map(p => p.id))].sort().join(); o.surge = id === 'carrier_electric' ? R.played.every(p => p.round % 3 === 0) : null; o.inst = R.inst.level + R.inst.ticks > 0; o.statuses = [...o.statuses].sort().join(); o.on = cardBattlePhase();
+                o.rounds = rounds; o.played = [...new Set(R.played.map(p => p.id))].sort().join(); o.surge = id === 'carrier_electric' ? R.played.every(p => (R.surges || []).indexOf(p.round) >= 0) : null; o.inst = R.inst.level + R.inst.ticks > 0; o.statuses = [...o.statuses].sort().join(); o.on = cardBattlePhase();
                 __win(q); o.stage = circuitArenaStage(); } catch (e) { o.threw = String(e && e.stack || e).slice(0, 400); try { cardBattleEnd(); cardBattleReset(); } catch (x) {} } }
         return out; })()`);
-    for (const id of IDS.split(',')) check(id + ' at stage 4: three forms, a deck of 10 and 10, nine rounds (one of yours blocking, the rest standing) without an error, cards played from its hand', () => {
-        const o = play[id]; same(o.threw, '', 'it threw'); same([o.n, o.deck].join(), '3,10:10', 'its forms and deck'); ok(o.rounds >= 6, 'rounds played: ' + o.rounds); ok(o.played.length > 0, 'it played no card in ' + o.rounds + ' rounds');
+    for (const id of IDS.split(',')) check(id + ' at stage 4: three forms, a deck of 12 energy and 13 tactic cards (2026-12-20; it was 10 and 10), nine rounds (one of yours blocking, the rest standing) without an error, cards played from its hand', () => {
+        const o = play[id]; same(o.threw, '', 'it threw'); same([o.n, o.deck].join(), '3,12:13', 'its forms and deck'); ok(o.rounds >= 6, 'rounds played: ' + o.rounds); ok(o.played.length > 0, 'it played no card in ' + o.rounds + ' rounds');
         console.log('         (' + o.style + ' played: ' + o.played + '; statuses on yours: ' + (o.statuses || 'none') + ')');
     });
-    check('the CHANNELER plays cards only on each third round (its surge); the robots earn Instinct as the others do', () => {
-        same(play.carrier_electric.surge, true, 'a card outside a third round');
+    check('the CHANNELER plays cards and casts only in the rounds it surges (EVERY ROBOT A GAME PLAN, 2026-12-20: once its battery can pay for its Ultimate, or after 3 rounds of saving; it was every third round); the robots earn Instinct as the others do', () => {
+        same(play.carrier_electric.surge, true, 'a card or a cast in a round it saved');
         ok(IDS.split(',').some(id => play[id].inst), 'no Instinct earned by any');
     });
     const unit = P.J(`(function(){ const o = {}, a = { x: 0, y: 0 }, mk = (x, y, more) => Object.assign({ x, y, health: 50, maxHealth: 100, level: 5 }, more || {}); const hd = _cbHexDist, pk = _cbFoePreyOk, ch = _cbCanHit; _cbHexDist = (p, q) => Math.round(Math.hypot(p.x - q.x, p.y - q.y)); _cbFoePreyOk = () => true; _cbCanHit = () => false;
@@ -274,18 +276,51 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
             [a, pl] = plan(R, 'contagion', 'toxic', () => { for (const f of sq) f.poisoned = f === sq[0] ? 600 : 0; }); o.contagion = !!a && pl.tgt === sq[0]; if (a) { circuitCardsSlot(a, _cb.foePlan.get(a).prey, false); o.contagion = o.contagion && sq[1].poisoned > 0 && sq.slice(2).every(f => !(f.poisoned > 0)); }
             _cbHexDist = hd; __win(q);
             [q, R] = fight('carrier_electric', 4); _cbHexDist = near; o.noJolt = !CIRCUIT_DECKS.carrier_electric.stages.some(S => S.tactics.static_field) && applyGlitch(sq[0], 60) === false;
-            const surge = n => { _cb.round = n; R.tc.pool = ['amped', 'attune']; R.tc.hand = []; R.en.pool = []; R.en.hand = ['electric', 'electric', 'electric', 'electric']; for (let k = 0; k < 40; k++) { _cbFoePlan(); if ([...R.plays.values()].some(p => p.mods.length)) return true; R.tc.pool = R.tc.pool.concat(R.tc.hand, R.tc.used).slice(0, 2); R.tc.hand = []; R.tc.used = []; } return false; };
-            { const ch = _cbCanHit; _cbCanHit = () => true;   /* (every one of yours in its reach, for the check) */ try { o.saves = [surge(4), surge(5), surge(6)].join(); } finally { _cbCanHit = ch; } } _cbHexDist = hd; __win(q);
-            [q, R] = fight('carrier_flux', 1); { const f0 = q.forms[0], mine = sq.filter(f => _cb.squad.indexOf(f) >= 0); for (let k = 0; k < 3; k++) { const t = _ccStray(f0, mine) || mine[0], d = _cbHexDist(f0, t); if (d <= 4) break; const c = _cbSq(t); cardBattlePull(f0, c[0], c[1], d - 3, true); for (let i = 0; i < 200; i++) __step(); } o.pullSet = _cbHexDist(f0, _ccStray(f0, mine) || mine[0]); }   /* (its form stepped to within the card's 4 hexes of the one of yours it goes for, still out of its reach) */ [a, pl] = plan(R, 'void_pull', 'flux'); o.pull = !!a; if (a) { const t = pl.tgt, b0 = at(t), d0 = _cbHexDist(a, t); o.pullAim = t === _cb.foePlan.get(a).prey && d0 <= 4 && !_cbCanHit(a, t, 'basic'); o.pullWord = circuitCardsSlot(a, t, false); o.blind = t.blinded > 0; for (let i = 0; i < 200; i++) __step(); o.movedYours = at(t) !== b0 && _cbHexDist(a, t) < d0; } __win(q);
+            const B = q.forms[0], surge = (onB, back) => { R.tc.pool = []; R.en.pool = []; R.tc.used = []; R.en.used = []; R.tc.hand = ['amped', 'attune']; R.en.hand = []; for (const f of q.forms) R.en.on.delete(f); R.en.on.set(B, Array(onB).fill('electric')); R.save = { form: B, since: _cb.round - back }; _cbFoePlan(); return [...R.plays.values()].some(p => p.mods.length || p.cast); };   /* (its battery its Brawler, set for the check) */
+            { const ch = _cbCanHit; _cbCanHit = () => true;   /* (every one of yours in its reach, for the check) */ try { o.saves = [surge(_ccUltCost(B) - 1, 0), surge(_ccUltCost(B), 0), surge(1, 3)].join(); } finally { _cbCanHit = ch; } } _cbHexDist = hd; __win(q);
+            [q, R] = fight('carrier_flux', 1); { const f0 = q.forms[0], mine = sq.filter(f => _cb.squad.indexOf(f) >= 0); for (let k = 0; k < 3; k++) { const t = _ccStray(f0, mine) || mine[0], d = _cbHexDist(f0, t); if (d <= 4) break; const c = _cbSq(t); cardBattlePull(f0, c[0], c[1], d - 3, true); for (let i = 0; i < 200; i++) __step(); } o.pullSet = _cbHexDist(f0, _ccStray(f0, mine) || mine[0]); }   /* (its form stepped to within the card's 4 hexes of the one of yours it goes for, still out of its reach) */ { const pg = _ccPullGain; _ccPullGain = () => true; try { [a, pl] = plan(R, 'void_pull', 'flux'); } finally { _ccPullGain = pg; } } o.pull = !!a;   /* (whether its pull takes yours away from its friends is the battle's geometry here: that rule is checked in tests/cardbattle.js, TRICKSTER) */ if (a) { const t = pl.tgt, b0 = at(t), d0 = _cbHexDist(a, t); o.pullAim = t === _cb.foePlan.get(a).prey && d0 <= 4 && !_cbCanHit(a, t, 'basic'); o.pullWord = circuitCardsSlot(a, t, false); o.blind = t.blinded > 0; for (let i = 0; i < 200; i++) __step(); o.movedYours = at(t) !== b0 && _cbHexDist(a, t) < d0; } __win(q);
             [q, R] = fight('carrier_core', 4); const forms = q.forms.slice(); forms[0].health = forms[0].maxHealth * 0.3; R.tc.pool = []; _cbFoePlan(); o.hurt = forms.map(f => _cb.foePlan.get(f).u).join(); __win(q);
         } catch (e) { o.threw = String(e && e.stack || e).slice(0, 500); try { cardBattleEnd(); cardBattleReset(); } catch (x) {} } finally { _cbHexDist = hd; } return o; })()`);
-    check('the new ACTION cards on the robots\' side, each its form\'s turn as MARK is, paid from its energy: BLIGHT\'s NOXIOUS CLOUD poisons every one of yours within 2 hexes of its toxic form and no other (the followers\' own poison, with a tick of damage), CONTAGION those beside a poisoned one; the CHANNELER puts no card on a hit in rounds 4 and 5 and its cards on the hits of round 6, its surge (JOLT is not in its deck: a GLITCH takes on no follower); the TRICKSTER\'s VOID PULL blinds its prey out of reach and drags it nearer', () => {
+    check('the new ACTION cards on the robots\' side, each its form\'s turn as MARK is, paid from its energy: BLIGHT\'s NOXIOUS CLOUD poisons every one of yours within 2 hexes of its toxic form and no other (the followers\' own poison, with a tick of damage), CONTAGION those beside a poisoned one; the CHANNELER plays nothing while its battery is a card short of its Ultimate, and its cards once it holds it, or after 3 rounds of saving (2026-12-20; it was every third round) (JOLT is not in its deck: a GLITCH takes on no follower); the TRICKSTER\'s VOID PULL blinds its prey out of reach and drags it nearer', () => {
         same(acts.threw || '', '', 'it threw'); same(JSON.stringify([acts.cloud, acts.cloudWord, acts.cloudHit, acts.ticks, acts.spent]), '[true,"NOXIOUS CLOUD",true,true,true]', 'NOXIOUS CLOUD: a toxic form\'s, its turn\'s word, yours in its hexes poisoned, the poison has a tick, the card used');
-        same(acts.contagion, true, 'CONTAGION'); same(JSON.stringify([acts.noJolt, acts.saves]), '[true,"false,false,true"]', 'no JOLT in its decks (a glitch takes on no follower); cards on its hits in rounds 4, 5, 6');
+        same(acts.contagion, true, 'CONTAGION'); same(JSON.stringify([acts.noJolt, acts.saves]), '[true,"false,true,true"]', 'no JOLT in its decks (a glitch takes on no follower); saving a card short, its surge at its Ultimate\'s cost, its surge after 3 rounds');
         ok(acts.pullSet >= 2 && acts.pullSet <= 4, 'the check\'s set-up: its form ' + acts.pullSet + ' hexes from its prey'); same(JSON.stringify([acts.pull, acts.pullAim, acts.pullWord, acts.blind, acts.movedYours]), '[true,true,"VOID PULL",true,true]', 'VOID PULL: planned, on its prey out of reach within 4 hexes, its turn\'s word, blinded, pulled nearer');
     });
-    check('the BULWARK\'s most hurt form (under half its health) is set to block and the other two to strike', () => { same(acts.hurt, '-1,1,1', 'their block rolls'); });
+    check('the BULWARK\'s most hurt form (under half its health, one of yours able to come at it) is set to block and the other two to strike', () => { same(acts.hurt, '-1,1,1', 'their blocks, by its plan'); });
 
+
+    group('NONE HELD IS PREY (2026-12-21; the owner, of the ICE CARRIER: "the playing out of the orders, it\'ll like freeze up [...] the turns are skipping")');
+    const H = await boot(Q, null, 1);
+    const held = H.J(`(function(){ const o = { threw: '' }; try {
+        _ci.rec.stage = 4; const q = __challenge('carrier_ice'); const mine = _cb.squad.filter(f => f && !f.dead), maw = q.forms[0];
+        for (const f of followers) f.health = f.maxHealth = 1e6; for (const f of q.forms) f.health = f.maxHealth = 1e6;
+        for (let i = 0; i < 400 && !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you' && !_cb.playing); i++) __step();
+        /* every one of yours but the first held inside its FROST MAW, as its ABSOLUTE ZERO leaves them (js/elements.js) */
+        const free = mine[0], inside = mine.slice(1); for (const f of inside) { f._swallowedBy = maw; f.untargetable = true; f.stunned = 1e6; }
+        o.n = inside.length; o.preyOk = inside.map(f => q.forms.some(a => _cbFoePreyOk(a, f))).join(); o.freeOk = q.forms.some(a => _cbFoePreyOk(a, free)); o.yours = _ccYours().length;
+        for (const f of inside) { f._swallowedBy = null; f.untargetable = false; f.stunned = 0; }
+        /* then the fight itself, 16 rounds or more, till its second hold (40 at most: which of its forms gets the energy varies with the dice), everyone too tough to fall: its FROST MAW's ABSOLUTE ZERO swallows yours (twice in such a fight, measured), and no form of it may stand out a whole
+           turn (foeMax) with no walk, cast or blow of its own: one that went for a follower inside the Maw did, its blow never landing (4 to 6 times in such a fight before the fix) */
+        o.zero = 0; o.stood = 0; o.most = 0; let last = null, n = 0;
+        const seen = new Map();   /* (SAFE AFTER RELEASE: each of yours, held or not as each of your turns begins) */
+        const holds = () => Math.max(0, ...[...seen.values()].map(L => (L.join('').match(/1+/g) || []).length));
+        for (let k = 0; k < 40 && (k < 16 || holds() < 2) && cardBattleActive(); k++) { for (let i = 0; i < 3000 && !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you' && !_cb.playing); i++) __step(); if (!cardBattleActive()) break;
+            for (const f of _cb.squad) if (f && !f.dead) { if (!seen.has(f)) seen.set(f, []); seen.get(f).push(f._swallowedBy ? 1 : 0); }
+            for (const f of _cb.squad.filter(f => f && !f.dead)) { try { _cbOrder(f, 'basic'); } catch (e) {} } try { cardBattleEndTurn(); } catch (e) {}
+            for (let i = 0; i < 6000 && (i < 6 || !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you' && !_cb.playing)) && cardBattleActive(); i++) { __step(); const T = _cb.turn, a = T && T.who === 'foe' && T.a && !T.walk && !T.cast && !T.lost && !T.field && !T.hit ? T.a : null;
+                if (a && a === last) n++; else { if (n >= CARD_BATTLE.foeMax - 2) o.stood++; last = a; n = 0; } o.most = Math.max(o.most, n); } }
+        o.gaps = []; for (const L of seen.values()) { const w = L.join(''); for (const m of w.matchAll(/1(0+)(?=1)/g)) o.gaps.push(m[1].length); } o.safe = CARD_ULT.safeTurns;   /* (the turns free between two holds) */
+        o.zero = holds();   /* (the holds, counted on the one held most: the battle's log is cut to its last lines) */ o.foeMax = CARD_BATTLE.foeMax;
+        for (const f of mine) { f._swallowedBy = null; f.untargetable = false; f.stunned = 0; } __win(q); } catch (e) { o.threw = String(e && e.stack || e).slice(0, 400); } return o; })()`);
+    check('one of yours held inside a robot\'s form (ABSOLUTE ZERO) is no form\'s prey nor in its plan; one not held still is', () => {
+        same(held.threw, '', 'it threw'); ok(held.n >= 1, 'none held'); same(held.preyOk, held.preyOk.split(',').map(() => 'false').join(), 'a held one is prey'); same(held.freeOk, true, 'the free one is prey'); same(held.yours, 1, 'the robot\'s plan sees (_ccYours)');
+    });
+    check('a fight of 16 rounds or more with the ICE CARRIER at stage 4, everyone too tough to fall: no form of it stands out a whole turn (foeMax) with no blow of its own landing', () => {
+        same(held.threw, '', 'it threw'); ok(held.zero >= 2, 'ABSOLUTE ZERO cast ' + held.zero + ' times: the fight no longer tests it'); console.log('         (ABSOLUTE ZERO ' + held.zero + ' times; the longest stand ' + held.most + ' steps, foeMax ' + held.foeMax + ')'); same(held.stood, 0, 'turns stood out to the end');
+    });
+    check('SAFE AFTER RELEASE (the owner, 2026-12-21: "Safe after release"): one let go by ABSOLUTE ZERO is not swallowed again in the round it is let go nor the next (CARD_ULT.safeTurns 2): between two holds, its turns free are 3 or more (it was 1: swallowed again the round it came out, for good)', () => {
+        same(held.threw, '', 'it threw'); console.log('         (turns free between holds: ' + (held.gaps.join(', ') || 'no second hold') + ')'); same(held.safe, 2, 'safeTurns'); ok(held.gaps.length >= 1, 'no second hold: the fight no longer tests it'); ok(held.gaps.every(g => g >= held.safe + 1), 'held again too soon: ' + held.gaps.join());
+    });
     console.log(failures ? `\n${failures} FAILING` : '\nALL PASS');
     failLoudExit(failures);
 })().catch(failLoudCatch);

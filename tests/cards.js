@@ -32,11 +32,11 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 // Void Star the VOIDSTAR, Horn Shell the HORNSHELL, Rime Star the RIMESTAR, Thermite Brawler the THERMITE BURROWER)
 const CHART = {
     'QUILLSTONE': 'spinelegged', 'STATIC ORB': 'drone', 'ELECTRO SKINK': 'spinelegged', 'RIFT MIMIC': 'jelly', 'JELLY RAM': 'jelly', 'SEEPER': 'spinelegged', 'FROST MAW': 'elemental',
-    'EMBER HOOD': 'elemental', 'THUNDERHEAD': 'elemental', 'VOIDSTAR': 'mollusk', 'HORNSHELL': 'mollusk', 'ROTSHARD': 'elemental', 'RIMESTAR': 'drone',
-    'THERMITE BURROWER': 'drone', 'MANTA RAY': 'mollusk', 'GOO PROXY': 'jelly', 'HAMMER SLUG': 'mollusk', 'BLIGHT SPIDER': 'spinelegged', 'IGLOO SKATER': 'elemental',
-    'THORNWHIP': 'elemental', 'SUNDEW': 'mollusk', 'STONEPETAL': 'spinelegged',
-    'DUSTJAW': 'mollusk', 'ADOBE': 'elemental', 'DUST FEELER': 'spinelegged',   // (THE GROUND LINE: the owner, 2026-12-12, a question box naming each creature; docs/GROUND-LINE.md §5.3)
-    'HYDRA STONE': 'elemental', 'TIDESTRIDER': 'spinelegged', 'DIVEPOD': 'drone',   // (THE WATER LINE: the owner, 2026-11-29, a question box; docs/WATER-LINE.md)   // (and SUNDEW, BLOOM's Brawler, build 2026-11-08k: a mollusk)   // (BLOOM's Mage, build 2026-11-08j: not on the chart; it keeps the lotus lantern's Elemental, docs/CONVERSION.md §2)
+    'EMBER HOOD': 'elemental', 'THUNDERHEAD': 'elemental', 'VOIDSTAR': 'mollusk', 'HORNSHELL': 'mollusk', 'ROTSHARD': 'golem', 'RIMESTAR': 'drone',
+    'THERMITE BURROWER': 'drone', 'MANTA RAY': 'jelly', 'GOO PROXY': 'jelly', 'HAMMER SLUG': 'mollusk', 'BLIGHT SPIDER': 'spinelegged', 'IGLOO SKATER': 'golem',
+    'THORNWHIP': 'elemental', 'SUNDEW': 'mollusk', 'STONEPETAL': 'golem',
+    'DUSTJAW': 'mollusk', 'ADOBE': 'golem', 'DUST FEELER': 'spinelegged',   // (THE GROUND LINE: the owner, 2026-12-12, a question box naming each creature; docs/GROUND-LINE.md §5.3)
+    'HYDRA STONE': 'golem', 'TIDESTRIDER': 'spinelegged', 'DIVEPOD': 'drone',   // (THE WATER LINE: the owner, 2026-11-29, a question box; docs/WATER-LINE.md)   // (and SUNDEW, BLOOM's Brawler, build 2026-11-08k: a mollusk)   // (BLOOM's Mage, build 2026-11-08j: not on the chart; it keeps the lotus lantern's Elemental, docs/CONVERSION.md §2)
 };
 
 function findChromium() {
@@ -229,13 +229,13 @@ function measure(w, h, query, seed) {
 
     group('1. THE SUBCLASS TAG (five; the user\'s roster chart)');
     await check('the five: spine-legged (the Crustacean renamed, build 2026-11-08h), mollusk, elemental, drone and jelly (Jelly is the fifth, beside the four first asked for)', () => {
-        const r = J('EQUIP_SUBCLASSES.map(function(s){ return s.id; })'); same(r.join(), 'spinelegged,mollusk,elemental,drone,jelly', 'the subclasses');
-        same(J('EQUIP_SUBCLASSES.map(function(s){ return s.label; })').join(), 'SPINE-LEGGED,MOLLUSK,ELEMENTAL,DRONE,JELLY', 'their names');
+        const r = J('EQUIP_SUBCLASSES.map(function(s){ return s.id; })'); same(r.join(), 'spinelegged,mollusk,elemental,drone,jelly,golem', 'the subclasses');
+        same(J('EQUIP_SUBCLASSES.map(function(s){ return s.label; })').join(), 'SPINE-LEGGED,MOLLUSK,ELEMENTAL,DRONE,JELLY,GOLEM', 'their names');
     });
     await check('each of the 27 forms (the water line\'s three since its stage 2; the GROUND line\'s three since the owner picked each, 2026-12-12: DUSTJAW a Mollusk, ADOBE an Elemental, DUST FEELER Spine-legged) has the subclass the chart gives it (by name), the Electro Skink Spine-legged since build 2026-11-08h; the Static Orb, set aside, keeps its own; the ten retired forms have none; nothing else is in the table', () => {
         const forms = J('Object.values(EVOLUTIONS).map(function(e){ return { id: e.id, name: e.name, legacy: !!e.legacy, aside: !!e.aside, sub: equipSubclassOf({ evolved: e.id }) }; })');
         const GROUND3 = ['DUSTJAW', 'ADOBE', 'DUST FEELER'];
-        same(forms.filter(f => GROUND3.indexOf(f.name) >= 0).map(f => f.name + ':' + f.sub).join(), 'DUSTJAW:mollusk,ADOBE:elemental,DUST FEELER:spinelegged', 'the GROUND forms\' tags, the owner\'s picks');
+        same(forms.filter(f => GROUND3.indexOf(f.name) >= 0).map(f => f.name + ':' + f.sub).join(), 'DUSTJAW:mollusk,ADOBE:golem,DUST FEELER:spinelegged', 'the GROUND forms\' tags, the owner\'s picks');
         const live = forms.filter(f => !f.legacy && !f.aside), aside = forms.filter(f => f.aside), legacy = forms.filter(f => f.legacy);
         same(live.length, 27, 'forms in play with a tag'); same(aside.map(f => f.id).join(), 'staticorb', 'set aside'); same(legacy.length, 10, 'retired forms');
         for (const f of live.concat(aside)) same(f.sub, CHART[f.name], f.name + '\'s subclass');   // (the Electro Skink: Spine-legged, the owner's answer of 2026-11-08)
@@ -245,7 +245,7 @@ function measure(w, h, query, seed) {
     });
     await check('the counts: spine-legged 5 (the Crustacean renamed, with the Electro Skink, the Blight Spider and BLOOM\'s coral crab), mollusk 5 (with BLOOM\'s SUNDEW, build 2026-11-08k, and the MANTA RAY, build 2026-11-17df), elemental 6 (with BLOOM\'s THORNWHIP, build 2026-11-08j), drone 3 (the Hover Shell was one), jelly 3', () => {
         const n = {}; for (const v of Object.values(CHART)) n[v] = (n[v] || 0) + 1;
-        same(JSON.stringify(n), JSON.stringify({ spinelegged: 7, drone: 4, jelly: 3, elemental: 8, mollusk: 6 }), 'the chart\'s counts');   // (with the water line's: the Hydra Stone Elemental, the Tidestrider Spine-legged, the Divepod Drone; and the GROUND line's: DUSTJAW a Mollusk, ADOBE Elemental, DUST FEELER Spine-legged)
+        same(JSON.stringify(n), JSON.stringify({ spinelegged: 6, drone: 4, jelly: 4, elemental: 4, mollusk: 5, golem: 5 }), 'the chart\'s counts');   // (with the water line's: the Hydra Stone Elemental, the Tidestrider Spine-legged, the Divepod Drone; and the GROUND line's: DUSTJAW a Mollusk, ADOBE Elemental, DUST FEELER Spine-legged)
     });
     await check('an egg has no subclass until it evolves; a follower evolved into a retired form has none; a clone, and nobody, have none', () => {
         const r = J(`(function(){ __fresh(0); const egg = __mk('fire', 'brawler'), old = __mk('fire', 'brawler'); old.evolved = 'bloom'; const q = __form(__mk('fire', 'brawler'), 'quillstone');
@@ -467,7 +467,7 @@ function measure(w, h, query, seed) {
             await check('TWO MENUS (build l, the owner: "the items in the shop are in a new menu on the card menu called shop"): CARDS (THE COLLECTION, OWNED or ALL, and nothing beside its stage: "the hand part should be out of the picture ... remove the entire bordered in menu") and SHOP (the two booster packs and their boxes, under PACKS · SINGLES · SELL: the card shop\'s stage 2 took the market away); the rows of big cards for the hand and the cards found are gone', () => {
                 same(T.open.tabs, 'CARDS*', 'the menus (on the hexagon floor since 2026-12-12 the CARDS sheet has no SHOP: the Card Shop\'s counter sells, tests/market.js; CARDS*|SHOP on the old floor)'); same(T.open.tabSubs, 'THE COLLECTION · 137 OWNED', 'what each menu holds'); same(T.open.secs.join('|'), 'THE COLLECTION|REDEEM A CODE', 'the CARDS menu\'s parts (REDEEM A CODE on it since the SHOP is the counter\'s)'); same(T.open.views, 'OWNED 137*|ALL 137', 'the views (every card is owned with ?cards=all)');
                 same(T.open.side, 0, 'the hand\'s notch, the player\'s slots or the panel beside the stage is still drawn');
-                same(T.shop.title, 'THE CARD SHOP', 'the counter\'s sheet'); same(T.shop.secs.join('|'), 'BOOSTER PACK|BOOSTER PACK · SERIES 2', 'the shop\'s parts (REDEEM A CODE on the CARDS sheet on the hexagon floor)'); same(T.shop.packs, 2, 'the packs\' boxes'); same(T.shop.market, false, 'the market (gone: the card shop, stage 2)'); same(T.shop.shopTabs, 'PACKS|BROWSE|SINGLES|SELL', 'the SHOP\'s four panels (BROWSE since CARD-SHOP.md §4, 2b)'); same(T.shop.rail, 0, 'the collection is in the SHOP too');
+                same(T.shop.title, 'THE CARD SHOP', 'the counter\'s sheet'); same(T.shop.secs.join('|'), 'BOOSTER PACK|BOOSTER PACK · SERIES 2', 'the shop\'s parts (REDEEM A CODE on the CARDS sheet on the hexagon floor)'); same(T.shop.packs, 2, 'the packs\' boxes'); same(T.shop.market, false, 'the market (gone: the card shop, stage 2)'); same(T.shop.shopTabs, 'PACKS|SINGLES|SELL', 'the SHOP\'s four panels (BROWSE since CARD-SHOP.md §4, 2b)'); same(T.shop.rail, 0, 'the collection is in the SHOP too');
                 same(T.back.secs.join('|'), 'THE COLLECTION|REDEEM A CODE', 'back to CARDS'); same(T.back.rail, 137, 'its rail');
                 const css = rd('game.html'), ui = rd('js/cardsui.js'); ok(!/sec\("YOUR HAND"|sec\("FOUND THIS RUN"|sec\("YOU",/.test(ui), 'a row of the old sheet is still drawn'); ok(/#cardsRoot \.cd-tab\.on \{/.test(css), 'the menus are not styled'); ok(!/#cardsRoot \.cd-side\b/.test(css), 'the old 3D edge\'s class is in use again');
                 ok(!/\.cd-(aside|asideh|hand|hslot|hmore|stagewrap|pbtn|pslot|plist|you)\b/.test(css + ui), 'the notch, the bordered panel or the sheet\'s player slots are still in the page or the script'); ok(!/function _cdSide\b|function _cdPlayerSlot\b|_cdDD\b/.test(ui), 'the side panel\'s code is still there');

@@ -58,22 +58,24 @@ async function boot(search, store) {
         ok(/_cdForGood\(\) \? owned \+ " OF " \+ all\.length \+ " CARDS YOURS"/.test(src), 'the header still counts a hand');
         ok(/_cdForGood\(\) \? "YOUR SHARDS" : "YOUR SHARDS \u00b7 A CARD COSTS/.test(src), 'the header still names a card\'s cost');
     });
-    check('a pack\'s cards are yours for good at once (kept, written to the collection\'s record), none for the run only; worn with no hand; the 2D game finds them for the run', () => {
-        const n = NEW.J(`(function(){ equipHand = []; equipFound = []; shardCount = 0; const P = __pack(); const ids = equipPackOpen(4242, P, true, true); const c = __cards(equipPackLast.fresh);
-            const rec = JSON.parse(localStorage.getItem(EQUIP.key) || '{}'); return { opened: !!ids, n: c.length, owned: c.every(id => equipOwns(id)), found: equipFound.length, usable: c.every(id => equipUsable(id)), hand: equipHand.length, written: c.every(id => (rec.owned || []).indexOf(id) >= 0) }; })()`);
-        same(n.opened, true, 'the pack did not open'); ok(n.n > 0, 'no equip card in the pack'); same(n.owned, true, 'not yours for good'); same(n.found, 0, 'found for the run only'); same(n.usable, true, 'not to be worn with no hand'); same(n.hand, 0, 'a hand'); same(n.written, true, 'not written to the collection');
-        const o = OLD.J(`(function(){ equipHand = []; equipFound = []; shardCount = 0; const P = __pack(); equipPackOpen(4242, P, true, true); const c = __cards(equipPackLast.fresh); return { found: c.every(id => equipIsFound(id)), owned: c.some(id => equipOwns(id)) }; })()`);
-        same(o.found, true, 'the 2D game: found for the run'); same(o.owned, false, 'the 2D game: kept for good');
+    check('a pack\'s cards are tactic cards for your decks, yours for good at once, and no equipment card is in it (the owner, 2026-12-23: "remove equipment cards from the packs"); none found for the run only, no hand', () => {
+        const n = NEW.J(`(function(){ equipHand = []; equipFound = []; shardCount = 0; const P = __pack(); const before = {}; tacticIds().forEach(id => before[id] = tacticOwned(id));
+            const ids = equipPackOpen(4242, P, true, true);
+            return { opened: !!ids, n: ids.length, tactic: ids.every(id => equipPackIsTactic(id)), equip: __cards(ids).length, gained: ids.every(id => tacticOwned(deckKeyId(id)) === before[deckKeyId(id)] + 1), found: equipFound.length, hand: equipHand.length }; })()`);
+        same(n.opened, true, 'the pack did not open'); same(n.n, 4, 'its cards'); same(n.tactic, true, 'not all tactic cards'); same(n.equip, 0, 'an equipment card in the pack'); same(n.gained, true, 'a tactic card not yours for good'); same(n.found, 0, 'found for the run only'); same(n.hand, 0, 'a hand');
+        const o = OLD.J(`(function(){ equipHand = []; equipFound = []; shardCount = 0; const P = __pack(); const ids = equipPackOpen(4242, P, true, true); return { equip: __cards(ids).length, tactic: ids.every(id => equipPackIsTactic(id)) }; })()`);
+        same(o.equip, 0, 'the 2D game: an equipment card in the pack'); same(o.tactic, true, 'the 2D game: not all tactic cards');
     });
-    check('a card you have already comes again as a duplicate and pays its sale value, as before', () => {
-        const r = NEW.J(`(function(){ shardCount = 0; const P = __pack(); equipPackOpen(4242, P, true, true); const L = equipPackLast; return { dupes: L.dupes.length, cards: __cards(L.ids).length, paid: L.paid, shards: shardCount }; })()`);
-        same(r.dupes, r.cards, 'the same pack again: every equip card a duplicate'); ok(r.paid > 0 && r.shards === r.paid, 'the duplicates paid nothing: ' + r.paid);
+    check('the same pack again deals more copies of its tactic cards (no equipment duplicate to pay out, since 2026-12-23)', () => {
+        const r = NEW.J(`(function(){ shardCount = 0; const P = __pack(); const before = {}; tacticIds().forEach(id => before[id] = tacticOwned(id));
+            equipPackOpen(4242, P, true, true); const L = equipPackLast; return { dupes: L.dupes.length, equip: __cards(L.ids).length, paid: L.paid, gained: L.ids.every(id => tacticOwned(deckKeyId(id)) === before[deckKeyId(id)] + 1) }; })()`);
+        same(r.dupes, 0, 'an equipment duplicate'); same(r.equip, 0, 'an equipment card'); same(r.paid, 0, 'a duplicate paid'); same(r.gained, true, 'the copies were not kept');
     });
-    check('nothing to unlock: a card not yours says where it comes from (FROM A PACK OR THE CARD SHOP); a card yours is worn with no hand; the 2D game still unlocks for ◆' + 1000, () => {
+    check('nothing to unlock: a card not yours says where it comes from (FROM THE CARD SHOP OR A QUEST; equipment cards in no pack since 2026-12-23); a card yours is worn with no hand; the 2D game still unlocks for ◆' + 1000, () => {
         const r = NEW.J(`(function(){ const all = Object.keys(equipCards()); const no = all.find(id => !equipOwns(id)); const yes = all.find(id => equipOwns(id)); equipHand = []; equipFound = []; return { why: equipUnlockWhyNot(no), noUse: equipUsable(no), yesUse: equipUsable(yes) }; })()`);
-        same(r.why, 'FROM A PACK OR THE CARD SHOP', 'the reason'); same(r.noUse, false, 'a card not yours worn'); same(r.yesUse, true, 'a card yours not worn');
+        same(r.why, 'FROM THE CARD SHOP OR A QUEST', 'the reason'); same(r.noUse, false, 'a card not yours worn'); same(r.yesUse, true, 'a card yours not worn');
         const o = OLD.J(`(function(){ shardCount = 0; const no = Object.keys(equipCards()).find(id => !equipOwns(id)); return equipUnlockWhyNot(no); })()`);
-        ok(/^NEED ◆|FIND IT IN A PACK FIRST/.test(o), 'the 2D game\'s unlock: ' + o);
+        ok(/^NEED ◆/.test(o) || o === null, 'the 2D game\'s unlock: ' + o);
     });
     check('a card bought at the shop is yours for good, as it was (equipGrant)', () => {
         same(NEW.J(`(function(){ const id = Object.keys(equipCards()).find(id => !equipOwns(id)); equipGrant(id); return equipOwns(id) && equipUsable(id); })()`), true, 'a bought card');

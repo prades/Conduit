@@ -63,7 +63,7 @@ function onePage(query, post) {
         ok(/stats\.statuses = LOOKS\.step\(shown, looksMask, looksBody, f0, cam, GM\.comboFlashes\);/.test(d), 'not stepped over the bodies drawn');
         ok(d.indexOf('faintStep(f0);') < d.indexOf('LOOKS.step(') && d.indexOf('LOOKS.step(') < d.indexOf('if (noPic) {'), 'not after the faints and before a frame with no picture leaves');
         ok(!/battling\(\) \? GM\.statusMask|battling\(\)[^;]*LOOKS/.test(d), 'only in a battle'); ok(/function give\(b\) \{ LOOKS\.release\(b\);/.test(g), 'a body going back to the pool keeps its tint');
-        ok(rd('tools/view3d.js').indexOf("'view3d/statuses.js', 'view3d/fields.js', 'view3d/gameview.js'") > 0, 'not in the view\'s bundle');
+        ok(/'view3d\/statuses\.js', 'view3d\/fields\.js',[^\]]*'view3d\/gameview\.js'/.test(rd('tools/view3d.js')), 'not in the view\'s bundle');   // (the evolve room's file between the fields' and the view's since 2026-12-20)
     });
 
     group('THE GAME\'S SIDE: A COMBO LANDS');

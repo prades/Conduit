@@ -64,7 +64,7 @@ function followerNextTo(a, e, d) {
     return false;
 }
 function followerBlocking(a) { return !!a && (!!a._cbBlock || a._blockUntil > (typeof frame !== "undefined" ? frame : 0)); }
-function followerBlockCut(t, amount) { return followerBlocking(t) ? amount * (1 - FOLLOWER_BLOCK.cut) : amount; }
+function followerBlockCut(t, amount) { return followerBlocking(t) && !(t._cbOpenStance || t._cbCatchwire) ? amount * (1 - (t.evolved === "thermite" ? 0.65 : FOLLOWER_BLOCK.cut)) : amount; }   // (DEEP BURROW: a Thermite Burrower BLOCK stops 65%, js/passives.js)   // (OPEN STANCE / CATCHWIRE, 2026-12-22: the block halves nothing, though it still counts as blocking)
 function _tacticOk(a) { return !!a && a.isFollower === true && a.team === "green" && !a.dead && !(typeof cardBattleSquadHeld === "function" && cardBattleSquadHeld(a)); }
 // THE CHOICE, each frame its enemy is known (updateRTSNPC's follow branch): true when this frame is taken (a block begun, a step back under way)
 function followerTactic(actor, foe, d) {
@@ -561,8 +561,8 @@ function updateNPC(actor) {
     if (actor && (actor._ctShow || actor._ctHop) && typeof circuitTutorialHolds === "function" && circuitTutorialHolds(actor)) return;   // THE CIRCUIT'S TUTORIAL: a creature on show moves by its hop alone (js/circuittutorial.js)
     if (actor && actor._wraith && typeof wraithfireTick === "function") { wraithfireTick(actor); return; }
     const v = actor && actor._voltUntil > (typeof frame !== "undefined" ? frame : 0) ? actor._voltMove || 1 : 1, x0 = actor ? actor.x : 0, y0 = actor ? actor.y : 0;
-    if (v === 1) _updateNPCStep(actor);
-    else { const s0 = actor.moveSpeed; actor.moveSpeed = s0 * v; try { _updateNPCStep(actor); } finally { actor.moveSpeed = s0; } }
+    if (v === 1) { if (actor && actor.isRival && typeof sideActOn === "function") sideActOn(actor, _updateNPCStep, actor); else _updateNPCStep(actor); }   // (A ROBOT'S FORM: its rolls and dashes too as the robots' side, R4: PINBALL, a burrow, a fault line)
+    else { const s0 = actor.moveSpeed; actor.moveSpeed = s0 * v; try { if (actor.isRival && typeof sideActOn === "function") sideActOn(actor, _updateNPCStep, actor); else _updateNPCStep(actor); } finally { actor.moveSpeed = s0; } }
     if (typeof hexSettle === "function") hexSettle(actor, x0, y0);   // THE HEXES OUT OF A BATTLE: a follower left standing steps onto a hex's middle (js/formation.js)
 }
 function _updateNPCStep(actor) {

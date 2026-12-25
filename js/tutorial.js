@@ -37,7 +37,7 @@ const TUT_STEPS = [
         hint: () => "EVERY ELEMENT IS ONLINE FROM THE START. YOU CANNOT CHANGE WHAT A FOLLOWER IS: EVOLVE IT TO MAKE IT BETTER. YOUR SQUAD HOLDS THREE: A NEW FOLLOWER ONLY FOLLOWS YOU WHILE IT HAS ROOM, OTHERWISE IT HOLDS THE ROOM IT IS IN.", done: () => followers.filter(f => f && !f.dead).length > _fp.tut.script.baseFollowers },
     { id: "position", title: "POST YOUR FOLLOWERS", text: () => "POST TWO FOLLOWERS NEAR THE CRYSTAL: SELECT THEM AND PRESS HOLD.",
         hint: () => "HOLD POSTS A FOLLOWER IN THE ROOM IT IS IN: IT PATROLS THE ROOM AND FIGHTS ANYTHING THAT COMES IN. COME CALLS IT BACK TO YOUR SQUAD (THREE AT A TIME).", done: () => tutHeld() >= TUT.holdNeeded, onDone: () => tutReward() },   // (the reward DEFEND THE CRYSTAL paid, cut 2026-12-11)
-    { id: "evolve", title: "EVOLVE A FOLLOWER", text: () => tutEvolveText(), hint: () => "KEEP IT FIGHTING. THE BAR UNDER ITS HEALTH IS ITS XP." + (tutSacrifice() ? " AT LEVEL " + EVOLVE_LEVEL + ", EVOLVE IT FROM THE ROSTER OR ITS SQUAD CARD." : ""), done: () => followers.some(f => f && f.evolved) },
+    { id: "evolve", title: "EVOLVE A FOLLOWER", text: () => tutEvolveText(), hint: () => "KEEP IT FIGHTING. THE BAR UNDER ITS HEALTH IS ITS XP." + (tutSacrifice() ? " AT ANY LEVEL, EVOLVE IT FROM THE ROSTER OR ITS SQUAD CARD." : ""), done: () => followers.some(f => f && f.evolved) },
 ];
 // EVOLVING BY SACRIFICE (build 2026-11-17ga; the owner, 2026-12-05: "Add a line when one is ready"): in the Instinct game nothing evolves on its own (js/energy.js energyEvolve: at level 8 or above you give up an
 // energy card from your stock for it), so the EVOLVE step would wait for ever on a follower that is ready. Its words point you to EVOLVE on the roster as soon as one is ready (the objective reads them live), and
@@ -46,7 +46,7 @@ function tutSacrifice() { return typeof energySacrificeOn === "function" && ener
 function tutEvolveReady() { return tutSacrifice() && typeof energyEvolveReady === "function" ? followers.find(f => f && !f.dead && !f.evolved && energyEvolveReady(f)) || null : null; }
 function tutEvolveText() {
     if (!tutSacrifice()) return "A FOLLOWER EVOLVES AT LEVEL " + EVOLVE_LEVEL + ".";
-    const f = tutEvolveReady(); if (!f) return "A FOLLOWER EVOLVES AT LEVEL " + EVOLVE_LEVEL + " FOR AN ENERGY CARD YOU GIVE UP.";
+    const f = tutEvolveReady(); if (!f) return "A FOLLOWER EVOLVES AT ANY LEVEL FOR AN ENERGY CHIP YOU GIVE UP.";
     const who = typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "A FOLLOWER", held = typeof energyHeldElements === "function" ? energyHeldElements().length : 1;   // (an element's card: NEUTRAL never evolves one)
     return held ? who + " IS READY: OPEN THE ROSTER (BOTTOM BAR) AND TAP EVOLVE ON ITS CARD, THEN AN ENERGY CARD TO GIVE UP FOR GOOD. IT TAKES THAT ELEMENT." : who + " IS READY, BUT YOU HOLD NO ENERGY CARD TO GIVE UP: THEY COME IN PACKS.";
 }
@@ -164,6 +164,7 @@ let _fpObjBottom = 0;   // where the objective plate ended on screen; 0 now that
 function objectiveCurrent() {
     const ct = typeof circuitTutorialObjective === "function" ? circuitTutorialObjective() : null; if (ct) return ct;   // THE CIRCUIT'S TUTORIAL on the hexagon floor, while it runs (js/circuittutorial.js)
     const ce = typeof circuitEggObjective === "function" ? circuitEggObjective() : null; if (ce) return ce;   // THE CIRCUIT: a Carrier's egg waiting for your choice of class (js/circuit.js)
+    const ci = typeof circuitInsectObjective === "function" ? circuitInsectObjective() : null; if (ci) return ci;   // SUDS: his insect quest once taken (anywhere), and finding him while you are in The Underground (js/circuit.js)
     const S = _fp && _fp.tut && _fp.tut.script; if (!S) return null;
     const tutDone = S.step >= TUT_STEPS.length, pc = playerClass(), col = pc ? pc.colour : UI_TEAL;
     const q = tutDone && typeof questObjective === "function" ? questObjective() : null;   // a quest under way (the Sewer purification, js/quests.js): after the tutorial, before the class's stage

@@ -119,7 +119,13 @@
 //          FLOOR, tile by tile (drawEvoGroundOnTile, called from the floor-tile
 //          draw), clipped to each tile and so under every unit and whatever
 //          stands on the tile. Drawn with the body in depth order, a pool wider
-//          than its owner painted over the units beside it in a bundle.
+//          than its owner painted over the units beside it in a bundle. THE 2D
+//          GAME ONLY (the owner, 2026-12-23): in the 3D view the baked pool is
+//          not drawn at all — it is not part of the 3D model, and the view makes
+//          its own ground contact (the body's shadow). Four forms carry one:
+//          FROST MAW, SEEPER, RIFT MIMIC, ROTSHARD; no other form has a ground
+//          sheet, and the models' own ground pieces are already hidden in 3D
+//          (view3d/gameview.js, view3d/evolveroom.js).
 
 const EVOLVE_LEVEL = 8;   // (10 until the energy cards, build 2026-11-09s: at level 8 with an energy card it evolves, js/energy.js; the owner, 2026-11-09)
 const EVOLVE_MULT  = 1.25;
@@ -197,7 +203,7 @@ const EVOLUTIONS = {
               cell: 192, anchor: [96, 138.2], core: [96, 109], noGlow: true, color: "#ff5a1f", burst: true },   // (a 192 px cell since build 2026-11-11n, 40 columns: its everyday hit's dive, and QUILL BURST's own frames: staticQuillCol, below)
     // The ICE BRAWLER: a dome with a cave mouth. Its rubble lies on the floor (the ground sheet), and the cave is its own light.
     maw:    { id: "maw",    name: "FROST MAW",    element: "ice",      role: "brawler", move: "CHOMP",        sheet: "img/evo/maw.png",
-              cell: 192, anchor: [96, 138.18], core: [96, 117.09], noGlow: true, color: "#9fe8ff", ground: "img/evo/maw_g.png", chomp: true },   // (a 192 px cell since build 2026-11-11v, 32 columns, design No. 934: its everyday hit is a lunge (the action block); CHOMP is its own body rearing up and slamming (the two extra blocks): mawChompCol)
+              cell: 192, anchor: [96, 138.18], core: [96, 117.09], noGlow: true, color: "#9fe8ff", ground: "img/evo/maw_g.png", chomp: true, moveLess: 1 },   /* (moveLess: its MOVE in a card battle a hex fewer, js/cardbattle.js _cbTiles0; the owner, 2026-12-19) */   // (a 192 px cell since build 2026-11-11v, 32 columns, design No. 934: its everyday hit is a lunge (the action block); CHOMP is its own body rearing up and slamming (the two extra blocks): mawChompCol)
     // The ELECTRIC BRAWLER, design No. 312: a black hollow pyramid hood over a diamond. The diamond turns, so its sheet carries its own light.
     // LEGACY: the first design of the electric brawler, which went to the fire mage (the Ember Hood). A follower already evolved into this keeps it.
     prism:  { id: "prism",  legacy: true, name: "PRISM HOOD", element: "electric", role: "brawler", move: "SONIC ROLL", sheet: "img/evo/prism.png",
@@ -314,6 +320,8 @@ const EVOLUTIONS = {
     // stone, six big square pink crystals and crystal flowers on its back, a brace of four crystals round its neck, a broad rounded six-sided head hung low with two stone ears, four
     // stake legs. Its everyday hit is its head driving down (Crushing); its alternate STAKE RING (build 2026-11-08n; BASH before it); its ability REEF (js/techabilities.js); its Ultimate REEF
     // PILLAR (js/elements.js FORM_ULTIMATES.coralcrab). A BLOOM Technician evolves into it; an evolved toxic Technician (the Blight Spider) converts into it (js/conversion.js).
+    // ITS LOOK SINCE 2026-12-25: a STONE TULIP (design No. 955, design/evolutions/forms45.js; the owner's sketch: "it's a stone tulip with pink grass hairs on the head and around the base";
+    // docs/STONEPETAL-TULIP.md): three thick dark stone petals, three thick blades of pink grass on top, patches of it round the base, white flowers; its hit a body slam. Rules unchanged.
     coralcrab: { id: "coralcrab", name: "STONEPETAL", element: "blossom", role: "camper", move: "STAKE RING", moves: ["stake_ring"], sheet: "img/evo/coralcrab.png",
               cell: 192, anchor: [96, 138.2], core: [96, 103], noGlow: true, color: "#ff7ab8" },   // (a 192 px cell: room for its stake legs)    // THE WATER LINE (docs/WATER-LINE.md; the owner, 2026-11-29: "Build it"; stage 2, no build yet). WATER is `unfound` (js/config.js): no follower is water in play yet, so no one evolves into these but
     // the test chamber's (js/testchamber.js). Their models are the approved designs (design/evolutions/forms43.js, Nos. 949-951). Their everyday attacks: the Hydra Stone's WAVE SPLASH (Crushing) and the
@@ -347,6 +355,62 @@ const EVOLUTIONS = {
     dustfeeler: { id: "dustfeeler", name: "DUST FEELER", element: "ground", role: "camper", hit: "RUBBLE BLAST", move: "TUNNEL", moves: ["tunnel"], sheet: "img/evo/dustfeeler.png",
               cell: 192, anchor: [96, 138.2], core: [96, 129], noGlow: true, color: "#b9925e" },   // (a 192 px cell: room for its mounds)
 };
+// INTELLIGENCE (the owner, 2026-12-19: "One thing we need to check is if accuracy plays into it at all, or it could be called intelligence, perhaps. [...] The fact that it moved positions doesn't
+// mean that it can't be hit. It's now determined on the accuracy or the intelligence of the creature. And these intelligence values or accuracy values will balance out the hard-hitting creatures
+// from the weak creatures who might have higher accuracy."; asked: the name "INTELLIGENCE"; rolled "Moved or passing by"; "Attacker only"; the numbers: "We should interview based on vibes of the
+// creatures and you can set all values to match the vibe"). A form's own chance, in a card battle, to hit ONE target that moved this round or passes it by (js/cardbattle.js cardBattleIntel,
+// A MOVED TARGET). The owner gave each form its vibe (docs/COMBAT.md §12); THE TIERS' VALUES ARE THE AGENT'S, PROVISIONAL, as is the egg's (a follower with no form). FIXED PER FORM: it never grows
+// with level (the owner, 2026-12-20: "Fixed per form"; docs/TACTIC-VETTING.md, "More open questions answered"); intelligenceOf reads the form alone. A retune is this one table: a tier's value, or a form's tier. A form not named here (the legacy ones, nobody has them new) is `other`.
+const INTELLIGENCE = {
+    tiers: { lowest: 0.55, low: 0.65, average: 0.75, high: 0.85, highest: 0.95 },
+    egg: "average", other: "average",
+    forms: {
+        quillstone: "lowest", embercowl: "average", thermite: "low",
+        electroskink: "average", staticorb: "low",   /* (STATIC ORB: high till the owner's "STATIC ORB Low, MIMIC High", 2026-12-19: a hard hitter) */ thunderhead: "low", hovershell: "high",
+        maw: "low", rimestar: "high", igloo: "low",
+        mimic: "high", voidstar: "high", gooproxy: "low",
+        jellyram: "average", hornshell: "high", hammerslug: "high",
+        seeper: "lowest", rotshard: "low", blightspider: "high",
+        sundew: "average", shrub: "high", coralcrab: "low",
+        hydrastone: "low", tidestrider: "highest", divepod: "average",
+        dustjaw: "lowest", adobe: "average", dustfeeler: "high",
+    },
+};
+for (const k in EVOLUTIONS) { const t = INTELLIGENCE.forms[k] || INTELLIGENCE.other; EVOLUTIONS[k].intelTier = t; EVOLUTIONS[k].intelligence = INTELLIGENCE.tiers[t]; }   // (each form's own: its tier's name and value, read by the pages made from the code)
+// a body's INTELLIGENCE, 0..1: its form's; with no form (an egg, an unevolved follower) the egg's; nothing that is no follower has one (null)
+function intelligenceOf(f) {
+    if (!f || f.isFollower !== true) return null;
+    const d = f.evolved ? EVOLUTIONS[f.evolved] : null; return d && d.intelligence > 0 ? d.intelligence : INTELLIGENCE.tiers[INTELLIGENCE.egg];
+}
+function intelligencePct(f) { const v = intelligenceOf(f); return v === null ? null : Math.round(v * 100); }
+// ACCURACY (the owner, 2026-12-19: "I think that accuracy and intelligence can be both incorporated. Accuracy being rolled every time an attack is hit or used, and intelligence being calculated when
+// a character moves."; asked: from "A tier per form" (not the old per-follower stats.accuracy, which only the real-time game reads: the INFO card calls it AIM (REAL-TIME)); a target that stood still
+// is missed "Rarely: 90 to 100% hit"; one that moved, "Both rolls" (ACCURACY, then INTELLIGENCE); "Single-target only"; the tiers and each form's, "Interview me form by form"). A form's own chance,
+// in a card battle, to land a single-target attack at all (js/cardbattle.js cardBattleAcc, cardBattleSingle, _cbRolls). THE TIERS' VALUES AND EACH FORM'S TIER ARE THE OWNER'S; the egg's (a
+// follower with no form) and a form not named here (the legacy ones) are the agent's, provisional: Steady (docs/OPEN-QUESTIONS.md). A retune is this one table.
+const ACCURACY = {
+    tiers: { wild: 0.90, loose: 0.93, steady: 0.96, sure: 1 },
+    names: { wild: "WILD", loose: "LOOSE", steady: "STEADY", sure: "NEVER MISSES" },
+    egg: "steady", other: "steady",
+    forms: {
+        quillstone: "wild", embercowl: "loose", thermite: "wild",
+        electroskink: "wild", staticorb: "steady", thunderhead: "wild", hovershell: "steady",
+        maw: "loose", rimestar: "sure", igloo: "loose",
+        mimic: "loose", voidstar: "steady", gooproxy: "steady",
+        jellyram: "steady", hornshell: "sure", hammerslug: "steady",
+        seeper: "steady", rotshard: "loose", blightspider: "sure",
+        sundew: "steady", shrub: "steady", coralcrab: "steady",
+        hydrastone: "sure", tidestrider: "steady", divepod: "steady",
+        dustjaw: "loose", adobe: "loose", dustfeeler: "sure",
+    },
+};
+for (const k in EVOLUTIONS) { const t = ACCURACY.forms[k] || ACCURACY.other; EVOLUTIONS[k].accTier = t; EVOLUTIONS[k].accuracy = ACCURACY.tiers[t]; }   // (each form's own: its tier's name and value, read by the pages made from the code)
+// a body's ACCURACY, 0..1: its form's; with no form (an egg, an unevolved follower) the egg's; nothing that is no follower has one (null: never rolled)
+function accuracyOf(f) {
+    if (!f || f.isFollower !== true) return null;
+    const d = f.evolved ? EVOLUTIONS[f.evolved] : null; return d && d.accuracy > 0 ? d.accuracy : ACCURACY.tiers[ACCURACY.egg];
+}
+function accuracyPct(f) { const v = accuracyOf(f); return v === null ? null : Math.round(v * 100); }
 // Which egg grows into which machine.
 function evolutionFor(f) { return f ? evolutionForElement(f, f.element) : null; }
 // the form a follower of this role would take in this element (EVOLVING BY SACRIFICE asks before a card is given up: js/energy.js energyEvolveWhyNot)
@@ -422,7 +486,7 @@ function rottenDecoy(f) {
 function decoyLure(p) {   // the decoy a creature goes for: the nearest standing one within DECOY_DRAW (a boss: none)
     if (!rotDecoys.length || !p || p.bossId || p.bossName) return null;
     let best = null, bd = DECOY_DRAW;
-    for (const d of rotDecoys) { if (d.dead) continue; const dd = Math.hypot(d.x - p.x, d.y - p.y); if (dd <= bd) { bd = dd; best = d; } }
+    for (const d of rotDecoys) { if (d.dead || (d.by && d.by.team && d.by.team === p.team)) continue; const dd = Math.hypot(d.x - p.x, d.y - p.y); if (dd <= bd) { bd = dd; best = d; } }   // (never its own side's: a robot's form's decoy draws none of its own, R4)
     return best;
 }
 function rotDecoyTick() {   // (each frame, from evolutionTick): time out, the mist, broken
@@ -430,9 +494,9 @@ function rotDecoyTick() {   // (each frame, from evolutionTick): time out, the m
     const f0 = typeof frame !== "undefined" ? frame : 0;
     for (const d of rotDecoys) {
         if (!d.dead && f0 >= d.until) d.dead = true;
-        if (d.dead) { if (!d._gone) { d._gone = true; if (d.goo) gooProxyBurst(d); else if (typeof spawnElementEffect === "function") spawnElementEffect({ type: "rotshards", x: d.x, y: d.y, life: 45, maxLife: 45, element: "toxic" }); } continue; }
+        if (d.dead) { if (!d._gone) { d._gone = true; if (d.goo) sideActOn(d.by, gooProxyBurst, d); else if (typeof spawnElementEffect === "function") spawnElementEffect({ type: "rotshards", x: d.x, y: d.y, life: 45, maxLife: 45, element: "toxic" }); } continue; }
         if (d.goo) continue;   // (a PROXY SWARM copy has no mist)
-        if ((f0 - d.until) % DECOY_TICK === 0 && !d._cbHeld) rotDecoyMist(d);   // (held in a card battle: its mist bites at the enemies' turns instead, js/cardshapes.js)
+        if ((f0 - d.until) % DECOY_TICK === 0 && !d._cbHeld) sideActOn(d.by, rotDecoyMist, d);   // (a robot's form's: on yours, R4)   // (held in a card battle: its mist bites at the enemies' turns instead, js/cardshapes.js)
     }
     rotDecoys = rotDecoys.filter(d => !d._gone);
 }
@@ -443,8 +507,10 @@ function gooProxyBurst(d) {
     if (typeof actors !== "undefined") for (const a of actors) if (a && !a.dead && isHostileTarget(a) && (typeof cardBattleTouches !== "function" || cardBattleTouches(d.by, a)) && Math.hypot(a.x - d.x, a.y - d.y) <= R) applyDamage(a, d.bite || 0, d.by && !d.by.dead ? d.by : null, "flux", false, false, typeof DMG_HIT_SPECIAL !== "undefined" ? DMG_HIT_SPECIAL : null);
     if (typeof spawnElementEffect === "function") { spawnElementEffect({ type: "ring", x: d.x, y: d.y, radius: R, color: "#d9b0ff", life: 24, element: "flux" }); spawnElementEffect({ type: "impact", x: d.x, y: d.y, color: "#b66cf5", radius: 1, life: 18, element: "flux" }); }
 }
+function _evoRivalBeat(a) { const f0 = typeof frame !== "undefined" ? frame : 0; if (a._quillFire) quillFireTick(a, f0); if (a._barrage) barrageTick(a, f0); }   // (a robot's form's QUILL BURST's quills, BOLT BARRAGE's bolts: its cast in a card battle, R4)
 function evolutionTick() {
     rotDecoyTick();
+    if (typeof cardBattleFoes === "function" && typeof cardBattleActive === "function" && cardBattleActive()) for (const a of cardBattleFoes()) if (a && a.isRival && !a.dead && (a._quillFire || a._barrage)) sideActOn(a, _evoRivalBeat, a);
     if (typeof followers === "undefined") return;
     const f0 = typeof frame !== "undefined" ? frame : 0;
     for (const f of followers) {
@@ -1770,6 +1836,7 @@ function _drawEvolvedBody(f, px, py, g) {
 let _evoGround = [];
 function evoGroundBegin() {
     _evoGround = [];
+    if (typeof VIEW3D !== "undefined" && VIEW3D.showing) return;   // (the 3D view: no baked ground pools, above; the list is rebuilt every frame, so a view that stops showing gets them back)
     if (typeof followers === "undefined") return;
     const f0 = typeof frame !== "undefined" ? frame : 0;
     for (const f of followers) {
@@ -1781,7 +1848,7 @@ function evoGroundBegin() {
 }
 // Called as the floor tile at (tx, ty), whose top corner is at (px, py), is drawn: paint this tile's share of every
 // pool near it, clipped to the tile.
-// THE POOL LIES UNDER ITS OWNER (the owner, 2026-11-23, of the 3D view: "some of the creatures that have effects on the ground, it's not positioned correctly. For instance, the frost maw and
+// THE POOL LIES UNDER ITS OWNER (the 2D game; in the 3D view it is not drawn at all since 2026-12-23, above. The owner, 2026-11-23, of the 3D view then: "some of the creatures that have effects on the ground, it's not positioned correctly. For instance, the frost maw and
 // the rot shard"). It is put where the body's feet are, as js/game.js puts the body: on its own floor's height (facilityLiftRel), and in THE 3D VIEW half a tile down the screen (view3dFeet:
 // the view stands a body in the middle of its tile, where the 2D drawing puts its feet at the tile's top corner; until build 2026-11-17cv the pool was left at the corner, half a tile behind
 // its body). In a turned view it is the pool as that turn sees it (its facing row, as js/game.js turns a body the 2D draws). Which tiles are near it is asked on the screen, from where it is

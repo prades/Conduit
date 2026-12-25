@@ -28,12 +28,18 @@ const CIRCUIT = {
     robots: [
         // `area`: the part of the hexagon floor it hangs out in (the owner, 2026-12-06: "the carriers are movable. They move around and hang out around the server room and the experiment lab";
         // "Fire: Server Room"; of the tutorial's Main Hallway: "it starts in the server room and hang out there forever"), tools/hexfloor.js `zones`; `toward`/`dist` only where the area is missing
-        { id: "carrier_fire", style: "fire", name: "FIRE CARRIER", forms: ["quillstone"], level: 4, toward: [1, 0.15], dist: 6, area: "front_lobby", more: ["embercowl", "thermite"], grow: [1, 2, 2, 3] },   // (`more`, `grow`: its stages 2 to 4, CIRCUIT.solo below)
+        { id: "carrier_fire", style: "fire", name: "TOASTY", forms: ["quillstone"], level: 4, toward: [1, 0.15], dist: 6, area: "front_lobby", more: ["embercowl", "thermite"], grow: [1, 2, 2, 3] },   // TOASTY (the owner, 2026-12-23: first redesign robot, the fire carrier, a feisty hovering toaster, v2 by the evening interview; redo his lines too): the id stays carrier_fire (saves, decks, prizes untouched); the look is view3d/robot.js view3dToasty, his lines below. (`more`, `grow`: its stages 2 to 4, CIRCUIT.solo below)
         { id: "carrier_ice", style: "ice", name: "ICE CARRIER", forms: ["maw", "rimestar"], level: 6, toward: [-1, -0.2], dist: 7, area: "hx_lab", more: ["igloo"], grow: [2, 2, 3, 3] },
         // BRAK, the GROUND robot (docs/GROUND-LINE.md §5.9; the owner, 2026-12-13: "GROUND: yes, a new one", its name "Brak", "GROUND robot: the Underground", "GROUND robot: all three", "GROUND robot:
         // quake"): DUSTJAW, ADOBE and DUST FEELER; `room`: a room of the floor it keeps to (its own cells, not a sketch's area), `near` a buried spot of DUST FEELER's it stands by (js/groundmoves.js
         // GROUND_CACHES), never on it; `prize`: a GROUND egg for its first defeat in a save (circuitEggPrize). Its level the agent's, provisional ("a little above the Ice Carrier's 6")
         { id: "brak", style: "ground", name: "BRAK", forms: ["dustjaw", "adobe", "dustfeeler"], level: 7, toward: [0, 1], dist: 7, room: "sd_sw_storage", near: "bur_underground", prize: { egg: "ground" } },
+        // SUDS, the WATER robot (the owner, 2026-12-23: "add the water robot in the purification chamber area of the sewers and you can battle him and he'll give you a water energy card.
+        // And unlock the water energy in the shop. And card packs"; then: he is "purifying the water and making sure the water stays pure because he wants to make sure that the wildlife
+        // survives and he ask you to collect some different types of insects"): HYDRA STONE, TIDESTRIDER and DIVEPOD at Brak's level 7, keeping to the Purification Chamber (`room`, as
+        // Brak keeps to Southwest Storage); a win gives a water energy card and the first unlocks WATER in the shop and packs (circuitWaterUnlock); his insect quest is below
+        // (CIRCUIT_INSECTS). His name, level and lines are the agent's, PROVISIONAL, in Toasty's spirit; his look is view3d/robot.js view3dSuds (the Dec 22 axolotl submersible).
+        { id: "suds", style: "water", name: "SUDS", forms: ["hydrastone", "tidestrider", "divepod"], level: 7, toward: [0, 1], dist: 7, room: "sd_purification" },
         // THE ARENA'S ROBOTS, THE BASIC TIER (the owner, 2026-12-18: "create a basic tier of interactable, duelable robots within the circuit and arena."; asked: "One per missing element",
         // "Arena rim, they roam", "Scalable they get tougher decks as you beat them until they get final deck form 4 stages"; docs/FACILITY-CIRCUIT.md §2.12): four Carriers, one for each element
         // that had no robot and has its forms (core BULWARK, toxic BLIGHT, electric CHANNELER, flux TRICKSTER, §2.8's approved styles; water and blossom wait on their lines). `rim`: it roams the
@@ -63,23 +69,25 @@ const CIRCUIT = {
     solo: { level: 2 },
     energy: { n: 1 },
     prizes: { carrier_fire: { 3: "on_a_roll", 4: "inferno_lash" }, carrier_ice: { 3: "mark", 4: "shatter_tc" }, carrier_core: { 3: "quake", 4: "elem_block" }, carrier_toxic: { 3: "contagion", 4: "corrode" },
-        carrier_electric: { 3: "static_field", 4: "amped" }, carrier_flux: { 3: "void_pull", 4: "phase_swap_tc" } },
+        carrier_electric: { 3: "static_field", 4: "amped" }, carrier_flux: { 3: "void_pull", 4: "phase_swap_tc" }, suds: { 3: "undertow", 4: "riptide" } },   // (SUDS's stage cards, the agent's picks from his own deck, PROVISIONAL)
     arena: { room: "arena", ramp: "r_arena_bowl", stages: 4, forms: [1, 2, 2, 3], levels: [4, 6, 8, 10], shards: [10, 20, 30, 40],
         rim: { in: 0.2, out: 3.2, ring: 0.3, clear: 0.6, door: 3.5, deg: 4, gap: 2, pace: 0.016, waitMin: 150, waitMax: 420, legMin: 4, legMax: 12, stopNear: 4 } },
     colours: { fire: "#ff8a3a", ice: "#7fd8ff", electric: "#ffe733", toxic: "#8cff5a", flux: "#c07bff", core: "#ffd27a", blossom: "#ff8fd0", water: "#4fb6ff", ground: "#d2a86e" },   // the style's colour (its band, eye, capsules)
     room: 2.4,              // tiles of open floor round a robot's spot
     reach: 6,               // how near you are to it for a tap to challenge (tiles)
+    talkLife: 180,          // ITS CHALLENGE LINE IN A CARD BATTLE, frames once typed (about 3 s; the owner, 2026-12-20: the speech box "out of the way", not staying through your turn; the number the agent's, PROVISIONAL). The other lines keep the reading pace (js/dialogue.js DIALOGUE.dwell)
     popOut: 1.6,            // how far in front of it its forms land (tiles), a hex apart
     popEvery: 14,           // frames between one form and the next popping out
     vs: { hold: 1400, out: 380 },   // THE CHALLENGE'S BARS (circuitPrompt): ms a robot's own challenge holds its bars (no buttons), ms the bars take to sweep out. The agent's, provisional
     // WHAT EACH ROBOT SAYS, in the talking box with its picture (js/dialogue.js; the owner, 2026-12-05: "I want different creatures to talk, and even the robots", at four moments: "When you walk up,
     // On the challenge, When it loses, When it wins"). Each in its style's voice (§2.8: fire VANGUARD presses forward, ice HUNTER picks off the weak). The agent's lines, approved (the owner, 2026-12-05: "Push and approve").
     lines: {
-        carrier_fire: { hello: "Fresh off the lab floor? Good. I don't wait and I don't block. Tap me when you want a fight.",
-                        challenge: "Straight at you. No tricks, no waiting!",
-                        lose: "Ha! You hit harder than you look. Take the pack. You earned it.",
-                        win: "Too slow! Patch your squad up and come back hotter.",
-                            energy: "Here, a fire energy card. Try my element sometime. It hits first." },   /* (a win's energy card: the agent's line, PROVISIONAL) */
+        // TOASTY'S LINES, redone with him (the owner, 2026-12-23: feisty, impatient, a morning person, silent and screen-only since the v2 interview that evening; the agent's words, PROVISIONAL, for the owner to vet): short, hot, always hovering; he still says the same things (tap to fight, no waiting, take the pack, come back, try fire)
+        carrier_fire: { hello: "I'm Toasty. Fresh off the lab floor? PERFECT. I don't wait and I don't block. Tap me and let's GO!",
+                        challenge: "Lever down, elements hot \u2014 straight at you. No tricks, no waiting!",
+                        lose: "...Okay. Okay! You hit harder than you look. Take the pack. You earned it.",
+                        win: "Too slow, too cold! Patch your squad up and come back hotter!",
+                            energy: "Here \u2014 a fire energy card, still warm. Try my element sometime. It hits first." },
         carrier_ice:  { hello: "Careful, challenger. I find the weakest one in your squad, and I finish it first.",
                         challenge: "Let's see who cracks first in the cold.",
                         lose: "...Well played. I didn't see that coming.",
@@ -91,6 +99,18 @@ const CIRCUIT = {
                         lose: "...The ground gave way under me. Take the egg. It's GROUND, like me. You earned it.",
                         win: "Slowed, stuck, sunk. Rest up, and come back lighter on your feet.",
                             energy: "A GROUND energy card. Try my element sometime. It holds." },   /* (a win's energy card: the agent's line, PROVISIONAL) */
+        // SUDS's (2026-12-23), calm and bubbly where Toasty is feisty: he keeps the chamber's water pure so the wildlife down here survives, and he wants the insects found (his quest,
+        // CIRCUIT_INSECTS below). The agent's words, PROVISIONAL, for the owner to vet. `unlock` is said with the first win's energy card; the *Again lines are his rematch words.
+        suds:         { hello: "Oh! Hello. Mind the filters, please \u2014 I'm Suds. I keep this water pure so the little wildlife down here can survive. Tap me if you'd like a battle.",
+                        helloAgain: "Back again? Good. The water's clean, the filters are humming, and I'm ready when you are.",
+                        challenge: "Gently, now. We soak, we pull, we let the current do the work.",
+                        challengeAgain: "Same current, new ripples. Show me what you've learned.",
+                        lose: "Blub... well swum. You kept your footing better than most. Take the pack \u2014 you've earned it.",
+                        loseAgain: "Blub blub. Beaten again, and fairly. The chamber's still clean, so no hard feelings.",
+                        win: "There, there. Dry off, rest your squad, and come back when the current feels kinder.",
+                        winAgain: "Still too slippery? Rest up. I'll keep the water pure while you recover.",
+                        energy: "Here \u2014 a water energy card, freshly filtered. Try my element sometime. It soaks everything it touches.",
+                        unlock: "Here \u2014 a water energy card, freshly filtered. And that's the seal broken: water energy is in the card shop and in card packs now." },
         // THE ARENA'S FOUR (2026-12-18), each in its style's voice (§2.8: core BULWARK holds the line, toxic BLIGHT wears down, electric CHANNELER saves up for a surge, flux TRICKSTER moves
         // you out of position): the agent's lines, few and plain, PROVISIONAL, for the owner to vet one by one
         carrier_core:     { hello: "I hold this side of the rim. Tap me when you want to try the wall.",
@@ -294,7 +314,11 @@ function circuitChallenge(id, led) {
 }
 // THE ROBOT TALKS (js/dialogue.js): its line for a moment (hello, challenge, lose, win), once a moment until something else happens; its picture and its style's colour in the box
 function circuitSpeaker(r) { return { isRobot: true, name: r.def.name, col: r.col, style: r.def.style, id: r.id }; }
-function _ciTalk(r, moment) { const L = CIRCUIT.lines && CIRCUIT.lines[r.id], t = L && L[moment]; if (!t || typeof dialogueSay !== "function") return false; dialogueSay(circuitSpeaker(r), t, { key: "circuit:" + r.id + ":" + moment + ":" + (r.wins || 0) + ":" + (r.losses || 0), group: "circuit:" + r.id, now: moment !== "hello" }); return true; }
+function _ciTalk(r, moment) { const L = CIRCUIT.lines && CIRCUIT.lines[r.id]; if (!L || typeof dialogueSay !== "function") return false;
+    // a rematch line where a robot has one (SUDS): hello/challenge once you have fought it, lose once you have beaten it before, win once it has beaten you before
+    const again = (moment === "hello" || moment === "challenge") ? (r.wins || 0) + (r.losses || 0) > 0 : moment === "lose" ? (r.wins || 0) > 1 : moment === "win" ? (r.losses || 0) > 1 : false;
+    const t = (again && L[moment + "Again"]) || L[moment]; if (!t) return false;
+    dialogueSay(circuitSpeaker(r), t, { key: "circuit:" + r.id + ":" + moment + ":" + (r.wins || 0) + ":" + (r.losses || 0), group: "circuit:" + r.id, now: moment !== "hello", life: moment === "challenge" ? CIRCUIT.talkLife : 0 }); return true; }
 function _ciSay(r, text) { if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y, text, color: r.col, size: 14, life: 90, vy: -0.03 }); }
 function _ciPop(A) {
     const r = A.r, i = A.made, U = A.lineup || circuitLineup(r), f = (U.eggs ? circuitRivalEgg : circuitRival)(U.forms[i], U.level, A.spots[i]); A.made++;
@@ -314,9 +338,12 @@ function circuitTick() {
     if (!circuitOn()) return;
     if (!_ci.placed && _fp && _fp.F) circuitPlace(_fp.F);
     for (const q of _ci.robots) { if (q.rim && !q.goal && q.x === q.homeX && q.y === q.homeY) _ciRoam(q); else { _ciStroll(q); _ciGlide(q); } }   // (a robot of the arena's rim roams it; stepped back for a battle, it comes back as any robot does)
-    if (!_ci.active) for (const q of _ci.robots) { const near = Math.hypot(player.x - q.x, player.y - q.y) <= CIRCUIT.reach; if (near && !q.greeted) { q.greeted = true; _ciTalk(q, "hello"); } }   // (walked up to: its hello, once a visit)
+    if (!_ci.active) for (const q of _ci.robots) { const d = Math.hypot(player.x - q.x, player.y - q.y), near = d <= CIRCUIT.reach;
+        if (q.id === "suds" && d > CIRCUIT.reach + 3) q.greeted = false;   // (SUDS talks again on a later visit: his quest's progress and reward are given in talk, below)
+        if (near && !q.greeted) { q.greeted = true; if (q.id !== "suds" || !circuitSudsTalk(q)) _ciTalk(q, "hello"); } }   // (walked up to: its hello, once a visit)
     _ciEggTick();   // (A WIN'S EGG: its box near the Carrier, its hop to you)
     _ciNotesTick();   // (THE ARENA's news: a win's shards, a new stage)
+    circuitInsectTick();   // (SUDS's insects: placed in the wet rooms, caught by walking up to one, once his quest is taken)
     const A = _ci.active; if (!A) return;
     const r = A.r, f0 = _ciF();
     if (!A.battle) {   // the forms popping out, then the battle
@@ -335,6 +362,7 @@ function circuitTick() {
     if (!up.length) {   // WON: every form of it down
         const first = !r.beaten; r.beaten = true; r.wins++; r.forms = []; r.full = 0; _ci.active = null; r.goal = null;
         _ciSay(r, first ? r.def.name + " BEATEN" : "BEATEN AGAIN"); _ciTalk(r, "lose");
+        circuitWaterUnlock(r);   // (SUDS beaten: WATER's cards are found in this save from now on, before the free pack and ward are dealt, so both can be WATER's; idempotent, so a save that somehow beat him without the flag is mended on the next win)
         const prizeEgg = circuitEggPrize(r); if (first) circuitReward(r);   // (a robot's own prize egg first, while one is owed: a GROUND egg makes GROUND's ward one a robot can give, js/config.js elementCardsFound)
         const tut = typeof circuitTutorialRobotLost === "function" && circuitTutorialRobotLost(r, A.lineup || null);   // (THE CIRCUIT'S TUTORIAL: a Carrier beaten in its match gives you one of its eggs, js/circuittutorial.js)
         if (!tut && !prizeEgg) circuitEggWon(r, A.lineup || null);   // (outside it: one of its eggs while you have fewer than three followers, the owner, 2026-12-13; not on a win that gave its prize egg)
@@ -488,7 +516,7 @@ function _ciEggTick() {
 function circuitEggObjective() {
     const r = _ciEggRobot(); if (!r) return null;
     const lab = typeof energyLabel === "function" ? energyLabel(r.def.style) : String(r.def.style).toUpperCase();
-    if (_ci.egg.away !== false) return { key: "ci:egg:" + r.id + ":talk", title: "THE CIRCUIT · AN EGG FOR YOU", body: "GO TALK TO THE " + r.def.name + ": IT HAS AN EGG FOR YOU.", hint: "IT WAITS WHERE YOU BEAT IT.", col: r.col };
+    if (_ci.egg.away !== false) return { key: "ci:egg:" + r.id + ":talk", title: "THE CIRCUIT · AN EGG FOR YOU", body: "GO TALK TO " + (r.id === "carrier_fire" ? "" : "THE ") + r.def.name + ": IT HAS AN EGG FOR YOU."   /* (Toasty is a name, not a title: GO TALK TO TOASTY) */, hint: "IT WAITS WHERE YOU BEAT IT.", col: r.col };
     return { key: "ci:egg:" + r.id, title: "THE CIRCUIT · AN EGG FOR YOU", body: "CHOOSE YOUR " + lab + " EGG'S CLASS.", hint: "TAP BRAWLER, MAGE OR TECHNICIAN.", col: r.col };
 }
 // THE SAVE (js/facilitysave.js `cegg`): the Carrier whose egg waits; put back after the robots are placed (js/facilityplay.js). A Carrier the game no longer has: nothing waits
@@ -547,7 +575,8 @@ function circuitWon(r, U) {
     const S = circuitStageOf(r), out = { stage: S, shards: circuitArenaIs(r) ? circuitArenaWon(r) : _ciSoloWon(r), energy: null, card: null }, el = r.def.style;
     if (typeof energyAdd === "function" && energyAdd(el, CIRCUIT.energy.n)) {   // (an element whose cards are not found in the save yet gives none: GROUND before Brak's egg)
         out.energy = el; _ciNotice("+" + CIRCUIT.energy.n + " " + (typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY CARD", r.col, 68);
-        const t = CIRCUIT.lines[r.id] && CIRCUIT.lines[r.id].energy; if (t && typeof dialogueSay === "function") dialogueSay(circuitSpeaker(r), t, { key: "circuit:" + r.id + ":energy:" + (r.wins || 0), group: "circuit:energy:" + r.id });   // (after its line for losing, not in its place)
+        const L = CIRCUIT.lines[r.id], t = L && (r._waterJustUnlocked && L.unlock ? L.unlock : L.energy); r._waterJustUnlocked = false;
+        if (t && typeof dialogueSay === "function") dialogueSay(circuitSpeaker(r), t, { key: "circuit:" + r.id + ":energy:" + (r.wins || 0), group: "circuit:energy:" + r.id });   // (after its line for losing, not in its place; SUDS's first win says the shop and packs have water energy now)
     }
     const id = S >= 3 && CIRCUIT.prizes[r.id] ? CIRCUIT.prizes[r.id][S] : null, k = r.id + ":" + S;
     if (id && !_ci.rec.prize[k] && typeof tacticAdd === "function" && tacticAdd(id, 1)) { _ci.rec.prize[k] = 1; out.card = id; const C = typeof tacticDef === "function" ? tacticDef(id) : null; _ciNotice("A CARD FOR STAGE " + S + " \u00b7 " + (C ? C.name : String(id).toUpperCase()), "#d9b8ff", 102); }
@@ -668,12 +697,13 @@ function circuitApply(d, saved) {
 // and takes its turn away when a status holds it. In its turn it does what that form does every day, its own code under the robots' side (js/npc.js updateRTSNPC calls this inside sideAct("red")):
 // a Brawler's or a Technician's hit (js/combat.js followerAttack: its element's move), a Mage's shot (wound up, then sent: js/npc.js _mageShotFire; the shot hits yours, js/game.js). Its hit's
 // status (js/combat.js primaryStatusOnHit) lands on yours where the status's own rule lets it take on a follower. Out of its turn it stands still. True: the step was a robot's form's.
-// THE AGENT'S, PROVISIONAL: it goes for your squad, never for you (a creature's shot never hits you either: js/game.js); its second attack and Ultimate are R4.
+// THE AGENT'S, PROVISIONAL: it goes for your squad, never for you (a creature's shot never hits you either: js/game.js). Its second attack and Ultimate (R4, 2026-12-20) are cast by the battle
+// (js/cardbattle.js _cbFoeCast) when its robot plans one (js/circuitcards.js _ccCast); in that turn it stands here.
 function circuitFoePrey(a, t) { return !(a && a.isRival && typeof player !== "undefined" && t === player); }
 function circuitRivalAct(a) {
     if (!a || !a.isRival || a.dead) return false;
     const T = typeof cardBattleTurnInfo === "function" ? cardBattleTurnInfo() : null, t = a.currentTarget;
-    if (!T || T.who !== "foe" || T.actor !== a || !t || t.dead || !(t.health > 0)) return true;   // (not its turn: it stands)
+    if (!T || T.who !== "foe" || T.actor !== a || T.cast || !t || t.dead || !(t.health > 0)) return true;   // (not its turn: it stands; casting its Secondary or Ultimate, R4: its move's own code moves it)
     a._nearestEnemy = t; a._enemyCacheFrame = _ciF();
     const dx = t.x - a.x, dy = t.y - a.y, d = Math.hypot(dx, dy); if (d > 1e-6) { a.dirX = dx / d; a.dirY = dy / d; }   // (it faces what it fights)
     const role = a.role === "hybrid" ? "brawler" : (a.role || "brawler");
@@ -747,7 +777,7 @@ function circuitPrompt(r, how) {
 // the two pictures: the robot's (its style's colour on its accents) and your cube's; again a little later while a picture is still loading
 function _ciVsPics(r, n) {
     const el = _ci.el, cs = el && el.querySelectorAll ? el.querySelectorAll("canvas.vs-pic") : null; if (!cs || cs.length < 2 || _ci.prompt !== r) return;
-    let done = 0; const R = typeof _dlgRobotPic === "function" ? _dlgRobotPic(r.col) : null, g = cs[0].getContext ? cs[0].getContext("2d") : null;
+    let done = 0; const R = typeof _dlgRobotPic === "function" ? _dlgRobotPic(r.col, r.id) : null, g = cs[0].getContext ? cs[0].getContext("2d") : null;
     if (R && g) { g.clearRect(0, 0, cs[0].width, cs[0].height); g.drawImage(R, 0, 0, cs[0].width, cs[0].height); done++; }
     try { if (typeof _cfYouModel === "function" && _cfYouModel(cs[1])) done++; else if (typeof _cbYouThumb === "function") _cbYouThumb(cs[1], "#19e6c1"); } catch (e) { /* (no picture: the plate alone) */ }
     if (done < 2 && n < 20 && typeof setTimeout === "function") setTimeout(() => _ciVsPics(r, n + 1), 250);
@@ -761,3 +791,187 @@ function _ciVsLeave() {
 }
 // for the 3D view (view3d/gamemap.js): each robot's place, turn, colour and how many of its capsules are full
 function circuitView() { return circuitOn() ? _ci.robots : null; }
+
+// ── SUDS, WATER'S UNLOCK AND THE INSECTS (the owner, 2026-12-23) ──
+// Beating SUDS gives a water energy card on every win (circuitWon, as every robot gives its element's) and the first win unlocks WATER energy in the card shop's singles and in
+// card packs: `hadFound` (js/config.js) with the save's `had` record, exactly GROUND's pattern from Brak's egg. Idempotent: a repeat win, or a save that already had WATER,
+// changes nothing and pays its normal prizes.
+// His quest: he purifies the chamber's water so the wildlife down here survives, and asks you to catch one of each of six kinds of insect in the wet rooms of The Underground.
+// They are collectibles, never creatures: no fight, no health, nothing hostile (the removed bugs/ants stay removed) — walk up to one and it is caught, gently, in a jar.
+// The quest's record is the quests' own (`suds` in _fp.quests, saved as `quests`: js/quests.js QUEST_FRESH); catching every kind and returning to him pays a choice of one
+// first-tier (UNREFINED) equipment card, granted to the collection (equipGrant). The kinds, rooms and words are the agent's, PROVISIONAL.
+const CIRCUIT_INSECTS = [
+    { id: "filter_moth",    name: "FILTER MOTH",    room: "sd_purification",   at: [0.78, 0.24], col: "#ffe9a8", wing: "#fff3cf", hint: "THE PURIFICATION CHAMBER, BY THE TANKS" },
+    { id: "drain_beetle",   name: "DRAIN BEETLE",   room: "sd_drain_south",    at: [0.24, 0.62], col: "#7fe0c3", wing: "#b9f4df", hint: "DRAIN HALL, ALONG THE SOUTH WALK" },
+    { id: "channel_skipper", name: "CHANNEL SKIPPER", room: "sd_west_walk_s",  at: [0.62, 0.5],  col: "#8fd0ff", wing: "#d8f1ff", hint: "THE WEST CHANNEL'S SOUTH WALK" },
+    { id: "junction_firefly", name: "JUNCTION FIREFLY", room: "sd_junction_ring_e", at: [0.5, 0.2], col: "#ffe733", wing: "#fff7b0", hint: "ROUND JUNCTION'S EAST RING" },
+    { id: "rubble_cricket", name: "RUBBLE CRICKET", room: "sd_east_rubble",    at: [0.7, 0.66], col: "#ffb37a", wing: "#ffd9b8", hint: "EAST RUBBLE, AMONG THE STONES" },
+    { id: "central_damselfly", name: "CENTRAL DAMSELFLY", room: "sd_central_walk_e", at: [0.5, 0.72], col: "#c09aff", wing: "#e4d6ff", hint: "THE CENTRAL CHANNEL'S EAST WALK" },
+];
+function circuitSuds() { return _ci.robots.find(q => q.id === "suds") || null; }
+function circuitWaterUnlock(r) {
+    if (!r || r.id !== "suds" || typeof elementHadAdd !== "function" || (typeof elementHad === "function" && elementHad("water"))) return false;
+    elementHadAdd("water"); r._waterJustUnlocked = true;
+    _ciNotice("WATER ENERGY UNLOCKED · THE CARD SHOP AND CARD PACKS HAVE IT NOW", r.col, 102);
+    if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y + 1.2, text: "WATER ENERGY UNLOCKED!", color: r.col, life: 150, vy: -0.03 });
+    return true;
+}
+function circuitInsectState() { return typeof questState === "function" ? questState("suds") : { startedAt: 0, caught: "", rewardAt: 0, rewardCard: "" }; }
+function circuitInsectCaught() { const Q = circuitInsectState(); return String(Q.caught || "").split(",").filter(id => CIRCUIT_INSECTS.some(k => k.id === id)); }
+function circuitInsectCount() { return circuitInsectCaught().length; }
+function circuitInsectAll() { return circuitInsectCount() >= CIRCUIT_INSECTS.length; }
+function circuitInsectObjective() {
+    const Q = circuitInsectState(), n = circuitInsectCount(), total = CIRCUIT_INSECTS.length;
+    if (Q.startedAt && !Q.rewardAt) {
+        if (circuitInsectAll()) return { key: "suds:insects:return", title: "SUDS · THE INSECTS " + n + "/" + total, body: "EVERY KIND CAUGHT. TAKE THEM BACK TO SUDS IN THE PURIFICATION CHAMBER.", hint: "HE HAS A FIRST-TIER EQUIPMENT CARD FOR YOU TO CHOOSE.", col: "#4fb6ff" };
+        const left = CIRCUIT_INSECTS.filter(k => circuitInsectCaught().indexOf(k.id) < 0);
+        return { key: "suds:insects:" + n, title: "SUDS · THE INSECTS " + n + "/" + total, body: "CATCH ONE OF EACH KIND IN THE WET ROOMS, GENTLY: " + left.map(k => k.name).join(", ") + ".", hint: "NEXT: " + left[0].name + " — " + left[0].hint + ". WALK UP TO IT TO CATCH IT.", col: "#4fb6ff" };
+    }
+    // not taken yet: only while you are down in The Underground, so it never hijacks the objective upstairs
+    const R = typeof facilityRoomAt === "function" && typeof _fp !== "undefined" && _fp && typeof player !== "undefined" ? facilityRoomAt(player.x, player.y, _fp.F) : null;
+    if (!Q.rewardAt && R && typeof R.id === "string" && R.id.slice(0, 3) === "sd_") {
+        const beaten = circuitSuds() && circuitSuds().beaten, had = typeof elementHad === "function" && elementHad("water");
+        return { key: "suds:find", title: "THE PURIFICATION CHAMBER", body: beaten || had ? "SUDS KEEPS THE WATER PURE THERE SO THE WILDLIFE SURVIVES. HE COULD USE A HAND." : "SUDS KEEPS THE WATER PURE THERE SO THE WILDLIFE SURVIVES. BEAT HIM FOR A WATER ENERGY CARD AND WATER ENERGY IN THE SHOP AND PACKS.", hint: "EAST OF ROUND JUNCTION.", col: "#4fb6ff" };
+    }
+    return null;
+}
+// where an insect waits: a walkable cell of its room nearest its mark in the room's bounds, clear of doorways; made once a map and kept on the kind
+function _ciInsectSpot(k) {
+    if (k._spot !== undefined) return k._spot;
+    const cs = typeof partyRoomCells === "function" ? partyRoomCells(k.room) : []; if (!cs.length) return null;   // (not cached: the map may not be built yet)
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const c of cs) { x0 = Math.min(x0, c[0]); y0 = Math.min(y0, c[1]); x1 = Math.max(x1, c[0]); y1 = Math.max(y1, c[1]); }
+    const tx = x0 + (x1 - x0) * k.at[0], ty = y0 + (y1 - y0) * k.at[1];
+    let best = null, bd = Infinity;
+    for (const c of cs) { if (!_ciClear(c[0], c[1])) continue; const d = Math.hypot(c[0] - tx, c[1] - ty); if (d < bd) { bd = d; best = c; } }
+    if (!best) best = cs[0];
+    const h = typeof cardHex === "function" ? cardHex(best[0], best[1]) : best;
+    return (k._spot = [h[0], h[1]]);
+}
+// the insects in the world as items the facility draws (js/facilityplay.js drawFacilityItem asks circuitInsectDraw), put there once the quest is taken and taken away as caught
+function circuitInsectPlace() {
+    if (typeof _fp === "undefined" || !_fp || !_fp.items) return 0;
+    const Q = circuitInsectState(), caught = circuitInsectCaught();
+    _fp.items = _fp.items.filter(i => i.fp !== "insect" || (Q.startedAt && !Q.rewardAt && caught.indexOf(i.insect) < 0));
+    if (!Q.startedAt || Q.rewardAt) return 0;
+    let n = 0;
+    for (const k of CIRCUIT_INSECTS) {
+        if (caught.indexOf(k.id) >= 0 || _fp.items.some(i => i.fp === "insect" && i.insect === k.id)) continue;
+        const s = _ciInsectSpot(k); if (!s) continue;
+        _fp.items.push({ type: "fp", fp: "insect", id: "insect_" + k.id, insect: k.id, room: k.room, x: s[0], y: s[1], depth: s[0] + s[1] + 0.05, base: (typeof facilityRoomHeight === "function" ? facilityRoomHeight(k.room, _fp.F) : 0) * (typeof FP_ELEV_PX === "number" ? FP_ELEV_PX : 34), seed: k.id.length * 7 });
+        n++;
+    }
+    return n;
+}
+function circuitInsectTick() {
+    if (!circuitOn() || _ci.active || (typeof cardBattleActive === "function" && cardBattleActive())) return;
+    const Q = circuitInsectState(); if (!Q.startedAt || Q.rewardAt) return;
+    circuitInsectPlace();
+    if (typeof player === "undefined" || !player || !_fp || !_fp.items) return;
+    for (const it of _fp.items.slice()) {
+        if (it.fp !== "insect" || Math.hypot(it.x - player.x, it.y - player.y) > 1.35) continue;
+        circuitInsectCatch(it.insect);
+    }
+}
+function circuitInsectCatch(id) {
+    const k = CIRCUIT_INSECTS.find(q => q.id === id), Q = circuitInsectState(); if (!k || !Q.startedAt || Q.rewardAt) return false;
+    const caught = circuitInsectCaught(); if (caught.indexOf(id) >= 0) return false;
+    caught.push(id); Q.caught = caught.join(",");
+    if (typeof _fp !== "undefined" && _fp && _fp.items) _fp.items = _fp.items.filter(i => !(i.fp === "insect" && i.insect === id));
+    const n = caught.length, total = CIRCUIT_INSECTS.length;
+    if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 100, text: "CAUGHT · " + k.name + " · " + n + "/" + total, color: k.col, life: 170, vy: -0.12, size: 15 });
+    if (typeof elementEffects !== "undefined" && typeof player !== "undefined" && player) elementEffects.push({ type: "ring", x: player.x, y: player.y, radius: 0.8, color: k.col, life: 28 });
+    const r = circuitSuds();
+    if (r && typeof dialogueSay === "function") dialogueSay(circuitSpeaker(r), circuitInsectAll()
+        ? "That's every kind! Oh, well done \\u2014 bring them back to me in the Purification Chamber and I'll let you choose a first-tier equipment card."
+        : "A " + k.name.toLowerCase() + "! Gently now \\u2014 " + n + " of " + total + " kinds. The water stays pure, and so do they.",
+        { key: "suds:insect:" + id, group: "suds:insects" });
+    if (typeof facilitySaveWrite === "function") facilitySaveWrite();
+    return true;
+}
+// SUDS talks on a visit (circuitTick): the quest offered, its progress, or its reward. True when he said something of the quest's (else his hello)
+function circuitSudsTalk(r) {
+    const Q = circuitInsectState(); if (typeof dialogueSay !== "function") return false;
+    if (!Q.startedAt) {
+        dialogueSay(circuitSpeaker(r), [
+            "Oh! Hello. Mind the filters, please \\u2014 I'm Suds. I keep this water pure so the little wildlife down here can survive.",
+            "Would you help me check on them? Catch one of each of six kinds of insect in the wet rooms \\u2014 gently, in a jar, no fighting. Bring them all back and you can choose a first-tier equipment card. And if you want a battle, tap me any time."],
+            { key: "suds:quest:offer", group: "circuit:suds", hold: true, choices: [
+                { label: "HELP SUDS", sub: "CATCH SIX KINDS OF INSECT", col: r.col, fn: () => circuitInsectStart(r) },
+                { label: "NOT NOW", sub: "TAP SUDS TO BATTLE", col: "#8aa0c8", fn: () => {} } ] });
+        return true;
+    }
+    if (!Q.rewardAt && circuitInsectAll()) { circuitInsectReward(r); return true; }
+    if (!Q.rewardAt) {
+        const n = circuitInsectCount(), left = CIRCUIT_INSECTS.filter(k => circuitInsectCaught().indexOf(k.id) < 0);
+        dialogueSay(circuitSpeaker(r), "How are they? " + n + " of " + CIRCUIT_INSECTS.length + " kinds so far. Still out there: " + left.map(k => k.name.toLowerCase()).join(", ") + ". Gently, now \\u2014 walk right up to one and it'll hop in the jar.",
+            { key: "suds:quest:progress:" + n, group: "circuit:suds" });
+        return true;
+    }
+    return false;
+}
+function circuitInsectStart(r) {
+    const Q = circuitInsectState(); if (Q.startedAt) return false;
+    Q.startedAt = Math.max(1, typeof techClock === "number" ? techClock : (typeof frame === "number" ? frame : 1));
+    circuitInsectPlace();
+    if (r && typeof dialogueSay === "function") dialogueSay(circuitSpeaker(r), "Thank you! Six kinds, one of each: " + CIRCUIT_INSECTS.map(k => k.name.toLowerCase()).join(", ") + ". They're in the wet rooms \\u2014 your quest box knows where. I'll keep the water pure while you look.",
+        { key: "suds:quest:started", group: "circuit:suds", now: true });
+    if (typeof facilitySaveWrite === "function") facilitySaveWrite();
+    return true;
+}
+// the reward: a choice of one first-tier (UNREFINED) equipment card, by kind first so the box stays readable, then the card itself
+function circuitInsectRewardCards(kind) {
+    if (typeof equipCards !== "function") return [];
+    return Object.values(equipCards()).filter(c => c && !c.test && c.rarity === "unrefined" && (!kind || c.kind === kind));
+}
+function circuitInsectReward(r, kind) {
+    const Q = circuitInsectState(); if (!Q.startedAt || Q.rewardAt || !circuitInsectAll() || typeof dialogueSay !== "function") return false;
+    r = r || circuitSuds(); if (!r) return false;
+    if (!kind) {
+        const kinds = [["element", "ELEMENT CARDS"], ["subclass", "SPECIES CARDS"], ["class", "CLASS CARDS"], ["tactic", "TACTIC EQUIPMENT"]];
+        dialogueSay(circuitSpeaker(r), "Every kind, safe and sound \\u2014 look at them glow. The water's pure and the wildlife survives another day, thanks to you. Choose a first-tier equipment card: which sort?",
+            { key: "suds:quest:reward", group: "circuit:suds", hold: true, now: true, choices: kinds.filter(([k]) => circuitInsectRewardCards(k).length).map(([k, label]) => ({ label, sub: circuitInsectRewardCards(k).length + " FIRST-TIER CARDS", col: r.col, fn: () => circuitInsectReward(r, k) })) });
+        return true;
+    }
+    const cards = circuitInsectRewardCards(kind);
+    dialogueSay(circuitSpeaker(r), "One of these, then. Whichever you choose is yours for good.",
+        { key: "suds:quest:reward:" + kind, group: "circuit:suds", hold: true, now: true, perRow: 3, choices: cards.map(c => ({ label: c.name, sub: c.text, col: r.col, fn: () => circuitInsectRewardChoose(r, c.id) }))
+            .concat([{ label: "BACK", sub: "CHOOSE A SORT", col: "#8aa0c8", fn: () => circuitInsectReward(r) }]) });
+    return true;
+}
+function circuitInsectRewardChoose(r, id) {
+    const Q = circuitInsectState(), c = typeof equipCard === "function" ? equipCard(id) : null;
+    if (!Q.startedAt || Q.rewardAt || !circuitInsectAll() || !c || c.rarity !== "unrefined") return false;
+    Q.rewardAt = Math.max(1, typeof techClock === "number" ? techClock : (typeof frame === "number" ? frame : 1)); Q.rewardCard = id;
+    if (typeof equipGrant === "function") equipGrant(id);
+    circuitInsectPlace();
+    if (r && typeof dialogueSay === "function") dialogueSay(circuitSpeaker(r), c.name + " \\u2014 a fine choice. It's in your collection now. Thank you for keeping them safe; I'll let them go by the clean water tonight.",
+        { key: "suds:quest:rewarded", group: "circuit:suds", now: true });
+    if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 100, text: "EQUIPMENT CARD · " + c.name, color: "#d9b8ff", life: 180, vy: -0.12, size: 15 });
+    if (typeof facilitySaveWrite === "function") facilitySaveWrite();
+    return true;
+}
+// an insect drawn where it waits (js/facilityplay.js drawFacilityItem): a little glowing body, wings and legs, bobbing over the wet floor, its name when you are near
+function circuitInsectDraw(it) {
+    const k = CIRCUIT_INSECTS.find(q => q.id === it.insect); if (!k || typeof ctx === "undefined" || typeof _fpP !== "function") return;
+    const f = typeof frame === "number" ? frame : 0, bob = Math.sin(f * 0.09 + it.seed) * 3, c = _fpP(it.x, it.y, 16 + bob), g = _fpP(it.x, it.y, 2);
+    ctx.save();
+    ctx.fillStyle = "rgba(0,0,0,0.32)"; ctx.beginPath(); ctx.ellipse(g[0], g[1], 13, 5, 0, 0, 6.2832); ctx.fill();
+    if (typeof _fpGlow === "function") _fpGlow(c[0], c[1], 30 + Math.sin(f * 0.11 + it.seed) * 4, k.col, 0.4);
+    const flap = Math.sin(f * 0.55 + it.seed) * 0.45;
+    ctx.strokeStyle = "#14202a"; ctx.lineWidth = 2; ctx.lineCap = "round";
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(c[0] + s * 3, c[1] + 2 + i * 2); ctx.lineTo(c[0] + s * (10 + i * 2), c[1] + 7 + i * 3); ctx.stroke(); }
+    ctx.fillStyle = k.wing; ctx.globalAlpha = 0.78;
+    for (const s of [-1, 1]) { ctx.save(); ctx.translate(c[0], c[1] - 2); ctx.rotate(s * (0.65 + flap)); ctx.beginPath(); ctx.ellipse(s * 11, 0, 11, 4.5, 0, 0, 6.2832); ctx.fill(); ctx.restore(); }
+    ctx.globalAlpha = 1; ctx.fillStyle = k.col; ctx.strokeStyle = "#14202a"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(c[0], c[1], 7, 10, 0, 0, 6.2832); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(c[0], c[1] - 11, 5, 0, 6.2832); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = k.col; ctx.lineWidth = 2;
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(c[0] + s * 3, c[1] - 15); ctx.quadraticCurveTo(c[0] + s * 9, c[1] - 22, c[0] + s * 12, c[1] - 18); ctx.stroke(); }
+    ctx.fillStyle = "#14202a"; for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(c[0] + s * 2.4, c[1] - 12, 1.5, 0, 6.2832); ctx.fill(); }
+    if (typeof player !== "undefined" && player && Math.hypot(it.x - player.x, it.y - player.y) <= 4.5) {
+        ctx.font = "900 11px " + (typeof UI_FONT !== "undefined" ? UI_FONT : "sans-serif"); ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+        ctx.lineWidth = 4; ctx.strokeStyle = "rgba(4,10,16,0.85)"; ctx.strokeText(k.name, c[0], c[1] - 26); ctx.fillStyle = k.col; ctx.fillText(k.name, c[0], c[1] - 26);
+    }
+    ctx.restore();
+}
