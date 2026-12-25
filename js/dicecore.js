@@ -666,7 +666,7 @@ function diceCorePanel(a, onBack) {
     }
     side.appendChild(list);
     side.appendChild(_dcEl("div", "dc-flaw", "FLAW — " + d.fam.flaw + (d.coils ? "  COIL payoff faces: " + d.coils + " (class payoff, no stall)." : "  No COIL payoff face.")));
-    side.appendChild(_dcEl("div", "dc-note", "Round 1: one roll, on the follower you pick. Round 3 and every second round: everyone rolls, before you plan. Followers that roll the same colour link and share their abilities. A face lasts until the die is rolled again. Numbers provisional."));
+    side.appendChild(_dcEl("div", "dc-note", "No rolls in rounds 1 and 2. Round 3 and every second round: everyone rolls, before you plan. Followers that roll the same colour link and share their abilities. A face lasts until the die is rolled again. Numbers provisional."));
     mid.appendChild(side); root.appendChild(mid);
     // rotation: idle spin, drag to turn the solid die over in your hand (Three.js scene: diceCoreMount)
     const state = { rx: d.family === "jelly" ? -0.52 : -0.42, ry: 0.6, drag: null, alive: true, dispose: null };
@@ -680,11 +680,12 @@ function diceCorePanel(a, onBack) {
 }
 
 // ── THE BATTLE SLICE (owner 2026-12-24: "build the dice feature", viewable in battles and the roster) ──
-// The rolls: round 1, one a side (yours on the follower you pick); round 3 and every second round after, everyone, in the open, before you plan; no reroll; a face lasts until the next roll. Matching colours
+// The rolls: none in rounds 1 and 2 (openRoll, below); round 3 and every second round after, everyone, in the open, before you plan; no reroll; a face lasts until the next roll. Matching colours
 // link (THE COLOUR LINK, below). Shards make a face stronger, outside battle (DICE LEVELS, below). A face's energy goes onto the one that rolled it.
 // Provisional (agent numbers, owner to tune): POWER x1.25, DOUBLE x2, FLURRY x1.5, BURST x1.25, COIL brawler x1.5 / mage +1 energy and x1.25 / technician clears recharge; incoming cuts BLOCK x0.7
 // SHELL x0.6 ABSORB x0.65 WOBBLE x0.8 STING x0.75 DRAW-IN x0.85; PHASE eats the first targeted hit; PIERCE ignores block; STRIDE +1 tile a face.
 const DICE_BATTLE = { firstRollRound: 3, every: 2,
+    openRoll: false,   // ROUND 1's one roll a side, OFF for both sides (the owner, 2026-12-25: "the dice rolls have no effect if you're not near somebody [...] no dice rolls until [...] the beginning of the third turn"); it was theirs the same day ("maybe one roll on round one"). true: as it was
     mult: { power: 1.25, double: 2, fumble: 0.75 },   // (every die's; the species' own: js/dicekits.js DICE_KIT)
     coilMult: { brawler: 1.5, sniper: 1.25, camper: 1 } };
 let _diceB = null;   // { round, map: Map(unit -> {faces:[{face,lv,until,bonus,link,linked}]}) }
@@ -726,7 +727,7 @@ function diceRoll(u, bonus, rng) {
     return face;
 }
 function diceBonusRoll(u, rng) { return diceRoll(u, true, rng); }   // the roll-card path / debug hook: bonus faces stack
-// scheduled rolls for a round beginning: round 3, 5, 7… (= end of round 2, 4, 6…). ROUND 1 IS ONE ROLL A SIDE (the owner, 2026-12-25: "maybe one roll on round one. You get to choose which one you want
+// scheduled rolls for a round beginning: round 3, 5, 7… (= end of round 2, 4, 6…). ROUND 1 WAS ONE ROLL A SIDE, off now (DICE_BATTLE.openRoll; the owner, 2026-12-25: "maybe one roll on round one. You get to choose which one you want
 // to put it on"): js/cardbattle.js cardBattleOpenRoll, yours; _cbDiceRound, the enemy's
 function diceScheduledRound(round) { return round >= DICE_BATTLE.firstRollRound && (round - DICE_BATTLE.firstRollRound) % DICE_BATTLE.every === 0; }
 function diceRollAll(units, rng) { const out = []; for (const u of units || []) { const f = diceRoll(u, false, rng); if (f) out.push([u, f]); } return out; }

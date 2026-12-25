@@ -12,6 +12,12 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: no dice before round 3 (2026-12-25, build `2026-11-17ut`)
+- **Context:** the owner, playing: the enemy rolled first, and "the dice rolls have no effect if you're not near somebody". The robot's round 1 roll went off by itself; the player's waited for a tap on ROLL.
+- **Decision (the owner):** "no dice rolls until [...] the beginning of the third turn, I think". Both sides.
+- **Supersedes** round 1's one roll a side ("maybe one roll on round one", the same day), kept behind `DICE_BATTLE.openRoll`.
+- **Canonical:** `DICE-CORE.md`. **Code:** `js/dicecore.js`, `js/cardbattle.js` `_cbDiceOpenOk`. **Tests:** `tests/cardbattle.js` NO DICE BEFORE ROUND 3.
+
 ## DECISION: one script for every card's words, and a see-through pop-out beside a tapped card (2026-12-25, build `2026-11-17us`)
 - **Context:** the owner could not tell from ATTUNE's card what it does: "it was the wording that confused me [...] some sort of easy to read script that works well for all cards."
 - **Decision (the owner):** the script goes on every card; a tap makes a card bigger with its explanation "all right next to it", no info button, a tap away closes it; the pop-out is small, see-through and usable in the battle; it tells what a player might not know about the rules, and what earns Instinct with another card.

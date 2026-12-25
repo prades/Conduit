@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
+### Build `2026-11-17ut` · branch `claude/zen-cerf-3m8mq5` (over its `2026-11-17us`) · NO DICE BEFORE ROUND 3
+- **The ask** (the owner): "the enemy player got a roll first [...] you don't even need dice rolls in the beginning two turns"; "no dice rolls until [...] the beginning of the third turn, I think".
+- **Changed:** round 1's one roll a side is off, for you and the robots alike. The first dice are round 3's, everyone's at once, then every second round as before.
+- **Not verified:** an iPad. `DICE-CORE.md`.
+
 ### Build `2026-11-17us` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17up`) · CARD WORDS AND THE CARD POP-OUT
 - **The ask** (the owner): "vet all the cards for wording and see if we can't find a commonality in some sort of easy to read script"; "a smaller pop out, that's kind of see-through [...] that can be seen in the card battle"; "things that they might not know that the card provides them"; "like this will increase your instinct if played in conjunction with another card".
 - **Changed:** every tactic, equip and attack card says it one way: when, what, to whom, for how long, But: the catch.

@@ -23,7 +23,7 @@ const CARD_BATTLE = {
     force3d: false,             // (the tests: as if the 3D view were drawing the room)
     supply: true,               // ENERGY FROM THE DECK (the owner, 2026-12-25; _cbSupplySet): the deck's energy is the battle's, and spent it is gone; false: the followers' elements without end
     diceShow: true,             // THE DICE, THROWN (js/diceroll.js); false: only the words over the followers
-    dice: true,                 // DICE CORE in battle (owner 2026-12-24, js/dicecore.js): species dice roll in public end of round 2, then every two turns
+    dice: true,                 // DICE CORE in battle (owner 2026-12-24, js/dicecore.js): species dice roll in public as round 3 begins, then every two rounds
     far: 6,                     // tiles: an enemy chosen farther than this is walked to, then the black (§2.27)
     mageReach: 3,               // tiles: how far a Mage's basic shot reaches (the owner, 2026-12-11: "Mages should only be able to shoot 3 tiles for their basic"); before, as far as it could see
     mageMoveReach: 4,           // hexes: the farthest a Mage's Secondary is aimed, either side (the owner, 2026-12-25, of the agent's "shorten the Mages' second attacks to 4 hexes": "Yeah, that'll probably be good"); they reached 4 to 7. Its Ultimate keeps its own reach; a fight in real time keeps the moves' own
@@ -196,10 +196,10 @@ function _cbDiceBegin() {
             if (typeof floatingTexts !== "undefined" && (bonus || !(typeof diceShowOn === "function" && diceShowOn()))) floatingTexts.push({ world: true, x: u.x, y: u.y - 0.4, text: "\u25c6 " + diceFaceLabel(face), color: typeof diceFaceColor === "function" ? diceFaceColor(face, diceCoreOf(u).family) : "#ffd97a", size: 13, life: 70, vy: -0.04 }); },
     });
 }
-// ROUND 1: ONE ROLL A SIDE (the owner, 2026-12-25: "maybe one roll on round one. You get to choose which one you want to put it on"): yours is a tap on a follower's die on the roster (its chip says
+// ROUND 1: ONE ROLL A SIDE, OFF since 2026-12-25 (js/dicecore.js DICE_BATTLE.openRoll: the first dice are round 3's, everyone's at once). As it was (the owner, 2026-12-25: "maybe one roll on round one. You get to choose which one you want to put it on"): yours is a tap on a follower's die on the roster (its chip says
 // ROLL, js/dicecore.js diceChipButton), at any time in your first planning; the enemy's is rolled in the open as the round begins, on the one of them nearest yours (THE AGENT'S pick, PROVISIONAL).
 // Not taken by END TURN, it is gone. None in the Circuit tutorial's scripted battles, whose first rounds teach one thing each (the agent's).
-function _cbDiceOpenOk() { return CARD_BATTLE.dice !== false && typeof diceRoll === "function" && _cb.phase === "on" && !(typeof circuitTutorialLesson === "function" && circuitTutorialLesson()); }
+function _cbDiceOpenOk() { return CARD_BATTLE.dice !== false && DICE_BATTLE.openRoll && typeof diceRoll === "function" && _cb.phase === "on" && !(typeof circuitTutorialLesson === "function" && circuitTutorialLesson()); }
 function cardBattleOpenRollReady(f) { return _cbDiceOpenOk() && _cb.round === 1 && !_cb.diceOpen && !_cb.playing && !!_cb.turn && _cb.turn.who === "you" && _cbSquad().indexOf(f) >= 0; }
 function cardBattleOpenRoll(f) { if (!cardBattleOpenRollReady(f)) return null; _cb.diceOpen = f; const face = diceRoll(f, false), shown = typeof diceRollShow === "function" && diceRollShow([[f, face]], { now: true }); if (!shown) _cb.say = { text: _cbLogName(f) + " \u00b7 ROLLS " + diceFaceLabel(face), until: _cbF() + 150 }; _cbRefresh(); return face; }   // (THROWN: js/diceroll.js)
 function _cbDiceMark(f) { if (CARD_BATTLE.dice === false || typeof diceStateOf !== "function") return ""; const s = diceStateOf(f); return s ? ' data-dice="' + [diceLiveLabel(f), diceLinkOf(f) || "", cardBattleOpenRollReady(f) ? "roll" : ""].join("/") + '"' : ""; }   // (on its chip, so the fan is made again when its die changes)

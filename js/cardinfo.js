@@ -119,7 +119,7 @@ const CARD_INFO_TACTIC = {
     late_bloom:    ["With BACKLASH on the same attack the two make triple damage.", "Everyone else will have set the enemy up", "It could fall before its turn"],
     // no element
     raw_power:     ["It also switches off other cards' statuses on this attack, like SEEP's.", "You only want damage", "Its status is what you need"],
-    temper:        ["Each species has its own die. A better face lasts until it rolls again.", "The face it shows is a good one", "It is about to roll again"],
+    temper:        ["The first dice roll is in round 3. Before that it gives POWER instead: +25% damage this round.", "The face it shows is a good one", "It is about to roll again"],
     honed_edge:    () => { const s = _ciForms("slashing"); return ["Its attack card says the type." + (s.length ? " Slashing basic hits: " + _ciList(s.slice(0, 4)) + "." : ""), "Its attack is Slashing", "It is any other type: no bonus"]; },
     planted_feet:  ["1 hex more is often the difference between waiting and hitting first.", "An enemy is 1 hex out of reach", "It must walk next round"],
     dead_reckoning:["An enemy that walked may dodge: that roll is skipped. It is for attacks on 1 enemy.", "The enemy keeps moving", "The enemy stands still"],

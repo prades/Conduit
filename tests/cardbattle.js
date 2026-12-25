@@ -4581,13 +4581,19 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const all = Object.values(DICE_SURVIVAL).flatMap(S => Object.values(S.flavor).flat().concat(S.empty)).concat(Object.values(DICE_FAMILIES).map(F => F.signature)); o.n = all.length; o.never = all.filter(f => !o.you[f]); o.neverFoe = all.filter(f => !o.foe[f]); return o; })()`);
         same(r.bad.join(' | '), '', 'faults'); same(r.n, 36, 'the faces'); same(r.never.join(), '', 'never rolled by yours'); ok(r.rounds > 35, 'rounds: ' + r.rounds); ok(r.neverFoe.length < 8, 'never by theirs: ' + r.neverFoe);
     });
-    check('THE DICE IN A BATTLE (the owner, 2026-12-25): a face\'s energy goes onto the one that rolled it, whatever the bank holds; round 1 is one roll a side, yours on the follower you pick, once; round 3 all roll and links are made; a roll shows until the next one; a robot\'s dice energy goes on its form', () => {
-        const r = J(`(function(){ const o = {}, fo = diceFacesOf; const { f, a } = __deck(3), g = followers[1], h = followers[2]; CARD_BATTLE.dice = true; _cb.round = 1; _cbDiceBegin(); for (const u of followers) __enSet(u, []);
+    check('NO DICE BEFORE ROUND 3 (the owner, 2026-12-25: "no dice rolls until [...] the beginning of the third turn"): rounds 1 and 2 nobody rolls, you or the robot, no die says ROLL and a tap rolls nothing; round 3 everyone at once, both sides; TEMPER with no face yet gives POWER', () => {
+        const r = J(`(function(){ const o = {}; const { f, a } = __deck(3); CARD_BATTLE.dice = true; _cb.round = 1; _cbDiceBegin(); const n = () => [followers.filter(x => diceLiveFaces(x).length).length, _cb.foes.filter(x => diceLiveFaces(x).length).length].join('+');
+            _cbDiceRound(); o.r1 = n(); o.ready = followers.map(cardBattleOpenRollReady).join(); o.tap = String(cardBattleOpenRoll(f)); _cb.round = 2; _cbDiceRound(); o.r2 = n(); { const t = diceTemperApply(f); o.temper = !!(t && t.gained) + ':' + diceDamageMult(f, a); diceStateOf(f).faces = []; }
+            _cb.round = 3; _cbDiceRound(); o.r3 = n() === followers.length + '+' + _cb.foes.length; CARD_BATTLE.dice = false; cardBattleReset(); return o; })()`);
+        same([r.r1, r.r2, r.r3].join(), '0+0,0+0,true', 'who rolled, yours and theirs, by round'); same(r.ready + '|' + r.tap, 'false,false,false|null', 'no roll of yours to give'); same(r.temper, 'true:1.25', 'TEMPER before the first roll');
+    });
+    check('THE DICE IN A BATTLE (the owner, 2026-12-25): a face\'s energy goes onto the one that rolled it, whatever the bank holds; round 1\'s one roll a side (off since the same day, its switch on here), yours on the follower you pick, once; round 3 all roll and links are made; a roll shows until the next one; a robot\'s dice energy goes on its form', () => {
+        const r = J(`(function(){ const o = {}, fo = diceFacesOf; DICE_BATTLE.openRoll = true;   /* (round 1's roll, kept behind its switch) */ const { f, a } = __deck(3), g = followers[1], h = followers[2]; CARD_BATTLE.dice = true; _cb.round = 1; _cbDiceBegin(); for (const u of followers) __enSet(u, []);
             const force = (u, face) => { diceFacesOf = x => x === u ? [face] : fo(x); }, all = m => { diceFacesOf = x => m.has(x) ? [m.get(x)] : ['coil']; };
             _cbDiceRound(); o.foe = _cb.foes.filter(x => diceLiveFaces(x).length).length; o.mine0 = followers.filter(x => diceLiveFaces(x).length).length; o.ready = [f, g, h].map(cardBattleOpenRollReady).join();
             _cb.en.hand = ['fire']; force(g, 'banksfire'); o.roll = cardBattleOpenRoll(g); o.on = cardBattleEnergyOf(g).join() === g.element && _cb.en.hand.join() === 'fire'; o.again = [cardBattleOpenRoll(f), [f, g, h].map(cardBattleOpenRollReady).join()].join('|');
             _cb.round = 2; _cbDiceRound(); o.r2 = followers.concat(_cb.foes).filter(x => diceLiveFaces(x).length).length; _cb.round = 3; all(new Map([[f, 'power'], [g, 'coil'], [h, 'power']])); _cbDiceRound(); o.r3 = followers.every(x => diceLiveFaces(x).length); diceFacesOf = fo;
-            cardBattleReset();
+            cardBattleReset(); DICE_BATTLE.openRoll = false;
             { const { R, rob } = __rob('carrier_fire'); CARD_BATTLE.dice = true; _cbDiceBegin();
               force(R, 'banksfire'); const n0 = circuitEnergyOf(R).length; diceRoll(R, false); o.robEn = circuitEnergyOf(R).length - n0; diceFacesOf = fo; CARD_BATTLE.dice = false; cardBattleReset(); }
             return o; })()`);

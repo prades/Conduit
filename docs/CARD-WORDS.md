@@ -47,6 +47,7 @@ First mock-ups: `../design/cards/wording/pop-attune.jpg`, `pop-mark.jpg`, `pairs
 
 ## 5. Checked, and not
 
+- TEMPER's tip follows the dice's new start (round 3, build `2026-11-17ut`).
 - `tests/cardinfo.js`: every tactic, class, equip and energy card and every form's attacks have their words, short enough for the pane; the INSTINCT line is the rule's; in a real browser, in a battle: open on a tap, whole on the screen, beside its card, see-through; closed by a tap away, a second tap, a drag, the battle's end.
 - `tests/cardface.js`: every card's words on its real face, three lines at most.
 - The followers' own attack cards are in the script too: every Secondary and Ultimate (`js/cardshapes.js`, `js/cardults.js`, `js/techsecond.js`, `js/groundmoves.js`). Two fixes of fact on the way: TEAM cards are paid from the **bank** (their faces said "your hand"), and BLOCK halves **physical** damage (it said damage).
