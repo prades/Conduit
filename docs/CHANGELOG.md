@@ -4,26 +4,34 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
-### Build `2026-11-17uk` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17uj`) · DICE LEVELS WITH SHARDS, A ROLL LASTS UNTIL THE NEXT, ENERGY BACK IN THE DECK
+### Build `2026-11-17ul` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17uk`) · DICE LEVELS WITH SHARDS, A ROLL LASTS UNTIL THE NEXT, ENERGY BACK IN THE DECK
 - **The ask** (the owner): "put the energy back into the deck. But your followers draw it out systematically"; "whenever you roll the dice, the effect lasts for until you roll the dice again"; "upgrade the followers' dice outside of the battle [...] 50 to 100 shards each upgrade"; "Approve the list and both suggestions, start building".
 - **Energy:** the deck's energy is a battle's supply, pulled by your followers in squad order; spent, it is gone till the battle ends. Robots the same. What is left shows over your bank and on the robot's card.
 - **Dice:** a face lasts until the next roll. On a follower's die panel an effect goes up three levels, ◆50, ◆75, ◆100, six a die. The arena's robots have 0, 2, 4, 6 a form by stage. Removed: the 2-energy upgrade in battle, the roster's face swap.
 - **Fixed on the way:** a pull still on could drag a creature onto the hex another was walking to.
 - **Not verified:** played by a person; an iPad; the balance.
 
-### Build `2026-11-17uk`, the same push · THE SIX SPECIES' DICE KITS
+### Build `2026-11-17ul`, the same push · THE SIX SPECIES' DICE KITS
 - **The ask** (the owner): "start building the six dice kits", picked face by face in interviews the same day.
 - **Built:** 36 faces, six a species, with their effects for yours and the robots' (`js/dicekits.js`; `DICE-SPECIES-KITS.md`, "As built" the agent's readings). STEADY is gone: BALANCED carries its species' own empty face.
 - **Fixed on the way:** with all of your squad held inside a FROST MAW, END TURN was refused for want of an order and the battle could not go on; it now ends the turn.
 - **Not verified:** played by a person; an iPad; the balance.
 
-### Build `2026-11-17uk`, the same push (its upgrades and its decks without energy changed above, before it reached main) · DICE LINKS AND BUILDS, ENERGY FROM YOUR FOLLOWERS, THE EQUIP CARDS THAT WORK
+### Build `2026-11-17ul`, the same push (its upgrades and its decks without energy changed above, before it reached main) · DICE LINKS AND BUILDS, ENERGY FROM YOUR FOLLOWERS, THE EQUIP CARDS THAT WORK
 - **The ask** (the owner, 2026-12-25): dice energy onto the roller; one roll in round 1 on the follower you pick; upgrades for 2 energy; colour links; energy from the followers in slot order, no energy cards in battles; "get rid of the equip cards and just keep the equip cards that actually work"; "if you had designed cards as well, go ahead with those into the repo".
 - **Dice and energy:** `DICE-CORE.md`, its section "Links, builds, the first roll and dice energy". Robots the same. A starter deck is 13 cards (its 12 energy out), with 6 chips to evolve followers. A saved deck is read without its chips; the chips stay owned.
 - **Equip cards:** `EQUIP-CARDS-REWORK.md`, its last section, built. Cut: the 21 Mage auras and four Crystalline stat cards, each copy owned paid back once. Re-made in battle terms: the attack-speed, cooldown, meter and seconds cards, and the four card attacks (a third attack with an energy cost). New from the approved plan: DYNAMO, SPLIT BOLT, LEY LINE, RIPOSTE. The 18 Player cards are out for now, owned copies kept.
 - **Not verified:** played by a person; an iPad.
 - **No block twice in a row** (the owner: "you can't block twice in a row"): a creature that blocked last round cannot block this one, by BLOCK or a block card, either side's (`js/cardbattle.js` `cardBattleBlockTired`). Provisional readings: each creature by itself; BRACE keeps its two rounds; DEEP BURROW's passive block is not counted.
 - **Also** (2026-12-25): a RESONANCE card takes any energy (`js/decks.js` `RESONANCE_COST`). The six species' dice kits decided by interview: `DICE-SPECIES-KITS.md` (built, above).
+
+### Build `2026-11-17uk` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17uj`; stamped `ub` and `ui` on the branch first, names main's own builds took too) · THE POOLS' CASCADES ON THEIR WALLS
+- **The ask** (the owner, with a picture of the Main Hallway in 3D): "I need this display with all the hexagons on it to be moved to the wall along with the river. It should match up perfectly."
+- **The cause:** the pools' back edges were drawn by hand and not snapped with the floor's walls; the west pool's ran about 6 degrees off its wall (its cascade a tile out at one end, through the wall's corner at the other), the north pool's a third of a tile out and past its wall's end.
+- **Changed** (`design/maps/hex-ground-floor/furnishing.py`, then `node tools/hexfloor.js`): each pool's back is laid on its wall and each cascade stands on the wall over exactly the stretch the water touches (`FACILITY.md`, the hexagon ground floor, 2026-12-25). The west pool's cascade is 7 tiles long now (`cascadewall.7x1`; `hexequip.js` `CASCADE_USED` [7, 19]; `img/props/hexequip.png` baked again, every other piece's place on the sheet unchanged).
+- **Made files:** `design/maps/hex-ground-floor/furnishing.json` and `.svg`, `js/hexfloormap.js`, `design/props/out/hexequip.json`, `img/props/hexequip.png` and its WebP, `js/propatlas.js`, `js/imgmap.js`, `dist/conduit.js`, `play.html`, `dist/view3d.js`.
+- **Verified:** pictures of the 3D view before and after (four camera turns at the west pool, two at the north pool's end); **the full run** (140 suites, 14 min): one failing, `tests/cardbattle.js`, two checks. THUNDERSTORM out of a battle: the test's follower stands on the Main Hallway's middle open cell, which moved a row (two cells became water), and a palm stood between it and its target; the check now picks a spot in sight of its target (a test fix, the game's rules untouched). THE ROBOTS ROLL THEIR OWN INTELLIGENCE passed on both reruns (it fails now and then). `tests/cardbattle.js` rerun twice: all passing.
+
 
 ### Build `2026-11-17uj` · branch `claude/zen-cerf-3m8mq5` (over `ue` and main's `2026-11-17uh`) · A MAGE'S SECOND ATTACK REACHES 4 HEXES
 - **The ask** (the owner, 2026-12-25, to shortening the Mages' second attacks to 4 hexes for both sides): "Yeah, that'll probably be good".

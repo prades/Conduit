@@ -1195,7 +1195,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
                 pass(); o.n3 = n.length; o.gone = elementEffects.indexOf(e) < 0; pass(); o.n4 = n.length; } finally { undo(); }
             /* (the same storm out of a battle, in real time: its bolts counted by their own damage) */
             __fresh(1); CARD_BATTLE.on = false; elementEffects.length = 0; const g = followers[0]; g.evolved = 'thunderhead'; g.element = EVOLUTIONS.thunderhead.element; g.role = EVOLUTIONS.thunderhead.role; g._moltAt = -9999; energyFill(g); g.health = g.maxHealth = 1e6; g.ultimateCharge = 100;
-            const t = __ant(g.x + 2, g.y); t.health = t.maxHealth = 9999; let out = 0, bite = 0; const ad = applyDamage; applyDamage = function (u, amt, src) { if (src === g && bite && amt === bite) out++; return ad.apply(this, arguments); };
+            const t = __ant(g.x + 2, g.y); t.health = t.maxHealth = 9999; let out = 0, bite = 0;
+            /* (on a spot the target is in sight of: 2026-12-25, with the west pool's back laid on its wall, the room's middle cell moved a row and a palm stood between them) */
+            if (!_evoSees(g.x, g.y, t)) for (const c of partyRoomCells(partyCrystalRoom())) { g.x = c[0] + 0.5; g.y = c[1] + 0.5; t.x = g.x + 2; t.y = g.y; if (facilityWalkable(t.x, t.y, _fp.F) && _evoSees(g.x, g.y, t)) break; } const ad = applyDamage; applyDamage = function (u, amt, src) { if (src === g && bite && amt === bite) out++; return ad.apply(this, arguments); };
             try { o.outFired = followerUltFire(g); const e2 = fx('thunderstorm'); bite = e2 ? e2.bite : 0; for (let i = 0; i < 400; i++) { t.x = g.x + 2; t.y = g.y; __live(1); } } finally { applyDamage = ad; CARD_BATTLE.on = true; }
             o.out = out; return o; })()`);
         ok(r, 'no room'); same(JSON.stringify([r.played, r.life0, r.n1]), '[true,360,4]', 'played: the storm\'s own length, its bolts in its turn'); ok(r.frames >= 120 && r.frames <= 121 && r.ran1 === r.frames, 'its turn lasted its 2 s, the storm running each frame of it: ' + r.frames + ' frames, ' + r.ran1 + ' of the storm');
