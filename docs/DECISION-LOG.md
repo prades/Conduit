@@ -12,6 +12,12 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: QUILLSTONE is a GOLEM, in dark basalt (2026-12-25, build `2026-11-17ul`, branch `claude/sharp-meitner-whvn59`)
+- **Context:** the owner: "Let's look into quillstone should be a golem". QUILLSTONE, the fire Brawler, was SPINE-LEGGED, a black cut gem with pale lines on its edges.
+- **Decision (the owner, by question boxes):** "QUILLSTONE: species only" (GOLEM's d6 and ANCHOR, its row and lean, its cards), "No look change" to its shape, but "dark basalt, red crystals" and "Texture changes ok, could make it less robot looking"; then "Dark body"; of three drafts, "QUILLSTONE: C" (a coarse dark stone, deep red crystal quills, no cracks), "QUILLSTONE: keep stone spikes".
+- **Alternatives:** a new golem body (a stone humanoid, a rock beast, stone limbs, a living boulder), not taken; drafts A (its quills as they were) and B (glowing red cracks), not picked.
+- **Canonical:** `QUILLSTONE-GOLEM.md`. **Code:** `js/cards.js` `EQUIP_FORM_SUBCLASS`, `js/dicecore.js` `DICE_FORM_FAMILY`, `design/evolutions/forms15.js` No. 958 (`_basaltGem`, `_redCrystalMat`), `design/evolutions/bake.js`. **Open:** GOLEM's own rules (`OPEN-QUESTIONS.md`).
+
 ## DECISION: a Mage's Secondary reaches 4 hexes (2026-12-25, build `2026-11-17uj`)
 - **Context:** the Mages' basic shot stops at 3 hexes, but their Secondaries reached 4 to 7, so one could hit from across the field.
 - **Decision (the owner):** 4 hexes for every Mage's Secondary, on both sides ("Yeah, that'll probably be good", to the agent's proposal). Ultimates keep their own reach, since they take many rounds to pay for.

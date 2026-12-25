@@ -366,7 +366,7 @@ The elemental share of each form's main attack (the range runs from a wild to an
 | STATIC ORB | Brawler · electric | Drone | 0 | 25–33% |
 | JELLY RAM | Brawler · core | Jelly | 0 | 25–33% |
 | RIFT MIMIC | Brawler · flux | Jelly | 0 | 25–33% |
-| QUILLSTONE | Brawler · fire | Spine-legged | −1 | 21–29% |
+| QUILLSTONE | Brawler · fire | Golem since 2026-12-25 (Spine-legged before; `QUILLSTONE-GOLEM.md`) | +1 (Golem's, provisional; −1 before) | 21–29% as Spine-legged (not worked out again) |
 | SEEPER | Brawler · toxic | Spine-legged | −1 | 21–29% |
 | ELECTRO SKINK | Brawler · electric | Spine-legged (none until build `2026-11-08h`) | −1 | 21–29% (by the rule, as the other −1 Brawlers; not measured) |
 | THORNWHIP (built `2026-11-08j`; it was the lotus lantern) | Mage · bloom | Elemental | +2 | 82–87% |

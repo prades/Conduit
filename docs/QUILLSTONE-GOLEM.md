@@ -1,0 +1,34 @@
+# QUILLSTONE as a GOLEM, in basalt
+
+- **Status:** **Implemented**, build `2026-11-17ul` on the branch `claude/sharp-meitner-whvn59` (the owner, 2026-12-25; what was checked is in `CHANGELOG.md`). Its id stays `quillstone` (saves keep it), its element fire, its class Brawler. **Its species is GOLEM** (it was SPINE-LEGGED). **No move, ability or Ultimate changed.**
+- **Pictures:** `../design/evolutions/quillstone/rounds/round1.jpg` (the drafts as the owner saw them: the black gem as it was, then A, B and C in the game's 3D view).
+
+## 1. The owner's words, in order (2026-12-25)
+1. **"Let's look into quillstone should be a golem"**.
+2. By question boxes, each naming QUILLSTONE: what changes, **"QUILLSTONE: species only"**; of a new body shape, **"No look change"**; of what it is made of, **"QUILLSTONE: dark basalt, red crystals"**; of its quills, **"Texture changes ok, could make it less robot looking"**.
+3. While the first drafts were made: **"Dark body"**.
+4. Of the drafts (`round1.jpg`), by question boxes: **"QUILLSTONE: C"**; of its two front spikes, **"QUILLSTONE: keep stone spikes"**.
+
+## 2. The species (`js/cards.js` `EQUIP_FORM_SUBCLASS`, `js/dicecore.js` `DICE_FORM_FAMILY`)
+Everything a species decides follows GOLEM's rules as they are, the same as the five GOLEMs before it (Igloo Skater, Adobe, Hydra Stone, Rotshard, Stonepetal; `DICE-CORE.md`):
+- **Its die:** the GOLEM's stone d6, with its signature ANCHOR (pushes, pulls, knockback and a vortex's pull do not move it). It rolled the spine-leg d8 before.
+- **What hurts it** (`js/damage.js` `DMG_SUBCLASS`): GOLEM's row, weak to Earthquake and Projectile, resisting Slashing and Piercing. As SPINE-LEGGED it was weak to Crushing and Earthquake, resisting the same two. GOLEM's row is provisional (the Elemental row its first four forms had), as `DICE-CORE.md` says.
+- **Its lean** (`COMBAT.md` §7.7, `js/damage.js` `dmgLean`): GOLEM's +1 (ATK ×0.9, SP.ATK ×1.1), provisional with the row. It was −1 (ATK ×1.1, SP.ATK ×0.9). Its overall damage moves little (a lean moves stat from one side to the other); the share of its hits that is elemental grows.
+- **In a card battle:** SPINE-LEGGED's extra Instinct tick for a block that holds (`INSTINCT-BATTLES.md` §5b, §9.45) no longer applies to it; GOLEM has no battle trait of its own yet.
+- **Its species cards:** it wears GOLEM's, and there is no GOLEM card yet. The four SPINE-LEGGED cards (CHITIN SCALE, BARNACLE BRACER, PINCER CLAMP, TIDE SHELL) no longer fit it: on a saved QUILLSTONE wearing one, the game takes it off, as it does any card that stops fitting (`js/cards.js` `equipTick`, `equipValid`).
+- **The robots:** a robot's QUILLSTONE (TOASTY's, `js/circuit.js`) reads the same tables, so it is a GOLEM too; nothing of the robots' own changed.
+- The roster's species tag, filter and group, the species layer on its card frame and the catalog read the table, so they say GOLEM.
+
+## 3. The look (`../design/evolutions/forms15.js` No. 958; No. 927 before it)
+- **Unchanged:** No. 927's shape (the low, eight-sided cut gem crawling on hidden feet), the red quills where they were, its two front spikes in the body's own colour, and every move as the game plays it (the dive, QUILL BURST, EMBER SLASH, QUILLSTORM).
+- **Its body is dull dark basalt:** charcoal stone, rough and matte, with a coarse grain of pits and specks; its facets knocked a little out of true, so it is no longer a perfect machined shape; no pale lines along its edges (what made it look like a robot). The two front spikes are the same stone.
+- **Its quills are deep red crystals,** with a sheen (they were orange-red shards).
+- **The 2D sheet** (`img/evo/quillstone.png`, baked by `design/evolutions/bake.js`, cropped by `crop_sheets.js`; what the roster's picture is drawn from): the baker's studio light is brighter than the game's, so the stone is darkened there (`_basaltGem`, `bakeDark`) to read as dark as the 3D body. Its catalog picture was taken again (`node tools/catalogshots.js form:quillstone`).
+
+## 4. The agent's, provisional
+The stone's colour (`#3d3a37`), its grain, how far the facets are moved, the crystals' red and sheen, the baker's darkening (×0.3).
+
+## 5. Open, for the owner
+- **GOLEM's own rules:** its damage row, its lean and a card-battle trait of its own are still the provisional ones (`DICE-CORE.md`, `OPEN-QUESTIONS.md`). They now decide six forms, a Brawler among them.
+- **Its attack card picture** (`img/cards/attack/quillstone_ember_slash.png`, `ATTACK-CARD-ART.md`) still shows the black gem; a new one waits for the owner's approval of a draft.
+- No GOLEM species card exists, so QUILLSTONE has no species card to wear.

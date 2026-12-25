@@ -47,18 +47,19 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         for (const id of ['igloo','adobe','hydrastone','rotshard']) same(run(`diceCoreOf({ evolved: '${id}' }).family`), 'golem', id + ' is golem (owner 2026-12-24)');
         for (const id of ['sundew','voidstar','hornshell','dustjaw','hammerslug']) same(run(`diceCoreOf({ evolved: '${id}' }).family`), 'mollusk', id + ' is mollusk d10 (real species table)');
         same(run(`diceCoreOf({ evolved: 'coralcrab' }).family`), 'golem', 'Stonepetal moved spine-legged -> golem (owner 2026-12-24)');
+        same(run(`diceCoreOf({ evolved: 'quillstone' }).family`), 'golem', 'Quillstone moved spine-legged -> golem (owner 2026-12-25)');
         same(run(`diceCoreOf({ evolved: 'hovershell' }).family`), 'jelly', 'Manta Ray moved mollusk -> jelly soft-gel d10 (owner 2026-12-24)');
         // dice family follows EQUIP_FORM_SUBCLASS for every form (drone d12, expert 2026-12-24)
         const mismatch = J(`Object.entries(EQUIP_FORM_SUBCLASS).filter(([id, sub]) => DICE_FORM_FAMILY[id] !== (sub === 'spinelegged' ? 'spineleg' : sub)).map(([id]) => id)`);
         same(mismatch.join(), '', 'dice mapping follows real species table: ' + mismatch.join());
         const counts = J(`Object.values(EQUIP_FORM_SUBCLASS).reduce((n, s) => (n[s] = (n[s] || 0) + 1, n), {})`);
-        same(JSON.stringify(counts), JSON.stringify({ spinelegged: 6, drone: 4, jelly: 4, elemental: 4, mollusk: 5, golem: 5 }), 'species counts');
+        const so = o => JSON.stringify(Object.keys(o).sort().reduce((m, k) => (m[k] = o[k], m), {})); same(so(counts), so({ spinelegged: 5, drone: 4, jelly: 4, elemental: 4, mollusk: 5, golem: 6 }), 'species counts (Quillstone golem since 2026-12-25)');
         for (const id of ['staticorb','rimestar','divepod','thermite']) {
             same(run(`equipSubclassOf({ evolved: '${id}' })`), 'drone', id + ' is drone');
             same(run(`diceCoreOf({ evolved: '${id}' }).family`), 'drone', id + ' drone d12'); }
         same(run(`equipSubclassOf({ evolved: 'igloo' })`), 'golem', 'roster species igloo golem');
         same(run(`equipSubclassOf({ evolved: 'rotshard' })`), 'golem', 'roster species rotshard golem');
-        same(run(`diceCoreOf({ evolved: 'quillstone' }).family`), 'spineleg', 'Quillstone');
+        same(run(`diceCoreOf({ evolved: 'seeper' }).family`), 'spineleg', 'Seeper');
         same(run(`diceCoreOf({ evolved: 'jellyram' }).family`), 'jelly', 'Jelly Ram');
         same(run(`diceCoreOf({ evolved: 'thunderhead' }).family`), 'elemental', 'Thunderhead');
         same(run(`diceCoreOf({}).unformed`), true, 'unevolved unformed');
@@ -164,7 +165,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
     check('bonus rolls stack uncapped beside the scheduled face and can land COIL; multipliers multiply', () => {
         const out = J(`(function(){ diceBattleBegin(3);
-            const a = { evolved: 'quillstone', element: 'fire', role: 'brawler', playStyle: 'aggressive' };
+            const a = { evolved: 'seeper', element: 'toxic', role: 'brawler', playStyle: 'aggressive' };   // (a spine-leg d8, with its PIERCE face: the Seeper since the Quillstone became a GOLEM, 2026-12-25)
             const faces = diceFacesOf(a); const at = face => () => (faces.indexOf(face) + 0.5) / faces.length;
             diceRoll(a, false, at('pierce')); diceBonusRoll(a, at('coil')); diceBonusRoll(a, at('double'));
             const live = diceLiveFaces(a).map(f => f.face), mult = diceDamageMult(a);
@@ -256,7 +257,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const tf = diceFacesOf(tank); diceRoll(tank, false, () => (tf.indexOf('block') + 0.5) / tf.length);
             const caut = { evolved: 'hammerslug', element: 'core', role: 'brawler', playStyle: 'defensive' };
             const cf = diceFacesOf(caut); diceRoll(caut, false, () => (cf.indexOf('block') + 0.5) / cf.length);
-            const reck = { evolved: 'quillstone', element: 'fire', role: 'brawler', playStyle: 'aggressive' };
+            const reck = { evolved: 'seeper', element: 'toxic', role: 'brawler', playStyle: 'aggressive' };   // (the Seeper: see above)
             diceTick(reck, 6, 'ko'); diceUpgradeApply(reck, 'longface');
             const rf = diceFacesOf(reck);
             diceRoll(reck, false, () => (rf.indexOf('fumble') + 0.5) / rf.length);

@@ -134,6 +134,13 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## QUILLSTONE a GOLEM: GOLEM's own rules (2026-12-25, build `2026-11-17ul`; `QUILLSTONE-GOLEM.md`)
+QUILLSTONE is a GOLEM since 2026-12-25 (the owner: "quillstone should be a golem", "species only"), so GOLEM's provisional rules now decide six forms, a Brawler among them:
+1. **GOLEM's damage row** (weak to Earthquake and Projectile, resisting Slashing and Piercing: the Elemental row the first four had) and **its lean** (+1, toward SP.ATK). For QUILLSTONE this moved its lean from −1 to +1 and its weakness from Crushing to Projectile. Keep them, or give GOLEM a row and a lean of its own?
+2. **A card-battle trait for GOLEM** (`INSTINCT-BATTLES.md` §5b has one for each of the first five species; GOLEM has its die's ANCHOR only). QUILLSTONE lost SPINE-LEGGED's extra tick for a block that holds.
+3. **A GOLEM species card:** none exists, so QUILLSTONE has no species card to wear (the four SPINE-LEGGED cards no longer fit it).
+4. **QUILLSTONE's attack card picture** still shows the black gem: redraw it in basalt (a draft for the owner to approve, `ATTACK-CARD-ART.md`)?
+
 ## How far the Mages' second attacks reach (**Answered 2026-12-25**, build `2026-11-17uj`)
 4 hexes for every Mage, yours and the robots'; the Ultimates keep theirs. `CARD-BATTLES.md` §2.92b.
 

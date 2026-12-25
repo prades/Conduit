@@ -4,6 +4,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
+### Build `2026-11-17ul` · branch `claude/sharp-meitner-whvn59` · QUILLSTONE IS A GOLEM, IN DARK BASALT
+- **The ask** (the owner): "Let's look into quillstone should be a golem"; by question boxes, "species only", "No look change", "dark basalt, red crystals", "Texture changes ok, could make it less robot looking", "Dark body"; of three drafts in the game's 3D view, "QUILLSTONE: C", "keep stone spikes".
+- **Changed, its species** (`js/cards.js` `EQUIP_FORM_SUBCLASS`, `js/dicecore.js`): GOLEM, not SPINE-LEGGED. So, by GOLEM's rules as they are: the stone d6 with ANCHOR (not the spine-leg d8); weak to Earthquake and Projectile (not Crushing and Earthquake), still resisting Slashing and Piercing; its lean +1 (not −1); no extra Instinct tick for a block that holds; the four SPINE-LEGGED cards no longer fit it (a saved one wearing one has it taken off), and there is no GOLEM card. A robot's QUILLSTONE (TOASTY's) reads the same tables. Its moves, ability and Ultimate are unchanged.
+- **Changed, its look** (`design/evolutions/forms15.js` No. 958, in place of No. 927; `bake.js`): the same shape and moves, its body dull dark basalt (rough grain, facets a little out of true, no pale edge lines), its quills deep red crystals, its front spikes stone. The 2D sheet baked again and cropped (`img/evo/quillstone.png`, `js/evopack.js`; the stone darkened for the baker's brighter light), its catalog picture taken again.
+- **Tests changed** (they used QUILLSTONE as the spine-legged example; a Seeper now, or GOLEM's values): `cards`, `damage`, `dicecore`, `cardbattle`, `equipnow`, `series2abilities`, `speciesart`.
+- **Verified:** the drafts and the build seen in the game's 3D view (`design/evolutions/quillstone/rounds/round1.jpg`), the 2D sheet and the catalog picture looked at; the suites above and the full run (below).
+- **Open:** GOLEM's own row, lean, battle trait and card; QUILLSTONE's attack card picture still the black gem (`OPEN-QUESTIONS.md`, `QUILLSTONE-GOLEM.md` §5).
+
+
 ### Build `2026-11-17uk` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17uj`; stamped `ub` and `ui` on the branch first, names main's own builds took too) · THE POOLS' CASCADES ON THEIR WALLS
 - **The ask** (the owner, with a picture of the Main Hallway in 3D): "I need this display with all the hexagons on it to be moved to the wall along with the river. It should match up perfectly."
 - **The cause:** the pools' back edges were drawn by hand and not snapped with the floor's walls; the west pool's ran about 6 degrees off its wall (its cascade a tile out at one end, through the wall's corner at the other), the north pool's a third of a tile out and past its wall's end.

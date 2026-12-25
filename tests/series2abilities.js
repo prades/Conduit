@@ -42,8 +42,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.map(x => x[2]).join(), 'SHELL BLOCK,REGROWTH,NOVA,OVERCLOCK,ABSORB,DOUBLE CHARGE', 'their words');
         same(J(`Object.values(EQUIP_CARDS).filter(c => c.pack === 'series2' && c.rarity === 'prototype' && !c.ability).map(c => c.aura ? 'aura' : c.opportunity ? 'opportunity' : c.kind === 'player' ? 'player' : c.attack ? 'attack' : c.tactic ? 'tactic' : c.id).join()`), 'attack,attack,attack,attack,aura,aura,aura,aura,aura,aura,aura,tactic,tactic,opportunity,' + Array(18).fill('player').join(), 'the Prototypes without an ability (the four card attacks, the seven Prototype auras with BLOOM\'s EVERBLOOM CROWN, the opportunity card and the 18 Player cards (21 till three were retired, 2026-12-11) with BLOOM\'s three, build 2026-11-09a: tests/bloomcards.js)');
     });
-    check('TIDE SHELL on a Crustacean (a Quillstone): an enemy\'s hit is BLOCKED whole; the next one lands; 8 s after the block the shell is ready again; on a follower it does not fit (a Jelly Ram) it blocks nothing', () => {
-        const r = J(`(function(){ __fresh(); frame = 1000; const q = __wear('quillstone', 'tide_shell', 0, 0), a = __ant(1, 0), o = {};
+    check('TIDE SHELL on a Crustacean (a Seeper; the Quillstone till it became a GOLEM, 2026-12-25): an enemy\'s hit is BLOCKED whole; the next one lands; 8 s after the block the shell is ready again; on a follower it does not fit (a Jelly Ram) it blocks nothing', () => {
+        const r = J(`(function(){ __fresh(); frame = 1000; const q = __wear('seeper', 'tide_shell', 0, 0), a = __ant(1, 0), o = {};
             let h = q.health; applyDamage(q, 30, a); o.first = [Math.round(h - q.health), __said('BLOCKED')]; h = q.health; applyDamage(q, 30, a); o.second = Math.round(h - q.health) > 0;
             frame += 470; h = q.health; applyDamage(q, 30, a); o.early = Math.round(h - q.health) > 0; frame += 480; h = q.health; applyDamage(q, 30, a); o.again = Math.round(h - q.health);
             const j = __wear('jellyram', 'tide_shell', 3, 0); h = j.health; applyDamage(j, 30, a); o.notFit = Math.round(h - j.health) > 0; return o; })()`);

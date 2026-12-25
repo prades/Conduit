@@ -2081,11 +2081,11 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.one = (applyDamage(f, 10, a), t()); o.two = (applyDamage(f, 10, a), t()); o.open = (applyDamage(g, 10, a), t()); o.tick = (applyDamage(f, 5, null), t()); o.own = (applyDamage(f, 5, g), t());
             f._cbPerfect = true; o.perfect = (applyDamage(f, 10, a), t());
             const M = globalThis.cardBattleMod; globalThis.cardBattleMod = () => ({ pierce: true }); o.pierce = (applyDamage(f, 10, a), t()); globalThis.cardBattleMod = () => ({ breaks: true }); o.broke = (applyDamage(f, 10, a), t()); o.blockAfter = f._cbBlock; globalThis.cardBattleMod = M;
-            f._cbBlock = true; f.evolved = 'quillstone'; o.spine = (applyDamage(f, 10, a), t()); o.sub = equipSubclassOf(f);
+            f._cbBlock = true; f.evolved = 'seeper'; o.spine = (applyDamage(f, 10, a), t()); o.sub = equipSubclassOf(f);   /* (the Seeper: the Quillstone was the spine-legged one here till it became a GOLEM, 2026-12-25) */
             CARD_BATTLE.instinct = false; o.off = (applyDamage(f, 10, a), cardBattleInstinct().ticks + (cardBattleInstinct().level - INSTINCT.start) * 3); CARD_BATTLE.instinct = true; return o; })()`);
         same(r.one, 1, 'a blow on a blocker: 1'); same(r.two, 2, 'each blow'); same(r.open, 2, 'not blocking: none'); same(r.tick, 2, 'a burn\'s tick (nobody strikes): none'); same(r.own, 2, 'from your own side: none');
         same(r.perfect, 3, 'PERFECT BLOCK: the blow stopped, still a block that held'); same(r.pierce, 3, 'PIERCE goes through: none'); same(r.broke, 3, 'GUARD BREAK: none'); same(r.blockAfter, false, 'the block broken');
-        same(r.sub, 'spinelegged', 'the Quillstone is SPINE-LEGGED'); same(r.spine, 5, 'SPINE-LEGGED: 2 (whole ticks, 2026-12-20)'); same(r.off, 5, 'Instinct off: nothing earned');
+        same(r.sub, 'spinelegged', 'the Seeper is SPINE-LEGGED'); same(r.spine, 5, 'SPINE-LEGGED: 2 (whole ticks, 2026-12-20)'); same(r.off, 5, 'Instinct off: nothing earned');
     });
     check('A LEVEL-UP IS ONLY THE BIGGER DRAW (the owner, 2026-12-19: "No choice, just draw"; the choice of 2026-12-04 removed): a level earned owes nothing, the enemies\' phase goes straight to your round (no "pick" turn, no panel), the meters as they were; a new battle starts from level 1', () => {
         const r = J(`(function(){ const o = {}; const { f, a } = __inst(2); const g = followers[1]; for (const u of followers) u.ultimateCharge = 10; a.burning = a.slowed = a.stunned = a.glitched = a.weakened = 0;
