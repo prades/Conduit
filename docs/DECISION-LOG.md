@@ -12,6 +12,12 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: no play style picked is BALANCED, the die too (2026-12-25, build `2026-11-17ua`)
+- **Context:** INFO could say CAUTIOUS under a follower's name (its die, from its personality) and "Play style: BALANCED" below.
+- **Decision (the owner):** "BALANCED everywhere", of a follower whose style was never picked. Passed over: its personality everywhere.
+- **Effect:** such Brawlers lose the RECKLESS die (DOUBLE, FUMBLE), half such Mages the CAUTIOUS one, until a style is picked. The robots' forms are left as they were: not asked of (`OPEN-QUESTIONS.md`).
+- **Supersedes** the personality fallback of 2026-12-24 for the player's followers. **Canonical:** `DICE-CORE.md`. **Code:** `js/dicecore.js` `diceTraitOf`. **Test:** `tests/dicecore.js`.
+
 ## DECISION: a robot throws away a card it could not use when its hand is full (2026-12-25, build `2026-11-17tz`, branch `claude/element-chart`)
 - **Context:** the CORE CARRIER could play no card in a whole battle. At Instinct 1 a hand holds one card; it drew BACKLASH (only once its form is struck), nobody struck it, its blocked attacks earned no Instinct, and it could discard only a card it could not pay for.
 - **Decision** (the owner: "Yes"): with its hand full and no card played that round, a robot dulls one card and draws another next round. Every robot; a CHANNELER saving on purpose keeps its hand.
