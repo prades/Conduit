@@ -1,6 +1,6 @@
 # The species' dice kits, by interview
 
-**Status: Designed in part, nothing built.** The owner, 2026-12-25, of a flat list of discounts for the empty face: "Not a fan of that, need interviews, for each species and they're whole dice kit"; "consult a crack team of species, analyst, both fictional and ecological [...] I want them to be specific to the species that's conducting it". The team's reports: `../design/dice/ecology.md`, `fiction.md`, `options.md` (every option offered). The numbers in the options are placeholders.
+**Status: Designed (all six, 2026-12-25), nothing built.** Next: the build, after the push of build `ts`'s work (the owner: "Push, then build"). The owner, 2026-12-25, of a flat list of discounts for the empty face: "Not a fan of that, need interviews, for each species and they're whole dice kit"; "consult a crack team of species, analyst, both fictional and ecological [...] I want them to be specific to the species that's conducting it". The team's reports: `../design/dice/ecology.md`, `fiction.md`, `options.md` (every option offered). The numbers in the options are placeholders.
 
 **Rules decided**
 - The empty face makes something cheaper, a different thing for each species ("I like the dynamic of modify cards costing less for that empty face, and it'd be different for each").
@@ -58,11 +58,12 @@
 | Unique | ON DISPLAY | its attack counts as its own element or the last that hit it, whichever works better |
 | Empty | PASSES IT ON | the next MODIFY card costs 1 less on it and 1 less on one ally beside it (the species that shares) |
 
-## DRONE (in progress)
+## DRONE (decided 2026-12-25)
 | Slot | Pick | What it does |
 |---|---|---|
 | AGGRESSION | ONE TRACK | 30% harder on the same enemy it attacked last time |
 | MOVEMENT | DOCKS ON | it can fly to any free hex beside an ally within 5 hexes |
 | BRACE | REROUTES POWER | each energy on it cuts damage by 10%, up to 30% |
-
-**Open:** the drone's ESCAPE (the first three options turned down), unique and empty faces.
+| ESCAPE | GAINS ALTITUDE | attacks from right beside it miss; only attacks from 2 or more hexes away can hit it |
+| Unique | SEEN IT BEFORE | if the last enemy to hit it uses the same kind of attack on it again, that hit does half (in LOCK-ON's place) |
+| Empty | NOTHING WASTED | if its attack misses or is blocked, the energy spent on it comes back |
