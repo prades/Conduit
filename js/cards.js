@@ -14,7 +14,7 @@
 //             where the follower's numbers are made from its base (js/levels.js _applyFollowerLevel: attack, SP.ATK, defense, maximum health; js/combat.js followerRest: the rest between attacks; js/helpers.js applyDamage: the damage it deals),
 //             so it is never saved, never added twice, and comes off with the card (equipRefresh). A proc (equipOnHit, from applyDamage) rolls once for each hit a follower lands and sets a status on the target (js/combat.js) that is refreshed, never stacked.
 //   SUBCLASS  a tag on each evolved form (EQUIP_FORM_SUBCLASS, the user's roster chart): spine-legged (it was crustacean), mollusk, elemental, drone or jelly. An egg has none until it evolves, nor do the ten retired forms. It decides nothing yet: it is for the cards to classify by.
-//   SLOTS     every follower has two (f.cards = [id | null, id | null]); the player has two, for PLAYER cards (equipPlayer). A unit cannot wear the same card twice; any number of units can wear the same card, because a card is a TYPE you own, never used up.
+//   SLOTS     every follower has two (f.cards = [id | null, id | null]); the player has two, for PLAYER cards (equipPlayer). A unit cannot wear the same card twice; in the players' game a card is on ONE creature at a time (the owner, 2026-12-25: "Move it over"; equipOneEach): put on another, it comes off the first. (Without the decks, the old game: any number of units can wear the same card, a card being a TYPE you own, never used up.)
 //   FITS      a card is one kind: ELEMENT (a follower of that element), CLASS (a follower of that role: brawler, mage or technician; a Mage's AURA names an element too, and is worn by a Mage of that element), SUBCLASS (a follower of that
 //             subclass) or PLAYER (the player's slots, and nothing else: a ROLE for one of the player's classes, awake while you are that class, asleep in its slot while you are another; EQUIP_PLAYER_CARDS, js/playercards.js).
 //             The UNIVERSAL kind (any follower, and the player) is retired (the owner, 2026-11-02; docs/UNIVERSAL-AND-PLAYER-CARDS.md).
@@ -908,6 +908,7 @@ function equipSpecialPut(f, id) {   // (id null empties it); true when it change
     if (!f) return false;
     if (id == null) { if (!f.special) return false; f.special = undefined; return true; }
     if (f.special === id || equipSpecialWhyNot(f, id)) return false;
+    if (equipOneEach()) equipTakeOff(id, f);
     f.special = id; return true;
 }
 function equipSpecial(f) { const c = f && f.special ? equipCard(f.special) : null; return c && c.attack && !equipFit(f, c) ? c : null; }   // the card attack it fights with, or null
@@ -1033,7 +1034,41 @@ function equipPut(f, slot, id) {
     const c = equipSlots(f);
     if (id == null) { if (!c[slot]) return false; c[slot] = null; f.cards = c[0] || c[1] ? c : undefined; equipRefresh(f); return true; }
     if (equipWhyNot(f, id, slot) || c[slot] === id) return false;
+    if (equipOneEach()) equipTakeOff(id, f);   // (from whoever had it)
     c[slot] = id; f.cards = c; equipRefresh(f); return true;
+}
+// ── ONE CREATURE AT A TIME (the owner, 2026-12-25: "when you're equipping a card, make sure that it shows you items that are equipped to other creatures that you can equip to the creature that you're
+// adjusting"; asked what a tap on one does, of moving it over, both wearing it, or a swap: "Move it over"). In the players' game (the decks: decksInGame) a card is on one creature: put on another it comes
+// off the first, whose slot is left empty. A creature that has fallen and is on its way back keeps its cards (its entry in respawnQueue), and they can be taken from it the same. A game saved when several
+// could wear one card: one keeps it (equipOneEachSettle), the rest lose it, and the screen says so. Your own slots take Player cards only, so they never meet a follower's.
+function equipOneEach() { return typeof decksInGame === "function" && decksInGame(); }
+function _equipHolds(w, id) { return !!w && !w.sacrificed && (w.special === id || (Array.isArray(w.cards) && (w.cards[0] === id || w.cards[1] === id))); }
+// who else wears it (a follower, or the entry of one on its way back), or null; `not`: the creature being dressed
+function equipWearer(id, not) {
+    if (typeof followers !== "undefined") for (const f of followers) if (f !== not && _equipHolds(f, id)) return f;
+    if (typeof respawnQueue !== "undefined") for (const e of respawnQueue) if (e !== not && _equipHolds(e, id)) return e;
+    return null;
+}
+// off everyone but `not`; how many it came off
+function equipTakeOff(id, not) {
+    let n = 0;
+    const off = (w, live) => { if (w === not || !_equipHolds(w, id)) return; if (w.special === id) w.special = undefined; const c = w.cards;
+        if (Array.isArray(c)) { const k = [c[0] === id ? null : c[0] || null, c[1] === id ? null : c[1] || null]; w.cards = k[0] || k[1] ? k : undefined; } n++; if (live) equipRefresh(w); };
+    if (typeof followers !== "undefined") for (const f of followers) off(f, true);
+    if (typeof respawnQueue !== "undefined") for (const e of respawnQueue) off(e, false);
+    return n;
+}
+// a game saved before the rule: of the creatures wearing one card, the first in the roster's order keeps it (the squad, then the evolved, then the highest level: the agent's, PROVISIONAL); how many cards came off
+const _equipSeen = new Set();
+function equipOneEachSettle() {
+    if (!equipOneEach() || typeof followers === "undefined") return 0;
+    _equipSeen.clear(); let twice = null;
+    const see = id => { if (!id) return; if (_equipSeen.has(id)) (twice = twice || []).push(id); else _equipSeen.add(id); };
+    for (const f of followers) if (f && (f.cards || f.special)) { if (f.cards) { see(f.cards[0]); see(f.cards[1]); } see(f.special); }
+    if (!twice) return 0;
+    let n = 0; for (const id of new Set(twice)) { const on = followers.filter(f => _equipHolds(f, id)); if (typeof _ccStripSort === "function" && typeof partyIsMember === "function") on.sort(_ccStripSort); n += equipTakeOff(id, on[0]); }
+    if (n && typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "A CARD IS ON ONE CREATURE AT A TIME NOW · " + n + " CAME OFF", color: "#ffe733", life: 300, vy: -0.12, size: 14 });
+    return n;
 }
 // ── EQUIP NOW (build 2026-11-07rr; js/cardsui.js equipNowOpen): a card put on from the CARDS screen (the collection, or a pack just opened) onto a follower's slot, its SPECIAL ATTACK, or one of yours ──
 // The slot's own rules decide (equipWhyNot, equipSpecialWhyNot, equipPlayerWhyNot), with one more way in: a card kept for good that is not in the hand is TAKEN INTO THE RUN as it goes on, while the hand has room
@@ -1469,6 +1504,7 @@ const _equipAuraPt = { x: 0, y: 0 };
 function equipTick(force) {
     if (!force && typeof frame === "number" && frame % EQUIP.every) return;
     if (typeof followers !== "undefined") for (const f of followers) if (f && (f.cards || f.special)) { equipValid(f); if (!f.dead && f.cards) _equipAbilityTick(f); }
+    equipOneEachSettle();   // (a game saved when several could wear one card: after the cards that no longer fit came off)
     { const kept = [null, null]; for (let i = 0; i < EQUIP.playerSlots; i++) { const id = equipPlayer[i]; if (id && !_equipPlayerWhy(id, i, kept, true)) kept[i] = id; } for (let i = 0; i < EQUIP.playerSlots; i++) if (equipPlayer[i] !== kept[i]) equipPlayer[i] = kept[i]; }   // (each slot against those before it: of two that clash the first stays; a role asleep stays)
     _equipAuraTick();   // (after the cards that no longer fit came off)
     equipRefundTick();
