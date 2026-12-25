@@ -23054,7 +23054,7 @@ function diceTraitOf(u) {
         return "reckless";
     if (ps === "balanced")
         return "balanced";
-    const p = u && u.personality;
+    const p = u && u.isRival ? u.personality : null;
     if (p === "cautious")
         return "cautious";
     if (p === "aggressive" || p === "wild")

@@ -12,6 +12,12 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: no play style picked is BALANCED, the die too (2026-12-25, branch `claude/friendly-thompson-w581x0`, not stamped)
+- **Context:** INFO could say CAUTIOUS under a follower's name (its die, from its personality) and "Play style: BALANCED" below.
+- **Decision (the owner):** "BALANCED everywhere", of a follower whose style was never picked. Passed over: its personality everywhere.
+- **Effect:** such Brawlers lose the RECKLESS die (DOUBLE, FUMBLE), half such Mages the CAUTIOUS one, until a style is picked. The robots' forms are left as they were: not asked of (`OPEN-QUESTIONS.md`).
+- **Supersedes** the personality fallback of 2026-12-24 for the player's followers. **Canonical:** `DICE-CORE.md`. **Code:** `js/dicecore.js` `diceTraitOf`. **Test:** `tests/dicecore.js`.
+
 ## DECISION: the week's screens in one glass, with the glass gems (2026-12-25, branch `claude/friendly-thompson-w581x0`, build `2026-11-17ty`)
 - **Context:** the owner: "Can you go through all of the UI designs that were conducted within the last week and make adjustments to them that best suits the direction you would have taken? Give me some juicier icons and fix it up in that glass aesthetic that you have got me addicted to."
 - **Decision:** the direction is the agent's by the owner's word: one icon set for every screen, one head and tab shell for the card screens, one gold glass for what is chosen, the last flat panels in glass. Looks only; no rule, number or save changed.

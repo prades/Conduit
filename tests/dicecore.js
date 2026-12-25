@@ -239,7 +239,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(run(`diceTraitOf({ playStyle: 'balanced' })`), 'balanced', 'balanced');
         same(run(`diceTraitOf({ playStyle: 'aggressive' })`), 'reckless', 'aggressive');
         same(run(`diceTraitOf({ playStyle: 'tank' })`), 'tank', 'tank');
-        same(run(`diceTraitOf({ personality: 'cautious' })`), 'cautious', 'personality fallback');
+        // the owner, 2026-12-25: "BALANCED everywhere": a follower of yours with no play style picked, whatever its personality; the roster says the same
+        for (const p of ['cautious', 'aggressive', 'wild']) same(run(`diceTraitOf({ isFollower: true, personality: '${p}' })`), 'balanced', 'none picked, ' + p);
+        same(run(`diceTraitOf({ isFollower: true, personality: 'wild', playStyle: 'defensive' })`), 'cautious', 'the style picked, not its personality');
+        same(run(`diceTraitOf({ isFollower: true, isRival: true, personality: 'cautious' })`) + run(`diceTraitOf({ isFollower: true, isRival: true, personality: 'wild' })`), 'cautiousreckless', 'a robot\'s form as before: its personality');
         same(run(`diceTraitOf({})`), 'balanced', 'unset is balanced');
         same(run(`DICE_TRAITS[diceTraitOf({ playStyle: 'tank' })].label`), 'TANK', 'label');
     });
