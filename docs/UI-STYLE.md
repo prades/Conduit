@@ -724,3 +724,13 @@ The owner, 2026-11-11: "Can we make a distinction between phones and like my iPa
 
 ## Uniformity (the owner, 2026-12-25; a rule for every screen)
 "Notice you've lost the idea of uniformity. I like to have all of these different elements of the display to be in fitted little blocks of the screen or the window. That way, one element that helps identify a similar element isn't drastically larger or smaller. It needs to be the same size." Things of one kind stand in blocks of one size, their parts at the same places in each; words fit the block, the block does not grow with its words. First kept in the dice's throw (`DICE-CORE.md`); the other screens have not been gone through for it.
+
+### The uniform battle screen (a draft; **Proposed**, nothing built; the owner, 2026-12-25: "draft the uniform battle screen")
+Pictures: `../design/ui/battle-uniform/` (`now-1180.jpg`, `draft-a-1180.jpg`, `draft-a-1024.jpg`). The draft is drawn over the real game by `draft-overlay.js` there (run in a page, it hides the battle's own pieces and draws these); the game itself is unchanged.
+- **Two sizes of block, one column width** (288 px; 272 on an old iPad's 1024): a **plate**, 72 px tall, and a **bar**, 44 px tall. 8 px between blocks, 12 px to the screen's edge.
+- **Every plate is laid out the same:** a picture (56 px) on the left, three lines in the middle (name; health; what its die shows), a slot on the right (44 px: its energy as pips, against its Ultimate's cost). You, each of your followers, the robot and each of its forms are all plates. The level is a badge on the picture.
+- **Your side bottom left:** your energy plate (Instinct's ring, its arc the ticks to the next level; the bank's orbs; what the deck has left), YOU, your followers. **The enemy's side top right, the same five plates.** Its forms' floating tags in the fight are gone from the draft: they are in their plates.
+- **Bars:** the turn (top middle), the camera's four buttons (one bar cut in four), BATTLE LOG, FORFEIT and END TURN (one size; END TURN gold).
+- **The hand:** every card the same size, upright, side by side, on the bottom margin.
+- **Changed from decisions already made, for the owner to confirm:** the squad shelf's lean and the plates' stagger (2026-12-21) are straightened; the three buttons' stepped sizes are one size; the fan's tilt is gone; the robot's big card is two plates; the log's slab holds two lines, not four.
+
