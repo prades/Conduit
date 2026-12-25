@@ -5001,7 +5001,7 @@ function cardBattleDragUnit(ev, f, el) {
 //   A TAP        it is picked to move: every hex it can walk to this round lit (js/cardshapes.js _csDrawWalk), its own hex ringed gold. A tap on a lit hex is its MOVE order (as its plate dragged
 //                there, cardBattleDragUnit); a tap anywhere else puts it down; a tap on it again too; a tap on another of yours picks that one. One that cannot move now says why.
 //   A DRAG       pressed and moved, it is dragged as its plate is (cardBattleDragUnit): the hexes lit, the one under the finger gold; let go there, its MOVE order.
-//   A LONG PRESS held still, the hexes it can walk to lit while the finger stays down, nothing ordered; moved after, it is a drag.
+//   A LONG PRESS held still, the hexes it can walk to lit and its glass info box shown (js/holdinfo.js) while the finger stays down, nothing ordered; moved after, it is a drag. Enemies and allies off your turn hold through js/input.js.
 // The times and distances the agent's, provisional.
 const CARD_BATTLE_PRESS = { long: 450, slop: 12 };   // ms held still for a long press; points a finger may move and still tap
 let _cbPress = null;   // { f (null: a press while one is picked), pid, x0, y0, moved, long, timer }
@@ -5022,17 +5022,17 @@ function cardBattlePressDown(e) {   // (never on THE CATALOG'S STAGE: a tap ther
     if (typeof setTimeout === "function") P.timer = setTimeout(() => _cbPressLong(P), CARD_BATTLE_PRESS.long);
     return true;
 }
-function _cbPressLong(P) { if (_cbPress === P && P && P.f && !P.moved) { P.long = true; _cb.peek = P.f; } }   // (held still long enough: where it can walk, shown while the finger stays down)
+function _cbPressLong(P) { if (_cbPress === P && P && P.f && !P.moved) { P.long = true; _cb.peek = P.f; if (typeof holdInfoShow === "function") holdInfoShow(P.f, P.x0, P.y0); } }   // (held still: walk hexes + its glass info box, js/holdinfo.js, while the finger stays down; release closes it)
 function cardBattlePressMove(e) {
     const P = _cbPress; if (!P || e.pointerId !== P.pid) return false; _cbPressStop(e);
     if (P.moved || Math.hypot(e.clientX - P.x0, e.clientY - P.y0) <= CARD_BATTLE_PRESS.slop) return true;
     P.moved = true; if (P.timer && typeof clearTimeout === "function") clearTimeout(P.timer);
     if (P.f && _cbMayWalk(P.f)) { const f = P.f, i = (_cb.squad || []).indexOf(f), el = typeof document !== "undefined" && document.querySelector ? document.querySelector('#cbFan .cf-chip[data-i="' + i + '"]') : null;
-        _cbPress = null; _cb.peek = null; _cb.sel = null; cardBattleDragUnit(e, f, el && el.nodeType === 1 ? el : null); }   // (A DRAG: its plate's drag takes over, the hexes lit, let go on one for its MOVE order)
+        _cbPress = null; _cb.peek = null; _cb.sel = null; if (typeof holdInfoHide === "function") holdInfoHide(); cardBattleDragUnit(e, f, el && el.nodeType === 1 ? el : null); }   // (A DRAG: its plate's drag takes over, the hexes lit, let go on one for its MOVE order)
     return true;
 }
 function cardBattlePressUp(e, cancel) {
-    const P = _cbPress; if (!P || e.pointerId !== P.pid) return false; _cbPressStop(e); if (P.timer && typeof clearTimeout === "function") clearTimeout(P.timer); _cbPress = null;
+    const P = _cbPress; if (!P || e.pointerId !== P.pid) return false; _cbPressStop(e); if (P.timer && typeof clearTimeout === "function") clearTimeout(P.timer); _cbPress = null; if (typeof holdInfoHide === "function") holdInfoHide();
     if (P.long || cancel) { if (_cb.peek === P.f) _cb.peek = null; return true; }   // (A LONG PRESS: shown while it was held, nothing ordered)
     if (!P.f) { const f = _cb.sel; _cb.sel = null; if (P.moved || !f || !_cbMayWalk(f)) return true;   // (a tap with one picked: on a lit hex, its MOVE order; elsewhere, it is put down)
         const t = _cbPressTile(e); if (t && _cbStepPath(f, t.x, t.y)) cardBattlePlay(f, "walk", null, t); _cbRefresh(); return true; }

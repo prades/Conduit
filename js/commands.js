@@ -1,9 +1,9 @@
 // ─────────────────────────────────────────────────────────
 //  THE LONG-PRESS RING'S ORDERS, AND THE INFO PANEL
 // ─────────────────────────────────────────────────────────
-// A press and hold opens a ring (js/input.js handleLongHold; js/draw.js drawRadialMenu draws it and sets selectedRadialAction as the finger crosses a button), and executeCommand does the thing when the press
-// ends. On a FOLLOWER or a CLONE: ROSTER CARD (the Command Center with its card in view, js/commandcenter.js ccShowUnit) and RE-ROLL (made again at the Crystal, js/helpers.js startFollowerReroll); on a
-// CREATURE: ATTACK / STOW (the gun, js/gunfire.js) and INFO; on the ground: POSITION (the command pool holds that tile) and INFO (the INFO panel on the tile, js/infodex.js).
+// A press and hold on a creature shows its glass info box while held (js/holdinfo.js, js/input.js handleLongHold); on the ground it does
+// nothing. The old ring (POSITION / INFO / ROSTER CARD / ATTACK) was erased by the owner 2026-12-24. Only rubble keeps a ring
+// (THERMITE DRILL, js/draw.js drawRadialMenu), and executeCommand does that when the press ends.
 
 // POSITION: the command pool (js/helpers.js getCommandPool) holds the tile
 function issueMoveCommand(tile) {
@@ -39,51 +39,10 @@ function cycleCommandPoolRoles() {
 }
 function executeCommand() {
     commandMode=false; commandPendingTap=false;
-    if (!selectedRadialAction) return;
-    if (selectedRadialAction==="noop") { selectedRadialAction=null; return; }
-    // a unit's order needs no tile under the press: a follower or a creature can be pressed where there is none
-    const isUnitCmd = selectedRadialAction==="roster_card" || selectedRadialAction==="reroll_follower" || selectedRadialAction==="attack_mode" || selectedRadialAction==="stow_weapon"
-                      || (selectedRadialAction==="info" && (commandEnemyTarget||commandFollowerTarget)) || /_tech$/.test(selectedRadialAction);   // (rubble's orders need no tile; a fallen body's did, till the Specimens went, 2026-12-11)
-    if (!commandTarget && !isUnitCmd) { commandMode=false; selectedRadialAction=null; return; }
-
-    switch(selectedRadialAction) {
-        // ── DOWN, on the ground: POSITION ──
-        case "position": {
-            if (commandTarget) issueMoveCommand(commandTarget);
-            break;
-        }
-        // ── RIGHT: INFO ──
-        case "info": {
-            openInfoPanel(commandTarget, { follower: commandFollowerTarget, enemy: commandEnemyTarget });
-            break;
-        }
-        // ── RIGHT on your follower or clone: its card in the roster (its INFO tab is on the card) ──
-        case "roster_card": {
-            if (commandFollowerTarget && typeof ccShowUnit === "function") ccShowUnit(commandFollowerTarget);
-            break;
-        }
-        // ── ARM / STOW ──
-        case "attack_mode": {
-            setPlayerAttackMode(true);
-            // Fire straight away at whatever was long-pressed, so arming is one
-            // gesture rather than two, and lock on to it: click it as often as you like, or hold (js/gunfire.js).
-            if (commandEnemyTarget && !commandEnemyTarget.dead) { if (typeof gunLock === "function") gunLock(commandEnemyTarget); firePlayerShot(commandEnemyTarget); }
-            break;
-        }
-        case "stow_weapon": {
-            setPlayerAttackMode(false);
-            break;
-        }
-        case "reroll_follower": {
-            if (commandFollowerTarget) startFollowerReroll(commandFollowerTarget);
-            break;
-        }
-        default: {
-            // ── RUBBLE (js/techabilities.js): THERMITE DRILL sends a fire technician of the squad to drill it ──
-            if (/_tech$/.test(selectedRadialAction) && commandTechTarget && typeof techRingAct === "function") techRingAct(commandTechTarget, selectedRadialAction.replace(/_tech$/, ""));
-            break;
-        }
-    }
+    // Only rubble's ring remains (THERMITE DRILL). The creature/ground POSITION/INFO ring was erased 2026-12-24 (js/holdinfo.js).
+    if (selectedRadialAction && /_tech$/.test(selectedRadialAction) && commandTechTarget && typeof techRingAct === "function")
+        techRingAct(commandTechTarget, selectedRadialAction.replace(/_tech$/, ""));
+    selectedRadialAction = null;
     commandTechTarget = null;
     commandMode=false; commandTarget=null;
 }

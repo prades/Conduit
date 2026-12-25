@@ -81,26 +81,6 @@ function drawRadialMenu() {
     ctx.beginPath(); ctx.arc(commandX,commandY,RADIAL_RADIUS,0,Math.PI*2); ctx.stroke();
     }
 
-    // ── ENEMY TARGET — combat menu instead of the position one ──
-    // This is the only way to arm the weapon, so firing can never be triggered
-    // by an ordinary tap.
-    if (commandEnemyTarget && !commandEnemyTarget.dead) {
-        const eUp = dist>RADIAL_RADIUS*0.25&&angle<-Math.PI/4&&angle>-3*Math.PI/4;
-        const armable = typeof weaponInHand !== "function" || weaponInHand();   // (no weapon in hand: no ATTACK on the ring, INFO only: js/weapons.js)
-        if (armable) drawRadialButton(commandX, commandY-RADIAL_RADIUS,
-                         playerAttackMode ? "STOW" : "ATTACK", eUp);
-        if (armable && eUp) selectedRadialAction = playerAttackMode ? "stow_weapon" : "attack_mode";
-        const eRight = dist>RADIAL_RADIUS*0.25&&angle>-Math.PI/4&&angle<Math.PI/4;
-        drawRadialButton(commandX+RADIAL_RADIUS, commandY, "INFO", eRight);
-        if (eRight) selectedRadialAction = "info";
-        // Ammo readout under the ring, so the cost of arming is visible here.
-        { const _h = typeof weaponHud === "function" ? weaponHud() : null; if (_h) _radialCaption(_h.short, _h.dry ? "#ff7766" : "#ffb070"); }
-        ctx.restore();
-        return;
-    }
-
-    // (A FALLEN FOLLOWER'S BODY's ring, the Ice Mage's PRESERVE, went with the Specimens on 2026-12-11: the owner, "Remove all of these")
-
     // ── RUBBLE a fire technician can drill (js/techabilities.js): UP = THERMITE DRILL ──
     if (commandTechTarget && typeof techRingFor === "function") {
         const ring = techRingFor(commandTechTarget);
@@ -110,39 +90,7 @@ function drawRadialMenu() {
         return;
     }
 
-    // ── YOUR FOLLOWER OR CLONE — its card in the roster (its INFO tab is on the card) ──
-    // A follower can also be RE-ROLLED; a clone is summoned, not recruited, so
-    // canRerollFollower refuses it and the left slot stays empty.
-    if (commandFollowerTarget && !commandFollowerTarget.dead) {
-        const f = commandFollowerTarget;
-        const fRight = dist>RADIAL_RADIUS*0.25&&angle>-Math.PI/4&&angle<Math.PI/4;
-        drawRadialButton(commandX+RADIAL_RADIUS, commandY, "ROSTER CARD", fRight);
-        if (fRight) selectedRadialAction = "roster_card";
-        if (typeof canRerollFollower === "function" && canRerollFollower(f)) {
-            const fLeft = dist>RADIAL_RADIUS*0.25&&Math.abs(angle)>Math.PI*3/4;
-            drawRadialButton(commandX-RADIAL_RADIUS, commandY, "RE-ROLL", fLeft);
-            if (fLeft) selectedRadialAction = "reroll_follower";
-        }
-        _radialCaption(((typeof elementWord === "function" ? elementWord(f.element) : String(f.element || "").toUpperCase()) || "NO ELEMENT"), "#7dffb5");
-        ctx.restore();
-        return;
-    }
-
-    // ── THE GROUND: DOWN = POSITION, RIGHT = INFO ──
-    // (The hit test in input.js mirrors these two.) Nothing is drawn at the
-    // top or on the left, so nothing is picked there.
-    {
-        const dHov=dist>RADIAL_RADIUS*0.25&&angle>Math.PI/4&&angle<3*Math.PI/4;
-        drawRadialButton(commandX, commandY+RADIAL_RADIUS, "POSITION", dHov);
-        if (dHov) selectedRadialAction="position";
-    }
-    {
-        const rHov=dist>RADIAL_RADIUS*0.25&&angle>-Math.PI/4&&angle<Math.PI/4;
-        drawRadialButton(commandX+RADIAL_RADIUS, commandY, "INFO", rHov);
-        if (rHov) selectedRadialAction="info";
-    }
-
-    ctx.restore();
+    ctx.restore();   // (creature/ground holds draw no ring: js/holdinfo.js; only rubble above)
 }
 
 
