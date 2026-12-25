@@ -45,13 +45,14 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('forms map to families by body plan; an unevolved follower is UNFORMED', () => {
         same(run(`diceCoreOf({ evolved: 'hammerslug' }).family`), 'mollusk', 'Hammer Slug');
         for (const id of ['igloo','adobe','hydrastone','rotshard']) same(run(`diceCoreOf({ evolved: '${id}' }).family`), 'golem', id + ' is golem (owner 2026-12-24)');
-        for (const id of ['sundew','voidstar','hornshell','dustjaw','hovershell','hammerslug']) same(run(`diceCoreOf({ evolved: '${id}' }).family`), 'mollusk', id + ' is mollusk d10 (real species table)');
+        for (const id of ['sundew','voidstar','hornshell','dustjaw','hammerslug']) same(run(`diceCoreOf({ evolved: '${id}' }).family`), 'mollusk', id + ' is mollusk d10 (real species table)');
         same(run(`diceCoreOf({ evolved: 'coralcrab' }).family`), 'golem', 'Stonepetal moved spine-legged -> golem (owner 2026-12-24)');
+        same(run(`diceCoreOf({ evolved: 'hovershell' }).family`), 'jelly', 'Manta Ray moved mollusk -> jelly soft-gel d10 (owner 2026-12-24)');
         // dice family follows EQUIP_FORM_SUBCLASS for every form (drone d12, expert 2026-12-24)
         const mismatch = J(`Object.entries(EQUIP_FORM_SUBCLASS).filter(([id, sub]) => DICE_FORM_FAMILY[id] !== (sub === 'spinelegged' ? 'spineleg' : sub)).map(([id]) => id)`);
         same(mismatch.join(), '', 'dice mapping follows real species table: ' + mismatch.join());
         const counts = J(`Object.values(EQUIP_FORM_SUBCLASS).reduce((n, s) => (n[s] = (n[s] || 0) + 1, n), {})`);
-        same(JSON.stringify(counts), JSON.stringify({ spinelegged: 6, drone: 4, jelly: 3, elemental: 4, mollusk: 6, golem: 5 }), 'species counts');
+        same(JSON.stringify(counts), JSON.stringify({ spinelegged: 6, drone: 4, jelly: 4, elemental: 4, mollusk: 5, golem: 5 }), 'species counts');
         for (const id of ['staticorb','rimestar','divepod','thermite']) {
             same(run(`equipSubclassOf({ evolved: '${id}' })`), 'drone', id + ' is drone');
             same(run(`diceCoreOf({ evolved: '${id}' }).family`), 'drone', id + ' drone d12'); }

@@ -62,15 +62,15 @@ const DICE_FAMILIES = {
                  faces: ["power", "pierce", "pierce", "stride", "stride", "charge", "charge", "phase", "steady", "steady", "coil", "lockon"], signature: "lockon", flaw: "No BLOCK, DRAW-IN, ABSORB or DOUBLE as born. Precision and tempo, never soaking.", tune: "steady" },
 };
 // form id → dice family, FROM THE REAL SPECIES TABLE (js/cards.js EQUIP_FORM_SUBCLASS; spinelegged → spineleg).
-// Counts (28 forms incl. Static Orb aside): spine-legged 6, mollusk 6, elemental 4, drone 4, jelly 3, golem 5.
+// Counts (28 forms incl. Static Orb aside): spine-legged 6, mollusk 5, elemental 4, drone 4, jelly 4, golem 5. (Manta Ray mollusk -> jelly, owner 2026-12-24.)
 // DRONE d12 (expert 2026-12-24): Static Orb, Rimestar, Divepod, Thermite Burrower.
 // Legacy retired forms have no subclass; their mapping stays the old provisional body-plan reading.
 const DICE_FORM_FAMILY = {
     igloo: "golem", adobe: "golem", hydrastone: "golem", rotshard: "golem", coralcrab: "golem",   // GOLEM (owner 2026-12-24; Stonepetal moved spine-legged -> golem)
-    sundew: "mollusk", voidstar: "mollusk", hornshell: "mollusk", dustjaw: "mollusk", hovershell: "mollusk", hammerslug: "mollusk",
+    sundew: "mollusk", voidstar: "mollusk", hornshell: "mollusk", dustjaw: "mollusk", hammerslug: "mollusk",
     quillstone: "spineleg", seeper: "spineleg", electroskink: "spineleg", dustfeeler: "spineleg", tidestrider: "spineleg", blightspider: "spineleg",
     maw: "elemental", embercowl: "elemental", thunderhead: "elemental", shrub: "elemental",
-    mimic: "jelly", jellyram: "jelly", gooproxy: "jelly",
+    mimic: "jelly", jellyram: "jelly", gooproxy: "jelly", hovershell: "jelly",   // MANTA RAY mollusk -> jelly (owner 2026-12-24)
     staticorb: "drone", rimestar: "drone", divepod: "drone", thermite: "drone",
     warden: "mollusk", petal: "mollusk", caldera: "jelly",   // legacy, provisional
     bloom: "elemental", reaver: "elemental", serpent: "elemental", manta: "elemental", halo: "elemental", prism: "elemental", voltring: "elemental",   // legacy, provisional
