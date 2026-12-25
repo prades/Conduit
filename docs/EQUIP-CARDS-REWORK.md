@@ -141,3 +141,23 @@ The Circuit's robots play by the player's rules (`AGENTS.md`; `FACILITY-CIRCUIT.
 
 ## 6. What happens next
 Once the owner answers, the build: `js/cards.js` (the rows, the words, the hooks), `js/cardbattle.js` (the round and MOVE hooks), `js/energy.js` (BATTERY, SCAVENGER, FOCUSING PRISM), the tests (`tests/packs.js`, `tests/series2.js`, `tests/series2abilities.js`, `tests/classcards.js`, `tests/crystalline.js`, `tests/market.js`, `tests/cardart.js`, `tests/bloomcards.js`, `tests/cardbattle.js`), a measured pass of every new effect in the tactic trial's scripted battle, the canonical docs (`SERIES-2.md`, `UNIVERSAL-AND-PLAYER-CARDS.md`, `DEALT-CARDS.md`, `INSTINCT-BATTLES.md` §2.8), the Bible, the symbol sheet redrawn (§2 item 2), `CHANGELOG.md` and `DECISION-LOG.md`.
+
+## The card audit of 2026-12-21 and the owner's answers (**Implemented** 2026-12-25)
+
+The owner: "We need to do a severe audit of the cards, and especially the equip cards. Make sure they match the card battle dynamics. I'm noticing like attack speed doesn't make sense." The audit (every card, what it says, what it does in a card battle, a verdict) is `CARD-AUDIT-2026-12-21.md`. Asked by question boxes:
+
+- **Attack-speed cards** (SPEED TRIAL, PROTOTYPE X, CHARGED WIRING, ARC CAPACITOR, SERVO OIL, GYRO STABILIZER, OVERCLOCK CHIP, HUNTER OPTICS's speed half, the VOLTAGE FIELD card attack's "faster"): "Act earlier in the round": each raises the wearer's speed in a battle's order: the small ones win ties, the big ones (SPEED TRIAL, PROTOTYPE X) move it up a tier (SLOW → NORMAL → FAST); the agent sets which is which, provisional.
+- **This plan's approved rows and the cut of 2026-12-04:** "Build what I approved": build the cut and the approved re-makes as written above; anything still open is asked card by card.
+- **The 18 Player cards:** "Remove for now": out of packs and the shop; owned ones kept but marked inactive until the cube's cards are redesigned.
+- **Real-clock cards** (REGROWTH SAC, TIDE SHELL, AMORPHOUS BODY, the status cards worded in seconds, STATIC LOCK): "Convert to turns": each ticks by turns or rounds, every card's words in turns; the numbers the agent's, provisional, listed.
+- **Cooldown cards** (SPARE PARTS KIT, CAPACITOR BANK, DOUBLE CELL, FIELD MULTITOOL's cooldown half): "Secondary costs 1 less" (the big ones also the Ultimate 1 less).
+- **ENCORE and SHOWSTOPPER:** "Ultimate costs less": ENCORE 1 less, SHOWSTOPPER 2 less.
+- **The four card attacks:** "A third attack option": the card adds an attack the follower can choose as its turn's action, with an energy cost; its basic hit and reach stay its own.
+- **Clashing names** (two CAPACITORs, OVERCLOCK and OVERCLOCK CHIP, two SHATTERs, GROUND the cube option and the element): "Rename the older ones": the deck cards keep their names; the equip cards and cube options get new names (the agent proposes, the owner approves).
+
+**2026-12-25, brought in** (the owner: "get rid of the equip cards and just keep the equip cards that actually work, we can use them later"; "if you had designed cards as well, go ahead with those into the repo"): the build above, laid over main's `2026-11-17tp`. Packs still deal no equip card (the owner, 2026-12-23). The Golem species (2026-12-24) has no species cards; its forms no longer wear the Elemental ones.
+
+## FULL TANK (the owner, 2026-12-25; **Implemented**, `js/cards.js` `EQUIP_TACTICS`, `js/cardbattle.js` `cardBattleTank`)
+- "We can have cards where you start with energy." A tactic card, worn by any follower: it starts every battle with 2 energy of its element on it.
+- The catch, three tries: its first MOVE a hex shorter ("not that much of a penalty"); 25% more damage until its Ultimate ("I like that idea", then "Not until it uses its [Ultimate]. We gotta think of something else"); **every hit on it does 10% more for each energy on it** ("While it holds energy").
+- The agent's, PROVISIONAL: the 10%, with no most; Precision; Series 2; the symbol borrowed from CHARGED WIRING.

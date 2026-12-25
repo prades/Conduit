@@ -456,7 +456,7 @@ const ULT_VOLCANIC_ERUPTION = {
 // rock lands, the rock falls for `fall`. Where it lands every enemy within `hit` tiles that can be seen from there takes `mult` x its special attack (fire, a special hit, as the eruption's was) and burns (`burn` frames, `burnTick`
 // x its special attack a tick). The crater it leaves hurts nothing; it cools and is gone after `mark` frames. The numbers: the count, area, spacing and timings are the draft's as the owner saw it; `mult` is the
 // agent's, PROVISIONAL, set so a rain on three still enemies does on average what the eruption did (docs/COMBAT.md, the measure).
-const ULT_METEOR = { count: 14, radius: 3.2, hit: 1.5, apart: 0.9, cast: 40, rain: 164, warn: 34, fall: 26, mult: 6.5, burn: 180, burnTick: 0.05, mark: 230 };
+const ULT_METEOR = { count: 14, radius: 3.2, hit: 1.5, apart: 0.9, cast: 40, rain: 164, warn: 34, fall: 26, mult: 6.5, cardMult: 0.3, burn: 180, burnTick: 0.05, mark: 230 };
 const ULT_METEOR_RAIN = {
     desc: "Burning rocks rain down round the biggest enemy in reach, each one a blast that sets what it hits alight",
     name: "Meteor Rain",
@@ -487,7 +487,7 @@ function meteorRainTick(e) {
         r.hit = true;
         if (typeof shake !== "undefined") shake = Math.max(shake, 4 + 3 * r.s);
         const foes = typeof _evoFoesSeen === "function" ? _evoFoesSeen(r.x, r.y, M.hit) : [];
-        for (const a of foes) { applyElementalDamage(a, e.power * M.mult, e.by, "fire", DMG_HIT_SPECIAL); if (typeof applyBurn === "function") applyBurn(a, e.power * M.burnTick, M.burn); }
+        for (const a of foes) { applyElementalDamage(a, e.power * (typeof cardBattleActive === "function" && cardBattleActive() ? M.cardMult : M.mult), e.by, "fire", DMG_HIT_SPECIAL); if (typeof applyBurn === "function") applyBurn(a, e.power * M.burnTick, M.burn); }
     }
 }
 

@@ -92,7 +92,7 @@ async function boot(search, store) {
     {
         const store = {};
         const A = await boot('?instinct', store);
-        const a = A.J(`(function(){ tacticAdd('heavy_blow', 2); energyAdd('fire', 3); const i = deckNew('MY BEST'); deckAdd(i, deckKeyTactic('heavy_blow')); deckAdd(i, deckKeyEnergy('fire')); deckInUse = i; facilitySaveWrite(); const before = { heavy: tacticOwned('heavy_blow'), fire: energyCount('fire'), decks: decks.length, use: deckInUseIndex() };
+        const a = A.J(`(function(){ tacticAdd('heavy_blow', 2); energyAdd('fire', 3); const i = deckNew('MY BEST'); deckAdd(i, deckKeyTactic('heavy_blow')); tacticAdd('focus', 1); deckAdd(i, deckKeyTactic('focus')); deckInUse = i; facilitySaveWrite(); const before = { heavy: tacticOwned('heavy_blow'), fire: energyCount('fire'), decks: decks.length, use: deckInUseIndex() };
             const myBest = Object.assign({}, decks[i].cards); facilityNewGame(); return { before, myBest, saveGone: localStorage.getItem(FS.key) === null, kept: JSON.parse(localStorage.getItem(DECKS.keepKey) || 'null') }; })()`);
         const B = await boot('?instinct', store);
         const b = B.J(`({ heavy: tacticOwned('heavy_blow'), fire: energyCount('fire'), decks: decks.map(d => d.name).join('|'), cards: JSON.stringify((decks.find(d => d.name === 'MY BEST') || {}).cards || null), use: deckInUseIndex(), followers: followers.length })`);

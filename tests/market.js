@@ -133,8 +133,8 @@ function measure(w, h, query) {
     await check('no credits and no shelf are left in the game; a card is worth 90 / 150 / 250 / 350 / 500 / 650 shards by rarity, an energy card 90, a tactic card its rarity\'s (BLOCK Unrefined 90, HEAVY BLOW Refined 150); a sale pays 10% (9 to 65); a box is six packs for five', () => {
         same(J('[typeof equipCredits, typeof equipShelf, typeof equipShelfDeal, typeof equipMarketBuy, typeof equipCreditsText, typeof EQUIP_MARKET.share, typeof EQUIP_MARKET.shelf]').join(), 'undefined,undefined,undefined,undefined,undefined,undefined,undefined', 'something of the market is left');
         sameJ(J('EQUIP_MARKET.values'), { unrefined: 90, refined: 150, precision: 250, prototype: 350, lustrous: 500, crystalline: 650 }, 'the values'); same(J('EQUIP_MARKET.energy'), 90, 'an energy card'); same(J('EQUIP_MARKET.sell'), 0.1, 'the share a sale pays'); sameJ(J('EQUIP_MARKET.box'), { packs: 6, pays: 5 }, 'the box');
-        sameJ(J('["ember_plating", "furnace_heart", "cinderbrand", "impact_test", "energy:fire", "tactic:block", "tactic:heavy_blow", "nope", "energy:none", "tactic:shuffle"].map(shopValue)'), [90, 150, 250, 650, 90, 90, 150, 0, 0, 0], 'the values of each kind');
-        sameJ(J('["ember_plating", "furnace_heart", "cinderbrand", "impact_test", "energy:fire", "tactic:heavy_blow"].map(shopSellPrice)'), [9, 15, 25, 65, 9, 15], 'what a sale pays');
+        sameJ(J('["ember_plating", "furnace_heart", "cinderbrand", "speed_trial", "energy:fire", "tactic:block", "tactic:heavy_blow", "nope", "energy:none", "tactic:shuffle"].map(shopValue)'), [90, 150, 250, 650, 90, 90, 150, 0, 0, 0], 'the values of each kind (SPEED TRIAL the Crystalline one: IMPACT TEST was cut, 2026-12-21)');
+        sameJ(J('["ember_plating", "furnace_heart", "cinderbrand", "speed_trial", "energy:fire", "tactic:heavy_blow"].map(shopSellPrice)'), [9, 15, 25, 65, 9, 15], 'what a sale pays');
         sameJ(J('[shopBoxPrice(EQUIP_PACK), shopBoxPrice(EQUIP_PACK2)]'), [500, 750], 'the boxes\' prices');
     });
 
@@ -152,10 +152,10 @@ function measure(w, h, query) {
     });
 
     group('3. SINGLES: every card on sale, at its value in shards');
-    await check('on sale: every real equip card (BLOOM\'s once its module has run; never a test card or a cut one), every tactic card (BLOCK and the chance cards, never SHUFFLE) and an energy card of each element found; the cheapest first', () => {
-        const o = J(`(function(){ __clean(); const k = shopSinglesKeys(); return { n: k.length, eq: k.filter(x => shopKind(x) === 'equip').length, real: Object.values(EQUIP_CARDS).filter(c => equipBloomReady(c)).length, t: k.filter(x => shopKind(x) === 'tactic').length, tids: tacticIds().filter(x => !tacticBanned(x)).length, e: k.filter(x => shopKind(x) === 'energy').map(deckKeyId), found: energyPackPool(),
-            cut: EQUIP_CUT.some(id => k.indexOf(id) >= 0), shuffle: k.indexOf('tactic:shuffle') >= 0, first: equipCard(k[0]).rarity, crystal: k.indexOf('impact_test') >= 0, twice: new Set(k).size === k.length }; })()`);
-        same(o.eq, o.real, 'the equip cards on sale'); same(o.t, o.tids, 'the tactic cards on sale (never a banned one: the casino sells those, 2026-12-19)'); sameJ(o.e, o.found, 'the energy cards on sale'); same(o.cut, false, 'a cut card'); same(o.shuffle, false, 'SHUFFLE'); same(o.first, 'unrefined', 'the first on sale'); same(o.crystal, true, 'a Crystalline card (no pack deals it, the shop sells it)'); same(o.twice, true, 'a card twice');
+    await check('on sale: every real equip card (BLOOM\'s once its module has run; never a test card or a cut one, nor a Player card while they are out for now, 2026-12-21), every tactic card (BLOCK and the chance cards, never SHUFFLE) and an energy card of each element found; the cheapest first', () => {
+        const o = J(`(function(){ __clean(); const k = shopSinglesKeys(); return { n: k.length, eq: k.filter(x => shopKind(x) === 'equip').length, real: Object.values(EQUIP_CARDS).filter(c => equipBloomReady(c) && c.kind !== 'player').length, t: k.filter(x => shopKind(x) === 'tactic').length, tids: tacticIds().filter(x => !tacticBanned(x)).length, e: k.filter(x => shopKind(x) === 'energy').map(deckKeyId), found: energyPackPool(),
+            cut: EQUIP_CUT.some(id => k.indexOf(id) >= 0), shuffle: k.indexOf('tactic:shuffle') >= 0, first: equipCard(k[0]).rarity, crystal: k.indexOf('speed_trial') >= 0, player: k.filter(x => equipCard(x) && equipCard(x).kind === 'player').length, twice: new Set(k).size === k.length }; })()`);
+        same(o.eq, o.real, 'the equip cards on sale'); same(o.t, o.tids, 'the tactic cards on sale (never a banned one: the casino sells those, 2026-12-19)'); sameJ(o.e, o.found, 'the energy cards on sale'); same(o.cut, false, 'a cut card'); same(o.shuffle, false, 'SHUFFLE'); same(o.first, 'unrefined', 'the first on sale'); same(o.crystal, true, 'a Crystalline card (no pack deals it, the shop sells it)'); same(o.player, 0, 'a Player card (out for now, 2026-12-21)'); same(o.twice, true, 'a card twice');
         const T = (async () => (await boot('?cards', {})).J('shopSinglesKeys().filter(k => shopKind(k) === "equip" && equipCard(k).test).length'))();
         return T.then(n => same(n, 0, 'a test card on sale (?cards)'));
     });
@@ -165,7 +165,7 @@ function measure(w, h, query) {
             out.equip = [shopBuy('cinderbrand'), s - shardCount, equipOwns('cinderbrand'), equipIsFound('cinderbrand'), JSON.parse(localStorage.getItem(EQUIP.key)).owned.indexOf('cinderbrand') >= 0, equipPut(f, 0, 'cinderbrand'), equipHand.length];
             s = shardCount; const e0 = energyCount('fire'); out.energy = [shopBuy('energy:fire'), s - shardCount, energyCount('fire') - e0];
             s = shardCount; const t0 = tacticOwned('heavy_blow'); out.tactic = [shopBuy('tactic:heavy_blow'), s - shardCount, tacticOwned('heavy_blow') - t0];
-            s = shardCount; out.crystal = [shopBuy('impact_test'), s - shardCount, equipOwns('impact_test')]; return out; })()`);
+            s = shardCount; out.crystal = [shopBuy('speed_trial'), s - shardCount, equipOwns('speed_trial')]; return out; })()`);
         sameJ(o.equip, [true, 250, true, true, true, true, 0], 'an equip card (Precision): bought, ◆250, kept for good, found, written, worn, the hand untouched');
         sameJ(o.energy, [true, 90, 1], 'an energy card: ◆90, one more'); sameJ(o.tactic, [true, 150, 1], 'a tactic card (Refined): ◆150, one more'); sameJ(o.crystal, [true, 650, true], 'a Crystalline card: ◆650');
     });
@@ -190,11 +190,11 @@ function measure(w, h, query) {
     });
     await check('an energy card sells for ◆9 and a tactic card for its share (one fewer); a card in one of your decks cannot be sold until taken out ("IN A DECK · TAKE IT OUT FIRST"), only the copies no deck holds; taken out, it sells', () => {
         const o = J(`(function(){ __clean(); deckReset(); deckSaveApply(null);   /* (the old starter: one HEAVY BLOW, as this check counts) */ energyAdd('ice', 2); const out = {}; let s = shardCount; out.energy = [shopSell('energy:ice'), shardCount - s, energyCount('ice')];
-            const i = deckNew('T'); deckAdd(i, 'energy:ice'); out.inDeck = [shopInDecks('energy:ice'), shopSellable('energy:ice'), shopSellWhyNot('energy:ice'), shopSell('energy:ice'), energyCount('ice')];
-            deckRemove(i, 'energy:ice'); s = shardCount; out.out = [shopSellWhyNot('energy:ice'), shopSell('energy:ice'), shardCount - s, energyCount('ice')];
+            const i = deckNew('T'); tacticAdd('focus', 1 - tacticOwned('focus')); deckAdd(i, 'tactic:focus'); out.inDeck = [shopInDecks('tactic:focus'), shopSellable('tactic:focus'), shopSellWhyNot('tactic:focus'), shopSell('tactic:focus'), tacticOwned('focus')];
+            deckRemove(i, 'tactic:focus'); s = shardCount; out.out = [shopSellWhyNot('tactic:focus'), shopSell('tactic:focus'), shardCount - s === shopSellPrice('tactic:focus'), tacticOwned('focus')];
             tacticAdd('heavy_blow', 1); const j = deckNew('U'); deckAdd(j, 'tactic:heavy_blow'); out.tactic = [tacticOwned('heavy_blow'), shopSellable('tactic:heavy_blow')]; s = shardCount; out.tsold = [shopSell('tactic:heavy_blow'), shardCount - s, tacticOwned('heavy_blow'), shopSellWhyNot('tactic:heavy_blow')];
             return out; })()`);
-        sameJ(o.energy, [true, 9, 1], 'an energy card sold'); sameJ(o.inDeck, [1, 0, 'IN A DECK · TAKE IT OUT FIRST', false, 1], 'its last copy in a deck'); sameJ(o.out, [null, true, 9, 0], 'taken out, sold');
+        sameJ(o.energy, [true, 9, 1], 'an energy card sold'); sameJ(o.inDeck, [1, 0, 'IN A DECK · TAKE IT OUT FIRST', false, 1], 'its last copy in a deck'); sameJ(o.out, [null, true, true, 0], 'taken out, sold');
         sameJ(o.tactic, [2, 1], 'two owned, one in a deck'); sameJ(o.tsold, [true, 15, 1, 'IN A DECK · TAKE IT OUT FIRST'], 'the copy no deck holds sold, the other kept');
     });
     await check('with ?cards=all (every card owned for the look of it) nothing is sold', async () => {
