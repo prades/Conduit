@@ -18,5 +18,31 @@
 | Unique | STANDING ORDER | given the same kind of order as last round, no stun, slow or push can stop it (in ANCHOR's place) |
 | Empty | CARVED IN | a RESONANCE card it plays costs 1 less |
 
-## SPINE-LEG, ELEMENTAL, MOLLUSK, JELLY, DRONE
-**Open:** their interviews.
+## SPINE-LEG (decided 2026-12-25)
+| Slot | Pick | What it does |
+|---|---|---|
+| AGGRESSION | BITE, STEP BACK | after its attack lands, it steps 1 hex away, free |
+| ESCAPE | KICKING LEG | the first hit does nothing, but it loses 8% of its health |
+| MOVEMENT | THREE-LEG RUN | 1 hex farther and ignores slows; 2 farther under half health |
+| BRACE | SPINE CAGE | 25% less from an enemy beside it, which is pricked back; attacks from afar in full |
+| Unique | CLAW AND CARAPACE | after its basic attack it also blocks for the rest of the round |
+| Empty | GROWS IT BACK | it heals 10%, regrowing the leg it kicked off (six discounts offered first and turned down) |
+
+## ELEMENTAL (decided 2026-12-25)
+| Slot | Pick | What it does |
+|---|---|---|
+| AGGRESSION | JUMPS THE GAP | it also hits one enemy beside the target for 30%, in its element |
+| ESCAPE | THINS OUT | the first attack passes through it; its own attack does 25% less this round |
+| MOVEMENT | LANDS AHEAD | its MOVE is an arrival: past bodies, walls and floor traps |
+| BRACE | BANKS THE FIRE | 1 energy of its element now, 1 more at the round's end if nothing hit it; no protection |
+| Unique | ANOTHER VISITOR | its attacks take the element of the last energy put on it |
+| Empty | CALM FIRST | if it does not move **and** does not attack this round, its Ultimate costs 2 less next round (the owner: "You have to make it where it doesn't move or attack calm 1st is cool") |
+
+## MOLLUSK (in progress)
+| Slot | Pick | What it does |
+|---|---|---|
+| AGGRESSION | SHUTS ON IT | the first enemy to hit it from beside is caught **at once** and cannot move until the end of next round (the owner: "that way you can trap those pesky spine legs from tapping and getting away": it stops BITE, STEP BACK) |
+| ESCAPE | ONE ROOM DEEPER | no single hit takes more than a fifth of its health; its own attacks do half |
+| MOVEMENT | DRAGS THE HOUSE | it may move 1 hex and block in one order |
+
+**Open:** the mollusk's BRACE, unique and empty faces; JELLY; DRONE.
