@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
-### Not stamped · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17tu`) · THE GLASS GEMS, AND THE WEEK'S SCREENS IN ONE GLASS
+### Build `2026-11-17tw` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17tu`) · THE GLASS GEMS, AND THE WEEK'S SCREENS IN ONE GLASS
 - **The ask** (the owner, 2026-12-25): "Can you go through all of the UI designs that were conducted within the last week and make adjustments to them that best suits the direction you would have taken? Give me some juicier icons and fix it up in that glass aesthetic that you have got me addicted to." The direction was left to the agent; every choice below is the agent's, **provisional**. No rule, number, cost or save changed.
 - **THE GLASS GEMS** (`js/icons.js`): one set of lit, coloured, bevelled icons drawn in code, used by every screen: elements, classes, stances, dice categories, stats, the tabs, PACK, CARDS, QUESTS, MAP, the cog, ROSTER, locks, the shard (the owner's "twin and chip"). Every ◆ in the shop, the collection, RECRUIT and BREED is that shard's picture (`shardMarks`; the sign stays in the words). The cards' own symbols on card faces are untouched. `UI-STYLE.md` "The glass gems and one shell for every screen".
 - **One shell:** CARDS, DECKS, FORMATIONS and THE CARD SHOP share a head, tabs and one gold glass; packs stand as a display on a tall screen; FORMATIONS' hexes are lit glass with the cube itself where YOU stand; a tapped card's button never covers its words.
