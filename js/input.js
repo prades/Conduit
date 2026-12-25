@@ -1,8 +1,8 @@
 // ─────────────────────────────────────────────────────────
 //  INPUT
 // ─────────────────────────────────────────────────────────
-// A tap on the floor walks the player there (js/facilityplay.js facilityWalkTo); a tap on a creature while armed fires at it (js/gunfire.js takes a press on an enemy first); a press and hold opens the
-// LONG-PRESS RING (js/draw.js drawRadialMenu, js/commands.js executeCommand): on a follower its ROSTER CARD and RE-ROLL, on a creature ATTACK / STOW and INFO, on the ground POSITION and INFO. The
+// A tap on the floor walks the player there (js/facilityplay.js facilityWalkTo); a tap on a creature while armed fires at it (js/gunfire.js takes a press on an enemy first); a press and hold on a
+// CREATURE shows its glass info box while the finger stays down (js/holdinfo.js; the owner, 2026-12-24 — the old POSITION/INFO ring is erased, ground holds do nothing; rubble keeps its drill ring). The
 // panels drawn on the canvas (the pack, the class picker, the Armory's terminal, the INFO panel, SETTINGS: js/settings.js handleOverlayPanelTap) take their taps first.
 
 // Convert a pointer event's clientX/clientY to canvas pixel coordinates.
@@ -64,7 +64,7 @@ function enemyPickDistance(ex, ey) {
 
 // The follower under a screen point. Same radius as the enemy test, so the two
 // feel identical to aim.
-// Your followers: a long press on one opens its ring.
+// Your followers: a long press on one shows its hold info box (js/holdinfo.js).
 function _pickableAllies() { return followers.slice(); }
 function findFollowerAtScreen(ex, ey) {
     let best = null, bestD = PICK_RADIUS;
@@ -225,6 +225,15 @@ function handleLongHold(ex,ey) {
         commandFollowerTarget = null;
     }
     dragDX=0; dragDY=0;
+    // HOLD-TO-INSPECT (js/holdinfo.js): a creature held shows its info box till release; the ground shows nothing (no POSITION/INFO menu).
+    const _held = commandFollowerTarget || commandEnemyTarget;
+    if (_held) {
+        commandMode = false; commandPendingTap = false; selectedRadialAction = null;
+        const r = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : { left: 0, top: 0, width: canvas.width, height: canvas.height };
+        if (typeof holdInfoShow === "function") holdInfoShow(_held, r.left + ex * r.width / canvas.width, r.top + ey * r.height / canvas.height);
+    } else if (!commandTechTarget) {
+        commandMode = false; commandPendingTap = false; selectedRadialAction = null;   // ground: erased menu, nothing happens
+    }
 }
 
 let _gunPressed = false;   // the press began on an enemy while armed: it is the gun's (js/gunfire.js)
@@ -294,6 +303,7 @@ canvas.addEventListener('pointerup', e=>{
     if (_gunPressed) { _gunPressed = false; if (typeof gunRelease === "function") gunRelease(); isPressing = false; return; }   // the gun's press ends here (js/gunfire.js)
     if (_targetPressed) { _targetPressed = false; const [_tx, _ty] = toCanvas(e.clientX, e.clientY); if (typeof targetRelease === "function") targetRelease(_tx, _ty); isPressing = false; return; }   // the targeting's press ends here (js/targeting.js)
     if (_dlgPressed) { _dlgPressed = false; const [_dx, _dy] = toCanvas(e.clientX, e.clientY); if (typeof dialogueTap === "function") dialogueTap(_dx, _dy); isPressing = false; return; }   // the dialogue box's press ends here: the typing finishes, the page turns, a choice is made (js/dialogue.js)
+    if (typeof holdInfoActive === "function" && holdInfoActive()) { holdInfoHide(); isPressing = false; return; }   // release closes the hold info box; nothing behind it fires
     if (!gameState.running) { isPressing=false; return; } // no canvas input on the game-over screen
     const [upX,upY]=toCanvas(e.clientX,e.clientY);
     // The battle tool is open on a phone: a tap on the world puts it away (its own buttons are page elements and never reach here)
@@ -378,20 +388,6 @@ canvas.addEventListener('pointerup', e=>{
                     if (relAngle < -Math.PI/4 && relAngle > -3*Math.PI/4 && _ring && _ring.up) selectedRadialAction = _ring.up.act + "_tech";
                     commandPendingTap = false; executeCommand(); commandTarget = null; isPressing = false; return;
                 }
-                // Own follower ring (mirrors its branch in drawRadialMenu).
-                if (commandFollowerTarget && !commandFollowerTarget.dead) {
-                    const _f = commandFollowerTarget;
-                    if (relAngle > -Math.PI/4 && relAngle < Math.PI/4) selectedRadialAction = "roster_card";
-                    else if (Math.abs(relAngle) > Math.PI*3/4 && canRerollFollower(_f)) selectedRadialAction = "reroll_follower";
-                    commandPendingTap = false;
-                    executeCommand(); commandTarget=null;
-                    isPressing=false;
-                    return;
-                }
-                // The ground's ring (mirrors drawRadialMenu): POSITION below, INFO on the right; the top and the left draw nothing.
-                if      (relAngle >  Math.PI/4 && relAngle <  3*Math.PI/4) selectedRadialAction = "position";
-                else if (relAngle > -Math.PI/4 && relAngle <  Math.PI/4) selectedRadialAction = "info";
-                else                   selectedRadialAction = null;
             } else if (longHoldFired && !commandPendingTap) {
                 // User released right on the long-hold spot — menu just appeared.
                 // Keep it open so they can tap a button next.
@@ -408,6 +404,7 @@ canvas.addEventListener('pointerup', e=>{
 });
 // A TOUCH THE SYSTEM CANCELS (a call, a system gesture) while a technician's ability is being aimed: FAULTLINE's path being drawn is called off (js/techabilities.js techAimPathCancel). Nothing else listens here.
 canvas.addEventListener('pointercancel', e=>{
+    if (typeof holdInfoHide === "function") holdInfoHide();
     if (_aimIgnored.delete(e.pointerId)) return;   // an ignored finger's touch cancelled: the aim's own press goes on
     if (!_techAimPressed) return;
     _techAimPressed = false; isPressing = false;
