@@ -10,7 +10,9 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Open 2026-12-25, the glass gems** (build `2026-11-17ty`; `UI-STYLE.md` "The glass gems and one shell for every screen"): the agent's, to approve or change: each icon's picture and colour; the bank's part alone on the tab over a card (1 FROM BANK, where it was 2 ENERGY · 1 FROM BANK); the stance as an icon alone on short roster cards; the map opening on the place you stand in with a YOU pin.
 
-**Open 2026-12-25, one follower, two stances** (seen in the code of main's `2026-11-17tu`, not changed): a follower whose play style was never picked takes its die from its personality (`js/dicecore.js` `diceTraitOf`: cautious, or aggressive and wild as RECKLESS), while the roster and the battle take it as BALANCED (`js/commandcenter.js` `PLAY_STYLES`). So INFO can say CAUTIOUS under its name and "Play style: BALANCED" below. Which should it be: BALANCED for both until you pick, or its personality for both?
+**Closed 2026-12-25, one follower, two stances** (`DICE-CORE.md`): a follower of yours with no play style picked is BALANCED everywhere, its die too (the owner: "BALANCED everywhere").
+
+**Open 2026-12-25, the robots' dice:** a robot's form has no play style, so its personality still gives its die: every Brawler RECKLESS, half the Mages CAUTIOUS, Technicians BALANCED. In the battle's own rules (where it stands, whom it walks to) it is taken as BALANCED. Leave it, make them BALANCED too, or give each robot a style of its own?
 
 **Open 2026-12-21, the card shop in glass** (build `2026-11-17mt`; `CARD-SHOP.md` §5): the agent's, to approve or change: the Stocker's nine lines (three a tab), TODAY'S MOVERS as the five cards furthest from their usual price (the market has no "day": a new game shows none moved), the pack tiles' teal and violet (the reveal's pack edge stays yellow for Pack 1).
 

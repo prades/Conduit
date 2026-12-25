@@ -138,8 +138,8 @@ const CIRCUIT_PLAY = {
 // as much energy as its Instinct level into its own bank (R.en.hand), which holds its level (2026-12-20, as yours; it was level x 2) and keeps what it does not spend; a battle opens it with 1 energy (2026-12-20, as yours; it was empty). No bank is drawn for it: its
 // card says ENERGY n (js/cardfan.js _cfRobPlate), and the energy on its forms is shown as before.
 // THE DISCARD, ITS (the owner, 2026-12-19: "It shouldn't automatically discard them [...] but maybe one card that's too expensive"; "Yes, at most one, too expensive"): at the end of its plan
-// each round it dulls AT MOST ONE tactic card, and only one none of its standing forms can pay for now (with what is on it and the hand): the dearest such card, the first on a tie (_ccDull).
-// A card it can pay for but cannot play this round (another class's or element's, or one waiting on a move) is kept. At its next round the dulled card goes to its used pile and is replaced
+// each round it dulls AT MOST ONE tactic card, and only one none of its standing forms can pay for now (with what is on it and the hand): the dearest such card, the first on a tie (_ccDull); with none such, its hand full and no card played, the one held longest (_ccStuck, the owner, 2026-12-25).
+// A card it can pay for but cannot play this round (another class's or element's, or one waiting on a move) is kept while its hand has room. At its next round the dulled card goes to its used pile and is replaced
 // one for one off the top, before its Instinct draw (_cbDullFlush), within its six. Its energy is in its bank, never in its hand, so it dulls none.
 // (Superseded 2026-12-19, the agent's reading: every card none of its forms could pay for or play was dulled.)
 // (CIRCUIT_CARDS.teamHurt, read by nothing, REMOVED 2026-12-20: HOLD THE LINE is played under threat now, _ccTeam below; the draw and the hand's most are yours: DECK_RULE)
@@ -342,17 +342,24 @@ function _ccPrice(id, forms) {   // the least any of its forms would pay for it 
     const C = CARD_CHANCE[id]; if (C && C.team) return typeof tacticCost === "function" ? tacticCost(id) : C.cost || 0;
     let n = Infinity; for (const a of forms) n = Math.min(n, _ccCost(a, id)); return n;
 }
-function _ccDull() {   // its plan made: at most one tactic card it cannot pay for now, the dearest (the first on a tie), dulled to go at its next round (_ccDraw)
+function _ccDull() {   // its plan made: at most one tactic card dulled to go at its next round (_ccDraw): the dearest it cannot pay for now (the first on a tie), else, its hand full and no card played, the one it has held longest (_ccStuck)
     const R = _ccRob(); if (!R || !circuitCardsOn()) return 0;
     { const S = typeof circuitTutorialRobotScript === "function" ? circuitTutorialRobotScript(R) : null; if (S && S.calm) return 0; }   // (battle 1's Carrier, calm while the Crystal teaches: it touches no card)
     const forms = _ccForms(); if (!forms.length) return 0; let pick = null, best = -1;
     for (const id of R.tc.hand) if (!_ccPayable(id, forms)) { const n = _ccPrice(id, forms); if (n > best) { best = n; pick = id; } }
-    if (pick === null) return 0;
+    const stuck = pick === null; if (stuck) pick = _ccStuck(R); if (pick === null) return 0;
     /* (THE DECK HELPER's REFRESH HAND, its, when two or more cards were too dear, REMOVED 2026-12-20 with yours: the one too-dear card dulled, as before it) */
     R.tc.hand.splice(R.tc.hand.indexOf(pick), 1); R.tc.dull.push(pick);
-    _cbLogAdd(R.name + " · DISCARDS " + CARD_CHANCE[pick].name + " · IT CANNOT PAY FOR IT", "foe");
+    _cbLogAdd(R.name + " · DISCARDS " + CARD_CHANCE[pick].name + (stuck ? " · NO USE FOR IT" : " · IT CANNOT PAY FOR IT"), "foe");
     R.dullAt = { at: _cbF(), name: CARD_CHANCE[pick].name };   // (THE DISCARD, SEEN: a float over the robot's card, js/cardfan.js _cfRobPlate)
     return 1;
+}
+
+// A STUCK HAND (the owner, 2026-12-25: "Yes", asked whether a robot with a full hand also throws away a card it could not use that round): its hand at its most (its Instinct level: one card at level 1)
+// and no card played this round, the one it has held longest goes, so its next draw has room. A CHANNELER saving on purpose keeps its hand, and so does one whose forms all rest (OVERCHARGE: no plan). (It sat on one BACKLASH a whole battle when nobody struck it.)
+function _ccStuck(R) {
+    if (!R.tc.hand.length || R.tc.hand.length < _cbHandMax(R) || !R.plan || R.plan.saving || circuitCardsCommitted().length) return null;
+    return R.tc.hand[0];
 }
 
 // ── EVERY ROBOT A GAME PLAN (the owner, 2026-12-20: "Can you go through each of these different types of gameplay and make sure that each of the opposing robots have a game plan and can plan
