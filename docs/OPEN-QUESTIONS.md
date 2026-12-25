@@ -134,7 +134,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
-## How far the Mages' second attacks reach (**Answered 2026-12-25**, build `2026-11-17uf`)
+## How far the Mages' second attacks reach (**Answered 2026-12-25**, build `2026-11-17ui`)
 4 hexes for every Mage, yours and the robots'; the Ultimates keep theirs. `CARD-BATTLES.md` §2.92b.
 
 ## The socket symbol's white square (**Answered 2026-12-25**, build `2026-11-17tx`)

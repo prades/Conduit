@@ -252,7 +252,7 @@ Each follower is dealt 3 cards a round from its own deck, MOVE always there; BLO
 - **Implemented:** a Mage's basic attack (and a MODIFY card or a chance card on it) hits a target within **3 tiles** it can see (`CARD_BATTLE.mageReach`, `js/cardbattle.js` `_cbReach`); farther, it walks in first (in the speed round, it walks toward it instead of attacking, §2.91). Before, it reached anything it could see. Its Secondary and Ultimate keep their own reach *(the Secondary: 4 hexes since 2026-12-25, §2.92b)*. The robots' Mage forms the same (one code). *Superseded:* a Mage's basic from any square it sees the target from (the WHO HITS FROM WHERE rule).
 - **Checked:** `tests/cardbattle.js` (a Mage hits from next to it and from 3 tiles, walks in from 6). **Not checked:** an iPad; how far the line-up starts apart now that a Mage must close in (the agent's: unchanged).
 
-### 2.92b A Mage's Secondary reaches 4 hexes (the owner, 2026-12-25; build `2026-11-17uf`)
+### 2.92b A Mage's Secondary reaches 4 hexes (the owner, 2026-12-25; build `2026-11-17ui`)
 - **The ask:** "make sure mages can only attack 3 square tiles away". The basic shot did (§2.92); the Secondaries reached 4 to 7. Offered: every Mage's Secondary at 4 hexes, yours and the robots', the Ultimates left long. The owner: "Yeah, that'll probably be good".
 - **Implemented:** a Mage's Secondary is aimed at an enemy or a hex 4 hexes off at most (`CARD_BATTLE.mageMoveReach`, `js/cardbattle.js` `_cbMageCap`); PLANTED FEET adds its 1 as before. The shots of a fan (ICICLE VOLLEY, BOLT BARRAGE) stop there too (`js/cardshapes.js`). A Mage form's INFO card says 4 hexes.
 - **An area still spreads past where it is dropped:** HEXFIRE's and BOULDER's 1 hex more, MAELSTROM's 1.8, STATIC VORTEX's 2.5.

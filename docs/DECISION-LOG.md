@@ -12,7 +12,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
-## DECISION: a Mage's Secondary reaches 4 hexes (2026-12-25, build `2026-11-17uf`)
+## DECISION: a Mage's Secondary reaches 4 hexes (2026-12-25, build `2026-11-17ui`)
 - **Context:** the Mages' basic shot stops at 3 hexes, but their Secondaries reached 4 to 7, so one could hit from across the field.
 - **Decision (the owner):** 4 hexes for every Mage's Secondary, on both sides ("Yeah, that'll probably be good", to the agent's proposal). Ultimates keep their own reach, since they take many rounds to pay for.
 - **Canonical:** `CARD-BATTLES.md` §2.92b. **Code:** `js/cardbattle.js` `_cbMageCap`, `js/cardshapes.js`. **Tests:** `tests/cardbattle.js`, `tests/groundmoves.js`.
