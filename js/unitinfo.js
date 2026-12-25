@@ -200,8 +200,8 @@ function unitBattleUnits() { return UNIT_BATTLE_UNITS.on === true || (typeof CAR
 function _ubTurnSec() { return typeof CARD_BATTLE !== "undefined" && CARD_BATTLE.turnSec > 0 ? CARD_BATTLE.turnSec : 2; }
 function _ubTurns(sec) { const n = Math.max(1, Math.ceil((sec || 0) / _ubTurnSec() - 1e-9)); return n + (n === 1 ? " turn" : " turns"); }
 function _ubHexes(n) { const v = Number(n); return (Math.round(v * 10) / 10) + (v === 1 ? " hex" : " hexes"); }
-function _ubText(v) {   // a row's words: tiles as hexes, seconds as turns, the real time's WILL out
-    return String(v).replace(/\s*\(1 WILL; without WILL a quarter\)/g, "").replace(/\s*\(less with attack-speed cards\)|\s*\(less with attack speed\)/g, "")
+function _ubText(v) {   // a row's words: tiles as hexes, seconds as turns, what is said of the real time in brackets and its WILL out
+    return String(v).replace(/\s*\([^()]*\bin real time\b[^()]*\)/g, "").replace(/\s*\(1 WILL; without WILL a quarter\)/g, "").replace(/\s*\(less with attack-speed cards\)|\s*\(less with attack speed\)/g, "")
         .replace(/(\d+(?:\.\d+)?) tiles?\b/gi, (m, n) => _ubHexes(n)).replace(/(\d+(?:\.\d+)?) ?s\b(?![a-z])/g, (m, n) => _ubTurns(Number(n)));
 }
 // a follower's SPEED in a battle: its tier and the hexes a MOVE walks (js/cardbattle.js cardBattleSpeedTier, _cbTiles0)
@@ -220,6 +220,7 @@ function unitBattleCost(f, kind, id) {
 function unitBattleRows(rows, f, kind, id, cools) {
     const out = [];
     for (const r of rows || []) { if (!r) continue; const k = String(r[0]), v = String(r[1]);
+        if (kind === "ult" && (k === "ENERGY" || k === "CHARGE") && unitBattleCost(f, kind, id) > 0) continue;   // (its COST says it, below; the meter buys nothing where energy pays)
         if (k === "WIND-UP" || k === "COOLDOWN") { const m = /(\d+(?:\.\d+)?) ?s\b/.exec(v); if (kind === "move" && cools && m) out.push(["RECHARGE", _ubTurns(Number(m[1])).toUpperCase()]); continue; }   // (a battle's RECHARGE n TURNS comes from the same wait: js/cardbattle.js _cbAllCards)
         if ((k === "EVERY" || k === "REST" || k === "WAIT" || k === "READY" || k === "CHARGE") && /\d ?s\b|\bs\b/.test(v) && !/round|turn/i.test(v)) continue;   // (a rest between hits, a real-time wait: none in a battle)
         out.push([k, _ubText(v)]); }

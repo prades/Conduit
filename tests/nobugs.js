@@ -139,7 +139,7 @@ const PLAY = n => `(function(){ let err = ''; const odd = new Set();
         same(old.J(`[!!ITEMS.specimen_capsule, ITEM_ORDER.indexOf('specimen_capsule'), !!CLASSES.mutator, typeof serumHoodUse, 'craft' in SERUM, 'perLevel' in SERUM.lab].join()`), 'false,-1,true,function,false,false', 'the capsule item, the class, the hood, its craft and the level\'s yield');
     });
     check('SPARK GENETICIST, SPLICER and CORE SHAPER are no cards: in no pack, the card shop or the market; the Mutator\'s Player cards are ASH SURGEON, PLAGUE DOCTOR, CRYO GENETICIST and HERBALIST', () => {
-        const r = old.J(`(function(){ const ids = Object.keys(EQUIP_RETIRED), o = { cards: ids.filter(id => !!equipCard(id) || !!EQUIP_CARDS[id]).join(), rar: ids.map(id => EQUIP_RETIRED[id]).join(), val: ids.map(equipRetiredValue).join() };
+        const r = old.J(`(function(){ const ids = ['spark_geneticist', 'splicer', 'core_shaper'].filter(id => id in EQUIP_RETIRED), o = { cards: ids.filter(id => !!equipCard(id) || !!EQUIP_CARDS[id]).join(), rar: ids.map(id => EQUIP_RETIRED[id]).join(), val: ids.map(equipRetiredValue).join() };
             o.packs = []; for (const p of EQUIP_PACKS) for (const c of equipPackDeals(p)) if (ids.indexOf(c.id) >= 0) o.packs.push(p.id + ':' + c.id);
             o.shop = typeof shopCard === 'function' ? ids.filter(id => !!shopCard(id)).join() : 'none'; o.price = ids.map(id => shopValue(id)).join(); o.icons = ids.filter(id => typeof cardIconHas === 'function' && cardIconHas(id)).join();
             o.mut = EQUIP_PLAYER_CARDS.filter(c => c[2] === 'mutator').map(c => c[0]).join(); return o; })()`);

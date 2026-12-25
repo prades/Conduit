@@ -3438,7 +3438,8 @@ function cardBattleResetUnit(f) {
 }
 function _cbDropOrder(o) {   // an order taken out of the plan: its energy and its card back, its action point its own again
     const i = _cb.orders.indexOf(o); if (i < 0) return; _cb.orders.splice(i, 1); const f = o.f; _cbEnRefund(f, o.paid);
-    if (o.ride && f) { f._cbRideF = null; if (f._cbRide > 0) { f._cbRide--; if (f._cbExtra > 0) f._cbExtra--; } }   // (CURRENT RIDER's MOVE taken back: its free MOVE with it, and it may come again) if (o.free2) f._cbFree2 = (f._cbFree2 || 0) + 1; if (o.tc) _cbTcBack(o.tc); if (_cb.orders.some(x => x.f === f)) _cbSecondBack(f); else _cb.acted.delete(f);   // (its second order taken back: the second action point is its own again, step 5)
+    if (o.ride && f) { f._cbRideF = null; if (f._cbRide > 0) { f._cbRide--; if (f._cbExtra > 0) f._cbExtra--; } }   // (CURRENT RIDER's MOVE taken back: its free MOVE with it, and it may come again)
+    if (o.free2) f._cbFree2 = (f._cbFree2 || 0) + 1; if (o.tc) _cbTcBack(o.tc); if (_cb.orders.some(x => x.f === f)) _cbSecondBack(f); else _cb.acted.delete(f);   // (its second order taken back: the second action point is its own again, step 5)
 }
 // a MOVE ordered onto a hex someone stands on for the plan (another of yours, or one who was to leave it and now stays)
 function _cbPlanClash(w) { const k = cardHexKey(w.target.x, w.target.y), path = (w.walkPath || []).slice(0, -1).map(c => cardHexKey(c[0], c[1]));   // destination, or a hex its path threads (THE MOVE PREVIEW, 2026-12-23: a route through a hex someone was leaving goes back too when they stay)

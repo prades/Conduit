@@ -473,7 +473,7 @@ function toPick(G, rnd) {
         same(PK.shut, 'block|none,0,0,true|fits|CHOOSE YOUR STARTER DECK|STARTER DECK \u00b7 13 CARDS/STARTER DECK \u00b7 13 CARDS/STARTER DECK \u00b7 13 CARDS', 'shut: up, no row open, on screen with no scrolling, its heading, each a STARTER DECK of 13');
         same(PK.spark, 'spark,5,13,true|fits|HIDE CARDS \u25b4|0', 'SPARK open: its five banners, 13 cards, no card faces, on screen with no scrolling; not picked');
         same(PK.chip, '1|MODIFY \u00b7 FREE FOR BRAWLERS \u00b7 A|fits', 'HEAVY BLOW\'s banner tapped: its effect unfolded under it, still no scrolling'); same(PK.chipFold, '0,true', 'tapped again: folded; nothing picked');
-        same(PK.shell, 'shell,7,25,true|fits', 'SHELL open, SPARK shut'); same(PK.shutAgain, 'none,0,0,true', 'shut again');
+        same(PK.shell, 'shell,5,13,true|fits', 'SHELL open, SPARK shut'); same(PK.shutAgain, 'none,0,0,true', 'shut again');
         same(PK.took, 'shift,done,none', 'TAKE SHIFT: SHIFT yours, the end, the panel gone');
     });
 

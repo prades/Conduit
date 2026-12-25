@@ -1032,7 +1032,7 @@ function _cdGdBuilder(body, i, d) {
         const list = _cdEl("div", "gd-list"); list.setAttribute("data-keep", "coll-list");
         ids.forEach(id => { const key = deckKeyTactic(id), left = Math.max(0, tacticOwned(id) - deckHas(d, key)), t = _cdGdTile(key, left + " LEFT", "cd-findable" + (left ? "" : " out")); t.setAttribute("data-drag", "coll"); list.appendChild(t); });
         if (!ids.length) list.appendChild(empty("NO CARDS YET")); coll.appendChild(list); coll.appendChild(_cdEl("div", "gd-hint gd-chint", "DRAG ONE ONTO YOUR DECK"));
-        const hd = _cdEl("div", "gd-dhead"), en = _cdEl("div", "gd-den"); hd.appendChild(_cdGdCount(d)); en.appendChild(_cdGdKick("ENERGY \u00b7 FROM YOUR SQUAD, IN TURN")); en.appendChild(_cdGdShare()); hd.appendChild(en); deck.appendChild(hd); deck.appendChild(_cdGdChips(i, d));
+        const hd = _cdEl("div", "gd-dhead"), en = _cdEl("div", "gd-den"); hd.appendChild(_cdGdCount(d)); en.appendChild(_cdGdKick("ENERGY \u00b7 FROM YOUR SQUAD, IN TURN")); en.appendChild(_cdGdShare()); hd.appendChild(en); deck.appendChild(hd);
         deck.appendChild(deckCount(d, "tactic") ? _cdGdKick("CARDS \u00b7 " + deckCount(d, "tactic") + " \u00b7 ", "DRAG ONE OUT TO TAKE IT OUT") : _cdGdKick("CARDS \u00b7 0"));
         const g = _cdEl("div", "gd-grid gd-dgrid"); g.setAttribute("data-keep", "deck-grid"); inDeck.forEach(id => g.appendChild(_cdGdStack(d, id))); if (!inDeck.length) g.appendChild(empty("NO CARDS IN IT YET \u00b7 DRAG YOURS HERE")); deck.appendChild(g);
         hint.setAttribute("data-def", "DRAG A CARD HERE TO PUT ONE IN"); deck.appendChild(hint);

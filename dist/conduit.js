@@ -12655,7 +12655,8 @@ const CARD_ICONS = {
 const CARD_ICON_COL = { thorns: "#4fd8ff", spiked_plating: "#4fd8ff", braced: "#4fd8ff", bulwark: "#4fd8ff", shield_bash: "#4fd8ff", flanker: "#5dff9a", frontliner: "#5dff9a", hit_and_run: "#5dff9a", follow_up: "#c58bff", shatter: "#c58bff", berserk: "#ff7a4d", glass_cannon: "#ff7a4d", gambler: "#ff7a4d",
     last_stand: "#ff5d8f", finisher: "#ff5d8f", lucky_draw: "#ffe733", sleight: "#ffe733", stacked_deck: "#ffe733", second_wind: "#ffe733", encore: "#ff9df0", showstopper: "#ff9df0", sapper: "#ffb347" };
 const CARD_ICON_CHANCE = "#ffe733";
-const CARD_ICON_BORROW = { crushing_tide: "type:crushing", seep: "venom_gland", fester: "mireblight", linger: "speed_trial", contagion: "siphon_slime", corrode: "corrosive_reservoir", virulence: "amorphous_body", noxious_cloud: "siphon_field",
+const CARD_ICON_BORROW = { current_rider: "quick_step", crashing_wave: "repulsor_pulse", riposte: "counter", dynamo: "charged_wiring", split_bolt: "elem_surge", ley_line: "focus",
+    crushing_tide: "type:crushing", seep: "venom_gland", fester: "mireblight", linger: "speed_trial", contagion: "siphon_slime", corrode: "corrosive_reservoir", virulence: "amorphous_body", noxious_cloud: "siphon_field",
     splash: "dewburst", undertow: "vortex_core", wash_away: "second_wind", riptide: "repulsor_pulse", elem_block: "perfect_block", tidal_surge: "siphon_field", adrenaline: "berserk", double_time: "encore",
     charge: "quick_step", breakthrough: "repulsor_pulse", inferno_lash: "cinderbrand", flashpoint: "furnace_heart", kindle: "power_surge", conduit_tc: "charged_wiring", attune: "attuned_core", static_field: "voltage_field",
     capacitor: "capacitor_bank", discharge: "storm_heart", mark: "hunter_optics", finish: "finisher", pierce: "pressure_spur", stalk: "flanker", shatter_tc: "shatter", swap: "tag_team", smoke_step: "hit_and_run",
@@ -22006,7 +22007,6 @@ function _cdGdBuilder(body, i, d) {
         en.appendChild(_cdGdShare());
         hd.appendChild(en);
         deck.appendChild(hd);
-        deck.appendChild(_cdGdChips(i, d));
         deck.appendChild(deckCount(d, "tactic") ? _cdGdKick("CARDS \u00b7 " + deckCount(d, "tactic") + " \u00b7 ", "DRAG ONE OUT TO TAKE IT OUT") : _cdGdKick("CARDS \u00b7 0"));
         const g = _cdEl("div", "gd-grid gd-dgrid");
         g.setAttribute("data-keep", "deck-grid");
@@ -24504,7 +24504,7 @@ function _ubTurnSec() { return typeof CARD_BATTLE !== "undefined" && CARD_BATTLE
 function _ubTurns(sec) { const n = Math.max(1, Math.ceil((sec || 0) / _ubTurnSec() - 1e-9)); return n + (n === 1 ? " turn" : " turns"); }
 function _ubHexes(n) { const v = Number(n); return (Math.round(v * 10) / 10) + (v === 1 ? " hex" : " hexes"); }
 function _ubText(v) {
-    return String(v).replace(/\s*\(1 WILL; without WILL a quarter\)/g, "").replace(/\s*\(less with attack-speed cards\)|\s*\(less with attack speed\)/g, "")
+    return String(v).replace(/\s*\([^()]*\bin real time\b[^()]*\)/g, "").replace(/\s*\(1 WILL; without WILL a quarter\)/g, "").replace(/\s*\(less with attack-speed cards\)|\s*\(less with attack speed\)/g, "")
         .replace(/(\d+(?:\.\d+)?) tiles?\b/gi, (m, n) => _ubHexes(n)).replace(/(\d+(?:\.\d+)?) ?s\b(?![a-z])/g, (m, n) => _ubTurns(Number(n)));
 }
 function unitBattleSpeed(f) {
@@ -24531,6 +24531,8 @@ function unitBattleRows(rows, f, kind, id, cools) {
         if (!r)
             continue;
         const k = String(r[0]), v = String(r[1]);
+        if (kind === "ult" && (k === "ENERGY" || k === "CHARGE") && unitBattleCost(f, kind, id) > 0)
+            continue;
         if (k === "WIND-UP" || k === "COOLDOWN") {
             const m = /(\d+(?:\.\d+)?) ?s\b/.exec(v);
             if (kind === "move" && cools && m)
@@ -35247,6 +35249,14 @@ function _cbDropOrder(o) {
                 f._cbExtra--;
         }
     }
+    if (o.free2)
+        f._cbFree2 = (f._cbFree2 || 0) + 1;
+    if (o.tc)
+        _cbTcBack(o.tc);
+    if (_cb.orders.some(x => x.f === f))
+        _cbSecondBack(f);
+    else
+        _cb.acted.delete(f);
 }
 function _cbPlanClash(w) {
     const k = cardHexKey(w.target.x, w.target.y), path = (w.walkPath || []).slice(0, -1).map(c => cardHexKey(c[0], c[1]));
