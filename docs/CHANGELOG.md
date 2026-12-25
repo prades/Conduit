@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
+### Not stamped · branch `claude/element-chart` (over main `tu`) · A ROBOT THROWS AWAY A CARD IT COULD NOT USE WHEN ITS HAND IS FULL
+- **The ask** (the owner): "Sure", to finding out why the CORE CARRIER sometimes played no card; "Yes", to a robot with a full hand also throwing away a card it could not use that round.
+- **Found:** at Instinct 1 a hand holds one card. It drew BACKLASH, nobody struck it, its blocked attacks earned no Instinct, and a robot could discard only a card it could not pay for: it held that card all battle.
+- **Built** (`js/circuitcards.js` `_ccDull`, `_ccStuck`): its hand full and no card played that round, it dulls the one it has held longest, said `DISCARDS BACKLASH · NO USE FOR IT`; one a round at most, a too-dear one first. Kept: a CHANNELER saving on purpose, a robot whose forms all rest after OVERCHARGE.
+- **Checked:** `tests/cardbattle.js` A STUCK HAND; `arenabots` 5 of 5 (it failed now and then). 56 nine-round fights with the CORE CARRIER, before and after: fights stuck on a card 5 rounds or more, 15 before, none after. Full run: 140 suites, 20 failing, all among the 21 failing at `2026-11-17tt`. `cardfan` THE DISCARD in the fan comes and goes without this change too (1 of 3). Only the CORE CARRIER was measured. Not seen on an iPad.
+
 ### Build `2026-11-17tu` · branch `claude/element-chart` (over main `tt`) · STONEPETAL'S ATTACK CARD PICTURE
 - **The ask** (the owner): "Draw the STAKE RING card and show me first"; shown it: "Push".
 - **Built:** `img/cards/attack/coralcrab_stake_ring.png` (`bake_attack.js coralcrab_stakering_r3`): the stone tulip rocked back, its grass on end, inside the Technicians' whole ring of crystals. In card battles it is on STONEPETAL's TAPROOT card too (`_cbArt`). Nothing else changed.
