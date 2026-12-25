@@ -16,8 +16,7 @@
 // cardBattleCam through the view's bridge, view3d/gamemap.js battleCam); the 2D drawn over the picture waits (as while the camera swings: js/view3d.js view3dWorldEnd), and the edges
 // darken and blur (cardBattlePost, from the 3D picture). (The wild creatures not in it walked past: gone with them on 2026-12-11.) Your squad
 // and your gun go only for the creatures in it (js/npc.js, js/targeting.js targetNearest).
-// IT ENDS when every creature in it is down or gone, when your squad is all down (§2.23: the game's own fall as now), or with RUN (§2.12; step 1's stand-in button: the enemies'
-// last hit, §2.16, comes with the turns). The camera eases back.
+// IT ENDS when every creature in it is down or gone, when your squad is all down (§2.23: the game's own fall as now), or with FORFEIT (the owner, 2026-12-24: "whenever you run from a battle, it's not called running anymore. It's called forfeit" and "the opponent does not shoot you or does not attack you a last time. They just it closes out with a nice nice surrender page"; supersedes RUN and its last hit, §2.12/§2.16). The camera eases back.
 // Every number here is the agent's, provisional, for the owner to judge on the iPad (CARD-BATTLES.md §11.11).
 const CARD_BATTLE = {
     on: typeof ENGINE_PLAN !== "undefined" && ENGINE_PLAN.cards === true,   // (js/config.js enginePlan: the players' game over the web; else ?cards or ?battles=cards with the 3D view)
@@ -379,12 +378,74 @@ function cardBattleEnd() { if (_cb.phase === "off" || _cb.phase === "end") retur
     for (const a of _cb.calm) if (a && !a.dead) { a.provoked = false; if (a.state !== "wander") a.state = "wander"; a.currentTarget = null; a.biteTarget = null; } if (_cb.phase === "walk" && typeof player !== "undefined") { player.fpPath = null; player.targetX = player.x; player.targetY = player.y; }
     if (typeof battleStageLeave === "function") battleStageLeave();   // (THE BATTLE STAGE: everyone back where they stood, after what the battle left on the field is gone; js/battlestage.js)
     _cb.phase = "end"; _cb.t = _cbF(); _cbButtons(); return true; }
-// RUN (§2.12, §2.16): on your turn it uses the turn: each enemy gets its last hit (fastest first), then you are out. Before the turns begin (the walk, the black), it ends the battle as it is.
-function cardBattleRun() {
+// FORFEIT (the owner, 2026-12-24, superseding RUN §2.12 and the enemies' last hit §2.16): on your turn, or before the turns begin, the battle closes at once — no opponent shoots or attacks a last time — and the surrender page shows over the map (cardBattleSurrenderShow). The market still logs it as "run" internally (nothing moves: js/cardmarket.js), so ratings/economy are unchanged; any forfeit-specific penalty is an open question for the owner.
+function cardBattleRun() {   // (the old name kept: tests and callers; player-facing it is FORFEIT everywhere)
     const T = _cb.turn;
-    if (cardBattleActive() && T) { if (T.who !== "you" || _cb.playing) return false; _cb.ranAt = _cbF(); _cb.mkRan = true; _cbFoesTurn(true); return true; }
-    _cb.ranAt = _cbF(); _cb.mkRan = true; return cardBattleEnd();
+    if (cardBattleActive() && T && (T.who !== "you" || _cb.playing)) return false;
+    if (_cb.phase === "off" || _cb.phase === "end") return false;
+    const info = _cbSurrenderInfo();
+    _cb.ranAt = _cbF(); _cb.mkRan = true;
+    const ended = cardBattleEnd();
+    if (ended) cardBattleSurrenderShow(info);
+    return ended;
 }
+function cardBattleForfeit() { return cardBattleRun(); }
+// who you surrendered to, read before the battle ends: a Circuit robot (its player icon, not a card) or the first foe still up
+function _cbSurrenderInfo() {
+    const foes = (_cb.foes || []).filter(Boolean), a = foes.find(f => f.circuitRobot) || foes.find(f => !f.dead && f.health > 0) || foes[0] || null;
+    const D = a && a.circuitRobot && typeof CIRCUIT !== "undefined" && CIRCUIT.robots ? CIRCUIT.robots.find(d => d.id === a.circuitRobot) : null;
+    const R = a && a.circuitRobot && typeof circuitRobots === "function" ? circuitRobots().find(q => q.id === a.circuitRobot) : null;
+    const mate = u => ({ unit: u, name: (u.circuitEggOf && typeof EVOLUTIONS !== "undefined" && EVOLUTIONS[u.circuitEggOf] ? EVOLUTIONS[u.circuitEggOf].name
+            : typeof unitTypeLabel === "function" && unitTypeLabel(u) ? unitTypeLabel(u) : typeof targetName === "function" ? String(targetName(u)).toUpperCase() : "IT"),
+        hp: Math.max(0, Math.round(u.health || 0)), mx: Math.max(1, Math.round(u.maxHealth || 1)), down: !!(u.dead || !(u.health > 0)) });
+    return { foe: a, robotId: a ? a.circuitRobot || null : null,
+        them: foes.map(mate),   // the winner's team (owner 2026-12-24; every robot form carries circuitRobot = its robot's id, js/circuit.js)
+        you: (_cb.squad || []).filter(u => u && u.isFollower).map(mate),
+        name: D && D.name ? D.name : a && typeof targetName === "function" ? String(targetName(a)).toUpperCase() : a && typeof unitTypeLabel === "function" ? String(unitTypeLabel(a)).toUpperCase() : "THE OPPOSITION",
+        col: (R && R.col) || (D && D.col) || "#ff6a52",
+        tag: D ? (typeof energyLabel === "function" && D.style ? energyLabel(D.style) + " \u00b7 " : "") + "WINS BY FORFEIT" : "WINS BY FORFEIT" };
+}
+// THE SURRENDER PAGE (the owner, 2026-12-24: "like battle-entry/VS screen, except flag, opposing player icon (not card) inside etched slashy vibe look"): the challenge bars' language (js/circuit.js circuitPrompt) turned to closing — opponent bar top with its icon etched into slash-cut glass, your bar bottom, a white flag where VS stood. The battle is already over behind it; CONTINUE returns to the map.
+let _cbSurrenderEl = null, _cbSurrenderOpen = false;
+function cardBattleSurrenderShow(info) {
+    if (typeof document === "undefined" || !document.createElement || !document.body) return false;
+    _cbMake();
+    if (!_cbSurrenderEl) {
+        const el = document.createElement("div"); el.id = "cbSurrender"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Forfeit — surrender");
+        el.addEventListener("click", ev => { ev.stopPropagation(); const b = ev.target && ev.target.closest ? ev.target.closest("button") : null; if (b) cardBattleSurrenderHide(); });
+        el.addEventListener("pointerdown", ev => ev.stopPropagation());
+        document.body.appendChild(el); _cbSurrenderEl = el;
+    }
+    const el = _cbSurrenderEl, esc = _cbEsc;
+    if (el.style && el.style.setProperty) { el.style.setProperty("--foe", info.col); el.style.setProperty("--you", typeof playerClassKey !== "undefined" && playerClassKey && typeof classColour === "function" ? classColour(playerClassKey) : "#19e6c1"); }
+    const flag = '<svg class="ff-flag" viewBox="0 0 120 120" aria-hidden="true"><path class="ff-pole" d="M34 112 L44 14" /><path class="ff-cloth" d="M44 16 C62 6 76 22 98 12 L92 44 C74 54 60 38 42 48 Z" /><path class="ff-etch" d="M50 22 C64 15 76 26 90 19 M48 34 C62 27 74 38 88 31" /></svg>';
+    const team = (list, cls) => '<div class="ff-team ' + cls + '">' + (list || []).map((m, k) =>
+        '<span class="ff-mate' + (m.down ? " down" : "") + '"><canvas width="80" height="80" data-mate="' + cls + k + '"></canvas><span><b>' + esc(m.name) + '</b><i>' + (m.down ? "DOWN" : m.hp + " / " + m.mx + " HP") + '</i></span></span>').join("") + '</div>';
+    el.innerHTML = '<div class="ff-dim"></div>' +
+        '<div class="ff-bar them"><div class="ff-face"><canvas class="ff-pic ff-foe" width="240" height="240"></canvas></div><div class="ff-words"><i class="ff-tag">' + esc(info.tag) + '</i><h3>' + esc(info.name) + '</h3>' + team(info.them, "them") + '</div></div>' +
+        '<div class="ff-bar you"><div class="ff-face"><canvas class="ff-pic ff-you" width="240" height="240"></canvas></div><div class="ff-words"><i class="ff-tag">YOU SURRENDERED</i><h3>FORFEIT</h3>' + team(info.you, "you") + '</div></div>' +
+        '<div class="ff-mid">' + flag + '</div><div class="ff-flash"></div>' +
+        '<div class="ff-acts"><button type="button" class="go">CONTINUE</button></div>';
+    el.classList.add("open"); el.classList.remove("leave"); _cbSurrenderOpen = true;
+    const foeCv = el.querySelector(".ff-foe"), youCv = el.querySelector(".ff-you");
+    const drawFoe = () => { try { const src = info.robotId && typeof _dlgRobotPic === "function" ? _dlgRobotPic(info.col, info.robotId) : null;
+        if (src && foeCv.getContext) { const g = foeCv.getContext("2d"); g.clearRect(0, 0, 240, 240); g.drawImage(src, 0, 0, 240, 240); return true; }
+        if (info.foe && typeof _ccThumb === "function") { _ccThumb(foeCv, info.foe); return true; } } catch (e) {} return false; };
+    if (!drawFoe() && typeof setTimeout === "function") { let n = 0; const again = () => { if (_cbSurrenderOpen && !drawFoe() && ++n < 20) setTimeout(again, 250); }; setTimeout(again, 250); }
+    try { if (!(typeof _cfYouModel === "function" && _cfYouModel(youCv)) && typeof _cbYouThumb === "function") _cbYouThumb(youCv, "#19e6c1"); } catch (e) {}
+    for (const [list, cls] of [[info.them, "them"], [info.you, "you"]]) (list || []).forEach((m, k) => {
+        const cv = el.querySelector('[data-mate="' + cls + k + '"]');
+        try { if (cv && typeof _ccThumb === "function") _ccThumb(cv, m.unit); } catch (e) {} });
+    return true;
+}
+function cardBattleSurrenderHide() {
+    const el = _cbSurrenderEl; if (!el || !_cbSurrenderOpen) return false;
+    _cbSurrenderOpen = false; el.classList.add("leave");
+    const done = () => el.classList.remove("open", "leave");
+    if (typeof setTimeout === "function") setTimeout(done, 360); else done();
+    return true;
+}
+function cardBattleSurrenderOn() { return _cbSurrenderOpen; }
 // THE CARD MARKET (docs/CARD-MARKET.md; js/cardmarket.js): as a battle ends, its result rates the squad's forms, the cube's class, the cards used and the other side (its forms, by form, and its robot). WON: every enemy of it down; LOST:
 // your squad down (or you); RUN: logged, nothing moves; ended any other way (walked away, the battle never on), nothing. Not in the test chamber, not on the website's background (nothing kept there).
 function _cbMarketEnd() {
@@ -2706,7 +2767,7 @@ function cardBattlePost() {
     if (dark) { ctx.globalAlpha = e; ctx.drawImage(dark.c, 0, 0); ctx.globalAlpha = 1; }
     ctx.restore();
 }
-// THE BLACK and RUN: page elements over the game, made once
+// THE BLACK and FORFEIT: page elements over the game, made once
 let _cbEls = null;
 function _cbMake() {
     if (_cbEls || typeof document === "undefined" || !document.createElement || !document.body) return _cbEls;
@@ -2714,14 +2775,14 @@ function _cbMake() {
     // THE BATTLE SCREEN (step 2, build 2026-11-17l; §2.9 SQUAD ROWS): the band along the bottom, a column for each member of the squad (cardBattleScreen fills them). The enemy list that stood at
     // the top right, RUN, END TURN and the log under it, went in build 2026-11-17ku (the owner, 2026-12-13: "remove that feature on the right side [...] move those to the very bottom right [...] the
     // log should be hidden or down there as well. Now that frees up the top right, so these new health bars can be more towards the right side"): an enemy's name and health are on its pin (§2.96),
-    // and BATTLE LOG, RUN and END TURN stand in a column in the bottom right corner (.cb-acts), END TURN at the foot
+    // and BATTLE LOG, FORFEIT and END TURN stand in a column in the bottom right corner (.cb-acts), END TURN at the foot
     const scr = document.createElement("div"); scr.id = "cbScreen"; scr.setAttribute("aria-label", "Battle");
     scr.innerHTML = '<div class="cb-face" aria-hidden="true"></div><div class="cb-read" aria-live="polite"><div class="cb-readphase"></div><div class="cb-readcap"></div><div class="cb-readsub"></div><div class="cb-readcards"></div><div class="cb-readmarks"></div><div class="cb-readctl"><button type="button" data-read="advance">TAP ▸ NEXT</button><button type="button" data-read="speed">1×</button><button type="button" data-read="skip">SKIP TO RECAP</button></div></div><div class="cb-recap" aria-label="Round recap"><div class="cb-recapbody"></div><button type="button" data-read="close">CONTINUE</button></div><div class="cb-turn"></div><div class="cb-inst"></div><div class="cb-res"></div><div class="cb-peek" aria-hidden="true"></div><div class="cb-cam" role="group" aria-label="Camera" hidden></div><div class="cb-sweep" aria-hidden="true"><b>YOUR TURN</b><i></i></div><div class="cb-speed" aria-label="Order of play"></div><div class="cb-acts"></div><div class="cb-band"><div class="cb-row"></div></div>';
-    const run = document.createElement("button"); run.id = "cbRun"; run.type = "button"; run.textContent = "RUN"; run.setAttribute("aria-label", "Run from the battle");
+    const run = document.createElement("button"); run.id = "cbRun"; run.type = "button"; run.textContent = "FORFEIT"; run.setAttribute("aria-label", "Forfeit the battle");
     run.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); cardBattleRun(); });
     const end = document.createElement("button"); end.id = "cbEnd"; end.type = "button"; end.textContent = "END TURN"; end.setAttribute("aria-label", "End your turn: the orders play out");
     end.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); cardBattleEndTurn(); });   // (THE PLANNED TURN)
-    // THE BATTLE LOG: its button over RUN, the whole of it on a tap (above: CB_LOG)
+    // THE BATTLE LOG: its button over FORFEIT, the whole of it on a tap (above: CB_LOG)
     const log = document.createElement("button"); log.type = "button"; log.className = "cb-logtab"; log.setAttribute("data-log", "full"); log.textContent = "BATTLE LOG";
     { const acts = scr.querySelector(".cb-acts"); acts.appendChild(log); acts.appendChild(run); acts.appendChild(end); }
     // THE CAMERA'S BAR (the owner, 2026-12-21: the top left "absolute chaos", "B: each corner a job"): in the glass look the 3D view's four camera buttons, turn left, turn right, zoom out,
@@ -4870,7 +4931,7 @@ function cardBattleScreen() {
     { const T = _cb.turn, nm = a => a ? (a === player ? "YOU" : typeof unitTypeLabel === "function" && _cbMine(a) ? unitTypeLabel(a) : typeof targetName === "function" ? targetName(a) : "") : "";
       const mv = T && T.lost ? " · " + T.lostWord : T && T.walk ? " · MOVES " + T.walk.length + (T.walk.length === 1 ? " TILE" : " TILES") : "";   // (a walk instead of its card or its bite: §2.39; a turn lost to a status: §2.52)
       const lesson = typeof circuitTutorialLessonHint === "function" ? circuitTutorialLessonHint() : "";   // (THE CIRCUIT'S TUTORIAL: the lesson's hint, the card the Crystal names, in the banner in your round: js/circuittutorial.js)
-      const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : lesson && !_cb.playing ? "\u25c6 " + lesson : planOn() && !_cb.playing && E.popF && E.popF !== you && !_cbSpent(E.popF) && cardBattleChargedLine(E.popF) ? (typeof unitTypeLabel === "function" ? unitTypeLabel(E.popF) + " \u00b7 " : "") + cardBattleChargedLine(E.popF) : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cbSpent(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.kind === "conduit" && CARD_CONDUIT[T.id] ? CARD_CONDUIT[T.id].name : (T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && _cbMv(T.id) ? _cbMv(T.id).name : "BASIC ATTACK") + (T.focused ? " \u00b7 FOCUSED \u00d7" + T.focused : ""))) : T.run ? "RUNNING · " + nm(T.a) + "'S LAST HIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : _cbFoeSay(T, nm);
+      const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : lesson && !_cb.playing ? "\u25c6 " + lesson : planOn() && !_cb.playing && E.popF && E.popF !== you && !_cbSpent(E.popF) && cardBattleChargedLine(E.popF) ? (typeof unitTypeLabel === "function" ? unitTypeLabel(E.popF) + " \u00b7 " : "") + cardBattleChargedLine(E.popF) : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cbSpent(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.kind === "conduit" && CARD_CONDUIT[T.id] ? CARD_CONDUIT[T.id].name : (T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && _cbMv(T.id) ? _cbMv(T.id).name : "BASIC ATTACK") + (T.focused ? " \u00b7 FOCUSED \u00d7" + T.focused : ""))) : T.run ? "FORFEIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : _cbFoeSay(T, nm);
       if (E.turn && E.turn._t !== txt) { E.turn._t = txt; _cbTurnSet(E.turn, txt, T); if (E.turn.classList) E.turn.classList.toggle("yours", !!T && T.who === "you"); }
       _cbSweep(E, T);   // (THE GLASS LOOK: your turn's band)
       if (E.end) { const on = planOn() && !_cb.playing && !!T && T.who === "you"; if (E.end._on !== on) { E.end._on = on; E.end.style.visibility = on ? "visible" : "hidden"; } }   // (away, its place kept: RUN over it does not move, game.html .cb-acts)

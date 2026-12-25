@@ -33,7 +33,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             for (let i = 0; i < n; i++) { spawnFollowerAtCrystal(['electric', 'core', 'fire'][i % 3]); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 0; f.x = player.x + 0.5 + i * 0.2; f.y = player.y + 0.5; } partyTick(); return followers.slice(); };
         globalThis.__ant = (x, y) => { const e = __foe(crystal.x, crystal.y, { exact: true }); const c = _fpNearestCellOpen(x, y); e.x = c[0]; e.y = c[1]; e.moveSpeed = 0; e.baseMoveSpeed = 0; e.provoked = false; e.state = 'wander'; return e; };
         globalThis.__ticks = (n) => { for (let i = 0; i < n; i++) { frame++; cardBattleTick(); } };
-        globalThis.__run = () => { const ran = cardBattleRun(); for (let i = 0; i < 3000 && cardBattlePhase() === 'on'; i++) { frame++; cardBattleTick(); } return ran; };   // (RUN on your turn: the enemies' last hits, each a window, then out)`);
+        globalThis.__run = () => { const ran = cardBattleRun(); for (let i = 0; i < 3000 && cardBattlePhase() === 'on'; i++) { frame++; cardBattleTick(); } return ran; };   // (FORFEIT on your turn: closes at once, no last hit)`);
 
     group('THE SWITCH');
     run(`globalThis.__held = (f, id) => !!(f._cbMods && f._cbMods.some(m => !id || m.C === CARD_CHANCE[id])) || (!!f._cbModHold && !!f._cbMod && (!id || f._cbMod === CARD_CHANCE[id]));`);   // (an attack card placed on a follower: CARD_BATTLE.typed's MODIFY list, or the old single twist)
@@ -247,14 +247,21 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             f.ultimateCharge = 50; const o = { early: cardBattlePlay(f, 'ult', null, a) }; f.ultimateCharge = 100; o.full = cardBattlePlay(f, 'ult', null, a); o.after = f.ultimateCharge; o.form = f.evolved; energyUltOpen = keepOpen; return o; })()`);
         same(!!r.none, false, 'no form with an Ultimate to try'); { same(r.early, false, 'played at 50%'); same(r.full, true, 'played full'); same(r.after < 100, true, 'the meter emptied'); }
     });
-    check('RUN on your turn (§2.12, §2.16): each enemy gets its last hit, then you are out; not during another turn', () => {
+    check('FORFEIT on your turn (the owner, 2026-12-24, superseding RUN §2.12 and the last hit §2.16): closes at once, no opponent attacks a last time, surrender page up; not during another turn', () => {
         const r = J(`(function(){ __fresh(2); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __walker(player.x + 1.3, player.y), b = __walker(player.x + 1.5, player.y + 0.8); a.health = a.maxHealth = b.health = b.maxHealth = 9999; cardBattleChoose(a); __ticks(1);
             const o = {}; cardBattlePlay(followers[0], 'basic', null, a); o.during = cardBattleRun(); for (let i = 0; i < 2000 && !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you'); i++) __live(1);
-            const hp0 = followers.reduce((s, f) => s + f.health, 0); o.ran = cardBattleRun(); const T = cardBattleTurnInfo(); o.runTurn = !!(T && T.who === 'foe' && T.run);
-            let hits = 0; const by = new Set(); for (let i = 0; i < 1500 && cardBattlePhase() === 'on'; i++) { const t = cardBattleTurnInfo(); if (t && t.actor) by.add(t.actor); __live(1); }
-            o.end = cardBattlePhase(); o.both = by.has(a) && by.has(b); o.hurt = followers.reduce((s, f) => s + f.health, 0) < hp0; return o; })()`);
-        same(r.during, false, 'RUN during another turn'); same(r.ran, true, 'RUN'); same(r.runTurn, true, 'their last hits'); same(r.both, true, 'each enemy had its turn');
-        same(r.end === 'end' || r.end === 'off', true, 'out: ' + r.end);   // (whether a last hit lands is the creature's own attack: a scout may call for backup instead, COMBAT.md §9; so not asked here)
+            const hp0 = followers.reduce((s, f) => s + f.health, 0); const info = _cbSurrenderInfo();
+            o.them = info.them.map(m => m.name + ':' + m.hp); o.you = info.you.map(m => m.name + ':' + m.hp);
+            o.ran = cardBattleRun(); o.turn = cardBattleTurnInfo(); o.page = cardBattleSurrenderOn();
+            for (let i = 0; i < 300; i++) __live(1);
+            o.end = cardBattlePhase(); o.hurt = followers.reduce((s, f) => s + f.health, 0) < hp0; cardBattleSurrenderHide(); return o; })()`);
+        same(r.during, false, 'FORFEIT during another turn'); same(r.ran, true, 'FORFEIT'); same(r.turn, null, 'no enemy last-hit turn');
+        same(r.page, true, 'surrender page up'); same(/run\.textContent = "FORFEIT"/.test(rd('js/cardbattle.js')), true, 'the button says FORFEIT');
+        same(/WINS BY FORFEIT/.test(rd('js/cardbattle.js')) && /YOU SURRENDERED/.test(rd('js/cardbattle.js')), true, 'surrender page words');
+        same(/ff-team/.test(rd('js/cardbattle.js')) && /ff-team/.test(rd('game.html')), true, 'surrender page shows the winner team and yours (owner 2026-12-24)');
+        same(r.them.length >= 1 && r.you.length >= 1, true, 'both teams captured: them ' + r.them.join() + ' you ' + r.you.join());
+        same(r.hurt, false, 'nobody was hit after forfeiting');
+        same(r.end === 'end' || r.end === 'off', true, 'out: ' + r.end);
     });
     check('the drag: the cards carry what they play; the band\'s cards take the press; the screen dims them out of your turn; the hold-still in the follower step and the moves\' cycle; the gun', () => {
         const c = rd('js/cardbattle.js'), h = rd('game.html'), n = rd('js/npc.js'), e = rd('js/evolution.js'), i = rd('js/input.js');

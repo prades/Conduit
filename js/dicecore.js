@@ -39,7 +39,7 @@ const DICE_FACES = {
     absorb:  { label: "ABSORB",        note: "It soaks the hit into itself." },
     wobble:  { label: "WOBBLE",        note: "Knocks fail on it; it slips aside after a hit." },
     sting:   { label: "SIGNATURE · SHIELD/STING", note: "Shields a neighbour, or stings on contact." },
-    fumble:  { label: "FUMBLE",        note: "Reckless: its attack still goes, for less damage." },
+    fumble:  { label: "FUMBLE",        note: "Reckless: hits at x0.75 and hurts itself (10% of its max HP, never below 1 HP). No attack, no recoil." },
 };
 const DICE_FAMILIES = {
     mollusk:   { label: "MOLLUSK",   shape: "SOLID D6",   sides: 6,  look: "A solid nacre cube, spiral-inlaid. Lands with a thunk, barely rolls — a wall you can read by silhouette.",
@@ -67,39 +67,39 @@ const DICE_FORM_FAMILY = {
 // to have the auto select thing anymore. The behavior is just the type of dice that you get"). The four behaviors are the
 // actual PLAY STYLES (js/commandcenter.js PLAY_STYLES): CAUTIOUS, BALANCED, RECKLESS, TANK. Each rewrites two faces of the
 // species die (expert layouts 2026-12-24 mapped onto the play styles, docs/DICE-CORE.md): TANK blocks/absorbs (+energy on a
-// BLOCK roll), CAUTIOUS avoids (PHASE/WOBBLE, never DOUBLE), RECKLESS swings huge with EXACTLY 2 FUMBLE faces on every family
-// (owner: extra fumbles; attack still goes, less damage), BALANCED gets one extra STEADY face (expert decision
+// BLOCK roll), CAUTIOUS avoids (PHASE/WOBBLE, never DOUBLE), RECKLESS swings huge with ONE hurtful FUMBLE on every family
+// (owner 2026-12-24: instead of two, it hurts itself and still does damage; freed face = normal family face, expert), BALANCED gets one extra STEADY face (expert decision
 // 2026-12-24, replacing the STRIDE placeholder). Signature + COIL untouchable; flaw bends,
 // never breaks. There is NO auto-select anywhere: upgrades are picked by hand, the trait only decides the die.
 const DICE_TRAITS = {
     tank:       { label: "TANK",       read: "stands and blocks — BLOCK faces, and a BLOCK roll gains energy", svg: '<path d="M12 3 L19 5.5 V11 C19 16 15.8 19.4 12 21 C8.2 19.4 5 16 5 11 V5.5 Z"/>' },
     cautious:   { label: "CAUTIOUS",   read: "isn't there — PHASE/WOBBLE avoid faces, never DOUBLE DAMAGE", svg: '<path d="M2.5 12 C5.5 6.5 9 4.5 12 4.5 C15 4.5 18.5 6.5 21.5 12 C18.5 17.5 15 19.5 12 19.5 C9 19.5 5.5 17.5 2.5 12 Z"/><circle cx="12" cy="12" r="3.2"/>' },
-    reckless:   { label: "RECKLESS",   read: "hits harder, fumbles often — 2 FUMBLE faces", svg: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M13 4 L10.5 9 L14 12.5 L10 20"/><circle cx="8" cy="8" r="1.1" fill="currentColor"/><circle cx="16.5" cy="16.5" r="1.1" fill="currentColor"/>' },
+    reckless:   { label: "RECKLESS",   read: "hits harder, one hurtful FUMBLE — x0.75 and it hurts itself", svg: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M13 4 L10.5 9 L14 12.5 L10 20"/><circle cx="8" cy="8" r="1.1" fill="currentColor"/><circle cx="16.5" cy="16.5" r="1.1" fill="currentColor"/>' },
     balanced:   { label: "BALANCED",   read: "steady — one extra STEADY face, ticks and upgrades come sooner", svg: '<path d="M3 15 H21"/><circle cx="12" cy="8" r="2.6"/><path d="M6 19.5 H18"/>' },
 };
 const DICE_TRAIT_LAYOUTS = {
     mollusk: {
         tank:       ["block", "block", "drawin", "charge", "coil", "shell"],
         cautious:   ["block", "phase", "drawin", "steady", "coil", "shell"],
-        reckless:   ["double", "power", "fumble", "fumble", "coil", "shell"],
+        reckless:   ["double", "power", "drawin", "fumble", "coil", "shell"],
         balanced:   ["block", "drawin", "steady", "steady", "coil", "shell"],
     },
     spineleg: {
         tank:       ["block", "block", "power", "pierce", "stride", "flurry", "steady", "coil"],
         cautious:   ["phase", "phase", "power", "pierce", "stride", "flurry", "steady", "coil"],
-        reckless:   ["double", "double", "power", "pierce", "flurry", "fumble", "fumble", "coil"],
+        reckless:   ["double", "double", "power", "pierce", "flurry", "stride", "fumble", "coil"],
         balanced:   ["double", "power", "pierce", "stride", "flurry", "steady", "steady", "coil"],
     },
     elemental: {
         tank:       ["block", "block", "phase", "surge", "stride", "burst", "steady", "coil"],
         cautious:   ["phase", "phase", "charge", "surge", "stride", "burst", "steady", "coil"],
-        reckless:   ["double", "burst", "surge", "charge", "phase", "fumble", "fumble", "coil"],
+        reckless:   ["double", "burst", "surge", "charge", "phase", "stride", "fumble", "coil"],
         balanced:   ["phase", "charge", "surge", "stride", "burst", "steady", "steady", "coil"],
     },
     jelly: {
         tank:       ["absorb", "absorb", "absorb", "block", "block", "wobble", "sting", "charge", "steady", "coil"],
         cautious:   ["absorb", "absorb", "wobble", "wobble", "phase", "phase", "sting", "charge", "steady", "coil"],
-        reckless:   ["absorb", "absorb", "wobble", "power", "power", "fumble", "fumble", "sting", "charge", "coil"],
+        reckless:   ["absorb", "absorb", "absorb", "wobble", "power", "power", "fumble", "sting", "charge", "coil"],
         balanced:   ["absorb", "absorb", "wobble", "wobble", "sting", "charge", "steady", "steady", "steady", "coil"],
     },
 };
@@ -130,14 +130,28 @@ function diceTraitSoftFace(famId, trait) {
 }
 // the die a follower carries: family shape/signature, the TRAIT layout's faces (the tuning swap applied to the soft slot),
 // its COIL count. Pure data — battle and panel read this.
+// the form whose body plan picks the die: its evolved form; a robot egg's destined form (circuitEggOf, js/circuit.js —
+// ignoring it made every robot egg an elemental d8, owner playtest 2026-12-24 "it's all d8s"); or, unevolved with an
+// element already set, that element+role's current (non-legacy) form. No form at all = UNFORMED elemental d8.
+function diceFormOf(a) {
+    if (!a) return null;
+    if (a.evolved && DICE_FORM_FAMILY[a.evolved]) return a.evolved;
+    if (a.circuitEggOf && DICE_FORM_FAMILY[a.circuitEggOf]) return a.circuitEggOf;
+    if (a.element && a.element !== "none" && a.role && typeof EVOLUTIONS !== "undefined") {
+        for (const id of Object.keys(EVOLUTIONS)) { const d = EVOLUTIONS[id];
+            if (d && !d.legacy && !d.aside && d.element === a.element && d.role === a.role && DICE_FORM_FAMILY[id]) return id; }
+    }
+    return null;
+}
 function diceCoreOf(a) {
-    const famId = (a && a.evolved && DICE_FORM_FAMILY[a.evolved]) || "elemental";
+    const form = diceFormOf(a);
+    const famId = (form && DICE_FORM_FAMILY[form]) || "elemental";
     const fam = DICE_FAMILIES[famId], trait = diceTraitOf(a);
     const faces = DICE_TRAIT_LAYOUTS[famId][trait].slice(), tune = diceTraitSoftFace(famId, trait);
     const swap = a && typeof a.diceCoreSwap === "string" && diceCoreSwapOk(famId, a.diceCoreSwap, trait) ? a.diceCoreSwap : null;
     if (swap) { const k = faces.indexOf(tune); if (k >= 0) faces[k] = swap; }
     return { family: famId, fam, trait, faces, swap, tune, coils: faces.filter(f => f === "coil").length,
-             unformed: !(a && a.evolved), form: a && a.evolved ? a.evolved : null };
+             unformed: !form, form };
 }
 // what the tuning slot may become: weight a face this trait's die already has — never the signature, COIL, DOUBLE DAMAGE or
 // SURGE, and never the slot's own face (that is "no swap"). Without a trait (save validation), valid on any trait's die.
@@ -481,6 +495,24 @@ function diceCorePanel(a, onBack) {
     stage.appendChild(cv);
     stage.appendChild(_dcEl("div", "dc-drag", "DRAG TO ROTATE"));
     stage.appendChild(_dcEl("div", "dc-look", d.fam.look));
+    {   // every shape there is, side by side (owner 2026-12-24: "make sure that different dice shapes are possible...
+        // we have the other dice options available"): mollusk d6 cube, spine-leg d8, elemental d8, jelly d10 gel.
+        const strip = _dcEl("div", "dc-shapes");
+        strip.appendChild(_dcEl("div", "dc-shapes-h", "THE SHAPES — BY SPECIES"));
+        const row = _dcEl("div", "dc-shapes-row");
+        for (const famId of ["mollusk", "spineleg", "elemental", "jelly"]) {
+            const F = DICE_FAMILIES[famId], cell = _dcEl("div", "dc-shape" + (famId === d.family ? " on" : ""));
+            const ic = _dcEl("canvas", "dc-shape-ic"); ic.width = 96; ic.height = 96;
+            try { _diceIcon(ic.getContext("2d"), { evolved: Object.keys(DICE_FORM_FAMILY).find(k => DICE_FORM_FAMILY[k] === famId), element: a && a.element }, F.signature); } catch (e) {}
+            cell.appendChild(ic);
+            cell.appendChild(_dcEl("b", null, F.shape.replace("SOLID ", "")));
+            cell.appendChild(_dcEl("span", null, F.label));
+            row.appendChild(cell);
+        }
+        strip.appendChild(row);
+        strip.appendChild(_dcEl("div", "dc-shapes-n", d.unformed ? "Unevolved: unformed for now — its die takes the shape of the species it evolves into." : "Its species picks its shape; behavior picks the faces."));
+        stage.appendChild(strip);
+    }
     mid.appendChild(stage);
     const side = _dcEl("div", "dc-side");
     { const tb = diceTraitBadge(a, "dc-trait"); if (tb) { const tr = _dcEl("div", "dc-traitrow"); tr.appendChild(tb);
@@ -537,7 +569,7 @@ function diceCorePanel(a, onBack) {
 // (js/cardbattle.js + js/circuitcards.js). NO tick: signature face, bonus roll, element feeding.
 // The behavior trait is just the type of dice it gets (DICE_TRAIT_LAYOUTS above; mapping provisional). It does not pick upgrades.
 const DICE_BATTLE = { firstRollRound: 3, every: 2, ticksPerUpgrade: 3,
-    mult: { power: 1.25, double: 2, flurry: 1.5, burst: 1.25, fumble: 0.5 },   // FUMBLE: less damage, attack not lost (owner, provisional x0.5)
+    mult: { power: 1.25, double: 2, flurry: 1.5, burst: 1.25, fumble: 0.75 },   // FUMBLE: one hurtful face (owner+expert 2026-12-24, provisional x0.75 + recoil below)
     coilMult: { brawler: 1.5, sniper: 1.25, camper: 1 },
     cut: { block: 0.7, shell: 0.6, absorb: 0.65, wobble: 0.8, sting: 0.75, drawin: 0.85 } };
 let _diceB = null;   // { round, map: Map(unit -> {ticks, spent, upgrades:[], faces:[{face,until,bonus}]}) }
@@ -625,7 +657,7 @@ function diceRollAll(units) { const out = []; for (const u of units || []) { con
 // TEMPER, THE CARD (owner 2026-12-24: "Temper was supposed to be a card" — not a dice upgrade): temporarily upgrade the
 // showing face for one round; attack-increase effects work by a modifier amount and playing TEMPER always increases that
 // modifier amount, never wasted (+0.25 a copy, provisional). A damage face's multiplier rises by the step (POWER x1.25 ->
-// x1.5, FUMBLE x0.5 -> x0.75 toward neutral, then POWER-level); STEADY becomes POWER; a guard face cuts 0.10 deeper
+// x1.5, FUMBLE x0.75 -> x1.0 -> x1.25; TEMPER never shrinks its recoil); STEADY becomes POWER; a guard face cuts 0.10 deeper
 // (floor x0.30); any other face, or no live face at all, gains a POWER face beside it for the round. Duplicates stack
 // on the same face. Returns what it did, for the log; null outside a battle.
 const DICE_TEMPER_STEP = 0.25;
@@ -652,6 +684,22 @@ function diceDamageMult(u) {
         if (base) k *= base + DICE_TEMPER_STEP * (f.temper || 0);   // TEMPER card stacks raise the modifier amount
     }
     return k;
+}
+// THE HURTFUL FUMBLE (owner 2026-12-24: one FUMBLE instead of two, "it hurts itself and still does damage";
+// expert numbers provisional): attacking while FUMBLE is live costs 10% of max HP, true damage, floors at 1 HP
+// (never a self-KO), once a round however many blows/bonus FUMBLEs, no attack = no recoil (move/BLOCK avoids it).
+// TEMPER raises the multiplier, never shrinks the recoil. Called from js/helpers.js applyDamage before PHASE/block
+// can dodge it; status ticks have no source, reflected/fixed blows never recoil. No tick either side.
+const DICE_FUMBLE_RECOIL = 0.10;
+function diceFumbleRecoil(u) {
+    const st = diceStateOf(u); if (!st || !u || u.dead || !(u.health > 1)) return 0;
+    if (st.fumbleRecoilRound === _diceB.round) return 0;
+    if (!diceLiveFaces(u).some(f => f.face === "fumble")) return 0;
+    st.fumbleRecoilRound = _diceB.round;
+    const amt = Math.min(u.health - 1, Math.max(1, Math.round((u.maxHealth || u.health) * DICE_FUMBLE_RECOIL)));
+    u.health -= amt;
+    if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: u.x, y: (u.y || 0) - 0.7, text: "FUMBLE -" + amt, color: "#ff7a52", size: 13, life: 70, vy: -0.04 });
+    return amt;
 }
 function diceIncomingCut(u) {
     let k = 1;
@@ -738,7 +786,7 @@ function _diceIcon(g, a, face) {
 function diceChipButton(a, cls, onTap) {
     if (typeof document === "undefined" || !a) return null;
     const d = diceCoreOf(a), b = document.createElement("button");
-    b.className = "dice-chip " + (cls || ""); b.type = "button";
+    b.className = "dice-chip " + (cls || ""); b.type = "button"; b.setAttribute("data-family", d.family); b.setAttribute("data-shape", d.fam.shape);
     const live = diceLiveLabel(a), ready = diceUpgradesReady(a) > 0;
     if (live) b.classList.add("live");
     if (ready) b.classList.add("ready");

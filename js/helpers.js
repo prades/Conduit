@@ -217,6 +217,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (!target._cbBlock || isReflected || typeof DMG_UNBLOCK === "undefined" || !DMG_UNBLOCK.on) _free = 0;
     if (target.untargetable) return;   // underground: nothing reaches it
     if (target._consume && typeof consumeGuard === "function") amount = consumeGuard(target, amount);   // (SUNDEW holding a catch: 75% less, js/elements.js)
+    if (!isReflected && !fixed && source && source !== target && amount > 0 && typeof diceFumbleRecoil === "function") diceFumbleRecoil(source);   // (DICE hurtful FUMBLE: recoil on attacking, before PHASE/block can dodge it; once a round, floors at 1 HP)
     if (!isReflected && source && source !== target && typeof dicePhaseEat === "function" && dicePhaseEat(target)) {   // (DICE PHASE: the first targeted hit slips through it)
         if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: target.x, y: target.y, text: "PHASED", color: "#b9a7ff", size: 13, life: 60, vy: -0.04 }); return; }
     if (!isReflected && source && target.isFollower === true && typeof cardBattleCover === "function") { const _cv = cardBattleCover(target, source); if (_cv) return applyDamage(_cv, amount, source, element, isReflected, fixed, hit); }   // (COVER, a chance card: the follower beside it takes this hit)
