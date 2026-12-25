@@ -49,6 +49,7 @@ const CARD_ART = {
     species: { spinelegged: "#e7ad78", mollusk: "#e3d6ff", elemental: "#f2f7ff", drone: "#b6c4d6", jelly: "#e39cff", golem: "#aaa39b" },   // golem BASALT (the owner, 2026-12-25, of three drafts: "GOLEM: B, basalt"; design/cards/golem/; it was a sandstone #c9b18c, the agent's placeholder of 2026-12-24)
     speciesAlpha: 0.38,                      // a follower's species layer, at this opacity over its element's and its class's
     speciesHalf: { spinelegged: "cuAll" },    // laid at half its size: this drawing (its id) twice across the band
+    speciesUnder: { golem: 0.5 },            // laid UNDER the follower's element and class, at this opacity (the stone is a solid picture: over them, it would grey them out)
     speciesInElement: { elemental: true },   // laid in the follower's element's colour, not the species' own
 };
 const CARD_ART_ELEMENTS = ["fire", "electric", "ice", "flux", "core", "toxic", "blossom", "water", "ground"];   // (ground: docs/GROUND-LINE.md §5.8, its stage 4, its texture and emblem the agent's, PROVISIONAL)   // (water: docs/WATER-LINE.md stage 4, its texture and emblem the agent's, PROVISIONAL)   // (blossom: BLOOM, js/config.js; its texture and emblem since build 2026-11-08i, approved 2026-11-08)
@@ -390,47 +391,13 @@ const _CA_TEX = {
             + '<g fill="url(#jeG)" stroke="currentColor" stroke-opacity=".22" stroke-width="1.1">' + body + "</g>"
             + '<g fill="currentColor" fill-opacity=".16">' + nuclei + "</g></g>";
     },
-    // GOLEM: ancient fitted stonework, as at Machu Picchu. Giant many-sided blocks, no two alike, stepped and notched to lock into each other with no mortar, their faces swollen and worn soft at the
-    // edges, a few cracked, with the masons' lifting knobs and three worn carvings (the owner, 2026-12-25: "make it look like ancient brick, like big giant bricks put together irregularly, like Machu
-    // Picchu [...] ancient relics", of the small bricks before it: "This looks like freaking the middle of a Chicago alleyway"; before those, draft B's columns: "dragon scales"; design/cards/golem/)
+    // GOLEM: ancient fitted stonework, as at Machu Picchu: giant blocks notched into each other with no mortar, chipped, weathered, lichen on them and moss in the joints, a few worn carvings. The one
+    // texture that is a picture, not a drawing: a relief baked and lit by design/cards/golem/bake_stone.js (js/golemstone.js). The owner, 2026-12-25: "make it look like ancient brick, like big giant
+    // bricks put together irregularly, like Machu Picchu"; then, of a drawn one: "give it more real texture. Dude, it looks like a cartoon". (Turned down before it: basalt columns, "dragon scales"; a
+    // plain brick wall, "a Chicago alleyway".)
     golem() {
-        _caSeed = 23;
-        const R = (a, b) => a + _caRnd() * (b - a), rows = [], lines = [], N = 7;
-        // the courses: a joint's place along each, kept off the joints of the course above it
-        for (let k = 0; k < N; k++) { const J = []; let x = R(-60, -20); while (x < 370) { let q = x; if (k) for (const o of rows[k - 1]) if (Math.abs(o[1] - q) < 16) q = o[1] + (q < o[1] ? -18 : 18); J.push([q, q + R(-11, 11)]); x = q + (_caRnd() < .24 ? R(40, 56) : R(74, 124)); } rows.push(J); }
-        // the lines between them: they step up and down, so a block is notched round its neighbours; every joint that meets a line is a corner on it
-        for (let k = 0, y = -26; k <= N; k++) {
-            const P = []; let lv = 0, x = -90; while (x < 400) { const e = x + R(52, 104), n = R(-15, 15); P.push([x, y + lv]); P.push([e - 2.5, y + lv + R(-3, 3)]); lv = Math.abs(n - lv) < 7 ? lv + (n < lv ? -10 : 10) : n; x = e + 2.5; }
-            const at = q => { for (let i = 1; i < P.length; i++) if (P[i][0] >= q) { const a = P[i - 1], b = P[i], t = (q - a[0]) / ((b[0] - a[0]) || 1); return a[1] + (b[1] - a[1]) * t; } return y; };
-            const add = q => { P.push([q, at(q)]); P.sort((a, b) => a[0] - b[0]); }; if (k < N) rows[k].forEach(o => add(o[0])); if (k) rows[k - 1].forEach(o => add(o[1]));
-            lines.push(P); y += R(60, 84);
-        }
-        const inset = (p, d) => p.map((v, i) => { const a = p[(i + p.length - 1) % p.length], b = p[(i + 1) % p.length], l1 = Math.hypot(v[0] - a[0], v[1] - a[1]) || 1, l2 = Math.hypot(b[0] - v[0], b[1] - v[1]) || 1, n1 = [-(v[1] - a[1]) / l1, (v[0] - a[0]) / l1], n2 = [-(b[1] - v[1]) / l2, (b[0] - v[0]) / l2], m = Math.max(.5, 1 + n1[0] * n2[0] + n1[1] * n2[1]); return [v[0] + (n1[0] + n2[0]) / m * d, v[1] + (n1[1] + n2[1]) / m * d]; });
-        const cut = (p, r) => p.map((v, i) => { const a = p[(i + p.length - 1) % p.length], b = p[(i + 1) % p.length], l1 = Math.hypot(v[0] - a[0], v[1] - a[1]) || 1, l2 = Math.hypot(b[0] - v[0], b[1] - v[1]) || 1, r1 = Math.min(r, l1 * .45), r2 = Math.min(r, l2 * .45); return [[v[0] + (a[0] - v[0]) / l1 * r1, v[1] + (a[1] - v[1]) / l1 * r1], v, [v[0] + (b[0] - v[0]) / l2 * r2, v[1] + (b[1] - v[1]) / l2 * r2]]; });
-        const pt = v => _caR(v[0]) + " " + _caR(v[1]), round = c => c.map((q, i) => (i ? "L" : "M") + pt(q[0]) + "Q" + pt(q[1]) + " " + pt(q[2])).join("") + "Z";
-        let faces = "", swell = "", lit = "", dark = "", cracks = "", knobs = "", grit = ""; const big = [], all = [];   // (a block: its middle, its height, its crack, its knob; a carved one keeps neither)
-        for (let k = 0; k < N; k++) for (let i = 0; i + 1 < rows[k].length; i++) {
-            const a = rows[k][i], b = rows[k][i + 1], top = lines[k].filter(v => v[0] >= a[0] - .01 && v[0] <= b[0] + .01), bot = lines[k + 1].filter(v => v[0] >= a[1] - .01 && v[0] <= b[1] + .01).reverse();
-            const p = top.concat(bot).filter((v, n, L) => !n || Math.hypot(v[0] - L[n - 1][0], v[1] - L[n - 1][1]) > 3.2); if (p.length < 4) continue;
-            const c = cut(inset(p, .8), 7), xs = p.map(v => v[0]), ys = p.map(v => v[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.max(...top.map(v => v[1])), y1 = Math.min(...bot.map(v => v[1])), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-            faces += '<path fill-opacity="' + R(.15, .33).toFixed(2) + '" d="' + round(c) + '"/>'; swell += round(cut(inset(p, 9), 10));
-            c.forEach((q, n) => { const w = c[(n + 1) % c.length], dx = w[0][0] - q[2][0], dy = w[0][1] - q[2][1], l = Math.hypot(dx, dy) || 1, up = (dy * -.5 + dx * .86) / l, d = "M" + pt(q[0]) + "Q" + pt(q[1]) + " " + pt(q[2]) + "L" + pt(w[0]); if (up > .3) lit += d; else if (up < -.3) dark += d; });
-            const B = [cx, cy, y1 - y0, "", ""]; if (x1 - x0 > 70 && y1 - y0 > 34 && cx > 36 && cx < 264) big.push(B); all.push(B);
-            if (_caRnd() < .3) { let px = R(x0 + 14, x1 - 14), py = y0 + 2, d = "M" + _caR(px) + " " + _caR(py); for (let n = 0; n < 4; n++) { px += R(-9, 9); py += (y1 - y0) * R(.12, .24); d += "L" + _caR(px) + " " + _caR(py); } B[3] = d; }
-            else if (_caRnd() < .3) B[4] = '<ellipse cx="' + _caR(cx + R(-12, 12)) + '" cy="' + _caR(y1 - 9) + '" rx="4.6" ry="3.4"/>';
-        }
-        // the carvings, worn: a spiral, a stepped fret, a zigzag serpent with a diamond head
-        const carve = [(x, y, r) => { let d = ""; for (let t = 0; t <= 15; t += .5) { const q = r * (.1 + t / 16.6); d += (t ? "L" : "M") + _caR(x + q * Math.cos(t)) + " " + _caR(y + q * Math.sin(t)); } return d; },
-            (x, y, r) => { const u = r * .4; return "M" + _caR(x - 2.5 * u) + " " + _caR(y + 2 * u) + "v" + _caR(-u) + "h" + _caR(u) + "v" + _caR(-u) + "h" + _caR(u) + "v" + _caR(-u) + "h" + _caR(2.6 * u) + "v" + _caR(2.6 * u) + "h" + _caR(-1.6 * u) + "v" + _caR(-1.3 * u) + "h" + _caR(.7 * u); },
-            (x, y, r) => { const w = r * .52, h = r * .34, X = x - r * 1.45; let d = "M" + _caR(X) + " " + _caR(y + h); for (let n = 1; n <= 5; n++) d += "L" + _caR(X + n * w) + " " + _caR(y + (n % 2 ? -h : h)); const e = X + 5 * w, f = y - h, k = r * .3; return d + "M" + _caR(e) + " " + _caR(f) + "l" + _caR(k) + " " + _caR(-k) + "l" + _caR(k) + " " + _caR(k) + "l" + _caR(-k) + " " + _caR(k) + "z"; }];
-        let marks = ""; [[80, 105], [225, 185], [110, 330]].forEach((w, n) => { const b = big.slice().sort((p, q) => Math.hypot(p[0] - w[0], p[1] - w[1]) - Math.hypot(q[0] - w[0], q[1] - w[1]))[0]; if (b) { big.splice(big.indexOf(b), 1); b[3] = b[4] = ""; marks += carve[n](b[0], b[1], Math.min(19, b[2] * .36)); } });
-        for (const b of all) { cracks += b[3]; knobs += b[4]; }
-        for (let k = 0; k < 260; k++) grit += '<circle cx="' + Math.round(R(0, 300)) + '" cy="' + Math.round(R(0, 420)) + '" r="' + R(.5, 1.5).toFixed(1) + '"/>';
-        const line = (d, col, op, w, up) => '<path fill="none" stroke="' + col + '" stroke-opacity="' + op + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"' + (up ? ' transform="translate(.8 1.1)"' : "") + ' d="' + d + '"/>';
-        return '<g id="goAll"><rect width="300" height="420" fill="#000" fill-opacity=".5"/><g fill="currentColor">' + faces + '</g><path fill="currentColor" fill-opacity=".08" d="' + swell + '"/>'
-            + '<g fill="#000" fill-opacity=".22">' + grit + "</g>" + line(dark, "#000", .5, 2) + line(lit, "currentColor", .5, 1.3)
-            + line(cracks, "#000", .5, 1.3) + '<g fill="#000" fill-opacity=".45" transform="translate(.6 1.8)">' + knobs + '</g><g fill="currentColor" fill-opacity=".45">' + knobs + "</g>"
-            + line(marks, "currentColor", .4, 2, true) + line(marks, "#000", .6, 2.2) + "</g>";
+        return '<g id="goAll"><rect width="300" height="420" fill="currentColor" fill-opacity=".12"/>'
+            + (typeof GOLEM_STONE === "string" ? '<image width="300" height="420" preserveAspectRatio="none" href="' + GOLEM_STONE + '" xlink:href="' + GOLEM_STONE + '"/>' : "") + "</g>";
     },
 };
 const _caTexMemo = {};
@@ -447,13 +414,13 @@ function cardArtFaceSvg(key) {
 function cardArtMixSvg(el, cls, sp) {
     if (!_CA_TEX[el] || !_CA_TEX[cls]) return "";
     const W = CARD_ART.w, H = CARD_ART.bandH, band = (k, extra) => '<svg x="0" y="0" width="' + W + '" height="' + H + '" viewBox="0 ' + (CARD_ART.band[k] || 0) + " " + W + " " + H + '" preserveAspectRatio="xMidYMid slice"' + (extra || "") + ">" + cardArtTexture(k) + "</svg>";
-    let third = "";
+    let third = ""; const under = CARD_ART.speciesUnder[sp] || 0;
     if (sp && _CA_TEX[sp] && CARD_ART.species[sp]) {
-        const a = ' color="' + (CARD_ART.speciesInElement[sp] ? cardArtElementColour(el) : CARD_ART.species[sp]) + '" opacity="' + CARD_ART.speciesAlpha + '"', id = CARD_ART.speciesHalf[sp];
+        const a = ' color="' + (CARD_ART.speciesInElement[sp] ? cardArtElementColour(el) : CARD_ART.species[sp]) + '" opacity="' + (under || CARD_ART.speciesAlpha) + '"', id = CARD_ART.speciesHalf[sp];
         third = id ? '<svg x="0" y="0" width="' + W + '" height="' + H + '" viewBox="0 ' + (CARD_ART.band[sp] || 0) + " " + 2 * W + " " + 2 * H + '" preserveAspectRatio="xMidYMid slice"' + a + ">" + cardArtTexture(sp) + '<use href="#' + id + '" xlink:href="#' + id + '" x="' + W + '"/></svg>'
                    : band(sp, a);
     }
-    return _caDoc(W, H, band(el) + band(cls, ' color="' + cardArtMix(cardArtElementColour(el), "#ffffff", CARD_ART.tint) + '" opacity="' + CARD_ART.tintAlpha + '"') + third);
+    return _caDoc(W, H, (under ? third : "") + band(el) + band(cls, ' color="' + cardArtMix(cardArtElementColour(el), "#ffffff", CARD_ART.tint) + '" opacity="' + CARD_ART.tintAlpha + '"') + (under ? "" : third));
 }
 
 // ── THE CRYSTAL AND THE CUBE: turned as the canvas's CSS turns them (rotateY, then rotateX), drawn flat, only the faces that look at you ──

@@ -1,5 +1,6 @@
 // (THE OWNER PICKED B, 2026-12-25: "GOLEM: B, basalt"; then, of its columns once built: "kind of looks like dragon scales [...] Make it look more like brick". A plain brick wall (brick.jpg) was turned
-// down too: "make it look like ancient brick, like big giant bricks put together irregularly, like Machu Picchu". The game has B's emblem and colour on ancient fitted stonework: js/cardart.js, ancient.jpg. sheet.jpg is the sheet as the owner saw it; run again now, its NOW column shows the stonework.)
+// down too: "make it look like ancient brick, like big giant bricks put together irregularly, like Machu Picchu". The game has B's emblem and colour on ancient fitted stonework, first drawn (ancient.jpg: "it looks like a
+// cartoon"), now baked as real stone: bake_stone.js, stone.jpg, ingame.jpg. sheet.jpg is the sheet as the owner saw it; run again now, its NOW column shows the stonework.)
 // GOLEM'S LOOK ON THE CARDS: three drafts for the owner (2026-12-25, of the placeholder look of 2026-12-24, a sandstone colour, a block texture and a block-figure emblem:
 // "GOLEM: show me drafts"; of the emblem, "GOLEM: cracked boulder" and "GOLEM: rune stone"). Nothing here is in the game until one is picked.
 // In the approved emblems' manner (js/cardart.js CARD_ART_EMBLEMS: one solid shape on a 32-unit square, its details cut out) and the approved textures' (_CA_TEX: a 300 x 420
