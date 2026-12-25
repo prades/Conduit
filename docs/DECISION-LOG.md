@@ -12,7 +12,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
-## DECISION: STONEPETAL is a stone tulip (2026-12-25, build `2026-11-17ts`)
+## DECISION: STONEPETAL is a stone tulip (2026-12-25, build `2026-11-17tt`)
 - **The owner:** a pen sketch and "it's a stone tulip with pink grass hairs on the head and around the base"; "rocks and shuffles", "body slam", "digs in", "blooms open", "match the tulip", "no face"; then a dark, plain, thick shell, not a ball, opening only a little, and thick outlined grass, three blades on top and a few patches below.
 - **Supersedes** its look of 2026-11-08 (No. 914, the rocky tick with square pink crystals) and the crystals of its rocks. Its rules and numbers stand. Source: `STONEPETAL-TULIP.md`.
 

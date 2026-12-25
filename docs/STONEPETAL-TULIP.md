@@ -1,7 +1,7 @@
 # STONEPETAL as a stone tulip
 
-- **Status:** **Implemented**, build `2026-11-17ts` (the owner's look, 2026-12-25; what was checked is in `CHANGELOG.md`). Its id stays `coralcrab` (saves keep it), its element BLOOM, its class Technician, its species GOLEM. **No rule or number of its moves changed.**
-- **Branch/build:** `claude/element-chart`, build `2026-11-17ts`.
+- **Status:** **Implemented**, build `2026-11-17tt` (the owner's look, 2026-12-25; what was checked is in `CHANGELOG.md`). Its id stays `coralcrab` (saves keep it), its element BLOOM, its class Technician, its species GOLEM. **No rule or number of its moves changed.**
+- **Branch/build:** `claude/element-chart`, build `2026-11-17tt`.
 - **Pictures:** `../design/evolutions/stonepetal/` (the owner's sketch; `rounds/round1.jpg`, draft 1; `rounds/round2.jpg`, as built).
 
 ## 1. The owner's words, in order (2026-12-25)
