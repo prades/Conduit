@@ -15,6 +15,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 ### Build `2026-11-17tx` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17tv`) · THE SOCKET SYMBOL WITHOUT ITS WHITE SQUARE
 - **The ask** (the owner, 2026-12-25, shown MISWIRE before and after and asked whether to take the white square off): "Yea".
 - **Changed:** the symbol MISWIRE, CONDUIT and the CHARGED WIRING equip card share (`js/cardicons.js` `charged_wiring`) is the socket alone, in the card's hexagon; its square wall plate is gone. `tests/cardface.js` holds that no card symbol is a filled square plate.
+- **Full run at `2026-11-17tx`** (after the push, a quick push): 140 suites, one failing: `circuittutorial`, one check, by chance (1 run in 8 when repeated). The tutorial egg's PHASE dice face eats one hit whole, and the check strikes it once; forced, PHASE gives the same failure. The check puts the egg's dice away first now (a test's change, after `2026-11-17ty`); the game is as it was.
 
 ### Build `2026-11-17tv` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17tu`) · THE FAILING TESTS GONE THROUGH
 - **The ask** (the owner, 2026-12-25, of the 19 suites failing on main): "Go through the failing tests next".
