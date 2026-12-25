@@ -13,6 +13,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
   - The dice core fetched three.js by itself, so it could come down twice; it now asks the 3D view's loader (`js/view3d.js` `view3dThree`).
   - The die's icon used the canvas's own blur, which the game bans as slow on old iPads; its soft shadow is four faint strokes now, all but the same to look at.
 - **Tests behind the game, brought up to date** (nothing in the game changed): `startup`, `glass`, `view3ddry`, `cardbattle`, `battlestage`, `perf`, `firebombs`, `packs` (packs deal no equipment cards since 2026-12-23), `corners`, `squadfly`, `cover` (the hallway's ten spare vending machines, coolers and bins gone), `series2abilities` (the IGLOO is a GOLEM now), `energycards`, `carousel` (GOLEM), `facilityplay` (the Hold'em table's station), `dicecore`, `cardface`, `view3d` (a clock's 0.1 ms step). `attract` throws the same dice every run.
+- **Full run at `2026-11-17tv`:** 140 suites, all passing (17.2 min). Not checked on an iPad.
 - **Seen, not changed:** MISWIRE, CONDUIT and CHARGED WIRING share a symbol drawn on a solid white square (`OPEN-QUESTIONS.md`).
 
 ### Build `2026-11-17tu` · branch `claude/element-chart` (over main `tt`) · STONEPETAL'S ATTACK CARD PICTURE
