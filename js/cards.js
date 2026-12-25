@@ -105,7 +105,9 @@ const _EQUIP_STAT_WORDS = { attack: "ATTACK", specialAttack: "SPECIAL ATTACK", a
 const _equipPct = n => (Math.round(n * 1000) / 10) + "%", _equipSec = n => (Math.round(n * 10) / 10) + (n === 1 ? " SECOND" : " SECONDS");
 // STATUSES IN TURNS (the card audit of 2026-12-21, the owner: "Convert to turns"): a status card's numbers are a battle's turns (`turns`; a burn's damage `perTurn`), as the tactic cards say theirs;
 // a turn is CARD_BATTLE.turnSec of the old clock (js/cardbattle.js, read after this file), so in a battle a status lasts exactly its turns, and in the real time's fights (the 2D fallback) twice as many seconds.
-function _equipTurnSec() { return typeof CARD_BATTLE !== "undefined" && CARD_BATTLE.turnSec > 0 ? CARD_BATTLE.turnSec : 2; }
+// (Its own copy of CARD_BATTLE.turnSec, held the same by tests/crystalline.js: the words are made as this file loads, and in the players' one-file page reading CARD_BATTLE that early stops the page.)
+const EQUIP_TURN_SEC = 2;
+function _equipTurnSec() { return EQUIP_TURN_SEC; }
 const _equipTurns = n => n + (n === 1 ? " TURN" : " TURNS");
 function _equipStatusFrames(p) { return Math.round((p && p.turns > 0 ? p.turns * _equipTurnSec() : (p && p.seconds) || 0) * EQUIP_FPS); }
 // a status in words, from its numbers: what follows "15% PER HIT: " on a Pack 1 card (and "EVERY HIT: " on a Player card); "" for a kind it does not know

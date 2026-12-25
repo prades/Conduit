@@ -3317,9 +3317,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.plan, '{"n":2,"hand":[0],"on":[0]}', 'the hand\'s card first, then its first card (the right edge)');
         same(r.paid, 'ice,electric|ice||fire,toxic', 'paid: the hand\'s ice, then its electric; fire and toxic stay');
         same(r.back, 'ice|electric,fire,toxic', 'taken back: each in its place');
-        same(r.ask, 'flux,2,3', 'WARP FIELD (a RESONANCE card) asks 2 flux, 3 on a Brawler');
-        same(r.askPlan, '{"n":3,"hand":[0],"on":[1,3]}', 'no flux in the hand: its two flux (each nearest the right edge) for the ask, then the hand\'s fire');
-        same(r.askHand, '{"n":3,"hand":[0,1],"on":[1]}', 'a flux in the hand: that one first, its own nearest the right edge for the second, then the hand\'s fire');
+        same(r.ask, ',1,3', 'WARP FIELD (a RESONANCE card) asks no element (the owner, 2026-12-25; it asked 2 flux), 3 on a Brawler');
+        same(r.askPlan, '{"n":3,"hand":[0,1],"on":[0]}', 'any energy: the hand\'s two fire, then its first (the right edge)');
+        same(r.askHand, '{"n":3,"hand":[0,1],"on":[0]}', 'the hand\'s two, whatever they are, then its first');
         same(r.basic, '1:{"n":1,"hand":[0],"on":[]}:1', 'a Mage\'s basic hit (1): the hand\'s card, its own kept; the tab says 1 FROM BANK');
         same(r.rob, 'ice,fire,fire||water', 'a robot (2026-12-19): the hand first (another element\'s before its own), then its form\'s first card');
     });

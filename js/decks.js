@@ -96,10 +96,11 @@ function tacticOwned(id) { return tacticIs(id) ? Math.max(0, tacticStock[id] | 0
 function tacticAdd(id, n) { if (!tacticIs(id)) return false; tacticStock[id] = Math.max(0, tacticOwned(id) + (n | 0)); return true; }
 function tacticCost(id) { if (id in TACTIC_COSTS) return TACTIC_COSTS[id]; const d = tacticDef(id); return d && d.cost > 0 ? d.cost : 0; }   // (the table's, else the card's own: step 5)
 function tacticElement(id) { const d = tacticDef(id); if (!d) return null; if (d.el) return d.el; return d.role && typeof INSTINCT !== "undefined" && INSTINCT.archetype ? INSTINCT.archetype[d.role] || null : null; }   // (its own element, step 5; else its archetype's: a Brawler's card fire, a Mage's electric, a Technician's core, §2.3a)
-function tacticNeedsOwn(id) { const d = tacticDef(id); if (tacticClassCard(id) || (d && d.team)) return null; return (d && (d.own || d.res)) || tacticCost(id) >= TACTIC_OWN_AT ? tacticElement(id) : null; }   // (the element one card of the cost must be, or null: any energy; a CLASS CARD never asks one; a RESONANCE card asks 2, tacticOwnCount)
-function tacticOwnCount(id) { const d = tacticDef(id); return d && d.res ? RESONANCE_COST.own : 1; }   // (how many of the cost must be that element: a RESONANCE card's 2, every other card's 1)
-// A RESONANCE CARD'S COST (the owner, 2026-12-07, asked who may play one: "Any, Mage cheaper"): a Mage pays its listed 2, both of its element; any other class 3, the 2 of its element and 1 of any
-const RESONANCE_COST = { mage: "sniper", own: 2, other: 1 };
+function tacticNeedsOwn(id) { const d = tacticDef(id); if (tacticClassCard(id) || (d && d.team)) return null; return (d && d.own) || (tacticCost(id) >= TACTIC_OWN_AT && !(d && d.res)) ? tacticElement(id) : null; }   // (the element one card of the cost must be, or null: any energy; neither a CLASS CARD nor, since 2026-12-25, a RESONANCE card asks one)
+function tacticOwnCount(id) { return 1; }   // (how many of the cost must be that element, on a card that asks one)
+// A RESONANCE CARD'S COST (the owner, 2026-12-07, asked who may play one: "Any, Mage cheaper"): a Mage pays its listed 2, any other class 3. ANY ENERGY since 2026-12-25 (the owner: "we can get rid of the requirement of certain energy for those resonance cards"; 2 of it was its element's:
+// with the energy your followers' own, a squad without that element could never play one)
+const RESONANCE_COST = { mage: "sniper", other: 1 };
 // THE CLASS CARDS (the owner, 2026-12-06, docs/TACTIC-VETTING.md: "For the class cards it's free for the class or requires no suited energy but regular energy", "Free"; "Class card made it cost more
 // for other classes still usable", "+1 energy"): the cards of a class from the start (TACTIC_START's with a `role`, not step 5's `tc` cards: ADRENALINE, DOUBLE TIME and RIPTIDE keep their class and
 // element rules). FREE on a follower of its class; on any other, its listed cost + 1, in any energy. `role` the follower's class (js/cardbattle.js _cbRole); none: the listed cost
@@ -110,7 +111,7 @@ function tacticCostWords(id) {   // the cost as a card says it (the CARDS screen
     if (tacticClassCard(id)) return "FREE FOR " + tacticRoleLabel(id) + "S \u00b7 ANY OTHER CLASS " + (c + 1) + " ENERGY";
     if (tacticTeam(id)) { const te = tacticDef(id).teamEl; return c ? "COST " + c + " FROM YOUR HAND, " + (te ? "1 " + lab(te) : "ANY ENERGY") : "FREE"; }   // (OVERCLOCK: one of it electric)
     if (tacticDef(id) && tacticDef(id).instinct > 0) return (c ? "COST " + c + " \u00b7 " : "NO ENERGY \u00b7 ") + tacticDef(id).instinct + " INSTINCT";   // (DEAD MAN'S SWITCH: paid in Instinct)   // (a TEAM card: paid by any energy cards in the hand)
-    if (tacticDef(id) && tacticDef(id).res) { const n = RESONANCE_COST.own + " " + lab(own); return "MAGES " + n + " \u00b7 ANY OTHER CLASS " + (c + RESONANCE_COST.other) + " (" + n + " + " + RESONANCE_COST.other + " ANY)"; }
+    if (tacticDef(id) && tacticDef(id).res) return "MAGES " + c + " ENERGY \u00b7 ANY OTHER CLASS " + (c + RESONANCE_COST.other);
     return c ? "COST " + c + (own ? " (1 " + lab(own) + ")" : "") : "FREE";
 }
 const TACTIC_RARITY = ["unrefined", "unrefined", "refined", "precision"];   // (by cost: 0 and 1, 2, 3 and up; the agent's, provisional)
@@ -126,7 +127,7 @@ function tacticFaceModel(id) {
     const d = tacticDef(id); if (!d || id === "shuffle") return null; const el = tacticElement(id), own = tacticNeedsOwn(id), c = tacticCost(id), cls = tacticClassCard(id);
     const lab = x => typeof energyLabel === "function" ? energyLabel(x) : String(x).toUpperCase(), role = d.role ? tacticRoleLabel(id) : "";
     const who = d.banned ? "Underground only" : d.team ? "Played by you" : cls ? role + " class card" : d.role ? role + "s only" : d.elOnly ? lab(d.elOnly) + " followers only" : "Any follower";   // (a TEAM card: the cube's)
-    const footL = d.foot ? d.foot : d.team ? "Any energy <b>in your hand</b>" : cls ? "Other classes pay <b>" + (c + 1) + " energy</b>" : own ? "1 of the " + c + " must be <b>" + lab(own) + "</b>" : "";
+    const footL = d.foot ? d.foot : d.team ? "Any energy <b>in your hand</b>" : cls ? "Other classes pay <b>" + (c + 1) + " energy</b>" : d.res ? "Mages pay <b>" + c + "</b>, others <b>" + (c + RESONANCE_COST.other) + "</b>" : own ? "1 of the " + c + " must be <b>" + lab(own) + "</b>" : "";
     return { type: tacticType(id), cost: cls ? 0 : c, own: own || null, kind: "TACTIC" + (el ? " \u00b7 " + lab(el) : "") + (d.banned ? " \u00b7 BANNED" : ""), el, rarity: TACTIC_RARITY_BARS.indexOf(tacticRarity(id)) + 1, name: d.name, who,
         role: d.role || null, target: d.tgt || "", shape: d.shape || "one", fx: d.face || d.fx || "", footL, footR: "", sym: id };
 }

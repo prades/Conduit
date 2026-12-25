@@ -12828,7 +12828,8 @@ const EQUIP_PACK1 = [
 const EQUIP_FPS = 60;
 const _EQUIP_STAT_WORDS = { attack: "ATTACK", specialAttack: "SPECIAL ATTACK", attackSpeed: "ATTACK SPEED", defense: "DEFENSE", maxHealth: "MAXIMUM HP", damage: "DAMAGE DEALT, ALL ATTACKS", cooldown: "ABILITY COOLDOWN", mend: "TO WHAT ITS MEND HEALS" };
 const _equipPct = n => (Math.round(n * 1000) / 10) + "%", _equipSec = n => (Math.round(n * 10) / 10) + (n === 1 ? " SECOND" : " SECONDS");
-function _equipTurnSec() { return typeof CARD_BATTLE !== "undefined" && CARD_BATTLE.turnSec > 0 ? CARD_BATTLE.turnSec : 2; }
+const EQUIP_TURN_SEC = 2;
+function _equipTurnSec() { return EQUIP_TURN_SEC; }
 const _equipTurns = n => n + (n === 1 ? " TURN" : " TURNS");
 function _equipStatusFrames(p) { return Math.round((p && p.turns > 0 ? p.turns * _equipTurnSec() : (p && p.seconds) || 0) * EQUIP_FPS); }
 function _equipStatusText(p) {
@@ -15403,9 +15404,9 @@ function tacticElement(id) { const d = tacticDef(id); if (!d)
     return null; if (d.el)
     return d.el; return d.role && typeof INSTINCT !== "undefined" && INSTINCT.archetype ? INSTINCT.archetype[d.role] || null : null; }
 function tacticNeedsOwn(id) { const d = tacticDef(id); if (tacticClassCard(id) || (d && d.team))
-    return null; return (d && (d.own || d.res)) || tacticCost(id) >= TACTIC_OWN_AT ? tacticElement(id) : null; }
-function tacticOwnCount(id) { const d = tacticDef(id); return d && d.res ? RESONANCE_COST.own : 1; }
-const RESONANCE_COST = { mage: "sniper", own: 2, other: 1 };
+    return null; return (d && d.own) || (tacticCost(id) >= TACTIC_OWN_AT && !(d && d.res)) ? tacticElement(id) : null; }
+function tacticOwnCount(id) { return 1; }
+const RESONANCE_COST = { mage: "sniper", other: 1 };
 function tacticClassCard(id) { const d = tacticDef(id); return !!d && !!d.role && (d.classCard === true || (!d.tc && id in TACTIC_START)); }
 function tacticCostFor(id, role) { const c = tacticCost(id); {
     const d = tacticDef(id);
@@ -15423,10 +15424,8 @@ function tacticCostWords(id) {
     }
     if (tacticDef(id) && tacticDef(id).instinct > 0)
         return (c ? "COST " + c + " \u00b7 " : "NO ENERGY \u00b7 ") + tacticDef(id).instinct + " INSTINCT";
-    if (tacticDef(id) && tacticDef(id).res) {
-        const n = RESONANCE_COST.own + " " + lab(own);
-        return "MAGES " + n + " \u00b7 ANY OTHER CLASS " + (c + RESONANCE_COST.other) + " (" + n + " + " + RESONANCE_COST.other + " ANY)";
-    }
+    if (tacticDef(id) && tacticDef(id).res)
+        return "MAGES " + c + " ENERGY \u00b7 ANY OTHER CLASS " + (c + RESONANCE_COST.other);
     return c ? "COST " + c + (own ? " (1 " + lab(own) + ")" : "") : "FREE";
 }
 const TACTIC_RARITY = ["unrefined", "unrefined", "refined", "precision"];
@@ -15448,7 +15447,7 @@ function tacticFaceModel(id) {
     const el = tacticElement(id), own = tacticNeedsOwn(id), c = tacticCost(id), cls = tacticClassCard(id);
     const lab = x => typeof energyLabel === "function" ? energyLabel(x) : String(x).toUpperCase(), role = d.role ? tacticRoleLabel(id) : "";
     const who = d.banned ? "Underground only" : d.team ? "Played by you" : cls ? role + " class card" : d.role ? role + "s only" : d.elOnly ? lab(d.elOnly) + " followers only" : "Any follower";
-    const footL = d.foot ? d.foot : d.team ? "Any energy <b>in your hand</b>" : cls ? "Other classes pay <b>" + (c + 1) + " energy</b>" : own ? "1 of the " + c + " must be <b>" + lab(own) + "</b>" : "";
+    const footL = d.foot ? d.foot : d.team ? "Any energy <b>in your hand</b>" : cls ? "Other classes pay <b>" + (c + 1) + " energy</b>" : d.res ? "Mages pay <b>" + c + "</b>, others <b>" + (c + RESONANCE_COST.other) + "</b>" : own ? "1 of the " + c + " must be <b>" + lab(own) + "</b>" : "";
     return { type: tacticType(id), cost: cls ? 0 : c, own: own || null, kind: "TACTIC" + (el ? " \u00b7 " + lab(el) : "") + (d.banned ? " \u00b7 BANNED" : ""), el, rarity: TACTIC_RARITY_BARS.indexOf(tacticRarity(id)) + 1, name: d.name, who,
         role: d.role || null, target: d.tgt || "", shape: d.shape || "one", fx: d.face || d.fx || "", footL, footR: "", sym: id };
 }
