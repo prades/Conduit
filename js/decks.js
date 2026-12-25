@@ -11,12 +11,14 @@
 //                   what is owned (deckBattleCards), and the builder says so.
 //   TACTIC CARDS    the chance cards (js/cardbattle.js CARD_CHANCE), as cards a run OWNS (BLOCK was one till 2026-12-11) (tacticStock, by id); SHUFFLE is nobody's: it comes by itself (js/cardbattle.js).
 //   THE SCREEN      the DECKS menu of the CARDS screen (js/cardsui.js _cdDecksBox): the decks, the one in use, a builder with + and − for each card owned.
+// NO ENERGY IN A DECK (the owner, 2026-12-25: "Energy cards are not in the battles"): a deck is tactic cards alone; a battle's energy comes in your followers' elements by turn (js/cardbattle.js
+// ENERGY FROM YOUR FOLLOWERS). The energy chips you own stay yours, to evolve followers with; a deck saved with chips in it is read without them.
 const DECKS = { most: 5, size: 30, least: 8 };   // decks a run may hold; the cards a deck may hold; the fewest a battle needs to be dealt from it (fewer: the builder says so; the battle still deals what there is)
 const TACTIC_START = { heavy_blow: 1, guard_break: 1, quick_step: 1, tag_team: 1, elem_surge: 1, focus: 1, overcharge: 1, perfect_block: 1, counter: 1, cover: 1, rally: 1, res_warp_field: 1 };   // (RESONANCE, the owner, 2026-12-07: "Starter deck + packs": one in the starting deck, WARP FIELD the agent's pick, provisional, as it helps any squad: js/cardbattle.js RESONANCE)
 // THE THREE STARTER DECKS (the owner, 2026-12-19, docs/TACTIC-VETTING.md "The three starter decks", "The draw rule, the five reworks and the decks' energy": "Pick 1 of 3 starters"; "A way of
 // playing": "Rush / Guard / Control" (renamed SPARK / SHELL / SHIFT, 2026-12-20); "After the tutorial's eggs"; "4 cards × 3 copies"; "One that fits each deck"; "12 energy (about half)", "Mostly neutral + the deck's own"; a save that has
 // the old starter "Nothing changes for them"). THE TWO NOT PICKED (the owner, 2026-12-19: "Free with RP advancement", "1100 and 1200"; till RP is built "Not at all yet"): no shop sells them (the
-// ◆300 sale of 2026-12-19 removed); the first will be given free at RP 1100, the second at RP 1200 (DESIGNED, NOT BUILT: RP is not built; starterGive(id, true) is the way in); a save that bought one keeps it. Each is 25 cards: four tactic cards ×3, its RESONANCE card, and 12 energy: 6 NEUTRAL and 6 of its RESONANCE
+// ◆300 sale of 2026-12-19 removed); the first will be given free at RP 1100, the second at RP 1200 (DESIGNED, NOT BUILT: RP is not built; starterGive(id, true) is the way in); a save that bought one keeps it. Each is 13 cards: four tactic cards ×3 and its RESONANCE card, with 6 energy chips to evolve followers by (out of the deck since 2026-12-25; it was 25, 6 NEUTRAL and 6 of its RESONANCE
 // card's element (the owner, 2026-12-20: "6 neutral + 6 own"; it was the agent's 9 and 3; a pick from now on: a save keeps the cards it has). A new game owns NO tactic card until one is picked (the Circuit's tutorial offers the three once its eggs are given, js/circuittutorial.js beat
 // "deck"; where no pick will come, a game begun with &tutorial=skip or off the hexagon floor, SPARK is given at the first need: THE AGENT'S, PROVISIONAL). Picked or given, a starter's cards are
 // added to what you own (its 3 element energy cards too; its NEUTRAL ones are the ten every game has: no shop sells one) and its deck is built, named after it. THE OLD STARTER (TACTIC_START,
@@ -31,7 +33,7 @@ const STARTERS = {
 };
 const STARTER_RENAMED = { rush: "spark", guard: "shell", control: "shift" };   // (the ids a save from 2026-12-19 to 2026-12-20 wrote: read as the new)
 const STARTER_OLD_NAME = { spark: "RUSH", shell: "GUARD", shift: "CONTROL" };   // (a deck it built under the old name, renamed)
-const STARTER = { copies: 3, neutral: 6, own: 6, byDefault: "spark", rp: [1100, 1200] };   // (each tactic card's copies; its NEUTRAL and its own element's energy; the one given where no pick comes; the RP the two not picked will come free at, DESIGNED, NOT BUILT)
+const STARTER = { copies: 3, own: 6, byDefault: "spark", rp: [1100, 1200] };   // (each tactic card's copies; the energy chips of its own element given with it, for evolving; the one given where no pick comes; the RP the two not picked will come free at, DESIGNED, NOT BUILT)
 let deckStarter = null;     // the run's: the starter picked ("spark", "shell", "shift"), "old" (a game with the old starter), or null (none yet: the pick is owed)
 let deckStartersHad = [];   // the run's: every starter picked, given or bought (a save from before 2026-12-19's sale was removed)
 function starterIds() { return Object.keys(STARTERS); }
@@ -41,12 +43,12 @@ function starterHead(id) { const S = starterDef(id); return S ? S.name + " \u00b
 function starterPicked() { return deckStarter; }
 function starterPending() { return deckStarter === null; }
 function starterHas(id) { return deckStartersHad.indexOf(id) >= 0; }
-function starterCards(id) {   // its 25 cards as deck keys -> how many
+function starterCards(id) {   // its 13 cards as deck keys -> how many
     const S = starterDef(id), out = {}; if (!S) return out;
-    for (const c of S.cards) out[deckKeyTactic(c)] = STARTER.copies; out[deckKeyTactic(S.res)] = 1; out[deckKeyEnergy("none")] = STARTER.neutral; out[deckKeyEnergy(S.el)] = STARTER.own; return out;
+    for (const c of S.cards) out[deckKeyTactic(c)] = STARTER.copies; out[deckKeyTactic(S.res)] = 1; return out;
 }
 function starterCardNames(id) { const S = starterDef(id); return S ? S.cards.map(c => tacticDef(c) ? tacticDef(c).name : c.toUpperCase()) : []; }
-function starterWords(id) { const S = starterDef(id); if (!S) return ""; const r = tacticDef(S.res), lab = typeof energyLabel === "function" ? energyLabel(S.el) : S.el.toUpperCase(); return starterCardNames(id).join(" \u00b7 ") + " \u00b7 " + (r ? r.name : "") +  " \u00b7 " + (STARTER.neutral + STARTER.own) + " ENERGY (" + STARTER.neutral + " NEUTRAL, " + STARTER.own + " " + lab + ")"; }
+function starterWords(id) { const S = starterDef(id); if (!S) return ""; const r = tacticDef(S.res), lab = typeof energyLabel === "function" ? energyLabel(S.el) : S.el.toUpperCase(); return starterCardNames(id).join(" \u00b7 ") + " \u00b7 " + (r ? r.name : "") +  " \u00b7 WITH " + STARTER.own + " " + lab + " ENERGY CHIPS TO EVOLVE FOLLOWERS"; }
 // a starter given (picked, by default, or later: `later`, the RP grant to come): its tactic cards and its own element's energy added, its deck built (in place of a first deck that holds no tactic card: the tutorial's) and put in use
 function starterGive(id, later) {
     const S = starterDef(id); if (!S) return false;
@@ -148,7 +150,7 @@ function deckNew(name) { if (decks.length >= DECKS.most) return -1; decks.push({
 function deckDelete(i) { if (!deckAt(i) || decks.length <= 1) return false; decks.splice(i, 1); if (deckInUse >= decks.length) deckInUse = decks.length - 1; else if (deckInUse > i) deckInUse--; return true; }
 // why a card cannot go into a deck now: "" when it can
 function deckWhyNot(i, key) {
-    const d = deckAt(i); if (!d) return "NO SUCH DECK"; if (!deckKeyOk(key)) return "NO SUCH CARD";
+    const d = deckAt(i); if (!d) return "NO SUCH DECK"; if (!deckKeyOk(key)) return "NO SUCH CARD"; if (deckKeyKind(key) !== "tactic") return "ENERGY COMES FROM YOUR FOLLOWERS";
     if (deckCount(d) >= DECKS.size) return "THE DECK IS FULL · " + DECKS.size + " CARDS";
     if (deckHas(d, key) >= deckKeyOwned(key)) return deckKeyOwned(key) ? "EVERY ONE YOU OWN IS IN IT" : "YOU OWN NONE";
     return "";
@@ -160,9 +162,8 @@ function deckShort(d) { const out = []; if (d && d.cards) for (const key in d.ca
 // DECK FIT (the owner, 2026-12-07: "search for key terms and find deck compatibility, make deck compatibility easier"; asked what counts as a card fitting a deck: "My deck can pay for it", "It
 // works with my cards", "Same element as my deck"; shown as a filter, FITS MY DECK, with no badge: js/cardsui.js). A card FITS a deck when the deck can pay for it AND it shares the deck's element or
 // works with another card in it. THE AGENT'S READINGS, PROVISIONAL (docs/INSTINCT-BATTLES.md §9.27):
-//   PAYING       a gate, not a reason (else every card a deck has energy for would fit): a tactic card's listed cost in energy cards in the deck, and one of its own element when it asks one
-//                (tacticNeedsOwn). An energy or equip card always can.
-//   ITS ELEMENT  the element most of the deck's energy cards are (a tie: each of them); a deck with no energy, the element most of its tactic cards are (tacticElement). A card with no element shares none.
+//   PAYING       a gate, not a reason: a tactic card that asks its own element's energy (tacticNeedsOwn) needs a follower of that element in your squad (2026-12-25). An equip card always can.
+//   ITS ELEMENT  the element most of its tactic cards are (tacticElement; a tie: each of them). A card with no element shares none.
 //                An equip card (worn by a follower, never in a deck) fits by its element alone.
 //   WORKS WITH   the pairs the game's own rules make (deckFitPair, from each card's _deckFitTags): a card that puts a status on goes with one that pays it off (FESTER and LINGER any harmful status, CONTAGION poison, FLASHPOINT
 //                burning, SHATTER a slow), SOAKED with POISONED (the SEEPS combo, js/combat.js STATUS_COMBOS), a card that moves the follower with CHARGE; and an energy card with a card in the deck
@@ -190,15 +191,17 @@ function deckFitPair(a, b) {   // do two tactic cards (ids) work together, eithe
     return A.wants.some(w => _deckFitMeets(w, B.makes)) || B.wants.some(w => _deckFitMeets(w, A.makes));
 }
 function deckFitEquipEl(c) { return !c ? null : c.kind === "element" ? c.match || null : c.aura && c.aura.el ? c.aura.el : c.kit && c.kit.el ? c.kit.el : null; }   // (an equip card's element: js/cards.js)
-function deckElements(d) {   // the deck's element(s): most of its energy cards, else most of its tactic cards
+function deckElements(d) {   // the deck's element(s): most of its tactic cards
     const by = {}; let top = 0;
-    if (d && d.cards) for (const key in d.cards) if (deckKeyKind(key) === "energy" && deckKeyId(key) !== "none") { const el = deckKeyId(key); by[el] = (by[el] || 0) + deckHas(d, key); top = Math.max(top, by[el]); }   // (NEUTRAL is no element's: §9.31)
-    if (!top && d && d.cards) for (const key in d.cards) if (deckKeyKind(key) === "tactic") { const el = tacticElement(deckKeyId(key)); if (el) { by[el] = (by[el] || 0) + deckHas(d, key); top = Math.max(top, by[el]); } }
+    if (d && d.cards) for (const key in d.cards) if (deckKeyKind(key) === "tactic") { const el = tacticElement(deckKeyId(key)); if (el) { by[el] = (by[el] || 0) + deckHas(d, key); top = Math.max(top, by[el]); } }
     return top ? Object.keys(by).filter(el => by[el] === top) : [];
 }
-function deckCanPay(d, key) {   // the gate: a tactic card's cost in energy cards in the deck, one of its own element when it asks one
-    if (deckKeyKind(key) !== "tactic") return true; const id = deckKeyId(key), own = tacticNeedsOwn(id);
-    return deckCount(d, "energy") >= tacticCost(id) && (!own || deckHas(d, deckKeyEnergy(own)) > 0);
+function deckSquadEnergy() {   // the elements your squad gives energy in, by slot (js/cardbattle.js _cbElOrder); [] with no squad
+    return typeof partyMembers !== "function" ? [] : partyMembers().filter(Boolean).slice().sort((a, b) => (a.partySlot === undefined ? 99 : a.partySlot) - (b.partySlot === undefined ? 99 : b.partySlot)).map(f => f.element || "none");
+}
+function deckCanPay(d, key) {   // the gate: a card that asks its own element's energy, when a squad is there to give it (any cost is paid in time)
+    if (deckKeyKind(key) !== "tactic") return true; const own = tacticNeedsOwn(deckKeyId(key)), els = deckSquadEnergy();
+    return !own || !els.length || els.indexOf(own) >= 0;
 }
 function deckFitReasons(d, key) {   // why a card fits the deck: ["SAME ELEMENT", "WORKS WITH FESTER", "PAYS FOR VIRULENCE"], or [] (paying is deckCanPay)
     const out = [], k = deckKeyKind(key), els = deckElements(d), id = k ? deckKeyId(key) : null;
@@ -212,12 +215,10 @@ function deckFitReasons(d, key) {   // why a card fits the deck: ["SAME ELEMENT"
     return out;
 }
 function deckFits(d, key) { return !d || !deckCount(d) || (deckCanPay(d, key) && deckFitReasons(d, key).length > 0); }
-// THE FIRST DECK (the owner, §6.4.49: "a first deck made for you"): every tactic card owned, then energy from the stock up to half the deck, the elements most held first, a card of each in turn
+// THE FIRST DECK (the owner, §6.4.49: "a first deck made for you"): every tactic card owned
 function deckAuto(name) {
     const i = deckNew(name || "DECK 1"); if (i < 0) return -1; const d = decks[i];
     for (const id of tacticIds()) if (!tacticBanned(id)) for (let n = 0; n < tacticOwned(id) && deckCount(d) < DECKS.size; n++) deckAdd(i, deckKeyTactic(id));   // (a banned card is never put in for you)
-    const els = typeof energyHeld === "function" ? energyHeld().slice().sort((a, b) => energyCount(b) - energyCount(a)) : [], half = Math.floor(DECKS.size / 2);
-    for (let round = 0, more = true; more && deckCount(d, "energy") < half && deckCount(d) < DECKS.size; round++) { more = false; for (const el of els) if (deckHas(d, deckKeyEnergy(el)) < energyCount(el) && deckCount(d, "energy") < half && deckCount(d) < DECKS.size) { deckAdd(i, deckKeyEnergy(el)); more = true; } }
     return i;
 }
 function deckEnsure() {
@@ -225,10 +226,10 @@ function deckEnsure() {
     if (!decks.length) deckAuto("DECK 1");   // (before the pick: the cards the game began with, its NEUTRAL energy: the tutorial's deck)
     return decks.length > 0;
 }
-// what a battle is dealt from the deck in use: its cards as a list of energy elements and a list of tactic ids, each key no more than the run owns (js/cardbattle.js shuffles them into its two pools)
+// what a battle is dealt from the deck in use: its cards as a list of energy elements and a list of tactic ids, each key no more than the run owns (js/cardbattle.js shuffles them; `energy` always empty since 2026-12-25)
 function deckBattleCards(d) {
     d = d || deckActive(); const out = { energy: [], tactics: [], deck: d ? d.name : "" }; if (!d || !d.cards) return out;
-    for (const key in d.cards) { const n = Math.min(deckHas(d, key), deckKeyOwned(key)), id = deckKeyId(key), k = deckKeyKind(key); for (let j = 0; j < n; j++) (k === "energy" ? out.energy : out.tactics).push(id); }
+    for (const key in d.cards) { const n = Math.min(deckHas(d, key), deckKeyOwned(key)), id = deckKeyId(key), k = deckKeyKind(key); for (let j = 0; j < n; j++) if (k === "tactic") out.tactics.push(id); }
     return out;
 }
 function deckSig() { return decks.map((d, i) => (i === deckInUseIndex() ? "*" : "") + d.name + ":" + Object.keys(d.cards).map(k => k + "=" + d.cards[k]).join(",")).join("|") + "|" + tacticIds().map(id => tacticOwned(id)).join() + "|" + deckStarter + ":" + deckStartersHad.join(); }   // (what the screen must redraw for)
@@ -246,7 +247,7 @@ function deckSaveApply(o) {   // a run saved before the decks (the owner, §6.4.
         if (tacticIs(id)) tacticStock[id] = Math.min(999, Math.max(0, Math.floor(n)));
         else if (Object.prototype.hasOwnProperty.call(TACTIC_CUT, id) && n >= 1) { if (!deckCutOwed) deckCutOwed = {}; deckCutOwed[id] = Math.min(999, Math.floor(n)); } }   // (A CUT CARD owned: paid back by deckCutRefund; its places in a deck are read past below, as any card no longer in the game: they were these same copies)
     if (Array.isArray(o.decks)) for (const r of o.decks.slice(0, DECKS.most)) { if (!r || typeof r !== "object") continue; const d = { name: typeof r.name === "string" && r.name.trim() ? r.name.slice(0, 24) : "DECK " + (decks.length + 1), cards: {} };
-        if (r.cards && typeof r.cards === "object") for (const key in r.cards) if (deckKeyOk(key) && Number.isFinite(r.cards[key]) && r.cards[key] > 0 && deckCount(d) < DECKS.size) d.cards[key] = Math.min(DECKS.size - deckCount(d), Math.floor(r.cards[key]));
+        if (r.cards && typeof r.cards === "object") for (const key in r.cards) if (deckKeyKind(key) === "tactic" && deckKeyOk(key) && Number.isFinite(r.cards[key]) && r.cards[key] > 0 && deckCount(d) < DECKS.size) d.cards[key] = Math.min(DECKS.size - deckCount(d), Math.floor(r.cards[key]));
         decks.push(d); }
     for (const d of decks) for (const id of deckStartersHad) if (d.name === STARTER_OLD_NAME[id] && starterDef(id)) d.name = starterDef(id).name;   // (a starter's deck built under its old name: RUSH is SPARK, 2026-12-20)
     deckInUse = Number.isInteger(o.use) ? Math.max(0, Math.min(Math.max(0, decks.length - 1), o.use)) : 0;

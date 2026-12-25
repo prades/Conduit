@@ -30,63 +30,63 @@ const CIRCUIT_DECKS = {
     // the Fire Carrier (VANGUARD; one QUILLSTONE, a Brawler): every card a hit or a hit after a walk; the two class cards free on its Brawler. Stage 1's cards are the deck as it was. RAW POWER kept
     // beside the burn cards: its plan never puts it on a hit with a status card (2026-12-20, _ccMods)
     carrier_fire: { stages: [
-        { energy: { fire: 8, none: 2 }, tactics: { heavy_blow: 2, guard_break: 1, charge: 2, inferno_lash: 2, breakthrough: 1, raw_power: 1, on_a_roll: 1 } },
-        { energy: { fire: 8, none: 2 }, tactics: { heavy_blow: 2, guard_break: 1, charge: 2, inferno_lash: 2, breakthrough: 1, raw_power: 1, on_a_roll: 1, flashpoint: 1 } },
-        { energy: { fire: 8, none: 3 }, tactics: { heavy_blow: 2, guard_break: 1, charge: 2, inferno_lash: 3, breakthrough: 1, raw_power: 1, on_a_roll: 1, flashpoint: 1 } },
-        { energy: { fire: 9, none: 3 }, tactics: { heavy_blow: 3, guard_break: 1, charge: 2, inferno_lash: 3, breakthrough: 1, raw_power: 1, on_a_roll: 1, flashpoint: 1 } } ] },
+        { tactics: { heavy_blow: 2, guard_break: 1, charge: 2, inferno_lash: 2, breakthrough: 1, raw_power: 1, on_a_roll: 1 } },
+        { tactics: { heavy_blow: 2, guard_break: 1, charge: 2, inferno_lash: 2, breakthrough: 1, raw_power: 1, on_a_roll: 1, flashpoint: 1 } },
+        { tactics: { heavy_blow: 2, guard_break: 1, charge: 2, inferno_lash: 3, breakthrough: 1, raw_power: 1, on_a_roll: 1, flashpoint: 1 } },
+        { tactics: { heavy_blow: 3, guard_break: 1, charge: 2, inferno_lash: 3, breakthrough: 1, raw_power: 1, on_a_roll: 1, flashpoint: 1 } } ] },
     // the Ice Carrier (HUNTER; FROST MAW a Brawler, RIMESTAR a Mage): slows (PIERCE), then MARK, FINISH and SHATTER on the slowed or weakest; ELEMENTAL SURGE free on its Mage; HOLD THE LINE its TEAM card
     carrier_ice: { stages: [
-        { energy: { ice: 8, none: 2 }, tactics: { mark: 2, pierce: 2, finish: 2, shatter_tc: 1, backlash: 1, elem_surge: 1, hold_the_line: 1 } },
-        { energy: { ice: 8, none: 2 }, tactics: { mark: 2, pierce: 3, finish: 2, shatter_tc: 1, backlash: 1, elem_surge: 1, hold_the_line: 1 } },
-        { energy: { ice: 8, none: 3 }, tactics: { mark: 2, pierce: 3, finish: 2, shatter_tc: 2, backlash: 1, elem_surge: 1, hold_the_line: 1 } },
-        { energy: { ice: 9, none: 3 }, tactics: { mark: 2, pierce: 3, finish: 3, shatter_tc: 2, backlash: 1, elem_surge: 1, hold_the_line: 1 } } ] },
+        { tactics: { mark: 2, pierce: 2, finish: 2, shatter_tc: 1, backlash: 1, elem_surge: 1, hold_the_line: 1 } },
+        { tactics: { mark: 2, pierce: 3, finish: 2, shatter_tc: 1, backlash: 1, elem_surge: 1, hold_the_line: 1 } },
+        { tactics: { mark: 2, pierce: 3, finish: 2, shatter_tc: 2, backlash: 1, elem_surge: 1, hold_the_line: 1 } },
+        { tactics: { mark: 2, pierce: 3, finish: 3, shatter_tc: 2, backlash: 1, elem_surge: 1, hold_the_line: 1 } } ] },
     // Brak (QUAKE; DUSTJAW a Brawler, ADOBE a Mage, DUST FEELER a Technician; GROUND's stage 5): PIERCE to slow (first on one not slowed), a few hits, ELEMENTAL SURGE free on ADOBE, HOLD THE LINE its
     // TEAM card; its GROUND energy saved up on DUSTJAW for its SINKHOLE, so no NEUTRAL card (no GROUND tactic card exists yet)
     brak: { stages: [
-        { energy: { ground: 10 }, tactics: { pierce: 3, heavy_blow: 2, guard_break: 1, backlash: 1, finish: 1, elem_surge: 1, hold_the_line: 1 } },
-        { energy: { ground: 10 }, tactics: { pierce: 3, heavy_blow: 2, guard_break: 1, backlash: 2, finish: 1, elem_surge: 1, hold_the_line: 1 } },
-        { energy: { ground: 11 }, tactics: { pierce: 3, heavy_blow: 2, guard_break: 1, backlash: 2, finish: 2, elem_surge: 1, hold_the_line: 1 } },
-        { energy: { ground: 12 }, tactics: { pierce: 3, heavy_blow: 2, guard_break: 2, backlash: 2, finish: 2, elem_surge: 1, hold_the_line: 1 } } ] },
+        { tactics: { pierce: 3, heavy_blow: 2, guard_break: 1, backlash: 1, finish: 1, elem_surge: 1, hold_the_line: 1 } },
+        { tactics: { pierce: 3, heavy_blow: 2, guard_break: 1, backlash: 2, finish: 1, elem_surge: 1, hold_the_line: 1 } },
+        { tactics: { pierce: 3, heavy_blow: 2, guard_break: 1, backlash: 2, finish: 2, elem_surge: 1, hold_the_line: 1 } },
+        { tactics: { pierce: 3, heavy_blow: 2, guard_break: 2, backlash: 2, finish: 2, elem_surge: 1, hold_the_line: 1 } } ] },
     // SUDS (TIDE; HYDRA STONE a Brawler, TIDESTRIDER a Mage, DIVEPOD a Technician; the owner, 2026-12-23): SPLASH to soak the ones beside his target, UNDERTOW to pull one of
     // yours into the current, RIPTIDE on his Brawler to push and soak, ELEMENTAL SURGE free on his Mage so its soak lands for sure, HOLD THE LINE late. Only cards his planner
     // and slot actually resolve (below); WASH AWAY, CRUSHING TIDE and TIDAL SURGE are left out until a robot can play them. The agent's deck, PROVISIONAL.
     suds: { stages: [
-        { energy: { water: 8, none: 2 }, tactics: { splash: 3, undertow: 2, riptide: 2, elem_surge: 3 } },
-        { energy: { water: 8, none: 2 }, tactics: { splash: 3, undertow: 3, riptide: 2, elem_surge: 3 } },
-        { energy: { water: 8, none: 3 }, tactics: { splash: 3, undertow: 3, riptide: 3, elem_surge: 3 } },
-        { energy: { water: 9, none: 3 }, tactics: { splash: 3, undertow: 3, riptide: 3, elem_surge: 3, hold_the_line: 1 } } ] },
+        { tactics: { splash: 3, undertow: 2, riptide: 2, elem_surge: 3 } },
+        { tactics: { splash: 3, undertow: 3, riptide: 2, elem_surge: 3 } },
+        { tactics: { splash: 3, undertow: 3, riptide: 3, elem_surge: 3 } },
+        { tactics: { splash: 3, undertow: 3, riptide: 3, elem_surge: 3, hold_the_line: 1 } } ] },
     // THE ARENA'S FOUR, A DECK FOR EACH OF ITS FOUR STAGES (the owner, 2026-12-18: "Scalable they get tougher decks as you beat them until they get final deck form 4 stages"; "Build from the
     // drafts"; docs/FACILITY-CIRCUIT.md §2.12). Their cards are §2.9's draft (never approved) as nearly as today's cards and the robots' side allow: the draft's cards a robot cannot play yet
     // (a block card, a card that moves its own form, a second turn) and the ones the game has not are left out and listed in §4, stage RI; today's cards of the same archetype stand in.
     // CORE · BULWARK (JELLY RAM a Brawler, HORNSHELL a Mage, HAMMER SLUG a Technician): BACKLASH (twice as hard once it has been hit: it strikes back), its Brawler's class cards, HOLD THE LINE
     carrier_core: { stages: [
-        { energy: { core: 8, none: 2 }, tactics: { heavy_blow: 3, backlash: 3, guard_break: 2, elem_surge: 2 } },
-        { energy: { core: 8, none: 2 }, tactics: { heavy_blow: 3, backlash: 3, guard_break: 2, elem_surge: 2, hold_the_line: 1 } },
-        { energy: { core: 8, none: 3 }, tactics: { heavy_blow: 3, backlash: 3, guard_break: 3, elem_surge: 2, hold_the_line: 1 } },
-        { energy: { core: 9, none: 3 }, tactics: { heavy_blow: 3, backlash: 3, guard_break: 3, elem_surge: 2, hold_the_line: 2 } } ] },
+        { tactics: { heavy_blow: 3, backlash: 3, guard_break: 2, elem_surge: 2 } },
+        { tactics: { heavy_blow: 3, backlash: 3, guard_break: 2, elem_surge: 2, hold_the_line: 1 } },
+        { tactics: { heavy_blow: 3, backlash: 3, guard_break: 3, elem_surge: 2, hold_the_line: 1 } },
+        { tactics: { heavy_blow: 3, backlash: 3, guard_break: 3, elem_surge: 2, hold_the_line: 2 } } ] },
     // TOXIC · BLIGHT (SEEPER a Brawler, ROTSHARD a Mage, BLIGHT SPIDER a Technician): SEEP on one not poisoned, CONTAGION and NOXIOUS CLOUD to spread it, FESTER and CORRODE to wear them down
     carrier_toxic: { stages: [
-        { energy: { toxic: 8, none: 2 }, tactics: { seep: 3, fester: 3, corrode: 3, contagion: 1 } },
-        { energy: { toxic: 8, none: 2 }, tactics: { seep: 3, fester: 3, corrode: 3, contagion: 2 } },
-        { energy: { toxic: 8, none: 3 }, tactics: { seep: 3, fester: 3, corrode: 3, contagion: 2, noxious_cloud: 1 } },
-        { energy: { toxic: 9, none: 3 }, tactics: { seep: 3, fester: 3, corrode: 3, contagion: 2, noxious_cloud: 2 } } ] },
+        { tactics: { seep: 3, fester: 3, corrode: 3, contagion: 1 } },
+        { tactics: { seep: 3, fester: 3, corrode: 3, contagion: 2 } },
+        { tactics: { seep: 3, fester: 3, corrode: 3, contagion: 2, noxious_cloud: 1 } },
+        { tactics: { seep: 3, fester: 3, corrode: 3, contagion: 2, noxious_cloud: 2 } } ] },
     // ELECTRIC · CHANNELER (ELECTRO SKINK a Brawler, THUNDERHEAD a Mage, MANTA RAY a Technician): nothing for two rounds, then every card at once: AMPED, ATTUNE, its Mage's ELEMENTAL SURGE and
     // OVERCHARGE, its Brawler's HEAVY BLOW; its energy gathered on its forms, so no NEUTRAL card. (Not JOLT, the tactic card that was STATIC FIELD: a GLITCH takes on no follower, js/combat.js
     // applyGlitch, "Creatures only": §4, stage RI)
     carrier_electric: { stages: [
-        { energy: { electric: 10 }, tactics: { amped: 3, attune: 3, elem_surge: 3, heavy_blow: 1 } },
-        { energy: { electric: 10 }, tactics: { amped: 3, attune: 3, elem_surge: 3, overcharge: 1, heavy_blow: 1 } },
-        { energy: { electric: 11 }, tactics: { amped: 3, attune: 3, elem_surge: 3, overcharge: 2, heavy_blow: 1 } },
-        { energy: { electric: 12 }, tactics: { amped: 3, attune: 3, elem_surge: 3, overcharge: 2, heavy_blow: 2 } } ] },
+        { tactics: { amped: 3, attune: 3, elem_surge: 3, heavy_blow: 1 } },
+        { tactics: { amped: 3, attune: 3, elem_surge: 3, overcharge: 1, heavy_blow: 1 } },
+        { tactics: { amped: 3, attune: 3, elem_surge: 3, overcharge: 2, heavy_blow: 1 } },
+        { tactics: { amped: 3, attune: 3, elem_surge: 3, overcharge: 2, heavy_blow: 2 } } ] },
     // FLUX · TRICKSTER (RIFT MIMIC a Brawler, VOIDSTAR a Mage, GOO PROXY a Technician): VOID PULL drags one of yours away from its friends, CHARGE after its own walk, TAG TEAM (free on its Brawler)
     // marks the one pulled for the next striker. HEAVY BLOW and BREAKTHROUGH TAKEN OUT 2026-12-20 (the owner: "remove it [what doesn't make sense]"): they pushed the one it had just pulled away
     // again; flux has no MODIFY card of its own, so TAG TEAM and, at stage 4, RAW POWER fill their places (the counts kept). It was: HEAVY BLOW ×3, CHARGE ×3, VOID PULL ×2, ELEMENTAL SURGE ×2, then
     // + BREAKTHROUGH, + VOID PULL, + BREAKTHROUGH
     carrier_flux: { stages: [
-        { energy: { flux: 8, none: 2 }, tactics: { void_pull: 3, charge: 3, elem_surge: 2, tag_team: 2 } },
-        { energy: { flux: 8, none: 2 }, tactics: { void_pull: 3, charge: 3, elem_surge: 3, tag_team: 2 } },
-        { energy: { flux: 8, none: 3 }, tactics: { void_pull: 3, charge: 3, elem_surge: 3, tag_team: 3 } },
-        { energy: { flux: 9, none: 3 }, tactics: { void_pull: 3, charge: 3, elem_surge: 3, tag_team: 3, raw_power: 1 } } ] },
+        { tactics: { void_pull: 3, charge: 3, elem_surge: 2, tag_team: 2 } },
+        { tactics: { void_pull: 3, charge: 3, elem_surge: 3, tag_team: 2 } },
+        { tactics: { void_pull: 3, charge: 3, elem_surge: 3, tag_team: 3 } },
+        { tactics: { void_pull: 3, charge: 3, elem_surge: 3, tag_team: 3, raw_power: 1 } } ] },
 };
 // how each style chooses (docs/FACILITY-CIRCUIT.md §2.8, approved; the rules here the agent's, provisional; how each plans its round: _ccRoundPlan, below). The flags are its configuration:
 // blocks: whether its forms block at all (a form blocks by its plan, never by the dice since 2026-12-20: HURT · BLOCKS, below); prey: whom its forms go for ("nearest": one focus, the one of yours
@@ -133,8 +133,8 @@ const CIRCUIT_PLAY = {
 // ONE DECK, A HAND OF SIX, THE DRAW BY INSTINCT (the owner, 2026-12-19, of the robots: "Yes, same rule"): its hand at most its own Instinct level, six at the top (2026-12-20, as yours,
 // js/cardbattle.js _cbHandMax; it was six at every level), its round's draw its own Instinct level (1 at the start, 6 at the top, off the top); its cards stay in its hand (DECK_RULE, _cbPile*).
 // THE HAND'S RAISES (2026-12-20, "Same rules if they hold one"): UPLINK, SLEIGHT and LUCKY DRAW raise its cap and draw as yours if its holder or forms carry one (none does today).
-// ENERGY FROM INSTINCT, ITS (the owner, 2026-12-20; the robots by the player's rules, AGENTS.md): its deck's ENERGY CHIPS are never drawn (R.en.chips: they set its energy's elements, as yours,
-// js/cardbattle.js _cbChipNext); its pile is its cards alone, and there is no opening hand (its first round draws its level, as every round). As its round ends (circuitCardsRoundEnd) it gains
+// ENERGY FROM INSTINCT, ITS (the owner, 2026-12-20 and 2026-12-25; the robots by the player's rules, AGENTS.md): its energy comes in its forms' elements by turn, one knocked out passed over, as
+// yours (js/cardbattle.js _cbElNext); its pile is its cards alone, and there is no opening hand (its first round draws its level, as every round). As its round ends (circuitCardsRoundEnd) it gains
 // as much energy as its Instinct level into its own bank (R.en.hand), which holds its level (2026-12-20, as yours; it was level x 2) and keeps what it does not spend; a battle opens it with 1 energy (2026-12-20, as yours; it was empty). No bank is drawn for it: its
 // card says ENERGY n (js/cardfan.js _cfRobPlate), and the energy on its forms is shown as before.
 // THE DISCARD, ITS (the owner, 2026-12-19: "It shouldn't automatically discard them [...] but maybe one card that's too expensive"; "Yes, at most one, too expensive"): at the end of its plan
@@ -146,13 +146,13 @@ const CIRCUIT_PLAY = {
 
 function _ccRob() { return typeof _cb !== "undefined" && _cb && _cb.rob ? _cb.rob : null; }
 function circuitCardsOn() { return !!_ccRob() && typeof cardBattleDeckOn === "function" && cardBattleDeckOn(); }
-function circuitCardsState() { const R = _ccRob(); if (!R) return null; return { id: R.id, style: R.style, energy: { pool: R.en.pool.length, hand: R.en.hand.slice(), used: R.en.used.length, on: [...R.en.on].map(([a, L]) => [a, L.slice()]) }, tactic: { pool: R.tc.pool.length, hand: R.tc.hand.slice(), dull: R.tc.dull.slice(), used: R.tc.used.length }, inst: { ticks: R.inst.ticks, level: R.inst.level }, played: R.played.slice(), bank: R.en.hand.length, cap: _ccBankCap(R), chips: R.en.chips.slice() }; }
+function circuitCardsState() { const R = _ccRob(); if (!R) return null; return { id: R.id, style: R.style, energy: { pool: R.en.pool.length, hand: R.en.hand.slice(), used: R.en.used.length, on: [...R.en.on].map(([a, L]) => [a, L.slice()]) }, tactic: { pool: R.tc.pool.length, hand: R.tc.hand.slice(), dull: R.tc.dull.slice(), used: R.tc.used.length }, inst: { ticks: R.inst.ticks, level: R.inst.level }, played: R.played.slice(), bank: R.en.hand.length, cap: _ccBankCap(R), order: R.en.order.map(a => a.element || "none") }; }
 function _ccBankCap(R) { return typeof _cbBankCap === "function" ? _cbBankCap((R.inst && R.inst.level) || 1) : Math.max(1, (R.inst && R.inst.level) || 1); }   // (its bank's most: its Instinct level, as yours, since 2026-12-20; it was level x 2)
 function circuitDeckOf(id, stage) {   // its deck at the stage it is on (`stages`, every robot's since 2026-12-20; a deck with `more`, the older shape, still read: its deck and, a stage at a time, `more`)
     let D = CIRCUIT_DECKS[id]; if (!D) return null; const S = stage || (typeof circuitStageOf === "function" ? circuitStageOf(id) : 1);
     if (D.stages) D = D.stages[Math.max(1, Math.min(D.stages.length, S)) - 1];
-    else if (D.more && S > 1) { const t = Object.assign({}, D.tactics); for (let k = 0; k < S - 1 && k < D.more.length; k++) for (const c in D.more[k]) t[c] = (t[c] || 0) + D.more[k][c]; D = { energy: D.energy, tactics: t }; }
-    const energy = [], tactics = []; for (const el in D.energy) for (let i = 0; i < D.energy[el]; i++) energy.push(el); for (const t in D.tactics) for (let i = 0; i < D.tactics[t]; i++) tactics.push(t); return { energy, tactics }; }
+    else if (D.more && S > 1) { const t = Object.assign({}, D.tactics); for (let k = 0; k < S - 1 && k < D.more.length; k++) for (const c in D.more[k]) t[c] = (t[c] || 0) + D.more[k][c]; D = { tactics: t }; }
+    const energy = [], tactics = []; /* (its energy comes from its forms, as yours from your followers, 2026-12-25) */ for (const t in D.tactics) for (let i = 0; i < D.tactics[t]; i++) tactics.push(t); return { energy, tactics }; }
 function _ccMine(a) { return !!a && typeof _cb !== "undefined" && _cb.foes.indexOf(a) >= 0; }   // (one of the robot's forms in this battle)
 function _ccYours() { return typeof _cbSquad === "function" ? _cbSquad().filter(f => f && !f.dead && f.health > 0) : []; }
 function _ccForms() { return typeof _cb === "undefined" ? [] : _cb.foes.filter(a => typeof _cbFoeOk === "function" && _cbFoeOk(a) && !a.showcaseDummy); }
@@ -164,9 +164,9 @@ function circuitCardsBegin() {
     const D = def ? circuitDeckOf(def.id) : null; if (!D || typeof cardBattleDeckOn !== "function" || CARD_BATTLE.deck !== true || CARD_BATTLE.energy !== true) return;
     const style = def.style;
     const U = typeof circuitActiveLineup === "function" ? circuitActiveLineup(def.id) : null;   // (what the Circuit's tutorial asked of it: an egg to evolve mid-fight, js/circuit.js circuitLineup)
-    _cb.rob = { id: def.id, name: def.name, style, P: CIRCUIT_PLAY[style] || CIRCUIT_PLAY.other, en: { pool: [], used: [], hand: [], dull: [], on: new Map(), chips: [], cycle: [] }, tc: { pool: [], used: [], hand: [], dull: [] }, pile: [], opened: false,   /* (`draw` on each and Instinct's `picks`, read by nothing since ONE DECK, REMOVED 2026-12-20) */
+    _cb.rob = { id: def.id, name: def.name, style, P: CIRCUIT_PLAY[style] || CIRCUIT_PLAY.other, en: { pool: [], used: [], hand: [], dull: [], on: new Map(), chips: [], order: _cb.foes.filter(f => f && !f.showcaseDummy), at: 0 }, tc: { pool: [], used: [], hand: [], dull: [] }, pile: [], opened: false,   /* (`draw` on each and Instinct's `picks`, read by nothing since ONE DECK, REMOVED 2026-12-20) */
         inst: { ticks: 0, level: INSTINCT.start, el: {} }, plays: new Map(), played: [], shield: false, round: 0, plan: null, links: [], home: new Map(), save: null, dullAt: null, evolve: U && U.evolve ? { round: U.evolve.round, done: null } : null };
-    _cbPileShuffle(_cb.rob, [], D.tactics); _cb.rob.en.chips = D.energy.slice(); if (typeof _cbBankGain === "function") _cbBankGain(_cb.rob, typeof ENERGY_BANK !== "undefined" ? ENERGY_BANK.open | 0 : 1, Infinity);   /* (TURN 1, as yours: its bank opens with 1 energy, its element by its chips, 2026-12-20) */   // (its cards, one shuffle; its energy chips never drawn, they set its bank's elements: ENERGY FROM INSTINCT, 2026-12-20)
+    _cbPileShuffle(_cb.rob, [], D.tactics); if (typeof _cbBankGain === "function") _cbBankGain(_cb.rob, typeof ENERGY_BANK !== "undefined" ? ENERGY_BANK.open | 0 : 1, Infinity);   /* (TURN 1, as yours: its bank opens with 1 energy, its first form's element) */   // (its cards, one shuffle; its energy from its forms by turn, in its line's order: js/cardbattle.js ENERGY FROM YOUR FOLLOWERS, 2026-12-25)
     if (U && U.tut && typeof circuitTutorialLessonBegin === "function" && circuitTutorialLessonBegin(def.id)) { _cb.rob.en.hand = []; if (_cb.en) _cb.en.hand = []; }   // (THE CIRCUIT'S TUTORIAL: the match's scripted lesson, js/circuittutorial.js; its battles open both banks EMPTY as before, 2026-12-20: battle 1's lessons fill yours themselves, the first energy shooting in as its BASIC ATTACK round ends, which an opening 1 at the cap of 1 would lose)
 }
 // ── ITS EGG EVOLVES (the owner, 2026-12-06: "one of his eggs evolves mid-fight"; "It spends an energy card": as you evolve yours, by giving up an energy card of its element; FACILITY-CIRCUIT.md §0).
@@ -262,7 +262,7 @@ function _ccCast(R, a, play, prey, yours, kind, must, reach) {
     const paid = _ccPay(a, best.cost, null); if (!paid) return null;
     play.cast = best; play.castPaid = paid; return best;
 }
-function _ccInstEl(a, el) { const R = _ccRob(); if (!R || !el || (typeof instinctOn === "function" && !instinctOn())) return; const n = (R.inst.el[el] || 0) + 1; R.inst.el[el] = n; if (n >= 2) { circuitInstTick(1, a); if (typeof diceTick === "function") diceTick(a, 1, "combo"); } }   // (same-element combo gives a creature tick, owner 2026-12-24)   // (an attack of its forms counts its element, as yours: js/cardbattle.js instinctAction)
+function _ccInstEl(a, el) { const R = _ccRob(); if (!R || !el || (typeof instinctOn === "function" && !instinctOn())) return; const n = (R.inst.el[el] || 0) + 1; R.inst.el[el] = n; if (n >= 2) { circuitInstTick(1, a); } }   // (an attack of its forms counts its element, as yours: js/cardbattle.js instinctAction)
 // js/cardbattle.js _cbNextFoe, its cast went off (circuitCastOn) or could not (circuitCastOff: its energy back; its turn as usual, with the MODIFY cards it put on, its Mage's basic paid as ever)
 function circuitCastOn(a, w) { const R = _ccRob(); if (!R || !w) return; R.played.push({ round: _cb.round, id: w.cast === "ult" ? "ultimate" : w.id, form: _cbLogName(a) }); _ccInstEl(a, a.element); }
 function circuitCastOff(a, prey, glitch) {
@@ -288,7 +288,7 @@ function circuitBlockedTake(a, ids) {
     let n = 0; for (const el of els) { if (!el) continue; const k = I.el[el] || 0; if (k <= 0) continue; if (k >= 2) n++; I.el[el] = k - 1; }
     if (n > 0) { const t = Math.max(0, (I.level - S) * P + I.ticks - n); I.level = Math.floor(t / P + 1e-9) + S; I.ticks = Math.max(0, t - (I.level - S) * P); }
 }
-function _ccInstCard(a, id) { const R = _ccRob(), C = CARD_CHANCE[id]; if (!R || !C) return; const el = C.el || INSTINCT.archetype[C.role] || null; if (!el) return; const n = (R.inst.el[el] || 0) + 1; R.inst.el[el] = n; if (n >= 2) { circuitInstTick(1, a); if (typeof diceTick === "function") diceTick(a, 1, "combo"); } }   // (same-element combo gives a creature tick, owner 2026-12-24)
+function _ccInstCard(a, id) { const R = _ccRob(), C = CARD_CHANCE[id]; if (!R || !C) return; const el = C.el || INSTINCT.archetype[C.role] || null; if (!el) return; const n = (R.inst.el[el] || 0) + 1; R.inst.el[el] = n; if (n >= 2) { circuitInstTick(1, a); } }
 
 // ── THE ROUND BEGINS: its draw, then its plan (js/cardbattle.js _cbFoePlan: each form's prey and block roll are made first) ──
 function _ccDraw() {
@@ -599,6 +599,17 @@ function circuitCardsSlotEnd() { if (!_ccRob()) return; for (const a of _cb.foes
 // ── THE ROUND ENDS (ENERGY FROM INSTINCT, 2026-12-20): what a saving style saves is pulled from its bank onto its form (QUAKE's DUSTJAW of its element till it holds its SINKHOLE's cost,
 //    CHANNELER's battery of its element), as you pull energy onto a follower; another element's energy on a form lapses; then its Instinct level's energy into its bank, within its cap.
 //    The rest of its bank stays for its next round (it was: every card of its hand onto its forms, the form holding least, the rest to its used pile) ──
+// ITS DICE, UPGRADED (2026-12-25, as yours: 2 energy a face, js/dicecore.js DICE_UPGRADE_COST): as its round ends, energy it did not spend goes on its forms' dice, 2 at a time, before its new energy
+// comes. THE AGENT'S, PROVISIONAL: on its healthiest form, to the colour of its behaviour (TANK BRACE, CAUTIOUS ESCAPE, RECKLESS AGGRESSION, BALANCED its species' own first colour).
+function _ccDiceUpgrade(R) {
+    if (typeof diceUpgradeApply !== "function" || CARD_BATTLE.dice === false || R.evolve || (typeof circuitTutorialLesson === "function" && circuitTutorialLesson())) return 0; let n = 0;
+    while (R.en.hand.length >= DICE_UPGRADE_COST) {
+        const pick = _ccForms().slice().sort((a, b) => b.health - a.health).map(a => { const D = diceCoreOf(a), c = { tank: "brace", cautious: "escape", reckless: "aggression" }[D.trait] || DICE_SURVIVAL[D.family].primary; return diceUpgradeOptions(a).some(o => o.id === c) ? { a, c } : null; }).find(Boolean);
+        if (!pick || !diceUpgradeApply(pick.a, pick.c)) break; for (const e of R.en.hand.splice(0, DICE_UPGRADE_COST)) R.en.used.push(e); n++;
+        _cbLogAdd(R.name + " \u00b7 " + _cbLogName(pick.a) + "'S DIE UPGRADED \u00b7 " + DICE_CATEGORIES[pick.c].label, "foe");
+    }
+    return n;
+}
 function circuitCardsRoundEnd() {
     const R = _ccRob(); if (!R) return; circuitCardsSlotEnd();
     for (const el of R.en.hand.slice()) { const B = R.P.surge && R.save && R.save.form, S = R.P.sink ? _ccForms().find(a => _ccSinker(a) && a.element === el && (R.en.on.get(a) || []).length < _ccUltCost(a)) : B && _ccForms().indexOf(B) >= 0 && B.element === el ? B : null;   // (QUAKE: to its DUSTJAW till it holds its SINKHOLE's cost; CHANNELER: to its battery)
@@ -606,6 +617,7 @@ function circuitCardsRoundEnd() {
     { const th = _ccForms().find(a => a.evolved === "thunderhead" && !a.dead && a.health > 0);   // (GROUNDING ROD, the robot side: first lapsing electric to its Thunderhead)
       if (th) for (const [a, L] of R.en.on) { if (a === th || !a || a.dead) continue; const i = L.indexOf("electric"); if (i >= 0 && a.element !== "electric") { L.splice(i, 1); let on = R.en.on.get(th); if (!on) { on = []; R.en.on.set(th, on); } on.push("electric"); if (typeof _cbLogAdd === "function") _cbLogAdd(_cbLogName(th) + " · GROUNDING ROD · +1 ELECTRIC", "foe"); break; } } }
     for (const [a, L] of R.en.on) { if (!a || a.dead || !(a.health > 0)) { for (const el of L) R.en.used.push(el); R.en.on.delete(a); continue; } const keep = L.filter(el => el === a.element); for (const el of L) if (el !== a.element) R.en.used.push(el); if (keep.length) R.en.on.set(a, keep); else R.en.on.delete(a); }
+    _ccDiceUpgrade(R);   // (what is still in its bank would be over its cap in a moment: its dice first)
     if (typeof _cbBankGain === "function" && (typeof _cb === "undefined" || _cb.phase === "on")) { const lv = Math.max(1, (R.inst && R.inst.level) || 1), r = _cbBankGain(R, lv, _ccBankCap(R)); R.gain = { round: _cb.round, got: r.got, lost: r.lost };
         _cbLogAdd(R.name + " · INSTINCT LV " + lv + " · +" + r.got + " ENERGY" + (r.lost ? " · " + r.lost + " LOST" : ""), "foe"); }
 }

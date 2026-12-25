@@ -33,7 +33,7 @@
 const DICE_FACES = {
     block:   { label: "BETTER BLOCK",  note: "Its block bites deeper." },
     drawin:  { label: "DRAW-IN",       note: "Attackers are pulled to it." },
-    steady:  { label: "STEADY",        note: "Neutral — no effect, and it grants a creature-Instinct tick. Upgrading replaces it." },
+    steady:  { label: "STEADY",        note: "Neutral: no effect. The first face an upgrade replaces." },
     shell:   { label: "SHELL", note: "Closed shell: guards itself and a neighbour." },
     double:  { label: "DOUBLE DAMAGE", note: "Its next attack hits twice as hard. Public — they can see it coming." },
     power:   { label: "POWER",         note: "Its attacks hit harder." },
@@ -551,7 +551,7 @@ function diceCoreMount(cv, a, state, root) {
 }
 
 // COIL (owner 2026-12-24, corrected): NO stall/drawback, never called missing. Purely the class payoff for the round; STEADY is the neutral
-// face that remains until the core is fully upgraded, and rolling it grants a creature-Instinct tick.
+// face, the first an upgrade replaces (the creature-Instinct tick it gave went with the ticks, 2026-12-25).
 function _diceCoilNote(a) {
     const role = a && a.role;
     if (role === "sniper") return "Class payoff (Mage): +1 energy of its colour and elemental power up. No stall.";
@@ -664,7 +664,7 @@ function diceCorePanel(a, onBack) {
     mkBtn(null, DICE_FACES[d.tune].label + " (AS BORN)");
     for (const f of diceCoreSwapChoices(a)) mkBtn(f, "＋ " + DICE_FACES[f].label);
     edit.appendChild(row); side.appendChild(edit);
-    side.appendChild(_dcEl("div", "dc-note", "Rolls at the end of round 2, then every two turns, in public. A face lasts 1 round (an upgraded core can hold it 2; LONG FACE never extends a FUMBLE). Numbers provisional."));
+    side.appendChild(_dcEl("div", "dc-note", "Round 1: one roll, on the follower you pick. Round 3 and every second round: everyone rolls, before you plan. Followers that roll the same colour link and share their abilities. A face lasts 1 round. Numbers provisional."));
     mid.appendChild(side); root.appendChild(mid);
     // rotation: idle spin, drag to turn the solid die over in your hand (Three.js scene: diceCoreMount)
     const state = { rx: d.family === "jelly" ? -0.52 : -0.42, ry: 0.6, drag: null, alive: true, dispose: null };
@@ -689,35 +689,40 @@ function diceCorePanel(a, onBack) {
 // STEADY roll, COIL roll, KO, holding BLOCK, landing a status, same-element combo, moving closer — each 1 tick, both sides
 // (js/cardbattle.js + js/circuitcards.js). NO tick: signature face, bonus roll, element feeding.
 // The behavior trait is just the type of dice it gets (DICE_TRAIT_LAYOUTS above; mapping provisional). It does not pick upgrades.
-const DICE_BATTLE = { firstRollRound: 3, every: 2, ticksPerUpgrade: 3,
+const DICE_BATTLE = { firstRollRound: 3, every: 2,
     mult: { power: 1.25, double: 2, flurry: 1.5, burst: 1.25, fumble: 0.75, venombite: 1.1, stinghit: 1.15, retract: 0.5 },   // FUMBLE: one hurtful face (owner+expert 2026-12-24, provisional x0.75 + recoil below)
     coilMult: { brawler: 1.5, sniper: 1.25, camper: 1 },
     cut: { block: 0.7, shell: 0.6, absorb: 0.65, wobble: 0.8, sting: 0.75, drawin: 0.85, settle: 0.75, retract: 0.55, moltguard: 0.75, shedshell: 1.15 } };
-let _diceB = null;   // { round, map: Map(unit -> {ticks, spent, upgrades:[], faces:[{face,until,bonus}]}) }
-let _diceHooks = {}; // set by js/cardbattle.js: { energy(unit,n), tech(unit), say(unit,face,bonus) }
+let _diceB = null;   // { round, map: Map(unit -> {upgrades:[a colour each], faces:[{face,until,bonus,link,linked}]}) }
+let _diceHooks = {}; // set by js/cardbattle.js: { energy(unit,n), tech(unit), say(unit,face,bonus), link({cat, units}) }
 function diceBattleHooks(h) { _diceHooks = h || {}; }
 function diceBattleBegin(round) { _diceB = { round: round || 1, map: new Map() }; }
-function diceBattleEnd() { _diceB = null; }   // ticks reset after battle (owner)
+function diceBattleEnd() { _diceB = null; }   // (the build is the battle's: gone with it)
 function diceBattleRound(round) { if (_diceB) _diceB.round = round; }
 function diceStateOf(u) {
     if (!_diceB || !u) return null;
     let st = _diceB.map.get(u);
-    if (!st) { st = { ticks: 0, spent: 0, upgrades: [], faces: [] }; _diceB.map.set(u, st); }
+    if (!st) { st = { upgrades: [], faces: [] }; _diceB.map.set(u, st); }
     return st;
 }
-// the faces it rolls now: its trait layout (tuning swap in) with battle upgrades applied in order. An upgrade converts the
-// soft slot (STEADY, or the trait's soft face where STEADY was eaten).
+// THE BUILD: AN UPGRADE COSTS 2 ENERGY AND TURNS ONE FACE INTO THE COLOUR YOU PICK (the owner, 2026-12-25: "upgrading the dice will cost 2 energy, and it will allow you to spec into a certain build";
+// "2 energy upgrade replace the 3 tick one. Yes."). The four colours are the four builds. It lasts the battle, counts from the die's next roll, and cannot be taken back. Creature Instinct's
+// ticks, LONG FACE, SECOND COIL, UNIQUE WEIGHT and BONUS FACE are REMOVED with it. THE AGENT'S, PROVISIONAL: which face gives way (diceUpgradeSlot: STEADY first, then FUMBLE, then one of the
+// colour it has most of; never its unique face or COIL); no limit but the energy. Paid as an attack is, your bank first (js/cardbattle.js cardBattleDicePay).
+const DICE_BUILDS = ["aggression", "escape", "movement", "brace"];
+const DICE_UPGRADE_COST = 2;
+function diceUpgradeSlot(faces, famId, cat) {   // the face an upgrade to `cat` replaces: its place in `faces`, or -1 (every face that can change is that colour already)
+    for (const f of ["steady", "fumble"]) { const k = faces.indexOf(f); if (k >= 0) return k; }
+    const n = {}, at = {}; faces.forEach((f, i) => { const c = diceCategoryOf(f, famId); if (c === "core" || c === cat) return; n[c] = (n[c] || 0) + 1; at[c] = i; });
+    const from = Object.keys(n).sort((x, y) => n[y] - n[x])[0]; return from ? at[from] : -1;
+}
+function diceUpgradeFace(faces, famId, cat) { return _diceFlavorFace(famId, cat, faces.filter(f => DICE_SURVIVAL[famId].flavor[cat].includes(f)).length); }   // (its species' own face of that colour, the next of them where it has two)
+// the faces it rolls now: its trait layout (the tuning swap in) with the battle's upgrades applied in order
 function diceFacesOf(u) {
     const d = diceCoreOf(u), faces = d.faces.slice(), st = diceStateOf(u);
-    if (st) for (const id of st.upgrades) {
-        const target = id === "coilweight" ? "coil" : id === "sigweight" ? d.fam.signature : null;
-        if (!target) continue;
-        const k = faces.indexOf(d.tune);
-        if (k >= 0) faces[k] = target;
-    }
+    if (st) for (const cat of st.upgrades) { const k = diceUpgradeSlot(faces, d.family, cat); if (k >= 0) faces[k] = diceUpgradeFace(faces, d.family, cat); }
     return faces;
 }
-function diceDurationOf(u) { const st = diceStateOf(u); return st && st.upgrades.includes("longface") ? 2 : 1; }
 function diceLiveFaces(u) {
     const st = diceStateOf(u); if (!st) return [];
     const r = _diceB.round;
@@ -725,56 +730,69 @@ function diceLiveFaces(u) {
     return st.faces;
 }
 function diceFaceLive(u, face) { return diceLiveFaces(u).some(f => f.face === face); }
-function diceTick(u, n, why) {
-    const st = diceStateOf(u); if (!st || !(n > 0)) return 0;
-    st.ticks += n;   // no per-round cap (owner)
-    return st.ticks;
+function diceUpgradeOptions(u) {   // the builds it can still take: { id, face (what comes), from (what goes) }
+    const st = diceStateOf(u); if (!st || !u || u.dead) return [];
+    const d = diceCoreOf(u), faces = diceFacesOf(u);
+    return DICE_BUILDS.map(id => { const k = diceUpgradeSlot(faces, d.family, id); return k < 0 ? null : { id, from: faces[k], face: diceUpgradeFace(faces, d.family, id) }; }).filter(Boolean);
 }
-function diceTicksOf(u) { const st = diceStateOf(u); return st ? st.ticks : 0; }
-function diceUpgradesReady(u) { const st = diceStateOf(u); return st ? Math.max(0, Math.floor(st.ticks / DICE_BATTLE.ticksPerUpgrade) - st.spent) : 0; }
-const DICE_UPGRADES = [
-    { id: "longface",   label: "LONG FACE",      note: "Rolled faces last 2 rounds instead of 1. Does nothing on STEADY; never extends a FUMBLE." },
-    { id: "coilweight", label: "SECOND COIL",    note: "Its soft slot becomes another COIL class-payoff face." },
-    { id: "sigweight",  label: "UNIQUE WEIGHT", note: "Its soft slot becomes a second copy of its unique face (normal strength)." },
-    { id: "bonusface",  label: "BONUS FACE",   note: "Upgrade and you get an extra face: every scheduled roll also rolls a bonus face beside it, stacking. Duration provisional." },
-];
-function diceUpgradeOptions(u) {
-    const st = diceStateOf(u); if (!st) return [];
-    const faces = diceFacesOf(u), hasSlot = faces.includes(diceCoreOf(u).tune);   // the soft slot (STEADY or the trait soft face)
-    return DICE_UPGRADES.filter(o => (o.id === "longface" || o.id === "bonusface") ? !st.upgrades.includes(o.id) : hasSlot);   // TEMPER is a card (CARD_CHANCE.temper), never an upgrade (owner 2026-12-24)
-}
-function diceUpgradeApply(u, id) {
-    const st = diceStateOf(u); if (!st || diceUpgradesReady(u) < 1) return false;
+function diceUpgradeApply(u, id) {   // the upgrade itself (the energy is the caller's: js/cardbattle.js cardBattleDiceUpgrade, js/circuitcards.js)
     if (!diceUpgradeOptions(u).some(o => o.id === id)) return false;
-    st.upgrades.push(id); st.spent++;
-    return true;
+    diceStateOf(u).upgrades.push(id); return true;
 }
-// one roll. bonus=true: a bonus face (roll card — works in round 1, before the first scheduled roll, owner — or the
-// BONUS FACE upgrade) — stacks beside the scheduled face, uncapped, can land COIL (owner).
+// one roll. bonus=true: a bonus face (a roll card: diceBonusRoll, no card uses it yet), stacking beside the scheduled one
 function diceRoll(u, bonus, rng) {
     const st = diceStateOf(u); if (!st || !u || u.dead) return null;
     const faces = diceFacesOf(u);
     const face = faces[Math.floor((rng || Math.random)() * faces.length)] || "steady";
-    st.faces.push({ face, until: _diceB.round + (face === "fumble" || face === "steady" ? 0 : diceDurationOf(u) - 1), bonus: !!bonus });   // LONG FACE does nothing on STEADY, never extends a FUMBLE
-    if (face === "steady" && !bonus) diceTick(u, 1, "steady");   // (bonus roll: no tick — owner 2026-12-24)
-    else if ((face === "charge" || face === "overcharge") && _diceHooks.energy) _diceHooks.energy(u, 1);   // BRACE-as-charge (elemental/drone)
+    st.faces.push({ face, until: _diceB.round, bonus: !!bonus });
+    if ((face === "charge" || face === "overcharge") && _diceHooks.energy) _diceHooks.energy(u, 1);   // BRACE-as-charge (elemental/drone)
     else if (diceTraitOf(u) === "tank" && diceCategoryOf(face, diceCoreOf(u).family) === "brace" && _diceHooks.energy) _diceHooks.energy(u, 1);   // TANK: a BRACE roll gains energy
     else if (face === "surge" && _diceHooks.energy) _diceHooks.energy(u, 3);
     else if (face === "coil") {
-        if (!bonus) diceTick(u, 1, "coil");   // (COIL tick yes, signature no, bonus roll no tick — owner 2026-12-24)
         if (u.role === "sniper" && _diceHooks.energy) _diceHooks.energy(u, 1);
         if (u.role === "camper" && _diceHooks.tech) _diceHooks.tech(u);
     }
     if (_diceHooks.say) _diceHooks.say(u, face, !!bonus);
-    // BONUS FACE is tied to upgrades (owner): taken as an upgrade, every scheduled roll gains an extra stacking face.
-    // Its duration follows the core's face duration for now — provisional, not a settled one-round rule.
-    if (!bonus && st.upgrades.includes("bonusface")) diceRoll(u, true, rng);
     return face;
 }
 function diceBonusRoll(u, rng) { return diceRoll(u, true, rng); }   // the roll-card path / debug hook: bonus faces stack
-// scheduled rolls for a round beginning: round 3, 5, 7… (= end of round 2, 4, 6…)
+// scheduled rolls for a round beginning: round 3, 5, 7… (= end of round 2, 4, 6…). ROUND 1 IS ONE ROLL A SIDE (the owner, 2026-12-25: "maybe one roll on round one. You get to choose which one you want
+// to put it on"): js/cardbattle.js cardBattleOpenRoll, yours; _cbDiceRound, the enemy's
 function diceScheduledRound(round) { return round >= DICE_BATTLE.firstRollRound && (round - DICE_BATTLE.firstRollRound) % DICE_BATTLE.every === 0; }
-function diceRollAll(units) { const out = []; for (const u of units || []) { const f = diceRoll(u, false); if (f) out.push([u, f]); } return out; }
+function diceRollAll(units, rng) { const out = []; for (const u of units || []) { const f = diceRoll(u, false, rng); if (f) out.push([u, f]); } return out; }
+// THE COLOUR LINK (the owner, 2026-12-25: "color links are cool"): two or more of one side that roll the same colour on a scheduled roll share their abilities for the round. The rolls come before
+// you plan, so a link is always seen before it is used. Rules (THE AGENT'S, PROVISIONAL, kept small so a link is never a jackpot):
+//   WHAT LINKS     AGGRESSION, ESCAPE, MOVEMENT and BRACE; never a unique face, COIL or STEADY. A FUMBLE links with nobody and is never shared.
+//   DIFFERENT FACES  each has the other's too. Their numbers do not multiply: the best one counts (diceDamageMult, diceIncomingCut). A drawback stays its own (RETRACT's weaker attacks, SHED SHELL's
+//                  harder hits); DOUBLE DAMAGE is shared as POWER.
+//   THE SAME FACE  each one's own is stronger, once however many match, by the rule TEMPER has (+0.25, or a cut 0.10 deeper); a MOVEMENT face one more hex; PHASE and AUTOTOMY a second attack; an
+//                  energy face one more energy; PIERCE and EVADE PROTOCOL... as TEMPER does with a face that has no number: a POWER face beside it.
+function diceLinkAll(units) {   // one side's scheduled rolls just made: its links, [{ cat, units }]
+    const by = {}, out = [];
+    for (const u of units || []) { const own = u && !u.dead ? diceLiveFaces(u).find(f => !f.bonus && !f.link) : null; if (!own || own.face === "fumble") continue;
+        const cat = diceCategoryOf(own.face, diceCoreOf(u).family); if (cat !== "core") (by[cat] = by[cat] || []).push({ u, own }); }
+    for (const cat of DICE_BUILDS) {
+        const G = by[cat]; if (!G || G.length < 2) continue;
+        const faces = G.map(g => g.own.face);
+        G.forEach((g, i) => {
+            const st = diceStateOf(g.u); let same = false; const got = [];
+            faces.forEach((f, k) => { if (k === i) return; if (f === g.own.face) { same = true; return; } const s = f === "double" ? "power" : f; if (s !== g.own.face && !got.includes(s)) got.push(s); });
+            if (same) _diceLinkSame(g.u, g.own, st, cat);
+            for (const f of got) { st.faces.push({ face: f, until: _diceB.round, bonus: true, link: cat }); if ((f === "charge" || f === "overcharge") && _diceHooks.energy) _diceHooks.energy(g.u, 1); }
+            g.own.linked = cat;
+        });
+        const L = { cat, units: G.map(g => g.u) }; out.push(L); if (_diceHooks.link) _diceHooks.link(L);
+    }
+    return out;
+}
+function _diceLinkSame(u, own, st, cat) {   // the same face matched: its own, once stronger
+    const f = own.face;
+    if (f === "charge" || f === "overcharge") { if (_diceHooks.energy) _diceHooks.energy(u, 1); }
+    else if (cat === "movement" || f === "phase" || f === "autotomy") st.faces.push({ face: f, until: _diceB.round, bonus: true, link: cat });
+    else if (DICE_BATTLE.cut[f] || DICE_BATTLE.mult[f] > 1) own.temper = (own.temper || 0) + 1;
+    else st.faces.push({ face: "power", until: _diceB.round, bonus: true, link: cat });
+}
+function diceLinkOf(u) { const f = diceLiveFaces(u).find(x => x.linked); return f ? f.linked : null; }
 // TEMPER, THE CARD (owner 2026-12-24: "Temper was supposed to be a card" — not a dice upgrade): temporarily upgrade the
 // showing face for one round; attack-increase effects work by a modifier amount and playing TEMPER always increases that
 // modifier amount, never wasted (+0.25 a copy, provisional). A damage face's multiplier rises by the step (POWER x1.25 ->
@@ -799,12 +817,13 @@ function diceTemperApply(u) {
 }
 // effects, read by js/cardbattle.js / js/helpers.js
 function diceDamageMult(u) {
-    let k = 1;
+    let k = 1, own = 1, shared = 1;
     for (const f of diceLiveFaces(u)) {
         const base = f.face === "coil" ? (DICE_BATTLE.coilMult[u.role] || DICE_BATTLE.coilMult.brawler) : DICE_BATTLE.mult[f.face];
-        if (base) k *= base + DICE_TEMPER_STEP * (f.temper || 0);   // TEMPER card stacks raise the modifier amount
+        if (!base) continue; const m = base + DICE_TEMPER_STEP * (f.temper || 0);   // TEMPER card stacks raise the modifier amount
+        if (f.link) { if (m > shared) shared = m; } else if (f.linked) own *= m; else k *= m;   // (THE COLOUR LINK: the best of its own and what is shared, never their product; a shared drawback is dropped)
     }
-    return k;
+    return k * (shared > 1 && own >= 1 ? Math.max(own, shared) : own * shared);
 }
 // THE HURTFUL FUMBLE (owner 2026-12-24: one FUMBLE instead of two, "it hurts itself and still does damage";
 // expert numbers provisional): attacking while FUMBLE is live costs 10% of max HP, true damage, floors at 1 HP
@@ -823,10 +842,13 @@ function diceFumbleRecoil(u) {
     return amt;
 }
 function diceIncomingCut(u, source) {
-    let k = 1;
+    let k = 1, own = 1, shared = 1;
     const locked = source && diceLockOn(source);   // LOCK-ON: WOBBLE avoidance does not apply
-    for (const f of diceLiveFaces(u)) if (DICE_BATTLE.cut[f.face] && !(locked && (f.face === "wobble" || f.face === "evade"))) k *= Math.max(0.3, DICE_BATTLE.cut[f.face] - 0.1 * (f.temper || 0));
-    return k;
+    for (const f of diceLiveFaces(u)) if (DICE_BATTLE.cut[f.face] && !(locked && (f.face === "wobble" || f.face === "evade"))) {
+        const c = Math.max(0.3, DICE_BATTLE.cut[f.face] - 0.1 * (f.temper || 0));
+        if (f.link) { if (c < shared) shared = c; } else if (f.linked) own *= c; else k *= c;   // (THE COLOUR LINK: the deepest cut counts, never their product; a shared drawback is dropped)
+    }
+    return k * (own <= 1 ? Math.min(own, shared) : own * shared);
 }
 function dicePhaseEat(u) {
     const st = diceStateOf(u); if (!st) return false;
@@ -928,17 +950,17 @@ function diceChipButton(a, cls, onTap) {
     if (typeof document === "undefined" || !a) return null;
     const d = diceCoreOf(a), b = document.createElement("button");
     b.className = "dice-chip " + (cls || ""); b.type = "button"; b.setAttribute("data-family", d.family); b.setAttribute("data-shape", d.fam.shape);
-    const live = diceLiveLabel(a), ready = diceUpgradesReady(a) > 0;
+    const live = diceLiveLabel(a), ready = cls === "cf-dice" && typeof cardBattleOpenRollReady === "function" && cardBattleOpenRollReady(a), link = live && diceLinkOf(a);   // (ready: ROUND 1's one roll, still to give)
     if (live) b.classList.add("live");
     if (ready) b.classList.add("ready");
-    b.title = d.fam.label + " " + d.fam.shape + (live ? " · " + live : " · DICE CORE") + (ready ? " · UPGRADE READY" : "");
+    b.title = d.fam.label + " " + d.fam.shape + (live ? " · " + live : " · DICE CORE") + (ready ? " · TAP TO ROLL IT" : "");
     b.setAttribute("aria-label", b.title);
     if (DICE_ENERGY_ART_ON) { const img = document.createElement("img"); img.className = "dice-chip-art"; img.alt = ""; img.src = diceEnergyArt(a); b.appendChild(img); }   // (hidden for now)
     const cv = document.createElement("canvas"); cv.width = 96; cv.height = 96; cv.className = "dice-chip-die";
     try { _diceIcon(cv.getContext("2d"), a, diceLiveFaces(a)[0] ? diceLiveFaces(a)[0].face : d.fam.signature); } catch (e) {}
     b.appendChild(cv);
-    if (live) { const s = document.createElement("span"); s.className = "dice-chip-face"; s.textContent = live; s.style.color = diceLiveColor(a); b.appendChild(s); }
-    b.addEventListener("click", ev => { ev.stopPropagation(); if (onTap) onTap(a); else diceOpenPanel(a); });
+    if (live || ready) { const s = document.createElement("span"); s.className = "dice-chip-face" + (link ? " link" : ""); s.textContent = ready ? "ROLL" : (link ? "LINK \u00b7 " : "") + live; s.style.color = ready ? "#ffd97a" : diceLiveColor(a); b.appendChild(s); }
+    b.addEventListener("click", ev => { ev.stopPropagation(); if (onTap) onTap(a); else if (ready && cardBattleOpenRoll(a)) return; else diceOpenPanel(a); });
     return b;
 }
 // open the inspect/mods panel standalone (roster dice picture, battle plate): strong glass over the live screen
@@ -958,23 +980,21 @@ function diceClosePanel() {
     const over = document.getElementById("diceOver");
     if (over) { const p = over.querySelector(".dc-panel"); if (p && p._dcStop) p._dcStop(); over.remove(); }
 }
-// the upgrade section inside the panel (battle only): manual options only — NO auto-select (owner 2026-12-24: the behavior
-// is just the type of dice that you get). No forced menu — the player opens this from the roster plate when ready.
+// THE BUILD, inside the panel (battle only): the four colours, 2 energy each, with the face that comes and the one that goes. Never a forced menu: the player opens it from the die on the roster plate
 function diceUpgradePanel(a, refresh) {
-    const st = diceStateOf(a); if (!st) return null;
-    const box = _dcEl("div", "dc-up");
-    const ready = diceUpgradesReady(a), ticks = st.ticks % DICE_BATTLE.ticksPerUpgrade;
-    box.appendChild(_dcEl("div", "dc-eh", "CREATURE INSTINCT · " + ticks + "/" + DICE_BATTLE.ticksPerUpgrade + " TICKS" + (ready ? " · " + ready + " UPGRADE" + (ready > 1 ? "S" : "") + " READY" : "")));
-    const live = diceLiveLabel(a);
-    box.appendChild(_dcEl("div", "dc-en", (live ? "Live face: " + live + ". " : "No face live yet — first roll at the end of round 2. ") +
-        DICE_TRAITS[diceTraitOf(a)].label + " die. Pick any upgrade by hand. Ticks reset after battle."));
-    if (st.upgrades.length) box.appendChild(_dcEl("div", "dc-en", "Upgrades taken: " + st.upgrades.map(id => (DICE_UPGRADES.find(o => o.id === id) || {}).label || id).join(", ")));
-    if (ready > 0) {
-        for (const o of diceUpgradeOptions(a)) {
-            const b = _dcEl("button", "dc-ebtn dc-upbtn", o.label + " — " + o.note);
-            b.addEventListener("click", () => { if (diceUpgradeApply(a, o.id) && refresh) refresh(); });
-            box.appendChild(b);
-        }
+    const st = diceStateOf(a); if (!st || typeof cardBattleDiceUpgrade !== "function") return null;
+    const mine = typeof _cbSquad === "function" && _cbSquad().indexOf(a) >= 0, fam = diceCoreOf(a).family, live = diceLiveLabel(a), link = diceLinkOf(a), box = _dcEl("div", "dc-up");
+    box.appendChild(_dcEl("div", "dc-eh", "UPGRADE ITS DIE \u00b7 " + DICE_UPGRADE_COST + " ENERGY A FACE"));
+    box.appendChild(_dcEl("div", "dc-en", (live ? "Showing: " + live + (link ? " (linked, " + DICE_CATEGORIES[link].label + ")" : "") + ". " : "") + "Pick a colour: one face becomes that colour for the rest of this battle, from its next roll. It cannot be taken back."));
+    if (st.upgrades.length) box.appendChild(_dcEl("div", "dc-en", "Its build so far: " + DICE_BUILDS.filter(c => st.upgrades.includes(c)).map(c => DICE_CATEGORIES[c].label + " +" + st.upgrades.filter(x => x === c).length).join(", ") + "."));
+    if (!mine) return box;
+    const why = cardBattleDiceWhyNot(a);
+    for (const o of diceUpgradeOptions(a)) {
+        const C = DICE_CATEGORIES[o.id], b = _dcEl("button", "dc-ebtn dc-upbtn", C.label + " \u2014 " + DICE_FACES[o.face].label + " replaces " + DICE_FACES[o.from].label);
+        b.style.setProperty("--c", C.color); b.style.color = why ? "" : C.color; b.disabled = !!why; b.setAttribute("data-build", o.id);
+        b.addEventListener("click", () => { if (cardBattleDiceUpgrade(a, o.id) && refresh) refresh(); });
+        box.appendChild(b);
     }
+    if (why) box.appendChild(_dcEl("div", "dc-en dc-why", why));
     return box;
 }
