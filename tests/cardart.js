@@ -82,7 +82,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
       return { energy: /^ENERGY/.test((el.querySelector('.fc-kind') || {}).textContent || ''), enLayer: !!el.querySelector('.fc-card > .cd-en'), enWorld: Array.prototype.map.call(el.querySelectorAll('.fc-card > .cd-en > .ew-w > *'), function(x){ return x.className; }).join('|'), enGemSrc: enGem ? enGem.getAttribute('src') : '', enAnim: [enGem, enMo].map(function(x){ return x ? getComputedStyle(x).animationName : ''; }).join(' '), enState: [enGem, enMo].map(function(x){ return x ? getComputedStyle(x).animationPlayState : ''; }).join(' '), crystal: fa ? getComputedStyle(fa).display : '', enCls: el.classList.contains('en'), enEl: elMatch, cardEl: (c && c.el) ? c.el : (elFromName || null),
         name: nm, kind: c ? c.kind : null, match: c ? c.match : null, aura: c && c.aura ? c.aura.el : null, face: !!fc, parts: ['.fc-face', '.fc-art', '.fc-kind', '.fc-band', '.fc-name', '.fc-who', '.fc-fx', '.fc-foot', '.fc-frame'].filter(function(s){ return !el.querySelector(s); }),
         names: el.querySelectorAll('.fc-name').length, kinds: el.querySelectorAll('.fc-kind').length, texts: el.querySelectorAll('.fc-fx').length, bands: el.querySelectorAll('.fc-band').length, flat: fc ? getComputedStyle(fc).transform : '', perspective: getComputedStyle(el.querySelector('.cd-art')).perspective,
-        tex: art(fa), texBg: fa ? getComputedStyle(fa).backgroundImage.indexOf('data:image/svg+xml') >= 0 : false, sym: !!el.querySelector('.fc-art .fc-sym > svg'), rar: el.querySelectorAll('.fc-rar i.on').length, state: ((band && band.querySelector('small')) || {}).textContent || '', cls: el.className,
+        tex: art(fa), texBg: fa ? getComputedStyle(fa).backgroundImage.indexOf('data:image/svg+xml') >= 0 : false, sym: !!el.querySelector('.fc-art .fc-sym > svg'), maker: (((el.querySelector('.fc-card.mk') || {}).className || '').match(/mk-(\\w+)/) || [])[1] || '', good: (function (i) { return i ? i.getAttribute('src') : ''; })(el.querySelector('.fc-art img')), rar: el.querySelectorAll('.fc-rar i.on').length, state: ((band && band.querySelector('small')) || {}).textContent || '', cls: el.className,
         btns: Array.prototype.slice.call(el.closest('.cd-stage') ? document.querySelectorAll('#cardsRoot .cd-info .cd-btn') : el.querySelectorAll(':scope > .cd-btn')).map(function(b){ b.scrollIntoView({ block: 'center' }); return hit(b); }) };   // (the collection's card on its stage has its buttons beside it, with its labels)
     };
     out.cards = measureCards();   // the stage's card as the sheet opens (the rarest first: a Crystalline CLASS card)
@@ -281,14 +281,12 @@ function measure(w, h) {
             ok(T.under.length >= 1 && T.under.every(st => /^paused paused (paused|-)$/.test(st)), 'the SHOP\'s energy cards under the reveal do not hold still: ' + JSON.stringify(T.under));
             ok(T.enGems.length >= 2 && T.enGems.every(g => g[1] > 0), 'an energy card\'s gem does not load: ' + JSON.stringify(T.enGems));
         });
-        await check('an element card wears its element\'s texture behind its symbol, a class card its class\'s, a species card its species\' (Part 2), a Player card and a tactic card none (the flat face, step 3 of the readability plan: the textures kept from the 3D cards); every card but a test card shows its symbol', () => {
-            const role = { brawler: 'brawler', sniper: 'mage', camper: 'technician' };
+        await check('every card of the game shows its maker\'s product in its maker\'s frame (js/cardmakers.js, 2026-12-25; the element, class and species textures it had till then are not under it); a Player card (out for now) and a test card have no maker: the plain face, a Player card with its symbol', () => {
             for (const c of T.cards) {
                 if (c.energy) continue;   // (an energy card's world is its picture: the check above)
                 // (since build 2026-11-17fk every equip card shows its symbol, js/cardicons.js; the owner, 2026-12-04, "update all the artwork"; a test card has none)
-                const want = c.kind === 'element' || c.kind === 'subclass' ? 'cat-c-' + c.match : c.kind === 'class' ? 'cat-c-' + role[c.match] : '';
-                same(c.tex, want, c.name + ' (' + c.kind + ')\'s texture'); if (want) ok(c.texBg, c.name + '\'s texture is not drawn');
-                if (!/^TEST /.test(c.name || '')) ok(c.sym, c.name + ' has no symbol');
+                const plain = c.kind === 'player' || /^TEST /.test(c.name || ''); same(!!c.maker, !plain, c.name + ' (' + c.kind + ')\'s maker'); same(!!c.good, !plain, c.name + '\'s product: ' + c.good);
+                if (c.maker) { same(c.tex, '', c.name + '\'s old texture'); ok(/^img\/goods\/\w+\.webp\?v=[0-9a-f]{8}$/.test(c.good), c.name + '\'s product: ' + c.good); } else if (!/^TEST /.test(c.name || '')) ok(c.sym, c.name + ' has no symbol');
             }
             ok(T.cards.some(c => c.kind === 'element') && T.cards.some(c => c.kind === 'class' && !c.aura) && T.cards.some(c => c.kind === 'player') && T.cards.some(c => c.kind === 'subclass'), 'not every kind was shown');
         });

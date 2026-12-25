@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf8"><link rel="stylesheet" href="cards.css"><style>
+body{margin:0;width:1680px;height:1290px;background:radial-gradient(80% 60% at 50% 30%,#232a3a,#0b0e16);color:#fff;font-family:archivo;overflow:hidden}
+.row{position:absolute;display:flex;gap:40px;justify-content:center;left:0;right:0}.cell{width:366px}.cap{margin-top:18px;text-align:center}.cap b{font:800 17px/1 archivo;letter-spacing:.12em;color:#fff}.cap i{display:block;margin-top:7px;font:500 16px/1.25 archivo;color:#9fb0c8}
+</style><body><div class="row" style="top:34px" id="r1"></div><div class="row" style="top:662px" id="r2"></div></body><script src="elicons.js"></script><script src="cards.js"></script><script>
+MAKERS.forEach((m,i)=>{const d=document.createElement('div');d.className='cell';d.innerHTML=CARDS[m[0]]()+`<div class="cap"><b>${m[3].toUpperCase()}</b><i>“${m[2]}”</i></div>`;(i<4?r1:r2).appendChild(d);});</script>
