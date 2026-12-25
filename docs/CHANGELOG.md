@@ -4,6 +4,10 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
+### Build `2026-11-17tx` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17tv`) · THE SOCKET SYMBOL WITHOUT ITS WHITE SQUARE
+- **The ask** (the owner, 2026-12-25, shown MISWIRE before and after and asked whether to take the white square off): "Yea".
+- **Changed:** the symbol MISWIRE, CONDUIT and the CHARGED WIRING equip card share (`js/cardicons.js` `charged_wiring`) is the socket alone, in the card's hexagon; its square wall plate is gone. `tests/cardface.js` holds that no card symbol is a filled square plate.
+
 ### Build `2026-11-17tv` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17tu`) · THE FAILING TESTS GONE THROUGH
 - **The ask** (the owner, 2026-12-25, of the 19 suites failing on main): "Go through the failing tests next".
 - **Real faults, fixed:**
