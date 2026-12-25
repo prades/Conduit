@@ -12,7 +12,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
-## DECISION: a robot throws away a card it could not use when its hand is full (2026-12-25, branch `claude/element-chart`)
+## DECISION: a robot throws away a card it could not use when its hand is full (2026-12-25, build `2026-11-17ty`, branch `claude/element-chart`)
 - **Context:** the CORE CARRIER could play no card in a whole battle. At Instinct 1 a hand holds one card; it drew BACKLASH (only once its form is struck), nobody struck it, its blocked attacks earned no Instinct, and it could discard only a card it could not pay for.
 - **Decision** (the owner: "Yes"): with its hand full and no card played that round, a robot dulls one card and draws another next round. Every robot; a CHANNELER saving on purpose keeps its hand.
 - **Adds to** "Yes, at most one, too expensive" (2026-12-19): still at most one a round, the too-dear one first.

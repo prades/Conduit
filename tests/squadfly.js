@@ -228,7 +228,7 @@ function measure(w, h) {
         const v = rd('view3d/gameview.js'), m = rd('view3d/gamemap.js'), w = rd('js/view3d.js'), h = rd('game.html');
         ok(/document\.body\.classList\.toggle\("sf-focus", on\)/.test(w), 'js/view3d.js marks the close-up'); ok(/body\.sf-focus #squadFly \.sf-card::before \{ background: linear-gradient\(180deg, rgba\(10,16,34,0\.18\)/.test(h), 'the card\'s ground half see-through');
         ok(/get focusSeen\(\) \{ const f = typeof view3dFocusCam === "function"/.test(m) && /roomOf\(x, y\)/.test(m), 'the member reaches the view');
-        ok(/const list = battling\(\) \? GM\.battleFighters : GM\.focusSeen;/.test(v) && /if \(r !== seeRoom\) \{ seeRoom = r; seeList = null; \}/.test(v), 'kept in sight, found again by room');
+        ok(/const list = battling\(\) \? GM\.battleFighters : holding\(\) \? \[\] : GM\.focusSeen;/.test(v) && /if \(r !== seeRoom\) \{ seeRoom = r; seeList = null; \}/.test(v), 'kept in sight, found again by room');
         ok(/if \(!seeList\) seeFind\(\); seeKeep\(\);/.test(v) && /function seeKeep\(\)/.test(v), 'freed points by their box');
     });
     check('the card\'s code: INDEX opens the unit info, DISMISS is the roster\'s REMOVE (the member holds the room it is in); it follows the card it is for and is hidden with the bar', () => {

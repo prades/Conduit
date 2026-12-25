@@ -4,11 +4,27 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
-### Not stamped · branch `claude/element-chart` (over main `tu`) · A ROBOT THROWS AWAY A CARD IT COULD NOT USE WHEN ITS HAND IS FULL
+### Build `2026-11-17ty` · branch `claude/element-chart` (over main `tx`) · A ROBOT THROWS AWAY A CARD IT COULD NOT USE WHEN ITS HAND IS FULL
 - **The ask** (the owner): "Sure", to finding out why the CORE CARRIER sometimes played no card; "Yes", to a robot with a full hand also throwing away a card it could not use that round.
 - **Found:** at Instinct 1 a hand holds one card. It drew BACKLASH, nobody struck it, its blocked attacks earned no Instinct, and a robot could discard only a card it could not pay for: it held that card all battle.
 - **Built** (`js/circuitcards.js` `_ccDull`, `_ccStuck`): its hand full and no card played that round, it dulls the one it has held longest, said `DISCARDS BACKLASH · NO USE FOR IT`; one a round at most, a too-dear one first. Kept: a CHANNELER saving on purpose, a robot whose forms all rest after OVERCHARGE.
 - **Checked:** `tests/cardbattle.js` A STUCK HAND; `arenabots` 5 of 5 (it failed now and then). 56 nine-round fights with the CORE CARRIER, before and after: fights stuck on a card 5 rounds or more, 15 before, none after. Full run: 140 suites, 20 failing, all among the 21 failing at `2026-11-17tt`. `cardfan` THE DISCARD in the fan comes and goes without this change too (1 of 3). Only the CORE CARRIER was measured. Not seen on an iPad.
+
+### Build `2026-11-17tx` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17tv`) · THE SOCKET SYMBOL WITHOUT ITS WHITE SQUARE
+- **The ask** (the owner, 2026-12-25, shown MISWIRE before and after and asked whether to take the white square off): "Yea".
+- **Changed:** the symbol MISWIRE, CONDUIT and the CHARGED WIRING equip card share (`js/cardicons.js` `charged_wiring`) is the socket alone, in the card's hexagon; its square wall plate is gone. `tests/cardface.js` holds that no card symbol is a filled square plate.
+
+### Build `2026-11-17tv` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17tu`) · THE FAILING TESTS GONE THROUGH
+- **The ask** (the owner, 2026-12-25, of the 19 suites failing on main): "Go through the failing tests next".
+- **Real faults, fixed:**
+  - **YOUR ORDERS WERE THROWN AWAY** (every battle since build `2026-11-17ni`, 2026-12-22, the readable play-out). After END TURN the round waits while its captions are read; the battle's tick took that wait for a round with nobody left to act (`_cbTurnTick`), gave the enemies a turn of the old kind (outside the order by speed, their plans unread) and went on to the next round: your followers never moved nor struck. Measured in a real browser on the game's own loop and stepped: 0 of the orders given were played, in 8 rounds out of 8, against the ICE CARRIER and the CORE CARRIER, at `ni` as at `tu`; at `nb`, before it, all were. Fixed: nothing takes the turn while the captions are read (`js/cardbattle.js` `_cbReadWaits`); 20 of 21 were then played against the CORE CARRIER, and against the ICE CARRIER all but those of followers it stunned. **This is most likely the owner's "the turns are skipping"**, which build `2026-11-17tr` did not cure (it fixed another fault, the 3.5 s freeze). The robots' side of it (their cards, plans and order by speed) plays by its rules again too. `tests/cardfan.js` THE ORDERS RUN THROUGH THE CAPTIONS holds it; the stub page the other battle suites use has no captions, so they could not see it.
+  - The Texas Hold'em table had no picture in the 2D fallback (`js/propatlas.js` placed it in a 1105-wide sheet, `img/props/casino.png` was still the 805-wide one from before it): baked again (`design/props/bake_props.js`), every other piece of the sheet the same to the pixel. The 3D view draws its model and was right.
+  - Two cards' words were cut off on the card: DEAD RECKONING's effect ran to a fourth line (now "That attack: can't be dodged by moving. ACCURACY 85% at most.") and MISWIRE's target ran past its band (now "Secondary/Ultimate"). Their rules are unchanged; the shorter words are the agent's, provisional.
+  - The dice core fetched three.js by itself, so it could come down twice; it now asks the 3D view's loader (`js/view3d.js` `view3dThree`).
+  - The die's icon used the canvas's own blur, which the game bans as slow on old iPads; its soft shadow is four faint strokes now, all but the same to look at.
+- **Tests behind the game, brought up to date** (nothing in the game changed): `startup`, `glass`, `view3ddry`, `cardbattle`, `battlestage`, `perf`, `firebombs`, `packs` (packs deal no equipment cards since 2026-12-23), `corners`, `squadfly`, `cover` (the hallway's ten spare vending machines, coolers and bins gone), `series2abilities` (the IGLOO is a GOLEM now), `energycards`, `carousel` (GOLEM), `facilityplay` (the Hold'em table's station), `dicecore`, `cardface`, `view3d` (a clock's 0.1 ms step). `attract` throws the same dice every run.
+- **Full run at `2026-11-17tv`:** 140 suites, all passing (17.2 min). Not checked on an iPad.
+- **Seen, not changed:** MISWIRE, CONDUIT and CHARGED WIRING share a symbol drawn on a solid white square (`OPEN-QUESTIONS.md`).
 
 ### Build `2026-11-17tu` · branch `claude/element-chart` (over main `tt`) · STONEPETAL'S ATTACK CARD PICTURE
 - **The ask** (the owner): "Draw the STAKE RING card and show me first"; shown it: "Push".
@@ -27,6 +43,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Found:** since the roster grid's redesign the Command Center had no way to evolve a follower; only the squad card's EVOLVE worked, so a follower had to be in the squad.
 - **Built:** the gold EVOLVE button under the picture on a follower's INFO pop-out, only while it can evolve and you hold an energy card (`js/unitinfo.js` `_uiEvolveBtn`; `UI-STYLE.md`, The evolve room). It shuts the pop-out and opens the evolve room.
 - **Checked:** in a real browser, a follower not in the squad: the roster, its picture, EVOLVE, the room, BACK to the roster, then ACCEPT (evolved, one card spent, the button gone). `tests/evolveroom.js` opens the room by this route and passes whole (14 of its checks failed at `2026-11-17tr`: 13 for the missing button, one for a file list out of date). Not checked on an iPad.
+- **Full run at `2026-11-17ts`** (after the push, a quick push): 140 suites, 20 failing. 19 are among the 21 that failed at `2026-11-17tr`, with no check failing that did not fail on main before; `evolveroom` and `cardfan` pass. The 20th, `attract` ("searchers came": only 2 came), failed once and then passed three times out of three, at this build and at `2026-11-17tr` alike: its visitors come by chance.
 
 ### Build `2026-11-17tr` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17tp`) · NONE HELD IS PREY: THE PLAY-OUT NO LONGER FREEZES AFTER ABSOLUTE ZERO; SAFE AFTER RELEASE
 - **The ask** (the owner, 2026-12-21): "whenever I am in the middle of a fight and creatures start using their ultimates, particularly the ice carrier [...] when it comes to the playing out of the orders, it'll like freeze up, but not because the game is lagging [...] the turns are skipping because the players are stunned".
