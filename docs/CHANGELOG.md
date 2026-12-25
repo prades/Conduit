@@ -4,13 +4,25 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
-### Build `2026-11-17ub` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17ua`) · THE POOLS' CASCADES ON THEIR WALLS
+### Build `2026-11-17ui` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17uh`; first stamped `ub` on the branch, a name main's own `ub` took too) · THE POOLS' CASCADES ON THEIR WALLS
 - **The ask** (the owner, with a picture of the Main Hallway in 3D): "I need this display with all the hexagons on it to be moved to the wall along with the river. It should match up perfectly."
 - **The cause:** the pools' back edges were drawn by hand and not snapped with the floor's walls; the west pool's ran about 6 degrees off its wall (its cascade a tile out at one end, through the wall's corner at the other), the north pool's a third of a tile out and past its wall's end.
 - **Changed** (`design/maps/hex-ground-floor/furnishing.py`, then `node tools/hexfloor.js`): each pool's back is laid on its wall and each cascade stands on the wall over exactly the stretch the water touches (`FACILITY.md`, the hexagon ground floor, 2026-12-25). The west pool's cascade is 7 tiles long now (`cascadewall.7x1`; `hexequip.js` `CASCADE_USED` [7, 19]; `img/props/hexequip.png` baked again, every other piece's place on the sheet unchanged).
 - **Made files:** `design/maps/hex-ground-floor/furnishing.json` and `.svg`, `js/hexfloormap.js`, `design/props/out/hexequip.json`, `img/props/hexequip.png` and its WebP, `js/propatlas.js`, `js/imgmap.js`, `dist/conduit.js`, `play.html`, `dist/view3d.js`.
 - **Verified:** pictures of the 3D view before and after (four camera turns at the west pool, two at the north pool's end); **the full run** (140 suites, 14 min): one failing, `tests/cardbattle.js`, two checks. THUNDERSTORM out of a battle: the test's follower stands on the Main Hallway's middle open cell, which moved a row (two cells became water), and a palm stood between it and its target; the check now picks a spot in sight of its target (a test fix, the game's rules untouched). THE ROBOTS ROLL THEIR OWN INTELLIGENCE passed on both reruns (it fails now and then). `tests/cardbattle.js` rerun twice: all passing.
 
+
+### Build `2026-11-17uh` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17uf`) · THE ROBOTS' DICE BALANCED TOO
+- **The ask** (the owner, 2026-12-25, told that a robot's Brawler could still roll DOUBLE when an unpicked one of yours could not): "Make robots BALANCED too".
+- **Changed:** a robot's form, and its egg, carries the BALANCED die (`js/dicecore.js` `diceTraitOf`). Before, its personality gave it: every Brawler RECKLESS (DOUBLE and FUMBLE), half the Mages CAUTIOUS. Personality now gives no die to anyone; a form's species still does (its shape and its faces).
+- **Not changed:** each robot's way of playing its cards, and a play style you pick for a follower of yours.
+- **Checked:** `tests/dicecore.js` makes 120 robots' forms and eggs by the Circuit's own makers, two forms of each class: all BALANCED (under the old rule 39 of 100 were not). **Full run** of the change over main's `2026-11-17ua` (as `2026-11-17ud`, never on main): 140 suites, all passing. Then main's `2026-11-17uf` merged in and 19 suites at this build, all passing: `dicecore`, `glass`, `commandcenter`, `party`, `carousel`, `evolveroom`, `bundle`, `circuit`, `arenabots`, `cardbattle`, `cardfan`, `unitinfo`, `circuittutorial`, `catalog`, `balance`, `globals`, `loadorder`, `images`, `engineplan`. `circuittutorial`'s egg check still fails by chance (one to two runs in 14, on main too: an AUTOTOMY face eats the blow). Not seen on an iPad.
+
+### Build `2026-11-17uf` · branch `claude/element-chart` (over main `ua`) · THE ROSTER'S CARDS DRAG INTO THE SQUAD AGAIN
+- **The ask** (the owner): "I'm no longer able to drag the roster cards in the command center to the squad to replace members anymore."
+- **Found:** since build `2026-11-17sx` (the full-width roster cards) the card held was laid out in the grid (`position: relative` over the ghost's `fixed`): it showed at the grid's foot, pushing the rows apart, never under the finger. And nothing kept the browser from taking a finger's drag for a scroll, which cancels it (the deck's sheet does).
+- **Fixed:** the card held stays under the finger with its words above it (`game.html`); once a card is up the grid cannot scroll (`js/commandcenter.js` `_ccDragBlock`); a long press selects no text. With every card in sight, nothing to scroll, a finger lifts a card at once; a grid that scrolls still wants the short hold (`CC_DRAG.hold`, 220 ms).
+- **Checked:** real touches in Chromium at 1180 x 820 (12 followers) and 1024 x 768 (27): held and dragged onto slot 1, the member there swapped out. `tests/glass.js` holds the ghost under the finger and the scroll blocked. `glass`, `commandcenter`, `party`, `carousel`, `evolveroom`, `bundle` passing. Not seen on an iPad (Safari's own scroll could not be tried here).
 
 ### Build `2026-11-17ua` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17tz`) · NO PLAY STYLE PICKED IS BALANCED, ITS DIE TOO
 - **The ask** (the owner, 2026-12-25, asked which a follower with no play style picked should be, BALANCED or its personality): "BALANCED everywhere".

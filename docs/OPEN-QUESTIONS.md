@@ -12,7 +12,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Closed 2026-12-25, one follower, two stances** (`DICE-CORE.md`): a follower of yours with no play style picked is BALANCED everywhere, its die too (the owner: "BALANCED everywhere").
 
-**Open 2026-12-25, the robots' dice:** a robot's form has no play style, so its personality still gives its die: every Brawler RECKLESS, half the Mages CAUTIOUS, Technicians BALANCED. In the battle's own rules (where it stands, whom it walks to) it is taken as BALANCED. Leave it, make them BALANCED too, or give each robot a style of its own?
+**Closed 2026-12-25, the robots' dice** (`DICE-CORE.md`): a robot's form is BALANCED, as a follower of yours with no play style picked (the owner: "Make robots BALANCED too").
 
 **Open 2026-12-21, the card shop in glass** (build `2026-11-17mt`; `CARD-SHOP.md` §5): the agent's, to approve or change: the Stocker's nine lines (three a tab), TODAY'S MOVERS as the five cards furthest from their usual price (the market has no "day": a new game shows none moved), the pack tiles' teal and violet (the reveal's pack edge stays yellow for Pack 1).
 
