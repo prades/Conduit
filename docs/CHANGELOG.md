@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
+### No build yet · branch `claude/element-chart` (off main `tp`) · STONEPETAL IS A STONE TULIP
+- **The ask** (the owner, with a pen sketch): "it's a stone tulip with pink grass hairs on the head and around the base"; then "I like the darker shell actually. Less texture. Thicker looking shell [...] definitely no circular or ball-like body. He doesn't open it up that much"; "It should be like thick. And should have 3 thick grass on top, and then like a few patches of thick grass below, and it should have that border, that black outline". Full account: `STONEPETAL-TULIP.md`.
+- **Built:** its new model (`design/evolutions/forms45.js`, No. 955) in the 3D view and its 2D sheet; it rocks and shuffles to walk, slams its body for its everyday hit, digs in for TAPROOT, opens a crack for REEF PILLAR (`view3d/attacks_bloom.js`); its wall and REEF's climb in dark stone, pink grass and white flowers (`design/props/models/reef.js`); REEF PILLAR's words say a stone, not a crystal spike; its Bible, catalog, Ultimate and REEF tip pictures retaken. `design/hud/reef_tip.js` takes its picture on the old ground floor by name (it had failed since the hexagon floor became the plain address's).
+- **Unchanged:** every rule and number of its moves; its id (`coralcrab`), so saves keep it.
+- **Not done:** its STAKE RING attack card still shows the old crab (a new picture waits for the owner's approval).
+
 ### Build `2026-11-17tp` · branch `survival-face-formula` (off main `te`; local only, not pushed, not merged) · SURVIVAL-FACE FORMULA + UI
 - **The ask** (owner 2026-12-25): standardize behavior traits with an editable formula per behavior × species — universal survival categories (escape, aggression, movement, brace) flavored per species — with an understandable UI (interviewed): category big left with icon, ability right, grouped stacked copy tabs, colour as trim, behavior selector at the top changeable outside battle, unique face just another face, battle shows ability only in category colour. Mini-ultimate **skipped** (no overpowered lucky-d12 PvP swing).
 - **Built:** `DICE_SURVIVAL` table generates all 24 layouts (unique+COIL locked normal + species core + behavior flex exactly 2); species-flavored faces (SHED SHELL, SETTLE, RETRACT, MOLT-GUARD, AUTOTOMY, DRIFT, EVADE PROTOCOL, OVERCHARGE…), STEADY only on BALANCED, SURGE off the elemental die, TANK BRACE roll gains energy. Full account: docs/DICE-CORE.md.

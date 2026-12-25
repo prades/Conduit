@@ -1,19 +1,16 @@
-// STONEPETAL's draft in the game's own 3D view (docs/STONEPETAL-TULIP.md). A design tool, not part of the game: no stamp or test runs it.
-//   node design/evolutions/stonepetal/render.js <out dir> [ids]      (after design/evolutions/ground/render.js: the draft put into a served copy of dist/view3d.js)
+// STONEPETAL in the game's own 3D view (docs/STONEPETAL-TULIP.md). A design tool, not part of the game: no stamp or test runs it.
+//   node design/evolutions/stonepetal/render.js <out dir> [ids]      (after design/evolutions/ground/render.js: the game's own model, forms45.js, and its attacks as the game plays them)
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const ROOT = path.join(__dirname, '..', '..', '..'), HERE = __dirname, OUT = path.resolve(process.argv[2] || path.join(HERE, 'raw'));
-const DRAFTS = (process.argv[3] || 'tulip').split(',');
+const DRAFTS = (process.argv[3] || 'coralcrab').split(',');
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
-const MARK = '/* view3d/gameview.js */';
 // name, time, action (0 idle, 1 its attack pose), distance, elevation, azimuth (0: from the front), the height looked at (and, if given, how far ahead of its middle)
-const SHOTS = [['front', 0.5, 0, 2.5, 0.2, -0.05, 0.42], ['right', 0.5, 0, 2.5, 0.22, -0.75, 0.42], ['left', 0.5, 0, 2.5, 0.22, 0.75, 0.42], ['above', 0.5, 0, 2.7, 0.75, -0.3, 0.3], ['act', 0.5, 1, 2.7, 0.2, -1.2, 0.42]];
+const SHOTS = [['front', 0.5, 0, 2.5, 0.2, 1.52, 0.42], ['right', 0.5, 0, 2.5, 0.22, 0.85, 0.42], ['left', 0.5, 0, 2.5, 0.22, 2.3, 0.42], ['above', 0.5, 0, 2.7, 0.75, 1.3, 0.3], ['act', 0.5, 1, 2.7, 0.2, 0.4, 0.42]];
 const EXTRA = {};
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? 'game.html' : u);
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
-  if (u === '/dist/view3d.js') { const s = fs.readFileSync(f, 'utf8'), i = s.indexOf(MARK); if (i < 0) throw new Error('no mark');
-    r.writeHead(200, { 'content-type': MIME['.js'] }); r.end(s.slice(0, i) + '\n' + fs.readFileSync(path.join(HERE, 'tulip-draft.js'), 'utf8') + '\n;\n' + s.slice(i)); return; }
   r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
 });
 (async () => {
@@ -30,11 +27,10 @@ const srv = http.createServer((q, r) => {
     facilityBlackoutSet(false); gameState.running = true; gfxLow = false; _fp.gfxSaved = 'high'; try { _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; } catch (e) {} if (typeof dialogueClear === 'function') dialogueClear();
     classPickerOpen = false; crystalMenuOpen = false; selectedUnits.clear();
     for (const q of ['reefTip', 'unitInfo']) { const n = document.getElementById(q); if (n) n.style.display = 'none'; }
-    for (const id of DRAFTS) { const d = Object.assign({}, EVOLUTIONS.coralcrab, { id, name: 'STONEPETAL (draft)', element: 'blossom', burst: false }); EVOLUTIONS[id] = d; }
     actors = actors.filter(a => !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0;
     player.fpPath = null;
     const squad = [];
-    for (const [el, form] of [['blossom', 'coralcrab'], ['blossom', DRAFTS[0]]]) { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 0;
+    for (const [el, form] of [['blossom', 'sundew'], ['blossom', 'coralcrab']]) { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 0;
       f.element = el; f.role = 'camper'; f.evolved = form; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.health = f.maxHealth; f.currentWill = 999; squad.push(f); }
     player.x = player.targetX = player.visualX = player.x - 5; squad[0].x = player.x - 0.5; squad[0].y = player.y + 1.8; squad[0].y = player.y + 0.9; squad[1].x = player.x + 1.6; squad[1].y = player.y + 1.8;
     partyTick();
@@ -69,7 +65,7 @@ const srv = http.createServer((q, r) => {
   const cv = await p.$('#view3dCanvas');
   let ref = false;
   for (const id of DRAFTS) {
-    const r = await p.evaluate(id => { __sq[1].evolved = id; VIEW3D.view.dry(true); for (let i = 0; i < 6; i++) { __hold(); render(); } VIEW3D.view.dry(false); __hold(); render();
+    const r = await p.evaluate(id => { VIEW3D.view.dry(true); for (let i = 0; i < 6; i++) { __hold(); render(); } VIEW3D.view.dry(false); __hold(); render();
       const V = VIEW3D.view, h0 = __holderOf(__sq[0]), h1 = __holderOf(__sq[1]); if (!h0 || !h1) return { ok: false, h0: !!h0, h1: !!h1, has: __sq.map(f => V.has(f)), err: VIEW3D.error };
       const bb = h => { const B = new THREE.Box3().setFromObject(h), s = B.getSize(new THREE.Vector3()); return [+s.x.toFixed(3), +s.y.toFixed(3), +s.z.toFixed(3)]; };
       return { ok: true, quill: bb(h0), draft: bb(h1), tris: V.stats.tris }; }, id);
@@ -82,7 +78,17 @@ const srv = http.createServer((q, r) => {
       const ok = await p.evaluate(a => __shot(1, a[0], a[1], a[2], a[3], a[4], a[5], a[6]), [t, act, dist, elev, az, cy, cx || 0]);
       if (ok) await cv.screenshot({ path: path.join(OUT, id + '-' + name + '.png') });
     }
-    if (!ref) { const [, t, act, dist, elev, az, cy] = SHOTS[0]; if (await p.evaluate(a => __shot(0, a[0], a[1], a[2], a[3], a[4], a[5]), [t, act, dist, elev, az, cy])) { await cv.screenshot({ path: path.join(OUT, 'stonepetal-now-front.png') }); ref = true; } }
+    // its attacks, as the view plays them: the game's own effects set going by hand, the frames between not drawn; [name, how, the frames on, distance, elevation, azimuth, the height looked at]
+    for (const [name, how, n, dist, elev, az, cy] of [['hit', 'hit', 9, 3.4, 0.25, 1.1, 0.5], ['taproot', 'root', 16, 4.6, 0.35, 0.9, 0.5], ['bloom', 'reef', 14, 3.4, 0.45, 0.3, 0.5], ['pillar', 'reef', 46, 6.2, 0.4, 0.5, 0.7]]) {
+      const ok = await p.evaluate(([how, n, dist, elev, az, cy]) => { const f = __sq[1], X = f.x + 1.5, Y = f.y, V = VIEW3D.view; __solo(null); elementEffects.length = 0; techReefs.length = 0; __sq[0].x = X + 0.2; __sq[0].y = Y; player.x = player.targetX = player.visualX = f.x - 2.5; f.facing = f.angle = 0; f.fx = 1; f.fy = 0;
+        const go = () => { for (const q of __sq) { q.health = q.maxHealth; q.currentWill = 999; } render(); }; go();
+        if (how === 'root') _tsFx({ type: 'tsroot', by: f, on: __sq[0], x: X, y: Y, element: 'blossom' }, null, __sq[0]);
+        if (how === 'reef') { const F = typeof _techReefGrow === 'function' ? _techReefGrow : null, t0 = frame + TECH_AB.reef.shards; techReefs.push({ id: 7, by: f, x: X + 0.6, y: Y, pillar: true, from: [f.x, f.y], t0, until: t0 + 900, parts: [[0, 0], [0, 1.1], [0, -1.1]].map(q => ({ x: X + 0.6 + q[0], y: Y + q[1], r: 0.55 })) }); __sq[0].x = X + 3; }
+        if (how === 'hit') elementEffects.push({ type: 'impact', x: X, y: Y, radius: 0.6, color: '#ff7ab8', life: 18, maxLife: 18, element: 'blossom' });
+        V.dry(true); for (let i = 0; i < n; i++) { if (i === n - 1) V.dry(false); if (how === 'hit') { f.state = 'attack'; f.attackAnim = 0.09 * i; f.target = __sq[0]; } else f.state = 'idle'; go(); }
+        const h = V.attacks && __holderOf(f); if (!h) return 'no body'; const a = Math.atan2(Math.cos(h.rotation.y), Math.sin(h.rotation.y)); if (how === 'reef' && n > 20) __look(f.x + 1.5, h.position.y + cy, f.y, 5.2, 0.4, 1.15); else __look(h.position.x + (how === 'reef' && n > 20 ? 1 : 0.4) * Math.cos(a) * (n > 14 ? 1 : 0.3), h.position.y + cy, h.position.z, dist, elev, az); return 'ok ' + [h.rotation.y.toFixed(2), JSON.stringify(V.attacks.stats).slice(0, 160), VIEW3D.error]; }, [how, n, dist, elev, az, cy]).catch(e => String(e).slice(0, 300));
+      console.log(name, ok); await cv.screenshot({ path: path.join(OUT, id + '-' + name + '.png') }); }
+    if (!ref) { const [, t, act, dist, elev, az, cy] = SHOTS[0]; if (await p.evaluate(a => __shot(0, a[0], a[1], a[2], a[3], a[4], a[5]), [t, act, dist, elev, az, cy])) { await cv.screenshot({ path: path.join(OUT, 'sundew-front.png') }); ref = true; } }
     await p.evaluate(() => { __solo(null); __showHud(); });
   }
   console.log('errors', JSON.stringify(errs.filter(e => !/GPU stall/.test(e)).slice(0, 8)));
