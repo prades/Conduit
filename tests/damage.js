@@ -149,7 +149,7 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
             return { got: dmgApply(__tgt({ isFollower: true, team: 'red', evolved: 'gooproxy' }), 10, s, 'electric', DMG_HIT_SHOT), want: k * 0.25 * 10 + k * 0.75 * 15 * 1.75 }; })()`);
         near(r.got, r.want, 'a GOO PROXY (a jelly, weak to Elemental; a spider that resisted it till the creatures went, 2026-12-11): only the Elemental part is moved', 1e-9);
     });
-    check('a follower is hit by its subclass\'s row (QUILLSTONE, spine-legged, resists Slashing); an egg by none', () => {
+    check('a follower is hit by its subclass\'s row (QUILLSTONE, a GOLEM since 2026-12-25 and spine-legged before, both resisting Slashing); an egg by none', () => {
         const r = J(`(function(){ const ant = { team: 'red' }; return { quill: dmgApply({ isFollower: true, evolved: 'quillstone', role: 'brawler' }, 10, ant, null, { type: 'slashing' }), egg: dmgApply({ isFollower: true, role: 'brawler' }, 10, ant, null, { type: 'slashing' }) }; })()`);
         near(r.quill, 7, 'resisted', 1e-9); near(r.egg, 10, 'an egg has no row', 1e-9);
     });
@@ -171,19 +171,19 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
     });
 
     group('THE STATS (docs/COMBAT.md §7.6, §7.7)');
-    check('each form\'s lean, by the rule (Elemental species +1, spine-legged and mollusk −1, an Elemental main attack +1 more)', () => {
+    check('each form\'s lean, by the rule (Elemental species +1, GOLEM +1 provisionally, spine-legged and mollusk −1, an Elemental main attack +1 more; the QUILLSTONE a GOLEM since 2026-12-25, −1 before)', () => {
         const L = J(`(function(){ const o = {}; for (const k in DMG_FORM) o[k] = dmgLean({ evolved: k }); return o; })()`);
-        sameJSON(L, { quillstone: -1, maw: 1, staticorb: 0, electroskink: -1, jellyram: 0, seeper: -1, mimic: 0, thunderhead: 2, voidstar: 0, embercowl: 2, rimestar: 0, hornshell: -1, rotshard: 1, coralcrab: 1, sundew: -1, shrub: 2, hammerslug: -1, gooproxy: 0, thermite: 0, blightspider: -1, hovershell: 0, igloo: 1, hydrastone: 1, tidestrider: -1, divepod: 0, dustjaw: -1, adobe: 2, dustfeeler: -1 }, 'the leans');   // (the GROUND forms: a Mollusk, an Elemental with an Elemental main attack, a Spine-legged; the owner, 2026-12-12)   // (the water forms: Elemental, Spine-legged, Drone; the owner, 2026-11-29)   // (the THORNWHIP, BLOOM's Mage: Elemental, and an Elemental SEED SHOT, build 2026-11-08j)
+        sameJSON(L, { quillstone: 1, maw: 1, staticorb: 0, electroskink: -1, jellyram: 0, seeper: -1, mimic: 0, thunderhead: 2, voidstar: 0, embercowl: 2, rimestar: 0, hornshell: -1, rotshard: 1, coralcrab: 1, sundew: -1, shrub: 2, hammerslug: -1, gooproxy: 0, thermite: 0, blightspider: -1, hovershell: 0, igloo: 1, hydrastone: 1, tidestrider: -1, divepod: 0, dustjaw: -1, adobe: 2, dustfeeler: -1 }, 'the leans');   // (the GROUND forms: a Mollusk, an Elemental with an Elemental main attack, a Spine-legged; the owner, 2026-12-12)   // (the water forms: Elemental, Spine-legged, Drone; the owner, 2026-11-29)   // (the THORNWHIP, BLOOM's Mage: Elemental, and an Elemental SEED SHOT, build 2026-11-08j)
         ok(J(`dmgLean({})`) === 0, 'an egg has none');
     });
-    check('evolving raises SP.ATK by EVOLVE_MULT too, and the lean tilts the evolved stats (THUNDERHEAD toward SP.ATK, QUILLSTONE toward ATK)', () => {
+    check('evolving raises SP.ATK by EVOLVE_MULT too, and the lean tilts the evolved stats (THUNDERHEAD two steps toward SP.ATK, QUILLSTONE one, a GOLEM since 2026-12-25: it leaned toward ATK as a spine-legged form)', () => {
         const r = J(`(function(){ const mk = (el, type, pers, evo) => { spawnFollowerAtCrystal(el, type); const f = followers[followers.length - 1]; f.personality = pers; f.base = applyPersonality(pers); f.level = 10; f.evolved = evo ? evolutionFor(f).id : null; _applyFollowerLevel(f, true); const s = { a: f.stats.attack, s: f.stats.specialAttack, form: f.evolved }; return s; };
             return { egg: mk('electric', 'sniper', 'cunning', false), thunder: mk('electric', 'sniper', 'cunning', true), eggB: mk('fire', 'brawler', 'aggressive', false), quill: mk('fire', 'brawler', 'aggressive', true) }; })()`);
         ok(r.thunder.form === 'thunderhead' && r.quill.form === 'quillstone', 'the forms');
         near(r.thunder.s, Math.round(Math.round(r.egg.s * 1.25) * 1.2), 'THUNDERHEAD\'s SP.ATK: ×1.25, then +20%', 0);
         near(r.thunder.a, Math.round(Math.round(r.egg.a * 1.25) * 0.8), 'THUNDERHEAD\'s ATK: ×1.25, then −20%', 0);
-        near(r.quill.a, Math.round(Math.round(r.eggB.a * 1.25) * 1.1), 'QUILLSTONE\'s ATK: ×1.25, then +10%', 0);
-        near(r.quill.s, Math.round(Math.round(r.eggB.s * 1.25) * 0.9), 'QUILLSTONE\'s SP.ATK: ×1.25, then −10%', 0);
+        near(r.quill.a, Math.round(Math.round(r.eggB.a * 1.25) * 0.9), 'QUILLSTONE\'s ATK: ×1.25, then −10%', 0);
+        near(r.quill.s, Math.round(Math.round(r.eggB.s * 1.25) * 1.1), 'QUILLSTONE\'s SP.ATK: ×1.25, then +10%', 0);
     });
 
     group('THE WORDS, AND WHAT KEEPS THE OLD RULE');

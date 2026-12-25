@@ -28,6 +28,36 @@ function _gemMesh(kind, seg, sx, sy, sz, glossy, edges) {
   if (kind === 'open') { const core = new T.Mesh(new T.IcosahedronGeometry(0.55 * sx, 1), new T.MeshBasicMaterial({ color: new T.Color(0xff3300).multiplyScalar(0.8), toneMapped: false })); core.position.y = 0.22 * sy; g.add(core); }
   return g;
 }
+// QUILLSTONE IN BASALT (the owner, 2026-12-25: "quillstone should be a golem"; of its look: "No look change", "dark basalt, red crystals", "Texture changes ok, could make it less
+// robot looking"): the same cut gem's outline (_GEMS), but dull dark stone: its facets knocked out of true (each corner moved a little, the same corner on every face that shares it),
+// a grain of pits and pale specks painted on, a few cracks (dark, or glowing red: B.glowCracks), and no pale lines along its edges. B: { color, jit, grain, cracks, glowCracks, seed }.
+function _basaltTex(B) {
+  const N = 256, c = document.createElement('canvas'), e = document.createElement('canvas'); c.width = c.height = e.width = e.height = N; const g = c.getContext('2d'), h = e.getContext('2d');
+  let sd = B.seed || 11; const rnd = () => { sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; };
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, N, N); h.fillStyle = '#000000'; h.fillRect(0, 0, N, N);
+  for (let i = 0; i < 40; i++) { const x = rnd() * N, y = rnd() * N, r = 10 + rnd() * 34, v = Math.round(200 + rnd() * 55); g.fillStyle = `rgba(${v},${v},${v},0.5)`; g.beginPath(); g.ellipse(x, y, r, r * (0.5 + rnd() * 0.5), rnd() * 3, 0, 6.283); g.fill(); }   // blotches
+  const G = B.grain == null ? 1 : B.grain;
+  for (let i = 0; i < 900 * G; i++) { const x = rnd() * N, y = rnd() * N, r = 0.6 + rnd() * 1.8, dark = rnd() < 0.7; g.fillStyle = dark ? `rgba(70,70,70,${0.35 + rnd() * 0.4})` : `rgba(255,255,255,${0.25 + rnd() * 0.3})`; g.fillRect(x, y, r, r); }   // pits and specks
+  for (let k = 0; k < (B.cracks || 0); k++) { let x = rnd() * N, y = rnd() * N * 0.7, a = (rnd() - 0.5) * 0.8; const pts = [[x, y]]; for (let j = 0; j < 6; j++) { a += (rnd() - 0.5) * 0.9; x += Math.sin(a) * 10; y += Math.cos(a) * 10; pts.push([x, y]); }
+    for (const [ctx, col, w] of [[g, 'rgba(20,20,20,0.95)', 1.2], [h, B.glowCracks ? '#ff3a10' : '#000000', 1.0]]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); pts.forEach((p, j) => j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); } }
+  const tex = new T.CanvasTexture(c), em = new T.CanvasTexture(e); for (const t of [tex, em]) { t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; } tex.encoding = em.encoding = T.sRGBEncoding; return { tex, em };
+}
+function _basaltGem(kind, seg, sx, sy, sz, B) {
+  B = Object.assign({ color: '#2e2b29', jit: 0.07, seed: 11 }, B || {});
+  // (the sprite baker's studio light, design/evolutions/bake.js, is brighter than the game's 3D view: there the stone is darkened so the roster's picture is as dark as the 3D body, "Dark body")
+  const baking = typeof window !== 'undefined' && typeof window.__bake === 'function', col = new T.Color(B.color).convertSRGBToLinear(); if (baking) col.multiplyScalar(B.bakeDark || 0.3);
+  const { tex, em } = _basaltTex(B), mat = new T.MeshStandardMaterial({ color: col, map: tex, roughness: 0.96, metalness: 0, flatShading: true, side: T.DoubleSide });
+  if (B.glowCracks) { mat.emissive = new T.Color('#ff3a10').convertSRGBToLinear(); mat.emissiveMap = em; mat.emissiveIntensity = B.glowCracks; } mat.envMapIntensity = 0.06;
+  const jit = geo => { const p = geo.attributes.position; for (let v = 0; v < p.count; v++) { const x = p.getX(v), y = p.getY(v), z = p.getZ(v), r = Math.hypot(x, z);
+      const a = _hz(Math.round(x * 97) + B.seed, Math.round(y * 97), Math.round(z * 97)), b = _hz(Math.round(z * 89) + B.seed * 3, Math.round(x * 89), Math.round(y * 89)), k = r > 1e-3 ? 1 + (a - 0.5) * B.jit * 2 : 1;
+      p.setXYZ(v, x * k, y + (b - 0.5) * B.jit * sy * 0.8, z * k); } geo.computeVertexNormals(); return geo; };
+  const prof = _GEMS[kind].map(p => new T.Vector2(Math.max(0.0001, p[0] * sx), p[1] * sy)), g = G();
+  const m = new T.Mesh(jit(new T.LatheGeometry(prof, seg)), mat); m.rotation.y = PI / seg; m.scale.z = sz / sx; g.add(m);
+  const gp = _GEMS[kind][_GEMS[kind].length - 2], pav = new T.Mesh(new T.LatheGeometry([[0.0001, -0.42], [0.55, -0.42], [gp[0] * 0.98, gp[1]]].map(p => new T.Vector2(Math.max(0.0001, p[0] * sx), p[1] * sy)), seg), mat); pav.rotation.y = PI / seg; pav.scale.z = sz / sx; g.add(pav);
+  return g;
+}
+// its quills as red crystals: glassier than the shards (a sheen, a brighter heart), still solid. C: { color, glow } over the shards' own.
+function _redCrystalMat(glow, C) { C = C === true ? {} : C || {}; const m = new T.MeshStandardMaterial({ color: new T.Color(C.color || '#b3140a').convertSRGBToLinear(), emissive: new T.Color(C.em || '#e0140a').convertSRGBToLinear().multiplyScalar((glow == null ? 0.5 : glow) * (C.glow || 0.7)), emissiveIntensity: 1, roughness: 0.2, metalness: 0.1, flatShading: true }); m.envMapIntensity = 1.2; return m; }
 function _quillShard(len, r, sides, mat, seed) {   // an irregular faceted shard, its base at the origin, pointing up (+y)
   const geo = new T.ConeGeometry(r, len, sides, 1), p = geo.attributes.position;
   for (let v = 0; v < p.count; v++) { const x = p.getX(v), y = p.getY(v), z = p.getZ(v), n = _hz(Math.round(x * 300) + seed, Math.round(y * 300), Math.round(z * 300)); p.setXYZ(v, x * (0.65 + 0.7 * n), y, z * (0.65 + 0.7 * (1 - n))); }
@@ -37,11 +67,11 @@ function _porcupine(o) {
   const g = G(), b = G(); g.add(b); if (o.S) b.scale.setScalar(o.S);
   const sx = o.sx, sy = o.sy, sz = o.sz, lift = o.lift == null ? 0.08 : o.lift, cy = lift + sy * 0.3;
   const body = G(); body.position.y = cy; b.add(body);
-  const rock = o.gem ? _gemMesh(o.gem, o.seg || 8, sx, sy, sz, o.glossy, o.edges) : _rockMesh(sx, sy, sz, o.lump, o.seed); body.add(rock);
+  const rock = o.basalt ? _basaltGem(o.gem, o.seg || 8, sx, sy, sz, o.basalt) : o.gem ? _gemMesh(o.gem, o.seg || 8, sx, sy, sz, o.glossy, o.edges) : _rockMesh(sx, sy, sz, o.lump, o.seed); body.add(rock);
   const hitMesh = o.gem ? rock.children[0] : rock, ray = new T.Raycaster();
   // the hidden feet: little dark stubs under the rock's rim, mostly out of sight
   const feet = []; for (let i = 0; i < 4; i++) { const fx = (i % 2 ? -1 : 1) * sx * 0.36, fz = (i < 2 ? 1 : -1) * sz * 0.36, ft = cbox(0.14, 0.1, 0.18, 0.03, _rockBlack); ft.position.set(fx, -cy + 0.07, fz); body.add(ft); feet.push(ft); }
-  const mat = _redShardMat(o.glow), UPV2 = new T.Vector3(0, 1, 0), quills = [];
+  const mat = o.crystal ? _redCrystalMat(o.glow, o.crystal) : _redShardMat(o.glow), UPV2 = new T.Vector3(0, 1, 0), quills = [];
   const rn = (i, k) => _hz(i * 7 + 3, o.seed + k * 13, k);
   const ants = [];
   if (o.antennae) { const am = o.gem ? (o.glossy ? _gemMatGloss : _gemMatMatte) : _rockBlack; for (const sgn of [-1, 1]) { const phi = sgn * (o.antPhi || 0.3), polar = o.antPolar || 0.62, dirN = new T.Vector3(Math.sin(polar) * Math.sin(phi), Math.cos(polar), Math.sin(polar) * Math.cos(phi)).normalize();
@@ -66,7 +96,7 @@ function _porcupine(o) {
     const sh = _quillShard(len, r, 4 + Math.floor(rn(i, 9) * 3), mat, i); sh.position.copy(pos); sh.quaternion.setFromUnitVectors(UPV2, dir); body.add(sh); quills.push({ m: sh, q: sh.quaternion.clone(), i, p: sh.position.clone(), d: dir.clone() }); }
   if (o.cracks) for (let k = 0; k < o.cracks; k++) { const a = rn(k, 20) * TAU, polar = 0.4 + 0.8 * rn(k, 21), c = cbox(0.02, 0.28 + 0.2 * rn(k, 22), 0.02, 0.004, M.glow), d = new T.Vector3(Math.sin(polar) * Math.sin(a), Math.cos(polar), Math.sin(polar) * Math.cos(a));
     c.position.set(d.x * sx * 0.97, d.y * sy * 0.97, d.z * sz * 0.97); c.quaternion.setFromUnitVectors(UPV2, d.clone().add(new T.Vector3(0.2, 0.0, 0.1)).normalize()); body.add(c); }
-  if (o.blackFront) { const shellMat = o.gem ? (o.glossy ? _gemMatGloss : _gemMatMatte) : _rockBlack; quills.slice().sort((p, q) => (q.m.position.z + 0.3 * Math.abs(q.m.position.x)) - (p.m.position.z + 0.3 * Math.abs(p.m.position.x)) - 0.0).slice(0, o.blackFront).forEach(Q => { Q.m.material = shellMat; Q.black = true; }); }   // the front-most spikes are the shell's own black
+  if (o.blackFront) { const shellMat = o.basalt ? rock.children[0].material : o.gem ? (o.glossy ? _gemMatGloss : _gemMatMatte) : _rockBlack; quills.slice().sort((p, q) => (q.m.position.z + 0.3 * Math.abs(q.m.position.x)) - (p.m.position.z + 0.3 * Math.abs(p.m.position.x)) - 0.0).slice(0, o.blackFront).forEach(Q => { Q.m.material = shellMat; Q.black = true; }); }   // the front-most spikes are the shell's own black
   const L = new T.PointLight(0xffffff, 0.35, 3, 2); L.color.set(EL.color); L.position.set(0, cy + sy, 0.3); b.add(L); LIGHTS.push(L);
   return { g, core: (cy + sy * 0.3) * (o.S || 1), update(t, act, ex) { const ph = 1.6 * t, ac = act || 0;
     body.position.y = cy + 0.012 * Math.sin(ph * 2) + 0.03 * ac; body.rotation.z = 0.035 * Math.sin(ph); body.rotation.x = 0.025 * Math.sin(ph * 2 + 1) - 0.12 * ac;   // a crawling waddle; it hunches when it attacks
@@ -126,3 +156,11 @@ fx(361, "The fire brawler, the game sprite.", () => _porcupine(Object.assign({},
 // shoot off all of its projectiles, and they should disappear for a second"; of the agent's questions: its back to the enemy, the quills "grow back fast"): No. 361 with o.dive (its everyday hit) and o.burst (QUILL BURST),
 // baked in extra blocks of the sheet: cols 16-23 the turn and the quills leaving, 24-31 the turn back and the quills growing back, 32-39 standing with no quills (design/evolutions/bake.js job.blocks).
 fx(927, "The QUILLSTONE: dives forward for its everyday hit; turns its back, shoots its quills and grows them back for QUILL BURST.", () => _porcupine(Object.assign({}, _fire354, { S: 1.5, dive: 0.45, burst: true, flyDist: 1.4 })));
+// Nos. 956–958 (drafts, 2026-12-25), QUILLSTONE in basalt (the owner: "quillstone should be a golem"; "No look change", "dark basalt, red crystals", "Texture changes ok, could make it less
+// robot looking"): No. 927's shape, attacks and quills where they were, in dull dark stone with no pale edge lines. A: plain basalt, its quills as they are; B: basalt, glassier red crystals and
+// a few cracks glowing red; C: B's crystals, a coarser grain and dark cracks.
+const _q927 = Object.assign({}, _fire354, { S: 1.5, dive: 0.45, burst: true, flyDist: 1.4 });
+fx(956, "QUILLSTONE in basalt, A: dull dark stone, facets out of true, a fine grain, its quills as they are.", () => _porcupine(Object.assign({}, _q927, { basalt: { grain: 1 } })));
+fx(957, "QUILLSTONE in basalt, B: deep red crystal quills with a sheen, a few thin cracks glowing red.", () => _porcupine(Object.assign({}, _q927, { basalt: { grain: 1, cracks: 4, glowCracks: 1.6 }, crystal: true })));
+// No. 958 approved, the game's QUILLSTONE since 2026-12-25 (the owner, of the drafts with a picture, design/evolutions/quillstone/rounds/round1.jpg: "Dark body", "QUILLSTONE: C", "QUILLSTONE: keep stone spikes"): design/evolutions/bake.js.
+fx(958, "QUILLSTONE in basalt, C (approved, the game's look): a coarser dark stone, deep red crystal quills, no cracks.", () => _porcupine(Object.assign({}, _q927, { basalt: { color: '#3d3a37', grain: 2, jit: 0.1 }, crystal: true })));
