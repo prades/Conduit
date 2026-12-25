@@ -12,9 +12,16 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
-## DECISION: STONEPETAL is a stone tulip (2026-12-25, branch `claude/element-chart` over build `2026-11-17tp`, not stamped)
+## DECISION: STONEPETAL is a stone tulip (2026-12-25, build `2026-11-17ts`)
 - **The owner:** a pen sketch and "it's a stone tulip with pink grass hairs on the head and around the base"; "rocks and shuffles", "body slam", "digs in", "blooms open", "match the tulip", "no face"; then a dark, plain, thick shell, not a ball, opening only a little, and thick outlined grass, three blades on top and a few patches below.
 - **Supersedes** its look of 2026-11-08 (No. 914, the rocky tick with square pink crystals) and the crystals of its rocks. Its rules and numbers stand. Source: `STONEPETAL-TULIP.md`.
+
+## DECISION: safe after release, a hold cannot repeat at once (2026-12-21, build `2026-11-17tr`, branch `claude/zen-cerf-3m8mq5`)
+- **Context:** the owner, of a battle with the ICE CARRIER: "it'll like freeze up [...] the turns are skipping because the players are stunned". Measured: its FROST MAW's ABSOLUTE ZERO (up to 3 within 3 hexes, 3 turns, 6 energy, the Maw the fastest) swallowed your squad again the round it was let go, for good; and its RIMESTAR stood out whole turns going for one inside (fixed apart: "None held is prey").
+- **Decision** (asked by a question box; the owner: "Safe after release"): one let go by a hold (ABSOLUTE ZERO, CONSUME), either side's, cannot be held again in the round it is let go nor the next (`CARD_ULT.safeTurns` 2); a card battle only. A hold's card with only such ones in reach says JUST LET GO · SAFE FOR NOW.
+- **Alternatives passed over:** a shorter hold in a battle (1 turn); the robots alone holding back 3 rounds; leaving it.
+- **The agent's, provisional:** the words JUST LET GO · SAFE FOR NOW; "2 turns" read as the round it is let go and the next (measured: 3 or 4 turns free between two holds in a 16-round fight, it was 1).
+- **Canonical:** `CARD-BATTLES.md` "None held is prey" and the Ultimates' table. **Code:** `js/cardults.js` `cardUltLetGo`, `cardUltHoldOk`; `js/cardshapes.js`; `js/elements.js`. **Test:** `tests/arenabots.js` NONE HELD IS PREY.
 
 ## DECISION: THE ENERGY CONDUIT, the bank and Instinct on the roster's shelf (2026-12-21, branch `claude/friendly-thompson-w581x0` over build `2026-11-17mu`, not stamped)
 - **The owner:** "I want the instinct to tie into the decks at the very bottom left"; of three drafts **"C: The strip on the shelf"**; then "energy should be incorporated into that as well. It doesn't have to be a little rotating energy bank [...] This whole little diagram down here should look really cool. And it doesn't have to involve deck"; of three more, "I like 2" (the conduit tube) with "a bar that has numbers attached to it and a little pulley tab"; then "never mind with the pulley tabs [...] make it like square or slanted rectangle chips for each energy with an icon and have it somewhere on there it says like take energies or taking energy to your follower".

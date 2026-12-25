@@ -1110,7 +1110,7 @@ function elementEffectStep(e) {
             if (e.life <= 0 || gone || !prey || prey.dead) {
                 if (prey && !prey.dead) {   // (spat out in front of it)
                     const fx = by ? (by.dirX || 0) : 0, fy = by ? (by.dirY || 1) : 1, Lf = Math.hypot(fx, fy) || 1, c = typeof _fpNearestCellOpen === "function" ? _fpNearestCellOpen(e.x + fx / Lf * 1.1, e.y + fy / Lf * 1.1) : null;
-                    prey._swallowedBy = null; prey.untargetable = false; prey.stunned = 0; if (c) { prey.x = c[0]; prey.y = c[1]; } else { prey.x = e.x + fx / Lf * 1.1; prey.y = e.y + fy / Lf * 1.1; }
+                    prey._swallowedBy = null; prey.untargetable = false; prey.stunned = 0; if (typeof cardUltLetGo === "function") cardUltLetGo(prey); if (c) { prey.x = c[0]; prey.y = c[1]; } else { prey.x = e.x + fx / Lf * 1.1; prey.y = e.y + fy / Lf * 1.1; }
                 } else if (prey) { prey._swallowedBy = null; }
                 if (by && by._consume) by._consume = null;
                 e.life = 0;
@@ -1123,7 +1123,7 @@ function elementEffectStep(e) {
                 if (!a || a.dead) return;
                 if (!done) { a.x = e.x; a.y = e.y; a.stunned = Math.max(a.stunned || 0, 2); return; }
                 const an = i / Math.max(1, e.held.length) * Math.PI * 2, c = typeof _fpNearestCellOpen === "function" ? _fpNearestCellOpen(e.x + Math.cos(an) * 1.2, e.y + Math.sin(an) * 1.2) : null;
-                a._swallowedBy = null; a.untargetable = false; a.stunned = 0; if (c) { a.x = c[0]; a.y = c[1]; } else { a.x = e.x + Math.cos(an) * 1.2; a.y = e.y + Math.sin(an) * 1.2; }
+                a._swallowedBy = null; a.untargetable = false; a.stunned = 0; if (typeof cardUltLetGo === "function") cardUltLetGo(a); if (c) { a.x = c[0]; a.y = c[1]; } else { a.x = e.x + Math.cos(an) * 1.2; a.y = e.y + Math.sin(an) * 1.2; }
             });
             if (done) e.life = 0;
         }
