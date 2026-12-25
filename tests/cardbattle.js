@@ -2439,6 +2439,16 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.info, '95% \u00b7 its chance to hit a target that moved / 0.95:95%', 'the INFO card\'s VITALS and the roster\'s card in view say it'); same(r.infoEgg, '75% \u00b7 its chance to hit a target that moved / 0.75:75%', 'an unevolved follower\'s'); same(r.foe, false, 'a body that is no follower has none shown');
         same(r.fixed, '0.95,0.95,0.95', 'FIXED PER FORM: the same at level 1, 10 and 30 (the owner, 2026-12-20: "Fixed per form")'); same(r.some, 'lowest,low,low,highest,lowest,high,high,low,high', 'QUILLSTONE, THUNDERHEAD, FROST MAW, TIDESTRIDER, DUSTJAW, DUST FEELER, THORNWHIP, STONEPETAL, MANTA RAY');
     });
+    check('HEXFIRE COSTS MORE THAN A BATTLE OPENS WITH (the owner, 2026-12-25, hit by a robot\'s in round 1: "That move should cost more"): 2 energy on either side, over the 1 each bank opens with, so it cannot be cast in round 1', () => {
+        const r = J(`(function(){ const e0 = CARD_BATTLE.energy, f = { evolved: 'embercowl', element: 'fire', role: 'sniper' }; __sp(2); CARD_BATTLE.energy = true; const o = [cardBattleCost(Object.assign({ team: 'blue' }, f), 'move', 'hexfire'), cardBattleCost(Object.assign({ team: 'red' }, f), 'move', 'hexfire'), ENERGY_BANK.open]; CARD_BATTLE.energy = e0; return JSON.stringify(o); })()`);
+        same(r.join(), '2,2,1', 'yours, a robot\'s, and the energy a battle opens with');
+    });
+    check('EMBER HOOD IS SLOW (the owner, 2026-12-25: "maybe nerf his speed too"): at the pace every Mage has it walks 1 hex and is named SLOW, on either side, after another Mage in the order; out of a card battle its pace is as it was', () => {
+        const r = J(`(function(){ __sp(2); const m = (id, team) => ({ evolved: id, role: 'sniper', element: 'fire', team, baseMoveSpeed: 0.023, moveSpeed: 0.023 }), o = [];
+            for (const u of [m('embercowl', 'blue'), m('embercowl', 'red'), m('rimestar', 'red')]) o.push([_cbTiles0(u), cardBattleSpeedTier(u)].join(' '));
+            o.push(cardBattleSpeedOf(m('embercowl')) < cardBattleSpeedOf(m('rimestar'))); o.push(EVOLUTIONS.embercowl.pace === undefined); return JSON.stringify(o); })()`);
+        same(r.join(), '1 SLOW,1 SLOW,2 NORMAL,true,true', 'yours, a robot\'s, another Mage, the order, the map');
+    });
     check('FROST MAW, SLOW, CHEAP, HITS HARD (the owner, 2026-12-19: "slow, but he hits hard and he\'s cheap"; "Ultimate 6, Secondary 1", "Raise it about 25%", "Walks 1 hex fewer"; "STATIC ORB Low, MIMIC High"): its Secondary costs 1 and its Ultimate 6; its basic hit is the ice Brawler\'s ×1.25 and no other form\'s is changed; its MOVE reaches a hex fewer than its pace gives, never under 1, OVERCLOCK on top, a robot\'s FROST MAW the same, and the MOVE card and the lit hexes say so', () => {
         const r = J(`(function(){ const o = {}; const { f, a } = __sp(2); o.costs = ENERGY_COSTS.maw.join(); o.orb = [EVOLUTIONS.staticorb.intelTier, EVOLUTIONS.staticorb.intelligence, EVOLUTIONS.mimic.intelTier].join();
             const as = (u, id) => { u.evolved = id; if (id) { u.role = EVOLUTIONS[id].role; u.element = EVOLUTIONS[id].element; u._moltAt = -9999; } };

@@ -4,6 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
+### Build `2026-11-17ue` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17ua`) · HEXFIRE COSTS MORE, EMBER HOOD IS SLOW
+- **The ask** (the owner, 2026-12-25): "make sure mages can only attack 3 square tiles away [...] I got attacked by a enemy mage the very first round"; "He might have had the energy for it, for like a hex fire"; "That move should cost more."; "And maybe nerf his speed too."
+- **Found:** a Mage's basic shot does stop at 3 hexes. HEXFIRE (EMBER HOOD's Secondary) reaches 7, and cost the 1 energy every battle opens with: against one follower, TOASTY's EMBER HOOD cast it in round 1 in 14 fights of 14.
+- **Changed:** HEXFIRE costs 2 energy, on both sides (the 2 is the agent's, provisional). In the same fights it never came before round 3.
+- **Changed:** EMBER HOOD is SLOW in a card battle, on both sides (it was NORMAL): it walks 1 hex, not 2, and acts later in the round (`EVOLUTIONS.embercowl.cardPace` 0.65, provisional; a naturally quick one stays NORMAL). Walking the map with you it is as fast as before.
+- **Not changed:** how far any attack reaches. The Mages' other Secondaries reach 4 to 7 hexes: `OPEN-QUESTIONS.md` asks.
+- **Checked:** `tests/cardbattle.js` HEXFIRE COSTS MORE THAN A BATTLE OPENS WITH, EMBER HOOD IS SLOW.
+
 ### Build `2026-11-17ua` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17tz`) · NO PLAY STYLE PICKED IS BALANCED, ITS DIE TOO
 - **The ask** (the owner, 2026-12-25, asked which a follower with no play style picked should be, BALANCED or its personality): "BALANCED everywhere".
 - **Changed:** such a follower of yours carries the BALANCED die (`js/dicecore.js` `diceTraitOf`), as the roster, INFO's "Play style" and the battle already took it. Before, its personality gave the die. By class, 4,000 made of each: a Brawler went from RECKLESS (all of them) to BALANCED, so no DOUBLE and no FUMBLE until you pick RECKLESS; a Mage from CAUTIOUS (half) to BALANCED; a Technician was BALANCED already. A style you picked is as it was. Nothing in a save changes: a face you swapped on such a die stays saved, and counts where the die now carried may hold it.

@@ -12,6 +12,13 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: HEXFIRE costs 2 energy, not 1, and EMBER HOOD is SLOW (2026-12-25, build `2026-11-17ue`)
+- **Context:** the owner was hit by an enemy Mage in the first round and asked whether Mages reach only 3 hexes. The basic shot does; HEXFIRE (EMBER HOOD's Secondary) reaches 7 and cost the 1 energy each side opens a battle with.
+- **Measured** (TOASTY's second stage, 14 fights each): against one follower he cast it in round 1 in 14 of 14; against a squad of three, from round 2. At 2 energy: never before round 3 in either.
+- **Decision (the owner):** "That move should cost more". The number, 2 (what most Mages' Secondaries cost), is the agent's, provisional. Both sides pay it.
+- **Decision (the owner):** "And maybe nerf his speed too": SLOW in card battles, 1 hex a MOVE and later in the order, on both sides. How much is the agent's, provisional; its pace on the map is unchanged, so yours keeps up with you.
+- **Open:** whether the Mages' longer Secondaries should reach less (`OPEN-QUESTIONS.md`). **Canonical:** `INSTINCT-BATTLES.md` §2.7a. **Code:** `js/cardbattle.js` `ENERGY_COSTS`. **Test:** `tests/cardbattle.js`.
+
 ## DECISION: no play style picked is BALANCED, the die too (2026-12-25, build `2026-11-17ua`)
 - **Context:** INFO could say CAUTIOUS under a follower's name (its die, from its personality) and "Play style: BALANCED" below.
 - **Decision (the owner):** "BALANCED everywhere", of a follower whose style was never picked. Passed over: its personality everywhere.

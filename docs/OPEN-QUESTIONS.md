@@ -134,6 +134,9 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## How far the Mages' second attacks reach (2026-12-25, build `2026-11-17ue`)
+The owner asked that Mages "can only attack 3 square tiles away". Their basic shot does (`CARD-BATTLES.md` §2.92). Their Secondaries keep their own reach: HEXFIRE, STATIC VORTEX, ICICLE VOLLEY, ROTTEN DECOY, BOLT BARRAGE, SEEDFALL and BOULDER 7 hexes, SINGULARITY SHOT and MAELSTROM 6.5, ARC VOLLEY 6, ECHO PULSE 4. Should they reach less, and how far? Ultimates are a separate choice. Not changed.
+
 ## The socket symbol's white square (**Answered 2026-12-25**, build `2026-11-17tx`)
 
 - MISWIRE, CONDUIT and the CHARGED WIRING equip card share one symbol (`js/cardicons.js` `charged_wiring`), an electrical socket that was drawn as a solid white plate spilling out of the card's hexagon. The agent proposed taking the plate off, with a picture; the owner: "Yea". Done.
