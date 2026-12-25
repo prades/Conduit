@@ -305,7 +305,7 @@
     const foam = cbox(L - 0.06, 0.03, 0.1, 0.01, S.glow('#e6fcff', 0.95)); foam.userData.noInk = true; g.add(at(foam, 0, 0.02, face0 + 0.2));
     return { g };
   }
-  const CASCADE_USED = [10, 19];   // (the lengths the pools' back walls want, rounded: design/maps/hex-ground-floor/furnishing.json, kept by hand as the corner kinds are)
+  const CASCADE_USED = [7, 19];   // (the lengths the pools' back walls want, rounded: design/maps/hex-ground-floor/furnishing.json, kept by hand as the corner kinds are; the west pool's 7 since its back was laid on its wall, 2026-12-25)
   const KINDS = { hexrack: rack, hexpallet: pallet, hexsofa: sofa, hextable: table, hexcoffee: coffee, hexbench: bench, hexrail: rail, hexhatch: hatch };
   const CORNERS = { hexcool: cool, hexshelf: shelf, hexplanter: planter, hexrelay: relay, hexflood: flood };
   // THE GAME'S CORNER PIECES (design/maps/hex-ground-floor/furnishing.json cornerKinds): kind + its corner's angle (60 or 120) + 'r' + its turn in twelfths of a round, so the floor's 2D sprite is

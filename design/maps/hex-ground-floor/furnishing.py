@@ -63,7 +63,35 @@ def add(room, kind, label, pts, wall=0.42):
 # THE FANCY FLOOR (the owner, 2026-11-28, on the plan: two pools, each with fountains on its back wall, and "a spiral staircase in spirit ... hexagonal steps as it ascends", "It should go against
 # the wall", up to "where the top floor door should be"; of the pools: "You can walk through the pool if you freeze it"): nothing else stands in a pool or on the stairs
 W2 = lambda p: (p[0] + OFF[0], p[1] + OFF[1])
-POOLS = [dict(q, poly=Polygon([W2(p) for p in q['polygon']]).intersection(FLOORP.buffer(-0.02)), backw=[W2(p) for p in q['back']]) for q in R['pools']]
+# A POOL AGAINST ITS WALL (the owner, 2026-12-25, of the Main Hallway's west pool and its cascade: "I need this display with all the hexagons on it to be moved to the wall along with the
+# river. It should match up perfectly"): a pool's back edge is drawn by hand on the plan, but the game snaps the floor's corners to the tiles (FLOORP), so the hand line drifted off its wall
+# (the west pool's by about 6 degrees: a tile out from the wall at its north end, through the wall's corner at its south end). The back is laid on the floor's own wall it runs along: its two
+# corners slid along the pool's sides onto that wall's line, so the floor's outline cuts the water at the wall and the cascade (below) stands on it
+def _wall_of(a, b):   # the floor's wall edge a hand-drawn back line runs along: (a point on it, its direction), the nearest edge of a like direction
+    ex = list(FLOORP.exterior.coords); L = math.dist(a, b); u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); m = Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); best = None
+    for p, q in zip(ex, ex[1:]):
+        l = math.dist(p, q)
+        if l < 1: continue
+        e = ((q[0] - p[0]) / l, (q[1] - p[1]) / l)
+        if abs(e[0] * u[1] - e[1] * u[0]) > 0.2: continue   # (within about 11 degrees)
+        d = LineString([p, q]).distance(m)
+        if best is None or d < best[0]: best = (d, p, e)
+    return best[1], best[2]
+def _onto(p, side, w0, e):   # p slid along the pool's side (from `side` through p) until it meets the wall's line
+    dx, dy = p[0] - side[0], p[1] - side[1]; den = dx * e[1] - dy * e[0]
+    t = ((w0[0] - side[0]) * e[1] - (w0[1] - side[1]) * e[0]) / den; return (side[0] + dx * t, side[1] + dy * t)
+def _wall_run(w0, e):   # the floor's wall edges on that line (a wall can be two edges in a row), and how far along it they reach
+    ex = list(FLOORP.exterior.coords); off = lambda v: abs((v[0] - w0[0]) * e[1] - (v[1] - w0[1]) * e[0]) < 1e-6
+    onl = [(p, r) for p, r in zip(ex, ex[1:]) if math.dist(p, r) > 1e-6 and off(p) and off(r)]
+    ts = [(v[0] - w0[0]) * e[0] + (v[1] - w0[1]) * e[1] for pr in onl for v in pr]; return onl, min(ts), max(ts)
+def _pool(q):
+    pts = [W2(p) for p in q['polygon']]; bw = [W2(p) for p in q['back']]; w0, e = _wall_of(bw[0], bw[-1]); n = len(pts); _, t0, t1 = _wall_run(w0, e)
+    ia, ib = (min(range(n), key=lambda i: math.dist(pts[i], bw[k])) for k in (0, -1))
+    for i, j in ((ia, ib), (ib, ia)):   # (each back corner along its other side: the neighbour that is not the other back corner; one that lands past the wall's end, on the wall's end)
+        side = pts[(i - 1) % n] if (i - 1) % n != j else pts[(i + 1) % n]; p = _onto(pts[i], side, w0, e)
+        t = (p[0] - w0[0]) * e[0] + (p[1] - w0[1]) * e[1]; t = min(max(t, t0), t1); pts[i] = (w0[0] + e[0] * t, w0[1] + e[1] * t)
+    return dict(q, poly=Polygon(pts).intersection(FLOORP.buffer(-0.02, join_style=2)), backw=[pts[ia], pts[ib]], wall=(w0, e))
+POOLS = [_pool(q) for q in R['pools']]
 DOORL = LineString([W2(p) for p in R['top_door']])
 FANCY = []   # (kind, x, y, face)
 # THE CASCADE WALLS (the owner, 2026-11-29: "Need to make the wall behind the pools to have a cascading water feature that has hexagon shaped metal parts that have a sheen"): each pool's back
@@ -71,7 +99,11 @@ FANCY = []   # (kind, x, y, face)
 # its back on the wall, its front to the pool, standing in the pool's water along its back edge: the model nearest its length stretched to it. In place of the fountains three hexes apart.
 CASCADES = []   # (outline, face, size, stretch)
 for q in POOLS:
-    bw = q['backw']; a, b = bw[0], bw[-1]; L = math.dist(a, b); u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+    # (2026-12-25: along the stretch of its wall the water touches, its back on the wall's line: the floor's wall edges on that line, against the pool)
+    (w0, e) = q['wall']; along = lambda p: (p[0] - w0[0]) * e[0] + (p[1] - w0[1]) * e[1]; onl = [LineString(pr) for pr in _wall_run(w0, e)[0]]
+    touch = unary_union(onl).intersection(q['poly'].buffer(0.03, join_style=2)); ts = [along(c) for g in getattr(touch, 'geoms', [touch]) for c in g.coords]
+    a = (w0[0] + e[0] * min(ts), w0[1] + e[1] * min(ts)); b = (w0[0] + e[0] * max(ts), w0[1] + e[1] * max(ts))
+    L = math.dist(a, b); u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
     nn = (-u[1], u[0]); c_ = q['poly'].centroid
     if (c_.x - m[0]) * nn[0] + (c_.y - m[1]) * nn[1] < 0: nn = (-nn[0], -nn[1])   # (its front to the pool)
     D = 0.4; c = (m[0] + nn[0] * D / 2, m[1] + nn[1] * D / 2)   # (shallow: flat plates on a backdrop, the water just in front)

@@ -4,6 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
+### Build `2026-11-17ub` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17ua`) · THE POOLS' CASCADES ON THEIR WALLS
+- **The ask** (the owner, with a picture of the Main Hallway in 3D): "I need this display with all the hexagons on it to be moved to the wall along with the river. It should match up perfectly."
+- **The cause:** the pools' back edges were drawn by hand and not snapped with the floor's walls; the west pool's ran about 6 degrees off its wall (its cascade a tile out at one end, through the wall's corner at the other), the north pool's a third of a tile out and past its wall's end.
+- **Changed** (`design/maps/hex-ground-floor/furnishing.py`, then `node tools/hexfloor.js`): each pool's back is laid on its wall and each cascade stands on the wall over exactly the stretch the water touches (`FACILITY.md`, the hexagon ground floor, 2026-12-25). The west pool's cascade is 7 tiles long now (`cascadewall.7x1`; `hexequip.js` `CASCADE_USED` [7, 19]; `img/props/hexequip.png` baked again, every other piece's place on the sheet unchanged).
+- **Made files:** `design/maps/hex-ground-floor/furnishing.json` and `.svg`, `js/hexfloormap.js`, `design/props/out/hexequip.json`, `img/props/hexequip.png` and its WebP, `js/propatlas.js`, `js/imgmap.js`, `dist/conduit.js`, `play.html`, `dist/view3d.js`.
+- **Verified:** pictures of the 3D view before and after (four camera turns at the west pool, two at the north pool's end); the full run (below).
+
+
 ### Build `2026-11-17ua` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17tz`) · NO PLAY STYLE PICKED IS BALANCED, ITS DIE TOO
 - **The ask** (the owner, 2026-12-25, asked which a follower with no play style picked should be, BALANCED or its personality): "BALANCED everywhere".
 - **Changed:** such a follower of yours carries the BALANCED die (`js/dicecore.js` `diceTraitOf`), as the roster, INFO's "Play style" and the battle already took it. Before, its personality gave the die. By class, 4,000 made of each: a Brawler went from RECKLESS (all of them) to BALANCED, so no DOUBLE and no FUMBLE until you pick RECKLESS; a Mage from CAUTIOUS (half) to BALANCED; a Technician was BALANCED already. A style you picked is as it was. Nothing in a save changes: a face you swapped on such a die stays saved, and counts where the die now carried may hold it.
