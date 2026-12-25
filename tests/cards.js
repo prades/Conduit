@@ -195,7 +195,11 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
       click($$('#cardsRoot .cd-rnav')[1]); await wait(30); out.rail.next = stageName();
       rail.dispatchEvent(new WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true })); await wait(30); out.rail.wheel = stageName();
       rail.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); await wait(30); out.rail.key = stageName();
-      var m3 = minis()[3]; rail.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); rail.scrollLeft = m3.offsetLeft + m3.offsetWidth / 2 - rail.clientWidth / 2; rail.dispatchEvent(new Event('scroll')); await wait(1200); out.rail.slid = [stageName(), miniName(m3)];   // (a slide: the rail scrolled by hand, then left to settle)
+      var m3 = minis()[3], at3 = m3.offsetLeft + m3.offsetWidth / 2 - rail.clientWidth / 2;
+      // (held there till the rail rests on it, ten goes at most: this page's clock is sped up, so on a busy computer what is left of the key's long slide lands after the rail is set and carries it on a card or two.
+      // What is waited for is where the rail is, never which card is picked: that is the check)
+      for (var go = 0; go < 10; go++) { rail.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); rail.scrollLeft = at3; rail.dispatchEvent(new Event('scroll')); await wait(1200); if (Math.abs(rail.scrollLeft - at3) < 3) break; }
+      out.rail.slid = [stageName(), miniName(m3)];   // (a slide: the rail scrolled by hand, then left to settle)
       var keep = stageName(); click(byText('#cardsRoot .cd-sort', 'ELEMENT')); await wait(80);
       out.rail.byElement = { names: minis().map(miniName), stage: stageName(), keep: keep, on: $$('#cardsRoot .cd-sort.on').map(function(b){ return b.textContent; }).join() };
       click(byText('#cardsRoot .cd-sort', 'RARITY')); await wait(80); out.rail.back = minis().map(miniName).slice(0, 6).join('|');
