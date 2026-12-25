@@ -205,19 +205,9 @@ check('the only tap-fire path checks playerAttackMode first', () => {
     const calls = (INPUT.match(/firePlayerShot\(/g) || []).length;
     ok(calls <= 2, 'unexpected extra fire path in input.js: ' + calls);
 });
-check('the radial offers ATTACK on an enemy and STOW once armed', () => {
-    ok(/commandEnemyTarget && !commandEnemyTarget\.dead/.test(DRAW), 'no enemy branch in the radial');
-    ok(/playerAttackMode \? "STOW" : "ATTACK"/.test(DRAW), 'no arm/stow label');
-    ok(/selectedRadialAction = playerAttackMode \? "stow_weapon" : "attack_mode"/.test(DRAW), 'no action wired');
-});
-check('both radial actions are handled', () => {
-    ok(/case "attack_mode"/.test(CMD), 'attack_mode unhandled');
-    ok(/case "stow_weapon"/.test(CMD), 'stow_weapon unhandled');
-});
-check('arming fires at the enemy that was long-pressed', () => {
-    const at = CMD.indexOf('case "attack_mode"');
-    const body = CMD.slice(at, at + 800);
-    ok(/firePlayerShot\(commandEnemyTarget\)/.test(body), 'arming should also take the shot'); ok(/gunLock\(commandEnemyTarget\)/.test(body), 'arming should also lock on to it (js/gunfire.js: click or hold to keep firing)');
+check('the radial ATTACK/STOW ring is erased (owner 2026-12-24); arming is the dial/lock, a creature hold is info', () => {
+    ok(!/selectedRadialAction = playerAttackMode \? "stow_weapon" : "attack_mode"/.test(DRAW), 'ring attack still wired');
+    ok(!/case "attack_mode"/.test(CMD), 'attack_mode still handled');
 });
 check('a new game resets the magazine and stows the weapon', () => {
     ok(/playerAmmo = PLAYER_AMMO_START/.test(FACILITY), 'facilityResetState does not refill the magazine');
