@@ -12,7 +12,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
-## DECISION: every card is made by one of seven rival companies (2026-12-25, branch `claude/friendly-thompson-w581x0`, not stamped)
+## DECISION: every card is made by one of seven rival companies (2026-12-25, build `2026-11-17uo`)
 - **Context:** the owner wanted the cards "futuristic, commercialized", with "different suppliers, different manufacturers", as Borderlands and Destiny have for their guns.
 - **Decision (the owner):** the seven-maker draft goes into the game ("I say cook"), for the cards still in the game only ("Don't make the cards that were removed").
 - **The agent's, provisional:** the names, slogans and products, and the maker by what the card does. A look only: no rule reads a maker.

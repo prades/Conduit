@@ -1,7 +1,7 @@
 # Card makers: rival companies behind the cards
 
-- **Status: Implemented**, not stamped (2026-12-25; the owner: "I say cook. Don't make the cards that were removed"). A look only: no rule reads a maker. The direction is the owner's; each name, slogan, picture and which maker makes which card is the agent's, **provisional**.
-- **Branch:** `claude/friendly-thompson-w581x0`, over main's `2026-11-17un`.
+- **Status: Implemented** in build `2026-11-17uo` (2026-12-25; the owner: "I say cook. Don't make the cards that were removed"). A look only: no rule reads a maker. The direction is the owner's; each name, slogan, picture and which maker makes which card is the agent's, **provisional**.
+- **Branch:** `claude/friendly-thompson-w581x0`, over main's `2026-11-17un`; main since `2026-11-17uo`.
 - **Pictures:** `../design/cards/makers/` (`1-seven-makers.jpg`, `2-in-the-hand.jpg` today against the draft, `3-in-a-battle.jpg`, and `card-makers.html`, each card to tilt with a finger; the draft's sources in its `src/`). As built: `4-in-the-game.jpg`, `5-the-deck-sheet.jpg`, `6-all-193.jpg` (every card, maker by maker).
 - **Related:** `CARD-READABILITY.md` (the one card face and its reading order), `UI-STYLE.md`, `CARD-SHOP.md`, `FACILITY-CIRCUIT.md` §0 (the Underground).
 

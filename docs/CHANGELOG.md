@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
-### Not stamped · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17un`) · THE CARD MAKERS
+### Build `2026-11-17uo` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17un`) · THE CARD MAKERS
 - **The ask** (the owner): "I want to make the cards look super cool now. [...] futuristic, commercialized [...] different suppliers, different manufacturers"; of the draft: "I say cook. Don't make the cards that were removed."
 - **Changed:** every card still in the game (101 of the deck, 92 of gear) is a product of one of seven rival companies, each with its own card shape, material, letters, logo and slogan: GRUDGE HEAVY hits, MOTHERWALL guards, MOREWATT! powers up, KELVIN+CROSS aims, HONEYBANE poisons and heals, ELSEWHERE moves things, OFFBRAND cheats. Each card has a 3D picture of its own product. In the battle's hand, the deck sheet, the collection, the shop, packs and pickers.
 - **Not changed:** any rule, cost, word or number. The cut cards and the 18 Player cards (out for now) have no maker; energy cards and the followers' attack cards look as they did.
