@@ -314,7 +314,7 @@ function measure(w, h) {
         await check('the INFO\'s picture is framed on its backdrop' + (T.fly ? '; the card on the fly wears its member\'s' : '') + (T.radial ? '; a phone\'s roster cards wear theirs' : ''), () => {
             same(T.info.art, T.info.want, 'the INFO'); ok(T.info.bg && T.info.framed === '2px', 'the INFO picture: ' + JSON.stringify(T.info));
             if (T.fly) { same(T.fly.art, T.fly.want, 'the card on the fly'); ok(/^url\("data:image\/svg/.test(T.fly.tex), 'its --tex: ' + T.fly.tex); }
-            if (T.radial) { ok(T.radial.length >= 3, 'a phone\'s roster cards: ' + T.radial.length); for (const a of T.radial) ok(/^cat-f-\w+-(brawler|mage|technician)(-(spinelegged|mollusk|elemental|drone|jelly))?$/.test(a), 'a phone roster card: ' + a); }
+            if (T.radial) { ok(T.radial.length >= 3, 'a phone\'s roster cards: ' + T.radial.length); for (const a of T.radial) ok(/^cat-f-\w+-(brawler|mage|technician)(-(spinelegged|mollusk|elemental|drone|jelly|golem))?$/.test(a), 'a phone roster card: ' + a); }   // (GOLEM, the sixth species since 2026-12-24: the QUILLSTONE here one since 2026-12-25)
         });
     }
 

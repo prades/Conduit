@@ -79,9 +79,9 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
             CARD_BATTLE.energy = false; return o; })()`);
         ok(r, 'no room');
         same(JSON.stringify(r.cost), '[2,5]', 'the costs'); same(r.reach, 3, 'FROM UNDER\'s reach');
-        same(r.move, 'Line of 3 hexes · Each enemy hit: 60% of its basic hit. 15% chance SLOWED 1 turn.', 'FROM UNDER\'s words'); same(r.says, r.move, 'the pop-up\'s line');
-        same(r.ult, '1 enemy in 6 hexes · It + the 6 round it hurt and ROOTED 1 turn: no MOVE.', 'SINKHOLE\'s words'); ok(r.tgt === '1 enemy in 6 hexes' && r.tgt.length <= 20, 'who it is dropped on is short, as the other Ultimates\' (the card face has one line for it: tests/cardface.js measures it in a browser): "' + r.tgt + '"');
-        same(r.rolled, 'It + the 6 round it hurt and ROOTED 1 turn: no MOVE.', 'SINKHOLE\'s words at the game\'s chance for an Ultimate\'s own effect (25%): THE HOLD IS CERTAIN (the owner, 2026-12-12: "DUSTJAW: holds every time"), so no chance is said'); ok(r.hand.length <= 82 && /^1 enemy in 6 hexes · It \+ the 6 round it hurt and ROOTED/.test(r.hand), 'the card in the hand keeps where it lands (a line of 82 letters or fewer): ' + r.hand.length + ' "' + r.hand + '"'); same(r.info, 'each enemy hit, every time, through its next turn: it cannot move and nothing pushes or pulls it, but it still attacks', 'its INFO row');
+        same(r.move, 'Line of 3 hexes · Each enemy hit: 60% of its basic hit. 15% chance SLOWED for 1 turn.', 'FROM UNDER\'s words'); same(r.says, r.move.replace('Line of 3 hexes · ', ''), 'the pop-up\'s line (past its 82 letters, its effect alone)');
+        same(r.ult, '1 enemy in 6 hexes · Hits the enemy and those by it. ROOTED for 1 turn: no MOVE.', 'SINKHOLE\'s words'); ok(r.tgt === '1 enemy in 6 hexes' && r.tgt.length <= 20, 'who it is dropped on is short, as the other Ultimates\' (the card face has one line for it: tests/cardface.js measures it in a browser): "' + r.tgt + '"');
+        same(r.rolled, 'Hits the enemy and those by it. ROOTED for 1 turn: no MOVE.', 'SINKHOLE\'s words at the game\'s chance for an Ultimate\'s own effect (25%): THE HOLD IS CERTAIN (the owner, 2026-12-12: "DUSTJAW: holds every time"), so no chance is said'); ok(r.hand.length <= 82 && /^1 enemy in 6 hexes · Hits the enemy and those by it\. ROOTED/.test(r.hand), 'the card in the hand keeps where it lands (a line of 82 letters or fewer): ' + r.hand.length + ' "' + r.hand + '"'); same(r.info, 'each enemy hit, every time, through its next turn: it cannot move and nothing pushes or pulls it, but it still attacks', 'its INFO row');
         ok(!!r.mShape && !!r.uShape, 'each card\'s shape icon');
     });
 
@@ -266,8 +266,8 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
         same(r.cards, 'basic=GRAVEL,move:boulder=BOULDER,ult=FORT,block=BLOCK,walk=MOVE', 'ADOBE\'s cards');
         same(JSON.stringify(r.move), JSON.stringify(['ATTACK', 'earthquake', true]), 'BOULDER\'s card (its tag, its kind of damage, ready)'); same(JSON.stringify(r.ult), JSON.stringify(['ULTIMATE', 'FORT']), 'FORT\'s card');
         same(JSON.stringify(r.cost), '[2,5]', 'the costs'); same(r.reach, 4, 'BOULDER\'s reach'); same(JSON.stringify(r.aim), '["tile","any"]', 'where each is dropped'); same(r.spread, false, 'BOULDER a spread attack by the table');
-        same(r.mface, 'A hex and 6 round it · End of next round: its hex DEFEATED, yours too. Round it: 60% of its basic hit.', 'BOULDER\'s words'); same(r.mshape, 'area', 'its face\'s shape');
-        same(r.uface, 'Across the field · A brick wall, 12 health a hex, 3 turns. Nothing walks or attacks through it.', 'FORT\'s words'); same(r.ushape, 'line', 'its face\'s shape');
+        same(r.mface, 'A hex and 6 round it · End of next round: anyone there is DEFEATED. Round it: 60% of its basic hit.', 'BOULDER\'s words'); same(r.mshape, 'area', 'its face\'s shape');
+        same(r.uface, 'Across the field · For 3 turns: a wall, 12 health a hex. No one walks or attacks through it.', 'FORT\'s words'); same(r.ushape, 'line', 'its face\'s shape');
         ok(r.says && r.says.length <= 120, 'the pop-up\'s line: ' + r.says); ok(r.hand && r.hand.length <= 82, 'the Ultimate\'s pop-up line: ' + r.hand);
     });
     check('BOULDER\'s own clock in a battle with the charge by class on (THE AGENT\'S READING, for the owner): it never charges as a Mage\'s cards do (it lands at the end of the next round), it recharges 2 turns instead, so one boulder falls at a time; its tell says when it lands; another Mage\'s second attack still charges and does not recharge', () => {
@@ -363,7 +363,7 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
         same(JSON.stringify(r.rooted), JSON.stringify({ round: true, off: false, said: false, flees: false, dead: true }), 'one ROOTED (still there, defeated)');
         same(JSON.stringify(r.trim), JSON.stringify([true, null, true]), 'a walk ending on the shadow stops a hex short; one that is only the shadow is no walk; one that does not reach it is as it was');
     });
-    check('BRICK ARMOUR ("Brick armour"): a Slashing, Piercing or Crushing hit\'s physical part on ADOBE ×0.7 more, on top of its species row (an Elemental resists Slashing and Piercing already); an Earthquake or Projectile hit, an Elemental one, and other forms as before; a robot\'s ADOBE too', () => {
+    check('BRICK ARMOUR ("Brick armour"): a Slashing, Piercing or Crushing hit\'s physical part on ADOBE ×0.7 more, on top of its species row (a GOLEM\'s since 2026-12-25: it resists Piercing already, Crushing cracks it); an Earthquake or Projectile hit, an Elemental one, and other forms as before; a robot\'s ADOBE too', () => {
         const r = J(`(function(){ const o = {}; const A = __gm('adobe', [[2, 0]]); if (!A) return null; const t = A.f, src = { isFollower: true, team: 'red', element: 'none', stats: { attack: 10, specialAttack: 10 }, level: 5 };
             const hit = ty => dmgApply(t, 10, src, null, { which: 'main', stat: 'atk', type: ty });
             const off = {}, on = {}; GROUND_MOVES.armour.adobe = 0; for (const ty of ['slashing', 'piercing', 'crushing', 'earthquake', 'projectile']) off[ty] = hit(ty); GROUND_MOVES.armour.adobe = 1; for (const ty of ['slashing', 'piercing', 'crushing', 'earthquake', 'projectile']) on[ty] = hit(ty);
@@ -372,7 +372,7 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
             return o; })()`);
         ok(r, 'no room');
         same(JSON.stringify(r.mult), JSON.stringify([0.7, 0.7, 1, 1, 1]), 'its multiplier by kind');
-        same(JSON.stringify(r.ratio), JSON.stringify([+((0.49 + 1) / (0.7 + 1)).toFixed(4), +((0.49 + 1) / (0.7 + 1)).toFixed(4), +((0.7 + 1) / 2).toFixed(4), 1, 1]), 'the whole hit, half physical and half of no element (Slashing and Piercing: 0.49 + 1 against 0.7 + 1; Crushing: 0.7 + 1 against 1 + 1; Earthquake and Projectile the same)');
+        same(JSON.stringify(r.ratio), JSON.stringify([+((0.7 + 1) / 2).toFixed(4), +((0.49 + 1) / (0.7 + 1)).toFixed(4), +((1.75 * 0.7 + 1) / (1.75 + 1)).toFixed(4), 1, 1]), 'the whole hit, half physical and half of no element, on GOLEM\'s row ("cracked by force", 2026-12-25: weak to Crushing and Earthquake, resists Piercing and Projectile): Slashing 0.7 + 1 against 1 + 1; Piercing 0.49 + 1 against 0.7 + 1; Crushing 1.225 + 1 against 1.75 + 1; Earthquake and Projectile the same');
         same(JSON.stringify(r.forms), '[true,false,false]', 'a robot\'s ADOBE armoured; DUSTJAW not; a body that is no follower not');
     });
     check('FORT ("Builds a fort", "Across the field", "Everything, both ways", "Whichever comes first", "ADOBE: the game places it"): dropped anywhere, a wall of hexes rises square to the line between the sides, halfway, across the room; nobody stands on it, no line crosses it (ADOBE\'s gravel neither), an enemy with no way strikes it (12 health a hex); it stands 3 turns; its look in GROUND\'s colours; its meter spent', () => {
@@ -468,8 +468,8 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
         ok(r, 'no room');
         same(r.cards, 'basic=RUBBLE BLAST,move:tunnel=TUNNEL,ult=TUNNEL NETWORK,block=BLOCK,walk=MOVE', 'DUST FEELER\'s cards'); same(JSON.stringify(r.ult), JSON.stringify(['ULTIMATE', 'TUNNEL NETWORK']), 'its Ultimate\'s card');
         same(JSON.stringify(r.cost), '[2,5]', 'the costs'); same(r.reach, 6, 'TUNNEL\'s reach'); same(JSON.stringify(r.aim), '["tile","any"]', 'where each is dropped'); same(r.spread, false, 'TUNNEL a spread attack by the table');
-        same(r.mface, 'A hex in 6, walls too · From its hex. ONLY YOURS go through: a trip is a whole MOVE. Open 2 turns.', 'TUNNEL\'s words'); same(r.mshape, 'line', 'its face\'s shape');
-        same(r.uface, 'Your whole squad · 3 turns: a follower\'s MOVE can come up on any empty hex, under walls too.', 'TUNNEL NETWORK\'s words'); same(r.ushape, 'all', 'its face\'s shape');
+        same(r.mface, 'A hex in 6, walls too · For 2 turns: your squad can go through it. A trip is a whole MOVE.', 'TUNNEL\'s words'); same(r.mshape, 'line', 'its face\'s shape');
+        same(r.uface, 'Your whole squad · For 3 turns: a MOVE can come up on any empty hex, under walls too.', 'TUNNEL NETWORK\'s words'); same(r.ushape, 'all', 'its face\'s shape');
         ok(r.says && r.says.length <= 120, 'the pop-up\'s line: ' + r.says); ok(r.hand && r.hand.length <= 82, 'the Ultimate\'s pop-up line: ' + r.hand);
     });
     check('TUNNEL dug ("DUST FEELER: from itself", "yes, under walls"): dropped on a hex 5 off with the room\'s sight cut, its near end is the hex it stands on and its far end that hex; its own hex and one 7 off are refused; then its MOVE can end on the far end (a trip from where it stands: its whole MOVE), and played it comes up there at once, a puff where it came up', () => {

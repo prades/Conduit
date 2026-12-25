@@ -119,19 +119,19 @@ const SAMPLES = {
             const left = t.replace(/\[\[[^\]]+\]\]/g, '').replace(/\{\{[^}]+\}\}/g, '').replace(/<<.+?>>/g, ''); if (/[\[\]{}<>]/.test(left)) bad.push(k + ' unclosed'); }
         same(bad.join(' / '), '', 'words the face would not colour, or markup left open');
         const mods = Object.keys(REAL).filter(k => REAL[k].type === 'modify'); ok(mods.length >= 20, 'the MODIFY cards: ' + mods.length);
-        same(mods.filter(k => /^<<Its block:>>/.test(REAL[k].fx) ? REAL[k].target !== 'Its block'
+        same(mods.filter(k => /^<<This block:>>/.test(REAL[k].fx) ? REAL[k].target !== 'Its block'
             : ['t-field_rig', 't-sightline', 't-late_bloom', 't-hair_trigger', 't-temper']   /* (TEMPER, 2026-12-24: on the follower's showing dice face, not an attack card) */.indexOf(k) >= 0 ? false   /* (the pros/cons set's markers, 2026-12-22: on the follower or its attack order, not an attack card) */
-            : (!/^<<((After )?[Tt]hat (attack|Secondary|Ultimate)[,:]|On an? \[\[[A-Z]+\]\] enemy:)/.test(REAL[k].fx) || ['One of its attacks', 'Its Secondary', 'Its Ultimate', 'Its Secondary or Ultimate', 'Secondary/Ultimate'].indexOf(REAL[k].target) < 0 || REAL[k].shape !== 'attack')).join(), '', 'MODIFY cards that do not say the attack (or the block) they are on');
-        same(mods.filter(k => /^<<Its block:>>/.test(REAL[k].fx)).sort().join(), 't-bastion,t-brace,t-catchwire,t-counter,t-elem_block,t-open_stance,t-perfect_block', 'the seven that modify the block (2026-12-11; OPEN STANCE and CATCHWIRE, 2026-12-22)');
+            : (!/^(<<(This (attack|Secondary|Ultimate|round):|Next attack:|On an? \[\[[A-Z]+\]\] enemy:)|.*<<But:>>)/.test(REAL[k].fx) || ['One of its attacks', 'Its Secondary', 'Its Ultimate', 'Its Secondary or Ultimate', 'Secondary/Ultimate'].indexOf(REAL[k].target) < 0 || REAL[k].shape !== 'attack')).join(), '', 'MODIFY cards that do not say the attack (or the block) they are on');
+        same(mods.filter(k => /^<<This block:>>/.test(REAL[k].fx)).sort().join(), 't-bastion,t-brace,t-catchwire,t-counter,t-elem_block,t-open_stance,t-perfect_block', 'the seven that modify the block (2026-12-11; OPEN STANCE and CATCHWIRE, 2026-12-22)');
         same(J(`tacticIds().filter(id => /[\[\]{}<>]/.test(tacticDef(id).fx) || tacticDef(id).fx !== cardFacePlain(tacticDef(id).face) + (tacticDef(id).foot ? ' ' + tacticDef(id).foot.replace(/<\\/?b>/g, '') + '.' : ''))`).join(), '', 'plain words with markup, or not the face\'s');
-        same(run(`tacticDef('seep').fx`), 'That attack: each enemy hit is POISONED 2 turns.', 'SEEP plain');
+        same(run(`tacticDef('seep').fx`), 'This attack: each enemy hit is POISONED for 2 turns.', 'SEEP plain');
     });
     check('a class card: FREE in the gem, "<class> class card", another class\'s price in the foot; a card that asks its own element: the coin and the foot; a class\'s own card and an element\'s say who', () => {
         const h = REAL['t-heavy_blow'], t = REAL['t-tidal_surge'], r = REAL['t-riptide'], n = REAL['t-noxious_cloud'], s = REAL['t-seep'];
         same([h.cost, h.who, h.footL, h.role].join('|'), '0|BRAWLER class card|Other classes pay <b>3 energy</b>|brawler', 'HEAVY BLOW');
         same([t.cost, t.own, t.footL, t.type, t.target, t.shape].join('|'), '2|water|1 of the 2 must be <b>WATER</b>|action|Line of 4 hexes|line', 'TIDAL SURGE');
         same([r.who, r.footL].join('|'), 'BRAWLERs only|', 'RIPTIDE'); same(n.who, 'TOXIC followers only', 'NOXIOUS CLOUD'); same([s.who, s.cost, s.kind, s.rarity].join('|'), 'Any follower|1|TACTIC \u00b7 TOXIC|1', 'SEEP');
-        same(run('TACTIC_BLOCK.face'), '[[BLOCK]] till its next turn: every hit on it does {{half}} damage.', 'BLOCK, each follower\'s own (no card since 2026-12-11)');
+        same(run('TACTIC_BLOCK.face'), '<<Until its next turn:>> every hit on it does {{half}} its physical damage.', 'BLOCK, each follower\'s own (no card since 2026-12-11)');
     });
     check('in the battle\'s hand a tactic card is a TACTIC card (never the old CHANCE tag)', () => {
         ok(!/tag: "CHANCE"|\|\| "CHANCE"/.test(rd('js/cardbattle.js')), 'a CHANCE tag left');

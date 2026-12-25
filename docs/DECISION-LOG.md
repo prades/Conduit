@@ -12,6 +12,39 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: no dice before round 3 (2026-12-25, build `2026-11-17ut`)
+- **Context:** the owner, playing: the enemy rolled first, and "the dice rolls have no effect if you're not near somebody". The robot's round 1 roll went off by itself; the player's waited for a tap on ROLL.
+- **Decision (the owner):** "no dice rolls until [...] the beginning of the third turn, I think". Both sides.
+- **Supersedes** round 1's one roll a side ("maybe one roll on round one", the same day), kept behind `DICE_BATTLE.openRoll`.
+- **Canonical:** `DICE-CORE.md`. **Code:** `js/dicecore.js`, `js/cardbattle.js` `_cbDiceOpenOk`. **Tests:** `tests/cardbattle.js` NO DICE BEFORE ROUND 3.
+
+## DECISION: one script for every card's words, and a see-through pop-out beside a tapped card (2026-12-25, build `2026-11-17us`)
+- **Context:** the owner could not tell from ATTUNE's card what it does: "it was the wording that confused me [...] some sort of easy to read script that works well for all cards."
+- **Decision (the owner):** the script goes on every card; a tap makes a card bigger with its explanation "all right next to it", no info button, a tap away closes it; the pop-out is small, see-through and usable in the battle; it tells what a player might not know about the rules, and what earns Instinct with another card.
+- **The agent's, provisional:** each card's exact words and tips; the pane's size (252 points).
+- **Supersedes** `CARD-READABILITY.md` §4.3's wording rules. No rule, cost or number changed.
+- **Canonical:** `CARD-WORDS.md`. **Code:** `js/cardinfo.js`, the words where they were. **Tests:** `tests/cardinfo.js`, `tests/cardface.js`.
+
+## DECISION: a gear card is on one creature at a time (2026-12-25, build `2026-11-17uu`, branch `claude/friendly-thompson-w581x0`)
+- **Context:** the owner: "Make it to where when you're equipping a card, make sure that it shows you items that are equipped to other creatures that you can equip to the creature that you're adjusting." Until then any number of creatures could wear one card (the agent's rule of 2026-11-01), and the screen did not say who wore what.
+- **Decision (the owner):** "Move it over": tapping a card another creature wears takes it off that creature and puts it on this one. The owner was told in the question that a card could then be on one creature only, and that creatures sharing one would keep one between them. (Passed over: both wearing it, as it was; a swap.)
+- **The agent's, provisional:** which creature keeps a card an old save shared (the first in the roster's order: the squad by its place, then the evolved, then the highest level; the screen says how many came off); a creature on its way back from a fall can have its card taken too; the free cards first; ALL, FREE and ON OTHERS; the type word WORN hidden on this screen, since every card said it.
+- **Supersedes** "any number of units may wear it" (`TUTORIAL.md` §18, `OPEN-QUESTIONS.md`) and EQUIP NOW's "the same card can go on more followers" (below), in the players' game. The 2D game keeps the old rule.
+- **Code:** `js/cards.js` `equipOneEach`, `equipWearer`, `equipTakeOff`, `equipOneEachSettle`; `js/cardsui.js` `_cpRender`, `_cpTabs`. **Tests:** `tests/oneeach.js`. **Canonical:** `UI-STYLE.md` "The equip library in glass".
+
+## DECISION: GOLEM's own rules, by interview (2026-12-25, build `2026-11-17ux`, branch `claude/sharp-meitner-whvn59`)
+- **Context:** the owner: "interview me about the changes that need to be made regarding golems". GOLEM (six forms since QUILLSTONE joined) had the Elementals' row and lean, no battle trait, no card, and a placeholder card look, all the agent's since 2026-12-24.
+- **Decision (question boxes, each naming GOLEM):** the row **"GOLEM: cracked by force"** (weak to Crushing and Earthquake, resists Piercing and Projectile); the lean **"GOLEM: +1 toward SP.ATK"**, kept; a trait, **"GOLEM: draft traits to pick"**, then **"GOLEM: SETTLED WEIGHT"** (pushes and pulls move a GOLEM 1 hex less; a 1-hex push does nothing); a card **"GOLEM: none for now"**; the members **"GOLEM: keep all six"**; QUILLSTONE's attack card **"QUILLSTONE: redraw the card"**; the card look **"GOLEM: show me drafts"**, the emblem **"GOLEM: cracked boulder"** and **"GOLEM: rune stone"**.
+- **Not chosen:** the row kept as the Elementals', or "stone doesn't burn" (resisting Slashing and Elemental); the lean even or −1; four GOLEM cards drafted; the traits HOLDS ITS GROUND (an Instinct tick for holding a hex beside an enemy), STONE SKIN (the first hit a round 15% less), SLOW-BANKED ENERGY (energy kept while it stood still); the stone-block figure and stone fist emblems.
+- **The agent's, provisional:** SETTLED WEIGHT's 1 hex; a push held in full is no knockback (no Instinct tick for it), as STANDING ORDER; the log's and floating word's text; the card-look drafts and the card picture's lights.
+- Affected: `js/damage.js`, `js/cardbattle.js` (`_cbSettled`), `js/circuitcards.js` (`_ccPullGain`), `tests/damage.js`, `tests/groundmoves.js`, `tests/cardbattle.js`; `COMBAT.md` §7, `INSTINCT-BATTLES.md` §5b, `QUILLSTONE-GOLEM.md`, `OPEN-QUESTIONS.md`. Status: **implemented** (the row, the lean, the trait). **Then, of the drafts:** "GOLEM: B, basalt" (a cracked boulder, basalt columns, `#aaa39b`; not chosen: A, the boulder on sandstone; C, the rune stone on moss stone) and "QUILLSTONE: yes, use it": both built (`js/cardart.js`, `img/cards/attack/quillstone_ember_slash.png`). **Then, of B's columns:** "kind of looks like dragon scales at that point, or scales. I don't like it. Make it look more like brick." A plain brick wall was built, and turned down too: "make it look like ancient brick, like big giant bricks put together irregularly, like Machu Picchu [...] ancient relics, stuff like that. This looks like freaking the middle of a Chicago alleyway" Ancient fitted stonework came next, drawn flat, and of it: "give it more real texture. Dude, it looks like a cartoon." The texture is that stonework baked as real stone now (`design/cards/golem/bake_stone.js`, `js/golemstone.js`), laid under a follower's element and class, B's emblem and colour kept; the six-sided columns, the brick wall and the flat drawing are **superseded** (do not bring them back). The carvings on it are the agent's, provisional.
+
+## DECISION: QUILLSTONE is a GOLEM, in dark basalt (2026-12-25, build `2026-11-17ur`, branch `claude/sharp-meitner-whvn59`)
+- **Context:** the owner: "Let's look into quillstone should be a golem". QUILLSTONE, the fire Brawler, was SPINE-LEGGED, a black cut gem with pale lines on its edges.
+- **Decision (the owner, by question boxes):** "QUILLSTONE: species only" (GOLEM's d6 and ANCHOR, its row and lean, its cards), "No look change" to its shape, but "dark basalt, red crystals" and "Texture changes ok, could make it less robot looking"; then "Dark body"; of three drafts, "QUILLSTONE: C" (a coarse dark stone, deep red crystal quills, no cracks), "QUILLSTONE: keep stone spikes".
+- **Alternatives:** a new golem body (a stone humanoid, a rock beast, stone limbs, a living boulder), not taken; drafts A (its quills as they were) and B (glowing red cracks), not picked.
+- **Canonical:** `QUILLSTONE-GOLEM.md`. **Code:** `js/cards.js` `EQUIP_FORM_SUBCLASS`, `js/dicecore.js` `DICE_FORM_FAMILY`, `design/evolutions/forms15.js` No. 958 (`_basaltGem`, `_redCrystalMat`), `design/evolutions/bake.js`. **Open:** GOLEM's own rules (`OPEN-QUESTIONS.md`).
+
 ## DECISION: every card is made by one of seven rival companies (2026-12-25, build `2026-11-17uo`)
 - **Context:** the owner wanted the cards "futuristic, commercialized", with "different suppliers, different manufacturers", as Borderlands and Destiny have for their guns.
 - **Decision (the owner):** the seven-maker draft goes into the game ("I say cook"), for the cards still in the game only ("Don't make the cards that were removed").
@@ -3374,7 +3407,7 @@ Implemented and tested (the nearby suites and a browser run of the whole trip); 
 ### Chosen by the agent (provisional)
 - **SWITCH** is read as "replace the card in that slot"; the card switched off stays yours (in the hand or found), worn by nobody until put on again. If "switch" meant something else (e.g. swapping a card between two followers), it is a small change.
 - Only the followers the card fits are shown (as the pop-outs since build `pp`).
-- The box stays open after a card goes on, so the same card can go on more followers; ✕, a tap outside or Escape closes it.
+- The box stays open after a card goes on, so the same card can go on more followers (superseded 2026-12-25 in the players' game: a card is on one creature at a time, above); ✕, a tap outside or Escape closes it.
 - A card kept for good but not in the hand goes into the hand as it goes on, while the hand has room; with a full hand EQUIP NOW is off (YOUR HAND IS FULL (3)).
 - The look: teal box and buttons, amber SWITCH, gold WORN ✓; the button sits under TAKE INTO THE RUN.
 

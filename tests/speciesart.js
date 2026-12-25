@@ -37,12 +37,12 @@ function findChromium() {
 }
 
 const SPECIES = ['spinelegged', 'mollusk', 'elemental', 'drone', 'jelly'];   // (spinelegged: the Crustacean, renamed in build 2026-11-08h)
-const COLOURS = { spinelegged: '#e7ad78', mollusk: '#e3d6ff', elemental: '#f2f7ff', drone: '#b6c4d6', jelly: '#e39cff', golem: '#c9b18c' };   // golem STONE, agent's provisional (owner 2026-12-24 species)   // CHITIN AMBER, NACRE, PRISM WHITE, GUNMETAL, GEL ORCHID (docs/UI-STYLE.md)
+const COLOURS = { spinelegged: '#e7ad78', mollusk: '#e3d6ff', elemental: '#f2f7ff', drone: '#b6c4d6', jelly: '#e39cff', golem: '#aaa39b' };   // golem BASALT (the owner, 2026-12-25: "GOLEM: B, basalt") (owner 2026-12-24 species)   // CHITIN AMBER, NACRE, PRISM WHITE, GUNMETAL, GEL ORCHID (docs/UI-STYLE.md)
 const RACES = ['ant', 'beetle', 'scorpion', 'spider', 'mantis', 'moth'];   // (and the roly-poly from build 2026-11-13aa till it was deleted, 2026-12-11: docs/ELECTRIC-BREED.md)
 const EMBLEM_RACES = RACES.slice();   // the races with an emblem: every one
 const SHORT = { slashing: 'SLASH', piercing: 'PIERCE', projectile: 'SHOT', crushing: 'CRUSH', earthquake: 'QUAKE', elemental: 'ELEM' };   // approved: "Short words"
 const CARDS = { spinelegged: 'tide_shell', mollusk: 'nacre_pearl', elemental: 'focusing_prism', drone: 'overclock_chip', jelly: 'gel_membrane' };   // the cards the mockups showed
-const FORMS = [['quillstone', 'fire', 'brawler'], ['voidstar', 'flux', 'sniper'], ['maw', 'ice', 'brawler'], ['rimestar', 'ice', 'sniper'], ['jellyram', 'core', 'brawler']];   // a form of each species
+const FORMS = [['seeper', 'toxic', 'brawler'], ['voidstar', 'flux', 'sniper'], ['maw', 'ice', 'brawler'], ['rimestar', 'ice', 'sniper'], ['jellyram', 'core', 'brawler']];   // a form of each species (the Seeper the spine-legged one since the Quillstone became a GOLEM, 2026-12-25)
 const rgb = h => 'rgb(' + [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(', ') + ')';
 
 // docs/COMBAT.md §7.3, the race table itself: { ant: { weak: [...], resist: [...] }, ... } in the damage system's words; a race immune to something has `immune` too (the roly-poly's did)
@@ -196,6 +196,13 @@ function measure(w, h) {
             if (sp === 'spinelegged') ok(/viewBox="0 60 600 350"[^>]*>/.test(x) && x.indexOf('<use href="#cuAll" xlink:href="#cuAll" x="300"/>') > 0, 'the crust is not at half its size');
             else ok(/viewBox="0 60 300 175" preserveAspectRatio="xMidYMid slice" color=/.test(x) && !/<use href="#(moAll|clAll|drAll|jeAll)"/.test(x), sp + ' is not laid once at its own size');
         }
+    });
+    await check('GOLEM\'s texture is a baked picture of stone (the owner, 2026-12-25: "give it more real texture. Dude, it looks like a cartoon"): js/golemstone.js is design/cards/golem/stone.jpg as text, laid once, UNDER the element\'s and the class\'s layers (both unchanged over it), at CARD_ART.speciesUnder; no other species lies under', () => {
+        const uri = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(__dirname, '..', 'design', 'cards', 'golem', 'stone.jpg')).toString('base64'), img = '<image width="300" height="420"';
+        ok(rd('js/golemstone.js').indexOf('"' + uri + '"') > 0, 'js/golemstone.js is not stone.jpg: run node design/cards/golem/bake_stone.js'); same(J('Object.keys(CARD_ART.speciesUnder).join()'), 'golem', 'the species laid under');
+        same(J('cardArtTexture("golem").split("<image ").length'), 2, 'the picture once'); ok(J('cardArtTexture("golem")').indexOf(uri) > 0, 'the picture is not in the texture');
+        for (const [el, cls] of [['fire', 'brawler'], ['ice', 'technician'], ['ground', 'mage']]) { const x = J(`cardArtMixSvg(${JSON.stringify(el)}, ${JSON.stringify(cls)}, "golem")`), two = J(`cardArtMixSvg(${JSON.stringify(el)}, ${JSON.stringify(cls)})`), body = two.slice(two.indexOf('>') + 1);
+            ok(x.slice(-body.length) === body, el + ' ' + cls + ': the element and class layers changed, or are not on top'); ok(x.indexOf(img) > 0 && x.indexOf(img) < x.length - body.length, el + ' ' + cls + ': the stone is not under them'); ok(x.indexOf('opacity="' + J('CARD_ART.speciesUnder.golem') + '"') > 0, 'its opacity'); }
     });
     await check('every backdrop with a species is the approved one (design/ui-mocks/part2-looks-art.js backdrop3, "small"), for each element, class and species (90), bar 0.38 written for .38 and an xlink:href beside the href', () => {
         const bad = J(`(function(){ const out = []; for (const el of CARD_ART_ELEMENTS) for (const cls of CARD_ART_CLASSES) for (const sp of CARD_ART_SPECIES.filter(x => x !== 'golem')) {   // golem: no approved mock yet, provisional

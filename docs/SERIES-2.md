@@ -52,7 +52,7 @@ Each card is an **item** with its own 3D look (the "3D look" column). The looks 
 
 ## Who wears what
 
-- A **species card** is worn by a follower of that species. Every evolved form has its species (js/cards.js `EQUIP_FORM_SUBCLASS`): Quillstone, Seeper, the Electro Skink and the Blight Spider are Spine-legged (the Crustacean, renamed in build `2026-11-08h`: the owner, "Also, I want to rename the crustaceans to spine-legged to include electroskink and the toxic spider"), for example, and Jelly Ram, Rift Mimic and Goo Proxy are Jellies.
+- A **species card** is worn by a follower of that species. Every evolved form has its species (js/cards.js `EQUIP_FORM_SUBCLASS`): Seeper, the Electro Skink and the Blight Spider are Spine-legged (the Quillstone was too, till it became a GOLEM, 2026-12-25: `QUILLSTONE-GOLEM.md`) (the Crustacean, renamed in build `2026-11-08h`: the owner, "Also, I want to rename the crustaceans to spine-legged to include electroskink and the toxic spider"), for example, and Jelly Ram, Rift Mimic and Goo Proxy are Jellies.
 - A **class card** is worn by a follower of that class.
 - An egg has no species until it evolves, so it can wear class cards only. A species card says why it does not fit ("FOR JELLIES · EVOLVE FIRST").
 

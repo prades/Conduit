@@ -147,13 +147,13 @@ function measure(w, h, query, seed) {
         same(r.handFull, 3, 'the hand'); same(r.fullTakes, false, 'a full hand takes it'); same(r.fullWhy, 'NOT IN YOUR HAND', 'a full hand'); same(r.fullPut, false, 'it went on'); same(r.slots2.join(), 'test_fire,', 'the slots changed'); same(r.hand2.length, 3, 'the hand changed');
     });
     await check('SWITCH: on a follower with two cards, the card goes in place of the one in that slot, which comes off and stays in the hand; the same card twice, or one that does not fit, changes nothing', () => {
-        const r = J(`(function(){ followers.length = 0; equipHand = []; equipFound = []; equipDevSet('on'); ['test_fire', 'test_brawler', 'test_crustacean'].forEach(id => { equipOwnedSet().add(id); equipHandAdd(id); }); equipFound.push('test_ice');
-            const f = __mk('fire', 'brawler', 'quillstone'); equipPut(f, 0, 'test_fire'); equipPut(f, 1, 'test_brawler'); const a = { before: equipSlots(f) };
-            a.why = equipNowWhyNot(f, 1, 'test_crustacean'); a.put = equipNowPut(f, 1, 'test_crustacean'); a.after = equipSlots(f); a.offInHand = equipInHand('test_brawler'); a.offWorn = equipWearers('test_brawler');
-            a.twice = equipNowWhyNot(f, 0, 'test_crustacean'); a.twicePut = equipNowPut(f, 0, 'test_crustacean'); a.ice = equipNowWhyNot(f, 0, 'test_ice'); a.end = equipSlots(f); return a; })()`);
-        same(r.before.join(), 'test_fire,test_brawler', 'set up'); same(r.why, null, 'the switch is refused'); same(r.put, true, 'the switch'); same(r.after.join(), 'test_fire,test_crustacean', 'after the switch');
+        const r = J(`(function(){ followers.length = 0; equipHand = []; equipFound = []; equipDevSet('on'); ['test_fire', 'test_brawler', 'ember_plating'].forEach(id => { equipOwnedSet().add(id); equipHandAdd(id); }); equipFound.push('test_ice');
+            const f = __mk('fire', 'brawler', 'quillstone'); equipPut(f, 0, 'test_fire'); equipPut(f, 1, 'test_brawler'); const a = { before: equipSlots(f) };   /* (the card switched in: EMBER PLATING, a fire card; the spine-legged test card till the Quillstone became a GOLEM, 2026-12-25) */
+            a.why = equipNowWhyNot(f, 1, 'ember_plating'); a.put = equipNowPut(f, 1, 'ember_plating'); a.after = equipSlots(f); a.offInHand = equipInHand('test_brawler'); a.offWorn = equipWearers('test_brawler');
+            a.twice = equipNowWhyNot(f, 0, 'ember_plating'); a.twicePut = equipNowPut(f, 0, 'ember_plating'); a.ice = equipNowWhyNot(f, 0, 'test_ice'); a.end = equipSlots(f); return a; })()`);
+        same(r.before.join(), 'test_fire,test_brawler', 'set up'); same(r.why, null, 'the switch is refused'); same(r.put, true, 'the switch'); same(r.after.join(), 'test_fire,ember_plating', 'after the switch');
         same(r.offInHand, true, 'the card switched off left the hand'); same(r.offWorn, 0, 'the card switched off is still worn');
-        same(r.twice, 'ALREADY ON ITS OTHER SLOT', 'the same card twice'); same(r.twicePut, false, 'put twice'); ok(/^FOR ICE/.test(r.ice), 'a card that does not fit: ' + r.ice); same(r.end.join(), 'test_fire,test_crustacean', 'the slots at the end');
+        same(r.twice, 'ALREADY ON ITS OTHER SLOT', 'the same card twice'); same(r.twicePut, false, 'put twice'); ok(/^FOR ICE/.test(r.ice), 'a card that does not fit: ' + r.ice); same(r.end.join(), 'test_fire,ember_plating', 'the slots at the end');
     });
     await check('a Player card goes on you ("you", YOUR SLOT 1 or 2); a card attack goes in the SPECIAL ATTACK slot of a follower of its form', () => {
         const r = J(`(function(){ followers.length = 0; equipHand = []; equipFound = []; equipPlayer = [null, null]; equipOwnedSet().add('test_player_a'); const a = { you: equipNowPut('you', 1, 'test_player_a'), slots: equipPlayer.slice(), hand: equipInHand('test_player_a') };

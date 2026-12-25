@@ -57,6 +57,7 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
         sameJSON(S.elemental, { weak: ['earthquake', 'projectile'], resist: ['slashing', 'piercing'] }, 'elemental');
         sameJSON(S.drone, { weak: ['crushing', 'elemental'], resist: ['piercing', 'projectile'] }, 'drone');
         sameJSON(S.jelly, { weak: ['slashing', 'elemental'], resist: ['crushing', 'projectile'] }, 'jelly');
+        sameJSON(S.golem, { weak: ['crushing', 'earthquake'], resist: ['piercing', 'projectile'] }, 'golem ("cracked by force", the owner, 2026-12-25)');
     });
     check('every form in the game has its attacks; every retired form maps to a form that is not retired', () => {
         const r = J(`(function(){ const miss = [], bad = []; for (const k in EVOLUTIONS) { const d = EVOLUTIONS[k]; if (d.legacy) { const to = DMG_RETIRED[k]; if (!to || !EVOLUTIONS[to] || EVOLUTIONS[to].legacy) bad.push(k); } else if (!DMG_FORM[k]) miss.push(k); } return { miss, bad }; })()`);
@@ -149,17 +150,17 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
             return { got: dmgApply(__tgt({ isFollower: true, team: 'red', evolved: 'gooproxy' }), 10, s, 'electric', DMG_HIT_SHOT), want: k * 0.25 * 10 + k * 0.75 * 15 * 1.75 }; })()`);
         near(r.got, r.want, 'a GOO PROXY (a jelly, weak to Elemental; a spider that resisted it till the creatures went, 2026-12-11): only the Elemental part is moved', 1e-9);
     });
-    check('a follower is hit by its subclass\'s row (QUILLSTONE, spine-legged, resists Slashing); an egg by none', () => {
-        const r = J(`(function(){ const ant = { team: 'red' }; return { quill: dmgApply({ isFollower: true, evolved: 'quillstone', role: 'brawler' }, 10, ant, null, { type: 'slashing' }), egg: dmgApply({ isFollower: true, role: 'brawler' }, 10, ant, null, { type: 'slashing' }) }; })()`);
+    check('a follower is hit by its subclass\'s row (QUILLSTONE, a GOLEM since 2026-12-25 and spine-legged before, both resisting Piercing; GOLEM\'s own row since 2026-12-25 does not resist Slashing); an egg by none', () => {
+        const r = J(`(function(){ const ant = { team: 'red' }; return { quill: dmgApply({ isFollower: true, evolved: 'quillstone', role: 'brawler' }, 10, ant, null, { type: 'piercing' }), egg: dmgApply({ isFollower: true, role: 'brawler' }, 10, ant, null, { type: 'piercing' }) }; })()`);
         near(r.quill, 7, 'resisted', 1e-9); near(r.egg, 10, 'an egg has no row', 1e-9);
     });
 
     group('THE OTHERS (docs/COMBAT.md §7.8)');
     check('an enemy with an element splits its hit half and half; one without is all physical', () => {
         const r = J(`(function(){ const tgt = { isFollower: true, evolved: 'quillstone', role: 'brawler', element: 'fire' };
-            return { plain: dmgApply(tgt, 10, { team: 'red' }, null, { type: 'slashing' }), toxic: dmgApply(tgt, 10, { team: 'red', element: 'toxic' }, null, { type: 'slashing' }) }; })()`);
-        near(r.plain, 7, 'all Slashing, resisted', 1e-9);
-        near(r.toxic, 5 * 0.7 + 5 * 1.75, 'half Slashing (resisted), half toxic (toxic beats fire)', 1e-9);
+            return { plain: dmgApply(tgt, 10, { team: 'red' }, null, { type: 'piercing' }), toxic: dmgApply(tgt, 10, { team: 'red', element: 'toxic' }, null, { type: 'piercing' }) }; })()`);   // (Piercing: the QUILLSTONE, a GOLEM, resists it; Slashing till GOLEM's row, 2026-12-25)
+        near(r.plain, 7, 'all Piercing, resisted', 1e-9);
+        near(r.toxic, 5 * 0.7 + 5 * 1.75, 'half Piercing (resisted), half toxic (toxic beats fire)', 1e-9);
     });
     check('the player\'s hits are all of their type: the gun\'s Projectile on a THUNDERHEAD (weak to Projectile; a moth till the creatures went, 2026-12-11); ARC WARDEN\'s zap all Elemental (electric on a water STATIC ORB, weak to Elemental). The lash\'s Slashing and the punch\'s Crushing went with them (build 2026-11-17at)', () => {
         const r = J(`(function(){ const me = { isPlayer: true, team: 'green' };
@@ -171,19 +172,19 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
     });
 
     group('THE STATS (docs/COMBAT.md §7.6, §7.7)');
-    check('each form\'s lean, by the rule (Elemental species +1, spine-legged and mollusk −1, an Elemental main attack +1 more)', () => {
+    check('each form\'s lean, by the rule (Elemental species +1, GOLEM +1 provisionally, spine-legged and mollusk −1, an Elemental main attack +1 more; the QUILLSTONE a GOLEM since 2026-12-25, −1 before)', () => {
         const L = J(`(function(){ const o = {}; for (const k in DMG_FORM) o[k] = dmgLean({ evolved: k }); return o; })()`);
-        sameJSON(L, { quillstone: -1, maw: 1, staticorb: 0, electroskink: -1, jellyram: 0, seeper: -1, mimic: 0, thunderhead: 2, voidstar: 0, embercowl: 2, rimestar: 0, hornshell: -1, rotshard: 1, coralcrab: 1, sundew: -1, shrub: 2, hammerslug: -1, gooproxy: 0, thermite: 0, blightspider: -1, hovershell: 0, igloo: 1, hydrastone: 1, tidestrider: -1, divepod: 0, dustjaw: -1, adobe: 2, dustfeeler: -1 }, 'the leans');   // (the GROUND forms: a Mollusk, an Elemental with an Elemental main attack, a Spine-legged; the owner, 2026-12-12)   // (the water forms: Elemental, Spine-legged, Drone; the owner, 2026-11-29)   // (the THORNWHIP, BLOOM's Mage: Elemental, and an Elemental SEED SHOT, build 2026-11-08j)
+        sameJSON(L, { quillstone: 1, maw: 1, staticorb: 0, electroskink: -1, jellyram: 0, seeper: -1, mimic: 0, thunderhead: 2, voidstar: 0, embercowl: 2, rimestar: 0, hornshell: -1, rotshard: 1, coralcrab: 1, sundew: -1, shrub: 2, hammerslug: -1, gooproxy: 0, thermite: 0, blightspider: -1, hovershell: 0, igloo: 1, hydrastone: 1, tidestrider: -1, divepod: 0, dustjaw: -1, adobe: 2, dustfeeler: -1 }, 'the leans');   // (the GROUND forms: a Mollusk, an Elemental with an Elemental main attack, a Spine-legged; the owner, 2026-12-12)   // (the water forms: Elemental, Spine-legged, Drone; the owner, 2026-11-29)   // (the THORNWHIP, BLOOM's Mage: Elemental, and an Elemental SEED SHOT, build 2026-11-08j)
         ok(J(`dmgLean({})`) === 0, 'an egg has none');
     });
-    check('evolving raises SP.ATK by EVOLVE_MULT too, and the lean tilts the evolved stats (THUNDERHEAD toward SP.ATK, QUILLSTONE toward ATK)', () => {
+    check('evolving raises SP.ATK by EVOLVE_MULT too, and the lean tilts the evolved stats (THUNDERHEAD two steps toward SP.ATK, QUILLSTONE one, a GOLEM since 2026-12-25: it leaned toward ATK as a spine-legged form)', () => {
         const r = J(`(function(){ const mk = (el, type, pers, evo) => { spawnFollowerAtCrystal(el, type); const f = followers[followers.length - 1]; f.personality = pers; f.base = applyPersonality(pers); f.level = 10; f.evolved = evo ? evolutionFor(f).id : null; _applyFollowerLevel(f, true); const s = { a: f.stats.attack, s: f.stats.specialAttack, form: f.evolved }; return s; };
             return { egg: mk('electric', 'sniper', 'cunning', false), thunder: mk('electric', 'sniper', 'cunning', true), eggB: mk('fire', 'brawler', 'aggressive', false), quill: mk('fire', 'brawler', 'aggressive', true) }; })()`);
         ok(r.thunder.form === 'thunderhead' && r.quill.form === 'quillstone', 'the forms');
         near(r.thunder.s, Math.round(Math.round(r.egg.s * 1.25) * 1.2), 'THUNDERHEAD\'s SP.ATK: ×1.25, then +20%', 0);
         near(r.thunder.a, Math.round(Math.round(r.egg.a * 1.25) * 0.8), 'THUNDERHEAD\'s ATK: ×1.25, then −20%', 0);
-        near(r.quill.a, Math.round(Math.round(r.eggB.a * 1.25) * 1.1), 'QUILLSTONE\'s ATK: ×1.25, then +10%', 0);
-        near(r.quill.s, Math.round(Math.round(r.eggB.s * 1.25) * 0.9), 'QUILLSTONE\'s SP.ATK: ×1.25, then −10%', 0);
+        near(r.quill.a, Math.round(Math.round(r.eggB.a * 1.25) * 0.9), 'QUILLSTONE\'s ATK: ×1.25, then −10%', 0);
+        near(r.quill.s, Math.round(Math.round(r.eggB.s * 1.25) * 1.1), 'QUILLSTONE\'s SP.ATK: ×1.25, then +10%', 0);
     });
 
     group('THE WORDS, AND WHAT KEEPS THE OLD RULE');
@@ -329,9 +330,9 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
         ok(J(`elementsFound().indexOf('ground') < 0 && elementsOwned().indexOf('ground') < 0 && recruitElementPool().indexOf('ground') < 0`), 'GROUND is still not found: no player can get one (its card since stage 4, never dealt: the check above)');
         sameJSON(J(`['dustjaw', 'adobe', 'dustfeeler'].map(id => [typeof ENERGY_COSTS !== 'undefined' && !!ENERGY_COSTS[id], typeof TECH_ABILITIES !== 'undefined' && !!TECH_ABILITIES.ground])`), [[true, false], [true, false], [true, false]], 'a card-battle cost for all three (stage 3, their turns), and no Technician utility yet');
     });
-    check('their damage types, tags, rows and leans: the bite Piercing, the gravel Elemental, the blast Projectile; DUSTJAW\'s second attack Earthquake (stage 3: "Damages enemies from under"), ADOBE\'s too (its BOULDER: "earthquake damage to tiles around it"), DUST FEELER with no second type yet (an alt reads as the main); THEIR SPECIES TAGS, the owner\'s picks (2026-12-12): DUSTJAW a Mollusk, ADOBE an Elemental, DUST FEELER Spine-legged, each with its species\' two weaknesses and two resistances and its lean (−1, +2 with ADOBE\'s Elemental main attack, −1)', () => {
+    check('their damage types, tags, rows and leans: the bite Piercing, the gravel Elemental, the blast Projectile; DUSTJAW\'s second attack Earthquake (stage 3: "Damages enemies from under"), ADOBE\'s too (its BOULDER: "earthquake damage to tiles around it"), DUST FEELER with no second type yet (an alt reads as the main); THEIR SPECIES TAGS, the owner\'s picks (2026-12-12): DUSTJAW a Mollusk, ADOBE an Elemental (a GOLEM since 2026-12-24, its row GOLEM\'s own since 2026-12-25), DUST FEELER Spine-legged, each with its species\' two weaknesses and two resistances and its lean (−1, +2 with ADOBE\'s Elemental main attack, −1)', () => {
         const r = J(`['dustjaw', 'adobe', 'dustfeeler'].map(id => { const row = dmgRow({ isFollower: true, evolved: id }); return [dmgFormType({ evolved: id, role: EVOLUTIONS[id].role }, 'main'), dmgFormType({ evolved: id, role: EVOLUTIONS[id].role }, 'alt'), dmgSubclass({ evolved: id }), dmgLean({ evolved: id }), row ? row.weak.join() : null, row ? row.resist.join() : null]; })`);
-        sameJSON(r, [['piercing', 'earthquake', 'mollusk', -1, 'slashing,piercing', 'crushing,earthquake'], ['elemental', 'earthquake', 'golem', 2, 'earthquake,projectile', 'slashing,piercing'], ['projectile', 'projectile', 'spinelegged', -1, 'crushing,earthquake', 'slashing,piercing']], 'types, tag, lean, weak to, resists');
+        sameJSON(r, [['piercing', 'earthquake', 'mollusk', -1, 'slashing,piercing', 'crushing,earthquake'], ['elemental', 'earthquake', 'golem', 2, 'crushing,earthquake', 'piercing,projectile'], ['projectile', 'projectile', 'spinelegged', -1, 'crushing,earthquake', 'slashing,piercing']], 'types, tag, lean, weak to, resists');
         const w = J(`(function(){ const s = __src({ element: 'ground', evolved: 'dustjaw' }), t = __tgt(), kk = 10 / 20 * dmgNorm(s, 'atk', 0.5); return { got: dmgApply(t, 10, s, 'ground', DMG_HIT_MAIN), want: kk * 0.5 * 20 + kk * 0.5 * 10 }; })()`);
         near(w.got, w.want, 'DUSTJAW\'s bite splits as every follower\'s hit', 1e-9);
         const m = J(`(function(){ const s = __src({ element: 'ground', evolved: 'dustjaw' }), base = dmgApply(__tgt(), 10, s, 'ground', DMG_HIT_MAIN), on = el => dmgApply(__tgt({ isFollower: true, element: el }), 10, s, 'ground', DMG_HIT_MAIN) / base; return [on('fire'), on('electric'), on('water'), on('ice'), on('flux')]; })()`);
@@ -342,8 +343,8 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
             const arm = o.adobe; GROUND_MOVES.armour.adobe = 0; o.adobe = DMG_TYPES.map(t => +(dmgApply({ isFollower: true, evolved: 'adobe', role: 'sniper' }, 10, ant, null, { type: t }) / dmgApply({ isFollower: true, role: 'sniper' }, 10, ant, null, { type: t })).toFixed(3)); GROUND_MOVES.armour.adobe = 1;
             return { types: DMG_TYPES.join(), o: o, arm: arm }; })()`);
         ok(r.types === 'slashing,piercing,projectile,crushing,earthquake,elemental', 'the six types, in order: ' + r.types);
-        sameJSON(r.o, { dustjaw: [1.75, 1.75, 1, 0.7, 0.7, 1], adobe: [0.7, 0.7, 1.75, 1, 1.75, 1], dustfeeler: [0.7, 0.7, 1, 1.75, 1.75, 1] }, 'DUSTJAW (Mollusk): weak to Slashing and Piercing, resists Crushing and Earthquake; ADOBE (Elemental): weak to Earthquake and Projectile, resists Slashing and Piercing; DUST FEELER (Spine-legged): weak to Crushing and Earthquake, resists Slashing and Piercing');
-        sameJSON(r.arm, [0.49, 0.49, 1.75, 0.7, 1.75, 1], 'ADOBE with its BRICK ARMOUR: Slashing and Piercing ×0.7 twice, Crushing ×0.7');
+        sameJSON(r.o, { dustjaw: [1.75, 1.75, 1, 0.7, 0.7, 1], adobe: [1, 0.7, 0.7, 1.75, 1.75, 1], dustfeeler: [0.7, 0.7, 1, 1.75, 1.75, 1] }, 'DUSTJAW (Mollusk): weak to Slashing and Piercing, resists Crushing and Earthquake; ADOBE (a GOLEM: "cracked by force", 2026-12-25): weak to Crushing and Earthquake, resists Piercing and Projectile; DUST FEELER (Spine-legged): weak to Crushing and Earthquake, resists Slashing and Piercing');
+        sameJSON(r.arm, [0.7, 0.49, 0.7, 1.225, 1.75, 1], 'ADOBE with its BRICK ARMOUR: Slashing ×0.7, Piercing ×0.7 twice, Crushing ×1.75 then ×0.7');
     });
     check('each everyday hit slows on a quarter of its hits (PRIMARY_STATUS), as a primary attack\'s status: ×0.6 speed for 120 frames, the game\'s own SLOWED; the numbers of the hits the agent\'s (0.55 and 0.45 x attack, the other Brawlers\' and Technicians\')', () => {
         const r = J(`(function(){ const out = {}; for (const id of ['dustjaw', 'adobe', 'dustfeeler']) { const src = __src({ team: 'green', power: 10, evolved: id, element: 'ground', role: EVOLUTIONS[id].role }); let n = 0;
