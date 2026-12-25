@@ -225,7 +225,7 @@ function _dkPasser(f) {   // PASSES IT ON: whose discount a MODIFY card on f wou
 }
 function diceKitCost(f, kind, id, n) {
     if (!_dkOn() || !(n > 0)) return n;
-    if (kind === "ult") { const s = _dkSt(f); return s.calm === _cb.round ? Math.max(1, n - DICE_KIT.calm) : n; }
+    if (kind === "ult") { const s = _dkSt(f); return s.calm === _cb.round ? Math.max(typeof ULT_COST_LEAST === "number" ? ULT_COST_LEAST : 1, n - DICE_KIT.calm) : n; }
     const C = kind === "chance" ? CARD_CHANCE[id] : null; if (!C) return n;
     if (C.guard && _dkFace(f, "closedearly", true)) return 0;
     if (C.res && _dkFace(f, "carvedin", true)) return n - 1;

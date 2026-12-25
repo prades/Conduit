@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
+### Build `2026-11-17um` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17ul`) · THE ULTIMATES' PRICES HALVED
+- **The ask** (the owner): "One per follower", of how many a battle should see; "as long as the ultimates don't do too much damage, I think it'd be fine if you lowered the threshold".
+- **Changed:** an Ultimate costs 3, 4 or 5 energy (5 and 6, 7 and 8, 9 before), never under 2 by its discounts (`js/cardbattle.js` `ENERGY_COSTS`, `ULT_COST_LEAST`). The robots' the same.
+- **METEOR RAIN** (EMBER HOOD) in a card battle: each rock ×0.3 of its special attack; it was the real-time ×6.5, a knockout for anyone hit (`js/elements.js` `ULT_METEOR.cardMult`, the agent's, PROVISIONAL).
+- **Measured** (`tests/cardbattle.js`'s harness, scripted players): the others' Ultimates do 0 to 5 basic hits to an enemy as they land; METEOR RAIN 2.9 then, 4.5 in all. 40 fights of a player who saves for them: 0 Ultimates at the old prices, 0.68 a fight at the new. The goal of one a follower is not reached: a round's energy, not the deck's 12, holds it back.
+- **Not verified:** played by a person; an iPad.
+
 ### Build `2026-11-17ul` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17uk`) · DICE LEVELS WITH SHARDS, A ROLL LASTS UNTIL THE NEXT, ENERGY BACK IN THE DECK
 - **The ask** (the owner): "put the energy back into the deck. But your followers draw it out systematically"; "whenever you roll the dice, the effect lasts for until you roll the dice again"; "upgrade the followers' dice outside of the battle [...] 50 to 100 shards each upgrade"; "Approve the list and both suggestions, start building".
 - **Energy:** the deck's energy is a battle's supply, pulled by your followers in squad order; spent, it is gone till the battle ends. Robots the same. What is left shows over your bank and on the robot's card.
