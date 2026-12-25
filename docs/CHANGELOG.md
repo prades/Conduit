@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-24
 
+### Build `2026-11-17td` · branch `golem-species` (off main `sx`; local only, not pushed, not merged) · GOLEM SPECIES + MOLLUSK D10
+- **The ask** (owner 2026-12-24): Igloo Skater, Adobe, Hydra Stone, Rotshard and Stonepetal (from spine-legged) change to the new **GOLEM** species; golem gets the **D6**. Mollusk shares the **D10** (expert verdict: hard shell vs jelly soft gel, d12 saved). Dice mapping corrected to the real species table (`EQUIP_FORM_SUBCLASS`: spine-legged 6, mollusk 6, elemental 4, drone 4, jelly 3, golem 5); drone **d12 gunmetal** with LOCK-ON signature (expert).
+- **What is in:** golem d6 stone block, signature **ANCHOR** (rooted, cannot be displaced — battle push/pull, knockback, vortex pull refuse it); mollusk d10 hard shell; expert behavior layouts exact for both (20 layouts total); THE SHAPES strip five species; roster species filter/group/tag read GOLEM (sixth subclass; damage row/lean provisionally the elemental ones all four had; stone colour/texture/emblem provisional; no golem species equip cards yet). Full account: docs/DICE-CORE.md.
+- **Not verified:** human playtest / iPad.
+
+
 ### Build `2026-11-17sx` · branch `roster-large-dice-inspect` (amends `sv`; local only, not pushed, not merged) · ROSTER FITS THE TOP ELEMENTS
 - **The ask** (owner, 2026-12-24, of `sv`): "make it fit the top elements so the menu doesn't appear smaller than them."
 - **Built:** roster pane always full command-center width (header/squad/filter row width, edges aligned), cards stretch proportionately to fill it exactly (1fr columns, aspect ~2.35, height adjusts to room), picture/name/tags/equip/DICE › scale with card height (cqh), little white space, no empty interior. Uneven group counts leave inherent empty slots in the short section.

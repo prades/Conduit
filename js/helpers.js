@@ -109,7 +109,7 @@ function unitsNear(x, r) {
 // singularity). They still take the damage and the slow; they just cannot be
 // dragged in and held.
 function vortexPullImmune(a) {
-    return !!a && (!!a.isBoss || (typeof groundFixed === "function" && groundFixed(a)));   // (ANCHORED, DUSTJAW: it stands in the ground; and one held in its SINKHOLE in real time: js/groundmoves.js)
+    return !!a && (!!a.isBoss || (typeof groundFixed === "function" && groundFixed(a)) || (typeof diceAnchored === "function" && diceAnchored(a)));   // (ANCHORED DUSTJAW / DICE ANCHOR: rooted, no pull)
 }
 
 function isNeutralBystander(a) {
@@ -218,7 +218,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (target.untargetable) return;   // underground: nothing reaches it
     if (target._consume && typeof consumeGuard === "function") amount = consumeGuard(target, amount);   // (SUNDEW holding a catch: 75% less, js/elements.js)
     if (!isReflected && !fixed && source && source !== target && amount > 0 && typeof diceFumbleRecoil === "function") diceFumbleRecoil(source);   // (DICE hurtful FUMBLE: recoil on attacking, before PHASE/block can dodge it; once a round, floors at 1 HP)
-    if (!isReflected && source && source !== target && typeof dicePhaseEat === "function" && dicePhaseEat(target)) {   // (DICE PHASE: the first targeted hit slips through it)
+    if (!isReflected && source && source !== target && !(typeof diceLockOn === "function" && diceLockOn(source)) && typeof dicePhaseEat === "function" && dicePhaseEat(target)) {   // (DICE PHASE: first targeted hit slips through; LOCK-ON cannot be avoided)
         if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: target.x, y: target.y, text: "PHASED", color: "#b9a7ff", size: 13, life: 60, vy: -0.04 }); return; }
     if (!isReflected && source && target.isFollower === true && typeof cardBattleCover === "function") { const _cv = cardBattleCover(target, source); if (_cv) return applyDamage(_cv, amount, source, element, isReflected, fixed, hit); }   // (COVER, a chance card: the follower beside it takes this hit)
     let _cm = typeof cardBattleMod === "function" ? cardBattleMod(source, target, hit) : null;
@@ -248,7 +248,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
       if (!isReflected && source && typeof equipTacticBlocked === "function") {   // THE TACTIC CARDS (js/cards.js EQUIP_TACTICS): THORNS and BRACED on a blocked hit; BULWARK for the follower beside a blocker
           if (amount < _a0 && typeof followerBlocking === "function" && followerBlocking(target)) amount = equipTacticBlocked(target, source, _a0, amount);
           else if (amount === _a0 && target.isFollower === true) amount = equipTacticIn(target, source, amount); } }   // (BLOCK: half while it blocks, js/npc.js; not on top of SHELL GUARD's half)
-    if (!isReflected && !fixed && typeof diceIncomingCut === "function") amount *= diceIncomingCut(target);   // (DICE guard faces: BLOCK/SHELL/ABSORB/WOBBLE/STING/DRAW-IN)
+    if (!isReflected && !fixed && typeof diceIncomingCut === "function") amount *= diceIncomingCut(target, source);   // (DICE guard faces; LOCK-ON bypasses WOBBLE)
     if (target.frozen) return;
     if (target.invulnerable && target.invulnerable > 0) return;
     if (target.smokeForm > 0 && Math.random() < (target.smokeEvasion||0.75)) return;
