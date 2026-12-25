@@ -42,18 +42,18 @@ const CARD_ART = {
     tint: 0.5, tintAlpha: 0.8,         // a follower's class texture: its element's colour taken this far to white, at this opacity
     roles: { brawler: "brawler", sniper: "mage", camper: "technician", hybrid: "brawler" },   // a follower's role (js/species.js) and its class texture
     // the band each texture shows on a wide card: its top, in the 300 x 420 drawing (the flames' feet and tips, the brawler's strike, the facets' middle; a species' from 60, as approved)
-    band: { fire: 118, toxic: 20, flux: 62, core: 0, ice: 0, electric: 40, brawler: 22, mage: 110, technician: 0, spinelegged: 60, mollusk: 60, elemental: 60, drone: 60, jelly: 60 },
+    band: { fire: 118, toxic: 20, flux: 62, core: 0, ice: 0, electric: 40, brawler: 22, mage: 110, technician: 0, spinelegged: 60, mollusk: 60, elemental: 60, drone: 60, jelly: 60, golem: 60 },
     gem: { ry: 32, rx: -14 }, cube: { ry: 38, rx: -26 },   // how the crystal and the cube are turned (degrees), as the canvas's CSS
     objScale: 0.75,                    // the crystal and the cube are drawn at the card's size against the canvas's (a 225 px card for its 300)
     // THE SPECIES (approved 2026-11-06): each one's colour (CHITIN AMBER, NACRE, PRISM WHITE, GUNMETAL, GEL ORCHID), and how its texture lies on a follower
-    species: { spinelegged: "#e7ad78", mollusk: "#e3d6ff", elemental: "#f2f7ff", drone: "#b6c4d6", jelly: "#e39cff" },
+    species: { spinelegged: "#e7ad78", mollusk: "#e3d6ff", elemental: "#f2f7ff", drone: "#b6c4d6", jelly: "#e39cff", golem: "#c9b18c" },   // golem STONE (owner 2026-12-24 species; colour/texture/emblem the agent's, provisional)
     speciesAlpha: 0.38,                      // a follower's species layer, at this opacity over its element's and its class's
     speciesHalf: { spinelegged: "cuAll" },    // laid at half its size: this drawing (its id) twice across the band
     speciesInElement: { elemental: true },   // laid in the follower's element's colour, not the species' own
 };
 const CARD_ART_ELEMENTS = ["fire", "electric", "ice", "flux", "core", "toxic", "blossom", "water", "ground"];   // (ground: docs/GROUND-LINE.md §5.8, its stage 4, its texture and emblem the agent's, PROVISIONAL)   // (water: docs/WATER-LINE.md stage 4, its texture and emblem the agent's, PROVISIONAL)   // (blossom: BLOOM, js/config.js; its texture and emblem since build 2026-11-08i, approved 2026-11-08)
 const CARD_ART_CLASSES = ["brawler", "mage", "technician"];
-const CARD_ART_SPECIES = ["spinelegged", "mollusk", "elemental", "drone", "jelly"];   // js/cards.js EQUIP_SUBCLASSES
+const CARD_ART_SPECIES = ["spinelegged", "mollusk", "elemental", "drone", "jelly", "golem"];   // js/cards.js EQUIP_SUBCLASSES
 
 // ── small helpers ──
 let _caSeed = 1;
@@ -390,6 +390,28 @@ const _CA_TEX = {
             + '<g fill="url(#jeG)" stroke="currentColor" stroke-opacity=".22" stroke-width="1.1">' + body + "</g>"
             + '<g fill="currentColor" fill-opacity=".16">' + nuclei + "</g></g>";
     },
+    // GOLEM: cut stone blocks. Big ashlar blocks in offset courses, chisel seams, cracks and grit (agent's, provisional).
+    golem() {
+        _caSeed = 97;
+        let blocks = "", seams = "", cracks = "", grit = "";
+        for (let row = 0, y = -20; y < 440; row++, y += 62) {
+            let x = row % 2 ? -70 : -10;
+            while (x < 320) { const w = 86 + _caRnd() * 70;
+                blocks += '<rect x="' + Math.round(x + 2) + '" y="' + (y + 2) + '" width="' + Math.round(w - 4) + '" height="58" rx="5"/>';
+                seams += "M" + Math.round(x) + " " + y + "V" + (y + 62);
+                x += w; }
+            seams += "M0 " + y + "H300";
+        }
+        for (let k = 0; k < 14; k++) { let x = _caRnd() * 300, y = _caRnd() * 420, d = "M" + Math.round(x) + " " + Math.round(y);
+            for (let i = 0; i < 4; i++) { x += (_caRnd() - .5) * 46; y += 12 + _caRnd() * 22; d += "L" + Math.round(x) + " " + Math.round(y); } cracks += '<path d="' + d + '"/>'; }
+        for (let k = 0; k < 240; k++) grit += '<circle cx="' + Math.round(_caRnd() * 300) + '" cy="' + Math.round(_caRnd() * 420) + '" r="' + (0.7 + _caRnd() * 1.6).toFixed(1) + '"/>';
+        return '<g id="goAll"><rect width="300" height="420" fill="currentColor" fill-opacity=".05"/>'
+            + '<g fill="currentColor" fill-opacity=".1">' + blocks + "</g>"
+            + '<path fill="none" stroke="#000" stroke-opacity=".34" stroke-width="2.4" d="' + seams + '"/>'
+            + '<path fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="1" d="' + seams + '" transform="translate(0 2.4)"/>'
+            + '<g fill="none" stroke="#000" stroke-opacity=".3" stroke-width="1.3" stroke-linecap="round">' + cracks + "</g>"
+            + '<g fill="currentColor" fill-opacity=".22">' + grit + "</g></g>";
+    },
 };
 const _caTexMemo = {};
 function cardArtTexture(key) { if (!_CA_TEX[key]) return ""; if (_caTexMemo[key] === undefined) _caTexMemo[key] = _CA_TEX[key](); return _caTexMemo[key]; }
@@ -496,6 +518,10 @@ const CARD_ART_EMBLEMS = {
         const band = []; for (let a = 200; a <= 252; a += 4) band.push([16 + 9.6 * Math.cos(a * Math.PI / 180), 16.5 + 9.6 * Math.sin(a * Math.PI / 180)]);
         for (let a = 252; a >= 200; a -= 4) band.push([16 + 8 * Math.cos(a * Math.PI / 180), 16.5 + 8 * Math.sin(a * Math.PI / 180)]);
         return d + _caPoly(band, false);
+    } },
+    golem: { col: "#c9b18c", d() {   // a stone block figure: square head with an eye slit, broad block shoulders, seam cuts
+        return _caPoly([[10,2],[22,2],[22,12],[10,12]], true) + _caPoly([[4,15],[28,15],[30,30],[2,30]], true)
+            + "M12.5 7L19.5 7L19.5 9.2L12.5 9.2Z" + "M16 15L16 30L13.8 30L13.8 15Z" + "M4 22.5L28 22.5L28 24.5L4 24.5Z";
     } },
     // THE ELEMENTS, each in its colour (drawn and approved; where they show is not chosen yet: docs/OPEN-QUESTIONS.md)
     fire: { col: "#ff3d14", d() {   // a flame, its heart cut out
@@ -652,8 +678,6 @@ const CARD_ITEMS = {
                "gel_membrane", "stinger_tendril", "nematocyst", "amorphous_body",   // the Jelly's four: "Approve all four" (live since build 2026-11-07u)
                "spare_parts_kit", "capacitor_bank", "field_multitool", "double_cell"],   // the Technician's four: "Approve all four" (live since build 2026-11-07v). Every built card has its item now, bar the Brawler's three (skipped)
 };
-// THE CUT OF 2026-12-04, built 2026-12-21 (js/cards.js EQUIP_RETIRED): the 21 auras are no cards, so their items (baked, approved) are off the list; their models and pictures stay in design/ and img/
-{ const isCard = id => typeof EQUIP_CARDS === "undefined" || !!EQUIP_CARDS[id]; CARD_ITEMS.ids = CARD_ITEMS.ids.filter(isCard); CARD_ITEMS.approved = CARD_ITEMS.approved.filter(isCard); }
 function cardArtItemsPreview() { try { return typeof location !== "undefined" && /[?&]cardart=items\b/.test(location.search || ""); } catch (e) { return false; } }
 // the picture of a card's item, or "" (none baked, or not approved and no preview)
 function cardArtItemUrl(c) {

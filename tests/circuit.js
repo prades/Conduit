@@ -57,10 +57,10 @@ function onePage(query, post) {
     group('WITH ?hexfloor: THE ROBOTS AND THEIR FORMS');
     check('two Carriers stand on the floor\'s walkable ground, each in its style\'s colour (fire orange, ice blue), its three capsules\' count its forms\', and no health (the owner: "they are just comrades")', () => {
         const r = HEX.J(`(function(){ circuitTick(); return circuitRobots().map(q => ({ id: q.id, col: q.col === circuitColour(q.def.style), style: q.def.style, full: q.full === circuitLineup(q).forms.length, walk: facilityWalkable(Math.round(q.x), Math.round(q.y), _fp.F), hp: 'health' in q || 'maxHealth' in q, unit: actors.indexOf(q) >= 0 })); })()`);
-        same(r.map(q => q.id).join(), 'carrier_fire,carrier_ice,brak,carrier_core,carrier_toxic,carrier_electric,carrier_flux', 'the robots (Brak, GROUND\'s robot, since its stage 5; the arena\'s four since 2026-12-18: tests/arenabots.js)'); same(r.map(q => q.style).join(), 'fire,ice,ground,core,toxic,electric,flux', 'their styles');
+        same(r.map(q => q.id).join(), 'carrier_fire,carrier_ice,brak,suds,carrier_core,carrier_toxic,carrier_electric,carrier_flux', 'the robots (Brak, GROUND\'s robot, since its stage 5; the arena\'s four since 2026-12-18: tests/arenabots.js)'); same(r.map(q => q.style).join(), 'fire,ice,ground,water,core,toxic,electric,flux', 'their styles');
         ok(r.every(q => q.col && q.full && q.walk), 'a colour, its capsules, its ground: ' + JSON.stringify(r)); ok(r.every(q => !q.hp && !q.unit), 'a robot has health or is a unit of the world');
     });
-    check('STROLL AND PAUSE (the owner, 2026-12-06: "the carriers are movable. They move around and hang out around the server room and the experiment lab"; "Fire: Server Room"; "Stroll and pause"): the Fire Carrier in the Server Room and the Ice Carrier in the Experiment Lab, from the start; with you far away each walks to another spot in its own area and makes it its home; with you near it stops and faces you', () => {
+    check('STROLL AND PAUSE (the owner, 2026-12-06: "the carriers are movable. They move around and hang out around the server room and the experiment lab"; "Fire: Server Room"; "Stroll and pause"): Toasty in the Server Room and the Ice Carrier in the Experiment Lab, from the start; with you far away each walks to another spot in its own area and makes it its home; with you near it stops and faces you', () => {
         const r = HEX.J(`(function(){ circuitTick(); const o = {}; const R = circuitRobots().filter(q => !q.rim);   /* (the arena's four roam its rim their own way: tests/arenabots.js) */ o.zones = R.map(q => !!q.zone && _ciIn(q.zone, q.x, q.y)).join(); o.areas = R.map(q => q.def.area || q.def.room).join();
             const p0 = [player.x, player.y]; player.x = -999; player.y = -999; const s0 = R.map(q => [q.x, q.y]); for (const q of R) q.rest = 0;
             let moved = R.map(() => false), inside = true; for (let i = 0; i < 4000 && !(moved.every(Boolean) && !R.some(q => q.walk)); i++) { frame++; circuitTick(); R.forEach((q, k) => { if (Math.hypot(q.x - s0[k][0], q.y - s0[k][1]) > 1) moved[k] = true; if (!_ciIn(q.zone, q.x, q.y)) inside = false; }); }
@@ -68,8 +68,8 @@ function onePage(query, post) {
             const F = R[0]; F.rest = 0; F.walk = null; frame++; circuitTick(); const w = !!F.walk; player.x = F.x + 2; player.y = F.y; const x0 = F.x, y0 = F.y; for (let i = 0; i < 60; i++) { frame++; circuitTick(); }
             o.stops = w + ':' + (Math.hypot(F.x - x0, F.y - y0) < 0.001) + ':' + (Math.abs(F.dir - Math.atan2(player.y - F.y, player.x - F.x)) < 0.01);
             player.x = p0[0]; player.y = p0[1]; return o; })()`);
-        same(r.areas, 'front_lobby,hx_lab,sd_sw_storage', 'their areas (Brak: the Underground\'s Southwest Storage)'); same(r.zones, 'true,true,true', 'each starts in its own area');
-        same(r.moved, 'true,true,true', 'with you away, each strolls'); same(r.inside, true, 'never out of its area'); same(r.home, 'true,true,true', 'each new spot its home');
+        same(r.areas, 'front_lobby,hx_lab,sd_sw_storage,sd_purification', 'their areas (Brak: the Underground\'s Southwest Storage)'); same(r.zones, 'true,true,true,true', 'each starts in its own area');
+        same(r.moved, 'true,true,true,true', 'with you away, each strolls'); same(r.inside, true, 'never out of its area'); same(r.home, 'true,true,true,true', 'each new spot its home');
         same(r.stops, 'true:true:true', 'you near: it stops and faces you');
         ok(HEX.J('circuitRobots().filter(q => !q.rim).every(q => _ciClear(q.homeX, q.homeY) && _ciOpen(q.homeX, q.homeY))'), 'every spot a Carrier settles on has room for a battle round it and no stairwell near');
     });
@@ -93,11 +93,55 @@ function onePage(query, post) {
         same(r.pool1 + ':' + r.ward1, 'true:true', 'after: GROUND in packs, its ward ready'); same(r.prize + ':' + r.ownWard, 'ward_ground:true', 'RUBBLE GUARD given'); same(r.shop, true, 'the shop sells GROUND');
         same(r.save, '["ground"]', 'kept with the save'); same(r.pool2, false, 'a save without it: none');
     });
+
+    check('SUDS, the WATER robot (the owner, 2026-12-23: in the Purification Chamber, purifying the water so the wildlife survives; beat him for a water energy card and water energy in the shop and packs; his insect quest pays a first-tier equipment card; equipment cards out of the packs): his three water forms at 7, no water energy dealt or sold before, the unlock and card on a win and again on a rematch, six insect kinds placed in wet rooms and caught by walking up, the reward choice granted once, no equipment card in any pack pool', () => {
+        const r = HEX.J(`(function(){ circuitTick(); const o = {}; const q = circuitRobots().find(x => x.id === 'suds'); if (!q) return { none: true };
+            o.room = partyRoomAt(Math.round(q.x), Math.round(q.y)) === 'sd_purification' || partyRoomCells('sd_purification').some(c => Math.hypot(c[0] - q.x, c[1] - q.y) < 0.8);
+            o.forms = q.def.forms.join() + ':' + q.def.level; o.lines = ['hello', 'challenge', 'lose', 'win', 'energy', 'unlock', 'helloAgain'].every(k => !!CIRCUIT.lines.suds[k]);
+            elementsHad = new Set(); o.pool0 = energyPackPool().indexOf('water') >= 0; o.shop0 = shopSinglesKeys().indexOf('energy:water') >= 0; o.ward0 = equipWardReady(equipCard('ward_water'));
+            o.unlock = circuitWaterUnlock(q); o.again = circuitWaterUnlock(q); o.had = [...elementsHad].join();
+            o.pool1 = energyPackPool().indexOf('water') >= 0; o.shop1 = shopSinglesKeys().indexOf('energy:water') >= 0; o.ward1 = equipWardReady(equipCard('ward_water'));
+            const e0 = energyCount('water'); q.wins = 1; const w1 = circuitWon(q, null); o.win1 = w1.energy + ':' + (energyCount('water') - e0);
+            q.wins = 2; const w2 = circuitWon(q, null); o.win2 = w2.energy + ':' + (energyCount('water') - e0);
+            o.save = JSON.stringify(facilitySaveCollect().had);
+            o.packEquip = EQUIP_PACKS.map(P => equipPackPool(P).length + '/' + equipPackDeals(P).filter(c => !equipPackIsTactic(c.id)).length).join();
+            o.packRoll = EQUIP_PACKS.map(P => { let bad = 0; for (let seed = 1; seed <= 300; seed++) for (const id of equipPackRoll(seed, P) || []) if (!equipPackIsTactic(id)) bad++; return bad; }).join();
+            o.shopEquip = shopSinglesKeys().some(k => shopKind(k) === 'equip');
+            const Q = circuitInsectState(); Q.startedAt = 0; Q.caught = ''; Q.rewardAt = 0; Q.rewardCard = '';
+            o.offer = circuitSudsTalk(q); o.offerChoices = (dialogueLines().find(l => l.key === 'suds:quest:offer') || {}).choices;
+            o.start = circuitInsectStart(q); circuitInsectPlace();
+            o.placed = _fp.items.filter(i => i.fp === 'insect').map(i => i.insect + '@' + i.room).join();
+            o.objective = circuitInsectObjective() && circuitInsectObjective().title;
+            for (const k of CIRCUIT_INSECTS.slice()) { const it = _fp.items.find(i => i.fp === 'insect' && i.insect === k.id); if (it) { player.x = it.x; player.y = it.y; circuitInsectTick(); } }
+            o.caught = circuitInsectCount() + ':' + circuitInsectAll(); o.left = _fp.items.filter(i => i.fp === 'insect').length;
+            o.returnObjective = circuitInsectObjective() && circuitInsectObjective().title;
+            equipOwnedSet().delete('ember_plating');
+            o.reward = circuitInsectReward(q); o.rewardChoices = (dialogueLines().find(l => l.key === 'suds:quest:reward') || {}).choices;
+            o.choose = circuitInsectRewardChoose(q, 'ember_plating'); o.chooseAgain = circuitInsectRewardChoose(q, 'frost_lining');
+            o.rewardState = Q.rewardCard + ':' + equipOwns('ember_plating') + ':' + (Q.rewardAt > 0);
+            o.questSave = JSON.stringify(facilitySaveCollect().quests.suds);
+            elementsHad = new Set(); o.pool2 = energyPackPool().indexOf('water') >= 0;
+            return o; })()`);
+        ok(!r.none, 'Suds is on the floor'); same(r.room, true, 'in the Purification Chamber'); same(r.forms, 'hydrastone,tidestrider,divepod:7', 'his three water forms at 7'); same(r.lines, true, 'his lines, rematch and unlock among them');
+        same(r.pool0 + ':' + r.shop0 + ':' + r.ward0, 'false:false:false', 'before: no water energy in packs or the shop, its ward not ready');
+        same(r.unlock + ':' + r.again + ':' + r.had, 'true:false:water', 'the unlock, once, kept in the save record');
+        same(r.pool1 + ':' + r.shop1 + ':' + r.ward1, 'true:true:true', 'after: water energy in packs and the shop, SEALANT COAT ready');
+        same(r.win1, 'water:1', 'a win gives a water energy card'); same(r.win2, 'water:2', 'a rematch win gives another, no duplicate-unlock breakage');
+        ok(/water/.test(r.save), 'the save keeps WATER had: ' + r.save); same(r.pool2, false, 'a save without it: none dealt');
+        same(r.packEquip, '0/0,0/0', 'no equipment cards in either pack pool'); same(r.packRoll, '0,0', '300 rolls of each pack deal none'); same(r.shopEquip, true, 'the shop singles still sell equipment cards');
+        same(r.offer, true, 'he offers the quest in talk'); same((r.offerChoices || []).join(), 'HELP SUDS,NOT NOW', 'the offer choices'); same(r.start, true, 'the quest taken');
+        ok(r.placed.split(',').length === 6 && /filter_moth@sd_purification/.test(r.placed), 'six insect kinds placed in the wet rooms: ' + r.placed);
+        ok(/0\/6/.test(r.objective), 'the tracker counts: ' + r.objective); same(r.caught, '6:true', 'every kind caught by walking up'); same(r.left, 0, 'none left in the world');
+        ok(/6\/6/.test(r.returnObjective), 'the tracker says return: ' + r.returnObjective);
+        same(r.reward, true, 'the reward choice opens'); ok((r.rewardChoices || []).length >= 3, 'by sort first: ' + JSON.stringify(r.rewardChoices));
+        same(r.choose + ':' + r.chooseAgain, 'true:false', 'one first-tier card chosen, once'); same(r.rewardState, 'ember_plating:true:true', 'granted to the collection and recorded');
+        ok(/ember_plating/.test(r.questSave), 'the quest record is saved: ' + r.questSave);
+    });
     check('THE CHALLENGE, TWO BARS (build 2026-11-17lg; the owner, 2026-12-18: "more like Pokémon [...] two different bars [...] the pictures of [...] the challengers"): the robot\'s bar (its picture, element and name; no line-up, prize or rating, the owner, 2026-12-18) and yours (the cube\'s picture, YOU, your squad), VS, CHALLENGE and NOT NOW; a robot\'s own challenge the same bars, CHALLENGES YOU!, no buttons; shut, nothing asked', () => {
         const r = HEX.J(`(function(){ const q = circuitRobots().find(x => x.id === 'carrier_fire'), o = {};
             circuitPrompt(q); const h = String(_ci.el.innerHTML); o.asked = _ci.prompt === q;
             o.bars = ['vs-bar them', 'vs-bar you', 'class="vs-vs"', 'class="vs-flash"'].map(k => h.indexOf(k) >= 0).join();
-            o.pics = (h.match(/<canvas class="vs-pic"/g) || []).length; o.them = /FIRE \\u00b7 CHALLENGER \\u00b7 STAGE 1 OF 4<\\/i><h3>FIRE CARRIER<\\/h3>/.test(h) && !/SENDS OUT|A WIN|RATED/.test(h);
+            o.pics = (h.match(/<canvas class="vs-pic"/g) || []).length; o.them = /FIRE \\u00b7 CHALLENGER \\u00b7 STAGE 1 OF 4<\\/i><h3>TOASTY<\\/h3>/.test(h) && !/SENDS OUT|A WIN|RATED/.test(h);
             o.you = /<h3>YOU<\\/h3>/.test(h) && /YOUR SQUAD \\u00b7 3 FOLLOWERS/.test(h); o.btns = /data-act="go" data-id="carrier_fire">CHALLENGE</.test(h) + ':' + /data-act="no">NOT NOW</.test(h);
             circuitPrompt(q, 'auto'); const a = String(_ci.el.innerHTML); o.auto = /CHALLENGES YOU!/.test(a) + ':' + /<button/.test(a);
             _ciVsLeave(); o.leave = _ci.leaving + ':' + (_ci.prompt === null); _ciVsStop(); circuitPrompt(null); o.shut = _ci.prompt === null; return o; })()`);
@@ -164,8 +208,8 @@ function onePage(query, post) {
     const w1 = E1.J(`(function(){ __keep([5]); const pr = (circuitPrompt(circuitRobots()[0]), _ci.el ? String(_ci.el.innerHTML || _ci.el.textContent || '') : ''); circuitPrompt(null); const n0 = followers.length, w = __won('carrier_fire'), e1 = __egg('carrier_fire'), w2 = __won('carrier_ice'), e2 = __egg('carrier_ice');
         return { fire: [w.battle, w.beaten, e1.pending, e1.box, e1.held, e1.saved], ice: [w2.battle, w2.beaten, e2.pending, e2.box, e2.held, e2.saved], prompt: /EGG/.test(pr), n: [n0, followers.length], due: circuitEggDue(circuitRobots()[0], null), key: 'cegg' in facilitySaveCollect(),
             old: [circuitEggApply({ robot: 'carrier_fire' }), circuitEggPending(), circuitEggApply('junk'), circuitEggObjective()] }; })()`);
-    check('with one follower, the Fire Carrier beaten and then the Ice Carrier: no egg waits, no box, neither is held, nothing of it in the save, the CHALLENGE? card names no egg, and you still have one follower', () => {
-        same(JSON.stringify(w1.fire), '[true,true,null,false,false,null]', 'the Fire Carrier'); same(JSON.stringify(w1.ice), '[true,true,null,false,false,null]', 'the Ice Carrier');
+    check('with one follower, Toasty beaten and then the Ice Carrier: no egg waits, no box, neither is held, nothing of it in the save, the CHALLENGE? card names no egg, and you still have one follower', () => {
+        same(JSON.stringify(w1.fire), '[true,true,null,false,false,null]', 'Toasty'); same(JSON.stringify(w1.ice), '[true,true,null,false,false,null]', 'the Ice Carrier');
         same(JSON.stringify([w1.prompt, w1.n, w1.due]), '[false,[1,1],false]', 'its card, your followers, the rule');
     });
     check('a game saved before, with a Carrier\'s egg waiting (cegg): it waits no more, no quest box; the save keeps the field, empty', () => {
@@ -241,7 +285,7 @@ function onePage(query, post) {
     check('it starts with no error, the view ready, the two Carriers placed', () => {
         if (R === null) { console.log('       (no Chromium here: not run)'); return; }
         ok(!R.none, 'the page left no result'); same(R.threw || '', '', 'it threw'); same((R.errs || []).join(), '', 'page errors'); same(R.start + ',' + R.view, 'done,ready', 'the start and the view (' + R.error + ')');
-        same(R.robots, 'carrier_fire,carrier_ice,brak,carrier_core,carrier_toxic,carrier_electric,carrier_flux', 'the robots');
+        same(R.robots, 'carrier_fire,carrier_ice,brak,suds,carrier_core,carrier_toxic,carrier_electric,carrier_flux', 'the robots');
     });
     check('the fire Carrier challenged: its QUILLSTONE pops out, a card battle with it (red, the robot\'s, in none of your lists, its capsules dark), the 3D view draws it; the robot steps back behind it, facing the fight (the owner: "move the robot back behind the fire brawler"), no health', () => {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }

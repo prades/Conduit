@@ -6,9 +6,6 @@
 //                 target (js/damage.js dmgApply)
 //   SERIES 2      deals 45 (the 20 species cards, the Technician's 4, the 21 new ones); its eight Brawler and Mage class cards are cut, gone from saves, and each owned for good refunds ◆1,000, paid once
 //   THE PLAYER    the Universal kind is retired: the player's slots take Player cards only (the Gunslinger's six since build 2026-11-02h, the Technomancer's since i, the Mutator's since j, and two test cards: tests/playercards.js)
-// THE CARD AUDIT OF 2026-12-21 (the owner: "Build what I approved", the cut of 2026-12-04): the 21 Mage auras are CUT in the game (paid back once at their sale value), the Technician's four make its Secondary
-// (and DOUBLE CELL its Ultimate) cost less in a card battle. The aura plumbing these checks prove stays in the code, worn by no card: the WHO WEARS WHAT and THE AURAS groups prove it with the 21 put back as a
-// FIXTURE (AURA_FIXTURE); the pack, the cut and the refund (SERIES 2 RESHAPED, THE OLD SAVES' CLEAN-UP) are checked on the game as it is (`bare`).
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -30,12 +27,11 @@ const AURAS = [   // the approved names (UNIVERSAL-AND-PLAYER-CARDS.md, "The 21 
     ['blossom', 'THORN BAND', 'PETAL SIGIL', 'EVERBLOOM CROWN'],   // (BLOOM's, build 2026-11-09a: the owner, "Approve as drafted"; its Prototype extra a MEND)
 ];
 
-const AURA_FIXTURE = `for (const row of EQUIP_AURAS) { const id = row[0]; delete EQUIP_RETIRED[id]; EQUIP_CARDS[id] = Object.assign({ id, name: row[1], kind: "class", match: "sniper", rarity: row[3], text: equipEffectText(row[4]), pack: "series2" }, row[4]); } _equipReg = null; _equipOwned = null;`;
-async function boot(search, store, bare) {
+async function boot(search, store) {
     const sb = makeBrowserSandbox(store || {}); sb.location.search = (search || '') + ((search || '') ? '&' : '?') + 'oldsewers';   /* (THE OLD SEWERS' purification gates checks here: since 2026-12-07 what it opened is open from the start, tests/underground.js; the gate is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */
     sb.console = Object.assign({}, console, { error: (...a) => { if (!/the cards screen could not open/.test(String(a[0]))) console.error(...a); } });
     const context = vm.createContext(sb);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) { /* the page's own boot check says */ } if (!bare && /js\/cards\.js$/.test(rel)) vm.runInContext(AURA_FIXTURE, context); } try { vm.runInContext(FOE, context); } catch (e) {}   // (the auras as they were, as soon as the cards are made: a fixture)
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) { /* the page's own boot check says */ } } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`facilityBlackoutSet(false); gameState.running = true; canvas.width = 1280; canvas.height = 860; if (typeof facilitySpawnTick === 'function') facilitySpawnTick = () => {};
@@ -56,11 +52,6 @@ async function boot(search, store, bare) {
 (async () => {
     const A = await boot('');
     const { run, J } = A;
-    const B = await boot('', null, true);   // (the game as it is: no fixture)
-    check('THE CUT (2026-12-21): in the game the 21 auras are no cards (in no pack, not sold); each owned is paid back once at its sale value (◆15 Refined, ◆25 Precision, ◆35 Prototype); their plumbing stays, worn by no card', () => {
-        const r = B.J(`(function(){ const ids = EQUIP_AURAS.map(r => r[0]); return { cards: ids.filter(id => !!EQUIP_CARDS[id] || !!equipCard(id)).length, retired: ids.filter(id => EQUIP_RETIRED[id]).length, vals: ['kindling_band', 'hearth_sigil', 'inferno_crown'].map(equipRetiredValue), sold: shopSinglesKeys().filter(k => ids.indexOf(k) >= 0).length, code: typeof _equipAuraTick === 'function' && typeof equipAurasOf === 'function' }; })()`);
-        same(r.cards, 0, 'an aura is still a card'); same(r.retired, 21, 'retired with their rarity'); same(r.vals.join(), '15,25,35', 'their sale values'); same(r.sold, 0, 'an aura on sale'); same(r.code, true, 'the plumbing');
-    });
 
     group('THE 21 NEW CARDS (their names approved: "Approve all 21")');
     check('18 Mage auras: six elements × Refined +5%, Precision +7.5%, Prototype +10% ATK; each a CLASS card for Mages that names its element; only the Prototype adds the element\'s status, at 10% (the owner raised the first guess of 5%); all dealt by Series 2', () => {
@@ -79,14 +70,14 @@ async function boot(search, store, bare) {
     check('their words are made from their numbers: an aura names its share, its reach and (at Prototype) its status; an opportunity card its share and the four openings; an aura\'s kind reads CLASS · FIRE MAGE', () => {
         const r = J(`[EQUIP_CARDS.kindling_band.text, EQUIP_CARDS.inferno_crown.text, EQUIP_CARDS.eclipse_crown.text, EQUIP_CARDS.monolith_crown.text, EQUIP_CARDS.faultline_talon.text, equipKindLabel(EQUIP_CARDS.kindling_band), equipKindLabel(EQUIP_CARDS.pressure_spur)]`);
         same(r[0], 'AURA: +5% ATTACK TO EVERY FOLLOWER WITHIN 4 TILES IN ITS ROOM', 'a Refined aura (AND THE CLONE till the clones went, 2026-12-11)');
-        same(r[1], 'AURA: +10% ATTACK TO EVERY FOLLOWER WITHIN 4 TILES IN ITS ROOM · EACH OF THEIR HITS: 10% TO BURNING', 'the fire Prototype (the status\'s word as the battle says it since 2026-12-21)');
+        same(r[1], 'AURA: +10% ATTACK TO EVERY FOLLOWER WITHIN 4 TILES IN ITS ROOM · EACH OF THEIR HITS: 10% TO BURN', 'the fire Prototype');
         ok(/ 10% TO SIPHON$/.test(r[2]) && / 10% TO KNOCK BACK$/.test(r[3]), 'the flux and core Prototypes: ' + r[2] + ' / ' + r[3]);
         ok(/^OPPORTUNITY: \+30% ON A HIT FOR EACH WEAKNESS IT EXPLOITS/.test(r[4]) && /ELEMENT MATCH-UP/.test(r[4]) && /STUNNED OR SLEEPING/.test(r[4]), 'the opportunity words: ' + r[4]);
         same(r[5], 'CLASS · FIRE MAGE', 'an aura\'s kind'); same(r[6], 'CLASS · BRAWLER', 'an opportunity card\'s kind');
     });
-    check('the Technician\'s family is Series 2\'s four cooldown cards and RIPOSTE; since the card audit of 2026-12-21 (the owner: "Secondary costs 1 less") each makes its Secondary cost 1 energy less, DOUBLE CELL its Ultimate too, FIELD MULTITOOL keeps its +10% HP', () => {
-        same(J(`Object.values(EQUIP_CARDS).filter(c => c.kind === 'class' && c.match === 'camper' && c.pack === 'series2').map(c => c.id + ':' + JSON.stringify(c.battle) + (c.bonus ? JSON.stringify(c.bonus) : ''))`).join('|'),
-            'spare_parts_kit:{"kind":"cost","sec":1}|capacitor_bank:{"kind":"cost","sec":1}|field_multitool:{"kind":"cost","sec":1}{"maxHealth":0.1}|double_cell:{"kind":"cost","sec":1,"ult":1}|riposte:{"kind":"riposte"}', 'the five');
+    check('the Technician\'s family is Series 2\'s four cooldown cards, unchanged (SPARE PARTS KIT −8%, CAPACITOR BANK −14%, FIELD MULTITOOL −10% and +10% HP, DOUBLE CELL)', () => {
+        same(J(`Object.values(EQUIP_CARDS).filter(c => c.kind === 'class' && c.match === 'camper' && c.pack === 'series2').map(c => c.id + ':' + JSON.stringify(c.bonus || c.ability))`).join('|'),
+            'spare_parts_kit:{"cooldown":0.08}|capacitor_bank:{"cooldown":0.14}|field_multitool:{"cooldown":0.1,"maxHealth":0.1}|double_cell:{"kind":"doubleCharge"}', 'the four');
     });
 
     group('THE CUT CARDS AND THE RETIRED KIND');
@@ -230,48 +221,48 @@ async function boot(search, store, bare) {
 
     group('SERIES 2 RESHAPED');
     check('the pack deals 60 cards: the 20 species cards, the Technician\'s 4, the 18 auras, the 3 opportunity cards and, since the following update\'s Part 1d, the Player cards (18, 15 since three were retired, 2026-12-11) (Unrefined 6, Refined 13, Precision 13, Prototype 28); its price halved (◆75 since build 2026-11-09s; it was ◆150) and its odds unchanged (50 / 30 / 15 / 5, one Precision or better)', () => {
-        const r = B.J(`(function(){ const pool = equipPackPool(EQUIP_PACK2), by = {}; pool.forEach(c => by[c.rarity] = (by[c.rarity] || 0) + 1); return { n: pool.length, sub: pool.filter(c => c.kind === 'subclass').length, tech: pool.filter(c => c.match === 'camper').length, aura: pool.filter(c => c.aura).length, opp: pool.filter(c => c.opportunity).length, player: pool.filter(c => c.kind === 'player').length, by, price: EQUIP_PACK2.price, odds: EQUIP_PACK2.rarities, g: EQUIP_PACK2.guaranteed }; })()`);
-        same(r.n, 57, 'its cards (and the 4 card attacks since builds 2026-11-06q and r; the auras cut, the Mage\'s three and RIPOSTE new, the Player cards out for now, 2026-12-21)'); same([r.sub, r.tech, r.aura, r.opp, r.player].join(), '20,5,0,3,0', 'species, Technician (RIPOSTE among them), auras, opportunity, Player cards'); same(JSON.stringify(r.by), '{"unrefined":9,"refined":19,"precision":16,"prototype":13}', 'by rarity');
+        const r = J(`(function(){ const pool = equipPackPool(EQUIP_PACK2), by = {}; pool.forEach(c => by[c.rarity] = (by[c.rarity] || 0) + 1); return { n: pool.length, sub: pool.filter(c => c.kind === 'subclass').length, tech: pool.filter(c => c.match === 'camper').length, aura: pool.filter(c => c.aura).length, opp: pool.filter(c => c.opportunity).length, player: pool.filter(c => c.kind === 'player').length, by, price: EQUIP_PACK2.price, odds: EQUIP_PACK2.rarities, g: EQUIP_PACK2.guaranteed }; })()`);
+        same(r.n, 0, 'no equipment card in its pool (the owner, 2026-12-23)'); same([r.sub, r.tech, r.aura, r.opp, r.player].join(), '0,0,0,0,0', 'none of them dealt'); same(JSON.stringify(r.by), '{}', 'by rarity');
         same(r.price, 150, 'its price (◆150 for 4 of its own and 4 energy cards since step 5 of the Instinct battles; ◆75 for 2 + 2 from build 2026-11-09s)'); same(JSON.stringify(r.odds), '{"unrefined":50,"refined":30,"precision":15,"prototype":5}', 'its odds'); same(JSON.stringify(r.g), '{"rarity":"precision","count":1,"orHigher":true}', 'its guarantee');
     });
     check('20,000 seeded packs (once purified) never deal a cut card, deal every one of the 60 (the 15 Player cards among them), each pack two different cards of its own with one Precision or better; the card shop never sells a cut card as a single', () => {
-        const r = B.J(`(function(){ const keep = questDone; questDone = q => q === 'purify' || keep(q); try { const seen = new Set(); let bad = 0, cut = 0, n = 0;
+        const r = J(`(function(){ const keep = questDone; questDone = q => q === 'purify' || keep(q); try { const seen = new Set(); let bad = 0, cut = 0, n = 0;
                 for (let s = 1; s <= 20000; s++) { const ids = equipPackRoll(s, EQUIP_PACK2); if (!ids) { bad++; continue; } n++; ids.forEach(id => { seen.add(id); if (EQUIP_CUT.indexOf(id) >= 0) cut++; });
                     if (new Set(ids).size !== 4 || !ids.some(id => ['precision', 'prototype'].indexOf(equipPackCard(id).rarity) >= 0)) bad++; }
                 const shelfCut = shopSinglesKeys().filter(id => EQUIP_CUT.indexOf(id) >= 0).length + EQUIP_CUT.filter(id => !shopBuyWhyNot(id)).length;   // (the card shop's singles: stage 2; the market's shelf before it)
                 return { n, bad, cut, seen: [...seen].filter(id => !!EQUIP_CARDS[id]).length, players: [...seen].filter(id => EQUIP_CARDS[id] && EQUIP_CARDS[id].kind === 'player').length, shelfCut }; } finally { questDone = keep; } })()`);
-        same(r.n, 20000, 'packs made'); same(r.bad, 0, 'bad packs'); same(r.cut, 0, 'cut cards dealt'); same(r.seen, 57, 'cards ever dealt'); same(r.players, 0, 'Player cards ever dealt (none while they are out for now, 2026-12-21)'); same(r.shelfCut, 0, 'a cut card on sale');
+        same(r.n, 20000, 'packs made'); same(r.bad, 0, 'bad packs'); same(r.cut, 0, 'cut cards dealt'); same(r.seen, 0, 'no equipment card ever dealt (2026-12-23)'); same(r.players, 0, 'no Player card dealt'); same(r.shelfCut, 0, 'a cut card on sale');
     });
 
     group('THE OLD SAVES\' CLEAN-UP AND THE REFUND (paid once)');
-    B.run(`globalThis.__coll = d => { localStorage.setItem(EQUIP.key, typeof d === 'string' ? d : JSON.stringify(d)); _equipOwned = null; return equipOwnedSet(); };`);
+    run(`globalThis.__coll = d => { localStorage.setItem(EQUIP.key, typeof d === 'string' ? d : JSON.stringify(d)); _equipOwned = null; return equipOwnedSet(); };`);
     check('a collection holding three cut cards and two others: on load the cut cards leave it, in the same write that keeps ◆3,000 owed; loading again owes no more', () => {
-        const r = B.J(`(function(){ const set = __coll({ v: 1, owned: ['ember_plating', 'knuckle_wraps', 'focus_lens', 'chain_conduit', 'speed_trial'] }); const kept = JSON.parse(localStorage.getItem(EQUIP.key)), due = equipRefundDue();
+        const r = J(`(function(){ const set = __coll({ v: 1, owned: ['ember_plating', 'knuckle_wraps', 'focus_lens', 'chain_conduit', 'impact_test'] }); const kept = JSON.parse(localStorage.getItem(EQUIP.key)), due = equipRefundDue();
             _equipOwned = null; equipOwnedSet(); return { set: [...set], kept, due, again: equipRefundDue(), kept2: JSON.parse(localStorage.getItem(EQUIP.key)) }; })()`);
-        same(r.set.join(), 'ember_plating,speed_trial', 'the collection'); same(r.kept.owned.join(), 'ember_plating,speed_trial', 'the record'); same(r.kept.refund, 3000, 'the refund kept'); same(r.due, 3000, 'owed');
+        same(r.set.join(), 'ember_plating,impact_test', 'the collection'); same(r.kept.owned.join(), 'ember_plating,impact_test', 'the record'); same(r.kept.refund, 3000, 'the refund kept'); same(r.due, 3000, 'owed');
         same(r.again, 3000, 'owed after a second load'); same(r.kept2.refund, 3000, 'kept after a second load');
     });
     check('it is paid on the next card tick of a run in play: +◆3,000 to the run\'s shards, a line says so, the record forgets it, the run is saved at once; a second tick, and a reload, pay nothing', () => {
-        const r = B.J(`(function(){ __coll({ v: 1, owned: ['ember_plating', 'iron_guard', 'cleaver_arm', 'spellweave_circlet'] }); shardCount = 100; floatingTexts.length = 0; _fp.saveReady = true; gameState.running = true; equipTick(true);
+        const r = J(`(function(){ __coll({ v: 1, owned: ['ember_plating', 'iron_guard', 'cleaver_arm', 'spellweave_circlet'] }); shardCount = 100; floatingTexts.length = 0; _fp.saveReady = true; gameState.running = true; equipTick(true);
             const o = { shards: shardCount, said: floatingTexts.map(t => t.text).filter(t => /BACK/.test(t)), rec: JSON.parse(localStorage.getItem(EQUIP.key)), saved: JSON.parse(localStorage.getItem('conduit_fp_save') || 'null') };
             equipTick(true); o.second = shardCount; _equipOwned = null; equipTick(true); o.reload = shardCount; o.due = equipRefundDue(); return o; })()`);
         same(r.shards, 3100, 'the shards'); same(r.said.join(), '◆3000 BACK · 3 SERIES 2 CARDS YOU OWNED WERE CUT', 'the line'); same(r.rec.refund, undefined, 'the record still owes'); same(r.rec.owned.join(), 'ember_plating', 'the record');
         ok(r.saved && r.saved.shards === 3100, 'the run was not saved with the shards: ' + (r.saved && r.saved.shards)); same(r.second, 3100, 'a second tick paid'); same(r.reload, 3100, 'a reload paid'); same(r.due, 0, 'still owed');
     });
     check('it waits while no run is in play (before the run begins, after it is over) and is paid when one is; ?cards=all neither pays nor writes it', () => {
-        const r = B.J(`(function(){ __coll({ v: 1, owned: ['haymaker_gauntlet'] }); shardCount = 0; const o = {}; _fp.saveReady = false; equipTick(true); o.before = [shardCount, equipRefundDue()]; _fp.saveReady = true; gameState.running = false; equipTick(true); o.over = shardCount;
+        const r = J(`(function(){ __coll({ v: 1, owned: ['haymaker_gauntlet'] }); shardCount = 0; const o = {}; _fp.saveReady = false; equipTick(true); o.before = [shardCount, equipRefundDue()]; _fp.saveReady = true; gameState.running = false; equipTick(true); o.over = shardCount;
             gameState.running = true; equipTick(true); o.paid = shardCount;
             localStorage.setItem(EQUIP.key, JSON.stringify({ v: 1, owned: ['channeling_rod'] })); equipDevSet('all'); shardCount = 0; equipTick(true); o.all = [shardCount, JSON.parse(localStorage.getItem(EQUIP.key)).owned.join()]; equipDevSet(''); return o; })()`);
         same(r.before.join(), '0,1000', 'before the run'); same(r.over, 0, 'with the run over'); same(r.paid, 1000, 'in play'); same(r.all.join(), '0,channeling_rod', '?cards=all');
     });
     check('it is safe on malformed collections: a refund not a positive number is not believed, one above the most there could be (◆8,000 for the eight cut cards, and ◆105 for the three retired, 2026-12-11) is cut to it, a record not ours or not JSON is an empty collection; nothing throws', () => {
-        const r = B.J(`(function(){ const o = {}; const due = d => { try { __coll(d); return equipRefundDue(); } catch (e) { return 'THREW ' + e.message; } };
+        const r = J(`(function(){ const o = {}; const due = d => { try { __coll(d); return equipRefundDue(); } catch (e) { return 'THREW ' + e.message; } };
             o.str = due({ v: 1, owned: [], refund: 'lots' }); o.neg = due({ v: 1, owned: [], refund: -5 }); o.huge = due({ v: 1, owned: ['knuckle_wraps'], refund: 1e12 }); o.frac = due({ v: 1, owned: [], refund: 1500.7 });
             o.v2 = due({ v: 2, owned: ['knuckle_wraps'], refund: 4000 }); o.junk = due('{not json'); o.mixed = due({ v: 1, owned: [7, null, 'focus_lens', { a: 1 }, 'focus_lens'] }); o.notArr = due({ v: 1, owned: 'focus_lens' }); o.nul = due('null'); return o; })()`);
-        same(r.str, 0, 'a string'); same(r.neg, 0, 'a negative'); same(r.huge, 8890, 'a huge one (and since 2026-12-21 the cut\'s 25 at their sale values: 4 × ◆65 and the 21 auras, ◆525)'); same(r.frac, 1500, 'a fraction'); same(r.v2, 0, 'not ours'); same(r.junk, 0, 'not JSON'); same(r.mixed, 1000, 'a mixed list (one cut card, twice)'); same(r.notArr, 0, 'owned not a list'); same(r.nul, 0, 'null');
+        same(r.str, 0, 'a string'); same(r.neg, 0, 'a negative'); same(r.huge, 8105, 'a huge one'); same(r.frac, 1500, 'a fraction'); same(r.v2, 0, 'not ours'); same(r.junk, 0, 'not JSON'); same(r.mixed, 1000, 'a mixed list (one cut card, twice)'); same(r.notArr, 0, 'owned not a list'); same(r.nul, 0, 'null');
     });
     check('a run\'s save holding cut cards loads without them: the hand, the cards found, the player\'s slots (an old market shelf in it read past), a follower\'s slots (its bonus gone at once, the slot empty after the tick); a cut card only found pays nothing', () => {
-        const r = B.J(`(function(){ __coll({ v: 1, owned: ['ember_plating'] }); __fresh(); shardCount = 0; equipSaveApply({ hand: ['ember_plating', 'knuckle_wraps'], found: ['iron_guard', 'chitin_scale'], player: ['focus_lens', null], credits: 0, shelf: { ids: ['cleaver_arm', 'raw_shard'], left: 100 } });
+        const r = J(`(function(){ __coll({ v: 1, owned: ['ember_plating'] }); __fresh(); shardCount = 0; equipSaveApply({ hand: ['ember_plating', 'knuckle_wraps'], found: ['iron_guard', 'chitin_scale'], player: ['focus_lens', null], credits: 0, shelf: { ids: ['cleaver_arm', 'raw_shard'], left: 100 } });
             const b = __wear('quillstone', null, 0, 0); b.__atk0 = b.stats.attack; equipRestore(b, ['knuckle_wraps', 'iron_guard']); equipRefresh(b); const o = { hand: equipHand.slice(), found: equipFound.slice(), player: equipPlayer.slice(), shelf: typeof equipShelf === 'undefined' ? [] : ['the shelf is back'], atk: [b.stats.attack, b.__atk0], bonus: equipBonus(b, 'attack') };
             equipTick(true); o.slots = b.cards || null; o.shards = shardCount; return o; })()`);
         same(r.hand.join(), 'ember_plating', 'the hand'); same(r.found.join(), 'chitin_scale', 'the found'); same(r.player.join(), ',', 'the player\'s slots'); same(r.shelf.join(), '', 'the shelf (gone since the card shop\'s stage 2)');

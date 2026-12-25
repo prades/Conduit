@@ -174,7 +174,7 @@
     <h1>Conduit</h1>
     <div class="subtitle">The game bible</div>
     <p class="lede">The Crystal runs a tournament in its facility. Gather three followers, build a deck, and challenge its robots to card battles on a floor of hexagons.</p>
-    <div class="facts"><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="Object.keys(CARD_CHANCE).length">81</span></b><span>tactic cards</span></div><div class="fact" style="--c:var(--electric)"><b><span class="n" data-k="Object.keys(EQUIP_CARDS).length">128</span></b><span>equip cards</span></div><div class="fact" style="--c:var(--violet)"><b><span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">9</span></b><span>elements</span></div><div class="fact" style="--c:var(--toxic)"><b><span class="n" data-k="Object.values(EVOLUTIONS).filter(function (e) { return !e.legacy &amp;&amp; !e.aside; }).length">27</span></b><span>follower forms</span></div><div class="fact" style="--c:var(--red)"><b><span class="n" data-k="CIRCUIT.robots.length">7</span></b><span>robots</span></div><div class="fact" style="--c:var(--ice)"><b><span class="n" data-k="battleStageHexes().cells.length">61</span></b><span>hexes in a battle</span></div><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="FACILITY_MAP.rooms.length">66</span></b><span>rooms</span></div></div>
+    <div class="facts"><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="Object.keys(CARD_CHANCE).length">100</span></b><span>tactic cards</span></div><div class="fact" style="--c:var(--electric)"><b><span class="n" data-k="Object.keys(EQUIP_CARDS).length">128</span></b><span>equip cards</span></div><div class="fact" style="--c:var(--violet)"><b><span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">9</span></b><span>elements</span></div><div class="fact" style="--c:var(--toxic)"><b><span class="n" data-k="Object.values(EVOLUTIONS).filter(function (e) { return !e.legacy &amp;&amp; !e.aside; }).length">27</span></b><span>follower forms</span></div><div class="fact" style="--c:var(--red)"><b><span class="n" data-k="CIRCUIT.robots.length">7</span></b><span>robots</span></div><div class="fact" style="--c:var(--ice)"><b><span class="n" data-k="battleStageHexes().cells.length">61</span></b><span>hexes in a battle</span></div><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="FACILITY_MAP.rooms.length">66</span></b><span>rooms</span></div></div>
     <div class="meta">Rewritten 18 December 2026 for the card game · a number or word with a dotted underline is read from the code (hover or long-press it for where) and checked by <code>tests/bible.js</code></div>
   </div>
 </header>
@@ -572,19 +572,19 @@
       </ul>
 
       <h3 id="cards-tactic">Tactic cards</h3>
-      <p>The cards you build a deck from. The code has <span class="n" data-k="Object.keys(CARD_CHANCE).length">81</span>. <b>Implemented</b>, each checked by <code>tests/cardbattle.js</code>;
+      <p>The cards you build a deck from. The code has <span class="n" data-k="Object.keys(CARD_CHANCE).length">100</span>. <b>Implemented</b>, each checked by <code>tests/cardbattle.js</code>;
         the costs and most numbers are the agent's, provisional.</p>
       <ul>
-        <li><b>MODIFY</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;modify&quot;; }).length">31</span>): it goes on one attack of a follower,
+        <li><b>MODIFY</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;modify&quot;; }).length">42</span>): it goes on one attack of a follower,
           you pick which, or on its block. It is not the follower's turn. MODIFY cards stack. A card not struck with is gone with the round.</li>
-        <li><b>ACTION</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;action&quot;; }).length">32</span>): it is the follower's one thing that round.</li>
+        <li><b>ACTION</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;action&quot;; }).length">34</span>): it is the follower's one thing that round.</li>
         <li><b>ACT TWICE</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;twice&quot;; }).length">4</span>): the follower gets a second turn that round. The rare ones.
           <b>It shows as two roster tiles</b>, 1ST and 2ND, an order on each (the owner, 2026-12-19: “a second roster tile for that follower”); RESET on the 2ND takes back the second order alone.</li>
-        <li><b>TEAM</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;team&quot;; }).length">7</span>) and <b>RESONANCE</b>
-          (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;resonance&quot;; }).length">7</span>): below.</li>
+        <li><b>TEAM</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;team&quot;; }).length">10</span>) and <b>RESONANCE</b>
+          (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;resonance&quot;; }).length">10</span>): below.</li>
       </ul>
       <p><b>Who can play it.</b> Most cards: any follower. Some are one class's or one element's only. <b>A class card is free for its class and costs its listed cost + 1, in any energy, for another class</b>
-        (the owner, 2026-12-06: “For the class cards it's free for the class”; “Class card made it cost more for other classes still usable”, “+1 energy”). The class cards are the eleven of the old starter deck:
+        (the owner, 2026-12-06: “For the class cards it's free for the class”; “Class card made it cost more for other classes still usable”, “+1 energy”). The class cards are the eleven of the old starter deck, and FIELD RIG (a Technician's) and SIGHTLINE (a Mage's) from the pros/cons set (2026-12-22, <code>docs/PROS-CONS-CARDS.md</code>):
         a Brawler's, a Mage's or a Technician's.</p>
       <p><b>Seven cards reworked</b> (the owner, 2026-12-19, card by card: “Fun but confusing”, “Too fiddly”, “Not worth a turn”...). <b>Implemented</b>; the robots play them by the same rules.</p>
       <div class="tw"><table>
@@ -1322,7 +1322,7 @@
 
     <section class="part" id="tech" style="--c:var(--teal)">
       <h2>How it's built <small>11</small></h2>
-      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17mz</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
+      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17tp</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
 
       <h3 id="tech-files">Pages and tools</h3>
       <div class="tw"><table>
@@ -1445,7 +1445,7 @@
   </main>
 </div>
 
-<footer>Conduit · the game bible · written against build 2026-11-17mz (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
+<footer>Conduit · the game bible · written against build 2026-11-17tp (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
 
 <script>
 // each number read from the code says where it comes from; the contents light the part in view; on a narrow screen the contents start folded

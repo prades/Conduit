@@ -157,7 +157,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('THE ASK: RECRUIT is in the roster (the Command Center\'s + RECRUIT, the carousel\'s strip tile, the phone roster) and nowhere else: not the dock, not the Crystal', () => {
         ok(!/id="btnRecruit"/.test(html), 'the dock still has a recruit button');
         const cc = fs.readFileSync(path.join(ROOT, 'js/commandcenter.js'), 'utf8'), rm = fs.readFileSync(path.join(ROOT, 'js/radialmenu.js'), 'utf8'), cl = fs.readFileSync(path.join(ROOT, 'js/recruit.js'), 'utf8');   // (the recruit, js/clone.js's till the clones went, 2026-12-11)
-        ok(/id = "ccRecruit"[\s\S]{0,200}recruitDo\(\)/.test(cc), 'the Command Center has no recruit button'); ok(/rec\.style\.display = ccOpenTab === "roster" && !car/.test(cc), 'it shows on other pages, or in the carousel (whose RECRUIT is the strip\'s tile)');
+        ok(/id = "ccRecruit"[\s\S]{0,200}recruitDo\(\)/.test(cc), 'the Command Center has no recruit button'); ok(/rec\.style\.display = ccOpenTab === "roster" && \(!car \|\| gl\)/.test(cc), 'it shows on other pages, or in the carousel (whose RECRUIT is the strip\'s tile)');
         ok(/"cc-card cc-rtile"[\s\S]{0,400}recruitDo\(\)/.test(cc), 'the carousel\'s strip has no RECRUIT tile');
         ok(/RECRUIT \\u25c6[\s\S]{0,200}recruitDo\(\)/.test(rm), 'the phone roster has no recruit button');
         ok(!/id:"recruit"/.test(cl) && !/_drawRecruitTab/.test(cl) && !/_recruitBtnBounds/.test(cl), 'the Crystal still has a RECRUIT tab');

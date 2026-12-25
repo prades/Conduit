@@ -102,7 +102,7 @@ let _view3dZoomed = null;
 const VIEW3D_FOCUS = { zoom: 1.9, ease: 22, right: 0.16, up: 0.13 };   // (how much nearer at the full ease; frames to ease in or out; right, up: where on the screen the member stands, from the middle, of the screen's width and height: up and to the right, clear of its card at the bottom left. The owner, 2026-11-23: "make it to where the camera shifts where the middle is to somewhere more towards the top right middle ... so that you can see the creature selected")
 let _v3fk = 0, _v3fx = 0, _v3fy = 0, _v3fOn = false;
 function view3dFocusUnit() {
-    if (!VIEW3D.showing || (typeof cardBattleOn === "function" && cardBattleOn()) || (typeof cardBattleActive === "function" && cardBattleActive())) return null;
+    if (!VIEW3D.showing || (typeof heOpen !== "undefined" && (heOpen || _heCam.table)) || (typeof cardBattleOn === "function" && cardBattleOn()) || (typeof cardBattleActive === "function" && cardBattleActive())) return null;   // (at the hold'em table the camera is the table's: js/holdem.js heCam)
     const f = typeof partyFlySubject === "function" ? partyFlySubject() : null; return f && !f.dead ? f : null;
 }
 function _view3dFocusStep() {
@@ -283,6 +283,7 @@ function view3dCamBar() { const b = typeof document !== "undefined" ? document.b
 let _v3bar = null;
 function view3dDrawButtons() {
     _V3BTN.shown = false;
+    if (typeof heOpen !== "undefined" && (heOpen || _heCam.table)) return;   // (seated at the hold'em table: its camera is the table's)
     if (view3dCamBar()) { const bar = _v3bar && _v3bar.isConnected ? _v3bar : (_v3bar = document.querySelector("#cbScreen .cb-cam")); if (bar) { const on = VIEW3D.showing && !_v3panelUp(); if (bar.hidden === on) bar.hidden = !on; return; } }
     else if (_v3bar && !_v3bar.hidden) _v3bar.hidden = true;
     if (!VIEW3D.showing || _v3panelUp() || (typeof showcaseOn === "function" && showcaseOn())) return;   // (the catalog's stage turns and zooms by its own touch: js/showcase.js)
@@ -310,7 +311,7 @@ function view3dButtonTap(x, y) {
     for (let i = 0; i < _V3BTN.xs.length; i++) if (Math.hypot(x - _V3BTN.xs[i], y - _V3BTN.y) <= _V3BTN.r + 6) { _V3BTN.acts[i](); return true; }
     return false;
 }
-function _v3gestureTarget() { return VIEW3D.showing && !(typeof techAimActive === "function" && techAimActive()) && !_v3panelUp(); }
+function _v3gestureTarget() { return VIEW3D.showing && !(typeof heOpen !== "undefined" && (heOpen || _heCam.table)) && !(typeof techAimActive === "function" && techAimActive()) && !_v3panelUp(); }   // (seated at the hold'em table, fingers and keys leave its camera alone)
 // ONE FINGER SWIPED SIDEWAYS TURNS THE ROOM (the owner, 2026-11-17: "let's just do it where it's one finger will allow you to rotate the camera. And you swipe it"; before, two fingers twisted it,
 // and before that only past 40 degrees of twist: "It won't allow me to use my fingers to rotate the screen"). On a press the game left plain (not on a creature or its card's buttons, the gun's
 // shot, the dialogue's box, an aim, a ring: js/input.js), once the finger has gone VIEW3D_CAM.swipeStart px more sideways than up or down (the game's own drag: a tap stays a tap), the room goes

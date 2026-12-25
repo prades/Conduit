@@ -205,10 +205,10 @@ function measure(w, h) {
     });
     check('a toxic element card it wore comes off (it stops fitting); a class card stays; the preview names the toxic one before it happens', () => {
         const r = J(`(function(){ __quest(true); __atModule(); __clear(); const f = __mk('toxic', 'brawler'); partyTick();
-            equipFound = ['mireblight', 'pressure_spur']; f.cards = ['mireblight', 'pressure_spur']; equipRefresh(f); const kept0 = equipValid(f), worn0 = (f.cards || []).join();
+            equipFound = ['mireblight', 'impact_test']; f.cards = ['mireblight', 'impact_test']; equipRefresh(f); const kept0 = equipValid(f), worn0 = (f.cards || []).join();
             const named = convertCardsOff(f); convertApply(f); return { kept0, worn0, named, worn: (f.cards || []).join() }; })()`);
-        same(r.kept0, 0, 'cards taken off before'); same(r.worn0, 'mireblight,pressure_spur', 'worn before'); same(r.named.join(), 'MIREBLIGHT', 'the preview\'s cards that come off');
-        same(r.worn, ',pressure_spur', 'worn after (slot 1 empty, the class card PRESSURE SPUR in slot 2: IMPACT TEST till it was cut, 2026-12-21)');
+        same(r.kept0, 0, 'cards taken off before'); same(r.worn0, 'mireblight,impact_test', 'worn before'); same(r.named.join(), 'MIREBLIGHT', 'the preview\'s cards that come off');
+        same(r.worn, ',impact_test', 'worn after (slot 1 empty, the class card IMPACT TEST in slot 2)');
     });
     check('saved and loaded back: a BLOOM follower stays BLOOM and remembers it was toxic; an old save\'s follower (no record of a conversion) loads unchanged', () => {
         const r = J(`(function(){ __quest(true); __atModule(); __clear(); const f = __mk('toxic', 'brawler'); partyTick(); convertApply(f);

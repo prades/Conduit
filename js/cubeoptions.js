@@ -34,13 +34,13 @@ const CUBE_OPTIONS = {
     // TECHNOMANCER
     transfer:      { cls: "technomancer", name: "TRANSFER", level: 1, cost: 1, aim: "ally", pick: 2, fx: "One of yours, then another: the first's energy moves to the second." },
     backup:        { cls: "technomancer", name: "BACKUP", level: 2, cost: 1, aim: "none", fx: "The card you played last comes back to your hand." },
-    capacitor:     { cls: "technomancer", name: "HOLD CHARGE", level: 2, cost: 1, aim: "none", fx: "Energy on your followers does not lapse when this round ends." },
+    capacitor:     { cls: "technomancer", name: "CAPACITOR", level: 2, cost: 1, aim: "none", fx: "Energy on your followers does not lapse when this round ends." },
     salvage:       { cls: "technomancer", name: "SALVAGE", level: 2, cost: 1, aim: "ally", gain: 2, fx: "Discard a card from your hand: one of yours gains 2 energy of its own element." },
     grid_link:     { cls: "technomancer", name: "GRID LINK", level: 3, cost: 1, aim: "none", fx: "This round, energy on any of yours can pay for any of yours." },
     uplink:        { cls: "technomancer", name: "UPLINK", level: 4, cost: 2, aim: "none", fx: "For the rest of the battle your hand holds one more card and you draw one more each turn." },
     // MUTATOR
     sample:        { cls: "mutator", name: "SAMPLE", level: 1, cost: 1, aim: "none", most: 3, fx: "Draw a card for each harmful status on the enemies (3 at most)." },
-    ground:        { cls: "mutator", name: "EARTHING", level: 2, cost: 1, aim: "ally", fx: "One of yours: every harmful status on it is gone." },
+    ground:        { cls: "mutator", name: "GROUND", level: 2, cost: 1, aim: "ally", fx: "One of yours: every harmful status on it is gone." },
     regrow:        { cls: "mutator", name: "REGROW", level: 2, cost: 1, aim: "ally", heal: 0.25, fx: "One of yours heals a quarter of its health." },
     adapt:         { cls: "mutator", name: "ADAPT", level: 2, cost: 1, aim: "ally", fx: "One of yours cannot be given any status it has already had this battle." },
     catalyst:      { cls: "mutator", name: "CATALYST", level: 3, cost: 1, aim: "none", turns: 1, fx: "Every harmful status on the enemies lasts one turn longer." },
@@ -53,8 +53,6 @@ const CUBE_OPTIONS = {
     // card that round, as a class card; in the four brought before the class cards when none is chosen (cubeLoadout); the trick colour.
     dead_mans_switch: { cls: "trick", name: "DEAD MAN'S SWITCH", level: 4, cost: 0, instinct: 3, aim: "ally", dms: true, fx: "No attack this turn. Till its next turn, the enemy that knocks it out falls too." }   // (the deck card's own words; its 3 Instinct at the card's foot),
 };
-// NAMES THAT CLASHED (the card audit of 2026-12-21, the owner: "Rename the older ones"): CAPACITOR (the deck card keeps it) is HOLD CHARGE, GROUND (the element's name since 2026-12-11) is EARTHING; their
-// ids, and so every save, as they were. THE AGENT'S, PROVISIONAL, for the owner (docs/OPEN-QUESTIONS.md)
 CARD_BATTLE.cubeOptions = true;
 // THEIR SYMBOLS (the owner, 2026-12-05: "Symbols now, art later"; "A look of their own"): each borrows a symbol the game already has (js/cardicons.js, game-icons.net, CC BY 3.0: the credit is on the
 // CARDS screen), the nearest in meaning, as "option:<id>", on a plate in the class's colour. The choice of symbols is the agent's; proper pictures are a later pass.

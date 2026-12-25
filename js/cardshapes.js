@@ -56,12 +56,6 @@ const CARD_SHAPES = {   // kind: one | chain | line | zigzag | fan | swap | blas
     arc_volley:      { kind: "chain", hop: () => REAVER_HOP, n: () => REAVER_CHAIN },
     singularity_shot: { kind: "blast", r: () => SERPENT_PULL_R },
     pinball:         { kind: "chain", hop: () => PIN_HOP, n: Infinity },
-    // THE CARD ATTACKS, a third attack in a battle (the card audit of 2026-12-21; js/cards.js equipCardAtkFire): one enemy in its class's reach (js/cardbattle.js _cbReach); VOLTAGE FIELD a ring round
-    // itself; WRAITHFIRE its target and every enemy within its blast of it. The agent's readings, provisional
-    crystal_spike_trio: { kind: "one" },
-    seared_charge:      { kind: "one" },
-    voltage_field:      { kind: "ring", r: () => typeof EQUIP_CARDS !== "undefined" && EQUIP_CARDS.voltage_field ? EQUIP_CARDS.voltage_field.attack.radius : 2 },
-    wraithfire:         { kind: "one", r: () => typeof EQUIP_CARDS !== "undefined" && EQUIP_CARDS.wraithfire ? EQUIP_CARDS.wraithfire.attack.blast : 2 },
 };
 const _CS_STAYS = { maelstrom: e => maelstromBeat(e), hexfire: e => fieldBite(e, "fire"), magmavent: e => fieldBite(e, "fire"), staticVortex: e => { _csVortexPull(e); fieldBite(e, "electric"); }, whirlpool: e => { _csWhirlPull(e); whirlpoolBite(e); }, rotdecoy: e => { if (e.on && !e.on.dead) { if (e._cbSpread) cardShapeDecoyBite(e.on); else rotDecoyMist(e.on); } }, gooproxy: () => {} };   // (each area's own bite)
 const _cs = { of: null, keys: null, cells: [] };
@@ -230,11 +224,6 @@ const CARD_SAYS = {   // what it does to those its shape takes in (its target wo
     shell_guard:     () => "Drawn to it " + _csT(GUARD_FRAMES) + ". It braces: " + (GUARD_CUT === 0.5 ? "half damage" : _csN(Math.round((1 - GUARD_CUT) * 100) + "%") + " of the damage") + ", " + _csT(GUARD_FRAMES) + ".",
     corrode_shot:    () => _csKw("SHREDDED") + " " + _csT(ROT_SHRED_FRAMES) + "; less so the " + _csN(_csSquares(ROT_SPLASH_R, true)) + " hexes round it.",
     _corrodeShot:    () => _csKw("SHREDDED") + " " + _csT(ROT_SHRED_FRAMES) + "; less so the " + _csN(_csSquares(ROT_SPLASH_R, true)) + " hexes round it.",
-    // THE CARD ATTACKS (2026-12-21): their numbers the cards' own (js/cards.js EQUIP_SERIES2)
-    crystal_spike_trio: () => { const A = EQUIP_CARDS.crystal_spike_trio.attack; return _csN(A.mult + "\u00d7") + " its attack. " + _csKw("STUNNED") + " " + _csT(A.stun * 60) + ", " + _csKw("POISONED") + " " + _csT(A.poison * 60) + "."; },
-    seared_charge:      () => { const A = EQUIP_CARDS.seared_charge.attack; return _csN(A.mult + "\u00d7") + " its attack, half fire. " + _csKw("PUSH") + " " + _csH(A.knock) + " back."; },
-    voltage_field:      () => { const A = EQUIP_CARDS.voltage_field.attack; return "Each " + _csN(Math.round(A.mult * A.lasts / A.every * 100) / 100 + "\u00d7") + " its attack. Yours in it win ties " + _csT(A.lasts * 60) + "."; },
-    wraithfire:         () => { const A = EQUIP_CARDS.wraithfire.attack; return "It gives " + _csN(Math.round(A.give * 100) + "%") + " HP: its ghost burns them, the most on its target."; },
 };
 // a card's face words: { target (plain words beside the shape's icon), shape (js/cardface.js CARD_FACE_SHAPES), fx (the markup) }, or null: none of its own. An Ultimate's: js/cardults.js
 // cardUltFace. They must fit the face's three lines (about 75 letters of the effect, the markup out).
@@ -337,7 +326,6 @@ function cardShapeShot(p, actor) {
 function cardShapeFire(f, id, S) {
     if (typeof techSecondIs === "function" && techSecondIs(id)) return techSecondFire(f, id, S);   // (a Technician's new Secondary: its own, js/techsecond.js)
     if (typeof groundMoveIs === "function" && groundMoveIs(id)) return groundMoveFire(f, id, S);   // (a GROUND form's second attack: its own, js/groundmoves.js)
-    if (typeof equipCardAtkIs === "function" && equipCardAtkIs(id)) return equipCardAtkFire(f, id, S);   // (A CARD ATTACK, its third attack: js/cards.js, 2026-12-21)
     const mv = typeof MOVES !== "undefined" ? MOVES[id] : null; if (!mv || typeof _altFire !== "function" || !S) return false;
     const f0 = _cbF(), fx0 = new Set(typeof elementEffects !== "undefined" ? elementEffects : []), dc0 = new Set(typeof rotDecoys !== "undefined" ? rotDecoys : []);
     if (mv.manual && typeof CAP_MAX !== "undefined") f._cap = CAP_MAX;   // (CAPACITOR DISCHARGE in a battle: a full release; its recharge is the time a full charge takes, js/cardbattle.js cardBattleCards)
@@ -356,7 +344,7 @@ function cardShapeFire(f, id, S) {
     if (S.def.stays) {   // (held: no bites of its own while the battle is on; its life put out of reach, its age kept for its look)
         const held = newFx.filter(e => e.by === f && _CS_STAYS[e.type] || (e.type === "rotdecoy" && newDc.indexOf(e.on) >= 0));
         for (const e of held) { e._cbHeld = true; e._cbTurns = !spread ? CARD_SHAPE_STAY : e.type === "rotdecoy" ? Infinity : 0; e._cbSpread = spread; e.life += 1e5; e.maxLife += 1e5;   /* (a spread Secondary: "One hit when cast", nothing left to bite; its decoy stands till it is broken) */ if (e.type === "staticVortex") _csVortexPull(e); if (e.type === "whirlpool") _CS_STAYS.whirlpool(e); }   // (STATIC VORTEX draws them in as it opens: §2.63; WHIRLPOOL draws them in and bites them as it opens: "hits them while they are pulled", the agent's reading)
-        for (const d of newDc) { d._cbHeld = true; d.until += 1e5; if (spread) { const hp = Math.max(1, Math.round((f.maxHealth || 20) * CARD_SPREAD.decoyHp)); d.health = d.maxHealth = hp; } }   // (the owner: "a pretty low HP so the enemy players can take it out really fast")
+        for (const d of newDc) { if (typeof passivesDecoySet === "function") passivesDecoySet(f, d); d._cbHeld = true; d.until += 1e5; if (spread) { const hp = Math.max(1, Math.round((f.maxHealth || 20) * CARD_SPREAD.decoyHp)); d.health = d.maxHealth = hp; } }   // (the owner: "a pretty low HP so the enemy players can take it out really fast")
         if (f._altLive && f._altLive.list) f._altLive.list = f._altLive.list.filter(([k, o]) => !(k === "fx" && held.indexOf(o) >= 0) && !(k === "dc" && newDc.indexOf(o) >= 0));   // (the card's turn does not wait for them)
     }
     return true;

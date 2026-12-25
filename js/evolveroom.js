@@ -263,9 +263,8 @@ function _erCost(g, kind, id) {   // (js/cardbattle.js cardBattleCost, which rea
     if (!_erEnergyGame() || !g) return 0;
     const c = g.evolved && typeof ENERGY_COSTS !== "undefined" ? ENERGY_COSTS[g.evolved] : null;
     if (kind === "basic") return g.role === "sniper" && typeof MAGE_BASIC_COST !== "undefined" ? MAGE_BASIC_COST : 0;
-    const cut = typeof equipCostCut === "function" ? equipCostCut(g, kind) : 0;   // (its equip cards' discounts, 2026-12-21)
-    if (kind === "move") return c ? Math.max(0, (typeof techSecondCost === "function" && techSecondCost(id) !== undefined ? techSecondCost(id) : c[0]) - cut) : 0;
-    return kind === "ult" && c ? Math.max(0, c[1] - cut) : 0;
+    if (kind === "move") return c ? (typeof techSecondCost === "function" && techSecondCost(id) !== undefined ? techSecondCost(id) : c[0]) : 0;
+    return kind === "ult" && c ? c[1] : 0;
 }
 function _erAtk(g, c) {
     const kind = c.kind, id = c.id; let F = null;
@@ -367,6 +366,13 @@ function _erBow(el, P) {
         c.style.transform = "translateY(" + (-9 * d * d).toFixed(1) + "px) rotate(" + (-5 * d).toFixed(1) + "deg)";
     }
 }
+// PASSIVES (the owner, 2026-12-23: "update the evolution room to display current abilities"): the form's
+// always-on ability, name and rule, above its stats and before choosing; none is said honestly
+function _erPassiveHTML(g) {
+    const P = typeof passiveOf === "function" ? passiveOf(g) : null;
+    if (!P) return '<div class="er-passive none"><span>PASSIVE</span><b>NONE</b><p>This form has no always-on passive ability.</p></div>';
+    return P.map(p => '<div class="er-passive"><span>PASSIVE</span><b>' + _erTx(p.name) + '</b><p>' + _erTx(p.rule) + '</p></div>').join("");
+}
 function _erPane() {
     const R = EVOROOM, E = R.E, f = R.f; if (!E || !f) return;
     const p = R.places[_erIdx(R.at)] || R.places[0], sig = R.role + "|" + (p.id || "start") + "|" + (p.lit ? 1 : 0); if (R.sig === sig) return; R.sig = sig;
@@ -375,7 +381,7 @@ function _erPane() {
     if (!p.d) {   // the follower as it is
         const held = typeof energyHeldElements === "function" ? energyHeldElements() : [], name = String(f.name || (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "YOUR FOLLOWER")).toUpperCase();
         const A = _erAtks(f); E.atkL.innerHTML = _erAtkHTML(A.basic); E.atkR.innerHTML = _erAtkHTML(A.second); E.wk.innerHTML = "";
-        E.paneIn.innerHTML = '<div class="er-hd"><i class="er-gem"></i><b>' + _erTx(name) + '</b><small>' + _erTx(lab(_erRoleOf(f))) + ' \u00b7 LV ' + (f.level || 1) + ' \u00b7 ' + (energyEvolveWhyNot(f, null) ? "NOT READY" : "READY TO EVOLVE") + '</small></div>'
+        E.paneIn.innerHTML = '<div class="er-hd"><i class="er-gem"></i><b>' + _erTx(name) + '</b><small>' + _erTx(lab(_erRoleOf(f))) + ' \u00b7 LV ' + (f.level || 1) + ' \u00b7 ' + (energyEvolveWhyNot(f, null) ? "NOT READY" : "READY TO EVOLVE") + '</small></div>' + _erPassiveHTML(f)
             + '<p class="er-say">Turn the wheel: your follower becomes each form as it comes round, its stats here and its attacks round it. A lit form can be taken: it gives up one energy card of its element, for good. A dim one needs that card. The tabs at the top put another class\'s forms on the wheel: it becomes that class if it evolves as one.</p>'
             + '<div class="er-k">YOUR ENERGY CARDS</div><div class="er-chips">' + (held.length ? held.map(el => '<span style="--c:' + energyColor(el) + '">' + _erTx(energyLabel(el)) + ' \u00d7' + energyCount(el) + '</span>').join("") : '<span class="none">NONE \u00b7 THEY COME IN PACKS</span>') + '</div>'
             ;
@@ -388,7 +394,7 @@ function _erPane() {
     const sub = [energyLabel(p.el), famL, L(typeof dmgFormType === "function" ? dmgFormType(g, "main") : null)].filter(Boolean).join(" \u00b7 ");
     const row = typeof dmgRow === "function" && fam ? dmgRow(g) : null;
     const A = _erAtks(g); E.atkL.innerHTML = _erAtkHTML(A.basic); E.atkR.innerHTML = _erAtkHTML(A.second); E.wk.innerHTML = _erWkHTML(row);
-    E.paneIn.innerHTML = '<div class="er-hd"><i class="er-gem"></i><b>' + _erTx(String(p.d.name).toUpperCase()) + '</b><small>' + _erTx(sub) + '</small></div>'
+    E.paneIn.innerHTML = '<div class="er-hd"><i class="er-gem"></i><b>' + _erTx(String(p.d.name).toUpperCase()) + '</b><small>' + _erTx(sub) + '</small></div>' + _erPassiveHTML(g)
         + '<div class="er-stats">' + _erRows(g).map(r => '<div class="er-st"><span>' + r[0] + '</span><i><b style="width:' + Math.round(Math.max(0.03, Math.min(1, r[1])) * 100) + '%"></b></i><em>' + _erTx(r[2]) + '</em></div>').join("") + '</div>'
         ;
     _erUltBox(A.ult, p.d.id);
@@ -401,5 +407,5 @@ function evolveRoomInfo() {
     const R = EVOROOM; if (!R.on) return { on: false, err: R.err };
     const p = R.places[_erIdx(R.at)] || null;
     return { on: true, role: R.role, places: R.places.map(q => ({ el: q.el, id: q.id, lit: q.lit, gift: q.gift, why: q.why })), at: R.at, aim: R.aim, sel: _erIdx(R.at), shown: p ? p.id : null, frames: R.frames, room: R.room ? R.room.info() : null,
-        pane: R.E ? R.E.pane.textContent : "", atkL: R.E ? R.E.atkL.textContent : "", ult: R.E ? R.E.ult.textContent : "", ultSlots: R.E ? R.E.ult.querySelectorAll(".er-us i").length : 0, ultPic: R.E && R.E.ult.querySelector("img") ? R.E.ult.querySelector("img").getAttribute("src") : null, atkR: R.E ? R.E.atkR.textContent : "", wk: R.E ? R.E.wk.textContent : "", acc: R.E ? R.E.acc.textContent : "", accOn: R.E ? !R.E.acc.disabled : false, tabs: R.E ? Array.from(R.E.cls.children).map(b => b.textContent + (b.classList.contains("on") ? "*" : "")) : [] };
+        pane: R.E ? R.E.pane.textContent : "", passive: R.E && R.E.pane.querySelector(".er-passive") ? Array.from(R.E.pane.querySelectorAll(".er-passive")).map(e => e.textContent).join(" ") : "", atkL: R.E ? R.E.atkL.textContent : "", ult: R.E ? R.E.ult.textContent : "", ultSlots: R.E ? R.E.ult.querySelectorAll(".er-us i").length : 0, ultPic: R.E && R.E.ult.querySelector("img") ? R.E.ult.querySelector("img").getAttribute("src") : null, atkR: R.E ? R.E.atkR.textContent : "", wk: R.E ? R.E.wk.textContent : "", acc: R.E ? R.E.acc.textContent : "", accOn: R.E ? !R.E.acc.disabled : false, tabs: R.E ? Array.from(R.E.cls.children).map(b => b.textContent + (b.classList.contains("on") ? "*" : "")) : [] };
 }

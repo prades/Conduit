@@ -107,7 +107,7 @@ const SAMPLES = {
         same(run(`cardShapeSays({ evolved: 'quillstone', role: 'sniper', element: 'fire' }, 'move', 'ember_slash')`), 'Each enemy hit: 60% of its basic hit. PUSH 1 hex aside. It ends past them.', 'past the pop-up card\'s 82 letters, its effect alone');
     });
     check('every tactic card a run can own (67: 68 with BLOCK till it was no card, 2026-12-11; the seven RESONANCE cards and the two TEAM cards, 2026-12-07; BACKLASH, 2026-12-11) has its face: a type, the words in the face\'s markup, a target and a shape the face draws; WHO said once; its symbol', () => {
-        const ids = Object.keys(REAL); same(ids.length, 81, 'how many (DEAD MAN\'S SWITCH a trick card, 2026-12-20; REFRESH, 2026-12-13; the Dec 9-10 set\'s ten more, 2026-12-11; the casino\'s four banned cards, 2026-12-19)');
+        const ids = Object.keys(REAL); same(ids.length, 101, 'how many (TEMPER the dice card, 2026-12-24; the pros/cons set\'s 19, 2026-12-22; DEAD MAN\'S SWITCH a trick card, 2026-12-20; REFRESH, 2026-12-13; the Dec 9-10 set\'s ten more, 2026-12-11; the casino\'s four banned cards, 2026-12-19)');
         const shapes = J('Object.keys(CARD_FACE_SHAPES)'), bad = [];
         for (const k of ids) { const m = REAL[k]; if (!m.type || !m.fx || !m.target || shapes.indexOf(m.shape) < 0 || !m.who || !m.sym || !(m.rarity >= 1)) bad.push(k); }
         same(bad.join(), '', 'cards missing a part of the face');
@@ -119,8 +119,10 @@ const SAMPLES = {
             const left = t.replace(/\[\[[^\]]+\]\]/g, '').replace(/\{\{[^}]+\}\}/g, '').replace(/<<.+?>>/g, ''); if (/[\[\]{}<>]/.test(left)) bad.push(k + ' unclosed'); }
         same(bad.join(' / '), '', 'words the face would not colour, or markup left open');
         const mods = Object.keys(REAL).filter(k => REAL[k].type === 'modify'); ok(mods.length >= 20, 'the MODIFY cards: ' + mods.length);
-        same(mods.filter(k => /^<<Its block:>>/.test(REAL[k].fx) ? REAL[k].target !== 'Its block' : (!/^<<((After )?[Tt]hat attack[,:]|On an? \[\[[A-Z]+\]\] enemy:)/.test(REAL[k].fx) || REAL[k].target !== 'One of its attacks' || REAL[k].shape !== 'attack')).join(), '', 'MODIFY cards that do not say the attack (or the block) they are on');
-        same(mods.filter(k => /^<<Its block:>>/.test(REAL[k].fx)).sort().join(), 't-bastion,t-brace,t-counter,t-elem_block,t-perfect_block', 'the five that modify the block (2026-12-11)');
+        same(mods.filter(k => /^<<Its block:>>/.test(REAL[k].fx) ? REAL[k].target !== 'Its block'
+            : ['t-field_rig', 't-sightline', 't-late_bloom', 't-hair_trigger', 't-temper']   /* (TEMPER, 2026-12-24: on the follower's showing dice face, not an attack card) */.indexOf(k) >= 0 ? false   /* (the pros/cons set's markers, 2026-12-22: on the follower or its attack order, not an attack card) */
+            : (!/^<<((After )?[Tt]hat (attack|Secondary|Ultimate)[,:]|On an? \[\[[A-Z]+\]\] enemy:)/.test(REAL[k].fx) || ['One of its attacks', 'Its Secondary', 'Its Ultimate', 'Its Secondary or Ultimate', 'Its Secondary/Ultimate'].indexOf(REAL[k].target) < 0 || REAL[k].shape !== 'attack')).join(), '', 'MODIFY cards that do not say the attack (or the block) they are on');
+        same(mods.filter(k => /^<<Its block:>>/.test(REAL[k].fx)).sort().join(), 't-bastion,t-brace,t-catchwire,t-counter,t-elem_block,t-open_stance,t-perfect_block', 'the seven that modify the block (2026-12-11; OPEN STANCE and CATCHWIRE, 2026-12-22)');
         same(J(`tacticIds().filter(id => /[\[\]{}<>]/.test(tacticDef(id).fx) || tacticDef(id).fx !== cardFacePlain(tacticDef(id).face) + (tacticDef(id).foot ? ' ' + tacticDef(id).foot.replace(/<\\/?b>/g, '') + '.' : ''))`).join(), '', 'plain words with markup, or not the face\'s');
         same(run(`tacticDef('seep').fx`), 'That attack: each enemy hit is POISONED 2 turns.', 'SEEP plain');
     });
