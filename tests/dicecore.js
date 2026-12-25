@@ -86,32 +86,14 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     console.log('\nTHE TUNING SWAP (edit outside battle)');
-    check('the slot weights a face the die has; signature/COIL/double/surge and foreign faces are refused', () => {
-        same(run(`diceCoreSwapOk('mollusk', 'shutlid')`), true, 'weight SHUT LID');
-        same(run(`diceCoreSwapOk('mollusk', 'roomfortwo')`), false, 'not the signature');
-        same(run(`diceCoreSwapOk('spineleg', 'double')`), false, 'not DOUBLE DAMAGE');
-        same(run(`diceCoreSwapOk('elemental', 'calm')`), false, 'not its empty face');
-        same(run(`diceCoreSwapOk('jelly', 'coil')`), false, 'not COIL');
-        same(run(`diceCoreSwapOk('jelly', 'shutlid', 'cautious')`), false, 'not another species\' face');
-        same(run(`diceCoreSwapOk('jelly', 'dentslide', 'tank')`), true, 'TANK jelly can weight DENT AND SLIDE');
-        same(run(`diceCoreSwapOk('mollusk', 'shutlid', 'balanced')`), false, 'not its own slot face');
-    });
-    check('setting a swap changes exactly the tuning slot; clearing restores the die as born', () => {
-        const out = J(`(function(){ const a = { evolved: 'igloo', element: 'ice', playStyle: 'tank' }; const before = diceCoreOf(a).faces;
-            diceCoreSetSwap(a, 'loosebrick'); const after = diceCoreOf(a).faces;
-            diceCoreSetSwap(a, null); const cleared = diceCoreOf(a).faces;
-            return { before, after, cleared, swap: a.diceCoreSwap || null }; })()`);
-        same(out.after.filter(x => x === 'loosebrick').length, 2, 'LOOSE BRICK weighted to two');
-        same(out.after.filter(x => x === 'newcourse').length, 2, 'its soft flex BRACE slot traded (tank golem d6)');
-        same(out.cleared.join(), out.before.join(), 'cleared is as born'); same(out.swap, null, 'swap cleared');
-    });
-    check('the swap survives the follower record round-trip; an illegal saved swap is dropped', () => {
-        const out = J(`(function(){ const a = { evolved: 'jellyram', element: 'core', personality: 'stoic', role: 'brawler', stats: applyPersonality('stoic'), level: 9, diceCoreSwap: 'ripples' };
-            const rec = followerRecord(a); const back = followerBuild(Object.assign({}, rec, { personality: 'stoic', role: 'brawler' }));
-            const bad = followerBuild(Object.assign({}, rec, { personality: 'stoic', role: 'brawler', dice: 'double' }));
-            return { recDice: rec.dice, backSwap: back.diceCoreSwap || null, badSwap: bad.diceCoreSwap || null }; })()`);
-        same(out.recDice, 'ripples', 'record keeps it'); same(out.backSwap, 'ripples', 'restored');
-        same(out.badSwap, null, 'illegal dropped');
+    check('A LEVEL BOUGHT (the owner, 2026-12-25: "50 to 100 shards each upgrade"): 50, 75, 100, then its top; six a die in all; refused with too few shards, in a battle, for a face its die lacks, for one that has not evolved; kept in its record, a bad one cleaned; an old save\'s swap is not read; every face of every die has words for each level', () => {
+        const out = J(`(function(){ const o = {}, s0 = shardCount, a = { evolved: 'igloo', element: 'ice', personality: 'stoic', role: 'camper', playStyle: 'tank', stats: applyPersonality('stoic'), level: 9 }; shardCount = 1000; const up = f => { const n = shardCount; return diceLevelUp(a, f) ? n - shardCount : diceLevelWhyNot(a, f); };
+            o.buy = [up('newcourse'), up('newcourse'), up('newcourse'), up('newcourse')].join(); o.no = [up('ripples'), up('coilx')].join(); o.six = [up('standing'), up('loosebrick'), up('loosebrick'), up('standing'), diceLevelCount(a)].join(); const b = Object.assign({}, a, { diceLv: undefined }); shardCount = 49; o.poor = diceLevelWhyNot(b, 'newcourse'); shardCount = 1000; diceBattleBegin(1); o.battle = diceLevelWhyNot(b, 'newcourse'); diceBattleEnd(); o.egg = diceLevelWhyNot({ role: 'brawler' }, 'jumpsgap');
+            const rec = followerRecord(a), back = followerBuild(Object.assign({}, rec)); o.rec = JSON.stringify(back.diceLv); o.bad = JSON.stringify(diceLevelsRead({ newcourse: 9, foo: 3, standing: 2.9, coil: 'x', loosebrick: 3 })); o.none = [diceLevelsRead({}) === undefined, diceLevelsRead('x') === undefined].join(); const old = followerBuild(Object.assign({}, rec, { diceLv: undefined, dice: 'loosebrick' })); o.old = diceCoreOf(old).faces.join() === diceCoreOf(a).faces.join() && !old.diceLv;
+            a.playStyle = 'aggressive'; o.waits = [diceCoreOf(a).faces.includes('newcourse'), diceLevelOf(a, 'newcourse')].join();
+            const miss = []; for (const F in DICE_TRAIT_LAYOUTS) for (const t in DICE_TRAIT_LAYOUTS[F]) for (const f of DICE_TRAIT_LAYOUTS[F][t]) for (const l of [1, 2, 3]) { const w = DICE_LEVEL[f] && diceLevelWords({ role: 'brawler' }, f, l); if (!w || /[{}]|NaN|undefined/.test(w)) miss.push(f); } o.miss = miss.join(); shardCount = s0; return o; })()`);
+        same(out.buy, '50,75,100,AT ITS TOP', 'the prices, and its top'); same(out.no, 'NOT ON ITS DIE,NOT AN EFFECT', 'only its own faces'); same(out.six, '50,50,75,ALL 6 USED,6', 'six in all'); same(out.poor, 'NEEDS \u25c650', 'too few shards'); same(out.battle, 'OUTSIDE BATTLE', 'not in a battle'); same(out.egg, 'EVOLVE IT FIRST', 'not evolved');
+        same(out.rec, '{"loosebrick":2,"newcourse":3,"standing":1}', 'kept'); same(out.bad, '{"loosebrick":3,"newcourse":3}', 'cleaned: six at most, no strangers'); same(out.none, 'true,true', 'none'); same(out.old, true, 'an old swap: the die as born'); same(out.waits, 'true,3', 'a change of behaviour keeps them'); same(out.miss, '', 'words for every face and level');
     });
 
     console.log('\nTHE WIRING (both rosters, one pop-out)');
@@ -141,28 +123,17 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const out = J(`[1,2,3,4,5,6,7].map(r => diceScheduledRound(r))`);
         same(out.join(), 'false,false,true,false,true,false,true', 'roll rounds');
     });
-    check('AN UPGRADE turns one face into the colour picked: FUMBLE first, then one of the colour it has most of; never its unique face, its empty face or COIL; the species\' own face of that colour; gone with the battle', () => {
-        const out = J(`(function(){ diceBattleBegin(3); const n = (u, c) => diceFacesOf(u).filter(f => diceCategoryOf(f, diceCoreOf(u).family) === c).length;
-            const a = { evolved: 'hammerslug', element: 'core', role: 'brawler', playStyle: 'balanced' }, r = { evolved: 'quillstone', element: 'fire', role: 'brawler', playStyle: 'aggressive' }, t = { evolved: 'igloo', element: 'ice', role: 'camper', playStyle: 'tank' };
-            const o = {}; o.opts = diceUpgradeOptions(a).map(x => x.id + ':' + x.from + '>' + x.face); const a0 = n(a, 'aggression'); diceUpgradeApply(a, 'aggression'); o.a = [diceFacesOf(a).includes('closedearly'), n(a, 'aggression') - a0, diceFacesOf(a).length];
-            o.r = diceUpgradeOptions(r).find(x => x.id === 'escape').from; o.t = diceUpgradeOptions(t).find(x => x.id === 'aggression').from;
-            let k = 0; while (diceUpgradeApply(t, 'aggression') && k < 20) k++; o.full = [k, diceFacesOf(t).join(), diceUpgradeOptions(t).some(x => x.id === 'aggression')];
-            diceBattleEnd(); o.after = n(a, 'aggression') === a0; return o; })()`);
-        same(out.opts.join(), 'aggression:shutlid>shutson,escape:shutlid>roomdeeper,movement:shutlid>draghouse,brace:shutson>shutlid', 'the four builds of a BALANCED HAMMER SLUG');
-        same(out.a.join(), 'true,1,10', 'CLOSED EARLY kept, one more AGGRESSION, still ten faces'); same(out.r, 'fumble', 'a RECKLESS die: FUMBLE goes first'); same(out.t, 'newcourse', 'a TANK golem: one of its NEW COURSEs');
-        same(out.full.join('|'), '3|loosebrick,loosebrick,loosebrick,loosebrick,coil,standing|false', 'every face but COIL and STANDING ORDER can be turned, then no more'); same(out.after, true, 'the battle over: the die as born');
-    });
     check('bonus rolls stack uncapped beside the scheduled face and can land COIL; multipliers multiply', () => {
         const out = J(`(function(){ diceBattleBegin(3);
             const a = { evolved: 'quillstone', element: 'fire', role: 'brawler', playStyle: 'aggressive' };
             const faces = diceFacesOf(a); const at = face => () => (faces.indexOf(face) + 0.5) / faces.length;
             diceRoll(a, false, at('bitestep')); diceBonusRoll(a, at('coil')); diceBonusRoll(a, at('double'));
             const live = diceLiveFaces(a).map(f => f.face), mult = diceDamageMult(a);
-            diceBattleRound(4); const expired = diceLiveFaces(a).length;
+            diceRoll(a, false, at('coil')); const expired = diceLiveFaces(a).length;
             diceBattleEnd(); return { live, mult, expired }; })()`);
         same(out.live.join(), 'bitestep,coil,double', 'three faces live together');
         same(out.mult, 1.5 * 2, 'regular multipliers stack');
-        same(out.expired, 0, 'base faces last 1 round');
+        same(out.expired, 1, 'the next roll clears them all');
     });
     check('BANKS THE FIRE/COIL-mage grant matching-colour energy through the hook; COIL-tech clears recharge', () => {
         const out = J(`(function(){ diceBattleBegin(3); const got = []; let tech = 0;

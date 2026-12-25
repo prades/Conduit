@@ -166,9 +166,10 @@ function circuitCardsBegin() {
     const U = typeof circuitActiveLineup === "function" ? circuitActiveLineup(def.id) : null;   // (what the Circuit's tutorial asked of it: an egg to evolve mid-fight, js/circuit.js circuitLineup)
     _cb.rob = { id: def.id, name: def.name, style, P: CIRCUIT_PLAY[style] || CIRCUIT_PLAY.other, en: { pool: [], used: [], hand: [], dull: [], on: new Map(), chips: [], order: _cb.foes.filter(f => f && !f.showcaseDummy), at: 0 }, tc: { pool: [], used: [], hand: [], dull: [] }, pile: [], opened: false,   /* (`draw` on each and Instinct's `picks`, read by nothing since ONE DECK, REMOVED 2026-12-20) */
         inst: { ticks: 0, level: INSTINCT.start, el: {} }, plays: new Map(), played: [], shield: false, round: 0, plan: null, links: [], home: new Map(), save: null, dullAt: null, evolve: U && U.evolve ? { round: U.evolve.round, done: null } : null };
+    if (typeof diceRobotLevels === "function") { const st = def.rim !== undefined ? circuitArenaStage() : 1; for (const f of _cb.foes) if (f && f.circuitRobot === def.id) diceRobotLevels(f, st); }   // (THE ARENA'S DICE LEVELS, by stage: js/dicekits.js)
     _cbPileShuffle(_cb.rob, [], D.tactics); _cbSupplySet(_cb.rob, U && U.tut ? null : D.energy);   // (ENERGY FROM THE DECK, as yours)
     if (typeof _cbBankGain === "function") _cbBankGain(_cb.rob, typeof ENERGY_BANK !== "undefined" ? ENERGY_BANK.open | 0 : 1, Infinity);   /* (TURN 1, as yours: its bank opens with 1 energy, its first form's element) */   // (its cards, one shuffle; its energy from its forms by turn, in its line's order: js/cardbattle.js ENERGY FROM YOUR FOLLOWERS, 2026-12-25)
-    if (U && U.tut && typeof circuitTutorialLessonBegin === "function" && circuitTutorialLessonBegin(def.id)) { _cb.rob.en.hand = []; if (_cb.en) _cb.en.hand = []; }   // (THE CIRCUIT'S TUTORIAL: the match's scripted lesson, js/circuittutorial.js; its battles open both banks EMPTY as before, 2026-12-20: battle 1's lessons fill yours themselves, the first energy shooting in as its BASIC ATTACK round ends, which an opening 1 at the cap of 1 would lose)
+    if (U && U.tut && typeof circuitTutorialLessonBegin === "function" && circuitTutorialLessonBegin(def.id)) { _cb.rob.en.hand = []; _cb.rob.en.supply = null; if (_cb.en) { _cb.en.hand = []; _cb.en.supply = null; } }   // (THE CIRCUIT'S TUTORIAL: the match's scripted lesson, js/circuittutorial.js; its battles open both banks EMPTY as before, 2026-12-20: battle 1's lessons fill yours themselves, the first energy shooting in as its BASIC ATTACK round ends, which an opening 1 at the cap of 1 would lose)
 }
 // ── ITS EGG EVOLVES (the owner, 2026-12-06: "one of his eggs evolves mid-fight"; "It spends an energy card": as you evolve yours, by giving up an energy card of its element; FACILITY-CIRCUIT.md §0).
 // As its round begins, from the round the tutorial named on (R.evolve.round: the agent's, PROVISIONAL), the first of its eggs still standing (its line's order: the agent's, PROVISIONAL) is given an
@@ -607,18 +608,6 @@ function circuitCardsSlotEnd() { if (!_ccRob()) return; for (const a of _cb.foes
 // ── THE ROUND ENDS (ENERGY FROM INSTINCT, 2026-12-20): what a saving style saves is pulled from its bank onto its form (QUAKE's DUSTJAW of its element till it holds its SINKHOLE's cost,
 //    CHANNELER's battery of its element), as you pull energy onto a follower; another element's energy on a form lapses; then its Instinct level's energy into its bank, within its cap.
 //    The rest of its bank stays for its next round (it was: every card of its hand onto its forms, the form holding least, the rest to its used pile) ──
-// ITS DICE, UPGRADED (2026-12-25, as yours: 2 energy a face, js/dicecore.js DICE_UPGRADE_COST): as its round ends, energy it did not spend goes on its forms' dice, 2 at a time, before its new energy
-// comes. THE AGENT'S, PROVISIONAL: on its healthiest form, to the colour of its behaviour (TANK BRACE, CAUTIOUS ESCAPE, RECKLESS AGGRESSION, BALANCED its species' own first colour).
-const CIRCUIT_CARDS_KEEP = 4;   // (the agent's, PROVISIONAL)
-function _ccDiceUpgrade(R) {
-    if (typeof diceUpgradeApply !== "function" || CARD_BATTLE.dice === false || R.evolve || (typeof circuitTutorialLesson === "function" && circuitTutorialLesson())) return 0; let n = 0;
-    while (R.en.hand.length >= DICE_UPGRADE_COST && !(R.en.supply && R.en.supply.length < CIRCUIT_CARDS_KEEP)) {   // (its deck's energy is all it has: none on its dice once it runs low)
-        const pick = _ccForms().slice().sort((a, b) => b.health - a.health).map(a => { const D = diceCoreOf(a), c = { tank: "brace", cautious: "escape", reckless: "aggression" }[D.trait] || DICE_SURVIVAL[D.family].primary; return diceUpgradeOptions(a).some(o => o.id === c) ? { a, c } : null; }).find(Boolean);
-        if (!pick || !diceUpgradeApply(pick.a, pick.c)) break; for (const e of R.en.hand.splice(0, DICE_UPGRADE_COST)) R.en.used.push(e); n++;
-        _cbLogAdd(R.name + " \u00b7 " + _cbLogName(pick.a) + "'S DIE UPGRADED \u00b7 " + DICE_CATEGORIES[pick.c].label, "foe");
-    }
-    return n;
-}
 function circuitCardsRoundEnd() {
     const R = _ccRob(); if (!R) return; circuitCardsSlotEnd();
     for (const el of R.en.hand.slice()) { const B = R.P.surge && R.save && R.save.form, S = R.P.sink ? _ccForms().find(a => _ccSinker(a) && a.element === el && (R.en.on.get(a) || []).length < _ccUltCost(a)) : B && _ccForms().indexOf(B) >= 0 && B.element === el ? B : null;   // (QUAKE: to its DUSTJAW till it holds its SINKHOLE's cost; CHANNELER: to its battery)
@@ -626,7 +615,6 @@ function circuitCardsRoundEnd() {
     { const th = _ccForms().find(a => a.evolved === "thunderhead" && !a.dead && a.health > 0);   // (GROUNDING ROD, the robot side: first lapsing electric to its Thunderhead)
       if (th) for (const [a, L] of R.en.on) { if (a === th || !a || a.dead) continue; const i = L.indexOf("electric"); if (i >= 0 && a.element !== "electric") { L.splice(i, 1); let on = R.en.on.get(th); if (!on) { on = []; R.en.on.set(th, on); } on.push("electric"); if (typeof _cbLogAdd === "function") _cbLogAdd(_cbLogName(th) + " · GROUNDING ROD · +1 ELECTRIC", "foe"); break; } } }
     for (const [a, L] of R.en.on) { if (!a || a.dead || !(a.health > 0)) { for (const el of L) R.en.used.push(el); R.en.on.delete(a); continue; } const keep = L.filter(el => el === a.element); for (const el of L) if (el !== a.element) R.en.used.push(el); if (keep.length) R.en.on.set(a, keep); else R.en.on.delete(a); }
-    _ccDiceUpgrade(R);   // (what is still in its bank would be over its cap in a moment: its dice first)
     if (typeof _cbBankGain === "function" && (typeof _cb === "undefined" || _cb.phase === "on")) { const lv = Math.max(1, (R.inst && R.inst.level) || 1), r = _cbBankGain(R, lv, _ccBankCap(R)); R.gain = { round: _cb.round, got: r.got, lost: r.lost };
         _cbLogAdd(R.name + " · INSTINCT LV " + lv + " · +" + r.got + " ENERGY" + (r.lost ? " · " + r.lost + " LOST" : ""), "foe"); }
 }

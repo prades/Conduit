@@ -96,16 +96,16 @@ function measure(w, h, query) {
     const G = await boot('?instinct'), J = G.J;
 
     group('1. THE DECK\'S ELEMENT and PAYING');
-    await check('the deck\'s element is that of most of its tactic cards (a tie: each; no energy in a deck since 2026-12-25); an empty deck has none', () => {
-        sameJ(J('deckElements(__deck({ "energy:fire": 3, "tactic:seep": 1 }))'), ['toxic'], 'energy is not in a deck');
-        sameJ(J('deckElements(__deck({ "tactic:seep": 1, "tactic:splash": 1 })).sort()'), ['toxic', 'water'], 'a tie');
+    await check('the deck\'s element is that of most of its energy cards (a tie: each); with no energy, most of its tactic cards; an empty deck has none', () => {
+        sameJ(J('deckElements(__deck({ "energy:fire": 3, "energy:toxic": 1, "tactic:seep": 1 }))'), ['fire'], 'three fire, one toxic');
+        sameJ(J('deckElements(__deck({ "energy:fire": 2, "energy:ice": 2 })).sort()'), ['fire', 'ice'], 'a tie');
         sameJ(J('deckElements(__deck({ "tactic:seep": 1, "tactic:fester": 1, "tactic:splash": 1 }))'), ['toxic'], 'no energy: its tactic cards (two toxic, one water)');
         sameJ(J('deckElements(__deck({}))'), [], 'empty');
     });
-    await check('paying: a card that asks its own element needs a follower of that element in the squad, which is where the energy comes from (2026-12-25); any other card always', () => {
-        sameJ(J('(function(){ const d = __deck({ "tactic:fester": 1 }), was = partyMembers, r = els => { partyMembers = () => els.map((e, i) => ({ element: e, partySlot: i })); return [deckSquadEnergy().join("+"), deckCanPay(d, "tactic:virulence"), deckCanPay(d, "tactic:adrenaline"), deckCanPay(d, "tactic:block"), deckCanPay(d, "ember_plating")]; }; const o = [r(["fire", "ice"]), r(["fire", "toxic"]), r([])]; partyMembers = was; return o; })()'),
-            [['fire+ice', false, tacticAsks('adrenaline', ['fire', 'ice']), true, true], ['fire+toxic', true, tacticAsks('adrenaline', ['fire', 'toxic']), true, true], ['', true, true, true, true]], 'VIRULENCE asks TOXIC');
-        function tacticAsks(id, els) { const el = J('tacticNeedsOwn("' + id + '")'); return !el || els.indexOf(el) >= 0; }
+    await check('paying: a tactic card\'s listed cost in energy cards in the deck, and one of its own element when it asks one (VIRULENCE: 2, one toxic); an energy or equip card always', () => {
+        sameJ(J('(function(){ const d = __deck({ "energy:fire": 3 }); return [deckCanPay(d, "tactic:virulence"), deckCanPay(d, "tactic:seep"), deckCanPay(d, "energy:ice"), deckCanPay(d, "ember_plating")]; })()'), [false, true, true, true], 'three fire');
+        sameJ(J('(function(){ const d = __deck({ "energy:fire": 1, "energy:toxic": 1 }); return [deckCanPay(d, "tactic:virulence"), deckCanPay(d, "tactic:adrenaline")]; })()'), [true, false], 'a fire and a toxic: VIRULENCE (2), not ADRENALINE (3)');
+        sameJ(J('(function(){ const d = __deck({ "tactic:fester": 1 }); return [deckCanPay(d, "tactic:seep"), deckCanPay(d, "tactic:block")]; })()'), [false, true], 'no energy: a card of cost 1 cannot be paid for, BLOCK (0) can');
     });
 
     group('2. WORKS WITH: the game\'s own pairs');
@@ -122,18 +122,18 @@ function measure(w, h, query) {
 
     group('3. THE REASONS and FITS');
     await check('a card\'s reasons: SAME ELEMENT, WORKS WITH (each card of the deck it pairs with), PAYS FOR (an energy card a card of the deck asks); an equip card by its element', () => {
-        const o = J(`(function(){ const d = __deck({ "tactic:fester": 1, "tactic:virulence": 1, "tactic:stalk": 1 });
+        const o = J(`(function(){ const d = __deck({ "energy:toxic": 3, "tactic:fester": 1, "tactic:virulence": 1, "tactic:stalk": 1 });
             return { seep: deckFitReasons(d, "tactic:seep"), charge: deckFitReasons(d, "tactic:charge"), fester: deckFitReasons(d, "tactic:fester"), toxic: deckFitReasons(d, "energy:toxic"), fire: deckFitReasons(d, "energy:fire"),
-                venom: deckFitReasons(d, "venom_gland"), ember: deckFitReasons(d, "ember_plating"), aura: deckFitReasons(__deck({ "tactic:inferno_lash": 2 }), "cinderbrand") }; })()`);
+                venom: deckFitReasons(d, "venom_gland"), ember: deckFitReasons(d, "ember_plating"), aura: deckFitReasons(__deck({ "energy:fire": 2 }), "cinderbrand") }; })()`);
         sameJ(o.seep, ['SAME ELEMENT', 'WORKS WITH FESTER'], 'SEEP (toxic; FESTER pays off its poison; two cards that both poison do not pair)');
         sameJ(o.charge, ['WORKS WITH STALK'], 'CHARGE (fire, a toxic deck)'); sameJ(o.fester, ['SAME ELEMENT', 'WORKS WITH VIRULENCE'], 'FESTER, already in the deck: not with itself');
         sameJ(o.toxic, ['SAME ELEMENT', 'PAYS FOR VIRULENCE'], 'a toxic energy card'); sameJ(o.fire, [], 'a fire energy card');
-        sameJ(o.venom, ['SAME ELEMENT'], 'VENOM GLAND (a toxic equip card)'); sameJ(o.ember, [], 'EMBER PLATING (fire) in a toxic deck'); sameJ(o.aura, ['SAME ELEMENT'], 'CINDERBRAND (fire) in a fire deck (KINDLING BAND, a fire Mage\'s aura, till the auras were cut, 2026-12-21)');
+        sameJ(o.venom, ['SAME ELEMENT'], 'VENOM GLAND (a toxic equip card)'); sameJ(o.ember, [], 'EMBER PLATING (fire) in a toxic deck'); sameJ(o.aura, ['SAME ELEMENT'], 'CINDERBRAND (fire) in a fire deck');
     });
     await check('FITS: it can be paid for and has a reason; an empty deck fits everything', () => {
-        const o = J(`(function(){ const d = __deck({ "tactic:fester": 1 }), e = __deck({});
-            return [deckFits(d, "tactic:seep"), deckFits(d, "tactic:heavy_blow"), deckFits(d, "tactic:focus"), deckFits(e, "tactic:focus"), deckFits(null, "tactic:focus")]; })()`);
-        sameJ(o, [true, false, false, true, true], 'SEEP (works with FESTER), HEAVY BLOW (the Brawlers\', fire), FOCUS (electric), the empty deck, no deck');
+        const o = J(`(function(){ const d = __deck({ "energy:fire": 2, "tactic:fester": 1 }), e = __deck({});
+            return [deckFits(d, "tactic:seep"), deckFits(d, "tactic:virulence"), deckFits(d, "tactic:heavy_blow"), deckFits(d, "tactic:focus"), deckFits(d, "energy:fire"), deckFits(d, "energy:ice"), deckFits(e, "tactic:focus"), deckFits(null, "energy:ice")]; })()`);
+        sameJ(o, [true, false, true, false, true, false, true, true], 'SEEP (works with FESTER), VIRULENCE (no toxic to pay), HEAVY BLOW (fire, the Brawlers\'), FOCUS (electric, nothing), fire energy, ice energy, the empty deck, no deck');
     });
 
     group('4. THE SEARCH');
@@ -171,7 +171,7 @@ function measure(w, h, query) {
             await check('THE DECKS BUILDER: the box (FESTER finds FESTER alone) and FITS THIS DECK, which keeps the cards in the deck and shows the others that fit', () => {
                 same(S.builder.bar, true, 'the bar'); same(S.builder.label, 'FITS THIS DECK', 'the button'); sameJ(S.builder.fester, ['tactic:fester'], 'FESTER');
                 ok(S.builder.rows.indexOf('tactic:heavy_blow') >= 0, 'HEAVY BLOW listed at first: ' + S.builder.rows);
-                sameJ(S.builderFit.rows.slice().sort(), ['tactic:fester', 'tactic:seep'], 'with FITS THIS DECK (FESTER in it; SEEP fits; HEAVY BLOW does not)');
+                sameJ(S.builderFit.rows.slice().sort(), ['energy:toxic', 'tactic:fester', 'tactic:seep'], 'with FITS THIS DECK (toxic and FESTER in it; SEEP fits; fire energy and HEAVY BLOW do not)');
                 same(S.builderFit.line, 'THIS DECK · ITS ELEMENT TOXIC · SHOWN: CARDS IT CAN PAY FOR THAT SHARE ITS ELEMENT OR WORK WITH ITS CARDS', 'the line');
             });
             await check('opened again: the search is empty, the button kept', () => { sameJ(S.reopen, { q: '', fitsOn: true }, 'opened again'); });

@@ -234,7 +234,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (source && !isReflected && !fixed && typeof cardBattleResHit === "function") amount *= cardBattleResHit(source, target);   // (RESONANCE, EMBER FORGE on the field: a fire creature's blows +35%, either side's, not a Brawler's: js/cardbattle.js)
     if (source && !isReflected && typeof cubeAllIn === "function") amount *= cubeAllIn(source, target);
     if (source && !isReflected && typeof cardBattleSet3Mult === "function") amount *= cardBattleSet3Mult(source, target);
-    if (source && !isReflected && !fixed && typeof diceDamageMult === "function") amount = amount * diceDamageMult(source, target) + diceKitAdd(source);   // (DICE damage faces, both sides; DENT COMES BACK's share)   // (AMPED's next basic hits, ON A ROLL, FOR THE FALLEN: js/cardbattle.js)   // (ALL IN, the Gambler's option: this round every hit your squad lands, double: js/cubeoptions.js)
+    if (source && !isReflected && !fixed && typeof diceDamageMult === "function") amount = amount * diceDamageMult(source, target) * diceKitBonus(source, target) + diceKitAdd(source);   // (DICE damage faces, both sides; DENT COMES BACK's share)   // (AMPED's next basic hits, ON A ROLL, FOR THE FALLEN: js/cardbattle.js)   // (ALL IN, the Gambler's option: this round every hit your squad lands, double: js/cubeoptions.js)
     if (_cm) { if (_cm.mult > 0) amount *= _cm.mult; if (_cm.cond === "status" && _cm.mult > 1 && typeof statusComboNote === "function") statusComboNote(target, "festers", _cm.mult); if (_cm.breaks && target._cbBlock) { target._cbBlock = false; if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: target.x, y: target.y, text: "GUARD BROKEN", color: "#ffb347", size: 13, life: 50, vy: -0.04 }); } }
     if (target._cbTeamShield && !isReflected && typeof cardBattleTeamShield === "function" && cardBattleTeamShield(target, source, amount)) return;
     if (source && !isReflected && !fixed && typeof cardBattleShoulderIn === "function") amount *= cardBattleShoulderIn(target, source, hit);   // (SHOULDER TO SHOULDER, 2026-12-22: spread hits a quarter more on yours this round)
@@ -251,7 +251,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
       if (!isReflected && source && typeof equipTacticBlocked === "function") {   // THE TACTIC CARDS (js/cards.js EQUIP_TACTICS): THORNS and BRACED on a blocked hit; BULWARK for the follower beside a blocker
           if (amount < _a0 && typeof followerBlocking === "function" && followerBlocking(target)) amount = equipTacticBlocked(target, source, _a0, amount);
           else if (amount === _a0 && target.isFollower === true) amount = equipTacticIn(target, source, amount); } }   // (BLOCK: half while it blocks, js/npc.js; not on top of SHELL GUARD's half)
-    if (!isReflected && !fixed && typeof diceIncomingCut === "function") amount *= diceIncomingCut(target, source);   // (DICE guard faces; LOCK-ON bypasses WOBBLE)
+    if (!isReflected && !fixed && typeof diceIncomingCut === "function") amount *= diceIncomingCut(target, source) * diceKitGuard(target);   // (DICE guard faces)
     if (target.frozen) return;
     if (target.invulnerable && target.invulnerable > 0) return;
     if (target.smokeForm > 0 && Math.random() < (target.smokeEvasion||0.75)) return;

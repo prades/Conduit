@@ -81,12 +81,12 @@
 - **RIPPLES ON:** what is passed on is not cut again.
 - **The marks on the faces** borrow the drawn ones or are plain strokes: no new art yet.
 
-## Dice upgrades, outside battle (the owner, 2026-12-25; the rules **Designed**, the list below **Proposed**, nothing built)
+## Dice upgrades, outside battle (the owner, 2026-12-25; **Implemented**, `js/dicekits.js` `DICE_LEVEL`; the owner: "Approve the list and both suggestions, start building")
 - **The ask:** "You can upgrade the followers' dice outside of the battle by modifying its effects, or adding a multiplier to its effects. That way it's quick and easy, and it's like, I don't know, 50 to 100 shards each upgrade."
 - **Decided by question box:** one upgrade makes one effect on a follower's die stronger, its faces never change ("Level up one effect"); three levels, ◆50, ◆75, ◆100 ("3 levels, rising price"); at most 6 upgrades a die ("A few per follower"); an effect with no number gets a small bonus of its own ("You approve the list before I build it").
 - **It replaces** the 2-energy upgrade in battle and the free face swap on the roster. No reroll in battle (the owner was "torn").
-- **A roll lasts until the next roll** (the owner: "whenever you roll the dice, the effect lasts for until you roll the dice again"): Designed, not built.
-- **The list (levels 1 / 2 / 3), the agent's, to approve:**
+- **A roll lasts until the next roll** (the owner: "whenever you roll the dice, the effect lasts for until you roll the dice again"): Implemented; a first-hit effect is spent once a roll; the TEMPER card's boost lasts as long.
+- **The list (levels 1 / 2 / 3), the agent's numbers, approved, PROVISIONAL till played:**
 
 | Species | Effect | Now | Upgraded |
 |---|---|---|---|
@@ -130,7 +130,8 @@
 | | FUMBLE | hurts itself 10% | 8 / 6 / 4% |
 | | COIL | its class payoff | Brawler x1.6 / 1.7 / 1.8; Mage x1.3 / 1.35 / 1.4; Technician also heals 3 / 6 / 9% |
 
-- **Proposed with it:** the arena's robots get upgrades by stage, 0 / 2 / 4 / 6 a form; an upgrade stays bought if its effect leaves the die with a change of behaviour, and works again when it comes back.
+- **Approved with it:** the arena's robots get upgrades by stage, 0 / 2 / 4 / 6 a form; an upgrade stays bought if its effect leaves the die with a change of behaviour, and works again when it comes back.
 
-## Energy from the deck (the owner, 2026-12-25: "I think I want to put the energy back into the deck. But your followers draw it out systematically."; **In progress**, code written, not tested)
-On END TURN each follower in squad order pulls an energy of its own element out of the deck; with none left, any energy ("Pulls any energy"); spent, it is "Gone for the battle"; tactic cards are drawn apart ("Separate"). The dice kits wait for it: no push until it is in ("Hold it for the energy change").
+## Energy from the deck (the owner, 2026-12-25: "I think I want to put the energy back into the deck. But your followers draw it out systematically."; **Implemented**, `js/cardbattle.js` `_cbSupplySet`)
+On END TURN each follower in squad order pulls an energy of its own element out of the deck; with none left, any energy ("Pulls any energy"); spent, it is "Gone for the battle"; tactic cards are drawn apart ("Separate"). Decks and starters hold energy cards again (a starter: 12 tactic cards, 6 NEUTRAL and 6 of its element, its RESONANCE card), and the robots' decks theirs. The agent's, PROVISIONAL: a full bank pulls none, so nothing is lost to it; energy of another element left on a follower at a round's end is gone; energy made by dice and cards is on top; SHUFFLE brings back cards, not energy; the tutorial's scripted lessons have no limit. Running dry does not lose the battle.
+- As built, the agent's: a linked face is as strong as the one it comes from; the levels of the arena's robots are on their first colour's face and their unique one. No refund.

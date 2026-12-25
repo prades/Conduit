@@ -21,6 +21,7 @@
 const CARD_BATTLE = {
     on: typeof ENGINE_PLAN !== "undefined" && ENGINE_PLAN.cards === true,   // (js/config.js enginePlan: the players' game over the web; else ?cards or ?battles=cards with the 3D view)
     force3d: false,             // (the tests: as if the 3D view were drawing the room)
+    supply: true,               // ENERGY FROM THE DECK (the owner, 2026-12-25; _cbSupplySet): the deck's energy is the battle's, and spent it is gone; false: the followers' elements without end
     dice: true,                 // DICE CORE in battle (owner 2026-12-24, js/dicecore.js): species dice roll in public end of round 2, then every two turns
     far: 6,                     // tiles: an enemy chosen farther than this is walked to, then the black (§2.27)
     mageReach: 3,               // tiles: how far a Mage's basic shot reaches (the owner, 2026-12-11: "Mages should only be able to shoot 3 tiles for their basic"); before, as far as it could see
@@ -199,18 +200,7 @@ function _cbDiceBegin() {
 function _cbDiceOpenOk() { return CARD_BATTLE.dice !== false && typeof diceRoll === "function" && _cb.phase === "on" && !(typeof circuitTutorialLesson === "function" && circuitTutorialLesson()); }
 function cardBattleOpenRollReady(f) { return _cbDiceOpenOk() && _cb.round === 1 && !_cb.diceOpen && !_cb.playing && !!_cb.turn && _cb.turn.who === "you" && _cbSquad().indexOf(f) >= 0; }
 function cardBattleOpenRoll(f) { if (!cardBattleOpenRollReady(f)) return null; _cb.diceOpen = f; const face = diceRoll(f, false); _cb.say = { text: _cbLogName(f) + " \u00b7 ROLLS " + diceFaceLabel(face), until: _cbF() + 150 }; _cbRefresh(); return face; }
-// AN UPGRADE BOUGHT (2 energy: js/dicecore.js DICE_UPGRADE_COST): in your planning, paid as an attack is (your bank first, then what is on that follower), for good
-function cardBattleDiceWhyNot(f) {
-    if (typeof diceUpgradeOptions !== "function" || CARD_BATTLE.dice === false || _cb.phase !== "on") return "ONLY IN A BATTLE"; if (_cbSquad().indexOf(f) < 0) return "NOT ONE OF YOURS";
-    if (_cb.playing || !_cb.turn || _cb.turn.who !== "you") return "IN YOUR TURN ONLY"; if (!diceUpgradeOptions(f).length) return "EVERY FACE IS SET";
-    if (typeof circuitTutorialLesson === "function" && circuitTutorialLesson()) return "AFTER THE LESSON";
-    if (_cbEnPlan(f, "dice", null)) return ""; const n = _cbEnHandCount("dice") + ((_cb.en && _cb.en.on.get(f)) || []).length; return "NEEDS " + DICE_UPGRADE_COST + " ENERGY \u00b7 YOU HAVE " + n;
-}
-function cardBattleDiceUpgrade(f, id) {
-    if (cardBattleDiceWhyNot(f) || !diceUpgradeOptions(f).some(o => o.id === id)) return false; const paid = _cbEnPay(f, "dice", null); if (!paid) return false;
-    diceUpgradeApply(f, id); _cbLogAdd(_cbLogName(f) + " \u00b7 ITS DIE UPGRADED \u00b7 " + DICE_CATEGORIES[id].label + " \u00b7 " + paid.length + " ENERGY", "you"); _cb.say = { text: _cbLogName(f) + " \u00b7 " + DICE_CATEGORIES[id].label + " FACE ADDED", until: _cbF() + 150 }; _cbRefresh(); return true;
-}
-function _cbDiceMark(f) { if (CARD_BATTLE.dice === false || typeof diceStateOf !== "function") return ""; const s = diceStateOf(f); return s ? ' data-dice="' + [diceLiveLabel(f), diceLinkOf(f) || "", s.upgrades.length, cardBattleOpenRollReady(f) ? "roll" : ""].join("/") + '"' : ""; }   // (on its chip, so the fan is made again when its die changes)
+function _cbDiceMark(f) { if (CARD_BATTLE.dice === false || typeof diceStateOf !== "function") return ""; const s = diceStateOf(f); return s ? ' data-dice="' + [diceLiveLabel(f), diceLinkOf(f) || "", cardBattleOpenRollReady(f) ? "roll" : ""].join("/") + '"' : ""; }   // (on its chip, so the fan is made again when its die changes)
 function _cbDiceRound() {
     if (typeof diceBattleRound !== "function" || CARD_BATTLE.dice === false) return;
     diceBattleRound(_cb.round); if (_cb.round === 1) { _cb.diceOpen = null; const yours = _cbSquad(), near = a => Math.min(...yours.map(f => Math.hypot(f.x - a.x, f.y - a.y))), foes = (_cb.foes || []).filter(a => _cbFoeOk(a) && !a.showcaseDummy);
@@ -1105,6 +1095,7 @@ function _cbGrid(u) {
     if (typeof rotDecoys !== "undefined") for (const d of rotDecoys) if (d && !d.dead && d !== u) taken.add(K(d.x, d.y));
     if (typeof cardUltWalls === "function") for (const c of cardUltWalls()) taken.add(K(c[0], c[1]));   // (REEF PILLAR's spikes: js/cardults.js)
     if (typeof techSecondWalls === "function") for (const c of techSecondWalls()) taken.add(K(c[0], c[1]));   // (GLACIER WALL: js/techsecond.js)
+    { const T = _cb.turn, w = T && T.walk ? (T.who === "foe" ? T.a : T.f) : null; if (w && w !== u && _cb.playing) for (const c of T.walk) taken.add(K(c[0], c[1])); }   // (the way another is walking now: a pull still on is not dragged onto it, two on one hex, 2026-12-25)
     const s0 = _cbSq(u), c0 = cardHex(s0[0], s0[1]), k0 = K(c0[0], c0[1]);
     const open = (x, y, nx, ny) => { const nk = K(nx, ny); return !taken.has(nk) && (!room || room.has(nk)) && _cbHexEdgeOk(x, y, nx, ny); };
     const pass = (x, y, nx, ny) => { const nk = K(nx, ny); return (!room || room.has(nk)) && _cbHexEdgeOk(x, y, nx, ny); };   // (over a taken hex: HOVER's walk)
@@ -3066,7 +3057,7 @@ const CARD_CHANCE = {
     // PROVISIONAL: the words; AMPED's +25% on the attack it is put on too; AFFINITY only on an attack that takes the energy's bonus; HANDOFF's ally the one beside the enemy nearest the card's
     // follower; DEAD MAN'S SWITCH's 3 Instinct paid as 3 of the squad's levels (a trick card since 2026-12-20).
     raw_power:     { name: "RAW POWER", tc: 5, el: null, role: null, cost: 1, attack: true, mult: 1.5, raw: true, tgt: "One of its attacks", shape: "attack", face: "<<That attack:>> {{×1.5}} damage. It puts on no status." },
-    temper:        { name: "TEMPER", tc: 5, dice: true, el: null, role: null, cost: 1, self: true, notTurn: true, mark: true, now: true, temper: true, tgt: "Itself", shape: "self", face: "Its showing dice face upgraded: modifier {{+0.25}}, {{1 round}}. Never wasted." },
+    temper:        { name: "TEMPER", tc: 5, dice: true, el: null, role: null, cost: 1, self: true, notTurn: true, mark: true, now: true, temper: true, tgt: "Itself", shape: "self", face: "Its showing dice face upgraded: modifier {{+0.25}}, until its next roll. Never wasted." },
     honed_edge:    { name: "HONED EDGE", tc: 5, el: null, role: null, cost: 1, attack: true, mult: 1.5, cond: "slash", tgt: "One of its attacks", shape: "attack", face: "<<That attack:>> {{×1.5}} damage if it is Slashing." },
     affinity:      { name: "AFFINITY", tc: 5, el: "electric", role: null, cost: 1, attack: true, mult: 1, affinity: 2, tgt: "One of its attacks", shape: "attack", face: "<<That attack:>> each energy of its own element on it adds {{20%}}, not 10%." },
     amped:         { name: "AMPED", tc: 5, el: "electric", role: null, cost: 1, attack: true, mult: 1.25, amp: 2, tgt: "One of its attacks", shape: "attack", face: "<<That attack:>> {{+25%}} damage, and its next {{2}} basic hits too." },
@@ -3927,7 +3918,7 @@ function _cbBankEnd() {   // END TURN: your turn over (without THE DECK: the old
 const MAGE_BASIC_COST = 1;
 function _cbEqCut(f, kind) { return typeof equipCostCut === "function" ? equipCostCut(f, kind) : 0; }   // (THE EQUIP CARDS IN A BATTLE: the cooldown four and LEY LINE, ENCORE 1 and SHOWSTOPPER 2 off; never under 0)
 function cardBattleCost(f, kind, id) {   // what a card costs its follower, in energy
-    if (!cardBattleEnergyOn() || !f) return 0; if (kind === "dice") return DICE_UPGRADE_COST; const c = f.evolved && ENERGY_COSTS[f.evolved];   // (dice: an upgrade of its die, never discounted)
+    if (!cardBattleEnergyOn() || !f) return 0; const c = f.evolved && ENERGY_COSTS[f.evolved];
     if (kind !== "chance" && _cbFree2Now(f)) return 0;   // (DOUBLE TIME: its second order paid nothing)
     // THE PROS/CONS SET (2026-12-22): SHORT FUSE and FIELD RIG's ally 1 less on a Secondary, SHORT FUSE's and FIELD RIG's debts 1 more on the next,
     // EARLY BLOOM 2 less on an Ultimate; all read here, the markers spent as the cost is paid (_cbEnPay) and given back on a refund.
@@ -3947,7 +3938,7 @@ function _cbFree2Now(f) { return !!f && f._cbFree2 > 0 && !!_cb.acted && _cb.act
 // a paid card is. THE ATTACKS TOO (the owner, 2026-12-05: "The attacks also need to draw from the energy from the hand and be applicable or selectable [...] in the turn view"; asked whether
 // the Ultimate as well: "Both attacks"): a follower's Secondary and Ultimate are paid the same way, its energy first, the rest from the hand (replaces §2.7's "kept on the follower" for the Ultimate).
 // Only with THE DECK. The order of paying is the agent's, provisional.
-function _cbEnHandPays(kind) { return (kind === "chance" || kind === "move" || kind === "ult" || kind === "basic" || kind === "dice") && cardBattleDeckOn() && !!_cb.en; }
+function _cbEnHandPays(kind) { return (kind === "chance" || kind === "move" || kind === "ult" || kind === "basic") && cardBattleDeckOn() && !!_cb.en; }
 function _cbEnHandCount(kind) { return _cbEnHandPays(kind) ? _cb.en.hand.length : 0; }
 // HAND FIRST, THEN THE RIGHT EDGE (the owner, 2026-12-19, docs/INSTINCT-BATTLES.md §9.36: "Attacks and cards use unequipped energy from hand first then the energy nearest to the right edge
 // of the equipped energy"; asked whether a follower's own attacks too: "Attacks + cards: hand first"): every cost, a tactic card's, a Secondary's, an Ultimate's, a Mage's basic hit, is paid from

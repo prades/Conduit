@@ -68,7 +68,7 @@ let deckCutOwed = null;   // { id: how many } read from a save, until deckCutRef
 const TACTIC_OWN_AT = 3;   // a cost this high asks one card of the card's own element among it (§2.6: "only a really powerful card asks for its own element, and then only 1")
 const TACTIC_BLOCK = { name: "BLOCK", tag: "BLOCK", self: true, block: true, tgt: "Itself", shape: "self", face: "[[BLOCK]] till its next turn: every hit on it does {{half}} damage." };
 TACTIC_BLOCK.fx = typeof cardFacePlain === "function" ? cardFacePlain(TACTIC_BLOCK.face) : TACTIC_BLOCK.face;   // (the words plain, as js/cardbattle.js makes CARD_CHANCE's)
-const TACTIC_SHUFFLE = { name: "SHUFFLE", tag: "DECK", self: true, shuffle: true, fx: "Comes when you hold no other tactic card. Drop it anywhere: every used card, energy and tactic, goes back into the deck, dealt from next round. Your cube's option for the round." };
+const TACTIC_SHUFFLE = { name: "SHUFFLE", tag: "DECK", self: true, shuffle: true, fx: "Comes when you hold no other tactic card. Drop it anywhere: every used card goes back into the deck, dealt from next round. Energy spent stays gone. Your cube's option for the round." };
 let tacticStock = {};   // the run's: tactic card id -> how many it owns
 let decks = [];         // the run's decks
 let deckInUse = 0;      // which of them a battle draws from
