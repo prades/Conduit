@@ -367,7 +367,7 @@ if (SIGHT === null) console.log('  (no Chromium here: skipped)');
 else {
     check('the page ran with no error, the view on the hexagon floor', () => { same(SIGHT.threw, undefined, 'threw'); same(SIGHT.state, 'ready', 'the view'); same((SIGHT.errs || []).join(' | '), '', 'errors'); });
     check('GRAPHICS: LOW draws no shadows (the shadow map and the light\'s casting off, no shadows\' pass), switched the frame it is chosen; HIGH keeps them, and back on HIGH they are drawn that frame', () => {
-        same(JSON.stringify(SIGHT.high), '[true,true]', 'HIGH: the shadow map, the light casting'); same(JSON.stringify(SIGHT.low.slice(0, 3)), '[false,false,0]', 'LOW: the shadow map, the light casting, the shadows\' pass (ms)');
+        same(JSON.stringify(SIGHT.high), '[true,true]', 'HIGH: the shadow map, the light casting'); same(JSON.stringify([SIGHT.low[0], SIGHT.low[1], SIGHT.low[2] < 0.5]), '[false,false,true]', 'LOW: the shadow map, the light casting, the shadows\' pass nothing (under half a ms: the clock\'s own step is 0.1)');
         same(JSON.stringify(SIGHT.high2), '[true,true,true]', 'HIGH again: the shadow map, the light casting, the shadows\' pass drawn');
     });
     check('OUT OF SIGHT: the world in pieces, most of them left out walking in the Card Shop, none holding a mesh the camera sees; the empty groups merging left are gone', () => {

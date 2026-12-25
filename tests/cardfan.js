@@ -255,6 +255,20 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
         same(RS.end, true, 'END TURN'); same(RS.playing, '', 'no icon while the orders play out');
     });
 
+    // THE ORDERS RUN THROUGH THE CAPTIONS (2026-12-25): the round waits for its captions between slots; from build 2026-11-17ni to tu that wait was taken for a round with nobody left to act, and every order was
+    // thrown away for an enemies' turn of the old kind. Only a real page has captions that gate (js/cardbattle.js _cbReadReal), so it is looked at here
+    const RO = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
+    var ran = 0, old = 0, ks = window._cbSpeedOrder, kf = window._cbFoesTurn; window._cbSpeedOrder = function () { ran++; return ks.apply(this, arguments); }; window._cbFoesTurn = function () { if (_cb.playing) old++; return kf.apply(this, arguments); };
+    out.real = _cbReadReal(); out.held = 0; out.rounds = []; es.concat(_cb.squad).forEach(function (u) { u.health = u.maxHealth = 1e6; });
+    for (var R = 0; R < 3; R++) { for (var g = 0; g < 2500 && !(_cb.turn && _cb.turn.who === 'you' && !_cb.playing && _cbCurrent()); g++) step(1);
+        var n = 0, r0 = ran, rd = _cb.round; _cb.squad.forEach(function (f) { f.stunned = 0; f.frozen = false; if (cardBattlePlay(f, 'basic', null, a)) n++; }); if (!_cb.playing) cardBattleEndTurn();
+        for (g = 0; g < 2500 && _cb.round === rd; g++) { step(1); if (_cbReadWaits()) out.held++; } out.rounds.push([n, ran - r0, _cb.round - rd].join('/')); }
+    out.old = old;`));
+    if (RO) check('THE ORDERS RUN THROUGH THE CAPTIONS (2026-12-25): with the captions read out, each of your three followers\' orders is played at its slot, round after round; no enemies\' turn of the old kind cuts in while the round waits', () => {
+        ok(!RO.none && !RO.threw, 'the page: ' + (RO.threw || 'nothing')); same(RO.real, true, 'the captions gate here'); ok(RO.held > 20, 'the round waited for them: ' + RO.held + ' frames'); same(RO.old, 0, 'enemy turns of the old kind mid-round');
+        same(RO.rounds.join(' '), '3/3/1 3/3/1 3/3/1', 'orders given/played/rounds on');
+    });
+
     // THE DISCARD (the owner, 2026-12-19: "Have a discard option that dulls out the card, you may refresh it, but next turn it will be put in the discard and replaced, the option is available during the turn not after")
     const DC = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
     _cb.en.hand = ['fire', 'ice']; _cb.tc.hand = ['heavy_blow', 'focus', 'rally']; _cb.en.dull = []; _cb.tc.dull = []; _cb.popPick = player; step(1); cardBattleScreen();

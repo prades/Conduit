@@ -132,6 +132,10 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## The socket symbol's white square (2026-12-25, build `2026-11-17tv`)
+
+- MISWIRE, CONDUIT and the CHARGED WIRING equip card share one symbol (`js/cardicons.js` `charged_wiring`), an electrical socket drawn as a solid white plate that spills out of the card's hexagon. Proposed by the agent: the plate taken off, the socket's ring and holes alone in white. Not changed; the owner's to say.
+
 ## Followers evolve at any level (2026-12-20, branch `claude/start-game-project-HSh7Z` over `2026-11-17mm`, not stamped; `INSTINCT-BATTLES.md` §9.48)
 The agent's readings, for the owner to confirm or change:
 1. **The tutorial's hold stays:** from the pick to the Crystal's beat after battle 2 no follower can be evolved, the owner's 2026-12-12 "Hold until the beat"; so the Carriers' tutorial eggs wait for that beat, not "as soon as you have it". Lift it too?
