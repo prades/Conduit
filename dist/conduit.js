@@ -513,7 +513,7 @@ const IMG_MAP = {
     "img/hud/robot-carrier.png": "img/hud/robot-carrier.webp?v=7966ba5a",
     "img/props/bridge.png": "img/props/bridge.webp?v=34076fb3",
     "img/props/cargo.png": "img/props/cargo.webp?v=961c18f8",
-    "img/props/casino.png": "img/props/casino.webp?v=8f7867fe",
+    "img/props/casino.png": "img/props/casino.webp?v=e74bb27c",
     "img/props/chest.png": "img/props/chest.webp?v=21df3a3c",
     "img/props/cold.png": "img/props/cold.webp?v=4491840d",
     "img/props/crystalpad.png": "img/props/crystalpad.webp?v=a50a5231",
@@ -23186,13 +23186,9 @@ function _diceLoadThree() {
     if (typeof window !== "undefined" && window.THREE)
         return Promise.resolve(window.THREE);
     if (!_diceThreePromise)
-        _diceThreePromise = new Promise((ok, no) => {
-            const s = document.createElement("script");
-            s.src = "vendor/three.min.js" + (typeof BUILD_VERSION !== "undefined" ? "?v=" + BUILD_VERSION : "");
-            s.onload = () => window.THREE ? ok(window.THREE) : no(new Error("three.js did not arrive"));
-            s.onerror = () => { _diceThreePromise = null; no(new Error("three.js did not load")); };
-            document.head.appendChild(s);
-        });
+        _diceThreePromise = (typeof view3dThree === "function" ? view3dThree() : Promise.reject(new Error("no 3D loader")))
+            .then(() => { if (!window.THREE)
+            throw new Error("three.js did not arrive"); return window.THREE; }).catch(e => { _diceThreePromise = null; throw e; });
     return _diceThreePromise;
 }
 function diceCoreMount(cv, a, state, root) {
@@ -23738,20 +23734,19 @@ function _diceIcon(g, a, face) {
     };
     const C = c => _diceCss(c);
     g.save();
-    g.shadowColor = "rgba(0,0,0,0.55)";
-    g.shadowBlur = 5;
-    g.shadowOffsetY = 3;
+    const cast = pts => { g.save(); g.translate(0, 3); g.beginPath(); pts.forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.lineJoin = "round"; g.strokeStyle = "rgba(0,0,0,0.13)"; for (const w of [10, 7.5, 5, 2.5]) {
+        g.lineWidth = w;
+        g.stroke();
+    } g.restore(); return pts; };
     let silhouette;
     if (fam === "drone") {
-        silhouette = [[48, 4], [84, 24], [92, 58], [70, 88], [26, 88], [4, 58], [12, 24]];
+        silhouette = cast([[48, 4], [84, 24], [92, 58], [70, 88], [26, 88], [4, 58], [12, 24]]);
         poly([[48, 4], [84, 24], [68, 42], [48, 32], [28, 42], [12, 24]], C(pal.hi));
         poly([[12, 24], [28, 42], [30, 68], [4, 58]], C(pal.mid));
         poly([[84, 24], [92, 58], [66, 68], [68, 42]], C(_diceShade(pal.mid, 0.82)));
         poly([[28, 42], [48, 32], [68, 42], [66, 68], [48, 78], [30, 68]], C(_diceMix(pal.mid, pal.lo, 0.4)));
         poly([[30, 68], [48, 78], [26, 88], [4, 58]], C(_diceShade(pal.lo, 1.15)));
         poly([[66, 68], [92, 58], [70, 88], [48, 78]], C(pal.lo));
-        g.shadowBlur = 0;
-        g.shadowOffsetY = 0;
         g.fillStyle = "rgba(220,238,255,0.8)";
         for (const [rx, ry] of [[20, 34], [76, 34], [48, 14]]) {
             g.beginPath();
@@ -23760,21 +23755,19 @@ function _diceIcon(g, a, face) {
         }
     }
     else if (fam === "golem") {
-        silhouette = [[48, 8], [82, 27], [82, 65], [48, 84], [14, 65], [14, 27]];
+        silhouette = cast([[48, 8], [82, 27], [82, 65], [48, 84], [14, 65], [14, 27]]);
         poly([[48, 8], [82, 27], [48, 46], [14, 27]], C(pal.hi));
         poly([[14, 27], [48, 46], [48, 84], [14, 65]], C(pal.mid));
         poly([[82, 27], [48, 46], [48, 84], [82, 65]], C(pal.lo));
     }
     else if (fam === "jelly" || fam === "mollusk") {
-        silhouette = [[48, 5], [75, 29], [87, 57], [48, 91], [9, 57], [21, 29]];
+        silhouette = cast([[48, 5], [75, 29], [87, 57], [48, 91], [9, 57], [21, 29]]);
         poly([[48, 5], [75, 29], [48, 40], [21, 29]], C(pal.hi));
         poly([[21, 29], [48, 40], [28, 60], [9, 57]], C(pal.mid));
         poly([[75, 29], [87, 57], [68, 60], [48, 40]], C(_diceShade(pal.mid, 0.82)));
         poly([[9, 57], [28, 60], [48, 91]], C(_diceShade(pal.lo, 1.15)));
         poly([[87, 57], [48, 91], [68, 60]], C(pal.lo));
         poly([[48, 40], [68, 60], [48, 91], [28, 60]], C(_diceMix(pal.mid, pal.lo, 0.45)));
-        g.shadowBlur = 0;
-        g.shadowOffsetY = 0;
         if (fam === "jelly")
             for (const [bx, by, br] of [[30, 38, 4], [66, 44, 3], [38, 72, 3.4], [60, 74, 2.6]]) {
                 g.beginPath();
@@ -23796,14 +23789,12 @@ function _diceIcon(g, a, face) {
         }
     }
     else {
-        silhouette = [[48, 5], [85, 48], [48, 91], [11, 48]];
+        silhouette = cast([[48, 5], [85, 48], [48, 91], [11, 48]]);
         poly([[48, 5], [11, 48], [48, 48]], C(pal.hi));
         poly([[48, 5], [48, 48], [85, 48]], C(pal.mid));
         poly([[11, 48], [48, 91], [48, 48]], C(_diceShade(pal.mid, 0.78)));
         poly([[85, 48], [48, 48], [48, 91]], C(pal.lo));
         if (fam === "spineleg") {
-            g.shadowBlur = 0;
-            g.shadowOffsetY = 0;
             for (const [vx, vy] of silhouette) {
                 g.beginPath();
                 g.arc(vx, vy, 4, 0, Math.PI * 2);
@@ -23815,8 +23806,6 @@ function _diceIcon(g, a, face) {
             }
         }
     }
-    g.shadowBlur = 0;
-    g.shadowOffsetY = 0;
     g.beginPath();
     silhouette.forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
     g.closePath();
@@ -34046,12 +34035,12 @@ const CARD_CHANCE = {
     overdraft: { name: "OVERDRAFT", team: true, role: null, cost: 0, teamOverdraft: 2, tgt: "Your bank", shape: "all", face: "Gain {{2}} bank energy now, even over cap. Next {{2}} bank gains: {{1}} less.", foot: "Played by you · <b>DEBT</b>" },
     pace_trade: { name: "PACE TRADE", team: true, role: null, cost: 1, teamPace: true, tgt: "Two of yours", shape: "all", face: "Two of yours swap order places this round. Later one can still [[BLOCK]].", foot: "Let go on one, then the other" },
     shoulder_to_shoulder: { name: "SHOULDER TO SHOULDER", team: true, role: null, cost: 2, teamEl: "core", teamShoulder: true, tgt: "Every follower", shape: "all", face: "This round: beside an ally {{+25%}} damage; spreads on yours {{+25%}}.", foot: "<b>1 core</b> from your hand" },
-    dead_reckoning: { name: "DEAD RECKONING", tc: 5, el: null, role: null, cost: 1, attack: true, mult: 1, deadReck: true, tgt: "One of its attacks", shape: "attack", face: "<<That attack:>> it cannot be dodged by moving. Its ACCURACY is at most {{85%}}." },
+    dead_reckoning: { name: "DEAD RECKONING", tc: 5, el: null, role: null, cost: 1, attack: true, mult: 1, deadReck: true, tgt: "One of its attacks", shape: "attack", face: "<<That attack:>> can't be dodged by moving. ACCURACY {{85%}} at most." },
     short_fuse: { name: "SHORT FUSE", tc: 5, el: "electric", role: null, cost: 0, attack: true, mult: 1, shortFuse: true, onOnly: ["move"], tgt: "Its Secondary", shape: "attack", face: "<<That Secondary:>> costs {{1}} less. Recharge {{+1}} round, or next Secondary {{+1}}." },
     open_stance: { name: "OPEN STANCE", tc: 5, el: "core", role: null, cost: 1, self: true, guard: true, openStance: true, tgt: "Its block", shape: "self", face: "<<Its block:>> halves nothing. Each hit on it: {{+2}} own energy, {{+1}} tick." },
     planted_feet: { name: "PLANTED FEET", tc: 5, el: "ground", role: null, cost: 1, attack: true, mult: 1, planted: true, onOnly: ["basic", "move"], tgt: "One of its attacks", shape: "attack", face: "<<That attack:>> range {{+1 hex}}. Its next MOVE is {{0}} hexes." },
     early_bloom: { name: "EARLY BLOOM", tc: 5, el: "blossom", role: null, cost: 1, attack: true, mult: 0.75, earlyBloom: true, onOnly: ["ult"], tgt: "Its Ultimate", shape: "attack", face: "<<That Ultimate:>> it costs {{2}} less energy and does {{25%}} less damage." },
-    miswire: { name: "MISWIRE", tc: 5, el: "electric", role: null, cost: 1, attack: true, mult: 1, miswire: true, onOnly: ["move", "ult"], tgt: "Its Secondary/Ultimate", shape: "attack", face: "<<That attack:>> all energy on it counts matching, then lapses." },
+    miswire: { name: "MISWIRE", tc: 5, el: "electric", role: null, cost: 1, attack: true, mult: 1, miswire: true, onOnly: ["move", "ult"], tgt: "Secondary/Ultimate", shape: "attack", face: "<<That attack:>> all energy on it counts matching, then lapses." },
     reap_the_rot: { name: "REAP THE ROT", tc: 5, el: "toxic", role: null, cost: 1, target: true, reap: true, tgt: "1 enemy", shape: "one", face: "Cleanse one enemy. {{+1}} bank energy of its element each, max {{3}}." },
     ash_ledger: { name: "ASH LEDGER", tc: 5, el: null, role: null, cost: 0, self: true, now: true, ash: true, tgt: "Itself", shape: "self", face: "Discard a hand card, draw {{2}}. Discarded card is gone this battle.", foot: "Then tap the card to discard" },
     field_rig: { name: "FIELD RIG", tc: 5, el: "core", role: "camper", classCard: true, cost: 0, self: true, notTurn: true, mark: true, fieldRig: true, tgt: "An ally beside it", shape: "ring", face: "Ally beside it: next Secondary {{1}} less. Its own next: {{1}} more." },
@@ -80041,6 +80030,7 @@ const VIEW3D_FILES = ["vendor/three.min.js", "dist/view3d.js"];
 function _view3dLoad(src) {
     return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = () => ok(); s.onerror = () => no(new Error("did not load: " + src)); document.head.appendChild(s); });
 }
+function view3dThree() { return _view3dLoad(VIEW3D_FILES[0]); }
 function _view3dFail(e) {
     VIEW3D.state = "failed";
     VIEW3D.error = String((e && e.message) || e);

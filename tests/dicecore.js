@@ -82,7 +82,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         for (const k of Object.keys(dims)) { const e = dims[k].ext;
             ok(Math.max(...e) / Math.min(...e) < 1.12, k + ' is long/skinny: ' + e.join('x')); }
         same(dims.spineleg.ext.join(), dims.elemental.ext.join(), 'both d8s identical proportions');
-        ok(/vendor\/three\.min\.js/.test(rd('js/dicecore.js')) && /WebGLRenderer/.test(rd('js/dicecore.js')), 'die is drawn by the game Three.js');
+        ok(/view3dThree\(\)/.test(rd('js/dicecore.js')) && /function view3dThree\(\) \{ return _view3dLoad\(VIEW3D_FILES\[0\]\); \}/.test(rd('js/view3d.js')) && /WebGLRenderer/.test(rd('js/dicecore.js')), 'die is drawn by the game Three.js');
         ok(!/1\.55|orbiting shards/.test(rd('js/dicecore.js')), 'stretched crystal / shards are gone');
     });
 

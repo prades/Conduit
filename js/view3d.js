@@ -28,6 +28,8 @@ const VIEW3D_FILES = ["vendor/three.min.js", "dist/view3d.js"];
 function _view3dLoad(src) {
     return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = () => ok(); s.onerror = () => no(new Error("did not load: " + src)); document.head.appendChild(s); });
 }
+// three.js, for what draws a solid of its own (the die, js/dicecore.js): the same fetch as the view's
+function view3dThree() { return _view3dLoad(VIEW3D_FILES[0]); }
 function _view3dFail(e) {
     VIEW3D.state = "failed"; VIEW3D.error = String((e && e.message) || e); VIEW3D.stack = e && e.stack ? String(e.stack).slice(0, 900) : null; VIEW_TURN = 0; VIEW3D.twist = 0;   /* (stack: where, for whoever looks into it) */
     if (VIEW3D.showing) { VIEW3D.showing = false; try { VIEW3D.view.show(false); } catch (x) { /* it is going anyway */ } }

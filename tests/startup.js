@@ -271,7 +271,7 @@ const dom = (P, id) => P.dom[id];
         for (const id of ['startupStage', 'startupDetail', 'startupSteps', 'startupError', 'startupActions', 'startupRetry', 'startupPlay', 'startupReload']) ok(box.includes('id="' + id + '"'), id + ' is missing');
     });
     await check('its one animation moves only the opacity (no layout, no canvas), it is hidden for the website\'s background, and it sits under the crash panels and over every game panel', async () => {
-        const h = rd('game.html'), css = h.slice(h.indexOf('THE START SCREEN'), h.indexOf('</style>', h.indexOf('THE START SCREEN')));
+        const h = rd('game.html'), at = h.indexOf('THE START SCREEN'), ends = [h.indexOf('/* ── ', at), h.indexOf('</style>', at)].filter(i => i > 0), css = h.slice(at, Math.min(...ends));   // (its own part of the page's css: the sheets after it have animations of their own)
         const kf = [...css.matchAll(/@keyframes [\w-]+ \{([^@]*?\}\s*)\}/g)].map(m => m[1]); ok(kf.length >= 1, 'no animation found'); for (const k of kf) ok(!/\b(width|height|top|left|right|bottom|margin|padding|transform)\s*:/.test(k), 'an animation moves layout: ' + k.trim().slice(0, 60));
         ok(/html\.attract #startupOverlay \{ display: none; \}/.test(css), 'the website\'s background shows the start screen');
         const z = +(css.match(/#startupOverlay \{[^}]*z-index: (\d+)/) || [])[1]; ok(z > 10000 && z < 99999, 'z-index ' + z + ' (the game\'s panels reach 10000, the crash panels are 99999)');

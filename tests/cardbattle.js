@@ -383,7 +383,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
     check('the battle seen whole (the owner, 2026-11-17, under the arena\'s observatory): the 3D view makes what stands between a fighter and the camera see-through, a wall\'s or floor\'s tile left out, never a body nor the floor round a fighter; a failure there turns it off and keeps the view; the one-time tip waits', () => {
         const v = rd('view3d/gameview.js'), m = rd('view3d/gamemap.js'), c = rd('view3d/core.js'), ta = rd('js/techabilities.js'), h = rd('game.html'), cb = rd('js/cardbattle.js');
-        same(/place\(dt\); seeThrough\(f0\);/.test(v), true, 'called each frame after the camera is placed');
+        same(/place\(dt\); (?:holdemTick\(f0\); )?seeThrough\(f0\);/.test(v), true, 'called each frame after the camera is placed');
         same(/RC\.layers\.enableAll\(\);/.test(v), true, 'every layer (the world is on 1 to 3)');
         same(/b\.holder\.userData\.body = true;/.test(v) && /if \(p\.userData && \(p\.userData\.body \|\| p\.userData\.fx3d\)\) return false;/.test(v), true, 'bodies never');
         same(/!B\.box\.containsPoint\(seeFeet\)/.test(v), true, 'never the floor round a fighter');
@@ -1708,7 +1708,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const o = { d0, on: followerBlocking(f), left: f._blockUntil - frame }; __rtStep(f, 60); o.moved = Math.hypot(f.x - x0, f.y - y0); o.still = followerBlocking(f);
             const h = f.health; applyDamage(f, 40, null, null, false, true); o.took = h - f.health; f.health = f.maxHealth;
             __rtStep(f, 61); o.over = followerBlocking(f); __rtStep(f, 100); o.gap = followerBlocking(f); __rtStep(f, 30); o.again = followerBlocking(f); return o; })()`);
-        ok(r.d0 <= 1.01, 'on a touching hex: ' + r.d0); same(r.on, true, 'it blocks'); same(r.left, 120, 'for 2 s'); same(r.moved, 0, 'rooted'); same(r.still, true, 'still blocking at 1 s');
+        ok(r.d0 <= 1.2, 'on a touching hex (the follower may stand off its own hex\'s middle): ' + r.d0); same(r.on, true, 'it blocks'); same(r.left, 120, 'for 2 s'); same(r.moved, 0, 'rooted'); same(r.still, true, 'still blocking at 1 s');
         ok(Math.abs(r.took - 20) < 0.01, 'half: ' + r.took); same(r.over, false, 'over after 2 s'); same(r.gap, false, 'not again within 2 s'); same(r.again, true, 'again after the gap');
     });
     check('a CAUTIOUS follower next to an enemy steps back, up to 3 tiles away from it, then waits before it steps back again; BALANCED and RECKLESS do neither', () => {

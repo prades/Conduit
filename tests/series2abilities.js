@@ -88,7 +88,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     group('THE NEW PRECISION KINDS');
     check('ATTUNED CORE on an Elemental sets its own element\'s status, the one Pack 1\'s Precision card of that element sets (a fire one: BURN, an ice one: SLOWED)', () => {
         const r = J(`(function(){ __fresh(); const keep = Math.random; Math.random = () => 0; try { const fe = __wear('embercowl', 'attuned_core', 0, 0), t = __ant(1, 0); applyDamage(t, 10, fe); const fire = [t.burning > 0 || !!t.burnTimer || __said('BURN'), __said('BURN')];
-                floatingTexts.length = 0; const ie = __wear('igloo', 'attuned_core', 0, 4), t2 = __ant(1, 4); applyDamage(t2, 10, ie); return { el: [fe.element, ie.element], fire, ice: [t2.slowed > 0, __said('SLOWED')] }; } finally { Math.random = keep; } })()`);
+                floatingTexts.length = 0; const ie = __wear('maw', 'attuned_core', 0, 4), t2 = __ant(1, 4); applyDamage(t2, 10, ie); return { el: [fe.element, ie.element], fire, ice: [t2.slowed > 0, __said('SLOWED')] }; } finally { Math.random = keep; } })()`);
         same(r.el.join(), 'fire,ice', 'fixture: the elements'); same(r.fire[1], true, 'the fire one did not burn'); same(r.ice.join(), 'true,true', 'the ice one did not slow');
     });
     check('a card of two stats (HUNTER OPTICS, on a Drone) adds both, and its words name both', () => {
