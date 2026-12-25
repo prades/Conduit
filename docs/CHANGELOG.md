@@ -4,6 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
+### Build `2026-11-17ux` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17uw`) · GOLEM'S OWN RULES: CRACKED BY FORCE, SETTLED WEIGHT
+- **The ask** (the owner, 2026-12-25): "interview me about the changes that need to be made regarding golems". Answered by question boxes (`DECISION-LOG.md`, `OPEN-QUESTIONS.md`).
+- **GOLEM's row** (`js/damage.js` `DMG_SUBCLASS`; the owner: "GOLEM: cracked by force"): weak to Crushing and Earthquake, resists Piercing and Projectile. It had the Elementals' (weak to Earthquake and Projectile, resisting Slashing and Piercing), provisional, since 2026-12-24. For all six GOLEMs: Igloo Skater, Adobe, Hydra Stone, Rotshard, Stonepetal, Quillstone. **Its lean** +1 toward SP.ATK, kept by the owner.
+- **SETTLED WEIGHT, GOLEM's battle trait** (`js/cardbattle.js` `_cbSettled`; the owner, of four the agent drafted: "GOLEM: SETTLED WEIGHT"): a push or a pull on a GOLEM moves it 1 hex less, so a 1-hex push does nothing to it. A pull is first held to its point, then shortened. Its own steps are not pushes. A push it holds against in full is no knockback, so the other side gets no Instinct tick for it. The log says SETTLED WEIGHT · NOT MOVED or · MOVED 1 HEX LESS, once a turn, and the word floats over it. A robot's GOLEM form has it too, and a robot's VOID PULL reckons it (`js/circuitcards.js` `_ccPullGain`). The 1 is the agent's, provisional.
+- **No GOLEM card** for now (the owner: "GOLEM: none for now"); the six GOLEMs kept.
+- **Drafts for the owner, nothing in the game:** GOLEM's look on the cards, three drafts (A cracked boulder on sandstone, B cracked boulder on basalt columns, C rune stone on moss stone; `design/cards/golem/sheet.jpg`, `golem-look-drafts.js`); QUILLSTONE's EMBER SLASH card picture in basalt (`design/cards/attack/drafts/quillstone_basalt/`, the job `quillstone_emberslash_basalt` in `bake_attack.js`; the stone darkened and the fire's lights turned down for this card only).
+- **Tests changed:** `damage` (GOLEM's row; QUILLSTONE's resisted hit Piercing now, not Slashing; ADOBE's row with and without BRICK ARMOUR), `groundmoves` (BRICK ARMOUR's ratios on GOLEM's row), `cardbattle` (SETTLED WEIGHT, new; HEAVY BLOW's push and the not-JELLY push on a Seeper, a GOLEM held).
+- **Verified:** `damage`, `cardbattle`, `groundmoves`, `cards`, `circuit`, `balance`, `bible` before the merge with main; the full run after it (below). The drafts looked at. **Not played by a person; not seen on an iPad.**
+- **Known:** `COMBAT.md` §7.3 says weak ×1.3; the code's `DMG_WEAK` is ×1.75 (not changed here).
+
 ### Build `2026-11-17uw` · branch `claude/zen-cerf-3m8mq5` (its `2026-11-17us` and `ut` over `2026-11-17ur` and `uu`; `uv` on the branch without `uu`) · CARD WORDS AND NO EARLY DICE, MERGED
 - **Changed:** nothing in play beyond `us`, `ut`, `ur` and `uu` below. `tests/market.js` reads the big view's card and the pane beside it (the old text box went in `us`); `tests/cards.js` the ward's words.
 - **Known:** `tests/party.js`, "a posted follower sent at a creature", misses at random, on main's `ur` too (2 of its 4 runs seen); real-time orders, not touched here.
