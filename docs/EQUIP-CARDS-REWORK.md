@@ -156,3 +156,8 @@ The owner: "We need to do a severe audit of the cards, and especially the equip 
 - **Clashing names** (two CAPACITORs, OVERCLOCK and OVERCLOCK CHIP, two SHATTERs, GROUND the cube option and the element): "Rename the older ones": the deck cards keep their names; the equip cards and cube options get new names (the agent proposes, the owner approves).
 
 **2026-12-25, brought in** (the owner: "get rid of the equip cards and just keep the equip cards that actually work, we can use them later"; "if you had designed cards as well, go ahead with those into the repo"): the build above, laid over main's `2026-11-17tp`. Packs still deal no equip card (the owner, 2026-12-23). The Golem species (2026-12-24) has no species cards; its forms no longer wear the Elemental ones.
+
+## FULL TANK (the owner, 2026-12-25; **Implemented**, `js/cards.js` `EQUIP_TACTICS`, `js/cardbattle.js` `cardBattleTank`)
+- "We can have cards where you start with energy." A tactic card, worn by any follower: it starts every battle with 2 energy of its element on it.
+- The catch, three tries: its first MOVE a hex shorter ("not that much of a penalty"); 25% more damage until its Ultimate ("I like that idea", then "Not until it uses its [Ultimate]. We gotta think of something else"); **every hit on it does 10% more for each energy on it** ("While it holds energy").
+- The agent's, PROVISIONAL: the 10%, with no most; Precision; Series 2; the symbol borrowed from CHARGED WIRING.

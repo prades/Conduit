@@ -251,7 +251,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
       if (!isReflected && source && typeof equipTacticBlocked === "function") {   // THE TACTIC CARDS (js/cards.js EQUIP_TACTICS): THORNS and BRACED on a blocked hit; BULWARK for the follower beside a blocker
           if (amount < _a0 && typeof followerBlocking === "function" && followerBlocking(target)) amount = equipTacticBlocked(target, source, _a0, amount);
           else if (amount === _a0 && target.isFollower === true) amount = equipTacticIn(target, source, amount); } }   // (BLOCK: half while it blocks, js/npc.js; not on top of SHELL GUARD's half)
-    if (!isReflected && !fixed && typeof diceIncomingCut === "function") amount *= diceIncomingCut(target, source) * diceKitGuard(target);   // (DICE guard faces)
+    if (!isReflected && !fixed && typeof diceIncomingCut === "function") amount *= diceIncomingCut(target, source) * diceKitGuard(target) * (typeof cardBattleTank === "function" ? cardBattleTank(target) : 1);   // (DICE guard faces; FULL TANK's catch)
     if (target.frozen) return;
     if (target.invulnerable && target.invulnerable > 0) return;
     if (target.smokeForm > 0 && Math.random() < (target.smokeEvasion||0.75)) return;

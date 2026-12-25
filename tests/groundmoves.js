@@ -78,7 +78,7 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
             CARD_BATTLE.chances.ult = 0.25; const U2 = cardShapeFace(A.f, 'ult', null); o.rolled = cardFacePlain(U2.fx); o.hand = cardUltSays(A.f); o.info = (unitInfo(A.f).attacks.find(s => s.h === 'ULTIMATE · SINKHOLE').rows.find(r => r[0] === 'ROOTED') || [])[1]; CARD_BATTLE.chances.ult = 1;
             CARD_BATTLE.energy = false; return o; })()`);
         ok(r, 'no room');
-        same(JSON.stringify(r.cost), '[2,4]', 'the costs'); same(r.reach, 3, 'FROM UNDER\'s reach');
+        same(JSON.stringify(r.cost), '[2,5]', 'the costs'); same(r.reach, 3, 'FROM UNDER\'s reach');
         same(r.move, 'Line of 3 hexes · Each enemy hit: 60% of its basic hit. 15% chance SLOWED 1 turn.', 'FROM UNDER\'s words'); same(r.says, r.move, 'the pop-up\'s line');
         same(r.ult, '1 enemy in 6 hexes · It + the 6 round it hurt and ROOTED 1 turn: no MOVE.', 'SINKHOLE\'s words'); ok(r.tgt === '1 enemy in 6 hexes' && r.tgt.length <= 20, 'who it is dropped on is short, as the other Ultimates\' (the card face has one line for it: tests/cardface.js measures it in a browser): "' + r.tgt + '"');
         same(r.rolled, 'It + the 6 round it hurt and ROOTED 1 turn: no MOVE.', 'SINKHOLE\'s words at the game\'s chance for an Ultimate\'s own effect (25%): THE HOLD IS CERTAIN (the owner, 2026-12-12: "DUSTJAW: holds every time"), so no chance is said'); ok(r.hand.length <= 82 && /^1 enemy in 6 hexes · It \+ the 6 round it hurt and ROOTED/.test(r.hand), 'the card in the hand keeps where it lands (a line of 82 letters or fewer): ' + r.hand.length + ' "' + r.hand + '"'); same(r.info, 'each enemy hit, every time, through its next turn: it cannot move and nothing pushes or pulls it, but it still attacks', 'its INFO row');
@@ -265,7 +265,7 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
         ok(r, 'no room');
         same(r.cards, 'basic=GRAVEL,move:boulder=BOULDER,ult=FORT,block=BLOCK,walk=MOVE', 'ADOBE\'s cards');
         same(JSON.stringify(r.move), JSON.stringify(['ATTACK', 'earthquake', true]), 'BOULDER\'s card (its tag, its kind of damage, ready)'); same(JSON.stringify(r.ult), JSON.stringify(['ULTIMATE', 'FORT']), 'FORT\'s card');
-        same(JSON.stringify(r.cost), '[2,4]', 'the costs'); same(r.reach, 4, 'BOULDER\'s reach'); same(JSON.stringify(r.aim), '["tile","any"]', 'where each is dropped'); same(r.spread, false, 'BOULDER a spread attack by the table');
+        same(JSON.stringify(r.cost), '[2,5]', 'the costs'); same(r.reach, 4, 'BOULDER\'s reach'); same(JSON.stringify(r.aim), '["tile","any"]', 'where each is dropped'); same(r.spread, false, 'BOULDER a spread attack by the table');
         same(r.mface, 'A hex and 6 round it · End of next round: its hex DEFEATED, yours too. Round it: 60% of its basic hit.', 'BOULDER\'s words'); same(r.mshape, 'area', 'its face\'s shape');
         same(r.uface, 'Across the field · A brick wall, 12 health a hex, 3 turns. Nothing walks or attacks through it.', 'FORT\'s words'); same(r.ushape, 'line', 'its face\'s shape');
         ok(r.says && r.says.length <= 120, 'the pop-up\'s line: ' + r.says); ok(r.hand && r.hand.length <= 82, 'the Ultimate\'s pop-up line: ' + r.hand);
@@ -467,7 +467,7 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
             CARD_BATTLE.energy = false; return o; })()`);
         ok(r, 'no room');
         same(r.cards, 'basic=RUBBLE BLAST,move:tunnel=TUNNEL,ult=TUNNEL NETWORK,block=BLOCK,walk=MOVE', 'DUST FEELER\'s cards'); same(JSON.stringify(r.ult), JSON.stringify(['ULTIMATE', 'TUNNEL NETWORK']), 'its Ultimate\'s card');
-        same(JSON.stringify(r.cost), '[2,4]', 'the costs'); same(r.reach, 6, 'TUNNEL\'s reach'); same(JSON.stringify(r.aim), '["tile","any"]', 'where each is dropped'); same(r.spread, false, 'TUNNEL a spread attack by the table');
+        same(JSON.stringify(r.cost), '[2,5]', 'the costs'); same(r.reach, 6, 'TUNNEL\'s reach'); same(JSON.stringify(r.aim), '["tile","any"]', 'where each is dropped'); same(r.spread, false, 'TUNNEL a spread attack by the table');
         same(r.mface, 'A hex in 6, walls too · From its hex. ONLY YOURS go through: a trip is a whole MOVE. Open 2 turns.', 'TUNNEL\'s words'); same(r.mshape, 'line', 'its face\'s shape');
         same(r.uface, 'Your whole squad · 3 turns: a follower\'s MOVE can come up on any empty hex, under walls too.', 'TUNNEL NETWORK\'s words'); same(r.ushape, 'all', 'its face\'s shape');
         ok(r.says && r.says.length <= 120, 'the pop-up\'s line: ' + r.says); ok(r.hand && r.hand.length <= 82, 'the Ultimate\'s pop-up line: ' + r.hand);
