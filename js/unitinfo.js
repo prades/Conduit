@@ -299,6 +299,17 @@ function _uiRenderOverview(body, info, pages) {
     for (const s of info.jobs) { const sec = _uiEl("div", "ui-sec"); sec.appendChild(_uiHead(s.h));
         for (const r of s.rows || []) { const row = _uiEl("div", "ui-row"); row.appendChild(_uiEl("span", "ui-k", r[0])); row.appendChild(_uiEl("span", "ui-v", r[1])); sec.appendChild(row); } body.appendChild(sec); }
 }
+// EVOLVE UNDER ITS PICTURE (the owner, 2026-12-25, of an EVOLVE button on the pop-out the roster opens, the roster's own gone with its redesign: "Yes, do that."): the squad card's gold button
+// (js/squadfly.js), only while it can evolve and you hold an energy card, so a follower need not be in the squad. The pop-out lies over the evolve room (z-index 92 over 80), so it shuts as the
+// room opens; where the room cannot open, the picker of the energy cards you hold (js/cardsui.js energyEvolvePick).
+function unitInfoCanEvolve(f) { return !!f && f.isFollower === true && !f.evolved && typeof energyEvolveWhyNot === "function" && !energyEvolveWhyNot(f, null) && energyHeldElements().length > 0; }
+function _uiEvolveBtn(f) {
+    if (!unitInfoCanEvolve(f)) return null;
+    const b = _uiEl("button", "ui-evolve"); b.type = "button"; b.setAttribute("aria-label", "EVOLVE: CHOOSE ITS EVOLUTION");
+    b.innerHTML = (typeof glassOn === "function" && glassOn() && typeof iconSVG === "function" ? iconSVG("up", "#4dffa6", 26) : typeof SF_EVOLVE_ICON === "string" ? SF_EVOLVE_ICON : "") + "<span>EVOLVE</span>";
+    b.addEventListener("click", () => { if (!unitInfoCanEvolve(f)) { b.remove(); return; } unitInfoClose(); if (typeof energyEvolvePick === "function") energyEvolvePick(f, null); });   // (it tries the room first)
+    return b;
+}
 // info: from followerInfo. `tab`: which page of the index to open on (overview / attacks / passive / stats; the old jobs opens stats).
 function unitInfoShow(info, tab) {
     unitInfoClose();
@@ -317,6 +328,7 @@ function unitInfoShow(info, tab) {
     if (a.maxHealth) { const hp = _uiEl("div", "ui-hp"); const bar = _uiEl("div", "ui-hpbar"); const fill = _uiEl("div", "ui-hpfill");
         fill.style.width = Math.max(0, Math.min(100, (a.health || 0) / a.maxHealth * 100)) + "%"; bar.appendChild(fill); hp.appendChild(bar);
         hp.appendChild(_uiEl("div", "ui-hpword", Math.max(0, Math.round(a.health || 0)) + " / " + Math.round(a.maxHealth) + " HP")); stage.appendChild(hp); }
+    const evo = _uiEvolveBtn(info.unit); if (evo) { stage.appendChild(evo); stage.classList.add("has-evo"); }   // (its die then stands a little higher, clear of the button: game.html)
     // its die, on the creature card inside the creature view (owner 2026-12-24: click the creature in the roster, see the
     // dice on its card there; roster spots are reserved for follower items). Tap = inspect mods. No energy art behind it.
     if (info.unit && typeof diceChipButton === "function") {

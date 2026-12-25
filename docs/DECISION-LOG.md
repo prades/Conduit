@@ -19,6 +19,10 @@ This is the index for significant approved design and technical decisions. Detai
 - **Provisional, to approve or change:** `OPEN-QUESTIONS.md` "the glass gems".
 - **Canonical:** `UI-STYLE.md` "The glass gems and one shell for every screen". **Code:** `js/icons.js`, `game.html`, `js/uikit.js`, `js/facility.js`. **Test:** `tests/glass.js`.
 
+## DECISION: STONEPETAL is a stone tulip (2026-12-25, build `2026-11-17tt`)
+- **The owner:** a pen sketch and "it's a stone tulip with pink grass hairs on the head and around the base"; "rocks and shuffles", "body slam", "digs in", "blooms open", "match the tulip", "no face"; then a dark, plain, thick shell, not a ball, opening only a little, and thick outlined grass, three blades on top and a few patches below.
+- **Supersedes** its look of 2026-11-08 (No. 914, the rocky tick with square pink crystals) and the crystals of its rocks. Its rules and numbers stand. Source: `STONEPETAL-TULIP.md`.
+
 ## DECISION: safe after release, a hold cannot repeat at once (2026-12-21, build `2026-11-17tr`, branch `claude/zen-cerf-3m8mq5`)
 - **Context:** the owner, of a battle with the ICE CARRIER: "it'll like freeze up [...] the turns are skipping because the players are stunned". Measured: its FROST MAW's ABSOLUTE ZERO (up to 3 within 3 hexes, 3 turns, 6 energy, the Maw the fastest) swallowed your squad again the round it was let go, for good; and its RIMESTAR stood out whole turns going for one inside (fixed apart: "None held is prey").
 - **Decision** (asked by a question box; the owner: "Safe after release"): one let go by a hold (ABSOLUTE ZERO, CONSUME), either side's, cannot be held again in the round it is let go nor the next (`CARD_ULT.safeTurns` 2); a card battle only. A hold's card with only such ones in reach says JUST LET GO · SAFE FOR NOW.

@@ -1,7 +1,7 @@
 // REEF'S CLIMB (STONEPETAL's utility, docs/TECHNICIANS.md): BOULDER STEPS, design 5 of the ten (design/props/drafts: the owner, 2026-11-12, "5 is cool, polish it more details and rocks", then
-// "Build it" on the polished draft). In STONEPETAL's own make (design/evolutions/forms38.js, No. 914/923, whose helpers are copied here): smooth boulders of its plated near-black stone heaped into steps,
-// each one's top flattened to a lighter tread, a capstone on the lip, side rocks and pebbles round its foot, its square crystals wedged in the gaps (never on a tread) with BLOOM's pink glowing over the rock
-// from each, and two crystal flowers on the side rocks.
+// "Build it" on the polished draft). In STONEPETAL's own make, a stone tulip since 2026-12-25 (design/evolutions/forms45.js, No. 955; the owner, of its rocks: "match the tulip"; docs/STONEPETAL-TULIP.md):
+// smooth boulders of its dark stone heaped into steps, each one's top flattened to a lighter tread, a capstone on the lip, side rocks and pebbles round its foot, patches of its thick pink grass
+// in the gaps (never on a tread) and two of its white flowers on the side rocks. (Until then: square pink crystals, glowing, and crystal flowers.)
 // One sprite for each way a climb can face and each height of ledge the map has. Its ORIGIN (the sprite's anchor) is the foot of the ledge's face, on the low floor, in the middle of the climb; the climb
 // runs out from the face onto the low floor. Variants `<side><height>`:
 //   side     where the climb stands from the face: s (south of it: the face looks down-left on screen, toward the camera), w (west), e (east), n (north)
@@ -12,13 +12,18 @@
   const V3 = (x, y, z) => new T.Vector3(x || 0, y || 0, z || 0);
   const rndOf = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
   const smooth = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
-  // STONEPETAL's crystal (forms38.js _ccCrystal): a square prism, its top cut at a slant to an apex, its foot sunk
-  const crystalGeo = (h, r, tip, jag, twist, seed, bot) => {
-    const rn = rndOf(seed), q = [], at = (k, y, rr) => [rr * Math.cos(twist + k * PI / 2), y, rr * Math.sin(twist + k * PI / 2)];
-    const top = [0, 1, 2, 3].map(k => at(k, h * (1 - 0.12 * rn()), r)), foot = [0, 1, 2, 3].map(k => at(k, 0, r * (bot ? 0.95 : 0.82))), ax = jag * (rn() - 0.5) * r, az = jag * (rn() - 0.5) * r, apex = [ax, h + tip, az];
-    for (let k = 0; k < 4; k++) { const k2 = (k + 1) % 4; q.push(foot[k], top[k2], foot[k2], foot[k], top[k], top[k2], top[k], apex, top[k2]); }
-    if (bot) { const low = [0.5 * jag * (rn() - 0.5) * r, -bot, 0.5 * jag * (rn() - 0.5) * r]; for (let k = 0; k < 4; k++) q.push(foot[k], foot[(k + 1) % 4], low); }
-    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(q.flat(), 3)); geo.computeVertexNormals(); return geo;
+  // STONEPETAL's thick grass (forms45.js blade): solid blades with a fold down the middle, each bending over a little; deeper at the root, paler at the tip. A patch of n at P, the way `out` leans
+  const grassM = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, emissive: new T.Color('#ff7ab8').convertSRGBToLinear(), emissiveIntensity: 0.06 }); grassM.envMapIntensity = 0.2;
+  const grassPatch = (g, P, out, n, len, seed) => {
+    const rn = rndOf(seed), pos = [], col = [], idx = [], CUT = [[-1, 0], [-0.5, 0.3], [0, 0.42], [0.5, 0.3], [1, 0], [0, -0.05]], W = u => u < 0.3 ? 0.62 + 0.38 * u / 0.3 : Math.max(0.015, 1 - Math.pow((u - 0.3) / 0.7, 1.6));
+    const c0 = new T.Color('#b8447c').convertSRGBToLinear(), c1 = new T.Color('#ef7fb0').convertSRGBToLinear(), c2 = new T.Color('#ffb3d0').convertSRGBToLinear(), c = new T.Color(), a0 = Math.atan2(out.x, out.z), M = CUT.length, K = 10;
+    for (let b = 0; b < n; b++) {
+      const an = a0 + (n > 1 ? b / (n - 1) - 0.5 : 0) * 2.2 + 0.3 * (rn() - 0.5), sa = Math.sin(an), ca = Math.cos(an), L = len * (b === (n >> 1) ? 1 : 0.5 + 0.3 * rn()), w = 0.05 + 0.1 * L * 0.12, lean = 0.2 + 0.35 * rn(), at = pos.length / 3; let r = 0.05, y = -0.06;
+      for (let i = 0; i <= K; i++) { const u = i / K, t = lean + 0.35 * Math.pow(u, 1.4); if (i) { r += Math.sin(t) * L / K; y += Math.cos(t) * L / K; } c.copy(c0).lerp(c1, smooth(0, 0.4, u)).lerp(c2, 0.75 * smooth(0.45, 1, u));
+        for (const q of CUT) { const s = q[0] * w * W(u), d = q[1] * w * W(u), F = r - d * Math.cos(t); pos.push(P.x + s * ca + F * sa, P.y + y + d * Math.sin(t), P.z - s * sa + F * ca); col.push(c.r, c.g, c.b); }
+        if (i) for (let j = 0; j < M; j++) { const e = at + (i - 1) * M + j, f = at + (i - 1) * M + (j + 1) % M; idx.push(e, e + M, f, f, e + M, f + M); } }
+    }
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new T.Float32BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals(); const m = new T.Mesh(geo, grassM); m.castShadow = true; g.add(m);
   };
   const smoothSeams = (geo, NW) => {   // (a sphere's seam and poles: one normal each, so no line shows)
     const nr = geo.attributes.normal, R = NW + 1, rows = nr.count / R, s = V3();
@@ -26,34 +31,14 @@
     avg(Array.from({ length: R }, (_, j) => j)); avg(Array.from({ length: R }, (_, j) => (rows - 1) * R + j));
     for (let r = 1; r < rows - 1; r++) avg([r * R, r * R + NW]);
   };
-  const aim = (obj, dir, up) => { const y = dir.clone().normalize(), z = up.clone().sub(y.clone().multiplyScalar(up.dot(y))).normalize(), x = new T.Vector3().crossVectors(y, z); obj.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(x, y, z)); };
-  // a crystal coloured facet by facet (lit from the upper left, a hot sheen on the faces toward the light), unlit so it keeps BLOOM's pink in any room
-  const gemMesh = (geo, base) => {
-    geo = geo.index ? geo.toNonIndexed() : geo;
-    const pos = geo.attributes.position, col = new Float32Array(pos.count * 3); geo.setAttribute('color', new T.BufferAttribute(col, 3));
-    const m = new T.Mesh(geo, new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
-    const a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3(), n = new T.Vector3(), Ld = new T.Vector3(-0.4, 0.7, 0.6).normalize();
-    for (let i = 0; i < pos.count; i += 3) {
-      a.fromBufferAttribute(pos, i); b.fromBufferAttribute(pos, i + 1); c.fromBufferAttribute(pos, i + 2);
-      n.crossVectors(b.sub(a), c.sub(a)).normalize();
-      const k = 0.5 + 0.5 * n.dot(Ld), w = 0.45 * k * k * k, f = 0.35 + 0.65 * k;
-      for (let j = 0; j < 3; j++) { col[(i + j) * 3] = base.r * f + w; col[(i + j) * 3 + 1] = base.g * f + w; col[(i + j) * 3 + 2] = base.b * f + w; }
-    }
-    return m;
-  };
-  const PINK = new T.Color('#ff7ab8').convertSRGBToLinear();
-  // THE STONE: STONEPETAL's (near-black, a soft sheen), BLOOM's pink spreading over it from every crystal that breaks out of it (glow: world points with a reach), its flat tops lighter (the treads)
-  const stoneMat = (glow, tone) => {
-    const m = new T.MeshPhysicalMaterial({ color: new T.Color(tone).convertSRGBToLinear(), emissive: PINK, metalness: 0, roughness: 0.66, reflectivity: 0.18 }); m.envMapIntensity = 0.22;
+  // THE STONE: STONEPETAL's (near-black, a soft sheen), its flat tops lighter (the treads)
+  const stoneMat = tone => {
+    const m = new T.MeshPhysicalMaterial({ color: new T.Color(tone).convertSRGBToLinear(), metalness: 0, roughness: 0.7, reflectivity: 0.18 }); m.envMapIntensity = 0.22;
     m.onBeforeCompile = sh => {
-      const N = Math.max(1, glow.length); sh.uniforms.gemP = { value: glow.length ? glow : [new T.Vector4(0, -9, 0, 0.001)] };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;\nvarying vec3 vWN;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = (modelMatrix * vec4(position, 1.0)).xyz;\nvWN = mat3(modelMatrix) * objectNormal;');
-      sh.fragmentShader = 'uniform vec4 gemP[' + N + '];\nvarying vec3 vW;\nvarying vec3 vWN;\n' + sh.fragmentShader
-        .replace('vec3 totalEmissiveRadiance = emissive;', 'float gg = 0.0; for (int i = 0; i < ' + N + '; i++) { vec3 d = vW - gemP[i].xyz; gg += exp(-dot(d, d) / (gemP[i].w * gemP[i].w)); }\n  vec3 totalEmissiveRadiance = emissive * 0.6 * min(gg, 1.0);')
-        .replace('#include <color_fragment>', '#include <color_fragment>\n  float upK = smoothstep(0.72, 0.95, normalize(vWN).y); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 2.6 + vec3(0.012, 0.008, 0.016), upK);');
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWN = mat3(modelMatrix) * objectNormal;');
+      sh.fragmentShader = 'varying vec3 vWN;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n  float upK = smoothstep(0.72, 0.95, normalize(vWN).y); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 2.2 + vec3(0.012, 0.008, 0.016), upK);');
     };
-    m.customProgramCacheKey = () => 'reefGlow' + glow.length + tone;
+    m.customProgramCacheKey = () => 'reefStone' + tone;
     return m;
   };
   // A BOULDER of STONEPETAL's plates: a sphere broken into rounded plates with soft grooves between them, its top flattened to a tread at `flat` (of its height), its foot flat on the ground
@@ -66,22 +51,17 @@
     geo.computeVertexNormals(); smoothSeams(geo, NW);
     return new T.Mesh(geo, mat);
   };
-  // a crystal, whole, its foot sunk in the rock at P, along dir; its glow on the rock round it
-  const gem = (g, P, dir, h, r, seed, glow, reach) => {
-    const geo = crystalGeo(h, r, r * 0.9, 0.8, (seed % 7) * 0.4, seed, r * 0.8), o = new T.Object3D();
-    o.position.copy(P).addScaledVector(dir.clone().normalize(), r * 0.35); aim(o, dir, V3(0, 0, 1)); o.updateMatrix(); geo.applyMatrix4(o.matrix);
-    g.add(gemMesh(geo, PINK)); glow.push(new T.Vector4(P.x, P.y, P.z, (reach || r * 3.2) * 0.75));
-  };
-  // a crystal flower (its back's kind): short crystals fanned from a smooth dome of the stone
-  const flower = (g, P, s, seed, glow, mat) => {
-    const dome = new T.Mesh(new T.SphereGeometry(1, 24, 14, 0, TAU, 0, PI / 2), mat); dome.scale.set(s * 0.42, s * 0.3, s * 0.42); dome.position.copy(P); g.add(dome);
-    const rn = rndOf(seed), n = 5 + Math.floor(rn() * 2);
-    for (let i = 0; i < n; i++) { const a = i / n * TAU + rn() * 0.4, open = 0.75, dir = V3(Math.cos(a) * Math.sin(open), Math.cos(open), Math.sin(a) * Math.sin(open)); gem(g, P.clone().add(V3(Math.cos(a) * s * 0.12, s * 0.12, Math.sin(a) * s * 0.12)), dir, s * (0.42 + 0.18 * rn()), s * 0.1, seed * 13 + i, glow, s * 0.5); }
+  // one of its flowers: five rounded white petals round a small heart, lying on the rock at P, facing along n
+  const petalM = new T.MeshStandardMaterial({ color: new T.Color('#f6f3ee').convertSRGBToLinear(), roughness: 0.6, emissive: new T.Color('#f6f3ee').convertSRGBToLinear(), emissiveIntensity: 0.12 }), heartM = new T.MeshStandardMaterial({ color: new T.Color('#e9d9a6').convertSRGBToLinear(), roughness: 0.5 });
+  const flower = (g, P, n, s) => {
+    const f = G(); f.position.copy(P).addScaledVector(n, 0.02); f.quaternion.setFromUnitVectors(V3(0, 0, 1), n);
+    for (let i = 0; i < 5; i++) { const geo = new T.SphereGeometry(1, 12, 8); geo.scale(0.5, 0.36, 0.08); geo.translate(0.55, 0, 0.1); const m = new T.Mesh(geo, petalM); m.scale.setScalar(s); m.rotation.z = i / 5 * TAU + 0.2; f.add(m); }
+    const h = new T.Mesh(new T.SphereGeometry(s * 0.2, 12, 8), heartM); h.position.z = s * 0.16; f.add(h); g.add(f);
   };
   // THE CLIMB: boulder steps up to a ledge H high whose face is at z = 0 (the deck behind it, z < 0), running D out toward +z, W wide
   const reefBoulders = (H, D, W, seed) => {
-    const g = G(), glow = [], rn = rndOf(seed), N = Math.max(3, Math.round(H / 0.28));
-    const mats = [stoneMat(glow, '#1c1722'), stoneMat(glow, '#221c29'), stoneMat(glow, '#18141d')], steps = new Set();
+    const g = G(), rn = rndOf(seed), N = Math.max(3, Math.round(H / 0.28));
+    const mats = [stoneMat('#2e2a33'), stoneMat('#353039'), stoneMat('#29252d')], steps = new Set();
     // the steps: each boulder's tread a step higher, the last flush with the lip
     for (let i = 0; i < N; i++) {
       const t = (i + 0.5) / N, z = D * (1 - t) + 0.05, top = (i + 1) / N * H, sx = W * (0.44 + 0.06 * rn()), sz = Math.max(0.3, D / N * 0.72), flat = 0.5, sy = top / (flat + 0.02 + 0.35);
@@ -95,15 +75,14 @@
       b.position.set(s * (W * 0.5 + r * 0.45), 0.35 * ht / 0.7 - 0.02, D * (1 - t) + 0.05); b.rotation.y = rn() * 3; g.add(b);
     });
     for (let k = 0; k < 11; k++) { const a = rn() * TAU, rr = 0.35 + rn() * 0.5, s = 0.05 + rn() * 0.06, b = plateBoulder(s * 1.2, s * 0.9, s, seed * 97 + k, mats[k % 3], { flat: 0.4, plates: 5 }); b.position.set(Math.cos(a) * rr * W * 0.8, s * 0.3, D + 0.15 + Math.sin(a) * rr * 0.5); g.add(b); }
-    // the crystals and two flowers, each set where its ray from above meets the rock (so none floats), on the rocks' sides and in the gaps (a hit on a step's flat top moves outward: the treads stay clear)
+    // the grass and two flowers, each set where its ray from above meets the rock (so none floats), on the rocks' sides and in the gaps (a hit on a step's flat top moves outward: the treads stay clear)
     g.updateMatrixWorld(true); const rocks = g.children.filter(c => c.isMesh);
     const ray = new T.Raycaster(), nm = new T.Matrix3();
     const stick = (xf, zf, side) => { let x = xf * W; const z = zf * D; for (let k = 0; k < 5; k++, x += side * 0.06) { ray.set(V3(x, H + 3, z), V3(0, -1, 0)); const h = ray.intersectObjects(rocks, false)[0]; if (!h) continue; nm.getNormalMatrix(h.object.matrixWorld); const n = h.face.normal.clone().applyMatrix3(nm).normalize(); if (steps.has(h.object) && n.y > 0.8) continue; return { P: h.point, n }; } return null; };
-    [[-0.38, 0.14, -1, 0.36, 0.062], [0.42, 0.2, 1, 0.34, 0.058], [-0.36, 0.64, -1, 0.3, 0.05], [0.4, 0.42, 1, 0.32, 0.05], [0.3, 0.86, 1, 0.18, 0.035], [-0.3, 0.4, -1, 0.18, 0.034], [0.55, 0.9, 1, 0.24, 0.045], [-0.52, 0.86, -1, 0.2, 0.04], [0.14, 0.03, 1, 0.2, 0.04], [-0.12, 0.05, -1, 0.16, 0.034], [0.62, 0.62, 1, 0.2, 0.04]]
-      .forEach(([xf, zf, side, h, r], k) => { const hit = stick(xf, zf, side); if (!hit) return; const dir = hit.n.clone().multiplyScalar(0.55).add(V3(side * 0.35, 0.9, 0.1)); gem(g, hit.P, dir, h * (0.9 + 0.2 * rn()), r, seed * 17 + k, glow); });
-    for (const [xf, zf, side, s, sd] of [[0.62, 0.32, 1, 0.36, 5], [-0.6, 0.42, -1, 0.3, 9]]) { const hit = stick(xf, zf, side); if (hit) flower(g, hit.P.clone().add(V3(0, -0.02, 0)), s, sd, glow, mats[0]); }
-    // a pink light in the heap, as the draft had it, so the crystals' light falls on the stone near them
-    const pk = new T.PointLight(0xff5aa8, 1.6, 3.2 + H); pk.position.set(0.2, H * 0.6 + 0.3, D * 0.55); g.add(pk);
+    [[-0.4, 0.12, -1, 4, 0.5], [0.44, 0.2, 1, 3, 0.42], [-0.38, 0.64, -1, 3, 0.36], [0.55, 0.9, 1, 4, 0.36], [-0.56, 0.95, -1, 3, 0.3]]
+      .forEach(([xf, zf, side, n, len], k) => { const hit = stick(xf, zf, side); if (hit) grassPatch(g, hit.P, V3(side, 0, 0.5), n, len, seed * 17 + k); });
+    for (const [x, z, sg, n, len] of [[0.62, 0.6, 1, 4, 0.42], [-0.6, 0.35, -1, 4, 0.4]]) grassPatch(g, V3(x * W * 1.15, 0.04, z * D + 0.1), V3(sg, 0, 0.6), n, len, seed * 23 + n + sg);
+    for (const [xf, zf, side, s] of [[0.62, 0.32, 1, 0.16], [-0.6, 0.42, -1, 0.14]]) { const hit = stick(xf, zf, side); if (hit) flower(g, hit.P, hit.n, s); }
     return g;
   };
   // the ledge heights (tenths of a tile), as model heights: 34 game px a tile of height, a unit of height UH px

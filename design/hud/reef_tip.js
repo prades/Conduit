@@ -1,6 +1,7 @@
 // REEF'S TIP's picture (js/techabilities.js techReefTipShow; the owner's pick "C", 2026-11-12), made from the real game: a climb up the Catwalk Spur's west face (seen clear of the catwalks), the
 // squad at its foot, cut from a screenshot at twice the size (the tip shows it 300 x 136; the wider cut is shrunk to fit). (It made a second picture, an outcrop, until build 2026-11-13t: REEF is a
 // climb only now, the owner: "Reef can't be used anywhere else besides as a platform".)
+// (On the old ground floor, ?hexfloor=off off the web, where its Catwalk Spur is: since 2026-12-12 the plain address is the hexagon floor.)
 //   node design/hud/reef_tip.js   ->  img/hud/reef_tip_climb.png   (then node tools/images.js, or the stamp, for its WebP copy and address)
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/node22/lib/node_modules/playwright'); } })();
 const path = require('path'), ROOT = path.join(__dirname, '..', '..'), W = 300, H = 136;
@@ -8,7 +9,7 @@ const path = require('path'), ROOT = path.join(__dirname, '..', '..'), W = 300, 
     const browser = await chromium.launch({ args: ['--allow-file-access-from-files'] });
     const page = await browser.newPage({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 2 });
     const errs = []; page.on('pageerror', e => errs.push(String(e.message)));
-    await page.goto('file://' + path.join(ROOT, 'game.html') + '?dev');
+    await page.goto('file://' + path.join(ROOT, 'game.html') + '?dev&hexfloor=off');
     await page.waitForFunction(() => typeof facilityPlayStart === 'function' && typeof techReefAt === 'function', null, { timeout: 90000 });
     await page.waitForTimeout(1200);
     const ev = (fn, arg) => page.evaluate(fn, arg);

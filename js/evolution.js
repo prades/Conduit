@@ -320,6 +320,8 @@ const EVOLUTIONS = {
     // stone, six big square pink crystals and crystal flowers on its back, a brace of four crystals round its neck, a broad rounded six-sided head hung low with two stone ears, four
     // stake legs. Its everyday hit is its head driving down (Crushing); its alternate STAKE RING (build 2026-11-08n; BASH before it); its ability REEF (js/techabilities.js); its Ultimate REEF
     // PILLAR (js/elements.js FORM_ULTIMATES.coralcrab). A BLOOM Technician evolves into it; an evolved toxic Technician (the Blight Spider) converts into it (js/conversion.js).
+    // ITS LOOK SINCE 2026-12-25: a STONE TULIP (design No. 955, design/evolutions/forms45.js; the owner's sketch: "it's a stone tulip with pink grass hairs on the head and around the base";
+    // docs/STONEPETAL-TULIP.md): three thick dark stone petals, three thick blades of pink grass on top, patches of it round the base, white flowers; its hit a body slam. Rules unchanged.
     coralcrab: { id: "coralcrab", name: "STONEPETAL", element: "blossom", role: "camper", move: "STAKE RING", moves: ["stake_ring"], sheet: "img/evo/coralcrab.png",
               cell: 192, anchor: [96, 138.2], core: [96, 103], noGlow: true, color: "#ff7ab8" },   // (a 192 px cell: room for its stake legs)    // THE WATER LINE (docs/WATER-LINE.md; the owner, 2026-11-29: "Build it"; stage 2, no build yet). WATER is `unfound` (js/config.js): no follower is water in play yet, so no one evolves into these but
     // the test chamber's (js/testchamber.js). Their models are the approved designs (design/evolutions/forms43.js, Nos. 949-951). Their everyday attacks: the Hydra Stone's WAVE SPLASH (Crushing) and the
