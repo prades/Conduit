@@ -4,13 +4,20 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
-### Build `2026-11-17tz` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17ty`) · DICE LINKS AND BUILDS, ENERGY FROM YOUR FOLLOWERS, THE EQUIP CARDS THAT WORK
+### Build `2026-11-17ub` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17tz`) · DICE LINKS AND BUILDS, ENERGY FROM YOUR FOLLOWERS, THE EQUIP CARDS THAT WORK
 - **The ask** (the owner, 2026-12-25): dice energy onto the roller; one roll in round 1 on the follower you pick; upgrades for 2 energy; colour links; energy from the followers in slot order, no energy cards in battles; "get rid of the equip cards and just keep the equip cards that actually work"; "if you had designed cards as well, go ahead with those into the repo".
 - **Dice and energy:** `DICE-CORE.md`, its section "Links, builds, the first roll and dice energy". Robots the same. A starter deck is 13 cards (its 12 energy out), with 6 chips to evolve followers. A saved deck is read without its chips; the chips stay owned.
 - **Equip cards:** `EQUIP-CARDS-REWORK.md`, its last section, built. Cut: the 21 Mage auras and four Crystalline stat cards, each copy owned paid back once. Re-made in battle terms: the attack-speed, cooldown, meter and seconds cards, and the four card attacks (a third attack with an energy cost). New from the approved plan: DYNAMO, SPLIT BOLT, LEY LINE, RIPOSTE. The 18 Player cards are out for now, owned copies kept.
 - **Not verified:** played by a person; an iPad.
 - **No block twice in a row** (the owner: "you can't block twice in a row"): a creature that blocked last round cannot block this one, by BLOCK or a block card, either side's (`js/cardbattle.js` `cardBattleBlockTired`). Provisional readings: each creature by itself; BRACE keeps its two rounds; DEEP BURROW's passive block is not counted.
 - **Also** (2026-12-25): a RESONANCE card takes any energy (`js/decks.js` `RESONANCE_COST`). The six species' dice kits decided by interview, not built: `DICE-SPECIES-KITS.md`.
+- **Fixed:** with all of your squad held inside a FROST MAW, END TURN was refused for want of an order and the battle could not go on; it now ends the turn.
+
+### Build `2026-11-17tz` · branch `claude/element-chart` (over main `ty`) · A ROBOT THROWS AWAY A CARD IT COULD NOT USE WHEN ITS HAND IS FULL
+- **The ask** (the owner): "Sure", to finding out why the CORE CARRIER sometimes played no card; "Yes", to a robot with a full hand also throwing away a card it could not use that round.
+- **Found:** at Instinct 1 a hand holds one card. It drew BACKLASH, nobody struck it, its blocked attacks earned no Instinct, and a robot could discard only a card it could not pay for: it held that card all battle.
+- **Built** (`js/circuitcards.js` `_ccDull`, `_ccStuck`): its hand full and no card played that round, it dulls the one it has held longest, said `DISCARDS BACKLASH · NO USE FOR IT`; one a round at most, a too-dear one first. Kept: a CHANNELER saving on purpose, a robot whose forms all rest after OVERCHARGE.
+- **Checked:** `tests/cardbattle.js` A STUCK HAND; `arenabots` 5 of 5 (it failed now and then). 56 nine-round fights with the CORE CARRIER, before and after: fights stuck on a card 5 rounds or more, 15 before, none after. **Full run at `2026-11-17tz`: 140 suites, all passing.** Only the CORE CARRIER was measured. Not seen on an iPad.
 
 ### Build `2026-11-17ty` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17tx`) · THE GLASS GEMS, AND THE WEEK'S SCREENS IN ONE GLASS
 - **The ask** (the owner, 2026-12-25): "Can you go through all of the UI designs that were conducted within the last week and make adjustments to them that best suits the direction you would have taken? Give me some juicier icons and fix it up in that glass aesthetic that you have got me addicted to." The direction was left to the agent; every choice below is the agent's, **provisional**. No rule, number, cost or save changed.
@@ -45,6 +52,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Built:** its new model (`design/evolutions/forms45.js`, No. 955) in the 3D view and its 2D sheet; it rocks and shuffles to walk, slams its body for its everyday hit, digs in for TAPROOT, opens a crack for REEF PILLAR (`view3d/attacks_bloom.js`); its wall and REEF's climb in dark stone, pink grass and white flowers (`design/props/models/reef.js`); REEF PILLAR's words say a stone, not a crystal spike; its Bible, catalog, Ultimate and REEF tip pictures retaken. `design/hud/reef_tip.js` takes its picture on the old ground floor by name (it had failed since the hexagon floor became the plain address's).
 - **Unchanged:** every rule and number of its moves; its id (`coralcrab`), so saves keep it.
 - **Checked:** `reef`, `secondattacks`, `evolution`, `techsecond`, `conversion`, `cards`, `bundle`, `images`, `catalog`, `balance`, `bible`, `unitinfo`, `globals`, `picmem`, `engineplan` passing. `view3d`, `view3ddry`, `effects`, `cardbattle`, `glass`, `battlestage`, `perf` and `evolveroom` fail the same checks as main's `2026-11-17tr` without this change (run side by side); not looked into here. Seen in the 3D view, standing, in its body slam, TAPROOT and REEF PILLAR. Not seen on an iPad.
+- **Full run at `2026-11-17tt`:** 21 suites failing, every failing check also failing on the builds before it without this change. One of them comes and goes: `arenabots`' carrier_core at stage 4, "it played no card in 10 rounds" (2 of 3 runs at main's `44f5f6af`, 0 of 3 at `2026-11-17tu`); not looked into here.
 - **Not done:** its STAKE RING attack card still shows the old crab (a new picture waits for the owner's approval).
 
 ### Build `2026-11-17ts` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17tr`) · EVOLVE FROM THE ROSTER AGAIN

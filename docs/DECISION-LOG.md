@@ -12,6 +12,13 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: a robot throws away a card it could not use when its hand is full (2026-12-25, build `2026-11-17tz`, branch `claude/element-chart`)
+- **Context:** the CORE CARRIER could play no card in a whole battle. At Instinct 1 a hand holds one card; it drew BACKLASH (only once its form is struck), nobody struck it, its blocked attacks earned no Instinct, and it could discard only a card it could not pay for.
+- **Decision** (the owner: "Yes"): with its hand full and no card played that round, a robot dulls one card and draws another next round. Every robot; a CHANNELER saving on purpose keeps its hand.
+- **Adds to** "Yes, at most one, too expensive" (2026-12-19): still at most one a round, the too-dear one first.
+- **The agent's, provisional:** the one held longest goes; the words NO USE FOR IT.
+- **Canonical:** `TACTIC-VETTING.md` (The robots' discard). **Code:** `js/circuitcards.js` `_ccDull`, `_ccStuck`. **Test:** `tests/cardbattle.js` A STUCK HAND.
+
 ## DECISION: the week's screens in one glass, with the glass gems (2026-12-25, branch `claude/friendly-thompson-w581x0`, build `2026-11-17ty`)
 - **Context:** the owner: "Can you go through all of the UI designs that were conducted within the last week and make adjustments to them that best suits the direction you would have taken? Give me some juicier icons and fix it up in that glass aesthetic that you have got me addicted to."
 - **Decision:** the direction is the agent's by the owner's word: one icon set for every screen, one head and tab shell for the card screens, one gold glass for what is chosen, the last flat panels in glass. Looks only; no rule, number or save changed.
