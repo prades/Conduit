@@ -1,0 +1,359 @@
+// THE CARD POP-OUT (docs/CARD-WORDS.md; the owner, 2026-12-25: "when you tap the card, it makes it bigger, and then you can tap away to close the card [...] We'll have it all right next to it, it'll
+// describe some elements about the card and how the game is played and how this why the card would be useful"; "I want a smaller pop out, that's kind of see-through [...] that can be seen in the card
+// battle"; "it lets followers know about things that they might not know that the card provides them"; "they'll also say like this will increase your instinct if played in conjunction with another
+// card"). A small pane of glass beside a card: HOW it is played (one line, by its type), GOOD TO KNOW (a rule of the game the card's own words do not say), INSTINCT (made from the card's own element,
+// so it is the rule js/cardbattle.js _cbInstEl plays by), when to play it and when not, and a word or two explained. In a battle it also names what it pairs with NOW, from your hand and your squad.
+//   cardInfo(c)            the words: c { k: "tactic", id } | { k: "attack", f, kind, id } | { k: "equip", c } | { k: "energy", el } | { k: "option", id }
+//   cardInfoHTML(I, live)  the pane's insides, for every screen that shows a card big
+//   cardInfoSync()         the battle's: beside the card risen in the fan (js/cardfan.js _cf.up), made when it rises, gone when it comes down. No work in a frame
+// Every number here is read from the rules' own tables. THE WORDS ARE THE AGENT'S, PROVISIONAL.
+
+// a word on a card, said in one line (js/cardface.js CARD_FACE_STATUS and the others a face marks). null: its card says it
+const CARD_WORDS = {
+    POISONED: "it hits 40% weaker, but loses no health.",
+    SOAKED: "electric, ice and toxic hits on it do +25%. It may lose a turn.",
+    BURNING: "it loses health each turn. Slashing, Piercing and Crushing hits on it do +25%.",
+    SHREDDED: "every hit on it does +25% damage.",
+    SLOWED: "it walks fewer hexes.",
+    STUNNED: "it loses its turn.",
+    GLITCHED: "it loses its next attack.",
+    BLINDED: "half its attacks miss.",
+    ROOTED: "it cannot walk. It can still attack.",
+    SHIELDED: "the shield is used up before its health.",
+    BLOCK: "halves physical damage. Element damage gets through.",
+    PUSH: "moves an enemy away. Bosses do not move.",
+    PULL: "moves an enemy closer. Bosses do not move.",
+    DEFEATED: "out of the battle, whatever its health."
+};
+function _ciEl(el) { return typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(); }
+function _ciList(a, w) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " " + (w || "and") + " " + a[a.length - 1]; }
+function _ciOdds() { return Math.round((typeof CARD_BATTLE !== "undefined" && typeof primaryStatusOdds === "function" ? primaryStatusOdds({ evolved: "quillstone" }, true) : 0.15) * 100) + "%"; }   // (a follower's own status, a hit, in a card battle)
+function _ciLive(ids) { const on = typeof ELEMENTS !== "undefined" ? ELEMENTS.map(e => e.id) : ids; return ids.filter(e => on.indexOf(e) >= 0).map(_ciEl); }   // (only elements the game has)
+function _ciStrong(el) { return typeof ELEMENT_BEATS !== "undefined" ? _ciLive(ELEMENT_BEATS[el] || []) : []; }
+function _ciWeak(el) { return typeof ELEMENT_BEATEN_BY !== "undefined" ? _ciLive(ELEMENT_BEATEN_BY[el] || []) : []; }
+function _ciForms(type) { return typeof DMG_FORM === "undefined" || typeof EVOLUTIONS === "undefined" ? [] : Object.keys(DMG_FORM).filter(k => DMG_FORM[k].main === type && EVOLUTIONS[k] && !EVOLUTIONS[k].legacy).map(k => EVOLUTIONS[k].name); }
+
+// EACH TACTIC CARD: [good to know, play it when, not when]. A function: its words read the rules as it is asked
+const CARD_INFO_TACTIC = {
+    // the class cards
+    heavy_blow:    ["It makes the whole hit physical, so the element wheel no longer counts, for or against you.", "The enemy resists its element", "The enemy may BLOCK: more of it is stopped"],
+    guard_break:   ["A blocked attack loses every card on it. This one ends the block first, so the others still work.", "The enemy is BLOCKING", "It is not: this adds nothing"],
+    elem_surge:    () => ["A follower's own status lands only " + _ciOdds() + " of the time. This makes it certain.", "Its attack hits several enemies", "It has no status of its own"],
+    perfect_block: ["No BLOCK stops element damage, not even this one. It stops all of the physical part.", "A strong physical hit is coming", "The attack is Elemental: it goes straight through"],
+    counter:       ["The hit back is free: no energy, no turn. It waits for a hit that a BLOCK can stop.", "Enemies are sure to attack it", "Nobody can reach it"],
+    quick_step:    ["Walking costs no energy, so walk in with the 1st order and attack with the 2nd.", "It is one walk short of its target", "It has only one useful thing to do"],
+    focus:         ["It doubles a Secondary or an Ultimate too. Save it for the big one.", "Its next attack is a big one", "It could finish an enemy now: this is its turn"],
+    rally:         ["It works the moment you play it, so your allies are healed before the enemies act.", "Two allies are hurt or carry a status", "It fights alone"],
+    tag_team:      ["The bonus goes to whoever hits next. The fastest follower attacks first.", "A fast follower tags for a strong one", "It attacks last"],
+    overcharge:    ["It doubles the energy bonus too, so load an Ultimate with energy first.", "The hit ends the fight", "You need that follower next round"],
+    cover:         ["The ally takes nothing at all, element damage included. The hit lands on this follower.", "A healthy follower stands by a hurt one", "It is hurt too"],
+    // toxic
+    seep:          () => ["A follower's own status lands only " + _ciOdds() + " of the time. A card's status always lands.", "On their hardest hitter, before it attacks", "It is POISONED already"],
+    fester:        ["Any harmful status counts, and it can come from another card on the same round.", "An ally puts a status on it first", "The enemy has no status: no bonus"],
+    linger:        ["One card, all its statuses. Stack two or three on one enemy, then play this.", "It carries two or more statuses", "It carries no status"],
+    contagion:     ["The poison needs a start: hit one enemy with SEEP, then spread it.", "Enemies stand side by side", "They stand apart"],
+    corrode:       ["The +25% is for your whole squad, so attack with this follower first.", "The others attack the same enemy after it", "It attacks last"],
+    virulence:     ["Every enemy it hits, every time. An attack that hits many poisons them all.", "Its Secondary hits several enemies", "The battle is nearly over"],
+    noxious_cloud: ["It counts from where the follower stands. Walk in one round, play it the next.", "Two or more enemies are close", "Only one is in the cloud: SEEP is cheaper"],
+    reap_the_rot:  ["It takes the statuses off, so your bank gains but the enemy recovers.", "The enemy is about to fall anyway", "You still need those statuses on it"],
+    // water
+    crushing_tide: ["It reaches every enemy at any distance: no walking and no aiming.", "There are three or more enemies", "One enemy is left: a basic hit does more"],
+    splash:        ["The enemy you hit is not SOAKED, only those beside it. Electric, ice and toxic hits then do +25% to them.", "An electric, ice or toxic ally attacks next", "The enemy stands alone"],
+    undertow:      ["It works before anyone attacks, so an enemy out of reach is in reach this round.", "Your Brawlers cannot reach it", "It would land beside a hurt follower"],
+    wash_away:     ["It works before the enemies act: a SHREDDED ally washed now is not hit for +25%.", "Two of yours carry a status", "Only one does, and it ends soon"],
+    riptide:       ["SOAKED makes electric, ice and toxic hits on it do +25%. So push first, then strike.", "An electric, ice or toxic ally attacks next", "The PUSH takes it out of their reach"],
+    tidal_surge:   ["It works before anyone attacks, so the +25% for electric, ice and toxic hits counts this round.", "Enemies stand in a line", "It pushes them out of your reach"],
+    // fire
+    adrenaline:    ["Two attacks of the same element in one round are also +1 Instinct.", "Its Secondary and basic can both hit", "It has energy for only one attack"],
+    charge:        ["Walking last round counts too, so walk in now and charge next round.", "It has just walked", "It stood still: no bonus"],
+    breakthrough:  ["It follows the enemy, so it ends one hex deeper and still beside it.", "You want its next hit in reach too", "It is hurt: it ends among enemies"],
+    inferno_lash:  () => ["All fire means no BLOCK can stop any of it. BURNING enemies also take +25% from physical hits.", "Against " + _ciList(_ciStrong("fire")), "Against " + _ciList(_ciWeak("fire"))],
+    flashpoint:    () => ["It needs a fire already lit: INFERNO LASH, or a fire follower's hit (" + _ciOdds() + ").", "It is BURNING with enemies beside it", "It is not BURNING: nothing happens"],
+    on_a_roll:     ["It lasts all battle and it stacks: two knockouts are +50%.", "Early, on the one who finishes enemies", "One enemy is left"],
+    hair_trigger:  ["Every follower and enemy waits for it, even a SLOW one gets to hit first.", "It can finish an enemy before it acts", "It is the fastest already"],
+    // electric
+    double_time:   ["The free order is the 2nd. Give the cheap attack first, the expensive one second.", "Its Ultimate can go second", "It has nothing dear to spend on"],
+    kindle:        ["Each energy of its element left on it adds 10% to its Secondary and Ultimate.", "It is 1 short of its Ultimate", "It could attack instead: this is its turn"],
+    conduit_tc:    ["Energy keeps its element when it moves. It only makes a follower of that element hit harder.", "The ally needs 1 or 2 more for an attack", "Its own Ultimate is close"],
+    attune:        ["Brawlers hit half physical, half element. This brings out the element: three quarters of the hit, and no BLOCK stops that part.", "The enemy is weak to its element", "Its attack is Elemental already: no change"],
+    static_field:  ["It works before they act, so it is this round's attack that they lose.", "Several enemies stand close", "Only one is close enough"],
+    capacitor:     ["Your bank only holds as much as your Instinct level. What does not fit is lost.", "Its Secondary is dear and your bank has room", "Your bank is nearly full"],
+    discharge:     ["Each part hits in that energy's own element, so mixed energy can find a weakness.", "It holds three or more energy", "It is saving for its Ultimate"],
+    affinity:      ["Energy adds nothing to a basic hit. It is for a Secondary or an Ultimate.", "It holds two or more of its element", "It holds none"],
+    amped:         ["The two basic hits after it keep the bonus in later rounds too.", "Early in a fight", "The battle is nearly over"],
+    refresh:       ["A Mage's Secondary never needs to recharge. This is for Brawlers and Technicians.", "A Secondary beside it is recharging", "Its allies are Mages"],
+    short_fuse:    ["A Mage's Secondary does not recharge, so it pays 1 more next time instead.", "You are 1 energy short", "You need the Secondary again next round"],
+    miswire:       ["Matching energy adds 10% each. This makes every energy on it match, for this one attack.", "It carries other elements' energy", "It is saving energy"],
+    sightline:     ["An enemy that walked may dodge a shot. One that stood still cannot, this round.", "An enemy is 1 hex out of reach", "It must walk next round"],
+    // ice
+    mark:          ["It works before anyone attacks, so your whole squad's hits get the +25% this round.", "The others all attack that enemy", "It would do more by attacking"],
+    backlash:      ["A hit it blocked counts too. BLOCK one round, BACKLASH the next.", "It was just attacked", "Nobody has hit it: no bonus"],
+    finish:        ["The enemy's health is checked before the hit lands.", "An ally has just hurt it", "It is over a third: no bonus"],
+    pierce:        ["A blocked attack loses every card on it. With PIERCE they all still work.", "The enemy is BLOCKING", "It resists the attack anyway"],
+    stalk:         ["The bonus waits for its next basic hit on that enemy, this round or the next.", "It is 2 hexes short of its target", "It can hit something now: this is its turn"],
+    shatter_tc:    () => ["Slow it first: PIERCE does it for certain, an ice follower's hit " + _ciOdds() + " of the time.", "An ally slowed it earlier", "It is not SLOWED: nothing happens"],
+    // flux
+    swap:          ["The ally keeps its own turn, so it can still attack from its new place.", "A hurt ally is at the front", "Both stand safely"],
+    smoke_step:    ["Mages cannot aim at it from afar while the smoke holds.", "It is hurt and Mages are near", "It could finish an enemy"],
+    bait:          ["The enemy's turn goes to this follower, so your hurt ones are left alone.", "A healthy follower can take the hit", "It is hurt: this is its turn, so no BLOCK"],
+    void_pull:     ["BLINDED enemies miss half their attacks, and it works before they act.", "On their hardest hitter", "It would land beside a hurt follower"],
+    phase_swap_tc: ["Your whole squad does +25% to both, and it works before anyone attacks.", "Your squad can strike both this round", "Nobody can reach them"],
+    catchwire:     ["The hit is free. It catches enemies that walk past to reach someone else.", "It stands in the only way through", "Enemies are beside it already"],
+    // core
+    elem_block:    () => ["The attacker gets this follower's own status for certain, not " + _ciOdds() + ".", "Its own status is one you want on them", "The attack is Elemental: the block cannot stop it"],
+    shield_wall:   ["Unlike a BLOCK, this halves element damage too.", "Mages are about to attack a tight squad", "Those beside it are BLOCKING: the two do not add up"],
+    intercept:     ["The ally does not have to stand beside it: 2 hexes is enough.", "A hurt ally stands behind it", "It is hurt too"],
+    quake:         ["It counts from where the follower stands. Walk in one round, play it the next.", "Two or more enemies are close", "One enemy is near: a basic hit does more"],
+    brace:         ["The only way to BLOCK two rounds in a row.", "It holds the front", "Enemies hit with Elemental attacks"],
+    bastion:       ["SHREDDED attackers take +25% from your whole squad. Hit them next.", "Several enemies will attack it", "They hit with Elemental attacks"],
+    open_stance:   ["The energy is its own element, so its Secondary and Ultimate hit harder.", "Many weak hits are coming", "One big hit is coming"],
+    field_rig:     ["It helps the nearest ally beside it, and it can still take its own turn.", "That ally is 1 energy short", "Its own Secondary is next"],
+    // blossom
+    mend:          ["It picks the most hurt for you. It may be the follower that plays it.", "Someone is under half health", "All are nearly full: the rest is wasted"],
+    cleanse:       ["It works before the enemies act: a SHREDDED ally cured now is not hit for +25%.", "An ally carries two or more statuses", "Its status ends soon"],
+    restore:       ["The energy is each one's own element, so each one's Secondary and Ultimate hit harder.", "All three still stand", "Only one is left"],
+    stand_firm:    ["It protects the most hurt one, not always the follower that plays it.", "One of yours would fall this round", "Nobody is in danger"],
+    bloom_burst:   ["Allies beside the enemy are healed, not allies beside this follower.", "Your squad crowds round one enemy", "It attacks from afar, alone"],
+    handoff:       ["The ally keeps its own turn, and it pays nothing for the extra hit.", "A Brawler stands beside the enemy", "No ally is beside it: no extra hit"],
+    early_bloom:   ["An Ultimate never costs less than 3 energy, whatever makes it cheaper.", "You are 1 or 2 energy short", "You have enough already"],
+    late_bloom:    ["With BACKLASH on the same attack the two make triple damage.", "Everyone else will have set the enemy up", "It could fall before its turn"],
+    // no element
+    raw_power:     ["It also switches off other cards' statuses on this attack, like SEEP's.", "You only want damage", "Its status is what you need"],
+    temper:        ["Each species has its own die. A better face lasts until it rolls again.", "The face it shows is a good one", "It is about to roll again"],
+    honed_edge:    () => { const s = _ciForms("slashing"); return ["Its attack card says the type." + (s.length ? " Slashing basic hits: " + _ciList(s.slice(0, 4)) + "." : ""), "Its attack is Slashing", "It is any other type: no bonus"]; },
+    planted_feet:  ["1 hex more is often the difference between waiting and hitting first.", "An enemy is 1 hex out of reach", "It must walk next round"],
+    dead_reckoning:["An enemy that walked may dodge: that roll is skipped. It is for attacks on 1 enemy.", "The enemy keeps moving", "The enemy stands still"],
+    ash_ledger:    ["You choose the card to burn, so a hand with a dead card becomes two new ones.", "A card in your hand is no use now", "You may need it later: it is gone"],
+    sure_thing:    ["It attacks as usual this turn. The triple waits, so make the next one its Ultimate.", "Its Ultimate is one round away", "The battle ends this round"],
+    all_nighter:   ["The free order is the 2nd. Give the cheap attack first, the expensive one second.", "Its Ultimate can go second", "It has nothing dear to spend on"],
+    // TEAM
+    hold_the_line: ["It stops element damage too, and any size of hit.", "A big attack is coming", "Enemies hit many times: a small one uses it up"],
+    power_share:   ["It costs 2 and gives 3 while all three stand. The energy lands on them, not in your bank.", "All three stand", "Only one or two are left: you lose energy"],
+    overclock:     ["Walking nearer to an enemy earns Instinct, for each follower that does.", "In the first round, to reach them", "Everyone is in reach already"],
+    blast_shield:  ["Every enemy Secondary counts as a spread attack. Earthquakes too.", "Your squad stands close together", "They have energy only for basic hits"],
+    for_the_fallen:["With two lost, your last follower does +50% this round.", "The last one stands with a big attack", "Everyone still stands: it cannot be played"],
+    overdraft:     ["Those 2 energy come now and are paid back 1 at a time.", "2 energy now wins the round", "You are in no hurry"],
+    pace_trade:    ["The one that sets up can go before the one that pays off.", "A slow one should strike first", "The order does not matter"],
+    shoulder_to_shoulder: ["It lifts all three at once when they stand in a bunch.", "All of yours stand side by side", "Enemies are about to use spread attacks"],
+    house_rules:   ["Every hit, not only the next one. Element damage too.", "Their Ultimates are ready", "They can barely reach you"],
+    cash_out:      ["It costs 2 and gives 3, all of its own element.", "Its Ultimate is 3 short", "Its Ultimate is ready"],
+    // RESONANCE
+    res_ember_forge:    ["Fire Brawlers get nothing. It is for fire Mages and Technicians, theirs too.", "You have a fire Mage or Technician", "Only they do"],
+    res_static_field:   ["Over a long battle it saves 1 energy on every Secondary you play.", "You play a Secondary every round", "They use more Secondaries than you"],
+    res_frosted_ground: ["They are free for Technicians anyway. This helps your other classes block.", "Your deck holds block cards", "It holds none"],
+    res_warp_field:     ["An ACTION card is a follower's whole turn. Cheap ones make that turn worth it.", "Your deck is full of ACTION cards", "It is mostly MODIFY cards"],
+    res_miasma:         ["The 1 energy toxic cards become free: SEEP, FESTER, LINGER.", "Your deck is mostly toxic", "Theirs is"],
+    res_greenhouse:     ["MEND goes from 25% to about 34% health.", "You bring MEND, RALLY or RESTORE", "They heal more than you"],
+    res_riptide_current:["Every PUSH and PULL on an enemy is +1 Instinct, now for less energy.", "You push and pull often", "Your deck has few of them"],
+    res_crosscurrent:   ["Energy of its own element left on a follower counts twice.", "You save up on one follower", "Your bank is where you keep energy"],
+    res_thin_air:       ["Only attacks on 1 enemy can miss. Spread attacks never roll.", "You use spread attacks", "Yours are single shots"],
+    res_open_circuit:   ["It suits Ultimates: more energy kept, fewer cards to spend it on.", "You are saving for Ultimates", "You live off your cards"]
+};
+// the cube's class cards (js/cubeoptions.js)
+const CARD_INFO_OPTION = {
+    insurance:        ["It works even against a hit that would do far more than its health.", "One of yours would fall this round", "Nobody is in danger"],
+    hot_streak:       ["The cards come with your next hand, one for each knockout.", "Two enemies are nearly down", "None will fall this round"],
+    all_in:           ["It doubles all three followers' hits, Ultimates too.", "This round can end the battle", "The battle is just beginning"],
+    wheel_of_fortune: ["All six prizes are good. None of them hurts you.", "You are behind and need luck", "You need one thing for certain"],
+    house_edge:       ["Fewer enemy BLOCKs means your MODIFY cards are not lost.", "You attack with cards on the attack", "They rarely BLOCK"],
+    jackpot:          ["Three alike is likelier when your followers share an element.", "Your squad is one element", "All three differ"],
+    transfer:         ["Energy keeps its element when it moves. It only boosts a follower of that element.", "One needs what another cannot use", "Both are nearly ready"],
+    backup:           ["Play your best card, then this: it is in your hand again.", "You just played a strong card", "Your last card was a small one"],
+    capacitor:        ["Energy of another element normally lapses when the round ends.", "You loaded energy you could not spend", "It is all their own element: that stays"],
+    salvage:          ["A card you cannot use now is worth 2 energy.", "A card in your hand is dead weight", "Every card is useful"],
+    grid_link:        ["Your three followers share one purse this round.", "One Ultimate needs everyone's energy", "Each can pay for itself"],
+    uplink:           ["Play it early: one more card every round until the end.", "In the first rounds", "The battle is nearly over"],
+    sample:           ["SEEP, MARK and SPLASH all count: one card for each status.", "The enemies carry three statuses", "They carry none"],
+    ground:           ["It works at once and uses no follower's turn, unlike CLEANSE.", "One of yours carries a bad status", "It ends soon anyway"],
+    regrow:           ["It takes none of your followers' turns.", "One is under half health", "It is nearly full"],
+    adapt:            ["Only statuses it has already had this battle.", "They keep using the same status", "It has not been touched yet"],
+    catalyst:         ["Every status on every enemy, one turn longer.", "Several enemies carry a status", "They carry none"],
+    evolve:           ["It does nothing yet.", "", ""],
+    dead_mans_switch: ["It is paid with Instinct levels, so you draw fewer cards after it.", "One of yours will fall to their strongest", "You need your Instinct"]
+};
+// worn cards, by what they do (js/cards.js _equipFace reads the same fields)
+const _CI_STAT = {
+    attack: "ATTACK feeds the physical half of a hit. The element half does not grow.", specialAttack: "SPECIAL ATTACK feeds the element half of a hit, the part no BLOCK stops.",
+    defense: "It lowers every hit, element damage included, BLOCK or no BLOCK.", maxHealth: "Heals are a share of its health, so they heal more too.", damage: "It lifts both halves of every hit, its Ultimate's too.", mend: "Its MEND heals as it hits, so attacking is healing."
+};
+const _CI_STAT_FOR = { attack: ["Brawlers and Technicians", "Mages with Elemental attacks"], specialAttack: ["Mages with Elemental attacks", "Brawlers"], defense: ["Whoever holds the front", "One that stays far back"], maxHealth: ["Whoever holds the front", "One that is never hit"], damage: ["Your hardest hitter", ""], mend: ["One that attacks every round", "One that mostly BLOCKS"] };
+const _CI_WORN = {
+    speed: ["The fastest acts first, so its hit can land before the enemy's.", "One that finishes or stuns enemies", "One that is FAST already"],
+    cost: ["The energy you save stays on it, and each matching one adds 10% to its next.", "One that uses it every round", "One that mostly uses its basic hit"],
+    battery: ["Its first Secondary may be ready in round one.", "Your opener", "Long battles: it only helps once"],
+    scavenger: ["The knockout pays for the next attack.", "Your finisher", "One that sets others up"],
+    hover: ["It can pass your own followers too, so a crowded front is no wall.", "Short fighters stuck behind others", "Mages, who shoot over them"],
+    target_lock: ["Stay on one enemy: every round after the first has the bonus.", "Tough single enemies", "One that hits many at once"],
+    isolated: ["A PUSH can make it true: knock it away from its friends.", "Squads with PUSH and PULL", "Crowded enemies"],
+    burst: ["The second hit rolls its status again.", "Brawlers with a strong basic hit", ""],
+    ride: ["Two walks can earn Instinct twice.", "Brawlers that start far away", "Mages"],
+    crash: ["Walls count too, so aim the PUSH at one.", "Followers that PUSH", "Followers that cannot"],
+    riposte: ["The hit back is free. It only comes when the BLOCK stops something.", "One that BLOCKS often", "One that never does"],
+    dynamo: ["It pays every round of the battle, its own element.", "Mages saving for an Ultimate", ""],
+    split: ["The second enemy can get its status too.", "Enemies that stand together", "One lone enemy"],
+    thorns: ["It takes a BLOCK to work, so plan one every other round.", "One that BLOCKS often", "One that never does"],
+    braced: ["BLOCK one round, strike harder the next. It suits the no-two-blocks rule.", "One that takes turns blocking", "One that never BLOCKS"],
+    bulwark: ["It protects them from element damage too, which a BLOCK would not.", "A tight squad", "A squad that spreads out"],
+    flanker: ["The ally has to stand right beside the enemy, across from this one.", "Two Brawlers on one enemy", "Fighting alone"],
+    frontliner: ["It is for each enemy apart: only the ones it stands nearest to.", "Your front Brawler", "Mages at the back"],
+    hit_and_run: ["One step can put it out of a Brawler's reach.", "Fragile Brawlers", "One that should hold the front"],
+    follow_up: ["The slow ones get it: they act after the others.", "Slow, strong followers", "Your fastest"],
+    shatter: ["Any card's or follower's slow will do.", "Squads with ice or ground", "Squads with no slow or stun"],
+    berserk: ["At full health it does nothing. At a half it is about +25%.", "One that lives on the edge", "One you always heal"],
+    glass_cannon: ["Element damage passes a BLOCK anyway, so against Mages you lose little.", "One that never BLOCKS", "Your blocker"],
+    gambler: ["The two average +10% over time.", "Followers that hit many times", "One big hit that must land"],
+    last_stand: ["Element damage still gets through the BLOCK.", "Your blocker", "One that never BLOCKS"],
+    spiked: ["It needs no BLOCK. Shots from afar do not count.", "Your front follower", "Mages at the back"],
+    lucky_draw: ["More to choose from when it matters most: round one.", "Any squad", ""],
+    sleight: ["One is enough: two do not add up.", "Any squad", "A second one"],
+    stacked_deck: ["It tells you whether to spend now or wait.", "Planning a combo", ""],
+    second_wind: ["Your hand gets the card at once, no draw needed.", "One that gets hurt often", "One that is never hit"],
+    finisher: ["It adds to the draw you get each round.", "Your finisher", "One that sets others up"],
+    encore: ["An Ultimate never costs less than 3.", "One saving for its Ultimate", ""],
+    showstopper: ["An Ultimate never costs less than 3.", "One with a dear Ultimate", "One whose Ultimate costs 4"],
+    full_tank: ["Spend the energy fast: the extra damage goes with it.", "A follower that attacks at once", "One that saves up"],
+    sapper: ["Its hit is still blocked, but the next one lands in full.", "A fast opener", "One that attacks last"],
+    shield_bash: ["Each enemy pushed is +1 Instinct.", "Your front blocker", "One that never BLOCKS"],
+    shellBlock: ["It needs no BLOCK and no turn. A small hit uses it up too.", "Whoever is hit first", "One that is never hit"],
+    regrowth: ["It heals even while it attacks.", "Long battles", "Short ones"],
+    nova: ["Attacks that hit many enemies count up faster.", "Followers with spread attacks", ""],
+    absorb: ["Stay out of reach one round and it is ready again.", "One that steps in and out", "The one always attacked"],
+    burn: ["Physical hits on a BURNING enemy do +25%, from anyone.", "Attacks that hit often", ""],
+    poison: ["POISONED enemies hit 40% weaker. It takes no health.", "Attacks that hit many", ""],
+    slow: ["A SLOWED enemy may not reach you at all.", "Followers that shoot from afar", ""],
+    glitch: ["It loses the attack it was about to make.", "Fast followers", ""],
+    siphon: ["The harder the hit, the more it heals.", "Your hardest hitter", ""],
+    knockback: ["Every PUSH is +1 Instinct.", "Attacks that hit many", ""],
+    dewburst: ["Its MEND comes with its hits, so attack to heal.", "One that attacks every round", ""],
+    attuned: ["It comes on top of its own chance, so two rolls a hit.", "Attacks that hit many", ""]
+};
+
+// what is good to know about an attack: its type's two halves, by the form's own row
+function _ciAttack(f, kind, id) {
+    const el = f && f.element && f.element !== "none" ? f.element : null, L = el ? _ciEl(el) : "", strong = el ? _ciStrong(el) : [], weak = el ? _ciWeak(el) : [];
+    if (kind === "block") return ["Element and Earthquake damage get through a BLOCK. It halves the physical part.", "Brawlers are about to hit it", "It blocked last round: never two in a row"];
+    if (kind === "walk") return ["An enemy may miss one that moved: it has to guess where it went.", "It is out of reach", "It can already attack"];
+    let t = null;
+    if (kind === "ult") { const u = typeof dmgUltTypes === "function" ? dmgUltTypes(f && f.evolved) : null; t = u && u.length ? u[0] : "none"; }
+    else t = typeof dmgFormType === "function" ? dmgFormType(f, kind === "basic" ? "main" : "alt") : null;
+    const T = t && t !== "none" ? t.charAt(0).toUpperCase() + t.slice(1) : "";
+    const split = t === "none" ? "It does no damage of its own. Play it for what it does to the field."
+        : t === "elemental" ? "It is " + (L ? "three quarters " + L : "mostly element") + ", and no BLOCK stops any of it."
+        : t === "earthquake" ? "Earthquake: a BLOCK does not stop any of it."
+        : T ? "Half " + T + (L ? ", half " + L : "") + ". A BLOCK stops half of the " + T + " part only." : "";
+    const boost = kind !== "basic" && el && t !== "none" ? " Each " + L + " energy left on it adds 10%." : "";
+    return [split + boost, strong.length && t !== "none" ? "Against " + _ciList(strong) : kind === "ult" ? "Most enemies are in its reach" : "", weak.length && t !== "none" ? "Against " + _ciList(weak) : ""];
+}
+// ── INSTINCT: from the rule itself (js/cardbattle.js _cbInstEl: the element a card counts for; the second and each further one of an element in your round +1) ──
+const _CI_HARM = /\[\[(POISONED|SOAKED|BURNING|SHREDDED|SLOWED|STUNNED|GLITCHED|BLINDED|ROOTED|PUSH|PULL)\]\]/;
+function cardInfoEl(c) {   // the element a card counts for, or null
+    if (c.k === "tactic") { const d = typeof tacticDef === "function" ? tacticDef(c.id) : null; if (!d || d.team) return null; if (d.attune) return "own"; return typeof _cbInstEl === "function" ? _cbInstEl(c.f || {}, "chance", c.id) : null; }
+    if (c.k === "attack") return /^(basic|move|ult)$/.test(c.kind) && c.f && c.f.element && c.f.element !== "none" ? c.f.element : null;
+    return null;
+}
+// the statuses a card puts on enemies: each newly on one is +1 (js/cardbattle.js instinctStatus)
+function _ciHarms(c, face) {
+    if (c.k === "tactic") { const d = tacticDef(c.id); if (!d || d.team || d.res) return "";
+        const st = d.status || d.push || d.pull || d.knock || d.quake || d.field || d.cloud || d.contagion || d.splash || d.virulent || d.flash || d.sure || d.brand || d.bastion || d.phase; if (!st) return ""; }
+    else if (c.k !== "attack" || !/^(basic|move|ult)$/.test(c.kind)) return "";
+    const m = _CI_HARM.exec(face || ""); return m ? m[1] : c.k === "tactic" ? "its status" : "";
+}
+function _ciInstinct(c, face) {
+    const d = c.k === "tactic" ? tacticDef(c.id) : null;
+    if (d && d.team) return "Does not count: you play it, not a follower.";
+    if (c.k === "option") return "Does not count: the cube plays it.";
+    if (c.k === "equip" || c.k === "energy") return "";
+    if (c.k === "attack" && c.kind === "walk") return "+1 when it ends nearer the closest enemy.";
+    const guard = (d && d.guard) || (c.k === "attack" && c.kind === "block"), el = cardInfoEl(c), out = [];
+    if (el === "own") out.push("+1 by itself: it counts as its follower's element, and so does the attack.");
+    else if (el) { const L = _ciEl(el); out.push(d && d.attack ? "+1 on a " + L + " attack, or with another " + L + " card this round." : "+1 with another " + L + " card or attack this round."); }
+    else if (!guard) out.push(c.k === "attack" ? "Give it an element first: a plain follower's attack counts for nothing." : "It has no element, so it pairs with nothing.");
+    const h = _ciHarms(c, face); if (h) out.push(h === "PUSH" || h === "PULL" ? "+1 for each enemy moved." : h === "its status" ? "+1 for each enemy it is new on." : "+1 for each enemy newly " + h + ".");
+    if (guard) out.push("+1 for each hit it blocks" + (c.f && typeof equipSubclassOf === "function" && equipSubclassOf(c.f) === "spinelegged" ? ", 2 for this one." : " (2 if Spine-legged)."));
+    return out.join(" ").replace(/\bA (ICE|ELECTRIC)\b/g, "An $1").replace(/\ba (ICE|ELECTRIC)\b/g, "an $1");
+}
+// WHAT IT PAIRS WITH NOW: in a battle, in your round: the cards of its element in your hand, the followers of it in your squad; or that one was played already
+function _ciPairs(c) {
+    if (typeof _cb === "undefined" || _cb.phase !== "on" || !(typeof instinctOn === "function" && instinctOn())) return "";
+    let el = cardInfoEl(c); const f = c.f && c.f.element ? c.f : null; if (el === "own") el = f && f.element !== "none" ? f.element : null; if (!el) return "";
+    if (_cb.inst && _cb.inst.el && _cb.inst.el[el] > 0) return _ciEl(el) + " was played already: this one is +1 now.";
+    const out = [], hand = (_cb.tc && _cb.tc.hand) || [];
+    for (const id of hand) { if (c.k === "tactic" && id === c.id) continue; const d = tacticDef(id); if (d && !d.team && !d.attune && _cbInstEl({}, "chance", id) === el && out.indexOf(d.name) < 0) out.push(d.name); }
+    for (const g of typeof _cbSquad === "function" ? _cbSquad() : []) if (g && _cbAlive(g) && g.element === el && !(c.k === "attack" && g === c.f)) { const n = (typeof unitTypeLabel === "function" ? unitTypeLabel(g) : "A FOLLOWER") + "'s attack"; if (out.indexOf(n) < 0) out.push(n); }
+    return out.length ? "Pairs now with " + _ciList(out.slice(0, 3), "or") + "." : "";
+}
+// HOW IT IS PLAYED: one line, by its type
+function _ciHow(c) {
+    if (c.k === "tactic") { const d = tacticDef(c.id), t = tacticType(c.id);
+        return t === "team" ? "You play it. It uses no follower's turn." : t === "resonance" ? "Its whole turn. Stays all battle, until another one replaces it." : t === "twice" ? "Uses no turn: it gives one more."
+            : d.guard ? "Goes on its BLOCK, which is its turn." : d.attack ? "Goes on an attack, uses no turn." + (d.breaks || d.pierce || d.elem ? "" : " Lost if it is blocked.") : t === "modify" || d.notTurn ? "Uses no turn." : "Its whole turn. Works the moment you play it."; }
+    if (c.k === "attack") return c.kind === "block" ? "Free. Its whole turn. It is up before anyone attacks." : "";   // (its cost and ACTION are on its face)
+    if (c.k === "option") { const O = typeof CUBE_OPTIONS !== "undefined" ? CUBE_OPTIONS[c.id] : null; return O && O.instinct ? "You play it. Paid with Instinct, not power." : "You play it with the cube's power. It uses no follower's turn."; }
+    if (c.k === "energy") return "Goes in your deck. It pays for attacks and cards.";
+    return c.c && c.c.kind === "player" ? "" : "Worn all the time. No energy, no turn.";
+}
+function _ciWorn(k) {   // a piece of gear
+    if (k.kind === "player") return ["It is yours to keep, but it does nothing for now: the cube's own cards are being made anew.", "", ""];   // (THE PLAYER CARDS REMOVED FOR NOW, js/cards.js)
+    if (k.ward) { const L = _ciEl(k.ward); return ["It works on the element half of a hit, the half a BLOCK cannot stop.", "Facing " + L + " enemies", "Any other element: it does nothing"]; }
+    if (k.opportunity) return ["Weak element, weak body, STUNNED: each one adds the bonus again.", "Squads that stun or slow", "Enemies that resist it"];
+    if (k.attack) return ["It is one more choice for its turn, with a reach of its own.", "It has energy to spare", "It is saving for its Ultimate"];
+    const b = k.battle || k.ability || k.proc || k.tactic; if (b && _CI_WORN[b.kind]) return _CI_WORN[b.kind];
+    if (k.bonus) { const s = Object.keys(k.bonus)[0]; if (_CI_STAT[s]) return [_CI_STAT[s]].concat(_CI_STAT_FOR[s]); }
+    return ["", "", ""];
+}
+function cardInfo(c) {
+    if (!c) return null; let t = null, face = "", name = "";
+    if (c.k === "tactic") { const d = typeof tacticDef === "function" ? tacticDef(c.id) : null; if (!d) return null; t = c.id === "block" ? _ciAttack(c.f, "block") : CARD_INFO_TACTIC[c.id]; face = d.face || ""; name = d.name; }
+    else if (c.k === "attack") { t = _ciAttack(c.f, c.kind, c.id); const F = /^(basic|move|ult)$/.test(c.kind) && typeof cardShapeFace === "function" ? cardShapeFace(c.f, c.kind, c.id || null) : null; face = F ? F.fx || "" : c.kind === "block" && typeof TACTIC_BLOCK !== "undefined" ? TACTIC_BLOCK.face : ""; name = c.name || ""; }
+    else if (c.k === "option") { const O = typeof CUBE_OPTIONS !== "undefined" ? CUBE_OPTIONS[c.id] : null; if (!O) return null; t = CARD_INFO_OPTION[c.id]; name = O.name; face = String(O.fx || "").replace(/\b(STUNNED)\b/g, "[[$1]]"); }
+    else if (c.k === "energy") { const L = _ciEl(c.el); t = c.el === "none" ? ["It pays any cost, but it matches no element.", "A follower with no element carries it", "You need an element's own energy"] : ["Left on a " + L + " follower it adds 10% to its Secondary and Ultimate.", "You have " + L + " followers", "You have none: it only pays costs"]; if (c.el === "ice" || c.el === "electric") t[0] = t[0].replace("on a ", "on an "); name = L; }
+    else if (c.k === "equip" && c.c) { t = _ciWorn(c.c); face = typeof equipFaceText === "function" ? equipFaceText(c.c) : ""; name = c.c.name; }
+    if (typeof t === "function") t = t(); t = t || ["", "", ""];
+    const words = []; for (const m of face.matchAll(/\[\[([^\]]+)\]\]/g)) { const w = m[1]; if (CARD_WORDS[w] && !words.some(x => x[0] === w) && t[0].indexOf(w + " ") < 0) words.push([w, CARD_WORDS[w]]); }   // (one its tip has explained is not said twice)
+    return { name, how: _ciHow(c), know: t[0] || "", good: t[1] || "", bad: t[2] || "", inst: _ciInstinct(c, face), words: words.slice(0, c.k === "attack" || t[0].length > 95 ? 1 : 2) };
+}
+// the pane's insides. `pairs`: the battle's own line
+function _ciEsc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function _ciHi(s) { return _ciEsc(s).replace(/\b(POISONED|SOAKED|BURNING|SHREDDED|SLOWED|STUNNED|GLITCHED|BLINDED|ROOTED|SHIELDED|BLOCK|PUSH|PULL|[A-Z]*BLOCKING)\b/g, "<b>$1</b>").replace(/((?:\+|\b)\d+%?)/g, "<b>$1</b>"); }
+function cardInfoHTML(I, pairs) {
+    if (!I) return ""; const row = (cls, k, v) => v ? '<div class="ci-r ' + cls + '"><i>' + k + "</i><p>" + v + "</p></div>" : "";
+    return (I.how ? '<div class="ci-how">' + _ciHi(I.how) + "</div>" : "") + row("know", "GOOD TO KNOW", _ciHi(I.know)) + row("inst", "INSTINCT", I.inst ? _ciHi(I.inst) + (pairs ? "<em>" + _ciHi(pairs) + "</em>" : "") : "")
+        + (I.good || I.bad ? '<div class="ci-when">' + (I.good ? '<p class="yes">' + _ciHi(I.good) + "</p>" : "") + (I.bad ? '<p class="no">' + _ciHi(I.bad) + "</p>" : "") + "</div>" : "")
+        + (I.words.length ? '<div class="ci-words">' + I.words.map(w => "<p><b>" + w[0] + ":</b> " + _ciEsc(w[1]) + "</p>").join("") + "</div>" : "");
+}
+// a card of the collection, the shop or a pack (js/cards.js, js/decks.js tacticCardOf, js/energy.js energyCardOf) as cardInfo reads it
+function cardInfoOf(c) { return !c ? null : c.kind === "tactic" && c.tacticId ? { k: "tactic", id: c.tacticId } : c.kind === "energy" ? { k: "energy", el: c.el } : { k: "equip", c }; }
+function cardInfoEl2(c) {   // that card's pane as a page element, or null
+    const I = cardInfo(cardInfoOf(c)); if (!I || typeof document === "undefined") return null; const d = document.createElement("div"); d.className = "ci-pane ci-in"; d.innerHTML = cardInfoHTML(I, ""); return d;
+}
+
+// ── IN THE BATTLE: beside the card risen in the fan ──
+const CARD_INFO = { w: 252, gap: 12, edge: 10 };   // its width and its distances (points)
+let _cinfo = null;   // { el, key }
+function cardInfoHide() { if (_cinfo) { if (_cinfo.el && _cinfo.el.remove) _cinfo.el.remove(); _cinfo = null; } }
+function _ciCardOf(d) {   // a card of the fan as cardInfo reads it
+    const kind = d.dataset.kind || "", id = d.dataset.id || "", f = typeof _cbEls !== "undefined" && _cbEls && _cbEls.popF && _cbEls.popF !== (typeof player !== "undefined" ? player : null) ? _cbEls.popF : null;
+    if (kind === "chance" || kind === "team") return { k: "tactic", id, f }; if (kind === "option") return { k: "option", id };
+    return /^(basic|move|ult|block|walk)$/.test(kind) && f ? { k: "attack", f, kind, id } : null;
+}
+function cardInfoSync() {   // (called when the fan is laid out: a card risen, let down, or the hand made anew)
+    const up = typeof _cf !== "undefined" && _cf && _cf.up && _cf.el && !_cf.lifting && !(typeof cardFanLow === "function" && cardFanLow()) ? [..._cf.el.children].find(c => c._cfKey === _cf.up) : null;
+    const c = up ? _ciCardOf(up) : null, I = c ? cardInfo(c) : null; if (!I) return cardInfoHide();
+    const host = _cf.el.parentNode; if (!host) return cardInfoHide();
+    const pairs = _ciPairs(c), key = _cf.up + "|" + pairs + "|" + (c.f ? c.f.evolved || "egg" : "") + "|" + innerWidth + "x" + innerHeight;
+    if (_cinfo && _cinfo.key === key && _cinfo.el.isConnected) return; const fresh = !_cinfo || _cinfo.up !== _cf.up; cardInfoHide();
+    const el = document.createElement("div"); el.id = "cbInfo"; el.className = "ci-pane" + (fresh ? " ci-new" : ""); el.setAttribute("role", "note"); el.style.width = CARD_INFO.w + "px"; el.innerHTML = cardInfoHTML(I, pairs); host.appendChild(el); _cinfo = { el, key, up: _cf.up };
+    _ciPlace(up, el);
+}
+function _ciPlace(up, el) {   // beside the risen card, on the side with more room, its foot at the card's; read from the card's own transform (it is still moving there)
+    const m = /translate\(([-\d.]+)px, ?([-\d.]+)px\).*scale\(([\d.]+)\)/.exec(up.style.transform || ""), F = CARD_FAN; if (!m) return;
+    const s = +m[3], mid = +m[1] + F.w / 2, half = F.w * s / 2, foot = +m[2] + F.h, W = innerWidth, H = innerHeight, w = CARD_INFO.w, e = CARD_INFO.edge;
+    const rightAt = mid + half + CARD_INFO.gap, leftAt = mid - half - CARD_INFO.gap - w, right = rightAt + w <= W - e;
+    const x = right ? rightAt : Math.max(e, leftAt), h = el.offsetHeight || 0;
+    el.style.left = Math.round(x) + "px"; el.style.top = Math.round(Math.max(e, Math.min(H - e - h, foot - F.h * s))) + "px"; el.classList.toggle("left", !right);
+}
+// TAP AWAY: a press anywhere but on a card of the fan lets the risen card down (the owner: "you can tap away to close the card"). The press still does what it does there
+if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("pointerdown", ev => {
+    if (!_cinfo || typeof _cf === "undefined" || !_cf || !_cf.up) return; const t = ev.target; if (t && t.closest && t.closest(".cf-card, .cf-chip, #cbBank, #cbInfo")) return;   // (on the pop-out itself: it stays, and what is under it is not pressed)
+    _cf.up = null; if (typeof _cfLayout === "function") _cfLayout();
+}, { capture: true, passive: true });

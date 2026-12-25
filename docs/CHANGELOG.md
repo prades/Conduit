@@ -4,6 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
+### Build `2026-11-17us` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17up`) · CARD WORDS AND THE CARD POP-OUT
+- **The ask** (the owner): "vet all the cards for wording and see if we can't find a commonality in some sort of easy to read script"; "a smaller pop out, that's kind of see-through [...] that can be seen in the card battle"; "things that they might not know that the card provides them"; "like this will increase your instinct if played in conjunction with another card".
+- **Changed:** every tactic, equip and attack card says it one way: when, what, to whom, for how long, But: the catch.
+- **New:** tap a card in the battle and a small pane of see-through glass opens beside it: how it is played, GOOD TO KNOW, INSTINCT (with what it pairs with right now), when it is good and when not, its statuses explained. Tap away to close. The same pane in the shop, the collection and the big view (`js/cardinfo.js`).
+- **Put right:** TEAM cards said they are paid from your hand (it is the bank); BLOCK said it halves damage (it halves physical damage).
+- **Not changed:** any rule, cost or number.
+- **Not verified:** an iPad. `CARD-WORDS.md`.
+
 ### Build `2026-11-17up` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17uo`) · THE DICE, THROWN
 - **The ask** (the owner): "I want an actual dice roll with each of the rolls [...] a 3D physical roll [...] a little pin, and it pulls out, pops up"; then, of how it is laid out: "fitted little blocks [...] It needs to be the same size".
 - **Built** (`js/diceroll.js`): every roll shown as its 3D dice thrown together over the battle, then a card for each to look through, the creature's picture beside its die. `DICE-CORE.md` "The dice, thrown"; the rule of one size, `UI-STYLE.md` "Uniformity".

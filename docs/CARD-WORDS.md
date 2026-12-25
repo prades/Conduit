@@ -1,6 +1,6 @@
 # Card words: one script for every card, and the card pop-out
 
-**Status: Proposed** (2026-12-25, drafted against build `2026-11-17uo`). Nothing here is in the game; the words, the layout and the explanations are the agent's, for the owner to approve. The card face itself and its older wording rules are `CARD-READABILITY.md` §4.
+**Status: Implemented** in build `2026-11-17us` (2026-12-25; the owner, asked whether to put the words on the cards and build the pop-out: "Yeah, but, I want a smaller pop out, that's kind of see-through [...] that can be seen in the card battle"). The script and the pop-out are the owner's yes; each card's exact words and tips are the agent's, provisional. The card face itself is `CARD-READABILITY.md` §4.
 
 ## 1. The ask (the owner, 2026-12-25)
 
@@ -29,32 +29,41 @@ And: "when you tap the card, it makes it bigger, and then you can [...] tap away
 6. **A drawback starts with But:**
 7. Three lines at most. A status or a type of card is explained in the pop-out, not on the face.
 
-## 4. The pop-out
+## 4. The pop-out (`js/cardinfo.js`)
 
-Tap a card: it grows, with a panel beside it (under it when the iPad is upright). Tap away to close. No info button. Pictures: `../design/cards/wording/pop-attune.jpg`, `pop-mark.jpg`; before and after, `pairs.jpg`.
+**Tap a card: it grows, with a small pane of see-through glass beside it. Tap away to close.** No info button (the owner: "We'll have it all right next to it"). 252 points wide; on the side with room; the fight stays in view behind it. A drag still plays the card; a second tap on the card closes it; a finger on the pane itself does nothing. The same pane is in the card shop, the collection and the big view.
 
-- **WHAT IT DOES:** the card in a full plain sentence.
-- **THE WORDS ON IT:** each type and status on the card, explained (MODIFY, ACTION, BLOCK, SHREDDED, INSTINCT...). One shared list, so a word means the same on every card.
-- **WHEN TO PLAY IT:** when it is good, and when it is a waste.
+The owner, while it was built: "it lets followers know about things that they might not know that the card provides them. Like, for instance, how brawlers [...] use their element's power, and typically, that's why Attune is good because it'll bring out the energy"; and "they'll also say like this will increase your instinct if played in conjunction with another card."
 
-Where: everywhere a card can be tapped (today the shop has a big view with a few words beside the card; in a battle a tap only lifts the card). In a battle a drag still plays the card.
+- **How it is played**, one line by its type (an attack's own card has none: its cost and ACTION are on it).
+- **GOOD TO KNOW:** a rule of the game the card does not say. ATTUNE: "Brawlers hit half physical, half element. This brings out the element: three quarters of the hit, and no BLOCK stops that part."
+- **INSTINCT:** what earns a step with this card, made from the rule itself (`js/cardbattle.js` `_cbInstEl`): the second card or attack of one element in your round, a status new on an enemy, an enemy moved, a hit blocked. In a battle it adds, in green, what it pairs with now ("Pairs now with ROTSHARD's attack."), or that one was played already.
+- **When it is good (✓) and when it is a waste (✕).**
+- **One or two statuses on it, explained** (`CARD_WORDS`, one list for every card).
+
+Each tip was read against the code; numbers come from the rules' own tables where there is one. Three rules it teaches that no card says: a BLOCK never stops element damage; a blocked attack loses the MODIFY cards on it; an ACTION card works the moment it is played, before anyone attacks.
+
+First mock-ups: `../design/cards/wording/pop-attune.jpg`, `pop-mark.jpg`, `pairs.jpg`; as built, `built-attune.jpg`, `built-seep-tall.jpg`.
 
 ## 5. Checked, and not
 
-- Every proposed text was put on its real card face (193 cards, a real browser): three lines at most, none past its zone.
-- The changed rules above were read in the code. ATTUNE's effect was measured in the rules engine.
-- **Not done:** the followers' own attack cards (90) and the energy cards are read but not rewritten; the 18 inactive Player cards are left out; the pop-out's words exist for ATTUNE and MARK only.
+- `tests/cardinfo.js`: every tactic, class, equip and energy card and every form's attacks have their words, short enough for the pane; the INSTINCT line is the rule's; in a real browser, in a battle: open on a tap, whole on the screen, beside its card, see-through; closed by a tap away, a second tap, a drag, the battle's end.
+- `tests/cardface.js`: every card's words on its real face, three lines at most.
+- The followers' own attack cards are in the script too: every Secondary and Ultimate (`js/cardshapes.js`, `js/cardults.js`, `js/techsecond.js`, `js/groundmoves.js`). Two fixes of fact on the way: TEAM cards are paid from the **bank** (their faces said "your hand"), and BLOCK halves **physical** damage (it said damage).
+- The 18 Player cards, out of play for now, say so in the pane.
+- **Not changed:** any rule, cost or number. The short tags in small lists (a follower's worn card, the pickers' rows: "+5% ATTACK") are as they were.
+- **Not verified:** an iPad.
 
 ## 6. Open (for the owner)
 
-- Approve the script and the words (§7), or mark the ones to change.
-- Approve the pop-out's layout.
+- Any card's words or tip to change.
+- The pane's size and how see-through it is, on your iPad.
 
-## 7. Every card, now and proposed
+## 7. Every card, before and as built
 
 #### MODIFY (43)
 
-| Card | Now | Proposed |
+| Card | Before | Now |
 |---|---|---|
 | HEAVY BLOW | That attack: ×1.5 damage, all physical. PUSH each enemy hit 1 hex. | This attack: +50% damage, all physical. PUSH each enemy hit 1 hex. |
 | GUARD BREAK | That attack: a BLOCK does not halve it, and it breaks the enemy's block. | This attack: full damage through a BLOCK, and the block is broken. |
@@ -102,7 +111,7 @@ Where: everywhere a card can be tapped (today the shop has a big view with a few
 
 #### ACTION (34)
 
-| Card | Now | Proposed |
+| Card | Before | Now |
 |---|---|---|
 | FOCUS | No attack this turn. Its next attack does ×2 damage and cannot miss. | Next attack: double damage and it cannot miss. |
 | RALLY | Its 2 nearest allies heal 15% of their health and lose every harmful status. | Its 2 nearest allies heal 15% health and lose every harmful status. |
@@ -141,7 +150,7 @@ Where: everywhere a card can be tapped (today the shop has a big view with a few
 
 #### ACT TWICE (4)
 
-| Card | Now | Proposed |
+| Card | Before | Now |
 |---|---|---|
 | QUICK STEP | It gets two roster tiles this round, 1ST and 2ND: an order on each. | Give it 2 orders this round, not 1. |
 | ADRENALINE | It gets two roster tiles this round, 1ST and 2ND: an order on each. | Give it 2 orders this round, not 1. |
@@ -150,7 +159,7 @@ Where: everywhere a card can be tapped (today the shop has a big view with a few
 
 #### TEAM (10)
 
-| Card | Now | Proposed |
+| Card | Before | Now |
 |---|---|---|
 | HOLD THE LINE | The next enemy hit on each does nothing. Till your next round. | Until your next round: the next hit on each follower does no damage. |
 | POWER SHARE | Each gains 1 energy of its own element. | Every follower gains 1 energy of its element. |
@@ -165,7 +174,7 @@ Where: everywhere a card can be tapped (today the shop has a big view with a few
 
 #### RESONANCE (10)
 
-| Card | Now | Proposed |
+| Card | Before | Now |
 |---|---|---|
 | EMBER FORGE | Fire attacks +35%, not a Brawler's. | Both sides: fire followers' attacks do +35% damage, except Brawlers'. |
 | STATIC FIELD | Every Secondary costs 1 less. | Both sides: every Secondary costs 1 less. |
@@ -180,7 +189,7 @@ Where: everywhere a card can be tapped (today the shop has a big view with a few
 
 #### EQUIP (92)
 
-| Card | Now | Proposed |
+| Card | Before | Now |
 |---|---|---|
 | SPEED TRIAL | ACTS EARLIER: +1 SPEED TIER | Acts one step sooner in the round. |
 | PROTOTYPE X | ACTS EARLIER: +1 SPEED TIER | Acts one step sooner in the round. |

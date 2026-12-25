@@ -124,7 +124,7 @@ function _cdFaceModel(c, extra) {
         else m = { type: "attach", cost: null, kind: equipKindLabel(c), el: c.el, name: c.name, who: "Any follower", fx: sac ? "<<In a battle:>> {{1}} [[" + L + "]] energy, to pay what a card costs." : "<<On an egg:>> it evolves at LV {{" + (typeof EVOLVE_LEVEL === "number" ? EVOLVE_LEVEL : 8) + "}}, used up. <<On a [[" + L + "]] form:>> its next attack.",
             footL: sac ? "Given up: evolves <b>any LV</b>" : "" }; }
     else m = { card: c.id, type: "worn", cost: null, kind: equipKindLabel(c), el: c.kind === "element" || c.kind === "ward" ? c.match : null, role: c.kind === "class" ? c.match : null, col: _cdKindCol(c), rarity: equipRarityBars(c), rarityName: typeof equipRarityLabel === "function" ? equipRarityLabel(c) : "", name: c.name, who: _cdWornBy(c),
-        fx: typeof equipShortText === "function" ? equipShortText(c) : c.text || "", sym: typeof cardIconHas === "function" && cardIconHas(c.id) ? c.id : null };
+        fx: typeof equipFaceText === "function" ? equipFaceText(c) : c.text || "", sym: typeof cardIconHas === "function" && cardIconHas(c.id) ? c.id : null };
     if (_CD_STATE[extra]) m.typeNote = _CD_STATE[extra];
     return m;
 }
@@ -383,7 +383,7 @@ function _cdBigBox() {
     const info = _cdEl("div", "cd-biginfo");
     info.appendChild(_cdEl("div", "cd-bigkind", (kd === "equip" ? "EQUIP CARD" : kd === "tactic" ? "CARD" : "ENERGY CHIP") + (c.rarity ? " · " + equipRarityLabel(c) : "")));
     info.appendChild(_cdEl("div", "cd-bigname", c.name || ""));
-    if (c.text) info.appendChild(_cdEl("div", "cd-bigtext", c.text));
+    { const w = typeof cardInfoEl2 === "function" ? cardInfoEl2(c) : null; if (w) info.appendChild(w); else if (c.text) info.appendChild(_cdEl("div", "cd-bigtext", c.text)); }   // (THE CARD POP-OUT's words, js/cardinfo.js; what the card does is on its face)
     info.appendChild(_cdEl("div", "cd-bighold", _cdShopHold(key, true)));
     if (B.mode === "sell") info.appendChild(_cdShopAct(key, "sell", true));
     else if (B.mode === "buy") info.appendChild(_cdShopAct(key, "buy", true));
@@ -512,6 +512,7 @@ function _cdGsDetail(mode) {
     const cw = _cdEl("div", "gs-bigcard"); cw.appendChild(_cdCard(c, kd === "equip" && shopOwned(key) ? _cdStateOf(c) : ""));
     let x0 = null; cw.addEventListener("pointerdown", e => { x0 = e.clientX; }); cw.addEventListener("pointerup", e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (n > 1 && Math.abs(dx) > 40) step(dx < 0 ? 1 : -1); });   // (a swipe: left for the next)
     pane.appendChild(cw);
+    { const w = typeof cardInfoEl2 === "function" ? cardInfoEl2(c) : null; if (w) pane.appendChild(w); }   // (THE CARD POP-OUT's words, js/cardinfo.js)
     pane.appendChild(_cdEl("div", "gs-hold", _cdShopHold(key, true)));
     const v = shopValue(key), b = shopBaseValue(key), dir = typeof marketArrow === "function" ? marketArrow(key, v) : 0;
     if (dir) pane.appendChild(_cdEl("div", "gs-move " + (dir > 0 ? "up" : "down"), (dir > 0 ? "\u25b2 UP ◆" : "\u25bc DOWN ◆") + Math.abs(v - marketSeenPrice(key)) + " SINCE YOUR LAST VISIT"));
@@ -600,7 +601,7 @@ function _cdInfo(c) {
     const n = equipRarityBars(c), meter = _cdEl("span", "cd-iv cd-imeter"); meter.setAttribute("role", "img"); meter.setAttribute("aria-label", "RARITY · " + equipRarityLabel(c) + " · " + n + " OF " + EQUIP_RARITIES.length);
     for (let i = 0; i < EQUIP_RARITIES.length; i++) { const seg = _cdEl("i", i < n ? "on" : ""); seg.style.setProperty("--i", String(i)); meter.appendChild(seg); }
     meter.appendChild(_cdEl("b", null, equipRarityLabel(c) + " · " + n + " OF " + EQUIP_RARITIES.length)); row("RARITY", meter, "rr");
-    row("EFFECT", c.text || "NONE YET", "fx");
+    { const w = typeof cardInfoEl2 === "function" ? cardInfoEl2(c) : null; if (w) box.appendChild(w); else row("EFFECT", c.text || "NONE YET", "fx"); }   // (THE CARD POP-OUT's words, js/cardinfo.js; what the card does is on its face)
     const worn = st === "hand" || st === "found" || (st === "" && typeof equipAllForGood === "function" && equipAllForGood()) ? equipWearers(c.id) : 0; row("STATE", _CD_INFO_STATE[st] + (worn ? " · WORN BY " + worn : ""), "sn");
     const acts = _cdEl("div", "cd-iacts"); _cdCollectionActions(c).forEach(b => acts.appendChild(b)); box.appendChild(acts);
     return box;

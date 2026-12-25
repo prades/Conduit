@@ -553,6 +553,92 @@ function equipShortText(c) {
     const t = c && c.text || ""; if (t.length <= EQUIP_SHORT.max) return t;
     return _equipShort(c) || t;
 }
+// THE FACE'S WORDS (docs/CARD-WORDS.md; the owner, 2026-12-25: "some sort of easy to read script that works well for all cards"): what a piece of gear says on its card, in the one script every card
+// is written in ("WHEN: what it does. BUT: the catch."), in the face's markup (js/cardface.js). Built from the card's own numbers, as its short text is, so tuning a number tunes the words. A card with
+// none here (a Player card, off since 2026-12-21) keeps its short text. The short text above is still what the pickers' lines and the rosters say
+const _EQUIP_FACE_STAT = { attack: "attack", specialAttack: "special attack", attackSpeed: "attack speed", defense: "defense", maxHealth: "max health", damage: "damage, all attacks" };
+const _EQUIP_FACE_STATUS = { burn: "BURNING", poison: "POISONED", slow: "SLOWED", soak: "SOAKED", glitch: "GLITCHED" };
+function equipFaceText(c) { return (c && _equipFace(c)) || equipShortText(c); }
+function _equipFace(c) {
+    const N = v => "{{" + v + "}}", K = w => "[[" + w + "]]", W = (w, t) => "<<" + w + ":>> " + t, pct = n => _equipPct(n), T = n => N(n + (n === 1 ? " turn" : " turns")), H = n => N(n + (n === 1 ? " hex" : " hexes"));
+    const less = n => N(n) + " less", els = "of its element";
+    if (c.kit) return "";
+    if (c.ward) return "Takes " + N(pct(_equipWardCut())) + " less " + K(_equipElementLabel(c.ward)) + " damage.";
+    const stat = b => Object.keys(b).map(k => k === "mend" ? "Its MEND heals " + N(pct(b[k])) + " more." : _EQUIP_FACE_STAT[k] ? N("+" + pct(b[k])) + " " + _EQUIP_FACE_STAT[k] + "." : "").filter(Boolean).join(" ");
+    const b = c.battle;
+    if (b) {
+        const pre = c.bonus ? stat(c.bonus) + " " : "";
+        switch (b.kind) {
+        case "speed": return pre + (b.tier > 0 ? "Acts " + N("one step") + " sooner in the round." : "Wins every tie for who acts first.");
+        case "cost": return pre + (b.sec > 0 && b.ult > 0 ? "Its Secondary and Ultimate each cost " + less(b.sec) + "." : b.sec > 0 ? "Its Secondary costs " + less(b.sec) + "." : "Its Ultimate costs " + less(b.ult) + ".");
+        case "battery": return W("Battle start", "it has " + N(b.n) + " energy " + els + ".");
+        case "scavenger": return W("Each knockout it makes", "gain " + N(b.n) + " energy " + els + ".");
+        case "hover": return "Its MOVE can pass over others.";
+        case "target_lock": return N("+" + pct(b.bonus)) + " damage to an enemy it hit last round.";
+        case "isolated": return N("+" + pct(b.bonus)) + " damage to an enemy with no other enemy beside it.";
+        case "burst": return W("Once a battle", "its basic hit strikes " + N("twice") + ".");
+        case "ride": return W("Once a battle", "after its MOVE, it gets another MOVE.");
+        case "crash": return W("Pushing an enemy into anything", (b.share === 0.5 ? N("half") : N(pct(b.share)) + " of") + " its basic hit, to both, Crushing.");
+        case "riposte": return W("When it blocks a hit", "it hits back, once a turn.");
+        case "dynamo": return W("Each turn", "gain " + N(b.n) + " energy " + els + ".");
+        case "split": return "Its basic hit also strikes " + N(1) + " enemy beside the target, for " + (b.share === 0.5 ? N("half") : N(pct(b.share))) + ".";
+        }
+        return "";
+    }
+    if (c.bonus) return stat(c.bonus);
+    const a = c.ability;
+    if (a) switch (a.kind) {
+        case "shellBlock": return a.turns > 0 ? W("First hit of the battle", N("no") + " damage. Ready again " + T(a.turns) + " later.") : "";
+        case "regrowth": return a.perTurn > 0 ? W("Each turn", "it heals " + N(pct(a.perTurn)) + " health.") : "";
+        case "nova": return "<<Every " + N(a.every + "th") + " hit:>> also bursts on enemies near the target.";
+        case "absorb": return W("After a round with no hits on it", "the next hit does " + N("\u2212" + pct(a.cut)) + ".");
+        default: return "";
+    }
+    const k = c.attack;
+    if (k) {
+        if (!EQUIP_CARD_ATK.on) return ""; const w = "New attack, " + N(EQUIP_CARD_ATK.cost[c.rarity] || 2) + " energy";
+        if (k.kind === "spikeTrio") return W(w, "toxic spikes under " + N(1) + " enemy.");
+        if (k.kind === "searedCharge") return W(w, "a fiery charge into " + N(1) + " enemy.");
+        if (k.kind === "voltageField") return W(w, "shocks every enemy within " + H(k.radius) + ".");
+        if (k.kind === "wraithfire") return W(w, "a fire ghost, then a blast. <<But:>> it gives " + N(pct(k.give)) + " health.");
+        return "";
+    }
+    if (c.opportunity) return N("+" + pct(c.opportunity)) + " damage for each weakness it hits.";
+    const t = c.tactic, third = "Under " + N("a third") + " health";
+    if (t) switch (t.kind) {
+        case "thorns": return W("When it blocks a hit", "the attacker takes " + N(pct(t.share)) + " of its attack.");
+        case "braced": return W("After it blocks a hit", "its next attack does " + N("+" + pct(t.bonus)) + " damage.");
+        case "bulwark": return W("While it blocks", "allies beside it take " + N(pct(t.cut)) + " less damage.");
+        case "flanker": return N("+" + pct(t.bonus)) + " damage to an enemy with an ally on its far side.";
+        case "frontliner": return N(pct(t.cut)) + " less damage from an enemy it is nearest to.";
+        case "hit_and_run": return W("After it attacks", "it steps back " + H(t.hexes) + ".");
+        case "follow_up": return N("+" + pct(t.bonus)) + " damage to an enemy an ally hit this round.";
+        case "shatter": return N("+" + pct(t.bonus)) + " damage to a [[SLOWED]] or [[STUNNED]] enemy.";
+        case "berserk": return "The less health it has, the more damage: up to " + N("+" + pct(t.max)) + ".";
+        case "glass_cannon": return N("+" + pct(t.bonus)) + " damage. <<But:>> its [[BLOCK]] stops only " + N(pct(t.block)) + ", not half.";
+        case "gambler": return W("Each hit, by luck", N(pct(t.low)) + " or " + N(pct(t.high)) + " damage.");
+        case "last_stand": return W(third, "hits it blocks do " + N("no") + " damage.");
+        case "spiked": return W("Hit from up close", "the attacker takes " + N(pct(t.share)) + " of it back.");
+        case "lucky_draw": return _eqHand() ? W("First turn", "draw " + N(t.extra) + " more card.") : "";
+        case "sleight": return _eqHand() ? W("Each turn", "draw " + N(t.extra) + " more card. Your hand holds " + N(t.extra) + " more.") : "";
+        case "stacked_deck": return _eqHand() ? "You can see the next card in your deck." : "";
+        case "second_wind": return W("First time under " + N("a third") + " health", "you get a PERFECT BLOCK.");
+        case "finisher": return _eqHand() ? W("Each knockout it makes", "draw " + N(1) + " card.") : "";
+        case "encore": case "showstopper": return "Its Ultimate costs " + less(t.ult) + ".";
+        case "full_tank": return W("Battle start", N(t.n) + " energy. <<But:>> it takes " + N("+" + pct(t.hurt)) + " damage for each energy on it.");
+        case "sapper": return "Its hit ends an enemy's [[BLOCK]].";
+        case "shield_bash": return W("When it blocks", K("PUSH") + " enemies beside it " + H(t.hexes) + ".");
+        default: return "";
+    }
+    const p = c.proc;
+    if (p) { const ch = N(pct(p.chance)) + " chance ";
+        if (p.kind === "attuned") return W("Each hit", ch + "to cause its element's status.");
+        if (p.kind === "siphon") return W("Each hit", ch + "to heal " + N(pct(p.share)) + " of the damage.");
+        if (p.kind === "knockback") return W("Each hit", ch + "to [[PUSH]] the enemy.");
+        if (p.kind === "dewburst") return W("Each hit", ch + "its MEND heals " + (p.mult === 3 ? N("triple") : N(p.mult + " times")) + ".");
+        const w = _EQUIP_FACE_STATUS[p.kind]; return w ? W("Each hit", ch + "the enemy is " + K(w) + (p.kind === "glitch" ? "" : " for " + T(p.turns)) + ".") : ""; }
+    return "";
+}
 function _equipShort(c) {
     const sec = n => (Math.round(n * 10) / 10) + " S";
     if (c.kit) return _equipKitShort(c.match, c.kit);

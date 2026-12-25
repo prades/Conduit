@@ -12,6 +12,13 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: one script for every card's words, and a see-through pop-out beside a tapped card (2026-12-25, build `2026-11-17us`)
+- **Context:** the owner could not tell from ATTUNE's card what it does: "it was the wording that confused me [...] some sort of easy to read script that works well for all cards."
+- **Decision (the owner):** the script goes on every card; a tap makes a card bigger with its explanation "all right next to it", no info button, a tap away closes it; the pop-out is small, see-through and usable in the battle; it tells what a player might not know about the rules, and what earns Instinct with another card.
+- **The agent's, provisional:** each card's exact words and tips; the pane's size (252 points).
+- **Supersedes** `CARD-READABILITY.md` §4.3's wording rules. No rule, cost or number changed.
+- **Canonical:** `CARD-WORDS.md`. **Code:** `js/cardinfo.js`, the words where they were. **Tests:** `tests/cardinfo.js`, `tests/cardface.js`.
+
 ## DECISION: every card is made by one of seven rival companies (2026-12-25, build `2026-11-17uo`)
 - **Context:** the owner wanted the cards "futuristic, commercialized", with "different suppliers, different manufacturers", as Borderlands and Destiny have for their guns.
 - **Decision (the owner):** the seven-maker draft goes into the game ("I say cook"), for the cards still in the game only ("Don't make the cards that were removed").
