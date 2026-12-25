@@ -8,7 +8,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The ask** (the owner, 2026-12-25, told that a robot's Brawler could still roll DOUBLE when an unpicked one of yours could not): "Make robots BALANCED too".
 - **Changed:** a robot's form, and its egg, carries the BALANCED die (`js/dicecore.js` `diceTraitOf`). Before, its personality gave it: every Brawler RECKLESS (DOUBLE and FUMBLE), half the Mages CAUTIOUS. Personality now gives no die to anyone; a form's species still does (its shape and its faces).
 - **Not changed:** each robot's way of playing its cards, and a play style you pick for a follower of yours.
-- **Checked:** @@
+- **Checked:** `tests/dicecore.js` makes 120 robots' forms and eggs by the Circuit's own makers, two forms of each class: all BALANCED (under the old rule 39 of 100 were not). **Full run** of the change over main's `2026-11-17ua` (as `2026-11-17ud`, never on main): 140 suites, all passing. Then main's `2026-11-17uf` merged in and 19 suites at this build, all passing: `dicecore`, `glass`, `commandcenter`, `party`, `carousel`, `evolveroom`, `bundle`, `circuit`, `arenabots`, `cardbattle`, `cardfan`, `unitinfo`, `circuittutorial`, `catalog`, `balance`, `globals`, `loadorder`, `images`, `engineplan`. `circuittutorial`'s egg check still fails by chance (one to two runs in 14, on main too: an AUTOTOMY face eats the blow). Not seen on an iPad.
 
 ### Build `2026-11-17uf` · branch `claude/element-chart` (over main `ua`) · THE ROSTER'S CARDS DRAG INTO THE SQUAD AGAIN
 - **The ask** (the owner): "I'm no longer able to drag the roster cards in the command center to the squad to replace members anymore."
