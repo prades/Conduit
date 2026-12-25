@@ -220,7 +220,7 @@ function unitBattleCost(f, kind, id) {
     if (!f) return 0; const c = f.evolved && typeof ENERGY_COSTS !== "undefined" ? ENERGY_COSTS[f.evolved] : null, cut = typeof equipCostCut === "function" ? equipCostCut(f, kind) : 0;
     if (kind === "basic") return f.role === "sniper" && typeof MAGE_BASIC_COST !== "undefined" ? MAGE_BASIC_COST : 0;
     if (kind === "move") { if (typeof equipCardAtkIs === "function" && equipCardAtkIs(id)) return equipCardAtkCost(id); const t = id && typeof techSecondCost === "function" ? techSecondCost(id) : undefined; return c ? Math.max(0, (t !== undefined ? t : c[0]) - cut) : 0; }
-    return kind === "ult" && c ? Math.max(0, c[1] - cut) : 0;
+    return kind === "ult" && c ? Math.max(ULT_COST_LEAST, c[1] - cut) : 0;
 }
 // an attack's rows in a battle's units (kind: "basic", "move", "ult" or null; cools: its RECHARGE counts, a Brawler's or a Technician's Secondary)
 function unitBattleRows(rows, f, kind, id, cools) {

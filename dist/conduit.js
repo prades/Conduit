@@ -25559,7 +25559,7 @@ function unitBattleCost(f, kind, id) {
         const t = id && typeof techSecondCost === "function" ? techSecondCost(id) : undefined;
         return c ? Math.max(0, (t !== undefined ? t : c[0]) - cut) : 0;
     }
-    return kind === "ult" && c ? Math.max(0, c[1] - cut) : 0;
+    return kind === "ult" && c ? Math.max(ULT_COST_LEAST, c[1] - cut) : 0;
 }
 function unitBattleRows(rows, f, kind, id, cools) {
     const out = [];
@@ -45774,7 +45774,7 @@ function _cfPlate(c, ch, f) {
 const CF_CUBS = { x: 74, w: 15, room: 146, step: 18.2 };
 const _cfOrbsWas = new WeakMap();
 function _cfCubs(f, on) {
-    const c = f && f.evolved && typeof ENERGY_COSTS !== "undefined" ? ENERGY_COSTS[f.evolved] : null, cut = k => typeof equipCostCut === "function" ? equipCostCut(f, k) : 0, ult = c ? Math.max(0, c[1] - cut("ult")) : 0;
+    const c = f && f.evolved && typeof ENERGY_COSTS !== "undefined" ? ENERGY_COSTS[f.evolved] : null, cut = k => typeof equipCostCut === "function" ? equipCostCut(f, k) : 0, ult = c ? Math.max(ULT_COST_LEAST, c[1] - cut("ult")) : 0;
     let sec = c ? c[0] : 0;
     if (c) {
         try {
@@ -83140,7 +83140,7 @@ function _erCost(g, kind, id) {
     const cut = typeof equipCostCut === "function" ? equipCostCut(g, kind) : 0;
     if (kind === "move")
         return c ? Math.max(0, (typeof techSecondCost === "function" && techSecondCost(id) !== undefined ? techSecondCost(id) : c[0]) - cut) : 0;
-    return kind === "ult" && c ? Math.max(0, c[1] - cut) : 0;
+    return kind === "ult" && c ? Math.max(ULT_COST_LEAST, c[1] - cut) : 0;
 }
 function _erAtk(g, c) {
     const kind = c.kind, id = c.id;

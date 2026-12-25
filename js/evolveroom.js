@@ -267,7 +267,7 @@ function _erCost(g, kind, id) {   // (js/cardbattle.js cardBattleCost, which rea
     if (kind === "basic") return g.role === "sniper" && typeof MAGE_BASIC_COST !== "undefined" ? MAGE_BASIC_COST : 0;
     const cut = typeof equipCostCut === "function" ? equipCostCut(g, kind) : 0;   // (its equip cards' discounts, 2026-12-21)
     if (kind === "move") return c ? Math.max(0, (typeof techSecondCost === "function" && techSecondCost(id) !== undefined ? techSecondCost(id) : c[0]) - cut) : 0;
-    return kind === "ult" && c ? Math.max(0, c[1] - cut) : 0;
+    return kind === "ult" && c ? Math.max(ULT_COST_LEAST, c[1] - cut) : 0;   // (never under the battle's least: js/cardbattle.js)
 }
 function _erAtk(g, c) {
     const kind = c.kind, id = c.id; let F = null;
