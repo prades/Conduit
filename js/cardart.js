@@ -390,19 +390,22 @@ const _CA_TEX = {
             + '<g fill="url(#jeG)" stroke="currentColor" stroke-opacity=".22" stroke-width="1.1">' + body + "</g>"
             + '<g fill="currentColor" fill-opacity=".16">' + nuclei + "</g></g>";
     },
-    // GOLEM: the tops of basalt columns, six-sided as the battle floor's hexes, each a little uneven and its own shade, some cracked (the owner, 2026-12-25: "GOLEM: B, basalt", of three drafts:
-    // design/cards/golem/golem-look-drafts.js; it was cut stone blocks, the agent's placeholder of 2026-12-24)
+    // GOLEM: a brick wall. Small bricks in a running bond (each row half a brick along from the one under it), deep mortar, each brick its own shade with a lit top edge and a dark foot, a few
+    // chipped at a corner, a few cracked, some grit (the owner, 2026-12-25, of draft B's six-sided basalt columns, which it replaces: "kind of looks like dragon scales [...] Make it look more like brick"; design/cards/golem/brick.jpg)
     golem() {
-        _caSeed = 73;
-        let tops = "", rims = "", cracks = ""; const R = 30, W = R * Math.sqrt(3);
-        for (let row = 0; row * R * 1.5 < 460; row++) for (let col = -1; col * W < 330; col++) {
-            const cx = col * W + (row % 2 ? W / 2 : 0), cy = row * R * 1.5 - 10, p = []; for (let i = 0; i < 6; i++) { const a = (60 * i - 30) * Math.PI / 180, k = R - 3 - _caRnd() * 3; p.push([cx + k * Math.cos(a), cy + k * Math.sin(a)]); }
-            const op = (.06 + _caRnd() * .1).toFixed(2); tops += '<path fill-opacity="' + op + '" d="' + _caPoly(p, true) + '"/>'; rims += '<path d="' + _caPoly(p, true) + '"/>';
-            if (_caRnd() < .35) { const a = _caRnd() * 6.28; cracks += '<path d="M' + (cx + 4 * Math.cos(a)).toFixed(0) + " " + (cy + 4 * Math.sin(a)).toFixed(0) + "L" + (cx + (R - 6) * Math.cos(a + .5)).toFixed(0) + " " + (cy + (R - 6) * Math.sin(a + .5)).toFixed(0) + '"/>'; }
+        _caSeed = 61;
+        const BW = 60, BH = 25, M = 4; let bricks = "", lit = "", foot = "", cracks = "", grit = "";
+        for (let row = 0, y = -3; y < 424; row++, y += BH) for (let x = row % 2 ? -BW / 2 : 0; x < 304; x += BW) {
+            const x0 = x + M / 2, x1 = x + BW - M / 2, y0 = y + M / 2, y1 = y + BH - M / 2, op = (.09 + _caRnd() * .13).toFixed(2), c = _caRnd(), k = 4 + _caRnd() * 4;
+            const pts = c < .1 ? [[x0, y0], [x1 - k, y0], [x1 - k * .4, y0 + k * .5], [x1, y0 + k], [x1, y1], [x0, y1]] : c < .2 ? [[x0, y0], [x1, y0], [x1, y1], [x0 + k, y1], [x0 + k * .5, y1 - k * .4], [x0, y1 - k]] : [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+            bricks += '<path fill-opacity="' + op + '" d="' + _caPoly(pts, true) + '"/>';
+            lit += "M" + _caR(x0) + " " + _caR(y0 + .5) + "H" + _caR(c < .1 ? x1 - k : x1); foot += "M" + _caR(c >= .1 && c < .2 ? x0 + k : x0) + " " + _caR(y1 - .6) + "H" + _caR(x1);
+            if (_caRnd() < .16) { let px = x0 + 10 + _caRnd() * (BW - 24), py = y0, d = "M" + Math.round(px) + " " + _caR(py); for (let n = 0; n < 3; n++) { px += (_caRnd() - .5) * 12; py += (y1 - y0) / 3; d += "L" + Math.round(px) + " " + _caR(py); } cracks += '<path d="' + d + '"/>'; }
         }
-        return '<g id="goAll"><rect width="300" height="420" fill="#000" fill-opacity=".12"/><g fill="currentColor">' + tops + "</g>"
-            + '<g fill="none" stroke="#000" stroke-opacity=".45" stroke-width="3">' + rims + '</g><g fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="1" transform="translate(0 -1.6)">' + rims + "</g>"
-            + '<g fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.4" stroke-linecap="round">' + cracks + "</g></g>";
+        for (let k = 0; k < 170; k++) grit += '<circle cx="' + Math.round(_caRnd() * 300) + '" cy="' + Math.round(_caRnd() * 420) + '" r="' + (.5 + _caRnd() * .9).toFixed(1) + '"/>';
+        return '<g id="goAll"><rect width="300" height="420" fill="#000" fill-opacity=".3"/><g fill="currentColor">' + bricks + "</g>"
+            + '<path fill="none" stroke="currentColor" stroke-opacity=".34" stroke-width="1" d="' + lit + '"/><path fill="none" stroke="#000" stroke-opacity=".4" stroke-width="1.4" d="' + foot + '"/>'
+            + '<g fill="none" stroke="#000" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">' + cracks + '</g><g fill="currentColor" fill-opacity=".16">' + grit + "</g></g>";
     },
 };
 const _caTexMemo = {};
