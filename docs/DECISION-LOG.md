@@ -12,7 +12,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
-## DECISION: a Mage's Secondary reaches 4 hexes (2026-12-25, build `2026-11-17ui`)
+## DECISION: a Mage's Secondary reaches 4 hexes (2026-12-25, build `2026-11-17uj`)
 - **Context:** the Mages' basic shot stops at 3 hexes, but their Secondaries reached 4 to 7, so one could hit from across the field.
 - **Decision (the owner):** 4 hexes for every Mage's Secondary, on both sides ("Yeah, that'll probably be good", to the agent's proposal). Ultimates keep their own reach, since they take many rounds to pay for.
 - **Canonical:** `CARD-BATTLES.md` §2.92b. **Code:** `js/cardbattle.js` `_cbMageCap`, `js/cardshapes.js`. **Tests:** `tests/cardbattle.js`, `tests/groundmoves.js`.
@@ -24,10 +24,16 @@ This is the index for significant approved design and technical decisions. Detai
 - **Decision (the owner):** "And maybe nerf his speed too": SLOW in card battles, 1 hex a MOVE and later in the order, on both sides. How much is the agent's, provisional; its pace on the map is unchanged, so yours keeps up with you.
 - **Canonical:** `INSTINCT-BATTLES.md` §2.7a. **Code:** `js/cardbattle.js` `ENERGY_COSTS`. **Test:** `tests/cardbattle.js`.
 
+## DECISION: the robots' dice are BALANCED too (2026-12-25, build `2026-11-17uh`)
+- **Context:** with no play style picked made BALANCED (below), a robot's form alone took its die from its personality: Brawlers RECKLESS, half the Mages CAUTIOUS.
+- **Decision (the owner):** "Make robots BALANCED too". Passed over: leaving them; a style for each robot.
+- **Effect:** both sides' unpicked followers roll the same kind of die; no robot rolls DOUBLE or FUMBLE by its die's behavior.
+- **Canonical:** `DICE-CORE.md`; `FACILITY-CIRCUIT.md` §4 RI. **Code:** `js/dicecore.js` `diceTraitOf`. **Test:** `tests/dicecore.js`.
+
 ## DECISION: no play style picked is BALANCED, the die too (2026-12-25, build `2026-11-17ua`)
 - **Context:** INFO could say CAUTIOUS under a follower's name (its die, from its personality) and "Play style: BALANCED" below.
 - **Decision (the owner):** "BALANCED everywhere", of a follower whose style was never picked. Passed over: its personality everywhere.
-- **Effect:** such Brawlers lose the RECKLESS die (DOUBLE, FUMBLE), half such Mages the CAUTIOUS one, until a style is picked. The robots' forms are left as they were: not asked of (`OPEN-QUESTIONS.md`).
+- **Effect:** such Brawlers lose the RECKLESS die (DOUBLE, FUMBLE), half such Mages the CAUTIOUS one, until a style is picked. The robots' forms were left as they were, not asked of; *superseded the same day*: BALANCED too (above).
 - **Supersedes** the personality fallback of 2026-12-24 for the player's followers. **Canonical:** `DICE-CORE.md`. **Code:** `js/dicecore.js` `diceTraitOf`. **Test:** `tests/dicecore.js`.
 
 ## DECISION: a robot throws away a card it could not use when its hand is full (2026-12-25, build `2026-11-17tz`, branch `claude/element-chart`)

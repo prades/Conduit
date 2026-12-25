@@ -12,7 +12,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Closed 2026-12-25, one follower, two stances** (`DICE-CORE.md`): a follower of yours with no play style picked is BALANCED everywhere, its die too (the owner: "BALANCED everywhere").
 
-**Open 2026-12-25, the robots' dice:** a robot's form has no play style, so its personality still gives its die: every Brawler RECKLESS, half the Mages CAUTIOUS, Technicians BALANCED. In the battle's own rules (where it stands, whom it walks to) it is taken as BALANCED. Leave it, make them BALANCED too, or give each robot a style of its own?
+**Closed 2026-12-25, the robots' dice** (`DICE-CORE.md`): a robot's form is BALANCED, as a follower of yours with no play style picked (the owner: "Make robots BALANCED too").
 
 **Open 2026-12-21, the card shop in glass** (build `2026-11-17mt`; `CARD-SHOP.md` §5): the agent's, to approve or change: the Stocker's nine lines (three a tab), TODAY'S MOVERS as the five cards furthest from their usual price (the market has no "day": a new game shows none moved), the pack tiles' teal and violet (the reveal's pack edge stays yellow for Pack 1).
 
@@ -134,7 +134,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
-## How far the Mages' second attacks reach (**Answered 2026-12-25**, build `2026-11-17ui`)
+## How far the Mages' second attacks reach (**Answered 2026-12-25**, build `2026-11-17uj`)
 4 hexes for every Mage, yours and the robots'; the Ultimates keep theirs. `CARD-BATTLES.md` §2.92b.
 
 ## The socket symbol's white square (**Answered 2026-12-25**, build `2026-11-17tx`)
