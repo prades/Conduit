@@ -248,12 +248,22 @@ function _uiAttackThumb(sec, colour, big) {
     return wrap;
 }
 const _UI_ATTACKISH = /^(MAIN ATTACK|SPECIAL ATTACK|ALTERNATE|ULTIMATE|SIGNATURE|SECOND ATTACK|EXTRA ATTACK)/;
+// THE GLASS GEMS on the INFO pop-out (js/icons.js; the owner, 2026-12-25: "Give me some juicier icons"), only in glass: a tab's, a vital's, a heading's (a class's emblem in its class's colour, a passive's, an
+// attack's). Which icon each has is the agent's, PROVISIONAL
+const _UI_GEM = { overview: ["info", "#8fe3ff"], attacks: ["swords", "#ff7a4a"], passive: ["passive", "#5ff0ff"], stats: ["stats", "#ffd84a"], LEVEL: ["up", "#4dffa6"], HEALTH: ["heart", "#ff4d6d"], POWER: ["fist", "#ff7a3d"], ACCURACY: ["aim", "#5ff0ff"], INTELLIGENCE: ["brain", "#c58bff"], NOW: ["burst", "#ffb03a"] };
+function _uiGem(k, px) { const g = _UI_GEM[k]; return g && typeof glassOn === "function" && glassOn() && typeof iconSVG === "function" ? iconSVG(g[0], g[1], px) : ""; }
+function _uiHead(h) {
+    const el = _uiEl("div", "ui-h", h), on = typeof glassOn === "function" && glassOn() && typeof iconSVG === "function"; if (!on) return el;
+    const m = /^ATTACK STYLE \u00b7 (BRAWLER|MAGE|TECHNICIAN)/.exec(h), role = m && { BRAWLER: "brawler", MAGE: "sniper", TECHNICIAN: "camper" }[m[1]];
+    const g = role && typeof CLASS_ICON !== "undefined" ? iconSVG(CLASS_ICON[role], typeof CARD_FACE_ROLE !== "undefined" ? CARD_FACE_ROLE[role] : "#8fe3ff", 24) : /^(PASSIVE|ABILITY)/.test(h) ? _uiGem("passive", 24) : /^ULTIMATE|^SIGNATURE/.test(h) ? iconSVG("star", "#ffd84a", 24) : /^(SPECIAL|SECOND|EXTRA|ALTERNATE)/.test(h) ? iconSVG("burst", "#ffb03a", 24) : /ATTACK/.test(h) ? _uiGem("attacks", 24) : /STAT|VITAL|LEVEL/.test(h) ? _uiGem("stats", 24) : "";
+    if (g) el.insertAdjacentHTML("afterbegin", g); return el;
+}
 function _uiRenderSections(body, secs, colour) {
     body.textContent = "";
     for (const s of secs) {
         const sec = _uiEl("div", "ui-sec" + (_UI_ATTACKISH.test(s.h) ? " ui-atk" : "") + (/^PASSIVE/.test(s.h) ? " ui-passive" : ""));
         if (_UI_ATTACKISH.test(s.h)) sec.appendChild(_uiAttackThumb(s, colour, true));
-        const tx = _uiEl("div", "ui-sectx"); tx.appendChild(_uiEl("div", "ui-h", s.h));
+        const tx = _uiEl("div", "ui-sectx"); tx.appendChild(_uiHead(s.h));
         if (s.note) tx.appendChild(_uiEl("div", "ui-note", s.note));
         if (s.choices) { const row = _uiEl("div", "ui-choices"); for (const c of s.choices) { const b = _uiEl("button", "ui-choice" + (c.on ? " on" : ""), c.label); b.addEventListener("click", ev => { ev.stopPropagation(); if (c.act) c.act(); else if (s.unit && typeof followerAltChoose === "function") followerAltChoose(s.unit, c.id); if (typeof unitInfoOpen === "function") unitInfoOpen(s.unit, "attacks"); }); row.appendChild(b); } tx.appendChild(row); }
         for (const r of s.rows || []) { const row = _uiEl("div", "ui-row"); row.appendChild(_uiEl("span", "ui-k", r[0])); row.appendChild(_uiEl("span", "ui-v", r[1])); tx.appendChild(row); }
@@ -265,7 +275,7 @@ function _uiRenderOverview(body, info, pages) {
     body.textContent = "";
     const a = info.unit || {};
     const chips = _uiEl("div", "ui-chips");
-    const chip = (k, v) => { const c = _uiEl("div", "ui-chip"); c.appendChild(_uiEl("span", null, k)); c.appendChild(_uiEl("b", null, v)); chips.appendChild(c); };
+    const chip = (k, v) => { const c = _uiEl("div", "ui-chip"), ig = _uiGem(k, 26); if (ig) { c.classList.add("gem"); c.insertAdjacentHTML("afterbegin", ig); } c.appendChild(_uiEl("span", null, k)); c.appendChild(_uiEl("b", null, v)); chips.appendChild(c); };
     chip("LEVEL", String(a.level || 1));
     if (a.maxHealth) chip("HEALTH", Math.max(0, Math.round(a.health || 0)) + " / " + Math.round(a.maxHealth));
     if (a.power) chip("POWER", String(Math.round(a.power)));
@@ -275,18 +285,18 @@ function _uiRenderOverview(body, info, pages) {
     if (harm.length) chip("NOW", harm.map(k => k.toUpperCase()).join(" · "));
     body.appendChild(chips);
     const style = info.attacks.find(s => /^ATTACK STYLE/.test(s.h));
-    if (style) { const sec = _uiEl("div", "ui-sec ui-style"); sec.appendChild(_uiEl("div", "ui-h", style.h));
+    if (style) { const sec = _uiEl("div", "ui-sec ui-style"); sec.appendChild(_uiHead(style.h));
         const ps = (style.rows || []).find(r => r[0] === "PLAY STYLE");
         sec.appendChild(_uiEl("div", "ui-note", (style.note || "") + (ps ? " Play style: " + ps[1] + "." : ""))); body.appendChild(sec); }
-    for (const s of pages.passive) { const sec = _uiEl("div", "ui-sec ui-passive"); sec.appendChild(_uiEl("div", "ui-h", s.h)); if (s.note) sec.appendChild(_uiEl("div", "ui-note", s.note)); body.appendChild(sec); }
+    for (const s of pages.passive) { const sec = _uiEl("div", "ui-sec ui-passive"); sec.appendChild(_uiHead(s.h)); if (s.note) sec.appendChild(_uiEl("div", "ui-note", s.note)); body.appendChild(sec); }
     const atks = pages.attacks.filter(s => _UI_ATTACKISH.test(s.h));
-    if (atks.length) { const sec = _uiEl("div", "ui-sec"); sec.appendChild(_uiEl("div", "ui-h", "ITS ATTACKS"));
+    if (atks.length) { const sec = _uiEl("div", "ui-sec"); sec.appendChild(_uiHead("ITS ATTACKS"));
         const row = _uiEl("div", "ui-atkrow");
         for (const s of atks) { const b = _uiEl("button", "ui-atkchip"); b.appendChild(_uiAttackThumb(s, info.color, false));
             b.appendChild(_uiEl("span", null, s.h.replace(/^(MAIN ATTACK|SPECIAL ATTACK|ALTERNATE|ULTIMATE|SIGNATURE|SECOND ATTACK|EXTRA ATTACK) · /, "")));
             b.addEventListener("click", () => { const r = document.getElementById("unitInfo"); if (r && r._uiShow) r._uiShow("attacks"); }); row.appendChild(b); }
         sec.appendChild(row); body.appendChild(sec); }
-    for (const s of info.jobs) { const sec = _uiEl("div", "ui-sec"); sec.appendChild(_uiEl("div", "ui-h", s.h));
+    for (const s of info.jobs) { const sec = _uiEl("div", "ui-sec"); sec.appendChild(_uiHead(s.h));
         for (const r of s.rows || []) { const row = _uiEl("div", "ui-row"); row.appendChild(_uiEl("span", "ui-k", r[0])); row.appendChild(_uiEl("span", "ui-v", r[1])); sec.appendChild(row); } body.appendChild(sec); }
 }
 // info: from followerInfo. `tab`: which page of the index to open on (overview / attacks / passive / stats; the old jobs opens stats).
@@ -300,7 +310,7 @@ function unitInfoShow(info, tab) {
     // the stage: its picture, large, popping out over the panel's edge, its element glowing behind it
     const stage = _uiEl("div", "ui-stage");
     const glow = _uiEl("div", "ui-glow"); stage.appendChild(glow);
-    const artWrap = _uiEl("div", "ui-artwrap"); stage.appendChild(artWrap);
+    const artWrap = _uiEl("div", "ui-artwrap"); stage.appendChild(artWrap); if (typeof glassOn === "function" && glassOn()) stage.classList.add("ui-case");   // (in glass the creature stands in a tall glass case, no black square: game.html)
     const cv = _uiEl("canvas", "ui-art"); cv.width = 288; cv.height = 288; artWrap.appendChild(cv);
     if (info.unit && typeof cardArtUnitClass === "function") cardArtMark(cv, cardArtUnitClass(info.unit));   // a follower's picture on its backdrop (js/cardart.js)
     const a = info.unit || {};
@@ -323,7 +333,7 @@ function unitInfoShow(info, tab) {
     // THE DICE CORE (the owner, 2026-12-24: a button on this pop-up, in both rosters — this same pop-out is what the Command Center roster and
     // the bottom squad roster both open, so the button lives here once): inspect its species die in 3D and tune one face (js/dicecore.js).
     if (info.unit && typeof diceCorePanel === "function") {
-        const dc = _uiEl("button", "ui-dicecore", "◆  INSPECT DICE CORE");
+        const dc = _uiEl("button", "ui-dicecore", "◆  INSPECT DICE CORE"); if (typeof diceIconInto === "function") diceIconInto(dc, info.unit);
         dc.addEventListener("click", () => { const p = diceCorePanel(info.unit, () => { if (p._dcStop) p._dcStop(); p.remove(); card.classList.remove("dc-open"); }); card.classList.add("dc-open"); card.appendChild(p); });   // dc-open hides the INFO contents + card glass so the dice panel blurs the live world, not a double tint (owner 2026-12-24)
         main.appendChild(dc);
     }
@@ -355,7 +365,7 @@ function unitInfoShow(info, tab) {
         if (cur === "overview") _uiRenderOverview(body, info, pages); else _uiRenderSections(body, pages[cur], info.color);
         body.scrollTop = 0; scrollArrows(); requestAnimationFrame(scrollArrows); setTimeout(scrollArrows, 160); setTimeout(scrollArrows, 500); };
     const flip = d => { const k = ORDER.findIndex(t => t[0] === cur); show(ORDER[(k + d + ORDER.length) % ORDER.length][0], d); };
-    ORDER.forEach(t => { const b = _uiEl("button", "ui-tab", t[1]); b.setAttribute("data-tab", t[0]); b.setAttribute("role", "tab");
+    ORDER.forEach(t => { const b = _uiEl("button", "ui-tab", t[1]), ig = _uiGem(t[0], 20); if (ig) b.insertAdjacentHTML("afterbegin", ig); b.setAttribute("data-tab", t[0]); b.setAttribute("role", "tab");
         b.addEventListener("click", () => show(t[0], ORDER.findIndex(o => o[0] === t[0]) - ORDER.findIndex(o => o[0] === cur))); tabs.appendChild(b);
         const d = _uiEl("button", "ui-dot"); d.setAttribute("aria-label", t[1]); d.addEventListener("click", () => show(t[0])); dots.appendChild(d); });
     prev.addEventListener("click", () => flip(-1)); next.addEventListener("click", () => flip(1));

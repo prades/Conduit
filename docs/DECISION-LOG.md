@@ -12,6 +12,13 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: the week's screens in one glass, with the glass gems (2026-12-25, branch `claude/friendly-thompson-w581x0` over `2026-11-17tr`, not stamped)
+- **Context:** the owner: "Can you go through all of the UI designs that were conducted within the last week and make adjustments to them that best suits the direction you would have taken? Give me some juicier icons and fix it up in that glass aesthetic that you have got me addicted to."
+- **Decision:** the direction is the agent's by the owner's word: one icon set for every screen, one head and tab shell for the card screens, one gold glass for what is chosen, the last flat panels in glass. Looks only; no rule, number or save changed.
+- **Kept, the owner's of the same week:** the roster grid by class with DICE › as words, FORFEIT, the robot card's rectangle with two corners cut, the collection's grid with the card at the side, the dice's faces, the shard "twin and chip", bloom's three crystals, neutral's hexagon, the cards' own symbols.
+- **Provisional, to approve or change:** `OPEN-QUESTIONS.md` "the glass gems".
+- **Canonical:** `UI-STYLE.md` "The glass gems and one shell for every screen". **Code:** `js/icons.js`, `game.html`, `js/uikit.js`, `js/facility.js`. **Test:** `tests/glass.js`.
+
 ## DECISION: safe after release, a hold cannot repeat at once (2026-12-21, build `2026-11-17tr`, branch `claude/zen-cerf-3m8mq5`)
 - **Context:** the owner, of a battle with the ICE CARRIER: "it'll like freeze up [...] the turns are skipping because the players are stunned". Measured: its FROST MAW's ABSOLUTE ZERO (up to 3 within 3 hexes, 3 turns, 6 energy, the Maw the fastest) swallowed your squad again the round it was let go, for good; and its RIMESTAR stood out whole turns going for one inside (fixed apart: "None held is prey").
 - **Decision** (asked by a question box; the owner: "Safe after release"): one let go by a hold (ABSOLUTE ZERO, CONSUME), either side's, cannot be held again in the round it is let go nor the next (`CARD_ULT.safeTurns` 2); a card battle only. A hold's card with only such ones in reach says JUST LET GO · SAFE FOR NOW.

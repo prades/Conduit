@@ -541,103 +541,277 @@ const IMG_MAP = {
 ;
 /* js/icons.js */
 const _ICON_DARK = "#061009";
+function _ixRgb(c) { let h = String(c || "#0f8").trim().replace(/^#/, ""); if (h.length === 3)
+    h = h.replace(/./g, "$&$&"); const n = parseInt(h.slice(0, 6), 16); return Number.isFinite(n) ? [n >> 16 & 255, n >> 8 & 255, n & 255] : [0, 255, 136]; }
+function _ixHsl(c) {
+    const [r, g, b] = _ixRgb(c).map(v => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2;
+    let h = 0;
+    if (d)
+        h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return [h * 60, d ? d / (1 - Math.abs(2 * l - 1)) : 0, l];
+}
+function _ixCss(h, s, l) { const k = v => Math.max(0, Math.min(1, v)); return "hsl(" + Math.round((h % 360 + 360) % 360) + "," + Math.round(k(s) * 100) + "%," + Math.round(k(l) * 100) + "%)"; }
+function iconTints(c) {
+    const [h, s, l] = _ixHsl(c);
+    if (s < 0.12 || l > 0.97)
+        return ["#ffffff", "#ffffff", l > 0.8 ? "#e9f1ff" : c, "#a3b6dc"];
+    const to = (h < 75 || h > 330) ? 52 : (h < 165 ? 80 : 188), turn = (t, k) => { let d = ((t - h) % 360 + 540) % 360 - 180; return h + Math.max(-k, Math.min(k, d)); };
+    const dark = (h < 75 || h > 330) ? 352 : (h < 165 ? 165 : 255);
+    return [_ixCss(turn(to, 34), Math.min(1, s + 0.1), Math.max(0.86, l + 0.2)), _ixCss(turn(to, 20), Math.min(1, s + 0.1), Math.max(0.64, Math.min(0.8, l + 0.13))), c, _ixCss(turn(dark, 24), Math.min(1, s + 0.05), Math.min(l * 0.46, 0.27))];
+}
+function _ixId(c) { return _ixRgb(c).map(v => v.toString(16).padStart(2, "0")).join(""); }
+function _ixPaint(c) {
+    const k = _ixId(c), T = iconTints(c), st = (o, col, a) => '<stop offset="' + o + '" stop-color="' + col + '"' + (a === undefined ? "" : ' stop-opacity="' + a + '"') + '/>';
+    const body = st(0, T[0]) + st(0.3, T[1]) + st(0.62, T[2]) + st(1, T[3]);
+    return '<linearGradient id="ixb-' + k + '" gradientUnits="userSpaceOnUse" x1="10" y1="1" x2="14" y2="23">' + body + '</linearGradient>'
+        + '<linearGradient id="ixq-' + k + '" x1="0.4" y1="0" x2="0.6" y2="1">' + body + '</linearGradient>'
+        + '<linearGradient id="ixl-' + k + '" gradientUnits="userSpaceOnUse" x1="8" y1="1" x2="12" y2="22">' + st(0, "#ffffff") + st(0.45, T[0]) + st(1, T[1]) + '</linearGradient>'
+        + '<linearGradient id="ixd-' + k + '" gradientUnits="userSpaceOnUse" x1="12" y1="2" x2="15" y2="23">' + st(0, T[2]) + st(1, T[3]) + '</linearGradient>'
+        + '<radialGradient id="ixg-' + k + '" gradientUnits="userSpaceOnUse" cx="12" cy="21" r="11">' + st(0, T[0], 0.95) + st(0.45, T[1], 0.45) + st(1, T[1], 0) + '</radialGradient>'
+        + '<radialGradient id="ixo-' + k + '" cx="0.36" cy="0.28" r="0.8">' + st(0, "#ffffff") + st(0.28, T[0]) + st(0.62, T[2]) + st(1, T[3]) + '</radialGradient>';
+}
+const _IX_GLOSS = '<linearGradient id="ixw" gradientUnits="userSpaceOnUse" x1="10" y1="1" x2="13" y2="14"><stop offset="0" stop-color="#ffffff" stop-opacity="0.96"/><stop offset="0.55" stop-color="#ffffff" stop-opacity="0.42"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.04"/></linearGradient>';
+const _ixPainted = new Set();
+function _ixNeed(c) {
+    if (typeof document === "undefined" || !document.body || !document.createElementNS)
+        return;
+    const k = _ixId(c);
+    if (_ixPainted.has(k))
+        return;
+    try {
+        let sheet = document.getElementById("ixSheet");
+        if (!sheet || !sheet.appendChild) {
+            sheet = document.createElement("div");
+            if (!sheet)
+                return;
+            sheet.id = "ixSheet";
+            sheet.setAttribute("aria-hidden", "true");
+            sheet.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;";
+            sheet.innerHTML = '<svg width="0" height="0"><defs>' + _IX_GLOSS + '</defs></svg>';
+            document.body.appendChild(sheet);
+        }
+        const box = document.createElement("i");
+        box.innerHTML = '<svg width="0" height="0"><defs>' + _ixPaint(c) + '</defs></svg>';
+        sheet.appendChild(box);
+        _ixPainted.add(k);
+    }
+    catch (e) { }
+}
+const _ixSeat = (d, w) => '<path d="' + d + '" fill="#070b18" stroke="#070b18" stroke-width="' + (w || 1.9) + '" stroke-linejoin="round" opacity="0.62"/>';
+const _ixBody = (u, d) => '<path d="' + d + '" fill="url(#ixb-' + u + ')"/><path d="' + d + '" fill="url(#ixg-' + u + ')"/>';
+const _ixRim = (d, a) => '<path d="' + d + '" fill="none" stroke="#ffffff" stroke-width="0.7" stroke-linejoin="round" opacity="' + (a || 0.5) + '"/>';
+const _ixW = (d, a) => '<path d="' + d + '" fill="url(#ixw)"' + (a ? ' opacity="' + a + '"' : "") + '/>';
+const _ixGem = (u, d, rim) => _ixSeat(d) + _ixBody(u, d) + (rim === 0 ? "" : _ixRim(d, rim));
+const _ixDot = (x, y, r, a) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#ffffff" opacity="' + (a || 0.95) + '"/>';
+const _ixLine = (d, col, w, a) => '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"' + (a ? ' opacity="' + a + '"' : "") + '/>';
+const _ixTube = (u, d, w) => _ixLine(d, "#070b18", w + 1.8, 0.62) + _ixLine(d, "url(#ixb-" + u + ")", w) + _ixLine(d, "#ffffff", w * 0.26, 0.6);
+const _ixArms = (u, d) => [0, 60, 120, 180, 240, 300].map(a => '<g transform="rotate(' + a + ' 12 12)">' + d + '</g>').join("");
+function _ixSym(u, id) {
+    const src = typeof CARD_ICONS !== "undefined" && Object.prototype.hasOwnProperty.call(CARD_ICONS, id) ? CARD_ICONS[id] : "";
+    if (!src)
+        return "";
+    return '<g transform="translate(1.2 1.2) scale(0.0421875)"><g fill="#070b18" stroke="#070b18" stroke-width="40" stroke-linejoin="round" opacity="0.62">' + src + '</g><g fill="url(#ixq-' + u + ')">' + src + '</g></g>';
+}
 const ICONS = {
-    fire: c => `
-        <path d="M12 2 L16.5 8 L15.6 11.2 L18.2 9.4 L19.6 14.4 Q19.6 21.6 12 22 Q4.4 21.6 4.4 14.4 L6 9.4 L8.6 12 L8.2 7 Z" fill="${c}"/>
-        <path d="M12 11 L14.6 14.6 Q15.4 19.4 12 19.6 Q8.6 19.4 9.4 15.6 L10.6 16.6 Z" fill="${_ICON_DARK}" opacity="0.55"/>
-        <path d="M12 14.6 L13.4 16.8 Q13.6 18.6 12 18.7 Q10.4 18.6 10.8 17.2 Z" fill="#fff" opacity="0.85"/>`,
-    electric: c => `
-        <path d="M14.2 1.8 L4.6 13.4 L10.6 13.4 L8.4 22.2 L19.4 9.6 L13.2 9.6 L15.6 1.8 Z" fill="${c}"/>
-        <path d="M13.2 4.8 L7.6 12 L11.6 12 L10.4 16.6" fill="none" stroke="#fff" stroke-width="1" opacity="0.8"/>`,
-    ice: c => `
-        <g stroke="${c}" stroke-width="2.2" stroke-linecap="square" fill="none">
-          <path d="M12 2 V22 M3.3 7 L20.7 17 M3.3 17 L20.7 7"/>
-          <path d="M9 3.8 L12 6.4 L15 3.8 M9 20.2 L12 17.6 L15 20.2"/>
-          <path d="M3.4 10.6 L6.8 10.2 L5.4 7 M20.6 13.4 L17.2 13.8 L18.6 17"/>
-          <path d="M3.4 13.4 L6.8 13.8 L5.4 17 M20.6 10.6 L17.2 10.2 L18.6 7"/>
-        </g>
-        <path d="M12 9.2 L14.4 10.6 L14.4 13.4 L12 14.8 L9.6 13.4 L9.6 10.6 Z" fill="#fff" opacity="0.9"/>`,
-    flux: c => `
-        <path d="M12 2.4 A9.6 9.6 0 1 1 3.4 16.4" fill="none" stroke="${c}" stroke-width="2.4"/>
-        <path d="M12 6.2 A5.8 5.8 0 1 1 6.6 14.2" fill="none" stroke="${c}" stroke-width="2.2" opacity="0.8"/>
-        <path d="M12 9.6 A2.4 2.4 0 1 1 9.8 13" fill="none" stroke="${c}" stroke-width="2" opacity="0.65"/>
-        <circle cx="12" cy="12" r="1.5" fill="#fff"/>
-        <path d="M1.6 14.6 L3.4 16.4 L5.6 14.4" fill="none" stroke="${c}" stroke-width="2"/>`,
-    core: c => `
-        <path d="M12 1.8 L20.8 6.9 L20.8 17.1 L12 22.2 L3.2 17.1 L3.2 6.9 Z" fill="none" stroke="${c}" stroke-width="2.2"/>
-        <path d="M12 6.4 L16.8 9.2 L16.8 14.8 L12 17.6 L7.2 14.8 L7.2 9.2 Z" fill="${c}"/>
-        <path d="M12 9.4 L14.2 10.7 L14.2 13.3 L12 14.6 L9.8 13.3 L9.8 10.7 Z" fill="#fff" opacity="0.85"/>`,
-    toxic: c => `
-        <path d="M12 2 Q12 2 5.2 11.8 Q3 15 4.4 18.2 Q6.4 22.2 12 22.2 Q17.6 22.2 19.6 18.2 Q21 15 18.8 11.8 Q12 2 12 2 Z" fill="${c}"/>
-        <circle cx="9.4" cy="16.2" r="2.4" fill="${_ICON_DARK}" opacity="0.55"/>
-        <circle cx="14.6" cy="13" r="1.6" fill="${_ICON_DARK}" opacity="0.55"/>
-        <circle cx="14.2" cy="18.4" r="1.1" fill="${_ICON_DARK}" opacity="0.55"/>
-        <path d="M8.2 10.6 L10.6 7.2" stroke="#fff" stroke-width="1.4" opacity="0.8"/>`,
-    bloom: c => `
-        <path d="M9.4 22 L9.4 7.4 L12 2 L14.6 7.4 L14.6 22 Z" fill="${c}"/>
-        <path d="M3.6 22 L3.6 12.4 L5.9 8.6 L8.2 12.4 L8.2 22 Z" fill="${c}" opacity="0.85"/>
-        <path d="M15.8 22 L15.8 13.8 L18.1 10 L20.4 13.8 L20.4 22 Z" fill="${c}" opacity="0.85"/>
-        <path d="M12 2 L12 22" stroke="#fff" stroke-width="1" opacity="0.6"/>`,
-    water: c => `
-        <path d="M2.4 12.6 Q5.4 4.4 12.4 4.2 Q17.6 4.2 19.4 8.2 Q15.8 6.8 13.6 9 Q11.6 11.4 14.4 13.4 Q8.6 14.6 2.4 12.6 Z" fill="${c}"/>
-        <path d="M2 17.2 Q4.5 15 7 17.2 T12 17.2 T17 17.2 T22 17.2" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M2 21.4 Q4.5 19.2 7 21.4 T12 21.4 T17 21.4 T22 21.4" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
-        <path d="M6 9.6 Q8.4 6.4 12 6" fill="none" stroke="#fff" stroke-width="1.2" opacity="0.8"/>`,
-    ground: c => `
-        <path d="M2 19.5 Q3.2 11.2 8.4 8.6 Q12.2 6.8 15.8 8.8 Q20.8 11.6 22 19.5 Z" fill="${c}"/>
-        <path d="M11.6 7.9 L12.9 11.2 L10.9 13.4 L12.6 16 L11.4 19.5" fill="none" stroke="#1b1612" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" opacity="0.75"/>
-        <path d="M10.9 13.4 L7.4 15.2 M12.6 16 L16.6 14.4 L18.4 16.2" fill="none" stroke="#1b1612" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.6"/>
-        <path d="M2 21.6 H22" stroke="${c}" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>`,
-    crystal: c => `
-        <path d="M12 1.6 L18.4 8.4 L12 22.4 L5.6 8.4 Z" fill="${c}"/>
-        <path d="M12 1.6 L12 22.4 L5.6 8.4 Z" fill="#fff" opacity="0.25"/>
-        <path d="M5.6 8.4 H18.4" stroke="${_ICON_DARK}" stroke-width="1"/>`,
-    shard: c => `
-        <path d="M12 3 L19 10 L12 21 L5 10 Z" fill="${c}"/>
-        <path d="M5 10 H19 M9 10 L12 3 L15 10 L12 21" fill="none" stroke="${_ICON_DARK}" stroke-width="0.9" opacity="0.7"/>`,
-    power: c => `
-        <path d="M12 1.8 L20.8 6.9 L20.8 17.1 L12 22.2 L3.2 17.1 L3.2 6.9 Z" fill="none" stroke="${c}" stroke-width="1.8"/>
-        <path d="M13.2 4.6 L7.6 13 L11.2 13 L10 19.4 L16.6 10.6 L12.8 10.6 Z" fill="${c}"/>`,
-    follower: c => `
-        <path d="M6 13 A6 6 0 0 1 18 13 Z" fill="${c}" opacity="0.35" stroke="${c}" stroke-width="1.6"/>
-        <path d="M12 6.6 L14.2 9.6 L12 12.6 L9.8 9.6 Z" fill="#fff"/>
-        <rect x="6" y="13" width="12" height="2.2" fill="${c}"/>
-        <path d="M7.4 15.2 L4 21.4 M10.4 15.2 L9 21.6 M13.6 15.2 L15 21.6 M16.6 15.2 L20 21.4" stroke="${c}" stroke-width="1.6"/>`,
-    clone: c => `
-        <path d="M7 2 Q17 7 12 12 Q7 17 17 22" fill="none" stroke="${c}" stroke-width="2.2"/>
-        <path d="M17 2 Q7 7 12 12 Q17 17 7 22" fill="none" stroke="${c}" stroke-width="2.2" opacity="0.6"/>
-        <g stroke="${c}" stroke-width="1.4" opacity="0.85"><path d="M9 4.2 H15 M10.4 7.8 H13.6 M10.4 16.2 H13.6 M9 19.8 H15"/></g>`,
-    predator: c => `
-        <ellipse cx="12" cy="7" rx="3" ry="2.6" fill="${c}"/>
-        <ellipse cx="12" cy="12" rx="2.6" ry="2.4" fill="${c}"/>
-        <ellipse cx="12" cy="18" rx="3.8" ry="4" fill="${c}"/>
-        <path d="M10.4 11 L4 8.6 L2.4 11 M13.6 11 L20 8.6 L21.6 11 M10 13 L3.6 15 L2.6 18 M14 13 L20.4 15 L21.4 18 M10.6 12 L5.4 12.6 M13.4 12 L18.6 12.6" fill="none" stroke="${c}" stroke-width="1.3"/>
-        <path d="M10.6 5 L8.6 1.6 M13.4 5 L15.4 1.6" stroke="${c}" stroke-width="1.2"/>`,
-    night: c => `
-        <path d="M15.8 2.6 A9.6 9.6 0 1 0 21.4 16 A7.6 7.6 0 1 1 15.8 2.6 Z" fill="${c}"/>
-        <circle cx="19" cy="5" r="0.9" fill="#fff"/><circle cx="21.4" cy="9.6" r="0.6" fill="#fff"/>`,
-    wheel: c => `
-        <path d="M12 3 L20.6 18 L3.4 18 Z" fill="none" stroke="${c}" stroke-width="1.8"/>
-        <circle cx="12" cy="3" r="2.4" fill="#ff3300"/><circle cx="20.6" cy="18" r="2.4" fill="#9933ff"/><circle cx="3.4" cy="18" r="2.4" fill="#66ff66"/>
-        <path d="M16.2 9.6 L17.4 11.6 L15 11.6 M7.2 21 L9.4 19.8 L9.4 22.2" fill="${c}" stroke="${c}" stroke-width="0.8"/>`,
-    shield: c => `
-        <path d="M12 2 L20 5 L20 11.4 Q20 18.6 12 22 Q4 18.6 4 11.4 L4 5 Z" fill="${c}" opacity="0.35" stroke="${c}" stroke-width="1.8"/>
-        <path d="M8.4 12 L11 14.6 L16 9" fill="none" stroke="#fff" stroke-width="2"/>`,
-    controls: c => `
-        <path d="M9 22 L9 11.4 Q9 9.8 10.4 9.8 Q11.8 9.8 11.8 11.4 L11.8 14 L11.8 4 Q11.8 2.4 13.2 2.4 Q14.6 2.4 14.6 4 L14.6 13 L17.4 13.4 Q19.8 13.8 19.6 16.4 L19 22 Z" fill="${c}"/>
-        <circle cx="13.2" cy="4.2" r="3.6" fill="none" stroke="${c}" stroke-width="1" opacity="0.6"/>`,
+    fire: c => {
+        const u = _ixId(c), d = "M12.8 1.4 C13.4 5.4 18 7.4 19.6 12.2 C21.4 17.8 17.6 22.7 12 22.7 C6.4 22.7 2.9 18.4 4.2 13.2 C4.8 10.8 6.3 9.4 6.8 7.2 C8.4 8.1 9.2 9.4 9.3 10.9 C11.1 8.4 12.5 5.2 12.8 1.4 Z";
+        return _ixGem(u, d) + '<path d="M12.5 10.2 C12.9 12.9 16 14 16 17.3 C16 19.8 14.2 21.4 12 21.4 C9.8 21.4 8 19.8 8 17.5 C8 15.4 9.4 14.6 9.8 13 C10.8 13.6 11.2 14.3 11.3 15 C12.1 13.8 12.5 12.1 12.5 10.2 Z" fill="url(#ixl-' + u + ')"/>'
+            + _ixLine("M6.9 10.8 C6 12.4 5.4 13.8 5.5 15.8", "#ffffff", 1.2, 0.85) + _ixDot(12, 18.4, 1.5, 0.9);
+    },
+    electric: c => {
+        const u = _ixId(c), d = "M14.2 1.3 L4.5 12.9 C4 13.6 4.4 14.4 5.2 14.4 L9.9 14.4 L7.7 21.7 C7.4 22.8 8.6 23.4 9.4 22.6 L19.6 11 C20.1 10.4 19.7 9.5 18.9 9.5 L14.2 9.5 L16 2.2 C16.2 1.1 14.9 0.5 14.2 1.3 Z";
+        return _ixGem(u, d) + '<path d="M14.2 9.5 L18.9 9.5 C19.7 9.5 20.1 10.4 19.6 11 L9.4 22.6 L12.6 12.6 Z" fill="url(#ixd-' + u + ')" opacity="0.55"/>' + _ixW("M13.9 3.2 L6.5 12.4 L10.8 12.4 Z") + _ixDot(12.9, 5, 0.9);
+    },
+    ice: c => {
+        const u = _ixId(c), arm = "M12 1.2 L14 4.4 L13 9.6 L11 9.6 L10 4.4 Z", barb = "M12 7.4 L15.6 5 M12 7.4 L8.4 5";
+        return _ixArms(u, _ixSeat(arm, 1.8) + _ixLine(barb, "#070b18", 3, 0.62)) + _ixArms(u, _ixLine(barb, "url(#ixb-" + u + ")", 1.7) + '<path d="' + arm + '" fill="url(#ixb-' + u + ')"/><path d="M12 1.2 L10 4.4 L11 9.6 L12 9.6 Z" fill="#ffffff" opacity="0.62"/>')
+            + '<path d="M12 7.8 L15.7 9.9 V14.1 L12 16.2 L8.3 14.1 V9.9 Z" fill="url(#ixo-' + u + ')" stroke="#ffffff" stroke-width="0.7" stroke-opacity="0.8"/>' + _ixW("M12 8.6 L14.9 10.2 L9 12.6 V10.2 Z");
+    },
+    flux: c => {
+        const u = _ixId(c), d = "M21.8 11 C21.8 5.6 17.4 1.6 12 1.6 C6.4 1.6 2 6 2 11.8 C2 18 6.8 22.6 13 22.4 C9.2 21 6.6 17.6 6.6 13.4 C6.6 9.2 9.6 6.2 13.4 6.2 C16.4 6.2 18.6 8.2 18.6 11 C18.6 13.4 17 15.2 14.8 15.2 C13.2 15.2 12 14.2 11.9 12.8 C11.8 11.6 12.5 10.7 13.5 10.3 C11 9.6 8.8 11.4 8.8 14 C8.8 17 11.3 19.2 14.5 19.2 C18.6 19.2 21.8 15.6 21.8 11 Z";
+        return _ixGem(u, d) + _ixLine("M3.8 9.4 C4.8 5.8 8 3.4 11.8 3.3", "#ffffff", 1.3, 0.85) + _ixLine("M18.9 15.2 C20 14 20.6 12.6 20.6 11", "#ffffff", 0.9, 0.6) + _ixDot(14.9, 12.4, 1.5);
+    },
+    core: c => {
+        const u = _ixId(c), o = "M12 1 L21.6 6.5 V17.5 L12 23 L2.4 17.5 V6.5 Z", i = "M12 5.2 L6.1 8.6 V15.4 L12 18.8 L17.9 15.4 V8.6 Z";
+        return _ixSeat(o) + '<path fill-rule="evenodd" d="' + o + " " + i + '" fill="url(#ixb-' + u + ')"/><path d="M12 23 L2.4 17.5 L6.1 15.4 L12 18.8 L17.9 15.4 L21.6 17.5 Z" fill="url(#ixd-' + u + ')" opacity="0.55"/>' + _ixW("M12 1 L21.6 6.5 L17.9 8.6 L12 5.2 L6.1 8.6 L2.4 6.5 Z", 0.75)
+            + '<circle cx="12" cy="12" r="5" fill="#070b18" opacity="0.5"/><circle cx="12" cy="12" r="4.3" fill="url(#ixo-' + u + ')"/>' + _ixDot(10.6, 10.4, 1.2) + _ixRim(o, 0.45);
+    },
+    toxic: c => {
+        const u = _ixId(c), d = "M12 1.2 C13.7 5.4 19.9 10.4 19.9 15.4 C19.9 19.7 16.4 22.8 12 22.8 C7.6 22.8 4.1 19.7 4.1 15.4 C4.1 10.4 10.3 5.4 12 1.2 Z", b = (x, y, r) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#06240f" opacity="0.5"/><circle cx="' + x + '" cy="' + y + '" r="' + (r - 0.25) + '" fill="none" stroke="url(#ixl-' + u + ')" stroke-width="0.8"/>' + _ixDot(x - r * 0.35, y - r * 0.35, r * 0.26);
+        return _ixGem(u, d) + b(9, 16, 2.9) + b(14.9, 13.2, 2) + b(14.4, 18.8, 1.5) + _ixLine("M10.8 6.6 C9.4 8.6 7.6 10.4 6.6 12.6", "#ffffff", 1.4, 0.9);
+    },
+    bloom: c => {
+        const u = _ixId(c), x = (d, l, r) => _ixSeat(d) + '<path d="' + d + '" fill="url(#ixb-' + u + ')"/><path d="' + r + '" fill="url(#ixd-' + u + ')" opacity="0.6"/><path d="' + l + '" fill="url(#ixw)"/>' + _ixRim(d, 0.45);
+        return x("M2.8 22.4 L2.8 13 L5.7 9.4 L8.6 13 L8.6 22.4 Z", "M2.8 20 L2.8 13 L5.7 9.4 L5.7 20 Z", "M5.7 22.4 L5.7 9.4 L8.6 13 L8.6 22.4 Z") + x("M15.4 22.4 L15.4 14.4 L18.3 10.8 L21.2 14.4 L21.2 22.4 Z", "M15.4 20 L15.4 14.4 L18.3 10.8 L18.3 20 Z", "M18.3 22.4 L18.3 10.8 L21.2 14.4 L21.2 22.4 Z")
+            + x("M8 22.8 L8 6.6 L12 1.4 L16 6.6 L16 22.8 Z", "M8 20 L8 6.6 L12 1.4 L12 20 Z", "M12 22.8 L12 1.4 L16 6.6 L16 22.8 Z");
+    },
+    water: c => {
+        const u = _ixId(c), d = "M1.6 17 C2.8 8.6 8 2.6 14.6 2.6 C19.2 2.6 22.2 5.4 22.4 9.2 C20.8 7.4 18 7.2 16.4 8.8 C14.6 10.6 15.2 13.4 17.6 14.4 C19.4 15.2 21.2 14.8 22.6 14 C21.6 19.2 17.4 22 12.4 22 C7.6 22 3.4 20.6 1.6 17 Z";
+        return _ixGem(u, d) + '<path d="M3.4 18.2 C6 15.6 9.4 15.4 12.2 17 C14.6 18.4 17.6 18.6 20.2 17.2 C18.4 20.4 15.4 21.6 12.4 21.6 C8.6 21.6 5.2 20.6 3.4 18.2 Z" fill="url(#ixl-' + u + ')" opacity="0.55"/>' + _ixLine("M4.4 12.4 C6 7.8 9.6 4.6 14.2 4.3", "#ffffff", 1.5, 0.9) + _ixDot(20.6, 6.6, 1) + _ixDot(18.4, 11.2, 0.8, 0.8);
+    },
+    ground: c => {
+        const u = _ixId(c), d = "M1.8 20.4 L3.9 12.6 L8.3 9.8 L10.8 3.4 L15.2 2.4 L18.9 9.4 L21.4 13 L22.4 20.4 C16 22.8 8 22.8 1.8 20.4 Z";
+        return _ixGem(u, d) + '<path d="M15.2 2.4 L18.9 9.4 L21.4 13 L22.4 20.4 C19.4 21.6 16.4 22.1 13.4 22.2 L15.4 14 L13.2 9.4 Z" fill="url(#ixd-' + u + ')" opacity="0.62"/>' + _ixW("M10.8 3.4 L15.2 2.4 L13.2 9.4 L8.3 9.8 Z") + _ixW("M3.9 12.6 L8.3 9.8 L7.4 15.4 Z", 0.7)
+            + _ixLine("M13.2 9.4 L10.6 13.2 L12.4 16.2 L10.8 21.6 M10.6 13.2 L7.4 15.4 L6 18.6 M12.4 16.2 L16.6 17.6", "#241709", 1.3, 0.72);
+    },
+    neutral: c => {
+        const u = _ixId(c), d = "M12 1.6 L21 6.8 V17.2 L12 22.4 L3 17.2 V6.8 Z";
+        return _ixGem(u, d) + '<path d="M12 12 L21 6.8 V17.2 L12 22.4 Z" fill="url(#ixd-' + u + ')" opacity="0.6"/><path d="M12 12 L3 6.8 V17.2 L12 22.4 Z" fill="url(#ixd-' + u + ')" opacity="0.22"/>' + _ixW("M12 1.6 L21 6.8 L12 12 L3 6.8 Z") + _ixLine("M3 6.8 L12 12 L21 6.8 M12 12 V22.4", "#ffffff", 0.7, 0.55);
+    },
+    crystal: c => {
+        const u = _ixId(c), d = "M12 1 L18.8 8 L12 23 L5.2 8 Z";
+        return _ixGem(u, d) + '<path d="M14.6 8 L18.8 8 L12 23 Z" fill="url(#ixd-' + u + ')" opacity="0.7"/>' + _ixW("M12 1 L14.6 8 L9.4 8 L5.2 8 Z") + '<path d="M9.4 8 L14.6 8 L12 23 Z" fill="url(#ixl-' + u + ')" opacity="0.5"/>' + _ixLine("M5.2 8 H18.8", "#ffffff", 0.7, 0.6);
+    },
+    shard: c => {
+        const u = _ixId(c), t = (x, y, k, a) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + a + ') scale(' + k + ')">' + _ixGem(u, "M0 -17 L5 -11.6 V-3 L0 0.6 L-5 -3 V-11.6 Z", 0.5) + '<path d="M0 -9.6 L5 -11.6 V-3 L0 0.6 Z" fill="url(#ixd-' + u + ')" opacity="0.6"/>' + _ixW("M0 -17 L5 -11.6 L0 -9.6 L-5 -11.6 Z", 0.62) + _ixLine("M-3.4 -9.6 V-4.4", "#ffffff", 0.9, 0.6) + '</g>';
+        return t(16.4, 21, 0.98, 13) + t(8.6, 21.4, 1.2, -7) + _ixGem(u, "M9.6 22.6 L10.8 18.4 L14 16.4 L17.4 18.6 L18.4 22.6 Z", 0.55) + _ixW("M10.8 18.4 L14 16.4 L17.4 18.6 L13.8 19.6 Z") + _ixLine("M20.4 1.6 V5 M18.7 3.3 H22.1", "#ffffff", 0.9, 0.95);
+    },
+    booster: c => {
+        const u = _ixId(c), d = "M5 1.4 H19 V22.6 H5 Z";
+        return '<g transform="rotate(7 12 12)">' + _ixGem(u, d) + '<path d="M5 1.4 H19 V4.6 H5 Z M5 19.4 H19 V22.6 H5 Z" fill="url(#ixd-' + u + ')" opacity="0.75"/>' + _ixLine("M7 1.8 V4.2 M9 1.8 V4.2 M11 1.8 V4.2 M13 1.8 V4.2 M15 1.8 V4.2 M17 1.8 V4.2 M7 19.8 V22.2 M9 19.8 V22.2 M11 19.8 V22.2 M13 19.8 V22.2 M15 19.8 V22.2 M17 19.8 V22.2", "#ffffff", 0.7, 0.5)
+            + '<path d="M12 7 L16.2 9.5 V14.5 L12 17 L7.8 14.5 V9.5 Z" fill="#070b18" opacity="0.55"/><path d="M12 8.6 L14.8 10.3 V13.7 L12 15.4 L9.2 13.7 V10.3 Z" fill="url(#ixl-' + u + ')"/>' + _ixW("M5.8 5.4 H12.6 L5.8 14.4 Z", 0.75) + '</g>';
+    },
+    power: c => {
+        const u = _ixId(c), o = "M12 1 L21.6 6.5 V17.5 L12 23 L2.4 17.5 V6.5 Z";
+        return _ixSeat(o) + '<path fill-rule="evenodd" d="' + o + ' M12 4.2 L5.2 8.1 V15.9 L12 19.8 L18.8 15.9 V8.1 Z" fill="url(#ixb-' + u + ')"/>' + _ixGem(u, "M13.6 4.6 L6.8 13 H10.8 L9.6 19.6 L17.2 10.6 H12.8 Z", 0.6) + _ixW("M13 6.2 L8.6 11.8 H11.4 Z");
+    },
+    follower: c => {
+        const u = _ixId(c), d = "M4.6 14.2 C4.6 8.8 7.6 5.4 12 5.4 C16.4 5.4 19.4 8.8 19.4 14.2 Z", leg = "M7 15.4 L3.6 21.2 M10.2 15.6 L8.8 21.6 M13.8 15.6 L15.2 21.6 M17 15.4 L20.4 21.2";
+        return _ixTube(u, leg, 2) + _ixGem(u, d) + _ixGem(u, "M3.8 13.4 H20.2 L18.8 16.6 H5.2 Z", 0.5) + _ixW("M6.6 11.6 C7 8.6 9 6.8 12 6.6 L10.6 11.6 Z") + '<path d="M12 1.2 L14.6 5 L12 9 L9.4 5 Z" fill="url(#ixl-' + u + ')" stroke="#070b18" stroke-width="0.6"/>' + _ixDot(9.6, 15, 0.9) + _ixDot(14.4, 15, 0.9);
+    },
+    clone: c => {
+        const u = _ixId(c);
+        return _ixTube(u, "M9 4.6 H15 M10.2 8 H13.8 M10.2 16 H13.8 M9 19.4 H15", 1.2) + _ixTube(u, "M17.4 1.8 Q6.6 7 12 12 Q17.4 17 6.6 22.2", 2.2) + _ixTube(u, "M6.6 1.8 Q17.4 7 12 12 Q6.6 17 17.4 22.2", 2.2);
+    },
+    predator: c => {
+        const u = _ixId(c);
+        return _ixTube(u, "M10.4 11 L4 8.6 L2.4 11 M13.6 11 L20 8.6 L21.6 11 M10 13 L3.6 15 L2.6 18 M14 13 L20.4 15 L21.4 18 M10.6 5 L8.6 1.6 M13.4 5 L15.4 1.6", 1.3) + _ixGem(u, "M12 9.4 C14 9.4 14.8 10.8 14.8 12 C14.8 13 14.2 13.8 13.6 14.2 C15.4 15 16.2 16.4 16.2 18.2 C16.2 20.8 14.4 22.6 12 22.6 C9.6 22.6 7.8 20.8 7.8 18.2 C7.8 16.4 8.6 15 10.4 14.2 C9.8 13.8 9.2 13 9.2 12 C9.2 10.8 10 9.4 12 9.4 Z")
+            + '<ellipse cx="12" cy="7" rx="3.4" ry="2.9" fill="url(#ixo-' + u + ')"/>' + _ixDot(10.9, 6.2, 0.8) + _ixW("M9.4 18 C9.4 16.4 10.4 15.2 12 15 L11 19.6 Z");
+    },
+    night: c => { const u = _ixId(c), d = "M15.4 1.8 A10.4 10.4 0 1 0 22.2 15.6 A8.4 8.4 0 0 1 15.4 1.8 Z"; return _ixGem(u, d) + _ixLine("M4.2 11 C4.6 7.6 7 4.8 10.2 3.7", "#ffffff", 1.4, 0.85) + _ixLine("M19.4 3.4 V7.4 M17.4 5.4 H21.4", "#ffffff", 1, 0.95); },
+    wheel: c => { const u = _ixId(c), o = (x, y, col) => '<circle cx="' + x + '" cy="' + y + '" r="3.7" fill="#070b18" opacity="0.62"/><circle cx="' + x + '" cy="' + y + '" r="3" fill="' + col + '"/>' + _ixDot(x - 0.9, y - 1, 0.95, 0.85); return _ixTube(u, "M12 4 L20 17.6 L4 17.6 Z", 1.7) + o(12, 4, "#ff3300") + o(20, 18, "#9933ff") + o(4, 18, "#66ff66"); },
+    shield: c => {
+        const u = _ixId(c), d = "M12 1.2 L20.8 4.4 V11.4 C20.8 17.4 17.2 21.2 12 23 C6.8 21.2 3.2 17.4 3.2 11.4 V4.4 Z";
+        return _ixGem(u, d) + '<path d="M12 1.2 L20.8 4.4 V11.4 C20.8 17.4 17.2 21.2 12 23 Z" fill="url(#ixd-' + u + ')" opacity="0.55"/>' + _ixW("M12 3 L5 5.6 V11.4 C5 12.6 5.2 13.6 5.6 14.6 L12 9.4 Z") + _ixLine("M12 1.6 V22.4", "#ffffff", 0.7, 0.5);
+    },
+    controls: c => { const u = _ixId(c), d = "M8.6 22.6 L6 15.8 C5.4 14.2 7.4 13 8.6 14.2 L9.6 15.4 V4 C9.6 1 13.4 1 13.4 4 V10.6 L18.4 11.8 C20.2 12.2 20.8 13.6 20.6 15.2 L19.6 22.6 Z"; return _ixGem(u, d) + _ixW("M10.4 4 C10.4 2.6 11.6 2.2 12.2 3 L11.8 14 L10.4 14 Z") + _ixLine("M5.8 5.6 C5.4 2.8 8 0.9 11.5 0.9 C15 0.9 17.6 2.8 17.2 5.6", "#ffffff", 0.9, 0.7); },
+    heart: c => { const u = _ixId(c), d = "M12 22 C5.6 17.4 1.6 13.4 1.6 8.6 C1.6 5 4.2 2.6 7.2 2.6 C9.4 2.6 11 3.8 12 5.6 C13 3.8 14.6 2.6 16.8 2.6 C19.8 2.6 22.4 5 22.4 8.6 C22.4 13.4 18.4 17.4 12 22 Z"; return _ixGem(u, d) + _ixW("M3.4 8.8 C3.2 6 5 4.4 7.2 4.4 C9 4.4 10.4 5.6 11.2 7.4 C8.6 8.2 5.6 9.4 4.2 11.6 C3.7 10.7 3.5 9.8 3.4 8.8 Z") + _ixDot(6.4, 6.8, 1.1); },
+    fist: c => _ixSym(_ixId(c), "basic"),
+    aim: c => { const u = _ixId(c); return _ixTube(u, "M12 4.4 A7.6 7.6 0 1 0 12 19.6 A7.6 7.6 0 1 0 12 4.4 Z", 2.2) + _ixTube(u, "M12 1.6 V6 M12 18 V22.4 M1.6 12 H6 M18 12 H22.4", 2) + '<circle cx="12" cy="12" r="2.7" fill="url(#ixo-' + u + ')"/>' + _ixDot(11.2, 11.1, 0.8); },
+    brain: c => { const u = _ixId(c), d = "M11.4 3.4 C9.6 1.8 6.8 2.4 6.2 4.8 C3.8 5 2.6 7.4 3.6 9.4 C1.6 10.8 1.6 13.8 3.6 15 C3 17.6 5 19.8 7.4 19.4 C8.2 21.4 10.4 21.8 12 20.4 C13.6 21.8 15.8 21.4 16.6 19.4 C19 19.8 21 17.6 20.4 15 C22.4 13.8 22.4 10.8 20.4 9.4 C21.4 7.4 20.2 5 17.8 4.8 C17.2 2.4 14.4 1.8 12.6 3.4 L12 4 Z"; return _ixGem(u, d) + _ixW("M4.6 9 C4.2 7 5.4 5.8 7 5.8 C7.2 4 9.2 3.2 10.8 4.4 L10.8 10 Z") + _ixLine("M12 4.4 V20 M8.8 7.6 C8.8 9 7.8 9.8 6.4 9.6 M9.2 15.8 C8.8 14.2 7.2 13.6 5.8 14.4 M15.2 7.6 C15.2 9 16.2 9.8 17.6 9.6 M14.8 15.8 C15.2 14.2 16.8 13.6 18.2 14.4", "#0a0f22", 1.2, 0.55); },
+    star: c => { const u = _ixId(c), d = "M12 1.4 L15.2 8.2 L22.6 9.1 L17.1 14.2 L18.6 21.6 L12 17.9 L5.4 21.6 L6.9 14.2 L1.4 9.1 L8.8 8.2 Z"; return _ixGem(u, d) + '<path d="M12 1.4 L15.2 8.2 L22.6 9.1 L17.1 14.2 L18.6 21.6 L12 17.9 Z" fill="url(#ixd-' + u + ')" opacity="0.45"/>' + _ixW("M12 1.4 L8.8 8.2 L1.4 9.1 L6 13 L12 11.6 Z"); },
+    up: c => { const u = _ixId(c); return _ixGem(u, "M12 1.8 L21.6 11 L18.4 14.2 L12 8.2 L5.6 14.2 L2.4 11 Z") + _ixGem(u, "M12 10.4 L21.6 19.6 L18.4 22.8 L12 16.8 L5.6 22.8 L2.4 19.6 Z") + _ixW("M12 1.8 L2.4 11 L4 12.6 L12 5 Z"); },
+    swords: c => { const u = _ixId(c), b = '<path d="M2.2 1.8 L6.8 2.8 L17.4 13.6 L14.6 16.4 L3.6 6.4 Z" fill="url(#ixb-' + u + ')"/><path d="M2.2 1.8 L14.6 16.4 L3.6 6.4 Z" fill="#ffffff" opacity="0.65"/><path d="M12.6 17.8 L18.8 11.6 L20.4 13.2 L18.6 15.4 L22.4 19.4 L19.6 22.2 L15.6 18.4 L14.2 19.4 Z" fill="url(#ixd-' + u + ')"/>', s = '<path d="M2.2 1.8 L6.8 2.8 L17.4 13.6 L18.8 11.6 L20.4 13.2 L18.6 15.4 L22.4 19.4 L19.6 22.2 L15.6 18.4 L14.2 19.4 L12.6 17.8 L14.6 16.4 L3.6 6.4 Z" fill="#070b18" stroke="#070b18" stroke-width="1.6" stroke-linejoin="round" opacity="0.62"/>'; return '<g transform="matrix(-1 0 0 1 24 0)">' + s + b + '</g>' + s + b; },
+    passive: c => { const u = _ixId(c); return _ixTube(u, "M2.4 12 C2.4 8.4 21.6 8.4 21.6 12 C21.6 15.6 2.4 15.6 2.4 12 Z", 1.5) + '<g transform="rotate(62 12 12)">' + _ixTube(u, "M2.4 12 C2.4 8.4 21.6 8.4 21.6 12 C21.6 15.6 2.4 15.6 2.4 12 Z", 1.5) + '</g><g transform="rotate(-62 12 12)">' + _ixTube(u, "M2.4 12 C2.4 8.4 21.6 8.4 21.6 12 C21.6 15.6 2.4 15.6 2.4 12 Z", 1.5) + '</g><circle cx="12" cy="12" r="3.6" fill="url(#ixo-' + u + ')"/>' + _ixDot(10.9, 10.8, 1); },
+    stats: c => { const u = _ixId(c), b = (x, y) => _ixGem(u, "M" + x + " 22 V" + y + " H" + (x + 5) + " V22 Z", 0.5) + _ixW("M" + (x + 0.8) + " " + (y + 0.8) + " H" + (x + 2.4) + " V20 H" + (x + 0.8) + " Z"); return b(2, 13) + b(9.5, 7.6) + b(17, 2); },
+    info: c => { const u = _ixId(c), d = "M4 2.4 H20 C21 2.4 21.8 3.2 21.8 4.2 V19.8 C21.8 20.8 21 21.6 20 21.6 H4 C3 21.6 2.2 20.8 2.2 19.8 V4.2 C2.2 3.2 3 2.4 4 2.4 Z"; return _ixGem(u, d) + '<path d="M4.6 5 H11.4 V13 H4.6 Z" fill="#070b18" opacity="0.6"/><circle cx="8" cy="7.8" r="1.6" fill="url(#ixl-' + u + ')"/><path d="M5.2 13 C5.4 10.8 6.6 9.9 8 9.9 C9.4 9.9 10.6 10.8 10.8 13 Z" fill="url(#ixl-' + u + ')"/>' + _ixLine("M14 6.4 H19 M14 9.8 H19 M5 16 H19 M5 18.8 H15", "#ffffff", 1.4, 0.92) + _ixW("M3 4.2 C3 3.6 3.4 3.2 4 3.2 H20 L3 9 Z", 0.5); },
+    deck: c => { const u = _ixId(c), q = (y, d) => _ixGem(u, "M12 " + y + " L22 " + (y + 5) + " L12 " + (y + 10) + " L2 " + (y + 5) + " Z", 0.6); return q(12) + q(7.2) + q(2) + _ixW("M12 2 L22 7 L2 7 Z") + '<path d="M12 4.8 L14.6 7 L12 9.2 L9.4 7 Z" fill="#070b18" opacity="0.5"/>'; },
+    hand: c => { const u = _ixId(c), d = "M8 3.2 H16 C16.8 3.2 17.4 3.8 17.4 4.6 V18.6 C17.4 19.4 16.8 20 16 20 H8 C7.2 20 6.6 19.4 6.6 18.6 V4.6 C6.6 3.8 7.2 3.2 8 3.2 Z", k = a => '<g transform="rotate(' + a + ' 12 22)">' + _ixGem(u, d, 0.55) + '</g>'; return '<g transform="translate(0 1) scale(0.94) translate(0.8 0)">' + k(-24) + k(24) + k(0) + _ixW("M7.6 4.6 H16.2 L7.6 12 Z") + '<path d="M12 8 L14.4 11.6 L12 15.2 L9.6 11.6 Z" fill="#070b18" opacity="0.5"/></g>'; },
+    draw: c => { const u = _ixId(c), d = "M5.6 6.4 H18.4 C19.4 6.4 20 7 20 8 V21 C20 22 19.4 22.6 18.4 22.6 H5.6 C4.6 22.6 4 22 4 21 V8 C4 7 4.6 6.4 5.6 6.4 Z"; return _ixGem(u, d) + _ixGem(u, "M12 0.8 L18.4 7.4 H14.4 V16 H9.6 V7.4 H5.6 Z", 0.8) + _ixW("M12 0.8 L5.6 7.4 H9.6 V12 L12 9 Z"); },
+    bank: c => { const u = _ixId(c), d = "M5.4 4 H18.6 C20 4 21 5 21 6.4 V20.2 C21 21.6 20 22.6 18.6 22.6 H5.4 C4 22.6 3 21.6 3 20.2 V6.4 C3 5 4 4 5.4 4 Z"; return _ixGem(u, "M8 1.2 H16 V5 H8 Z", 0.5) + _ixGem(u, d) + '<path d="M5.4 7 H18.6 V19.8 H5.4 Z" fill="#070b18" opacity="0.5"/><path d="M13.6 7.6 L7.4 14.2 H11 L9.9 19.4 L16.6 12.2 H12.6 Z" fill="url(#ixl-' + u + ')"/>' + _ixW("M4 6.4 C4 5.4 4.6 5 5.4 5 H18.6 L4 11 Z", 0.6); },
+    pack: c => { const u = _ixId(c), d = "M4.8 9 C4.8 5 7.6 3.4 12 3.4 C16.4 3.4 19.2 5 19.2 9 L20.4 20.4 C20.5 21.6 19.8 22.4 18.6 22.4 H5.4 C4.2 22.4 3.5 21.6 3.6 20.4 Z"; return _ixTube(u, "M8.6 4.6 V3.6 C8.6 1.4 15.4 1.4 15.4 3.6 V4.6", 1.6) + _ixGem(u, d) + '<path d="M6.6 14 H17.4 V20 H6.6 Z" fill="url(#ixd-' + u + ')" stroke="#ffffff" stroke-width="0.6" stroke-opacity="0.55"/>' + _ixW("M6 9 C6 6 8 4.6 12 4.6 C14 4.6 15.4 5 16.4 5.6 L5.8 11.6 Z") + '<path d="M10.2 12.4 H13.8 V16.2 H10.2 Z" fill="url(#ixl-' + u + ')" stroke="#070b18" stroke-width="0.6"/>'; },
+    quest: c => { const u = _ixId(c), d = "M6 2 H18.4 C20 2 21 3 21 4.6 V7.4 H18.2 V19.6 C18.2 21.2 17 22.4 15.4 22.4 H4.6 C3.4 22.4 2.6 21.6 2.6 20.4 V18 H5 V4 C5 2.8 5.2 2 6 2 Z"; return _ixGem(u, d) + _ixW("M6 3 H17 L6 11 Z", 0.6) + _ixLine("M8.4 7.2 H14.8 M8.4 10.8 H14.8 M8.4 14.4 H12.6", "#0a0f22", 1.5, 0.62); },
+    map: c => { const u = _ixId(c), d = "M2 5 L8.6 2.4 L15.4 5 L22 2.4 V19 L15.4 21.6 L8.6 19 L2 21.6 Z"; return _ixGem(u, d) + '<path d="M8.6 2.4 L15.4 5 V21.6 L8.6 19 Z" fill="url(#ixd-' + u + ')" opacity="0.5"/>' + _ixW("M2 5 L8.6 2.4 V10 L2 13 Z") + _ixW("M15.4 5 L22 2.4 V9 L15.4 12 Z", 0.6) + '<path d="M12 6.4 C14.6 6.4 16 8.2 16 10.2 C16 12.8 12 16.8 12 16.8 C12 16.8 8 12.8 8 10.2 C8 8.2 9.4 6.4 12 6.4 Z" fill="url(#ixl-' + u + ')" stroke="#070b18" stroke-width="0.7"/><circle cx="12" cy="10.2" r="1.5" fill="#070b18" opacity="0.75"/>'; },
+    cog: c => {
+        const u = _ixId(c);
+        let d = "";
+        for (let i = 0; i < 8; i++) {
+            const a = i * Math.PI / 4, p = (r, t) => (12 + r * Math.cos(a + t)).toFixed(1) + " " + (12 + r * Math.sin(a + t)).toFixed(1);
+            d += (i ? "L" : "M") + p(8, -0.3) + "L" + p(10.9, -0.19) + "L" + p(10.9, 0.19) + "L" + p(8, 0.3);
+        }
+        d += "Z";
+        return _ixGem(u, d) + _ixW("M12 1.4 L12 9 L5.4 9 L2 9 Z", 0.5) + '<circle cx="12" cy="12" r="4.5" fill="#070b18" opacity="0.7"/><circle cx="12" cy="12" r="3.1" fill="url(#ixo-' + u + ')"/>' + _ixDot(11, 10.9, 0.8);
+    },
+    lock: c => { const u = _ixId(c); return _ixTube(u, "M7.4 11 V7.6 C7.4 1.6 16.6 1.6 16.6 7.6 V11", 2.6) + _ixGem(u, "M5.6 10 H18.4 C19.6 10 20.4 10.8 20.4 12 V20.4 C20.4 21.6 19.6 22.6 18.4 22.6 H5.6 C4.4 22.6 3.6 21.6 3.6 20.4 V12 C3.6 10.8 4.4 10 5.6 10 Z") + _ixW("M4.8 12.2 C4.8 11.4 5.2 11 5.8 11 H18 L4.8 16.4 Z") + '<circle cx="12" cy="15.4" r="1.8" fill="#070b18" opacity="0.8"/><path d="M11.2 16 H12.8 L13.2 19.4 H10.8 Z" fill="#070b18" opacity="0.8"/>'; },
+    flag: c => { const u = _ixId(c); return _ixTube(u, "M5 2.6 V22", 2.2) + _ixGem(u, "M6.4 3.6 C10.6 1.6 13.8 6 21.4 3.4 L19 9 L21.4 14.8 C13.8 17.4 10.6 13 6.4 15 Z") + _ixW("M6.4 3.6 C10.6 1.6 13.8 6 21.4 3.4 L19.8 7.2 C13.6 9.4 10.4 5.4 6.4 7.4 Z"); },
+    log: c => { const u = _ixId(c), b = (y, w) => _ixGem(u, "M6.6 " + y + " H" + w + " V" + (y + 4) + " H6.6 Z", 0.5) + _ixGem(u, "M1.6 " + y + " H5 V" + (y + 4) + " H1.6 Z", 0.5); return b(3, 22.4) + b(10, 19) + b(17, 21) + _ixW("M6.6 3 H22.4 L6.6 5 Z"); },
+    end: c => { const u = _ixId(c); return _ixGem(u, "M2.6 3.6 C2.6 2.4 3.8 1.8 4.8 2.4 L12.6 10.4 V3.6 C12.6 2.4 13.8 1.8 14.8 2.4 L22 10.6 C22.8 11.4 22.8 12.6 22 13.4 L14.8 21.6 C13.8 22.2 12.6 21.6 12.6 20.4 V13.6 L4.8 21.6 C3.8 22.2 2.6 21.6 2.6 20.4 Z") + _ixW("M3.6 4 L12 12 L3.6 12 Z") + _ixW("M13.6 4 L21 12 L13.6 12 Z"); },
+    recruit: c => { const u = _ixId(c), d = "M12 1.6 C16.6 1.6 20 8.6 20 14 C20 19.2 16.6 22.6 12 22.6 C7.4 22.6 4 19.2 4 14 C4 8.6 7.4 1.6 12 1.6 Z"; return _ixGem(u, d) + _ixW("M5.8 13 C6 8.6 8.6 3.6 12 3.4 C10.4 6 9 9.4 8.6 13.6 Z") + _ixLine("M12 9.6 V17.6 M8 13.6 H16", "#070b18", 3.6, 0.5) + _ixLine("M12 9.6 V17.6 M8 13.6 H16", "#ffffff", 2.2); },
+    squad: c => { const u = _ixId(c), h = (x, y) => _ixGem(u, "M" + x + " " + y + " l4.6 2.65 v5.3 l-4.6 2.65 l-4.6 -2.65 v-5.3 Z", 0.55) + _ixW("M" + x + " " + (y + 0.8) + " l3.8 2.2 l-7.6 4.2 v-4.2 Z"); return h(12, 1) + h(6.6, 11.8) + h(17.4, 11.8); },
+    trophy: c => { const u = _ixId(c); return _ixTube(u, "M6 4.6 H2.6 C2.6 9 4.6 11 7.4 11.4 M18 4.6 H21.4 C21.4 9 19.4 11 16.6 11.4", 1.6) + _ixGem(u, "M5.6 2 H18.4 C18.4 9 16.6 13.6 13.4 14.8 V18.2 H17 V22.4 H7 V18.2 H10.6 V14.8 C7.4 13.6 5.6 9 5.6 2 Z") + _ixW("M7 3.2 H11 V13 C8.6 11.6 7.2 8 7 3.2 Z"); },
+    creature: c => { const u = _ixId(c), d = "M12 3.8 C18 3.8 21.8 7.4 21.8 12.8 C21.8 18.6 18.4 22 12 22 C5.6 22 2.2 18.6 2.2 12.8 C2.2 7.4 6 3.8 12 3.8 Z"; return _ixTube(u, "M7 6 L4.4 1.8 M17 6 L19.6 1.8", 2) + _ixGem(u, d) + _ixW("M4.2 11.6 C4.6 7.8 7.6 5.4 12 5.4 C15.4 5.4 18 6.8 19.2 9 C13.4 7.6 8.4 8.4 4.2 11.6 Z") + '<path d="M6.4 10.6 H17.6 C18.8 10.6 19.4 11.4 19.2 12.6 L18.6 15.4 C18.4 16.4 17.8 17 16.8 17 H7.2 C6.2 17 5.6 16.4 5.4 15.4 L4.8 12.6 C4.6 11.4 5.2 10.6 6.4 10.6 Z" fill="#070b18" opacity="0.88"/>' + _ixLine("M7.8 14.4 L10.4 13.4 M16.2 14.4 L13.6 13.4", "#ffffff", 1.9); },
+    wing: c => { const u = _ixId(c); return _ixGem(u, "M21.6 2 C13 2.4 6 5.6 1.6 11.4 C5 11.6 6.8 11.2 8.4 10.6 C6.6 13 5.6 14.6 5 16.4 C8 16 10 15.2 11.6 14.2 C10.6 16.8 10.2 19 10.2 22 C17.8 18.6 22 11.6 21.6 2 Z") + _ixW("M21 2.8 C13.4 3.4 7.4 6 3.4 10.6 C9.8 9.6 16 6.6 21 2.8 Z") + _ixLine("M19.6 4.8 C16.4 8.4 12.6 10.4 8.4 10.6 M19.2 8 C17 11.4 14.4 13.4 11.6 14.2", "#070b18", 1.1, 0.5); },
+    eye: c => { const u = _ixId(c), d = "M1 12 C4.4 5.6 8 3.4 12 3.4 C16 3.4 19.6 5.6 23 12 C19.6 18.4 16 20.6 12 20.6 C8 20.6 4.4 18.4 1 12 Z"; return _ixGem(u, d) + _ixW("M2.8 11.4 C5.8 6.6 8.8 4.8 12 4.8 C15.2 4.8 17.8 6.4 20.4 9.8 C14.6 8 8 8.6 2.8 11.4 Z") + '<circle cx="12" cy="12" r="5" fill="#070b18" opacity="0.85"/><circle cx="12" cy="12" r="3.3" fill="url(#ixo-' + u + ')"/>' + _ixDot(10.6, 10.4, 1.2); },
+    burst: c => { const u = _ixId(c), d = "M12.6 0.8 L14.8 6.2 L20.4 3.4 L18.4 9 L23.4 11.2 L18.6 14 L21.4 19.8 L15.4 18 L13.4 23.4 L10.4 18.4 L4.8 21.4 L6 15.6 L0.8 13.4 L5.8 10.4 L2.6 4.8 L8.8 6.6 Z"; return _ixGem(u, d) + '<path d="M12.4 6.6 L13.8 9.8 L17.2 8.6 L15.8 11.8 L18.2 13.6 L14.8 14.4 L14 17.8 L11.6 15.2 L8.2 16.6 L9 13.2 L6.4 11.4 L9.8 10.4 Z" fill="url(#ixl-' + u + ')"/>' + _ixDot(12.2, 12.1, 1.4); },
+    scales: c => { const u = _ixId(c), pan = x => _ixTube(u, "M" + (x - 3.6) + " 13.4 L" + x + " 5.8 L" + (x + 3.6) + " 13.4", 0.9) + _ixGem(u, "M" + (x - 4.4) + " 13.2 H" + (x + 4.4) + " C" + (x + 4) + " 17 " + (x + 2.2) + " 18.4 " + x + " 18.4 C" + (x - 2.2) + " 18.4 " + (x - 4) + " 17 " + (x - 4.4) + " 13.2 Z", 0.6); return _ixTube(u, "M12 3 V20.6 M4.8 5.6 H19.2", 1.9) + pan(5.6) + pan(18.4) + _ixGem(u, "M7.4 20 H16.6 V22.8 H7.4 Z", 0.6) + '<circle cx="12" cy="3.4" r="2.3" fill="url(#ixo-' + u + ')"/>'; },
+    brawler: c => _ixSym(_ixId(c), "basic"),
+    mage: c => { const u = _ixId(c), d = "M12 0.8 C12.9 7.4 16.6 11.1 23.2 12 C16.6 12.9 12.9 16.6 12 23.2 C11.1 16.6 7.4 12.9 0.8 12 C7.4 11.1 11.1 7.4 12 0.8 Z", s = "M19.4 1.4 C19.7 3.4 20.6 4.3 22.6 4.6 C20.6 4.9 19.7 5.8 19.4 7.8 C19.1 5.8 18.2 4.9 16.2 4.6 C18.2 4.3 19.1 3.4 19.4 1.4 Z"; return _ixTube(u, "M12 5.4 A6.6 6.6 0 1 0 12 18.6 A6.6 6.6 0 1 0 12 5.4 Z", 1.3) + _ixGem(u, d, 0.6) + '<circle cx="12" cy="12" r="2.6" fill="url(#ixo-' + u + ')"/>' + _ixDot(11.4, 11.2, 1) + _ixGem(u, s, 0.4); },
+    technician: c => {
+        const u = _ixId(c), g = (cx, cy, r0, r1, n, t0) => { let d = ""; for (let i = 0; i < n; i++) {
+            const a = t0 + i * 2 * Math.PI / n, w = Math.PI / n, p = (r, t) => (cx + r * Math.cos(a + t)).toFixed(1) + " " + (cy + r * Math.sin(a + t)).toFixed(1);
+            d += (i ? "L" : "M") + p(r0, -w * 0.78) + "L" + p(r1, -w * 0.46) + "L" + p(r1, w * 0.46) + "L" + p(r0, w * 0.78);
+        } return d + "Z"; };
+        return _ixGem(u, g(17.6, 17.4, 3.9, 5.9, 7, 0.2), 0.5) + '<circle cx="17.6" cy="17.4" r="1.7" fill="#070b18" opacity="0.8"/>' + _ixGem(u, g(9.2, 9.2, 6.2, 8.8, 8, 0), 0.55) + _ixW("M9.2 1 L9.2 7 L3 7 L1 8 Z", 0.6) + '<circle cx="9.2" cy="9.2" r="3.5" fill="#070b18" opacity="0.72"/><circle cx="9.2" cy="9.2" r="2.3" fill="url(#ixo-' + u + ')"/>' + _ixDot(8.5, 8.4, 0.7);
+    },
 };
+const CLASS_ICON = { brawler: "brawler", sniper: "mage", camper: "technician" };
 const ICON_IDS = Object.keys(ICONS);
-const ELEMENT_ICON = { fire: "fire", electric: "electric", ice: "ice", flux: "flux", core: "core", toxic: "toxic", blossom: "bloom", water: "water", ground: "ground" };
+const ELEMENT_ICON = { fire: "fire", electric: "electric", ice: "ice", flux: "flux", core: "core", toxic: "toxic", blossom: "bloom", water: "water", ground: "ground", none: "neutral" };
+function symbolSVG(id, colour, size) {
+    const c = colour || "#ffffff", s = size || 18, art = _ixSym(_ixId(c), id);
+    if (!art)
+        return "";
+    _ixNeed(c);
+    return '<svg class="ix-icon ix-sym" data-c="' + c + '" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" aria-hidden="true">' + art + '</svg>';
+}
 function iconSVG(id, colour, size, title) {
     const f = ICONS[id];
     if (!f)
         return "";
     const s = size || 18;
-    return '<svg class="ix-icon" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" aria-hidden="' + (title ? "false" : "true") + '"'
+    _ixNeed(colour || "#0f8");
+    return '<svg class="ix-icon" data-ix="' + id + '" data-c="' + (colour || "#0f8") + '" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" aria-hidden="' + (title ? "false" : "true") + '"'
         + (title ? ' role="img" aria-label="' + String(title).replace(/"/g, "&quot;") + '"' : "") + '>'
         + f(colour || "#0f8") + '</svg>';
 }
+const HUD_GEMS = { btnQuests: ["quest", "#ffd84a", 24], zoneMap: ["map", "#5ff0ff", 24], btnSettings: ["cog", "#b9c8e8", 24], btnPack: ["pack", "#4fe3c4", 34], kitCards: ["hand", "#8fb4ff", 34] };
+function shardMarks(el) {
+    if (!el || typeof glassOn !== "function" || !glassOn() || typeof document === "undefined" || !document.createTreeWalker)
+        return;
+    const w = document.createTreeWalker(el, 4), at = [];
+    while (w.nextNode()) {
+        const t = w.currentNode;
+        if (t.data.indexOf("\u25c6") >= 0 && !(t.parentNode && t.parentNode.className === "ix-sh"))
+            at.push(t);
+    }
+    for (const t of at) {
+        const f = document.createDocumentFragment();
+        for (const p of t.data.split(/(\u25c6)/)) {
+            if (!p)
+                continue;
+            if (p !== "\u25c6") {
+                f.appendChild(document.createTextNode(p));
+                continue;
+            }
+            const i = document.createElement("i");
+            i.className = "ix-sh";
+            i.textContent = p;
+            f.appendChild(i);
+        }
+        t.parentNode.replaceChild(f, t);
+    }
+}
+function hudGemsPut() {
+    if (typeof document === "undefined" || !document.getElementById)
+        return;
+    {
+        const r = document.documentElement;
+        if (r && r.style && r.style.setProperty)
+            for (const [k, i, col] of [["--ix-roster", "creature", "#c9a8ff"], ["--ix-shard", "shard", "#ffcf3a"]])
+                r.style.setProperty(k, 'url("data:image/svg+xml,' + encodeURIComponent(iconPicture(i, col, 72)) + '")');
+    }
+    for (const id in HUD_GEMS) {
+        const b = document.getElementById(id);
+        if (!b || !b.insertAdjacentHTML || !b.querySelector || b.querySelector(".ix-hud"))
+            continue;
+        const g = HUD_GEMS[id], old = b.querySelector("svg");
+        if (!old || !old.insertAdjacentHTML)
+            continue;
+        old.classList.add("ix-old");
+        old.insertAdjacentHTML("afterend", '<span class="ix-hud" aria-hidden="true">' + iconSVG(g[0], g[1], g[2]) + "</span>");
+    }
+}
+function iconPicture(id, colour, px) { const c = colour || "#0f8"; return ICONS[id] ? '<svg xmlns="http://www.w3.org/2000/svg" width="' + px + '" height="' + px + '" viewBox="0 0 24 24"><defs>' + _IX_GLOSS + _ixPaint(c) + '</defs>' + ICONS[id](c) + '</svg>' : ""; }
 const _iconCanvases = new Map();
 function iconCanvas(id, colour, size) {
     const key = id + "|" + colour + "|" + size;
@@ -651,7 +825,7 @@ function iconCanvas(id, colour, size) {
         if (!Img || typeof document === "undefined" || !document.createElement || !ICONS[id])
             return null;
         const S = Math.max(4, Math.round(size * 2));
-        const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + S + '" height="' + S + '" viewBox="0 0 24 24">' + ICONS[id](colour) + '</svg>';
+        const svg = iconPicture(id, colour, S);
         const img = new Img();
         img.onload = () => {
             try {
@@ -708,8 +882,9 @@ catch (e) { }
 /* js/uikit.js */
 const UI_FONT = '"DejaVu Sans","Segoe UI",system-ui,sans-serif';
 const UI_TEAL = "#19e6c1", UI_GOLD = "#ffe733", UI_VIOLET = "#a64dff", UI_ICE = "#8fe3ff", UI_RED = "#ff4a1c", UI_INK = "#05070f";
-function uiFont(px) { return "italic 900 " + Math.round(px) + "px " + UI_FONT; }
-function uiMono(px) { return "bold " + Math.round(px) + "px monospace"; }
+function _uiGl() { return typeof glassOn === "function" && glassOn(); }
+function uiFont(px) { return _uiGl() ? "italic 800 " + Math.round(px) + 'px "GL Saira",' + UI_FONT : "italic 900 " + Math.round(px) + "px " + UI_FONT; }
+function uiMono(px) { return _uiGl() ? "600 " + (Math.round(px) + 1) + 'px "GL Saira",' + UI_FONT : "bold " + Math.round(px) + "px monospace"; }
 function uiScale() { return typeof canvas !== "undefined" && canvas.width < 600 ? 1.0 : 1.15; }
 function uiSlabPath(x, y, w, h) {
     const s = Math.min(10, h * 0.2);
@@ -720,8 +895,71 @@ function uiSlabPath(x, y, w, h) {
     ctx.lineTo(x, y + h);
     ctx.closePath();
 }
+function _uiGlassSlab(x, y, w, h, col, on, fill, dim) {
+    const s = Math.min(9, h * 0.16), r = Math.min(8, h * 0.2), P = (i) => {
+        const a = x + i, b = y + i, W = w - 2 * i, H = h - 2 * i, q = Math.max(2, r - i);
+        ctx.beginPath();
+        ctx.moveTo(a + s + q, b);
+        ctx.arcTo(a + W, b, a + W - s, b + H, q);
+        ctx.arcTo(a + W - s, b + H, a, b + H, q);
+        ctx.arcTo(a, b + H, a + s, b, q);
+        ctx.arcTo(a + s, b, a + W, b, q);
+        ctx.closePath();
+    };
+    ctx.save();
+    if (dim)
+        ctx.globalAlpha = 0.45;
+    P(0);
+    let g = ctx.createLinearGradient(0, y, 0, y + h);
+    if (on) {
+        g.addColorStop(0, "#ffffff");
+        g.addColorStop(0.16, col);
+        g.addColorStop(1, col);
+        ctx.fillStyle = g;
+        ctx.fill();
+    }
+    else {
+        ctx.fillStyle = "rgba(10,20,44,0.72)";
+        ctx.fill();
+        g.addColorStop(0, "rgba(255,255,255,0.40)");
+        g.addColorStop(0.48, "rgba(255,255,255,0.10)");
+        g.addColorStop(0.5, "rgba(255,255,255,0.02)");
+        g.addColorStop(1, "rgba(120,170,255,0.14)");
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.globalAlpha *= 0.16;
+        ctx.fillStyle = col;
+        ctx.fill();
+        ctx.globalAlpha = dim ? 0.45 : 1;
+    }
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = "rgba(255,255,255,0.16)";
+    const c = x + Math.min(w * 0.16, 46), t = Math.min(w * 0.14, 34);
+    ctx.beginPath();
+    ctx.moveTo(c + s * 2, y);
+    ctx.lineTo(c + s * 2 + t, y);
+    ctx.lineTo(c + t - s, y + h);
+    ctx.lineTo(c - s, y + h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    P(0.8);
+    ctx.lineWidth = 1.8;
+    g = ctx.createLinearGradient(x, y, x + w, y + h);
+    g.addColorStop(0, "#ffffff");
+    g.addColorStop(0.3, col);
+    g.addColorStop(1, col);
+    ctx.strokeStyle = g;
+    ctx.stroke();
+    ctx.restore();
+}
 function uiSlab(x, y, w, h, col, on, fill, dim) {
     col = col || UI_TEAL;
+    if (typeof glassOn === "function" && glassOn()) {
+        _uiGlassSlab(x, y, w, h, col, on, fill, dim);
+        return;
+    }
     ctx.save();
     if (dim)
         ctx.globalAlpha = 0.4;
@@ -749,8 +987,57 @@ function uiSlab(x, y, w, h, col, on, fill, dim) {
     ctx.stroke();
     ctx.restore();
 }
+function _uiGlassPanel(x, y, w, h, col) {
+    const s = Math.min(16, h * 0.05), r = 14, P = i => {
+        const a = x + i, b = y + i, W = w - 2 * i, H = h - 2 * i, q = r - i;
+        ctx.beginPath();
+        ctx.moveTo(a + s + q, b);
+        ctx.arcTo(a + W, b, a + W - s, b + H, q);
+        ctx.arcTo(a + W - s, b + H, a, b + H, q);
+        ctx.arcTo(a, b + H, a + s, b, q);
+        ctx.arcTo(a + s, b, a + W, b, q);
+        ctx.closePath();
+    };
+    ctx.save();
+    P(0);
+    ctx.fillStyle = "rgba(9,18,40,0.86)";
+    ctx.fill();
+    let g = ctx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, "rgba(255,255,255,0.30)");
+    g.addColorStop(Math.min(0.5, 90 / Math.max(1, h)), "rgba(255,255,255,0.05)");
+    g.addColorStop(1, "rgba(110,160,255,0.10)");
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = "rgba(255,255,255,0.09)";
+    const c = x + w * 0.1, t = Math.min(90, w * 0.12), d = h * 0.3;
+    ctx.beginPath();
+    ctx.moveTo(c + d, y);
+    ctx.lineTo(c + d + t, y);
+    ctx.lineTo(c + t, y + h);
+    ctx.lineTo(c, y + h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    P(1);
+    ctx.lineWidth = 2;
+    g = ctx.createLinearGradient(x, y, x + w, y + h);
+    g.addColorStop(0, "#ffffff");
+    g.addColorStop(0.25, col);
+    g.addColorStop(1, "#5a7cff");
+    ctx.strokeStyle = g;
+    ctx.stroke();
+    ctx.restore();
+}
 function uiPanel(x, y, w, h, col, title, titleSize) {
     col = col || UI_TEAL;
+    if (typeof glassOn === "function" && glassOn()) {
+        _uiGlassPanel(x, y, w, h, col);
+        if (title)
+            uiText(title, x + 26, y + (titleSize || 30) * 0.95 + 8, titleSize || 30, "#ffffff", "left");
+        return;
+    }
     ctx.save();
     const s = Math.min(18, h * 0.05);
     ctx.beginPath();
@@ -9417,7 +9704,7 @@ function drawFloatingTexts() {
         const _dy = isBanner(t) ? (_row++) * 18 : 0;
         const [tx, ty] = floatingTextScreen(t);
         ctx.globalAlpha = alpha;
-        const font = t.size ? `bold ${t.size}px monospace` : "bold 13px monospace";
+        const font = typeof glassOn === "function" && glassOn() ? `italic 800 ${(t.size || 13) + 2}px "GL Saira", "Segoe UI", system-ui, sans-serif` : t.size ? `bold ${t.size}px monospace` : "bold 13px monospace";
         if (stamp) {
             cachedText(String(t.text), font, "#000", tx + 1, ty + 1 + _dy);
             cachedText(String(t.text), font, t.color, tx, ty + _dy);
@@ -17417,6 +17704,8 @@ const SHARD_ICON_SVG = (function () {
         + place(tall, 36, 92, 0.86, -6, 0.88) + place(tall, 64, 94, 0.74, 9, 0) + place(chunk, 52, 96, 0.34, 0, 0) + '</svg>';
 })();
 function buildShardGems() {
+    if (typeof hudGemsPut === "function")
+        hudGemsPut();
     if (typeof document === "undefined" || !document.getElementById)
         return;
     const host = document.getElementById("shardGems");
@@ -18183,8 +18472,17 @@ function ccRender() {
         const cost = typeof recruitPrice === "function" ? recruitPrice() : typeof RECRUIT_COST !== "undefined" ? RECRUIT_COST : 30, can = shardCount >= cost;
         rec.classList.toggle("dim", !can);
         const rs = rec.querySelector(".cc-rs");
-        if (rs)
-            rs.textContent = cost ? "\u25c6" + cost : "FREE";
+        const rt = cost ? "\u25c6" + cost : "FREE";
+        if (rs && rs.textContent !== rt) {
+            rs.textContent = rt;
+            if (gl && typeof shardMarks === "function")
+                shardMarks(rs);
+        }
+        const rl = rec.querySelector(".cc-rl");
+        if (rl && gl && !rl._gem && typeof iconSVG === "function") {
+            rl._gem = true;
+            rl.innerHTML = iconSVG("recruit", "#4dffa6", 22) + "RECRUIT";
+        }
     }
     const sum = document.getElementById("ccSummary");
     if (sum)
@@ -18261,6 +18559,8 @@ function ccRender() {
                     _ccDrawSettings(side);
                 else
                     _ccDrawSide(side);
+                if (gl && typeof shardMarks === "function")
+                    shardMarks(side);
             }
             catch (e) { }
             side.scrollTop = keep;
@@ -18435,6 +18735,14 @@ function _ccDrawGrid(grid) {
                 sec.style.setProperty("--c", g.col);
                 const h = _ccEl("div", "cc-group-h");
                 h.title = g.label + " · " + g.rows.length + (g.rows.length === 1 ? " FOLLOWER" : " FOLLOWERS");
+                {
+                    const u0 = g.rows[0] && g.rows[0].unit, gi = !u0 ? "" : _ccGroup === "class" ? _ccClassGem(u0.role, 24) : _ccGroup === "element" ? _ccElGem(u0.element, 24) : "";
+                    if (gi) {
+                        const ig = _ccEl("i", "ccg-h");
+                        ig.innerHTML = gi;
+                        h.appendChild(ig);
+                    }
+                }
                 h.appendChild(_ccEl("b", null, g.label));
                 h.appendChild(_ccEl("span", null, String(g.rows.length)));
                 sec.appendChild(h);
@@ -18647,7 +18955,19 @@ function _ccUpdateCard(card, r) {
             no.textContent = n;
     }
     _ccNameSet(card.querySelector(".cc-name"), r.name);
-    card.querySelector(".cc-sub").textContent = _ccElLabel(r.element) + " · LV " + r.level + " · HP " + Math.max(0, Math.round(r.unit.health || 0)) + "/" + Math.max(1, Math.round(r.unit.maxHealth || 1));
+    {
+        const s = card.querySelector(".cc-sub"), hp = Math.max(0, Math.round(r.unit.health || 0)) + "/" + Math.max(1, Math.round(r.unit.maxHealth || 1)), t = _ccElLabel(r.element) + " · LV " + r.level + " · HP " + hp, eg = ccCarousel() ? _ccElGem(r.element, 17) : "";
+        if (!eg) {
+            s._sig = null;
+            s.textContent = t;
+        }
+        else if (s._sig !== t) {
+            s._sig = t;
+            s.innerHTML = '<span class="ccg-el">' + eg + "<b></b></span><span>LV " + r.level + '</span><span class="ccg-hp">' + _ccGem("heart", "#ff4d6d", 14) + "<b>" + hp + "</b></span>";
+            s.querySelector("b").textContent = _ccElLabel(r.element);
+            s.setAttribute("aria-label", t);
+        }
+    }
     {
         const bar = card.querySelector(".cc-bar"), u = r.unit, hpN = Math.max(0, Math.round(u.health || 0)), mxN = Math.max(1, Math.round(u.maxHealth || 1)), cls = "cc-bar" + (r.hp > 0.5 ? "" : r.hp > 0.25 ? " mid" : " low");
         bar.querySelector("i").style.width = Math.round(r.hp * 100) + "%";
@@ -18701,7 +19021,22 @@ function _ccUpdateCard(card, r) {
     if (tags._sig !== sig) {
         tags._sig = sig;
         tags.textContent = "";
-        want.forEach(w => tags.appendChild(_ccEl("span", "cc-tag " + w.toLowerCase(), w)));
+        want.forEach(w => {
+            const G = ccCarousel() && ccGlass() ? CC_STYLE_GEM[w] : null;
+            if (!G) {
+                if (ccCarousel() && ccGlass() && /^(BRAWL|MAGE|TECH)$/.test(w))
+                    return;
+                tags.appendChild(_ccEl("span", "cc-tag " + w.toLowerCase(), w));
+                return;
+            }
+            const e = _ccEl("span", "cc-tag " + w.toLowerCase() + (G[0] ? "" : " bare"));
+            e.innerHTML = _ccGem(G[1], G[2], 14);
+            if (G[0])
+                e.appendChild(_ccEl("b", null, G[0]));
+            e.title = G[3] || G[0];
+            e.setAttribute("aria-label", e.title);
+            tags.appendChild(e);
+        });
     }
     const key = r.unit.evolved + "|" + r.unit.element;
     if (card._thumbKey !== key) {
@@ -18716,6 +19051,11 @@ function _ccUpdateCard(card, r) {
         }
     }
 }
+const CC_STAT_GEM = { HEALTH: ["heart", "#ff4d6d"], STRENGTH: ["fist", "#ff7a3d"], SPEED: ["wing", "#4dffa6"], DEFENSE: ["shield", "#8fb4ff"], "SP. ATTACK": ["burst", "#ffb03a"], ACCURACY: ["aim", "#5ff0ff"], INTELLIGENCE: ["brain", "#c58bff"], XP: ["up", "#9ca8ff"], EVOLVES: ["star", "#ffd84a"] };
+const CC_STYLE_GEM = { TANK: ["TANK", "shield", "#7fb8ff"], CAUT: ["CAUTIOUS", "eye", "#4dffc0"], RECK: ["RECKLESS", "burst", "#ff7a3d"], BAL: ["BALANCED", "scales", "#ffd84a"], SQUAD: ["SQUAD", "squad", "#19e6c1"], POST: ["POSTED", "map", "#8fe3ff"], HOLD: ["HOLDING", "map", "#8fe3ff"], EVOLVED: ["", "star", "#ffd84a", "EVOLVED"] };
+function _ccGem(id, col, px) { return ccGlass() && typeof iconSVG === "function" ? iconSVG(id, col, px) : ""; }
+function _ccClassGem(role, px) { return typeof CLASS_ICON !== "undefined" ? _ccGem(CLASS_ICON[role] || CLASS_ICON.brawler, typeof CARD_FACE_ROLE !== "undefined" ? CARD_FACE_ROLE[role] || CARD_FACE_ROLE.brawler : "#ff7a4a", px) : ""; }
+function _ccElGem(el, px) { return typeof ELEMENT_ICON !== "undefined" ? _ccGem(ELEMENT_ICON[el || "none"] || ELEMENT_ICON.none, el && el !== "none" ? _ccColour(el) : "#b9c8e8", px) : ""; }
 const CC_CLASS_ICON = { brawler: ["basic", "BRAWLER"], sniper: ["hearth_sigil", "MAGE"], camper: ["forgemaster", "TECHNICIAN"] };
 function _ccStripGlass(card, r) {
     const cls = card.querySelector && card.querySelector(".cc-cls"), eq = card.querySelector && card.querySelector(".cc-eq");
@@ -18736,7 +19076,7 @@ function _ccStripGlass(card, r) {
     const ic = CC_CLASS_ICON[f.role] || CC_CLASS_ICON.brawler, csig = ic[0];
     if (cls._sig !== csig) {
         cls._sig = csig;
-        cls.innerHTML = typeof cardIconSvg === "function" ? cardIconSvg(ic[0]) : "";
+        cls.innerHTML = _ccClassGem(f.role, 34) || (typeof cardIconSvg === "function" ? cardIconSvg(ic[0]) : "");
         cls.title = ic[1];
         cls.setAttribute("aria-label", ic[1]);
     }
@@ -18827,6 +19167,10 @@ function _ccThumb(cv, f) {
     if (im) {
         try {
             const C = d.cell || 144, k = C / 144;
+            if (cv._ccWhole) {
+                evoCellPart(g, im, d.sheet, C, 0, 2, 0, 0, C, C, 0, 0, cv.width, cv.height);
+                return;
+            }
             evoCellPart(g, im, d.sheet, C, 0, 2, (cv.width > 72 ? 17 : 8) * k, (cv.width > 72 ? 13 : 6) * k, (cv.width > 72 ? 110 : 128) * k, (cv.width > 72 ? 112 : 128) * k, 0, 0, cv.width, cv.height);
             return;
         }
@@ -19018,8 +19362,8 @@ function _ccFocusBuild(box) {
     box.textContent = "";
     const arrow = d => { const b = _ccEl("button", "cf-arrow " + (d < 0 ? "prev" : "next")); b.setAttribute("aria-label", d < 0 ? "Previous creature" : "Next creature"); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (d < 0 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7") + '"/></svg>'; _ccClick(b, () => ccFocusStep(d)); return b; };
     const card = _ccEl("div", "cf-card"), art = _ccEl("div", "cf-art"), cv = _ccEl("canvas", "cf-cv");
-    cv.width = 128;
-    cv.height = 128;
+    cv.width = cv.height = ccGlass() ? 288 : 128;
+    cv._ccWhole = ccGlass();
     art.appendChild(cv);
     const lv = _ccEl("span", "cf-lv"), el = _ccEl("span", "cf-el"), sc = _ccEl("span", "cf-sc");
     art.appendChild(lv);
@@ -19037,7 +19381,11 @@ function _ccFocusBuild(box) {
         return; if (typeof energyEvolvePick === "function")
         energyEvolvePick(f, null); });
     const txt = _ccEl("div", "cf-txt"), name = _ccEl("div", "cf-name"), state = _ccEl("span", "cf-state"), bars = _ccEl("div", "cf-bars"), strow = _ccEl("div", "cf-strow");
-    const bar = (cls, k, box) => { const r = _ccEl("div", cls); r._k = k; r.appendChild(_ccEl("span", "cf-k", k)); const i = _ccEl("i"); i.appendChild(_ccEl("b")); r.appendChild(i); r.appendChild(_ccEl("em")); box.appendChild(r); return r; };
+    const bar = (cls, k, box) => { const r = _ccEl("div", cls); r._k = k; const ks = _ccEl("span", "cf-k", k), sg = CC_STAT_GEM[k]; if (sg) {
+        const ig = _ccGem(sg[0], sg[1], 16);
+        if (ig)
+            ks.innerHTML = ig + ks.textContent;
+    } r.appendChild(ks); const i = _ccEl("i"); i.appendChild(_ccEl("b")); r.appendChild(i); r.appendChild(_ccEl("em")); box.appendChild(r); return r; };
     const rows = ["HEALTH", "STRENGTH", "SPEED", "DEFENSE"].concat(CC_MORE_STATS.map(x => x[1]), ["ACCURACY", "INTELLIGENCE"]).map(k => bar("cf-bar", k, bars));
     strow.appendChild(state);
     const xps = ["XP", "EVOLVES"].map(k => bar("cf-xp", k, strow));
@@ -19165,7 +19513,7 @@ function _ccEvoBtn(E, f) {
     E.evoSig = sig;
     b.disabled = !can;
     b.classList.toggle("go", can);
-    b.innerHTML = (can ? CC_EVO_ICON : typeof energyGlyph === "function" ? energyGlyph("lock", "cf-evo-ic") : "") + '<span class="cf-evo-t">EVOLVE</span>' + (sub ? "<small>" + sub + "</small>" : "");
+    b.innerHTML = (typeof iconSVG === "function" && typeof glassOn === "function" && glassOn() ? '<i class="cf-evo-gem">' + iconSVG(can ? "up" : "lock", can ? "#4dffa6" : "#b9c8e8", 24) + "</i>" : can ? CC_EVO_ICON : typeof energyGlyph === "function" ? energyGlyph("lock", "cf-evo-ic") : "") + '<span class="cf-evo-t">EVOLVE</span>' + (sub ? "<small>" + sub + "</small>" : "");
     b.setAttribute("aria-label", can ? "EVOLVE: CHOOSE THE ENERGY CARD TO GIVE UP" : "EVOLVE: " + (why || "NO ENERGY CARDS · THEY COME IN PACKS"));
 }
 function _ccYouHits() { const mx = typeof PLAYER_HITS !== "undefined" ? PLAYER_HITS : 3, hp = typeof health === "number" ? Math.max(0, Math.min(mx, Math.round(health))) : mx; return { hp, mx }; }
@@ -19401,7 +19749,17 @@ function ccShardsUpdate(el, car) {
         return;
     el._sig = sig;
     el.classList.toggle("short", have < cost && !car);
-    el.querySelector(".cc-sh-n").textContent = "\u25c6 " + have;
+    {
+        const n = el.querySelector(".cc-sh-n"), ig = car ? _ccGem("shard", "#ffcf3a", 24) : "";
+        if (!ig) {
+            n._sig = null;
+            n.textContent = "\u25c6 " + have;
+        }
+        else if (n._sig !== have) {
+            n._sig = have;
+            n.innerHTML = ig + "<b>" + have + "</b>";
+        }
+    }
     el.querySelector(".cc-sh-c").textContent = car ? "YOUR SHARDS" : !cost ? "YOUR FIRST RECRUIT IS FREE" : have < cost ? "NEED " + (cost - have) + " MORE" : cost + " EACH \u00b7 " + n + " AFFORDABLE";
 }
 function _ccSqSig() {
@@ -21090,7 +21448,12 @@ function _cdCollGrid(box, order, pos) {
         t.style.setProperty("--c", _cdKindCol(c));
         t.setAttribute("aria-label", c.name + " · " + equipKindLabel(c) + " · " + equipRarityLabel(c) + " · " + _CD_INFO_STATE[st]);
         t.appendChild(_cdCard(c, st));
-        t.appendChild(_cdEl("span", "cd-tilefoot", equipRarityLabel(c) + " · " + (st === "hand" ? "IN HAND ✓" : st === "found" ? "FOUND ★" : st === "locked" ? "LOCKED ◆" + EQUIP.unlockCost : worn ? "WORN BY " + worn : "YOURS")));
+        const ft = _cdEl("span", "cd-tilefoot"), ig = st === "locked" ? _cdGem("lock", "#b9c8e8", 12) : st === "found" ? _cdGem("star", "#ffd84a", 12) : "", fs = _cdEl("span", null, st === "hand" ? "IN HAND ✓" : st === "found" ? "FOUND" : st === "locked" ? "◆" + EQUIP.unlockCost : worn ? "WORN BY " + worn : "YOURS");
+        if (ig)
+            fs.insertAdjacentHTML("afterbegin", ig);
+        ft.appendChild(_cdEl("b", null, equipRarityLabel(c)));
+        ft.appendChild(fs);
+        t.appendChild(ft);
         t._words = (c.name + " " + equipKindLabel(c) + " " + equipRarityLabel(c) + " " + (c.text || "")).toLowerCase();
         _cdClick(t, () => pick(c.id));
         grid.appendChild(t);
@@ -21150,6 +21513,16 @@ function _cdCollGrid(box, order, pos) {
         fill();
     return box;
 }
+const _CD_TAB_GEM = { cards: ["hand", "#5ff0ff"], shop: ["booster", "#ffb03a"], decks: ["deck", "#8fb4ff"], formations: ["squad", "#4dffa6"], options: ["core", "#19e6c1"], packs: ["booster", "#ffb03a"], singles: ["hand", "#5ff0ff"], sell: ["shard", "#ffcf3a"] };
+function _cdInGlass() { return _cdGlassShop() || _cdGlassDeck() || _cdGlassCards(); }
+function _cdGem(id, col, px) { return _cdInGlass() && typeof iconSVG === "function" ? iconSVG(id, col, px) : ""; }
+function _cdTabWords(k, t) { const g = _CD_TAB_GEM[k], ig = g ? _cdGem(g[0], g[1], 20) : "", e = _cdEl("span", "cd-tl", t); if (ig)
+    e.insertAdjacentHTML("afterbegin", ig); return e; }
+function _cdShardsSay(el) { const n = typeof shardCount === "number" ? shardCount : 0, ig = _cdGem("shard", "#ffcf3a", 24), k = (ig ? "g" : "") + n; if (el._n === k)
+    return; el._n = k; if (ig)
+    el.innerHTML = ig + "<b>" + n + "</b>";
+else
+    el.textContent = "\u25c6 " + n; }
 function _cdTabs(nOwned) {
     const bar = _cdEl("div", "cd-tabs");
     bar.setAttribute("role", "tablist");
@@ -21160,7 +21533,7 @@ function _cdTabs(nOwned) {
             b.setAttribute("role", "tab");
             b.setAttribute("aria-selected", _cdShopTab === k ? "true" : "false");
             b.setAttribute("data-shop", k);
-            b.appendChild(_cdEl("span", "cd-tl", t));
+            b.appendChild(_cdTabWords(k, t));
             b.appendChild(_cdEl("small", null, _cdShopSub(k)));
             _cdClick(b, () => { if (_cdShopTab !== k) {
                 _cdShopTab = k;
@@ -21188,7 +21561,7 @@ function _cdTabs(nOwned) {
         b.type = "button";
         b.setAttribute("role", "tab");
         b.setAttribute("aria-selected", _cdTab === k ? "true" : "false");
-        b.appendChild(_cdEl("span", "cd-tl", t));
+        b.appendChild(_cdTabWords(k, t));
         b.appendChild(_cdEl("small", null, sub));
         const open = () => { if (_cdTab !== k) {
             _cdTab = k;
@@ -21328,11 +21701,8 @@ function cardsRender(force) {
     if (!root || !cardsPanelOpen)
         return;
     const sh = root.querySelector(".cd-sh-n");
-    if (sh) {
-        const t = "◆ " + (typeof shardCount === "number" ? shardCount : 0);
-        if (sh.textContent !== t)
-            sh.textContent = t;
-    }
+    if (sh)
+        _cdShardsSay(sh);
     if (_cdReveal && !force && root.querySelector(".cr-overlay"))
         return;
     if (_cdGdDragging && !force)
@@ -21356,12 +21726,21 @@ function cardsRender(force) {
     }
     const owned = equipOwnedList().length, all = Object.values(equipCards()), start = !!_cdOpts.start, mine = _cdOwnedCards();
     const head = _cdEl("div", "cd-head"), tb = _cdEl("div", "cd-titlebox");
-    tb.appendChild(_cdEl("div", "cd-title", _cdOpts.shop ? "THE CARD SHOP" : "CARDS"));
+    {
+        const t = _cdEl("div", "cd-title", _cdOpts.shop ? "THE CARD SHOP" : "CARDS"), ig = _cdGem("deck", "#8fb4ff", 30);
+        if (ig)
+            t.insertAdjacentHTML("afterbegin", ig);
+        tb.appendChild(t);
+    }
     tb.appendChild(_cdEl("div", "cd-summary", _cdOpts.shop ? "THE STOCKER'S COUNTER · BUY AND SELL"
         : (_cdForGood() ? owned + " OF " + all.length + " CARDS YOURS" : "HAND " + equipHand.length + (equipDev === "all" ? "" : " / " + EQUIP.startPick) + " · " + owned + " OF " + all.length + " UNLOCKED") + (equipFound.length ? " · " + equipFound.length + " FOUND" : "") + (equipDev ? " · TEST CARDS (?cards)" : "")));
     head.appendChild(tb);
     const sb = _cdEl("div", "cd-shards");
-    sb.appendChild(_cdEl("div", "cd-sh-n", "◆ " + (typeof shardCount === "number" ? shardCount : 0)));
+    {
+        const n = _cdEl("div", "cd-sh-n");
+        _cdShardsSay(n);
+        sb.appendChild(n);
+    }
     sb.appendChild(_cdEl("div", "cd-sh-c", _cdOpts.shop ? "YOUR SHARDS · EVERYTHING HERE IS PAID IN SHARDS" : _cdForGood() ? "YOUR SHARDS" : "YOUR SHARDS · A CARD COSTS ◆" + EQUIP.unlockCost));
     head.appendChild(sb);
     const x = _cdEl("button", "cd-close", start ? "START THE RUN ▸" : "✕ CLOSE");
@@ -21397,8 +21776,19 @@ function cardsRender(force) {
         if (all.length)
             body.appendChild(_cdDeckBox(view === "owned" ? mine : all, view, mine.length, all.length));
         if (cardShopHere() && !start) {
-            sec("REDEEM A CODE", "TYPE A CODE AND TAP REDEEM");
-            body.appendChild(_cdRedeemBox());
+            sec("REDEEM A CODE", _cdGlassCards() ? "" : "TYPE A CODE AND TAP REDEEM");
+            const h = body.lastChild, rb = _cdRedeemBox();
+            if (_cdGlassCards()) {
+                const bar = _cdEl("div", "cd-redeembar");
+                h.insertAdjacentHTML("afterbegin", _cdGem("star", "#ffd84a", 20));
+                if (h.firstChild !== h.lastChild)
+                    h.appendChild(h.firstChild);
+                bar.appendChild(h);
+                bar.appendChild(rb);
+                body.appendChild(bar);
+            }
+            else
+                body.appendChild(rb);
         }
         if (all.length && typeof CARD_ICON_CREDIT !== "undefined")
             body.appendChild(_cdEl("i", "cd-credit", CARD_ICON_CREDIT));
@@ -21421,6 +21811,8 @@ function cardsRender(force) {
     }
     else
         _cdBig = null;
+    if (_cdInGlass() && typeof shardMarks === "function")
+        shardMarks(root);
     if (_cdReveal)
         root.appendChild(_cdRevealBox(_cdReveal));
 }
@@ -21535,7 +21927,7 @@ let _cdGdSay = null, _cdGdDragging = null;
 const CD_GD = { start: 8, hold: 280, say: 2600, pips: 6 };
 function _cdGlassDeck() { return !_cdOpts.shop && _cdTab === "decks" && typeof glassOn === "function" && glassOn() && typeof decksInGame === "function" && decksInGame(); }
 function _cdGlassCards() { return !_cdGlassShop() && !_cdGlassDeck() && typeof glassOn === "function" && glassOn(); }
-function _cdGdElIcon(el, size) { const s = size || 16; return el && el !== "none" && typeof ELEMENT_ICON !== "undefined" && ELEMENT_ICON[el] && typeof iconSVG === "function" ? iconSVG(ELEMENT_ICON[el], "#fff", s) : '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="none" stroke="#fff" stroke-width="2.2"/></svg>'; }
+function _cdGdElIcon(el, size, col) { const id = (typeof ELEMENT_ICON !== "undefined" && ELEMENT_ICON[el]) || "neutral"; return typeof iconSVG === "function" ? iconSVG(id, col || (el && el !== "none" && typeof energyColor === "function" ? energyColor(el) : "#dfe7f5"), size || 16) : ""; }
 function _cdGdTCol(id) { const el = tacticElement(id); return el ? energyColor(el) : "#9fb0d0"; }
 function _cdGdEnergyEls(d) { return (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).map(e => e.id).filter(el => typeof energyCardOk === "function" && energyCardOk(el) && (energyCount(el) > 0 || deckHas(d, deckKeyEnergy(el)))); }
 function _cdGdTactics(d) { const cost = id => { const m = tacticFaceModel(id); return m && typeof m.cost === "number" ? m.cost : 0; }; return tacticIds().filter(id => tacticDef(id) && deckHas(d, deckKeyTactic(id))).sort((a, b) => cost(a) - cost(b) || tacticDef(a).name.localeCompare(tacticDef(b).name)); }
@@ -21581,7 +21973,7 @@ function _cdGdChips(i, d) {
         }
         else
             _cdClick(plus, () => { deckAdd(i, key); cardsRender(true); });
-        mid.innerHTML = _cdGdElIcon(el, 15);
+        mid.innerHTML = _cdGdElIcon(el, 18);
         mid.appendChild(_cdEl("b", null, String(k)));
         mid.appendChild(_cdEl("small", null, "/" + own));
         c.appendChild(minus);
@@ -21865,7 +22257,7 @@ function _cdGdBoxes(body) {
             s.innerHTML = cardIconSvg(id); syms.appendChild(s); });
         bx.appendChild(syms);
         if (els[0])
-            be.innerHTML = _cdGdElIcon(els[0], 22);
+            be.innerHTML = _cdGdElIcon(els[0], 34);
         bx.appendChild(be);
         b.appendChild(bx);
         if (i === use)
@@ -21898,7 +22290,12 @@ function _cdGdBoxes(body) {
         const nb = _cdEl("div", "gd-box new"), bx = _cdEl("div", "gd-bx"), inf = _cdEl("div", "gd-binfo");
         nb.setAttribute("role", "button");
         nb.setAttribute("data-deck", "new");
-        bx.appendChild(_cdEl("b", null, "+"));
+        {
+            const p = _cdEl("b", "gd-plus", "+");
+            bx.appendChild(p);
+            if (typeof iconSVG === "function")
+                bx.insertAdjacentHTML("afterbegin", iconSVG("deck", "#8fb4ff", 74));
+        }
         inf.appendChild(_cdEl("b", null, "NEW DECK"));
         inf.appendChild(_cdEl("span", null, "AN EMPTY DECK TO BUILD"));
         nb.appendChild(bx);
@@ -22737,6 +23134,24 @@ function diceCoreSetSwap(a, face) {
     }
     return true;
 }
+const DICE_TRAIT_GEM = { tank: ["shield", "#7fb8ff"], cautious: ["eye", "#4dffc0"], reckless: ["burst", "#ff7a3d"], balanced: ["scales", "#ffd84a"] };
+function diceIconInto(btn, a) {
+    if (typeof glassOn !== "function" || !glassOn() || typeof document === "undefined")
+        return;
+    const c = document.createElement("canvas");
+    c.width = c.height = 96;
+    c.className = "dc-btn-die";
+    try {
+        _diceIcon(c.getContext("2d"), a, DICE_FAMILIES[diceCoreOf(a).family].signature);
+    }
+    catch (e) {
+        return;
+    }
+    btn.textContent = String(btn.textContent).replace(/^\u25c6\s*/, "");
+    btn.insertBefore(c, btn.firstChild);
+}
+const DICE_CAT_GEM = { aggression: ["swords", "#ff5a4e"], escape: ["wing", "#37d5e8"], movement: ["end", "#62e884"], brace: ["shield", "#ffb84d"], core: ["core", "#ffd97a"] };
+function _diceGem(g, px) { return g && typeof glassOn === "function" && glassOn() && typeof iconSVG === "function" ? iconSVG(g[0], g[1], px) : ""; }
 function diceTraitBadge(a, cls, glyphOnly) {
     if (typeof document === "undefined" || !a)
         return null;
@@ -22745,7 +23160,7 @@ function diceTraitBadge(a, cls, glyphOnly) {
     b.className = "dice-trait trait-" + trait + (cls ? " " + cls : "");
     b.title = T.label + " — " + T.read;
     b.setAttribute("aria-label", b.title);
-    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + T.svg + "</svg>" +
+    b.innerHTML = (_diceGem(DICE_TRAIT_GEM[trait], 18) || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + T.svg + "</svg>") +
         (glyphOnly ? "" : "<b>" + T.label + "</b>");
     return b;
 }
@@ -23378,7 +23793,9 @@ function diceCorePanel(a, onBack) {
         bar.appendChild(_dcEl("span", "dc-behavior-h", inBattle ? "BEHAVIOR · LOCKED IN BATTLE" : "BEHAVIOR · CHANGE OUTSIDE BATTLE"));
         const opts = [["cautious", "defensive"], ["balanced", "balanced"], ["reckless", "aggressive"], ["tank", "tank"]];
         for (const [trait, style] of opts) {
-            const b = _dcEl("button", "dc-behavior-btn" + (trait === d.trait ? " on" : ""), DICE_TRAITS[trait].label);
+            const b = _dcEl("button", "dc-behavior-btn" + (trait === d.trait ? " on" : ""), DICE_TRAITS[trait].label), bg = _diceGem(DICE_TRAIT_GEM[trait], 20);
+            if (bg)
+                b.insertAdjacentHTML("afterbegin", bg);
             b.disabled = inBattle;
             b.title = DICE_TRAITS[trait].read;
             b.addEventListener("click", () => {
@@ -23466,7 +23883,7 @@ function diceCorePanel(a, onBack) {
         const row = _dcEl("div", "dc-face cat-" + cat);
         row.style.setProperty("--cat", C.color);
         const catBox = _dcEl("div", "dc-cat");
-        catBox.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + C.svg + "</svg>";
+        catBox.innerHTML = _diceGem(DICE_CAT_GEM[cat], 26) || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + C.svg + "</svg>";
         catBox.appendChild(_dcEl("b", null, C.label));
         row.appendChild(catBox);
         const ic = _dcEl("canvas", "dc-ic");
@@ -24275,6 +24692,18 @@ function _uiAttackThumb(sec, colour, big) {
     return wrap;
 }
 const _UI_ATTACKISH = /^(MAIN ATTACK|SPECIAL ATTACK|ALTERNATE|ULTIMATE|SIGNATURE|SECOND ATTACK|EXTRA ATTACK)/;
+const _UI_GEM = { overview: ["info", "#8fe3ff"], attacks: ["swords", "#ff7a4a"], passive: ["passive", "#5ff0ff"], stats: ["stats", "#ffd84a"], LEVEL: ["up", "#4dffa6"], HEALTH: ["heart", "#ff4d6d"], POWER: ["fist", "#ff7a3d"], ACCURACY: ["aim", "#5ff0ff"], INTELLIGENCE: ["brain", "#c58bff"], NOW: ["burst", "#ffb03a"] };
+function _uiGem(k, px) { const g = _UI_GEM[k]; return g && typeof glassOn === "function" && glassOn() && typeof iconSVG === "function" ? iconSVG(g[0], g[1], px) : ""; }
+function _uiHead(h) {
+    const el = _uiEl("div", "ui-h", h), on = typeof glassOn === "function" && glassOn() && typeof iconSVG === "function";
+    if (!on)
+        return el;
+    const m = /^ATTACK STYLE \u00b7 (BRAWLER|MAGE|TECHNICIAN)/.exec(h), role = m && { BRAWLER: "brawler", MAGE: "sniper", TECHNICIAN: "camper" }[m[1]];
+    const g = role && typeof CLASS_ICON !== "undefined" ? iconSVG(CLASS_ICON[role], typeof CARD_FACE_ROLE !== "undefined" ? CARD_FACE_ROLE[role] : "#8fe3ff", 24) : /^(PASSIVE|ABILITY)/.test(h) ? _uiGem("passive", 24) : /^ULTIMATE|^SIGNATURE/.test(h) ? iconSVG("star", "#ffd84a", 24) : /^(SPECIAL|SECOND|EXTRA|ALTERNATE)/.test(h) ? iconSVG("burst", "#ffb03a", 24) : /ATTACK/.test(h) ? _uiGem("attacks", 24) : /STAT|VITAL|LEVEL/.test(h) ? _uiGem("stats", 24) : "";
+    if (g)
+        el.insertAdjacentHTML("afterbegin", g);
+    return el;
+}
 function _uiRenderSections(body, secs, colour) {
     body.textContent = "";
     for (const s of secs) {
@@ -24282,7 +24711,7 @@ function _uiRenderSections(body, secs, colour) {
         if (_UI_ATTACKISH.test(s.h))
             sec.appendChild(_uiAttackThumb(s, colour, true));
         const tx = _uiEl("div", "ui-sectx");
-        tx.appendChild(_uiEl("div", "ui-h", s.h));
+        tx.appendChild(_uiHead(s.h));
         if (s.note)
             tx.appendChild(_uiEl("div", "ui-note", s.note));
         if (s.choices) {
@@ -24312,7 +24741,10 @@ function _uiRenderOverview(body, info, pages) {
     body.textContent = "";
     const a = info.unit || {};
     const chips = _uiEl("div", "ui-chips");
-    const chip = (k, v) => { const c = _uiEl("div", "ui-chip"); c.appendChild(_uiEl("span", null, k)); c.appendChild(_uiEl("b", null, v)); chips.appendChild(c); };
+    const chip = (k, v) => { const c = _uiEl("div", "ui-chip"), ig = _uiGem(k, 26); if (ig) {
+        c.classList.add("gem");
+        c.insertAdjacentHTML("afterbegin", ig);
+    } c.appendChild(_uiEl("span", null, k)); c.appendChild(_uiEl("b", null, v)); chips.appendChild(c); };
     chip("LEVEL", String(a.level || 1));
     if (a.maxHealth)
         chip("HEALTH", Math.max(0, Math.round(a.health || 0)) + " / " + Math.round(a.maxHealth));
@@ -24329,14 +24761,14 @@ function _uiRenderOverview(body, info, pages) {
     const style = info.attacks.find(s => /^ATTACK STYLE/.test(s.h));
     if (style) {
         const sec = _uiEl("div", "ui-sec ui-style");
-        sec.appendChild(_uiEl("div", "ui-h", style.h));
+        sec.appendChild(_uiHead(style.h));
         const ps = (style.rows || []).find(r => r[0] === "PLAY STYLE");
         sec.appendChild(_uiEl("div", "ui-note", (style.note || "") + (ps ? " Play style: " + ps[1] + "." : "")));
         body.appendChild(sec);
     }
     for (const s of pages.passive) {
         const sec = _uiEl("div", "ui-sec ui-passive");
-        sec.appendChild(_uiEl("div", "ui-h", s.h));
+        sec.appendChild(_uiHead(s.h));
         if (s.note)
             sec.appendChild(_uiEl("div", "ui-note", s.note));
         body.appendChild(sec);
@@ -24344,7 +24776,7 @@ function _uiRenderOverview(body, info, pages) {
     const atks = pages.attacks.filter(s => _UI_ATTACKISH.test(s.h));
     if (atks.length) {
         const sec = _uiEl("div", "ui-sec");
-        sec.appendChild(_uiEl("div", "ui-h", "ITS ATTACKS"));
+        sec.appendChild(_uiHead("ITS ATTACKS"));
         const row = _uiEl("div", "ui-atkrow");
         for (const s of atks) {
             const b = _uiEl("button", "ui-atkchip");
@@ -24359,7 +24791,7 @@ function _uiRenderOverview(body, info, pages) {
     }
     for (const s of info.jobs) {
         const sec = _uiEl("div", "ui-sec");
-        sec.appendChild(_uiEl("div", "ui-h", s.h));
+        sec.appendChild(_uiHead(s.h));
         for (const r of s.rows || []) {
             const row = _uiEl("div", "ui-row");
             row.appendChild(_uiEl("span", "ui-k", r[0]));
@@ -24385,6 +24817,8 @@ function unitInfoShow(info, tab) {
     stage.appendChild(glow);
     const artWrap = _uiEl("div", "ui-artwrap");
     stage.appendChild(artWrap);
+    if (typeof glassOn === "function" && glassOn())
+        stage.classList.add("ui-case");
     const cv = _uiEl("canvas", "ui-art");
     cv.width = 288;
     cv.height = 288;
@@ -24428,6 +24862,8 @@ function unitInfoShow(info, tab) {
     main.appendChild(head);
     if (info.unit && typeof diceCorePanel === "function") {
         const dc = _uiEl("button", "ui-dicecore", "◆  INSPECT DICE CORE");
+        if (typeof diceIconInto === "function")
+            diceIconInto(dc, info.unit);
         dc.addEventListener("click", () => { const p = diceCorePanel(info.unit, () => { if (p._dcStop)
             p._dcStop(); p.remove(); card.classList.remove("dc-open"); }); card.classList.add("dc-open"); card.appendChild(p); });
         main.appendChild(dc);
@@ -24484,7 +24920,9 @@ function unitInfoShow(info, tab) {
     };
     const flip = d => { const k = ORDER.findIndex(t => t[0] === cur); show(ORDER[(k + d + ORDER.length) % ORDER.length][0], d); };
     ORDER.forEach(t => {
-        const b = _uiEl("button", "ui-tab", t[1]);
+        const b = _uiEl("button", "ui-tab", t[1]), ig = _uiGem(t[0], 20);
+        if (ig)
+            b.insertAdjacentHTML("afterbegin", ig);
         b.setAttribute("data-tab", t[0]);
         b.setAttribute("role", "tab");
         b.addEventListener("click", () => show(t[0], ORDER.findIndex(o => o[0] === t[0]) - ORDER.findIndex(o => o[0] === cur)));
@@ -27458,7 +27896,8 @@ function _bvGlyph(id) {
             return null;
         const im = new Image();
         im.onload = () => { _bvDraw.glyphs[id] = im; };
-        im.src = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="48" height="48" fill="' + e.color + '" color="' + e.color + '">' + svg + "</svg>");
+        const gem = typeof iconPicture === "function" && typeof ELEMENT_ICON !== "undefined" ? iconPicture(ELEMENT_ICON[id] || id, e.color, 72) : "";
+        im.src = "data:image/svg+xml;utf8," + encodeURIComponent(gem || '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="48" height="48" fill="' + e.color + '" color="' + e.color + '">' + svg + "</svg>");
     }
     catch (err) { }
     return null;
@@ -28607,7 +29046,9 @@ function cardBattleSurrenderShow(info) {
         el.style.setProperty("--foe", info.col);
         el.style.setProperty("--you", typeof playerClassKey !== "undefined" && playerClassKey && typeof classColour === "function" ? classColour(playerClassKey) : "#19e6c1");
     }
-    const flag = '<svg class="ff-flag" viewBox="0 0 120 120" aria-hidden="true"><path class="ff-pole" d="M34 112 L44 14" /><path class="ff-cloth" d="M44 16 C62 6 76 22 98 12 L92 44 C74 54 60 38 42 48 Z" /><path class="ff-etch" d="M50 22 C64 15 76 26 90 19 M48 34 C62 27 74 38 88 31" /></svg>';
+    const flag = '<svg class="ff-flag" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="ffCloth" x1="0" y1="0" x2="1" y2="0.55"><stop offset="0" stop-color="#ffffff"/><stop offset="0.24" stop-color="#cfe0fa"/><stop offset="0.44" stop-color="#ffffff"/><stop offset="0.66" stop-color="#b3c9ee"/><stop offset="0.86" stop-color="#ffffff"/><stop offset="1" stop-color="#c4d6f4"/></linearGradient><linearGradient id="ffPole" x1="0" y1="0" x2="1" y2="0.1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#a9bbdc"/><stop offset="1" stop-color="#4a5c86"/></linearGradient><linearGradient id="ffShine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs>'
+        + '<path class="ff-pole" d="M23 116 L37 10 L42.6 10.8 L28.6 116.6 Z" fill="url(#ffPole)"/><circle cx="40.4" cy="8" r="6" fill="url(#ffPole)" stroke="#fff" stroke-width="1"/><circle cx="38.6" cy="6.2" r="1.8" fill="#fff"/>'
+        + '<g class="ff-cloth"><path d="M41 15 C60 4 78 24 112 8 L108 25 L113 33 L103 42 L107 58 C80 72 60 48 35.6 62 Z" fill="url(#ffCloth)" stroke="rgba(70,100,160,0.75)" stroke-width="1.6" stroke-linejoin="round"/><path d="M42.4 17.4 C60 8 78 27 109 13 L106.4 25 C78 36 60 18 40.6 29 Z" fill="url(#ffShine)"/><path class="ff-etch" d="M39.4 38 C58 28 76 46 101 36 M37.6 50 C56 40 76 58 100 49"/></g></svg>';
     const team = (list, cls) => '<div class="ff-team ' + cls + '">' + (list || []).map((m, k) => '<span class="ff-mate' + (m.down ? " down" : "") + '"><canvas width="80" height="80" data-mate="' + cls + k + '"></canvas><span><b>' + esc(m.name) + '</b><i>' + (m.down ? "DOWN" : m.hp + " / " + m.mx + " HP") + '</i></span></span>').join("") + '</div>';
     el.innerHTML = '<div class="ff-dim"></div>' +
         '<div class="ff-bar them"><div class="ff-face"><canvas class="ff-pic ff-foe" width="240" height="240"></canvas></div><div class="ff-words"><i class="ff-tag">' + esc(info.tag) + '</i><h3>' + esc(info.name) + '</h3>' + team(info.them, "them") + '</div></div>' +
@@ -43609,7 +44050,8 @@ let _fmnDrag = null, _fmnNoTap = 0;
 function formationsBody(body, sec, el, btn, click) {
     const i = _cdFmnTab, squad = _fmnSquad(), busy = typeof cardBattleActive === "function" && cardBattleActive(), tap = fn => () => { if (_cdNowFmn() < _fmnNoTap)
         return; fn(); };
-    sec("FORMATIONS", "WHERE EACH FOLLOWER STANDS WHEN A FIGHT BEGINS · THE ONE IN USE IS EVERY FIGHT'S · DRAG A FOLLOWER ONTO A HEX · A, B AND C ARE ITS TEAM POSITIONS" + (busy ? " · NOT IN A BATTLE" : ""));
+    const gl = typeof glassOn === "function" && glassOn() && typeof _cdGlassCards === "function" && _cdGlassCards();
+    sec("FORMATIONS", gl ? "WHERE EACH FOLLOWER STANDS AS A FIGHT BEGINS · DRAG ONE ONTO A HEX" + (busy ? " · NOT IN A BATTLE" : "") : "WHERE EACH FOLLOWER STANDS WHEN A FIGHT BEGINS · THE ONE IN USE IS EVERY FIGHT'S · DRAG A FOLLOWER ONTO A HEX · A, B AND C ARE ITS TEAM POSITIONS" + (busy ? " · NOT IN A BATTLE" : ""));
     const tabs = el("div", "fm-tabs");
     FORMATIONS.names.forEach((n, j) => { const t = el("button", "fm-tab" + (j === i ? " on" : "") + (j === formationInUse ? " use" : ""), (j + 1) + " · " + n); t.type = "button"; t.setAttribute("data-fm", j); click(t, () => { _cdFmnTab = j; _fmnPick = null; cardsRender(true); }); tabs.appendChild(t); });
     body.appendChild(tabs);
@@ -43657,7 +44099,15 @@ function formationsBody(body, sec, el, btn, click) {
         return; const xy = _fmnHexXY(d, mid), lab = el("div", "fm-col", c); lab.style.left = xy[0] + "px"; lab.style.top = (FMN_HEX.y0 + W * FMN_HEX.h + FMN_HEX.h / 2 + 4) + "px"; field.appendChild(lab); });
     {
         const xy = _fmnHexXY(FORMATIONS.depth - 1, 0), you = el("div", "fm-hex you");
-        you.appendChild(el("i", "fm-you"));
+        if (gl) {
+            const cv = document.createElement("canvas");
+            cv.width = cv.height = 192;
+            cv.className = "fm-pic cube";
+            you.appendChild(cv);
+            _fmnCube(cv);
+        }
+        else
+            you.appendChild(el("i", "fm-you"));
         you.style.left = (xy[0] - FMN_HEX.w * 1.1) + "px";
         you.style.top = (FMN_HEX.y0 + mid * FMN_HEX.h + FMN_HEX.h / 4) + "px";
         field.appendChild(you);
@@ -43684,6 +44134,10 @@ function formationsBody(body, sec, el, btn, click) {
         w.appendChild(el("b", null, _fmnName(f)));
         const L = formationLetter(formationPos(f, i));
         w.appendChild(el("small", null, _fmnRole(f) + " · " + (c ? (L ? L + " · " : "") + _fmnWhere(c) : "NOT PLACED") + (_fmnPick === f ? " · PICKED" : "")));
+        if (gl && typeof iconSVG === "function" && typeof CLASS_ICON !== "undefined") {
+            const r = typeof formationRole === "function" ? formationRole(f) : "brawler";
+            w.lastChild.insertAdjacentHTML("afterbegin", iconSVG(CLASS_ICON[r] || "brawler", typeof CARD_FACE_ROLE !== "undefined" ? CARD_FACE_ROLE[r] || "#ff7a4a" : "#ff7a4a", 16));
+        }
         row.appendChild(w);
         if (!busy) {
             click(row, tap(() => { _fmnPick = _fmnPick === f ? null : f; cardsRender(true); }));
@@ -43696,6 +44150,14 @@ function formationsBody(body, sec, el, btn, click) {
     wrap.appendChild(side);
     body.appendChild(wrap);
 }
+function _fmnCube(cv) { let n = 0; const draw = () => { try {
+    if (typeof _cfYouModel === "function" && _cfYouModel(cv))
+        return;
+    if (typeof _ccYouThumb === "function" && _ccYouThumb(cv))
+        return;
+}
+catch (e) { } if (++n < 12)
+    setTimeout(draw, 300); }; draw(); }
 function _cdNowFmn() { return typeof performance !== "undefined" && performance.now ? performance.now() : Date.now(); }
 function _fmnWhere(c) { const r = FORMATIONS.wide === 3 ? ["TOP", "MIDDLE", "BOTTOM"][c.s + 1] : "ROW " + (c.s + (FORMATIONS.wide - 1) / 2 + 1); return (c.d === 0 ? "FRONT" : c.d === FORMATIONS.depth - 1 ? "BACK" : "COLUMN " + (c.d + 1)) + " · " + r; }
 function _fmnDragFrom(node, f, i) {
@@ -43969,10 +44431,17 @@ function _cfPlate(c, ch, f) {
         }
     }
     const ri = role ? c.querySelector(".cf-role") : null;
-    if (ri)
-        ri.appendChild(_cfRoleIcon(role));
+    if (ri) {
+        const gem = typeof glassOn === "function" && glassOn() && typeof CLASS_ICON !== "undefined" ? iconSVG(CLASS_ICON[role], CARD_FACE_ROLE[role] || "#8fe3ff", 17) : "";
+        if (gem) {
+            ri.classList.add("gem");
+            ri.innerHTML = gem;
+        }
+        else
+            ri.appendChild(_cfRoleIcon(role));
+    }
 }
-const CF_CUBS = { x: 74, w: 15, room: 174, step: 18.2 };
+const CF_CUBS = { x: 74, w: 15, room: 146, step: 18.2 };
 const _cfOrbsWas = new WeakMap();
 function _cfCubs(f, on) {
     const c = f && f.evolved && typeof ENERGY_COSTS !== "undefined" ? ENERGY_COSTS[f.evolved] : null, ult = c ? c[1] : 0;
@@ -44017,6 +44486,20 @@ function _cfRoleIcon(role) {
     if (g)
         g.drawImage(src, 0, 0);
     return cv;
+}
+function _cfTab(t) {
+    const r = document.createElement("i"), full = String(t).trim(), m = typeof glassOn === "function" && glassOn() ? /^\d+ ENERGY \u00b7 (?:.* \u00b7 )?(\d+ FROM BANK)$/.exec(full) : null;
+    r.className = "cf-st";
+    r.textContent = m ? m[1] : full;
+    if (r.textContent.length > 16)
+        r.classList.add("cf-long");
+    if (m) {
+        r.title = full;
+        r.setAttribute("aria-label", full);
+        if (typeof iconSVG === "function" && r.insertAdjacentHTML)
+            r.insertAdjacentHTML("afterbegin", iconSVG("bank", "#ffd84a", 15));
+    }
+    return r;
 }
 function _cfEsc(t) { return String(t).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[m]); }
 const CF_RESET_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M20.6 3.4v5.4h-5.4z" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>';
@@ -44084,14 +44567,8 @@ function _cfFace(d, f) {
     d.appendChild(face);
     d.classList.add("cf-faced");
     const st = d.querySelector(".cb-st");
-    if (st && st.textContent && !/^(FREE|READY|\d+ ENERGY)$/.test(st.textContent.trim())) {
-        const r = document.createElement("i");
-        r.className = "cf-st";
-        r.textContent = st.textContent;
-        if (r.textContent.length > 16)
-            r.classList.add("cf-long");
-        d.appendChild(r);
-    }
+    if (st && st.textContent && !/^(FREE|READY|\d+ ENERGY)$/.test(st.textContent.trim()))
+        d.appendChild(_cfTab(st.textContent));
     return true;
 }
 function cardFanSync(E, html, away) {
@@ -44139,7 +44616,7 @@ function cardFanSync(E, html, away) {
 const CF_BANK = { orb: 20, small: 16, many: 8, ring: 38, fly: 620, gap: 90, float: 1500, pulse: 700 };
 function cardFanBank() { const B = _cf && _cf.bank; return B && B.isConnected && !B.hidden ? B : null; }
 function _cfBankCol(el) { return typeof energyColor === "function" ? energyColor(el) : "#cfd8e3"; }
-function _cfBankIcon(el, px) { return typeof ELEMENT_ICON !== "undefined" && typeof iconSVG === "function" ? iconSVG(el === "none" ? "shard" : ELEMENT_ICON[el] || el, "#ffffff", px) : ""; }
+function _cfBankIcon(el, px) { return typeof ELEMENT_ICON !== "undefined" && typeof iconSVG === "function" ? iconSVG(ELEMENT_ICON[el] || el, "#ffffff", px) : ""; }
 function _cfBank(E) {
     const S = typeof cardBattleBank === "function" ? cardBattleBank() : null;
     if (!_cf.bank || !_cf.bank.isConnected) {
@@ -44228,7 +44705,7 @@ function _cfSquadLean() {
             t = Math.tan(a * Math.PI / 180);
     }
     const mid = (sq.offsetHeight || 0) / 2;
-    for (const c of sq.querySelectorAll(".cf-chip"))
+    for (const c of sq.querySelectorAll(".cf-chip, .cf-deck"))
         if (c.style && typeof c.style.setProperty === "function")
             c.style.setProperty("--lean", (t && c.offsetHeight ? (c.offsetTop + c.offsetHeight / 2 - mid) * t : 0).toFixed(1) + "px");
 }
@@ -44348,18 +44825,19 @@ function _cfRobPlate() {
     for (let i = 0; i < per; i++)
         tickHtml += '<u class="' + (i < ticks ? "on" : "") + '"></u>';
     const onDots = I.on.slice(0, 8).map(el => '<b style="--e:' + (typeof energyColor === "function" ? energyColor(el) : "#cfd8e3") + '"></b>').join("");
+    const gem = (id, col, px, alt) => typeof iconSVG === "function" ? iconSVG(id, col, px) : alt, el = (I.style || "").toLowerCase(), elc = typeof ELEMENT_ICON !== "undefined" && ELEMENT_ICON[el === "bloom" ? "blossom" : el] ? gem(ELEMENT_ICON[el === "bloom" ? "blossom" : el], I.col, 15, "") : "";
     let h = '<i class="cf-pl"></i><i class="cf-rshine"></i>'
         + '<section class="cf-rhero"><i class="cf-rportrait"><i class="cf-hex"><i class="cf-pic"></i></i><b class="cf-rteam">' + _cfEsc((I.style || "ROBOT").toUpperCase()) + '</b></i>'
-        + '<span class="cf-rtitle"><b class="cf-reye">ENEMY ROBOT</b><b class="cf-nm">' + _cfEsc(I.name) + '</b><i class="cf-rs">' + _cfEsc((I.style ? I.style.toUpperCase() + " \u00b7 " : "") + "CHALLENGER") + '</i>'
+        + '<span class="cf-rtitle"><b class="cf-reye">ENEMY ROBOT</b><b class="cf-nm">' + _cfEsc(I.name) + '</b><i class="cf-rs">' + elc + _cfEsc((I.style ? I.style.toUpperCase() + " \u00b7 " : "") + "CHALLENGER") + '</i>'
         + '<b class="cf-rinstinct"><span>INSTINCT</span><strong>LV ' + I.level + '</strong><b class="cf-rticks">' + tickHtml + '</b><small>' + (I.level >= top ? "TOP" : ticks + "/" + per) + '</small></b></span></section>'
         + '<section class="cf-rgrid">'
-        + '<i class="cf-rstat bank">' + bankDial() + '<b class="cf-rbank-words"><b class="cf-rlabel">ENERGY<br>BANK</b><small>' + (I.bank > I.cap ? "+" + (I.bank - I.cap) + " EXTRA" : "READY") + '</small></b></i>'
-        + stat("hand", "\u25a4", "HAND", I.hand, "/" + I.handMax, I.hand, I.handMax)
-        + '<i class="cf-rstat forms"><b class="cf-rstat-top"><b class="cf-rico">\u25b2</b><b class="cf-rlabel">FORMS UP</b></b><b class="cf-rbig">' + I.forms + '</b>' + seg(I.forms, Math.max(3, I.forms), "forms")
-        + '<b class="cf-ren" title="Energy on its forms">' + (onDots || '<em>NO ENERGY ON FORMS</em>') + '</b></i>'
+        + '<i class="cf-rstat bank">' + bankDial() + '<b class="cf-rbank-words"><b class="cf-rlabel">ENERGY<br>BANK</b><small>' + (I.bank > I.cap ? "+" + (I.bank - I.cap) + " EXTRA" : "MAX " + I.cap) + '</small></b></i>'
+        + stat("hand", gem("hand", "#8fe3ff", 15, "\u25a4"), "HAND", I.hand, "/" + I.handMax, I.hand, I.handMax)
+        + '<i class="cf-rstat forms"><b class="cf-rstat-top"><b class="cf-rico">' + gem("creature", "#ff9a5a", 16, "\u25b2") + '</b><b class="cf-rlabel">FORMS</b></b><b class="cf-rbig">' + I.forms + '</b>' + seg(I.forms, Math.max(3, I.forms), "forms")
+        + '<b class="cf-ren" title="Energy on its forms">' + (onDots || '<em>NO ENERGY</em>') + '</b></i>'
         + '</section>'
-        + '<section class="cf-rdeck"><b class="cf-rdeck-id"><b class="cf-rico">\u25a4</b><b><small>DECK</small><strong>' + I.deck + '</strong></b></b>'
-        + '<b class="cf-rdeck-meter"><b class="cf-rdeck-lab"><span>REMAINING</span><span>' + I.hand + ' IN HAND</span></b>' + seg(I.deck, Math.max(1, I.deck + I.hand), "deck") + '</b>'
+        + '<section class="cf-rdeck"><b class="cf-rdeck-id"><b class="cf-rico">' + gem("deck", "#8fb4ff", 22, "\u25a4") + '</b><b><small>DECK</small><strong>' + I.deck + '</strong></b></b>'
+        + '<b class="cf-rdeck-meter"><b class="cf-rdeck-lab"><span>CARDS LEFT</span></b>' + seg(I.deck, Math.max(1, I.deck + I.hand), "deck") + '</b>'
         + '<b class="cf-rdraw"><small>DRAWS</small><strong>+' + I.draw + '</strong></b></section>';
     if (I.dull)
         h += '<i class="cf-rdull">\u2715 DISCARDS ' + _cfEsc(I.dull) + '</i>';
@@ -44389,7 +44867,15 @@ function _cfBuild(html) {
     if (deck.length) {
         const d = document.createElement("i");
         d.className = "cf-deck";
-        d.textContent = "IN THE DECK · " + deck[deck.length - 1] + (deck[deck.length - 1] === "1" ? " CARD" : " CARDS") + (typeof cardBattleDrawN === "function" && typeof cardBattleDeckOn === "function" && cardBattleDeckOn() ? " · DRAW " + cardBattleDrawN() + " A ROUND" : "") + (typeof cardBattleNextTactic === "function" && cardBattleNextTactic() ? " · NEXT: " + cardBattleNextTactic() : "");
+        const line = "IN THE DECK · " + deck[deck.length - 1] + (deck[deck.length - 1] === "1" ? " CARD" : " CARDS") + (typeof cardBattleDrawN === "function" && typeof cardBattleDeckOn === "function" && cardBattleDeckOn() ? " · DRAW " + cardBattleDrawN() + " A ROUND" : "") + (typeof cardBattleNextTactic === "function" && cardBattleNextTactic() ? " · NEXT: " + cardBattleNextTactic() : "");
+        d.appendChild(Object.assign(document.createElement("span"), { className: "cf-dk-t", textContent: line }));
+        if (typeof glassOn === "function" && glassOn() && typeof iconSVG === "function") {
+            const nx = typeof cardBattleNextTactic === "function" ? cardBattleNextTactic() : "", dr = typeof cardBattleDrawN === "function" && typeof cardBattleDeckOn === "function" && cardBattleDeckOn() ? cardBattleDrawN() : 0, w = document.createElement("span");
+            w.className = "cf-dk-i";
+            w.setAttribute("aria-hidden", "true");
+            w.innerHTML = '<b title="Cards in the deck">' + iconSVG("deck", "#8fb4ff", 16) + deck[deck.length - 1] + '</b>' + (dr ? '<b title="Cards drawn a round">' + iconSVG("draw", "#4dffa6", 15) + "+" + dr + '</b>' : "") + (nx ? '<em>NEXT ' + _cfEsc(nx) + '</em>' : "");
+            d.appendChild(w);
+        }
         sq.appendChild(d);
     }
     const rb = _cfRobPlate();
@@ -44453,14 +44939,8 @@ function _cfBuild(html) {
             else
                 d.classList.add("cf-plain");
             const st = s.querySelector("small");
-            if (st && o && !/^(FREE|READY|\d+ ENERGY)$/.test(String(st.textContent).trim())) {
-                const r = document.createElement("i");
-                r.className = "cf-st";
-                r.textContent = st.textContent;
-                if (r.textContent.length > 16)
-                    r.classList.add("cf-long");
-                d.appendChild(r);
-            }
+            if (st && o && !/^(FREE|READY|\d+ ENERGY)$/.test(String(st.textContent).trim()))
+                d.appendChild(_cfTab(st.textContent));
             if (dull) {
                 d.classList.add("cf-dulled");
                 const m = document.createElement("i");
@@ -48723,6 +49203,8 @@ const DIALOGUE = {
     cps: 2,
     dwell: 150, perChar: 2.4,
     lines: 3, lineH: 20, charW: 9.1, size: 15,
+    charWG: 8.5,
+    battleW: 500,
     margin: 12, above: 10,
     choiceH: 40, cursor: 28,
     choiceH3: 80,
@@ -48836,6 +49318,17 @@ function dialoguePlace(force) {
         for (const r of [_dlgRect("hudRight"), net, _dlgSel("body.cb-on #cbScreen .cb-acts")])
             if (r && r.width > 0 && r.left > W / 2 && r.top < low)
                 right = Math.min(right, Math.round(r.left) - DIALOGUE.gap);
+        const rob = typeof glassOn === "function" && glassOn() ? _dlgSel("body.cb-on #cbScreen #cbFan .cf-rob") : null;
+        if (rob && rob.left > W / 2 - 40) {
+            const cam = _dlgSel("body.cb-on #cbScreen .cb-cam"), tag = _dlgSel("body.cb-on #cbScreen .cb-turn"), peek = _dlgSel("body.cb-on #cbScreen .cb-peek"), edge = cam && cam.top < 60 ? Math.min(cam.left, rob.left) : rob.left, bw = Math.min(DIALOGUE.battleW, edge - DIALOGUE.gap - DIALOGUE.margin);
+            if (bw >= 300) {
+                right = Math.round(edge) - DIALOGUE.gap;
+                left = right - bw;
+                top = Math.round((tag ? tag.bottom : 0) + DIALOGUE.above) + DIALOGUE.rise;
+                if (peek && left < peek.right + 8 && top - DIALOGUE.rise < peek.bottom + 8)
+                    top = Math.round(peek.bottom + 8) + DIALOGUE.rise;
+            }
+        }
         bottom = top + DIALOGUE.h + DIALOGUE.above;
     }
     else {
@@ -48855,7 +49348,7 @@ function dialoguePlace(force) {
     _dlgPlaceAt = f;
     return (_dlgPlaceK = { x, w, top, bottom: bottom - DIALOGUE.above, W, H });
 }
-function _dlgChars(w) { return Math.max(14, Math.floor((w - DIALOGUE.pad - DIALOGUE.port - DIALOGUE.gap - 22) / DIALOGUE.charW)); }
+function _dlgChars(w) { return Math.max(14, Math.floor((w - DIALOGUE.pad - DIALOGUE.port - DIALOGUE.gap - 22) / (_dlgGlass() ? DIALOGUE.charWG : DIALOGUE.charW))); }
 function _dlgFlow(L, chars) {
     if (L.flow && L.flow.chars === chars)
         return L.flow;
@@ -49218,6 +49711,148 @@ function _dlgWrap(text, size, maxW, n) {
     ctx.restore();
     return out;
 }
+const _dlgGlass = () => typeof glassOn === "function" && glassOn();
+const DLG_FACE = '"GL Saira", "Segoe UI", system-ui, sans-serif';
+let _dlgPaneK = "", _dlgPaneCv = null;
+function _dlgRound(g, x, y, w, h, r, lean) {
+    const t = k => x + lean * (0.5 - (k - y) / h);
+    g.beginPath();
+    g.moveTo(t(y) + r, y);
+    g.lineTo(t(y) + w - r, y);
+    g.quadraticCurveTo(t(y) + w, y, t(y + r) + w, y + r);
+    g.lineTo(t(y + h - r) + w, y + h - r);
+    g.quadraticCurveTo(t(y + h) + w, y + h, t(y + h) + w - r, y + h);
+    g.lineTo(t(y + h) + r, y + h);
+    g.quadraticCurveTo(t(y + h), y + h, t(y + h - r), y + h - r);
+    g.lineTo(t(y + r), y + r);
+    g.quadraticCurveTo(t(y), y, t(y) + r, y);
+    g.closePath();
+}
+function _dlgGlassPane(w, h, col, k) {
+    const m = 16, key = [w, h, col].join("|");
+    if (_dlgPaneK === key && _dlgPaneCv)
+        return _dlgPaneCv;
+    if (typeof document === "undefined" || !document.createElement)
+        return null;
+    const cv = document.createElement("canvas"), g = cv.getContext && cv.getContext("2d");
+    if (!g || typeof g.quadraticCurveTo !== "function" || typeof g.createLinearGradient !== "function")
+        return null;
+    cv.width = Math.ceil((w + m * 2) * 2);
+    cv.height = Math.ceil((h + m * 2) * 2);
+    g.scale(2, 2);
+    g.translate(m, m);
+    const lean = Math.min(26, h * 0.16), path = i => _dlgRound(g, i, i, w - i * 2, h - i * 2, 12 - i, lean);
+    for (let i = 5; i > 0; i--) {
+        g.lineWidth = i * 4;
+        g.strokeStyle = _dlgMix(col, 0.055);
+        path(0);
+        g.stroke();
+    }
+    path(0);
+    {
+        const b = g.createLinearGradient(0, 0, 0, h);
+        b.addColorStop(0, "rgba(70,92,140,0.80)");
+        b.addColorStop(0.36, "rgba(22,34,66,0.86)");
+        b.addColorStop(1, "rgba(8,14,32,0.90)");
+        g.fillStyle = b;
+        g.fill();
+    }
+    g.save();
+    path(0);
+    g.clip();
+    {
+        const t = g.createLinearGradient(0, 0, w * 0.62, 0);
+        t.addColorStop(0, _dlgMix(col, 0.42));
+        t.addColorStop(1, _dlgMix(col, 0));
+        g.fillStyle = t;
+        g.fillRect(-lean, 0, w + lean * 2, h);
+    }
+    {
+        const t = g.createLinearGradient(0, 0, 0, h * 0.46);
+        t.addColorStop(0, "rgba(255,255,255,0.40)");
+        t.addColorStop(1, "rgba(255,255,255,0.02)");
+        g.fillStyle = t;
+        g.fillRect(-lean, 0, w + lean * 2, h * 0.46);
+    }
+    for (const [a, b, o] of [[0.10, 0.17, 0.20], [0.19, 0.205, 0.14], [0.70, 0.735, 0.10]]) {
+        g.beginPath();
+        g.moveTo(w * a + 34, 0);
+        g.lineTo(w * b + 34, 0);
+        g.lineTo(w * b - 6, h);
+        g.lineTo(w * a - 6, h);
+        g.closePath();
+        g.fillStyle = "rgba(255,255,255," + o + ")";
+        g.fill();
+    }
+    g.restore();
+    path(1);
+    {
+        const e = g.createLinearGradient(0, 0, w * 0.8, h);
+        e.addColorStop(0, "#ffffff");
+        e.addColorStop(0.28, col);
+        e.addColorStop(0.72, col);
+        e.addColorStop(1, "#3d6cff");
+        g.strokeStyle = e;
+        g.lineWidth = 2;
+        g.stroke();
+    }
+    path(2.6);
+    g.strokeStyle = "rgba(255,255,255,0.22)";
+    g.lineWidth = 1;
+    g.stroke();
+    cv._m = m;
+    _dlgPaneK = key;
+    return (_dlgPaneCv = cv);
+}
+function _dlgGlassTag(L, tx, y, tw) {
+    const th = DIALOGUE.tagH + 2, ty = y - th / 2 - 3, x0 = tx - 10, font = (n, w) => { ctx.font = "italic " + w + " " + n + "px " + DLG_FACE; };
+    font(16, 800);
+    const nw = ctx.measureText(L.name).width;
+    font(10, 700);
+    const sw = L.sub ? ctx.measureText(L.sub).width + 12 : 0, w = Math.min(tw + 10, nw + sw + 32);
+    _dlgRound(ctx, x0, ty, w, th, 6, 5);
+    ctx.fillStyle = "#0b1326";
+    ctx.fill();
+    {
+        const g = ctx.createLinearGradient(0, ty, 0, ty + th);
+        g.addColorStop(0, _dlgMix(L.col, 0.95));
+        g.addColorStop(0.5, _dlgMix(L.col, 0.62));
+        g.addColorStop(1, _dlgMix(L.col, 0.34));
+        ctx.fillStyle = g;
+        ctx.fill();
+    }
+    _dlgRound(ctx, x0 + 3, ty + 2, w - 6, th * 0.42, 4, 2);
+    ctx.fillStyle = "rgba(255,255,255,0.34)";
+    ctx.fill();
+    _dlgRound(ctx, x0, ty, w, th, 6, 5);
+    ctx.strokeStyle = "rgba(255,255,255,0.85)";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    ctx.lineJoin = "round";
+    const put = (t, x, n, wt, a) => { font(n, wt); ctx.globalAlpha = a; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(4,9,22,0.72)"; ctx.strokeText(t, x, ty + th / 2 + 1); ctx.fillStyle = "#ffffff"; ctx.fillText(t, x, ty + th / 2 + 1); ctx.globalAlpha = 1; };
+    put(L.name, tx + 3, 16, 800, 1);
+    if (L.sub)
+        put(L.sub, tx + 3 + nw + 11, 10, 700, 0.94);
+}
+function _dlgGlassWords(t, full, x, y, maxW) {
+    let n = DIALOGUE.size + 2;
+    ctx.font = "600 " + n + "px " + DLG_FACE;
+    const w = ctx.measureText(full).width;
+    if (w > maxW && w > 0) {
+        n = Math.max(11, n * maxW / w);
+        ctx.font = "600 " + n.toFixed(1) + "px " + DLG_FACE;
+    }
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(4,9,22,0.62)";
+    ctx.strokeText(t, x, y);
+    ctx.fillStyle = "#f4f8ff";
+    ctx.fillText(t, x, y);
+}
 function dialogueDraw() {
     _dlgBox.w = 0;
     _dlgBtns = [];
@@ -49234,7 +49869,10 @@ function dialogueDraw() {
     _dlgBox.h = h;
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    {
+    const glass = _dlgGlass(), pane = glass ? _dlgGlassPane(w, h, L.col) : null;
+    if (pane)
+        ctx.drawImage(pane, x - pane._m, y - pane._m, w + pane._m * 2, h + pane._m * 2);
+    else {
         const gr = ctx.createLinearGradient(x, 0, x + w * 0.6, 0);
         gr.addColorStop(0, _dlgMix(L.col, 0.24));
         gr.addColorStop(1, "rgba(7,11,24,0.96)");
@@ -49265,7 +49903,9 @@ function dialogueDraw() {
     catch (e) { }
     ctx.restore();
     const tx = x + 8 + ps + DIALOGUE.gap, tw = x + w - 22 - tx;
-    {
+    if (pane)
+        _dlgGlassTag(L, tx, y, tw);
+    else {
         const th = DIALOGUE.tagH, ty = y - th / 2 - 2;
         ctx.font = "italic 900 15px " + (typeof UI_FONT !== "undefined" ? UI_FONT : "sans-serif");
         const nw = ctx.measureText(L.name).width;
@@ -49297,7 +49937,10 @@ function dialogueDraw() {
             break;
         const part = L.shown - n >= ln.length ? ln : ln.slice(0, L.shown - n);
         n += ln.length;
-        uiCaption(part, tx, yy, "#e8f0ff", "left", DIALOGUE.size);
+        if (pane)
+            _dlgGlassWords(part, ln, tx, yy, tw);
+        else
+            uiCaption(part, tx, yy, "#e8f0ff", "left", DIALOGUE.size);
         yy += DIALOGUE.lineH;
     }
     if (typed && !choices && (!last || !L.hold || L.onTap) && Math.floor(f / DIALOGUE.cursor) % 2 === 0) {
@@ -52468,17 +53111,49 @@ function _facProject(x, y, level, W, H) {
     const c = facilityInspect.cam, F = facilityGet(), cx = (F.bounds.minX + F.bounds.maxX) / 2 + c.x, cy = (F.bounds.minY + F.bounds.maxY) / 2 + c.y, z = c.z;
     return [(x - cx - (y - cy)) * _facTW() * z + W / 2, (x - cx + (y - cy)) * _facTH() * z + H / 2 - _facLevelPx(F, level) * z];
 }
-function facilityFit(W, H) {
-    const F = facilityGet(), b = F.bounds;
-    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-    for (const [x, y] of [[b.minX, b.minY], [b.maxX, b.minY], [b.maxX, b.maxY], [b.minX, b.maxY]]) {
-        const sx = (x - y) * _facTW(), sy = (x + y) * _facTH();
-        minX = Math.min(minX, sx);
-        maxX = Math.max(maxX, sx);
-        minY = Math.min(minY, sy);
-        maxY = Math.max(maxY, sy);
+const FAC_NEAR = 8;
+function _facHere(F) {
+    const box = r => { let a = Infinity, b = -Infinity, c = Infinity, d = -Infinity; for (const [x, y] of r.poly) {
+        a = Math.min(a, x);
+        b = Math.max(b, x);
+        c = Math.min(c, y);
+        d = Math.max(d, y);
+    } return [a, b, c, d]; };
+    const all = F.rooms.filter(_facOnMap).map(r => ({ r, b: box(r) }));
+    if (!all.length)
+        return [];
+    const P = typeof player !== "undefined" && player ? player : null, gap = (b, x, y) => Math.max(b[0] - x, x - b[1], b[2] - y, y - b[3], 0);
+    const at = P ? all.slice().sort((m, n) => gap(m.b, P.x, P.y) - gap(n.b, P.x, P.y))[0] : all[0], got = new Set([at]), todo = [at];
+    while (todo.length) {
+        const m = todo.pop().b;
+        for (const o of all)
+            if (!got.has(o) && o.b[0] - m[1] <= FAC_NEAR && m[0] - o.b[1] <= FAC_NEAR && o.b[2] - m[3] <= FAC_NEAR && m[2] - o.b[3] <= FAC_NEAR) {
+                got.add(o);
+                todo.push(o);
+            }
     }
-    facilityInspect.cam = { x: 0, y: 0, z: Math.max(0.05, Math.min((W * 0.94) / (maxX - minX), (H - 100) / (maxY - minY))) };
+    return [...got].map(o => o.r);
+}
+function _facOnMap(r) { return !(r.raw && r.raw.stage); }
+function facilityFit(W, H) {
+    const F = facilityGet(), b = F.bounds, tw = _facTW(), th = _facTH();
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const r of _facHere(F))
+        for (const [x, y] of r.poly) {
+            const sx = (x - y) * tw, sy = (x + y) * th - _facLevelPx(F, r.level);
+            minX = Math.min(minX, sx);
+            maxX = Math.max(maxX, sx);
+            minY = Math.min(minY, sy);
+            maxY = Math.max(maxY, sy);
+        }
+    if (!(maxX > minX)) {
+        minX = -tw;
+        maxX = tw;
+        minY = -th;
+        maxY = th;
+    }
+    const u = (minX + maxX) / 2 / tw, v = (minY + maxY) / 2 / th;
+    facilityInspect.cam = { x: (u + v) / 2 - (b.minX + b.maxX) / 2, y: (v - u) / 2 - (b.minY + b.maxY) / 2, z: Math.max(0.05, Math.min(1, (W * 0.9) / (maxX - minX), (H - 170) / (maxY - minY))) };
     facilityInspect.fitted = true;
 }
 function facilityInspectDraw() {
@@ -52492,8 +53167,17 @@ function facilityInspectDraw() {
     if (!facilityInspect.fitted)
         facilityFit(W, H);
     const F = facilityGet(), P = (p, lv) => _facProject(p[0], p[1], lv, W, H), z = facilityInspect.cam.z;
+    const gl = typeof glassOn === "function" && glassOn();
     g.fillStyle = "#060914";
     g.fillRect(0, 0, W, H);
+    if (gl) {
+        const bg = g.createRadialGradient(W * 0.5, H * 0.46, 0, W * 0.5, H * 0.46, Math.max(W, H) * 0.7);
+        bg.addColorStop(0, "#1c3260");
+        bg.addColorStop(0.55, "#0d1838");
+        bg.addColorStop(1, "#050a1a");
+        g.fillStyle = bg;
+        g.fillRect(0, 0, W, H);
+    }
     const path = (pts, lv) => { g.beginPath(); pts.forEach((p, i) => { const q = P(p, lv); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath(); };
     if (F.outer) {
         path(F.outer.poly, 0);
@@ -52507,7 +53191,7 @@ function facilityInspectDraw() {
         const c = P(_facCentroidOfBand(F.outer.poly), 0);
         _facLabel(g, "OUTER PATH · BOUNDARY ONLY · NOT WALKABLE", c[0], c[1], FAC_COLOURS.outer, 11 * Math.max(0.8, Math.min(1.4, z * 3)));
     }
-    for (const r of F.rooms.slice().sort((a, b) => a.level - b.level)) {
+    for (const r of F.rooms.filter(_facOnMap).sort((a, b) => a.level - b.level)) {
         const col = r.level ? FAC_COLOURS.raised : FAC_COLOURS.ground;
         if (r.level) {
             for (let i = 0; i < r.poly.length; i++) {
@@ -52525,17 +53209,52 @@ function facilityInspectDraw() {
         path(r.poly, r.level);
         g.fillStyle = r.id === "arena" ? "rgba(255,45,149,0.08)" : r.level ? "rgba(255,231,51,0.12)" : "rgba(25,230,193,0.09)";
         g.fill();
+        if (gl) {
+            let y0 = Infinity, y1 = -Infinity;
+            for (const p of r.poly) {
+                const q = P(p, r.level);
+                y0 = Math.min(y0, q[1]);
+                y1 = Math.max(y1, q[1]);
+            }
+            const pg = g.createLinearGradient(0, y0, 0, y1 + 1);
+            pg.addColorStop(0, "rgba(255,255,255,0.34)");
+            pg.addColorStop(0.5, "rgba(255,255,255,0.08)");
+            pg.addColorStop(1, "rgba(120,170,255,0.16)");
+            g.fillStyle = pg;
+            g.fill();
+            g.lineWidth = 5;
+            g.strokeStyle = col + "44";
+            g.stroke();
+        }
         g.lineWidth = 2;
         g.strokeStyle = col;
         g.stroke();
         const c = P(_facCentroid(r.poly), r.level);
         _facLabel(g, r.label.toUpperCase() + "  L" + r.level + (r.raw.development === "blocked_off_for_now" ? " · BLOCKED OFF" : ""), c[0], c[1], col, 11 * Math.max(0.8, Math.min(1.5, z * 3)));
     }
+    if (gl && typeof player !== "undefined" && player && typeof player.x === "number") {
+        const rm = facilityRoomAt(player.x, player.y, F), q = P([player.x, player.y], rm ? rm.level : 0);
+        g.beginPath();
+        g.moveTo(q[0], q[1]);
+        g.lineTo(q[0] - 9, q[1] - 15);
+        g.arc(q[0], q[1] - 20, 10.5, Math.PI * 0.84, Math.PI * 0.16);
+        g.closePath();
+        g.fillStyle = "#19e6c1";
+        g.fill();
+        g.lineWidth = 2;
+        g.strokeStyle = "#ffffff";
+        g.stroke();
+        g.beginPath();
+        g.arc(q[0], q[1] - 20, 4, 0, Math.PI * 2);
+        g.fillStyle = "#ffffff";
+        g.fill();
+        _facLabel(g, "YOU", q[0], q[1] - 40, "#ffffff", 14);
+    }
 }
 function _facCentroidOfBand(poly) { const b = poly.reduce((m, p) => ({ x0: Math.min(m.x0, p[0]), x1: Math.max(m.x1, p[0]), y0: Math.min(m.y0, p[1]), y1: Math.max(m.y1, p[1]) }), { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity }); return [(b.x0 + b.x1) / 2, b.y0 + 2.2]; }
 function _facLabel(g, text, x, y, col, size) {
     g.save();
-    g.font = "italic 900 " + Math.round(size) + "px sans-serif";
+    g.font = typeof glassOn === "function" && glassOn() ? "italic 800 " + Math.round(size * 1.1) + 'px "GL Saira", "Segoe UI", system-ui, sans-serif' : "italic 900 " + Math.round(size) + "px sans-serif";
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.lineWidth = 3;
@@ -61361,7 +62080,7 @@ function _ctPickEffect(c) {
 }
 function _ctPickIcon(c) {
     if (c.kind === "energy")
-        return typeof iconSVG === "function" ? iconSVG(c.id === "none" ? "shard" : (typeof ELEMENT_ICON !== "undefined" && ELEMENT_ICON[c.id]) || c.id, _ctPickCol(c), 15) : "";
+        return typeof iconSVG === "function" ? iconSVG((typeof ELEMENT_ICON !== "undefined" && ELEMENT_ICON[c.id]) || c.id, _ctPickCol(c), 15) : "";
     return typeof cardIconSvg === "function" ? cardIconSvg(c.id) : "";
 }
 function circuitTutorialPickToggle(id) {
@@ -68457,7 +69176,7 @@ function partyFlyBuild(root) {
         return _sfEls;
     root.innerHTML = '<div class="sf-card"><button class="sf-x" type="button" data-act="back" aria-label="Close: back to the squad and its orders">\u2715</button>'
         + '<div class="sf-left"><div class="sf-energy"></div><div class="sf-pic"><canvas class="sf-thumb" width="280" height="280"></canvas><i class="sf-burst"></i><b class="sf-evnow"></b><span class="sf-picft"><b class="sf-plv"></b><i class="sf-pkind"></i></span></div>'
-        + '<button class="sf-evbtn" type="button" data-act="evolve" aria-label="EVOLVE: CHOOSE ITS EVOLUTION">' + SF_EVOLVE_ICON + '<span>EVOLVE</span></button></div>'
+        + '<button class="sf-evbtn" type="button" data-act="evolve" aria-label="EVOLVE: CHOOSE ITS EVOLUTION">' + (typeof glassOn === "function" && glassOn() && typeof iconSVG === "function" ? '<i class="sf-evi">' + iconSVG("up", "#4dffa6", 24) + "</i>" : SF_EVOLVE_ICON) + '<span>EVOLVE</span></button></div>'
         + '<div class="sf-head"><span class="sf-ht"><b class="sf-name"></b><i class="sf-sub"></i></span><button class="sf-btn sf-dismiss" data-act="dismiss" aria-label="Dismiss from the squad: it holds the room it is in">DISMISS</button><button class="sf-btn sf-index" data-act="index">INDEX \u25b8</button></div>'
         + '<div class="sf-mid"><div class="sf-hp"><span>HP</span><span class="sb-hp"><u></u></span><em class="sf-hpn"></em></div><div class="sf-xp"><span>XP</span><span class="sb-xp"><u></u></span><em class="sf-xpn"></em></div><div class="sf-evo"></div>'
         + '<div class="sf-stat sf-pwr"><span>PWR</span><span class="sf-sbar"><u></u></span><em class="sf-pw"></em></div><div class="sf-stat sf-spd"><span>SPD</span><span class="sf-sbar"><u></u></span><em class="sf-sp"></em></div><div class="sf-en-unl"></div>'
@@ -68701,7 +69420,9 @@ function _sfStanceDraw(E, f) {
 }
 const SF_STANCE_ICONS = { defensive: '<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>', balanced: '<path d="M12 3v18M7 21h10M4 7h16"/><path d="M4 7l-3 6h6ZM20 7l-3 6h6Z"/>',
     aggressive: '<path d="M13 2 4 14h7l-1 8 9-12h-7Z"/>', tank: '<path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5Z"/>' };
-function _sfStanceIcon(id) { return '<svg class="sf-sti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + (SF_STANCE_ICONS[id] || SF_STANCE_ICONS.balanced) + '</svg>'; }
+const SF_STANCE_GEM = { defensive: ["eye", "#4dffa6"], balanced: ["scales", "#ffd84a"], aggressive: ["burst", "#ff7a3d"], tank: ["shield", "#8fb4ff"] };
+function _sfStanceIcon(id) { const g = SF_STANCE_GEM[id]; if (g && typeof glassOn === "function" && glassOn() && typeof iconSVG === "function")
+    return '<i class="sf-sti gem">' + iconSVG(g[0], g[1], 24) + "</i>"; return '<svg class="sf-sti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + (SF_STANCE_ICONS[id] || SF_STANCE_ICONS.balanced) + '</svg>'; }
 const SF_EVOLVE_ICON = '<svg class="sf-evi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4Z" fill="rgba(255,255,255,0.18)"/><path d="M12 16.5V8.2"/><path d="M8.4 11.6 12 8l3.6 3.6"/></svg>';
 let _sfTop = null;
 function partyFlyStatTop() {
@@ -80950,8 +81671,8 @@ function _erTabs() {
         return;
     E.cls.textContent = "";
     for (const id of _erRoles()) {
-        const st = typeof ATTACK_STYLES !== "undefined" ? ATTACK_STYLES.find(s => s.id === id) : null, ic = typeof CC_CLASS_ICON !== "undefined" ? CC_CLASS_ICON[id] : null, on = id === R.role, own = id === _erRoleOf(R.f);
-        const b = _erEl("button", "er-tab" + (on ? " on" : "") + (own ? " own" : ""), (ic && typeof cardIconSvg === "function" ? cardIconSvg(ic[0]) : "") + "<span>" + _erTx(st ? st.label : roleLabel(id)) + "</span>" + (own ? "<i>NOW</i>" : ""));
+        const st = typeof ATTACK_STYLES !== "undefined" ? ATTACK_STYLES.find(s => s.id === id) : null, ic = typeof CLASS_ICON !== "undefined" && typeof iconSVG === "function" ? iconSVG(CLASS_ICON[id], (typeof CARD_FACE_ROLE !== "undefined" && CARD_FACE_ROLE[id]) || "#5ff0ff", 22) : "", on = id === R.role, own = id === _erRoleOf(R.f);
+        const b = _erEl("button", "er-tab" + (on ? " on" : "") + (own ? " own" : ""), ic + "<span>" + _erTx(st ? st.label : roleLabel(id)) + "</span>" + (own ? "<i>NOW</i>" : ""));
         b.type = "button";
         b.setAttribute("data-role", id);
         b.setAttribute("role", "tab");
@@ -80962,6 +81683,8 @@ function _erTabs() {
         E.cls.appendChild(b);
     }
 }
+function _erElGem(el, px) { return typeof iconSVG === "function" && typeof ELEMENT_ICON !== "undefined" ? iconSVG(ELEMENT_ICON[el] || "neutral", typeof energyColor === "function" && el && el !== "none" ? energyColor(el) : "#dfe7f5", px) : ""; }
+function _erLock(px) { return typeof iconSVG === "function" ? iconSVG("lock", "#b9c8e8", px) : _ER_LOCK; }
 function _erTagsBuild() {
     const R = EVOROOM, E = R.E;
     if (!E)
@@ -80977,7 +81700,7 @@ function _erTagsBuild() {
         t.type = "button";
         t.setAttribute("data-k", String(k));
         t.style.setProperty("--c", p.col);
-        t.innerHTML = '<i>' + (p.lit ? "" : _ER_LOCK) + '</i><span></span>';
+        t.innerHTML = '<i>' + (p.lit ? _erElGem(p.el, 20) : _erLock(18)) + '</i><span></span>';
         E.tags.appendChild(t);
         R.tagEls.push(t);
     });
@@ -81223,9 +81946,9 @@ function _erPane() {
         E.atkL.innerHTML = _erAtkHTML(A.basic);
         E.atkR.innerHTML = _erAtkHTML(A.second);
         E.wk.innerHTML = "";
-        E.paneIn.innerHTML = '<div class="er-hd"><i class="er-gem"></i><b>' + _erTx(name) + '</b><small>' + _erTx(lab(_erRoleOf(f))) + ' \u00b7 LV ' + (f.level || 1) + ' \u00b7 ' + (energyEvolveWhyNot(f, null) ? "NOT READY" : "READY TO EVOLVE") + '</small></div>' + _erPassiveHTML(f)
+        E.paneIn.innerHTML = '<div class="er-hd"><i class="er-gem">' + _erElGem(f.element, 28) + '</i><b>' + _erTx(name) + '</b><small>' + _erTx(lab(_erRoleOf(f))) + ' \u00b7 LV ' + (f.level || 1) + ' \u00b7 ' + (energyEvolveWhyNot(f, null) ? "NOT READY" : "READY TO EVOLVE") + '</small></div>' + _erPassiveHTML(f)
             + '<p class="er-say">Turn the wheel: your follower becomes each form as it comes round, its stats here and its attacks round it. A lit form can be taken: it gives up one energy card of its element, for good. A dim one needs that card. The tabs at the top put another class\'s forms on the wheel: it becomes that class if it evolves as one.</p>'
-            + '<div class="er-k">YOUR ENERGY CARDS</div><div class="er-chips">' + (held.length ? held.map(el => '<span style="--c:' + energyColor(el) + '">' + _erTx(energyLabel(el)) + ' \u00d7' + energyCount(el) + '</span>').join("") : '<span class="none">NONE \u00b7 THEY COME IN PACKS</span>') + '</div>';
+            + '<div class="er-k">YOUR ENERGY CARDS</div><div class="er-chips">' + (held.length ? held.map(el => '<span style="--c:' + energyColor(el) + '">' + _erElGem(el, 17) + _erTx(energyLabel(el)) + ' \u00d7' + energyCount(el) + '</span>').join("") : '<span class="none">NONE \u00b7 THEY COME IN PACKS</span>') + '</div>';
         _erUltBox(A.ult, f.evolved || null);
         E.acc.className = "er-acc dim";
         E.acc.disabled = true;
@@ -81241,20 +81964,20 @@ function _erPane() {
     E.atkL.innerHTML = _erAtkHTML(A.basic);
     E.atkR.innerHTML = _erAtkHTML(A.second);
     E.wk.innerHTML = _erWkHTML(row);
-    E.paneIn.innerHTML = '<div class="er-hd"><i class="er-gem"></i><b>' + _erTx(String(p.d.name).toUpperCase()) + '</b><small>' + _erTx(sub) + '</small></div>' + _erPassiveHTML(g)
+    E.paneIn.innerHTML = '<div class="er-hd"><i class="er-gem">' + _erElGem(p.el, 28) + '</i><b>' + _erTx(String(p.d.name).toUpperCase()) + '</b><small>' + _erTx(sub) + '</small></div>' + _erPassiveHTML(g)
         + '<div class="er-stats">' + _erRows(g).map(r => '<div class="er-st"><span>' + r[0] + '</span><i><b style="width:' + Math.round(Math.max(0.03, Math.min(1, r[1])) * 100) + '%"></b></i><em>' + _erTx(r[2]) + '</em></div>').join("") + '</div>';
     _erUltBox(A.ult, p.d.id);
     const turns = R.role !== _erRoleOf(f), cost = p.gift ? "THE CRYSTAL'S " + energyLabel(p.el) + " CARD" : "GIVES UP 1 " + energyLabel(p.el) + " ENERGY CARD";
     if (p.lit) {
         E.acc.className = "er-acc";
         E.acc.disabled = false;
-        E.acc.innerHTML = "<b>ACCEPT \u00b7 EVOLVE</b><small>" + (turns ? "BECOMES A " + _erTx(lab(R.role)) + " \u00b7 " : "") + _erTx(cost) + " \u00b7 CAN'T BE UNDONE</small>";
+        E.acc.innerHTML = "<b>" + (typeof iconSVG === "function" ? iconSVG("up", "#4dffa6", 26) : "") + "ACCEPT \u00b7 EVOLVE</b><small>" + (turns ? "BECOMES A " + _erTx(lab(R.role)) + " \u00b7 " : "") + _erTx(cost) + " \u00b7 CAN'T BE UNDONE</small>";
         E.acc.setAttribute("aria-label", "ACCEPT: EVOLVE INTO THE " + String(p.d.name).toUpperCase() + (turns ? ", A " + lab(R.role) : "") + " · " + cost + " · CAN'T BE UNDONE");
     }
     else {
         E.acc.className = "er-acc dim lock";
         E.acc.disabled = true;
-        E.acc.innerHTML = "<b>" + _ER_LOCK + " LOCKED</b><small>" + _erTx(p.why || "") + "</small>";
+        E.acc.innerHTML = "<b>" + _erLock(20) + " LOCKED</b><small>" + _erTx(p.why || "") + "</small>";
         E.acc.setAttribute("aria-label", "LOCKED: " + (p.why || ""));
     }
 }

@@ -47908,6 +47908,7 @@ function view3dIndexStage(o) {
     function fitCam() {
         const s = C.size();
         cam.aspect = s.w / s.h;
+        cam.fov = cam.aspect < 1 ? 2 * Math.atan(Math.tan(STAGE.fov * Math.PI / 360) / cam.aspect * 1.1) * 180 / Math.PI : STAGE.fov;
         cam.position.set(STAGE.cam[0], STAGE.cam[1], STAGE.cam[2]);
         cam.lookAt(STAGE.aim[0], STAGE.aim[1], STAGE.aim[2]);
         cam.updateProjectionMatrix();
@@ -47979,6 +47980,7 @@ function view3dIndexStage(o) {
         failed = null;
         breath = BREATH[element] || BREATH.core;
         const col = lin(colour || '#8aa0c8');
+        scene.background = lin(STAGE.bg).lerp(col, 0.24);
         band.material.color.copy(col);
         glowM.material.color.copy(col);
         backM.material.color.copy(col);

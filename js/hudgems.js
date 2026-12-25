@@ -14,6 +14,7 @@ const SHARD_ICON_SVG = (function () {
         + place(tall, 36, 92, 0.86, -6, 0.88) + place(tall, 64, 94, 0.74, 9, 0) + place(chunk, 52, 96, 0.34, 0, 0) + '</svg>';
 })();
 function buildShardGems() {
+    if (typeof hudGemsPut === "function") hudGemsPut();   // (the buttons' glass gems: js/icons.js)
     if (typeof document === "undefined" || !document.getElementById) return;
     const host = document.getElementById("shardGems"); if (!host || host.firstChild) return;
     host.innerHTML = SHARD_ICON_SVG;

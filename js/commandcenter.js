@@ -503,7 +503,8 @@ function ccRender() {
     const gl = car && ccGlass();   // (THE ROSTER GRID in glass; ?glass=off keeps the carousel)
     const rec = document.getElementById("ccRecruit");
     const shp = document.getElementById("ccShards"); if (shp) ccShardsUpdate(shp, car);
-    if (rec) { rec.style.display = ccOpenTab === "roster" && (!car || gl) ? "" : "none"; const cost = typeof recruitPrice === "function" ? recruitPrice() : typeof RECRUIT_COST !== "undefined" ? RECRUIT_COST : 30, can = shardCount >= cost; rec.classList.toggle("dim", !can); const rs = rec.querySelector(".cc-rs"); if (rs) rs.textContent = cost ? "\u25c6" + cost : "FREE"; }   // (FREE: the tutorial's first recruit, js/clone.js recruitFreeNow)   // (the roster grid's RECRUIT is this header button, beside the shards, the owner 2026-12-23: not isolated on the little bar with the player icon, which is gone from the grid; the ?glass=off carousel keeps its strip tile)
+    if (rec) { rec.style.display = ccOpenTab === "roster" && (!car || gl) ? "" : "none"; const cost = typeof recruitPrice === "function" ? recruitPrice() : typeof RECRUIT_COST !== "undefined" ? RECRUIT_COST : 30, can = shardCount >= cost; rec.classList.toggle("dim", !can); const rs = rec.querySelector(".cc-rs"); const rt = cost ? "\u25c6" + cost : "FREE"; if (rs && rs.textContent !== rt) { rs.textContent = rt; if (gl && typeof shardMarks === "function") shardMarks(rs); }
+        const rl = rec.querySelector(".cc-rl"); if (rl && gl && !rl._gem && typeof iconSVG === "function") { rl._gem = true; rl.innerHTML = iconSVG("recruit", "#4dffa6", 22) + "RECRUIT"; } }   // (FREE: the tutorial's first recruit, js/clone.js recruitFreeNow)   // (the roster grid's RECRUIT is this header button, beside the shards, the owner 2026-12-23: not isolated on the little bar with the player icon, which is gone from the grid; the ?glass=off carousel keeps its strip tile)
     const sum = document.getElementById("ccSummary");
     if (sum) sum.textContent = "SQUAD " + partyMembers().length + "/" + PARTY.max + " \u00b7 " + partyPosted().length + " POSTED \u00b7 " + radialSquadStats().total + " UNITS";   // (how full the squad is, who holds rooms, how many followers there are)
     // THE GLASS ROSTER has no SQUADS button and no bar at the foot (the owner, 2026-12-20, of both: "Remove these, no purpose"): the squad's slots on top show the squad, take a follower by a drag or a
@@ -523,7 +524,7 @@ function ccRender() {
     grid.style.display = car && !gl ? "flex" : gl ? "grid" : "block"; filters.style.display = "flex"; side.style.display = gl && !_ccPop ? "none" : "flex";
     if (foc) foc.style.display = car && (!gl || _ccPop) ? "flex" : "none"; if (swp) swp.style.display = car && !gl ? "flex" : "none";
     _ccDrawFilters(filters); _ccDrawGrid(grid); _ccStripEdges(); if (car && (!gl || _ccPop)) { try { _ccFocusDraw(foc); if (!gl) _ccSwapDraw(swp); } catch (e) { /* never take the game down */ } }
-    { const sg = _ccSideSigNow(); if (sg !== _ccSideSig || !side.firstChild) { _ccSideSig = sg; const keep = side.scrollTop; try { if (car) _ccDrawSettings(side); else _ccDrawSide(side); } catch (e) {} side.scrollTop = keep; } }
+    { const sg = _ccSideSigNow(); if (sg !== _ccSideSig || !side.firstChild) { _ccSideSig = sg; const keep = side.scrollTop; try { if (car) _ccDrawSettings(side); else _ccDrawSide(side); if (gl && typeof shardMarks === "function") shardMarks(side); } catch (e) {} side.scrollTop = keep; } }
 }
 function ccFocusUnit() { return _ccFocus; }   // (the squad box lights the slot of the creature in view: js/party.js)
 
@@ -647,7 +648,8 @@ function _ccDrawGrid(grid) {
             if (!groups.length) grid.appendChild(_ccEl("div", "cc-empty", "NOBODY HERE: TAP + RECRUIT ABOVE TO CALL A FOLLOWER"));
             groups.forEach(g => {
                 const sec = _ccEl("div", "cc-group"); sec.style.setProperty("--c", g.col);
-                const h = _ccEl("div", "cc-group-h"); h.title = g.label + " · " + g.rows.length + (g.rows.length === 1 ? " FOLLOWER" : " FOLLOWERS"); h.appendChild(_ccEl("b", null, g.label)); h.appendChild(_ccEl("span", null, String(g.rows.length))); sec.appendChild(h);   // the count alone: "TECHNICIANS 1 FOLLOWER" is wider than a tile and pushed past the pane's edge
+                const h = _ccEl("div", "cc-group-h"); h.title = g.label + " · " + g.rows.length + (g.rows.length === 1 ? " FOLLOWER" : " FOLLOWERS"); { const u0 = g.rows[0] && g.rows[0].unit, gi = !u0 ? "" : _ccGroup === "class" ? _ccClassGem(u0.role, 24) : _ccGroup === "element" ? _ccElGem(u0.element, 24) : ""; if (gi) { const ig = _ccEl("i", "ccg-h"); ig.innerHTML = gi; h.appendChild(ig); } }
+                h.appendChild(_ccEl("b", null, g.label)); h.appendChild(_ccEl("span", null, String(g.rows.length))); sec.appendChild(h);   // the count alone: "TECHNICIANS 1 FOLLOWER" is wider than a tile and pushed past the pane's edge
                 const cards = _ccEl("div", "cc-group-cards");
                 g.rows.forEach(r => { let card = _ccCards.get(r.unit); if (!card) { card = _ccMakeCard(r); _ccCards.set(r.unit, card); } cards.appendChild(card); });
                 sec.appendChild(cards); grid.appendChild(sec);
@@ -748,7 +750,9 @@ function _ccUpdateCard(card, r) {
     if (typeof cardArtUnitClass === "function") cardArtMark(card, cardArtUnitClass(r.unit));   // its backdrop: its element's texture under its class's (js/cardart.js)
     const no = card.querySelector(".cc-no"); if (no) { const n = typeof partyIsMember === "function" && partyIsMember(r.unit) && r.unit.partySlot !== undefined ? String(r.unit.partySlot + 1) : ""; if (no.textContent !== n) no.textContent = n; }
     _ccNameSet(card.querySelector(".cc-name"), r.name);
-    card.querySelector(".cc-sub").textContent = _ccElLabel(r.element) + " · LV " + r.level + " · HP " + Math.max(0, Math.round(r.unit.health || 0)) + "/" + Math.max(1, Math.round(r.unit.maxHealth || 1));
+    { const s = card.querySelector(".cc-sub"), hp = Math.max(0, Math.round(r.unit.health || 0)) + "/" + Math.max(1, Math.round(r.unit.maxHealth || 1)), t = _ccElLabel(r.element) + " · LV " + r.level + " · HP " + hp, eg = ccCarousel() ? _ccElGem(r.element, 17) : "";
+      if (!eg) { s._sig = null; s.textContent = t; }
+      else if (s._sig !== t) { s._sig = t; s.innerHTML = '<span class="ccg-el">' + eg + "<b></b></span><span>LV " + r.level + '</span><span class="ccg-hp">' + _ccGem("heart", "#ff4d6d", 14) + "<b>" + hp + "</b></span>"; s.querySelector("b").textContent = _ccElLabel(r.element); s.setAttribute("aria-label", t); } }   // (in glass its element's gem and a heart, the numbers in white: a colour's name in that colour on dark was hard to read)
     { const bar = card.querySelector(".cc-bar"), u = r.unit, hpN = Math.max(0, Math.round(u.health || 0)), mxN = Math.max(1, Math.round(u.maxHealth || 1)), cls = "cc-bar" + (r.hp > 0.5 ? "" : r.hp > 0.25 ? " mid" : " low");
       bar.querySelector("i").style.width = Math.round(r.hp * 100) + "%"; if (bar.className !== cls) bar.className = cls; const n = bar.querySelector(".cc-hpn"); if (n && n.textContent !== hpN + "/" + mxN) n.textContent = hpN + "/" + mxN;
       const xb = card.querySelector(".cc-xp"), p = xb && typeof xpProgress === "function" ? xpProgress(u) : null;
@@ -763,7 +767,8 @@ function _ccUpdateCard(card, r) {
     want.push(r.playStyle === "defensive" ? "CAUT" : r.playStyle === "aggressive" ? "RECK" : r.playStyle === "tank" ? "TANK" : "BAL");
     if (typeof partyIsMember === "function" && partyIsMember(r.unit)) want.push("SQUAD");   // (the squad's own tag, js/party.js)
     if (r.unit.post) want.push("POST"); else if (r.holding) want.push("HOLD"); if (r.evolved) want.push("EVOLVED");
-    const sig = want.join("|"); if (tags._sig !== sig) { tags._sig = sig; tags.textContent = ""; want.forEach(w => tags.appendChild(_ccEl("span", "cc-tag " + w.toLowerCase(), w))); }
+    const sig = want.join("|"); if (tags._sig !== sig) { tags._sig = sig; tags.textContent = ""; want.forEach(w => { const G = ccCarousel() && ccGlass() ? CC_STYLE_GEM[w] : null; if (!G) { if (ccCarousel() && ccGlass() && /^(BRAWL|MAGE|TECH)$/.test(w)) return; tags.appendChild(_ccEl("span", "cc-tag " + w.toLowerCase(), w)); return; }
+            const e = _ccEl("span", "cc-tag " + w.toLowerCase() + (G[0] ? "" : " bare")); e.innerHTML = _ccGem(G[1], G[2], 14); if (G[0]) e.appendChild(_ccEl("b", null, G[0])); e.title = G[3] || G[0]; e.setAttribute("aria-label", e.title); tags.appendChild(e); }); }   // (in glass a whole word with its icon, not BAL and RECK; no class: its emblem at the top right says it)
     const key = r.unit.evolved + "|" + r.unit.element; if (card._thumbKey !== key) { card._thumbKey = key; _ccThumb(card._cv, r.unit); }
     if (!card._thumbDone) { const d = r.unit.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[r.unit.evolved] : null; if (d && d._img && d._img.complete) { card._thumbDone = true; _ccThumb(card._cv, r.unit); } }
 }
@@ -772,13 +777,20 @@ function _ccUpdateCard(card, r) {
 // icon at the top right, in white (a Brawler the fist of the basic attack's card, a Mage the rune stone of the Mages' class cards, a Technician the gears of
 // theirs: js/cardicons.js), and a small tab for each of its equip card slots under its name (no health bar: game.html) (the card's symbol on its texture, its name in its tooltip: the card is too narrow for the name; an open slot
 // dashed, with a +). A tap on the card puts it in view, where its cards' own tabs show the names and change them (_ccEqTabs). Only in glass: the look before it keeps neither. Made again only when what it shows changes.
+// THE GLASS GEMS on the roster (js/icons.js; the owner, 2026-12-25: "Give me some juicier icons"), only in glass: a class's emblem in its class's own colour (never the element's: the owner, 2026-12-20), a
+// play style's, a stat's; which icon each has is the agent's, PROVISIONAL
+const CC_STAT_GEM = { HEALTH: ["heart", "#ff4d6d"], STRENGTH: ["fist", "#ff7a3d"], SPEED: ["wing", "#4dffa6"], DEFENSE: ["shield", "#8fb4ff"], "SP. ATTACK": ["burst", "#ffb03a"], ACCURACY: ["aim", "#5ff0ff"], INTELLIGENCE: ["brain", "#c58bff"], XP: ["up", "#9ca8ff"], EVOLVES: ["star", "#ffd84a"] };
+const CC_STYLE_GEM = { TANK: ["TANK", "shield", "#7fb8ff"], CAUT: ["CAUTIOUS", "eye", "#4dffc0"], RECK: ["RECKLESS", "burst", "#ff7a3d"], BAL: ["BALANCED", "scales", "#ffd84a"], SQUAD: ["SQUAD", "squad", "#19e6c1"], POST: ["POSTED", "map", "#8fe3ff"], HOLD: ["HOLDING", "map", "#8fe3ff"], EVOLVED: ["", "star", "#ffd84a", "EVOLVED"] };
+function _ccGem(id, col, px) { return ccGlass() && typeof iconSVG === "function" ? iconSVG(id, col, px) : ""; }
+function _ccClassGem(role, px) { return typeof CLASS_ICON !== "undefined" ? _ccGem(CLASS_ICON[role] || CLASS_ICON.brawler, typeof CARD_FACE_ROLE !== "undefined" ? CARD_FACE_ROLE[role] || CARD_FACE_ROLE.brawler : "#ff7a4a", px) : ""; }
+function _ccElGem(el, px) { return typeof ELEMENT_ICON !== "undefined" ? _ccGem(ELEMENT_ICON[el || "none"] || ELEMENT_ICON.none, el && el !== "none" ? _ccColour(el) : "#b9c8e8", px) : ""; }
 const CC_CLASS_ICON = { brawler: ["basic", "BRAWLER"], sniper: ["hearth_sigil", "MAGE"], camper: ["forgemaster", "TECHNICIAN"] };
 function _ccStripGlass(card, r) {
     const cls = card.querySelector && card.querySelector(".cc-cls"), eq = card.querySelector && card.querySelector(".cc-eq"); if (!cls || !eq) return;
     const on = ccGlass() && ccCarousel(), f = r.unit;
     if (!on) { if (cls._sig !== "") { cls._sig = ""; cls.innerHTML = ""; } if (eq._sig !== "") { eq._sig = ""; eq.textContent = ""; } return; }
     const ic = CC_CLASS_ICON[f.role] || CC_CLASS_ICON.brawler, csig = ic[0];
-    if (cls._sig !== csig) { cls._sig = csig; cls.innerHTML = typeof cardIconSvg === "function" ? cardIconSvg(ic[0]) : ""; cls.title = ic[1]; cls.setAttribute("aria-label", ic[1]); }
+    if (cls._sig !== csig) { cls._sig = csig; cls.innerHTML = _ccClassGem(f.role, 34) || (typeof cardIconSvg === "function" ? cardIconSvg(ic[0]) : ""); cls.title = ic[1]; cls.setAttribute("aria-label", ic[1]); }
     const n = typeof EQUIP !== "undefined" ? EQUIP.followerSlots : 2, worn = typeof equipSlots === "function" ? equipSlots(f) : [], sig = worn.slice(0, n).join(",") + "|" + n;
     if (eq._sig === sig) return; eq._sig = sig; eq.textContent = "";
     for (let slot = 0; slot < n; slot++) {
@@ -821,7 +833,7 @@ function _ccEggPic(cv, f) {
 function _ccThumb(cv, f) {
     const g = cv.getContext && cv.getContext("2d"); if (!g) return; g.clearRect(0, 0, cv.width, cv.height); cv._ccEggFor = null;
     const d = f.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[f.evolved] : null, im = d && typeof _evoImg === "function" ? _evoImg(d) : null;
-    if (im) { try { const C = d.cell || 144, k = C / 144; evoCellPart(g, im, d.sheet, C, 0, 2, (cv.width > 72 ? 17 : 8) * k, (cv.width > 72 ? 13 : 6) * k, (cv.width > 72 ? 110 : 128) * k, (cv.width > 72 ? 112 : 128) * k, 0, 0, cv.width, cv.height); return; } catch (e) {} }   // (the form's own cell: the Electro Skink's is 192)
+    if (im) { try { const C = d.cell || 144, k = C / 144; if (cv._ccWhole) { evoCellPart(g, im, d.sheet, C, 0, 2, 0, 0, C, C, 0, 0, cv.width, cv.height); return; } evoCellPart(g, im, d.sheet, C, 0, 2, (cv.width > 72 ? 17 : 8) * k, (cv.width > 72 ? 13 : 6) * k, (cv.width > 72 ? 110 : 128) * k, (cv.width > 72 ? 112 : 128) * k, 0, 0, cv.width, cv.height); return; } catch (e) {} }   // (the form's own cell: the Electro Skink's is 192)
     if (!d) { let got = 0; try { got = _ccEggPic(cv, f); } catch (e) {} if (got === 2) return;
         if (typeof _hdImg === "function" && typeof setTimeout === "function") { cv._ccEggFor = f; let n = 0; const again = () => { if (cv._ccEggFor !== f) return; let ok = 0; try { ok = _ccEggPic(cv, f); } catch (e) {} if (ok === 2) cv._ccEggFor = null; else if (++n < CC_EGG_PIC.tries) setTimeout(again, CC_EGG_PIC.wait); }; setTimeout(again, CC_EGG_PIC.wait); }
         if (got) return; }   // (its portrait still loading: the sheet's frame, else the orb below, meanwhile)
@@ -930,13 +942,14 @@ function _ccFocusBuild(box) {
     if (box._cf) return box._cf;
     box.textContent = "";
     const arrow = d => { const b = _ccEl("button", "cf-arrow " + (d < 0 ? "prev" : "next")); b.setAttribute("aria-label", d < 0 ? "Previous creature" : "Next creature"); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (d < 0 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7") + '"/></svg>'; _ccClick(b, () => ccFocusStep(d)); return b; };
-    const card = _ccEl("div", "cf-card"), art = _ccEl("div", "cf-art"), cv = _ccEl("canvas", "cf-cv"); cv.width = 128; cv.height = 128; art.appendChild(cv);
+    const card = _ccEl("div", "cf-card"), art = _ccEl("div", "cf-art"), cv = _ccEl("canvas", "cf-cv"); cv.width = cv.height = ccGlass() ? 288 : 128; cv._ccWhole = ccGlass();   // (in glass its whole cell and sharper: a big form, the Rift Mimic, was cut straight at its foot)
+     art.appendChild(cv);
     const lv = _ccEl("span", "cf-lv"), el = _ccEl("span", "cf-el"), sc = _ccEl("span", "cf-sc"); art.appendChild(lv); art.appendChild(el); art.appendChild(sc);   // (sc: its subclass tag, js/cards.js)
     const eq = _ccEl("div", "cf-eqtabs"); eq.style.display = "none"; art.appendChild(eq);   // (THE GLASS ROSTER: its two equip cards, small tabs over the foot of its picture, _ccEqTabs)
     const evo = _ccEl("button", "cf-evo"); evo.type = "button"; evo.style.display = "none"; art.appendChild(evo);   // (THE GLASS ROSTER: THE EVOLVE BUTTON on the foot of its picture, _ccEvoBtn)
     _ccClick(evo, () => { const f = _ccFocus; if (!f || f === CC_YOU || evo.disabled) return; if (typeof evolveRoomOpen === "function" && evolveRoomOpen(f)) return; if (typeof energyEvolvePick === "function") energyEvolvePick(f, null); });   // (THE EVOLVE ROOM, js/evolveroom.js; where it cannot open, the picker as before)
     const txt = _ccEl("div", "cf-txt"), name = _ccEl("div", "cf-name"), state = _ccEl("span", "cf-state"), bars = _ccEl("div", "cf-bars"), strow = _ccEl("div", "cf-strow");
-    const bar = (cls, k, box) => { const r = _ccEl("div", cls); r._k = k; r.appendChild(_ccEl("span", "cf-k", k)); const i = _ccEl("i"); i.appendChild(_ccEl("b")); r.appendChild(i); r.appendChild(_ccEl("em")); box.appendChild(r); return r; };
+    const bar = (cls, k, box) => { const r = _ccEl("div", cls); r._k = k; const ks = _ccEl("span", "cf-k", k), sg = CC_STAT_GEM[k]; if (sg) { const ig = _ccGem(sg[0], sg[1], 16); if (ig) ks.innerHTML = ig + ks.textContent; } r.appendChild(ks); const i = _ccEl("i"); i.appendChild(_ccEl("b")); r.appendChild(i); r.appendChild(_ccEl("em")); box.appendChild(r); return r; };
     const rows = ["HEALTH", "STRENGTH", "SPEED", "DEFENSE"].concat(CC_MORE_STATS.map(x => x[1]), ["ACCURACY", "INTELLIGENCE"]).map(k => bar("cf-bar", k, bars));
     strow.appendChild(state); const xps = ["XP", "EVOLVES"].map(k => bar("cf-xp", k, strow));   // its XP (and EVOLVES, before it has evolved): thin bars on the line under its name, beside its state (the owner, 2026-12-20: "the XP bar can be moved to another location"; "Under its name")
     const en = _ccEl("div", "cf-enbox");   // its ENERGY slots (js/cardsui.js energyRow), under its numbers
@@ -998,7 +1011,7 @@ function _ccEvoBtn(E, f) {
     if (b.style.display === "none") b.style.display = "";
     if (E.evoSig === sig) return; E.evoSig = sig;
     b.disabled = !can; b.classList.toggle("go", can);
-    b.innerHTML = (can ? CC_EVO_ICON : typeof energyGlyph === "function" ? energyGlyph("lock", "cf-evo-ic") : "") + '<span class="cf-evo-t">EVOLVE</span>' + (sub ? "<small>" + sub + "</small>" : "");
+    b.innerHTML = (typeof iconSVG === "function" && typeof glassOn === "function" && glassOn() ? '<i class="cf-evo-gem">' + iconSVG(can ? "up" : "lock", can ? "#4dffa6" : "#b9c8e8", 24) + "</i>" : can ? CC_EVO_ICON : typeof energyGlyph === "function" ? energyGlyph("lock", "cf-evo-ic") : "") + '<span class="cf-evo-t">EVOLVE</span>' + (sub ? "<small>" + sub + "</small>" : "");
     b.setAttribute("aria-label", can ? "EVOLVE: CHOOSE THE ENERGY CARD TO GIVE UP" : "EVOLVE: " + (why || "NO ENERGY CARDS · THEY COME IN PACKS"));
 }
 // the player's health: a count of hits (js/config.js PLAYER_HITS, js/init.js health), not hit points
@@ -1132,7 +1145,7 @@ function ccShardsUpdate(el, car) {
     const cost = typeof recruitPrice === "function" ? recruitPrice() : typeof RECRUIT_COST !== "undefined" ? RECRUIT_COST : 30, have = typeof shardCount !== "undefined" ? shardCount : 0, n = cost ? Math.floor(have / cost) : 0;   // (cost 0: the tutorial's first recruit, js/clone.js recruitFreeNow)
     const sig = have + "|" + cost + "|" + !!car; if (el._sig === sig) return; el._sig = sig;
     el.classList.toggle("short", have < cost && !car);   // (the carousel's total is only what you have: the RECRUIT tile says what a follower costs, and how many you can afford)
-    el.querySelector(".cc-sh-n").textContent = "\u25c6 " + have;
+    { const n = el.querySelector(".cc-sh-n"), ig = car ? _ccGem("shard", "#ffcf3a", 24) : ""; if (!ig) { n._sig = null; n.textContent = "\u25c6 " + have; } else if (n._sig !== have) { n._sig = have; n.innerHTML = ig + "<b>" + have + "</b>"; } }
     el.querySelector(".cc-sh-c").textContent = car ? "YOUR SHARDS" : !cost ? "YOUR FIRST RECRUIT IS FREE" : have < cost ? "NEED " + (cost - have) + " MORE" : cost + " EACH \u00b7 " + n + " AFFORDABLE";
 }
 // What the squad window shows: the squad in its slots (each one's level, health, form, element and state), and whether each is selected.
