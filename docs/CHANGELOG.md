@@ -2,6 +2,13 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-25
+
+### Build `2026-11-17tp` · branch `survival-face-formula` (off main `te`; local only, not pushed, not merged) · SURVIVAL-FACE FORMULA + UI
+- **The ask** (owner 2026-12-25): standardize behavior traits with an editable formula per behavior × species — universal survival categories (escape, aggression, movement, brace) flavored per species — with an understandable UI (interviewed): category big left with icon, ability right, grouped stacked copy tabs, colour as trim, behavior selector at the top changeable outside battle, unique face just another face, battle shows ability only in category colour. Mini-ultimate **skipped** (no overpowered lucky-d12 PvP swing).
+- **Built:** `DICE_SURVIVAL` table generates all 24 layouts (unique+COIL locked normal + species core + behavior flex exactly 2); species-flavored faces (SHED SHELL, SETTLE, RETRACT, MOLT-GUARD, AUTOTOMY, DRIFT, EVADE PROTOCOL, OVERCHARGE…), STEADY only on BALANCED, SURGE off the elemental die, TANK BRACE roll gains energy. Full account: docs/DICE-CORE.md.
+- **Checked:** tests dicecore + bundle passing (TypeScript 6), cardbattle 2 pre-existing failures (see-through view, TANK block timing); screenshots from stamped `play.html` read (inspect tank/cautious switch, battle SHED SHELL log). Not human/iPad-verified.
+
 ## 2026-12-24
 
 ### Build `2026-11-17tn` · branch `longpress-info` (off main `te`; local only, not pushed, not merged) · HOLD-TO-INSPECT, OLD RING ERASED
