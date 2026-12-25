@@ -336,7 +336,7 @@ const IMG_MAP = {
     "img/cards/attack/jellyram_wobble_slam.png": "img/cards/attack/jellyram_wobble_slam.webp?v=1806bfa7",
     "img/cards/attack/maw_chomp.png": "img/cards/attack/maw_chomp.webp?v=9ad82eba",
     "img/cards/attack/mimic_rift_impale.png": "img/cards/attack/mimic_rift_impale.webp?v=431fd741",
-    "img/cards/attack/quillstone_ember_slash.png": "img/cards/attack/quillstone_ember_slash.webp?v=d7ed035e",
+    "img/cards/attack/quillstone_ember_slash.png": "img/cards/attack/quillstone_ember_slash.webp?v=886d91bc",
     "img/cards/attack/rimestar_icicle_volley.png": "img/cards/attack/rimestar_icicle_volley.webp?v=d0b5a6f1",
     "img/cards/attack/rotshard_rotten_decoy.png": "img/cards/attack/rotshard_rotten_decoy.webp?v=54a634d7",
     "img/cards/attack/seeper_toxic_stomp.png": "img/cards/attack/seeper_toxic_stomp.webp?v=9472b158",
@@ -16476,7 +16476,7 @@ const CARD_ART = {
     band: { fire: 118, toxic: 20, flux: 62, core: 0, ice: 0, electric: 40, brawler: 22, mage: 110, technician: 0, spinelegged: 60, mollusk: 60, elemental: 60, drone: 60, jelly: 60, golem: 60 },
     gem: { ry: 32, rx: -14 }, cube: { ry: 38, rx: -26 },
     objScale: 0.75,
-    species: { spinelegged: "#e7ad78", mollusk: "#e3d6ff", elemental: "#f2f7ff", drone: "#b6c4d6", jelly: "#e39cff", golem: "#c9b18c" },
+    species: { spinelegged: "#e7ad78", mollusk: "#e3d6ff", elemental: "#f2f7ff", drone: "#b6c4d6", jelly: "#e39cff", golem: "#aaa39b" },
     speciesAlpha: 0.38,
     speciesHalf: { spinelegged: "cuAll" },
     speciesInElement: { elemental: true },
@@ -16928,35 +16928,27 @@ const _CA_TEX = {
             + '<g fill="currentColor" fill-opacity=".16">' + nuclei + "</g></g>";
     },
     golem() {
-        _caSeed = 97;
-        let blocks = "", seams = "", cracks = "", grit = "";
-        for (let row = 0, y = -20; y < 440; row++, y += 62) {
-            let x = row % 2 ? -70 : -10;
-            while (x < 320) {
-                const w = 86 + _caRnd() * 70;
-                blocks += '<rect x="' + Math.round(x + 2) + '" y="' + (y + 2) + '" width="' + Math.round(w - 4) + '" height="58" rx="5"/>';
-                seams += "M" + Math.round(x) + " " + y + "V" + (y + 62);
-                x += w;
+        _caSeed = 73;
+        let tops = "", rims = "", cracks = "";
+        const R = 30, W = R * Math.sqrt(3);
+        for (let row = 0; row * R * 1.5 < 460; row++)
+            for (let col = -1; col * W < 330; col++) {
+                const cx = col * W + (row % 2 ? W / 2 : 0), cy = row * R * 1.5 - 10, p = [];
+                for (let i = 0; i < 6; i++) {
+                    const a = (60 * i - 30) * Math.PI / 180, k = R - 3 - _caRnd() * 3;
+                    p.push([cx + k * Math.cos(a), cy + k * Math.sin(a)]);
+                }
+                const op = (.06 + _caRnd() * .1).toFixed(2);
+                tops += '<path fill-opacity="' + op + '" d="' + _caPoly(p, true) + '"/>';
+                rims += '<path d="' + _caPoly(p, true) + '"/>';
+                if (_caRnd() < .35) {
+                    const a = _caRnd() * 6.28;
+                    cracks += '<path d="M' + (cx + 4 * Math.cos(a)).toFixed(0) + " " + (cy + 4 * Math.sin(a)).toFixed(0) + "L" + (cx + (R - 6) * Math.cos(a + .5)).toFixed(0) + " " + (cy + (R - 6) * Math.sin(a + .5)).toFixed(0) + '"/>';
+                }
             }
-            seams += "M0 " + y + "H300";
-        }
-        for (let k = 0; k < 14; k++) {
-            let x = _caRnd() * 300, y = _caRnd() * 420, d = "M" + Math.round(x) + " " + Math.round(y);
-            for (let i = 0; i < 4; i++) {
-                x += (_caRnd() - .5) * 46;
-                y += 12 + _caRnd() * 22;
-                d += "L" + Math.round(x) + " " + Math.round(y);
-            }
-            cracks += '<path d="' + d + '"/>';
-        }
-        for (let k = 0; k < 240; k++)
-            grit += '<circle cx="' + Math.round(_caRnd() * 300) + '" cy="' + Math.round(_caRnd() * 420) + '" r="' + (0.7 + _caRnd() * 1.6).toFixed(1) + '"/>';
-        return '<g id="goAll"><rect width="300" height="420" fill="currentColor" fill-opacity=".05"/>'
-            + '<g fill="currentColor" fill-opacity=".1">' + blocks + "</g>"
-            + '<path fill="none" stroke="#000" stroke-opacity=".34" stroke-width="2.4" d="' + seams + '"/>'
-            + '<path fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="1" d="' + seams + '" transform="translate(0 2.4)"/>'
-            + '<g fill="none" stroke="#000" stroke-opacity=".3" stroke-width="1.3" stroke-linecap="round">' + cracks + "</g>"
-            + '<g fill="currentColor" fill-opacity=".22">' + grit + "</g></g>";
+        return '<g id="goAll"><rect width="300" height="420" fill="#000" fill-opacity=".12"/><g fill="currentColor">' + tops + "</g>"
+            + '<g fill="none" stroke="#000" stroke-opacity=".45" stroke-width="3">' + rims + '</g><g fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="1" transform="translate(0 -1.6)">' + rims + "</g>"
+            + '<g fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.4" stroke-linecap="round">' + cracks + "</g></g>";
     },
 };
 const _caTexMemo = {};
@@ -17074,9 +17066,15 @@ const CARD_ART_EMBLEMS = {
                 band.push([16 + 8 * Math.cos(a * Math.PI / 180), 16.5 + 8 * Math.sin(a * Math.PI / 180)]);
             return d + _caPoly(band, false);
         } },
-    golem: { col: "#c9b18c", d() {
-            return _caPoly([[10, 2], [22, 2], [22, 12], [10, 12]], true) + _caPoly([[4, 15], [28, 15], [30, 30], [2, 30]], true)
-                + "M12.5 7L19.5 7L19.5 9.2L12.5 9.2Z" + "M16 15L16 30L13.8 30L13.8 15Z" + "M4 22.5L28 22.5L28 24.5L4 24.5Z";
+    golem: { col: "#aaa39b", d() {
+            const crack = (pts, w0, w1) => { const L = [], R = []; for (let i = 0; i < pts.length; i++) {
+                const p = pts[i], q = pts[Math.min(i + 1, pts.length - 1)], o = pts[Math.max(i - 1, 0)], dx = q[0] - o[0], dy = q[1] - o[1], l = Math.hypot(dx, dy) || 1, w = (w0 + (w1 - w0) * i / (pts.length - 1)) / 2;
+                L.push([p[0] - dy / l * w, p[1] + dx / l * w]);
+                R.push([p[0] + dy / l * w, p[1] - dx / l * w]);
+            } return _caPoly(L.concat(R.reverse()), false); };
+            return _caPoly([[4.6, 28.4], [2.6, 23.6], [3.2, 17.4], [5.4, 12.6], [9.2, 8.2], [14.2, 5.6], [19.4, 5], [24.2, 7.4], [27.6, 11.8], [29.4, 17.6], [28.6, 23.4], [26.4, 28.4]], true)
+                + _caPoly([[27.6, 31], [28.4, 28.9], [30.6, 28.4], [31.4, 30.4], [30.4, 31.4]], true)
+                + crack([[17.2, 5.4], [15.4, 9.4], [17.6, 12.6], [14.8, 17.2], [16.4, 21.4]], 1.9, 0.5) + crack([[16.6, 12.9], [20.6, 15.4], [22.2, 19.4]], 1.3, 0.4);
         } },
     fire: { col: "#ff3d14", d() {
             return "M16 30C9 30 6 25 6.5 20C7 15 10.5 12.5 11.5 8.5C13 11 13.5 12.5 13.5 14.5C15.5 11.5 16.5 7 15.5 2.5C20.5 5.5 25.5 11.5 25.5 19.5C25.5 25.5 21.5 30 16 30Z"
@@ -32936,7 +32934,7 @@ function _cbSettled(t, tiles, to) {
         t._cbSettledAt = _cb.turn || _cb.round;
         _cbLogAdd(_cbLogName(t) + " · SETTLED WEIGHT · " + (n <= 1 ? "NOT MOVED" : "MOVED 1 HEX LESS"), _cbSquad().indexOf(t) >= 0 ? "you" : "foe");
         if (typeof floatingTexts !== "undefined")
-            floatingTexts.push({ world: true, x: t.x, y: t.y, text: "SETTLED WEIGHT", color: "#c9b18c", size: 12, life: 55, vy: -0.04 });
+            floatingTexts.push({ world: true, x: t.x, y: t.y, text: "SETTLED WEIGHT", color: (typeof cardArtSpeciesColour === "function" && cardArtSpeciesColour("golem")) || "#aaa39b", size: 12, life: 55, vy: -0.04 });
     }
     return n <= 1 ? -1 : 1;
 }

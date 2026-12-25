@@ -37,7 +37,7 @@ function findChromium() {
 }
 
 const SPECIES = ['spinelegged', 'mollusk', 'elemental', 'drone', 'jelly'];   // (spinelegged: the Crustacean, renamed in build 2026-11-08h)
-const COLOURS = { spinelegged: '#e7ad78', mollusk: '#e3d6ff', elemental: '#f2f7ff', drone: '#b6c4d6', jelly: '#e39cff', golem: '#c9b18c' };   // golem STONE, agent's provisional (owner 2026-12-24 species)   // CHITIN AMBER, NACRE, PRISM WHITE, GUNMETAL, GEL ORCHID (docs/UI-STYLE.md)
+const COLOURS = { spinelegged: '#e7ad78', mollusk: '#e3d6ff', elemental: '#f2f7ff', drone: '#b6c4d6', jelly: '#e39cff', golem: '#aaa39b' };   // golem BASALT (the owner, 2026-12-25: "GOLEM: B, basalt") (owner 2026-12-24 species)   // CHITIN AMBER, NACRE, PRISM WHITE, GUNMETAL, GEL ORCHID (docs/UI-STYLE.md)
 const RACES = ['ant', 'beetle', 'scorpion', 'spider', 'mantis', 'moth'];   // (and the roly-poly from build 2026-11-13aa till it was deleted, 2026-12-11: docs/ELECTRIC-BREED.md)
 const EMBLEM_RACES = RACES.slice();   // the races with an emblem: every one
 const SHORT = { slashing: 'SLASH', piercing: 'PIERCE', projectile: 'SHOT', crushing: 'CRUSH', earthquake: 'QUAKE', elemental: 'ELEM' };   // approved: "Short words"

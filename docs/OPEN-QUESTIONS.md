@@ -138,14 +138,14 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
-## QUILLSTONE a GOLEM: GOLEM's own rules (2026-12-25, build `2026-11-17ur`; `QUILLSTONE-GOLEM.md`; **Answered 2026-12-25** by interview, all but the card frame's look: below)
+## QUILLSTONE a GOLEM: GOLEM's own rules (2026-12-25, build `2026-11-17ur`; `QUILLSTONE-GOLEM.md`; **Answered 2026-12-25** by interview: below)
 **The answers** (the owner, 2026-12-25: "interview me about the changes that need to be made regarding golems"; question boxes, each naming GOLEM):
 - **The row:** **"GOLEM: cracked by force"**: weak to Crushing and Earthquake, resists Piercing and Projectile (`COMBAT.md` §7). **The lean:** **"GOLEM: +1 toward SP.ATK"**, kept.
 - **A trait:** **"GOLEM: draft traits to pick"**, then of four, **"GOLEM: SETTLED WEIGHT"**: a push or a pull moves a GOLEM 1 hex less (`INSTINCT-BATTLES.md` §5b). Implemented.
 - **A GOLEM card:** **"GOLEM: none for now"**.
 - **The members:** **"GOLEM: keep all six"**.
-- **QUILLSTONE's card picture:** **"QUILLSTONE: redraw the card"**: a draft made, waiting for the owner (`design/cards/attack/drafts/quillstone_basalt/`).
-- **Open: GOLEM's look on cards** (its colour, texture and emblem, the agent's placeholders since 2026-12-24): **"GOLEM: show me drafts"**, the emblem as **"GOLEM: cracked boulder"** or **"GOLEM: rune stone"**. Drafts in `design/cards/golem/`.
+- **QUILLSTONE's card picture:** **"QUILLSTONE: redraw the card"** (`design/cards/attack/drafts/quillstone_basalt/`).
+- **GOLEM's look on cards** (its colour, texture and emblem, the agent's placeholders since 2026-12-24): **"GOLEM: show me drafts"**, the emblem as **"GOLEM: cracked boulder"** or **"GOLEM: rune stone"**; of three drafts (`design/cards/golem/sheet.jpg`), **"GOLEM: B, basalt"**: built. QUILLSTONE's card picture: **"QUILLSTONE: yes, use it"**: built.
 
 The questions as they were asked:
 QUILLSTONE is a GOLEM since 2026-12-25 (the owner: "quillstone should be a golem", "species only"), so GOLEM's provisional rules now decide six forms, a Brawler among them:

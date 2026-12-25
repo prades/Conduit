@@ -1394,7 +1394,7 @@ function _cbSettled(t, tiles, to) {
     if (to) { const s = _cb.slots.get(t), c0 = s ? cardHex(s.x, s.y) : null, c1 = cardHex(to[0], to[1]); if (c0) n = Math.min(n, Math.round(Math.hypot(c1[0] - c0[0], c1[1] - c0[1]))); }
     if (t._cbSettledAt !== (_cb.turn || _cb.round)) {   // (said once a turn: a field's pull asks each frame of its turn)
         t._cbSettledAt = _cb.turn || _cb.round; _cbLogAdd(_cbLogName(t) + " · SETTLED WEIGHT · " + (n <= 1 ? "NOT MOVED" : "MOVED 1 HEX LESS"), _cbSquad().indexOf(t) >= 0 ? "you" : "foe");
-        if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: t.x, y: t.y, text: "SETTLED WEIGHT", color: "#c9b18c", size: 12, life: 55, vy: -0.04 });
+        if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: t.x, y: t.y, text: "SETTLED WEIGHT", color: (typeof cardArtSpeciesColour === "function" && cardArtSpeciesColour("golem")) || "#aaa39b", size: 12, life: 55, vy: -0.04 });
     }
     return n <= 1 ? -1 : 1;
 }

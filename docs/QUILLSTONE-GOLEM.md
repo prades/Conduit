@@ -30,5 +30,5 @@ The stone's colour (`#3d3a37`), its grain, how far the facets are moved, the cry
 
 ## 5. Open, for the owner
 - **GOLEM's own rules: answered 2026-12-25** by interview (`OPEN-QUESTIONS.md`): its row "cracked by force", its lean kept, SETTLED WEIGHT its trait, no GOLEM card for now, all six kept.
-- **Its attack card picture** (`img/cards/attack/quillstone_ember_slash.png`, `ATTACK-CARD-ART.md`) still shows the black gem. The owner: "QUILLSTONE: redraw the card". A draft in basalt, waiting for the owner's yes: `../design/cards/attack/drafts/quillstone_basalt/` (the job `quillstone_emberslash_basalt` in `bake_attack.js`; the stone darkened and the fire's lights turned down for this card only, the agent's).
-- **GOLEM's look on cards** (colour, texture, emblem): drafts for the owner, `../design/cards/golem/`.
+- **Its attack card picture: redrawn in basalt**, approved and built 2026-12-25 (the owner: "QUILLSTONE: redraw the card", then of the draft "QUILLSTONE: yes, use it"; `ATTACK-CARD-ART.md` §4). The stone darkened and the fire's lights turned down for this card only are the agent's.
+- **GOLEM's look on cards: draft B, basalt**, built 2026-12-25 (the owner: "GOLEM: B, basalt"; `../design/cards/golem/sheet.jpg`): a cracked-boulder emblem, the tops of basalt columns as its texture, a warm basalt grey `#aaa39b` (`js/cardart.js`).
