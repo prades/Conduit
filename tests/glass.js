@@ -63,6 +63,9 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
     followers.filter(function (f) { return f && f.isFollower && partyMembers().indexOf(f) < 0; }).forEach(function (f) { followers.splice(followers.indexOf(f), 1); }); step(4);
     out.W = innerWidth; out.H = innerHeight; out.glass = glassOn(); out.body = document.body.className;
     out.strip = R('#zoneLine'); out.quests = R('#btnQuests'); out.map = R('#zoneMap'); out.room = R('#zoneInfo'); out.cog = R('#btnSettings'); out.cogTag = CS('#btnSettings .top-tag', null, 'display');
+    out.gems = ['#btnQuests', '#zoneMap', '#btnSettings', '#btnPack', '#kitCards'].map(function (k) { var see = function (c) { return QA(k + ' ' + c).filter(function (e) { return getComputedStyle(e).display !== 'none'; }).length; }; return see('.ix-hud') + '/' + see('svg.ix-old'); });
+    out.rosterPic = getComputedStyle(document.documentElement).getPropertyValue('--ix-roster').length; out.rosterBg = Q('.mt-cmd-roster') ? getComputedStyle(Q('.mt-cmd-roster'), '::after').backgroundImage.slice(0, 24) : null;
+    if (glassOn()) { facilityInspectSet(true); var F0 = facilityGet(), yr = facilityRoomAt(player.x, player.y, F0); out.you = _facProject(player.x, player.y, yr ? yr.level : 0, innerWidth, innerHeight).map(Math.round); out.mapZ = facilityInspect.cam.z; out.mapRooms = _facHere(F0).map(function (r) { return r.id; }); facilityInspectSet(false); }
     var D = deckGaugeState(), G = Q('#glDeck'); out.deck = { name: D.name, count: D.count, energy: D.energy, els: D.els.length };
     out.gd = G ? { inStrip: G.parentNode === Q('#zoneLine'), shown: CS(G, null, 'display'), lens: R('#glDeck .gd-lens'), txt: R('#glDeck .gd-txt'), n: Q('#glDeck .gd-lens b').textContent, nm: Q('#glDeck .gd-nm').textContent, ln: Q('#glDeck .gd-ln').textContent, els: QA('#glDeck .gd-els b').length } : null;
     out.fnRect = _fnRect ? [_fnRect.x, _fnRect.y, _fnRect.x + _fnRect.w, _fnRect.y + _fnRect.h] : null;
@@ -164,6 +167,8 @@ const SHOP_POST = `window.__errs = []; window.addEventListener('error', function
     shardCount = 1200; _mk.r['tactic:pierce'] = 1300; _mk.r['tactic:heavy_blow'] = 1120; _mk.r['tactic:block'] = 940;
     cardShopOpen(); await pause(200);
     out.cls = Q('#cardsRoot').classList.contains('cd-gshop'); out.tabs = QA('#cardsRoot .cd-tab .cd-tl').map(T).join('|');
+    out.marks = QA('#cardsRoot .ix-sh').map(function (e) { return e.textContent + '|' + Math.round(e.getBoundingClientRect().width) + '|' + getComputedStyle(e).backgroundImage.slice(0, 24); });
+    out.tabGems = QA('#cardsRoot .cd-tab').map(function (e) { return e.querySelectorAll('.cd-tl svg').length; }).join();
     out.packs = QA('#cardsRoot .gs-pack').map(function (t) { return [T(t.querySelector('.gs-packname'))].concat(QA('#cardsRoot .gs-pack[data-pack="' + t.getAttribute('data-pack') + '"] .cd-btn .cd-bl').map(T)); });
     out.yours = QA('#cardsRoot .gs-yours .gs-stat').map(function (r) { return [T(r.querySelector('span')), T(r.querySelector('b'))]; }); out.onSale = shopSinglesKeys().length;
     out.movers = QA('#cardsRoot .gs-mover').map(function (m) { return m.getAttribute('data-key'); }); out.moversWant = cardShopMovers(5).map(function (m) { return m.key; });
@@ -237,6 +242,7 @@ const DECK_POST = `window.__errs = []; window.addEventListener('error', function
     click('#cardsRoot .gd-box[data-deck="1"] .gd-use'); await pause(100); out.use = [deckInUseIndex(), _cdDeckEdit];
     click('#cardsRoot .gd-box[data-deck="2"] .gd-del'); await pause(80); out.del = [T('#cardsRoot .gd-box[data-deck="2"] .gd-del'), deckList().length]; click('#cardsRoot .gd-box[data-deck="2"] .gd-del'); await pause(100); out.del.push(deckList().length);
     click('#cardsRoot .gd-box.new'); await pause(120); out.made = [_cdDeckEdit, deckList().length, deckCount(deckAt(_cdDeckEdit)), T('#cardsRoot .gd-name b')];
+    _cdTab = 'formations'; cardsRender(true); { var fs = QA('#cardsRoot .fm-card').map(R), ff = R('#cardsRoot .fm-field'); out.form = { n: fs.length, field: ff, right: Math.max.apply(null, fs.map(function (b) { return b[2]; })), top: Math.min.apply(null, fs.map(function (b) { return b[1]; })), W: innerWidth, gems: QA('#cardsRoot .fm-card .fm-cw small svg').length }; } _cdTab = 'decks'; cardsRender(true);
     GLASS.on = false; cardsRender(true); out.off = { cls: Q('#cardsRoot').classList.contains('cd-gdeck'), build: !!Q('#cardsRoot .gd-build') }; GLASS.on = true;
   } catch (e) { out.threw = String(e && e.stack || e).slice(0, 600); }
   out.errs = window.__errs; var pre = document.createElement('pre'); pre.id = '__gl'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre); })();
@@ -280,6 +286,14 @@ const DECK_POST = `window.__errs = []; window.addEventListener('error', function
         if (ON === null) { console.log('       (no Chromium here: not run)'); return; }
         ok(!ON.none, 'the page left no result'); same(ON.threw || '', '', 'it threw'); same((ON.errs || []).join(), '', 'page errors'); same(ON.start + ',' + ON.view, 'done,ready', 'the start and the view (' + ON.error + ')');
         same(ON.glass, true, 'glassOn()'); ok(!/\bnoglass\b/.test(ON.body) && /\bcorners\b/.test(ON.body) && /\bdeckgauge\b/.test(ON.body), 'the body\'s classes: ' + ON.body);
+    });
+    check('THE GLASS GEMS on the HUD (the owner, 2026-12-25: "Give me some juicier icons"): QUESTS, MAP, the cog, PACK and CARDS each with one gem and the old icon away; ROSTER the creature\'s picture', () => {
+        if (!run) throw new Error('the page did not run');
+        same(ON.gems.join(' '), '1/0 1/0 1/0 1/0 1/0', 'gem/old icon on each'); ok(ON.rosterPic > 200, 'ROSTER\'s picture made: ' + ON.rosterPic); ok(/^url\("?data:image\/svg/.test(ON.rosterBg || ''), 'and on its button: ' + ON.rosterBg);
+    });
+    check('THE MAP opens on the place you stand in, YOU on the screen (2026-12-25: it fitted the far Sewers and the subway, the floor you stood on off the screen); never the battle stage', () => {
+        if (!run) throw new Error('the page did not run');
+        ok(ON.you[0] > 0 && ON.you[0] < ON.W && ON.you[1] > 0 && ON.you[1] < ON.H, 'you at ' + ON.you + ' of ' + ON.W + 'x' + ON.H); ok(ON.mapRooms.length >= 3 && ON.mapRooms.length < 20 && ON.mapRooms.indexOf('battle_stage') < 0, 'the rooms fitted: ' + ON.mapRooms); ok(ON.mapZ > 0.1, 'the zoom: ' + ON.mapZ);
     });
     check('THE STRIP along the top, from the left edge to under the lens: QUESTS, MAP, the room\'s name, the cog (no word) and the deck\'s words in a row inside it, none over another', () => {
         if (!run) { console.log('       (not run)'); return; }
@@ -403,7 +417,7 @@ const DECK_POST = `window.__errs = []; window.addEventListener('error', function
         if (OFF === null) { console.log('       (no Chromium here: not run)'); return; }
         ok(!OFF.none, 'the page left no result'); same(OFF.threw || '', '', 'it threw'); same((OFF.errs || []).join(), '', 'page errors');
         same(OFF.glass, false, 'glassOn()'); ok(/\bnoglass\b/.test(OFF.body), 'the body\'s classes: ' + OFF.body);
-        ok(!OFF.gd || OFF.gd.shown === 'none', 'the glass deck shown'); ok(OFF.fnRect && near(OFF.fnRect[2] - OFF.fnRect[0], 172), 'the canvas dial: ' + OFF.fnRect);
+        ok(OFF.gems.every(g => /^0\//.test(g)), 'a gem shown without the glass: ' + OFF.gems); ok(!OFF.gd || OFF.gd.shown === 'none', 'the glass deck shown'); ok(OFF.fnRect && near(OFF.fnRect[2] - OFF.fnRect[0], 172), 'the canvas dial: ' + OFF.fnRect);
         same(OFF.sq, null, 'ROSTER\'s SQUAD n/3'); ok(OFF.tabs !== 'none', 'ALL, HOLD and COME hidden');
         ok(OFF.strip && near(OFF.strip[2] - OFF.strip[0], 470), 'the room\'s tag: ' + OFF.strip); ok(OFF.pane && !near(OFF.pane[0], 12), 'the squad\'s strip: ' + OFF.pane);
         ok(OFF.slots.length === 3 && OFF.slots.every(b => /^LV \d+ \u00b7 FOLLOWING$/.test(b.sub)), 'the old cards\' words: ' + OFF.slots.map(b => b.sub)); same((OFF.slots[0] || {}).ab, '\u2726 MOVE', 'the old chip\'s words');
@@ -428,6 +442,9 @@ const DECK_POST = `window.__errs = []; window.addEventListener('error', function
         sameJ(S.yours.map(r => r[0]), ['CARDS IN YOUR DECKS', 'CARDS TO SPARE', 'WORTH IF SOLD', 'ON SALE IN SINGLES'], 'YOUR CARDS'); same(S.yours[3][1], String(S.onSale), 'on sale');
         sameJ(S.movers, S.moversWant, 'the movers, the furthest from their price first'); ok(S.movers[0] === 'tactic:pierce', 'PIERCE (rated 1300) first: ' + S.movers);
         ok(S.line && S.line.length > 10, 'the Stocker\'s line: ' + S.line); ok(/giftshop/.test(S.stocker || ''), 'its picture: ' + S.stocker);
+    }));
+    check('every \u25c6 in the shop is the shard\'s own picture, the sign kept in the words; each tab has its gem (2026-12-25)', shopRun(S => {
+        ok(S.marks.length >= 5 && S.marks.every(m => /^\u25c6\|([1-9]\d)\|url\("?data:image\/svg/.test(m)), 'the marks: ' + S.marks); same(S.tabGems, '1,1,1', 'the tabs\' gems');
     }));
     check('SINGLES: a toolbar (the search, the kinds, FILTER), a grid of cards each with a small price tag and no button; the pane beside it says to tap a card; FILTER opens a drawer of the rarities and FITS MY DECK', shopRun(S => {
         const G = S.singles; same(G.slabs, G.equip, 'every equip card in the grid'); same(G.tags, G.equip, 'a price tag on each'); same(G.btns, 0, 'buttons in the grid'); ok(/^TAP A CARD/.test(G.hint), 'the pane: ' + G.hint);
@@ -464,7 +481,7 @@ const DECK_POST = `window.__errs = []; window.addEventListener('error', function
         const O = D.outHold; sameJ([O.before, O.after, O.seen.out, O.seen.hint, O.seen.after], [3, 2, true, 'LET GO TO TAKE ONE OUT', '−1 GUARD BREAK'], 'GUARD BREAK out');
     }));
     check('a finger moving up the list picks nothing up (the list scrolls); a tap says how to drag; the lists keep their place when the sheet is drawn again', deckRun(DK, D => {
-        sameJ(D.upward, { ghost: false, dragging: false, after: 0 }, 'a finger moving up'); sameJ(D.tap, { hint: 'DRAG IT ONTO YOUR DECK TO PUT ONE IN', after: 0 }, 'a tap'); sameJ(D.kept, [150, 150], 'the grid\'s scroll');
+        sameJ(D.upward, { ghost: false, dragging: false, after: 0 }, 'a finger moving up'); sameJ(D.tap, { hint: 'DRAG IT ONTO YOUR DECK TO PUT ONE IN', after: 0 }, 'a tap'); ok(D.kept[0] > 60 && D.kept[0] === D.kept[1], 'the grid\'s scroll kept: ' + D.kept);   // (as far as the list goes, up to 150: the grid is taller since 2026-12-25)
     }));
     check('the chips: + puts a chip in, − takes one out; + is off with the reason when every one you own is in; three chips across', deckRun(DK, D => {
         const C = D.chips; sameJ(C.n, [6, 7, 6], 'NEUTRAL in and out'); sameJ(C.fluxPlus, [true, 'EVERY ONE YOU OWN IS IN IT'], 'FLUX\'s +'); same(C.text, '6/6', 'FLUX\'s chip'); same(C.cols, 3, 'the chips\' columns');
@@ -482,6 +499,7 @@ const DECK_POST = `window.__errs = []; window.addEventListener('error', function
     group('IN A REAL BROWSER: THE DECK\'S SHEET IN GLASS, AN iPAD UPRIGHT (820 × 1180)');
     check('upright: the deck a 262 px column, its chips two across, your cards beside it three across; nothing wider than the window; a drag still goes in', deckRun(DU, D => {
         const U = D.build; ok(U.deck[0] >= U.coll[2] && near(U.deck[2] - U.deck[0], 262, 2), 'the deck column: ' + U.coll + ' / ' + U.deck); same(U.cols, 3, 'the grid\'s columns'); same(D.chips.cols, 2, 'the chips\' columns');
+        ok(D.form.n >= 1 && D.form.right <= D.form.W && D.form.top >= D.form.field[3] - 1 && D.form.gems === D.form.n, 'FORMATIONS upright: the followers under the field, none off the right edge, each with its class\'s gem: ' + JSON.stringify(D.form));
         same(U.wide, false, 'wider than the window'); same(D.boxes.wide, false, 'the boxes wider than the window'); sameJ([D.in.after, D.outHold.after], [1, 2], 'in and out');
     }));
 

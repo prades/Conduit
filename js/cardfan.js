@@ -117,13 +117,13 @@ function _cfPlate(c, ch, f) {
             for (let i = 0; i < 3; i++) { const d = document.createElement("i"); if (i < n) d.className = "on"; tk.appendChild(d); }
             c.appendChild(tk); }
     }
-    const ri = role ? c.querySelector(".cf-role") : null; if (ri) ri.appendChild(_cfRoleIcon(role));
+    const ri = role ? c.querySelector(".cf-role") : null; if (ri) { const gem = typeof glassOn === "function" && glassOn() && typeof CLASS_ICON !== "undefined" ? iconSVG(CLASS_ICON[role], CARD_FACE_ROLE[role] || "#8fe3ff", 17) : ""; if (gem) { ri.classList.add("gem"); ri.innerHTML = gem; } else ri.appendChild(_cfRoleIcon(role)); }   // (its class's emblem, js/icons.js, the same on every screen since 2026-12-25)
 }
 // THE CUBBIES (the glass look, docs/UI-STYLE.md; the owner, 2026-12-20: "Cubbies for the energy on the roster side bar", "up to its Ultimate"; the draft approved, "Keep it"): under a
 // follower's name and health a row of small recesses, one for each energy its Ultimate costs (js/cardbattle.js ENERGY_COSTS; more if more is on it), 2ND over the one its second attack
 // costs (a Technician's utility Secondary its own, js/techsecond.js), ULT over the last; its energy lit in them as gems from the left, the one that pays first at the right end of the row
 // (game.html .cf-orb). CF_CUBS: where the row starts in the cubicle, a cubby's width, the most room it takes, the widest step. Its sizes the agent's, from the draft
-const CF_CUBS = { x: 74, w: 15, room: 174, step: 18.2 };
+const CF_CUBS = { x: 74, w: 15, room: 146, step: 18.2 };   // (room 146, was 174, 2026-12-25: clear of the die at the plate's right end)
 const _cfOrbsWas = new WeakMap();   // (how many energy each follower's plate showed last: the new ones pour in)
 function _cfCubs(f, on) {
     const c = f && f.evolved && typeof ENERGY_COSTS !== "undefined" ? ENERGY_COSTS[f.evolved] : null, ult = c ? c[1] : 0; let sec = c ? c[0] : 0;
@@ -139,6 +139,12 @@ const _cfRoles = new Map();
 function _cfRoleIcon(role) {
     let src = _cfRoles.get(role); if (!src) { src = document.createElement("canvas"); src.width = src.height = 40; const g = src.getContext && src.getContext("2d"); if (g && typeof _drawRoleEmblem === "function") { g.scale(4, 4); try { _drawRoleEmblem(g, role, "#ffffff"); } catch (e) {} } _cfRoles.set(role, src); }
     const cv = document.createElement("canvas"); cv.width = cv.height = 40; const g = cv.getContext && cv.getContext("2d"); if (g) g.drawImage(src, 0, 0); return cv;
+}
+// THE TAB over a card's top: what it costs now or why it waits. In the glass look (2026-12-25) a cost with a part from the bank says only that part, with the bank's icon: the gem on the card says
+// the rest (the whole of it, 2 ENERGY · 2 FLUX · 1 FROM BANK, was cut at both ends); the whole of it stays its title and its label
+function _cfTab(t) {
+    const r = document.createElement("i"), full = String(t).trim(), m = typeof glassOn === "function" && glassOn() ? /^\d+ ENERGY \u00b7 (?:.* \u00b7 )?(\d+ FROM BANK)$/.exec(full) : null; r.className = "cf-st"; r.textContent = m ? m[1] : full; if (r.textContent.length > 16) r.classList.add("cf-long");
+    if (m) { r.title = full; r.setAttribute("aria-label", full); if (typeof iconSVG === "function" && r.insertAdjacentHTML) r.insertAdjacentHTML("afterbegin", iconSVG("bank", "#ffd84a", 15)); } return r;
 }
 function _cfEsc(t) { return String(t).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[m]); }
 // RESET's button (the owner, 2026-12-06: "a reset button above each follower's roster card, allowing you to redo what they do"; then, of the first look, a tab with the word over the plate:
@@ -192,7 +198,7 @@ function _cfFace(d, f) {
     const kind = d.dataset.kind || "", o = kind === "chance" && d.dataset.id !== undefined ? _cfCardOf(kind, d.dataset.id) : null;   // (a BLOCK is a follower's own since 2026-12-11, drawn as its attacks are; it was a card of the hand)
     let face = null; if (o && typeof _cdCard === "function") face = _cdCard(o, ""); else { face = document.createElement("div"); face.className = "cd-card cd-fcard"; const a = document.createElement("div"); a.className = "cd-art"; a.innerHTML = cardFaceHTML(_cfOwnModel(d, f)); face.appendChild(a); }
     face.classList.add("cf-face"); d.appendChild(face); d.classList.add("cf-faced");
-    const st = d.querySelector(".cb-st"); if (st && st.textContent && !/^(FREE|READY|\d+ ENERGY)$/.test(st.textContent.trim())) { const r = document.createElement("i"); r.className = "cf-st"; r.textContent = st.textContent; if (r.textContent.length > 16) r.classList.add("cf-long"); d.appendChild(r); }   // (what it costs is the gem's: a tab only for what the gem does not say)
+    const st = d.querySelector(".cb-st"); if (st && st.textContent && !/^(FREE|READY|\d+ ENERGY)$/.test(st.textContent.trim())) d.appendChild(_cfTab(st.textContent));   // (what it costs is the gem's: a tab only for what the gem does not say)
     return true;
 }
 function cardFanSync(E, html, away) {
@@ -231,7 +237,7 @@ function cardFanSync(E, html, away) {
 const CF_BANK = { orb: 20, small: 16, many: 8, ring: 38, fly: 620, gap: 90, float: 1500, pulse: 700 };
 function cardFanBank() { const B = _cf && _cf.bank; return B && B.isConnected && !B.hidden ? B : null; }   // (the tests read it)
 function _cfBankCol(el) { return typeof energyColor === "function" ? energyColor(el) : "#cfd8e3"; }
-function _cfBankIcon(el, px) { return typeof ELEMENT_ICON !== "undefined" && typeof iconSVG === "function" ? iconSVG(el === "none" ? "shard" : ELEMENT_ICON[el] || el, "#ffffff", px) : ""; }
+function _cfBankIcon(el, px) { return typeof ELEMENT_ICON !== "undefined" && typeof iconSVG === "function" ? iconSVG(ELEMENT_ICON[el] || el, "#ffffff", px) : ""; }
 function _cfBank(E) {
     const S = typeof cardBattleBank === "function" ? cardBattleBank() : null;
     if (!_cf.bank || !_cf.bank.isConnected) { const b = document.createElement("div"); b.id = "cbBank"; b.setAttribute("role", "group");
@@ -276,7 +282,7 @@ function _cfSquadLean() {
     const B = typeof document !== "undefined" ? document.body : null; let t = 0;
     if (B && B.classList && !B.classList.contains("noglass") && typeof getComputedStyle === "function") { const cs = getComputedStyle(B), a = cs && typeof cs.getPropertyValue === "function" ? parseFloat(cs.getPropertyValue("--gl-sk")) : NaN; if (isFinite(a)) t = Math.tan(a * Math.PI / 180); }   // (a test's stand-in page: no lean)
     const mid = (sq.offsetHeight || 0) / 2;
-    for (const c of sq.querySelectorAll(".cf-chip")) if (c.style && typeof c.style.setProperty === "function") c.style.setProperty("--lean", (t && c.offsetHeight ? (c.offsetTop + c.offsetHeight / 2 - mid) * t : 0).toFixed(1) + "px");
+    for (const c of sq.querySelectorAll(".cf-chip, .cf-deck")) if (c.style && typeof c.style.setProperty === "function") c.style.setProperty("--lean", (t && c.offsetHeight ? (c.offsetTop + c.offsetHeight / 2 - mid) * t : 0).toFixed(1) + "px");
 }
 function _cfBankDown(ev) {
     if (typeof _cbDragStart !== "function") return; const hit = ev.target && ev.target.closest ? ev.target.closest(".cbk-orb.ready") : null; if (hit) { _cbDragStart(ev); return; }
@@ -328,18 +334,19 @@ function _cfRobPlate() {
     const ticks = I.level >= top ? per : Math.max(0, Math.min(per, Math.floor(I.ticks)));
     let tickHtml = ""; for (let i = 0; i < per; i++) tickHtml += '<u class="' + (i < ticks ? "on" : "") + '"></u>';
     const onDots = I.on.slice(0, 8).map(el => '<b style="--e:' + (typeof energyColor === "function" ? energyColor(el) : "#cfd8e3") + '"></b>').join("");
+    const gem = (id, col, px, alt) => typeof iconSVG === "function" ? iconSVG(id, col, px) : alt, el = (I.style || "").toLowerCase(), elc = typeof ELEMENT_ICON !== "undefined" && ELEMENT_ICON[el === "bloom" ? "blossom" : el] ? gem(ELEMENT_ICON[el === "bloom" ? "blossom" : el], I.col, 15, "") : "";   // (THE GLASS GEMS, js/icons.js, 2026-12-25: a flat square and a triangle before)
     let h = '<i class="cf-pl"></i><i class="cf-rshine"></i>'
         + '<section class="cf-rhero"><i class="cf-rportrait"><i class="cf-hex"><i class="cf-pic"></i></i><b class="cf-rteam">' + _cfEsc((I.style || "ROBOT").toUpperCase()) + '</b></i>'
-        + '<span class="cf-rtitle"><b class="cf-reye">ENEMY ROBOT</b><b class="cf-nm">' + _cfEsc(I.name) + '</b><i class="cf-rs">' + _cfEsc((I.style ? I.style.toUpperCase() + " \u00b7 " : "") + "CHALLENGER") + '</i>'
+        + '<span class="cf-rtitle"><b class="cf-reye">ENEMY ROBOT</b><b class="cf-nm">' + _cfEsc(I.name) + '</b><i class="cf-rs">' + elc + _cfEsc((I.style ? I.style.toUpperCase() + " \u00b7 " : "") + "CHALLENGER") + '</i>'
         + '<b class="cf-rinstinct"><span>INSTINCT</span><strong>LV ' + I.level + '</strong><b class="cf-rticks">' + tickHtml + '</b><small>' + (I.level >= top ? "TOP" : ticks + "/" + per) + '</small></b></span></section>'
         + '<section class="cf-rgrid">'
-        + '<i class="cf-rstat bank">' + bankDial() + '<b class="cf-rbank-words"><b class="cf-rlabel">ENERGY<br>BANK</b><small>' + (I.bank > I.cap ? "+" + (I.bank - I.cap) + " EXTRA" : "READY") + '</small></b></i>' 
-        + stat("hand", "\u25a4", "HAND", I.hand, "/" + I.handMax, I.hand, I.handMax)
-        + '<i class="cf-rstat forms"><b class="cf-rstat-top"><b class="cf-rico">\u25b2</b><b class="cf-rlabel">FORMS UP</b></b><b class="cf-rbig">' + I.forms + '</b>' + seg(I.forms, Math.max(3, I.forms), "forms")
-        + '<b class="cf-ren" title="Energy on its forms">' + (onDots || '<em>NO ENERGY ON FORMS</em>') + '</b></i>'
+        + '<i class="cf-rstat bank">' + bankDial() + '<b class="cf-rbank-words"><b class="cf-rlabel">ENERGY<br>BANK</b><small>' + (I.bank > I.cap ? "+" + (I.bank - I.cap) + " EXTRA" : "MAX " + I.cap) + '</small></b></i>' 
+        + stat("hand", gem("hand", "#8fe3ff", 15, "\u25a4"), "HAND", I.hand, "/" + I.handMax, I.hand, I.handMax)
+        + '<i class="cf-rstat forms"><b class="cf-rstat-top"><b class="cf-rico">' + gem("creature", "#ff9a5a", 16, "\u25b2") + '</b><b class="cf-rlabel">FORMS</b></b><b class="cf-rbig">' + I.forms + '</b>' + seg(I.forms, Math.max(3, I.forms), "forms")
+        + '<b class="cf-ren" title="Energy on its forms">' + (onDots || '<em>NO ENERGY</em>') + '</b></i>'
         + '</section>'
-        + '<section class="cf-rdeck"><b class="cf-rdeck-id"><b class="cf-rico">\u25a4</b><b><small>DECK</small><strong>' + I.deck + '</strong></b></b>'
-        + '<b class="cf-rdeck-meter"><b class="cf-rdeck-lab"><span>REMAINING</span><span>' + I.hand + ' IN HAND</span></b>' + seg(I.deck, Math.max(1, I.deck + I.hand), "deck") + '</b>'
+        + '<section class="cf-rdeck"><b class="cf-rdeck-id"><b class="cf-rico">' + gem("deck", "#8fb4ff", 22, "\u25a4") + '</b><b><small>DECK</small><strong>' + I.deck + '</strong></b></b>'
+        + '<b class="cf-rdeck-meter"><b class="cf-rdeck-lab"><span>CARDS LEFT</span></b>' + seg(I.deck, Math.max(1, I.deck + I.hand), "deck") + '</b>'
         + '<b class="cf-rdraw"><small>DRAWS</small><strong>+' + I.draw + '</strong></b></section>';
     if (I.dull) h += '<i class="cf-rdull">\u2715 DISCARDS ' + _cfEsc(I.dull) + '</i>';
     d.innerHTML = h; d.setAttribute("aria-label", I.name + ", Instinct level " + I.level + ", " + I.hand + " cards in hand, " + I.deck + " in deck, draws " + I.draw + " a round, " + I.on.length + " energy on its forms, " + I.bank + " in its bank, " + I.forms + " forms standing" + (I.dull ? ", discards " + I.dull : ""));
@@ -353,7 +360,10 @@ function _cfBuild(html) {
     // THE SQUAD, stacked at the left: the pop-up's chips (their state, their data-i), each with its words
     const sq = document.createElement("div"); sq.className = "cf-squad";
     const deck = [...C.querySelectorAll(".cb-enh .cb-left")].map(e => (String(e.textContent).match(/^\d+/) || ["0"])[0]);
-    if (deck.length) { const d = document.createElement("i"); d.className = "cf-deck"; d.textContent = "IN THE DECK · " + deck[deck.length - 1] + (deck[deck.length - 1] === "1" ? " CARD" : " CARDS") + (typeof cardBattleDrawN === "function" && typeof cardBattleDeckOn === "function" && cardBattleDeckOn() ? " · DRAW " + cardBattleDrawN() + " A ROUND" : "") +   /* (ONE DECK, 2026-12-19: one count, energy and the rest together; it was ENERGY n · TACTICS n) */ (typeof cardBattleNextTactic === "function" && cardBattleNextTactic() ? " · NEXT: " + cardBattleNextTactic() : "");   /* (STACKED DECK: the next tactic card, js/cardbattle.js) */ sq.appendChild(d); }
+    if (deck.length) { const d = document.createElement("i"); d.className = "cf-deck"; const line = "IN THE DECK · " + deck[deck.length - 1] + (deck[deck.length - 1] === "1" ? " CARD" : " CARDS") + (typeof cardBattleDrawN === "function" && typeof cardBattleDeckOn === "function" && cardBattleDeckOn() ? " · DRAW " + cardBattleDrawN() + " A ROUND" : "") +   /* (ONE DECK, 2026-12-19: one count, energy and the rest together; it was ENERGY n · TACTICS n) */ (typeof cardBattleNextTactic === "function" && cardBattleNextTactic() ? " · NEXT: " + cardBattleNextTactic() : "");   /* (STACKED DECK: the next tactic card, js/cardbattle.js) */ d.appendChild(Object.assign(document.createElement("span"), { className: "cf-dk-t", textContent: line }));
+        if (typeof glassOn === "function" && glassOn() && typeof iconSVG === "function") { const nx = typeof cardBattleNextTactic === "function" ? cardBattleNextTactic() : "", dr = typeof cardBattleDrawN === "function" && typeof cardBattleDeckOn === "function" && cardBattleDeckOn() ? cardBattleDrawN() : 0, w = document.createElement("span"); w.className = "cf-dk-i"; w.setAttribute("aria-hidden", "true");   // (the line as two counts with their icons in the glass look: the words stay for a reader, 2026-12-25)
+            w.innerHTML = '<b title="Cards in the deck">' + iconSVG("deck", "#8fb4ff", 16) + deck[deck.length - 1] + '</b>' + (dr ? '<b title="Cards drawn a round">' + iconSVG("draw", "#4dffa6", 15) + "+" + dr + '</b>' : "") + (nx ? '<em>NEXT ' + _cfEsc(nx) + '</em>' : ""); d.appendChild(w); }
+        sq.appendChild(d); }
     const rb = _cfRobPlate();   // (THE ROBOT'S CARD, top right since 2026-12-23: appended to the fan itself below, not the squad's shelf)
     for (const ch of C.querySelectorAll(".cb-chip")) {
         const f = _cfChipUnit(ch), c = ch.cloneNode(true); c.classList.add("cf-chip"); c.style.setProperty("--k", _cfChipCol(ch, f));
@@ -382,7 +392,7 @@ function _cfBuild(html) {
         if (its && !dull && !_cfMayPlay(its, s.dataset.kind, s.dataset.id || null, live, mine)) continue;
         const o = _cfCardOf(s.dataset.kind, s.dataset.id), d = s.cloneNode(!o); d.classList.add("cf-card", "cf-hand"); d._cfKey = "h|" + s.dataset.kind + "|" + (s.dataset.id || "") + "|" + i++;
         if (o && typeof _cdCard === "function") d.appendChild(_cdCard(o, "")); else d.classList.add("cf-plain");
-        const st = s.querySelector("small"); if (st && o && !/^(FREE|READY|\d+ ENERGY)$/.test(String(st.textContent).trim())) { const r = document.createElement("i"); r.className = "cf-st"; r.textContent = st.textContent; if (r.textContent.length > 16) r.classList.add("cf-long"); d.appendChild(r); }   // (a long tab in a smaller face, so it is not cut)
+        const st = s.querySelector("small"); if (st && o && !/^(FREE|READY|\d+ ENERGY)$/.test(String(st.textContent).trim())) d.appendChild(_cfTab(st.textContent));   // (a long tab in a smaller face, so it is not cut)
         if (dull) { d.classList.add("cf-dulled"); const m = document.createElement("i"); m.className = "cf-dullmark"; m.textContent = "DISCARD"; d.appendChild(m); }
         if (_cfDullable(s)) { const b = document.createElement("button"); b.type = "button"; b.className = "cf-dull" + (dull ? " undo" : ""); b.setAttribute("data-dk", "tactic"); b.setAttribute("data-did", s.dataset.id || "");
             b.textContent = dull ? "\u21ba KEEP" : "\u2715 DISCARD"; b.setAttribute("aria-label", (dull ? "Keep " : "Discard ") + String(s.title || s.dataset.id || "the card").split(":")[0]); d.appendChild(b); }

@@ -54,7 +54,8 @@ function view3dIndexStage(o) {
   C.tagInk(room);
 
   const cam = new T.PerspectiveCamera(STAGE.fov, 1, 0.1, 40);
-  function fitCam() { const s = C.size(); cam.aspect = s.w / s.h; cam.position.set(STAGE.cam[0], STAGE.cam[1], STAGE.cam[2]);
+  function fitCam() { const s = C.size(); cam.aspect = s.w / s.h; cam.fov = cam.aspect < 1 ? 2 * Math.atan(Math.tan(STAGE.fov * Math.PI / 360) / cam.aspect * 1.1) * 180 / Math.PI : STAGE.fov;   // (taller than wide, the INFO's glass case since 2026-12-25: as wide a view as a square one, more of it above and below)
+    cam.position.set(STAGE.cam[0], STAGE.cam[1], STAGE.cam[2]);
     cam.lookAt(STAGE.aim[0], STAGE.aim[1], STAGE.aim[2]); cam.updateProjectionMatrix(); }
 
   // ── THE BODY: the form's model, as the game's view builds a follower's (view3d/evolveroom.js makeBody), standing on its middle
@@ -86,7 +87,7 @@ function view3dIndexStage(o) {
   let body = null, breath = BREATH.core, failed = null, frames = 0, phase = 0;
   function set(id, colour, element) {
     stand.clear(); body = null; failed = null; breath = BREATH[element] || BREATH.core;
-    const col = lin(colour || '#8aa0c8'); band.material.color.copy(col); glowM.material.color.copy(col); backM.material.color.copy(col);
+    const col = lin(colour || '#8aa0c8'); scene.background = lin(STAGE.bg).lerp(col, 0.24); band.material.color.copy(col); glowM.material.color.copy(col); backM.material.color.copy(col);
     if (!id) return false;
     try { body = makeBody(id); } catch (e) { failed = String((e && e.message) || e); body = null; }
     if (!body) { failed = failed || 'no model'; return false; }

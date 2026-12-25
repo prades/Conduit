@@ -247,7 +247,8 @@ function _bvGlyph(id) {
         const svg = typeof ENERGY_GLYPHS !== "undefined" ? ENERGY_GLYPHS[id] : null, e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === id) : null;
         if (!svg || !e || typeof Image === "undefined") return null;
         const im = new Image(); im.onload = () => { _bvDraw.glyphs[id] = im; };
-        im.src = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="48" height="48" fill="' + e.color + '" color="' + e.color + '">' + svg + "</svg>");
+        const gem = typeof iconPicture === "function" && typeof ELEMENT_ICON !== "undefined" ? iconPicture(ELEMENT_ICON[id] || id, e.color, 72) : "";   // (THE GLASS GEMS, js/icons.js, 2026-12-25; the flat glyph where there is none)
+        im.src = "data:image/svg+xml;utf8," + encodeURIComponent(gem || '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="48" height="48" fill="' + e.color + '" color="' + e.color + '">' + svg + "</svg>");
     } catch (err) { /* no picture: the level alone */ }
     return null;
 }

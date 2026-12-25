@@ -21,6 +21,8 @@ const DIALOGUE = {
     cps: 2,                                       // letters typed a frame
     dwell: 150, perChar: 2.4,                     // a typed page stays dwell + perChar × its letters frames (a short line about 3 s, a full page about 9) before the next comes
     lines: 3, lineH: 20, charW: 9.1, size: 15,    // lines of words a page, their pitch, a letter's width at `size` px mono (the wrap's budget), and that size
+    charWG: 8.5,                                  // a letter's width in the glass look's face (Saira, `size` + 2 px): a line of capitals is made smaller to fit
+    battleW: 500,                                 // its width at most in a battle with a robot (beside its card)
     margin: 12, above: 10,                        // the gutter at the screen's edges; the gap over the dock or the squad row
     choiceH: 40, cursor: 28,                      // the choice buttons' height; the ▼'s blink (frames)
     choiceH3: 80,                                 // a choice of three parts (its label, `sub` and `sub2`: the starter decks' pick, 2026-12-20), the buttons' height
@@ -98,6 +100,10 @@ function dialoguePlace(force) {
         left = at ? Math.round(at.left) : DIALOGUE.margin; top = (at ? Math.round(qb) + DIALOGUE.above : DIALOGUE.margin) + DIALOGUE.rise;   // (room over it for the portrait standing out of its top)
         const net = typeof _fnRect !== "undefined" && _fnRect && _fnRect.w > 0 ? { left: _fnRect.x, top: _fnRect.y, width: _fnRect.w } : null, low = top + DIALOGUE.h + 2 * (DIALOGUE.choiceH + 10);   // (as tall as it is with two rows of choices)
         for (const r of [_dlgRect("hudRight"), net, _dlgSel("body.cb-on #cbScreen .cb-acts")]) if (r && r.width > 0 && r.left > W / 2 && r.top < low) right = Math.min(right, Math.round(r.left) - DIALOGUE.gap);
+        // IN A BATTLE, IN GLASS (2026-12-25): under the turn's tag and beside the robot's card, whose words they mostly are, `battleW` wide at most; it hung at the top left, over the log
+        const rob = typeof glassOn === "function" && glassOn() ? _dlgSel("body.cb-on #cbScreen #cbFan .cf-rob") : null;
+        if (rob && rob.left > W / 2 - 40) { const cam = _dlgSel("body.cb-on #cbScreen .cb-cam"), tag = _dlgSel("body.cb-on #cbScreen .cb-turn"), peek = _dlgSel("body.cb-on #cbScreen .cb-peek"), edge = cam && cam.top < 60 ? Math.min(cam.left, rob.left) : rob.left, bw = Math.min(DIALOGUE.battleW, edge - DIALOGUE.gap - DIALOGUE.margin);
+            if (bw >= 300) { right = Math.round(edge) - DIALOGUE.gap; left = right - bw; top = Math.round((tag ? tag.bottom : 0) + DIALOGUE.above) + DIALOGUE.rise; if (peek && left < peek.right + 8 && top - DIALOGUE.rise < peek.bottom + 8) top = Math.round(peek.bottom + 8) + DIALOGUE.rise; } }
         bottom = top + DIALOGUE.h + DIALOGUE.above;
     } else {   // a phone: over the squad's row and the tool's chip, and clear of the round buttons at the right edge (SETTINGS, QUESTS: js/settings.js, js/questbox.js)
         for (const id of ["squadBar", "mixTool"]) { const r = _dlgRect(id); if (r && r.top > H * 0.45) bottom = Math.min(bottom, Math.round(r.top)); }
@@ -109,7 +115,7 @@ function dialoguePlace(force) {
 }
 
 // ── the words, typed ──
-function _dlgChars(w) { return Math.max(14, Math.floor((w - DIALOGUE.pad - DIALOGUE.port - DIALOGUE.gap - 22) / DIALOGUE.charW)); }   // letters a line in a box w wide
+function _dlgChars(w) { return Math.max(14, Math.floor((w - DIALOGUE.pad - DIALOGUE.port - DIALOGUE.gap - 22) / (_dlgGlass() ? DIALOGUE.charWG : DIALOGUE.charW))); }   // letters a line in a box w wide
 // the line's pages for this width: each page of words wrapped, three lines to a page
 function _dlgFlow(L, chars) {
     if (L.flow && L.flow.chars === chars) return L.flow;
@@ -254,6 +260,43 @@ function _dlgWrap(text, size, maxW, n) {
     for (const w of String(text).split(" ")) { const t = cur ? cur + " " + w : w; if (cur && ctx.measureText(t).width > maxW && out.length < n - 1) { out.push(cur); cur = w; } else cur = t; }
     if (cur) out.push(cur); ctx.restore(); return out;
 }
+// THE BOX IN GLASS (docs/UI-STYLE.md "The glass look"; the owner: glass "a hard staple", 2026-12-25 "fix it up in that glass aesthetic"): the canvas's own version of the panes' glass: a leaning
+// pane, clear at the top and dark enough under the words, a gloss across its shoulder, a lip of light, an edge from white through the speaker's colour; the name on a chip of coloured glass; the
+// words in the kit's face (Saira). Painted once a line into a picture of its own (_dlgGlassPane) and stamped each frame, so a frame costs one drawImage. The look the agent's, PROVISIONAL.
+const _dlgGlass = () => typeof glassOn === "function" && glassOn();
+const DLG_FACE = '"GL Saira", "Segoe UI", system-ui, sans-serif';
+let _dlgPaneK = "", _dlgPaneCv = null;
+function _dlgRound(g, x, y, w, h, r, lean) {   // a rounded pane that leans as the kit's do (lean: how far its top stands right of its foot, px)
+    const t = k => x + lean * (0.5 - (k - y) / h); g.beginPath(); g.moveTo(t(y) + r, y); g.lineTo(t(y) + w - r, y); g.quadraticCurveTo(t(y) + w, y, t(y + r) + w, y + r); g.lineTo(t(y + h - r) + w, y + h - r); g.quadraticCurveTo(t(y + h) + w, y + h, t(y + h) + w - r, y + h);
+    g.lineTo(t(y + h) + r, y + h); g.quadraticCurveTo(t(y + h), y + h, t(y + h - r), y + h - r); g.lineTo(t(y + r), y + r); g.quadraticCurveTo(t(y), y, t(y) + r, y); g.closePath();
+}
+function _dlgGlassPane(w, h, col, k) {   // the pane as a picture, `m` px of room round it for its glow (k: the canvas's own scale)
+    const m = 16, key = [w, h, col].join("|"); if (_dlgPaneK === key && _dlgPaneCv) return _dlgPaneCv; if (typeof document === "undefined" || !document.createElement) return null;
+    const cv = document.createElement("canvas"), g = cv.getContext && cv.getContext("2d"); if (!g || typeof g.quadraticCurveTo !== "function" || typeof g.createLinearGradient !== "function") return null;
+    cv.width = Math.ceil((w + m * 2) * 2); cv.height = Math.ceil((h + m * 2) * 2); g.scale(2, 2); g.translate(m, m); const lean = Math.min(26, h * 0.16), path = i => _dlgRound(g, i, i, w - i * 2, h - i * 2, 12 - i, lean);
+    for (let i = 5; i > 0; i--) { g.lineWidth = i * 4; g.strokeStyle = _dlgMix(col, 0.055); path(0); g.stroke(); }   // (its glow: a few soft strokes, no shadow)
+    path(0); { const b = g.createLinearGradient(0, 0, 0, h); b.addColorStop(0, "rgba(70,92,140,0.80)"); b.addColorStop(0.36, "rgba(22,34,66,0.86)"); b.addColorStop(1, "rgba(8,14,32,0.90)"); g.fillStyle = b; g.fill(); }
+    g.save(); path(0); g.clip();
+    { const t = g.createLinearGradient(0, 0, w * 0.62, 0); t.addColorStop(0, _dlgMix(col, 0.42)); t.addColorStop(1, _dlgMix(col, 0)); g.fillStyle = t; g.fillRect(-lean, 0, w + lean * 2, h); }
+    { const t = g.createLinearGradient(0, 0, 0, h * 0.46); t.addColorStop(0, "rgba(255,255,255,0.40)"); t.addColorStop(1, "rgba(255,255,255,0.02)"); g.fillStyle = t; g.fillRect(-lean, 0, w + lean * 2, h * 0.46); }
+    for (const [a, b, o] of [[0.10, 0.17, 0.20], [0.19, 0.205, 0.14], [0.70, 0.735, 0.10]]) { g.beginPath(); g.moveTo(w * a + 34, 0); g.lineTo(w * b + 34, 0); g.lineTo(w * b - 6, h); g.lineTo(w * a - 6, h); g.closePath(); g.fillStyle = "rgba(255,255,255," + o + ")"; g.fill(); }   // (the gloss)
+    g.restore();
+    path(1); { const e = g.createLinearGradient(0, 0, w * 0.8, h); e.addColorStop(0, "#ffffff"); e.addColorStop(0.28, col); e.addColorStop(0.72, col); e.addColorStop(1, "#3d6cff"); g.strokeStyle = e; g.lineWidth = 2; g.stroke(); }
+    path(2.6); g.strokeStyle = "rgba(255,255,255,0.22)"; g.lineWidth = 1; g.stroke();
+    cv._m = m; _dlgPaneK = key; return (_dlgPaneCv = cv);
+}
+// the name's chip: a slanted piece of the speaker's own coloured glass over the pane's top edge, what it is beside it
+function _dlgGlassTag(L, tx, y, tw) {
+    const th = DIALOGUE.tagH + 2, ty = y - th / 2 - 3, x0 = tx - 10, font = (n, w) => { ctx.font = "italic " + w + " " + n + "px " + DLG_FACE; }; font(16, 800); const nw = ctx.measureText(L.name).width; font(10, 700); const sw = L.sub ? ctx.measureText(L.sub).width + 12 : 0, w = Math.min(tw + 10, nw + sw + 32);
+    _dlgRound(ctx, x0, ty, w, th, 6, 5); ctx.fillStyle = "#0b1326"; ctx.fill(); { const g = ctx.createLinearGradient(0, ty, 0, ty + th); g.addColorStop(0, _dlgMix(L.col, 0.95)); g.addColorStop(0.5, _dlgMix(L.col, 0.62)); g.addColorStop(1, _dlgMix(L.col, 0.34)); ctx.fillStyle = g; ctx.fill(); }
+    _dlgRound(ctx, x0 + 3, ty + 2, w - 6, th * 0.42, 4, 2); ctx.fillStyle = "rgba(255,255,255,0.34)"; ctx.fill(); _dlgRound(ctx, x0, ty, w, th, 6, 5); ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.textBaseline = "middle"; ctx.textAlign = "left"; ctx.lineJoin = "round"; const put = (t, x, n, wt, a) => { font(n, wt); ctx.globalAlpha = a; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(4,9,22,0.72)"; ctx.strokeText(t, x, ty + th / 2 + 1); ctx.fillStyle = "#ffffff"; ctx.fillText(t, x, ty + th / 2 + 1); ctx.globalAlpha = 1; };
+    put(L.name, tx + 3, 16, 800, 1); if (L.sub) put(L.sub, tx + 3 + nw + 11, 10, 700, 0.94);
+}
+function _dlgGlassWords(t, full, x, y, maxW) {   // a line of words in the kit's face, made smaller only if the whole line would not fit
+    let n = DIALOGUE.size + 2; ctx.font = "600 " + n + "px " + DLG_FACE; const w = ctx.measureText(full).width; if (w > maxW && w > 0) { n = Math.max(11, n * maxW / w); ctx.font = "600 " + n.toFixed(1) + "px " + DLG_FACE; }
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.lineJoin = "round"; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(4,9,22,0.62)"; ctx.strokeText(t, x, y); ctx.fillStyle = "#f4f8ff"; ctx.fillText(t, x, y);
+}
 function dialogueDraw() {
     _dlgBox.w = 0; _dlgBtns = [];
     const L = _dlgCur; if (!L || dialoguePaused() || typeof ctx === "undefined" || typeof uiSlab !== "function") return;
@@ -264,7 +307,9 @@ function dialogueDraw() {
     _dlgBox.x = x; _dlgBox.y = y; _dlgBox.w = w; _dlgBox.h = h;
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     // THE BOX: its corners cut, washed in the speaker's colour at the left, its rim in that colour
-    { const gr = ctx.createLinearGradient(x, 0, x + w * 0.6, 0); gr.addColorStop(0, _dlgMix(L.col, 0.24)); gr.addColorStop(1, "rgba(7,11,24,0.96)"); _dlgPath(x, y, w, h, 14); ctx.fillStyle = "rgba(7,11,24,0.96)"; ctx.fill(); ctx.fillStyle = gr; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = L.col; ctx.stroke(); }
+    const glass = _dlgGlass(), pane = glass ? _dlgGlassPane(w, h, L.col) : null;
+    if (pane) ctx.drawImage(pane, x - pane._m, y - pane._m, w + pane._m * 2, h + pane._m * 2);
+    else { const gr = ctx.createLinearGradient(x, 0, x + w * 0.6, 0); gr.addColorStop(0, _dlgMix(L.col, 0.24)); gr.addColorStop(1, "rgba(7,11,24,0.96)"); _dlgPath(x, y, w, h, 14); ctx.fillStyle = "rgba(7,11,24,0.96)"; ctx.fill(); ctx.fillStyle = gr; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = L.col; ctx.stroke(); }
     // THE BIG PORTRAIT: out of the box's top at its left, in a glow of the speaker's colour
     const S = Math.round(h * DIALOGUE.big), pcx = x + 8 + ps / 2, pcy = y + h - S / 2 - 2;
     { const gl = ctx.createRadialGradient(pcx, pcy, 0, pcx, pcy, S * 0.48); gl.addColorStop(0, _dlgMix(L.col, 0.42)); gl.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(pcx, pcy, S * 0.48, 0, Math.PI * 2); ctx.fill(); }
@@ -272,12 +317,13 @@ function dialogueDraw() {
     ctx.save(); try { _dlgPortrait(L, pcx + (sh ? Math.round(Math.sin(f * 2.1) * sh) : 0), pcy + (sh ? Math.round(Math.cos(f * 2.9) * sh * 0.6) : 0), S, f); } catch (e) {} ctx.restore();
     const tx = x + 8 + ps + DIALOGUE.gap, tw = x + w - 22 - tx;
     // THE NAME TAG: on the box's top edge, in the speaker's colour, the name dark on it and what it is beside it
-    { const th = DIALOGUE.tagH, ty = y - th / 2 - 2; ctx.font = "italic 900 15px " + (typeof UI_FONT !== "undefined" ? UI_FONT : "sans-serif"); const nw = ctx.measureText(L.name).width; ctx.font = (typeof uiMono === "function" ? uiMono(10) : "10px monospace"); const sw = L.sub ? ctx.measureText(L.sub).width + 10 : 0, tgw = Math.min(tw + 10, nw + sw + 34);
+    if (pane) _dlgGlassTag(L, tx, y, tw);
+    else { const th = DIALOGUE.tagH, ty = y - th / 2 - 2; ctx.font = "italic 900 15px " + (typeof UI_FONT !== "undefined" ? UI_FONT : "sans-serif"); const nw = ctx.measureText(L.name).width; ctx.font = (typeof uiMono === "function" ? uiMono(10) : "10px monospace"); const sw = L.sub ? ctx.measureText(L.sub).width + 10 : 0, tgw = Math.min(tw + 10, nw + sw + 34);
       ctx.fillStyle = L.col; ctx.beginPath(); ctx.moveTo(tx - 12 + 9, ty); ctx.lineTo(tx - 12 + tgw, ty); ctx.lineTo(tx - 12 + tgw - 9, ty + th); ctx.lineTo(tx - 12, ty + th); ctx.closePath(); ctx.fill();
       ctx.textBaseline = "middle"; ctx.textAlign = "left"; ctx.fillStyle = "#05070f"; ctx.font = "italic 900 15px " + (typeof UI_FONT !== "undefined" ? UI_FONT : "sans-serif"); ctx.fillText(L.name, tx + 2, ty + th / 2 + 1);
       if (L.sub) { ctx.font = (typeof uiMono === "function" ? uiMono(10) : "10px monospace"); ctx.globalAlpha = 0.75; ctx.fillText(L.sub, tx + 2 + nw + 10, ty + th / 2 + 1); ctx.globalAlpha = 1; } }
     let n = 0, yy = y + pad + 24;
-    for (const ln of pg) { if (n >= L.shown) break; const part = L.shown - n >= ln.length ? ln : ln.slice(0, L.shown - n); n += ln.length; uiCaption(part, tx, yy, "#e8f0ff", "left", DIALOGUE.size); yy += DIALOGUE.lineH; }
+    for (const ln of pg) { if (n >= L.shown) break; const part = L.shown - n >= ln.length ? ln : ln.slice(0, L.shown - n); n += ln.length; if (pane) _dlgGlassWords(part, ln, tx, yy, tw); else uiCaption(part, tx, yy, "#e8f0ff", "left", DIALOGUE.size); yy += DIALOGUE.lineH; }
     if (typed && !choices && (!last || !L.hold || L.onTap) && Math.floor(f / DIALOGUE.cursor) % 2 === 0) {   // the ▼: a tap turns the page, lets the line go, or (a held line with a NEXT) asks its sayer
         ctx.fillStyle = L.col; const cx = x + w - 24, cy = y + h - 15; ctx.beginPath(); ctx.moveTo(cx - 6, cy - 4); ctx.lineTo(cx + 6, cy - 4); ctx.lineTo(cx, cy + 4); ctx.closePath(); ctx.fill();
     }

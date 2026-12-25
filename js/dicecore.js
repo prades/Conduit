@@ -231,6 +231,17 @@ function diceCoreSetSwap(a, face) {
     if (typeof facilitySaveWrite === "function") { try { facilitySaveWrite(); } catch (e) {} }
     return true;
 }
+// THE GLASS GEMS for the behaviours and the categories (js/icons.js; the owner, 2026-12-25: "Give me some juicier icons"): which icon, in which colour; the thin line drawings where there is none.
+// The dice's own faces keep their engraved glyphs (the owner: "confirmed fine"). Which icon each has is the agent's, PROVISIONAL
+const DICE_TRAIT_GEM = { tank: ["shield", "#7fb8ff"], cautious: ["eye", "#4dffc0"], reckless: ["burst", "#ff7a3d"], balanced: ["scales", "#ffd84a"] };
+// its own die's picture in a button, in place of the ◆ (only in glass)
+function diceIconInto(btn, a) {
+    if (typeof glassOn !== "function" || !glassOn() || typeof document === "undefined") return; const c = document.createElement("canvas"); c.width = c.height = 96; c.className = "dc-btn-die";
+    try { _diceIcon(c.getContext("2d"), a, DICE_FAMILIES[diceCoreOf(a).family].signature); } catch (e) { return; }
+    btn.textContent = String(btn.textContent).replace(/^\u25c6\s*/, ""); btn.insertBefore(c, btn.firstChild);
+}
+const DICE_CAT_GEM = { aggression: ["swords", "#ff5a4e"], escape: ["wing", "#37d5e8"], movement: ["end", "#62e884"], brace: ["shield", "#ffb84d"], core: ["core", "#ffd97a"] };
+function _diceGem(g, px) { return g && typeof glassOn === "function" && glassOn() && typeof iconSVG === "function" ? iconSVG(g[0], g[1], px) : ""; }
 // the trait badge: glyph (+ word unless glyphOnly) in strong glass. Creature card (word, under the name), battle
 // mini-roster (glyph bottom-left; the die stays bottom-right), inspect header. Enemy trait is public (pin, js/cardbattle.js).
 function diceTraitBadge(a, cls, glyphOnly) {
@@ -240,7 +251,7 @@ function diceTraitBadge(a, cls, glyphOnly) {
     b.className = "dice-trait trait-" + trait + (cls ? " " + cls : "");
     b.title = T.label + " — " + T.read;
     b.setAttribute("aria-label", b.title);
-    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + T.svg + "</svg>" +
+    b.innerHTML = (_diceGem(DICE_TRAIT_GEM[trait], 18) || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + T.svg + "</svg>") +
         (glyphOnly ? "" : "<b>" + T.label + "</b>");
     return b;
 }
@@ -577,7 +588,7 @@ function diceCorePanel(a, onBack) {
         bar.appendChild(_dcEl("span", "dc-behavior-h", inBattle ? "BEHAVIOR · LOCKED IN BATTLE" : "BEHAVIOR · CHANGE OUTSIDE BATTLE"));
         const opts = [["cautious", "defensive"], ["balanced", "balanced"], ["reckless", "aggressive"], ["tank", "tank"]];
         for (const [trait, style] of opts) {
-            const b = _dcEl("button", "dc-behavior-btn" + (trait === d.trait ? " on" : ""), DICE_TRAITS[trait].label);
+            const b = _dcEl("button", "dc-behavior-btn" + (trait === d.trait ? " on" : ""), DICE_TRAITS[trait].label), bg = _diceGem(DICE_TRAIT_GEM[trait], 20); if (bg) b.insertAdjacentHTML("afterbegin", bg);
             b.disabled = inBattle; b.title = DICE_TRAITS[trait].read;
             b.addEventListener("click", () => {
                 if (typeof _diceB !== "undefined" && _diceB) return;
@@ -629,7 +640,7 @@ function diceCorePanel(a, onBack) {
         const row = _dcEl("div", "dc-face cat-" + cat);
         row.style.setProperty("--cat", C.color);
         const catBox = _dcEl("div", "dc-cat");
-        catBox.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + C.svg + "</svg>";
+        catBox.innerHTML = _diceGem(DICE_CAT_GEM[cat], 26) || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + C.svg + "</svg>";
         catBox.appendChild(_dcEl("b", null, C.label));
         row.appendChild(catBox);
         const ic = _dcEl("canvas", "dc-ic"); ic.width = 56; ic.height = 56;
