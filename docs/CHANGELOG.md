@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
+### Build `2026-11-17tt` · branch `claude/element-chart` (over main `ts`) · STONEPETAL IS A STONE TULIP
+- **The ask** (the owner, with a pen sketch): "it's a stone tulip with pink grass hairs on the head and around the base"; then "I like the darker shell actually. Less texture. Thicker looking shell [...] definitely no circular or ball-like body. He doesn't open it up that much"; "It should be like thick. And should have 3 thick grass on top, and then like a few patches of thick grass below, and it should have that border, that black outline". Full account: `STONEPETAL-TULIP.md`.
+- **Built:** its new model (`design/evolutions/forms45.js`, No. 955) in the 3D view and its 2D sheet; it rocks and shuffles to walk, slams its body for its everyday hit, digs in for TAPROOT, opens a crack for REEF PILLAR (`view3d/attacks_bloom.js`); its wall and REEF's climb in dark stone, pink grass and white flowers (`design/props/models/reef.js`); REEF PILLAR's words say a stone, not a crystal spike; its Bible, catalog, Ultimate and REEF tip pictures retaken. `design/hud/reef_tip.js` takes its picture on the old ground floor by name (it had failed since the hexagon floor became the plain address's).
+- **Unchanged:** every rule and number of its moves; its id (`coralcrab`), so saves keep it.
+- **Checked:** `reef`, `secondattacks`, `evolution`, `techsecond`, `conversion`, `cards`, `bundle`, `images`, `catalog`, `balance`, `bible`, `unitinfo`, `globals`, `picmem`, `engineplan` passing. `view3d`, `view3ddry`, `effects`, `cardbattle`, `glass`, `battlestage`, `perf` and `evolveroom` fail the same checks as main's `2026-11-17tr` without this change (run side by side); not looked into here. Seen in the 3D view, standing, in its body slam, TAPROOT and REEF PILLAR. Not seen on an iPad.
+- **Not done:** its STAKE RING attack card still shows the old crab (a new picture waits for the owner's approval).
+
 ### Build `2026-11-17ts` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17tr`) · EVOLVE FROM THE ROSTER AGAIN
 - **The ask** (the owner, 2026-12-25, asked whether to add an EVOLVE button to the info card the roster opens): "Yes, do that."
 - **Found:** since the roster grid's redesign the Command Center had no way to evolve a follower; only the squad card's EVOLVE worked, so a follower had to be in the squad.

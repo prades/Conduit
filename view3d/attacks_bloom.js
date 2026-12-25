@@ -11,7 +11,7 @@
 //               "bigseed", and the game's thicket)
 //   SUNDEW      NECTAR STING (the bloom element's impact on the enemy), SWEET SCENT (the game's ring and impact round it: the puff, or with its stockpile full the heal), CONSUME (the game's consume;
 //               the one swallowed is drawn pulled into it)
-//   STONEPETAL  its everyday hit (the same bloom impact, its head driving down), STAKE RING (the game's ring round it and its spikes, js/techabilities.js techSpikes), REEF PILLAR (the game's
+//   STONEPETAL  (a stone tulip since 2026-12-25, docs/STONEPETAL-TULIP.md: dark stone, pink grass, white flowers) its everyday hit (the same bloom impact, a body slam), STAKE RING (the game's ring round it and its spikes, js/techabilities.js techSpikes), REEF PILLAR (the game's
 //               outcrop, techReefs: its shards flying from it, its three spikes standing as a wall, their mending)
 // In scope (dist/view3d.js): T. Called once by view3dAttacks (view3d/attacks.js) with its kit K (after the other lines); returns the three forms' entries.
 function view3dBloomForms(K) {
@@ -27,7 +27,7 @@ function view3dBloomForms(K) {
   // ── THE COLOURS (as the screen shows them): BLOOM's pink #ff7ab8 and its #ff9ccc, #ffb8dc, #ffd3e8, the hot #ff5fa8; the Thornwhip's plum #3a1530 and magenta #c24b8e; the leaves' green
   // #6fbf5a; the thorns' brown #5a3d2a; the vines' black; the Stonepetal's dark stone ──
   const PINK = [1, 0.48, 0.72], PINK2 = [1, 0.61, 0.8], BLUSH = [1, 0.72, 0.86], PALEP = [1, 0.83, 0.91], HOT = [1, 0.37, 0.66], PLUM = [0.23, 0.08, 0.19], MAG = [0.76, 0.29, 0.56];
-  const LEAF = [0.44, 0.75, 0.35], LEAF2 = [0.27, 0.52, 0.24], THORNC = [0.35, 0.24, 0.16], VINE = [0.05, 0.04, 0.05], STONE = [0.2, 0.17, 0.19], DUST = [0.6, 0.52, 0.56], WHITE = [1, 0.96, 0.98];
+  const LEAF = [0.44, 0.75, 0.35], LEAF2 = [0.27, 0.52, 0.24], THORNC = [0.35, 0.24, 0.16], VINE = [0.05, 0.04, 0.05], STONE = [0.27, 0.25, 0.3], DUST = [0.6, 0.52, 0.56], WHITE = [1, 0.96, 0.98];
   const glint = (x, y, z, s, a) => put(GLINT, x, y, z, 1.0, 0.82, 0.92, a, s);
   const glow = (x, y, z, s, c, a) => put(FIRE, x, y, z, c[0], c[1], c[2], a, -s);                                  // (a round glowing blob)
   const haze = (x, y, z, s, c, a) => put(SMOKE, x, y, z, c[0], c[1], c[2], a, -s);                                 // (a soft haze)
@@ -321,8 +321,9 @@ function view3dBloomForms(K) {
   };
 
   // ════════ THE STONEPETAL (id coralcrab) ════════
-  // (its sheet's action block: it rears, then drives its heavy head down, design No. 923; here played smoothly)
+  // (its sheet's action block: it rocks back, then drops its weight forward, design No. 955; here played smoothly)
   const isStake = e => e.type === 'ring' && e.color === '#ff9ccc' && Math.abs((e.radius || 0) - STAKE_R) < 1e-6;
+  const OPEN = { open: 0, dig: 0 };   // (the pose of its own given to its model: written afresh each frame)
   const GONE = new Map(), SEEN = new Set();   // (each outcrop seen, for its crumbling when it is gone: { parts, by, at })
   // one of STAKE RING's spikes (js/techabilities.js techSpikes: its place, t0, life, height in px, lean) burst up out of the floor round (fx, fz): a square pink crystal out of a heave of stone, leaning out
   // from the Stonepetal, flashing at its tip as it bursts, dust thrown up; sinking back in its last frames (the 2D's timing)
@@ -332,47 +333,67 @@ function view3dBloomForms(K) {
     pgem(S.x - ox * 0.03, fy + 0.02, S.y - oz * 0.03, ox * 0.4, 1, oz * 0.4, S.seed * 0.7, len, 0.2 * Math.min(1, k + 0.2), 0.6 + 0.4 * Math.max(0, 1 - age / 10));
     if (age < 6) { const tx = S.x + ox * 0.4 * len / 1.08, tz = S.y + oz * 0.4 * len / 1.08; glint(tx, fy + len * 0.93, tz, 0.4, 1 - age / 6); }
     if (age < 12) for (let i = 0; i < (low() ? 2 : 3); i++) { const an = Math.atan2(oz, ox) + (H(i, S.seed, 1) - 0.5) * 2.4, t = age; lump(S.x + Math.cos(an) * 0.03 * t, fy + 0.04 + 0.03 * t - 0.003 * t * t, S.y + Math.sin(an) * 0.03 * t, 0.08, DUST, 0.55 * (1 - age / 12)); } }
-  // REEF PILLAR's outcrop O (js/techabilities.js techReefs: its parts, where its shards fly from, t0 when they land, until), drawn: its shards flying from the Stonepetal to each part on an arc; then each
-  // part grows up out of the floor with a pop: a heap of its smooth dark stone, the giant square pink crystal of the middle (REEF PILLAR's spike) or three lesser ones leaning out, a soft pink glow at
-  // its foot (faint), its mending's reach a faint ring on the floor; on each of its mending beats its crystals flare and a cross of light rises off each of yours in reach; sinking in its last second
+  // its own things on a rock (2026-12-25, the owner: its rocks "match the tulip", its stone with pink grass and small flowers, no crystals): a tuft of thick blades of pink grass at (x, y, z),
+  // len tall, k of it lit; a small white flower facing (nx, ny, nz)
+  const GRASS2 = [0.95, 0.55, 0.74], PETALW = [0.96, 0.95, 0.92], HEARTW = [0.9, 0.83, 0.6];
+  // (a tuft: five thick, solid blades leaning out and bending over, one shape, a black line round it as round the creature's own; a flower: five rounded petals round a small heart, facing along its line)
+  const TUFT = (() => { const pos = [], n = 5, CUT = [[-1, 0], [0, 0.42], [1, 0], [0, -0.06]], W = [0.62, 1, 0.95, 0.75, 0.42, 0.01]; for (let b = 0; b < 5; b++) { const an = b / 5 * TAU + 0.5 * H(b, 3, 1), ca = Math.cos(an), sa = Math.sin(an), L = b ? 0.55 + 0.3 * H(b, 3, 2) : 1, w = 0.1; let r = 0.09, y = 0, p = null;
+      for (let i = 0; i <= n; i++) { const u = i / n, t = 0.12 + 0.3 * H(b, 3, 5) + 0.45 * Math.pow(u, 1.4); if (i) { r += Math.sin(t) * L / n; y += Math.cos(t) * L / n; } const q = CUT.map(c => { const s = c[0] * w * W[i], d = c[1] * w * W[i], F = r - d * Math.cos(t); return [F * ca - s * sa, y + d * Math.sin(t), F * sa + s * ca]; });
+        if (p) for (let k = 0; k < 4; k++) { const m = (k + 1) % 4; for (const F of [[p[k], p[m], q[k]], [p[m], q[m], q[k]]]) for (const v of F) pos.push(v[0], v[1], v[2]); } p = q; } }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); return solidKind('bloomtuft', g, CAP.tuft || 40, (x, y) => 0.1 + 0.3 * y, true); })();
+  const FLOWER = (() => { const pos = [], P = (a, r, y) => [Math.cos(a) * r, y, Math.sin(a) * r]; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU, rim = [-0.5, -0.42, -0.2, 0, 0.2, 0.42, 0.5].map((d, k) => P(a + d, [0.12, 0.34, 0.48, 0.5, 0.48, 0.34, 0.12][k], [0.02, 0.08, 0.13, 0.15, 0.13, 0.08, 0.02][k])), c = P(a, 0.05, 0.02);
+      for (let k = 0; k < 6; k++) for (const F of [[c, rim[k + 1], rim[k]], [c, rim[k], rim[k + 1]]]) for (const v of F) pos.push(v[0], v[1], v[2]); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); return solidKind('bloomflower', g, CAP.flower || 16, () => 0.35, false); })();
+  const grassTuft = (x, y, z, len, s, k) => solid(TUFT, x, y, z, 0, 1, 0, s * 1.7, len, len, 0.93, 0.5, 0.7, 0.42 * k, 0.16 * k, 0.28 * k);
+  function stoneFlower(x, y, z, nx, nz, sz, k) { const L = Math.hypot(nx, nz) || 1, ux = nx / L, uz = nz / L; solid(FLOWER, x, y, z, ux, 0.3, uz, 0, sz, sz, PETALW[0], PETALW[1], PETALW[2], 0.4 * k, 0.4 * k, 0.4 * k); solid(BUDS, x + ux * 0.01, y - sz * 0.04, z + uz * 0.01, ux, 0.3, uz, 0, sz * 0.14, sz * 0.2, HEARTW[0], HEARTW[1], HEARTW[2], 0.1, 0.08, 0.04); }
+  // REEF PILLAR's outcrop O (js/techabilities.js techReefs: its parts, where its shards fly from, t0 when they land, until), drawn: its stones flying from the Stonepetal to each part on an arc; then
+  // each part grows up out of the floor with a pop: a heap of its dark stone, the great standing stone of the middle (REEF PILLAR's spike) or lesser ones leaning out, pink grass at its foot and on its
+  // top, small white flowers on its side, a soft pink glow at its foot (faint), its mending's reach a faint ring on the floor; on each of its mending beats its grass and flowers brighten and a cross of
+  // light rises off each of yours in reach; sinking in its last second
   function reef(O, f0, s, crumble) { const parts = O.parts || [], pillar = !!O.pillar;
     if (!crumble && f0 < O.t0) { const fr = O.from || [O.x, O.y], t = clamp(1 - (O.t0 - f0) / SHARDS, 0, 1), y0 = floorY(fr[0], fr[1]) + 0.7;
       for (let i = 0; i < parts.length; i++) { const c = parts[i]; for (let j = 0; j < 2; j++) { const tt = clamp(t * 1.1 - j * 0.1, 0, 1), x = lerp(fr[0], c.x, tt), z = lerp(fr[1], c.y, tt), y = lerp(y0, floorY(c.x, c.y) + 0.1, tt) + Math.sin(PI * tt) * 1.2;
-          pgem(x, y, z, Math.cos(tt * 9 + i + j), Math.sin(tt * 7 + j), Math.sin(tt * 9 + i), tt * 6, 0.16, 0.09, 1); glow(x, y, z, 0.22, PINK, 0.6);
-          const tp = Math.max(0, tt - 0.12), px0 = lerp(fr[0], c.x, tp), pz0 = lerp(fr[1], c.y, tp), py0 = lerp(y0, floorY(c.x, c.y) + 0.1, tp) + Math.sin(PI * tp) * 1.2; seg(px0, py0, pz0, x, y, z, 0.01, 0.04, PINK2, 0.1, 0.7); } }
+          stone(x, y, z, 0.09, 0.09, tt * 9 + i + j, 0.4); glow(x, y, z, 0.2, PINK, 0.5);
+          const tp = Math.max(0, tt - 0.12), px0 = lerp(fr[0], c.x, tp), pz0 = lerp(fr[1], c.y, tp), py0 = lerp(y0, floorY(c.x, c.y) + 0.1, tp) + Math.sin(PI * tp) * 1.2; seg(px0, py0, pz0, x, y, z, 0.01, 0.04, PINK2, 0.1, 0.6); } }
       return; }
     const age = crumble ? 60 : f0 - O.t0, left = crumble ? Math.max(0, 24 - crumble) * 2.5 : O.until - f0, up = clamp(age / 10, 0, 1), pop = up < 1 ? outC(up) * (1.15 - 0.15 * up) : 1, sink = left < 60 ? left / 60 : 1, sc = pop * (0.3 + 0.7 * sink);
-    if (sc <= 0.01) return; const every = PIL.every || 30, beat = !crumble && age > 0 ? age % every : 99, fl = beat < 12 ? Math.sin(beat / 12 * PI) : 0;
-    for (let i = 0; i < parts.length; i++) { const c = parts[i], fy = floorY(c.x, c.y), R = (c.r || 0.6), core = pillar && i === 0, sd = s + i * 31;
-      // its stone, heaped
-      for (let k = low() ? 2 : 0; k < 4; k++) { const an = k / 4 * TAU + H(k, sd, 1), d = k === 3 ? 0 : R * 0.45; stone(c.x + Math.cos(an) * d, fy - 0.04, c.y + Math.sin(an) * d, R * (k === 3 ? 0.55 : 0.42) * sc, R * (k === 3 ? 0.55 : 0.36) * sc, an, 0.3 + 0.4 * fl); }
-      // its crystals
-      if (core) pgem(c.x, fy + 0.05, c.y, 0.02, 1, 0.03, sd, pxU(150) * 0.62 * sc, 0.42 * sc, 0.6 + 0.4 * fl);
-      const n = low() ? 2 : core ? 4 : 3, tall = core ? pxU(150) * 0.26 : pxU(78) * 0.62;
-      for (let k = 0; k < n; k++) { const an = k / n * TAU + H(k, sd, 2) * 1.5, d = R * (0.3 + 0.2 * H(k, sd, 3)), lean = 0.35 + 0.3 * H(k, sd, 4); pgem(c.x + Math.cos(an) * d, fy + 0.04, c.y + Math.sin(an) * d, Math.cos(an) * lean, 1, Math.sin(an) * lean, an, tall * (0.6 + 0.4 * H(k, sd, 5)) * sc, (core ? 0.28 : 0.24) * sc, 0.5 + 0.5 * fl); }
-      flat(GLOWF, c.x, fy, c.y, R * 1.3 * sc, PINK[0], PINK[1], PINK[2], (0.14 + 0.14 * fl) * Math.min(1, sink * 1.4));
+    if (sc <= 0.01) return; const every = PIL.every || 30, beat = !crumble && age > 0 ? age % every : 99, fl = beat < 12 ? Math.sin(beat / 12 * PI) : 0, gk = 0.7 + 2.2 * fl, lo = low();
+    for (let i = 0; i < parts.length; i++) { const c = parts[i], fy = floorY(c.x, c.y), R = (c.r || 0.6), core = pillar && i === 0, sd = s + i * 31, tall = (core ? 1.75 : 1.05) * sc;
+      // its stone: heaped at the foot, the standing one in the middle, the lesser ones leaning on it
+      for (let k = lo ? 2 : 0; k < 4; k++) { const an = k / 4 * TAU + H(k, sd, 1); stone(c.x + Math.cos(an) * R * 0.5, fy - 0.05, c.y + Math.sin(an) * R * 0.5, R * 0.44 * sc, R * (0.34 + 0.2 * H(k, sd, 8)) * sc, an, 0.04); }
+      solid(STONES, c.x, fy - 0.1, c.y, 0.07 * (H(1, sd, 9) - 0.5), 1, 0.07 * (H(2, sd, 9) - 0.5), sd * 1.7, (tall + 0.1) * 1.48, R * (core ? 0.6 : 0.5) * sc, STONE[0] * 1.05, STONE[1] * 1.05, STONE[2] * 1.05, 0.03 + 0.1 * fl, 0.02 + 0.03 * fl, 0.03 + 0.06 * fl);
+      for (let k = 0; k < (lo ? 1 : 2); k++) { const an = k * 2.6 + H(k, sd, 2) * 1.5, l = 0.22; solid(STONES, c.x + Math.cos(an) * R * 0.3, fy - 0.1, c.y + Math.sin(an) * R * 0.3, Math.cos(an) * l, 1, Math.sin(an) * l, an, tall * (0.8 + 0.25 * H(k, sd, 4)), R * 0.4 * sc, STONE[0] * 0.94, STONE[1] * 0.94, STONE[2] * 0.94, 0.02, 0.01, 0.02); }
+      // its grass, at the foot and on the top; its flowers on the side
+      for (let k = 0; k < (lo ? 2 : 3); k++) { const an = k / (lo ? 2 : 3) * TAU + H(k, sd, 10) * 0.8; grassTuft(c.x + Math.cos(an) * R * 0.92 * sc, fy, c.y + Math.sin(an) * R * 0.92 * sc, (0.36 + 0.14 * H(k, sd, 12)) * sc, sd + k * 7, gk); }
+      grassTuft(c.x, fy + (tall + 0.1) * 0.84 - 0.1, c.y, 0.42 * sc, sd + 50, gk);
+      for (let k = 0; k < (lo ? 1 : 2); k++) { const an = H(k, sd, 11) * 1.2 + k * 2.1 + 0.3, hh = 0.42 + 0.2 * k, d = R * (core ? 0.6 : 0.5) * 0.86 * Math.sqrt(1 - hh * hh) * sc; stoneFlower(c.x + Math.cos(an) * d, fy + tall * hh, c.y + Math.sin(an) * d, Math.cos(an), Math.sin(an), 0.22 * sc, 0.4 + 1.2 * fl); }
+      flat(GLOWF, c.x, fy, c.y, R * 1.3 * sc, PINK[0], PINK[1], PINK[2], (0.1 + 0.16 * fl) * Math.min(1, sink * 1.4));
       if (!crumble) flat(RINGF, c.x, fy, c.y, R + (PIL.mendReach || 1.5), PINK2[0], PINK2[1], PINK2[2], (0.16 + 0.18 * fl) * Math.min(1, age / 12, sink));
-      // as it grows: rubble and glints thrown off
-      if (!crumble && age < 12) for (let k = 0; k < (low() ? 3 : 6); k++) { const an = H(k, sd, 6) * TAU, t = age; lump(c.x + Math.cos(an) * (R * 0.6 + 0.04 * t), fy + 0.05 + 0.05 * t - 0.004 * t * t, c.y + Math.sin(an) * (R * 0.6 + 0.04 * t), 0.1, DUST, 0.6 * (1 - age / 12)); if (k < 3) glint(c.x + Math.cos(an) * R * 0.4, fy + 0.6 + 0.05 * t, c.y + Math.sin(an) * R * 0.4, 0.3, 1 - age / 12); }
-      if (crumble) for (let k = 0; k < (low() ? 3 : 5); k++) { const an = H(k, sd, 7) * TAU, t = crumble; lump(c.x + Math.cos(an) * R * 0.5, fy + 0.3 - 0.01 * t, c.y + Math.sin(an) * R * 0.5, 0.14, DUST, 0.5 * (1 - t / 24)); } }
+      // as it grows: rubble thrown off; as it goes: rubble falling
+      if (!crumble && age < 12) for (let k = 0; k < (lo ? 3 : 6); k++) { const an = H(k, sd, 6) * TAU, t = age; lump(c.x + Math.cos(an) * (R * 0.6 + 0.04 * t), fy + 0.05 + 0.05 * t - 0.004 * t * t, c.y + Math.sin(an) * (R * 0.6 + 0.04 * t), 0.1, DUST, 0.6 * (1 - age / 12)); }
+      if (crumble) for (let k = 0; k < (lo ? 3 : 5); k++) { const an = H(k, sd, 7) * TAU, t = crumble; lump(c.x + Math.cos(an) * R * 0.5, fy + 0.3 - 0.01 * t, c.y + Math.sin(an) * R * 0.5, 0.14, DUST, 0.5 * (1 - t / 24)); } }
     // its mending: a cross of light off each of yours in reach
     if (beat < 26) for (let i = 0; i < parts.length; i++) { const c = parts[i], O2 = near(c.x, c.y, (c.r || 0.6) + (PIL.mendReach || 1.5), 4, isOurs); for (let j = 0; j < O2.length; j++) healOn(O2[j].x, O2[j].y, heightOf(env.bodyOf(O2[j])), beat, s + i * 5 + j); } }
   const STONE_F = {
     tilts: true,
-    // ITS BODY. Its everyday hit (the bloom element's, the game's attack, attackAnim 0 to PI): it rears a moment, lifting its head, then drives its heavy head down (its sheet's action played smoothly),
-    // pitching forward with a squash, and settles. STAKE RING: it drops and drives its four stake legs into the floor (squat, low), holds a moment as the spikes burst up, and rises with a bounce. REEF
-    // PILLAR: it rears and its crystals flare as its shards fly, then stamps down as they land.
-    body(f, b, f0) { const B = b.B, t = f0 / 60; bmReset(); let pr = -1;
-      const hit = curOf(f, 'impact'), ring = curOf(f, 'ring'), st = ring && ring.data && ring.data.kind === 'stake' ? ring : null, R = GM.reefs; let rf = null;
-      if (R) for (let i = 0; i < R.length; i++) { const O = R[i]; if (O && O.by === f && f0 < O.t0 + 14 && f0 >= O.t0 - SHARDS - 2) rf = O; }
-      if (rf) { const a = f0 - (rf.t0 - SHARDS); pr = a < SHARDS - 4 ? lerp(0.07, 0.3, ease(clamp(a / (SHARDS - 4), 0, 1))) : a < SHARDS + 2 ? lerp(0.3, 0.5, (a - SHARDS + 4) / 6) : lerp(0.5, 1, (a - SHARDS - 2) / 12);
-        BM.pitch = a < SHARDS - 4 ? -0.12 * clamp(a / 6, 0, 1) : 0.1 * Math.max(0, 1 - (a - SHARDS + 4) / 14); BM.sq = a >= SHARDS - 2 && a < SHARDS + 8 ? 0.6 * Math.sin((a - SHARDS + 2) / 10 * PI) : 0; }
-      else if (st && st.now < 30) { const a = st.now; pr = 0.5; BM.up = -0.05 * (a < 3 ? a / 3 : a < 14 ? 1 : Math.max(0, 1 - (a - 14) / 6)); BM.sq = a < 3 ? 0.9 * a / 3 : a < 14 ? 0.9 : 0.9 * Math.cos((a - 14) / 16 * PI * 2.5) * (1 - (a - 14) / 16); BM.sx = BM.sz = 1 + 0.08 * (a < 16 ? 1 : 1 - (a - 16) / 14); }
+    // ITS BODY, a stone tulip (design No. 955, docs/STONEPETAL-TULIP.md; the owner, 2026-12-25). Its everyday hit (the bloom element's, the game's attack, attackAnim 0 to PI), a BODY SLAM: it rocks
+    // back on its heel, then drops its whole weight forward onto the enemy, with a squash, and rocks home. TAPROOT (js/techsecond.js), it DIGS IN: it presses down into the floor, the grass round it on
+    // end, holds while the roots come up under the enemy, and lets go. (STAKE RING, in a fight in real time: the same.) REEF PILLAR, it BLOOMS OPEN, the only time it does: its petals crack open a
+    // little, pink light in the gaps, as its stones fly, and they slam shut as the wall comes up. The grass sways on the view's clock (B.ts).
+    body(f, b, f0) { const B = b.B, t = f0 / 60; B.ts = t; bmReset(); let pr = -1, P = null;
+      const hit = curOf(f, 'impact'), ring = curOf(f, 'ring'), st = ring && ring.data && ring.data.kind === 'stake' ? ring : null, tap = curOf(f, 'tsroot'), R = GM.reefs; let rf = null;
+      if (R) for (let i = 0; i < R.length; i++) { const O = R[i]; if (O && O.by === f && f0 < O.t0 + 20 && f0 >= O.t0 - SHARDS - 2) rf = O; }
+      const da = tap && tap.now < 40 ? tap.now : st && st.now < 40 ? st.now : -1;
+      if (rf) { const a = f0 - (rf.t0 - SHARDS), op = a < SHARDS + 4 ? outC(clamp(a / 9, 0, 1)) : 1 - clamp((a - SHARDS - 4) / 5, 0, 1); P = OPEN; P.open = op; P.dig = 0; const c = a - SHARDS - 7; BM.sq = c > 0 && c < 10 ? 0.6 * Math.sin(c / 10 * PI) : -0.3 * op;
+        const h = b.holder, fy = h.position.y; glow(h.position.x, fy + 0.45, h.position.z, 0.75 * op, PINK, 0.55 * op); glow(h.position.x, fy + 0.6, h.position.z, 0.4 * op, PALEP, 0.6 * op); flat(GLOWF, h.position.x, floorY(h.position.x, h.position.z), h.position.z, 1.2 * op, PINK[0], PINK[1], PINK[2], 0.3 * op);
+        if (op > 0.2) for (let i = 0; i < (low() ? 3 : 6); i++) { const u = (a * 0.05 + H(i, 5, 3)) % 1, an = H(i, 5, 4) * TAU; glint(h.position.x + Math.cos(an) * 0.35 * u, fy + 0.5 + 0.9 * u, h.position.z + Math.sin(an) * 0.35 * u, 0.2, op * Math.sin(u * PI)); } }
+      else if (da >= 0) { P = OPEN; P.open = 0; P.dig = da < 6 ? outC(da / 6) : da < 26 ? 1 : 1 - ease((da - 26) / 14); BM.sq = da < 6 ? 0.5 * da / 6 : 0.5 * P.dig; if (da > 5 && da < 26) BM.push = 0.008 * Math.sin(da * 2.4);
+        if (da > 2 && da < 18) { const h = b.holder, u = (da - 2) / 16, fy = floorY(h.position.x, h.position.z); for (let i = 0; i < (low() ? 4 : 8); i++) { const an = (i + H(i, 9, 1)) / 8 * TAU, r = 0.4 + 0.25 * outC(u); lump(h.position.x + Math.cos(an) * r, fy + 0.04 + 0.12 * Math.sin(PI * u), h.position.z + Math.sin(an) * r, 0.1, DUST, 0.5 * (1 - u)); } } }
       else if (f.state === 'attack' && hit && hit.data && hit.data.kind === 'hit') { const u = clamp(((f.attackAnim || 0) + 0.18) / PI, 0, 1);
         pr = u < 0.14 ? lerp(0.1, 0.3, u / 0.14) : u < 0.3 ? lerp(0.3, 0.5, outC((u - 0.14) / 0.16)) : lerp(0.5, 1, (u - 0.3) / 0.7); const k = u > 0.14 && u < 0.5 ? Math.sin((u - 0.14) / 0.36 * PI) : 0;
-        BM.pitch = u < 0.14 ? -0.1 * u / 0.14 : 0.18 * k; BM.push = 0.1 * k; BM.sq = 0.4 * k; }
+        BM.push = 0.16 * k; BM.sq = 0.4 * k; }
       else return;
-      B.update(prT(pr), 1); bmApply(b); },
+      if (P) B.update(0, 0, P); else B.update(prT(pr), 1); bmApply(b); },
     // its STAKE RING spikes and REEF PILLAR's outcrops: drawn here (they are the game's own lists, not its effects), claimed as its own so the 2D leaves them out (js/techabilities.js)
     on(f, b, f0) { const S = GM.spikes; if (S) for (let i = 0; i < S.length; i++) { const q = S[i]; if (!q || f0 < q.t0 || f0 >= q.t0 + q.life || Math.hypot(q.x - f.x, q.y - f.y) > STAKE_R + 0.6) continue; claimK('stakespike', q); spike(q, f.x, f.y, f0); }
       const R = GM.reefs; SEEN.clear(); if (R) for (let i = 0; i < R.length; i++) { const O = R[i]; if (!O || O.by !== f || f0 >= O.until || !O.parts) continue; claimK('reef', O); SEEN.add(O);
@@ -380,7 +401,7 @@ function view3dBloomForms(K) {
           for (let k = 0; k < O.parts.length; k++) { G.parts[k].x = O.parts[k].x; G.parts[k].y = O.parts[k].y; G.parts[k].r = O.parts[k].r; } G.at = f0; G.until = O.until; reef(O, f0, (O.id || 1) * 13, 0); }
       for (const [O, G] of GONE) { if (G.by !== f || SEEN.has(O)) continue; const c = f0 - G.at; if (c > 24 || c < 0 || G.until - G.at < 3) { GONE.delete(O); continue; } reef(G, f0, G.id * 13, Math.max(1, c)); } },   // (one that sank at its own end is gone; one taken away standing, as a battle ends, crumbles)
     fx: {
-      // ITS EVERYDAY HIT (the bloom element's impact on the enemy, 18 frames): as its head comes down, a crack of pink light on the enemy, square pink crystal shards and dust flung out and falling, a
+      // ITS EVERYDAY HIT (the bloom element's impact on the enemy, 18 frames): as its weight comes down, a crack of pink light on the enemy, chips of its stone, torn blades of pink grass and dust flung out and falling, a
       // crushed ring in the floor
       impact: {
         pre(e) { return isBloomHit(e); }, find(e, f) { return isBloomHit(e) && hitBy(e, f); }, claim() { return true; }, span: 34,
@@ -390,7 +411,7 @@ function view3dBloomForms(K) {
           const u = clamp(g / 12, 0, 1); flat(RINGF, X, Yf, Z, 0.2 + 0.75 * outC(u), HOT[0], HOT[1], HOT[2], 0.8 * (1 - u));
           if (g < 10) { arc3(X, Yf + 0.08, Z, 0.25 + 0.7 * outC(u), HX, HZ, 0, TAU, 24); stroke(0.07 * (1 - u) + 0.015, 0.07 * (1 - u) + 0.015, PINK, 0.9 * (1 - u), 0.9 * (1 - u)); }
           for (let i = 0; i < (low() ? 5 : 10); i++) { const an = Math.atan2(D.dz, D.dx) + (H(i, s, 1) - 0.5) * 3, v = 0.03 + 0.03 * H(i, s, 2), t = Math.min(g, 22), y = Y + (0.04 + 0.03 * H(i, s, 3)) * t - 0.0036 * t * t, sp = H(i, s, 4) * TAU + g * 0.4;
-            if (y > Yf + 0.02) pgem(X + Math.cos(an) * v * t, y, Z + Math.sin(an) * v * t, Math.cos(sp), Math.sin(sp) + 0.3, Math.sin(sp * 0.7), sp, 0.28 * k + 0.06, 0.14 * k + 0.04, k); }
+            if (y > Yf + 0.02) { if (i % 2) leaf(X + Math.cos(an) * v * t, y, Z + Math.sin(an) * v * t, Math.cos(sp), Math.sin(sp) + 0.3, Math.sin(sp * 0.7), sp, 0.24 * k + 0.05, 0.05, GRASS2, 1); else stone(X + Math.cos(an) * v * t, y, Z + Math.sin(an) * v * t, 0.07 * k + 0.02, 0.07 * k + 0.02, sp, 0.05); } }
           for (let i = 0; i < (low() ? 4 : 8); i++) { const an = H(i, s, 5) * TAU, r = 0.2 + 0.55 * outC(u); lump(X + Math.cos(an) * r, Yf + 0.05 + 0.15 * Math.sin(PI * u), Z + Math.sin(an) * r, 0.13 + 0.07 * u, DUST, 0.55 * (1 - u)); } } },
       // STAKE RING (the game's ring round it, STAKE_RADIUS; its spikes, js/techabilities.js techSpikeRing; every enemy in reach hit and pushed out at once): a shock ring of pink light out over the floor
       // to its reach with dust thrown up along it, as its legs drive in; the spikes are its `on`
