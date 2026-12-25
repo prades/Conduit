@@ -721,3 +721,6 @@ The owner: the info page in "the new glass look", "not just a texture swap", a "
 The owner, 2026-11-11: "Can we make a distinction between phones and like my iPad and old iPads? If so, let's make it to where if you log in on a phone, it tells you you have to play on an iPad, and we're going to quit developing for the phone."
 - A phone sees one screen in the start screen's look: CONDUIT, C.O.R.E. STRATEGY, a tablet drawn in green, PLAY ON AN iPAD, and "Conduit is made for the iPad. Phones are not supported: open this page on an iPad to play." The game does not start behind it.
 - What a phone is: see `CHANGELOG.md` (2026-11-11a) and `deviceIsPhone` in game.html's head. The phone layouts described elsewhere in this file are history: not developed further.
+
+## Uniformity (the owner, 2026-12-25; a rule for every screen)
+"Notice you've lost the idea of uniformity. I like to have all of these different elements of the display to be in fitted little blocks of the screen or the window. That way, one element that helps identify a similar element isn't drastically larger or smaller. It needs to be the same size." Things of one kind stand in blocks of one size, their parts at the same places in each; words fit the block, the block does not grow with its words. First kept in the dice's throw (`DICE-CORE.md`); the other screens have not been gone through for it.

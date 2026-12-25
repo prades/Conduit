@@ -448,11 +448,59 @@ function _diceLoadThree() {
         .then(() => { if (!window.THREE) throw new Error("three.js did not arrive"); return window.THREE; }).catch(e => { _diceThreePromise = null; throw e; });
     return _diceThreePromise;
 }
+// A FOLLOWER'S DIE AS A SOLID (the panel's, below, and the thrown ones, js/diceroll.js): { die, geo, tint, d }. opt: track(x) (what is to be let go), aniso, lite
+function _diceSolidBuild(THREE, a, opt) {
+    const O = opt || {}, track = O.track || (x => x), d = diceCoreOf(a), geo = _diceGeom(d.family);
+    const tint = _DICE_TINT[d.family] || _diceHexRgb(typeof _uiColour === "function" ? _uiColour(a && a.element) : "#8fe3ff");
+    const matBase = d.family === "drone" ? { roughness: 0.34, metalness: 0.72, clearcoat: 0.7, clearcoatRoughness: 0.24 }
+        : d.family === "golem" ? { roughness: 0.82, metalness: 0.02, clearcoat: 0.08, clearcoatRoughness: 0.6 }
+        : d.family === "mollusk" ? { roughness: 0.3, metalness: 0.04, clearcoat: 0.85, clearcoatRoughness: 0.28 }
+        : d.family === "spineleg" ? { roughness: 0.24, metalness: 0.22, clearcoat: 1, clearcoatRoughness: 0.18 }
+        : d.family === "jelly" ? { roughness: 0.16, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.12, transparent: true, opacity: 0.9 }
+        : { roughness: 0.2, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.14, emissive: new THREE.Color(tint[0] / 255, tint[1] / 255, tint[2] / 255), emissiveIntensity: 0.22 };
+    const Mat = O.lite ? THREE.MeshStandardMaterial : THREE.MeshPhysicalMaterial, base = Object.assign({}, matBase); if (O.lite) { delete base.clearcoat; delete base.clearcoatRoughness; }   // (lite: the thrown dice, up to six at once on an old iPad)
+    const drawn = {}, materials = d.faces.map((face, k) => {
+        const key = O.lite ? face : k; if (drawn[key]) return drawn[key];   // (lite: one picture for all of its faces that are the same)
+        const tex = track(_diceFaceTexture(THREE, d.family, face, tint, k + 1));
+        tex.anisotropy = O.aniso || 1;
+        return (drawn[key] = track(new Mat({ ...base, map: tex })));
+    });
+    const bevelCol = d.family === "drone" ? [44, 56, 74] : d.family === "golem" ? [110, 96, 78] : d.family === "mollusk" ? [214, 192, 154] : d.family === "spineleg" ? [64, 78, 110]
+        : d.family === "jelly" ? [96, 214, 200] : _diceShade(tint, 0.62);
+    materials.push(track(new Mat({ ...base, color: new THREE.Color(bevelCol[0] / 255, bevelCol[1] / 255, bevelCol[2] / 255) })));
+    const die = new THREE.Group();
+    const mesh = new THREE.Mesh(track(_diceSolidGeometry(THREE, geo)), materials);
+    mesh.castShadow = true; mesh.receiveShadow = true;
+    die.add(mesh);
+    const edges = new THREE.LineSegments(track(new THREE.EdgesGeometry(mesh.geometry, 12)),
+        track(new THREE.LineBasicMaterial({ color: d.family === "golem" ? 0x3a3024 : d.family === "mollusk" ? 0x8a6c44 : 0xffffff, transparent: true, opacity: d.family === "golem" || d.family === "mollusk" ? 0.45 : 0.34 })));
+    die.add(edges);
+    if (d.family === "spineleg") {   // bone caps on the six points — still a solid die, not a caltrop
+        const capGeo = track(new THREE.SphereGeometry(0.062, 18, 14));
+        const capMat = track(new THREE.MeshPhysicalMaterial({ color: 0xf3e7cf, roughness: 0.42, clearcoat: 0.5 }));
+        for (const v of geo.v) { const cap = new THREE.Mesh(capGeo, capMat); cap.position.set(v[0] * 0.985, v[1] * 0.985, v[2] * 0.985); cap.castShadow = true; die.add(cap); }
+    }
+    if (d.family === "jelly") {   // bubbles suspended in the solid gel
+        const bubGeo = track(new THREE.SphereGeometry(1, 14, 10));
+        const bubMat = track(new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, transparent: true, opacity: 0.34, clearcoat: 1 }));
+        for (let k = 0; k < 22; k++) { const seed = Math.sin(k * 127.1) * 43758.5453, fr = seed - Math.floor(seed);
+            const th = fr * Math.PI * 2, ph = Math.acos(2 * ((k * 0.618) % 1) - 1), rad = 0.34 + (k % 5) * 0.11;
+            const bub = new THREE.Mesh(bubGeo, bubMat);
+            bub.scale.setScalar(0.035 + (k % 4) * 0.02);
+            bub.position.set(Math.sin(ph) * Math.cos(th) * rad, Math.cos(ph) * rad * 0.9, Math.sin(ph) * Math.sin(th) * rad);
+            die.add(bub); }
+    }
+    if (d.family === "elemental" && !O.lite) {   // its light comes from inside the solid
+        const glow = new THREE.PointLight(new THREE.Color(tint[0] / 255, tint[1] / 255, tint[2] / 255), 0.7, 5);
+        die.add(glow);
+    }
+    return { die, geo, tint, d, materials };
+}
 // mount the solid die on the panel canvas: Three.js scene, glass pedestal, soft shadow, drag state shared with the panel.
 function diceCoreMount(cv, a, state, root) {
     _diceLoadThree().then(THREE => {
         if (!state.alive) return;
-        const d = diceCoreOf(a), geo = _diceGeom(d.family);
+        const d = diceCoreOf(a);
         const tint = _DICE_TINT[d.family] || _diceHexRgb(typeof _uiColour === "function" ? _uiColour(a && a.element) : "#8fe3ff");
         const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -478,47 +526,7 @@ function diceCoreMount(cv, a, state, root) {
         const fill = new THREE.DirectionalLight(0xbcd4ff, 0.32); fill.position.set(3, -1.4, 2.6); scene.add(fill);
         const disposables = [];
         const track = x => { disposables.push(x); return x; };
-        const matBase = d.family === "drone" ? { roughness: 0.34, metalness: 0.72, clearcoat: 0.7, clearcoatRoughness: 0.24 }
-            : d.family === "golem" ? { roughness: 0.82, metalness: 0.02, clearcoat: 0.08, clearcoatRoughness: 0.6 }
-            : d.family === "mollusk" ? { roughness: 0.3, metalness: 0.04, clearcoat: 0.85, clearcoatRoughness: 0.28 }
-            : d.family === "spineleg" ? { roughness: 0.24, metalness: 0.22, clearcoat: 1, clearcoatRoughness: 0.18 }
-            : d.family === "jelly" ? { roughness: 0.16, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.12, transparent: true, opacity: 0.9 }
-            : { roughness: 0.2, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.14, emissive: new THREE.Color(tint[0] / 255, tint[1] / 255, tint[2] / 255), emissiveIntensity: 0.22 };
-        const maxAniso = renderer.capabilities.getMaxAnisotropy();
-        const materials = d.faces.map((face, k) => {
-            const tex = track(_diceFaceTexture(THREE, d.family, face, tint, k + 1));
-            tex.anisotropy = maxAniso;
-            return track(new THREE.MeshPhysicalMaterial({ ...matBase, map: tex }));
-        });
-        const bevelCol = d.family === "drone" ? [44, 56, 74] : d.family === "golem" ? [110, 96, 78] : d.family === "mollusk" ? [214, 192, 154] : d.family === "spineleg" ? [64, 78, 110]
-            : d.family === "jelly" ? [96, 214, 200] : _diceShade(tint, 0.62);
-        materials.push(track(new THREE.MeshPhysicalMaterial({ ...matBase, color: new THREE.Color(bevelCol[0] / 255, bevelCol[1] / 255, bevelCol[2] / 255) })));
-        const die = new THREE.Group();
-        const mesh = new THREE.Mesh(track(_diceSolidGeometry(THREE, geo)), materials);
-        mesh.castShadow = true; mesh.receiveShadow = true;
-        die.add(mesh);
-        const edges = new THREE.LineSegments(track(new THREE.EdgesGeometry(mesh.geometry, 12)),
-            track(new THREE.LineBasicMaterial({ color: d.family === "golem" ? 0x3a3024 : d.family === "mollusk" ? 0x8a6c44 : 0xffffff, transparent: true, opacity: d.family === "golem" || d.family === "mollusk" ? 0.45 : 0.34 })));
-        die.add(edges);
-        if (d.family === "spineleg") {   // bone caps on the six points — still a solid die, not a caltrop
-            const capGeo = track(new THREE.SphereGeometry(0.062, 18, 14));
-            const capMat = track(new THREE.MeshPhysicalMaterial({ color: 0xf3e7cf, roughness: 0.42, clearcoat: 0.5 }));
-            for (const v of geo.v) { const cap = new THREE.Mesh(capGeo, capMat); cap.position.set(v[0] * 0.985, v[1] * 0.985, v[2] * 0.985); cap.castShadow = true; die.add(cap); }
-        }
-        if (d.family === "jelly") {   // bubbles suspended in the solid gel
-            const bubGeo = track(new THREE.SphereGeometry(1, 14, 10));
-            const bubMat = track(new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, transparent: true, opacity: 0.34, clearcoat: 1 }));
-            for (let k = 0; k < 22; k++) { const seed = Math.sin(k * 127.1) * 43758.5453, fr = seed - Math.floor(seed);
-                const th = fr * Math.PI * 2, ph = Math.acos(2 * ((k * 0.618) % 1) - 1), rad = 0.34 + (k % 5) * 0.11;
-                const bub = new THREE.Mesh(bubGeo, bubMat);
-                bub.scale.setScalar(0.035 + (k % 4) * 0.02);
-                bub.position.set(Math.sin(ph) * Math.cos(th) * rad, Math.cos(ph) * rad * 0.9, Math.sin(ph) * Math.sin(th) * rad);
-                die.add(bub); }
-        }
-        if (d.family === "elemental") {   // its light comes from inside the solid
-            const glow = new THREE.PointLight(new THREE.Color(tint[0] / 255, tint[1] / 255, tint[2] / 255), 0.7, 5);
-            die.add(glow);
-        }
+        const die = _diceSolidBuild(THREE, a, { track, aniso: renderer.capabilities.getMaxAnisotropy() }).die;
         die.position.y = 0.04;
         scene.add(die);
         // glass pedestal + the shadow it catches

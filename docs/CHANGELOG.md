@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
+### Build `2026-11-17up` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17uo`) · THE DICE, THROWN
+- **The ask** (the owner): "I want an actual dice roll with each of the rolls [...] a 3D physical roll [...] a little pin, and it pulls out, pops up"; then, of how it is laid out: "fitted little blocks [...] It needs to be the same size".
+- **Built** (`js/diceroll.js`): every roll shown as its 3D dice thrown together over the battle, then a card for each to look through, the creature's picture beside its die. `DICE-CORE.md` "The dice, thrown"; the rule of one size, `UI-STYLE.md` "Uniformity".
+- **Not verified:** on an iPad, for speed most of all: up to six dice drawn in 3D over the battle.
+
 ### Build `2026-11-17uo` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17un`) · THE CARD MAKERS
 - **The ask** (the owner): "I want to make the cards look super cool now. [...] futuristic, commercialized [...] different suppliers, different manufacturers"; of the draft: "I say cook. Don't make the cards that were removed."
 - **Changed:** every card still in the game (101 of the deck, 92 of gear) is a product of one of seven rival companies, each with its own card shape, material, letters, logo and slogan: GRUDGE HEAVY hits, MOTHERWALL guards, MOREWATT! powers up, KELVIN+CROSS aims, HONEYBANE poisons and heals, ELSEWHERE moves things, OFFBRAND cheats. Each card has a 3D picture of its own product. In the battle's hand, the deck sheet, the collection, the shop, packs and pickers.
