@@ -60419,13 +60419,21 @@ function _ccDull() {
                 pick = id;
             }
         }
+    const stuck = pick === null;
+    if (stuck)
+        pick = _ccStuck(R);
     if (pick === null)
         return 0;
     R.tc.hand.splice(R.tc.hand.indexOf(pick), 1);
     R.tc.dull.push(pick);
-    _cbLogAdd(R.name + " · DISCARDS " + CARD_CHANCE[pick].name + " · IT CANNOT PAY FOR IT", "foe");
+    _cbLogAdd(R.name + " · DISCARDS " + CARD_CHANCE[pick].name + (stuck ? " · NO USE FOR IT" : " · IT CANNOT PAY FOR IT"), "foe");
     R.dullAt = { at: _cbF(), name: CARD_CHANCE[pick].name };
     return 1;
+}
+function _ccStuck(R) {
+    if (!R.tc.hand.length || R.tc.hand.length < _cbHandMax(R) || !R.plan || R.plan.saving || circuitCardsCommitted().length)
+        return null;
+    return R.tc.hand[0];
 }
 const CIRCUIT_PLAN = { modP: 0.6, hurt: 0.5, saveMax: 3 };
 function _ccSlow(t) { return !!t && t.slowed > 0 && !(t.slowFactor >= 1); }

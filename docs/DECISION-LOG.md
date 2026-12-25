@@ -12,6 +12,13 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: a robot throws away a card it could not use when its hand is full (2026-12-25, branch `claude/element-chart`)
+- **Context:** the CORE CARRIER could play no card in a whole battle. At Instinct 1 a hand holds one card; it drew BACKLASH (only once its form is struck), nobody struck it, its blocked attacks earned no Instinct, and it could discard only a card it could not pay for.
+- **Decision** (the owner: "Yes"): with its hand full and no card played that round, a robot dulls one card and draws another next round. Every robot; a CHANNELER saving on purpose keeps its hand.
+- **Adds to** "Yes, at most one, too expensive" (2026-12-19): still at most one a round, the too-dear one first.
+- **The agent's, provisional:** the one held longest goes; the words NO USE FOR IT.
+- **Canonical:** `TACTIC-VETTING.md` (The robots' discard). **Code:** `js/circuitcards.js` `_ccDull`, `_ccStuck`. **Test:** `tests/cardbattle.js` A STUCK HAND.
+
 ## DECISION: STONEPETAL is a stone tulip (2026-12-25, build `2026-11-17tt`)
 - **The owner:** a pen sketch and "it's a stone tulip with pink grass hairs on the head and around the base"; "rocks and shuffles", "body slam", "digs in", "blooms open", "match the tulip", "no face"; then a dark, plain, thick shell, not a ball, opening only a little, and thick outlined grass, three blades on top and a few patches below.
 - **Supersedes** its look of 2026-11-08 (No. 914, the rocky tick with square pink crystals) and the crystals of its rocks. Its rules and numbers stand. Source: `STONEPETAL-TULIP.md`.
