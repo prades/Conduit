@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
+### Build `2026-11-17ts` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17tr`) · EVOLVE FROM THE ROSTER AGAIN
+- **The ask** (the owner, 2026-12-25, asked whether to add an EVOLVE button to the info card the roster opens): "Yes, do that."
+- **Found:** since the roster grid's redesign the Command Center had no way to evolve a follower; only the squad card's EVOLVE worked, so a follower had to be in the squad.
+- **Built:** the gold EVOLVE button under the picture on a follower's INFO pop-out, only while it can evolve and you hold an energy card (`js/unitinfo.js` `_uiEvolveBtn`; `UI-STYLE.md`, The evolve room). It shuts the pop-out and opens the evolve room.
+- **Checked:** in a real browser, a follower not in the squad: the roster, its picture, EVOLVE, the room, BACK to the roster, then ACCEPT (evolved, one card spent, the button gone). `tests/evolveroom.js` opens the room by this route and passes whole (14 of its checks failed at `2026-11-17tr`: 13 for the missing button, one for a file list out of date). Not checked on an iPad.
+
 ### Build `2026-11-17tr` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17tp`) · NONE HELD IS PREY: THE PLAY-OUT NO LONGER FREEZES AFTER ABSOLUTE ZERO; SAFE AFTER RELEASE
 - **The ask** (the owner, 2026-12-21): "whenever I am in the middle of a fight and creatures start using their ultimates, particularly the ice carrier [...] when it comes to the playing out of the orders, it'll like freeze up, but not because the game is lagging [...] the turns are skipping because the players are stunned".
 - **Found** (a 16-round fight with the ICE CARRIER at stage 4, measured): after its FROST MAW's ABSOLUTE ZERO swallowed your followers, its RIMESTAR still went for one inside the Maw; the blow could never land, so its turn ran to its end, 3.5 s of nothing, 4 to 6 times a fight. **Fixed:** one of yours held inside a form, or out of reach of a blow, is no enemy's prey nor in a robot's plan or card aim (`js/cardbattle.js` `_cbFoePreyOk`, `js/circuitcards.js` `_ccYours`); the same fight's play-out about 1,800 steps where it was 2,900 to 3,200 (`CARD-BATTLES.md` "None held is prey"; `FACILITY-CIRCUIT.md` §4).

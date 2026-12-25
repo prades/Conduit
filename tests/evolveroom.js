@@ -3,7 +3,7 @@
 // slightly sideways"; "You also need to be able to switch the different class types within this", "Evolve into any class", "Top, by EVOLVE"): js/evolveroom.js (the screen), view3d/evolveroom.js
 // (the room in 3D), js/energy.js energyEvolve's `role` (the class it evolves into).
 // In a sandbox: the rule (a class given: that class's form, its class the form's; none: as before), the wheel's places, ACCEPT (an energy card, the Crystal's gift, another class), the hooks.
-// In a real browser (no Chromium: it says so and passes): the room opened from the glass roster's EVOLVE, filled, turned, its class switched, a lock, the keys, a swipe, BACK, ACCEPT.
+// In a real browser (no Chromium: it says so and passes): the room opened from the glass roster (a follower's picture, its INFO pop-out, EVOLVE there), filled, turned, its class switched, a lock, the keys, a swipe, BACK, ACCEPT.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -54,7 +54,9 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
     var f = testChamberMember({ element: 'none', role: 'brawler', evolved: false, level: 9 }, [player.x - 1, player.y + 1]); f.testChamber = false;
     energyReset(); energyAdd('ice', 1); energyAdd('fire', 2); partySync(false);
     EVOROOM.manual = true; out.can = evolveRoomCan();
-    ccOpen(); _ccFocus = f; ccRender(); var eb = Q('#ccFocus .cf-evo'); out.btn = eb ? !eb.disabled : null; if (eb) eb.click();
+    ccOpen(); ccRender(); var tap = function () { var t = Q('#ccGrid .cc-card:not(.cc-rtile) .cc-thumb'); if (t) t.click(); return Q('#unitInfo .ui-evolve'); };   // (as a player: the roster's picture, its INFO pop-out, EVOLVE under the picture there)
+    energyReset(); out.btnNoCards = !!tap(); out.infoNoCards = !!Q('#unitInfo'); unitInfoClose(); energyAdd('ice', 1); energyAdd('fire', 2);
+    var eb = tap(); out.btn = eb ? !eb.disabled : null; if (eb) eb.click(); out.infoGone = !Q('#unitInfo');
     out.opened = evolveRoomShown(); out.root = !!Q('#evoRoom'); out.cv = R('#evoRoom .er-cv'); out.z = getComputedStyle(Q('#evoRoom')).zIndex; out.bodyCls = document.body.classList.contains('evoRoom');
     var sh0 = VIEW3D.shown; render(); render(); out.worldDrawn = VIEW3D.shown - sh0;
     out.dlg = dialoguePaused();
@@ -160,7 +162,7 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         ok(/if \(typeof evolveRoomOpen === "function" && evolveRoomOpen\(f\)\) return; if \(typeof energyEvolvePick === "function"\) energyEvolvePick\(f, null\);/.test(cc), 'the roster: the room, else the picker');
         ok(/if \(ep\) \{ if \(_sfDD !== "evo" && typeof evolveRoomOpen === "function" && evolveRoomOpen\(f\)\) return; _sfDD = _sfDD === "evo" \? null : "evo";/.test(sf), 'the squad card: the room, else CHOOSE ITS EVOLUTION');
         ok(/if \(!VIEW3D\.showing\) return;\n\s+if \(typeof evolveRoomShown === "function" && evolveRoomShown\(\)\) return;/.test(v3), 'the world not drawn under it'); ok(/evolveRoomShown\(\)\)\);/.test(dl), 'a line waits');
-        ok(/'view3d\/evolveroom\.js', 'view3d\/gameview\.js'\]/.test(tool), 'built before the view'); ok(/evolveRoom\(cv\) \{ return view3dEvolveRoom\(\{ canvas: cv, JOBS, sharp: state\.sharp \}\); \}/.test(gv), 'the view gives it');
+        ok(/'view3d\/evolveroom\.js',(?: 'view3d\/\w+\.js',)* 'view3d\/gameview\.js'\]/.test(tool), 'built before the view'); ok(/evolveRoom\(cv\) \{ return view3dEvolveRoom\(\{ canvas: cv, JOBS, sharp: state\.sharp \}\); \}/.test(gv), 'the view gives it');
         ok(/<script src="js\/view3d\.js\?v=[^"]+"><\/script>\n<script src="js\/evolveroom\.js\?v=[^"]+"><\/script>/.test(page) && /"js\/evolveroom\.js": "EVOROOM"/.test(page), 'the page loads it and the boot check asks for it');
         const css = page.split('\n').filter(l => /\.er-[a-z]/.test(l) && /\{/.test(l)); ok(css.length > 20 && css.every(l => /#evoRoom/.test(l)), 'its rules all under #evoRoom: ' + css.filter(l => !/#evoRoom/.test(l)).slice(0, 2).join(' / '));
     });
@@ -180,7 +182,7 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
     else {
         check('the page ran (the 3D view ready, no error)', () => { ok(!P.none, 'no result'); ok(!P.threw, P.threw); same(P.view, 'ready', 'the view'); same((P.errs || []).length, 0, 'errors: ' + (P.errs || []).join(' | ')); });
         check('EVOLVE on the roster opens the room over everything: its canvas the whole window, over the roster; the world under it not drawn; a line waits', () => {
-            same(P.can, true, 'it can open'); same(P.btn, true, 'EVOLVE lit'); same(P.opened, true, 'open'); same(P.root, true, 'its page'); same(P.bodyCls, true, 'the body\'s class');
+            same(P.can, true, 'it can open'); same(P.btn, true, 'EVOLVE lit'); same(P.infoNoCards, true, 'its INFO opens with no energy cards held'); same(P.btnNoCards, false, 'EVOLVE shown with no energy cards held'); same(P.infoGone, true, 'its INFO, which lies over the room, shut'); same(P.opened, true, 'open'); same(P.root, true, 'its page'); same(P.bodyCls, true, 'the body\'s class');
             ok(P.cv && P.cv[0] === 0 && P.cv[1] === 0 && P.cv[2] === 1180 && P.cv[3] === 820, 'the canvas: ' + P.cv); ok(+P.z > 60, 'over the roster (z ' + P.z + ')'); same(P.worldDrawn, 0, 'the world drawn under it'); same(P.dlg, true, 'a line waits');
         });
         check('it fills: the empty place first with the follower as it is on the pedestal, a form for each place, none failed; BRAWLER the class lit and marked NOW; the panel says how it works; ACCEPT dim', () => {
