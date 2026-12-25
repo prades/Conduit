@@ -152,7 +152,7 @@ function cardShapeFor(f, kind, id, aim) {
         S.main = E; S.mask = _csOn(foes, S.hit); if (S.mask.indexOf(E) < 0) S.mask.push(E); S.aim = [E];
         break; }
     case "fan": {   // (each shot along its own line, stopping at the first enemy it meets: the squares lit up to it)
-        const n = def.all ? V(def.all) : 0, a0 = n ? 0 : Math.atan2(q[1] - A[1], q[0] - A[0]), len = V(def.len), seen = new Set(); S.rays = [];   // (all: so many lines all round it, QUILLSTORM)
+        const n = def.all ? V(def.all) : 0, a0 = n ? 0 : Math.atan2(q[1] - A[1], q[0] - A[0]), len = kind === "move" && f.role === "sniper" ? Math.min(V(def.len), Math.max(CARD_BATTLE.mageMoveReach + _cbReachBonus(f, kind), typeof cardBattlePassCast === "function" && cardBattlePassCast(f, E) ? Math.hypot(q[0] - A[0], q[1] - A[1]) : 0)) : V(def.len),   /* (a Mage's shots fly no farther than it may aim, docs/CARD-BATTLES.md §2.92b; at one that PASSED BY, to where it now stands) */ seen = new Set(); S.rays = [];   // (all: so many lines all round it, QUILLSTORM)
         for (const g of (n ? Array.from({ length: n }, (_, i) => i * 360 / n) : def.angles)) {
             const ang = a0 + g * Math.PI / 180, tiles = _csRay(A[0], A[1], ang, len, (x, y) => _csFloor(x, y) && _csSees(A[0], A[1], x, y));
             let foe = null, upto = tiles.length; for (let i = 0; i < tiles.length; i++) { const on = _csOn(foes, [tiles[i]]); if (on.length) { foe = on[0]; upto = i + 1; break; } }

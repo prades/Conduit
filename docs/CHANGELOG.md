@@ -4,26 +4,40 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
-### Build `2026-11-17uj` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17uh`) · DICE LEVELS WITH SHARDS, A ROLL LASTS UNTIL THE NEXT, ENERGY BACK IN THE DECK
+### Build `2026-11-17uk` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17uj`) · DICE LEVELS WITH SHARDS, A ROLL LASTS UNTIL THE NEXT, ENERGY BACK IN THE DECK
 - **The ask** (the owner): "put the energy back into the deck. But your followers draw it out systematically"; "whenever you roll the dice, the effect lasts for until you roll the dice again"; "upgrade the followers' dice outside of the battle [...] 50 to 100 shards each upgrade"; "Approve the list and both suggestions, start building".
 - **Energy:** the deck's energy is a battle's supply, pulled by your followers in squad order; spent, it is gone till the battle ends. Robots the same. What is left shows over your bank and on the robot's card.
 - **Dice:** a face lasts until the next roll. On a follower's die panel an effect goes up three levels, ◆50, ◆75, ◆100, six a die. The arena's robots have 0, 2, 4, 6 a form by stage. Removed: the 2-energy upgrade in battle, the roster's face swap.
 - **Fixed on the way:** a pull still on could drag a creature onto the hex another was walking to.
 - **Not verified:** played by a person; an iPad; the balance.
 
-### Build `2026-11-17uj`, the same push · THE SIX SPECIES' DICE KITS
+### Build `2026-11-17uk`, the same push · THE SIX SPECIES' DICE KITS
 - **The ask** (the owner): "start building the six dice kits", picked face by face in interviews the same day.
 - **Built:** 36 faces, six a species, with their effects for yours and the robots' (`js/dicekits.js`; `DICE-SPECIES-KITS.md`, "As built" the agent's readings). STEADY is gone: BALANCED carries its species' own empty face.
 - **Fixed on the way:** with all of your squad held inside a FROST MAW, END TURN was refused for want of an order and the battle could not go on; it now ends the turn.
 - **Not verified:** played by a person; an iPad; the balance.
 
-### Build `2026-11-17uj`, the same push (its upgrades and its decks without energy changed above, before it reached main) · DICE LINKS AND BUILDS, ENERGY FROM YOUR FOLLOWERS, THE EQUIP CARDS THAT WORK
+### Build `2026-11-17uk`, the same push (its upgrades and its decks without energy changed above, before it reached main) · DICE LINKS AND BUILDS, ENERGY FROM YOUR FOLLOWERS, THE EQUIP CARDS THAT WORK
 - **The ask** (the owner, 2026-12-25): dice energy onto the roller; one roll in round 1 on the follower you pick; upgrades for 2 energy; colour links; energy from the followers in slot order, no energy cards in battles; "get rid of the equip cards and just keep the equip cards that actually work"; "if you had designed cards as well, go ahead with those into the repo".
 - **Dice and energy:** `DICE-CORE.md`, its section "Links, builds, the first roll and dice energy". Robots the same. A starter deck is 13 cards (its 12 energy out), with 6 chips to evolve followers. A saved deck is read without its chips; the chips stay owned.
 - **Equip cards:** `EQUIP-CARDS-REWORK.md`, its last section, built. Cut: the 21 Mage auras and four Crystalline stat cards, each copy owned paid back once. Re-made in battle terms: the attack-speed, cooldown, meter and seconds cards, and the four card attacks (a third attack with an energy cost). New from the approved plan: DYNAMO, SPLIT BOLT, LEY LINE, RIPOSTE. The 18 Player cards are out for now, owned copies kept.
 - **Not verified:** played by a person; an iPad.
 - **No block twice in a row** (the owner: "you can't block twice in a row"): a creature that blocked last round cannot block this one, by BLOCK or a block card, either side's (`js/cardbattle.js` `cardBattleBlockTired`). Provisional readings: each creature by itself; BRACE keeps its two rounds; DEEP BURROW's passive block is not counted.
 - **Also** (2026-12-25): a RESONANCE card takes any energy (`js/decks.js` `RESONANCE_COST`). The six species' dice kits decided by interview: `DICE-SPECIES-KITS.md` (built, above).
+
+### Build `2026-11-17uj` · branch `claude/zen-cerf-3m8mq5` (over `ue` and main's `2026-11-17uh`) · A MAGE'S SECOND ATTACK REACHES 4 HEXES
+- **The ask** (the owner, 2026-12-25, to shortening the Mages' second attacks to 4 hexes for both sides): "Yeah, that'll probably be good".
+- **Changed:** every Mage's Secondary is aimed 4 hexes off at most, yours and the robots' (they reached 4 to 7: HEXFIRE, STATIC VORTEX, ICICLE VOLLEY, ROTTEN DECOY, BOLT BARRAGE, BOULDER 7, MAELSTROM 6.5). A fan's shots stop there too, and INFO says so. An area still covers the hexes round where it lands.
+- **Not changed:** the Ultimates, the other classes, fights in real time. `CARD-BATTLES.md` §2.92b.
+- **Checked:** `tests/cardbattle.js` A MAGE'S SECONDARY REACHES 4 HEXES; `tests/groundmoves.js`. **Full run before main's `uh` was merged in: 140 suites, all passing;** at `uj` the twelve it touches pass.
+
+### Build `2026-11-17ue` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17ua`) · HEXFIRE COSTS MORE, EMBER HOOD IS SLOW
+- **The ask** (the owner, 2026-12-25): "make sure mages can only attack 3 square tiles away [...] I got attacked by a enemy mage the very first round"; "He might have had the energy for it, for like a hex fire"; "That move should cost more."; "And maybe nerf his speed too."
+- **Found:** a Mage's basic shot does stop at 3 hexes. HEXFIRE (EMBER HOOD's Secondary) reaches 7, and cost the 1 energy every battle opens with: against one follower, TOASTY's EMBER HOOD cast it in round 1 in 14 fights of 14.
+- **Changed:** HEXFIRE costs 2 energy, on both sides (the 2 is the agent's, provisional). In the same fights it never came before round 3.
+- **Changed:** EMBER HOOD is SLOW in a card battle, on both sides (it was NORMAL): it walks 1 hex, not 2, and acts later in the round (`EVOLUTIONS.embercowl.cardPace` 0.65, provisional; a naturally quick one stays NORMAL). Walking the map with you it is as fast as before.
+- **Not changed:** how far any attack reaches. The Mages' other Secondaries reach 4 to 7 hexes: `OPEN-QUESTIONS.md` asks.
+- **Checked:** `tests/cardbattle.js` HEXFIRE COSTS MORE THAN A BATTLE OPENS WITH, EMBER HOOD IS SLOW.
 
 ### Build `2026-11-17uh` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17uf`) · THE ROBOTS' DICE BALANCED TOO
 - **The ask** (the owner, 2026-12-25, told that a robot's Brawler could still roll DOUBLE when an unpicked one of yours could not): "Make robots BALANCED too".
@@ -60,6 +74,8 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 ### Build `2026-11-17tx` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17tv`) · THE SOCKET SYMBOL WITHOUT ITS WHITE SQUARE
 - **The ask** (the owner, 2026-12-25, shown MISWIRE before and after and asked whether to take the white square off): "Yea".
 - **Changed:** the symbol MISWIRE, CONDUIT and the CHARGED WIRING equip card share (`js/cardicons.js` `charged_wiring`) is the socket alone, in the card's hexagon; its square wall plate is gone. `tests/cardface.js` holds that no card symbol is a filled square plate.
+- **Full run at `2026-11-17tx`** (after the push, a quick push): 140 suites, one failing: `circuittutorial`, one check, by chance (1 run in 8 when repeated). The tutorial egg's PHASE dice face eats one hit whole, and the check strikes it once; forced, PHASE gives the same failure. The check puts the egg's dice away first now (a test's change, after `2026-11-17ty`); the game is as it was.
+- **The collection's slide check** (`tests/cards.js`; failed once in the full runs of `tv` and `ua`, only on a busy computer; a test's change, after `2026-11-17ua`): the page's clock there is sped up, so the end of the key's long slide landed after the check had set the rail, and carried it on a card or two. In each run looked at the game picked the card in the middle, as it should. The check holds the rail in place till it rests: 12 of 12 with six running at once, where 5 of 6 failed before.
 
 ### Build `2026-11-17tv` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17tu`) · THE FAILING TESTS GONE THROUGH
 - **The ask** (the owner, 2026-12-25, of the 19 suites failing on main): "Go through the failing tests next".

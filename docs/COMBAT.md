@@ -824,6 +824,10 @@ The owner, of FROST MAW in the interview: "See like for him he's like slow, but 
 - **Slow: "Walks 1 hex fewer"**: its MOVE in a card battle reaches one hex fewer than its pace gives, never under 1 (`EVOLUTIONS.maw.moveLess`, `js/cardbattle.js` `_cbTiles0`): 2 where another walks 3, 1 where another walks 2. Yours and a robot's FROST MAW alike (the Ice Carrier sends one), its walk toward a target too; the MOVE card's words and the hexes lit read the same number; OVERCLOCK and the like add on top. Its place in the round's order (BY SPEED) is unchanged.
 - **INTELLIGENCE: "STATIC ORB Low, MIMIC High"**: STATIC ORB to low (65%); RIFT MIMIC stays high.
 
+### 12.1b EMBER HOOD: slow, its HEXFIRE dearer (the owner, 2026-12-25)
+
+The owner, hit by a robot's in round 1: "That move should cost more"; "And maybe nerf his speed too". HEXFIRE costs 2 energy (it was 1; `INSTINCT-BATTLES.md` §2.7a). In a card battle its pace is × 0.65 (`EVOLUTIONS.embercowl.cardPace`, `js/cardbattle.js` `_cbFormPace`): SLOW, 1 hex a MOVE (it was 2), later in BY SPEED's order. A follower born quick stays NORMAL. Both sides alike; its pace out of card battles is unchanged. Implemented in build `2026-11-17ue`; both numbers the agent's, provisional.
+
 ### 12.2 ACCURACY: each form's own chance to land any attack (the owner, 2026-12-19; implemented on the branch over `2026-11-17ln`, not stamped)
 
 **The owner:** "I think that accuracy and intelligence can be both incorporated. Accuracy being rolled every time an attack is hit or used, and intelligence being calculated when a character moves." Then, by question boxes: where it comes from, **"A tier per form"** (not the old per-follower `stats.accuracy`); a target that stood still, **"Rarely: 90 to 100% hit"**; a target that moved, **"Both rolls"** (ACCURACY as for any attack, then INTELLIGENCE as well: both must succeed); which attacks, **"Single-target only"**; the tiers and each form's, **"Interview me form by form"**: Wild 90%, Loose 93%, Steady 96%, Never misses 100%.

@@ -30,6 +30,12 @@ const ROLE_INFO = {
 const _uiSec = f => Math.round(f / 60 * 100) / 100 + " s";   // (to the hundredth, no trailing zeros: the second attacks' halved times are 2.75 s and the like since build 2026-11-10a)
 const _uiX = n => n + "×";
 
+// A Mage's Secondary where the fights are card battles: its reach there (js/cardbattle.js _cbMageCap), not the real-time move's
+function _uiMageReach(a, id, rows) {
+    if (!a || a.role !== "sniper" || typeof CARD_BATTLE === "undefined" || !CARD_BATTLE.on || !CARD_BATTLE.energy || typeof moveReach !== "function" || typeof _cbMageCap !== "function") return rows;
+    if (typeof CARD_SHAPES !== "undefined" && CARD_SHAPES[id] && CARD_SHAPES[id].kind === "ring") return rows;   // (round itself: nothing is aimed)
+    const r = moveReach(id), n = _cbMageCap(a, r); return n < r ? rows.map(q => q[0] === "REACH" ? ["REACH", n + " hexes"] : q) : rows;
+}
 // A signature move, as rows ([label, value]) read off the constants.
 const MOVE_INFO = {
     "PETAL BLAZE":     () => [["REACH", BLOOM_RADIUS + " tiles"], ["WIND-UP", _uiSec(moveWindupFrames("petal_blaze"))], ["DAMAGE", _uiX(BLOOM_MULT) + " power"], ["EFFECT", "A ring of fire hits everything around it and sets it burning for " + _uiSec(BLOOM_BURN)]],
@@ -134,7 +140,7 @@ function followerInfo(a) {
         const timeRows = rows => cools ? rows.map(r => r[0] === "WIND-UP" ? ["COOLDOWN", r[1]] : r) : rows;
         const both = !!cur && !!a.altBoth;   // (BOTH, js/moves.js: its normal attack and that move, switching on their own)
         for (const id of altIds) { const m = MOVES[id], on = !!cur && cur.id === id, cap = on && m.manual;
-            out.attacks.push({ h: "ALTERNATE · " + m.name + (on ? (both ? " · BOTH, " + (a._altTurn ? "ITS TURN" : "EVERYDAY HITS NOW") : " · LOCKED ON") : ""), note: who + (cap ? " · " + (a._cap || 0) + " OF " + CAP_MAX + " CHARGES" + ((a._cap || 0) < CAP_MAX ? " (IT STANDS STILL TO CHARGE)" : " · FULL") : on ? (w ? " · WINDING UP, " + w + " S (IT STANDS STILL)" : a._altLive ? (cools ? " · ITS EFFECT IS ON: ITS COOLDOWN STARTS WHEN IT ENDS" : " · ITS EFFECT IS ON: IT WINDS UP AGAIN WHEN IT ENDS") : cd ? " · COOLING DOWN, " + cd + " S" : " · READY") : ""), rows: timeRows(MOVE_INFO[m.name] ? MOVE_INFO[m.name]() : []),
+            out.attacks.push({ h: "ALTERNATE · " + m.name + (on ? (both ? " · BOTH, " + (a._altTurn ? "ITS TURN" : "EVERYDAY HITS NOW") : " · LOCKED ON") : ""), note: who + (cap ? " · " + (a._cap || 0) + " OF " + CAP_MAX + " CHARGES" + ((a._cap || 0) < CAP_MAX ? " (IT STANDS STILL TO CHARGE)" : " · FULL") : on ? (w ? " · WINDING UP, " + w + " S (IT STANDS STILL)" : a._altLive ? (cools ? " · ITS EFFECT IS ON: ITS COOLDOWN STARTS WHEN IT ENDS" : " · ITS EFFECT IS ON: IT WINDS UP AGAIN WHEN IT ENDS") : cd ? " · COOLING DOWN, " + cd + " S" : " · READY") : ""), rows: timeRows(_uiMageReach(a, m.id, MOVE_INFO[m.name] ? MOVE_INFO[m.name]() : [])),
                 choices: cap ? [{ id: "release", label: "RELEASE ⚡ " + (a._cap || 0) + "/" + CAP_MAX + (typeof capacitorWhyNot === "function" && capacitorWhyNot(a) ? " · " + capacitorWhyNot(a) : ""), act: () => capacitorRelease(a) }] : undefined, unit: a }); }
         const bothLine = id => { const m = MOVES[id]; return m.full ? "its everyday hits until its meter is full, then " + m.name + " until it has used it" : m.manual ? "charging " + m.name + " to full, then its everyday hits until you release it" : "its everyday hits for " + BOTH_REST_SECONDS + " s, then " + m.name; };
         out.attacks.push({ h: "ATTACK", note: "Its normal attack, or one alternate it is locked to until you switch it back, or BOTH, switching on its own (" + (altIds.length === 1 ? bothLine(altIds[0]) : altIds.map(id => MOVES[id].name + ": " + bothLine(id)).join("; ")) + "). Locked on an alternate, " + (cools ? "a Brawler strikes the moment an enemy is in reach, then cools down once the strike's effect is over (it can move meanwhile)." : "it winds up standing still, strikes, and winds up again when the strike's effect is over.") + " On an alternate it makes no other attack, an attack order included.",

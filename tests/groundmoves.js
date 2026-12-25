@@ -255,7 +255,7 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
     });
 
     group('ADOBE (stage 3b): GRAVEL under walls, BOULDER, BRICK ARMOUR and FORT, cards of the card battles');
-    check('ADOBE\'s cards in a battle: its BASIC ATTACK, BOULDER (an ATTACK card, Earthquake, dropped on a hex), FORT (its ULTIMATE, dropped anywhere), BLOCK and MOVE; their costs 2 and 8 (the agent\'s, provisional); BOULDER\'s reach 7 hexes, not a spread attack by the table; the cards\' words', () => {
+    check('ADOBE\'s cards in a battle: its BASIC ATTACK, BOULDER (an ATTACK card, Earthquake, dropped on a hex), FORT (its ULTIMATE, dropped anywhere), BLOCK and MOVE; their costs 2 and 8 (the agent\'s, provisional); BOULDER\'s reach 4 hexes (a Mage\'s Secondary, the owner, 2026-12-25; it was 7), not a spread attack by the table; the cards\' words', () => {
         const r = J(`(function(){ const A = __gm('adobe', [[2, 0]]); if (!A) return null; const cs = cardBattleCards(A.f), m = cs.find(c => c.kind === 'move'), u = cs.find(c => c.kind === 'ult');
             CARD_BATTLE.energy = true; const F = cardShapeFace(A.f, 'move', 'boulder'), U = cardShapeFace(A.f, 'ult', null);
             const o = { cards: cs.map(c => c.kind + (c.id ? ':' + c.id : '') + '=' + c.name).join(','), move: m && [m.tag, m.dtype, m.ready], ult: u && [u.tag, u.name], cost: [cardBattleCost(A.f, 'move', 'boulder'), cardBattleCost(A.f, 'ult', null)],
@@ -265,7 +265,7 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
         ok(r, 'no room');
         same(r.cards, 'basic=GRAVEL,move:boulder=BOULDER,ult=FORT,block=BLOCK,walk=MOVE', 'ADOBE\'s cards');
         same(JSON.stringify(r.move), JSON.stringify(['ATTACK', 'earthquake', true]), 'BOULDER\'s card (its tag, its kind of damage, ready)'); same(JSON.stringify(r.ult), JSON.stringify(['ULTIMATE', 'FORT']), 'FORT\'s card');
-        same(JSON.stringify(r.cost), '[2,8]', 'the costs'); same(r.reach, 7, 'BOULDER\'s reach'); same(JSON.stringify(r.aim), '["tile","any"]', 'where each is dropped'); same(r.spread, false, 'BOULDER a spread attack by the table');
+        same(JSON.stringify(r.cost), '[2,8]', 'the costs'); same(r.reach, 4, 'BOULDER\'s reach'); same(JSON.stringify(r.aim), '["tile","any"]', 'where each is dropped'); same(r.spread, false, 'BOULDER a spread attack by the table');
         same(r.mface, 'A hex and 6 round it · End of next round: its hex DEFEATED, yours too. Round it: 60% of its basic hit.', 'BOULDER\'s words'); same(r.mshape, 'area', 'its face\'s shape');
         same(r.uface, 'Across the field · A brick wall, 12 health a hex, 3 turns. Nothing walks or attacks through it.', 'FORT\'s words'); same(r.ushape, 'line', 'its face\'s shape');
         ok(r.says && r.says.length <= 120, 'the pop-up\'s line: ' + r.says); ok(r.hand && r.hand.length <= 82, 'the Ultimate\'s pop-up line: ' + r.hand);
