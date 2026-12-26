@@ -37,6 +37,7 @@ const CARD_FAN = {
     peek: 46               // A CARD DRAGGED (the owner, 2026-12-13: "Cards drop while dragging"): the hand slides down, this much of each card's top left in sight at the bottom (points); let go
                            // there, or on the squad's plates, as before over the hand. A MODIFY card's attack cards stay up, to be let go on. The agent's size, provisional
 };
+function _cfFaceWords(id, face) { const m = typeof cardMakerOf === "function" ? cardMakerOf(id) : null; return cardFaceFx(face, m ? c => _cmKey(CARD_MAKERS[m], c) : null); }   // (a card's words, in its maker's colours: an OVERLOADED card's, js/cardburn.js)
 function cardFanOn() { return typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && !(typeof location !== "undefined" && /[?&]fan=off(&|$)/.test(location.search || "")); }
 let _cf = null;   // { el, key, up, html, view, who, popAt }: the fan's layer (#cbFan, in the battle screen), what it was made from, the card risen, the column, which set is shown
                   // ("hand" or "own"), whose cards they are, and when they were shown anew
@@ -212,7 +213,7 @@ function cardFanSync(E, html, away) {
     _cfBank(E);   // (THE ENERGY BANK at the top left, and the link that feeds it: below)
     if (_cf.orb) return;   // (an orb held on its plate, REARRANGING: nothing made anew under the finger)
     const sq = (typeof _cb !== "undefined" && _cb.squad) || [], live = sq.map(f => f ? (typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.round(f.health || 0)) + ":" + (typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).join("") : "") + "/" + (typeof cardBattleEnergyFresh === "function" ? cardBattleEnergyFresh(f).join("") : "") + ":" + (typeof cardBattleCharged === "function" ? cardBattleCharged(f).map(t => t.tag).join("+") : "") : "").join(",");
-    const key = html + "|" + live + "|" + sq.map(f => f && _cfMayReset(f) ? 1 : 0).join("") + "|" + _cf.view + "|" + (typeof innerWidth === "number" ? innerWidth + "x" + innerHeight : "") + "|" + (typeof cubeIsOpen === "function" && cubeIsOpen() ? "open" : "") + (typeof cubePower === "function" ? cubePower() : "") + "|" + _cfRobKey();
+    const key = html + "|" + live + "|" + sq.map(f => f && _cfMayReset(f) ? 1 : 0).join("") + "|" + _cf.view + "|" + (typeof innerWidth === "number" ? innerWidth + "x" + innerHeight : "") + "|" + (typeof cubeIsOpen === "function" && cubeIsOpen() ? "open" : "") + (typeof cubePower === "function" ? cubePower() : "") + "|" + _cfRobKey() + "|" + (typeof cardBurnPicking === "function" ? cardBurnPicking() + JSON.stringify(_cb.tc && _cb.tc.way || 0) : "");   // (a Fire card's way, and FEED THE FIRE waiting: js/cardburn.js)
     if (typeof uniSync === "function") uniSync();   // (THE UNIFORM BATTLE SCREEN, js/battleui.js: the page's class before the shelf is made and measured)
     if (_cf.key !== key && !(typeof uniSlideHeld === "function" && uniSlideHeld())) { _cf.key = key; _cf.html = html; _cfBuild(html); _cf.costK = null; _cfSquadLean(); _cfBankDock(); }   // (THE ENERGY CONDUIT over the shelf made anew)
     _cfCostLight();
@@ -245,10 +246,10 @@ function _cfOneHand() { return typeof cardBattleOneHand === "function" && cardBa
 function _cfEnergyEls() { if (_cfOneHand()) return _cf && _cf.el ? [..._cf.el.querySelectorAll('.cf-hand[data-kind="energy"]:not([data-dull])')] : []; const B = cardFanBank(); return B ? [...B.querySelectorAll(".cbk-orb")] : []; }
 function _cfPileLine(P) { return P.state === "empty" ? "YOUR DECK IS EMPTY \u00b7 NO MORE DRAWS" : P.state === "low" ? "RUNNING LOW \u00b7 NEXT DRAW: " + P.deck + " OF " + P.want : "NEXT DRAW: " + P.want; }
 function _cfPiles(B, P, I) {   // the piles drawn; false when nothing changed
-    const key = "p|" + [P.deck, P.discard, P.want, P.state, P.debt, P.hand, P.max, I ? I.level + ":" + I.ticks : ""].join("|"); if (key === _cf.bankKey) return false; const was = _cf.pileN; _cf.bankKey = key; _cf.pileN = P.discard;
+    const key = "p|" + [P.deck, P.discard, P.burnedN, P.want, P.state, P.debt, P.hand, P.max, I ? I.level + ":" + I.ticks : ""].join("|"); if (key === _cf.bankKey) return false; const was = _cf.pileN; _cf.bankKey = key; _cf.pileN = P.discard;
     const ic = (id, c, px) => typeof iconSVG === "function" ? iconSVG(id, c, px) : "", orbit = B.querySelector(".cbk-orbit"), H = B.querySelector(".cbk-hint"), G = B.querySelector(".cbk-inst"); if (!orbit) return true;
     orbit.innerHTML = '<b class="cbk-pile deck"><i>' + ic("deck", "#8fb4ff", 22) + '</i><strong>' + P.deck + '</strong><small>DECK</small></b>'
-        + '<button type="button" class="cbk-pile disc' + (was !== undefined && P.discard > was ? " in" : "") + '" aria-label="Discard pile, ' + P.discard + ' cards. Tap to look through it"' + (P.discard ? "" : " disabled") + '><i>' + ic("draw", "#ff9a8a", 20) + '</i><strong>' + P.discard + '</strong><small>DISCARD</small></button>';
+        + '<button type="button" class="cbk-pile disc' + (was !== undefined && P.discard > was ? " in" : "") + '" aria-label="Discard pile, ' + P.discard + ' cards. Tap to look through it"' + (P.discard || P.burnedN ? "" : " disabled") + '><i>' + ic("draw", "#ff9a8a", 20) + '</i><strong>' + P.discard + '</strong><small>DISCARD</small></button>';
     if (H) H.textContent = _cfPileLine(P) + (P.debt ? " \u00b7 DEBT " + P.debt : ""); if (G) G.innerHTML = I ? _cfInstGauge(I) : "";
     if (B.classList) { B.classList.add("piles"); for (const c of ["ok", "low", "empty"]) B.classList.toggle("dk-" + c, P.state === c); for (const c of ["yours", "full", "many", "empty"]) B.classList.remove(c); }
     if (B.setAttribute) B.setAttribute("aria-label", "Your deck: " + P.deck + " cards. Your discard pile: " + P.discard + " cards. " + _cfPileLine(P)); return true;
@@ -256,11 +257,13 @@ function _cfPiles(B, P, I) {   // the piles drawn; false when nothing changed
 function cardFanPileOpen() { return !!(_cf && _cf.pileEl && _cf.pileEl.isConnected); }
 function _cfPileClose() { if (_cf && _cf.pileEl) { if (_cf.pileEl.remove) _cf.pileEl.remove(); _cf.pileEl = null; } }
 function _cfPileOpen() {   // YOUR DISCARD PILE, looked through: its cards, each once with how many, energy first; a tap anywhere shuts it
-    const P = typeof cardBattlePiles === "function" ? cardBattlePiles() : null; if (!P || !P.discard || !_cf || !_cf.bank || !_cf.bank.parentNode || typeof document === "undefined") return false; _cfPileClose(); if (typeof cardInfoHide === "function") { _cf.up = null; cardInfoHide(); }
-    const n = new Map(), add = (k, id) => { const q = k + "|" + id; n.set(q, (n.get(q) || 0) + 1); }; for (const el of P.energy) add("energy", el); for (const id of P.tactic) add("chance", id);
+    const P = typeof cardBattlePiles === "function" ? cardBattlePiles() : null; if (!P || !(P.discard || P.burnedN) || !_cf || !_cf.bank || !_cf.bank.parentNode || typeof document === "undefined") return false; _cfPileClose(); if (typeof cardInfoHide === "function") { _cf.up = null; cardInfoHide(); }
+    const count = L => { const n = new Map(), add = (k, id) => { const q = k + "|" + id; n.set(q, (n.get(q) || 0) + 1); }; for (const el of L.energy) add("energy", el); for (const id of L.tactic) add("chance", id); return n; };
     const d = document.createElement("div"); d.id = "cbPile"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Your discard pile"); const h = document.createElement("div"); h.className = "cbp-h"; h.innerHTML = "<b>YOUR DISCARD PILE</b><small>" + P.discard + (P.discard === 1 ? " CARD" : " CARDS") + " \u00b7 TAP TO CLOSE</small>"; d.appendChild(h);
-    const g = document.createElement("div"); g.className = "cbp-g"; for (const [q, k] of n) { const [kind, id] = q.split("|"), o = _cfCardOf(kind, id), c = document.createElement("div"); c.className = "cbp-c"; c.setAttribute("data-id", id); if (o && typeof _cdCard === "function") c.appendChild(_cdCard(o, "")); else c.textContent = id; if (k > 1) { const b = document.createElement("i"); b.className = "cbp-n"; b.textContent = "\u00d7" + k; c.appendChild(b); } g.appendChild(c); }
-    d.appendChild(g); d.addEventListener("pointerdown", e => { e.stopPropagation(); }); d.addEventListener("click", e => { e.stopPropagation(); _cfPileClose(); }); _cf.bank.parentNode.appendChild(d); _cf.pileEl = d; return true;
+    const G = document.createElement("div"); G.className = "cbp-all"; const list = (n, cls) => { const g = document.createElement("div"); g.className = "cbp-g" + cls; for (const [q, k] of n) { const [kind, id] = q.split("|"), o = _cfCardOf(kind, id), c = document.createElement("div"); c.className = "cbp-c"; c.setAttribute("data-id", id); if (o && typeof _cdCard === "function") c.appendChild(_cdCard(o, "")); else c.textContent = id; if (k > 1) { const b = document.createElement("i"); b.className = "cbp-n"; b.textContent = "\u00d7" + k; c.appendChild(b); } g.appendChild(c); }
+    G.appendChild(g); }; if (P.discard) list(count(P), "");
+    if (P.burnedN) { const b = document.createElement("div"); b.className = "cbp-h burned"; b.innerHTML = "<b>BURNED</b><small>" + P.burnedN + (P.burnedN === 1 ? " CARD" : " CARDS") + " \u00b7 GONE UNTIL THE NEXT BATTLE</small>"; G.appendChild(b); list(count(P.burned), " burned"); }   // (js/cardburn.js: out of this battle)
+    d.appendChild(G); d.addEventListener("pointerdown", e => { e.stopPropagation(); }); d.addEventListener("click", e => { e.stopPropagation(); _cfPileClose(); }); _cf.bank.parentNode.appendChild(d); _cf.pileEl = d; return true;
 }
 function cardFanBank() { const B = _cf && _cf.bank; return B && B.isConnected && !B.hidden ? B : null; }   // (the tests read it)
 function _cfBankCol(el) { return typeof energyColor === "function" ? energyColor(el) : "#cfd8e3"; }
@@ -423,16 +426,18 @@ function _cfBuild(html) {
     const rise = d => { const left = n++ * CARD_FAN.pop + 340 - since; if (left > 0) { d.classList.add("cf-pop"); d.style.setProperty("--d", Math.round(left - 340) + "ms"); } };   // (a rebuild while they rise keeps them rising from where the time has got to)
     const its = who && !you && typeof _cbAlive === "function" && _cbAlive(who) ? who : null, mine = its && typeof cardBattleCards === "function" ? cardBattleCards(its) : null, live = its ? (_cb.foes || []).filter(_cbFoeOk) : null;   // (a follower's TACTIC CARDS: the hand's it can play now; never an energy card, the owner: "they don't have energy cards in their hand")
     let none = false;
+    const burning = typeof cardBurnPicking === "function" ? cardBurnPicking() : "";   // (FEED THE FIRE or ASH LEDGER waits: every card of the hand in sight, its chip BURN)
     const doHand = () => { for (const s of C.querySelectorAll(".cb-enh .cb-card")) {
         const enr = s.dataset.kind === "energy"; if (enr && (!_cfOneHand() || (its && (!uniOn || (typeof _cbConduitOk === "function" && !_cbConduitOk(its)))))) continue;   // (ONE HAND, 2026-12-25: the energy cards are in your hand, YOURS; never in a follower's column, but under THE UNIFORM BATTLE SCREEN, where a picked follower's cards and the hand's stand together, js/battleui.js) // (ENERGY FROM INSTINCT, 2026-12-20: the energy is the bank's at the top left, _cfBank; no energy card in the hand)
         const dull = s.hasAttribute("data-dull");   // (THE DISCARD: a dulled card is shown in every column, to be undone)
-        if (its && !dull && !enr && !_cfMayPlay(its, s.dataset.kind, s.dataset.id || null, live, mine)) continue;
+        if (its && !dull && !enr && !burning && !_cfMayPlay(its, s.dataset.kind, s.dataset.id || null, live, mine) && !(s.dataset.kind === "chance" && typeof cardWayCould === "function" && cardWayCould(its, s.dataset.id, live))) continue;   // (one it could play CHEAP is shown, to be set so: js/cardburn.js)
         const o = _cfCardOf(s.dataset.kind, s.dataset.id), d = s.cloneNode(!o); d.classList.add("cf-card", "cf-hand"); d._cfKey = "h|" + s.dataset.kind + "|" + (s.dataset.id || "") + "|" + i++;
         if (o && typeof _cdCard === "function") d.appendChild(_cdCard(o, "")); else d.classList.add("cf-plain");
+        if (o && !dull && s.dataset.kind === "chance" && typeof cardWayFace === "function") cardWayFace(d, s.dataset.id);
         const st = s.querySelector("small"); if (st && o && !/^(FREE|READY|\d+ ENERGY)$/.test(String(st.textContent).trim())) d.appendChild(_cfTab(st.textContent));   // (a long tab in a smaller face, so it is not cut)
         if (dull) { d.classList.add("cf-dulled"); const m = document.createElement("i"); m.className = "cf-dullmark"; m.textContent = "DISCARD"; d.appendChild(m); }
-        if (_cfDullable(s)) { const b = document.createElement("button"); b.type = "button"; b.className = "cf-dull" + (dull ? " undo" : ""); b.setAttribute("data-dk", s.dataset.kind === "energy" ? "energy" : "tactic"); b.setAttribute("data-did", s.dataset.id || "");
-            b.textContent = dull ? "\u21ba KEEP" : "\u2715 DISCARD"; b.setAttribute("aria-label", (dull ? "Keep " : "Discard ") + String(s.title || s.dataset.id || "the card").split(":")[0]); d.appendChild(b); }
+        if (_cfDullable(s)) { const b = document.createElement("button"); b.type = "button"; const own = burning && s.dataset.id === burning, brn = !!burning && !dull && !own; b.className = "cf-dull" + (dull || own ? " undo" : "") + (brn ? " burn" : ""); b.setAttribute("data-dk", s.dataset.kind === "energy" ? "energy" : "tactic"); b.setAttribute("data-did", s.dataset.id || "");
+            b.textContent = dull ? "\u21ba KEEP" : own ? "\u21ba PUT AWAY" : brn ? "BURN" : "\u2715 DISCARD"; b.setAttribute("aria-label", (dull ? "Keep " : own ? "Put away " : brn ? "Burn " : "Discard ") + String(s.title || s.dataset.id || "the card").split(":")[0]); d.appendChild(b); }
         rise(d); el.appendChild(d);
     } };
     const doOwn = () => { const art = own.map(s => s.querySelector(".cb-art")).filter(Boolean)[0], pic = art && art.style ? art.style.backgroundImage : "";   // (the creature's picture: one of its attacks')
@@ -523,7 +528,7 @@ function _cfLayout() {
 // lifts it to be read and a drag plays it, so the dulling has its own control: a small chip on the card's top edge, ✕ DISCARD, while you plan your turn; tapped, the card is dimmed with DISCARD
 // across it and cannot be played; its chip then says ↺ KEEP, which undoes it. At your next turn the dulled cards go and are replaced (js/cardbattle.js _cbDullFlush). The chip is the agent's, provisional
 function _cfDullable(s) { const k = s.dataset.kind; return (k === "chance" || k === "team" || (k === "energy" && _cfOneHand())) && !s.classList.contains("queued") && typeof cardBattleDullOk === "function" && cardBattleDullOk(); }
-function _cfDullTap(b) { const k = b.getAttribute("data-dk"), id = b.getAttribute("data-did"); if (b.classList.contains("undo")) { if (typeof cardBattleUndull === "function") cardBattleUndull(k, id); } else if (typeof cardBattleDull === "function") cardBattleDull(k, id); if (_cf) { _cf.key = ""; _cf.up = null; } }
+function _cfDullTap(b) { const k = b.getAttribute("data-dk"), id = b.getAttribute("data-did"); if (b.classList.contains("undo") && !(typeof cardBurnPicking === "function" && cardBurnPicking() === id)) { if (typeof cardBattleUndull === "function") cardBattleUndull(k, id); } else if (typeof cardBattleDull === "function") cardBattleDull(k, id); if (_cf) { _cf.key = ""; _cf.up = null; } }
 // a card touched: it rises (or, risen, comes down); then it is lifted as the pop-up's are. Let go within a few points of where it was touched, it was a tap: nothing is played
 function _cfDown(ev) {
     if (ev.target && ev.target.closest && ev.target.closest(".cf-reset")) return;   // (RESET is a tap: its plate is not lifted to move)
