@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-26 — A creature's card stands in its roster's place, on both sides, with what is on it inside
+- **Context:** the uniform battle screen's pane of effects stood beside the roster, and an enemy's card on a pin beside its column.
+- **Decision (the owner's):** "this little simplified effects tabs to be inside of this new player or creature roster card, and then this roster card is a pop-out that covers up the roster or hides the roster while it's out, and it does the same for the enemy or the opposing creatures. When you click on the creature, it pulls out the info page and hides the other creatures."
+- **Status:** Implemented in build `2026-11-17we`. Supersedes the pane on that screen and the enemy's card on a pin. Both cards out at once, what puts the enemy's away, where FORFEIT and END TURN go and the tiles' sizes are the agent's, provisional. Source: `UI-STYLE.md` (the uniform battle screen), `EFFECT-MARKS.md` §5b.
+
 ### 2026-12-26 — Effect marks: one symbol language for what dice and cards do, the enemy's too
 - **Context:** an interview on readability; the owner: the hardest to read is "The symbol language of the upgrades from dice and cards in player cards and battle log", because "I don't know the symbols".
 - **Decision (the owner's):** a symbol with short words; the simple effect on the follower's plate and the ability's own picture on a tap; not whether a die or a card did it; the log with the same symbols and the result; then, shown the draft of sixteen symbols, "Yes, build it, and show the enemy's marks too".

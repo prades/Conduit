@@ -42,7 +42,7 @@ Twelve battles against the Fire Carrier, both sides too tough to fall, a simple 
 - **Which cards:** "Both": reworking existing ones that fit (SALVAGE, ASH LEDGER) and about 4 to 6 new ones; the owner approves the list card by card first.
 - **Which creatures:** "we'll do a whole interview about this later. It's not just technicians that do this."
 
-## 5b. The energy bank as storage (the owner, 2026-12-26; **Implemented, only with the uniform battle screen**, `?uniform`; build `2026-11-17vn`, branch `claude/start-game-project-HSh7Z`, not on main)
+## 5b. The energy bank as storage (the owner, 2026-12-26; **Implemented, with the uniform battle screen: the players' game since build `2026-11-17wc`**, when that screen became the game's; `?uniform` off the web; build `2026-11-17vn`, branch `claude/start-game-project-HSh7Z`, not on main)
 The owner, shown the hand's energy and a bank holding the same energy: "Hold on, I think you got it backwards. So the energy bank is for storing your energy. That way you can draw more cards if there's no space in your hand." By question box:
 - **Where drawn energy lands:** "In your hand, takes a slot" (ONE HAND's rule, §1, kept).
 - **Storing:** "Drag card onto the bank, any time on your turn": an energy card of your hand let go on the bank is stored; a stored one can be dragged back out to your hand if there is a free slot.

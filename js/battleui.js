@@ -17,7 +17,7 @@
 //   at the left and an enemy's at the right, and both can be out.
 const UNIFORM = { lean: 9, hot: ["#6fd3ff", "#5fe3c0", "#ffd84a", "#ffa53d", "#ff6a3d", "#ff3d5a"], meter: ["#7fa6d9", "#ffd84a", "#ff8a3d"], words: ["LOW", "MEDIUM", "HIGH"] };   // (hot, meter: the agent's colours, provisional)
 let _uniOn = null;
-function uniformOn() { if (_uniOn === null) _uniOn = typeof location !== "undefined" && /[?&]uniform(&|=|$)/.test(location.search || "") && typeof glassOn === "function" && glassOn(); return _uniOn; }
+function uniformOn() { if (_uniOn === null) _uniOn = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.uniform === true && typeof glassOn === "function" && glassOn();   /* (js/config.js enginePlan: the plain address over the web since build 2026-11-17wc, the owner: "Make the new battle screen the default for everyone"; ?uniform anywhere; ?uniform=off the screen before) */ return _uniOn; }
 // a flat-topped hexagon w by h with its six corners rounded r, as a polygon() in px (the owner: "Hexagons with soft corners")
 function uniSoftHex(w, h, r) {
     const V = [[0.25 * w, 0], [0.75 * w, 0], [w, 0.5 * h], [0.75 * w, h], [0.25 * w, h], [0, 0.5 * h]], out = [];
@@ -95,7 +95,7 @@ function uniFoes() {
     h += '<b class="un-cap"><b>' + (RS ? RS.en.length + "/" + RS.cap : I.left === null || I.left === undefined ? "\u221e" : I.left) + "</b><small>" + (RS ? "BANK" : "LEFT") + '</small></b></i><i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm">' + _cfEsc(I.name) + '</b><i class="un-segs foe" title="' + I.forms + ' forms standing">';
     for (let i = 0; i < total; i++) h += i < I.forms ? '<b class="on"></b>' : "<b></b>";
     h += '</i><i class="un-chipx" data-u="hand"><span><small>HAND</small><b>' + I.hand + '</b></span></i><i class="un-chipx" data-u="deck"><span><small>DECK</small><b>' + I.deck + '</b></span></i><i class="un-inst"></i>' + (I.dull ? '<i class="un-tab">DISCARDS ' + _cfEsc(I.dull) + "</i>" : "");
-    r.innerHTML = h; uniInst(r.querySelector(".un-inst"), I.level, I.ticks, true);
+    r.innerHTML = h; r.style.setProperty("--sg", String(Math.max(1, total))); uniInst(r.querySelector(".un-inst"), I.level, I.ticks, true);
     { const src = typeof _dlgRobotPic === "function" ? _dlgRobotPic(I.col, I.id) : null, pic = r.querySelector(".un-pic"); if (src && pic) { if (src.getContext) { const cv = document.createElement("canvas"); cv.width = src.width; cv.height = src.height; try { cv.getContext("2d").drawImage(src, 0, 0); } catch (e) {} pic.appendChild(cv); } else { const im = document.createElement("img"); im.alt = ""; im.src = src.src || String(src); pic.appendChild(im); } } }
     col.appendChild(r);
     for (const a of L) { const b = document.createElement("div"); b.className = "un un-foe"; b.style.setProperty("--k", a.element && a.element !== "none" && typeof energyColor === "function" ? energyColor(a.element) : "#ff8d7f"); uniBlock(b, a, _cbLogName(a), true, null, 0); col.appendChild(b); }
@@ -431,8 +431,12 @@ function _uniUnitFill(box, first, u, foe) {
 }
 // THE FOLLOWER PICKED HAS ITS PORTFOLIO OPEN (each frame, uniSync): picked by its tile or in the fight (js/cardbattle.js: the one whose cards are shown, _cbEls.popF), its card opens; another
 // picked, it changes; none, or the cube, it is put away. Its tile tapped while it is picked and its card away (put away by hand): the card again (uniPortfolioTap)
-let _uniPicked = null;
+let _uniPicked = null, _uniTutRound = -1;
 function _uniPortfolio() {
+    // THE CIRCUIT'S TUTORIAL: its lessons name a follower's cards ("DRAG MOVE ONTO A LIT HEX"), which this screen shows once that follower is picked; so in a lesson's round, with your own
+    // tile shown and nothing picked yet this round, the first of yours with a move to make is picked for you, once a round (the agent's, PROVISIONAL)
+    try { if (typeof circuitTutorialLesson === "function" && circuitTutorialLesson() && typeof _cb !== "undefined" && _cb.turn && _cb.turn.who === "you" && !_cb.playing && _uniTutRound !== _cb.round && typeof _cbEls !== "undefined" && _cbEls && _cbEls.end && _cbEls.end._on && (!_cbEls.popF || _cbEls.popF === player)) {
+        const g = _cbSquad().find(x => x && x !== player && _cbAlive(x) && !(typeof _cbSpent === "function" && _cbSpent(x))); _uniTutRound = _cb.round; if (g) { _cb.popPick = g; if (typeof _cbRefresh === "function") _cbRefresh(); } } } catch (e) {}
     const E = typeof _cbEls !== "undefined" ? _cbEls : null, you = typeof player !== "undefined" ? player : null, pf = E && E.popF && E.popF !== you && typeof _cbSquad === "function" && _cbSquad().indexOf(E.popF) >= 0 && E.end && E.end._on ? E.popF : null;
     if (pf === _uniPicked) return; _uniPicked = pf;
     if (!pf) { if (_uniPop && /^unit:m/.test(_uniPop.kind)) uniPopClose(); return; }
