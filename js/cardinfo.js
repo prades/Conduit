@@ -21,11 +21,13 @@ const CARD_WORDS = {
     ROOTED: "it cannot walk. It can still attack.",
     SHIELDED: "the shield is used up before its health.",
     BLOCK: "halves physical damage. Element damage gets through.",
+    DUMP: "moves the top card of the enemy's deck to their discard pile. They lose it unplayed.",
     PUSH: "moves an enemy away. Bosses do not move.",
     PULL: "moves an enemy closer. Bosses do not move.",
     DEFEATED: "out of the battle, whatever its health."
 };
 function _ciEl(el) { return typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(); }
+function _ciExpire() { if (typeof _cb === "undefined" || _cb.phase !== "on" || !_cb.rob || typeof cardDiscardN !== "function") return ""; const n = cardDiscardN(_cb.rob), C = CARD_CHANCE.expiration_date; return "Now " + n + (n === 1 ? " card" : " cards") + " there: +" + Math.round(Math.min(C.expireMax, C.expire * n) * 100) + "%. "; }   // (EXPIRATION DATE in a battle: the enemy's discard pile as it is now)
 function _ciList(a, w) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " " + (w || "and") + " " + a[a.length - 1]; }
 function _ciOdds() { return Math.round((typeof CARD_BATTLE !== "undefined" && typeof primaryStatusOdds === "function" ? primaryStatusOdds({ evolved: "quillstone" }, true) : 0.15) * 100) + "%"; }   // (a follower's own status, a hit, in a card battle)
 function _ciLive(ids) { const on = typeof ELEMENTS !== "undefined" ? ELEMENTS.map(e => e.id) : ids; return ids.filter(e => on.indexOf(e) >= 0).map(_ciEl); }   // (only elements the game has)
@@ -48,14 +50,16 @@ const CARD_INFO_TACTIC = {
     overcharge:    ["It doubles the energy bonus too, so load an Ultimate with energy first.", "The hit ends the fight", "You need that follower next round"],
     cover:         ["The ally takes nothing at all, element damage included. The hit lands on this follower.", "A healthy follower stands by a hurt one", "It is hurt too"],
     // toxic
-    seep:          () => ["A follower's own status lands only " + _ciOdds() + " of the time. A card's status always lands.", "On their hardest hitter, before it attacks", "It is POISONED already"],
+    seep:          () => ["A follower's own status lands only " + _ciOdds() + " of the time. A card's status always lands. DUMP sends the top card of their deck to their discard pile: 1 an attack, however many it hits.", "On their hardest hitter, before it attacks", "It is POISONED already"],
     fester:        ["Any harmful status counts, and it can come from another card on the same round.", "An ally puts a status on it first", "The enemy has no status: no bonus"],
-    linger:        ["One card, all its statuses. Stack two or three on one enemy, then play this.", "It carries two or more statuses", "It carries no status"],
+    linger:        ["It is the follower's whole turn. Three statuses on one enemy: each lasts longer, and 3 of their cards are gone.", "It carries two or more statuses", "It carries no status"],
     contagion:     ["The poison needs a start: hit one enemy with SEEP, then spread it.", "Enemies stand side by side", "They stand apart"],
     corrode:       ["The +25% is for your whole squad, so attack with this follower first.", "The others attack the same enemy after it", "It attacks last"],
     virulence:     ["Every enemy it hits, every time. An attack that hits many poisons them all.", "Its Secondary hits several enemies", "The battle is nearly over"],
     noxious_cloud: ["It counts from where the follower stands. Walk in one round, play it the next.", "Two or more enemies are close", "Only one is in the cloud: SEEP is cheaper"],
     reap_the_rot:  ["It takes the statuses off, so you gain energy but the enemy recovers.", "The enemy is about to fall anyway", "You still need those statuses on it"],
+    expiration_date: () => [_ciExpire() + "Every card they play or lose fills their discard pile. SEEP, LINGER and BAD BATCH fill it faster.", "Late in the battle, on your hardest hitter", "The battle has just begun"],
+    bad_batch:     ["It is the follower's whole turn. You see which cards they lost in the battle log.", "Nobody is in reach yet", "You can finish an enemy this round"],
     // water
     crushing_tide: ["It reaches every enemy at any distance: no walking and no aiming.", "There are three or more enemies", "One enemy is left: a basic hit does more"],
     splash:        ["The enemy you hit is not SOAKED, only those beside it. Electric, ice and toxic hits then do +25% to them.", "An electric, ice or toxic ally attacks next", "The enemy stands alone"],
@@ -315,7 +319,7 @@ function cardInfo(c) {
 }
 // the pane's insides. `pairs`: the battle's own line
 function _ciEsc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-function _ciHi(s) { return _ciEsc(s).replace(/\b(POISONED|SOAKED|BURNING|SHREDDED|SLOWED|STUNNED|GLITCHED|BLINDED|ROOTED|SHIELDED|BLOCK|PUSH|PULL|[A-Z]*BLOCKING)\b/g, "<b>$1</b>").replace(/((?:\+|\b)\d+%?)/g, "<b>$1</b>"); }
+function _ciHi(s) { return _ciEsc(s).replace(/\b(POISONED|SOAKED|BURNING|SHREDDED|SLOWED|STUNNED|GLITCHED|BLINDED|ROOTED|SHIELDED|BLOCK|PUSH|PULL|DUMP|[A-Z]*BLOCKING)\b/g, "<b>$1</b>").replace(/((?:\+|\b)\d+%?)/g, "<b>$1</b>"); }
 function cardInfoHTML(I, pairs) {
     if (!I) return ""; const row = (cls, k, v) => v ? '<div class="ci-r ' + cls + '"><i>' + k + "</i><p>" + v + "</p></div>" : "";
     return (I.how ? '<div class="ci-how">' + _ciHi(I.how) + "</div>" : "") + row("know", "GOOD TO KNOW", _ciHi(I.know)) + row("inst", "INSTINCT", I.inst ? _ciHi(I.inst) + (pairs ? "<em>" + _ciHi(pairs) + "</em>" : "") : "")

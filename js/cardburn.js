@@ -1,13 +1,15 @@
+// THE WAYS TO PLAY A CARD, AND WHAT THEY DO TO A DECK: FIRE's BURN, TOXIC's DUMP and REFILL (its part below, "DUMP AND REFILL").
 // BURN, AND THE THREE WAYS TO PLAY A FIRE CARD (the owner, 2026-12-26: "Another way to make [a fire] card would be like pay less energy to use it, and then it's gone forever"; "build Fire", of the
 // agent's list, docs/CARD-REDESIGN.md §6.1). A card BURNED is gone for the rest of the battle: never in the discard pile, nothing brings it back; the next battle's deck has it again.
 //   NORMAL      its full price; it goes to the discard pile
 //   CHEAP       1 energy less (never more; nothing for a card already free), and it is BURNED
 //   OVERLOADED  its full price, stronger, and it is BURNED
 // One way at a time, never both. Which cards have them, whether CHEAP is one, and what OVERLOADED does: CARD_WAYS (approved: the three ways, the cards, no CHEAP on FLASHPOINT and FEED THE FIRE.
-// HOW MUCH stronger OVERLOADED is on each: THE AGENT'S, PROVISIONAL). Fire's cards alone so far.
+// HOW MUCH stronger OVERLOADED is on each: THE AGENT'S, PROVISIONAL). Fire's cards and Toxic's so far.
+//   REFILL      (TOXIC's; the owner, 2026-12-26: "build Toxic", docs/CARD-REDESIGN.md §6.2) 1 energy more, and the card is shuffled back into its deck instead of going to the discard pile
 //   the burn pile   a holder's `tc.gone` (ASH LEDGER's, js/cardbattle.js): energy and tactic cards out of the battle; `tc.burned`: how many of them its own side burned (NOTHING LEFT TO LOSE counts
 //                   those; a card burned off its deck by the other side's FLASHPOINT is not one of them)
-//   the way picked  `_cb.tc.way`: card id -> "cheap" or "over"; read by the cost (js/cardbattle.js cardBattleCost), by the play (_cbTcPlace) and by the hand; back to NORMAL once the card is played
+//   the way picked  `_cb.tc.way`: card id -> "cheap", "over" or "refill"; read by the cost (js/cardbattle.js cardBattleCost), by the play (_cbTcPlace) and by the hand; back to NORMAL once the card is played
 //   a robot         picks for itself (js/circuitcards.js _ccWay), by the same table
 // over: what of the card's own numbers it changes; face: its words then (js/cardface.js's markup); say: the same in a few words, on the button
 const CARD_WAYS = {
@@ -20,21 +22,24 @@ const CARD_WAYS = {
     flashpoint: { cheap: false, over: { turns: 3 }, say: "both statuses for 3 turns", face: "<<On a [[BURNING]] enemy:>> [[SHREDDED]] {{3 turns}}, fire spreads. Each burns {{1}} deck card." },
     feed_the_fire: { cheap: false, over: { feed: [0.9, 1.3] }, say: "+90%, or +130%", face: "<<This attack:>> burn a card in your hand for {{+90%}} damage, {{+130%}} if it was a FIRE card." },
     nothing_left_to_lose: { cheap: true, over: { pyre: 0.15, pyreMax: 0.9 }, say: "+15% each, up to +90%", face: "<<This attack:>> {{+15%}} damage for each card you have burned this battle, up to {{+90%}}." },
+    // TOXIC: NORMAL or REFILL. None on REAP THE ROT (it would pay for itself and come back), BAD BATCH (one deck could empty the other by itself) or MIASMA (it stays all battle)
+    seep: { refill: true }, fester: { refill: true }, linger: { refill: true }, contagion: { refill: true }, corrode: { refill: true }, virulence: { refill: true }, noxious_cloud: { refill: true }, expiration_date: { refill: true },
 };
-const CARD_WAY_WORD = { cheap: "CHEAP", over: "OVERLOADED" };
+const CARD_WAY_WORD = { cheap: "CHEAP", over: "OVERLOADED", refill: "REFILL" };
+function cardWayBurns(way) { return way === "cheap" || way === "over"; }   // (REFILL does not: its card goes back into the deck)
 function cardWaysOn() { return typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && cardBattleOneHand(); }
 function cardWays(id) { return cardWaysOn() && Object.prototype.hasOwnProperty.call(CARD_WAYS, id) ? CARD_WAYS[id] : null; }
-function cardWay(id) { const W = cardWays(id), T = _cb.tc, w = W && T && T.way ? T.way[id] : null; return w === "over" || (w === "cheap" && W.cheap) ? w : ""; }   // (yours: "", "cheap" or "over")
+function cardWay(id) { const W = cardWays(id), T = _cb.tc, w = W && T && T.way ? T.way[id] : null; return w && W[w] ? w : ""; }   // (yours: "", "cheap", "over" or "refill")
 function _cwPlanning() { return _cb.phase === "on" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing; }
 function cardWaySet(id, way) {   // the way picked for a card of your hand; true when it changed
-    const W = cardWays(id), T = _cb.tc; if (!W || !_cwPlanning() || T.hand.indexOf(id) < 0 || (way === "cheap" && !W.cheap) || cardWay(id) === way) return false;
+    const W = cardWays(id), T = _cb.tc; if (!W || !_cwPlanning() || T.hand.indexOf(id) < 0 || (way && !W[way]) || cardWay(id) === way) return false;
     if (!T.way) T.way = {}; if (way) T.way[id] = way; else delete T.way[id]; if (_cb.ashPick && _cb.ashPick.id === id) _cb.ashPick = null; _cbRefresh(); return true;
 }
 function _cwReset(id) { if (_cb.tc && _cb.tc.way) delete _cb.tc.way[id]; }
-function cardWayCost(way, n) { return way === "cheap" ? Math.max(0, n - 1) : n; }
+function cardWayCost(way, n) { return way === "cheap" ? Math.max(0, n - 1) : way === "refill" ? n + 1 : n; }
 // a card as it is played that way: its own table's row, with the way's numbers over it (`base`: the row it is, js/cardbattle.js _cbChanceId)
 function cardWayCard(id, way) { const C = CARD_CHANCE[id], W = C && way && Object.prototype.hasOwnProperty.call(CARD_WAYS, id) ? CARD_WAYS[id] : null; return !W ? C : Object.assign({}, C, way === "over" ? W.over : null, { base: C, way }, way === "over" ? { fx: cardFacePlain(W.face) } : null); }
-function cardWaySay(C) { return C && C.way ? " \u00b7 " + CARD_WAY_WORD[C.way] + ", BURNED" : ""; }   // (after its name in the banner and the log)
+function cardWaySay(C) { return C && C.way ? " \u00b7 " + CARD_WAY_WORD[C.way] + (cardWayBurns(C.way) ? ", BURNED" : ", BACK INTO THE DECK") : ""; }   // (after its name in the banner and the log)
 
 // ── BURNING ──
 function _cbHolderOf(u) { return _cb.rob && _cb.foes && _cb.foes.indexOf(u) >= 0 ? _cb.rob : _cb; }   // (whose cards a creature's are: yours, or the robot's)
@@ -58,6 +63,36 @@ function cardFlashBurn(source) {
 }
 // what a MODIFY card's hit is multiplied by, for the card that counts the burned (NOTHING LEFT TO LOSE); js/cardbattle.js _cbModsMerge
 function cardPyreMult(C, source) { return C.pyre > 0 ? 1 + Math.min(C.pyreMax, C.pyre * cardBurned(_cbHolderOf(_cbFrom(source)))) : 1; }
+
+// ── DUMP AND REFILL (TOXIC; the owner, 2026-12-26: "build Toxic", of the agent's draft, docs/CARD-REDESIGN.md §6.2) ──
+//   DUMP n     the top n cards of the OTHER side's deck go to its discard pile, energy or tactic, named in the log for both to see. An empty deck: nothing to dump, and no defeat
+//   REFILL     yours waits in `tc.back` while you still plan (so RESET and UNDO give it back: no card you draw meanwhile can be it) and is shuffled in as your round plays out; a robot's goes in at once
+function cardRefillIn(H, id) {   // a tactic card into a deck, at a place of chance: the deck's order and its list of tactic cards kept in step
+    const P = _cbPileSync(H), k = Math.floor(_cbRnd() * (P.length + 1)); let n = 0; for (let i = 0; i < k; i++) if (P[i] === "t") n++;
+    P.splice(k, 0, "t"); H.tc.pool.splice(n, 0, id);
+}
+function cardRefillFlush(H) { const T = H && H.tc; if (!T || !T.back || !T.back.length) return; const L = T.back; T.back = []; for (const id of L) cardRefillIn(H, id); }
+function cardDumpTop(H, n) {   // the top n cards of a deck to its discard pile; the cards, by name
+    if (!H || !H.en || !H.tc || H.en.gives) return []; const P = _cbPileSync(H), out = [];
+    for (let i = 0; i < n && P.length; i++) { const e = P.pop() === "e", id = e ? H.en.pool.pop() : H.tc.pool.pop(); (e ? H.en.used : H.tc.used).push(id); out.push(_cbDullName(e ? "energy" : "tactic", id)); }
+    return out;
+}
+function cardFoeDeck(u) { return !cardWaysOn() ? null : _cb.foes && _cb.foes.indexOf(u) >= 0 ? _cb : _cb.rob || null; }   // (the other side's cards, from one of a side's creatures; an enemy with no deck: null)
+function cardDump(source, n, name) {   // one of a side's makes the other side dump: said in the log, and over the one that did it; how many went
+    const H = cardFoeDeck(source), L = n > 0 ? cardDumpTop(H, n) : []; if (!L.length) return 0; const mine = H !== _cb, w = L.length + (L.length === 1 ? " CARD" : " CARDS");
+    _cbLogAdd(name + " \u00b7 " + w + " OF " + (mine ? H.name + "'S" : "YOUR") + " DECK DUMPED \u00b7 " + L.join(", "), mine ? "you" : "foe");
+    if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: source.x, y: source.y, text: (mine ? "" : "YOUR DECK: ") + w + " DUMPED", color: "#a8ff4a", size: 14, life: 80, vy: -0.04 });
+    return L.length;
+}
+// a MODIFY card that dumps (SEEP): once an attack, however many it hits, as its first blow lands (js/cardbattle.js _cbModHit; L: every card on the attack)
+function cardDumpHit(source, L) {
+    const D = L.filter(C => C && C.dump > 0 && !C.off), T = _cb.turn; if (!D.length || !source || (_cb.dumpAt && _cb.dumpAt.T === T && _cb.dumpAt.u === source)) return 0;
+    _cb.dumpAt = { T, u: source }; return cardDump(source, D.reduce((n, C) => n + C.dump, 0), D[0].name);
+}
+function cardDumpWhy(f) { const H = cardFoeDeck(f); return !H || !H.en || H.en.gives ? "THIS ENEMY HAS NO DECK" : !_cbPileLeft(H) ? "THE ENEMY'S DECK IS EMPTY" : ""; }   // (BAD BATCH with nothing to dump: refused, never wasted)
+// EXPIRATION DATE: what its hit is multiplied by, for the cards in the other side's discard pile as it lands (js/cardbattle.js _cbModsMerge)
+function cardDiscardN(H) { if (!H) return 0; const D = _cbDiscardOf(H); return D.energy.length + D.tactic.length; }
+function cardExpireMult(C, source) { return C.expire > 0 ? 1 + Math.min(C.expireMax, C.expire * cardDiscardN(cardFoeDeck(_cbFrom(source)))) : 1; }
 
 // ── FEED THE FIRE: the card to burn, picked ── (as ASH LEDGER's: let go on one of its follower's attacks it waits, every other card of the hand shows BURN; a tap on one burns it and the card is played.
 // Its own chip, or letting it go there again, puts it away; so does END TURN)
@@ -83,8 +118,8 @@ function cardWaysHTML(id, f) {
     const W = cardWays(id); if (!W || !_cwPlanning() || _cb.tc.hand.indexOf(id) < 0) return ""; const now = cardWay(id), T = _cb.tc; let n;
     if (f) { const w = T.way && T.way[id]; if (T.way) delete T.way[id]; n = cardBattleCost(f, "chance", id); if (w) T.way[id] = w; } else n = tacticCost(id);
     const b = (way, name, what, c, off) => '<button type="button" class="cw-b ' + (way || "normal") + (now === way ? " on" : "") + '" data-way="' + way + '" aria-pressed="' + (now === way) + '"' + (off ? " disabled" : "") + "><b>" + name + '</b><i>' + (c ? c : "FREE") + "</i><span>" + what + "</span></button>";
-    return '<div class="cw-row" role="group" aria-label="How to play it">' + b("", "NORMAL", "then to your discard pile", n) + (W.cheap ? b("cheap", "CHEAP", n > 0 ? "1 energy less, <u>card burned</u>" : "it is free already", cardWayCost("cheap", n), !(n > 0)) : "")
-        + b("over", "OVERLOAD", W.say + ", <u>card burned</u>", n) + "</div>";
+    return '<div class="cw-row" role="group" aria-label="How to play it">' + b("", "NORMAL", "then to your discard pile", n) + (W.refill ? b("refill", "REFILL", "1 energy more, back into your deck", cardWayCost("refill", n)) : "") + (W.cheap ? b("cheap", "CHEAP", n > 0 ? "1 energy less, <u>card burned</u>" : "it is free already", cardWayCost("cheap", n), !(n > 0)) : "")
+        + (W.over ? b("over", "OVERLOAD", W.say + ", <u>card burned</u>", n) : "") + "</div>";
 }
 function cardWaysWire(el, id) {
     const R = el && el.querySelector ? el.querySelector(".cw-row") : null; if (!R) return;
@@ -92,7 +127,7 @@ function cardWaysWire(el, id) {
 }
 function cardWayFace(d, id) {   // a card of the hand drawn as it will be played: its price, its words, a mark on it
     const w = cardWay(id); if (!w || !d.querySelector) return; d.classList.add("cf-way-" + w);
-    const g = d.querySelector(".fc-cost b"); if (g && w === "cheap") { const n = cardWayCost(w, tacticCost(id)); g.textContent = n ? String(n) : "FREE"; if (!n && g.parentNode.classList) g.parentNode.classList.add("free"); }
+    const g = d.querySelector(".fc-cost b"); if (g && w !== "over") { const n = cardWayCost(w, tacticCost(id)); g.textContent = n ? String(n) : "FREE"; if (g.parentNode.classList) g.parentNode.classList.toggle("free", !n); }
     const x = d.querySelector(".fc-fx"), fc = CARD_WAYS[id].face; if (x && w === "over") x.innerHTML = typeof _cfFaceWords === "function" ? _cfFaceWords(id, fc) : cardFaceFx(fc);
     const t = document.createElement("i"); t.className = "cf-way"; t.textContent = CARD_WAY_WORD[w]; d.appendChild(t);
 }

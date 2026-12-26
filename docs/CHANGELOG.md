@@ -4,6 +4,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17wLETTER` · branch `claude/zen-cerf-3m8mq5` (merged with main's `2026-11-17wt`) · TOXIC CARDS REDONE: DUMP AND REFILL
+- **The owner:** "build Toxic", of the agent's draft (`CARD-REDESIGN.md` §6.2).
+- **DUMP:** the top card of the enemy's deck goes to their discard pile, named in the log. An empty deck loses nobody the battle.
+- **REFILL:** a Toxic card costs 1 energy more and is shuffled back into your deck. Tap the card to choose NORMAL or REFILL. Not on REAP THE ROT, BAD BATCH or MIASMA.
+- **SEEP** also dumps 1; **LINGER** also dumps 1 for each status, 3 at most. **New:** EXPIRATION DATE (2 energy; +5% damage for each card in the enemy's discard pile, +60% at most) and BAD BATCH (3 energy; DUMP 3), each with a 3D picture. The other seven Toxic cards do what they did.
+- **The robots** by the same rules; the Toxic Carrier holds both new cards.
+- **The agent's, to approve:** REFILL going in as the round plays out, BAD BATCH its follower's whole turn, when a robot refills or dumps, every number.
+- **Tests:** `tests/dump.js` new. VERIFIED
+
 ### Build `2026-11-17wo` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17wl` (first stamped `wk` over main's `wj`, then `wn` over main's `wk`: not main's `wk`, the FIRE cards redone; on main, the owner, 2026-12-26: "Push") · THE TUTORIAL'S REDESIGN, BATTLE 2
 - **The owner** (of the draft of sixteen lessons): "Looks good"; "Lend a small teaching deck"; "Locked in battle 1, freer after".
 - **Built:** the Circuit's tutorial's second battle is dealt from the Crystal's lent deck (HEAVY BLOW, GUARD BREAK, PERFECT BLOCK, FOCUS and energy) and teaches by goals: two orders; a MODIFY card on an attack; a name over the hand tapped; an energy card stored in the bank; in round 3 the dice, with the Instinct line; then the finish. Each goal's line goes when it is met and the next comes at once; nothing is refused. `FACILITY-CIRCUIT.md` §0.T.

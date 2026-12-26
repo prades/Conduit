@@ -75,10 +75,10 @@ const CIRCUIT_DECKS = {
         { energy: { core: 9, none: 3 }, tactics: { heavy_blow: 3, backlash: 3, guard_break: 3, elem_surge: 2, hold_the_line: 2 } } ] },
     // TOXIC · BLIGHT (SEEPER a Brawler, ROTSHARD a Mage, BLIGHT SPIDER a Technician): SEEP on one not poisoned, CONTAGION and NOXIOUS CLOUD to spread it, FESTER and CORRODE to wear them down
     carrier_toxic: { stages: [
-        { energy: { toxic: 8, none: 2 }, tactics: { seep: 3, fester: 3, corrode: 3, contagion: 1 } },
-        { energy: { toxic: 8, none: 2 }, tactics: { seep: 3, fester: 3, corrode: 3, contagion: 2 } },
-        { energy: { toxic: 8, none: 3 }, tactics: { seep: 3, fester: 3, corrode: 3, contagion: 2, noxious_cloud: 1 } },
-        { energy: { toxic: 9, none: 3 }, tactics: { seep: 3, fester: 3, corrode: 3, contagion: 2, noxious_cloud: 2 } } ] },
+        { energy: { toxic: 8, none: 2 }, tactics: { seep: 3, fester: 3, corrode: 2, contagion: 1, expiration_date: 1 } },   // (EXPIRATION DATE and BAD BATCH in their places since 2026-12-26, "build Toxic": as many cards as before; the agent's)
+        { energy: { toxic: 8, none: 2 }, tactics: { seep: 3, fester: 2, corrode: 2, contagion: 2, expiration_date: 1, bad_batch: 1 } },
+        { energy: { toxic: 8, none: 3 }, tactics: { seep: 3, fester: 2, corrode: 2, contagion: 2, noxious_cloud: 1, expiration_date: 1, bad_batch: 1 } },
+        { energy: { toxic: 9, none: 3 }, tactics: { seep: 3, fester: 2, corrode: 2, contagion: 2, noxious_cloud: 2, expiration_date: 1, bad_batch: 1 } } ] },
     // ELECTRIC · CHANNELER (ELECTRO SKINK a Brawler, THUNDERHEAD a Mage, MANTA RAY a Technician): nothing for two rounds, then every card at once: AMPED, ATTUNE, its Mage's ELEMENTAL SURGE and
     // OVERCHARGE, its Brawler's HEAVY BLOW; its energy gathered on its forms, so no NEUTRAL card. (Not JOLT, the tactic card that was STATIC FIELD: a GLITCH takes on no follower, js/combat.js
     // applyGlitch, "Creatures only": §4, stage RI)
@@ -347,15 +347,16 @@ function _ccUltCost(a) { const n = typeof ENERGY_COSTS !== "undefined" && ENERGY
 // Which way it plays one (THE AGENT'S, PROVISIONAL): OVERLOADED when it can pay the full price and its hit is likely (CIRCUIT_PLAN.modP, as for a dear card), else NORMAL; CHEAP when that is all it
 // can pay for. A way of _ccCan't-pay is null. FEED THE FIRE burns a Fire card it could not play this round anyway, else a spare fire energy, else any card it could not play (_ccFeedPick; none:
 // not played). NOTHING LEFT TO LOSE only at +20% or better, its own burn counted, as yours is.
-function _ccWay(id, hp, afford) { const W = typeof cardWays === "function" ? cardWays(id) : null; if (afford(id) >= 0) return W && hp >= CIRCUIT_PLAN.modP ? "over" : ""; return W && W.cheap && afford(id, "cheap") >= 0 ? "cheap" : null; }
+// A TOXIC card (2026-12-26, "build Toxic"): REFILL when it can pay the 1 more and its own deck runs low (CIRCUIT_PLAN.refillAt), else NORMAL.
+function _ccWay(id, hp, afford) { const W = typeof cardWays === "function" ? cardWays(id) : null; if (afford(id) >= 0) return W && W.over && hp >= CIRCUIT_PLAN.modP ? "over" : W && W.refill && _cbPileLeft(_ccRob()) <= CIRCUIT_PLAN.refillAt && afford(id, "refill") >= 0 ? "refill" : ""; return W && W.cheap && afford(id, "cheap") >= 0 ? "cheap" : null; }
 function _ccWayPay(a, id, way) { return _ccPay(a, cardWayCost(way, _ccCost(a, id)), _ccOwn(id)); }
 function _ccFeedPick(R, id, n, keep, forms) {   // the card FEED THE FIRE burns: { kind, id, fire }, or null
     const left = _ccPoolOf(R).length - n, dead = R.tc.hand.filter(x => x !== id && _ccPrice(x, forms) - (typeof cardWays === "function" && cardWays(x) && cardWays(x).cheap ? 1 : 0) > left), f = dead.find(x => cardIsFire("chance", x));
     if (f) return { kind: "chance", id: f, fire: true }; if (R.en.hand.filter(el => el === "fire").length >= n + keep + 1) return { kind: "energy", id: "fire", fire: true };
     return dead.length ? { kind: "chance", id: dead[0], fire: false } : null;
 }
-function _ccMult(R, C) { return C.feed ? 1 + C.feed[0] : C.pyre ? 1 + Math.min(C.pyreMax, C.pyre * cardBurned(R)) : C.mult || 1; }   // (what a MODIFY card's hit is worth, to put the best first)
-function _ccUse(id, burn) { const R = _ccRob(), i = R.tc.hand.indexOf(id); if (i < 0) return false; R.tc.hand.splice(i, 1); if (burn) cardBurnAdd(R, id); else R.tc.used.push(id); if (typeof _cbMarketUse === "function" && typeof marketTacticKey === "function") { try { _cbMarketUse(marketTacticKey(id), 1); } catch (e) {} } return true; }
+function _ccMult(R, C) { return C.feed ? 1 + C.feed[0] : C.pyre ? 1 + Math.min(C.pyreMax, C.pyre * cardBurned(R)) : C.expire ? 1 + Math.min(C.expireMax, C.expire * cardDiscardN(_cb)) : C.mult || 1; }   // (what a MODIFY card's hit is worth, to put the best first)
+function _ccUse(id, way) { const R = _ccRob(), i = R.tc.hand.indexOf(id); if (i < 0) return false; R.tc.hand.splice(i, 1); if (cardWayBurns(way)) cardBurnAdd(R, id); else if (way === "refill") cardRefillIn(R, id); else R.tc.used.push(id); if (typeof _cbMarketUse === "function" && typeof marketTacticKey === "function") { try { _cbMarketUse(marketTacticKey(id), 1); } catch (e) {} } return true; }
 function _ccTell(a, id, what) { const R = _ccRob(), C = CARD_CHANCE[id]; R.played.push({ round: _cb.round, id, form: a ? _cbLogName(a) : null }); _cbLogAdd(R.name + " · " + C.name + (a ? " · " + _cbLogName(a) : "") + (what ? " · " + what : ""), "foe"); if (typeof cardBattleTacticPop === "function" && a) cardBattleTacticPop(a, id, true); }
 function circuitCardsPlan() { _ccPlan(); _ccDull(); }
 // Committed cards for the face-down reveal (owner, 2026-12-22, js/cardbattle.js CB_READ): planned
@@ -410,7 +411,7 @@ function _ccStuck(R) {
 //   ITS BLOCKS  by its plan, never by the dice (it was a roll by class): a form under CIRCUIT_PLAN.hurt of its health that one of yours can come at this round and that cannot strike its prey
 //               blocks (HURT · BLOCKS); VANGUARD never; BULWARK's most hurt form, below; the TRICKSTER slips away instead
 // NOT WEIGHED: your COVER (it is placed after the robot plans: weighing it would be reading your plan). EVERY RULE AND NUMBER HERE THE AGENT'S, PROVISIONAL.
-const CIRCUIT_PLAN = { modP: 0.6, hurt: 0.5, saveMax: 3 };
+const CIRCUIT_PLAN = { modP: 0.6, hurt: 0.5, saveMax: 3, refillAt: 10 };   // (refillAt: a robot plays a Toxic card as REFILL with this many cards or fewer left in its deck)
 function _ccSlow(t) { return !!t && t.slowed > 0 && !(t.slowFactor >= 1); }
 function _ccHeld(t) { return _ccSlow(t) || !!t._tsRoot || t.stunned > 0 || !!t.frozen || t.asleep > 0; }
 function _ccMoves(t, forms) { return !_ccHeld(t) && !forms.some(b => _cbCanHit(t, b, "basic")); }   // (one of yours likely to move this round)
@@ -545,6 +546,7 @@ function _ccPlan() {
         if (R.P.area || R.P.pull || R.P.tidePull) { let done = false;
             for (const id of R.tc.hand.slice()) { const C = CARD_CHANCE[id]; if (!C || C.attack || C.team || (C.elOnly && C.elOnly !== a.element) || afford(id) < 0) continue; let tgt = null;
                 if (R.P.area && C.contagion) { tgt = yours.find(t => _ccPoisoned(t) && yours.some(u => u !== t && !_ccPoisoned(u) && _cbHexDist(u, t) <= 1)) || null; if (!tgt) continue; }
+                else if (R.P.area && C.dump && C.self) { if (reach || _cbPileLeft(_cb) < C.dump) continue; }   // (BAD BATCH: by a form that could only walk this round, while your deck has that many cards)
                 else if (R.P.area && (C.cloud || C.field)) { const L = _ccWithin(a, C.cloud || C.field), st = C.status || "poison"; if (L.length < Math.min(2, yours.length) || !L.some(t => !_ccHas(t, st))) continue; }
                 else if (R.P.pull && C.pull && C.target) { if (N.setter !== a || !N.pulled) continue; tgt = N.pulled; }
                 else if (R.P.tidePull && C.pull && C.target) {   // TIDE's UNDERTOW: on one of yours it cannot strike, within range, not already soaked first; pulling it toward this form
@@ -552,7 +554,7 @@ function _ccPlan() {
                     tgt = L.filter(t => !(t.soaked > 0)).sort((p, q) => _cbHexDist(a, p) - _cbHexDist(a, q))[0] || L.sort((p, q) => _cbHexDist(a, p) - _cbHexDist(a, q))[0] || null;
                     if (!tgt) continue; }
                 else continue;
-                const paid = _ccPay(a, _ccCost(a, id), _ccOwn(id)); if (!paid) continue; _ccUse(id); play.act = id; play.tgt = tgt; play.paid = paid; if (C.pull) play.link = tgt; done = true; break; }
+                const way = _ccWay(id, 1, afford), paid = _ccWayPay(a, id, way); if (!paid) continue; _ccUse(id, way); play.act = id; play.way = way; play.tgt = tgt; play.paid = paid; if (C.pull) play.link = tgt; done = true; break; }
             if (done) continue; }
         if (!noCast && !(N.chewer === a && reach)) _ccCast(R, a, play, prey, yours, "move", must, reach);   // (R4: ITS SECONDARY, when it is worth casting)
         if (!play.cast && !reach) continue;   // (it walks this turn: a MODIFY card would be wasted, as yours is refused)
@@ -561,7 +563,7 @@ function _ccPlan() {
         const mt = play.cast && play.cast.aim && !play.cast.aim.tile ? play.cast.aim : prey;   // (the one its cast is aimed at)
         _ccMods(R, N, a, mt, play, afford, forms);
         // VANGUARD's ON A ROLL: on a form in reach with no other card to play, while another of its forms strikes this round (it was: on a form that could not strike, which stood still)
-        if (R.P.roll && !play.cast && !play.mods.length && reach && !(a._cbRoll > 0) && R.tc.hand.indexOf("on_a_roll") >= 0 && forms.some(b => b !== a && N.prey.get(b) && _cbCanHit(b, N.prey.get(b), "basic")) ) { const way = _ccWay("on_a_roll", 1, afford), paid = way === null ? null : _ccWayPay(a, "on_a_roll", way); if (paid) { _ccUse("on_a_roll", !!way); play.act = "on_a_roll"; play.way = way; play.paid = paid; } }
+        if (R.P.roll && !play.cast && !play.mods.length && reach && !(a._cbRoll > 0) && R.tc.hand.indexOf("on_a_roll") >= 0 && forms.some(b => b !== a && N.prey.get(b) && _cbCanHit(b, N.prey.get(b), "basic")) ) { const way = _ccWay("on_a_roll", 1, afford), paid = way === null ? null : _ccWayPay(a, "on_a_roll", way); if (paid) { _ccUse("on_a_roll", way); play.act = "on_a_roll"; play.way = way; play.paid = paid; } }
     }
 }
 // MODIFY cards on its attack (its basic hit, or the Secondary or Ultimate it casts: every blow of it, as yours): each it can pay for whose condition is met, by its plan's rules (THE WORTH, above)
@@ -574,6 +576,7 @@ function _ccMods(R, N, a, mt, play, afford, forms) {
         if (N.pulled === mt && (C.push || C.through)) return false;   // (TRICKSTER: nothing pushes back the one it pulled)
         if (N.freeOnly.has(a) && _ccCost(a, id) > 0) return false;   // (QUAKE: DUSTJAW saving for SINKHOLE: only free cards)
         if (_ccCost(a, id) >= 2 && hp < CIRCUIT_PLAN.modP) return false;   // (a dear card on a likely miss)
+        if (C.expire && _ccMult(R, C) < 1.2) return false;   // (EXPIRATION DATE: with little in your discard pile it is not worth its energy)
         if (C.pyre && C.pyre * (cardBurned(R) + 1) < 0.2) return false;   // (NOTHING LEFT TO LOSE: with little burned it is not worth its energy)
         return true; })
         .sort((p, q) => ((q === first) - (p === first)) || (lacks(CARD_CHANCE[q]) - lacks(CARD_CHANCE[p])) || _ccMult(R, CARD_CHANCE[q]) - _ccMult(R, CARD_CHANCE[p]));
@@ -583,7 +586,7 @@ function _ccMods(R, N, a, mt, play, afford, forms) {
         if ((C.status || C.sure || C.flash) && play.mods.some(m => m.C.raw)) continue;
         if (R.P.fresh && C.status && play.mods.some(m => m.C.status)) continue;   // (BLIGHT: one status card a hit)
         if (C.feed) { fed = _ccFeedPick(R, id, _ccCost(a, id), a.role === "sniper" ? 1 : 0, forms); if (!fed) continue; }
-        const paid = _ccWayPay(a, id, way); if (!paid) continue; _ccUse(id, !!way); if (typeof diceKitPaid === "function") diceKitPaid(a, "chance", id, []);
+        const paid = _ccWayPay(a, id, way); if (!paid) continue; _ccUse(id, way); if (typeof diceKitPaid === "function") diceKitPaid(a, "chance", id, []);
         if (fed) { const L = fed.kind === "energy" ? R.en.hand : R.tc.hand, i = L.indexOf(fed.id); if (i >= 0) { L.splice(i, 1); cardBurnAdd(R, fed.id); C = cardFeedCard(C, fed); } }   // (FEED THE FIRE: its card burned)
         play.mods.push({ id, C }); play.paid = play.paid.concat(paid);
         if (id === "pierce" && N.setter === a && mt === N.slowOn) play.link = mt;   // (HUNTER's setup: its link drawn as it strikes)
@@ -629,6 +632,7 @@ function circuitCardsSlot(a, prey, glitch) {
         if (play.link && !play.link.dead) R.links.push({ from: a, to: play.link, round: _cb.round });   // (THE SETUP, SEEN: its link, drawn from now till the round ends)
         if (id === "mark" && prey && _cbCanHit(a, prey, "basic")) { _cbTcStatus(prey, C.status, C.turns, a); what = _cbLogName(prey) + " SHREDDED"; }
         else if (C.contagion) { const t = play.tgt; let n = 0; if (t && !t.dead && t.health > 0) for (const u of _ccYours()) if (u !== t && _cbHexDist(u, t) <= 1) { _cbTcStatus(u, "poison", C.turns, a); n++; } what = n + " OF YOURS POISONED"; }
+        else if (C.dump && C.self) { const n = cardDump(a, C.dump, C.name); what = n + (n === 1 ? " CARD" : " CARDS") + " OF YOUR DECK DUMPED"; }   // (BAD BATCH)
         else if (C.cloud || C.field) { const st = C.status || "poison"; let n = 0; for (const u of _ccWithin(a, C.cloud || C.field)) { _cbTcStatus(u, st, C.turns, a); n++; } what = n + " OF YOURS " + (st === "glitch" ? "GLITCHED" : "POISONED"); }
         else if (C.pull && C.target) { const t = play.tgt; if (t && !t.dead && t.health > 0 && _cbHexDist(a, t) <= C.range) { if (C.status) _cbTcStatus(t, C.status, C.turns, a); const q = _cbSq(a); cardBattlePull(t, q[0], q[1], C.pull); what = _cbLogName(t) + " PULLED " + C.pull + " HEXES"; } }
         else if (C.roll) { a._cbRoll = Math.max(a._cbRoll || 0, C.roll); a._cbRollN = a._cbRollN || 0; what = "EACH KNOCKOUT: ITS ATTACKS +" + Math.round(C.roll * 100) + "%"; }

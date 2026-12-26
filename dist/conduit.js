@@ -311,7 +311,7 @@ function minimizeControlsMenu() {
 }
 ;
 /* js/imgmap.js */
-const IMG_GOODS = { "affinity": "d797ebde", "all_nighter": "c6bf0e39", "amorphous_body": "47315506", "amped": "7452f3a5", "arc_capacitor": "a2557cc9", "ash_ledger": "01510ca2", "attune": "17c86dad", "attuned_core": "a32a6e8f", "backlash": "9d7f7b03", "bait": "4caf9d4d", "barnacle_bracer": "5f081c10", "bastion": "ff1e7b05", "bedrock_matrix": "f7fc4bfb", "berserk": "aa70918c", "blast_shield": "544c5056", "bloom_burst": "5f7fb524", "brace": "8fb8087d", "braced": "716f98ab", "breakthrough": "04d549bd", "bulwark": "c97c9e15", "capacitor": "c112d77e", "capacitor_bank": "c8616665", "cash_out": "f0886708", "catchwire": "309166aa", "charge": "3bacb30d", "charged_wiring": "f079d09c", "chitin_scale": "83ba2550", "cinderbrand": "6ae0fd63", "cleanse": "4ef4f0c2", "conduit_tc": "69599e92", "contagion": "d2e3b7cc", "corrode": "b54b62f6", "corrosive_reservoir": "cbc9a03c", "counter": "06b20280", "cover": "2ecb2322", "crashing_wave": "5c5b58a8", "crushing_tide": "3b50449d", "crystal_spike_trio": "eb4a21c7", "current_rider": "03d2240b", "dead_reckoning": "67a7ef52", "dewburst": "169103b5", "discharge": "af96bd80", "double_cell": "a32cc1c7", "double_time": "39b2fa5b", "dynamo": "7afd246d", "early_bloom": "47453d96", "elem_block": "bc132ab9", "elem_surge": "d0f7701f", "ember_plating": "60a5fe65", "encore": "981dff44", "faultline_talon": "39647388", "feed_the_fire": "9d9b8143", "fester": "ae392aea", "field_multitool": "37e22bb9", "field_rig": "48a9c260", "finish": "fa13c33d", "finisher": "94486bf5", "flanker": "81e8d25f", "flashpoint": "1c9bca36", "flux_cell": "30a1da1b", "focus": "d8f1cb2a", "focusing_prism": "25e2e52b", "follow_up": "cf5df7b1", "for_the_fallen": "f4643b73", "frame-elsewhere": "f80cf052", "frame-grudge": "665fbf30", "frame-honeybane": "f4c96af2", "frame-kelvin": "5b27d78e", "frame-morewatt": "5aa9da98", "frame-motherwall": "65e7c1ee", "frame-offbrand": "8fc4c2c4", "frontliner": "b335f409", "frost_lining": "97fa5883", "full_tank": "1f85405b", "furnace_heart": "458dc3af", "gambler": "bc70c524", "gel_membrane": "3c49fb8f", "glass_cannon": "f82e2952", "guard_break": "c592a44a", "gyro_stabilizer": "602797d5", "hair_trigger": "87d22e3a", "handoff": "042a57f3", "heavy_blow": "b97aea9a", "hit_and_run": "a35cf983", "hold_the_line": "ce839f25", "honed_edge": "33c14f71", "house_rules": "53608333", "hunter_optics": "eb4cfc6b", "impact_studs": "9450d668", "inferno_lash": "32d31852", "intercept": "5339dfc6", "kindle": "c7cb3c36", "last_stand": "3b8651fa", "late_bloom": "27e56fee", "ley_line": "7b507f90", "linger": "848918cb", "lucky_draw": "ed30c6dd", "mantle_gel": "81153f20", "mark": "baab6ce4", "mend": "a62091bd", "mireblight": "86e43289", "miswire": "bbfa213c", "nacre_pearl": "79d617b1", "nectar_heart": "e5a400f1", "nematocyst": "c7daed76", "nothing_left_to_lose": "2c9ee9f4", "noxious_cloud": "ea58f730", "on_a_roll": "f5b052ab", "open_stance": "1b94f899", "overcharge": "74842ca1", "overclock": "6e0c3750", "overclock_chip": "ff473eda", "overdraft": "b44a5e80", "pace_trade": "cf81ebfa", "perfect_block": "0ba8269f", "permafrost_shell": "92909614", "phase_swap_tc": "097c2b9d", "pierce": "f6b04842", "pincer_clamp": "25243108", "planted_feet": "935a0c6a", "power_share": "7cafcc8b", "pressure_spur": "4a276d1a", "prototype_x": "65b48837", "quake": "7b223471", "quick_step": "93a3a1f4", "rally": "965bf891", "raw_power": "34a3e181", "raw_shard": "fd830ae1", "reap_the_rot": "42798196", "refresh": "ca9c9869", "regrowth_sac": "a22d7a6c", "repulsor_pulse": "57bbf7c5", "res_crosscurrent": "de896795", "res_ember_forge": "887ab73f", "res_frosted_ground": "0a3a6d1f", "res_greenhouse": "b307fa98", "res_miasma": "4ac1bf74", "res_open_circuit": "3061e271", "res_riptide_current": "1a7952a2", "res_static_field": "b4bfbb2f", "res_thin_air": "55af9c0a", "res_warp_field": "84afca3c", "restore": "b219dcc3", "rime_snare": "6809a0c2", "riposte": "fa663463", "riptide": "ca234b96", "rupture_fang": "ee39fae5", "sap_vein": "6439fd14", "sapper": "79ec1342", "seared_charge": "0c1f9fa4", "second_wind": "8d0a6ab7", "seep": "6e34e46b", "servo_oil": "2a268185", "shatter": "4f48d73f", "shatter_tc": "7c9816d5", "shield_bash": "da95d33c", "shield_wall": "27e045f2", "short_fuse": "06fb40f8", "shoulder_to_shoulder": "63ac8832", "showstopper": "b7070658", "sightline": "27a8b9d5", "siphon_field": "fcb96961", "siphon_slime": "2116e799", "sleight": "c3a6dd83", "smoke_step": "be3e07c1", "spare_parts_kit": "037cae50", "speed_trial": "9b44ee87", "spiked_plating": "5e36a090", "splash": "1caad143", "split_bolt": "c8394ab5", "stacked_deck": "2cb83a54", "stalk": "c0108505", "stand_firm": "6d532f2d", "static_field": "6ccdcf00", "static_lock": "46178bab", "stinger_tendril": "aa4d9394", "storm_heart": "52a16b98", "sure_thing": "59429472", "swap": "b956d478", "tag_team": "05d517de", "temper": "0795fb50", "thorns": "bb2ed30a", "tidal_surge": "661c4b4b", "tide_shell": "65f9e074", "undertow": "98780930", "venom_gland": "028c33fe", "virulence": "6b9b7ea8", "void_pull": "2cea0f04", "voltage_field": "e1998d57", "vortex_core": "aa86e7f3", "ward_blossom": "e769f3c5", "ward_core": "78f8d5be", "ward_electric": "08653e05", "ward_fire": "f01d1377", "ward_flux": "a50a04d2", "ward_ground": "3d045ed6", "ward_ice": "fb24b8a6", "ward_rock": "8c15eb5d", "ward_toxic": "48ddf0c1", "ward_water": "85875cfc", "wash_away": "5fff8a4a", "wraithfire": "2e355b4f" };
+const IMG_GOODS = { "affinity": "d797ebde", "all_nighter": "c6bf0e39", "amorphous_body": "47315506", "amped": "7452f3a5", "arc_capacitor": "a2557cc9", "ash_ledger": "01510ca2", "attune": "17c86dad", "attuned_core": "a32a6e8f", "backlash": "9d7f7b03", "bad_batch": "4777ac62", "bait": "4caf9d4d", "barnacle_bracer": "5f081c10", "bastion": "ff1e7b05", "bedrock_matrix": "f7fc4bfb", "berserk": "aa70918c", "blast_shield": "544c5056", "bloom_burst": "5f7fb524", "brace": "8fb8087d", "braced": "716f98ab", "breakthrough": "04d549bd", "bulwark": "c97c9e15", "capacitor": "c112d77e", "capacitor_bank": "c8616665", "cash_out": "f0886708", "catchwire": "309166aa", "charge": "3bacb30d", "charged_wiring": "f079d09c", "chitin_scale": "83ba2550", "cinderbrand": "6ae0fd63", "cleanse": "4ef4f0c2", "conduit_tc": "69599e92", "contagion": "d2e3b7cc", "corrode": "b54b62f6", "corrosive_reservoir": "cbc9a03c", "counter": "06b20280", "cover": "2ecb2322", "crashing_wave": "5c5b58a8", "crushing_tide": "3b50449d", "crystal_spike_trio": "eb4a21c7", "current_rider": "03d2240b", "dead_reckoning": "67a7ef52", "dewburst": "169103b5", "discharge": "af96bd80", "double_cell": "a32cc1c7", "double_time": "39b2fa5b", "dynamo": "7afd246d", "early_bloom": "47453d96", "elem_block": "bc132ab9", "elem_surge": "d0f7701f", "ember_plating": "60a5fe65", "encore": "981dff44", "expiration_date": "b083c441", "faultline_talon": "39647388", "feed_the_fire": "9d9b8143", "fester": "ae392aea", "field_multitool": "37e22bb9", "field_rig": "48a9c260", "finish": "fa13c33d", "finisher": "94486bf5", "flanker": "81e8d25f", "flashpoint": "1c9bca36", "flux_cell": "30a1da1b", "focus": "d8f1cb2a", "focusing_prism": "25e2e52b", "follow_up": "cf5df7b1", "for_the_fallen": "f4643b73", "frame-elsewhere": "f80cf052", "frame-grudge": "665fbf30", "frame-honeybane": "f4c96af2", "frame-kelvin": "5b27d78e", "frame-morewatt": "5aa9da98", "frame-motherwall": "65e7c1ee", "frame-offbrand": "8fc4c2c4", "frontliner": "b335f409", "frost_lining": "97fa5883", "full_tank": "1f85405b", "furnace_heart": "458dc3af", "gambler": "bc70c524", "gel_membrane": "3c49fb8f", "glass_cannon": "f82e2952", "guard_break": "c592a44a", "gyro_stabilizer": "602797d5", "hair_trigger": "87d22e3a", "handoff": "042a57f3", "heavy_blow": "b97aea9a", "hit_and_run": "a35cf983", "hold_the_line": "ce839f25", "honed_edge": "33c14f71", "house_rules": "53608333", "hunter_optics": "eb4cfc6b", "impact_studs": "9450d668", "inferno_lash": "32d31852", "intercept": "5339dfc6", "kindle": "c7cb3c36", "last_stand": "3b8651fa", "late_bloom": "27e56fee", "ley_line": "7b507f90", "linger": "848918cb", "lucky_draw": "ed30c6dd", "mantle_gel": "81153f20", "mark": "baab6ce4", "mend": "a62091bd", "mireblight": "86e43289", "miswire": "bbfa213c", "nacre_pearl": "79d617b1", "nectar_heart": "e5a400f1", "nematocyst": "c7daed76", "nothing_left_to_lose": "2c9ee9f4", "noxious_cloud": "ea58f730", "on_a_roll": "f5b052ab", "open_stance": "1b94f899", "overcharge": "74842ca1", "overclock": "6e0c3750", "overclock_chip": "ff473eda", "overdraft": "b44a5e80", "pace_trade": "cf81ebfa", "perfect_block": "0ba8269f", "permafrost_shell": "92909614", "phase_swap_tc": "097c2b9d", "pierce": "f6b04842", "pincer_clamp": "25243108", "planted_feet": "935a0c6a", "power_share": "7cafcc8b", "pressure_spur": "4a276d1a", "prototype_x": "65b48837", "quake": "7b223471", "quick_step": "93a3a1f4", "rally": "965bf891", "raw_power": "34a3e181", "raw_shard": "fd830ae1", "reap_the_rot": "42798196", "refresh": "ca9c9869", "regrowth_sac": "a22d7a6c", "repulsor_pulse": "57bbf7c5", "res_crosscurrent": "de896795", "res_ember_forge": "887ab73f", "res_frosted_ground": "0a3a6d1f", "res_greenhouse": "b307fa98", "res_miasma": "4ac1bf74", "res_open_circuit": "3061e271", "res_riptide_current": "1a7952a2", "res_static_field": "b4bfbb2f", "res_thin_air": "55af9c0a", "res_warp_field": "84afca3c", "restore": "b219dcc3", "rime_snare": "6809a0c2", "riposte": "fa663463", "riptide": "ca234b96", "rupture_fang": "ee39fae5", "sap_vein": "6439fd14", "sapper": "79ec1342", "seared_charge": "0c1f9fa4", "second_wind": "8d0a6ab7", "seep": "6e34e46b", "servo_oil": "2a268185", "shatter": "4f48d73f", "shatter_tc": "7c9816d5", "shield_bash": "da95d33c", "shield_wall": "27e045f2", "short_fuse": "06fb40f8", "shoulder_to_shoulder": "63ac8832", "showstopper": "b7070658", "sightline": "27a8b9d5", "siphon_field": "fcb96961", "siphon_slime": "2116e799", "sleight": "c3a6dd83", "smoke_step": "be3e07c1", "spare_parts_kit": "037cae50", "speed_trial": "9b44ee87", "spiked_plating": "5e36a090", "splash": "1caad143", "split_bolt": "c8394ab5", "stacked_deck": "2cb83a54", "stalk": "c0108505", "stand_firm": "6d532f2d", "static_field": "6ccdcf00", "static_lock": "46178bab", "stinger_tendril": "aa4d9394", "storm_heart": "52a16b98", "sure_thing": "59429472", "swap": "b956d478", "tag_team": "05d517de", "temper": "0795fb50", "thorns": "bb2ed30a", "tidal_surge": "661c4b4b", "tide_shell": "65f9e074", "undertow": "98780930", "venom_gland": "028c33fe", "virulence": "6b9b7ea8", "void_pull": "2cea0f04", "voltage_field": "e1998d57", "vortex_core": "aa86e7f3", "ward_blossom": "e769f3c5", "ward_core": "78f8d5be", "ward_electric": "08653e05", "ward_fire": "f01d1377", "ward_flux": "a50a04d2", "ward_ground": "3d045ed6", "ward_ice": "fb24b8a6", "ward_rock": "8c15eb5d", "ward_toxic": "48ddf0c1", "ward_water": "85875cfc", "wash_away": "5fff8a4a", "wraithfire": "2e355b4f" };
 const IMG_MAP = {
     "img/cards/amorphous_body.png": "img/cards/amorphous_body.webp?v=32b78058",
     "img/cards/arc_capacitor.png": "img/cards/arc_capacitor.webp?v=e03a6d7e",
@@ -13047,7 +13047,7 @@ const CARD_ICON_COL = { thorns: "#4fd8ff", spiked_plating: "#4fd8ff", braced: "#
     last_stand: "#ff5d8f", finisher: "#ff5d8f", lucky_draw: "#ffe733", sleight: "#ffe733", stacked_deck: "#ffe733", second_wind: "#ffe733", encore: "#ff9df0", showstopper: "#ff9df0", full_tank: "#4df0ff", sapper: "#ffb347" };
 const CARD_ICON_CHANCE = "#ffe733";
 const CARD_ICON_BORROW = { current_rider: "quick_step", crashing_wave: "repulsor_pulse", riposte: "counter", dynamo: "charged_wiring", split_bolt: "elem_surge", ley_line: "focus", full_tank: "charged_wiring",
-    crushing_tide: "type:crushing", seep: "venom_gland", fester: "mireblight", linger: "speed_trial", contagion: "siphon_slime", corrode: "corrosive_reservoir", virulence: "amorphous_body", noxious_cloud: "siphon_field",
+    crushing_tide: "type:crushing", seep: "venom_gland", fester: "mireblight", linger: "speed_trial", expiration_date: "speed_trial", bad_batch: "corrosive_reservoir", contagion: "siphon_slime", corrode: "corrosive_reservoir", virulence: "amorphous_body", noxious_cloud: "siphon_field",
     splash: "dewburst", undertow: "vortex_core", wash_away: "second_wind", riptide: "repulsor_pulse", elem_block: "perfect_block", tidal_surge: "siphon_field", double_time: "encore",
     charge: "quick_step", breakthrough: "repulsor_pulse", inferno_lash: "cinderbrand", flashpoint: "furnace_heart", feed_the_fire: "cinderbrand", nothing_left_to_lose: "seared_charge", kindle: "power_surge", conduit_tc: "charged_wiring", attune: "attuned_core", static_field: "voltage_field",
     capacitor: "capacitor_bank", discharge: "storm_heart", mark: "hunter_optics", finish: "finisher", pierce: "pressure_spur", stalk: "flanker", shatter_tc: "shatter", swap: "tag_team", smoke_step: "hit_and_run",
@@ -13253,7 +13253,7 @@ const CARD_MAKERS = {
         gear: "rime_snare pincer_clamp raw_shard focusing_prism gyro_stabilizer hunter_optics split_bolt flanker follow_up finisher",
         W: [284, 277, 219, 684, 500, 951, 951, 951, 951, 1000, 951, 951, 969, 951, 969, 1062, 1031, 1047, 1078, 875, 844, 1063, 1066, 281, 837, 984, 812, 1371, 1133, 1047, 972, 1047, 1019, 1046, 936, 1035, 1000, 1625, 1062, 1062, 999] },
     honeybane: { name: "Honeybane", does: "POISONS AND HEALS", say: "The cure is sold separately.", size: 23, room: 190, ls: -0.01, light: true, lower: true, k: "#3f8f0a", col: "#d98a0c",
-        deck: "contagion seep fester linger corrode virulence noxious_cloud mend cleanse restore bloom_burst wash_away rally reap_the_rot handoff late_bloom early_bloom res_miasma res_greenhouse",
+        deck: "contagion seep fester linger expiration_date bad_batch corrode virulence noxious_cloud mend cleanse restore bloom_burst wash_away rally reap_the_rot handoff late_bloom early_bloom res_miasma res_greenhouse",
         gear: "venom_gland corrosive_reservoir mireblight siphon_field sap_vein nectar_heart dewburst siphon_slime regrowth_sac nematocyst crystal_spike_trio attuned_core",
         W: [250, 378, 260, 530, 359, 660, 494, 600, 570, 640, 534, 610, 540, 600, 610, 800, 710, 725, 770, 644, 619, 769, 806, 430, 545, 780, 632, 914, 782, 774, 686, 774, 756, 605, 699, 740, 801, 1120, 808, 749, 626, 580, 638, 528, 638, 533, 412, 640, 628, 326, 335, 648, 364, 892, 628, 567, 638, 638, 495, 452, 369, 629, 570, 827, 585, 601, 486] },
     elsewhere: { name: "ELSEWHERE", does: "MOVES THINGS", say: "You were never here.", size: 19, room: 188, ls: -0.05, light: true, k: "#6b2bff", col: "#7a3cff",
@@ -16253,6 +16253,10 @@ function _deckFitTags(id) {
         return { makes, wants };
     if (d.status && DECK_FIT_STATUS.indexOf(d.status) >= 0)
         makes.push(d.status);
+    if (d.dump)
+        makes.push("dump");
+    if (d.expire)
+        wants.push("dump");
     if (d.virulent || d.cloud || d.contagion)
         makes.push("poison");
     if (d.splash)
@@ -36936,9 +36940,11 @@ const CARD_CHANCE = {
     overcharge: { name: "OVERCHARGE", role: "sniper", attack: true, mult: 2, rest: 1, tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> {{double}} damage. <<But:>> it gets {{no}} order next round." },
     cover: { name: "COVER", role: "camper", self: true, cover: true, tgt: "An ally beside it", shape: "ring", face: "<<Until its next turn:>> take the next hit on an ally beside it." },
     crushing_tide: { name: "CRUSHING TIDE", tc: 5, el: "water", role: null, cost: 2, own: true, all: true, tide: 0.25, knock: 0.5, tgt: "Every enemy", shape: "all", face: "Hit every enemy: {{half}} its basic hit, Crushing. {{50%}} chance each: [[PUSH]] {{1 hex}}." },
-    seep: { name: "SEEP", tc: 5, el: "toxic", role: null, cost: 1, attack: true, mult: 1, status: "poison", turns: 2, tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> each enemy hit is [[POISONED]] for {{2 turns}}." },
+    seep: { name: "SEEP", tc: 5, el: "toxic", role: null, cost: 1, attack: true, mult: 1, status: "poison", turns: 2, dump: 1, tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> each enemy hit is [[POISONED]] {{2 turns}}. [[DUMP]] {{1}} card of their deck." },
     fester: { name: "FESTER", tc: 5, el: "toxic", role: null, cost: 1, attack: true, mult: 1.5, cond: "status", tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> {{+50%}} damage to an enemy with any harmful status." },
-    linger: { name: "LINGER", tc: 5, el: "toxic", role: null, cost: 1, target: true, linger: 1, tgt: "1 enemy", shape: "one", face: "Every harmful status on the enemy lasts {{1 turn}} longer." },
+    linger: { name: "LINGER", tc: 5, el: "toxic", role: null, cost: 1, target: true, linger: 1, dump: 3, tgt: "1 enemy", shape: "one", face: "Each harmful status on the enemy: {{1 turn}} longer, and [[DUMP]] {{1}} card, up to {{3}}." },
+    expiration_date: { name: "EXPIRATION DATE", tc: 5, el: "toxic", role: null, cost: 2, attack: true, mult: 1, expire: 0.05, expireMax: 0.6, tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> {{+5%}} damage for each card in the enemy's discard pile, up to {{+60%}}." },
+    bad_batch: { name: "BAD BATCH", tc: 5, el: "toxic", role: null, cost: 3, self: true, now: true, dump: 3, tgt: "The enemy's deck", shape: "one", face: "[[DUMP]] {{3}}: the top {{3}} cards of the enemy's deck go to their discard pile." },
     contagion: { name: "CONTAGION", tc: 5, el: "toxic", role: null, cost: 2, target: true, contagion: true, turns: 2, tgt: "1 poisoned enemy", shape: "area", face: "Every enemy beside the poisoned one is [[POISONED]] for {{2 turns}}." },
     corrode: { name: "CORRODE", tc: 5, el: "toxic", role: null, cost: 2, attack: true, mult: 1, status: "shred", turns: 2, tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> each enemy hit is [[SHREDDED]] for {{2 turns}}." },
     virulence: { name: "VIRULENCE", tc: 5, el: "toxic", role: null, cost: 2, own: true, self: true, virulent: 3, turns: 2, tgt: "Itself", shape: "self", face: "<<Next {{3 turns}}:>> each enemy it hits is [[POISONED]] for {{2 turns}}." },
@@ -39335,9 +39341,9 @@ function _cbDiscardOf(H) {
 function cardBattlePiles() {
     if (!cardBattleDeckOn() || !cardBattleOneHand() || _cb.en.gives)
         return null;
-    const D = _cbDiscardOf(_cb), deck = _cbPileLeft(_cb), raise = Math.max(0, _cb.tc.draw | 0) + (_cbHolderWorn(_cb, "sleight") ? 1 : 0), dull = _cb.tc.dull.length + _cb.en.dull.length;
+    const D = _cbDiscardOf(_cb), deck = _cbPileLeft(_cb), raise = Math.max(0, _cb.tc.draw | 0) + (_cbHolderWorn(_cb, "sleight") ? 1 : 0), dull = _cb.tc.dull.length + _cb.en.dull.length, back = (_cb.tc.back || []).length;
     const want = Math.max(0, _cbInstLevel() + raise + _cbOpenDraw() - ((_cb.debt || 0) > 0 ? 1 : 0)) + dull;
-    return { deck, discard: D.energy.length + D.tactic.length, energy: D.energy, tactic: D.tactic, burned: cardBurnList(_cb), burnedN: (_cb.tc.gone || []).length, want, state: !deck ? "empty" : deck < want ? "low" : "ok", debt: _cb.debt || 0, hand: _cbPileHandN(_cb), max: _cbHandMax(_cb) };
+    return { deck: deck + back, discard: D.energy.length + D.tactic.length, energy: D.energy, tactic: D.tactic, burned: cardBurnList(_cb), burnedN: (_cb.tc.gone || []).length, want, state: !(deck + back) ? "empty" : deck + back < want ? "low" : "ok", debt: _cb.debt || 0, hand: _cbPileHandN(_cb), max: _cbHandMax(_cb) };
 }
 function _cbShuffleCheck() {
     const E = _cb.en, T = _cb.tc;
@@ -39355,20 +39361,25 @@ function _cbShuffleCheck() {
         T.hand = T.hand.filter(id => id !== "shuffle");
 }
 function _cbShuffleBack() { const E = _cb.en, T = _cb.tc; _cbEnUnmade(); _cbPileShuffle(_cb, E.pool, T.pool.concat(T.used)); E.used = []; T.used = []; T.hand = T.hand.filter(id => id !== "shuffle"); }
-function _cbTcSpend(id, burn) { const T = _cb.tc, i = T.hand.indexOf(id); if (i < 0)
+function _cbTcSpend(id, way) { const T = _cb.tc, i = T.hand.indexOf(id); if (i < 0)
     return false; T.hand.splice(i, 1); if (id !== "shuffle") {
-    if (burn)
+    if (cardWayBurns(way))
         cardBurnAdd(_cb, id);
+    else if (way === "refill")
+        (T.back = T.back || []).push(id);
     else
         T.used.push(id);
     _cbShuffleCheck();
     _cbMarketUse(marketTacticKey(id), 1);
 } return true; }
-function _cbTcBack(id, burnt) { if (!id)
-    return; const T = _cb.tc, i = T.used.lastIndexOf(id); if (burnt)
+function _cbTcBack(id, way) { if (!id)
+    return; const T = _cb.tc; if (cardWayBurns(way))
     cardBurnBack(_cb, id);
-else if (i >= 0)
-    T.used.splice(i, 1); T.hand.push(id); _cbShuffleCheck(); if (id !== "shuffle")
+else {
+    const L = way === "refill" ? T.back || [] : T.used, i = L.lastIndexOf(id);
+    if (i >= 0)
+        L.splice(i, 1);
+} T.hand.push(id); _cbShuffleCheck(); if (id !== "shuffle")
     _cbMarketUse(marketTacticKey(id), -1); }
 function _cbDeckCards(f, all) {
     const acted = !!(_cb.turn && _cb.acted && _cbSpent(f)), yours = !!_cb.turn && (_cb.turn.who === "you" || _cb.turn.who === "act"), role = _cbRole(f), col = _cbCol(f), out = [], T = _cb.tc;
@@ -39589,6 +39600,7 @@ finally {
     _cb.modOn--;
 } }
 function _cbModHit(source, target, m, raw) {
+    cardDumpHit(source, m && m.typed ? m.list : [m]);
     if (m && m.typed) {
         const plain = m.list.some(C => C.raw && !C.off);
         for (const C of m.list)
@@ -40108,6 +40120,8 @@ function _cbModsMerge(L, target, source, hit) {
             o.mult *= m.mult;
         if (m.pyre && on)
             o.mult *= cardPyreMult(m, source);
+        if (m.expire && on)
+            o.mult *= cardExpireMult(m, source);
         if (m.cond === "status" && on && m.mult > 1)
             o.cond = "status";
         if (m.w !== undefined)
@@ -40260,6 +40274,8 @@ function _cbTcPlace(f, id, target, on) {
         return say("NO ALLY BESIDE IT");
     if (C.reap && pick && !_cbHarmN(pick))
         return say("NOTHING TO REAP");
+    if (C.dump && C.self && cardDumpWhy(f))
+        return say(cardDumpWhy(f));
     if (C.ash) {
         if (_cbSpent(f))
             return say(_cbTurnSay(f));
@@ -40302,7 +40318,7 @@ function _cbTcPlace(f, id, target, on) {
         _cbEnRefund(f, paid);
         return say("NO ENERGY ON IT TO MOVE");
     }
-    if (!_cbTcSpend(id, !!way)) {
+    if (!_cbTcSpend(id, way)) {
         _cbEnRefund(f, paid);
         return say("NOT IN THE HAND");
     }
@@ -40316,7 +40332,7 @@ function _cbTcPlace(f, id, target, on) {
         _cb.tcBase.set(f, _cbTcMarksOf(f));
     if (C.attack) {
         _cbTcMarks(f, C, onK);
-        what = C.name + cardWaySay(C) + (C.fed ? " \u00b7 " + _cbDullName(C.fed.kind, C.fed.id) + " BURNED, +" + Math.round((C.mult - 1) * 100) + "%" : "") + (C.pyre ? " \u00b7 +" + Math.round((cardPyreMult(C, f) - 1) * 100) + "%" : "") + " \u00b7 ON ITS " + (onK === "basic" ? "NEXT BASIC HIT" : _CB_ON_WORDS[onK]);
+        what = C.name + cardWaySay(C) + (C.fed ? " \u00b7 " + _cbDullName(C.fed.kind, C.fed.id) + " BURNED, +" + Math.round((C.mult - 1) * 100) + "%" : "") + (C.pyre ? " \u00b7 +" + Math.round((cardPyreMult(C, f) - 1) * 100) + "%" : "") + (C.expire ? " \u00b7 +" + Math.round((cardExpireMult(C, f) - 1) * 100) + "% NOW" : "") + " \u00b7 ON ITS " + (onK === "basic" ? "NEXT BASIC HIT" : _CB_ON_WORDS[onK]);
         word(f, C.way === "over" ? "OVERLOADED" : C.name, elCol);
         if (C.shortFuse && f._cbMods.filter(m => m.on === "move" && m.C.shortFuse).length === 1) {
             const k = _cbOrderRefund(f, "move", 1);
@@ -40383,6 +40399,10 @@ function _cbTcPlace(f, id, target, on) {
         }
         if (C.virulent)
             word(f, "VIRULENT", elCol);
+        if (C.dump) {
+            const n = cardDump(f, C.dump, C.name);
+            what = C.name + " \u00b7 " + n + (n === 1 ? " CARD" : " CARDS") + " OF THEIR DECK DUMPED";
+        }
         if (C.cloud) {
             let n = 0;
             for (const e of live)
@@ -40443,7 +40463,8 @@ function _cbTcPlace(f, id, target, on) {
                     pick[k] += N * C.linger;
                     n++;
                 }
-            what = "LINGER \u00b7 " + n + (n === 1 ? " STATUS" : " STATUSES") + " A TURN LONGER";
+            const d = C.dump ? cardDump(f, Math.min(C.dump, n), C.name) : 0;
+            what = "LINGER \u00b7 " + n + (n === 1 ? " STATUS" : " STATUSES") + " A TURN LONGER" + (d ? " \u00b7 " + d + (d === 1 ? " CARD" : " CARDS") + " DUMPED" : "") + cardWaySay(C);
             word(pick, "LINGER", elCol);
         }
         if (C.contagion) {
@@ -40455,7 +40476,7 @@ function _cbTcPlace(f, id, target, on) {
                     if (typeof statusComboSay === "function")
                         statusComboSay(e, "contagion");
                 }
-            what = "CONTAGION \u00b7 " + n + (n === 1 ? " ENEMY" : " ENEMIES") + " POISONED";
+            what = "CONTAGION \u00b7 " + n + (n === 1 ? " ENEMY" : " ENEMIES") + " POISONED" + cardWaySay(C);
         }
         if (C.line) {
             const d = Math.atan2(pick.y - f.y, pick.x - f.x);
@@ -40749,7 +40770,7 @@ function _cbTcSelf(f, C, live, mates, word) {
 const _CB_TC_MARKS = ["_cbSureNext", "_cbMods", "_cbMod", "_cbModHold", "_cbBlock", "_blockUntil", "_cbPerfect", "_cbCounter", "_cbBrand", "_cbFocus", "_cbCover", "_cbVirulent", "_cbIntercept", "_cbBraceUntil", "_cbBast", "_cbBastN", "_cbRoll", "_cbDms", "_cbOpenStance", "_cbCatchwire", "_cbHairR", "_cbHairOk", "_cbLateR", "_cbSightR", "_cbRootedR", "_cbRigDebt"];
 _cb.tcPlaced = [];
 _cb.tcBase = new Map();
-function _cbTcPlacedClear() { _cb.tcPlaced = []; _cb.tcBase = new Map(); _cbEnNwClear(); }
+function _cbTcPlacedClear() { cardRefillFlush(_cb); _cb.tcPlaced = []; _cb.tcBase = new Map(); _cbEnNwClear(); }
 function _cbTcKeeps(C) { return !!C && (!!C.attack || (!!C.self && !C.rally && !C.wash && !C.refresh && !C.cloud && !C.now)); }
 function _cbTcMarksOf(f) { const o = {}; for (const k of _CB_TC_MARKS)
     o[k] = Array.isArray(f[k]) ? f[k].slice() : f[k]; return o; }
@@ -40892,7 +40913,7 @@ function cardBattleTcRefund(f, id) {
         _cbEnRefund(f, r.paid, true);
     if (r.inst > 0 && _cb.inst)
         _cb.inst.level = Math.min(INSTINCT.top, _cb.inst.level + r.inst);
-    _cbTcBack(id, !!r.way);
+    _cbTcBack(id, r.way);
     if (r.fed && cardBurnBack(_cb, r.fed.id))
         (r.fed.kind === "energy" ? _cb.en.hand : _cb.tc.hand).push(r.fed.id);
     instinctUnaction(f, "chance", id);
@@ -43959,15 +43980,17 @@ const CARD_WAYS = {
     flashpoint: { cheap: false, over: { turns: 3 }, say: "both statuses for 3 turns", face: "<<On a [[BURNING]] enemy:>> [[SHREDDED]] {{3 turns}}, fire spreads. Each burns {{1}} deck card." },
     feed_the_fire: { cheap: false, over: { feed: [0.9, 1.3] }, say: "+90%, or +130%", face: "<<This attack:>> burn a card in your hand for {{+90%}} damage, {{+130%}} if it was a FIRE card." },
     nothing_left_to_lose: { cheap: true, over: { pyre: 0.15, pyreMax: 0.9 }, say: "+15% each, up to +90%", face: "<<This attack:>> {{+15%}} damage for each card you have burned this battle, up to {{+90%}}." },
+    seep: { refill: true }, fester: { refill: true }, linger: { refill: true }, contagion: { refill: true }, corrode: { refill: true }, virulence: { refill: true }, noxious_cloud: { refill: true }, expiration_date: { refill: true },
 };
-const CARD_WAY_WORD = { cheap: "CHEAP", over: "OVERLOADED" };
+const CARD_WAY_WORD = { cheap: "CHEAP", over: "OVERLOADED", refill: "REFILL" };
+function cardWayBurns(way) { return way === "cheap" || way === "over"; }
 function cardWaysOn() { return typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && cardBattleOneHand(); }
 function cardWays(id) { return cardWaysOn() && Object.prototype.hasOwnProperty.call(CARD_WAYS, id) ? CARD_WAYS[id] : null; }
-function cardWay(id) { const W = cardWays(id), T = _cb.tc, w = W && T && T.way ? T.way[id] : null; return w === "over" || (w === "cheap" && W.cheap) ? w : ""; }
+function cardWay(id) { const W = cardWays(id), T = _cb.tc, w = W && T && T.way ? T.way[id] : null; return w && W[w] ? w : ""; }
 function _cwPlanning() { return _cb.phase === "on" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing; }
 function cardWaySet(id, way) {
     const W = cardWays(id), T = _cb.tc;
-    if (!W || !_cwPlanning() || T.hand.indexOf(id) < 0 || (way === "cheap" && !W.cheap) || cardWay(id) === way)
+    if (!W || !_cwPlanning() || T.hand.indexOf(id) < 0 || (way && !W[way]) || cardWay(id) === way)
         return false;
     if (!T.way)
         T.way = {};
@@ -43982,9 +44005,9 @@ function cardWaySet(id, way) {
 }
 function _cwReset(id) { if (_cb.tc && _cb.tc.way)
     delete _cb.tc.way[id]; }
-function cardWayCost(way, n) { return way === "cheap" ? Math.max(0, n - 1) : n; }
+function cardWayCost(way, n) { return way === "cheap" ? Math.max(0, n - 1) : way === "refill" ? n + 1 : n; }
 function cardWayCard(id, way) { const C = CARD_CHANCE[id], W = C && way && Object.prototype.hasOwnProperty.call(CARD_WAYS, id) ? CARD_WAYS[id] : null; return !W ? C : Object.assign({}, C, way === "over" ? W.over : null, { base: C, way }, way === "over" ? { fx: cardFacePlain(W.face) } : null); }
-function cardWaySay(C) { return C && C.way ? " \u00b7 " + CARD_WAY_WORD[C.way] + ", BURNED" : ""; }
+function cardWaySay(C) { return C && C.way ? " \u00b7 " + CARD_WAY_WORD[C.way] + (cardWayBurns(C.way) ? ", BURNED" : ", BACK INTO THE DECK") : ""; }
 function _cbHolderOf(u) { return _cb.rob && _cb.foes && _cb.foes.indexOf(u) >= 0 ? _cb.rob : _cb; }
 function cardBurned(H) { return H && H.tc ? H.tc.burned | 0 : 0; }
 function cardBurnAdd(H, id) { const T = H.tc; (T.gone = T.gone || []).push(id); T.burned = (T.burned | 0) + 1; }
@@ -44023,6 +44046,51 @@ function cardFlashBurn(source) {
     return L.length;
 }
 function cardPyreMult(C, source) { return C.pyre > 0 ? 1 + Math.min(C.pyreMax, C.pyre * cardBurned(_cbHolderOf(_cbFrom(source)))) : 1; }
+function cardRefillIn(H, id) {
+    const P = _cbPileSync(H), k = Math.floor(_cbRnd() * (P.length + 1));
+    let n = 0;
+    for (let i = 0; i < k; i++)
+        if (P[i] === "t")
+            n++;
+    P.splice(k, 0, "t");
+    H.tc.pool.splice(n, 0, id);
+}
+function cardRefillFlush(H) { const T = H && H.tc; if (!T || !T.back || !T.back.length)
+    return; const L = T.back; T.back = []; for (const id of L)
+    cardRefillIn(H, id); }
+function cardDumpTop(H, n) {
+    if (!H || !H.en || !H.tc || H.en.gives)
+        return [];
+    const P = _cbPileSync(H), out = [];
+    for (let i = 0; i < n && P.length; i++) {
+        const e = P.pop() === "e", id = e ? H.en.pool.pop() : H.tc.pool.pop();
+        (e ? H.en.used : H.tc.used).push(id);
+        out.push(_cbDullName(e ? "energy" : "tactic", id));
+    }
+    return out;
+}
+function cardFoeDeck(u) { return !cardWaysOn() ? null : _cb.foes && _cb.foes.indexOf(u) >= 0 ? _cb : _cb.rob || null; }
+function cardDump(source, n, name) {
+    const H = cardFoeDeck(source), L = n > 0 ? cardDumpTop(H, n) : [];
+    if (!L.length)
+        return 0;
+    const mine = H !== _cb, w = L.length + (L.length === 1 ? " CARD" : " CARDS");
+    _cbLogAdd(name + " \u00b7 " + w + " OF " + (mine ? H.name + "'S" : "YOUR") + " DECK DUMPED \u00b7 " + L.join(", "), mine ? "you" : "foe");
+    if (typeof floatingTexts !== "undefined")
+        floatingTexts.push({ world: true, x: source.x, y: source.y, text: (mine ? "" : "YOUR DECK: ") + w + " DUMPED", color: "#a8ff4a", size: 14, life: 80, vy: -0.04 });
+    return L.length;
+}
+function cardDumpHit(source, L) {
+    const D = L.filter(C => C && C.dump > 0 && !C.off), T = _cb.turn;
+    if (!D.length || !source || (_cb.dumpAt && _cb.dumpAt.T === T && _cb.dumpAt.u === source))
+        return 0;
+    _cb.dumpAt = { T, u: source };
+    return cardDump(source, D.reduce((n, C) => n + C.dump, 0), D[0].name);
+}
+function cardDumpWhy(f) { const H = cardFoeDeck(f); return !H || !H.en || H.en.gives ? "THIS ENEMY HAS NO DECK" : !_cbPileLeft(H) ? "THE ENEMY'S DECK IS EMPTY" : ""; }
+function cardDiscardN(H) { if (!H)
+    return 0; const D = _cbDiscardOf(H); return D.energy.length + D.tactic.length; }
+function cardExpireMult(C, source) { return C.expire > 0 ? 1 + Math.min(C.expireMax, C.expire * cardDiscardN(cardFoeDeck(_cbFrom(source)))) : 1; }
 function cardFeedArm(f, id, foe, on, say) {
     const P = _cb.ashPick;
     if (P && P.id === id && P.f === f && P.on === on && P.round === _cb.round) {
@@ -44089,8 +44157,8 @@ function cardWaysHTML(id, f) {
     else
         n = tacticCost(id);
     const b = (way, name, what, c, off) => '<button type="button" class="cw-b ' + (way || "normal") + (now === way ? " on" : "") + '" data-way="' + way + '" aria-pressed="' + (now === way) + '"' + (off ? " disabled" : "") + "><b>" + name + '</b><i>' + (c ? c : "FREE") + "</i><span>" + what + "</span></button>";
-    return '<div class="cw-row" role="group" aria-label="How to play it">' + b("", "NORMAL", "then to your discard pile", n) + (W.cheap ? b("cheap", "CHEAP", n > 0 ? "1 energy less, <u>card burned</u>" : "it is free already", cardWayCost("cheap", n), !(n > 0)) : "")
-        + b("over", "OVERLOAD", W.say + ", <u>card burned</u>", n) + "</div>";
+    return '<div class="cw-row" role="group" aria-label="How to play it">' + b("", "NORMAL", "then to your discard pile", n) + (W.refill ? b("refill", "REFILL", "1 energy more, back into your deck", cardWayCost("refill", n)) : "") + (W.cheap ? b("cheap", "CHEAP", n > 0 ? "1 energy less, <u>card burned</u>" : "it is free already", cardWayCost("cheap", n), !(n > 0)) : "")
+        + (W.over ? b("over", "OVERLOAD", W.say + ", <u>card burned</u>", n) : "") + "</div>";
 }
 function cardWaysWire(el, id) {
     const R = el && el.querySelector ? el.querySelector(".cw-row") : null;
@@ -44108,11 +44176,11 @@ function cardWayFace(d, id) {
         return;
     d.classList.add("cf-way-" + w);
     const g = d.querySelector(".fc-cost b");
-    if (g && w === "cheap") {
+    if (g && w !== "over") {
         const n = cardWayCost(w, tacticCost(id));
         g.textContent = n ? String(n) : "FREE";
-        if (!n && g.parentNode.classList)
-            g.parentNode.classList.add("free");
+        if (g.parentNode.classList)
+            g.parentNode.classList.toggle("free", !n);
     }
     const x = d.querySelector(".fc-fx"), fc = CARD_WAYS[id].face;
     if (x && w === "over")
@@ -50500,6 +50568,7 @@ const CARD_WORDS = {
     ROOTED: "it cannot walk. It can still attack.",
     SHIELDED: "the shield is used up before its health.",
     BLOCK: "halves physical damage. Element damage gets through.",
+    DUMP: "moves the top card of the enemy's deck to their discard pile. They lose it unplayed.",
     PUSH: "moves an enemy away. Bosses do not move.",
     PULL: "moves an enemy closer. Bosses do not move.",
     DEFEATED: "out of the battle, whatever its health."
@@ -50523,14 +50592,16 @@ const CARD_INFO_TACTIC = {
     tag_team: ["The bonus goes to whoever hits next. The fastest follower attacks first.", "A fast follower tags for a strong one", "It attacks last"],
     overcharge: ["It doubles the energy bonus too, so load an Ultimate with energy first.", "The hit ends the fight", "You need that follower next round"],
     cover: ["The ally takes nothing at all, element damage included. The hit lands on this follower.", "A healthy follower stands by a hurt one", "It is hurt too"],
-    seep: () => ["A follower's own status lands only " + _ciOdds() + " of the time. A card's status always lands.", "On their hardest hitter, before it attacks", "It is POISONED already"],
+    seep: () => ["A follower's own status lands only " + _ciOdds() + " of the time. A card's status always lands. The DUMP is 1 card an attack, however many it hits.", "On their hardest hitter, before it attacks", "It is POISONED already"],
     fester: ["Any harmful status counts, and it can come from another card on the same round.", "An ally puts a status on it first", "The enemy has no status: no bonus"],
-    linger: ["One card, all its statuses. Stack two or three on one enemy, then play this.", "It carries two or more statuses", "It carries no status"],
+    linger: ["It is the follower's whole turn. Three statuses on one enemy: each lasts longer, and 3 of their cards are gone.", "It carries two or more statuses", "It carries no status"],
     contagion: ["The poison needs a start: hit one enemy with SEEP, then spread it.", "Enemies stand side by side", "They stand apart"],
     corrode: ["The +25% is for your whole squad, so attack with this follower first.", "The others attack the same enemy after it", "It attacks last"],
     virulence: ["Every enemy it hits, every time. An attack that hits many poisons them all.", "Its Secondary hits several enemies", "The battle is nearly over"],
     noxious_cloud: ["It counts from where the follower stands. Walk in one round, play it the next.", "Two or more enemies are close", "Only one is in the cloud: SEEP is cheaper"],
     reap_the_rot: ["It takes the statuses off, so you gain energy but the enemy recovers.", "The enemy is about to fall anyway", "You still need those statuses on it"],
+    expiration_date: ["Every card they play or lose fills their discard pile, so it grows by itself. SEEP, LINGER and BAD BATCH fill it faster.", "Late in the battle, on your hardest hitter", "The battle has just begun"],
+    bad_batch: ["It is the follower's whole turn. You see which cards they lost in the battle log.", "Nobody is in reach yet", "You can finish an enemy this round"],
     crushing_tide: ["It reaches every enemy at any distance: no walking and no aiming.", "There are three or more enemies", "One enemy is left: a basic hit does more"],
     splash: ["The enemy you hit is not SOAKED, only those beside it. Electric, ice and toxic hits then do +25% to them.", "An electric, ice or toxic ally attacks next", "The enemy stands alone"],
     undertow: ["It works before anyone attacks, so an enemy out of reach is in reach this round.", "Your Brawlers cannot reach it", "It would land beside a hurt follower"],
@@ -50880,7 +50951,7 @@ function cardInfo(c) {
     return { name, how: _ciHow(c), know: t[0] || "", good: t[1] || "", bad: t[2] || "", inst: _ciInstinct(c, face), words: words.slice(0, c.k === "attack" || t[0].length > 95 ? 1 : 2) };
 }
 function _ciEsc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-function _ciHi(s) { return _ciEsc(s).replace(/\b(POISONED|SOAKED|BURNING|SHREDDED|SLOWED|STUNNED|GLITCHED|BLINDED|ROOTED|SHIELDED|BLOCK|PUSH|PULL|[A-Z]*BLOCKING)\b/g, "<b>$1</b>").replace(/((?:\+|\b)\d+%?)/g, "<b>$1</b>"); }
+function _ciHi(s) { return _ciEsc(s).replace(/\b(POISONED|SOAKED|BURNING|SHREDDED|SLOWED|STUNNED|GLITCHED|BLINDED|ROOTED|SHIELDED|BLOCK|PUSH|PULL|DUMP|[A-Z]*BLOCKING)\b/g, "<b>$1</b>").replace(/((?:\+|\b)\d+%?)/g, "<b>$1</b>"); }
 function cardInfoHTML(I, pairs) {
     if (!I)
         return "";
@@ -50990,7 +51061,7 @@ const FX_CARD = {
     block: "less",
     heavy_blow: "hard|push", guard_break: "sure=BREAKS A BLOCK", elem_surge: "sure=STATUS LANDS", perfect_block: "less=NEXT HIT DOES 0", counter: "less|back", quick_step: "again=2 ORDERS", focus: "hard|sure", rally: "heal",
     tag_team: "hard=TAGS ITS TARGET", overcharge: "hard|stuck=RESTS NEXT", cover: "less=GUARDS AN ALLY", crushing_tide: "multi|push?",
-    seep: "st_poisoned", fester: "hard?", linger: "st_poisoned=LASTS LONGER", contagion: "st_poisoned", corrode: "st_shredded", virulence: "st_poisoned", noxious_cloud: "st_poisoned", splash: "st_soaked", undertow: "push=PULLS",
+    seep: "st_poisoned|push=DUMPS 1 CARD", fester: "hard?", linger: "st_poisoned=LASTS LONGER|push=DUMPS CARDS", expiration_date: "hard?", bad_batch: "push=DUMPS 3 CARDS", contagion: "st_poisoned", corrode: "st_shredded", virulence: "st_poisoned", noxious_cloud: "st_poisoned", splash: "st_soaked", undertow: "push=PULLS",
     wash_away: "heal=CLEARS STATUSES", riptide: "push|st_soaked", elem_block: "less=NEXT HIT DOES 0|back", tidal_surge: "push|st_soaked", double_time: "again=2 ORDERS", charge: "hard?", breakthrough: "push|move",
     inferno_lash: "st_burning|el_fire", flashpoint: "st_shredded?|st_burning?", feed_the_fire: "hard", nothing_left_to_lose: "hard?", kindle: "energy=+1 ENERGY", conduit_tc: "energy=MOVES ENERGY", attune: "el_own", static_field: "st_glitched", capacitor: "energy=+2 ENERGY", discharge: "hard", mark: "st_shredded",
     backlash: "hard?", finish: "hard?", pierce: "sure=THROUGH A BLOCK|st_slowed", stalk: "move|hard?", shatter_tc: "hard?|st_shredded?", swap: "move=TRADES PLACES", smoke_step: "miss=HIDDEN|move", bait: "push=LURES IT", void_pull: "push=PULLS|st_blinded",
@@ -66728,10 +66799,10 @@ const CIRCUIT_DECKS = {
             { energy: { core: 9, none: 3 }, tactics: { heavy_blow: 3, backlash: 3, guard_break: 3, elem_surge: 2, hold_the_line: 2 } }
         ] },
     carrier_toxic: { stages: [
-            { energy: { toxic: 8, none: 2 }, tactics: { seep: 3, fester: 3, corrode: 3, contagion: 1 } },
-            { energy: { toxic: 8, none: 2 }, tactics: { seep: 3, fester: 3, corrode: 3, contagion: 2 } },
-            { energy: { toxic: 8, none: 3 }, tactics: { seep: 3, fester: 3, corrode: 3, contagion: 2, noxious_cloud: 1 } },
-            { energy: { toxic: 9, none: 3 }, tactics: { seep: 3, fester: 3, corrode: 3, contagion: 2, noxious_cloud: 2 } }
+            { energy: { toxic: 8, none: 2 }, tactics: { seep: 3, fester: 3, corrode: 2, contagion: 1, expiration_date: 1 } },
+            { energy: { toxic: 8, none: 2 }, tactics: { seep: 3, fester: 2, corrode: 2, contagion: 2, expiration_date: 1, bad_batch: 1 } },
+            { energy: { toxic: 8, none: 3 }, tactics: { seep: 3, fester: 2, corrode: 2, contagion: 2, noxious_cloud: 1, expiration_date: 1, bad_batch: 1 } },
+            { energy: { toxic: 9, none: 3 }, tactics: { seep: 3, fester: 2, corrode: 2, contagion: 2, noxious_cloud: 2, expiration_date: 1, bad_batch: 1 } }
         ] },
     carrier_electric: { stages: [
             { energy: { electric: 10 }, tactics: { amped: 3, attune: 3, elem_surge: 3, heavy_blow: 1 } },
@@ -67183,7 +67254,7 @@ function _ccChewer(a) { return !!a && a.evolved === "grindstone"; }
 function _ccSinker(a) { return !!a && typeof GROUND_MOVES !== "undefined" && GROUND_MOVES.ult[a.evolved] === "sinkhole" && typeof groundFoeSinkhole === "function"; }
 function _ccUltCost(a) { const n = typeof ENERGY_COSTS !== "undefined" && ENERGY_COSTS[a.evolved] ? ENERGY_COSTS[a.evolved][1] : Infinity; return typeof diceKitCost === "function" ? diceKitCost(a, "ult", null, n) : n; }
 function _ccWay(id, hp, afford) { const W = typeof cardWays === "function" ? cardWays(id) : null; if (afford(id) >= 0)
-    return W && hp >= CIRCUIT_PLAN.modP ? "over" : ""; return W && W.cheap && afford(id, "cheap") >= 0 ? "cheap" : null; }
+    return W && W.over && hp >= CIRCUIT_PLAN.modP ? "over" : W && W.refill && _cbPileLeft(_ccRob()) <= CIRCUIT_PLAN.refillAt && afford(id, "refill") >= 0 ? "refill" : ""; return W && W.cheap && afford(id, "cheap") >= 0 ? "cheap" : null; }
 function _ccWayPay(a, id, way) { return _ccPay(a, cardWayCost(way, _ccCost(a, id)), _ccOwn(id)); }
 function _ccFeedPick(R, id, n, keep, forms) {
     const left = _ccPoolOf(R).length - n, dead = R.tc.hand.filter(x => x !== id && _ccPrice(x, forms) - (typeof cardWays === "function" && cardWays(x) && cardWays(x).cheap ? 1 : 0) > left), f = dead.find(x => cardIsFire("chance", x));
@@ -67193,10 +67264,12 @@ function _ccFeedPick(R, id, n, keep, forms) {
         return { kind: "energy", id: "fire", fire: true };
     return dead.length ? { kind: "chance", id: dead[0], fire: false } : null;
 }
-function _ccMult(R, C) { return C.feed ? 1 + C.feed[0] : C.pyre ? 1 + Math.min(C.pyreMax, C.pyre * cardBurned(R)) : C.mult || 1; }
-function _ccUse(id, burn) { const R = _ccRob(), i = R.tc.hand.indexOf(id); if (i < 0)
-    return false; R.tc.hand.splice(i, 1); if (burn)
+function _ccMult(R, C) { return C.feed ? 1 + C.feed[0] : C.pyre ? 1 + Math.min(C.pyreMax, C.pyre * cardBurned(R)) : C.expire ? 1 + Math.min(C.expireMax, C.expire * cardDiscardN(_cb)) : C.mult || 1; }
+function _ccUse(id, way) { const R = _ccRob(), i = R.tc.hand.indexOf(id); if (i < 0)
+    return false; R.tc.hand.splice(i, 1); if (cardWayBurns(way))
     cardBurnAdd(R, id);
+else if (way === "refill")
+    cardRefillIn(R, id);
 else
     R.tc.used.push(id); if (typeof _cbMarketUse === "function" && typeof marketTacticKey === "function") {
     try {
@@ -67285,7 +67358,7 @@ function _ccStuck(R) {
         return null;
     return R.tc.hand[0];
 }
-const CIRCUIT_PLAN = { modP: 0.6, hurt: 0.5, saveMax: 3 };
+const CIRCUIT_PLAN = { modP: 0.6, hurt: 0.5, saveMax: 3, refillAt: 10 };
 function _ccSlow(t) { return !!t && t.slowed > 0 && !(t.slowFactor >= 1); }
 function _ccHeld(t) { return _ccSlow(t) || !!t._tsRoot || t.stunned > 0 || !!t.frozen || t.asleep > 0; }
 function _ccMoves(t, forms) { return !_ccHeld(t) && !forms.some(b => _cbCanHit(t, b, "basic")); }
@@ -67639,6 +67712,10 @@ function _ccPlan() {
                         if (!tgt)
                             continue;
                     }
+                    else if (R.P.area && C.dump && C.self) {
+                        if (reach || _cbPileLeft(_cb) < C.dump)
+                            continue;
+                    }
                     else if (R.P.area && (C.cloud || C.field)) {
                         const L = _ccWithin(a, C.cloud || C.field), st = C.status || "poison";
                         if (L.length < Math.min(2, yours.length) || !L.some(t => !_ccHas(t, st)))
@@ -67657,11 +67734,12 @@ function _ccPlan() {
                     }
                     else
                         continue;
-                    const paid = _ccPay(a, _ccCost(a, id), _ccOwn(id));
+                    const way = _ccWay(id, 1, afford), paid = _ccWayPay(a, id, way);
                     if (!paid)
                         continue;
-                    _ccUse(id);
+                    _ccUse(id, way);
                     play.act = id;
+                    play.way = way;
                     play.tgt = tgt;
                     play.paid = paid;
                     if (C.pull)
@@ -67684,7 +67762,7 @@ function _ccPlan() {
         if (R.P.roll && !play.cast && !play.mods.length && reach && !(a._cbRoll > 0) && R.tc.hand.indexOf("on_a_roll") >= 0 && forms.some(b => b !== a && N.prey.get(b) && _cbCanHit(b, N.prey.get(b), "basic"))) {
             const way = _ccWay("on_a_roll", 1, afford), paid = way === null ? null : _ccWayPay(a, "on_a_roll", way);
             if (paid) {
-                _ccUse("on_a_roll", !!way);
+                _ccUse("on_a_roll", way);
                 play.act = "on_a_roll";
                 play.way = way;
                 play.paid = paid;
@@ -67707,6 +67785,8 @@ function _ccMods(R, N, a, mt, play, afford, forms) {
         if (N.freeOnly.has(a) && _ccCost(a, id) > 0)
             return false;
         if (_ccCost(a, id) >= 2 && hp < CIRCUIT_PLAN.modP)
+            return false;
+        if (C.expire && _ccMult(R, C) < 1.2)
             return false;
         if (C.pyre && C.pyre * (cardBurned(R) + 1) < 0.2)
             return false;
@@ -67735,7 +67815,7 @@ function _ccMods(R, N, a, mt, play, afford, forms) {
         const paid = _ccWayPay(a, id, way);
         if (!paid)
             continue;
-        _ccUse(id, !!way);
+        _ccUse(id, way);
         if (typeof diceKitPaid === "function")
             diceKitPaid(a, "chance", id, []);
         if (fed) {
@@ -67867,6 +67947,10 @@ function circuitCardsSlot(a, prey, glitch) {
                         n++;
                     }
             what = n + " OF YOURS POISONED";
+        }
+        else if (C.dump && C.self) {
+            const n = cardDump(a, C.dump, C.name);
+            what = n + (n === 1 ? " CARD" : " CARDS") + " OF YOUR DECK DUMPED";
         }
         else if (C.cloud || C.field) {
             const st = C.status || "poison";

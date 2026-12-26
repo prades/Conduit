@@ -174,6 +174,7 @@ const DECK_FIT_STATUS = ["poison", "shred", "soak", "burn", "glitch", "slow", "b
 function _deckFitTags(id) {   // a tactic card's { makes, wants }: what it puts on (or does) and what it pays off, as tags ("poison", ..., "move"; "status": any harmful status)
     const d = tacticDef(id), makes = [], wants = []; if (!d) return { makes, wants };
     if (d.status && DECK_FIT_STATUS.indexOf(d.status) >= 0) makes.push(d.status);
+    if (d.dump) makes.push("dump"); if (d.expire) wants.push("dump");   // (SEEP, LINGER, BAD BATCH fill the discard pile EXPIRATION DATE counts)
     if (d.virulent || d.cloud || d.contagion) makes.push("poison");   // (VIRULENCE, NOXIOUS CLOUD, CONTAGION poison)
     if (d.splash) makes.push("soak");                                  // (SPLASH soaks)
     if (d.flash) makes.push("burn");                                   // (FLASHPOINT spreads the burning)

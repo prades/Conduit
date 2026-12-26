@@ -107,14 +107,14 @@ const SAMPLES = {
         same(run(`cardShapeSays({ evolved: 'quillstone', role: 'sniper', element: 'fire' }, 'move', 'ember_slash')`), 'Each enemy hit: 60% of its basic hit. PUSH 1 hex aside. It ends past them.', 'past the pop-up card\'s 82 letters, its effect alone');
     });
     check('every tactic card a run can own (67: 68 with BLOCK till it was no card, 2026-12-11; the seven RESONANCE cards and the two TEAM cards, 2026-12-07; BACKLASH, 2026-12-11) has its face: a type, the words in the face\'s markup, a target and a shape the face draws; WHO said once; its symbol', () => {
-        const ids = Object.keys(REAL); same(ids.length, 102, 'how many (FEED THE FIRE and NOTHING LEFT TO LOSE in, ADRENALINE out, 2026-12-26; TEMPER the dice card, 2026-12-24; the pros/cons set\'s 19, 2026-12-22; DEAD MAN\'S SWITCH a trick card, 2026-12-20; REFRESH, 2026-12-13; the Dec 9-10 set\'s ten more, 2026-12-11; the casino\'s four banned cards, 2026-12-19)');
+        const ids = Object.keys(REAL); same(ids.length, 104, 'how many (EXPIRATION DATE and BAD BATCH in, 2026-12-26; FEED THE FIRE and NOTHING LEFT TO LOSE in, ADRENALINE out, 2026-12-26; TEMPER the dice card, 2026-12-24; the pros/cons set\'s 19, 2026-12-22; DEAD MAN\'S SWITCH a trick card, 2026-12-20; REFRESH, 2026-12-13; the Dec 9-10 set\'s ten more, 2026-12-11; the casino\'s four banned cards, 2026-12-19)');
         const shapes = J('Object.keys(CARD_FACE_SHAPES)'), bad = [];
         for (const k of ids) { const m = REAL[k]; if (!m.type || !m.fx || !m.target || shapes.indexOf(m.shape) < 0 || !m.who || !m.sym || !(m.rarity >= 1)) bad.push(k); }
         same(bad.join(), '', 'cards missing a part of the face');
         same(J(`tacticIds().filter(id => !run_has(id))`.replace('run_has(id)', 'cardIconHas(id)')).join(), '', 'each has its symbol');
     });
-    check('the words: every [[KEYWORD]] one the face colours (a status, an element, PUSH, PULL, BLOCK), the markup closed; a MODIFY card leads with the attack it is on (or the enemy it pays off on), a block card with the block (2026-12-11); the plain words (`fx`) the same without the markup (and a foot of its own after them)', () => {
-        const known = J('Object.keys(CARD_FACE_STATUS)').concat(['PUSH', 'PULL', 'BLOCK']).concat(J('ELEMENTS.map(e => e.id.toUpperCase())')), bad = [];
+    check('the words: every [[KEYWORD]] one the face colours (a status, an element, PUSH, PULL, BLOCK, DUMP), the markup closed; a MODIFY card leads with the attack it is on (or the enemy it pays off on), a block card with the block (2026-12-11); the plain words (`fx`) the same without the markup (and a foot of its own after them)', () => {
+        const known = J('Object.keys(CARD_FACE_STATUS)').concat(['PUSH', 'PULL', 'BLOCK', 'DUMP']).concat(J('ELEMENTS.map(e => e.id.toUpperCase())')), bad = [];
         for (const k in REAL) { const t = REAL[k].fx; for (const w of (t.match(/\[\[([^\]]+)\]\]/g) || [])) if (known.indexOf(w.slice(2, -2)) < 0) bad.push(k + ' ' + w);
             const left = t.replace(/\[\[[^\]]+\]\]/g, '').replace(/\{\{[^}]+\}\}/g, '').replace(/<<.+?>>/g, ''); if (/[\[\]{}<>]/.test(left)) bad.push(k + ' unclosed'); }
         same(bad.join(' / '), '', 'words the face would not colour, or markup left open');
@@ -124,7 +124,7 @@ const SAMPLES = {
             : (!/^(<<(This (attack|Secondary|Ultimate|round):|Next attack:|On an? \[\[[A-Z]+\]\] enemy:)|.*<<But:>>)/.test(REAL[k].fx) || ['One of its attacks', 'Its Secondary', 'Its Ultimate', 'Its Secondary or Ultimate', 'Secondary/Ultimate'].indexOf(REAL[k].target) < 0 || REAL[k].shape !== 'attack')).join(), '', 'MODIFY cards that do not say the attack (or the block) they are on');
         same(mods.filter(k => /^<<This block:>>/.test(REAL[k].fx)).sort().join(), 't-bastion,t-brace,t-catchwire,t-counter,t-elem_block,t-open_stance,t-perfect_block', 'the seven that modify the block (2026-12-11; OPEN STANCE and CATCHWIRE, 2026-12-22)');
         same(J(`tacticIds().filter(id => /[\[\]{}<>]/.test(tacticDef(id).fx) || tacticDef(id).fx !== cardFacePlain(tacticDef(id).face) + (tacticDef(id).foot ? ' ' + tacticDef(id).foot.replace(/<\\/?b>/g, '') + '.' : ''))`).join(), '', 'plain words with markup, or not the face\'s');
-        same(run(`tacticDef('seep').fx`), 'This attack: each enemy hit is POISONED for 2 turns.', 'SEEP plain');
+        same(run(`tacticDef('seep').fx`), 'This attack: each enemy hit is POISONED 2 turns. DUMP 1 card of their deck.', 'SEEP plain');
     });
     check('a class card: FREE in the gem, "<class> class card", another class\'s price in the foot; a card that asks its own element: the coin and the foot; a class\'s own card and an element\'s say who', () => {
         const h = REAL['t-heavy_blow'], t = REAL['t-tidal_surge'], r = REAL['t-riptide'], n = REAL['t-noxious_cloud'], s = REAL['t-seep'];
