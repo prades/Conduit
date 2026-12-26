@@ -187,7 +187,7 @@ The look and the species are **answered** and built. **Open:**
 2. ~~**How often**~~ **Answered 2026-12-26:** something new after every loss down there; with none, they bicker and gossip.
 3. ~~**Beside WIRETAP**~~ **Answered 2026-12-26:** they speak only of a rival who has already beaten you.
 4. **Their lines:** the ways of talking and the first scene are answered; still to write and approve: the tips for each rival, the lines after a win, the gossip on SNARE, SURGE and GRAFT, the last-word fights.
-5. **Their look:** drafts to pick from (`../design/robots/`).
+5. ~~**Their look**~~ **Answered 2026-12-26:** pair A, HIT the toolbox on boots and STAND the drip stand (`../design/robots/hitstand-drafts.png`).
 6. **WIRETAP's job at the clinic:** its pay in shards, and what taking the listener out again gives.
 
 ## WATER's cards and RECYCLE (2026-12-26, build `2026-11-17xf`; `CARD-REDESIGN.md` §6.3)
