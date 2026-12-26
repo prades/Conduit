@@ -166,6 +166,10 @@ The first version of this file listed fifteen choices I had made that the briefs
 3. **Beside WIRETAP,** who sells the true odds and tips on the holders: what do HIT and STAND never tell you, so his booth is still worth the shards?
 4. **Their lines** (the argument you walk in on, HIT's and STAND's ways of talking) wait for a character interview.
 
+## TOXIC's cards (2026-12-26, a draft; `CARD-REDESIGN.md` §6.2)
+1. **The list and REFILL** (1 energy more, back into your deck): build it, or change what?
+2. **No BURN card for TOXIC**, against §1b's "one or two in each element": right?
+
 ## FIRE's cards and BURN (2026-12-26, build `2026-11-17wk`; `CARD-REDESIGN.md` §6.1)
 1. **Is burning worth weighing?** Nothing brings a card back from the discard pile yet, so OVERLOADED is nearly always better than NORMAL at the same price. It gets its weight with the cards that recycle, or by a price of its own. To see in play.
 2. **OVERLOADED's strengths** (the agent's, one a card).

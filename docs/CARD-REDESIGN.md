@@ -187,3 +187,30 @@ Most fire cards are GRUDGE HEAVY's, so FIRE's habit (1 less, BURNED) and OVERLOA
 - **ADRENALINE** is out of the game; a save's copies are paid back in shards, as the cards cut before it were.
 - **Known, to weigh with the owner:** no card brings anything back from the discard pile yet, and few fights empty a deck, so today a burned card costs little and OVERLOADED is nearly always the better choice at the same price. The choice gets its weight with the cards that recycle.
 - **Not part of this build:** the other nine elements, the brands' traits and 2nd and 4th cards (GRUDGE HEAVY's OVERLOAD on cards that are not Fire's among them), challenges, reputation, sponsors, the species' habits.
+
+### 6.2 TOXIC: the agent's DRAFT, card by card for the owner (2026-12-26, "Start on the Toxic cards"; nothing decided, nothing built, every number open)
+**The habit, decided** (§1b): it DUMPS the enemy's top cards, and its attacks grow with the enemy's discard pile. **What is new in the draft:** which cards do which.
+
+**Two ways to play a Toxic card, one at a time** (all nine are HONEYBANE's, so its decided trait REFILL meets the element as GRUDGE HEAVY's OVERLOAD met FIRE): **NORMAL** (its price, to the discard pile) and **REFILL** (1 energy more, and the card is shuffled back into your deck). The first cards in the game that come back.
+
+| Card | Cost | Proposed | What it does |
+|---|---|---|---|
+| SEEP | 1 | change | each enemy hit is POISONED 2 turns, **and DUMP 1** (once an attack, however many it hits) |
+| FESTER | 1 | keep | +50% damage to an enemy with any harmful status |
+| LINGER | 1 | change | every harmful status on one enemy lasts 1 turn longer, **and DUMP 1 for each of them** (3 at most) |
+| REAP THE ROT | 1 | keep | the enemy loses its harmful statuses; each gives you 1 energy, 3 at most; no REFILL |
+| CONTAGION | 2 | keep | every enemy beside a poisoned one is POISONED 2 turns |
+| CORRODE | 2 | keep | each enemy hit is SHREDDED 2 turns |
+| VIRULENCE | 2 | keep | for 3 turns each enemy it hits is POISONED 2 turns |
+| NOXIOUS CLOUD | 2 | keep | TOXIC followers only: every enemy within 2 hexes is POISONED 2 turns |
+| MIASMA | 2 | keep | RESONANCE: every Toxic tactic card costs 1 less, both sides; no REFILL (it stays all battle) |
+| EXPIRATION DATE | 2 | new | this attack does +5% for each card in the enemy's discard pile, +60% at most |
+| BAD BATCH | 3 | new | DUMP 3; no REFILL |
+
+- **DUMP** = the top card of the enemy's deck goes to their discard pile, energy or tactic, seen by both. An empty deck: nothing to dump, no defeat.
+- **No REFILL on REAP THE ROT:** it would pay for itself and come back, a loop. **None on BAD BATCH:** one deck could empty the other's by itself.
+- **LINGER** was "Keep as is" on 2026-12-06 (`TACTIC-VETTING.md`); it takes the follower's whole turn, so the change makes that turn worth more.
+- **No BURN card, though §1b says one or two in each element:** a burned card never reaches the discard pile, so burning would starve EXPIRATION DATE. For the owner to confirm.
+- **MIASMA** cancels REFILL's price. Meant: a Toxic deck's engine; to watch.
+- **The robots** by the same rules: the Toxic Carrier dumps YOUR deck and refills its own. A deck of 25 ran dry as round 8 to 12 began (`DECK-ECONOMY.md`); dumping makes it sooner.
+- **To measure when built:** how full a discard pile is by round (EXPIRATION DATE's +5% is a guess), how many rounds dumping takes off a deck, REFILL's effect on a deck's life.
