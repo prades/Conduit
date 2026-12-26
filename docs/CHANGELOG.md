@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17vo` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17vc`) · THE BANK PAYS FOR CARDS TOO (only with `?uniform`)
+- **The owner:** "Stored energy should be able to pay for cards too".
+- **Built, only with the uniform battle screen:** a card's cost is paid from your hand's energy, then your bank's, then the follower's own; an order taken back returns the bank's energy to the bank. `DECK-ECONOMY.md` §5b.
+- **Gap (robots):** a robot does not pay from its bank; it takes its stored energy back into its hand when there is room. `FACILITY-CIRCUIT.md`.
+- **An idea recorded, not built:** cards that ask for certain types of energy (`DECK-ECONOMY.md` §5b).
+- **Not verified:** on an iPad; by a person playing.
+
 ### Build `2026-11-17vn` · branch `claude/start-game-project-HSh7Z` (merged with main's `2026-11-17vc`, ONE DECK, ONE HAND) · THE ENERGY BANK AS STORAGE (only with `?uniform`)
 - **The owner:** "Hold on, I think you got it backwards. So the energy bank is for storing your energy. That way you can draw more cards if there's no space in your hand."; by question box: "In your hand, takes a slot", "Drag card onto the bank, any time on your turn", "Both", "Keep: your Instinct level".
 - **Merged:** main's one deck, one hand and discard pile (its `vc`; this branch's own `vc` to `vm` are the uniform screen's steps, not main's builds).

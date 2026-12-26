@@ -576,8 +576,8 @@ function _cfCostOf(D) {
     if (!f) return null; const P = cardBattlePayPlan(f, kind, kind === "move" || kind === "chance" ? D.id : null); return P && P.n > 0 ? { f, P } : null;
 }
 function cardFanCostWords(D) {
-    const c = _cfCostOf(D); if (!c) return ""; const h = c.P.hand.length, o = c.P.on.length, nm = typeof unitTypeLabel === "function" ? unitTypeLabel(c.f) : "IT";
-    return "COSTS " + c.P.n + (h ? " \u00b7 " + h + " FROM YOUR " + (_cfOneHand() ? "HAND" : "BANK") : "") + (o ? " \u00b7 " + o + " OFF " + nm : "");
+    const c = _cfCostOf(D); if (!c) return ""; const hN = typeof _cb !== "undefined" && _cb.en ? _cb.en.hand.length : 0, bk = typeof cardBattleStoreOn === "function" && cardBattleStoreOn() ? c.P.hand.filter(i => i >= hN).length : 0, h = c.P.hand.length - bk, o = c.P.on.length, nm = typeof unitTypeLabel === "function" ? unitTypeLabel(c.f) : "IT";   // (THE BANK PAYS TOO, js/cardbattle.js _cbPool: how much of it the bank pays)
+    return "COSTS " + c.P.n + (h ? " \u00b7 " + h + " FROM YOUR " + (_cfOneHand() ? "HAND" : "BANK") : "") + (bk ? " \u00b7 " + bk + " FROM YOUR BANK" : "") + (o ? " \u00b7 " + o + " OFF " + nm : "");
 }
 function _cfCostLight() {   // each frame: the page touched only when what is lit changes
     const el = _cf && _cf.el; if (!el || !el.querySelectorAll) return; const D = typeof _cbDrag !== "undefined" ? _cbDrag : null, c = D ? _cfCostOf(D) : null, sq = (typeof _cb !== "undefined" && _cb.squad) || [];
