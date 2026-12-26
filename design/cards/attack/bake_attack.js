@@ -502,6 +502,24 @@ const SAMPLES = {
     lights: { hemi: [0x8aa8d0, 0x061426, 0.45], key: [0xf0f8ff, 0.95], rim: 2.4, back: 1.4, low: [0x99ddff, 0.9, 0, 0.6, 1.8] },
     cam: { pos: [0.82, 3.7, 7.3], look: [-0.1, 0.2, 0], fov: 38, roll: -0.18 },
   },
+  igloo_glacier_wall2: {
+    style: 'tech', form: 857, color: '#7fd6ff', rim: '#99ddff', fx: '#99ddff', world: 'ice', seed: 8571, whole: true,
+    pose: { t: 0.4, act: 0 }, yaw: 0.5, at: [-0.3, 0, -0.72], rear: 0.42, lift: 0.34,
+    ring: { n: 12, r: 1.75, h: [0.12, 0.3], w: 0.07, dim: [0.12, 0.04] },
+    move: { kind: 'wall', col: '#9fe8ff', seed: 3, hex: { at: [-0.42, 0.62], dir: 0.12, s: 0.62, cells: [[0, 0], [1, 0]], lit: [0.16, 0.16] }, h: 1.3, face: 5, ice: ['#1560c4', '#0a36a8', 0.5] },
+    tone: { sky: '#020818', hz: ['rgba(12,42,74,0)', 'rgba(20,60,100,0.85)', '#0c2a4a'], halo: 'rgba(0,6,16,1)', white: '225,245,255', ringWhite: '#e0f4ff', star: '235,248,255', vig: 'rgba(0,4,12,0.6)', foot: ['rgba(2,8,18,0)', 'rgba(2,8,18,0.65)'], worldK: 0.6, ringGlow: [0.25, 0.08], floorDim: 0.35 },
+    lights: { hemi: [0x8aa8d0, 0x061426, 0.45], key: [0xf0f8ff, 0.95], rim: 2.4, back: 1.4, low: [0x99ddff, 0.9, 0, 0.6, 1.8] },
+    cam: { pos: [0.82, 3.7, 7.3], look: [-0.1, 0.2, 0], fov: 38, roll: -0.18 },
+  },
+  igloo_glacier_wall3: {
+    style: 'tech', form: 857, color: '#7fd6ff', rim: '#99ddff', fx: '#99ddff', world: 'ice', seed: 8571, whole: true,
+    pose: { t: 0.4, act: 0 }, yaw: 0.85, at: [-0.82, 0, -0.1], rear: 0.36, lift: 0.14,
+    ring: { n: 12, r: 1.75, h: [0.12, 0.3], w: 0.07, dim: [0.12, 0.04] },
+    move: { kind: 'wall', col: '#9fe8ff', seed: 3, hex: { at: [0.32, 0.82], dir: -0.8, s: 0.62, cells: [[0, 0], [1, 0]], lit: [0.16, 0.16] }, h: 1.8, face: 5, ice: ['#1560c4', '#0a36a8', 0.5] },
+    tone: { sky: '#020818', hz: ['rgba(12,42,74,0)', 'rgba(20,60,100,0.85)', '#0c2a4a'], halo: 'rgba(0,6,16,1)', white: '225,245,255', ringWhite: '#e0f4ff', star: '235,248,255', vig: 'rgba(0,4,12,0.6)', foot: ['rgba(2,8,18,0)', 'rgba(2,8,18,0.65)'], worldK: 0.6, ringGlow: [0.25, 0.08], floorDim: 0.35 },
+    lights: { hemi: [0x8aa8d0, 0x061426, 0.45], key: [0xf0f8ff, 0.95], rim: 2.4, back: 1.4, low: [0x99ddff, 0.9, 0, 0.6, 1.8] },
+    cam: { pos: [0.82, 3.7, 7.3], look: [-0.1, 0.2, 0], fov: 38, roll: -0.18 },
+  },
   // BLADE ROLL, with its shield goo (the Hammer Slug): his approved rolling picture (hammerslug_bladeroll above: P.curl) seen from higher up, the amber goo he leaves behind him two hexes wide, and
   // the thin amber light of his own shield round him.
   hammerslug_goo_roll: {
@@ -957,11 +975,15 @@ function MOVE_3D(P) {
   } else if (Q.kind === 'orb') {
     const [x, z] = C[0]; put(new THREE.SphereGeometry(1, 40, 28), new THREE.MeshBasicMaterial({ color: lin('#ffe45a'), toneMapped: false }), V(x, Q.y, z), Q.r); at.orb = [x, Q.y, z];
   } else if (Q.kind === 'wall') {
-    const ice = new THREE.MeshPhysicalMaterial({ color: lin('#5fa3cc'), roughness: 0.3, metalness: 0, clearcoat: 0.5, clearcoatRoughness: 0.15, flatShading: true, emissive: lin('#0f4a80'), emissiveIntensity: 0.3 }); ice.envMapIntensity = 0.5; const ed = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 });
+    const ice = new THREE.MeshPhysicalMaterial({ color: lin(Q.ice ? Q.ice[0] : '#5fa3cc'), roughness: 0.3, metalness: 0, clearcoat: 0.5, clearcoatRoughness: 0.15, flatShading: true, emissive: lin(Q.ice ? Q.ice[1] : '#0f4a80'), emissiveIntensity: Q.ice ? Q.ice[2] : 0.3 }); ice.envMapIntensity = 0.5; const ed = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 });
     const shard = (x, z, h, w, lx, lz) => { const o = new THREE.Group(), tip = w * 2.1, a = new THREE.CylinderGeometry(w * 0.86, w * 0.7, h - tip, 6, 1), b = new THREE.ConeGeometry(w * 0.86, tip, 6, 1); a.translate(0, (h - tip) / 2, 0); b.translate(0, h - tip / 2, 0); [a, b].forEach(q => { o.add(new THREE.Mesh(q, ice)); o.add(new THREE.LineSegments(new THREE.EdgesGeometry(q, 20), ed)); });
       o.position.set(x, -0.06, z); o.quaternion.setFromUnitVectors(V(0, 1, 0), V(lx, 1, lz).normalize()); o.rotateY(r() * 1); g.add(o); };
     at.tops = []; const d = [C[1][0] - C[0][0], C[1][1] - C[0][1]], dl = Math.hypot(...d), s = Q.hex.s, ln = [d[0] / dl, d[1] / dl];
-    C.forEach(([x, z], i) => { shard(x - ln[0] * 0.2, z - ln[1] * 0.2, Q.h * (i ? 0.86 : 1), 0.25, 0.03, -0.02); shard(x + ln[0] * 0.22, z + ln[1] * 0.22, Q.h * (i ? 0.95 : 0.8), 0.23, ln[0] * 0.04, ln[1] * 0.04); shard(x + ln[1] * 0.2, z - ln[0] * 0.2, Q.h * 0.66, 0.2, ln[1] * 0.1, -ln[0] * 0.1); shard(x - ln[1] * 0.24, z + ln[0] * 0.24, Q.h * 0.56, 0.19, -ln[1] * 0.12, ln[0] * 0.12); at.tops.push([x, Q.h * 0.92, z]);
+    if (Q.face) {   // ONE WALL (the owner, 2026-12-26: "Redraw the Glacier Wall card"): broad crystals shoulder to shoulder along the two hexes, tallest in the middle, a second row behind showing between them, broken ice along its foot
+      const L = dl / 2 + s * 0.72, mx = (C[0][0] + C[1][0]) / 2, mz = (C[0][1] + C[1][1]) / 2, nx = -ln[1], nz = ln[0], on = (u, v) => [mx + ln[0] * u + nx * v, mz + ln[1] * u + nz * v], n = Q.face;
+      for (let k = 0; k < 2; k++) for (let i = 0; i < n + k; i++) { const t = (i + 0.5) / (n + k) * 2 - 1, [x, z] = on(t * L, (k ? -0.17 : 0.1) + (r() - 0.5) * 0.07), h = Q.h * (k ? 1 : 0.8) * (1 - 0.3 * t * t) * (0.74 + 0.42 * r()); shard(x, z, h, L / n * (1.22 + 0.3 * r()), ln[0] * t * 0.13, ln[1] * t * 0.13); if (k && i % 2) at.tops.push([x, h * 0.97, z]); }
+      for (let i = 0; i < 15; i++) { const t = (i + 0.5) / 15 * 2 - 1, [x, z] = on(t * (L + 0.08), 0.3 + 0.12 * r()); shard(x, z, Q.h * (0.1 + 0.17 * r()), 0.06 + 0.04 * r(), nx * 0.35 + ln[0] * t * 0.4, nz * 0.35 + ln[1] * t * 0.4); }
+    } else C.forEach(([x, z], i) => { shard(x - ln[0] * 0.2, z - ln[1] * 0.2, Q.h * (i ? 0.86 : 1), 0.25, 0.03, -0.02); shard(x + ln[0] * 0.22, z + ln[1] * 0.22, Q.h * (i ? 0.95 : 0.8), 0.23, ln[0] * 0.04, ln[1] * 0.04); shard(x + ln[1] * 0.2, z - ln[0] * 0.2, Q.h * 0.66, 0.2, ln[1] * 0.1, -ln[0] * 0.1); shard(x - ln[1] * 0.24, z + ln[0] * 0.24, Q.h * 0.56, 0.19, -ln[1] * 0.12, ln[0] * 0.12); at.tops.push([x, Q.h * 0.92, z]);
       for (let j = 0; j < 8; j++) { const a = (j + 0.5) / 8 * TAU + (r() - 0.5) * 0.4, R = s * (0.52 + 0.16 * r()), l = 0.2 + 0.25 * r(); shard(x + Math.cos(a) * R, z + Math.sin(a) * R, Q.h * (0.3 + 0.32 * r()), 0.085 + 0.045 * r(), Math.cos(a) * l, Math.sin(a) * l); } });
   } else if (Q.kind === 'goo') {
     const A = goo('#c07a18', '#8a5210', 0.4), B = goo('#e6ab4e', '#b8781c', 0.4);
