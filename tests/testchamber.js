@@ -97,13 +97,13 @@ function onePage(query, post) {
     });
 
     group('ANY SQUAD');
-    check('every element and role, evolved: the form the game gives that element and role, at the level asked, its energy slots holding as many of its own cards as asked (none: its second attack shut; three: its Ultimate open); 27 forms (the water line\'s three since stage 4, GROUND\'s three since its stage 4: their cards are in the stock)', () => {
+    check('every element and role, evolved: the form the game gives that element and role, at the level asked, its energy slots holding as many of its own cards as asked (none: its second attack shut; three: its Ultimate open); 30 forms (ROCK\'s three since 2026-12-26, docs/ROCK-LINE.md §7; the water line\'s three since stage 4, GROUND\'s three since its stage 4: their cards are in the stock)', () => {
         const r = ON.J(`(function(){ const out = [], els = ELEMENTS.filter(e => energyElementOk(e.id)).map(e => e.id); let n = 0;
             for (const el of els) for (const role of TEST_CHAMBER.roles) { const k = n % 4, lv = 3 + (n * 7) % 8; n++; const made = testChamberSquadSet([{ element: el, role, evolved: true, level: lv, cards: k }]), f = made[0], d = evolutionFor({ isFollower: true, element: el, role });
                 out.push([!!f && made.length === 1 && partyMembers().length === 1 && partyMembers()[0] === f, f && d && f.evolved === d.id && EVOLUTIONS[f.evolved] === d && d.element === el && d.role === role, f && f.level === lv && f.xp === xpForLevel(lv), f && energyFilled(f) === k && energyOwn(f) === k && energySlots(f).length === ENERGY.evolvedSlots,
                     f && energyAltOpen(f) === (k >= ENERGY.altNeeds) && energyUltOpen(f) === (k >= ENERGY.ultNeeds), f && f.health === f.maxHealth && f.maxHealth > 0 && f.element === el && f.role === role].map(Boolean).join()); }
             return { n, bad: out.filter(x => x !== 'true,true,true,true,true,true'), forms: Object.keys(EVOLUTIONS).filter(k => !EVOLUTIONS[k].legacy && !EVOLUTIONS[k].aside).length }; })()`);
-        same(r.n, 27, 'the elements times the roles'); same(r.bad.join(' ; '), '', 'a follower not as asked (made alone, its form, its level, its cards, what they open, its health and kind)'); ok(r.forms >= 21, 'the game\'s forms: ' + r.forms);
+        same(r.n, 30, 'the elements times the roles'); same(r.bad.join(' ; '), '', 'a follower not as asked (made alone, its form, its level, its cards, what they open, its health and kind)'); ok(r.forms >= 21, 'the game\'s forms: ' + r.forms);
     });
     check('its numbers are the game\'s own: a Frost Maw made at level 10 has the health, attack and special attack the game\'s levelling gives that form at that level (js/levels.js), not the chamber\'s', () => {
         const r = ON.J(`(function(){ const f = testChamberSquadSet([{ element: 'ice', role: 'brawler', evolved: true, level: 10, cards: 3 }])[0], was = [f.maxHealth, f.stats.attack, f.stats.specialAttack, f.stats.defense].join();
@@ -129,6 +129,15 @@ function onePage(query, post) {
         same(JSON.stringify([r.n, r.own, r.forms]), '[3,true,"dustjaw,adobe,dustfeeler"]', 'how many, the chamber\'s own at full health, the form of each role');
         same(JSON.stringify([r.squadList, r.cardList, r.unfound, r.found, r.row, r.fire]), '[true,true,true,false,true,true]', 'the lists and the mark (an element that is found has no mark)');
         same(JSON.stringify([r.filled === r.els, r.stock > 0]), '[true,true]', 'the stock: every element filled, GROUND\'s too since its stage 4');
+    });
+    check('ROCK (docs/ROCK-LINE.md §7; the owner, 2026-12-26: "Yes, put all three in the test chamber"): GRINDSTONE, CAPSTONE and AMBERLASH made here, marked TEST ONLY, EVOLVED, its energy in the stock; an enemy robot can send them too', () => {
+        const r = ON.J(`(function(){ const made = testChamberSquadSet(['brawler', 'sniper', 'camper'].map(q => ({ element: 'rock', role: q, evolved: true, level: 6, cards: 1 }))); const o = { sq: __sq(), names: made.map(f => EVOLUTIONS[f.evolved] && EVOLUTIONS[f.evolved].name).join(), stock: energyCount('rock') > 0, row: _tcSquadRow(0, { element: 'rock', role: 'brawler', evolved: true, level: 6, cards: 1 }).indexOf('>ROCK (TEST ONLY, EVOLVED)</option>') >= 0 }; testChamberSquadSet(TEST_CHAMBER.squad.slice()); return o; })()`);
+        same(r.sq, 'grindstone:rock:brawler:6:rock|| capstone:rock:sniper:6:rock|| amberlash:rock:camper:6:rock||', 'the three'); same(r.names, 'GRINDSTONE,CAPSTONE,AMBERLASH', 'their names'); same(JSON.stringify([r.stock, r.row]), '[true,true]', 'its energy, its mark');
+    });
+    check('EVERY CARD IN THE GAME (the owner, 2026-12-26: "Just put all the cards in there"): three of every tactic card, the banned ones too, and every equip card to wear, ROCK\'s ward among them; FILL THE STOCK AGAIN brings back what was used; nothing of it saved; without the flag it gives nothing', () => {
+        const r = ON.J(`(function(){ const ids = tacticIds(), eq = Object.keys(equipCards()), o = { few: ids.filter(id => tacticOwned(id) < TEST_CHAMBER.tactics).join(), n: ids.length, off: eq.filter(id => !equipOwns(id) || !equipUsable(id)).join(), ward: eq.indexOf('ward_rock') >= 0 }; const c = testChamberCards(); o.again = [c.tactics === ids.length, c.equips === eq.length, tacticOwned(ids[0])].join(); return o; })()`);
+        same(r.few, '', 'tactic cards short of three'); ok(r.n > 50, 'the tactic cards: ' + r.n); same(r.off, '', 'equip cards that cannot be worn'); same(r.ward, true, 'ROCKFALL NET'); same(r.again, 'true,true,3', 'asked again: no more than three');
+        same(JSON.stringify(OFF.J('testChamberCards()')), '{"tactics":0,"equips":0}', 'without the flag');
     });
     check('an unevolved follower with a card at the evolving level evolves by the game\'s own rule (js/evolution.js evoCheck), as the panel says; one with no card does not', () => {
         const r = ON.J(`(function(){ const m = testChamberSquadSet([{ element: 'electric', role: 'sniper', evolved: false, level: EVOLVE_LEVEL }, { element: 'none', role: 'sniper', evolved: false, level: EVOLVE_LEVEL + 5 }]);

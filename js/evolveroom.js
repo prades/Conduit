@@ -27,12 +27,14 @@
 //                ever follower"): a swipe across the room, a tap on a form on the wheel or on its tag, the arrow keys; ACCEPT (or Enter) evolves it; BACK (or Escape) shuts the room
 // Every number and word here not quoted from the owner is the agent's, PROVISIONAL.
 const EVOROOM = { on: false, f: null, room: null, root: null, cv: null, E: null, role: null, places: [], prev: null, top: null, at: 0, aim: 0, drag: null, raf: 0, last: 0, sel: -1, sig: "", err: null, frames: 0, manual: false, tagSig: [], wrapSig: "" };
-const EVOROOM_ORDER = ["fire", "electric", "ice", "flux", "core", "toxic", "blossom", "water", "ground"];   // the wheel's places after the empty one, in the drafts' order (draft A)
+const EVOROOM_ORDER = ["fire", "electric", "ice", "flux", "core", "toxic", "blossom", "water", "ground", "rock"];   // the wheel's places after the empty one, in the drafts' order (draft A)
 const EVOROOM_DRAG = 150;    // px of a swipe that turn the wheel a place
 const EVOROOM_EASE = 9;      // how fast the wheel settles on a place (per second)
 const EVOROOM_START = "#d8e2ea";   // the empty place's colour (the follower as it is)
 const _ER_LOCK = '<svg viewBox="0 0 10 12" aria-hidden="true"><rect x="1" y="5" width="8" height="6.5" rx="1.2" fill="currentColor"/><path d="M3 5V3.4a2 2 0 0 1 4 0V5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>';
 
+// an element no player can have yet, by any way (`unfound` and never yet `hadFound`, js/config.js: ROCK, docs/ROCK-LINE.md §7), has no place on the wheel, but in the test chamber
+function _erElementShown(id) { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === id) : null; return !e || !e.unfound || !!e.hadFound || (typeof testChamberOn === "function" && testChamberOn()); }
 // can the room open here? (else the picker as before)
 function evolveRoomCan() {
     return typeof document !== "undefined" && !!document.body && typeof glassOn === "function" && glassOn() && typeof VIEW3D !== "undefined" && VIEW3D.state === "ready" && !!VIEW3D.view && typeof VIEW3D.view.evolveRoom === "function";
@@ -44,7 +46,7 @@ function _erGiftOn(f) { return typeof circuitTutorialGift === "function" && circ
 // THE PLACES for a class: the empty place, then each element with a form for that class: { el, d, id (its model), col, lit (it can be taken now), gift, why (locked: the reason) }
 function evolveRoomPlaces(f, role) {
     const as = Object.assign({}, f, { role }), gift = _erGiftOn(f), found = gift && typeof elementsFound === "function" ? elementsFound() : [];
-    const els = EVOROOM_ORDER.concat((typeof ELEMENTS !== "undefined" ? ELEMENTS : []).map(e => e.id).filter(id => EVOROOM_ORDER.indexOf(id) < 0));
+    const els = EVOROOM_ORDER.concat((typeof ELEMENTS !== "undefined" ? ELEMENTS : []).map(e => e.id).filter(id => EVOROOM_ORDER.indexOf(id) < 0)).filter(id => _erElementShown(id));
     const out = [{ el: null, d: null, id: null, col: EVOROOM_START, lit: true, gift: false, why: null }];
     for (const el of els) {
         const d = typeof evolutionForElement === "function" ? evolutionForElement(as, el) : null; if (!d) continue;

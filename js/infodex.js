@@ -118,6 +118,15 @@ function infoEntries() {
                 wheelRows(el.id).concat([["SLOWED", chance + " of hits · ×" + S.factor + " speed · " + sec(S.frames), el.color], ["FOUND", "not yet", UI_GOLD]]));
             return;
         }
+        if (el.id === "rock") {   // ROCK (docs/ROCK-LINE.md §7): on the chart (js/elements.js); no status of its own; nothing makes it yet but the test chamber
+            const L = el.label.toUpperCase(), b = beats(el.id), w = beatenBy(el.id);
+            add("el_" + el.id, "elements", L, el.color, "Beats " + elNames(b).toLowerCase() + ", weak to " + elNames(w).toLowerCase(),
+                ["A " + L + " follower hits " + elNames(b) + " for ×" + mult(el.id, b[0]) + " and " + elNames(w) + " for ×" + mult(el.id, w[0]) + "; " + elNames(b) + " hit it for ×" + mult(b[0], el.id) + ", and " + elNames(w) + " for ×" + mult(w[0], el.id) + ".",
+                 "Its everyday hits put no status on.",
+                 "No follower, egg or energy card is " + L + " yet: its forms are not in the game."],
+                wheelRows(el.id).concat([["FOUND", "not yet", UI_GOLD]]));
+            return;
+        }
         if (el.id === "blossom") {   // BLOOM (build 2026-11-08i; docs/CONVERSION.md): made only by conversion, its hits MEND; on the chart (js/elements.js; it was ×1 against all till the wheel of twelve)
             const M = typeof ELEMENT_MEND !== "undefined" ? ELEMENT_MEND : { radius: 4, share: 0.02 };
             add("el_" + el.id, "elements", el.label.toUpperCase(), el.color, "Beats " + elNames(beats(el.id)).toLowerCase() + "; its hits mend",

@@ -195,6 +195,22 @@ GEMS.ground = { halo: '#b9925e', az: 0.45, el: 0.32, exposure: 0.92, build() {
 } };
 // ── NEUTRAL (the owner, 2026-12-07: "Should be like a 3-D hexagon looking thing"; docs/INSTINCT-BATTLES.md §9.31): a thick hexagonal tile of smoky silver glass, tilted to show its top
 //    and its sides, its edges lit, a smaller hexagon glowing faintly inside. NO ELEMENT's grey. The agent's, PROVISIONAL until the owner sees it. ──
+// ROCK (docs/ROCK-LINE.md §7; the agent's, PROVISIONAL): CAPSTONE's shape as a gem: an upside-down three-sided pyramid of chipped slate, a cut amber crystal set in its face, two loose stones by it
+GEMS.rock = { halo: '#e89a2c', az: 0.32, el: 0.34, exposure: 1.0, build() {
+    const g = G(), R = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(47), V = (x, y, z) => new T.Vector3(x, y, z), stone = ['#2c343d', '#4a5561', '#6d7b89', '#a3b2bf'].map(col);
+    const mat = new T.MeshStandardMaterial({ vertexColors: true, metalness: 0, roughness: 0.9, flatShading: true, side: T.DoubleSide }); mat.envMapIntensity = 0.7;
+    const mesh = tris => { const pos = [], cs = [], n = V(), e = V(); for (const [a, b, c] of tris) { n.copy(b).sub(a).cross(e.copy(c).sub(a)).normalize(); const t = Math.max(0, Math.min(2.99, 1.2 + 1.5 * Math.abs(n.y) + 0.8 * (R() - 0.5))), i = Math.floor(t), k = stone[i].clone().lerp(stone[i + 1], t - i); for (const v of [a, b, c]) { pos.push(v.x, v.y, v.z); cs.push(k.r, k.g, k.b); } }
+        const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); q.setAttribute('color', new T.Float32BufferAttribute(cs, 3)); q.computeVertexNormals(); return new T.Mesh(q, mat); };
+    const split = (tris, lv, d) => { const memo = new Map(), mv = p => { const k = [p.x, p.y, p.z].map(v => v.toFixed(3)).join(); if (!memo.has(k)) memo.set(k, p.clone().add(V(R() - 0.5, R() - 0.5, R() - 0.5).multiplyScalar(d))); return memo.get(k); };
+        for (let i = 0; i < lv; i++) { const o = []; for (const [a, b, c] of tris) { const x = a.clone().lerp(b, 0.5), y = b.clone().lerp(c, 0.5), z = c.clone().lerp(a, 0.5); o.push([a, x, z], [x, b, y], [z, y, c], [x, y, z]); } tris = o; } return tris.map(t => t.map(mv)); };
+    const top = [0, 1, 2].flatMap(i => { const a = (60 + i * 120) * PI / 180; return [a - 0.16, a + 0.16].map(q => V(Math.sin(q) * 0.62, 0.34, Math.cos(q) * 0.62)); }), tip = V(0, -0.52, 0.03), mid = V(0, 0.38, 0), tr = [];
+    top.forEach((p, i) => { const q = top[(i + 1) % 6]; tr.push([p, q, mid], [q, p, tip]); }); g.add(mesh(split(tr, 2, 0.045)));
+    const S6 = [], gem = []; for (let i = 0; i < 6; i++) { const a = (i + 0.5) / 6 * TAU; S6.push(V(Math.sin(a) * 0.15, 0.02 * Math.cos(2 * a), Math.cos(a) * 0.12)); } S6.forEach((a, i) => { const b = S6[(i + 1) % 6]; gem.push([a, b, V(0, 0.27, 0.01)], [b, a, V(0, -0.23, 0.01)]); });
+    const pos = []; for (const t of gem) for (const v of t) pos.push(v.x, v.y, v.z); const gg = new T.BufferGeometry(); gg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); gg.computeVertexNormals();
+    const am = std('#ffa630', { roughness: 0.08, emissiveHex: '#ff8a12', flatShading: true, side: T.DoubleSide, env: 2.4 }); am.emissiveIntensity = 0.55; const cry = new T.Mesh(gg, am); cry.position.set(0, 0.07, 0.27); cry.rotation.x = 0.32; g.add(cry); g.add(at(innerGlow('#ffb74a', 0.75, 0.4), 0, 0.07, 0.36));
+    for (const [x, y, z, r] of [[0.56, -0.3, 0.2, 0.085], [-0.52, -0.36, 0.14, 0.06]]) { const q = new T.IcosahedronGeometry(r, 0).toNonIndexed().attributes.position, t = []; for (let i = 0; i < q.count; i += 3) t.push([0, 1, 2].map(k => V(q.getX(i + k), q.getY(i + k), q.getZ(i + k)))); g.add(at(mesh(t), x, y, z)); }
+    g.rotation.set(0.04, 0, -0.07); return g;
+} };
 GEMS.none = { halo: '#cfd8e3', az: 0.0, el: 0.42, exposure: 1.0, build() {
     const g = G(), mat = new T.MeshPhysicalMaterial({ color: col('#9aa6b8'), metalness: 0.3, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.04, transparent: true, opacity: 0.8, emissive: col('#3a4454'), emissiveIntensity: 0.6, flatShading: true, side: T.DoubleSide }); mat.envMapIntensity = 2.2;
     const geo = new T.CylinderGeometry(0.56, 0.6, 0.42, 6, 1, false), tile = new T.Mesh(geo, mat); tile.rotation.y = PI / 6;

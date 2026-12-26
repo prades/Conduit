@@ -867,6 +867,20 @@ function measure(w, h) {
         same(JSON.stringify(r.bubble), JSON.stringify({ fired: true, a: [true, 0.5], out: false, hurt: 0 }), 'BUBBLE FLOOD');
     });
 
+    group('THE ROCK LINE (docs/ROCK-LINE.md §7; the owner, 2026-12-26: "Yes, put all three in the test chamber"): the three everyday attacks, GRINDING CHEW, CRYSTAL BEAM and TONGUE WHIP (the names place-holders, every number the agent\'s, provisional)');
+    check('GRINDING CHEW (GRINDSTONE, 0.55 of its attack, Crushing), TONGUE WHIP (AMBERLASH, 0.45, Slashing): one hit on the enemy, its effect there; CRYSTAL BEAM (CAPSTONE): the Mages\' shot, 0.5 of its special attack, kind `amberbeam`, Elemental, amber sparks where it lands and no second hit; no status on any roll', () => {
+        const r = J(`(function(){ const hits = [], ad = applyDamage, keep = Math.random; Math.random = () => 0.2;   /* (under the everyday status' chance: were there one, it would be put on) */
+            applyDamage = function (t, amt, src, el, rf, fx, hit) { hits.push([src && src.evolved, el || (src && src.element), hit === DMG_HIT_MAIN ? 'main' : hit === DMG_HIT_SHOT ? 'shot' : 'other', +(amt / (hit === DMG_HIT_SHOT ? src.stats.specialAttack : src.stats.attack)).toFixed(4), dmgFormType(src, 'main')].join(':')); return ad.apply(this, arguments); };
+            const mk = id => { const f = __fol('rock', EVOLUTIONS[id].role, id); f.testChamber = true; f.energy = ['rock', 'rock', 'rock']; f.element = 'rock'; f.currentWill = 999; return f; }, fx = t => elementEffects.filter(e => e.type === t), st = u => ['slowed', 'soaked', 'poisoned', 'burning', 'frozen', 'rooted', 'stunned'].filter(q => u[q] > 0).join();
+            try { const o = {}; __clear(); const g = mk('grindstone'), a = __foe(g.x + 1, g.y), far = __foe(g.x + 6, g.y); ELEMENT_ATTACKS.rock.physical(g, a); o.chew = [__dmg(a) > 0, __dmg(far), fx('rockchew').map(e => [e.x === a.x, e.by === g, e.element].join()).join(), fx('tonguewhip').length, st(a)];
+                __clear(); const l = mk('amberlash'), b = __foe(l.x + 2, l.y + 1); ELEMENT_ATTACKS.rock.physical(l, b); o.whip = [__dmg(b) > 0, fx('tonguewhip').map(e => [e.x === b.x, e.by === l, e.element].join()).join(), fx('rockchew').length, st(b)];
+                __clear(); const c = mk('capstone'), d = __foe(c.x + 3, c.y); c._shotTarget = d; _mageShotFire(c); const p = followerProjectiles.filter(q => q.source === c); o.beam = p.map(q => [q.kind, q.hit === DMG_HIT_SHOT, +(q.damage / c.stats.specialAttack).toFixed(4)].join()); let n = 0; while (followerProjectiles.indexOf(p[0]) >= 0 && n < 120) { __step(1); n++; }
+                o.land = [n < 120, __dmg(d) > 0, fx('amberburst').map(e => e.by === c).join(), st(d)]; o.none = ELEMENT_ATTACKS.rock.physical(g, null).hit; o.hits = hits; return o; } finally { applyDamage = ad; Math.random = keep; } })()`);
+        same(JSON.stringify(r.chew), JSON.stringify([true, 0, 'true,true,rock', 0, '']), 'GRINDING CHEW'); same(JSON.stringify(r.whip), JSON.stringify([true, 'true,true,rock', 0, '']), 'TONGUE WHIP');
+        same(JSON.stringify([r.beam, r.land, r.none]), JSON.stringify([['amberbeam,true,0.5'], [true, true, 'true', ''], false]), 'CRYSTAL BEAM; no enemy, no hit');
+        same(JSON.stringify(r.hits), JSON.stringify(['grindstone:rock:main:0.55:crushing', 'amberlash:rock:main:0.45:slashing', 'capstone:rock:shot:0.5:elemental']), 'the hits');
+    });
+
     group('THE GROUND LINE, STAGE 2 (docs/GROUND-LINE.md §5.2; the owner, 2026-12-11: "Start building"): the three everyday attacks, BITE, GRAVEL and RUBBLE BLAST (the names place-holders, every number the agent\'s, provisional)');
     run(`globalThis.__gnd = (id) => { const E = EVOLUTIONS[id], f = __fol('ground', E.role, id); f.testChamber = true; f.energy = ['ground', 'ground', 'ground']; f.element = 'ground'; f.currentWill = 999; return f; };   /* (ground is not found and has no card: its energy as the test chamber gives it) */
         globalThis.__seen = (fn) => { const hits = [], ad = applyDamage, keep = Math.random; Math.random = () => 0.99;   /* (no status, no critical hit: the plain hit) */

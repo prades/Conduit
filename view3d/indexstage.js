@@ -25,7 +25,7 @@ function view3dIndexStage(o) {
   const BREATH = {
     fire: [1.5, 0.030, 0.020, 0.016], electric: [1.35, 0.026, 0.030, 0.014], flux: [1.9, 0.040, 0.034, 0.010],
     water: [2.4, 0.034, 0.038, 0.020], blossom: [2.6, 0.028, 0.040, 0.018], toxic: [2.8, 0.022, 0.026, 0.024],
-    ice: [3.2, 0.014, 0.012, 0.007], ground: [3.4, 0.012, 0.010, 0.006], core: [2.2, 0.020, 0.016, 0.010]
+    ice: [3.2, 0.014, 0.012, 0.007], ground: [3.4, 0.012, 0.010, 0.006], rock: [3.6, 0.010, 0.008, 0.005], core: [2.2, 0.020, 0.016, 0.010]
   };
   const C = view3dCore({ canvas, state: { ink: true, shadows: false, sharp: o.sharp || 1 }, map: null, dK: 0.008 }), scene = C.scene, grad = GRAD([0.62, 0.84, 1.0]);
   scene.background = lin(STAGE.bg);

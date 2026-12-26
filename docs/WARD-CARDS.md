@@ -42,17 +42,18 @@ The owner, 2026-12-11: *"there should be equip cards that grant resistances to d
 | Toxic | FILTER MASK | `ward_toxic` |
 | BLOOM | WEED BARRIER | `ward_blossom` |
 | Water | SEALANT COAT | `ward_water` |
+| Rock | ROCKFALL NET | `ward_rock` (2026-12-26, `ROCK-LINE.md` §7; the name the agent's, provisional; only in the test chamber) |
 | Ground | RUBBLE GUARD | `ward_ground` (2026-12-12, GROUND's stage 4, `GROUND-LINE.md` §5.8; the name the agent's, provisional) |
 
 - **The face:** a WORN equip card in the colour of the element it resists, its element's texture, and the words "RESISTS FIRE (−30%)" (in full: "RESISTS FIRE: THE FIRE PART OF A HIT ON IT DOES 30% LESS").
 - **The kind line:** "RESISTANCE · FIRE".
-- **The symbol:** COVER's ringed shield, the same for all of them (nine since GROUND's).
+- **The symbol:** COVER's ringed shield, the same for all of them (ten since ROCK's).
 - **The picture:** `../design/cards/wards/wards-draft1.png`.
 
 ## 4. Out of scope
 
 - **Resistances to the physical damage types** (slashing, piercing and the rest). The owner asked for elements only.
-- **Rock, metal and light:** they have places on the wheel but are not in the game yet (GROUND, once MAGNETIC, has its ward since its stage 4). Their wards come when they do; each is one row of `EQUIP_WARDS`.
+- **Metal and light:** they have places on the wheel but are not in the game yet (GROUND, once MAGNETIC, has its ward since its stage 4). Their wards come when they do; each is one row of `EQUIP_WARDS`.
 - **A ward for the cube or the player.**
 
 ## 5. The robots' side

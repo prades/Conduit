@@ -354,6 +354,19 @@ const EVOLUTIONS = {
     // DUST FEELER, the ground TECHNICIAN ("camper" in the code; No. 954: two black feelers angled forward out of mounds of dry dirt; the insect is never seen).
     dustfeeler: { id: "dustfeeler", name: "DUST FEELER", element: "ground", role: "camper", hit: "RUBBLE BLAST", move: "TUNNEL", moves: ["tunnel"], sheet: "img/evo/dustfeeler.png",
               cell: 192, anchor: [96, 138.2], core: [96, 129], noGlow: true, color: "#b9925e" },   // (a 192 px cell: room for its mounds)
+    // THE ROCK LINE (docs/ROCK-LINE.md §7; the owner, 2026-12-26). ROCK is `unfound` (js/config.js): only the test chamber makes these. Their models are the approved looks (design/evolutions/
+    // forms46.js, Nos. 956-958). Their everyday attacks, the owner's words: GRINDSTONE's "grinding chew" (Crushing), CAPSTONE's "crystal beam" (Elemental, the Mages' shot: js/npc.js, its kind
+    // `amberbeam`), AMBERLASH's "tongue whip" (Slashing); no status. THE ATTACKS' NAMES ARE PLACE-HOLDERS from those words. Second attacks, abilities and Ultimates: decided in the interview,
+    // NOT BUILT YET (docs/ROCK-LINE.md §2 to §4).
+    // GRINDSTONE, the rock BRAWLER (No. 956: a cave opening full of teeth, set into broken ground).
+    grindstone: { id: "grindstone", name: "GRINDSTONE", element: "rock", role: "brawler", hit: "GRINDING CHEW", sheet: "img/evo/grindstone.png",
+              cell: 192, anchor: [96, 138.2], core: [96, 116.2], noGlow: true, color: "#e89a2c" },
+    // CAPSTONE, the rock MAGE ("sniper" in the code; No. 957: an upside-down pyramid on three trunk legs, an amber crystal in its face).
+    capstone: { id: "capstone", name: "CAPSTONE", element: "rock", role: "sniper", shot: "CRYSTAL BEAM", sheet: "img/evo/capstone.png",
+              cell: 192, anchor: [96, 138.2], core: [96, 84.5], noGlow: true, color: "#e89a2c" },
+    // AMBERLASH, the rock TECHNICIAN ("camper" in the code; No. 958: a cracked boulder, a forked tongue of solid amber lightning).
+    amberlash: { id: "amberlash", name: "AMBERLASH", element: "rock", role: "camper", hit: "TONGUE WHIP", sheet: "img/evo/amberlash.png",
+              cell: 192, anchor: [96, 138.2], core: [96, 112.5], noGlow: true, color: "#e89a2c" },
 };
 // INTELLIGENCE (the owner, 2026-12-19: "One thing we need to check is if accuracy plays into it at all, or it could be called intelligence, perhaps. [...] The fact that it moved positions doesn't
 // mean that it can't be hit. It's now determined on the accuracy or the intelligence of the creature. And these intelligence values or accuracy values will balance out the hard-hitting creatures
@@ -374,6 +387,7 @@ const INTELLIGENCE = {
         sundew: "average", shrub: "high", coralcrab: "low",
         hydrastone: "low", tidestrider: "highest", divepod: "average",
         dustjaw: "lowest", adobe: "average", dustfeeler: "high",
+        grindstone: "average", capstone: "average", amberlash: "average",   // (THE ROCK LINE: not asked yet, so the middle: THE AGENT'S, PROVISIONAL)
     },
 };
 for (const k in EVOLUTIONS) { const t = INTELLIGENCE.forms[k] || INTELLIGENCE.other; EVOLUTIONS[k].intelTier = t; EVOLUTIONS[k].intelligence = INTELLIGENCE.tiers[t]; }   // (each form's own: its tier's name and value, read by the pages made from the code)
@@ -402,6 +416,7 @@ const ACCURACY = {
         sundew: "steady", shrub: "steady", coralcrab: "steady",
         hydrastone: "sure", tidestrider: "steady", divepod: "steady",
         dustjaw: "loose", adobe: "loose", dustfeeler: "sure",
+        grindstone: "steady", capstone: "steady", amberlash: "steady",   // (THE ROCK LINE: not asked yet: THE AGENT'S, PROVISIONAL)
     },
 };
 for (const k in EVOLUTIONS) { const t = ACCURACY.forms[k] || ACCURACY.other; EVOLUTIONS[k].accTier = t; EVOLUTIONS[k].accuracy = ACCURACY.tiers[t]; }   // (each form's own: its tier's name and value, read by the pages made from the code)
@@ -1476,6 +1491,7 @@ function evoShotOnHit(f, dmg) {
     if (d.shot === "CHAIN LIGHTNING") return a => chainLightning(f, a, dmg);
     if (d.shot === "CORRODE SHOT") return a => corrodeTouch(a);
     if (d.id === "voidstar") return a => voidSlap(a);   // (the Voidstar's everyday shot: where it lands, a one-two slap of its telepathic tentacles is drawn; the shot, its damage and its timing are as they were)
+    if (d.id === "capstone") return a => { if (a && typeof elementEffects !== "undefined") elementEffects.push({ type: "amberburst", x: a.x, y: a.y, by: f, color: "#ffb74a", radius: 0.6, life: 20, maxLife: 20, element: "rock" }); };   // (CAPSTONE's beam where it lands: a look only)
     if (d.id === "adobe") return a => gravelBurst(f, a);   // (ADOBE's everyday shot: where it lands, gravel bursts up under the enemy; the shot, its damage and its timing are every Mage's)
     return null;
 }

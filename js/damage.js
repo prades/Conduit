@@ -80,6 +80,11 @@ const DMG_FORM = {
     dustjaw:    { main: "piercing", alt: "earthquake" },   // (FROM UNDER, its second attack: "Damages enemies from under", Earthquake: the owner, 2026-12-11; js/groundmoves.js)
     adobe:      { main: "elemental", alt: "earthquake" },   // (BOULDER, its second attack: "earthquake damage to tiles around it", the owner, 2026-12-11; js/groundmoves.js)
     dustfeeler: { main: "projectile" },
+    // THE ROCK LINE (docs/ROCK-LINE.md; the owner, 2026-12-26): GRINDSTONE's grinding chew Crushing, CAPSTONE's crystal beam Elemental, AMBERLASH's tongue whip Slashing. No `alt` until their second
+    // attacks are built (an alt reads as the main).
+    grindstone: { main: "crushing" },
+    capstone:   { main: "elemental" },
+    amberlash:  { main: "slashing" },
 };
 // THE ULTIMATES' TYPES (the owner, 2026-12-20, of the evolve room: "Mention what type of damage the ultimate does"): the kinds of hit each form's Ultimate lands on enemies in a card battle,
 // as its own code has it (each Ultimate passes its hit to applyDamage itself: js/elements.js, js/cardults.js, js/groundmoves.js; DMG_HIT_SPECIAL is Elemental); [] for one that does no damage

@@ -31,7 +31,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         }
     });
     check('every card in the game (101 of the deck, 92 of gear) has exactly one maker, and no maker makes a card that is not in the game', () => {
-        same(deck.length + ' + ' + gear.length, '101 + 92', 'the cards'); same(alive.filter(id => !made[id]).join(), '', 'cards with no maker'); same(Object.keys(made).filter(id => made[id].length !== 1).join(), '', 'cards of two makers');
+        same(deck.length + ' + ' + gear.length, '101 + 93', 'the cards (ROCK\'s ward, 2026-12-26)'); same(alive.filter(id => !made[id]).join(), '', 'cards with no maker'); same(Object.keys(made).filter(id => made[id].length !== 1).join(), '', 'cards of two makers');
         same(Object.keys(made).filter(id => alive.indexOf(id) < 0).join(), '', 'makers\' cards not in the game'); same(alive.filter(id => run(`cardMakerOf(${JSON.stringify(id)})`) !== made[id][0]).join(), '', 'cardMakerOf');
     });
     check('the removed cards (EQUIP_RETIRED) and the eighteen Player cards, out for now, have none', () => {

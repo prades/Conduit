@@ -40,13 +40,17 @@ const ELEMENTS = [
     // FOUND BY PLAY since its stage 5 (docs/GROUND-LINE.md §5.9; the owner, 2026-12-13: "GROUND: beat its robot", "GROUND: yes, in packs"): `hadFound`: once a save has had a GROUND follower
     // (Brak's GROUND egg, js/circuit.js), its cards count as found in that save: packs and the card shop deal its energy card and its ward (elementCardsFound, below). Nothing else: no recruit or creature is GROUND.
     { id:"ground",   label:"GROUND",   color:"#b9925e", unfound: true, hadFound: true },
+    // ROCK, the tenth (docs/ROCK-LINE.md §7; the owner, 2026-12-26: "Yes, put all three in the test chamber", "Just put all the cards in there, and all the creatures thusly"). On the element chart
+    // since build 2026-11-17jn (js/elements.js). `unfound`, as WATER and GROUND: no recruit, egg, robot or pack is ROCK; its three forms and its cards are in the test chamber only. How it is found is the
+    // owner's to decide (no `hadFound` until then). It puts no status on (the owner: "ROCK does no status"). Its colour, the line's amber, is the agent's, PROVISIONAL.
+    { id:"rock",     label:"ROCK",     color:"#e89a2c", unfound: true },
     // NO ELEMENT (docs/ENERGY-CARDS.md; build 2026-11-09s): an unevolved follower without an energy card in its slot (js/energy.js ENERGY_NONE). `none`: it is no element at all: never found, never dealt as a card,
     // never a creature's; its egg is the clear, unlit crystal (js/hdsprites.js); its hits are plain, ×1 against everything (js/damage.js); its name is its role alone (js/levels.js unitTypeLabel).
     // NEUTRAL since the owner's answers of 2026-12-07 (docs/INSTINCT-BATTLES.md §9.31: "Yes, and call them NEUTRAL"): its word is NEUTRAL, and it has an energy card of its own, NEUTRAL ENERGY
     // (js/energy.js energyCardOk), dealt as a card in the Instinct game; still never found and never a creature's. Its grey is NO ELEMENT's (the agent's, provisional).
     { id:"none",     label:"NEUTRAL", color:"#b4bcc8", none: true }
 ];
-// the elements a follower or a creature can be found or made with (every one but BLOOM, WATER, GROUND and NO ELEMENT): the pool of every random pick (js/helpers.js, js/npc.js, js/clone.js modulationPick)
+// the elements a follower or a creature can be found or made with (every one but BLOOM, WATER, GROUND, ROCK and NO ELEMENT): the pool of every random pick (js/helpers.js, js/npc.js, js/clone.js modulationPick)
 function elementsFound() { return ELEMENTS.filter(e => !e.converted && !e.unfound && !e.none).map(e => e.id); }
 // THE ELEMENTS A SAVE HAS HAD (GROUND's stage 5, docs/GROUND-LINE.md §5.9): an element given to the player by the game (Brak's GROUND egg: elementHadAdd), kept for good with the save
 // (js/facilitysave.js `had`), cleared by a new game (js/facilityplay.js). Only the game's gift counts: a follower made GROUND by a GROUND card it holds does not

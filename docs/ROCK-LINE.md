@@ -58,7 +58,7 @@
 - The looks: approved 2026-12-26 (§6).
 - Each creature's use on the map, AMBERLASH's above all (every Technician has one: `FOLLOWER-UTILITIES.md`).
 - The names of the second attacks and Ultimates; every reach, cost, damage and length in turns.
-- How ROCK is found: its robot in the Underground, its egg, its energy card and ward.
+- How ROCK is found: its robot in the Underground, its egg (its energy card and ward are made, in the test chamber only: §7).
 
 ## 6. The look drafts (design files; pictures only, nothing in the game)
 - **The ask** (the owner, 2026-12-26): "Draw all three now".
@@ -75,3 +75,23 @@
   - **The owner's answers of round 3** (2026-12-26): **CAPSTONE: "legs A"** (tapered, as the sketch draws them; its look is settled in slate with these). **GRINDSTONE:** "The back of him but not like completely, but it looks like it's I don't like the shape of his back".
 - **Round 4** (`rounds/round4-grindstone.jpg`, `rounds/round4-together.jpg`): **GRINDSTONE's back** rebuilt; his front as it was. The crags had run straight back in long folds; now the brow stops short and behind it is one big chiselled boulder sloping down into the floor, smaller ones sunk round its foot. The three together in slate. Waiting for the owner.
   - **The owner's answer of round 4** (2026-12-26): **"GRINDSTONE: that's him"**. **All three looks are approved, in blue-grey slate:** GRINDSTONE as drawn in round 4, CAPSTONE on legs A, AMBERLASH as drawn in round 1.
+
+## 7. In the test chamber (2026-12-26, branch `claude/element-chart` over main's `2026-11-17vc`; Implemented)
+- **The ask** (the owner, 2026-12-26): **"Yes, put all three in the test chamber"**, then **"Just put all the cards in there, and all the creatures thusly."** Read as: the three with their everyday attacks, ROCK's own cards with them, and the chamber handing out every card and every creature of the game.
+- **Players get nothing of it.** ROCK is on the element list `unfound` (`js/config.js`): no egg, no pack, no shop, no robot, and no place on the evolve room's wheel (`js/evolveroom.js` `_erElementShown`). Only `?testchamber` makes them.
+- **The three:** Nos. 956 to 958 (`design/evolutions/forms46.js`), the approved drafts, their resting motion moving in the 3D view: GRINDSTONE's teeth turn, CAPSTONE tilts and its pebbles float, AMBERLASH's tongue flickers. GRINDSTONE chews and AMBERLASH slithers as they walk.
+- **Their everyday attacks** (`js/elements.js` `ELEMENT_ATTACKS.rock`, `js/npc.js`, `view3d/attacks_rock.js`), no status on any ("ROCK does no status"):
+
+| Creature | Attack | Type | Damage |
+|---|---|---|---|
+| GRINDSTONE | GRINDING CHEW | Crushing | 0.55 x attack |
+| CAPSTONE | CRYSTAL BEAM | Elemental | 0.5 x special attack |
+| AMBERLASH | TONGUE WHIP | Slashing | 0.45 x attack |
+
+- **ROCK's cards:** its energy card (an amber crystal in slate) and its ward, **ROCKFALL NET** (30% less ROCK damage, as every ward), made by a card maker with a picture of its own (`CARD-MAKERS.md`).
+- **Every card in the chamber** (`js/testchamber.js` `testChamberCards`): three of every tactic card, the banned ones too, and every equip card to wear; nothing is saved (`TEST-CHAMBER.md` §4).
+- **The robots' side:** an enemy robot in the chamber can send the three out, and they fight by the same rules. No robot of the Circuit has ROCK.
+- **Provisional, the agent's, to approve or change:** the attacks' names and damage (the other Brawlers', Mages' and Technicians' numbers); ROCK's amber colour, emblem, card texture, icon and energy gem; the ward's name and picture; INTELLIGENCE "average" and ACCURACY "steady" for all three; how the attacks look and how fast the bodies move.
+- **Not built:** the second attacks, abilities and Ultimates (§2 to §4 have them in words; the cards say so); map uses; how ROCK is found, its egg and its robot. ATTUNED CORE does nothing for a ROCK follower, as ROCK has no status.
+- **Tests:** `damage`, `followercombat`, `testchamber`, `view3d` (THE ROCK LINE), and the counts of the suites that list the forms and cards.
+

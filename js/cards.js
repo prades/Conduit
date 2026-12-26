@@ -45,6 +45,7 @@ const EQUIP_FORM_SUBCLASS = {
     quillstone: "golem", staticorb: "drone", mimic: "jelly", jellyram: "jelly", seeper: "spinelegged", maw: "elemental", electroskink: "spinelegged", sundew: "mollusk",   // the brawlers (SUNDEW, BLOOM's: a mollusk, docs/CONVERSION.md §2; QUILLSTONE a GOLEM since 2026-12-25, the owner: "quillstone should be a golem", "species only", it was Spine-legged)
     embercowl: "elemental", thunderhead: "elemental", voidstar: "mollusk", hornshell: "mollusk", rotshard: "golem", rimestar: "drone", shrub: "elemental",   // the mages (the THORNWHIP, BLOOM's: the lotus lantern's Elemental, kept)
     dustjaw: "mollusk", adobe: "golem", dustfeeler: "spinelegged",   // THE GROUND LINE (the owner, 2026-12-12, a question box naming each creature: "DUSTJAW: Mollusk", "ADOBE: Elemental", "DUST FEELER: Spine-legged"; docs/GROUND-LINE.md §5.3)
+    grindstone: "elemental", capstone: "golem", amberlash: "mollusk",   // THE ROCK LINE (the owner, 2026-12-26, a question box naming each creature; docs/ROCK-LINE.md §2 to §4)
     hydrastone: "golem", tidestrider: "spinelegged", divepod: "drone",   // THE WATER LINE (the owner, 2026-11-29, a question box: the Hydra Stone Elemental, the Tidestrider Spine-legged, the Divepod Drone; docs/WATER-LINE.md)
     thermite: "drone", hovershell: "jelly", gooproxy: "jelly", hammerslug: "mollusk", blightspider: "spinelegged", igloo: "golem", coralcrab: "golem",   // the technicians (the CORAL CRAB, BLOOM's: Spine-legged, it was Crustacean, docs/CONVERSION.md §2; the MANTA RAY, id hovershell, a Jelly: the owner, 2026-12-24, "the manta ray should be a jelly" (it was a Mollusk since 2026-11-23, a Drone before that))
 };
@@ -222,7 +223,7 @@ for (const id of ["speed_trial", "prototype_x"]) EQUIP_CARDS[id].text = equipEff
 // element, class or form (a fire ward is for an ice follower as much as a fire one); `match` is the element it resists. The ELEMENT'S PART of a hit of that element on its wearer is ×DMG_RESIST
 // (js/damage.js dmgApply, the game's own resistance, ×0.7), on top of the wheel (an ice follower hit by fire: ×1.75 × 0.7 ≈ ×1.2), in a card battle and in real time alike; its word is the
 // game's (FIRE RESIST). Two wards of different elements on one follower each count; one card cannot be worn twice. Dealt by Pack 1 with its element cards, at Refined; an element nothing in the
-// game is yet (WATER and GROUND: `unfound`, js/config.js ELEMENTS) has its ward dealt and sold only once something is of it (equipWardReady), and BLOOM's, as BLOOM's cards are (equipBloomReady). THE AGENT'S,
+// game is yet (WATER, GROUND and ROCK: `unfound`, js/config.js ELEMENTS) has its ward dealt and sold only once something is of it (equipWardReady), and BLOOM's, as BLOOM's cards are (equipBloomReady). THE AGENT'S,
 // PROVISIONAL: the names, the rarity, the symbol.
 const EQUIP_WARDS = [
     ["ward_fire",     "HEAT SHIELD",     "fire"],
@@ -234,6 +235,7 @@ const EQUIP_WARDS = [
     ["ward_blossom",  "WEED BARRIER",    "blossom"],
     ["ward_water",    "SEALANT COAT",    "water"],
     ["ward_ground",   "RUBBLE GUARD",    "ground"],   // (GROUND, its stage 4, docs/GROUND-LINE.md §5.8: the owner, 2026-12-12, "GROUND: yes, a ward"; its name the agent's, PROVISIONAL)
+    ["ward_rock",     "ROCKFALL NET",    "rock"],   // (ROCK, docs/ROCK-LINE.md §7: the owner, 2026-12-26, "Just put all the cards in there"; its name the agent's, PROVISIONAL)
 ];
 const EQUIP_WARD = { rarity: "refined" };
 function _equipWardCut() { return 1 - (typeof DMG_RESIST === "number" ? DMG_RESIST : 0.7); }   // (the share a ward takes off: js/damage.js is read after this file, so it is asked when the words are)
@@ -809,6 +811,7 @@ function equipRefundTick() {
 function equipOwns(id) { return !!equipCard(id) && (equipDev === "all" || equipOwnedSet().has(id)); }
 function equipOwnedList() { return Object.values(equipCards()).filter(c => equipOwns(c.id)); }
 function equipWriteOwned() {
+    if (typeof testChamberOn === "function" && testChamberOn()) return false;   // (the test chamber owns every card for the look of it, js/testchamber.js testChamberCards: never written to the player's collection)
     if (equipDev === "all") return false;   // (everything is owned for the look of it: that is not the player's)
     try { const d = { v: 1, owned: [...equipOwnedSet()] }; if (_equipRefund > 0) d.refund = _equipRefund; if (_equipRetiredPaid.size) d.paid = [..._equipRetiredPaid]; localStorage.setItem(EQUIP.key, JSON.stringify(d)); return true; } catch (e) { return false; }
 }

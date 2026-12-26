@@ -376,6 +376,21 @@ const ELEMENT_ATTACKS = {
         }
     },
 
+    // ── ROCK (docs/ROCK-LINE.md §7; the owner, 2026-12-26) ─────
+    // The evolved Brawler's and Technician's everyday hit: GRINDSTONE's GRINDING CHEW (`chew` x its attack, Crushing) and AMBERLASH's TONGUE WHIP (`whip` x its attack, Slashing: js/damage.js
+    // DMG_FORM). One enemy each, no status ("ROCK does no status"). Their looks: a "rockchew" and a "tonguewhip" effect (drawn below in 2D, view3d/attacks_rock.js in 3D). CAPSTONE's everyday attack
+    // is the Mages' shot (js/npc.js). THE NUMBERS ARE THE AGENT'S, PROVISIONAL: the other Brawlers' 0.55 and Technicians' 0.45. THE NAMES ARE PLACE-HOLDERS, from the owner's words.
+    rock: {
+        chew: 0.55, whip: 0.45,
+        physical(actor, target) {
+            if (!target) return { hit: false };
+            const whip = actor.evolved === "amberlash";
+            applyElementalDamage(target, (actor.stats?.attack||10) * (whip ? ELEMENT_ATTACKS.rock.whip : ELEMENT_ATTACKS.rock.chew), actor, "rock", DMG_HIT_MAIN);
+            spawnElementEffect({ type: whip ? "tonguewhip" : "rockchew", x:target.x, y:target.y, fx:actor.x, fy:actor.y, by:actor, color: whip ? "#ffb74a" : "#97a6b3", radius:0.8, life:22, maxLife:22, element:"rock" });
+            return { hit: true };
+        }
+    },
+
     // ── GROUND (docs/GROUND-LINE.md §5.2, stage 2; the owner, 2026-12-11) ─────
     // The evolved Brawler's and Technician's everyday hit: DUSTJAW's BITE ("Lunges and bites": `bite` x its attack on the one it hits, Piercing) and DUST FEELER's RUBBLE BLAST ("A small rubble
     // blast", "Small damage and may slow": `blast` x its attack, Projectile: js/damage.js DMG_FORM). One enemy each; each SLOWS a quarter of the time (js/combat.js PRIMARY_STATUS). Their looks:
@@ -1541,6 +1556,24 @@ function drawElementEffects() {
             // THE GROUND LINE's everyday attacks (ELEMENT_ATTACKS.ground, js/evolution.js gravelBurst; the looks the agent's, provisional, for the owner to see). BITE (DUSTJAW's): dust shaken up
             // where it clamps on, clods of dirt thrown off. RUBBLE BLAST (DUST FEELER's): chunks of rubble thrown in a low arc from its mounds to the enemy, dust at both ends. GRAVEL (ADOBE's shot
             // where it lands): a crack ring on the floor, its light from below for a moment, grey gravel bursting up under the enemy. Flat shapes only (the effects plan, docs/EFFECTS.md).
+            // THE ROCK LINE's everyday attacks (ELEMENT_ATTACKS.rock; js/evolution.js amberburst; the looks the agent's, provisional). GRINDING CHEW: grey chips and grit ground off. TONGUE WHIP: an amber
+            // lash across the enemy. CRYSTAL BEAM where it lands: a flash of amber and splinters of it.
+            case "rockchew": {
+                const ep = Math.min(1, 1 - e.life / (e.maxLife || 22)), cy = py + TILE_H * 0.6; ctx.save();
+                for (let i = 0; i < 9; i++) { const an = i * 0.7 + 0.3, d = 5 + 22 * ep * (0.5 + 0.5 * Math.sin(i * 1.7) * Math.sin(i * 1.7)), h = 20 * Math.sin(Math.PI * Math.min(1, ep * 1.1)) * (0.6 + 0.4 * Math.sin(i * 2.1)); ctx.globalAlpha = alpha * (1 - ep * ep); ctx.fillStyle = i % 3 ? "#97a6b3" : "#3a434e"; ctx.fillRect(px + Math.cos(an) * d - 2, cy - 10 + Math.sin(an) * d * 0.5 - h - 2, 3 + i % 3, 3 + i % 3); }
+                ctx.restore(); break;
+            }
+            case "tonguewhip": {
+                const ep = Math.min(1, 1 - e.life / (e.maxLife || 22)), cy = py - 4, k = Math.min(1, ep / 0.45), f = ep < 0.45 ? 1 : 1 - (ep - 0.45) / 0.55; if (f <= 0) break; ctx.save(); ctx.lineCap = "round";
+                for (const [w, c] of [[7, "#f27400"], [3, "#ffe7a8"]]) { ctx.globalAlpha = alpha * f; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); for (let i = 0; i <= 8 * k; i++) { const u = i / 8, x = px - 26 + 52 * u, y = cy - 12 * Math.sin(Math.PI * u) + (i % 2 ? 4 : -4); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke(); }
+                ctx.restore(); break;
+            }
+            case "amberburst": {
+                const ep = Math.min(1, 1 - e.life / (e.maxLife || 20)), cy = py - 6; ctx.save();
+                ctx.globalAlpha = alpha * 0.8 * (1 - ep); ctx.fillStyle = "#ffcf6e"; ctx.beginPath(); ctx.arc(px, cy, 8 + 14 * ep, 0, Math.PI * 2); ctx.fill();
+                for (let i = 0; i < 7; i++) { const an = i * 0.9 + 0.4, d = 6 + 24 * ep; ctx.globalAlpha = alpha * (1 - ep); ctx.fillStyle = i % 2 ? "#ff9a1f" : "#fff0c4"; ctx.fillRect(px + Math.cos(an) * d - 2, cy + Math.sin(an) * d * 0.7 - 2, 4, 4); }
+                ctx.restore(); break;
+            }
             case "dustbite": {
                 const ep = Math.min(1, 1 - e.life / (e.maxLife || 22)), cy = py + TILE_H * 0.6, k = Math.max(0, (ep - 0.25) / 0.75);
                 if (k <= 0) break;

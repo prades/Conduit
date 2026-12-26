@@ -1015,6 +1015,30 @@ if (WTR !== null) {
     });
 }
 
+group('THE ROCK LINE IN 3D (docs/ROCK-LINE.md §7; the owner, 2026-12-26: "Yes, put all three in the test chamber"): GRINDSTONE, CAPSTONE and AMBERLASH, their approved models and their everyday attacks (the attacks\' looks the agent\'s, provisional)');
+const RCK = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.attacks; gfxLow = false; _fp.gfxSaved = 'high'; put(13, 19); step(3);
+  var mk = function (ev, role, x, y) { spawnFollowerAtCrystal('fire'); var f = followers[followers.length - 1]; f.element = 'rock'; f.role = role; f.evolved = ev; f._moltAt = -9999; f.level = 20; f.testChamber = true; f.energy = ['rock', 'rock', 'rock']; _applyFollowerLevel(f, true);
+    f.x = x; f.y = y; f.returningToCrystal = false; f.update = function () {}; f.currentWill = 999; f.attackCooldown = 1e6; return f; };
+  var gs = mk('grindstone', 'brawler', 13.4, 19.5), cs = mk('capstone', 'sniper', 12.0, 18.6), al = mk('amberlash', 'camper', 12.6, 19.4), foe = __foe(crystal.x, crystal.y, { exact: true }); foe.health = foe.maxHealth = 1e6; foe.spawnProtection = 0;
+  actors.forEach(function (u) { if (u !== player) u.update = function () {}; });
+  var set = function () { foe.x = 14.5; foe.y = 19.5; foe.kbVX = foe.kbVY = 0; foe.health = foe.maxHealth; elementEffects.length = 0; [gs, cs, al].forEach(function (f) { f.attackCooldown = 1e6; f.state = 'idle'; f.attackAnim = 0; }); };
+  set(); step(3); out.types = A.types(); out.bodies = [V.has(gs), V.has(cs), V.has(al)]; out.bodyBad = ['grindstone', 'capstone', 'amberlash'].map(function (id) { return [id, V.checkBody(id)]; }).filter(function (q) { return q[1]; });
+  var snap = function () { var keep = function (q) { var r = {}; Object.keys(q).forEach(function (k) { var v = q[k]; if (/^_(evo|hd)/.test(k)) return; if (v === null || typeof v !== 'object' && typeof v !== 'function') r[k] = v; }); return r; }; return JSON.stringify({ a: actors.map(keep), e: elementEffects.map(keep), p: followerProjectiles.map(keep) }); };
+  var same = function () { var s1 = snap(); for (var i = 0; i < 3; i++) V.draw(null); return snap() === s1; }, st = function () { return JSON.parse(JSON.stringify(A.stats)); }, of = function (t) { return elementEffects.filter(function (e) { return e.type === t; })[0]; }, R = out.r = { rest: same() };
+  gs.state = 'attack'; ELEMENT_ATTACKS.rock.physical(gs, foe); var a = of('rockchew'); step(6); R.chew = { owned: !!a && view3dOwnsFx(a), st: st(), same: same() }; step(24); set();
+  al.state = 'attack'; ELEMENT_ATTACKS.rock.physical(al, foe); var b = of('tonguewhip'); step(6); R.whip = { owned: !!b && view3dOwnsFx(b), st: st(), same: same() }; step(20); set();
+  var g = spawnFollowerProjectile(cs, foe, '#ffb74a', 1, 5, evoShotOnHit(cs, 1), DMG_HIT_SHOT, { kind: 'amberbeam' }); step(3); R.beam = { owned: !!g && view3dOwnsFx(g), st: st(), same: same() };
+  for (var i = 0; i < 80 && followerProjectiles.indexOf(g) >= 0; i++) step(1); var c = of('amberburst'); step(3); R.burst = { owned: !!c && view3dOwnsFx(c), same: same() }; step(20); set();
+  out.bad = A.bad(); out.err = A.error();`));
+if (RCK !== null) {
+    check('their models build in the view (the approved designs, Nos. 956-958), at rest they move without touching the game, and each everyday attack is the view\'s, drawn in 3D, changing nothing of the game\'s', () => {
+        ok(!RCK.none, 'the page left no result'); ok(!RCK.threw, RCK.threw); same(RCK.errs.join(' | '), '', 'errors'); same(RCK.state, 'ready', 'the view'); same(JSON.stringify([RCK.bodies, RCK.bodyBad, RCK.bad]), '[[true,true,true],[],[]]', 'the bodies, one it cannot build, an entry failed: ' + RCK.err);
+        same(JSON.stringify([RCK.types.grindstone, RCK.types.capstone, RCK.types.amberlash]), JSON.stringify([['rockchew'], ['amberburst', 'shot:amberbeam'], ['tonguewhip']]), 'what each draws');
+        const R = RCK.r; same(JSON.stringify([R.rest, R.chew.owned, R.chew.same, R.whip.owned, R.whip.same, R.beam.owned, R.beam.same, R.burst.owned, R.burst.same]), JSON.stringify(new Array(9).fill(true)), 'claimed and unchanged');
+        for (const k of ['chew', 'whip', 'beam']) ok(Object.values(R[k].st).some(v => typeof v === 'number' && v > 0), k + ' draws nothing: ' + JSON.stringify(R[k].st));
+    });
+}
+
 group('THE GROUND LINE IN 3D (docs/GROUND-LINE.md §5.2, stage 2; the owner, 2026-12-11: "Start building"): DUSTJAW, ADOBE and DUST FEELER, their approved models and their everyday attacks; and, since stage 3, DUSTJAW\'s FROM UNDER and SINKHOLE (§5.4) and ADOBE\'s BOULDER and FORT (§5.5) and DUST FEELER\'s TUNNEL and TUNNEL NETWORK (§5.6) (the attacks\' looks the agent\'s, provisional)');
 // The three ground forms beside a foe in the Crystal Chamber (their own updates stopped); each everyday attack fired by the game's own code (ELEMENT_ATTACKS.ground, the Mages' shot with ADOBE's own landing).
 const GRD = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.attacks; gfxLow = false; _fp.gfxSaved = 'high'; put(13, 19); step(3);

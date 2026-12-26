@@ -8,7 +8,8 @@
 //   NOTHING KEPT   no saved game is read or written, and nothing at all is written to storage (js/facilitysave.js facilitySaveLoad; js/facilityplay.js _fpNoStorage and _fp.saveReady): a
 //                  player's own save is left exactly as it was. NEW GAME (the chip) starts the chamber again: the address keeps ?testchamber.
 //   NO TUTORIAL    the power is on and the tutorial is over before it starts: no blackout, none of the Crystal's lines, no class picker, no cards screen.
-//   THE START      the player in the chamber with a squad (at first a new game's kind of three, at the tutorial's follower level), every element's energy cards in stock, no enemy.
+//   THE START      the player in the chamber with a squad (at first a new game's kind of three, at the tutorial's follower level), every element's energy cards, every tactic card and every
+//                  equip card in stock (the owner, 2026-12-26: "Just put all the cards in there"), no enemy.
 //                  The rest of the facility is a new game's; a stairwell in the Crystal Chamber's floor and the chamber's doorway join the two.
 //   3D, CARDS      what the address gets (js/config.js enginePlan): over the web the plain game is the 3D view with card battles, so ?testchamber alone is that; from a file on disk,
 //                  ?testchamber&engine=3d&battles=cards. The 3D view builds the room (view3d/gamemap.js VIEW3D_ROOMS).
@@ -26,6 +27,7 @@ const TEST_CHAMBER = {
     tag: "Test Chamber",               // the room's name on the room tag (js/facilitynet.js)
     look: "crystal_chamber",           // the room's style: the Crystal Chamber's (js/facilitystyleall.js FP_ROOM_STYLE)
     start: [8, 9],                     // the player's tile, from the room's top-left floor tile (js/facilitymap.js TEST_CHAMBER_MAP): the south half
+    tactics: 3,                        // copies of every tactic card in your stock (as many as a starter deck holds of one; the agent's, provisional)
     stock: 9,                          // energy cards of every element in your stock (three followers of three slots)
     roles: ["brawler", "sniper", "camper"],
     // THE SQUAD ASKED FOR: three places, each { element (a real one, "none", or "" for nobody), role, evolved, level (null: the tutorial's follower level), cards (an evolved one's energy
@@ -111,7 +113,7 @@ function testChamberStart(F) {
     _tcPlaceSquad(s);
     _fp.zoneRoom = TEST_CHAMBER.room;
     _fp.testChamber = {};
-    testChamberEnergy();
+    testChamberEnergy(); testChamberCards();
     return true;
 }
 
@@ -122,6 +124,16 @@ function testChamberEnergy() {
     let n = 0; for (const e of ELEMENTS) { if (!_tcElementOk(e.id)) continue; const short = TEST_CHAMBER.stock - energyCount(e.id); if (short > 0) energyAdd(e.id, short); n++; }
     if (typeof partyBarRender === "function") { try { partyBarRender(true); } catch (e) {} }
     return n;
+}
+
+// EVERY CARD IN THE GAME (the owner, 2026-12-26: "Just put all the cards in there"): TEST_CHAMBER.tactics copies of every tactic card (class, element, TEAM, RESONANCE and the banned ones too), and every
+// equip card, the wards among them. For the visit alone: nothing here is written to storage (the page writes none in the chamber, js/facilityplay.js _fpNoStorage; js/cards.js equipWriteOwned refuses).
+// { tactics: how many tactic cards, equips: how many equip cards }.
+function testChamberCards() {
+    if (!testChamberOn()) return { tactics: 0, equips: 0 }; let t = 0, e = 0;
+    if (typeof tacticIds === "function" && typeof tacticAdd === "function") for (const id of tacticIds()) { const short = TEST_CHAMBER.tactics - tacticOwned(id); if (short > 0) tacticAdd(id, short); if (tacticOwned(id)) t++; }
+    if (typeof equipCards === "function" && typeof equipOwnedSet === "function") for (const id of Object.keys(equipCards())) { equipOwnedSet().add(id); if (!equipUsable(id)) equipFound.push(id); e++; }   // (where a card has to be in the hand or found this run to be worn, js/cards.js equipUsable: found)
+    return { tactics: t, equips: e };
 }
 
 // THE SQUAD REPLACED, in a chamber that is running: a battle under way is ended first, the followers there are taken out of the game (not felled: nothing falls, nothing waits at the Crystal),
@@ -242,7 +254,7 @@ function _tcHtml() {
         "<h3>ENEMIES</h3><p>A robot's side: up to " + TEST_CHAMBER.foesMax + " follower forms at the level you pick, sent out at the far end as a Circuit robot sends its own. They stand until you tap one, or its card, and the battle is with all of them.</p>" +
         TEST_CHAMBER.enemies.concat([{ form: "", level: null }, { form: "", level: null }, { form: "", level: null }]).slice(0, TEST_CHAMBER.foesMax).map((e, i) => _tcEnemyRow(i, e)).join("") +
         '<div class="tc-row"><button class="go" data-act="enemies">SEND THEM OUT</button><button class="warn" data-act="clear">CLEAR ENEMIES</button><span class="tc-say" data-say="enemies"></span></div>' +
-        "<h3>ENERGY CARDS</h3><p>" + TEST_CHAMBER.stock + " of every element are in your stock: put them in a follower's slots on the roster, as any card.</p>" +
+        "<h3>CARDS</h3><p>Every card in the game is yours here: " + TEST_CHAMBER.stock + " energy cards of every element, " + TEST_CHAMBER.tactics + " of every tactic card and every equip card. Build a deck or equip them on the cards screen, as in the game.</p>" +
         '<div class="tc-row"><button class="go" data-act="energy">FILL THE STOCK AGAIN</button><span class="tc-say" data-say="energy"></span></div>';
 }
 function _tcRead(row) { const o = {}; row.querySelectorAll("[data-k]").forEach(el => { o[el.dataset.k] = el.type === "checkbox" ? el.checked : el.value; }); return o; }
@@ -266,7 +278,7 @@ function _tcClick(ev) {
     else if (t.dataset.act === "squad") { const list = []; P.querySelectorAll("[data-squad]").forEach(row => { const s = _tcRead(row); list.push({ element: s.element, role: s.role, evolved: !!s.evolved, level: _tcLevel(s.level, testChamberFollowerLevel()), cards: Number(s.cards) }); }); const made = testChamberSquadSet(list); _tcSay("squad", made.length + " MADE: " + made.map(f => (f.evolved && typeof EVOLUTIONS !== "undefined" && EVOLUTIONS[f.evolved] ? EVOLUTIONS[f.evolved].name : "UNEVOLVED") + " LV " + f.level).join(", ")); }
     else if (t.dataset.act === "enemies") { const list = []; P.querySelectorAll("[data-enemy]").forEach(row => { const e = _tcRead(row); list.push({ form: e.form, level: _tcLevel(e.level, testChamberFollowerLevel()) }); }); const made = testChamberEnemySet(list); _tcSay("enemies", made.length ? made.length + " SENT OUT: " + made.map(f => EVOLUTIONS[f.evolved].name + " " + f.level).join(", ") : "NOBODY SENT OUT"); }
     else if (t.dataset.act === "clear") _tcSay("enemies", testChamberClear() + " CLEARED");
-    else if (t.dataset.act === "energy") _tcSay("energy", testChamberEnergy() + " ELEMENTS FILLED TO " + TEST_CHAMBER.stock);
+    else if (t.dataset.act === "energy") { const n = testChamberEnergy(), c = testChamberCards(); _tcSay("energy", n + " ELEMENTS FILLED TO " + TEST_CHAMBER.stock + ", " + c.tactics + " TACTIC CARDS TO " + TEST_CHAMBER.tactics + ", " + c.equips + " EQUIP CARDS"); }
     _tcSync();
 }
 // the chip and the panel, made once, as this file loads (the page's body is there: the scripts are at its end); nothing without the flag

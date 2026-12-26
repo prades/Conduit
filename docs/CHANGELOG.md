@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Branch `claude/element-chart` (over main's `2026-11-17vc`; not stamped) · THE ROCK LINE AND EVERY CARD IN THE TEST CHAMBER
+- **The ask** (the owner): "Yes, put all three in the test chamber", "Just put all the cards in there, and all the creatures thusly."
+- **GRINDSTONE, CAPSTONE and AMBERLASH** are made in the test chamber (`?testchamber`) and only there, on either side, in 3D, with their everyday attacks GRINDING CHEW, CRYSTAL BEAM and TONGUE WHIP; ROCK's energy card and its ward, ROCKFALL NET (`ROCK-LINE.md` §7). No second attack, ability or Ultimate yet.
+- **The chamber hands out every card:** three of every tactic card and every equip card (`TEST-CHAMBER.md` §4). Nothing is saved.
+- **Players' game:** nothing of ROCK can be had; the element chart's index entry and the locked ward in the collection's ALL view are all that show.
+- **Provisional, the agent's:** the attacks' names and damage, the ward's name, ROCK's colour, emblem, card texture and gem, the attacks' looks.
+
 ### Build `2026-11-17vb` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17va`; stamped `uy` on the branch first) · FULL HEALTH AFTER EVERY BATTLE
 - **The ask** (the owner): "After each battle, the followers' health should uh, heal up completely."
 - **Changed:** when a card battle ends, however it ends, every follower that was in it is at full health, with the green +n over each. Before, only the knocked out came back whole; one still standing kept its wounds. A burn or a poison still on one is cleared with them (*the agent's: they would tick it down from full again*).
