@@ -759,6 +759,7 @@ function _cbPeekDom(E, L, full) {
     const P = E.peek; if (!P) return; const on = typeof glassOn === "function" && glassOn() && (!full || uni) && (L.length > 0 || uni), last = on ? L.slice(-CB_LOG.peek) : [];   // (uni: its block stays as the whole log's headliner, js/battleui.js)
     const sig = on ? (uni ? "uni\n" : "") + last.map(e => e.kind + ":" + (e.bad ? 1 : 0) + ":" + e.text).join("\n") : ""; if (E.peekSig === sig) return; E.peekSig = sig; P.textContent = ""; if (!on) return;
     const k = document.createElement("i"); k.className = "cb-peekh"; k.textContent = uni ? "BATTLE LOG" : "LOG"; P.appendChild(k);
+    if (uni) { const h = uniLogHead(L), d = document.createElement("div"); d.className = "cb-ll " + (h.mine === null ? "none" : h.mine ? "you" : "foe"); d.textContent = h.text; P.appendChild(d); return; }   // (its one line: the last ACTION, not the game's notes; the owner, 2026-12-26: "Keep notes out of the BATTLE LOG line")
     for (const e of last) { const d = document.createElement("div"); d.className = "cb-ll " + (e.kind === "hit" ? (e.bad ? "bad" : "hit") : e.kind); d.textContent = uni ? uniLogLine(e) : e.text; P.appendChild(d); }
 }
 

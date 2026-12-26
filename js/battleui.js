@@ -125,7 +125,14 @@ function uniPop(kind, from, fill) {
 function _ulTitle(t) { return String(t).toLowerCase().replace(/(^|[\s\-(\u00b7+\u2192,])([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/\bLv\b/g, "LV"); }
 function _ulUnits() { const M = new Map(); if (typeof _cb === "undefined") return M; for (const u of (typeof _cbSquad === "function" ? _cbSquad() : [])) if (u) M.set(_cbLogName(u), { u, mine: true }); for (const u of _cb.foes || []) if (u && !M.has(_cbLogName(u))) M.set(_cbLogName(u), { u, mine: false }); if (typeof player !== "undefined") M.set("YOU", { u: player, mine: true }); return M; }
 function _ulText(t, M) { let s = String(t).toLowerCase(); s = s.charAt(0).toUpperCase() + s.slice(1); if (M) for (const n of M.keys()) { const low = n.toLowerCase(); if (low.length > 2 && s.toLowerCase().indexOf(low) >= 0) s = s.replace(new RegExp("\\b" + low.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "gi"), _ulTitle(n)); } return s; }   // (a sentence, its units' names kept as names)
-function uniLogLine(e) { return _ulTitle(e && e.text ? e.text : ""); }   // (the block's one line)
+function uniLogLine(e) { return _ulTitle(e && e.text ? e.text : ""); }
+// THE BLOCK'S ONE LINE: the last action, never one of the game's notes (the owner, 2026-12-26, by question box: "Keep notes out of the BATTLE LOG line"): { mine (null: none yet), text }
+function uniLogHead(L) {
+    const items = uniLogItems((L || []).slice(-30));
+    for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; if (it.t !== "row") continue; const one = it.hits.length === 1 ? it.hits[0] : null, res = one ? (one.miss ? "MISS" : one.blocked ? "BLOCKED" : one.dmg ? "\u2212" + one.dmg : "") : it.hits.length ? it.hits.length + " hit" : "";
+        return { mine: it.mine, text: it.name + (it.act ? " \u00b7 " + it.act : "") + (one ? " on " + one.name : "") + (res ? " \u00b7 " + res : "") }; }
+    return { mine: null, text: "" };
+}
 function _ulMult(kind, o, many, who) { const n = _ulTitle(o.name) + (kind === "el" ? " part" : ""), to = many && who ? " (" + who + ")" : ""; return o.m > 1 ? ["weak", "WEAK! " + n + " \u00b7 \u00d7" + o.m + to] : o.m <= 0 ? ["res", n + ": no effect" + to] : ["res", n + " resisted \u00b7 \u00d7" + o.m + to]; }
 // the log's lines as entries: { t: "round", n } | { t: "sys", txt, sub } | { t: "dice", list: [[name, face, mine]] } | { t: "row", u, name, mine, act, hits: [{ name, dmg, bad, miss, blocked, pct, down, el, phys }], notes: [[kind, text]] }
 function uniLogItems(L) {
@@ -192,12 +199,43 @@ function uniLogToggle(ev) {
     if (typeof cardBattleLogFull === "function" && cardBattleLogFull()) { uniPopClose(); cardBattleLogShow("close"); return; }
     uniPop("log", E && E.peek, _uniLogFill);
 }
+// STEP 4 (the owner, 2026-12-26: "I can move onto a step"): FORFEIT AND END TURN AS EMBLEMS (the interview: "condense those [...] to emblems and then whenever you click it a small pop out appears
+// asking you if you want to are you sure and tell him what you're doing"; of END TURN: "If all the moves have been conducted, then the [END TURN] button should expand"). The game's own two
+// buttons (js/cardbattle.js #cbRun, #cbEnd), shown as a flag and a play-to-the-bar; a tap opens a small pop-out that says what happens and asks; its yes presses the button as before. END TURN
+// with every follower's move made is the whole gold button, and goes straight through. The emblems' drawings and the pop-outs' words are the agent's, PROVISIONAL.
+const UNI_EMB = { cbRun: '<path d="M6 21V4M6 5H18L15 9.5L18 14H6" fill="rgba(255,255,255,0.25)"/>', cbEnd: '<path d="M5 5L13 12L5 19Z" fill="rgba(255,255,255,0.25)"/><path d="M18 5V19"/>' };
+function uniMovesLeft() { return typeof _cbSquad === "function" && typeof _cbSpent === "function" ? _cbSquad().filter(f => f && !f.dead && f.health > 0 && !_cbSpent(f)) : []; }   // (your followers that still have a move to make)
+function _uniActsClick(ev) {
+    if (!uniformOn()) return; const t = ev.target && ev.target.closest ? ev.target.closest("#cbRun, #cbEnd") : null; if (!t) return;
+    if (t._uniGo) { t._uniGo = false; return; }   // (its pop-out's yes: through, as the button always went)
+    if (t.id === "cbEnd" && !uniMovesLeft().length) return;   // (every move made: END TURN goes straight through)
+    ev.preventDefault(); ev.stopPropagation(); uniAsk(t);
+}
+function uniAsk(btn) {
+    const run = btn.id === "cbRun", el = uniPop(run ? "askrun" : "askend", btn, (box, first) => {
+        if (!first) return; const I = typeof cardFanRobot === "function" ? cardFanRobot() : null, left = uniMovesLeft().map(f => _ulTitle(_cbLogName(f)));
+        const names = left.length > 1 ? left.slice(0, -1).join(", ") + " and " + left[left.length - 1] : left[0] || "";
+        const h = document.createElement("div"); h.className = "un-askh"; h.textContent = run ? "FORFEIT THIS BATTLE?" : "END YOUR TURN?";
+        const p = document.createElement("div"); p.className = "un-askp"; p.textContent = run ? "The battle ends at once" + (I ? " and " + _ulTitle(I.name) + " wins by forfeit." : ".") : names + (left.length > 1 ? " still have" : " still has") + " a move to make.";
+        const row = document.createElement("div"); row.className = "un-askrow"; const yes = document.createElement("button"), no = document.createElement("button"); yes.type = no.type = "button"; yes.className = "un-popbtn yes" + (run ? " bad" : ""); no.className = "un-popbtn"; yes.textContent = run ? "FORFEIT" : "END TURN"; no.textContent = run ? "KEEP FIGHTING" : "KEEP PLAYING";
+        yes.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); uniPopClose(); btn._uniGo = true; btn.click(); }); no.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); uniPopClose(); });
+        row.appendChild(yes); row.appendChild(no); box.appendChild(h); box.appendChild(p); box.appendChild(row); });
+    if (el && typeof btn.getBoundingClientRect === "function") { const b = btn.getBoundingClientRect(), r = el.getBoundingClientRect(); el.style.setProperty("--px", Math.round(b.left + b.width / 2 - r.left) + "px"); }   // (its pin: down to the emblem it asks for)
+}
+function _uniActs() {
+    const E = typeof _cbEls !== "undefined" ? _cbEls : null; if (!E || !E.acts) return;
+    if (!E.acts._uni && typeof E.acts.addEventListener === "function") { E.acts._uni = true; E.acts.addEventListener("click", _uniActsClick, true);
+        for (const b of [E.run, E.end]) if (b && UNI_EMB[b.id] && typeof b.insertAdjacentHTML === "function") b.insertAdjacentHTML("afterbegin", '<svg class="un-emb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + UNI_EMB[b.id] + "</svg>"); }
+    if (E.end && E.end.classList) { const wide = !!E.end._on && !uniMovesLeft().length; if (E.end._uniWide !== wide) { E.end._uniWide = wide; E.end.classList.toggle("un-wide", wide); } }
+    if (_uniPop && (_uniPop.kind === "askend" || _uniPop.kind === "askrun") && E.end && !E.end._on && _uniPop.kind === "askend") uniPopClose();   // (the turn went on without it)
+}
 // each frame the fan is synced (js/cardfan.js cardFanSync): the page's class, the soft hexagons' outlines (once), and your tile's counts and Instinct's meter when they change
 function uniSync() {
     if (typeof document === "undefined" || !document.body || !document.body.classList) return; const B = document.body, on = uniformOn();
     if (B.classList.contains("uni") !== on) { B.classList.toggle("uni", on); if (on && B.style && typeof B.style.setProperty === "function") { B.style.setProperty("--un-hx", uniSoftHex(54, 50, 7)); B.style.setProperty("--un-hxi", uniSoftHex(50, 46, 6)); B.style.setProperty("--un-hxb", uniSoftHex(78, 70, 9)); B.style.setProperty("--un-hxbi", uniSoftHex(74, 66, 8)); B.style.setProperty("--un-cell", uniSoftHex(24, 22, 3)); } }
     if (!on || typeof _cf === "undefined" || !_cf || !_cf.el || typeof _cf.el.querySelector !== "function") return;
     try { uniFoes(); } catch (e) { /* the enemy's side: never the battle's fall */ }
+    try { _uniActs(); } catch (e) { /* the two emblems */ }
     { const E = typeof _cbEls !== "undefined" ? _cbEls : null, P = E && E.peek; if (P && !P._uni && typeof P.addEventListener === "function") { P._uni = true; P.addEventListener("click", uniLogToggle); P.setAttribute("role", "button"); P.setAttribute("aria-label", "Battle log"); }   // (BATTLE LOG's block takes a tap)
       if (P && P.classList) P.classList.toggle("open", (!!_uniPop && _uniPop.kind === "log") || (typeof cardBattleLogFull === "function" && cardBattleLogFull()));   // (its arrow turns while its window is open)
       if (_uniPop && _uniPop.el.isConnected) { if (typeof cardBattleActive === "function" && !cardBattleActive()) uniPopClose(); else _uniPop.fill(_uniPop.el.querySelector(".un-popin"), false); } }

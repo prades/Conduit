@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17vf` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE UNIFORM BATTLE SCREEN, STEP 4 AND THE LOG'S WINDOW (behind `?uniform`)
+- **The owner:** of the log: "I don't like that darker glass border background", "Make the battle log like a headliner of that whole card window", "Keep notes out of the BATTLE LOG line"; then "I can move onto a step".
+- **Built, behind `?uniform` only:** the log's window in clear glass, hung from under its block, the block's line the last action; FORFEIT and END TURN as two emblems that ask in a small pop-out, END TURN the whole gold button once every move is made. `UI-STYLE.md`. The players' game is as it was.
+- **Not verified:** on an iPad. Steps 5 and 6 not built.
+
 ### Build `2026-11-17ve` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE BATTLE LOG, EASIER TO READ (behind `?uniform`)
 - **The ask** (the owner): "we need to really update the battle log though. I need to make that a lot easier to read"; of three drafts "C and a", of their two blends "1"; "Doesn't the Hydra stone resist [...] I don't see anything about that"; "build the log now".
 - **Built, behind `?uniform`:** the log told as entries in plain upper and lower case, a row a turn with its result at the right and a line a thing under it, in its pop-out and whole, the whole log opening on the left. **At every address:** a hit's line of the log now keeps whether its elemental or physical part was weak or resisted (two fields; nothing else of the log changes).
