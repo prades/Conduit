@@ -284,9 +284,8 @@ const ELEMENT_ATTACKS = {
     toxic: {
         physical(actor, target) {
             if (!target) return { hit: false };
-            // Smoke form — self evasion buff + attack
+            // Smoke form: a look only (see-through a moment). It dodged 75% of the hits on it and nothing said so, until the owner, 2026-12-26: "I shouldn't have a secret dodge", "take it out"
             actor.smokeForm = 45;  // frames in smoke
-            actor.smokeEvasion = 0.75; // 75% chance to dodge incoming hits
             applyElementalDamage(target, (actor.stats?.attack||10)*0.4, actor, "toxic", DMG_HIT_MAIN);
             spawnElementEffect({ type:"smoke", x:actor.x, y:actor.y, color:"#66ff66", radius:0.8, life:45, element:"toxic" });
             // Defense shred proc

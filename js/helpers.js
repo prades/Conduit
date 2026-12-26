@@ -254,7 +254,6 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (!isReflected && !fixed && typeof diceIncomingCut === "function") amount *= diceIncomingCut(target, source) * diceKitGuard(target) * (typeof cardBattleTank === "function" ? cardBattleTank(target) : 1);   // (DICE guard faces; FULL TANK's catch)
     if (target.frozen) return;
     if (target.invulnerable && target.invulnerable > 0) return;
-    if (target.smokeForm > 0 && Math.random() < (target.smokeEvasion||0.75)) return;
     if (target.shielded && target.shieldAmount > 0) {
         if (element === 'toxic') {
             // toxic: bypasses shield, hits HP directly
