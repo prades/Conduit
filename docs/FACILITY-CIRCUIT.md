@@ -379,6 +379,13 @@ The owner, told that the first lesson names a card that is not in sight on the u
 
 **THE CARRIERS ARE QUIET IN THE TUTORIAL** (the owner, 2026-12-26, asked whether Toasty and the ice Carrier should stay quiet now that the robots talk first, main's `2026-11-17vz`: "Keep the robots quiet in the tutorial"; build `2026-11-17ws`, branch `claude/start-game-project-HSh7Z`, **on main** since the owner's "Push", 2026-12-26; `js/circuittutorial.js` `circuitTutorialQuiet`, `js/circuit.js` `_ciTalk`, `_ciAskTick`): while the tutorial is on, its two Carriers say none of their own lines (walked up to, challenged, beaten, winning, the energy card's). Walked up to, each still asks, so the match can be begun: its readout **READY** (the agent's, PROVISIONAL; the Crystal says Toasty is "flashing READY on his screen") over TAP TO FIGHT · OR WALK AWAY. **Not silenced:** the Carriers' egg lines ("A deal's a deal. One of my eggs is yours...", approved word for word 2026-12-12; they hold the choice of class): the owner's to say. The tutorial passed, they talk as any robot.
 
+**NEXT, the owner's answers of 2026-12-26 (evening), by question box; nothing of this built yet:**
+- **Deck sponsors and deck progression in the tutorial** (the owner: "continue to mega cook on the tutorial and introduce the deck sponsors and the deck progression"; asked how far, what progression means, where and who presents, since sponsors are decided in part and not built, `CARD-REDESIGN.md` §1b and §5): **"We'll finish writing all the cards first."** It waits on the cards. The four questions stay open.
+- **Lesson 6's line for a follower not evolved** (asked which of three wordings): "It should be like why haven't you evolved this already? He says act like it's evolved." The words to draft and approve.
+- **The lent deck's copies:** "Two of each" (as built).
+- **A lesson's card that cannot be paid for** (asked: draw energy, make the lent cards free, or no help): "There should be like a starter pack of cards in the deck. There should be cards that are really weak. That could basically just get the idea down." *Read as:* the tutorial's deck is a starter pack of weak cards made to teach; which cards, and whether they take the four lent cards' place, to ask.
+- **The Carriers' egg lines:** "The Crystal says it". His lines to draft and approve; the Carriers then say nothing at all in the tutorial.
+
 **Superseded:** the lessons' lines of 2026-12-12 (`js/circuittutorial.js` `lessons.lines`: move, attack, energy, energyThen, free, plan), of which "energy" says a thing no longer true.
 
 ## 1. Intent
