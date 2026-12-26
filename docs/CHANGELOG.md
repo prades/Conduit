@@ -7,7 +7,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 ### Not stamped · branch `claude/element-chart` · SUDS a submarine (docs/FACILITY-CIRCUIT.md §2.14)
 - **The ask** (the owner, 2026-12-26): "suds is the scariest thing I've ever seen in my life [...] he needs to look like something from Magic School Bus, like a cool submarine"; of three drafts, "Like the first direction".
 - **What it does:** SUDS is a yellow submarine with no face: a bubble windscreen with a cockpit behind it, headlamps, round windows, a periscope, a propeller, a grabber (`view3d/robot.js` `view3dSuds`); the same in the talking box and on the VS page (`img/hud/robot-suds.png`). **Fixed:** his words showed a dash as `\\u2014`.
-- **Drafts only:** DIVEPOD's new look, round 1 (cartoony, turned down: "it just needs to look more sleek like an apple product") and round 2 (`design/robots/pod-drafts2.js`).
+- **Drafts only:** DIVEPOD's new look, round 1 (cartoony, turned down: "it just needs to look more sleek like an apple product"), round 2 and round 3, ten looks (`design/robots/pod-drafts2.js`, `pod-drafts3.js`).
 
 ### Build `2026-11-17vz` · branch `claude/element-chart` (over main's `2026-11-17vy`) · GRAVEL, THE ROCK ROBOT; THE ROBOTS TALK FIRST
 - **The ask** (the owner): "Create the rock type carrier in the underground he gives you rock and unlocks it for you make the other robots not directly challenge you but talk to you when you're near and ask [...]".

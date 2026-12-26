@@ -1,5 +1,5 @@
 // SUDS'S AND DIVEPOD'S DRAFTS (design/robots/sub-drafts.js), a review sheet each: front, side and back, one hex tile under it, with the ink line the game draws. Made from design/robots/render-gravel.js.
-//   node design/robots/render-subs.js <out-dir> [K] [round: 1, 2 (DIVEPOD only)]
+//   node design/robots/render-subs.js <out-dir> [K] [round: 1, 2 and 3 (DIVEPOD only)]
 //   node design/robots/render-subs.js img/hud 4 portrait   (SUDS's picture in the talking box and on the VS page, img/hud/robot-suds.png, from the game's own body, view3d/robot.js view3dSuds)
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/node22/lib/node_modules/playwright'); } })();
 const fs = require('fs'), path = require('path');
@@ -9,7 +9,8 @@ const PX = 60 / Math.sin(Math.PI / 4), UH = PX * Math.cos(Math.asin(0.5));
 const SUDS = '#2f8cff', ROUNDS = { 1: [
   { file: 'suds-drafts.png', title: 'SUDS, the WATER robot: three submarines to pick from (no face, no eyes)', shots: [['trip', SUDS, 'SUDS A \u00b7 THE FIELD TRIP'], ['diver', SUDS, 'SUDS B \u00b7 THE DEEP DIVER'], ['rocket', SUDS, 'SUDS C \u00b7 THE SEA ROCKET']] },
   { file: 'divepod-drafts.png', zoom: 1.42, title: 'DIVEPOD, the water Technician: three cuter bodies to pick from', shots: [['bowl', SUDS, 'DIVEPOD A \u00b7 THE FISHBOWL'], ['peeker', SUDS, 'DIVEPOD B \u00b7 THE PEEKER'], ['helmet', SUDS, 'DIVEPOD C \u00b7 THE LITTLE DIVER']] }],
-  2: [{ file: 'divepod-drafts2.png', zoom: 1.42, ink: 0.0045, studio: true, title: 'DIVEPOD, round 2: sleek, seamless, nothing cartoony', shots: [['pebble', SUDS, 'DIVEPOD A \u00b7 THE PEBBLE'], ['drop', SUDS, 'DIVEPOD B \u00b7 THE DROP'], ['puck', SUDS, 'DIVEPOD C \u00b7 THE PUCK']] }] }, SHEETS = ROUND === 'portrait' ? 'portrait' : ROUNDS[ROUND || 1];
+  2: [{ file: 'divepod-drafts2.png', zoom: 1.42, ink: 0.0045, studio: true, title: 'DIVEPOD, round 2: sleek, seamless, nothing cartoony', shots: [['pebble', SUDS, 'DIVEPOD A \u00b7 THE PEBBLE'], ['drop', SUDS, 'DIVEPOD B \u00b7 THE DROP'], ['puck', SUDS, 'DIVEPOD C \u00b7 THE PUCK']] }],
+  3: [{ file: 'divepod-drafts3.png', zoom: 1.4, ink: 0.0045, ten: true, title: 'DIVEPOD, round 3: ten sleek looks', shots: [['bud', SUDS, '1 \u00b7 THE BUD'], ['halo', SUDS, '2 \u00b7 THE HALO'], ['orb', SUDS, '3 \u00b7 THE ORB'], ['dart', SUDS, '4 \u00b7 THE SLIM SUB'], ['twin', SUDS, '5 \u00b7 THE TWIN'], ['clam', SUDS, '6 \u00b7 THE CASE'], ['aqua', SUDS, '7 \u00b7 THE BLUE GLASS'], ['whale', SUDS, '8 \u00b7 THE WHALE'], ['turtle', SUDS, '9 \u00b7 THE TURTLE'], ['box', SUDS, '10 \u00b7 THE CLEAR BOX']] }] }, SHEETS = ROUND === 'portrait' ? 'portrait' : ROUNDS[ROUND || 1];
 const page = `<!doctype html><html><body style="margin:0;background:#10151d"><script src="three.min.js"></script><script>
 window.__render = async function (SHEETS, PX0, UH0, K) {
   const PX = PX0, UH = UH0;
@@ -21,6 +22,7 @@ window.__render = async function (SHEETS, PX0, UH0, K) {
   ${rd('design/props/models/_style.js')}
   ${rd('design/robots/sub-drafts.js')}
   ${rd('design/robots/pod-drafts2.js')}
+  ${rd('design/robots/pod-drafts3.js')}
   ${rd('view3d/robot.js')}
   const elev = Math.asin(0.5), D = 40, CW = 150 * K, CH = 150 * K, S = PX * K;
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, premultipliedAlpha: false });
@@ -64,6 +66,9 @@ window.__render = async function (SHEETS, PX0, UH0, K) {
     scene.environment = new T.PMREMGenerator(R).fromScene(es, 0.03).texture; scene.add(new T.HemisphereLight(0x8f9eb3, 0x101010, 0.6)); const key = new T.DirectionalLight(0xfff1e2, 2.4); key.position.set(2, 5, 6); scene.add(key); const rim = new T.DirectionalLight(0x6c8cff, 1.2); rim.position.set(-5, 1.5, 1); scene.add(rim);
     inkOn(B0.holder); B0.setFull(3); B0.tick(118); B0.holder.rotation.y = 0.32; scene.add(B0.holder); const h = 0.66, cam = new T.OrthographicCamera(-h, h, h, -h, 0.1, 50); cam.position.set(0, 3.6, 9); cam.lookAt(0, 0.51, 0); R.render(scene, cam); const cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(R.domElement, 0, 0, N, N); return { 'robot-suds.png': cv.toDataURL('image/png') }; }
   for (const sh of SHEETS) {
+    if (sh.ten) { const PAD = 20, TOP = 66, LAB = 38, CW2 = CW * 2, W = PAD * 3 + CW2 * 2, H = TOP + 5 * (CH + LAB + PAD), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.fillStyle = '#10151d'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.font = 'bold 34px DejaVu Sans, sans-serif'; g.fillText(sh.title, PAD, 46);
+      sh.shots.forEach((p, i) => { const x = PAD + (i % 2) * (CW2 + PAD), y = TOP + (i >> 1) * (CH + LAB + PAD); g.fillStyle = '#1b2431'; g.fillRect(x, y, CW2, CH + LAB); g.strokeStyle = '#2a3546'; g.lineWidth = 2; g.strokeRect(x, y, CW2, CH + LAB); g.drawImage(shot(p[0], p[1], 0.42, sh), x, y); g.drawImage(shot(p[0], p[1], -0.85, sh), x + CW, y); g.font = 'bold 26px DejaVu Sans, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#ffe37a'; g.fillText(p[2], x + CW, y + CH + 26); g.textAlign = 'left'; });
+      out[sh.file] = cv.toDataURL('image/png'); continue; }
     const cols = sh.shots.length, rows = 3, PAD = 24, TOP = 70, LAB = 34, W = PAD + cols * (CW + PAD), H = TOP + rows * (CH + LAB + PAD), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
     g.fillStyle = '#10151d'; g.fillRect(0, 0, W, H); g.fillStyle = '#ffffff'; g.font = 'bold 30px DejaVu Sans, sans-serif'; g.fillText(sh.title, PAD, 46);
     sh.shots.forEach((p, i) => { for (let r = 0; r < rows; r++) { const x = PAD + i * (CW + PAD), y = TOP + r * (CH + LAB + PAD);
