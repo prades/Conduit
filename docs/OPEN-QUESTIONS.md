@@ -275,7 +275,7 @@ The agent's readings, for the owner to play and confirm or change:
 4. ~~**A follower not with you joining a battle**~~ **Answered 2026-12-19:** followers outside the squad exist digitally, not roaming; HOLD and posts removed; one picked materialises out of the digital spark. Still open: how swapping squad members in the roster looks, and what becomes of followers posted in rooms in an old save.
 5. ~~**The ACT TWICE walk**~~ **Answered 2026-12-19:** as far as its own MOVE; RESET steps it back.
 6. **The attack's icon:** a symbol for each damage kind (slash, pierce, crush) and for an elemental hit; drafted in the pictures.
-7. **Readability** of the cards and the preview: the owner's "later topic". (2026-12-26: the marks of dice and cards on a follower's plate and in the log, built the same day: `EFFECT-MARKS.md`; the agent's own choices to confirm, its §6; the uniform screen has the same symbols since build `2026-11-17wc`, the owner's.)
+7. **Readability** of the cards and the preview: the owner's "later topic". (2026-12-26: the marks of dice and cards on a follower's plate and in the log, built the same day: `EFFECT-MARKS.md`; the agent's own choices to confirm, its §6; the uniform screen has the same symbols since build `2026-11-17wd`, the owner's.)
 
 ## The draw rule, the reworks and the starters (2026-12-19, branch `claude/start-game-project-HSh7Z`, worktree branch `starters`, over `2026-11-17li`, not stamped; `INSTINCT-BATTLES.md` §9.37 to §9.39, `TACTIC-VETTING.md`)
 Built at the owner's "Build it". What is the agent's, to confirm or change, the first the one that matters most:

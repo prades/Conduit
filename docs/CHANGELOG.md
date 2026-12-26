@@ -4,11 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### Build `2026-11-17wc` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17wb`) · THE EFFECT MARKS ON THE UNIFORM BATTLE SCREEN TOO
-- **The owner:** "Use the 16 symbols on the new battle screen too". Only with `?uniform`; a look only: no rule, number or save changed, and the normal screen is as in `wb`.
-- **On its blocks**, the die's face keeps its name and has the marks after it; what cards left on a follower or an enemy is a tab over its name with the short words, clear of the energy meter it used to cover. A tap says where each comes from. An enemy's card held face down is never told.
-- **On the player card**, DIE has the marks with their words (its text starts under them), and the cards' marks stand by the class. **In the log**, a mark beside what it says; the empty boxes that stood there are gone.
-- Its own shorthand of eleven symbols is retired. `js/battleui.js`, `js/effectmarks.js`; `tests/uniform.js`; `EFFECT-MARKS.md` §5b.
+### Build `2026-11-17wd` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17wb`; `wc` was its first draft, never on main) · THE EFFECT MARKS ON THE UNIFORM BATTLE SCREEN TOO, AND A NEW LOOK FOR WHAT A TAP SHOWS
+- **The owner:** "Use the 16 symbols on the new battle screen too"; then, shown `wc`: "I don't like the aesthetic of this screen circled at the top, and I think the bottom two simplified texts are redundant right next to the full text on the roster at the bottom". A look only: no rule, number or save changed.
+- **What a tap on the marks shows, on both battle screens**, is a small sister of the player card: it leans, with a dark nameplate, the creature's picture breaking out of the top and a fitted tile for each die face, card and status on it. The symbols and the full sentence, without the short words again.
+- **On the uniform screen's blocks** (`?uniform`), the die's face keeps its name and has the marks after it; what cards left on a follower or an enemy is a tab over its name with the short words, clear of the energy meter it used to cover. An enemy's card held face down is never told.
+- **On its player card**, DIE says its face's name and what it does, once; the cards' marks stand by the class. **In its log**, a mark beside what it says; the empty boxes that stood there are gone.
+- Its own shorthand of eleven symbols is retired. `js/battleui.js`, `js/effectmarks.js`; `tests/uniform.js`, `tests/effectmarks.js`; `EFFECT-MARKS.md` §3, §5b.
 
 ### Build `2026-11-17wb` · branch `claude/friendly-thompson-w581x0` merged with main's `2026-11-17vz` (`wa` is `claude/start-game-project-HSh7Z`'s) · THE EFFECT MARKS: ONE SYMBOL LANGUAGE FOR WHAT DICE AND CARDS DO
 - **The owner:** "The symbol language of the upgrades from dice and cards in player cards and battle log", "I don't know the symbols"; shown the draft: "Yes, build it, and show the enemy's marks too". A look and its words only: no rule, number or save changed.
