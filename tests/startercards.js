@@ -86,6 +86,18 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(JSON.stringify([D.huddle, D.soft, D.hit, D.again]), '[true,"0.75,0.75,0.75",[0.75,1,1,0.75],false]', 'HUDDLE');
     });
 
+    group('IN A REAL BLOW (js/helpers.js applyDamage): the cards whose effect is on damage taken or dealt, struck for real');
+    const X = J(`(function(){ const o = {}; const { f, a } = __one(['hunker', 'hunker', 'huddle', 'poke'], []), sq = _cbSquad().filter(u => u.isFollower), g = sq.find(u => u !== f), h = sq.find(u => u !== f && u !== g);
+        const blow = (t, by, n) => { t.health = t.maxHealth = 100000; const h0 = t.health; applyDamage(t, n || 400, by); return h0 - t.health; };
+        const blocked = blow(g, a);   /* (a blow on it with no block, to compare) */
+        o.hunker = cardBattlePlay(g, 'chance', 'hunker', true); const first = blow(g, a), second = blow(g, a); o.h = [g._cbBlock === true, Math.round(first / second * 100) / 100, Math.round(second / blocked * 100) / 100];
+        const bare = blow(h, a); o.huddle = cardBattleTeam('huddle'); const hud1 = blow(h, a), hud2 = blow(h, a); o.t = [Math.round(hud1 / bare * 100) / 100, Math.round(hud2 / bare * 100) / 100];
+        const plain = blow(a, f); f._cbModsOn = [CARD_CHANCE.poke]; const poked = blow(a, f); f._cbModsOn = null; o.p = Math.round(poked / plain * 100) / 100; o.raw = [blocked, first, bare, hud1, plain, poked].every(n => n > 0); return o; })()`);
+    check('HUNKER on a block: the first real blow on it a quarter less than the next (it did nothing in a real blow till this fix: js/helpers.js asked the guard only for PERFECT BLOCK, COUNTER and BASTION), the second a block\'s half; HUDDLE: a follower\'s next real blow a quarter less, the one after whole; POKE: a real blow of its follower +10%', () => {
+        same(X.raw, true, 'every blow landed'); same(X.hunker, true, 'HUNKER played'); same(JSON.stringify(X.h), '[true,0.75,0.5]', 'blocking; its first blow three quarters of its second; its second a block\'s half of a bare blow');
+        same(JSON.stringify([X.huddle, X.t]), '[true,[0.75,1]]', 'HUDDLE'); same(X.p, 1.1, 'POKE');
+    });
+
     group('THE STARTER PACK');
     const P = J(`(function(){ if (cardBattleActive()) cardBattleReset(); deckReset(); const o = { had0: starterPackHad(), own0: ['jab', 'hunker', 'steady'].map(tacticOwned).join() }; deckEnsure(); deckActive().cards = { 'energy:none': 10 };   /* (the tutorial's deck: ten NEUTRAL energy, no card) */ const d0 = deckCount(deckActive(), 'tactic');
         o.give = starterPackGive(); o.again = starterPackGive(); o.own = ['jab', 'hunker', 'steady'].map(tacticOwned).join(); const d = deckActive(); o.deck = ['jab', 'hunker', 'steady'].map(id => deckHas(d, deckKeyTactic(id))).join(); o.added = deckCount(d, 'tactic') - d0; o.had = starterPackHad();

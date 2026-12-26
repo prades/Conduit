@@ -6939,7 +6939,7 @@ function applyDamage(target, amount, source = null, element = null, isReflected 
         diceKitWasted(source);
     if (target._cbBlock && !isReflected && source && amount > 0 && !(_cm && _cm.pierce) && _free < 1 && typeof instinctBlocked === "function")
         instinctBlocked(target, source);
-    if (target._cbBlock && (target._cbPerfect || target._cbCounter || target._cbBast) && _free < 1 && typeof cardBattleGuard === "function") {
+    if (target._cbBlock && (target._cbPerfect || target._cbCounter || target._cbBast || (target._cbSoften > 0 && target._cbSoften < 1)) && _free < 1 && typeof cardBattleGuard === "function") {
         const _fr = amount * _free;
         amount = cardBattleGuard(target, source, amount - _fr) + _fr;
         if (!(amount > 0))
