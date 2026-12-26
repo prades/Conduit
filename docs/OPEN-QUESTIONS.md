@@ -169,7 +169,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 ## GOO PROXY, the lens and a DRONE (2026-12-26; `GOO-PROXY-LENS.md`)
 
 The look and the species are **answered** and built. **Open:**
-1. *(Answered 2026-12-26: its attack card's new picture, "Yes, push the new PHASE SWAP card"; build `2026-11-17wt`.)*
+1. *(Answered 2026-12-26: its attack card's new picture, "Yes, push the new PHASE SWAP card"; build `2026-11-17wt`.)* *(PHASE FIELD's own picture: approved 2026-12-26, "Push it good"; build `2026-11-17wx`.)*
 2. **Its speed on an iPad:** its windows are worked out light ray by light ray; not measured on a real one.
 3. **Its motions** (tilts and spins in place of the frog's squash), its sizes and its shades: the agent's, provisional.
 
@@ -179,7 +179,7 @@ The look and the species are **answered** and built. **Open:**
 3. **Beside WIRETAP,** who sells the true odds and tips on the holders: what do HIT and STAND never tell you, so his booth is still worth the shards?
 4. **Their lines** (the argument you walk in on, HIT's and STAND's ways of talking) wait for a character interview.
 
-## TOXIC's cards, DUMP and REFILL (2026-12-26, build `2026-11-17wv`; `CARD-REDESIGN.md` §6.2)
+## TOXIC's cards, DUMP and REFILL (2026-12-26, build `2026-11-17wy`; `CARD-REDESIGN.md` §6.2)
 ~~The list and REFILL; no BURN card for TOXIC.~~ **Answered 2026-12-26: "build Toxic".** To see in play:
 1. **REFILL** at 1 energy: worth paying, and when? With MIASMA out it costs nothing extra.
 2. **EXPIRATION DATE** reaches +60% from about round 6: too late, or right?

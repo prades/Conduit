@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### Build `2026-11-17wv` · branch `claude/zen-cerf-3m8mq5` (merged with main's `2026-11-17wu`; first stamped `wu` over `wt`, not main's `wu`, UNDO) · TOXIC CARDS REDONE: DUMP AND REFILL
+### Build `2026-11-17wy` · branch `claude/zen-cerf-3m8mq5` (merged with main's `2026-11-17wx`; first stamped `wu` and `wv`, neither on main as this) · TOXIC CARDS REDONE: DUMP AND REFILL
 - **The owner:** "build Toxic", of the agent's draft (`CARD-REDESIGN.md` §6.2).
 - **DUMP:** the top card of the enemy's deck goes to their discard pile, named in the log. An empty deck loses nobody the battle.
 - **REFILL:** a Toxic card costs 1 energy more and is shuffled back into your deck. Tap the card to choose NORMAL or REFILL. Not on REAP THE ROT, BAD BATCH or MIASMA.
@@ -13,6 +13,18 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The agent's, to approve:** REFILL going in as the round plays out, BAD BATCH its follower's whole turn, when a robot refills or dumps, every number.
 - **With `wu`'s UNDO:** a REFILLED card taken back comes to your hand, not the deck; LINGER and BAD BATCH act at once, so UNDO passes over them.
 - **Tests:** `tests/dump.js` new; the buttons, the cards and a dump seen in a real browser at 1180 × 820 and 820 × 1180. **Not verified:** on an iPad; by a person.
+
+### Build `2026-11-17wx` · branch `claude/element-chart` (over main's `2026-11-17ww`) · PHASE FIELD'S OWN CARD PICTURE
+- **The ask** (the owner): "Draw the PHASE FIELD card and show me first"; shown it by itself and in the frame: "Push it good".
+- **Changed:** GOO PROXY's PHASE FIELD card has its own picture (`img/cards/attack/gooproxy_phase_field.png`, `js/cardbattle.js` `CARD_BATTLE_ART`; `ATTACK-CARD-ART.md`): the seven hexes of its field lit on the floor in the ring of crystals, two of its little ones pouring light on them. It borrowed PHASE SWAP's, which keeps its own. A look only.
+- **Tests changed:** `cardbattle` (the pictures' count, and which card shows which).
+- **Verified:** seen on the battle's small card and in the big frame; the suites it touches: images, bundle, catalog, balance, bible, cardbattle, cardart, techsecond, uniform, engineplan, startup: passing, but for `uniform`'s check of UNDO on a creature given only energy ("energy alone: the button"), which fails now and then: 1 of 4 runs here, 1 of 3 on main's `wu` without this change; the full run after the push (the owner's quick pushes, 2026-11-29).
+
+### Build `2026-11-17ww` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17wu`; on main, the owner, 2026-12-26: "Yes push") · THE TUTORIAL'S LESSON 7: UNDO
+- **The owner** (2026-12-26): "Maybe you can write a tutorial about how you fudged up and you need to undo a move"; the lines approved with the draft ("Looks good"); the button "Called undo".
+- **Built:** in round 4 of the tutorial's first battle the Crystal asks for a MOVE back, changes its mind once it is ordered and asks for UNDO (END TURN and any order refused till it is taken back), then for a hit; the finish comes in round 5 with "and a clean save". On the uniform screen. `FACILITY-CIRCUIT.md` §0.T.
+- **Found, not changed:** the dice roll in round 3 of battle 1, before the Crystal's dice lesson (battle 2).
+- **Verified:** `circuittutorial` (48 checks); in a real browser, battle 1 played to round 5 with a real tap on UNDO: the lines in order, MOVE UNDONE, no error. **Not verified:** on an iPad; by a person.
 
 ### Build `2026-11-17wu` · branch `claude/friendly-thompson-w581x0` merged with main's `2026-11-17wt` (first stamped `wi` over `wh`, `wl` over `wj`, `wn` over `wk` and `wq` over `wp`, none of them on main) · UNDO ON THE BATTLE SCREEN
 - **The owner:** "Whenever you want to undo an action, I don't see that option available. Undo the energy that went onto a follower, that type of thing."
@@ -29,13 +41,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 ### Build `2026-11-17wt` · branch `claude/element-chart` (over main's `2026-11-17ws`) · GOO PROXY'S CARD, THE LENS
 - **The ask** (the owner): "Draw his new attack card and show me first"; shown it by itself and in the frame: "Yes, push the new PHASE SWAP card".
 - **Changed:** the picture on GOO PROXY's PHASE SWAP card, and on PHASE FIELD's, which borrows it (`img/cards/attack/gooproxy_phase_swap.png`; `ATTACK-CARD-ART.md`): the lens in its whole ring of crystals, its three little ones raised over it. A look only.
-- **Verified:** seen on the battle's small card and in the big frame; the suites it touches (images, bundle, catalog, balance, bible, cardbattle, engineplan, cardart, techsecond, uniform, startup): all passing; the full run after the push (the owner's quick pushes, 2026-11-29).
+- **Verified:** seen on the battle's small card and in the big frame; the suites it touches (images, bundle, catalog, balance, bible, cardbattle, engineplan, cardart, techsecond, uniform, startup): all passing; the full run after the push (the owner's quick pushes, 2026-11-29): 149 suites, all passing.
 
 ### Build `2026-11-17ws` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17wp` (first stamped `wr` over main's `wo`; on main, the owner, 2026-12-26: "Push") · THE CARRIERS ARE QUIET IN THE TUTORIAL
 - **The owner:** "Keep the robots quiet in the tutorial".
 - **Built:** while the Circuit's tutorial is on, Toasty and the ice Carrier say none of their own lines; walked up to, each shows the readout READY over TAP TO FIGHT · OR WALK AWAY, so its match can still be begun. After the tutorial they talk as any robot. `FACILITY-CIRCUIT.md` §0.T.
 - **Not changed, the owner's to say:** the Carriers' lines as they give their eggs (approved word for word 2026-12-12; the choice of class is in their box).
-- **Verified:** `circuittutorial` (47 checks), `circuit`, `arenabots`, passing; in a real browser, walked up to in the tutorial, Toasty's box says READY. Merged with main's `2026-11-17wp` and stamped `ws`: the suites the two touch run before the push, the full run on `ws` after it (recorded below when done). **Not verified:** on an iPad; by a person.
+- **Verified:** `circuittutorial` (47 checks), `circuit`, `arenabots`, passing; in a real browser, walked up to in the tutorial, Toasty's box says READY. Merged with main's `2026-11-17wp` and stamped `ws`: the suites the two touch run before the push (11 suites: all passing but `arenabots`' now-and-then check, which then passed 4 of 4), and **the full run on `ws` after it (commit `3fc4a4af`, 149 suites, 12.4 min): all passing**. **Not verified:** on an iPad; by a person.
 
 ### Build `2026-11-17wp` · branch `claude/element-chart` (over main's `2026-11-17wo`; stamped `wm` on the branch first) · GOO PROXY, THE LENS, AND A DRONE
 - **The ask** (the owner): "Take a stab at the Goo proxy."; "Check to see what types of species we need."; "I want to look like it's refracting a crystal that can't be seen. It's like another dimension."; "he needs to have a little bit more to him. To his character"; by question box "GOO PROXY: 1, the Lens" and "GOO PROXY: DRONE"; of four characters, "4": "That one looks super cool."
