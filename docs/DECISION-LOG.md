@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-26 — The colour links between creatures removed
+- **Decision** (the owner): "I don't like linking [...] I don't understand that. I want to get rid of it, preferably, unless you can explain it and convince me to have it." The agent could not make the case: it was luck the player did not steer, it moved an average hit by under 1%, and it read as something the cards had done.
+- **Supersedes:** THE COLOUR LINK (2026-12-25, "color links are cool"). A roll is its own creature's alone, both sides.
+- **Canonical:** `DICE-CORE.md` (Links, builds, the first roll and dice energy); `CHANGELOG.md`.
+
 ### 2026-12-26 — The followers' own cards wear their species and element
 - **Context** (the owner): "Base the follower cards on their element and species"; the energy, attack, MOVE and BLOCK cards are to get a new look.
 - **Decision (the owner's):** the border is the species' and its colours and light the element's: GOLEM cracked stone, MOLLUSK dead volcanic rock ("A", of three; the pearl shell superseded), SPINE-LEG black armour with jointed legs, ELEMENTAL the element itself, JELLY dripping gel, DRONE machined metal ("The other five borders are good"). The SPINE-LEGS block in a defensive stance; ROTSHARD behind his own jagged crystals ("2").

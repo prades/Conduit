@@ -152,18 +152,12 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('roll cards work in round 1 (a bonus face, before any scheduled roll)', () => {
         same(J(`(function(){ diceBattleBegin(1); const a = { evolved: 'quillstone', element: 'fire', role: 'brawler', playStyle: 'aggressive' }; diceBonusRoll(a, () => 0.01); const n = diceLiveFaces(a).length; diceBattleEnd(); return n; })()`), 1, 'live at once');
     });
-    check('THE COLOUR LINK: the same colour shares; the best number counts, never the product; a price is not shared, DOUBLE only as POWER; the same face makes its own stronger once; FUMBLE, COIL, the empty and the unique faces link nobody (what a shared face does: tests/cardbattle.js THE DICE KITS)', () => {
-        const out = J(`(function(){ const o = {}, got = []; diceBattleHooks({ energy: (u, n) => got.push(u.element + n) });
-            const mk = (evolved, playStyle, role) => ({ evolved, playStyle, role: role || 'brawler', element: 'core', health: 50, maxHealth: 50 });
-            const put = (u, face) => { diceStateOf(u).faces = [{ face, until: 3, bonus: false }]; return u; };
-            const go = L => { diceBattleBegin(3); L.forEach(([u, f]) => put(u, f)); const k = diceLinkAll(L.map(x => x[0])); const r = { n: k.map(x => x.cat + x.units.length).join(), faces: L.map(x => diceLiveFaces(x[0]).map(f => f.face).join('+')), dealt: L.map(x => +diceDamageMult(x[0]).toFixed(3)), temper: L.map(x => diceLiveFaces(x[0])[0].temper || 0) }; diceBattleEnd(); return r; };
-            const g = () => mk('igloo', 'tank'), m = () => mk('hammerslug', 'tank'), s = () => mk('seeper', 'aggressive'), e = () => mk('embercowl', 'balanced', 'sniper');
-            o.brace = go([[g(), 'newcourse'], [m(), 'shutlid']]); o.dbl = go([[s(), 'double'], [g(), 'loosebrick']]); o.same = go([[g(), 'newcourse'], [g(), 'newcourse'], [g(), 'newcourse']]); o.leg = go([[s(), 'kickleg'], [s(), 'kickleg']]); o.step = go([[s(), 'bitestep'], [s(), 'bitestep']]);
-            o.none = [go([[s(), 'fumble'], [g(), 'loosebrick']]).n, go([[s(), 'coil'], [g(), 'coil']]).n, go([[g(), 'carvedin'], [g(), 'carvedin']]).n, go([[g(), 'standing'], [g(), 'standing']]).n, go([[g(), 'newcourse'], [s(), 'bitestep']]).n];
-            got.length = 0; o.en = go([[e(), 'banksfire'], [g(), 'newcourse']]); o.got = got.slice(); return o; })()`);
-        same(out.brace.n + ' ' + out.brace.faces.join(' '), 'brace2 newcourse+shutlid shutlid+newcourse', 'NEW COURSE and SHUT LID: each has both'); same(out.dbl.dealt.join(), '2,1.4', 'DOUBLE keeps its x2 (not x2.8), its partner the better of its own and POWER');
-        same(out.same.temper.join() + ' ' + out.same.faces[0], '1,1,1 newcourse', 'the same face three times: each stronger, once'); same(out.leg.faces[0], 'kickleg+kickleg', 'KICKING LEG twice: a second hit'); same(out.step.faces[0], 'bitestep+power', 'a face with no number: a POWER beside it');
-        same(out.none.join('|'), '||||', 'nothing to link'); same(out.got.join(), 'core1', 'a shared BANKS THE FIRE: +1 energy of its own element to the one it is shared with');
+    check('NO LINKS (the owner, 2026-12-26: "I don\'t like linking [...] I want to get rid of it"): two of one side that roll the same colour, or the very same face, keep each its own alone, no stronger for it; nothing of the link is left in the page', () => {
+        const out = J(`(function(){ const o = {}, mk = evolved => ({ evolved, playStyle: 'aggressive', role: 'brawler', element: 'core', health: 50, maxHealth: 50 }); let faces = [];
+            const go = (L, F) => { diceBattleBegin(3); const fo = diceFacesOf, us = L.map(mk); diceFacesOf = u => [F[us.indexOf(u)]]; const n = diceRollAll(us); diceFacesOf = fo; const r = us.map(u => diceLiveFaces(u).map(f => f.face + (f.temper || 0)).join('+') + ':' + +diceDamageMult(u).toFixed(3)); diceBattleEnd(); return r.join(' '); };
+            o.dbl = go(['seeper', 'igloo'], ['double', 'loosebrick']); o.same = go(['igloo', 'igloo', 'igloo'], ['newcourse', 'newcourse', 'newcourse']); o.leg = go(['seeper', 'seeper'], ['kickleg', 'kickleg']); o.gone = [typeof diceLinkAll, typeof diceLinkOf].join(); return o; })()`);
+        same(out.dbl, 'double0:2 loosebrick0:1.4', 'the same colour: each its own'); same(out.same, 'newcourse0:1 newcourse0:1 newcourse0:1', 'the same face three times: none stronger'); same(out.leg, 'kickleg0:1 kickleg0:1', 'KICKING LEG twice: one hit each'); same(out.gone, 'undefined,undefined', 'the link');
+        for (const f of ['js/dicecore.js', 'js/dicekits.js', 'js/diceroll.js', 'js/effectmarks.js', 'js/cardbattle.js', 'game.html']) ok(!/diceLink|\.linked\b|colour link and share|dr-link|dice-chip-face\.link/.test(rd(f)), f + ' still has it');
     });
     console.log('\nBEHAVIOR TRAITS = THE PLAY STYLES (owner 2026-12-24)');
     check('survival-face formula layouts exact (owner 2026-12-25): unique+COIL locked normal, species core + behavior flex exactly 2, no mini-ultimate', () => {
@@ -224,7 +218,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
     console.log('\nTEMPER IS A CARD (owner 2026-12-24: "Temper was supposed to be a card")');
     check('no TEMPER upgrade; TEMPER card in Series 2 pack only, MODIFY, cost 1 provisional', () => {
-        ok(!run(`DICE_BUILDS.some(o => o.id === 'temper')`), 'TEMPER still an upgrade');
+        ok(!run(`'temper' in DICE_LEVEL`), 'TEMPER still an upgrade');
         const c = J(`(function(){ const C = CARD_CHANCE.temper; return { name: C.name, cost: C.cost, dice: !!C.dice, type: tacticType('temper'),
             p1: equipPackTactics(EQUIP_PACK).some(x => x.id === 'tactic:temper'), p2: equipPackTactics(EQUIP_PACK2).some(x => x.id === 'tactic:temper') }; })()`);
         same(c.name, 'TEMPER', 'card name'); same(c.cost, 1, 'cost 1 (provisional)'); same(c.dice, true, 'dice-effect card');

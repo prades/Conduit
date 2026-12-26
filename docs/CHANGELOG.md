@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### After build `2026-11-17xd`, not stamped · branch `claude/friendly-thompson-w581x0` · NO MORE LINKS BETWEEN CREATURES
+- **The owner:** "I don't like linking. Whenever you play similar cards on your team, then your creatures become linked. I don't understand that. I want to get rid of it, preferably, unless you can explain it and convince me to have it."
+- **What it was:** not the cards but the dice. Two or more of one side whose dice rolled the same colour shared their faces until the next roll (THE COLOUR LINK, 2026-12-25).
+- **Removed, for you and the robots alike:** what a die shows is its own creature's alone. Gone with it: the dashed line between them, LINK on the die's chip and the dice cards, "THEY SHARE THEIR ABILITIES THIS ROUND" in the log, and its words in the die's panel. COVER's line and a robot's setup line are other things and stay.
+- `js/dicecore.js`, `js/dicekits.js`, `js/diceroll.js`, `js/effectmarks.js`, `js/cardbattle.js`, `game.html`, `bible.html`; `tests/dicecore.js` (NO LINKS), `tests/cardbattle.js`, `tests/effectmarks.js`; `DICE-CORE.md`. Nothing saved changes.
+
 ### Build `2026-11-17xd` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17xc` (first stamped `wz` over main's `wx`; on main, the owner, 2026-12-26: "Push") · NO DICE IN THE TUTORIAL'S FIRST BATTLE
 - **The owner:** "Keep the dice out of tutorial battle 1".
 - **Built:** no die rolls, for you or for Toasty's egg, in the Circuit's tutorial's first battle (rounds 3 and 5 rolled as in any battle, the roll's show coming up in the energy lesson before the Crystal had spoken of the dice). The first roll is battle 2's round 3, with the Crystal's dice lesson. `FACILITY-CIRCUIT.md` §0.T.

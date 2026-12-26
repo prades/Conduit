@@ -69,7 +69,7 @@
 | Empty | NOTHING WASTED | if its attack misses or is blocked, the energy spent on it comes back |
 
 ## As built: the agent's readings, PROVISIONAL
-- **A link shares what is good, never its price:** LOOSE BRICK's harder hits, HALF BURIED's standing still, KICKING LEG's health, THINS OUT's and ONE ROOM DEEPER's weaker attack stay with the one that rolled it. The same face on two: its number is stronger, or a second hit slips, or one more hex, or one more energy; a face with no number gets POWER beside it.
+- **REMOVED 2026-12-26 with the colour links (`DICE-CORE.md`), history: a link shares what is good, never its price:** LOOSE BRICK's harder hits, HALF BURIED's standing still, KICKING LEG's health, THINS OUT's and ONE ROOM DEEPER's weaker attack stay with the one that rolled it. The same face on two: its number is stronger, or a second hit slips, or one more hex, or one more energy; a face with no number gets POWER beside it.
 - **"A hit" is one blow**, "an attack" a whole turn's blows: KICKING LEG and THINS OUT stop one blow; NEW COURSE, ONE TRACK, SEEN IT BEFORE and DENT COMES BACK count attacks.
 - **BITE, STEP BACK** goes before CLAW AND CARAPACE's block. SHUTS ON IT stops the step at once. The one it holds can still attack, and can still be pushed.
 - **CLAW AND CARAPACE** gives a block, not an order: it does not count for "no block twice in a row". DRAGS THE HOUSE's block does.
@@ -135,4 +135,4 @@
 ## Energy from the deck (the owner, 2026-12-25: "I think I want to put the energy back into the deck. But your followers draw it out systematically."; **Implemented**, `js/cardbattle.js` `_cbSupplySet`)
 *(**Superseded** the same day, build `2026-11-17vc`: energy cards are drawn into the hand with the tactic cards and go to a discard pile, `DECK-ECONOMY.md`. The followers no longer pull energy in slot order.)*
 On END TURN each follower in squad order pulls an energy of its own element out of the deck; with none left, any energy ("Pulls any energy"); spent, it is "Gone for the battle"; tactic cards are drawn apart ("Separate"). Decks and starters hold energy cards again (a starter: 12 tactic cards, 6 NEUTRAL and 6 of its element, its RESONANCE card), and the robots' decks theirs. The agent's, PROVISIONAL: a full bank pulls none, so nothing is lost to it; energy of another element left on a follower at a round's end is gone; energy made by dice and cards is on top; SHUFFLE brings back cards, not energy; the tutorial's scripted lessons have no limit. Running dry does not lose the battle.
-- As built, the agent's: a linked face is as strong as the one it comes from; the levels of the arena's robots are on their first colour's face and their unique one. No refund.
+- As built, the agent's: (a linked face as strong as the one it comes from: links removed 2026-12-26); the levels of the arena's robots are on their first colour's face and their unique one. No refund.

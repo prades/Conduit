@@ -24927,7 +24927,7 @@ function diceCorePanel(a, onBack) {
     }
     side.appendChild(list);
     side.appendChild(_dcEl("div", "dc-flaw", "FLAW — " + d.fam.flaw + (d.coils ? "  COIL payoff faces: " + d.coils + " (class payoff, no stall)." : "  No COIL payoff face.")));
-    side.appendChild(_dcEl("div", "dc-note", "No rolls in rounds 1 and 2. Round 3 and every second round: everyone rolls, before you plan. Followers that roll the same colour link and share their abilities. A face lasts until the die is rolled again. Numbers provisional."));
+    side.appendChild(_dcEl("div", "dc-note", "No rolls in rounds 1 and 2. Round 3 and every second round: everyone rolls, before you plan. A face lasts until the die is rolled again. Numbers provisional."));
     mid.appendChild(side);
     root.appendChild(mid);
     const state = { rx: d.family === "jelly" ? -0.52 : -0.42, ry: 0.6, drag: null, alive: true, dispose: null };
@@ -24966,7 +24966,6 @@ function diceStateOf(u) {
     }
     return st;
 }
-const DICE_BUILDS = ["aggression", "escape", "movement", "brace"];
 function diceFacesOf(u) { return diceCoreOf(u).faces; }
 function diceLiveFaces(u) {
     const st = diceStateOf(u);
@@ -25006,58 +25005,6 @@ function diceRollAll(units, rng) { const out = []; for (const u of units || []) 
     if (f)
         out.push([u, f]);
 } return out; }
-function diceLinkAll(units) {
-    const by = {}, out = [];
-    for (const u of units || []) {
-        const own = u && !u.dead ? diceLiveFaces(u).find(f => !f.bonus && !f.link) : null;
-        if (!own || own.face === "fumble")
-            continue;
-        const cat = diceCategoryOf(own.face, diceCoreOf(u).family);
-        if (cat !== "core")
-            (by[cat] = by[cat] || []).push({ u, own });
-    }
-    for (const cat of DICE_BUILDS) {
-        const G = by[cat];
-        if (!G || G.length < 2)
-            continue;
-        const faces = G.map(g => g.own.face);
-        G.forEach((g, i) => {
-            const st = diceStateOf(g.u);
-            let same = false;
-            const got = [];
-            faces.forEach((f, k) => { if (k === i)
-                return; if (f === g.own.face) {
-                same = true;
-                return;
-            } const s = f === "double" ? "power" : f; if (s !== g.own.face && !got.some(x => x.s === s))
-                got.push({ s, lv: s === f ? G[k].own.lv || 0 : 0 }); });
-            if (same)
-                _diceLinkSame(g.u, g.own, st, cat);
-            for (const q of got) {
-                st.faces.push({ face: q.s, lv: q.lv, until: Infinity, bonus: true, link: cat });
-                diceKitRolled(g.u, q.s, q.lv);
-            }
-            g.own.linked = cat;
-        });
-        const L = { cat, units: G.map(g => g.u) };
-        out.push(L);
-        if (_diceHooks.link)
-            _diceHooks.link(L);
-    }
-    return out;
-}
-function _diceLinkSame(u, own, st, cat) {
-    const f = own.face;
-    if (f === "banksfire")
-        diceKitRolled(u, f, own.lv);
-    else if (cat === "movement" || f === "kickleg" || f === "thinsout")
-        st.faces.push({ face: f, lv: own.lv, until: Infinity, bonus: true, link: cat });
-    else if (DICE_KIT_NUM.includes(f) || DICE_BATTLE.mult[f] > 1)
-        own.temper = (own.temper || 0) + 1;
-    else
-        st.faces.push({ face: "power", until: Infinity, bonus: true, link: cat });
-}
-function diceLinkOf(u) { const f = diceLiveFaces(u).find(x => x.linked); return f ? f.linked : null; }
 const DICE_TEMPER_STEP = 0.25;
 function diceTemperApply(u) {
     const st = diceStateOf(u);
@@ -25079,22 +25026,15 @@ function diceTemperApply(u) {
     return out;
 }
 function diceDamageMult(u, target) {
-    let k = 1, own = 1, shared = 1;
+    let k = 1;
     for (const f of diceLiveFaces(u)) {
         const base = f.face === "coil" ? (DICE_BATTLE.coilMult[u.role] || DICE_BATTLE.coilMult.brawler) + (f.lv || 0) * (DICE_COIL_STEP[u.role] !== undefined ? DICE_COIL_STEP[u.role] : DICE_COIL_STEP.brawler) : f.face === "double" ? diceLevelNum("double", f.lv) : DICE_BATTLE.mult[f.face], kit = base ? null : diceKitMult(f, u, target);
         if (!base && !kit)
             continue;
         const m = kit || base + DICE_TEMPER_STEP * (f.temper || 0);
-        if (f.link) {
-            if (m > shared)
-                shared = m;
-        }
-        else if (f.linked)
-            own *= m;
-        else
-            k *= m;
+        k *= m;
     }
-    return k * (shared > 1 && own >= 1 ? Math.max(own, shared) : own * shared);
+    return k;
 }
 function diceFumbleRecoil(u) {
     const st = diceStateOf(u);
@@ -25113,22 +25053,15 @@ function diceFumbleRecoil(u) {
     return amt;
 }
 function diceIncomingCut(u, source) {
-    let k = 1, own = 1, shared = 1;
+    let k = 1;
     for (const f of diceLiveFaces(u)) {
         const c0 = diceKitCut(f, u, source);
         if (!c0)
             continue;
         const c = Math.max(0.3, c0);
-        if (f.link) {
-            if (c < shared)
-                shared = c;
-        }
-        else if (f.linked)
-            own *= c;
-        else
-            k *= c;
+        k *= c;
     }
-    return k * (own <= 1 ? Math.min(own, shared) : own * shared);
+    return k;
 }
 function diceFaceLabel(face) { return DICE_FACES[face] ? DICE_FACES[face].label : String(face || "").toUpperCase(); }
 function diceLiveLabel(u) { const f = diceLiveFaces(u); return f.length ? f.map(x => diceFaceLabel(x.face) + (x.temper ? " TEMPERED" + (x.temper > 1 ? " x" + x.temper : "") : "")).join(" + ") : ""; }
@@ -25351,7 +25284,7 @@ function diceChipButton(a, cls, onTap) {
     b.type = "button";
     b.setAttribute("data-family", d.family);
     b.setAttribute("data-shape", d.fam.shape);
-    const live = diceLiveLabel(a), ready = cls === "cf-dice" && typeof cardBattleOpenRollReady === "function" && cardBattleOpenRollReady(a), link = live && diceLinkOf(a);
+    const live = diceLiveLabel(a), ready = cls === "cf-dice" && typeof cardBattleOpenRollReady === "function" && cardBattleOpenRollReady(a);
     if (live)
         b.classList.add("live");
     if (ready)
@@ -25376,8 +25309,8 @@ function diceChipButton(a, cls, onTap) {
     b.appendChild(cv);
     if (live || ready) {
         const s = document.createElement("span");
-        s.className = "dice-chip-face" + (link ? " link" : "");
-        s.textContent = ready ? "ROLL" : link ? DICE_CATEGORIES[link].label + " LINK" : live;
+        s.className = "dice-chip-face";
+        s.textContent = ready ? "ROLL" : live;
         s.style.color = ready ? "#ffd97a" : diceLiveColor(a);
         b.appendChild(s);
     }
@@ -25418,11 +25351,11 @@ function diceClosePanel() {
     }
 }
 function diceLevelHead(a) {
-    const live = diceLiveLabel(a), link = diceLinkOf(a), box = _dcEl("div", "dc-up"), n = diceLevelCount(a);
+    const live = diceLiveLabel(a), box = _dcEl("div", "dc-up"), n = diceLevelCount(a);
     if (_diceB) {
         if (!live)
             return null;
-        box.appendChild(_dcEl("div", "dc-en", "Showing: " + live + (link ? " (linked, " + DICE_CATEGORIES[link].label + ")" : "") + ", until its next roll."));
+        box.appendChild(_dcEl("div", "dc-en", "Showing: " + live + ", until its next roll."));
         return box;
     }
     box.appendChild(_dcEl("div", "dc-eh", "UPGRADES " + n + " / " + DICE_LEVELS.most + " \u00b7 YOU HAVE \u25c6" + (typeof shardCount === "number" ? shardCount : 0)));
@@ -25551,8 +25484,8 @@ function _dkSt(u) {
     }
     return s;
 }
-function _dkFace(u, face, own) { if (!_dkOn() || !u || u.dead)
-    return null; return diceLiveFaces(u).find(f => f.face === face && !(own && f.link)) || null; }
+function _dkFace(u, face) { if (!_dkOn() || !u || u.dead)
+    return null; return diceLiveFaces(u).find(f => f.face === face) || null; }
 function _dkBy(s) { return s && s.by && !s.isFollower ? s.by : s; }
 function _dkSide(u) { return typeof _psAllies === "function" ? _psAllies(u) : []; }
 function _dkFoes(u) { return typeof _psEnemies === "function" ? _psEnemies(u) : []; }
@@ -25562,7 +25495,7 @@ function _dkSay(u, words, col) { if (typeof _psLog === "function")
     _psWord(u, words.split(" \u00b7 ")[0], col || diceLiveColor(u)); }
 function _dkTurn() { return _cb.turn || {}; }
 function _dkV(f) { return diceLevelNum(f.face, f.lv); }
-function _dkUp(u, face, own) { const f = _dkFace(u, face, own); return f ? _dkV(f) : 0; }
+function _dkUp(u, face) { const f = _dkFace(u, face); return f ? _dkV(f) : 0; }
 function _dkHeal(u, k, words) { const n = u && !u.dead && u.health > 0 ? Math.min(u.maxHealth - u.health, u.maxHealth * k) : 0; if (!(n > 0))
     return; u.health += n; if (_dkOn())
     _dkSay(u, words + " \u00b7 +" + Math.max(1, Math.round(n)) + " HEALTH", "#7dff9a"); }
@@ -25621,9 +25554,8 @@ function diceKitEvade(source, target) {
         _dkSay(target, "THINS OUT \u00b7 IT PASSES THROUGH");
         return true;
     }
-    if (!f.link)
-        target.health = Math.max(1, target.health - (target.maxHealth || target.health) * _dkV(f));
-    _dkSay(target, "KICKS OFF A LEG" + (f.link ? "" : " \u00b7 \u2212" + Math.round((target.maxHealth || 0) * _dkV(f)) + " HEALTH"));
+    target.health = Math.max(1, target.health - (target.maxHealth || target.health) * _dkV(f));
+    _dkSay(target, "KICKS OFF A LEG \u00b7 \u2212" + Math.round((target.maxHealth || 0) * _dkV(f)) + " HEALTH");
     return true;
 }
 let _dkIn = false;
@@ -25634,7 +25566,7 @@ function diceKitShelter(target, source) {
     if (!s || L.indexOf(s) >= 0)
         return null;
     for (const m of L) {
-        if (m === target || !_dkFace(m, "roomfortwo", true) || !_dkBeside(m, target))
+        if (m === target || !_dkFace(m, "roomfortwo") || !_dkBeside(m, target))
             continue;
         const hurt = L.filter(a => a !== m && _dkBeside(a, m) && a.health < a.maxHealth).sort((a, b) => a.health / a.maxHealth - b.health / b.maxHealth)[0];
         if (hurt === target)
@@ -25644,7 +25576,7 @@ function diceKitShelter(target, source) {
 }
 function diceKitSheltered(m, target, amount, source, element, hit) { _dkIn = true; try {
     _dkSay(m, "ROOM FOR TWO \u00b7 IT TAKES " + _cbLogName(target) + "'S HIT");
-    applyDamage(m, amount * (1 - _dkUp(m, "roomfortwo", true)), source, element, false, false, hit);
+    applyDamage(m, amount * (1 - _dkUp(m, "roomfortwo")), source, element, false, false, hit);
 }
 finally {
     _dkIn = false;
@@ -25659,8 +25591,6 @@ function diceKitMult(f, u, target) {
     }
     if (f.face === "bitestep" || (f.face === "clawcarapace" && T.kind !== "move" && T.kind !== "ult"))
         return v ? 1 + v : null;
-    if (f.link)
-        return null;
     return f.face === "thinsout" || f.face === "roomdeeper" ? 1 - v : null;
 }
 function diceKitBonus(source, target) {
@@ -25692,7 +25622,7 @@ function diceKitCut(f, u, source) {
     if (!st)
         return null;
     switch (f.face) {
-        case "loosebrick": return f.link ? null : K.looseOpen;
+        case "loosebrick": return K.looseOpen;
         case "newcourse": {
             if (st.courseR !== _cb.round) {
                 st.courseR = _cb.round;
@@ -25813,14 +25743,13 @@ finally {
 function diceKitTiles(u, n) {
     if (!_dkOn() || !u)
         return n;
-    if (diceKitHeld(u) || _dkFace(u, "halfburied", true))
+    if (diceKitHeld(u) || _dkFace(u, "halfburied"))
         return 0;
     if (diceKitStand(u, "walk"))
         n = _dkFree(u, n);
     if (_dkFace(u, "threeleg"))
         n = _dkFree(u, n) + (u.health < u.maxHealth * DICE_KIT.legLow ? 2 : 1);
-    const L = diceLiveFaces(u), own = L.find(f => f.linked === "movement");
-    return n > 0 && own ? n + L.filter(f => f.link && f.face === own.face).length : n;
+    return n;
 }
 function diceKitPass(u) { return !!_dkFace(u, "pours"); }
 function diceKitReach(u, R) {
@@ -25888,7 +25817,7 @@ function diceKitWalkEnd(u, T) {
             _dkHeal(u, _dkUp(u, "draghouse"), "DRAGS THE HOUSE");
     }
 }
-function diceKitStand(u, kind) { const s = _dkFace(u, "standing", true) ? _dkSt(u) : null; if (!s || !s.was || s.was === "none")
+function diceKitStand(u, kind) { const s = _dkFace(u, "standing") ? _dkSt(u) : null; if (!s || !s.was || s.was === "none")
     return false; return (_cb.playing ? s.now : kind) === s.was; }
 function _dkHeals() { const L = _diceB.heals || []; _diceB.heals = []; for (const h of L)
     _dkHeal(h.u, h.v, h.w); }
@@ -25969,9 +25898,9 @@ function diceKitRoundEnd() {
     }
 }
 function _dkPasser(f) {
-    if (_dkFace(f, "passeson", true) && _dkSt(f).passOwn !== _cb.round)
+    if (_dkFace(f, "passeson") && _dkSt(f).passOwn !== _cb.round)
         return { j: f, key: "passOwn" };
-    const j = _dkSide(f).find(a => a !== f && _dkBeside(a, f) && _dkFace(a, "passeson", true) && _dkSt(a).passAlly !== _cb.round);
+    const j = _dkSide(f).find(a => a !== f && _dkBeside(a, f) && _dkFace(a, "passeson") && _dkSt(a).passAlly !== _cb.round);
     return j ? { j, key: "passAlly" } : null;
 }
 function diceKitCost(f, kind, id, n) {
@@ -25984,9 +25913,9 @@ function diceKitCost(f, kind, id, n) {
     const C = kind === "chance" ? CARD_CHANCE[id] : null;
     if (!C)
         return n;
-    if (C.guard && _dkFace(f, "closedearly", true))
+    if (C.guard && _dkFace(f, "closedearly"))
         return 0;
-    if (C.res && _dkFace(f, "carvedin", true))
+    if (C.res && _dkFace(f, "carvedin"))
         return n - 1;
     return tacticType(id) === "modify" && _dkPasser(f) ? n - 1 : n;
 }
@@ -25999,14 +25928,14 @@ function diceKitPaid(f, kind, id, paid) {
         (_diceB.heals = _diceB.heals || []).push(paid.dkH);
     } };
     if (C.res)
-        heal(_dkUp(f, "carvedin", true), "CARVED IN");
-    if (tacticType(id) !== "modify" || (C.guard && _dkFace(f, "closedearly", true)) || !(tacticCostFor(id, _cbRole(f)) > 0))
+        heal(_dkUp(f, "carvedin"), "CARVED IN");
+    if (tacticType(id) !== "modify" || (C.guard && _dkFace(f, "closedearly")) || !(tacticCostFor(id, _cbRole(f)) > 0))
         return;
     const P = _dkPasser(f);
     if (P) {
         _dkSt(P.j)[P.key] = _cb.round;
         paid.dk = P;
-        heal(_dkUp(P.j, "passeson", true), "PASSES IT ON");
+        heal(_dkUp(P.j, "passeson"), "PASSES IT ON");
     }
 }
 function diceKitRefund(paid) { if (!paid || !_dkOn())
@@ -26049,10 +25978,9 @@ function diceThrowAt(geo, k, way, t) {
 }
 function diceFaceAt(faces, face, rnd) { const L = faces.map((f, i) => f === face ? i : -1).filter(i => i >= 0); return L.length ? L[Math.floor((rnd || Math.random)() * L.length) % L.length] : 0; }
 function diceThrowInfo(u, face, mine) {
-    const d = diceCoreOf(u), cat = diceCategoryOf(face, d.family), live = diceLiveFaces(u), lv = diceLevelOf(u, face), link = diceLinkOf(u), got = live.filter(f => f.link).map(f => diceFaceLabel(f.face));
-    const side = typeof _psAllies === "function" ? _psAllies(u) : [], mates = link ? side.filter(x => x !== u && diceLinkOf(x) === link).map(x => _cbLogName(x)) : [];
+    const d = diceCoreOf(u), cat = diceCategoryOf(face, d.family), lv = diceLevelOf(u, face);
     return { u, face, mine: !!mine, name: typeof _cbLogName === "function" ? _cbLogName(u) : "IT", cat, color: DICE_CATEGORIES[cat].color, label: diceFaceLabel(face), note: face === "coil" ? _diceCoilNote(u) : DICE_FACES[face].note,
-        foot: DICE_CATEGORIES[cat].label + (lv ? " \u00b7 LEVEL " + lv : "") + (link ? " \u00b7 LINKED" : ""), level: lv ? "LEVEL " + lv + " \u00b7 " + diceLevelWords(u, face, lv) : "", link: link ? DICE_CATEGORIES[link].label + " LINK" + (mates.length ? " WITH " + mates.join(", ") : "") + (got.length ? " \u00b7 ALSO " + got.join(", ") : " \u00b7 STRONGER") : "" };
+        foot: DICE_CATEGORIES[cat].label + (lv ? " \u00b7 LEVEL " + lv : ""), level: lv ? "LEVEL " + lv + " \u00b7 " + diceLevelWords(u, face, lv) : "" };
 }
 function diceTile(W, H) {
     const w = Math.floor(Math.min(306, W / 3 - 14)), lines = w < 290 ? 4 : 3, info = 82 + lines * 18, h = Math.floor(Math.min(info + 22 + 150, (H - 24 - 62) / 2)), well = h - info - 22;
@@ -26417,8 +26345,6 @@ function diceShowBig(i) {
     add("span", "dr-note", it.note);
     if (it.level)
         add("span", "dr-lv", it.level);
-    if (it.link)
-        add("span", "dr-link", it.link);
     add("span", "dr-till", "UNTIL ITS NEXT ROLL");
     if (n > 1) {
         const nav = add("div", "dr-nav"), step = (d, w, l) => { const e = document.createElement("button"); e.type = "button"; e.textContent = w; e.setAttribute("aria-label", l); e.addEventListener("click", ev => { ev.stopPropagation(); diceShowBig((D.big + d + n) % n); }); nav.appendChild(e); };
@@ -30880,13 +30806,6 @@ function _cbDiceBegin() {
         tech: u => { const m = _cb.cd.get(u); if (m)
             for (const id in m)
                 m[id] = 0; },
-        link: L => {
-            const C = DICE_CATEGORIES[L.cat], mine = _cbSquad().indexOf(L.units[0]) >= 0;
-            _cbLogAdd(L.units.map(_cbLogName).join(" + ") + " \u00b7 " + C.label + " LINK \u00b7 THEY SHARE THEIR ABILITIES THIS ROUND", mine ? "you" : "foe");
-            if (typeof floatingTexts !== "undefined" && !(typeof diceShowOn === "function" && diceShowOn()))
-                for (const u of L.units)
-                    floatingTexts.push({ world: true, x: u.x, y: u.y - 0.9, text: C.label + " LINK", color: C.color, size: 14, life: 100, vy: -0.03 });
-        },
         say: (u, face, bonus) => {
             const tr = typeof diceTraitOf === "function" ? diceTraitOf(u) : "";
             const braceEnergy = tr === "tank" && typeof diceCategoryOf === "function" && diceCategoryOf(face, diceCoreOf(u).family) === "brace";
@@ -30902,7 +30821,7 @@ function cardBattleOpenRoll(f) { if (!cardBattleOpenRollReady(f))
     return null; _cb.diceOpen = f; const face = diceRoll(f, false), shown = typeof diceRollShow === "function" && diceRollShow([[f, face]], { now: true }); if (!shown)
     _cb.say = { text: _cbLogName(f) + " \u00b7 ROLLS " + diceFaceLabel(face), until: _cbF() + 150 }; _cbRefresh(); return face; }
 function _cbDiceMark(f) { if (CARD_BATTLE.dice === false || typeof diceStateOf !== "function")
-    return ""; const s = diceStateOf(f); return s ? ' data-dice="' + [diceLiveLabel(f), diceLinkOf(f) || "", cardBattleOpenRollReady(f) ? "roll" : ""].join("/") + '"' : ""; }
+    return ""; const s = diceStateOf(f); return s ? ' data-dice="' + [diceLiveLabel(f), cardBattleOpenRollReady(f) ? "roll" : ""].join("/") + '"' : ""; }
 function _cbFxMark(f) { return typeof fxMay === "function" && fxMay() ? ' data-fx="' + _cbEsc(fxSig(f)) + '"' : ""; }
 function _cbDiceRound() {
     if (typeof diceBattleRound !== "function" || CARD_BATTLE.dice === false)
@@ -30923,8 +30842,6 @@ function _cbDiceRound() {
         return;
     const up = L => L.filter(u => u && !u.dead && u.health > 0), mine = up(_cbSquad()), theirs = up(_cb.foes || []);
     const rolled = diceRollAll(mine.concat(theirs));
-    diceLinkAll(mine);
-    diceLinkAll(theirs);
     if (typeof diceRollShow === "function")
         diceRollShow(rolled);
     _cbRefresh();
@@ -33465,18 +33382,6 @@ function cardBattleStateMarks() {
     if (typeof circuitCardsLinks === "function")
         for (const L of circuitCardsLinks())
             out.push({ u: L.from, to: L.to, kind: "link", col: CARD_STATE_MARKS.foe, hit: false, mine: false, setup: true });
-    if (CARD_BATTLE.dice !== false && typeof diceLinkOf === "function")
-        for (const [L, mine] of [[_cbSquad().filter(f => f && !_cb.out.has(f)), true], [_cb.foes.filter(_cbFoeOk), false]]) {
-            const last = {};
-            for (const u of L) {
-                const c = typeof diceShowRolling === "function" && diceShowRolling() ? null : diceLinkOf(u);
-                if (!c)
-                    continue;
-                if (last[c])
-                    out.push({ u: last[c], to: u, kind: "link", col: DICE_CATEGORIES[c].color, hit: false, mine, dice: c });
-                last[c] = u;
-            }
-        }
     for (const m of out) {
         if (m.kind !== "shield")
             continue;
@@ -51749,17 +51654,11 @@ function _fxDieWords(u, f) {
                 note += (note ? " " : "") + "Level " + f.lv + ": " + w + ".";
         }
     }
-    if (f.link)
-        but = "";
     const once = FX_ONCE[f.face] && f.used;
     if (once)
         note = "Spent by the first hit.";
     if (f.temper > 0)
         note += " TEMPERED: stronger still.";
-    if (f.link)
-        note += " Shared by the link.";
-    else if (f.linked)
-        note += " Shared with the ones it is linked to.";
     return { t: _fxNums(note.trim()), but: _fxNums(but) };
 }
 function fxEntries(u) {
@@ -51785,7 +51684,7 @@ function fxEntries(u) {
     if (typeof diceLiveFaces === "function" && !(typeof diceShowRolling === "function" && diceShowRolling()))
         for (const f of diceLiveFaces(u)) {
             const S = FX_FACE[f.face], spec = S && typeof S === "object" ? S[u.role] || S.brawler : S, spent = FX_ONCE[f.face] && f.used, W = _fxDieWords(u, f);
-            const L = fxSpec(spec).filter(m => (!f.link || !m.bad) && (!spent || (m.bad && f.face !== "kickleg")));
+            const L = fxSpec(spec).filter(m => (!spent || (m.bad && f.face !== "kickleg")));
             if (!L.length)
                 continue;
             out.push({ src: "dice", id: f.face, name: typeof diceFaceLabel === "function" ? diceFaceLabel(f.face) : f.face.toUpperCase(), on: "", marks: L, t: W.t, but: W.but });
