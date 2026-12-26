@@ -37,12 +37,12 @@ function partyFlyBuild(root) {
     // line runs down into the picture, which glows in the colours of the energy in it and hops when one goes in: _sfEnergyDraw); its name over the middle and the right; in the middle how it is, what its
     // energy opens and DISMISS; at the right its ATTACK, every choice a button (_sfMovesDraw), and its card slots. An energy token's tray lies over the middle and the right while it is open.
     root.innerHTML = '<div class="sf-card"><button class="sf-x" type="button" data-act="back" aria-label="Close: back to the squad and its orders">\u2715</button>'
-        + '<div class="sf-left"><div class="sf-energy"></div><div class="sf-pic"><canvas class="sf-thumb" width="280" height="280"></canvas><i class="sf-burst"></i><b class="sf-evnow"></b><span class="sf-picft"><b class="sf-plv"></b><i class="sf-pkind"></i></span></div>'   // (its ENERGY over its picture: _sfEnergyDraw; its level, kind and element at the picture's top)
+        + '<div class="sf-left"><div class="sf-energy"></div><div class="sf-pic"><canvas class="sf-thumb" width="280" height="280"></canvas><i class="sf-burst"></i><b class="sf-evnow"></b><span class="sf-picft"><b class="sf-plv"></b><i class="sf-pkind"></i><i class="sf-pgem"></i></span></div>'   // (its ENERGY over its picture: _sfEnergyDraw; its level, kind and element at the picture's top)
         + '<button class="sf-evbtn" type="button" data-act="evolve" aria-label="EVOLVE: CHOOSE ITS EVOLUTION">' + (typeof glassOn === "function" && glassOn() && typeof iconSVG === "function" ? '<i class="sf-evi">' + iconSVG("up", "#4dffa6", 24) + "</i>" : SF_EVOLVE_ICON) + '<span>EVOLVE</span></button></div>'   // (EVOLVE under the picture, only while it can: _sfPicEvolve)
         + '<div class="sf-head"><span class="sf-ht"><b class="sf-name"></b><i class="sf-sub"></i></span><button class="sf-btn sf-dismiss" data-act="dismiss" aria-label="Dismiss from the squad: it holds the room it is in">DISMISS</button><button class="sf-btn sf-index" data-act="index">INDEX \u25b8</button></div>'
         + '<div class="sf-mid"><div class="sf-hp"><span>HP</span><span class="sb-hp"><u></u></span><em class="sf-hpn"></em></div><div class="sf-xp"><span>XP</span><span class="sb-xp"><u></u></span><em class="sf-xpn"></em></div><div class="sf-evo"></div>'
         + '<div class="sf-stat sf-pwr"><span>PWR</span><span class="sf-sbar"><u></u></span><em class="sf-pw"></em></div><div class="sf-stat sf-spd"><span>SPD</span><span class="sf-sbar"><u></u></span><em class="sf-sp"></em></div><div class="sf-en-unl"></div>'   // (POWER and SPEED, bars: partyFlyStatTop; what its energy opens, not shown)
-        + '<div class="sf-utils"></div>'   // (its map utility, information only: _sfUtilsDraw)
+        + '<div class="sf-utils"></div><div class="sf-spc"></div>'   // (its map utility, information only: _sfUtilsDraw; and, in glass, its SPECIAL ATTACK slot under it: the owner, 2026-12-26, "Special attacks go here", _sfCardsDraw)
         + '<div class="sf-btns sf-swaprow"><button class="sf-btn sf-swap" data-act="swap">SWAP PLACES \u21c4<small class="sf-swapw"></small></button></div></div>'   // (GRAVITY ENGINEER's SWAP: shown only while that role is awake, js/playercards.js)
         + '<div class="sf-body"><div class="sf-stance"></div><div class="sf-cards"></div></div>'   /* (sf-stance: how it fights, CAUTIOUS to TANK, _sfStanceDraw) */   // (the right: what scrolls when the card is taller than its room)
         + '<div class="sf-trayw"></div></div>';   // (an energy token's tray, over the middle and the right: _sfEnergyTray)
@@ -50,8 +50,8 @@ function partyFlyBuild(root) {
     if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("pointerdown", partyFlyPressAway, true);   // (capture: before the floor's own press)
     if (typeof document !== "undefined" && document.fonts && typeof document.fonts.addEventListener === "function") document.fonts.addEventListener("loadingdone", () => partyFlyRender(true));   // (a font that loads after it was placed changes its height: it is placed again)
     const q = s => root.querySelector(s);
-    _sfEls = { root, card: q(".sf-card"), thumb: q(".sf-thumb"), name: q(".sf-name"), sub: q(".sf-sub"), hp: q(".sb-hp u"), hpn: q(".sf-hpn"), xp: q(".sf-xp .sb-xp u"), xpn: q(".sf-xpn"), evo: q(".sf-evo"), pw: q(".sf-pw"), sp: q(".sf-sp"), cards: q(".sf-cards"), cardSig: "", energy: q(".sf-energy"), enSig: "", body: q(".sf-body"), subject: null, thumbKey: null,
-               pic: q(".sf-pic"), unl: q(".sf-en-unl"), trayw: q(".sf-trayw"), enPrev: null, pwb: q(".sf-pwr u"), spb: q(".sf-spd u"), plv: q(".sf-plv"), pkind: q(".sf-pkind"), evb: q(".sf-evbtn"), utils: q(".sf-utils"), utSig: "" };
+    _sfEls = { root, card: q(".sf-card"), thumb: q(".sf-thumb"), name: q(".sf-name"), sub: q(".sf-sub"), hp: q(".sb-hp u"), hpn: q(".sf-hpn"), xp: q(".sf-xp .sb-xp u"), xpn: q(".sf-xpn"), evo: q(".sf-evo"), pw: q(".sf-pw"), sp: q(".sf-sp"), cards: q(".sf-cards"), spc: q(".sf-spc"), cardSig: "", energy: q(".sf-energy"), enSig: "", body: q(".sf-body"), subject: null, thumbKey: null,
+               pic: q(".sf-pic"), unl: q(".sf-en-unl"), trayw: q(".sf-trayw"), enPrev: null, pwb: q(".sf-pwr u"), spb: q(".sf-spd u"), plv: q(".sf-plv"), pkind: q(".sf-pkind"), gem: q(".sf-pgem"), evb: q(".sf-evbtn"), utils: q(".sf-utils"), utSig: "" };
     return _sfEls;
 }
 function partyFlyClick(ev) {
@@ -139,6 +139,13 @@ function _sfStanceDraw(E, f) {
 const SF_STANCE_ICONS = { defensive: '<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>', balanced: '<path d="M12 3v18M7 21h10M4 7h16"/><path d="M4 7l-3 6h6ZM20 7l-3 6h6Z"/>',
     aggressive: '<path d="M13 2 4 14h7l-1 8 9-12h-7Z"/>', tank: '<path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5Z"/>' };
 const SF_STANCE_GEM = { defensive: ["eye", "#4dffa6"], balanced: ["scales", "#ffd84a"], aggressive: ["burst", "#ff7a3d"], tank: ["shield", "#8fb4ff"] };   // (the same four in glass gems: 2026-12-25)
+// ITS NAME WHOLE (build 2026-11-17va): in glass a long one (ELECTRIC TECHNICIAN) is drawn smaller to fit its place, never under 12 px; measured again only when the name, the window or the font's arrival changes
+function _sfNameFit(E) {
+    const n = E.name; if (!n || !n.style || typeof n.scrollWidth !== "number" || typeof getComputedStyle !== "function") return;
+    const key = glassOn() ? [n.textContent, innerWidth, document.fonts ? document.fonts.status : ""].join("|") : ""; if (E.nameKey === key) return;
+    n.style.fontSize = ""; if (!key) { E.nameKey = key; return; } if (!n.clientWidth) return; E.nameKey = key;
+    const s = getComputedStyle(n), pad = parseFloat(s.paddingLeft) || 0, room = n.clientWidth - pad, w = n.scrollWidth - pad; if (w > room) n.style.fontSize = Math.max(12, Math.floor((parseFloat(s.fontSize) || 22) * room / w * 2 - 0.5) / 2) + "px";
+}
 function _sfStanceIcon(id) { const g = SF_STANCE_GEM[id]; if (g && typeof glassOn === "function" && glassOn() && typeof iconSVG === "function") return '<i class="sf-sti gem">' + iconSVG(g[0], g[1], 24) + "</i>"; return '<svg class="sf-sti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + (SF_STANCE_ICONS[id] || SF_STANCE_ICONS.balanced) + '</svg>'; }
 // EVOLVE's icon (the owner, 2026-12-21: "a nice icon button"; the icon the agent's): a hexagon with an arrow up
 const SF_EVOLVE_ICON = '<svg class="sf-evi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4Z" fill="rgba(255,255,255,0.18)"/><path d="M12 16.5V8.2"/><path d="M8.4 11.6 12 8l3.6 3.6"/></svg>';
@@ -169,7 +176,7 @@ function _sfUtilsDraw(E, f) {
     if (sig === E.utSig) return; E.utSig = sig; box.textContent = "";
     const mk = (tag, cls, txt) => { const e = document.createElement(tag); e.className = cls; if (txt != null) e.textContent = txt; return e; };
     box.appendChild(mk("div", "sf-mv-hd", "MAP UTILITIES"));
-    if (!ab) { box.appendChild(mk("div", "sf-ut none", "NO MAP UTILITY YET")); return; }
+    if (!ab) { const no = mk("div", "sf-ut none"); no.appendChild(mk("span", "sf-utno", "NO MAP UTILITY YET")); box.appendChild(no); return; }
     const info = typeof techAbilityInfo === "function" ? techAbilityInfo(f) : null, line = String(info && info.note || "").split(/(?<=\.)\s/)[0];
     const row = mk("div", "sf-ut"); if (row.style && typeof row.style.setProperty === "function") row.style.setProperty("--uc", ab.col || "#8fe3ff");
     row.appendChild(mk("i", "sf-uti", ab.icon || "\u25c8")); row.appendChild(mk("b", "sf-utn", ab.name)); row.appendChild(mk("span", "sf-utx", line)); box.appendChild(row);
@@ -188,9 +195,9 @@ function _sfSwapDraw(E, f) {
 function _sfCardsDraw(E, f) {
     const box = E.cards; if (!box) return;
     const can = !!f && f.isFollower === true && typeof equipSlots === "function" && typeof EQUIP !== "undefined";
-    const sig = can ? [typeof equipSig === "function" ? equipSig(f) : "", _sfDD, f.uid || f.id || ""].join("|") : "";
+    const sig = can ? [typeof equipSig === "function" ? equipSig(f) : "", _sfDD, f.uid || f.id || "", glassOn() ? "g" : ""].join("|") : "";
     if (sig === E.cardSig) return;
-    E.cardSig = sig; box.textContent = ""; if (box.style) box.style.display = can ? "" : "none"; if (!can) return;
+    E.cardSig = sig; if (E.spc) E.spc.textContent = ""; box.textContent = ""; if (box.style) box.style.display = can ? "" : "none"; if (!can) return;
     const all = typeof equipUsableCards === "function" ? equipUsableCards() : [], chip = c => typeof _cdChip === "function" ? _cdChip(c, true) : null;
     const mk = (tag, cls, txt) => { const e = document.createElement(tag); e.className = cls; if (txt != null) e.textContent = txt; return e; };
     if (!can) return;
@@ -205,12 +212,12 @@ function _sfCardsDraw(E, f) {
         if (card && b.style && typeof b.style.setProperty === "function" && typeof _cdKindCol === "function") b.style.setProperty("--e", _cdKindCol(card));
         const pic = mk("span", "sf-spic", card ? null : "+"); if (card) { if (typeof cardIconHas === "function" && cardIconHas(card.id)) pic.innerHTML = cardIconSvg(card.id); else pic.textContent = "\u25c6"; } b.appendChild(pic);
         const tx = mk("span", "sf-stx"); b.appendChild(tx);
-        const k = mk("span", "sf-sk", sp ? "SPECIAL ATTACK" : "CARD " + (slot + 1)); if (card && typeof equipKindLabel === "function") k.appendChild(mk("i", "sf-skk", " \u00b7 " + equipKindLabel(card))); tx.appendChild(k);
+        const k = mk("span", "sf-sk", sp ? "SPECIAL ATTACK" : "CARD " + (slot + 1)); if (card && !sp && typeof equipKindLabel === "function") k.appendChild(mk("i", "sf-skk", " \u00b7 " + equipKindLabel(card))); tx.appendChild(k);
         tx.appendChild(mk("span", "sf-sv", usable ? (card ? card.name : "EMPTY") : hand.length ? "NO CARD FITS" : sp ? "NO CARD ATTACKS IN YOUR HAND" : "NO CARDS IN YOUR HAND"));
         tx.appendChild(mk("span", "sf-sfx", card ? (typeof equipShortText === "function" ? equipShortText(card) : card.text || "") : usable ? "TAP TO PUT A CARD ON" : ""));
         if (card) { const ch = chip(card); if (ch) b.appendChild(ch); }   // (its rarity chip: kept, not shown in glass)
         if (!usable) b.disabled = true;
-        box.appendChild(b);
+        (sp && E.spc && glassOn() ? E.spc : box).appendChild(b);   // (IN GLASS its SPECIAL ATTACK is in the middle, under MAP UTILITIES; CARD 1 and CARD 2 at the right)
     }
 }
 // THE LIBRARY (the owner, 2026-12-21: "The player wants to add a new equipped card or change one out it needs to open up a new screen that has a library of possible choices", the list that dropped down under the slot
@@ -273,7 +280,7 @@ function _sfEvoImgs(f, held) { return _sfEvolveOpts(f, held).map(o => typeof _ev
 function _sfPicEvolve(E, state, why) {   // the picture's EVOLVE NOW: "now" lit, "wait" dim (ready, no card), "hold" dim with `why` (the Circuit's tutorial holds it), null nothing
     const pic = E.pic; if (!pic || !pic.classList) return;
     pic.classList.toggle("evo-now", state === "now"); pic.classList.toggle("evo-wait", state === "wait" || state === "hold"); pic.classList.toggle("evo-open", state === "now" && _sfDD === "evo");
-    if (E.evb && E.evb.classList) E.evb.classList.toggle("on", state === "now");   // EVOLVE under the picture: only while it can evolve (the owner, 2026-12-21: nothing there once evolved)
+    if (E.evb && E.evb.classList) E.evb.classList.toggle("on", state === "now");   // EVOLVE: only while it can evolve (the owner, 2026-12-21: nothing there once evolved); in glass inside the picture's box, whose border is lit (2026-12-26)
     const lab = pic.querySelector ? pic.querySelector(".sf-evnow") : null; if (lab) _sfSet(lab, "textContent", state === "now" ? "EVOLVE NOW" : state === "wait" ? "READY TO EVOLVE \u00b7 NEEDS AN ENERGY CARD" : state === "hold" ? String(why || "") : "");
     if (typeof pic.setAttribute === "function" && typeof pic.removeAttribute === "function") { if (state === "now") { pic.setAttribute("role", "button"); pic.setAttribute("aria-label", "EVOLVE NOW: CHOOSE ITS EVOLUTION"); } else { pic.removeAttribute("role"); pic.removeAttribute("aria-label"); } }
 }
@@ -344,6 +351,7 @@ function partyFlyRender(force) {
     const roleName = ({ brawler: "BRAWLER", sniper: "MAGE", camper: "TECHNICIAN" })[f.role === "hybrid" ? "brawler" : f.role] || "BRAWLER";
     const hp = Math.max(0, Math.round(f.health || 0)), mx = Math.max(1, Math.round(f.maxHealth || 1)), frac = Math.max(0, Math.min(1, hp / mx));
     _sfSet(E.name, "textContent", typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "FOLLOWER");
+    _sfNameFit(E);
     _sfSet(E.sub, "textContent", (def ? def.label.toUpperCase() : "") + " · LV " + (f.level || 1) + " · " + roleName + (f.evolved ? " · EVOLVED" : ""));
     { const sk = typeof equipSubclassOf === "function" ? equipSubclassOf(f) : null, sd = sk && typeof EQUIP_SUBCLASSES !== "undefined" ? EQUIP_SUBCLASSES.find(x => x.id === sk) : null, pk = (sd ? sd.label + "\n" : "") + (def ? def.label.toUpperCase() : "");
       _sfSet(E.plv, "textContent", "LV " + (f.level || 1)); _sfSet(E.pkind, "textContent", pk); if (E.pkind && E.pkind.style) _sfSet(E.pkind.style, "color", col); }   // its level, kind and element at the picture's top (the owner, 2026-12-21: "The attributes should be at the top of the pic")
@@ -364,7 +372,8 @@ function partyFlyRender(force) {
     _sfSwapDraw(E, f);    // GRAVITY ENGINEER's SWAP, while that role is awake
     const ed = f.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[f.evolved] : null, ready = !ed || (typeof _evoImg === "function" && !!_evoImg(ed));   // (its form's sheet not here yet: drawn again when it is)
     const key = f.evolved + "|" + f.element + "|" + (f.id || "") + "|" + ready;
-    if (E.thumbKey !== key && E.thumb) { if (typeof _ccThumb === "function") { E.thumbKey = key; _ccThumb(E.thumb, f); } }
+    if (E.thumbKey !== key && E.thumb) { if (typeof _ccThumb === "function") { E.thumbKey = key; E.thumb._ccWhole = glassOn(); _ccThumb(E.thumb, f);   // (in glass the whole creature, not cut at its wings)
+        if (E.gem) E.gem.innerHTML = glassOn() && def && !def.none && typeof iconSVG === "function" && typeof ICONS !== "undefined" && ICONS[f.element] ? iconSVG(f.element, col, 24) : ""; } }   // (its element's gem, at the picture's top)
     // IN THE SQUAD'S CORNER (since build 2026-11-10c; it stood beside the stack, over the world): the strip, the tool's orders and the dock give way to it (game.html body.flyOpen) and it stands where they stood,
     // its left on the orders' and its foot on theirs, as wide as game.html lets it (--sf-w: the landscape card, build 2026-11-12g). Since build 2026-11-12g CARDS, the PACK and the enemy card give way too (the
     // owner: "Keep it down low at the bottom of the screen"), so it stays at the foot; it keeps clear of THE CORE and of QUESTS and the Crystal's words at the top left (its tab still on the screen).

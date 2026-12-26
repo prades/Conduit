@@ -12,7 +12,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
-## DECISION: followers are back at full health after every battle (2026-12-26, build `2026-11-17uy`, branch `claude/sharp-meitner-whvn59`)
+## DECISION: followers are back at full health after every battle (2026-12-26, build `2026-11-17vb`, branch `claude/sharp-meitner-whvn59`)
 - **Context:** a follower knocked out came back at full health at the battle's end (2026-12-06), but one still standing kept its wounds, so surviving hurt was worse than falling.
 - **Decision (the owner):** "After each battle, the followers' health should uh, heal up completely."
 - **The agent's, provisional:** however the battle ends, a forfeit too (as the knocked-out rule); a burn or a poison still on a follower goes with the wounds; the followers of that battle only; the green +n over each.
