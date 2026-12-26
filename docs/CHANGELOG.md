@@ -4,6 +4,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17xf` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17xe`; on main, the owner, 2026-12-26: "Push") · WATER CARDS REDONE: RECYCLE
+- **The owner:** "Any element next just get the word" (WATER the agent's pick), then "Build water.", of the agent's draft (`CARD-REDESIGN.md` §6.3).
+- **RECYCLE:** random cards of your own discard pile, energy and tactic, go back into your deck, shuffled; the log names them. A burned card never comes back, and a card that recycles is BURNED once used. What you could still take back this round is not picked.
+- **WASH AWAY** also RECYCLES 1 card for each status it washes off, 4 at most; burned. **CRUSHING TIDE** costs 3 (was 2) and burns the top card of the enemy's deck for each SOAKED enemy it hits. **New: SPRING TIDE** (2, its follower's turn: RECYCLE 6; burned) and **HIGH WATER** (2: +3% damage for each card in your deck, +60% at most).
+- **SUDS plays all four by the same rules**, each stage of his decks the size it was.
+- **Fixed with it:** held upright, the energy bank's plate lay across the words of a tapped card's pop-out; the pop-out is over it now.
+- `js/cardburn.js`, `js/cardbattle.js`, `js/circuitcards.js`, `js/cardinfo.js`, `js/cardmakers.js` and others; two pictures (`design/cards/makers/studio/elsewhere.js`); `tests/recycle.js` new. Numbers, words and the robots' timing the agent's, PROVISIONAL.
+- **Verified:** the touched suites on this build, all passing, and the four cards looked at in a browser at 1180×820 and 820×1180; the full run before the push (commit `b4ca5e04`; after it one sentence of WASH AWAY's pop-out changed, `cardinfo`, `recycle` and `bundle` run again): 151 suites, 16.7 min, all passing. **Not verified:** on a real iPad.
+
 ### Build `2026-11-17xe` · branch `claude/friendly-thompson-w581x0`, over main's `2026-11-17xd` · NO MORE LINKS BETWEEN CREATURES
 - **The owner:** "I don't like linking. Whenever you play similar cards on your team, then your creatures become linked. I don't understand that. I want to get rid of it, preferably, unless you can explain it and convince me to have it."
 - **What it was:** not the cards but the dice. Two or more of one side whose dice rolled the same colour shared their faces until the next roll (THE COLOUR LINK, 2026-12-25).
