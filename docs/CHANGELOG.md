@@ -4,6 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17xp` · branch `claude/zen-cerf-3m8mq5` (over `2026-11-17xo`; not on main yet) · ICE CARDS REDONE: ON ICE AND REFUND
+- **The owner:** "build Ice", of the agent's draft as listed (`CARD-REDESIGN.md` §6.5).
+- **ON ICE:** one card of your hand, energy or tactic, set aside out of the hand. **COLD CASE** (new, free) does it, and **MARK** may: once either is played every card in your hand shows an ICE chip; a tap picks one. From the next round on a tap on the frosted strip over your tile takes it back, and a tactic card then costs 1 less, once. Both can be undone.
+- **DEEP FREEZE** (new, 2 energy): +25% for each round your card has been ON ICE, +75% at most.
+- **REFUND** (KELVIN+CROSS): an attack that lands with one of its cards on it puts 1 energy you paid back into your deck, once an attack.
+- **FINISH** burns the top 3 cards of the enemy's deck for a knockout. **BACKLASH** may be OVERLOADED (2.5 times, then BURNED).
+- **The Ice Carrier** plays by the same rules, with the new cards in its decks; a small ice mark on its HAND count says it has a card there.
+- `js/cardburn.js`, `js/cardbattle.js`, `js/circuitcards.js`, `js/battleui.js`, `js/cardfan.js`, `js/cardinfo.js`, `js/cardmakers.js`, `js/effectmarks.js`, `js/cardicons.js`, `game.html`, two pictures in `img/goods/`; `tests/ice.js` (new).
+- **Verified:** `tests/ice.js` and the suites it touches; the hand, the strip and the pop-outs looked at in a browser at 1180×820 and 820×1180; the measurements in §6.5. The full run is owed. **Not verified:** on a real iPad.
+
 ### Build `2026-11-17xo` · branch `claude/zen-cerf-3m8mq5` (stamped `xk`, then `xm` on the branch only; over main's `2026-11-17xn`; on main, the owner, 2026-12-26: "Push it once the tests pass", "Push it") · ELECTRIC CARDS REDONE: DRAW AND MULTIPACK
 - **The owner:** "build Electric", of the agent's draft (`CARD-REDESIGN.md` §6.4).
 - **DRAW:** the top card of your deck, energy or tactic, into your hand; what the hand has no room for stays in the deck. KINDLE draws 1, CAPACITOR 3 (1 energy, was 3; it gave 2 energy); both at once, so not taken back. ATTUNE draws 1 when it hits; LIVE FEED (new) 1 for each enemy hit, 3 at most.
