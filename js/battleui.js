@@ -415,6 +415,7 @@ function _uniPortfolio() {
     if (pf === _uniPicked) return; _uniPicked = pf;
     if (!pf) { if (_uniPop && /^unit:m/.test(_uniPop.kind)) uniPopClose(); return; }
     const kind = "unit:m" + (_cb.squad || []).indexOf(pf); if (!_uniPop || _uniPop.kind !== kind) uniUnitPop(pf, false);
+    if (typeof circuitTutorialLessonPicked === "function") circuitTutorialLessonPicked(pf);   // (THE CIRCUIT'S TUTORIAL, lesson 1: you picked it, js/circuittutorial.js)
 }
 // THE PANEL'S WORDS, FITTED (docs/UI-STYLE.md; called when the card is filled, and again when its panel's height is not what it was fitted to): the two wedges set to the box's leaning edges at
 // the heights the words' room spans, the words' size brought down from their own (data-fs) half a point at a time until they fit, and the block centred in the room
