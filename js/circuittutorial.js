@@ -85,11 +85,13 @@ const CIRCUIT_TUTORIAL = {
             // (NOT THE OWNER'S: the approved line above is true only of a follower whose second attack costs energy. The tutorial's first follower is not evolved: its second attack is free and
             // its bar has no mark (found 2026-12-26). For it, this line, THE AGENT'S, PROVISIONAL, to approve)
             energyThenFree: "That's energy, riding on your follower. Once it evolves, its strong attacks will cost it. For now they're free: drag {SECOND} onto the egg!",
-            // (lesson 7, UNDO: not built: it waits on the undo button, another agent's work; its lines kept here for it)
-            undo: "Now MOVE it back a hex. ...No, no, NO, what am I saying, the crowd wants a hit! Take that back: tap UNDO.",
+            // LESSON 7, UNDO (the owner's idea, 2026-12-26: "Maybe you can write a tutorial about how you fudged up and you need to undo a move"; the line approved with the draft, "Looks good";
+            // the button "Called undo"; built once UNDO was on main, build 2026-11-17wu). The approved line is one line, said in its two halves: the first before your MOVE, the second once it is ordered
+            undoMove: "Now MOVE it back a hex.",
+            undoTake: "...No, no, NO, what am I saying, the crowd wants a hit! Take that back: tap UNDO.",
             undoDone: "Good as new. Everything you order can be taken back until you END TURN. Now hit it!",
             free: "Move, attack, energy, and a clean save. That's a match! Finish it!",
-            freeNoUndo: "Move, attack, energy. That's a match! Finish it!",   // (till lesson 7 is built: no "clean save" to speak of; the agent's cut of the approved line)
+            freeNoUndo: "Move, attack, energy. That's a match! Finish it!",   // (where lesson 7 is not taught, off the uniform screen or with no hex to move to: no "clean save" to speak of; the agent's cut of the approved line)
             // THE REDESIGN, BATTLE 2 (the owner, 2026-12-26: "Looks good"; FACILITY-CIRCUIT.md 0.T, lessons 9 to 16): a goal each time, nothing refused
             plan: "Two followers, two orders. Pick one, give it a card; pick the other, give it a card. Then END TURN and watch them go.",
             lent: "A gift for the show: a few cards from my own sleeve. See MODIFY in your hand? Drop one on an attack and it hits like it means it.",
@@ -99,7 +101,7 @@ const CIRCUIT_TUTORIAL = {
             instinct: "Feel that? Press forward and your Instinct climbs. Higher Instinct: more cards each turn, and a bigger bank.",
             finish: "Now finish the match! Give my crowd a knockout!",
         },
-        hints: { pick: "TAP YOUR FOLLOWER", move: "DRAG MOVE ONTO A LIT HEX · END TURN", attack: "DRAG {BASIC} ONTO THE EGG", undo: "TAKE IT BACK: TAP UNDO", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "NOW DRAG {SECOND} ONTO THE EGG",
+        hints: { pick: "TAP YOUR FOLLOWER", move: "DRAG MOVE ONTO A LIT HEX · END TURN", attack: "DRAG {BASIC} ONTO THE EGG", undoMove: "DRAG MOVE ONTO A LIT HEX", undo: "TAKE IT BACK: TAP UNDO", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "NOW DRAG {SECOND} ONTO THE EGG",
             plan: "AN ORDER FOR EACH FOLLOWER · END TURN", wait: "PLAN YOUR TURN · AN ORDER FOR EACH",
             lent: "DROP A MODIFY CARD ON AN ATTACK", sets: "TAP A NAME ABOVE YOUR HAND", bank: "DRAG ENERGY ONTO YOUR BANK", dice: "OPEN ITS CARD · TAP DIE",
             finish: "KNOCK OUT THE EGGS" },   // (finish: it said TOASTY'S EGGS in the ice Carrier's match too)
@@ -613,7 +615,12 @@ function circuitTutorialSave() { return _ct.beat ? { beat: _ct.beat, uid: (_ct.p
 //   two orders, then THE LENT CARDS, THE SETS, THE BANK (each the next at once when one is met), THE DICE in round 3 with the Instinct line, then the finish. Nothing is refused in battle 2.
 function _ctLX() { return CIRCUIT_TUTORIAL.lessons; }
 function circuitTutorialLesson() { const L = _ct.lesson; return L ? { match: L.match, step: L.step, round: L.round, evolved: L.evolved || 0, done: L.done.slice(), released: !!L.released, hint: L.hint, beeps: L.beeps.slice(), goal: L.cur || null, passed: (L.passed || []).slice() } : null; }
-function circuitTutorialLessonHint() { return _ct.lesson ? _ct.lesson.hint : ""; }
+function circuitTutorialLessonHint() { const L = _ct.lesson; if (L && L.want === "undo" && typeof _cb !== "undefined" && _cb.orders && !_cb.orders.some(o => o && o.kind === "walk")) _ctLUndone();   /* (lesson 7: the MOVE taken back, by UNDO, the slide or RESET) */ return L ? L.hint : ""; }
+// LESSON 7, UNDO: where the button is (the uniform battle screen, js/cardbattle.js cardBattleUndo); the MOVE taken back: the Crystal's second line, then a hit asked for; END TURN is refused till then
+function _ctLUndoOn() { return typeof cardBattleUndo === "function" && typeof uniformOn === "function" && uniformOn(); }
+function _ctLUndone() { const L = _ct.lesson; if (!L || L.step !== "undo" || L.want !== "undo") return; _ctLDone("undo"); _ctLSay("undoDone", null, true); _ctLHint("attack"); L.want = _ctLCan("basic") || _ctLCan("move") ? "hit" : null; if (!L.want) _ctLHint(""); }
+function circuitTutorialLessonUndone(u) { const L = _ct.lesson; if (L && L.want === "undo" && typeof _cb !== "undefined" && _cb.orders && !_cb.orders.some(o => o && o.kind === "walk")) _ctLUndone(); }   // (js/cardbattle.js cardBattleUndo: a step taken back)
+function circuitTutorialLessonEndGate() { const L = _ct.lesson; return L && L.match === "carrier" && L.want === "undo" ? _ctLX().refuse + L.hint : null; }   // (js/cardbattle.js cardBattleEndTurn: why END TURN is refused, or null)
 function _ctLName(f) { return typeof unitTypeLabel === "function" && f ? String(unitTypeLabel(f)) : "FOLLOWER"; }
 function _ctLFill(t, f) { const sq = _ctLSquad(), g = f || sq[0], own = k => g && typeof cardBattleCards === "function" ? (cardBattleCards(g).find(c => c.kind === k) || {}).name : null, sec = own("move"), bas = own("basic"); return String(t).replace(/\{NAME\}/g, _ctLName(g)).replace(/\{SECOND\}/g, sec || "ITS SECOND ATTACK").replace(/\{BASIC\}/g, bas || "ITS BASIC ATTACK"); }
 function _ctLSquad() { return typeof _cbSquad === "function" ? _cbSquad().filter(f => f && f.isFollower && !f.dead && f.health > 0) : []; }
@@ -633,7 +640,8 @@ function circuitTutorialLessonEnd() {
 }
 // THE STEPS, in order: battle 1's by its rounds; battle 2's by what has happened
 function _ctLNext(L) {
-    if (L.match === "carrier") { const order = ["move", "attack", "energy", "free"]; const k = order.indexOf(L.step); if (L.step && L.step !== "free" && L.done.indexOf(L.step) < 0) return L.step; return order[Math.min(order.length - 1, k + 1)]; }
+    if (L.match === "carrier") { const order = ["move", "attack", "energy", "undo", "free"], off = s => s === "undo" && (!_ctLUndoOn() || (L.skip || []).indexOf("undo") >= 0), k = order.indexOf(L.step);   // (UNDO's lesson only where the button is: the uniform screen)
+        if (L.step && L.step !== "free" && L.done.indexOf(L.step) < 0 && !off(L.step)) return L.step; const n = order[Math.min(order.length - 1, k + 1)]; return off(n) ? "free" : n; }
     if (L.step === "finish") return "finish";
     if (!L.step) return "plan";
     if (L.round >= _ctLX().finishBy) return "finish";   // (by finishBy, whatever is untaught)
@@ -692,9 +700,11 @@ function circuitTutorialLessonRound() {
     const was = L.step;
     if (L.match === "next" && L.cur && L.done.indexOf(L.cur) < 0) { if (L.chained) L.chained = false; else { L.passed.push(L.cur); L.cur = null; } }   // (a goal not met in its round is passed; one that came mid-round has this round)
     if (L.match === "next" && L.step && !L.released && _ctLGoalOpen(L, "lent")) _ctLLentPay();
-    const step = _ctLNext(L); L.step = step;
+    let step = _ctLNext(L); L.step = step;
     if (L.match === "carrier") {
-        if (step === "free") { if (!L.released) { L.released = true; _ctLSay(L.done.indexOf("undo") >= 0 ? "free" : "freeNoUndo"); } _ctLHint(""); }
+        if (step === "undo" && !(_ctLCan("walk") && (_ctLCan("basic") || _ctLCan("move")))) { (L.skip = L.skip || []).push("undo"); step = L.step = _ctLNext(L); }   // (no hex to move to, or no attack to make after: the lesson is not taught)
+        if (step === "undo") { if (L.saidAt !== "undo") { L.saidAt = "undo"; _ctLSay("undoMove"); } _ctLHint("undoMove"); L.want = "walk"; }   // (lesson 7: MOVE it back, then UNDO, then hit: circuitTutorialLessonOrdered, _ctLUndone)
+        else if (step === "free") { if (!L.released) { L.released = true; _ctLSay(L.done.indexOf("undo") >= 0 ? "free" : "freeNoUndo"); } _ctLHint(""); }
         else if (step === "move" && _ctLPickFirst(L)) { if (L.saidAt !== "pick") { L.saidAt = "pick"; _ctLSay("pick"); } _ctLHint("pick"); L.want = "pick"; }   // (lesson 1, PICK: nothing else till you have tapped your follower)
         else { if (L.saidAt !== step) { L.saidAt = step; _ctLSay(step); } _ctLHint(step); L.want = step === "move" ? "walk" : step === "attack" ? "basic" : "attach";
             if (!_ctLCan(L.want)) { _ctLDone(step); L.want = null; _ctLHint(""); } }   // (its card cannot be played now: the step is passed)
@@ -745,13 +755,15 @@ function circuitTutorialLessonGate(f, kind, id) {
     const L = _ct.lesson; if (!L) return null;
     if (kind === "attach") return null;   // (an energy card attached: never refused)
     const W = L.want; if (!W || W === "attach" && L.attached) return null;
-    if (W === "attach" || W === "pick") return _ctLX().refuse + L.hint;
+    if (W === "attach" || W === "pick" || W === "undo") return _ctLX().refuse + L.hint;
+    if (W === "hit") return kind === "basic" || kind === "move" ? null : _ctLX().refuse + L.hint;   // (lesson 7: any attack of its own)
     if (kind === W) return null;
     const c = typeof cardBattleCards === "function" ? cardBattleCards(f).find(q => q.kind === W) : null; if (!c || !c.ready) return null;   // (its card cannot be played: no gate)
     return _ctLX().refuse + L.hint;
 }
 function circuitTutorialLessonOrdered(f, kind, id) {   // an order given (js/cardbattle.js _cbOrder): the step done
     const L = _ct.lesson; if (!L) return;
+    if (L.step === "undo") { if (L.want === "walk" && kind === "walk") { L.want = "undo"; _ctLSay("undoTake", f, true); _ctLHint("undo"); } else if (L.want === "hit" && (kind === "basic" || kind === "move")) { L.want = null; _ctLHint(""); } return; }   // (lesson 7: the MOVE ordered, UNDO asked for; then the hit)
     if (L.want === "walk" && kind === "walk") { _ctLDone("move"); L.want = null; _ctLHint(""); }
     else if (L.want === "basic" && kind === "basic") { _ctLDone("attack"); L.want = null; _ctLHint(""); }
 }
