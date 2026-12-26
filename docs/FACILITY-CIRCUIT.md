@@ -295,6 +295,21 @@ The owner, 2026-12-05: "we're going to seriously need to do some character devel
 
 **Not decided (open, `OPEN-QUESTIONS.md`):** the tournament levels beyond beginner and expert, and what opens each; what a tournament's own rules can be (examples to be drafted for approval); the other cubes' and bosses' names and personalities; how the tutorial now runs, step by step (a script to be drafted for approval); what becomes of the facility's rooms, the power network, the creatures and the sewer in the new story; whether wild creatures are still fought, and why.
 
+### 0.T THE TUTORIAL'S REDESIGN (the owner, 2026-12-26; **Open: an audit and an interview, nothing decided, nothing built**)
+The owner, told that the first lesson names a card that is not in sight on the uniform battle screen until a follower is picked: "Yeah, we're gonna need to redesign the tutorial so and make sure it incorporates some new features that card battles have evolved into."
+
+**What the tutorial teaches today** (`js/circuittutorial.js` `CIRCUIT_TUTORIAL`; build `2026-11-17wf`): the opening and the three (one picks you); **battle 1**, Toasty, 1 egg against 1, locked steps: MOVE, then BASIC ATTACK ("Every follower does one thing a turn"), then an energy card dragged onto your follower, then its second attack, then free; a gift egg, its class your choice; **battle 2**, the ice Carrier, 2 against 2: an order for each follower, then END TURN, and the Carrier's egg evolves by an energy card; a second egg; your first follower's evolution; **then** the pick of a starter deck, the last thing. No Instinct step, no dice, no tactic card: the two battles are fought before you have a deck.
+
+**What is no longer true or no longer fits** (inspected in the code, 2026-12-26):
+- "drag MOVE onto a lit hex": on the uniform screen the MOVE card is in sight only once you have tapped your follower, and the tutorial does not pick it for you (the owner: "You get to pick it").
+- "or at the end of your turn it goes on its own to a follower that can use it": energy no longer goes on its own in the players' game (`js/cardbattle.js` `_cbEnAuto` runs only without the deck rules).
+- "Energy pays for attacks": it also pays for tactic cards, from the hand, then the bank, then the follower's own (`DECK-ECONOMY.md` §5b).
+- The hints name things by the old screen ("DRAG THE ENERGY CARD ONTO YOUR FOLLOWER" is still right; nothing says the hand stands in sets, or what the strip on your tile is).
+
+**What card battles have that the tutorial never shows:** picking a follower and its player card (its health, its weak and resists, its energy bar with a mark at each attack's price, the DIE, 2ND and ULT tabs); the hand in sets under brackets; energy cards in the hand, the bank as storage on your tile and the bank paying; your deck's tactic cards (MODIFY, ACTION, ACT TWICE, TEAM), the draw (five, then your Instinct level, seven at most), the deck and discard pile, DISCARD; BLOCK; the dice (from round 3) and their effect marks; Instinct and its levels; END TURN's question when followers still have a move; robots that talk first (main's `2026-11-17vz`).
+
+**The interview** (by question box; answers recorded here as they come):
+
 ## 1. Intent
 The owner, 2026-12-04: **"I kind of want to make my game kind of like Yu-Gi-Oh! Battle City, where inside the facility you can go and battle different things to power up and earn packs and powerful cards. And I want to just make this part of the tutorial. So see if you can figure out a way to integrate this new understanding of the cards and fighting dynamics within the facility."**
 
