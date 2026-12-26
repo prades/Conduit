@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17vd` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE CAMERA BY THE ARROW KEYS
+- **The ask** (the owner): "allow players who play on the PC, let them move the camera and zoom in and out with the arrow keys, and then get rid of that those arrows on the screen".
+- **Built:** on a computer the arrow keys turn (left, right) and zoom (up in, down out) the 3D view, at every address (`js/view3d.js`); under `?uniform` the battle screen has no camera button. The players' battle screen keeps its camera bar until the uniform screen goes out.
+- **Not verified:** on an iPad, where the camera is by swipe and pinch as before.
+
 ### Build `2026-11-17vc` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE UNIFORM BATTLE SCREEN, STEP 3 (behind `?uniform`; called `vb` on the branch before main took the letter)
 - **The owner:** "go on to step 3".
 - **Built, behind `?uniform` only:** BATTLE LOG as one block with a pop-out of its last six lines (FULL LOG at their foot), the camera's four buttons under it, the turn's bar, all of the same module. `UI-STYLE.md`. The players' game is as it was.

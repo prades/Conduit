@@ -303,7 +303,7 @@ function view3dTop(a) { return VIEW3D.view.top(a); }
 function view3dOwnsFx(o, k) { return VIEW3D.showing && !!o && !!VIEW3D.view && typeof VIEW3D.view.owns === "function" && VIEW3D.view.owns(o, k); }
 
 // ── THE CAMERA'S CONTROLS (the 3D view only): four round buttons under QUESTS (turn left, turn right, zoom out, zoom in; in a card battle in the glass look, a glass bar at the top right: below); on an iPad one finger swiped sideways turns (the room goes round
-// with it, and settles on a quarter turn) and two fingers pinched zoom; on a computer a drag sideways turns as a swipe does, the wheel zooms, [ and ] turn, - and = zoom.
+// with it, and settles on a quarter turn) and two fingers pinched zoom; on a computer a drag sideways turns as a swipe does, the wheel zooms, [ and ] turn, - and = zoom, and the arrow keys do both (left and right turn, up and down zoom: 2026-12-26).
 // The buttons' places and sizes are the agent's.
 const _V3BTN = { r: 17, y0: 80, y: 80, xs: [28, 70, 122, 164], acts: [() => view3dTurnBy(-1), () => view3dTurnBy(1), () => view3dZoomBy(-1), () => view3dZoomBy(1)], shown: false };
 // a panel up over the world (the clone bay, Settings, the INFO panel, the pack, the armoury, the class picker, the quest box: js/game.js keeps _lastPanelOpen each frame): the buttons are not
@@ -430,7 +430,10 @@ if (VIEW3D.on && typeof canvas !== "undefined" && canvas && canvas.addEventListe
     canvas.addEventListener("wheel", e => { if (!_v3gestureTarget()) return; e.preventDefault(); view3dZoomBy(e.deltaY < 0 ? 1 : -1); }, { passive: false });
     window.addEventListener("keydown", e => {
         const tg = e.target && e.target.tagName; if (tg === "INPUT" || tg === "TEXTAREA" || e.metaKey || e.ctrlKey || !_v3gestureTarget()) return;
-        if (e.key === "[") view3dTurnBy(-1); else if (e.key === "]") view3dTurnBy(1); else if (e.key === "-") view3dZoomBy(-1); else if (e.key === "=" || e.key === "+") view3dZoomBy(1); else return;
+        // THE ARROW KEYS (the owner, 2026-12-26: "allow players who play on the PC, let them move the camera and zoom in and out with the arrow keys"): left and right turn, up and down zoom in and
+        // out; not on the catalog's stage (its own keys, js/showcase.js) nor while the dice's cards are stepped through (js/diceroll.js)
+        const arrows = !(typeof showcaseOn === "function" && showcaseOn()) && !(typeof diceShowOn === "function" && diceShowOn());
+        if (e.key === "[" || (arrows && e.key === "ArrowLeft")) view3dTurnBy(-1); else if (e.key === "]" || (arrows && e.key === "ArrowRight")) view3dTurnBy(1); else if (e.key === "-" || (arrows && e.key === "ArrowDown")) view3dZoomBy(-1); else if (e.key === "=" || e.key === "+" || (arrows && e.key === "ArrowUp")) view3dZoomBy(1); else return;
         e.preventDefault();
     });
 }

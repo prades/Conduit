@@ -2,7 +2,7 @@
 // building it"). Built in steps behind ?uniform. STEP 1, in a real browser (no Chromium: it says so and passes): with ?uniform your followers' blocks are all one size, each lower one a step to the
 // right, each with its energy meter (LOW / MEDIUM / HIGH by its own prices, no number), your tile holds the bank along its top edge and INSTINCT's meter along its bottom, DECK named once; every die
 // face has a shorthand; without ?uniform nothing of it is on the page. STEP 2: the enemy's side top right in the same blocks, a small health bar over each enemy and no pins.
-// STEP 3: BATTLE LOG one block with a pop-out of its last six lines, the turn's bar and the camera's buttons of the same module.
+// STEP 3: BATTLE LOG one block with a pop-out of its last six lines, the turn's bar of the same module; no camera button on the screen, the arrow keys turn and zoom.
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
@@ -72,7 +72,8 @@ const U = realPage('dev&engine=3d&battles=cards&instinct&tutorial=skip&uniform',
         F0.health = Math.round(F0.maxHealth / 2); show(); o.foe.hp = Q('#cbFan .un-col > .un-foe .un-hp u').style.width; if (V && V.dry) V.dry(false); _simStep(true); o.foe.drawn = true;   /* (a frame drawn: the small bars over their heads, js/battleui.js uniHeadBar) */
         _cb.log.push({ kind: 'you', text: 'ONE' }, { kind: 'foe', text: 'TWO' }, { kind: 'tactic', text: 'THREE' }, { kind: 'you', text: 'FOUR' }, { kind: 'foe', text: 'FIVE' }, { kind: 'you', text: 'SIX' }, { kind: 'hit', text: 'SEVEN' }); show();
         var P = Q('#cbScreen .cb-peek'), cam = QA('#cbScreen .cb-cam button'), T = Q('#cbScreen .cb-turn'), vis = function (e) { return !!e && getComputedStyle(e).display !== 'none'; };
-        o.top = { log: box(P), head: P.querySelector('.cb-peekh').textContent, shown: QA('#cbScreen .cb-peek .cb-ll').filter(vis).map(function (e) { return e.textContent; }).join(), cam: cam.map(function (b) { return box(b).join('/'); }), turn: box(T).slice(2).join('x'), tab: vis(Q('#cbScreen .cb-logtab')) };
+        o.top = { log: box(P), head: P.querySelector('.cb-peekh').textContent, shown: QA('#cbScreen .cb-peek .cb-ll').filter(vis).map(function (e) { return e.textContent; }).join(), cam: cam.filter(function (b) { return b.offsetWidth > 0; }).length, round: (view3dDrawButtons(), _V3BTN.shown), turn: box(T).slice(2).join('x'), tab: vis(Q('#cbScreen .cb-logtab')) };
+        var key = function (k) { window.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); }, t0 = VIEW3D.turn, z0 = VIEW3D.zoom; o.keys = []; key('ArrowLeft'); o.keys.push((VIEW3D.turn - t0 + 4) % 4); key('ArrowRight'); o.keys.push((VIEW3D.turn - t0 + 4) % 4); key('ArrowUp'); o.keys.push(VIEW3D.zoom > z0); key('ArrowDown'); key('ArrowDown'); o.keys.push(VIEW3D.zoom < z0); VIEW3D.zoom = z0;
         P.click(); var pop = Q('#cbScreen .un-pop'); o.top.open = uniPopOpen(); o.top.pop = pop ? box(pop).slice(2).join('x') + '|' + box(pop)[1] : ''; o.top.lines = QA('#cbScreen .un-pop .cb-ll').map(function (e) { return e.textContent; }).join();
         _cb.log.push({ kind: 'you', text: 'EIGHT' }); show(); o.top.follows = QA('#cbScreen .un-pop .cb-ll').map(function (e) { return e.textContent; }).join();
         P.click(); o.top.shut = uniPopOpen() + '|' + QA('#cbScreen .un-pop').length; P.click(); document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); o.top.away = uniPopOpen() + '|' + QA('#cbScreen .un-pop').length;
@@ -100,12 +101,11 @@ check('the robot\'s tile says what its card said: its name, its forms standing a
 check('an enemy creature\'s block follows it: its energy\'s meter MEDIUM at its second attack\'s price, its health bar at half; no pins and no labels over the fight, and a frame draws', () => {
     const E = U.foe; same(E.lv[0], '0:LOW ENERGY', 'with none'); ok(E.sec >= 1, 'its price: ' + E.sec); same(E.lv[1], '1:MEDIUM ENERGY', 'at its second attack\'s price'); same(E.hp, '50%', 'its health bar'); same(E.pins, null, 'pins'); same(E.pinN, 0, 'pins kept'); same(E.drawn, true, 'a drawn frame'); });
 
-group('STEP 3: BATTLE LOG one block and its pop-out, the turn\'s bar, the camera\'s buttons');
+group('STEP 3: BATTLE LOG one block and its pop-out, the turn\'s bar; the camera by the arrow keys');
 check('BATTLE LOG is one block of the module, 228 by 44, named and showing its latest line only; the old button is gone (the owner: "One BATTLE LOG block"); the turn\'s bar the same size', () => {
     const T = U.top; ok(T, 'none'); same(T.log.slice(2).join('x'), '228x44', 'the log\'s block'); same(T.head, 'BATTLE LOG', 'its name'); same(T.shown, 'SEVEN', 'the lines it shows'); same(T.tab, false, 'the BATTLE LOG button'); same(T.turn, '228x44', 'the turn\'s bar'); });
-check('the camera\'s four buttons: a quarter block each, all one size, in a row under the log, the row as wide as a block', () => {
-    const C = U.top.cam.map(c => c.split('/').map(Number)); same(C.length, 4, 'buttons'); ok(C.every(c => c[2] === C[0][2] && c[3] === 44 && c[1] === C[0][1]), 'sizes: ' + U.top.cam); ok(C[0][1] >= U.top.log[1] + 44 + 6, 'under the log: ' + [C[0][1], U.top.log[1]]);
-    const w = C[3][0] + C[3][2] - C[0][0]; ok(Math.abs(w - 228) <= 2, 'the row\'s width: ' + w); });
+check('THE CAMERA (the owner, 2026-12-26: "let them move the camera and zoom in and out with the arrow keys, and then get rid of that those arrows on the screen"): no camera button on the screen, the page\'s nor the round ones; the arrow keys turn (left, right) and zoom (up in, down out)', () => {
+    same(U.top.cam, 0, 'the page\'s buttons shown'); same(U.top.round, false, 'the round ones drawn'); same(U.keys.join(), '3,0,true,true', 'left, right, up, down'); });
 check('a tap on the block pops the log out under it (the owner: "they click it and automatically shows up pops out"): one size, its last six lines, following the log; a tap on the block again, or anywhere else, puts it away; FULL LOG opens the whole log', () => {
     const T = U.top; same(T.open, 'log', 'open'); same(T.pop.split('|')[0], '262x158', 'its size'); ok(+T.pop.split('|')[1] > T.log[1] + 44, 'under its block: ' + T.pop); same(T.lines, 'TWO,THREE,FOUR,FIVE,SIX,SEVEN', 'its lines'); same(T.follows, 'THREE,FOUR,FIVE,SIX,SEVEN,EIGHT', 'after one more');
     same(T.shut, '|0', 'a tap on the block again'); same(T.away, '|0', 'a press elsewhere'); same(T.full, 'true|', 'FULL LOG'); });

@@ -11,7 +11,8 @@
 //   soft hexagon, YOU with your health as bars beside it, two fitted chips HAND and DECK, and INSTINCT a meter along the whole bottom edge, a cell a level, each a hotter colour.
 //   THE LEAN goes the other way (the owner's marked picture: "The other way"): the battle screen's glass leans +9 degrees, each lower block a step to the right (game.html body.uni).
 // STEP 3 (the owner, 2026-12-26: "go on to step 3"): BATTLE LOG ONE BLOCK (js/cardbattle.js _cbPeekDom: its name and its latest line; "One BATTLE LOG block"): a tap pops its last six lines out under
-//   it, FULL LOG at their foot (the whole log, as the old button opened; that button is gone); the turn's bar and the camera's four buttons blocks of the same module (game.html).
+//   it, FULL LOG at their foot (the whole log, as the old button opened; that button is gone); the turn's bar a block of the same module (game.html). THE CAMERA'S BUTTONS ARE GONE from the
+//   screen (the owner, 2026-12-26: "get rid of that those arrows on the screen"): a swipe turns and a pinch zooms as before, and on a computer the arrow keys do (js/view3d.js).
 //   A POP-OUT (uniPop): one open at a time, all one size, on a pin from its block; a tap on its block again, or anywhere else, puts it away. Step 5's are made the same way.
 const UNIFORM = { lean: 9, hot: ["#6fd3ff", "#5fe3c0", "#ffd84a", "#ffa53d", "#ff6a3d", "#ff3d5a"], meter: ["#7fa6d9", "#ffd84a", "#ff8a3d"], words: ["LOW", "MEDIUM", "HIGH"] };   // (hot, meter: the agent's colours, provisional)
 let _uniOn = null;
