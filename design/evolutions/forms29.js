@@ -125,9 +125,9 @@ const _PL_WIRES = [
 for (const w of _PL_WIRES) { let s = 0; w.at = w.seq.map(q => (s += q[0]) - q[0]); w.len = s; }
 // where the signal stands u along it: -1 to 1, its edges a little sloped (0.02)
 function _plSignal(w, u) { u = ((u % w.len) + w.len) % w.len; let i = w.at.length - 1; while (u < w.at[i]) i--; const a = w.seq[i][1], b = w.seq[(i + w.seq.length - 1) % w.seq.length][1], k = Math.min(1, (u - w.at[i]) / 0.02); return b + (a - b) * k; }
-// opts.wires false: none (the spider mech); opts.hang: how far they hang (0.8); opts.wireScale: their thickness (1); opts.y0: the body's underside (1.3: it floats)
+// opts.wires false: none (the spider mech); opts.hang: how far they hang (0.5; first 0.8, the owner: "three wire and shorter"); opts.wireScale: their thickness (1); opts.y0: the body's underside (1.3: it floats)
 function _playerHD(angry, opts) {
-  opts = opts || {}; const { W, H, D, F, mh } = _PL, y0 = opts.y0 === undefined ? _PL.y0 : opts.y0, dy = y0 - _PL.y0, cy = _PL.cy + dy, my = _PL.my + dy, HANG = opts.hang || 0.8, CK = opts.wireScale || 1;
+  opts = opts || {}; const { W, H, D, F, mh } = _PL, y0 = opts.y0 === undefined ? _PL.y0 : opts.y0, dy = y0 - _PL.y0, cy = _PL.cy + dy, my = _PL.my + dy, HANG = opts.hang || 0.5, CK = opts.wireScale || 1;
   const g = G(), b = G(); g.add(b); const add = (m, x, y, z) => { m.position.set(x, y, z); b.add(m); return m; };
   add(_plBox(W, H, D, 0.17, 0.09, _plBody), 0, cy, 0);
   // the monitor: a frame proud of the body, the glass set in it, two dash eyes

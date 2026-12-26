@@ -248,7 +248,7 @@ function _coatBand(parent, o) {
     geo.attributes.position.needsUpdate = true; geo.computeVertexNormals(); } };
 }
 function _mutator() {
-  const p = _playerHD(false, { hang: 1.05, wireScale: 1.35 }), g = p.g, b = p.b, { cy, W, H, D, TOP, y0 } = _PL, SK = TOP - 0.46, HEM = y0 - 0.2;   // (SK, HEM: the skirt's top and hem)
+  const p = _playerHD(false, { hang: 0.7, wireScale: 1.2 }), g = p.g, b = p.b, { cy, W, H, D, TOP, y0 } = _PL, SK = TOP - 0.46, HEM = y0 - 0.2;   // (SK, HEM: the skirt's top and hem)
   const a = W / 2 + 0.1, bb = D / 2 + 0.1;
   const skirt = _coatBand(b, { phi0: 0.78, phi1: 2 * PI - 0.78, top: SK, hem: HEM, flare: 0.18, folds: 11, ripple: 0.05, a, b: bb });
   const collar = _coatBand(b, { phi0: 1.35, phi1: 2 * PI - 1.35, top: TOP + 0.1, hem: SK - 0.15, flare: 0.05, folds: 5, ripple: 0.02, a: a - 0.0, b: bb - 0.02, mat: _gClothDk });

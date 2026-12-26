@@ -13122,7 +13122,7 @@ function _plSignal(w, u) { u = ((u % w.len) + w.len) % w.len; let i = w.at.lengt
     i--; const a = w.seq[i][1], b = w.seq[(i + w.seq.length - 1) % w.seq.length][1], k = Math.min(1, (u - w.at[i]) / 0.02); return b + (a - b) * k; }
 function _playerHD(angry, opts) {
     opts = opts || {};
-    const { W, H, D, F, mh } = _PL, y0 = opts.y0 === undefined ? _PL.y0 : opts.y0, dy = y0 - _PL.y0, cy = _PL.cy + dy, my = _PL.my + dy, HANG = opts.hang || 0.8, CK = opts.wireScale || 1;
+    const { W, H, D, F, mh } = _PL, y0 = opts.y0 === undefined ? _PL.y0 : opts.y0, dy = y0 - _PL.y0, cy = _PL.cy + dy, my = _PL.my + dy, HANG = opts.hang || 0.5, CK = opts.wireScale || 1;
     const g = G(), b = G();
     g.add(b);
     const add = (m, x, y, z) => { m.position.set(x, y, z); b.add(m); return m; };
@@ -13946,7 +13946,7 @@ function _coatBand(parent, o) {
         } };
 }
 function _mutator() {
-    const p = _playerHD(false, { hang: 1.05, wireScale: 1.35 }), g = p.g, b = p.b, { cy, W, H, D, TOP, y0 } = _PL, SK = TOP - 0.46, HEM = y0 - 0.2;
+    const p = _playerHD(false, { hang: 0.7, wireScale: 1.2 }), g = p.g, b = p.b, { cy, W, H, D, TOP, y0 } = _PL, SK = TOP - 0.46, HEM = y0 - 0.2;
     const a = W / 2 + 0.1, bb = D / 2 + 0.1;
     const skirt = _coatBand(b, { phi0: 0.78, phi1: 2 * PI - 0.78, top: SK, hem: HEM, flare: 0.18, folds: 11, ripple: 0.05, a, b: bb });
     const collar = _coatBand(b, { phi0: 1.35, phi1: 2 * PI - 1.35, top: TOP + 0.1, hem: SK - 0.15, flare: 0.05, folds: 5, ripple: 0.02, a: a - 0.0, b: bb - 0.02, mat: _gClothDk });
