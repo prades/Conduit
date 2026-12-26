@@ -98,7 +98,7 @@ function cardShapeDef(f, kind, id) {
     return (typeof CARD_BATTLE !== "undefined" && CARD_BATTLE.spread && CARD_SPREAD_SHAPES[id] && typeof cardBattleSpreadOn === "function" && cardBattleSpreadOn(f, id) ? CARD_SPREAD_SHAPES[id] : null) || CARD_SHAPES[id] || CARD_SHAPES._basic;
 }
 // where it is let go: "foe" (on an enemy), "tile" (on a floor square), "any" (anywhere)
-function cardShapeAim(def) { return !def ? "foe" : def.tech || (def.ground && def.aim) ? def.aim : def.kind === "blast" || def.kind === "decoy" ? "tile" : def.kind === "ring" || def.self || def.all ? "any" : def.ult && !_CS_KINDS[def.kind] && typeof cardUltAim === "function" ? cardUltAim(def) : "foe"; }
+function cardShapeAim(def) { return !def ? "foe" : def.tech || ((def.ground || def.rock) && def.aim) ? def.aim : def.kind === "blast" || def.kind === "decoy" ? "tile" : def.kind === "ring" || def.self || def.all ? "any" : def.ult && !_CS_KINDS[def.kind] && typeof cardUltAim === "function" ? cardUltAim(def) : "foe"; }
 const _CS_KINDS = { one: 1, chain: 1, line: 1, zigzag: 1, fan: 1, swap: 1, blast: 1, decoy: 1, ring: 1 };   // (the kinds laid here; an Ultimate's own are laid by js/cardults.js)
 // THE SHAPE of `f`'s card aimed at `aim` (an enemy of the battle; a floor square { x, y }; nothing): its squares (`hit`, lit; `eff`, effect only), the enemies it takes in (`mask`), the one it is
 // aimed at (`main`), what the move's own first look finds (`aim`: its target, the square of a blast as a point, or for a ring the enemies in it), a fan's shots (`rays`), a blast's square (`tile`).
@@ -113,6 +113,7 @@ function cardShapeFor(f, kind, id, aim) {
     if (aimK === "foe" && !E) return bad("NO TARGET");
     if (aimK === "tile" && !T) return bad("NO HEX");
     const q = E ? _csSq(E) : null;
+    if (aimK === "foe" && E && typeof rockHid === "function" && rockHid(E)) return bad("JUST A ROCK \u00b7 NOT A TARGET");   // (AMBERLASH hidden, either side's: js/rockmoves.js)
     if (def.ult && def.reach && (q || T) && !(E && typeof cardBattlePassCast === "function" && cardBattlePassCast(f, E))) { const P = q || T; if (Math.hypot(P[0] - A[0], P[1] - A[1]) > V(def.reach) + 0.05) return bad("OUT OF ITS REACH"); if (!_csSees(A[0], A[1], P[0], P[1])) return bad("IT CANNOT SEE THERE"); }   // (PASSING BY, 2026-12-20: a single-target Ultimate at one that passed it, from afar: no reach here, judged on its way, js/cardbattle.js _cbPassing)   // (an Ultimate goes off from where it stands: no walk first, §11.17)
     if (def.noBoss && E && (E.bossName || E.bossId || E.isBoss)) return bad("NOT A BOSS");
     if (def.kind === "one" && def.lasts === "sta" && E && typeof cardUltHoldOk === "function" && !cardUltHoldOk(E)) return bad("JUST LET GO · SAFE FOR NOW");   // (CONSUME: SAFE AFTER RELEASE, js/cardults.js)
@@ -179,7 +180,7 @@ function cardShapeFor(f, kind, id, aim) {
         S.mask = heal ? [] : _csOn(foes, tiles); S.aim = heal ? foes.slice() : S.mask.slice();
         if (!heal && !S.mask.length) return bad("NO ENEMY IN ITS HEXES");
         break; }
-    default: return def.ground && def.aim && typeof groundMoveShape === "function" ? groundMoveShape(def, S, { f, A, foes, E, T, q, V, bad }) : def.tech && typeof techSecondShape === "function" ? techSecondShape(def, S, { f, A, foes, E, T, q, V, bad }) : def.ult && typeof cardUltShape === "function" ? cardUltShape(def, S, { f, A, foes, E, T, q, V, bad }) : null;   // (a Technician's new Secondary: js/techsecond.js)
+    default: return def.rock && !def.ult && typeof rockMoveShape === "function" ? rockMoveShape(def, S, { f, A, foes, E, T, q, V, bad }) : def.ground && def.aim && typeof groundMoveShape === "function" ? groundMoveShape(def, S, { f, A, foes, E, T, q, V, bad }) : def.tech && typeof techSecondShape === "function" ? techSecondShape(def, S, { f, A, foes, E, T, q, V, bad }) : def.ult && typeof cardUltShape === "function" ? cardUltShape(def, S, { f, A, foes, E, T, q, V, bad }) : null;   // (a Technician's new Secondary: js/techsecond.js)
     }
     S.maskSet = new Set(S.mask);
     return S;
@@ -260,7 +261,7 @@ function cardShapeFace(f, kind, id) {
     case "decoy": target = "A hex in reach"; break;
     case "tunnel": target = "A hex in " + (typeof GROUND_MOVES !== "undefined" ? GROUND_MOVES.tunnel.reach : 6) + ", walls too"; break;   // (DUST FEELER's TUNNEL: js/groundmoves.js)
     case "ring": { const o = def.alt ? def.alt(f) : null, r = o ? _csV(o.r, f) : V(def.r), n = _csSquares(r, true); target = n > 24 ? "Within " + r + " hexes of it" : "The " + n + " hexes round it"; break; }
-    default: if (def.tech) target = def.target || "";   // (a Technician's new Secondary: js/techsecond.js)
+    default: if (def.rock) target = rockMoveTarget(def.kind); if (def.tech) target = def.target || "";   // (a Technician's new Secondary: js/techsecond.js)
     }
     const key = kind === "basic" ? (def === CARD_SHAPES._corrodeShot ? "_corrodeShot" : null) : id, sp = kind === "move" && CARD_BATTLE.spread && typeof cardBattleSpreadOn === "function" && cardBattleSpreadOn(f, id);
     let fx = sp ? _csSpreadSays(f, id) : key && CARD_SAYS[key] ? CARD_SAYS[key](f) : kind === "basic" ? _csEveryday(f) : "";
@@ -338,6 +339,7 @@ function cardShapeShot(p, actor) {
 function cardShapeFire(f, id, S) {
     if (typeof techSecondIs === "function" && techSecondIs(id)) return techSecondFire(f, id, S);   // (a Technician's new Secondary: its own, js/techsecond.js)
     if (typeof groundMoveIs === "function" && groundMoveIs(id)) return groundMoveFire(f, id, S);   // (a GROUND form's second attack: its own, js/groundmoves.js)
+    if (typeof rockMoveIs === "function" && rockMoveIs(id)) return rockMoveFire(f, id, S);   // (a ROCK form's: js/rockmoves.js)
     if (typeof equipCardAtkIs === "function" && equipCardAtkIs(id)) return equipCardAtkFire(f, id, S);   // (A CARD ATTACK, its third attack: js/cards.js, 2026-12-21)
     const mv = typeof MOVES !== "undefined" ? MOVES[id] : null; if (!mv || typeof _altFire !== "function" || !S) return false;
     const f0 = _cbF(), fx0 = new Set(typeof elementEffects !== "undefined" ? elementEffects : []), dc0 = new Set(typeof rotDecoys !== "undefined" ? rotDecoys : []);
@@ -466,6 +468,7 @@ function _csStayBite(e) { const by = e.by || (e.on && e.on.by) || e._cbBy; retur
 function cardShapeStays(at) {
     if (typeof _cb === "undefined") return;
     if (typeof techSecondTurn === "function") techSecondTurn(at);   // (the Technicians' zones on the battle's clock: js/techsecond.js)
+    if (typeof rockTurn === "function") rockTurn(at);   // (CAPSTONE's RING OF STONES: js/rockmoves.js)
     if (typeof groundTurn === "function") groundTurn(at);   // (ADOBE's BOULDER: it lands as the round after next begins: js/groundmoves.js)
     const f0 = _cbF();
     if (typeof elementEffects !== "undefined") for (const e of elementEffects) {

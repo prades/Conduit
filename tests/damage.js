@@ -355,9 +355,9 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
     });
 
     group('THE ROCK FORMS (docs/ROCK-LINE.md §7; the owner, 2026-12-26: "Yes, put all three in the test chamber"; the chew Crushing, the beam Elemental, the whip Slashing; no status)');
-    check('GRINDSTONE, CAPSTONE and AMBERLASH: rock, a Brawler, a Mage and a Technician, the forms the game gives ROCK\'s three roles; their everyday attacks named (place-holders); no second attack, ability or Ultimate until those are built; ROCK not found: no player can get one', () => {
+    check('GRINDSTONE, CAPSTONE and AMBERLASH: rock, a Brawler, a Mage and a Technician, the forms the game gives ROCK\'s three roles; their everyday attacks named (place-holders); a second attack and an Ultimate each since stage 3 (js/rockmoves.js, tests/rockmoves.js); ROCK not found: no player can get one', () => {
         const r = J(`['grindstone', 'capstone', 'amberlash'].map(id => { const d = EVOLUTIONS[id]; return [d.name, d.element, d.role, d.hit || d.shot, (evolutionFor({ isFollower: true, element: 'rock', role: d.role }) || {}).id, evoMoveIds(d).length, !!FORM_ULTIMATES[id], formUltPending(id), d.cell]; })`);
-        sameJSON(r, [['GRINDSTONE', 'rock', 'brawler', 'GRINDING CHEW', 'grindstone', 0, false, true, 192], ['CAPSTONE', 'rock', 'sniper', 'CRYSTAL BEAM', 'capstone', 0, false, true, 192], ['AMBERLASH', 'rock', 'camper', 'TONGUE WHIP', 'amberlash', 0, false, true, 192]], 'the forms');
+        sameJSON(r, [['GRINDSTONE', 'rock', 'brawler', 'GRINDING CHEW', 'grindstone', 1, true, false, 192], ['CAPSTONE', 'rock', 'sniper', 'CRYSTAL BEAM', 'capstone', 1, true, false, 192], ['AMBERLASH', 'rock', 'camper', 'TONGUE WHIP', 'amberlash', 1, true, false, 192]], 'the forms');
         ok(J(`elementsFound().indexOf('rock') < 0 && elementsOwned().indexOf('rock') < 0 && recruitElementPool().indexOf('rock') < 0`), 'ROCK is not found');
     });
     check('their damage types, tags, rows and leans, THE OWNER\'S SPECIES PICKS (2026-12-26): GRINDSTONE an Elemental, CAPSTONE a GOLEM, AMBERLASH a Mollusk, each with its species\' own weaknesses and resistances; ROCK beats ice and fire; water, flux and BLOOM beat it', () => {

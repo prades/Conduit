@@ -356,16 +356,16 @@ const EVOLUTIONS = {
               cell: 192, anchor: [96, 138.2], core: [96, 129], noGlow: true, color: "#b9925e" },   // (a 192 px cell: room for its mounds)
     // THE ROCK LINE (docs/ROCK-LINE.md §7; the owner, 2026-12-26). ROCK is `unfound` (js/config.js): only the test chamber makes these. Their models are the approved looks (design/evolutions/
     // forms46.js, Nos. 956-958). Their everyday attacks, the owner's words: GRINDSTONE's "grinding chew" (Crushing), CAPSTONE's "crystal beam" (Elemental, the Mages' shot: js/npc.js, its kind
-    // `amberbeam`), AMBERLASH's "tongue whip" (Slashing); no status. THE ATTACKS' NAMES ARE PLACE-HOLDERS from those words. Second attacks, abilities and Ultimates: decided in the interview,
-    // NOT BUILT YET (docs/ROCK-LINE.md §2 to §4).
+    // `amberbeam`), AMBERLASH's "tongue whip" (Slashing); no status. THE ATTACKS' NAMES ARE PLACE-HOLDERS from those words. Second attacks, abilities and Ultimates:
+    // js/rockmoves.js (docs/ROCK-LINE.md §8).
     // GRINDSTONE, the rock BRAWLER (No. 956: a cave opening full of teeth, set into broken ground).
-    grindstone: { id: "grindstone", name: "GRINDSTONE", element: "rock", role: "brawler", hit: "GRINDING CHEW", sheet: "img/evo/grindstone.png",
+    grindstone: { id: "grindstone", name: "GRINDSTONE", element: "rock", role: "brawler", hit: "GRINDING CHEW", move: "BREATHE IN", moves: ["breathe_in"], sheet: "img/evo/grindstone.png",
               cell: 192, anchor: [96, 138.2], core: [96, 116.2], noGlow: true, color: "#e89a2c" },
     // CAPSTONE, the rock MAGE ("sniper" in the code; No. 957: an upside-down pyramid on three trunk legs, an amber crystal in its face).
-    capstone: { id: "capstone", name: "CAPSTONE", element: "rock", role: "sniper", shot: "CRYSTAL BEAM", sheet: "img/evo/capstone.png",
+    capstone: { id: "capstone", name: "CAPSTONE", element: "rock", role: "sniper", shot: "CRYSTAL BEAM", move: "RING OF STONES", moves: ["stone_ring"], sheet: "img/evo/capstone.png",
               cell: 192, anchor: [96, 138.2], core: [96, 84.5], noGlow: true, color: "#e89a2c" },
     // AMBERLASH, the rock TECHNICIAN ("camper" in the code; No. 958: a cracked boulder, a forked tongue of solid amber lightning).
-    amberlash: { id: "amberlash", name: "AMBERLASH", element: "rock", role: "camper", hit: "TONGUE WHIP", sheet: "img/evo/amberlash.png",
+    amberlash: { id: "amberlash", name: "AMBERLASH", element: "rock", role: "camper", hit: "TONGUE WHIP", move: "TONGUE GRAB", moves: ["tongue_grab"], sheet: "img/evo/amberlash.png",
               cell: 192, anchor: [96, 138.2], core: [96, 112.5], noGlow: true, color: "#e89a2c" },
 };
 // INTELLIGENCE (the owner, 2026-12-19: "One thing we need to check is if accuracy plays into it at all, or it could be called intelligence, perhaps. [...] The fact that it moved positions doesn't

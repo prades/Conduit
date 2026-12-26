@@ -385,7 +385,10 @@ const ULT_ICONS = {
     // THE GROUND LINE'S (docs/GROUND-LINE.md §5.4, stage 3; the symbol the agent's, provisional)
     dustjaw:      '<ellipse cx="12" cy="16" rx="9.5" ry="4.5" fill="currentColor"/><path d="M12 3v6M9.5 7l2.5 2.5L14.5 7M4 9l2 2.5M20 9l-2 2.5"/>',   // SINKHOLE: a pit in the floor, the ground going down into it
     adobe:        '<path d="M2 9h20v11H2z"/><path d="M2 14.5h20M8 9v5.5M16 9v5.5M5 14.5V20M12 14.5V20M19 14.5V20"/><path d="M5 9V5h3v4M16 9V5h3v4" fill="currentColor"/>',   // FORT: a wall of bricks, its battlements
-    dustfeeler:   '<path d="M2 19q3-6 6 0zM16 19q3-6 6 0zM9 10q3-6 6 0z" fill="currentColor"/><path d="M6.5 16.5L10 12M17.5 16.5L14 12M8 19h8" stroke-dasharray="2 2"/>'   // TUNNEL NETWORK: three mounds of dirt, tunnels between them
+    dustfeeler:   '<path d="M2 19q3-6 6 0zM16 19q3-6 6 0zM9 10q3-6 6 0z" fill="currentColor"/><path d="M6.5 16.5L10 12M17.5 16.5L14 12M8 19h8" stroke-dasharray="2 2"/>',   // TUNNEL NETWORK: three mounds of dirt, tunnels between them
+    grindstone:   '<path d="M2 12h20" /><path d="M5 12l2-5 2 5 2-5 2 5 2-5 2 5" fill="currentColor"/><path d="M6 12l1.5 4 2-4 2 4 2-4 2 4 2-4"/><path d="M18 18l4-6-4-6"/>',   // FEEDING FRENZY: a row of teeth going forward
+    capstone:     '<path d="M4 5h10l-5 9z" fill="currentColor"/><path d="M9 8l13 9M9 11l11 10"/><path d="M5 20l3-6M12 20l-2-6"/>',   // GREAT BEAM: the pyramid on its point, a beam from it
+    amberlash:    '<path d="M3 20a9 9 0 0 1 18 0"/><path d="M12 20C12 12 17 9 19 5"/><path d="M19 5l-1-3M19 5l3-1"/><circle cx="12" cy="20" r="2.5" fill="currentColor"/>'   // GIANT SWEEP: a forked tongue across a half circle
 };
 function ultIconSvg(formId) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ULT_ICONS[formId] || ULT_ICON_ANY) + '</svg>'; }
 function _partyUltBall(el, f) {

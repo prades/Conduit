@@ -2135,6 +2135,9 @@ const FORM_ULTIMATES = {
             sinkholeFire(actor); } },
     dustfeeler: { name: "Tunnel Network", desc: "For a few turns your whole squad travels under the ground through its tunnels and comes up where it wants, under walls too", execute(actor) { if (typeof networkFire === "function")
             networkFire(actor); } },
+    grindstone: { name: "Feeding Frenzy", desc: "It chews its way straight across the field, grinding every enemy in its path, and ends up on the far side", execute(actor) { rockUltRt(actor); } },
+    capstone: { name: "Great Beam", desc: "One huge beam from its crystal, straight across the whole field, through every enemy in the way", execute(actor) { rockUltRt(actor); } },
+    amberlash: { name: "Giant Sweep", desc: "One huge tongue sweeps a half circle in front of it, hitting every enemy there and pushing them back", execute(actor) { rockUltRt(actor); } },
     adobe: { name: "Fort", desc: "A long wall of bricks rises across the field, halfway between your side and the enemy's: nobody walks through it and no attack passes it, from either side, until it is knocked down or crumbles", execute(actor) { if (typeof fortFire === "function")
             fortFire(actor); } },
 };
@@ -2207,7 +2210,7 @@ let _fxLater = [];
 function fxLater(effect) { _fxLater.push({ ...effect, currentRadius: 0 }); }
 const FX_MAX = 80;
 const FX_CLOUD_MAX = 12;
-const FX_LONG = { circuit: 1, meteorrain: 1, flameCrater: 1, hexfire: 1, maelstrom: 1, buds: 1, staticVortex: 1, faultTrace: 1, seedfall: 1, thicket: 1, whirlpool: 1, rainstorm: 1, bubbleflood: 1, sinkhole: 1, boulder: 1, fortwall: 1, tunnel: 1, tunnelnet: 1 };
+const FX_LONG = { circuit: 1, meteorrain: 1, flameCrater: 1, hexfire: 1, maelstrom: 1, buds: 1, staticVortex: 1, faultTrace: 1, seedfall: 1, thicket: 1, whirlpool: 1, rainstorm: 1, bubbleflood: 1, sinkhole: 1, boulder: 1, fortwall: 1, tunnel: 1, tunnelnet: 1, stonering: 1 };
 function fxTidy() {
     if (!elementEffects.length)
         return;
@@ -3116,6 +3119,51 @@ function drawElementEffects() {
                     ctx.globalAlpha = alpha * (1 - ep);
                     ctx.fillStyle = i % 2 ? "#ff9a1f" : "#fff0c4";
                     ctx.fillRect(px + Math.cos(an) * d - 2, cy + Math.sin(an) * d * 0.7 - 2, 4, 4);
+                }
+                ctx.restore();
+                break;
+            }
+            case "rockbreath":
+            case "stonering":
+            case "tonguegrab":
+            case "rockfrenzy":
+            case "greatbeam":
+            case "tonguesweep": {
+                const X = (x, y) => isoSX(x, y) + canvas.width / 2, Y = (x, y) => isoSY(x, y) + canvas.height / 2, ep = Math.min(1, 1 - e.life / (e.maxLife || 40)), am = e.type === "rockbreath" || e.type === "stonering" || e.type === "rockfrenzy" ? "#97a6b3" : "#ff9a1f";
+                ctx.save();
+                ctx.lineCap = "round";
+                ctx.strokeStyle = ctx.fillStyle = am;
+                if (e.type === "stonering") {
+                    const b = e.by || e, a0 = e.life * -0.05;
+                    ctx.globalAlpha = Math.min(1, e.life / 24);
+                    for (let i = 0; i < 6; i++) {
+                        const a = a0 + i * Math.PI / 3, x = b.x + Math.cos(a), y = b.y + Math.sin(a);
+                        ctx.fillRect(X(x, y) - 5, Y(x, y) - 14, 10, 10);
+                    }
+                }
+                else if (e.type === "tonguesweep") {
+                    ctx.globalAlpha = 1 - ep;
+                    ctx.lineWidth = 8;
+                    const a = (e.ang || 0) + Math.PI * (Math.min(1, ep * 2) - 0.5), R = e.radius || 4;
+                    ctx.beginPath();
+                    ctx.moveTo(X(e.x, e.y), Y(e.x, e.y));
+                    ctx.lineTo(X(e.x + Math.cos(a) * R, e.y + Math.sin(a) * R), Y(e.x + Math.cos(a) * R, e.y + Math.sin(a) * R));
+                    ctx.stroke();
+                }
+                else if (e.type === "rockbreath") {
+                    ctx.globalAlpha = 1 - ep;
+                    for (const p of e.from || []) {
+                        const x = p[0] + (e.x - p[0]) * ep, y = p[1] + (e.y - p[1]) * ep;
+                        ctx.fillRect(X(x, y) - 3, Y(x, y) - 8, 6, 6);
+                    }
+                }
+                else {
+                    ctx.globalAlpha = 1 - ep;
+                    ctx.lineWidth = e.type === "greatbeam" ? 16 : 7;
+                    ctx.beginPath();
+                    ctx.moveTo(X(e.fx, e.fy), Y(e.fx, e.fy) - 8);
+                    ctx.lineTo(X(e.x, e.y), Y(e.x, e.y) - 8);
+                    ctx.stroke();
                 }
                 ctx.restore();
                 break;
@@ -5482,7 +5530,7 @@ const DMG_FORM = {
     adobe: { main: "elemental", alt: "earthquake" },
     dustfeeler: { main: "projectile" },
     grindstone: { main: "crushing" },
-    capstone: { main: "elemental" },
+    capstone: { main: "elemental", alt: "crushing" },
     amberlash: { main: "slashing" },
 };
 const DMG_ULT = {
@@ -5490,6 +5538,7 @@ const DMG_ULT = {
     hovershell: ["slashing", "elemental"], maw: [], rimestar: ["elemental"], igloo: ["elemental"], hammerslug: ["elemental"], voidstar: ["crushing"], mimic: ["crushing"], jellyram: [],
     gooproxy: ["elemental"], hornshell: ["elemental"], seeper: ["elemental"], rotshard: ["elemental"], blightspider: ["elemental"], shrub: ["elemental"], sundew: ["elemental"], coralcrab: [],
     hydrastone: ["elemental"], tidestrider: [], divepod: [], dustjaw: ["earthquake"], adobe: [], dustfeeler: [],
+    grindstone: ["crushing"], capstone: ["elemental"], amberlash: ["slashing"],
 };
 function dmgUltTypes(id) { id = id && DMG_RETIRED[id] || id; return id && DMG_ULT[id] ? DMG_ULT[id].slice() : null; }
 const DMG_NO_TYPE = { ground: ["slashing", "crushing"] };
@@ -6762,7 +6811,7 @@ function applyDamage(target, amount, source = null, element = null, isReflected 
     if (!fixed && target && target._venomHits > 0 && typeof venomMark === "function")
         amount = venomMark(target, source, amount);
     if (!fixed && !isReflected && source && typeof passivesOutMult === "function")
-        amount *= passivesOutMult(source);
+        amount *= passivesOutMult(source, hit);
     if (!fixed && !isReflected && source && source.evolved === "tidestrider" && target && target.soaked > 0 && typeof rainDancerMult === "function")
         amount *= rainDancerMult(source, target);
     if (!fixed && source && source.isFollower && source.team === "green" && source.cards && typeof equipMult === "function")
@@ -6995,6 +7044,10 @@ function applyDamage(target, amount, source = null, element = null, isReflected 
     }
     if (typeof target.onHit === "function")
         target.onHit(source);
+    if (dmg > 0 && target._rkHid && typeof rockOut === "function")
+        rockOut(target);
+    if (source && !isReflected && !fixed && dmg > 0 && source.evolved === "grindstone" && typeof rockChewed === "function")
+        rockChewed(source, hit);
     if (source && !isReflected && dmg > 0 && target.evolved === "hydrastone" && typeof soakAttackers === "function")
         soakAttackers(target, source);
     if (source && !isReflected && !fixed && dmg > 0 && hit && hit.which === "main" && source.isFollower && typeof primaryStatusOnHit === "function")
@@ -10130,11 +10183,11 @@ const EVOLUTIONS = {
         cell: 192, anchor: [96, 138.2], core: [96, 119.8], noGlow: true, color: "#b9925e" },
     dustfeeler: { id: "dustfeeler", name: "DUST FEELER", element: "ground", role: "camper", hit: "RUBBLE BLAST", move: "TUNNEL", moves: ["tunnel"], sheet: "img/evo/dustfeeler.png",
         cell: 192, anchor: [96, 138.2], core: [96, 129], noGlow: true, color: "#b9925e" },
-    grindstone: { id: "grindstone", name: "GRINDSTONE", element: "rock", role: "brawler", hit: "GRINDING CHEW", sheet: "img/evo/grindstone.png",
+    grindstone: { id: "grindstone", name: "GRINDSTONE", element: "rock", role: "brawler", hit: "GRINDING CHEW", move: "BREATHE IN", moves: ["breathe_in"], sheet: "img/evo/grindstone.png",
         cell: 192, anchor: [96, 138.2], core: [96, 116.2], noGlow: true, color: "#e89a2c" },
-    capstone: { id: "capstone", name: "CAPSTONE", element: "rock", role: "sniper", shot: "CRYSTAL BEAM", sheet: "img/evo/capstone.png",
+    capstone: { id: "capstone", name: "CAPSTONE", element: "rock", role: "sniper", shot: "CRYSTAL BEAM", move: "RING OF STONES", moves: ["stone_ring"], sheet: "img/evo/capstone.png",
         cell: 192, anchor: [96, 138.2], core: [96, 84.5], noGlow: true, color: "#e89a2c" },
-    amberlash: { id: "amberlash", name: "AMBERLASH", element: "rock", role: "camper", hit: "TONGUE WHIP", sheet: "img/evo/amberlash.png",
+    amberlash: { id: "amberlash", name: "AMBERLASH", element: "rock", role: "camper", hit: "TONGUE WHIP", move: "TONGUE GRAB", moves: ["tongue_grab"], sheet: "img/evo/amberlash.png",
         cell: 192, anchor: [96, 138.2], core: [96, 112.5], noGlow: true, color: "#e89a2c" },
 };
 const INTELLIGENCE = {
@@ -18321,6 +18374,9 @@ const MOVES = {
     pressure_jet: { id: "pressure_jet", name: "PRESSURE JET", windup: 2.5, fn: f => pressureJet(f) },
     from_under: { id: "from_under", name: "FROM UNDER", windup: 2.5, fn: f => fromUnder(f) },
     tunnel: { id: "tunnel", name: "TUNNEL", windup: 2.5, fn: f => tunnelDig(f) },
+    breathe_in: { id: "breathe_in", name: "BREATHE IN", windup: 2.5, fn: f => rockMoveRt(f, "breathe_in") },
+    stone_ring: { id: "stone_ring", name: "RING OF STONES", windup: 2.5, fn: f => rockMoveRt(f, "stone_ring") },
+    tongue_grab: { id: "tongue_grab", name: "TONGUE GRAB", windup: 2.5, fn: f => rockMoveRt(f, "tongue_grab") },
     boulder: { id: "boulder", name: "BOULDER", windup: 2.5, fn: f => boulderDrop(f) },
     capacitor_discharge: { id: "capacitor_discharge", name: "CAPACITOR DISCHARGE", windup: 0.75, manual: true, fn: f => capacitorRelease(f) },
 };
@@ -18411,7 +18467,8 @@ const MOVE_REACH = { petal_blaze: () => BLOOM_RADIUS, quill_burst: () => QUILL_R
     static_vortex: () => VORTEX_RANGE, magma_vent: () => MAGMA_RANGE, rotten_decoy: () => ROT_RANGE, seedfall: () => SEEDFALL_RANGE, bash: () => BASH_RANGE, stake_ring: () => STAKE_RADIUS, zigzag_dash: () => ZIG_RANGE, wobble_slam: () => WOBBLE_RADIUS, icicle_volley: () => ICICLE_RANGE, echo_pulse: () => ECHO_RADIUS,
     shell_guard: () => GUARD_LURE, phase_swap: () => SWAP_RANGE, venom_bite: () => VENOM_RANGE, shock_zap: () => ZAP_RANGE, skate_charge: () => SKATE_RANGE, sweet_scent: () => SCENT_RADIUS, capacitor_discharge: () => CAP_REACH,
     ember_slash: () => EMBER_RANGE, rift_impale: () => RIFT_RANGE, blade_roll: () => ROLL_RANGE, briar_sweep: () => BRIAR_RADIUS, toxic_stomp: () => STOMP_RADIUS,
-    whirlpool: () => WHIRL.radius, bolt_barrage: () => BARRAGE.range, pressure_jet: () => PJET.range, from_under: () => GROUND_MOVES.under.len, boulder: () => GROUND_MOVES.boulder.reach, tunnel: () => GROUND_MOVES.tunnel.rt.reach };
+    whirlpool: () => WHIRL.radius, bolt_barrage: () => BARRAGE.range, pressure_jet: () => PJET.range, from_under: () => GROUND_MOVES.under.len, boulder: () => GROUND_MOVES.boulder.reach, tunnel: () => GROUND_MOVES.tunnel.rt.reach,
+    breathe_in: () => ROCK_MOVES.breath.len, stone_ring: () => 1.6, tongue_grab: () => ROCK_MOVES.grab.reach };
 function moveReach(id) { try {
     const r = MOVE_REACH[id] ? MOVE_REACH[id]() : 0;
     return r > 0 ? r : 5;
@@ -26357,6 +26414,9 @@ const MOVE_INFO = {
     "BOLT BARRAGE": () => [["REACH", BARRAGE.range + " tiles, an enemy it can see"], ["WIND-UP", _uiSec(moveWindupFrames("bolt_barrage"))], ["DAMAGE", BARRAGE.count + " bolts, each its shot (" + _uiX(typeof MAGE_SHOT_MULT !== "undefined" ? MAGE_SHOT_MULT : 0.5) + " special attack), elemental, water"], ["EFFECT", "Three water bolts in a quick burst at the nearest enemy, " + _uiSec(BARRAGE.gap) + " apart"]],
     "PRESSURE JET": () => [["REACH", PJET.range + " tiles, an enemy it can see"], ["WIND-UP", _uiSec(moveWindupFrames("pressure_jet"))], ["DAMAGE", _uiX(PJET.mult) + " power, piercing, water"], ["EFFECT", "A strong jet from its bubble hole at the nearest enemy: it is pushed back " + PJET.push + " tiles"]],
     "FROM UNDER": () => (typeof groundMoveRows === "function" ? groundMoveRows("from_under") : []),
+    "BREATHE IN": () => (typeof rockMoveRows === "function" ? rockMoveRows("breathe_in") : []),
+    "RING OF STONES": () => (typeof rockMoveRows === "function" ? rockMoveRows("stone_ring") : []),
+    "TONGUE GRAB": () => (typeof rockMoveRows === "function" ? rockMoveRows("tongue_grab") : []),
     "BOULDER": () => (typeof groundMoveRows === "function" ? groundMoveRows("boulder") : []),
     "TUNNEL": () => (typeof groundMoveRows === "function" ? groundMoveRows("tunnel") : []),
     "BASH": () => [["REACH", BASH_RANGE + " tiles (it steps in to ram)"], ["WIND-UP", _uiSec(moveWindupFrames("bash"))], ["DAMAGE", _uiX(BASH_MULT) + " power, crushing"], ["EFFECT", "Rams the nearest enemy: pushed " + BASH_PUSH + " tile, stunned " + _uiSec(BASH_STUN)]],
@@ -26465,12 +26525,12 @@ function followerInfo(a) {
             out.attacks.push(ab2);
     }
     {
-        const wa = formAbilityInfo(a) || (typeof groundAbilityInfo === "function" ? groundAbilityInfo(a) : null);
+        const wa = formAbilityInfo(a) || (typeof groundAbilityInfo === "function" ? groundAbilityInfo(a) : null) || (typeof rockAbilityInfo === "function" ? rockAbilityInfo(a) : null);
         if (wa)
             out.attacks.push(wa);
     }
     const u = typeof followerUltimate === "function" ? followerUltimate(a) : null;
-    const gu = u && typeof groundUltRows === "function" ? groundUltRows(a) : null;
+    const gu = u ? (typeof groundUltRows === "function" ? groundUltRows(a) : null) || (typeof rockUltRows === "function" ? rockUltRows(a) : null) : null;
     if (u && typeof partyUltShown === "function" && !partyUltShown())
         out.attacks.push({ h: "ULTIMATE · " + u.name.toUpperCase(), note: (u.desc || u.name) + ". In a card battle it is paid in energy: play its ULTIMATE card.", rows: gu || [] });
     else if (u)
@@ -32364,6 +32424,8 @@ function _cbReach(u, t, kind, id) {
         return techSecondReach(id) + _cbReachBonus(u, kind);
     if (kind === "move" && id && typeof groundMoveReach === "function" && groundMoveReach(id) !== undefined)
         return _cbMageCap(u, groundMoveReach(id)) + _cbReachBonus(u, kind);
+    if (kind === "move" && id && typeof rockMoveReach === "function" && rockMoveReach(id) !== undefined)
+        return rockMoveReach(id) + _cbReachBonus(u, kind);
     if (kind === "move" && id && typeof equipCardAtkIs === "function" && equipCardAtkIs(id))
         return (_cbRole(u) === "sniper" ? CARD_BATTLE.mageReach : edge) + _cbReachBonus(u, kind);
     if (kind === "move" && id && typeof moveReach === "function")
@@ -32828,7 +32890,7 @@ function _cbUltOdds(t) {
     return M.get(t);
 }
 const CARD_SPREAD = { share: 0.6, decoyHp: 0.2, keep: { seedfall: 1 } };
-function cardBattleSpreadOn(f, id) { return !!CARD_BATTLE.spread && !!id && !CARD_SPREAD.keep[id] && !(typeof equipCardAtkIs === "function" && equipCardAtkIs(id)) && !(typeof techSecondIs === "function" && techSecondIs(id)) && !(typeof groundMoveIs === "function" && groundMoveIs(id)) && !(id === "sweet_scent" && f && (f._nectar || 0) >= 100); }
+function cardBattleSpreadOn(f, id) { return !!CARD_BATTLE.spread && !!id && !CARD_SPREAD.keep[id] && !(typeof equipCardAtkIs === "function" && equipCardAtkIs(id)) && !(typeof techSecondIs === "function" && techSecondIs(id)) && !(typeof groundMoveIs === "function" && groundMoveIs(id)) && !(typeof rockMoveIs === "function" && rockMoveIs(id)) && !(id === "sweet_scent" && f && (f._nectar || 0) >= 100); }
 function _cbSpreadT() { const T = _cb.turn; return _cb.phase !== "on" || !T ? null : T.who === "act" && T.spread ? T : T.who === "foe" && T.cast && T.cast.spread ? T.cast : null; }
 const _CB_SPREAD_SKIP = Object.freeze({ skip: true });
 function cardBattleSpreadAmt(f) {
@@ -34658,13 +34720,17 @@ function cardBattleHolds(a) {
     if (!T || _cb.phase !== "on" || !a)
         return false;
     if ((T.who === "act" && a === T.f) || (T.who === "foe" && a === T.a))
-        return !!T.walk || !!T.lost || !!T.pass || (T.who === "act" && T.kind === "ult" && !!T.shape && !a._fault) || (T.who === "act" && T.kind === "move" && typeof groundMoveIs === "function" && groundMoveIs(T.id));
+        return !!T.walk || !!T.lost || !!T.pass || (T.who === "act" && T.kind === "ult" && !!T.shape && !a._fault) || (T.who === "act" && T.kind === "move" && ((typeof groundMoveIs === "function" && groundMoveIs(T.id)) || (typeof rockMoveIs === "function" && rockMoveIs(T.id))));
     if (_cb.foes.indexOf(a) >= 0)
         return true;
     return a !== (typeof player !== "undefined" ? player : null) && _cbMine(a);
 }
 function _cbCdLeft(f, id) { const m = _cb.cd.get(f); return m && m[id] > 0 ? m[id] : 0; }
-function _cbNearest(from, list) { let best = null, bd = Infinity; for (const t of list) {
+function _cbNearest(from, list) { let best = null, bd = Infinity; if (typeof rockHid === "function" && list.some(rockHid)) {
+    const L = list.filter(t => !rockHid(t));
+    if (L.length)
+        list = L;
+} for (const t of list) {
     const d = Math.hypot(t.x - from.x, t.y - from.y);
     if (d < bd) {
         bd = d;
@@ -35020,6 +35086,8 @@ _cb.serums = [];
 function _cbChargeTurns(f, kind, id) {
     if (!f || kind === "ult" || !CARD_BATTLE.byClass || cardBattleEnergyOn())
         return 0;
+    if (kind === "move" && typeof rockOwnClock === "function" && rockOwnClock(id))
+        return 0;
     if (kind === "move" && typeof groundOwnClock === "function" && groundOwnClock(id))
         return 0;
     const m = kind === "move" ? _cbMv(id) : null, t = m ? _cbTurns(m.windup) : 1;
@@ -35031,7 +35099,7 @@ function _cbChargeTurns(f, kind, id) {
     return 0;
 }
 function _cbMv(id) { return (typeof techSecondMove === "function" && techSecondMove(id)) || (typeof MOVES !== "undefined" && MOVES[id]) || null; }
-function _cbCools(f, kind, id) { return kind === "move" && !!f && !(typeof equipCardAtkIs === "function" && equipCardAtkIs(id)) && (!CARD_BATTLE.byClass || _cbRole(f) !== "sniper" || (typeof groundOwnClock === "function" && groundOwnClock(id)) || (f.evolved === "hornshell" && id === "echo_pulse")); }
+function _cbCools(f, kind, id) { return kind === "move" && !!f && !(typeof equipCardAtkIs === "function" && equipCardAtkIs(id)) && (!CARD_BATTLE.byClass || _cbRole(f) !== "sniper" || (typeof groundOwnClock === "function" && groundOwnClock(id)) || (typeof rockOwnClock === "function" && rockOwnClock(id)) || (f.evolved === "hornshell" && id === "echo_pulse")); }
 function _cbRole(f) { const d = f && f.evolved && typeof evolvedDef === "function" ? evolvedDef(f) : null; return (d && d.role) || (f && f.role); }
 function cardBattleFlask(f, t) {
     if (!t || !t.isHazardTarget || t.dead || !t.solid || t.solid.kind !== "hazard_explosive" || !cardBattleActive() || !_cb.lay)
@@ -35475,6 +35543,16 @@ function _cbFoeCast(T, a, prey, w) {
         let aim = w.aim || null;
         if (aimK === "foe")
             aim = aim && _cbSquad().indexOf(aim) >= 0 ? aim : prey;
+        else if (aimK === "tile" && id === "tongue_grab" && typeof rockGrabNow === "function") {
+            const G = rockGrabNow(a, (aim && aim.who) || prey);
+            if (!G)
+                return false;
+            aim = G.target;
+            if (G.miss) {
+                _cb.miss = G.miss;
+                T.miss = true;
+            }
+        }
         else if (aimK === "tile") {
             const q = aim && aim.tile ? [aim.x, aim.y] : _cbSq(aim || prey), h = cardHex(q[0], q[1]);
             aim = { x: h[0], y: h[1], tile: true };
@@ -35511,6 +35589,8 @@ function _cbFoeCast(T, a, prey, w) {
         }
         T.cast = C;
         T.said = C;
+        if (typeof rockActed === "function")
+            rockActed(a, kind, id);
         if (typeof passivesAttackNote === "function")
             passivesAttackNote(a, C.target);
         a._nearestEnemy = S.main || C.target;
@@ -35826,6 +35906,8 @@ function _cbNextFoe() {
         }
         if (!T.walk) {
             a._cbAtkRound = _cb.round;
+            if (typeof rockActed === "function")
+                rockActed(a, "basic", null);
             if (typeof diceKitActed === "function") {
                 diceKitActed(a, "basic", a._dkPaid || []);
                 a._dkPaid = null;
@@ -37257,7 +37339,11 @@ function _cbOrder(f, kind, id, target) {
     const fl = kind === "basic" && target && target.isHazardTarget ? target : null;
     if (fl && !cardBattleFlask(f, fl))
         return false;
-    const foe = target && live.indexOf(target) >= 0 ? target : null, inReach = fl ? _cbCanHit(f, fl, "basic", null) : foe ? _cbCanHit(f, foe, kind === "chance" ? "basic" : kind, kind === "chance" ? null : id) : false;
+    const foe = target && live.indexOf(target) >= 0 ? target : null, grab = kind === "move" && typeof rockGrabWho === "function" ? rockGrabWho(id, foe ? (q => ({ x: q[0], y: q[1] }))(_cbSq(foe)) : target && target.tile ? target : null) : null, inReach = fl ? _cbCanHit(f, fl, "basic", null) : foe ? _cbCanHit(f, foe, kind === "chance" ? "basic" : kind, kind === "chance" ? null : id) : false;
+    if (kind === "move" && id === "tongue_grab" && (!grab || grab === f))
+        return say("DROP IT ON A FRIEND OR AN ENEMY");
+    if (foe && (aimK === "foe" || grab) && typeof rockHid === "function" && rockHid(foe))
+        return say("THAT IS JUST A ROCK \u00b7 IT CANNOT BE PICKED");
     const free2 = _cbFree2Now(f), paid = cardBattleEnergyOn() ? _cbEnPay(f, kind, id) : [];
     if (paid === null)
         return say(_cbEnWhy(f, kind, id));
@@ -37270,7 +37356,7 @@ function _cbOrder(f, kind, id, target) {
         }
     }
     const lock = _cbSpeedOn() && aimK === "tile" && foe && !fl ? (() => { const q = _cbSq(foe), h = cardHex(q[0], q[1]); return { x: h[0], y: h[1], tile: true }; })() : null;
-    _cb.orders.push({ f, kind, walkPath, walkFrom, id: kind === "move" || kind === "chance" ? id : null, target: kind === "walk" ? target : (lock || fl || foe || (aimK === "tile" && target && target.tile ? target : null)), aimK, inReach, paid, tc, free2, at: ++_cbSeq });
+    _cb.orders.push({ f, kind, walkPath, walkFrom, id: kind === "move" || kind === "chance" ? id : null, target: kind === "walk" ? target : (lock || fl || foe || (aimK === "tile" && target && target.tile ? target : null)), aimK, inReach, paid, tc, free2, grab, at: ++_cbSeq });
     if (free2)
         f._cbFree2--;
     const second = _cb.acted.has(f);
@@ -37712,7 +37798,7 @@ function _cbTierN(u) { const t = cardBattleSpeedTier(u); return t === "FAST" ? 2
 function cardBattleSpeedEdge(u) { return typeof equipSpeedEdge === "function" ? equipSpeedEdge(u) : { tie: false, tier: 0 }; }
 function cardBattleSpeedOrder() { return _cb.sqAll.map(s => ({ n: s.n, u: s.u, side: s.side, now: s === _cb.slot, done: !!s.done, word: s.word || null, pace: !!s.pace })); }
 function _cbSpeedClear() { _cb.moveWait = []; _cb.foePlan = new Map(); _cb.sq = []; _cb.sqAll = []; _cb.slot = null; _cb.sq0 = null; _cb.miss = null; _cb.chain = null; _cb.ticked = new Set(); _cb.trail = null; _cb.pass = null; }
-function _cbFoePreyOk(a, t) { return !!t && !t.dead && !(t.health <= 0) && !t._swallowedBy && !t.untargetable && (typeof circuitFoePrey !== "function" || circuitFoePrey(a, t)) && _cbSmokeOk(a, t); }
+function _cbFoePreyOk(a, t) { return !!t && !t.dead && !(t.health <= 0) && !t._swallowedBy && !t.untargetable && !(typeof rockHid === "function" && rockHid(t)) && (typeof circuitFoePrey !== "function" || circuitFoePrey(a, t)) && _cbSmokeOk(a, t); }
 function _cbFoePlan() {
     _cb.foePlan = new Map();
     const ours = _cbSquad();
@@ -38060,6 +38146,15 @@ function _cbSpeedOrder(o) {
                 miss = _cbRolls(f, target, cardBattleSingle(f, rk, rid) && (!C || !!C.attack), !!pass || _cbMovedSince(target), !!pass, rk);
         }
     }
+    if (o.grab && typeof rockGrabNow === "function") {
+        const G = rockGrabNow(f, o.grab);
+        if (!G)
+            return lost("ITS TARGET IS GONE");
+        target = G.target;
+        miss = G.miss;
+    }
+    if (atk && typeof rockActed === "function")
+        rockActed(f, rk, rid);
     _cb.miss = miss || null;
     if (atk && typeof diceKitActed === "function") {
         diceKitActed(f, rk, o.paid);
@@ -38104,6 +38199,8 @@ function _cbSpeedOrder(o) {
     if (!_cb.playing)
         return "next";
     if (!ok) {
+        if (atk && typeof rockActed === "function")
+            rockActed(f, rk, rid, true);
         _cb.miss = null;
         _cb.chain = null;
         _cb.pass = null;
@@ -38123,6 +38220,8 @@ function _cbSpeedOrder(o) {
     }
     const T = _cb.turn;
     if (atk && T && T.who === "act" && T.f === f && T.walk) {
+        if (typeof rockActed === "function")
+            rockActed(f, rk, rid, true);
         _cbEnRefundOnce(f, o.paid);
         _cb.miss = null;
         _cb.chain = null;
@@ -38203,7 +38302,7 @@ CARD_BATTLE.energy = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGI
 const ENERGY_HAND = { draw: 1, max: 6, boost: 0.1 };
 const ULT_COST_LEAST = 3;
 const ENERGY_COSTS = { quillstone: [2, 5], embercowl: [2, 6], thermite: [1, 5], electroskink: [2, 5], staticorb: [3, 5], thunderhead: [2, 5], hovershell: [1, 4], maw: [1, 4], rimestar: [2, 5], igloo: [2, 5], mimic: [3, 5], voidstar: [2, 6], gooproxy: [1, 4], jellyram: [2, 4], hornshell: [2, 5], hammerslug: [1, 5], seeper: [3, 5], rotshard: [1, 5], blightspider: [1, 5], sundew: [1, 5], shrub: [2, 4], coralcrab: [2, 4], hydrastone: [2, 6], tidestrider: [2, 5], divepod: [2, 5],
-    dustjaw: [2, 5], adobe: [2, 5], dustfeeler: [2, 5] };
+    dustjaw: [2, 5], adobe: [2, 5], dustfeeler: [2, 5], grindstone: [2, 5], capstone: [2, 5], amberlash: [2, 5] };
 function _cbEnFresh() { return { pool: [], used: [], hand: [], dull: [], on: new Map(), nw: new Map(), placed: false, draw: 0, made: {}, chips: [], order: [], at: 0 }; }
 _cb.en = _cbEnFresh();
 function cardBattleEnergyOn() { return CARD_BATTLE.energy === true && _cb.phase === "on"; }
@@ -41674,6 +41773,11 @@ function cardBattlePreview(f, kind, id, target) {
     if (S && !S.ok)
         return { text: S.why || "NOTHING TO HIT", ok: "no" };
     {
+        const rt = kind === "move" && typeof rockClockTell === "function" ? rockClockTell(id) : null;
+        if (rt)
+            return rt;
+    }
+    {
         const gt = kind === "move" && typeof groundClockTell === "function" ? groundClockTell(id) : null;
         if (gt)
             return gt;
@@ -42034,7 +42138,7 @@ function cardShapeDef(f, kind, id) {
     }
     return (typeof CARD_BATTLE !== "undefined" && CARD_BATTLE.spread && CARD_SPREAD_SHAPES[id] && typeof cardBattleSpreadOn === "function" && cardBattleSpreadOn(f, id) ? CARD_SPREAD_SHAPES[id] : null) || CARD_SHAPES[id] || CARD_SHAPES._basic;
 }
-function cardShapeAim(def) { return !def ? "foe" : def.tech || (def.ground && def.aim) ? def.aim : def.kind === "blast" || def.kind === "decoy" ? "tile" : def.kind === "ring" || def.self || def.all ? "any" : def.ult && !_CS_KINDS[def.kind] && typeof cardUltAim === "function" ? cardUltAim(def) : "foe"; }
+function cardShapeAim(def) { return !def ? "foe" : def.tech || ((def.ground || def.rock) && def.aim) ? def.aim : def.kind === "blast" || def.kind === "decoy" ? "tile" : def.kind === "ring" || def.self || def.all ? "any" : def.ult && !_CS_KINDS[def.kind] && typeof cardUltAim === "function" ? cardUltAim(def) : "foe"; }
 const _CS_KINDS = { one: 1, chain: 1, line: 1, zigzag: 1, fan: 1, swap: 1, blast: 1, decoy: 1, ring: 1 };
 function cardShapeFor(f, kind, id, aim) {
     const def = cardShapeDef(f, kind, id);
@@ -42050,6 +42154,8 @@ function cardShapeFor(f, kind, id, aim) {
     if (aimK === "tile" && !T)
         return bad("NO HEX");
     const q = E ? _csSq(E) : null;
+    if (aimK === "foe" && E && typeof rockHid === "function" && rockHid(E))
+        return bad("JUST A ROCK \u00b7 NOT A TARGET");
     if (def.ult && def.reach && (q || T) && !(E && typeof cardBattlePassCast === "function" && cardBattlePassCast(f, E))) {
         const P = q || T;
         if (Math.hypot(P[0] - A[0], P[1] - A[1]) > V(def.reach) + 0.05)
@@ -42219,7 +42325,7 @@ function cardShapeFor(f, kind, id, aim) {
                 return bad("NO ENEMY IN ITS HEXES");
             break;
         }
-        default: return def.ground && def.aim && typeof groundMoveShape === "function" ? groundMoveShape(def, S, { f, A, foes, E, T, q, V, bad }) : def.tech && typeof techSecondShape === "function" ? techSecondShape(def, S, { f, A, foes, E, T, q, V, bad }) : def.ult && typeof cardUltShape === "function" ? cardUltShape(def, S, { f, A, foes, E, T, q, V, bad }) : null;
+        default: return def.rock && !def.ult && typeof rockMoveShape === "function" ? rockMoveShape(def, S, { f, A, foes, E, T, q, V, bad }) : def.ground && def.aim && typeof groundMoveShape === "function" ? groundMoveShape(def, S, { f, A, foes, E, T, q, V, bad }) : def.tech && typeof techSecondShape === "function" ? techSecondShape(def, S, { f, A, foes, E, T, q, V, bad }) : def.ult && typeof cardUltShape === "function" ? cardUltShape(def, S, { f, A, foes, E, T, q, V, bad }) : null;
     }
     S.maskSet = new Set(S.mask);
     return S;
@@ -42315,8 +42421,11 @@ function cardShapeFace(f, kind, id) {
             target = n > 24 ? "Within " + r + " hexes of it" : "The " + n + " hexes round it";
             break;
         }
-        default: if (def.tech)
-            target = def.target || "";
+        default:
+            if (def.rock)
+                target = rockMoveTarget(def.kind);
+            if (def.tech)
+                target = def.target || "";
     }
     const key = kind === "basic" ? (def === CARD_SHAPES._corrodeShot ? "_corrodeShot" : null) : id, sp = kind === "move" && CARD_BATTLE.spread && typeof cardBattleSpreadOn === "function" && cardBattleSpreadOn(f, id);
     let fx = sp ? _csSpreadSays(f, id) : key && CARD_SAYS[key] ? CARD_SAYS[key](f) : kind === "basic" ? _csEveryday(f) : "";
@@ -42417,6 +42526,8 @@ function cardShapeFire(f, id, S) {
         return techSecondFire(f, id, S);
     if (typeof groundMoveIs === "function" && groundMoveIs(id))
         return groundMoveFire(f, id, S);
+    if (typeof rockMoveIs === "function" && rockMoveIs(id))
+        return rockMoveFire(f, id, S);
     if (typeof equipCardAtkIs === "function" && equipCardAtkIs(id))
         return equipCardAtkFire(f, id, S);
     const mv = typeof MOVES !== "undefined" ? MOVES[id] : null;
@@ -42670,6 +42781,8 @@ function cardShapeStays(at) {
         return;
     if (typeof techSecondTurn === "function")
         techSecondTurn(at);
+    if (typeof rockTurn === "function")
+        rockTurn(at);
     if (typeof groundTurn === "function")
         groundTurn(at);
     const f0 = _cbF();
@@ -43132,7 +43245,7 @@ function cardUltFire(f, S, T) {
     let fired = false;
     S.stage = "aim";
     try {
-        fired = def.kind === "net" ? _cuNet(f, S) : def.fault ? _cuFault(f, S) : def.ground && typeof groundUltFire === "function" ? groundUltFire(f, S) : (typeof followerUltFire === "function" ? followerUltFire(f) : false);
+        fired = def.kind === "net" ? _cuNet(f, S) : def.fault ? _cuFault(f, S) : def.ground && typeof groundUltFire === "function" ? groundUltFire(f, S) : def.rock && typeof rockUltFire === "function" ? rockUltFire(f, S) : (typeof followerUltFire === "function" ? followerUltFire(f) : false);
     }
     finally {
         S.stage = "area";
@@ -45163,6 +45276,394 @@ function groundCacheDig(s, f) {
     return true;
 }
 ;
+/* js/rockmoves.js */
+const ROCK_MOVES = {
+    moves: { breathe_in: true, stone_ring: true, tongue_grab: true },
+    breath: { len: 3, cos: 0.5, pull: 2, teeth: 0.4 },
+    ring: { turns: 3 },
+    grab: { reach: 4 },
+    chew: 0.06,
+    charge: { most: 2, each: 0.5 },
+    frenzy: { reach: 12, mult: 2 }, beam: { reach: 12, mult: 2 },
+    sweep: { reach: 4, len: 4, cos: 0, push: 2, mult: 2 },
+    ult: { grindstone: "frenzy", capstone: "beam", amberlash: "sweep" },
+    life: { breath: 40, grab: 34, frenzy: 48, beam: 46, sweep: 44, teeth: 30, fade: 24, hold: 1e5 },
+    col: { stone: "#9fb0bd", amber: "#ffb74a", heal: "#7dff9a" },
+};
+const _rk = { rings: [] };
+const DMG_HIT_FRENZY = Object.freeze({ which: "special", stat: "atk", type: "crushing" }), DMG_HIT_SWEEP = Object.freeze({ which: "special", stat: "atk", type: "slashing" }), DMG_HIT_GREATBEAM = Object.freeze({ which: "special", stat: "sp", type: "elemental" });
+function rockMoveIs(id) { return !!id && ROCK_MOVES.moves[id] === true; }
+function rockMoveReach(id) { return id === "breathe_in" ? ROCK_MOVES.breath.len : id === "tongue_grab" ? ROCK_MOVES.grab.reach : id === "stone_ring" ? 1 : undefined; }
+function rockOwnClock(id) { return id === "stone_ring" || id === "tongue_grab"; }
+function rockClockTell(id) { return id === "stone_ring" ? { text: "CIRCLES AT ONCE", ok: "now" } : id === "tongue_grab" ? { text: "GRABS AT ONCE", ok: "now" } : null; }
+function rockUltIs(f) { return !!(f && f.evolved && ROCK_MOVES.ult[f.evolved]); }
+function _rkOn() { return typeof _cb !== "undefined" && _cb.phase === "on"; }
+function _rkF() { return typeof frame !== "undefined" ? frame : 0; }
+function _rkShare() { return typeof CARD_SPREAD !== "undefined" && CARD_SPREAD.share > 0 ? CARD_SPREAD.share : 0.6; }
+function _rkWord(a, text, col) { if (a && typeof floatingTexts !== "undefined")
+    floatingTexts.push({ world: true, x: a.x, y: a.y, text, color: col, size: 13, life: 50, vy: -0.04 }); }
+function _rkFx(e) { if (typeof elementEffects === "undefined")
+    return null; e._rk = true; e.element = "rock"; if (!e.color)
+    e.color = ROCK_MOVES.col.amber; elementEffects.push(e); return e; }
+function _rkLog(u, words) { if (typeof _cbLogAdd === "function")
+    _cbLogAdd(_cbLogName(u) + " · " + words, u && u.isRival ? "foe" : "you"); }
+function _rkSide(by, fn, x) { return typeof sideActOn === "function" ? sideActOn(by, fn, x) : fn(x); }
+function _rkUp(a) { return !!a && !a.dead && a.health > 0; }
+CARD_SHAPES.breathe_in = { kind: "breath", rock: true };
+CARD_SHAPES.stone_ring = { kind: "stones", self: true, rock: true };
+CARD_SHAPES.tongue_grab = { kind: "grab", aim: "tile", rock: true };
+if (typeof _CS_FACE_ICON !== "undefined")
+    Object.assign(_CS_FACE_ICON, { breath: "fan", stones: "ring", grab: "one" });
+CARD_ULTS.grindstone = { kind: "line", reach: () => ROCK_MOVES.frenzy.reach, len: () => ROCK_MOVES.frenzy.reach, toWall: true, rock: true, ult: true };
+CARD_ULTS.capstone = { kind: "line", reach: () => ROCK_MOVES.beam.reach, len: () => ROCK_MOVES.beam.reach, toWall: true, rock: true, ult: true };
+const _RK_SWEEP = { waves: 1, step: 0, len: ROCK_MOVES.sweep.len, cos: ROCK_MOVES.sweep.cos }, _RK_BREATH = { waves: 1, step: 0, len: ROCK_MOVES.breath.len, cos: ROCK_MOVES.breath.cos };
+CARD_ULTS.amberlash = { kind: "cone", reach: () => ROCK_MOVES.sweep.reach, wave: () => _RK_SWEEP, rock: true, ult: true };
+function _rkAt(x, y) { const k = cardHexKey(x, y); for (const a of _cb.slots.keys()) {
+    if (!_rkUp(a) || _cb.out.has(a) || a._swallowedBy || (typeof player !== "undefined" && a === player))
+        continue;
+    const s = _cbSq(a);
+    if (cardHexKey(s[0], s[1]) === k)
+        return a;
+} return null; }
+function rockMoveShape(def, S, C) {
+    const { f, A, foes, T, bad } = C;
+    if (def.kind === "breath")
+        return cardUltShape({ kind: "cone", wave: () => _RK_BREATH }, S, C);
+    if (def.kind === "stones") {
+        S.hit = cardHexDisc(A[0], A[1], 1.05, true).filter(c => _csFloor(c[0], c[1]));
+        S.mask = _csOn(foes, S.hit);
+        S.aim = S.mask.slice();
+        S.maskSet = new Set(S.mask);
+        return S;
+    }
+    if (def.kind !== "grab")
+        return null;
+    if (Math.hypot(T[0] - A[0], T[1] - A[1]) > ROCK_MOVES.grab.reach + _cbReachBonus(f, "move") + 0.05)
+        return bad("OUT OF ITS REACH");
+    const who = _rkAt(T[0], T[1]);
+    if (!who || who === f)
+        return bad("NOBODY THERE TO GRAB");
+    if (!_csSees(A[0], A[1], T[0], T[1]))
+        return bad("IT CANNOT SEE THERE");
+    const foe = foes.indexOf(who) >= 0;
+    if (!foe && cardBattleAllies().indexOf(who) < 0)
+        return bad("NOBODY THERE TO GRAB");
+    if (foe && rockHid(who))
+        return bad("JUST A ROCK · NOT A TARGET");
+    S.tile = T;
+    S.hit = [T];
+    S.links = [[A, T]];
+    S.main = foe ? who : null;
+    S.friend = foe ? null : who;
+    S.mask = foe ? [who] : [];
+    S.aim = [{ x: T[0], y: T[1], _csTile: true }];
+    S.maskSet = new Set(S.mask);
+    return S;
+}
+function rockGrabWho(id, target) { return id === "tongue_grab" && target ? _rkAt(target.x, target.y) : null; }
+function rockGrabNow(f, who) {
+    if (!_rkUp(who) || _cb.out.has(who))
+        return null;
+    const s = _cbSq(who), h = cardHex(s[0], s[1]), foe = cardBattleStrikeList().indexOf(who) >= 0;
+    return { target: { x: h[0], y: h[1], tile: true }, miss: foe && _cbCanHit(f, who, "move", "tongue_grab") ? _cbRolls(f, who, true, _cbMovedSince(who), false, "move") : null };
+}
+function rockMoveFire(f, id, S) {
+    if (!f || !S || !S.ok || !_rkOn())
+        return false;
+    const L = ROCK_MOVES.life, q = _cbSq(f);
+    if (id === "breathe_in") {
+        const hit = S.mask.filter(cardBattleStrikeOk);
+        if (!hit.length)
+            return false;
+        _rkFx({ type: "rockbreath", by: f, x: f.x, y: f.y, hexes: S.hit.map(c => [c[0], c[1]]), from: hit.map(a => [a.x, a.y]), color: ROCK_MOVES.col.stone, radius: ROCK_MOVES.breath.len, life: L.breath, maxLife: L.breath });
+        hit.sort((a, b) => _cbHexDist(f, a) - _cbHexDist(f, b));
+        for (const a of hit) {
+            cardBattleSpreadBlow(a, f, f.element || "rock");
+            if (_rkUp(a))
+                cardBattlePull(a, q[0], q[1], ROCK_MOVES.breath.pull);
+        }
+        f._rkTeeth = { round: _cb.round, on: hit };
+        return true;
+    }
+    if (id === "stone_ring") {
+        for (const R of _rk.rings)
+            if (R.by === f) {
+                R.left = 0;
+                _rkFade(R);
+            }
+        const R = { by: f, left: ROCK_MOVES.ring.turns, hit: new Map(), fx: null };
+        R.fx = _rkFx({ type: "stonering", by: f, x: f.x, y: f.y, color: ROCK_MOVES.col.stone, radius: 1, life: L.hold, maxLife: L.hold });
+        _rk.rings = _rk.rings.filter(o => o.left > 0);
+        _rk.rings.push(R);
+        _rkRingHits(R);
+        return true;
+    }
+    if (id === "tongue_grab") {
+        const foe = S.main, who = foe || S.friend;
+        if (!_rkUp(who))
+            return false;
+        _rkFx({ type: "tonguegrab", by: f, on: who, fx: f.x, fy: f.y, x: who.x, y: who.y, friend: !foe, radius: 0.5, life: L.grab, maxLife: L.grab });
+        if (foe)
+            cardBattleSpreadBlow(foe, f, f.element || "rock");
+        if (_rkUp(who))
+            cardBattlePull(who, q[0], q[1], ROCK_MOVES.grab.reach, !foe);
+        _rkLog(f, (foe ? "GRABS " : "PULLS IN ") + _cbLogName(who));
+        return true;
+    }
+    return false;
+}
+function _rkRingFoes(R) { return R.by && R.by.isRival ? (_cb.squad || []).filter(a => _rkUp(a) && !a._swallowedBy && !a.untargetable) : _cb.foes.filter(_cbFoeOk); }
+function _rkRingHit(R, a) {
+    if (!(R.left > 0) || !_rkUp(R.by) || !_rkUp(a) || R.by._swallowedBy || R.hit.get(a) === _cb.round)
+        return;
+    R.hit.set(a, _cb.round);
+    if (R.fx) {
+        R.fx.hitAt = _rkF();
+        R.fx.hx = a.x;
+        R.fx.hy = a.y;
+    }
+    _rkSide(R.by, () => cardBattleSpreadBlow(a, R.by, R.by.element || "rock"));
+}
+function _rkRingHits(R) { for (const a of _rkRingFoes(R))
+    if (_cbHexDist(R.by, a) <= 1)
+        _rkRingHit(R, a); }
+function _rkFade(R) { if (R.fx)
+    R.fx.life = Math.min(R.fx.life, ROCK_MOVES.life.fade); }
+function rockStep(u, c) {
+    if (!_rkOn() || !_rk.rings.length || !u || !c)
+        return;
+    for (const R of _rk.rings) {
+        const q = _cbSq(R.by);
+        if (u === R.by) {
+            for (const a of _rkRingFoes(R)) {
+                const s = _cbSq(a);
+                if (Math.hypot(s[0] - c[0], s[1] - c[1]) < 1.2)
+                    _rkRingHit(R, a);
+            }
+        }
+        else if (Math.hypot(q[0] - c[0], q[1] - c[1]) < 1.2 && _rkRingFoes(R).indexOf(u) >= 0)
+            _rkRingHit(R, u);
+    }
+}
+function rockTurn(at) {
+    if (typeof _cb === "undefined")
+        return;
+    if (at === "end") {
+        for (const R of _rk.rings)
+            _rkFade(R);
+        _rk.rings = [];
+        for (const a of (_cb.squad || []).concat(_cb.foes || []))
+            if (a)
+                _rkForget(a);
+        return;
+    }
+    if (at !== "you")
+        return;
+    for (const R of _rk.rings) {
+        if (--R.left <= 0 || !_rkUp(R.by)) {
+            R.left = 0;
+            _rkFade(R);
+        }
+        else
+            _rkRingHits(R);
+    }
+    _rk.rings = _rk.rings.filter(R => R.left > 0);
+}
+function _rkForget(a) { a._rkCharge = 0; a._rkHid = false; a._rkActR = 0; a._rkBeam = false; a._rkTeeth = null; }
+function rockActed(f, kind, id, undo) {
+    if (!f || !ROCK_MOVES.ult[f.evolved])
+        return;
+    if (undo) {
+        f._rkActR = 0;
+        f._rkBeam = false;
+        return;
+    }
+    f._rkActR = _cb.round;
+    if (f.evolved === "capstone")
+        f._rkBeam = kind === "basic" || kind === "ult";
+    if (f._rkHid)
+        rockOut(f);
+}
+function rockOutMult(src, hit) { return src && src.evolved === "capstone" && src._rkCharge > 0 && hit && (hit.which === "main" || hit.which === "special") && _rkOn() ? 1 + ROCK_MOVES.charge.each * src._rkCharge : 1; }
+const _RK_TEETH = Object.freeze({ which: "alt", stat: "atk", type: "crushing", chew: true });
+function rockChewed(src, hit) { if (src.evolved !== "grindstone" || src.dead || !hit || !(hit.which === "main" || hit.which === "special" || hit.chew) || typeof healUnit !== "function")
+    return; healUnit(src, Math.max(1, Math.round((src.maxHealth || 0) * ROCK_MOVES.chew)), src); }
+function rockHid(u) { if (!u || !u._rkHid || !_rkOn())
+    return false; const L = _cb.foes.indexOf(u) >= 0 ? _cb.foes : _cb.squad || []; return L.some(a => a !== u && _rkUp(a) && !a._rkHid && !a._swallowedBy && !_cb.out.has(a)); }
+function rockOut(u) { if (!u || !u._rkHid)
+    return; u._rkHid = false; if (_rkOn()) {
+    _rkLog(u, "OUT OF HIDING");
+    _rkWord(u, "FOUND", ROCK_MOVES.col.amber);
+} }
+function rockSlotEnd(u) {
+    if (!u)
+        return;
+    if (u._rkBeam) {
+        u._rkBeam = false;
+        if (u._rkCharge > 0) {
+            u._rkCharge = 0;
+            _rkLog(u, "CRYSTAL CHARGES SPENT");
+        }
+    }
+    const B = u._rkTeeth;
+    u._rkTeeth = null;
+    if (!B || B.round !== _cb.round || !_rkUp(u) || !_rkOn())
+        return;
+    const s = cardBattleSpreadAmt(u), amt = s.amount / _rkShare() * ROCK_MOVES.breath.teeth;
+    _rkSide(u, () => {
+        for (const a of B.on)
+            if (_rkUp(a) && _cbHexDist(u, a) <= 1) {
+                _rkFx({ type: "rockchew", by: u, x: a.x, y: a.y, color: ROCK_MOVES.col.stone, radius: 0.5, life: ROCK_MOVES.life.teeth, maxLife: ROCK_MOVES.life.teeth });
+                applyDamage(a, amt, u, u.element || "rock", false, false, _RK_TEETH);
+            }
+    });
+}
+function rockRoundEnd() {
+    if (!_rkOn())
+        return;
+    for (const u of _psSquad().concat(_psFoes())) {
+        const idle = u._rkActR !== _cb.round;
+        if (u.evolved === "capstone" && idle && (u._rkCharge || 0) < ROCK_MOVES.charge.most) {
+            u._rkCharge = (u._rkCharge || 0) + 1;
+            _rkLog(u, "CRYSTAL CHARGE " + u._rkCharge + " OF " + ROCK_MOVES.charge.most);
+            _rkWord(u, "CHARGE " + u._rkCharge, ROCK_MOVES.col.amber);
+        }
+        if (u.evolved === "amberlash") {
+            if (_psMoved(u))
+                rockOut(u);
+            else if (idle && !u._rkHid) {
+                u._rkHid = true;
+                _rkLog(u, "JUST A ROCK · NOT A TARGET");
+                _rkWord(u, "JUST A ROCK", ROCK_MOVES.col.stone);
+            }
+        }
+    }
+}
+function rockUltFire(f, S) {
+    if (!f || !S || !S.ok || !_rkOn() || !(f.ultimateCharge >= 100) || !rockUltIs(f))
+        return false;
+    const k = ROCK_MOVES.ult[f.evolved], C = ROCK_MOVES[k], L = ROCK_MOVES.life[k], hit = S.mask.filter(cardBattleStrikeOk), q = S.A;
+    if (!hit.length)
+        return false;
+    f.ultimateCharge = 0;
+    const amt = (f.power || 10) * C.mult, x0 = f.x, y0 = f.y;
+    const far = S.hit.slice().sort((a, b) => Math.hypot(b[0] - q[0], b[1] - q[1]) - Math.hypot(a[0] - q[0], a[1] - q[1]));
+    const at = hit.map(a => [a.x, a.y]), blow = h => { for (const a of hit)
+        applyDamage(a, amt, f, f.element || "rock", false, false, h); };
+    if (k === "frenzy") {
+        blow(DMG_HIT_FRENZY);
+        const taken = _tsTaken(f);
+        for (const c of cardUltWalls())
+            taken.add(cardHexKey(c[0], c[1]));
+        const to = far.find(c => !taken.has(cardHexKey(c[0], c[1])));
+        if (to) {
+            _cb.slots.set(f, { x: to[0], y: to[1] });
+            f.x = to[0];
+            f.y = to[1];
+            if (Number.isFinite(f.visualX)) {
+                f.visualX = f.x;
+                f.visualY = f.y;
+            }
+            rockStep(f, to);
+        }
+        _rkFx({ type: "rockfrenzy", by: f, fx: x0, fy: y0, x: f.x, y: f.y, hits: at, color: ROCK_MOVES.col.stone, radius: 1, life: L, maxLife: L });
+    }
+    else if (k === "beam") {
+        blow(DMG_HIT_GREATBEAM);
+        const e = far[0] || q;
+        _rkFx({ type: "greatbeam", by: f, fx: x0, fy: y0, x: e[0], y: e[1], hits: at, charge: f._rkCharge || 0, radius: 1, life: L, maxLife: L });
+    }
+    else {
+        blow(DMG_HIT_SWEEP);
+        hit.sort((a, b) => _cbHexDist(f, b) - _cbHexDist(f, a));
+        for (const a of hit)
+            if (_rkUp(a)) {
+                const s = _cbSq(a), d = Math.hypot(s[0] - q[0], s[1] - q[1]) || 1;
+                cardBattlePush(a, (s[0] - q[0]) / d, (s[1] - q[1]) / d, C.push);
+            }
+        const m = S.main ? _csSq(S.main) : far[0];
+        _rkFx({ type: "tonguesweep", by: f, x: x0, y: y0, ang: Math.atan2(m[1] - q[1], m[0] - q[0]), hits: at, radius: C.len, life: L, maxLife: L });
+    }
+    if (typeof _ultSay === "function")
+        _ultSay(f, FORM_ULTIMATES[f.evolved].name.toUpperCase(), ROCK_MOVES.col.amber);
+    return true;
+}
+function _rkRt(f, r, cos, wide, amt, hit, e) {
+    if (!f || typeof _evoFoesSeen !== "function" || typeof applyDamage !== "function" || (typeof cardBattleActive === "function" && cardBattleActive()))
+        return false;
+    const seen = _evoFoesSeen(f.x, f.y, r), t = _evoNearest(f.x, f.y, seen);
+    if (!t)
+        return false;
+    const L = Math.hypot(t.x - f.x, t.y - f.y) || 1, ux = (t.x - f.x) / L, uy = (t.y - f.y) / L;
+    const on = seen.filter(a => { if (a === t)
+        return true; if (wide < 0)
+        return false; const dx = a.x - f.x, dy = a.y - f.y, d = Math.hypot(dx, dy) || 1, s = dx * ux + dy * uy; return wide > 0 ? s >= 0 && Math.abs(dx * uy - dy * ux) <= wide : s / d >= cos; });
+    f.dirX = ux;
+    f.dirY = uy;
+    f.state = "attack";
+    f.attackAnim = 0;
+    const at = on.map(a => [a.x, a.y]);
+    for (const a of on)
+        applyDamage(a, amt, f, "rock", false, false, hit);
+    _rkFx(Object.assign({ by: f, x: f.x, y: f.y, fx: f.x, fy: f.y, from: at, hits: at, ang: Math.atan2(uy, ux), radius: r }, e, e.far ? { x: f.x + ux * r, y: f.y + uy * r } : e.type === "tonguegrab" ? { x: t.x, y: t.y } : null));
+    return true;
+}
+function _rkAlt(f) { const st = f.stats || {}; return (f.role === "sniper" ? (st.specialAttack || 10) * 0.5 : (st.attack || 10) * 0.5) * _rkShare(); }
+function rockMoveRt(f, id) {
+    const L = ROCK_MOVES.life, sig = () => { f._sigAt = _rkF(); f._sigCd = moveWindupFrames(id); return true; };
+    if (id === "breathe_in")
+        return _rkRt(f, ROCK_MOVES.breath.len, ROCK_MOVES.breath.cos, 0, _rkAlt(f), DMG_HIT_ALT, { type: "rockbreath", color: ROCK_MOVES.col.stone, life: L.breath, maxLife: L.breath }) && sig();
+    if (id === "stone_ring")
+        return _rkRt(f, 1.6, -1, 0, _rkAlt(f), DMG_HIT_ALT, { type: "stonering", color: ROCK_MOVES.col.stone, radius: 1, life: 60, maxLife: 60 }) && sig();
+    return _rkRt(f, ROCK_MOVES.grab.reach, 1, -1, _rkAlt(f), DMG_HIT_ALT, { type: "tonguegrab", life: L.grab, maxLife: L.grab }) && sig();
+}
+function rockUltRt(f) {
+    if (!rockUltIs(f) || !(f.ultimateCharge >= 100))
+        return false;
+    const k = ROCK_MOVES.ult[f.evolved], L = ROCK_MOVES.life[k], amt = (f.power || 10) * ROCK_MOVES[k].mult;
+    const ok = k === "sweep" ? _rkRt(f, 4, 0, 0, amt, DMG_HIT_SWEEP, { type: "tonguesweep", life: L, maxLife: L }) : _rkRt(f, 6, 0, 0.6, amt, k === "beam" ? DMG_HIT_GREATBEAM : DMG_HIT_FRENZY, { type: k === "beam" ? "greatbeam" : "rockfrenzy", far: true, still: true, life: L, maxLife: L });
+    if (ok) {
+        f.ultimateCharge = 0;
+        if (typeof _ultSay === "function")
+            _ultSay(f, FORM_ULTIMATES[f.evolved].name.toUpperCase(), ROCK_MOVES.col.amber);
+    }
+    return ok;
+}
+CARD_SAYS.breathe_in = () => _csKw("PULL") + " " + _csN(ROCK_MOVES.breath.pull + " hexes") + ", " + _csN(Math.round(_rkShare() * 100) + "%") + " of its basic hit. At its teeth: " + _csN(Math.round((_rkShare() + ROCK_MOVES.breath.teeth) * 100) + "%") + ".";
+CARD_SAYS.stone_ring = () => "<<For " + _csN(ROCK_MOVES.ring.turns + " turns") + ":>> an enemy next to it takes " + _csN(Math.round(_rkShare() * 100) + "%") + " of its basic hit, once a turn.";
+CARD_SAYS.tongue_grab = () => _csKw("PULL") + " a friend or an enemy to its side. An enemy takes " + _csN(Math.round(_rkShare() * 100) + "%") + " of its basic hit.";
+CARD_ULT_SAYS.grindstone = () => "A line, wall to wall · Grinds every enemy in the line, and ends on the far side.";
+CARD_ULT_SAYS.capstone = () => "A line, wall to wall · One huge beam hits every enemy in the line.";
+CARD_ULT_SAYS.amberlash = () => "Half circle, " + ROCK_MOVES.sweep.len + " deep · Hits every enemy in it. " + _cuK("PUSH") + " " + _cuN(ROCK_MOVES.sweep.push + " hexes") + " back.";
+function rockMoveTarget(kind) { return kind === "breath" ? "A cone " + ROCK_MOVES.breath.len + " hexes deep" : kind === "stones" ? "The 6 hexes round it" : kind === "grab" ? "Anyone in " + ROCK_MOVES.grab.reach + " hexes" : ""; }
+function rockMoveRows(id) {
+    const p = Math.round(_rkShare() * 100) + "% of its basic hit", C = ROCK_MOVES;
+    if (id === "breathe_in")
+        return [["IN A CARD BATTLE", "every enemy in a cone " + C.breath.len + " hexes deep is dragged " + C.breath.pull + " hexes closer: " + p + ", and " + Math.round(C.breath.teeth * 100) + "% more to each that ends up next to it"], ["EFFECT", "It breathes in, and whoever is in front of it is pulled toward its teeth"]];
+    if (id === "stone_ring")
+        return [["IN A CARD BATTLE", "for " + C.ring.turns + " turns each enemy next to it, or that comes next to it, takes " + p + ", once a turn; the stones move with it"], ["EFFECT", "Rocks circle it and strike enemies that come close"]];
+    if (id === "tongue_grab")
+        return [["IN A CARD BATTLE", "a friend or an enemy within " + C.grab.reach + " hexes is pulled to its side; an enemy takes " + p + ", a friend is not hurt"], ["EFFECT", "Its tongue wraps someone and pulls them in"]];
+    return [];
+}
+function rockUltRows(a) {
+    if (!rockUltIs(a))
+        return null;
+    const k = ROCK_MOVES.ult[a.evolved], C = ROCK_MOVES[k], cost = typeof ENERGY_COSTS !== "undefined" && ENERGY_COSTS[a.evolved] ? ENERGY_COSTS[a.evolved][1] : null;
+    return [["WHERE", k === "sweep" ? "a half circle in front of it, " + C.len + " hexes deep" : "a straight line from it across the field"], ["DAMAGE", "×" + C.mult + " its power to each enemy" + (k === "beam" ? ", more with CRYSTAL CHARGES" : "")],
+        ["EFFECT", k === "frenzy" ? "it ends on the last free hex of the line, and heals a little for each enemy it grinds" : k === "beam" ? "a beam cannot be blocked" : "each is pushed " + C.push + " hexes back"]].concat(cost !== null ? [["ENERGY", cost + " in a card battle"]] : []);
+}
+function rockAbilityInfo(a) {
+    const id = a && a.evolved, C = ROCK_MOVES;
+    if (id === "grindstone")
+        return { h: "ABILITY · CHEWS ITS ARMOR BACK", note: "Each time it chews an enemy it heals a little.", rows: [["HEALS", Math.round(C.chew * 100) + "% of its health an enemy: its everyday chew, its teeth in BREATHE IN, its FEEDING FRENZY"]] };
+    if (id === "capstone")
+        return { h: "ABILITY · CRYSTAL CHARGES", note: "In a card battle: a turn without attacking stores a charge. Its next beam uses them all.", rows: [["EACH CHARGE", "+" + Math.round(C.charge.each * 100) + "% damage, " + C.charge.most + " charges at most"], ["BEAMS", "its everyday beam and its GREAT BEAM"]] };
+    if (id === "amberlash")
+        return { h: "ABILITY · JUST A ROCK", note: "In a card battle: after a turn without moving or attacking, enemies take it for a rock and do not target it.", rows: [["STILL HURT BY", "attacks that cover an area or a line with its hex in it"], ["COMES OUT", "when it is hurt, moves or attacks; the last one of its side cannot hide"]] };
+    return null;
+}
+;
 /* js/passives.js */
 const FORM_PASSIVES = {
     maw: [{ name: "COLD SNAP", rule: "Enemies next to it when the round begins MOVE 1 hex fewer that round (never under 1). With SLOWED, only the worse of the two counts." }],
@@ -45190,6 +45691,9 @@ const FORM_PASSIVES = {
     sundew: [{ name: "NECTAR DRIP", rule: "An ally ending a MOVE next to it heals 1 (once per ally a round)." }],
     shrub: [{ name: "BRAMBLE LINE", rule: "An enemy crossing a hex next to it during a MOVE loses 1 hex of that move (once per enemy)." }],
     coralcrab: [{ name: "ROOTED GROUND", rule: "Allies next to it cannot be pushed." }],
+    grindstone: [{ name: "CHEWS ITS ARMOR BACK", rule: "Each time it chews an enemy (its Basic, its teeth in BREATHE IN, its Ultimate) it heals 6% of its health." }],
+    capstone: [{ name: "CRYSTAL CHARGES", rule: "A round without attacking stores a charge, 2 at most. Its next beam (Basic or Ultimate) is 50% stronger for each and uses them all." }],
+    amberlash: [{ name: "JUST A ROCK", rule: "After a round without moving or attacking, enemies take it for a rock and cannot pick it as a target. Attacks that cover an area or a line still hit it. It comes out when it is hurt, moves or attacks. The last one of its side cannot hide." }],
 };
 function passiveOf(u) { const id = typeof u === "string" ? u : u && u.evolved; return (id && FORM_PASSIVES[id]) || null; }
 function passiveText(u) { const P = passiveOf(u); return P ? P.map(p => p.name + ": " + p.rule).join(" ") : "PASSIVE · NONE"; }
@@ -45266,6 +45770,8 @@ function passivesStepCost(u, x, y, used) {
 function passivesStep(u, c) {
     if (!_psOn() || !u || !c)
         return;
+    if (typeof rockStep === "function")
+        rockStep(u, c);
     if (u.evolved === "electroskink")
         for (const e of _psEnemies(u)) {
             const q = _cbSq(e);
@@ -45371,6 +45877,8 @@ function passivesWakeBlocks(at) { return !!at && at._psWakeR === _cb.round && _p
 function passivesAttackNote(u, target) { if (u && u.evolved === "embercowl")
     _ps.emberPend = { u, target: target || null, round: _cb.round }; }
 function passivesSlotEnd(u) {
+    if (typeof rockSlotEnd === "function")
+        rockSlotEnd(u);
     const P = _ps.emberPend;
     if (!P || P.u !== u)
         return;
@@ -45435,7 +45943,8 @@ function passivesPushRefuse(t, own) {
     return false;
 }
 function passivesPushTiles(src, tiles, to) { return src && src.evolved === "hydrastone" && !to ? tiles + 1 : tiles; }
-function passivesOutMult(src) { return src && src.evolved === "jellyram" && src._psJellyUntil >= _cb.round && _psOn() ? PASSIVES.jellyMult : 1; }
+function passivesOutMult(src, hit) { if (src && src.evolved === "capstone" && typeof rockOutMult === "function")
+    return rockOutMult(src, hit); return src && src.evolved === "jellyram" && src._psJellyUntil >= _cb.round && _psOn() ? PASSIVES.jellyMult : 1; }
 function passivesNoMove(u) { return !!u && !_psMoved(u); }
 function passivesConductive(f) { if (!f || f.element === "electric")
     return false; return _psAllies(f).some(a => a !== f && a.evolved === "hovershell" && _psAdj(a, f)); }
@@ -45464,6 +45973,8 @@ function passivesGroundingRodPlayer(E) {
 function passivesRoundEnd() {
     if (!_psOn())
         return;
+    if (typeof rockRoundEnd === "function")
+        rockRoundEnd();
     if (typeof _ts !== "undefined")
         for (const Z of _ts.zones) {
             if (Z.k !== "goo" || !(Z.left > 0) || Z._psGooExt)
@@ -63955,7 +64466,7 @@ function circuitEnergyGive(a, el, n) { const R = _ccRob(); if (!R || !a || a.dea
 } const k = Math.max(0, n | 0); for (let i = 0; i < k; i++)
     L.push(el); if (k && typeof diceKitEnergy === "function")
     diceKitEnergy(a, el); return k; }
-const CIRCUIT_CAST = { ultMin: 2, moveMin: 2, oneMin: 1, near: 3, never: { tunnel: 1 }, neverUlt: { dustjaw: 1, dustfeeler: 1 }, empty: { self: 1, copies: 1, fort: 1, decoy: 1, wall: 1, area: 1, spot: 1 } };
+const CIRCUIT_CAST = { ultMin: 2, moveMin: 2, oneMin: 1, near: 3, never: { tunnel: 1 }, neverUlt: { dustjaw: 1, dustfeeler: 1 }, empty: { self: 1, copies: 1, fort: 1, decoy: 1, wall: 1, area: 1, spot: 1, stones: 1 } };
 function _ccShape(a, kind, id, aim) { if (typeof sideAct !== "function" || typeof cardShapeFor !== "function")
     return null; try {
     return sideAct("red", () => cardShapeFor(a, kind, id, aim));
@@ -63980,7 +64491,7 @@ function _ccAim(a, kind, id, prey, yours) {
             for (const c of cardHexDisc(A[0], A[1], 1.05, true))
                 L.push(c);
         }
-        list = L.map(_ccTile);
+        list = def.kind === "grab" ? list.map(t => Object.assign(_ccTile(_cbSq(t)), { who: t })).filter(t => !(typeof rockHid === "function" && rockHid(t.who))) : L.map(_ccTile);
     }
     let best = null;
     for (const aim of list) {
@@ -71803,7 +72314,10 @@ const ULT_ICONS = {
     divepod: '<circle cx="7" cy="16" r="3.5"/><circle cx="15.5" cy="12" r="2.6"/><circle cx="11" cy="6" r="2"/><circle cx="18.5" cy="4.5" r="1.3" fill="currentColor"/><path d="M2 21h20"/>',
     dustjaw: '<ellipse cx="12" cy="16" rx="9.5" ry="4.5" fill="currentColor"/><path d="M12 3v6M9.5 7l2.5 2.5L14.5 7M4 9l2 2.5M20 9l-2 2.5"/>',
     adobe: '<path d="M2 9h20v11H2z"/><path d="M2 14.5h20M8 9v5.5M16 9v5.5M5 14.5V20M12 14.5V20M19 14.5V20"/><path d="M5 9V5h3v4M16 9V5h3v4" fill="currentColor"/>',
-    dustfeeler: '<path d="M2 19q3-6 6 0zM16 19q3-6 6 0zM9 10q3-6 6 0z" fill="currentColor"/><path d="M6.5 16.5L10 12M17.5 16.5L14 12M8 19h8" stroke-dasharray="2 2"/>'
+    dustfeeler: '<path d="M2 19q3-6 6 0zM16 19q3-6 6 0zM9 10q3-6 6 0z" fill="currentColor"/><path d="M6.5 16.5L10 12M17.5 16.5L14 12M8 19h8" stroke-dasharray="2 2"/>',
+    grindstone: '<path d="M2 12h20" /><path d="M5 12l2-5 2 5 2-5 2 5 2-5 2 5" fill="currentColor"/><path d="M6 12l1.5 4 2-4 2 4 2-4 2 4 2-4"/><path d="M18 18l4-6-4-6"/>',
+    capstone: '<path d="M4 5h10l-5 9z" fill="currentColor"/><path d="M9 8l13 9M9 11l11 10"/><path d="M5 20l3-6M12 20l-2-6"/>',
+    amberlash: '<path d="M3 20a9 9 0 0 1 18 0"/><path d="M12 20C12 12 17 9 19 5"/><path d="M19 5l-1-3M19 5l3-1"/><circle cx="12" cy="20" r="2.5" fill="currentColor"/>'
 };
 function ultIconSvg(formId) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ULT_ICONS[formId] || ULT_ICON_ANY) + '</svg>'; }
 function _partyUltBall(el, f) {

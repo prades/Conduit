@@ -92,6 +92,26 @@
 - **Every card in the chamber** (`js/testchamber.js` `testChamberCards`): three of every tactic card, the banned ones too, and every equip card to wear; nothing is saved (`TEST-CHAMBER.md` §4).
 - **The robots' side:** an enemy robot in the chamber can send the three out, and they fight by the same rules. No robot of the Circuit has ROCK.
 - **Provisional, the agent's, to approve or change:** the attacks' names and damage (the other Brawlers', Mages' and Technicians' numbers); ROCK's amber colour, emblem, card texture, icon and energy gem; the ward's name and picture; INTELLIGENCE "average" and ACCURACY "steady" for all three; how the attacks look and how fast the bodies move.
-- **Not built:** the second attacks, abilities and Ultimates (§2 to §4 have them in words; the cards say so); map uses; how ROCK is found, its egg and its robot. ATTUNED CORE does nothing for a ROCK follower, as ROCK has no status.
+- **Not built then:** the second attacks, abilities and Ultimates (**built since, §8**). Still not built: map uses; how ROCK is found, its egg and its robot. ATTUNED CORE does nothing for a ROCK follower, as ROCK has no status.
 - **Tests:** `damage`, `followercombat`, `testchamber`, `view3d` (THE ROCK LINE), and the counts of the suites that list the forms and cards.
 
+## 8. Second attacks, abilities and Ultimates (2026-12-26, after build `2026-11-17vl`; Implemented, in the test chamber only)
+- **The ask** (the owner, 2026-12-26): **"Now build their second attacks, abilities and Ultimates"**. The interview's words are §2 to §4; four shapes were asked first and answered by question box, each naming its creature: **"GRINDSTONE: straight line"**, **"CAPSTONE: up to 2 charges"**, **"AMBERLASH: yes, still hurt"**, **"AMBERLASH: half circle"**.
+- **Code:** `js/rockmoves.js` (the rules, both sides), `view3d/attacks_rock.js` (the looks). For the card battles; a fight in real time (not developed any more) has a plain stand-in, the shape's damage alone.
+- The names are **place-holders** from the owner's words. *In italics: the agent's, provisional, to approve or change.*
+
+| Creature | Second attack (*2 energy*) | Ability | Ultimate (*5 energy*) |
+|---|---|---|---|
+| **GRINDSTONE** | **BREATHE IN.** Everyone in front of it, *a cone 3 hexes deep*, is dragged *2 hexes* closer and takes *60% of its basic hit*. Each that ends up next to its teeth takes *40%* more as its turn ends. | **CHEWS ITS ARMOR BACK.** Each time it chews an enemy (its basic, its teeth, its Ultimate) it heals *6% of its health*. | **FEEDING FRENZY.** A straight line across the field: every enemy in it takes *×2 its power* (Crushing). It ends on the last free hex of the line. |
+| **CAPSTONE** | **RING OF STONES.** For *3 turns*, an enemy next to it, or that comes next to it, takes *60% of its basic hit* (*Crushing*), *once a turn*. The stones move with it. | **CRYSTAL CHARGES.** A round without attacking stores a charge, 2 at most; +50% each. Its next beam (*basic or Ultimate*) uses them all. | **GREAT BEAM.** A straight line across the field: every enemy in it takes *×2 its power* (Elemental, so it cannot be blocked). It stays put. |
+| **AMBERLASH** | **TONGUE GRAB.** A friend or an enemy within *4 hexes* that it can see is pulled to its side. An enemy takes *60% of its basic hit*; a friend is not hurt. | **JUST A ROCK.** After a round without moving or attacking it hides: no enemy can pick it as a target. An attack that covers an area or a line still hits it, and being hurt brings it out, as moving and attacking do. | **GIANT SWEEP.** A half circle in front of it, 4 hexes deep: every enemy in it takes *×2 its power* (Slashing) and is pushed 2 hexes back. |
+
+- **The agent's readings, provisional:**
+  - RING OF STONES counts as attacking, so a round spent on it stores no charge. A beam that misses spends the charges.
+  - TONGUE GRAB keeps to the one it was aimed at when that one moves first (an enemy that moved may dodge it, as any aimed attack).
+  - JUST A ROCK: blocking does not bring it out. **The last of its side still in sight cannot hide**, else a fight could stand still for good.
+  - A golem's SETTLED WEIGHT, a BLOCK and the like hold against these pulls and pushes as against any other.
+- **The looks, the agent's, for the owner to see** (`../design/evolutions/rock/rounds/moves-in-game.jpg`): grit and chips streaming into GRINDSTONE's mouth, its body chewing along its line; grey stones circling CAPSTONE, a band of amber light round it for each charge, the beam as wide as a hex; AMBERLASH's amber tongue shot out and wound round whom it holds, the tongue slipped in as it hides, one long tongue swept round.
+- **The robots' side:** the same rules; a robot's three plan and cast all six (`js/circuitcards.js`), and hide and charge as yours do. **Gap:** a robot's AMBERLASH grabs enemies only, never pulls a friend of its own. No Circuit robot has ROCK; the test chamber's plain enemies use their everyday attacks only.
+- **Not built:** attack card pictures for the three (they need the owner's approval first), map uses, how ROCK is found.
+- **Tests:** `tests/rockmoves.js` (each move and ability, and a robot planning and playing each); the forms' lists in `damage`, `moves`, `secondattacks`, `cardbattle`.

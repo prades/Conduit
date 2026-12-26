@@ -35,6 +35,10 @@ const FORM_PASSIVES = {
     sundew: [{ name: "NECTAR DRIP", rule: "An ally ending a MOVE next to it heals 1 (once per ally a round)." }],
     shrub: [{ name: "BRAMBLE LINE", rule: "An enemy crossing a hex next to it during a MOVE loses 1 hex of that move (once per enemy)." }],
     coralcrab: [{ name: "ROOTED GROUND", rule: "Allies next to it cannot be pushed." }],
+    // THE ROCK LINE (js/rockmoves.js; docs/ROCK-LINE.md §8): the names place-holders from the owner's words
+    grindstone: [{ name: "CHEWS ITS ARMOR BACK", rule: "Each time it chews an enemy (its Basic, its teeth in BREATHE IN, its Ultimate) it heals 6% of its health." }],
+    capstone: [{ name: "CRYSTAL CHARGES", rule: "A round without attacking stores a charge, 2 at most. Its next beam (Basic or Ultimate) is 50% stronger for each and uses them all." }],
+    amberlash: [{ name: "JUST A ROCK", rule: "After a round without moving or attacking, enemies take it for a rock and cannot pick it as a target. Attacks that cover an area or a line still hit it. It comes out when it is hurt, moves or attacks. The last one of its side cannot hide." }],
 };
 function passiveOf(u) { const id = typeof u === "string" ? u : u && u.evolved; return (id && FORM_PASSIVES[id]) || null; }
 function passiveText(u) { const P = passiveOf(u); return P ? P.map(p => p.name + ": " + p.rule).join(" ") : "PASSIVE · NONE"; }
@@ -79,6 +83,7 @@ function passivesStepCost(u, x, y, used) {
 // ember pickup, BRAMBLE LINE said once
 function passivesStep(u, c) {
     if (!_psOn() || !u || !c) return;
+    if (typeof rockStep === "function") rockStep(u, c);   // (RING OF STONES: js/rockmoves.js)
     if (u.evolved === "electroskink") for (const e of _psEnemies(u)) { const q = _cbSq(e); if (Math.hypot(q[0] - c[0], q[1] - c[1]) < 1.2 && e._psWakeR !== _cb.round) { e._psWakeR = _cb.round; _psLog(e, "STATIC WAKE · NO INSTINCT THIS ROUND"); _psWord(e, "STATIC WAKE", "#ffe733"); } }
     if (u.evolved === "blightspider" && typeof _tsZone === "function") { const k = cardHexKey(c[0], c[1]); const has = _ts.zones.some(Z => Z.k === "webthread" && Z.by === u && Z.left > 0 && Z.keys.has(k)); if (!has) _tsZone("webthread", [[c[0], c[1]]], u, PASSIVES.threadTurns); }
     if (typeof _ts !== "undefined") { const k = cardHexKey(c[0], c[1]);
@@ -119,6 +124,7 @@ function passivesWakeBlocks(at) { return !!at && at._psWakeR === _cb.round && _p
 // EMBER PICKUP: noted as the attack is ordered/cast, left as its slot ends
 function passivesAttackNote(u, target) { if (u && u.evolved === "embercowl") _ps.emberPend = { u, target: target || null, round: _cb.round }; }
 function passivesSlotEnd(u) {
+    if (typeof rockSlotEnd === "function") rockSlotEnd(u);   // (the teeth of BREATHE IN, the charges a beam used: js/rockmoves.js)
     const P = _ps.emberPend; if (!P || P.u !== u) return; _ps.emberPend = null;
     if (!_psOn() || u.dead || typeof _tsZone !== "function") return;
     const at = P.target && !P.target.dead ? _cbSq(P.target) : _cbSq(u);
@@ -150,7 +156,7 @@ function passivesPushRefuse(t, own) {
 }
 function passivesPushTiles(src, tiles, to) { return src && src.evolved === "hydrastone" && !to ? tiles + 1 : tiles; }   // UNDERCURRENT (pushes only, not pulls)
 // outgoing damage (js/helpers.js applyDamage): JELLY BODY's round of +25%
-function passivesOutMult(src) { return src && src.evolved === "jellyram" && src._psJellyUntil >= _cb.round && _psOn() ? PASSIVES.jellyMult : 1; }
+function passivesOutMult(src, hit) { if (src && src.evolved === "capstone" && typeof rockOutMult === "function") return rockOutMult(src, hit); return src && src.evolved === "jellyram" && src._psJellyUntil >= _cb.round && _psOn() ? PASSIVES.jellyMult : 1; }
 // ADOBE HIGH GROUND / DUSTJAW AMBUSH read the round's movement
 function passivesNoMove(u) { return !!u && !_psMoved(u); }
 // CONDUCTIVE SKIN (js/cardbattle.js cardBattleEnergyBoost): electric counts as matching next to a Manta Ray
@@ -165,6 +171,7 @@ function passivesGroundingRodPlayer(E) {
 // round end (js/cardbattle.js _cbSpeedEnd): GOO ECONOMY, DECOY BOMB timers
 function passivesRoundEnd() {
     if (!_psOn()) return;
+    if (typeof rockRoundEnd === "function") rockRoundEnd();   // (CRYSTAL CHARGES, JUST A ROCK: js/rockmoves.js)
     if (typeof _ts !== "undefined") for (const Z of _ts.zones) { if (Z.k !== "goo" || !(Z.left > 0) || Z._psGooExt) continue;
         const near = _psAllies(Z.by).some(g => g !== Z.by && Z.hexes.some(h => Math.hypot(h[0] - _cbSq(g)[0], h[1] - _cbSq(g)[1]) < 1.2));
         if (near) { Z.left++; Z._psGooExt = true; _psLog(Z.by, "GOO ECONOMY · GOO LASTS A TURN MORE"); } }

@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-26 — The ROCK line's second attacks, abilities and Ultimates
+- **Context:** the owner: "Now build their second attacks, abilities and Ultimates", after the interview of the same day; four shapes asked by question box.
+- **Decision (the owner's):** GRINDSTONE's frenzy a straight line; CAPSTONE stores up to 2 charges, +50% each; AMBERLASH hidden is still hurt by an area; AMBERLASH's sweep a half circle, 4 deep, pushing 2.
+- **Status:** Implemented for the test chamber, both sides, not on main; names, costs and the other numbers the agent's, provisional. Source: `ROCK-LINE.md` §8.
+
 ### 2026-12-26 — The ROCK line and every card in the test chamber
 - **The owner:** "Yes, put all three in the test chamber"; "Just put all the cards in there, and all the creatures thusly."
 - **Decision:** GRINDSTONE, CAPSTONE and AMBERLASH made in the test chamber with their everyday attacks, ROCK's energy card and ward with them; the chamber gives every tactic card and every equip card. ROCK stays not found: players get nothing of it.

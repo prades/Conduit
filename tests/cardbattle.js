@@ -797,7 +797,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             for (const id of UNEVOLVED_MOVES.moves) if (!CARD_SHAPES[id]) bad.push('egg ' + id);
             return { bad, tile: by.tile.sort().join(), any: by.any.sort().join(), foe: by.foe.sort().join(), ult: (cardShapeDef({ evolved: 'maw' }, 'ult') || {}).kind || null, thunder: cardShapeDef({ evolved: 'thunderhead' }, 'basic').kind, rot: cardShapeDef({ evolved: 'rotshard' }, 'basic').r ? 'splash' : 'one' }; })()`);
         same(r.bad.join('; '), '', 'without a shape of its own');
-        same(r.tile, 'boulder,hexfire,maelstrom,magma_vent,rotten_decoy,singularity_shot,static_vortex,tunnel', 'let go on a floor square');   // (BOULDER, ADOBE's: docs/GROUND-LINE.md §5.5; TUNNEL, DUST FEELER's: §5.6)
+        same(r.tile, 'boulder,hexfire,maelstrom,magma_vent,rotten_decoy,singularity_shot,static_vortex,tongue_grab,tunnel', 'let go on a floor square');   // (TONGUE GRAB, AMBERLASH's: a friend or an enemy on it, docs/ROCK-LINE.md §8)   // (BOULDER, ADOBE's: docs/GROUND-LINE.md §5.5; TUNNEL, DUST FEELER's: §5.6)
         same(r.any, 'briar_sweep,capacitor_discharge,echo_pulse,eruption,gravity_slam,petal_blaze,seedfall,shell_guard,stake_ring,sweet_scent,toxic_stomp,whirlpool,wobble_slam', 'let go anywhere'); same(r.foe, 'arc_volley,blade_roll,bolt_barrage,chomp,ember_slash,from_under,icicle_volley,phase_swap,pressure_jet,quill_burst,rift_impale,shock_zap,skate_charge,static_rush,venom_bite,zigzag_dash', 'on an enemy');
         same(JSON.stringify([r.ult, r.thunder, r.rot]), '["swallow","chain","splash"]', 'an Ultimate (the Frost Maw\'s: it swallows); the Thunderhead\'s CHAIN LIGHTNING; the Rotshard\'s CORRODE SHOT');
     });

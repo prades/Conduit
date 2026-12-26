@@ -11,6 +11,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Players' game:** nothing of ROCK can be had; the element chart's index entry and the locked ward in the collection's ALL view are all that show.
 - **Provisional, the agent's:** the attacks' names and damage, the ward's name, ROCK's colour, emblem, card texture and gem, the attacks' looks.
 - **Verified:** the full run (146 suites, 13.7 min): all but `cardbattle` (three lists of the forms, brought up to date; the suite passes since; its dice soak now and then called a round that had ended "hung", on main too: it read the round's number too late, put right) and `party`'s "a posted follower sent at a creature", the known random one (run again on the same code it passed once and failed once). The three, their attacks and the cards looked at in the real 3D test chamber in Chromium at 1180 x 820. **Not played by a person; not seen on an iPad.**
+- **The full run on the stamped `vl`** (146 suites, 15.1 min): all passing.
 - **Known, not from this change:** the dice soak run over other seeds finds two followers standing on one hex in a battle with the CORE Carrier (round 3 or 4; 2 of 32 seeds on main's `2026-11-17vc`). Not looked into (`OPEN-QUESTIONS.md`).
 
 ### Build `2026-11-17vb` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17va`; stamped `uy` on the branch first) · FULL HEALTH AFTER EVERY BATTLE
