@@ -1,6 +1,6 @@
 # The card redesign: brands, elements and species around the deck and the discard pile
 
-**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`) and ICE with REFUND (§6.5, `2026-11-17xq`); nothing else. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
+**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`) and ICE with REFUND (§6.5, `2026-11-17xq`); nothing else. CORE (§6.6) is a draft awaiting the owner. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
 
 ## 1. The ask (the owner, 2026-12-26)
 "we're going to redo the cards, but at first I want to iron down some of the new types of mechanics [...] So one, there's the new brand feature. 2, there is the idea of redrawing cards, and from your graveyard, and also the fact that there's a limited amount of energy in your deck. So I want to explore some new features like recycling your cards, whether it be energy or tactic or otherwise cards, and also explore the brands a little bit further, and I want to redesign the cards around this concept. And do this under the framework of, or the understanding that each of these elements has and all these species have influence and work with the deck system and the discard."
@@ -345,3 +345,33 @@ The owner, asked which element next: "Any element next just get the word". *The 
 - **The Ice Carrier:** COLD CASE and DEEP FREEZE from its first stage, one each, each stage as many cards as before (a FINISH and ELEMENTAL SURGE the fewer). It freezes SHATTER while none of yours is SLOWED or FINISH while none is under a third, the dearer first, else the dearest card it cannot pay for; it takes it back once its time has come (or it can pay), or after three rounds. Every robot has the REFUND.
 - **Measured** (6 scripted battles each of 9 rounds against the Ice Carrier's first stage, a 28-card deck, everyone too hardy to fall; a small sample): REFUND gave back about 4 energy a battle to you and 1 to the robot; as rounds 4, 6 and 8 began your deck held 17, 11 and 5 cards, against 15, 8 and 2 without it: about a round longer. The limit of 1 a round was not needed.
 - **Not part of this build:** the other five elements, the other companies' traits still to come, 2nd and 4th cards, the species' habits.
+
+### 6.6 CORE: the agent's draft, for the owner's approval (the owner, 2026-12-26: "Start core draft"; **Proposed**, nothing built)
+**The habit, decided** (§1b): some spent energy goes back into the deck, the limit to test first 1 a round. *The word, the agent's:* **SAVE.**
+- **Once a round**, the first CORE card you play that cost energy puts 1 of the energy paid for it back into your deck.
+- It needs nothing else: no hit, no block. That is the difference from KELVIN+CROSS's REFUND, which needs the attack to land. A free card saves nothing.
+- It happens as the round plays out, so UNDO while planning has nothing to bring back.
+
+**WARRANTY** (MOTHERWALL's decided trait: back into the deck if whoever it guarded took no damage that round). MOTHERWALL makes six of CORE's nine cards, so the trait meets the element here, as REFUND met ICE. *The agent's reading:* looked at as the guard ends; damage from a hit counts, not poison or burning already on it; a creature nobody attacked took no damage, so its card comes back; for INTERCEPT the one guarded is the ally, so it comes back even though the one stepping in was hurt.
+
+| Card | Cost | Proposed | What it does |
+|---|---|---|---|
+| PUSHBACK | 1 | new (MOTHERWALL) | this block: the first enemy to hit it is PUSHED 2 hexes away |
+| NEST EGG | 2 | new (GRUDGE HEAVY) | this attack does +25% for each energy you have SAVED this battle, +100% at most (OVERLOADED: +40% each, +150% at most, then BURNED) |
+| BASTION | 3 | change | this block: the first 2 hits do no damage; each attacker is SHREDDED for 1 turn, **and BURN the top card of their deck for each**; WARRANTY |
+| QUAKE | 2 | change | its turn: half its basic hit to every enemy within 2 hexes, PUSHED 1 hex (GRUDGE HEAVY's: **may be played OVERLOADED**, its whole basic hit, then BURNED) |
+| OPEN CIRCUIT | 2 | change | RESONANCE, both sides: **the first energy spent each round goes back into the deck**; hands hold 1 less (was: both draw 1 more a turn) |
+| ELEMENTAL BLOCK | 2 | keep, with WARRANTY | this block: the first hit does no damage; its usual status hits the attacker |
+| SHIELD WALL | 2 | keep, with WARRANTY | its turn: it and every ally beside it take half damage until their next turn |
+| INTERCEPT | 1 | keep, with WARRANTY | its turn: it takes the first hit on an ally within 2 hexes |
+| BRACE | 0 | keep, with WARRANTY | this block lasts until the end of next round |
+| OPEN STANCE | 1 | keep, with WARRANTY | this block: each hit on it gives 2 energy of its own and 1 Instinct; it halves nothing (it wants to be hit, so WARRANTY seldom pays) |
+| FIELD RIG | 0 | keep | Technicians' class card: an ally's Secondary costs 1 less this round; its own next costs 1 more (MOREWATT!'s: MULTIPACK) |
+
+- **How they play together:** block well and both the card and an energy come home, so a CORE deck outlasts the other one. NEST EGG turns that patience into one big hit; PUSHBACK and QUAKE keep the enemy at arm's length (CORE's signature is KNOCKBACK, the owner, 2026-12-06). Its weakness stays: slow, little reach.
+- **BASTION** is CORE's card that burns the opponent's deck (§1b): attacking the wall costs them cards.
+- **OPEN CIRCUIT** drew more, which is ELECTRIC's habit now and empties the very deck CORE wants to keep. (Drawing more was the agent's provisional reading, 2026-12-25, when its old meaning went with the bank.)
+- **WARRANTY on MOTHERWALL's other cards** comes with it, as REFUND did for KELVIN+CROSS's: PERFECT BLOCK, COUNTER, COVER, STAND FIRM, HOLD THE LINE, BLAST SHIELD. FROSTED GROUND guards nobody: none.
+- **What a block still cannot stop:** elemental and earthquake attacks (the owner, 2026-12-11: "None for now"). Unchanged here; such a hit also loses the WARRANTY.
+- **The robots, the larger part of the build:** today no robot plays a block card, and the Core Carrier's decks hold no CORE card at all (HEAVY BLOW, BACKLASH, GUARD BREAK, ELEMENTAL SURGE, HOLD THE LINE). By the rule that robots play as you do, the Core Carrier would be taught BRACE, PUSHBACK, ELEMENTAL BLOCK, INTERCEPT, SHIELD WALL and BASTION, QUAKE and NEST EGG; you would see its block cards on it before you attack. The other Carriers' decks stay as they are.
+- **To watch:** two things coming back at once (a card and an energy) is the most any element gets; a block on a creature nobody attacks always comes back; OPEN CIRCUIT and SAVE together return 2 a round; a battle of two CORE decks may drag. All to be measured before it is believed.
