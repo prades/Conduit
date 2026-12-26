@@ -2,6 +2,13 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-26
+
+### Build `2026-11-17uy` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17ux`) · THE UNIFORM BATTLE SCREEN, STEP 1 (behind `?uniform`)
+- **The ask** (the owner, 2026-12-25): "I like to have all of these different elements of the display to be in fitted little blocks [...] It needs to be the same size"; drafts A to C by interview, the one tile picked of four ("C"), then "Start building it".
+- **Built, behind `?uniform` only** (`js/battleui.js`): your tile (the bank along its top edge, INSTINCT's meter along its bottom) and your followers' blocks, all one size, the lean the other way. `UI-STYLE.md` "The uniform battle screen: the build". The players' game is as it was.
+- **Not verified:** on an iPad. Steps 2 to 6 not built.
+
 ## 2026-12-25
 
 ### Build `2026-11-17ux` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17uw`) · GOLEM'S OWN RULES: CRACKED BY FORCE, SETTLED WEIGHT

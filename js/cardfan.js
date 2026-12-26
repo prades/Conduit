@@ -85,6 +85,7 @@ function _cfYouModel(cv) {
     g.clearRect(0, 0, W, H); g.drawImage(img, 0, CF_PLATE.youRow * B.ch, B.cw, B.ch, (W - B.cw * k) / 2, (H - B.ch * k) / 2 + H * 0.04, B.cw * k, B.ch * k); return true;
 }
 function _cfPlate(c, ch, f) {
+    if (typeof uniformOn === "function" && uniformOn()) { uniPlate(c, ch, f); return; }   // (THE UNIFORM BATTLE SCREEN, js/battleui.js: behind ?uniform)
     const you = ch.hasAttribute("data-you"), name = c.textContent, words = _cfChipWords(ch, f), col = _cfChipCol(ch, f); c.textContent = "";
     let hp = 0, mx = 1, lv = "";
     if (you && typeof cubeOptionsOn === "function" && cubeOptionsOn()) { mx = CUBE_POWER; hp = cubePower(); }   // (THE CUBE'S OPTIONS: nothing hurts the cube; its bar is its three power points)
@@ -205,13 +206,15 @@ function cardFanSync(E, html, away) {
     if (!on) { if (typeof cardInfoHide === "function") cardInfoHide(); if (_cf && _cf.el && _cf.el.remove) _cf.el.remove(); if (_cf && _cf.bank && _cf.bank.remove) _cf.bank.remove(); _cf = null; return; }
     if (!_cf) { _cf = { el: null, key: "", up: null, html: "", view: "hand", who: undefined, popAt: -1e9 }; if (typeof cardMakersWarm === "function") cardMakersWarm(_cfDeckIds()); }   // (the deck's products fetched as the battle begins)
     if (!_cf.el || !_cf.el.isConnected) { const el = document.createElement("div"); el.id = "cbFan"; el.addEventListener("pointerdown", _cfDown); el.addEventListener("click", _cfClick); E.scr.appendChild(el); _cf.el = el; _cf.key = ""; }
-    if (_cf.el.classList) _cf.el.classList.toggle("away", !!away); if (away && _cf.up && typeof cardInfoHide === "function") { _cf.up = null; cardInfoHide(); _cf.key = ""; }   // (the orders play out: the card read is let down, its pop-out gone)
+    if (_cf.el.classList) _cf.el.classList.toggle("away", !!away); if (_cf.bank && _cf.bank.classList && typeof uniformOn === "function" && uniformOn()) _cf.bank.classList.toggle("away", !!away);   /* (THE UNIFORM BATTLE SCREEN: the bank is on your tile, and goes with it) */ if (away && _cf.up && typeof cardInfoHide === "function") { _cf.up = null; cardInfoHide(); _cf.key = ""; }   // (the orders play out: the card read is let down, its pop-out gone)
     _cfBank(E);   // (THE ENERGY BANK at the top left, and the link that feeds it: below)
     if (_cf.orb) return;   // (an orb held on its plate, REARRANGING: nothing made anew under the finger)
     const sq = (typeof _cb !== "undefined" && _cb.squad) || [], live = sq.map(f => f ? (typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.round(f.health || 0)) + ":" + (typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).join("") : "") + "/" + (typeof cardBattleEnergyFresh === "function" ? cardBattleEnergyFresh(f).join("") : "") + ":" + (typeof cardBattleCharged === "function" ? cardBattleCharged(f).map(t => t.tag).join("+") : "") : "").join(",");
     const key = html + "|" + live + "|" + sq.map(f => f && _cfMayReset(f) ? 1 : 0).join("") + "|" + _cf.view + "|" + (typeof innerWidth === "number" ? innerWidth + "x" + innerHeight : "") + "|" + (typeof cubeIsOpen === "function" && cubeIsOpen() ? "open" : "") + (typeof cubePower === "function" ? cubePower() : "") + "|" + _cfRobKey();
+    if (typeof uniSync === "function") uniSync();   // (THE UNIFORM BATTLE SCREEN, js/battleui.js: the page's class before the shelf is made and measured)
     if (_cf.key !== key) { _cf.key = key; _cf.html = html; _cfBuild(html); _cf.costK = null; _cfSquadLean(); _cfBankDock(); }   // (THE ENERGY CONDUIT over the shelf made anew)
     _cfCostLight();
+    if (typeof uniSync === "function") uniSync();
 }
 // THE DECK HELPER (the drone by the hand, DECK n · USED n, SEARCH ENERGY, REFRESH HAND; 2026-12-20) REMOVED the same day (the owner: "I'm sorry I had you make this whole little deck bot thing,
 // but I think the real solution here is to have it to where energies and tactic cards are different things"; "Remove it"). In its place:
@@ -271,6 +274,8 @@ function _cfInstGauge(I) {   // THE ENERGY CONDUIT's gauge: the level in its mid
 function _cfBankDock() {
     const B = _cf && _cf.bank; if (!B || !B.style) return; const sq = _cf.el && _cf.el.querySelector ? _cf.el.querySelector(".cf-squad") : null, glass = typeof document !== "undefined" && !!document.body && !document.body.classList.contains("noglass");
     if (!glass || !sq || !sq.offsetWidth) { B.style.left = B.style.bottom = B.style.width = ""; return; }
+    if (typeof uniformOn === "function" && uniformOn()) { const you = sq.querySelector(".cf-chip.un-you"), H = _cf.el.clientHeight || (typeof innerHeight === "number" ? innerHeight : 768);   // (THE UNIFORM BATTLE SCREEN: a strip along your tile's top edge, to its far right)
+        if (you) { B.style.left = (sq.offsetLeft + you.offsetLeft + 55) + "px"; B.style.width = (you.offsetWidth - 61) + "px"; B.style.bottom = (H - sq.offsetTop - you.offsetTop - 14) + "px"; return; } }
     const H = _cf.el.clientHeight || (typeof innerHeight === "number" ? innerHeight : 768); B.style.left = (sq.offsetLeft + 4) + "px"; B.style.width = (sq.offsetWidth - 8) + "px"; B.style.bottom = (H - sq.offsetTop + 4) + "px";
 }
 // THE PLATES FOLLOW THE SHELF'S LEAN (the owner, 2026-12-21, the lower plates circled where their right ends went past the shelf's slanted edge, "shown corrections by shifting it to the
@@ -279,7 +284,7 @@ function _cfBankDock() {
 function _cfSquadLean() {
     const sq = _cf && _cf.el && _cf.el.querySelector ? _cf.el.querySelector(".cf-squad") : null; if (!sq || !sq.querySelectorAll) return;
     const B = typeof document !== "undefined" ? document.body : null; let t = 0;
-    if (B && B.classList && !B.classList.contains("noglass") && typeof getComputedStyle === "function") { const cs = getComputedStyle(B), a = cs && typeof cs.getPropertyValue === "function" ? parseFloat(cs.getPropertyValue("--gl-sk")) : NaN; if (isFinite(a)) t = Math.tan(a * Math.PI / 180); }   // (a test's stand-in page: no lean)
+    if (B && B.classList && !B.classList.contains("noglass") && typeof getComputedStyle === "function") { const cs = getComputedStyle(typeof uniformOn === "function" && uniformOn() ? sq : B), a = cs && typeof cs.getPropertyValue === "function" ? parseFloat(cs.getPropertyValue("--gl-sk")) : NaN; if (isFinite(a)) t = Math.tan(a * Math.PI / 180); }   // (a test's stand-in page: no lean)
     const mid = (sq.offsetHeight || 0) / 2;
     for (const c of sq.querySelectorAll(".cf-chip, .cf-deck")) if (c.style && typeof c.style.setProperty === "function") c.style.setProperty("--lean", (t && c.offsetHeight ? (c.offsetTop + c.offsetHeight / 2 - mid) * t : 0).toFixed(1) + "px");
 }
