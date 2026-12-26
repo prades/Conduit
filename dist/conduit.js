@@ -49954,7 +49954,7 @@ function _uniUnitFill(box, first, u, foe) {
             own = [];
         }
     }
-    const key = [hp, mx, en.join(""), fresh.join(""), K.sec, K.ult, live ? live.face : "", typeof fxSig === "function" ? fxSig(u) : "", may ? 1 : 0, own.map(c => c.kind + (c.ready ? 1 : 0)).join(""), !foe && typeof _cfMayReset === "function" && _cfMayReset(u) ? 1 : 0, P && P.tab ? P.tab : ""].join("|"), blk = _uniUnitEl(u, foe);
+    const key = [hp, mx, en.join(""), fresh.join(""), K.sec, K.ult, live ? live.face : "", typeof _fxPopSig === "function" ? _fxPopSig(u) : "", may ? 1 : 0, own.map(c => c.kind + (c.ready ? 1 : 0)).join(""), !foe && typeof _cfMayReset === "function" && _cfMayReset(u) ? 1 : 0, P && P.tab ? P.tab : ""].join("|"), blk = _uniUnitEl(u, foe);
     if (blk && blk.classList && !blk.classList.contains("un-sel"))
         blk.classList.add("un-sel");
     if (!first && P && P.key === key) {
@@ -50037,6 +50037,9 @@ function _uniUnitFill(box, first, u, foe) {
         if (T && typeof fxRowsDie === "function")
             fxRowsDie(T, u);
         box._unUp = at0;
+        if (T)
+            T.addEventListener("click", ev => { const r = ev.target && ev.target.closest ? ev.target.closest(".fx-r") : null; if (!r || !T.classList.contains("brief"))
+                return; ev.preventDefault(); ev.stopPropagation(); const n = r.querySelector(".fx-w > b").textContent; box._unOpen = box._unOpen === n ? "" : n; box._unUp = 0; _uniPcFit(box); });
     }
     {
         const db = box.querySelector('.un-pc-eb[data-un="die"]'), c2 = document.createElement("canvas");
@@ -50151,7 +50154,7 @@ function _uniTileMore(T) {
     }
     say();
 }
-const UNI_TILE = [15, 14, 13, 12.5, 12, 11.5];
+const UNI_TILE = [15, 14, 13, 12.5, 12, 11.5], UNI_BRIEF = [13, 12.5, 12, 11.5];
 function _uniPcFit(box) {
     {
         const T = box.querySelector(".pc-tiles");
@@ -50160,17 +50163,25 @@ function _uniPcFit(box) {
             box._unFitH = T.parentNode.offsetHeight;
             if (H < 20)
                 return;
-            T.classList.remove("more");
-            for (const fs of UNI_TILE) {
+            T.classList.remove("more", "brief");
+            const fits = S => { for (const fs of S) {
                 T.style.setProperty("--fs", fs + "px");
                 if (T.scrollHeight <= H + 1)
-                    break;
+                    return true;
+            } return false; }, R = [...T.querySelectorAll(".fx-r")];
+            let more = false, open = null;
+            if (!fits(UNI_TILE) && R.length > 1) {
+                T.classList.add("brief");
+                for (const r of R) {
+                    const on = r.querySelector(".fx-w > b").textContent === box._unOpen;
+                    r.classList.toggle("open", on);
+                    if (on)
+                        open = r;
+                }
+                more = !fits(UNI_BRIEF);
             }
-            const more = T.scrollHeight > H + 1;
-            if (more)
-                T.style.setProperty("--fs", "12px");
             T.classList.toggle("more", more);
-            T.scrollTop = box._unUp || 0;
+            T.scrollTop = open && more ? Math.max(0, open.offsetTop + open.offsetHeight - H + 20) : box._unUp || 0;
             _uniTileMore(T);
             return;
         }
@@ -51337,19 +51348,20 @@ function fxPopHide() { if (_fxPop) {
 } }
 function fxPopUnit() { return _fxPop ? _fxPop.u : null; }
 function _fxLast(t) { return t.replace(/ (\S{1,16})$/, "\u00a0$1"); }
+const FX_COND = { poisoned: "soft", soaked: "more", shredded: "more", burning: "=LOSES HEALTH", slowed: "=MOVES LESS", stunned: "=LOSES ITS TURN", glitched: "=LOSES AN ATTACK", blinded: "=MISSES MORE" };
 function fxRows(u) {
     const gems = L => L.map(m => '<i class="' + (m.bad ? "bad" : "") + '">' + fxGem(m.k, u, 17) + "</i>").join("");
-    const row = (pic, name, on, marks, t, but, c) => '<div class="fx-r" style="--c:' + c + '"><i class="fx-p"' + pic + '</i><div class="fx-w"><b>' + _fxHtml(name) + "</b>" + (marks ? '<span class="fx-ms">' + marks + "</span>" : "") + (on ? "<small>" + _fxHtml(on) + "</small>" : "") + "</div>" + (t || but ? "<p>" + _fxLast(t || "") + (but ? ' <span class="fx-but">But: ' + _fxLast(but) + "</span>" : "") + "</p>" : "") + "</div>";
+    const brief = L => L.map(m => _fxTok(m, u, true, 14)).join(""), row = (pic, name, on, marks, t, but, c, short) => '<div class="fx-r" style="--c:' + c + '"><i class="fx-p"' + pic + '</i><div class="fx-w"><b>' + _fxHtml(name) + "</b>" + (marks ? '<span class="fx-ms">' + marks + "</span>" : "") + (on ? "<small>" + _fxHtml(on) + "</small>" : "") + "</div>" + (t || but ? "<p>" + _fxLast(t || "") + (but ? ' <span class="fx-but">But: ' + _fxLast(but) + "</span>" : "") + "</p>" : "") + (short ? '<div class="fx-js">' + short + "</div>" : "") + "</div>";
     let h = "";
     for (const e of fxEntries(u)) {
         const C = e.src === "card" && typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[e.id] : null, k0 = e.marks[0] ? e.marks[0].k : "less", col = C && C.el && typeof energyColor === "function" ? energyColor(C.el) : fxColour(k0, u), bad = e.marks.length > 0 && e.marks.every(m => m.bad);
         const pic = e.src === "dice" ? ' data-die="' + _fxHtml(e.id) + '">' : ">" + (e.src === "card" && typeof cardIconHas === "function" && cardIconHas(e.id) ? symbolSVG(e.id, col, 28) : fxGem(k0, u, 28));
-        h += row(pic, e.name, e.on, gems(e.marks), e.t, e.but, bad ? "#ff7d6e" : fxColour(k0, u));
+        h += row(pic, e.name, e.on, gems(e.marks), e.t, e.but, bad ? "#ff7d6e" : fxColour(k0, u), brief(fxMerge([e], u)));
     }
     if (!_fxMine(u))
         for (const [st, w] of _fxConds(u)) {
             const W = typeof CARD_WORDS !== "undefined" && CARD_WORDS[w] ? CARD_WORDS[w] : "";
-            h += row(">" + fxGem("st_" + st, u, 28), w, "", "", W ? _fxNums(W.charAt(0).toUpperCase() + W.slice(1)) : "", "", fxColour("st_" + st, u));
+            h += row(">" + fxGem("st_" + st, u, 28), w, "", "", W ? _fxNums(W.charAt(0).toUpperCase() + W.slice(1)) : "", "", fxColour("st_" + st, u), !FX_COND[st] ? "" : FX_COND[st][0] === "=" ? '<span class="un-tok bad">' + FX_COND[st].slice(1) + "</span>" : brief(fxMerge([{ marks: fxSpec(FX_COND[st]) }], u)));
         }
     return h;
 }

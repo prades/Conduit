@@ -212,14 +212,18 @@ function fxPopUnit() { return _fxPop ? _fxPop.u : null; }
 function _fxLast(t) { return t.replace(/ (\S{1,16})$/, "\u00a0$1"); }   // (a sentence's last short word never alone on a line)
 // A TILE FOR EACH THING ON IT ("" when there is none): this pane's, and the creature card's on the uniform screen (js/battleui.js: "this little simplified effects tabs to be inside of this new player or
 // creature roster card"); fxRowsDie draws the die faces' pictures in them once they are on the page
+// Each tile has its SHORT FORM beside the full one, its symbols each with their short words (the owner, 2026-12-26: "whenever the amount of information on the card gets too long, you can simplify it.
+// Each of those tabs can be simplified into their simplified jargon"): the card shows one or the other, never both. A status's own, from its words (js/cardinfo.js CARD_WORDS): a mark where one
+// says it, else plain words; the choice is the agent's, PROVISIONAL
+const FX_COND = { poisoned: "soft", soaked: "more", shredded: "more", burning: "=LOSES HEALTH", slowed: "=MOVES LESS", stunned: "=LOSES ITS TURN", glitched: "=LOSES AN ATTACK", blinded: "=MISSES MORE" };
 function fxRows(u) {
     const gems = L => L.map(m => '<i class="' + (m.bad ? "bad" : "") + '">' + fxGem(m.k, u, 17) + "</i>").join("");
-    const row = (pic, name, on, marks, t, but, c) => '<div class="fx-r" style="--c:' + c + '"><i class="fx-p"' + pic + '</i><div class="fx-w"><b>' + _fxHtml(name) + "</b>" + (marks ? '<span class="fx-ms">' + marks + "</span>" : "") + (on ? "<small>" + _fxHtml(on) + "</small>" : "") + "</div>" + (t || but ? "<p>" + _fxLast(t || "") + (but ? ' <span class="fx-but">But: ' + _fxLast(but) + "</span>" : "") + "</p>" : "") + "</div>";
+    const brief = L => L.map(m => _fxTok(m, u, true, 14)).join(""), row = (pic, name, on, marks, t, but, c, short) => '<div class="fx-r" style="--c:' + c + '"><i class="fx-p"' + pic + '</i><div class="fx-w"><b>' + _fxHtml(name) + "</b>" + (marks ? '<span class="fx-ms">' + marks + "</span>" : "") + (on ? "<small>" + _fxHtml(on) + "</small>" : "") + "</div>" + (t || but ? "<p>" + _fxLast(t || "") + (but ? ' <span class="fx-but">But: ' + _fxLast(but) + "</span>" : "") + "</p>" : "") + (short ? '<div class="fx-js">' + short + "</div>" : "") + "</div>";
     let h = "";
     for (const e of fxEntries(u)) { const C = e.src === "card" && typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[e.id] : null, k0 = e.marks[0] ? e.marks[0].k : "less", col = C && C.el && typeof energyColor === "function" ? energyColor(C.el) : fxColour(k0, u), bad = e.marks.length > 0 && e.marks.every(m => m.bad);
         const pic = e.src === "dice" ? ' data-die="' + _fxHtml(e.id) + '">' : ">" + (e.src === "card" && typeof cardIconHas === "function" && cardIconHas(e.id) ? symbolSVG(e.id, col, 28) : fxGem(k0, u, 28));
-        h += row(pic, e.name, e.on, gems(e.marks), e.t, e.but, bad ? "#ff7d6e" : fxColour(k0, u)); }
-    if (!_fxMine(u)) for (const [st, w] of _fxConds(u)) { const W = typeof CARD_WORDS !== "undefined" && CARD_WORDS[w] ? CARD_WORDS[w] : ""; h += row(">" + fxGem("st_" + st, u, 28), w, "", "", W ? _fxNums(W.charAt(0).toUpperCase() + W.slice(1)) : "", "", fxColour("st_" + st, u)); }
+        h += row(pic, e.name, e.on, gems(e.marks), e.t, e.but, bad ? "#ff7d6e" : fxColour(k0, u), brief(fxMerge([e], u))); }
+    if (!_fxMine(u)) for (const [st, w] of _fxConds(u)) { const W = typeof CARD_WORDS !== "undefined" && CARD_WORDS[w] ? CARD_WORDS[w] : ""; h += row(">" + fxGem("st_" + st, u, 28), w, "", "", W ? _fxNums(W.charAt(0).toUpperCase() + W.slice(1)) : "", "", fxColour("st_" + st, u), !FX_COND[st] ? "" : FX_COND[st][0] === "=" ? '<span class="un-tok bad">' + FX_COND[st].slice(1) + "</span>" : brief(fxMerge([{ marks: fxSpec(FX_COND[st]) }], u))); }
     return h;
 }
 function fxRowsDie(el, u) { for (const p of el.querySelectorAll("[data-die]")) { const c = document.createElement("canvas"); c.width = c.height = 96; try { _diceIcon(c.getContext("2d"), u, p.getAttribute("data-die")); } catch (e) { /* its name alone */ } p.appendChild(c); } }
