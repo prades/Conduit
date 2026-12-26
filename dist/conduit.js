@@ -30443,6 +30443,24 @@ function _cbMine(a) { if (!a)
     return true; return typeof partyIsMember === "function" && partyIsMember(a); }
 function _cbSquadNow() { return typeof partyMembers === "function" ? partyMembers().filter(f => f && !f.dead) : []; }
 function cardBattleHoldsFallen(a) { return typeof decksInGame === "function" && decksInGame() && (cardBattleActive() || _cb.phase === "end") && !!a && a.isFollower === true && Array.isArray(_cb.squad) && _cb.squad.indexOf(a) >= 0; }
+function cardBattleMendSquad() {
+    if (!(typeof decksInGame === "function" && decksInGame()) || !Array.isArray(_cb.squad))
+        return 0;
+    let n = 0;
+    for (const f of _cb.squad) {
+        if (!f || f.isFollower !== true || f.dead || !(f.health > 0) || !(f.maxHealth > 0))
+            continue;
+        f.burning = 0;
+        f.poisoned = 0;
+        if (f.health < f.maxHealth) {
+            if (typeof healUnit === "function")
+                healUnit(f, f.maxHealth - f.health, "battleend");
+            f.health = f.maxHealth;
+            n++;
+        }
+    }
+    return n;
+}
 function _cbAlive(f) { return !!f && !f.dead && f.health > 0 && !_cb.out.has(f); }
 function _cbHpShown(h) { return h > 0 ? Math.max(1, Math.ceil(h)) : 0; }
 function _cbSquad() { return _cb.phase !== "off" && _cb.squad ? _cb.squad.filter(_cbAlive) : _cbSquadNow(); }
@@ -31024,6 +31042,7 @@ function cardBattleEnd() {
         battleStageLeave();
     _cb.phase = "end";
     _cb.t = _cbF();
+    cardBattleMendSquad();
     _cbButtons();
     return true;
 }
