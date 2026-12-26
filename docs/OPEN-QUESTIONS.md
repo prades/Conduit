@@ -158,7 +158,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
-## UNDO on the battle screen (2026-12-26, build `2026-11-17wi`; `INSTINCT-BATTLES.md` §9.19b)
+## UNDO on the battle screen (2026-12-26, build `2026-11-17wl`; `INSTINCT-BATTLES.md` §9.19b)
 1. A card that does its work the moment it is played (a TEAM card, PACE TRADE, ASH LEDGER, a cube option) stays when you UNDO: the agent's, provisional. Should any of them be undoable?
 2. What comes back with an undone order (one aimed at it or its hex, a MOVE onto or through a hex it stays on, energy it lent, its FIELD RIG's price): the agent's reading of "interacted with that follower or moved in their spot", provisional.
 3. The Circuit tutorial's lesson 7, UNDO (`FACILITY-CIRCUIT.md` §0.T), waited on this button, named UNDO as its approved lines say: it can be built now.

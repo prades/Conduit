@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-26 — SUDS a submarine, DIVEPOD a sleek turtle
+- **Context:** the owner: "suds is the scariest thing I've ever seen in my life"; "Dive Pod needs a new, cuter look. He looks kind of generic."
+- **Decision (the owner's):** SUDS the yellow submarine ("Like the first direction"); DIVEPOD "more sleek like an apple product", then the turtle, of ten ("Okay, I like that turtle. Let's go with it."); its water jet fired forward, its body tilted ("I think he should tilt his body and launch that attack forward"), and straight at the enemy ("Needs to shoot more directly"). *Supersedes* the white pod of 2026-11-29 and its jet from the bubble hole.
+- **Status:** Implemented in build `2026-11-17wj`; looks only. The jet leaving the crystal, the sizes and the timing are the agent's, provisional. Source: `FACILITY-CIRCUIT.md` §2.14, `WATER-LINE.md` §2b.
+
 ## DECISION: what elements, brands and species do with the deck; sponsors (2026-12-26, designed, not built)
 - **Context:** the owner is redesigning the cards around the deck economy; an interview by question boxes, part by part.
 - **Decision (the owner):** each element, each brand and each species has one habit with the deck and the discard pile; REDRAW rare; BURN for the battle; DUMP on both decks; any element may rarely burn the opponent's deck; one sponsor a deck, with a minimum of its cards, effects on the cards for playing several of a company's in one battle, and, apart from them, challenges that raise your reputation with a company and pay shards; OFFBRAND dropped.
@@ -20,7 +25,7 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2026-12-26 — UNDO on the battle screen, and END TURN waited for
 - **Context:** a step in planning could be taken back only by RESET, a tiny mark on a follower's card; the last order given played the round out at once.
 - **Decision (the owner's):** an undo for every step ("Undo the energy that went onto a follower, that type of thing"); the round waits for END TURN ("Wait for END TURN", picked by question box); undoing a follower takes back whoever "interacted with that follower or moved in their spot"; a finished creature's tile and card greyed, each with a slide to undo; the tile stays still under the finger with "a digital flicker effect".
-- **Status:** Implemented in build `2026-11-17wi`, on the uniform battle screen. Supersedes "END TURN comes on its own" there. What hangs on what, one press a step, the distances and the flicker's look are the agent's, provisional. Source: `INSTINCT-BATTLES.md` §9.19b, `UI-STYLE.md` (the uniform battle screen).
+- **Status:** Implemented in build `2026-11-17wl`, on the uniform battle screen. Supersedes "END TURN comes on its own" there. What hangs on what, one press a step, the distances and the flicker's look are the agent's, provisional. Source: `INSTINCT-BATTLES.md` §9.19b, `UI-STYLE.md` (the uniform battle screen).
 
 ### 2026-12-26 — A creature's card stands in its roster's place, on both sides, with what is on it inside
 - **Context:** the uniform battle screen's pane of effects stood beside the roster, and an enemy's card on a pin beside its column.

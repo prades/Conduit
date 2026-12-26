@@ -148,87 +148,60 @@ function view3dToasty(T, acc) {
   return { holder, cores, setFull, tick };
 }
 
-// SUDS, THE WATER ROBOT (the owner, 2026-12-23: the water robot in the Purification Chamber, purifying the water so the wildlife survives; the Dec 22 roster's axolotl
-// submersible). A facility-object character, no humanoid and no anime face: a rounded pressure hull like a little purification sub, a glass dome over a bubbling filter tank,
-// feathery gill fronds that are filter pipes, two side purification tanks with gauges, paddle arms, a tail propeller that turns, porthole eyes and a small round mouth grille.
-// Bubbles rise in the dome and from his vents; he bobs gently as if floating in his own clean water. Front is +z, a tile is 1, stands on y = 0.
-// `tick(frame)` is the bob, propeller, gill sway and bubbles; `setFull(n)` lights his tank gauges while he holds a form.
+// SUDS, THE WATER ROBOT, A SUBMARINE (the owner, 2026-12-26: "suds is the scariest thing I've ever seen in my life. Can you please change him and make him look really cool? [...] he needs to look like something from
+// Magic School Bus, like a cool submarine"; of three drafts, "Like the first direction": design/robots/sub-drafts.js, A, THE FIELD TRIP). A chubby yellow submarine of the game's own, with no face: a huge bubble
+// windscreen in a riveted rim with a cockpit behind it (wheel, seat, lit dash), headlamps, round lit windows down his sides, a hatch, a periscope that looks about, fins, a propeller in its ring, a grabber under the
+// chin, skids. His lamps and windows are his capsules: lit while he holds a form (setFull). `moving`: what the view keeps apart when it joins the rest. It was the Dec 22 axolotl submersible (portholes for eyes, gills).
 function view3dSuds(T, acc) {
-  const lin = hex => new T.Color(hex).convertSRGBToLinear();
-  const std = (hex, metal, rough) => { const m = new T.MeshStandardMaterial({ metalness: metal, roughness: rough }); m.color = lin(hex); return m; };
-  const glow = (hex, k) => { const m = new T.MeshBasicMaterial({ toneMapped: false }); m.color = lin(hex); if (k != null && k !== 1) m.color.multiplyScalar(k); return m; };
-  const hull = std('#bfe3ea', 0.18, 0.38), hullDk = std('#6fa8b8', 0.25, 0.42), graphite = std('#1d2a33', 0.55, 0.45),
-    rubber = std('#10202a', 0.1, 0.85), band = std(acc, 0.25, 0.4), dark = std('#2a3a44', 0.4, 0.6), cream = std('#f2e7cf', 0.05, 0.55);
-  const glass = new T.MeshStandardMaterial({ color: lin('#bfeaff'), transparent: true, opacity: 0.32, metalness: 0, roughness: 0.05, depthWrite: false });
-  const waterMat = new T.MeshStandardMaterial({ color: lin('#2f8cff'), transparent: true, opacity: 0.55, metalness: 0, roughness: 0.15, depthWrite: false });
-  const lit = glow(acc, 1.2), eyeLit = glow('#dff6ff', 1.25), bubbleMat = new T.MeshStandardMaterial({ color: lin('#e8fbff'), transparent: true, opacity: 0.55, roughness: 0.05, metalness: 0, depthWrite: false });
-  const at = (m, x, y, z) => { m.position.set(x, y, z); return m; };
-  const holder = new T.Group(), rig = new T.Group(), cores = [], bubbles = [], gills = [], paddles = [];
-  holder.add(rig);
-  // stubby skid feet, so he can sit in the chamber when he is not bobbing
-  for (const sx of [-0.2, 0.2]) { rig.add(at(cbox(0.09, 0.07, 0.52, 0.025, graphite), sx, 0.035, 0.02));
-    for (const sz of [-0.16, 0.2]) rig.add(at(cbox(0.06, 0.12, 0.06, 0.015, hullDk), sx, 0.11, sz)); }
-  const body = new T.Group(); body.position.y = 0.16; rig.add(body);
-  // the pressure hull: a rounded capsule lying front to back, a water band round it, riveted seams
-  const hullMesh = new T.Mesh(new T.SphereGeometry(0.34, 24, 18), hull); hullMesh.scale.set(0.92, 0.82, 1.28); body.add(at(hullMesh, 0, 0.3, -0.02));
-  const bandMesh = new T.Mesh(new T.TorusGeometry(0.315, 0.035, 10, 28), band); bandMesh.scale.set(1, 0.9, 1); body.add(at(bandMesh, 0, 0.3, 0.08));
-  const seam = new T.Mesh(new T.TorusGeometry(0.3, 0.014, 8, 28), hullDk); seam.scale.set(1, 0.9, 1); body.add(at(seam, 0, 0.3, -0.24));
-  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; body.add(at(new T.Mesh(new T.SphereGeometry(0.014, 8, 6), graphite), Math.cos(a) * 0.315, 0.3 + Math.sin(a) * 0.28, 0.08)); }
-  // the glass dome over the filter tank: clean water inside, bubbles rising through it (tick)
-  const tank = new T.Mesh(new T.CylinderGeometry(0.17, 0.19, 0.16, 20), hullDk); body.add(at(tank, 0, 0.56, -0.08));
-  const tankWater = new T.Mesh(new T.CylinderGeometry(0.145, 0.16, 0.13, 20), waterMat); tankWater.userData.noInk = true; body.add(at(tankWater, 0, 0.58, -0.08));
-  const dome = new T.Mesh(new T.SphereGeometry(0.19, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), glass); dome.userData.noInk = true; body.add(at(dome, 0, 0.63, -0.08));
-  const domeRim = new T.Mesh(new T.TorusGeometry(0.19, 0.018, 8, 28), band); domeRim.rotation.x = Math.PI / 2; body.add(at(domeRim, 0, 0.63, -0.08));
-  for (let i = 0; i < 9; i++) { const b = new T.Mesh(new T.SphereGeometry(0.012 + (i % 3) * 0.006, 10, 8), bubbleMat); b.userData.noInk = true; body.add(b); bubbles.push(b); }
-  // side purification tanks with gauges: the gauges are his capsules, lit while he holds a form (setFull)
-  for (const s of [-1, 1]) {
-    const t = new T.Mesh(new T.CylinderGeometry(0.105, 0.105, 0.42, 18), cream); t.rotation.x = Math.PI / 2; body.add(at(t, s * 0.36, 0.28, -0.05));
-    for (const zz of [-0.24, 0.14]) { const cap = new T.Mesh(new T.SphereGeometry(0.105, 18, 12), hullDk); cap.scale.set(1, 1, 0.45); body.add(at(cap, s * 0.36, 0.28, zz)); }
-    const stripe = new T.Mesh(new T.TorusGeometry(0.107, 0.016, 8, 24), band); body.add(at(stripe, s * 0.36, 0.28, -0.05));
-    const gauge = new T.Mesh(new T.CylinderGeometry(0.045, 0.045, 0.02, 18), graphite); gauge.rotation.x = Math.PI / 2; body.add(at(gauge, s * 0.36, 0.42, 0.12));
-    const needle = cbox(0.008, 0.055, 0.01, 0.003, lit); needle.userData.noInk = true; needle.rotation.z = s * 0.7; body.add(at(needle, s * 0.36, 0.42, 0.135)); cores.push(needle);
-    const pipe = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(s * 0.3, 0.42, -0.16), new T.Vector3(s * 0.22, 0.55, -0.14), new T.Vector3(s * 0.1, 0.6, -0.1)]), 12, 0.022, 8), hullDk); body.add(pipe);
-  }
-  // gill fronds: three feathery filter pipes a side, swaying (tick) — the axolotl read, as machinery
-  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) {
-    const g = new T.Group(); g.position.set(s * 0.27, 0.44 - i * 0.07, 0.24 - i * 0.03); body.add(g); gills.push(g);
-    const stem = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(0, 0, 0), new T.Vector3(s * 0.13, 0.05, -0.03), new T.Vector3(s * 0.22, 0.12, -0.08)]), 10, 0.018, 7), band); g.add(stem);
-    for (let j = 0; j < 5; j++) { const u = 0.25 + j * 0.17, frond = cbox(0.012, 0.09 - j * 0.01, 0.03, 0.005, hullDk);
-      frond.position.set(s * 0.22 * u, 0.12 * u + 0.035, -0.08 * u); frond.rotation.z = s * -0.5; g.add(frond); }
-  }
-  // porthole eyes and a round mouth grille: a calm facility face, no anime
-  for (const s of [-1, 1]) {
-    const rim = new T.Mesh(new T.TorusGeometry(0.055, 0.016, 8, 22), graphite); body.add(at(rim, s * 0.13, 0.4, 0.4));
-    const eye = new T.Mesh(new T.CircleGeometry(0.048, 22), eyeLit); eye.userData.noInk = true; body.add(at(eye, s * 0.13, 0.4, 0.405)); cores.push(eye);
-    const pupil = new T.Mesh(new T.CircleGeometry(0.018, 16), graphite); pupil.userData.noInk = true; body.add(at(pupil, s * 0.13, 0.4, 0.41));
-  }
-  const mouth = new T.Mesh(new T.TorusGeometry(0.055, 0.014, 8, 22), graphite); body.add(at(mouth, 0, 0.24, 0.425));
-  for (let i = -1; i <= 1; i++) body.add(at(cbox(0.012, 0.085, 0.012, 0.004, hullDk), i * 0.028, 0.24, 0.43));
-  // paddle arms
-  for (const s of [-1, 1]) { const p = new T.Group(); p.position.set(s * 0.34, 0.2, 0.18); body.add(p); paddles.push(p);
-    const arm = new T.Mesh(new T.CylinderGeometry(0.022, 0.022, 0.18, 8), hullDk); arm.rotation.z = s * 1.1; p.add(at(arm, s * 0.07, -0.03, 0));
-    const blade = cbox(0.035, 0.16, 0.11, 0.015, band); blade.rotation.z = s * 0.25; p.add(at(blade, s * 0.16, -0.1, 0)); }
-  // tail propeller in a guard ring, turning (tick)
-  const prop = new T.Group(); prop.position.set(0, 0.3, -0.52); body.add(prop);
-  const guard = new T.Mesh(new T.TorusGeometry(0.17, 0.018, 8, 28), hullDk); body.add(at(guard, 0, 0.3, -0.52));
-  for (let i = 0; i < 3; i++) { const bl = cbox(0.055, 0.15, 0.016, 0.02, band); bl.position.y = 0.085; const holderB = new T.Group(); holderB.rotation.z = i * Math.PI * 2 / 3; holderB.add(bl); prop.add(holderB); }
-  prop.add(new T.Mesh(new T.SphereGeometry(0.04, 14, 10), graphite));
-  const shaft = new T.Mesh(new T.CylinderGeometry(0.025, 0.025, 0.14, 10), graphite); shaft.rotation.x = Math.PI / 2; body.add(at(shaft, 0, 0.3, -0.45));
-  holder.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  bubbles.forEach(b => { b.castShadow = false; b.receiveShadow = false; });
-  const setFull = n => { cores.forEach((c, i) => { c.material = n > 0 ? (i < 2 ? lit : eyeLit) : dark; }); };
-  const tick = f => {
-    rig.position.y = Math.sin(f / 34) * 0.035 + 0.035;
-    rig.rotation.z = Math.sin(f / 47) * 0.025; rig.rotation.x = Math.sin(f / 39) * 0.018;
-    prop.rotation.z = f * 0.22;
-    gills.forEach((g, i) => { g.rotation.z = Math.sin(f / 22 + i * 1.3) * 0.09; g.rotation.y = Math.sin(f / 29 + i) * 0.06; });
-    paddles.forEach((p, i) => { p.rotation.x = Math.sin(f / 18 + i * Math.PI) * 0.35; });
-    bubbles.forEach((b, i) => { const u = ((f + i * 23) % 90) / 90;
-      b.position.set(Math.sin(i * 2.7) * 0.09, 0.52 + u * 0.24, -0.08 + Math.cos(i * 3.1) * 0.07);
-      const sc = 0.6 + u * 0.8; b.scale.set(sc, sc, sc); b.material.opacity = 0.6 * (1 - u * 0.55); });
-  };
+  const holder = new T.Group(), rig = new T.Group(), cores = [], moving = []; holder.add(rig);
+  const lin = hex => new T.Color(hex).convertSRGBToLinear(), PI = Math.PI;
+  const std = (hex, metal, rough, o) => { const m = new T.MeshStandardMaterial(Object.assign({ metalness: metal, roughness: rough }, o || {})); m.color = lin(hex); return m; };
+  const glow = (hex, k) => { const m = new T.MeshBasicMaterial({ toneMapped: false }); m.color = lin(hex); if (k) m.color.multiplyScalar(k); return m; };
+  const at = (m, x, y, z) => { m.position.set(x, y, z); return m; }, noInk = m => { m.userData.noInk = true; return m; };
+  const glass = std('#bfeaff', 0.1, 0.04, { transparent: true, opacity: 0.26, depthWrite: false }), shine = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false });
+  const ball = (r, m, n) => new T.Mesh(new T.SphereGeometry(r, n || 26, n ? Math.ceil(n * 0.7) : 18), m), cyl = (a, b, h, m, n) => new T.Mesh(new T.CylinderGeometry(a, b, h, n || 24), m), zc = o => { o.rotation.x = PI / 2; return o; };
+  const ring = (r, t, m, n) => new T.Mesh(new T.TorusGeometry(r, t, 10, n || 36), m);
+  // a hull: a smooth body turned round the long axis (z) from [z, radius] points, and its radius at any z
+  const hull = (pts, m, sx, sy) => { const c = new T.SplineCurve(pts.map(p => new T.Vector2(Math.max(0.0001, p[1]), p[0]))), P = c.getPoints(60).map(v => new T.Vector2(Math.max(0.0001, v.x), v.y)), g = new T.Mesh(new T.LatheGeometry(P, 48), m); m.side = T.DoubleSide; g.rotation.x = PI / 2; g.scale.set(sx || 1, 1, sy || 1);
+    g.rAt = z => { for (let i = 1; i < P.length; i++) if ((P[i - 1].y - z) * (P[i].y - z) <= 0) { const u = (z - P[i - 1].y) / ((P[i].y - P[i - 1].y) || 1); return P[i - 1].x + (P[i].x - P[i - 1].x) * u; } return 0; }; return g; };
+  // a thin fin from an outline [[x, y]...], its edges rounded
+  const fin = (pts, t, m) => { const s = new T.Shape(); s.moveTo(...pts[0]); s.splineThru(pts.slice(1).concat([pts[0]]).map(p => new T.Vector2(...p))); const g = new T.ExtrudeGeometry(s, { depth: t, bevelEnabled: true, bevelThickness: t * 0.45, bevelSize: t * 0.45, bevelSegments: 3, curveSegments: 20 }); g.translate(0, 0, -t / 2); return new T.Mesh(g, m); };
+  const tube = (pts, r, m) => new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p))), 24, r, 10), m);
+  // a round window facing +z: a rim, a lit pane and a glint; `cores` gets the pane
+  const port = (r, rim, lit) => { const g = new T.Group(); g.add(ring(r, r * 0.24, rim, 30)); const p = noInk(new T.Mesh(new T.CircleGeometry(r * 0.98, 28), lit)); p.position.z = r * 0.05; g.add(p); const s = noInk(new T.Mesh(new T.CircleGeometry(r * 0.2, 14), shine)); s.scale.set(1.5, 0.8, 1); s.rotation.z = 0.7; s.position.set(-r * 0.36, r * 0.42, r * 0.12); g.add(s); g.pane = p; return g; };
+  const lamp = (r, body, rim, lit) => { const g = new T.Group(); g.add(at(zc(cyl(r * 1.02, r * 0.55, r * 1.5, body)), 0, 0, -r * 0.55)); g.add(at(ring(r, r * 0.2, rim, 26), 0, 0, r * 0.2)); const p = noInk(ball(r * 0.9, lit)); p.scale.z = 0.4; p.position.z = r * 0.2; g.add(p); g.pane = p; return g; };
+  const prop = (r, m, hub, n) => { const g = new T.Group(); for (let i = 0; i < n; i++) { const h = new T.Group(); h.rotation.z = i / n * PI * 2; const b = ball(1, m, 14); b.scale.set(r * 0.3, r * 0.48, 0.016); b.rotation.y = 0.5; h.add(at(b, 0, r * 0.52, 0)); g.add(h); } const c = ball(r * 0.24, hub, 16); c.scale.z = 1.4; g.add(c); return g; };
+  const bubM = std('#e4f8ff', 0, 0.05, { transparent: true, opacity: 0.6, depthWrite: false });
+  const bubbles = (g, n, from, r) => { const B = []; for (let i = 0; i < n; i++) { const b = noInk(ball(r * (0.7 + (i % 3) * 0.35), bubM, 14)); g.add(b); B.push(b); moving.push(b); } return f => B.forEach((b, i) => { const u = ((f + i * 131 / n) % 131) / 131; b.position.set(from[0] + Math.sin(i * 2.4 + u * 6) * 0.045, from[1] + u * 0.42, from[2] - 0.12 * Math.sqrt(u)); b.scale.setScalar(Math.min(1, u * 6) * (0.7 + 0.5 * u) * (u > 0.93 ? 0.001 : 1)); }); };
+  const band = (g, h, z, m, riv, sy, n) => { const r = h.rAt(z), b = ring(r + 0.004, 0.02, m, 48); b.scale.set(1, sy, 1); g.add(at(b, 0, 0, z)); for (let i = 0; i < n; i++) { const a = i / n * PI * 2; g.add(at(ball(0.011, riv, 8), Math.cos(a) * (r + 0.022), Math.sin(a) * (r + 0.022) * sy, z)); } };
+  const paint = std('#ffb800', 0.08, 0.36), belly = std('#1fa6b8', 0.15, 0.38), trim = std('#f4692e', 0.12, 0.4), steel = std('#93a3b0', 0.6, 0.32), dark = std('#1d2b36', 0.3, 0.55), cream = std('#fff3d6', 0.05, 0.5), warm = glow('#ffe9a6', 1.1), off = std('#54636b', 0.2, 0.5);
+  for (const s of [-1, 1]) { rig.add(at(cbox(0.07, 0.06, 0.62, 0.025, dark), s * 0.21, 0.035, -0.02)); for (const z of [-0.2, 0.17]) rig.add(at(cyl(0.022, 0.022, 0.16, steel, 10), s * 0.2, 0.11, z)); }
+  const b = new T.Group(); b.position.y = 0.43; rig.add(b); const SY = 0.96;
+  const h = hull([[-0.5, 0.05], [-0.42, 0.16], [-0.24, 0.285], [0, 0.335], [0.18, 0.325], [0.27, 0.3]], paint, 1, SY); b.add(h);
+  const low = hull([[-0.43, 0.13], [-0.24, 0.293], [0, 0.344], [0.18, 0.334], [0.265, 0.308]], belly, 1, SY); low.geometry = new T.LatheGeometry(low.geometry.parameters.points, 40, -PI * 0.36, PI * 0.72); b.add(low);
+  band(b, h, 0.02, trim, cream, SY, 18);
+  // the windscreen: a bubble as wide as the nose in a fat riveted rim, the cockpit lit behind it
+  const back = noInk(new T.Mesh(new T.CircleGeometry(0.285, 36), std('#7a4a22', 0, 0.8))); b.add(at(back, 0, 0, 0.2)); const rim = ring(0.3, 0.038, trim, 44); b.add(at(rim, 0, 0, 0.275)); for (let i = 0; i < 12; i++) { const a = (i + 0.5) / 12 * PI * 2; b.add(at(ball(0.014, cream, 8), Math.cos(a) * 0.3, Math.sin(a) * 0.3, 0.312)); }
+  const dome = noInk(new T.Mesh(new T.SphereGeometry(0.282, 32, 18, 0, PI * 2, 0, PI / 2), glass)); dome.rotation.x = PI / 2; dome.scale.y = 0.82; b.add(at(dome, 0, 0, 0.285));
+  const dash = cbox(0.42, 0.11, 0.1, 0.03, dark); dash.rotation.x = -0.5; b.add(at(dash, 0, -0.13, 0.27)); [['#ff5a4a', -0.14], ['#7dff9a', -0.09], ['#ffe37a', 0.1], ['#4fd2ff', 0.15]].forEach(([c, x]) => b.add(at(noInk(ball(0.017, glow(c, 1.1), 10)), x, -0.075, 0.3)));
+  const wheel = ring(0.062, 0.012, cream, 24); wheel.rotation.x = -0.35; b.add(at(wheel, 0, -0.03, 0.32)); b.add(at(cbox(0.11, 0.012, 0.012, 0.004, cream), 0, -0.03, 0.32)); const seat = cbox(0.17, 0.2, 0.05, 0.03, std('#c8402a', 0, 0.7)); b.add(at(seat, 0, 0.0, 0.225));
+  const gl = noInk(new T.Mesh(new T.TorusGeometry(0.2, 0.013, 8, 20, 0.85), shine)); gl.rotation.set(0.1, -0.12, 1.75); b.add(at(gl, 0, 0.02, 0.43));
+  for (const s of [-1, 1]) { for (const [z, r] of [[0.13, 0.062], [-0.05 - 0.05, 0.062], [-0.26, 0.05]]) { const R = h.rAt(z), p = port(r, trim, warm); p.position.set(s * R * 0.985, 0.06, z); p.rotation.y = s * (PI / 2 + (z < -0.2 ? 0.55 : z < 0 ? 0.15 : -0.05)); b.add(p); cores.push(p.pane); }
+    const l = lamp(0.072, belly, steel, warm); l.position.set(s * 0.29, -0.2, 0.3); l.rotation.y = s * 0.12; b.add(l); cores.push(l.pane); b.add(at(cbox(0.1, 0.04, 0.05, 0.015, steel), s * 0.25, -0.17, 0.2));
+    const f = fin([[0, -0.1], [0.2, -0.17], [0.23, -0.1], [0.08, 0.1], [0, 0.1]], 0.03, trim); f.rotation.x = PI / 2; if (s < 0) f.scale.x = -1; b.add(at(f, s * 0.3, -0.06, -0.08)); }
+  // the tower with its hatch wheel, and the periscope
+  const tow = cyl(0.12, 0.15, 0.17, paint, 28); tow.scale.z = 1.25; b.add(at(tow, 0, 0.36, -0.06)); const lip = ring(0.125, 0.022, trim, 30); lip.rotation.x = PI / 2; lip.scale.y = 1.25; b.add(at(lip, 0, 0.445, -0.06)); const hat = ball(0.115, belly); hat.scale.set(1, 0.42, 1.25); b.add(at(hat, 0, 0.445, -0.06)); const hw = ring(0.045, 0.01, steel, 18); hw.rotation.x = PI / 2; b.add(at(hw, 0, 0.51, -0.06));
+  const peri = new T.Group(); peri.position.set(0.1, 0.4, -0.22); b.add(peri); peri.add(tube([[0, 0, 0], [0, 0.17, 0], [0, 0.235, 0.02], [0, 0.25, 0.08]], 0.024, steel)); const eye = port(0.033, trim, warm); eye.position.set(0, 0.25, 0.088); peri.add(eye);
+  for (const a of [0, 1, 2, 3]) { const f = fin([[0.05, 0.12], [0.05, -0.05], [0.24, -0.13], [0.27, -0.06], [0.2, 0.05]], 0.026, trim), g = new T.Group(); f.rotation.x = PI / 2; g.rotation.z = a * PI / 2 + PI / 4; g.position.z = -0.42; g.add(f); b.add(g); }
+  const duct = new T.Mesh(new T.CylinderGeometry(0.17, 0.155, 0.1, 32, 1, true), belly); belly.side = T.DoubleSide; b.add(at(zc(duct), 0, 0, -0.58)); const pr = prop(0.155, cream, steel, 4); b.add(at(pr, 0, 0, -0.58)); b.add(at(zc(cyl(0.03, 0.04, 0.12, steel, 12)), 0, 0, -0.52));
+  // one grabber folded under the chin
+  const arm = new T.Group(); arm.position.set(-0.16, -0.27, 0.22); b.add(arm); arm.add(tube([[0, 0, 0], [-0.03, -0.05, 0.1], [0.02, -0.04, 0.2]], 0.022, steel)); arm.add(at(ball(0.035, trim, 14), 0.02, -0.04, 0.2)); for (const s of [-1, 1]) arm.add(tube([[0.02, -0.04, 0.21], [0.02 + s * 0.055, -0.04, 0.26], [0.02 + s * 0.016, -0.04, 0.32]], 0.013, trim));
+  const bub = bubbles(b, 7, [0, 0.08, -0.62], 0.024);
+  moving.push(b, pr, peri, arm); holder.traverse(o => { if (o.isMesh) { o.castShadow = !o.material.transparent; o.receiveShadow = true; } });
+  const setFull = n => { for (const c of cores) c.material = n > 0 ? warm : off; };
+  const tick = f => { b.position.y = 0.43 + Math.sin(f / 34) * 0.018; b.rotation.z = Math.sin(f / 47) * 0.02; pr.rotation.z = f * 0.2; peri.rotation.y = Math.sin(f / 60) * 0.9; arm.rotation.y = Math.sin(f / 41) * 0.2; bub(f); };
   tick(0);
-  return { holder, cores, setFull, tick };
+  return { holder, cores, setFull, tick, moving };
 }
 
 // GRAVEL, THE ROCK ROBOT (docs/ROCK-LINE.md §9; the owner, 2026-12-26: "ROCK Carrier: a body of his own"; "industrial beaten look", "no eyes", "too cartoony", "not rocky enough" of the first drafts; round 3's
