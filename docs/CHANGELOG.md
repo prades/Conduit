@@ -10,6 +10,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Not built:** lesson 7, UNDO (it waits on the undo button, another agent's); battle 2's lessons 9 to 16.
 - **To approve:** the Crystal's line after the energy card for a follower not evolved (its second attack is free, so the approved line about the 2ND mark would be untrue of it).
 - **Verified:** `circuittutorial` (44 checks, three runs), and the first battle opened on the uniform screen in a real browser: the strip, the pick, the lines in order, no error. **Not verified:** on an iPad; by a person.
+- **After the push** (commit `52a4516a`), the full run, 149 suites: 148 passing; `cardbattle` failed one check once (THE ROBOTS ROLL THEIR OWN INTELLIGENCE, "its prey walked out of its reach before its slot [...] its bite made from where it stands and missed"), then passed 8 of 8 runs on this build and 8 of 8 on main as it was before (`5e37e8a2`): a now-and-then failure in a check this change does not touch (noted in `OPEN-QUESTIONS.md`).
 
 ### Build `2026-11-17wf` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17wc`) · THE TUTORIAL DOES NOT PICK YOUR FOLLOWER
 - **The owner:** "No, the tutorial should not take the follower for you. You get to pick it."
