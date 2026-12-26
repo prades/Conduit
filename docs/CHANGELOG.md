@@ -4,13 +4,22 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### Build `2026-11-17wa` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17vy`) · THE UNIFORM BATTLE SCREEN IS THE GAME'S BATTLE SCREEN
+### Build `2026-11-17wb` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17vz` (first stamped `wa` over main's `vy`) · THE UNIFORM BATTLE SCREEN IS THE GAME'S BATTLE SCREEN
 - **The owner:** "Make the new battle screen the default for everyone".
 - **Changed for everyone playing over the web:** battles are on the uniform battle screen (`UI-STYLE.md`): your tile and your followers' blocks, the enemy's side, the BATTLE LOG, FORFEIT and END TURN as emblems, the hand in sets, a follower's player card. With it, the energy bank as storage: energy of your hand dragged onto the bank on your tile is put by, out of your hand's seven; the bank holds your Instinct level and pays for cards after your hand; the robots by the same rule (`DECK-ECONOMY.md` §5b).
 - **The way back:** `?uniform=off`. Off the web (the tests, a file on disk) the screen needs `?uniform`: the players' game there is `?engine=3d&battles=cards&instinct&uniform` (`js/config.js` `enginePlan`; `AGENTS.md`).
 - **With it:** in the Circuit's tutorial's lessons your follower is picked for you so its cards are in sight; a robot's long name no longer runs under its bars.
-- **Verified:** the full run on this build (commit `17c7028b`), 148 suites, 13.0 min, **all passing**; before it, the whole suite with the screen forced on wherever the 3D view is (only the suites of the screen before it failed, on their own layout: `cardfan`, `onehand`); the Circuit's tutorial's first battle played to your turn on the screen in a real browser, no error; pictures taken at 1180 by 820, 1024 by 768 and 820 by 1180.
+- **Verified:** the full run on this build as first stamped, `wa` (commit `17c7028b`), 148 suites, 13.0 min, **all passing**; then main's `2026-11-17vz` (GRAVEL, the ROCK robot; robots that talk first) merged in and the build stamped `wb`, the suites the two touch run before the push and the full run on `wb` after it (recorded below when done); before it, the whole suite with the screen forced on wherever the 3D view is (only the suites of the screen before it failed, on their own layout: `cardfan`, `onehand`); the Circuit's tutorial's first battle played to your turn on the screen in a real browser, no error; pictures taken at 1180 by 820, 1024 by 768 and 820 by 1180.
 - **Not verified:** on an iPad; a whole battle played by a person.
+
+### Build `2026-11-17vz` · branch `claude/element-chart` (over main's `2026-11-17vy`) · GRAVEL, THE ROCK ROBOT; THE ROBOTS TALK FIRST
+- **The ask** (the owner): "Create the rock type carrier in the underground he gives you rock and unlocks it for you make the other robots not directly challenge you but talk to you when you're near and ask [...]".
+- **GRAVEL** stands in the Underground's East Rubble with GRINDSTONE, CAPSTONE and AMBERLASH. Beat him once: a ROCK egg joins you with a ROCK energy card, and ROCK's cards are in the shop and packs from then on. **The ROCK line is in the players' game.** He charges and chews: `ROCK-LINE.md` §9. His own body, a rusted cage of rocks, approved.
+- **Every robot asks before it fights:** near one, its question stays in the talking box; tap the words or the robot and the VS page comes up, the fight already begun; walk away and the words go. CHALLENGE and NOT NOW are gone: `FACILITY-CIRCUIT.md` §2.15.
+- **Fixed on the way:** the Bible's table of the arena's four named SUDS and three of the four beside the wrong styles since SUDS came.
+- **Saves:** nothing new is saved but ROCK found, as GROUND and WATER are.
+- **Verified:** the full run (148 suites): all passed but two, `evolveroom` (its list of ten forms, updated) and `uniform`, which found a real fault, fixed: the VS page, its buttons gone, swallowed the first tap of a battle while it swept out. Then every suite but `view3d` again (it had passed; nothing it checks changed): all passing. GRAVEL, his question and the VS page looked at in Chromium at 1180 x 820, not on an iPad.
+- **Provisional, the agent's:** his lines, decks, play and place; every robot's question; the distances.
 
 ### Build `2026-11-17vy` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17vv` (first stamped `vx` over main's `vt`) · THE UNIFORM BATTLE SCREEN AND THE ENERGY BANK AS STORAGE, BEHIND `?uniform`; THE DICE'S PICTURES; THE CAMERA BY THE ARROW KEYS
 - **The owner:** "Push" (2026-12-26). This build brings the branch's work to main; each piece's own entry is below under "This branch's `2026-11-17v…`".

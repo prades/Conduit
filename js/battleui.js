@@ -16,7 +16,7 @@
 //   A POP-OUT (uniPop): one open at a time, all one size, on a pin from its block; a tap on its block again, or anywhere else, puts it away. Step 5's are made the same way.
 const UNIFORM = { lean: 9, hot: ["#6fd3ff", "#5fe3c0", "#ffd84a", "#ffa53d", "#ff6a3d", "#ff3d5a"], meter: ["#7fa6d9", "#ffd84a", "#ff8a3d"], words: ["LOW", "MEDIUM", "HIGH"] };   // (hot, meter: the agent's colours, provisional)
 let _uniOn = null;
-function uniformOn() { if (_uniOn === null) _uniOn = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.uniform === true && typeof glassOn === "function" && glassOn();   /* (js/config.js enginePlan: the plain address over the web since build 2026-11-17wa, the owner: "Make the new battle screen the default for everyone"; ?uniform anywhere; ?uniform=off the screen before) */ return _uniOn; }
+function uniformOn() { if (_uniOn === null) _uniOn = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.uniform === true && typeof glassOn === "function" && glassOn();   /* (js/config.js enginePlan: the plain address over the web since build 2026-11-17wb, the owner: "Make the new battle screen the default for everyone"; ?uniform anywhere; ?uniform=off the screen before) */ return _uniOn; }
 // a flat-topped hexagon w by h with its six corners rounded r, as a polygon() in px (the owner: "Hexagons with soft corners")
 function uniSoftHex(w, h, r) {
     const V = [[0.25 * w, 0], [0.75 * w, 0], [w, 0.5 * h], [0.75 * w, h], [0.25 * w, h], [0, 0.5 * h]], out = [];
