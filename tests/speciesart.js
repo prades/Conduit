@@ -37,12 +37,12 @@ function findChromium() {
 }
 
 const SPECIES = ['spinelegged', 'mollusk', 'elemental', 'drone', 'jelly'];   // (spinelegged: the Crustacean, renamed in build 2026-11-08h)
-const COLOURS = { spinelegged: '#e7ad78', mollusk: '#e3d6ff', elemental: '#f2f7ff', drone: '#b6c4d6', jelly: '#e39cff', golem: '#c9b18c' };   // golem STONE, agent's provisional (owner 2026-12-24 species)   // CHITIN AMBER, NACRE, PRISM WHITE, GUNMETAL, GEL ORCHID (docs/UI-STYLE.md)
+const COLOURS = { spinelegged: '#e7ad78', mollusk: '#e3d6ff', elemental: '#f2f7ff', drone: '#b6c4d6', jelly: '#e39cff', golem: '#aaa39b' };   // golem BASALT (the owner, 2026-12-25: "GOLEM: B, basalt") (owner 2026-12-24 species)   // CHITIN AMBER, NACRE, PRISM WHITE, GUNMETAL, GEL ORCHID (docs/UI-STYLE.md)
 const RACES = ['ant', 'beetle', 'scorpion', 'spider', 'mantis', 'moth'];   // (and the roly-poly from build 2026-11-13aa till it was deleted, 2026-12-11: docs/ELECTRIC-BREED.md)
 const EMBLEM_RACES = RACES.slice();   // the races with an emblem: every one
 const SHORT = { slashing: 'SLASH', piercing: 'PIERCE', projectile: 'SHOT', crushing: 'CRUSH', earthquake: 'QUAKE', elemental: 'ELEM' };   // approved: "Short words"
 const CARDS = { spinelegged: 'tide_shell', mollusk: 'nacre_pearl', elemental: 'focusing_prism', drone: 'overclock_chip', jelly: 'gel_membrane' };   // the cards the mockups showed
-const FORMS = [['quillstone', 'fire', 'brawler'], ['voidstar', 'flux', 'sniper'], ['maw', 'ice', 'brawler'], ['rimestar', 'ice', 'sniper'], ['jellyram', 'core', 'brawler']];   // a form of each species
+const FORMS = [['seeper', 'toxic', 'brawler'], ['voidstar', 'flux', 'sniper'], ['maw', 'ice', 'brawler'], ['rimestar', 'ice', 'sniper'], ['jellyram', 'core', 'brawler']];   // a form of each species (the Seeper the spine-legged one since the Quillstone became a GOLEM, 2026-12-25)
 const rgb = h => 'rgb(' + [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(', ') + ')';
 
 // docs/COMBAT.md §7.3, the race table itself: { ant: { weak: [...], resist: [...] }, ... } in the damage system's words; a race immune to something has `immune` too (the roly-poly's did)
@@ -92,7 +92,7 @@ const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', f
     var stageOf = async function(id){ var rail = $('#cardsRoot .cd-rail'); if (!rail) return null; _cdSel = null; _cdRailGo(rail, id, false); await wait(90); return $('#cardsRoot .cd-stage'); };
     for (var sp in CARDS) { var st = await stageOf(CARDS[sp]); if (!st) continue; var card = st.querySelector('.cd-card');
       // (the flat card face since step 3 of the readability plan, the owner, 2026-12-07, "A: Flat": the texture behind its symbol, the emblem before its kind; the 3D card's hologram shadow is gone with it)
-      out.cards.push({ sp: sp, id: CARDS[sp], name: (st.querySelector('.fc-name') || {}).textContent, col: card.style.getPropertyValue('--c'), tex: cls(st.querySelector('.fc-art')), sym: !!st.querySelector('.fc-art .fc-sym > svg'), frame: (st.querySelector('.fc-card').getAttribute('style').match(/--c:([^;]+)/) || [, ''])[1],
+      out.cards.push({ sp: sp, id: CARDS[sp], name: (st.querySelector('.fc-name') || {}).textContent, col: card.style.getPropertyValue('--c'), tex: cls(st.querySelector('.fc-art')), sym: !!st.querySelector('.fc-art img.fc-prod'), maker: !!st.querySelector('.fc-card.mk'), frame: (st.querySelector('.fc-card').getAttribute('style').match(/--c:([^;]+)/) || [, ''])[1],
         kind: cls(st.querySelector('.fc-kind')), iv: cls(st.querySelector('.cd-irow.kd .cd-iv')), kindText: st.querySelector('.fc-kind').textContent, embKind: emb(st.querySelector('.fc-kind')), embIv: emb(st.querySelector('.cd-irow.kd .cd-iv')),
         mini: cls(document.querySelector('#cardsRoot .cd-mini[data-id="' + CARDS[sp] + '"] .cd-mtex')), texBg: getComputedStyle(st.querySelector('.fc-art')).backgroundImage.indexOf('data:image/svg+xml') >= 0 }); }
     var other = Object.values(equipCards()).filter(function(c){ return c.kind === 'element'; })[0], cc = Object.values(equipCards()).filter(function(c){ return c.kind === 'class' && !c.aura; })[0], pc = Object.values(equipCards()).filter(function(c){ return c.kind === 'player'; })[0];
@@ -197,6 +197,13 @@ function measure(w, h) {
             else ok(/viewBox="0 60 300 175" preserveAspectRatio="xMidYMid slice" color=/.test(x) && !/<use href="#(moAll|clAll|drAll|jeAll)"/.test(x), sp + ' is not laid once at its own size');
         }
     });
+    await check('GOLEM\'s texture is a baked picture of stone (the owner, 2026-12-25: "give it more real texture. Dude, it looks like a cartoon"): js/golemstone.js is design/cards/golem/stone.jpg as text, laid once, UNDER the element\'s and the class\'s layers (both unchanged over it), at CARD_ART.speciesUnder; no other species lies under', () => {
+        const uri = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(__dirname, '..', 'design', 'cards', 'golem', 'stone.jpg')).toString('base64'), img = '<image width="300" height="420"';
+        ok(rd('js/golemstone.js').indexOf('"' + uri + '"') > 0, 'js/golemstone.js is not stone.jpg: run node design/cards/golem/bake_stone.js'); same(J('Object.keys(CARD_ART.speciesUnder).join()'), 'golem', 'the species laid under');
+        same(J('cardArtTexture("golem").split("<image ").length'), 2, 'the picture once'); ok(J('cardArtTexture("golem")').indexOf(uri) > 0, 'the picture is not in the texture');
+        for (const [el, cls] of [['fire', 'brawler'], ['ice', 'technician'], ['ground', 'mage']]) { const x = J(`cardArtMixSvg(${JSON.stringify(el)}, ${JSON.stringify(cls)}, "golem")`), two = J(`cardArtMixSvg(${JSON.stringify(el)}, ${JSON.stringify(cls)})`), body = two.slice(two.indexOf('>') + 1);
+            ok(x.slice(-body.length) === body, el + ' ' + cls + ': the element and class layers changed, or are not on top'); ok(x.indexOf(img) > 0 && x.indexOf(img) < x.length - body.length, el + ' ' + cls + ': the stone is not under them'); ok(x.indexOf('opacity="' + J('CARD_ART.speciesUnder.golem') + '"') > 0, 'its opacity'); }
+    });
     await check('every backdrop with a species is the approved one (design/ui-mocks/part2-looks-art.js backdrop3, "small"), for each element, class and species (90), bar 0.38 written for .38 and an xlink:href beside the href', () => {
         const bad = J(`(function(){ const out = []; for (const el of CARD_ART_ELEMENTS) for (const cls of CARD_ART_CLASSES) for (const sp of CARD_ART_SPECIES.filter(x => x !== 'golem')) {   // golem: no approved mock yet, provisional
             const col = sp === 'elemental' ? cardArtElementColour(el) : __P2.THEMES[sp].col, want = __P2.backdrop3(el, cls, sp, 'small').split('color="' + col + '" opacity=".38">').join('color="' + col + '" opacity="0.38">').replace(/<use href="#(\\w+)" x="300"/, '<use href="#$1" xlink:href="#$1" x="300"');
@@ -252,15 +259,15 @@ function measure(w, h) {
             for (const [k, s] of T.images) { ok(s && s[0] > 0, k + ' did not load'); same(s.join('x'), /^c:/.test(k) ? '300x420' : /^f:/.test(k) ? '300x175' : '32x32', k); }
             for (const sp of SPECIES) ok(new RegExp('\\.cae-' + sp + '\\{--emb:url\\("data:image/svg\\+xml,[^"]+"\\);--emc:' + COLOURS[sp] + '\\}').test(T.css), 'the rule for ' + sp + '\'s emblem');
         });
-        await check('each species card on the CARDS stage wears its texture behind its symbol, its colour on its flat face, and its emblem before its kind on its face and in its details, in the kind line\'s colour; its mini card on the rail wears its texture; an element, a class and a Player card show no emblem', () => {
+        await check('each species card on the CARDS stage is its maker\'s card since 2026-12-25 (js/cardmakers.js: its product, no texture or emblem of the old face), its species in its details with its emblem, in the line\'s colour; its mini card on the rail wears its texture; an element, a class and a Player card show no emblem', () => {
             same(T.cards.map(c => c.sp).join(), SPECIES.join(), 'the species cards shown');
             for (const c of T.cards) {
-                same(c.tex, 'fc-art cat-c-' + c.sp, c.id + '\'s texture'); ok(c.texBg, c.id + '\'s texture is not drawn'); same(c.col, COLOURS[c.sp], c.id + '\'s colour'); same(c.frame, COLOURS[c.sp], c.id + '\'s face\'s colour'); ok(c.sym, c.id + '\'s symbol (its crystal, before build 2026-11-17fk)');
-                same(c.kind, 'fc-kind cae-' + c.sp, c.id + '\'s kind line'); same(c.iv, 'cd-iv cae-' + c.sp, c.id + '\'s details'); same(c.kindText, 'SUBCLASS · ' + (c.sp === 'spinelegged' ? 'SPINE-LEGGED' : c.sp.toUpperCase()), c.id + '\'s kind (the emblem adds no words)');
-                for (const [where, e] of [['face', c.embKind], ['details', c.embIv]]) { ok(e && e.mask && e.w > 6 && e.h > 6, c.id + ': no emblem on its ' + where + ' ' + JSON.stringify(e)); same(e.bg, e.col, c.id + ': the emblem on its ' + where + ' is not in its text\'s colour'); }
-                same(c.embKind.col, rgb(COLOURS[c.sp]), c.id + '\'s kind line is not in its colour'); same(c.mini, 'cd-mtex cat-c-' + c.sp, c.id + '\'s mini card');
+                ok(c.maker, c.id + ' has no maker'); same(c.tex, 'fc-art', c.id + '\'s old texture'); same(c.col, COLOURS[c.sp], c.id + '\'s colour'); same(c.frame, COLOURS[c.sp], c.id + '\'s face\'s colour'); ok(c.sym, c.id + '\'s product (its symbol before 2026-12-25)');
+                same(c.kind, 'fc-kind', c.id + '\'s kind line'); same(c.iv, 'cd-iv cae-' + c.sp, c.id + '\'s details'); same(c.kindText, 'SUBCLASS · ' + (c.sp === 'spinelegged' ? 'SPINE-LEGGED' : c.sp.toUpperCase()), c.id + '\'s kind (the emblem adds no words)');
+                for (const [where, e] of [['details', c.embIv]]) { ok(e && e.mask && e.w > 6 && e.h > 6, c.id + ': no emblem on its ' + where + ' ' + JSON.stringify(e)); same(e.bg, e.col, c.id + ': the emblem on its ' + where + ' is not in its text\'s colour'); }
+                same(c.mini, 'cd-mtex cat-c-' + c.sp, c.id + '\'s mini card');
             }
-            same(T.others.map(o => o.kind).join(), 'element,class,player', 'the other cards shown'); for (const o of T.others) { same([o.k, o.iv].join('|'), 'fc-kind|cd-iv', 'a ' + o.kind + ' card has an emblem'); same(o.before, 'none', 'a ' + o.kind + ' card\'s kind line draws something before it'); }
+            same(T.others.map(o => o.kind).join(), 'element,class,player', 'the other cards shown'); for (const o of T.others) { same([o.k, o.iv].join('|'), (o.kind === 'element' ? 'fc-kind el' : 'fc-kind') + '|cd-iv', 'a ' + o.kind + ' card has an emblem (an element card\'s maker shows its element there)'); same(o.before, 'none', 'a ' + o.kind + ' card\'s kind line draws something before it'); }
         });
         await check('each follower of a species wears its species\' layer on the squad bar' + (w > 900 ? ', and on the roster\'s card in view its subclass tag carries its emblem in the species\' colour; an egg and a retired form have neither' : '; a phone\'s roster cards wear it too'), () => {
             ok(T.bar.length >= 3, 'squad slots: ' + T.bar.length);

@@ -627,13 +627,13 @@ function groundNetTick(e) {
 }
 
 // ── THE CARDS' WORDS (js/cardshapes.js CARD_SAYS, js/cardults.js CARD_ULT_SAYS, in the card face's markup: [[keyword]], {{number}}, <<when>>) ──
-CARD_SAYS.from_under = f => "<<Each enemy hit:>> " + _csN(Math.round(_gmShare() * 100) + "%") + " of its basic hit. " + _csN(Math.round(_gmSlowOdds(f) * 100) + "%") + " chance " + _csKw("SLOWED") + " " + _csN(_gmTurnsWord(GROUND_MOVES.under.slow)) + ".";
-CARD_ULT_SAYS.dustjaw = () => "1 enemy in " + GROUND_MOVES.sink.reach + " hexes · It + the " + _csSquares(GROUND_MOVES.sink.r, true) + " round it hurt and " + _cuK("ROOTED") + " " + _cuN(_gmTurnsWord(GROUND_MOVES.sink.turns)) + ": no MOVE.";
-CARD_SAYS.boulder = () => "<<End of next round:>> its hex " + _csKw("DEFEATED") + ", yours too. Round it: " + _csN(Math.round(_gmShare() * 100) + "%") + " of its basic hit.";   // (three lines on the card's face, tests/cardface.js: that the ring hurts only enemies is on its INFO card)
-CARD_ULT_SAYS.adobe = () => "Across the field · A brick wall, " + _cuN(GROUND_MOVES.fort.hp) + " health a hex, " + _cuN(_gmTurnsWord(GROUND_MOVES.fort.turns)) + ". Nothing walks or attacks through it.";   // (short: the card's face has one line of 198 px for where it goes and three for what it does, tests/cardface.js; the pop-up's line 82 letters or fewer, js/cardults.js cardUltSays)
+CARD_SAYS.from_under = f => "<<Each enemy hit:>> " + _csN(Math.round(_gmShare() * 100) + "%") + " of its basic hit. " + _csN(Math.round(_gmSlowOdds(f) * 100) + "%") + " chance " + _csKw("SLOWED") + " for " + _csN(_gmTurnsWord(GROUND_MOVES.under.slow)) + ".";
+CARD_ULT_SAYS.dustjaw = () => "1 enemy in " + GROUND_MOVES.sink.reach + " hexes · Hits the enemy and those by it. " + _cuK("ROOTED") + " for " + _cuN(_gmTurnsWord(GROUND_MOVES.sink.turns)) + ": no MOVE.";
+CARD_SAYS.boulder = () => "<<End of next round:>> anyone there is " + _csKw("DEFEATED") + ". Round it: " + _csN(Math.round(_gmShare() * 100) + "%") + " of its basic hit.";   // (three lines on the card's face, tests/cardface.js: that the ring hurts only enemies is on its INFO card)
+CARD_ULT_SAYS.adobe = () => "Across the field · <<For " + _cuN(_gmTurnsWord(GROUND_MOVES.fort.turns)) + ":>> a wall, " + _cuN(GROUND_MOVES.fort.hp) + " health a hex. No one walks or attacks through it.";   // (short: the card's face has one line of 198 px for where it goes and three for what it does, tests/cardface.js; the pop-up's line 82 letters or fewer, js/cardults.js cardUltSays)
 
-CARD_SAYS.tunnel = () => "From its hex. " + _csKw("ONLY YOURS") + " go through: a trip is a whole MOVE. Open " + _csN(_gmTurnsWord(GROUND_MOVES.tunnel.turns)) + ".";
-CARD_ULT_SAYS.dustfeeler = () => "Your whole squad · " + _cuN(_gmTurnsWord(GROUND_MOVES.net.turns)) + ": a follower's MOVE can come up on any empty hex, under walls too.";
+CARD_SAYS.tunnel = () => "<<For " + _csN(_gmTurnsWord(GROUND_MOVES.tunnel.turns)) + ":>> your squad can go through it. A trip is a whole MOVE.";
+CARD_ULT_SAYS.dustfeeler = () => "Your whole squad · <<For " + _cuN(_gmTurnsWord(GROUND_MOVES.net.turns)) + ":>> a MOVE can come up on any empty hex, under walls too.";
 
 // ── ITS INFO (js/unitinfo.js followerInfo): its second attack's rows (MOVE_INFO, as every move's), its ability, its Ultimate's numbers ──
 // FROM UNDER's rows: in a fight in real time, and what its card does in a card battle

@@ -56,6 +56,12 @@ const CARD_SHAPES = {   // kind: one | chain | line | zigzag | fan | swap | blas
     arc_volley:      { kind: "chain", hop: () => REAVER_HOP, n: () => REAVER_CHAIN },
     singularity_shot: { kind: "blast", r: () => SERPENT_PULL_R },
     pinball:         { kind: "chain", hop: () => PIN_HOP, n: Infinity },
+    // THE CARD ATTACKS, a third attack in a battle (the card audit of 2026-12-21; js/cards.js equipCardAtkFire): one enemy in its class's reach (js/cardbattle.js _cbReach); VOLTAGE FIELD a ring round
+    // itself; WRAITHFIRE its target and every enemy within its blast of it. The agent's readings, provisional
+    crystal_spike_trio: { kind: "one" },
+    seared_charge:      { kind: "one" },
+    voltage_field:      { kind: "ring", r: () => typeof EQUIP_CARDS !== "undefined" && EQUIP_CARDS.voltage_field ? EQUIP_CARDS.voltage_field.attack.radius : 2 },
+    wraithfire:         { kind: "one", r: () => typeof EQUIP_CARDS !== "undefined" && EQUIP_CARDS.wraithfire ? EQUIP_CARDS.wraithfire.attack.blast : 2 },
 };
 const _CS_STAYS = { maelstrom: e => maelstromBeat(e), hexfire: e => fieldBite(e, "fire"), magmavent: e => fieldBite(e, "fire"), staticVortex: e => { _csVortexPull(e); fieldBite(e, "electric"); }, whirlpool: e => { _csWhirlPull(e); whirlpoolBite(e); }, rotdecoy: e => { if (e.on && !e.on.dead) { if (e._cbSpread) cardShapeDecoyBite(e.on); else rotDecoyMist(e.on); } }, gooproxy: () => {} };   // (each area's own bite)
 const _cs = { of: null, keys: null, cells: [] };
@@ -146,7 +152,7 @@ function cardShapeFor(f, kind, id, aim) {
         S.main = E; S.mask = _csOn(foes, S.hit); if (S.mask.indexOf(E) < 0) S.mask.push(E); S.aim = [E];
         break; }
     case "fan": {   // (each shot along its own line, stopping at the first enemy it meets: the squares lit up to it)
-        const n = def.all ? V(def.all) : 0, a0 = n ? 0 : Math.atan2(q[1] - A[1], q[0] - A[0]), len = V(def.len), seen = new Set(); S.rays = [];   // (all: so many lines all round it, QUILLSTORM)
+        const n = def.all ? V(def.all) : 0, a0 = n ? 0 : Math.atan2(q[1] - A[1], q[0] - A[0]), len = kind === "move" && f.role === "sniper" ? Math.min(V(def.len), Math.max(CARD_BATTLE.mageMoveReach + _cbReachBonus(f, kind), typeof cardBattlePassCast === "function" && cardBattlePassCast(f, E) ? Math.hypot(q[0] - A[0], q[1] - A[1]) : 0)) : V(def.len),   /* (a Mage's shots fly no farther than it may aim, docs/CARD-BATTLES.md §2.92b; at one that PASSED BY, to where it now stands) */ seen = new Set(); S.rays = [];   // (all: so many lines all round it, QUILLSTORM)
         for (const g of (n ? Array.from({ length: n }, (_, i) => i * 360 / n) : def.angles)) {
             const ang = a0 + g * Math.PI / 180, tiles = _csRay(A[0], A[1], ang, len, (x, y) => _csFloor(x, y) && _csSees(A[0], A[1], x, y));
             let foe = null, upto = tiles.length; for (let i = 0; i < tiles.length; i++) { const on = _csOn(foes, [tiles[i]]); if (on.length) { foe = on[0]; upto = i + 1; break; } }
@@ -220,11 +226,16 @@ const CARD_SAYS = {   // what it does to those its shape takes in (its target wo
     gravity_slam:    () => "Each " + _csKw("PUSH") + " " + _csH(MIMIC_PUSH) + ", " + _csKw("SLOWED") + " " + _csT(MIMIC_SLOW_FRAMES) + ".",
     eruption:        () => "Each " + _csKw("SHREDDED") + " " + _csT(CALDERA_SHRED_FRAMES) + ".",
     echo_pulse:      () => "Each " + _csKw("GLITCHED") + " " + _csT(ECHO_GLITCH) + ".",
-    seedfall:        () => { const n = parseInt(_csTurns(BUD_LIFE), 10); return "<<As " + (n === 1 ? "your round ends" : _csN(n) + " of your rounds end") + ":>> it heals your side on them."; },
+    seedfall:        () => { const n = parseInt(_csTurns(BUD_LIFE), 10); return "<<As " + (n === 1 ? "your round ends" : _csN(n) + " of your rounds end") + ":>> heals your squad on those hexes."; },
     sweet_scent:     f => (f && (f._nectar || 0) >= 100) ? "It heals itself and your followers on them." : "Drawn to it " + _csT(SCENT_FRAMES) + ". " + _csKw("POISONED") + " " + _csT(SCENT_POISON_FRAMES) + ", " + _csKw("STUNNED") + " " + _csT(SCENT_STUN) + ".",
     shell_guard:     () => "Drawn to it " + _csT(GUARD_FRAMES) + ". It braces: " + (GUARD_CUT === 0.5 ? "half damage" : _csN(Math.round((1 - GUARD_CUT) * 100) + "%") + " of the damage") + ", " + _csT(GUARD_FRAMES) + ".",
-    corrode_shot:    () => _csKw("SHREDDED") + " " + _csT(ROT_SHRED_FRAMES) + "; less so the " + _csN(_csSquares(ROT_SPLASH_R, true)) + " hexes round it.",
-    _corrodeShot:    () => _csKw("SHREDDED") + " " + _csT(ROT_SHRED_FRAMES) + "; less so the " + _csN(_csSquares(ROT_SPLASH_R, true)) + " hexes round it.",
+    corrode_shot:    () => _csKw("SHREDDED") + " for " + _csT(ROT_SHRED_FRAMES) + "; less so the " + _csN(_csSquares(ROT_SPLASH_R, true)) + " hexes round it.",
+    _corrodeShot:    () => _csKw("SHREDDED") + " for " + _csT(ROT_SHRED_FRAMES) + "; less so the " + _csN(_csSquares(ROT_SPLASH_R, true)) + " hexes round it.",
+    // THE CARD ATTACKS (2026-12-21): their numbers the cards' own (js/cards.js EQUIP_SERIES2)
+    crystal_spike_trio: () => { const A = EQUIP_CARDS.crystal_spike_trio.attack; return _csN(A.mult + "\u00d7") + " its attack. " + _csKw("STUNNED") + " for " + _csT(A.stun * 60) + ", " + _csKw("POISONED") + " for " + _csT(A.poison * 60) + "."; },
+    seared_charge:      () => { const A = EQUIP_CARDS.seared_charge.attack; return _csN(A.mult + "\u00d7") + " its attack, half fire. " + _csKw("PUSH") + " " + _csH(A.knock) + " back."; },
+    voltage_field:      () => { const A = EQUIP_CARDS.voltage_field.attack; return "Each " + _csN(Math.round(A.mult * A.lasts / A.every * 100) / 100 + "\u00d7") + " its attack. Yours in it win ties " + _csT(A.lasts * 60) + "."; },
+    wraithfire:         () => { const A = EQUIP_CARDS.wraithfire.attack; return "It gives " + _csN(Math.round(A.give * 100) + "%") + " HP: its ghost burns them, the most on its target."; },
 };
 // a card's face words: { target (plain words beside the shape's icon), shape (js/cardface.js CARD_FACE_SHAPES), fx (the markup) }, or null: none of its own. An Ultimate's: js/cardults.js
 // cardUltFace. They must fit the face's three lines (about 75 letters of the effect, the markup out).
@@ -238,7 +249,7 @@ function cardShapeFace(f, kind, id) {
     case "one": target = def.round ? (def.most ? "1 enemy + " + def.most + " by it" : "1 enemy + all by it") : def.behind ? "1 enemy + 1 behind" : "1 enemy in reach"; break;
     case "chain": {
         const n = V(def.n), hop = V(def.hop); target = "Chain, " + hop + " hexes a hop";
-        pre = def.self ? "Nearest in " + _csN(V(def.reach) + " hexes") + ", then " + _csN(n) + " more. " : n === Infinity ? "Hits every enemy in the chain. " : "Its target, then " + _csN(n) + " more. ";
+        pre = def.self ? "Nearest in " + _csN(V(def.reach) + " hexes") + ", then " + _csN(n) + " more. " : n === Infinity ? "Hits the whole chain. " : "Its target, then " + _csN(n) + " more. ";
         break;
     }
     case "line": target = "Line of " + Math.round(V(def.len)) + " hexes"; break;
@@ -269,7 +280,7 @@ function cardShapeSays(f, kind, id) {
 // a spread Secondary's words (js/cardbattle.js CARD_SPREAD): its share of the basic hit to each, how it moves them, and the decoy's own
 const _CS_SPREAD_WORDS = { back: ["PUSH", "back"], out: ["PUSH", "out"], pull: ["PULL", "in"], aside: ["PUSH", "aside"], along: ["PUSH", "on"] }, _CS_SPREAD_SELF = { end: "It ends past them.", beside: "It pops up beside its target.", toward: "It glides closer.", brace: "It braces: half damage on it." };
 function _csSpreadSays(f, id, short) {   // (short: without the follower's own move; 2, without how it moves them either: for a card whose shape takes many words)
-    if (id === "rotten_decoy") return "A weak decoy there. <<Each enemy turn:>> those by it hurt and " + _csKw("POISONED") + ".";
+    if (id === "rotten_decoy") return "Places a weak decoy. <<Each enemy turn:>> enemies by it are hurt and " + _csKw("POISONED") + ".";
     const M = CARD_SPREAD_MOVES[id] || {}, W = M.how ? _CS_SPREAD_WORDS[M.how] : null;
     const mv = W && short !== 2 ? " " + _csKw(W[0]) + " " + _csH(M.n || 1) + " " + W[1] + "." : "", self = M.self && !short ? " " + _CS_SPREAD_SELF[M.self] : "";
     return "<<Each enemy hit:>> " + _csN(Math.round(CARD_SPREAD.share * 100) + "%") + " of its basic hit." + mv + self;
@@ -279,7 +290,7 @@ function _csEveryday(f) {
     const k = typeof primaryStatusOf === "function" ? primaryStatusOf(f) : null, fx = k && typeof PRIMARY_STATUS_FX !== "undefined" ? PRIMARY_STATUS_FX[k] : null; if (!fx) return "";
     const odds = typeof primaryStatusOdds === "function" ? primaryStatusOdds(f, true) : 0.15;   // (a card battle's chance, the same for every form: js/combat.js)
     const word = { stun: "STUNNED", slow: "SLOWED", poison: "POISONED", blind: "BLINDED", glitch: "GLITCHED", burn: "BURNING", soak: "SOAKED" }[k] || String(k).toUpperCase();
-    return "<<Each hit:>> " + (odds >= 1 ? "" : _csN(Math.round(odds * 100) + "%") + " chance ") + _csKw(word) + " " + _csT(fx.frames) + ".";   // (said as a chance, build 2026-11-17fl: "1 hit in 4" read as every fourth hit, which it never was; the owner, 2026-12-04)
+    return "<<Each hit:>> " + (odds >= 1 ? "" : _csN(Math.round(odds * 100) + "%") + " chance the enemy is ") + _csKw(word) + " for " + _csT(fx.frames) + ".";   // (said as a chance, build 2026-11-17fl: "1 hit in 4" read as every fourth hit, which it never was; the owner, 2026-12-04)
 }
 
 // ── WHILE IT IS PLAYED (a card's turn in a battle, js/cardbattle.js _cb.turn.shape) ──
@@ -327,6 +338,7 @@ function cardShapeShot(p, actor) {
 function cardShapeFire(f, id, S) {
     if (typeof techSecondIs === "function" && techSecondIs(id)) return techSecondFire(f, id, S);   // (a Technician's new Secondary: its own, js/techsecond.js)
     if (typeof groundMoveIs === "function" && groundMoveIs(id)) return groundMoveFire(f, id, S);   // (a GROUND form's second attack: its own, js/groundmoves.js)
+    if (typeof equipCardAtkIs === "function" && equipCardAtkIs(id)) return equipCardAtkFire(f, id, S);   // (A CARD ATTACK, its third attack: js/cards.js, 2026-12-21)
     const mv = typeof MOVES !== "undefined" ? MOVES[id] : null; if (!mv || typeof _altFire !== "function" || !S) return false;
     const f0 = _cbF(), fx0 = new Set(typeof elementEffects !== "undefined" ? elementEffects : []), dc0 = new Set(typeof rotDecoys !== "undefined" ? rotDecoys : []);
     if (mv.manual && typeof CAP_MAX !== "undefined") f._cap = CAP_MAX;   // (CAPACITOR DISCHARGE in a battle: a full release; its recharge is the time a full charge takes, js/cardbattle.js cardBattleCards)

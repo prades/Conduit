@@ -140,7 +140,7 @@ function primaryStatusOf(f) { const id = typeof dmgFormId === "function" ? dmgFo
 function primaryStatusOnHit(src, t, rnd) {   // called by applyDamage for a hit of `which` "main" from a follower of yours that landed (rnd: a draw, for tests); or of a robot's form on one of yours
     const rival = typeof isRivalFollower === "function" && isRivalFollower(src);   // (A ROBOT'S FORM, js/circuit.js: its status on one of yours, where the status's own function lets it take on a follower)
     if (!src || !src.isFollower || !(src.team === "green" || rival) || !t || t.dead || !(t.health > 0) || (rival ? t.team !== "green" : t.team === "green")) return null;
-    const kind = primaryStatusOf(src); if (!kind) return null; if (typeof passivesValve === "function" && passivesValve(t, kind, src)) return kind;   // (PRESSURE VALVE)
+    const kind = primaryStatusOf(src); if (!kind || (typeof diceKitNoStatus === "function" && diceKitNoStatus(t))) return null; if (typeof passivesValve === "function" && passivesValve(t, kind, src)) return kind;   // (PRESSURE VALVE)
     { const odds = primaryStatusOdds(src) - (rival && typeof cubeFoeRollCut === "function" ? cubeFoeRollCut(src) : 0); if (((rnd || Math.random)()) >= odds) return null; }   // (HOUSE EDGE, the Gambler's option: a robot's form's roll less likely this round, js/cubeoptions.js)
     const fx = PRIMARY_STATUS_FX[kind], boss = !!(t.bossId || t.bossName || t.isBoss); let fresh = false;
     if (kind === "stun") { if (boss) return null; fresh = applyStun(t, fx.frames); }
@@ -158,7 +158,7 @@ function primaryStatusOnHit(src, t, rnd) {   // called by applyDamage for a hit 
 // The numbers are the agent's, provisional: three seconds, nine ticks of 0.06 × the biter's power (about half its power in all, on top of the bite).
 const FOLLOWER_POISON = { frames: 180, perTick: 0.06, col: "#8cff5a" };
 function applyFollowerPoison(t, perTick, frames) {
-    if (!t || t.dead || !t.isFollower || t.team !== "green" || !(frames > 0) || !(perTick > 0)) return false;
+    if (!t || t.dead || !t.isFollower || t.team !== "green" || !(frames > 0) || !(perTick > 0) || (typeof diceKitNoStatus === "function" && diceKitNoStatus(t))) return false;   // (SHUT LID)
     const fresh = !(t.poisoned > 0);
     t.poisonDamage = fresh ? perTick : Math.max(t.poisonDamage || 0, perTick);
     t.poisoned = Math.max(t.poisoned || 0, frames);
@@ -230,7 +230,7 @@ function applySleep(t, frames) {
 function applyKnockback(t, from, push) {
     if (!t || t.dead || t.untargetable || !from || !(push > 0)) return false;
     if (typeof groundFixed === "function" && groundFixed(t)) return false;   // (ANCHORED, DUSTJAW: it stands in the ground, nothing pushes it; and one held in its SINKHOLE in real time: js/groundmoves.js)
-    if (typeof diceAnchored === "function" && diceAnchored(t)) return false;   // (DICE ANCHOR live: rooted, cannot be displaced, js/dicecore.js)
+    if (typeof diceKitStand === "function" && diceKitStand(t)) return false;   // (a golem's STANDING ORDER: nothing pushes it, js/dicekits.js)
     if (typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(t, true)) return false;   // (true: a push, which a spread Secondary keeps: js/cardbattle.js)   // (a card's turn in a battle: none on an enemy of it off the card's shape, js/cardbattle.js)
     if (typeof cardBattlePush === "function" && cardBattlePush(t, t.x - from.x, t.y - from.y, push / (typeof KNOCK_PER_TILE !== "undefined" ? KNOCK_PER_TILE : 0.28))) return true;   // (a fighter of a card battle: moved on its squares, by the push's own tiles, js/cardbattle.js §2.63)
     const dx = t.x - from.x, dy = t.y - from.y, d = Math.sqrt(dx * dx + dy * dy) || 1;

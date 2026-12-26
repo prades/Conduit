@@ -114,6 +114,20 @@ const SAMPLES = {
     rough: { scuffs: 10, scrapes: 2, singles: 10, longs: 1, grain: 6, specks: 0.0015, edgeSpecks: 0.008, dust: 25, chips: 14 },
     cam: { pos: [0.2, 0.55, 6.0], look: [0, 0.5, 0.3], fov: 42, roll: -0.22 },
   },
+  // ROUND 2 (the owner, 2026-12-25: QUILLSTONE is a GOLEM in dark basalt, design No. 958, docs/QUILLSTONE-GOLEM.md; of its card: "QUILLSTONE: redraw the card"): the same card, its
+  // composition, camera, pose, glass and fire as round 1 (the same seed: the same cracks), with its new model in place of No. 927's black gem: dull dark stone, deep red crystal quills.
+  // Under round 1's light the stone came out the colour of cork and the crystals orange (the lava's light, 12, and the orange rim, 2.2, from the front left, wash every face it has):
+  // so its stone darkened (P.stoneDark, as the forms' baker darkens it for the roster's picture) and those two lights turned down, so it reads as dark stone and its quills as red.
+  quillstone_emberslash_basalt: {
+    style: 'brawler', form: 958, color: '#ff3300', rim: '#ff6a3a', fx: '#ff7a2a', world: 'fire', seed: 927,
+    pose: { t: 0.3, act: 1 }, yaw: 0, hit: [0.5, 0.52], glass: 'slabs', pieces: 'clear', powder: 0,
+    stoneDark: 0.6, lights: { rim: 1.0, back: 0.8, low: [0xff5a14, 3, -2.4, 0.4, 3.2] },
+    flame: { from: [0.66, 0.5], to: [0.5, 0.64], width: 0.42, n: 90, quillFlames: 26 },
+    tone: { sky: '#120201', hz: ['rgba(60,11,5,0)', 'rgba(90,20,6,0.85)', '#3c0b05'], hot: '255,200,120', halo: 'rgba(10,2,0,1)', chip: ['#3a2a26', '#1a0d0a', '#060202', 'rgba(255,90,20,0.35)'], vig: 'rgba(10,2,1,0.65)', foot: ['rgba(10,2,1,0)', 'rgba(10,2,1,0.7)'] },
+    clear: [[225, 125, 100], [150, 215, 38], [305, 205, 42]],
+    rough: { scuffs: 10, scrapes: 2, singles: 10, longs: 1, grain: 6, specks: 0.0015, edgeSpecks: 0.008, dust: 25, chips: 14 },
+    cam: { pos: [0.2, 0.55, 6.0], look: [0, 0.5, 0.3], fov: 42, roll: -0.22 },
+  },
   // THE STONEPETAL (bloom Technician, evolved form 'coralcrab', design No. 923: design/evolutions/bake.js JOBS, forms38.js _coralTick) for STAKE RING, in the Technician style as the
   // Hammer Slug's round 3: inside a whole ring of the game's crystals in bloom's pink, raising what it has: it has no claws, so it rears (its action's rearing, its head lifted)
   // and raises its front pair of stake legs (P.raise: this render only; the game's model is not changed). The bloom energy card's garden behind.
@@ -1483,6 +1497,11 @@ window.__card = async function (P, W, H, modelOnly) {
   const B = FORMS2[P.form].build(); scene.add(B.g); B.g.rotation.y = P.yaw;
   // (its glow sprites are kept: the diamond's blaze is the model's own; the game's sheets leave them to the game, design/evolutions/bake.js)
   B.update(P.pose.t, P.pose.act, P.pose.v);
+  if (P.stoneDark) {   // ITS BASALT DARKENED AS THE FORMS' BAKER DARKENS IT (the Quillstone's round 2; design/evolutions/forms15.js _basaltGem: that baker's studio light is brighter than the game's 3D view, so
+    // the stone is darkened there, x0.3, "Dark body"; this baker's light is the same studio's with the lava under it, and it does not set window.__bake, so its stone came out the colour of cork):
+    // the stone's one material (rough, matte, its grain painted on: its rock, its underside and its two front spikes share it) darkened by P.stoneDark; this render only, the model unchanged
+    const seen = new Set(); B.g.traverse(m => { const mt = m.isMesh && m.material; if (!mt || seen.has(mt) || !mt.map || mt.roughness !== 0.96 || mt.metalness !== 0) return; seen.add(mt); mt.color.multiplyScalar(P.stoneDark); });
+  }
   if (P.pudding || P.fold) {   // THE CARD-ONLY PUDDING BODY AND FOLD (the owner, 2026-11-17, of the Hammer Slug card: "He needs to have a pudding like body, and he needs to fold upwards"; "Only on the card":
     // the game's model is not changed, only this render of it). His body and his head (the wide lobe at its front: his own head, soft like the rest of him, not a hammer) turn to one
     // glossy, soft, plump jelly in his colours (the teal glow of his tiles over his deep blue, the blue of his sole underneath); his hex tiles, sole and keel are smoothed away into it;

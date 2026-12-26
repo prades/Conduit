@@ -249,8 +249,15 @@ Each follower is dealt 3 cards a round from its own deck, MOVE always there; BLO
 
 ### 2.92 A Mage's basic shot reaches 3 tiles (the owner, 2026-12-11; working tree, not stamped)
 - **The ask:** "Mages should only be able to shoot 3 tiles for their basic."
-- **Implemented:** a Mage's basic attack (and a MODIFY card or a chance card on it) hits a target within **3 tiles** it can see (`CARD_BATTLE.mageReach`, `js/cardbattle.js` `_cbReach`); farther, it walks in first (in the speed round, it walks toward it instead of attacking, §2.91). Before, it reached anything it could see. Its Secondary and Ultimate keep their own reach. The robots' Mage forms the same (one code). *Superseded:* a Mage's basic from any square it sees the target from (the WHO HITS FROM WHERE rule).
+- **Implemented:** a Mage's basic attack (and a MODIFY card or a chance card on it) hits a target within **3 tiles** it can see (`CARD_BATTLE.mageReach`, `js/cardbattle.js` `_cbReach`); farther, it walks in first (in the speed round, it walks toward it instead of attacking, §2.91). Before, it reached anything it could see. Its Secondary and Ultimate keep their own reach *(the Secondary: 4 hexes since 2026-12-25, §2.92b)*. The robots' Mage forms the same (one code). *Superseded:* a Mage's basic from any square it sees the target from (the WHO HITS FROM WHERE rule).
 - **Checked:** `tests/cardbattle.js` (a Mage hits from next to it and from 3 tiles, walks in from 6). **Not checked:** an iPad; how far the line-up starts apart now that a Mage must close in (the agent's: unchanged).
+
+### 2.92b A Mage's Secondary reaches 4 hexes (the owner, 2026-12-25; build `2026-11-17uj`)
+- **The ask:** "make sure mages can only attack 3 square tiles away". The basic shot did (§2.92); the Secondaries reached 4 to 7. Offered: every Mage's Secondary at 4 hexes, yours and the robots', the Ultimates left long. The owner: "Yeah, that'll probably be good".
+- **Implemented:** a Mage's Secondary is aimed at an enemy or a hex 4 hexes off at most (`CARD_BATTLE.mageMoveReach`, `js/cardbattle.js` `_cbMageCap`); PLANTED FEET adds its 1 as before. The shots of a fan (ICICLE VOLLEY, BOLT BARRAGE) stop there too (`js/cardshapes.js`). A Mage form's INFO card says 4 hexes.
+- **An area still spreads past where it is dropped:** HEXFIRE's and BOULDER's 1 hex more, MAELSTROM's 1.8, STATIC VORTEX's 2.5.
+- **Not changed:** the Ultimates, the Brawlers and Technicians, the moves' reach in real time.
+- **Supersedes** §2.92's "Its Secondary [...] keep their own reach". **Checked:** `tests/cardbattle.js` A MAGE'S SECONDARY REACHES 4 HEXES; `tests/groundmoves.js`.
 
 ### 2.93 The 2D battle's text and health bars in the players' game (the owner, 2026-12-12; build `2026-11-17kf`)
 - **The ask:** of a picture of the 2D game's fight (ROOTED in a pink pixel face, the numbers 17 and 19 in their damage faces, WEAK! written on the floor, a red bar lying on the floor in front of the creature with its level at its end): "I want this in the players game", "It's the text and health bars" ("Text").

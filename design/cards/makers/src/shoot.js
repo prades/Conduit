@@ -1,0 +1,4 @@
+const { chromium } = require('playwright'), fs = require('fs'), id = process.argv[2];
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] }); const p = await b.newPage({ viewport: { width: 1100, height: 920 } }); p.on('pageerror', e => console.log(id, 'ERR', e.message)); p.on('console', m => m.type() === 'error' && console.log(id, m.text().slice(0, 300)));
+await p.goto('file://' + __dirname + '/prod.html'); await p.evaluate(() => Promise.all(['stencil', 'dela', 'michroma', '700 20px bodoni', 'italic 600 20px bodoniit', '800 20px mono', '700 20px syncopate'].map(f => document.fonts.load(/px/.test(f) ? f : '20px ' + f))));
+const d = await p.evaluate(i => shoot(i), id); fs.writeFileSync(__dirname + '/out/' + id + '.png', Buffer.from(d.split(',')[1], 'base64')); console.log(id, 'ok'); await b.close(); })();

@@ -14,7 +14,7 @@
 //             where the follower's numbers are made from its base (js/levels.js _applyFollowerLevel: attack, SP.ATK, defense, maximum health; js/combat.js followerRest: the rest between attacks; js/helpers.js applyDamage: the damage it deals),
 //             so it is never saved, never added twice, and comes off with the card (equipRefresh). A proc (equipOnHit, from applyDamage) rolls once for each hit a follower lands and sets a status on the target (js/combat.js) that is refreshed, never stacked.
 //   SUBCLASS  a tag on each evolved form (EQUIP_FORM_SUBCLASS, the user's roster chart): spine-legged (it was crustacean), mollusk, elemental, drone or jelly. An egg has none until it evolves, nor do the ten retired forms. It decides nothing yet: it is for the cards to classify by.
-//   SLOTS     every follower has two (f.cards = [id | null, id | null]); the player has two, for PLAYER cards (equipPlayer). A unit cannot wear the same card twice; any number of units can wear the same card, because a card is a TYPE you own, never used up.
+//   SLOTS     every follower has two (f.cards = [id | null, id | null]); the player has two, for PLAYER cards (equipPlayer). A unit cannot wear the same card twice; in the players' game a card is on ONE creature at a time (the owner, 2026-12-25: "Move it over"; equipOneEach): put on another, it comes off the first. (Without the decks, the old game: any number of units can wear the same card, a card being a TYPE you own, never used up.)
 //   FITS      a card is one kind: ELEMENT (a follower of that element), CLASS (a follower of that role: brawler, mage or technician; a Mage's AURA names an element too, and is worn by a Mage of that element), SUBCLASS (a follower of that
 //             subclass) or PLAYER (the player's slots, and nothing else: a ROLE for one of the player's classes, awake while you are that class, asleep in its slot while you are another; EQUIP_PLAYER_CARDS, js/playercards.js).
 //             The UNIVERSAL kind (any follower, and the player) is retired (the owner, 2026-11-02; docs/UNIVERSAL-AND-PLAYER-CARDS.md).
@@ -42,7 +42,7 @@ const EQUIP_SUBCLASSES = [
 // since build 2026-11-08a) and the Blight Spider (it was a drone) in it. Its rules are the Crustacean's, unchanged (js/damage.js DMG_SUBCLASS, dmgLean), and so are its four cards (CHITIN SCALE, BARNACLE
 // BRACER, PINCER CLAMP, TIDE SHELL: their ids kept, for saves).
 const EQUIP_FORM_SUBCLASS = {
-    quillstone: "spinelegged", staticorb: "drone", mimic: "jelly", jellyram: "jelly", seeper: "spinelegged", maw: "elemental", electroskink: "spinelegged", sundew: "mollusk",   // the brawlers (SUNDEW, BLOOM's: a mollusk, docs/CONVERSION.md §2)
+    quillstone: "golem", staticorb: "drone", mimic: "jelly", jellyram: "jelly", seeper: "spinelegged", maw: "elemental", electroskink: "spinelegged", sundew: "mollusk",   // the brawlers (SUNDEW, BLOOM's: a mollusk, docs/CONVERSION.md §2; QUILLSTONE a GOLEM since 2026-12-25, the owner: "quillstone should be a golem", "species only", it was Spine-legged)
     embercowl: "elemental", thunderhead: "elemental", voidstar: "mollusk", hornshell: "mollusk", rotshard: "golem", rimestar: "drone", shrub: "elemental",   // the mages (the THORNWHIP, BLOOM's: the lotus lantern's Elemental, kept)
     dustjaw: "mollusk", adobe: "golem", dustfeeler: "spinelegged",   // THE GROUND LINE (the owner, 2026-12-12, a question box naming each creature: "DUSTJAW: Mollusk", "ADOBE: Elemental", "DUST FEELER: Spine-legged"; docs/GROUND-LINE.md §5.3)
     hydrastone: "golem", tidestrider: "spinelegged", divepod: "drone",   // THE WATER LINE (the owner, 2026-11-29, a question box: the Hydra Stone Elemental, the Tidestrider Spine-legged, the Divepod Drone; docs/WATER-LINE.md)
@@ -64,6 +64,12 @@ const EQUIP_CARDS = {};
     ["power_surge", "POWER SURGE", "sniper", "specialAttack", "+50% ELEMENTAL ATTACK POWER"], ["speed_trial", "SPEED TRIAL", "sniper", "attackSpeed", "+50% ATTACK SPEED"],
     ["prototype_x", "PROTOTYPE X", "camper", "attackSpeed", "+50% ATTACK SPEED"], ["core_reinforcement", "CORE REINFORCEMENT", "camper", "maxHealth", "+50% MAXIMUM HEALTH"],
 ].forEach(([id, name, role, stat, text]) => { EQUIP_CARDS[id] = { id, name, kind: "class", match: role, rarity: "crystalline", text, bonus: { [stat]: 0.5 } }; });
+// THE CARD AUDIT OF 2026-12-21 (docs/CARD-AUDIT-2026-12-21.md; docs/EQUIP-CARDS-REWORK.md, its last section: the owner's answers). Attack speed is read by nothing in a card battle (js/combat.js
+// followerRest is the real time's rest): "Act earlier in the round": each attack-speed card raises its wearer in the round's order (js/cardbattle.js _cbSpeedStart, cardBattleSpeedEdge): a
+// small one wins ties against an equal speed, a big one moves it up a tier (SLOW, NORMAL, FAST). SPEED TRIAL and PROTOTYPE X are the big ones (the agent's pick, PROVISIONAL); the small ones
+// (CHARGED WIRING, ARC CAPACITOR, SERVO OIL, GYRO STABILIZER, HUNTER OPTICS's speed half, OVERCLOCK CHIP) are re-made by the rework's approved rows instead (BATTERY, SCAVENGER, HOVER, TARGET
+// LOCK, an isolated enemy, a second attack once a battle), and VOLTAGE FIELD's "faster" wins ties (its card attack, below). The other four Crystalline cards are CUT (2026-12-04; EQUIP_RETIRED, below).
+for (const id of ["speed_trial", "prototype_x"]) { delete EQUIP_CARDS[id].bonus; EQUIP_CARDS[id].battle = { kind: "speed", tier: 1 }; }   // (their words: made below, once the words' makers are)
 
 // PACK 1's EIGHTEEN CARDS (ASKED, the "Pack 1" brief, 2026-10-30): three for each element, Unrefined, Refined and Precision, all of the ELEMENT kind: a follower of the element wears one whatever its class. EVERY NUMBER OF AN EFFECT IS IN THIS TABLE and
 // nowhere else, so it is the one place to tune (the text on each card is made from it). An effect is a stat bonus, { bonus: { stat: fraction } } (a key of EQUIP_STATS), or a PROC, { proc: { kind, chance, ... } }: each hit the follower lands rolls once
@@ -72,16 +78,16 @@ const EQUIP_CARDS = {};
 const EQUIP_PACK1 = [
     ["ember_plating",      "EMBER PLATING",      "fire",     "unrefined", { bonus: { attack: 0.05 } }],
     ["furnace_heart",      "FURNACE HEART",      "fire",     "refined",   { bonus: { attack: 0.10 } }],
-    ["cinderbrand",        "CINDERBRAND",        "fire",     "precision", { proc: { kind: "burn", chance: 0.15, dps: 3, seconds: 3 } }],
+    ["cinderbrand",        "CINDERBRAND",        "fire",     "precision", { proc: { kind: "burn", chance: 0.15, perTurn: 6, turns: 2 } }],   // (IN TURNS since the card audit of 2026-12-21: "Convert to turns"; it was 3 a second for 3 s, which a battle counted as 2 turns of 6; the same there)
     ["venom_gland",        "VENOM GLAND",        "toxic",    "unrefined", { bonus: { specialAttack: 0.05 } }],
     ["corrosive_reservoir", "CORROSIVE RESERVOIR", "toxic",   "refined",   { bonus: { specialAttack: 0.10 } }],
-    ["mireblight",         "MIREBLIGHT",         "toxic",    "precision", { proc: { kind: "poison", chance: 0.15, cut: 0.40, seconds: 4 } }],
-    ["charged_wiring",     "CHARGED WIRING",     "electric", "unrefined", { bonus: { attackSpeed: 0.05 } }],
-    ["arc_capacitor",      "ARC CAPACITOR",      "electric", "refined",   { bonus: { attackSpeed: 0.10 } }],
-    ["static_lock",        "STATIC LOCK",        "electric", "precision", { proc: { kind: "glitch", chance: 0.10, seconds: 0.5 } }],
+    ["mireblight",         "MIREBLIGHT",         "toxic",    "precision", { proc: { kind: "poison", chance: 0.15, cut: 0.40, turns: 2 } }],   // (4 s: 2 turns)
+    ["charged_wiring",     "CHARGED WIRING",     "electric", "unrefined", { battle: { kind: "battery", n: 1 } }],   // BATTERY (docs/EQUIP-CARDS-REWORK.md §3.3, the owner, 2026-12-05: "Keep as BATTERY + SCAVENGER"; built 2026-12-21): it was +5% attack speed
+    ["arc_capacitor",      "ARC CAPACITOR",      "electric", "refined",   { battle: { kind: "scavenger", n: 1 } }],   // SCAVENGER (the same): it was +10% attack speed
+    ["static_lock",        "STATIC LOCK",        "electric", "precision", { proc: { kind: "glitch", chance: 0.10, turns: 1 } }],   // (a GLITCHED enemy loses its attack that turn, js/cardbattle.js: its words say so since 2026-12-21; it said "wind-ups fail for 0.5 s")
     ["frost_lining",       "FROST LINING",       "ice",      "unrefined", { bonus: { defense: 0.05 } }],
     ["permafrost_shell",   "PERMAFROST SHELL",   "ice",      "refined",   { bonus: { defense: 0.10 } }],
-    ["rime_snare",         "RIME SNARE",         "ice",      "precision", { proc: { kind: "slow", chance: 0.20, cut: 0.25, seconds: 2 } }],
+    ["rime_snare",         "RIME SNARE",         "ice",      "precision", { proc: { kind: "slow", chance: 0.20, cut: 0.25, turns: 1 } }],   // (2 s: 1 turn)
     ["flux_cell",          "FLUX CELL",          "flux",     "unrefined", { bonus: { maxHealth: 0.05 } }],
     ["vortex_core",        "VORTEX CORE",        "flux",     "refined",   { bonus: { maxHealth: 0.10 } }],
     ["siphon_field",       "SIPHON FIELD",       "flux",     "precision", { proc: { kind: "siphon", chance: 0.15, share: 0.10 } }],
@@ -97,13 +103,21 @@ const EQUIP_PACK1 = [
 const EQUIP_FPS = 60;   // the game's frames in a second (every timer in it is in frames: a 3 second burn is 180)
 const _EQUIP_STAT_WORDS = { attack: "ATTACK", specialAttack: "SPECIAL ATTACK", attackSpeed: "ATTACK SPEED", defense: "DEFENSE", maxHealth: "MAXIMUM HP", damage: "DAMAGE DEALT, ALL ATTACKS", cooldown: "ABILITY COOLDOWN", mend: "TO WHAT ITS MEND HEALS" };
 const _equipPct = n => (Math.round(n * 1000) / 10) + "%", _equipSec = n => (Math.round(n * 10) / 10) + (n === 1 ? " SECOND" : " SECONDS");
-// a status in words, from its numbers: what follows "15% PER HIT TO " on a Pack 1 card (and "EVERY HIT TO " on a Player card); "" for a kind it does not know
+// STATUSES IN TURNS (the card audit of 2026-12-21, the owner: "Convert to turns"): a status card's numbers are a battle's turns (`turns`; a burn's damage `perTurn`), as the tactic cards say theirs;
+// a turn is CARD_BATTLE.turnSec of the old clock (js/cardbattle.js, read after this file), so in a battle a status lasts exactly its turns, and in the real time's fights (the 2D fallback) twice as many seconds.
+// (Its own copy of CARD_BATTLE.turnSec, held the same by tests/crystalline.js: the words are made as this file loads, and in the players' one-file page reading CARD_BATTLE that early stops the page.)
+const EQUIP_TURN_SEC = 2;
+function _equipTurnSec() { return EQUIP_TURN_SEC; }
+const _equipTurns = n => n + (n === 1 ? " TURN" : " TURNS");
+function _equipStatusFrames(p) { return Math.round((p && p.turns > 0 ? p.turns * _equipTurnSec() : (p && p.seconds) || 0) * EQUIP_FPS); }
+// a status in words, from its numbers: what follows "15% PER HIT: " on a Pack 1 card (and "EVERY HIT: " on a Player card); "" for a kind it does not know
 function _equipStatusText(p) {
     if (!p) return "";
-    if (p.kind === "burn") return "BURN: " + p.dps + " DAMAGE A SECOND FOR " + _equipSec(p.seconds);
-    if (p.kind === "poison") return "POISON: IT HITS " + _equipPct(p.cut) + " WEAKER FOR " + _equipSec(p.seconds);
-    if (p.kind === "glitch") return "GLITCH: ITS WIND-UPS FAIL FOR " + _equipSec(p.seconds);
-    if (p.kind === "slow") return "SLOW BY " + _equipPct(p.cut) + " FOR " + _equipSec(p.seconds);
+    if (p.kind === "burn") return "BURNING " + _equipTurns(p.turns) + ", " + p.perTurn + " DAMAGE A TURN";
+    if (p.kind === "poison") return "POISONED " + _equipTurns(p.turns) + " (IT HITS " + _equipPct(p.cut) + " WEAKER)";
+    if (p.kind === "glitch") return "GLITCHED: IT LOSES ITS NEXT ATTACK";
+    if (p.kind === "slow") return "SLOWED " + _equipTurns(p.turns) + " (IT WALKS FEWER HEXES)";
+    if (p.kind === "soak") return "SOAKED " + _equipTurns(p.turns);
     if (p.kind === "siphon") return "HEAL " + _equipPct(p.share) + " OF THE DAMAGE DEALT";
     if (p.kind === "knockback") return "KNOCK THE TARGET BACK";
     if (p.kind === "dewburst") return "DEWBURST: ITS MEND HEALS " + p.mult + " TIMES AS MUCH";
@@ -111,6 +125,7 @@ function _equipStatusText(p) {
 }
 // what a card says, made from its numbers (so that tuning a number tunes the words)
 function equipEffectText(fx) {
+    if (fx && fx.battle) return (fx.bonus ? equipEffectText({ bonus: fx.bonus }) + " · " : "") + equipBattleText(fx.battle);   // (THE CARD AUDIT'S: a battle effect, with a stat it keeps: FIELD MULTITOOL's HP)
     if (fx && fx.bonus) return Object.keys(fx.bonus).map(k => (k === "cooldown" ? "−" : "+") + _equipPct(fx.bonus[k]) + " " + (_EQUIP_STAT_WORDS[k] || String(k).toUpperCase())).join(" · ");   // (a cooldown bonus is a share taken OFF; a card of two stats names both)
     if (fx && fx.ability) return equipAbilityText(fx.ability);
     if (fx && fx.attack) return equipAttackText(fx.attack);
@@ -135,17 +150,73 @@ function equipEffectText(fx) {
             : t.kind === "stacked_deck" ? (_eqHand() ? "TACTIC: YOU SEE YOUR DECK'S TOP CARD, THE NEXT YOU DRAW" : "TACTIC: ITS FIRST HAND OF A BATTLE ALWAYS HOLDS A CHANCE CARD")
             : t.kind === "second_wind" ? (_eqHand() ? "TACTIC: THE FIRST TIME IT FALLS UNDER A THIRD OF ITS HEALTH IN A BATTLE, A PERFECT BLOCK COMES TO YOUR HAND" : "TACTIC: THE FIRST TIME IT IS UNDER A THIRD OF ITS HEALTH IN A BATTLE, IT IS DEALT A PERFECT BLOCK")
             : t.kind === "finisher" ? (_eqHand() ? "TACTIC: WHEN IT DEFEATS AN ENEMY, YOU DRAW A CARD AT ONCE" : "TACTIC: AFTER IT DEFEATS AN ENEMY, ITS NEXT HAND HOLDS AN EXTRA CHANCE CARD")
-            : t.kind === "encore" ? "TACTIC: AFTER ITS ULTIMATE, ITS METER STARTS AT " + t.start + "%, NOT EMPTY"
-            : t.kind === "showstopper" ? "TACTIC: EACH HIT IT BLOCKS ADDS " + t.gain + "% TO ITS ULTIMATE METER"
+            : t.kind === "encore" ? "TACTIC: ITS ULTIMATE COSTS " + t.ult + " ENERGY LESS"
+            : t.kind === "showstopper" ? "TACTIC: ITS ULTIMATE COSTS " + t.ult + " ENERGY LESS"
+            : t.kind === "full_tank" ? "TACTIC: IT STARTS EVERY BATTLE WITH " + t.n + " ENERGY OF ITS ELEMENT ON IT. IT TAKES " + _equipPct(t.hurt) + " MORE DAMAGE FOR EACH ENERGY ON IT"
             : t.kind === "sapper" ? "TACTIC: ITS HIT ON A BLOCKING ENEMY ENDS THAT BLOCK"
             : t.kind === "shield_bash" ? "TACTIC: WHEN IT BLOCKS IN A CARD BATTLE, THE ENEMIES BESIDE IT ARE PUSHED A HEX AWAY" : ""; }
     if (fx && fx.opportunity) return "OPPORTUNITY: +" + _equipPct(fx.opportunity) + " ON A HIT FOR EACH WEAKNESS IT EXPLOITS: AN ELEMENT MATCH-UP, A RACE WEAK TO ITS TYPE, A RACE WEAK TO ELEMENTAL, A STUNNED OR SLEEPING TARGET";
     const p = fx && fx.proc; if (!p) return "";
-    if (p.kind === "attuned") return _equipPct(p.chance) + " PER HIT: ITS OWN ELEMENT'S STATUS (BURN, POISON, GLITCH, SLOW, SIPHON OR KNOCKBACK)";
+    if (p.kind === "attuned") return _equipPct(p.chance) + " PER HIT: ITS OWN ELEMENT'S STATUS (FIRE BURNING, TOXIC POISONED, ELECTRIC GLITCHED, ICE SLOWED, FLUX A SIPHON, CORE A PUSH, GROUND SLOWED, WATER SOAKED, BLOOM A BIG MEND)";
     const st = _equipStatusText(p);
-    return st ? _equipPct(p.chance) + " PER HIT TO " + st : "";
+    return st ? _equipPct(p.chance) + " PER HIT: " + st : "";
+}
+// THE BATTLE EFFECTS (the card audit of 2026-12-21; docs/EQUIP-CARDS-REWORK.md's approved rows and the owner's answers): a card's `battle` ({ kind, ...its numbers }), worn and fitting (equipBattle), acts in a
+// card battle only (the owner, 2026-12-05: "Card battles only"), each where the battle already calls the cards (js/cardbattle.js THE EQUIP CARDS IN A BATTLE). Its words, from its numbers:
+//   speed        { tie } wins ties against an equal speed in the round's order; { tier } moves it up that many tiers (SLOW, NORMAL, FAST; past FAST, before every FAST one)
+//   cost         { sec, ult }: its Secondary, its Ultimate, that much energy less (never under 0)
+//   battery      { n }: it starts every battle with n energy of its element on it          scavenger { n }: an enemy it defeats gives it n energy of its element
+//   hover        its MOVE passes over others (it stops on a free hex)                       target_lock { bonus }: more to an enemy it hit last round
+//   isolated     { bonus }: more to an enemy with no other enemy beside it                  burst: once a battle, after its basic attack, it attacks again at once
+//   ride         once a battle, its MOVE used, it gets another MOVE                         crash { share }: a push it makes stopped by a creature or a wall: that share of its basic hit, Crushing, to both
+//   riposte      a hit it blocks: its basic hit back at the striker, once a turn            dynamo { n }: n energy of its element as each of its turns begins
+//   split        { share }: its basic hit also strikes one more enemy beside its target, for that share
+function equipBattleText(b) {
+    if (!b) return "";
+    const en = n => n + " ENERGY";
+    switch (b.kind) {
+    case "speed": return b.tier > 0 ? "ACTS EARLIER: " + (b.tier === 1 ? "ONE SPEED TIER UP" : b.tier + " SPEED TIERS UP") + " IN THE ROUND'S ORDER (SLOW TO NORMAL TO FAST)" : "ACTS EARLIER: WINS TIES AGAINST AN EQUAL SPEED IN THE ROUND'S ORDER";
+    case "cost": return b.sec > 0 && b.ult > 0 ? "ITS SECONDARY AND ITS ULTIMATE EACH COST " + en(b.sec) + " LESS" : b.sec > 0 ? "ITS SECONDARY COSTS " + en(b.sec) + " LESS (NEVER UNDER 0)" : "ITS ULTIMATE COSTS " + en(b.ult) + " LESS";
+    case "battery": return "BATTERY: IT STARTS EVERY BATTLE WITH " + en(b.n) + " OF ITS ELEMENT ON IT";
+    case "scavenger": return "SCAVENGER: AN ENEMY IT DEFEATS GIVES IT " + en(b.n) + " OF ITS ELEMENT";
+    case "hover": return "HOVER: ITS MOVE CAN PASS OVER OTHERS (IT STOPS ON A FREE HEX)";
+    case "target_lock": return "TARGET LOCK: +" + _equipPct(b.bonus) + " DAMAGE TO AN ENEMY IT HIT LAST ROUND";
+    case "isolated": return "+" + _equipPct(b.bonus) + " DAMAGE TO AN ENEMY WITH NO OTHER ENEMY BESIDE IT";
+    case "burst": return "BURST: ONCE A BATTLE, AFTER ITS BASIC ATTACK, IT ATTACKS AGAIN AT ONCE";
+    case "ride": return "CURRENT RIDER: ONCE A BATTLE, WHEN IT HAS USED ITS MOVE, IT GETS ANOTHER MOVE";
+    case "crash": return "CRASHING WAVE: AN ENEMY IT PUSHES INTO ANOTHER CREATURE OR A WALL TAKES " + (b.share === 0.5 ? "HALF" : _equipPct(b.share) + " OF") + " ITS BASIC HIT AS CRUSHING, AND SO DOES AN ENEMY IT HIT";
+    case "riposte": return "RIPOSTE: WHEN IT BLOCKS A HIT, IT STRIKES BACK WITH ITS BASIC HIT, ONCE A TURN";
+    case "dynamo": return "DYNAMO: AS EACH OF ITS TURNS BEGINS, IT GAINS " + en(b.n) + " OF ITS ELEMENT";
+    case "split": return "SPLIT BOLT: ITS BASIC HIT ALSO STRIKES ONE MORE ENEMY BESIDE ITS TARGET, FOR " + (b.share === 0.5 ? "HALF" : _equipPct(b.share));
+    }
+    return "";
+}
+function _equipBattleShort(b) {
+    if (!b) return "";
+    switch (b.kind) {
+    case "speed": return b.tier > 0 ? "ACTS EARLIER: +1 SPEED TIER" : "ACTS EARLIER: WINS TIES";
+    case "cost": return b.sec > 0 && b.ult > 0 ? "SECONDARY, ULTIMATE −1 ENERGY" : b.sec > 0 ? "SECONDARY −" + b.sec + " ENERGY" : "ULTIMATE −" + b.ult + " ENERGY";
+    case "battery": return "STARTS WITH " + b.n + " ENERGY";
+    case "scavenger": return "A KILL: +" + b.n + " ENERGY";
+    case "hover": return "ITS MOVE PASSES OVER OTHERS";
+    case "target_lock": return "+" + _equipPct(b.bonus) + " TO LAST ROUND'S TARGET";
+    case "isolated": return "+" + _equipPct(b.bonus) + " TO A LONE ENEMY";
+    case "burst": return "ONCE: ATTACKS TWICE";
+    case "ride": return "ONCE: A SECOND MOVE";
+    case "crash": return "PUSHED INTO SOMETHING: CRUSHED";
+    case "riposte": return "BLOCK: STRIKES BACK";
+    case "dynamo": return "+" + b.n + " ENERGY EACH TURN";
+    case "split": return "ITS BASIC HIT SPLITS";
+    }
+    return "";
 }
 EQUIP_PACK1.forEach(([id, name, element, rarity, fx]) => { EQUIP_CARDS[id] = Object.assign({ id, name, kind: "element", match: element, rarity, text: equipEffectText(fx), pack: "pack1" }, fx); });
+for (const id of ["speed_trial", "prototype_x"]) EQUIP_CARDS[id].text = equipEffectText(EQUIP_CARDS[id]);   // (THE CARD AUDIT: the speed cards' words)
+// WATER'S TWO (docs/EQUIP-CARDS-REWORK.md §3.4, the owner's picks, 2026-12-05: CURRENT RIDER and CRASHING WAVE; built 2026-12-21): element cards of WATER, dealt and sold once water is in the
+// game (equipWardReady, as its ward's). The tiers and CRASHING WAVE's half a basic hit are the agent's, PROVISIONAL.
+[   ["current_rider", "CURRENT RIDER", "water", "unrefined", { battle: { kind: "ride" } }],
+    ["crashing_wave", "CRASHING WAVE", "water", "refined",   { battle: { kind: "crash", share: 0.5 } }],
+].forEach(([id, name, element, rarity, fx]) => { EQUIP_CARDS[id] = Object.assign({ id, name, kind: "element", match: element, rarity, text: equipEffectText(fx), pack: "pack1" }, fx); });
 // THE WARDS, the resistance cards (build 2026-11-17ju; the owner, 2026-12-11: "there should be equip cards that grant resistances to different elements"; asked, "One per element", "×0.7, stacks",
 // and of where they come from, "Both": in the packs, and a Circuit challenger's prize, the ward of its own element, docs/WARD-CARDS.md). A new kind, "ward": ANY follower wears one, whatever its
 // element, class or form (a fire ward is for an ice follower as much as a fire one); `match` is the element it resists. The ELEMENT'S PART of a hit of that element on its wearer is ×DMG_RESIST
@@ -169,7 +240,7 @@ function _equipWardCut() { return 1 - (typeof DMG_RESIST === "number" ? DMG_RESI
 function equipWardText(el) { const L = _equipElementLabel(el); return "RESISTS " + L + ": THE " + L + " PART OF A HIT ON IT DOES " + _equipPct(_equipWardCut()) + " LESS"; }
 EQUIP_WARDS.forEach(([id, name, el]) => { EQUIP_CARDS[id] = { id, name, kind: "ward", match: el, ward: el, rarity: EQUIP_WARD.rarity, pack: "pack1" }; Object.defineProperty(EQUIP_CARDS[id], "text", { get: () => equipWardText(el), enumerable: true, configurable: true }); });
 // is the ward's element in the game yet (not WATER while nothing is of it)? Every other card: true
-function equipWardReady(c) { if (!c || c.kind !== "ward") return true; const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === c.match) : null; return !!e && !e.none && (!e.unfound || (typeof elementCardsFoundBy === "function" && elementCardsFoundBy(e))); }   // (GROUND's once a save has had GROUND: js/config.js, its stage 5)
+function equipWardReady(c) { if (!c || (c.kind !== "ward" && c.kind !== "element")) return true; const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === c.match) : null; if (c.kind === "element" && (!e || !e.unfound)) return true; return !!e && !e.none && (!e.unfound || (typeof elementCardsFoundBy === "function" && elementCardsFoundBy(e))); }   // (and an ELEMENT card of an element not in the game yet, WATER's two: 2026-12-21)   // (GROUND's once a save has had GROUND: js/config.js, its stage 5)
 // the multiplier a follower's wards put on the element's part of a hit of element `el` on it: DMG_RESIST for each ward of that element it wears that fits (one card a follower: so one), else 1
 function equipWardMult(f, el) {
     const c = f && f.cards; if (!el || !Array.isArray(c) || f.isFollower !== true) return 1;
@@ -178,9 +249,13 @@ function equipWardMult(f, el) {
 }
 // EACH ELEMENT'S OWN STATUS: the one Pack 1's Precision card of that element sets, with its numbers (fire burns, toxic poisons, electric glitches, ice slows, flux siphons, core knocks back). ATTUNED CORE (Series 2) and the Prototype Mage auras set it.
 const _EQUIP_ATTUNED = { fire: "cinderbrand", toxic: "mireblight", electric: "static_lock", ice: "rime_snare", flux: "siphon_field", core: "repulsor_pulse", blossom: "dewburst" };   // (BLOOM's: DEWBURST, a MEND three times as big: the owner, 2026-11-09)
-const _EQUIP_STATUS_WORDS = { burn: "BURN", poison: "POISON", glitch: "GLITCH", slow: "SLOW", siphon: "SIPHON", knockback: "KNOCK BACK", dewburst: "DEWBURST" };
+// GROUND'S AND WATER'S OWN (the card audit of 2026-12-21: ATTUNED CORE did nothing for ADOBE or HYDRA STONE; "add them on the same pattern"): no Pack 1 Precision card of theirs sets one, so their
+// everyday statuses (docs/GROUND-LINE.md: GROUND SLOWS; docs/WATER-LINE.md: WATER SOAKS), in turns as the others are. THE AGENT'S, PROVISIONAL: SLOWED 1 turn as RIME SNARE's, SOAKED 2 turns.
+const _EQUIP_ATTUNED_OWN = { ground: { kind: "slow", cut: 0.25, turns: 1 }, water: { kind: "soak", turns: 2 } };
+function _equipAttunedProc(el) { const tpl = EQUIP_CARDS[_EQUIP_ATTUNED[el]]; return tpl && tpl.proc ? tpl.proc : _EQUIP_ATTUNED_OWN[el] || null; }
+const _EQUIP_STATUS_WORDS = { burn: "BURNING", poison: "POISONED", glitch: "GLITCHED", slow: "SLOWED", soak: "SOAKED", siphon: "SIPHON", knockback: "KNOCK BACK", dewburst: "DEWBURST" };
 // BLOOM'S AURA (EVERBLOOM CROWN) sets no status: its extra is a MEND from the follower that hit (decided 2026-11-02, "its Prototype extra is MEND"; approved as drafted, 2026-11-09)
-function _equipAuraExtraWord(el) { if (el === "blossom") return "MEND"; const tpl = EQUIP_CARDS[_EQUIP_ATTUNED[el]]; return tpl && tpl.proc ? _EQUIP_STATUS_WORDS[tpl.proc.kind] : ""; }
+function _equipAuraExtraWord(el) { if (el === "blossom") return "MEND"; const tp = _equipAttunedProc(el); return tp ? _EQUIP_STATUS_WORDS[tp.kind] : ""; }
 // SERIES 2 (ASKED, the "Series 2" brief, 2026-10-31): two categories of card, SPECIES CARDS (the game's `subclass` kind: Jelly, Mollusk, Elemental, Spine-legged (it was Crustacean) or Drone, a tag every evolved form has: EQUIP_FORM_SUBCLASS) and CLASS CARDS
 // (the `class` kind: Brawler, Mage or Technician), no hybrid identities, over the six rarities. THE LIST IS NOT HERE YET: the archive that holds it could not be read this session (docs/OPEN-QUESTIONS.md), and no card is invented in its
 // place. A Series 2 card is a row of this table, in the shape of Pack 1's rows with its kind and its match: [id, name, kind ("subclass" | "class"), match (a subclass id | brawler | sniper | camper), rarity, fx]; a row added here is dealt by
@@ -192,29 +267,32 @@ function _equipAuraExtraWord(el) { if (el === "blossom") return "MEND"; const tp
 const EQUIP_SERIES2 = [
     ["chitin_scale",      "CHITIN SCALE",      "subclass", "spinelegged", "unrefined", { bonus: { defense: 0.08 } }],
     ["barnacle_bracer",   "BARNACLE BRACER",   "subclass", "spinelegged", "refined",   { bonus: { maxHealth: 0.14 } }],
-    ["pincer_clamp",      "PINCER CLAMP",      "subclass", "spinelegged", "precision", { proc: { kind: "slow", chance: 0.15, cut: 0.30, seconds: 2 } }],
-    ["tide_shell",        "TIDE SHELL",        "subclass", "spinelegged", "prototype", { ability: { kind: "shellBlock", every: 8 } }],
+    ["pincer_clamp",      "PINCER CLAMP",      "subclass", "spinelegged", "precision", { proc: { kind: "slow", chance: 0.15, cut: 0.30, turns: 1 } }],   // (2 s: 1 turn, since 2026-12-21)
+    ["tide_shell",        "TIDE SHELL",        "subclass", "spinelegged", "prototype", { ability: { kind: "shellBlock", every: 8, turns: 3 } }],   // (IN A BATTLE, since the card audit of 2026-12-21, the rework's row: its first hit blocked, again 3 turns after a block; `every` s in real time)
     ["mantle_gel",        "MANTLE GEL",        "subclass", "mollusk",    "unrefined", { bonus: { maxHealth: 0.08 } }],
     ["nacre_pearl",       "NACRE PEARL",       "subclass", "mollusk",    "refined",   { bonus: { defense: 0.14 } }],
     ["siphon_slime",      "SIPHON SLIME",      "subclass", "mollusk",    "precision", { proc: { kind: "siphon", chance: 0.15, share: 0.12 } }],
-    ["regrowth_sac",      "REGROWTH SAC",      "subclass", "mollusk",    "prototype", { ability: { kind: "regrowth", perSecond: 0.005 } }],
+    ["regrowth_sac",      "REGROWTH SAC",      "subclass", "mollusk",    "prototype", { ability: { kind: "regrowth", perTurn: 0.02 } }],   // (THE CARD AUDIT, 2026-12-21: it healed 0.5% a second by the real clock through a battle, your planning too; now 2% as each of its turns begins, in a battle only: THE AGENT'S, PROVISIONAL)
     ["raw_shard",         "RAW SHARD",         "subclass", "elemental",  "unrefined", { bonus: { specialAttack: 0.08 } }],
     ["focusing_prism",    "FOCUSING PRISM",    "subclass", "elemental",  "refined",   { bonus: { specialAttack: 0.14 } }],
     ["attuned_core",      "ATTUNED CORE",      "subclass", "elemental",  "precision", { proc: { kind: "attuned", chance: 0.12 } }],
     ["storm_heart",       "STORM HEART",       "subclass", "elemental",  "prototype", { ability: { kind: "nova", every: 6, radius: 1.5, share: 0.6 } }],
-    ["servo_oil",         "SERVO OIL",         "subclass", "drone",      "unrefined", { bonus: { attackSpeed: 0.08 } }],
-    ["gyro_stabilizer",   "GYRO STABILIZER",   "subclass", "drone",      "refined",   { bonus: { attackSpeed: 0.14 } }],
-    ["hunter_optics",     "HUNTER OPTICS",     "subclass", "drone",      "precision", { bonus: { damage: 0.10, attackSpeed: 0.10 } }],
-    ["overclock_chip",    "OVERCLOCK CHIP",    "subclass", "drone",      "prototype", { ability: { kind: "overclock", every: 12, lasts: 3, attackSpeed: 0.5 } }],
+    // THE DRONE LADDER RE-MADE (docs/EQUIP-CARDS-REWORK.md §3.2, the owner, 2026-12-05: "A full ladder: HOVER, TARGET LOCK, HUNTER OPTICS, OVERCLOCK CHIP"; built 2026-12-21): they were attack speed
+    ["servo_oil",         "SERVO OIL",         "subclass", "drone",      "unrefined", { battle: { kind: "hover" } }],
+    ["gyro_stabilizer",   "GYRO STABILIZER",   "subclass", "drone",      "refined",   { battle: { kind: "target_lock", bonus: 0.15 } }],
+    ["hunter_optics",     "HUNTER OPTICS",     "subclass", "drone",      "precision", { battle: { kind: "isolated", bonus: 0.20 } }],
+    ["overclock_chip",    "OVERCLOCK CHIP",    "subclass", "drone",      "prototype", { battle: { kind: "burst" } }],   // (its name on screen BURST CHIP, the clash with the TEAM card OVERCLOCK: EQUIP_RENAMED, below)
     ["gel_membrane",      "GEL MEMBRANE",      "subclass", "jelly",      "unrefined", { bonus: { maxHealth: 0.08 } }],
     ["stinger_tendril",   "STINGER TENDRIL",   "subclass", "jelly",      "refined",   { bonus: { attack: 0.14 } }],
-    ["nematocyst",        "NEMATOCYST",        "subclass", "jelly",      "precision", { proc: { kind: "poison", chance: 0.18, cut: 0.30, seconds: 3 } }],
-    ["amorphous_body",    "AMORPHOUS BODY",    "subclass", "jelly",      "prototype", { ability: { kind: "absorb", after: 5, cut: 0.4 } }],
-    // THE TECHNICIAN'S FAMILY: cooldown management (docs/UNIVERSAL-AND-PLAYER-CARDS.md: the owner, 2026-11-02, "Series 2's four Technician cards", unchanged)
-    ["spare_parts_kit",   "SPARE PARTS KIT",   "class",    "camper",     "unrefined", { bonus: { cooldown: 0.08 } }],
-    ["capacitor_bank",    "CAPACITOR BANK",    "class",    "camper",     "refined",   { bonus: { cooldown: 0.14 } }],
-    ["field_multitool",   "FIELD MULTITOOL",   "class",    "camper",     "precision", { bonus: { cooldown: 0.10, maxHealth: 0.10 } }],
-    ["double_cell",       "DOUBLE CELL",       "class",    "camper",     "prototype", { ability: { kind: "doubleCharge" } }],
+    ["nematocyst",        "NEMATOCYST",        "subclass", "jelly",      "precision", { proc: { kind: "poison", chance: 0.18, cut: 0.30, turns: 2 } }],   // (3 s: 2 turns)
+    ["amorphous_body",    "AMORPHOUS BODY",    "subclass", "jelly",      "prototype", { ability: { kind: "absorb", after: 5, cut: 0.4 } }],   // (IN A BATTLE, since 2026-12-21, the rework's row: the first hit in a round after a round nothing hit it; `after` s in real time)
+    // THE TECHNICIAN'S FAMILY: cooldown management (docs/UNIVERSAL-AND-PLAYER-CARDS.md: the owner, 2026-11-02, "Series 2's four Technician cards"). A battle has no cooldown (the move's RECHARGE in turns
+    // comes from its own wind-up): THE CARD AUDIT, 2026-12-21, the owner: "Secondary costs 1 less", the big ones its Ultimate too. THE AGENT'S, PROVISIONAL: DOUBLE CELL (Prototype) the big one;
+    // FIELD MULTITOOL keeps its +10% HP. Their ability-cooldown halves (the map abilities out of a battle) are gone with them.
+    ["spare_parts_kit",   "SPARE PARTS KIT",   "class",    "camper",     "unrefined", { battle: { kind: "cost", sec: 1 } }],
+    ["capacitor_bank",    "CAPACITOR BANK",    "class",    "camper",     "refined",   { battle: { kind: "cost", sec: 1 } }],
+    ["field_multitool",   "FIELD MULTITOOL",   "class",    "camper",     "precision", { bonus: { maxHealth: 0.10 }, battle: { kind: "cost", sec: 1 } }],
+    ["double_cell",       "DOUBLE CELL",       "class",    "camper",     "prototype", { battle: { kind: "cost", sec: 1, ult: 1 } }],
     // THE CARD ATTACKS (the owner, 2026-11-06: "Series 2, Prototype", "Only its own form"; docs/NEXT-PHASE-ROADMAP.md §12.5): a FORM card, worn only in a follower's SPECIAL ATTACK slot (its own menu,
     // equipSpecialPut), never in CARD 1 or 2. Set, it is the follower's new primary attack ("It stays the new primary attack"): it strikes when its wait is over and does nothing between (js/combat.js
     // cardAttackTry). `el` is its element (its colour and texture); the numbers are in seconds and tiles.
@@ -223,8 +301,31 @@ const EQUIP_SERIES2 = [
     ["voltage_field",      "VOLTAGE FIELD",      "form",   "staticorb",  "prototype", { el: "electric", attack: { kind: "voltageField", reach: 2, radius: 2, lasts: 5, move: 0.3, atkSpeed: 0.2, mult: 0.1, every: 0.5, wait: 14 } }],   // "Speed and attack speed"
     ["wraithfire",         "WRAITHFIRE",         "form",   "embercowl",  "prototype", { el: "fire", attack: { kind: "wraithfire", reach: 6, give: 0.25, per: 10, lasts: 4, speed: 0.12, touch: 0.15, touchEvery: 1, blast: 2, wait: 15 } }],   // "Haunt"
 ];
-// what a card attack does, in the card's words, made from its numbers
+// THE CARD ATTACKS IN A CARD BATTLE (the card audit of 2026-12-21, the owner: "A third attack option": "the card adds an attack the follower can choose as its turn's action, with an energy cost;
+// its basic hit and reach stay its own"): a card attack set in its SPECIAL ATTACK slot is a third attack card in the battle, beside its Basic and its Secondary (js/cardbattle.js _cbAllCards, as a
+// move whose id is the card's), paid in energy by the card's rarity (EQUIP_CARD_ATK.cost), struck from where it stands with ITS CLASS'S REACH (a Brawler's and a Technician's beside the enemy, a
+// Mage's its basic shot's: js/cardbattle.js _cbReach), the card's own damage and statuses in turns (equipCardAtkFire). No wait of seconds and no real-time firing in a battle (cardAttackHolds,
+// cardAttackTry); in the real time's fights (the 2D fallback) it is what it was. THE AGENT'S, PROVISIONAL: the costs, no recharge (energy is its limit), each one's battle reading (below).
+const EQUIP_CARD_ATK = { on: true, cost: { unrefined: 1, refined: 1, precision: 2, prototype: 2, lustrous: 2, crystalline: 2 } };
+function equipCardAtkIs(id) { const c = typeof id === "string" ? EQUIP_CARDS[id] : null; return !!c && !!c.attack && c.kind === "form"; }
+function equipCardAtkCost(id) { const c = equipCardAtkIs(id) ? EQUIP_CARDS[id] : null; return c ? (EQUIP_CARD_ATK.cost[c.rarity] || 2) : 0; }
+const _equipT = sec => _equipTurns(Math.max(1, Math.ceil((sec || 0) / _equipTurnSec() - 1e-9))), _equipHx = n => { const k = Math.max(1, Math.ceil(n - 1e-6)); return k + (k === 1 ? " HEX" : " HEXES"); };
+// what it does in a battle, in the card's words (the battle's units: turns, hexes)
+function equipCardAtkSays(a) {
+    if (!a) return "";
+    if (a.kind === "spikeTrio") return "THREE TOXIC CRYSTAL SPIKES UNDER ONE ENEMY IN ITS REACH: " + a.mult + "× ITS ATTACK, STUNNED " + _equipT(a.stun) + ", POISONED " + _equipT(a.poison);
+    if (a.kind === "searedCharge") return "A FIERY SHOULDER-CHECK INTO ONE ENEMY IN ITS REACH: " + a.mult + "× ITS ATTACK (HALF CRUSHING, HALF FIRE), PUSHED " + _equipHx(a.knock);
+    if (a.kind === "voltageField") return "AN ELECTRIC FIELD " + _equipHx(a.radius) + " ROUND IT: EACH ENEMY IN IT TAKES " + (Math.round(a.mult * a.lasts / a.every * 100) / 100) + "× ITS ATTACK (ELECTRIC); YOUR FOLLOWERS IN IT MOVE FASTER AND WIN TIES IN THE ROUND'S ORDER FOR " + _equipT(a.lasts);
+    if (a.kind === "wraithfire") return "IT GIVES " + Math.round(a.give * 100) + "% OF ITS HP TO A GHOST OF FIRE: ITS POWER (THE HP GIVEN × ITS ATTACK ÷ " + a.per + ") TOUCHES ONE ENEMY IN ITS REACH FOR " + Math.round(a.touch * 100) + "%, AND THE REST EXPLODES ON EVERY ENEMY WITHIN " + _equipHx(a.blast) + " OF IT";
+    return "";
+}
+// what a card attack does, in the card's words, made from its numbers (since 2026-12-21 the card battle's, the game's fights; the real time's below as they were, for the 2D fallback)
 function equipAttackText(a) {
+    if (!a) return "";
+    if (EQUIP_CARD_ATK.on) { const c = Object.values(EQUIP_CARDS).find(x => x && x.attack === a), n = c ? EQUIP_CARD_ATK.cost[c.rarity] || 2 : 2; return "A THIRD ATTACK IN A CARD BATTLE, " + n + " ENERGY, WITH ITS OWN REACH: " + equipCardAtkSays(a); }
+    return equipAttackTextRT(a);
+}
+function equipAttackTextRT(a) {
     if (!a) return "";
     const sec = n => (Math.round(n * 10) / 10) + (n === 1 ? " SECOND" : " SECONDS"), tiles = n => n + (n === 1 ? " TILE" : " TILES"), tail = (a.lasts ? " · THEN " + sec(a.wait) + " TO WAIT" : " · READY AGAIN EVERY " + sec(a.wait)) + " · ITS PRIMARY ATTACK WHILE SET";
     if (a.kind === "spikeTrio") return "THREE TOXIC CRYSTAL SPIKES ERUPT UNDER ONE ENEMY WITHIN " + tiles(a.reach) + ": " + a.mult + "× ITS ATTACK, STUNNED " + sec(a.stun) + ", POISONED " + sec(a.poison) + tail;
@@ -237,17 +338,24 @@ function equipAttackText(a) {
 function equipAbilityText(a) {
     if (!a) return "";
     const sec = n => (Math.round(n * 10) / 10) + (n === 1 ? " SECOND" : " SECONDS"), tiles = n => n + (n === 1 ? " TILE" : " TILES");
-    if (a.kind === "shellBlock") return "SHELL BLOCK: THE NEXT HIT IT TAKES IS BLOCKED; READY AGAIN " + sec(a.every) + " AFTER A BLOCK";
-    if (a.kind === "regrowth") return "REGROWTH: REGAINS " + _equipPct(a.perSecond) + " OF ITS MAXIMUM HP EVERY SECOND";
+    if (a.kind === "shellBlock") return a.turns > 0 ? "SHELL BLOCK: THE FIRST HIT IT TAKES IN A BATTLE IS BLOCKED WHOLE; READY AGAIN " + _equipTurns(a.turns) + " AFTER A BLOCK" : "SHELL BLOCK: THE NEXT HIT IT TAKES IS BLOCKED; READY AGAIN " + sec(a.every) + " AFTER A BLOCK";
+    if (a.kind === "regrowth") return a.perTurn > 0 ? "REGROWTH: AS EACH OF ITS TURNS IN A BATTLE BEGINS, IT REGAINS " + _equipPct(a.perTurn) + " OF ITS MAXIMUM HP" : "REGROWTH: REGAINS " + _equipPct(a.perSecond) + " OF ITS MAXIMUM HP EVERY SECOND";
     if (a.kind === "nova") return "NOVA: EVERY " + a.every + "TH HIT BURSTS ON EVERY ENEMY WITHIN " + tiles(a.radius) + " OF ITS TARGET FOR " + _equipPct(a.share) + " OF ITS SPECIAL ATTACK";
     if (a.kind === "overclock") return "OVERCLOCK: EVERY " + sec(a.every) + ", +" + _equipPct(a.attackSpeed) + " ATTACK SPEED FOR " + sec(a.lasts);
-    if (a.kind === "absorb") return "ABSORB: AFTER " + sec(a.after) + " WITHOUT BEING HIT, THE NEXT HIT DOES " + _equipPct(a.cut) + " LESS";
+    if (a.kind === "absorb") return "ABSORB: THE FIRST HIT ON IT IN A ROUND AFTER A ROUND IN WHICH NOTHING HIT IT DOES " + _equipPct(a.cut) + " LESS";
     if (a.kind === "cleave") return "CLEAVE: ITS HITS ALSO STRIKE EVERY OTHER ENEMY WITHIN " + tiles(a.radius) + " FOR " + _equipPct(a.share);
     if (a.kind === "chain") return "CHAIN: EACH HIT JUMPS TO ONE MORE ENEMY WITHIN " + tiles(a.radius) + " FOR " + _equipPct(a.share);
     if (a.kind === "doubleCharge") return "DOUBLE CHARGE: ITS ABILITY HOLDS TWO CHARGES";
     return "";
 }
 EQUIP_SERIES2.forEach(([id, name, kind, match, rarity, fx]) => { EQUIP_CARDS[id] = Object.assign({ id, name, kind, match, rarity, text: equipEffectText(fx), pack: "series2" }, fx); });
+// THE TECHNICIAN'S AND THE MAGE'S CLASS CARDS (docs/EQUIP-CARDS-REWORK.md §3.6, the owner's picks, 2026-12-05: RIPOSTE; DYNAMO, SPLIT BOLT, LEY LINE; built 2026-12-21). CLASS cards dealt by Series 2.
+// LEY LINE's "6 energy, not 7" was written when every Ultimate cost 7: now each form's is its own (js/cardbattle.js ENERGY_COSTS), so 1 less. THE AGENT'S, PROVISIONAL: the tiers, the readings.
+[   ["riposte",    "RIPOSTE",    "camper", "precision", { battle: { kind: "riposte" } }],
+    ["dynamo",     "DYNAMO",     "sniper", "unrefined", { battle: { kind: "dynamo", n: 1 } }],
+    ["split_bolt", "SPLIT BOLT", "sniper", "refined",   { battle: { kind: "split", share: 0.5 } }],
+    ["ley_line",   "LEY LINE",   "sniper", "precision", { battle: { kind: "cost", ult: 1 } }],
+].forEach(([id, name, match, rarity, fx]) => { EQUIP_CARDS[id] = Object.assign({ id, name, kind: "class", match, rarity, text: equipEffectText(fx), pack: "series2" }, fx); });
 // THE CLASS CARD FAMILIES (Build B, 2026-11-02c; docs/UNIVERSAL-AND-PLAYER-CARDS.md section 2, the owner, 2026-11-02: "mages get aura cards, and the brawlers get opportunity bonuses ... and then technicians get cool down management").
 // Each is a CLASS card, dealt by Series 2. The names are the owner's approval of the agent's draft ("Approve all 21"). Every number is in these two tables.
 //   MAGE AURAS   six elements × Refined, Precision, Prototype. A Mage of the aura's element wears it (equipFit); every follower within EQUIP_AURA.reach tiles of it AND IN ITS ROOM (the owner, 2026-11-02: "It shouldn't be displayed
@@ -340,13 +448,22 @@ const EQUIP_TACTICS = [
     ["stacked_deck", "STACKED DECK", "precision", { tactic: { kind: "stacked_deck" } }],
     ["second_wind",  "SECOND WIND",  "precision", { tactic: { kind: "second_wind", under: 1 / 3 } }],
     ["finisher",     "FINISHER",     "refined",   { tactic: { kind: "finisher" } }],
-    ["encore",       "ENCORE",       "precision", { tactic: { kind: "encore", start: 25 } }],
-    ["showstopper",  "SHOWSTOPPER",  "refined",   { tactic: { kind: "showstopper", gain: 10 } }],
+    ["encore",       "ENCORE",       "precision", { tactic: { kind: "encore", ult: 1 } }],   // (THE CARD AUDIT, 2026-12-21, the owner: "Ultimate costs less": ENCORE 1 less, SHOWSTOPPER 2 less; their meters bought nothing once energy paid for the Ultimate.
+    ["showstopper",  "SHOWSTOPPER",  "refined",   { tactic: { kind: "showstopper", ult: 2 } }],   //  They were: after its Ultimate its meter at 25%; a hit it blocks +10% to its meter)
+    // FULL TANK (the owner, 2026-12-25: "We can have cards where you start with energy"; of a first MOVE a hex shorter: "moving one less is not that much of a penalty"; of more damage taken: "I like that
+    // idea", but "Not until it uses its old [Ultimate]. We gotta think of something else"; "While it holds energy"): `n` energy of its element on it as the battle starts; every hit on it does `hurt` more
+    // for each energy on it. THE AGENT'S, PROVISIONAL: the 10%, no most, Precision, that any follower wears it
+    ["full_tank",    "FULL TANK",    "precision", { tactic: { kind: "full_tank", n: 2, hurt: 0.10 } }],
     ["sapper",       "SAPPER",       "unrefined", { tactic: { kind: "sapper" } }],
     ["shield_bash",  "SHIELD BASH",  "refined",   { tactic: { kind: "shield_bash", hexes: 1 } }],
 ];
 EQUIP_TACTICS.forEach(([id, name, rarity, fx]) => { EQUIP_CARDS[id] = Object.assign({ id, name, kind: "tactic", match: null, rarity, pack: "series2" }, fx); Object.defineProperty(EQUIP_CARDS[id], "text", { get: () => equipEffectText(fx), enumerable: true, configurable: true }); });   // (its words read when shown: the Instinct game's for the STYLE cards on the hand, js/cardbattle.js)
 EQUIP_OPPORTUNITY.forEach(([id, name, rarity, fx]) => { EQUIP_CARDS[id] = Object.assign({ id, name, kind: "class", match: "brawler", rarity, text: equipEffectText(fx), pack: "series2" }, fx); });
+// NAMES THAT CLASHED (the card audit of 2026-12-21, the owner: "Rename the older ones": the deck cards keep their names, CAPACITOR, OVERCLOCK, SHATTER; the equip cards and the cube's options get
+// new ones, "the agent proposes, the owner approves"). On screen only: the ids, and so every save, are as they were. THE AGENT'S, PROVISIONAL, for the owner: the equip SHATTER is PILE ON, OVERCLOCK
+// CHIP is BURST CHIP (its effect a second attack since the drone ladder was re-made); the cube's CAPACITOR and GROUND: js/cubeoptions.js.
+const EQUIP_RENAMED = { shatter: { was: "SHATTER", name: "PILE ON" }, overclock_chip: { was: "OVERCLOCK CHIP", name: "BURST CHIP" } };
+for (const id in EQUIP_RENAMED) if (EQUIP_CARDS[id]) EQUIP_CARDS[id].name = EQUIP_RENAMED[id].name;
 // THE PLAYER CARDS (the following update's Part 1; docs/UNIVERSAL-AND-PLAYER-CARDS.md section 2, "The 18 kits": drafted, then approved by the owner 2026-11-02, "Approve as drafted"). Each is a ROLE: while it is worn and AWAKE (the player is
 // its class: equipPlayerRole, below) it turns that class into an elemental role. A row: [id, name, class (js/classes.js CLASSES: the class it is for, its `match`), element (the role's), kit]. Every one is PROTOTYPE and is
 // SERIES 2's (the owner, 2026-11-02: Series 2 deals them at Prototype), so like every Series 2 card it is found before it can be kept for good (equipUnlockWhyNot). Series 2 deals them since all eighteen are in (Part 1d:
@@ -403,23 +520,29 @@ const _EQUIP_KIT_HITS = { gunslinger: ["YOUR ROUNDS ARE ", "EACH SHOT"], technom
 function equipPlayerKitText(cls, k) {
     const h = _EQUIP_KIT_HITS[cls]; if (!h || !k) return "";
     const sec2 = n => (Math.round(n * 100) / 100) + (n === 1 ? " SECOND" : " SECONDS"), tpl = EQUIP_CARDS[_EQUIP_ATTUNED[k.el]], st = tpl && tpl.proc ? _equipStatusText(tpl.proc) : "", out = h[0] ? [h[0] + _equipElementLabel(k.el)] : [];
-    if (k.status && st) out.push("EVERY HIT TO " + st);
+    if (k.status && st) out.push("EVERY HIT: " + st);
     if (k.jump) out.push(h[1] + " JUMPS TO ONE MORE ENEMY WITHIN " + k.jump.radius + " TILES FOR " + _equipPct(k.jump.share));
     if (k.freeze) out.push("A HIT ON AN ENEMY ALREADY SLOWED FREEZES IT FOR " + sec2(k.freeze.frames / EQUIP_FPS) + ", ONCE IN " + sec2(k.freeze.again / EQUIP_FPS));
     if (k.pull > 0) out.push("EVERY HIT PULLS THE TARGET TOWARD YOU (NOT A BOSS)");
     if (k.slower > 0) out.push("YOUR GUN FIRES " + _equipPct(k.slower) + " SLOWER");
-    if (k.relays && st) out.push("ENEMIES WITHIN " + k.relays.radius + " TILES OF AN ONLINE RELAY, WHILE THEY STAY, TO " + st);
+    if (k.relays && st) out.push("ENEMIES WITHIN " + k.relays.radius + " TILES OF AN ONLINE RELAY, WHILE THEY STAY: " + st);
     if (k.lamp && st) out.push("WHILE YOUR LAMP IS OVERCHARGED, EVERY " + sec2(k.lamp.every / EQUIP_FPS) + ": AN ELECTRIC ZAP ON EVERY ENEMY IN ITS LIGHT, AND " + st);
     if (k.swap) out.push("SWAP: TRADE PLACES WITH A SQUAD MEMBER FROM ITS CARD, ONCE IN " + sec2(k.swap.every / EQUIP_FPS));
     if (k.shield) out.push("A POWER CELL ALSO RAISES A PHOTONIC SHIELD IN FRONT OF YOU: " + k.shield.width + " TILES WIDE, " + sec2(k.shield.frames / EQUIP_FPS));
-    if (k.pool && st) out.push("ENEMIES IN YOUR SERUM'S POOL, ON EVERY HEAL BEAT, TO " + st);
+    if (k.pool && st) out.push("ENEMIES IN YOUR SERUM'S POOL, ON EVERY HEAL BEAT: " + st);
     if (k.freeRevive) out.push("A FALLEN FOLLOWER COMES BACK AT NO COST TO THE CRYSTAL");
     if (k.seedfall) out.push("EVERY " + k.seedfall.every + "TH SHOT THAT HITS PLANTS A SMALL SEEDFALL WHERE IT HITS, " + k.seedfall.radius + " TILE ROUND FOR " + sec2(k.seedfall.frames / EQUIP_FPS) + ": ENEMIES IN IT BITTEN, YOUR FOLLOWERS IN IT MENDED");
     if (k.grove) out.push("EVERY ONLINE RELAY MENDS YOUR FOLLOWERS WITHIN " + k.grove.radius + " TILES OF IT " + _equipPct(k.grove.share) + " OF THEIR HEALTH EVERY " + sec2(k.grove.every / EQUIP_FPS));
     if (k.poolHeal > 0) out.push("YOUR SERUM'S POOL HEALS " + _equipPct(k.poolHeal) + " MORE");
     return out.length ? out.join(" · ") : "NOTHING FOR NOW";   // (FORGEMASTER since its turrets went, 2026-12-11: open, docs/OPEN-QUESTIONS.md; SPARK GENETICIST, SPLICER and CORE SHAPER said so till they were retired that day)
 }
-EQUIP_PLAYER_CARDS.forEach(([id, name, cls, el, kit]) => { const k = Object.assign({ el }, kit); EQUIP_CARDS[id] = { id, name, kind: "player", match: cls, rarity: "prototype", pack: "series2", kit: k, text: equipPlayerKitText(cls, k) }; });
+EQUIP_PLAYER_CARDS.forEach(([id, name, cls, el, kit]) => { const k = Object.assign({ el }, kit); EQUIP_CARDS[id] = { id, name, kind: "player", match: cls, rarity: "prototype", pack: "series2", kit: k }; Object.defineProperty(EQUIP_CARDS[id], "text", { get: () => (equipPlayerLive() ? "" : "INACTIVE FOR NOW · ") + equipPlayerKitText(cls, k), enumerable: true, configurable: true }); });
+// THE PLAYER CARDS REMOVED FOR NOW (the card audit of 2026-12-21, the owner: "Remove for now": "out of packs and the shop; owned ones kept but marked inactive until the cube's cards are redesigned"):
+// all eighteen are real-time kits nothing in a card battle reads. While EQUIP_PLAYER_LIVE.on is false no pack deals one (equipPackPool), the card shop and Side Quest sell none (shopSinglesKeys,
+// shopBuyWhyNot, js/sidequest.js sqStock), none goes into your slots (equipPlayerWhyNot), a role worn does nothing (equipPlayerRole), and each one owned is kept, its face tagged INACTIVE
+// (equipKindLabel, its words). Their code and their checks stay (the tests turn it on), for when the cube's cards are redesigned.
+const EQUIP_PLAYER_LIVE = { on: false };
+function equipPlayerLive() { return EQUIP_PLAYER_LIVE.on === true; }
 // A CARD'S SHORT TEXT (the owner, 2026-11-07: in the pop-outs where a card is put on, "use shortened text"): what it does in a few words. It is built from the same numbers as the full text, so tuning a number tunes
 // both. A card whose full text is EQUIP_SHORT.max letters or fewer keeps it. Shown where a card is put on: on the cards of the roster's card picker, on the line under a roster slot, and in the HUD member card's
 // lists. The CARDS screen keeps the full text. The words are the agent's (provisional).
@@ -430,24 +553,112 @@ function equipShortText(c) {
     const t = c && c.text || ""; if (t.length <= EQUIP_SHORT.max) return t;
     return _equipShort(c) || t;
 }
+// THE FACE'S WORDS (docs/CARD-WORDS.md; the owner, 2026-12-25: "some sort of easy to read script that works well for all cards"): what a piece of gear says on its card, in the one script every card
+// is written in ("WHEN: what it does. BUT: the catch."), in the face's markup (js/cardface.js). Built from the card's own numbers, as its short text is, so tuning a number tunes the words. A card with
+// none here (a Player card, off since 2026-12-21) keeps its short text. The short text above is still what the pickers' lines and the rosters say
+const _EQUIP_FACE_STAT = { attack: "attack", specialAttack: "special attack", attackSpeed: "attack speed", defense: "defense", maxHealth: "max health", damage: "damage, all attacks" };
+const _EQUIP_FACE_STATUS = { burn: "BURNING", poison: "POISONED", slow: "SLOWED", soak: "SOAKED", glitch: "GLITCHED" };
+function equipFaceText(c) { return (c && _equipFace(c)) || equipShortText(c); }
+function _equipFace(c) {
+    const N = v => "{{" + v + "}}", K = w => "[[" + w + "]]", W = (w, t) => "<<" + w + ":>> " + t, pct = n => _equipPct(n), T = n => N(n + (n === 1 ? " turn" : " turns")), H = n => N(n + (n === 1 ? " hex" : " hexes"));
+    const less = n => N(n) + " less", els = "of its element";
+    if (c.kit) return "";
+    if (c.ward) return "Takes " + N(pct(_equipWardCut())) + " less " + K(_equipElementLabel(c.ward)) + " damage.";
+    const stat = b => Object.keys(b).map(k => k === "mend" ? "Its MEND heals " + N(pct(b[k])) + " more." : _EQUIP_FACE_STAT[k] ? N("+" + pct(b[k])) + " " + _EQUIP_FACE_STAT[k] + "." : "").filter(Boolean).join(" ");
+    const b = c.battle;
+    if (b) {
+        const pre = c.bonus ? stat(c.bonus) + " " : "";
+        switch (b.kind) {
+        case "speed": return pre + (b.tier > 0 ? "Acts " + N("one step") + " sooner in the round." : "Wins every tie for who acts first.");
+        case "cost": return pre + (b.sec > 0 && b.ult > 0 ? "Its Secondary and Ultimate each cost " + less(b.sec) + "." : b.sec > 0 ? "Its Secondary costs " + less(b.sec) + "." : "Its Ultimate costs " + less(b.ult) + ".");
+        case "battery": return W("Battle start", "it has " + N(b.n) + " energy " + els + ".");
+        case "scavenger": return W("Each knockout it makes", "gain " + N(b.n) + " energy " + els + ".");
+        case "hover": return "Its MOVE can pass over others.";
+        case "target_lock": return N("+" + pct(b.bonus)) + " damage to an enemy it hit last round.";
+        case "isolated": return N("+" + pct(b.bonus)) + " damage to an enemy with no other enemy beside it.";
+        case "burst": return W("Once a battle", "its basic hit strikes " + N("twice") + ".");
+        case "ride": return W("Once a battle", "after its MOVE, it gets another MOVE.");
+        case "crash": return W("Pushing an enemy into anything", (b.share === 0.5 ? N("half") : N(pct(b.share)) + " of") + " its basic hit, to both, Crushing.");
+        case "riposte": return W("When it blocks a hit", "it hits back, once a turn.");
+        case "dynamo": return W("Each turn", "gain " + N(b.n) + " energy " + els + ".");
+        case "split": return "Its basic hit also strikes " + N(1) + " enemy beside the target, for " + (b.share === 0.5 ? N("half") : N(pct(b.share))) + ".";
+        }
+        return "";
+    }
+    if (c.bonus) return stat(c.bonus);
+    const a = c.ability;
+    if (a) switch (a.kind) {
+        case "shellBlock": return a.turns > 0 ? W("First hit of the battle", N("no") + " damage. Ready again " + T(a.turns) + " later.") : "";
+        case "regrowth": return a.perTurn > 0 ? W("Each turn", "it heals " + N(pct(a.perTurn)) + " health.") : "";
+        case "nova": return "<<Every " + N(a.every + "th") + " hit:>> also bursts on enemies near the target.";
+        case "absorb": return W("After a round with no hits on it", "the next hit does " + N("\u2212" + pct(a.cut)) + ".");
+        default: return "";
+    }
+    const k = c.attack;
+    if (k) {
+        if (!EQUIP_CARD_ATK.on) return ""; const w = "New attack, " + N(EQUIP_CARD_ATK.cost[c.rarity] || 2) + " energy";
+        if (k.kind === "spikeTrio") return W(w, "toxic spikes under " + N(1) + " enemy.");
+        if (k.kind === "searedCharge") return W(w, "a fiery charge into " + N(1) + " enemy.");
+        if (k.kind === "voltageField") return W(w, "shocks every enemy within " + H(k.radius) + ".");
+        if (k.kind === "wraithfire") return W(w, "a fire ghost, then a blast. <<But:>> it gives " + N(pct(k.give)) + " health.");
+        return "";
+    }
+    if (c.opportunity) return N("+" + pct(c.opportunity)) + " damage for each weakness it hits.";
+    const t = c.tactic, third = "Under " + N("a third") + " health";
+    if (t) switch (t.kind) {
+        case "thorns": return W("When it blocks a hit", "the attacker takes " + N(pct(t.share)) + " of its attack.");
+        case "braced": return W("After it blocks a hit", "its next attack does " + N("+" + pct(t.bonus)) + " damage.");
+        case "bulwark": return W("While it blocks", "allies beside it take " + N(pct(t.cut)) + " less damage.");
+        case "flanker": return N("+" + pct(t.bonus)) + " damage to an enemy with an ally on its far side.";
+        case "frontliner": return N(pct(t.cut)) + " less damage from an enemy it is nearest to.";
+        case "hit_and_run": return W("After it attacks", "it steps back " + H(t.hexes) + ".");
+        case "follow_up": return N("+" + pct(t.bonus)) + " damage to an enemy an ally hit this round.";
+        case "shatter": return N("+" + pct(t.bonus)) + " damage to a [[SLOWED]] or [[STUNNED]] enemy.";
+        case "berserk": return "The less health it has, the more damage: up to " + N("+" + pct(t.max)) + ".";
+        case "glass_cannon": return N("+" + pct(t.bonus)) + " damage. <<But:>> its [[BLOCK]] stops only " + N(pct(t.block)) + ", not half.";
+        case "gambler": return W("Each hit, by luck", N(pct(t.low)) + " or " + N(pct(t.high)) + " damage.");
+        case "last_stand": return W(third, "hits it blocks do " + N("no") + " damage.");
+        case "spiked": return W("Hit from up close", "the attacker takes " + N(pct(t.share)) + " of it back.");
+        case "lucky_draw": return _eqHand() ? W("First turn", "draw " + N(t.extra) + " more card.") : "";
+        case "sleight": return _eqHand() ? W("Each turn", "draw " + N(t.extra) + " more card. Your hand holds " + N(t.extra) + " more.") : "";
+        case "stacked_deck": return _eqHand() ? "You can see the next card in your deck." : "";
+        case "second_wind": return W("First time under " + N("a third") + " health", "you get a PERFECT BLOCK.");
+        case "finisher": return _eqHand() ? W("Each knockout it makes", "draw " + N(1) + " card.") : "";
+        case "encore": case "showstopper": return "Its Ultimate costs " + less(t.ult) + ".";
+        case "full_tank": return W("Battle start", N(t.n) + " energy. <<But:>> it takes " + N("+" + pct(t.hurt)) + " damage for each energy on it.");
+        case "sapper": return "Its hit ends an enemy's [[BLOCK]].";
+        case "shield_bash": return W("When it blocks", K("PUSH") + " enemies beside it " + H(t.hexes) + ".");
+        default: return "";
+    }
+    const p = c.proc;
+    if (p) { const ch = N(pct(p.chance)) + " chance ";
+        if (p.kind === "attuned") return W("Each hit", ch + "to cause its element's status.");
+        if (p.kind === "siphon") return W("Each hit", ch + "to heal " + N(pct(p.share)) + " of the damage.");
+        if (p.kind === "knockback") return W("Each hit", ch + "to [[PUSH]] the enemy.");
+        if (p.kind === "dewburst") return W("Each hit", ch + "its MEND heals " + (p.mult === 3 ? N("triple") : N(p.mult + " times")) + ".");
+        const w = _EQUIP_FACE_STATUS[p.kind]; return w ? W("Each hit", ch + "the enemy is " + K(w) + (p.kind === "glitch" ? "" : " for " + T(p.turns)) + ".") : ""; }
+    return "";
+}
 function _equipShort(c) {
     const sec = n => (Math.round(n * 10) / 10) + " S";
     if (c.kit) return _equipKitShort(c.match, c.kit);
     if (c.ward) return "RESISTS " + _equipElementLabel(c.ward) + " (\u2212" + _equipPct(_equipWardCut()) + ")";   // (a WARD)
-    if (c.bonus) return Object.keys(c.bonus).map(k => (k === "cooldown" ? "−" : "+") + _equipPct(c.bonus[k]) + " " + (_EQUIP_SHORT_STAT[k] || String(k).toUpperCase())).join(" · ");
+    if (c.bonus && !c.battle) return Object.keys(c.bonus).map(k => (k === "cooldown" ? "−" : "+") + _equipPct(c.bonus[k]) + " " + (_EQUIP_SHORT_STAT[k] || String(k).toUpperCase())).join(" · ");
     const a = c.ability;
     if (a) {
-        if (a.kind === "shellBlock") return "BLOCKS A HIT, AGAIN AFTER " + sec(a.every);
-        if (a.kind === "regrowth") return "REGAINS " + _equipPct(a.perSecond) + " HP A SECOND";
+        if (a.kind === "shellBlock") return a.turns > 0 ? "BLOCKS A HIT, AGAIN " + a.turns + " TURNS ON" : "BLOCKS A HIT, AGAIN AFTER " + sec(a.every);
+        if (a.kind === "regrowth") return a.perTurn > 0 ? "REGAINS " + _equipPct(a.perTurn) + " HP A TURN" : "REGAINS " + _equipPct(a.perSecond) + " HP A SECOND";
         if (a.kind === "nova") return "NOVA: EVERY " + a.every + "TH HIT BURSTS";
         if (a.kind === "overclock") return "+" + _equipPct(a.attackSpeed) + " ATTACK SPEED " + sec(a.lasts) + ", EVERY " + sec(a.every);
-        if (a.kind === "absorb") return "AFTER " + sec(a.after) + " UNHIT: NEXT HIT −" + _equipPct(a.cut);
+        if (a.kind === "absorb") return "AFTER AN UNHIT ROUND: −" + _equipPct(a.cut);
         if (a.kind === "cleave") return "CLEAVE: HITS STRIKE NEARBY";
         if (a.kind === "chain") return "CHAIN: HITS JUMP ON";
         if (a.kind === "doubleCharge") return "ITS ABILITY HOLDS TWO CHARGES";
         return "";
     }
+    if (c.battle) return (c.bonus ? Object.keys(c.bonus).map(k => "+" + _equipPct(c.bonus[k]) + " " + (_EQUIP_SHORT_STAT[k] || String(k).toUpperCase())).join(" · ") + " · " : "") + _equipBattleShort(c.battle);   // (THE CARD AUDIT'S battle effects)
     const k = c.attack;
+    if (k && EQUIP_CARD_ATK.on) { const n = EQUIP_CARD_ATK.cost[c.rarity] || 2; return (k.kind === "spikeTrio" ? "TOXIC SPIKES " : k.kind === "searedCharge" ? "FIERY CHARGE " : k.kind === "voltageField" ? "ELECTRIC FIELD " : "FIRE GHOST ") + "· 3RD ATTACK, " + n + " ENERGY"; }
     if (k) {   // (a card attack: what it is, then its wait)
         const when = k.lasts ? " · WAIT " + sec(k.wait) : " · EVERY " + sec(k.wait);
         if (k.kind === "spikeTrio") return "TOXIC SPIKES " + k.mult + "× ATTACK" + when;
@@ -463,10 +674,11 @@ function _equipShort(c) {
         : t.kind === "follow_up" ? "AFTER AN ALLY'S HIT: +" + _equipPct(t.bonus) : t.kind === "shatter" ? "+" + _equipPct(t.bonus) + " TO SLOWED OR STUNNED" : t.kind === "berserk" ? "HURT: UP TO +" + _equipPct(t.max) + " DAMAGE"
         : t.kind === "glass_cannon" ? "+" + _equipPct(t.bonus) + " DAMAGE, WEAKER BLOCK" : t.kind === "gambler" ? "HITS " + _equipPct(t.low) + " OR " + _equipPct(t.high) : t.kind === "last_stand" ? "LOW HEALTH: PERFECT BLOCKS"
         : t.kind === "lucky_draw" ? (_eqHand() ? "FIRST TURN: +1 HAND" : "ONE MORE CHANCE CARD") : t.kind === "sleight" ? (_eqHand() ? "+1 HAND, +1 DRAW" : "A HAND OF " + (3 + t.extra)) : t.kind === "stacked_deck" ? (_eqHand() ? "SEE YOUR DECK'S TOP CARD" : "FIRST HAND: A CHANCE CARD") : t.kind === "second_wind" ? "LOW HEALTH: A PERFECT BLOCK"
-        : t.kind === "finisher" ? (_eqHand() ? "A KILL: DRAW A CARD" : "A KILL: AN EXTRA CHANCE CARD") : t.kind === "encore" ? "AFTER ITS ULTIMATE: METER " + t.start + "%" : t.kind === "showstopper" ? "BLOCKED HIT: +" + t.gain + "% METER"
+        : t.kind === "full_tank" ? "+" + t.n + " ENERGY. HURT +" + _equipPct(t.hurt) + " PER ENERGY ON IT"
+        : t.kind === "finisher" ? (_eqHand() ? "A KILL: DRAW A CARD" : "A KILL: AN EXTRA CHANCE CARD") : t.kind === "encore" || t.kind === "showstopper" ? "ULTIMATE \u2212" + t.ult + " ENERGY"
         : t.kind === "sapper" ? "ITS HIT ENDS AN ENEMY'S BLOCK" : t.kind === "shield_bash" ? "BLOCK: PUSHES ENEMIES BESIDE IT" : ""; }
     const p = c.proc;
-    if (p) { if (p.kind === "attuned") return _equipPct(p.chance) + " PER HIT: ITS ELEMENT'S STATUS"; const w = _EQUIP_STATUS_WORDS[p.kind]; return w ? _equipPct(p.chance) + " PER HIT TO " + w : ""; }
+    if (p) { if (p.kind === "attuned") return _equipPct(p.chance) + " PER HIT: ITS ELEMENT'S STATUS"; const w = _EQUIP_STATUS_WORDS[p.kind]; return w ? _equipPct(p.chance) + ": " + w + (p.turns > 0 && p.kind !== "glitch" ? " " + _equipTurns(p.turns) : p.kind === "glitch" ? ", LOSES AN ATTACK" : "") : ""; }
     return "";
 }
 // a role's short text: its element and whose hits take it (ROUNDS; a Technomancer's and a Mutator's: the element alone), then what its kit does, a few words for each part
@@ -501,6 +713,13 @@ const EQUIP_CUT = ["knuckle_wraps", "iron_guard", "haymaker_gauntlet", "cleaver_
 // Prototype). The collection's are counted in its refund, written in the same write that drops them (equipOwnedSet), and paid on the next card tick (equipRefundTick); a run's not in the collection are
 // paid as the save loads, after its shards are back (equipRetiredRefund, js/facilitysave.js), and the next save holds them no more.
 const EQUIP_RETIRED = { spark_geneticist: "prototype", splicer: "prototype", core_shaper: "prototype" };
+// THE CUT OF 2026-12-04 BUILT (docs/INSTINCT-BATTLES.md §2.8 item 25; docs/EQUIP-CARDS-REWORK.md §3.5; the owner, 2026-12-21: "Build what I approved"): the four Crystalline stat cards (IMPACT TEST,
+// STRESS TESTED, POWER SURGE, CORE REINFORCEMENT) and the 21 Mage AURAS are cut: no longer cards (out of the registry, so out of every pack, the shop and the screens), each copy held paid back
+// ONCE at its sale value, as the retired three are (equipOwnedSet, equipRetiredRefund). Of the cut's other cards, the owner's later answers kept SPEED TRIAL and PROTOTYPE X (a speed tier), the
+// Technician's four (a cheaper Secondary), the two electric and the three drone cards (re-made, §3.2, §3.3). The auras' code stays, worn by no card.
+const EQUIP_CUT_2026_12 = { impact_test: "crystalline", stress_tested: "crystalline", power_surge: "crystalline", core_reinforcement: "crystalline" };
+for (const id in EQUIP_CUT_2026_12) { EQUIP_RETIRED[id] = EQUIP_CUT_2026_12[id]; delete EQUIP_CARDS[id]; }
+for (const row of EQUIP_AURAS) { EQUIP_RETIRED[row[0]] = row[3]; delete EQUIP_CARDS[row[0]]; }
 function equipRetiredValue(id) { const r = Object.prototype.hasOwnProperty.call(EQUIP_RETIRED, id) ? EQUIP_RETIRED[id] : null; return r && typeof EQUIP_MARKET !== "undefined" ? Math.round((EQUIP_MARKET.values[r] || 0) * EQUIP_MARKET.sell) : 0; }
 let _equipRetiredOwed = null;              // { id: shards } a run's retired cards read from a save, until equipRetiredRefund pays them
 let _equipRetiredPaid = new Set();          // the retired cards already paid back, kept in the collection's record (`paid`), so a card is paid once however the saves are read
@@ -544,7 +763,7 @@ function equipKindLabel(c) {
     if (c.kind === "element") return "ELEMENT · " + _equipElementLabel(c.match);
     if (c.kind === "class") return "CLASS · " + (c.aura ? _equipElementLabel(c.aura.el) + " " : "") + _equipRoleLabel(c.match);
     if (c.kind === "subclass") return "SUBCLASS · " + equipSubclassLabel(c.match);
-    if (c.kind === "player") return "PLAYER" + (c.match ? " · " + _equipClassLabel(c.match) : "") + (c.kit && c.kit.el ? " · " + _equipElementLabel(c.kit.el) : "");
+    if (c.kind === "player") return "PLAYER" + (c.match ? " · " + _equipClassLabel(c.match) : "") + (c.kit && c.kit.el ? " · " + _equipElementLabel(c.kit.el) : "") + (!c.test && !equipPlayerLive() ? " · INACTIVE" : "");   // (REMOVED FOR NOW, 2026-12-21: the tag)
     if (c.kind === "tactic" && c.ctype === "team") return "TEAM · PLAYED BY YOU";   // (a TEAM card: the cube's, never a follower's, docs/TEAM-CARDS.md)
     if (c.kind === "tactic") return "TACTIC · " + (c.deck && c.role && c.classCard ? (typeof roleLabel === "function" ? roleLabel(c.role) : String(c.role).toUpperCase()) + " CLASS · ANY FOLLOWER" : c.deck && c.role ? (typeof roleLabel === "function" ? roleLabel(c.role) : String(c.role).toUpperCase()) + "S" : c.deck && c.elOnly ? _equipElementLabel(c.elOnly) + " FOLLOWERS" : "ANY FOLLOWER");   // (a deck's tactic card with a class, or of one element: step 5)
     if (c.kind === "form") return "SPECIAL ATTACK · " + _equipFormName(c.match);
@@ -584,7 +803,7 @@ function equipRefundTick() {
     const r = _equipRefund, n = Math.round(r / EQUIP.unlockCost), whole = n * EQUIP.unlockCost === r;   // (whole: the Series 2 cards cut, each at the unlock price; else retired ones at their sale value too)
     shardCount += r; _equipRefund = 0; equipWriteOwned();
     if (typeof facilitySaveWrite === "function") facilitySaveWrite();
-    if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "◆" + r + " BACK · " + (whole ? n + (n === 1 ? " SERIES 2 CARD YOU OWNED WAS CUT" : " SERIES 2 CARDS YOU OWNED WERE CUT") : "CARDS YOU OWNED WERE RETIRED"), color: "#ffe733", life: 200, vy: -0.2, size: 14 });
+    if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "◆" + r + " BACK · " + (whole ? n + (n === 1 ? " SERIES 2 CARD YOU OWNED WAS CUT" : " SERIES 2 CARDS YOU OWNED WERE CUT") : "CARDS YOU OWNED WERE CUT OR RETIRED"), color: "#ffe733", life: 200, vy: -0.2, size: 14 });
     return r;
 }
 function equipOwns(id) { return !!equipCard(id) && (equipDev === "all" || equipOwnedSet().has(id)); }
@@ -689,6 +908,7 @@ function equipSpecialPut(f, id) {   // (id null empties it); true when it change
     if (!f) return false;
     if (id == null) { if (!f.special) return false; f.special = undefined; return true; }
     if (f.special === id || equipSpecialWhyNot(f, id)) return false;
+    if (equipOneEach()) equipTakeOff(id, f);
     f.special = id; return true;
 }
 function equipSpecial(f) { const c = f && f.special ? equipCard(f.special) : null; return c && c.attack && !equipFit(f, c) ? c : null; }   // the card attack it fights with, or null
@@ -698,10 +918,13 @@ function equipSpecialFor(f) { return !!(f && f.evolved && f.isFollower === true)
 // Set, the card attack is the follower's new primary attack ("It stays the new primary attack"). It strikes when its wait (the card's `wait` seconds) is over and an enemy it can see is within
 // its reach; between strikes the follower makes no everyday hit ("the followers just chill while they're waiting for the next one": the wait is a timer, filled by nothing it does). Its moves and
 // its Ultimate are its own and still fire. Each role's branch in js/npc.js asks cardAttackTry first; followerAttack (js/combat.js) and the Mage's shot make no hit while cardAttackHolds.
-function cardAttackHolds(f) { return !!equipSpecial(f); }
+function cardAttackHolds(f) { return !!equipSpecial(f) && !_equipCardAtkHeld(f); }
+// IN A CARD BATTLE (the card audit of 2026-12-21: "A third attack option"): the card attack is a card of the follower's turn, chosen and paid for (js/cardbattle.js); its real-time wait does not fire
+// it there, and the follower's basic hit is its own as ever
+function _equipCardAtkHeld(f) { return EQUIP_CARD_ATK.on && typeof cardBattleSquadHeld === "function" && cardBattleSquadHeld(f); }
 function cardAttackReadyIn(f) { const f0 = typeof frame !== "undefined" ? frame : 0; return Math.max(0, (f && f._spReadyAt || 0) - f0); }   // (frames until it can strike again; 0: ready)
 function cardAttackTry(f, t) {
-    const c = equipSpecial(f); if (!c || !t || t.dead) return false;
+    const c = equipSpecial(f); if (!c || !t || t.dead || _equipCardAtkHeld(f)) return false;
     const A = c.attack, f0 = typeof frame !== "undefined" ? frame : 0;
     if (f0 < (f._spReadyAt || 0) || Math.hypot(t.x - f.x, t.y - f.y) > A.reach) return false;
     if (typeof facilitySeesFrom === "function" && !facilitySeesFrom(f.x, f.y, t.x, t.y)) return false;   // (sight: docs/COMBAT.md §8)
@@ -773,13 +996,79 @@ function _cardSearedCharge(f, t, A) {
     if (typeof spawnElementEffect === "function") spawnElementEffect({ type: "searedcharge", x: f.x, y: f.y, x0, y0, life: 24, maxLife: 24, element: "fire" });
     return true;
 }
+// A CARD ATTACK PLAYED IN A CARD BATTLE (js/cardshapes.js cardShapeFire, its shape: CARD_SHAPES there): on the shape's enemies, from where it stands (no dash, no ghost walking the room), the card's
+// own damage and statuses (a status's seconds counted in turns by the battle, §2.52). True when it went off. THE AGENT'S READINGS, PROVISIONAL: SEARED CHARGE pushes its target its hexes;
+// VOLTAGE FIELD's bites over its life struck at once, its pace and the round's ties lent to your followers in it for its turns (_voltUntil, held by the battle); WRAITHFIRE's touch on its target, the
+// rest on every enemy within its blast of it (the target too), its HP given as in real time.
+function equipCardAtkFire(f, id, S) {
+    const c = equipCardAtkIs(id) ? EQUIP_CARDS[id] : null; if (!c || !f || !S || !S.ok) return false;
+    const A = c.attack, P = f.power || 10, t = S.main, f0 = typeof frame !== "undefined" ? frame : 0, ok = a => !!a && !a.dead && a.health > 0;
+    if (A.kind === "spikeTrio") { if (!ok(t)) return false; return _cardSpikeTrio(f, t, A); }
+    if (A.kind === "searedCharge") {
+        if (!ok(t)) return false; const x0 = f.x, y0 = f.y, p = P * A.mult / 2;
+        applyDamage(t, p, f, null, false, false, typeof DMG_HIT_ULT_CRUSH !== "undefined" ? DMG_HIT_ULT_CRUSH : DMG_HIT_SPECIAL); if (!t.dead) applyDamage(t, p, f, "fire", false, false, DMG_HIT_SPECIAL);
+        if (!t.dead && typeof cardBattlePush === "function") cardBattlePush(t, t.x - f.x, t.y - f.y, A.knock);
+        if (typeof spawnElementEffect === "function") spawnElementEffect({ type: "searedcharge", x: t.x, y: t.y, x0, y0, life: 24, maxLife: 24, element: "fire" });
+        return true;
+    }
+    if (A.kind === "voltageField") {
+        const bite = P * A.mult * (A.lasts / A.every), n = Math.round(A.lasts * EQUIP_FPS);
+        for (const a of S.mask) if (ok(a)) applyDamage(a, bite, f, "electric", false, false, DMG_HIT_SPECIAL);
+        if (typeof followers !== "undefined") for (const g of followers) if (g && !g.dead && g.team === f.team && g.health > 0 && Math.hypot(g.x - f.x, g.y - f.y) <= A.radius + 0.3) { g._voltUntil = f0 + n; g._voltMove = 1 + A.move; }
+        if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: f.x, y: f.y, radius: A.radius, color: "#ffe733", life: 34, element: "electric" });
+        return true;
+    }
+    if (A.kind === "wraithfire") {
+        if (!ok(t)) return false; const give = (f.health || 0) * A.give; if (!(give > 0)) return false;
+        f.health -= give; const W = give * P / A.per;
+        applyDamage(t, W * A.touch, f, "fire", false, false, DMG_HIT_SPECIAL);
+        for (const a of S.mask) if (ok(a)) applyDamage(a, W * (1 - A.touch), f, "fire", false, false, DMG_HIT_SPECIAL);
+        if (typeof elementEffects !== "undefined") { elementEffects.push({ type: "ring", x: t.x, y: t.y, radius: A.blast, color: "#ff8a3a", life: 30, element: "fire" }); elementEffects.push({ type: "impact", x: t.x, y: t.y, color: "#ffb04a", radius: 1.4, life: 22, element: "fire" }); }
+        return true;
+    }
+    return false;
+}
 // put a card in a slot (id null empties it); true when it changed
 function equipPut(f, slot, id) {
     if ((slot !== 0 && slot !== 1) || !f) return false;
     const c = equipSlots(f);
     if (id == null) { if (!c[slot]) return false; c[slot] = null; f.cards = c[0] || c[1] ? c : undefined; equipRefresh(f); return true; }
     if (equipWhyNot(f, id, slot) || c[slot] === id) return false;
+    if (equipOneEach()) equipTakeOff(id, f);   // (from whoever had it)
     c[slot] = id; f.cards = c; equipRefresh(f); return true;
+}
+// ── ONE CREATURE AT A TIME (the owner, 2026-12-25: "when you're equipping a card, make sure that it shows you items that are equipped to other creatures that you can equip to the creature that you're
+// adjusting"; asked what a tap on one does, of moving it over, both wearing it, or a swap: "Move it over"). In the players' game (the decks: decksInGame) a card is on one creature: put on another it comes
+// off the first, whose slot is left empty. A creature that has fallen and is on its way back keeps its cards (its entry in respawnQueue), and they can be taken from it the same. A game saved when several
+// could wear one card: one keeps it (equipOneEachSettle), the rest lose it, and the screen says so. Your own slots take Player cards only, so they never meet a follower's.
+function equipOneEach() { return typeof decksInGame === "function" && decksInGame(); }
+function _equipHolds(w, id) { return !!w && !w.sacrificed && (w.special === id || (Array.isArray(w.cards) && (w.cards[0] === id || w.cards[1] === id))); }
+// who else wears it (a follower, or the entry of one on its way back), or null; `not`: the creature being dressed
+function equipWearer(id, not) {
+    if (typeof followers !== "undefined") for (const f of followers) if (f !== not && _equipHolds(f, id)) return f;
+    if (typeof respawnQueue !== "undefined") for (const e of respawnQueue) if (e !== not && _equipHolds(e, id)) return e;
+    return null;
+}
+// off everyone but `not`; how many it came off
+function equipTakeOff(id, not) {
+    let n = 0;
+    const off = (w, live) => { if (w === not || !_equipHolds(w, id)) return; if (w.special === id) w.special = undefined; const c = w.cards;
+        if (Array.isArray(c)) { const k = [c[0] === id ? null : c[0] || null, c[1] === id ? null : c[1] || null]; w.cards = k[0] || k[1] ? k : undefined; } n++; if (live) equipRefresh(w); };
+    if (typeof followers !== "undefined") for (const f of followers) off(f, true);
+    if (typeof respawnQueue !== "undefined") for (const e of respawnQueue) off(e, false);
+    return n;
+}
+// a game saved before the rule: of the creatures wearing one card, the first in the roster's order keeps it (the squad, then the evolved, then the highest level: the agent's, PROVISIONAL); how many cards came off
+const _equipSeen = new Set();
+function equipOneEachSettle() {
+    if (!equipOneEach() || typeof followers === "undefined") return 0;
+    _equipSeen.clear(); let twice = null;
+    const see = id => { if (!id) return; if (_equipSeen.has(id)) (twice = twice || []).push(id); else _equipSeen.add(id); };
+    for (const f of followers) if (f && (f.cards || f.special)) { if (f.cards) { see(f.cards[0]); see(f.cards[1]); } see(f.special); }
+    if (!twice) return 0;
+    let n = 0; for (const id of new Set(twice)) { const on = followers.filter(f => _equipHolds(f, id)); if (typeof _ccStripSort === "function" && typeof partyIsMember === "function") on.sort(_ccStripSort); n += equipTakeOff(id, on[0]); }
+    if (n && typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "A CARD IS ON ONE CREATURE AT A TIME NOW · " + n + " CAME OFF", color: "#ffe733", life: 300, vy: -0.12, size: 14 });
+    return n;
 }
 // ── EQUIP NOW (build 2026-11-07rr; js/cardsui.js equipNowOpen): a card put on from the CARDS screen (the collection, or a pack just opened) onto a follower's slot, its SPECIAL ATTACK, or one of yours ──
 // The slot's own rules decide (equipWhyNot, equipSpecialWhyNot, equipPlayerWhyNot), with one more way in: a card kept for good that is not in the hand is TAKEN INTO THE RUN as it goes on, while the hand has room
@@ -862,9 +1151,18 @@ function equipOnHit(src, target, dealt) {
     const au = src._aura;
     if (au && au.extras.length) for (const a of au.extras) if (Math.random() < a.status) {
         if (a.el === "blossom") { if (typeof elementMend === "function") elementMend(src, { any: true }); continue; }   // (EVERBLOOM CROWN: a MEND from the one that hit)
-        const tpl = EQUIP_CARDS[_EQUIP_ATTUNED[a.el]]; if (tpl && tpl.proc) _equipProc(src, target, tpl.proc, dealt);
+        const tp = _equipAttunedProc(a.el); if (tp) _equipProc(src, target, tp, dealt);
     }
     if (worn) _equipAbilitiesOnHit(src, target, dealt);
+    if (worn && _equipInBattle(src)) _equipSplit(src, target, dealt);
+}
+// SPLIT BOLT (the Mage's Refined class card, 2026-12-21): its basic hit in its turn also strikes the nearest other enemy beside the target, for `share` of what the hit did, once a turn (an ECHO: no card answers it)
+function _equipSplit(src, target, dealt) {
+    const sp = equipBattle(src, "split"), T = typeof _cb !== "undefined" ? _cb.turn : null; if (!sp || !T || T.who !== "act" || T.f !== src || T.kind !== "basic" || T._eqSplit || !(dealt > 0)) return;
+    T._eqSplit = true; let best = null, bd = Infinity;
+    for (const a of (_cb.foes || [])) { if (!a || a === target || a.dead || !(a.health > 0)) continue; const d = typeof _cbHexDist === "function" ? _cbHexDist(a, target) : Math.hypot(a.x - target.x, a.y - target.y); if (d <= 1.05 && d < bd) { bd = d; best = a; } }
+    if (!best) return; if (T.shape && T.shape.maskSet) T.shape.maskSet.add(best);   // (its shape takes it in: the battle lets the blow land)
+    _equipStrike(src, best, dealt * sp.share, "SPLIT BOLT", "#ffe733");
 }
 // OPPORTUNITY (a Brawler's cards): the share each opening adds to a hit, over the opportunity cards it wears that fit it (js/damage.js dmgApply counts the openings); 0 for anyone else
 function equipOpportunity(f) {
@@ -874,6 +1172,30 @@ function equipOpportunity(f) {
     return sum;
 }
 
+// ── THE BATTLE EFFECTS AT WORK (the card audit of 2026-12-21: `battle`, equipBattleText above; the battle's own hooks: js/cardbattle.js THE EQUIP CARDS IN A BATTLE) ──
+// the battle effect of that kind a unit wears and that fits it (any unit with cards: a Circuit robot's form, should it ever wear one, is read the same), or null
+function equipBattle(f, kind) {
+    const c = f && f.cards; if (!Array.isArray(c)) return null;
+    for (let i = 0; i < EQUIP.followerSlots; i++) { const id = c[i]; if (!id || c.indexOf(id) !== i) continue; const card = equipCard(id); if (card && card.battle && card.battle.kind === kind && !equipFit(f, card)) return card.battle; }
+    return null;
+}
+// the energy taken off a card's cost by what it wears: "move" its Secondary (a card attack is not one), "ult" its Ultimate. The cooldown four and LEY LINE (`cost`), ENCORE and SHOWSTOPPER (tactic cards)
+function equipCostCut(f, kind) {
+    const c = f && f.cards; if (!Array.isArray(c) || (kind !== "move" && kind !== "ult")) return 0; let n = 0;
+    for (let i = 0; i < EQUIP.followerSlots; i++) { const id = c[i]; if (!id || c.indexOf(id) !== i) continue; const card = equipCard(id); if (!card || equipFit(f, card)) continue;
+        const b = card.battle, t = card.tactic; if (b && b.kind === "cost") n += (kind === "move" ? b.sec : b.ult) || 0;
+        if (t && (t.kind === "encore" || t.kind === "showstopper") && kind === "ult") n += t.ult || 0; }
+    return n;
+}
+// the round's order (js/cardbattle.js _cbSpeedStart): { tie: wins a tie against an equal speed, tier: tiers up }; VOLTAGE FIELD's ties for your followers in it (its card attack, above)
+function equipSpeedEdge(u) {
+    const out = { tie: false, tier: 0 }; if (!u) return out;
+    const c = u.cards; if (Array.isArray(c)) for (let i = 0; i < EQUIP.followerSlots; i++) { const id = c[i]; if (!id || c.indexOf(id) !== i) continue; const card = equipCard(id), b = card && card.battle; if (!b || b.kind !== "speed" || equipFit(u, card)) continue; if (b.tier > 0) out.tier += b.tier; else out.tie = true; }
+    if (u._voltUntil > _equipNow()) out.tie = true;
+    return out;
+}
+function _equipInBattle(f) { return typeof cardBattleActive === "function" && cardBattleActive() && typeof _cb !== "undefined" && _cb.phase === "on" && typeof cardBattleSquadHeld === "function" && (cardBattleSquadHeld(f) || (Array.isArray(_cb.foes) && _cb.foes.indexOf(f) >= 0)); }
+function _equipFight() { return typeof _cb !== "undefined" ? (_cb.fights || 0) : 0; }
 // ── THE TACTIC CARDS AT WORK (EQUIP_TACTICS, above) ──
 function equipTactic(f, kind) {   // the tactic of that kind a follower wears, or null
     const c = f && f.cards; if (!Array.isArray(c)) return null;
@@ -886,6 +1208,10 @@ function equipTacticNote(source, target) {   // a follower's hit landed: who has
     if (Array.isArray(source.cards)) {
         if (target._cbBlock && equipTactic(source, "sapper")) { target._cbBlock = false; _equipSay(target, "BLOCK BROKEN", "#ffb347"); }
         if (!(target.health > 0) && equipTactic(source, "finisher")) source._cbFinisher = true;
+        if (_equipInBattle(source)) {
+            { const sv = !(target.health > 0) && !target._eqScav ? equipBattle(source, "scavenger") : null; if (sv && typeof _cbEnMake === "function") { target._eqScav = true; let k = 0; for (let i = 0; i < sv.n; i++) if (_cbEnMake(source, equipElementOf(source) || source.element)) k++; if (k) _equipSay(source, "SCAVENGER +" + k + " ENERGY", "#ffe733"); } }   // (SCAVENGER: the enemy it defeats, once)
+            if (equipBattle(source, "target_lock")) { const r = typeof _cb !== "undefined" ? _cb.round : 0, F = _equipFight(), L = source._eqLock; if (!L || L.f !== F || L.r !== r) source._eqLock = { f: F, r, now: [target], prev: L && L.f === F && L.r === r - 1 ? L.now : [] }; else if (L.now.indexOf(target) < 0) L.now.push(target); }   // (TARGET LOCK: whom it hit this round, and last round)
+        }
     }
     const k = _equipTacticKey(); let h = target._tacHits; if (!h || h.k !== k) h = target._tacHits = { k, by: [] }; if (h.by.indexOf(source) < 0) h.by.push(source);
 }
@@ -899,7 +1225,16 @@ function equipTacticOut(source, target, amount) {   // a wearer's blow on an ene
     if ((t = equipTactic(source, "berserk")) && source.maxHealth > 0) m += t.max * Math.max(0, Math.min(1, 1 - source.health / source.maxHealth));
     if ((t = equipTactic(source, "glass_cannon"))) m += t.bonus;
     if ((t = equipTactic(source, "gambler"))) m *= Math.random() < t.chance ? t.high : t.low;
+    if (_equipInBattle(source)) {   // (THE CARD AUDIT'S battle effects on its blow: TARGET LOCK, HUNTER OPTICS)
+        const tl = equipBattle(source, "target_lock"), L = source._eqLock; if (tl && L && L.f === _equipFight() && typeof _cb !== "undefined" && (L.r === _cb.round ? L.prev : L.r === _cb.round - 1 ? L.now : []).indexOf(target) >= 0) m += tl.bonus;
+        const iso = equipBattle(source, "isolated"); if (iso && !_equipFoeBeside(target)) m += iso.bonus;
+    }
     return amount * m;
+}
+function _equipFoeBeside(t) {   // another of t's side standing on a hex beside it, in the battle (js/cardbattle.js _cbHexDist)
+    const side = typeof _cb !== "undefined" && Array.isArray(_cb.foes) && _cb.foes.indexOf(t) >= 0 ? _cb.foes : typeof _cbSquad === "function" ? _cbSquad() : [];
+    for (const a of side) if (a && a !== t && !a.dead && a.health > 0 && (typeof _cbHexDist === "function" ? _cbHexDist(a, t) <= 1 : Math.hypot(a.x - t.x, a.y - t.y) <= 1.05)) return true;
+    return false;
 }
 function equipTacticIn(target, source, amount) {   // a hit on a follower that no block cut: BULWARK beside it, or its own FRONTLINER
     const a = equipTacticBulwark(target, amount); if (a !== amount || !source || !Array.isArray(target.cards)) return a;
@@ -915,7 +1250,10 @@ function equipTacticBlocked(target, source, full, amount) {   // a hit its block
 }
 function _equipTacticBlockedFx(target, source) {
     if (equipTactic(target, "braced")) target._braced = true;
-    { const ss = equipTactic(target, "showstopper"); if (ss) target.ultimateCharge = Math.min(100, (target.ultimateCharge || 0) + ss.gain); }
+    /* (SHOWSTOPPER's +10% to the meter, gone 2026-12-21: its Ultimate costs 2 less, equipCostCut) */
+    { const rp = equipBattle(target, "riposte"), s = source ? (source.by && !source.isFollower ? source.by : source) : null, key = _equipFight() * 1e4 + (typeof _cb !== "undefined" ? _cb.round : 0);   // (RIPOSTE: its basic hit back at the striker, once a turn: a battle's round)
+        if (rp && s && s !== target && !s.dead && s.health > 0 && s.team !== target.team && _equipInBattle(target) && target._eqRip !== key && typeof _cbBasicOf === "function" && typeof applyDamage === "function") {
+            target._eqRip = key; const b = _cbBasicOf(target); _equipSay(target, "RIPOSTE", "#8fe3ff"); _equipEcho = true; try { applyDamage(s, b.amount, target, null, false, false, b.hit); } finally { _equipEcho = false; } } }
     const th = equipTactic(target, "thorns");
     if (th && source && source !== target && !source.dead && source.team !== target.team && typeof applyDamage === "function") { _equipSay(target, "THORNS", "#7dff9a"); applyDamage(source, Math.max(1, (target.power || 1) * th.share), target, null, true, true); }
 }
@@ -981,6 +1319,12 @@ function _equipAbilitiesOnHit(src, target, dealt) {
 function equipOnHurt(f, dmg, source) {
     if (!f || !(dmg > 0) || !source || source === f || source.team === "green") return dmg;
     const now = _equipNow(), sh = equipAbility(f, "shellBlock");
+    if (_equipInBattle(f)) {   // IN A CARD BATTLE, BY ITS TURNS (the card audit of 2026-12-21, "Convert to turns"; the rework's rows): TIDE SHELL's first hit of the battle, then again `turns` rounds after a block; AMORPHOUS BODY's first hit in a round after a round nothing hit it
+        const F = _equipFight(), r = typeof _cb !== "undefined" ? _cb.round : 0; if (f._eqBat !== F) { f._eqBat = F; f._eqShellR = -1e9; f._eqHurtR = -1e9; }
+        if (sh && sh.turns > 0 && r >= f._eqShellR) { f._eqShellR = r + sh.turns; f._eqHurtR = r; _equipSay(f, "BLOCKED", "#8fe3ff"); return 0; }
+        const ab = equipAbility(f, "absorb"); if (ab && f._eqHurtR < r - 1) { dmg *= 1 - ab.cut; _equipSay(f, "ABSORBED", "#c77dff"); }
+        f._eqHurtR = r; f._hurtAt = now; return dmg;
+    }
     if (sh && now >= (f._shellAt || 0)) { f._shellAt = now + Math.round(sh.every * EQUIP_FPS); f._hurtAt = now; _equipSay(f, "BLOCKED", "#8fe3ff"); return 0; }
     const ab = equipAbility(f, "absorb");
     if (ab && now - (Number.isFinite(f._hurtAt) ? f._hurtAt : -1e9) >= ab.after * EQUIP_FPS) { dmg *= 1 - ab.cut; _equipSay(f, "ABSORBED", "#c77dff"); }
@@ -990,8 +1334,8 @@ function equipOnHurt(f, dmg, source) {
 // each card tick (equipTick): Regrowth's healing, Overclock's clock, Double charge's spare refilled
 function _equipAbilityTick(f) {
     const now = _equipNow(), secs = EQUIP.every / EQUIP_FPS;
-    const rg = equipAbility(f, "regrowth");
-    if (rg && f.health > 0 && f.health < f.maxHealth) f.health = Math.min(f.maxHealth, f.health + f.maxHealth * rg.perSecond * secs);
+    const rg = equipAbility(f, "regrowth");   // (REGROWTH by the real clock only for a card of `perSecond`: REGROWTH SAC's is a battle's turns since 2026-12-21, js/cardbattle.js _cbEquipRound; never in a battle)
+    if (rg && rg.perSecond > 0 && !_equipInBattle(f) && f.health > 0 && f.health < f.maxHealth) f.health = Math.min(f.maxHealth, f.health + f.maxHealth * rg.perSecond * secs);
     const oc = equipAbility(f, "overclock");
     if (oc) { if (!(f._ocNext > 0)) f._ocNext = now + Math.round(oc.every * EQUIP_FPS); if (now >= f._ocNext) { f._ocUntil = now + Math.round(oc.lasts * EQUIP_FPS); f._ocNext = now + Math.round(oc.every * EQUIP_FPS); _equipSay(f, "OVERCLOCK", "#ffe733"); } }
     else { f._ocNext = 0; f._ocUntil = 0; }
@@ -1005,12 +1349,13 @@ function equipChargeSpend(f, cd) {
 function _equipSay(t, text, col) { if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: t.x, y: t.y, text, color: col, size: 11, life: 40, vy: -0.03 }); }
 // ATTUNED CORE (Series 2): its wearer's own element's status, the one Pack 1's Precision card of that element sets (its numbers: _EQUIP_ATTUNED, above), at the Attuned Core's own chance
 function _equipProc(src, t, p, dealt) {
-    if (p.kind === "attuned") { const tpl = EQUIP_CARDS[_EQUIP_ATTUNED[equipElementOf(src)]]; if (tpl && tpl.proc) _equipProc(src, t, tpl.proc, dealt); return; }
+    if (p.kind === "attuned") { const tp = _equipAttunedProc(equipElementOf(src)); if (tp) _equipProc(src, t, tp, dealt); return; }   // (GROUND's and WATER's own since 2026-12-21: _EQUIP_ATTUNED_OWN)
     if (p.kind === "siphon") { if (typeof healUnit === "function") healUnit(src, dealt * p.share, src); return; }   // (to the follower, whatever the hit killed or not)
     if (p.kind === "dewburst") { if (typeof elementMend === "function") elementMend(src, { any: true, mult: p.mult }); return; }   // (BLOOM's status, set by something else (ATTUNED CORE): a MEND `mult` times as big)
     if (!t || t.dead || !(t.health > 0) || t.team === "green") return;   // (every other effect is for an enemy still standing)
-    const frames = Math.round((p.seconds || 0) * EQUIP_FPS), tick = typeof DOT_TICK === "number" ? DOT_TICK : 20;
-    if (p.kind === "burn" && typeof applyBurn === "function") { if (applyBurn(t, p.dps * tick / EQUIP_FPS, frames)) _equipSay(t, "BURN", "#ff8844"); }
+    const frames = _equipStatusFrames(p), tick = typeof DOT_TICK === "number" ? DOT_TICK : 20, dps = p.perTurn > 0 ? p.perTurn / _equipTurnSec() : p.dps || 0;   // (IN TURNS since 2026-12-21: its turns' frames, its damage a turn spread over the turn's ticks)
+    if (p.kind === "soak" && typeof applySoak === "function") { if (applySoak(t, frames)) _equipSay(t, "SOAKED", "#5cb8ff"); return; }   // (WATER's, through ATTUNED CORE)
+    if (p.kind === "burn" && typeof applyBurn === "function") { if (applyBurn(t, dps * tick / EQUIP_FPS, frames)) _equipSay(t, "BURN", "#ff8844"); }
     else if (p.kind === "poison" && typeof applyWeaken === "function") { if (applyWeaken(t, frames, 1 - p.cut)) _equipSay(t, "POISON", "#88ff44"); }
     else if (p.kind === "glitch" && typeof applyGlitch === "function") { if (applyGlitch(t, frames)) _equipSay(t, "GLITCH", "#ffee55"); }
     else if (p.kind === "slow" && typeof applySlow === "function") {
@@ -1039,7 +1384,7 @@ function _equipPlayerWhy(id, slot, slots, keep, take) {   // (take: as equipWhyN
     if (c.match && slots.some((x, i) => { const o = i !== slot && x ? equipCard(x) : null; return !!o && o.match === c.match; })) return "ONE " + _equipClassLabel(c.match) + " ROLE AT A TIME";
     return null;
 }
-function equipPlayerWhyNot(id, slot, take) { return _equipPlayerWhy(id, slot, equipPlayer, false, take); }
+function equipPlayerWhyNot(id, slot, take) { const c = equipCard(id); if (c && c.kind === "player" && !c.test && !equipPlayerLive()) return "INACTIVE FOR NOW"; return _equipPlayerWhy(id, slot, equipPlayer, false, take); }   // (THE PLAYER CARDS REMOVED FOR NOW: one worn stays in its slot, doing nothing)
 function equipPlayerPut(slot, id) {
     if (slot !== 0 && slot !== 1) return false;
     if (id == null) { if (!equipPlayer[slot]) return false; equipPlayer[slot] = null; return true; }
@@ -1050,12 +1395,12 @@ function equipPlayerPut(slot, id) {
 function equipPlayerAwake(id) { const c = equipCard(id); return !!c && c.kind === "player" && (!c.match || c.match === _equipPlayerClass()); }
 // THE ROLE AWAKE NOW: the Player card in your slots for the class you are (one at most), or null. js/playercards.js asks it at each attack. (Not whether it is still in the hand: a card out of the hand is off the slot by the next tick.)
 function equipPlayerRole() {
-    const k = _equipPlayerClass(); if (!k) return null;
+    const k = _equipPlayerClass(); if (!k || !equipPlayerLive()) return null;   // (REMOVED FOR NOW, 2026-12-21: no role awake)
     for (let i = 0; i < EQUIP.playerSlots; i++) { const c = equipCard(equipPlayer[i]); if (c && c.kind === "player" && c.kit && c.match === k) return c; }
     return null;
 }
 // a hit's element's own status, with Pack 1's Precision numbers (_EQUIP_ATTUNED): what a role's kit sets on every hit (js/playercards.js)
-function equipElementStatus(src, t, el, dealt) { const tpl = EQUIP_CARDS[_EQUIP_ATTUNED[el]]; if (tpl && tpl.proc) _equipProc(src, t, tpl.proc, dealt || 0); }
+function equipElementStatus(src, t, el, dealt) { const tp = _equipAttunedProc(el); if (tp) _equipProc(src, t, tp, dealt || 0); }
 // how many units wear a card right now (the player's slots count)
 function equipWearers(id) {
     let n = equipPlayer.filter(x => x === id).length;
@@ -1159,6 +1504,7 @@ const _equipAuraPt = { x: 0, y: 0 };
 function equipTick(force) {
     if (!force && typeof frame === "number" && frame % EQUIP.every) return;
     if (typeof followers !== "undefined") for (const f of followers) if (f && (f.cards || f.special)) { equipValid(f); if (!f.dead && f.cards) _equipAbilityTick(f); }
+    equipOneEachSettle();   // (a game saved when several could wear one card: after the cards that no longer fit came off)
     { const kept = [null, null]; for (let i = 0; i < EQUIP.playerSlots; i++) { const id = equipPlayer[i]; if (id && !_equipPlayerWhy(id, i, kept, true)) kept[i] = id; } for (let i = 0; i < EQUIP.playerSlots; i++) if (equipPlayer[i] !== kept[i]) equipPlayer[i] = kept[i]; }   // (each slot against those before it: of two that clash the first stays; a role asleep stays)
     _equipAuraTick();   // (after the cards that no longer fit came off)
     equipRefundTick();
@@ -1200,7 +1546,7 @@ function equipSaveApply(d) {
 function equipRetiredRefund() {
     const o = _equipRetiredOwed; _equipRetiredOwed = null; if (!o || typeof shardCount !== "number" || equipDev === "all") return 0; let owed = 0;
     for (const id in o) { if (_equipRetiredPaid.has(id)) continue; owed += o[id]; _equipRetiredPaid.add(id); } if (!(owed > 0)) return 0;
-    shardCount += owed; equipWriteOwned(); if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "CARDS RETIRED · PAID BACK +\u25c6" + owed, color: "#ffe733", life: 300, vy: -0.12, size: 14 });
+    shardCount += owed; equipWriteOwned(); if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "CARDS CUT OR RETIRED · PAID BACK +\u25c6" + owed, color: "#ffe733", life: 300, vy: -0.12, size: 14 });
     return owed;
 }
 
@@ -1401,7 +1747,7 @@ function shopSellable(key) { return Math.max(0, shopOwned(key) - shopInDecks(key
 // every card on sale as a single, in order: the equip cards (not the test cards; BLOOM's once its module has run), the tactic cards, the energy cards of the elements found
 function _shopByRarity(cards) { const r = c => EQUIP_RARITIES.findIndex(x => x.id === c.rarity); return cards.slice().sort((a, b) => r(a) - r(b)); }   // (the cheapest first; the registry's order within a rarity)
 function shopSinglesKeys() {
-    const eq = _shopByRarity(Object.values(equipCards()).filter(c => !c.test && equipBloomReady(c) && equipMarketValue(c) > 0)).map(c => c.id);
+    const eq = _shopByRarity(Object.values(equipCards()).filter(c => !c.test && equipBloomReady(c) && equipMarketValue(c) > 0 && (c.kind !== "player" || equipPlayerLive()))).map(c => c.id);   // (no Player card while they are out for now, 2026-12-21)
     const tc = typeof tacticIds === "function" ? tacticIds().filter(id => tacticIs(id) && !!tacticCardOf(id) && !(typeof tacticBanned === "function" && tacticBanned(id))).map(deckKeyTactic) : [];
     const en = typeof energyPackPool === "function" ? energyPackPool().map(deckKeyEnergy) : [];
     return eq.concat(tc, en);
@@ -1416,6 +1762,7 @@ function shopBuyWhyNot(key) {
     const k = shopKind(key), v = shopValue(key); if (!k || !(v > 0) || !shopCard(key)) return "NO SUCH CARD";
     if (k === "equip") {
         const c = equipCard(key), pk = equipPackOf(c); if (c.test) return "NOT FOR SALE";
+        if (c.kind === "player" && !equipPlayerLive()) return "INACTIVE FOR NOW";   // (THE PLAYER CARDS REMOVED FOR NOW, 2026-12-21)
         if (!equipBloomReady(c)) return "AFTER THE PURIFICATION MODULE RUNS";
         if (pk && !equipPackOnSale(pk)) return "NOT ON SALE YET";   // (a pack without its price or odds: its cards wait with it)
         if (pk && equipPackLocked(pk)) return pk.unlock === "purified" ? "UNLOCKS AFTER THE PURIFICATION" : "UNLOCKS AFTER THE FIRST BOSS";

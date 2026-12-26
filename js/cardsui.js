@@ -66,6 +66,7 @@ function cardsOpen(opts) {
     if (_cdOpts.start) _cdTab = "cards";   // (the start of a run: the hand is chosen from the collection)
     root.classList.add("open"); if (document.body) document.body.classList.add("cardsOpen");
     clearInterval(_cdTimer); _cdTimer = setInterval(cardsRender, 400);
+    if (typeof cardMakersWarm === "function") cardMakersWarm();   // (the makers' frames and letters, once: js/cardmakers.js; each product comes as its card is shown)
     cardsRender(); return true;
 }
 let _cdMkVisit = false;   // (the shop was shown since the sheet opened)
@@ -110,6 +111,11 @@ const _CD_STATE = { hand: "IN YOUR HAND", found: "FOUND THIS RUN", locked: "LOCK
 // who, the target, the effect, the foot. Its state ("IN YOUR HAND", "FOUND THIS RUN", "LOCKED") is the note at the band's end. A TACTIC card is its own model (js/decks.js tacticFaceModel); an ENERGY
 // card ATTACH, its moving world and 3D gem (js/energygem.js) in the picture's place, its words today's (step 6 rewrites them); an EQUIP card WORN, its symbol, its SHORT words (js/cards.js
 // equipShortText: its full words are the big view's, until step 7 puts them in turns and hexes). The battle's fan still draws _cdSlab below (step 4). `extra` and `short` as _cdSlab's.
+// who wears a piece of gear, as a deck card says who plays it (js/cards.js equipFit: its element, its class, its species, its form; anyone)
+function _cdWornBy(c) {
+    const form = c.kind === "form" && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[c.match] : null;
+    return c.kind === "player" ? "Worn by you" : c.kind === "element" ? _equipElementLabel(c.match) + " followers only" : c.kind === "class" ? (typeof roleLabel === "function" ? roleLabel(c.match) : String(c.match).toUpperCase()) + "s only" : c.kind === "subclass" ? equipSubclassLabel(c.match) + " followers only" : form ? form.name + " only" : "Any follower";
+}
 function _cdFaceModel(c, extra) {
     if (!c) return null; let m;
     if (c.kind === "tactic" && c.face) m = Object.assign({}, c.face);
@@ -117,8 +123,8 @@ function _cdFaceModel(c, extra) {
         if (c.el === "none") m = { type: "attach", cost: null, kind: equipKindLabel(c), el: c.el, name: c.name, who: "Any follower", fx: "Pays any cost but an element's own. <<Neutral follower:>> {{+10%}} basic hit.", footL: "It <b>never evolves</b> a follower" };   // (NEUTRAL, docs/INSTINCT-BATTLES.md §9.31: it pays, is kept on a follower with no element, and never evolves one)
         else m = { type: "attach", cost: null, kind: equipKindLabel(c), el: c.el, name: c.name, who: "Any follower", fx: sac ? "<<In a battle:>> {{1}} [[" + L + "]] energy, to pay what a card costs." : "<<On an egg:>> it evolves at LV {{" + (typeof EVOLVE_LEVEL === "number" ? EVOLVE_LEVEL : 8) + "}}, used up. <<On a [[" + L + "]] form:>> its next attack.",
             footL: sac ? "Given up: evolves <b>any LV</b>" : "" }; }
-    else m = { type: "worn", cost: null, kind: equipKindLabel(c), col: _cdKindCol(c), rarity: equipRarityBars(c), rarityName: typeof equipRarityLabel === "function" ? equipRarityLabel(c) : "", name: c.name, who: c.kind === "player" ? "Worn by you" : "Worn by a follower",
-        fx: typeof equipShortText === "function" ? equipShortText(c) : c.text || "", sym: typeof cardIconHas === "function" && cardIconHas(c.id) ? c.id : null };
+    else m = { card: c.id, type: "worn", cost: null, kind: equipKindLabel(c), el: c.kind === "element" || c.kind === "ward" ? c.match : null, role: c.kind === "class" ? c.match : null, col: _cdKindCol(c), rarity: equipRarityBars(c), rarityName: typeof equipRarityLabel === "function" ? equipRarityLabel(c) : "", name: c.name, who: _cdWornBy(c),
+        fx: typeof equipFaceText === "function" ? equipFaceText(c) : c.text || "", sym: typeof cardIconHas === "function" && cardIconHas(c.id) ? c.id : null };
     if (_CD_STATE[extra]) m.typeNote = _CD_STATE[extra];
     return m;
 }
@@ -126,7 +132,7 @@ function _cdCard(c, extra) {
     const s = _cdEl("div", "cd-card cd-fcard" + (extra ? " " + extra : "")), m = _cdFaceModel(c, extra); s.style.setProperty("--c", _cdKindCol(c));
     const art = _cdEl("div", "cd-art"); art.innerHTML = typeof cardFaceHTML === "function" && m ? cardFaceHTML(m) : ""; s.appendChild(art);
     const fc = art.firstElementChild;
-    if (c && c.kind !== "energy" && c.kind !== "tactic" && fc) {   // the approved art kept on the flat face: the card's texture behind its symbol (its element's, class's or species'), its species' emblem before its kind
+    if (c && c.kind !== "energy" && c.kind !== "tactic" && fc && !fc.classList.contains("mk")) {   // (a maker's card shows its product: js/cardmakers.js) the approved art kept on the flat face: the card's texture behind its symbol (its element's, class's or species'), its species' emblem before its kind
         if (typeof cardArtFaceClass === "function") cardArtMark(fc.querySelector(".fc-art"), cardArtFaceClass(c));
         if (typeof cardArtKindEmblemClass === "function") cardArtMark(fc.querySelector(".fc-kind"), cardArtKindEmblemClass(c), "emb");
     }
@@ -186,9 +192,11 @@ function _cdEquipNowWhy(c) {
     return equipUsable(c.id) || equipNowTakes(c.id) ? null : equipOwns(c.id) ? "YOUR HAND IS FULL (" + EQUIP.startPick + ")" : "NOT YOURS YET";
 }
 function _cdEnergyNoSlots(c) { return !!c && c.kind === "energy" && typeof energySacrificeOn === "function" && energySacrificeOn(); }   // (EVOLVING BY SACRIFICE, js/energy.js: an energy card goes in no slot; it is your stock's, for the hand in a battle or to evolve a follower)
+// who wears it, in the sheet's words: in the players' game its one wearer's name (js/cards.js equipOneEach), else how many wear it
+function _cdWornBy(id, n) { const w = typeof equipOneEach === "function" && equipOneEach() ? equipWearer(id) : null; return w ? _cpWho(w) : n; }
 function _cdEquipNowBtn(c) {
     const why = _cdEquipNowWhy(c), worn = equipWearers(c.id);
-    const sub = why || (c.kind === "energy" ? "" : equipUsable(c.id) ? (worn ? "WORN BY " + worn + " · PUT IT ON ANOTHER" : "PICK WHO WEARS IT") : "PICK WHO WEARS IT · IT GOES INTO YOUR HAND");   // (an energy card: EQUIP NOW alone, as under it in a pack's reveal; it goes into no hand)
+    const sub = why || (c.kind === "energy" ? "" : equipUsable(c.id) ? (worn ? "WORN BY " + _cdWornBy(c.id, worn) + (equipOneEach() ? " · MOVE IT TO ANOTHER" : " · PUT IT ON ANOTHER") : "PICK WHO WEARS IT") : "PICK WHO WEARS IT · IT GOES INTO YOUR HAND");   // (an energy card: EQUIP NOW alone, as under it in a pack's reveal; it goes into no hand)
     return _cdBtn("EQUIP NOW", sub, "#19e6c1", () => equipNowOpen(c.id), !!why);
 }
 function _cdStateOf(c) { return equipOwns(c.id) ? (equipInHand(c.id) ? "hand" : "") : equipIsFound(c.id) ? "found" : "locked"; }
@@ -377,7 +385,7 @@ function _cdBigBox() {
     const info = _cdEl("div", "cd-biginfo");
     info.appendChild(_cdEl("div", "cd-bigkind", (kd === "equip" ? "EQUIP CARD" : kd === "tactic" ? "CARD" : "ENERGY CHIP") + (c.rarity ? " · " + equipRarityLabel(c) : "")));
     info.appendChild(_cdEl("div", "cd-bigname", c.name || ""));
-    if (c.text) info.appendChild(_cdEl("div", "cd-bigtext", c.text));
+    { const w = typeof cardInfoEl2 === "function" ? cardInfoEl2(c) : null; if (w) info.appendChild(w); else if (c.text) info.appendChild(_cdEl("div", "cd-bigtext", c.text)); }   // (THE CARD POP-OUT's words, js/cardinfo.js; what the card does is on its face)
     info.appendChild(_cdEl("div", "cd-bighold", _cdShopHold(key, true)));
     if (B.mode === "sell") info.appendChild(_cdShopAct(key, "sell", true));
     else if (B.mode === "buy") info.appendChild(_cdShopAct(key, "buy", true));
@@ -506,6 +514,7 @@ function _cdGsDetail(mode) {
     const cw = _cdEl("div", "gs-bigcard"); cw.appendChild(_cdCard(c, kd === "equip" && shopOwned(key) ? _cdStateOf(c) : ""));
     let x0 = null; cw.addEventListener("pointerdown", e => { x0 = e.clientX; }); cw.addEventListener("pointerup", e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (n > 1 && Math.abs(dx) > 40) step(dx < 0 ? 1 : -1); });   // (a swipe: left for the next)
     pane.appendChild(cw);
+    { const w = typeof cardInfoEl2 === "function" ? cardInfoEl2(c) : null; if (w) pane.appendChild(w); }   // (THE CARD POP-OUT's words, js/cardinfo.js)
     pane.appendChild(_cdEl("div", "gs-hold", _cdShopHold(key, true)));
     const v = shopValue(key), b = shopBaseValue(key), dir = typeof marketArrow === "function" ? marketArrow(key, v) : 0;
     if (dir) pane.appendChild(_cdEl("div", "gs-move " + (dir > 0 ? "up" : "down"), (dir > 0 ? "\u25b2 UP ◆" : "\u25bc DOWN ◆") + Math.abs(v - marketSeenPrice(key)) + " SINCE YOUR LAST VISIT"));
@@ -594,8 +603,8 @@ function _cdInfo(c) {
     const n = equipRarityBars(c), meter = _cdEl("span", "cd-iv cd-imeter"); meter.setAttribute("role", "img"); meter.setAttribute("aria-label", "RARITY · " + equipRarityLabel(c) + " · " + n + " OF " + EQUIP_RARITIES.length);
     for (let i = 0; i < EQUIP_RARITIES.length; i++) { const seg = _cdEl("i", i < n ? "on" : ""); seg.style.setProperty("--i", String(i)); meter.appendChild(seg); }
     meter.appendChild(_cdEl("b", null, equipRarityLabel(c) + " · " + n + " OF " + EQUIP_RARITIES.length)); row("RARITY", meter, "rr");
-    row("EFFECT", c.text || "NONE YET", "fx");
-    const worn = st === "hand" || st === "found" || (st === "" && typeof equipAllForGood === "function" && equipAllForGood()) ? equipWearers(c.id) : 0; row("STATE", _CD_INFO_STATE[st] + (worn ? " · WORN BY " + worn : ""), "sn");
+    { const w = typeof cardInfoEl2 === "function" ? cardInfoEl2(c) : null; if (w) box.appendChild(w); else row("EFFECT", c.text || "NONE YET", "fx"); }   // (THE CARD POP-OUT's words, js/cardinfo.js; what the card does is on its face)
+    const worn = st === "hand" || st === "found" || (st === "" && typeof equipAllForGood === "function" && equipAllForGood()) ? equipWearers(c.id) : 0; row("STATE", _CD_INFO_STATE[st] + (worn ? " · WORN BY " + _cdWornBy(c.id, worn) : ""), "sn");
     const acts = _cdEl("div", "cd-iacts"); _cdCollectionActions(c).forEach(b => acts.appendChild(b)); box.appendChild(acts);
     return box;
 }
@@ -805,7 +814,7 @@ function _cdRevealBox(rv) {
         // equip now goes below the card"; it was ENERGY CARD · YOU HOLD n. What it does is on EQUIP NOW's pop-out)
         if (c.kind === "tactic") { slot.appendChild(_cdEl("div", "cd-worn cr-tag new", "CARD · YOU OWN " + tacticOwned(c.tacticId))); slot.appendChild(_cdEl("div", "cd-worn cr-tag", "FOR YOUR DECKS · THE DECKS TAB")); row.appendChild(slot); return; }   // (a TACTIC CARD, step 5: owned for the run, built into a deck on the DECKS tab; nothing to wear)
         if (c.kind !== "energy") slot.appendChild(_cdEl("div", "cd-worn cr-tag" + (fresh ? " new" : ""), fresh ? _cdNewTag() : _cdDupTag(c)));
-        if (_cdEnergyNoSlots(c)) { slot.appendChild(_cdEl("div", "cd-worn cr-tag new", "ENERGY CHIP · YOU HOLD " + energyCount(c.el))); slot.appendChild(_cdEl("div", "cd-worn cr-tag", "IN YOUR HAND IN A BATTLE · OR GIVEN UP TO EVOLVE A FOLLOWER")); row.appendChild(slot); return; }   // (EVOLVING BY SACRIFICE: to your stock, no slot to put it in)
+        if (_cdEnergyNoSlots(c)) { slot.appendChild(_cdEl("div", "cd-worn cr-tag new", "ENERGY CHIP · YOU HOLD " + energyCount(c.el))); slot.appendChild(_cdEl("div", "cd-worn cr-tag", "IN YOUR DECK FOR A BATTLE · OR GIVEN UP TO EVOLVE A FOLLOWER")); row.appendChild(slot); return; }   // (EVOLVING BY SACRIFICE: to your stock, no slot to put it in)
         {   // EQUIP NOW (build 2026-11-07rr), under each card: it opens over the reveal, which stays as it is (no redraw: the reveal never starts over). Under an ENERGY CARD too since build 2026-11-10d (the owner: "You also
             // need to be able to equip energy cards from the packs after you pull them"): the pop-out lists the followers with their energy slots (_ceEnergySlots)
             const why = _cdEquipNowWhy(c), eq = _cdEl("button", "cd-btn cr-eq"); eq.type = "button"; eq.style.setProperty("--c", "#19e6c1"); eq.appendChild(_cdEl("span", "cd-bl", "EQUIP NOW"));
@@ -924,7 +933,7 @@ function _cdDecksBody(body, sec) {
     const list = deckList(), use = deckInUseIndex(), ed = deckAt(_cdDeckEdit);
     if (!ed) {
         _cdDeckEdit = -1;
-        sec("YOUR DECKS", "A BATTLE DRAWS YOUR CARDS FROM THE DECK IN USE, ITS ENERGY CHIPS SETTING YOUR ENERGY'S ELEMENTS · " + DECKS.least + " TO " + DECKS.size + " IN ALL · ENERGY CHIPS FROM YOUR STOCK, CARDS FROM THOSE YOU OWN");   /* (ENERGY CHIPS AND CARDS, 2026-12-20) */
+        sec("YOUR DECKS", "A BATTLE DRAWS YOUR CARDS FROM THE DECK IN USE, ITS ENERGY PULLED OUT BY YOUR FOLLOWERS, IN SQUAD ORDER · " + DECKS.least + " TO " + DECKS.size + " IN ALL · ENERGY CHIPS FROM YOUR STOCK, CARDS FROM THOSE YOU OWN");   /* (ENERGY CHIPS AND CARDS, 2026-12-20) */
         list.forEach((d, i) => {
             const row = _cdEl("div", "cd-dk" + (i === use ? " on" : "")), short = deckShort(d), n = deckCount(d);
             const w = _cdEl("div", "cd-dkw"); w.appendChild(_cdEl("b", null, d.name)); w.appendChild(_cdEl("small", null, n + " IN ALL · " + deckCount(d, "energy") + " ENERGY CHIPS · " + deckCount(d, "tactic") + (deckCount(d, "tactic") === 1 ? " CARD" : " CARDS") + (n < DECKS.least ? " · FEWER THAN " + DECKS.least : "") + (short.length ? " · " + short.length + " NOT OWNED NOW" : ""))); row.appendChild(w);
@@ -950,7 +959,7 @@ function _cdDecksBody(body, sec) {
         row.appendChild(_cdBtn("\u2212", null, "#ff5a5a", () => deckRemove(i, key), !inD)); row.appendChild(_cdBtn("+", why && own ? why : null, "#3dffb0", () => deckAdd(i, key), !!why));
         body.appendChild(row);
     };
-    sec("ENERGY CHIPS", "FROM YOUR STOCK · NEVER DRAWN: THEY SET WHICH ELEMENTS THE ENERGY YOUR INSTINCT GIVES COMES IN, IN THEIR SHARES");   /* (ENERGY FROM INSTINCT, 2026-12-20; they were ENERGY CARDS, placed on a follower) */
+    sec("ENERGY CHIPS", "FROM YOUR STOCK · ALL THE ENERGY A BATTLE GIVES YOU: EACH FOLLOWER IN TURN PULLS ONE OF ITS OWN ELEMENT, ELSE ANY · SPENT, IT IS GONE TILL THE BATTLE ENDS");   /* (ENERGY FROM INSTINCT, 2026-12-20; they were ENERGY CARDS, placed on a follower) */
     const els = (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).map(e => e.id).filter(el => typeof energyCardOk === "function" && energyCardOk(el) && (energyCount(el) > 0 || deckHas(ed, deckKeyEnergy(el))));   // (NEUTRAL too, §9.31)
     if (!els.length) body.appendChild(_cdEl("div", "cd-note", "NO ENERGY CHIPS IN YOUR STOCK · PACKS AND THE WORLD BRING THEM"));
     for (const el of els) line(deckKeyEnergy(el), energyLabel(el) + " ENERGY CHIP", el === "none" ? "NO ELEMENT'S · ITS ENERGY PAYS ANY COST BUT AN ELEMENT'S OWN CARD · KEPT ON A NEUTRAL FOLLOWER" : "ELEMENT · " + energyLabel(el), energyColor(el));
@@ -1231,7 +1240,10 @@ function _cpOff(card, fits, inHand, none) { return card || fits ? null : inHand 
 // CARDS screen's card: its art, its name and kind, and its short text), sliding sideways. EMPTY comes first (it takes the card off); the card worn is marked WORN. A card the slot cannot take is not shown
 // (the owner, 2026-11-07: "don't display cards that aren't available to the follower, and use shortened text"). A tap on a card puts it on and the pop-out closes; ✕, a tap outside the box or Escape closes it
 // with nothing changed. (The HUD's pop-out keeps its list, the same cards with the same short text: js/squadfly.js.)
-let _cpOpen = null;   // { key, title, sub, col, cur, cards, why(c) -> reason or null, put(id or null), who (the follower, or "you": the glass look's column) }
+// WHAT YOUR OTHER CREATURES WEAR (the owner, 2026-12-25: "make sure that it shows you items that are equipped to other creatures that you can equip to the creature that you're adjusting"; "Move it over"):
+// a card on another creature has under it that creature's picture and TAKE IT FROM (its name): a tap moves it (js/cards.js equipOneEach). The free cards first, then those; over the row, when
+// there are any, ALL, FREE and ON OTHERS with how many of each. The cards' own type word, WORN (gear), is not shown on this screen: it read as worn by someone on every card.
+let _cpOpen = null;   // { key, title, sub, col, cur, cards, why(c) -> reason or null, put(id or null), who (the follower, or "you": the glass look's column), wearer(c) -> who else wears it, or null }
 function cardPickIsOpen() { return !!_cpOpen; }
 function cardPickOpen(o) {
     if (!o || typeof document === "undefined" || !document.body) return false;
@@ -1252,7 +1264,8 @@ function _cpRender(root) {
     const head = _cdEl("div", "cp-head"), hl = _cdEl("div", "cp-hl"); hl.appendChild(_cdEl("div", "cp-title", o.title)); if (o.sub) hl.appendChild(_cdEl("div", "cp-sub", o.sub)); head.appendChild(hl);
     const x = _cdEl("button", "cp-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "CLOSE"); _cdClick(x, () => cardPickClose()); head.appendChild(x); box.appendChild(head);
     const wrap = _cdEl("div", "cp-wrap"), rail = _cdEl("div", "cp-rail"), cur = o.cur || null;
-    const shown = o.cards.filter(c => c.id === cur || !o.why(c));   // (what the slot can take, and the card worn)
+    const onOf = new Map(); if (o.wearer) for (const c of o.cards) if (c.id !== cur) { const w = o.wearer(c); if (w && !o.why(c)) onOf.set(c.id, w); } if (onOf.size) rail.classList.add("has-on");   // (has-on: every card keeps the room of the line TAKE IT FROM, so the panel is one height all along the row)
+    const fit = o.cards.filter(c => c.id === cur || !o.why(c)), shown = onOf.size ? fit.filter(c => !onOf.has(c.id)).concat(fit.filter(c => onOf.has(c.id))) : fit;   // (what the slot can take, and the card worn; the free ones first)
     const tile = (c) => {
         const id = c ? c.id : null, worn = id === cur, off = !id && !cur;   // (EMPTY with nothing on: nothing to take off)
         const t = _cdEl("button", "cp-tile" + (worn ? " worn" : "") + (off ? " off" : "") + (c ? "" : " empty")); t.type = "button"; t.setAttribute("data-card", id || "");
@@ -1260,12 +1273,19 @@ function _cpRender(root) {
         const st = c ? (worn ? "WORN" : "") : cur ? "TAKE IT OFF" : ""; if (st) t.appendChild(_cdEl("span", "cp-st", st));
         if (c) { t.appendChild(_cdChip(c, true)); t.appendChild(_cdCard(c, "")); } else { const e = _cdEl("div", "cp-blank"); e.appendChild(_cdEl("span", null, "EMPTY")); t.appendChild(e); }   // (WORN is the tile's own mark: the card's face keeps no state line)
         if (c) { t.style.setProperty("--e", _cpCol(c)); if (!worn && !o.noEmpty) t.appendChild(_cdEl("span", "cp-rep", curCard ? "REPLACES " + curCard.name : "INTO THE EMPTY SLOT")); }   // (IN GLASS: its glow, and what it replaces)
+        const w = c ? onOf.get(id) : null;
+        if (w) {   // (on another creature: whose, and that a tap takes it off it)
+            const p = _cdEl("span", "cp-on"), cv = _cdEl("canvas"), tx = _cdEl("span", "cp-ont"); cv.width = cv.height = 72; p.appendChild(cv); try { if (typeof _ccThumb === "function") _ccThumb(cv, w); } catch (e) { /* its name alone */ }
+            tx.appendChild(_cdEl("i", null, "TAKE IT FROM")); tx.appendChild(_cdEl("b", null, _cpWho(w))); p.appendChild(tx); if (typeof _ccColour === "function") p.style.setProperty("--w", _ccColour(w.element));
+            t.classList.add("other"); t.appendChild(p);
+        }
         if (off) t.disabled = true; else _cdClick(t, () => { o.put(id); cardPickClose(); });
         rail.appendChild(t);
     };
     const curCard = cur ? o.cards.find(c => c.id === cur) || null : null;
     if (!o.noEmpty) tile(null); for (const c of shown) tile(c);   // (noEmpty: nothing to take off, EVOLVE's picker)
     _cpSide(box, o, curCard);
+    const others = shown.filter(c => onOf.has(c.id)).length; if (others) _cpTabs(box, rail, shown.filter(c => c.id !== cur).length, others, () => { rail.scrollLeft = 0; centre(); });
     const arrow = (cls, dir, label) => { const a = _cdEl("button", "cp-arrow " + cls, label); a.type = "button"; a.setAttribute("aria-label", dir < 0 ? "BACK" : "ON"); _cdClick(a, () => { const w = ((rail.children[1] || rail.firstChild || {}).offsetWidth || 240) + 18; if (typeof rail.scrollBy === "function") rail.scrollBy({ left: dir * w, behavior: "smooth" }); else rail.scrollLeft += dir * w; }); return a; };
     wrap.appendChild(arrow("prev", -1, "‹")); wrap.appendChild(rail); wrap.appendChild(arrow("next", 1, "›")); box.appendChild(wrap);
     box.appendChild(_cdEl("div", "cp-note", shown.some(c => c.id !== cur) ? o.note || "TAP A CARD TO PUT IT ON" : o.cards.length ? "NO OTHER CARD FITS" : o.noEmpty ? "NO ENERGY CARDS · THEY COME IN PACKS" : "NO CARDS IN YOUR HAND"));
@@ -1276,6 +1296,17 @@ function _cpRender(root) {
     root._cpGo = centre; if (root.classList && root.classList.contains("open")) centre(); if (typeof requestAnimationFrame === "function") requestAnimationFrame(centre); else centre();
     let q = false; rail.addEventListener("scroll", () => { if (q) return; q = true; const go = () => { q = false; _cpCentre(rail); }; if (typeof requestAnimationFrame === "function") requestAnimationFrame(go); else go(); });
 }
+// ALL · FREE · ON OTHERS over the row: which cards it shows (every time it opens: ALL)
+function _cpTabs(box, rail, all, others, moved) {
+    const bar = _cdEl("div", "cp-tabs"); bar.setAttribute("role", "tablist");
+    const show = k => { for (const b of bar.children) { const on = b.getAttribute("data-show") === k; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); }
+        for (const t of rail.children) t.classList.toggle("hid", k === "others" ? !t.classList.contains("other") : k === "free" && t.classList.contains("other")); moved(); };
+    for (const [k, label, n] of [["all", "ALL", all], ["free", "FREE", all - others], ["others", "ON OTHERS", others]]) {
+        const b = _cdEl("button", "cp-tab" + (k === "all" ? " on" : "")); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("data-show", k); b.setAttribute("aria-selected", k === "all" ? "true" : "false");
+        b.appendChild(_cdEl("span", null, label)); b.appendChild(_cdEl("b", null, String(n))); if (!n) b.disabled = true; else _cdClick(b, () => show(k)); bar.appendChild(b);
+    }
+    box.appendChild(bar);
+}
 // THE EQUIP LIBRARY IN GLASS (the owner, 2026-12-21: "Make it [glass], make it more appealing"; draft B, "I like B, but one of the cards, it looks like it's cut off a little bit. Just fix that";
 // docs/UI-STYLE.md "The equip library in glass"): the glass look's own parts, shown only there (game.html THE EQUIP LIBRARY IN GLASS): a column at the left with the slot, the follower (its picture,
 // name, level, element and class) and the card worn now, pinned while the others slide; each card glowing in its colour with a line, REPLACES (its name) or INTO THE EMPTY SLOT; the card nearest
@@ -1285,8 +1316,11 @@ function _cpCentre(rail) {
     const kids = rail.children; if (!kids || !kids.length || !rail.getBoundingClientRect) return;
     const r = rail.getBoundingClientRect(), mid = r.left + r.width / 2; let best = null, bd = Infinity;
     for (const t of kids) { if (t.offsetParent === null && t.getClientRects && !t.getClientRects().length) continue; const b = t.getBoundingClientRect(), d = Math.abs(b.left + b.width / 2 - mid); if (d < bd) { bd = d; best = t; } }
-    for (const t of kids) if (t.classList) t.classList.toggle("ctr", t === best);
+    // (.near: the cards within CP_NEAR of the middle, the only ones drawn in glass: a card each for every card owned was more than an iPad's graphics could hold, the owner's crash of 2026-12-25)
+    const row = []; for (const t of kids) if (t.classList && !(t.offsetParent === null && t.getClientRects && !t.getClientRects().length)) row.push(t); const at = row.indexOf(best);
+    for (const t of kids) if (t.classList) { const i = row.indexOf(t); t.classList.toggle("ctr", t === best); t.classList.toggle("near", i >= 0 && Math.abs(i - at) <= CP_NEAR); }
 }
+const CP_NEAR = 3;
 function _cpSide(box, o, cur) {
     const side = _cdEl("div", "cp-side"), [slot, ...rest] = String(o.title || "").split(" · ");
     side.appendChild(_cdEl("div", "cp-sslot", slot)); side.appendChild(_cdEl("div", "cp-ssub", o.side || (o.noEmpty ? "GIVE ONE UP FOR GOOD" : "CHOOSE A CARD")));
@@ -1311,14 +1345,14 @@ function _cpSide(box, o, cur) {
     box.appendChild(side);
 }
 // the pickers: a follower's CARD 1 or CARD 2, its SPECIAL ATTACK, your own slot
-function _cpWho(f) { return typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "FOLLOWER"; }
+function _cpWho(f) { return typeof unitTypeLabel === "function" ? unitTypeLabel(f && f.isFollower === undefined && f.role ? Object.assign({}, f, { isFollower: true }) : f) : "FOLLOWER"; }   // (one on its way back, its waiting entry, is named as a follower)
 function equipFollowerPick(f, slot) {
     return cardPickOpen({ who: f, key: "card" + slot, title: "CARD " + (slot + 1) + " · " + _cpWho(f), col: "#ffe733", cur: equipSlots(f)[slot] || null,
-        cards: equipUsableCards().filter(c => !c.attack), why: c => equipWhyNot(f, c.id, slot), put: id => equipPut(f, slot, id) });
+        cards: equipUsableCards().filter(c => !c.attack), why: c => equipWhyNot(f, c.id, slot), put: id => equipPut(f, slot, id), wearer: equipOneEach() ? c => equipWearer(c.id, f) : null });
 }
 function equipSpecialPick(f) {
     return cardPickOpen({ who: f, key: "special", title: "SPECIAL ATTACK · " + _cpWho(f), sub: "ITS PRIMARY ATTACK WHILE SET", col: "#ff9a3a", cur: f.special || null,
-        cards: equipSpecialCards(), why: c => equipSpecialWhyNot(f, c.id), put: id => equipSpecialPut(f, id) });
+        cards: equipSpecialCards(), why: c => equipSpecialWhyNot(f, c.id), put: id => equipSpecialPut(f, id), wearer: equipOneEach() ? c => equipWearer(c.id, f) : null });
 }
 function equipPlayerPick(slot) {
     return cardPickOpen({ who: "you", key: "pslot" + slot, title: "YOUR SLOT " + (slot + 1), col: "#ffe733", cur: equipPlayer[slot] || null,
@@ -1375,8 +1409,8 @@ function _ceTile(c, who, root) {
         b.setAttribute("aria-label", name + " · " + label + " · " + (on ? on.name : "EMPTY") + " · " + say);
         if (worn || why) b.disabled = true;
         else _cdClick(b, () => {
-            const ok = equipNowPut(you ? "you" : who, slot, c.id);
-            _ceSaid = ok ? (on ? on.name + " OFF · " : "") + c.name + " ON · " + (you ? label : name + " · " + label) : "IT COULD NOT GO ON · " + (equipNowWhyNot(you ? "you" : who, slot, c.id) || "NOTHING CHANGED");
+            const from = !you && equipOneEach() ? equipWearer(c.id, who) : null, ok = equipNowPut(you ? "you" : who, slot, c.id);
+            _ceSaid = ok ? (on ? on.name + " OFF · " : "") + c.name + " ON · " + (you ? label : name + " · " + label) + (from ? " · OFF " + _cpWho(from) : "") : "IT COULD NOT GO ON · " + (equipNowWhyNot(you ? "you" : who, slot, c.id) || "NOTHING CHANGED");
             _ceRender(root); cardsRender(); if (typeof ccRender === "function") ccRender();   // (the sheet under it says who wears it now; it waits while a pack's reveal is up)
         });
         box.appendChild(b);
@@ -1433,7 +1467,8 @@ function _ceRender(root, first) {
     const arrow = (cls, dir, label) => { const a = _cdEl("button", "cp-arrow " + cls, label); a.type = "button"; a.setAttribute("aria-label", dir < 0 ? "BACK" : "ON"); _cdClick(a, () => { const w = ((rail.firstChild || {}).offsetWidth || 236) + 18; if (typeof rail.scrollBy === "function") rail.scrollBy({ left: dir * w, behavior: "smooth" }); else rail.scrollLeft += dir * w; }); return a; };
     wrap.appendChild(arrow("prev", -1, "‹")); wrap.appendChild(rail); wrap.appendChild(arrow("next", 1, "›")); box.appendChild(wrap);
     const takes = !en && equipNowTakes(c.id) ? " · IT GOES INTO YOUR HAND AS IT GOES ON (" + equipHand.length + " OF " + EQUIP.startPick + ")" : "";
-    box.appendChild(_cdEl("div", "cp-note" + (_ceSaid ? " said" : ""), _ceSaid || (n ? "TAP A SLOT · EQUIP HERE FILLS AN EMPTY ONE · SWITCH PUTS IT IN PLACE OF THE CARD THERE, WHICH " + (en ? "COMES BACK TO YOU" : "STAYS YOURS") + takes : "")));
+    const from0 = !en && equipOneEach() ? equipWearer(c.id) : null;   // (on one creature at a time: who it would come off)
+    box.appendChild(_cdEl("div", "cp-note" + (_ceSaid ? " said" : ""), _ceSaid || (n ? "TAP A SLOT · EQUIP HERE FILLS AN EMPTY ONE · SWITCH PUTS IT IN PLACE OF THE CARD THERE, WHICH " + (en ? "COMES BACK TO YOU" : "STAYS YOURS") + takes + (from0 ? " · IT COMES OFF " + _cpWho(from0) : "") : "")));
     root.appendChild(box);
     if (keep && rail.style) { rail.style.scrollBehavior = "auto"; rail.scrollLeft = keep; rail.style.scrollBehavior = ""; }   // (at once, not a slide back from the start)
 }

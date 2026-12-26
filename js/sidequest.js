@@ -235,6 +235,7 @@ function sqChoose(yes) {
 // (js/quests.js questDone: the Sewers' water purified, when Series 2 opens too); they are bought on buttons in his line in the dialogue box, the potion staying on his station; a card you keep for good already is not
 // offered; shards only; not on a phone (it has no cards screen yet, as js/cards.js equipRunStart).
 function sqStock() {
+    if (typeof equipPlayerLive === "function" && !equipPlayerLive()) return [];   // (THE PLAYER CARDS REMOVED FOR NOW, the card audit of 2026-12-21: he sells none; js/cards.js EQUIP_PLAYER_LIVE)
     const cards = typeof equipCards === "function" ? Object.values(equipCards()) : [];
     return (SIDEQUEST.stock || []).filter(s => s.quest === "purify" ? typeof purifyOpen === "function" && purifyOpen() : typeof questDone === "function" && questDone(s.quest)).flatMap(s => cards.filter(c => c.kind === "player" && !c.test && c.kit && c.kit.el === s.el));
 }

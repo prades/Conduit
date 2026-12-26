@@ -12,6 +12,65 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: followers are back at full health after every battle (2026-12-26, build `2026-11-17vb`, branch `claude/sharp-meitner-whvn59`)
+- **Context:** a follower knocked out came back at full health at the battle's end (2026-12-06), but one still standing kept its wounds, so surviving hurt was worse than falling.
+- **Decision (the owner):** "After each battle, the followers' health should uh, heal up completely."
+- **The agent's, provisional:** however the battle ends, a forfeit too (as the knocked-out rule); a burn or a poison still on a follower goes with the wounds; the followers of that battle only; the green +n over each.
+- **Leaves open:** what THE HEALING BAY is for now (`OPEN-QUESTIONS.md`).
+- **Canonical:** `INSTINCT-BATTLES.md` rule 31. **Code:** `js/cardbattle.js` `cardBattleMendSquad`. **Tests:** `tests/forgood.js` WHOLE AGAIN.
+
+## DECISION: no dice before round 3 (2026-12-25, build `2026-11-17ut`)
+- **Context:** the owner, playing: the enemy rolled first, and "the dice rolls have no effect if you're not near somebody". The robot's round 1 roll went off by itself; the player's waited for a tap on ROLL.
+- **Decision (the owner):** "no dice rolls until [...] the beginning of the third turn, I think". Both sides.
+- **Supersedes** round 1's one roll a side ("maybe one roll on round one", the same day), kept behind `DICE_BATTLE.openRoll`.
+- **Canonical:** `DICE-CORE.md`. **Code:** `js/dicecore.js`, `js/cardbattle.js` `_cbDiceOpenOk`. **Tests:** `tests/cardbattle.js` NO DICE BEFORE ROUND 3.
+
+## DECISION: one script for every card's words, and a see-through pop-out beside a tapped card (2026-12-25, build `2026-11-17us`)
+- **Context:** the owner could not tell from ATTUNE's card what it does: "it was the wording that confused me [...] some sort of easy to read script that works well for all cards."
+- **Decision (the owner):** the script goes on every card; a tap makes a card bigger with its explanation "all right next to it", no info button, a tap away closes it; the pop-out is small, see-through and usable in the battle; it tells what a player might not know about the rules, and what earns Instinct with another card.
+- **The agent's, provisional:** each card's exact words and tips; the pane's size (252 points).
+- **Supersedes** `CARD-READABILITY.md` §4.3's wording rules. No rule, cost or number changed.
+- **Canonical:** `CARD-WORDS.md`. **Code:** `js/cardinfo.js`, the words where they were. **Tests:** `tests/cardinfo.js`, `tests/cardface.js`.
+
+## DECISION: a gear card is on one creature at a time (2026-12-25, build `2026-11-17uu`, branch `claude/friendly-thompson-w581x0`)
+- **Context:** the owner: "Make it to where when you're equipping a card, make sure that it shows you items that are equipped to other creatures that you can equip to the creature that you're adjusting." Until then any number of creatures could wear one card (the agent's rule of 2026-11-01), and the screen did not say who wore what.
+- **Decision (the owner):** "Move it over": tapping a card another creature wears takes it off that creature and puts it on this one. The owner was told in the question that a card could then be on one creature only, and that creatures sharing one would keep one between them. (Passed over: both wearing it, as it was; a swap.)
+- **The agent's, provisional:** which creature keeps a card an old save shared (the first in the roster's order: the squad by its place, then the evolved, then the highest level; the screen says how many came off); a creature on its way back from a fall can have its card taken too; the free cards first; ALL, FREE and ON OTHERS; the type word WORN hidden on this screen, since every card said it.
+- **Supersedes** "any number of units may wear it" (`TUTORIAL.md` §18, `OPEN-QUESTIONS.md`) and EQUIP NOW's "the same card can go on more followers" (below), in the players' game. The 2D game keeps the old rule.
+- **Code:** `js/cards.js` `equipOneEach`, `equipWearer`, `equipTakeOff`, `equipOneEachSettle`; `js/cardsui.js` `_cpRender`, `_cpTabs`. **Tests:** `tests/oneeach.js`. **Canonical:** `UI-STYLE.md` "The equip library in glass".
+
+## DECISION: GOLEM's own rules, by interview (2026-12-25, build `2026-11-17ux`, branch `claude/sharp-meitner-whvn59`)
+- **Context:** the owner: "interview me about the changes that need to be made regarding golems". GOLEM (six forms since QUILLSTONE joined) had the Elementals' row and lean, no battle trait, no card, and a placeholder card look, all the agent's since 2026-12-24.
+- **Decision (question boxes, each naming GOLEM):** the row **"GOLEM: cracked by force"** (weak to Crushing and Earthquake, resists Piercing and Projectile); the lean **"GOLEM: +1 toward SP.ATK"**, kept; a trait, **"GOLEM: draft traits to pick"**, then **"GOLEM: SETTLED WEIGHT"** (pushes and pulls move a GOLEM 1 hex less; a 1-hex push does nothing); a card **"GOLEM: none for now"**; the members **"GOLEM: keep all six"**; QUILLSTONE's attack card **"QUILLSTONE: redraw the card"**; the card look **"GOLEM: show me drafts"**, the emblem **"GOLEM: cracked boulder"** and **"GOLEM: rune stone"**.
+- **Not chosen:** the row kept as the Elementals', or "stone doesn't burn" (resisting Slashing and Elemental); the lean even or −1; four GOLEM cards drafted; the traits HOLDS ITS GROUND (an Instinct tick for holding a hex beside an enemy), STONE SKIN (the first hit a round 15% less), SLOW-BANKED ENERGY (energy kept while it stood still); the stone-block figure and stone fist emblems.
+- **The agent's, provisional:** SETTLED WEIGHT's 1 hex; a push held in full is no knockback (no Instinct tick for it), as STANDING ORDER; the log's and floating word's text; the card-look drafts and the card picture's lights.
+- Affected: `js/damage.js`, `js/cardbattle.js` (`_cbSettled`), `js/circuitcards.js` (`_ccPullGain`), `tests/damage.js`, `tests/groundmoves.js`, `tests/cardbattle.js`; `COMBAT.md` §7, `INSTINCT-BATTLES.md` §5b, `QUILLSTONE-GOLEM.md`, `OPEN-QUESTIONS.md`. Status: **implemented** (the row, the lean, the trait). **Then, of the drafts:** "GOLEM: B, basalt" (a cracked boulder, basalt columns, `#aaa39b`; not chosen: A, the boulder on sandstone; C, the rune stone on moss stone) and "QUILLSTONE: yes, use it": both built (`js/cardart.js`, `img/cards/attack/quillstone_ember_slash.png`). **Then, of B's columns:** "kind of looks like dragon scales at that point, or scales. I don't like it. Make it look more like brick." A plain brick wall was built, and turned down too: "make it look like ancient brick, like big giant bricks put together irregularly, like Machu Picchu [...] ancient relics, stuff like that. This looks like freaking the middle of a Chicago alleyway" Ancient fitted stonework came next, drawn flat, and of it: "give it more real texture. Dude, it looks like a cartoon." The texture is that stonework baked as real stone now (`design/cards/golem/bake_stone.js`, `js/golemstone.js`), laid under a follower's element and class, B's emblem and colour kept; the six-sided columns, the brick wall and the flat drawing are **superseded** (do not bring them back). The carvings on it are the agent's, provisional.
+
+## DECISION: QUILLSTONE is a GOLEM, in dark basalt (2026-12-25, build `2026-11-17ur`, branch `claude/sharp-meitner-whvn59`)
+- **Context:** the owner: "Let's look into quillstone should be a golem". QUILLSTONE, the fire Brawler, was SPINE-LEGGED, a black cut gem with pale lines on its edges.
+- **Decision (the owner, by question boxes):** "QUILLSTONE: species only" (GOLEM's d6 and ANCHOR, its row and lean, its cards), "No look change" to its shape, but "dark basalt, red crystals" and "Texture changes ok, could make it less robot looking"; then "Dark body"; of three drafts, "QUILLSTONE: C" (a coarse dark stone, deep red crystal quills, no cracks), "QUILLSTONE: keep stone spikes".
+- **Alternatives:** a new golem body (a stone humanoid, a rock beast, stone limbs, a living boulder), not taken; drafts A (its quills as they were) and B (glowing red cracks), not picked.
+- **Canonical:** `QUILLSTONE-GOLEM.md`. **Code:** `js/cards.js` `EQUIP_FORM_SUBCLASS`, `js/dicecore.js` `DICE_FORM_FAMILY`, `design/evolutions/forms15.js` No. 958 (`_basaltGem`, `_redCrystalMat`), `design/evolutions/bake.js`. **Open:** GOLEM's own rules (`OPEN-QUESTIONS.md`).
+
+## DECISION: every card is made by one of seven rival companies (2026-12-25, build `2026-11-17uo`)
+- **Context:** the owner wanted the cards "futuristic, commercialized", with "different suppliers, different manufacturers", as Borderlands and Destiny have for their guns.
+- **Decision (the owner):** the seven-maker draft goes into the game ("I say cook"), for the cards still in the game only ("Don't make the cards that were removed").
+- **The agent's, provisional:** the names, slogans and products, and the maker by what the card does. A look only: no rule reads a maker.
+- **Supersedes** the flat face's symbol in a hexagon (`CARD-READABILITY.md` step 3, "A: Flat") for these cards; its reading order, words and type tags stay.
+- **Canonical:** `CARD-MAKERS.md`. **Code:** `js/cardmakers.js`. **Tests:** `tests/cardmakers.js`, `tests/cardface.js`.
+
+## DECISION: a Mage's Secondary reaches 4 hexes (2026-12-25, build `2026-11-17uj`)
+- **Context:** the Mages' basic shot stops at 3 hexes, but their Secondaries reached 4 to 7, so one could hit from across the field.
+- **Decision (the owner):** 4 hexes for every Mage's Secondary, on both sides ("Yeah, that'll probably be good", to the agent's proposal). Ultimates keep their own reach, since they take many rounds to pay for.
+- **Canonical:** `CARD-BATTLES.md` §2.92b. **Code:** `js/cardbattle.js` `_cbMageCap`, `js/cardshapes.js`. **Tests:** `tests/cardbattle.js`, `tests/groundmoves.js`.
+
+## DECISION: HEXFIRE costs 2 energy, not 1, and EMBER HOOD is SLOW (2026-12-25, build `2026-11-17ue`)
+- **Context:** the owner was hit by an enemy Mage in the first round and asked whether Mages reach only 3 hexes. The basic shot does; HEXFIRE (EMBER HOOD's Secondary) reaches 7 and cost the 1 energy each side opens a battle with.
+- **Measured** (TOASTY's second stage, 14 fights each): against one follower he cast it in round 1 in 14 of 14; against a squad of three, from round 2. At 2 energy: never before round 3 in either.
+- **Decision (the owner):** "That move should cost more". The number, 2 (what most Mages' Secondaries cost), is the agent's, provisional. Both sides pay it.
+- **Decision (the owner):** "And maybe nerf his speed too": SLOW in card battles, 1 hex a MOVE and later in the order, on both sides. How much is the agent's, provisional; its pace on the map is unchanged, so yours keeps up with you.
+- **Canonical:** `INSTINCT-BATTLES.md` §2.7a. **Code:** `js/cardbattle.js` `ENERGY_COSTS`. **Test:** `tests/cardbattle.js`.
+
 ## DECISION: the robots' dice are BALANCED too (2026-12-25, build `2026-11-17uh`)
 - **Context:** with no play style picked made BALANCED (below), a robot's form alone took its die from its personality: Brawlers RECKLESS, half the Mages CAUTIOUS.
 - **Decision (the owner):** "Make robots BALANCED too". Passed over: leaving them; a style for each robot.
@@ -3355,7 +3414,7 @@ Implemented and tested (the nearby suites and a browser run of the whole trip); 
 ### Chosen by the agent (provisional)
 - **SWITCH** is read as "replace the card in that slot"; the card switched off stays yours (in the hand or found), worn by nobody until put on again. If "switch" meant something else (e.g. swapping a card between two followers), it is a small change.
 - Only the followers the card fits are shown (as the pop-outs since build `pp`).
-- The box stays open after a card goes on, so the same card can go on more followers; ✕, a tap outside or Escape closes it.
+- The box stays open after a card goes on, so the same card can go on more followers (superseded 2026-12-25 in the players' game: a card is on one creature at a time, above); ✕, a tap outside or Escape closes it.
 - A card kept for good but not in the hand goes into the hand as it goes on, while the hand has room; with a full hand EQUIP NOW is off (YOUR HAND IS FULL (3)).
 - The look: teal box and buttons, amber SWITCH, gold WORN ✓; the button sits under TAKE INTO THE RUN.
 
@@ -5295,3 +5354,15 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - **Not chosen:** B, the deck's cards as stacked tabs by card type; a tap to add or take out; the chips among the cards; the rows in glass.
 - **The agent's, provisional:** the drag's distances and hold, the words, the tile order, DELETE taking two taps, the IN FULL choice not saved, the sizes and colours.
 - Affected: `js/cardsui.js`, `game.html`, `tests/glass.js`; `UI-STYLE.md`, `OPEN-QUESTIONS.md`. Status: **implemented**, build `2026-11-17mz`; `tests/glass.js` THE DECK'S SHEET IN GLASS. Not seen on an iPad.
+## 2026-12-19 · The casino's banned cards: the interview and the build (branch `claude/sharp-meitner-whvn59`; built in `2026-11-17lk`)
+- The owner: "Interview me about the casino's banned cards", then "Build them". Four cards too strong for fair play, 2 tactic and 2 TEAM: SURE THING, ALL-NIGHTER ("Twice, cheaper"), HOUSE RULES, CASH OUT ("3 to one follower"); a shelf at JACKPOT's counter, 100 casino credits each, as many as you buy; the market's bans too (not built: the market's ban rule is not in the code); played in every Underground fight, a deck holding one refused upstairs.
+- Affected: `FACILITY-CIRCUIT.md` §0 and §4 (stage RI gap), `TEAM-CARDS.md`, `OPEN-QUESTIONS.md` §2-banned.
+
+## 2026-12-19/20 · The Underground's characters and GRAFT's lab: the deep interviews (branch `claude/sharp-meitner-whvn59`; nothing built)
+- The owner: "Really cook up some deep interviews extra slots for extra ideas on extra amount of questions for extra possibilities". Question boxes, four questions a round, each answer recorded with what was passed over.
+- **WIRETAP, the fixer** (6 rounds): a robot of switchboard, camera and radio in a booth at the back of the casino; once the facility's phone exchange; cold and exact; sells only the true odds (counting class cards, which the betting board leaves out), a meter needle over one fight, for shards or jobs (plant a listener, fight and report, give Side Quest bugged gifts); never fights; rents from JACKPOT; can't crack why Side Quest left (never told); hangs up on every talk. **The rigged fight's giver is JACKPOT.**
+- **NO REFUNDS, the black-market dealer** (5 rounds): the canteen's old vending machine in Southwest Storage, speaking only in vending phrases; buys tactic cards (banned ones and cards in your deck included) for shards at a price following the card market, exaggerated, on a scrolling ticker; swallows them for good (never told where); shards only; JACKPOT hates it.
+- **HIT and STAND, the mechanic and medic** (4 rounds): two robots in a clinic in the Northeast Offices, HIT a toolbox ("fix more"), STAND a heart-monitor face ("enough"); heal every follower in full, free, without limit, by a vow; their door opens for a hurt follower; their bickering a running joke; they patch the holders and regulars too.
+- **GRAFT's lab** (4 rounds): a greenhouse and the purification console rewired into a gene sequencer; GRAFT collects pieces as research now; the materials are the West Channel's bed crystals (his secret); a research meter of 5 marks, a Mutator card each; **the processor gene from GRAFT after you win the Crystal's Expert tournament** (and have beaten him), GRAFT watching it work through his sequencer; the clean cards are what win the Expert tournament; the High Rollers Club's key is the Expert win's. Refines the gene's source of 2026-12-18.
+- Affected: `FACILITY-CIRCUIT.md` §0, `UNDERGROUND-STORY.md` §6, `OPEN-QUESTIONS.md` §2-ugfill, §2-graftlab, §2-gene.
+- **2026-12-20, NO REFUNDS's look, the owner's own idea:** his character is all on the machine's LCD screen, the machine never moves; he is the man in its drink adverts, one human model in three pictures (CHEERS, DRINKING, THIRSTY) shown by the deal (a sale, a high price, a low price or walking away); advert slogans broken up by machine phrases; nothing else on the machine for now. Supersedes in part the cracked-glass look and the vending phrases only.

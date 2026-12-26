@@ -1,0 +1,88 @@
+@font-face{font-family:stencil;src:url(fonts/stencil.woff2)}@font-face{font-family:bigst;src:url(fonts/bigstencil.woff2);font-weight:900}@font-face{font-family:dela;src:url(fonts/dela.woff2)}@font-face{font-family:michroma;src:url(fonts/michroma.woff2)}
+@font-face{font-family:bodoni;src:url(fonts/bodoni.woff2);font-weight:700}@font-face{font-family:bodoniit;src:url(fonts/bodoniit.woff2);font-style:italic;font-weight:600}@font-face{font-family:mono;src:url(fonts/mono.woff2);font-weight:400 800}@font-face{font-family:syncopate;src:url(fonts/syncopate.woff2);font-weight:700}
+@font-face{font-family:unbounded;src:url(fonts/unbounded.woff2);font-weight:200 900}@font-face{font-family:marker;src:url(fonts/marker.woff2)}@font-face{font-family:archivo;src:url(fonts/archivo.woff2);font-weight:100 900;font-stretch:62% 125%}@font-face{font-family:kanit;src:url(fonts/kanit.woff2);font-style:italic;font-weight:900}
+*{box-sizing:border-box}
+.card{position:relative;width:360px;height:504px;flex:none;font-family:archivo,sans-serif;filter:drop-shadow(0 16px 22px rgba(0,0,0,.55));transform-style:preserve-3d}
+.card>.b{position:absolute;inset:0;overflow:hidden}
+.card .abs{position:absolute}
+.art{position:absolute;left:0;right:0;top:0;height:262px;overflow:hidden}
+.art img{position:absolute;pointer-events:none}
+.pr{position:absolute;pointer-events:none;z-index:3;filter:drop-shadow(0 12px 12px rgba(0,0,0,.5))}
+/* the rules, always in the same place: the cost, the type, the name, who and at what, the effect */
+.cost{position:absolute;left:14px;top:14px;width:62px;height:68px;z-index:6;display:flex;align-items:center;justify-content:center}
+.cost svg{position:absolute;inset:0;width:100%;height:100%}.cost b{position:relative;font:italic 900 40px/1 kanit;color:#070b16;margin:0 5px 0 0}
+.type{position:absolute;left:82px;top:20px;z-index:6;height:30px;padding:0 12px 0 9px;display:flex;align-items:center;gap:7px;font:italic 900 20px/1 kanit;letter-spacing:.05em;color:#070b16;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+.type svg{width:18px;height:18px}.type.action{background:#ffe733}.type.modify{background:#ff9a3c}
+.name{position:absolute;left:22px;right:16px;top:264px;z-index:5;white-space:nowrap}
+.pr.mw{filter:drop-shadow(0 8px 8px rgba(0,0,0,.35))}
+.who{position:absolute;left:22px;right:18px;top:314px;z-index:5;font:700 16.5px/1 archivo;font-stretch:88%;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.who i{font-style:normal;opacity:.55}
+.fx{position:absolute;left:22px;right:20px;top:344px;z-index:5;font:600 22px/1.2 archivo;font-stretch:88%}
+.fx k{font-weight:900;font-stretch:80%;letter-spacing:.01em}.fx n{font-weight:900}
+.foot{position:absolute;left:22px;right:20px;bottom:16px;height:26px;z-index:5;display:flex;align-items:center;justify-content:space-between}
+.pips{display:flex;gap:4px}.pips u{width:14px;height:8px;display:block;background:rgba(128,128,140,.35)}
+.shine{position:absolute;inset:0;z-index:8;pointer-events:none;mix-blend-mode:screen;opacity:var(--sh,.5);background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.0) 40%,rgba(255,255,255,.34) 48%,rgba(255,255,255,.05) 54%,transparent 64%);background-size:260% 260%;background-position:var(--mx,38%) var(--my,40%)}
+/* ─── GRUDGE: painted steel, bolted on ─── */
+.grudge .b{clip-path:polygon(46px 0,340px 0,360px 20px,360px 196px,350px 206px,350px 262px,360px 272px,360px 470px,326px 504px,20px 504px,0 484px,0 272px,10px 262px,10px 206px,0 196px,0 46px);background:#ff4a12}
+.grudge .wear{position:absolute;inset:0;z-index:7;mix-blend-mode:multiply;opacity:.85}
+.grudge .in{position:absolute;inset:9px;clip-path:polygon(42px 0,328px 0,342px 14px,342px 184px,331px 196px,331px 254px,342px 266px,342px 458px,314px 486px,14px 486px,0 472px,0 266px,11px 254px,11px 196px,0 184px,0 42px);background:radial-gradient(120% 70% at 60% 22%,#474b54 0,#23262d 46%,#101216 100%)}
+.grudge .big{position:absolute;left:-6px;top:66px;font:900 150px/.8 bigst;color:#ff4a12;opacity:.9;letter-spacing:-.02em;white-space:nowrap}
+.grudge .haz{position:absolute;left:0;right:0;top:242px;height:15px;background:repeating-linear-gradient(115deg,#ffc21a 0 17px,#15161a 17px 34px);z-index:4;box-shadow:0 3px 8px #000}
+.grudge .plate{position:absolute;left:0;right:0;top:257px;bottom:0;background:linear-gradient(180deg,#24272e,#14161a 70%);z-index:3}
+.grudge .plate::before{content:"";position:absolute;inset:0;opacity:.2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Cg fill='%23fff'%3E%3Crect x='3' y='7' width='13' height='4' rx='2' transform='rotate(45 9 9)'/%3E%3Crect x='20' y='24' width='13' height='4' rx='2' transform='rotate(45 26 26)'/%3E%3Crect x='20' y='7' width='13' height='4' rx='2' transform='rotate(-45 26 9)'/%3E%3Crect x='3' y='24' width='13' height='4' rx='2' transform='rotate(-45 9 26)'/%3E%3C/g%3E%3C/svg%3E")}
+
+.elb{position:absolute;left:30px;top:86px;width:30px;height:30px;border-radius:50%;z-index:6;background:#0b1020;border:2px solid var(--e,#fff);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}.elb svg{width:23px;height:23px;filter:brightness(1.7) saturate(1.2)}
+.motherwall .elb{left:38px;top:94px}.morewatt .elb{left:32px;top:114px}.honeybane .elb{left:42px;top:96px}.elsewhere .elb{left:20px;top:86px}
+.grudge .name{font:400 37px/1 stencil;color:#fff;top:270px;letter-spacing:-.005em;text-shadow:0 3px 0 #000}.grudge .who{color:#ffb38f}.grudge .fx{color:#f2f3f5}.grudge .fx k{color:#ff8a4a}
+.grudge .bolt{position:absolute;width:15px;height:15px;border-radius:50%;z-index:8;background:radial-gradient(circle at 35% 30%,#fff,#8d929a 45%,#3a3d44 80%);box-shadow:0 1px 3px #000}.grudge .bolt::after{content:"";position:absolute;left:3px;right:3px;top:6.5px;height:2px;background:#22242a;transform:rotate(var(--r,30deg))}
+.grudge .pips u.on{background:#ff4a12}
+/* ─── MOTHERWALL: thick white ceramic, no corners to hurt yourself on ─── */
+.motherwall .b{border-radius:52px;background:linear-gradient(160deg,#fffdf7,#ddd5c4 60%,#c2b8a4);box-shadow:inset 0 3px 3px #fff,inset 0 -7px 12px rgba(90,72,40,.4)}
+.motherwall .in{position:absolute;inset:13px;border-radius:40px;overflow:hidden;background:#f4efe4;box-shadow:0 0 0 2px rgba(90,72,40,.25),inset 0 0 0 2px #fff}
+.motherwall .sky{position:absolute;left:0;right:0;top:0;height:246px;background:radial-gradient(75% 95% at 50% 88%,#7ff4e6 0,#1fa3b8 32%,#0f4a7c 66%,#0c2a52 100%)}
+.motherwall .sky svg{position:absolute;inset:0;width:100%;height:100%}
+.motherwall .name{font:800 25px/1.1 unbounded;color:#0f2a4e;top:271px;left:32px;letter-spacing:-.04em}.motherwall .who{color:#2b7d8f;left:32px;top:311px}.motherwall .fx{color:#1d3555;left:32px;right:28px;top:342px}.motherwall .fx k{color:#0c8a96}
+.motherwall .foot{left:32px;right:30px;bottom:26px}.motherwall .pips u{border-radius:5px;background:#d6cdbb}.motherwall .pips u.on{background:#12b5b0}
+.motherwall .cost{left:22px;top:22px}.motherwall .type{left:90px;top:28px}
+/* ─── MOREWATT: a drink that bites, foil and ink ─── */
+.morewatt .b{clip-path:polygon(0 26px,96px 26px,108px 0,252px 0,264px 26px,360px 26px,360px 232px,346px 252px,360px 272px,360px 504px,0 504px,0 272px,14px 252px,0 232px);background:conic-gradient(from 210deg at 50% 40%,#ff2fae,#ffe52a,#5ff6ff,#ff2fae,#fff36a,#7a4bff,#5ff6ff,#ff2fae)}
+.morewatt .in{position:absolute;inset:0;clip-path:polygon(8px 34px,101px 34px,113px 8px,247px 8px,259px 34px,352px 34px,352px 229px,337px 252px,352px 275px,352px 496px,8px 496px,8px 275px,23px 252px,8px 229px);background:#ffe11f}
+.morewatt .rays{position:absolute;left:-60px;top:-90px;width:480px;height:480px;background:repeating-conic-gradient(from 0deg at 50% 50%,#ffe11f 0 9deg,#ffc400 9deg 18deg)}
+.morewatt .dots{position:absolute;left:0;right:0;top:0;height:270px;background:radial-gradient(circle,#ff2fae 34%,transparent 37%) 0 0/13px 13px;-webkit-mask:linear-gradient(200deg,transparent 45%,#000 120%);mask:linear-gradient(200deg,transparent 45%,#000 120%)}
+.morewatt .ink{position:absolute;left:-10px;right:-10px;top:250px;height:320px;background:#1a0d3a;transform:skewY(-3.4deg);transform-origin:0 0;border-top:7px solid #ff2fae}
+.morewatt .name{font:400 34px/1 dela;top:266px;left:20px;color:#fff;transform:rotate(-3.4deg);transform-origin:0 50%;-webkit-text-stroke:0;text-shadow:3px 3px 0 #ff2fae}.morewatt .who{color:#ffe11f}.morewatt .fx{color:#fff}.morewatt .fx k{color:#5ff6ff}.morewatt .pips u{transform:skewX(-18deg);background:#3d2a70}.morewatt .pips u.on{background:#5ff6ff}
+.morewatt .cost{left:16px;top:42px}.morewatt .type{left:84px;top:48px}
+.burst{position:absolute;z-index:5;width:104px;height:104px;display:flex;align-items:center;justify-content:center;transform:rotate(13deg)}.burst svg{position:absolute;inset:0}.burst span{position:relative;text-align:center;font:400 10.500px/1.150 dela;color:#fff}.burst b{display:block;font:400 21px/1 dela}
+/* ─── KELVIN+CROSS: black, one cut, nothing extra ─── */
+.kelvin .b{clip-path:polygon(0 0,268px 0,360px 118px,360px 504px,0 504px);background:linear-gradient(135deg,#f4fbff,#6b7681 18%,#20252b 40%,#8c98a4 62%,#2a3037 80%,#dfeaf2)}
+.kelvin .in{position:absolute;inset:0;clip-path:polygon(2px 2px,267px 2px,358px 118.6px,358px 502px,2px 502px);background:radial-gradient(90% 60% at 62% 30%,#16202c 0,#090c11 52%,#040507 100%)}
+.kelvin .in::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px)}
+.kelvin .name{font:400 28px/1 michroma;color:#fff;letter-spacing:.16em;top:276px;left:24px}.kelvin .who{color:#8fa3b4;font-weight:500;left:24px}.kelvin .fx{color:#d9e3ec;font-weight:500;left:24px}.kelvin .fx k{color:#8fdcff}.kelvin .fx n{color:#fff}
+.kelvin .pips u{height:2px;width:13px;background:#2c343d}.kelvin .pips u.on{background:#8fdcff;box-shadow:0 0 6px #8fdcff}
+.kelvin .rule{position:absolute;left:24px;right:0;top:262px;height:1px;background:linear-gradient(90deg,#8fdcff,rgba(143,220,255,.15))}
+/* ─── HONEYBANE: an apothecary's label ─── */
+.honeybane .b{-webkit-mask:radial-gradient(circle at 0 0,transparent 26px,#000 26.6px) 0 0/51% 51% no-repeat,radial-gradient(circle at 100% 0,transparent 26px,#000 26.6px) 100% 0/51% 51% no-repeat,radial-gradient(circle at 0 100%,transparent 26px,#000 26.6px) 0 100%/51% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent 26px,#000 26.6px) 100% 100%/51% 51% no-repeat;background:linear-gradient(150deg,#ffe9a8,#c98a1c 26%,#fff0bd 48%,#a96d10 72%,#f3cf72)}
+.honeybane .in{position:absolute;inset:6px;-webkit-mask:radial-gradient(circle at 0 0,transparent 25px,#000 25.6px) 0 0/51% 51% no-repeat,radial-gradient(circle at 100% 0,transparent 25px,#000 25.6px) 100% 0/51% 51% no-repeat,radial-gradient(circle at 0 100%,transparent 25px,#000 25.6px) 0 100%/51% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent 25px,#000 25.6px) 100% 100%/51% 51% no-repeat;background:#f7f0dc}
+.honeybane .glass{position:absolute;left:0;right:0;top:0;height:250px;background:radial-gradient(70% 75% at 50% 52%,#3f6a1c 0,#1d3d12 48%,#0b1d0a 100%)}
+.honeybane .glass svg{position:absolute;inset:0;width:100%;height:100%}
+.honeybane .name{font:700 34px/1 bodoni;color:#1f3312;top:266px;left:26px;letter-spacing:-.01em}.honeybane .who{color:#8a5a08;left:26px;top:311px}.honeybane .fx{color:#26331b;left:26px;top:342px}.honeybane .fx k{color:#3f8f0a}
+.honeybane .cost{left:26px;top:24px}.honeybane .type{left:94px;top:30px}.honeybane .foot{left:30px;right:30px;bottom:20px}.honeybane .pips u{width:12px;height:13px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#ddd0a8}.honeybane .pips u.on{background:#d98a0c}
+/* ─── ELSEWHERE: the card itself has moved ─── */
+.elsewhere .b{overflow:visible}.elsewhere .half{position:absolute;overflow:hidden;background:conic-gradient(from 120deg at 50% 50%,#ff8be6,#8a5bff,#5ff3ff,#c9a4ff,#ff8be6,#7a3cff,#5ff3ff,#ff8be6)}
+.elsewhere .h1{left:-9px;top:0;width:350px;height:250px;clip-path:polygon(18px 0,350px 0,350px 226px,0 250px,0 18px)}.elsewhere .h2{left:19px;top:234px;width:350px;height:270px;clip-path:polygon(0 24px,350px 0,350px 252px,332px 270px,0 270px)}
+.elsewhere .h1>div,.elsewhere .h2>div{position:absolute;inset:0}
+.elsewhere .h1>div{clip-path:polygon(21px 5px,345px 5px,345px 221px,5px 244.500px,5px 21px);background:radial-gradient(80% 90% at 30% 40%,#53289f 0,#22104f 50%,#0d0624 100%)}
+.elsewhere .h2>div{clip-path:polygon(5px 29px,345px 5.300px,345px 250px,330px 265px,5px 265px);background:linear-gradient(180deg,#f3edff,#d9ccf7)}
+.elsewhere .slit{position:absolute;left:0;top:226px;width:360px;height:32px;clip-path:polygon(0 26px,360px 0,360px 7px,0 33px);background:linear-gradient(90deg,#ff5fd8,#fff,#5ff3ff);z-index:2;filter:blur(.3px)}
+.elsewhere .name{font:700 33px/1 syncopate;color:#1c0d44;top:277px;left:42px;letter-spacing:-.05em}.elsewhere .who{color:#6b3bd6;left:42px;top:320px}.elsewhere .fx{color:#22143f;left:42px;right:10px;top:350px}.elsewhere .fx k{color:#6b2bff}
+.elsewhere .cost{left:4px;top:14px}.elsewhere .type{left:72px;top:20px}.elsewhere .foot{left:42px;right:14px}.elsewhere .pips u{background:#c3b1ec}.elsewhere .pips u.on{background:#7a3cff}
+.elsewhere .bar{position:absolute;left:42px;right:12px;bottom:50px;height:22px;z-index:4;opacity:.9}
+/* ─── OFFBRAND: somebody else's card, and tape ─── */
+.offbrand .b{clip-path:polygon(4px 9px,58px 3px,130px 8px,206px 1px,290px 7px,352px 2px,357px 78px,351px 160px,358px 248px,352px 330px,359px 420px,353px 499px,270px 502px,188px 496px,96px 503px,9px 498px,2px 410px,8px 316px,1px 226px,7px 120px);background:#b98d5a}
+.offbrand .kraft{position:absolute;inset:0;background:linear-gradient(165deg,#cfa36c,#a87a48 60%,#8d6238)}
+.offbrand .under{position:absolute;left:10px;right:10px;top:14px;height:246px;background:#ff4a12;clip-path:polygon(0 0,100% 2%,99% 98%,2% 100%)}
+.offbrand .under .big{position:absolute;left:6px;top:70px;font:900 146px/.8 bigst;color:#17181c;opacity:.85}
+.offbrand .name{font:400 40px/1 marker;color:#15110c;top:266px;left:24px;transform:rotate(-2.2deg)}.offbrand .who{color:#6d1010;font-weight:800;left:24px;top:316px}.offbrand .fx{color:#1d150c;left:24px;font-weight:700}.offbrand .fx k,.offbrand .fx n{color:#b30f0f}
+.offbrand .pips u{background:rgba(40,20,5,.25);transform:rotate(-6deg)}.offbrand .pips u.on{background:#b30f0f}
+.tape{position:absolute;z-index:6;background:linear-gradient(180deg,rgba(255,255,255,.35),transparent 18%,transparent 80%,rgba(0,0,0,.25)),repeating-linear-gradient(0deg,#b9bdc3 0 2px,#a9adb4 2px 3px,#c4c8ce 3px 5px);box-shadow:0 3px 6px rgba(0,0,0,.45);clip-path:polygon(0 0,2% 18%,0 36%,2.500% 55%,0 78%,1.500% 100%,98% 100%,100% 80%,98% 60%,100% 40%,98.500% 20%,100% 0)}
+.stamp{position:absolute;z-index:5;border:3px solid #b30f0f;color:#b30f0f;font:400 17px/1 stencil;padding:5px 10px;transform:rotate(-5deg);opacity:.86;letter-spacing:.04em;text-align:center}

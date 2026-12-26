@@ -217,7 +217,7 @@ function measure(w, h) {
             CARD_BATTLE.on = true; CARD_BATTLE.energy = true; const en = pick(), shownEn = partyUltShown();
             CARD_BATTLE.on = on0; CARD_BATTLE.energy = en0; return { off, cards, en, shownOff, shownCards, shownEn }; })()`);
         same([r.shownOff, r.shownCards, r.shownEn].join(), 'true,true,false', 'the meter shown: no card battles, card battles without energy, with energy');
-        ok(/paid in energy: play its ULTIMATE card/.test(r.en.note), 'the note with energy: ' + r.en.note); same(r.en.rows.length, 0, 'no CHARGE with energy'); same(r.en.h, 'ULTIMATE · SHOCKWAVE SLAM', 'its heading');
+        ok(/paid in energy: play its ULTIMATE card/.test(r.en.note), 'the note with energy: ' + r.en.note); same(r.en.rows.map(x => x[0]).join(), 'COST', 'no CHARGE with energy, its cost'); same(r.en.h, 'ULTIMATE · SHOCKWAVE SLAM', 'its heading');
         ok(/fully charged, tap ULTIMATE on its squad card/.test(r.off.note) && /fully charged/.test(r.cards.note), 'the note elsewhere'); same(r.off.rows.map(x => x.join(' ')).join(), 'CHARGE 40%', 'its CHARGE elsewhere');
     });
     await check('followerUltFire: only when full; one that finds nothing keeps its charge; the double-tap uses it; no DUO (a bond is for breeding since build 2026-11-09b); an unevolved follower and a flagged form fire nothing', () => {

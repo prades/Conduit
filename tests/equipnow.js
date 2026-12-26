@@ -52,8 +52,8 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
     gameState.running = true; facilityBlackoutSet(false); if (typeof classPickerClose === 'function') classPickerClose(); classPickerOpen = false;
     if (cardsPanelOpen) cardsClose();
     shardCount = 2500; for (var i = followers.length; i < 3; i++) recruitFollower(); for (var k = 0; k < followers.length; k++) { followers[k].returningToCrystal = false; followers[k].element = 'toxic'; followers[k].evolved = undefined; followers[k].cards = undefined; } partyTick();
-    var f1 = followers[0], f2 = followers[1]; f1.evolved = 'quillstone'; f1.element = 'fire'; f1.role = 'brawler'; f2.evolved = undefined; f2.element = 'fire'; f2.role = 'brawler';
-    equipHand = []; equipHandAdd('test_brawler'); equipHandAdd('test_crustacean'); f1.cards = ['test_brawler', 'test_crustacean'];
+    var f1 = followers[0], f2 = followers[1]; f1.evolved = 'quillstone'; f1.element = 'fire'; f1.role = 'brawler'; f2.evolved = undefined; f2.element = 'fire'; f2.role = 'brawler';   /* (its second card EMBER PLATING, a fire card: the spine-legged test card came off by itself, now and then before the check, since the Quillstone became a GOLEM, 2026-12-25) */
+    equipHand = []; equipHandAdd('test_brawler'); equipHandAdd('ember_plating'); f1.cards = ['test_brawler', 'ember_plating'];
     out.f1 = equipSlots(f1); out.hand0 = equipHand.slice();
     cardsOpen(); await wait(150); click(miniOf('TEST · FIRE')); await wait(60);
     out.stage = stageBtns();
@@ -67,12 +67,12 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
     click(t2().querySelectorAll('.ce-slot')[0]); await wait(60);
     out.put = { f2: equipSlots(f2), inHand: equipInHand('test_fire'), still: $('#cardEquip').classList.contains('open'), s2: slotsOf(t2()), note: $('#cardEquip .cp-note').textContent, said: $('#cardEquip .cp-note').classList.contains('said') };
     click(t1().querySelectorAll('.ce-slot')[1]); await wait(60);
-    out.sw = { f1: equipSlots(f1), crustHand: equipInHand('test_crustacean'), crustWorn: equipWearers('test_crustacean'), s1: slotsOf(t1()), note: $('#cardEquip .cp-note').textContent };
+    out.sw = { f1: equipSlots(f1), crustHand: equipInHand('ember_plating'), crustWorn: equipWearers('ember_plating'), s1: slotsOf(t1()), note: $('#cardEquip .cp-note').textContent };
     esc(); await wait(60); out.esc1 = { pop: $('#cardEquip').classList.contains('open'), sheet: $('#cardsRoot').classList.contains('open') };
     await wait(450); out.stage2 = stageBtns(); out.sel = _cdSel;
     // the hand is full (three): a card kept for good and not in it cannot go on from here; a Player card goes on you once there is room
     out.full = equipHand.length; click(miniOf('TEST · PLAYER A')); await wait(60); out.pFull = stageBtns();
-    equipHandRemove('test_crustacean'); cardsRender(true); await wait(60); click(miniOf('TEST · PLAYER A')); await wait(60); click(eqBtn()); await wait(80);
+    equipHandRemove('ember_plating'); cardsRender(true); await wait(60); click(miniOf('TEST · PLAYER A')); await wait(60); click(eqBtn()); await wait(80);
     out.you = { n: tiles().length, name: tiles()[0] ? tiles()[0].querySelector('.ce-nm').textContent : '', slots: tiles()[0] ? slotsOf(tiles()[0]) : [] };
     click(tiles()[0].querySelectorAll('.ce-slot')[0]); await wait(60); out.you.after = equipPlayer.slice(); out.you.hand = equipInHand('test_player_a');
     click($('#cardEquip .cp-x')); await wait(60); out.xClosed = !$('#cardEquip').classList.contains('open');
@@ -147,13 +147,13 @@ function measure(w, h, query, seed) {
         same(r.handFull, 3, 'the hand'); same(r.fullTakes, false, 'a full hand takes it'); same(r.fullWhy, 'NOT IN YOUR HAND', 'a full hand'); same(r.fullPut, false, 'it went on'); same(r.slots2.join(), 'test_fire,', 'the slots changed'); same(r.hand2.length, 3, 'the hand changed');
     });
     await check('SWITCH: on a follower with two cards, the card goes in place of the one in that slot, which comes off and stays in the hand; the same card twice, or one that does not fit, changes nothing', () => {
-        const r = J(`(function(){ followers.length = 0; equipHand = []; equipFound = []; equipDevSet('on'); ['test_fire', 'test_brawler', 'test_crustacean'].forEach(id => { equipOwnedSet().add(id); equipHandAdd(id); }); equipFound.push('test_ice');
-            const f = __mk('fire', 'brawler', 'quillstone'); equipPut(f, 0, 'test_fire'); equipPut(f, 1, 'test_brawler'); const a = { before: equipSlots(f) };
-            a.why = equipNowWhyNot(f, 1, 'test_crustacean'); a.put = equipNowPut(f, 1, 'test_crustacean'); a.after = equipSlots(f); a.offInHand = equipInHand('test_brawler'); a.offWorn = equipWearers('test_brawler');
-            a.twice = equipNowWhyNot(f, 0, 'test_crustacean'); a.twicePut = equipNowPut(f, 0, 'test_crustacean'); a.ice = equipNowWhyNot(f, 0, 'test_ice'); a.end = equipSlots(f); return a; })()`);
-        same(r.before.join(), 'test_fire,test_brawler', 'set up'); same(r.why, null, 'the switch is refused'); same(r.put, true, 'the switch'); same(r.after.join(), 'test_fire,test_crustacean', 'after the switch');
+        const r = J(`(function(){ followers.length = 0; equipHand = []; equipFound = []; equipDevSet('on'); ['test_fire', 'test_brawler', 'ember_plating'].forEach(id => { equipOwnedSet().add(id); equipHandAdd(id); }); equipFound.push('test_ice');
+            const f = __mk('fire', 'brawler', 'quillstone'); equipPut(f, 0, 'test_fire'); equipPut(f, 1, 'test_brawler'); const a = { before: equipSlots(f) };   /* (the card switched in: EMBER PLATING, a fire card; the spine-legged test card till the Quillstone became a GOLEM, 2026-12-25) */
+            a.why = equipNowWhyNot(f, 1, 'ember_plating'); a.put = equipNowPut(f, 1, 'ember_plating'); a.after = equipSlots(f); a.offInHand = equipInHand('test_brawler'); a.offWorn = equipWearers('test_brawler');
+            a.twice = equipNowWhyNot(f, 0, 'ember_plating'); a.twicePut = equipNowPut(f, 0, 'ember_plating'); a.ice = equipNowWhyNot(f, 0, 'test_ice'); a.end = equipSlots(f); return a; })()`);
+        same(r.before.join(), 'test_fire,test_brawler', 'set up'); same(r.why, null, 'the switch is refused'); same(r.put, true, 'the switch'); same(r.after.join(), 'test_fire,ember_plating', 'after the switch');
         same(r.offInHand, true, 'the card switched off left the hand'); same(r.offWorn, 0, 'the card switched off is still worn');
-        same(r.twice, 'ALREADY ON ITS OTHER SLOT', 'the same card twice'); same(r.twicePut, false, 'put twice'); ok(/^FOR ICE/.test(r.ice), 'a card that does not fit: ' + r.ice); same(r.end.join(), 'test_fire,test_crustacean', 'the slots at the end');
+        same(r.twice, 'ALREADY ON ITS OTHER SLOT', 'the same card twice'); same(r.twicePut, false, 'put twice'); ok(/^FOR ICE/.test(r.ice), 'a card that does not fit: ' + r.ice); same(r.end.join(), 'test_fire,ember_plating', 'the slots at the end');
     });
     await check('a Player card goes on you ("you", YOUR SLOT 1 or 2); a card attack goes in the SPECIAL ATTACK slot of a follower of its form', () => {
         const r = J(`(function(){ followers.length = 0; equipHand = []; equipFound = []; equipPlayer = [null, null]; equipOwnedSet().add('test_player_a'); const a = { you: equipNowPut('you', 1, 'test_player_a'), slots: equipPlayer.slice(), hand: equipInHand('test_player_a') };
@@ -170,17 +170,17 @@ function measure(w, h, query, seed) {
     });
 
     group('2. THE SCREEN (real browser)');
-    const T = measure(1180, 820, '?cards', { conduit_fp_cards: JSON.stringify({ v: 1, owned: ['test_fire', 'test_brawler', 'test_crustacean', 'test_player_a'] }) });
+    const T = measure(1180, 820, '?cards', { conduit_fp_cards: JSON.stringify({ v: 1, owned: ['test_fire', 'test_brawler', 'ember_plating', 'test_player_a'] }) });
     if (T === null) console.log('  (no Chromium here: skipped)');
     else {
-        await check('the probe ran', () => { ok(T, 'the probe produced nothing'); same(T.err, undefined, 'the probe threw'); same(T.f1.join(), 'test_brawler,test_crustacean', 'set up'); });
+        await check('the probe ran', () => { ok(T, 'the probe produced nothing'); same(T.err, undefined, 'the probe threw'); same(T.f1.join(), 'test_brawler,ember_plating', 'set up'); });
         if (T && !T.err) {
             await check('the collection: EQUIP NOW under TAKE INTO THE RUN; a card kept for good and not in the hand says it goes into the hand', () => {
                 same(JSON.stringify(T.stage), JSON.stringify([['TAKE INTO THE RUN', '', false], ['EQUIP NOW', 'PICK WHO WEARS IT · IT GOES INTO YOUR HAND', false]]), 'the stage\'s buttons');
             });
             await check('the pop-out: over the sheet, titled with the card, only the followers it fits (the toxic ones are not shown), each with its slots: SWITCH on the full one, EQUIP HERE on the empty one', () => {
                 same(T.pop.open, true, 'open'); same(T.pop.sheet, true, 'the sheet closed'); same(T.pop.title, 'EQUIP NOW · TEST · FIRE', 'the title'); same(T.pop.n, T.pop.expect, 'the tiles'); same(T.pop.fits, true, 'a tile it does not fit'); ok(T.pop.n >= 2 && T.pop.others >= 1, 'the set-up: ' + T.pop.n + ' / ' + T.pop.others);
-                same(JSON.stringify(T.s1), JSON.stringify([['CARD 1', 'SWITCH ⇄', false, 'full'], ['CARD 2', 'SWITCH ⇄', false, 'full']]), 'the full follower\'s slots'); same(T.full1.join(), 'TEST · BRAWLER,TEST · SPINE-LEGGED', 'the cards it wears, as mini cards');
+                same(JSON.stringify(T.s1), JSON.stringify([['CARD 1', 'SWITCH ⇄', false, 'full'], ['CARD 2', 'SWITCH ⇄', false, 'full']]), 'the full follower\'s slots'); same(T.full1.join(), 'TEST · BRAWLER,EMBER PLATING', 'the cards it wears, as mini cards');
                 same(JSON.stringify(T.s2), JSON.stringify([['CARD 1', 'EQUIP HERE', false, 'open'], ['CARD 2', 'EQUIP HERE', false, 'open']]), 'the empty follower\'s slots'); ok(/^TAP A SLOT/.test(T.pop.note) && /GOES INTO YOUR HAND/.test(T.pop.note), 'the note: ' + T.pop.note);
             });
             await check('EQUIP HERE puts it on (into the hand first); the pop-out stays open, says so, and the slot reads WORN ✓ (the other: ALREADY ON ITS OTHER SLOT)', () => {
@@ -188,7 +188,7 @@ function measure(w, h, query, seed) {
                 same(JSON.stringify(T.put.s2), JSON.stringify([['CARD 1', 'WORN ✓', true, 'worn'], ['CARD 2', 'ALREADY ON ITS OTHER SLOT', true, 'off']]), 'the slots after'); same(T.put.note, 'TEST · FIRE ON · ' + T.name2 + ' · CARD 1', 'what it says'); same(T.put.said, true, 'the note lit');
             });
             await check('SWITCH puts it in place of the card in that slot: that card comes off and stays in the hand', () => {
-                same(T.sw.f1.join(), 'test_brawler,test_fire', 'the slots'); same(T.sw.crustHand, true, 'the card switched off'); same(T.sw.crustWorn, 0, 'still worn'); ok(/^TEST · SPINE-LEGGED OFF · TEST · FIRE ON · /.test(T.sw.note), 'what it says: ' + T.sw.note);
+                same(T.sw.f1.join(), 'test_brawler,test_fire', 'the slots'); same(T.sw.crustHand, true, 'the card switched off'); same(T.sw.crustWorn, 0, 'still worn'); ok(/^EMBER PLATING OFF · TEST · FIRE ON · /.test(T.sw.note), 'what it says: ' + T.sw.note);
                 same(T.sw.s1[1][1], 'WORN ✓', 'the slot after'); same(T.sw.s1[0][1], 'ALREADY ON ITS OTHER SLOT', 'the other slot');
             });
             await check('Escape closes the pop-out and leaves the sheet; the stage says who wears it now', () => {

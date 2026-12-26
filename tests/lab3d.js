@@ -59,7 +59,7 @@ check('the bundle is one script a browser can read, and the tool can make it aga
 group('APART FROM THE GAME');
 check('the game, the players\' page, the website and every script of the game: none loads or links the test room; three.js only through the game\'s 3D view (js/view3d.js)', () => {
     const files = ['game.html', 'play.html', 'index.html', 'dist/conduit.js', 'dist/view3d.js'].concat(fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js')).map(f => 'js/' + f));
-    for (const f of files) { const s = rd(f); ok(!/lab3d/i.test(s), f + ' names lab3d'); if (f !== 'js/view3d.js' && f !== 'play.html' && f !== 'dist/conduit.js') ok(!/three\.min\.js/.test(s), f + ' names three.min.js'); }
+    for (const f of files) { const s = rd(f); ok(!/lab3d/i.test(s), f + ' names lab3d'); if (f !== 'js/view3d.js' && f !== 'js/dicecore.js' /* the dice, the owner, 2026-12-24: "use 3JS" */ && f !== 'play.html' && f !== 'dist/conduit.js') ok(!/three\.min\.js/.test(s), f + ' names three.min.js'); }
 });
 
 // the page in a real browser: ?test=N draws N frames at once (a tenth of a second apart on a clock of their own: a headless browser's frame clock runs at no steady rate) and leaves

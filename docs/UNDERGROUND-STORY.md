@@ -67,7 +67,7 @@ The club's robots, hanging off pipes and ledges. *(The sewer's wild creatures in
 - **A Polymarket- or Kalshi-like board** with odds: each deck's **chance of winning** comes from its cards' market rating and level. **Class cards are never counted**, so a player who uses them well beats the odds: the point of the design.
 - **The odds move live**, turn by turn; bets can be placed mid-fight, and a comeback pays big. You read the odds and bet; the stake is **shards or chips**.
 - You can bet on **your own fights, other fights** (robots and outlaws against each other) **and the holders' matches**.
-- **The rigged fight, a side quest:** you lose on purpose, betting against yourself, for a big payout. **It must look real: a close finish or a comeback.** Who asks you is undecided (*perhaps SNARE*).
+- **The rigged fight, a side quest:** you lose on purpose, betting against yourself, for a big payout. **It must look real: a close finish or a comeback.** **JACKPOT asks you**, as one of his jobs (the owner, 2026-12-19, in WIRETAP's interview; `FACILITY-CIRCUIT.md` §0).
 - **FALSE SWIPE**, an Underground trick card from an **optional side quest**: a hit that **cannot finish its target** (it stops at 1 HP) and **takes every status off it**. It is what you need to **finish the rigged fight** (bring them to the brink, then lose).
 
 ## 7. What is not decided yet
@@ -76,7 +76,7 @@ The club's robots, hanging off pipes and ledges. *(The sewer's wild creatures in
 - **The holders in numbers:** their tricks' costs, turns and hexes; the mines' damage, how many, and whether the flood clears them; the holders' looks drawn.
 - **FLOOD:** the flood's damage, how long the map stays flooded, whether FLOOD is used once, what coming back for the guarding follower takes. **It needs a water follower, and the water line of followers is not built yet** (`WATER-LINE.md`).
 - **The crowd:** how much its favour adds to your Instinct, and how much earns a shot at a holder.
-- **Betting:** how many of the highest cards a stake is drawn from; whether the holders' own cards can be won; the board's numbers (the win-chance formula, the house's cut, what "close" means), where it stands and how it looks; the rigged fight's giver and reward; FALSE SWIPE's quest, cost and damage.
+- **Betting:** how many of the highest cards a stake is drawn from; whether the holders' own cards can be won; the board's numbers (the win-chance formula, the house's cut, what "close" means), where it stands and how it looks; the rigged fight's reward (its giver JACKPOT, 2026-12-19); FALSE SWIPE's quest, cost and damage.
 - **Trick cards:** which junctions there are; whether a trick card is used once or each battle; whether the robots ever play them.
 - **The class cards upstairs:** when they stop working above ground.
 - **What Side Quest offers** in the Sleeping Potion's place.

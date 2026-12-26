@@ -277,12 +277,13 @@ function techSecondDraw(V) {
 // ── ITS CARD'S WORDS (js/cardshapes.js CARD_SAYS, in the card face's markup: [[keyword]], {{number}}, <<when>>; the target's words are each shape's own, above) ──
 { const n = v => _csN(v), t = v => _csN(v + (v === 1 ? " turn" : " turns")), pc = () => _csN(Math.round(TECH_SECOND.half * 100) + "%"), C = TECH_SECOND;
   Object.assign(CARD_SAYS, {
-    toxic_thread: () => _csKw("POISONED") + " " + t(C.thread.poison) + ", no damage. Its trail stays " + t(C.thread.trail) + ": an enemy on it " + _csKw("POISONED") + ".",
-    thermal_vent: () => "A vent " + t(C.vent.turns) + ". Yours on it: " + n("+" + C.vent.energy) + " fire energy a turn. An enemy on it: " + pc() + " of its basic hit a turn.",
-    ion_orb:      () => "An orb " + t(C.orb.turns) + ": yours by it " + n("+" + C.orb.pace) + " hex a MOVE, " + n("+" + C.orb.energy) + " electric energy. An enemy on it: " + pc() + " hit, it pops.",
-    glacier_wall: () => "A wall " + t(C.wall.turns) + ", " + n(C.wall.hp) + " health a hex. Nothing walks or attacks through it.",
-    goo_roll:     () => "Each enemy hit: " + pc() + " of its basic hit. It ends past them, " + _csKw("SHIELDED") + " " + n(C.roll.self) + ". Goo: yours on it " + _csKw("SHIELDED") + " " + n(C.roll.ally) + ".",
-    phase_field:  () => t(C.field.turns) + ": everyone in it, yours too, moves " + n(1) + " hex a MOVE.",
-    taproot:      () => _csKw("ROOTED") + " through its next turn: it cannot move, but it still attacks.",
-    murk:         () => t(C.murk.turns) + ": no ranged attack passes through it, yours too. Walking still works.",
+    // (THE SCRIPT, docs/CARD-WORDS.md, 2026-12-25: how long first, then what it does)
+    toxic_thread: () => _csKw("POISONED") + " for " + t(C.thread.poison) + ", no damage. <<Its trail, " + t(C.thread.trail) + ":>> enemies on it are " + _csKw("POISONED") + ".",
+    thermal_vent: () => "<<For " + t(C.vent.turns) + ":>> yours on it gain " + n(C.vent.energy) + " fire energy a turn. Enemies take " + pc() + " of its basic hit.",
+    ion_orb:      () => "<<For " + t(C.orb.turns) + ":>> yours by it MOVE " + n("+" + C.orb.pace) + " hex, gain " + n(C.orb.energy) + " energy. An enemy on it takes " + pc() + ".",
+    glacier_wall: () => "<<For " + t(C.wall.turns) + ":>> a wall, " + n(C.wall.hp) + " health a hex. No one walks or attacks through it.",
+    goo_roll:     () => "<<Each enemy hit:>> " + pc() + " of its basic hit. " + _csKw("SHIELDED") + " " + n(C.roll.self) + ". <<Yours on its goo:>> " + _csKw("SHIELDED") + " " + n(C.roll.ally) + ".",
+    phase_field:  () => "<<For " + t(C.field.turns) + ":>> everyone in it, yours too, moves only " + n("1 hex") + " a MOVE.",
+    taproot:      () => _csKw("ROOTED") + " through its next turn: it cannot move, but it can still attack.",
+    murk:         () => "<<For " + t(C.murk.turns) + ":>> no ranged attack passes through, yours too. Anyone can walk in.",
   }); }
