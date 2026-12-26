@@ -521,6 +521,7 @@ const IMG_MAP = {
     "img/hud/robot-carrier-accent.png": "img/hud/robot-carrier-accent.webp?v=7654af80",
     "img/hud/robot-carrier.png": "img/hud/robot-carrier.webp?v=7966ba5a",
     "img/hud/robot-gravel.png": "img/hud/robot-gravel.webp?v=0dd4bdf9",
+    "img/hud/robot-suds.png": "img/hud/robot-suds.webp?v=7a086d82",
     "img/props/bridge.png": "img/props/bridge.webp?v=34076fb3",
     "img/props/cargo.png": "img/props/cargo.webp?v=961c18f8",
     "img/props/casino.png": "img/props/casino.webp?v=e74bb27c",
@@ -54618,98 +54619,15 @@ function _dlgSudsPic() {
         return _dlgSuds;
     if (typeof document === "undefined" || !document.createElement)
         return null;
+    const im = _dlgImg("img/hud/robot-suds.png");
+    if (!im)
+        return null;
     const cv = document.createElement("canvas");
-    cv.width = cv.height = 160;
+    cv.width = cv.height = 320;
     const g = cv.getContext && cv.getContext("2d");
     if (!g)
         return null;
-    const rr = (x, y, w, h, r, fill) => { g.fillStyle = fill; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fill(); };
-    const ell = (x, y, rx, ry, fill, stroke) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.2832); if (fill) {
-        g.fillStyle = fill;
-        g.fill();
-    } if (stroke) {
-        g.strokeStyle = stroke;
-        g.lineWidth = 3;
-        g.stroke();
-    } };
-    g.save();
-    g.translate(80, 88);
-    for (const s of [-1, 1]) {
-        rr(s * 34 - 7, 52, 14, 8, 3, "#1d2a33");
-    }
-    for (const s of [-1, 1]) {
-        rr(s * 58 - 13, -18, 26, 62, 12, "#f2e7cf");
-        rr(s * 58 - 13, 4, 26, 8, 3, "#4fb6ff");
-        ell(s * 58, -24, 10, 10, "#1d2a33");
-        g.strokeStyle = "#4fb6ff";
-        g.lineWidth = 3;
-        g.beginPath();
-        g.moveTo(s * 58, -24);
-        g.lineTo(s * 58 + s * 6, -30);
-        g.stroke();
-        g.strokeStyle = "#6fa8b8";
-        g.lineWidth = 6;
-        g.beginPath();
-        g.moveTo(s * 44, 34);
-        g.lineTo(s * 62, 48);
-        g.stroke();
-        g.save();
-        g.translate(s * 66, 54);
-        g.rotate(s * 0.4);
-        rr(-5, -14, 10, 28, 5, "#4fb6ff");
-        g.restore();
-    }
-    ell(0, 8, 52, 46, "#bfe3ea", "#6fa8b8");
-    g.strokeStyle = "#4fb6ff";
-    g.lineWidth = 7;
-    g.beginPath();
-    g.ellipse(0, 8, 50, 44, 0, 0.35, 2.8);
-    g.stroke();
-    for (const s of [-1, 1])
-        for (let i = 0; i < 3; i++) {
-            g.strokeStyle = "#4fb6ff";
-            g.lineWidth = 5;
-            g.lineCap = "round";
-            g.beginPath();
-            g.moveTo(s * 42, -22 + i * 13);
-            g.quadraticCurveTo(s * 62, -30 + i * 13, s * 72, -42 + i * 15);
-            g.stroke();
-            g.strokeStyle = "#6fa8b8";
-            g.lineWidth = 3;
-            for (let j = 0; j < 4; j++) {
-                const u = 0.3 + j * 0.2;
-                g.beginPath();
-                g.moveTo(s * (42 + 30 * u), -22 + i * 13 - 18 * u);
-                g.lineTo(s * (46 + 30 * u), -34 + i * 13 - 18 * u);
-                g.stroke();
-            }
-        }
-    rr(-24, -58, 48, 18, 7, "#6fa8b8");
-    g.beginPath();
-    g.arc(0, -56, 27, Math.PI, 0);
-    g.closePath();
-    g.fillStyle = "rgba(191,234,255,0.5)";
-    g.fill();
-    g.strokeStyle = "#4fb6ff";
-    g.lineWidth = 3;
-    g.stroke();
-    ell(0, -50, 21, 8, "rgba(47,140,255,0.55)");
-    for (const [bx, by, br] of [[-11, -62, 3.5], [2, -72, 4.5], [12, -60, 3], [-3, -58, 2.5]])
-        ell(bx, by, br, br, "rgba(232,251,255,0.85)");
-    for (const s of [-1, 1]) {
-        ell(s * 20, -8, 11, 11, "#dff6ff", "#1d2a33");
-        ell(s * 20, -8, 4, 4, "#1d2a33");
-    }
-    ell(0, 22, 12, 12, null, "#1d2a33");
-    g.strokeStyle = "#6fa8b8";
-    g.lineWidth = 3;
-    for (const mx of [-6, 0, 6]) {
-        g.beginPath();
-        g.moveTo(mx, 13);
-        g.lineTo(mx, 31);
-        g.stroke();
-    }
-    g.restore();
+    g.drawImage(im, 0, 0, 320, 320);
     _dlgSoft(cv);
     return (_dlgSuds = cv);
 }
@@ -65590,8 +65508,8 @@ function circuitInsectCatch(id) {
     const r = circuitSuds();
     if (r && typeof dialogueSay === "function")
         dialogueSay(circuitSpeaker(r), circuitInsectAll()
-            ? "That's every kind! Oh, well done \\u2014 bring them back to me in the Purification Chamber and I'll let you choose a first-tier equipment card."
-            : "A " + k.name.toLowerCase() + "! Gently now \\u2014 " + n + " of " + total + " kinds. The water stays pure, and so do they.", { key: "suds:insect:" + id, group: "suds:insects" });
+            ? "That's every kind! Oh, well done \u2014 bring them back to me in the Purification Chamber and I'll let you choose a first-tier equipment card."
+            : "A " + k.name.toLowerCase() + "! Gently now \u2014 " + n + " of " + total + " kinds. The water stays pure, and so do they.", { key: "suds:insect:" + id, group: "suds:insects" });
     if (typeof facilitySaveWrite === "function")
         facilitySaveWrite();
     return true;
@@ -65602,8 +65520,8 @@ function circuitSudsTalk(r) {
         return false;
     if (!Q.startedAt) {
         dialogueSay(circuitSpeaker(r), [
-            "Oh! Hello. Mind the filters, please \\u2014 I'm Suds. I keep this water pure so the little wildlife down here can survive.",
-            "Would you help me check on them? Catch one of each of six kinds of insect in the wet rooms \\u2014 gently, in a jar, no fighting. Bring them all back and you can choose a first-tier equipment card."
+            "Oh! Hello. Mind the filters, please \u2014 I'm Suds. I keep this water pure so the little wildlife down here can survive.",
+            "Would you help me check on them? Catch one of each of six kinds of insect in the wet rooms \u2014 gently, in a jar, no fighting. Bring them all back and you can choose a first-tier equipment card."
         ], { key: "suds:quest:offer", group: "circuit:suds", hold: true, choices: [
                 { label: "HELP SUDS", sub: "CATCH SIX KINDS OF INSECT", col: r.col, fn: () => circuitInsectStart(r) },
                 { label: "NOT NOW", sub: "MAYBE LATER", col: "#8aa0c8", fn: () => dialogueDismiss("circuit:suds") }
@@ -65616,7 +65534,7 @@ function circuitSudsTalk(r) {
     }
     if (!Q.rewardAt) {
         const n = circuitInsectCount(), left = CIRCUIT_INSECTS.filter(k => circuitInsectCaught().indexOf(k.id) < 0);
-        dialogueSay(circuitSpeaker(r), "How are they? " + n + " of " + CIRCUIT_INSECTS.length + " kinds so far. Still out there: " + left.map(k => k.name.toLowerCase()).join(", ") + ". Gently, now \\u2014 walk right up to one and it'll hop in the jar.", { key: "suds:quest:progress:" + n, group: "circuit:suds" });
+        dialogueSay(circuitSpeaker(r), "How are they? " + n + " of " + CIRCUIT_INSECTS.length + " kinds so far. Still out there: " + left.map(k => k.name.toLowerCase()).join(", ") + ". Gently, now \u2014 walk right up to one and it'll hop in the jar.", { key: "suds:quest:progress:" + n, group: "circuit:suds" });
         return true;
     }
     return false;
@@ -65628,7 +65546,7 @@ function circuitInsectStart(r) {
     Q.startedAt = Math.max(1, typeof techClock === "number" ? techClock : (typeof frame === "number" ? frame : 1));
     circuitInsectPlace();
     if (r && typeof dialogueSay === "function")
-        dialogueSay(circuitSpeaker(r), "Thank you! Six kinds, one of each: " + CIRCUIT_INSECTS.map(k => k.name.toLowerCase()).join(", ") + ". They're in the wet rooms \\u2014 your quest box knows where. I'll keep the water pure while you look.", { key: "suds:quest:started", group: "circuit:suds", now: true });
+        dialogueSay(circuitSpeaker(r), "Thank you! Six kinds, one of each: " + CIRCUIT_INSECTS.map(k => k.name.toLowerCase()).join(", ") + ". They're in the wet rooms \u2014 your quest box knows where. I'll keep the water pure while you look.", { key: "suds:quest:started", group: "circuit:suds", now: true });
     if (typeof facilitySaveWrite === "function")
         facilitySaveWrite();
     return true;
@@ -65647,7 +65565,7 @@ function circuitInsectReward(r, kind) {
         return false;
     if (!kind) {
         const kinds = [["element", "ELEMENT CARDS"], ["subclass", "SPECIES CARDS"], ["class", "CLASS CARDS"], ["tactic", "TACTIC EQUIPMENT"]];
-        dialogueSay(circuitSpeaker(r), "Every kind, safe and sound \\u2014 look at them glow. The water's pure and the wildlife survives another day, thanks to you. Choose a first-tier equipment card: which sort?", { key: "suds:quest:reward", group: "circuit:suds", hold: true, now: true, choices: kinds.filter(([k]) => circuitInsectRewardCards(k).length).map(([k, label]) => ({ label, sub: circuitInsectRewardCards(k).length + " FIRST-TIER CARDS", col: r.col, fn: () => circuitInsectReward(r, k) })) });
+        dialogueSay(circuitSpeaker(r), "Every kind, safe and sound \u2014 look at them glow. The water's pure and the wildlife survives another day, thanks to you. Choose a first-tier equipment card: which sort?", { key: "suds:quest:reward", group: "circuit:suds", hold: true, now: true, choices: kinds.filter(([k]) => circuitInsectRewardCards(k).length).map(([k, label]) => ({ label, sub: circuitInsectRewardCards(k).length + " FIRST-TIER CARDS", col: r.col, fn: () => circuitInsectReward(r, k) })) });
         return true;
     }
     const cards = circuitInsectRewardCards(kind);
@@ -65665,7 +65583,7 @@ function circuitInsectRewardChoose(r, id) {
         equipGrant(id);
     circuitInsectPlace();
     if (r && typeof dialogueSay === "function")
-        dialogueSay(circuitSpeaker(r), c.name + " \\u2014 a fine choice. It's in your collection now. Thank you for keeping them safe; I'll let them go by the clean water tonight.", { key: "suds:quest:rewarded", group: "circuit:suds", now: true });
+        dialogueSay(circuitSpeaker(r), c.name + " \u2014 a fine choice. It's in your collection now. Thank you for keeping them safe; I'll let them go by the clean water tonight.", { key: "suds:quest:rewarded", group: "circuit:suds", now: true });
     if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas)
         floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 100, text: "EQUIPMENT CARD · " + c.name, color: "#d9b8ff", life: 180, vy: -0.12, size: 15 });
     if (typeof facilitySaveWrite === "function")

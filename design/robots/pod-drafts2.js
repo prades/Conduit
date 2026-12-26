@@ -1,0 +1,52 @@
+// DIVEPOD, round 2 (docs/WATER-LINE.md §2b). The owner, 2026-12-26, of round 1 (sub-drafts.js): "I don't like any of the cartoonish looking a dive pods it just needs to look more sleek like an apple product".
+// So: one seamless shell in white ceramic or satin aluminium, black glass set flush, hairline joints, nothing stuck on. Kept from the owner's sketch: a little submarine drone, the blue crystal at its front, round
+// windows on its sides, a line round its middle, short legs or fins under it, bubbles out of its rear. Drafts, nothing in the game loads this file; the shapes, sizes and finishes are the agent's.
+const POD_KIT2 = (T, acc) => {
+  const K = SUB_KIT(T, acc), { std, glow, at, noInk } = K, sg = v => v < 0 ? -1 : 1, pw = (v, p) => Math.pow(Math.abs(v), p);
+  const M = { ceramic: std('#f4f6f8', 0.0, 0.2), alu: std('#dfe4ea', 0.6, 0.34), aluDk: std('#8d949c', 0.9, 0.3), glass: std('#05070b', 0.2, 0.06), seam: std('#39414b', 0.1, 0.6), blueLt: glow('#4fb0ff', 1.15), dim: std('#2a3540', 0.3, 0.3) };
+  // a smooth shell: a rounded box that is all one curve (a superellipsoid), its front, back, top and bottom each as long as wished
+  const shell = S => { const R = (x, y, z) => [S.x, y > 0 ? S.t : S.b, z > 0 ? S.f : S.r], k = (S.p || 2.6), on = (x, y, z) => { const r = R(x, y, z), d = Math.pow(pw(x / r[0], k) + pw(y / r[1], k) + pw(z / r[2], k), -1 / k); return [x * d, y * d, z * d]; };
+    const nor = (x, y, z) => { const r = R(x, y, z); return new T.Vector3(sg(x) * pw(x / r[0], k - 1) / r[0], sg(y) * pw(y / r[1], k - 1) / r[1], sg(z) * pw(z / r[2], k - 1) / r[2]).normalize(); };
+    const body = (m, keep) => { const g = new T.SphereGeometry(1, 72, 48), p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) { let [x, y, z] = on(p.getX(i) || 1e-6, p.getY(i) || 1e-6, p.getZ(i) || 1e-6); if (keep) { const c = keep; if (c[0] > 0 ? y < c[1] : y > c[1]) { y = c[1]; const r = R(x, y, z), u = Math.pow(Math.max(0, 1 - pw(y / r[1], k)), 1 / k), e = Math.hypot(x, z) || 1, d = u * Math.pow(pw(x / e / r[0], k) + pw(z / e / r[2], k), -1 / k); x = x / e * d; z = z / e * d; } } const v = nor(x, y, z); p.setXYZ(i, x, y, z); n.setXYZ(i, v.x, v.y, v.z); } return new T.Mesh(g, m); };
+    // flush panes laid on the shell: a soft-cornered shape (hw x hh, corner power q) round (cx, cy) on the front, the back or a side, lifted a hair off it
+    const pane = (face, cx, cy, hw, hh, q, m, lift, a0) => { const N = 48, L = 10, P = [], Q = [], I = []; const put = (u, v) => { let x, y, z; if (face === 'side') { z = u * S.f; y = v; const r = R(1, y, z); x = r[0] * Math.pow(Math.max(0, 1 - pw(y / r[1], k) - pw(z / r[2], k)), 1 / k); } else { x = u; y = v; const s = face === 'back' ? -1 : 1, r = R(x, y, s); z = s * r[2] * Math.pow(Math.max(0, 1 - pw(x / r[0], k) - pw(y / r[1], k)), 1 / k); } const n = nor(x || 1e-6, y || 1e-6, z || 1e-6), l = lift || 0.002; P.push(x + n.x * l, y + n.y * l, z + n.z * l); Q.push(n.x, n.y, n.z); };
+      const sc = face === 'side' ? 1 / S.f : 1; put(cx, cy); for (let l = 1; l <= L; l++) for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2 + (a0 || 0), c = Math.cos(a), s = Math.sin(a), d = Math.pow(pw(c, q) + pw(s, q), -1 / q) * l / L; put(cx + c * d * hw * sc, cy + s * d * hh); }
+      for (let i = 0; i < N; i++) I.push(0, 1 + i, 1 + (i + 1) % N); for (let l = 1; l < L; l++) for (let i = 0; i < N; i++) { const a = 1 + (l - 1) * N + i, b = 1 + (l - 1) * N + (i + 1) % N, c = a + N, d = b + N; I.push(a, c, b, b, c, d); }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(Q, 3)); g.setIndex(I); const o = noInk(new T.Mesh(g, m)); const mm = o.material; if (mm.side !== T.DoubleSide) mm.side = T.DoubleSide; return o; };
+    // a line round it, at height y
+    const line = (y, w, m) => { const V = []; for (let i = 0; i < 96; i++) { const a = i / 96 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), r = R(c, y, s), u = Math.pow(Math.max(0, 1 - pw(y / r[1], k)), 1 / k), d = u * Math.pow(pw(c / r[0], k) + pw(s / r[2], k), -1 / k); V.push(new T.Vector3(c * d, y, s * d)); } return noInk(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(V, true), 160, w, 6, true), m)); };
+    return { body, pane, line, on, nor, S }; };
+  // the blue crystal seen through the glass: a cut diamond, four facets, lying flush and lit
+  const gem = (sh, cy, w, h, lift) => { const g = new T.Group(), z = (x, y) => { const s = sh.S, k = s.p || 2.6, r = y > 0 ? s.t : s.b; return s.f * Math.pow(Math.max(0, 1 - pw(x / s.x, k) - pw(y / r, k)), 1 / k); }, pt = (x, y, l) => [x, y, z(x, y) + l]; const C = pt(0, cy, lift + 0.005), A = [pt(0, cy + h, lift), pt(w, cy, lift), pt(0, cy - h, lift), pt(-w, cy, lift)], col = ['#5fb4ff', '#2f7dff', '#1b4fe8', '#3f97ff'];
+    for (let i = 0; i < 4; i++) { const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute([...C, ...A[(i + 1) % 4], ...A[i]], 3)); q.computeVertexNormals(); const m = glow(col[i], 1.05); m.side = T.DoubleSide; g.add(noInk(new T.Mesh(q, m))); } return g; };
+  return { ...K, M, shell, gem };
+};
+// A · THE PEBBLE: a smooth white ceramic pebble, a black glass face set flush with the crystal lit behind it, one hairline joint, two glass dots a side, three tiny feet
+function podPebble(T, acc) {
+  const K = POD_KIT2(T, acc), { M, at, ball, ring } = K, holder = new T.Group(), b = new T.Group(), cores = []; holder.add(b); const s = K.shell({ x: 0.275, t: 0.245, b: 0.215, f: 0.33, r: 0.37, p: 2.45 });
+  b.add(s.body(M.ceramic)); b.add(s.line(-0.075, 0.0035, M.seam)); b.add(s.pane('front', 0, 0.025, 0.185, 0.135, 3.2, M.glass, 0.003)); b.add(K.gem(s, 0.025, 0.05, 0.075, 0.014));
+  for (const sx of [1, -1]) { const g = new T.Group(); g.scale.x = sx; b.add(g); for (const z of [0.02, -0.14]) { g.add(s.pane('side', z / 0.33, 0.055, 0.033, 0.033, 2, M.glass, 0.003)); const l = s.pane('side', z / 0.33, 0.055, 0.017, 0.017, 2, M.blueLt, 0.005); g.add(l); cores.push(l); } }
+  for (const [x, z] of [[-0.12, 0.09], [0.12, 0.09], [0, -0.17]]) { const f = ball(1, M.ceramic, 20); f.scale.set(0.032, 0.05, 0.045); f.rotation.x = -0.4; b.add(at(f, x, -0.215, z)); }
+  b.add(at(ring(0.045, 0.009, M.alu, 30), 0, 0.04, -0.366)); b.add(s.pane('back', 0, 0.04, 0.04, 0.04, 2, M.glass, 0.003)); const bub = K.bubbles(b, 6, [0, 0.05, -0.4], 0.026);
+  return K.finish(holder, cores, f => { b.position.y = 0.4 + Math.sin(f / 30) * 0.022; b.rotation.x = Math.sin(f / 43) * 0.04; bub(f); }, M.blueLt, M.dim);
+}
+// B · THE DROP: a long drop of satin aluminium, its whole nose one piece of black glass with the crystal in it, a thin line of blue light round it, three slim blades swept back
+function podDrop(T, acc) {
+  const K = POD_KIT2(T, acc), { M, at, ring } = K, holder = new T.Group(), b = new T.Group(), cores = []; holder.add(b); const s = K.shell({ x: 0.235, t: 0.22, b: 0.2, f: 0.3, r: 0.5, p: 2.15 });
+  const h = K.hull([[-0.4, 0.05], [-0.385, 0.085], [-0.28, 0.175], [-0.12, 0.24], [0.04, 0.262], [0.15, 0.248]], M.alu, 1, 0.94); b.add(h); const n = K.hull([[0.15, 0.246], [0.24, 0.2], [0.305, 0.12], [0.332, 0.004]], M.glass, 1, 0.94); b.add(n); const ch = ring(0.2485, 0.0045, M.ceramic, 60); ch.scale.y = 0.94; b.add(K.noInk(at(ch, 0, 0, 0.15)));
+  const cr = K.crystal(0.05, 0.075, 0.02); cr.material = cr.material.clone(); cr.material.emissiveIntensity = 1.1; b.add(K.noInk(at(cr, 0, 0.035, 0.332))); cr.rotation.x = -0.24; const l = K.noInk(ring(0.2575, 0.0055, M.blueLt, 60)); l.scale.y = 0.94; b.add(at(l, 0, 0, -0.03)); cores.push(l);
+  for (const sx of [-1, 1]) for (const z of [0.075, -0.13]) { const R = h.rAt(z), d = K.noInk(new T.Mesh(new T.CircleGeometry(0.027, 28), M.glass)); d.position.set(sx * R * 0.985, 0.055, z); d.rotation.y = sx * (Math.PI / 2 + (z < 0 ? 0.28 : 0.0)); d.translateZ(0.004); b.add(d); const i = K.noInk(new T.Mesh(new T.CircleGeometry(0.012, 20), M.blueLt)); i.position.copy(d.position); i.rotation.copy(d.rotation); i.translateZ(0.003); b.add(i); cores.push(i); }
+  for (const a of [Math.PI / 2, -0.52, Math.PI + 0.52]) { const f = K.fin([[0.02, 0.06], [0.09, -0.03], [0.115, -0.085], [0.09, -0.095], [0.02, -0.06]], 0.012, M.alu), g = new T.Group(); f.rotation.x = Math.PI / 2; f.position.x = 0.12; g.rotation.z = a; g.position.z = -0.25; g.add(f); b.add(g); }
+  b.add(at(ring(0.053, 0.008, M.aluDk, 30), 0, 0, -0.402)); b.add(at(K.noInk(new T.Mesh(new T.CircleGeometry(0.05, 26), M.glass)), 0, 0, -0.404)); M.glass.side = T.DoubleSide; const bub = K.bubbles(b, 6, [0, 0.02, -0.44], 0.024);
+  return K.finish(holder, cores, f => { b.position.y = 0.42 + Math.sin(f / 32) * 0.022; b.rotation.x = Math.sin(f / 46) * 0.05; bub(f); }, M.blueLt, M.dim);
+}
+// C · THE PUCK: low and soft-cornered: a white ceramic top on an aluminium base, a band of black glass right round the middle with the crystal in it, a ring of light underneath, a grille of tiny holes for the bubbles
+function podPuck(T, acc) {
+  const K = POD_KIT2(T, acc), { M, at, ring } = K, holder = new T.Group(), b = new T.Group(), cores = []; holder.add(b); const s = K.shell({ x: 0.31, t: 0.2, b: 0.17, f: 0.33, r: 0.33, p: 3.1 });
+  b.add(s.body(M.ceramic, [1, 0.034])); b.add(s.body(M.alu, [-1, -0.058])); const mid = K.shell({ x: 0.302, t: 0.17, b: 0.14, f: 0.322, r: 0.322, p: 3.1 }); b.add(mid.body(M.glass)); b.add(s.line(0.034, 0.0045, M.aluDk)); b.add(s.line(-0.058, 0.0045, M.aluDk));
+  b.add(K.gem(s, -0.01, 0.045, 0.066, 0.004)); for (const sx of [1, -1]) { const g = new T.Group(); g.scale.x = sx; b.add(g); for (const z of [0.09, -0.09]) { const l = s.pane('side', z / 0.33, -0.012, 0.018, 0.018, 2, M.blueLt, 0.002); g.add(l); cores.push(l); } }
+  const un = K.noInk(ring(0.17, 0.012, M.blueLt, 48)); un.rotation.x = Math.PI / 2; b.add(at(un, 0, -0.172, 0)); cores.push(un); for (const [x, z] of [[-0.16, 0.13], [0.16, 0.13], [0, -0.2]]) { const f = K.cyl(0.02, 0.014, 0.05, M.alu, 18); b.add(at(f, x, -0.175, z)); }
+  for (let i = -3; i <= 3; i++) for (let j = -1; j <= 1; j++) b.add(s.pane('back', i * 0.026, 0.095 + j * 0.024, 0.0075, 0.0075, 2, M.seam, 0.003)); const bub = K.bubbles(b, 7, [0, 0.1, -0.35], 0.022);
+  return K.finish(holder, cores, f => { b.position.y = 0.36 + Math.sin(f / 30) * 0.024; b.rotation.z = Math.sin(f / 41) * 0.035; bub(f); }, M.blueLt, M.dim);
+}
+Object.assign(SUB_DRAFTS, { pebble: podPebble, drop: podDrop, puck: podPuck });

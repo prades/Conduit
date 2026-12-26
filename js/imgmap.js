@@ -212,6 +212,7 @@ const IMG_MAP = {
     "img/hud/robot-carrier-accent.png": "img/hud/robot-carrier-accent.webp?v=7654af80",
     "img/hud/robot-carrier.png": "img/hud/robot-carrier.webp?v=7966ba5a",
     "img/hud/robot-gravel.png": "img/hud/robot-gravel.webp?v=0dd4bdf9",
+    "img/hud/robot-suds.png": "img/hud/robot-suds.webp?v=7a086d82",
     "img/props/bridge.png": "img/props/bridge.webp?v=34076fb3",
     "img/props/cargo.png": "img/props/cargo.webp?v=961c18f8",
     "img/props/casino.png": "img/props/casino.webp?v=e74bb27c",

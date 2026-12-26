@@ -1,13 +1,15 @@
 // SUDS'S AND DIVEPOD'S DRAFTS (design/robots/sub-drafts.js), a review sheet each: front, side and back, one hex tile under it, with the ink line the game draws. Made from design/robots/render-gravel.js.
-//   node design/robots/render-subs.js <out-dir> [K] [round]
+//   node design/robots/render-subs.js <out-dir> [K] [round: 1, 2 (DIVEPOD only)]
+//   node design/robots/render-subs.js img/hud 4 portrait   (SUDS's picture in the talking box and on the VS page, img/hud/robot-suds.png, from the game's own body, view3d/robot.js view3dSuds)
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/node22/lib/node_modules/playwright'); } })();
 const fs = require('fs'), path = require('path');
 const [OUTDIR, KARG, ROUND] = process.argv.slice(2), K = +KARG || 4, REPO = path.join(__dirname, '..', '..');
 const rd = f => fs.readFileSync(path.join(REPO, f), 'utf8');
 const PX = 60 / Math.sin(Math.PI / 4), UH = PX * Math.cos(Math.asin(0.5));
-const SUDS = '#2f8cff', SHEETS = [
+const SUDS = '#2f8cff', ROUNDS = { 1: [
   { file: 'suds-drafts.png', title: 'SUDS, the WATER robot: three submarines to pick from (no face, no eyes)', shots: [['trip', SUDS, 'SUDS A \u00b7 THE FIELD TRIP'], ['diver', SUDS, 'SUDS B \u00b7 THE DEEP DIVER'], ['rocket', SUDS, 'SUDS C \u00b7 THE SEA ROCKET']] },
-  { file: 'divepod-drafts.png', zoom: 1.42, title: 'DIVEPOD, the water Technician: three cuter bodies to pick from', shots: [['bowl', SUDS, 'DIVEPOD A \u00b7 THE FISHBOWL'], ['peeker', SUDS, 'DIVEPOD B \u00b7 THE PEEKER'], ['helmet', SUDS, 'DIVEPOD C \u00b7 THE LITTLE DIVER']] }];
+  { file: 'divepod-drafts.png', zoom: 1.42, title: 'DIVEPOD, the water Technician: three cuter bodies to pick from', shots: [['bowl', SUDS, 'DIVEPOD A \u00b7 THE FISHBOWL'], ['peeker', SUDS, 'DIVEPOD B \u00b7 THE PEEKER'], ['helmet', SUDS, 'DIVEPOD C \u00b7 THE LITTLE DIVER']] }],
+  2: [{ file: 'divepod-drafts2.png', zoom: 1.42, ink: 0.0045, studio: true, title: 'DIVEPOD, round 2: sleek, seamless, nothing cartoony', shots: [['pebble', SUDS, 'DIVEPOD A \u00b7 THE PEBBLE'], ['drop', SUDS, 'DIVEPOD B \u00b7 THE DROP'], ['puck', SUDS, 'DIVEPOD C \u00b7 THE PUCK']] }] }, SHEETS = ROUND === 'portrait' ? 'portrait' : ROUNDS[ROUND || 1];
 const page = `<!doctype html><html><body style="margin:0;background:#10151d"><script src="three.min.js"></script><script>
 window.__render = async function (SHEETS, PX0, UH0, K) {
   const PX = PX0, UH = UH0;
@@ -18,13 +20,15 @@ window.__render = async function (SHEETS, PX0, UH0, K) {
   const PROPS = {};
   ${rd('design/props/models/_style.js')}
   ${rd('design/robots/sub-drafts.js')}
+  ${rd('design/robots/pod-drafts2.js')}
+  ${rd('view3d/robot.js')}
   const elev = Math.asin(0.5), D = 40, CW = 150 * K, CH = 150 * K, S = PX * K;
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, premultipliedAlpha: false });
   renderer.setPixelRatio(1); renderer.setSize(CW, CH, false); renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.6; renderer.setClearColor(0x000000, 0);
   const es = new T.Scene(); es.background = new T.Color(0x020203); es.add(new T.Mesh(new T.BoxGeometry(20, 20, 20), new T.MeshBasicMaterial({ color: 0x0a0c10, side: T.BackSide })));
   const soft = (w, h, x, y, z, c, ry) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: c, side: T.DoubleSide })); m.position.set(x, y, z); m.rotation.set(0, ry || 0, 0); es.add(m); };
   soft(3, 4, 9, 2, 2, 0x8a9bb0, -PI / 2); soft(2, 4, -9, 2, -3, 0x3c5478, PI / 2); soft(6, 1.2, 0, 2.5, 9, 0x5a6678, PI);
-  const env = new T.PMREMGenerator(renderer).fromScene(es, 0.03).texture;
+  soft(5, 3, -2, 8, 6, 0xc8d4e2, 0); soft(0.6, 7, 6, 3, 7, 0xffffff, -2.4); const env = new T.PMREMGenerator(renderer).fromScene(es, 0.03).texture;
   const floorM = new T.MeshStandardMaterial({ color: new T.Color('#3a4656').convertSRGBToLinear(), roughness: 0.8, metalness: 0.1 }), lineM = new T.MeshBasicMaterial({ color: 0x6f8aa8 });
   const hexShape = (r) => { const s = new T.Shape(); for (let i = 0; i < 6; i++) { const a = i * PI / 3; i ? s.lineTo(Math.sin(a) * r, Math.cos(a) * r) : s.moveTo(Math.sin(a) * r, Math.cos(a) * r); } s.closePath(); return s; };
   function floor(kind) {   // the hexes it stands on (one, two along x, or a block for the stairs); for a corner piece, the floor's corner and its two walls
@@ -42,9 +46,9 @@ window.__render = async function (SHEETS, PX0, UH0, K) {
     return g;
   }
   // the ink line, as the game's frame has it: each solid part again, a little fatter, seen from inside
-  const INK = new T.ShaderMaterial({ side: T.BackSide, vertexShader: 'void main(){ vec4 p = modelViewMatrix * vec4(position, 1.0); p.xyz += normalize(normalMatrix * normal) * 0.0085; gl_Position = projectionMatrix * p; }', fragmentShader: 'void main(){ gl_FragColor = vec4(0.035, 0.07, 0.11, 1.0); }' });
+  const INK = new T.ShaderMaterial({ side: T.BackSide, uniforms: { uW: { value: 0.0085 } }, vertexShader: 'uniform float uW; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.0); p.xyz += normalize(normalMatrix * normal) * uW; gl_Position = projectionMatrix * p; }', fragmentShader: 'void main(){ gl_FragColor = vec4(0.035, 0.07, 0.11, 1.0); }' });
   const inkOn = R => { const L = []; R.traverse(o => { if (o.isMesh && !o.userData.noInk && !o.material.transparent) L.push(o); }); for (const o of L) o.add(new T.Mesh(o.geometry, INK)); };
-  function shot(type, acc, turn, zoom) {
+  function shot(type, acc, turn, sh) { const zoom = sh.zoom; INK.uniforms.uW.value = sh.ink || 0.0085;
     const scene = new T.Scene(); scene.environment = env;
     scene.add(new T.HemisphereLight(0x7f8ea3, 0x050505, 0.5));
     const key = new T.DirectionalLight(0xfff1e2, 2.4); key.position.set(3, 6, 4); scene.add(key);
@@ -56,12 +60,15 @@ window.__render = async function (SHEETS, PX0, UH0, K) {
     renderer.render(scene, cam); const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; cv.getContext('2d').drawImage(renderer.domElement, 0, 0); return cv;
   }
   const out = {};
+  if (SHEETS === 'portrait') { const N = 320, B0 = view3dSuds(T, '#2f8cff'), scene = new T.Scene(), R = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, premultipliedAlpha: false }); R.setSize(N * 2, N * 2, false); R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 0.62; R.setClearColor(0, 0);
+    scene.environment = new T.PMREMGenerator(R).fromScene(es, 0.03).texture; scene.add(new T.HemisphereLight(0x8f9eb3, 0x101010, 0.6)); const key = new T.DirectionalLight(0xfff1e2, 2.4); key.position.set(2, 5, 6); scene.add(key); const rim = new T.DirectionalLight(0x6c8cff, 1.2); rim.position.set(-5, 1.5, 1); scene.add(rim);
+    inkOn(B0.holder); B0.setFull(3); B0.tick(118); B0.holder.rotation.y = 0.32; scene.add(B0.holder); const h = 0.66, cam = new T.OrthographicCamera(-h, h, h, -h, 0.1, 50); cam.position.set(0, 3.6, 9); cam.lookAt(0, 0.51, 0); R.render(scene, cam); const cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(R.domElement, 0, 0, N, N); return { 'robot-suds.png': cv.toDataURL('image/png') }; }
   for (const sh of SHEETS) {
     const cols = sh.shots.length, rows = 3, PAD = 24, TOP = 70, LAB = 34, W = PAD + cols * (CW + PAD), H = TOP + rows * (CH + LAB + PAD), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
     g.fillStyle = '#10151d'; g.fillRect(0, 0, W, H); g.fillStyle = '#ffffff'; g.font = 'bold 30px DejaVu Sans, sans-serif'; g.fillText(sh.title, PAD, 46);
     sh.shots.forEach((p, i) => { for (let r = 0; r < rows; r++) { const x = PAD + i * (CW + PAD), y = TOP + r * (CH + LAB + PAD);
       g.fillStyle = '#161d28'; g.fillRect(x, y, CW, CH + LAB); g.strokeStyle = '#2a3546'; g.lineWidth = 2; g.strokeRect(x, y, CW, CH + LAB);
-      g.drawImage(shot(p[0], p[1], [0.42, -0.78, PI * 1.05][r], sh.zoom), x, y);
+      g.drawImage(shot(p[0], p[1], [0.42, -0.78, PI * 1.05][r], sh), x, y);
       g.font = 'bold 20px DejaVu Sans, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#ffe37a'; g.fillText(p[2] + [' · front', ' · side', ' · back'][r], x + CW / 2, y + CH + 22); g.textAlign = 'left'; } });
     out[sh.file] = cv.toDataURL('image/png');
   }
