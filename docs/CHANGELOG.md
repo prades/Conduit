@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17vj` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · A FOLLOWER'S PORTFOLIO CARD (behind `?uniform`)
+- **The owner:** "I just don't like the look of that window anymore. Let's do an interview about it"; by question box: "The creature itself", "Fitted blocks", "Its attacks", "Like a card", "Its dice effect", "Small emblems", "Tap anywhere on its tile", "Show only the ones that work", "A MOVE card beside its attacks", "Same as tapping its tile"; and the idea of a tile that "expands to that creatures portfolio".
+- **Built, behind `?uniform` only:** a picked follower's portfolio card beside its tile, and with it its attack cards, a MOVE card and the hand's cards it can use, together. `UI-STYLE.md`. The players' game is as it was.
+- **Not verified:** on an iPad; the MOVE card dragged by a finger; a hand of twelve cards together (six attacks and MOVE and block, six of the hand) is tight.
+
 ### Build `2026-11-17vi` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE UNIFORM BATTLE SCREEN, STEP 6, THE HAND (behind `?uniform`)
 - **The owner:** "up to 7 cards, maybe 8. So make sure you're smashing the cards in [...] stretch from the left side roster window all the way to the right side of the screen"; of the two emblems, "that might need to move up".
 - **Built, behind `?uniform` only:** the hand from your column to the screen's right edge, every card one size, side by side while there is room and pressed together when long, a slight fan; FORFEIT and END TURN over its right end; the hand presses closer to clear one of yours' pop-out. `UI-STYLE.md`. Every step of the build is in. The players' game is as it was.

@@ -61,9 +61,8 @@ function uniBlock(c, f, name, foe, tags, tile) {
     if (tags && tags.length) h += '<i class="un-tab' + (tags[0].line ? " charged" : "") + (tags[0].ord ? " ord" : "") + '">' + _cfEsc(tags.slice(0, tags[0].ord ? 1 : 2).map(t => t.tag).join(" \u00b7 ")) + "</i>";
     c.innerHTML = h;
     const pic = c.querySelector(".un-pic"); if (pic) pic.appendChild(_uniPic(f, tile || 0));
-    { const hx = c.querySelector(".un-hex"), tap = foe ? c : hx;   // (STEP 5: its pop-out by a tap on its picture; an enemy creature's by a tap anywhere on its block)
-      if (hx && !foe) hx.addEventListener("pointerdown", ev => ev.stopPropagation());   // (not the plate's press: it is not lifted to MOVE from its picture)
-      if (tap) { tap.classList.add("un-tap"); tap.addEventListener("click", ev => { if (ev.target && ev.target.closest && ev.target.closest(".dice-chip")) return; ev.preventDefault(); ev.stopPropagation(); uniUnitPop(f, !!foe); }); } }
+    if (foe) { c.classList.add("un-tap"); c.addEventListener("click", ev => { if (ev.target && ev.target.closest && ev.target.closest(".dice-chip")) return; ev.preventDefault(); ev.stopPropagation(); uniUnitPop(f, true); }); }   // (an enemy creature's card: a tap anywhere on its block)
+    else c.addEventListener("click", ev => { if (ev.target && ev.target.closest && ev.target.closest(".dice-chip, .cf-reset")) return; const was = _uniPicked; setTimeout(() => { if (was === f) uniPortfolioTap(f); }, 0); });   // (one of yours: its tile's tap picks it, the game's, and its card opens with the pick, _uniPortfolio; picked already, the tap opens or shuts its card)
     const d = c.querySelector(".un-die"); if (d) {   // its die: the button the plate had (a tap inspects it, js/dicecore.js), its live face by name, the shorthand
         const chip = typeof diceChipButton === "function" ? diceChipButton(f, "cf-dice") : null; if (chip) { chip.classList.add("un-dice"); d.appendChild(chip); }
         const live = typeof diceLiveFaces === "function" ? diceLiveFaces(f)[0] : null;
@@ -114,7 +113,8 @@ const UNI_LOG = { pop: 4 };   // (the pop-out's entries: the agent's; about two 
 let _uniPop = null;
 function uniPopOpen() { return _uniPop ? _uniPop.kind : ""; }   // (the tests read it)
 function uniPopClose() { const was = _uniPop; if (_uniPop && _uniPop.el && _uniPop.el.isConnected) _uniPop.el.remove(); _uniPop = null; if (was && /^unit:m/.test(was.kind)) _uniHandLay(); if (typeof document !== "undefined" && document.querySelectorAll) for (const e of document.querySelectorAll("#cbFan .un-sel")) e.classList.remove("un-sel"); if (typeof document !== "undefined" && document.removeEventListener) document.removeEventListener("pointerdown", _uniPopAway, true); }
-function _uniPopAway(ev) { const t = ev && ev.target; if (_uniPop && t && t.closest && (t.closest(".un-pop") || (_uniPop.from && _uniPop.from.contains(t)) || t.closest(".un-tap"))) return; uniPopClose(); }   // (a press anywhere else: away; on its block: the block's own tap decides)
+function _uniPopAway(ev) { const t = ev && ev.target; if (_uniPop && /^unit:m/.test(_uniPop.kind)) return;   // (one of yours' portfolio stays while you play its cards: its pick puts it away)
+    if (_uniPop && t && t.closest && (t.closest(".un-pop") || (_uniPop.from && _uniPop.from.contains(t)) || t.closest(".un-tap"))) return; uniPopClose(); }   // (a press anywhere else: away; on its block: the block's own tap decides)
 function uniPop(kind, from, fill) {
     const E = typeof _cbEls !== "undefined" ? _cbEls : null; if (!E || !E.scr) return null; const again = _uniPop && _uniPop.kind === kind; uniPopClose(); if (again) return null;
     const el = document.createElement("div"); el.className = "un-pop un-pop-" + kind; el.innerHTML = '<i class="un-pin" aria-hidden="true"></i><div class="un-popin"></div>'; E.scr.appendChild(el);
@@ -208,7 +208,12 @@ function uniLogToggle(ev) {
 // ITS PICTURE for one of yours (by question box: "Tap its picture"; the rest of its block picks it for orders as before) and by a tap anywhere on an enemy creature's block. One of yours' gems are
 // held and slid along their row in your planning to change which pays first, as on the old plate (js/cardbattle.js cardBattleEnergyMove: the first in the row pays first; a number under each);
 // one put on this round is ringed in gold (RESET gives it back). The pop-out stands beside its block and level with it on a straight pin; the hand moves aside for one of yours' (the owner: "push your cards to the side so that it has room").
-const UNI_UNIT = { w: 262, h: 176, gap: 30 };
+// ITS PORTFOLIO CARD (the owner's interview, 2026-12-26, docs/UI-STYLE.md "A follower's window as its portfolio card": "I just don't like the look of that window anymore"; it needs "The creature
+// itself", "Fitted blocks", "Its attacks"; its shape "Like a card"; the biggest thing on it "Its dice effect"; its buttons "Small emblems"): an upright card, its picture on top with its name on a
+// banner and two emblems in the corner (INFO, ITS DIE), its die's face the largest block, then fitted blocks: its health, its energy's gems, and its three attacks with their prices, lit when it
+// can pay. IT OPENS WHEN THE FOLLOWER IS PICKED, by a tap anywhere on its tile or on it in the fight ("Tap anywhere on its tile", "Same as tapping its tile"), and stays while you play its cards;
+// its tile again, or picking another, puts it away. An enemy creature's opens by a tap on its block, as before.
+const UNI_UNIT = { w: 236, h: 322, gap: 30 };
 function _uniUnitEl(u, foe) {   // its block on the page now (the shelf is made anew as the battle goes)
     if (typeof _cf === "undefined" || !_cf || !_cf.el) return null;
     if (foe) { const L = _uniFoeList(), i = L.indexOf(u), col = _uniFoes && _uniFoes.el && _uniFoes.el.isConnected ? _uniFoes.el : null; return col && i >= 0 ? col.querySelectorAll(".un-foe")[i] || null : null; }
@@ -236,7 +241,7 @@ function _uniUnitPlace(el, u, foe) {
 // ("push your cards to the side so that it has room"): while it is open the hand's room starts at the pop-out's right edge, so the cards press closer and clear it; back when it is put away.
 const UNI_HAND = { left: 344, right: 16, gap: 8, tilt: 3.5, drop: 8 };   // (left: js/cardfan.js CARD_FAN.left, your column and RESET; tilt, drop: the agent's)
 function uniHandBounds() {
-    const P = _uniPop, mine = !!P && /^unit:m/.test(P.kind) && P.el && P.el.isConnected && P.el.style, pr = mine ? (parseFloat(P.el.style.left) || 0) + UNI_UNIT.w + 14 : 0;
+    const P = _uniPop, mine = !!P && /^unit:m/.test(P.kind) && P.el && P.el.isConnected && P.el.style, pr = mine ? (parseFloat(P.el.style.left) || 0) + UNI_UNIT.w + 24 : 0;   /* (and room for the first card's turn) */
     return { left: Math.max(UNI_HAND.left, pr), right: UNI_HAND.right, gap: UNI_HAND.gap, tilt: UNI_HAND.tilt, drop: UNI_HAND.drop };
 }
 function _uniHandLay() { if (typeof _cfLayout === "function" && typeof _cf !== "undefined" && _cf && _cf.el) { try { _cfLayout(); } catch (e) {} } }   // (the hand laid out again: a pop-out came or went)
@@ -244,22 +249,36 @@ function _uniUnitFill(box, first, u, foe) {
     const dead = !u || u.dead || !(u.health > 0) || !_uniUnitEl(u, foe); if (dead) { uniPopClose(); return; }
     const en = foe ? (typeof circuitEnergyOf === "function" ? circuitEnergyOf(u) : []) : typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(u) : [], fresh = !foe && typeof cardBattleEnergyFresh === "function" ? cardBattleEnergyFresh(u) : [], K = typeof _cfCubs === "function" ? _cfCubs(u, en.length) : { sec: 0, ult: 0 };
     const live = typeof diceLiveFaces === "function" ? diceLiveFaces(u)[0] : null, hp = typeof _cbHpShown === "function" && !foe ? _cbHpShown(u.health) : Math.max(0, Math.round(u.health || 0)), mx = Math.max(1, Math.round(u.maxHealth || 1)), may = !foe && typeof _cfOrbMay === "function" && _cfOrbMay(u);
-    const key = [hp, mx, en.join(""), fresh.join(""), K.sec, K.ult, live ? live.face : "", may ? 1 : 0].join("|"), blk = _uniUnitEl(u, foe), at = blk ? (b => Math.round(b.left) + "," + Math.round(b.top))(blk.getBoundingClientRect()) : "";
-    if (_uniPop && _uniPop.el && _uniPop.el._unAt !== undefined && _uniPop.el._unAt !== at) _uniUnitPlace(_uniPop.el, u, foe);   // (its block moved: the pop-out and its pin with it)
+    let own = []; if (!foe) { try { own = (typeof cardBattleCards === "function" ? cardBattleCards(u) : []).filter(c => c && !c.hand && (c.kind === "basic" || c.kind === "move" || c.kind === "ult")); } catch (e) { own = []; } }
+    const key = [hp, mx, en.join(""), fresh.join(""), K.sec, K.ult, live ? live.face : "", may ? 1 : 0, own.map(c => c.kind + (c.ready ? 1 : 0)).join("")].join("|"), blk = _uniUnitEl(u, foe), at = blk ? (b => Math.round(b.left) + "," + Math.round(b.top))(blk.getBoundingClientRect()) : "";
+    if (_uniPop && _uniPop.el && _uniPop.el._unAt !== undefined && _uniPop.el._unAt !== at) _uniUnitPlace(_uniPop.el, u, foe);   // (its block moved: the card and its pin with it)
     if (blk && blk.classList && !blk.classList.contains("un-sel")) blk.classList.add("un-sel");
     if (!first && _uniPop && _uniPop.key === key) return; if (_uniPop) _uniPop.key = key; if (_uniGem) return;   // (a gem held: nothing made anew under the finger)
-    const role = u.isFollower || foe ? (u.role === "sniper" || u.role === "camper" ? u.role : "brawler") : null, fam = typeof diceCoreOf === "function" ? diceCoreOf(u).family : "", k = Math.max(0, Math.min(1, hp / mx));
-    let h = '<div class="un-uh">' + _cfEsc(_ulTitle(_cbLogName(u))) + (role ? " \u00b7 " + _cfEsc(_ulTitle(typeof roleLabel === "function" ? roleLabel(role) : role)) : "") + " \u00b7 LV " + (u.level || 1) + "</div>";
-    h += '<div class="un-ur"><b>HEALTH</b><i class="un-hpb' + (foe ? " foe" : k > CF_PLATE.mid ? "" : k > CF_PLATE.low ? " mid" : " low") + '"><u style="width:' + Math.round(k * 100) + '%"></u></i><span class="un-v">' + hp + " / " + mx + "</span></div>";
-    h += '<div class="un-ur un-en"><b>ENERGY</b><span class="un-gems' + (may ? " may" : "") + '">' + (en.length ? en.map((e, i) => '<i class="un-gemw' + (fresh.indexOf(i) >= 0 ? " new" : "") + '" data-n="' + i + '"><i class="un-gem" style="--e:' + _cfBankCol(e) + '">' + _cfBankIcon(e, 12) + "</i><small>" + (i + 1) + "</small></i>").join("") : '<em>none</em>') + '</span><span class="un-v">2ND ' + K.sec + " \u00b7 ULT " + K.ult + "</span></div>";
-    h += '<div class="un-ur un-dr"><b>DIE</b><span class="un-dslot"></span>' + (live ? '<span class="un-dn" style="color:' + (typeof diceFaceColor === "function" ? diceFaceColor(live.face, fam) : "#ffd97a") + '">' + _cfEsc(_ulTitle(String(typeof diceFaceLabel === "function" ? diceFaceLabel(live.face) : live.face).replace(" \u00b7 CLASS PAYOFF", ""))) + '</span><span class="un-v un-sh">' + uniShort(live.face) + "</span>" : '<span class="un-dn none">No roll yet</span>') + "</div>";
-    h += '<div class="un-ud">' + (live ? _cfEsc(live.face === "coil" && typeof _diceCoilNote === "function" ? _diceCoilNote(u) : (typeof DICE_FACES !== "undefined" && DICE_FACES[live.face] ? DICE_FACES[live.face].note : "")) : "Its die rolls with everyone's from round 3.") + "</div>";
-    h += '<div class="un-uf"><button type="button" class="un-popbtn" data-un="info">INFO</button><button type="button" class="un-popbtn" data-un="die">ITS DIE</button></div>';
+    const role = u.isFollower || foe ? (u.role === "sniper" || u.role === "camper" ? u.role : "brawler") : null, fam = typeof diceCoreOf === "function" ? diceCoreOf(u).family : "", k = Math.max(0, Math.min(1, hp / mx)), col = u.element && u.element !== "none" && typeof energyColor === "function" ? energyColor(u.element) : "#8fb4ff";
+    if (_uniPop && _uniPop.el && _uniPop.el.style) _uniPop.el.style.setProperty("--el", col);
+    let h = '<div class="un-pc-top"><span class="un-pc-pic"></span><div class="un-pc-emb"><button type="button" class="un-pc-eb" data-un="info" aria-label="Its sheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 11V17M12 7V7.2"/><circle cx="12" cy="12" r="9"/></svg></button><button type="button" class="un-pc-eb" data-un="die" aria-label="Its die"></button></div>';
+    h += '<div class="un-pc-name"><b>' + _cfEsc(_cbLogName(u)) + "</b><small>" + (role ? _cfEsc(typeof roleLabel === "function" ? roleLabel(role) : role) + " \u00b7 " : "") + "LV " + (u.level || 1) + "</small></div></div>";
+    h += '<div class="un-pc-die"><div class="un-pc-dh"><span class="un-dslot"></span>' + (live ? '<b style="color:' + (typeof diceFaceColor === "function" ? diceFaceColor(live.face, fam) : "#ffd97a") + '">' + _cfEsc(String(typeof diceFaceLabel === "function" ? diceFaceLabel(live.face) : live.face).replace(" \u00b7 CLASS PAYOFF", "")) + '</b><span class="un-sh">' + uniShort(live.face) + "</span>" : "<b>NO ROLL YET</b>") + "</div><p>" + (live ? _cfEsc(live.face === "coil" && typeof _diceCoilNote === "function" ? _diceCoilNote(u) : (typeof DICE_FACES !== "undefined" && DICE_FACES[live.face] ? DICE_FACES[live.face].note : "")) : "Its die rolls with everyone's from round 3.") + "</p></div>";
+    h += '<div class="un-pc-two"><div class="un-pc-blk"><small>HEALTH</small><i class="un-hpb' + (foe ? " foe" : k > CF_PLATE.mid ? "" : k > CF_PLATE.low ? " mid" : " low") + '"><u style="width:' + Math.round(k * 100) + '%"></u></i><b>' + hp + " / " + mx + '</b></div><div class="un-pc-blk"><small>ENERGY</small><span class="un-gems' + (may ? " may" : "") + '">' + (en.length ? en.map((e, i) => '<i class="un-gemw' + (fresh.indexOf(i) >= 0 ? " new" : "") + '" data-n="' + i + '"><i class="un-gem" style="--e:' + _cfBankCol(e) + '">' + _cfBankIcon(e, 12) + "</i><small>" + (i + 1) + "</small></i>").join("") : "<em>none</em>") + "</span></div></div>";
+    const atk = (lab, c, cost) => '<div class="un-pc-a' + ((c ? c.ready : en.length >= cost) ? " on" : "") + '"><small>' + lab + "</small><b>" + (c && c.name ? _cfEsc(String(c.name)) : "\u00a0") + "</b><i>" + (cost > 0 ? cost : "FREE") + "</i></div>", of = kind => own.find(c => c.kind === kind) || null;
+    h += '<div class="un-pc-atk">' + atk("BASIC", of("basic"), 0) + atk("2ND", of("move"), K.sec) + atk("ULT", of("ult"), K.ult) + "</div>";
     box.innerHTML = h;
-    { const sl = box.querySelector(".un-dslot"), cv = document.createElement("canvas"); cv.width = cv.height = 64; try { if (typeof _diceIcon === "function") _diceIcon(cv.getContext("2d"), u, live ? live.face : diceCoreOf(u).fam.signature); } catch (e) {} if (sl) sl.appendChild(cv); }
-    for (const b of box.querySelectorAll(".un-popbtn")) b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); const w = b.getAttribute("data-un"); uniPopClose(); if (w === "info" && typeof unitInfoOpen === "function") unitInfoOpen(u); else if (w === "die" && typeof diceOpenPanel === "function") diceOpenPanel(u); });
+    { const sl = box.querySelector(".un-dslot"), cv = document.createElement("canvas"); cv.width = cv.height = 96; try { if (typeof _diceIcon === "function") _diceIcon(cv.getContext("2d"), u, live ? live.face : diceCoreOf(u).fam.signature); } catch (e) {} if (sl) sl.appendChild(cv);
+      const db = box.querySelector('.un-pc-eb[data-un="die"]'), c2 = document.createElement("canvas"); c2.width = c2.height = 64; try { if (typeof _diceIcon === "function") _diceIcon(c2.getContext("2d"), u, diceCoreOf(u).fam.signature); } catch (e) {} if (db) db.appendChild(c2);
+      const pic = box.querySelector(".un-pc-pic"); if (pic) { const pc = typeof _drPicture === "function" ? _drPicture(u) : document.createElement("canvas"); pc.className = ""; pic.appendChild(pc); } }
+    for (const b of box.querySelectorAll(".un-pc-eb")) b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); const w = b.getAttribute("data-un"); if (w === "info" && typeof unitInfoOpen === "function") unitInfoOpen(u); else if (w === "die" && typeof diceOpenPanel === "function") diceOpenPanel(u); });
     if (may) for (const g of box.querySelectorAll(".un-gemw")) g.addEventListener("pointerdown", ev => _uniGemHold(ev, g, u));
 }
+// THE FOLLOWER PICKED HAS ITS PORTFOLIO OPEN (each frame, uniSync): picked by its tile or in the fight (js/cardbattle.js: the one whose cards are shown, _cbEls.popF), its card opens; another
+// picked, it changes; none, or the cube, it is put away. Its tile tapped while it is picked and its card away (put away by hand): the card again (uniPortfolioTap)
+let _uniPicked = null;
+function _uniPortfolio() {
+    const E = typeof _cbEls !== "undefined" ? _cbEls : null, you = typeof player !== "undefined" ? player : null, pf = E && E.popF && E.popF !== you && typeof _cbSquad === "function" && _cbSquad().indexOf(E.popF) >= 0 && E.end && E.end._on ? E.popF : null;
+    if (pf === _uniPicked) return; _uniPicked = pf;
+    if (!pf) { if (_uniPop && /^unit:m/.test(_uniPop.kind)) uniPopClose(); return; }
+    const kind = "unit:m" + (_cb.squad || []).indexOf(pf); if (!_uniPop || _uniPop.kind !== kind) uniUnitPop(pf, false);
+}
+function uniPortfolioTap(f) { if (!uniformOn() || !f || f !== _uniPicked) return; const kind = "unit:m" + (_cb.squad || []).indexOf(f); if (!_uniPop || _uniPop.kind !== kind) uniUnitPop(f, false); else uniPopClose(); }
 // A GEM HELD AND SLID ALONG ITS ROW (one of yours, in your planning): the others make room, and it is put where it is let go: the order they pay in
 let _uniGem = null;
 function _uniGemHold(ev, g, f) {
@@ -309,6 +328,7 @@ function uniSync() {
     if (!on || typeof _cf === "undefined" || !_cf || !_cf.el || typeof _cf.el.querySelector !== "function") return;
     try { uniFoes(); } catch (e) { /* the enemy's side: never the battle's fall */ }
     try { _uniActs(); } catch (e) { /* the two emblems */ }
+    try { _uniPortfolio(); } catch (e) { /* the picked follower's portfolio */ }
     { const E = typeof _cbEls !== "undefined" ? _cbEls : null, P = E && E.peek; if (P && !P._uni && typeof P.addEventListener === "function") { P._uni = true; P.addEventListener("click", uniLogToggle); P.setAttribute("role", "button"); P.setAttribute("aria-label", "Battle log"); }   // (BATTLE LOG's block takes a tap)
       if (P && P.classList) P.classList.toggle("open", (!!_uniPop && _uniPop.kind === "log") || (typeof cardBattleLogFull === "function" && cardBattleLogFull()));   // (its arrow turns while its window is open)
       if (_uniPop && _uniPop.el.isConnected) { if (typeof cardBattleActive === "function" && !cardBattleActive()) uniPopClose(); else _uniPop.fill(_uniPop.el.querySelector(".un-popin"), false); } }
