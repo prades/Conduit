@@ -4,9 +4,10 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### Build `2026-11-17vj` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · A FOLLOWER'S PORTFOLIO CARD (behind `?uniform`)
+### Build `2026-11-17vk` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · A FOLLOWER'S PORTFOLIO CARD (behind `?uniform`; first stamped `vj`)
 - **The owner:** "I just don't like the look of that window anymore. Let's do an interview about it"; by question box: "The creature itself", "Fitted blocks", "Its attacks", "Like a card", "Its dice effect", "Small emblems", "Tap anywhere on its tile", "Show only the ones that work", "A MOVE card beside its attacks", "Same as tapping its tile"; and the idea of a tile that "expands to that creatures portfolio".
 - **Built, behind `?uniform` only:** a picked follower's portfolio card beside its tile, and with it its attack cards, a MOVE card and the hand's cards it can use, together. `UI-STYLE.md`. The players' game is as it was.
+- **Then** (the owner: "slanted to match the direction of the slant on the roster [...] It needs icons, it needs less uniformity and more like modular chip design"): the card leans as the roster beside it, and its inside is chips of different shapes with icons.
 - **Not verified:** on an iPad; the MOVE card dragged by a finger; a hand of twelve cards together (six attacks and MOVE and block, six of the hand) is tight.
 
 ### Build `2026-11-17vi` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE UNIFORM BATTLE SCREEN, STEP 6, THE HAND (behind `?uniform`)
