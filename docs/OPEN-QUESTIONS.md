@@ -166,11 +166,11 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
-## The robots and DOUBLE EIGHT, the brand 88 (2026-12-26; `FACILITY-CIRCUIT.md` §2.13; built in `2026-11-17xr`)
+## The robots and DOUBLE EIGHT, the brand 88 (2026-12-26; `FACILITY-CIRCUIT.md` §2.13; built in `2026-11-17xu`)
 1. Every robot, or the arena's four only? (The agent's reading: every robot.) "Beat all of the followers in the arena, three times": the arena's four robots, three times each? (The agent's reading.)
 2. Weaker enough? Built with only 4 energy in the deck, so second attacks are rare and Ultimates rarer: about a fifth less damage over all nine (measured). Brak, the Ice and Toxic Carriers, SUDS and GRAVEL hardly change, since plain hits do most of their damage: should those come at a lower level until the tournament too?
 3. For the owner on the iPad: the deck's counts and when a robot plays each card (the agent's).
-4. DOUBLE EIGHT's eight budget cards (POKE, SHOVE, LUCKY SWING, BULK BUY, SNACK, HUDDLE, SPARE CHANGE, RAIN CHECK; branch `claude/start-game-project-HSh7Z`, not on main): should the robots play those too once they are in the game? They would make 13 cards of eleven kinds, not of three.
+4. DOUBLE EIGHT's eight budget cards (POKE, SHOVE, LUCKY SWING, BULK BUY, SNACK, HUDDLE, SPARE CHANGE, RAIN CHECK; in the game since `2026-11-17xt`): should the robots play those too, in place of some of the nine? More kinds of card, and a little stronger (POKE, LUCKY SWING and BULK BUY add damage).
 
 ## What you drag in a battle (build `2026-11-17xn`; `UI-STYLE.md`, What you drag in a battle)
 For the owner on the iPad: does the tile that lights now feel right; is the creature high enough over the finger to be seen; after it is let go, should it glide home and leave its glass copy on the hex chosen (built so, the agent's), or stay standing where it was put until the round plays?
