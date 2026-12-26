@@ -106,6 +106,13 @@ const rd = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
         ok(r.every(c => c >= 8 && c <= 15), 'cols ' + r.join()); ok(r[0] < r[r.length - 1], 'the dive does not run on: ' + r.join());
     });
 
+    group('every design number is one creature\'s alone (2026-12-26: AMBERLASH was given QUILLSTONE\'s No. 958, so the 3D view drew QUILLSTONE as AMBERLASH in builds 2026-11-17vl to vq)');
+    check('no two models in design/evolutions/forms*.js share a number', () => {
+        const dir = path.join(ROOT, 'design', 'evolutions'), at = {}, bad = [];
+        for (const f of fs.readdirSync(dir).filter(n => /^forms\d*(-core)?\.js$/.test(n))) for (const m of fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/^\s*(?:fx|f2)\((\d+)\s*,/gm)) { if (at[m[1]]) bad.push('No. ' + m[1] + ' in ' + at[m[1]] + ' and ' + f); at[m[1]] = f; }
+        ok(Object.keys(at).length > 100, 'too few models read: ' + Object.keys(at).length); same(bad.join('; '), '', 'numbers used twice');
+    });
+
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');
     failLoudExit(failures);
 })().catch(failLoudCatch);

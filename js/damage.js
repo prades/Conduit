@@ -80,6 +80,11 @@ const DMG_FORM = {
     dustjaw:    { main: "piercing", alt: "earthquake" },   // (FROM UNDER, its second attack: "Damages enemies from under", Earthquake: the owner, 2026-12-11; js/groundmoves.js)
     adobe:      { main: "elemental", alt: "earthquake" },   // (BOULDER, its second attack: "earthquake damage to tiles around it", the owner, 2026-12-11; js/groundmoves.js)
     dustfeeler: { main: "projectile" },
+    // THE ROCK LINE (docs/ROCK-LINE.md; the owner, 2026-12-26): GRINDSTONE's grinding chew Crushing, CAPSTONE's crystal beam Elemental, AMBERLASH's tongue whip Slashing. No `alt` until their second
+    // attacks are built (an alt reads as the main).
+    grindstone: { main: "crushing" },
+    capstone:   { main: "elemental", alt: "crushing" },   // (RING OF STONES: stones, Crushing; THE AGENT'S, PROVISIONAL)
+    amberlash:  { main: "slashing" },
 };
 // THE ULTIMATES' TYPES (the owner, 2026-12-20, of the evolve room: "Mention what type of damage the ultimate does"): the kinds of hit each form's Ultimate lands on enemies in a card battle,
 // as its own code has it (each Ultimate passes its hit to applyDamage itself: js/elements.js, js/cardults.js, js/groundmoves.js; DMG_HIT_SPECIAL is Elemental); [] for one that does no damage
@@ -90,6 +95,7 @@ const DMG_ULT = {
     hovershell: ["slashing", "elemental"], maw: [], rimestar: ["elemental"], igloo: ["elemental"], hammerslug: ["elemental"], voidstar: ["crushing"], mimic: ["crushing"], jellyram: [],
     gooproxy: ["elemental"], hornshell: ["elemental"], seeper: ["elemental"], rotshard: ["elemental"], blightspider: ["elemental"], shrub: ["elemental"], sundew: ["elemental"], coralcrab: [],
     hydrastone: ["elemental"], tidestrider: [], divepod: [], dustjaw: ["earthquake"], adobe: [], dustfeeler: [],
+    grindstone: ["crushing"], capstone: ["elemental"], amberlash: ["slashing"],
 };
 // a form's Ultimate's kinds of hit (a copy), or null for a form not in the table
 function dmgUltTypes(id) { id = id && DMG_RETIRED[id] || id; return id && DMG_ULT[id] ? DMG_ULT[id].slice() : null; }

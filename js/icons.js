@@ -101,6 +101,10 @@ const ICONS = {
     ground: c => { const u = _ixId(c), d = "M1.8 20.4 L3.9 12.6 L8.3 9.8 L10.8 3.4 L15.2 2.4 L18.9 9.4 L21.4 13 L22.4 20.4 C16 22.8 8 22.8 1.8 20.4 Z";
         return _ixGem(u, d) + '<path d="M15.2 2.4 L18.9 9.4 L21.4 13 L22.4 20.4 C19.4 21.6 16.4 22.1 13.4 22.2 L15.4 14 L13.2 9.4 Z" fill="url(#ixd-' + u + ')" opacity="0.62"/>' + _ixW("M10.8 3.4 L15.2 2.4 L13.2 9.4 L8.3 9.8 Z") + _ixW("M3.9 12.6 L8.3 9.8 L7.4 15.4 Z", 0.7)
             + _ixLine("M13.2 9.4 L10.6 13.2 L12.4 16.2 L10.8 21.6 M10.6 13.2 L7.4 15.4 L6 18.6 M12.4 16.2 L16.6 17.6", "#241709", 1.3, 0.72); },
+    // ROCK (docs/ROCK-LINE.md §7): an upside-down pyramid of slate, an amber gem in its face (the agent's, PROVISIONAL)
+    rock: c => { const u = _ixId(c), d = "M1.2 6.6 L7 2.4 H18.4 L22.8 6.6 L12.4 23 Z";
+        return _ixGem(u, d) + '<path d="M1.2 6.6 L7 2.4 H18.4 L22.8 6.6 Z" fill="url(#ixl-' + u + ')" opacity="0.8"/><path d="M16.4 6.6 H22.8 L12.4 23 Z" fill="url(#ixd-' + u + ')" opacity="0.62"/>' + _ixW("M7 2.4 H18.4 L16.6 4.4 H8.6 Z", 0.6)
+            + '<path d="M11.6 8.4 L15 12 L11.8 17.6 L8.4 12 Z" fill="#241709" opacity="0.6"/><path d="M11.6 9.4 L14.1 12 L11.8 16.2 L9.3 12 Z" fill="#fff0c4"/>' + _ixLine("M1.2 6.6 H22.8", "#241709", 0.8, 0.5); },
     // NEUTRAL (the owner, 2026-12-07: "a 3D hexagon"): no element's energy
     neutral: c => { const u = _ixId(c), d = "M12 1.6 L21 6.8 V17.2 L12 22.4 L3 17.2 V6.8 Z";
         return _ixGem(u, d) + '<path d="M12 12 L21 6.8 V17.2 L12 22.4 Z" fill="url(#ixd-' + u + ')" opacity="0.6"/><path d="M12 12 L3 6.8 V17.2 L12 22.4 Z" fill="url(#ixd-' + u + ')" opacity="0.22"/>' + _ixW("M12 1.6 L21 6.8 L12 12 L3 6.8 Z") + _ixLine("M3 6.8 L12 12 L21 6.8 M12 12 V22.4", "#ffffff", 0.7, 0.55); },
@@ -167,7 +171,7 @@ const ICONS = {
 const CLASS_ICON = { brawler: "brawler", sniper: "mage", camper: "technician" };   // (the game's class ids onto their emblems)
 const ICON_IDS = Object.keys(ICONS);
 // The game's ids onto the icon set.
-const ELEMENT_ICON = { fire: "fire", electric: "electric", ice: "ice", flux: "flux", core: "core", toxic: "toxic", blossom: "bloom", water: "water", ground: "ground", none: "neutral" };   // (blossom: BLOOM's id, js/config.js)
+const ELEMENT_ICON = { fire: "fire", electric: "electric", ice: "ice", flux: "flux", core: "core", toxic: "toxic", blossom: "bloom", water: "water", ground: "ground", rock: "rock", none: "neutral" };   // (blossom: BLOOM's id, js/config.js)
 
 // One of the cards' symbols (js/cardicons.js, by its id there) as a gem in a colour: the same shape, lit as the icons are. "" for none.
 function symbolSVG(id, colour, size) {

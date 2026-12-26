@@ -96,7 +96,7 @@ function measure(w, h) {
     });
     check('on the element chart (the owner, 2026-12-11, docs/COMBAT.md §11; the wheel of twelve till then): BLOOM beats WATER and GROUND (and ROCK, not in the game yet), is beaten by FIRE, ICE and TOXIC (and METAL), ×1 with the rest; WATER still weak against BLOOM (the owner, 2026-11-29: BLOOM hits it ×1.75, it hits BLOOM ×0.7; docs/WATER-LINE.md)', () => {
         const r = J(`ELEMENTS.filter(e => e.id !== 'none').map(e => e.id + ':' + getElementMultiplier('blossom', e.id) + ':' + getElementMultiplier(e.id, 'blossom')).join()`);
-        same(r, J(`ELEMENTS.filter(e => e.id !== 'none').map(e => e.id + ':' + ({ water: 1.75, ground: 1.75, fire: 0.7, ice: 0.7, toxic: 0.7 }[e.id] || 1) + ':' + ({ water: 0.7, ground: 0.7, fire: 1.75, ice: 1.75, toxic: 1.75 }[e.id] || 1)).join()`), 'BLOOM against each element and each against it');   // (GROUND: in the list since docs/GROUND-LINE.md stage 1)
+        same(r, J(`ELEMENTS.filter(e => e.id !== 'none').map(e => e.id + ':' + ({ water: 1.75, ground: 1.75, rock: 1.75, fire: 0.7, ice: 0.7, toxic: 0.7 }[e.id] || 1) + ':' + ({ water: 0.7, ground: 0.7, rock: 0.7, fire: 1.75, ice: 1.75, toxic: 1.75 }[e.id] || 1)).join()`), 'BLOOM against each element and each against it');   // (GROUND: in the list since docs/GROUND-LINE.md stage 1)
         same(J(`[getElementMultiplier('blossom', 'water'), getElementMultiplier('water', 'blossom')].join()`), '1.75,0.7', 'BLOOM against WATER, WATER against BLOOM');
         same(J(`['rock', 'ground', 'metal'].map(e => getElementMultiplier('blossom', e) + ':' + getElementMultiplier(e, 'blossom')).join()`), '1.75:0.7,1.75:0.7,0.7:1.75', 'BLOOM against ROCK, GROUND and METAL, and they against it');
     });

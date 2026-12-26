@@ -4,7 +4,7 @@
 
 - **Status:** **Implemented** in build `2026-11-17da` on `claude/friendly-thompson-w581x0`; verified by `tests/testchamber.js` (the game's logic, and the real page in a browser with its panel worked) and by pictures of the real 3D game. **Not seen on an iPad.**
 - **Owner:** User (creative direction); agent (implementation)
-- **Last updated:** 2026-12-11
+- **Last updated:** 2026-12-26 (every card; ROCK's three)
 - **Related docs:** `FLUX-MOVEMENT.md` §9.1 (the Flux test room, whose pattern this follows), `VIEW-3D.md` (the 3D view, what an address gets), `CARD-BATTLES.md`, `ENERGY-CARDS.md`, `FOLLOWER-PROGRESSION.md`
 
 ## 1. Intent
@@ -36,9 +36,10 @@ A place to try a fight on purpose: pick who is on your side, pick what you are u
 - **THE SQUAD.** Three places. Each: an **element** (or NO ELEMENT, or NOBODY to leave the place empty), a **role** (Brawler, Mage, Technician), **EVOLVED** or not, a **level** (1 to 100), and for an evolved one **CARDS**: how many energy cards of its own element are in its slots (0 to 3: one opens its second attack, two its extra attack, three its Ultimate, `ENERGY-CARDS.md`). The place names the form it will be (FROST MAW, ROTSHARD). **MAKE THIS SQUAD** takes whoever is in your squad out of the game and makes these beside you; a battle under way is ended first.
 - **WATER (TEST ONLY, EVOLVED)** (the water line's stage 2, `WATER-LINE.md` §13.3): an element no player can get yet (`unfound`) is offered in THE SQUAD's list, made only as its form (there is no water egg yet), EVOLVED ticked and fixed, its CARDS slots holding its own element's cards (none are in the stock). The forms: HYDRA STONE, TIDESTRIDER, DIVEPOD.
 - **GROUND (TEST ONLY, EVOLVED)** (the ground line's stage 2, `GROUND-LINE.md` §5.2; 2026-12-12, on the branch `claude/element-chart`, not on main): the same for GROUND, which is not found and has no card. The forms: DUSTJAW, ADOBE, DUST FEELER. Its CARDS slots take its own element's cards as WATER's do. **Since stage 3's first part (2026-12-12, `GROUND-LINE.md` §5.4) DUSTJAW's open its second attack (one card) and its Ultimate (three), as every form's do, in a card battle and, since its second pass the same day, in a fight in real time too.** **Since stage 3's second part (2026-12-12, `GROUND-LINE.md` §5.5) ADOBE's open the same way (BOULDER with one card, FORT with three), in both kinds of fight.** **Since stage 3's third part (2026-12-12, `GROUND-LINE.md` §5.6) DUST FEELER's open the same way (TUNNEL with one card, TUNNEL NETWORK with three), in both kinds of fight.**
+- **ROCK (TEST ONLY, EVOLVED)** (`ROCK-LINE.md` §7; 2026-12-26): GRINDSTONE, CAPSTONE and AMBERLASH, with their everyday attacks, second attacks, abilities and Ultimates (`ROCK-LINE.md` §8).
 - **YOUR CLASS.** Gunslinger, Technomancer or Mutator, chosen as the game chooses it (its kit comes with it). The Crystal does not recite the class's tutorial lines here.
 - **ENEMIES** (since 2026-12-11: a robot's side). Three places (as a Carrier's three capsules: the agent's, provisional), each a **follower form** (every form the Circuit's form-maker makes, by element: FROST MAW · ICE BRAWLER; or NOBODY) and a **level**. **SEND THEM OUT** takes the last ones out and makes these at the far end of the room by the Circuit robots' own maker (`js/circuit.js` `circuitRival`: a follower of the red side, in none of your lists, its energy cards of its element in its slots), facing you, standing until a battle: a tap on one (or its card) starts a card battle with all of them, as a robot's challenge does. **CLEAR ENEMIES** takes them all out (not felled: nothing is paid). A form of an element no player has yet (WATER) gets its own cards in its slots, as the squad's does. (Until 2026-12-11: a species, a class, an element, a level and how many, of the creatures.)
-- **ENERGY CARDS.** **FILL THE STOCK AGAIN** brings every element back up to nine. Put them in a follower's slots on the roster, as any card.
+- **CARDS** (ENERGY CARDS till 2026-12-26; the owner: "Just put all the cards in there, and all the creatures thusly"). The chamber opens with nine energy cards of every element, **three of every tactic card** (class, element, TEAM, RESONANCE and the banned ones too; the three is the agent's) and **every equip card** to wear, the ten wards among them. **FILL THE STOCK AGAIN** brings back what was used. Nothing of it is saved: the chamber writes nothing to the browser's storage.
 
 ## 5. Nothing here is a rule of the game, and no number is new
 
@@ -52,7 +53,7 @@ A place to try a fight on purpose: pick who is on your side, pick what you are u
 - **Only ants have a 3D body.** A beetle, spider, scorpion, mantis, moth or roly-poly is made and fights, but is drawn flat over the 3D picture until its model is built (`VIEW-3D.md` stage 4).
 - **Boss fights are not here.** BOSS in the class list is a species' plain boss class. THE ANT QUEEN, the Toxic Ant Queen and the diving beetle larva are their own encounters (`js/bosses.js`); the larva, a boss and nothing else, is left out of the species list.
 - **A class's own gear is fetched where the game hands it out:** the Gunslinger's gun at the Armory's locker, a Mutator's serum at the hood. Up the chamber's stairs.
-- **Equip cards** (the other kind of card) are not handed out here; the game's own `?cards=all` brings the test ones.
+- **Equip cards** are handed out since 2026-12-26 (§4), but not the nine inert test ones: the game's own `?cards=all` brings those.
 - **The squad holds three**, as in the game.
 - Making a squad replaces it at once: there is no way to keep a made squad for the next visit (nothing is kept).
 
@@ -81,6 +82,6 @@ A place to try a fight on purpose: pick who is on your side, pick what you are u
 ## 9. Open questions
 
 1. **The panel's look and place:** plain controls in the game's colours, the chip at the top centre. The owner's to restyle.
-2. **More to make?** Asked for and built: the squad, the enemies, the energy cards. Not asked and not built: a heal or a full Ultimate meter at a press, equip cards, props or cover on the floor, a bigger or smaller room, a different floor height, a boss fight, more than twelve enemies.
+2. **More to make?** Asked for and built: the squad, the enemies, the energy cards. Not asked and not built: a heal or a full Ultimate meter at a press, props or cover on the floor, a bigger or smaller room, a different floor height, a boss fight, more than twelve enemies.
 3. **The other species' bodies** are 2D here as everywhere until their models are built.
 4. **A link to it** from somewhere (the home page, the settings): there is none; it is a word in the address.

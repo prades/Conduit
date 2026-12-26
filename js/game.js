@@ -364,6 +364,11 @@ function _drawFollowerProjectile(ctx, p, sx, sy) {
         ctx.globalAlpha = 1; ctx.fillStyle = '#2f8cff'; ctx.beginPath(); ctx.ellipse(sx, sy, r * 1.35 * wob, r * 1.35 / wob, Math.atan2(uy, ux), 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#eaf6ff'; ctx.beginPath(); ctx.arc(sx - r * 0.45, sy - r * 0.45, r * 0.45, 0, Math.PI * 2); ctx.fill();
 
+    } else if (el === 'rock') {
+        // CRYSTAL BEAM (CAPSTONE's everyday shot, docs/ROCK-LINE.md §7; the look the agent's, provisional): a bar of amber light along its flight, a pale middle (in 3D a beam from its crystal: view3d/attacks_rock.js)
+        const dx = isoDX(p.vx, p.vy), dy = isoDY(p.vx, p.vy), L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L; ctx.lineCap = 'round';
+        for (const [w, a, c] of [[r * 2.2, 0.35, '#ff9a1f'], [r * 0.9, 1, '#fff0c4']]) { ctx.globalAlpha = a; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(sx - ux * r * 8, sy - uy * r * 8); ctx.lineTo(sx, sy); ctx.stroke(); }
+
     } else if (el === 'ground') {
         // GRAVEL (ADOBE's everyday shot, docs/GROUND-LINE.md §5.2; its look the agent's, provisional): nothing flies. A tremor runs along the floor to where it is aimed: a small hump of dust,
         // a pebble or two hopping (a shot is drawn 40 px up; this one is put back down on the floor). Where it lands: `gravelburst` (js/elements.js)

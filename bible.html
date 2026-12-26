@@ -174,7 +174,7 @@
     <h1>Conduit</h1>
     <div class="subtitle">The game bible</div>
     <p class="lede">The Crystal runs a tournament in its facility. Gather three followers, build a deck, and challenge its robots to card battles on a floor of hexagons.</p>
-    <div class="facts"><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="Object.keys(CARD_CHANCE).length">101</span></b><span>tactic cards</span></div><div class="fact" style="--c:var(--electric)"><b><span class="n" data-k="Object.keys(EQUIP_CARDS).length">110</span></b><span>equip cards</span></div><div class="fact" style="--c:var(--violet)"><b><span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">9</span></b><span>elements</span></div><div class="fact" style="--c:var(--toxic)"><b><span class="n" data-k="Object.values(EVOLUTIONS).filter(function (e) { return !e.legacy &amp;&amp; !e.aside; }).length">27</span></b><span>follower forms</span></div><div class="fact" style="--c:var(--red)"><b><span class="n" data-k="CIRCUIT.robots.length">8</span></b><span>robots</span></div><div class="fact" style="--c:var(--ice)"><b><span class="n" data-k="battleStageHexes().cells.length">61</span></b><span>hexes in a battle</span></div><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="FACILITY_MAP.rooms.length">66</span></b><span>rooms</span></div></div>
+    <div class="facts"><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="Object.keys(CARD_CHANCE).length">101</span></b><span>tactic cards</span></div><div class="fact" style="--c:var(--electric)"><b><span class="n" data-k="Object.keys(EQUIP_CARDS).length">111</span></b><span>equip cards</span></div><div class="fact" style="--c:var(--violet)"><b><span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">10</span></b><span>elements</span></div><div class="fact" style="--c:var(--toxic)"><b><span class="n" data-k="Object.values(EVOLUTIONS).filter(function (e) { return !e.legacy &amp;&amp; !e.aside; }).length">30</span></b><span>follower forms</span></div><div class="fact" style="--c:var(--red)"><b><span class="n" data-k="CIRCUIT.robots.length">8</span></b><span>robots</span></div><div class="fact" style="--c:var(--ice)"><b><span class="n" data-k="battleStageHexes().cells.length">61</span></b><span>hexes in a battle</span></div><div class="fact" style="--c:var(--teal)"><b><span class="n" data-k="FACILITY_MAP.rooms.length">66</span></b><span>rooms</span></div></div>
     <div class="meta">Rewritten 18 December 2026 for the card game · a number or word with a dotted underline is read from the code (hover or long-press it for where) and checked by <code>tests/bible.js</code></div>
   </div>
 </header>
@@ -556,7 +556,7 @@
 
       <h3 id="cards-energy">Energy chips (energy cards)</h3>
       <ul>
-        <li><b>One for each of the <span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">9</span> elements, and NEUTRAL.</b> Called ENERGY CHIPS in a deck since 2026-12-20
+        <li><b>One for each of the <span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">10</span> elements, and NEUTRAL.</b> Called ENERGY CHIPS in a deck since 2026-12-20
           (the owner: “DECK / ENERGY CHIPS / CARDS”). In your deck they are a battle's energy; given up, one evolves a follower.</li>
         <li><b>How you get them:</b> every booster pack holds <span class="n" data-k="EQUIP_PACK.energy">4</span>; the shop sells singles at ◆<span class="n" data-k="EQUIP_MARKET.energy">90</span>.</li>
         <li><b>Evolving</b> uses one up: at any level, out of a battle, give a follower an element's chip and it takes that element's form for its class. The element is its own for good.</li>
@@ -720,12 +720,12 @@
 
       <h3 id="cards-equip">Equip cards</h3>
       <p>Cards a follower wears: <span class="n" data-k="EQUIP.followerSlots">2</span> slots each, and <span class="n" data-k="EQUIP.playerSlots">2</span> for you. They are slotted on the roster and
-        work while worn. They never go in a deck. The game has <span class="n" data-k="Object.keys(EQUIP_CARDS).length">110</span>, in six rarities
+        work while worn. They never go in a deck. The game has <span class="n" data-k="Object.keys(EQUIP_CARDS).length">111</span>, in six rarities
         (<span class="n" data-k="EQUIP_RARITIES.map(function (r) { return r.label; }).join(&quot;, &quot;)">UNREFINED, REFINED, PRECISION, PROTOTYPE, LUSTROUS, CRYSTALLINE</span>).</p>
       <div class="tw"><table>
         <tr><th>Kind</th><th class="num">Cards</th><th>What they are</th></tr>
         <tr><td>Element</td><td class="num"><span class="n" data-k="Object.values(EQUIP_CARDS).filter(function (c) { return c.kind === &quot;element&quot;; }).length">23</span></td><td>For a follower of one element.</td></tr>
-        <tr><td>Ward</td><td class="num"><span class="n" data-k="Object.values(EQUIP_CARDS).filter(function (c) { return c.kind === &quot;ward&quot;; }).length">9</span></td><td>Resists one element (below).</td></tr>
+        <tr><td>Ward</td><td class="num"><span class="n" data-k="Object.values(EQUIP_CARDS).filter(function (c) { return c.kind === &quot;ward&quot;; }).length">10</span></td><td>Resists one element (below).</td></tr>
         <tr><td>Class</td><td class="num"><span class="n" data-k="Object.values(EQUIP_CARDS).filter(function (c) { return c.kind === &quot;class&quot;; }).length">13</span></td><td>For a Brawler, a Mage or a Technician.</td></tr>
         <tr><td>Species</td><td class="num"><span class="n" data-k="Object.values(EQUIP_CARDS).filter(function (c) { return c.kind === &quot;subclass&quot;; }).length">20</span></td><td>For one species of form (a Mollusk, an Elemental, a Spine-legged...).</td></tr>
         <tr><td>Form</td><td class="num"><span class="n" data-k="Object.values(EQUIP_CARDS).filter(function (c) { return c.kind === &quot;form&quot;; }).length">4</span></td><td>For one form.</td></tr>
@@ -1174,7 +1174,7 @@
         <span class="chip" style="--c:#d2a86e"><span class="n" data-k="energyLabel(&quot;ground&quot;)">GROUND</span></span>
         <span class="chip" style="--c:#b4bcc8"><span class="n" data-k="energyLabel(&quot;none&quot;)">NEUTRAL</span></span>
       </div>
-      <p><span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">9</span> elements have followers, and NEUTRAL is a follower that has not evolved. What beats what is
+      <p><span class="n" data-k="ELEMENTS.filter(function (e) { return !e.none; }).length">10</span> elements have followers, and NEUTRAL is a follower that has not evolved. What beats what is
         <a href="#battles-elements">the element chart</a>. BLOOM is the conversion of toxic; WATER and GROUND are the newest lines. ROCK, LIGHT and METAL are on the chart, <b>not built</b>.</p>
 
       <h3 id="followers-levels">Levels and evolving</h3>
@@ -1188,7 +1188,7 @@
       </ul>
 
       <h3 id="followers-forms">The forms</h3>
-      <p><span class="n" data-k="Object.values(EVOLUTIONS).filter(function (e) { return !e.legacy &amp;&amp; !e.aside; }).length">27</span> forms: one for each element and class.
+      <p><span class="n" data-k="Object.values(EVOLUTIONS).filter(function (e) { return !e.legacy &amp;&amp; !e.aside; }).length">30</span> forms: one for each element and class.
         The portraits are cut from the forms' 2D sheets; in the game they are 3D models.</p>
       <div class="roster">
         <div class="card" style="--c:var(--red)"><span class="tag">BRAWLER</span><img src="img/bible/forms/quillstone.webp" alt="QUILLSTONE" loading="lazy"><div class="nm"><span class="n" data-k="EVOLUTIONS.quillstone.name">QUILLSTONE</span></div><div class="sb">fire · brawler</div></div>
@@ -1331,7 +1331,7 @@
 
     <section class="part" id="tech" style="--c:var(--teal)">
       <h2>How it's built <small>11</small></h2>
-      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17vw</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
+      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17vx</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
 
       <h3 id="tech-files">Pages and tools</h3>
       <div class="tw"><table>
@@ -1454,7 +1454,7 @@
   </main>
 </div>
 
-<footer>Conduit · the game bible · written against build 2026-11-17vw (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
+<footer>Conduit · the game bible · written against build 2026-11-17vx (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
 
 <script>
 // each number read from the code says where it comes from; the contents light the part in view; on a narrow screen the contents start folded

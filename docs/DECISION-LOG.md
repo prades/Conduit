@@ -12,6 +12,22 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-26 — The ROCK line's second attacks, abilities and Ultimates
+- **Context:** the owner: "Now build their second attacks, abilities and Ultimates", after the interview of the same day; four shapes asked by question box.
+- **Decision (the owner's):** GRINDSTONE's frenzy a straight line; CAPSTONE stores up to 2 charges, +50% each; AMBERLASH hidden is still hurt by an area; AMBERLASH's sweep a half circle, 4 deep, pushing 2.
+- **Status:** Implemented in build `2026-11-17vq` for the test chamber, both sides (the owner: "Push"); names, costs and the other numbers the agent's, provisional. Source: `ROCK-LINE.md` §8.
+
+### 2026-12-26 — The ROCK line and every card in the test chamber
+- **The owner:** "Yes, put all three in the test chamber"; "Just put all the cards in there, and all the creatures thusly."
+- **Decision:** GRINDSTONE, CAPSTONE and AMBERLASH made in the test chamber with their everyday attacks, ROCK's energy card and ward with them; the chamber gives every tactic card and every equip card. ROCK stays not found: players get nothing of it.
+- **Status:** Implemented in build `2026-11-17vl` (the owner: "Push"); names and numbers provisional. Source: `ROCK-LINE.md` §7, `TEST-CHAMBER.md` §4.
+
+### 2026-12-26 — The ROCK line's three creatures, by interview
+- **Ask:** the owner's three pencil sketches; "Yes it's the rock line, interview me".
+- **Decision:** GRINDSTONE the Brawler (Elemental), CAPSTONE the Mage (Golem), AMBERLASH the Technician (Mollusk): their looks, attacks, abilities and Ultimates in words; ROCK's everyday hits put on no status; AMBERLASH plain ROCK, its lightning tongue only its look.
+- **Their looks:** approved the same day as 3D drafts, in blue-grey slate (the interview's warm brown superseded).
+- **Status:** Designed in part; the three and their everyday attacks in the test chamber the same day (above). Source: `ROCK-LINE.md`.
+
 ## DECISION: followers are back at full health after every battle (2026-12-26, build `2026-11-17vb`, branch `claude/sharp-meitner-whvn59`)
 - **Context:** a follower knocked out came back at full health at the battle's end (2026-12-06), but one still standing kept its wounds, so surviving hurt was worse than falling.
 - **Decision (the owner):** "After each battle, the followers' health should uh, heal up completely."

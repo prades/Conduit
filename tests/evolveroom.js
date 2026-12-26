@@ -130,7 +130,7 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
     });
 
     group('THE WHEEL\'S PLACES (js/evolveroom.js evolveRoomPlaces)');
-    check('the empty place first, then each element with a form for the class in the drafts\' order (FIRE, ELECTRIC, ICE, FLUX, CORE, TOXIC, BLOOM, WATER, GROUND); lit where it can be taken, else the reason', () => {
+    check('the empty place first, then each element with a form for the class in the drafts\' order (FIRE, ELECTRIC, ICE, FLUX, CORE, TOXIC, BLOOM, WATER, GROUND; not ROCK, which no player can get yet: docs/ROCK-LINE.md §7); lit where it can be taken, else the reason', () => {
         const r = J(`(function(){ __clear(); energyAdd('ice', 1); const f = __mk('brawler'); const P = evolveRoomPlaces(f, 'brawler'), M = evolveRoomPlaces(f, 'sniper');
             return { els: P.map(p => p.el || 'start').join(), lit: P.filter(p => p.lit).map(p => p.el || 'start').join(), why: (P.find(p => p.el === 'fire') || {}).why, ids: P.map(p => p.id || '').join(), mage: M.map(p => p.id || '').join(), mageLit: M.filter(p => p.lit).map(p => p.el || 'start').join() }; })()`);
         same(r.els, 'start,fire,electric,ice,flux,core,toxic,blossom,water,ground', 'its places'); same(r.lit, 'start,ice', 'lit: the empty place and ICE (its one card)'); same(r.why, 'NO FIRE ENERGY CARD', 'a locked one says why');

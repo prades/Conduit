@@ -231,14 +231,14 @@ function circuitEnergyGive(a, el, n) { const R = _ccRob(); if (!R || !a || a.dea
 // takes in 2 of yours (a spread Secondary: 60% of a basic hit to each, so one alone is less than its basic hit) or 1 (one that is no spread: a Technician's, a GROUND form's), aimed where it takes in
 // the most (its prey first on a tie). It casts nothing while its robot saves (CHANNELER off its surge; QUAKE's DUSTJAW short of SINKHOLE's cost). Never cast by a robot: TUNNEL and TUNNEL NETWORK
 // (only your followers go through a tunnel: a gap), DUSTJAW's SINKHOLE by this path (QUAKE's own, above).
-const CIRCUIT_CAST = { ultMin: 2, moveMin: 2, oneMin: 1, near: 3, never: { tunnel: 1 }, neverUlt: { dustjaw: 1, dustfeeler: 1 }, empty: { self: 1, copies: 1, fort: 1, decoy: 1, wall: 1, area: 1, spot: 1 } };
+const CIRCUIT_CAST = { ultMin: 2, moveMin: 2, oneMin: 1, near: 3, never: { tunnel: 1 }, neverUlt: { dustjaw: 1, dustfeeler: 1 }, empty: { self: 1, copies: 1, fort: 1, decoy: 1, wall: 1, area: 1, spot: 1, stones: 1 } };   // (stones: CAPSTONE's RING OF STONES)
 function _ccShape(a, kind, id, aim) { if (typeof sideAct !== "function" || typeof cardShapeFor !== "function") return null; try { return sideAct("red", () => cardShapeFor(a, kind, id, aim)); } catch (e) { return null; } }
 function _ccTile(c) { const h = cardHex(c[0], c[1]); return { x: h[0], y: h[1], tile: true }; }
 // its best aim for that attack from where it stands: { aim, n (yours in its shape), S }; null when it cannot be cast at all
 function _ccAim(a, kind, id, prey, yours) {
     const def = typeof cardShapeDef === "function" ? cardShapeDef(a, kind, id) : null; if (!def) return null; const aimK = cardShapeAim(def);
     let list = aimK === "any" ? [null] : [prey].concat(yours.filter(t => t !== prey)).filter(Boolean);
-    if (aimK === "tile") { const L = list.map(t => _cbSq(t)); if (CIRCUIT_CAST.empty[def.kind] && prey) { const q = _cbSq(prey); for (const c of cardHexDisc(q[0], q[1], 1.05, true)) L.push(c); const A = _cbSq(a); for (const c of cardHexDisc(A[0], A[1], 1.05, true)) L.push(c); } list = L.map(_ccTile); }   // (a zone or a wall: the hexes round its prey and round itself too, for one that must be free)
+    if (aimK === "tile") { const L = list.map(t => _cbSq(t)); if (CIRCUIT_CAST.empty[def.kind] && prey) { const q = _cbSq(prey); for (const c of cardHexDisc(q[0], q[1], 1.05, true)) L.push(c); const A = _cbSq(a); for (const c of cardHexDisc(A[0], A[1], 1.05, true)) L.push(c); } list = def.kind === "grab" ? list.map(t => Object.assign(_ccTile(_cbSq(t)), { who: t })).filter(t => !(typeof rockHid === "function" && rockHid(t.who))) : L.map(_ccTile); }   // (a zone or a wall: the hexes round its prey and round itself too, for one that must be free)
     let best = null;
     for (const aim of list) {
         if (kind === "move" && aimK !== "any" && !(typeof _cbCanHit === "function" && _cbCanHit(a, aim, kind, id))) continue;

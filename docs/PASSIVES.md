@@ -37,6 +37,9 @@ Numbers the owner left open are the agent's, marked *(chosen)*.
 | Sundew (blossom) | **NECTAR DRIP** | An ally ending a MOVE next to it heals **1** (once per ally a round; the owner kept heal 1). |
 | Thornwhip (blossom) | **BRAMBLE LINE** | An enemy crossing a hex next to it during a MOVE loses **1 hex** of that move (once per enemy; the hex costs 2 to enter). |
 | Stonepetal (blossom) | **ROOTED GROUND** | Allies next to it cannot be pushed. |
+| Grindstone (rock, test chamber only) | **CHEWS ITS ARMOR BACK** | Each time it chews an enemy (Basic, its teeth in BREATHE IN, Ultimate) it heals **6%** *(chosen)* of its health. |
+| Capstone (rock, test chamber only) | **CRYSTAL CHARGES** | A round without attacking stores a charge, 2 at most (owner); its next beam is **+50%** for each and uses them all. `ROCK-LINE.md` §8. |
+| Amberlash (rock, test chamber only) | **JUST A ROCK** | After a round without moving or attacking, enemies cannot pick it as a target; areas and lines still hit it, and being hurt brings it out (owner). The last of its side cannot hide *(chosen)*. |
 
 ## 2. Reading them in battle
 

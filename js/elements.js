@@ -376,6 +376,21 @@ const ELEMENT_ATTACKS = {
         }
     },
 
+    // ── ROCK (docs/ROCK-LINE.md §7; the owner, 2026-12-26) ─────
+    // The evolved Brawler's and Technician's everyday hit: GRINDSTONE's GRINDING CHEW (`chew` x its attack, Crushing) and AMBERLASH's TONGUE WHIP (`whip` x its attack, Slashing: js/damage.js
+    // DMG_FORM). One enemy each, no status ("ROCK does no status"). Their looks: a "rockchew" and a "tonguewhip" effect (drawn below in 2D, view3d/attacks_rock.js in 3D). CAPSTONE's everyday attack
+    // is the Mages' shot (js/npc.js). THE NUMBERS ARE THE AGENT'S, PROVISIONAL: the other Brawlers' 0.55 and Technicians' 0.45. THE NAMES ARE PLACE-HOLDERS, from the owner's words.
+    rock: {
+        chew: 0.55, whip: 0.45,
+        physical(actor, target) {
+            if (!target) return { hit: false };
+            const whip = actor.evolved === "amberlash";
+            applyElementalDamage(target, (actor.stats?.attack||10) * (whip ? ELEMENT_ATTACKS.rock.whip : ELEMENT_ATTACKS.rock.chew), actor, "rock", DMG_HIT_MAIN);
+            spawnElementEffect({ type: whip ? "tonguewhip" : "rockchew", x:target.x, y:target.y, fx:actor.x, fy:actor.y, by:actor, color: whip ? "#ffb74a" : "#97a6b3", radius:0.8, life:22, maxLife:22, element:"rock" });
+            return { hit: true };
+        }
+    },
+
     // ── GROUND (docs/GROUND-LINE.md §5.2, stage 2; the owner, 2026-12-11) ─────
     // The evolved Brawler's and Technician's everyday hit: DUSTJAW's BITE ("Lunges and bites": `bite` x its attack on the one it hits, Piercing) and DUST FEELER's RUBBLE BLAST ("A small rubble
     // blast", "Small damage and may slow": `blast` x its attack, Projectile: js/damage.js DMG_FORM). One enemy each; each SLOWS a quarter of the time (js/combat.js PRIMARY_STATUS). Their looks:
@@ -899,6 +914,10 @@ const FORM_ULTIMATES = {
     // DUST FEELER'S TUNNEL NETWORK (docs/GROUND-LINE.md §3.5, §5.6; the owner, 2026-12-11: "for a few turns the whole squad travels through its tunnels and comes up anywhere"; 2026-12-12: "DUST FEELER:
     // any hex, 3 turns"; the name a place-holder). In a fight in real time: networkFire (js/groundmoves.js). In a card battle it is the card's (groundUltFire), so this does nothing there.
     dustfeeler: { name: "Tunnel Network", desc: "For a few turns your whole squad travels under the ground through its tunnels and comes up where it wants, under walls too", execute(actor) { if (typeof networkFire === "function") networkFire(actor); } },
+    // THE ROCK LINE'S (js/rockmoves.js; docs/ROCK-LINE.md §8; the names place-holders from the owner's words)
+    grindstone: { name: "Feeding Frenzy", desc: "It chews its way straight across the field, grinding every enemy in its path, and ends up on the far side", execute(actor) { rockUltRt(actor); } },
+    capstone: { name: "Great Beam", desc: "One huge beam from its crystal, straight across the whole field, through every enemy in the way", execute(actor) { rockUltRt(actor); } },
+    amberlash: { name: "Giant Sweep", desc: "One huge tongue sweeps a half circle in front of it, hitting every enemy there and pushing them back", execute(actor) { rockUltRt(actor); } },
     adobe: { name: "Fort", desc: "A long wall of bricks rises across the field, halfway between your side and the enemy's: nobody walks through it and no attack passes it, from either side, until it is knocked down or crumbles", execute(actor) { if (typeof fortFire === "function") fortFire(actor); } },
 };
 // The Ultimate a follower fires: its form's own (null: an unevolved follower, a form without its own)
@@ -974,7 +993,7 @@ function fxLater(effect) { _fxLater.push({ ...effect, currentRadius: 0 }); }
 // long area effects are kept.
 const FX_MAX = 80;
 const FX_CLOUD_MAX = 12;
-const FX_LONG = { circuit: 1, meteorrain: 1, flameCrater: 1, hexfire: 1, maelstrom: 1, buds: 1, staticVortex: 1, faultTrace: 1, seedfall: 1, thicket: 1, whirlpool: 1, rainstorm: 1, bubbleflood: 1, sinkhole: 1, boulder: 1, fortwall: 1, tunnel: 1, tunnelnet: 1 };   // (HEXFIRE's circle and STATIC VORTEX are play, not show; FAULTLINE's path is its telegraph: never dropped for the budget; DUSTJAW's SINKHOLE holds what is in it; ADOBE's BOULDER lands by its effect and its FORT's clock runs on its effect: js/groundmoves.js)
+const FX_LONG = { circuit: 1, meteorrain: 1, flameCrater: 1, hexfire: 1, maelstrom: 1, buds: 1, staticVortex: 1, faultTrace: 1, seedfall: 1, thicket: 1, whirlpool: 1, rainstorm: 1, bubbleflood: 1, sinkhole: 1, boulder: 1, fortwall: 1, tunnel: 1, tunnelnet: 1, stonering: 1 };   // (HEXFIRE's circle and STATIC VORTEX are play, not show; FAULTLINE's path is its telegraph: never dropped for the budget; DUSTJAW's SINKHOLE holds what is in it; ADOBE's BOULDER lands by its effect and its FORT's clock runs on its effect: js/groundmoves.js)
 function fxTidy() {
     if (!elementEffects.length) return;
     const keep = [], clouds = [];
@@ -1541,6 +1560,33 @@ function drawElementEffects() {
             // THE GROUND LINE's everyday attacks (ELEMENT_ATTACKS.ground, js/evolution.js gravelBurst; the looks the agent's, provisional, for the owner to see). BITE (DUSTJAW's): dust shaken up
             // where it clamps on, clods of dirt thrown off. RUBBLE BLAST (DUST FEELER's): chunks of rubble thrown in a low arc from its mounds to the enemy, dust at both ends. GRAVEL (ADOBE's shot
             // where it lands): a crack ring on the floor, its light from below for a moment, grey gravel bursting up under the enemy. Flat shapes only (the effects plan, docs/EFFECTS.md).
+            // THE ROCK LINE's everyday attacks (ELEMENT_ATTACKS.rock; js/evolution.js amberburst; the looks the agent's, provisional). GRINDING CHEW: grey chips and grit ground off. TONGUE WHIP: an amber
+            // lash across the enemy. CRYSTAL BEAM where it lands: a flash of amber and splinters of it.
+            case "rockchew": {
+                const ep = Math.min(1, 1 - e.life / (e.maxLife || 22)), cy = py + TILE_H * 0.6; ctx.save();
+                for (let i = 0; i < 9; i++) { const an = i * 0.7 + 0.3, d = 5 + 22 * ep * (0.5 + 0.5 * Math.sin(i * 1.7) * Math.sin(i * 1.7)), h = 20 * Math.sin(Math.PI * Math.min(1, ep * 1.1)) * (0.6 + 0.4 * Math.sin(i * 2.1)); ctx.globalAlpha = alpha * (1 - ep * ep); ctx.fillStyle = i % 3 ? "#97a6b3" : "#3a434e"; ctx.fillRect(px + Math.cos(an) * d - 2, cy - 10 + Math.sin(an) * d * 0.5 - h - 2, 3 + i % 3, 3 + i % 3); }
+                ctx.restore(); break;
+            }
+            case "tonguewhip": {
+                const ep = Math.min(1, 1 - e.life / (e.maxLife || 22)), cy = py - 4, k = Math.min(1, ep / 0.45), f = ep < 0.45 ? 1 : 1 - (ep - 0.45) / 0.55; if (f <= 0) break; ctx.save(); ctx.lineCap = "round";
+                for (const [w, c] of [[7, "#f27400"], [3, "#ffe7a8"]]) { ctx.globalAlpha = alpha * f; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); for (let i = 0; i <= 8 * k; i++) { const u = i / 8, x = px - 26 + 52 * u, y = cy - 12 * Math.sin(Math.PI * u) + (i % 2 ? 4 : -4); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke(); }
+                ctx.restore(); break;
+            }
+            case "amberburst": {
+                const ep = Math.min(1, 1 - e.life / (e.maxLife || 20)), cy = py - 6; ctx.save();
+                ctx.globalAlpha = alpha * 0.8 * (1 - ep); ctx.fillStyle = "#ffcf6e"; ctx.beginPath(); ctx.arc(px, cy, 8 + 14 * ep, 0, Math.PI * 2); ctx.fill();
+                for (let i = 0; i < 7; i++) { const an = i * 0.9 + 0.4, d = 6 + 24 * ep; ctx.globalAlpha = alpha * (1 - ep); ctx.fillStyle = i % 2 ? "#ff9a1f" : "#fff0c4"; ctx.fillRect(px + Math.cos(an) * d - 2, cy + Math.sin(an) * d * 0.7 - 2, 4, 4); }
+                ctx.restore(); break;
+            }
+            // the ROCK line's second attacks and Ultimates (js/rockmoves.js), plain in 2D: the players' look is view3d/attacks_rock.js
+            case "rockbreath": case "stonering": case "tonguegrab": case "rockfrenzy": case "greatbeam": case "tonguesweep": {
+                const X = (x, y) => isoSX(x, y) + canvas.width / 2, Y = (x, y) => isoSY(x, y) + canvas.height / 2, ep = Math.min(1, 1 - e.life / (e.maxLife || 40)), am = e.type === "rockbreath" || e.type === "stonering" || e.type === "rockfrenzy" ? "#97a6b3" : "#ff9a1f"; ctx.save(); ctx.lineCap = "round"; ctx.strokeStyle = ctx.fillStyle = am;
+                if (e.type === "stonering") { const b = e.by || e, a0 = e.life * -0.05; ctx.globalAlpha = Math.min(1, e.life / 24); for (let i = 0; i < 6; i++) { const a = a0 + i * Math.PI / 3, x = b.x + Math.cos(a), y = b.y + Math.sin(a); ctx.fillRect(X(x, y) - 5, Y(x, y) - 14, 10, 10); } }
+                else if (e.type === "tonguesweep") { ctx.globalAlpha = 1 - ep; ctx.lineWidth = 8; const a = (e.ang || 0) + Math.PI * (Math.min(1, ep * 2) - 0.5), R = e.radius || 4; ctx.beginPath(); ctx.moveTo(X(e.x, e.y), Y(e.x, e.y)); ctx.lineTo(X(e.x + Math.cos(a) * R, e.y + Math.sin(a) * R), Y(e.x + Math.cos(a) * R, e.y + Math.sin(a) * R)); ctx.stroke(); }
+                else if (e.type === "rockbreath") { ctx.globalAlpha = 1 - ep; for (const p of e.from || []) { const x = p[0] + (e.x - p[0]) * ep, y = p[1] + (e.y - p[1]) * ep; ctx.fillRect(X(x, y) - 3, Y(x, y) - 8, 6, 6); } }
+                else { ctx.globalAlpha = 1 - ep; ctx.lineWidth = e.type === "greatbeam" ? 16 : 7; ctx.beginPath(); ctx.moveTo(X(e.fx, e.fy), Y(e.fx, e.fy) - 8); ctx.lineTo(X(e.x, e.y), Y(e.x, e.y) - 8); ctx.stroke(); }
+                ctx.restore(); break;
+            }
             case "dustbite": {
                 const ep = Math.min(1, 1 - e.life / (e.maxLife || 22)), cy = py + TILE_H * 0.6, k = Math.max(0, (ep - 0.25) / 0.75);
                 if (k <= 0) break;
