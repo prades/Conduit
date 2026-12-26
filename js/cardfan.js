@@ -417,6 +417,7 @@ function _cfBuild(html) {
     if (its && own.length && !uniB) { const f = document.createElement("div"), to = _cf.view === "hand" ? "ATTACK MOVES" : "TACTIC CARDS"; f.className = "cf-card cf-flip"; f.dataset.kind = "flip"; f._cfKey = "flip";   // THE SWITCH (a follower's; YOU's four open from its plate)
         none = _cf.view === "hand" && i === 0; const sh = document.createElement("i"); sh.className = "cf-shade"; el.appendChild(sh);   // (the corner it stands in greyed out: the owner, 2026-12-05, "that side of the screen would be grayed out and it would have a shadowy card there")
         f.innerHTML = '<i class="cf-ar">\u25B6</i><b>' + to + '</b><small>' + (none ? "NO TACTIC CARD IT CAN PLAY NOW \u00b7 " : "") + 'TAP TO SWITCH</small>'; f.setAttribute("aria-label", "Show " + to.toLowerCase()); el.appendChild(f); }
+    if (uniOn && typeof uniHandSort === "function") uniHandSort(el, whoKey);   // (THE HAND IN SETS, js/battleui.js: the cards of a kind together; a set opened, only its cards)
     if (_cf.up && ![...el.children].some(c => c._cfKey === _cf.up)) _cf.up = null;
     if (_cf.mt) _cfMtMake();   // (made anew under a MODIFY card's drag: its attack cards still up)
     _cfLayout();
@@ -454,6 +455,7 @@ function _cfMtMake() {
 }
 function cardFanHolds(ev) {
     if (!_cf || !_cf.el || !ev || !cardFanLow()) return false; const H = typeof innerHeight === "number" ? innerHeight : 768; if (ev.clientY >= H - CARD_FAN.peek - 8) return true;
+    if (typeof uniPortHolds === "function" && uniPortHolds(ev)) return true;   // (a follower's portfolio card in the roster's place: js/battleui.js)
     const sq = _cf.el.querySelector(".cf-squad"), r = sq && sq.getBoundingClientRect ? sq.getBoundingClientRect() : null; if (r && r.width && ev.clientX <= r.right + 8 && ev.clientY >= r.top - 8) return true;
     const D = cardFanLow(); return [..._cf.el.children].some(c => c.classList && c.classList.contains("cf-card") && _cfKeep(c, D) && (r2 => r2 && ev.clientX >= r2.left && ev.clientX <= r2.right && ev.clientY >= r2.top && ev.clientY <= r2.bottom)(c.getBoundingClientRect && c.getBoundingClientRect()));
 }
@@ -472,8 +474,9 @@ function _cfLayout() {
         const fo = c._cfKey === "flip" ? F.flipOff : null, mx = fo ? Math.min(cx + t * span + fo[0], W - F.right - F.w * s / 2 + 18) : cx + t * span;   // (THE SWITCH a little apart, upright at the middle card's height, kept on the screen, clear of the corner's buttons)
         const foot = low ? H - F.peek + F.h * s : up ? H - F.raise : fo ? H + F.sink : H + F.sink + t * t * dropK, rot = up || fo || low ? 0 : t * tiltK;   // (down: upright, its top F.peek above the bottom)
         c.style.transform = "translate(" + Math.round(mx - F.w / 2) + "px," + Math.round(foot - F.h + (fo ? fo[1] : 0)) + "px) rotate(" + rot.toFixed(2) + "deg) scale(" + s.toFixed(3) + ")";
-        c.style.zIndex = String(up ? 60 : 10 + i); if (c.classList) c.classList.toggle("cf-up", up);
+        c.style.zIndex = String(up ? 60 : 10 + i); if (c.classList) c.classList.toggle("cf-up", up); c._unMx = mx;
     });
+    if (UL && typeof uniHandBrackets === "function") uniHandBrackets(el, cs, cw, H + F.sink - F.h * sc, x0, !!D);   // (the faint bracket over each set, js/battleui.js)
     const ml = mt.length - 1, msp = ml > 0 ? Math.min(F.span, (avail - cw) / ml) : 0, mk = msp / F.span;   // (A MODIFY CARD'S ATTACKS: as the hand stands, in the middle, over the hand let down)
     mt.forEach((c, i) => { const t = i - ml / 2, foot = H + F.sink + t * t * F.drop * mk * mk;
         c.style.transform = "translate(" + Math.round(cx + t * msp - F.w / 2) + "px," + Math.round(foot - F.h) + "px) rotate(" + (t * F.tilt * mk).toFixed(2) + "deg) scale(" + sc.toFixed(3) + ")"; c.style.zIndex = String(70 + i); });

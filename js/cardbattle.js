@@ -5348,7 +5348,7 @@ function _cbTellX(el, x) { const w = el.offsetWidth || 0, W = typeof innerWidth 
 // line over the card says why). The look the agent's, provisional.
 function _cbChipAlly(ev) {   // the follower whose plate is under the finger, or null (no fallback to the one shown)
     const d = typeof document !== "undefined" && document.elementFromPoint ? document.elementFromPoint(ev.clientX, ev.clientY) : null, sq = _cb.squad || [];
-    const ch = d && d.closest ? d.closest(".cf-chip[data-i], .cb-chip[data-i]") : null; if (!ch) return null; const f = sq[+ch.getAttribute("data-i")]; return f && _cbConduitOk(f) ? f : null;
+    const ch = d && d.closest ? d.closest(".cf-chip[data-i], .cb-chip[data-i], .un-pop-unit[data-i]") : null; if (!ch) return null;   /* (or its portfolio card, the roster away: js/battleui.js) */ const f = sq[+ch.getAttribute("data-i")]; return f && _cbConduitOk(f) ? f : null;
 }
 function _cbOntoOf(D, ev) {   // { f, why } the follower the dragged card would go onto, else null
     const T = (f, why) => f && _cbConduitOk(f) ? { f, why: why || null } : null;

@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17vl` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE ROSTER AWAY FOR A FOLLOWER'S CARD; THE HAND IN SETS (behind `?uniform`)
+- **The owner:** "I wanted to hide the roster whenever you open up the card. So actually keep the HP there"; "you still need to have more fitted together elements within it"; "have your hand divvied up into sections like attacks, modify, energy, and whatever else [...] a little faint little bracket above the cards in your hand [...] whenever you click the bracket it expands to have just the cards within that set".
+- **Built, behind `?uniform` only:** a picked follower's card stands in the roster's place, your tile lifted over it, its pieces joined into strips and bars; the hand's cards together by kind under faint brackets, a bracket tapped showing only its set. `UI-STYLE.md`. The players' game is as it was.
+- **Not verified:** on an iPad; a gem dragged from the bank onto the card by a finger (the check asks the game which follower is under a point on the card). No ENERGY set in the hand: the energy is the bank's.
+
 ### Build `2026-11-17vk` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · A FOLLOWER'S PORTFOLIO CARD (behind `?uniform`; first stamped `vj`)
 - **The owner:** "I just don't like the look of that window anymore. Let's do an interview about it"; by question box: "The creature itself", "Fitted blocks", "Its attacks", "Like a card", "Its dice effect", "Small emblems", "Tap anywhere on its tile", "Show only the ones that work", "A MOVE card beside its attacks", "Same as tapping its tile"; and the idea of a tile that "expands to that creatures portfolio".
 - **Built, behind `?uniform` only:** a picked follower's portfolio card beside its tile, and with it its attack cards, a MOVE card and the hand's cards it can use, together. `UI-STYLE.md`. The players' game is as it was.
