@@ -26,6 +26,8 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 **Fixed 2026-12-26, build `2026-11-17xh`: two on one hex** (found on main's `2026-11-17vc`: in a battle with the CORE Carrier two bodies could end a round on one hex). A robot's form that passes over the others (POURS THROUGH, HOVER) had its walk cut short at BULWARK's line, on a hex it was only passing over. Its walk now loses its last hexes until it ends on a free one (`js/cardbattle.js` `_cbWalkCut`).
 
+**Test to steady, 2026-12-26:** `tests/uniform.js` WHAT IS ON IT, IN ITS CARD failed once in 11 runs (in a full run, build `2026-11-17xh`): the card of yours it had just tapped was not there yet when it was read. The cause is not proven; likely the test's timing.
+
 *(Answered 2026-12-26, build `2026-11-17xh`: AMBERLASH's way of moving, "real slither"; the Technicians' seven Secondary cards, all a yes.)*
 **Open 2026-12-26, the card redesign** (`CARD-REDESIGN.md`): the companies' effects for several of their cards in one battle, and their challenges, reputation and shards (§5, a draft to pick from); whether the effects need a sponsor; where OFFBRAND's cards go; SPINE-LEG's and the MOLLUSK's habits as the agent reads them (the MOLLUSK's PEARL: chosen, its limits the agent's); every number.
 
