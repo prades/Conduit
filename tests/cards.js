@@ -33,7 +33,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 const CHART = {
     'QUILLSTONE': 'golem', 'STATIC ORB': 'drone', 'ELECTRO SKINK': 'spinelegged', 'RIFT MIMIC': 'jelly', 'JELLY RAM': 'jelly', 'SEEPER': 'spinelegged', 'FROST MAW': 'elemental',
     'EMBER HOOD': 'elemental', 'THUNDERHEAD': 'elemental', 'VOIDSTAR': 'mollusk', 'HORNSHELL': 'mollusk', 'ROTSHARD': 'golem', 'RIMESTAR': 'drone',
-    'THERMITE BURROWER': 'drone', 'MANTA RAY': 'jelly', 'GOO PROXY': 'jelly', 'HAMMER SLUG': 'mollusk', 'BLIGHT SPIDER': 'spinelegged', 'IGLOO SKATER': 'golem',
+    'THERMITE BURROWER': 'drone', 'MANTA RAY': 'jelly', 'GOO PROXY': 'drone', 'HAMMER SLUG': 'mollusk', 'BLIGHT SPIDER': 'spinelegged', 'IGLOO SKATER': 'golem',
     'THORNWHIP': 'elemental', 'SUNDEW': 'mollusk', 'STONEPETAL': 'golem',
     'DUSTJAW': 'mollusk', 'ADOBE': 'golem', 'DUST FEELER': 'spinelegged', 'GRINDSTONE': 'elemental', 'CAPSTONE': 'golem', 'AMBERLASH': 'mollusk',   // (ROCK's: docs/ROCK-LINE.md)   // (THE GROUND LINE: the owner, 2026-12-12, a question box naming each creature; docs/GROUND-LINE.md §5.3)
     'HYDRA STONE': 'golem', 'TIDESTRIDER': 'spinelegged', 'DIVEPOD': 'drone',   // (THE WATER LINE: the owner, 2026-11-29, a question box; docs/WATER-LINE.md)   // (and SUNDEW, BLOOM's Brawler, build 2026-11-08k: a mollusk)   // (BLOOM's Mage, build 2026-11-08j: not on the chart; it keeps the lotus lantern's Elemental, docs/CONVERSION.md §2)
@@ -247,10 +247,10 @@ function measure(w, h, query, seed) {
         same(Object.keys(CHART).length, 31, 'the chart'); same(J('Object.keys(EQUIP_FORM_SUBCLASS).length'), 31, 'the table');
         const ids = J('Object.keys(EQUIP_FORM_SUBCLASS)'); for (const id of ids) ok(live.concat(aside).some(f => f.id === id), id + ' is in the table and is not a form in play');
     });
-    await check('the counts (QUILLSTONE a GOLEM since 2026-12-25): spine-legged 5 (the Crustacean renamed, with the Electro Skink, the Blight Spider and BLOOM\'s coral crab), mollusk 5 (with BLOOM\'s SUNDEW, build 2026-11-08k, and the MANTA RAY, build 2026-11-17df), elemental 6 (with BLOOM\'s THORNWHIP, build 2026-11-08j), drone 3 (the Hover Shell was one), jelly 3', () => {
+    await check('the counts (QUILLSTONE a GOLEM since 2026-12-25, the GOO PROXY a DRONE since 2026-12-26): spine-legged 5 (the Crustacean renamed, with the Electro Skink, the Blight Spider and BLOOM\'s coral crab), mollusk 5 (with BLOOM\'s SUNDEW, build 2026-11-08k, and the MANTA RAY, build 2026-11-17df), elemental 6 (with BLOOM\'s THORNWHIP, build 2026-11-08j), drone 5 (with the GOO PROXY and the Static Orb), jelly 3', () => {
         const n = {}; for (const v of Object.values(CHART)) n[v] = (n[v] || 0) + 1;
         const so = o => JSON.stringify(Object.keys(o).sort().reduce((m, k) => (m[k] = o[k], m), {}));   // (in a fixed order: the QUILLSTONE, first in the chart, is a GOLEM since 2026-12-25)
-        same(so(n), so({ spinelegged: 5, drone: 4, jelly: 4, elemental: 5, mollusk: 6, golem: 7 }), 'the chart\'s counts');   // (with the water line's: the Hydra Stone Elemental, the Tidestrider Spine-legged, the Divepod Drone; and the GROUND line's: DUSTJAW a Mollusk, ADOBE Elemental, DUST FEELER Spine-legged)
+        same(so(n), so({ spinelegged: 5, drone: 5, jelly: 3, elemental: 5, mollusk: 6, golem: 7 }), 'the chart\'s counts');   // (with the water line's: the Hydra Stone Elemental, the Tidestrider Spine-legged, the Divepod Drone; and the GROUND line's: DUSTJAW a Mollusk, ADOBE Elemental, DUST FEELER Spine-legged)
     });
     await check('an egg has no subclass until it evolves; a follower evolved into a retired form has none; a clone, and nobody, have none', () => {
         const r = J(`(function(){ __fresh(0); const egg = __mk('fire', 'brawler'), old = __mk('fire', 'brawler'); old.evolved = 'bloom'; const q = __form(__mk('fire', 'brawler'), 'quillstone');

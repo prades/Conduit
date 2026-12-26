@@ -149,7 +149,7 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
     check('an Elemental attack\'s physical quarter has no type: no row moves it', () => {
         const r = J(`(function(){ const s = __src({ role: 'sniper', element: 'electric', evolved: 'thunderhead', stats: { attack: 10, specialAttack: 15 } }), k = 10 / 15 * dmgNorm(s, 'sp', 0.75);
             return { got: dmgApply(__tgt({ isFollower: true, team: 'red', evolved: 'gooproxy' }), 10, s, 'electric', DMG_HIT_SHOT), want: k * 0.25 * 10 + k * 0.75 * 15 * 1.75 }; })()`);
-        near(r.got, r.want, 'a GOO PROXY (a jelly, weak to Elemental; a spider that resisted it till the creatures went, 2026-12-11): only the Elemental part is moved', 1e-9);
+        near(r.got, r.want, 'a GOO PROXY (a drone since 2026-12-26, a jelly before, both weak to Elemental; a spider that resisted it till the creatures went, 2026-12-11): only the Elemental part is moved', 1e-9);
     });
     check('a follower is hit by its subclass\'s row (QUILLSTONE, a GOLEM since 2026-12-25 and spine-legged before, both resisting Piercing; GOLEM\'s own row since 2026-12-25 does not resist Slashing); an egg by none', () => {
         const r = J(`(function(){ const ant = { team: 'red' }; return { quill: dmgApply({ isFollower: true, evolved: 'quillstone', role: 'brawler' }, 10, ant, null, { type: 'piercing' }), egg: dmgApply({ isFollower: true, role: 'brawler' }, 10, ant, null, { type: 'piercing' }) }; })()`);

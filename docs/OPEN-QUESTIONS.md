@@ -160,6 +160,14 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+
+## GOO PROXY, the lens and a DRONE (2026-12-26; `GOO-PROXY-LENS.md`)
+
+The look and the species are **answered** and built. **Open:**
+1. **GOO PROXY's attack card picture** still shows the frog (`img/cards/attack/gooproxy_phase_swap.png`): a new one to draw and show the owner first.
+2. **Its speed on an iPad:** its windows are worked out light ray by light ray; not measured on a real one.
+3. **Its motions** (tilts and spins in place of the frog's squash), its sizes and its shades: the agent's, provisional.
+
 ## HIT and STAND's advice (2026-12-26; `FACILITY-CIRCUIT.md` §0, "HIT AND STAND WITHOUT THE HEALING")
 1. **Where the tips come from:** read from the fight you lost (the element that hurt you most, who struck first, what your deck lacked), a set of lines for each rival, or both?
 2. **How often:** new advice after every loss, or once a rival? What do they say to a player who has not lost again?
