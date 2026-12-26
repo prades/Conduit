@@ -354,7 +354,7 @@ const EVOLUTIONS = {
     // DUST FEELER, the ground TECHNICIAN ("camper" in the code; No. 954: two black feelers angled forward out of mounds of dry dirt; the insect is never seen).
     dustfeeler: { id: "dustfeeler", name: "DUST FEELER", element: "ground", role: "camper", hit: "RUBBLE BLAST", move: "TUNNEL", moves: ["tunnel"], sheet: "img/evo/dustfeeler.png",
               cell: 192, anchor: [96, 138.2], core: [96, 129], noGlow: true, color: "#b9925e" },   // (a 192 px cell: room for its mounds)
-    // THE ROCK LINE (docs/ROCK-LINE.md §7; the owner, 2026-12-26). ROCK is `unfound` (js/config.js): only the test chamber makes these. Their models are the approved looks (design/evolutions/
+    // THE ROCK LINE (docs/ROCK-LINE.md §7, §9; the owner, 2026-12-26). ROCK is `unfound` till GRAVEL, its robot, is beaten (js/config.js): his egg evolves into these. Their models are the approved looks (design/evolutions/
     // forms46.js, Nos. 959-961). Their everyday attacks, the owner's words: GRINDSTONE's "grinding chew" (Crushing), CAPSTONE's "crystal beam" (Elemental, the Mages' shot: js/npc.js, its kind
     // `amberbeam`), AMBERLASH's "tongue whip" (Slashing); no status. THE ATTACKS' NAMES ARE PLACE-HOLDERS from those words. Second attacks, abilities and Ultimates:
     // js/rockmoves.js (docs/ROCK-LINE.md §8).

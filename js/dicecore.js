@@ -841,63 +841,64 @@ function _diceIcon(g, a, face) {
     g.save();
     // its soft drop shadow: the solid's outline a little below it in four faint strokes, wide to narrow (no canvas blur: it is slow on an old iPad)
     const cast = pts => { g.save(); g.translate(0, 3); g.beginPath(); pts.forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.lineJoin = "round"; g.strokeStyle = "rgba(0,0,0,0.13)"; for (const w of [10, 7.5, 5, 2.5]) { g.lineWidth = w; g.stroke(); } g.restore(); return pts; };
-    let silhouette;
-    if (fam === "drone") {   // solid d12 dodecahedron, pentagon facets, gunmetal panels
-        silhouette = cast([[48, 4], [84, 24], [92, 58], [70, 88], [26, 88], [4, 58], [12, 24]]);
-        poly([[48, 4], [84, 24], [68, 42], [48, 32], [28, 42], [12, 24]], C(pal.hi));
-        poly([[12, 24], [28, 42], [30, 68], [4, 58]], C(pal.mid));
-        poly([[84, 24], [92, 58], [66, 68], [68, 42]], C(_diceShade(pal.mid, 0.82)));
-        poly([[28, 42], [48, 32], [68, 42], [66, 68], [48, 78], [30, 68]], C(_diceMix(pal.mid, pal.lo, 0.4)));
-        poly([[30, 68], [48, 78], [26, 88], [4, 58]], C(_diceShade(pal.lo, 1.15)));
-        poly([[66, 68], [92, 58], [70, 88], [48, 78]], C(pal.lo));
-       
-        g.fillStyle = "rgba(220,238,255,0.8)";
-        for (const [rx, ry] of [[20, 34], [76, 34], [48, 14]]) { g.beginPath(); g.arc(rx, ry, 2.2, 0, Math.PI * 2); g.fill(); }
-    } else if (fam === "golem") {   // solid stone cube, three faces
-        silhouette = cast([[48, 8], [82, 27], [82, 65], [48, 84], [14, 65], [14, 27]]);
-        poly([[48, 8], [82, 27], [48, 46], [14, 27]], C(pal.hi));
-        poly([[14, 27], [48, 46], [48, 84], [14, 65]], C(pal.mid));
-        poly([[82, 27], [48, 46], [48, 84], [82, 65]], C(pal.lo));
-    } else if (fam === "jelly" || fam === "mollusk") {   // solid d10 trapezohedron, kite facets (jelly bubbles / mollusk shell spiral)
-        silhouette = cast([[48, 5], [75, 29], [87, 57], [48, 91], [9, 57], [21, 29]]);
-        poly([[48, 5], [75, 29], [48, 40], [21, 29]], C(pal.hi));
-        poly([[21, 29], [48, 40], [28, 60], [9, 57]], C(pal.mid));
-        poly([[75, 29], [87, 57], [68, 60], [48, 40]], C(_diceShade(pal.mid, 0.82)));
-        poly([[9, 57], [28, 60], [48, 91]], C(_diceShade(pal.lo, 1.15)));
-        poly([[87, 57], [48, 91], [68, 60]], C(pal.lo));
-        poly([[48, 40], [68, 60], [48, 91], [28, 60]], C(_diceMix(pal.mid, pal.lo, 0.45)));
-       
-        if (fam === "jelly") for (const [bx, by, br] of [[30, 38, 4], [66, 44, 3], [38, 72, 3.4], [60, 74, 2.6]]) {
-            g.beginPath(); g.arc(bx, by, br, 0, Math.PI * 2); g.fillStyle = "rgba(255,255,255,0.35)"; g.fill();
-            g.strokeStyle = "rgba(255,255,255,0.7)"; g.lineWidth = 1.2; g.stroke(); }
-        else { g.strokeStyle = "rgba(122,90,54,0.65)"; g.lineWidth = 2;   // mollusk: nacre spiral on the shell
-            for (const rr of [15, 10, 5.5]) { g.beginPath(); g.arc(48, 52, rr, 0.4, Math.PI * 1.85); g.stroke(); } }
-    } else {   // solid d8 octahedron (spine-leg obsidian / elemental lit from inside)
-        silhouette = cast([[48, 5], [85, 48], [48, 91], [11, 48]]);
-        poly([[48, 5], [11, 48], [48, 48]], C(pal.hi));
-        poly([[48, 5], [48, 48], [85, 48]], C(pal.mid));
-        poly([[11, 48], [48, 91], [48, 48]], C(_diceShade(pal.mid, 0.78)));
-        poly([[85, 48], [48, 48], [48, 91]], C(pal.lo));
-        if (fam === "spineleg") {   // bone caps on the points
-            for (const [vx, vy] of silhouette) { g.beginPath(); g.arc(vx, vy, 4, 0, Math.PI * 2);
-                g.fillStyle = "#f3e7cf"; g.fill(); g.strokeStyle = "rgba(90,70,40,0.8)"; g.lineWidth = 1.2; g.stroke(); } }
-    }
-    // glass sweep across the solid
-   
-    g.beginPath(); silhouette.forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.clip();
+    // THE DIE'S OWN SHAPE (the owner, 2026-12-26: "that dice picture looks fucked up, and just redo the dice logos because they all look messed up. They need to represent the shape of dice that
+    // they come from."): the true solid of its species' die (_diceSolid: a cube, an octahedron, a ten-sided trapezohedron, a dodecahedron), turned to show one face to the front, lit from the upper
+    // left, a dark outline round it; its face's mark is cut into that front face, with no round badge over the solid. Its species still tells: bone tips on a SPINE-LEG's points, bubbles in a JELLY's.
+    const S = _diceSolid(fam), silhouette = cast(S.hull), tone = t => C(t < 0.5 ? _diceMix(pal.lo, pal.mid, t * 2) : _diceMix(pal.mid, pal.hi, (t - 0.5) * 2));
+    g.beginPath(); S.hull.forEach((q, k) => k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.lineJoin = "round"; g.strokeStyle = "rgba(8,14,30,0.92)"; g.lineWidth = 7; g.stroke();   // (its outline, under the faces: half of it shows)
+    for (const f of S.faces) { g.beginPath(); f.pts.forEach((q, k) => k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.fillStyle = tone(f.t); g.fill(); g.strokeStyle = pal.edge; g.lineWidth = 2; g.lineJoin = "round"; g.stroke(); }
+    if (fam === "spineleg") for (const [vx, vy] of S.hull) { g.beginPath(); g.arc(vx, vy, 3.6, 0, Math.PI * 2); g.fillStyle = "#f3e7cf"; g.fill(); g.strokeStyle = "rgba(60,46,26,0.9)"; g.lineWidth = 1.3; g.stroke(); }
+    if (fam === "jelly") for (const [bx, by, br] of [[S.front.cx - S.front.r * 1.5, S.front.cy - S.front.r * 0.9, 3.2], [S.front.cx + S.front.r * 1.45, S.front.cy + S.front.r * 0.5, 2.6], [S.front.cx - S.front.r * 0.9, S.front.cy + S.front.r * 1.5, 2.2]]) {
+        g.beginPath(); g.arc(bx, by, br, 0, Math.PI * 2); g.fillStyle = "rgba(255,255,255,0.38)"; g.fill(); g.strokeStyle = "rgba(255,255,255,0.75)"; g.lineWidth = 1.1; g.stroke(); }
+    // a glass sweep across the solid
+    g.beginPath(); silhouette.forEach((q, k) => k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.clip();
     const sweep = g.createLinearGradient(8, 0, 88, 96);
-    sweep.addColorStop(0.18, "rgba(255,255,255,0)"); sweep.addColorStop(0.38, "rgba(255,255,255,0.42)");
-    sweep.addColorStop(0.52, "rgba(255,255,255,0.08)"); sweep.addColorStop(0.7, "rgba(255,255,255,0)");
+    sweep.addColorStop(0.18, "rgba(255,255,255,0)"); sweep.addColorStop(0.38, "rgba(255,255,255,0.3)");
+    sweep.addColorStop(0.52, "rgba(255,255,255,0.06)"); sweep.addColorStop(0.7, "rgba(255,255,255,0)");
     g.fillStyle = sweep; g.fillRect(0, 0, 96, 96);
     g.restore();
-    // engraved medallion + face glyph, readable at chip size
+    // its face's mark, cut into the front face
     g.save();
-    g.beginPath(); g.arc(48, 50, 17, 0, Math.PI * 2);
-    g.fillStyle = fam === "mollusk" || fam === "golem" ? "rgba(255,250,236,0.55)" : "rgba(8,14,30,0.34)"; g.fill();
-    g.strokeStyle = face === "coil" ? "#ffd97a" : pal.edge; g.lineWidth = 2.2; g.stroke();
-    _diceGlyph(g, face, 49.5, 51.5, 11.5, "rgba(0,0,0,0.45)");
-    _diceGlyph(g, face, 48, 50, 11.5, face === "coil" ? "#ffd97a" : pal.glyph);
+    { const gr = Math.max(9, Math.min(15, S.front.r * 0.78)), dark = (pal.mid[0] * 0.3 + pal.mid[1] * 0.59 + pal.mid[2] * 0.11) < 150;
+      _diceGlyph(g, face, S.front.cx + 1.3, S.front.cy + 1.5, gr, dark ? "rgba(0,0,0,0.55)" : "rgba(255,255,255,0.6)");
+      _diceGlyph(g, face, S.front.cx, S.front.cy, gr, face === "coil" ? "#ffd97a" : pal.glyph); }
     g.restore();
+}
+// A DIE'S SOLID, as its picture draws it (cached by species): the real polyhedron, turned so that one face looks out of the picture and then a little aside so its depth is seen, its faces
+// that look toward us projected flat into the picture's 96 by 96, each with how lit it is (0 to 1), the far ones first; its outline (the hull of those points); and the front face's middle and
+// the radius of the circle that fits in it (where its mark is cut). GOLEM a cube (d6); SPINE-LEG and ELEMENTAL an octahedron (d8); JELLY and MOLLUSK a pentagonal trapezohedron (d10);
+// DRONE a dodecahedron (d12): js/dicecore.js DICE_FAMILIES' shapes.
+const _DICE_SOLID_CACHE = {};
+function _diceSolid(fam) {
+    const kind = fam === "golem" ? 6 : fam === "drone" ? 12 : fam === "jelly" || fam === "mollusk" ? 10 : 8; if (_DICE_SOLID_CACHE[kind]) return _DICE_SOLID_CACHE[kind];
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], nrm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+    let V = [], F = [], N = null, look, tilt;   // V: its corners; F: its faces as lists of corners; look: the face normal turned to the front; tilt: [yaw, pitch] after it, degrees
+    const PHI = (1 + Math.sqrt(5)) / 2;
+    if (kind === 6) { for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) V.push([x, y, z]); N = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]; look = [0, 0, 1]; tilt = [-27, 23]; }
+    else if (kind === 8) { V = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]; N = []; for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) N.push([x, y, z]); look = [1, 1, 1]; tilt = [-8, 3]; }
+    else if (kind === 12) { for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) V.push([x, y, z]); for (const a of [-1, 1]) for (const b of [-1, 1]) { V.push([0, a / PHI, b * PHI]); V.push([a / PHI, b * PHI, 0]); V.push([a * PHI, 0, b / PHI]); }
+        N = []; for (const a of [-1, 1]) for (const b of [-1, 1]) { N.push([0, a * PHI, b]); N.push([a, 0, b * PHI]); N.push([a * PHI, b, 0]); } look = [1, 0, PHI]; tilt = [-15, 9]; }   /* (its twelve faces' ways: the corners of the twenty-sided solid that is its dual) */
+    else { const c = 0.1056, ang = k => k * Math.PI / 5; V.push([0, 1, 0]); for (let i = 0; i < 5; i++) V.push([Math.cos(ang(2 * i)), c, Math.sin(ang(2 * i))]); for (let i = 0; i < 5; i++) V.push([Math.cos(ang(2 * i + 1)), -c, Math.sin(ang(2 * i + 1))]); V.push([0, -1, 0]);   // (0 its top; 1 to 5 the upper ring; 6 to 10 the lower, a tenth of a turn on; 11 its foot)
+        for (let i = 0; i < 5; i++) { const j = (i + 1) % 5; F.push([0, 1 + i, 6 + i, 1 + j]); F.push([11, 6 + i, 1 + j, 6 + j]); } look = null; tilt = [-6, -10]; }
+    if (N) for (const n of N) { let m = -Infinity; for (const v of V) m = Math.max(m, dot(v, n)); const idx = V.map((v, i) => i).filter(i => dot(V[i], n) > m - 1e-6), nn = nrm(n), ce = idx.reduce((s, i) => [s[0] + V[i][0], s[1] + V[i][1], s[2] + V[i][2]], [0, 0, 0]).map(x => x / idx.length);
+        const ux = nrm(sub(V[idx[0]], ce)), uy = cross(nn, ux); idx.sort((a, b) => Math.atan2(dot(sub(V[a], ce), uy), dot(sub(V[a], ce), ux)) - Math.atan2(dot(sub(V[b], ce), uy), dot(sub(V[b], ce), ux))); F.push(idx); }
+    const fn = f => { const a = V[f[0]], b = V[f[1]], c2 = V[f[2]]; let n = nrm(cross(sub(b, a), sub(c2, a))); const ce = f.reduce((s, i) => [s[0] + V[i][0], s[1] + V[i][1], s[2] + V[i][2]], [0, 0, 0]); if (dot(n, ce) < 0) n = [-n[0], -n[1], -n[2]]; return n; };
+    if (!look) look = fn(F[0]);   // (the ten-sided: one of its upper kites)
+    // turned: the looked-at normal to the front (z), up kept up; then the tilt
+    const z = nrm(look), up = Math.abs(z[1]) > 0.98 ? [0, 0, 1] : [0, 1, 0], x = nrm(cross(up, z)), y = cross(z, x), ya = tilt[0] * Math.PI / 180, pa = tilt[1] * Math.PI / 180;
+    const turn = v => { const a = [dot(v, x), dot(v, y), dot(v, z)], b = [a[0] * Math.cos(ya) + a[2] * Math.sin(ya), a[1], -a[0] * Math.sin(ya) + a[2] * Math.cos(ya)]; return [b[0], b[1] * Math.cos(pa) - b[2] * Math.sin(pa), b[1] * Math.sin(pa) + b[2] * Math.cos(pa)]; };
+    const P = V.map(turn), LIGHT = nrm([-0.45, 0.62, 0.64]), vis = [];
+    for (const f of F) { const n = turn(fn(f)); if (n[2] <= 0.03) continue; vis.push({ f, nz: n[2], t: Math.max(0, Math.min(1, 0.12 + 0.88 * Math.max(0, dot(n, LIGHT)))) }); }
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const o of vis) for (const i of o.f) { x0 = Math.min(x0, P[i][0]); x1 = Math.max(x1, P[i][0]); y0 = Math.min(y0, P[i][1]); y1 = Math.max(y1, P[i][1]); }
+    const sc = 80 / Math.max(x1 - x0, y1 - y0), to = i => [48 + (P[i][0] - (x0 + x1) / 2) * sc, 47 - (P[i][1] - (y0 + y1) / 2) * sc];
+    const faces = vis.sort((a, b) => a.nz - b.nz).map(o => ({ pts: o.f.map(to), t: o.t, nz: o.nz })), fr = faces[faces.length - 1];
+    const cx = fr.pts.reduce((s, q) => s + q[0], 0) / fr.pts.length, cy = fr.pts.reduce((s, q) => s + q[1], 0) / fr.pts.length; let r = Infinity;
+    fr.pts.forEach((q, k) => { const w = fr.pts[(k + 1) % fr.pts.length], dx = w[0] - q[0], dy = w[1] - q[1]; r = Math.min(r, Math.abs(dy * (cx - q[0]) - dx * (cy - q[1])) / (Math.hypot(dx, dy) || 1)); });
+    // its outline: the hull of the points seen
+    const pts = [], seen = new Set(); for (const o of faces) for (const q of o.pts) { const k = Math.round(q[0] * 10) + "," + Math.round(q[1] * 10); if (!seen.has(k)) { seen.add(k); pts.push(q); } }
+    pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], hi = [];
+    for (const q of pts) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); } for (let k = pts.length - 1; k >= 0; k--) { const q = pts[k]; while (hi.length >= 2 && cr(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); }
+    return (_DICE_SOLID_CACHE[kind] = { kind, faces, hull: lo.slice(0, -1).concat(hi.slice(0, -1)), front: { cx, cy, r } });
 }
 // a small picture of its die (tap to look at its mods whenever). PLACEMENT (owner 2026-12-24): inside the creature view
 // on the creature card (js/unitinfo.js) and on the battle roster card / mini squad roster in battle (js/cardfan.js,
