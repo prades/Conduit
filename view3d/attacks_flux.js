@@ -125,8 +125,9 @@ function view3dFluxForms(K) {
   const COP = [], copUsed = { n: 0 }, GOO_C = lin('#9933ff').multiply(new T.Color(0x8cffff));
   function copyModel() { const i = copUsed.n; if (i >= 3) return null; if (!COP[i]) { const b = env.formBody ? env.formBody('gooproxy') : null; if (!b) throw new Error('no model for the goo proxy');
       const H0 = b.holder; H0.userData.fx3d = true;
-      H0.traverse(o => { if (!o.isMesh) return; o.castShadow = true; const L = [].concat(o.material); for (const m of L) { if (!m || m.vertexColors || m.transparent) continue; if (m.isMeshBasicMaterial && m.color && m.color.r + m.color.g + m.color.b < 0.1) continue;
+      H0.traverse(o => { if (!o.isMesh) return; o.castShadow = true; const L = [].concat(o.material); for (const m of L) { if (!m || m.isShaderMaterial || m.transparent) continue; if (m.vertexColors) { if (!m.isMeshToonMaterial) continue; m.vertexColors = false; m.needsUpdate = true; }   /* (its black ring, merged: goo too; its windows kept) */ if (m.isMeshBasicMaterial && m.color && m.color.r + m.color.g + m.color.b < 0.1) continue;
           if (m.color) m.color.copy(GOO_C).multiplyScalar(0.44); if (m.emissive) { m.emissive.copy(GOO_C).multiplyScalar(0.336); m.emissiveIntensity = 1; } } });   // (its ring, its spikes and their lines of light: goo, as the bakers made it)
+      for (const k of b.B.kin || []) k.visible = false;   // (a copy is its one lens: the little ones stay with the real one)
       COP[i] = b; } copUsed.n++; const b = COP[i]; b.holder.visible = true; return b; }
   try { copyModel(); copyModel(); copyModel(); } catch (e) { /* made when first wanted; a fault there leaves the copies to the 2D */ } copUsed.n = 0; for (const b of COP) b.holder.visible = false;
 
@@ -283,17 +284,17 @@ function view3dFluxForms(K) {
   const COPIES = new Map();  // PROXY SWARM: each copy the view drew, its Goo Proxy and its place (to know the burst it makes)
   const GOOP = {
     tilts: true,
-    // ITS BODY. Its everyday hit (the flux element's; attackAnim 0 to PI; the hit lands as it begins: a goo slam, its damage Crushing): it rears up stretched, then slams its head down at the enemy,
-    // squashed flat, the goo puffing (its sheet's action), and wobbles back. PHASE SWAP (the game swaps the two at once): it pops into being at its new spot, thin and tall, then squashes and wobbles,
-    // its eyes popping. PROXY SWARM: it puffs up, then squashes as three blobs of its goo are flung out of it, and wobbles.
+    // ITS BODY (the lens since 2026-12-26, design No. 963: a hard ring, so it no longer squashes; the motions are the agent's, provisional). Its everyday hit (the flux element's; attackAnim 0 to PI; the hit
+    // lands as it begins: a goo slam, its damage Crushing): it draws back and leans away, then swings its window down at the enemy, its little ones flung forward with it, and rights itself. PHASE SWAP (the
+    // game swaps the two at once): it comes spinning out of nothing at its new spot and settles. PROXY SWARM: it leans back, then tips forward as three blobs of its goo are flung out, and rocks still.
     body(f, b, f0) { const B = b.B, h = b.holder, t = f0 / 60; bmReset(); let act = 0;
       const im = curOf(f, 'impact'), px = curOf(f, 'gooproxy'), sw = im && im.data && im.data.kind === 'swap' ? im : null, hit = im && im.data && im.data.kind === 'hit' ? im : null;
-      if (sw && sw.now < 22) { const a = sw.now; if (a < 3) { const k = a / 3; BM.sx = BM.sz = lerp(0.3, 1.05, k); BM.sq = lerp(-1.4, 0.7, k); act = 1; } else { const u = (a - 3) / 19; BM.sq = 0.7 * Math.cos(u * PI * 3) * (1 - u); act = 1 - u; } }
-      else if (px && px.now < 26) { const a = px.now; if (a < 7) { const k = ease(a / 7); BM.sx = BM.sz = 1 + 0.22 * k; BM.sq = -0.35 * k; act = k; } else if (a < 10) { const k = (a - 7) / 3; BM.sx = BM.sz = lerp(1.22, 1, k); BM.sq = lerp(-0.35, 0.8, k); act = 1; } else { const u = (a - 10) / 16; BM.sq = 0.8 * Math.cos(u * PI * 2.5) * (1 - u); act = 1 - u; } }
+      if (sw && sw.now < 22) { const a = sw.now; const u = a / 22, k = outC(Math.min(1, a / 6)); BM.spin = TAU * 1.5 * (1 - outC(u)); BM.sx = BM.sz = lerp(0.25, 1, k); BM.up = 0.1 * Math.sin(PI * u); act = 1 - u; }
+      else if (px && px.now < 26) { const a = px.now; if (a < 7) { const k = ease(a / 7); BM.pitch = -0.3 * k; BM.up = 0.08 * k; act = k; } else if (a < 10) { const k = (a - 7) / 3; BM.pitch = lerp(-0.3, 0.26, k); BM.up = 0.08 * (1 - k); act = 1; } else { const u = (a - 10) / 16; BM.pitch = 0.26 * Math.cos(u * PI * 1.5) * (1 - u); act = 1 - u; } }
       else if (f.state === 'attack' && hit) { const u = clamp(((f.attackAnim || 0) + 0.18) / PI, 0, 1), D = hit.data; dirTo(h, D.tx - f.x, D.ty - f.y);
-        if (u < 0.16) { const k = ease(u / 0.16); BM.pitch = -0.32 * k; BM.up = 0.06 * k; BM.sq = -0.45 * k; }
-        else if (u < 0.34) { const k = outC((u - 0.16) / 0.18); BM.pitch = lerp(-0.32, 0.34, k); BM.up = 0.06 * (1 - k); BM.push = 0.16 * k; BM.sq = lerp(-0.45, 0.75, k); }
-        else { const k = (u - 0.34) / 0.66; BM.pitch = 0.34 * (1 - ease(k)); BM.push = 0.16 * (1 - ease(k)); BM.sq = 0.75 * (1 - k) * Math.cos(k * PI * 2.5); }
+        if (u < 0.16) { const k = ease(u / 0.16); BM.pitch = -0.32 * k; BM.up = 0.06 * k; BM.push = -0.08 * k; }
+        else if (u < 0.34) { const k = outC((u - 0.16) / 0.18); BM.pitch = lerp(-0.32, 0.34, k); BM.up = 0.06 * (1 - k); BM.push = lerp(-0.08, 0.2, k); }
+        else { const k = (u - 0.34) / 0.66; BM.pitch = 0.34 * (1 - ease(k)); BM.push = 0.2 * (1 - ease(k)); }
         act = Math.sin(u * PI); }
       else return;
       B.update(t, act); bmApply(b); },

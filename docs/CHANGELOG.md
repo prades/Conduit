@@ -4,6 +4,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17wm` · branch `claude/element-chart` (over main's `2026-11-17wj`) · GOO PROXY, THE LENS, AND A DRONE
+- **The ask** (the owner): "Take a stab at the Goo proxy."; "Check to see what types of species we need."; "I want to look like it's refracting a crystal that can't be seen. It's like another dimension."; "he needs to have a little bit more to him. To his character"; by question box "GOO PROXY: 1, the Lens" and "GOO PROXY: DRONE"; of four characters, "4": "That one looks super cool."
+- **Changed, its look** (`design/evolutions/forms48.js` No. 963, in place of the frog, No. 853; `GOO-PROXY-LENS.md`): a black ring that is a window on another place, its ball of goo and diamond eye inside a crystal never drawn, seen only by what it bends; three little windows float with it, the same eye in each. Its 2D sheet, its goo copy's sheet, its Bible, Ultimate and catalog pictures made again.
+- **Changed, its motions** (`view3d/attacks_flux.js`; the agent's, provisional): it tilts and spins, no longer squashes; PROXY SWARM's copies are its lens in violet goo without the little ones.
+- **Changed, its species** (`js/cards.js`, `js/dicecore.js`): a DRONE, not a JELLY: the twelve-sided die; weak to Crushing and Elemental (not Slashing and Elemental), resisting Piercing and Projectile (not Crushing and Projectile); no Instinct tick for being pushed; DRONE's species cards, not JELLY's. The robots' GOO PROXIES too.
+- **Tests changed:** `cards`, `fx3d`, `damage` (words), `series2` (they used it as a jelly, or as the frog).
+- **Verified:** CHECKS
+- **Open:** its attack card picture still shows the frog; its speed on a real iPad (`OPEN-QUESTIONS.md`).
+
 ### Build `2026-11-17wj` · branch `claude/element-chart` (over main's `2026-11-17wh`) · SUDS A SUBMARINE, DIVEPOD A TURTLE
 - **The ask** (the owner, 2026-12-26): "suds is the scariest thing I've ever seen in my life [...] he needs to look like something from Magic School Bus, like a cool submarine"; "fix Dive Pod. Dive Pod needs a new, cuter look".
 - **SUDS** (of three drafts, "Like the first direction"): a yellow submarine with no face: a bubble windscreen with a cockpit behind it, headlamps, round windows, a periscope, a propeller, a grabber (`view3d/robot.js` `view3dSuds`); the same in the talking box and on the VS page (`img/hud/robot-suds.png`): `FACILITY-CIRCUIT.md` §2.14. **Fixed:** his words showed a dash as `\u2014`.

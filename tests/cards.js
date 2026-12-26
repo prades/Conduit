@@ -33,7 +33,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 const CHART = {
     'QUILLSTONE': 'golem', 'STATIC ORB': 'drone', 'ELECTRO SKINK': 'spinelegged', 'RIFT MIMIC': 'jelly', 'JELLY RAM': 'jelly', 'SEEPER': 'spinelegged', 'FROST MAW': 'elemental',
     'EMBER HOOD': 'elemental', 'THUNDERHEAD': 'elemental', 'VOIDSTAR': 'mollusk', 'HORNSHELL': 'mollusk', 'ROTSHARD': 'golem', 'RIMESTAR': 'drone',
-    'THERMITE BURROWER': 'drone', 'MANTA RAY': 'jelly', 'GOO PROXY': 'jelly', 'HAMMER SLUG': 'mollusk', 'BLIGHT SPIDER': 'spinelegged', 'IGLOO SKATER': 'golem',
+    'THERMITE BURROWER': 'drone', 'MANTA RAY': 'jelly', 'GOO PROXY': 'drone', 'HAMMER SLUG': 'mollusk', 'BLIGHT SPIDER': 'spinelegged', 'IGLOO SKATER': 'golem',
     'THORNWHIP': 'elemental', 'SUNDEW': 'mollusk', 'STONEPETAL': 'golem',
     'DUSTJAW': 'mollusk', 'ADOBE': 'golem', 'DUST FEELER': 'spinelegged', 'GRINDSTONE': 'elemental', 'CAPSTONE': 'golem', 'AMBERLASH': 'mollusk',   // (ROCK's: docs/ROCK-LINE.md)   // (THE GROUND LINE: the owner, 2026-12-12, a question box naming each creature; docs/GROUND-LINE.md §5.3)
     'HYDRA STONE': 'golem', 'TIDESTRIDER': 'spinelegged', 'DIVEPOD': 'drone',   // (THE WATER LINE: the owner, 2026-11-29, a question box; docs/WATER-LINE.md)   // (and SUNDEW, BLOOM's Brawler, build 2026-11-08k: a mollusk)   // (BLOOM's Mage, build 2026-11-08j: not on the chart; it keeps the lotus lantern's Elemental, docs/CONVERSION.md §2)

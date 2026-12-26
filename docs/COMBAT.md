@@ -357,7 +357,7 @@ The elemental share of each form's main attack (the range runs from a wild to an
 | RIMESTAR | Mage · ice | Drone | 0 | 50–60% |
 | HORNSHELL | Mage · core | Mollusk | −1 | 45–55% |
 | IGLOO SKATER | Technician · ice | Elemental | +1 | 49% |
-| GOO PROXY | Technician · flux | Jelly | 0 | 44% |
+| GOO PROXY | Technician · flux | Drone (a Jelly until 2026-12-26) | 0 | 44% |
 | THERMITE BURROWER | Technician · fire | Drone | 0 | 44% |
 | BLIGHT SPIDER | Technician · toxic | Spine-legged (a Drone until build `2026-11-08h`) | −1 | 40% |
 | MANTA RAY (the Hover Shell until build `2026-11-17de`) | Technician · electric | Mollusk (the Hover Shell was a Drone; build `2026-11-17df`) | −1 | 40% |

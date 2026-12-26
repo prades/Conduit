@@ -34,11 +34,11 @@ const PIECES = {
   // A COPY: its columns are frames of its idle loop (the Rotshard's own, 2 pi / 1.6 s), facing the camera; drawn at the forms' scale.
   rotdecoy: { form: 101, color: '#14c040', copy: true, upright: true, h: 2.0, cell: 144, yaws: 12, pitches: [0], loop: 2 * Math.PI / 1.6,
     cap: ['ROTTEN DECOY (right) beside the Rotshard (left), at one scale', '(the Rotshard\'s own model, all black; no glow)'] },   // (approved in the game 2026-11-09: "Approve the black decoy")
-  // PROXY SWARM (the GOO PROXY, No. 853, the frog; the owner's pick for the next piece, 2026-11-09: "Goo Proxy's goo copies"): its three copies as the Goo Proxy's own model made of goo: all of it
+  // PROXY SWARM (the GOO PROXY, No. 963, the lens, since 2026-12-26 (the frog, No. 853, before); the owner's pick for the next piece, 2026-11-09: "Goo Proxy's goo copies"): its three copies as the Goo Proxy's own model made of goo: all of it
   // in the violet goo of its head, the ring and its spikes too, its diamond eyes kept (the owner's pick of three looks, 2026-11-09: "A · all its violet goo"; black goo and melting into a puddle were
   // the others). No glow under it and no light of its own (the owner, of the Rotshard's spike: "I don't like the green aura"). A COPY, as ROTTEN DECOY's: its columns are frames of its idle loop
   // (the frog's own, 2 pi / 1.6 s), drawn at the forms' scale. pv: the preview's views (the copy alone; beside the Goo Proxy): its spikes reach far.
-  goocopy: { form: 853, color: '#9933ff', copy: true, skin: 'goo', upright: true, h: 1.2, cell: 144, yaws: 12, pitches: [0], loop: 2 * Math.PI / 1.6,
+  goocopy: { form: 963, color: '#9933ff', copy: true, skin: 'goo', upright: true, h: 2.15, cell: 144, yaws: 12, pitches: [0], loop: 2 * Math.PI / 1.6,
     pv: { big: [4.4, 1.936, 0.2], gap: 1.35, side: [5.4, 2.7, 0.55] }, cap: ['PROXY SWARM\'s copy (right) beside the Goo Proxy (left), at one scale', '(all of it in its violet goo, its diamond eyes kept; no glow)'] },   // (the owner's pick of three looks; approved in the game 2026-11-09: "Approve it for everyone")
   // SHARD VORTEX (the RIFT MIMIC, No. 114; the agent's pick for the next piece, the owner having said "You pick", 2026-11-09): "its four shards spin out into a swirl": its own shard, one of the solid
   // black triangular blades standing round its blob (forms6.js blade, _bladeMat: black, catching the light along its edges), as big as the biggest of them (0.8 tall, x its scale 1.3); the model approved
@@ -125,10 +125,10 @@ window.__fx = async function (mode, piece, P) {
     if (P.copy && P.skin) {   // a copy MADE OF GOO (PROXY SWARM's): its own model, its glow on the floor and its light off; its diamond eyes (lit facet by facet, vertex-coloured) kept
       const gc = new T.Color(P.color).convertSRGBToLinear().multiply(new T.Color(0x8cffff));   // (the frog's own goo colour, forms31.js _gooFrog: its element's violet, leaning blue)
       const goo = new T.MeshStandardMaterial({ color: gc.clone().multiplyScalar(0.44), emissive: gc.clone().multiplyScalar(0.336), roughness: 0.1, metalness: 0 }); goo.envMapIntensity = 0.55;   // (its head's goo, solid)
-      const B = FORMS2[P.form].build(); B.update(0, 0); B.g.rotation.y = PI / 4;
+      const B = FORMS2[P.form].build(); B.update(0, 0); for (const k of B.kin || []) k.visible = false; B.g.rotation.y = PI / 4;   // (one lens: its little ones stay with the real one)
       B.g.traverse(o => { if (o.isSprite || o.isLight) { o.visible = false; if (o.isLight) o.intensity = 0; return; } if (!o.isMesh) return; const m = o.material;
         if (m.blending === T.AdditiveBlending) { o.visible = false; return; }   // (its glow on the floor)
-        if (m.vertexColors) return;   // (its diamond eyes)
+        if (m.isShaderMaterial) return; if (m.vertexColors) return;   // (its diamond eyes)
         if (m.transparent) return;   // (its goo: its head, its eyeballs, its drips, as they are)
         if (m.isMeshBasicMaterial && m.color.r + m.color.g + m.color.b < 0.1) return;   // (its mouth and its pupils)
         o.material = goo; });   // (the ring, its spikes and the lines of light along them: goo)

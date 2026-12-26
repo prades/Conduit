@@ -159,16 +159,12 @@ The first version of this file listed fifteen choices I had made that the briefs
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
 
-## GOO PROXY's new look and species (2026-12-26)
+## GOO PROXY, the lens and a DRONE (2026-12-26; `GOO-PROXY-LENS.md`)
 
-The owner: "you did a pretty good job on redesigning the dive pod. Take a stab at the Goo proxy."; then "Check to see what types of species we need." **Proposed:** nine drafts (`../design/evolutions/gooproxy/gooproxy-drafts.png`; drawn by `goo-drafts.js`, `render.js` beside it), three a species. Nothing in the game has changed.
-
-1. **Which look?** DRONE: 1 THE LENS, 2 THE SPLIT, 3 THE JEWEL. ELEMENTAL: 4 THE WISP, 5 THE KNOT, 6 THE MASK. JELLY: 7 THE PEARL, 8 THE THREE, 9 THE SLEEK FROG.
-2. **Does its species change with it?** It is a JELLY; another species gives it another die and other faces (`DICE-SPECIES-KITS.md`), so it plays differently. The thirty forms that followers evolve into today (`EVOLUTIONS`, the Static Orb and the retired aside): GOLEM 7, MOLLUSK 6, SPINE-LEGGED 5, ELEMENTAL 5, JELLY 4, **DRONE 3**. By class, the gaps are: no DRONE Brawler, no JELLY Mage, **no ELEMENTAL Technician**. FLUX has two JELLIES (the Rift Mimic and the Goo Proxy).
-
-**Answered 2026-12-26** (the owner, by question box): "GOO PROXY: 1, the Lens"; "GOO PROXY: DRONE". Not built yet: neither the look nor the species is in the game. Then, of the look: "Still work on the lens idea I want to look like it's refracting a crystal that can't be seen. It's like another dimension."; and "The first lens look didn't have the weird hovering fans or whatever on the side. Um, I don't think we need that [...] I feel like he needs to have a little bit more to him. To his character."
-
-**Proposed, round 3** (`../design/evolutions/gooproxy/lens-character.png`; `lens-drafts.js`, `render-lens.js`): no fans; the ring a window on another place, the ball of goo inside a crystal that is never drawn, only what it bends; and four ways to give him character: 1 THE PEEKER (two hands of goo hold the rim), 2 THE SPILL (goo runs out into a body with a curling tail), 3 THE GYRE (two thin rings tilt round it), 4 THE LITTLE ONES (three small windows with the same eye). **Open:** which one, or a mix; its speed on an iPad, once it is in the game.
+The look and the species are **answered** and built. **Open:**
+1. **GOO PROXY's attack card picture** still shows the frog (`img/cards/attack/gooproxy_phase_swap.png`): a new one to draw and show the owner first.
+2. **Its speed on an iPad:** its windows are worked out light ray by light ray; not measured on a real one.
+3. **Its motions** (tilts and spins in place of the frog's squash), its sizes and its shades: the agent's, provisional.
 
 ## THE HEALING BAY, now that every battle ends with a full heal (2026-12-26, build `2026-11-17vb`; `COMBAT.md` §10b, `INSTINCT-BATTLES.md` rule 31)
 1. **What is the bay for?** Followers are whole after every battle, and in the players' game nothing found hurts one outside a battle (only a fight in real time, the fallback where the 3D view fails). Its rules are unchanged. Keep it as it is, give it another job, or take it out: the owner's.

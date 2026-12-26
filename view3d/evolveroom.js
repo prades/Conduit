@@ -82,7 +82,7 @@ function view3dEvolveRoom(o) {
   // you cannot take yet, its colours greyed
   const grey = lin(ROOM.grey);
   function dimMat(m) { if (!m) return m; if (m.isMeshToonMaterial) { m.color.lerp(grey, 0.85); m.emissive.setRGB(0, 0, 0); if (m.transparent) m.opacity *= 0.45; }
-    else if (m.isMeshBasicMaterial) { m.color.lerp(grey, 0.85); if (m.transparent) m.opacity *= 0.35; } return m; }
+    else if (m.isMeshBasicMaterial) { m.color.lerp(grey, 0.85); if (m.transparent) m.opacity *= 0.35; } else if (m.isShaderMaterial && m.uniforms.uDim) m.uniforms.uDim.value = 1;   /* (the GOO PROXY's windows) */ return m; }
   const shownTo = (o, root) => { for (let p = o; p && p !== root; p = p.parent) if (!p.visible) return false; return true; };
   function makeBody(id, h, dim) {
     const job = JOBS[id], def = job ? (typeof job.form === 'number' ? FORMS2 : FORMS)[job.form] : null; if (!def) return null;
