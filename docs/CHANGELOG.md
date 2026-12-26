@@ -12,7 +12,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **FINISH** burns the top 3 cards of the enemy's deck for a knockout. **BACKLASH** may be OVERLOADED (2.5 times, then BURNED).
 - **The Ice Carrier** plays by the same rules, with the new cards in its decks; a small ice mark on its HAND count says it has a card there.
 - `js/cardburn.js`, `js/cardbattle.js`, `js/circuitcards.js`, `js/battleui.js`, `js/cardfan.js`, `js/cardinfo.js`, `js/cardmakers.js`, `js/effectmarks.js`, `js/cardicons.js`, `game.html`, two pictures in `img/goods/`; `tests/ice.js` (new).
-- **Verified:** `tests/ice.js` and the suites it touches; the hand, the strip and the pop-outs looked at in a browser at 1180×820 and 820×1180; the measurements in §6.5. The full run is owed. **Not verified:** on a real iPad.
+- **Verified:** `tests/ice.js` and the suites it touches; the hand, the strip and the pop-outs looked at in a browser at 1180×820 and 820×1180; the measurements in §6.5. The full run on this build (commit `f39de90e`): 154 suites, 17.4 min, all passing. **Not verified:** on a real iPad.
 
 ### Build `2026-11-17xp` · branch `claude/zen-cerf-3m8mq5` (stamped `xk`, `xm` and `xo` on the branch only; over main's `2026-11-17xo`; on main, the owner, 2026-12-26: "Push it once the tests pass", "Push it") · ELECTRIC CARDS REDONE: DRAW AND MULTIPACK
 - **The owner:** "build Electric", of the agent's draft (`CARD-REDESIGN.md` §6.4).
