@@ -157,3 +157,20 @@ A company posts small challenges about what it cares about; one done pays shards
 **OFFBRAND's four cards, proposed:** SURE THING to KELVIN+CROSS; ALL-NIGHTER and CASH OUT to MOREWATT!; HOUSE RULES to MOTHERWALL. They stay the casino's banned cards. Its five gear cards: to sort.
 **The robots** play the effects on the cards by the same rule (AGENTS.md).
 **To watch:** four things now bring energy back (CORE, GROUND, KELVIN+CROSS, ELEMENTAL); a card may carry an element's effect, a brand's trait and its company's 2nd and 4th effects: the last are better read on a tap than printed on every card.
+
+## 6. The cards, element by element
+### 6.1 FIRE: the agent's DRAFT, card by card for the owner (nothing decided; every number open)
+Most fire cards are GRUDGE HEAVY's, so FIRE's habit (1 less, BURNED) and OVERLOAD (stronger, BURNED) meet on one card. **Proposed:** a card is played one of three ways, one at a time: as it is; CHEAP (1 less, BURNED); OVERLOADED (stronger, BURNED). Never both.
+
+| Card | Cost | Proposed | What it does |
+|---|---|---|---|
+| CHARGE | 1 | keep | +50% damage if it moved this round or last; CHEAP makes it free |
+| HAIR TRIGGER | 1 | keep | acts first; its attack does 25% less, ACCURACY 10 less |
+| ON A ROLL | 1 | keep | all battle, each knockout it makes gives its attacks +25% |
+| BREAKTHROUGH | 2 | keep | pushes the enemy 1 hex and steps into the hex they left |
+| INFERNO LASH | 2 | keep | all fire damage; each enemy hit burns for 2 turns |
+| EMBER FORGE | 2 | keep | RESONANCE: fire followers' attacks +35%, both sides, not Brawlers' |
+| FLASHPOINT | 3 | change | on a BURNING enemy: SHREDDED, the burning spreads, **and the top card of their deck is BURNED for each enemy on fire**; no CHEAP way |
+| ADRENALINE | 3 | cut | 2 orders this round: QUICK STEP says the same |
+| FEED THE FIRE | 2 | new | BURN another card of your hand: this attack does +60%, +100% if that card was fire; no CHEAP way |
+| NOTHING LEFT TO LOSE | 2 | new | this attack does +10% for each card you have BURNED this battle, +60% at most |
