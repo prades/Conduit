@@ -13,7 +13,7 @@ The owner logged on to the website and found it still running the old facility l
 - **A new game has no class yet; old saves keep everything** (followers, cards, class).
 - **A loaded game starts where it was saved** if that spot is on the map, otherwise in the Main Hallway (item 8, the agent's proposal, approved).
 - **The floor is powered from the start; the MAIN POWER JUNCTION is decoration for now** (item 6: A, the door gone with the domain).
-- **The healing bay always works, with no power** (item 9; `OPEN-QUESTIONS.md`).
+- **The healing bay always works, with no power** (item 9; `OPEN-QUESTIONS.md`). *(The bay removed 2026-12-26: `FACILITY.md`.)*
 - **No Side Quest upstairs** until his recruit scene is built (item 7: A).
 - **Fix the names and leftovers that point at removed rooms** (item 11).
 - **The Carriers go live as they are** (section f): their gaps stay written in `FACILITY-CIRCUIT.md` §4 RI; no battle rule changes.

@@ -267,10 +267,6 @@ function _ciCells(Z) { if (Z && Z.room) return (typeof partyRoomCells === "funct
 function _ciPick(r, n) { let h = 0; for (let i = 0; i < r.id.length; i++) h = (h * 31 + r.id.charCodeAt(i)) | 0; r.picks = (r.picks || 0) + 1; return Math.abs((h ^ (r.picks * 2654435761)) | 0) % n; }   // (no dice of its own: a robot's next pick from its id and how many it has made)
 function _ciClear(x, y) { return !(typeof _fp !== "undefined" && _fp && _fp.portals && _fp.portals.some(p => Math.hypot(p.x - x, p.y - y) < 4.5)); }   // (not by a stairwell: a battle there would put you on the stairs, and down you go)
 function _ciSettle(Z) { if (!Z) return CIRCUIT.room; if (Z._settle) return Z._settle; Z._settle = _ciCells(Z).some(c => _ciClear(c[0], c[1]) && _ciOpen(c[0], c[1], CIRCUIT.fightRoom)) ? CIRCUIT.fightRoom : CIRCUIT.room; return Z._settle; }   // (the room it keeps round the spots it settles on: a battle's where its area has such spots (the Server Room), else a little (the Experiment Lab's bay: NOT IN HERE))
-// THE HEALING BAY IS NOT A ROBOT'S (the owner, 2026-12-12, of the bay moved into the Experiment Lab where the Ice Carrier strolls: keep the Carriers, and any robot, from stopping or standing on the
-// bay's seven hexes; js/npc.js healBays): no spot a robot settles on, strolls to, steps back to in a battle or is placed on is one of them, and a robot crossing one never pauses on it (it walks on)
-function _ciBayKeys() { if (typeof healBays !== "function" || typeof cardHexKey !== "function") return new Set(); const B = healBays(); if (B._ciKeys) return B._ciKeys; const out = new Set(); Object.defineProperty(B, "_ciKeys", { value: out, enumerable: false, writable: true }); for (const b of B) { out.add(cardHexKey(b.x, b.y)); for (const o of (typeof HEAL_BAY !== "undefined" ? HEAL_BAY.ring : [])) out.add(cardHexKey(b.x + o[0], b.y + o[1])); } return out; }
-function circuitOnBay(x, y) { if (typeof healBayAt === "function" && healBayAt(x, y)) return true; const K = _ciBayKeys(); return K.size > 0 && K.has(cardHexKey(x, y)); }
 function _ciMid(Z) { let x = 0, y = 0; for (const q of Z) { x += q[0]; y += q[1]; } return [x / Z.length, y / Z.length]; }
 function circuitPlace(F) {
     _ci.robots = []; _ci.active = null; _ci.placed = false; if (!circuitOn() || !_fp || !_fp.cellsP || typeof partyRoomCells !== "function") return 0;
@@ -284,7 +280,7 @@ function circuitPlace(F) {
         if (fight && typeof cardHex === "function") fight = cardHex(fight[0], fight[1]);
         if (R.room) fight = null;   // (a robot of a room downstairs leads nobody upstairs: its battles are on THE BATTLE STAGE, or where it stands)
         let best = null, bd = Infinity;
-        for (const c of (Z ? _ciCells(Z).filter(c => _ciClear(c[0], c[1]) && _ciOpen(c[0], c[1], _ciSettle(Z))) : cs)) { if (circuitOnBay(c[0], c[1]) || (typeof cardHex === "function" && circuitOnBay(...cardHex(c[0], c[1])))) continue; const d = Math.hypot(c[0] - wx, c[1] - wy); if (d >= bd || taken.some(t => Math.hypot(t[0] - c[0], t[1] - c[1]) < 4)) continue; if (!_ciOpen(c[0], c[1])) continue; bd = d; best = c; }
+        for (const c of (Z ? _ciCells(Z).filter(c => _ciClear(c[0], c[1]) && _ciOpen(c[0], c[1], _ciSettle(Z))) : cs)) { const d = Math.hypot(c[0] - wx, c[1] - wy); if (d >= bd || taken.some(t => Math.hypot(t[0] - c[0], t[1] - c[1]) < 4)) continue; if (!_ciOpen(c[0], c[1])) continue; bd = d; best = c; }
         if (!best) continue;
         const h = typeof cardHex === "function" ? cardHex(best[0], best[1]) : best; taken.push(h);
         _ci.robots.push({ id: R.id, def: R, x: h[0], y: h[1], homeX: h[0], homeY: h[1], dir: Math.atan2(s[1] - h[1], s[0] - h[0]), homeDir: Math.atan2(s[1] - h[1], s[0] - h[0]), goal: null, zone: Z, fight, walk: null, rest: _ciF() + 120 + _ci.robots.length * 90, full: R.forms.length, beaten: false, wins: 0, forms: [], col: circuitColour(R.style) });
@@ -311,7 +307,7 @@ function circuitTap(ex, ey) {
 }
 // THE ROBOTS TALK FIRST (CIRCUIT.ask, above; each frame, circuitTick): the nearest robot within `near` asks, once nothing else is being said; its words stay while you do, go when you walk off past
 // `reach`, make way for anybody else's line and come back after it. Just fought, or its box closed by a fight, it asks no more until you have been away (a tap on it still starts one).
-// SUDS's insect quest, when he has something to say of it, comes before his question (circuitSudsTalk). Never on THE HEALING BAY: a robot crossing it walks on, and asks once off it
+// SUDS's insect quest, when he has something to say of it, comes before his question (circuitSudsTalk).
 const _CI_ASK = "circuit:ask";
 function circuitAsking() { return _ci.ask || null; }
 function _ciAskStop() { _ci.ask = null; if (typeof dialogueDismiss === "function") dialogueDismiss(_CI_ASK); }
@@ -323,7 +319,7 @@ function _ciAskTick() {
     const cur = dialogueCurrent(), A = _ci.ask;
     if (A) { if (away(A) > CIRCUIT.reach || _ciHeld(A) || A.lead || !cur || cur.group !== _CI_ASK || _dlgQueue.length) _ciAskStop(); return; }
     if (cur || _dlgQueue.length || (typeof dialoguePaused === "function" && dialoguePaused())) return;
-    let r = null, d = CIRCUIT.ask.near; for (const q of _ci.robots) { if (q.hush || q.lead || _ciHeld(q) || circuitOnBay(q.x, q.y)) continue; const e = away(q); if (e <= d) { d = e; r = q; } }
+    let r = null, d = CIRCUIT.ask.near; for (const q of _ci.robots) { if (q.hush || q.lead || _ciHeld(q)) continue; const e = away(q); if (e <= d) { d = e; r = q; } }
     if (!r) return;
     if (!r.greeted) { r.greeted = true; if (r.id === "suds" && circuitSudsTalk(r)) return; }
     const L = CIRCUIT.lines[r.id], t = L && (((r.wins || 0) + (r.losses || 0) > 0 || r.beaten) && L.helloAgain || L.hello); if (!t) return;
@@ -427,7 +423,6 @@ function _ciBehind(r) {
         const x = L.mx + ux * (far + back) + px * side, y = L.my + uy * (far + back) + py * side, h = typeof cardHex === "function" ? cardHex(x, y) : [x, y];
         if (taken.has(typeof cardHexKey === "function" ? cardHexKey(h[0], h[1]) : h[0] + "," + h[1])) continue;
         if (typeof facilityStandOk === "function" && !facilityStandOk(h[0], h[1])) continue;
-        if (circuitOnBay(h[0], h[1])) continue;   // (not on THE HEALING BAY)
         return { x: h[0], y: h[1], dir: Math.atan2(-uy, -ux) };
     }
     return null;
@@ -439,7 +434,7 @@ function _ciStroll(r) {
     if (_ciHeld(r) || _ci.ask === r) return;   // (its egg waits for you, or its question: it stays)
     if (typeof player !== "undefined" && player && Math.hypot(player.x - r.x, player.y - r.y) <= S.stopNear) return;   // (you are near: it stays for you)
     const cs = _ciCells(r.zone);
-    const ok = cs.filter(c => { const d = Math.hypot(c[0] - r.x, c[1] - r.y); return d >= S.near && d <= S.far && _ciClear(c[0], c[1]) && _ciOpen(c[0], c[1], _ciSettle(r.zone)) && (typeof facilitySolidAt !== "function" || !facilitySolidAt(c[0], c[1], _fp.F)) && !_ci.robots.some(q => q !== r && Math.hypot(q.homeX - c[0], q.homeY - c[1]) < 3) && !circuitOnBay(c[0], c[1]) && !(typeof cardHex === "function" && circuitOnBay(...cardHex(c[0], c[1]))); });   // (never THE HEALING BAY)
+    const ok = cs.filter(c => { const d = Math.hypot(c[0] - r.x, c[1] - r.y); return d >= S.near && d <= S.far && _ciClear(c[0], c[1]) && _ciOpen(c[0], c[1], _ciSettle(r.zone)) && (typeof facilitySolidAt !== "function" || !facilitySolidAt(c[0], c[1], _fp.F)) && !_ci.robots.some(q => q !== r && Math.hypot(q.homeX - c[0], q.homeY - c[1]) < 3); });
     r.rest = f0 + S.waitMin + _ciPick(r, S.waitMax - S.waitMin);
     if (!ok.length) return;
     const c = ok[_ciPick(r, ok.length)], h = typeof cardHex === "function" ? cardHex(c[0], c[1]) : c;
@@ -448,12 +443,12 @@ function _ciStroll(r) {
     r.walk = { pts: way, i: 0 };
 }
 function _ciGlide(r) {
-    if (!_ci.active && _ciHeld(r) && !circuitOnBay(r.x, r.y)) { r.walk = null; r.goal = null; if (typeof player !== "undefined" && player) r.dir = Math.atan2(player.y - r.y, player.x - r.x); return; }   // (THE CIRCUIT'S TUTORIAL: a Carrier whose egg waits for you stays where it is, so you can come back to it)
+    if (!_ci.active && _ciHeld(r)) { r.walk = null; r.goal = null; if (typeof player !== "undefined" && player) r.dir = Math.atan2(player.y - r.y, player.x - r.x); return; }   // (THE CIRCUIT'S TUTORIAL: a Carrier whose egg waits for you stays where it is, so you can come back to it)
     if (r.walk && !r.goal) {   // STROLLING: along its waypoints; it stops while you are near; at the end the spot is its own (its home, where a battle sends it back). LEADING the way out: on, faster, and the challenge at the end
         if (r.lead) { const p = r.walk.pts[r.walk.i], dx = p[0] - r.x, dy = p[1] - r.y, d = Math.hypot(dx, dy), step = CIRCUIT.leadPace;
             if (d <= step) { r.x = p[0]; r.y = p[1]; if (++r.walk.i >= r.walk.pts.length) { r.walk = null; r.lead = false; if (typeof player !== "undefined" && player) r.dir = Math.atan2(player.y - r.y, player.x - r.x); circuitChallenge(r.id, true); } return; }
             r.x += dx / d * step; r.y += dy / d * step; r.dir = Math.atan2(dy, dx); return; }
-        if (!circuitOnBay(r.x, r.y) && (_ci.active || _ci.ask === r || (typeof player !== "undefined" && player && Math.hypot(player.x - r.x, player.y - r.y) <= CIRCUIT.stroll.stopNear))) {   /* (crossing THE HEALING BAY it walks on, never pausing there) */ if (typeof player !== "undefined" && player) r.dir = Math.atan2(player.y - r.y, player.x - r.x); if (_ci.active) r.walk = null; return; }
+        if (_ci.active || _ci.ask === r || (typeof player !== "undefined" && player && Math.hypot(player.x - r.x, player.y - r.y) <= CIRCUIT.stroll.stopNear)) { if (typeof player !== "undefined" && player) r.dir = Math.atan2(player.y - r.y, player.x - r.x); if (_ci.active) r.walk = null; return; }
         const p = r.walk.pts[r.walk.i], dx = p[0] - r.x, dy = p[1] - r.y, d = Math.hypot(dx, dy), step = CIRCUIT.stroll.pace;
         if (d <= step) { r.x = p[0]; r.y = p[1]; if (++r.walk.i >= r.walk.pts.length) { r.walk = null; r.homeX = r.x; r.homeY = r.y; r.homeDir = r.dir; r.rest = _ciF() + CIRCUIT.stroll.waitMin + _ciPick(r, CIRCUIT.stroll.waitMax - CIRCUIT.stroll.waitMin); } return; }
         r.x += dx / d * step; r.y += dy / d * step; r.dir = Math.atan2(dy, dx); return;
@@ -496,7 +491,7 @@ function circuitWardPrize(r) {
 // FACILITY-CIRCUIT.md §0 and §4) ──
 // Beaten outside the Circuit's tutorial while you have fewer than CIRCUIT.egg.under followers, any Carrier gives you one of its eggs: your choice of class (the tutorial's box: BRAWLER, MAGE,
 // TECHNICIAN), an egg of its element, unevolved, at your followers' average level, rounded. With that many or more, no egg: the win pays as before (the first win's pack and ward stay as they are).
-// It waits where it stands while the egg waits (never on the healing bay: _ciHeld); its box closes when you walk away and comes back when you return; the egg waiting is saved (circuitEggSave).
+// It waits where it stands while the egg waits; its box closes when you walk away and comes back when you return; the egg waiting is saved (circuitEggSave).
 // Inside the tutorial its own eggs come after battles 1 and 2 (js/circuittutorial.js): while it runs, none here.
 // THE AGENT'S, PROVISIONAL: what counts as a follower (every one you own: the roster, the fallen waiting to come back among them; not only the squad); the rounding (half up: Math.round); none while
 // the tutorial runs, whichever Carrier is beaten; the average taken when the box is shown and the egg made; with no follower at all, the Carrier's own level; the line in its box (a Carrier's
@@ -640,7 +635,7 @@ function _ciRimOk(x, y, clear, lev, keep) {
     if (typeof facilityRoomIdAt !== "function" || typeof facilityStandOk !== "function" || facilityRoomIdAt(x, y) !== A.room || !_ciRimClear(x, y, clear)) return false;
     if (typeof facilityHeightAt === "function" && facilityHeightAt(x, y, _fp.F) < lev - 0.01) return false;   // (never down a terrace: the rim only)
     for (const k of keep) if (Math.hypot(k[0] - x, k[1] - y) < k[2]) return false;
-    return !circuitOnBay(x, y);
+    return true;
 }
 function _ciRimBuild() {
     const A = CIRCUIT.arena, R = A.rim, F = typeof _fp !== "undefined" && _fp ? _fp.F : null, rp = F && F.ramps ? F.ramps.find(q => q.id === A.ramp) : null, B = rp && rp.zone && rp.zone.bowl;
