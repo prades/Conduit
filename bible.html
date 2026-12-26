@@ -227,7 +227,7 @@
           in battle (<a href="#cards">the cards</a>, <a href="#cards-market">the market</a>).</li>
         <li><b>You evolve.</b> At any level, out of a battle, a follower given an element's energy chip takes that element's form for its class, with a Secondary attack and an Ultimate.</li>
       </ol>
-      <p>There is no game over. Nothing hurts the cube, the Crystal cannot fall, and a follower knocked out in a battle is back at full health when it ends (<a href="#battles-end">how a battle ends</a>).</p>
+      <p>There is no game over. Nothing hurts the cube, the Crystal cannot fall, and every follower of a battle, knocked out or standing, is at full health when it ends (<a href="#battles-end">how a battle ends</a>).</p>
 
       <h3 id="addresses">What an address gets</h3>
       <p>One rule in the code decides it, <code>enginePlan</code> in <code>js/config.js</code>. <b>Implemented.</b></p>
@@ -475,6 +475,8 @@
         <li><b>RUN</b> uses your turn: each enemy gets a last hit, fastest first, then you are out. The robot's followers go back into it.</li>
         <li><b>A follower knocked out</b> waits for the battle's end, then is back beside you at full health, whatever the result (the owner, 2026-12-06: “when the followers are knocked out during a
           fight, they just come back full health at the end of the fight”).</li>
+        <li><b>A follower still standing</b> is healed to full too, and a burn or a poison on it is gone (the owner, 2026-12-26: “After each battle, the followers' health should uh, heal up completely”).
+          No wound carries into the next battle.</li>
         <li><b>The market</b> rates a win and a loss; RUN moves no rating (<a href="#cards-market">the market</a>).</li>
         <li><b>XP.</b> An enemy knocked out pays XP by its level; the follower that landed the blow takes <span class="n" data-k="XP_KILLER_SHARE" data-f="pct">60%</span> and the squad shares the rest.</li>
       </ul>
@@ -1337,7 +1339,7 @@
 
     <section class="part" id="tech" style="--c:var(--teal)">
       <h2>How it's built <small>11</small></h2>
-      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17ux</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
+      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17uy</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
 
       <h3 id="tech-files">Pages and tools</h3>
       <div class="tw"><table>
@@ -1460,7 +1462,7 @@
   </main>
 </div>
 
-<footer>Conduit · the game bible · written against build 2026-11-17ux (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
+<footer>Conduit · the game bible · written against build 2026-11-17uy (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
 
 <script>
 // each number read from the code says where it comes from; the contents light the part in view; on a narrow screen the contents start folded

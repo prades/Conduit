@@ -2,6 +2,14 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-26
+
+### Build `2026-11-17uy` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17ux`) · FULL HEALTH AFTER EVERY BATTLE
+- **The ask** (the owner): "After each battle, the followers' health should uh, heal up completely."
+- **Changed:** when a card battle ends, however it ends, every follower that was in it is at full health, with the green +n over each. Before, only the knocked out came back whole; one still standing kept its wounds. A burn or a poison still on one is cleared with them (*the agent's: they would tick it down from full again*).
+- **Not changed:** the card market's rating of a win (it reads the squad's health before the heal); followers that were not in the battle; the robots (their forms are made new for each battle); the 2D game; the healing bay's rules, which have little left to do now (`OPEN-QUESTIONS.md`).
+- **Tests:** `forgood` (WHOLE AGAIN, 4 checks, new). **Verified:** `forgood`, `bible`; and a battle with TOASTY in the players' game in a real browser (Chromium, iPad size), forfeited: three followers at 5/26, 7/18 and 11/18, one burning, all full as it ended and still full 200 frames after, the surrender page showing them as they were. The full run: under way at this commit. **Not verified:** an iPad.
+
 ## 2026-12-25
 
 ### Build `2026-11-17ux` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17uw`) · GOLEM'S OWN RULES: CRACKED BY FORCE, SETTLED WEIGHT

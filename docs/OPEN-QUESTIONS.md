@@ -138,6 +138,9 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## THE HEALING BAY, now that every battle ends with a full heal (2026-12-26, build `2026-11-17uy`; `COMBAT.md` §10b, `INSTINCT-BATTLES.md` rule 31)
+1. **What is the bay for?** Followers are whole after every battle, and in the players' game nothing found hurts one outside a battle (only a fight in real time, the fallback where the 3D view fails). Its rules are unchanged. Keep it as it is, give it another job, or take it out: the owner's.
+
 ## QUILLSTONE a GOLEM: GOLEM's own rules (2026-12-25, build `2026-11-17ur`; `QUILLSTONE-GOLEM.md`; **Answered 2026-12-25** by interview: below)
 **The answers** (the owner, 2026-12-25: "interview me about the changes that need to be made regarding golems"; question boxes, each naming GOLEM):
 - **The row:** **"GOLEM: cracked by force"**: weak to Crushing and Earthquake, resists Piercing and Projectile (`COMBAT.md` §7). **The lean:** **"GOLEM: +1 toward SP.ATK"**, kept.

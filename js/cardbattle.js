@@ -149,6 +149,17 @@ function _cbSquadNow() { return typeof partyMembers === "function" ? partyMember
 // fight"): in the new game (js/decks.js decksInGame) a follower of the battle's squad that falls in it is held (js/game.js, the respawn queue's `cbHold`): it does not go back to the Crystal, costs it
 // nothing, and comes back at full health beside you, in the squad, as the battle ends (won, lost or run from; the last to fall, the fall that ends it, too). The 2D game, as before.
 function cardBattleHoldsFallen(a) { return typeof decksInGame === "function" && decksInGame() && (cardBattleActive() || _cb.phase === "end") && !!a && a.isFollower === true && Array.isArray(_cb.squad) && _cb.squad.indexOf(a) >= 0; }
+// WHOLE AGAIN AT THE FIGHT'S END (the owner, 2026-12-26: "After each battle, the followers' health should uh, heal up completely"): in the same game as the rule above, every follower of the battle's
+// squad still standing as it ends (won, lost, forfeited, walked away from) is back at full health, each with the game's own green +n over it. A burn or a poison still on it goes with the wounds (the
+// agent's reading: they tick on in real time after a battle, and would take it down from full again); the statuses that take no health run out as before. Called by cardBattleEnd once the result has
+// been read (the market's, the surrender page's) and everyone is back where they stood. How many it healed.
+function cardBattleMendSquad() {
+    if (!(typeof decksInGame === "function" && decksInGame()) || !Array.isArray(_cb.squad)) return 0; let n = 0;
+    for (const f of _cb.squad) { if (!f || f.isFollower !== true || f.dead || !(f.health > 0) || !(f.maxHealth > 0)) continue;
+        f.burning = 0; f.poisoned = 0;
+        if (f.health < f.maxHealth) { if (typeof healUnit === "function") healUnit(f, f.maxHealth - f.health, "battleend"); f.health = f.maxHealth; n++; } }
+    return n;
+}
 function _cbAlive(f) { return !!f && !f.dead && f.health > 0 && !_cb.out.has(f); }
 // HEALTH AS A NUMBER, NEVER 0 WHILE ALIVE (build 2026-11-17ge; the owner, 2026-12-05: "I'm looking at an enemy right now who has 0 HP in a card battle"): damage is not whole, so a blow can leave a sliver
 // under half a point, which rounded to the nearest showed 0 on one still standing (a.health > 0 keeps it in the fight, _cbFoeOk, _cbAlive). Health shown rounds UP: anyone alive shows at least 1; 0 is down.
@@ -427,7 +438,7 @@ function cardBattleEnd() { if (_cb.phase === "off" || _cb.phase === "end") retur
     _cb.calm = _cb.foes.concat(_cbF() < _cb.calmUntil ? _cb.calm.filter(a => _cb.foes.indexOf(a) < 0) : []); _cb.calmUntil = _cbF() + CARD_BATTLE.calm;   // (with those let go during it: _cbKeepAtIt)
     for (const a of _cb.calm) if (a && !a.dead) { a.provoked = false; if (a.state !== "wander") a.state = "wander"; a.currentTarget = null; a.biteTarget = null; } if (_cb.phase === "walk" && typeof player !== "undefined") { player.fpPath = null; player.targetX = player.x; player.targetY = player.y; }
     if (typeof battleStageLeave === "function") battleStageLeave();   // (THE BATTLE STAGE: everyone back where they stood, after what the battle left on the field is gone; js/battlestage.js)
-    _cb.phase = "end"; _cb.t = _cbF(); _cbButtons(); return true; }
+    _cb.phase = "end"; _cb.t = _cbF(); cardBattleMendSquad(); _cbButtons(); return true; }   // (WHOLE AGAIN: above)
 // FORFEIT (the owner, 2026-12-24, superseding RUN §2.12 and the enemies' last hit §2.16): on your turn, or before the turns begin, the battle closes at once — no opponent shoots or attacks a last time — and the surrender page shows over the map (cardBattleSurrenderShow). The market still logs it as "run" internally (nothing moves: js/cardmarket.js), so ratings/economy are unchanged; any forfeit-specific penalty is an open question for the owner.
 function cardBattleRun() {   // (the old name kept: tests and callers; player-facing it is FORFEIT everywhere)
     const T = _cb.turn;

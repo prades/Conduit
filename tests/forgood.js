@@ -153,6 +153,23 @@ async function boot(search, store) {
             crystalDraw = _cd; CARD_BATTLE.on = false; CARD_BATTLE.force3d = false; return { back: back.join(), paid: draws.filter(k => k === 'follower').length, q: respawnQueue.length, home: Math.hypot(player.x - crystal.x, player.y - crystal.y) < 4 }; })()`);
         same(r.home, true, 'not sent to the Crystal'); same(r.back, 'true:true:false:true,true:true:false:true', 'each one: full health, in the squad, not waiting, beside you'); same(r.paid, 0, 'the Crystal paid'); same(r.q, 0, 'still queued');
     });
+    // WHOLE AGAIN (the owner, 2026-12-26: "After each battle, the followers' health should uh, heal up completely")
+    NEW.run(`globalThis.__mend = (how) => { __crystal(300); const fs = __squad(3); const out = fs.pop(); out.post = 'arena'; partyTick(); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __ant(player.x + 2, player.y); a.health = a.maxHealth = 1e6;
+            const chose = cardBattleChoose(a); for (let i = 0; i < 400 && _cb.phase !== 'on'; i++) _simStep(false); const o = { chose, phase: _cb.phase, n: (_cb.squad || []).length };
+            fs[0].health = 1; fs[1].health = fs[1].maxHealth * 0.5; fs[1].burning = 180; fs[1].burnDamage = 2; fs[1].poisoned = 180; fs[1].poisonDamage = 2; out.health = 3; for (let i = 0; i < 5; i++) _simStep(false);
+            o.during = fs.map(f => f.health < f.maxHealth).join(); const texts = floatingTexts.length;
+            let seen = null; const _mb = marketBattleEnd; marketBattleEnd = r => { seen = seen || fs.map(f => f.health < f.maxHealth).join(); return _mb(r); };
+            if (how === 'win') { a.health = 0; a.dead = true; for (let i = 0; i < 60 && _cb.phase === 'on'; i++) _simStep(false); } else if (how === 'forfeit') o.gave = cardBattleForfeit(); else cardBattleEnd();
+            marketBattleEnd = _mb; o.market = seen; o.over = _cb.phase !== 'on'; o.full = fs.map(f => f.health === f.maxHealth).join(); o.greens = floatingTexts.filter(t => /^\\+\\d+$/.test(t.text) && t.color === '#7dff9a').length; o.dots = fs.map(f => (f.burning || 0) + (f.poisoned || 0)).join();
+            if (typeof cardBattleSurrenderHide === 'function') cardBattleSurrenderHide(); for (let i = 0; i < 400; i++) _simStep(false); o.later = fs.map(f => !f.dead && f.health === f.maxHealth).join(); o.other = out.health; out.post = undefined; CARD_BATTLE.on = false; CARD_BATTLE.force3d = false; return o; };`);
+    for (const [how, words] of [['win', 'won'], ['forfeit', 'forfeited'], ['end', 'ended any other way']]) check('WHOLE AGAIN: a battle ' + words + ': every follower still standing is back at full health, hurt until then, a burn and a poison gone with the wounds, and it stays full', () => {
+        const r = NEW.J(`__mend('${how}')`); same(r.chose, true, 'the battle did not begin'); same(r.phase, 'on', 'the battle is not on'); same(r.n, 2, 'the squad in it'); same(r.during, 'true,true', 'healed while the battle was on'); if (how === 'forfeit') same(r.gave, true, 'not forfeited');
+        same(r.over, true, 'the battle is still on'); same(r.full, 'true,true', 'not at full health as it ends'); same(r.greens, 2, 'the green +n over each'); same(r.dots, '0,0', 'still burning or poisoned'); same(r.later, 'true,true', 'not at full health 400 frames after');
+        same(r.market, 'true,true', 'the card market read the squad after the heal, not as the battle left it'); same(r.other, 3, 'a follower holding a room, not in the battle, was healed');
+    });
+    check('WHOLE AGAIN is the new game\'s: the 2D game\'s followers keep their wounds', () => {
+        same(OLD.J(`(function(){ const f = { isFollower: true, health: 3, maxHealth: 20 }, was = _cb.squad; _cb.squad = [f]; const n = cardBattleMendSquad(); _cb.squad = was; return n + ':' + f.health; })()`), '0:3', 'the 2D game healed one');
+    });
     check('A REAL-TIME FALL (no card battle on): a squad member that falls comes back free, at full health, beside you, in the squad, with nothing to wait for (it waited while a fight was near: an alarm up, or a creature after someone, till the creatures and the alarms went, 2026-12-11)', () => {
         const r = NEW.J(`(function(){ __crystal(300); const fs = __squad(2); CARD_BATTLE.on = false;
             const draws = [], _cd = crystalDraw; crystalDraw = (k, c) => { draws.push(k); return _cd(k, c); }; const f = fs[0], uid = followerUid(f); f.health = 0; f.dead = true;
