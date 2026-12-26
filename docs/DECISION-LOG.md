@@ -20,7 +20,8 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2026-12-26 — The followers' own cards wear their species and element
 - **Context** (the owner): "Base the follower cards on their element and species"; the energy, attack, MOVE and BLOCK cards are to get a new look.
 - **Decision (the owner's):** the border is the species' and its colours and light the element's: GOLEM cracked stone, MOLLUSK dead volcanic rock ("A", of three; the pearl shell superseded), SPINE-LEG black armour with jointed legs, ELEMENTAL the element itself, JELLY dripping gel, DRONE machined metal ("The other five borders are good"). The SPINE-LEGS block in a defensive stance; ROTSHARD behind his own jagged crystals ("2").
-- **Status:** Designed, not built; the four other species' BLOCK pictures and the rest are open (`OPEN-QUESTIONS.md`). Source: `CARD-MAKERS.md` §4c, `../design/cards/species/`.
+- **Approved the same day** ("Yes to both, draw the rest of the creatures"): the full set of one creature a species, each BLOCK the creature itself braced; and an effect of its element round the edge of a card whose attack is an Elemental one, never a physical one, and round a card with a condition while the condition is met.
+- **Status:** Designed, not built; the other 24 creatures' cards are drafts (`OPEN-QUESTIONS.md`). Source: `CARD-MAKERS.md` §4c, `../design/cards/species/`.
 
 ### 2026-12-26 — After a round nothing opens by itself: the recap is BATTLE LOG's
 - **Decision** (the owner, of the ROUND RECAP panel: it "blocks a whole bunch of the UI"): "RECAP: into BATTLE LOG". Passed over: a short recap on the left; one line that fades.
