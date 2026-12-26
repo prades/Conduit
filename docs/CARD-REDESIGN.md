@@ -225,3 +225,28 @@ The owner was shown the list below and asked to say "build Toxic" if it looked r
 - **Measured** (4 battles each of 12 scripted rounds against the Toxic Carrier's first stage, a 20-card deck, everyone too hardy to fall; a small sample). Its discard pile as rounds 2 to 7 began, nothing dumped: about 4, 6, 9, 12, 13, 15 cards, so EXPIRATION DATE is near +25% in round 3 and at its +60% from about round 6. Dumping emptied its deck about one round sooner (round 9, not 10). REFILL when payable left 4 cards in a 26-card deck at round 12, against 1 without.
 - **Known:** a robot's discard pile fills fast because it spends or loses most of its energy each round.
 - **Not part of this build:** the other eight elements, REFILL on HONEYBANE's cards that are not Toxic, 2nd and 4th cards, challenges, reputation, sponsors, the species' habits.
+
+### 6.3 WATER: the agent's DRAFT, waiting for the owner (2026-12-26; nothing built)
+The owner, asked which element next: "Any element next just get the word". *The agent's pick, WATER:* it is the first to RECYCLE, and until something brings cards back a burned or a dumped card costs its owner little (§6.1, Known).
+**The habit, decided** (§1b): it recycles many, at random. **RECYCLE** puts cards from your discard pile, energy and tactic, back into your deck, shuffled. **Decided too:** a card that recycles is BURNED once used (no loops).
+
+| Card | Cost | Proposed | What it does |
+|---|---|---|---|
+| SPLASH | 1 | keep | every enemy beside the one hit is SOAKED for 2 turns |
+| UNDERTOW | 1 | keep | pulls the enemy 2 hexes closer |
+| RIPTIDE | 2 | keep | pushes each enemy hit 2 hexes, SOAKED for 2 turns (Brawlers' class card) |
+| TIDAL SURGE | 2 | keep | pushes every enemy in the line 2 hexes, SOAKED for 2 turns |
+| RIPTIDE CURRENT | 2 | keep | RESONANCE: every card that can PUSH or PULL costs 1 less, both sides |
+| WASH AWAY | 1 | change | it and every ally beside it lose every harmful status, **and RECYCLE 1 random card for each status lost, 4 at most. BURNED** |
+| CRUSHING TIDE | 3 (was 2) | change | hits every enemy for half its basic hit, 50% each to PUSH 1 hex, **and BURNS the top card of their deck for each SOAKED enemy hit** |
+| SPRING TIDE | 2 | new | RECYCLE 6 random cards from your discard pile. Its follower's whole turn. BURNED |
+| HIGH WATER | 2 | new | this attack does +3% damage for each card in your deck, +60% at most |
+
+- **How it plays:** HIGH WATER is strongest at the start and fades as the deck runs down; SPRING TIDE fills the deck and brings it back up. FIRE and TOXIC grow as a battle goes on; WATER starts high.
+- **CRUSHING TIDE** is WATER's card that burns the opponent's deck (§1b: one or two in each element), as FLASHPOINT is FIRE's: SOAK them first.
+- **Against TOXIC:** recycling empties your discard pile, so an enemy's EXPIRATION DATE hits softer.
+- **One way to play each card**, no buttons. Most of WATER's cards are ELSEWHERE's, whose trait (NEVER HERE, playable once from the discard pile) is left for FLUX, whose habit is reaching into that pile.
+- **BURNED cards** never come back by RECYCLE. An empty discard pile: SPRING TIDE is refused, nothing spent; WASH AWAY still cleans.
+- **The robots** by the same rules: SUDS, WATER's robot, gets both new cards.
+- **Rough numbers from TOXIC's measuring** (a 26-card deck, §6.2; not WATER's own): the deck holds 21 cards in round 1, 15 in round 5, 10 in round 8, so HIGH WATER would do +60%, about +45%, +30%. A deck loses 1 to 2 cards a round, so SPRING TIDE is worth about 3 to 4 more rounds of cards.
+- **To watch:** a fight that ends in six or seven rounds never empties a deck, so there SPRING TIDE feeds HIGH WATER more than it saves you; WASH AWAY being once a battle may sting.
