@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17wa` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17vy`) · THE UNIFORM BATTLE SCREEN IS THE GAME'S BATTLE SCREEN
+- **The owner:** "Make the new battle screen the default for everyone".
+- **Changed for everyone playing over the web:** battles are on the uniform battle screen (`UI-STYLE.md`): your tile and your followers' blocks, the enemy's side, the BATTLE LOG, FORFEIT and END TURN as emblems, the hand in sets, a follower's player card. With it, the energy bank as storage: energy of your hand dragged onto the bank on your tile is put by, out of your hand's seven; the bank holds your Instinct level and pays for cards after your hand; the robots by the same rule (`DECK-ECONOMY.md` §5b).
+- **The way back:** `?uniform=off`. Off the web (the tests, a file on disk) the screen needs `?uniform`: the players' game there is `?engine=3d&battles=cards&instinct&uniform` (`js/config.js` `enginePlan`; `AGENTS.md`).
+- **With it:** in the Circuit's tutorial's lessons your follower is picked for you so its cards are in sight; a robot's long name no longer runs under its bars.
+- **Not verified:** on an iPad; a whole battle played by a person.
+
 ### Build `2026-11-17vy` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17vv` (first stamped `vx` over main's `vt`) · THE UNIFORM BATTLE SCREEN AND THE ENERGY BANK AS STORAGE, BEHIND `?uniform`; THE DICE'S PICTURES; THE CAMERA BY THE ARROW KEYS
 - **The owner:** "Push" (2026-12-26). This build brings the branch's work to main; each piece's own entry is below under "This branch's `2026-11-17v…`".
 - **For everyone:** the dice's pictures redrawn from their true shapes (`DICE-CORE.md`); on a computer the arrow keys turn and zoom the battle's camera, and its on-screen buttons are gone only on the new screen; a hit's weak or resisted part is kept in the battle log's entries.
