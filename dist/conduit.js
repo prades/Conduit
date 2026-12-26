@@ -36490,7 +36490,7 @@ function _cbIdleOpen() {
             foot = (m - oy) * k;
     }
     const rb = box("#cbFan .cf-rob"), rob = rb && rb.right > rb.left && rb.bottom > rb.top ? [(rb.left - ox) * k, (rb.top - oy) * k, (rb.right - ox) * k, (rb.bottom - oy) * k] : null;
-    const fo = box("#cbFan .un-col");
+    const fo = box("#cbScreen .un-pop-unit.foe") || box("#cbFan .un-col");
     const L = sq ? (sq.right - ox) * k + 12 : W * 0.2, R = fo ? (fo.left - ox) * k - 12 : W - 12 * k, T0 = top ? (top.bottom - oy) * k + 10 : H * 0.1, T = rob && foot - rob[3] > H * 0.3 ? Math.max(T0, rob[3] + 6 * k) : T0;
     const out = R - L > W * 0.25 && foot - T > H * 0.2 ? [L, T, R, foot] : [W * 0.2, H * 0.1, W * 0.8, H * 0.66];
     if (rob)
@@ -41777,6 +41777,11 @@ function _cbTilePx() {
     }
 }
 function _cbDragFoe(ev) {
+    if (typeof uniFoeHeld === "function") {
+        const u = uniFoeHeld(ev);
+        if (u)
+            return _cbFoeOk(u) ? u : null;
+    }
     if (typeof toCanvas !== "function")
         return null;
     const p = toCanvas(ev.clientX, ev.clientY), V = typeof VIEW3D !== "undefined" && VIEW3D.showing && VIEW3D.view && typeof VIEW3D.view.screenOf === "function" ? VIEW3D.view : null;
@@ -49190,7 +49195,7 @@ function uniBlock(c, f, name, foe, tags, tile) {
     if (ord)
         h += '<i class="un-tab ord">' + _cfEsc(ord.tag) + "</i>";
     if (wait.length)
-        h += '<i class="un-fx" role="button" aria-label="' + _cfEsc("On it: " + wait.map(m => m.w).join(", ")) + '">' + fxUniHTML(wait, f, 92, 13, 5) + "</i>";
+        h += '<i class="un-fx" aria-label="' + _cfEsc("On it: " + wait.map(m => m.w).join(", ")) + '">' + fxUniHTML(wait, f, 92, 13, 5) + "</i>";
     c.innerHTML = h;
     const pic = c.querySelector(".un-pic");
     if (pic)
@@ -49204,12 +49209,6 @@ function uniBlock(c, f, name, foe, tags, tile) {
         c.addEventListener("click", ev => { if (ev.target && ev.target.closest && ev.target.closest(".dice-chip, .cf-reset"))
             return; const was = _uniPicked; setTimeout(() => { if (was === f)
             uniPortfolioTap(f); }, 0); });
-    {
-        const tb = c.querySelector(".un-fx");
-        if (tb)
-            tb.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (typeof fxPlateTap === "function")
-                fxPlateTap(tb, c, f); });
-    }
     const d = c.querySelector(".un-die");
     if (d) {
         const chip = typeof diceChipButton === "function" ? diceChipButton(f, "cf-dice") : null;
@@ -49303,9 +49302,9 @@ function uniFoes() {
         col.appendChild(b);
     }
     fan.appendChild(col);
-    const t = Math.tan(UNIFORM.lean * Math.PI / 180), H = col.offsetHeight || 0;
-    for (const c of col.children)
-        c.style.setProperty("--lean", (H ? (c.offsetTop + c.offsetHeight / 2 - H) * t : 0).toFixed(1) + "px");
+    r.addEventListener("click", ev => { if (!_uniFoePop)
+        return; ev.preventDefault(); ev.stopPropagation(); uniFoeClose(); });
+    _uniFoeLean();
 }
 function uniHeadBar(V, a) {
     const top = typeof V.top === "function" ? V.top(a) : 22, q = V.screenNow(a.x, a.y, cardBattleLift(a.x, a.y) + top);
@@ -49337,6 +49336,14 @@ function uniHeadBar(V, a) {
 }
 const UNI_LOG = { pop: 4 };
 let _uniPop = null;
+function _uniFoeLean() {
+    const col = _uniFoes && _uniFoes.el;
+    if (!col)
+        return;
+    const t = Math.tan(UNIFORM.lean * Math.PI / 180), P = _uniFoePop && _uniFoePop.el, H = P && P.isConnected && P._unFoot ? P._unFoot - col.getBoundingClientRect().top : col.offsetHeight || 0;
+    for (const c of col.children)
+        c.style.setProperty("--lean", (H ? (c.offsetTop + c.offsetHeight / 2 - H) * t : 0).toFixed(1) + "px");
+}
 function uniPopOpen() { return _uniPop ? _uniPop.kind : ""; }
 function uniPopClose() { const was = _uniPop; if (_uniPop && _uniPop.el && _uniPop.el.isConnected)
     _uniPop.el.remove(); _uniPop = null; if (was && /^unit:m/.test(was.kind))
@@ -49628,7 +49635,7 @@ function uniLogToggle(ev) {
     }
     uniPop("log", E && E.peek, _uniLogFill);
 }
-const UNI_UNIT = { w: 236, h: 398, gap: 30 };
+const UNI_UNIT = { w: 236, h: 440, top: 12, hand: 16, least: 340 };
 function _uniUnitEl(u, foe) {
     if (typeof _cf === "undefined" || !_cf || !_cf.el)
         return null;
@@ -49642,47 +49649,96 @@ function _uniUnitEl(u, foe) {
 function uniUnitPop(u, foe) {
     if (!uniformOn() || !u)
         return null;
-    const kind = "unit:" + (foe ? "f" : "m") + (foe ? _uniFoeList().indexOf(u) : (_cb.squad || []).indexOf(u)), from = _uniUnitEl(u, foe);
-    const el = uniPop(kind, from, (box, first) => _uniUnitFill(box, first, u, foe));
+    if (foe)
+        return _uniFoeCard(u);
+    const kind = "unit:m" + (_cb.squad || []).indexOf(u), from = _uniUnitEl(u, false);
+    const el = uniPop(kind, from, (box, first) => _uniUnitFill(box, first, u, false));
     if (el) {
         el.classList.add("un-pop-unit");
-        if (foe)
-            el.classList.add("foe");
-        el.style.setProperty("--k", foe ? "#ff9c8f" : "#7ff0dc");
-        _uniUnitPlace(el, u, foe);
+        el.style.setProperty("--k", "#7ff0dc");
+        _uniUnitPlace(el, u);
         _uniHandLay();
     }
     return el;
 }
-function _uniUnitPlace(el, u, foe) {
-    const blk = _uniUnitEl(u, foe);
+function _uniUnitPlace(el, u) {
+    const blk = _uniUnitEl(u, false);
     if (!blk || typeof blk.getBoundingClientRect !== "function")
         return;
-    const r = blk.getBoundingClientRect(), H = innerHeight, U = UNI_UNIT;
-    if (!foe) {
-        const sq = _cf.el.querySelector(".cf-squad"), sr = sq ? sq.getBoundingClientRect() : r;
-        el.style.left = Math.round(sr.left - 12 + Math.round(U.h / 2 * Math.tan(UNIFORM.lean * Math.PI / 180))) + "px";
-        el.style.top = Math.round(H - 18 - U.h) + "px";
-        el.setAttribute("data-i", String((_cb.squad || []).indexOf(u)));
-        const sv0 = el.querySelector(".un-pinsvg");
-        if (sv0)
-            sv0.remove();
-        el._unAt = "port";
+    const U = UNI_UNIT, sq = _cf.el.querySelector(".cf-squad"), sr = (sq || blk).getBoundingClientRect();
+    el.style.left = Math.round(sr.left - 12 + Math.round(U.h / 2 * Math.tan(UNIFORM.lean * Math.PI / 180))) + "px";
+    el.style.top = Math.round(innerHeight - 18 - U.h) + "px";
+    el.setAttribute("data-i", String((_cb.squad || []).indexOf(u)));
+    el._unAt = "port";
+}
+let _uniFoePop = null;
+function uniFoeOpen() { return _uniFoePop ? "unit:f" + _uniFoeList().indexOf(_uniFoePop.u) : ""; }
+function _uniFoeAway(on) { if (typeof document !== "undefined" && document.body && document.body.classList)
+    document.body.classList.toggle("uni-foe", on); if (typeof _cb !== "undefined" && _cb)
+    _cb.openAt = null; _uniFoeLean(); _uniHandLay(); }
+function uniFoeClose() { const P = _uniFoePop; if (!P)
+    return; _uniFoePop = null; if (P.el && P.el.isConnected)
+    P.el.remove(); const col = _uniFoes && _uniFoes.el; if (col)
+    for (const e of col.querySelectorAll(".un-sel"))
+        e.classList.remove("un-sel"); _uniFoeAway(false); }
+function _uniFoeCard(u) {
+    const E = typeof _cbEls !== "undefined" ? _cbEls : null;
+    if (!E || !E.scr || !_uniUnitEl(u, true))
+        return null;
+    const again = _uniFoePop && _uniFoePop.u === u;
+    uniFoeClose();
+    if (again)
+        return null;
+    const el = document.createElement("div");
+    el.className = "un-pop un-pop-unit foe";
+    el.innerHTML = '<div class="un-popin"></div>';
+    el.style.setProperty("--k", "#ff9c8f");
+    E.scr.appendChild(el);
+    _uniFoePop = { u, el, key: null, tab: "", yours: false, fill: (box, first) => _uniUnitFill(box, first, u, true) };
+    _uniFoePlace(el);
+    _uniFoePop.fill(el.firstChild, true);
+    _uniFoeAway(true);
+    return el;
+}
+function _uniFoePlace(el) {
+    const col = _uniFoes && _uniFoes.el, r = col && col.querySelector(".un-rob");
+    if (!r)
         return;
-    }
-    const mid = r.top + r.height / 2, x = r.left - U.gap - U.w, y = Math.max(10, Math.min(H - 10 - U.h, mid - U.h / 2));
-    el.style.left = Math.round(x) + "px";
-    el.style.top = Math.round(y) + "px";
-    const lean = (mid - y - U.h / 2) * Math.tan(UNIFORM.lean * Math.PI / 180), a = [r.left - 2 - x, mid - y], b = [U.w + lean, mid - y], dia = q => '<rect x="' + (q[0] - 4.5) + '" y="' + (q[1] - 4.5) + '" width="9" height="9" transform="rotate(45 ' + q[0] + " " + q[1] + ')"/>';
-    let sv = el.querySelector(".un-pinsvg");
-    if (!sv) {
-        sv = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        sv.setAttribute("class", "un-pinsvg");
-        sv.setAttribute("aria-hidden", "true");
-        el.appendChild(sv);
-    }
-    sv.innerHTML = '<path d="M' + a[0] + " " + a[1] + " L" + b[0] + " " + b[1] + '"/>' + dia(a) + dia(b);
-    el._unAt = Math.round(r.left) + "," + Math.round(r.top);
+    const U = UNI_UNIT, c = col.getBoundingClientRect(), y = Math.round(c.top + r.offsetTop + r.offsetHeight + U.top), at = [innerWidth, innerHeight, Math.round(c.right), y].join();
+    if (el._unAt === at)
+        return;
+    el._unAt = at;
+    const h = Math.round(Math.max(U.least, Math.min(U.h, innerHeight * 0.7 - U.hand - y)));
+    el.style.height = h + "px";
+    el.style.top = y + "px";
+    el.style.left = Math.round(c.right - h / 2 * Math.tan(UNIFORM.lean * Math.PI / 180) - U.w) + "px";
+    el.classList.toggle("short", h < U.h - 20);
+    el._unFoot = y + h;
+}
+function _uniFoeSync() {
+    const P = _uniFoePop;
+    if (!P)
+        return;
+    const E = typeof _cbEls !== "undefined" ? _cbEls : null, on = !!(E && E.end && E.end._on);
+    if (!P.el.isConnected || (P.yours && !on))
+        return uniFoeClose();
+    if (on)
+        P.yours = true;
+    const a = P.el._unAt;
+    _uniFoePlace(P.el);
+    if (P.el._unAt !== a)
+        _uniFoeAway(true);
+    P.fill(P.el.firstChild, false);
+}
+function uniFoeHeld(ev) { const P = _uniFoePop; if (!P || !ev || !P.el.isConnected)
+    return null; const r = P.el.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom ? P.u : null; }
+function uniFoeTap(ev) { return uniformOn() && typeof _cbDragFoe === "function" ? _cbDragFoe(ev) || (typeof _cbFoeOnTileAt === "function" ? _cbFoeOnTileAt(ev) : null) : null; }
+function _uniFoeEdge(y) {
+    const P = _uniFoePop, e = P && P.el && P.el.isConnected ? P.el : null;
+    if (!e || !(e._unFoot > y))
+        return Infinity;
+    const h = parseFloat(e.style.height) || 0;
+    return (parseFloat(e.style.left) || 0) + (y - e._unFoot + h / 2) * Math.tan(UNIFORM.lean * Math.PI / 180);
 }
 function _uniPortOn() { return !!_uniPop && /^unit:m/.test(_uniPop.kind) && !!_uniPop.el && !!_uniPop.el.isConnected; }
 function _uniPortLift() {
@@ -49805,7 +49861,10 @@ function uniHandBrackets(el, cs, cw, top, x0, low) {
             const S = sets.find(s => s.key === r.key);
             if (!S)
                 return;
-            const b = mk(r.key), nx = runs[i + 1], l = r.cards[0]._unMx - cw / 2 + 4, rt = nx ? nx.cards[0]._unMx - cw / 2 - 5 : r.cards[r.cards.length - 1]._unMx + cw / 2 - 4;
+            const nx = runs[i + 1], l = r.cards[0]._unMx - cw / 2 + 4, rt = Math.min(_uniFoeEdge(y) - 6, nx ? nx.cards[0]._unMx - cw / 2 - 5 : r.cards[r.cards.length - 1]._unMx + cw / 2 - 4);
+            if (rt - l < 30 && _uniFoePop)
+                return;
+            const b = mk(r.key);
             b.className = "un-brk" + (_uniHandCat === r.key ? " open" : "");
             b.style.left = Math.round(l) + "px";
             b.style.width = Math.max(30, Math.round(rt - l)) + "px";
@@ -49874,9 +49933,12 @@ function _uniHandLay() { if (typeof _cfLayout === "function" && typeof _cf !== "
     catch (e) { }
 } }
 function _uniUnitFill(box, first, u, foe) {
-    const dead = !u || u.dead || !(u.health > 0) || !_uniUnitEl(u, foe);
-    if (dead) {
-        uniPopClose();
+    const P = foe ? _uniFoePop : _uniPop;
+    if (!u || u.dead || !(u.health > 0) || !_uniUnitEl(u, foe)) {
+        if (foe)
+            uniFoeClose();
+        else
+            uniPopClose();
         return;
     }
     const en = foe ? (typeof circuitEnergyOf === "function" ? circuitEnergyOf(u) : []) : typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(u) : [], fresh = !foe && typeof cardBattleEnergyFresh === "function" ? cardBattleEnergyFresh(u) : [], K = typeof _cfCubs === "function" ? _cfCubs(u, en.length) : { sec: 0, ult: 0 };
@@ -49890,28 +49952,26 @@ function _uniUnitFill(box, first, u, foe) {
             own = [];
         }
     }
-    const key = [hp, mx, en.join(""), fresh.join(""), K.sec, K.ult, live ? live.face : "", typeof fxSig === "function" ? fxSig(u) : "", may ? 1 : 0, own.map(c => c.kind + (c.ready ? 1 : 0)).join(""), !foe && typeof _cfMayReset === "function" && _cfMayReset(u) ? 1 : 0, _uniPop && _uniPop.tab ? _uniPop.tab : ""].join("|"), blk = _uniUnitEl(u, foe), at = !foe ? "port" : blk ? (b => Math.round(b.left) + "," + Math.round(b.top))(blk.getBoundingClientRect()) : "";
-    if (_uniPop && _uniPop.el && _uniPop.el._unAt !== undefined && _uniPop.el._unAt !== at)
-        _uniUnitPlace(_uniPop.el, u, foe);
+    const key = [hp, mx, en.join(""), fresh.join(""), K.sec, K.ult, live ? live.face : "", typeof fxSig === "function" ? fxSig(u) : "", may ? 1 : 0, own.map(c => c.kind + (c.ready ? 1 : 0)).join(""), !foe && typeof _cfMayReset === "function" && _cfMayReset(u) ? 1 : 0, P && P.tab ? P.tab : ""].join("|"), blk = _uniUnitEl(u, foe);
     if (blk && blk.classList && !blk.classList.contains("un-sel"))
         blk.classList.add("un-sel");
-    if (!first && _uniPop && _uniPop.key === key) {
+    if (!first && P && P.key === key) {
         const d0 = box.querySelector(".pc-die");
         if (d0 && box._unFitH !== d0.offsetHeight)
             _uniPcFit(box);
         return;
     }
-    if (_uniPop)
-        _uniPop.key = key;
+    if (P)
+        P.key = key;
     if (_uniGem)
         return;
     const role = u.isFollower || foe ? (u.role === "sniper" || u.role === "camper" ? u.role : "brawler") : null, fam = typeof diceCoreOf === "function" ? diceCoreOf(u).family : "", k = Math.max(0, Math.min(1, hp / mx)), col = u.element && u.element !== "none" && typeof energyColor === "function" ? energyColor(u.element) : "#8fb4ff";
-    if (_uniPop && _uniPop.el && _uniPop.el.style)
-        _uniPop.el.style.setProperty("--el", col);
+    if (P && P.el && P.el.style)
+        P.el.style.setProperty("--el", col);
     const svg = (d, w) => '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="' + (w || 1.5) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>", gi = (map, k, c, px) => typeof iconSVG === "function" && map && map[k] ? iconSVG(map[k], c, px) : "";
     const HEART = '<path d="M6 10.2C2.6 7.8 1.4 6.2 1.4 4.4A2.4 2.4 0 0 1 6 3.4A2.4 2.4 0 0 1 10.6 4.4C10.6 6.2 9.4 7.8 6 10.2Z" fill="currentColor"/>', elLab = u.element && u.element !== "none" && typeof energyLabel === "function" ? energyLabel(u.element) : "";
     const pcText = (t, before, html) => { const n = String(t || "").length + (before ? 26 : 0), fs = n <= 46 ? [16.5, 20] : n <= 78 ? [15, 18] : n <= 112 ? [13.5, 16.5] : [12.5, 15]; return '<div class="pc-dp"><i class="pc-wdl"></i><i class="pc-wdr"></i><i class="pc-sp"></i><div class="pc-dtxw">' + (before || "") + (t ? '<p class="pc-dtx" data-fs="' + fs[0] + '" style="font-size:' + fs[0] + "px;line-height:" + fs[1] + 'px">' + (html || _cfEsc(String(t))).replace(/ (\S{1,8})$/, "\u00a0$1") + "</p>" : "") + "</div></div>"; };
-    const tab0 = _uniPop && _uniPop.tab ? _uniPop.tab : "die";
+    const tab0 = P && P.tab ? P.tab : "die";
     let AT = null;
     if (tab0 !== "die") {
         try {
@@ -49922,14 +49982,14 @@ function _uniUnitFill(box, first, u, foe) {
         }
     }
     const atk = AT ? (tab0 === "sec" ? AT.second : AT.ult) : null, tab = atk ? tab0 : "die";
-    const wait = typeof fxUniMarks === "function" ? fxUniMarks(u, false).slice(0, 4) : [];
     const nmLen = String(_cbLogName(u)).length;
     let h = (first ? '<i class="pc-sheen" aria-hidden="true"></i>' : "") + '<div class="pc-hero"><i class="pc-band" aria-hidden="true"></i><span class="pc-lv"><small>LV</small><b>' + (u.level || 1) + '</b></span><span class="pc-port"><b></b></span>';
-    h += '<span class="pc-emb">' + '<button type="button" class="un-pc-eb" data-un="info" aria-label="Its sheet">' + svg('<path d="M6 5.4V8.6M6 3.3V3.4"/><circle cx="6" cy="6" r="4.6"/>', 1.4) + '</button><button type="button" class="un-pc-eb" data-un="die" aria-label="Its die"></button>' + (!foe ? (typeof _cfMayReset === "function" && _cfMayReset(u) ? '<button type="button" class="un-pc-eb" data-un="reset" aria-label="Reset its orders">' + svg('<path d="M9.6 6a3.6 3.6 0 1 1-1.05-2.55M9.6 2.2V4.2H7.6"/>', 1.4) + "</button>" : "") + '<button type="button" class="un-pc-eb" data-un="roster" aria-label="Back to your roster">' + svg('<path d="M2.5 3.2H9.5M2.5 6H9.5M2.5 8.8H9.5"/>', 1.5) + "</button>" : "") + "</span>";
-    h += '</div><div class="pc-plate"><b class="pc-nm" style="font-size:' + (nmLen <= 11 ? 20 : nmLen <= 14 ? 17 : nmLen <= 18 ? 14.5 : 12.5) + 'px">' + _cfEsc(_cbLogName(u)) + '</b><span class="pc-chips">' + (role ? '<i class="pc-chip cls">' + gi(typeof CLASS_ICON !== "undefined" ? CLASS_ICON : null, role, "#ffffff", 11) + "<em>" + _cfEsc(typeof roleLabel === "function" ? roleLabel(role) : role) + "</em></i>" : "") + (elLab ? '<i class="pc-chip el">' + gi(typeof ELEMENT_ICON !== "undefined" ? ELEMENT_ICON : null, u.element, "#ffffff", 11) + "<em>" + _cfEsc(elLab) + "</em></i>" : "") + (wait.length ? '<i class="pc-fx" role="button" aria-label="' + _cfEsc("On it: " + wait.map(m => m.w).join(", ")) + '">' + wait.map(m => _fxTok(m, u, false, 15)).join("") + "</i>" : "") + "</span></div>";
+    h += '<span class="pc-emb">' + '<button type="button" class="un-pc-eb" data-un="info" aria-label="Its sheet">' + svg('<path d="M6 5.4V8.6M6 3.3V3.4"/><circle cx="6" cy="6" r="4.6"/>', 1.4) + '</button><button type="button" class="un-pc-eb" data-un="die" aria-label="Its die"></button>' + (!foe && typeof _cfMayReset === "function" && _cfMayReset(u) ? '<button type="button" class="un-pc-eb" data-un="reset" aria-label="Reset its orders">' + svg('<path d="M9.6 6a3.6 3.6 0 1 1-1.05-2.55M9.6 2.2V4.2H7.6"/>', 1.4) + "</button>" : "") + '<button type="button" class="un-pc-eb" data-un="roster" aria-label="' + (foe ? "Back to its creatures" : "Back to your roster") + '">' + svg('<path d="M2.5 3.2H9.5M2.5 6H9.5M2.5 8.8H9.5"/>', 1.5) + "</button></span>";
+    h += '</div><div class="pc-plate"><b class="pc-nm" style="font-size:' + (nmLen <= 11 ? 20 : nmLen <= 14 ? 17 : nmLen <= 18 ? 14.5 : 12.5) + 'px">' + _cfEsc(_cbLogName(u)) + '</b><span class="pc-chips">' + (role ? '<i class="pc-chip cls">' + gi(typeof CLASS_ICON !== "undefined" ? CLASS_ICON : null, role, "#ffffff", 11) + "<em>" + _cfEsc(typeof roleLabel === "function" ? roleLabel(role) : role) + "</em></i>" : "") + (elLab ? '<i class="pc-chip el">' + gi(typeof ELEMENT_ICON !== "undefined" ? ELEMENT_ICON : null, u.element, "#ffffff", 11) + "<em>" + _cfEsc(elLab) + "</em></i>" : "") + "</span></div>";
     h += '<div class="pc-stats"><span class="pc-st hp' + (foe ? " foe" : k > CF_PLATE.mid ? "" : k > CF_PLATE.low ? " mid" : " low") + '"><small><i class="pc-ic">' + svg(HEART) + '</i>HEALTH</small><b>' + hp + "</b><i>/" + mx + '</i><u class="pc-bar"><u style="width:' + Math.round(k * 100) + '%"></u></u></span><button type="button" class="pc-st pc-tab' + (tab === "die" ? " sel" : "") + '" data-tab="die" aria-label="Its die"><small>DIE</small><b class="pc-tdie"></b></button><button type="button" class="pc-st pc-tab' + (tab === "sec" ? " sel" : "") + (K.sec > 0 && en.length >= K.sec ? " on" : "") + '" data-tab="sec" aria-label="Its second attack"><small>2ND</small><b>' + (K.sec > 0 ? K.sec : "\u2013") + '</b></button><button type="button" class="pc-st pc-tab' + (tab === "ult" ? " sel" : "") + (K.ult > 0 && en.length >= K.ult ? " on" : "") + '" data-tab="ult" aria-label="Its Ultimate"><small>ULT</small><b>' + (K.ult > 0 ? K.ult : "\u2013") + "</b></button></div>";
     if (!atk) {
-        h += '<div class="pc-die"><span class="un-dslot"></span><div class="pc-dw"><b class="pc-dn"' + (live ? ' style="color:' + (typeof diceFaceColor === "function" ? diceFaceColor(live.face, fam) : "#ffd97a") + '"' : "") + ">" + (live ? _cfEsc(String(typeof diceFaceLabel === "function" ? diceFaceLabel(live.face) : live.face).replace(" \u00b7 CLASS PAYOFF", "")) : "NO ROLL YET") + "</b></div>" + pcText(live ? (live.face === "coil" && typeof _diceCoilNote === "function" ? _diceCoilNote(u) : (typeof DICE_FACES !== "undefined" && DICE_FACES[live.face] ? DICE_FACES[live.face].note : "")) : "Its die rolls with everyone's from round 3.", "") + "</div>";
+        const rows = typeof fxRows === "function" ? fxRows(u) : "";
+        h += '<div class="pc-die pc-onit"><div class="pc-tiles">' + (rows || '<div class="fx-r" style="--c:#8fb4ff"><i class="fx-p" data-die="' + _cfEsc(typeof diceCoreOf === "function" ? diceCoreOf(u).fam.signature : "") + '"></i><div class="fx-w"><b>NO ROLL YET</b></div><p>Its die rolls with everyone\'s from\u00a0round\u00a03.</p></div>') + "</div></div>";
     }
     else {
         const tI = t => t && typeof cardIconSvg === "function" ? cardIconSvg("type:" + t) : "", tN = t => typeof DMG_LABEL !== "undefined" && DMG_LABEL[t] ? DMG_LABEL[t] : String(t).toUpperCase(), tys = tab === "ult" ? (atk.ultTypes || []) : atk.type ? [atk.type] : [];
@@ -49968,17 +50028,15 @@ function _uniUnitFill(box, first, u, foe) {
     for (let k = 0; k < n; k++)
         h += k < en.length ? '<i class="un-gemw' + (fresh.indexOf(k) >= 0 ? " new" : "") + '" data-n="' + k + '" style="--e:' + _cfBankCol(en[k]) + '"><i class="un-gem">' + _cfBankIcon(en[k], 15) + "</i></i>" : '<i class="pc-cell"></i>';
     h += "</span></div></div></div>";
+    const up0 = box.querySelector(".pc-tiles"), at0 = up0 ? up0.scrollTop : 0;
     box.innerHTML = h;
     {
-        const sl = box.querySelector(".un-dslot"), cv = document.createElement("canvas");
-        cv.width = cv.height = 96;
-        try {
-            if (typeof _diceIcon === "function")
-                _diceIcon(cv.getContext("2d"), u, live ? live.face : diceCoreOf(u).fam.signature);
-        }
-        catch (e) { }
-        if (sl)
-            sl.appendChild(cv);
+        const T = box.querySelector(".pc-tiles");
+        if (T && typeof fxRowsDie === "function")
+            fxRowsDie(T, u);
+        box._unUp = at0;
+    }
+    {
         const db = box.querySelector('.un-pc-eb[data-un="die"]'), c2 = document.createElement("canvas");
         c2.width = c2.height = 96;
         try {
@@ -50007,15 +50065,9 @@ function _uniUnitFill(box, first, u, foe) {
         if (td)
             td.appendChild(c3);
     }
-    {
-        const w = box.querySelector(".pc-fx");
-        if (w)
-            w.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (typeof fxPopOpen === "function")
-                fxPopOpen(u, () => { const q = box.getBoundingClientRect(), g = w.isConnected ? w.getBoundingClientRect() : q; return [q.left, g.top, q.right, g.bottom]; }); });
-    }
     for (const t of box.querySelectorAll(".pc-tab"))
-        t.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (!_uniPop)
-            return; _uniPop.tab = t.getAttribute("data-tab"); _uniPop.key = null; _uniUnitFill(box, false, u, foe); });
+        t.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (!P)
+            return; P.tab = t.getAttribute("data-tab"); P.key = null; _uniUnitFill(box, false, u, foe); });
     for (const b of box.querySelectorAll(".un-pc-eb"))
         b.addEventListener("click", ev => {
             ev.preventDefault();
@@ -50027,10 +50079,14 @@ function _uniUnitFill(box, first, u, foe) {
                 diceOpenPanel(u);
             else if (w === "reset" && typeof cardBattleResetUnit === "function") {
                 cardBattleResetUnit(u);
-                if (_uniPop)
-                    _uniPop.key = null;
+                if (P)
+                    P.key = null;
             }
             else if (w === "roster") {
+                if (foe) {
+                    uniFoeClose();
+                    return;
+                }
                 if (typeof _cb !== "undefined" && typeof player !== "undefined")
                     _cb.popPick = player;
                 uniPopClose();
@@ -50057,7 +50113,54 @@ function _uniPortfolio() {
     if (!_uniPop || _uniPop.kind !== kind)
         uniUnitPop(pf, false);
 }
+function _uniTileMore(T) {
+    let b = T.parentNode.querySelector(".pc-more");
+    const say = () => { let n = 0; for (const r of T.querySelectorAll(".fx-r"))
+        if (r.offsetTop + r.offsetHeight > T.scrollTop + T.clientHeight + 6)
+            n++; b.hidden = !n; b.textContent = n + " MORE \u25be"; };
+    if (!T.classList.contains("more")) {
+        if (b)
+            b.remove();
+        return;
+    }
+    if (!b) {
+        b = document.createElement("button");
+        b.type = "button";
+        b.className = "pc-more";
+        T.parentNode.appendChild(b);
+        b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); for (const r of T.querySelectorAll(".fx-r"))
+            if (r.offsetTop + r.offsetHeight > T.scrollTop + T.clientHeight + 6) {
+                T.scrollTop = Math.max(T.scrollTop + 20, Math.min(r.offsetTop, r.offsetTop + r.offsetHeight - T.clientHeight + 24));
+                break;
+            } say(); });
+        T.addEventListener("scroll", say, { passive: true });
+    }
+    say();
+}
+const UNI_TILE = [15, 14, 13, 12.5, 12, 11.5];
 function _uniPcFit(box) {
+    {
+        const T = box.querySelector(".pc-tiles");
+        if (T) {
+            const H = T.clientHeight;
+            box._unFitH = T.parentNode.offsetHeight;
+            if (H < 20)
+                return;
+            T.classList.remove("more");
+            for (const fs of UNI_TILE) {
+                T.style.setProperty("--fs", fs + "px");
+                if (T.scrollHeight <= H + 1)
+                    break;
+            }
+            const more = T.scrollHeight > H + 1;
+            if (more)
+                T.style.setProperty("--fs", "12px");
+            T.classList.toggle("more", more);
+            T.scrollTop = box._unUp || 0;
+            _uniTileMore(T);
+            return;
+        }
+    }
     const dp = box.querySelector(".pc-dp"), die = box.querySelector(".pc-die"), wl = dp && dp.querySelector(".pc-wdl"), wr = dp && dp.querySelector(".pc-wdr"), sp = dp && dp.querySelector(".pc-sp"), tw = dp && dp.querySelector(".pc-dtxw");
     if (!dp || !die || !wl || !wr)
         return;
@@ -50223,6 +50326,15 @@ function uniSync() {
     catch (e) { }
     try {
         _uniActs();
+    }
+    catch (e) { }
+    try {
+        if (_uniFoePop) {
+            if (typeof cardBattleActive === "function" && !cardBattleActive())
+                uniFoeClose();
+            else
+                _uniFoeSync();
+        }
     }
     catch (e) { }
     try {
@@ -51201,7 +51313,7 @@ catch (e) {
 } }
 function fxUniHTML(L, u, room, gem, char) { const fit = _fxFit(L, room, gem, 5, char, 9); return L.map((m, i) => _fxTok(m, u, fit[i], gem)).join(""); }
 function fxUniLog(e) { return (e && e.fxl || []).filter(p => p.m || p.s).map(p => ({ w: String((p.m ? p.w : p.t) || ""), bad: !!p.bad, html: p.m ? fxGem(p.m, (e.fxl[0] || {}).u, 15) : symbolSVG(p.s[0], p.s[1], 15) })); }
-const FX_POP = { w: 262, gap: 14, pin: 30, edge: 10, top: 62 };
+const FX_POP = { w: 262, gap: 14, edge: 10 };
 let _fxPop = null;
 function fxPopHide() { if (_fxPop) {
     const e = _fxPop.el;
@@ -51211,10 +51323,10 @@ function fxPopHide() { if (_fxPop) {
 } }
 function fxPopUnit() { return _fxPop ? _fxPop.u : null; }
 function _fxLast(t) { return t.replace(/ (\S{1,16})$/, "\u00a0$1"); }
-function fxPopHTML(u) {
+function fxRows(u) {
     const gems = L => L.map(m => '<i class="' + (m.bad ? "bad" : "") + '">' + fxGem(m.k, u, 17) + "</i>").join("");
     const row = (pic, name, on, marks, t, but, c) => '<div class="fx-r" style="--c:' + c + '"><i class="fx-p"' + pic + '</i><div class="fx-w"><b>' + _fxHtml(name) + "</b>" + (marks ? '<span class="fx-ms">' + marks + "</span>" : "") + (on ? "<small>" + _fxHtml(on) + "</small>" : "") + "</div>" + (t || but ? "<p>" + _fxLast(t || "") + (but ? ' <span class="fx-but">But: ' + _fxLast(but) + "</span>" : "") + "</p>" : "") + "</div>";
-    let h = '<div class="fx-in"><h5>' + _fxHtml(_cbLogName(u)) + '<small>ON IT NOW</small><span class="fx-port"></span></h5>';
+    let h = "";
     for (const e of fxEntries(u)) {
         const C = e.src === "card" && typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[e.id] : null, k0 = e.marks[0] ? e.marks[0].k : "less", col = C && C.el && typeof energyColor === "function" ? energyColor(C.el) : fxColour(k0, u), bad = e.marks.length > 0 && e.marks.every(m => m.bad);
         const pic = e.src === "dice" ? ' data-die="' + _fxHtml(e.id) + '">' : ">" + (e.src === "card" && typeof cardIconHas === "function" && cardIconHas(e.id) ? symbolSVG(e.id, col, 28) : fxGem(k0, u, 28));
@@ -51225,15 +51337,25 @@ function fxPopHTML(u) {
             const W = typeof CARD_WORDS !== "undefined" && CARD_WORDS[w] ? CARD_WORDS[w] : "";
             h += row(">" + fxGem("st_" + st, u, 28), w, "", "", W ? _fxNums(W.charAt(0).toUpperCase() + W.slice(1)) : "", "", fxColour("st_" + st, u));
         }
-    return h + "</div>";
+    return h;
 }
+function fxRowsDie(el, u) { for (const p of el.querySelectorAll("[data-die]")) {
+    const c = document.createElement("canvas");
+    c.width = c.height = 96;
+    try {
+        _diceIcon(c.getContext("2d"), u, p.getAttribute("data-die"));
+    }
+    catch (e) { }
+    p.appendChild(c);
+} }
+function fxPopHTML(u) { return '<div class="fx-in"><h5>' + _fxHtml(_cbLogName(u)) + '<small>ON IT NOW</small><span class="fx-port"></span></h5>' + fxRows(u) + "</div>"; }
 function fxPopOpen(u, box) {
     if (_fxPop && _fxPop.u === u) {
         fxPopHide();
         return false;
     }
     fxPopHide();
-    if (!fxMay() || !u || !fxTells(u) || typeof document === "undefined")
+    if (!fxOn() || !u || !fxTells(u) || typeof document === "undefined")
         return false;
     const host = typeof _cbEls !== "undefined" && _cbEls ? _cbEls.scr : null;
     if (!host)
@@ -51254,7 +51376,7 @@ function fxPopSync() {
     const P = _fxPop;
     if (!P)
         return;
-    if (!fxMay() || _cb.phase !== "on" || P.u.dead || !(P.u.health > 0) || !P.el.isConnected || !fxTells(P.u))
+    if (!fxOn() || _cb.phase !== "on" || P.u.dead || !(P.u.health > 0) || !P.el.isConnected || !fxTells(P.u))
         return fxPopHide();
     const sig = _fxPopSig(P.u) + innerWidth + "x" + innerHeight;
     if (sig === P.sig)
@@ -51276,34 +51398,13 @@ function fxPopSync() {
             catch (e) { }
         }
     }
-    for (const p of P.el.querySelectorAll("[data-die]")) {
-        const c = document.createElement("canvas");
-        c.width = c.height = 96;
-        try {
-            _diceIcon(c.getContext("2d"), P.u, p.getAttribute("data-die"));
-        }
-        catch (e) { }
-        p.appendChild(c);
-    }
+    fxRowsDie(P.el, P.u);
     const b = P.box && P.box();
     if (!b)
         return;
-    const uni = typeof uniformOn === "function" && uniformOn(), W = innerWidth, H = innerHeight, F = FX_POP, h = P.el.offsetHeight || 0, t = Math.tan((uni ? 9 : -9) * Math.PI / 180), over = h / 2 * Math.abs(t), mid = (b[1] + b[3]) / 2;
-    const right = b[2] + F.gap + over, toR = right + F.w + over <= W - F.edge;
-    let low = H - F.edge;
-    if (uni)
-        for (const c of document.querySelectorAll("#cbFan .cf-card")) {
-            const q = c.getBoundingClientRect();
-            if (q.width > 0 && b[1] > H * 0.4)
-                low = Math.min(low, q.top - 34);
-        }
-    const y = Math.max(uni ? F.top : F.edge, Math.min(low - h, mid - h / 2)), cy = y + h / 2, lv = Math.max(y, Math.min(y + h, mid)), up = uni && toR && !(mid > y + 8 && mid < y + h - 8), x = up ? b[2] - 10 - over : toR ? right : Math.max(F.edge + over, b[0] - (uni ? F.pin + F.w + (lv - cy) * t : F.gap + F.w + over));
+    const W = innerWidth, H = innerHeight, F = FX_POP, h = P.el.offsetHeight || 0, over = h / 2 * Math.tan(9 * Math.PI / 180), right = b[2] + F.gap + over, y = Math.max(F.edge, Math.min(H - F.edge - h, (b[1] + b[3]) / 2 - h / 2)), x = right + F.w + over <= W - F.edge ? right : Math.max(F.edge + over, b[0] - (F.gap + F.w + over));
     P.el.style.left = Math.round(x) + "px";
     P.el.style.top = Math.round(y) + "px";
-    if (!uni)
-        return;
-    const dia = q => '<rect x="' + (q[0] - 4.5) + '" y="' + (q[1] - 4.5) + '" width="9" height="9" transform="rotate(45 ' + q[0] + " " + q[1] + ')"/>', on = mid > y + 8 && mid < y + h - 8, A = [(toR ? b[2] : b[0]) - x, mid - y], B = on ? [(toR ? 0 : F.w) + (mid - cy) * t, mid - y] : [toR ? 26 + over : F.w - 26 - over, mid > y ? h : 0];
-    P.el.insertAdjacentHTML("beforeend", '<svg class="un-pinsvg" aria-hidden="true" style="--k:#fff"><path d="M' + A.join(" ") + (on ? "" : " L" + B[0] + " " + A[1]) + " L" + B.join(" ") + '"/>' + dia(A) + dia(B) + "</svg>");
 }
 function fxPlateTap(t, ch, f) {
     if (!t || !ch || !f)
@@ -51319,9 +51420,9 @@ if (typeof window !== "undefined" && window.addEventListener) {
         const t = ev.target;
         if (typeof _cb === "undefined" || _cb.phase !== "on" || !fxMay())
             return;
-        const on = typeof _cbOnMap === "function" && _cbOnMap(ev) && typeof toCanvas === "function" && !_cb.sel, p = on ? toCanvas(ev.clientX, ev.clientY) : null, r = p && canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.width ? canvas.width / r.width : 1, a = p ? fxPinAt(p[0], p[1], 5 * k) : null;
+        const on = typeof _cbOnMap === "function" && _cbOnMap(ev) && typeof toCanvas === "function" && !_cb.sel, p = on ? toCanvas(ev.clientX, ev.clientY) : null, r = p && canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.width ? canvas.width / r.width : 1, uni = typeof uniformOn === "function" && uniformOn(), a = !p ? null : uni ? uniFoeTap(ev) : fxPinAt(p[0], p[1], 5 * k);
         if (a)
-            T = { a, id: ev.pointerId, x: ev.clientX, y: ev.clientY, at: Date.now() };
+            T = { a, uni, id: ev.pointerId, x: ev.clientX, y: ev.clientY, at: Date.now() };
         if (_fxPop && !(a && a === _fxPop.u) && !(t && t.closest && t.closest("#cbFx, .cf-fx")))
             fxPopHide();
     }, { capture: true, passive: true });
@@ -51330,6 +51431,10 @@ if (typeof window !== "undefined" && window.addEventListener) {
         T = null;
         if (!q || q.id !== ev.pointerId || Math.hypot(ev.clientX - q.x, ev.clientY - q.y) > 12 || Date.now() - q.at > 600)
             return;
+        if (q.uni) {
+            uniUnitPop(q.a, true);
+            return;
+        }
         const s = _fxSeen.get(q.a);
         if (!s || !canvas.getBoundingClientRect)
             return;

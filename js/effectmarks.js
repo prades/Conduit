@@ -201,8 +201,8 @@ function fxUniHTML(L, u, room, gem, char) { const fit = _fxFit(L, room, gem, 5, 
 // the marks of a line of the log, for its entry there: [{ html, w }], w its words, "" when it is a symbol alone
 function fxUniLog(e) { return (e && e.fxl || []).filter(p => p.m || p.s).map(p => ({ w: String((p.m ? p.w : p.t) || ""), bad: !!p.bad, html: p.m ? fxGem(p.m, (e.fxl[0] || {}).u, 15) : symbolSVG(p.s[0], p.s[1], 15) })); }
 
-// ── THE POP-OUT: where each mark comes from ──
-const FX_POP = { w: 262, gap: 14, pin: 30, edge: 10, top: 62 };   // (its width; how far from what it stands beside, and with a pin to it; from the screen's edges; under the turn's bar, on the uniform screen)
+// ── THE POP-OUT: where each mark comes from: on the normal screen a pane beside what was tapped; on the uniform screen the creature's own card holds the tiles (js/battleui.js _uniUnitFill) ──
+const FX_POP = { w: 262, gap: 14, edge: 10 };   // (its width; how far from what it stands beside; from the screen's edges)
 let _fxPop = null;   // { u, el, sig, at }
 function fxPopHide() { if (_fxPop) { const e = _fxPop.el; _fxPop = null; if (e && e.remove) e.remove(); } }
 function fxPopUnit() { return _fxPop ? _fxPop.u : null; }
@@ -210,35 +210,34 @@ function fxPopUnit() { return _fxPop ? _fxPop.u : null; }
 // with its element's stripe and its picture breaking out of the top, then a fitted tile for each thing on it: its picture, its name with its symbols, and what it does in full. The short words are not said
 // again beside the full ones (the owner, the same day, of the player card's: "redundant right next to the full text")
 function _fxLast(t) { return t.replace(/ (\S{1,16})$/, "\u00a0$1"); }   // (a sentence's last short word never alone on a line)
-function fxPopHTML(u) {
+// A TILE FOR EACH THING ON IT ("" when there is none): this pane's, and the creature card's on the uniform screen (js/battleui.js: "this little simplified effects tabs to be inside of this new player or
+// creature roster card"); fxRowsDie draws the die faces' pictures in them once they are on the page
+function fxRows(u) {
     const gems = L => L.map(m => '<i class="' + (m.bad ? "bad" : "") + '">' + fxGem(m.k, u, 17) + "</i>").join("");
     const row = (pic, name, on, marks, t, but, c) => '<div class="fx-r" style="--c:' + c + '"><i class="fx-p"' + pic + '</i><div class="fx-w"><b>' + _fxHtml(name) + "</b>" + (marks ? '<span class="fx-ms">' + marks + "</span>" : "") + (on ? "<small>" + _fxHtml(on) + "</small>" : "") + "</div>" + (t || but ? "<p>" + _fxLast(t || "") + (but ? ' <span class="fx-but">But: ' + _fxLast(but) + "</span>" : "") + "</p>" : "") + "</div>";
-    let h = '<div class="fx-in"><h5>' + _fxHtml(_cbLogName(u)) + '<small>ON IT NOW</small><span class="fx-port"></span></h5>';
+    let h = "";
     for (const e of fxEntries(u)) { const C = e.src === "card" && typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[e.id] : null, k0 = e.marks[0] ? e.marks[0].k : "less", col = C && C.el && typeof energyColor === "function" ? energyColor(C.el) : fxColour(k0, u), bad = e.marks.length > 0 && e.marks.every(m => m.bad);
         const pic = e.src === "dice" ? ' data-die="' + _fxHtml(e.id) + '">' : ">" + (e.src === "card" && typeof cardIconHas === "function" && cardIconHas(e.id) ? symbolSVG(e.id, col, 28) : fxGem(k0, u, 28));
         h += row(pic, e.name, e.on, gems(e.marks), e.t, e.but, bad ? "#ff7d6e" : fxColour(k0, u)); }
     if (!_fxMine(u)) for (const [st, w] of _fxConds(u)) { const W = typeof CARD_WORDS !== "undefined" && CARD_WORDS[w] ? CARD_WORDS[w] : ""; h += row(">" + fxGem("st_" + st, u, 28), w, "", "", W ? _fxNums(W.charAt(0).toUpperCase() + W.slice(1)) : "", "", fxColour("st_" + st, u)); }
-    return h + "</div>";
+    return h;
 }
+function fxRowsDie(el, u) { for (const p of el.querySelectorAll("[data-die]")) { const c = document.createElement("canvas"); c.width = c.height = 96; try { _diceIcon(c.getContext("2d"), u, p.getAttribute("data-die")); } catch (e) { /* its name alone */ } p.appendChild(c); } }
+function fxPopHTML(u) { return '<div class="fx-in"><h5>' + _fxHtml(_cbLogName(u)) + '<small>ON IT NOW</small><span class="fx-port"></span></h5>' + fxRows(u) + "</div>"; }
 function fxPopOpen(u, box) {   // box: () => [x0, y0, x1, y1] on the page, what it stands beside
-    if (_fxPop && _fxPop.u === u) { fxPopHide(); return false; } fxPopHide(); if (!fxMay() || !u || !fxTells(u) || typeof document === "undefined") return false; const host = typeof _cbEls !== "undefined" && _cbEls ? _cbEls.scr : null; if (!host) return false;
+    if (_fxPop && _fxPop.u === u) { fxPopHide(); return false; } fxPopHide(); if (!fxOn() || !u || !fxTells(u) || typeof document === "undefined") return false; const host = typeof _cbEls !== "undefined" && _cbEls ? _cbEls.scr : null; if (!host) return false;
     const el = document.createElement("div"); el.id = "cbFx"; el.className = "fx-pop"; el.setAttribute("role", "note"); el.style.width = FX_POP.w + "px"; el.addEventListener("click", fxPopHide); host.appendChild(el); _fxPop = { u, el, sig: null, box }; fxPopSync(); return true;
 }
 function _fxPopSig(u) { return fxEntries(u).map(e => e.src + e.id + e.name + e.on + e.t + e.marks.map(m => m.k + m.w).join()).join("|") + "/" + (_fxMine(u) ? "" : _fxConds(u).map(c => c[0]).join()); }
 function fxPopSync() {   // (each time the battle screen is brought up to date: its words kept true, its place kept; gone with what it told of)
-    const P = _fxPop; if (!P) return; if (!fxMay() || _cb.phase !== "on" || P.u.dead || !(P.u.health > 0) || !P.el.isConnected || !fxTells(P.u)) return fxPopHide(); const sig = _fxPopSig(P.u) + innerWidth + "x" + innerHeight; if (sig === P.sig) return; P.sig = sig;
+    const P = _fxPop; if (!P) return; if (!fxOn() || _cb.phase !== "on" || P.u.dead || !(P.u.health > 0) || !P.el.isConnected || !fxTells(P.u)) return fxPopHide(); const sig = _fxPopSig(P.u) + innerWidth + "x" + innerHeight; if (sig === P.sig) return; P.sig = sig;
     P.el.innerHTML = fxPopHTML(P.u); if (P.el.style.setProperty) P.el.style.setProperty("--el", P.u.element && P.u.element !== "none" && typeof energyColor === "function" ? energyColor(P.u.element) : "#8fb4ff");
     { const at = P.el.querySelector(".fx-port"); if (at && typeof _drPicture === "function") { try { if (!P.pic) { P.pic = _drPicture(P.u); P.pic.className = ""; } at.appendChild(P.pic); } catch (e) { /* its name alone */ } } }
-    for (const p of P.el.querySelectorAll("[data-die]")) { const c = document.createElement("canvas"); c.width = c.height = 96; try { _diceIcon(c.getContext("2d"), P.u, p.getAttribute("data-die")); } catch (e) { /* its name alone */ } p.appendChild(c); }
+    fxRowsDie(P.el, P.u);
     const b = P.box && P.box(); if (!b) return;
-    // beside what it stands by, its edges leaning as that screen's blocks do (--gl-sk: one way on the uniform screen, the other on the normal one); on the uniform screen clear of the turn's bar and of the
-    // hand, on a pin as an enemy's card is
-    const uni = typeof uniformOn === "function" && uniformOn(), W = innerWidth, H = innerHeight, F = FX_POP, h = P.el.offsetHeight || 0, t = Math.tan((uni ? 9 : -9) * Math.PI / 180), over = h / 2 * Math.abs(t), mid = (b[1] + b[3]) / 2;
-    const right = b[2] + F.gap + over, toR = right + F.w + over <= W - F.edge; let low = H - F.edge; if (uni) for (const c of document.querySelectorAll("#cbFan .cf-card")) { const q = c.getBoundingClientRect(); if (q.width > 0 && b[1] > H * 0.4) low = Math.min(low, q.top - 34); }
-    const y = Math.max(uni ? F.top : F.edge, Math.min(low - h, mid - h / 2)), cy = y + h / 2, lv = Math.max(y, Math.min(y + h, mid)), up = uni && toR && !(mid > y + 8 && mid < y + h - 8), x = up ? b[2] - 10 - over : toR ? right : Math.max(F.edge + over, b[0] - (uni ? F.pin + F.w + (lv - cy) * t : F.gap + F.w + over));   // (up: over the hand, over your column: its pin goes up between the column and the first card)
-    P.el.style.left = Math.round(x) + "px"; P.el.style.top = Math.round(y) + "px"; if (!uni) return;
-    const dia = q => '<rect x="' + (q[0] - 4.5) + '" y="' + (q[1] - 4.5) + '" width="9" height="9" transform="rotate(45 ' + q[0] + " " + q[1] + ')"/>', on = mid > y + 8 && mid < y + h - 8, A = [(toR ? b[2] : b[0]) - x, mid - y], B = on ? [(toR ? 0 : F.w) + (mid - cy) * t, mid - y] : [toR ? 26 + over : F.w - 26 - over, mid > y ? h : 0];
-    P.el.insertAdjacentHTML("beforeend", '<svg class="un-pinsvg" aria-hidden="true" style="--k:#fff"><path d="M' + A.join(" ") + (on ? "" : " L" + B[0] + " " + A[1]) + " L" + B.join(" ") + '"/>' + dia(A) + dia(B) + "</svg>");
+    // beside what it stands by, its edges leaning as that screen's blocks do (--gl-sk)
+    const W = innerWidth, H = innerHeight, F = FX_POP, h = P.el.offsetHeight || 0, over = h / 2 * Math.tan(9 * Math.PI / 180), right = b[2] + F.gap + over, y = Math.max(F.edge, Math.min(H - F.edge - h, (b[1] + b[3]) / 2 - h / 2)), x = right + F.w + over <= W - F.edge ? right : Math.max(F.edge + over, b[0] - (F.gap + F.w + over));
+    P.el.style.left = Math.round(x) + "px"; P.el.style.top = Math.round(y) + "px";
 }
 // a tap on a plate's marks (js/cardfan.js _cfClick)
 function fxPlateTap(t, ch, f) {
@@ -248,9 +247,10 @@ function fxPlateTap(t, ch, f) {
 if (typeof window !== "undefined" && window.addEventListener) {
     let T = null;
     window.addEventListener("pointerdown", ev => { T = null; const t = ev.target; if (typeof _cb === "undefined" || _cb.phase !== "on" || !fxMay()) return;
-        const on = typeof _cbOnMap === "function" && _cbOnMap(ev) && typeof toCanvas === "function" && !_cb.sel, p = on ? toCanvas(ev.clientX, ev.clientY) : null, r = p && canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.width ? canvas.width / r.width : 1, a = p ? fxPinAt(p[0], p[1], 5 * k) : null;
-        if (a) T = { a, id: ev.pointerId, x: ev.clientX, y: ev.clientY, at: Date.now() }; if (_fxPop && !(a && a === _fxPop.u) && !(t && t.closest && t.closest("#cbFx, .cf-fx"))) fxPopHide(); }, { capture: true, passive: true });
-    window.addEventListener("pointerup", ev => { const q = T; T = null; if (!q || q.id !== ev.pointerId || Math.hypot(ev.clientX - q.x, ev.clientY - q.y) > 12 || Date.now() - q.at > 600) return; const s = _fxSeen.get(q.a); if (!s || !canvas.getBoundingClientRect) return;
+        const on = typeof _cbOnMap === "function" && _cbOnMap(ev) && typeof toCanvas === "function" && !_cb.sel, p = on ? toCanvas(ev.clientX, ev.clientY) : null, r = p && canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.width ? canvas.width / r.width : 1, uni = typeof uniformOn === "function" && uniformOn(), a = !p ? null : uni ? uniFoeTap(ev) : fxPinAt(p[0], p[1], 5 * k);   // (on the uniform screen no labels stand over them: the creature itself, and its card, js/battleui.js)
+       
+        if (a) T = { a, uni, id: ev.pointerId, x: ev.clientX, y: ev.clientY, at: Date.now() }; if (_fxPop && !(a && a === _fxPop.u) && !(t && t.closest && t.closest("#cbFx, .cf-fx"))) fxPopHide(); }, { capture: true, passive: true });
+    window.addEventListener("pointerup", ev => { const q = T; T = null; if (!q || q.id !== ev.pointerId || Math.hypot(ev.clientX - q.x, ev.clientY - q.y) > 12 || Date.now() - q.at > 600) return; if (q.uni) { uniUnitPop(q.a, true); return; } const s = _fxSeen.get(q.a); if (!s || !canvas.getBoundingClientRect) return;
         const r = canvas.getBoundingClientRect(), k = r.width ? r.width / canvas.width : 1, b = [r.left + s.r[0] * k, r.top + s.r[1] * k, r.left + s.r[2] * k, r.top + s.r[3] * k]; fxPopOpen(q.a, () => b); }, { capture: true, passive: true });
 }
 
