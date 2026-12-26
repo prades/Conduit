@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### Build `2026-11-17xs` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17xp`; not on main) · DOUBLE EIGHT'S EIGHT BUDGET CARDS AND ITS PACK
+### Build `2026-11-17xs` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17xp`; on main, the owner, 2026-12-26: "Merge") · DOUBLE EIGHT'S EIGHT BUDGET CARDS AND ITS PACK; HUNKER FIXED
 - **The owner:** "Push, make more budget options"; of the agent's eight drafts, all eight; where to get them: "A cheap pack in the card shop".
 - **Eight cards, free for any class:** POKE (+10% on an attack), SHOVE (a PUSH of 1, the attack a quarter less), LUCKY SWING (a coin flip: +30% or 10% less), BULK BUY (+5% for each DOUBLE EIGHT card played this battle, up to +25%), SNACK (heals itself 10%), HUDDLE (a TEAM card: each follower's next hit a quarter less), SPARE CHANGE (1 NEUTRAL energy onto it), RAIN CHECK (draws 1 card). `CARD-MAKERS.md` §2b.
 - **DOUBLE EIGHT's pack** in the shop: ◆40, two different cards of its eleven, two of each (the agent's numbers, PROVISIONAL).
