@@ -171,6 +171,14 @@ The first version of this file listed fifteen choices I had made that the briefs
 2. What comes back with an undone order (one aimed at it or its hex, a MOVE onto or through a hex it stays on, energy it lent, its FIELD RIG's price): the agent's reading of "interacted with that follower or moved in their spot", provisional.
 3. The Circuit tutorial's lesson 7, UNDO (`FACILITY-CIRCUIT.md` §0.T), waited on this button, named UNDO as its approved lines say: it can be built now.
 
+
+## GOO PROXY, the lens and a DRONE (2026-12-26; `GOO-PROXY-LENS.md`)
+
+The look and the species are **answered** and built. **Open:**
+1. **GOO PROXY's attack card picture** still shows the frog (`img/cards/attack/gooproxy_phase_swap.png`): a new one to draw and show the owner first.
+2. **Its speed on an iPad:** its windows are worked out light ray by light ray; not measured on a real one.
+3. **Its motions** (tilts and spins in place of the frog's squash), its sizes and its shades: the agent's, provisional.
+
 ## HIT and STAND's advice (2026-12-26; `FACILITY-CIRCUIT.md` §0, "HIT AND STAND WITHOUT THE HEALING")
 1. **Where the tips come from:** read from the fight you lost (the element that hurt you most, who struck first, what your deck lacked), a set of lines for each rival, or both?
 2. **How often:** new advice after every loss, or once a rival? What do they say to a player who has not lost again?

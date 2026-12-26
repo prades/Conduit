@@ -3,7 +3,7 @@
 // data-driven, equip / replace / remove with the effect reversed, no stale modifiers, no accidental accumulation, saved and loaded, in the existing booster-pack and collection pipeline. THE CARD LIST (2026-11-01, the owner:
 // "Pick a price and set the odds", "Prototype unlocks") is in the game, Unrefined to PROTOTYPE (docs/SERIES-2.md): since Build B (2026-11-02c) 45 cards, the 20 species cards, the Technician's 4, the 18 Mage auras and the
 // 3 Brawler opportunity cards (their own rules: tests/classcards.js); the eight Brawler and Mage class cards were cut. The rules are tested here on FIXTURE cards (made here, taken out at the end), on a JELLY TECHNICIAN
-// (the flux technician's form, the Goo Proxy); the real list, its price and its odds below; the Prototype abilities in tests/series2abilities.js.
+// (the electric technician's form, the Manta Ray; the Goo Proxy till it became a DRONE, 2026-12-26); the real list, its price and its odds below; the Prototype abilities in tests/series2abilities.js.
 //   THE PACK       Series 2 is in the list of packs, ◆150 for four, 50 / 30 / 15 / 5 over Unrefined to Prototype, locked until the purification; Pack 1 is as it was
 //   THE CARDS      a species card fits its subclass and no other (an egg: evolve first); a class card fits its role and no other; worn, the bonuses add; replaced, the old one's goes; removed, nothing is left; never the same card twice
 //   THE COOLDOWN   a technician's ability cooldown is a stat: two cards add, nine tenths at most, through every place a cooldown is set (FLUX MOVE here), and nothing on a brawler
@@ -69,13 +69,13 @@ function near(a, b, m, tol) { if (Math.abs(a - b) > (tol || 1e-6)) throw new Err
 
     group('THE CARDS: SPECIES AND CLASS, ON A JELLY TECHNICIAN');
     check('fits: a species card fits a follower of its subclass only (a Jelly Technician takes a jelly card, not a crustacean one; an egg has to evolve first; a Jelly Ram takes it too), a class card fits its role only (the technician card on the technician, not the brawler\'s or the mage\'s); each refusal says what it is for', () => {
-        const r = J(`(function(){ __fresh(); __fxIn(); equipFound = __FX.map(x => x[0]); const t = __form(__mk('flux', 'camper'), 'gooproxy'), egg = __mk('flux', 'camper'), ram = __form(__mk('core', 'brawler'), 'jellyram'), w = (u, id) => equipWhyNot(u, id, 0);
+        const r = J(`(function(){ __fresh(); __fxIn(); equipFound = __FX.map(x => x[0]); const t = __form(__mk('electric', 'camper'), 'hovershell'), egg = __mk('flux', 'camper'), ram = __form(__mk('core', 'brawler'), 'jellyram'), w = (u, id) => equipWhyNot(u, id, 0);
             return { who: [equipSubclassOf(t), equipRoleOf(t), equipElementOf(t), equipSubclassOf(ram), equipRoleOf(ram)], t: [w(t, 'fx_jelly_u'), w(t, 'fx_jelly_l'), w(t, 'fx_crust_p'), w(t, 'fx_drone_r'), w(t, 'fx_tech_r'), w(t, 'fx_brawl_u'), w(t, 'fx_mage_u')], egg: [w(egg, 'fx_jelly_u'), w(egg, 'fx_tech_r')], ram: [w(ram, 'fx_jelly_u'), w(ram, 'fx_tech_r'), w(ram, 'fx_brawl_u')] }; })()`);
-        same(r.who.join(), 'jelly,camper,flux,jelly,brawler', 'who they are'); same(JSON.stringify(r.t), JSON.stringify([null, null, 'FOR SPINE-LEGGED', 'FOR DRONES', null, 'FOR BRAWLERS', 'FOR MAGES']), 'the technician'); same(JSON.stringify(r.egg), JSON.stringify(['FOR JELLIES · EVOLVE FIRST', null]), 'the egg (JELLIES: the plural said right, build 2026-11-01j)');
+        same(r.who.join(), 'jelly,camper,electric,jelly,brawler', 'who they are'); same(JSON.stringify(r.t), JSON.stringify([null, null, 'FOR SPINE-LEGGED', 'FOR DRONES', null, 'FOR BRAWLERS', 'FOR MAGES']), 'the technician'); same(JSON.stringify(r.egg), JSON.stringify(['FOR JELLIES · EVOLVE FIRST', null]), 'the egg (JELLIES: the plural said right, build 2026-11-01j)');
         same(JSON.stringify(r.ram), JSON.stringify([null, 'FOR TECHNICIANS', null]), 'the Jelly Ram');
     });
     check('worn: two jelly cards add (+10% and +20% attack make +30%, in the stats the game makes); replaced by the class card, the +10% is gone and the cooldown bonus is there; removed, nothing is left and the stats are the base again; the same card is never on both slots; a card that does not fit counts nothing and is taken off by the tick', () => {
-        const r = J(`(function(){ __fresh(); __fxIn(); equipFound = __FX.map(x => x[0]); const t = __form(__mk('flux', 'camper'), 'gooproxy'); const base = t.stats.attack, o = {};
+        const r = J(`(function(){ __fresh(); __fxIn(); equipFound = __FX.map(x => x[0]); const t = __form(__mk('electric', 'camper'), 'hovershell'); const base = t.stats.attack, o = {};
             o.put = [equipPut(t, 0, 'fx_jelly_u'), equipPut(t, 1, 'fx_jelly_l')]; o.two = [Math.round(equipBonus(t, 'attack') * 100) / 100, Math.round(t.stats.attack / base * 100) / 100, equipWorn(t)];
             o.rep = equipPut(t, 0, 'fx_tech_r'); o.after = [equipBonus(t, 'attack'), equipBonus(t, 'cooldown'), Math.round(t.stats.attack / base * 100) / 100, equipSlots(t).join()];
             o.twice = [equipPut(t, 1, 'fx_tech_r'), equipWhyNot(t, 'fx_tech_r', 1), equipBonus(t, 'cooldown')];
@@ -87,7 +87,7 @@ function near(a, b, m, tol) { if (Math.abs(a - b) > (tol || 1e-6)) throw new Err
 
     group('THE COOLDOWN STAT (js/techabilities.js techCooldown)');
     check('two technician cards of −25% take half off the cooldown; nine tenths is the most that comes off; a brawler with a cooldown card has nothing to shorten; the real path: a FLUX MOVE\'s cooldown on the Jelly Technician is half of TECH_AB.flux.cooldown with the two cards, whole without', () => {
-        const r = J(`(function(){ __fresh(); __fxIn(); equipFound = __FX.map(x => x[0]); const t = __form(__mk('flux', 'camper'), 'gooproxy'), o = {}; t.x = player.x - 1; t.y = player.y; partyTick(); techAbilityTick(); t._abReadyAt = frame;
+        const r = J(`(function(){ __fresh(); __fxIn(); equipFound = __FX.map(x => x[0]); const t = __form(__mk('electric', 'camper'), 'hovershell'), o = {}; t.x = player.x - 1; t.y = player.y; partyTick(); techAbilityTick(); t._abReadyAt = frame;
             o.none = techCooldown(t, 3600); equipPut(t, 0, 'fx_tech_r'); o.one = techCooldown(t, 3600); equipPut(t, 1, 'fx_tech_p'); o.two = techCooldown(t, 3600);
             equipPut(t, 0, 'fx_tech_c'); o.capped = [equipBonus(t, 'cooldown'), techCooldown(t, 3600)]; equipPut(t, 0, 'fx_tech_r');
             const b = __form(__mk('core', 'brawler'), 'jellyram'); b.cards = ['fx_tech_r', null]; equipRefresh(b); o.brawler = [equipBonus(b, 'cooldown'), techCooldown(b, 3600)];
@@ -99,12 +99,12 @@ function near(a, b, m, tol) { if (Math.abs(a - b) > (tol || 1e-6)) throw new Err
 
     group('THE SAVE');
     check('a follower\'s Series 2 cards come back from the roster\'s save, worn, with their bonus; the run\'s found cards come back from the run\'s save; a card found is unlocked as any pack\'s card is (found first, then the shards)', () => {
-        const r = J(`(function(){ __fresh(); __fxIn(); equipFound = ['fx_jelly_u', 'fx_tech_r']; const t = __form(__mk('flux', 'camper'), 'gooproxy'); equipPut(t, 0, 'fx_jelly_u'); equipPut(t, 1, 'fx_tech_r'); const o = {}; const base = t.stats.attack / 1.1;
-            const rec = followerRosterSnapshot().find(e => e.evolved === 'gooproxy'); o.rec = [rec && rec.cards ? rec.cards.join() : null, rec && rec.evolved]; const run = equipSaveCollect(); o.run = run.found.join();
+        const r = J(`(function(){ __fresh(); __fxIn(); equipFound = ['fx_jelly_u', 'fx_tech_r']; const t = __form(__mk('electric', 'camper'), 'hovershell'); equipPut(t, 0, 'fx_jelly_u'); equipPut(t, 1, 'fx_tech_r'); const o = {}; const base = t.stats.attack / 1.1;
+            const rec = followerRosterSnapshot().find(e => e.evolved === 'hovershell'); o.rec = [rec && rec.cards ? rec.cards.join() : null, rec && rec.evolved]; const run = equipSaveCollect(); o.run = run.found.join();
             t.dead = true; actors = actors.filter(a => a !== t); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; equipReset(); o.gone = [equipFound.length, equipUsable('fx_jelly_u')];
             equipSaveApply(run); const f2 = spawnFollowerFromSave(rec); o.back = [f2 && f2.evolved, f2 && equipSlots(f2).join(), f2 && equipBonus(f2, 'attack'), f2 && equipBonus(f2, 'cooldown'), f2 && Math.round(f2.stats.attack / base * 100) / 100, equipFound.join()];
             shardCount = 0; o.unlock = [equipUnlockWhyNot('fx_jelly_l'), equipUnlockWhyNot('fx_jelly_u')]; shardCount = 1000; o.unlock.push(equipUnlockWhyNot('fx_jelly_u'), equipUnlock('fx_jelly_u'), equipOwns('fx_jelly_u'), shardCount); equipOwnedSet().delete('fx_jelly_u'); equipWriteOwned(); return o; })()`);
-        same(r.rec.join(), 'fx_jelly_u,fx_tech_r,gooproxy', 'the roster record'); same(r.run, 'fx_jelly_u,fx_tech_r', 'the run\'s found'); same(r.gone.join(), '0,false', 'gone between'); same(r.back.join(), 'gooproxy,fx_jelly_u,fx_tech_r,0.1,0.25,1.1,fx_jelly_u,fx_tech_r', 'back from the save');
+        same(r.rec.join(), 'fx_jelly_u,fx_tech_r,hovershell', 'the roster record'); same(r.run, 'fx_jelly_u,fx_tech_r', 'the run\'s found'); same(r.gone.join(), '0,false', 'gone between'); same(r.back.join(), 'hovershell,fx_jelly_u,fx_tech_r,0.1,0.25,1.1,fx_jelly_u,fx_tech_r', 'back from the save');
         same(r.unlock.join(), 'NEED ◆1000 MORE,NEED ◆1000 MORE,,true,true,0', 'the unlock (no pack deals it since 2026-12-23: shards alone)');
     });
 

@@ -175,6 +175,8 @@ The owner's pick of three drafts (2026-11-09): a bud of its leaves, a burr of it
 
 The owner's pick for the next piece (2026-11-09, "Goo Proxy's goo copies"), then of three looks: "A · all its violet goo". The others were black goo, and melting into a puddle.
 
+**Since 2026-12-26** the Goo Proxy is the lens (No. 963, `GOO-PROXY-LENS.md`): a copy is its one lens, its ring in violet goo, its window and its eye kept, without the three little ones, so the real one stands out in black. What follows is the frog's.
+
 **The model.** The Goo Proxy's own model (No. 853, the frog), every part of it in the violet goo of its head: the ring and its spikes too. Its diamond eyes are kept.
 - No glow under it and no light of its own.
 - It is built as ROTTEN DECOY's black Rotshard is: a copy of the form's model, recast.
