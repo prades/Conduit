@@ -20,7 +20,8 @@
 - **Ability: "chews its armor back"**: each time it chews an enemy it heals a little, eating stone. How much: open.
 - **Ultimate: "feeding frenzy"**: it chews its way across the field, running over and grinding everyone in its path. Shape, cost and name open.
 - **Name: GRINDSTONE** (also offered: CAVEMAW, the agent's pick; GULLET ROCK; QUARRYJAW).
-- **Open:** its species, its map utility, every number.
+- **Species: Elemental.**
+- **Open:** its map utility, every number.
 
 ## 3. CAPSTONE, the ROCK Mage (the pyramid)
 - **The sketch:** `../design/evolutions/rock/owner-sketch-2026-12-26-a-pyramid.jpg`: an upside-down pyramid, its flat top up and its point down, a spiral on the top, a cut crystal in one face, two curved legs, thick at the body and narrow at the foot.
@@ -35,9 +36,10 @@
 - **Ability: "crystal charges"**: a turn without attacking stores power and its next beam hits harder. How much, and how much it can store: open.
 - **Ultimate: "great beam"**: one huge beam from the crystal straight across the whole field. Width, cost and name open. (Passed over: flips over; a meteor; standing stones.)
 - **Name: CAPSTONE** (also offered: RUNESTONE, the agent's pick; KEYSTONE; MONOLITH).
-- **Open:** its species, its map utility, every number.
+- **Species: Golem.**
+- **Open:** its map utility, every number.
 
-## 4. The lightning tongue, the ROCK Technician
+## 4. AMBERLASH, the ROCK Technician (the lightning tongue)
 - **The sketch:** `../design/evolutions/rock/owner-sketch-2026-12-26-b-lightning-tongue.jpg`: a cracked, faceted boulder, a long tongue out from under its front, forked at the end; the owner's words on it: "SNAKE TOUNGE", "LIGHTNI[NG]", "ELECTRIC / ROCK".
 - **"ELECTRIC / ROCK": "only the look"**: it is plain ROCK in every way; the lightning tongue is how it looks. (Passed over: a ROCK body with an electric tongue; both elements; a conversion of an electric creature.)
 - **What it is:** the owner, typed: **"Like an electric snake tongue that comes out of it used for tax"**. *The agent's reading, said back to the owner and not corrected:* "used for attacks"; the boulder is the body, the tongue comes out of it. (Offered: a hidden snake under the boulder; the rock is the body; a shell with a head that peeks out.)
@@ -48,5 +50,12 @@
 - **Second attack: "grabs and pulls"**: the tongue wraps a friend or an enemy a few hexes away and pulls them to its side; **"enemies are hurt"**, a friend is moved safely. Reach, damage, cost and name open.
 - **Ability: "just a rock"**, with **"pulls it in to hide"**: after a turn without moving or attacking the tongue slips inside, so you can see it is hidden, and enemies take it for a real rock and do not target it. *To settle at the build:* attacks on an area or a path still reaching it; the Circuit's robots and the player bound by it alike.
 - **Ultimate: "giant sweep"**: one huge tongue sweeps across the field, hitting enemies and pushing them back. Shape, cost and name open. (Passed over: a tongue storm; a chain tongue; a rock garden.)
-- **Name: open.** Of FORKSTONE, BOLTSTONE, LICKSTONE and VIPERSTONE: **"Too many stone names find something else"**.
-- **Open:** its name, species, map utility, every number.
+- **Name: AMBERLASH** (the agent's pick; also offered: ROCK ADDER, FLICKERTONGUE, BOULDER VIPER). Before it, of FORKSTONE, BOLTSTONE, LICKSTONE and VIPERSTONE: **"Too many stone names find something else"**.
+- **Species: Mollusk** (`DICE-SPECIES-KITS.md`).
+- **Open:** its map utility, every number.
+
+## 5. Open (the owner's)
+- **The looks:** no draft drawn yet; each is approved by the owner from pictures before anything is built (`GROUND-LINE.md` §3.4 is how).
+- Each creature's use on the map, AMBERLASH's above all (every Technician has one: `FOLLOWER-UTILITIES.md`).
+- The names of the second attacks and Ultimates; every reach, cost, damage and length in turns.
+- How ROCK is found: its robot in the Underground, its egg, its energy card and ward.
