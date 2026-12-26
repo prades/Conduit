@@ -64,9 +64,9 @@ function onePage(query, post) {
         _diceB = { round: 3, map: new Map() };
         _cb.phase = 'on'; _cb.round = 3; _cb.squad = _S; _cb.foes = _F; _cb.log = []; _cb.orders = _cb.orders || [];
         var _face = (u, f, o) => { diceStateOf(u).faces = f ? [].concat(f).map(x => Object.assign({ face: x, until: 3, at: 3 }, o || {})) : []; }, _m = u => fxMerge(fxEntries(u), u).map(m => m.k + (m.bad ? '!' : '') + ':' + m.w + (m.n > 1 ? 'x' + m.n : '')).join(' | ');`);
-    check('its die\'s face: what it does and what it costs, the good before the bad; a shared face has no price; one spent by the first hit keeps its price alone', () => {
+    check('its die\'s face: what it does and what it costs, the good before the bad; one spent by the first hit keeps its price alone', () => {
         run(`_face(_S[0], 'thinsout')`); same(run('_m(_S[0])'), 'miss:DODGES 1 HIT | soft!:HITS SOFTER', 'THINS OUT');
-        run(`diceStateOf(_S[0]).faces[0].used = true`); same(run('_m(_S[0])'), 'soft!:HITS SOFTER', 'THINS OUT, spent'); run(`_face(_S[0], 'thinsout', { link: true })`); same(run('_m(_S[0])'), 'miss:DODGES 1 HIT', 'THINS OUT, shared');
+        run(`diceStateOf(_S[0]).faces[0].used = true`); same(run('_m(_S[0])'), 'soft!:HITS SOFTER', 'THINS OUT, spent');
         run(`_face(_S[0], 'coil'); _face(_S[1], 'coil')`); same(run('_m(_S[0])') + ' / ' + run('_m(_S[1])'), 'hard:HITS HARDER / hard:HITS HARDER | energy:+1 ENERGY', 'COIL by class');
     });
     check('a card with the same effect as its die is one mark counted twice; the words of both kept in the pop-out, with where each comes from', () => {

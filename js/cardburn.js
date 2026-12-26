@@ -1,4 +1,4 @@
-// THE WAYS TO PLAY A CARD, AND WHAT THEY DO TO A DECK: FIRE's BURN, TOXIC's DUMP and REFILL (its part below, "DUMP AND REFILL").
+// THE WAYS TO PLAY A CARD, AND WHAT THEY DO TO A DECK: FIRE's BURN, TOXIC's DUMP and REFILL (its part below, "DUMP AND REFILL"), WATER's RECYCLE ("RECYCLE").
 // BURN, AND THE THREE WAYS TO PLAY A FIRE CARD (the owner, 2026-12-26: "Another way to make [a fire] card would be like pay less energy to use it, and then it's gone forever"; "build Fire", of the
 // agent's list, docs/CARD-REDESIGN.md §6.1). A card BURNED is gone for the rest of the battle: never in the discard pile, nothing brings it back; the next battle's deck has it again.
 //   NORMAL      its full price; it goes to the discard pile
@@ -27,6 +27,7 @@ const CARD_WAYS = {
 };
 const CARD_WAY_WORD = { cheap: "CHEAP", over: "OVERLOADED", refill: "REFILL" };
 function cardWayBurns(way) { return way === "cheap" || way === "over"; }   // (REFILL does not: its card goes back into the deck)
+function cardPlayBurns(id, way) { return cardWayBurns(way) || !!(cardWaysOn() && CARD_CHANCE[id] && CARD_CHANCE[id].burns); }   // (a card BURNED once used, however it is played: one that RECYCLES)
 function cardWaysOn() { return typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && cardBattleOneHand(); }
 function cardWays(id) { return cardWaysOn() && Object.prototype.hasOwnProperty.call(CARD_WAYS, id) ? CARD_WAYS[id] : null; }
 function cardWay(id) { const W = cardWays(id), T = _cb.tc, w = W && T && T.way ? T.way[id] : null; return w && W[w] ? w : ""; }   // (yours: "", "cheap", "over" or "refill")
@@ -55,9 +56,12 @@ function cardBurnList(H) { const o = { energy: [], tactic: [] }; for (const id o
 function cardIsFire(kind, id) { return kind === "energy" ? id === "fire" : typeof tacticElement === "function" && tacticElement(id) === "fire"; }
 // FLASHPOINT (js/cardbattle.js _cbModHitOne, once an attack, after its fire has spread): the top card of the other side's deck burned for each enemy of its follower's on fire
 function cardFlashBurn(source) {
-    const T = _cb.turn; if (!source || _cb.flashAt === T) return 0; _cb.flashAt = T; const mine = _cb.foes.indexOf(source) < 0, H = mine ? _cb.rob : _cb; if (!H) return 0;
-    const n = !cardWaysOn() ? 0 : _cbFoesOf(source).filter(e => e && !e.dead && e.health > 0 && e.burning > 0).length, L = cardBurnTop(H, n); if (!L.length) return 0;
-    _cbLogAdd("FLASHPOINT \u00b7 " + L.length + (L.length === 1 ? " CARD" : " CARDS") + " OF " + (mine ? H.name + "'S" : "YOUR") + " DECK BURNED \u00b7 " + L.join(", "), mine ? "you" : "foe");
+    const T = _cb.turn; if (!source || _cb.flashAt === T) return 0; _cb.flashAt = T;
+    return cardFoeBurn(source, _cbFoesOf(source).filter(e => e && !e.dead && e.health > 0 && e.burning > 0).length, "FLASHPOINT");
+}
+function cardFoeBurn(source, n, name) {   // one of a side's burns the top n cards of the other side's deck: said in the log, and over the one that did it; how many went (FLASHPOINT, CRUSHING TIDE)
+    const H = cardFoeDeck(source), mine = H !== _cb, L = H && n > 0 ? cardBurnTop(H, n) : []; if (!L.length) return 0;
+    _cbLogAdd(name + " \u00b7 " + L.length + (L.length === 1 ? " CARD" : " CARDS") + " OF " + (mine ? H.name + "'S" : "YOUR") + " DECK BURNED \u00b7 " + L.join(", "), mine ? "you" : "foe");
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: source.x, y: source.y, text: L.length + (L.length === 1 ? " CARD" : " CARDS") + " BURNED", color: "#ff8844", size: 14, life: 70, vy: -0.04 });
     return L.length;
 }
@@ -67,10 +71,11 @@ function cardPyreMult(C, source) { return C.pyre > 0 ? 1 + Math.min(C.pyreMax, C
 // ── DUMP AND REFILL (TOXIC; the owner, 2026-12-26: "build Toxic", of the agent's draft, docs/CARD-REDESIGN.md §6.2) ──
 //   DUMP n     the top n cards of the OTHER side's deck go to its discard pile, energy or tactic, named in the log for both to see. An empty deck: nothing to dump, and no defeat
 //   REFILL     yours waits in `tc.back` while you still plan (so RESET and UNDO give it back: no card you draw meanwhile can be it) and is shuffled in as your round plays out; a robot's goes in at once
-function cardRefillIn(H, id) {   // a tactic card into a deck, at a place of chance: the deck's order and its list of tactic cards kept in step
-    const P = _cbPileSync(H), k = Math.floor(_cbRnd() * (P.length + 1)); let n = 0; for (let i = 0; i < k; i++) if (P[i] === "t") n++;
-    P.splice(k, 0, "t"); H.tc.pool.splice(n, 0, id);
+function cardDeckIn(H, kind, id) {   // a card ("e" energy, "t" tactic) into a deck, at a place of chance: the deck's order and its two lists kept in step
+    const P = _cbPileSync(H), k = Math.floor(_cbRnd() * (P.length + 1)); let n = 0; for (let i = 0; i < k; i++) if (P[i] === kind) n++;
+    P.splice(k, 0, kind); (kind === "e" ? H.en.pool : H.tc.pool).splice(n, 0, id);
 }
+function cardRefillIn(H, id) { cardDeckIn(H, "t", id); }
 function cardRefillFlush(H) { const T = H && H.tc; if (!T || !T.back || !T.back.length) return; const L = T.back; T.back = []; for (const id of L) cardRefillIn(H, id); }
 function cardDumpTop(H, n) {   // the top n cards of a deck to its discard pile; the cards, by name
     if (!H || !H.en || !H.tc || H.en.gives) return []; const P = _cbPileSync(H), out = [];
@@ -93,6 +98,31 @@ function cardDumpWhy(f) { const H = cardFoeDeck(f); return !H || !H.en || H.en.g
 // EXPIRATION DATE: what its hit is multiplied by, for the cards in the other side's discard pile as it lands (js/cardbattle.js _cbModsMerge)
 function cardDiscardN(H) { if (!H) return 0; const D = _cbDiscardOf(H); return D.energy.length + D.tactic.length; }
 function cardExpireMult(C, source) { return C.expire > 0 ? 1 + Math.min(C.expireMax, C.expire * cardDiscardN(cardFoeDeck(_cbFrom(source)))) : 1; }
+
+// ── RECYCLE (WATER; the owner, 2026-12-26: "Build water.", of the agent's draft, docs/CARD-REDESIGN.md §6.3) ──
+//   RECYCLE n  n cards of its own side's discard pile, energy or tactic, picked at random, back into its deck, each at a place of chance; named in the log for both to see. A card BURNED never
+//              comes back, and a card that recycles is burned once used (`burns`, js/cardbattle.js CARD_CHANCE), so no pile goes round and round
+//   YOURS THIS ROUND  what you played or paid this round and could still take back (UNDO, RESET) is not picked: taken back, it would be in your hand and in your deck. The card's own price can be
+function cardRecyclable(H) {   // the cards of a discard pile that may come back: [kind, id], oldest first
+    if (!H || !H.en || !H.tc || H.en.gives || !cardWaysOn()) return []; const D = _cbDiscardOf(H), en = D.energy.slice(), tc = D.tactic.slice(), cut = (L, x) => { const i = L.lastIndexOf(x); if (i >= 0) L.splice(i, 1); };
+    if (H === _cb && !_cb.playing) { for (const q of _cb.tcPlaced || []) if (!q.used) { cut(tc, q.id); for (const el of q.paid || []) cut(en, el); } for (const o of _cb.orders || []) for (const el of o.paid || []) cut(en, el); }
+    return en.map(el => ["e", el]).concat(tc.map(id => ["t", id]));
+}
+function cardRecycleTake(H, n) {   // n of them back into its deck; the cards, by name
+    const all = cardRecyclable(H), out = []; _cbShuffle(all);
+    for (const [k, id] of all.slice(0, n)) { const e = k === "e", L = e ? H.en.used : H.tc.used, i = L.lastIndexOf(id); if (i < 0) continue; L.splice(i, 1); cardDeckIn(H, k, id); out.push(_cbDullName(e ? "energy" : "tactic", id)); }
+    return out;
+}
+function cardRecycle(source, n, name) {   // one of a side's recycles its own side's cards: said in the log, and over it; how many came back
+    const H = _cbHolderOf(source), L = n > 0 ? cardRecycleTake(H, n) : []; if (!L.length) return 0; const mine = H === _cb, w = L.length + (L.length === 1 ? " CARD" : " CARDS");
+    _cbLogAdd(name + " \u00b7 " + w + " BACK INTO " + (mine ? "YOUR" : H.name + "'S") + " DECK \u00b7 " + L.join(", "), mine ? "you" : "foe");
+    if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: source.x, y: source.y, text: w + " RECYCLED", color: "#5fb4ff", size: 14, life: 80, vy: -0.04 });
+    return L.length;
+}
+function cardRecycleWhy(f) { return cardRecyclable(_cbHolderOf(f)).length ? "" : !cardWaysOn() || !cardDiscardN(_cbHolderOf(f)) ? "YOUR DISCARD PILE IS EMPTY" : "ONLY THIS ROUND'S CARDS ARE IN YOUR DISCARD PILE"; }   // (SPRING TIDE with nothing to bring back: refused, never wasted)
+// HIGH WATER: what its hit is multiplied by, for the cards in its own side's deck as it lands (js/cardbattle.js _cbModsMerge); a card played as REFILL this round is in the deck by then
+function cardFullN(H) { return H ? _cbPileLeft(H) + ((H.tc && H.tc.back) || []).length : 0; }
+function cardFullMult(C, source) { return C.full > 0 ? 1 + Math.min(C.fullMax, C.full * cardFullN(_cbHolderOf(_cbFrom(source)))) : 1; }
 
 // ── FEED THE FIRE: the card to burn, picked ── (as ASH LEDGER's: let go on one of its follower's attacks it waits, every other card of the hand shows BURN; a tap on one burns it and the card is played.
 // Its own chip, or letting it go there again, puts it away; so does END TURN)

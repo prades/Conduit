@@ -4,6 +4,22 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17xf` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17xe`; on main, the owner, 2026-12-26: "Push") · WATER CARDS REDONE: RECYCLE
+- **The owner:** "Any element next just get the word" (WATER the agent's pick), then "Build water.", of the agent's draft (`CARD-REDESIGN.md` §6.3).
+- **RECYCLE:** random cards of your own discard pile, energy and tactic, go back into your deck, shuffled; the log names them. A burned card never comes back, and a card that recycles is BURNED once used. What you could still take back this round is not picked.
+- **WASH AWAY** also RECYCLES 1 card for each status it washes off, 4 at most; burned. **CRUSHING TIDE** costs 3 (was 2) and burns the top card of the enemy's deck for each SOAKED enemy it hits. **New: SPRING TIDE** (2, its follower's turn: RECYCLE 6; burned) and **HIGH WATER** (2: +3% damage for each card in your deck, +60% at most).
+- **SUDS plays all four by the same rules**, each stage of his decks the size it was.
+- **Fixed with it:** held upright, the energy bank's plate lay across the words of a tapped card's pop-out; the pop-out is over it now.
+- `js/cardburn.js`, `js/cardbattle.js`, `js/circuitcards.js`, `js/cardinfo.js`, `js/cardmakers.js` and others; two pictures (`design/cards/makers/studio/elsewhere.js`); `tests/recycle.js` new. Numbers, words and the robots' timing the agent's, PROVISIONAL.
+- **Verified:** the touched suites on this build, all passing, and the four cards looked at in a browser at 1180×820 and 820×1180; the full run before the push (commit `b4ca5e04`; after it one sentence of WASH AWAY's pop-out changed, `cardinfo`, `recycle` and `bundle` run again): 151 suites, 16.7 min, all passing. **Not verified:** on a real iPad.
+
+### Build `2026-11-17xe` · branch `claude/friendly-thompson-w581x0`, over main's `2026-11-17xd` · NO MORE LINKS BETWEEN CREATURES
+- **The owner:** "I don't like linking. Whenever you play similar cards on your team, then your creatures become linked. I don't understand that. I want to get rid of it, preferably, unless you can explain it and convince me to have it."
+- **What it was:** not the cards but the dice. Two or more of one side whose dice rolled the same colour shared their faces until the next roll (THE COLOUR LINK, 2026-12-25).
+- **Removed, for you and the robots alike:** what a die shows is its own creature's alone. Gone with it: the dashed line between them, LINK on the die's chip and the dice cards, "THEY SHARE THEIR ABILITIES THIS ROUND" in the log, and its words in the die's panel. COVER's line and a robot's setup line are other things and stay.
+- `js/dicecore.js`, `js/dicekits.js`, `js/diceroll.js`, `js/effectmarks.js`, `js/cardbattle.js`, `game.html`, `bible.html`; `tests/dicecore.js` (NO LINKS), `tests/cardbattle.js`, `tests/effectmarks.js`; `DICE-CORE.md`. Nothing saved changes.
+- **Verified:** the full run on this build, 150 suites, 18.0 min, all passing. Not tried on a real iPad.
+
 ### Build `2026-11-17xd` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17xc` (first stamped `wz` over main's `wx`; on main, the owner, 2026-12-26: "Push") · NO DICE IN THE TUTORIAL'S FIRST BATTLE
 - **The owner:** "Keep the dice out of tutorial battle 1".
 - **Built:** no die rolls, for you or for Toasty's egg, in the Circuit's tutorial's first battle (rounds 3 and 5 rolled as in any battle, the roll's show coming up in the energy lesson before the Crystal had spoken of the dice). The first roll is battle 2's round 3, with the Crystal's dice lesson. `FACILITY-CIRCUIT.md` §0.T.
@@ -22,7 +38,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **DISCARD is part of the card you tapped,** its foot; no row of crosses over the hand. KEEP, BURN and PUT AWAY are on the card itself too.
 - **SELECT ANOTHER** in the corner left of a creature's card: one tap puts the card, its attacks and its cards away and brings your roster and whole hand back; VIEW ANOTHER on an enemy's. The small list emblem that did it is gone.
 - Only the uniform battle screen (the players'). `js/battleui.js` (`uniCardPrice`, `uniBack`), `js/cardfan.js`, `game.html`; `tests/uniform.js`, `tests/burn.js`; `UI-STYLE.md`. The look, both wordings and VIEW ANOTHER are the agent's, PROVISIONAL.
-- **Verified:** on main, the owner: "Yes, put it live after Rotshard". The 20 suites the merge touches on this build (uniform, dump, burn, cardbattle, cardfan, circuittutorial and others), all passing; both ways out tapped at 1180×820 and 1024×768 in a browser; the full run on this build after the push (recorded below when done). **Not verified:** on a real iPad.
+- **Verified:** on main, the owner: "Yes, put it live after Rotshard". The 20 suites the merge touches on this build (uniform, dump, burn, cardbattle, cardfan, circuittutorial and others), all passing; both ways out tapped at 1180×820 and 1024×768 in a browser; the full run on this build after the push (150 suites, 16.0 min), all passing. **Not verified:** on a real iPad.
 
 ### Build `2026-11-17xb` · branch `claude/friendly-thompson-w581x0`, over main's `2026-11-17xa` · ROTSHARD'S DIRT LIES FLAT
 - **The owner:** "I really don't like how Rotshard looks like he's tilted. He's supposed to be tilted, but the little thing on the ground, which is like the dirt around him, should be flat."
