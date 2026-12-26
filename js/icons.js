@@ -188,6 +188,8 @@ function iconSVG(id, colour, size, title) {
          + f(colour || "#0f8") + '</svg>';
 }
 
+// a card's symbol as a picture that stands alone (its paint with it), as iconPicture is an icon's: for the canvas (js/effectmarks.js, the marks on an enemy's label)
+function symbolPicture(id, colour, px) { const c = colour || "#ffffff", art = _ixSym(_ixId(c), id); return art ? '<svg xmlns="http://www.w3.org/2000/svg" width="' + px + '" height="' + px + '" viewBox="0 0 24 24"><defs>' + _IX_GLOSS + _ixPaint(c) + '</defs>' + art + '</svg>' : ""; }
 // the same as a picture that stands alone (its paint with it): for an image's address or the canvas
 // THE MAIN SCREEN'S BUTTONS (QUESTS, MAP, settings, PACK, CARDS; the owner, 2026-12-25: "Give me some juicier icons"): each has its gem beside its old line drawing; game.html shows the gem in the
 // glass look and the drawing without it. Which icon and colour each has: the agent's, provisional.

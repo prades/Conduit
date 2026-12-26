@@ -216,6 +216,7 @@ function _cbDiceOpenOk() { return CARD_BATTLE.dice !== false && DICE_BATTLE.open
 function cardBattleOpenRollReady(f) { return _cbDiceOpenOk() && _cb.round === 1 && !_cb.diceOpen && !_cb.playing && !!_cb.turn && _cb.turn.who === "you" && _cbSquad().indexOf(f) >= 0; }
 function cardBattleOpenRoll(f) { if (!cardBattleOpenRollReady(f)) return null; _cb.diceOpen = f; const face = diceRoll(f, false), shown = typeof diceRollShow === "function" && diceRollShow([[f, face]], { now: true }); if (!shown) _cb.say = { text: _cbLogName(f) + " \u00b7 ROLLS " + diceFaceLabel(face), until: _cbF() + 150 }; _cbRefresh(); return face; }   // (THROWN: js/diceroll.js)
 function _cbDiceMark(f) { if (CARD_BATTLE.dice === false || typeof diceStateOf !== "function") return ""; const s = diceStateOf(f); return s ? ' data-dice="' + [diceLiveLabel(f), diceLinkOf(f) || "", cardBattleOpenRollReady(f) ? "roll" : ""].join("/") + '"' : ""; }   // (on its chip, so the fan is made again when its die changes)
+function _cbFxMark(f) { return typeof fxOn === "function" && (fxOn() || (typeof uniformOn === "function" && uniformOn())) ? ' data-fx="' + _cbEsc(fxSig(f)) + '"' : ""; }   // (THE EFFECT MARKS on it, js/effectmarks.js: the fan made again when they change; the glass look's alone)
 function _cbDiceRound() {
     if (typeof diceBattleRound !== "function" || CARD_BATTLE.dice === false) return;
     diceBattleRound(_cb.round); if (_cb.round === 1) { _cb.diceOpen = null; const yours = _cbSquad(), near = a => Math.min(...yours.map(f => Math.hypot(f.x - a.x, f.y - a.y))), foes = (_cb.foes || []).filter(a => _cbFoeOk(a) && !a.showcaseDummy);
@@ -691,7 +692,7 @@ function cardBattleSpeedTier(u) {
 const CB_LOG = { keep: 200, merge: 90, peek: 3 };   // (peek: THE GLASS LOOK's lines at the top left, _cbPeekDom)
 _cb.log = []; let _cbLogFull = false;
 function _cbLogName(u) { if (!u) return "IT"; if (typeof player !== "undefined" && u === player) return "YOU"; return typeof unitTypeLabel === "function" ? String(unitTypeLabel(u)) : "IT"; }
-function _cbLogAdd(text, kind, m) { const L = _cb.log || (_cb.log = []); L.push(Object.assign({ text, kind: kind || "", round: _cb.round, at: _cbF() }, m || {})); if (L.length > CB_LOG.keep) L.splice(0, L.length - CB_LOG.keep); _cbRefresh(); const e = L[L.length - 1]; if (typeof _cbReadEvent === "function") _cbReadEvent(e); return e; }
+function _cbLogAdd(text, kind, m) { const L = _cb.log || (_cb.log = []); L.push(Object.assign({ text, kind: kind || "", round: _cb.round, at: _cbF() }, m || {})); if (L.length > CB_LOG.keep) L.splice(0, L.length - CB_LOG.keep); _cbRefresh(); const e = L[L.length - 1]; if (typeof fxLogNote === "function") fxLogNote(e); if (typeof _cbReadEvent === "function") _cbReadEvent(e); return e; }   // (fxLogNote: the glass look draws it as faces and symbols, js/effectmarks.js; its words stay these)
 function cardBattleLog() { return (_cb.log || []).map(e => e.text + (e.fx ? " \u2014 " + e.fx : "")); }
 // A STATUS PUT ON (the owner, 2026-12-06: "also what poison and status conditions happened"): each tick, every fighter's statuses against the last tick's; one that comes on is a line, whatever put
 // it there (a card, a hit, an enemy's special, a tactic card): ANT WORKER · POISONED. THE AGENT'S, PROVISIONAL: the names (the battle's own words where it has them).
@@ -724,7 +725,7 @@ function cardBattleLogHit(target, source, dmg) {   // (js/helpers.js applyDamage
     if (!cardBattleActive() || !(dmg > 0) || !target || !source) return;
     const onFoe = _cb.foes.indexOf(target) >= 0; if (!onFoe && !_cbMine(target)) return;
     const src = hitSource(source), L = _cb.log || (_cb.log = []), last = L[L.length - 1];
-    const e = last && last.kind === "hit" && last.src === src && last.tgt === target && _cbF() - last.at < CB_LOG.merge ? last : _cbLogAdd("", "hit", { src, tgt: target, dmg: 0, bad: !onFoe });
+    const e = last && last.kind === "hit" && last.src === src && last.tgt === target && _cbF() - last.at < CB_LOG.merge ? last : _cbLogAdd("", "hit", { src, tgt: target, dmg: 0, bad: !onFoe, how: typeof fxHitHow === "function" && fxOn() ? fxHitHow(src, target) : null });   // (how: harder or softer, js/effectmarks.js)
     e.dmg += dmg; e.at = _cbF(); e._readDirty = true; e.text = _cbLogName(src) + " → " + _cbLogName(target) + " −" + Math.max(1, Math.round(e.dmg)) + (target.health <= 0 ? " · DOWN" : ""); _cbRefresh();
     if (_cbLogMultWait) { if (_cbLogMultWait.target === target && Math.abs(_cbF() - _cbLogMultWait.at) <= 1) _cbLogMultPut(e, _cbLogMultWait.m); _cbLogMultWait = null; }
 }
@@ -741,7 +742,7 @@ function _cbLogDom(E) {
     const sig = L.length + "|" + (L.length ? L[L.length - 1].text : "") + "|" + full; if (E.logSig === sig) return; E.logSig = sig; if (!full) return;   // (filled only while it is open)
     const box = E.logScroll; box.textContent = "";
     if (typeof uniformOn === "function" && uniformOn()) { uniLogRender(box, L); box.scrollTop = 1e9; return; }   // (THE UNIFORM BATTLE SCREEN: the log easier to read, js/battleui.js)
-    for (const e of L) { const d = document.createElement("div"); d.className = "cb-ll " + (e.kind === "hit" ? (e.bad ? "bad" : "hit") : e.kind); d.textContent = e.text; if (e.fx) { const x = document.createElement("span"); x.className = "cb-lfx"; x.textContent = " \u2014 " + e.fx; d.appendChild(x); } box.appendChild(d); }
+    for (const e of L) { const r = typeof fxLogRow === "function" ? fxLogRow(e, true) : null; if (r) { box.appendChild(r); continue; } const d = document.createElement("div"); d.className = "cb-ll " + (e.kind === "hit" ? (e.bad ? "bad" : "hit") : e.kind); d.textContent = e.text; if (e.fx) { const x = document.createElement("span"); x.className = "cb-lfx"; x.textContent = " \u2014 " + e.fx; d.appendChild(x); } box.appendChild(d); }
     if (!L.length) { const d = document.createElement("div"); d.className = "cb-ll none"; d.textContent = "NOTHING YET"; box.appendChild(d); }
     box.scrollTop = 1e9;
 }
@@ -773,7 +774,7 @@ function _cbPeekDom(E, L, full) {
     const sig = on ? (uni ? "uni\n" : "") + last.map(e => e.kind + ":" + (e.bad ? 1 : 0) + ":" + e.text).join("\n") : ""; if (E.peekSig === sig) return; E.peekSig = sig; P.textContent = ""; if (!on) return;
     const k = document.createElement("i"); k.className = "cb-peekh"; k.textContent = uni ? "BATTLE LOG" : "LOG"; P.appendChild(k);
     if (uni) { const h = uniLogHead(L), d = document.createElement("div"); d.className = "cb-ll " + (h.mine === null ? "none" : h.mine ? "you" : "foe"); d.textContent = h.text; P.appendChild(d); return; }   // (its one line: the last ACTION, not the game's notes; the owner, 2026-12-26: "Keep notes out of the BATTLE LOG line")
-    for (const e of last) { const d = document.createElement("div"); d.className = "cb-ll " + (e.kind === "hit" ? (e.bad ? "bad" : "hit") : e.kind); d.textContent = uni ? uniLogLine(e) : e.text; P.appendChild(d); }
+    for (const e of last) { const r = typeof fxLogRow === "function" ? fxLogRow(e) : null; if (r) { P.appendChild(r); continue; } const d = document.createElement("div"); d.className = "cb-ll " + (e.kind === "hit" ? (e.bad ? "bad" : "hit") : e.kind); d.textContent = uni ? uniLogLine(e) : e.text; P.appendChild(d); }
 }
 
 // ── READABLE PLAY-OUT (owner, 2026-12-22: play-out "very fast and unreadable"; research
@@ -1762,11 +1763,11 @@ function _cbPinGeo(V, a, side, h, l) {
     if (!P || !F || !O || !E1 || !E2 || !Number.isFinite(P[0] + P[1] + F[0] + F[1] + O[0] + O[1] + E1[0] + E1[1] + E2[0] + E2[1])) return null;
     const r = typeof canvas !== "undefined" && canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.width ? canvas.width / r.width : 1;
     const tile = Math.max(Math.hypot(E1[0] - O[0], E1[1] - O[1]), Math.hypot(E2[0] - O[0], E2[1] - O[1])), px = Math.max(C.font[0] * k, Math.min(C.font[1] * k, tile * C.font[2]));
-    const q = px * 0.72, bar = Math.max(3 * k, px * 0.36), len = Math.max(C.len[0] * k, Math.min(C.len[1] * k, tile * C.len[2])), b0 = P[0] + side * q * 0.95, b1 = b0 + side * len;
+    const q = px * 0.72, bar = Math.max(3 * k, px * 0.36), len0 = Math.max(C.len[0] * k, Math.min(C.len[1] * k, tile * C.len[2])), len = typeof fxPinLen === "function" ? fxPinLen(a, len0, C.len[1] * k * 1.12, px, k) : len0, b0 = P[0] + side * q * 0.95, b1 = b0 + side * len;
     const m = typeof statusLookMask === "function" ? statusLookMask(a) : 0, iq = q * 0.62, gl = typeof glassOn === "function" && glassOn() ? CB_PIN_GLASS : null;
     if (gl) {   // (THE GLASS LOOK: the label a glass slab round its name and line, from the badge out; its conditions under it)
-        const sl = [Math.min(P[0], b1 + side * gl.pad * k), P[1] - bar / 2 - 3 * k - px * 1.05 - gl.top * k, Math.max(P[0], b1 + side * gl.pad * k), P[1] + bar / 2 + gl.foot * k], under = m ? sl[3] - P[1] + 2 * k + iq * 2 : sl[3] - P[1];
-        return { P, F, k, px, q, bar, len, b0, b1, side, m, iq, slab: sl, rect: [Math.min(P[0] - q, sl[0]), Math.min(P[1] - q, sl[1]), Math.max(P[0] + q, sl[2]), P[1] + Math.max(q * 0.9, under)] }; }
+        const sl = [Math.min(P[0], b1 + side * gl.pad * k), P[1] - bar / 2 - 3 * k - px * 1.05 - gl.top * k, Math.max(P[0], b1 + side * gl.pad * k), P[1] + bar / 2 + gl.foot * k], fx = typeof fxPinH === "function" ? fxPinH(a, px, k) : 0, below = Math.max(fx, m ? iq * 2 : 0), under = below ? sl[3] - P[1] + 2 * k + below : sl[3] - P[1];   // (fx: THE EFFECT MARKS' row under the slab, js/effectmarks.js)
+        return { P, F, k, px, q, bar, len, b0, b1, side, m, iq, fx, slab: sl, rect: [Math.min(P[0] - q, sl[0]), Math.min(P[1] - q, sl[1]), Math.max(P[0] + q, sl[2]), P[1] + Math.max(q * 0.9, under)] }; }
     const under = m ? bar / 2 + 2 * k + iq * 2 : bar / 2;
     return { P, F, k, px, q, bar, len, b0, b1, side, m, iq, rect: [Math.min(P[0] - q, b1), P[1] - bar / 2 - 3 * k - px * 1.05, Math.max(P[0] + q, b1), P[1] + Math.max(q * 0.9, under)] };
 }
@@ -1790,7 +1791,7 @@ function _cbPinCands(V) {
         for (let lvl = 0; lvl < C.levels; lvl++) for (const side of [1, -1]) { const G = _cbPinGeo(V, a, side, _cbPinTop(a, lvl, top)); if (!G) continue; const R = G.rect, area = Math.max(1, (R[2] - R[0]) * (R[3] - R[1]));
             const pin = [G.F[0], G.F[1], G.P[0], G.P[1]];   // (its pin on the screen, foot to head)
             let own = 0, stem = 0; for (const B of bodies) { own += _cbArea(R, B.r) * (B.u === a ? 0.6 : 2); if (B.u !== a) stem += Math.min(1, _cbSegIn(pin, B.r) / Math.max(1, B.r[3] - B.r[1])); }
-            own += (area - _cbArea(R, O)) * 2; own += stem * C.stem * area; if (D) own += _cbArea(R, D) * 3;
+            own += (area - _cbArea(R, O)) * 2; own += stem * C.stem * area; if (D) own += _cbArea(R, D) * 3; if (O.rob) own += _cbArea(R, O.rob) * 3;
             list.push({ side, lvl, R, area, pin, own: own / area + lvl * C.rise + (side === S.side ? 0 : C.swap), cur: side === S.side && lvl === S.lvl }); }
         return list.sort((p, q) => p.own - q.own); });
     const pair = (A, B) => { const o = _cbArea(A.R, B.R); return (o > 0 ? o * 4 * (1 / A.area + 1 / B.area) : 0) + ((_cbSegIn(A.pin, B.R) > 0) + (_cbSegIn(B.pin, A.R) > 0)) * C.stem * 3; };   // (two labels over each other; a pin through the other's label, at all)
@@ -1922,10 +1923,12 @@ function _cbPinGlass(G, a, S) {
     ctx.lineWidth = Math.max(2, 3 * k); ctx.strokeStyle = ink; ctx.strokeText(name, tx, tyb); ctx.fillStyle = "#ffffff"; ctx.fillText(name, tx, tyb);
     if (lvw) { const lh = Math.round(px * 0.62) + 5 * k, lx = side > 0 ? b1 - lvW : b1, ly = tyb - px * 0.86; _cbGlassPath(lx, ly, lx + lvW, ly + lh, 3 * k); ctx.fillStyle = "rgba(4,10,24,0.55)"; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = Math.max(1, k); ctx.stroke();
         ctx.font = "700 " + Math.round(px * 0.62) + "px " + Q.face; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#ffffff"; ctx.fillText(lvw, lx + lvW / 2, ly + lh / 2 + 0.5 * k); }
-    { const dl = typeof diceLiveLabel === "function" && !(typeof diceShowRolling === "function" && diceShowRolling()) ? diceLiveLabel(a) : "";   // (not before its die is down: js/diceroll.js)
-     
-      if (dl) { font(px * 0.82); ctx.textAlign = side > 0 ? "left" : "right"; ctx.textBaseline = "top"; const w = "\u25c6 " + dl, wy = y1 + 3 * k; ctx.lineWidth = Math.max(2, 3 * k); ctx.strokeStyle = ink; ctx.strokeText(w, tx, wy); ctx.fillStyle = typeof diceLiveColor === "function" ? diceLiveColor(a) : "#ffd97a"; ctx.fillText(w, tx, wy); } }   // battle: ability only, category-coloured
-    { const tg = cardBattleTagged(a); if (tg) { font(px * 0.82); ctx.textAlign = side > 0 ? "left" : "right"; ctx.textBaseline = "top"; const w = CARD_TAG.word + " \u00d7" + tg.mult, wy = y1 + 3 * k; ctx.lineWidth = Math.max(2, 3 * k); ctx.strokeStyle = ink; ctx.strokeText(w, tx, wy); ctx.fillStyle = CARD_TAG.col; ctx.fillText(w, tx, wy); } }   // (TAG TEAM's mark under the slab at the pin's end)
+    // THE EFFECT MARKS (js/effectmarks.js; the owner, 2026-12-26: "show the enemy's marks too"): what its die and what is seen on it do now, one symbol and short words each, under the slab from the pin
+    // out; its conditions keep the far end. (The die's name and TAG TEAM's TAGGED stood there in words before, one over the other.)
+    if (G.fx) { let n = 0; if (m) for (let i = 0; i < CB_PIN_COND.length && n < CARD_BATTLE.pin.icons; i++) if (m & (1 << i)) n++; const sh = Math.max(G.fx, m ? iq * 2 : 0), d = Q.sk * sh;
+        _cbGlassPath(x0 + 3 * k - d, y1 + k, x1 - 3 * k - d, y1 + 3 * k + sh, 5 * k); ctx.fillStyle = "rgba(8,15,34,0.66)"; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.lineWidth = Math.max(1, k); ctx.stroke();   // (a dark strip under them: read over a bright floor)
+        fxPinDraw(ctx, a, { x: tx + side * k, y: y1 + 2 * k, side, k, px, room: len + 3 * k - (n ? iq * 2.15 * n + 3 * k : 0), face: Q.face }); }
+    if (typeof fxPinSeen === "function") fxPinSeen(a, G.rect);
     // its conditions: small hexagons hanging under the slab's far end, coming back towards the pin
     if (m) { let n = 0; for (let i = 0; i < CB_PIN_COND.length && n < CARD_BATTLE.pin.icons; i++) { if (!(m & (1 << i))) continue; const [, cc, icon, letter] = CB_PIN_COND[i], cx = b1 - side * (iq + n * iq * 2.15), cy = y1 + 2 * k + iq;
         _cbHexPath(cx, cy, iq * 1.14); ctx.fillStyle = "rgba(4,9,22,0.85)"; ctx.fill(); _cbHexPath(cx, cy, iq); ctx.fillStyle = cc; ctx.fill();
@@ -2742,9 +2745,10 @@ function _cbIdleOpen() {
     const sq = box("#cbFan .cf-squad"), top = box("#cbScreen .cb-inst") || box("#cbScreen .cb-turn");
     let foot = H * 0.66; const low = typeof cardFanLow === "function" && cardFanLow();
     if (!low && typeof document !== "undefined" && document.querySelectorAll) { let m = Infinity; for (const c of document.querySelectorAll("#cbFan .cf-card:not(.cf-up):not(.lifted)")) { const b = c.getBoundingClientRect(); if (b.height) m = Math.min(m, b.top); } if (m < Infinity) foot = (m - oy) * k; }
+    const rb = box("#cbFan .cf-rob"), rob = rb && rb.right > rb.left && rb.bottom > rb.top ? [(rb.left - ox) * k, (rb.top - oy) * k, (rb.right - ox) * k, (rb.bottom - oy) * k] : null;   // (THE ROBOT'S CARD, over the floor's top right)
     const fo = box("#cbFan .un-col");   // (THE UNIFORM BATTLE SCREEN: the enemy's column, top right; the fight between the two)
-    const L = sq ? (sq.right - ox) * k + 12 : W * 0.2, R = fo ? (fo.left - ox) * k - 12 : W - 12 * k, T = top ? (top.bottom - oy) * k + 10 : H * 0.1;
-    const out = R - L > W * 0.25 && foot - T > H * 0.2 ? [L, T, R, foot] : [W * 0.2, H * 0.1, W * 0.8, H * 0.66];
+    const L = sq ? (sq.right - ox) * k + 12 : W * 0.2, R = fo ? (fo.left - ox) * k - 12 : W - 12 * k, T0 = top ? (top.bottom - oy) * k + 10 : H * 0.1, T = rob && foot - rob[3] > H * 0.3 ? Math.max(T0, rob[3] + 6 * k) : T0;   // (rob: the fight stands under it, 2026-12-26: the enemies' labels, with what is on them, were behind it)
+    const out = R - L > W * 0.25 && foot - T > H * 0.2 ? [L, T, R, foot] : [W * 0.2, H * 0.1, W * 0.8, H * 0.66]; if (rob) out.rob = rob;   // (rob: a label is kept off it where it can be, _cbPinCands)
     if (!low) _cb.openAt = { t: f0, r: out };
     return out;
 }
@@ -2933,7 +2937,7 @@ function _cbDom() {
     if (E.black.style.opacity !== o) E.black.style.opacity = o; if (E.black.style.background !== bg) E.black.style.background = bg;
     const on = cardBattleShown(), body = typeof document !== "undefined" && document.body;
     if (body && body.classList && body.classList.contains("cb-on") !== on) body.classList.toggle("cb-on", on);   // (game.html: the battle screen shown, the rest of the HUD out of the way)
-    _cbReadTick(); if (on && _cbF() - E.at >= CARD_BATTLE.every) { E.at = _cbF(); cardBattleScreen(); _cbLogDom(E); } if (_cbPops.length) _cbPopsFollow(); if (_cbRead.face.length) { _cbReadFaceDom(); }
+    _cbReadTick(); if (on && _cbF() - E.at >= CARD_BATTLE.every) { E.at = _cbF(); cardBattleScreen(); _cbLogDom(E); if (typeof fxPopSync === "function") fxPopSync(); } if (_cbPops.length) _cbPopsFollow(); if (_cbRead.face.length) { _cbReadFaceDom(); }
 }
 // ── THE BATTLE SCREEN'S CARDS (§2.9, §2.18, §2.19, §2.21, §2.22, §2.25): each member's own BASIC ATTACK (always ready), each second attack it may use (ready, or the turns until it is; its
 // recharge from its wait time, CARD_BATTLE.turnSec a turn), and its Ultimate (by its meter, §2.11). Their names and effect lines are the game's own (js/moves.js MOVES, js/unitinfo.js
@@ -3759,7 +3763,7 @@ function _cbSpeedStart() {   // END TURN: CARDS FIRST, then BY SPEED
         if (j >= 0) { const tmp = L[i]; L[i] = L[j]; L[j] = tmp; L[i].word = "ECHO STEP"; _cbLogAdd("ECHO STEP · " + _cbLogName(s.u) + " AND " + _cbLogName(L[j].u) + " TRADE PLACES IN THE ORDER", s.side === "you" ? "you" : "foe"); } }
     L.forEach((s, i) => { s.n = i + 1; if (s.pace && !s.word) s.word = "PACE TRADE"; });
     _cb.sqAll = L; _cb.sq = L.slice(); _cb.slot = null;
-    if (L.length) _cbLogAdd("BY SPEED · " + L.map(s => _cbLogName(s.u)).join(", "), "round");
+    if (L.length) _cbLogAdd("BY SPEED · " + L.map(s => _cbLogName(s.u)).join(", "), "round", { order: L.map(s => s.u) });
     for (let i = 1; i < L.length; i++) if (L[i].sp === L[i - 1].sp && L[i].tier === L[i - 1].tier) _cbLogAdd(L[i].tie !== L[i - 1].tie ? "A TIE · " + _cbLogName(L[i - 1].u) + " WINS IT · ITS CARD" : "A TIE · A COIN FLIP · " + _cbLogName(L[i - 1].u) + " FIRST", "round");
     _cb.turn = { who: "you", t0: _cbF() }; _cb.playLoop = false; _cbReadPhase("ATTACKS"); _cbRefresh(); _cbSpeedNext(); return true;
 }
@@ -4158,10 +4162,10 @@ function _cbEnWords(f) {   // its energy, as pips in their elements' colours (ho
 // when its follower is shown, one with its order is held. Both are its follower's (data-i): tapped, dragged or dropped on as any tile. Any other follower: one tile, as before
 function _cbChipHTML(f, i, shown, T0) {
     const nm = _cbEsc(typeof unitTypeLabel === "function" ? unitTypeLabel(f) : ""), one = !_cbAlive(f) ? "down" : _cb.charge.has(f) ? "charge" : planOn() && !_cb.playing && _cb.orders.some(o => o.f === f) && _cbSpent(f) ? "held" : _cbSpent(f) && T0 ? "done" : f === shown ? "now" : "next";
-    if (cardBattleTiles(f) < 2 || one === "down" || one === "charge") return '<i data-i="' + i + '" class="cb-chip ' + one + (_cbResting(f) ? " rests" : "") + '"' + _cbDiceMark(f) + '>' + nm + '</i>';
+    if (cardBattleTiles(f) < 2 || one === "down" || one === "charge") return '<i data-i="' + i + '" class="cb-chip ' + one + (_cbResting(f) ? " rests" : "") + '"' + _cbDiceMark(f) + _cbFxMark(f) + '>' + nm + '</i>';
     const got = cardBattleTileN(f), plan = planOn() && !_cb.playing; let h = "";
     for (let n = 1; n <= 2; n++) { const st = !plan ? one : n <= got ? "held" : f === shown && n === got + 1 ? "now" : "next";
-        h += '<i data-i="' + i + '" data-n="' + n + '" data-ord="' + _cbEsc(cardBattleTileWord(f, n)) + '" class="cb-chip cb-tile' + n + " " + st + '"' + _cbDiceMark(f) + '>' + nm + '</i>'; }
+        h += '<i data-i="' + i + '" data-n="' + n + '" data-ord="' + _cbEsc(cardBattleTileWord(f, n)) + '" class="cb-chip cb-tile' + n + " " + st + '"' + _cbDiceMark(f) + (n === 1 ? _cbFxMark(f) : "") + '>' + nm + '</i>'; }
     return h;
 }
 function _cbBandAlly(ev) {   // one of yours under the finger over the pop-up: its chip, its column, else the one shown

@@ -1,0 +1,176 @@
+# The card redesign: brands, elements and species around the deck and the discard pile
+
+**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Nothing is built; every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
+
+## 1. The ask (the owner, 2026-12-26)
+"we're going to redo the cards, but at first I want to iron down some of the new types of mechanics [...] So one, there's the new brand feature. 2, there is the idea of redrawing cards, and from your graveyard, and also the fact that there's a limited amount of energy in your deck. So I want to explore some new features like recycling your cards, whether it be energy or tactic or otherwise cards, and also explore the brands a little bit further, and I want to redesign the cards around this concept. And do this under the framework of, or the understanding that each of these elements has and all these species have influence and work with the deck system and the discard."
+
+**Already decided:** what recycles goes back by your pick, into the deck; reworked cards and new ones both; not only technicians recycle (`DECK-ECONOMY.md` §5). Each element's archetype (`DEALT-CARDS.md` §6.4.27). Each species' die (`DICE-SPECIES-KITS.md`). The robots play by the same rules (AGENTS.md).
+
+## 1b. The interview (question boxes, 2026-12-26; the owner: "I'm pretty much on board with everything you said, but not everything. So if you want to interview me about the different parts, and I'll tell you what to keep and what to scrap")
+**The moves**
+- **REDRAW: kept, rare.** A few strong cards or creatures only.
+- **BURN: gone for the rest of the battle**, back in the next. (Passed over: out of the collection.)
+- **DUMP: both decks**, the enemy's and your own.
+- **Burning the opponent's deck** (the owner's own addition: "I also want to be able to raw your opponents deck", asked which: "BURN it"): **any element**, one or two strong cards in each. (Passed over: Fire alone, the agent's pick; Fire and Toxic.)
+- **No loops: a card that recycles or redraws is burned once used.**
+
+**The elements**
+| Element | Decided |
+|---|---|
+| FIRE | the owner's habit first: a fire card with a cost may be played for 1 less and is BURNED; one or two strong fire cards burn another card of the hand to hit harder |
+| ELECTRIC | draws extra cards; its deck runs out sooner |
+| CORE | some spent energy goes back into the deck (the agent's limit to test first: 1 a round) |
+| FLUX | trades a card of the hand for any card of its own discard pile |
+| ICE | sets one card aside, frozen, outside the hand's seven, to take back on a later turn |
+| TOXIC | dumps the enemy's top cards, and its attacks grow with the enemy's discard pile |
+| WATER | recycles many, at random |
+| BLOSSOM | recycles a few, picked |
+| GROUND | **digs for energy only**: a spent energy card back from the discard pile (passed over: the last card used) |
+| ROCK | its attacks grow with its own discard pile; recycling shrinks it |
+
+**The brands**
+| Brand | Trait, decided |
+|---|---|
+| GRUDGE HEAVY | OVERLOAD: played as it is, or stronger for the same price and BURNED |
+| MOTHERWALL | WARRANTY: back into the deck if whoever it guarded took no damage that round |
+| MOREWATT! | MULTIPACK: the second MOREWATT! card in a round costs 1 less |
+| KELVIN+CROSS | REFUND: if the attack lands, 1 energy spent goes back into the deck |
+| HONEYBANE | REFILL: pay 1 more and the card goes back into the deck |
+| ELSEWHERE | NEVER HERE: playable once from the discard pile, then BURNED |
+| OFFBRAND | **dropped** ("Drop the brand"; its KNOCKOFF trait scrapped first): its cards go to the other six |
+
+**Sponsors** (the owner's own idea): "bonuses for matching [...] almost like rebates from the company for having their sets and using their sets and maybe [...] you might be sponsored by a company and that you have to [...] use their stuff but you get rewarded for it in battle [...] if it's the second time using a Honeywell [HONEYBANE] product, you know you increase double the damage or something and also [...] If you do a certain amount with that card then you get a bonus like if you need a threshold amount."
+- **One sponsor a deck.** The deck must hold **a minimum of its cards**, or its rewards are off.
+- **The repeat bonus:** "It could get a little stronger it could have an extra effect go wild with it".
+- **The target counts what the company cares about** (damage dealt, damage blocked, and so on), within a battle.
+- **Two separate things** (the owner, the same day, after the questions): "inside the cards, they have effects if you play multiple cards in a row. Not in a row, but in the same game. And also there's like basically quests or little like challenges you can do to like upgrade your reputation with the companies and get shards that way." So **(1) on the cards:** an effect for playing several of a company's cards in one battle; **(2) outside the cards:** challenges that raise your **reputation** with a company and pay **shards**. *The agent's reading: the target that counts what the company cares about is the challenges', not a payout in the battle.*
+- Both drafted in §5.
+
+**The species** (habits of the creature, never on a card)
+| Species | Decided |
+|---|---|
+| GOLEM | when it blocks a hit, one used block or guard card goes back into the deck |
+| SPINE-LEG | the owner: "Make it shed energy if it has energy". *The agent's reading: it sheds 1 energy sitting on it and its attack hits harder; with none on it, nothing to shed* |
+| ELEMENTAL | once a round, 1 energy of its own element that it spends goes back into the deck |
+| MOLLUSK | the owner: "Make it to where the mollusk can hold multiple energy, even if it's not it's element". *The agent's reading: energy of another element put on it stays from round to round, where on everyone else it lapses at the round's end*. And **PEARL**, below |
+| JELLY | every Jelly in the battle heals a little whenever you RECYCLE |
+| DRONE | once a battle, instead of attacking, it REDRAWs a card you pick |
+
+**MOLLUSK, blocking while it attacks: scrapped** (the owner, the same day: "I like the trait for mollusks to be that it blocks on an attack. Even for 1/2 of the effectiveness of the attack modifier", then, once its price and what it met in the dice were written out: "No, scrap that. Give me some other ideas for the mollusk"). *Read as the blocking alone; holding energy of any element stands until the owner says otherwise.* **PEARL chosen** (the owner, the same day: "I like the pearl, go with that one"): energy it has held for 2 rounds becomes a pearl and counts as 2 when spent. *The agent's, to test first: one pearl at a time; it keeps its element; lost if the MOLLUSK is knocked out; seen by both sides.* Passed over: FILTER FEEDER (once a round, when an enemy spends energy, it keeps 1 of that element), NEW CHAMBER (your hand holds 1 more card while it stands), SLIME TRAIL (the hexes it leaves slow enemies for a round), INK (the first enemy to hurt it each round is likelier to miss next).
+
+## 2. The agent's draft: three jobs that do not overlap
+- **The element** says what happens to your cards (the strategy).
+- **The brand** (`CARD-MAKERS.md`) says how the card itself behaves: one short trait printed on every card of that maker.
+- **The species** is a habit of the creature's own, never on a card (the owner, 2026-12-24: species identity "without species-specific cards").
+
+### 2.1 The moves (one word each)
+| Word | What happens |
+|---|---|
+| RECYCLE | you pick cards in the discard pile; they are shuffled into the deck (the owner's rule) |
+| REDRAW | you pick a card in the discard pile; it goes straight to your hand (stronger, so rarer) |
+| BURN | the card is out for the whole battle; nothing brings it back |
+| DUMP | cards go from the top of the deck to the discard pile |
+
+**A guard against endless loops:** a card that recycles or redraws is burned once used.
+
+**A second way to BURN, for FIRE cards, the owner's idea** (2026-12-26, said "Maybe", so not decided): "Another way to make [a fire] card would be like pay less energy to use it, and then it's gone forever." (The owner corrected the dictation the same day: "Fire card".) The agent's thoughts: it is the mirror of HONEYBANE's REFILL (pay 1 more, it comes back); it would stand beside FIRE's other habit, burning a card of the hand for a harder hit (§2.2), with GRUDGE HEAVY's OVERLOAD the other way to burn (same price, stronger). To watch: in a short fight the deck never empties, so losing the card costs nothing and the discount is free; 1 less at most, and a card that costs nothing gains nothing. **Open:** gone for the battle, or out of the collection for good.
+
+### 2.2 Elements
+| Element (archetype) | Habit | With your cards |
+|---|---|---|
+| FIRE (VANGUARD) | burns | BURN a card of your hand for a harder hit; or (the owner's idea) pay less for a fire card and it is BURNED |
+| ELECTRIC (CHANNELER) | rushes | draws more; its deck runs out first |
+| CORE (BULWARK) | saves | some of its spent energy goes back into the deck, not the pile |
+| FLUX (TRICKSTER) | swaps | trade a card of your hand for one in the discard pile |
+| ICE (HUNTER) | freezes | set one card aside, outside the hand's seven, for the right moment |
+| TOXIC (BLIGHT) | rots | DUMPs the enemy's deck; stronger the fuller the enemy's discard pile |
+| WATER (TIDE) | washes back | RECYCLE a lot at once, not of your choosing |
+| BLOSSOM (WARDEN) | regrows | RECYCLE a few, of your choosing |
+| GROUND (name open) | digs | REDRAW the card used last |
+| ROCK (BREAKER) | piles up | stronger the fuller your own discard pile |
+
+METAL and LIGHT have no followers yet: left out.
+
+### 2.3 Brands
+| Brand | Trait | The rule |
+|---|---|---|
+| GRUDGE HEAVY | OVERLOAD | play it as it is, or stronger and BURNED |
+| MOTHERWALL | WARRANTY | if what it guarded took no damage this round, the card goes back into the deck |
+| MOREWATT! | MULTIPACK | a second MOREWATT! card in one round costs 1 less |
+| KELVIN+CROSS | REFUND | if the attack lands, 1 energy spent on it goes back into the deck |
+| HONEYBANE | REFILL | pay 1 more and it goes back into the deck |
+| ELSEWHERE | NEVER HERE | it can be played once from the discard pile, then is BURNED |
+| OFFBRAND | KNOCKOFF | takes the trait of the last card you played; can never be recycled ("No receipt. No refunds.") |
+
+### 2.4 Species
+| Species | Habit |
+|---|---|
+| GOLEM | rebuilds: when it blocks a hit, 1 spent energy goes back into the deck |
+| SPINE-LEG | sheds: discard a card of your hand and its attack hits harder |
+| ELEMENTAL | is energy: energy of its own element it spends goes back into the deck, once a round |
+| MOLLUSK | stores: keeps one card in its shell, outside the hand's seven |
+| JELLY | soaks up: heals a little whenever you RECYCLE |
+| DRONE | fetches: instead of attacking, it REDRAWs a card you pick |
+
+## 3. To watch
+- **Energy that comes back is the strongest thing here**: a deck of 25 lasts about 8 to 12 rounds today. Each of these must be measured before it is believed.
+- ICE's and the MOLLUSK's setting aside overlap with each other and with the energy bank as storage (`DECK-ECONOMY.md` §5b, `?uniform` only).
+- One card carries at most two new things: its element's effect and its brand's trait.
+- Which maker makes which card was chosen by what the card does (`CARD-MAKERS.md` §2); a trait may move some.
+
+## 4. The order
+The companies' effects and challenges (§5) first, the owner's pick; then the cards, one element at a time, each approved by the owner before it is built.
+
+## 5. The companies: effects on their cards, and challenges
+### 5.1 On the cards: several of one company's cards in the same battle (**decided** 2026-12-26 by question boxes; every number open)
+From the second on, each is a little stronger (10% to try first). The **2nd** also does an extra; the **4th** does the big one, once a battle.
+
+| Company | The 2nd card | The 4th card |
+|---|---|---|
+| GRUDGE HEAVY | the hit throws the enemy back 1 hex, and it hurts again if it lands against something | the attack also hits every enemy beside its target |
+| MOTHERWALL | the guard covers one ally beside it too | you place a wall three hexes long; it stands 2 rounds |
+| MOREWATT! | the card works on a second follower too, free | everything costs 1 less next round |
+| KELVIN+CROSS | the attack cannot miss or be blocked | an enemy that hit leaves under a fifth of its health is knocked out |
+| HONEYBANE (OVERDOSE) | its poison or its healing lasts one round longer | the worst-poisoned enemy spreads its poison to every other enemy |
+| ELSEWHERE (VANISH) | the follower disappears and cannot be targeted for the rest of the round | one enemy is sent off the field for a round, then comes back |
+
+Passed over: HONEYBANE healing with its poison, and all poison landing at once; its IMMUNITY and WITHDRAWAL; ELSEWHERE's decoy and squad move; its SWITCHEROO and OPEN DOOR. *To settle when built: the last enemy standing sent off the field must not end the battle; what a vanished follower does to an area attack.*
+
+### 5.2 Outside the cards: challenges, reputation, shards
+**Decided:** a higher reputation gives **lower prices** on that company's cards and packs, besides the challenges' shards; reputation is **never lost**, there are no rivals. (Passed over: cards only that company sells, its look on the cube, shards alone.) The challenges below are the agent's examples.
+A company posts small challenges about what it cares about; one done pays shards and raises your reputation with it. Examples, every number open:
+
+| Company | Cares about | For example |
+|---|---|---|
+| GRUDGE HEAVY | damage | knock out 2 enemies in one round |
+| MOTHERWALL | blocking | win with nobody knocked out |
+| MOREWATT! | energy | use an Ultimate by round 4 |
+| KELVIN+CROSS | aim | win without missing |
+| HONEYBANE | poison and healing | have 3 enemies poisoned at once |
+| ELSEWHERE | moving | push an enemy into another |
+
+**The sponsor's part, proposed:** a deck's sponsor is the company whose challenges it works on, with at least **8** of its cards in the deck (the starters hold 9 to 12 of one company already: SPARK of GRUDGE HEAVY, SHELL of MOTHERWALL, SHIFT of ELSEWHERE). The effects on the cards (§5.1) work for any company, sponsored or not.
+**Open:** how many levels, how much cheaper, the challenges themselves.
+
+### 5.3 The rest
+**OFFBRAND's four cards, proposed:** SURE THING to KELVIN+CROSS; ALL-NIGHTER and CASH OUT to MOREWATT!; HOUSE RULES to MOTHERWALL. They stay the casino's banned cards. Its five gear cards: to sort.
+**The robots** play the effects on the cards by the same rule (AGENTS.md).
+**To watch:** four things now bring energy back (CORE, GROUND, KELVIN+CROSS, ELEMENTAL); a card may carry an element's effect, a brand's trait and its company's 2nd and 4th effects: the last are better read on a tap than printed on every card.
+
+## 6. The cards, element by element
+### 6.1 FIRE: the agent's DRAFT, card by card for the owner (nothing decided; every number open)
+Most fire cards are GRUDGE HEAVY's, so FIRE's habit (1 less, BURNED) and OVERLOAD (stronger, BURNED) meet on one card. **Proposed:** a card is played one of three ways, one at a time: as it is; CHEAP (1 less, BURNED); OVERLOADED (stronger, BURNED). Never both.
+
+| Card | Cost | Proposed | What it does |
+|---|---|---|---|
+| CHARGE | 1 | keep | +50% damage if it moved this round or last; CHEAP makes it free |
+| HAIR TRIGGER | 1 | keep | acts first; its attack does 25% less, ACCURACY 10 less |
+| ON A ROLL | 1 | keep | all battle, each knockout it makes gives its attacks +25% |
+| BREAKTHROUGH | 2 | keep | pushes the enemy 1 hex and steps into the hex they left |
+| INFERNO LASH | 2 | keep | all fire damage; each enemy hit burns for 2 turns |
+| EMBER FORGE | 2 | keep | RESONANCE: fire followers' attacks +35%, both sides, not Brawlers' |
+| FLASHPOINT | 3 | change | on a BURNING enemy: SHREDDED, the burning spreads, **and the top card of their deck is BURNED for each enemy on fire**; no CHEAP way |
+| ADRENALINE | 3 | cut | 2 orders this round: QUICK STEP says the same |
+| FEED THE FIRE | 2 | new | BURN another card of your hand: this attack does +60%, +100% if that card was fire; no CHEAP way |
+| NOTHING LEFT TO LOSE | 2 | new | this attack does +10% for each card you have BURNED this battle, +60% at most |

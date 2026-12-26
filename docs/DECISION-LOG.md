@@ -17,6 +17,16 @@ This is the index for significant approved design and technical decisions. Detai
 - **Decision (the owner's):** SUDS the yellow submarine ("Like the first direction"); DIVEPOD "more sleek like an apple product", then the turtle, of ten ("Okay, I like that turtle. Let's go with it."); its water jet fired forward, its body tilted ("I think he should tilt his body and launch that attack forward"). *Supersedes* the white pod of 2026-11-29 and its jet from the bubble hole.
 - **Status:** Implemented in build `2026-11-17wj`; looks only. The jet leaving the crystal, the sizes and the timing are the agent's, provisional. Source: `FACILITY-CIRCUIT.md` §2.14, `WATER-LINE.md` §2b.
 
+## DECISION: what elements, brands and species do with the deck; sponsors (2026-12-26, designed, not built)
+- **Context:** the owner is redesigning the cards around the deck economy; an interview by question boxes, part by part.
+- **Decision (the owner):** each element, each brand and each species has one habit with the deck and the discard pile; REDRAW rare; BURN for the battle; DUMP on both decks; any element may rarely burn the opponent's deck; one sponsor a deck, with a minimum of its cards, effects on the cards for playing several of a company's in one battle, and, apart from them, challenges that raise your reputation with a company and pay shards; OFFBRAND dropped.
+- **Canonical:** `CARD-REDESIGN.md` §1b. The effects and the challenges themselves (§5) are the agent's draft.
+
+### 2026-12-26 — Effect marks: one symbol language for what dice and cards do, the enemy's too
+- **Context:** an interview on readability; the owner: the hardest to read is "The symbol language of the upgrades from dice and cards in player cards and battle log", because "I don't know the symbols".
+- **Decision (the owner's):** a symbol with short words; the simple effect on the follower's plate and the ability's own picture on a tap; not whether a die or a card did it; the log with the same symbols and the result; then, shown the draft of sixteen symbols, "Yes, build it, and show the enemy's marks too".
+- **Status:** Implemented in build `2026-11-17wb` (the owner: "Yes, put it live"). The words, each card's marks, COIL's by class and the camera at rest set under the robot's card are the agent's, provisional. The uniform battle screen (`?uniform`) keeps its own shorthand: open. Source: `EFFECT-MARKS.md`.
+
 ### 2026-12-26 — The ROCK line's second attacks, abilities and Ultimates
 - **Context:** the owner: "Now build their second attacks, abilities and Ultimates", after the interview of the same day; four shapes asked by question box.
 - **Decision (the owner's):** GRINDSTONE's frenzy a straight line; CAPSTONE stores up to 2 charges, +50% each; AMBERLASH hidden is still hurt by an area; AMBERLASH's sweep a half circle, 4 deep, pushing 2.

@@ -38,11 +38,12 @@ A tap on the discard pile shows its cards, each once with how many; a tap shuts 
 Twelve battles against the Fire Carrier, both sides too tough to fall, a simple player who plays what it can: a deck of 25 is empty as round **8 to 12** begins (10 most often midway); the Carrier's deck of 20 at round 5 to 11. From then on neither side draws. So a fight that ends in six or seven rounds never meets the empty deck; a long one does. This was not measured with a person playing.
 
 ## 5. Recycling (owed; nothing built)
+*(Being explored with the brands, elements and species since 2026-12-26: `CARD-REDESIGN.md`.)*
 - **What returns** (the owner): "You pick, into the deck": the discard pile opens, you tap the cards, they are shuffled back into the deck.
 - **Which cards:** "Both": reworking existing ones that fit (SALVAGE, ASH LEDGER) and about 4 to 6 new ones; the owner approves the list card by card first.
 - **Which creatures:** "we'll do a whole interview about this later. It's not just technicians that do this."
 
-## 5b. The energy bank as storage (the owner, 2026-12-26; **Implemented, only with the uniform battle screen**, `?uniform`; build `2026-11-17vn`, branch `claude/start-game-project-HSh7Z`, not on main)
+## 5b. The energy bank as storage (the owner, 2026-12-26; **Implemented, with the uniform battle screen: the players' game since build `2026-11-17wc`**, when that screen became the game's; `?uniform` off the web; build `2026-11-17vn`, branch `claude/start-game-project-HSh7Z`, not on main)
 The owner, shown the hand's energy and a bank holding the same energy: "Hold on, I think you got it backwards. So the energy bank is for storing your energy. That way you can draw more cards if there's no space in your hand." By question box:
 - **Where drawn energy lands:** "In your hand, takes a slot" (ONE HAND's rule, §1, kept).
 - **Storing:** "Drag card onto the bank, any time on your turn": an energy card of your hand let go on the bank is stored; a stored one can be dragged back out to your hand if there is a free slot.
