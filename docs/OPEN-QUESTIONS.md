@@ -197,10 +197,11 @@ The look and the species are **answered** and built. **Open:**
 3. **Beside WIRETAP,** who sells the true odds and tips on the holders: what do HIT and STAND never tell you, so his booth is still worth the shards?
 4. **Their lines** (the argument you walk in on, HIT's and STAND's ways of talking) wait for a character interview.
 
-## ICE's cards, ON ICE and REFUND (2026-12-26, a draft; `CARD-REDESIGN.md` §6.5)
-1. **The list** (COLD CASE and DEEP FREEZE new; MARK, FINISH and BACKLASH changed; nothing cut): build it, or change what?
-2. **A card that comes back from the ice costs 1 less, once** (the agent's addition): right?
-3. **REFUND** on KELVIN+CROSS cards now, once an attack: right?
+## ICE's cards, ON ICE and REFUND (2026-12-26, build `2026-11-17xq`; `CARD-REDESIGN.md` §6.5)
+~~The list; a card back from the ice 1 less, once; REFUND now, once an attack.~~ **Answered 2026-12-26: "build Ice", approved as listed.** To see in play:
+1. **Waiting:** is 1 less enough to hold a card back for a round or two?
+2. **DEEP FREEZE** needs three rounds for its +75%: too slow for most fights?
+3. **REFUND** happens on its own and shows as REFUND +1 over the attacker: is it noticed?
 
 ## ELECTRIC's cards, DRAW and MULTIPACK (2026-12-26, build `2026-11-17xp`; `CARD-REDESIGN.md` §6.4)
 ~~The list; MULTIPACK on Electric cards now.~~ **Answered 2026-12-26: "build Electric".** To see in play:

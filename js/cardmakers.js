@@ -23,7 +23,7 @@ const CARD_MAKERS = {   // name: as it signs its cards; does: what its cards do;
         gear: "charged_wiring arc_capacitor static_lock spare_parts_kit capacitor_bank field_multitool double_cell dynamo ley_line encore showstopper full_tank storm_heart voltage_field overclock_chip speed_trial",
         W: [200,309,294,572,490,917,588,835,881,924,884,856,777,876,856,943,894,943,893,867,860,919,918,661,884,916,804,1093,919,971,889,971,883,924,939,920,903,1096,880,943,865] },
     kelvin: { name: "KELVIN+CROSS", does: "AIMS", say: "One shot. Billed accordingly.", size: 17.5, room: 194, ls: 0.1, k: "#8fdcff", col: "#dfeaf2",
-        deck: "mark focus finish pierce stalk shatter_tc dead_reckoning sightline honed_edge pace_trade ash_ledger",
+        deck: "mark focus finish pierce stalk shatter_tc cold_case deep_freeze dead_reckoning sightline honed_edge pace_trade ash_ledger",
         gear: "rime_snare pincer_clamp raw_shard focusing_prism gyro_stabilizer hunter_optics split_bolt flanker follow_up finisher",
         W: [284,277,219,684,500,951,951,951,951,1000,951,951,969,951,969,1062,1031,1047,1078,875,844,1063,1066,281,837,984,812,1371,1133,1047,972,1047,1019,1046,936,1035,1000,1625,1062,1062,999] },
     honeybane: { name: "Honeybane", does: "POISONS AND HEALS", say: "The cure is sold separately.", size: 23, room: 190, ls: -0.01, light: true, lower: true, k: "#3f8f0a", col: "#d98a0c",
