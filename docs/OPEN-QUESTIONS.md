@@ -146,8 +146,14 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## HIT and STAND's advice (2026-12-26; `FACILITY-CIRCUIT.md` §0, "HIT AND STAND WITHOUT THE HEALING")
+1. **Where the tips come from:** read from the fight you lost (the element that hurt you most, who struck first, what your deck lacked), a set of lines for each rival, or both?
+2. **How often:** new advice after every loss, or once a rival? What do they say to a player who has not lost again?
+3. **Beside WIRETAP,** who sells the true odds and tips on the holders: what do HIT and STAND never tell you, so his booth is still worth the shards?
+4. **Their lines** (the argument you walk in on, HIT's and STAND's ways of talking) wait for a character interview.
+
 ## THE HEALING BAY, now that every battle ends with a full heal (2026-12-26, build `2026-11-17vb`; `COMBAT.md` §10b, `INSTINCT-BATTLES.md` rule 31)
-1. **What is the bay for?** Followers are whole after every battle, and in the players' game nothing found hurts one outside a battle (only a fight in real time, the fallback where the 3D view fails). Its rules are unchanged. Keep it as it is, give it another job, or take it out: the owner's.
+1. ~~**What is the bay for?**~~ **Answered 2026-12-26** (by interview): **"HEALING BAY: take it out"**, **"BAY'S SPOT: open floor"**. Removed in build `2026-11-17vw` (`FACILITY.md`).
 
 ## QUILLSTONE a GOLEM: GOLEM's own rules (2026-12-25, build `2026-11-17ur`; `QUILLSTONE-GOLEM.md`; **Answered 2026-12-25** by interview: below)
 **The answers** (the owner, 2026-12-25: "interview me about the changes that need to be made regarding golems"; question boxes, each naming GOLEM):
@@ -516,7 +522,7 @@ Every creature, the Ant Nest, the queens, the raids and the clone system are rem
 - **A saved game with no follower** (all lost, or saved before any) starts the Circuit's tutorial again, as a new game does (`circuitTutorialWanted`). **Answered: "Yes, restart it"** (the owner, 2026-12-12).
 - **`?hexfloor=off`** (the way back, *the agent's*): keep it, or remove the old floor with the old tutorial's code later?
 
-## The healing bay (2026-12-11, build `2026-11-17jo`; `COMBAT.md` §10b, `FACILITY.md`)
+## The healing bay (2026-12-11, build `2026-11-17jo`; `COMBAT.md` §10b, `FACILITY.md`) — *closed 2026-12-26: the bay is removed*
 - **How fast it heals:** a tenth of a follower's max a second (empty to whole in ten seconds) is the agent's stand-in.
 - **Its spot in the Experiment Lab's bay** (moved 2026-12-12, the owner: "Move the healing pad to the experiment lab"): the bay's west middle, where the stairwell down to the Cold Storage was, is the agent's; keep it, or another spot in the lab?
 - **When followers go to it on their own:** today, out of a fight, any of yours below its max while you and it are within 10 tiles of the bay; it stays till whole. Should it wait for you to step onto the bay, or only go when badly hurt?

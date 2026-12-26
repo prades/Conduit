@@ -4,6 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17vw` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17vv`) · THE HEALING BAY TAKEN OUT
+- **The owner:** "Interview me about the healing bay", then in question boxes **"HEALING BAY: take it out"** and **"BAY'S SPOT: open floor"**. Every battle ends with a full heal (build `2026-11-17vb`), so the bay had nothing left to heal.
+- **Removed:** the Mend Halo in the Experiment Lab's bay, its heal, the hurt followers walking to it, and the robots' rule to keep off it. Its seven hexes are open floor now; nothing else of the floor moved. The other places that heal (serum pools, SEEDFALL, REEF, a BLOOM follower) are as they were.
+- **Old saves** load as before: one saved standing on the bay starts there, on the floor.
+- **Code:** `js/npc.js`, `js/circuit.js`, `js/formation.js`, `js/facility.js` and `js/facilityplay.js` (a prop walked on: made only for the bay), `js/propsprites.js`, `design/maps/hex-ground-floor/furnishing.py`; its model and sheet deleted, its three drafts kept.
+- **HIT and STAND,** The Underground's two healers (designed, not built), are redesigned on paper: their door opens after your first loss down there, and they argue over how you win the rematch (`FACILITY-CIRCUIT.md` §0).
+- **Tests:** `tests/hexfloor.js` (the bay gone, its hexes floor with nothing on them, an old save on its spot); `tests/healbay.js` retired. Not seen on an iPad.
+
 ### Build `2026-11-17vv` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17vt`) · NEW ICONS FOR THE ULTIMATES AND THE DICE'S FIVE KINDS OF FACE
 - **The ask** (the owner, of a numbered sheet of all 411 icons in the game): "I don't like the dice colors section. I don't like any of those [...] We need to redo the ultimates icons to the new look"; "it uses the same sort of free library that those were from" (the cards' symbols).
 - **Changed:** all 31 Ultimates and the dice's AGGRESSION, ESCAPE, MOVEMENT, BRACE and CORE have a symbol each from game-icons.net (CC BY 3.0), used by nothing else, drawn as glass gems; an Ultimate's is in its element's colour (`UI-STYLE.md` "The glass gems").

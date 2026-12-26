@@ -190,7 +190,7 @@
         <li><a href="#cards">04 · The cards</a><ol><li><a href="#cards-energy">Energy cards</a></li><li><a href="#cards-attack">Attack cards: Basic, Secondary, Ultimate</a></li><li><a href="#cards-tactic">Tactic cards</a></li><li><a href="#cards-team">TEAM cards</a></li><li><a href="#cards-resonance">RESONANCE cards</a></li><li><a href="#cards-equip">Equip cards</a></li><li><a href="#cards-decks">Decks and the deck gauge</a></li><li><a href="#cards-packs">Booster packs</a></li><li><a href="#cards-shop">The card shop</a></li><li><a href="#cards-market">The card market: ratings and prices</a></li></ol></li>
         <li><a href="#circuit">05 · The Circuit</a><ol><li><a href="#circuit-robots">The robots</a></li><li><a href="#circuit-tutorial">The tutorial, beat by beat</a></li><li><a href="#circuit-prizes">Prizes: packs, wards and eggs</a></li><li><a href="#circuit-brak">Brak and GROUND</a></li><li><a href="#circuit-underground">The Underground and Side Quest, as far as built</a></li><li><a href="#circuit-designed">The rest of the Circuit: Designed, not built</a></li></ol></li>
         <li><a href="#betting">06 · Betting and prediction</a><ol><li><a href="#betting-built">What is built</a></li><li><a href="#betting-designed">What is designed, not built</a></li></ol></li>
-        <li><a href="#world">07 · The facility</a><ol><li><a href="#world-floor">The hexagon floor and its areas</a></li><li><a href="#world-arena">The arena</a></li><li><a href="#world-below">The rooms beyond the floor</a></li><li><a href="#world-healbay">The healing bay</a></li><li><a href="#world-save">What is saved</a></li></ol></li>
+        <li><a href="#world">07 · The facility</a><ol><li><a href="#world-floor">The hexagon floor and its areas</a></li><li><a href="#world-arena">The arena</a></li><li><a href="#world-below">The rooms beyond the floor</a></li><li><a href="#world-save">What is saved</a></li></ol></li>
         <li><a href="#player">08 · You and the HUD</a><ol><li><a href="#player-cube">The cube</a></li><li><a href="#player-classes">Classes</a></li><li><a href="#interface-hud">The HUD: one group to a corner</a></li><li><a href="#interface-battle">The battle screen</a></li><li><a href="#interface-screens">The screens</a></li></ol></li>
         <li><a href="#followers">09 · Followers</a><ol><li><a href="#followers-classes">The three classes</a></li><li><a href="#followers-elements">Elements</a></li><li><a href="#followers-levels">Levels and evolving</a></li><li><a href="#followers-forms">The forms</a></li><li><a href="#followers-techsecond">The Technicians' Secondaries</a></li><li><a href="#followers-abilities">The Technicians' abilities on the map</a></li><li><a href="#followers-getting">Getting followers</a></li><li><a href="#followers-fall">When a follower falls</a></li></ol></li>
         <li><a href="#art">10 · Art direction</a></li>
@@ -1042,7 +1042,7 @@
         <tr><td>The Lounge</td><td>Along the hallway's top wall: four couches facing out, a painting over each.</td></tr>
         <tr><td>The Way to the Observation Deck</td><td>Joins the floor to the Observation Deck, which looks out over the arena, by a quarter pyramid of steps.</td></tr>
         <tr><td>The Stairs Hallway</td><td>The way down to the arena.</td></tr>
-        <tr><td>The Experiment Lab</td><td>A bay off the stairs hallway: the lab's stations, the mech bay, and <a href="#world-healbay">the healing bay</a>. The Ice Carrier keeps to it.</td></tr>
+        <tr><td>The Experiment Lab</td><td>A bay off the stairs hallway: the lab's stations and the mech bay. The Ice Carrier keeps to it.</td></tr>
       </table></div>
       <p>On this floor the old opening is retired: no blackout, no relays to repair, no class picker. The floor is powered from the start. A loaded game starts where it was saved, else in the Main Hallway.</p>
       <p class="muted"><b>Not built:</b> the floor up the stairs; the doorways' exact widths are open. <code>docs/FACILITY.md</code> (“The hexagon ground floor”), <code>docs/HEXAGON-SWITCH-PLAN.md</code>.</p>
@@ -1078,11 +1078,6 @@
         <tr><td>The battle stage</td><td>A room off the map that every battle cuts away to.</td></tr>
       </table></div>
       <p class="muted">The 3D view is built area by area. A room it has not built is drawn by the 2D frame, its fallback; <code>tests/engineplan.js</code> prints the list.</p>
-
-      <h3 id="world-healbay">The healing bay</h3>
-      <p>The Mend Halo, seven hexes in the Experiment Lab's bay (the owner, 2026-12-11: “it should be a healing bay”; “Stand it to heal”, “Your squad”, “Healing only”; moved to the lab 2026-12-12).
-        A follower of yours standing on it heals <span class="n" data-k="HEAL_BAY.share" data-f="pct">10%</span> of its max health a second. A hurt one near it walks onto it by itself. It needs no power.
-        Not the cube; not in a card battle. <b>Implemented.</b></p>
 
       <h3 id="world-save">What is saved</h3>
       <ul>
@@ -1331,7 +1326,7 @@
 
     <section class="part" id="tech" style="--c:var(--teal)">
       <h2>How it's built <small>11</small></h2>
-      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17vv</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
+      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17vw</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
 
       <h3 id="tech-files">Pages and tools</h3>
       <div class="tw"><table>
@@ -1454,7 +1449,7 @@
   </main>
 </div>
 
-<footer>Conduit · the game bible · written against build 2026-11-17vv (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
+<footer>Conduit · the game bible · written against build 2026-11-17vw (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
 
 <script>
 // each number read from the code says where it comes from; the contents light the part in view; on a narrow screen the contents start folded
