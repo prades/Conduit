@@ -160,7 +160,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
-## UNDO on the battle screen (2026-12-26, build `2026-11-17wq`; `INSTINCT-BATTLES.md` §9.19b)
+## UNDO on the battle screen (2026-12-26, build `2026-11-17wu`; `INSTINCT-BATTLES.md` §9.19b)
 1. A card that does its work the moment it is played (a TEAM card, PACE TRADE, ASH LEDGER, a cube option) stays when you UNDO: the agent's, provisional. Should any of them be undoable?
 2. What comes back with an undone order (one aimed at it or its hex, a MOVE onto or through a hex it stays on, energy it lent, its FIELD RIG's price): the agent's reading of "interacted with that follower or moved in their spot", provisional.
 3. The Circuit tutorial's lesson 7, UNDO (`FACILITY-CIRCUIT.md` §0.T), waited on this button, named UNDO as its approved lines say: it can be built now.
@@ -169,7 +169,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 ## GOO PROXY, the lens and a DRONE (2026-12-26; `GOO-PROXY-LENS.md`)
 
 The look and the species are **answered** and built. **Open:**
-1. **GOO PROXY's attack card picture** still shows the frog (`img/cards/attack/gooproxy_phase_swap.png`): a new one to draw and show the owner first.
+1. *(Answered 2026-12-26: its attack card's new picture, "Yes, push the new PHASE SWAP card"; build `2026-11-17wt`.)*
 2. **Its speed on an iPad:** its windows are worked out light ray by light ray; not measured on a real one.
 3. **Its motions** (tilts and spins in place of the frog's squash), its sizes and its shades: the agent's, provisional.
 

@@ -329,6 +329,16 @@ function toPick(G, rnd) {
         same(JSON.stringify([lu2.r4.slice(0, 4), lu2.released, lu2.said4.indexOf(LX.lines.finish) >= 0]), JSON.stringify([[4, 'finish', null, LX.hints.finish], true, true]), 'round 4: the finish');
         same(JSON.stringify([lu2.sig, lu2.own]), JSON.stringify([true, true]), 'your decks and your count of the four cards as they were before the match (the win\'s prize aside)');
     });
+    // THE CARRIERS ARE QUIET IN THE TUTORIAL (the owner, 2026-12-26: "Keep the robots quiet in the tutorial")
+    group('THE CARRIERS ARE QUIET IN THE TUTORIAL: NONE OF THEIR OWN LINES, A READOUT OVER TAP TO FIGHT WHEN YOU WALK UP');
+    const qt = LB.J(`(function(){ const R = id => circuitRobots().find(x => x.id === id), fire = R('carrier_fire'), other = circuitRobots().find(x => !/^carrier_(fire|ice)$/.test(x.id)); dialogueClear();
+        const o = { beat: circuitTutorialBeat(), quiet: [circuitTutorialQuiet(fire), circuitTutorialQuiet(R('carrier_ice')), other ? circuitTutorialQuiet(other) : false], talk: ['challenge', 'lose', 'win'].map(m => _ciTalk(fire, m)), said: dialogueLines().length };
+        __at(_ctStand(fire.x + 1.5, fire.y)); _ciAskTick(); const L = dialogueLines().filter(l => l.group === 'circuit:ask'); o.ask = L.map(l => l.text); o.asking = circuitAsking() === fire; o.hello = CIRCUIT.lines.carrier_fire.hello; dialogueClear(); _ciAskStop(); return o; })()`);
+    const qs = (await boot('?hexfloor&tutorial=skip')).J(`circuitTutorialQuiet(circuitRobots().find(x => x.id === 'carrier_fire'))`);
+    check('while the tutorial is on, Toasty and the ice Carrier say none of their lines (challenged, beaten, winning: nothing said), another robot is not silenced; walked up to, Toasty asks with his readout, not his hello; the tutorial passed, he talks as any robot', () => {
+        same(JSON.stringify([qt.beat, qt.quiet, qt.talk, qt.said]), JSON.stringify(['carrier', [true, true, false], [false, false, false], 0]), 'quiet');
+        same(JSON.stringify([qt.ask, qt.asking]), JSON.stringify([[LX.beeps.ask], true]), 'the readout, asking'); ok(qt.hello && qt.ask.indexOf(qt.hello) < 0, 'not his hello'); same(qs, false, 'the tutorial passed: not silenced');
+    });
     group('THE LESSONS · BATTLE 1, TOASTY: MOVING, ATTACKING, ENERGY (one a round, the Crystal naming the card)');
     const l1 = LB.J(`(function(){ __challenge('carrier_fire'); __you(); for (let i = 0; i < 40; i++) { frame++; facilityTutorialTick(); } const f = circuitTutorialPicked(), hn = () => cardBattleEnergyHand().length + ':' + cardBattleDeckState().hand.filter(x => x !== 'shuffle').length + ':' + cardBattleDeckState().left, o = { r1: __ls(), beeps: __beeps.slice() }; o.link = [cardBattleBank().link]; o.h1 = hn() + ':' + deckActive().name + ':' + starterPending();   /* (THE LESSON'S HAND AND BANK, 2026-12-20: the bank's energy : the cards : left in the deck) */
         o.att = [_cbOrder(f, 'basic', null, _cb.foes[0]), _cb.say && _cb.say.text]; const sq = cardBattleWalkSquares(f), e = _cb.foes[0]; sq.sort((a, b) => Math.hypot(a[0] - e.x, a[1] - e.y) - Math.hypot(b[0] - e.x, b[1] - e.y));
