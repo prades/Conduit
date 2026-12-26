@@ -4,14 +4,19 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### Build `2026-11-17xj` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17xh`; not on main) · THE FOLLOWERS' OWN CARDS, THE SPARK BALL, PICK THE CREATURE UP TO MOVE IT, THE RIGHT TILE LIT
+### Build `2026-11-17xn` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17xl`; on main, the owner, 2026-12-26: "Push it") · THE FOLLOWERS' OWN CARDS, THE SPARK BALL, PICK THE CREATURE UP TO MOVE IT, THE RIGHT TILE LIT
 - **The followers' own cards** (the owner: "Base the follower cards on their element and species", "Build them into the game once water and ground are done"): the thirty evolved forms' attack, Ultimate, MOVE and BLOCK cards are on their species' border in their element, MOVE and BLOCK with the creature's own picture; an attack the game types Elemental wears its element's effect; a card with a condition (FLASHPOINT, FINISH and the like) lights while its condition is met. `CARD-MAKERS.md` §4c.
 - **Five attack pictures** for the water and ground followers that had none: WHIRLPOOL, BOLT BARRAGE, FROM UNDER, BOULDER, TUNNEL (MURK's is main's, approved).
 - **A dragged card is a spark ball** (the owner: "a kind of translucent digital ball", "I like D here though wrapped around style"), its name wrapped round its side. `UI-STYLE.md`, What you drag in a battle.
 - **A MOVE picks the creature up** (the owner: "you actually pick up the character model either from your hand cards or the movement card, or by picking up the creature and dragging him"): its own 3D body follows the finger.
 - **The lit tile is the one under the finger** (the owner: "the tiles have been feeling off"): one touch in eight lit the next hex, and a MOVE near an enemy jumped onto the enemy's; the hand no longer comes back up in the middle of a drag. All three were in the game before this build.
 - `js/formcards.js`, `js/cardorb.js` (new), `js/cardface.js`, `js/cardfan.js`, `js/cardbattle.js`, `js/cardshapes.js`, `view3d/gameview.js`, `view3d/gamemap.js`, `game.html`, `tools/images.js`; `tests/formcards.js` (new), `tests/cardmakers.js`. No rule, price or save changed.
-- **Verified:** VERIFIED_HERE
+- **Verified:** the full run on this work before main's `2026-11-17xl` was merged in (stamped `xj` on the branch only): 152 suites, 17.6 min, one failing, `tests/cardbattle.js`, on three checks that held the old code's own lines and the old count of pictures; the three brought up to date, and that suite passing. After the merge, 21 suites the change touches, all passing. The new tests fail on the old picking of hexes. Looked at in a browser at 1180×820 and 1080×810. **Not verified:** on a real iPad.
+
+### Build `2026-11-17xl` · branch `claude/element-chart` (over main's `2026-11-17xh`; on main, the owner's pick, 2026-12-26, "IGLOO SKATER: B, tall wall") · GLACIER WALL'S CARD DRAWN AGAIN
+- **The owner:** "Redraw the Glacier Wall card and show me first"; of two drafts beside the card of that day, B.
+- IGLOO SKATER's GLACIER WALL card: the wall is deep blue, tall and in one face, the ice ring behind it small and dark; before, the wall was hard to tell from the ring. Only the picture (`img/cards/attack/igloo_glacier_wall.png`; `ATTACK-CARD-ART.md` §4).
+- **Verified:** the suites it touches (`cardbattle`, `cardface`, `images`, `bundle`, `bible`, `catalog`, `balance`, `uniform`), all passing, and the card looked at on the battle's small card. **Not verified:** on a real iPad.
 
 ### Build `2026-11-17xh` · branch `claude/element-chart` (over main's `2026-11-17xg`; on main, the owner, 2026-12-26: "Push it once the tests pass") · NEVER TWO ON ONE HEX, AMBERLASH SLITHERS, SEVEN NEW ATTACK CARD PICTURES
 - **The owner:** "you need to fix the thing where they land on the same hex rarely."
