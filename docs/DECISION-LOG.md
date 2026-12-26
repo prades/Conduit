@@ -15,7 +15,7 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2026-12-26 — The ROCK line and every card in the test chamber
 - **The owner:** "Yes, put all three in the test chamber"; "Just put all the cards in there, and all the creatures thusly."
 - **Decision:** GRINDSTONE, CAPSTONE and AMBERLASH made in the test chamber with their everyday attacks, ROCK's energy card and ward with them; the chamber gives every tactic card and every equip card. ROCK stays not found: players get nothing of it.
-- **Status:** Implemented on `claude/element-chart`; names and numbers provisional. Source: `ROCK-LINE.md` §7, `TEST-CHAMBER.md` §4.
+- **Status:** Implemented in build `2026-11-17vl` (the owner: "Push"); names and numbers provisional. Source: `ROCK-LINE.md` §7, `TEST-CHAMBER.md` §4.
 
 ### 2026-12-26 — The ROCK line's three creatures, by interview
 - **Ask:** the owner's three pencil sketches; "Yes it's the rock line, interview me".

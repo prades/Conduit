@@ -76,7 +76,7 @@
 - **Round 4** (`rounds/round4-grindstone.jpg`, `rounds/round4-together.jpg`): **GRINDSTONE's back** rebuilt; his front as it was. The crags had run straight back in long folds; now the brow stops short and behind it is one big chiselled boulder sloping down into the floor, smaller ones sunk round its foot. The three together in slate. Waiting for the owner.
   - **The owner's answer of round 4** (2026-12-26): **"GRINDSTONE: that's him"**. **All three looks are approved, in blue-grey slate:** GRINDSTONE as drawn in round 4, CAPSTONE on legs A, AMBERLASH as drawn in round 1.
 
-## 7. In the test chamber (2026-12-26, branch `claude/element-chart` over main's `2026-11-17vc`; Implemented)
+## 7. In the test chamber (2026-12-26, build `2026-11-17vl`; Implemented)
 - **The ask** (the owner, 2026-12-26): **"Yes, put all three in the test chamber"**, then **"Just put all the cards in there, and all the creatures thusly."** Read as: the three with their everyday attacks, ROCK's own cards with them, and the chamber handing out every card and every creature of the game.
 - **Players get nothing of it.** ROCK is on the element list `unfound` (`js/config.js`): no egg, no pack, no shop, no robot, and no place on the evolve room's wheel (`js/evolveroom.js` `_erElementShown`). Only `?testchamber` makes them.
 - **The three:** Nos. 956 to 958 (`design/evolutions/forms46.js`), the approved drafts, their resting motion moving in the 3D view: GRINDSTONE's teeth turn, CAPSTONE tilts and its pebbles float, AMBERLASH's tongue flickers. GRINDSTONE chews and AMBERLASH slithers as they walk.

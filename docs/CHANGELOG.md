@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### Branch `claude/element-chart` (over main's `2026-11-17vc`; not stamped) · THE ROCK LINE AND EVERY CARD IN THE TEST CHAMBER
+### Build `2026-11-17vl` · branch `claude/element-chart` (over main's `2026-11-17vc`) · THE ROCK LINE AND EVERY CARD IN THE TEST CHAMBER
 - **The ask** (the owner): "Yes, put all three in the test chamber", "Just put all the cards in there, and all the creatures thusly."
 - **GRINDSTONE, CAPSTONE and AMBERLASH** are made in the test chamber (`?testchamber`) and only there, on either side, in 3D, with their everyday attacks GRINDING CHEW, CRYSTAL BEAM and TONGUE WHIP; ROCK's energy card and its ward, ROCKFALL NET (`ROCK-LINE.md` §7). No second attack, ability or Ultimate yet.
 - **The chamber hands out every card:** three of every tactic card and every equip card (`TEST-CHAMBER.md` §4). Nothing is saved.
