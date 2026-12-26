@@ -52,7 +52,7 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
         const r = A.J(`circuitArenaRobots().map(q => ({ id: q.id, name: q.def.name, style: q.def.style, room: facilityRoomIdAt(q.x, q.y), col: q.col === CIRCUIT.colours[q.def.style], els: q.def.forms.map(f => EVOLUTIONS[f] && !EVOLUTIONS[f].legacy ? EVOLUTIONS[f].element : '?').join(), roles: q.def.forms.map(f => EVOLUTIONS[f].role).join(), play: CIRCUIT_PLAY[q.def.style] ? CIRCUIT_PLAY[q.def.style].prey : null, lines: Object.keys(CIRCUIT.lines[q.id] || {}).join(), hp: 'health' in q, unit: actors.indexOf(q) >= 0 }))`);
         same(r.map(q => q.id).join(), IDS, 'the four'); same(r.map(q => q.name).join(), 'CORE CARRIER,TOXIC CARRIER,ELECTRIC CARRIER,FLUX CARRIER', 'their names');
         same(r.map(q => q.play).join(), 'avenge,spread,strong,stray', 'BULWARK, BLIGHT, CHANNELER, TRICKSTER: whom each goes for');
-        for (const q of r) { same(q.room, 'arena', q.id + ' is in'); ok(q.col, q.id + ': its style\'s colour'); same(q.els, [q.style, q.style, q.style].join(), q.id + ': its forms\' elements'); same(q.roles, 'brawler,sniper,camper', q.id + ': its forms\' classes'); same(q.lines, 'hello,challenge,lose,win,energy', q.id + ': its lines (energy: its line with a win\'s energy card, 2026-12-18)'); ok(!q.hp && !q.unit, q.id + ' has health or is a unit'); }
+        for (const q of r) { same(q.room, 'arena', q.id + ' is in'); ok(q.col, q.id + ': its style\'s colour'); same(q.els, [q.style, q.style, q.style].join(), q.id + ': its forms\' elements'); same(q.roles, 'brawler,sniper,camper', q.id + ': its forms\' classes'); same(q.lines, 'hello,helloAgain,challenge,lose,win,energy', q.id + ': its lines (energy: its line with a win\'s energy card, 2026-12-18)'); ok(!q.hp && !q.unit, q.id + ' has health or is a unit'); }
         same(A.J('circuitRobots().slice(0, 3).map(q => q.id).join()'), 'carrier_fire,carrier_ice,brak', 'the three there were, as they were');
     });
 
@@ -94,12 +94,13 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
     });
 
     group('THE CHALLENGE CARD, A WIN, THE STAGES');
-    const card = A.J(`(function(){ const q = __bot('carrier_core'); __at([q.x + 1.2, q.y]); __tick(2); const p = _ciScreen(q, 40), tap = circuitTap(p[0], p[1]), open = _ci.prompt === q, html = _ci.el ? String(_ci.el.innerHTML) : ''; const x0 = q.x; __tick(60); const held = q.x === x0;
-        __at([q.x + 30, q.y]); __tick(3); const closed = _ci.prompt === null; return { tap, open, html, held, closed }; })()`);
-    check('a tap on one opens its challenge: its name and STAGE 1 OF 4, no line-up or prize under it (the owner, 2026-12-18); it stands still while the card is open, and the card closes when you walk off', () => {
-        same(JSON.stringify([card.tap, card.open, card.held, card.closed]), '[true,true,true,true]', 'tapped, open, held, closed');
+    const card = A.J(`(function(){ const q = __bot('carrier_core'); dialogueClear(); __at([q.x + 1.2, q.y]); __tick(2); const asks = () => circuitAsking() === q && dialogueLines().length === 1 && dialogueLines()[0].text === CIRCUIT.lines.carrier_core.hello, open = asks(); const x0 = q.x; __tick(600); const held = q.x === x0 && asks();
+        const x1 = q.x + 30, y1 = q.y; __at([x1, y1]); __tick(3); const closed = !circuitAsking() && !dialogueLines().some(l => l.group === 'circuit:ask'), far = [circuitTap(..._ciScreen(q, 40)), circuitActive()].join(); __at([q.x + 1.2, q.y]); __tick(3); const back = circuitAsking() === q;
+        const p = _ciScreen(q, 40), tap = circuitTap(p[0], p[1]), html = _ci.el ? String(_ci.el.innerHTML) : '', locked = [circuitActive(), _ci.prompt === q, !!circuitAsking()].join(); _ciRecall(q); _ci.active = null; _ciVsStop(); circuitPrompt(null); dialogueClear(); return { tap, open, html, held, closed, far, back, locked }; })()`);
+    check('near one it asks and stands still, its words staying (THE ROBOTS TALK FIRST, the owner, 2026-12-26); they go when you walk off and come back with you; a tap on it from afar starts nothing; near, the fight: its VS bars with its name and STAGE 1 OF 4, no line-up or prize under it (the owner, 2026-12-18), nothing to press', () => {
+        same(JSON.stringify([card.open, card.held, card.closed, card.back]), '[true,true,true,true]', 'asks, held, gone, back'); same(card.far, 'true,false', 'a tap from afar'); same(card.tap + ':' + card.locked, 'true:true,true,false', 'a tap near: the fight, its bars up, its question gone');
         ok(/CORE \u00b7 CHALLENGER \u00b7 STAGE 1 OF 4<\/i><h3>CORE CARRIER</.test(card.html), 'its stage over its name (the challenge\'s two bars, build 2026-11-17lg): ' + card.html); ok(!/SENDS OUT|A WIN|SHARDS/.test(card.html), 'nothing under its name: ' + card.html);
-        ok(/data-act="go" data-id="carrier_core"/.test(card.html), 'its CHALLENGE button');
+        ok(!/<button/.test(card.html), 'no button on them');
     });
     const duel = A.J(`(function(){ const q = __bot('carrier_core'), o = {}; circuitArenaPut('carrier_core', 0.5); const rx = q.x, ry = q.y; __at([q.x + 1.2, q.y]); __tick(2); const px = player.x, py = player.y, sq = followers.map(f => [f, f.x, f.y]), others = circuitArenaRobots().filter(z => z !== q).map(z => [z, z.x, z.y]);
         const sh = shardCount; circuitChallenge('carrier_core'); for (let i = 0; i < 3000 && !(_ci.active && _ci.active.battle); i++) __tick(1); __tick(30);
@@ -141,7 +142,7 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
         same(stages.rows.map(r => r.stage + ':' + r.pay).join(), '1:10,2:20,3:30,4:40', 'the stages and their shards');
         stages.rows.forEach((r, i) => { for (const b of r.bots) same([b.n, b.lv, b.en, b.tc, b.full].join(), [[1, 2, 2, 3][i], [4, 6, 8, 10][i], [10, 10, 11, 12][i], [10, 11, 12, 13][i], [1, 2, 2, 3][i]].join(), 'stage ' + r.stage + ': forms, level, energy, tactic cards, capsules lit (' + b.forms + ')'); });
         same(stages.rows[3].bots.map(b => b.forms).join(), 'jellyram+hornshell+hammerslug,seeper+rotshard+blightspider,electroskink+thunderhead+hovershell,mimic+voidstar+gooproxy', 'stage 4\'s forms');
-        same(stages.s4, 'mimic:10,voidstar:10,gooproxy:10', 'the Flux Carrier\'s three out at stage 4'); same(stages.playable, true, 'a deck with a card the robots cannot play, more than 3 of one, or another element\'s energy'); same(stages.half, Array(8).fill('10/10 10/11 11/12 12/13').join(' | '), 'every robot\'s deck, stage 1 to 4, energy/tactic: about half and half, the tactic cards growing (2026-12-20)');
+        same(stages.s4, 'mimic:10,voidstar:10,gooproxy:10', 'the Flux Carrier\'s three out at stage 4'); same(stages.playable, true, 'a deck with a card the robots cannot play, more than 3 of one, or another element\'s energy'); same(stages.half, Array(9).fill('10/10 10/11 11/12 12/13').join(' | '), 'every robot\'s deck, stage 1 to 4, energy/tactic: about half and half, the tactic cards growing (2026-12-20)');
         for (const r of stages.rows) for (const b of r.bots) ok(stages.rows.indexOf(r) === 0 || b.cards !== stages.rows[stages.rows.indexOf(r) - 1].bots[r.bots.indexOf(b)].cards, 'a stage whose deck did not change');
     });
     check('wins at stage 2, 3 and 4 pay ◆20, ◆30 and ◆40; the pack and ward were paid once a robot (four packs, four wards); at stage 4 all four beaten again stay at stage 4, each win ◆40', () => {
@@ -160,7 +161,7 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
         same(JSON.stringify(fire.save), JSON.stringify({ beaten: ['carrier_core', 'carrier_toxic', 'carrier_fire'], stage: 1, beat: ['carrier_core', 'carrier_toxic'], stages: { carrier_fire: 2 }, prize: [] }), 'the save'); same(JSON.stringify([fire.packs, fire.beaten, fire.key, fire.fields]), '[1,true,true,43]', 'Toasty\'s first win, the key, the fields');
     });
     check('loaded, the stage and the beaten are as they were; THE FIRST WIN IS NOT PAID TWICE (until 2026-12-18 a robot\'s `beaten` was not saved, and a reload paid its pack and ward again): Toasty and the Core Carrier, beaten again, give no pack, the Core Carrier its ◆10; the two not yet beaten give theirs, and the fourth moves all up', () => {
-        same(JSON.stringify([load.n, load.stage, load.beat]), '[8,1,"true,true,false,false"]', 'loaded'); ok(/carrier_fire:true/.test(load.beaten) && /carrier_ice:false/.test(load.beaten) && /carrier_core:true/.test(load.beaten) && /carrier_flux:false/.test(load.beaten), 'beaten once: ' + load.beaten);
+        same(JSON.stringify([load.n, load.stage, load.beat]), '[9,1,"true,true,false,false"]', 'loaded'); ok(/carrier_fire:true/.test(load.beaten) && /carrier_ice:false/.test(load.beaten) && /carrier_core:true/.test(load.beaten) && /carrier_flux:false/.test(load.beaten), 'beaten once: ' + load.beaten);
         same(JSON.stringify([load.firePacks, load.core, load.el, load.up]), '[0,"0,10",1,2]', 'no pack for the two beaten before, one for the Electric Carrier, stage 2 after the Flux Carrier');
     });
     const old = JSON.parse(store[SAVE]); delete old.crob; const O = await boot(Q, Object.assign({}, store, { [SAVE]: JSON.stringify(old) }));
@@ -173,7 +174,7 @@ const snap = B => ({ [SAVE]: B.store.getItem(SAVE) });   // (the game's save: th
         same(JSON.stringify(N.J(`({ stage: circuitArenaStage(), beaten: circuitRobots().filter(q => q.beaten).length, beat: Object.keys(_ci.rec.beat).length })`)), '{"stage":1,"beaten":0,"beat":0}', 'a new game');
     });
     check('a malformed crob loads as far as it makes sense and throws nothing (a stage out of range: 1; a list that is no list: none; ids that are no arena robot\'s: dropped); all four beaten at a stage below the last and not moved up: moved up on load', () => {
-        same(JSON.stringify(M.J(`({ stage: circuitArenaStage(), beat: Object.keys(_ci.rec.beat).join(), beaten: Object.keys(_ci.rec.beaten).length, n: circuitRobots().length })`)), '{"stage":1,"beat":"carrier_flux","beaten":0,"n":8}', 'the malformed one');
+        same(JSON.stringify(M.J(`({ stage: circuitArenaStage(), beat: Object.keys(_ci.rec.beat).join(), beaten: Object.keys(_ci.rec.beaten).length, n: circuitRobots().length })`)), '{"stage":1,"beat":"carrier_flux","beaten":0,"n":9}', 'the malformed one');
         same(JSON.stringify(U.J(`({ stage: circuitArenaStage(), beat: Object.keys(_ci.rec.beat).length, full: circuitArenaRobots().map(q => q.full).join() })`)), '{"stage":3,"beat":0,"full":"2,2,2,2"}', 'all four beaten at 2');
     });
 

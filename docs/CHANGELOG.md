@@ -4,14 +4,23 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### After `2026-11-17vy`, not stamped · branch `claude/friendly-thompson-w581x0` (merged with main's `2026-11-17vy`) · THE EFFECT MARKS: ONE SYMBOL LANGUAGE FOR WHAT DICE AND CARDS DO
+### Build `2026-11-17wb` · branch `claude/friendly-thompson-w581x0` merged with main's `2026-11-17vz` (`wa` is `claude/start-game-project-HSh7Z`'s) · THE EFFECT MARKS: ONE SYMBOL LANGUAGE FOR WHAT DICE AND CARDS DO
 - **The owner:** "The symbol language of the upgrades from dice and cards in player cards and battle log", "I don't know the symbols"; shown the draft: "Yes, build it, and show the enemy's marks too". A look and its words only: no rule, number or save changed.
 - **On each follower's battle plate**, a line under its energy: a symbol and short words for what each die face and card on it does (HITS HARDER, DODGES 1 HIT, NEXT HIT DOES 0), sixteen symbols from game-icons.net, a bad one broken and red. A tap says where each comes from. The die's name no longer covers the energy, nor the yellow tag the level; every plate is one height, marks or none.
 - **The enemies' labels** have the same line and the same tap, for what can be seen: never a card held face down.
 - **The battle log** reads as faces, the same symbols and the result; the whole log says which die face or card it was.
 - **The camera at rest** puts the fight under the robot's card, so the enemies' labels are not behind it.
 - Not on the uniform battle screen (`?uniform`), which has its own; `?glass=off` unchanged. `js/effectmarks.js`, `tests/effectmarks.js`; `EFFECT-MARKS.md`.
-- **Verified:** the full run (149 suites, 17.9 min), all passing; after it two small fixes (the log's edges, a face's crop) and the suites they touch again, all passing (`effectmarks`, `cardfan`, `cardbattle`, `glass`, `uniform`, `onehand`, `bundle`); two real rounds against the Ice Carrier played in a browser and every log line read, which found COLD SNAP told as CAN'T MOVE (it is MOVES 1 LESS) and a face cropped before its picture had loaded, both fixed.
+- **Verified:** the owner: "Yes, put it live". The full run before the merge with `vz` (149 suites, 17.9 min), all passing; after it two small fixes (the log's edges, a face's crop) and the suites they touch again, all passing (`effectmarks`, `cardfan`, `cardbattle`, `glass`, `uniform`, `onehand`, `bundle`); two real rounds against the Ice Carrier played in a browser and every log line read, which found COLD SNAP told as CAN'T MOVE (it is MOVES 1 LESS) and a face cropped before its picture had loaded, both fixed.
+
+### Build `2026-11-17vz` · branch `claude/element-chart` (over main's `2026-11-17vy`) · GRAVEL, THE ROCK ROBOT; THE ROBOTS TALK FIRST
+- **The ask** (the owner): "Create the rock type carrier in the underground he gives you rock and unlocks it for you make the other robots not directly challenge you but talk to you when you're near and ask [...]".
+- **GRAVEL** stands in the Underground's East Rubble with GRINDSTONE, CAPSTONE and AMBERLASH. Beat him once: a ROCK egg joins you with a ROCK energy card, and ROCK's cards are in the shop and packs from then on. **The ROCK line is in the players' game.** He charges and chews: `ROCK-LINE.md` §9. His own body, a rusted cage of rocks, approved.
+- **Every robot asks before it fights:** near one, its question stays in the talking box; tap the words or the robot and the VS page comes up, the fight already begun; walk away and the words go. CHALLENGE and NOT NOW are gone: `FACILITY-CIRCUIT.md` §2.15.
+- **Fixed on the way:** the Bible's table of the arena's four named SUDS and three of the four beside the wrong styles since SUDS came.
+- **Saves:** nothing new is saved but ROCK found, as GROUND and WATER are.
+- **Verified:** the full run (148 suites): all passed but two, `evolveroom` (its list of ten forms, updated) and `uniform`, which found a real fault, fixed: the VS page, its buttons gone, swallowed the first tap of a battle while it swept out. Then every suite but `view3d` again (it had passed; nothing it checks changed): all passing. GRAVEL, his question and the VS page looked at in Chromium at 1180 x 820, not on an iPad.
+- **Provisional, the agent's:** his lines, decks, play and place; every robot's question; the distances.
 
 ### Build `2026-11-17vy` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17vv` (first stamped `vx` over main's `vt`) · THE UNIFORM BATTLE SCREEN AND THE ENERGY BANK AS STORAGE, BEHIND `?uniform`; THE DICE'S PICTURES; THE CAMERA BY THE ARROW KEYS
 - **The owner:** "Push" (2026-12-26). This build brings the branch's work to main; each piece's own entry is below under "This branch's `2026-11-17v…`".

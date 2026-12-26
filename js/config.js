@@ -6,7 +6,7 @@
 
 // The build this file belongs to — the same as window.__PAGE_BUILD and the
 // ?v= on every script tag in game.html (the boot check compares them).
-const BUILD_VERSION = "2026-11-17vy";
+const BUILD_VERSION = "2026-11-17wb";
 // The address a picture is loaded from, by its .png path (build 2026-11-11c; tools/images.js): the one js/imgmap.js names (the picture's lossless WebP copy where that is smaller) with a
 // fingerprint of the picture, so a new build does not make a player download every picture again; a picture the map does not have yet: its path and the build.
 function imgSrc(p) { const m = typeof IMG_MAP !== "undefined" ? IMG_MAP[p] : undefined; return m || p + "?v=" + BUILD_VERSION; }
@@ -41,9 +41,10 @@ const ELEMENTS = [
     // (Brak's GROUND egg, js/circuit.js), its cards count as found in that save: packs and the card shop deal its energy card and its ward (elementCardsFound, below). Nothing else: no recruit or creature is GROUND.
     { id:"ground",   label:"GROUND",   color:"#b9925e", unfound: true, hadFound: true },
     // ROCK, the tenth (docs/ROCK-LINE.md §7; the owner, 2026-12-26: "Yes, put all three in the test chamber", "Just put all the cards in there, and all the creatures thusly"). On the element chart
-    // since build 2026-11-17jn (js/elements.js). `unfound`, as WATER and GROUND: no recruit, egg, robot or pack is ROCK; its three forms and its cards are in the test chamber only. How it is found is the
-    // owner's to decide (no `hadFound` until then). It puts no status on (the owner: "ROCK does no status"). Its colour, the line's amber, is the agent's, PROVISIONAL.
-    { id:"rock",     label:"ROCK",     color:"#e89a2c", unfound: true },
+    // since build 2026-11-17jn (js/elements.js). `unfound`, as WATER and GROUND: no recruit, egg, robot or pack is ROCK; its three forms and its cards are in the test chamber only until
+    // a save has beaten GRAVEL, the ROCK Carrier in The Underground (js/circuit.js; the owner, 2026-12-26: "Create the rock type carrier in the underground he gives you rock and unlocks it for you"; "a ROCK
+    // egg"): `hadFound`, exactly as GROUND's from Brak. It puts no status on (the owner: "ROCK does no status"). Its colour, the line's amber, is the agent's, PROVISIONAL.
+    { id:"rock",     label:"ROCK",     color:"#e89a2c", unfound: true, hadFound: true },
     // NO ELEMENT (docs/ENERGY-CARDS.md; build 2026-11-09s): an unevolved follower without an energy card in its slot (js/energy.js ENERGY_NONE). `none`: it is no element at all: never found, never dealt as a card,
     // never a creature's; its egg is the clear, unlit crystal (js/hdsprites.js); its hits are plain, ×1 against everything (js/damage.js); its name is its role alone (js/levels.js unitTypeLabel).
     // NEUTRAL since the owner's answers of 2026-12-07 (docs/INSTINCT-BATTLES.md §9.31: "Yes, and call them NEUTRAL"): its word is NEUTRAL, and it has an energy card of its own, NEUTRAL ENERGY

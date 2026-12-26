@@ -40,6 +40,10 @@ const CIRCUIT = {
         // Brak keeps to Southwest Storage); a win gives a water energy card and the first unlocks WATER in the shop and packs (circuitWaterUnlock); his insect quest is below
         // (CIRCUIT_INSECTS). His name, level and lines are the agent's, PROVISIONAL, in Toasty's spirit; his look is view3d/robot.js view3dSuds (the Dec 22 axolotl submersible).
         { id: "suds", style: "water", name: "SUDS", forms: ["hydrastone", "tidestrider", "divepod"], level: 7, toward: [0, 1], dist: 7, room: "sd_purification" },
+        // GRAVEL, the ROCK robot (docs/ROCK-LINE.md §9; the owner, 2026-12-26: "Create the rock type carrier in the underground he gives you rock and unlocks it for you"; asked, each naming him:
+        // "Gravel", "a ROCK egg", "charges and chews", "a body of his own"): GRINDSTONE, CAPSTONE and AMBERLASH; `prize`: a ROCK egg for his first defeat in a save, ROCK's cards found from then on
+        // (js/config.js `hadFound`), as Brak's GROUND. His room (East Rubble), level (Brak's and SUDS's 7) and lines: the agent's, PROVISIONAL. His look: view3d/robot.js view3dGravel
+        { id: "gravel", style: "rock", name: "GRAVEL", forms: ["grindstone", "capstone", "amberlash"], level: 7, toward: [0, 1], dist: 7, room: "sd_east_rubble", prize: { egg: "rock" } },
         // THE ARENA'S ROBOTS, THE BASIC TIER (the owner, 2026-12-18: "create a basic tier of interactable, duelable robots within the circuit and arena."; asked: "One per missing element",
         // "Arena rim, they roam", "Scalable they get tougher decks as you beat them until they get final deck form 4 stages"; docs/FACILITY-CIRCUIT.md §2.12): four Carriers, one for each element
         // that had no robot and has its forms (core BULWARK, toxic BLIGHT, electric CHANNELER, flux TRICKSTER, §2.8's approved styles; water and blossom wait on their lines). `rim`: it roams the
@@ -74,35 +78,42 @@ const CIRCUIT = {
         rim: { in: 0.2, out: 3.2, ring: 0.3, clear: 0.6, door: 3.5, deg: 4, gap: 2, pace: 0.016, waitMin: 150, waitMax: 420, legMin: 4, legMax: 12, stopNear: 4 } },
     colours: { fire: "#ff8a3a", ice: "#7fd8ff", electric: "#ffe733", toxic: "#8cff5a", flux: "#c07bff", core: "#ffd27a", blossom: "#ff8fd0", water: "#4fb6ff", ground: "#d2a86e", rock: "#e89a2c" },   // the style's colour (its band, eye, capsules)
     room: 2.4,              // tiles of open floor round a robot's spot
-    reach: 6,               // how near you are to it for a tap to challenge (tiles)
+    reach: 6,               // how near you are to it for a tap to start the fight (tiles)
+    // THE ROBOTS TALK FIRST (the owner, 2026-12-26: "make the other robots not directly challenge you but talk to you when you're near and ask if you click the dialogue box or click the robot the vs
+    // page will go off and already lock you into a fight, you can wal away from him before this and the dialogue will go away"): within `near` tiles it stops, turns to you and asks (its line
+    // `hello`, or `again` once you have fought); a tap on its words or on it is a yes (circuitChallenge: the VS bars, no way out); past `reach` its words go, and come back when you do. `near` the agent's, provisional
+    ask: { near: 4, foot: "TAP TO FIGHT \u00b7 OR WALK AWAY" },
     talkLife: 180,          // ITS CHALLENGE LINE IN A CARD BATTLE, frames once typed (about 3 s; the owner, 2026-12-20: the speech box "out of the way", not staying through your turn; the number the agent's, PROVISIONAL). The other lines keep the reading pace (js/dialogue.js DIALOGUE.dwell)
     popOut: 1.6,            // how far in front of it its forms land (tiles), a hex apart
     popEvery: 14,           // frames between one form and the next popping out
-    vs: { hold: 1400, out: 380 },   // THE CHALLENGE'S BARS (circuitPrompt): ms a robot's own challenge holds its bars (no buttons), ms the bars take to sweep out. The agent's, provisional
+    vs: { hold: 1400, out: 380 },   // THE CHALLENGE'S BARS (circuitPrompt): ms the bars hold, ms they take to sweep out. The agent's, provisional
     // WHAT EACH ROBOT SAYS, in the talking box with its picture (js/dialogue.js; the owner, 2026-12-05: "I want different creatures to talk, and even the robots", at four moments: "When you walk up,
     // On the challenge, When it loses, When it wins"). Each in its style's voice (§2.8: fire VANGUARD presses forward, ice HUNTER picks off the weak). The agent's lines, approved (the owner, 2026-12-05: "Push and approve").
     lines: {
         // TOASTY'S LINES, redone with him (the owner, 2026-12-23: feisty, impatient, a morning person, silent and screen-only since the v2 interview that evening; the agent's words, PROVISIONAL, for the owner to vet): short, hot, always hovering; he still says the same things (tap to fight, no waiting, take the pack, come back, try fire)
-        carrier_fire: { hello: "I'm Toasty. Fresh off the lab floor? PERFECT. I don't wait and I don't block. Tap me and let's GO!",
+        carrier_fire: { hello: "I'm Toasty. Fresh off the lab floor? PERFECT. I don't wait and I don't block. So? Are we fighting or WHAT?",
+                        helloAgain: "You again! I never cooled down. Ready to GO?",
                         challenge: "Lever down, elements hot \u2014 straight at you. No tricks, no waiting!",
                         lose: "...Okay. Okay! You hit harder than you look. Take the pack. You earned it.",
                         win: "Too slow, too cold! Patch your squad up and come back hotter!",
                             energy: "Here \u2014 a fire energy card, still warm. Try my element sometime. It hits first." },
-        carrier_ice:  { hello: "Careful, challenger. I find the weakest one in your squad, and I finish it first.",
+        carrier_ice:  { hello: "Careful, challenger. I find the weakest one in your squad, and I finish it first. Do you still want to face me?",
+                        helloAgain: "You came back. Shall we see who cracks this time?",
                         challenge: "Let's see who cracks first in the cold.",
                         lose: "...Well played. I didn't see that coming.",
                         win: "Patience beats force. Rest your squad, then try me again.",
                             energy: "A card of ice energy for you. Try my element sometime. It rewards patience." },   /* (a win's energy card: the agent's line, PROVISIONAL) */
         // BRAK's, in the quake style's voice (slow them all, then sink them while they're bunched): the agent's lines, PROVISIONAL, for the owner
-        brak:         { hello: "Feel that rumble? That's me. Brak. Tap me if you want the floor to drop out from under you.",
+        brak:         { hello: "Feel that rumble? That's me. Brak. Want the floor to drop out from under you?",
+                        helloAgain: "Back on my floor. Want to feel it drop again?",
                         challenge: "Hold still. It's easier when you can't move.",
                         lose: "...The ground gave way under me. Take the egg. It's GROUND, like me. You earned it.",
                         win: "Slowed, stuck, sunk. Rest up, and come back lighter on your feet.",
                             energy: "A GROUND energy card. Try my element sometime. It holds." },   /* (a win's energy card: the agent's line, PROVISIONAL) */
         // SUDS's (2026-12-23), calm and bubbly where Toasty is feisty: he keeps the chamber's water pure so the wildlife down here survives, and he wants the insects found (his quest,
         // CIRCUIT_INSECTS below). The agent's words, PROVISIONAL, for the owner to vet. `unlock` is said with the first win's energy card; the *Again lines are his rematch words.
-        suds:         { hello: "Oh! Hello. Mind the filters, please \u2014 I'm Suds. I keep this water pure so the little wildlife down here can survive. Tap me if you'd like a battle.",
-                        helloAgain: "Back again? Good. The water's clean, the filters are humming, and I'm ready when you are.",
+        suds:         { hello: "Oh! Hello. Mind the filters, please \u2014 I'm Suds. I keep this water pure so the little wildlife down here can survive. Would you like a battle?",
+                        helloAgain: "Back again? Good. The water's clean, the filters are humming, and I'm ready. Shall we have another go?",
                         challenge: "Gently, now. We soak, we pull, we let the current do the work.",
                         challengeAgain: "Same current, new ripples. Show me what you've learned.",
                         lose: "Blub... well swum. You kept your footing better than most. Take the pack \u2014 you've earned it.",
@@ -111,24 +122,36 @@ const CIRCUIT = {
                         winAgain: "Still too slippery? Rest up. I'll keep the water pure while you recover.",
                         energy: "Here \u2014 a water energy card, freshly filtered. Try my element sometime. It soaks everything it touches.",
                         unlock: "Here \u2014 a water energy card, freshly filtered. And that's the seal broken: water energy is in the card shop and in card packs now." },
+        // GRAVEL's (2026-12-26), rough and one-minded (he rolls forward and chews): the agent's words, PROVISIONAL, for the owner to vet
+        gravel:       { hello: "Name's Gravel. I walk forward, and I chew whatever's in the way. You in my way?",
+                        helloAgain: "Still in one piece, huh? Want to get ground down again?",
+                        challenge: "No stopping. No turning. Here we come!",
+                        lose: "...Huh. You didn't crack. Take the egg. It's ROCK, like me. Go on, it's yours.",
+                        loseAgain: "...Huh. You didn't crack this time either. Fair is fair.",
+                        win: "Ground to dust. Sweep up your squad and come back.",
+                        energy: "A ROCK energy card. Try my element sometime. It never backs up." },
         // THE ARENA'S FOUR (2026-12-18), each in its style's voice (§2.8: core BULWARK holds the line, toxic BLIGHT wears down, electric CHANNELER saves up for a surge, flux TRICKSTER moves
         // you out of position): the agent's lines, few and plain, PROVISIONAL, for the owner to vet one by one
-        carrier_core:     { hello: "I hold this side of the rim. Tap me when you want to try the wall.",
+        carrier_core:     { hello: "I hold this side of the rim. Do you want to try the wall?",
+                            helloAgain: "The wall is still here. Do you want to try it again?",
                             challenge: "Hit me. Then I hit back.",
                             lose: "The wall broke. Take your shards.",
                             win: "The wall held. Come back stronger.",
                             energy: "A core energy card. Try my element sometime. It does not break." },   /* (a win's energy card: the agent's line, PROVISIONAL) */
-        carrier_toxic:    { hello: "Mind the air near me. Tap me if you want a slow fight.",
+        carrier_toxic:    { hello: "Mind the air near me. Do you want a slow fight?",
+                            helloAgain: "Back for another breath? Shall we?",
                             challenge: "A little poison on each of you. Then I wait.",
                             lose: "You outlasted it. Take your shards.",
                             win: "It wears everyone down. Rest, then try again.",
                             energy: "A toxic energy card. Try my element sometime. It only needs time." },   /* (a win's energy card: the agent's line, PROVISIONAL) */
-        carrier_electric: { hello: "I'm charging. Tap me when you want to see what I saved up.",
+        carrier_electric: { hello: "I'm charging. Do you want to see what I saved up?",
+                            helloAgain: "Charged again. Do you want another look?",
                             challenge: "Wait for it... wait for it...",
                             lose: "All spent. Take your shards.",
                             win: "That was the surge. Come back when you can take it.",
                             energy: "An electric energy card. Try my element sometime. Save it up." },   /* (a win's energy card: the agent's line, PROVISIONAL) */
-        carrier_flux:     { hello: "Stand wherever you like. Tap me and I'll move you.",
+        carrier_flux:     { hello: "Stand wherever you like. I'll move you. Do you want to try?",
+                            helloAgain: "You're back where I wanted you. Do you want to try again?",
                             challenge: "You're not where you think you are.",
                             lose: "You kept your footing. Take your shards.",
                             win: "Out of position, every time. Try again.",
@@ -255,7 +278,7 @@ function circuitPlace(F) {
     const s = (typeof hexFloorHallSpot === "function" && hexFloorHallSpot()) || [player.x, player.y], taken = [];   // (from the Main Hallway's middle, where the hexagon floor starts you: the Circuit's tutorial starts you by the Crystal)
     for (const R of CIRCUIT.robots) {
         if (R.rim !== undefined) continue;   // (THE ARENA'S ROBOTS: on the rim of its bowl, below)
-        const Z = R.room ? _ciRoomZone(R.room) : _ciZone(R.area), zc = Z ? (_ciNearSpot(R) || _ciMid(Z)) : null;
+        const Z = R.room ? _ciRoomZone(R.room) : _ciZone(R.area); if (R.room && !Z) continue;   /* (its room is not on this map: no robot) */ const zc = Z ? (_ciNearSpot(R) || _ciMid(Z)) : null;
         const L = Math.hypot(R.toward[0], R.toward[1]) || 1, ox = s[0] + R.toward[0] / L * R.dist, oy = s[1] + R.toward[1] / L * R.dist, wx = zc ? zc[0] : ox, wy = zc ? zc[1] : oy;
         let fight = null, fd = Infinity; for (const c of cs) { const d = Math.hypot(c[0] - ox, c[1] - oy); if (d < fd && _ciOpen(c[0], c[1])) { fd = d; fight = c; } }   // (its FIGHT SPOT: its old place in the Main Hallway, where its battles are laid out well: NOT IN HERE leads there)
         if (fight && typeof cardHex === "function") fight = cardHex(fight[0], fight[1]);
@@ -280,11 +303,31 @@ function circuitRobotAtScreen(ex, ey) {
     for (const r of _ci.robots) { const p = _ciScreen(r, 40); if (!p) continue; const d = Math.hypot(ex - p[0], ey - p[1]); if (d < bd) { bd = d; best = r; } }
     return best;
 }
-// A TAP (js/targeting.js targetPress, before a creature's): on a robot, its CHALLENGE? card. True when it was the robot's.
+// A TAP (js/targeting.js targetPress, before a creature's): on a robot near you, a yes: the fight (the owner, 2026-12-26; until then its CHALLENGE? card). True when it was the robot's.
 function circuitTap(ex, ey) {
     if (!circuitOn() || _ci.active || (typeof cardBattleActive === "function" && cardBattleActive())) return false;
     const r = circuitRobotAtScreen(ex, ey); if (!r) return false;
-    circuitPrompt(r); return true;
+    circuitChallenge(r.id); return true;
+}
+// THE ROBOTS TALK FIRST (CIRCUIT.ask, above; each frame, circuitTick): the nearest robot within `near` asks, once nothing else is being said; its words stay while you do, go when you walk off past
+// `reach`, make way for anybody else's line and come back after it. Just fought, or its box closed by a fight, it asks no more until you have been away (a tap on it still starts one).
+// SUDS's insect quest, when he has something to say of it, comes before his question (circuitSudsTalk). Never on THE HEALING BAY: a robot crossing it walks on, and asks once off it
+const _CI_ASK = "circuit:ask";
+function circuitAsking() { return _ci.ask || null; }
+function _ciAskStop() { _ci.ask = null; if (typeof dialogueDismiss === "function") dialogueDismiss(_CI_ASK); }
+function _ciAskTick() {
+    if (typeof dialogueSay !== "function" || typeof player === "undefined" || !player) return;
+    const away = r => Math.hypot(player.x - r.x, player.y - r.y);
+    if (_ci.active || (typeof cardBattleActive === "function" && cardBattleActive()) || (typeof battleStageOn === "function" && battleStageOn())) { if (_ci.ask) _ciAskStop(); return; }   // (a fight, or on its stage: far from every robot, yet you have walked away from none)
+    for (const r of _ci.robots) if ((r.hush || r.greeted) && away(r) > CIRCUIT.reach) { r.hush = false; if (r.greeted && r.id === "suds") dialogueDismiss("circuit:suds"); r.greeted = false; }   // (walked away from: its words go, SUDS's quest's among them, and it speaks again on your next visit)
+    const cur = dialogueCurrent(), A = _ci.ask;
+    if (A) { if (away(A) > CIRCUIT.reach || _ciHeld(A) || A.lead || !cur || cur.group !== _CI_ASK || _dlgQueue.length) _ciAskStop(); return; }
+    if (cur || _dlgQueue.length || (typeof dialoguePaused === "function" && dialoguePaused())) return;
+    let r = null, d = CIRCUIT.ask.near; for (const q of _ci.robots) { if (q.hush || q.lead || _ciHeld(q) || circuitOnBay(q.x, q.y)) continue; const e = away(q); if (e <= d) { d = e; r = q; } }
+    if (!r) return;
+    if (!r.greeted) { r.greeted = true; if (r.id === "suds" && circuitSudsTalk(r)) return; }
+    const L = CIRCUIT.lines[r.id], t = L && (((r.wins || 0) + (r.losses || 0) > 0 || r.beaten) && L.helloAgain || L.hello); if (!t) return;
+    _ci.ask = r; dialogueSay(circuitSpeaker(r), t, { key: _CI_ASK + ":" + r.id, group: _CI_ASK, hold: true, now: true, foot: CIRCUIT.ask.foot, onTap: () => { if (_ci.ask === r) circuitChallenge(r.id); } });
 }
 
 // THE CHALLENGE: its forms pop out in front of it, one every CIRCUIT.popEvery frames, its capsules going dark; then the card battle with them
@@ -300,25 +343,26 @@ function circuitDeckBanned() {
 }
 function circuitChallenge(id, led) {
     const r = _ci.robots.find(q => q.id === id); if (!r || _ci.active || !circuitOn() || r.lead) return false;
-    if (!led && Math.hypot(player.x - r.x, player.y - r.y) > CIRCUIT.reach) { _ciSay(r, "COME CLOSER TO CHALLENGE IT"); return false; }
+    if (!led && Math.hypot(player.x - r.x, player.y - r.y) > CIRCUIT.reach) { _ciSay(r, "COME CLOSER TO TALK"); return false; }
     if (circuitDeckBanned()) { _ciSay(r, "YOUR DECK HOLDS A BANNED CARD · UNDERGROUND ONLY"); if (typeof invSay === "function") invSay("YOUR DECK HOLDS A BANNED CARD: PLAY IT IN THE UNDERGROUND, OR CHANGE DECKS", false); return false; }   // (THE CASINO'S BANNED CARDS: "Deck refused" upstairs, the owner 2026-12-19)
     if (!led && r.zone && !(typeof battleStageReady === "function" && battleStageReady()) && _ciSettle(r.zone) < CIRCUIT.fightRoom) {   /* (not with THE BATTLE STAGE: the battle has its own field, so no robot leads you out first; the owner, 2026-12-12: "Drop it") */ const way = _ciFightSpot(r); if (way) { circuitPrompt(null); r.walk = { pts: way, i: 0 }; r.lead = true; _ciSay(r, "NOT IN HERE! FOLLOW ME"); return true; } }   // (NOT IN HERE: it leads the way out, the battle at the end of it: circuitTick)
-    circuitPrompt(null); r.walk = null;   /* (it stops strolling for the challenge) */
+    _ciAskStop(); r.hush = true; if (r.id === "suds" && typeof dialogueDismiss === "function") dialogueDismiss("circuit:suds");   // (asked and answered: it asks again only after you have been away)
+    r.walk = null;   /* (it stops strolling for the challenge) */
     const lineup = circuitLineup(r);
     const ux = Math.cos(r.dir), uy = Math.sin(r.dir), px = -uy, py = ux, n = lineup.forms.length, spots = [];
     for (let i = 0; i < n; i++) { const off = (i - (n - 1) / 2) * 1.1, x = r.x + ux * CIRCUIT.popOut + px * off, y = r.y + uy * CIRCUIT.popOut + py * off, h = typeof cardHexStand === "function" ? cardHexStand(x, y, 1.2) : null; spots.push(h || [x, y]); }
     _ci.active = { r, t0: _ciF(), spots, made: 0, battle: false, n, lineup };
     _ciSay(r, r.def.name + " · " + n + (lineup.eggs ? (n === 1 ? " EGG" : " EGGS") : (n === 1 ? " FORM" : " FORMS"))); _ciTalk(r, "challenge");
-    if (led) circuitPrompt(r, "auto");   // (its own challenge, at the end of the way it led you: the two bars, no buttons, CIRCUIT.vs.hold)
+    circuitPrompt(r, led ? "led" : "");   // (THE VS BARS, over the forms popping out: you are in the fight, nothing to press; at the end of a way it led you, CHALLENGES YOU!)
     return true;
 }
-// THE ROBOT TALKS (js/dialogue.js): its line for a moment (hello, challenge, lose, win), once a moment until something else happens; its picture and its style's colour in the box
+// THE ROBOT TALKS (js/dialogue.js): its line for a moment (challenge, lose, win), once a moment until something else happens (its hello is its question: _ciAskTick, above); its picture and its style's colour in the box
 function circuitSpeaker(r) { return { isRobot: true, name: r.def.name, col: r.col, style: r.def.style, id: r.id }; }
 function _ciTalk(r, moment) { const L = CIRCUIT.lines && CIRCUIT.lines[r.id]; if (!L || typeof dialogueSay !== "function") return false;
-    // a rematch line where a robot has one (SUDS): hello/challenge once you have fought it, lose once you have beaten it before, win once it has beaten you before
-    const again = (moment === "hello" || moment === "challenge") ? (r.wins || 0) + (r.losses || 0) > 0 : moment === "lose" ? (r.wins || 0) > 1 : moment === "win" ? (r.losses || 0) > 1 : false;
+    // a rematch line where a robot has one (SUDS): challenge once you have fought it, lose once you have beaten it before, win once it has beaten you before
+    const again = moment === "challenge" ? (r.wins || 0) + (r.losses || 0) > 0 : moment === "lose" ? (r.wins || 0) > 1 : moment === "win" ? (r.losses || 0) > 1 : false;
     const t = (again && L[moment + "Again"]) || L[moment]; if (!t) return false;
-    dialogueSay(circuitSpeaker(r), t, { key: "circuit:" + r.id + ":" + moment + ":" + (r.wins || 0) + ":" + (r.losses || 0), group: "circuit:" + r.id, now: moment !== "hello", life: moment === "challenge" ? CIRCUIT.talkLife : 0 }); return true; }
+    dialogueSay(circuitSpeaker(r), t, { key: "circuit:" + r.id + ":" + moment + ":" + (r.wins || 0) + ":" + (r.losses || 0), group: "circuit:" + r.id, now: true, life: moment === "challenge" ? CIRCUIT.talkLife : 0 }); return true; }
 function _ciSay(r, text) { if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y, text, color: r.col, size: 14, life: 90, vy: -0.03 }); }
 function _ciPop(A) {
     const r = A.r, i = A.made, U = A.lineup || circuitLineup(r), f = (U.eggs ? circuitRivalEgg : circuitRival)(U.forms[i], U.level, A.spots[i]); A.made++;
@@ -338,9 +382,7 @@ function circuitTick() {
     if (!circuitOn()) return;
     if (!_ci.placed && _fp && _fp.F) circuitPlace(_fp.F);
     for (const q of _ci.robots) { if (q.rim && !q.goal && q.x === q.homeX && q.y === q.homeY) _ciRoam(q); else { _ciStroll(q); _ciGlide(q); } }   // (a robot of the arena's rim roams it; stepped back for a battle, it comes back as any robot does)
-    if (!_ci.active) for (const q of _ci.robots) { const d = Math.hypot(player.x - q.x, player.y - q.y), near = d <= CIRCUIT.reach;
-        if (q.id === "suds" && d > CIRCUIT.reach + 3) q.greeted = false;   // (SUDS talks again on a later visit: his quest's progress and reward are given in talk, below)
-        if (near && !q.greeted) { q.greeted = true; if (q.id !== "suds" || !circuitSudsTalk(q)) _ciTalk(q, "hello"); } }   // (walked up to: its hello, once a visit)
+    _ciAskTick();   // (THE ROBOTS TALK FIRST: the one you are near asks)
     _ciEggTick();   // (A WIN'S EGG: its box near the Carrier, its hop to you)
     _ciNotesTick();   // (THE ARENA's news: a win's shards, a new stage)
     circuitInsectTick();   // (SUDS's insects: placed in the wet rooms, caught by walking up to one, once his quest is taken)
@@ -348,7 +390,7 @@ function circuitTick() {
     const r = A.r, f0 = _ciF();
     if (!A.battle) {   // the forms popping out, then the battle
         if (A.made < A.n && f0 - A.t0 >= A.made * CIRCUIT.popEvery) _ciPop(A);
-        if (A.made >= A.n && f0 - A.t0 >= A.n * CIRCUIT.popEvery + 12) {
+        if (A.made >= A.n && f0 - A.t0 >= A.n * CIRCUIT.popEvery + 12) { if (_ci.el && _ci.el.classList) _ci.el.classList.add("through");   /* (the battle's first tap is the battle's, though the bars are still sweeping out) */
             const first = r.forms.find(f => !f.dead);
             if (!first || typeof cardBattleChoose !== "function" || !cardBattleChoose(first)) { _ciRecall(r); _ci.active = null; _ciSay(r, "IT CANNOT BATTLE HERE"); return; }
             A.battle = true; A.started = f0;
@@ -394,7 +436,7 @@ function _ciBehind(r) {
 function _ciStroll(r) {
     const S = CIRCUIT.stroll, f0 = _ciF();
     if (!r.zone || r.goal || _ci.active || r.walk || r.lead || f0 < r.rest) return;
-    if (_ciHeld(r)) return;   // (its egg waits for you: it stays)
+    if (_ciHeld(r) || _ci.ask === r) return;   // (its egg waits for you, or its question: it stays)
     if (typeof player !== "undefined" && player && Math.hypot(player.x - r.x, player.y - r.y) <= S.stopNear) return;   // (you are near: it stays for you)
     const cs = _ciCells(r.zone);
     const ok = cs.filter(c => { const d = Math.hypot(c[0] - r.x, c[1] - r.y); return d >= S.near && d <= S.far && _ciClear(c[0], c[1]) && _ciOpen(c[0], c[1], _ciSettle(r.zone)) && (typeof facilitySolidAt !== "function" || !facilitySolidAt(c[0], c[1], _fp.F)) && !_ci.robots.some(q => q !== r && Math.hypot(q.homeX - c[0], q.homeY - c[1]) < 3) && !circuitOnBay(c[0], c[1]) && !(typeof cardHex === "function" && circuitOnBay(...cardHex(c[0], c[1]))); });   // (never THE HEALING BAY)
@@ -411,7 +453,7 @@ function _ciGlide(r) {
         if (r.lead) { const p = r.walk.pts[r.walk.i], dx = p[0] - r.x, dy = p[1] - r.y, d = Math.hypot(dx, dy), step = CIRCUIT.leadPace;
             if (d <= step) { r.x = p[0]; r.y = p[1]; if (++r.walk.i >= r.walk.pts.length) { r.walk = null; r.lead = false; if (typeof player !== "undefined" && player) r.dir = Math.atan2(player.y - r.y, player.x - r.x); circuitChallenge(r.id, true); } return; }
             r.x += dx / d * step; r.y += dy / d * step; r.dir = Math.atan2(dy, dx); return; }
-        if (!circuitOnBay(r.x, r.y) && (_ci.active || (typeof player !== "undefined" && player && Math.hypot(player.x - r.x, player.y - r.y) <= CIRCUIT.stroll.stopNear))) {   /* (crossing THE HEALING BAY it walks on, never pausing there) */ if (typeof player !== "undefined" && player) r.dir = Math.atan2(player.y - r.y, player.x - r.x); if (_ci.active) r.walk = null; return; }
+        if (!circuitOnBay(r.x, r.y) && (_ci.active || _ci.ask === r || (typeof player !== "undefined" && player && Math.hypot(player.x - r.x, player.y - r.y) <= CIRCUIT.stroll.stopNear))) {   /* (crossing THE HEALING BAY it walks on, never pausing there) */ if (typeof player !== "undefined" && player) r.dir = Math.atan2(player.y - r.y, player.x - r.x); if (_ci.active) r.walk = null; return; }
         const p = r.walk.pts[r.walk.i], dx = p[0] - r.x, dy = p[1] - r.y, d = Math.hypot(dx, dy), step = CIRCUIT.stroll.pace;
         if (d <= step) { r.x = p[0]; r.y = p[1]; if (++r.walk.i >= r.walk.pts.length) { r.walk = null; r.homeX = r.x; r.homeY = r.y; r.homeDir = r.dir; r.rest = _ciF() + CIRCUIT.stroll.waitMin + _ciPick(r, CIRCUIT.stroll.waitMax - CIRCUIT.stroll.waitMin); } return; }
         r.x += dx / d * step; r.y += dy / d * step; r.dir = Math.atan2(dy, dx); return;
@@ -652,8 +694,7 @@ function _ciRoamHeld() { return !!_ci.frozen || !!_ci.active || (typeof cardBatt
 function _ciRoam(r) {
     const M = r.rim, G = _ci.ring, R = CIRCUIT.arena.rim; if (!M || !G || _ciRoamHeld()) return;
     const P = typeof player !== "undefined" ? player : null, d = P ? Math.hypot(P.x - r.x, P.y - r.y) : Infinity;
-    if (_ci.prompt === r && d > CIRCUIT.reach + 2) circuitPrompt(null);   // (you walked off: its card closes, and it roams on)
-    if (d <= R.stopNear || _ci.prompt === r || _ciHeld(r)) { if (P) r.dir = r.homeDir = Math.atan2(P.y - r.y, P.x - r.x); return; }
+    if (d <= R.stopNear || _ci.ask === r || _ciHeld(r)) { if (P) r.dir = r.homeDir = Math.atan2(P.y - r.y, P.x - r.x); return; }
     if (M.rest > 0) { M.rest--; return; }
     if (!M.path.length && !_ciRimWalk(r)) { M.rest = R.waitMax; return; }
     const to = M.path[M.path.length - 1], p = G.nodes[to], dx = p.x - r.x, dy = p.y - r.y, L = Math.hypot(dx, dy);
@@ -725,7 +766,7 @@ function circuitRivalAct(a) {
 // A robot's own challenge (it led you to its fight: circuitChallenge's `led`) shows the bars without buttons for CIRCUIT.vs.hold and goes on by itself. The pictures are the challengers', not their
 // forms (the robot's the talking box's, js/dialogue.js _dlgRobotPic; yours the hand's YOU plate's, js/cardfan.js _cfYouModel). Its look, sizes and timings: the agent's, provisional
 const _CI_CSS = "#circuitPrompt{position:fixed;inset:0;z-index:46;display:none;overflow:hidden;pointer-events:auto;color:#e8f4ff;font:700 13px var(--neo-font,monospace);text-transform:uppercase;letter-spacing:.06em;--ci:#19e6c1;--you:#19e6c1}" +
-    "#circuitPrompt.open{display:block}#circuitPrompt.auto,#circuitPrompt.leave{pointer-events:none}" +
+    "#circuitPrompt.open{display:block}#circuitPrompt.leave,#circuitPrompt.through{pointer-events:none}" +
     "#circuitPrompt .vs-dim{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,rgba(3,6,14,.3),rgba(3,6,14,.84) 75%),repeating-linear-gradient(-4deg,transparent 0 26px,rgba(255,255,255,.045) 26px 28px);animation:ciDim .26s ease-out both}" +
     "#circuitPrompt .vs-bar{position:absolute;left:-10vw;right:-10vw;height:clamp(118px,20vh,180px);display:flex;align-items:center;background:#0a1124;border-top:5px solid var(--c);border-bottom:5px solid var(--c);box-shadow:0 10px 30px rgba(0,0,0,.55)}" +
     "#circuitPrompt .vs-bar::before{content:'';position:absolute;inset:0;background:linear-gradient(var(--to),var(--c) 0%,transparent 58%);opacity:.5}" +
@@ -740,38 +781,34 @@ const _CI_CSS = "#circuitPrompt{position:fixed;inset:0;z-index:46;display:none;o
     "#circuitPrompt h3{margin:4px 0 0;white-space:nowrap;font:italic 900 clamp(36px,7.4vh,68px)/1 var(--neo-font,monospace);letter-spacing:.04em;color:#fff;text-shadow:3px 3px 0 rgba(0,0,0,.6)}" +
     "#circuitPrompt .vs-vs{position:absolute;left:50%;top:49vh;transform:translate(-50%,-50%) skewX(-10deg);font:italic 900 clamp(72px,14vh,132px)/1 var(--neo-font,monospace);letter-spacing:-.02em;color:#fff;text-shadow:5px 5px 0 var(--ci),-5px -5px 0 var(--you),0 0 30px rgba(255,255,255,.5);animation:ciVs .42s .3s cubic-bezier(.2,1.5,.4,1) both}" +
     "#circuitPrompt .vs-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:ciFlash .45s .3s ease-out forwards}" +
-    "#circuitPrompt .vs-acts{position:absolute;left:0;right:0;bottom:calc(6vh + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:16px;animation:ciUp .3s .55s ease-out both}" +
-    "#circuitPrompt button{min-height:54px;min-width:190px;padding:0 22px;font:italic 900 19px var(--neo-font,monospace);letter-spacing:.1em;text-transform:uppercase;color:#e8f4ff;background:#0f1b33;border:2px solid #3c5a7a;transform:skewX(-12deg);cursor:pointer;touch-action:manipulation}" +
-    "#circuitPrompt button.go{background:var(--ci);color:#05070f;border-color:#fff;box-shadow:0 0 22px var(--ci)}#circuitPrompt button:active{filter:brightness(1.3)}" +
     "#circuitPrompt.leave .vs-bar.them{animation:ciOutL .34s ease-in forwards}#circuitPrompt.leave .vs-bar.you{animation:ciOutR .34s ease-in forwards}#circuitPrompt.leave .vs-vs{animation:ciVsOut .3s ease-in forwards}" +
-    "#circuitPrompt.leave .vs-dim{animation:ciDimOut .36s ease-in forwards}#circuitPrompt.leave .vs-acts{display:none}" +
+    "#circuitPrompt.leave .vs-dim{animation:ciDimOut .36s ease-in forwards}" +
     "@keyframes ciDim{from{opacity:0}to{opacity:1}}@keyframes ciDimOut{from{opacity:1}to{opacity:0}}" +
     "@keyframes ciInR{0%{transform:translateX(115%) rotate(-4deg)}80%{transform:translateX(-1.5%) rotate(-4deg)}100%{transform:translateX(0) rotate(-4deg)}}" +
     "@keyframes ciInL{0%{transform:translateX(-115%) rotate(-4deg)}80%{transform:translateX(1.5%) rotate(-4deg)}100%{transform:translateX(0) rotate(-4deg)}}" +
     "@keyframes ciOutL{from{transform:translateX(0) rotate(-4deg)}to{transform:translateX(-120%) rotate(-4deg)}}@keyframes ciOutR{from{transform:translateX(0) rotate(-4deg)}to{transform:translateX(120%) rotate(-4deg)}}" +
     "@keyframes ciVs{0%{opacity:0;transform:translate(-50%,-50%) skewX(-10deg) scale(2.6)}100%{opacity:1;transform:translate(-50%,-50%) skewX(-10deg) scale(1)}}@keyframes ciVsOut{to{opacity:0;transform:translate(-50%,-50%) skewX(-10deg) scale(1.8)}}" +
-    "@keyframes ciFlash{0%{opacity:.9}100%{opacity:0}}@keyframes ciUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}" +
+    "@keyframes ciFlash{0%{opacity:.9}100%{opacity:0}}" +
     "@media (prefers-reduced-motion:reduce){#circuitPrompt *{animation-duration:.01s!important;animation-delay:0s!important}}";
-// `how`: "auto" for a robot's own challenge (no buttons; it sweeps out by itself)
+// No buttons since 2026-12-26 (THE ROBOTS TALK FIRST: the yes was given to its words; until then CHALLENGE and NOT NOW stood under the bars): up, you are in the fight, and they sweep out by
+// themselves (CIRCUIT.vs.hold). `how`: "led" for a robot that led you out of a room too small and turned (CHALLENGES YOU!)
 function circuitPrompt(r, how) {
     if (typeof document === "undefined" || !document.createElement || !document.body) return false;
     if (!_ci.el) {
         const st = document.createElement("style"); st.textContent = _CI_CSS; (document.head || document.body).appendChild(st);
         const el = document.createElement("div"); el.id = "circuitPrompt"; el.setAttribute("role", "dialog"); document.body.appendChild(el); _ci.el = el;
-        el.addEventListener("click", ev => { const b = ev.target && ev.target.closest ? ev.target.closest("button") : null; ev.stopPropagation(); if (!b) return; const id = b.dataset.id; _ciVsLeave(); if (b.dataset.act === "go") circuitChallenge(id); });   // (CHALLENGE: the bars sweep out as its forms pop out; NOT NOW: they sweep out)
-        el.addEventListener("pointerdown", ev => ev.stopPropagation());
+        el.addEventListener("click", ev => ev.stopPropagation()); el.addEventListener("pointerdown", ev => ev.stopPropagation());   // (a tap on the bars does nothing, under them neither, until the battle is up: `through`, circuitTick)
     }
-    if (!r) { _ci.prompt = null; if (!_ci.leaving) { _ci.el.classList.remove("open"); _ci.el.classList.remove("auto"); } return true; }   // (sweeping out: its own timer shuts it, _ciVsLeave)
-    _ciVsStop(); _ci.prompt = r; const auto = how === "auto";
+    if (!r) { _ci.prompt = null; if (!_ci.leaving) _ci.el.classList.remove("open"); return true; }   // (sweeping out: its own timer shuts it, _ciVsLeave)
+    _ciVsStop(); _ci.prompt = r; const led = how === "led";
     const arena = circuitArenaIs(r), staged = !circuitLineup(r).tut && !(typeof circuitTutorialOn === "function" && circuitTutorialOn()), stage = staged ? " \u00b7 STAGE " + circuitStageOf(r) + " OF " + CIRCUIT.arena.stages : "";   /* (its stage: every robot has four since 2026-12-18, the arena's four one between them; none in the tutorial) */
     const ys = typeof partyMembers === "function" ? partyMembers().length : 0, yt = (typeof playerClassKey !== "undefined" && playerClassKey && typeof className === "function" ? className(playerClassKey) + " \u00b7 " : "") + (ys ? "YOUR SQUAD \u00b7 " + ys + (ys === 1 ? " FOLLOWER" : " FOLLOWERS") : "CHALLENGER");
-    const tag = (typeof energyLabel === "function" ? energyLabel(r.def.style) : String(r.def.style || "").toUpperCase()) + " \u00b7 " + (auto ? "CHALLENGES YOU!" : "CHALLENGER") + stage + ((arena ? circuitArenaBeat(r.id) : r.beaten) ? " \u00b7 BEATEN" : "");   // (an arena robot's stage and BEATEN in this line, not after its name: too long there for the bar)
+    const tag = (typeof energyLabel === "function" ? energyLabel(r.def.style) : String(r.def.style || "").toUpperCase()) + " \u00b7 " + (led ? "CHALLENGES YOU!" : "CHALLENGER") + stage + ((arena ? circuitArenaBeat(r.id) : r.beaten) ? " \u00b7 BEATEN" : "");   // (an arena robot's stage and BEATEN in this line, not after its name: too long there for the bar)
     if (_ci.el.style && typeof _ci.el.style.setProperty === "function") { _ci.el.style.setProperty("--ci", r.col); _ci.el.style.setProperty("--you", typeof playerClassKey !== "undefined" && playerClassKey && typeof classColour === "function" ? classColour(playerClassKey) : "#19e6c1"); }
     _ci.el.innerHTML = '<div class="vs-dim"></div><div class="vs-bar them"><div class="vs-face"><canvas class="vs-pic" width="240" height="240"></canvas></div><div class="vs-words"><i class="vs-tag">' + tag + "</i><h3>" + r.def.name + "</h3></div></div>" +   /* (no line-up, prize or rating under it: the owner, 2026-12-18, "don't need all that extra jazz about sends out one form at level 4") */
-        '<div class="vs-bar you"><div class="vs-face"><canvas class="vs-pic" width="240" height="240"></canvas></div><div class="vs-words"><i class="vs-tag">' + yt + '</i><h3>YOU</h3></div></div><b class="vs-vs">VS</b><div class="vs-flash"></div>' +
-        (auto ? "" : '<div class="vs-acts"><button class="go" data-act="go" data-id="' + r.id + '">CHALLENGE</button><button data-act="no">NOT NOW</button></div>');
-    _ci.el.classList.add("open"); if (auto) _ci.el.classList.add("auto"); else _ci.el.classList.remove("auto");
-    _ciVsPics(r, 0); if (auto && typeof setTimeout === "function") _ci.holdT = setTimeout(_ciVsLeave, CIRCUIT.vs.hold);
+        '<div class="vs-bar you"><div class="vs-face"><canvas class="vs-pic" width="240" height="240"></canvas></div><div class="vs-words"><i class="vs-tag">' + yt + '</i><h3>YOU</h3></div></div><b class="vs-vs">VS</b><div class="vs-flash"></div>';
+    _ci.el.classList.add("open"); _ci.el.classList.remove("through");
+    _ciVsPics(r, 0); if (typeof setTimeout === "function") _ci.holdT = setTimeout(_ciVsLeave, CIRCUIT.vs.hold);
     return true;
 }
 // the two pictures: the robot's (its style's colour on its accents) and your cube's; again a little later while a picture is still loading
@@ -786,7 +823,7 @@ function _ciVsPics(r, n) {
 function _ciVsStop() { if (_ci.holdT) clearTimeout(_ci.holdT); if (_ci.doneT) clearTimeout(_ci.doneT); _ci.holdT = _ci.doneT = 0; _ci.leaving = false; if (_ci.el) _ci.el.classList.remove("leave"); }
 function _ciVsLeave() {
     const el = _ci.el; if (!el || _ci.leaving) return; if (_ci.holdT) clearTimeout(_ci.holdT); _ci.holdT = 0; _ci.leaving = true; _ci.prompt = null; el.classList.add("leave");
-    const done = () => { _ci.doneT = 0; _ci.leaving = false; el.classList.remove("leave"); el.classList.remove("open"); el.classList.remove("auto"); };
+    const done = () => { _ci.doneT = 0; _ci.leaving = false; el.classList.remove("leave"); el.classList.remove("open"); };
     if (typeof setTimeout === "function") _ci.doneT = setTimeout(done, CIRCUIT.vs.out); else done();
 }
 // for the 3D view (view3d/gamemap.js): each robot's place, turn, colour and how many of its capsules are full
@@ -895,10 +932,10 @@ function circuitSudsTalk(r) {
     if (!Q.startedAt) {
         dialogueSay(circuitSpeaker(r), [
             "Oh! Hello. Mind the filters, please \\u2014 I'm Suds. I keep this water pure so the little wildlife down here can survive.",
-            "Would you help me check on them? Catch one of each of six kinds of insect in the wet rooms \\u2014 gently, in a jar, no fighting. Bring them all back and you can choose a first-tier equipment card. And if you want a battle, tap me any time."],
+            "Would you help me check on them? Catch one of each of six kinds of insect in the wet rooms \\u2014 gently, in a jar, no fighting. Bring them all back and you can choose a first-tier equipment card."],
             { key: "suds:quest:offer", group: "circuit:suds", hold: true, choices: [
                 { label: "HELP SUDS", sub: "CATCH SIX KINDS OF INSECT", col: r.col, fn: () => circuitInsectStart(r) },
-                { label: "NOT NOW", sub: "TAP SUDS TO BATTLE", col: "#8aa0c8", fn: () => {} } ] });
+                { label: "NOT NOW", sub: "MAYBE LATER", col: "#8aa0c8", fn: () => dialogueDismiss("circuit:suds") } ] });
         return true;
     }
     if (!Q.rewardAt && circuitInsectAll()) { circuitInsectReward(r); return true; }

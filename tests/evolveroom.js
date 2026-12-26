@@ -133,7 +133,7 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
     check('the empty place first, then each element with a form for the class in the drafts\' order (FIRE, ELECTRIC, ICE, FLUX, CORE, TOXIC, BLOOM, WATER, GROUND; not ROCK, which no player can get yet: docs/ROCK-LINE.md §7); lit where it can be taken, else the reason', () => {
         const r = J(`(function(){ __clear(); energyAdd('ice', 1); const f = __mk('brawler'); const P = evolveRoomPlaces(f, 'brawler'), M = evolveRoomPlaces(f, 'sniper');
             return { els: P.map(p => p.el || 'start').join(), lit: P.filter(p => p.lit).map(p => p.el || 'start').join(), why: (P.find(p => p.el === 'fire') || {}).why, ids: P.map(p => p.id || '').join(), mage: M.map(p => p.id || '').join(), mageLit: M.filter(p => p.lit).map(p => p.el || 'start').join() }; })()`);
-        same(r.els, 'start,fire,electric,ice,flux,core,toxic,blossom,water,ground', 'its places'); same(r.lit, 'start,ice', 'lit: the empty place and ICE (its one card)'); same(r.why, 'NO FIRE ENERGY CARD', 'a locked one says why');
+        same(r.els, 'start,fire,electric,ice,flux,core,toxic,blossom,water,ground,rock', 'its places'); same(r.lit, 'start,ice', 'lit: the empty place and ICE (its one card)'); same(r.why, 'NO FIRE ENERGY CARD', 'a locked one says why');
         ok(r.ids.indexOf(',maw,') > 0 && r.mage.indexOf(',rimestar,') > 0 && r.ids !== r.mage, 'each class its own forms: ' + r.ids + ' / ' + r.mage); same(r.mageLit, 'start,ice', 'the same cards light the same elements as a Mage');
     });
     check('no level asked (AT ANY LEVEL, the owner, 2026-12-20): at level 5 the form of the element it holds a chip of is lit, the others locked by their chip; the Circuit\'s tutorial gift lights each element the Crystal gives, as any class', () => {
@@ -186,10 +186,10 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
             ok(P.cv && P.cv[0] === 0 && P.cv[1] === 0 && P.cv[2] === 1180 && P.cv[3] === 820, 'the canvas: ' + P.cv); ok(+P.z > 60, 'over the roster (z ' + P.z + ')'); same(P.worldDrawn, 0, 'the world drawn under it'); same(P.dlg, true, 'a line waits');
         });
         check('it fills: the empty place first with the follower as it is on the pedestal, a form for each place, none failed; BRAWLER the class lit and marked NOW; the panel says how it works; ACCEPT dim', () => {
-            const s = P.s0; ok(/^start:\+ fire:\w+\+ electric:\w+- ice:maw\+ flux:\w+- core:\w+- toxic:\w+- blossom:\w+- water:\w+- ground:\w+-$/.test(s.places), 'its places, lit by the cards held: ' + s.places);
-            same(s.room.waiting, 0, 'every body made'); same(s.room.failed.length, 0, 'failed: ' + s.room.failed.join()); same(s.room.mini, 9, 'nine forms on the wheel'); same(s.room.start, true, 'the follower as it is'); ok(/^egg_/.test(s.room.shown || ''), 'on the pedestal: ' + s.room.shown);
+            const s = P.s0; ok(/^start:\+ fire:\w+\+ electric:\w+- ice:maw\+ flux:\w+- core:\w+- toxic:\w+- blossom:\w+- water:\w+- ground:\w+- rock:\w+-$/.test(s.places), 'its places, lit by the cards held: ' + s.places);
+            same(s.room.waiting, 0, 'every body made'); same(s.room.failed.length, 0, 'failed: ' + s.room.failed.join()); same(s.room.mini, 10, 'ten forms on the wheel'); same(s.room.start, true, 'the follower as it is'); ok(/^egg_/.test(s.room.shown || ''), 'on the pedestal: ' + s.room.shown);
             same(s.tabs.join(), 'BRAWLERNOW*,MAGE,TECHNICIAN', 'the class tabs'); ok(/TURN THE WHEEL/i.test(s.pane) && /YOUR ENERGY CARDS/.test(s.pane), 'the panel: ' + s.pane.slice(0, 120)); ok(/BASIC ATTACK/.test(s.atkL), 'its attack now beside it: ' + s.atkL); same(s.accOn, false, 'ACCEPT off'); same(s.acc, 'TURN THE WHEEL TO CHOOSE', 'its words');
-            same(P.tags0, 9, 'a tag for each form'); ok(!P.bar, 'no swipe bar, no arrows or dots (the owner: "The swipe info bar is unnecessary")'); ok(s.room.draws > 50, 'drawn: ' + s.room.draws + ' calls');
+            same(P.tags0, 10, 'a tag for each form'); ok(!P.bar, 'no swipe bar, no arrows or dots (the owner: "The swipe info bar is unnecessary")'); ok(s.room.draws > 50, 'drawn: ' + s.room.draws + ' calls');
         });
         check('laid out as draft A: BACK and EVOLVE top left with the class tabs beside them, the panel on the right, ACCEPT under it', () => {
             const L = P.lay; ok(L.back[0] < 30 && L.back[1] < 30, 'BACK: ' + L.back); ok(L.title[0] > L.back[2] && L.title[1] < 30, 'EVOLVE: ' + L.title);
@@ -224,7 +224,7 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         check('MAGE: the wheel holds the Mage forms, ICE kept under the pointer (the RIMESTAR), its bodies made one a frame; ACCEPT says it becomes a Mage; BRAWLER again shows its forms at once (kept)', () => {
             same(P.s3.role, 'sniper', 'the class'); same(P.s3.tabs.join(), 'BRAWLERNOW,MAGE*,TECHNICIAN', 'the tabs'); same(P.s3.shown, 'rimestar', 'ICE kept'); ok(P.s3.room.waiting > 0, 'its bodies waiting at first: ' + P.s3.room.waiting);
             same(P.s3b.room.waiting, 0, 'then made'); same(P.s3b.room.failed.length, 0, 'none failed'); same(P.s3b.acc, "ACCEPT · EVOLVEBECOMES A MAGE · GIVES UP 1 ICE ENERGY CARD · CAN'T BE UNDONE", 'ACCEPT');
-            same(P.backQuick, 0, 'BRAWLER\'s forms the next frame, all at once'); same(P.s4.shown, 'maw', 'the FROST MAW again'); same(P.s4.room.kept, 36, 'every body kept (9 on the wheel and 9 for the pedestal, each class)');
+            same(P.backQuick, 0, 'BRAWLER\'s forms the next frame, all at once'); same(P.s4.shown, 'maw', 'the FROST MAW again'); same(P.s4.room.kept, 40, 'every body kept (10 on the wheel and 10 for the pedestal, each class)');
         });
         check('the arrow keys turn it a place; a swipe to the left turns it on (a place each 150 px) and it settles on a place', () => {
             same(P.keyRight, 1, '→'); ok(P.dragAt > 0.9 && P.dragAt < 1.1, 'a 150 px swipe: ' + P.dragAt); ok(P.dragAim >= 1, 'settled on: ' + P.dragAim);
