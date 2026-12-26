@@ -214,7 +214,7 @@ function cardFanSync(E, html, away) {
     const sq = (typeof _cb !== "undefined" && _cb.squad) || [], live = sq.map(f => f ? (typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.round(f.health || 0)) + ":" + (typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).join("") : "") + "/" + (typeof cardBattleEnergyFresh === "function" ? cardBattleEnergyFresh(f).join("") : "") + ":" + (typeof cardBattleCharged === "function" ? cardBattleCharged(f).map(t => t.tag).join("+") : "") : "").join(",");
     const key = html + "|" + live + "|" + sq.map(f => f && _cfMayReset(f) ? 1 : 0).join("") + "|" + _cf.view + "|" + (typeof innerWidth === "number" ? innerWidth + "x" + innerHeight : "") + "|" + (typeof cubeIsOpen === "function" && cubeIsOpen() ? "open" : "") + (typeof cubePower === "function" ? cubePower() : "") + "|" + _cfRobKey();
     if (typeof uniSync === "function") uniSync();   // (THE UNIFORM BATTLE SCREEN, js/battleui.js: the page's class before the shelf is made and measured)
-    if (_cf.key !== key) { _cf.key = key; _cf.html = html; _cfBuild(html); _cf.costK = null; _cfSquadLean(); _cfBankDock(); }   // (THE ENERGY CONDUIT over the shelf made anew)
+    if (_cf.key !== key && !(typeof uniSlideHeld === "function" && uniSlideHeld())) { _cf.key = key; _cf.html = html; _cfBuild(html); _cf.costK = null; _cfSquadLean(); _cfBankDock(); }   // (THE ENERGY CONDUIT over the shelf made anew)
     _cfCostLight();
     if (typeof uniSync === "function") uniSync();
 }

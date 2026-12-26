@@ -37705,9 +37705,7 @@ function cardBattleResetUnit(f) {
     _cb.popPick = f;
     if (typeof cubeOpenSet === "function")
         cubeOpenSet(false);
-    _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + (typeof uniformOn === "function" && uniformOn() ? " \u00b7 UNDONE" : " \u00b7 RESET") + (too ? too : "") + (en && !(too && typeof uniformOn === "function" && uniformOn()) ? " \u00b7 " + en + " ENERGY " + (!_cbEnNwBack.bank ? "TO YOUR " + _cbEnWhere() : _cbEnNwBack.bank === en ? "TO YOUR BANK" : "TO YOUR " + _cbEnWhere() + " AND BANK") : "") + (!too && n && !(en && typeof uniformOn === "function" && uniformOn()) ? " \u00b7 ITS NEXT ORDER GOES LAST" : ""), until: _cbF() + 120 };
-    _cbRefresh();
-    return true;
+    _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + (typeof uniformOn === "function" && uniformOn() ? " \u00b7 UNDONE" : " \u00b7 RESET") + (too ? too : "") + (en && !(too && typeof uniformOn === "function" && uniformOn()) ? " \u00b7 " + en + " ENERGY " + (!_cbEnNwBack.bank ? "TO YOUR " + _cbEnWhere() : _cbEnNwBack.bank === en ? "TO YOUR BANK" : typeof uniformOn === "function" && uniformOn() ? "BACK" : "TO YOUR " + _cbEnWhere() + " AND BANK") : "") + (!too && n && !(en && typeof uniformOn === "function" && uniformOn()) ? typeof uniformOn === "function" && uniformOn() ? " \u00b7 NEXT ORDER GOES LAST" : " \u00b7 ITS NEXT ORDER GOES LAST" : ""), until: _cbF() + 120 };
 }
 function _cbDropOrder(o) {
     const i = _cb.orders.indexOf(o);
@@ -48100,7 +48098,7 @@ function cardFanSync(E, html, away) {
     const key = html + "|" + live + "|" + sq.map(f => f && _cfMayReset(f) ? 1 : 0).join("") + "|" + _cf.view + "|" + (typeof innerWidth === "number" ? innerWidth + "x" + innerHeight : "") + "|" + (typeof cubeIsOpen === "function" && cubeIsOpen() ? "open" : "") + (typeof cubePower === "function" ? cubePower() : "") + "|" + _cfRobKey();
     if (typeof uniSync === "function")
         uniSync();
-    if (_cf.key !== key) {
+    if (_cf.key !== key && !(typeof uniSlideHeld === "function" && uniSlideHeld())) {
         _cf.key = key;
         _cf.html = html;
         _cfBuild(html);
@@ -50173,6 +50171,8 @@ function _uniUnitFill(box, first, u, foe) {
             _uniPcFit(box);
         return;
     }
+    if (!first && !foe && uniSlideHeld())
+        return;
     if (P)
         P.key = key;
     if (_uniGem)
@@ -50473,15 +50473,18 @@ function _uniGemHold(ev, g, f) {
 function uniSpent(f) { return !!f && typeof _cfMayReset === "function" && _cfMayReset(f) && typeof _cbSpent === "function" && _cbSpent(f); }
 const UNI_SLIDE = { go: 0.62, tile: 84, step: 55, burst: 260 };
 function uniSlideWords() { return '<i class="un-chv" aria-hidden="true"><b></b><b></b><b></b></i>SLIDE TO UNDO'; }
+let _uniSlideAt = 0;
+function uniSlideHeld() { return _uniSlideAt > 0 && Date.now() - _uniSlideAt < 5000; }
 function _uniSlideDrag(ev, move, done) {
     const x0 = ev.clientX, pid = ev.pointerId;
     let dx = 0;
+    _uniSlideAt = Date.now();
     const mine = e => pid === undefined || e.pointerId === pid;
     const mv = e => { if (!mine(e))
-        return; dx = e.clientX - x0; if (e.preventDefault)
+        return; _uniSlideAt = Date.now(); dx = e.clientX - x0; if (e.preventDefault)
         e.preventDefault(); move(dx, e.clientX); }, end = e => { if (!mine(e))
         return; for (const [n, h] of [["pointermove", mv], ["pointerup", end], ["pointercancel", end]])
-        window.removeEventListener(n, h, true); done(e.type === "pointerup" ? dx : 0, e.clientX); };
+        window.removeEventListener(n, h, true); _uniSlideAt = 0; done(e.type === "pointerup" ? dx : 0, e.clientX); };
     for (const [n, h] of [["pointermove", mv], ["pointerup", end], ["pointercancel", end]])
         window.addEventListener(n, h, true);
 }

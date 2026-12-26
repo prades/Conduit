@@ -360,6 +360,7 @@ function _uniUnitFill(box, first, u, foe) {
     const key = [hp, mx, en.join(""), fresh.join(""), K.sec, K.ult, live ? live.face : "", typeof _fxPopSig === "function" ? _fxPopSig(u) : "", may ? 1 : 0, own.map(c => c.kind + (c.ready ? 1 : 0)).join(""), !foe && typeof _cfMayReset === "function" && _cfMayReset(u) ? 1 : 0, !foe && uniSpent(u) ? 1 : 0, P && P.tab ? P.tab : ""].join("|"), blk = _uniUnitEl(u, foe);
     if (blk && blk.classList && !blk.classList.contains("un-sel")) blk.classList.add("un-sel");
     if (!first && P && P.key === key) { const d0 = box.querySelector(".pc-die"); if (d0 && box._unFitH !== d0.offsetHeight) _uniPcFit(box); return; }   // (nothing new to show; its words set again if its panel's size has changed since they were: it is first filled before it has its place)
+    if (!first && !foe && uniSlideHeld()) return;   // (a slide under a finger)
     if (P) P.key = key; if (_uniGem) return;   // (a gem held: nothing made anew under the finger)
     const role = u.isFollower || foe ? (u.role === "sniper" || u.role === "camper" ? u.role : "brawler") : null, fam = typeof diceCoreOf === "function" ? diceCoreOf(u).family : "", k = Math.max(0, Math.min(1, hp / mx)), col = u.element && u.element !== "none" && typeof energyColor === "function" ? energyColor(u.element) : "#8fb4ff";
     if (P && P.el && P.el.style) P.el.style.setProperty("--el", col);
@@ -500,9 +501,11 @@ function _uniGemHold(ev, g, f) {
 function uniSpent(f) { return !!f && typeof _cfMayReset === "function" && _cfMayReset(f) && typeof _cbSpent === "function" && _cbSpent(f); }
 const UNI_SLIDE = { go: 0.62, tile: 84, step: 55, burst: 260 };   // how far along its track the knob must be let go; how far a finger runs across a tile, points; ms between two frames of the flicker; its burst when it is undone
 function uniSlideWords() { return '<i class="un-chv" aria-hidden="true"><b></b><b></b><b></b></i>SLIDE TO UNDO'; }
+let _uniSlideAt = 0;   // when a finger last moved on a slide; 0: none is
+function uniSlideHeld() { return _uniSlideAt > 0 && Date.now() - _uniSlideAt < 5000; }   // a slide under a finger: its tile and its card are not made anew till it is let go (js/cardfan.js cardFanSync too), or the flicker would go with the old one; five seconds still, they are all the same
 function _uniSlideDrag(ev, move, done) {   // a finger from where it was put down: move(dx, x) as it goes, done(dx, x) let go (0 when it was taken away)
-    const x0 = ev.clientX, pid = ev.pointerId; let dx = 0; const mine = e => pid === undefined || e.pointerId === pid;
-    const mv = e => { if (!mine(e)) return; dx = e.clientX - x0; if (e.preventDefault) e.preventDefault(); move(dx, e.clientX); }, end = e => { if (!mine(e)) return; for (const [n, h] of [["pointermove", mv], ["pointerup", end], ["pointercancel", end]]) window.removeEventListener(n, h, true); done(e.type === "pointerup" ? dx : 0, e.clientX); };
+    const x0 = ev.clientX, pid = ev.pointerId; let dx = 0; _uniSlideAt = Date.now(); const mine = e => pid === undefined || e.pointerId === pid;
+    const mv = e => { if (!mine(e)) return; _uniSlideAt = Date.now(); dx = e.clientX - x0; if (e.preventDefault) e.preventDefault(); move(dx, e.clientX); }, end = e => { if (!mine(e)) return; for (const [n, h] of [["pointermove", mv], ["pointerup", end], ["pointercancel", end]]) window.removeEventListener(n, h, true); _uniSlideAt = 0; done(e.type === "pointerup" ? dx : 0, e.clientX); };
     for (const [n, h] of [["pointermove", mv], ["pointerup", end], ["pointercancel", end]]) window.addEventListener(n, h, true);
 }
 // THE DIGITAL FLICKER (the owner, 2026-12-26: "when you slide to unlock it, the actual tile doesn't move. It actually just like has like a digital flicker effect, I guess, as your finger swipes across
