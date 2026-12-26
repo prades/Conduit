@@ -83,7 +83,7 @@ function _fmHex(f, s, px, py) {
     let x = s[0], y = s[1]; const ox = x - px, oy = y - py, L = Math.hypot(ox, oy);
     if (f.wanderRadius && L > 1e-6) { const wx = x + ox / L * FORMATION.loneWolf, wy = y + oy / L * FORMATION.loneWolf; if (_fmOk(px, py, wx, wy)) { x = wx; y = wy; } }
     else if (f.preferGroup) { x = px + ox * (1 - FORMATION.empathetic); y = py + oy * (1 - FORMATION.empathetic); }
-    const h = cardHexStand(x, y, 1.8, (k, m) => hexTaken(f, k) || !_fmOk(px, py, m[0], m[1]) || (typeof healBayAt === "function" && !!healBayAt(m[0], m[1]))); if (!h) return null;   // (never THE HEALING BAY's hexes for its place by you: since 2026-12-12 every area of the floor has its hexes, the Experiment Lab's bay too, js/cardbattle.js _cbRoomTiles)
+    const h = cardHexStand(x, y, 1.8, (k, m) => hexTaken(f, k) || !_fmOk(px, py, m[0], m[1])); if (!h) return null;
     const out = [h[0], h[1]]; out.hex = true; hexClaim(f, h); return out;
 }
 // SETTLING ONTO A HEX (the owner, 2026-11-28, asked whether followers fighting in real time and those patrolling a room they hold should stand on hexes too: "Yes"): in the 3D game a follower

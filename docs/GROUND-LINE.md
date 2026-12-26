@@ -522,7 +522,7 @@ The owner's answers (§3.5): a player first gets GROUND by **beating its robot**
 
 **Picture from the game** (the 3D view with card battles): `../design/evolutions/ground/stage5-brak.jpg`, Brak in the Southwest Storage with its hello and its card, and its DUSTJAW's SINKHOLE on two of your followers in a battle (both ROOTED, 21 to 14 health).
 
-**Tests:** `tests/circuit.js` (BRAK: its room, by the spot, its forms and level, colour, lines, its card, the egg once, GROUND then in packs and the shop, RUBBLE GUARD, saved; the three robots strolling); `tests/cardbattle.js` (QUAKE: the prey not slowed, PIERCE first, DUSTJAW saving and taking the leftover energy, SINKHOLE planned and paid, both hurt and ROOTED with no MOVE, the pit; none in reach, none); `tests/wards.js`, `tests/healbay.js` (three robots).
+**Tests:** `tests/circuit.js` (BRAK: its room, by the spot, its forms and level, colour, lines, its card, the egg once, GROUND then in packs and the shop, RUBBLE GUARD, saved; the three robots strolling); `tests/cardbattle.js` (QUAKE: the prey not slowed, PIERCE first, DUSTJAW saving and taking the leftover energy, SINKHOLE planned and paid, both hurt and ROOTED with no MOVE, the pit; none in reach, none); `tests/wards.js`, `tests/healbay.js` (gone with the healing bay, 2026-12-26) (three robots).
 
 ## 6. Open questions (the owner's)
 1. **The looks** (§3.4): all three are approved (2026-12-11). Still open here: GROUND's colour on icons and cards and its icon: drawn at stage 1 (§2, §5.1), the agent's, to be shown to the owner.

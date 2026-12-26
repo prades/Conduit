@@ -15,7 +15,7 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2026-12-26 — GOO PROXY the lens, and a DRONE
 - **Decision** (the owner): of nine drafts, "GOO PROXY: 1, the Lens"; its species, "GOO PROXY: DRONE" (it was a JELLY); the lens "refracting a crystal that can't be seen. It's like another dimension", no fans; of four characters, THE LITTLE ONES: "That one looks super cool."
 - **Why a DRONE:** the species with the fewest forms (the owner: "Check to see what types of species we need").
-- **Replaces:** the frog (No. 853) and its species of the owner's roster chart. Built in `2026-11-17wm`, `GOO-PROXY-LENS.md`.
+- **Replaces:** the frog (No. 853) and its species of the owner's roster chart. Built in `2026-11-17wp`, `GOO-PROXY-LENS.md`.
 
 ### 2026-12-26 — SUDS a submarine, DIVEPOD a sleek turtle
 - **Context:** the owner: "suds is the scariest thing I've ever seen in my life"; "Dive Pod needs a new, cuter look. He looks kind of generic."
@@ -47,6 +47,14 @@ This is the index for significant approved design and technical decisions. Detai
 - **Decision:** GRINDSTONE the Brawler (Elemental), CAPSTONE the Mage (Golem), AMBERLASH the Technician (Mollusk): their looks, attacks, abilities and Ultimates in words; ROCK's everyday hits put on no status; AMBERLASH plain ROCK, its lightning tongue only its look.
 - **Their looks:** approved the same day as 3D drafts, in blue-grey slate (the interview's warm brown superseded).
 - **Status:** Designed in part; the three and their everyday attacks in the test chamber the same day (above). Source: `ROCK-LINE.md`.
+
+## DECISION: the healing bay removed; HIT and STAND give advice instead of healing (2026-12-26, build `2026-11-17wl`, branch `claude/sharp-meitner-whvn59`)
+- **Context:** since every battle ends with a full heal, nothing was left for the Experiment Lab's healing bay to heal, nor for HIT and STAND, The Underground's healers (designed 2026-12-19, not built). The owner: "Interview me about the healing bay".
+- **Decision** (question boxes, two rounds): **"HEALING BAY: take it out"**, **"BAY'S SPOT: open floor"**. **"HIT AND STAND: after a loss"**, **"rival advice"**, **"you hear them"**, **"the rigged fight"**: their door opens after your first loss in The Underground (JACKPOT's rigged fight counts), you hear them shouting, HIT tells you how to hit harder against whoever beat you and STAND how to survive them.
+- **Alternatives passed over:** the bay a boost pad, a bonding spot or scenery, or run by a nurse robot or by HIT and STAND; HIT and STAND the only healers, fixers before a fight, or dropped; for the spot, the Cold Storage's stairs, a conversion machine, a breeding nest.
+- **Status:** the removal Implemented and Verified (`tests/hexfloor.js`); HIT and STAND Designed in part, nothing built.
+- **Supersedes** the healing bay of 2026-12-11 and 12, and HIT and STAND's healing and their door for a hurt follower of 2026-12-19.
+- **Canonical:** `FACILITY.md`, `COMBAT.md` §10b, `FACILITY-CIRCUIT.md` §0.
 
 ## DECISION: followers are back at full health after every battle (2026-12-26, build `2026-11-17vb`, branch `claude/sharp-meitner-whvn59`)
 - **Context:** a follower knocked out came back at full health at the battle's end (2026-12-06), but one still standing kept its wounds, so surviving hurt was worse than falling.

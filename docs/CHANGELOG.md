@@ -4,14 +4,29 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### Build `2026-11-17wm` · branch `claude/element-chart` (over main's `2026-11-17wk`) · GOO PROXY, THE LENS, AND A DRONE
+### Build `2026-11-17wp` · branch `claude/element-chart` (over main's `2026-11-17wo`; stamped `wm` on the branch first) · GOO PROXY, THE LENS, AND A DRONE
 - **The ask** (the owner): "Take a stab at the Goo proxy."; "Check to see what types of species we need."; "I want to look like it's refracting a crystal that can't be seen. It's like another dimension."; "he needs to have a little bit more to him. To his character"; by question box "GOO PROXY: 1, the Lens" and "GOO PROXY: DRONE"; of four characters, "4": "That one looks super cool."
 - **Changed, its look** (`design/evolutions/forms48.js` No. 963, in place of the frog, No. 853; `GOO-PROXY-LENS.md`): a black ring that is a window on another place, its ball of goo and diamond eye inside a crystal never drawn, seen only by what it bends; three little windows float with it, the same eye in each. Its 2D sheet, its goo copy's sheet, its Bible, Ultimate and catalog pictures made again.
 - **Changed, its motions** (`view3d/attacks_flux.js`; the agent's, provisional): it tilts and spins, no longer squashes; PROXY SWARM's copies are its lens in violet goo without the little ones.
 - **Changed, its species** (`js/cards.js`, `js/dicecore.js`): a DRONE, not a JELLY: the twelve-sided die; weak to Crushing and Elemental (not Slashing and Elemental), resisting Piercing and Projectile (not Crushing and Projectile); no Instinct tick for being pushed; DRONE's species cards, not JELLY's. The robots' GOO PROXIES too.
 - **Tests changed:** `cards`, `dicecore` (the species' counts), `fx3d`, `damage` (words), `series2` (they used it as a jelly, or as the frog).
-- **Verified:** CHECKS
+- **Verified:** seen in the game's 3D view on the catalog's stage: standing, its hit, PHASE FIELD, PROXY SWARM (PHASE SWAP not looked at); the full run on `wm` with main's `wk`: 150 suites, all passing (the first run found two species counts in the tests, now right); the full run again on this build before it went to main.
 - **Open:** its attack card picture still shows the frog; its speed on a real iPad (`OPEN-QUESTIONS.md`).
+
+### Build `2026-11-17wo` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17wl` (first stamped `wk` over main's `wj`, then `wn` over main's `wk`: not main's `wk`, the FIRE cards redone; on main, the owner, 2026-12-26: "Push") · THE TUTORIAL'S REDESIGN, BATTLE 2
+- **The owner** (of the draft of sixteen lessons): "Looks good"; "Lend a small teaching deck"; "Locked in battle 1, freer after".
+- **Built:** the Circuit's tutorial's second battle is dealt from the Crystal's lent deck (HEAVY BLOW, GUARD BREAK, PERFECT BLOCK, FOCUS and energy) and teaches by goals: two orders; a MODIFY card on an attack; a name over the hand tapped; an energy card stored in the bank; in round 3 the dice, with the Instinct line; then the finish. Each goal's line goes when it is met and the next comes at once; nothing is refused. `FACILITY-CIRCUIT.md` §0.T.
+- **The agent's, to approve:** how many of each lent card; the lesson's hand topped up so its card can be paid for; the finish at round 7 at the latest.
+- **Not built:** lesson 7, UNDO.
+- **Verified:** `circuittutorial` (46 checks, four runs); battle 2 played through in a real browser on the uniform screen, a real tap on a bracket and on a follower's tile, the dice roll's show closed: every lesson in order, the finish in round 4, no error (three plays). Merged with main's `2026-11-17wj`: 19 suites the two touch, all passing; the full run (commit `94911000`, 149 suites): 148 passing; `arenabots` failed its now-and-then check once ("QUAKE once at 3": two given; `OPEN-QUESTIONS.md`), then passed 8 of 8. After that run one more change, the sets' lesson drawing an energy card when your hand has none: `circuittutorial` three runs, `bundle`, passing. Then main's `2026-11-17wk` (the FIRE cards redone) merged in and the build stamped `wn` (21 suites, all passing; main moved before the push), then main's `wl` (the healing bay taken out) and the build stamped `wo`: the suites they touch run before the push, the full run on `wo` after it (recorded below when done). **Not verified:** on an iPad; by a person.
+
+### Build `2026-11-17wl` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17wk`; stamped `vw`, `vz` and `wk` on the branch first) · THE HEALING BAY TAKEN OUT
+- **The owner:** "Interview me about the healing bay", then in question boxes **"HEALING BAY: take it out"** and **"BAY'S SPOT: open floor"**. Every battle ends with a full heal (build `2026-11-17vb`), so the bay had nothing left to heal.
+- **Removed:** the Mend Halo in the Experiment Lab's bay, its heal, the hurt followers walking to it, and the robots' rule to keep off it (a robot asks for a battle there as anywhere now). Its seven hexes are open floor now; nothing else of the floor moved. The other places that heal (serum pools, SEEDFALL, REEF, a BLOOM follower) are as they were.
+- **Old saves** load as before: one saved standing on the bay starts there, on the floor.
+- **Code:** `js/npc.js`, `js/circuit.js`, `js/formation.js`, `js/facility.js` and `js/facilityplay.js` (a prop walked on: made only for the bay), `js/propsprites.js`, `design/maps/hex-ground-floor/furnishing.py`; its model and sheet deleted, its three drafts kept.
+- **HIT and STAND,** The Underground's two healers (designed, not built), are redesigned on paper: their door opens after your first loss down there, and they argue over how you win the rematch (`FACILITY-CIRCUIT.md` §0).
+- **Tests:** `tests/hexfloor.js` (the bay gone, its hexes floor with nothing on them, an old save on its spot); `tests/healbay.js` retired; `tests/cover.js`' count one fewer. Not seen on an iPad.
 
 ### Build `2026-11-17wk` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17wj`) · FIRE CARDS, REDONE: BURN, AND THREE WAYS TO PLAY ONE
 - **The owner:** "build Fire", of the agent's list (`CARD-REDESIGN.md` §6.1).
@@ -36,6 +51,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Not built:** lesson 7, UNDO (it waits on the undo button, another agent's); battle 2's lessons 9 to 16.
 - **To approve:** the Crystal's line after the energy card for a follower not evolved (its second attack is free, so the approved line about the 2ND mark would be untrue of it).
 - **Verified:** `circuittutorial` (44 checks, three runs), and the first battle opened on the uniform screen in a real browser: the strip, the pick, the lines in order, no error. **Not verified:** on an iPad; by a person.
+- **After the push** (commit `52a4516a`), the full run, 149 suites: 148 passing; `cardbattle` failed one check once (THE ROBOTS ROLL THEIR OWN INTELLIGENCE, "its prey walked out of its reach before its slot [...] its bite made from where it stands and missed"), then passed 8 of 8 runs on this build and 8 of 8 on main as it was before (`5e37e8a2`): a now-and-then failure in a check this change does not touch (noted in `OPEN-QUESTIONS.md`).
 
 ### Build `2026-11-17wf` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17wc`) · THE TUTORIAL DOES NOT PICK YOUR FOLLOWER
 - **The owner:** "No, the tutorial should not take the follower for you. You get to pick it."

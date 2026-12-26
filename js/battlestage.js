@@ -32,7 +32,7 @@ const BATTLE_STAGE = {
     gap: 0.7,                    // tiles of floor kept clear between the field's hexes and a piece's outline
     fieldR: 4.6,                 // tiles from the field's middle to its outermost edge (the corner hexes' middles at 4, and half a hex past them)
     big: 3.4,                    // tiles: a piece longer than this is not brought (the grand stair, a wall of shelving)
-    skip: /^(grandstair|cascadewall|river|pool|gate|boss_gate|hazard_|crystal|test_chamber|healbay|mech_bay)/,   // kinds never brought: the floor's set pieces and water, a flask that goes off, the machines with a station
+    skip: /^(grandstair|cascadewall|river|pool|gate|boss_gate|hazard_|crystal|test_chamber|mech_bay)/,   // kinds never brought: the floor's set pieces and water, a flask that goes off, the machines with a station
     // THE ROUND COURT (the owner, 2026-12-18, of the arena: "it steps down into the circular court during the battle"; docs/BATTLE-STAGE.md §4b): a battle started in the arena is fought on a round
     // court sunk under a round rim. `court`: tiles from the field's middle to the court's edge, the foot of the first ring step (the field's hexes end at fieldR, inside it); `steps` ring steps up from
     // it, `step` tiles apart and `rise` tiles of height each (as a level's height is, js/facilitymap.js), the last one's top the rim, where the arena's lamps and boulders stand round the circle.
