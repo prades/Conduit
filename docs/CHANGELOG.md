@@ -4,15 +4,25 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### Build `2026-11-17wl` · branch `claude/friendly-thompson-w581x0` merged with main's `2026-11-17wj` (first stamped `wi` over `wh`, never on main) · UNDO ON THE BATTLE SCREEN
+### Build `2026-11-17wn` · branch `claude/friendly-thompson-w581x0` merged with main's `2026-11-17wk` (first stamped `wi` over `wh`, then `wl` over `wj`, never on main) · UNDO ON THE BATTLE SCREEN
 - **The owner:** "Whenever you want to undo an action, I don't see that option available. Undo the energy that went onto a follower, that type of thing."
 - **An UNDO button** beside FORFEIT and END TURN takes back the last thing you did, one press at a time, back to the start of your round: energy put on a follower (back to your hand, or to the bank if it came from there), an order with what paid for it, a tactic card waiting on a follower, energy stored in the bank or taken out, energy slid along its row, a card marked for the discard. A card that did its work the moment it was played (a TEAM card, one of the cube's options, PACE TRADE) stays: said once, and the next press goes on to what came before it.
 - **What hung on it comes back too** (the owner: "you undo the first ordered follower, it undoes all of them. That interacted with that follower or moved in their spot"): whoever moved into its spot, whoever moved into theirs, an order aimed at it, one paid with energy it lent. The rest of your plan stays.
 - **END TURN is yours to press** (the owner, asked: "Wait for END TURN"): the round no longer plays out by itself on the last order, so the last one can be taken back too. The banner says PRESS END TURN.
 - **A finished creature goes grey** (its health and energy stay in colour) **and says SLIDE TO UNDO**: on its tile, run a finger across it; on its open card, draw the slide at its foot to the left. The tile itself stays where it is: a digital flicker follows your finger over it, and the colours come back through it as you go.
 - **Fixed with it:** undoing or resetting a follower sends energy that came from the bank back to the bank (it went to the hand).
+- **With `wk`'s Fire cards:** a card played CHEAP or OVERLOADED, or burned by FEED THE FIRE, comes back out of the burn pile when you UNDO; pressed while FEED THE FIRE or ASH LEDGER waits for a card to burn, UNDO puts it away (`tests/burn.js`).
 - Only the uniform battle screen (the players') has any of it; the screen before it plays as it did. No save changed.
 - `js/cardbattle.js`, `js/battleui.js`, `js/cardfan.js`, `js/cubeoptions.js`, `game.html`; `tests/cardbattle.js`, `tests/uniform.js`; `INSTINCT-BATTLES.md` §9.19b, `UI-STYLE.md`, `DECK-ECONOMY.md` §5b.
+
+### Build `2026-11-17wk` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17wj`) · FIRE CARDS, REDONE: BURN, AND THREE WAYS TO PLAY ONE
+- **The owner:** "build Fire", of the agent's list (`CARD-REDESIGN.md` §6.1).
+- **Three ways to play a Fire card**, picked on three buttons beside the card you tap: NORMAL (to the discard pile), CHEAP (1 energy less, burned), OVERLOADED (full price, stronger, burned). A burned card is gone until the next battle; the number of them stands on DISC, and a tap there lists them.
+- **FLASHPOINT** also burns a card off the top of the enemy's deck for each enemy on fire. **New:** FEED THE FIRE (burn a card of your hand for a harder hit) and NOTHING LEFT TO LOSE (harder for each card you have burned), both GRUDGE HEAVY's with pictures of their own, in the shop and the packs. **Out:** ADRENALINE, its copies paid back in shards.
+- **The robots** play by the same rules; the Fire Carrier has the new cards from its second stage.
+- **The agent's, PROVISIONAL:** how much stronger OVERLOADED is on each card, the buttons' look and words, which way a robot picks, the Fire Carrier's decks.
+- **Known:** nothing brings cards back from the discard pile yet, so burning costs little today.
+- **Verified:** the full run (150 suites, 18.6 min): 149 passing, one failing (`cardface`: FLASHPOINT's words a line too long for its face); the words shortened and the suites they touch run again, all passing. The buttons, FEED THE FIRE and the burned cards seen in Chromium at 1180 x 820 and 820 x 1180. **Not verified:** on an iPad; a whole battle played by a person.
 
 ### Build `2026-11-17wj` · branch `claude/element-chart` (over main's `2026-11-17wh`) · SUDS A SUBMARINE, DIVEPOD A TURTLE
 - **The ask** (the owner, 2026-12-26): "suds is the scariest thing I've ever seen in my life [...] he needs to look like something from Magic School Bus, like a cool submarine"; "fix Dive Pod. Dive Pod needs a new, cuter look".

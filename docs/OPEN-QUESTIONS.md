@@ -158,10 +158,16 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
-## UNDO on the battle screen (2026-12-26, build `2026-11-17wl`; `INSTINCT-BATTLES.md` §9.19b)
+## UNDO on the battle screen (2026-12-26, build `2026-11-17wn`; `INSTINCT-BATTLES.md` §9.19b)
 1. A card that does its work the moment it is played (a TEAM card, PACE TRADE, ASH LEDGER, a cube option) stays when you UNDO: the agent's, provisional. Should any of them be undoable?
 2. What comes back with an undone order (one aimed at it or its hex, a MOVE onto or through a hex it stays on, energy it lent, its FIELD RIG's price): the agent's reading of "interacted with that follower or moved in their spot", provisional.
 3. The Circuit tutorial's lesson 7, UNDO (`FACILITY-CIRCUIT.md` §0.T), waited on this button, named UNDO as its approved lines say: it can be built now.
+
+## FIRE's cards and BURN (2026-12-26, build `2026-11-17wk`; `CARD-REDESIGN.md` §6.1)
+1. **Is burning worth weighing?** Nothing brings a card back from the discard pile yet, so OVERLOADED is nearly always better than NORMAL at the same price. It gets its weight with the cards that recycle, or by a price of its own. To see in play.
+2. **OVERLOADED's strengths** (the agent's, one a card).
+3. **What counts as a Fire card for FEED THE FIRE:** today any card with the fire symbol, FIRE energy, HEAVY BLOW and GUARD BREAK among them.
+4. **FLASHPOINT burning your deck** when a robot plays it: too harsh, or right?
 
 ## THE HEALING BAY, now that every battle ends with a full heal (2026-12-26, build `2026-11-17vb`; `COMBAT.md` §10b, `INSTINCT-BATTLES.md` rule 31)
 1. **What is the bay for?** Followers are whole after every battle, and in the players' game nothing found hurts one outside a battle (only a fight in real time, the fallback where the 3D view fails). Its rules are unchanged. Keep it as it is, give it another job, or take it out: the owner's.

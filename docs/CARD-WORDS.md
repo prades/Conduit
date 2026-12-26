@@ -82,7 +82,7 @@ First mock-ups: `../design/cards/wording/pop-attune.jpg`, `pop-mark.jpg`, `pairs
 | CHARGE | That attack: ×1.5 damage if it moved this round or the last. | This attack: +50% damage if it moved this round or last round. |
 | BREAKTHROUGH | That attack: PUSH the enemy 1 hex; it steps into the hex left. | This attack: PUSH the enemy 1 hex. It steps into the hex they left. |
 | INFERNO LASH | That attack: all fire; each enemy hit is BURNING 2 turns. | This attack: all fire damage. Each enemy hit is BURNING for 2 turns. |
-| FLASHPOINT | On a BURNING enemy: SHREDDED 2 turns; those beside it are BURNING too. | On a BURNING enemy: SHREDDED for 2 turns. BURNING spreads beside them. |
+| FLASHPOINT (changed 2026-12-26: it also burns cards off their deck, `CARD-REDESIGN.md` §6.1) | On a BURNING enemy: SHREDDED 2 turns; those beside it are BURNING too. | On a BURNING enemy: SHREDDED for 2 turns. BURNING spreads beside them. |
 | ATTUNE | That attack: it carries its element, any class, and counts toward its combo. | This attack: mostly its own element, so it is harder to BLOCK. |
 | DISCHARGE | That attack: +½ the blow for each energy on it, each in that energy's element. | This attack: each energy on it adds half the hit, in that energy's element. |
 | BACKLASH | That attack: ×2 damage if it was hit this round or the last. | This attack: double damage if an enemy hit it this round or last round. |
@@ -154,7 +154,7 @@ First mock-ups: `../design/cards/wording/pop-attune.jpg`, `pop-mark.jpg`, `pairs
 | Card | Before | Now |
 |---|---|---|
 | QUICK STEP | It gets two roster tiles this round, 1ST and 2ND: an order on each. | Give it 2 orders this round, not 1. |
-| ADRENALINE | It gets two roster tiles this round, 1ST and 2ND: an order on each. | Give it 2 orders this round, not 1. |
+| ADRENALINE (cut 2026-12-26) | It gets two roster tiles this round, 1ST and 2ND: an order on each. | Give it 2 orders this round, not 1. |
 | DOUBLE TIME | It gets two roster tiles this round, 1ST and 2ND. The 2ND order costs no energy. | Give it 2 orders this round, not 1. The 2nd costs no energy. |
 | ALL-NIGHTER | It acts twice this round. The second order costs no energy. | Give it 2 orders this round, not 1. The 2nd costs no energy. |
 
