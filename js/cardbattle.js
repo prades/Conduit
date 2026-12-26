@@ -2960,6 +2960,7 @@ for (const k of ["embercowl:hexfire", "maw:chomp", "hammerslug:shell_guard", "th
     "igloo:skate_charge", "rimestar:icicle_volley", "electroskink:zigzag_dash", "thermite:magma_vent", "mimic:rift_impale", "hornshell:echo_pulse", "staticorb:static_rush", "gooproxy:phase_swap", "gooproxy:phase_field",
     "shrub:briar_sweep", "sundew:sweet_scent", "rotshard:rotten_decoy", "jellyram:wobble_slam", "blightspider:venom_bite", "hovershell:shock_zap",
     "grindstone:breathe_in", "capstone:stone_ring", "amberlash:tongue_grab",
+    "hydrastone:whirlpool", "tidestrider:bolt_barrage", "dustjaw:from_under", "adobe:boulder", "dustfeeler:tunnel",
     "blightspider:toxic_thread", "thermite:thermal_vent", "hovershell:ion_orb", "igloo:glacier_wall", "hammerslug:goo_roll", "coralcrab:taproot", "divepod:murk"]) CARD_BATTLE_ART[k] = "img/cards/attack/" + k.replace(":", "_") + ".png";
 function _cbArt(f, id) { const p = f && id ? CARD_BATTLE_ART[f.evolved + ":" + id] || (typeof techSecondOld === "function" && techSecondOld(id) ? CARD_BATTLE_ART[f.evolved + ":" + techSecondOld(id)] : null) : null;   /* (a Technician's new Secondary: the old attack's picture until its own, js/techsecond.js) */ return p ? (typeof imgSrc === "function" ? imgSrc(p) : p) : null; }
 // THE BASIC ATTACK CARDS' PICTURES (ATTACK-CARD-ART.md §2b and §4, 2026-11-18 and 2026-11-23; CARD-BATTLES.md §2.42). The owner, 2026-11-17: "Have one for each attack type in each element and we
@@ -5310,12 +5311,12 @@ function _cbDragStart(ev) {
     if (!card || !f || !T || T.who !== "you" || !card.classList.contains("ready")) return;
     ev.preventDefault(); ev.stopPropagation(); _cbDragCancel(); _cb.sel = null;   // (a card picked up: the follower picked to move put down)
     // (the owner, 2026-11-17: "the cards that get dragged need to get smaller and tile sized": picked up, it shrinks to a floor tile as the picture shows one, under the finger)
-    const r = card.getBoundingClientRect(), g = card.cloneNode(true), t = _cbTilePx(), w = orb ? Math.round(t * 0.7) : t, h = orb ? w : Math.round(t * 1.3); g.classList.add(orb ? "cbk-ghost" : "cb-ghost");   // (an orb of the bank: picked up, a glowing orb)
+    const r = card.getBoundingClientRect(), g = card.cloneNode(true), t = _cbTilePx(), ball = typeof cardOrbGhost === "function" && cardOrbGhost(g, f, card.dataset.kind, card.dataset.id || null, card, t), w = orb && !ball ? Math.round(t * 0.7) : t, h = orb || ball ? w : Math.round(t * 1.3); if (!ball) g.classList.add(orb ? "cbk-ghost" : "cb-ghost");   // (ball: on the uniform screen a spark ball with its name round it, js/cardorb.js) (an orb of the bank: picked up, a glowing orb)
     g.style.cssText = "position:fixed;left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;z-index:70;pointer-events:none;--k:" + (card.style.getPropertyValue ? card.style.getPropertyValue("--k") : "");
     const shrink = () => { const D = _cbDrag; if (!D || D.g !== g) return; g.style.left = (ev.clientX - w / 2) + "px"; g.style.top = (ev.clientY - h - CARD_BATTLE.dragUp) + "px"; g.style.width = w + "px"; g.style.height = h + "px"; };
     if (typeof requestAnimationFrame === "function") requestAnimationFrame(shrink); else setTimeout(shrink, 0);   // (it is seen shrinking from the card to a tile)
     (_cbEls.scr || document.body).appendChild(g); card.classList.add("lifted");   // (in the battle screen, so it keeps the card's look)
-    _cbDrag = { f, kind: card.dataset.kind, id: card.dataset.id || null, g, card, dx: w / 2, dy: h / 2, up: h / 2 + CARD_BATTLE.dragUp, foe: null, aim: null, col: (card.style.getPropertyValue ? card.style.getPropertyValue("--k") : "") || "#19e6c1" };
+    _cbDrag = { f, kind: card.dataset.kind, id: card.dataset.id || null, g, card, ball, dx: w / 2, dy: h / 2, up: h / 2 + CARD_BATTLE.dragUp, foe: null, aim: null, col: (card.style.getPropertyValue ? card.style.getPropertyValue("--k") : "") || "#19e6c1" };
     _cbDrag.pid = ev.pointerId; _cbDrag.bank = !!(card.getAttribute && card.getAttribute("data-from") === "bank");   /* (a gem of THE ENERGY BANK AS STORAGE) */ if (typeof cardFanDragged === "function") cardFanDragged();   // (A CARD DRAGGED: the hand slides down out of the fight, js/cardfan.js)
     if (typeof window !== "undefined" && window.addEventListener) { window.addEventListener("pointermove", _cbDragMove, true); window.addEventListener("pointerup", _cbDragEnd, true); window.addEventListener("pointercancel", _cbDragCancel, true); }
 }
@@ -5403,14 +5404,14 @@ function _cbTilePx() {
     try { const r = canvas.getBoundingClientRect(), k = r.width / (canvas.width || 1), L = cardBattleLift(_cb.cx, _cb.cy), a = V.screenOf(_cb.cx, _cb.cy, L), b = V.screenOf(_cb.cx + 1, _cb.cy, L), c = V.screenOf(_cb.cx, _cb.cy + 1, L);
         const px = Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(c[0] - a[0], c[1] - a[1])) * k; return Number.isFinite(px) ? Math.max(44, Math.min(72, Math.round(px * 0.8))) : CARD_BATTLE.tileCard; } catch (e) { return CARD_BATTLE.tileCard; }
 }
-function _cbDragFoe(ev) {
+function _cbDragFoe(ev, near) {   // (near: only this close to its body, of a hex's width on the screen, not `pick`)
     if (typeof uniFoeHeld === "function") { const u = uniFoeHeld(ev); if (u) return _cbFoeOk(u) ? u : null; }   // (over its card, on the uniform screen: that one, not one behind the card; js/battleui.js)
     if (typeof toCanvas !== "function") return null;
     const p = toCanvas(ev.clientX, ev.clientY), V = typeof VIEW3D !== "undefined" && VIEW3D.showing && VIEW3D.view && typeof VIEW3D.view.screenOf === "function" ? VIEW3D.view : null;
     if (V) {
-        const r = typeof canvas !== "undefined" && canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.width ? canvas.width / r.width : 1, R = CARD_BATTLE.pick * k;
+        const r = typeof canvas !== "undefined" && canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.width ? canvas.width / r.width : 1, R = near ? near * _cbTilePx() / 0.8 * k : CARD_BATTLE.pick * k;
         let best = null, bd = Infinity;
-        for (const a of _cb.foes) { if (!_cbFoeOk(a)) continue; let q; try { q = V.screenOf(a.x, a.y, cardBattleLift(a.x, a.y) + CARD_BATTLE.pickH); } catch (e) { continue; } const d = Math.hypot(q[0] - p[0], q[1] - p[1]) - (a.bodyR || 0) * 40 * k; if (d < R && d < bd) { bd = d; best = a; } }
+        for (const a of _cb.foes) { if (!_cbFoeOk(a)) continue; let q; try { q = V.screenOf(a.x, a.y, cardBattleLift(a.x, a.y) + CARD_BATTLE.pickH); } catch (e) { continue; } const d = Math.hypot(q[0] - p[0], q[1] - p[1]) - (near ? 0 : (a.bodyR || 0) * 40 * k); if (d < R && d < bd) { bd = d; best = a; } }
         return best;
     }
     if (typeof findEnemyAtScreen !== "function") return null;
@@ -5464,7 +5465,8 @@ function _cbDragAim(D, ev) {
     if (_cbOverBand(ev)) { D.foe = null; return null; }
     if (D.kind === "option" && typeof CUBE_OPTIONS !== "undefined" && CUBE_OPTIONS[D.id]) { const aim = CUBE_OPTIONS[D.id].aim; if (aim === "ally") { D.foe = null; D.ally = _cbDragAlly(ev); return D.ally; } D.foe = aim === "foe" ? (_cbDragFoe(ev) || _cbFoeOnTileAt(ev)) : null; return aim === "foe" ? (D.foe || true) : true; }   /* (THE CUBE'S OPTIONS: on one of yours, on an enemy (let go elsewhere: the nearest), or anywhere) */
     if (D.kind === "conduit") { D.foe = null; D.ally = _cbDragAlly(ev); return D.ally; }   /* (a Conduit card is let go on one of yours: its hex lit) */   // (back over the cards: nothing aimed, no square lit)
-    const foe = _cbDragFoe(ev) || _cbFoeOnTileAt(ev), def = D.kind !== "walk" && typeof cardShapeDef === "function" ? cardShapeDef(D.f, D.kind === "chance" ? "basic" : D.kind, D.kind === "chance" ? null : D.id) : null, k = D.kind === "walk" ? "tile" : def ? cardShapeAim(def) : "foe";
+    let foe = _cbDragFoe(ev) || _cbFoeOnTileAt(ev); const def = D.kind !== "walk" && typeof cardShapeDef === "function" ? cardShapeDef(D.f, D.kind === "chance" ? "basic" : D.kind, D.kind === "chance" ? null : D.id) : null, k = D.kind === "walk" ? "tile" : def ? cardShapeAim(def) : "foe";
+    if (k === "tile") foe = D.kind === "walk" ? null : _cbFoeOnTileAt(ev) || _cbDragFoe(ev, 0.45);   /* (THE HEX UNDER THE FINGER, the owner, 2026-12-26: a card let go on a hex takes the one under the finger. An enemy within `pick` of it, nearly a hex off, drew the light onto its own: a MOVE card never now, a blast only over the enemy's hex or its body) */
     if (D.kind === "basic" && !foe) { const fl = _cbDragFlask(ev, D.f); if (fl) { D.foe = fl; return fl; } }   /* (A FLASK IN A BATTLE: a Mage's basic card over an explosive flask, cardBattleFlask) */
     const CC = D.kind === "chance" ? CARD_CHANCE[D.id] : null; if (CC && CC.target && cardBattleDeckOn()) { D.foe = foe; return foe; }   /* (a tactic card on one enemy, step 5: the enemy under the finger) */
     const guardCard = D.kind === "block" || D.kind === "shuffle" || (CC && (CC.self || CC.all));
@@ -5532,12 +5534,12 @@ function _cbTellShow(D, ev) {
     if (D.onto && D.ontoWhy) P = { text: D.ontoWhy, ok: "no" };   // (the follower it is over cannot take it: why, in red as its plate and hex)
     { const cw = typeof cardFanCostWords === "function" ? cardFanCostWords(D) : ""; let ce = D.costEl;   // (THE COST, LIT: what it would take and from where, under the line, js/cardfan.js)
       if (cw && !ce && typeof document !== "undefined") { ce = D.costEl = document.createElement("div"); ce.className = "cb-cost"; (_cbEls.scr || document.body).appendChild(ce); }
-      if (ce) { ce.style.display = cw ? "" : "none"; if (cw) { if (ce.textContent !== cw) ce.textContent = cw; ce.style.left = _cbTellX(ce, ev.clientX) + "px"; ce.style.top = (ev.clientY - D.dy * 2 - (CARD_BATTLE.dragUp || 0) - 4) + "px"; } } }
+      if (ce) { ce.style.display = cw ? "" : "none"; if (cw) { if (ce.textContent !== cw) ce.textContent = cw; ce.style.left = _cbTellX(ce, ev.clientX) + "px"; ce.style.top = (ev.clientY - D.dy * 2 - (CARD_BATTLE.dragUp || 0) - (D.ball ? 32 : 4)) + "px"; } } }   // (over a spark ball, not on it)
     let el = D.tell; if (!P) { if (el) el.style.display = "none"; D.tellP = null; return; }
     if (!el && typeof document !== "undefined") { el = D.tell = document.createElement("div"); el.className = "cb-tell"; (_cbEls.scr || document.body).appendChild(el); }
     if (!el) return; D.tellP = P;
     if (el.textContent !== P.text) el.textContent = P.text; el.style.display = ""; el.style.setProperty && el.style.setProperty("--t", CARD_BATTLE_TELL[P.ok] || "#fff");
-    el.style.left = _cbTellX(el, ev.clientX) + "px"; el.style.top = (ev.clientY - D.dy * 2 - (CARD_BATTLE.dragUp || 0) - 8) + "px";
+    el.style.left = _cbTellX(el, ev.clientX) + "px"; el.style.top = (ev.clientY - D.dy * 2 - (CARD_BATTLE.dragUp || 0) - (!D.ball ? 8 : D.costEl && D.costEl.style.display !== "none" ? 36 : 10)) + "px";
 }
 function _cbTellX(el, x) { const w = el.offsetWidth || 0, W = typeof innerWidth === "number" ? innerWidth : 1024; return w ? Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, x)) : x; }   // (its middle over the finger, kept on the screen: over the squad's plates at the left edge it was cut, 2026-12-19)
 // THE FOLLOWER A CARD GOES ONTO, LIT (the owner, 2026-12-18: "whenever you're applying the cards, like modify and everything, or the energy cards to the followers [...] you move the card
@@ -5570,11 +5572,24 @@ function _cbOntoMark(f, ok) {
 }
 function _cbOverStore(ev) { const b = typeof document !== "undefined" && document.getElementById ? document.getElementById("cbBank") : null, r = b && !b.hidden && b.getBoundingClientRect ? b.getBoundingClientRect() : null; return !!r && r.width > 0 && ev.clientX >= r.left - 10 && ev.clientX <= r.right + 10 && ev.clientY >= r.top - 12 && ev.clientY <= r.bottom + 10; }   // (the finger over THE ENERGY BANK)
 function cardBattleOnto() { const D = _cbDrag; return D && D.onto ? { f: D.onto, ok: !D.ontoWhy, why: D.ontoWhy || null } : null; }   // (js/cardshapes.js draws its hex; the tests read it)
+// THE CREATURE PICKED UP (the owner, 2026-12-26: "for the movement, you actually pick up the character model either from your hand cards or the movement card, or by picking up the creature and dragging
+// him"): while a MOVE is dragged over the fight, from its MOVE card, its plate or the creature itself on the floor, what follows the finger is the creature's own 3D body, lifted off its hex
+// (view3d/gameview.js heldAt); over the hand it is the ball or the plate's picture, as before. Let go, it goes back to its hex (the round plays the walk) and its glass copy stays on the hex chosen (THE MOVE
+// PREVIEW). Only where the 3D view draws its body. { u, x, y }: whom, and the point of the floor under the finger now; null when no one is held
+function _cbHoldSet(D, ev) {
+    const V = D.kind === "walk" && !_cbOverBand(ev) && typeof VIEW3D !== "undefined" && VIEW3D.showing && VIEW3D.view && typeof VIEW3D.view.holds === "function" ? VIEW3D.view : null, on = !!V && typeof toCanvas === "function" && V.holds(D.f);
+    D.at = on ? toCanvas(ev.clientX, ev.clientY) : null; if (D.held !== on) { D.held = on; D.g.style.visibility = on ? "hidden" : ""; }
+}
+function cardBattleHeld() {
+    const D = _cbDrag; if (!D || !D.at || !D.held || typeof _csFloorAt !== "function" || typeof VIEW3D === "undefined" || !VIEW3D.view) return null;
+    const w = _csFloorAt([D.f.x, D.f.y], D.at[0], D.at[1], (x, y, L) => VIEW3D.view.screenNow(x, y, L)); return w && Number.isFinite(w[0]) && Number.isFinite(w[1]) ? { u: D.f, x: w[0], y: w[1] } : null;   // (reckoned as it is drawn: the camera may still be moving)
+}
 function _cbDragMove(ev) {
     const D = _cbDrag; if (!D || (D.pid !== undefined && ev.pointerId !== D.pid)) return; ev.preventDefault(); ev.stopPropagation();
     D.g.style.left = (ev.clientX - D.dx) + "px"; D.g.style.top = (ev.clientY - D.dy - (D.up || 0)) + "px";   /* (it rides just above the finger: the enemy and its lit square under the finger stay in sight) */ D.g.style.width = (D.dx * 2) + "px"; D.g.style.height = (D.dy * 2) + "px";
     D.aim = _cbDragAim(D, ev); D.g.classList.toggle("on", !!D.aim);   // (its squares are lit while it is over the fight: js/cardshapes.js cardShapeDraw)
     if (D.kind === "chance" && typeof cardFanTargets === "function") { const o = _cbOverBand(ev) ? _cbChipAlly(ev) : (_cbDragFoe(ev) || _cbFoeOnTileAt(ev)) ? null : _cbDragAlly(ev); if (o) cardFanTargets(o); }   // (A MODIFY CARD'S ATTACKS: those of the follower it is held over rise, to be let go on: js/cardfan.js)
+    _cbHoldSet(D, ev);   // (a MOVE: the creature itself in hand)
     _cbOntoSet(D, ev);   // (the follower it would go onto: its plate and its hex lit, gold or red)
     _cbTellShow(D, ev);   // (what letting go here does, said over the card)
 }

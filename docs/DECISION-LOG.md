@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-26 — A dragged card is a spark ball, and a MOVE picks up the creature itself
+- **Decision** (the owner): a dragged card "should not be a card because it ends up being two big and covers up a lot [...] a kind of translucent digital ball"; of four drafts of its words, D, wrapped round its side. Passed over: curved over the top, a ring round the middle, a tag beside it.
+- **Decision** (the owner): "for the movement, you actually pick up the character model either from your hand cards or the movement card, or by picking up the creature and dragging him."
+- **Supersedes:** the small copy of the card under the finger; the plate's flat picture under the finger over the fight (`2026-11-17gq`). **Canonical:** `UI-STYLE.md`, What you drag in a battle; `CHANGELOG.md`.
+
 ### 2026-12-26 — AMBERLASH slithers as a snake does; the Technicians' Secondary cards show the attack they do
 - **Decision** (the owner): "I don't like how amber slash, how he moves"; of four drafts (`design/evolutions/rock/walk/amberlash-moves.gif`), "AMBERLASH: real slither". Passed over: tongue pull, roll, heavy hop.
 - **Decision** (the owner): "let's update the technician secondaries to where they match their actual in-game attack"; all seven drafts a yes (`design/cards/attack/drafts/followers11/sheet.jpg`).
@@ -21,6 +26,12 @@ This is the index for significant approved design and technical decisions. Detai
 - **Decision** (the owner): "I don't like linking [...] I don't understand that. I want to get rid of it, preferably, unless you can explain it and convince me to have it." The agent could not make the case: it was luck the player did not steer, it moved an average hit by under 1%, and it read as something the cards had done.
 - **Supersedes:** THE COLOUR LINK (2026-12-25, "color links are cool"). A roll is its own creature's alone, both sides.
 - **Canonical:** `DICE-CORE.md` (Links, builds, the first roll and dice energy); `CHANGELOG.md`.
+
+### 2026-12-26 — The followers' own cards wear their species and element
+- **Context** (the owner): "Base the follower cards on their element and species"; the energy, attack, MOVE and BLOCK cards are to get a new look.
+- **Decision (the owner's):** the border is the species' and its colours and light the element's: GOLEM cracked stone, MOLLUSK dead volcanic rock ("A", of three; the pearl shell superseded), SPINE-LEG black armour with jointed legs, ELEMENTAL the element itself, JELLY dripping gel, DRONE machined metal ("The other five borders are good"). The SPINE-LEGS block in a defensive stance; ROTSHARD behind his own jagged crystals ("2").
+- **Approved the same day** ("Yes to both, draw the rest of the creatures"): the full set of one creature a species, each BLOCK the creature itself braced; and an effect of its element round the edge of a card whose attack is an Elemental one, never a physical one, and round a card with a condition while the condition is met.
+- **Status:** built for all thirty in `2026-11-17xn` (the owner: "Build them into the game once water and ground are done"), on the branch `claude/friendly-thompson-w581x0`, not on main yet. Source: `CARD-MAKERS.md` §4c, `../design/cards/species/`.
 
 ### 2026-12-26 — After a round nothing opens by itself: the recap is BATTLE LOG's
 - **Decision** (the owner, of the ROUND RECAP panel: it "blocks a whole bunch of the UI"): "RECAP: into BATTLE LOG". Passed over: a short recap on the left; one line that fades.
