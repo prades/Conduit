@@ -44170,8 +44170,9 @@ function view3dWaterForms(K) {
     };
     const GEM = new T.Vector3(), HO = { x: 0, y: 0, z: 0 };
     const gemOf = (b, out) => { const h = b.holder; h.updateMatrixWorld(); GEM.set(0, 1.42, 0.3); h.localToWorld(GEM); out.x = GEM.x; out.y = GEM.y; out.z = GEM.z; return out; };
+    const JET_ARC = 0.04;
     const JA = { px: 0, py: 0, pz: 0, tx: 0, ty: 0, tz: 0 }, Q = { x: 0, y: 0, z: 0 };
-    function jetAt(k, o) { o.x = lerp(JA.px, JA.tx, k); o.z = lerp(JA.pz, JA.tz, k); o.y = lerp(JA.py, JA.ty, k) + Math.sin(PI * k) * 0.35; return o; }
+    function jetAt(k, o) { o.x = lerp(JA.px, JA.tx, k); o.z = lerp(JA.pz, JA.tz, k); o.y = lerp(JA.py, JA.ty, k) + Math.sin(PI * k) * JET_ARC; return o; }
     function tipOf(a, hold, kick) {
         const back = a < 3 ? Math.sin(a / 3 * PI) : 0, k = a < 2 ? 0 : a < 6 ? ease((a - 2) / 4) : a < hold ? 1 : 1 - ease(clamp((a - hold) / 9, 0, 1)), on = a >= 4 && a < hold ? 1 : 0;
         BM.pitch = -0.16 * back + 0.85 * k + on * 0.02 * Math.sin(a * 2.3);
@@ -44190,7 +44191,7 @@ function view3dWaterForms(K) {
                     const D = m.data, s = m.seed;
                     if (!D || age < 4)
                         return;
-                    const a = age - 4, P = gemOf(b, HO), TX = D.tx, TZ = D.tz, TY = floorY(TX, TZ) + 0.3;
+                    const a = age - 4, P = gemOf(b, HO), on = m.o.on && !m.o.on.dead ? m.o.on : null, TX = on ? on.x : D.tx, TZ = on ? on.y : D.tz, TY = floorY(TX, TZ) + 0.55;
                     const reach = clamp(a / 4, 0, 1), tail = clamp((a - 10) / 8, 0, 1);
                     if (tail >= 1 && a > 22)
                         return;
@@ -44479,7 +44480,7 @@ function view3dWaterForms(K) {
             const D = m.data, s = m.seed;
             if (!D || age < 4)
                 return;
-            const a = age - 4, P = gemOf(b, HO), on = m.o.on && !m.o.on.dead ? m.o.on : null, TX = on ? on.x : D.tx, TZ = on ? on.y : D.tz, TY = floorY(TX, TZ) + 0.4;
+            const a = age - 4, P = gemOf(b, HO), on = m.o.on && !m.o.on.dead ? m.o.on : null, TX = on ? on.x : D.tx, TZ = on ? on.y : D.tz, TY = floorY(TX, TZ) + 0.55;
             const reach = clamp(a / 3, 0, 1), tail = clamp((a - 14) / 8, 0, 1);
             if (tail >= 1 && a > 30)
                 return;
@@ -44493,19 +44494,19 @@ function view3dWaterForms(K) {
                 BEAM.path();
                 for (let i = 0; i <= 12; i++) {
                     jetAt(tail + (reach - tail) * i / 12, Q);
-                    padd(Q.x, Q.y - Math.sin(PI * (tail + (reach - tail) * i / 12)) * 0.25, Q.z);
+                    padd(Q.x, Q.y, Q.z);
                 }
                 stroke(0.2 * (1 - 0.6 * tail), 0.26, WATER, 0.9, 0.9);
                 BEAM.path();
                 for (let i = 0; i <= 12; i++) {
                     jetAt(tail + (reach - tail) * i / 12, Q);
-                    padd(Q.x, Q.y - Math.sin(PI * (tail + (reach - tail) * i / 12)) * 0.25 + 0.02, Q.z);
+                    padd(Q.x, Q.y + 0.02, Q.z);
                 }
                 stroke(0.07, 0.09, FOAM, 0.95, 0.9);
                 for (let i = 0; i < (low() ? 6 : 12); i++) {
                     const kk = tail + (reach - tail) * ((i * 0.37 + a * 0.11) % 1);
                     jetAt(kk, Q);
-                    drop(Q.x + (H(i, s, 1) - 0.5) * 0.2, Q.y - Math.sin(PI * kk) * 0.25 + (H(i, s, 2) - 0.5) * 0.2, Q.z + (H(i, s, 3) - 0.5) * 0.2, 0.1, PALE, 0.9);
+                    drop(Q.x + (H(i, s, 1) - 0.5) * 0.2, Q.y + (H(i, s, 2) - 0.5) * 0.2, Q.z + (H(i, s, 3) - 0.5) * 0.2, 0.1, PALE, 0.9);
                 }
                 if (a < 10) {
                     drop(P.x, P.y, P.z, 0.22, FOAM, 0.85 * (1 - a / 10));

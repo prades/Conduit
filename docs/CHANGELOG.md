@@ -8,7 +8,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The ask** (the owner, 2026-12-26): "suds is the scariest thing I've ever seen in my life [...] he needs to look like something from Magic School Bus, like a cool submarine"; "fix Dive Pod. Dive Pod needs a new, cuter look".
 - **SUDS** (of three drafts, "Like the first direction"): a yellow submarine with no face: a bubble windscreen with a cockpit behind it, headlamps, round windows, a periscope, a propeller, a grabber (`view3d/robot.js` `view3dSuds`); the same in the talking box and on the VS page (`img/hud/robot-suds.png`): `FACILITY-CIRCUIT.md` §2.14. **Fixed:** his words showed a dash as `\u2014`.
 - **DIVEPOD** (of ten drafts, "I like that turtle. Let's go with it"): a sleek turtle, black glass on an aluminium rim, four paddles, the blue crystal on its dome (`design/evolutions/forms47.js`); its map, Bible and Ultimate pictures retaken: `WATER-LINE.md` §2b.
-- **DIVEPOD's jets go forward** ("I think he should tilt his body and launch that attack forward"): it tips its shell at the enemy and fires from its crystal, where it turned its back and the stream ran over its own body. Its words say so.
+- **DIVEPOD's jets go forward** ("I think he should tilt his body and launch that attack forward"): it tips its shell at the enemy and fires from its crystal, straight at the enemy ("Needs to shoot more directly"), where it turned its back and the stream ran over its own body. Its words say so.
 - **Unchanged:** every rule and number.
 - **Checked:** CHECKED_HERE
 

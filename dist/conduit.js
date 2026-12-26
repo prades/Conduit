@@ -1507,7 +1507,7 @@ const ELEMENT_ATTACKS = {
                 return { hit: false };
             const jet = actor.evolved === "divepod";
             applyElementalDamage(target, (actor.stats?.attack || 10) * (jet ? ELEMENT_ATTACKS.water.jet : ELEMENT_ATTACKS.water.splash), actor, "water", DMG_HIT_MAIN);
-            spawnElementEffect(jet ? { type: "waterjet", x: actor.x, y: actor.y, tx: target.x, ty: target.y, by: actor, color: "#2f8cff", radius: 0.5, life: 20, maxLife: 20, element: "water" }
+            spawnElementEffect(jet ? { type: "waterjet", x: actor.x, y: actor.y, tx: target.x, ty: target.y, on: target, by: actor, color: "#2f8cff", radius: 0.5, life: 20, maxLife: 20, element: "water" }
                 : { type: "wavesplash", x: target.x, y: target.y, fx: actor.x, fy: actor.y, by: actor, color: "#2f8cff", radius: 0.9, life: 24, maxLife: 24, element: "water" });
             spawnElementEffect({ type: "impact", x: target.x, y: target.y, color: "#2f8cff", radius: 0.65, life: 18, element: "water" });
             return { hit: true };
@@ -3041,7 +3041,7 @@ function drawElementEffects() {
             }
             case "waterjet": {
                 const ep = Math.min(1, 1 - e.life / (e.maxLife || 20)), tx = isoSX(e.tx, e.ty) + canvas.width / 2, ty = isoSY(e.tx, e.ty) + canvas.height / 2, sy0 = py - 14, ty0 = ty - 10, reach = Math.min(1, ep * 3), tail = Math.max(0, (ep - 0.45) / 0.55);
-                const at = k => { const x = px + (tx - px) * k, y = sy0 + (ty0 - sy0) * k - Math.sin(Math.PI * k) * 14; return [x, y]; };
+                const at = k => { const x = px + (tx - px) * k, y = sy0 + (ty0 - sy0) * k - Math.sin(Math.PI * k) * 2; return [x, y]; };
                 ctx.save();
                 ctx.lineCap = "round";
                 for (const [w, col, ga] of [[6, "#2f8cff", 0.7], [2.5, "#eaf6ff", 0.9]]) {

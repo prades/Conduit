@@ -369,7 +369,7 @@ const ELEMENT_ATTACKS = {
             if (!target) return { hit: false };
             const jet = actor.evolved === "divepod";
             applyElementalDamage(target, (actor.stats?.attack||10) * (jet ? ELEMENT_ATTACKS.water.jet : ELEMENT_ATTACKS.water.splash), actor, "water", DMG_HIT_MAIN);
-            spawnElementEffect(jet ? { type:"waterjet", x:actor.x, y:actor.y, tx:target.x, ty:target.y, by:actor, color:"#2f8cff", radius:0.5, life:20, maxLife:20, element:"water" }
+            spawnElementEffect(jet ? { type:"waterjet", x:actor.x, y:actor.y, tx:target.x, ty:target.y, on:target, by:actor, color:"#2f8cff", radius:0.5, life:20, maxLife:20, element:"water" }
                                    : { type:"wavesplash", x:target.x, y:target.y, fx:actor.x, fy:actor.y, by:actor, color:"#2f8cff", radius:0.9, life:24, maxLife:24, element:"water" });
             spawnElementEffect({ type:"impact", x:target.x, y:target.y, color:"#2f8cff", radius:0.65, life:18, element:"water" });
             return { hit: true };
@@ -1535,8 +1535,8 @@ function drawElementEffects() {
                 ctx.restore(); break;
             }
             // THE WATER LINE's everyday hits (ELEMENT_ATTACKS.water; the looks the agent's, provisional, for the owner to see). WAVE SPLASH (the Hydra Stone's): a curl of water thrown over the enemy
-            // from its side, its pale crest breaking on it, drops flung up and falling, a ripple on the floor. WATER JET (the Divepod's): a stream of water from its crystal to the enemy, a little
-            // arched, thinning as it ends, drops along it and a burst of spray where it lands. Flat shapes only (the effects plan, docs/EFFECTS.md).
+            // from its side, its pale crest breaking on it, drops flung up and falling, a ripple on the floor. WATER JET (the Divepod's): a stream of water from its crystal straight at the
+            // enemy, thinning as it ends, drops along it and a burst of spray where it lands. Flat shapes only (the effects plan, docs/EFFECTS.md).
             case "wavesplash": {
                 const ep = Math.min(1, 1 - e.life / (e.maxLife || 24)), cy = py + TILE_H * 0.6, dxw = isoDX((e.x - (e.fx === undefined ? e.x - 1 : e.fx)), (e.y - (e.fy === undefined ? e.y : e.fy))), dyw = isoDY((e.x - (e.fx === undefined ? e.x - 1 : e.fx)), (e.y - (e.fy === undefined ? e.y : e.fy))), L = Math.hypot(dxw, dyw) || 1, ux = dxw / L, uy = dyw / L;
                 const R = e.radius * TILE_W * 0.5, fa = alpha * (1 - ep * ep), sweep = Math.min(1, ep * 2.2), hx = px - ux * R * (1 - sweep), hy = cy - 18 * Math.sin(Math.PI * Math.min(1, ep * 1.6)) - uy * R * (1 - sweep) * 0.5;
@@ -1550,7 +1550,7 @@ function drawElementEffects() {
             }
             case "waterjet": {
                 const ep = Math.min(1, 1 - e.life / (e.maxLife || 20)), tx = isoSX(e.tx, e.ty) + canvas.width / 2, ty = isoSY(e.tx, e.ty) + canvas.height / 2, sy0 = py - 14, ty0 = ty - 10, reach = Math.min(1, ep * 3), tail = Math.max(0, (ep - 0.45) / 0.55);
-                const at = k => { const x = px + (tx - px) * k, y = sy0 + (ty0 - sy0) * k - Math.sin(Math.PI * k) * 14; return [x, y]; };
+                const at = k => { const x = px + (tx - px) * k, y = sy0 + (ty0 - sy0) * k - Math.sin(Math.PI * k) * 2; return [x, y]; };
                 ctx.save(); ctx.lineCap = "round";
                 for (const [w, col, ga] of [[6, "#2f8cff", 0.7], [2.5, "#eaf6ff", 0.9]]) { ctx.globalAlpha = alpha * ga; ctx.strokeStyle = col; ctx.lineWidth = w * (1 - 0.6 * tail); ctx.beginPath(); for (let i = 0; i <= 10; i++) { const k = tail + (reach - tail) * i / 10, q = at(k); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); } ctx.stroke(); }
                 ctx.fillStyle = "#cfeaff"; for (let i = 0; i < 6; i++) { const k = tail + (reach - tail) * ((i * 0.37 + ep * 2) % 1), q = at(k); ctx.globalAlpha = alpha * 0.8; ctx.beginPath(); ctx.arc(q[0] + Math.sin(i * 3.3) * 3, q[1] + Math.cos(i * 2.1) * 3, 1.8, 0, Math.PI * 2); ctx.fill(); }
