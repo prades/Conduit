@@ -260,3 +260,34 @@ The owner, asked which element next: "Any element next just get the word". *The 
 - **The robots, the agent's, PROVISIONAL:** SUDS has HIGH WATER and SPRING TIDE from his first stage, WASH AWAY from his second and CRUSHING TIDE from his third, each stage as many cards as before (SPLASH, UNDERTOW, RIPTIDE and ELEMENTAL SURGE the fewer). SPRING TIDE: six cards to bring back and 10 or fewer in his deck (4 or fewer for a creature that could strike instead); he keeps it while he cannot pay for it, if his hand has room. HIGH WATER at +20% or better. WASH AWAY for two statuses or more. CRUSHING TIDE with two of yours standing and one SOAKED (two, for a creature that could strike).
 - **Measured** (5 battles each of 12 scripted rounds against SUDS's first stage, a 26-card deck, everyone too hardy to fall; a small sample). Your deck as rounds 1, 5, 8, 10 and 12 began: about 21, 12, 5, 2, 0 cards with no recycling; 21, 13, 10, 7, 5 with two SPRING TIDE and a WASH AWAY. HIGH WATER, the same rounds: +60, +37, +16, +5, +0% against +60, +40, +30, +22, +14%. So in a fight of six or seven rounds RECYCLE changes little; it tells from round 8. SUDS's own 20-card deck is out by round 6 or 7; he played SPRING TIDE in 8 battles of 10, in round 5 or 6.
 - **Not part of this build:** the other seven elements, ELSEWHERE's trait, 2nd and 4th cards, the species' habits; TIDAL SURGE is not in SUDS's deck (a robot cannot play it, as before).
+
+### 6.4 ELECTRIC: the agent's draft, for the owner's approval (the owner, 2026-12-26: "Start on the Electric cards"; nothing built)
+**The habit, decided** (§1b): it draws extra cards; its deck runs out sooner. **DRAW** takes the top card of your deck, energy or tactic, into your hand; what does not fit in the hand's seven stays on the deck.
+**MULTIPACK** (MOREWATT!'s decided trait: the second of its cards in a round costs 1 less). MOREWATT! makes every Electric card but SIGHTLINE, so the trait meets the element here, as OVERLOAD met FIRE and REFILL met TOXIC. It works on its own, no button: more cards drawn, more played, the second one cheaper.
+
+| Card | Cost | Proposed | What it does |
+|---|---|---|---|
+| KINDLE | 0 | change | its turn: 1 energy of its own element, **and DRAW 1** |
+| CAPACITOR | 1 (was 3) | change | its turn: **DRAW 3** (was: gain 2 energy); its next Secondary this battle costs 1 less |
+| ATTUNE | 1 | change | this attack is mostly its own element, harder to BLOCK, **and DRAW 1 when it hits** |
+| JOLT | 3 (was 2) | change | its turn: every enemy within 2 hexes is GLITCHED for 1 turn, **and BURN the top card of their deck for each one caught** |
+| LIVE FEED | 1 | new | this attack: DRAW 1 for each enemy it hits, 3 at most |
+| CHAIN REACTION | 2 | new | this attack does +20% for each other tactic card you play this round, +80% at most |
+| AFFINITY | 1 | cut | each energy of its element adds 20%, not 10%: CROSSCURRENT does the same all battle, and DISCHARGE and MISWIRE pay better for energy held |
+| SHORT FUSE | 0 | keep | this Secondary costs 1 less; its recharge is a round longer, or its next costs 1 more |
+| SIGHTLINE | 0 | keep | Mages' class card: basic hit range +1 hex, only movers can dodge; its next MOVE is 0 (KELVIN+CROSS's: no MULTIPACK) |
+| AMPED | 1 | keep | +25% damage, and on its next 2 basic hits |
+| CONDUIT | 1 | keep | moves up to 2 of its energy to the ally with the least |
+| DISCHARGE | 1 | keep | each energy on it adds half the hit; then half its energy is spent (the owner's own card) |
+| MISWIRE | 1 | keep | all energy on it counts as its element, then all of it is lost |
+| REFRESH | 1 | keep | Mages' class card: allies beside it can use their Secondary again (the owner's own card) |
+| STATIC FIELD | 2 | keep | RESONANCE: every Secondary costs 1 less, both sides |
+| CROSSCURRENT | 2 | keep | RESONANCE: matching energy adds 20%, both sides; both hands hold 1 less |
+| DOUBLE TIME | 3 | keep | Mages': 2 orders this round, the second free |
+
+- **Why the drawing cards are cheap:** energy is cards now, so a card that costs 3 takes 4 cards out of the hand. A draw must give back more than it takes: KINDLE and CAPACITOR leave you 1 card up, for a follower's turn.
+- **When it draws:** KINDLE and CAPACITOR at once, so the cards can be played this round, and they are not taken back. ATTUNE and LIVE FEED as the attack lands: the cards are there for the next round, and a miss draws nothing.
+- **CHAIN REACTION** counts the whole round's cards as the round plays out, before or after it in your plan.
+- **JOLT** is ELECTRIC's card that burns the opponent's deck (§1b), as FLASHPOINT and CRUSHING TIDE are FIRE's and WATER's, at their price.
+- **The robots** by the same rules: the Electric Carrier saves for two rounds and surges on the third, many cards at once, which suits MULTIPACK and CHAIN REACTION.
+- **To watch:** MULTIPACK makes a second 1-energy card free every round; a full hand (seven) wastes no card but stops the drawing; how much sooner the deck runs dry is to be measured when built.
