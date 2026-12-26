@@ -207,7 +207,7 @@ function uniLogToggle(ev) {
 // interview: "In the pop-out"; an enemy's "Its exact gems too") with its second attack's and its Ultimate's prices, its die's face with its full words, INFO and ITS DIE. It opens by a tap on
 // ITS PICTURE for one of yours (by question box: "Tap its picture"; the rest of its block picks it for orders as before) and by a tap anywhere on an enemy creature's block. One of yours' gems are
 // held and slid along their row in your planning to change which pays first, as on the old plate (js/cardbattle.js cardBattleEnergyMove: the first in the row pays first; a number under each);
-// one put on this round is ringed in gold (RESET gives it back). The pop-out stands beside its block, never over the hand, on a pin that turns square to reach it.
+// one put on this round is ringed in gold (RESET gives it back). The pop-out stands beside its block and level with it on a straight pin; the hand moves aside for one of yours' (the owner: "push your cards to the side so that it has room").
 const UNI_UNIT = { w: 262, h: 176, gap: 30 };
 function _uniUnitEl(u, foe) {   // its block on the page now (the shelf is made anew as the battle goes)
     if (typeof _cf === "undefined" || !_cf || !_cf.el) return null;
@@ -218,14 +218,25 @@ function uniUnitPop(u, foe) {
     if (!uniformOn() || !u) return null; const kind = "unit:" + (foe ? "f" : "m") + (foe ? _uniFoeList().indexOf(u) : (_cb.squad || []).indexOf(u)), from = _uniUnitEl(u, foe);
     const el = uniPop(kind, from, (box, first) => _uniUnitFill(box, first, u, foe)); if (el) { el.classList.add("un-pop-unit"); if (foe) el.classList.add("foe"); el.style.setProperty("--k", foe ? "#ff9c8f" : "#7ff0dc"); _uniUnitPlace(el, u, foe); } return el;
 }
+// its place: right beside its block, level with it, on a straight pin (the owner, 2026-12-26, of the pop-out held up over the hand on a pin that turned: "they're not popping out like that. I don't
+// like that [...] just like push your cards to the side so that it has room. I don't like how it's like all the way up above it"): one of yours' at its block's right, the hand moved aside for it
+// (_uniHandShift); an enemy creature's at its block's left
 function _uniUnitPlace(el, u, foe) {
-    const blk = _uniUnitEl(u, foe); if (!blk || typeof blk.getBoundingClientRect !== "function") return; const r = blk.getBoundingClientRect(), W = innerWidth, H = innerHeight, U = UNI_UNIT; let foot = H * 0.66;
-    for (const c of document.querySelectorAll("#cbFan .cf-card.cf-hand")) { const b = c.getBoundingClientRect(); if (b.height) foot = Math.min(foot, b.top); }   // (never over the hand: held above it)
-    const mid = r.top + r.height / 2, x = foe ? r.left - U.gap - U.w : r.right + U.gap, y = Math.max(10, Math.min(foe ? H - 10 - U.h : foot - 48 - U.h, mid - U.h / 2)), low = mid > y + U.h - 12;
+    const blk = _uniUnitEl(u, foe); if (!blk || typeof blk.getBoundingClientRect !== "function") return; const r = blk.getBoundingClientRect(), H = innerHeight, U = UNI_UNIT;
+    const mid = r.top + r.height / 2, x = foe ? r.left - U.gap - U.w : r.right + U.gap, y = Math.max(10, Math.min(H - 10 - U.h, mid - U.h / 2));
     el.style.left = Math.round(x) + "px"; el.style.top = Math.round(y) + "px";
-    const a = [(foe ? r.left - 2 : r.right + 2) - x, mid - y], b = low ? [foe ? U.w - 26 : 26, U.h] : [foe ? U.w : 0, mid - y], d = low ? "M" + a[0] + " " + a[1] + " L" + b[0] + " " + a[1] + " L" + b[0] + " " + b[1] : "M" + a[0] + " " + a[1] + " L" + b[0] + " " + b[1], dia = q => '<rect x="' + (q[0] - 4.5) + '" y="' + (q[1] - 4.5) + '" width="9" height="9" transform="rotate(45 ' + q[0] + " " + q[1] + ')"/>';
+    const a = [(foe ? r.left - 2 : r.right + 2) - x, mid - y], b = [foe ? U.w : 0, mid - y], dia = q => '<rect x="' + (q[0] - 4.5) + '" y="' + (q[1] - 4.5) + '" width="9" height="9" transform="rotate(45 ' + q[0] + " " + q[1] + ')"/>';
     let sv = el.querySelector(".un-pinsvg"); if (!sv) { sv = document.createElementNS("http://www.w3.org/2000/svg", "svg"); sv.setAttribute("class", "un-pinsvg"); sv.setAttribute("aria-hidden", "true"); el.appendChild(sv); }
-    sv.innerHTML = '<path d="' + d + '"/>' + dia(a) + dia(b); el._unAt = Math.round(r.left) + "," + Math.round(r.top);
+    sv.innerHTML = '<path d="M' + a[0] + " " + a[1] + " L" + b[0] + " " + b[1] + '"/>' + dia(a) + dia(b); el._unAt = Math.round(r.left) + "," + Math.round(r.top);
+}
+// THE HAND MOVES ASIDE for one of yours' pop-out, and back when it is put away: every card of the hand the same step to the right, as far as the pop-out needs and no farther than the two emblems
+// at the right leave room for (game.html --un-shift). Measured when the pop-out opens and when the fan is made anew, not each frame
+function _uniHandShift() {
+    const fan = typeof _cf !== "undefined" && _cf ? _cf.el : null; if (!fan || !fan.style) return; const P = _uniPop, mine = !!P && /^unit:m/.test(P.kind) && P.el && P.el.isConnected;
+    if (!mine) { if (fan._unShift !== undefined) { fan._unShift = undefined; fan._unShiftKey = null; fan.style.removeProperty("--un-shift"); } return; }
+    const key = P.kind + "|" + (P.el.style.left || "") + "|" + (_cf.key || "").length + "|" + innerWidth; if (fan._unShiftKey === key) return; fan._unShiftKey = key;
+    const cur = fan._unShift || 0, pr = P.el.getBoundingClientRect(); let minL = Infinity, maxR = -Infinity; for (const c of fan.querySelectorAll(".cf-card.cf-hand")) { const b = c.getBoundingClientRect(); if (!b.width) continue; minL = Math.min(minL, b.left - cur); maxR = Math.max(maxR, b.right - cur); }
+    const sh = minL === Infinity ? 0 : Math.round(Math.max(0, Math.min(pr.right + 14 - minL, innerWidth - 136 - maxR))); fan._unShift = sh; fan.style.setProperty("--un-shift", sh + "px");
 }
 function _uniUnitFill(box, first, u, foe) {
     const dead = !u || u.dead || !(u.health > 0) || !_uniUnitEl(u, foe); if (dead) { uniPopClose(); return; }
@@ -296,6 +307,7 @@ function uniSync() {
     if (!on || typeof _cf === "undefined" || !_cf || !_cf.el || typeof _cf.el.querySelector !== "function") return;
     try { uniFoes(); } catch (e) { /* the enemy's side: never the battle's fall */ }
     try { _uniActs(); } catch (e) { /* the two emblems */ }
+    try { _uniHandShift(); } catch (e) { /* the hand aside for a pop-out */ }
     { const E = typeof _cbEls !== "undefined" ? _cbEls : null, P = E && E.peek; if (P && !P._uni && typeof P.addEventListener === "function") { P._uni = true; P.addEventListener("click", uniLogToggle); P.setAttribute("role", "button"); P.setAttribute("aria-label", "Battle log"); }   // (BATTLE LOG's block takes a tap)
       if (P && P.classList) P.classList.toggle("open", (!!_uniPop && _uniPop.kind === "log") || (typeof cardBattleLogFull === "function" && cardBattleLogFull()));   // (its arrow turns while its window is open)
       if (_uniPop && _uniPop.el.isConnected) { if (typeof cardBattleActive === "function" && !cardBattleActive()) uniPopClose(); else _uniPop.fill(_uniPop.el.querySelector(".un-popin"), false); } }

@@ -4,9 +4,10 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### Build `2026-11-17vg` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE UNIFORM BATTLE SCREEN, STEP 5 (behind `?uniform`)
+### Build `2026-11-17vh` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE UNIFORM BATTLE SCREEN, STEP 5 (behind `?uniform`; first stamped `vg`)
 - **The owner:** "Step 5"; by question box: "Tap its picture", "Its exact gems too".
 - **Built, behind `?uniform` only:** a follower's pop-out by a tap on its picture and an enemy creature's by a tap on its block: class, level, health in numbers, its energy's gems (yours slid to change which pays first), its prices, its die's words, INFO and ITS DIE. `UI-STYLE.md`. The players' game is as it was.
+- **Then** (the owner: "push your cards to the side so that it has room. I don't like how it's like all the way up above it"): one of yours' pop-out stands level with its block and the hand moves aside for it.
 - **Not verified:** on an iPad (the slide of a gem by a finger above all). Step 6, the hand, not built.
 
 ### Build `2026-11-17vf` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE UNIFORM BATTLE SCREEN, STEP 4 AND THE LOG'S WINDOW (behind `?uniform`)
