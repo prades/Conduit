@@ -8,7 +8,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The owner** (2026-12-26): "Maybe you can write a tutorial about how you fudged up and you need to undo a move"; the lines approved with the draft ("Looks good"); the button "Called undo".
 - **Built:** in round 4 of the tutorial's first battle the Crystal asks for a MOVE back, changes its mind once it is ordered and asks for UNDO (END TURN and any order refused till it is taken back), then for a hit; the finish comes in round 5 with "and a clean save". On the uniform screen. `FACILITY-CIRCUIT.md` §0.T.
 - **Found, not changed:** the dice roll in round 3 of battle 1, before the Crystal's dice lesson (battle 2).
-- **Verified:** `circuittutorial` (48 checks); in a real browser, battle 1 played to round 5 with a real tap on UNDO: the lines in order, MOVE UNDONE, no error. **Not verified:** on an iPad; by a person.
+- **Verified:** `circuittutorial` (48 checks); in a real browser, battle 1 played to round 5 with a real tap on UNDO: the lines in order, MOVE UNDONE, no error. Before the push 11 suites it touches, all passing; **after it the full run (commit `20776cdb`, 149 suites, 12.3 min): all passing**. **Not verified:** on an iPad; by a person.
 
 ### Build `2026-11-17wu` · branch `claude/friendly-thompson-w581x0` merged with main's `2026-11-17wt` (first stamped `wi` over `wh`, `wl` over `wj`, `wn` over `wk` and `wq` over `wp`, none of them on main) · UNDO ON THE BATTLE SCREEN
 - **The owner:** "Whenever you want to undo an action, I don't see that option available. Undo the energy that went onto a follower, that type of thing."
