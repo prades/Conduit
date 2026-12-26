@@ -10,7 +10,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Every robot asks before it fights:** near one, its question stays in the talking box; tap the words or the robot and the VS page comes up, the fight already begun; walk away and the words go. CHALLENGE and NOT NOW are gone: `FACILITY-CIRCUIT.md` §2.15.
 - **Fixed on the way:** the Bible's table of the arena's four named SUDS and three of the four beside the wrong styles since SUDS came.
 - **Saves:** nothing new is saved but ROCK found, as GROUND and WATER are.
-- **Verified:** VERIFIED_LINE
+- **Verified:** the full run (148 suites): all passed but two, `evolveroom` (its list of ten forms, updated) and `uniform`, which found a real fault, fixed: the VS page, its buttons gone, swallowed the first tap of a battle while it swept out. Then every suite but `view3d` again (it had passed; nothing it checks changed): all passing. GRAVEL, his question and the VS page looked at in Chromium at 1180 x 820, not on an iPad.
 - **Provisional, the agent's:** his lines, decks, play and place; every robot's question; the distances.
 
 ### Build `2026-11-17vy` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17vv` (first stamped `vx` over main's `vt`) · THE UNIFORM BATTLE SCREEN AND THE ENERGY BANK AS STORAGE, BEHIND `?uniform`; THE DICE'S PICTURES; THE CAMERA BY THE ARROW KEYS

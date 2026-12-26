@@ -186,10 +186,10 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
             ok(P.cv && P.cv[0] === 0 && P.cv[1] === 0 && P.cv[2] === 1180 && P.cv[3] === 820, 'the canvas: ' + P.cv); ok(+P.z > 60, 'over the roster (z ' + P.z + ')'); same(P.worldDrawn, 0, 'the world drawn under it'); same(P.dlg, true, 'a line waits');
         });
         check('it fills: the empty place first with the follower as it is on the pedestal, a form for each place, none failed; BRAWLER the class lit and marked NOW; the panel says how it works; ACCEPT dim', () => {
-            const s = P.s0; ok(/^start:\+ fire:\w+\+ electric:\w+- ice:maw\+ flux:\w+- core:\w+- toxic:\w+- blossom:\w+- water:\w+- ground:\w+-$/.test(s.places), 'its places, lit by the cards held: ' + s.places);
-            same(s.room.waiting, 0, 'every body made'); same(s.room.failed.length, 0, 'failed: ' + s.room.failed.join()); same(s.room.mini, 9, 'nine forms on the wheel'); same(s.room.start, true, 'the follower as it is'); ok(/^egg_/.test(s.room.shown || ''), 'on the pedestal: ' + s.room.shown);
+            const s = P.s0; ok(/^start:\+ fire:\w+\+ electric:\w+- ice:maw\+ flux:\w+- core:\w+- toxic:\w+- blossom:\w+- water:\w+- ground:\w+- rock:\w+-$/.test(s.places), 'its places, lit by the cards held: ' + s.places);
+            same(s.room.waiting, 0, 'every body made'); same(s.room.failed.length, 0, 'failed: ' + s.room.failed.join()); same(s.room.mini, 10, 'ten forms on the wheel'); same(s.room.start, true, 'the follower as it is'); ok(/^egg_/.test(s.room.shown || ''), 'on the pedestal: ' + s.room.shown);
             same(s.tabs.join(), 'BRAWLERNOW*,MAGE,TECHNICIAN', 'the class tabs'); ok(/TURN THE WHEEL/i.test(s.pane) && /YOUR ENERGY CARDS/.test(s.pane), 'the panel: ' + s.pane.slice(0, 120)); ok(/BASIC ATTACK/.test(s.atkL), 'its attack now beside it: ' + s.atkL); same(s.accOn, false, 'ACCEPT off'); same(s.acc, 'TURN THE WHEEL TO CHOOSE', 'its words');
-            same(P.tags0, 9, 'a tag for each form'); ok(!P.bar, 'no swipe bar, no arrows or dots (the owner: "The swipe info bar is unnecessary")'); ok(s.room.draws > 50, 'drawn: ' + s.room.draws + ' calls');
+            same(P.tags0, 10, 'a tag for each form'); ok(!P.bar, 'no swipe bar, no arrows or dots (the owner: "The swipe info bar is unnecessary")'); ok(s.room.draws > 50, 'drawn: ' + s.room.draws + ' calls');
         });
         check('laid out as draft A: BACK and EVOLVE top left with the class tabs beside them, the panel on the right, ACCEPT under it', () => {
             const L = P.lay; ok(L.back[0] < 30 && L.back[1] < 30, 'BACK: ' + L.back); ok(L.title[0] > L.back[2] && L.title[1] < 30, 'EVOLVE: ' + L.title);

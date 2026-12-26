@@ -390,7 +390,7 @@ function circuitTick() {
     const r = A.r, f0 = _ciF();
     if (!A.battle) {   // the forms popping out, then the battle
         if (A.made < A.n && f0 - A.t0 >= A.made * CIRCUIT.popEvery) _ciPop(A);
-        if (A.made >= A.n && f0 - A.t0 >= A.n * CIRCUIT.popEvery + 12) {
+        if (A.made >= A.n && f0 - A.t0 >= A.n * CIRCUIT.popEvery + 12) { if (_ci.el && _ci.el.classList) _ci.el.classList.add("through");   /* (the battle's first tap is the battle's, though the bars are still sweeping out) */
             const first = r.forms.find(f => !f.dead);
             if (!first || typeof cardBattleChoose !== "function" || !cardBattleChoose(first)) { _ciRecall(r); _ci.active = null; _ciSay(r, "IT CANNOT BATTLE HERE"); return; }
             A.battle = true; A.started = f0;
@@ -766,7 +766,7 @@ function circuitRivalAct(a) {
 // A robot's own challenge (it led you to its fight: circuitChallenge's `led`) shows the bars without buttons for CIRCUIT.vs.hold and goes on by itself. The pictures are the challengers', not their
 // forms (the robot's the talking box's, js/dialogue.js _dlgRobotPic; yours the hand's YOU plate's, js/cardfan.js _cfYouModel). Its look, sizes and timings: the agent's, provisional
 const _CI_CSS = "#circuitPrompt{position:fixed;inset:0;z-index:46;display:none;overflow:hidden;pointer-events:auto;color:#e8f4ff;font:700 13px var(--neo-font,monospace);text-transform:uppercase;letter-spacing:.06em;--ci:#19e6c1;--you:#19e6c1}" +
-    "#circuitPrompt.open{display:block}#circuitPrompt.leave{pointer-events:none}" +
+    "#circuitPrompt.open{display:block}#circuitPrompt.leave,#circuitPrompt.through{pointer-events:none}" +
     "#circuitPrompt .vs-dim{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,rgba(3,6,14,.3),rgba(3,6,14,.84) 75%),repeating-linear-gradient(-4deg,transparent 0 26px,rgba(255,255,255,.045) 26px 28px);animation:ciDim .26s ease-out both}" +
     "#circuitPrompt .vs-bar{position:absolute;left:-10vw;right:-10vw;height:clamp(118px,20vh,180px);display:flex;align-items:center;background:#0a1124;border-top:5px solid var(--c);border-bottom:5px solid var(--c);box-shadow:0 10px 30px rgba(0,0,0,.55)}" +
     "#circuitPrompt .vs-bar::before{content:'';position:absolute;inset:0;background:linear-gradient(var(--to),var(--c) 0%,transparent 58%);opacity:.5}" +
@@ -797,7 +797,7 @@ function circuitPrompt(r, how) {
     if (!_ci.el) {
         const st = document.createElement("style"); st.textContent = _CI_CSS; (document.head || document.body).appendChild(st);
         const el = document.createElement("div"); el.id = "circuitPrompt"; el.setAttribute("role", "dialog"); document.body.appendChild(el); _ci.el = el;
-        el.addEventListener("click", ev => ev.stopPropagation()); el.addEventListener("pointerdown", ev => ev.stopPropagation());   // (a tap on the bars does nothing, under them neither)
+        el.addEventListener("click", ev => ev.stopPropagation()); el.addEventListener("pointerdown", ev => ev.stopPropagation());   // (a tap on the bars does nothing, under them neither, until the battle is up: `through`, circuitTick)
     }
     if (!r) { _ci.prompt = null; if (!_ci.leaving) _ci.el.classList.remove("open"); return true; }   // (sweeping out: its own timer shuts it, _ciVsLeave)
     _ciVsStop(); _ci.prompt = r; const led = how === "led";
@@ -807,7 +807,7 @@ function circuitPrompt(r, how) {
     if (_ci.el.style && typeof _ci.el.style.setProperty === "function") { _ci.el.style.setProperty("--ci", r.col); _ci.el.style.setProperty("--you", typeof playerClassKey !== "undefined" && playerClassKey && typeof classColour === "function" ? classColour(playerClassKey) : "#19e6c1"); }
     _ci.el.innerHTML = '<div class="vs-dim"></div><div class="vs-bar them"><div class="vs-face"><canvas class="vs-pic" width="240" height="240"></canvas></div><div class="vs-words"><i class="vs-tag">' + tag + "</i><h3>" + r.def.name + "</h3></div></div>" +   /* (no line-up, prize or rating under it: the owner, 2026-12-18, "don't need all that extra jazz about sends out one form at level 4") */
         '<div class="vs-bar you"><div class="vs-face"><canvas class="vs-pic" width="240" height="240"></canvas></div><div class="vs-words"><i class="vs-tag">' + yt + '</i><h3>YOU</h3></div></div><b class="vs-vs">VS</b><div class="vs-flash"></div>';
-    _ci.el.classList.add("open");
+    _ci.el.classList.add("open"); _ci.el.classList.remove("through");
     _ciVsPics(r, 0); if (typeof setTimeout === "function") _ci.holdT = setTimeout(_ciVsLeave, CIRCUIT.vs.hold);
     return true;
 }
