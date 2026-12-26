@@ -14,7 +14,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 ### 2026-12-26 — A creature's card stands in its roster's place, on both sides, with what is on it inside
 - **Context:** the uniform battle screen's pane of effects stood beside the roster, and an enemy's card on a pin beside its column.
-- **Decision (the owner's):** "this little simplified effects tabs to be inside of this new player or creature roster card, and then this roster card is a pop-out that covers up the roster or hides the roster while it's out, and it does the same for the enemy or the opposing creatures. When you click on the creature, it pulls out the info page and hides the other creatures."
+- **Decision (the owner's):** "this little simplified effects tabs to be inside of this new player or creature roster card, and then this roster card is a pop-out that covers up the roster or hides the roster while it's out, and it does the same for the enemy or the opposing creatures. When you click on the creature, it pulls out the info page and hides the other creatures." Then, shown it: "whenever the amount of information on the card gets too long, you can simplify it. Each of those tabs can be simplified into their simplified jargon."
 - **Status:** Implemented in build `2026-11-17we`. Supersedes the pane on that screen and the enemy's card on a pin. Both cards out at once, what puts the enemy's away, where FORFEIT and END TURN go and the tiles' sizes are the agent's, provisional. Source: `UI-STYLE.md` (the uniform battle screen), `EFFECT-MARKS.md` §5b.
 
 ### 2026-12-26 — Effect marks: one symbol language for what dice and cards do, the enemy's too
