@@ -2745,7 +2745,7 @@ function _cbIdleOpen() {
     const sq = box("#cbFan .cf-squad"), top = box("#cbScreen .cb-inst") || box("#cbScreen .cb-turn");
     let foot = H * 0.66; const low = typeof cardFanLow === "function" && cardFanLow();
     if (!low && typeof document !== "undefined" && document.querySelectorAll) { let m = Infinity; for (const c of document.querySelectorAll("#cbFan .cf-card:not(.cf-up):not(.lifted)")) { const b = c.getBoundingClientRect(); if (b.height) m = Math.min(m, b.top); } if (m < Infinity) foot = (m - oy) * k; }
-    const rb = box("#cbFan .cf-rob"), rob = rb ? [(rb.left - ox) * k, (rb.top - oy) * k, (rb.right - ox) * k, (rb.bottom - oy) * k] : null;   // (THE ROBOT'S CARD, over the floor's top right)
+    const rb = box("#cbFan .cf-rob"), rob = rb && rb.right > rb.left && rb.bottom > rb.top ? [(rb.left - ox) * k, (rb.top - oy) * k, (rb.right - ox) * k, (rb.bottom - oy) * k] : null;   // (THE ROBOT'S CARD, over the floor's top right)
     const fo = box("#cbFan .un-col");   // (THE UNIFORM BATTLE SCREEN: the enemy's column, top right; the fight between the two)
     const L = sq ? (sq.right - ox) * k + 12 : W * 0.2, R = fo ? (fo.left - ox) * k - 12 : W - 12 * k, T0 = top ? (top.bottom - oy) * k + 10 : H * 0.1, T = rob && foot - rob[3] > H * 0.3 ? Math.max(T0, rob[3] + 6 * k) : T0;   // (rob: the fight stands under it, 2026-12-26: the enemies' labels, with what is on them, were behind it)
     const out = R - L > W * 0.25 && foot - T > H * 0.2 ? [L, T, R, foot] : [W * 0.2, H * 0.1, W * 0.8, H * 0.66]; if (rob) out.rob = rob;   // (rob: a label is kept off it where it can be, _cbPinCands)

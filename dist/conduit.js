@@ -36488,7 +36488,7 @@ function _cbIdleOpen() {
         if (m < Infinity)
             foot = (m - oy) * k;
     }
-    const rb = box("#cbFan .cf-rob"), rob = rb ? [(rb.left - ox) * k, (rb.top - oy) * k, (rb.right - ox) * k, (rb.bottom - oy) * k] : null;
+    const rb = box("#cbFan .cf-rob"), rob = rb && rb.right > rb.left && rb.bottom > rb.top ? [(rb.left - ox) * k, (rb.top - oy) * k, (rb.right - ox) * k, (rb.bottom - oy) * k] : null;
     const fo = box("#cbFan .un-col");
     const L = sq ? (sq.right - ox) * k + 12 : W * 0.2, R = fo ? (fo.left - ox) * k - 12 : W - 12 * k, T0 = top ? (top.bottom - oy) * k + 10 : H * 0.1, T = rob && foot - rob[3] > H * 0.3 ? Math.max(T0, rob[3] + 6 * k) : T0;
     const out = R - L > W * 0.25 && foot - T > H * 0.2 ? [L, T, R, foot] : [W * 0.2, H * 0.1, W * 0.8, H * 0.66];
@@ -51260,7 +51260,7 @@ if (typeof window !== "undefined" && window.addEventListener) {
 }
 const FX_SAY = [[/^SPINE CAGE/, "back", "to"], [/^SHUTS ON IT/, "stuck=CAUGHT", "to"], [/^THINS OUT|^TOO HIGH/, "miss"], [/^KICKS OFF A LEG/, "less=TAKES NO DAMAGE"], [/^ROOM FOR TWO/, "less=TAKES THE HIT FOR", "to"], [/^JUMPS THE GAP/, "multi=HITS", "to"], [/^RIPPLES ON/, "less=PASSES SOME ON TO", "to"],
     [/^LANDS AHEAD/, "multi=HITS WHERE IT LANDS"], [/^GROUND SWELL/, "push"], [/^BITE, STEP BACK/, "move=STEPS BACK"], [/^CALM FIRST/, "energy=ULTIMATE COSTS LESS"], [/BLOCK(S|ING)$/, "less=BLOCKS"], [/^COVER/, "less=TAKES THE HIT FOR", "to"], [/^TAG TEAM/, "hard", "to"], [/^OVERCHARGED/, "stuck=NO ORDER"],
-    [/^COLD SNAP|^BRAMBLE LINE|^STATIC WAKE/, "stuck"], [/^JELLY BODY/, "hard"], [/ATTACKS AGAIN/, "again=ATTACKS AGAIN"], [/NOT PUSHED|NOT MOVED/, "firm=NOT MOVED"], [/^BLOCKS/, "less=BLOCKS"], [/^MOVES$/, "move"], [/^STUNNED$/, "st_stunned=STUNNED"], [/ROOTED$/, "stuck=ROOTED"]];
+    [/^COLD SNAP|^BRAMBLE LINE/, "stuck=MOVES 1 LESS"], [/^STATIC WAKE/, "stuck=NO INSTINCT"], [/^JELLY BODY/, "hard"], [/ATTACKS AGAIN/, "again=ATTACKS AGAIN"], [/NOT PUSHED|NOT MOVED/, "firm=NOT MOVED"], [/^BLOCKS/, "less=BLOCKS"], [/^MOVES$/, "move"], [/^STUNNED$/, "st_stunned=STUNNED"], [/ROOTED$/, "stuck=ROOTED"]];
 function _fxUnit(name, foe) { const S = _cb.squad || [], F = _cb.foes || []; if (name === "YOU")
     return typeof player !== "undefined" ? player : null; for (const L of foe ? [F, S] : [S, F])
     for (const u of L)
@@ -51468,7 +51468,8 @@ function _fxCut(t, whole) {
 function _fxFace(u) {
     const i = document.createElement("i"), you = typeof player !== "undefined" && u === player, el = !you && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === u.element && !x.none) : null, col = you ? "#ffe45c" : el ? el.color : "#9fb4d8";
     i.className = "fx-f" + (_fxMine(u) || you ? "" : " foe");
-    i.style.setProperty("--k", col);
+    if (i.style && typeof i.style.setProperty === "function")
+        i.style.setProperty("--k", col);
     i.title = _cbLogName(u);
     const c = document.createElement("canvas");
     c.width = 60;
