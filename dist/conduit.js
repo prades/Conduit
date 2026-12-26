@@ -48219,8 +48219,11 @@ function _cfFace(d, f) {
     d.appendChild(face);
     d.classList.add("cf-faced");
     const st = d.querySelector(".cb-st");
-    if (st && st.textContent && !/^(FREE|READY|\d+ ENERGY)$/.test(st.textContent.trim()))
-        d.appendChild(_cfTab(st.textContent));
+    if (st && st.textContent && !/^(FREE|READY|\d+ ENERGY)$/.test(st.textContent.trim())) {
+        const tb = typeof uniformOn === "function" && uniformOn() && typeof uniCardPrice === "function" ? uniCardPrice(d, st.textContent) : _cfTab(st.textContent);
+        if (tb)
+            d.appendChild(tb);
+    }
     return true;
 }
 function _cfDeckIds() { const D = typeof deckActive === "function" ? deckActive() : null; return D && D.cards && typeof deckKeyKind === "function" ? Object.keys(D.cards).filter(k => deckKeyKind(k) === "tactic").map(deckKeyId) : []; }
@@ -48766,8 +48769,11 @@ function _cfBuild(html) {
             if (o && !dull && s.dataset.kind === "chance" && typeof cardWayFace === "function")
                 cardWayFace(d, s.dataset.id);
             const st = s.querySelector("small");
-            if (st && o && !/^(FREE|READY|\d+ ENERGY)$/.test(String(st.textContent).trim()))
-                d.appendChild(_cfTab(st.textContent));
+            if (st && o && !/^(FREE|READY|\d+ ENERGY)$/.test(String(st.textContent).trim())) {
+                const tb = uniOn && typeof uniCardPrice === "function" ? uniCardPrice(d, st.textContent) : _cfTab(st.textContent);
+                if (tb)
+                    d.appendChild(tb);
+            }
             if (dull) {
                 d.classList.add("cf-dulled");
                 const m = document.createElement("i");
@@ -48779,7 +48785,7 @@ function _cfBuild(html) {
                 const b = document.createElement("button");
                 b.type = "button";
                 const own = burning && s.dataset.id === burning, brn = !!burning && !dull && !own;
-                b.className = "cf-dull" + (dull || own ? " undo" : "") + (brn ? " burn" : "");
+                b.className = "cf-dull" + (dull || own ? " undo" : "") + (own ? " own" : "") + (brn ? " burn" : "");
                 b.setAttribute("data-dk", s.dataset.kind === "energy" ? "energy" : "tactic");
                 b.setAttribute("data-did", s.dataset.id || "");
                 b.textContent = dull ? "\u21ba KEEP" : own ? "\u21ba PUT AWAY" : brn ? "BURN" : "\u2715 DISCARD";
@@ -50239,7 +50245,7 @@ function uniHandBrackets(el, cs, cw, top, x0, low) {
         else
             runs.push({ key: c._unCat, cards: [c] });
     }
-    const show = !low && sets.length >= 2, used = new Set(), y = Math.round(top - 52);
+    const show = !low && sets.length >= 2, used = new Set(), y = Math.round(top - 44);
     const mk = key => {
         let b = have.get(key);
         if (!b) {
@@ -50385,8 +50391,8 @@ function _uniUnitFill(box, first, u, foe) {
     }
     const atk = AT ? (tab0 === "sec" ? AT.second : AT.ult) : null, tab = atk ? tab0 : "die";
     const nmLen = String(_cbLogName(u)).length;
-    let h = (first ? '<i class="pc-sheen" aria-hidden="true"></i>' : "") + '<div class="pc-hero"><i class="pc-band" aria-hidden="true"></i><span class="pc-lv"><small>LV</small><b>' + (u.level || 1) + '</b></span><span class="pc-port"><b></b></span>';
-    h += '<span class="pc-emb">' + '<button type="button" class="un-pc-eb" data-un="info" aria-label="Its sheet">' + svg('<path d="M6 5.4V8.6M6 3.3V3.4"/><circle cx="6" cy="6" r="4.6"/>', 1.4) + '</button><button type="button" class="un-pc-eb" data-un="die" aria-label="Its die"></button>' + '<button type="button" class="un-pc-eb" data-un="roster" aria-label="' + (foe ? "Back to its creatures" : "Back to your roster") + '">' + svg('<path d="M2.5 3.2H9.5M2.5 6H9.5M2.5 8.8H9.5"/>', 1.5) + "</button></span>";
+    let h = (first ? '<i class="pc-sheen" aria-hidden="true"></i>' : "") + '<button type="button" class="un-back" data-un="roster" aria-label="' + (foe ? "Back to its creatures" : "Back to your roster and hand") + '">' + svg('<path d="M10.4 6H2.2M5.6 2.3L1.9 6L5.6 9.7"/>', 1.9) + "<b>" + (foe ? "VIEW" : "SELECT") + "<br>ANOTHER</b></button>" + '<div class="pc-hero"><i class="pc-band" aria-hidden="true"></i><span class="pc-lv"><small>LV</small><b>' + (u.level || 1) + '</b></span><span class="pc-port"><b></b></span>';
+    h += '<span class="pc-emb">' + '<button type="button" class="un-pc-eb" data-un="info" aria-label="Its sheet">' + svg('<path d="M6 5.4V8.6M6 3.3V3.4"/><circle cx="6" cy="6" r="4.6"/>', 1.4) + '</button><button type="button" class="un-pc-eb" data-un="die" aria-label="Its die"></button>' + "</span>";
     h += '</div><div class="pc-plate"><b class="pc-nm" style="font-size:' + (nmLen <= 11 ? 20 : nmLen <= 14 ? 17 : nmLen <= 18 ? 14.5 : 12.5) + 'px">' + _cfEsc(_cbLogName(u)) + '</b><span class="pc-chips">' + (role ? '<i class="pc-chip cls">' + gi(typeof CLASS_ICON !== "undefined" ? CLASS_ICON : null, role, "#ffffff", 11) + "<em>" + _cfEsc(typeof roleLabel === "function" ? roleLabel(role) : role) + "</em></i>" : "") + (elLab ? '<i class="pc-chip el">' + gi(typeof ELEMENT_ICON !== "undefined" ? ELEMENT_ICON : null, u.element, "#ffffff", 11) + "<em>" + _cfEsc(elLab) + "</em></i>" : "") + "</span></div>";
     h += '<div class="pc-stats"><span class="pc-st hp' + (foe ? " foe" : k > CF_PLATE.mid ? "" : k > CF_PLATE.low ? " mid" : " low") + '"><small><i class="pc-ic">' + svg(HEART) + '</i>HEALTH</small><b>' + hp + "</b><i>/" + mx + '</i><u class="pc-bar"><u style="width:' + Math.round(k * 100) + '%"></u></u></span><button type="button" class="pc-st pc-tab' + (tab === "die" ? " sel" : "") + '" data-tab="die" aria-label="Its die"><small>DIE</small><b class="pc-tdie"></b></button><button type="button" class="pc-st pc-tab' + (tab === "sec" ? " sel" : "") + (K.sec > 0 && en.length >= K.sec ? " on" : "") + '" data-tab="sec" aria-label="Its second attack"><small>2ND</small><b>' + (K.sec > 0 ? K.sec : "\u2013") + '</b></button><button type="button" class="pc-st pc-tab' + (tab === "ult" ? " sel" : "") + (K.ult > 0 && en.length >= K.ult ? " on" : "") + '" data-tab="ult" aria-label="Its Ultimate"><small>ULT</small><b>' + (K.ult > 0 ? K.ult : "\u2013") + "</b></button></div>";
     if (!foe && typeof _cfMayReset === "function" && _cfMayReset(u) && !uniSpent(u))
@@ -50483,26 +50489,15 @@ function _uniUnitFill(box, first, u, foe) {
         t.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (!P)
             return; P.tab = t.getAttribute("data-tab"); P.key = null; _uniUnitFill(box, false, u, foe); });
     for (const b of box.querySelectorAll(".un-pc-eb"))
-        b.addEventListener("click", ev => {
-            ev.preventDefault();
-            ev.stopPropagation();
-            const w = b.getAttribute("data-un");
-            if (w === "info" && typeof unitInfoOpen === "function")
-                unitInfoOpen(u);
-            else if (w === "die" && typeof diceOpenPanel === "function")
-                diceOpenPanel(u);
-            else if (w === "roster") {
-                if (foe) {
-                    uniFoeClose();
-                    return;
-                }
-                if (typeof _cb !== "undefined" && typeof player !== "undefined")
-                    _cb.popPick = player;
-                uniPopClose();
-                if (typeof _cbRefresh === "function")
-                    _cbRefresh();
-            }
-        });
+        b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); const w = b.getAttribute("data-un"); if (w === "info" && typeof unitInfoOpen === "function")
+            unitInfoOpen(u);
+        else if (w === "die" && typeof diceOpenPanel === "function")
+            diceOpenPanel(u); });
+    {
+        const bk = box.querySelector(".un-back");
+        if (bk)
+            bk.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); uniBack(foe); });
+    }
     {
         const ub = box.querySelector(".un-undo");
         if (ub)
@@ -50618,6 +50613,46 @@ function _uniPcFit(box) {
         }
     }
     sp.style.height = Math.max(0, Math.floor((dp.offsetHeight - tw.offsetHeight) / 2)) + "px";
+}
+function uniCardPrice(d, t) {
+    const full = String(t || "").trim(), m = /^(?:(\d+)\/)?(\d+) ENERGY(?: \u00b7 .+)?$/.exec(full);
+    if (!m)
+        return _cfTab(full);
+    const g = d.querySelector(".fc-cost"), b = g && g.querySelector("b"), n = +m[2];
+    if (!b)
+        return _cfTab(full);
+    b.textContent = n ? String(n) : "FREE";
+    if (g.classList)
+        g.classList.toggle("free", !n);
+    const p = g.querySelector(".fc-gem polygon");
+    if (p && n)
+        p.setAttribute("fill", "#ffe733");
+    g.setAttribute("aria-label", full);
+    if (m[1] === undefined)
+        return null;
+    d.classList.add("un-short");
+    const need = Math.max(1, n - (+m[1])), r = _cfTab("NEEDS " + need + " MORE");
+    r.classList.add("un-need");
+    r.setAttribute("aria-label", full);
+    return r;
+}
+function uniBack(foe) {
+    if (foe) {
+        uniFoeClose();
+        return;
+    }
+    if (typeof _cb !== "undefined" && typeof player !== "undefined")
+        _cb.popPick = player;
+    uniPopClose();
+    _uniHandCat = null;
+    if (typeof cubeOpenSet === "function")
+        cubeOpenSet(false);
+    if (typeof _cf !== "undefined" && _cf) {
+        _cf.up = null;
+        _cf.key = "";
+    }
+    if (typeof _cbRefresh === "function")
+        _cbRefresh();
 }
 function uniPortfolioTap(f) { if (!uniformOn() || !f || f !== _uniPicked)
     return; const kind = "unit:m" + (_cb.squad || []).indexOf(f); if (!_uniPop || _uniPop.kind !== kind)

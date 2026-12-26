@@ -198,7 +198,7 @@ function _cfFace(d, f) {
     let face = null; if (o && typeof _cdCard === "function") face = _cdCard(o, ""); else { face = document.createElement("div"); face.className = "cd-card cd-fcard"; const a = document.createElement("div"); a.className = "cd-art"; a.innerHTML = cardFaceHTML(_cfOwnModel(d, f)); face.appendChild(a); }
     face.classList.add("cf-face"); { const im = face.querySelector(".fc-prod"); if (im) { im.loading = "eager"; im.decoding = "sync"; } }   // (a maker's product, js/cardmakers.js: in the hand it is there at once, never a blank card)
     d.appendChild(face); d.classList.add("cf-faced");
-    const st = d.querySelector(".cb-st"); if (st && st.textContent && !/^(FREE|READY|\d+ ENERGY)$/.test(st.textContent.trim())) d.appendChild(_cfTab(st.textContent));   // (what it costs is the gem's: a tab only for what the gem does not say)
+    const st = d.querySelector(".cb-st"); if (st && st.textContent && !/^(FREE|READY|\d+ ENERGY)$/.test(st.textContent.trim())) { const tb = typeof uniformOn === "function" && uniformOn() && typeof uniCardPrice === "function" ? uniCardPrice(d, st.textContent) : _cfTab(st.textContent); if (tb) d.appendChild(tb); }   // (what it costs is the gem's: a tab only for what the gem does not say)
     return true;
 }
 // the tactic cards of the deck in use, for their pictures (js/cardmakers.js cardMakersWarm)
@@ -434,9 +434,9 @@ function _cfBuild(html) {
         const o = _cfCardOf(s.dataset.kind, s.dataset.id), d = s.cloneNode(!o); d.classList.add("cf-card", "cf-hand"); d._cfKey = "h|" + s.dataset.kind + "|" + (s.dataset.id || "") + "|" + i++;
         if (o && typeof _cdCard === "function") d.appendChild(_cdCard(o, "")); else d.classList.add("cf-plain");
         if (o && !dull && s.dataset.kind === "chance" && typeof cardWayFace === "function") cardWayFace(d, s.dataset.id);
-        const st = s.querySelector("small"); if (st && o && !/^(FREE|READY|\d+ ENERGY)$/.test(String(st.textContent).trim())) d.appendChild(_cfTab(st.textContent));   // (a long tab in a smaller face, so it is not cut)
+        const st = s.querySelector("small"); if (st && o && !/^(FREE|READY|\d+ ENERGY)$/.test(String(st.textContent).trim())) { const tb = uniOn && typeof uniCardPrice === "function" ? uniCardPrice(d, st.textContent) : _cfTab(st.textContent); if (tb) d.appendChild(tb); }   // (THE UNIFORM BATTLE SCREEN: what it costs is its gem's alone, js/battleui.js uniCardPrice) // (a long tab in a smaller face, so it is not cut)
         if (dull) { d.classList.add("cf-dulled"); const m = document.createElement("i"); m.className = "cf-dullmark"; m.textContent = "DISCARD"; d.appendChild(m); }
-        if (_cfDullable(s)) { const b = document.createElement("button"); b.type = "button"; const own = burning && s.dataset.id === burning, brn = !!burning && !dull && !own; b.className = "cf-dull" + (dull || own ? " undo" : "") + (brn ? " burn" : ""); b.setAttribute("data-dk", s.dataset.kind === "energy" ? "energy" : "tactic"); b.setAttribute("data-did", s.dataset.id || "");
+        if (_cfDullable(s)) { const b = document.createElement("button"); b.type = "button"; const own = burning && s.dataset.id === burning, brn = !!burning && !dull && !own; b.className = "cf-dull" + (dull || own ? " undo" : "") + (own ? " own" : "") + (brn ? " burn" : ""); b.setAttribute("data-dk", s.dataset.kind === "energy" ? "energy" : "tactic"); b.setAttribute("data-did", s.dataset.id || "");
             b.textContent = dull ? "\u21ba KEEP" : own ? "\u21ba PUT AWAY" : brn ? "BURN" : "\u2715 DISCARD"; b.setAttribute("aria-label", (dull ? "Keep " : own ? "Put away " : brn ? "Burn " : "Discard ") + String(s.title || s.dataset.id || "the card").split(":")[0]); d.appendChild(b); }
         rise(d); el.appendChild(d);
     } };

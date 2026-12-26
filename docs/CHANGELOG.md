@@ -4,6 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### After build `2026-11-17wu`, not stamped · branch `claude/friendly-thompson-w581x0` · CARDS EASIER TO READ, AND SELECT ANOTHER (the battle screen)
+- **The owner:** "I don't like how the energy requirement on the cards at the top is cluttered, and the X on the card doesn't look like it belongs to the card"; "I'm talking about the roster card pop-up. It needs a way to back out of that and all the selected cards. Or viewed cards within that creature's filter"; "Like right here, it should be like view another creature or select another or return something easy to understand" (the corner left of the card's foot circled).
+- **One price a card,** in its gem: the floating `2 ENERGY · 1 FROM HAND` tab is gone; the gem is dark with a red rim when the follower picked cannot pay, and the card risen says NEEDS 2 MORE.
+- **Fixed with it:** a class's card shows what the follower picked would pay (HEAVY BLOW read FREE with a Mage picked, though it cost 3). No rule changed.
+- **DISCARD is part of the card you tapped,** its foot; no row of crosses over the hand. KEEP, BURN and PUT AWAY are on the card itself too.
+- **SELECT ANOTHER** in the corner left of a creature's card: one tap puts the card, its attacks and its cards away and brings your roster and whole hand back; VIEW ANOTHER on an enemy's. The small list emblem that did it is gone.
+- Only the uniform battle screen (the players'). `js/battleui.js` (`uniCardPrice`, `uniBack`), `js/cardfan.js`, `game.html`; `tests/uniform.js`, `tests/burn.js`; `UI-STYLE.md`. The look, both wordings and VIEW ANOTHER are the agent's, PROVISIONAL.
+
 ### After build `2026-11-17wu`, not stamped · branch `claude/friendly-thompson-w581x0` · ROTSHARD'S DIRT LIES FLAT
 - **The owner:** "I really don't like how Rotshard looks like he's tilted. He's supposed to be tilted, but the little thing on the ground, which is like the dirt around him, should be flat."
 - **The dirt round his foot lies flat on the floor** and only his crystal leans; it hung on the crystal's own lean before. The crystal is set a little deeper (0.12 of a unit; the agent's), so its foot stays in the dirt however far it tips. His ROTTEN DECOY, the same model in black, has it too.
