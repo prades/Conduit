@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### Build `2026-11-17xk` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17xh`; not on main) · ELECTRIC CARDS REDONE: DRAW AND MULTIPACK
+### Build `2026-11-17xm` · branch `claude/zen-cerf-3m8mq5` (stamped `xk` first, over main's `2026-11-17xh`, then over `xl`; on main, the owner, 2026-12-26: "Push it once the tests pass", "Push it") · ELECTRIC CARDS REDONE: DRAW AND MULTIPACK
 - **The owner:** "build Electric", of the agent's draft (`CARD-REDESIGN.md` §6.4).
 - **DRAW:** the top card of your deck, energy or tactic, into your hand; what the hand has no room for stays in the deck. KINDLE draws 1, CAPACITOR 3 (1 energy, was 3; it gave 2 energy); both at once, so not taken back. ATTUNE draws 1 when it hits; LIVE FEED (new) 1 for each enemy hit, 3 at most.
 - **MULTIPACK:** the second MOREWATT! card you play in a round costs 1 less, on its own; the cards in your hand say so while it is on.
@@ -12,6 +12,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The Electric Carrier** plays by the same rules, with the new cards in its decks.
 - `js/cardburn.js`, `js/cardbattle.js`, `js/circuitcards.js`, `js/cardfan.js`, `js/cardinfo.js`, `js/decks.js`, `js/cardmakers.js`, `js/effectmarks.js`, `js/cardicons.js`, two pictures in `img/goods/`; `tests/draw.js` (new).
 - **Verified:** `tests/draw.js` and the suites it touches; the hand and the pop-outs looked at in a browser at 1180×820 and 820×1180; the measurements in §6.4. The full run is under way. **Not verified:** on a real iPad.
+
+### Build `2026-11-17xl` · branch `claude/element-chart` (over main's `2026-11-17xh`; on main, the owner's pick, 2026-12-26, "IGLOO SKATER: B, tall wall") · GLACIER WALL'S CARD DRAWN AGAIN
+- **The owner:** "Redraw the Glacier Wall card and show me first"; of two drafts beside the card of that day, B.
+- IGLOO SKATER's GLACIER WALL card: the wall is deep blue, tall and in one face, the ice ring behind it small and dark; before, the wall was hard to tell from the ring. Only the picture (`img/cards/attack/igloo_glacier_wall.png`; `ATTACK-CARD-ART.md` §4).
+- **Verified:** the suites it touches (`cardbattle`, `cardface`, `images`, `bundle`, `bible`, `catalog`, `balance`, `uniform`), all passing, and the card looked at on the battle's small card. **Not verified:** on a real iPad.
 
 ### Build `2026-11-17xh` · branch `claude/element-chart` (over main's `2026-11-17xg`; on main, the owner, 2026-12-26: "Push it once the tests pass") · NEVER TWO ON ONE HEX, AMBERLASH SLITHERS, SEVEN NEW ATTACK CARD PICTURES
 - **The owner:** "you need to fix the thing where they land on the same hex rarely."
