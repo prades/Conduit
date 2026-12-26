@@ -6,7 +6,8 @@
 //   CAPSTONE     CRYSTAL BEAM (its shot, kind 'amberbeam', and the game's 'amberburst' where it lands): over the wind-up it leans back and its crystal flares; the shot is drawn as a beam of amber light
 //                from the crystal to where the shot is, fading once it has landed; a flash and splinters of light there.
 //   AMBERLASH    TONGUE WHIP (the game's 'tonguewhip' at the enemy): its tongue lashes out and sweeps (the model's own action); a jagged amber lash across the enemy, sparks. As it goes along it
-//                "slithers": it winds from side to side.
+//                slithers as a snake does: it glides along an S, always turned the way it goes and leaning into the bend, its tongue tasting ahead (the owner, 2026-12-26: "real slither"; it twisted on
+//                the spot as it slid until then: "I don't like [...] how he moves").
 // THE SECOND ATTACKS, ABILITIES AND ULTIMATES (js/rockmoves.js; docs/ROCK-LINE.md §8; the owner, 2026-12-26: "Now build their second attacks, abilities and Ultimates"; the looks for the owner to see):
 //   GRINDSTONE   BREATHE IN ('rockbreath'): it gapes, dust and grit of the cone stream into its mouth. FEEDING FRENZY ('rockfrenzy'): its body goes along its line chewing, a furrow of dust and chips behind
 //                it, each enemy ground as it passes (the game has it at the far end at once; only the drawing travels).
@@ -94,9 +95,16 @@ function view3dRockForms(K) {
         glow(G0.x, G0.y, G0.z, 0.42, AMBER, 0.7 * k); if (!m.gone) { glow(X, Y, Z, 0.3, PALE, 0.8); spark(X, Y, Z, 0.35, 1); } } } },
   };
 
+  // AMBERLASH'S SLITHER: how long one S is and how far it swings to each side (tiles), how much of the bend it turns with, how far it leans (radians)
+  const SLITHER = { wave: 2.4, wide: 0.34, turn: 0.85, lean: 0.14 };
   const LASH = {
+    tilts: true,
     body(f, b, f0) { { const w = f._rkHid ? 1 : 0, B = b.B; if (B) { const h = B.hide || 0; B.hide = Math.abs(w - h) < 0.02 ? w : h + (w - h) * 0.12; if (B.hide !== h && B.ts !== undefined) act(b, 0); } }   // (JUST A ROCK: the tongue slips in, and out again)
-      clock(b, f0); const go = going(b), k = swing(f); if (k >= 0) act(b, k); else if (go > 0) b.holder.rotation.y += 0.28 * go * Math.sin(f0 * 0.16); },
+      const h = b.holder, x0 = b.rkX, z0 = b.rkZ; clock(b, f0); const go = going(b), k = swing(f);
+      if (x0 !== undefined) { const dx = b.rkX - x0, dz = b.rkZ - z0, d = Math.hypot(dx, dz); if (d > 0.004 && d < 1) { b.rkS = (b.rkS || 0) + d; const q = go < 0.25 || b.rkU === undefined ? 1 : 0.2; b.rkU = lerp(b.rkU || 0, dx / d, q); b.rkW = lerp(b.rkW || 0, dz / d, q); } }   // (how far it has gone, and which way: eased round a corner)
+      const a = TAU * (b.rkS || 0) / SLITHER.wave, side = go * SLITHER.wide * Math.sin(a);
+      if (go > 0) { h.position.x += (b.rkW || 0) * side; h.position.z -= (b.rkU || 0) * side; h.rotation.y += go * SLITHER.turn * Math.atan(SLITHER.wide * TAU / SLITHER.wave * Math.cos(a)); h.rotation.z = -go * SLITHER.lean * Math.sin(a); }   // (this frame's drawing only: the game has it on its straight way)
+      if (k >= 0) act(b, k); else if (go > 0 && !f._rkHid && b.B) { const B = b.B, w = B.hide || 0; B.hide = w - go * (0.25 - 0.2 * Math.sin(a * 3)); act(b, 0); B.hide = w; } },
     fx: { tonguewhip: Object.assign({ pre(e) { return e.type === 'tonguewhip'; }, span: 24,
       draw(m, age, f0, b) { const o = m.o, s = m.seed, X = m.x, Z = m.y, Yf = floorY(X, Z), B = K.beam, a = age - 2; if (a < 0) return;
         if (!m.data) { const dx = X - (o.fx === undefined ? X : o.fx), dz = Z - (o.fy === undefined ? Z - 1 : o.fy), L = Math.hypot(dx, dz) || 1; m.data = { ux: dx / L, uz: dz / L }; } const D = m.data, sx = -D.uz, sz = D.ux;

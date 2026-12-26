@@ -454,6 +454,89 @@ const SAMPLES = {
     lights: { hemi: [0x8ad0c0, 0x02140f, 0.4], key: [0xf0fffa, 0.9], rim: 2.4, back: 1.4, low: [0x19e6c1, 0, 0, 0.4, 2.2] },
     cam: { pos: [1.3, 1.5, 8.2], look: [0.35, 0.05, 0], fov: 38, roll: -0.18 },
   },
+  // ---------- FOLLOWERS, ROUND 11 (the owner, 2026-12-26: "let's update the technician secondaries to where they match their actual in-game attack"): the Technicians' new Secondaries
+  // (docs/TECHNICIAN-SECONDARIES.md), each with a picture of what it does in the game now, as the Goo Proxy's PHASE FIELD has. DRAFTS, for the owner. The same style: its own model of today inside
+  // the whole ring, seen from higher up so the attack shows. P.move: the attack's own shapes, as the 3D view draws them (view3d/attacks_tech.js), in 3D (MOVE_3D) and as light (MOVE_FX);
+  // move.hex: its hexes on the floor (at: the first one's middle [x, z]; dir: the way of the line; s: a hex's size; cells: [steps along the line, steps along the next way round]). ----------
+  // TOXIC THREAD (the Blight Spider): "a straight gooey poison blob ... it leaves a trail": a blob of goo lobbed out along its line at the lens, dripping, a puddle bubbling on each hex it has passed.
+  blightspider_toxic_thread: {
+    style: 'tech', form: 873, color: '#33dd55', rim: '#7dff6a', fx: '#66ff66', world: 'toxic', seed: 8731, whole: true,
+    pose: { t: 0.4, act: 1 }, yaw: 0.45, at: [-0.42, 0, -0.5], legs: { k: [2, 5], thigh: [0.5, 0.85, 0.35], shin: [0.25, -0.8, 0.55] },
+    ring: { n: 12, r: 1.55, h: [0.26, 0.85], w: 0.11, dim: [0.32, 0.14], turn: 0.2 },
+    move: { kind: 'thread', col: '#8dff4a', seed: 31, hex: { at: [0.12, 0.42], dir: 0.62, s: 0.42, cells: [[0, 0], [1, 0]], lit: [0.14, 0.14] }, from: [-0.17, 0.4, 0.0], to: [1.35, 0.1, 1.45], blob: 0.23, u: 0.66 },
+    tone: { sky: '#020902', hz: ['rgba(10,42,10,0)', 'rgba(16,64,14,0.85)', '#0a2a0a'], halo: 'rgba(0,8,0,1)', white: '225,255,215', ringWhite: '#e0ffd8', star: '235,255,230', vig: 'rgba(0,6,0,0.6)', foot: ['rgba(1,8,1,0)', 'rgba(1,8,1,0.65)'], worldK: 0.6, ringGlow: [0.32, 0.12],
+      dim: 0.3, floorDim: 0.4, edge: [3, 0.9, '#b8ff9a'] },
+    lights: { hemi: [0x90c090, 0x041a06, 0.5], key: [0xf0fff0, 1.1], rim: 2.6, back: 1.4, low: [0x66ff66, 1.0, 0, 0.6, 2.0] },
+    cam: { pos: [0.9, 3.3, 6.4], look: [0.02, -0.12, 0], fov: 38, roll: -0.18 },
+  },
+  // THERMAL VENT (the Thermite Burrower): it "digs a vent on a hex": the vent's cone of dark rock with its molten mouth and its column of fire (the 3D view's MAGMA VENT vent, which it reuses), on
+  // its one lit hex, the bear beside it on its paws, its drill still hot.
+  thermite_thermal_vent: {
+    style: 'tech', form: 855, color: '#ff3300', rim: '#ff6a3a', fx: '#ff4a1a', world: 'fire', seed: 8551, whole: true,
+    pose: { t: 1.2, act: 0.35 }, yaw: 0.95, at: [-0.52, 0, -0.35], rear: 0.3, lift: 0.04,
+    ring: { n: 12, r: 1.6, h: [0.24, 0.85], w: 0.11, dim: [0.34, 0.2], turn: 0.2 },
+    move: { kind: 'vent', col: '#ff7a2a', seed: 5, hex: { at: [0.66, 0.55], dir: 0.5, s: 0.62, cells: [[0, 0]], lit: [0.3] }, size: 0.95, flame: 1.4 },
+    tone: { sky: '#120201', hz: ['rgba(60,11,5,0)', 'rgba(90,20,6,0.85)', '#3c0b05'], halo: 'rgba(10,2,0,1)', white: '255,225,190', ringWhite: '#ffe0c8', star: '255,236,210', vig: 'rgba(10,2,1,0.6)', foot: ['rgba(10,2,1,0)', 'rgba(10,2,1,0.65)'], worldK: 0.6, ringGlow: [0.36, 0.16],
+      dim: 0.3, floorDim: 0.45, edge: [3, 0.9, '#ff8a4a'] },
+    lights: { hemi: [0x8a6a60, 0x1a0602, 0.45], key: [0xffeee0, 1.1], rim: 2.6, back: 1.4, low: [0xff5a14, 2.0, 0.6, 0.9, 1.0] },
+    cam: { pos: [0.9, 3.4, 6.6], look: [0.0, 0.06, 0], fov: 38, roll: -0.18 },
+  },
+  // ION ORB (the Manta Ray, the Hover Shell's form): a ball of yellow light over its hex, crackling, its reach a faint ring on the floor; the manta behind it with its wings raised.
+  hovershell_ion_orb: {
+    style: 'tech', form: 948, color: '#ffe033', rim: '#fff27a', fx: '#ffee33', world: 'electric', seed: 9481, whole: true,
+    pose: { t: 1.15, act: 1, v: { up: 1.1, zap: 1, whip: 0.35 } }, yaw: 0.75, at: [-0.12, 0.1, -0.55],
+    ring: { n: 14, r: 1.75, h: [0.26, 0.9], w: 0.11, dim: [0.28, 0.11] },
+    move: { kind: 'orb', col: '#ffe733', seed: 11, hex: { at: [0.6, 0.72], dir: 0.35, s: 0.5, cells: [[0, 0]], lit: [0.22] }, y: 0.74, r: 0.28, reach: 0.95 },
+    tone: { sky: '#0a0814', hz: ['rgba(26,22,48,0)', 'rgba(40,34,64,0.85)', '#1a1630'], halo: 'rgba(4,2,10,1)', white: '255,250,210', ringWhite: '#fff8d0', star: '255,250,220', vig: 'rgba(6,4,14,0.6)', foot: ['rgba(6,4,14,0)', 'rgba(6,4,14,0.65)'], worldK: 0.6, ringGlow: [0.28, 0.1],
+      dim: 0.3, floorDim: 0.45, edge: [3, 0.9, '#c9b8ff'] },
+    lights: { hemi: [0x8a84b0, 0x0a0618, 0.5], key: [0xfff6d8, 1.0], rim: 2.6, back: 1.4, low: [0xffe040, 1.8, 0.6, 0.7, 0.9] },
+    cam: { pos: [1.0, 3.7, 7.4], look: [-0.02, 0.05, 0], fov: 38, roll: -0.18 },
+  },
+  // GLACIER WALL (the Igloo Skater): a wall of ice crystals burst up out of the floor on two hexes side by side, taller than anything in the ring, frost round its foot; the Skater before it.
+  igloo_glacier_wall: {
+    style: 'tech', form: 857, color: '#7fd6ff', rim: '#99ddff', fx: '#99ddff', world: 'ice', seed: 8571, whole: true,
+    pose: { t: 0.4, act: 0 }, yaw: 0.8, at: [-0.68, 0, 0.0], rear: 0.28, lift: 0.05,
+    ring: { n: 12, r: 1.75, h: [0.22, 0.62], w: 0.1, dim: [0.2, 0.08] },
+    move: { kind: 'wall', col: '#9fe8ff', seed: 3, hex: { at: [0.42, 0.72], dir: -1.0, s: 0.62, cells: [[0, 0], [1, 0]], lit: [0.12, 0.12] }, h: 1.85 },
+    tone: { sky: '#020818', hz: ['rgba(12,42,74,0)', 'rgba(20,60,100,0.85)', '#0c2a4a'], halo: 'rgba(0,6,16,1)', white: '225,245,255', ringWhite: '#e0f4ff', star: '235,248,255', vig: 'rgba(0,4,12,0.6)', foot: ['rgba(2,8,18,0)', 'rgba(2,8,18,0.65)'], worldK: 0.6, ringGlow: [0.25, 0.08], floorDim: 0.35 },
+    lights: { hemi: [0x8aa8d0, 0x061426, 0.45], key: [0xf0f8ff, 0.95], rim: 2.4, back: 1.4, low: [0x99ddff, 0.9, 0, 0.6, 1.8] },
+    cam: { pos: [0.82, 3.7, 7.3], look: [-0.1, 0.2, 0], fov: 38, roll: -0.18 },
+  },
+  // BLADE ROLL, with its shield goo (the Hammer Slug): his approved rolling picture (hammerslug_bladeroll above: P.curl) seen from higher up, the amber goo he leaves behind him two hexes wide, and
+  // the thin amber light of his own shield round him.
+  hammerslug_goo_roll: {
+    style: 'tech', form: 469, color: '#00ccaa', rim: '#19e6c1', fx: '#19e6c1', world: 'core', seed: 4697,
+    pose: { t: 0.4, act: 0.6 }, yaw: -1.22,
+    curl: { R: 0.6, turn: 7.6, mid: 0.4, dive: [0.68, 0.5, 1.5], cy: 0.61, spin: -0.3, at: [-0.38, 0.1], headColour: 0x0a1a48, headRot: 0.5, lamp: [1.0, 0.9, 0.2],
+      ghosts: [], way: [0.6, 0.3], sweep: [1.15, 0.7, 7], sparks: 22, shadow: 0.8 },
+    ring: { n: 12, r: 2.0, h: [0.26, 0.85], w: 0.12, dim: [0.5, 0.4] },
+    move: { kind: 'goo', col: '#ffcf73', seed: 9, hex: { at: [0.42, 0.34], dir: -0.351, s: 0.46, cells: [[0, 0], [1, 0], [0, -1], [1, -1], [2, -1]], lit: [0.12, 0.12, 0.12, 0.12, 0.12] }, shield: true },
+    tone: { edge: [2, 0.8, '#9ff5e4'], floorDim: 0.3, ringGlow: [0.4, 0.2] },
+    lights: { hemi: [0x8ad0c0, 0x02140f, 0.4], key: [0xf0fffa, 0.9], rim: 2.4, back: 1.4, low: [0x19e6c1, 0, 0, 0.4, 2.2] },
+    cam: { pos: [0.75, 4.5, 9.1], look: [-0.27, 0.02, 0], fov: 38, roll: -0.18 },
+  },
+  // TAPROOT (the Stonepetal, the stone tulip, No. 955): it presses down into the floor, its grass on end (pose v.dig, its own move's), and roots burst up out of the floor before it and curl in over
+  // the one hex, ringed pink as a rooted enemy's is, earth thrown up.
+  coralcrab_taproot: {
+    style: 'tech', form: 955, color: '#ff7ab8', rim: '#ff9ccc', fx: '#ff7ab8', world: 'blossom', seed: 9551, whole: true,
+    pose: { t: 0.0, act: 0, v: { dig: 1, open: 0 } }, yaw: 0.3, ink: 0.013, at: [-0.45, 0, -0.55],
+    ring: { n: 12, r: 1.7, h: [0.22, 0.75], w: 0.1, dim: [0.32, 0.13], turn: 0.2 },
+    move: { kind: 'root', col: '#ff8fc8', seed: 4, hex: { at: [0.55, 0.62], dir: 0.4, s: 0.66, cells: [[0, 0]], lit: [0.1] }, n: 8, h: 1.2, r: 0.66, w: 0.12 },
+    tone: { sky: '#14030c', hz: ['rgba(58,10,38,0)', 'rgba(80,16,52,0.85)', '#3a0a26'], halo: 'rgba(10,2,6,1)', white: '255,230,242', ringWhite: '#ffe6f2', star: '255,236,246', vig: 'rgba(10,2,6,0.6)', foot: ['rgba(12,3,8,0)', 'rgba(12,3,8,0.65)'], worldK: 0.8, ringGlow: [0.32, 0.1] },
+    lights: { hemi: [0xc8a8b8, 0x1a0a14, 0.36], key: [0xfff0f6, 0.8], rim: 1.7, back: 1.0, low: [0xff7ab8, 0.9, 0, 0.4, 2.2] },
+    cam: { pos: [0.82, 3.7, 7.5], look: [-0.1, 0.24, 0], fov: 38, roll: -0.18 },
+  },
+  // MURK (the Divepod, the sleek turtle, No. 962; its first card picture): a dark cloud billowed out low over seven hexes, ink blue, a little teal light on its tops, haze curling off its edge; the
+  // turtle floating over it, its paddles raised.
+  divepod_murk: {
+    style: 'tech', form: 962, color: '#2f8cff', rim: '#7cc4ff', fx: '#4fa8ff', world: 'water', seed: 9621, whole: true,
+    pose: { t: 0.9, act: 0.0 }, yaw: 0.55, rear: 0.16, lift: 0.3, at: [-0.05, 0.34, -0.1],
+    ring: { n: 12, r: 1.42, h: [0.26, 0.85], w: 0.11, dim: [0.34, 0.16] },
+    move: { kind: 'murk', col: '#3a8fb0', seed: 21, hex: { at: [0, 0], dir: 0.2, s: 0.44, cells: [[0, 0], [1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]], lit: [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2] } },
+    tone: { sky: '#020a1c', hz: ['rgba(8,34,70,0)', 'rgba(14,52,96,0.85)', '#08264a'], halo: 'rgba(0,4,12,1)', white: '220,240,255', ringWhite: '#d8ecff', star: '230,244,255', vig: 'rgba(0,4,12,0.6)', foot: ['rgba(1,6,16,0)', 'rgba(1,6,16,0.65)'], worldK: 0.8, ringGlow: [0.36, 0.14], edge: [3, 0.9, '#9fd0ff'], floorDim: 0.25 },
+    lights: { hemi: [0x8ab0d8, 0x04101e, 0.5], key: [0xf0f8ff, 1.0], rim: 2.4, back: 1.4, low: [0x4fa8ff, 1.0, 0, 0.6, 2.0] },
+    cam: { pos: [0.8, 3.2, 5.8], look: [0.0, 0.16, 0], fov: 38, roll: -0.18 },
+  },
 };
 
 // ---------- A BRAWLER'S PICTURE (the impact style): the follower's world behind it, the follower, the blow coming at the lens, and then the card itself HIT: its glass
@@ -778,6 +861,7 @@ function TECH(o) {
   { const pool = circ(P.ring.r); g.save(); g.globalCompositeOperation = 'lighter'; g.filter = 'blur(14px)'; g.fillStyle = fxa(0.16); g.beginPath(); pool.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.fill(); g.restore();
     line(pool, 14, fxa(0.25), 8); line(pool, 3, fxa(0.7), 1); line(pool, 1, 'rgba(' + TN.white + ',0.8)');
     const inner = circ(P.ring.r * 0.72); g.save(); g.setLineDash([10, 9]); line(inner, 1.5, fxa(0.45)); g.restore(); }   // (an inner dashed ring, as the reactor's own)
+  if (P.move) MOVE_FX(o, g, mask, TN, 0);   // (a new Secondary's hexes, followers round 11)
   if (P.field) FIELD_FX(o, g, fxa, TN, 0);   // (PHASE FIELD: its seven hexes on the floor, under him)
   if (o.roll) ROLL_FX(o, g, mask, 0);   // (followers round 6, BLADE ROLL: his shadow and his way on the floor, under him)
   // 3. THE FOLLOWER AND ITS RING: a dark halo behind them so they stand off the floor, the follower's teal glow, the 3-D render (the ring in it, whole), the ring's glow
@@ -789,11 +873,13 @@ function TECH(o) {
     const ig = cv(), ic = ig.getContext('2d'); ic.drawImage(mask(bodyCv, 10, '#6fffe6'), 0, 0); ic.globalCompositeOperation = 'destination-in'; ic.drawImage(mask(bodyCv, 0, '#000'), 0, 0);
     g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.28; g.drawImage(ig, 0, 0); g.restore(); }
   g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = TN.ringGlow[0]; g.drawImage(mask(ringCv, 12, P.fx), 0, 0); g.globalAlpha = TN.ringGlow[1]; g.drawImage(mask(ringCv, 3, TN.ringWhite), 0, 0); g.restore();
+  if (P.move) MOVE_FX(o, g, mask, TN, 1);
   if (P.field) FIELD_FX(o, g, fxa, TN, 1);   // (its strands and the little ones' light, over it)
   if (o.roll) ROLL_FX(o, g, mask, 1);   // (followers round 6, BLADE ROLL: where he has just been, his spikes' sweep, the sparks, over him)
   // light rising off each crystal's point (the world's up), and a bright star at the tallest points
   g.save(); g.globalCompositeOperation = 'lighter';
-  ringTips.forEach(([x, y]) => { const L = 50 + R() * 70, ex = x + up[0] * L, ey = y + up[1] * L, gr = g.createLinearGradient(x, y, ex, ey); gr.addColorStop(0, fxa(0.35)); gr.addColorStop(1, fxa(0));
+  let tips = ringTips; if (P.move) { const rd = ringCv.getContext('2d').getImageData(0, 0, W, H).data, on = (x, y) => x >= 0 && y >= 0 && x < W && y < H && rd[(Math.round(y) * W + Math.round(x)) * 4 + 3] > 90; tips = ringTips.filter(([x, y]) => [[0, 3], [0, 6], [-2, 6], [2, 6]].some(([a, b]) => on(x + a, y + b))); }   // (followers round 11: no light off a crystal that something stands in front of)
+  tips.forEach(([x, y]) => { const L = 50 + R() * 70, ex = x + up[0] * L, ey = y + up[1] * L, gr = g.createLinearGradient(x, y, ex, ey); gr.addColorStop(0, fxa(0.35)); gr.addColorStop(1, fxa(0));
     g.strokeStyle = gr; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(ex, ey); g.stroke(); blob(g, x, y, 9, [[0, 'rgba(' + TN.star + ',0.7)'], [0.4, fxa(0.3)], [1, fxa(0)]]); });
   // motes of the reactor's light rising inside the ring
   for (let i = 0; i < 40; i++) { const a = R() * TAU, rr = Math.sqrt(R()) * P.ring.r * 0.95, p = pr([Math.sin(a) * rr, 0.1 + R() * 1.6, Math.cos(a) * rr]); blob(g, p[0], p[1], 1.5 + R() * 2.5, [[0, 'rgba(' + TN.white + ',0.9)'], [0.4, fxa(0.5)], [1, fxa(0)]]); }
@@ -828,6 +914,120 @@ function FIELD_FX(o, g, fxa, TN, front) {
     const xs = q.map(p => p[0]), lo = q[xs.indexOf(Math.min(...xs))], hi = q[xs.indexOf(Math.max(...xs))], mid = pr([L[0], 0.015, L[1]]); if (behind) return;   // (the one behind him: hidden by him)
     const gr = g.createLinearGradient(top[0], top[1], mid[0], mid[1]); gr.addColorStop(0, white(0.75)); gr.addColorStop(0.3, fxa(0.65)); gr.addColorStop(1, fxa(0.3)); g.filter = 'blur(2px)'; g.fillStyle = gr;
     g.beginPath(); g.moveTo(top[0] - 7, top[1]); g.lineTo(lo[0], lo[1]); g.lineTo(hi[0], hi[1]); g.lineTo(top[0] + 7, top[1]); g.closePath(); g.fill(); g.fillStyle = white(0.22); path(q, true); g.fill(); g.filter = 'none'; g.lineWidth = 1.2; g.strokeStyle = white(0.8); path(q, true); g.stroke(); });
+  g.restore();
+}
+
+// ---------- THE TECHNICIANS' NEW SECONDARIES (followers round 11: P.move). MOVE_3D: the attack's solid shapes, put in the scene with the follower (so each hides what is behind it), after the 3D
+// view's (view3d/attacks_tech.js; the vent view3d/attacks_fire.js magmavent). MOVE_FX, called by TECH twice: under the follower (front 0) its hexes lit on the floor in the colour the game lights
+// them (js/techsecond.js TECH_SECOND.col), over it (front 1) its light: glow, flame, crackle, haze. Both with a random run of their own, so an attack can be changed and the ring stays as it was.
+function MOVE_CELLS(H) { const u = [Math.cos(H.dir), Math.sin(H.dir)], a = H.dir + Math.PI / 3, v = [Math.cos(a), Math.sin(a)], k = H.s * Math.sqrt(3); return H.cells.map(([i, j]) => [H.at[0] + (u[0] * i + v[0] * j) * k, H.at[1] + (u[1] * i + v[1] * j) * k]); }
+function MOVE_3D(P) {
+  const Q = P.move, g = new THREE.Group(), PI = Math.PI, TAU = 2 * PI, C = MOVE_CELLS(Q.hex); let sd = Q.seed * 7919 + 1; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const lin = h => new THREE.Color(h).convertSRGBToLinear(), V = (x, y, z) => new THREE.Vector3(x, y, z), at = {};
+  const goo = (h, e, k) => { const m = new THREE.MeshPhysicalMaterial({ color: lin(h), roughness: 0.2, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.07, emissive: lin(e), emissiveIntensity: k }); m.envMapIntensity = 0.6; return m; };
+  const put = (geo, m, p, s, ry) => { const q = new THREE.Mesh(geo, m); q.position.copy(p); if (s) q.scale.set(...(s.length ? s : [s, s, s])); if (ry) q.rotation.y = ry; g.add(q); return q; };
+  // a lump: a ball a little out of round; a puddle: a low dome of goo with a wandering edge; a tapered tube along points
+  const lump = (n, w) => { const q = new THREE.SphereGeometry(1, 40, 28), p = q.attributes.position, f = [r() * 6, r() * 6, r() * 6]; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + w * (Math.sin(x * n + f[0]) * Math.sin(y * n + f[1]) + 0.6 * Math.sin(z * n * 1.3 + f[2])); p.setXYZ(i, x * k, y * k, z * k); } q.computeVertexNormals(); return q; };
+  const puddle = (x, z, R, h, m) => { const N = 64, K = 10, pos = [], idx = [], f = [r() * 6, r() * 6, r() * 6]; for (let k = 0; k <= K; k++) for (let i = 0; i <= N; i++) { const a = (i % N) / N * TAU, t = k / K, e = 1 + 0.13 * Math.sin(3 * a + f[0]) + 0.09 * Math.sin(5 * a + f[1]) + 0.05 * Math.sin(8 * a + f[2]); pos.push(Math.cos(a) * R * e * t, h * Math.sqrt(Math.max(0, 1 - Math.pow(t, 3))) + 0.004, -Math.sin(a) * R * e * t); }
+    for (let k = 0; k < K; k++) for (let i = 0; i < N; i++) { const a = k * (N + 1) + i; idx.push(a, a + N + 1, a + 1, a + 1, a + N + 1, a + N + 2); } const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); q.setIndex(idx); q.computeVertexNormals(); return put(q, m, V(x, 0, z)); };
+  const tube = (pts, rad, sides) => { const c = new THREE.CatmullRomCurve3(pts), N = 40, fr = c.computeFrenetFrames(N, false), pos = [], idx = []; for (let i = 0; i <= N; i++) { const p = c.getPointAt(i / N), R = rad(i / N); for (let j = 0; j < sides; j++) { const a = j / sides * TAU, n = fr.normals[i].clone().multiplyScalar(Math.cos(a) * R).addScaledVector(fr.binormals[i], Math.sin(a) * R); pos.push(p.x + n.x, p.y + n.y, p.z + n.z); } }
+    for (let i = 0; i < N; i++) for (let j = 0; j < sides; j++) { const a = i * sides + j, b = i * sides + (j + 1) % sides; idx.push(a, b, a + sides, b, b + sides, a + sides); } const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); q.setIndex(idx); q.computeVertexNormals(); return q; };
+  const dome = (x, z, R, y, m) => put(new THREE.SphereGeometry(1, 20, 14), m, V(x, y || 0.02, z), R);
+  const rock = (sz, m, p) => { const q = new THREE.IcosahedronGeometry(1, 0), a = q.attributes.position; for (let i = 0; i < a.count; i++) { const k = 0.75 + 0.5 * Math.abs(Math.sin(a.getX(i) * 7 + a.getY(i) * 5 + a.getZ(i) * 3 + p.x * 9)); a.setXYZ(i, a.getX(i) * k, a.getY(i) * k * 0.8, a.getZ(i) * k); } q.computeVertexNormals(); const o = put(q, m, p, sz, r() * 6); o.rotation.x = r() * 6; return o; };
+  const matte = (h, e, k) => { const m = new THREE.MeshStandardMaterial({ color: lin(h), roughness: 0.9, metalness: 0, flatShading: true, emissive: lin(e || '#000000'), emissiveIntensity: k || 0 }); m.envMapIntensity = 0.5; return m; };
+
+  if (Q.kind === 'thread') {
+    const G = goo('#1f5f0c', '#174f06', 0.3), L = goo('#47a814', '#2f8a08', 0.35), A = V(...Q.from), B = V(...Q.to), arc = u => V(A.x + (B.x - A.x) * u, A.y + (B.y - A.y) * u + Math.sin(u * PI) * 0.62, A.z + (B.z - A.z) * u);
+    C.forEach(([x, z]) => { puddle(x, z, Q.hex.s * 0.74, 0.045, G); for (let i = 0; i < 5; i++) { const a = r() * TAU, d = Q.hex.s * 0.5 * Math.sqrt(r()); dome(x + Math.cos(a) * d, z + Math.sin(a) * d, 0.025 + 0.045 * r(), 0.045, L); } });
+    // the blob, drawn out behind along its way, and the drops trailing back to the spider, smaller and smaller
+    const U = Q.u, p = arc(U), t = arc(U + 0.02).sub(arc(U - 0.02)).normalize(), b = put(lump(3.1, 0.05), L, p, [Q.blob, Q.blob * 0.95, Q.blob * 1.2]); b.quaternion.setFromUnitVectors(V(0, 0, 1), t);
+    const pts = []; for (let i = 0; i <= 12; i++) pts.push(arc(U * i / 12)); g.add(new THREE.Mesh(tube(pts, u => 0.022 + 0.018 * Math.pow(Math.sin(u * 19), 2) + 0.2 * Math.pow(u, 7), 14), L));
+    [[0.86, 0.11], [0.72, 0.085], [0.58, 0.07], [0.42, 0.055], [0.26, 0.045]].forEach(([k, s]) => put(lump(3, 0.06), L, arc(U * k), [s, s * 1.1, s]));
+    // it drips: drops hanging off it and falling to its trail
+    [[0.99, 0.5, 0.055], [0.93, 0.36, 0.045], [0.74, 0.22, 0.036], [0.55, 0.3, 0.03]].forEach(([k, d, s], i) => { const q = arc(U * k); put(new THREE.SphereGeometry(1, 16, 12), L, V(q.x + 0.05 * (i % 2 ? 1 : -1), q.y - d, q.z), [s, s * 1.5, s]); });
+    at.blob = [p.x, p.y, p.z];
+  } else if (Q.kind === 'vent') {
+    const [x, z] = C[0], S = Q.size, prof = [[0.62, -0.02], [0.52, 0.07], [0.4, 0.2], [0.3, 0.34], [0.25, 0.42], [0.19, 0.4], [0.16, 0.3], [0.15, 0.2]].map(([a, b]) => new THREE.Vector2(a * S, b * S)), q = new THREE.LatheGeometry(prof, 17), p = q.attributes.position;
+    for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), y = p.getY(i), k = 1 + 0.1 * Math.sin(a * 3 + 1) + 0.07 * Math.sin(a * 5 + y * 9), out = Math.floor(i % prof.length); p.setXYZ(i, p.getX(i) * k, y * (1 + 0.12 * Math.sin(a * 2 + out)), p.getZ(i) * k); } q.computeVertexNormals();
+    const rk = matte('#2c1d19', '#240a05', 0.3); rk.side = THREE.DoubleSide; put(q, rk, V(x, 0, z));
+    const lavaM = new THREE.MeshBasicMaterial({ color: lin('#ff7a1e'), toneMapped: false }); for (let i = 0; i < 9; i++) { let a = (i + 0.5 * r()) / 9 * TAU, pts = []; const n = i % 3 ? 5 : 7; for (let j = 0; j < n; j++) { const [R0, y0] = [[0.235, 0.43], [0.3, 0.35], [0.345, 0.275], [0.41, 0.2], [0.465, 0.14], [0.53, 0.075], [0.6, 0.02]][j], k = 1 + 0.1 * Math.sin(a * 3 + 1) + 0.07 * Math.sin(a * 5 + y0 * S * 9); pts.push(V(x + Math.cos(a) * R0 * S * k, y0 * S + 0.005, z + Math.sin(a) * R0 * S * k)); a += (r() - 0.5) * 0.22; } g.add(new THREE.Mesh(tube(pts, u => 0.024 * (1.1 - u), 6), lavaM)); }   // (lava run down its sides)
+    put(new THREE.CircleGeometry(0.2 * S, 24).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: lin('#ffb03a'), toneMapped: false }), V(x, 0.33 * S, z));
+    for (let i = 0; i < 16; i++) { const a = r() * TAU, d = S * (0.6 + 0.2 * r()); rock(0.035 + 0.06 * r(), rk, V(x + Math.cos(a) * d, 0.03, z + Math.sin(a) * d)); }   // (what it dug out of the floor, round it)
+    at.mouth = [x, 0.4 * S, z];
+  } else if (Q.kind === 'orb') {
+    const [x, z] = C[0]; put(new THREE.SphereGeometry(1, 40, 28), new THREE.MeshBasicMaterial({ color: lin('#ffe45a'), toneMapped: false }), V(x, Q.y, z), Q.r); at.orb = [x, Q.y, z];
+  } else if (Q.kind === 'wall') {
+    const ice = new THREE.MeshPhysicalMaterial({ color: lin('#5fa3cc'), roughness: 0.3, metalness: 0, clearcoat: 0.5, clearcoatRoughness: 0.15, flatShading: true, emissive: lin('#0f4a80'), emissiveIntensity: 0.3 }); ice.envMapIntensity = 0.5; const ed = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 });
+    const shard = (x, z, h, w, lx, lz) => { const o = new THREE.Group(), tip = w * 2.1, a = new THREE.CylinderGeometry(w * 0.86, w * 0.7, h - tip, 6, 1), b = new THREE.ConeGeometry(w * 0.86, tip, 6, 1); a.translate(0, (h - tip) / 2, 0); b.translate(0, h - tip / 2, 0); [a, b].forEach(q => { o.add(new THREE.Mesh(q, ice)); o.add(new THREE.LineSegments(new THREE.EdgesGeometry(q, 20), ed)); });
+      o.position.set(x, -0.06, z); o.quaternion.setFromUnitVectors(V(0, 1, 0), V(lx, 1, lz).normalize()); o.rotateY(r() * 1); g.add(o); };
+    at.tops = []; const d = [C[1][0] - C[0][0], C[1][1] - C[0][1]], dl = Math.hypot(...d), s = Q.hex.s, ln = [d[0] / dl, d[1] / dl];
+    C.forEach(([x, z], i) => { shard(x - ln[0] * 0.2, z - ln[1] * 0.2, Q.h * (i ? 0.86 : 1), 0.25, 0.03, -0.02); shard(x + ln[0] * 0.22, z + ln[1] * 0.22, Q.h * (i ? 0.95 : 0.8), 0.23, ln[0] * 0.04, ln[1] * 0.04); shard(x + ln[1] * 0.2, z - ln[0] * 0.2, Q.h * 0.66, 0.2, ln[1] * 0.1, -ln[0] * 0.1); shard(x - ln[1] * 0.24, z + ln[0] * 0.24, Q.h * 0.56, 0.19, -ln[1] * 0.12, ln[0] * 0.12); at.tops.push([x, Q.h * 0.92, z]);
+      for (let j = 0; j < 8; j++) { const a = (j + 0.5) / 8 * TAU + (r() - 0.5) * 0.4, R = s * (0.52 + 0.16 * r()), l = 0.2 + 0.25 * r(); shard(x + Math.cos(a) * R, z + Math.sin(a) * R, Q.h * (0.3 + 0.32 * r()), 0.085 + 0.045 * r(), Math.cos(a) * l, Math.sin(a) * l); } });
+  } else if (Q.kind === 'goo') {
+    const A = goo('#c07a18', '#8a5210', 0.4), B = goo('#e6ab4e', '#b8781c', 0.4);
+    C.forEach(([x, z]) => { puddle(x, z, Q.hex.s * 0.84, 0.075, A); for (let i = 0; i < 4; i++) { const a = r() * TAU, d = Q.hex.s * 0.55 * Math.sqrt(r()); dome(x + Math.cos(a) * d, z + Math.sin(a) * d, 0.03 + 0.055 * r(), 0.07, B); } });
+  } else if (Q.kind === 'root') {
+    const [x, z] = C[0], bark = matte('#63402f', '#2a1016', 0.35), dark = matte('#4a2f25', '#2a1016', 0.3), ink = new THREE.MeshBasicMaterial({ color: 0x0b0609, side: THREE.BackSide }), tipM = goo('#d8508e', '#c03878', 0.5), earth = matte('#6a4a38', '#200a10', 0.3); at.tips = [];
+    for (let i = 0; i < Q.n; i++) { const a = (i + 0.25 * r()) / Q.n * TAU + 0.35, ca = Math.cos(a), sa = Math.sin(a), h = Q.h * (0.82 + 0.3 * r()), tw = (r() - 0.5) * 0.9, R = Q.r, w = Q.w * (0.85 + 0.35 * r());
+      const pts = [V(x + ca * R * 0.98, -0.12, z + sa * R * 0.98), V(x + ca * R * 1.0 - sa * tw * 0.2, h * 0.34, z + sa * R * 1.0 + ca * tw * 0.2), V(x + ca * R * 0.86 - sa * tw * 0.4, h * 0.72, z + sa * R * 0.86 + ca * tw * 0.4), V(x + ca * R * 0.42 - sa * tw * 0.5, h * 0.96, z + sa * R * 0.42 + ca * tw * 0.5), V(x + ca * R * 0.08 - sa * tw * 0.3, h * 0.74, z + sa * R * 0.08 + ca * tw * 0.3)];
+      const rad = u => w * (1.05 - 0.9 * Math.pow(u, 1.15)) * (1 + 0.16 * Math.sin(u * 23 + i) * Math.sin(u * 9 + 2 * i)); g.add(new THREE.Mesh(tube(pts, rad, 8), i % 2 ? dark : bark)); g.add(new THREE.Mesh(tube(pts, u => rad(u) + 0.014, 8), ink));
+      const cu = new THREE.CatmullRomCurve3(pts); for (const [u, L] of (i % 2 ? [[0.42, 0.34]] : [[0.3, 0.3], [0.62, 0.24]])) { const b = cu.getPointAt(u + 0.06 * (r() - 0.5)), ang = a + (r() < 0.5 ? -1 : 1) * (0.7 + 0.6 * r()), q = [b, V(b.x + Math.cos(ang) * L * 0.5, b.y + L * 0.28, b.z + Math.sin(ang) * L * 0.5), V(b.x + Math.cos(ang) * L * 0.8, b.y + L * 0.75, b.z + Math.sin(ang) * L * 0.8)], rr = v => w * 0.34 * (1.05 - 0.95 * v); g.add(new THREE.Mesh(tube(q, rr, 6), i % 2 ? dark : bark)); g.add(new THREE.Mesh(tube(q, v => rr(v) + 0.011, 6), ink)); }   // (rootlets off it)
+      const e = pts[4]; put(new THREE.SphereGeometry(1, 14, 10), tipM, e, w * 0.32); at.tips.push([e.x, e.y, e.z]);
+      for (let j = 0; j < 4; j++) { const b = a + (r() - 0.5) * 0.7, d = R * (0.95 + 0.4 * r()); rock(0.035 + 0.055 * r(), earth, V(x + Math.cos(b) * d, 0.03, z + Math.sin(b) * d)); } }
+    for (let i = 0; i < 12; i++) { const a = r() * TAU, d = Q.r * (1.0 + 0.55 * r()); rock(0.02 + 0.03 * r(), earth, V(x + Math.cos(a) * d, 0.12 + 0.55 * r(), z + Math.sin(a) * d)); }   // (earth thrown up as they burst out)
+    at.mid = [x, 0.5, z];
+  } else if (Q.kind === 'murk') {
+    // each hex its own cloud: a bunch of round lumps, dark below, a little teal light on its tops (view3d/attacks_flux.js CLOUDS in MURK's ink)
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }); m.envMapIntensity = 0.12; const lo = lin('#02060b'), md = lin('#0b1a26'), hi = lin('#256078'), k = new THREE.Color();
+    const billow = () => { const q = new THREE.SphereGeometry(1, 56, 40), p = q.attributes.position, f = [r() * 6, r() * 6, r() * 6]; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = (w, a) => Math.abs(Math.sin(x * w + f[0] + a) + Math.sin(y * w + f[1] - a) + Math.sin(z * w + f[2] + 2 * a)) / 3, e = 0.8 + 0.34 * n(3.1, 0) + 0.16 * n(6.7, 1); p.setXYZ(i, x * e, y * e, z * e); } q.computeVertexNormals(); return q; };
+    C.forEach(([x, z]) => { const n = 7; for (let i = 0; i < n; i++) { const a = i / n * TAU + r(), d = i ? Q.hex.s * (0.45 + 0.4 * r()) : 0, R = Q.hex.s * (i ? 0.34 + 0.24 * r() : 0.66), y = Q.hex.s * (i ? 0.12 + 0.36 * r() : 0.34), geo = billow(), p = geo.attributes.position, cl = [];
+      for (let j = 0; j < p.count; j++) { const u = Math.max(0, Math.min(1, (y + p.getY(j) * R) / (Q.hex.s * 0.95))); k.copy(lo).lerp(md, Math.min(1, u * 1.5)).lerp(hi, Math.pow(Math.max(0, u - 0.4) / 0.6, 1.4)); cl.push(k.r, k.g, k.b); } geo.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3)); put(geo, m, V(x + Math.cos(a) * d, y, z + Math.sin(a) * d), R); } });
+  }
+  g.userData.at = at; return g;
+}
+function MOVE_FX(o, g, mask, TN, front) {
+  const { pr, P, cv, W, H, fxCv, up, moveAt: at } = o, Q = P.move, PI = Math.PI, TAU = 2 * PI, X = Q.hex, C = MOVE_CELLS(X); let sd = Q.seed * 104729 + 3; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)].join(','), cl = rgb(Q.col), c = a => 'rgba(' + cl + ',' + a + ')', white = a => 'rgba(' + TN.white + ',' + a + ')';
+  const path = (q, shut) => { g.beginPath(); q.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); if (shut) g.closePath(); };
+  const blob = (x, y, R, stops) => { const gr = g.createRadialGradient(x, y, 0, x, y, R); stops.forEach(([q, k]) => gr.addColorStop(q, k)); g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill(); };
+  const ppu = p => { const a = pr(p), b = pr([p[0], p[1] + 0.1, p[2]]); return Math.hypot(a[0] - b[0], a[1] - b[1]) * 10; };   // (how many pixels a unit is there)
+  const ring = (m, R, y) => { const q = []; for (let i = 0; i <= 72; i++) { const a = i / 72 * TAU; q.push(pr([m[0] + Math.cos(a) * R, y || 0.012, m[1] + Math.sin(a) * R])); } return q; };
+  g.save(); g.globalCompositeOperation = 'lighter';
+  if (!front) {
+    const hex = (m, k) => { const q = []; for (let i = 0; i < 6; i++) { const a = X.dir + PI / 6 + i / 6 * TAU; q.push(pr([m[0] + Math.cos(a) * X.s * k, 0.012, m[1] + Math.sin(a) * X.s * k])); } return q; };
+    C.forEach((m, i) => { g.fillStyle = c(X.lit[i]); path(hex(m, 0.95), true); g.fill(); g.filter = 'blur(8px)'; g.fillStyle = c(X.lit[i]); path(hex(m, 0.8), true); g.fill(); g.filter = 'none'; });
+    for (const [w, k, bl] of [[7, c(0.45), 5], [2.4, c(0.85), 0], [0.9, white(0.65), 0]]) { g.filter = bl ? 'blur(' + bl + 'px)' : 'none'; g.lineWidth = w; g.strokeStyle = k; g.lineJoin = 'round'; C.forEach(m => { path(hex(m, 0.95), true); g.stroke(); }); } g.filter = 'none';
+    if (Q.kind === 'orb') for (const [w, k, bl] of [[8, c(0.3), 6], [1.6, c(0.75), 0]]) { g.filter = bl ? 'blur(' + bl + 'px)' : 'none'; g.lineWidth = w; g.strokeStyle = k; path(ring(C[0], Q.reach)); g.stroke(); }   // (its reach: yours within a hex of it)
+    if (Q.kind === 'murk') { g.globalCompositeOperation = 'source-over'; g.filter = 'blur(12px)'; g.fillStyle = 'rgba(4,10,18,0.75)'; path(ring(C[0], X.s * 2.5), true); g.fill(); }
+    g.restore(); return;
+  }
+  const glow = (b, a) => { g.globalAlpha = a; g.drawImage(mask(fxCv, b, Q.col), 0, 0); g.globalAlpha = 1; };
+  if (Q.kind === 'thread') { glow(12, 0.16); const [x, y] = pr(at.blob), k = ppu(at.blob) * Q.blob;
+    g.globalCompositeOperation = 'source-over'; g.strokeStyle = 'rgba(240,255,225,0.85)'; g.lineCap = 'round'; g.lineWidth = k * 0.1; g.filter = 'blur(0.6px)'; g.beginPath(); g.arc(x, y, k * 0.72, PI * 1.12, PI * 1.42); g.stroke(); g.beginPath(); g.arc(x, y, k * 0.72, PI * 1.5, PI * 1.54); g.stroke(); g.filter = 'none'; }
+  else if (Q.kind === 'vent') { const [x, y] = pr(at.mouth), k = ppu(at.mouth), ua = Math.atan2(up[1], up[0]);
+    // the smoke, then the column of fire: tongues in three tones, the red widest, the pale heart low and thin
+    g.globalCompositeOperation = 'source-over'; for (let i = 0; i < 12; i++) { const q = i / 12, d = k * Q.flame * (0.6 + 0.9 * q), sx = x + up[0] * d + (r() - 0.5) * 40, sy = y + up[1] * d; blob(sx, sy, 16 + 26 * q, [[0, 'rgba(50,30,26,0.32)'], [1, 'rgba(50,30,26,0)']]); }
+    const tongue = (x0, y0, L, w, a, bend, col) => { const dx = Math.cos(a), dy = Math.sin(a), px = -dy, py = dx, tx = x0 + dx * L + px * bend, ty = y0 + dy * L + py * bend; g.fillStyle = col; g.beginPath(); g.moveTo(x0 - px * w * 0.7, y0 - py * w * 0.7);
+      g.bezierCurveTo(x0 - px * w * 1.35 + dx * L * 0.3, y0 - py * w * 1.35 + dy * L * 0.3, x0 - px * w * 0.25 + dx * L * 0.62 + px * bend * 0.3, y0 - py * w * 0.25 + dy * L * 0.62 + py * bend * 0.3, tx, ty);
+      g.bezierCurveTo(x0 + px * w * 0.6 + dx * L * 0.62 + px * bend * 0.5, y0 + py * w * 0.6 + dy * L * 0.62 + py * bend * 0.5, x0 + px * w * 1.35 + dx * L * 0.3, y0 + py * w * 1.35 + dy * L * 0.3, x0 + px * w * 0.7, y0 + py * w * 0.7); g.closePath(); g.fill(); };
+    const F = k * Q.flame, w = k * 0.17; g.globalCompositeOperation = 'lighter'; blob(x, y - F * 0.3, F * 0.75, [[0, 'rgba(255,90,20,0.4)'], [1, 'rgba(255,60,10,0)']]); g.globalCompositeOperation = 'source-over'; g.filter = 'blur(0.7px)';
+    for (const [col, L, ww, n] of [['rgba(214,44,8,0.92)', 1, 1, 5], ['rgba(255,112,20,0.95)', 0.78, 0.74, 4], ['rgba(255,196,64,0.97)', 0.52, 0.5, 3], ['rgba(255,244,205,0.95)', 0.28, 0.28, 1]]) for (let i = 0; i < n; i++) { const s = n > 1 ? i / (n - 1) - 0.5 : 0; tongue(x + s * w * 1.1 * ww, y, F * L * (1 - 0.75 * Math.abs(s)) * (0.92 + 0.12 * r()), w * ww * (n > 1 ? 0.62 : 1), ua + s * 0.55, (r() - 0.5) * w * 1.6, col); }
+    g.filter = 'none'; g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 26; i++) { const a = ua + (r() - 0.5) * 1.3, d = F * (0.25 + 1.0 * r()); blob(x + Math.cos(a) * d, y + Math.sin(a) * d, 1.8 + 3.2 * r(), [[0, 'rgba(255,238,190,1)'], [0.35, 'rgba(255,140,40,0.8)'], [1, 'rgba(255,60,10,0)']]); } }
+  else if (Q.kind === 'orb') { const [x, y] = pr(at.orb), k = ppu(at.orb) * Q.r;
+    blob(x, y, k * 3.4, [[0, 'rgba(255,225,60,0.42)'], [0.4, 'rgba(255,215,40,0.16)'], [1, 'rgba(255,210,30,0)']]);
+    g.globalCompositeOperation = 'source-over'; blob(x, y, k, [[0, 'rgba(255,255,240,1)'], [0.42, 'rgba(255,248,180,0.95)'], [0.8, 'rgba(255,220,50,0.6)'], [1, 'rgba(240,170,10,0.75)']]); g.globalCompositeOperation = 'lighter';
+    // its crackle: arcs of light flicking out of it, some down to the floor of its reach
+    const bolt = (x0, y0, x1, y1, w) => { const n = 7, q = [[x0, y0]]; for (let i = 1; i < n; i++) { const t = i / n, L = Math.hypot(x1 - x0, y1 - y0) * 0.13 * (r() - 0.5) * 2; q.push([x0 + (x1 - x0) * t - (y1 - y0) / Math.hypot(x1 - x0, y1 - y0) * L, y0 + (y1 - y0) * t + (x1 - x0) / Math.hypot(x1 - x0, y1 - y0) * L]); } q.push([x1, y1]); g.lineJoin = 'round'; g.lineCap = 'round';
+      for (const [ww, col, bl] of [[w * 4, c(0.35), 3], [w * 1.6, c(0.95), 0], [w * 0.7, 'rgba(255,255,235,1)', 0]]) { g.filter = bl ? 'blur(' + bl + 'px)' : 'none'; g.lineWidth = ww; g.strokeStyle = col; path(q); g.stroke(); } g.filter = 'none'; };
+    for (let i = 0; i < 9; i++) { const a = (i + 0.6 * r()) / 9 * TAU, l = k * (1.75 + 0.9 * r()); bolt(x + Math.cos(a) * k * 0.95, y + Math.sin(a) * k * 0.95, x + Math.cos(a) * l, y + Math.sin(a) * l, 1.5); }
+    for (const a of [0.5, 2.3, 4.6]) { const f = pr([C[0][0] + Math.cos(a) * Q.reach, 0.015, C[0][1] + Math.sin(a) * Q.reach]), b = Math.atan2(f[1] - y, f[0] - x); bolt(x + Math.cos(b) * k, y + Math.sin(b) * k, f[0], f[1], 1.8); blob(f[0], f[1], 13, [[0, 'rgba(255,255,225,0.95)'], [0.3, c(0.6)], [1, c(0)]]); } }
+  else if (Q.kind === 'wall') { glow(16, 0.14); at.tops.forEach(p => { const [x, y] = pr(p); blob(x, y, 18, [[0, 'rgba(240,250,255,0.25)'], [0.3, c(0.12)], [1, c(0)]]); });
+    C.forEach(m => { for (let i = 0; i < 12; i++) { const a = r() * TAU, d = X.s * (0.7 + 0.5 * r()), [x, y] = pr([m[0] + Math.cos(a) * d, 0.05 + 0.35 * r() * r(), m[1] + Math.sin(a) * d]), R = 5 + 11 * r(); blob(x, y, R, [[0, 'rgba(235,248,255,0.2)'], [1, 'rgba(200,232,255,0)']]); } }); }   // (snow thrown up round its foot)
+  else if (Q.kind === 'goo') { glow(12, 0.14); const p = o.roll && o.roll.hub; if (p && Q.shield) {   // (his own shield: a line of amber light round all of him, a wide soft one behind it, neither over him)
+      const sh = cv(), q = sh.getContext('2d'); q.globalAlpha = 0.75; q.drawImage(mask(o.bodyCv, 11, Q.col), 0, 0); q.globalAlpha = 1; for (let i = 0; i < 3; i++) q.drawImage(mask(o.bodyCv, 2.6, Q.col), 0, 0); q.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 2; i++) q.drawImage(o.bodyCv, 0, 0); g.drawImage(sh, 0, 0); } }
+  else if (Q.kind === 'root') { const [x, y] = pr([C[0][0], 0.1, C[0][1]]); blob(x, y, X.s * ppu([C[0][0], 0, C[0][1]]) * 0.9, [[0, c(0.12)], [1, c(0)]]); at.tips.forEach(p => { const [a, b] = pr(p); blob(a, b, 10, [[0, 'rgba(255,240,248,0.6)'], [0.3, c(0.35)], [1, c(0)]]); }); }
+  else if (Q.kind === 'murk') { g.globalCompositeOperation = 'source-over'; g.filter = 'blur(7px)'; g.globalAlpha = 0.5; g.drawImage(fxCv, 0, 0); g.globalAlpha = 1; g.filter = 'none';   // (haze curling off its edge and over it)
+    for (let i = 0; i < 34; i++) { const a = r() * TAU, d = X.s * (1.5 + 1.2 * r()), [x, y] = pr([C[0][0] + Math.cos(a) * d, 0.12 + 0.3 * r(), C[0][1] + Math.sin(a) * d]), R = 20 + 30 * r(); blob(x, y, R, [[0, 'rgba(12,30,44,0.42)'], [1, 'rgba(12,30,44,0)']]); } }
   g.restore();
 }
 
@@ -1608,6 +1808,9 @@ ${BRAWLER.toString()}
 ${SHATTER_SLABS.toString()}
 ${TECH.toString()}
 ${FIELD_FX.toString()}
+${MOVE_CELLS.toString()}
+${MOVE_3D.toString()}
+${MOVE_FX.toString()}
 ${ROLL_FX.toString()}
 ${STORM_MAGE.toString()}
 ${FLAME_DASH.toString()}
@@ -1640,8 +1843,8 @@ window.__card = async function (P, W, H, modelOnly) {
   const ICE = P.world === 'ice';   // (the ice world: cold light everywhere; the fire world's lava below is the Mage sample's)
   const CORE = P.world === 'core';   // (the core world: the reactor's teal light)
   const STORM = P.world === 'electric', GARDEN = P.world === 'blossom';   // (followers round 1: the storm's yellow light; the garden's pink)
-  const VOID = P.world === 'flux', SWAMP = P.world === 'toxic', SLATE = P.world === 'rock';   // (followers round 2: the void's violet; the swamp's green)
-  soft(14, 6, 0, -6, 3, SLATE ? 0x1c1a1c : SWAMP ? 0x1a5a10 : VOID ? 0x2a0a5a : STORM ? 0x4a4010 : GARDEN ? 0x5a1a3a : CORE ? 0x0a5a4a : ICE ? 0x1a4a70 : 0x8a2a08, 0, PI / 2);
+  const VOID = P.world === 'flux', SWAMP = P.world === 'toxic', SLATE = P.world === 'rock', DEEP = P.world === 'water';   // (followers round 2: the void's violet; the swamp's green)
+  soft(14, 6, 0, -6, 3, DEEP ? 0x0a3a6a : SLATE ? 0x1c1a1c : SWAMP ? 0x1a5a10 : VOID ? 0x2a0a5a : STORM ? 0x4a4010 : GARDEN ? 0x5a1a3a : CORE ? 0x0a5a4a : ICE ? 0x1a4a70 : 0x8a2a08, 0, PI / 2);
   const env = new T.PMREMGenerator(renderer).fromScene(es, 0.03).texture;
   EL = { color: P.color }; setElementColour(P.color); M.crystal.color.multiplyScalar(0.5); M.crystal.emissive.multiplyScalar(0.8);   // (as the forms' baker sets a numbered form's crystal)
   const scene = new T.Scene(); scene.environment = env;
@@ -1788,6 +1991,8 @@ window.__card = async function (P, W, H, modelOnly) {
   }
   if (P.kin && B.kin) B.kin.forEach((k, i) => { const q = P.kin[i]; if (!q) return; k.position.set(q[0], 0.48 + q[1], q[2]); k.scale.setScalar(q[3]); k.rotation.set(0, q[4], 0); });   // (the GOO PROXY's little ones raised: this render only)
   if (P.rear) { B.g.rotation.order = 'YXZ'; B.g.rotation.x = -P.rear; B.g.position.y = P.lift || 0; }   // (a Technician rearing its front up: the whole model tipped back about its middle, its tail sunk into the floor)
+  if (P.at) { B.g.position.x = P.at[0]; if (P.at[1]) B.g.position.y = P.at[1]; B.g.position.z = P.at[2]; }   // (followers round 11: where it is in the ring, its attack beside it)
+  const moveG = P.move ? MOVE_3D(P) : null; if (moveG) scene.add(moveG);
   // ROTTEN DECOY'S BLACK PIECES (followers round 5, the Rotshard): the decoy, the game's own black Rotshard (design/effects/bake_fx.js rotdecoy, approved in the game 2026-11-09: "Approve the black decoy"):
   // the Rotshard's own model (No. 101) all in its old shell's glassy black, its pool tar-black, its glows, washes and light off, only its shell shard's hairline green crack kept; rising out of the floor
   // where it is set (P.decoy: its place in the follower's own space, how far it is still sunk, its turn). And the second black crystal breaking free of the Rotshard's pool (its own model's split).
@@ -1851,6 +2056,10 @@ window.__card = async function (P, W, H, modelOnly) {
     for (let k = 0; k < 420; k++) { const x = R() * 1024, y = R() * 1024, r = 10 + R() * 44; fg.fillStyle = 'rgba(' + (R() < 0.5 ? '66,78,92' : '10,13,18') + ',' + (0.2 + R() * 0.35) + ')'; fg.beginPath(); for (let j = 0; j < 6; j++) { const a = j / 6 * 2 * PI, q = r * (0.6 + 0.6 * R()); fg.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } fg.fill(); }
     for (let k = 0; k < 30; k++) { let x = R() * 1024, y = R() * 1024, a = R() * 2 * PI; const pts = [[x, y]]; for (let j = 0; j < 7; j++) { a += (R() - 0.5) * 1.5; x += Math.cos(a) * 34; y += Math.sin(a) * 34; pts.push([x, y]); }
       const w = 1 + R() * 2.5; crack(fg, pts, w + 3, '#07090d'); if (k % 3 === 0) { crack(fge, pts, w + 7, 'rgba(255,140,30,0.14)'); crack(fge, pts, w, 'rgba(255,183,74,0.6)'); } }
+  } else if (DEEP) {   // THE DEEP FLOOR (followers round 11): dark blue sand and stone far under water, the light from above wavering over it in a net (the water energy card's deep)
+    fg.fillStyle = '#071a30'; fg.fillRect(0, 0, 1024, 1024); fge.fillStyle = '#000'; fge.fillRect(0, 0, 1024, 1024);
+    for (let k = 0; k < 420; k++) { const x = R() * 1024, y = R() * 1024, r = 10 + R() * 44; fg.fillStyle = 'rgba(' + (R() < 0.5 ? '22,58,92' : '3,10,22') + ',' + (0.22 + R() * 0.35) + ')'; fg.beginPath(); fg.arc(x, y, r, 0, 2 * PI); fg.fill(); }
+    for (let k = 0; k < 60; k++) { const x = R() * 1024, y = R() * 1024, n = 6 + Math.floor(R() * 3), r = 26 + R() * 40, pts = []; for (let j = 0; j <= n; j++) { const a = (j % n) / n * 2 * PI, q = r * (0.75 + 0.35 * Math.abs(Math.sin(j % n * 2.3 + k))); pts.push([x + Math.cos(a) * q, y + Math.sin(a) * q * 0.7]); } crack(fge, pts, 6, 'rgba(70,150,230,0.07)'); crack(fge, pts, 1.6, 'rgba(130,200,255,0.2)'); }
   } else if (ICE) {   // THE ICE FLOOR: packed snow and blue ice, frost cracks catching a faint cold light, far into the haze
     fg.fillStyle = '#121f33'; fg.fillRect(0, 0, 1024, 1024); fge.fillStyle = '#000'; fge.fillRect(0, 0, 1024, 1024);
     for (let k = 0; k < 500; k++) { const x = R() * 1024, y = R() * 1024, r = 8 + R() * 46; fg.fillStyle = 'rgba(' + (R() < 0.5 ? '70,100,140' : '14,30,52') + ',' + (0.25 + R() * 0.4) + ')'; fg.beginPath(); fg.arc(x, y, r, 0, 2 * PI); fg.fill(); }
@@ -1863,15 +2072,15 @@ window.__card = async function (P, W, H, modelOnly) {
     const w = 2 + R() * 5; crack(fg, pts, w + 4, '#080202'); crack(fge, pts, w + 10, 'rgba(255,60,10,0.25)'); crack(fge, pts, w, '#ff6a1a'); crack(fge, pts, w * 0.4, '#ffd27a'); }
   }
   const tx = t => { const x = new T.CanvasTexture(t); x.encoding = T.sRGBEncoding; x.wrapS = x.wrapT = T.RepeatWrapping; x.repeat.set(6, 6); x.anisotropy = 8; return x; };
-  const floor = new T.Mesh(new T.PlaneGeometry(60, 60), new T.MeshStandardMaterial({ map: tx(ft), emissiveMap: tx(fe), emissive: new T.Color(0xffffff), emissiveIntensity: 1.3, roughness: (ICE || STORM || VOID || SWAMP) ? 0.55 : 0.85, metalness: 0.1 }));
+  const floor = new T.Mesh(new T.PlaneGeometry(60, 60), new T.MeshStandardMaterial({ map: tx(ft), emissiveMap: tx(fe), emissive: new T.Color(0xffffff), emissiveIntensity: 1.3, roughness: (ICE || STORM || VOID || SWAMP || DEEP) ? 0.55 : 0.85, metalness: 0.1 }));
   floor.rotation.x = -PI / 2; scene.add(floor);
-  if (SLATE) { floor.scale.setScalar(4); [floor.material.map, floor.material.emissiveMap].forEach(t => t.repeat.set(24, 24)); }   // (the slate floor runs on to the horizon, no edge in the haze)
+  if (SLATE || P.move) { floor.scale.setScalar(4); [floor.material.map, floor.material.emissiveMap].forEach(t => t.repeat.set(24, 24)); }   // (the slate floor runs on to the horizon, no edge in the haze)
   const pool = cv(256, 256), pg = pool.getContext('2d'); const pgr = pg.createRadialGradient(128, 128, 0, 128, 128, 128); if (ICE) { pgr.addColorStop(0, 'rgba(150,220,255,0.5)'); pgr.addColorStop(0.4, 'rgba(90,170,255,0.2)'); pgr.addColorStop(1, 'rgba(60,140,255,0)'); } else { pgr.addColorStop(0, 'rgba(255,120,40,0.9)'); pgr.addColorStop(0.4, 'rgba(255,60,10,0.4)'); pgr.addColorStop(1, 'rgba(255,40,0,0)'); } pg.fillStyle = pgr; pg.fillRect(0, 0, 256, 256);
-  if (STORM || GARDEN || VOID || SWAMP || SLATE) { pg.clearRect(0, 0, 256, 256); const g2 = pg.createRadialGradient(128, 128, 0, 128, 128, 128); const cc = SLATE ? '255,183,74' : STORM ? '255,230,80' : VOID ? '170,100,255' : SWAMP ? '102,255,102' : '255,122,184'; g2.addColorStop(0, 'rgba(' + cc + ',0.45)'); g2.addColorStop(0.5, 'rgba(' + cc + ',0.14)'); g2.addColorStop(1, 'rgba(' + cc + ',0)'); pg.fillStyle = g2; pg.fillRect(0, 0, 256, 256); }
+  if (STORM || GARDEN || VOID || SWAMP || SLATE || DEEP) { pg.clearRect(0, 0, 256, 256); const g2 = pg.createRadialGradient(128, 128, 0, 128, 128, 128); const cc = DEEP ? '79,168,255' : SLATE ? '255,183,74' : STORM ? '255,230,80' : VOID ? '170,100,255' : SWAMP ? '102,255,102' : '255,122,184'; g2.addColorStop(0, 'rgba(' + cc + ',0.45)'); g2.addColorStop(0.5, 'rgba(' + cc + ',0.14)'); g2.addColorStop(1, 'rgba(' + cc + ',0)'); pg.fillStyle = g2; pg.fillRect(0, 0, 256, 256); }
   if (CORE) { pg.clearRect(0, 0, 256, 256); const g2 = pg.createRadialGradient(128, 128, 0, 128, 128, 128); g2.addColorStop(0, 'rgba(60,240,205,0.45)'); g2.addColorStop(0.5, 'rgba(25,200,170,0.15)'); g2.addColorStop(1, 'rgba(25,200,170,0)'); pg.fillStyle = g2; pg.fillRect(0, 0, 256, 256); }
   const glowUnder = new T.Mesh(new T.PlaneGeometry(4.2, 4.2), new T.MeshBasicMaterial({ map: new T.CanvasTexture(pool), transparent: true, blending: T.AdditiveBlending, depthWrite: false }));
   glowUnder.rotation.x = -PI / 2; glowUnder.position.y = 0.02; scene.add(glowUnder);
-  const HAZE = SLATE ? '#1a1f26' : SWAMP ? '#0a2a0a' : VOID ? '#14062a' : STORM ? '#1a1630' : GARDEN ? '#3a0a26' : CORE ? '#04261f' : ICE ? '#0c2a4a' : '#3c0b05'; scene.fog = new T.Fog(new T.Color(HAZE), 5, 26);
+  const HAZE = DEEP ? '#08264a' : SLATE ? '#1a1f26' : SWAMP ? '#0a2a0a' : VOID ? '#14062a' : STORM ? '#1a1630' : GARDEN ? '#3a0a26' : CORE ? '#04261f' : ICE ? '#0c2a4a' : '#3c0b05'; scene.fog = new T.Fog(new T.Color(HAZE), 5, 26);
   const cam = new T.PerspectiveCamera(P.cam.fov, W / H, 0.05, 80);
   cam.position.set(...P.cam.pos); cam.lookAt(new T.Vector3(...P.cam.look)); cam.rotateZ(P.cam.roll); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
   if (P.swirl) { const Q = P.swirl, COLS = [[0x3a1290, 0x14043a], [0x6a28d8, 0x22085a], [0x9a5cf0, 0x30106e]];   // (the game's three violets, deepened: under the scene's white key light the game's own whiten out)
@@ -1915,8 +2124,8 @@ window.__card = async function (P, W, H, modelOnly) {
     (Q.near || []).forEach(([nx, ny, d, sz]) => { const m = mk(sz); m.position.copy(cam.position).addScaledVector(new T.Vector3(nx, ny, 0.5).unproject(cam).sub(cam.position).normalize(), d); stoneNearG.add(m); });
     stoneG.visible = stoneNearG.visible = false; scene.add(stoneG); scene.add(stoneNearG); }
   const grab = () => { renderer.render(scene, cam); const c = cv(); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(renderer.domElement, 0, 0, W, H); return c; };
-  B.g.visible = false; ringG.visible = false; blackG.visible = false; const floorCv = grab();
-  B.g.visible = true; ringG.visible = true; glowUnder.visible = false;
+  B.g.visible = false; ringG.visible = false; blackG.visible = false; if (moveG) moveG.visible = false; const floorCv = grab();
+  B.g.visible = true; if (moveG) moveG.visible = true; ringG.visible = true; glowUnder.visible = false;
   if (P.style === 'brawler' || P.style === 'tech') { floor.material.colorWrite = false; floor.renderOrder = -1; } else floor.visible = false;   // (a Brawler sits ON the floor, sunk into it: the floor hides what is under it (its cave's lower half) but is not drawn)
   let glowCv = null; if (P.decoy) {   // (the follower without its own black shell shard, for its glows: no green haze round black shell)
     const hid = []; B.g.traverse(m => { if (m.isMesh && m.material === M.black && m.parent && m.parent.visible) { hid.push(m.parent); } }); hid.forEach(q => { q.visible = false; }); blackParts.forEach(sp => { sp.visible = false; }); glowCv = grab(); hid.forEach(q => { q.visible = true; }); }
@@ -1933,9 +2142,12 @@ window.__card = async function (P, W, H, modelOnly) {
     const fv = floor.visible, fcw = floor.material.colorWrite; floor.visible = true; floor.material.colorWrite = false; floor.renderOrder = -1; const rc = rim.color.clone(), bc = back.color.clone(), lc = lava.color.clone();
     rim.color.set(P.decoy.light || 0xdfe6e2).multiplyScalar(P.decoy.lightK || 1); back.color.set(P.decoy.light || 0xdfe6e2).multiplyScalar(P.decoy.lightK || 1); lava.color.set(P.decoy.light || 0xdfe6e2).multiplyScalar(P.decoy.lightK || 1);
     blackCv = grab(); rim.color.copy(rc); back.color.copy(bc); lava.color.copy(lc); floor.visible = fv; floor.material.colorWrite = fcw; cw.forEach(([x, v]) => { x.colorWrite = v; }); }
+  let fxCv = null; const moveOff = []; if (moveG) {   // (the attack alone, the follower and the ring drawn depth-only, for its glow; then it is drawn depth-only itself while the ring is taken alone)
+    const cw = []; [B.g, ringG].forEach(q => q.traverse(m => { if (m.material) [].concat(m.material).forEach(x => { if (!cw.some(e => e[0] === x)) cw.push([x, x.colorWrite]); x.colorWrite = false; }); })); fxCv = grab(); cw.forEach(([x, v]) => { x.colorWrite = v; });
+    moveG.traverse(m => { if (m.material) m.material.colorWrite = false; }); }
   let ringCv = null, bodyCv = null; if (P.ring) {   // (the ring where it shows (the follower drawn depth-only, hiding what is behind it) and the follower alone, for their glows)
     const cw = []; B.g.traverse(m => { if (m.material) [].concat(m.material).forEach(x => { cw.push([x, x.colorWrite]); x.colorWrite = false; }); });
-    ringCv = grab(); cw.forEach(([x, v]) => { x.colorWrite = v; }); ringG.visible = false; bodyCv = grab(); ringG.visible = true;
+    ringCv = grab(); if (moveG) moveG.visible = false; cw.forEach(([x, v]) => { x.colorWrite = v; }); ringG.visible = false; bodyCv = grab(); ringG.visible = true;
     if (P.whole) { B.g.traverse(m => { if (m.material) [].concat(m.material).forEach(x => { x.colorWrite = true; }); }); ringG.visible = false; bodyCv = grab(); ringG.visible = true; } }   // (P.whole, the Manta Ray's: the follower whole in its picture alone, as BLADE ROLL's below)
   // where things land on the picture: the heart (its diamond), its foot, the horizon (eye-level points far off, projected)
   const pr = v => { const p = new T.Vector3(...v).project(cam); return [(p.x * 0.5 + 0.5) * W, (1 - (p.y * 0.5 + 0.5)) * H]; };
@@ -1969,7 +2181,7 @@ window.__card = async function (P, W, H, modelOnly) {
     const ghosts = Q.ghosts.map(([d, a]) => { B.g.position.copy(p0).addScaledVector(dir, -d); wheel.rotation.x = s0 - d / hubY; return [grab(), a]; });
     B.g.position.copy(p0); wheel.rotation.x = s0; rm.forEach(x => { x.colorWrite = true; });
     rollFx = { ghosts, trails, marks, way, bite, shadow, hub: at(0, 0) }; info.roll = { hub: rollFx.hub.map(Math.round), tips: tips.map(([r, th]) => [+r.toFixed(2), Math.round(th * 180 / PI)]), bite: bite && bite.map(Math.round) }; }
-  if (P.style === 'tech') return TECH({ W, H, R, cv, model, ringCv, bodyCv, floorCv, pr, hzAt, slope, up, info, P, B, heart, ringTips: ringTips.map(pr), roll: rollFx });
+  if (P.style === 'tech') return TECH({ W, H, R, cv, model, ringCv, bodyCv, floorCv, pr, hzAt, slope, up, info, P, B, heart, ringTips: ringTips.map(pr), roll: rollFx, fxCv, moveAt: moveG && moveG.userData.at });
   if (P.style === 'ice') { const k0 = Math.max(...iceAxes.map(q => q[2])); return ICE_MAGE({ W, H, R, cv, model, floorCv, iceCv, iceNearCv, pr, hzAt, slope, up, info, P, B, heart, iceTips: iceAxes.map(([a, b, sc]) => [pr([a.x, a.y, a.z]), pr([b.x, b.y, b.z]), sc / k0]) }); }
   if (P.style === 'void') return VOID_MAGE({ W, H, R, cv, model, floorCv, swirlCv, nearCv, pr, hzAt, slope, up, info, P, B, heart, swirlC: [swirlC.x, swirlC.y, swirlC.z] });
   if (P.style === 'core') return CORE_MAGE({ W, H, R, cv, model, floorCv, pr, hzAt, slope, up, info, P, B, heart, ahead: v => new T.Vector3(...v).project(cam).z < 1 });
