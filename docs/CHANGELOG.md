@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17ww` · branch `claude/element-chart` (over main's `2026-11-17wu`) · PHASE FIELD'S OWN CARD PICTURE
+- **The ask** (the owner): "Draw the PHASE FIELD card and show me first"; shown it by itself and in the frame: "Push it good".
+- **Changed:** GOO PROXY's PHASE FIELD card has its own picture (`img/cards/attack/gooproxy_phase_field.png`, `js/cardbattle.js` `CARD_BATTLE_ART`; `ATTACK-CARD-ART.md`): the seven hexes of its field lit on the floor in the ring of crystals, two of its little ones pouring light on them. It borrowed PHASE SWAP's, which keeps its own. A look only.
+- **Tests changed:** `cardbattle` (the pictures' count, and which card shows which).
+- **Verified:** seen on the battle's small card and in the big frame; the suites it touches: images, bundle, catalog, balance, bible, cardbattle, cardart, techsecond, uniform, engineplan, startup; the full run after the push (the owner's quick pushes, 2026-11-29).
+
 ### Build `2026-11-17wu` · branch `claude/friendly-thompson-w581x0` merged with main's `2026-11-17wt` (first stamped `wi` over `wh`, `wl` over `wj`, `wn` over `wk` and `wq` over `wp`, none of them on main) · UNDO ON THE BATTLE SCREEN
 - **The owner:** "Whenever you want to undo an action, I don't see that option available. Undo the energy that went onto a follower, that type of thing."
 - **An UNDO button** beside FORFEIT and END TURN takes back the last thing you did, one press at a time, back to the start of your round: energy put on a follower (back to your hand, or to the bank if it came from there), an order with what paid for it, a tactic card waiting on a follower, energy stored in the bank or taken out, energy slid along its row, a card marked for the discard. A card that did its work the moment it was played (a TEAM card, one of the cube's options, PACE TRADE) stays: said once, and the next press goes on to what came before it.

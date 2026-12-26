@@ -169,7 +169,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 ## GOO PROXY, the lens and a DRONE (2026-12-26; `GOO-PROXY-LENS.md`)
 
 The look and the species are **answered** and built. **Open:**
-1. *(Answered 2026-12-26: its attack card's new picture, "Yes, push the new PHASE SWAP card"; build `2026-11-17wt`.)* **PHASE FIELD's own picture** (the owner, 2026-12-26: "Draw the PHASE FIELD card and show me first"): drawn (`design/cards/attack/drafts/followers10/gooproxy_phasefield.png`, `bake_attack.js gooproxy_phasefield`: the seven hexes lit on the floor, its little ones pouring light on them); **not approved yet**, not in the game: PHASE FIELD borrows PHASE SWAP's.
+1. *(Answered 2026-12-26: its attack card's new picture, "Yes, push the new PHASE SWAP card"; build `2026-11-17wt`.)* *(PHASE FIELD's own picture: approved 2026-12-26, "Push it good"; build `2026-11-17ww`.)*
 2. **Its speed on an iPad:** its windows are worked out light ray by light ray; not measured on a real one.
 3. **Its motions** (tilts and spins in place of the frog's squash), its sizes and its shades: the agent's, provisional.
 

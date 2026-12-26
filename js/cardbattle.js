@@ -2952,7 +2952,7 @@ function _cbInfoRows(table, name) { try { const fn = table && table[name]; retur
 // The Hammer Slug's shows no attack of its own (the Technicians' style: rearing in its ring of crystals): on SHELL GUARD, its stance, the agent's reading. CHOMP's is round 3, his redesigned model.
 const CARD_BATTLE_ART = {};
 for (const k of ["embercowl:hexfire", "maw:chomp", "hammerslug:shell_guard", "thunderhead:static_vortex", "quillstone:ember_slash", "hammerslug:blade_roll", "coralcrab:stake_ring", "voidstar:maelstrom", "seeper:toxic_stomp",
-    "igloo:skate_charge", "rimestar:icicle_volley", "electroskink:zigzag_dash", "thermite:magma_vent", "mimic:rift_impale", "hornshell:echo_pulse", "staticorb:static_rush", "gooproxy:phase_swap",
+    "igloo:skate_charge", "rimestar:icicle_volley", "electroskink:zigzag_dash", "thermite:magma_vent", "mimic:rift_impale", "hornshell:echo_pulse", "staticorb:static_rush", "gooproxy:phase_swap", "gooproxy:phase_field",
     "shrub:briar_sweep", "sundew:sweet_scent", "rotshard:rotten_decoy", "jellyram:wobble_slam", "blightspider:venom_bite", "hovershell:shock_zap",
     "grindstone:breathe_in", "capstone:stone_ring", "amberlash:tongue_grab"]) CARD_BATTLE_ART[k] = "img/cards/attack/" + k.replace(":", "_") + ".png";
 function _cbArt(f, id) { const p = f && id ? CARD_BATTLE_ART[f.evolved + ":" + id] || (typeof techSecondOld === "function" && techSecondOld(id) ? CARD_BATTLE_ART[f.evolved + ":" + techSecondOld(id)] : null) : null;   /* (a Technician's new Secondary: today's picture until its own, js/techsecond.js) */ return p ? (typeof imgSrc === "function" ? imgSrc(p) : p) : null; }
