@@ -156,7 +156,7 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
         check('nothing broke' + S, () => { ok(!r.none, 'no result'); same(r.threw || '', '', 'threw'); same((r.errs || []).join(' | '), '', 'errors'); });
         check('the six cards risen: their words fit the card, the pop-out whole on the screen, ON ICE and REFUND explained where they are' + S, () => same(r.cards.join(' | '), 'cold_case,0,true,true,false | deep_freeze,0,true,true,true | mark,0,true,true,false | finish,0,true,false,true | backlash,0,true,false,false | shatter_tc,0,true,false,true', 'the cards'));
         check('no strip with nothing on ice; picking: an ICE chip on every card and the strip asking; then the strip with the card\'s name and the rounds, whole, clear of the hand and the bank; two rounds on it is ready, a tap takes the card back, 1 less and marked' + S, () => {
-            same(r.no, true, 'none'); same(r.pick, '7|ICE|true|true', 'picking ' + r.hand); same(r.on, 'SHATTERBACK FROM NEXT ROUND|false|true|false|true|1', 'on ice'); same(r.clear, '', 'lies over'); same(r.wait, 'SHATTERTAP TO TAKE IT BACK2|true', 'ready'); ok(r.now, 'DEEP FREEZE says +50%'); same(r.back, 'true|true|2|OFF THE ICE \u22121', 'back');
+            same(r.no, true, 'none'); same(r.pick, '7|ICE|true|true', 'picking ' + r.hand); same(r.on, 'SHATTERBACK FROM NEXT ROUND|false|true|false|true|1', 'on ice'); same(r.clear, '', 'lies over'); same(r.wait, 'SHATTERTAP TO TAKE IT BACK2|true', 'ready'); ok(r.now, 'DEEP FREEZE says +50%'); same(r.back, 'true|true|2|ICE \u22121', 'back');
         });
     }
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');

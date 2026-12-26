@@ -334,7 +334,7 @@ The owner, asked which element next: "Any element next just get the word". *The 
 
 **As built (2026-12-26), what the list left open, THE AGENT'S, PROVISIONAL:**
 - **Picking the card:** COLD CASE or MARK is played first; every card of your hand then wears an ICE chip and the strip over your tile says PUT A CARD ON ICE. A tap on a chip puts that card there; a tap on the strip means none. With a card on ice already COLD CASE is refused before anything is spent, and MARK is a plain MARK; COLD CASE is refused too with no other card in the hand.
-- **The strip** sits over your energy bank, the bank's size: the card's name, the rounds it has waited, and TAP TO TAKE IT BACK once it may come. A card back from the ice wears OFF THE ICE −1 and its lower price. The enemy's HAND count wears a small ice mark while it has a card there.
+- **The strip** sits over your energy bank, the bank's size: the card's name, the rounds it has waited, and TAP TO TAKE IT BACK once it may come. A card back from the ice wears ICE −1 and its lower price. The enemy's HAND count wears a small ice mark while it has a card there.
 - **The 1 less** is spent as the card is played, comes home if you take the card back, and is gone if you discard the card. It adds to MULTIPACK's; a card never costs under 0.
 - **UNDO** takes back the pick, and the taking back. COLD CASE taken back brings its card home with it. MARK acts at once and stays played, as before.
 - **DEEP FREEZE** reads the ice as the attack lands; it is refused with nothing on ice, or with a card that went there this round.

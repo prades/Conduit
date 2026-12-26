@@ -270,7 +270,7 @@ function cardThawFace(d, id, f) {   // a card back from the ice: 1 less, once: i
     if (!d.querySelector || !cardThaw(_cb, id)) return; const C = CARD_CHANCE[id], base = tacticClassCard(id) ? 0 : tacticCost(id); if (!f && !base) return;
     const n = f && !C.team ? cardBattleCost(f, "chance", id) : cardPackCut(_cb, id, cardThawCut(_cb, id, cardWayCost(cardWay(id), base))); d.classList.add("cf-way-ice"); const g = d.querySelector(".fc-cost b"); if (g) { g.textContent = n ? String(n) : "FREE"; if (g.parentNode.classList) g.parentNode.classList.toggle("free", !n); }
     for (const x of d.querySelectorAll(".fc-foot span")) if (/^1 of the \d must be/.test(x.textContent)) x.innerHTML = x.innerHTML.replace(/^1 of the \d/, "1 of the " + n);
-    if (d.querySelector(".cf-way")) return; const t = document.createElement("i"); t.className = "cf-way"; t.textContent = "OFF THE ICE \u22121"; d.appendChild(t);
+    if (d.querySelector(".cf-way")) return; const t = document.createElement("i"); t.className = "cf-way"; t.textContent = "ICE \u22121"; d.appendChild(t);
 }
 function cardWayCould(f, id, live) {   // a card its follower could play CHEAP though not at its full price: shown among its cards, so CHEAP can be picked
     const W = cardWays(id), T = _cb.tc; if (!W || !W.cheap || cardWay(id) === "cheap" || !f) return false; if (!T.way) T.way = {}; const was = T.way[id]; T.way[id] = "cheap"; try { return _cfMayPlay(f, "chance", id, live, null); } finally { if (was) T.way[id] = was; else delete T.way[id]; }

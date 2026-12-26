@@ -45006,7 +45006,7 @@ function cardThawFace(d, id, f) {
         return;
     const t = document.createElement("i");
     t.className = "cf-way";
-    t.textContent = "OFF THE ICE \u22121";
+    t.textContent = "ICE \u22121";
     d.appendChild(t);
 }
 function cardWayCould(f, id, live) {
