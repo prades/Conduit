@@ -5,7 +5,7 @@
 // pop-up with the game's own elements, styles and card builder (_cbMake, cardBattleCards, _cbCardHTML) for a follower of the form, and puts the picture on the card of the move, in the page
 // only: nothing in the game is changed, and the form's other cards are as the game has them. The picture: the move's card three times its size, and beside it the pop-up as the game shows
 // it, every card of the follower at its real size.
-//   node design/cards/attack/battle_check.js <picture.png> <form id> <move id> <out.png>      e.g. ... drafts/followers6/hammerslug_bladeroll.png hammerslug blade_roll out.png
+//   node design/cards/attack/battle_check.js <picture.png> <form id> <move id> <out.png>      e.g. ... drafts/followers6/hammerslug_bladeroll.png hammerslug blade_roll out.png ('none' for the picture: the card with no picture)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const [PIC, FORM, MOVE, OUT] = process.argv.slice(2);
@@ -26,9 +26,10 @@ srv.listen(0, async () => {
   await p.goto('http://127.0.0.1:' + port + '/game.html?dev', { waitUntil: 'load' });
   await p.waitForFunction(() => typeof _cbMake === 'function' && typeof _cbCardHTML === 'function' && typeof cardBattleCards === 'function' && typeof EVOLUTIONS !== 'undefined', null, { timeout: 60000 });
   await p.waitForTimeout(1500);
-  const res = await p.evaluate(async ([form, move]) => {
+  const res = await p.evaluate(async ([form, move, pic]) => {
     const d = EVOLUTIONS[form]; if (!d) return { err: 'no evolved form "' + form + '"' };
-    if (!(d.moves || []).includes(move)) return { err: form + ' has no move "' + move + '" (its moves: ' + (d.moves || []).join(', ') + ')' };
+    const second = typeof techSecondIs === 'function' && techSecondIs(move);   // (a Technician's new Secondary, js/techsecond.js: its card is made in place of the old move's)
+    if (second ? (TECH_SECOND.of[form] || [])[1] !== move : !(d.moves || []).includes(move)) return { err: form + ' has no move "' + move + '" (its moves: ' + (d.moves || []).join(', ') + ')' };
     // a follower of the form, as the game makes one, with its energy full (so the card of each of its attacks shows); if the page will not make one here, a plain stand-in of the same form
     let f = null, how = 'a follower the game made';
     try { spawnFollowerAtCrystal(d.element); f = followers[followers.length - 1]; f.evolved = form; f.element = d.element; f.role = d.role; f._moltAt = -9999; if (typeof energyFill === 'function') energyFill(f); } catch (e) { f = null; }
@@ -37,7 +38,7 @@ srv.listen(0, async () => {
       const col = (ELEMENTS.find(x => x.id === d.element) || {}).color || '#19e6c1', pic = id => { try { return _cbArt({ evolved: form }, id); } catch (e) { return null; } };
       cards = [{ kind: 'basic', tag: 'BASIC ATTACK', name: d.shot || d.hit || 'BASIC ATTACK', fx: '', ready: true, turns: 0, col }].concat(d.moves.map(id => ({ kind: 'move', id, tag: 'ATTACK', name: MOVES[id].name, fx: '', ready: true, turns: 0, col, art: pic(id) })),
         [{ kind: 'ult', tag: 'ULTIMATE', name: 'ULTIMATE', fx: '', ready: false, charge: 40, col }, { kind: 'walk', tag: 'MOVE', name: 'MOVE', fx: '', ready: true, tiles: 3, col }]); }
-    for (const c of cards) { c.ready = true; c.done = false; if (c.kind === 'move' && c.id === move) c.art = '/__sample.png'; }
+    for (const c of cards) { c.ready = true; c.done = false; if (c.kind === 'move' && c.id === move) c.art = pic === 'none' ? null : '/__sample.png'; }
     const E = _cbMake(); if (!E) return { err: 'the battle screen was not made' };
     window._cbDom = function () {};   // (no battle is on, so the game would put its battle screen away again every frame: here, in this page only, it is left up)
     const col = cards[0].col, nm = (typeof unitTypeLabel === 'function' && f ? unitTypeLabel(f) : d.name) || d.name;
@@ -49,7 +50,7 @@ srv.listen(0, async () => {
     const rect = n => { const r = n.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(v => Math.round(v * 10) / 10); };
     const all = [...el.querySelectorAll('.cb-card')], mine = all.find(n => n.dataset.kind === 'move' && n.dataset.id === move);
     return { how, name: nm, cards: all.map(n => (n.querySelector('.cb-nm') || {}).textContent + (n.classList.contains('art') ? ' [picture]' : '')), mine: mine && rect(mine), band: rect(E.band.querySelector('.cb-col')) };
-  }, [FORM, MOVE]);
+  }, [FORM, MOVE, PIC]);
   if (res.err) { console.error(res.err); await b.close(); srv.close(); process.exit(1); }
   if (!res.mine || !res.mine[2]) { console.error('the card of ' + MOVE + ' is not on the screen'); await b.close(); srv.close(); process.exit(1); }
   const M = res.mine, C = res.band, clip = (x, y, w, h) => p.screenshot({ clip: { x, y, width: w, height: h } });
