@@ -82,6 +82,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **Decision** (question boxes, two rounds): **"HEALING BAY: take it out"**, **"BAY'S SPOT: open floor"**. **"HIT AND STAND: after a loss"**, **"rival advice"**, **"you hear them"**, **"the rigged fight"**: their door opens after your first loss in The Underground (JACKPOT's rigged fight counts), you hear them shouting, HIT tells you how to hit harder against whoever beat you and STAND how to survive them.
 - **Alternatives passed over:** the bay a boost pad, a bonding spot or scenery, or run by a nurse robot or by HIT and STAND; HIT and STAND the only healers, fixers before a fight, or dropped; for the spot, the Cold Storage's stairs, a conversion machine, a breeding nest.
 - **Status:** the removal Implemented and Verified (`tests/hexfloor.js`); HIT and STAND Designed in part, nothing built.
+- **The character interview, the same day** (4 rounds, `FACILITY-CIRCUIT.md` §0): HIT a loud garage boss, short and wide; STAND a tired night doctor, tall and stooped; best friends who each call the other a fraud; tips from the fight you lost and the rival who beat you, new after every loss, never about a rival you have not fought; the clinic split by a strip of tape. Drawn first, built later.
 - **Supersedes** the healing bay of 2026-12-11 and 12, and HIT and STAND's healing and their door for a hurt follower of 2026-12-19.
 - **Canonical:** `FACILITY.md`, `COMBAT.md` §10b, `FACILITY-CIRCUIT.md` §0.
 

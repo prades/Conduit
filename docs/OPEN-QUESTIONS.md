@@ -182,11 +182,13 @@ The look and the species are **answered** and built. **Open:**
 2. **Its speed on an iPad:** its windows are worked out light ray by light ray; not measured on a real one.
 3. **Its motions** (tilts and spins in place of the frog's squash), its sizes and its shades: the agent's, provisional.
 
-## HIT and STAND's advice (2026-12-26; `FACILITY-CIRCUIT.md` §0, "HIT AND STAND WITHOUT THE HEALING")
-1. **Where the tips come from:** read from the fight you lost (the element that hurt you most, who struck first, what your deck lacked), a set of lines for each rival, or both?
-2. **How often:** new advice after every loss, or once a rival? What do they say to a player who has not lost again?
-3. **Beside WIRETAP,** who sells the true odds and tips on the holders: what do HIT and STAND never tell you, so his booth is still worth the shards?
-4. **Their lines** (the argument you walk in on, HIT's and STAND's ways of talking) wait for a character interview.
+## HIT and STAND's advice (2026-12-26; `FACILITY-CIRCUIT.md` §0, "HIT AND STAND, THE CHARACTER INTERVIEW")
+1. ~~**Where the tips come from**~~ **Answered 2026-12-26:** both, the fight you lost and the rival who beat you.
+2. ~~**How often**~~ **Answered 2026-12-26:** something new after every loss down there; with none, they bicker and gossip.
+3. ~~**Beside WIRETAP**~~ **Answered 2026-12-26:** they speak only of a rival who has already beaten you.
+4. **Their lines:** the ways of talking and the first scene are answered; still to write and approve: the tips for each rival, the lines after a win, the gossip on SNARE, SURGE and GRAFT, the last-word fights.
+5. **Their look:** drafts to pick from (`../design/robots/`).
+6. **WIRETAP's job at the clinic:** its pay in shards, and what taking the listener out again gives.
 
 ## WATER's cards and RECYCLE (2026-12-26, build `2026-11-17xf`; `CARD-REDESIGN.md` §6.3)
 ~~The list; WASH AWAY once a battle.~~ **Answered 2026-12-26: "Build water."** To see in play:
