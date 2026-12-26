@@ -89,7 +89,7 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
         same(r.one, '1,true', 'one attack'); ok(r.log, 'the log'); same(r.next, 1, 'the next'); same(r.two, 2, 'two SEEPs'); same(r.other, 0, 'CORRODE'); same(r.its, '1,1,0', 'the robot\'s');
     });
     check('two of yours with SEEP in one round each dump one', () => {
-        const r = J(`(function(){ const { f, a } = __one(['seep', 'seep'], ['toxic', 'toxic', 'toxic', 'toxic']), R = _cb.rob; const L = []; const was = cardDump; cardDump = (s, n, nm) => { const k = was(s, n, nm); if (_cb.foes.indexOf(s) < 0) L.push(nm + k); return k; }; const g = _cbSquad().find(u => u.role === 'sniper'), I = cardBattleIntel, A = cardBattleAcc; cardBattleIntel = () => 1; cardBattleAcc = () => 1; for (const e of _cb.foes) Object.defineProperty(e, 'smokeForm', { value: 0, writable: false, configurable: true });   /* (SEEPER's smoke, js/elements.js: after its own attack it dodges most blows for a moment) */ try { __near(g, a); cardBattlePlay(f, 'chance', 'seep', a); cardBattlePlay(g, 'chance', 'seep', a); __end(); } finally { cardDump = was; cardBattleIntel = I; cardBattleAcc = A; } return L.join(); })()`); same(r, 'SEEP1,SEEP1', 'both');
+        const r = J(`(function(){ const { f, a } = __one(['seep', 'seep'], ['toxic', 'toxic', 'toxic', 'toxic']), R = _cb.rob; const L = []; const was = cardDump; cardDump = (s, n, nm) => { const k = was(s, n, nm); if (_cb.foes.indexOf(s) < 0) L.push(nm + k); return k; }; const g = _cbSquad().find(u => u.role === 'sniper'), I = cardBattleIntel, A = cardBattleAcc; cardBattleIntel = () => 1; cardBattleAcc = () => 1; try { __near(g, a); cardBattlePlay(f, 'chance', 'seep', a); cardBattlePlay(g, 'chance', 'seep', a); __end(); } finally { cardDump = was; cardBattleIntel = I; cardBattleAcc = A; } return L.join(); })()`); same(r, 'SEEP1,SEEP1', 'both');
     });
     check('LINGER: each harmful status a turn longer, and a card dumped for each, 3 at most; none on an enemy with none', () => {
         const r = J(`(function(){ const o = []; for (const set of [{}, { slowed: 300 }, { slowed: 300, toxicWeakened: 300, defenseShredded: 300, burning: 300 }]) { const { f, a } = __one(['linger'], ['toxic', 'toxic']), R = _cb.rob; for (const k of _CB_HARM) a[k] = 0; Object.assign(a, set); const n = _cbPileLeft(R), was = a.slowed || 0; const did = cardBattlePlay(f, 'chance', 'linger', a); o.push([did, n - _cbPileLeft(R), (a.slowed || 0) > was, _cb.acted.has(f)].join()); } return o; })()`);
@@ -106,6 +106,12 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
         same(J(`['expiration_date', 'bad_batch'].map(id => [tacticIs(id), tacticType(id), cardMakerOf(id), !!CARD_INFO_TACTIC[id], !!IMG_GOODS[id], tacticCost(id), tacticElement(id)].join('/'))`).join(), 'true/modify/honeybane/true/true/2/toxic,true/action/honeybane/true/true/3/toxic', 'new');
     });
 
+    check('no hidden dodge (the owner, 2026-12-26: "I shouldn\'t have a secret dodge"): after its own basic attack a Toxic follower is hit by every blow, though it is still see-through a moment', () => {
+        const r = J(`(function(){ const { f, a } = __one([], []); let n = 0, smoke = 0; f.shielded = false; f.maxHealth = f.health = 1e6; for (let i = 0; i < 60; i++) { ELEMENT_ATTACKS.toxic.physical(f, a); if (f.smokeForm > 0) smoke++; const h = f.health; f.invulnerable = 0; applyDamage(f, 50, null); if (f.health < h) n++; } return [n, smoke]; })()`); same(r.join(), '60,60', 'blows that landed, times see-through');
+    });
+    check('the enemy\'s tile has its discard pile\'s count, the one EXPIRATION DATE reads', () => {
+        const r = J(`(function(){ __one([], []); cardDumpTop(_cb.rob, 3); const I = _cfRobInfo(); return [I.one, I.used, cardDiscardN(_cb.rob)]; })()`); ok(r[0] && r[1] >= 3, 'counted: ' + r); same(r[1], r[2], 'the same count');
+    });
     check('EXPIRATION DATE\'s pop-out says what it is worth now', () => {
         const r = J(`(function(){ __one([], []); const R = _cb.rob; R.en.used = []; R.tc.used = Array(4).fill('seep'); return CARD_INFO_TACTIC.expiration_date()[0]; })()`); ok(/^Now 4 cards there: \+20%\. /.test(r), r);
     });

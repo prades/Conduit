@@ -289,7 +289,7 @@ function statusTimersStep(actor, part) {
         // ── DEFENSE SHRED ──
         if (actor.defenseShredded > 0) actor.defenseShredded--;
 
-        // ── SMOKE FORM (toxic evasion) ──
+        // ── SMOKE FORM (toxic: a look only) ──
         if (actor.smokeForm > 0) actor.smokeForm--;
 
         // ── DEFENSE BOOST (core) ──
