@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-26 — The followers' own cards wear their species and element
+- **Context** (the owner): "Base the follower cards on their element and species"; the energy, attack, MOVE and BLOCK cards are to get a new look.
+- **Decision (the owner's):** the border is the species' and its colours and light the element's: GOLEM cracked stone, MOLLUSK dead volcanic rock ("A", of three; the pearl shell superseded), SPINE-LEG black armour with jointed legs, ELEMENTAL the element itself, JELLY dripping gel, DRONE machined metal ("The other five borders are good"). The SPINE-LEGS block in a defensive stance; ROTSHARD behind his own jagged crystals ("2").
+- **Status:** Designed, not built; the four other species' BLOCK pictures and the rest are open (`OPEN-QUESTIONS.md`). Source: `CARD-MAKERS.md` §4c, `../design/cards/species/`.
+
 ### 2026-12-26 — GOO PROXY the lens, and a DRONE
 - **Decision** (the owner): of nine drafts, "GOO PROXY: 1, the Lens"; its species, "GOO PROXY: DRONE" (it was a JELLY); the lens "refracting a crystal that can't be seen. It's like another dimension", no fans; of four characters, THE LITTLE ONES: "That one looks super cool."
 - **Why a DRONE:** the species with the fewest forms (the owner: "Check to see what types of species we need").
