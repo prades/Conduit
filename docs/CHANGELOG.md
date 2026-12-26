@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### Build `2026-11-17ww` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17wu`; not on main) · THE TUTORIAL'S LESSON 7: UNDO
+### Build `2026-11-17ww` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17wu`; on main, the owner, 2026-12-26: "Yes push") · THE TUTORIAL'S LESSON 7: UNDO
 - **The owner** (2026-12-26): "Maybe you can write a tutorial about how you fudged up and you need to undo a move"; the lines approved with the draft ("Looks good"); the button "Called undo".
 - **Built:** in round 4 of the tutorial's first battle the Crystal asks for a MOVE back, changes its mind once it is ordered and asks for UNDO (END TURN and any order refused till it is taken back), then for a hit; the finish comes in round 5 with "and a clean save". On the uniform screen. `FACILITY-CIRCUIT.md` §0.T.
 - **Found, not changed:** the dice roll in round 3 of battle 1, before the Crystal's dice lesson (battle 2).
