@@ -4,6 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17vq` · branch `claude/element-chart` (over main's `2026-11-17vl`) · THE ROCK LINE'S SECOND ATTACKS, ABILITIES AND ULTIMATES
+- **The ask** (the owner): "Now build their second attacks, abilities and Ultimates"; the shapes by question box ("GRINDSTONE: straight line", "CAPSTONE: up to 2 charges", "AMBERLASH: yes, still hurt", "AMBERLASH: half circle").
+- **GRINDSTONE:** BREATHE IN, CHEWS ITS ARMOR BACK, FEEDING FRENZY. **CAPSTONE:** RING OF STONES, CRYSTAL CHARGES, GREAT BEAM. **AMBERLASH:** TONGUE GRAB, JUST A ROCK, GIANT SWEEP. What each does and its numbers: `ROCK-LINE.md` §8. Card battles, both sides, in 3D (`js/rockmoves.js`, `view3d/attacks_rock.js`).
+- **Players' game:** nothing of it can be had; ROCK is still only in the test chamber (`?testchamber`).
+- **Provisional, the agent's:** the names, the energy costs (2 and 5) and every number the owner did not give; the looks; the last AMBERLASH of a side in sight cannot hide.
+- **Gap:** a robot's AMBERLASH never pulls a friend of its own.
+- **Verified:** the full run (147 suites, 13.9 min) before the stamp: five suites failing. Four (`view3d`, `balance`, `cardbattle`, `moves`) had lists of the forms and moves to bring up to date and one real miss (the INFO page did not give the new moves' WIND-UP; it does now), each rerun and passing since, the 3D view's ROCK section by itself; and `party`'s "a posted follower sent at a creature", the known random one (run twice more on the same code: once passed, once failed). Each move looked at in the real 3D test chamber in Chromium at 1180 x 820, and 24 whole rounds played by a script there with no error, no stuck round and no two on one hex. **Not played by a person; not seen on an iPad.**
+
 ### Build `2026-11-17vl` · branch `claude/element-chart` (over main's `2026-11-17vc`) · THE ROCK LINE AND EVERY CARD IN THE TEST CHAMBER
 - **The ask** (the owner): "Yes, put all three in the test chamber", "Just put all the cards in there, and all the creatures thusly."
 - **GRINDSTONE, CAPSTONE and AMBERLASH** are made in the test chamber (`?testchamber`) and only there, on either side, in 3D, with their everyday attacks GRINDING CHEW, CRYSTAL BEAM and TONGUE WHIP; ROCK's energy card and its ward, ROCKFALL NET (`ROCK-LINE.md` §7). No second attack, ability or Ultimate yet.

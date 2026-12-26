@@ -95,7 +95,7 @@
 - **Not built then:** the second attacks, abilities and Ultimates (**built since, §8**). Still not built: map uses; how ROCK is found, its egg and its robot. ATTUNED CORE does nothing for a ROCK follower, as ROCK has no status.
 - **Tests:** `damage`, `followercombat`, `testchamber`, `view3d` (THE ROCK LINE), and the counts of the suites that list the forms and cards.
 
-## 8. Second attacks, abilities and Ultimates (2026-12-26, after build `2026-11-17vl`; Implemented, in the test chamber only)
+## 8. Second attacks, abilities and Ultimates (2026-12-26, build `2026-11-17vq`; Implemented, in the test chamber only)
 - **The ask** (the owner, 2026-12-26): **"Now build their second attacks, abilities and Ultimates"**. The interview's words are §2 to §4; four shapes were asked first and answered by question box, each naming its creature: **"GRINDSTONE: straight line"**, **"CAPSTONE: up to 2 charges"**, **"AMBERLASH: yes, still hurt"**, **"AMBERLASH: half circle"**.
 - **Code:** `js/rockmoves.js` (the rules, both sides), `view3d/attacks_rock.js` (the looks). For the card battles; a fight in real time (not developed any more) has a plain stand-in, the shape's damage alone.
 - The names are **place-holders** from the owner's words. *In italics: the agent's, provisional, to approve or change.*

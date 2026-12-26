@@ -72,9 +72,9 @@ const MOVES = {
     from_under:        { id: "from_under",        name: "FROM UNDER",        windup: 2.5, fn: f => fromUnder(f) },       // DUSTJAW's (ground, Earthquake)
     tunnel:            { id: "tunnel",            name: "TUNNEL",            windup: 2.5, fn: f => tunnelDig(f) },       // DUST FEELER's (ground; docs/GROUND-LINE.md §5.6: the name a place-holder, its 2.5 s the Technicians' commonest, the agent's, provisional; it does no damage)
     // THE ROCK LINE's (js/rockmoves.js; docs/ROCK-LINE.md §8): made for the card battles; in real time a plain stand-in. Names place-holders, wind-ups the commonest, provisional
-    breathe_in:        { id: "breathe_in",        name: "BREATHE IN",        windup: 2.5, fn: f => rockMoveRt(f, "breathe_in") },    // GRINDSTONE's
-    stone_ring:        { id: "stone_ring",        name: "RING OF STONES",    windup: 2.5, fn: f => rockMoveRt(f, "stone_ring") },    // CAPSTONE's
-    tongue_grab:       { id: "tongue_grab",       name: "TONGUE GRAB",       windup: 2.5, fn: f => rockMoveRt(f, "tongue_grab") },   // AMBERLASH's
+    breathe_in:        { id: "breathe_in",        name: "BREATHE IN",        windup: 2.5, fn: f => rockBreathRt(f) },    // GRINDSTONE's
+    stone_ring:        { id: "stone_ring",        name: "RING OF STONES",    windup: 2.5, fn: f => rockRingRt(f) },    // CAPSTONE's
+    tongue_grab:       { id: "tongue_grab",       name: "TONGUE GRAB",       windup: 2.5, fn: f => rockGrabRt(f) },   // AMBERLASH's
     boulder:           { id: "boulder",           name: "BOULDER",           windup: 2.5, fn: f => boulderDrop(f) },     // ADOBE's (ground, Earthquake; docs/GROUND-LINE.md §5.5: the name a place-holder, its 2.5 s the Mages' commonest, the agent's, provisional)
     // CAPACITOR DISCHARGE (build 2026-11-07ss; the design notes, docs/NEXT-PHASE-ROADMAP.md §12.3: the Static Orb's alternate, PINBALL superseded; js/evolution.js capacitorTick). `manual`: no
     // wind-up cycle: it stores charges, standing still, and the player releases them (its squad card's chip, its INFO). `windup` is the time one charge takes.

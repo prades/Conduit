@@ -13,11 +13,11 @@ function ok(c, m) { if (!c) throw new Error(m); }
     const B = require(path.join(ROOT, 'tools/balance.js')), html = await B.make();
     group('THE BALANCE PAGE');
     check('balance.html is what the code makes now (node tools/balance.js)', () => ok(rd('balance.html') === html, 'stale: run node tools/balance.js'));
-    check('every evolved form is on it once, none says "locked", none but ROCK\'s three says "not designed yet" (the GROUND line\'s three have their own since their turns of stage 3: docs/GROUND-LINE.md §5.4 to §5.6; the water line\'s three theirs since their stage 3), and no build history is on it', () => {
+    check('every evolved form is on it once, none says "locked", none says "not designed yet" (ROCK\'s three have their own since docs/ROCK-LINE.md §8) (the GROUND line\'s three have their own since their turns of stage 3: docs/GROUND-LINE.md §5.4 to §5.6; the water line\'s three theirs since their stage 3), and no build history is on it', () => {
         const forms = html.split('<tr><td><b>').length - 1;
         ok(forms >= 21 * 2, 'forms listed: ' + forms);
         const pending = html.split('<tr><td><b>').slice(1).filter(r => /NOT DESIGNED YET/i.test(r)).map(r => r.slice(0, r.indexOf('</b>'))).sort().join();
-        ok(pending === 'AMBERLASH,CAPSTONE,GRINDSTONE', 'the forms with no Ultimate yet (ROCK\'s three, until theirs are built: docs/ROCK-LINE.md §7): ' + pending); ok(!/LOCKED/.test(html), 'an Ultimate showed locked');
+        ok(pending === '', 'the forms with no Ultimate yet: ' + pending); ok(!/LOCKED/.test(html), 'an Ultimate showed locked');
         ok(!/\bsince build\b|\bthe owner\b/i.test(html), 'history on the page');
     });
     check('INTELLIGENCE is a column of the forms\' table: each form its percent, its tier in the cell\'s title (the owner, 2026-12-19; js/evolution.js INTELLIGENCE): TIDESTRIDER 95%, QUILLSTONE 55%, FROST MAW 65%, STATIC ORB 65%', () => {

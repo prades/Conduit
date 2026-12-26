@@ -202,8 +202,11 @@ function _rkRt(f, r, cos, wide, amt, hit, e) {
     _rkFx(Object.assign({ by: f, x: f.x, y: f.y, fx: f.x, fy: f.y, from: at, hits: at, ang: Math.atan2(uy, ux), radius: r }, e, e.far ? { x: f.x + ux * r, y: f.y + uy * r } : e.type === "tonguegrab" ? { x: t.x, y: t.y } : null)); return true;
 }
 function _rkAlt(f) { const st = f.stats || {}; return (f.role === "sniper" ? (st.specialAttack || 10) * 0.5 : (st.attack || 10) * 0.5) * _rkShare(); }
-function rockMoveRt(f, id) {
-    const L = ROCK_MOVES.life, sig = () => { f._sigAt = _rkF(); f._sigCd = moveWindupFrames(id); return true; };
+function rockBreathRt(f) { return _rkMoveRt(f, "breathe_in", moveWindupFrames("breathe_in")); }
+function rockRingRt(f) { return _rkMoveRt(f, "stone_ring", moveWindupFrames("stone_ring")); }
+function rockGrabRt(f) { return _rkMoveRt(f, "tongue_grab", moveWindupFrames("tongue_grab")); }
+function _rkMoveRt(f, id, wait) {
+    const L = ROCK_MOVES.life, sig = () => { f._sigAt = _rkF(); f._sigCd = wait; return true; };
     if (id === "breathe_in") return _rkRt(f, ROCK_MOVES.breath.len, ROCK_MOVES.breath.cos, 0, _rkAlt(f), DMG_HIT_ALT, { type: "rockbreath", color: ROCK_MOVES.col.stone, life: L.breath, maxLife: L.breath }) && sig();
     if (id === "stone_ring") return _rkRt(f, 1.6, -1, 0, _rkAlt(f), DMG_HIT_ALT, { type: "stonering", color: ROCK_MOVES.col.stone, radius: 1, life: 60, maxLife: 60 }) && sig();
     return _rkRt(f, ROCK_MOVES.grab.reach, 1, -1, _rkAlt(f), DMG_HIT_ALT, { type: "tonguegrab", life: L.grab, maxLife: L.grab }) && sig();
@@ -225,10 +228,10 @@ CARD_ULT_SAYS.capstone = () => "A line, wall to wall · One huge beam hits every
 CARD_ULT_SAYS.amberlash = () => "Half circle, " + ROCK_MOVES.sweep.len + " deep · Hits every enemy in it. " + _cuK("PUSH") + " " + _cuN(ROCK_MOVES.sweep.push + " hexes") + " back.";
 function rockMoveTarget(kind) { return kind === "breath" ? "A cone " + ROCK_MOVES.breath.len + " hexes deep" : kind === "stones" ? "The 6 hexes round it" : kind === "grab" ? "Anyone in " + ROCK_MOVES.grab.reach + " hexes" : ""; }
 function rockMoveRows(id) {
-    const p = Math.round(_rkShare() * 100) + "% of its basic hit", C = ROCK_MOVES;
-    if (id === "breathe_in") return [["IN A CARD BATTLE", "every enemy in a cone " + C.breath.len + " hexes deep is dragged " + C.breath.pull + " hexes closer: " + p + ", and " + Math.round(C.breath.teeth * 100) + "% more to each that ends up next to it"], ["EFFECT", "It breathes in, and whoever is in front of it is pulled toward its teeth"]];
-    if (id === "stone_ring") return [["IN A CARD BATTLE", "for " + C.ring.turns + " turns each enemy next to it, or that comes next to it, takes " + p + ", once a turn; the stones move with it"], ["EFFECT", "Rocks circle it and strike enemies that come close"]];
-    if (id === "tongue_grab") return [["IN A CARD BATTLE", "a friend or an enemy within " + C.grab.reach + " hexes is pulled to its side; an enemy takes " + p + ", a friend is not hurt"], ["EFFECT", "Its tongue wraps someone and pulls them in"]];
+    const p = Math.round(_rkShare() * 100) + "% of its basic hit", C = ROCK_MOVES, wind = ["WIND-UP", typeof _uiSec === "function" && rockMoveIs(id) ? _uiSec(moveWindupFrames(id)) : "2.5 s"];
+    if (id === "breathe_in") return [["IN A CARD BATTLE", "every enemy in a cone " + C.breath.len + " hexes deep is dragged " + C.breath.pull + " hexes closer: " + p + ", and " + Math.round(C.breath.teeth * 100) + "% more to each that ends up next to it"], ["EFFECT", "It breathes in, and whoever is in front of it is pulled toward its teeth"], wind];
+    if (id === "stone_ring") return [["IN A CARD BATTLE", "for " + C.ring.turns + " turns each enemy next to it, or that comes next to it, takes " + p + ", once a turn; the stones move with it"], ["EFFECT", "Rocks circle it and strike enemies that come close"], wind];
+    if (id === "tongue_grab") return [["IN A CARD BATTLE", "a friend or an enemy within " + C.grab.reach + " hexes is pulled to its side; an enemy takes " + p + ", a friend is not hurt"], ["EFFECT", "Its tongue wraps someone and pulls them in"], wind];
     return [];
 }
 function rockUltRows(a) {

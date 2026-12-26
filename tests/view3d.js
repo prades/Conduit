@@ -1029,12 +1029,15 @@ const RCK = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.at
   al.state = 'attack'; ELEMENT_ATTACKS.rock.physical(al, foe); var b = of('tonguewhip'); step(6); R.whip = { owned: !!b && view3dOwnsFx(b), st: st(), same: same() }; step(20); set();
   var g = spawnFollowerProjectile(cs, foe, '#ffb74a', 1, 5, evoShotOnHit(cs, 1), DMG_HIT_SHOT, { kind: 'amberbeam' }); step(3); R.beam = { owned: !!g && view3dOwnsFx(g), st: st(), same: same() };
   for (var i = 0; i < 80 && followerProjectiles.indexOf(g) >= 0; i++) step(1); var c = of('amberburst'); step(3); R.burst = { owned: !!c && view3dOwnsFx(c), same: same() }; step(20); set();
+  R.moves = {}; [['rockbreath', function () { return rockBreathRt(gs); }], ['stonering', function () { cs.x = 13.6; cs.y = 19.4; return rockRingRt(cs); }], ['tonguegrab', function () { return rockGrabRt(al); }], ['rockfrenzy', function () { gs.ultimateCharge = 100; return rockUltRt(gs); }], ['greatbeam', function () { cs.ultimateCharge = 100; cs._rkCharge = 2; return rockUltRt(cs); }], ['tonguesweep', function () { al.ultimateCharge = 100; return rockUltRt(al); }]].forEach(function (q) { set(); var cast = q[1](), e = of(q[0]); step(8); R.moves[q[0]] = [!!cast, !!e && view3dOwnsFx(e), Object.keys(A.stats).some(function (k) { return typeof A.stats[k] === 'number' && A.stats[k] > 0; }), same()]; step(66); }); cs._rkCharge = 0; set();
   out.bad = A.bad(); out.err = A.error();`));
 if (RCK !== null) {
     check('their models build in the view (the approved designs, Nos. 956-958), at rest they move without touching the game, and each everyday attack is the view\'s, drawn in 3D, changing nothing of the game\'s', () => {
         ok(!RCK.none, 'the page left no result'); ok(!RCK.threw, RCK.threw); same(RCK.errs.join(' | '), '', 'errors'); same(RCK.state, 'ready', 'the view'); same(JSON.stringify([RCK.bodies, RCK.bodyBad, RCK.bad]), '[[true,true,true],[],[]]', 'the bodies, one it cannot build, an entry failed: ' + RCK.err);
-        same(JSON.stringify([RCK.types.grindstone, RCK.types.capstone, RCK.types.amberlash]), JSON.stringify([['rockchew'], ['amberburst', 'shot:amberbeam'], ['tonguewhip']]), 'what each draws');
+        same(JSON.stringify([RCK.types.grindstone, RCK.types.capstone, RCK.types.amberlash]), JSON.stringify([['rockchew', 'rockbreath', 'rockfrenzy'], ['stonering', 'greatbeam', 'amberburst', 'shot:amberbeam'], ['tonguewhip', 'tonguegrab', 'tonguesweep']]), 'what each draws');
         const R = RCK.r; same(JSON.stringify([R.rest, R.chew.owned, R.chew.same, R.whip.owned, R.whip.same, R.beam.owned, R.beam.same, R.burst.owned, R.burst.same]), JSON.stringify(new Array(9).fill(true)), 'claimed and unchanged');
+        for (const k in R.moves) same(JSON.stringify(R.moves[k]), '[true,true,true,true]', k + ' (a second attack or an Ultimate, js/rockmoves.js: cast, the view\'s, something drawn, the game unchanged)');
+        same(Object.keys(R.moves).length, 6, 'the six moves');
         for (const k of ['chew', 'whip', 'beam']) ok(Object.values(R[k].st).some(v => typeof v === 'number' && v > 0), k + ' draws nothing: ' + JSON.stringify(R[k].st));
     });
 }
