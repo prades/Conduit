@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### Build `2026-11-17wk` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17wh`) · FIRE CARDS, REDONE: BURN, AND THREE WAYS TO PLAY ONE
+### Build `2026-11-17wk` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17wj`) · FIRE CARDS, REDONE: BURN, AND THREE WAYS TO PLAY ONE
 - **The owner:** "build Fire", of the agent's list (`CARD-REDESIGN.md` §6.1).
 - **Three ways to play a Fire card**, picked on three buttons beside the card you tap: NORMAL (to the discard pile), CHEAP (1 energy less, burned), OVERLOADED (full price, stronger, burned). A burned card is gone until the next battle; the number of them stands on DISC, and a tap there lists them.
 - **FLASHPOINT** also burns a card off the top of the enemy's deck for each enemy on fire. **New:** FEED THE FIRE (burn a card of your hand for a harder hit) and NOTHING LEFT TO LOSE (harder for each card you have burned), both GRUDGE HEAVY's with pictures of their own, in the shop and the packs. **Out:** ADRENALINE, its copies paid back in shards.
@@ -12,6 +12,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The agent's, PROVISIONAL:** how much stronger OVERLOADED is on each card, the buttons' look and words, which way a robot picks, the Fire Carrier's decks.
 - **Known:** nothing brings cards back from the discard pile yet, so burning costs little today.
 - **Verified:** VERIFX **Not verified:** on an iPad; a whole battle played by a person.
+
+### Build `2026-11-17wj` · branch `claude/element-chart` (over main's `2026-11-17wh`) · SUDS A SUBMARINE, DIVEPOD A TURTLE
+- **The ask** (the owner, 2026-12-26): "suds is the scariest thing I've ever seen in my life [...] he needs to look like something from Magic School Bus, like a cool submarine"; "fix Dive Pod. Dive Pod needs a new, cuter look".
+- **SUDS** (of three drafts, "Like the first direction"): a yellow submarine with no face: a bubble windscreen with a cockpit behind it, headlamps, round windows, a periscope, a propeller, a grabber (`view3d/robot.js` `view3dSuds`); the same in the talking box and on the VS page (`img/hud/robot-suds.png`): `FACILITY-CIRCUIT.md` §2.14. **Fixed:** his words showed a dash as `\u2014`.
+- **DIVEPOD** (of ten drafts, "I like that turtle. Let's go with it"): a sleek turtle, black glass on an aluminium rim, four paddles, the blue crystal on its dome (`design/evolutions/forms47.js`); its map, Bible and Ultimate pictures retaken: `WATER-LINE.md` §2b.
+- **DIVEPOD's jets go forward** ("I think he should tilt his body and launch that attack forward"): it tips its shell at the enemy and fires from its crystal, straight at the enemy ("Needs to shoot more directly"), where it turned its back and the stream ran over its own body. Its words say so.
+- **Unchanged:** every rule and number.
+- **Checked:** a full run of all 149 suites passing (15 minutes); the turtle seen in Chromium in the 3D view, on the catalog's stage in WATER JET, MURK and BUBBLE FLOOD, SUDS on the map, in the talking box and on the VS page. PRESSURE JET, which MURK stands in for in card battles, was not looked at. Not seen on an iPad. On main on the owner's "Push it once the tests pass".
 
 ### Build `2026-11-17wh` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17wf`; on main, the owner, 2026-12-26: "Push it") · THE TUTORIAL'S REDESIGN, BATTLE 1
 - **The owner:** "we're gonna need to redesign the tutorial so and make sure it incorporates some new features that card battles have evolved into"; of the agent's draft of sixteen lessons: "Looks good"; the undo button: "Called undo".

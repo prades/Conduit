@@ -38,7 +38,7 @@ const CIRCUIT = {
         // And unlock the water energy in the shop. And card packs"; then: he is "purifying the water and making sure the water stays pure because he wants to make sure that the wildlife
         // survives and he ask you to collect some different types of insects"): HYDRA STONE, TIDESTRIDER and DIVEPOD at Brak's level 7, keeping to the Purification Chamber (`room`, as
         // Brak keeps to Southwest Storage); a win gives a water energy card and the first unlocks WATER in the shop and packs (circuitWaterUnlock); his insect quest is below
-        // (CIRCUIT_INSECTS). His name, level and lines are the agent's, PROVISIONAL, in Toasty's spirit; his look is view3d/robot.js view3dSuds (the Dec 22 axolotl submersible).
+        // (CIRCUIT_INSECTS). His name, level and lines are the agent's, PROVISIONAL, in Toasty's spirit; his look is view3d/robot.js view3dSuds (a yellow submarine since 2026-12-26; the Dec 22 axolotl submersible before).
         { id: "suds", style: "water", name: "SUDS", forms: ["hydrastone", "tidestrider", "divepod"], level: 7, toward: [0, 1], dist: 7, room: "sd_purification" },
         // GRAVEL, the ROCK robot (docs/ROCK-LINE.md §9; the owner, 2026-12-26: "Create the rock type carrier in the underground he gives you rock and unlocks it for you"; asked, each naming him:
         // "Gravel", "a ROCK egg", "charges and chews", "a body of his own"): GRINDSTONE, CAPSTONE and AMBERLASH; `prize`: a ROCK egg for his first defeat in a save, ROCK's cards found from then on
@@ -920,8 +920,8 @@ function circuitInsectCatch(id) {
     if (typeof elementEffects !== "undefined" && typeof player !== "undefined" && player) elementEffects.push({ type: "ring", x: player.x, y: player.y, radius: 0.8, color: k.col, life: 28 });
     const r = circuitSuds();
     if (r && typeof dialogueSay === "function") dialogueSay(circuitSpeaker(r), circuitInsectAll()
-        ? "That's every kind! Oh, well done \\u2014 bring them back to me in the Purification Chamber and I'll let you choose a first-tier equipment card."
-        : "A " + k.name.toLowerCase() + "! Gently now \\u2014 " + n + " of " + total + " kinds. The water stays pure, and so do they.",
+        ? "That's every kind! Oh, well done \u2014 bring them back to me in the Purification Chamber and I'll let you choose a first-tier equipment card."
+        : "A " + k.name.toLowerCase() + "! Gently now \u2014 " + n + " of " + total + " kinds. The water stays pure, and so do they.",
         { key: "suds:insect:" + id, group: "suds:insects" });
     if (typeof facilitySaveWrite === "function") facilitySaveWrite();
     return true;
@@ -931,8 +931,8 @@ function circuitSudsTalk(r) {
     const Q = circuitInsectState(); if (typeof dialogueSay !== "function") return false;
     if (!Q.startedAt) {
         dialogueSay(circuitSpeaker(r), [
-            "Oh! Hello. Mind the filters, please \\u2014 I'm Suds. I keep this water pure so the little wildlife down here can survive.",
-            "Would you help me check on them? Catch one of each of six kinds of insect in the wet rooms \\u2014 gently, in a jar, no fighting. Bring them all back and you can choose a first-tier equipment card."],
+            "Oh! Hello. Mind the filters, please \u2014 I'm Suds. I keep this water pure so the little wildlife down here can survive.",
+            "Would you help me check on them? Catch one of each of six kinds of insect in the wet rooms \u2014 gently, in a jar, no fighting. Bring them all back and you can choose a first-tier equipment card."],
             { key: "suds:quest:offer", group: "circuit:suds", hold: true, choices: [
                 { label: "HELP SUDS", sub: "CATCH SIX KINDS OF INSECT", col: r.col, fn: () => circuitInsectStart(r) },
                 { label: "NOT NOW", sub: "MAYBE LATER", col: "#8aa0c8", fn: () => dialogueDismiss("circuit:suds") } ] });
@@ -941,7 +941,7 @@ function circuitSudsTalk(r) {
     if (!Q.rewardAt && circuitInsectAll()) { circuitInsectReward(r); return true; }
     if (!Q.rewardAt) {
         const n = circuitInsectCount(), left = CIRCUIT_INSECTS.filter(k => circuitInsectCaught().indexOf(k.id) < 0);
-        dialogueSay(circuitSpeaker(r), "How are they? " + n + " of " + CIRCUIT_INSECTS.length + " kinds so far. Still out there: " + left.map(k => k.name.toLowerCase()).join(", ") + ". Gently, now \\u2014 walk right up to one and it'll hop in the jar.",
+        dialogueSay(circuitSpeaker(r), "How are they? " + n + " of " + CIRCUIT_INSECTS.length + " kinds so far. Still out there: " + left.map(k => k.name.toLowerCase()).join(", ") + ". Gently, now \u2014 walk right up to one and it'll hop in the jar.",
             { key: "suds:quest:progress:" + n, group: "circuit:suds" });
         return true;
     }
@@ -951,7 +951,7 @@ function circuitInsectStart(r) {
     const Q = circuitInsectState(); if (Q.startedAt) return false;
     Q.startedAt = Math.max(1, typeof techClock === "number" ? techClock : (typeof frame === "number" ? frame : 1));
     circuitInsectPlace();
-    if (r && typeof dialogueSay === "function") dialogueSay(circuitSpeaker(r), "Thank you! Six kinds, one of each: " + CIRCUIT_INSECTS.map(k => k.name.toLowerCase()).join(", ") + ". They're in the wet rooms \\u2014 your quest box knows where. I'll keep the water pure while you look.",
+    if (r && typeof dialogueSay === "function") dialogueSay(circuitSpeaker(r), "Thank you! Six kinds, one of each: " + CIRCUIT_INSECTS.map(k => k.name.toLowerCase()).join(", ") + ". They're in the wet rooms \u2014 your quest box knows where. I'll keep the water pure while you look.",
         { key: "suds:quest:started", group: "circuit:suds", now: true });
     if (typeof facilitySaveWrite === "function") facilitySaveWrite();
     return true;
@@ -966,7 +966,7 @@ function circuitInsectReward(r, kind) {
     r = r || circuitSuds(); if (!r) return false;
     if (!kind) {
         const kinds = [["element", "ELEMENT CARDS"], ["subclass", "SPECIES CARDS"], ["class", "CLASS CARDS"], ["tactic", "TACTIC EQUIPMENT"]];
-        dialogueSay(circuitSpeaker(r), "Every kind, safe and sound \\u2014 look at them glow. The water's pure and the wildlife survives another day, thanks to you. Choose a first-tier equipment card: which sort?",
+        dialogueSay(circuitSpeaker(r), "Every kind, safe and sound \u2014 look at them glow. The water's pure and the wildlife survives another day, thanks to you. Choose a first-tier equipment card: which sort?",
             { key: "suds:quest:reward", group: "circuit:suds", hold: true, now: true, choices: kinds.filter(([k]) => circuitInsectRewardCards(k).length).map(([k, label]) => ({ label, sub: circuitInsectRewardCards(k).length + " FIRST-TIER CARDS", col: r.col, fn: () => circuitInsectReward(r, k) })) });
         return true;
     }
@@ -982,7 +982,7 @@ function circuitInsectRewardChoose(r, id) {
     Q.rewardAt = Math.max(1, typeof techClock === "number" ? techClock : (typeof frame === "number" ? frame : 1)); Q.rewardCard = id;
     if (typeof equipGrant === "function") equipGrant(id);
     circuitInsectPlace();
-    if (r && typeof dialogueSay === "function") dialogueSay(circuitSpeaker(r), c.name + " \\u2014 a fine choice. It's in your collection now. Thank you for keeping them safe; I'll let them go by the clean water tonight.",
+    if (r && typeof dialogueSay === "function") dialogueSay(circuitSpeaker(r), c.name + " \u2014 a fine choice. It's in your collection now. Thank you for keeping them safe; I'll let them go by the clean water tonight.",
         { key: "suds:quest:rewarded", group: "circuit:suds", now: true });
     if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 100, text: "EQUIPMENT CARD · " + c.name, color: "#d9b8ff", life: 180, vy: -0.12, size: 15 });
     if (typeof facilitySaveWrite === "function") facilitySaveWrite();
