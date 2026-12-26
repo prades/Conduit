@@ -201,8 +201,6 @@ function _cbDiceBegin() {
             if (_cbSquad().indexOf(u) >= 0) { for (let i = 0; i < n; i++) _cbEnMake(u, u.element); }   // (ONTO THE ONE THAT ROLLED IT, the owner, 2026-12-25: "the energy would go onto the creature that rolled it. Yes."; it went to the bank, which END TURN had just filled to its cap, so it was lost; a robot's has always gone onto its form)
             else if (typeof circuitEnergyGive === "function") circuitEnergyGive(u, u.element, n); },
         tech: u => { const m = _cb.cd.get(u); if (m) for (const id in m) m[id] = 0; },
-        link: L => { const C = DICE_CATEGORIES[L.cat], mine = _cbSquad().indexOf(L.units[0]) >= 0; _cbLogAdd(L.units.map(_cbLogName).join(" + ") + " \u00b7 " + C.label + " LINK \u00b7 THEY SHARE THEIR ABILITIES THIS ROUND", mine ? "you" : "foe");   // (THE COLOUR LINK, 2026-12-25: js/dicecore.js diceLinkAll)
-            if (typeof floatingTexts !== "undefined" && !(typeof diceShowOn === "function" && diceShowOn())) for (const u of L.units) floatingTexts.push({ world: true, x: u.x, y: u.y - 0.9, text: C.label + " LINK", color: C.color, size: 14, life: 100, vy: -0.03 }); },
         say: (u, face, bonus) => { const tr = typeof diceTraitOf === "function" ? diceTraitOf(u) : "";
             const braceEnergy = tr === "tank" && typeof diceCategoryOf === "function" && diceCategoryOf(face, diceCoreOf(u).family) === "brace";
             _cbLogAdd(_cbLogName(u) + " \u00b7 DICE " + (bonus ? "BONUS " : "") + diceFaceLabel(face) + (braceEnergy ? " (+1 energy)" : ""), _cbSquad().indexOf(u) >= 0 ? "you" : "foe");
@@ -215,7 +213,7 @@ function _cbDiceBegin() {
 function _cbDiceOpenOk() { return CARD_BATTLE.dice !== false && DICE_BATTLE.openRoll && typeof diceRoll === "function" && _cb.phase === "on" && !(typeof circuitTutorialLesson === "function" && circuitTutorialLesson()); }
 function cardBattleOpenRollReady(f) { return _cbDiceOpenOk() && _cb.round === 1 && !_cb.diceOpen && !_cb.playing && !!_cb.turn && _cb.turn.who === "you" && _cbSquad().indexOf(f) >= 0; }
 function cardBattleOpenRoll(f) { if (!cardBattleOpenRollReady(f)) return null; _cb.diceOpen = f; const face = diceRoll(f, false), shown = typeof diceRollShow === "function" && diceRollShow([[f, face]], { now: true }); if (!shown) _cb.say = { text: _cbLogName(f) + " \u00b7 ROLLS " + diceFaceLabel(face), until: _cbF() + 150 }; _cbRefresh(); return face; }   // (THROWN: js/diceroll.js)
-function _cbDiceMark(f) { if (CARD_BATTLE.dice === false || typeof diceStateOf !== "function") return ""; const s = diceStateOf(f); return s ? ' data-dice="' + [diceLiveLabel(f), diceLinkOf(f) || "", cardBattleOpenRollReady(f) ? "roll" : ""].join("/") + '"' : ""; }   // (on its chip, so the fan is made again when its die changes)
+function _cbDiceMark(f) { if (CARD_BATTLE.dice === false || typeof diceStateOf !== "function") return ""; const s = diceStateOf(f); return s ? ' data-dice="' + [diceLiveLabel(f), cardBattleOpenRollReady(f) ? "roll" : ""].join("/") + '"' : ""; }   // (on its chip, so the fan is made again when its die changes)
 function _cbFxMark(f) { return typeof fxMay === "function" && fxMay() ? ' data-fx="' + _cbEsc(fxSig(f)) + '"' : ""; }   // (THE EFFECT MARKS on it, js/effectmarks.js: the fan made again when they change; the glass look's alone)
 function _cbDiceRound() {
     if (typeof diceBattleRound !== "function" || CARD_BATTLE.dice === false) return;
@@ -225,7 +223,6 @@ function _cbDiceRound() {
     if (typeof circuitTutorialNoDice === "function" && circuitTutorialNoDice()) return;   // (THE CIRCUIT'S TUTORIAL: no die rolls in its first battle, js/circuittutorial.js; the owner, 2026-12-26)
     const up = L => L.filter(u => u && !u.dead && u.health > 0), mine = up(_cbSquad()), theirs = up(_cb.foes || []);
     const rolled = diceRollAll(mine.concat(theirs));   // public, both sides
-    diceLinkAll(mine); diceLinkAll(theirs);   // (THE COLOUR LINK: each side's own)
     if (typeof diceRollShow === "function") diceRollShow(rolled);   // (ALL THROWN AT ONCE, then a card for each: js/diceroll.js)
     _cbRefresh();
 }
@@ -1492,8 +1489,6 @@ function cardBattleStateMarks() {
     for (const f of _cbSquad()) if (f && !f.dead && cardBattleTagged(f) && !out.some(m => m.u === f && m.kind === "aura")) out.push({ u: f, kind: "aura", col: CARD_TAG.col, left: 0, mine: true, tag: true });   // (a robot's TAG TEAM on one of yours)
     for (const L of cardBattleCoverLinks()) out.push({ u: L.from, to: L.to, kind: "link", col: CARD_STATE_MARKS.shield, hit: !!L.hit, mine: true });   // (COVER: a line from the one covering to each ally beside it)
     if (typeof circuitCardsLinks === "function") for (const L of circuitCardsLinks()) out.push({ u: L.from, to: L.to, kind: "link", col: CARD_STATE_MARKS.foe, hit: false, mine: false, setup: true });   // (A CIRCUIT ROBOT'S SETUP, 2026-12-20: its setter to the one it slowed, marked or pulled, from its turn to the round's end)
-    if (CARD_BATTLE.dice !== false && typeof diceLinkOf === "function") for (const [L, mine] of [[_cbSquad().filter(f => f && !_cb.out.has(f)), true], [_cb.foes.filter(_cbFoeOk), false]]) { const last = {};   // (THE COLOUR LINK: a line in its colour from each to the next that share it)
-        for (const u of L) { const c = typeof diceShowRolling === "function" && diceShowRolling() ? null : diceLinkOf(u); if (!c) continue; if (last[c]) out.push({ u: last[c], to: u, kind: "link", col: DICE_CATEGORIES[c].color, hit: false, mine, dice: c }); last[c] = u; } }
     // a shield faces its nearest opponent (in the world: the 3D view stands it on that side, view3d/fields.js)
     for (const m of out) { if (m.kind !== "shield") continue; const opp = m.mine ? _cb.foes.filter(_cbFoeOk) : _cbSquad().filter(_cbAlive); let bd = Infinity; m.dx = m.mine ? 1 : -1; m.dy = 0;
         m.off = m.mine ? 0.55 : m.u.bodyR > 0 ? m.u.bodyR + 0.55 : 1.05;   // (how far in front of it, in tiles: a creature's body is long, an ant's head half a tile ahead of its middle, so its shield stands clear of its face; the agent's)

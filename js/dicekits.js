@@ -1,6 +1,6 @@
 // THE SPECIES' DICE KITS (docs/DICE-SPECIES-KITS.md; the owner, 2026-12-25, face by face in interviews: "I want them to be specific to the species that's conducting it"): what each species' own faces do in a
-// card battle, yours and a robot's alike. js/dicecore.js holds the die (its faces, rolls, links, builds); this file, the faces' effects; js/cardbattle.js and js/helpers.js call it by the hooks at the
-// foot. Two rules hold for all: A LINKED face shares what is good and never its price (`own`: the one that rolled it); numbers do not multiply over a link, the best counts (js/dicecore.js).
+// card battle, yours and a robot's alike. js/dicecore.js holds the die (its faces and rolls); this file, the faces' effects; js/cardbattle.js and js/helpers.js call it by the hooks at the
+// foot. A face works for the one that rolled it alone (the colour links between creatures: removed 2026-12-26, js/dicecore.js).
 // Every number is the agent's, PROVISIONAL, from the options the owner picked from.
 const DICE_KIT = { looseOpen: 1.25, course: 0.15, legLow: 0.5, calm: 2, room: 0.2, dock: 5, reroute: 0.10 };   // LOOSE BRICK's harder hits; NEW COURSE a layer; under this health 2 hexes farther; the Ultimate's energy off; the most a hit takes; hexes; an energy's cut
 // DICE LEVELS (the owner, 2026-12-25: "You can upgrade the followers' dice outside of the battle by modifying its effects, or adding a multiplier to its effects. That way it's quick and easy, and it's
@@ -53,7 +53,7 @@ function _dkSt(u) {   // what a creature carries through the battle: whom it str
     if (!_dkOn() || !u) return null; if (!_diceB.kit) _diceB.kit = new Map(); let s = _diceB.kit.get(u);
     if (!s) { s = { track: { turn: null, cur: null, prev: null }, seen: null, took: {}, courseR: 0, course: new Set(), hitEl: null, lastEl: null, now: null, was: null, act: null, land: null, held: 0, calm: 0, hitR: 0 }; _diceB.kit.set(u, s); } return s;
 }
-function _dkFace(u, face, own) { if (!_dkOn() || !u || u.dead) return null; return diceLiveFaces(u).find(f => f.face === face && !(own && f.link)) || null; }
+function _dkFace(u, face) { if (!_dkOn() || !u || u.dead) return null; return diceLiveFaces(u).find(f => f.face === face) || null; }
 function _dkBy(s) { return s && s.by && !s.isFollower ? s.by : s; }
 function _dkSide(u) { return typeof _psAllies === "function" ? _psAllies(u) : []; }
 function _dkFoes(u) { return typeof _psEnemies === "function" ? _psEnemies(u) : []; }
@@ -61,12 +61,12 @@ function _dkBeside(a, b) { return !!a && !!b && a !== b && _cbHexDist(a, b) <= 1
 function _dkSay(u, words, col) { if (typeof _psLog === "function") _psLog(u, words); if (typeof _psWord === "function") _psWord(u, words.split(" \u00b7 ")[0], col || diceLiveColor(u)); }
 function _dkTurn() { return _cb.turn || {}; }
 function _dkV(f) { return diceLevelNum(f.face, f.lv); }   // a live face's number, at its level
-function _dkUp(u, face, own) { const f = _dkFace(u, face, own); return f ? _dkV(f) : 0; }
+function _dkUp(u, face) { const f = _dkFace(u, face); return f ? _dkV(f) : 0; }
 function _dkHeal(u, k, words) { const n = u && !u.dead && u.health > 0 ? Math.min(u.maxHealth - u.health, u.maxHealth * k) : 0; if (!(n > 0)) return; u.health += n; if (_dkOn()) _dkSay(u, words + " \u00b7 +" + Math.max(1, Math.round(n)) + " HEALTH", "#7dff9a"); }
 function _dkEnergyOn(u) { return (typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(u) : []).concat(typeof circuitEnergyOf === "function" ? circuitEnergyOf(u) : []); }
 function _dkAttacks(s) { return !!s && s.now === "attack"; }
 
-// ── AS A FACE IS ROLLED OR SHARED (js/dicecore.js diceRoll, diceLinkAll) ──
+// ── AS A FACE IS ROLLED (js/dicecore.js diceRoll) ──
 function diceKitRolled(u, face, lv) {
     if (face === "banksfire" && _diceHooks.energy) _diceHooks.energy(u, 1);
     if (face === "regrow") _dkHeal(u, diceLevelNum(face, lv), "GROWS IT BACK");
@@ -90,25 +90,24 @@ function diceKitEvade(source, target) {
     if (_dkFace(target, "altitude") && _dkBeside(s, target)) { _dkSay(target, "TOO HIGH \u00b7 A HIT FROM BESIDE MISSES"); return true; }
     const f = diceLiveFaces(target).find(x => (x.face === "kickleg" || x.face === "thinsout") && !x.used); if (!f) return false; f.used = true;
     if (f.face === "thinsout") { _dkSay(target, "THINS OUT \u00b7 IT PASSES THROUGH"); return true; }
-    if (!f.link) target.health = Math.max(1, target.health - (target.maxHealth || target.health) * _dkV(f));
-    _dkSay(target, "KICKS OFF A LEG" + (f.link ? "" : " \u00b7 \u2212" + Math.round((target.maxHealth || 0) * _dkV(f)) + " HEALTH")); return true;
+    target.health = Math.max(1, target.health - (target.maxHealth || target.health) * _dkV(f));
+    _dkSay(target, "KICKS OFF A LEG \u00b7 \u2212" + Math.round((target.maxHealth || 0) * _dkV(f)) + " HEALTH"); return true;
 }
 // ROOM FOR TWO: the most hurt ally beside it shelters inside; who takes the blow, or null
 let _dkIn = false;
 function diceKitShelter(target, source) {
     if (_dkIn || !_dkOn() || !target) return null; const s = _dkBy(source), L = _dkSide(target); if (!s || L.indexOf(s) >= 0) return null;
-    for (const m of L) { if (m === target || !_dkFace(m, "roomfortwo", true) || !_dkBeside(m, target)) continue;
+    for (const m of L) { if (m === target || !_dkFace(m, "roomfortwo") || !_dkBeside(m, target)) continue;
         const hurt = L.filter(a => a !== m && _dkBeside(a, m) && a.health < a.maxHealth).sort((a, b) => a.health / a.maxHealth - b.health / b.maxHealth)[0]; if (hurt === target) return m; }
     return null;
 }
-function diceKitSheltered(m, target, amount, source, element, hit) { _dkIn = true; try { _dkSay(m, "ROOM FOR TWO \u00b7 IT TAKES " + _cbLogName(target) + "'S HIT"); applyDamage(m, amount * (1 - _dkUp(m, "roomfortwo", true)), source, element, false, false, hit); } finally { _dkIn = false; } }
+function diceKitSheltered(m, target, amount, source, element, hit) { _dkIn = true; try { _dkSay(m, "ROOM FOR TWO \u00b7 IT TAKES " + _cbLogName(target) + "'S HIT"); applyDamage(m, amount * (1 - _dkUp(m, "roomfortwo")), source, element, false, false, hit); } finally { _dkIn = false; } }
 // a face's part of a blow it deals (js/dicecore.js diceDamageMult) and of one it takes (diceIncomingCut); null: none now
 function diceKitMult(f, u, target) {
     const t = DICE_TEMPER_STEP * (f.temper || 0), v = _dkV(f), T = _dkTurn();
     if (f.face === "loosebrick") return 1 + v + t;
     if (f.face === "onetrack") { const st = _dkSt(u); return st && target && st.track.prev === target ? 1 + v + t : null; }
     if (f.face === "bitestep" || (f.face === "clawcarapace" && T.kind !== "move" && T.kind !== "ult")) return v ? 1 + v : null;
-    if (f.link) return null;
     return f.face === "thinsout" || f.face === "roomdeeper" ? 1 - v : null;
 }
 // what is not a live face's: a borrowed element's (ANOTHER VISITOR, ON DISPLAY), a calm round's Ultimate, the attack after a wasted one, the one a mollusk holds
@@ -122,7 +121,7 @@ function diceKitGuard(target) { const st = _dkOn() ? _dkSt(target) : null; retur
 function diceKitCut(f, u, source) {
     if (!_dkOn()) return null; const K = DICE_KIT, st = _dkSt(u), s = _dkBy(source), T = _dkTurn(), up = 0.1 * (f.temper || 0); if (!st) return null;
     switch (f.face) {
-    case "loosebrick": return f.link ? null : K.looseOpen;
+    case "loosebrick": return K.looseOpen;
     case "newcourse": { if (st.courseR !== _cb.round) { st.courseR = _cb.round; st.course = new Set(); } const n = [...st.course].filter(x => x !== T).length; st.course.add(T); return n ? 1 - Math.min(_dkV(f), n * (K.course + up / 2)) : null; }
     case "spinecage": return s && _dkBeside(s, u) ? 1 - _dkV(f) - up : null;
     case "shutlid": return _dkAttacks(st) ? null : 1 - _dkV(f) - up;
@@ -169,10 +168,10 @@ function diceKitAccCut(t) { const f = _dkFace(t, "halfburied"); return f ? _dkV(
 function diceKitHeld(u) { const s = _dkOn() ? _dkSt(u) : null; return !!s && s.held >= _cb.round; }   // (SHUTS ON IT holds it)
 function _dkFree(u, n) { if (!(u.slowed > 0)) return n; const s0 = u.slowed; u.slowed = 0; try { return Math.max(n, _cbTiles0(u)); } finally { u.slowed = s0; } }   // (its hexes as if nothing slowed it)
 function diceKitTiles(u, n) {
-    if (!_dkOn() || !u) return n; if (diceKitHeld(u) || _dkFace(u, "halfburied", true)) return 0;
+    if (!_dkOn() || !u) return n; if (diceKitHeld(u) || _dkFace(u, "halfburied")) return 0;
     if (diceKitStand(u, "walk")) n = _dkFree(u, n);
     if (_dkFace(u, "threeleg")) n = _dkFree(u, n) + (u.health < u.maxHealth * DICE_KIT.legLow ? 2 : 1);
-    const L = diceLiveFaces(u), own = L.find(f => f.linked === "movement"); return n > 0 && own ? n + L.filter(f => f.link && f.face === own.face).length : n;   // (two of the same MOVEMENT face linked: a hex more)
+    return n;
 }
 function diceKitPass(u) { return !!_dkFace(u, "pours"); }   // POURS THROUGH: over the others' hexes, never stopping on one
 function diceKitReach(u, R) {   // LANDS AHEAD: every free hex in its MOVE's distance, walls or not, by one arrival; DOCKS ON: every free hex beside an ally within DICE_KIT.dock
@@ -194,7 +193,7 @@ function diceKitWalkEnd(u, T) {   // its MOVE is over
 
 // ── ORDERS ──
 // STANDING ORDER: given the same kind of order as last round, no stun, slow or push stops it. (kind: while you plan, the one asked about)
-function diceKitStand(u, kind) { const s = _dkFace(u, "standing", true) ? _dkSt(u) : null; if (!s || !s.was || s.was === "none") return false; return (_cb.playing ? s.now : kind) === s.was; }
+function diceKitStand(u, kind) { const s = _dkFace(u, "standing") ? _dkSt(u) : null; if (!s || !s.was || s.was === "none") return false; return (_cb.playing ? s.now : kind) === s.was; }
 function _dkHeals() { const L = _diceB.heals || []; _diceB.heals = []; for (const h of L) _dkHeal(h.u, h.v, h.w); }   // (CARVED IN, PASSES IT ON: once their card can no longer be taken back)
 function diceKitPlan() {   // END TURN: each one's kind of order, both sides
     if (!_dkOn()) return; _dkHeals(); const kind = k => k === "basic" || k === "move" || k === "ult" ? "attack" : k;
@@ -220,22 +219,22 @@ function diceKitRoundEnd() {
 
 // ── COSTS (js/cardbattle.js cardBattleCost, js/circuitcards.js _ccCost) ──
 function _dkPasser(f) {   // PASSES IT ON: whose discount a MODIFY card on f would use: its own, else a JELLY's beside it
-    if (_dkFace(f, "passeson", true) && _dkSt(f).passOwn !== _cb.round) return { j: f, key: "passOwn" };
-    const j = _dkSide(f).find(a => a !== f && _dkBeside(a, f) && _dkFace(a, "passeson", true) && _dkSt(a).passAlly !== _cb.round); return j ? { j, key: "passAlly" } : null;
+    if (_dkFace(f, "passeson") && _dkSt(f).passOwn !== _cb.round) return { j: f, key: "passOwn" };
+    const j = _dkSide(f).find(a => a !== f && _dkBeside(a, f) && _dkFace(a, "passeson") && _dkSt(a).passAlly !== _cb.round); return j ? { j, key: "passAlly" } : null;
 }
 function diceKitCost(f, kind, id, n) {
     if (!_dkOn() || !(n > 0)) return n;
     if (kind === "ult") { const s = _dkSt(f); return s.calm === _cb.round ? Math.max(typeof ULT_COST_LEAST === "number" ? ULT_COST_LEAST : 1, n - DICE_KIT.calm) : n; }
     const C = kind === "chance" ? CARD_CHANCE[id] : null; if (!C) return n;
-    if (C.guard && _dkFace(f, "closedearly", true)) return 0;
-    if (C.res && _dkFace(f, "carvedin", true)) return n - 1;
+    if (C.guard && _dkFace(f, "closedearly")) return 0;
+    if (C.res && _dkFace(f, "carvedin")) return n - 1;
     return tacticType(id) === "modify" && _dkPasser(f) ? n - 1 : n;
 }
 function diceKitPaid(f, kind, id, paid) {
     const C = _dkOn() && kind === "chance" ? CARD_CHANCE[id] : null; if (!C || !paid) return; const heal = (v, w) => { if (v > 0) { paid.dkH = { u: f, v, w }; (_diceB.heals = _diceB.heals || []).push(paid.dkH); } };
-    if (C.res) heal(_dkUp(f, "carvedin", true), "CARVED IN");
-    if (tacticType(id) !== "modify" || (C.guard && _dkFace(f, "closedearly", true)) || !(tacticCostFor(id, _cbRole(f)) > 0)) return;
-    const P = _dkPasser(f); if (P) { _dkSt(P.j)[P.key] = _cb.round; paid.dk = P; heal(_dkUp(P.j, "passeson", true), "PASSES IT ON"); }
+    if (C.res) heal(_dkUp(f, "carvedin"), "CARVED IN");
+    if (tacticType(id) !== "modify" || (C.guard && _dkFace(f, "closedearly")) || !(tacticCostFor(id, _cbRole(f)) > 0)) return;
+    const P = _dkPasser(f); if (P) { _dkSt(P.j)[P.key] = _cb.round; paid.dk = P; heal(_dkUp(P.j, "passeson"), "PASSES IT ON"); }
 }
 function diceKitRefund(paid) { if (!paid || !_dkOn()) return; if (paid.dk) { _dkSt(paid.dk.j)[paid.dk.key] = 0; paid.dk = null; } if (paid.dkH) { _diceB.heals = (_diceB.heals || []).filter(h => h !== paid.dkH); paid.dkH = null; } }
 function diceKitEnergy(u, el) { const s = _dkOn() ? _dkSt(u) : null; if (s) s.lastEl = el; }   // (energy put on it: ANOTHER VISITOR; null: taken back, the last still on it)

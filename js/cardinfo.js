@@ -322,6 +322,7 @@ function cardInfo(c) {
     else if (c.k === "equip" && c.c) { t = _ciWorn(c.c); face = typeof equipFaceText === "function" ? equipFaceText(c.c) : ""; name = c.c.name; }
     if (typeof t === "function") t = t(); t = t || ["", "", ""];
     const words = []; for (const m of face.matchAll(/\[\[([^\]]+)\]\]/g)) { const w = m[1]; if (CARD_WORDS[w] && !words.some(x => x[0] === w) && t[0].indexOf(w + " ") < 0) words.push([w, CARD_WORDS[w]]); }   // (one its tip has explained is not said twice)
+    words.sort((a, b) => /^(BURN|DUMP|RECYCLE)$/.test(b[0]) - /^(BURN|DUMP|RECYCLE)$/.test(a[0]));   // (what is done to a deck first: the newest words, and nothing else on the screen says them)
     return { name, how: _ciHow(c), know: t[0] || "", good: t[1] || "", bad: t[2] || "", inst: _ciInstinct(c, face), words: words.slice(0, c.k === "attack" || t[0].length > 95 ? 1 : 2) };
 }
 // the pane's insides. `pairs`: the battle's own line

@@ -90,9 +90,8 @@ function _fxDieWords(u, f) {   // a die face's words, its level's number, its ca
     else if (f.face === "regrow") note = "It healed " + Math.round((typeof diceLevelNum === "function" ? diceLevelNum("regrow", f.lv) : 0.1) * 100) + "% as it was rolled.";
     else { const m = /^(.*?)(?:, but (it .*)|; (its own .*))$/.exec(note); if (m) { note = m[1] + "."; but = m[2] || m[3]; } else if (f.face === "fumble") { note = ""; but = "it hits at \u00d70.75 and hurts itself, once a round, when it attacks."; }
         if (f.lv > 0 && typeof diceLevelWords === "function") { const w = diceLevelWords(u, f.face, f.lv); if (w) note += (note ? " " : "") + "Level " + f.lv + ": " + w + "."; } }
-    if (f.link) but = "";   // (a shared face has no price: js/dicecore.js THE COLOUR LINK)
     const once = FX_ONCE[f.face] && f.used; if (once) note = "Spent by the first hit.";
-    if (f.temper > 0) note += " TEMPERED: stronger still."; if (f.link) note += " Shared by the link."; else if (f.linked) note += " Shared with the ones it is linked to.";
+    if (f.temper > 0) note += " TEMPERED: stronger still.";
     return { t: _fxNums(note.trim()), but: _fxNums(but) };
 }
 // EVERYTHING ON IT NOW, each with where it comes from: [{ src: "dice" | "card" | "state", id, name, on, marks, t, but }]. Of an enemy, what is seen alone
@@ -109,7 +108,7 @@ function fxEntries(u) {
     // its die (not before it is down: js/diceroll.js)
     if (typeof diceLiveFaces === "function" && !(typeof diceShowRolling === "function" && diceShowRolling())) for (const f of diceLiveFaces(u)) {
         const S = FX_FACE[f.face], spec = S && typeof S === "object" ? S[u.role] || S.brawler : S, spent = FX_ONCE[f.face] && f.used, W = _fxDieWords(u, f);
-        const L = fxSpec(spec).filter(m => (!f.link || !m.bad) && (!spent || (m.bad && f.face !== "kickleg"))); if (!L.length) continue;
+        const L = fxSpec(spec).filter(m => (!spent || (m.bad && f.face !== "kickleg"))); if (!L.length) continue;
         out.push({ src: "dice", id: f.face, name: typeof diceFaceLabel === "function" ? diceFaceLabel(f.face) : f.face.toUpperCase(), on: "", marks: L, t: W.t, but: W.but }); }
     // the cards on it. (_cbMods: placed and waiting, yours alone; _cbModsOn: on the attack it is making, seen)
     const idOf = C => typeof _cbChanceId === "function" ? _cbChanceId(C) : Object.keys(CC).find(k => CC[k] === C), ON = { basic: "ON ITS NEXT BASIC HIT", move: "ON ITS SECONDARY", ult: "ON ITS ULTIMATE" };
