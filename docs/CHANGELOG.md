@@ -8,6 +8,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The owner:** "Close the robot gap next".
 - **Built, only with the uniform battle screen:** a robot's attacks, tactic cards and TEAM cards are paid from its hand's energy, then its bank's, then the form's own, as yours; what it saves for and what it puts on a form count its bank. The gap written for `vo` is closed. `DECK-ECONOMY.md` §5b, `FACILITY-CIRCUIT.md`.
 - **Verified:** `uniform` (a robot pays from its bank; with neither it cannot; its hand's first), `circuit`, `arenabots`, `circuittutorial`, `onehand`, `globals`.
+- **The full run:** on build `2026-11-17vo` (commit `809286ef`, the build before this one: the merge with main's `vc`, the bank as storage and the bank paying), 147 suites, 14.9 min, **all passing**. This build's own change (the robots' payment) was checked by the suites named above, not by a full run.
 - **Not verified:** a whole battle against a robot that stores and spends, by a person; on an iPad.
 
 ### Build `2026-11-17vo` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17vc`) · THE BANK PAYS FOR CARDS TOO (only with `?uniform`)
