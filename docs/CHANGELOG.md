@@ -12,7 +12,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The robots** by the same rules; the Toxic Carrier holds both new cards.
 - **The agent's, to approve:** REFILL going in as the round plays out, BAD BATCH its follower's whole turn, when a robot refills or dumps, every number.
 - **With `wu`'s UNDO:** a REFILLED card taken back comes to your hand, not the deck; LINGER and BAD BATCH act at once, so UNDO passes over them.
-- **Tests:** `tests/dump.js` new; the buttons, the cards and a dump seen in a real browser at 1180 × 820 and 820 × 1180. **Not verified:** on an iPad; by a person.
+- **Tests:** `tests/dump.js` new; the buttons, the cards and a dump seen in a real browser at 1180 × 820 and 820 × 1180. The full run before the push (commit `e0b774f3`, stamped `wy`; `xa` changes the letter alone; 150 suites, 17.0 min): all passing. `uniform` failed twice in smaller runs beside other suites and passed alone each time. **Not verified:** on an iPad; by a person.
 
 ### Build `2026-11-17wx` · branch `claude/element-chart` (over main's `2026-11-17ww`) · PHASE FIELD'S OWN CARD PICTURE
 - **The ask** (the owner): "Draw the PHASE FIELD card and show me first"; shown it by itself and in the frame: "Push it good".
