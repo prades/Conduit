@@ -29,6 +29,33 @@
 | GROUND | **digs for energy only**: a spent energy card back from the discard pile (passed over: the last card used) |
 | ROCK | its attacks grow with its own discard pile; recycling shrinks it |
 
+**The brands**
+| Brand | Trait, decided |
+|---|---|
+| GRUDGE HEAVY | OVERLOAD: played as it is, or stronger for the same price and BURNED |
+| MOTHERWALL | WARRANTY: back into the deck if whoever it guarded took no damage that round |
+| MOREWATT! | MULTIPACK: the second MOREWATT! card in a round costs 1 less |
+| KELVIN+CROSS | REFUND: if the attack lands, 1 energy spent goes back into the deck |
+| HONEYBANE | REFILL: pay 1 more and the card goes back into the deck |
+| ELSEWHERE | NEVER HERE: playable once from the discard pile, then BURNED |
+| OFFBRAND | **dropped** ("Drop the brand"; its KNOCKOFF trait scrapped first): its cards go to the other six |
+
+**Sponsors** (the owner's own idea): "bonuses for matching [...] almost like rebates from the company for having their sets and using their sets and maybe [...] you might be sponsored by a company and that you have to [...] use their stuff but you get rewarded for it in battle [...] if it's the second time using a Honeywell [HONEYBANE] product, you know you increase double the damage or something and also [...] If you do a certain amount with that card then you get a bonus like if you need a threshold amount."
+- **One sponsor a deck.** The deck must hold **a minimum of its cards**, or its rewards are off.
+- **The repeat bonus:** "It could get a little stronger it could have an extra effect go wild with it".
+- **The target counts what the company cares about** (damage dealt, damage blocked, and so on), within a battle.
+- The deals themselves: §5, a draft.
+
+**The species** (habits of the creature, never on a card)
+| Species | Decided |
+|---|---|
+| GOLEM | when it blocks a hit, one used block or guard card goes back into the deck |
+| SPINE-LEG | the owner: "Make it shed energy if it has energy". *The agent's reading: it sheds 1 energy sitting on it and its attack hits harder; with none on it, nothing to shed* |
+| ELEMENTAL | once a round, 1 energy of its own element that it spends goes back into the deck |
+| MOLLUSK | the owner: "Make it to where the mollusk can hold multiple energy, even if it's not it's element". *The agent's reading: energy of another element put on it stays from round to round, where on everyone else it lapses at the round's end* |
+| JELLY | every Jelly in the battle heals a little whenever you RECYCLE |
+| DRONE | once a battle, instead of attacking, it REDRAWs a card you pick |
+
 ## 2. The agent's draft: three jobs that do not overlap
 - **The element** says what happens to your cards (the strategy).
 - **The brand** (`CARD-MAKERS.md`) says how the card itself behaves: one short trait printed on every card of that maker.
@@ -89,5 +116,21 @@ METAL and LIGHT have no followers yet: left out.
 - One card carries at most two new things: its element's effect and its brand's trait.
 - Which maker makes which card was chosen by what the card does (`CARD-MAKERS.md` §2); a trait may move some.
 
-## 4. The order proposed
-The moves, the elements, the brands, the species, then the cards one element at a time, each approved by the owner before it is built.
+## 4. The order
+The sponsor deals (§5) first, the owner's pick; then the cards, one element at a time, each approved by the owner before it is built.
+
+## 5. The sponsor deals: the agent's DRAFT, for the owner to pick from (nothing decided)
+**The same for all six:** at least **8** of its cards in the deck (the three starter decks hold 9 to 12 of one company already: SPARK of GRUDGE HEAVY, SHELL of MOTHERWALL, SHIFT of ELSEWHERE). From the second of its cards played in a battle on, each is a little stronger (10% to try first); the second also does its extra. The target pays once a battle; how much it asks is to be measured, aiming at round 4 or 5.
+
+| Company | The second card's extra | It counts | It pays |
+|---|---|---|---|
+| GRUDGE HEAVY | the hit throws the enemy back 1 hex, and it hurts again if it lands against something | damage dealt | your next attack also hits every enemy beside its target |
+| MOTHERWALL | the guard covers one ally beside it too | damage blocked | you place a wall three hexes long; it stands 2 rounds |
+| MOREWATT! | the card works on a second follower too, free | energy spent | every card and attack costs 1 less for one round |
+| KELVIN+CROSS | the attack cannot miss or be blocked | attacks landed | for one round, an enemy your hit leaves under a fifth of its health is knocked out |
+| HONEYBANE | a poison card heals your most hurt follower too; a heal poisons the nearest enemy too | poison damage and healing | all the poison left on every enemy lands at once, and your squad heals by as much |
+| ELSEWHERE | a copy of the follower is left where it stood; the first attack on it hits the copy | hexes moved, yours and theirs | your whole squad moves to any free hexes, free |
+
+**OFFBRAND's four cards, proposed:** SURE THING to KELVIN+CROSS; ALL-NIGHTER and CASH OUT to MOREWATT!; HOUSE RULES to MOTHERWALL. They stay the casino's banned cards. Its five gear cards: to sort.
+**The robots** get sponsors by the same rule (AGENTS.md): each its own company, named before the fight.
+**To watch:** four things now bring energy back (CORE, GROUND, KELVIN+CROSS, ELEMENTAL); a card may carry an element's effect, a brand's trait and a sponsor's extra at once, so only the first two are printed on it.
