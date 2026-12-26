@@ -1,6 +1,6 @@
 # The card redesign: brands, elements and species around the deck and the discard pile
 
-**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Nothing is built; every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
+**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`) and TOXIC (§6.2, `2026-11-17xa`); nothing else. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
 
 ## 1. The ask (the owner, 2026-12-26)
 "we're going to redo the cards, but at first I want to iron down some of the new types of mechanics [...] So one, there's the new brand feature. 2, there is the idea of redrawing cards, and from your graveyard, and also the fact that there's a limited amount of energy in your deck. So I want to explore some new features like recycling your cards, whether it be energy or tactic or otherwise cards, and also explore the brands a little bit further, and I want to redesign the cards around this concept. And do this under the framework of, or the understanding that each of these elements has and all these species have influence and work with the deck system and the discard."
@@ -185,5 +185,43 @@ Most fire cards are GRUDGE HEAVY's, so FIRE's habit (1 less, BURNED) and OVERLOA
 - **CHEAP** never takes more than 1 off, and is no button on a card already free.
 - **The robots** by the same rules (`FACILITY-CIRCUIT.md` §2.11's table, §4): the Fire Carrier has the new cards from its second stage.
 - **ADRENALINE** is out of the game; a save's copies are paid back in shards, as the cards cut before it were.
-- **Known, to weigh with the owner:** no card brings anything back from the discard pile yet, and few fights empty a deck, so today a burned card costs little and OVERLOADED is nearly always the better choice at the same price. The choice gets its weight with the cards that recycle.
+- **Known, to weigh with the owner:** (at build `wk`; TOXIC's REFILL, §6.2, was the first card to come back) no card brings anything back from the discard pile yet, and few fights empty a deck, so today a burned card costs little and OVERLOADED is nearly always the better choice at the same price. The choice gets its weight with the cards that recycle.
 - **Not part of this build:** the other nine elements, the brands' traits and 2nd and 4th cards (GRUDGE HEAVY's OVERLOAD on cards that are not Fire's among them), challenges, reputation, sponsors, the species' habits.
+
+### 6.2 TOXIC: approved and implemented (the owner, 2026-12-26: "build Toxic"; build `2026-11-17xa`)
+The owner was shown the list below and asked to say "build Toxic" if it looked right. Every number stays provisional.
+**The habit** (§1b): it DUMPS the enemy's top cards, and its attacks grow with the enemy's discard pile.
+
+**Two ways to play a Toxic card, one at a time** (all nine are HONEYBANE's, so its decided trait REFILL meets the element as GRUDGE HEAVY's OVERLOAD met FIRE): **NORMAL** (its price, to the discard pile) and **REFILL** (1 energy more, and the card is shuffled back into your deck). The first cards in the game that come back.
+
+| Card | Cost | Decided | What it does |
+|---|---|---|---|
+| SEEP | 1 | change | each enemy hit is POISONED 2 turns, **and DUMP 1** (once an attack, however many it hits) |
+| FESTER | 1 | keep | +50% damage to an enemy with any harmful status |
+| LINGER | 1 | change | every harmful status on one enemy lasts 1 turn longer, **and DUMP 1 for each of them** (3 at most) |
+| REAP THE ROT | 1 | keep | the enemy loses its harmful statuses; each gives you 1 energy, 3 at most; no REFILL |
+| CONTAGION | 2 | keep | every enemy beside a poisoned one is POISONED 2 turns |
+| CORRODE | 2 | keep | each enemy hit is SHREDDED 2 turns |
+| VIRULENCE | 2 | keep | for 3 turns each enemy it hits is POISONED 2 turns |
+| NOXIOUS CLOUD | 2 | keep | TOXIC followers only: every enemy within 2 hexes is POISONED 2 turns |
+| MIASMA | 2 | keep | RESONANCE: every Toxic tactic card costs 1 less, both sides; no REFILL (it stays all battle) |
+| EXPIRATION DATE | 2 | new | this attack does +5% for each card in the enemy's discard pile, +60% at most |
+| BAD BATCH | 3 | new | DUMP 3; no REFILL |
+
+- **DUMP** = the top card of the enemy's deck goes to their discard pile, energy or tactic, seen by both. An empty deck: nothing to dump, no defeat.
+- **No REFILL on REAP THE ROT:** it would pay for itself and come back, a loop. **None on BAD BATCH:** one deck could empty the other's by itself.
+- **LINGER** was "Keep as is" on 2026-12-06 (`TACTIC-VETTING.md`); it takes the follower's whole turn, so the change makes that turn worth more.
+- **No BURN card, though §1b says one or two in each element:** a burned card never reaches the discard pile, so burning would starve EXPIRATION DATE. Approved with the list.
+- **MIASMA** cancels REFILL's price. Meant: a Toxic deck's engine; to watch.
+- **The robots** by the same rules: the Toxic Carrier dumps YOUR deck and refills its own. A deck of 25 ran dry as round 8 to 12 began (`DECK-ECONOMY.md`); dumping makes it sooner.
+
+**As built** (`js/cardburn.js`; `tests/dump.js`):
+- **How a way is picked:** as a Fire card's (§6.1): tap a Toxic card; NORMAL and REFILL stand at the top of its pop-out, each with its price. The card then shows its new price and a green band, REFILL.
+- **REFILL's timing, the agent's:** while you plan, the card waits beside the deck (counted in DECK), and it is shuffled in as the round plays out. So a card taken back (RESET, a tap on it) comes back whole, and no card you draw meanwhile can be it. A robot's goes in at once.
+- **DUMP** is named in the battle log, and a word floats over the follower that did it (YOUR DECK: 1 CARD DUMPED when it is yours). SEEP dumps as its first hit lands, so a missed or blocked attack dumps nothing. LINGER and BAD BATCH act at once, so they cannot be taken back.
+- **BAD BATCH** is an ACTION card, its follower's whole turn (the agent's reading; the draft did not say). With the enemy's deck empty it is refused, nothing spent.
+- **EXPIRATION DATE** counts the pile as the hit lands. Its pop-out says what it is worth now; the enemy's tile shows no count of its discard pile.
+- **The robots, the agent's, PROVISIONAL:** REFILL when 10 cards or fewer are left in its deck and it can pay the 1 more; EXPIRATION DATE from 4 cards in your discard pile; BAD BATCH by a form with nobody in reach, while your deck has 3 cards. The Toxic Carrier has EXPIRATION DATE from its first stage, BAD BATCH from its second, each stage as many cards as before.
+- **Measured** (4 battles each of 12 scripted rounds against the Toxic Carrier's first stage, a 20-card deck, everyone too hardy to fall; a small sample). Its discard pile as rounds 2 to 7 began, nothing dumped: about 4, 6, 9, 12, 13, 15 cards, so EXPIRATION DATE is near +25% in round 3 and at its +60% from about round 6. Dumping emptied its deck about one round sooner (round 9, not 10). REFILL when payable left 4 cards in a 26-card deck at round 12, against 1 without.
+- **Known:** a robot's discard pile fills fast because it spends or loses most of its energy each round.
+- **Not part of this build:** the other eight elements, REFILL on HONEYBANE's cards that are not Toxic, 2nd and 4th cards, challenges, reputation, sponsors, the species' habits.

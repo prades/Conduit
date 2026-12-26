@@ -165,7 +165,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 2. The look of the followers' own cards (`../design/cards/species/`): all six species' borders are approved (2026-12-26, `5-six-species.jpg`). Open: the SPINE-LEGS' BLOCK in a defensive stance (draft 3; ROTSHARD's own BLOCK is picked: his jagged crystals, 2 of draft 4); the other four species' BLOCK, the creature itself with no guard in front: EMBER HOOD and RIMESTAR (draft 5, `6-block-four-draft5.jpg`), VOIDSTAR 1 or 2 and JELLY RAM 1 or 2 (draft 6, `7-voidstar-jellyram-draft6.jpg`), the end of the owner's sentence "His argument is"; whether the basic attack and the Ultimate wear it; what an unevolved follower's cards wear.
 3. How often the shop's company packs rotate and how many stand at once; whether an energy card counts as its company's card.
 
-## Card tops, DISCARD and SELECT ANOTHER on the battle screen (2026-12-26, build `2026-11-17wz`; `UI-STYLE.md`)
+## Card tops, DISCARD and SELECT ANOTHER on the battle screen (2026-12-26, build `2026-11-17xb`; `UI-STYLE.md`)
 The agent's, PROVISIONAL, for the owner to keep or change: DISCARD shown only on the card you tapped, as its foot; the dark gem with a red rim for a price that cannot be paid, and NEEDS 2 MORE; the wording SELECT ANOTHER (the owner offered "view another creature or select another or return"); VIEW ANOTHER on an enemy's card, right of its top.
 
 ## UNDO on the battle screen (2026-12-26, build `2026-11-17wu`; `INSTINCT-BATTLES.md` §9.19b)
@@ -186,6 +186,14 @@ The look and the species are **answered** and built. **Open:**
 2. **How often:** new advice after every loss, or once a rival? What do they say to a player who has not lost again?
 3. **Beside WIRETAP,** who sells the true odds and tips on the holders: what do HIT and STAND never tell you, so his booth is still worth the shards?
 4. **Their lines** (the argument you walk in on, HIT's and STAND's ways of talking) wait for a character interview.
+
+## TOXIC's cards, DUMP and REFILL (2026-12-26, build `2026-11-17xa`; `CARD-REDESIGN.md` §6.2)
+~~The list and REFILL; no BURN card for TOXIC.~~ **Answered 2026-12-26: "build Toxic".** To see in play:
+1. **REFILL** at 1 energy: worth paying, and when? With MIASMA out it costs nothing extra.
+2. **EXPIRATION DATE** reaches +60% from about round 6: too late, or right?
+3. **BAD BATCH** takes its follower's whole turn (the agent's reading): right?
+4. **The enemy's tile** shows HAND and DECK, not its discard pile: add it?
+5. **SEEPER's smoke** (found on the way, older than this build, not changed): for a moment after its own basic attack, hits on it miss 75% of the time and nothing on screen says so (`js/elements.js`, `smokeForm`). Keep it and say it, or take it out of card battles?
 
 ## FIRE's cards and BURN (2026-12-26, build `2026-11-17wk`; `CARD-REDESIGN.md` §6.1)
 1. **Is burning worth weighing?** Nothing brings a card back from the discard pile yet, so OVERLOADED is nearly always better than NORMAL at the same price. It gets its weight with the cards that recycle, or by a price of its own. To see in play.
