@@ -35,6 +35,42 @@ function _view3dFail(e) {
     if (VIEW3D.showing) { VIEW3D.showing = false; try { VIEW3D.view.show(false); } catch (x) { /* it is going anyway */ } }
     if (typeof console !== "undefined" && console.warn) console.warn("the 3D view is off: " + VIEW3D.error);
 }
+// ── THE GRAPHICS TAKEN AWAY, AND THE VIEW BUILT AGAIN (the owner, 2026-12-25: "it crashed the game and it went back to the 2D") ──
+// A browser short of graphics memory (an iPad above all; in the background too) takes it back from the page: the view's canvas is told ("webglcontextlost") and can draw no more. The view cannot go on
+// even when it is given back: its rooms' shapes are not kept once they are on the graphics card (view3d/core.js dropArray). Until build 2026-11-17uz the world went black, then, given back, the next frame
+// threw and the game was the 2D one until the page was loaded again. Now THE GAME HOLDS where it is (js/game.js gameLoop: no step, no picture; so a card battle is the same battle after), a cover over the
+// world says so (#view3dBack), and the view is let go and built anew on a new canvas: after VIEW3D_BACK.waits ms, tried once each, not while the page is hidden. If none can be made it is the 2D game as
+// before, and a line says to load the page again. VIEW3D.lost counts them. The waits are the agent's, PROVISIONAL.
+const VIEW3D_BACK = { waits: [300, 1200, 3000, 6000] };
+VIEW3D.lost = 0;
+let _v3try = 0;
+function view3dAway() { return VIEW3D.state === "lost"; }
+function _view3dLost() {
+    if (VIEW3D.state !== "ready") return false;
+    VIEW3D.state = "lost"; VIEW3D.lost++; _v3try = 0; _view3dCover(true);
+    const V = VIEW3D.view; VIEW3D.view = null; try { V.dispose(); } catch (e) { /* it is gone anyway */ }   // (let go first: the new one needs its room)
+    _view3dBackSoon(); return true;
+}
+function _view3dBackSoon() { setTimeout(_view3dBack, VIEW3D_BACK.waits[Math.min(_v3try, VIEW3D_BACK.waits.length - 1)]); }
+function _view3dBack() {
+    if (VIEW3D.state !== "lost") return;
+    if (document.hidden) { document.addEventListener("visibilitychange", () => _view3dBackSoon(), { once: true }); return; }
+    try { VIEW3D.view = _view3dMake(); VIEW3D.state = "ready"; if (VIEW3D.showing) VIEW3D.view.show(true); _view3dCover(false); }
+    catch (e) {
+        if (++_v3try < VIEW3D_BACK.waits.length) { _view3dBackSoon(); return; }
+        _view3dCover(false); _view3dFail(e);
+        if (typeof floatingTexts !== "undefined") floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "THE 3D PICTURE COULD NOT COME BACK · RELOAD THE PAGE", color: "#ffe733", life: 600, vy: -0.05, size: 14 });
+    }
+}
+function _view3dCover(on) {
+    let c = document.getElementById("view3dBack"); if (!on) { if (c) c.remove(); return; } if (c || !document.body) return;
+    c = document.createElement("div"); c.id = "view3dBack"; c.setAttribute("role", "status"); const b = document.createElement("b"); b.textContent = "BRINGING THE PICTURE BACK"; c.appendChild(b); document.body.appendChild(c);
+}
+// The view made, on a canvas of its own; if it cannot be, its canvas goes with it
+function _view3dMake() {
+    const cv = _view3dCanvas(); cv.addEventListener("webglcontextlost", ev => { ev.preventDefault(); if (VIEW3D.view && cv.isConnected) _view3dLost(); });
+    try { return window.__view3d({ canvas: cv, game: canvas }); } catch (e) { cv.remove(); throw e; }
+}
 // Its own canvas, under the game's. (The game's canvas is an ordinary block of the page; one fixed in place with a layer below zero is painted under it and over the page's black.)
 function _view3dCanvas() {
     const c = document.createElement("canvas"); c.id = "view3dCanvas";
@@ -50,8 +86,9 @@ function view3dPrepare() {
         if (typeof window.__view3d !== "function") throw new Error("dist/view3d.js did not bring the view");
         if (!_fp || !_fp.F) throw new Error("the facility is not built");
         VIEW3D.state = "building";
-        VIEW3D.view = window.__view3d({ canvas: _view3dCanvas(), game: canvas });
-        VIEW3D.state = "ready";
+        // (no graphics to be had just now, as after a crash that left the browser short of them: asked for again, twice)
+        const make = n => { try { VIEW3D.view = _view3dMake(); VIEW3D.state = "ready"; return null; } catch (e) { if (n >= 2 || !/webgl/i.test(String((e && e.message) || e))) throw e; return new Promise(ok => setTimeout(ok, VIEW3D_BACK.waits[n])).then(() => make(n + 1)); } };
+        return make(0);
     }).catch(_view3dFail);
 }
 // Is this frame's world the 3D view's? Decided once a drawn frame (a step with no picture keeps the last answer).
@@ -155,11 +192,11 @@ function view3dPropState(id, state) { return !!VIEW3D.view && typeof VIEW3D.view
 // The frame's 3D picture, from the game as this step left it. tiles: the floor's tiles on the screen (js/game.js visibleTilesForDraw), whose marks go on the view's floor.
 function view3dDraw(tiles) {
     _v3bf = false;
-    if (!VIEW3D.showing) return;
+    if (!VIEW3D.showing || VIEW3D.state !== "ready") return;
     if (typeof evolveRoomShown === "function" && evolveRoomShown()) return;   // (THE EVOLVE ROOM over everything, js/evolveroom.js: the world under it is not drawn, its last picture kept)
     try { if (typeof VIEW3D.view.gfxLow === "function") VIEW3D.view.gfxLow(typeof gfxLow !== "undefined" && !!gfxLow);   // (GRAPHICS: LOW draws no shadows, switched the frame it is chosen: view3d/gameview.js; the owner, 2026-12-13: "Shadows off")
         if (typeof VIEW3D.view.edge === "function") VIEW3D.view.edge(typeof cardBattleEdgeGL === "function" ? cardBattleEdgeGL() : 0);   // (a card battle's edges on the graphics card, ?edge=gl: js/cardbattle.js)
-        VIEW3D.view.draw((g, battle) => battle ? _view3dBattleFloor(g) : _view3dFloorMarks(g, tiles || visibleTilesForDraw())); VIEW3D.shown++; } catch (e) { _view3dFail(e); }
+        VIEW3D.view.draw((g, battle) => battle ? _view3dBattleFloor(g) : _view3dFloorMarks(g, tiles || visibleTilesForDraw())); VIEW3D.shown++; } catch (e) { let lost = false; try { lost = VIEW3D.view.lost(); } catch (x) { /* a view that cannot say */ } if (!lost || !_view3dLost()) _view3dFail(e); }   // (its graphics taken away in the middle of a frame: built again)
     { const t = VIEW3D.view && VIEW3D.view.stats && VIEW3D.view.stats.t; if (t && typeof perfPartAdd === "function") { perfPartAdd("v3prep", t.prep); perfPartAdd("v3shadow", t.shadow); perfPartAdd("v3scene", t.scene); perfPartAdd("v3ink", t.ink); perfPartAdd("v3comp", t.comp); } }   // (the readout's 3D, in its parts: view3d/gameview.js, view3d/core.js; js/game.js perfParts)
     _v3iso.x = NaN;   // (THE LOW CAMERA has moved: the last point asked of it is asked again)
 }

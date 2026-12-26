@@ -1264,7 +1264,7 @@ function _cpRender(root) {
     const head = _cdEl("div", "cp-head"), hl = _cdEl("div", "cp-hl"); hl.appendChild(_cdEl("div", "cp-title", o.title)); if (o.sub) hl.appendChild(_cdEl("div", "cp-sub", o.sub)); head.appendChild(hl);
     const x = _cdEl("button", "cp-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "CLOSE"); _cdClick(x, () => cardPickClose()); head.appendChild(x); box.appendChild(head);
     const wrap = _cdEl("div", "cp-wrap"), rail = _cdEl("div", "cp-rail"), cur = o.cur || null;
-    const onOf = new Map(); if (o.wearer) for (const c of o.cards) if (c.id !== cur) { const w = o.wearer(c); if (w) onOf.set(c.id, w); }
+    const onOf = new Map(); if (o.wearer) for (const c of o.cards) if (c.id !== cur) { const w = o.wearer(c); if (w && !o.why(c)) onOf.set(c.id, w); } if (onOf.size) rail.classList.add("has-on");   // (has-on: every card keeps the room of the line TAKE IT FROM, so the panel is one height all along the row)
     const fit = o.cards.filter(c => c.id === cur || !o.why(c)), shown = onOf.size ? fit.filter(c => !onOf.has(c.id)).concat(fit.filter(c => onOf.has(c.id))) : fit;   // (what the slot can take, and the card worn; the free ones first)
     const tile = (c) => {
         const id = c ? c.id : null, worn = id === cur, off = !id && !cur;   // (EMPTY with nothing on: nothing to take off)
@@ -1316,8 +1316,11 @@ function _cpCentre(rail) {
     const kids = rail.children; if (!kids || !kids.length || !rail.getBoundingClientRect) return;
     const r = rail.getBoundingClientRect(), mid = r.left + r.width / 2; let best = null, bd = Infinity;
     for (const t of kids) { if (t.offsetParent === null && t.getClientRects && !t.getClientRects().length) continue; const b = t.getBoundingClientRect(), d = Math.abs(b.left + b.width / 2 - mid); if (d < bd) { bd = d; best = t; } }
-    for (const t of kids) if (t.classList) t.classList.toggle("ctr", t === best);
+    // (.near: the cards within CP_NEAR of the middle, the only ones drawn in glass: a card each for every card owned was more than an iPad's graphics could hold, the owner's crash of 2026-12-25)
+    const row = []; for (const t of kids) if (t.classList && !(t.offsetParent === null && t.getClientRects && !t.getClientRects().length)) row.push(t); const at = row.indexOf(best);
+    for (const t of kids) if (t.classList) { const i = row.indexOf(t); t.classList.toggle("ctr", t === best); t.classList.toggle("near", i >= 0 && Math.abs(i - at) <= CP_NEAR); }
 }
+const CP_NEAR = 3;
 function _cpSide(box, o, cur) {
     const side = _cdEl("div", "cp-side"), [slot, ...rest] = String(o.title || "").split(" · ");
     side.appendChild(_cdEl("div", "cp-sslot", slot)); side.appendChild(_cdEl("div", "cp-ssub", o.side || (o.noEmpty ? "GIVE ONE UP FOR GOOD" : "CHOOSE A CARD")));

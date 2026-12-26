@@ -713,6 +713,7 @@ function gameLoop() {
     const now = _perfNow();
     let dt = _simLast ? now - _simLast : SIM_STEP_MS;
     _simLast = now;
+    if (typeof view3dAway === "function" && view3dAway()) { _simDebt = 0; return; }   // (THE 3D VIEW's graphics taken away: the game holds where it is while the view is built again, js/view3d.js)
     // Paused (buy screen, game over), or back from another tab: no debt.
     if (!gameState.running || dt > 1000) { _simDebt = 0; render(); return; }
     _simDebt += dt;
@@ -730,9 +731,18 @@ function gameLoop() {
         if (_perfNow() - now > SIM_BUDGET_MS) { _simDebt = 0; break; }
     }
     _perf.ghost += (Math.max(0, _perfNow() - now) - _perf.ghost) * 0.05;   // (the readout's 'catch-up': the steps with no picture that this refresh owed)
-    _simStep(true);
+    _simStep(!menuRests());
     _simStepsCount++;
     if (now - _simStepsAt >= 1000) { _simStepsShown = Math.round(_simStepsCount * 1000 / Math.max(1, now - _simStepsAt)); _simStepsCount = 0; _simStepsAt = now; }
+}
+// UNDER A MENU THAT COVERS THE SCREEN (the roster, the equip library: js/commandcenter.js, js/cardsui.js) the world goes on, and its picture, blurred behind the glass, is drawn one step in MENU_REST:
+// the blur is made again each time the world is drawn, and with the 3D view under it that was the most an iPad's graphics had to do (the owner's crash, 2026-12-25). The number is the agent's, PROVISIONAL.
+const MENU_REST = 6;
+let _menuRest = 0;
+function menuRests() {
+    const over = (typeof ccOpenTab !== "undefined" && !!ccOpenTab) || (typeof cardPickIsOpen === "function" && cardPickIsOpen());
+    if (!over || typeof VIEW3D === "undefined" || !VIEW3D.showing) { _menuRest = 0; return false; }
+    return ++_menuRest % MENU_REST !== 1;   // (its first step is drawn)
 }
 // THE CLOCK STARTS ONCE. gameLoopStart is the only place the page begins the loop (js/init.js calls it when the start screen's work is done); asked again it does nothing, so there is never a second chain of
 // frames (a second chain would run the whole game at double speed, and the readout counts a refusal). The clock's history is cleared first: a loop that begins after a start screen, or any other wait, owes
