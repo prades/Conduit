@@ -149,7 +149,8 @@ function fxMarksOf(u) {   // (asked by the labels many times a frame: worked out
     let L = []; try { L = fxMerge(fxEntries(u), u); } catch (e) { L = []; } if (u) _fxKept.set(u, { at: f, r: _cb.round, L }); return L;
 }
 function fxSig(u) { try { return fxMerge(fxEntries(u), u).map(m => m.k + m.w + m.n).join(","); } catch (e) { return ""; } }   // (the fan is made anew when it changes: js/cardfan.js cardFanSync)
-function fxOn() { return typeof glassOn === "function" && glassOn() && !(typeof uniformOn === "function" && uniformOn()); }   // (THE UNIFORM BATTLE SCREEN, js/battleui.js, has its own blocks and its own log: nothing of this there)
+function fxMay() { return typeof glassOn === "function" && glassOn(); }   // (the marks at all: the glass look's)
+function fxOn() { return fxMay() && !(typeof uniformOn === "function" && uniformOn()); }   // (this file's own places for them, the plates' row, the labels' strip and the log's lines: THE UNIFORM BATTLE SCREEN, js/battleui.js, has its own blocks and its own log, and puts the same marks in them: fxUniDie, fxUniTab below)
 
 // ── ON A PLATE: a row at its foot, always there so the plate keeps its height; as many words as there is room for, the rest their symbols alone ──
 function _fxFit(L, room, gem, gap, char, count) {   // how many of L's words fit in `room` (all the gems first)
@@ -192,21 +193,41 @@ function _fxConds(u) {   // an enemy's conditions, as its label shows them: [[st
 }
 function fxTells(u) { return fxMarksOf(u).length > 0 || (!_fxMine(u) && _fxConds(u).length > 0); }
 
-// ── THE POP-OUT: where each mark comes from ──
-const FX_POP = { w: 330, gap: 12, edge: 10 };
+// ── ON THE UNIFORM BATTLE SCREEN (js/battleui.js; the owner, 2026-12-26: "Use the 16 symbols on the new battle screen too"): in the places its own shorthand had. Each mark a gem, its words where there
+// is room; `room` in px, `gem` its size, `char` a letter's width, `count` a count's ──
+function _fxTok(m, u, words, gem) { return '<span class="un-tok' + (m.bad ? " bad" : "") + '" data-fx="' + m.k + '" title="' + _fxHtml(m.w).replace(/"/g, "&quot;") + '">' + fxGem(m.k, u, gem) + (words ? _fxHtml(m.w) : "") + (m.n > 1 ? "<b>" + m.n + "</b>" : "") + "</span>"; }
+function fxUniMarks(u, dice) { try { return fxMerge(fxEntries(u).filter(e => (e.src === "dice") === !!dice), u); } catch (e) { return []; } }   // (its die's, or what cards and the rest left on it)
+function fxUniHTML(L, u, room, gem, char) { const fit = _fxFit(L, room, gem, 5, char, 9); return L.map((m, i) => _fxTok(m, u, fit[i], gem)).join(""); }
+// the marks of a line of the log, for its entry there: [{ html, w }], w its words, "" when it is a symbol alone
+function fxUniLog(e) { return (e && e.fxl || []).filter(p => p.m || p.s).map(p => ({ w: String((p.m ? p.w : p.t) || ""), bad: !!p.bad, html: p.m ? fxGem(p.m, (e.fxl[0] || {}).u, 15) : symbolSVG(p.s[0], p.s[1], 15) })); }
+
+// ── THE POP-OUT: where each mark comes from: on the normal screen a pane beside what was tapped; on the uniform screen the creature's own card holds the tiles (js/battleui.js _uniUnitFill) ──
+const FX_POP = { w: 262, gap: 14, edge: 10 };   // (its width; how far from what it stands beside; from the screen's edges)
 let _fxPop = null;   // { u, el, sig, at }
 function fxPopHide() { if (_fxPop) { const e = _fxPop.el; _fxPop = null; if (e && e.remove) e.remove(); } }
 function fxPopUnit() { return _fxPop ? _fxPop.u : null; }
-function fxPopHTML(u) {
-    const chips = L => L.map(m => '<span class="fx-m' + (m.bad ? " bad" : "") + '">' + fxGem(m.k, u, 18) + _fxHtml(fxWord(m, u)) + "</span>").join("");
-    const row = (pic, name, on, marks, t, but) => '<div class="fx-r"><i class="fx-p"' + pic + "</i><div><b>" + _fxHtml(name) + (on ? " <small>" + _fxHtml(on) + "</small>" : "") + "</b>" + (marks ? '<p class="fx-ms">' + marks + "</p>" : "") + (t ? "<p>" + t + "</p>" : "") + (but ? '<p class="fx-but"><u>But:</u> ' + but + "</p>" : "") + "</div></div>";
-    let h = "<h5>" + _fxHtml(_cbLogName(u)) + "<small>ON IT NOW</small></h5>";
-    for (const e of fxEntries(u)) { const C = e.src === "card" && typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[e.id] : null, col = C && C.el && typeof energyColor === "function" ? energyColor(C.el) : fxColour(e.marks[0] ? e.marks[0].k : "less", u);
-        const pic = e.src === "dice" ? ' data-die="' + _fxHtml(e.id) + '">' : ">" + (e.src === "card" && typeof cardIconHas === "function" && cardIconHas(e.id) ? symbolSVG(e.id, col, 38) : fxGem(e.marks[0].k, u, 36));
-        h += row(pic, e.name, e.on, chips(e.marks), e.t, e.but); }
-    if (!_fxMine(u)) for (const [st, w] of _fxConds(u)) { const W = typeof CARD_WORDS !== "undefined" && CARD_WORDS[w] ? CARD_WORDS[w] : ""; h += row(">" + fxGem("st_" + st, u, 34), w, "", "", W ? _fxNums(W.charAt(0).toUpperCase() + W.slice(1)) : "", ""); }
+// A SMALL SISTER OF THE PLAYER CARD (the owner, 2026-12-26, of the upright grey box it was: "I don't like the aesthetic of this screen circled at the top"): it leans as the blocks do, a dark nameplate
+// with its element's stripe and its picture breaking out of the top, then a fitted tile for each thing on it: its picture, its name with its symbols, and what it does in full. The short words are not said
+// again beside the full ones (the owner, the same day, of the player card's: "redundant right next to the full text")
+function _fxLast(t) { return t.replace(/ (\S{1,16})$/, "\u00a0$1"); }   // (a sentence's last short word never alone on a line)
+// A TILE FOR EACH THING ON IT ("" when there is none): this pane's, and the creature card's on the uniform screen (js/battleui.js: "this little simplified effects tabs to be inside of this new player or
+// creature roster card"); fxRowsDie draws the die faces' pictures in them once they are on the page
+// Each tile has its SHORT FORM beside the full one, its symbols each with their short words (the owner, 2026-12-26: "whenever the amount of information on the card gets too long, you can simplify it.
+// Each of those tabs can be simplified into their simplified jargon"): the card shows one or the other, never both. A status's own, from its words (js/cardinfo.js CARD_WORDS): a mark where one
+// says it, else plain words; the choice is the agent's, PROVISIONAL
+const FX_COND = { poisoned: "soft", soaked: "more", shredded: "more", burning: "=LOSES HEALTH", slowed: "=MOVES LESS", stunned: "=LOSES ITS TURN", glitched: "=LOSES AN ATTACK", blinded: "=MISSES MORE" };
+function fxRows(u, shorts) {   // (shorts: for the creature's card alone; the screen before it has no short form)
+    const gems = L => L.map(m => '<i class="' + (m.bad ? "bad" : "") + '">' + fxGem(m.k, u, 17) + "</i>").join("");
+    const brief = L => L.map(m => _fxTok(m, u, true, 14)).join(""), row = (pic, name, on, marks, t, but, c, short) => '<div class="fx-r" style="--c:' + c + '"><i class="fx-p"' + pic + '</i><div class="fx-w"><b>' + _fxHtml(name) + "</b>" + (marks ? '<span class="fx-ms">' + marks + "</span>" : "") + (on ? "<small>" + _fxHtml(on) + "</small>" : "") + "</div>" + (t || but ? "<p>" + _fxLast(t || "") + (but ? ' <span class="fx-but">But: ' + _fxLast(but) + "</span>" : "") + "</p>" : "") + (shorts && short ? '<div class="fx-js">' + short + "</div>" : "") + "</div>";
+    let h = "";
+    for (const e of fxEntries(u)) { const C = e.src === "card" && typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[e.id] : null, k0 = e.marks[0] ? e.marks[0].k : "less", col = C && C.el && typeof energyColor === "function" ? energyColor(C.el) : fxColour(k0, u), bad = e.marks.length > 0 && e.marks.every(m => m.bad);
+        const pic = e.src === "dice" ? ' data-die="' + _fxHtml(e.id) + '">' : ">" + (e.src === "card" && typeof cardIconHas === "function" && cardIconHas(e.id) ? symbolSVG(e.id, col, 28) : fxGem(k0, u, 28));
+        h += row(pic, e.name, e.on, gems(e.marks), e.t, e.but, bad ? "#ff7d6e" : fxColour(k0, u), brief(fxMerge([e], u))); }
+    if (!_fxMine(u)) for (const [st, w] of _fxConds(u)) { const W = typeof CARD_WORDS !== "undefined" && CARD_WORDS[w] ? CARD_WORDS[w] : ""; h += row(">" + fxGem("st_" + st, u, 28), w, "", "", W ? _fxNums(W.charAt(0).toUpperCase() + W.slice(1)) : "", "", fxColour("st_" + st, u), !FX_COND[st] ? "" : FX_COND[st][0] === "=" ? '<span class="un-tok bad">' + FX_COND[st].slice(1) + "</span>" : brief(fxMerge([{ marks: fxSpec(FX_COND[st]) }], u))); }
     return h;
 }
+function fxRowsDie(el, u) { for (const p of el.querySelectorAll("[data-die]")) { const c = document.createElement("canvas"); c.width = c.height = 96; try { _diceIcon(c.getContext("2d"), u, p.getAttribute("data-die")); } catch (e) { /* its name alone */ } p.appendChild(c); } }
+function fxPopHTML(u) { return '<div class="fx-in"><h5>' + _fxHtml(_cbLogName(u)) + '<small>ON IT NOW</small><span class="fx-port"></span></h5>' + fxRows(u) + "</div>"; }
 function fxPopOpen(u, box) {   // box: () => [x0, y0, x1, y1] on the page, what it stands beside
     if (_fxPop && _fxPop.u === u) { fxPopHide(); return false; } fxPopHide(); if (!fxOn() || !u || !fxTells(u) || typeof document === "undefined") return false; const host = typeof _cbEls !== "undefined" && _cbEls ? _cbEls.scr : null; if (!host) return false;
     const el = document.createElement("div"); el.id = "cbFx"; el.className = "fx-pop"; el.setAttribute("role", "note"); el.style.width = FX_POP.w + "px"; el.addEventListener("click", fxPopHide); host.appendChild(el); _fxPop = { u, el, sig: null, box }; fxPopSync(); return true;
@@ -214,9 +235,13 @@ function fxPopOpen(u, box) {   // box: () => [x0, y0, x1, y1] on the page, what 
 function _fxPopSig(u) { return fxEntries(u).map(e => e.src + e.id + e.name + e.on + e.t + e.marks.map(m => m.k + m.w).join()).join("|") + "/" + (_fxMine(u) ? "" : _fxConds(u).map(c => c[0]).join()); }
 function fxPopSync() {   // (each time the battle screen is brought up to date: its words kept true, its place kept; gone with what it told of)
     const P = _fxPop; if (!P) return; if (!fxOn() || _cb.phase !== "on" || P.u.dead || !(P.u.health > 0) || !P.el.isConnected || !fxTells(P.u)) return fxPopHide(); const sig = _fxPopSig(P.u) + innerWidth + "x" + innerHeight; if (sig === P.sig) return; P.sig = sig;
-    P.el.innerHTML = fxPopHTML(P.u); for (const p of P.el.querySelectorAll("[data-die]")) { const c = document.createElement("canvas"); c.width = c.height = 96; try { _diceIcon(c.getContext("2d"), P.u, p.getAttribute("data-die")); } catch (e) { /* its name alone */ } p.appendChild(c); }
-    const b = P.box && P.box(); if (!b) return; const W = innerWidth, H = innerHeight, e = FX_POP.edge, h = P.el.offsetHeight || 0, right = b[2] + FX_POP.gap, x = right + FX_POP.w <= W - e ? right : Math.max(e, b[0] - FX_POP.gap - FX_POP.w);
-    P.el.style.left = Math.round(x) + "px"; P.el.style.top = Math.round(Math.max(e, Math.min(H - e - h, (b[1] + b[3]) / 2 - h / 2))) + "px";
+    P.el.innerHTML = fxPopHTML(P.u); if (P.el.style.setProperty) P.el.style.setProperty("--el", P.u.element && P.u.element !== "none" && typeof energyColor === "function" ? energyColor(P.u.element) : "#8fb4ff");
+    { const at = P.el.querySelector(".fx-port"); if (at && typeof _drPicture === "function") { try { if (!P.pic) { P.pic = _drPicture(P.u); P.pic.className = ""; } at.appendChild(P.pic); } catch (e) { /* its name alone */ } } }
+    fxRowsDie(P.el, P.u);
+    const b = P.box && P.box(); if (!b) return;
+    // beside what it stands by, its edges leaning as that screen's blocks do (--gl-sk)
+    const W = innerWidth, H = innerHeight, F = FX_POP, h = P.el.offsetHeight || 0, over = h / 2 * Math.tan(9 * Math.PI / 180), right = b[2] + F.gap + over, y = Math.max(F.edge, Math.min(H - F.edge - h, (b[1] + b[3]) / 2 - h / 2)), x = right + F.w + over <= W - F.edge ? right : Math.max(F.edge + over, b[0] - (F.gap + F.w + over));
+    P.el.style.left = Math.round(x) + "px"; P.el.style.top = Math.round(y) + "px";
 }
 // a tap on a plate's marks (js/cardfan.js _cfClick)
 function fxPlateTap(t, ch, f) {
@@ -225,10 +250,11 @@ function fxPlateTap(t, ch, f) {
 // a tap on an enemy's label; and a press anywhere else puts the pop-out away (the press still does what it does there)
 if (typeof window !== "undefined" && window.addEventListener) {
     let T = null;
-    window.addEventListener("pointerdown", ev => { T = null; const t = ev.target; if (typeof _cb === "undefined" || _cb.phase !== "on" || !fxOn()) return;
-        const on = typeof _cbOnMap === "function" && _cbOnMap(ev) && typeof toCanvas === "function" && !_cb.sel, p = on ? toCanvas(ev.clientX, ev.clientY) : null, r = p && canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.width ? canvas.width / r.width : 1, a = p ? fxPinAt(p[0], p[1], 5 * k) : null;
-        if (a) T = { a, id: ev.pointerId, x: ev.clientX, y: ev.clientY, at: Date.now() }; if (_fxPop && !(a && a === _fxPop.u) && !(t && t.closest && t.closest("#cbFx, .cf-fx"))) fxPopHide(); }, { capture: true, passive: true });
-    window.addEventListener("pointerup", ev => { const q = T; T = null; if (!q || q.id !== ev.pointerId || Math.hypot(ev.clientX - q.x, ev.clientY - q.y) > 12 || Date.now() - q.at > 600) return; const s = _fxSeen.get(q.a); if (!s || !canvas.getBoundingClientRect) return;
+    window.addEventListener("pointerdown", ev => { T = null; const t = ev.target; if (typeof _cb === "undefined" || _cb.phase !== "on" || !fxMay()) return;
+        const on = typeof _cbOnMap === "function" && _cbOnMap(ev) && typeof toCanvas === "function" && !_cb.sel, p = on ? toCanvas(ev.clientX, ev.clientY) : null, r = p && canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.width ? canvas.width / r.width : 1, uni = typeof uniformOn === "function" && uniformOn(), a = !p ? null : uni ? uniFoeTap(ev) : fxPinAt(p[0], p[1], 5 * k);   // (on the uniform screen no labels stand over them: the creature itself, and its card, js/battleui.js)
+       
+        if (a) T = { a, uni, id: ev.pointerId, x: ev.clientX, y: ev.clientY, at: Date.now() }; if (_fxPop && !(a && a === _fxPop.u) && !(t && t.closest && t.closest("#cbFx, .cf-fx"))) fxPopHide(); }, { capture: true, passive: true });
+    window.addEventListener("pointerup", ev => { const q = T; T = null; if (!q || q.id !== ev.pointerId || Math.hypot(ev.clientX - q.x, ev.clientY - q.y) > 12 || Date.now() - q.at > 600) return; if (q.uni) { uniUnitPop(q.a, true); return; } const s = _fxSeen.get(q.a); if (!s || !canvas.getBoundingClientRect) return;
         const r = canvas.getBoundingClientRect(), k = r.width ? r.width / canvas.width : 1, b = [r.left + s.r[0] * k, r.top + s.r[1] * k, r.left + s.r[2] * k, r.top + s.r[3] * k]; fxPopOpen(q.a, () => b); }, { capture: true, passive: true });
 }
 
@@ -245,7 +271,7 @@ function fxHitHow(s, t) {   // of a hit, as it lands: harder or softer by the di
 }
 function _fxMk(spec, u) { return fxSpec(spec).filter(m => !m.cond).concat(fxSpec(spec).filter(m => m.cond)).map(m => ({ m: m.k, w: fxWord(m, u), bad: m.bad })); }
 function fxLogNote(e) {   // read as it is added, while the ones it names stand: e.fxl, its pieces: { u } a face, { m, w } a mark, { to: 1 } the arrow, { n } damage, { t } words; e.fxs: where it came from
-    if (!fxOn() || !e || e.kind === "hit") return; try { e.fxl = _fxRead(e); } catch (x) { e.fxl = null; }
+    if (!fxMay() || !e || e.kind === "hit") return; try { e.fxl = _fxRead(e); } catch (x) { e.fxl = null; }
 }
 function _fxRead(e) {
     const P = String(e.text).split(" \u00b7 "), foe = e.kind === "foe" || e.kind === "stfoe", rest = P.slice(1), a = rest[0] || "";

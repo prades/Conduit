@@ -160,6 +160,11 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## UNDO on the battle screen (2026-12-26, build `2026-11-17wu`; `INSTINCT-BATTLES.md` §9.19b)
+1. A card that does its work the moment it is played (a TEAM card, PACE TRADE, ASH LEDGER, a cube option) stays when you UNDO: the agent's, provisional. Should any of them be undoable?
+2. What comes back with an undone order (one aimed at it or its hex, a MOVE onto or through a hex it stays on, energy it lent, its FIELD RIG's price): the agent's reading of "interacted with that follower or moved in their spot", provisional.
+3. The Circuit tutorial's lesson 7, UNDO (`FACILITY-CIRCUIT.md` §0.T), waited on this button, named UNDO as its approved lines say: it can be built now.
+
 
 ## GOO PROXY, the lens and a DRONE (2026-12-26; `GOO-PROXY-LENS.md`)
 
@@ -174,7 +179,7 @@ The look and the species are **answered** and built. **Open:**
 3. **Beside WIRETAP,** who sells the true odds and tips on the holders: what do HIT and STAND never tell you, so his booth is still worth the shards?
 4. **Their lines** (the argument you walk in on, HIT's and STAND's ways of talking) wait for a character interview.
 
-## TOXIC's cards, DUMP and REFILL (2026-12-26, build `2026-11-17wu`; `CARD-REDESIGN.md` §6.2)
+## TOXIC's cards, DUMP and REFILL (2026-12-26, build `2026-11-17wv`; `CARD-REDESIGN.md` §6.2)
 ~~The list and REFILL; no BURN card for TOXIC.~~ **Answered 2026-12-26: "build Toxic".** To see in play:
 1. **REFILL** at 1 energy: worth paying, and when? With MIASMA out it costs nothing extra.
 2. **EXPIRATION DATE** reaches +60% from about round 6: too late, or right?
@@ -311,7 +316,7 @@ The agent's readings, for the owner to play and confirm or change:
 4. ~~**A follower not with you joining a battle**~~ **Answered 2026-12-19:** followers outside the squad exist digitally, not roaming; HOLD and posts removed; one picked materialises out of the digital spark. Still open: how swapping squad members in the roster looks, and what becomes of followers posted in rooms in an old save.
 5. ~~**The ACT TWICE walk**~~ **Answered 2026-12-19:** as far as its own MOVE; RESET steps it back.
 6. **The attack's icon:** a symbol for each damage kind (slash, pierce, crush) and for an elemental hit; drafted in the pictures.
-7. **Readability** of the cards and the preview: the owner's "later topic". (2026-12-26: the marks of dice and cards on a follower's plate and in the log, built the same day: `EFFECT-MARKS.md`; the agent's own choices to confirm, and whether the uniform screen's shorthand becomes the same symbols, its §6.)
+7. **Readability** of the cards and the preview: the owner's "later topic". (2026-12-26: the marks of dice and cards on a follower's plate and in the log, built the same day: `EFFECT-MARKS.md`; the agent's own choices to confirm, its §6; the uniform screen has the same symbols since build `2026-11-17wd`, and a creature's card holds what is on it since `wg`, the owner's; the agent's parts of it to confirm: `UI-STYLE.md`.)
 
 ## The draw rule, the reworks and the starters (2026-12-19, branch `claude/start-game-project-HSh7Z`, worktree branch `starters`, over `2026-11-17li`, not stamped; `INSTINCT-BATTLES.md` §9.37 to §9.39, `TACTIC-VETTING.md`)
 Built at the owner's "Build it". What is the agent's, to confirm or change, the first the one that matters most:

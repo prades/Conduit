@@ -75,6 +75,17 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
             o.back = [cardBattleTcRefund(f, 'inferno_lash'), __sum(), cardBurned(_cb), _cb.en.hand.length].join('|'); __go(); o.next = [(_cb.tc.gone || []).length, cardBurned(_cb), JSON.stringify(_cb.tc.way)].join(); return o; })()`);
         same(r.p, '0,1,inferno_lash', 'the piles'); ok(/^true\|::0:.*inferno_lash.*\|0\|/.test(r.back), 'taken back: ' + r.back); same(r.next, '0,0,{}', 'the next battle');
     });
+    check('UNDO (docs/INSTINCT-BATTLES.md §9.19b) takes a Fire card back out of the burn pile, a press a card: CHEAP and OVERLOADED, their marks with them; FEED THE FIRE with the card it burned, a tactic card or an energy; pressed while FEED THE FIRE waits for a card, it puts it away', () => {
+        const r = J(`(function(){ const o = {}, st = () => [_cb.tc.hand.slice().sort().join(), (_cb.tc.gone || []).join(), cardBurned(_cb), _cb.tc.used.join(), _cb.en.hand.slice().sort().join(), _cb.en.used.length].join('|');
+            const one = (id, way, on) => { const { f, a } = __one([id], ['fire', 'fire', 'fire']), s0 = st(); cardWaySet(id, way); const did = cardBattlePlay(f, 'chance', id, on ? a : null), n = cardBurned(_cb), k = [(f._cbMods || []).length, f._cbRoll || 0].join('/'), u = cardBattleUndo(); return [did, n, k, u, st() === s0, (f._cbMods || []).length, f._cbRoll || 0, _cb.orders.length, cardWay(id), cardBattleUndo()].join(); };
+            o.cheap = one('inferno_lash', 'cheap', true); o.over = one('on_a_roll', 'over', false);
+            const feed = (tc, en, pick) => { const { f, a } = __one(tc, en), s0 = st(); cardBattlePlay(f, 'chance', 'feed_the_fire', a); const did = cardBattleDull(pick[0], pick[1]), n = cardBurned(_cb), u = cardBattleUndo(); return [did, n, u, st() === s0, (f._cbMods || []).length].join(); };
+            o.tac = feed(['feed_the_fire', 'charge'], ['fire', 'none'], ['tactic', 'charge']); o.en = feed(['feed_the_fire'], ['none', 'none', 'fire'], ['energy', 'fire']);
+            { const { f, a } = __one(['feed_the_fire', 'charge'], ['fire', 'fire', 'none']); cardBattleAttach('fire', f); const s0 = st(); cardBattlePlay(f, 'chance', 'feed_the_fire', a); o.wait = [cardBurnPicking(), cardBattleUndo(), cardBurnPicking(), _cb.tc.hand.length, _cb.en.hand.length, (_cb.en.on.get(f) || []).length].join(); }
+            return o; })()`);
+        same(r.cheap, 'true,1,1/0,true,true,0,0,0,,false', 'CHEAP: all as it was, nothing left to undo'); same(r.over, 'true,1,0/0.4,true,true,0,0,0,,false', 'OVERLOADED, and what it gave');
+        same(r.tac, 'true,1,true,true,0', 'FEED THE FIRE and the tactic card it burned'); same(r.en, 'true,1,true,true,0', 'and the energy it burned'); same(r.wait, 'feed_the_fire,true,,2,3,0', 'waiting: put away, the step before it taken back');
+    });
 
     group('THE CARDS');
     check('FEED THE FIRE: dropped on an attack it waits; BURN on another card burns that one and puts +60% on the attack, +100% for a Fire card; its own chip puts it away; RESET brings both back; alone in the hand it is refused', () => {
