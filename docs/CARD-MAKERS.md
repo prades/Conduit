@@ -30,6 +30,21 @@ Then, of the draft: "I say cook. Don't make the cards that were removed. I'm pre
 ## 2b. DOUBLE EIGHT, the eighth (the owner, 2026-12-26; built in `2026-11-17xo`)
 Asked which company makes the three weak starter cards (`FACILITY-CIRCUIT.md` §0.T): "All by one company", then **"Cheap brand, newer Chinese"**: a new company. Its name: the owner picked "LUCKY 88" of the agent's four, which turned out to be a slot machine game's title, then **"DOUBLE EIGHT"** (a slot called "Double 88" is near it; told to the owner). Its line, the agent's: "Buy two, lucky you." Its look: **"Loud bargain packaging"**, the draft approved (**"Yes, this look"**): a red card with a yellow bargain star, NEW! and 2-PACK! stickers, the name on a yellow strip, the words on a white price tag, in heavy slanted Archivo (no new typeface). Its trait in the card redesign: **"No trait for now"**. It makes JAB (a boxing glove; an ACT TWICE card since the owner's rework the same day), HUNKER (a toy shield) and STEADY (a spirit level), and no gear (`js/cardmakers.js` double8; `design/cards/makers/studio/double8.js`, `frames.html`). Its pictures: `../design/cards/makers/double8-starter-cards.png`.
 
+### More budget cards (the owner, 2026-12-26: "Push, make more budget options"; by question box; **Designed, not built**)
+Of the agent's eight drafts the owner picked **all eight**, each free for any class:
+| Card | Type | What it does (as offered) |
+|---|---|---|
+| POKE | MODIFY, on an attack | +10% damage (what JAB was before its rework) |
+| SHOVE | MODIFY, on an attack | PUSH the enemy hit 1 hex; the attack does 25% less damage |
+| LUCKY SWING | MODIFY, on an attack | a coin flip: +30% damage, or 10% less |
+| BULK BUY | MODIFY, on an attack | +5% damage for every DOUBLE EIGHT card you have played this battle, up to +25% |
+| SNACK | ACTION | the follower heals 10% of its health; its whole turn |
+| HUDDLE | TEAM | the next hit on each of your followers does 25% less damage |
+| SPARE CHANGE | ACTION | 1 neutral energy onto this follower; its whole turn |
+| RAIN CHECK | ACTION | draw 1 card; its whole turn |
+
+**Where players get them:** "A cheap pack in the card shop": a low-priced DOUBLE EIGHT pack; the starter pack stays JAB, HUNKER and STEADY. Its price, what it holds and whether the starter three are in it too: open (the agent to propose). **The robots** are to use the company's cards (the owner, to the session building the robots' decks): the four attack cards are ones a robot can play today; the other four need their robot side.
+
 ## 3. What is built
 - **199 cards** (SPRING TIDE and HIGH WATER, ELSEWHERE's, 2026-12-26, "Build water."; EXPIRATION DATE and BAD BATCH, HONEYBANE's, 2026-12-26, "build Toxic"; 193 at first, 194 with ROCK's ward; 2026-12-26, "build Fire": FEED THE FIRE and NOTHING LEFT TO LOSE in, ADRENALINE out), every card a run can own: the 106 of the deck and 93 of gear, each made by one maker with a product of its own (`js/cardmakers.js` `CARD_MAKERS`, its `deck` and `gear`). **None** for a card removed (`EQUIP_RETIRED`), for the 18 Player cards (`EQUIP_PLAYER_LIVE` off; they show the plain face, INACTIVE, where a sheet lists them), for energy cards or for a follower's own attack cards: a creature's attack is not a product.
 - **Where:** everywhere the one card face is drawn: the battle's hand, the deck sheet, the collection, the card shop, a pack, the pickers. `js/cardface.js` `cardFaceHTML` asks `cardMakerOf(o.card)` and hands the card to `cardMakerFaceHTML`; a card with no maker is the plain face as before.
