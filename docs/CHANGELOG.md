@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17vg` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE UNIFORM BATTLE SCREEN, STEP 5 (behind `?uniform`)
+- **The owner:** "Step 5"; by question box: "Tap its picture", "Its exact gems too".
+- **Built, behind `?uniform` only:** a follower's pop-out by a tap on its picture and an enemy creature's by a tap on its block: class, level, health in numbers, its energy's gems (yours slid to change which pays first), its prices, its die's words, INFO and ITS DIE. `UI-STYLE.md`. The players' game is as it was.
+- **Not verified:** on an iPad (the slide of a gem by a finger above all). Step 6, the hand, not built.
+
 ### Build `2026-11-17vf` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE UNIFORM BATTLE SCREEN, STEP 4 AND THE LOG'S WINDOW (behind `?uniform`)
 - **The owner:** of the log: "I don't like that darker glass border background", "Make the battle log like a headliner of that whole card window", "Keep notes out of the BATTLE LOG line"; then "I can move onto a step".
 - **Built, behind `?uniform` only:** the log's window in clear glass, hung from under its block, the block's line the last action; FORFEIT and END TURN as two emblems that ask in a small pop-out, END TURN the whole gold button once every move is made. `UI-STYLE.md`. The players' game is as it was.
