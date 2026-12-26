@@ -1,0 +1,17 @@
+html,body{margin:0;height:auto!important;overflow:visible!important;background:#161c2c!important;position:static!important}
+#bd{padding:34px;width:1230px;box-sizing:border-box;background:radial-gradient(90% 90% at 50% 30%,#2a3450,#121726)}
+.g{display:grid;grid-template-columns:repeat(3,360px);gap:40px 41px}
+.c{position:relative;width:360px;height:504px;font-family:var(--neo-font);color:#fff;filter:drop-shadow(0 10px 16px rgba(0,0,0,.55))}
+.c .lay{position:absolute;inset:0}.c .lay img{position:absolute;left:0;top:-34px;width:360px;height:504px;object-fit:cover}
+.c .fr{position:absolute;left:0;top:0;overflow:visible}
+.c .top{isolation:isolate;position:absolute;left:14px;top:14px;display:flex;align-items:center}
+.c .gem{width:62px;height:68px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#fff,var(--lt) 40%,var(--e));display:grid;place-items:center;position:relative}
+.c .gem::before{content:"";position:absolute;inset:4px;clip-path:inherit;background:#0b0d16}.c .gem i{position:relative;font:italic 900 38px/1 var(--neo-font);color:#fff}
+.c .band{margin-left:-10px;padding:5px 16px 5px 18px;font:italic 900 19px/1 var(--neo-font);letter-spacing:.06em;color:#0b0d16;background:linear-gradient(180deg,#fff,var(--lt));clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%);z-index:-1}
+.c .nm{position:absolute;left:44px;right:36px;top:298px;height:40px;line-height:40px;font-size:37px;font-weight:900;font-style:italic;white-space:nowrap;text-shadow:0 2px 0 rgba(0,0,0,.65)}
+.c .ln{position:absolute;left:44px;top:340px;display:flex;align-items:center;gap:6px;font:italic 800 15px/20px var(--neo-font);letter-spacing:.05em;color:var(--lt)}.c .ln svg{width:19px;height:19px;display:block}
+.c .fx{position:absolute;left:44px;right:40px;top:367px;font:600 20.5px/1.22 "MK Archivo",system-ui,sans-serif;color:#f1f1f6}
+.c .mk2{position:absolute;left:46px;bottom:33px;font:italic 900 14px/1 var(--neo-font);letter-spacing:.05em;color:#fff}.c .mk2 s{text-decoration:none;color:var(--lt);margin-left:6px}
+.sp-mollusk .mk2{left:62px;bottom:32px}.sp-jelly .mk2{bottom:44px}.sp-jelly .fx{font-size:19px;line-height:1.18}.sp-jelly .nm{top:292px}.sp-jelly .ln{top:332px}.sp-jelly .fx{top:357px}
+
+.art{position:absolute;inset:0;overflow:hidden}.art .w{position:absolute;left:-60px;top:-110px;width:480px;height:480px;object-fit:cover;transform:rotate(-7deg)}.art .m{position:absolute;background-repeat:no-repeat}.art svg{position:absolute;left:0;top:0;overflow:visible}

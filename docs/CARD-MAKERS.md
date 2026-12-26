@@ -55,5 +55,14 @@ Then, of the draft: "I say cook. Don't make the cards that were removed. I'm pre
 - **Draft 1** (the agent's, to react to): the game's energy crystals in the six frames, FIRE, ELECTRIC and TOXIC: `../design/cards/makers/7-energy-by-maker-draft1.jpg`.
 - **Open:** the end of the sentence; whether an energy card counts as its company's card for the 2nd and 4th card effects and a sponsor's minimum (`CARD-REDESIGN.md` §5); how often the packs rotate, how many stand at once, whether singles follow; the looks of the attack, MOVE and BLOCK cards of each follower (today a creature's attack is not a product: §3); what the energy cards already owned, the starters' and NEUTRAL look like.
 
+## 4c. Each follower's own cards, by its species and its element (the owner, 2026-12-26; **Proposed look**, nothing built)
+- **The owner,** asked how each follower's attack, MOVE and BLOCK cards should look: "Base the follower cards on their element and species". So a company's border is for what you buy (§4b), and a follower's own cards wear none.
+- **Draft 1** (the agent's, waiting for the owner): six followers, one a species, each with its attack, its MOVE and its BLOCK: `../design/cards/species/1-species-cards-draft1a.jpg` and `1-species-cards-draft1b.jpg` (drawn by `../design/cards/species/src/`: `frames.js` the borders, `art.js` the MOVE and BLOCK pictures).
+  - **The species is the border,** made of what its die is made of (`js/dicecore.js` `DICE_FAMILIES`): GOLEM cracked stone; MOLLUSK a pearl shell with pearls and a spiral; SPINE-LEG black armour with jointed legs and bone tips; ELEMENTAL the raw element itself; JELLY gel with bubbles, dripping; DRONE machined metal with lamps and a lens.
+  - **The element is the colour:** the light in the cracks, the edges, the words, the world behind.
+  - **The attack** keeps its approved picture (`ATTACK-CARD-ART.md`). **MOVE** shows the follower's own 3D model crossing lit hexes with its trail behind it. **BLOCK** shows it behind a guard of its species' kind (a stone wall, a shell, two claws, a row of element spikes, a gel bubble, hexagon panels).
+  - The words are today's; no rule, number or cost is changed.
+- **Open:** the owner's yes to the look; whether the basic attack and the Ultimate wear it too; unevolved followers, who have no species yet (`js/dicecore.js`: unformed).
+
 ## 5. Checked
 In Chromium at 1180 x 820 and 1024 x 768: the hand, a card raised, the deck sheet, the collection, the shop and a pack; every card's words measured. **Not seen on an iPad.** The names were not checked as trademarks (a quick web search of the five least ordinary found no company or game using them).

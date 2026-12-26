@@ -158,6 +158,12 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## Energy cards by company, and each follower's own cards by species and element (2026-12-26; `CARD-MAKERS.md` §4b, §4c; nothing built)
+1. The end of the owner's sentence, cut off: "So you can have energies in your deck of all different types, and you can't".
+2. The look of the followers' own cards: draft 1, six species' borders (`../design/cards/species/`), waits for the owner's yes; whether the basic attack and the Ultimate wear it; what an unevolved follower's cards wear.
+3. How often the shop's company packs rotate and how many stand at once; whether an energy card counts as its company's card.
+4. The Rotshard's ROTTEN DECOY card picture with its dirt flat (`ATTACK-CARD-ART.md` §4, 2026-12-26): a draft, waits for the owner's yes.
+
 ## UNDO on the battle screen (2026-12-26, build `2026-11-17wi`; `INSTINCT-BATTLES.md` §9.19b)
 1. A card that does its work the moment it is played (a TEAM card, PACE TRADE, ASH LEDGER, a cube option) stays when you UNDO: the agent's, provisional. Should any of them be undoable?
 2. What comes back with an undone order (one aimed at it or its hex, a MOVE onto or through a hex it stays on, energy it lent, its FIELD RIG's price): the agent's reading of "interacted with that follower or moved in their spot", provisional.
