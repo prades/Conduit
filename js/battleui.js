@@ -113,7 +113,7 @@ const UNI_LOG = { pop: 4 };   // (the pop-out's entries: the agent's; about two 
 // A POP-OUT: one at a time. { kind, el, key, fill }
 let _uniPop = null;
 function uniPopOpen() { return _uniPop ? _uniPop.kind : ""; }   // (the tests read it)
-function uniPopClose() { if (_uniPop && _uniPop.el && _uniPop.el.isConnected) _uniPop.el.remove(); _uniPop = null; if (typeof document !== "undefined" && document.querySelectorAll) for (const e of document.querySelectorAll("#cbFan .un-sel")) e.classList.remove("un-sel"); if (typeof document !== "undefined" && document.removeEventListener) document.removeEventListener("pointerdown", _uniPopAway, true); }
+function uniPopClose() { const was = _uniPop; if (_uniPop && _uniPop.el && _uniPop.el.isConnected) _uniPop.el.remove(); _uniPop = null; if (was && /^unit:m/.test(was.kind)) _uniHandLay(); if (typeof document !== "undefined" && document.querySelectorAll) for (const e of document.querySelectorAll("#cbFan .un-sel")) e.classList.remove("un-sel"); if (typeof document !== "undefined" && document.removeEventListener) document.removeEventListener("pointerdown", _uniPopAway, true); }
 function _uniPopAway(ev) { const t = ev && ev.target; if (_uniPop && t && t.closest && (t.closest(".un-pop") || (_uniPop.from && _uniPop.from.contains(t)) || t.closest(".un-tap"))) return; uniPopClose(); }   // (a press anywhere else: away; on its block: the block's own tap decides)
 function uniPop(kind, from, fill) {
     const E = typeof _cbEls !== "undefined" ? _cbEls : null; if (!E || !E.scr) return null; const again = _uniPop && _uniPop.kind === kind; uniPopClose(); if (again) return null;
@@ -216,11 +216,11 @@ function _uniUnitEl(u, foe) {   // its block on the page now (the shelf is made 
 }
 function uniUnitPop(u, foe) {
     if (!uniformOn() || !u) return null; const kind = "unit:" + (foe ? "f" : "m") + (foe ? _uniFoeList().indexOf(u) : (_cb.squad || []).indexOf(u)), from = _uniUnitEl(u, foe);
-    const el = uniPop(kind, from, (box, first) => _uniUnitFill(box, first, u, foe)); if (el) { el.classList.add("un-pop-unit"); if (foe) el.classList.add("foe"); el.style.setProperty("--k", foe ? "#ff9c8f" : "#7ff0dc"); _uniUnitPlace(el, u, foe); } return el;
+    const el = uniPop(kind, from, (box, first) => _uniUnitFill(box, first, u, foe)); if (el) { el.classList.add("un-pop-unit"); if (foe) el.classList.add("foe"); el.style.setProperty("--k", foe ? "#ff9c8f" : "#7ff0dc"); _uniUnitPlace(el, u, foe); _uniHandLay(); } return el;
 }
 // its place: right beside its block, level with it, on a straight pin (the owner, 2026-12-26, of the pop-out held up over the hand on a pin that turned: "they're not popping out like that. I don't
 // like that [...] just like push your cards to the side so that it has room. I don't like how it's like all the way up above it"): one of yours' at its block's right, the hand moved aside for it
-// (_uniHandShift); an enemy creature's at its block's left
+// (uniHandBounds); an enemy creature's at its block's left
 function _uniUnitPlace(el, u, foe) {
     const blk = _uniUnitEl(u, foe); if (!blk || typeof blk.getBoundingClientRect !== "function") return; const r = blk.getBoundingClientRect(), H = innerHeight, U = UNI_UNIT;
     const mid = r.top + r.height / 2, x = foe ? r.left - U.gap - U.w : r.right + U.gap, y = Math.max(10, Math.min(H - 10 - U.h, mid - U.h / 2));
@@ -229,15 +229,17 @@ function _uniUnitPlace(el, u, foe) {
     let sv = el.querySelector(".un-pinsvg"); if (!sv) { sv = document.createElementNS("http://www.w3.org/2000/svg", "svg"); sv.setAttribute("class", "un-pinsvg"); sv.setAttribute("aria-hidden", "true"); el.appendChild(sv); }
     sv.innerHTML = '<path d="M' + a[0] + " " + a[1] + " L" + b[0] + " " + b[1] + '"/>' + dia(a) + dia(b); el._unAt = Math.round(r.left) + "," + Math.round(r.top);
 }
-// THE HAND MOVES ASIDE for one of yours' pop-out, and back when it is put away: every card of the hand the same step to the right, as far as the pop-out needs and no farther than the two emblems
-// at the right leave room for (game.html --un-shift). Measured when the pop-out opens and when the fan is made anew, not each frame
-function _uniHandShift() {
-    const fan = typeof _cf !== "undefined" && _cf ? _cf.el : null; if (!fan || !fan.style) return; const P = _uniPop, mine = !!P && /^unit:m/.test(P.kind) && P.el && P.el.isConnected;
-    if (!mine) { if (fan._unShift !== undefined) { fan._unShift = undefined; fan._unShiftKey = null; fan.style.removeProperty("--un-shift"); } return; }
-    const key = P.kind + "|" + (P.el.style.left || "") + "|" + (_cf.key || "").length + "|" + innerWidth; if (fan._unShiftKey === key) return; fan._unShiftKey = key;
-    const cur = fan._unShift || 0, pr = P.el.getBoundingClientRect(); let minL = Infinity, maxR = -Infinity; for (const c of fan.querySelectorAll(".cf-card.cf-hand")) { const b = c.getBoundingClientRect(); if (!b.width) continue; minL = Math.min(minL, b.left - cur); maxR = Math.max(maxR, b.right - cur); }
-    const sh = minL === Infinity ? 0 : Math.round(Math.max(0, Math.min(pr.right + 14 - minL, innerWidth - 136 - maxR))); fan._unShift = sh; fan.style.setProperty("--un-shift", sh + "px");
+// STEP 6, THE HAND (the owner, 2026-12-26: "The hands are going to get pretty big now, up to 7 cards, maybe 8. So make sure you're smashing the cards in. And the little surrender and pass turn
+// thing, that might need to move up, because I'm going to want to have the entirety of the hand stretch from the left side roster window all the way to the right side of the screen"; the
+// interview: "Slight fan"): js/cardfan.js _cfLayout asks here for the hand's room: from your column (and RESET beside it) to the screen's right edge, every card one size, side by side with a
+// small gap while there is room and pressed together evenly when the hand is long, the outermost card turned a few degrees and a little lower. AND THE HAND MOVES ASIDE for one of yours' pop-out
+// ("push your cards to the side so that it has room"): while it is open the hand's room starts at the pop-out's right edge, so the cards press closer and clear it; back when it is put away.
+const UNI_HAND = { left: 344, right: 16, gap: 8, tilt: 3.5, drop: 8 };   // (left: js/cardfan.js CARD_FAN.left, your column and RESET; tilt, drop: the agent's)
+function uniHandBounds() {
+    const P = _uniPop, mine = !!P && /^unit:m/.test(P.kind) && P.el && P.el.isConnected && P.el.style, pr = mine ? (parseFloat(P.el.style.left) || 0) + UNI_UNIT.w + 14 : 0;
+    return { left: Math.max(UNI_HAND.left, pr), right: UNI_HAND.right, gap: UNI_HAND.gap, tilt: UNI_HAND.tilt, drop: UNI_HAND.drop };
 }
+function _uniHandLay() { if (typeof _cfLayout === "function" && typeof _cf !== "undefined" && _cf && _cf.el) { try { _cfLayout(); } catch (e) {} } }   // (the hand laid out again: a pop-out came or went)
 function _uniUnitFill(box, first, u, foe) {
     const dead = !u || u.dead || !(u.health > 0) || !_uniUnitEl(u, foe); if (dead) { uniPopClose(); return; }
     const en = foe ? (typeof circuitEnergyOf === "function" ? circuitEnergyOf(u) : []) : typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(u) : [], fresh = !foe && typeof cardBattleEnergyFresh === "function" ? cardBattleEnergyFresh(u) : [], K = typeof _cfCubs === "function" ? _cfCubs(u, en.length) : { sec: 0, ult: 0 };
@@ -307,7 +309,6 @@ function uniSync() {
     if (!on || typeof _cf === "undefined" || !_cf || !_cf.el || typeof _cf.el.querySelector !== "function") return;
     try { uniFoes(); } catch (e) { /* the enemy's side: never the battle's fall */ }
     try { _uniActs(); } catch (e) { /* the two emblems */ }
-    try { _uniHandShift(); } catch (e) { /* the hand aside for a pop-out */ }
     { const E = typeof _cbEls !== "undefined" ? _cbEls : null, P = E && E.peek; if (P && !P._uni && typeof P.addEventListener === "function") { P._uni = true; P.addEventListener("click", uniLogToggle); P.setAttribute("role", "button"); P.setAttribute("aria-label", "Battle log"); }   // (BATTLE LOG's block takes a tap)
       if (P && P.classList) P.classList.toggle("open", (!!_uniPop && _uniPop.kind === "log") || (typeof cardBattleLogFull === "function" && cardBattleLogFull()));   // (its arrow turns while its window is open)
       if (_uniPop && _uniPop.el.isConnected) { if (typeof cardBattleActive === "function" && !cardBattleActive()) uniPopClose(); else _uniPop.fill(_uniPop.el.querySelector(".un-popin"), false); } }

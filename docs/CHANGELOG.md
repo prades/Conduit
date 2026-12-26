@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17vi` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE UNIFORM BATTLE SCREEN, STEP 6, THE HAND (behind `?uniform`)
+- **The owner:** "up to 7 cards, maybe 8. So make sure you're smashing the cards in [...] stretch from the left side roster window all the way to the right side of the screen"; of the two emblems, "that might need to move up".
+- **Built, behind `?uniform` only:** the hand from your column to the screen's right edge, every card one size, side by side while there is room and pressed together when long, a slight fan; FORFEIT and END TURN over its right end; the hand presses closer to clear one of yours' pop-out. `UI-STYLE.md`. Every step of the build is in. The players' game is as it was.
+- **Not verified:** on an iPad; with a hand of eight in a real battle (the checks deal eight by hand).
+
 ### Build `2026-11-17vh` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE UNIFORM BATTLE SCREEN, STEP 5 (behind `?uniform`; first stamped `vg`)
 - **The owner:** "Step 5"; by question box: "Tap its picture", "Its exact gems too".
 - **Built, behind `?uniform` only:** a follower's pop-out by a tap on its picture and an enemy creature's by a tap on its block: class, level, health in numbers, its energy's gems (yours slid to change which pays first), its prices, its die's words, INFO and ITS DIE. `UI-STYLE.md`. The players' game is as it was.
