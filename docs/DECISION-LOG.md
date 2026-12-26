@@ -17,6 +17,10 @@ This is the index for significant approved design and technical decisions. Detai
 - **Decision (the owner's):** the border is the species' and its colours and light the element's: GOLEM cracked stone, MOLLUSK dead volcanic rock ("A", of three; the pearl shell superseded), SPINE-LEG black armour with jointed legs, ELEMENTAL the element itself, JELLY dripping gel, DRONE machined metal ("The other five borders are good"). The SPINE-LEGS block in a defensive stance; ROTSHARD behind his own jagged crystals ("2").
 - **Status:** Designed, not built; the four other species' BLOCK pictures and the rest are open (`OPEN-QUESTIONS.md`). Source: `CARD-MAKERS.md` §4c, `../design/cards/species/`.
 
+### 2026-12-26 — After a round nothing opens by itself: the recap is BATTLE LOG's
+- **Decision** (the owner, of the ROUND RECAP panel: it "blocks a whole bunch of the UI"): "RECAP: into BATTLE LOG". Passed over: a short recap on the left; one line that fades.
+- **Supersedes**, on the uniform battle screen, the end-of-round recap of 2026-12-22 (`CARD-BATTLES.md` §2.100). **Where:** `UI-STYLE.md`; `CHANGELOG.md`.
+
 ### 2026-12-26 — One price a card, and SELECT ANOTHER out of a creature's card
 - **Decision** (the owner): the energy tab over each card and the row of crosses go ("the energy requirement on the cards at the top is cluttered, and the X on the card doesn't look like it belongs to the card"); a creature's card has a labelled way out in the corner left of its foot, which the owner circled ("it should be like view another creature or select another or return something easy to understand"), putting away the card "and all the selected cards" with it. Then: "Yes, put it live after Rotshard".
 - **Superseded by it:** the cost tab and the cross emblems of `2026-11-17vq`; the ROSTER emblem in the card's corner.

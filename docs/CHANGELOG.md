@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17xc` · branch `claude/element-chart` (over main's `2026-11-17xb`) · NO RECAP OVER THE BATTLE AFTER A ROUND
+- **The ask** (the owner, 2026-12-26): "the battle log after each round. It looks like it shows up on the right side and blocks a whole bunch of the UI"; of three ways, by question box: "RECAP: into BATTLE LOG".
+- **Changed**, on the uniform battle screen only: the ROUND RECAP panel no longer opens after a round (it stood over the enemy's blocks, UNDO, FORFEIT and END TURN until CONTINUE was tapped). What happened is in BATTLE LOG, top left, on a tap. The captions while a round plays stay; their button SKIP TO RECAP is SKIP TO END there (the word the agent's). No rule changed.
+- `js/cardbattle.js` (`_cbReadRecap`), `tests/uniform.js`; `CARD-BATTLES.md` §2.100, `UI-STYLE.md`.
+- **Verified:** a round played in a real browser at 1180 × 820, seen before and after; the owner: "Yes, push the recap fix after those two"; on this build uniform, cardbattle, glass, circuittutorial, burn, cardfan, bundle, images, catalog, balance, bible, engineplan and startup, all passing; the full run after the push. **Not verified:** on a real iPad.
+
 ### Build `2026-11-17xb` · branch `claude/friendly-thompson-w581x0`, over main's `2026-11-17xa` · CARDS EASIER TO READ, AND SELECT ANOTHER (the battle screen)
 - **The owner:** "I don't like how the energy requirement on the cards at the top is cluttered, and the X on the card doesn't look like it belongs to the card"; "I'm talking about the roster card pop-up. It needs a way to back out of that and all the selected cards. Or viewed cards within that creature's filter"; "Like right here, it should be like view another creature or select another or return something easy to understand" (the corner left of the card's foot circled).
 - **One price a card,** in its gem: the floating `2 ENERGY · 1 FROM HAND` tab is gone; the gem is dark with a red rim when the follower picked cannot pay, and the card risen says NEEDS 2 MORE.
@@ -11,7 +17,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **DISCARD is part of the card you tapped,** its foot; no row of crosses over the hand. KEEP, BURN and PUT AWAY are on the card itself too.
 - **SELECT ANOTHER** in the corner left of a creature's card: one tap puts the card, its attacks and its cards away and brings your roster and whole hand back; VIEW ANOTHER on an enemy's. The small list emblem that did it is gone.
 - Only the uniform battle screen (the players'). `js/battleui.js` (`uniCardPrice`, `uniBack`), `js/cardfan.js`, `game.html`; `tests/uniform.js`, `tests/burn.js`; `UI-STYLE.md`. The look, both wordings and VIEW ANOTHER are the agent's, PROVISIONAL.
-- **Verified:** on main, the owner: "Yes, put it live after Rotshard". The 20 suites the merge touches on this build (uniform, dump, burn, cardbattle, cardfan, circuittutorial and others), all passing; both ways out tapped at 1180×820 and 1024×768 in a browser; the full run on this build after the push (recorded below when done). **Not verified:** on a real iPad.
+- **Verified:** on main, the owner: "Yes, put it live after Rotshard". The 20 suites the merge touches on this build (uniform, dump, burn, cardbattle, cardfan, circuittutorial and others), all passing; both ways out tapped at 1180×820 and 1024×768 in a browser; the full run on this build after the push (150 suites, 16.0 min), all passing. **Not verified:** on a real iPad.
 
 ### Build `2026-11-17xb` · branch `claude/friendly-thompson-w581x0`, over main's `2026-11-17xa` · ROTSHARD'S DIRT LIES FLAT
 - **The owner:** "I really don't like how Rotshard looks like he's tilted. He's supposed to be tilted, but the little thing on the ground, which is like the dirt around him, should be flat."
@@ -34,7 +40,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The ask** (the owner): "Draw the PHASE FIELD card and show me first"; shown it by itself and in the frame: "Push it good".
 - **Changed:** GOO PROXY's PHASE FIELD card has its own picture (`img/cards/attack/gooproxy_phase_field.png`, `js/cardbattle.js` `CARD_BATTLE_ART`; `ATTACK-CARD-ART.md`): the seven hexes of its field lit on the floor in the ring of crystals, two of its little ones pouring light on them. It borrowed PHASE SWAP's, which keeps its own. A look only.
 - **Tests changed:** `cardbattle` (the pictures' count, and which card shows which).
-- **Verified:** seen on the battle's small card and in the big frame; the suites it touches: images, bundle, catalog, balance, bible, cardbattle, cardart, techsecond, uniform, engineplan, startup: passing, but for `uniform`'s check of UNDO on a creature given only energy ("energy alone: the button"), which fails now and then: 1 of 4 runs here, 1 of 3 on main's `wu` without this change; the full run after the push (the owner's quick pushes, 2026-11-29).
+- **Verified:** seen on the battle's small card and in the big frame; the suites it touches: images, bundle, catalog, balance, bible, cardbattle, cardart, techsecond, uniform, engineplan, startup: passing, but for `uniform`'s check of UNDO on a creature given only energy ("energy alone: the button"), which fails now and then: 1 of 4 runs here, 1 of 3 on main's `wu` without this change; the full run on `wx` after the push (the owner's quick pushes, 2026-11-29): 149 suites, 17.4 min, all passing.
 
 ### Build `2026-11-17ww` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17wu`; on main, the owner, 2026-12-26: "Yes push") · THE TUTORIAL'S LESSON 7: UNDO
 - **The owner** (2026-12-26): "Maybe you can write a tutorial about how you fudged up and you need to undo a move"; the lines approved with the draft ("Looks good"); the button "Called undo".
