@@ -4,11 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### Build `2026-11-17xh` · branch `claude/element-chart` (over main's `2026-11-17xg`; not on main yet) · NEVER TWO ON ONE HEX
+### Build `2026-11-17xh` · branch `claude/element-chart` (over main's `2026-11-17xg`; not on main yet) · NEVER TWO ON ONE HEX, AMBERLASH SLITHERS, SEVEN NEW ATTACK CARD PICTURES
 - **The owner:** "you need to fix the thing where they land on the same hex rarely."
 - **What it was:** a robot's form that may pass over the others (POURS THROUGH, HOVER) had its walk cut short, at BULWARK's line (the CORE Carrier's forms keep within a hex of where they began) or before a boulder's shadow. Cut there, it could stop on a hex it was only passing over, where another already stood.
 - **Now:** a walk cut short loses its last hexes until it ends on a free one; none free, the form holds its place as it does when its line leaves it no step. A walk that is not cut is as it was. Your own followers' walks were never cut this way.
 - `js/cardbattle.js` `_cbWalkCut`; `tests/cardbattle.js` NEVER TWO ON ONE HEX.
+- **AMBERLASH slithers** (the owner: "I don't like how amber slash, how he moves"; of four drafts, "AMBERLASH: real slither"): he glides along an S, turned the way he goes and leaning into the bend, his tongue tasting ahead; he twisted on the spot as he slid until now. Only the drawing: his hexes, his pace and his rules are as they were (`view3d/attacks_rock.js` `SLITHER`, its numbers the agent's, provisional; `ROCK-LINE.md` §7).
+- **The Technicians' Secondary cards show the attack they do** (the owner: "let's update the technician secondaries to where they match their actual in-game attack"; all seven drafts a yes): BLIGHT SPIDER's TOXIC THREAD, THERMITE BURROWER's THERMAL VENT, MANTA RAY's ION ORB, IGLOO SKATER's GLACIER WALL, HAMMER SLUG's BLADE ROLL, STONEPETAL's TAPROOT, and DIVEPOD's MURK, his first picture. They borrowed the old attack's picture until now (`js/cardbattle.js` `CARD_BATTLE_ART`; `ATTACK-CARD-ART.md` §4).
 - **Verified:** the nine suites nearest it, all passing; and 14 sets of random battles against the CORE Carrier with POURS THROUGH dealt often, before and after: two on one hex 9 times before, none after. **Not verified:** on a real iPad.
 
 ### Build `2026-11-17xg` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17xf`; on main, the owner, 2026-12-26: "Push it once the tests pass") · NO HIDDEN DODGE, AND THE ENEMY'S DISCARD PILE COUNTED

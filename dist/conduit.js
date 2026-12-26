@@ -326,18 +326,24 @@ const IMG_MAP = {
     "img/cards/attack/basic_projectile_glow.png": "img/cards/attack/basic_projectile_glow.webp?v=ca92f99c",
     "img/cards/attack/basic_slashing_core.png": "img/cards/attack/basic_slashing_core.webp?v=42856b3e",
     "img/cards/attack/basic_slashing_glow.png": "img/cards/attack/basic_slashing_glow.webp?v=9a4e1611",
+    "img/cards/attack/blightspider_toxic_thread.png": "img/cards/attack/blightspider_toxic_thread.webp?v=b65e9db8",
     "img/cards/attack/blightspider_venom_bite.png": "img/cards/attack/blightspider_venom_bite.webp?v=b1b80e41",
     "img/cards/attack/capstone_stone_ring.png": "img/cards/attack/capstone_stone_ring.webp?v=69affec1",
     "img/cards/attack/coralcrab_stake_ring.png": "img/cards/attack/coralcrab_stake_ring.webp?v=12c88293",
+    "img/cards/attack/coralcrab_taproot.png": "img/cards/attack/coralcrab_taproot.webp?v=7a28d89f",
+    "img/cards/attack/divepod_murk.png": "img/cards/attack/divepod_murk.webp?v=b7f01a8e",
     "img/cards/attack/electroskink_zigzag_dash.png": "img/cards/attack/electroskink_zigzag_dash.webp?v=f384dbc6",
     "img/cards/attack/embercowl_hexfire.png": "img/cards/attack/embercowl_hexfire.webp?v=31526b0a",
     "img/cards/attack/gooproxy_phase_field.png": "img/cards/attack/gooproxy_phase_field.webp?v=fdf1137f",
     "img/cards/attack/gooproxy_phase_swap.png": "img/cards/attack/gooproxy_phase_swap.webp?v=d29753d9",
     "img/cards/attack/grindstone_breathe_in.png": "img/cards/attack/grindstone_breathe_in.webp?v=49daf6b2",
     "img/cards/attack/hammerslug_blade_roll.png": "img/cards/attack/hammerslug_blade_roll.webp?v=684cbfcf",
+    "img/cards/attack/hammerslug_goo_roll.png": "img/cards/attack/hammerslug_goo_roll.webp?v=8b1c5e5f",
     "img/cards/attack/hammerslug_shell_guard.png": "img/cards/attack/hammerslug_shell_guard.webp?v=a8f0a62e",
     "img/cards/attack/hornshell_echo_pulse.png": "img/cards/attack/hornshell_echo_pulse.webp?v=39b50867",
+    "img/cards/attack/hovershell_ion_orb.png": "img/cards/attack/hovershell_ion_orb.webp?v=f18e0008",
     "img/cards/attack/hovershell_shock_zap.png": "img/cards/attack/hovershell_shock_zap.webp?v=bf728998",
+    "img/cards/attack/igloo_glacier_wall.png": "img/cards/attack/igloo_glacier_wall.webp?v=e2b96e38",
     "img/cards/attack/igloo_skate_charge.png": "img/cards/attack/igloo_skate_charge.webp?v=2427f2b7",
     "img/cards/attack/jellyram_wobble_slam.png": "img/cards/attack/jellyram_wobble_slam.webp?v=1806bfa7",
     "img/cards/attack/maw_chomp.png": "img/cards/attack/maw_chomp.webp?v=9ad82eba",
@@ -350,6 +356,7 @@ const IMG_MAP = {
     "img/cards/attack/staticorb_static_rush.png": "img/cards/attack/staticorb_static_rush.webp?v=53a203f1",
     "img/cards/attack/sundew_sweet_scent.png": "img/cards/attack/sundew_sweet_scent.webp?v=d3f381db",
     "img/cards/attack/thermite_magma_vent.png": "img/cards/attack/thermite_magma_vent.webp?v=90b308a0",
+    "img/cards/attack/thermite_thermal_vent.png": "img/cards/attack/thermite_thermal_vent.webp?v=c2f6f6fd",
     "img/cards/attack/thunderhead_static_vortex.png": "img/cards/attack/thunderhead_static_vortex.webp?v=cea006ea",
     "img/cards/attack/voidstar_maelstrom.png": "img/cards/attack/voidstar_maelstrom.webp?v=7118d6db",
     "img/cards/attuned_core.png": "img/cards/attuned_core.webp?v=a18ace16",
@@ -36758,7 +36765,8 @@ const CARD_BATTLE_ART = {};
 for (const k of ["embercowl:hexfire", "maw:chomp", "hammerslug:shell_guard", "thunderhead:static_vortex", "quillstone:ember_slash", "hammerslug:blade_roll", "coralcrab:stake_ring", "voidstar:maelstrom", "seeper:toxic_stomp",
     "igloo:skate_charge", "rimestar:icicle_volley", "electroskink:zigzag_dash", "thermite:magma_vent", "mimic:rift_impale", "hornshell:echo_pulse", "staticorb:static_rush", "gooproxy:phase_swap", "gooproxy:phase_field",
     "shrub:briar_sweep", "sundew:sweet_scent", "rotshard:rotten_decoy", "jellyram:wobble_slam", "blightspider:venom_bite", "hovershell:shock_zap",
-    "grindstone:breathe_in", "capstone:stone_ring", "amberlash:tongue_grab"])
+    "grindstone:breathe_in", "capstone:stone_ring", "amberlash:tongue_grab",
+    "blightspider:toxic_thread", "thermite:thermal_vent", "hovershell:ion_orb", "igloo:glacier_wall", "hammerslug:goo_roll", "coralcrab:taproot", "divepod:murk"])
     CARD_BATTLE_ART[k] = "img/cards/attack/" + k.replace(":", "_") + ".png";
 function _cbArt(f, id) { const p = f && id ? CARD_BATTLE_ART[f.evolved + ":" + id] || (typeof techSecondOld === "function" && techSecondOld(id) ? CARD_BATTLE_ART[f.evolved + ":" + techSecondOld(id)] : null) : null; return p ? (typeof imgSrc === "function" ? imgSrc(p) : p) : null; }
 const CARD_BATTLE_BASIC = { types: ["slashing", "piercing", "crushing", "projectile", "elemental"], w: 450, h: 630, tilt: -0.19, dim: 0.35, motes: 0.7, made: {}, wait: {} };
