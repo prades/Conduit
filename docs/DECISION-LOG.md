@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-26 — AMBERLASH slithers as a snake does; the Technicians' Secondary cards show the attack they do
+- **Decision** (the owner): "I don't like how amber slash, how he moves"; of four drafts (`design/evolutions/rock/walk/amberlash-moves.gif`), "AMBERLASH: real slither". Passed over: tongue pull, roll, heavy hop.
+- **Decision** (the owner): "let's update the technician secondaries to where they match their actual in-game attack"; all seven drafts a yes (`design/cards/attack/drafts/followers11/sheet.jpg`).
+- **Supersedes:** AMBERLASH twisting from side to side as it slides (`2026-11-17vl`); a new Secondary borrowing the old attack's picture. **Where:** `ROCK-LINE.md` §7; `ATTACK-CARD-ART.md` §4; `CHANGELOG.md`.
+
 ### 2026-12-26 — The colour links between creatures removed
 - **Decision** (the owner): "I don't like linking [...] I don't understand that. I want to get rid of it, preferably, unless you can explain it and convince me to have it." The agent could not make the case: it was luck the player did not steer, it moved an average hit by under 1%, and it read as something the cards had done.
 - **Supersedes:** THE COLOUR LINK (2026-12-25, "color links are cool"). A roll is its own creature's alone, both sides.

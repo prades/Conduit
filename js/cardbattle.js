@@ -1169,6 +1169,13 @@ function _cbWalkPath(u, t, kind, id) {
     if (!best) return null;
     return _cbPathTo(R, best);
 }
+// A WALK CUT SHORT ENDS ON A FREE HEX (2026-12-26; the owner, of two on one hex: "you need to fix the thing where they land on the same hex rarely"): one that passes over the others (POURS THROUGH,
+// HOVER) and is stopped on its way (off a boulder's shadow, at BULWARK's line) could be left on a hex it was only passing over; its last hexes come off until one is free and no shadow; null: none
+function _cbWalkCut(u, walk) {
+    const G = walk ? _cbGrid(u) : null; if (!G) return walk || null; let w = walk, n = -1;
+    while (w && w.length !== n) { n = w.length; if (typeof groundShadowTrim === "function") w = groundShadowTrim(w); while (w && G.taken.has(G.K(w[w.length - 1][0], w[w.length - 1][1]))) w = w.length > 1 ? w.slice(0, -1) : null; }
+    return w;
+}
 // THE MOVE CARD (§2.56; the owner, 2026-11-18: "should have a move option, and you select a tile that you want to move to ... but you drag it just like every other card"): the free squares `f` can
 // walk to this turn (its tiles by its pace, round everyone: §2.39, §2.49), and the way to one of them (null: out of its reach, taken or not floor)
 function cardBattleWalkSquares(f) { const R = _cbReachable(f); return R ? R.ends.map(k => R.at.get(k)) : []; }
@@ -2563,8 +2570,8 @@ function _cbNextFoe() {
         if (off) { T.walk = off; instinctWalkStart(T, a); _cbLogAdd(_cbLogName(a) + " \u00b7 " + (away ? away.word : "STEPS OFF THE SHADOW"), "foe"); }
         else if (passes) { _cb.pass = { by: a, t: prey, now: false, done: false, p: cardBattleIntel(a) }; T.pass = _cb.pass; }
         else if (!T.run && _cb.lay && !_cbCanHit(a, prey, "basic")) {
-            { let walk = typeof groundShadowTrim === "function" ? groundShadowTrim(_cbWalkPath(a, prey, "basic")) : _cbWalkPath(a, prey, "basic");   /* (nor onto a boulder's shadow: js/groundmoves.js) */
-              if (walk && typeof circuitWalkTrim === "function") { const w2 = circuitWalkTrim(a, walk); if (!w2) { _cbLose(T, "HOLDS THE LINE"); return; } walk = w2; }   /* (A CIRCUIT ROBOT's BULWARK: no step past its line, js/circuitcards.js) */
+            { const cut = w => _cbWalkCut(a, w); let walk = cut(_cbWalkPath(a, prey, "basic"));   /* (nor onto a boulder's shadow: js/groundmoves.js) */
+              if (walk && typeof circuitWalkTrim === "function") { const w2 = cut(circuitWalkTrim(a, walk)); if (!w2) { _cbLose(T, "HOLDS THE LINE"); return; } walk = w2; }   /* (A CIRCUIT ROBOT's BULWARK: no step past its line, js/circuitcards.js) */
               if (!walk) { if (glitch) { _cbLose(T, "GLITCHED"); return; } if (typeof techSecondWallBite === "function" && techSecondWallBite(a)) { _cbLose(T, "STRIKES THE WALL"); return; } if (a._tsRoot) { _cbLose(T, "ROOTED"); return; } if (typeof diceKitHeld === "function" && diceKitHeld(a)) { _cbLose(T, "HELD"); return; } continue; } T.walk = walk; instinctWalkStart(T, a); _cbLogAdd(_cbLogName(a) + " \u00b7 MOVES", "foe"); }   // (GLACIER WALL, TAPROOT: js/techsecond.js)
         } else if (glitch) { _cbLose(T, "GLITCHED"); return; }
         if (!T.walk) { a._cbAtkRound = _cb.round; if (typeof rockActed === "function") rockActed(a, "basic", null); if (typeof diceKitActed === "function") { diceKitActed(a, "basic", a._dkPaid || []); a._dkPaid = null; } if (typeof passivesAttackNote === "function") passivesAttackNote(a, prey); }   // (EMBER PICKUP, a robot form too)   // (SPEED: it attacks this turn: a FAST one's second go will not attack again)
@@ -2952,8 +2959,9 @@ const CARD_BATTLE_ART = {};
 for (const k of ["embercowl:hexfire", "maw:chomp", "hammerslug:shell_guard", "thunderhead:static_vortex", "quillstone:ember_slash", "hammerslug:blade_roll", "coralcrab:stake_ring", "voidstar:maelstrom", "seeper:toxic_stomp",
     "igloo:skate_charge", "rimestar:icicle_volley", "electroskink:zigzag_dash", "thermite:magma_vent", "mimic:rift_impale", "hornshell:echo_pulse", "staticorb:static_rush", "gooproxy:phase_swap", "gooproxy:phase_field",
     "shrub:briar_sweep", "sundew:sweet_scent", "rotshard:rotten_decoy", "jellyram:wobble_slam", "blightspider:venom_bite", "hovershell:shock_zap",
-    "grindstone:breathe_in", "capstone:stone_ring", "amberlash:tongue_grab"]) CARD_BATTLE_ART[k] = "img/cards/attack/" + k.replace(":", "_") + ".png";
-function _cbArt(f, id) { const p = f && id ? CARD_BATTLE_ART[f.evolved + ":" + id] || (typeof techSecondOld === "function" && techSecondOld(id) ? CARD_BATTLE_ART[f.evolved + ":" + techSecondOld(id)] : null) : null;   /* (a Technician's new Secondary: today's picture until its own, js/techsecond.js) */ return p ? (typeof imgSrc === "function" ? imgSrc(p) : p) : null; }
+    "grindstone:breathe_in", "capstone:stone_ring", "amberlash:tongue_grab",
+    "blightspider:toxic_thread", "thermite:thermal_vent", "hovershell:ion_orb", "igloo:glacier_wall", "hammerslug:goo_roll", "coralcrab:taproot", "divepod:murk"]) CARD_BATTLE_ART[k] = "img/cards/attack/" + k.replace(":", "_") + ".png";
+function _cbArt(f, id) { const p = f && id ? CARD_BATTLE_ART[f.evolved + ":" + id] || (typeof techSecondOld === "function" && techSecondOld(id) ? CARD_BATTLE_ART[f.evolved + ":" + techSecondOld(id)] : null) : null;   /* (a Technician's new Secondary: the old attack's picture until its own, js/techsecond.js) */ return p ? (typeof imgSrc === "function" ? imgSrc(p) : p) : null; }
 // THE BASIC ATTACK CARDS' PICTURES (ATTACK-CARD-ART.md §2b and §4, 2026-11-18 and 2026-11-23; CARD-BATTLES.md §2.42). The owner, 2026-11-17: "Have one for each attack type in each element and we
 // should eventually just combine those because we have basic attacks that are elementally infused"; of The Sweep family, 2026-11-18: "Those look good, but wouldn't it be better to have two files
 // and just mash them together whenever the time comes?"; 2026-11-23: "make the other cards for the attacks just have graphics". So a basic attack's picture is no file of its own: it is put
