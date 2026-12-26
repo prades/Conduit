@@ -219,7 +219,7 @@ function uniLogToggle(ev) {
 // icons, it needs less uniformity and more like modular chip design."): the pane leans with the game's glass; its rows follow the lean; each thing is a chip of its own shape with an icon: its
 // picture a hexagon out of the corner, its class, level and element as small chips, its die a large chip with its shorthand as chips, its health a meter, its energy cells, its attacks three
 // chips with an icon each and their price in diamonds, lit as it can pay. The chips' shapes and icons are the agent's, PROVISIONAL.
-const UNI_UNIT = { w: 236, h: 372, gap: 30 };
+const UNI_UNIT = { w: 236, h: 398, gap: 30 };   // (h: 372 till the owner's "Make that box taller so the text can be bigger", 2026-12-26: the panel under the tabs has the 26 points)
 function _uniUnitEl(u, foe) {   // its block on the page now (the shelf is made anew as the battle goes)
     if (typeof _cf === "undefined" || !_cf || !_cf.el) return null;
     if (foe) { const L = _uniFoeList(), i = L.indexOf(u), col = _uniFoes && _uniFoes.el && _uniFoes.el.isConnected ? _uniFoes.el : null; return col && i >= 0 ? col.querySelectorAll(".un-foe")[i] || null : null; }
@@ -329,7 +329,8 @@ function _uniUnitFill(box, first, u, foe) {
     const key = [hp, mx, en.join(""), fresh.join(""), K.sec, K.ult, live ? live.face : "", may ? 1 : 0, own.map(c => c.kind + (c.ready ? 1 : 0)).join(""), !foe && typeof _cfMayReset === "function" && _cfMayReset(u) ? 1 : 0, _uniPop && _uniPop.tab ? _uniPop.tab : ""].join("|"), blk = _uniUnitEl(u, foe), at = !foe ? "port" : blk ? (b => Math.round(b.left) + "," + Math.round(b.top))(blk.getBoundingClientRect()) : "";
     if (_uniPop && _uniPop.el && _uniPop.el._unAt !== undefined && _uniPop.el._unAt !== at) _uniUnitPlace(_uniPop.el, u, foe);   // (its block moved: the card and its pin with it)
     if (blk && blk.classList && !blk.classList.contains("un-sel")) blk.classList.add("un-sel");
-    if (!first && _uniPop && _uniPop.key === key) return; if (_uniPop) _uniPop.key = key; if (_uniGem) return;   // (a gem held: nothing made anew under the finger)
+    if (!first && _uniPop && _uniPop.key === key) { const d0 = box.querySelector(".pc-die"); if (d0 && box._unFitH !== d0.offsetHeight) _uniPcFit(box); return; }   // (nothing new to show; its words set again if its panel's size has changed since they were: it is first filled before it has its place)
+    if (_uniPop) _uniPop.key = key; if (_uniGem) return;   // (a gem held: nothing made anew under the finger)
     const role = u.isFollower || foe ? (u.role === "sniper" || u.role === "camper" ? u.role : "brawler") : null, fam = typeof diceCoreOf === "function" ? diceCoreOf(u).family : "", k = Math.max(0, Math.min(1, hp / mx)), col = u.element && u.element !== "none" && typeof energyColor === "function" ? energyColor(u.element) : "#8fb4ff";
     if (_uniPop && _uniPop.el && _uniPop.el.style) _uniPop.el.style.setProperty("--el", col);
     const svg = (d, w) => '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="' + (w || 1.5) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>", gi = (map, k, c, px) => typeof iconSVG === "function" && map && map[k] ? iconSVG(map[k], c, px) : "";
@@ -342,7 +343,7 @@ function _uniUnitFill(box, first, u, foe) {
     // THE PANEL'S WORDS FILL ITS BOX (the owner, 2026-12-26, with the die's words circled: "The way this text fills this box is wrong awkward mostly"): they stand in a layer that leans as the box
     // does, so every line's edge follows the box's edge (the letters upright: two wedges the lines flow between, set to the box's lean once it is laid out, below); their size is by their length, so short words are large and long ones still fit; the lines are evened; the block is centred in the room under
     // the panel's heading. `before`: a line over them (an attack's reach); `html`: the words as HTML, when they are already (an attack's)
-    const pcText = (t, before, html) => { const n = String(t || "").length + (before ? 26 : 0), fs = n <= 46 ? [14.5, 18] : n <= 78 ? [13, 16] : n <= 112 ? [12, 14.5] : [11, 13]; return '<div class="pc-dp"><i class="pc-wdl"></i><i class="pc-wdr"></i><i class="pc-sp"></i><div class="pc-dtxw">' + (before || "") + (t ? '<p class="pc-dtx" style="font-size:' + fs[0] + "px;line-height:" + fs[1] + 'px">' + (html || _cfEsc(String(t))) + "</p>" : "") + "</div></div>"; };
+    const pcText = (t, before, html) => { const n = String(t || "").length + (before ? 26 : 0), fs = n <= 46 ? [16.5, 20] : n <= 78 ? [15, 18] : n <= 112 ? [13.5, 16.5] : [12.5, 15];   /* (bigger, with the taller panel; brought down below only if they do not fit) */ return '<div class="pc-dp"><i class="pc-wdl"></i><i class="pc-wdr"></i><i class="pc-sp"></i><div class="pc-dtxw">' + (before || "") + (t ? '<p class="pc-dtx" data-fs="' + fs[0] + '" style="font-size:' + fs[0] + "px;line-height:" + fs[1] + 'px">' + (html || _cfEsc(String(t))) + "</p>" : "") + "</div></div>"; };
     const tab0 = _uniPop && _uniPop.tab ? _uniPop.tab : "die"; let AT = null; if (tab0 !== "die") { try { AT = typeof _erAtks === "function" ? _erAtks(u) : null; } catch (e) { AT = null; } }
     const atk = AT ? (tab0 === "sec" ? AT.second : AT.ult) : null, tab = atk ? tab0 : "die";   // (THE TABS, the owner, 2026-12-26: DIE, 2ND, ULT; an attack it has not: its die)
     const nmLen = String(_cbLogName(u)).length;   // (a long name in a smaller face, on one line: the card's height is fixed)
@@ -387,11 +388,7 @@ function _uniUnitFill(box, first, u, foe) {
     { const sl = box.querySelector(".un-dslot"), cv = document.createElement("canvas"); cv.width = cv.height = 96; try { if (typeof _diceIcon === "function") _diceIcon(cv.getContext("2d"), u, live ? live.face : diceCoreOf(u).fam.signature); } catch (e) {} if (sl) sl.appendChild(cv);
       const db = box.querySelector('.un-pc-eb[data-un="die"]'), c2 = document.createElement("canvas"); c2.width = c2.height = 96   /* (the die's picture is drawn 96 across: a smaller canvas cut it off) */; try { if (typeof _diceIcon === "function") _diceIcon(c2.getContext("2d"), u, diceCoreOf(u).fam.signature); } catch (e) {} if (db) db.appendChild(c2);
       const pic = box.querySelector(".pc-port b"); if (pic) { const pc = typeof _drPicture === "function" ? _drPicture(u) : document.createElement("canvas"); pc.className = ""; pic.appendChild(pc); } }
-    { const dp = box.querySelector(".pc-dp"), die = box.querySelector(".pc-die"), wl = dp && dp.querySelector(".pc-wdl"), wr = dp && dp.querySelector(".pc-wdr"), sp = dp && dp.querySelector(".pc-sp"), tw = dp && dp.querySelector(".pc-dtxw");   // (the words' wedges: the box's two leaning edges, at the heights the words' room spans; then the words centred in that room)
-      if (dp && die && wl && wr && die.offsetHeight) { const H = die.offsetHeight, t = Math.tan(UNIFORM.lean * Math.PI / 180), y0 = dp.offsetTop, y1 = y0 + dp.offsetHeight, P = 15, xl = yy => Math.max(0, P + (yy - H / 2) * t), xr = yy => Math.max(0, P - (yy - H / 2) * t), px = v => v.toFixed(1) + "px";
-        const wL = Math.max(xl(y0), xl(y1)), wR = Math.max(xr(y0), xr(y1)); wl.style.width = px(wL); wl.style.shapeOutside = "polygon(0 0, " + px(xl(y0)) + " 0, " + px(xl(y1)) + " 100%, 0 100%)"; wr.style.width = px(wR); wr.style.shapeOutside = "polygon(" + px(wR - xr(y0)) + " 0, 100% 0, 100% 100%, " + px(wR - xr(y1)) + " 100%)";
-        if (sp && tw) { const tx = tw.querySelector(".pc-dtx"); let fz = tx ? parseFloat(tx.style.fontSize) || 12 : 0; while (tx && tw.offsetHeight > dp.offsetHeight && fz > 9.5) { fz -= 0.5; tx.style.fontSize = fz + "px"; tx.style.lineHeight = Math.round(fz * 1.22) + "px"; }   // (too long for its room: a smaller face, till it fits)
-          const free = dp.offsetHeight - tw.offsetHeight; sp.style.height = Math.max(0, Math.floor(free / 2)) + "px"; } } }
+    _uniPcFit(box);
     { const td = box.querySelector(".pc-tdie"), c3 = document.createElement("canvas"); c3.width = c3.height = 96; try { if (typeof _diceIcon === "function") _diceIcon(c3.getContext("2d"), u, live ? live.face : diceCoreOf(u).fam.signature); } catch (e) {} if (td) td.appendChild(c3); }
     for (const t of box.querySelectorAll(".pc-tab")) t.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (!_uniPop) return; _uniPop.tab = t.getAttribute("data-tab"); _uniPop.key = null; _uniUnitFill(box, false, u, foe); });   // (a tab tapped: its panel)
     for (const b of box.querySelectorAll(".un-pc-eb")) b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); const w = b.getAttribute("data-un"); if (w === "info" && typeof unitInfoOpen === "function") unitInfoOpen(u); else if (w === "die" && typeof diceOpenPanel === "function") diceOpenPanel(u);
@@ -407,6 +404,17 @@ function _uniPortfolio() {
     if (pf === _uniPicked) return; _uniPicked = pf;
     if (!pf) { if (_uniPop && /^unit:m/.test(_uniPop.kind)) uniPopClose(); return; }
     const kind = "unit:m" + (_cb.squad || []).indexOf(pf); if (!_uniPop || _uniPop.kind !== kind) uniUnitPop(pf, false);
+}
+// THE PANEL'S WORDS, FITTED (docs/UI-STYLE.md; called when the card is filled, and again when its panel's height is not what it was fitted to): the two wedges set to the box's leaning edges at
+// the heights the words' room spans, the words' size brought down from their own (data-fs) half a point at a time until they fit, and the block centred in the room
+function _uniPcFit(box) {
+    const dp = box.querySelector(".pc-dp"), die = box.querySelector(".pc-die"), wl = dp && dp.querySelector(".pc-wdl"), wr = dp && dp.querySelector(".pc-wdr"), sp = dp && dp.querySelector(".pc-sp"), tw = dp && dp.querySelector(".pc-dtxw");
+    if (!dp || !die || !wl || !wr) return; const H = die.offsetHeight; box._unFitH = H; if (!H || dp.offsetHeight < 20) return;   // (not laid out yet, or too small to be its real place)
+    const t = Math.tan(UNIFORM.lean * Math.PI / 180), y0 = dp.offsetTop, y1 = y0 + dp.offsetHeight, P = 15, xl = yy => Math.max(0, P + (yy - H / 2) * t), xr = yy => Math.max(0, P - (yy - H / 2) * t), px = v => v.toFixed(1) + "px";
+    const wL = Math.max(xl(y0), xl(y1)), wR = Math.max(xr(y0), xr(y1)); wl.style.width = px(wL); wl.style.shapeOutside = "polygon(0 0, " + px(xl(y0)) + " 0, " + px(xl(y1)) + " 100%, 0 100%)"; wr.style.width = px(wR); wr.style.shapeOutside = "polygon(" + px(wR - xr(y0)) + " 0, 100% 0, 100% 100%, " + px(wR - xr(y1)) + " 100%)";
+    if (!sp || !tw) return; const tx = tw.querySelector(".pc-dtx"); sp.style.height = "0px";
+    if (tx) { let fz = parseFloat(tx.getAttribute("data-fs")) || 12; const set = () => { tx.style.fontSize = fz + "px"; tx.style.lineHeight = Math.round(fz * 1.21) + "px"; }; set(); while (tw.offsetHeight > dp.offsetHeight && fz > 9.5) { fz -= 0.5; set(); } }
+    sp.style.height = Math.max(0, Math.floor((dp.offsetHeight - tw.offsetHeight) / 2)) + "px";
 }
 function uniPortfolioTap(f) { if (!uniformOn() || !f || f !== _uniPicked) return; const kind = "unit:m" + (_cb.squad || []).indexOf(f); if (!_uniPop || _uniPop.kind !== kind) uniUnitPop(f, false); else uniPopClose(); }
 // A GEM HELD AND SLID ALONG ITS ROW (one of yours, in your planning): the others make room, and it is put where it is let go: the order they pay in

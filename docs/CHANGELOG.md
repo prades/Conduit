@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17vw` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17vc`; this branch's `vq` to `vv` are not main's builds of those letters) · THE PLAYER CARD'S PANEL TALLER, ITS WORDS BIGGER (behind `?uniform`)
+- **The owner:** "Make that box taller so the text can be bigger".
+- **Built, behind `?uniform` only:** the card 26 points taller, all of it the panel's under the tabs; its words larger. **Fixed:** the words had been fitted before the card had its size, so they came out at 9.5 points and off centre (the "about 10 points" reported for `vv` was this fault, not the box's size). `UI-STYLE.md`. A look only.
+- **Not verified:** on an iPad (the card is 398 points tall: on a 768-point screen it and your tile over it take the left side from the top's log down).
+
 ### Build `2026-11-17vv` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17vc`) · THE PLAYER CARD'S WORDS FILL THEIR BOX (behind `?uniform`)
 - **The owner:** "The way this text fills this box is wrong awkward mostly".
 - **Built, behind `?uniform` only:** the words under a panel's heading follow the box's leaning edges line by line, are sized to fit and centred in their room. `UI-STYLE.md`. A look only.
