@@ -172,7 +172,7 @@ const GAMEVIEW = (function () {
     LOW.place(cam, { a, z: k, px: GM.player.visualX + (fk ? (FA[0] - GM.player.visualX) * fk : 0), py: GM.player.visualY + (fk ? (FA[1] - GM.player.visualY) * fk : 0), floorY: GM.camLift / UPX, floorMin: lowBox.min.y, top: lowBox.max.y + LOW_OVER, W, H, dt, B, bk, bPitch, bAt, bHalf }); }
   let lowBox = null; const LOW_UNDER = 1, LOW_OVER = 3, LOW_FOCUS_W = 11, LOW_FOCUS_H = 16;   // (LOW_FOCUS_W, _H: half the low camera's picture, across and up the floor, in tiles at zoom 1: the agent's, tuned by eye)   // (tiles: under the lowest room's floor, a channel's or a pit's bed; over the highest thing built, what a body in the air or an effect may reach)
   // the view's canvas is the game's canvas's size on the page; the picture is the game's canvas's size in its own pixels
-  let cssW = 0, cssH = 0, fitAt = -1e9, gw = 0, gh = 0; if (typeof window !== 'undefined') window.addEventListener('resize', () => { fitAt = -1e9; });
+  let cssW = 0, cssH = 0, fitAt = -1e9, gw = 0, gh = 0; const onResize = () => { fitAt = -1e9; }; if (typeof window !== 'undefined') window.addEventListener('resize', onResize);
   function fit(f0) { if (f0 - fitAt < 60 && game.width === gw && game.height === gh) return; fitAt = f0; gw = game.width; gh = game.height; const w = game.clientWidth || gw, h = game.clientHeight || gh;
     if (w !== cssW || h !== cssH) { cssW = w; cssH = h; canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; } CORE.resize(); }
 
@@ -793,6 +793,9 @@ const GAMEVIEW = (function () {
     // GRAPHICS: LOW (js/config.js gfxLow; the owner, 2026-12-13: "Shadows off"): no shadows drawn, the shadow map and the light's casting off (view3d/core.js draw), switched the frame it is chosen; HIGH as ever
     gfxLow(on) { on = !!on; if (on === lowWas) return; lowWas = on; state.shadows = SHADOWS && !on; },   // (only as it changes: a test's own state.shadows = false stands till then)   // (a card battle's edges on the graphics card at that strength, the next frame drawn (?edge=gl): view3d/core.js; stats.edge says the frame drawn had them)
     show(on) { canvas.style.display = on ? 'block' : 'none'; if (on) { snap = true; fitAt = -1e9; } },
+    // THE GRAPHICS TAKEN AWAY (js/view3d.js _view3dLost): have they been? And this view let go, for the one built in its place: its rooms' shapes are not kept once they are on the graphics card (view3d/core.js dropArray), so it cannot be drawn again
+    lost() { return CORE.renderer.getContext().isContextLost(); },
+    dispose() { if (typeof window !== 'undefined') window.removeEventListener('resize', onResize); CORE.renderer.dispose(); if (canvas.parentNode) canvas.parentNode.removeChild(canvas); },
     fieldKinds: FIELDS.kinds,   // (the fields this view draws in a battle: js/cardults.js keeps the faint squares for the rest)
     swinging() { return turning() || battling() || holding() || (!LOW && !!GM.focusCam); },   // (THE FOLLOWER'S CLOSE-UP with the game's own camera too: the 2D is laid out round you, js/view3d.js)   // (swinging round to a quarter turn, or swiped off one: js/view3d.js view3dSwinging)
     // for tests (tests/view3d.js): a form or an egg built as a follower's body is, and put in every pose the game can ask of it (its sheet's idle, action and block columns), without
