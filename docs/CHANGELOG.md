@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17xd` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17xc` (first stamped `wz` over main's `wx`; on main, the owner, 2026-12-26: "Push") · NO DICE IN THE TUTORIAL'S FIRST BATTLE
+- **The owner:** "Keep the dice out of tutorial battle 1".
+- **Built:** no die rolls, for you or for Toasty's egg, in the Circuit's tutorial's first battle (rounds 3 and 5 rolled as in any battle, the roll's show coming up in the energy lesson before the Crystal had spoken of the dice). The first roll is battle 2's round 3, with the Crystal's dice lesson. `FACILITY-CIRCUIT.md` §0.T.
+- **Verified:** `circuittutorial` (49 checks); in a real browser, battle 1 played to round 5: no roll's show, no face on either creature, no error. Merged with main's `2026-11-17xc` and stamped `xd`: the suites the two touch run before the push (14 suites: all passing but one check of `uniform`, AFTER A ROUND nothing opens by itself, which then passed 3 of 3 on this build and on main), and the full run on `xd` after it (commit `352a28f7`, 149 suites): 148 passing, that same check of `uniform` failing once. Run four at a time, `uniform` failed 3 of 16 on this build and 2 of 16 on main as it was before (`4f5ba9b8`), in that check and in WHAT IS ON IT, IN ITS CARD's: checks of main's `2026-11-17xc` and `wg` that fail now and then on a busy machine, in battles this change does not reach (`OPEN-QUESTIONS.md`). **Not verified:** on an iPad; by a person.
+
 ### Build `2026-11-17xc` · branch `claude/element-chart` (over main's `2026-11-17xb`) · NO RECAP OVER THE BATTLE AFTER A ROUND
 - **The ask** (the owner, 2026-12-26): "the battle log after each round. It looks like it shows up on the right side and blocks a whole bunch of the UI"; of three ways, by question box: "RECAP: into BATTLE LOG".
 - **Changed**, on the uniform battle screen only: the ROUND RECAP panel no longer opens after a round (it stood over the enemy's blocks, UNDO, FORFEIT and END TURN until CONTINUE was tapped). What happened is in BATTLE LOG, top left, on a tap. The captions while a round plays stay; their button SKIP TO RECAP is SKIP TO END there (the word the agent's). No rule changed.
@@ -46,7 +51,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The owner** (2026-12-26): "Maybe you can write a tutorial about how you fudged up and you need to undo a move"; the lines approved with the draft ("Looks good"); the button "Called undo".
 - **Built:** in round 4 of the tutorial's first battle the Crystal asks for a MOVE back, changes its mind once it is ordered and asks for UNDO (END TURN and any order refused till it is taken back), then for a hit; the finish comes in round 5 with "and a clean save". On the uniform screen. `FACILITY-CIRCUIT.md` §0.T.
 - **Found, not changed:** the dice roll in round 3 of battle 1, before the Crystal's dice lesson (battle 2).
-- **Verified:** `circuittutorial` (48 checks); in a real browser, battle 1 played to round 5 with a real tap on UNDO: the lines in order, MOVE UNDONE, no error. **Not verified:** on an iPad; by a person.
+- **Verified:** `circuittutorial` (48 checks); in a real browser, battle 1 played to round 5 with a real tap on UNDO: the lines in order, MOVE UNDONE, no error. Before the push 11 suites it touches, all passing; **after it the full run (commit `20776cdb`, 149 suites, 12.3 min): all passing**. **Not verified:** on an iPad; by a person.
 
 ### Build `2026-11-17wu` · branch `claude/friendly-thompson-w581x0` merged with main's `2026-11-17wt` (first stamped `wi` over `wh`, `wl` over `wj`, `wn` over `wk` and `wq` over `wp`, none of them on main) · UNDO ON THE BATTLE SCREEN
 - **The owner:** "Whenever you want to undo an action, I don't see that option available. Undo the energy that went onto a follower, that type of thing."
