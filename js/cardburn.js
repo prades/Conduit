@@ -1,0 +1,101 @@
+// BURN, AND THE THREE WAYS TO PLAY A FIRE CARD (the owner, 2026-12-26: "Another way to make [a fire] card would be like pay less energy to use it, and then it's gone forever"; "build Fire", of the
+// agent's list, docs/CARD-REDESIGN.md §6.1). A card BURNED is gone for the rest of the battle: never in the discard pile, nothing brings it back; the next battle's deck has it again.
+//   NORMAL      its full price; it goes to the discard pile
+//   CHEAP       1 energy less (never more; nothing for a card already free), and it is BURNED
+//   OVERLOADED  its full price, stronger, and it is BURNED
+// One way at a time, never both. Which cards have them, whether CHEAP is one, and what OVERLOADED does: CARD_WAYS (approved: the three ways, the cards, no CHEAP on FLASHPOINT and FEED THE FIRE.
+// HOW MUCH stronger OVERLOADED is on each: THE AGENT'S, PROVISIONAL). Fire's cards alone so far.
+//   the burn pile   a holder's `tc.gone` (ASH LEDGER's, js/cardbattle.js): energy and tactic cards out of the battle; `tc.burned`: how many of them its own side burned (NOTHING LEFT TO LOSE counts
+//                   those; a card burned off its deck by the other side's FLASHPOINT is not one of them)
+//   the way picked  `_cb.tc.way`: card id -> "cheap" or "over"; read by the cost (js/cardbattle.js cardBattleCost), by the play (_cbTcPlace) and by the hand; back to NORMAL once the card is played
+//   a robot         picks for itself (js/circuitcards.js _ccWay), by the same table
+// over: what of the card's own numbers it changes; face: its words then (js/cardface.js's markup); say: the same in a few words, on the button
+const CARD_WAYS = {
+    charge: { cheap: true, over: { mult: 1.75 }, say: "+75% damage", face: "<<This attack:>> {{+75%}} damage if it moved this round or last round." },
+    hair_trigger: { cheap: true, over: { clean: true }, say: "acts first and loses nothing", face: "<<This round:>> it acts {{first}}. Its attack loses {{nothing}}." },
+    on_a_roll: { cheap: true, over: { roll: 0.4 }, say: "+40% a knockout", face: "<<All battle:>> each knockout it makes gives its attacks {{+40%}} damage." },
+    breakthrough: { cheap: true, over: { push: 2 }, say: "pushes 2 hexes", face: "<<This attack:>> [[PUSH]] the enemy {{2 hexes}}. It steps into the hex they left." },
+    inferno_lash: { cheap: true, over: { turns: 3 }, say: "BURNING for 3 turns", face: "<<This attack:>> all fire damage. Each enemy hit is [[BURNING]] for {{3 turns}}." },
+    res_ember_forge: { cheap: true, over: { resHit: 1.5, line: "EVERY FIRE CREATURE'S ATTACKS +50% (NOT A BRAWLER'S)" }, say: "+50% damage", face: "<<Both sides:>> fire followers' attacks do {{+50%}} damage, except Brawlers'." },
+    flashpoint: { cheap: false, over: { turns: 3 }, say: "both statuses for 3 turns", face: "<<On a [[BURNING]] enemy:>> [[SHREDDED]] {{3 turns}}, fire spreads. Each burns {{1}} deck card." },
+    feed_the_fire: { cheap: false, over: { feed: [0.9, 1.3] }, say: "+90%, or +130%", face: "<<This attack:>> burn a card in your hand for {{+90%}} damage, {{+130%}} if it was a FIRE card." },
+    nothing_left_to_lose: { cheap: true, over: { pyre: 0.15, pyreMax: 0.9 }, say: "+15% each, up to +90%", face: "<<This attack:>> {{+15%}} damage for each card you have burned this battle, up to {{+90%}}." },
+};
+const CARD_WAY_WORD = { cheap: "CHEAP", over: "OVERLOADED" };
+function cardWaysOn() { return typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && cardBattleOneHand(); }
+function cardWays(id) { return cardWaysOn() && Object.prototype.hasOwnProperty.call(CARD_WAYS, id) ? CARD_WAYS[id] : null; }
+function cardWay(id) { const W = cardWays(id), T = _cb.tc, w = W && T && T.way ? T.way[id] : null; return w === "over" || (w === "cheap" && W.cheap) ? w : ""; }   // (yours: "", "cheap" or "over")
+function _cwPlanning() { return _cb.phase === "on" && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing; }
+function cardWaySet(id, way) {   // the way picked for a card of your hand; true when it changed
+    const W = cardWays(id), T = _cb.tc; if (!W || !_cwPlanning() || T.hand.indexOf(id) < 0 || (way === "cheap" && !W.cheap) || cardWay(id) === way) return false;
+    if (!T.way) T.way = {}; if (way) T.way[id] = way; else delete T.way[id]; if (_cb.ashPick && _cb.ashPick.id === id) _cb.ashPick = null; _cbRefresh(); return true;
+}
+function _cwReset(id) { if (_cb.tc && _cb.tc.way) delete _cb.tc.way[id]; }
+function cardWayCost(way, n) { return way === "cheap" ? Math.max(0, n - 1) : n; }
+// a card as it is played that way: its own table's row, with the way's numbers over it (`base`: the row it is, js/cardbattle.js _cbChanceId)
+function cardWayCard(id, way) { const C = CARD_CHANCE[id], W = C && way && Object.prototype.hasOwnProperty.call(CARD_WAYS, id) ? CARD_WAYS[id] : null; return !W ? C : Object.assign({}, C, way === "over" ? W.over : null, { base: C, way }, way === "over" ? { fx: cardFacePlain(W.face) } : null); }
+function cardWaySay(C) { return C && C.way ? " \u00b7 " + CARD_WAY_WORD[C.way] + ", BURNED" : ""; }   // (after its name in the banner and the log)
+
+// ── BURNING ──
+function _cbHolderOf(u) { return _cb.rob && _cb.foes && _cb.foes.indexOf(u) >= 0 ? _cb.rob : _cb; }   // (whose cards a creature's are: yours, or the robot's)
+function cardBurned(H) { return H && H.tc ? H.tc.burned | 0 : 0; }
+function cardBurnAdd(H, id) { const T = H.tc; (T.gone = T.gone || []).push(id); T.burned = (T.burned | 0) + 1; }   // (a card its own side burns, already out of its hand)
+function cardBurnBack(H, id) { const T = H.tc, i = (T.gone || []).lastIndexOf(id); if (i >= 0) { T.gone.splice(i, 1); T.burned = Math.max(0, (T.burned | 0) - 1); } return i >= 0; }   // (its card taken back)
+function cardBurnTop(H, n) {   // the top n cards of a deck burned, by the other side (energy or not); the cards, by name
+    if (!H || !H.en || !H.tc || H.en.gives) return []; const P = _cbPileSync(H), out = [];
+    for (let i = 0; i < n && P.length; i++) { const e = P.pop() === "e", id = e ? H.en.pool.pop() : H.tc.pool.pop(); (H.tc.gone = H.tc.gone || []).push(id); out.push(_cbDullName(e ? "energy" : "tactic", id)); }
+    return out;
+}
+function cardBurnList(H) { const o = { energy: [], tactic: [] }; for (const id of (H && H.tc && H.tc.gone) || []) (typeof tacticIs === "function" && tacticIs(id) ? o.tactic : o.energy).push(id); return o; }
+function cardIsFire(kind, id) { return kind === "energy" ? id === "fire" : typeof tacticElement === "function" && tacticElement(id) === "fire"; }
+// FLASHPOINT (js/cardbattle.js _cbModHitOne, once an attack, after its fire has spread): the top card of the other side's deck burned for each enemy of its follower's on fire
+function cardFlashBurn(source) {
+    const T = _cb.turn; if (!source || _cb.flashAt === T) return 0; _cb.flashAt = T; const mine = _cb.foes.indexOf(source) < 0, H = mine ? _cb.rob : _cb; if (!H) return 0;
+    const n = !cardWaysOn() ? 0 : _cbFoesOf(source).filter(e => e && !e.dead && e.health > 0 && e.burning > 0).length, L = cardBurnTop(H, n); if (!L.length) return 0;
+    _cbLogAdd("FLASHPOINT \u00b7 " + L.length + (L.length === 1 ? " CARD" : " CARDS") + " OF " + (mine ? H.name + "'S" : "YOUR") + " DECK BURNED \u00b7 " + L.join(", "), mine ? "you" : "foe");
+    if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: source.x, y: source.y, text: L.length + (L.length === 1 ? " CARD" : " CARDS") + " BURNED", color: "#ff8844", size: 14, life: 70, vy: -0.04 });
+    return L.length;
+}
+// what a MODIFY card's hit is multiplied by, for the card that counts the burned (NOTHING LEFT TO LOSE); js/cardbattle.js _cbModsMerge
+function cardPyreMult(C, source) { return C.pyre > 0 ? 1 + Math.min(C.pyreMax, C.pyre * cardBurned(_cbHolderOf(_cbFrom(source)))) : 1; }
+
+// ── FEED THE FIRE: the card to burn, picked ── (as ASH LEDGER's: let go on one of its follower's attacks it waits, every other card of the hand shows BURN; a tap on one burns it and the card is played.
+// Its own chip, or letting it go there again, puts it away; so does END TURN)
+function cardFeedArm(f, id, foe, on, say) {   // (js/cardbattle.js _cbTcPlace, once everything else about the card is in order)
+    const P = _cb.ashPick; if (P && P.id === id && P.f === f && P.on === on && P.round === _cb.round) { _cb.ashPick = null; return say(CARD_CHANCE[id].name + " PUT AWAY"); }
+    if (!_cb.tc.hand.some(x => x !== id && x !== "shuffle") && !_cb.en.hand.length) return say("NO OTHER CARD TO BURN");
+    _cb.ashPick = { f, round: _cb.round, id, foe, on }; say("TAP BURN ON A CARD"); return true;
+}
+function cardFeedPick(kind, id) {   // a BURN chip tapped while FEED THE FIRE waits
+    const P = _cb.ashPick; if (!P || !P.id) return false; if (P.round !== _cb.round || !_cwPlanning()) { _cb.ashPick = null; return false; }
+    if (id === P.id) { _cb.ashPick = null; _cbRefresh(); return true; }   // (its own chip: put away)
+    const L = kind === "energy" ? _cb.en.hand : _cb.tc.hand, i = L.indexOf(id); if (i < 0 || id === "shuffle") return false;
+    L.splice(i, 1); cardBurnAdd(_cb, id); _cb.ashPick = null; _cb.feeding = { kind, id, fire: cardIsFire(kind, id) }; let done = false;
+    try { done = _cbTcPlace(P.f, P.id, P.foe, P.on); } finally { _cb.feeding = null; }
+    if (!done) { cardBurnBack(_cb, id); (kind === "energy" ? _cb.en.hand : _cb.tc.hand).splice(i, 0, id); _cb.ashPick = P; _cbRefresh(); }   // (it cannot be paid without that card: the card back in its place, another may be picked)
+    return done;
+}
+function cardFeedCard(C, fed) { return !C || !C.feed || !fed ? C : Object.assign({ base: C }, C, { mult: 1 + C.feed[fed.fire ? 1 : 0], fed }); }
+function cardBurnPicking() { const P = _cb.ashPick; return P && P.round === _cb.round && _cwPlanning() ? (P.id || "ash_ledger") : ""; }   // (the card that waits for one to burn: the hand shows BURN chips, js/cardfan.js)
+
+// ── ON THE SCREEN ── the three ways as buttons at the top of the risen card's pop-out (js/cardinfo.js), and the way picked marked on the card itself (js/cardfan.js)
+function cardWaysHTML(id, f) {
+    const W = cardWays(id); if (!W || !_cwPlanning() || _cb.tc.hand.indexOf(id) < 0) return ""; const now = cardWay(id), T = _cb.tc; let n;
+    if (f) { const w = T.way && T.way[id]; if (T.way) delete T.way[id]; n = cardBattleCost(f, "chance", id); if (w) T.way[id] = w; } else n = tacticCost(id);
+    const b = (way, name, what, c, off) => '<button type="button" class="cw-b ' + (way || "normal") + (now === way ? " on" : "") + '" data-way="' + way + '" aria-pressed="' + (now === way) + '"' + (off ? " disabled" : "") + "><b>" + name + '</b><i>' + (c ? c : "FREE") + "</i><span>" + what + "</span></button>";
+    return '<div class="cw-row" role="group" aria-label="How to play it">' + b("", "NORMAL", "then to your discard pile", n) + (W.cheap ? b("cheap", "CHEAP", n > 0 ? "1 energy less, <u>card burned</u>" : "it is free already", cardWayCost("cheap", n), !(n > 0)) : "")
+        + b("over", "OVERLOAD", W.say + ", <u>card burned</u>", n) + "</div>";
+}
+function cardWaysWire(el, id) {
+    const R = el && el.querySelector ? el.querySelector(".cw-row") : null; if (!R) return;
+    R.addEventListener("click", ev => { const b = ev.target && ev.target.closest ? ev.target.closest(".cw-b") : null; if (!b || b.disabled) return; if (cardWaySet(id, b.getAttribute("data-way")) && typeof _cf !== "undefined" && _cf) { _cf.key = ""; cardBattleScreen(); } });
+}
+function cardWayFace(d, id) {   // a card of the hand drawn as it will be played: its price, its words, a mark on it
+    const w = cardWay(id); if (!w || !d.querySelector) return; d.classList.add("cf-way-" + w);
+    const g = d.querySelector(".fc-cost b"); if (g && w === "cheap") { const n = cardWayCost(w, tacticCost(id)); g.textContent = n ? String(n) : "FREE"; if (!n && g.parentNode.classList) g.parentNode.classList.add("free"); }
+    const x = d.querySelector(".fc-fx"), fc = CARD_WAYS[id].face; if (x && w === "over") x.innerHTML = typeof _cfFaceWords === "function" ? _cfFaceWords(id, fc) : cardFaceFx(fc);
+    const t = document.createElement("i"); t.className = "cf-way"; t.textContent = CARD_WAY_WORD[w]; d.appendChild(t);
+}
+function cardWayCould(f, id, live) {   // a card its follower could play CHEAP though not at its full price: shown among its cards, so CHEAP can be picked
+    const W = cardWays(id), T = _cb.tc; if (!W || !W.cheap || cardWay(id) === "cheap" || !f) return false; if (!T.way) T.way = {}; const was = T.way[id]; T.way[id] = "cheap"; try { return _cfMayPlay(f, "chance", id, live, null); } finally { if (was) T.way[id] = was; else delete T.way[id]; }
+}

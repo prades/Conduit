@@ -104,7 +104,7 @@ function measure(w, h, query) {
     });
     await check('paying: a tactic card\'s listed cost in energy cards in the deck, and one of its own element when it asks one (VIRULENCE: 2, one toxic); an energy or equip card always', () => {
         sameJ(J('(function(){ const d = __deck({ "energy:fire": 3 }); return [deckCanPay(d, "tactic:virulence"), deckCanPay(d, "tactic:seep"), deckCanPay(d, "energy:ice"), deckCanPay(d, "ember_plating")]; })()'), [false, true, true, true], 'three fire');
-        sameJ(J('(function(){ const d = __deck({ "energy:fire": 1, "energy:toxic": 1 }); return [deckCanPay(d, "tactic:virulence"), deckCanPay(d, "tactic:adrenaline")]; })()'), [true, false], 'a fire and a toxic: VIRULENCE (2), not ADRENALINE (3)');
+        sameJ(J('(function(){ const d = __deck({ "energy:fire": 1, "energy:toxic": 1 }); return [deckCanPay(d, "tactic:virulence"), deckCanPay(d, "tactic:capacitor")]; })()'), [true, false], 'a fire and a toxic: VIRULENCE (2), not CAPACITOR (3)');
         sameJ(J('(function(){ const d = __deck({ "tactic:fester": 1 }); return [deckCanPay(d, "tactic:seep"), deckCanPay(d, "tactic:block")]; })()'), [false, true], 'no energy: a card of cost 1 cannot be paid for, BLOCK (0) can');
     });
 
