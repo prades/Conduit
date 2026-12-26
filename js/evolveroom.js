@@ -313,15 +313,15 @@ function _erUltPic(form) { return form ? (typeof imgSrc === "function" ? imgSrc(
 function _erUltBox(a, form) {
     const E = EVOROOM.E; if (!E) return;
     if (!a) { E.ult.innerHTML = ""; E.ult.className = "er-ult none"; return; }
-    const pic = _erUltPic(form);
+    const pic = _erUltPic(form), gem = typeof ultGem === "function" ? ultGem(form, 50) : "";   // (its own symbol, in the glass look)
     E.ult.className = "er-ult" + (pic ? "" : " nopic");
     const n = Math.max(0, Math.min(12, a.cost | 0)), slots = n ? '<span class="er-us" role="img" aria-label="' + n + ' energy">' + '<i></i>'.repeat(n) + '</span>' : '';   // (its cost as empty slots, one an energy: the owner, "the energy should be 6 empty slots")
     const L = t => typeof DMG_LABEL !== "undefined" && DMG_LABEL[t] ? DMG_LABEL[t] : String(t).toUpperCase(), T = a.ultTypes;   // (the kind of damage it does: the owner, "Mention what type of damage the ultimate does")
     const types = !T ? '' : T.length ? '<span class="er-ty er-uty">' + T.map(t => _erTypeIcon(t) + '<em>' + _erTx(L(t)) + '</em>').join('<i>+</i>') + '</span>' : '<span class="er-ty er-uty none"><em>NO DAMAGE</em></span>';
-    E.ult.innerHTML = '<div class="er-ult-hd"><small>ULTIMATE</small>' + slots + '<b>' + _erTx(a.name) + '</b>' + types + '</div>'
+    E.ult.innerHTML = '<div class="er-ult-hd' + (gem ? ' gem' : '') + '"><small>ULTIMATE</small>' + slots + '<b>' + gem + _erTx(a.name) + '</b>' + types + '</div>'
         + (pic ? '<div class="er-ult-pic"><img alt="" decoding="async" src="' + _erTx(pic) + '"></div>' : '')
         + (a.target ? '<p class="er-tg">' + _erShapeIcon(a.shape) + _erTx(_erTargetSays(a.target)) + '</p>' : '') + (a.fx ? '<p class="er-fx">' + _erFx(a.fx) + '</p>' : '');
-    const img = E.ult.querySelector("img"); if (img) img.addEventListener("error", () => { E.ult.classList.add("nopic"); EVOROOM.wrapSig = ""; }, { once: true });   // (no picture taken yet)
+    const img = E.ult.querySelector("img"); if (img) img.addEventListener("error", () => { if (!img.isConnected) return; E.ult.classList.add("nopic"); EVOROOM.wrapSig = ""; }, { once: true });   // (no picture taken yet; one of a form already turned past says nothing about the form shown)
 }
 // WEAK and RESISTS under the pedestal: each kind of hit with its icon
 function _erWkHTML(row) {

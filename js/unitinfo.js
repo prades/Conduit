@@ -316,18 +316,18 @@ const _UI_ATTACKISH = /^(MAIN ATTACK|SPECIAL ATTACK|ALTERNATE|ULTIMATE|SIGNATURE
 // attack's). Which icon each has is the agent's, PROVISIONAL
 const _UI_GEM = { overview: ["info", "#8fe3ff"], attacks: ["swords", "#ff7a4a"], passive: ["passive", "#5ff0ff"], stats: ["stats", "#ffd84a"], LEVEL: ["up", "#4dffa6"], HEALTH: ["heart", "#ff4d6d"], POWER: ["fist", "#ff7a3d"], ACCURACY: ["aim", "#5ff0ff"], INTELLIGENCE: ["brain", "#c58bff"], NOW: ["burst", "#ffb03a"] };
 function _uiGem(k, px) { const g = _UI_GEM[k]; return g && typeof glassOn === "function" && glassOn() && typeof iconSVG === "function" ? iconSVG(g[0], g[1], px) : ""; }
-function _uiHead(h) {
+function _uiHead(h, unit) {
     const el = _uiEl("div", "ui-h", h), on = typeof glassOn === "function" && glassOn() && typeof iconSVG === "function"; if (!on) return el;
     const m = /^ATTACK STYLE \u00b7 (BRAWLER|MAGE|TECHNICIAN)/.exec(h), role = m && { BRAWLER: "brawler", MAGE: "sniper", TECHNICIAN: "camper" }[m[1]];
-    const g = role && typeof CLASS_ICON !== "undefined" ? iconSVG(CLASS_ICON[role], typeof CARD_FACE_ROLE !== "undefined" ? CARD_FACE_ROLE[role] : "#8fe3ff", 24) : /^(PASSIVE|ABILITY)/.test(h) ? _uiGem("passive", 24) : /^ULTIMATE|^SIGNATURE/.test(h) ? iconSVG("star", "#ffd84a", 24) : /^(SPECIAL|SECOND|EXTRA|ALTERNATE)/.test(h) ? iconSVG("burst", "#ffb03a", 24) : /ATTACK/.test(h) ? _uiGem("attacks", 24) : /STAT|VITAL|LEVEL/.test(h) ? _uiGem("stats", 24) : "";
+    const g = role && typeof CLASS_ICON !== "undefined" ? iconSVG(CLASS_ICON[role], typeof CARD_FACE_ROLE !== "undefined" ? CARD_FACE_ROLE[role] : "#8fe3ff", 24) : /^(PASSIVE|ABILITY)/.test(h) ? _uiGem("passive", 24) : /^ULTIMATE|^SIGNATURE/.test(h) ? (/^ULTIMATE/.test(h) && unit && typeof ultGem === "function" && ultGem(unit.evolved, 34)) || iconSVG("star", "#ffd84a", 24) : /^(SPECIAL|SECOND|EXTRA|ALTERNATE)/.test(h) ? iconSVG("burst", "#ffb03a", 24) : /ATTACK/.test(h) ? _uiGem("attacks", 24) : /STAT|VITAL|LEVEL/.test(h) ? _uiGem("stats", 24) : "";
     if (g) el.insertAdjacentHTML("afterbegin", g); return el;
 }
-function _uiRenderSections(body, secs, colour) {
+function _uiRenderSections(body, secs, colour, unit) {
     body.textContent = "";
     for (const s of secs) {
         const sec = _uiEl("div", "ui-sec" + (_UI_ATTACKISH.test(s.h) ? " ui-atk" : "") + (/^PASSIVE/.test(s.h) ? " ui-passive" : ""));
         if (_UI_ATTACKISH.test(s.h)) sec.appendChild(_uiAttackThumb(s, colour, true));
-        const tx = _uiEl("div", "ui-sectx"); tx.appendChild(_uiHead(s.h));
+        const tx = _uiEl("div", "ui-sectx"); tx.appendChild(_uiHead(s.h, unit));   // (an Ultimate's heading has its own symbol: js/party.js ultGem)
         if (s.note) tx.appendChild(_uiEl("div", "ui-note", s.note));
         if (s.choices) { const row = _uiEl("div", "ui-choices"); for (const c of s.choices) { const b = _uiEl("button", "ui-choice" + (c.on ? " on" : ""), c.label); b.addEventListener("click", ev => { ev.stopPropagation(); if (c.act) c.act(); else if (s.unit && typeof followerAltChoose === "function") followerAltChoose(s.unit, c.id); if (typeof unitInfoOpen === "function") unitInfoOpen(s.unit, "attacks"); }); row.appendChild(b); } tx.appendChild(row); }
         for (const r of s.rows || []) { const row = _uiEl("div", "ui-row"); row.appendChild(_uiEl("span", "ui-k", r[0])); row.appendChild(_uiEl("span", "ui-v", r[1])); tx.appendChild(row); }
@@ -438,7 +438,7 @@ function unitInfoShow(info, tab) {
         tabs.querySelectorAll(".ui-tab").forEach(t => { const on = t.getAttribute("data-tab") === cur; t.classList.toggle("on", on); t.setAttribute("aria-selected", on ? "true" : "false"); });
         dots.querySelectorAll(".ui-dot").forEach((d, k) => d.classList.toggle("on", ORDER[k][0] === cur));
         body.classList.remove("flip-l", "flip-r"); void body.offsetWidth; if (dir) body.classList.add(dir > 0 ? "flip-r" : "flip-l");
-        if (cur === "overview") _uiRenderOverview(body, info, pages); else _uiRenderSections(body, pages[cur], info.color);
+        if (cur === "overview") _uiRenderOverview(body, info, pages); else _uiRenderSections(body, pages[cur], info.color, info.unit);
         body.scrollTop = 0; scrollArrows(); requestAnimationFrame(scrollArrows); setTimeout(scrollArrows, 160); setTimeout(scrollArrows, 500); };
     const flip = d => { const k = ORDER.findIndex(t => t[0] === cur); show(ORDER[(k + d + ORDER.length) % ORDER.length][0], d); };
     ORDER.forEach(t => { const b = _uiEl("button", "ui-tab", t[1]), ig = _uiGem(t[0], 20); if (ig) b.insertAdjacentHTML("afterbegin", ig); b.setAttribute("data-tab", t[0]); b.setAttribute("role", "tab");
