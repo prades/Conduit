@@ -814,5 +814,8 @@ The owner, of step 5's pop-out as moved level with its block: "I like the way th
 - **Its shape:** "Like a card": an upright card of the creature, its picture on top, its name on a banner, what it holds under.
 - **The biggest thing on it:** "Its dice effect".
 - **Its buttons:** "Small emblems" (INFO and ITS DIE in a corner).
-- **Open, to ask:** whether a tap anywhere on its tile opens it (the first answer was "Tap its picture"); how the hand shows "cards that it works with"; MOVE as one of its actions (today a follower is moved by dragging its tile, `js/cardbattle.js` `cardBattleDragUnit`); the same from a tap on the follower on the map.
+- **How it opens:** "Tap anywhere on its tile": one tap picks the follower and opens its portfolio card with its attack cards ("Tap its picture" is **Superseded**).
+- **The hand while it is open:** "Show only the ones that work": the hand is only the cards that follower can use; the others slide away until the portfolio is put away. (Passed over: lifting the ones that work; only dimming the others.)
+- **MOVE:** "A MOVE card beside its attacks": its own card next to the follower's attack cards, dragged or tapped and then a hex picked; dragging the tile still works.
+- **On the battlefield:** "Same as tapping its tile": a tap on your follower in the fight picks it and opens its portfolio and its cards. (Not outside battles.)
 
