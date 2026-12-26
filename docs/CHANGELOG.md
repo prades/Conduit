@@ -33,6 +33,17 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-25
 
+### Build `2026-11-17vc` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17vb`; first stamped `uy`, not on main) · ONE DECK, ONE HAND, A DISCARD PILE
+- **The ask** (the owner): "we should have energies in the deck, and have [...] a graveyard or a discard pile, and every single time energy card is used [...] or tactic card is used, it goes into the discard pile, and we have alerts [...] no shuffle cards"; "you draw five at first, and then you draw equal to your instinct level and also you have an energy max hand size is 7".
+- **Changed:** energy cards are shuffled in with your tactic cards and drawn into your hand. Five cards at first, then your Instinct level a turn, seven at most. END TURN no longer gives energy; the energy bank is gone. Everything used goes to your discard pile. An empty deck draws nothing. No SHUFFLE card. The robots play by the same rule.
+- **New on screen:** your deck and discard pile by Instinct's gauge, with counts; the deck glows amber when it cannot fill your next draw and red when empty, with one short line. Tap the discard pile to look through it. DISCARD works on energy cards. On an upright iPad a long hand stands in two rows.
+- **Card words:** the cards that spoke of the bank speak of your hand. OVERDRAFT, CROSSCURRENT and OPEN CIRCUIT were given a new meaning without a bank (the agent's, provisional).
+- **Measured:** a 25-card deck is empty as round 8 to 12 begins (12 battles, no person playing).
+- **Not built:** anything that brings cards back; its interview is owed.
+- **Known:** the Circuit tutorial's two battles, before you have a deck, still give energy as your turn ends.
+- **Verified:** the full run on the build merged with main's `vb` (commit `cc9346c9`), 146 suites: all but `party` passed; `party` failed once (a posted follower sent at a creature: "it did not go") and passed twice when run again. Main's own `vb`, without this build, failed the same check once in two runs: the known now-and-then failure (`va` below), not this build's.
+- **Not verified:** an iPad. `DECK-ECONOMY.md`; `tests/onehand.js`.
+
 ### Build `2026-11-17ux` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17uw`) · GOLEM'S OWN RULES: CRACKED BY FORCE, SETTLED WEIGHT
 - **The ask** (the owner, 2026-12-25): "interview me about the changes that need to be made regarding golems". Answered by question boxes (`DECISION-LOG.md`, `OPEN-QUESTIONS.md`).
 - **GOLEM's row** (`js/damage.js` `DMG_SUBCLASS`; the owner: "GOLEM: cracked by force"): weak to Crushing and Earthquake, resists Piercing and Projectile. It had the Elementals' (weak to Earthquake and Projectile, resisting Slashing and Piercing), provisional, since 2026-12-24. For all six GOLEMs: Igloo Skater, Adobe, Hydra Stone, Rotshard, Stonepetal, Quillstone. **Its lean** +1 toward SP.ATK, kept by the owner.

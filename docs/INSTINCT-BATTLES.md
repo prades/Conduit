@@ -1142,6 +1142,9 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 - **Unchanged:** the Circuit tutorial's hold (no evolving from the pick to the Crystal's beat after battle 2, the owner, 2026-12-12: "Hold until the beat"), its battle 2's egg evolved by the Ice Carrier on round 2, and the Crystal's gift; the slots' game (`?instinct=off`, the capsule's) keeps level 8 (`EVOLVE_LEVEL`).
 - **Words:** every on-screen "LV 8" of evolving in the Instinct game now says any level (the energy chip's face, the roster's row, the recruit's float, the INFO page, the Infodex, the old tutorial's EVOLVE step).
 - **Tests:** `tests/energycards.js` (the rule at level 1 and 3; new AT ANY LEVEL: a GROUND egg evolves at once into the ADOBE at its level, refused in a battle under way, refused without a chip; a level 1 Brawler with a FIRE chip becomes the Quillstone at level 1), `tests/squadfly.js`, `tests/glass.js`, `tests/evolveroom.js`, `tests/facilityplay.js` revised from level 8 to any level.
+### 9.49 One hand, a discard pile, no SHUFFLE (the owner, 2026-12-25; **Implemented**, build `2026-11-17vc`)
+**Supersedes** §9.44's energy bank, §9.46's caps at the Instinct level, §9.47's opening energy and the SHUFFLE card (§2.5a, §9.37, §9.40): energy and tactic cards are one deck again, drawn into one hand of seven (five at first, then the Instinct level), everything used goes to a discard pile that is seen, an empty deck draws nothing. The rules, the readings and what is owed: `DECK-ECONOMY.md`.
+
 ## 10. Verification record
 | Check | Result | Evidence / notes |
 |---|---|---|
