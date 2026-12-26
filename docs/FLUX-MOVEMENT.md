@@ -110,7 +110,7 @@ None approved. The options in §11 are for the owner to choose from.
 
 ### 6.9 The Flux follower forms (identity)
 
-- **[code]** The flux technician's evolved form is the **GOO PROXY**, a violet goo head with two diamond-iris eyes in a spiked ring (subclass jelly; `js/evolution.js` 208–212). It is **not a saucer with legs**.
+- **[code]** The flux technician's evolved form is the **GOO PROXY**, a violet goo head with two diamond-iris eyes in a spiked ring (the lens since 2026-12-26, `GOO-PROXY-LENS.md`, a black ring round a ball of goo with one diamond eye, a DRONE; before, subclass jelly; `js/evolution.js` 208–212). It is **not a saucer with legs**.
 - The only saucer with legs is `img/evo/hauler.png`, the old flux worker (VOID HAULER), removed from the forms and, **since build `2026-11-02f`, Side Quest's look at the owner's word**. The roadmap's "The saucer-with-legs creature is the new Flux worker" (§12.3, item 9) conflicts with that unless the owner means a new design (`NEXT-PHASE-ROADMAP.md` §15).
 
 ## 7. Edge cases and failure behavior (what a build must handle)

@@ -47,7 +47,7 @@ const EQUIP_FORM_SUBCLASS = {
     dustjaw: "mollusk", adobe: "golem", dustfeeler: "spinelegged",   // THE GROUND LINE (the owner, 2026-12-12, a question box naming each creature: "DUSTJAW: Mollusk", "ADOBE: Elemental", "DUST FEELER: Spine-legged"; docs/GROUND-LINE.md §5.3)
     grindstone: "elemental", capstone: "golem", amberlash: "mollusk",   // THE ROCK LINE (the owner, 2026-12-26, a question box naming each creature; docs/ROCK-LINE.md §2 to §4)
     hydrastone: "golem", tidestrider: "spinelegged", divepod: "drone",   // THE WATER LINE (the owner, 2026-11-29, a question box: the Hydra Stone Elemental, the Tidestrider Spine-legged, the Divepod Drone; docs/WATER-LINE.md)
-    thermite: "drone", hovershell: "jelly", gooproxy: "jelly", hammerslug: "mollusk", blightspider: "spinelegged", igloo: "golem", coralcrab: "golem",   // the technicians (the CORAL CRAB, BLOOM's: Spine-legged, it was Crustacean, docs/CONVERSION.md §2; the MANTA RAY, id hovershell, a Jelly: the owner, 2026-12-24, "the manta ray should be a jelly" (it was a Mollusk since 2026-11-23, a Drone before that))
+    thermite: "drone", hovershell: "jelly", gooproxy: "drone", hammerslug: "mollusk", blightspider: "spinelegged", igloo: "golem", coralcrab: "golem",   // the technicians (the GOO PROXY a Drone since 2026-12-26, the owner, a question box: "GOO PROXY: DRONE"; it was a Jelly; docs/GOO-PROXY-LENS.md) (the CORAL CRAB, BLOOM's: Spine-legged, it was Crustacean, docs/CONVERSION.md §2; the MANTA RAY, id hovershell, a Jelly: the owner, 2026-12-24, "the manta ray should be a jelly" (it was a Mollusk since 2026-11-23, a Drone before that))
 };
 // A card's rarity, lowest first: the names are the older doc's, shown as bars lit one for each step (js/cardsui.js).
 const EQUIP_RARITIES = [

@@ -1974,7 +1974,7 @@ function drawElementEffects() {
             case "gooproxy": {
                 const d = e.on, k = Math.min(1, (e.maxLife - e.life) / 8), cy = py + TILE_H * 0.5, wob = Math.sin(frame * 0.15 + e.x) * 1.5;
                 // AS THE GOO PROXY IN GOO (js/fx3d.js goocopy; the owner's pick, 2026-11-09: "A · all its violet goo"): its own model, all of it in its violet goo, at the forms' scale, rising out of the floor as it
-                // pops out and breathing with the frog's idle, each copy a little out of step (as the blob's wobble was); no glow under it. Else the drawn blob.
+                // pops out and breathing with its own idle, each copy a little out of step (as the blob's wobble was); no glow under it. Else the drawn blob.
                 const G3 = typeof fx3dOn === "function" && fx3dOn("goocopy") && fx3dReady("goocopy") ? FX3D.pieces.goocopy : null, H3 = G3 ? (G3.ay - G3.tipY) * (typeof EVO_SCALE === "number" ? EVO_SCALE : 96 / 144) : 0;
                 if (G3) { const f3 = frame + Math.round(e.x * 23 + e.y * 11); ctx.globalAlpha = 1; fx3dDrawUpright(ctx, "goocopy", px, cy, Math.floor(((f3 % G3.loop) + G3.loop) % G3.loop / G3.loop * G3.yaws), H3, k); }
                 else {

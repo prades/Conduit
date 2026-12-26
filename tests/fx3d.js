@@ -263,12 +263,12 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f)); return [b.
     });
 
     group('PROXY SWARM\'S GOO COPIES: THE GOO PROXY IN ITS VIOLET GOO (the owner\'s pick, 2026-11-09: "Goo Proxy\'s goo copies", then "A · all its violet goo"; built in 2026-11-09ee on the preview; approved in the game, for everyone since 2026-11-09ff)');
-    check('its sheet: the frog\'s idle loop in 12 frames, one row, at the forms\' own cell (144 px, 3.4 units); its foot and top as the baker wrote; the model is the Goo Proxy\'s own (No. 853) in its goo, its glow on the floor and its light off, its diamond eyes kept', () => {
+    check('its sheet: the frog\'s idle loop in 12 frames, one row, at the forms\' own cell (144 px, 3.4 units); its foot and top as the baker wrote; the model is the Goo Proxy\'s own (No. 963, the lens, since 2026-12-26) in its goo, its glow on the floor and its light off, its diamond eyes kept', () => {
         const P = J('FX3D.pieces.goocopy'), meta = JSON.parse(rd('design/effects/out/goocopy.json'));
         same(P.sheet, 'img/fx/goocopy.png', 'the sheet'); same(pngSize(P.sheet).join('x'), (P.cell * P.yaws) + 'x' + P.cell, 'the sheet\'s size'); same(JSON.stringify([P.cell, P.yaws, P.upright, P.copy]), '[144,12,true,true]', 'the table');
         same(JSON.stringify([meta.cell, meta.yaws, meta.pitches, meta.upright, meta.unitsPerCell]), JSON.stringify([P.cell, P.yaws, P.pitches, true, 3.4]), 'the baker\'s record and the game\'s table');
         ok(Math.abs(meta.anchor.x - P.ax) < 0.01 && Math.abs(meta.anchor.y - P.ay) < 0.01 && Math.abs(meta.tipY - P.tipY) < 0.01, 'its foot or its top: ' + JSON.stringify([meta.anchor, meta.tipY]));
-        const b = rd('design/effects/bake_fx.js'); ok(/goocopy: \{ form: 853, color: '#9933ff', copy: true, skin: 'goo',/.test(b), 'not a goo copy of the Goo Proxy (No. 853)');
+        const b = rd('design/effects/bake_fx.js'); ok(/goocopy: \{ form: 963, color: '#9933ff', copy: true, skin: 'goo',/.test(b), 'not a goo copy of the Goo Proxy (No. 963)');
         ok(/if \(m\.blending === T\.AdditiveBlending\) \{ o\.visible = false; return; \}/.test(b) && /if \(m\.vertexColors\) return;/.test(b) && /o\.material = goo; \}\);/.test(b), 'its glow is not off, its eyes not kept, or it is not recast in goo');
         ok(Math.abs(P.loop - Math.round(2 * Math.PI / 1.6 * 60)) <= 1, 'its loop is not the frog\'s idle (2 pi / 1.6 s): ' + P.loop);
     });

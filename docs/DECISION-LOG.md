@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-26 — GOO PROXY the lens, and a DRONE
+- **Decision** (the owner): of nine drafts, "GOO PROXY: 1, the Lens"; its species, "GOO PROXY: DRONE" (it was a JELLY); the lens "refracting a crystal that can't be seen. It's like another dimension", no fans; of four characters, THE LITTLE ONES: "That one looks super cool."
+- **Why a DRONE:** the species with the fewest forms (the owner: "Check to see what types of species we need").
+- **Replaces:** the frog (No. 853) and its species of the owner's roster chart. Built in `2026-11-17wp`, `GOO-PROXY-LENS.md`.
+
 ### 2026-12-26 — SUDS a submarine, DIVEPOD a sleek turtle
 - **Context:** the owner: "suds is the scariest thing I've ever seen in my life"; "Dive Pod needs a new, cuter look. He looks kind of generic."
 - **Decision (the owner's):** SUDS the yellow submarine ("Like the first direction"); DIVEPOD "more sleek like an apple product", then the turtle, of ten ("Okay, I like that turtle. Let's go with it."); its water jet fired forward, its body tilted ("I think he should tilt his body and launch that attack forward"), and straight at the enemy ("Needs to shoot more directly"). *Supersedes* the white pod of 2026-11-29 and its jet from the bubble hole.
