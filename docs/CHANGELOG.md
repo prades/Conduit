@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Not stamped · branch `claude/element-chart` (over main's `2026-11-17wx`) · NO RECAP OVER THE BATTLE AFTER A ROUND
+- **The ask** (the owner, 2026-12-26): "the battle log after each round. It looks like it shows up on the right side and blocks a whole bunch of the UI"; of three ways, by question box: "RECAP: into BATTLE LOG".
+- **Changed**, on the uniform battle screen only: the ROUND RECAP panel no longer opens after a round (it stood over the enemy's blocks, UNDO, FORFEIT and END TURN until CONTINUE was tapped). What happened is in BATTLE LOG, top left, on a tap. The captions while a round plays stay; their button SKIP TO RECAP is SKIP TO END there (the word the agent's). No rule changed.
+- `js/cardbattle.js` (`_cbReadRecap`), `tests/uniform.js`; `CARD-BATTLES.md` §2.100, `UI-STYLE.md`.
+- **Verified:** a round played in a real browser at 1180 × 820, seen before and after; the suites named in the build's entry once stamped. **Not verified:** on a real iPad.
+
 ### Build `2026-11-17wx` · branch `claude/element-chart` (over main's `2026-11-17ww`) · PHASE FIELD'S OWN CARD PICTURE
 - **The ask** (the owner): "Draw the PHASE FIELD card and show me first"; shown it by itself and in the frame: "Push it good".
 - **Changed:** GOO PROXY's PHASE FIELD card has its own picture (`img/cards/attack/gooproxy_phase_field.png`, `js/cardbattle.js` `CARD_BATTLE_ART`; `ATTACK-CARD-ART.md`): the seven hexes of its field lit on the floor in the ring of crystals, two of its little ones pouring light on them. It borrowed PHASE SWAP's, which keeps its own. A look only.

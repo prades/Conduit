@@ -767,6 +767,7 @@ The owner: "Interview me about each of these edits that you made. I like some of
 - **Which blocks have a pop-out:** "Followers and enemy creatures" only (not your energy, not YOU or the robot; the log's and the two emblems' are the owner's own, above).
 - **When END TURN asks:** "If all the moves have been conducted, then the [END TURN] button should expand" (heard as "the intern button"): an emblem while followers still have moves, the whole button once every move is made.
 - **The log:** "One BATTLE LOG block": labelled, showing the latest line; a tap pops the recent lines out. The separate button goes.
+- **After a round** (the owner, 2026-12-26: "RECAP: into BATTLE LOG"): nothing opens by itself; the round's events are in BATTLE LOG.
 - **Health on a block:** "Bar only"; the numbers in the pop-out.
 - **The die's roll on a block:** "It's very important that the player is able to see the name of the rolls face and be able to click to see more information about what it does and maybe have like a simplified little symbol language that could shorthand the effects on the main screen". So: the face's name on the block, its effect in a shorthand of small symbols beside it, the full words in the pop-out. The symbols are to be drafted for the owner (nothing decided).
 

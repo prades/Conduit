@@ -12,6 +12,10 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-26 — After a round nothing opens by itself: the recap is BATTLE LOG's
+- **Decision** (the owner, of the ROUND RECAP panel: it "blocks a whole bunch of the UI"): "RECAP: into BATTLE LOG". Passed over: a short recap on the left; one line that fades.
+- **Supersedes**, on the uniform battle screen, the end-of-round recap of 2026-12-22 (`CARD-BATTLES.md` §2.100). **Where:** `UI-STYLE.md`; `CHANGELOG.md`.
+
 ### 2026-12-26 — GOO PROXY the lens, and a DRONE
 - **Decision** (the owner): of nine drafts, "GOO PROXY: 1, the Lens"; its species, "GOO PROXY: DRONE" (it was a JELLY); the lens "refracting a crystal that can't be seen. It's like another dimension", no fans; of four characters, THE LITTLE ONES: "That one looks super cool."
 - **Why a DRONE:** the species with the fewest forms (the owner: "Check to see what types of species we need").
