@@ -4,6 +4,20 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17xb` · branch `claude/friendly-thompson-w581x0`, over main's `2026-11-17xa` · CARDS EASIER TO READ, AND SELECT ANOTHER (the battle screen)
+- **The owner:** "I don't like how the energy requirement on the cards at the top is cluttered, and the X on the card doesn't look like it belongs to the card"; "I'm talking about the roster card pop-up. It needs a way to back out of that and all the selected cards. Or viewed cards within that creature's filter"; "Like right here, it should be like view another creature or select another or return something easy to understand" (the corner left of the card's foot circled).
+- **One price a card,** in its gem: the floating `2 ENERGY · 1 FROM HAND` tab is gone; the gem is dark with a red rim when the follower picked cannot pay, and the card risen says NEEDS 2 MORE.
+- **Fixed with it:** a class's card shows what the follower picked would pay (HEAVY BLOW read FREE with a Mage picked, though it cost 3). No rule changed.
+- **DISCARD is part of the card you tapped,** its foot; no row of crosses over the hand. KEEP, BURN and PUT AWAY are on the card itself too.
+- **SELECT ANOTHER** in the corner left of a creature's card: one tap puts the card, its attacks and its cards away and brings your roster and whole hand back; VIEW ANOTHER on an enemy's. The small list emblem that did it is gone.
+- Only the uniform battle screen (the players'). `js/battleui.js` (`uniCardPrice`, `uniBack`), `js/cardfan.js`, `game.html`; `tests/uniform.js`, `tests/burn.js`; `UI-STYLE.md`. The look, both wordings and VIEW ANOTHER are the agent's, PROVISIONAL.
+
+### Build `2026-11-17xb` · branch `claude/friendly-thompson-w581x0`, over main's `2026-11-17xa` · ROTSHARD'S DIRT LIES FLAT
+- **The owner:** "I really don't like how Rotshard looks like he's tilted. He's supposed to be tilted, but the little thing on the ground, which is like the dirt around him, should be flat."
+- **The dirt round his foot lies flat on the floor** and only his crystal leans; it hung on the crystal's own lean before. The crystal is set a little deeper (0.12 of a unit; the agent's), so its foot stays in the dirt however far it tips. His ROTTEN DECOY, the same model in black, has it too.
+- `design/evolutions/forms5.js` (No. 945's `flat`; the older numbers bake as they were); made again from it: `dist/view3d.js`, `img/evo/rotshard.png`, `js/evopack.js`, his catalog picture and his Ultimate's. Before and after: `design/evolutions/rotshard-flat-dirt.jpg`.
+- **His ROTTEN DECOY card's picture has the same correction**, approved by the owner (2026-12-26, by question box: "ROTSHARD: yes, body and card"; `ATTACK-CARD-ART.md` §4). A look only: no rule changed.
+
 ### Build `2026-11-17xa` · branch `claude/zen-cerf-3m8mq5` (merged with main's `2026-11-17wx`; first stamped `wu`, `wv` and `wy`, none of them on main as this; on main, the owner, 2026-12-26: "Push it once the tests pass") · TOXIC CARDS REDONE: DUMP AND REFILL
 - **The owner:** "build Toxic", of the agent's draft (`CARD-REDESIGN.md` §6.2).
 - **DUMP:** the top card of the enemy's deck goes to their discard pile, named in the log. An empty deck loses nobody the battle.
@@ -36,7 +50,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **With `wk`'s Fire cards:** a card played CHEAP or OVERLOADED, or burned by FEED THE FIRE, comes back out of the burn pile when you UNDO; pressed while FEED THE FIRE or ASH LEDGER waits for a card to burn, UNDO puts it away (`tests/burn.js`).
 - Only the uniform battle screen (the players') has any of it; the screen before it plays as it did. No save changed.
 - `js/cardbattle.js`, `js/battleui.js`, `js/cardfan.js`, `js/cubeoptions.js`, `game.html`; `tests/cardbattle.js`, `tests/uniform.js`; `INSTINCT-BATTLES.md` §9.19b, `UI-STYLE.md`, `DECK-ECONOMY.md` §5b.
-- **Verified:** on main, the owner: "Yes, put it live" (once the full run passes). The full run over main's `wk` (150 suites, 19.4 min) and again over `wp` (149 suites, 19.2 min), all passing; then merged with main's `ws` and `wt` (the Carriers quiet in the tutorial, a card picture) and the 17 suites the merge touches, all passing; the full run on `wu` itself after the push (recorded below when done). **Not verified:** on a real iPad; by a person playing a whole battle with it.
+- **Verified:** on main, the owner: "Yes, put it live" (once the full run passes). The full run over main's `wk` (150 suites, 19.4 min) and again over `wp` (149 suites, 19.2 min), all passing; then merged with main's `ws` and `wt` (the Carriers quiet in the tutorial, a card picture) and the 17 suites the merge touches, all passing; the full run on `wu` itself after the push (149 suites, 26.7 min on a busy machine), all passing. **Not verified:** on a real iPad; by a person playing a whole battle with it.
 
 ### Build `2026-11-17wt` · branch `claude/element-chart` (over main's `2026-11-17ws`) · GOO PROXY'S CARD, THE LENS
 - **The ask** (the owner): "Draw his new attack card and show me first"; shown it by itself and in the frame: "Yes, push the new PHASE SWAP card".

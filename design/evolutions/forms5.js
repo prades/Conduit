@@ -159,11 +159,11 @@ function slurryMound(r, h, seed) {   // slurry heaped up round the crystal's foo
 function eatenCrystal(r, h, tip, reach) { return corroded(r, h, tip, 1.0, M.crystal, reach); }
 function _eatenDesign(opts) {
   const g = G(), b = G(); g.add(b); const R = opts.R || 1.0, pool = slurryPool(R, opts.seed, 1); b.add(pool);
-  const piv = G(); piv.position.set(0, 0.08, 0); piv.rotation.set(opts.tx, 0, opts.tz); b.add(piv);   // tilts about the point where it goes into the pool
+  const piv = G(); piv.position.set(0, opts.flat ? -0.04 : 0.08, 0); piv.rotation.set(opts.tx, 0, opts.tz); b.add(piv);   // tilts about the point where it goes into the pool
   const cr = eatenCrystal(0.34, opts.h, 0.55, opts.reach); cr.position.y = opts.h / 2 + opts.up; piv.add(cr);
   const cg = glowSprite(0.85); cg.position.y = opts.h * 0.7 + opts.up; piv.add(cg);
   const sh = shellShard(0.8, 0.32, 0.05); sh.position.set(-0.05, opts.h * 0.8 + opts.up, 0.28); sh.rotation.set(0.5, 0.25, 0.3); piv.add(sh);   // the one old-shell shard, in the clean half
-  const mound = slurryMound(0.55, 0.32, opts.seed * 10); mound.position.y = 0.0; piv.add(mound);
+  const mound = slurryMound(0.55, 0.32, opts.seed * 10); mound.position.y = 0.0; (opts.flat ? b : piv).add(mound);   // (opts.flat, No. 945: the dirt lies flat on the floor and only the crystal leans, set a little deeper so its foot stays in the dirt however far it tips; the older numbers bake as they were)
   const bits = []; for (let i = 0; i < (opts.bits || 0); i++) { const c = eatenCrystal(0.07 + 0.02 * i, 0.18, 0.1, 0.6); b.add(c); bits.push(c); }
   // (opts.split, No. 944: the Rotshard's ROTTEN DECOY: a second black crystal, two crossed plates of the old black shell, grows out of the pool beside it over the wind-up and breaks free at the release (v: { split, go }))
   const sp = opts.split ? G() : null; if (sp) { sp.visible = false; b.add(sp); const a1 = shellShard(1.3, 0.52, 0.09), a2 = shellShard(1.1, 0.44, 0.09); a2.rotation.y = PI / 2; sp.add(a1); sp.add(a2); }
@@ -188,6 +188,6 @@ fx(944, "The ROTSHARD's split: No. 101 with a second black crystal growing out o
 // 945 · THE ROTSHARD's SOUL BLOB (the owner, 2026-11-12, of its CORRODE SHOT: "the corrode shot should look like a shocking soul blob that hits the target"; "Crackling with neon, bright neon green, but no gradient just
 // highlighter color"; "Yes, a little" for its body moving): No. 944 with a third extra block, columns 24-31: over the shot's quick wind-up (12 frames) the crystal tips towards the enemy and a blob of the crystal's own flat green gathers
 // at its tip with sparks snapping off it (cells 0-5), the shot goes (6: the crystal kicks back, the blob gone) and it settles (7). The blob that flies and splats is the game's own.
-fx(945, "The ROTSHARD's soul blob: No. 944 with its crystal tipping towards the enemy and a flat blob of the crystal's own green gathering at its tip with sparks (its CORRODE SHOT; the sheet's third block).", () => _eatenDesign({ seed: 2.0, h: 1.5, up: 0.25, reach: 0.5, tx: -0.12, tz: -0.35, R: 0.8, split: true, spit: true }));
+fx(945, "The ROTSHARD's soul blob: No. 944 with its crystal tipping towards the enemy and a flat blob of the crystal's own green gathering at its tip with sparks (its CORRODE SHOT; the sheet's third block).", () => _eatenDesign({ seed: 2.0, h: 1.5, up: 0.25, reach: 0.5, tx: -0.12, tz: -0.35, R: 0.8, split: true, spit: true, flat: true }));   // (flat: the owner, 2026-12-26: "He's supposed to be tilted, but the little thing on the ground, which is like the dirt around him, should be flat.")
 fx(102, "Eaten crystal, toppling.", () => _eatenDesign({ seed: 1.1, h: 1.6, up: 0.1, reach: 0.9, tx: -0.25, tz: -0.65 }));
 fx(103, "Eaten crystal, shedding bits.", () => _eatenDesign({ seed: 3.3, h: 1.4, up: 0.2, reach: 0.7, tx: 0.1, tz: -0.25, bits: 3, R: 0.8 }));

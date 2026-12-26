@@ -160,6 +160,9 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## Card tops, DISCARD and SELECT ANOTHER on the battle screen (2026-12-26, build `2026-11-17xb`; `UI-STYLE.md`)
+The agent's, PROVISIONAL, for the owner to keep or change: DISCARD shown only on the card you tapped, as its foot; the dark gem with a red rim for a price that cannot be paid, and NEEDS 2 MORE; the wording SELECT ANOTHER (the owner offered "view another creature or select another or return"); VIEW ANOTHER on an enemy's card, right of its top.
+
 ## UNDO on the battle screen (2026-12-26, build `2026-11-17wu`; `INSTINCT-BATTLES.md` §9.19b)
 1. A card that does its work the moment it is played (a TEAM card, PACE TRADE, ASH LEDGER, a cube option) stays when you UNDO: the agent's, provisional. Should any of them be undoable?
 2. What comes back with an undone order (one aimed at it or its hex, a MOVE onto or through a hex it stays on, energy it lent, its FIELD RIG's price): the agent's reading of "interacted with that follower or moved in their spot", provisional.
