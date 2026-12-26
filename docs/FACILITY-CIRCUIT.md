@@ -295,6 +295,68 @@ The owner, 2026-12-05: "we're going to seriously need to do some character devel
 
 **Not decided (open, `OPEN-QUESTIONS.md`):** the tournament levels beyond beginner and expert, and what opens each; what a tournament's own rules can be (examples to be drafted for approval); the other cubes' and bosses' names and personalities; how the tutorial now runs, step by step (a script to be drafted for approval); what becomes of the facility's rooms, the power network, the creatures and the sewer in the new story; whether wild creatures are still fought, and why.
 
+### 0.T THE TUTORIAL'S REDESIGN (the owner, 2026-12-26; **Open: an audit and an interview, nothing decided, nothing built**)
+The owner, told that the first lesson names a card that is not in sight on the uniform battle screen until a follower is picked: "Yeah, we're gonna need to redesign the tutorial so and make sure it incorporates some new features that card battles have evolved into."
+
+**What the tutorial teaches today** (`js/circuittutorial.js` `CIRCUIT_TUTORIAL`; build `2026-11-17wf`): the opening and the three (one picks you); **battle 1**, Toasty, 1 egg against 1, locked steps: MOVE, then BASIC ATTACK ("Every follower does one thing a turn"), then an energy card dragged onto your follower, then its second attack, then free; a gift egg, its class your choice; **battle 2**, the ice Carrier, 2 against 2: an order for each follower, then END TURN, and the Carrier's egg evolves by an energy card; a second egg; your first follower's evolution; **then** the pick of a starter deck, the last thing. No Instinct step, no dice, no tactic card: the two battles are fought before you have a deck.
+
+**What is no longer true or no longer fits** (inspected in the code, 2026-12-26):
+- "drag MOVE onto a lit hex": on the uniform screen the MOVE card is in sight only once you have tapped your follower, and the tutorial does not pick it for you (the owner: "You get to pick it").
+- "or at the end of your turn it goes on its own to a follower that can use it": energy no longer goes on its own in the players' game (`js/cardbattle.js` `_cbEnAuto` runs only without the deck rules).
+- "Energy pays for attacks": it also pays for tactic cards, from the hand, then the bank, then the follower's own (`DECK-ECONOMY.md` §5b).
+- The hints name things by the old screen ("DRAG THE ENERGY CARD ONTO YOUR FOLLOWER" is still right; nothing says the hand stands in sets, or what the strip on your tile is).
+
+**What card battles have that the tutorial never shows:** picking a follower and its player card (its health, its weak and resists, its energy bar with a mark at each attack's price, the DIE, 2ND and ULT tabs); the hand in sets under brackets; energy cards in the hand, the bank as storage on your tile and the bank paying; your deck's tactic cards (MODIFY, ACTION, ACT TWICE, TEAM), the draw (five, then your Instinct level, seven at most), the deck and discard pile, DISCARD; BLOCK; the dice (from round 3) and their effect marks; Instinct and its levels; END TURN's question when followers still have a move; robots that talk first (main's `2026-11-17vz`).
+
+**The interview** (by question box; answers recorded here as they come):
+- **What to teach:** all four picked: "Picking a follower + its player card", "Energy: hand, bank and costs", "Your deck: tactic cards", "Dice, Instinct and effect marks".
+- **Cards in the tutorial:** "Lend a small teaching deck": the Crystal lends a few fixed cards for a tutorial battle; the real starter deck is still picked at the end. (Passed over: picking the starter deck earlier; a third battle; no cards in the tutorial.)
+- **How guided:** "Locked in battle 1, freer after": battle 1 one action at a time; later lessons give a goal.
+- **The words**, in the owner's own: "You need to mega Cook on authoring this or these creatures also, I noticed that the button that gives back the followers energy to the hand and the card actions and stuff that's missing. Maybe you can write a tutorial about how you fudged up and you need to undo a move." Read as: the agent writes the lines, with care; **a lesson on undoing a move** (the idea the owner's); the take-back button is missing on the uniform screen (a fault: **another agent is building the undo button**, the owner, the same day: "I've got another agent doing the undo button"; this session does not touch it). "or these creatures also": not understood, **to ask**.
+
+**THE AGENT'S DRAFT of the redesigned tutorial, for the owner's approval (PROVISIONAL throughout: the order of lessons, the lent cards, every line; nothing built).** Kept from today: the opening, the three, the two Carriers and their eggs, the gift eggs, the evolution after battle 2, the starter deck's pick last; you cannot lose a lesson match; the robots speak only in beeps and short readouts; the Crystal a grand showman, warm, a fan of you.
+
+*Battle 1, Toasty, one against one: locked, one action at a time.*
+| # | The lesson | What you do | The Crystal (draft) |
+|---|---|---|---|
+| 1 | PICK | tap your follower (its tile, or it on the floor) | "First rule of my stage: nobody moves until you point. Tap your follower!" |
+| 2 | ITS CARD | its player card is up; nothing to do but look, then tap the floor to go on | "There! Its card. Health up top, and that bar along the bottom is its energy. Remember that bar." |
+| 3 | MOVE | drag MOVE onto a lit hex, END TURN | "Now drag MOVE onto a lit hex and close in on that egg. Then END TURN." |
+| 4 | ATTACK | drag its basic attack onto the egg | "Closer! Drag {BASIC} onto the egg. One thing a turn for each follower: move, attack or play a card." |
+| 5 | ENERGY | drag the energy card onto your follower (or its card) | "See the card under ENERGY in your hand? Drag it onto your follower and watch its bar." |
+| 6 | THE MARKS | the bar has reached its 2ND mark; drag its second attack onto the egg | "The bar hit the 2ND mark! That attack is paid for. Drag {SECOND} onto the egg!" |
+| 7 | UNDO (the owner's idea) | you are told to order MOVE away from the egg, then to take it back with the undo button and attack instead | "Now MOVE it back a hex. ...No, no, NO, what am I saying, the crowd wants a hit! Take that back: tap {UNDO}." then "Good as new. Everything you order can be taken back until you END TURN. Now hit it!" |
+| 8 | FREE | finish the egg | "Move, attack, energy, and a clean save. That's a match! Finish it!" |
+
+*Battle 2, the ice Carrier, two against two: a goal each time, nothing locked but the goal's own card; the Crystal lends a teaching deck.*
+| # | The lesson | The goal | The Crystal (draft) |
+|---|---|---|---|
+| 9 | TWO ORDERS | an order for each follower, then END TURN | "Two followers, two orders. Pick one, give it a card; pick the other, give it a card. Then END TURN and watch them go." |
+| 10 | THE LENT CARDS | play one of the lent tactic cards onto an attack | "A gift for the show: a few cards from my own sleeve. See MODIFY in your hand? Drop one on an attack and it hits like it means it." |
+| 11 | THE SETS | tap a bracket over the hand | "Crowded hand? Tap a name above your cards, ATTACKS, MODIFY, ENERGY, and it shows only those. Tap again for all of them." |
+| 12 | THE BANK | drag an energy card onto the bank on your tile | "Full hand, nowhere to draw? Drag an energy card onto the bank on your tile. It waits there, it still pays, and your hand has room again." |
+| 13 | (the Carrier's egg evolves: as today) | watch | "Watch that egg! One energy card, and it evolves. Your turn comes after this match." (kept, approved 2026-12-12) |
+| 14 | THE DICE | round 3: every die rolls; open your follower's card and tap DIE | "Round three! Every creature rolls its die. Open your follower's card and tap DIE: that's what the roll gives it, until the next one." |
+| 15 | INSTINCT | no action: said when your Instinct first goes up, or at round 3 if it has not | "Feel that? Press forward and your Instinct climbs. Higher Instinct: more cards each turn, and a bigger bank." |
+| 16 | FINISH | knock out the Carrier's eggs | "Now finish the match! Give my crowd a knockout!" (kept) |
+
+*The strip's hints (draft):* TAP YOUR FOLLOWER · DRAG MOVE ONTO A LIT HEX · END TURN · DRAG {BASIC} ONTO THE EGG · DRAG THE ENERGY CARD ONTO YOUR FOLLOWER · DRAG {SECOND} ONTO THE EGG · TAKE IT BACK: TAP {UNDO} · AN ORDER FOR EACH FOLLOWER · END TURN · DROP A MODIFY CARD ON AN ATTACK · TAP A NAME ABOVE YOUR HAND · DRAG ENERGY ONTO YOUR BANK · OPEN ITS CARD · TAP DIE · KNOCK OUT THE EGGS.
+
+*The lent teaching deck (draft; cards the game has, none new):* HEAVY BLOW and GUARD BREAK (MODIFY, on an attack), PERFECT BLOCK (MODIFY, on a BLOCK), FOCUS (ACTION), and energy of your two followers' elements; given back after battle 2. Which cards: **the owner's to pick**.
+
+**Open, for the owner:** the lessons' order and whether any is too much for a first match; the lent cards; what "{UNDO}" is called and where it stands (the other agent's button); whether the dice may roll in a lesson match (today a lesson match has no opening roll); whether BLOCK, the weak and resists row, the discard pile and DISCARD, the Ultimate and TEAM cards get a lesson or are left to be found; what "or these creatures also" meant.
+
+**APPROVED** (the owner, 2026-12-26, of the draft above, the sixteen lessons, their lines and the lent cards: "Looks good"; the undo button's name: "Called undo"). Left unanswered, so kept as drafted: the lessons' order and number; nothing more gets a lesson (BLOCK, the weak and resists row, the discard pile, the Ultimate and TEAM cards are left to be found); "or these creatures also" still not understood.
+
+**BUILT, battle 1's lessons 1 to 6 and 8** (build `2026-11-17wh`, branch `claude/start-game-project-HSh7Z`, **on main** since the owner's "Push it", 2026-12-26; `js/circuittutorial.js` `lessons.lines`, `_ctLPickFirst`, `circuitTutorialLessonPicked`; `js/battleui.js` `_uniPortfolio` tells it of a pick; `tests/circuittutorial.js`):
+- **1 PICK and 2 ITS CARD**, on the uniform battle screen only: round 1 opens with the Crystal's pick line and the strip TAP YOUR FOLLOWER, and any order is refused ("◆ FIRST: TAP YOUR FOLLOWER") until you have tapped your follower; tapped, the asking line goes, its card's line is said, then MOVE's, and the strip is MOVE's. (On the screen before it the round opens on MOVE as before.) Lesson 2 asks for no tap of its own (the draft's "then tap the floor to go on" is the talking box's own tap).
+- **3 MOVE, 4 ATTACK, 5 ENERGY, 8 FREE**: the approved lines, {BASIC} and {SECOND} the follower's own attacks' names.
+- **6 THE MARKS, a fact found while building, and the agent's line in its place (to approve):** the tutorial's first follower is not evolved, so its second attack costs no energy and its energy bar has no 2ND mark; the approved line ("The bar hit the 2ND mark! That attack is paid for.") would be untrue of it. It is said only of a follower whose second attack costs energy; for the tutorial's follower the Crystal says, **THE AGENT'S, PROVISIONAL:** "That's energy, riding on your follower. Once it evolves, its strong attacks will cost it. For now they're free: drag {SECOND} onto the egg!"
+- **7 UNDO: not built.** It waits on the undo button (another agent's work; its name UNDO). Its two lines are kept in the code for it. Until then lesson 8's line is said without "and a clean save" ("Move, attack, energy. That's a match! Finish it!", the agent's cut).
+- **Not changed:** battle 2 (lessons 9 to 16 not built: the lent deck, the sets, the bank, the dice, Instinct); Toasty speaks a line of his own as the match opens (main's `2026-11-17vz`, robots that talk first), before the Crystal's.
+
+**Superseded:** the lessons' lines of 2026-12-12 (`js/circuittutorial.js` `lessons.lines`: move, attack, energy, energyThen, free, plan), of which "energy" says a thing no longer true.
+
 ## 1. Intent
 The owner, 2026-12-04: **"I kind of want to make my game kind of like Yu-Gi-Oh! Battle City, where inside the facility you can go and battle different things to power up and earn packs and powerful cards. And I want to just make this part of the tutorial. So see if you can figure out a way to integrate this new understanding of the cards and fighting dynamics within the facility."**
 

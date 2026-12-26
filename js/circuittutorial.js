@@ -74,15 +74,26 @@ const CIRCUIT_TUTORIAL = {
     // robot's readouts over its head: the owner, 2026-12-05, "the robot speaks only in beeps and short readouts") are the agent's, PROVISIONAL.
     lessons: {
         lines: {
-            move: "Lesson one: drag MOVE onto a lit hex and step toward that egg. Then END TURN.",
-            attack: "Closer! Now drag its BASIC ATTACK onto the egg. Every follower does one thing a turn: move, attack or play a card.",
-            energy: "See that card in your hand? That's energy. Drag it onto your follower, or at the end of your turn it goes on its own to a follower that can use it. Energy pays for attacks, and the strong ones cost more.",
-            energyThen: "Now drag {SECOND} onto the egg.",
-            free: "Move, attack, energy: that's a match! Now finish it, the crowd is waiting.",
+            // THE REDESIGN, BATTLE 1 (the owner, 2026-12-26, of the agent's draft of sixteen lessons, FACILITY-CIRCUIT.md 0.T: "Looks good"; the undo button "Called undo"). {BASIC} and {SECOND}: the
+            // follower's own attacks' names. pick and card: on the uniform battle screen only, where a follower's cards come up when you pick it (the owner: "You get to pick it").
+            pick: "First rule of my stage: nobody moves until you point. Tap your follower!",
+            card: "There! Its card. Health up top, and that bar along the bottom is its energy. Remember that bar.",
+            move: "Now drag MOVE onto a lit hex and close in on that egg. Then END TURN.",
+            attack: "Closer! Drag {BASIC} onto the egg. One thing a turn for each follower: move, attack or play a card.",
+            energy: "See the card under ENERGY in your hand? Drag it onto your follower and watch its bar.",
+            energyThen: "The bar hit the 2ND mark! That attack is paid for. Drag {SECOND} onto the egg!",
+            // (NOT THE OWNER'S: the approved line above is true only of a follower whose second attack costs energy. The tutorial's first follower is not evolved: its second attack is free and
+            // its bar has no mark (found 2026-12-26). For it, this line, THE AGENT'S, PROVISIONAL, to approve)
+            energyThenFree: "That's energy, riding on your follower. Once it evolves, its strong attacks will cost it. For now they're free: drag {SECOND} onto the egg!",
+            // (lesson 7, UNDO: not built: it waits on the undo button, another agent's work; its lines kept here for it)
+            undo: "Now MOVE it back a hex. ...No, no, NO, what am I saying, the crowd wants a hit! Take that back: tap UNDO.",
+            undoDone: "Good as new. Everything you order can be taken back until you END TURN. Now hit it!",
+            free: "Move, attack, energy, and a clean save. That's a match! Finish it!",
+            freeNoUndo: "Move, attack, energy. That's a match! Finish it!",   // (till lesson 7 is built: no "clean save" to speak of; the agent's cut of the approved line)
             plan: "Two followers, two orders. Give each one a card, then END TURN: they play out in the order you gave them.",
             finish: "Now finish the match! Give my crowd a knockout!",
         },
-        hints: { move: "DRAG MOVE ONTO A LIT HEX · END TURN", attack: "DRAG BASIC ATTACK ONTO THE EGG", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "NOW DRAG {SECOND} ONTO THE EGG",
+        hints: { pick: "TAP YOUR FOLLOWER", move: "DRAG MOVE ONTO A LIT HEX · END TURN", attack: "DRAG {BASIC} ONTO THE EGG", undo: "TAKE IT BACK: TAP UNDO", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "NOW DRAG {SECOND} ONTO THE EGG",
             plan: "AN ORDER FOR EACH FOLLOWER · END TURN", wait: "PLAN YOUR TURN · AN ORDER FOR EACH",
             finish: "KNOCK OUT TOASTY'S EGGS" },
         beeps: { start: "READY · CHALLENGER DETECTED", evolve: "◆ ENERGY · EVOLVE", lost: "0:00 · I'M DONE" },   // (WHIRR · FULL POWER, BEEP? and ...BEEP? went with the freeze and the coaching, 2026-12-12)
@@ -583,7 +594,7 @@ function _ctLX() { return CIRCUIT_TUTORIAL.lessons; }
 function circuitTutorialLesson() { const L = _ct.lesson; return L ? { match: L.match, step: L.step, round: L.round, evolved: L.evolved || 0, done: L.done.slice(), released: !!L.released, hint: L.hint, beeps: L.beeps.slice() } : null; }
 function circuitTutorialLessonHint() { return _ct.lesson ? _ct.lesson.hint : ""; }
 function _ctLName(f) { return typeof unitTypeLabel === "function" && f ? String(unitTypeLabel(f)) : "FOLLOWER"; }
-function _ctLFill(t, f) { const sq = _ctLSquad(), g = f || sq[0], sec = g && typeof cardBattleCards === "function" ? (cardBattleCards(g).find(c => c.kind === "move") || {}).name : null; return String(t).replace(/\{NAME\}/g, _ctLName(g)).replace(/\{SECOND\}/g, sec || "ITS SECOND ATTACK"); }
+function _ctLFill(t, f) { const sq = _ctLSquad(), g = f || sq[0], own = k => g && typeof cardBattleCards === "function" ? (cardBattleCards(g).find(c => c.kind === k) || {}).name : null, sec = own("move"), bas = own("basic"); return String(t).replace(/\{NAME\}/g, _ctLName(g)).replace(/\{SECOND\}/g, sec || "ITS SECOND ATTACK").replace(/\{BASIC\}/g, bas || "ITS BASIC ATTACK"); }
 function _ctLSquad() { return typeof _cbSquad === "function" ? _cbSquad().filter(f => f && f.isFollower && !f.dead && f.health > 0) : []; }
 function _ctLRobot() { const L = _ct.lesson; return L ? _ctRobot(L.robot) : null; }
 function _ctBeep(k) { const r = _ctLRobot(), t = _ctLX().beeps[k]; if (_ct.lesson && t) _ct.lesson.beeps.push(t); if (!r || !t || typeof floatingTexts === "undefined") return; floatingTexts.push({ world: true, x: r.x, y: r.y, text: t, color: r.col || "#ffe733", size: 13, life: 110, vy: -0.03 }); }
@@ -616,7 +627,8 @@ function circuitTutorialLessonRound() {
     L.round = _cb.round; L.attached = false; L.want = null;
     const step = _ctLNext(L); L.step = step;
     if (L.match === "carrier") {
-        if (step === "free") { if (!L.released) { L.released = true; _ctLSay("free"); } _ctLHint(""); }
+        if (step === "free") { if (!L.released) { L.released = true; _ctLSay(L.done.indexOf("undo") >= 0 ? "free" : "freeNoUndo"); } _ctLHint(""); }
+        else if (step === "move" && _ctLPickFirst(L)) { if (L.saidAt !== "pick") { L.saidAt = "pick"; _ctLSay("pick"); } _ctLHint("pick"); L.want = "pick"; }   // (lesson 1, PICK: nothing else till you have tapped your follower)
         else { if (L.saidAt !== step) { L.saidAt = step; _ctLSay(step); } _ctLHint(step); L.want = step === "move" ? "walk" : step === "attack" ? "basic" : "attach";
             if (!_ctLCan(L.want)) { _ctLDone(step); L.want = null; _ctLHint(""); } }   // (its card cannot be played now: the step is passed)
     } else {
@@ -624,6 +636,12 @@ function circuitTutorialLessonRound() {
         else if (step === "wait") _ctLHint("wait");
         else if (step === "finish") { if (!L.released) _ctLFinish(L); else _ctLHint("finish"); }
     }
+}
+// LESSON 1, PICK, and 2, ITS CARD (the redesign; the uniform battle screen only: there a follower's cards are in sight once you have picked it, and the tutorial does not pick it for you)
+function _ctLPickFirst(L) { return !L.picked && typeof uniformOn === "function" && uniformOn() && !(typeof _cbEls !== "undefined" && _cbEls && _cbEls.popF && typeof player !== "undefined" && _cbEls.popF !== player); }
+function circuitTutorialLessonPicked(f) {   // one of yours picked (js/battleui.js _uniPortfolio): its card's line, then MOVE's
+    const L = _ct.lesson; if (!L || L.want !== "pick") return; L.picked = true; _ctLDone("pick"); if (typeof dialogueDismiss === "function") dialogueDismiss("ctut:lesson");   /* (the asking line goes: it is done) */ _ctLSay("card", f, true); L.saidAt = "move"; _ctLSay("move", f); _ctLHint("move", f); L.want = "walk";
+    if (!_ctLCan("walk")) { _ctLDone("move"); L.want = null; _ctLHint(""); }
 }
 function _ctLFinish(L) { L.released = true; _ctLSay("finish"); _ctLHint("finish"); }
 function _ctLCan(want) {   // can the step's card be played by one of yours now?
@@ -645,7 +663,7 @@ function circuitTutorialLessonGate(f, kind, id) {
     const L = _ct.lesson; if (!L) return null;
     if (kind === "attach") return null;   // (an energy card attached: never refused)
     const W = L.want; if (!W || W === "attach" && L.attached) return null;
-    if (W === "attach") return _ctLX().refuse + L.hint;
+    if (W === "attach" || W === "pick") return _ctLX().refuse + L.hint;
     if (kind === W) return null;
     const c = typeof cardBattleCards === "function" ? cardBattleCards(f).find(q => q.kind === W) : null; if (!c || !c.ready) return null;   // (its card cannot be played: no gate)
     return _ctLX().refuse + L.hint;
@@ -657,7 +675,7 @@ function circuitTutorialLessonOrdered(f, kind, id) {   // an order given (js/car
 }
 function circuitTutorialLessonAttached(el, f) {   // an energy card attached (js/cardbattle.js cardBattleAttach): battle 1's energy step, then its second attack named
     const L = _ct.lesson; if (!L || L.want !== "attach" || L.attached) return;
-    L.attached = true; _ctLDone("energy"); L.want = null; _ctLSay("energyThen", f, true); _ctLHint("energyThen", f);
+    L.attached = true; _ctLDone("energy"); L.want = null; { const paid = typeof cardBattleCost === "function" && f ? cardBattleCost(f, "move", (cardBattleCards(f).find(c => c.kind === "move") || {}).id) > 0 : false; _ctLSay(paid ? "energyThen" : "energyThenFree", f, true); } _ctLHint("energyThen", f);   // (the approved line where its second attack costs energy; else the line that is true of it)
 }
 // YOU CANNOT LOSE (js/helpers.js applyDamage): a blow that would fell one of yours in a lesson match leaves it at 1 health (no pause, no line: the owner, 2026-12-12); a blow that would fell
 // the robot's last egg before its lesson is taught leaves that at 1 too. The damage to take
