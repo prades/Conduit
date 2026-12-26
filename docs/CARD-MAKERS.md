@@ -62,6 +62,9 @@ Then, of the draft: "I say cook. Don't make the cards that were removed. I'm pre
   - **The element is the colour:** the light in the cracks, the edges, the words, the world behind.
   - **The attack** keeps its approved picture (`ATTACK-CARD-ART.md`). **MOVE** shows the follower's own 3D model crossing lit hexes with its trail behind it. **BLOCK** shows it behind a guard of its species' kind (a stone wall, a shell, two claws, a row of element spikes, a gel bubble, hexagon panels).
   - The words are today's; no rule, number or cost is changed.
+- **Draft 2** (2026-12-26), two of the six drawn again, waiting for the owner's pick; of the other four the owner has said nothing yet:
+  - **MOLLUSK, dark** (the owner: "I don't like the mollusk. Make it look like dead volcanic rock. Or just, you know, dark volcanic rock maybe. I think, or some other darker shell look."; the pearl shell is **superseded**): `../design/cards/species/2-mollusk-dark-draft2.jpg` (`src/moll.js`), A dead volcanic rock, full of burst bubbles; B dark volcanic rock in columns, its element's light in the seams; C a black ridged shell with black pearls.
+  - **SPINE-LEG's BLOCK** (the owner: "I don't like how the spine-legged is holding up their legs for the block."; the two raised legs are **superseded**): `../design/cards/species/2-spineleg-block-draft2.jpg` (`src/spine.js`), 1 a low plate of its own black armour with bone spikes; 2 its legs folded down low across its front.
 - **Open:** the owner's yes to the look; whether the basic attack and the Ultimate wear it too; unevolved followers, who have no species yet (`js/dicecore.js`: unformed).
 
 ## 5. Checked
