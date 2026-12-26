@@ -668,7 +668,7 @@ function diceCorePanel(a, onBack) {
     }
     side.appendChild(list);
     side.appendChild(_dcEl("div", "dc-flaw", "FLAW — " + d.fam.flaw + (d.coils ? "  COIL payoff faces: " + d.coils + " (class payoff, no stall)." : "  No COIL payoff face.")));
-    side.appendChild(_dcEl("div", "dc-note", "No rolls in rounds 1 and 2. Round 3 and every second round: everyone rolls, before you plan. Followers that roll the same colour link and share their abilities. A face lasts until the die is rolled again. Numbers provisional."));
+    side.appendChild(_dcEl("div", "dc-note", "No rolls in rounds 1 and 2. Round 3 and every second round: everyone rolls, before you plan. A face lasts until the die is rolled again. Numbers provisional."));
     mid.appendChild(side); root.appendChild(mid);
     // rotation: idle spin, drag to turn the solid die over in your hand (Three.js scene: diceCoreMount)
     const state = { rx: d.family === "jelly" ? -0.52 : -0.42, ry: 0.6, drag: null, alive: true, dispose: null };
@@ -682,16 +682,16 @@ function diceCorePanel(a, onBack) {
 }
 
 // ── THE BATTLE SLICE (owner 2026-12-24: "build the dice feature", viewable in battles and the roster) ──
-// The rolls: none in rounds 1 and 2 (openRoll, below); round 3 and every second round after, everyone, in the open, before you plan; no reroll; a face lasts until the next roll. Matching colours
-// link (THE COLOUR LINK, below). Shards make a face stronger, outside battle (DICE LEVELS, below). A face's energy goes onto the one that rolled it.
+// The rolls: none in rounds 1 and 2 (openRoll, below); round 3 and every second round after, everyone, in the open, before you plan; no reroll; a face lasts until the next roll. What a die
+// shows is its own creature's alone (no links since 2026-12-26). Shards make a face stronger, outside battle (DICE LEVELS, below). A face's energy goes onto the one that rolled it.
 // Provisional (agent numbers, owner to tune): POWER x1.25, DOUBLE x2, FLURRY x1.5, BURST x1.25, COIL brawler x1.5 / mage +1 energy and x1.25 / technician clears recharge; incoming cuts BLOCK x0.7
 // SHELL x0.6 ABSORB x0.65 WOBBLE x0.8 STING x0.75 DRAW-IN x0.85; PHASE eats the first targeted hit; PIERCE ignores block; STRIDE +1 tile a face.
 const DICE_BATTLE = { firstRollRound: 3, every: 2,
     openRoll: false,   // ROUND 1's one roll a side, OFF for both sides (the owner, 2026-12-25: "the dice rolls have no effect if you're not near somebody [...] no dice rolls until [...] the beginning of the third turn"); it was theirs the same day ("maybe one roll on round one"). true: as it was
     mult: { power: 1.25, double: 2, fumble: 0.75 },   // (every die's; the species' own: js/dicekits.js DICE_KIT)
     coilMult: { brawler: 1.5, sniper: 1.25, camper: 1 } };
-let _diceB = null;   // { round, map: Map(unit -> {faces:[{face,lv,until,bonus,link,linked}]}) }
-let _diceHooks = {}; // set by js/cardbattle.js: { energy(unit,n), tech(unit), say(unit,face,bonus), link({cat, units}) }
+let _diceB = null;   // { round, map: Map(unit -> {faces:[{face,lv,until,bonus}]}) }
+let _diceHooks = {}; // set by js/cardbattle.js: { energy(unit,n), tech(unit), say(unit,face,bonus) }
 function diceBattleHooks(h) { _diceHooks = h || {}; }
 function diceBattleBegin(round) { _diceB = { round: round || 1, map: new Map() }; }
 function diceBattleEnd() { _diceB = null; }
@@ -703,7 +703,6 @@ function diceStateOf(u) {
     return st;
 }
 // (THE BUILD, 2 energy in a battle to turn a face into a colour, REMOVED 2026-12-25: the owner, "I'm getting so confused with everything with it"; DICE LEVELS, below, in its place.)
-const DICE_BUILDS = ["aggression", "escape", "movement", "brace"];   // (the four colours, in the order links are made)
 function diceFacesOf(u) { return diceCoreOf(u).faces; }   // the faces it rolls
 function diceLiveFaces(u) {
     const st = diceStateOf(u); if (!st) return [];
@@ -717,7 +716,7 @@ function diceRoll(u, bonus, rng) {
     const st = diceStateOf(u); if (!st || !u || u.dead) return null;
     const faces = diceFacesOf(u);
     const face = faces[Math.floor((rng || Math.random)() * faces.length)], lv = diceLevelOf(u, face);
-    if (!bonus) st.faces = [];   // (A ROLL LASTS UNTIL THE NEXT ONE, the owner, 2026-12-25: "whenever you roll the dice, the effect lasts for until you roll the dice again": all it showed, a link's and TEMPER's too, goes as it rolls)
+    if (!bonus) st.faces = [];   // (A ROLL LASTS UNTIL THE NEXT ONE, the owner, 2026-12-25: "whenever you roll the dice, the effect lasts for until you roll the dice again": all it showed, TEMPER's too, goes as it rolls)
     st.faces.push({ face, lv, until: Infinity, bonus: !!bonus });
     diceKitRolled(u, face, lv);   // (BANKS THE FIRE's energy, GROWS IT BACK: js/dicekits.js)
     if (face !== "banksfire" && diceTraitOf(u) === "tank" && diceCategoryOf(face, diceCoreOf(u).family) === "brace" && _diceHooks.energy) _diceHooks.energy(u, 1);   // TANK: a BRACE roll gains energy
@@ -733,39 +732,7 @@ function diceBonusRoll(u, rng) { return diceRoll(u, true, rng); }   // the roll-
 // to put it on"): js/cardbattle.js cardBattleOpenRoll, yours; _cbDiceRound, the enemy's
 function diceScheduledRound(round) { return round >= DICE_BATTLE.firstRollRound && (round - DICE_BATTLE.firstRollRound) % DICE_BATTLE.every === 0; }
 function diceRollAll(units, rng) { const out = []; for (const u of units || []) { const f = diceRoll(u, false, rng); if (f) out.push([u, f]); } return out; }
-// THE COLOUR LINK (the owner, 2026-12-25: "color links are cool"): two or more of one side that roll the same colour on a scheduled roll share their abilities until the next roll. The rolls come before
-// you plan, so a link is always seen before it is used. Rules (THE AGENT'S, PROVISIONAL, kept small so a link is never a jackpot):
-//   WHAT LINKS     AGGRESSION, ESCAPE, MOVEMENT and BRACE; never a unique face, an empty one or COIL. A FUMBLE links with nobody and is never shared.
-//   DIFFERENT FACES  each has the other's too. Their numbers do not multiply: the best one counts (diceDamageMult, diceIncomingCut). A price stays its own (LOOSE BRICK's harder hits, KICKING LEG's
-//                  health, HALF BURIED's standing still: js/dicekits.js); DOUBLE DAMAGE is shared as POWER.
-//   THE SAME FACE  each one's own is stronger, once however many match, by the rule TEMPER has (+0.25, or a cut 0.10 deeper); a MOVEMENT face one more hex; KICKING LEG and THINS OUT a second attack;
-//                  BANKS THE FIRE one more energy; a face that has no number, as TEMPER does: a POWER face beside it.
-function diceLinkAll(units) {   // one side's scheduled rolls just made: its links, [{ cat, units }]
-    const by = {}, out = [];
-    for (const u of units || []) { const own = u && !u.dead ? diceLiveFaces(u).find(f => !f.bonus && !f.link) : null; if (!own || own.face === "fumble") continue;
-        const cat = diceCategoryOf(own.face, diceCoreOf(u).family); if (cat !== "core") (by[cat] = by[cat] || []).push({ u, own }); }
-    for (const cat of DICE_BUILDS) {
-        const G = by[cat]; if (!G || G.length < 2) continue;
-        const faces = G.map(g => g.own.face);
-        G.forEach((g, i) => {
-            const st = diceStateOf(g.u); let same = false; const got = [];
-            faces.forEach((f, k) => { if (k === i) return; if (f === g.own.face) { same = true; return; } const s = f === "double" ? "power" : f; if (s !== g.own.face && !got.some(x => x.s === s)) got.push({ s, lv: s === f ? G[k].own.lv || 0 : 0 }); });   /* (as strong as the one it comes from) */
-            if (same) _diceLinkSame(g.u, g.own, st, cat);
-            for (const q of got) { st.faces.push({ face: q.s, lv: q.lv, until: Infinity, bonus: true, link: cat }); diceKitRolled(g.u, q.s, q.lv); }
-            g.own.linked = cat;
-        });
-        const L = { cat, units: G.map(g => g.u) }; out.push(L); if (_diceHooks.link) _diceHooks.link(L);
-    }
-    return out;
-}
-function _diceLinkSame(u, own, st, cat) {   // the same face matched: its own, once stronger
-    const f = own.face;
-    if (f === "banksfire") diceKitRolled(u, f, own.lv);
-    else if (cat === "movement" || f === "kickleg" || f === "thinsout") st.faces.push({ face: f, lv: own.lv, until: Infinity, bonus: true, link: cat });
-    else if (DICE_KIT_NUM.includes(f) || DICE_BATTLE.mult[f] > 1) own.temper = (own.temper || 0) + 1;
-    else st.faces.push({ face: "power", until: Infinity, bonus: true, link: cat });
-}
-function diceLinkOf(u) { const f = diceLiveFaces(u).find(x => x.linked); return f ? f.linked : null; }
+// (THE COLOUR LINK, REMOVED 2026-12-26: two of one side that rolled the same colour shared their faces, a dashed line between them. The owner: "I don't like linking [...] I don't understand that. I want to get rid of it". A die is its own creature's alone.)
 // TEMPER, THE CARD (owner 2026-12-24: "Temper was supposed to be a card" — not a dice upgrade): temporarily upgrade the
 // showing face until its next roll; attack-increase effects work by a modifier amount and playing TEMPER always increases that
 // modifier amount, never wasted (+0.25 a copy, provisional). A damage face's multiplier rises by the step (POWER x1.25 ->
@@ -788,13 +755,13 @@ function diceTemperApply(u) {
 }
 // effects, read by js/cardbattle.js / js/helpers.js
 function diceDamageMult(u, target) {
-    let k = 1, own = 1, shared = 1;
+    let k = 1;
     for (const f of diceLiveFaces(u)) {
         const base = f.face === "coil" ? (DICE_BATTLE.coilMult[u.role] || DICE_BATTLE.coilMult.brawler) + (f.lv || 0) * (DICE_COIL_STEP[u.role] !== undefined ? DICE_COIL_STEP[u.role] : DICE_COIL_STEP.brawler) : f.face === "double" ? diceLevelNum("double", f.lv) : DICE_BATTLE.mult[f.face], kit = base ? null : diceKitMult(f, u, target);   // (the species' own faces: js/dicekits.js)
         if (!base && !kit) continue; const m = kit || base + DICE_TEMPER_STEP * (f.temper || 0);   // TEMPER card stacks raise the modifier amount
-        if (f.link) { if (m > shared) shared = m; } else if (f.linked) own *= m; else k *= m;   // (THE COLOUR LINK: the best of its own and what is shared, never their product; a shared drawback is dropped)
+        k *= m;
     }
-    return k * (shared > 1 && own >= 1 ? Math.max(own, shared) : own * shared);
+    return k;
 }
 // THE HURTFUL FUMBLE (owner 2026-12-24: one FUMBLE instead of two, "it hurts itself and still does damage";
 // expert numbers provisional): attacking while FUMBLE is live costs 10% of max HP, true damage, floors at 1 HP
@@ -812,12 +779,12 @@ function diceFumbleRecoil(u) {
     return amt;
 }
 function diceIncomingCut(u, source) {
-    let k = 1, own = 1, shared = 1;
+    let k = 1;
     for (const f of diceLiveFaces(u)) {
         const c0 = diceKitCut(f, u, source); if (!c0) continue; const c = Math.max(0.3, c0);   // (js/dicekits.js)
-        if (f.link) { if (c < shared) shared = c; } else if (f.linked) own *= c; else k *= c;   // (THE COLOUR LINK: the deepest cut counts, never their product; a shared drawback is dropped)
+        k *= c;
     }
-    return k * (own <= 1 ? Math.min(own, shared) : own * shared);
+    return k;
 }
 function diceFaceLabel(face) { return DICE_FACES[face] ? DICE_FACES[face].label : String(face || "").toUpperCase(); }   // ability only in battle (owner 2026-12-25)
 function diceLiveLabel(u) { const f = diceLiveFaces(u); return f.length ? f.map(x => diceFaceLabel(x.face) + (x.temper ? " TEMPERED" + (x.temper > 1 ? " x" + x.temper : "") : "")).join(" + ") : ""; }
@@ -908,7 +875,7 @@ function diceChipButton(a, cls, onTap) {
     if (typeof document === "undefined" || !a) return null;
     const d = diceCoreOf(a), b = document.createElement("button");
     b.className = "dice-chip " + (cls || ""); b.type = "button"; b.setAttribute("data-family", d.family); b.setAttribute("data-shape", d.fam.shape);
-    const live = diceLiveLabel(a), ready = cls === "cf-dice" && typeof cardBattleOpenRollReady === "function" && cardBattleOpenRollReady(a), link = live && diceLinkOf(a);   // (ready: ROUND 1's one roll, still to give)
+    const live = diceLiveLabel(a), ready = cls === "cf-dice" && typeof cardBattleOpenRollReady === "function" && cardBattleOpenRollReady(a);   // (ready: ROUND 1's one roll, still to give)
     if (live) b.classList.add("live");
     if (ready) b.classList.add("ready");
     b.title = d.fam.label + " " + d.fam.shape + (live ? " · " + live : " · DICE CORE") + (ready ? " · TAP TO ROLL IT" : "");
@@ -917,7 +884,7 @@ function diceChipButton(a, cls, onTap) {
     const cv = document.createElement("canvas"); cv.width = 96; cv.height = 96; cv.className = "dice-chip-die";
     try { _diceIcon(cv.getContext("2d"), a, diceLiveFaces(a)[0] ? diceLiveFaces(a)[0].face : d.fam.signature); } catch (e) {}
     b.appendChild(cv);
-    if (live || ready) { const s = document.createElement("span"); s.className = "dice-chip-face" + (link ? " link" : ""); s.textContent = ready ? "ROLL" : link ? DICE_CATEGORIES[link].label + " LINK" : live;   /* (a link: its colour alone, its shared abilities in the die's panel and the log; the whole list hid the plate's energy) */ s.style.color = ready ? "#ffd97a" : diceLiveColor(a); b.appendChild(s); }
+    if (live || ready) { const s = document.createElement("span"); s.className = "dice-chip-face"; s.textContent = ready ? "ROLL" : live; s.style.color = ready ? "#ffd97a" : diceLiveColor(a); b.appendChild(s); }
     b.addEventListener("click", ev => { ev.stopPropagation(); if (onTap) onTap(a); else if (ready && cardBattleOpenRoll(a)) return; else diceOpenPanel(a); });
     return b;
 }
@@ -940,8 +907,8 @@ function diceClosePanel() {
 }
 // THE BUILD, inside the panel (battle only): the four colours, 2 energy each, with the face that comes and the one that goes. Never a forced menu: the player opens it from the die on the roster plate
 function diceLevelHead(a) {   // the panel's line over the faces: what it shows in a battle; outside one, what its die has taken and your shards
-    const live = diceLiveLabel(a), link = diceLinkOf(a), box = _dcEl("div", "dc-up"), n = diceLevelCount(a);
-    if (_diceB) { if (!live) return null; box.appendChild(_dcEl("div", "dc-en", "Showing: " + live + (link ? " (linked, " + DICE_CATEGORIES[link].label + ")" : "") + ", until its next roll.")); return box; }
+    const live = diceLiveLabel(a), box = _dcEl("div", "dc-up"), n = diceLevelCount(a);
+    if (_diceB) { if (!live) return null; box.appendChild(_dcEl("div", "dc-en", "Showing: " + live + ", until its next roll.")); return box; }
     box.appendChild(_dcEl("div", "dc-eh", "UPGRADES " + n + " / " + DICE_LEVELS.most + " \u00b7 YOU HAVE \u25c6" + (typeof shardCount === "number" ? shardCount : 0)));
     box.appendChild(_dcEl("div", "dc-en", diceCoreOf(a).unformed ? "Evolve it first: its species decides its die." : "Shards make an effect stronger, for good: \u25c6" + DICE_LEVELS.price.join(", then \u25c6") + "."));
     return box;

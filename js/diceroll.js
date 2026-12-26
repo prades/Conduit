@@ -38,10 +38,9 @@ function diceFaceAt(faces, face, rnd) { const L = faces.map((f, i) => f === face
 
 // ── what a card says ──
 function diceThrowInfo(u, face, mine) {
-    const d = diceCoreOf(u), cat = diceCategoryOf(face, d.family), live = diceLiveFaces(u), lv = diceLevelOf(u, face), link = diceLinkOf(u), got = live.filter(f => f.link).map(f => diceFaceLabel(f.face));
-    const side = typeof _psAllies === "function" ? _psAllies(u) : [], mates = link ? side.filter(x => x !== u && diceLinkOf(x) === link).map(x => _cbLogName(x)) : [];
+    const d = diceCoreOf(u), cat = diceCategoryOf(face, d.family), lv = diceLevelOf(u, face);
     return { u, face, mine: !!mine, name: typeof _cbLogName === "function" ? _cbLogName(u) : "IT", cat, color: DICE_CATEGORIES[cat].color, label: diceFaceLabel(face), note: face === "coil" ? _diceCoilNote(u) : DICE_FACES[face].note,
-        foot: DICE_CATEGORIES[cat].label + (lv ? " \u00b7 LEVEL " + lv : "") + (link ? " \u00b7 LINKED" : ""), level: lv ? "LEVEL " + lv + " \u00b7 " + diceLevelWords(u, face, lv) : "", link: link ? DICE_CATEGORIES[link].label + " LINK" + (mates.length ? " WITH " + mates.join(", ") : "") + (got.length ? " \u00b7 ALSO " + got.join(", ") : " \u00b7 STRONGER") : "" };
+        foot: DICE_CATEGORIES[cat].label + (lv ? " \u00b7 LEVEL " + lv : ""), level: lv ? "LEVEL " + lv + " \u00b7 " + diceLevelWords(u, face, lv) : "" };
 }
 
 // ── the page ──
@@ -143,7 +142,7 @@ function diceShowBig(i) {   // one card large, and through them all; -1: back to
     const D = _dr; if (!D || !D.landed) return; if (D.bigEl) { D.bigEl.remove(); D.bigEl = null; } D.items.forEach(it => it.tile.classList.remove("sel")); const n = D.items.length; if (i < 0) { D.big = -1; D.root.classList.remove("one"); return; }
     i = ((i % n) + n) % n; D.big = i; const it = D.items[i], b = document.createElement("div"); b.className = "dr-big " + (it.mine ? "mine" : "foe"); b.style.setProperty("--k", it.color); D.root.classList.add("one"); it.tile.classList.add("sel");
     const add = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; if (text) e.textContent = text; b.appendChild(e); return e; }, two = add("div", "dr-two"); two.appendChild(_drPicture(it.u)); const cv = two.appendChild(document.createElement("canvas")); cv.className = "dr-face"; cv.width = cv.height = 160; try { _diceGlyph(cv.getContext("2d"), it.face, 80, 80, 54, it.color); } catch (e) {}
-    add("span", "dr-who", it.name + (it.mine ? "" : " \u00b7 ENEMY")); add("b", "dr-lab", it.label); add("span", "dr-cat", DICE_CATEGORIES[it.cat].label); add("span", "dr-note", it.note); if (it.level) add("span", "dr-lv", it.level); if (it.link) add("span", "dr-link", it.link); add("span", "dr-till", "UNTIL ITS NEXT ROLL");
+    add("span", "dr-who", it.name + (it.mine ? "" : " \u00b7 ENEMY")); add("b", "dr-lab", it.label); add("span", "dr-cat", DICE_CATEGORIES[it.cat].label); add("span", "dr-note", it.note); if (it.level) add("span", "dr-lv", it.level); add("span", "dr-till", "UNTIL ITS NEXT ROLL");
     if (n > 1) { const nav = add("div", "dr-nav"), step = (d, w, l) => { const e = document.createElement("button"); e.type = "button"; e.textContent = w; e.setAttribute("aria-label", l); e.addEventListener("click", ev => { ev.stopPropagation(); diceShowBig((D.big + d + n) % n); }); nav.appendChild(e); };
         step(-1, "\u25c0", "The one before"); const c = document.createElement("i"); c.textContent = (i + 1) + " / " + n; nav.appendChild(c); step(1, "\u25b6", "The next one"); }
     b.addEventListener("click", ev => ev.stopPropagation()); D.root.appendChild(b); D.bigEl = b;

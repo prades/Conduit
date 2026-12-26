@@ -4,6 +4,27 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17xf` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17xe`; on main, the owner, 2026-12-26: "Push") · WATER CARDS REDONE: RECYCLE
+- **The owner:** "Any element next just get the word" (WATER the agent's pick), then "Build water.", of the agent's draft (`CARD-REDESIGN.md` §6.3).
+- **RECYCLE:** random cards of your own discard pile, energy and tactic, go back into your deck, shuffled; the log names them. A burned card never comes back, and a card that recycles is BURNED once used. What you could still take back this round is not picked.
+- **WASH AWAY** also RECYCLES 1 card for each status it washes off, 4 at most; burned. **CRUSHING TIDE** costs 3 (was 2) and burns the top card of the enemy's deck for each SOAKED enemy it hits. **New: SPRING TIDE** (2, its follower's turn: RECYCLE 6; burned) and **HIGH WATER** (2: +3% damage for each card in your deck, +60% at most).
+- **SUDS plays all four by the same rules**, each stage of his decks the size it was.
+- **Fixed with it:** held upright, the energy bank's plate lay across the words of a tapped card's pop-out; the pop-out is over it now.
+- `js/cardburn.js`, `js/cardbattle.js`, `js/circuitcards.js`, `js/cardinfo.js`, `js/cardmakers.js` and others; two pictures (`design/cards/makers/studio/elsewhere.js`); `tests/recycle.js` new. Numbers, words and the robots' timing the agent's, PROVISIONAL.
+- **Verified:** the touched suites on this build, all passing, and the four cards looked at in a browser at 1180×820 and 820×1180; the full run before the push (commit `b4ca5e04`; after it one sentence of WASH AWAY's pop-out changed, `cardinfo`, `recycle` and `bundle` run again): 151 suites, 16.7 min, all passing. **Not verified:** on a real iPad.
+
+### Build `2026-11-17xe` · branch `claude/friendly-thompson-w581x0`, over main's `2026-11-17xd` · NO MORE LINKS BETWEEN CREATURES
+- **The owner:** "I don't like linking. Whenever you play similar cards on your team, then your creatures become linked. I don't understand that. I want to get rid of it, preferably, unless you can explain it and convince me to have it."
+- **What it was:** not the cards but the dice. Two or more of one side whose dice rolled the same colour shared their faces until the next roll (THE COLOUR LINK, 2026-12-25).
+- **Removed, for you and the robots alike:** what a die shows is its own creature's alone. Gone with it: the dashed line between them, LINK on the die's chip and the dice cards, "THEY SHARE THEIR ABILITIES THIS ROUND" in the log, and its words in the die's panel. COVER's line and a robot's setup line are other things and stay.
+- `js/dicecore.js`, `js/dicekits.js`, `js/diceroll.js`, `js/effectmarks.js`, `js/cardbattle.js`, `game.html`, `bible.html`; `tests/dicecore.js` (NO LINKS), `tests/cardbattle.js`, `tests/effectmarks.js`; `DICE-CORE.md`. Nothing saved changes.
+- **Verified:** the full run on this build, 150 suites, 18.0 min, all passing. Not tried on a real iPad.
+
+### Build `2026-11-17xd` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17xc` (first stamped `wz` over main's `wx`; on main, the owner, 2026-12-26: "Push") · NO DICE IN THE TUTORIAL'S FIRST BATTLE
+- **The owner:** "Keep the dice out of tutorial battle 1".
+- **Built:** no die rolls, for you or for Toasty's egg, in the Circuit's tutorial's first battle (rounds 3 and 5 rolled as in any battle, the roll's show coming up in the energy lesson before the Crystal had spoken of the dice). The first roll is battle 2's round 3, with the Crystal's dice lesson. `FACILITY-CIRCUIT.md` §0.T.
+- **Verified:** `circuittutorial` (49 checks); in a real browser, battle 1 played to round 5: no roll's show, no face on either creature, no error. Merged with main's `2026-11-17xc` and stamped `xd`: the suites the two touch run before the push (14 suites: all passing but one check of `uniform`, AFTER A ROUND nothing opens by itself, which then passed 3 of 3 on this build and on main), and the full run on `xd` after it (commit `352a28f7`, 149 suites): 148 passing, that same check of `uniform` failing once. Run four at a time, `uniform` failed 3 of 16 on this build and 2 of 16 on main as it was before (`4f5ba9b8`), in that check and in WHAT IS ON IT, IN ITS CARD's: checks of main's `2026-11-17xc` and `wg` that fail now and then on a busy machine, in battles this change does not reach (`OPEN-QUESTIONS.md`). **Not verified:** on an iPad; by a person.
+
 ### Build `2026-11-17xc` · branch `claude/element-chart` (over main's `2026-11-17xb`) · NO RECAP OVER THE BATTLE AFTER A ROUND
 - **The ask** (the owner, 2026-12-26): "the battle log after each round. It looks like it shows up on the right side and blocks a whole bunch of the UI"; of three ways, by question box: "RECAP: into BATTLE LOG".
 - **Changed**, on the uniform battle screen only: the ROUND RECAP panel no longer opens after a round (it stood over the enemy's blocks, UNDO, FORFEIT and END TURN until CONTINUE was tapped). What happened is in BATTLE LOG, top left, on a tap. The captions while a round plays stay; their button SKIP TO RECAP is SKIP TO END there (the word the agent's). No rule changed.
@@ -17,7 +38,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **DISCARD is part of the card you tapped,** its foot; no row of crosses over the hand. KEEP, BURN and PUT AWAY are on the card itself too.
 - **SELECT ANOTHER** in the corner left of a creature's card: one tap puts the card, its attacks and its cards away and brings your roster and whole hand back; VIEW ANOTHER on an enemy's. The small list emblem that did it is gone.
 - Only the uniform battle screen (the players'). `js/battleui.js` (`uniCardPrice`, `uniBack`), `js/cardfan.js`, `game.html`; `tests/uniform.js`, `tests/burn.js`; `UI-STYLE.md`. The look, both wordings and VIEW ANOTHER are the agent's, PROVISIONAL.
-- **Verified:** on main, the owner: "Yes, put it live after Rotshard". The 20 suites the merge touches on this build (uniform, dump, burn, cardbattle, cardfan, circuittutorial and others), all passing; both ways out tapped at 1180×820 and 1024×768 in a browser; the full run on this build after the push (recorded below when done). **Not verified:** on a real iPad.
+- **Verified:** on main, the owner: "Yes, put it live after Rotshard". The 20 suites the merge touches on this build (uniform, dump, burn, cardbattle, cardfan, circuittutorial and others), all passing; both ways out tapped at 1180×820 and 1024×768 in a browser; the full run on this build after the push (150 suites, 16.0 min), all passing. **Not verified:** on a real iPad.
 
 ### Build `2026-11-17xb` · branch `claude/friendly-thompson-w581x0`, over main's `2026-11-17xa` · ROTSHARD'S DIRT LIES FLAT
 - **The owner:** "I really don't like how Rotshard looks like he's tilted. He's supposed to be tilted, but the little thing on the ground, which is like the dirt around him, should be flat."
@@ -46,7 +67,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The owner** (2026-12-26): "Maybe you can write a tutorial about how you fudged up and you need to undo a move"; the lines approved with the draft ("Looks good"); the button "Called undo".
 - **Built:** in round 4 of the tutorial's first battle the Crystal asks for a MOVE back, changes its mind once it is ordered and asks for UNDO (END TURN and any order refused till it is taken back), then for a hit; the finish comes in round 5 with "and a clean save". On the uniform screen. `FACILITY-CIRCUIT.md` §0.T.
 - **Found, not changed:** the dice roll in round 3 of battle 1, before the Crystal's dice lesson (battle 2).
-- **Verified:** `circuittutorial` (48 checks); in a real browser, battle 1 played to round 5 with a real tap on UNDO: the lines in order, MOVE UNDONE, no error. **Not verified:** on an iPad; by a person.
+- **Verified:** `circuittutorial` (48 checks); in a real browser, battle 1 played to round 5 with a real tap on UNDO: the lines in order, MOVE UNDONE, no error. Before the push 11 suites it touches, all passing; **after it the full run (commit `20776cdb`, 149 suites, 12.3 min): all passing**. **Not verified:** on an iPad; by a person.
 
 ### Build `2026-11-17wu` · branch `claude/friendly-thompson-w581x0` merged with main's `2026-11-17wt` (first stamped `wi` over `wh`, `wl` over `wj`, `wn` over `wk` and `wq` over `wp`, none of them on main) · UNDO ON THE BATTLE SCREEN
 - **The owner:** "Whenever you want to undo an action, I don't see that option available. Undo the energy that went onto a follower, that type of thing."
