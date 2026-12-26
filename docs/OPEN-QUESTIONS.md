@@ -164,7 +164,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 ## GOO PROXY, the lens and a DRONE (2026-12-26; `GOO-PROXY-LENS.md`)
 
 The look and the species are **answered** and built. **Open:**
-1. **GOO PROXY's attack card picture** still shows the frog (`img/cards/attack/gooproxy_phase_swap.png`): a new one drawn and shown to the owner, 2026-12-26 (`design/cards/attack/drafts/followers10/`, `bake_attack.js gooproxy_phaseswap_r2`: its three little ones raised over it in the ring of crystals); **not approved yet**, not in the game.
+1. *(Answered 2026-12-26: its attack card's new picture, "Yes, push the new PHASE SWAP card"; build `2026-11-17wt`.)*
 2. **Its speed on an iPad:** its windows are worked out light ray by light ray; not measured on a real one.
 3. **Its motions** (tilts and spins in place of the frog's squash), its sizes and its shades: the agent's, provisional.
 
