@@ -9,7 +9,7 @@ const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 't
 const SHOTS = [['front', 0.5, 0, 2.5, 0.2, 1.52, 0.42], ['right', 0.5, 0, 2.5, 0.22, 0.85, 0.42], ['left', 0.5, 0, 2.5, 0.22, 2.3, 0.42], ['above', 0.5, 0, 2.7, 0.75, 1.3, 0.3], ['act', 0.5, 1, 2.7, 0.2, 0.4, 0.42]];
 const EXTRA = { capstone: [['tiltl', 2.95, 0, 2.6, 0.24, 1.0, 0.42], ['tiltr', 0.98, 0, 2.6, 0.24, 1.0, 0.42]], amberlash: [['hide', 0.5, 0, 2.5, 0.22, 0.85, 0.42, 0, { hide: 1 }]] };
 const MARK = '/* view3d/gameview.js */', PUT = () => fs.readFileSync(path.join(HERE, 'rock-drafts.js'), 'utf8') + `
-;ROCKS.palette('${process.env.PAL || 'sand'}');[['grindstone', 9951, 2.0], ['capstone', 9952, 1.95], ['amberlash', 9953, 1.75]].forEach(([id, no, S]) => { f2(no, 'ROCK draft', () => ROCKS[id]({ S })); VIEW3D_JOBS[id] = { id, form: no, color: '#c98f4a', idleAct: 0, action: [0.5, 1.0], glowNormal: true, poses: id === 'amberlash' ? [[0.5, 0, { hide: 1 }]] : undefined }; });
+;ROCKS.palette('${process.env.PAL || 'slate'}');[['grindstone', 9951, 2.0], ['capstone', 9952, 1.95], ['amberlash', 9953, 1.75], ['capstone_a', 9954, 1.95], ['capstone_b', 9955, 1.95], ['capstone_c', 9956, 1.95]].forEach(([id, no, S]) => { f2(no, 'ROCK draft', () => ROCKS[id.split('_')[0]]({ S, legs: id.split('_')[1] })); VIEW3D_JOBS[id] = { id, form: no, color: '#c98f4a', idleAct: 0, action: [0.5, 1.0], glowNormal: true, poses: id === 'amberlash' ? [[0.5, 0, { hide: 1 }]] : undefined }; });
 `;
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? 'game.html' : u);
