@@ -1,11 +1,33 @@
 # The card redesign: brands, elements and species around the deck and the discard pile
 
-**Status: Proposed.** An exploration with the owner, begun 2026-12-26. Nothing here is decided except where the owner is quoted, and nothing is built. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
+**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Nothing is built; every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
 
 ## 1. The ask (the owner, 2026-12-26)
 "we're going to redo the cards, but at first I want to iron down some of the new types of mechanics [...] So one, there's the new brand feature. 2, there is the idea of redrawing cards, and from your graveyard, and also the fact that there's a limited amount of energy in your deck. So I want to explore some new features like recycling your cards, whether it be energy or tactic or otherwise cards, and also explore the brands a little bit further, and I want to redesign the cards around this concept. And do this under the framework of, or the understanding that each of these elements has and all these species have influence and work with the deck system and the discard."
 
 **Already decided:** what recycles goes back by your pick, into the deck; reworked cards and new ones both; not only technicians recycle (`DECK-ECONOMY.md` §5). Each element's archetype (`DEALT-CARDS.md` §6.4.27). Each species' die (`DICE-SPECIES-KITS.md`). The robots play by the same rules (AGENTS.md).
+
+## 1b. The interview (question boxes, 2026-12-26; the owner: "I'm pretty much on board with everything you said, but not everything. So if you want to interview me about the different parts, and I'll tell you what to keep and what to scrap")
+**The moves**
+- **REDRAW: kept, rare.** A few strong cards or creatures only.
+- **BURN: gone for the rest of the battle**, back in the next. (Passed over: out of the collection.)
+- **DUMP: both decks**, the enemy's and your own.
+- **Burning the opponent's deck** (the owner's own addition: "I also want to be able to raw your opponents deck", asked which: "BURN it"): **any element**, one or two strong cards in each. (Passed over: Fire alone, the agent's pick; Fire and Toxic.)
+- **No loops: a card that recycles or redraws is burned once used.**
+
+**The elements**
+| Element | Decided |
+|---|---|
+| FIRE | the owner's habit first: a fire card with a cost may be played for 1 less and is BURNED; one or two strong fire cards burn another card of the hand to hit harder |
+| ELECTRIC | draws extra cards; its deck runs out sooner |
+| CORE | some spent energy goes back into the deck (the agent's limit to test first: 1 a round) |
+| FLUX | trades a card of the hand for any card of its own discard pile |
+| ICE | sets one card aside, frozen, outside the hand's seven, to take back on a later turn |
+| TOXIC | dumps the enemy's top cards, and its attacks grow with the enemy's discard pile |
+| WATER | recycles many, at random |
+| BLOSSOM | recycles a few, picked |
+| GROUND | **digs for energy only**: a spent energy card back from the discard pile (passed over: the last card used) |
+| ROCK | its attacks grow with its own discard pile; recycling shrinks it |
 
 ## 2. The agent's draft: three jobs that do not overlap
 - **The element** says what happens to your cards (the strategy).
