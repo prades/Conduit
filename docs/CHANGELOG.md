@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### Build `2026-11-17wh` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17wf`; not on main) · THE TUTORIAL'S REDESIGN, BATTLE 1
+### Build `2026-11-17wh` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17wf`; on main, the owner, 2026-12-26: "Push it") · THE TUTORIAL'S REDESIGN, BATTLE 1
 - **The owner:** "we're gonna need to redesign the tutorial so and make sure it incorporates some new features that card battles have evolved into"; of the agent's draft of sixteen lessons: "Looks good"; the undo button: "Called undo".
 - **Built:** in the Circuit's tutorial's first battle the Crystal first asks you to tap your follower, speaks of its card, then MOVE, {its basic attack}, the energy card, its second attack, and lets you finish; the line that said energy goes on by itself is gone. `FACILITY-CIRCUIT.md` §0.T.
 - **Not built:** lesson 7, UNDO (it waits on the undo button, another agent's); battle 2's lessons 9 to 16.
