@@ -10,7 +10,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **DIVEPOD** (of ten drafts, "I like that turtle. Let's go with it"): a sleek turtle, black glass on an aluminium rim, four paddles, the blue crystal on its dome (`design/evolutions/forms47.js`); its map, Bible and Ultimate pictures retaken: `WATER-LINE.md` §2b.
 - **DIVEPOD's jets go forward** ("I think he should tilt his body and launch that attack forward"): it tips its shell at the enemy and fires from its crystal, straight at the enemy ("Needs to shoot more directly"), where it turned its back and the stream ran over its own body. Its words say so.
 - **Unchanged:** every rule and number.
-- **Checked:** CHECKED_HERE
+- **Checked:** a full run of all 149 suites passing (15 minutes); the turtle seen in Chromium in the 3D view, on the catalog's stage in WATER JET, MURK and BUBBLE FLOOD, SUDS on the map, in the talking box and on the VS page. PRESSURE JET, which MURK stands in for in card battles, was not looked at. Not seen on an iPad. On main on the owner's "Push it once the tests pass".
 
 ### Build `2026-11-17wh` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17wf`; on main, the owner, 2026-12-26: "Push it") · THE TUTORIAL'S REDESIGN, BATTLE 1
 - **The owner:** "we're gonna need to redesign the tutorial so and make sure it incorporates some new features that card battles have evolved into"; of the agent's draft of sixteen lessons: "Looks good"; the undo button: "Called undo".
