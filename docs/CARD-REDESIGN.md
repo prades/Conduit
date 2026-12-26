@@ -22,12 +22,12 @@
 
 **A guard against endless loops:** a card that recycles or redraws is burned once used.
 
-**A second way to BURN, the owner's idea** (2026-12-26, said "Maybe", so not decided): "Another way to make buyer card would be like pay less energy to use it, and then it's gone forever." *(Read as "burn a card"; dictated, so to confirm.)* The agent's thoughts: it is the mirror of HONEYBANE's REFILL (pay 1 more, it comes back); it could be FIRE's own habit, with GRUDGE HEAVY's OVERLOAD the other way to burn (same price, stronger). To watch: in a short fight the deck never empties, so losing the card costs nothing and the discount is free; 1 less at most, and a card that costs nothing gains nothing. **Open:** gone for the battle, or out of the collection for good.
+**A second way to BURN, for FIRE cards, the owner's idea** (2026-12-26, said "Maybe", so not decided): "Another way to make [a fire] card would be like pay less energy to use it, and then it's gone forever." (The owner corrected the dictation the same day: "Fire card".) The agent's thoughts: it is the mirror of HONEYBANE's REFILL (pay 1 more, it comes back); it would stand beside FIRE's other habit, burning a card of the hand for a harder hit (§2.2), with GRUDGE HEAVY's OVERLOAD the other way to burn (same price, stronger). To watch: in a short fight the deck never empties, so losing the card costs nothing and the discount is free; 1 less at most, and a card that costs nothing gains nothing. **Open:** gone for the battle, or out of the collection for good.
 
 ### 2.2 Elements
 | Element (archetype) | Habit | With your cards |
 |---|---|---|
-| FIRE (VANGUARD) | burns | BURN a card of your hand for a harder hit |
+| FIRE (VANGUARD) | burns | BURN a card of your hand for a harder hit; or (the owner's idea) pay less for a fire card and it is BURNED |
 | ELECTRIC (CHANNELER) | rushes | draws more; its deck runs out first |
 | CORE (BULWARK) | saves | some of its spent energy goes back into the deck, not the pile |
 | FLUX (TRICKSTER) | swaps | trade a card of your hand for one in the discard pile |
