@@ -30,7 +30,7 @@
 - **The crystal: "its power source"**: it glows and brightens as it casts, its attacks come from it. (Passed over: its eye; crystals on every side; only a gem.)
 - **Its colours: "brown, amber gem"**: the same warm brown stone as GRINDSTONE, a glowing amber crystal.
 - **How it moves: "slow and heavy"**: big calm steps like an elephant, the stone swaying a little on top.
-- **At rest: "pebbles float"**: small stones hover and turn slowly above its flat top.
+- **At rest: it tilts side to side** (the owner, 2026-12-26, after the interview: "I think a better idea for the at rest would be he tilts side to side"). **Superseded:** "pebbles float", small stones hovering above its flat top, its first answer.
 - **Everyday attack: "crystal beam"**: a short beam of light from the crystal; **Elemental**. (Passed over: a thrown rock; crystal shards; a rune under the enemy.)
 - **Second attack: "ring of stones"**, **"around itself"**: rocks rise and circle it and hit enemies that come next to it, for a few turns. Turns, cost and name open. (Passed over: a rune trap; a rockslide; a splitting beam; the ring round a friend or an enemy.)
 - **Ability: "crystal charges"**: a turn without attacking stores power and its next beam hits harder. How much, and how much it can store: open.
