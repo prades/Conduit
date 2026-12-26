@@ -48,5 +48,12 @@ Then, of the draft: "I say cook. Don't make the cards that were removed. I'm pre
 4. Whether a maker ever means anything in the rules: **answered 2026-12-26, yes** (a trait each, sponsors, OFFBRAND dropped; designed, not built): `CARD-REDESIGN.md` §1b.
 5. Rarity: the same six pips as before; the material does not get better with it.
 
+## 4b. Energy cards by the company, and packs by the company (the owner, 2026-12-26; **Designed in part**, nothing built)
+- **The ask:** "we need to begin working on changing the look of the energy cards and the attack cards and the movement cards and the block cards for each follower. So the way I want to do energy cards is it depends on which pack you bought it from. [...] the shop has a rotating supply of different manufacturers' cards packs, and when you get the cards from the pack, they all have the same border and stuff, same look, and you get energy cards from there that match that supplier. So you can have energies in your deck of all different types, and you can't" (the message ended there: the rest to be asked).
+- **What it says:** a pack is one company's; the shop's packs rotate; every card in it, its energy cards too, wears that company's look; a deck may mix energy of any company.
+- **It changes:** §4.3 (the packs as they were). The shop's shelf that rotated single cards was removed 2026-12-05 (`CARD-SHOP.md` §1b); this is packs, a new thing. OFFBRAND is dropped (`CARD-REDESIGN.md` §1b), so six companies.
+- **Draft 1** (the agent's, to react to): the game's energy crystals in the six frames, FIRE, ELECTRIC and TOXIC: `../design/cards/makers/7-energy-by-maker-draft1.jpg`.
+- **Open:** the end of the sentence; whether an energy card counts as its company's card for the 2nd and 4th card effects and a sponsor's minimum (`CARD-REDESIGN.md` §5); how often the packs rotate, how many stand at once, whether singles follow; the looks of the attack, MOVE and BLOCK cards of each follower (today a creature's attack is not a product: §3); what the energy cards already owned, the starters' and NEUTRAL look like.
+
 ## 5. Checked
 In Chromium at 1180 x 820 and 1024 x 768: the hand, a card raised, the deck sheet, the collection, the shop and a pack; every card's words measured. **Not seen on an iPad.** The names were not checked as trademarks (a quick web search of the five least ordinary found no company or game using them).

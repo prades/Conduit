@@ -1599,8 +1599,8 @@
     body.uni:not(.noglass) #cbScreen #cbFan .un-die { position: absolute; left: 48px; right: 8px; top: 21px; height: 13px; display: flex; align-items: center; gap: 5px; font: italic 800 10px/13px var(--gl-ff); letter-spacing: 0.05em; white-space: nowrap; }
     body.uni:not(.noglass) #cbScreen #cbFan .un .dice-chip.un-dice { position: relative; right: auto; bottom: auto; flex: none; width: 14px; height: 14px; margin: 0; padding: 0; z-index: 2; }
     body.uni:not(.noglass) #cbScreen #cbFan .un .dice-chip.un-dice .dice-chip-die { width: 14px; height: 14px; } body.uni:not(.noglass) #cbScreen #cbFan .un .dice-chip.un-dice .dice-chip-face { display: none; }
-    body.uni:not(.noglass) #cbScreen #cbFan .un-fn { flex: none; color: var(--c, #ffd97a); } body.uni:not(.noglass) #cbScreen #cbFan .un-sh { flex: 1; min-width: 0; display: flex; gap: 5px; overflow: hidden; }
-    body.uni:not(.noglass) #cbScreen #cbFan .un-tok { flex: none; display: inline-flex; align-items: center; gap: 1.5px; font: 800 9.5px/12px var(--gl-ff); font-style: normal; letter-spacing: 0; color: #dff8e6; } body.uni:not(.noglass) #cbScreen #cbFan .un-tok.bad { color: #ffb3a6; } body.uni:not(.noglass) #cbScreen #cbFan .un-tok svg { width: 11px; height: 11px; }
+    body.uni:not(.noglass) #cbScreen #cbFan .un-fn { flex: none; color: var(--c, #ffd97a); } body.uni:not(.noglass) #cbScreen #cbFan .un-sh { flex: 1; min-width: 0; height: 15px; margin: -1px 0; display: flex; align-items: center; gap: 5px; overflow: hidden; }
+    body.uni:not(.noglass) #cbScreen #cbFan .un-tok { flex: none; display: inline-flex; align-items: center; gap: 1.5px; font: 800 9.5px/12px var(--gl-ff); font-style: normal; letter-spacing: 0; color: #dff8e6; } body.uni:not(.noglass) #cbScreen #cbFan .un-tok.bad { color: #ffb3a6; } body.uni:not(.noglass) #cbScreen #cbFan .un-tok svg { flex: none; width: 13px; height: 13px; filter: drop-shadow(0 1px 1px rgba(4, 9, 22, 0.75)); } body.uni:not(.noglass) #cbScreen #cbFan .un-tok b { font: 800 8.5px/11px var(--gl-ff); min-width: 11px; text-align: center; border-radius: 6px; background: #fff; color: #16203c; text-shadow: none; }
     body.uni:not(.noglass) #cbScreen #cbFan .un-hp { position: absolute; left: 46px; right: 96px; bottom: 6px; height: 5px; transform: skewX(var(--gl-sk)); border-radius: 2px; background: rgba(4, 9, 22, 0.55); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35); overflow: hidden; }
     body.uni:not(.noglass) #cbScreen #cbFan .un-hp u { display: block; height: 100%; background: linear-gradient(90deg, #2fc46a, #9dffb4); transition: width 0.25s; } body.uni:not(.noglass) #cbScreen #cbFan .un-hp.mid u { background: linear-gradient(90deg, #d8a010, #fff0a0); } body.uni:not(.noglass) #cbScreen #cbFan .un-hp:is(.low, .foe) u { background: linear-gradient(90deg, #d8361a, #ffb0a4); }
     /* THE ENERGY METER, on the bottom edge: five bars, LOW / MEDIUM / HIGH ENERGY written faintly in it, no number */
@@ -1611,6 +1611,8 @@
     body.uni:not(.noglass) #cbScreen #cbFan .un-tab { position: absolute; right: 10px; top: -9px; max-width: 150px; height: 15px; padding: 0 8px; box-sizing: border-box; font: italic 800 8.5px/15px var(--gl-ff); letter-spacing: 0.08em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: none; color: #fff; z-index: 3; }
     body.uni:not(.noglass) #cbScreen #cbFan .un-tab::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--gl-sk)); border-radius: 4px; background: rgba(8, 14, 32, 0.9); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--k) 70%, #fff), 0 2px 5px rgba(4, 10, 26, 0.5); }
     body.uni:not(.noglass) #cbScreen #cbFan .un-tab.charged::before { box-shadow: 0 0 0 1.5px #ffd84a, 0 0 8px rgba(255, 216, 74, 0.6); } body.uni:not(.noglass) #cbScreen #cbFan .un-tab.ord { color: #ffe9a0; }
+    /* WHAT WAITS ON IT, by its marks (js/effectmarks.js): over its name, clear of the energy meter hanging from the block above; a tap: where each comes from, its reach wider than the tab */
+    body.uni:not(.noglass) #cbScreen #cbFan .un-fx { position: absolute; left: 33px; top: -8px; z-index: 6; max-width: 93px; height: 14px; padding: 0 5px 0 4px; box-sizing: border-box; display: flex; align-items: center; gap: 3px; font-style: normal; white-space: nowrap; } body.uni:not(.noglass) #cbScreen #cbFan .un-fx::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--gl-sk)); border-radius: 4px; background: rgba(8, 14, 32, 0.92); box-shadow: 0 0 0 1.5px #ffd84a, 0 2px 5px rgba(4, 10, 26, 0.5); } body.uni:not(.noglass) #cbScreen #cbFan .un-fx::after { content: ""; position: absolute; inset: -8px -6px -8px; } body.uni:not(.noglass) #cbScreen #cbFan .un-fx .un-tok { font: 800 8px/13px var(--gl-ff); gap: 2px; }
     /* YOUR TILE: your picture large, YOU with your health beside it, HAND and DECK as fitted chips, INSTINCT a meter along the whole bottom edge */
     body.uni:not(.noglass) #cbScreen #cbFan :is(.un-you, .un-rob) .un-hex { left: -20px; top: 1px; width: 78px; height: 70px; } body.uni:not(.noglass) #cbScreen #cbFan :is(.un-you, .un-rob) .un-hex > i { clip-path: var(--un-hxb); } body.uni:not(.noglass) #cbScreen #cbFan :is(.un-you, .un-rob) .un-hex > .un-pic { clip-path: var(--un-hxbi); background: radial-gradient(circle at 50% 60%, #4a6298, #16203c 78%); }
     body.uni:not(.noglass) #cbScreen #cbFan .un-you .un-pic canvas { width: 60px; height: 60px; } body.uni:not(.noglass) #cbScreen #cbFan .un-rob .un-pic :is(canvas, img) { width: 54px; height: 54px; object-fit: contain; }
@@ -1633,11 +1635,10 @@
     body.uni:not(.noglass) #cbScreen .cb-acts .cb-logtab { display: none; }   /* (the log is its block's: "One BATTLE LOG block") */
     body.uni:not(.noglass) #cbScreen .cb-cam { display: none; }   /* (THE CAMERA'S BUTTONS ARE GONE from the screen: the owner, 2026-12-26, "get rid of that those arrows on the screen"; a swipe turns and a pinch zooms, js/view3d.js, and on a computer the arrow keys) */
     body.uni:not(.noglass) #cbScreen .cb-turn { min-width: 0; width: 228px; height: 44px; padding: 4px 10px 0; font: italic 800 16px/19px var(--gl-ff); } body.uni:not(.noglass) #cbScreen .cb-turn .cb-tr { font: 600 10px/13px var(--gl-ff); font-style: italic; letter-spacing: 0.1em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    /* STEP 5: a follower's and an enemy creature's pop-out (js/battleui.js uniUnitPop): beside its block on a pin; its class and level, health in numbers, its energy's gems, its die's words, INFO and ITS DIE */
+    /* STEP 5: a follower's and an enemy creature's pop-out (js/battleui.js uniUnitPop): in its roster's place; its class and level, health in numbers, its energy's gems, its die's words, INFO and ITS DIE */
     body.uni:not(.noglass) #cbScreen #cbFan .un-col > .un-foe.un-tap { pointer-events: auto; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     body.uni:not(.noglass) #cbScreen #cbFan .un.un-sel { --ge: #ffffff; --ge2: #ffffff; }
-    body.uni:not(.noglass) #cbScreen .un-pop.un-pop-unit { width: 236px; height: 398px; --ge: color-mix(in srgb, var(--el, #bfe6ff) 55%, #fff); --ge2: var(--el, #5a7cff); } body.uni:not(.noglass) #cbScreen .un-pop-unit .un-pin { display: none; }   /* (it leans as the roster beside it: the pane's own lean, the game's) */
-    body.uni:not(.noglass) #cbScreen .un-pinsvg { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; } body.uni:not(.noglass) #cbScreen .un-pinsvg path { fill: none; stroke: #fff; stroke-width: 2; filter: drop-shadow(0 0 4px var(--k, #bfe6ff)); } body.uni:not(.noglass) #cbScreen .un-pinsvg rect { fill: #fff; stroke: #fff; stroke-width: 1.5; } body.uni:not(.noglass) #cbScreen .un-pinsvg rect:first-of-type { fill: var(--k, #bfe6ff); }
+    body.uni:not(.noglass) #cbScreen .un-pop.un-pop-unit { width: 236px; height: 440px; --ge: color-mix(in srgb, var(--el, #bfe6ff) 55%, #fff); --ge2: var(--el, #5a7cff); } body.uni:not(.noglass) #cbScreen .un-pop-unit .un-pin { display: none; }   /* (it leans as the roster beside it: the pane's own lean, the game's) */
     /* THE HAND'S CHIPS IN THE SCREEN'S LOOK (the agent's, PROVISIONAL; the owner's rule, "one element that helps identify a similar element isn't drastically larger or smaller", and FORFEIT and END TURN "condensed to emblems"):
        DISCARD is a small leaning emblem on each card's top left corner, a cross in a red rim (KEEP: a turn-back arrow in teal), spelled out on the card that is risen; a card's cost tab is a dark glass tab as a follower's block's, beside it */
     body.uni:not(.noglass) #cbScreen #cbFan .cf-card > .cf-dull { left: 4px; top: -24px; width: 32px; max-width: none; height: 24px; padding: 0; justify-content: center; border: 0; border-radius: 6px; transform: skewX(var(--gl-sk)); font: italic 800 11px/1 var(--gl-ff); letter-spacing: 0.08em; color: #ffd0c8; text-shadow: var(--gl-txt); background: rgba(12, 20, 44, 0.86); box-shadow: inset 0 0 0 1.5px #ff8f80, 0 2px 6px rgba(4, 10, 26, 0.45); }
@@ -1669,21 +1670,34 @@
     body.uni:not(.noglass) #cbScreen .pc-st .pc-bar { position: absolute; left: 9px; right: 9px; bottom: 3px; height: 3px; flex: none; display: block; text-decoration: none; border-radius: 1px; background: rgba(255, 255, 255, 0.16); overflow: hidden; transform: none; } body.uni:not(.noglass) #cbScreen .pc-st.hp .pc-bar u { display: block; height: 100%; text-decoration: none; background: currentColor; box-shadow: none; } body.uni:not(.noglass) #cbScreen .pc-st.hp .pc-bar { color: #5dffa0; } body.uni:not(.noglass) #cbScreen .pc-st.hp.mid .pc-bar { color: #ffe066; } body.uni:not(.noglass) #cbScreen .pc-st.hp:is(.low, .foe) .pc-bar { color: #ff7a66; }
     body.uni:not(.noglass) #cbScreen .pc-vit { padding: 0; }
     /* THE PANEL'S WORDS FILL ITS BOX (js/battleui.js pcText; the owner: "The way this text fills this box is wrong awkward mostly"): a layer over the whole panel that leans as its box does; the words centred in the room under the heading, their lines evened */
-    body.uni:not(.noglass) #cbScreen .pc-die > .pc-dp { position: absolute; left: 0; right: 0; top: 41px; bottom: 6px; z-index: 0; overflow: hidden; pointer-events: none; } body.uni:not(.noglass) #cbScreen .pc-die.pc-atkp > .pc-dp { top: 40px; } body.uni:not(.noglass) #cbScreen .pc-die > .pc-dw, body.uni:not(.noglass) #cbScreen .pc-die > .un-dslot { position: relative; z-index: 1; }
+    body.uni:not(.noglass) #cbScreen .pc-die > .pc-dp { position: absolute; left: 0; right: 0; top: 41px; bottom: 6px; z-index: 0; overflow: hidden; pointer-events: none; } body.uni:not(.noglass) #cbScreen .pc-die.pc-atkp > .pc-dp { top: 40px; } body.uni:not(.noglass) #cbScreen .pc-die > .pc-dw { position: relative; z-index: 1; }
     body.uni:not(.noglass) #cbScreen .pc-wdl { float: left; height: 100%; width: 15px; } body.uni:not(.noglass) #cbScreen .pc-wdr { float: right; height: 100%; width: 15px; } body.uni:not(.noglass) #cbScreen .pc-sp { display: block; height: 0; } body.uni:not(.noglass) #cbScreen .pc-die .pc-dp .pc-dtxw > p { grid-column: auto; margin: 0; display: block; overflow: visible; -webkit-line-clamp: none; }   /* (over the older rule that cut a panel's words at three lines: they are fitted now, never cut) */
     body.uni:not(.noglass) #cbScreen .pc-die .pc-dtx { font-weight: 600; font-family: var(--gl-ff); text-wrap: pretty; } body.uni:not(.noglass) #cbScreen .pc-die .pc-dtx b { color: #ffd97a; } body.uni:not(.noglass) #cbScreen .pc-die.pc-atkp .pc-dtxw > .pc-tg { display: block; margin: 0 0 2px; } body.uni:not(.noglass) #cbScreen .pc-die.pc-atkp .pc-tg svg { display: inline-block; vertical-align: -3px; margin-right: 4px; } body.uni:not(.noglass) #cbScreen .pc-die.pc-atkp .pc-tg span { display: inline; }
-    /* THE EFFECT MARKS on this screen (js/battleui.js uniMarks; js/effectmarks.js): a gem and its short words in a token */
-    body.uni:not(.noglass) #cbScreen .un-tok .ix-icon { flex: none; width: 11px; height: 11px; } body.uni:not(.noglass) #cbScreen .un-tok[data-fx] { gap: 3px; } body.uni:not(.noglass) #cbScreen .un-tok[data-fx] b { font-weight: 800; margin-left: 2px; }
     /* THE TABS (the owner, 2026-12-26, of the strip's ENERGY cell: "we don't need the energy part. Let's make it to where this is where the dice core part is and then [...] the second and the ultimate you can click over to that tab and it'll show like a little display of how that attack works and what it does"): DIE, 2ND, ULT; the one chosen lit, its panel under the strip */
     body.uni:not(.noglass) #cbScreen .pc-tab { margin: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; isolation: isolate; } body.uni:not(.noglass) #cbScreen .pc-tab::after { content: ""; position: absolute; inset: 3px 3px 3px 4px; z-index: -1; transform: skewX(var(--gl-sk)); border-radius: 5px; background: transparent; }
     body.uni:not(.noglass) #cbScreen .pc-tab.sel::after { background: linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.08)); box-shadow: inset 0 -3px 0 var(--el, #8fb4ff), inset 0 0 0 1.2px rgba(255, 255, 255, 0.7); } body.uni:not(.noglass) #cbScreen .pc-tab:not(.sel) { opacity: 0.82; }
-    body.uni:not(.noglass) #cbScreen .pc-tdie { display: block; height: 20px; } body.uni:not(.noglass) #cbScreen .pc-tdie canvas { width: 20px; height: 20px; display: block; }
+    body.uni:not(.noglass) #cbScreen .pc-tdie { display: block; height: 20px; } body.uni:not(.noglass) #cbScreen .pc-tdie canvas { width: 20px; height: 20px; display: block; margin-left: 15px; }   /* (the owner, 2026-12-26, a mark drawn to the die's right: "move the die over a little bit") */
     body.uni:not(.noglass) #cbScreen .pc-die.pc-atkp { display: block; padding: 8px 12px 8px 12px; } body.uni:not(.noglass) #cbScreen .pc-die.pc-atkp .pc-dn { color: #fff; } body.uni:not(.noglass) #cbScreen .pc-die.pc-atkp .pc-dw, body.uni:not(.noglass) #cbScreen .pc-die.pc-atkp p { position: relative; text-shadow: 0 1px 3px rgba(4, 8, 20, 0.95), 0 0 6px rgba(4, 8, 20, 0.7); }
     body.uni:not(.noglass) #cbScreen .pc-apic { position: absolute; right: 2px; top: 2px; bottom: 2px; width: 60%; z-index: -1; border-radius: 0 8px 8px 0; transform: skewX(var(--gl-sk)); background: center / cover no-repeat; opacity: 0.62; -webkit-mask-image: linear-gradient(90deg, transparent, #000 55%); mask-image: linear-gradient(90deg, transparent, #000 55%); }
     body.uni:not(.noglass) #cbScreen .pc-die.pc-atkp .pc-tg { display: flex; align-items: center; gap: 5px; margin: 4px 0 0; font: italic 800 9.5px/12px var(--gl-ff); letter-spacing: 0.04em; text-transform: uppercase; color: #ffe9a0; -webkit-line-clamp: 1; } body.uni:not(.noglass) #cbScreen .pc-die.pc-atkp .pc-tg svg { flex: none; width: 15px; height: 15px; } body.uni:not(.noglass) #cbScreen .pc-die.pc-atkp .pc-tg span { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
     body.uni:not(.noglass) #cbScreen .pc-die.pc-atkp .pc-fx { margin: 3px 0 0; font: 600 11px/14px var(--gl-ff); -webkit-line-clamp: 3; } body.uni:not(.noglass) #cbScreen .pc-die.pc-atkp .pc-fx b { color: #ffd97a; }
     /* THE ROSTER AWAY FOR ONE OF YOURS' CARD (the owner: "hide the roster whenever you open up the card"): your followers' blocks hidden, your tile and the bank lifted over the card (js/battleui.js _uniPortLift) */
     body.uni.uni-port:not(.noglass) #cbScreen #cbFan .cf-squad .cf-chip.un:not(.un-you) { visibility: hidden; pointer-events: none; } body.uni.uni-port:not(.noglass) #cbScreen #cbFan .cf-squad { bottom: calc(18px + var(--un-lift, 0px) + env(safe-area-inset-bottom, 0px)); }
+    /* AND THE ENEMY'S, THE SAME (the owner: "it does the same for the enemy or the opposing creatures"; js/battleui.js _uniFoeCard): its card in its column's place, under the hand's risen cards; its other blocks away; the two corner buttons, and what they ask, to the card's left. On a short screen its picture's band is lower */
+    body.uni:not(.noglass) #cbScreen .un-pop.un-pop-unit.foe { z-index: 4; } body.uni.uni-foe:not(.noglass) #cbScreen #cbFan .un-col > .un-foe { visibility: hidden; pointer-events: none; } body.uni.uni-foe:not(.noglass) #cbScreen #cbFan .un-col > .un-rob { pointer-events: auto; cursor: pointer; }
+    body.uni.uni-foe:not(.noglass) #cbScreen .cb-acts, body.uni.uni-foe:not(.noglass) #cbScreen .un-pop:is(.un-pop-askrun, .un-pop-askend) { right: calc(280px + env(safe-area-inset-right, 0px)); }
+    body.uni:not(.noglass) #cbScreen .un-pop-unit.short .un-popin { gap: 4px; inset: 9px 16px 9px 16px; } body.uni:not(.noglass) #cbScreen .short .pc-hero { height: 66px; } body.uni:not(.noglass) #cbScreen .short .pc-hero .pc-lv b { font-size: 36px; line-height: 32px; } body.uni:not(.noglass) #cbScreen .short .pc-hero .pc-emb { top: 3px; } body.uni:not(.noglass) #cbScreen .short .pc-hero .pc-emb .un-pc-eb { height: 16px; } body.uni:not(.noglass) #cbScreen .short .pc-hero .pc-emb .un-pc-eb svg { width: 11px; height: 11px; } body.uni:not(.noglass) #cbScreen .short .pc-hero .pc-port { left: 72px; top: -26px; width: 94px; height: 94px; } body.uni:not(.noglass) #cbScreen .short .pc-hero .pc-port canvas { width: 94px; height: 94px; }
+    /* WHAT IS ON IT, IN THE CARD (the owner: "this little simplified effects tabs to be inside of this new player or creature roster card"): the panel is its tiles, sharing its height, each leaning with the card; more than fit are drawn up with a finger, the last fading out */
+    body.uni:not(.noglass) #cbScreen .pc-die.pc-onit { display: block; min-height: 0; padding: 0; } body.uni:not(.noglass) #cbScreen .pc-die.pc-onit::before { display: none; }
+    body.uni:not(.noglass) #cbScreen .pc-tiles { --fs: 13px; position: absolute; inset: 0; display: flex; flex-direction: column; gap: 4px; overflow: hidden auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; scrollbar-width: none; border-radius: 8px; transform: skewX(var(--gl-sk)); } body.uni:not(.noglass) #cbScreen .pc-tiles::-webkit-scrollbar { display: none; }
+    body.uni:not(.noglass) #cbScreen .pc-tiles.more { -webkit-mask-image: linear-gradient(#000 calc(100% - 20px), transparent); mask-image: linear-gradient(#000 calc(100% - 20px), transparent); } body.uni:not(.noglass) #cbScreen .pc-tiles.more::after { content: ""; flex: none; height: 14px; }
+    body.uni:not(.noglass) #cbScreen .pc-tiles > .fx-r { flex: 1 0 auto; align-content: center; grid-template-columns: 22px 1fr; column-gap: 6px; padding: 3px 9px 4px 12px; transform: skewX(calc(-1 * var(--gl-sk))); } body.uni:not(.noglass) #cbScreen .pc-tiles .fx-r .fx-p, body.uni:not(.noglass) #cbScreen .pc-tiles .fx-r .fx-p :is(canvas, svg) { width: 22px; height: 22px; } body.uni:not(.noglass) #cbScreen .pc-tiles .fx-r .fx-ms { gap: 2px; } body.uni:not(.noglass) #cbScreen .pc-tiles .fx-r .fx-ms svg { width: 15px; height: 15px; }
+    body.uni:not(.noglass) #cbScreen .pc-die.pc-onit .fx-r p { grid-column: 1 / 3; display: block; margin: 1px 0 0; overflow: visible; -webkit-line-clamp: none; font: 600 var(--fs)/1.2 var(--gl-ff); text-wrap: pretty; } body.uni:not(.noglass) #cbScreen .pc-tiles .fx-r .fx-w { gap: 0 5px; } body.uni:not(.noglass) #cbScreen .pc-tiles .fx-r .fx-w > b { font-size: 13.5px; line-height: 15px; } body.uni:not(.noglass) #cbScreen .pc-tiles .fx-r .fx-w > small { font-size: 8px; line-height: 9px; }
+    /* the tiles in their short form (the owner: "Each of those tabs can be simplified into their simplified jargon"): its name, its symbols with their short words; one tapped, in full */
+    body.uni:not(.noglass) #cbScreen .pc-tiles.brief { gap: 3px; } body.uni:not(.noglass) #cbScreen .pc-tiles.brief .fx-r:not(.open) { padding: 1px 16px 2px 12px; } body.uni:not(.noglass) #cbScreen .pc-tiles.brief .fx-r:not(.open) :is(p, small, .fx-ms) { display: none; } body.uni:not(.noglass) #cbScreen .pc-tiles.brief .fx-r:not(.open) .fx-p { grid-row: 1 / 3; } body.uni:not(.noglass) #cbScreen .pc-tiles.brief .fx-r:not(.open) .fx-w { grid-column: 2; } body.uni:not(.noglass) #cbScreen .pc-tiles.brief .fx-r:not(.open) .fx-w > b { font-size: 12.5px; line-height: 13px; }
+    body.uni:not(.noglass) #cbScreen .pc-tiles.brief .fx-r:not(.open) .fx-js { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0 8px; min-width: 0; } body.uni:not(.noglass) #cbScreen .pc-tiles .fx-js .un-tok { display: inline-flex; align-items: center; gap: 3px; font: 800 calc(var(--fs) - 1.5px)/13px var(--gl-ff); letter-spacing: 0.02em; color: #fff; white-space: nowrap; } body.uni:not(.noglass) #cbScreen .pc-tiles .fx-js .un-tok.bad { color: #ffb3bd; } body.uni:not(.noglass) #cbScreen .pc-tiles .fx-js .un-tok svg { flex: none; width: 13px; height: 13px; }
+    body.uni:not(.noglass) #cbScreen .pc-tiles.brief .fx-r { cursor: pointer; touch-action: pan-y; } body.uni:not(.noglass) #cbScreen .pc-tiles.brief .fx-r::after { content: ""; position: absolute; right: 9px; top: 50%; width: 5px; height: 5px; margin-top: -4px; border: solid rgba(255, 255, 255, 0.65); border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); } body.uni:not(.noglass) #cbScreen .pc-tiles.brief .fx-r.open::after { top: 13px; transform: rotate(-135deg); }
+    body.uni:not(.noglass) #cbScreen .pc-more { position: absolute; right: 2px; bottom: 1px; z-index: 2; height: 16px; padding: 0 8px; border: 0; background: none; isolation: isolate; color: #fff; font: italic 800 8.5px/16px var(--gl-ff); letter-spacing: 0.08em; cursor: pointer; } body.uni:not(.noglass) #cbScreen .pc-more[hidden] { display: none; } body.uni:not(.noglass) #cbScreen .pc-more::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--gl-sk)); border-radius: 4px; background: rgba(8, 13, 30, 0.95); box-shadow: inset 0 0 0 1.3px var(--el, #8fb4ff); } body.uni:not(.noglass) #cbScreen .pc-more::after { content: ""; position: absolute; inset: -14px -10px -6px; }
     /* its inside: rows that follow the pane's lean (the box leans, each row stands upright in it), each thing a chip of its own shape with an icon (the owner: "It needs icons [...] less uniformity and more like modular chip design") */
     body.uni:not(.noglass) #cbScreen .un-pop-unit .un-popin { inset: 12px 16px 12px 16px; display: flex; flex-direction: column; gap: 3px; text-transform: none; transform: skewX(var(--gl-sk)); } body.uni:not(.noglass) #cbScreen .un-pop-unit .un-popin > * { transform: skewX(calc(-1 * var(--gl-sk))); flex: none; }
     body.uni:not(.noglass) #cbScreen .pc-ic { flex: none; display: flex; align-items: center; justify-content: center; } body.uni:not(.noglass) #cbScreen .pc-ic svg { width: 13px; height: 13px; }
@@ -1696,9 +1710,9 @@
     body.uni:not(.noglass) #cbScreen .pc-emb { position: absolute; right: 2px; top: -24px; display: flex; gap: 0; }   /* (a tab of emblems on the card's top edge, as the tiles' tabs) */ body.uni:not(.noglass) #cbScreen .pc-emb .un-pc-eb + .un-pc-eb { margin-left: -1px; } body.uni:not(.noglass) #cbScreen .pc-emb .un-pc-eb::before { border-radius: 0; } body.uni:not(.noglass) #cbScreen .pc-emb .un-pc-eb:first-child::before { border-radius: 6px 0 0 6px; } body.uni:not(.noglass) #cbScreen .pc-emb .un-pc-eb:last-child::before { border-radius: 0 6px 6px 0; } body.uni:not(.noglass) #cbScreen .un-pc-eb { position: relative; isolation: isolate; width: 24px; height: 22px; margin: 0; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     body.uni:not(.noglass) #cbScreen .un-pc-eb::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--gl-sk)); border-radius: 6px; background: rgba(12, 20, 44, 0.92); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.65); } body.uni:not(.noglass) #cbScreen .un-pc-eb svg { width: 15px; height: 15px; } body.uni:not(.noglass) #cbScreen .un-pc-eb canvas { width: 16px; height: 16px; }
     body.uni:not(.noglass) #cbScreen .un-pop-unit .un-popin > .pc-die { flex: 1 1 auto; } body.uni:not(.noglass) #cbScreen .pc-die { position: relative; isolation: isolate; display: grid; grid-template-columns: 30px 1fr; grid-template-rows: auto 1fr; column-gap: 8px; padding: 7px 10px 8px 9px; }   /* (its die's chip takes the room left: the rows under it stand on the card's foot) */ body.uni:not(.noglass) #cbScreen .pc-die::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--gl-sk)); border-radius: 9px; background: rgba(255, 255, 255, 0.13); box-shadow: inset 4px 0 0 var(--el, #8fb4ff), inset 0 0 0 1.5px rgba(255, 255, 255, 0.45); }
-    body.uni:not(.noglass) #cbScreen .pc-die .un-dslot { width: 30px; height: 30px; } body.uni:not(.noglass) #cbScreen .pc-die .un-dslot canvas { width: 30px; height: 30px; } body.uni:not(.noglass) #cbScreen .pc-dw { min-width: 0; } body.uni:not(.noglass) #cbScreen .pc-dn { display: block; font: italic 800 14px/15px var(--gl-ff); letter-spacing: 0.03em; text-transform: uppercase; overflow-wrap: anywhere; }   /* (a long face's name on two lines, not cut) */
+    body.uni:not(.noglass) #cbScreen .pc-dw { min-width: 0; } body.uni:not(.noglass) #cbScreen .pc-dn { display: block; font: italic 800 14px/15px var(--gl-ff); letter-spacing: 0.03em; text-transform: uppercase; overflow-wrap: anywhere; }   /* (a long face's name on two lines, not cut) */
     body.uni:not(.noglass) #cbScreen .pc-toks { display: flex; flex-wrap: wrap; gap: 3px 4px; margin-top: 2px; min-height: 13px; } body.uni:not(.noglass) #cbScreen .pc-toks .un-tok { position: relative; isolation: isolate; flex: none; display: inline-flex; align-items: center; gap: 2px; height: 13px; padding: 0 5px; font: 800 8.5px/13px var(--gl-ff); color: #dff8e6; text-transform: uppercase; text-shadow: none; }
-    body.uni:not(.noglass) #cbScreen .pc-toks .un-tok::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--gl-sk)); border-radius: 3px; background: rgba(8, 14, 32, 0.6); box-shadow: inset 0 0 0 1px rgba(160, 255, 190, 0.6); } body.uni:not(.noglass) #cbScreen .pc-toks .un-tok.bad { color: #ffc2b8; } body.uni:not(.noglass) #cbScreen .pc-toks .un-tok.bad::before { box-shadow: inset 0 0 0 1px rgba(255, 150, 135, 0.7); } body.uni:not(.noglass) #cbScreen .pc-toks .un-tok svg { width: 10px; height: 10px; }
+    body.uni:not(.noglass) #cbScreen .pc-toks .un-tok::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--gl-sk)); border-radius: 3px; background: rgba(8, 14, 32, 0.6); box-shadow: inset 0 0 0 1px rgba(160, 255, 190, 0.6); } body.uni:not(.noglass) #cbScreen .pc-toks .un-tok.bad { color: #ffc2b8; } body.uni:not(.noglass) #cbScreen .pc-toks .un-tok.bad::before { box-shadow: inset 0 0 0 1px rgba(255, 150, 135, 0.7); } body.uni:not(.noglass) #cbScreen .pc-toks .un-tok svg { flex: none; width: 12px; height: 12px; } body.uni:not(.noglass) #cbScreen .pc-toks .un-tok b { display: none; }
     body.uni:not(.noglass) #cbScreen .pc-die p { grid-column: 1 / 3; margin: 5px 0 0; font: 600 11.5px/15px var(--gl-ff); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
     body.uni:not(.noglass) #cbScreen .pc-vit { position: relative; isolation: isolate; padding: 2px 0 0; } body.uni:not(.noglass) #cbScreen .pc-vit::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--gl-sk)); border-radius: 7px; background: rgba(8, 14, 32, 0.58); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55); }
     body.uni:not(.noglass) #cbScreen .pc-hp { display: flex; align-items: center; gap: 7px; height: 20px; padding: 0 9px 0 8px; color: #9dffb4; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.28); } body.uni:not(.noglass) #cbScreen .pc-hp.mid { color: #fff0a0; } body.uni:not(.noglass) #cbScreen .pc-hp:is(.low, .foe) { color: #ffb0a4; }
@@ -1730,16 +1744,38 @@
     body.uni:not(.noglass) #cbScreen .un-gems { display: flex; gap: 4px; min-width: 0; } body.uni:not(.noglass) #cbScreen .un-gems em { font-style: italic; opacity: 0.8; } body.uni:not(.noglass) #cbScreen .un-gemw { position: relative; flex: none; width: 22px; height: 30px; } body.uni:not(.noglass) #cbScreen .un-gems.may .un-gemw { cursor: grab; touch-action: none; } body.uni:not(.noglass) #cbScreen .un-gemw.held { z-index: 2; cursor: grabbing; } body.uni:not(.noglass) #cbScreen .un-gemw:not(.held) { transition: transform 0.12s; }
     body.uni:not(.noglass) #cbScreen .un-gem { position: absolute; left: 0; top: 0; width: 22px; height: 20px; display: flex; align-items: center; justify-content: center; clip-path: var(--un-cell); background: radial-gradient(circle at 50% 50%, var(--e) 0 62%, #fff 64%); } body.uni:not(.noglass) #cbScreen .un-gemw.new .un-gem { background: radial-gradient(circle at 50% 50%, var(--e) 0 58%, #ffd84a 60%); } body.uni:not(.noglass) #cbScreen .un-gem svg { width: 12px; height: 12px; }
     body.uni:not(.noglass) #cbScreen .un-gemw small { position: absolute; left: 0; right: 0; top: 20px; text-align: center; font: italic 700 8px/10px var(--gl-ff); opacity: 0.85; }
-    body.uni:not(.noglass) #cbScreen .un-dslot { flex: none; width: 16px; height: 16px; } body.uni:not(.noglass) #cbScreen .un-dslot canvas { width: 16px; height: 16px; } body.uni:not(.noglass) #cbScreen .un-dn { flex: none; font-style: italic; font-weight: 800; text-transform: none; } body.uni:not(.noglass) #cbScreen .un-dn.none { opacity: 0.8; font-weight: 600; } body.uni:not(.noglass) #cbScreen .un-ur .un-sh { flex: 1; min-width: 0; display: flex; justify-content: flex-end; gap: 5px; overflow: hidden; }   /* (its die's name whole; the shorthand gives way) */
-    body.uni:not(.noglass) #cbScreen .un-ur .un-tok { flex: none; display: inline-flex; align-items: center; gap: 1.5px; font: 800 9.5px/12px var(--gl-ff); font-style: normal; letter-spacing: 0; color: #dff8e6; } body.uni:not(.noglass) #cbScreen .un-ur .un-tok.bad { color: #ffb3a6; } body.uni:not(.noglass) #cbScreen .un-ur .un-tok svg { width: 11px; height: 11px; }
+    body.uni:not(.noglass) #cbScreen .un-dn { flex: none; font-style: italic; font-weight: 800; text-transform: none; } body.uni:not(.noglass) #cbScreen .un-dn.none { opacity: 0.8; font-weight: 600; } body.uni:not(.noglass) #cbScreen .un-ur .un-sh { flex: 1; min-width: 0; display: flex; justify-content: flex-end; gap: 5px; overflow: hidden; }   /* (its die's name whole; the shorthand gives way) */
+    body.uni:not(.noglass) #cbScreen .un-ur .un-tok { flex: none; display: inline-flex; align-items: center; gap: 1.5px; font: 800 9.5px/12px var(--gl-ff); font-style: normal; letter-spacing: 0; color: #dff8e6; } body.uni:not(.noglass) #cbScreen .un-ur .un-tok.bad { color: #ffb3a6; } body.uni:not(.noglass) #cbScreen .un-ur .un-tok svg { width: 13px; height: 13px; }
     body.uni:not(.noglass) #cbScreen .un-ud { font: 600 11.5px/15px var(--gl-ff); text-transform: none; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
     body.uni:not(.noglass) #cbScreen .un-uf { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: end; } body.uni:not(.noglass) #cbScreen .un-uf .un-popbtn { position: relative; right: auto; bottom: auto; padding: 0; }
     /* STEP 4: FORFEIT and END TURN as emblems, side by side at the bottom right, each a quarter block; END TURN the whole gold button once every move is made; a small pop-out asks (js/battleui.js) */
     body.uni:not(.noglass) #cbScreen .cb-acts { right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(30vh + 78px + env(safe-area-inset-bottom, 0px)); width: 228px; flex-direction: row; justify-content: flex-end; align-items: flex-end; gap: 8px; }
-    body.uni:not(.noglass) #cbScreen #cbRun, body.uni:not(.noglass) #cbScreen #cbEnd { display: flex; align-items: center; justify-content: center; flex: none; width: 54px; height: 44px; padding: 0; font-size: 0; letter-spacing: 0; clip-path: none; }
+    body.uni:not(.noglass) #cbScreen #cbRun, body.uni:not(.noglass) #cbScreen #cbEnd, body.uni:not(.noglass) #cbScreen #cbUndo { display: flex; align-items: center; justify-content: center; flex: none; width: 54px; height: 44px; padding: 0; font-size: 0; letter-spacing: 0; clip-path: none; }
     body.uni:not(.noglass) #cbScreen #cbEnd { transition: width 0.18s ease-out; } body.uni:not(.noglass) #cbScreen .cb-acts .un-emb { width: 22px; height: 22px; flex: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6)); }
     body.uni:not(.noglass) #cbScreen #cbEnd.un-wide { width: 166px; font-size: 17px; letter-spacing: 0.1em; color: #1a1405; text-shadow: none; } body.uni:not(.noglass) #cbScreen #cbEnd.un-wide .un-emb { display: none; } body.uni:not(.noglass) #cbScreen #cbEnd.un-wide::before { background: var(--gl-gloss), linear-gradient(180deg, rgba(255, 226, 120, 0.94), rgba(255, 190, 40, 0.9)); }
     #cbScreen .cb-acts .un-emb { display: none; } body.uni:not(.noglass) #cbScreen .cb-acts .un-emb { display: block; }
+    /* UNDO (the owner: "Whenever you want to undo an action, I don't see that option available"): the emblems' third, its word under it; dim with nothing to take back (js/battleui.js _uniActs) */
+    #cbScreen #cbUndo { display: none; } body.uni:not(.noglass) #cbScreen #cbUndo { flex-direction: column; gap: 1px; margin: 0; font-size: 10px; line-height: 11px; letter-spacing: 0.08em; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; --ge: #9fe8ff; --ge2: #3f7bff; } body.uni:not(.noglass) #cbScreen #cbUndo .un-emb { width: 21px; height: 21px; margin-top: -1px; } body.uni:not(.noglass) #cbScreen #cbUndo.off { opacity: 0.45; }
+    /* ITS MOVE PICKED (the owner: "grayed out this entire card and right here have the option be to slide and undo the move"): the card and the tile grey, their health and energy in colour, SLIDE TO UNDO (js/battleui.js uniSpent) */
+    body.uni:not(.noglass) #cbScreen .un-popin.un-spent:not(.un-flick) :is(.pc-band, .pc-lv, .pc-port, .pc-plate, .pc-tab, .pc-die) { filter: grayscale(1) brightness(0.62); } body.uni:not(.noglass) #cbScreen .un-popin.un-spent:not(.un-flick) .pc-hero::before { filter: grayscale(1) brightness(0.5); } body.uni:not(.noglass) #cbScreen .un-pop-unit.un-grey { --ge: #a9b2c2; --ge2: #566074; }
+    body.uni:not(.noglass) #cbScreen .un-popin.un-spent .pc-en { padding: 6px 10px 7px; } body.uni:not(.noglass) #cbScreen .un-popin.un-spent .pc-marks { display: none; }
+    body.uni:not(.noglass) #cbScreen .pc-slide { position: relative; isolation: isolate; height: 38px; margin: 2px 4px 0; display: flex; align-items: center; box-sizing: border-box; padding: 0 52px 0 6px; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; outline: none; }
+    body.uni:not(.noglass) #cbScreen .pc-slide::before { content: ""; position: absolute; inset: 0; z-index: -2; border-radius: 8px; transform: skewX(var(--gl-sk)); background: rgba(4, 9, 22, 0.85); box-shadow: inset 0 0 0 1.5px #9fe8ff, inset 0 3px 8px rgba(0, 0, 0, 0.6); } body.uni:not(.noglass) #cbScreen .pc-slide:focus-visible::before { box-shadow: inset 0 0 0 2.5px #fff; }
+    body.uni:not(.noglass) #cbScreen .pc-slide .un-fill { position: absolute; inset: 3px; z-index: -1; border-radius: 6px; transform: skewX(var(--gl-sk)) scaleX(var(--p, 0)); transform-origin: 100% 50%; background: linear-gradient(90deg, rgba(255, 216, 74, 0.75), rgba(63, 123, 255, 0.5)); }
+    body.uni:not(.noglass) #cbScreen .pc-slide > span { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; font: italic 800 11.5px/1 var(--gl-ff); letter-spacing: 0.04em; color: #fff; white-space: nowrap; opacity: calc(1 - var(--p, 0) * 1.4); }
+    body.uni:not(.noglass) #cbScreen .pc-slide .un-knob { position: absolute; right: 3px; top: 3px; width: 46px; height: 32px; display: flex; align-items: center; justify-content: center; color: #fff; isolation: isolate; transition: transform 0.18s ease-out; } body.uni:not(.noglass) #cbScreen .pc-slide.held .un-knob { transition: none; } body.uni:not(.noglass) #cbScreen .pc-slide .un-knob::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 6px; transform: skewX(var(--gl-sk)); background: linear-gradient(180deg, #7fb4ff, #2f62d8); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1.5px rgba(255, 255, 255, 0.85), 0 2px 6px rgba(0, 0, 0, 0.5); } body.uni:not(.noglass) #cbScreen .pc-slide.go .un-knob::before { background: linear-gradient(180deg, #ffe88a, #e0a010); } body.uni:not(.noglass) #cbScreen .pc-slide .un-knob .un-emb { width: 22px; height: 22px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6)); }
+    #cbScreen .un-chv { display: inline-flex; gap: 1px; } #cbScreen .un-chv b { width: 5px; height: 5px; box-sizing: border-box; border-left: 2px solid #9fe8ff; border-bottom: 2px solid #9fe8ff; transform: rotate(45deg); animation: unChv 1.2s linear infinite; } #cbScreen .un-chv b:nth-child(2) { animation-delay: -0.2s; } #cbScreen .un-chv b:nth-child(1) { animation-delay: -0.4s; } #cbScreen .un-chv b:nth-child(3) { animation-delay: 0s; } @keyframes unChv { 0%, 60%, 100% { opacity: 0.35; } 25% { opacity: 1; } } @media (prefers-reduced-motion: reduce) { #cbScreen .un-chv b { animation: none; } }
+    body.uni:not(.noglass) #cbScreen #cbFan .cf-chip.un, #cbScreen .pc-slide { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }   /* (a finger run across it is the slide: no scroll, no blue over its name) */
+    body.uni:not(.noglass) #cbScreen #cbFan .cf-chip.un.un-spent { cursor: grab; } body.uni:not(.noglass) #cbScreen #cbFan .cf-chip.un.un-spent:not(.un-flick) { --ge: #a9b2c2; --ge2: #566074; } body.uni:not(.noglass) #cbScreen #cbFan .cf-chip.un.un-spent.un-go { --ge: #fff3a0; --ge2: #ffd21f; }
+    body.uni:not(.noglass) #cbScreen #cbFan .cf-chip.un.un-spent:not(.un-flick) .un-g::before { background: linear-gradient(180deg, rgba(70, 78, 94, 0.92), rgba(28, 33, 46, 0.94)); } body.uni:not(.noglass) #cbScreen #cbFan .cf-chip.un.un-spent:not(.un-flick) > .un-hex { opacity: 1; filter: grayscale(1) brightness(0.7); } body.uni:not(.noglass) #cbScreen #cbFan .cf-chip.un.un-spent:not(.un-flick) > .un-stripe { opacity: 0.3; } body.uni:not(.noglass) #cbScreen #cbFan .cf-chip.un.un-spent.un-flick > :is(.un-hex, .un-nm) { opacity: 1; } body.uni:not(.noglass) #cbScreen #cbFan .cf-chip.un.un-spent > .un-die { opacity: 1; right: 112px; overflow: hidden; } body.uni:not(.noglass) #cbScreen #cbFan .cf-chip.un.un-spent .un-fn { display: none; }
+    /* THE DIGITAL FLICKER (the owner: "the actual tile doesn't move. It actually just like has like a digital flicker effect [...] as your finger swipes across it"): js/battleui.js _uniFlick */
+    #cbScreen .un-glitch { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 4; border-radius: 9px; transform: skewX(var(--gl-sk)); pointer-events: none; } #cbScreen .un-burst { position: absolute; z-index: 90; pointer-events: none; }
+    body.uni:not(.noglass) #cbScreen #cbFan .un-slide { position: absolute; right: 9px; top: 19px; height: 14px; display: flex; align-items: center; gap: 5px; font: italic 800 10.5px/14px var(--gl-ff); letter-spacing: 0.04em; color: #dff6ff; white-space: nowrap; pointer-events: none; }
+    /* A FOLLOWER'S OWN UNDO: the same button, at its block's side and off its card's (js/battleui.js uniUndoFace) */
+    body.uni:not(.noglass) #cbScreen .un-undo { position: absolute; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; box-sizing: border-box; width: 40px; height: 36px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: #fff; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
+    body.uni:not(.noglass) #cbScreen .un-undo::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 8px; transform: skewX(var(--gl-sk)); background: linear-gradient(180deg, rgba(60, 96, 170, 0.94), rgba(14, 24, 56, 0.96)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 0 0 1.5px #9fe8ff, 0 3px 8px rgba(4, 10, 26, 0.4); } body.uni:not(.noglass) #cbScreen .un-undo::after { content: ""; position: absolute; inset: -5px -4px; }   /* (a bigger place to tap than it looks) */
+    body.uni:not(.noglass) #cbScreen .un-undo .un-emb { display: block; width: 18px; height: 18px; margin-top: -1px; } body.uni:not(.noglass) #cbScreen .un-undo b { font: italic 800 9px/10px var(--gl-ff); letter-spacing: 0.06em; } body.uni:not(.noglass) #cbScreen .un-undo:active::before { background: rgba(90, 140, 230, 0.95); }
+    body.uni:not(.noglass) #cbScreen #cbFan .cf-reset.un-undo { right: -50px; top: 50%; width: 40px; height: 36px; margin: -18px 0 0; border: 0; border-radius: 0; background: none; box-shadow: none; } body.uni:not(.noglass) #cbScreen #cbFan .cf-reset.un-undo::before { inset: 0; border-radius: 8px; } body.uni:not(.noglass) #cbScreen .un-popin > .un-undo { right: -62px; top: 4px; width: 46px; height: 42px; } body.uni:not(.noglass) #cbScreen .un-popin > .un-undo .un-emb { width: 21px; height: 21px; } body.uni:not(.noglass) #cbScreen .un-popin > .un-undo b { font-size: 10px; line-height: 11px; }
     body.uni:not(.noglass) #cbScreen .un-pop:is(.un-pop-askrun, .un-pop-askend) { right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(30vh + 148px + env(safe-area-inset-bottom, 0px)); height: 112px; --ge: #ffe9a0; --ge2: #ffb300; } body.uni:not(.noglass) #cbScreen .un-pop-askrun { --ge: #ffb3a6; --ge2: #d8361a; }
     body.uni:not(.noglass) #cbScreen :is(.un-pop-askrun, .un-pop-askend) .un-pin { left: var(--px, 200px); bottom: -22px; height: 22px; }
     body.uni:not(.noglass) #cbScreen .un-askh { font: italic 800 12.5px/16px var(--gl-ff); letter-spacing: 0.08em; } body.uni:not(.noglass) #cbScreen .un-askp { margin-top: 3px; font: 600 11.5px/15px var(--gl-ff); text-transform: none; }
@@ -1772,7 +1808,7 @@
     body.uni:not(.noglass) #cbScreen .ul-top { display: grid; grid-template-columns: 24px 1fr auto; column-gap: 8px; align-items: center; } body.uni:not(.noglass) #cbScreen .ul-pic { width: 24px; height: 24px; border-radius: 6px; background: radial-gradient(circle at 50% 35%, #4a6298, #16203c 75%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
     body.uni:not(.noglass) #cbScreen .ul-nm { font: 800 12.5px/15px var(--gl-ff); letter-spacing: 0.02em; color: var(--s); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } body.uni:not(.noglass) #cbScreen .ul-ac { font: 600 11.5px/14px var(--gl-ff); color: #eaf2ff; } body.uni:not(.noglass) #cbScreen .ul-ac i { font-style: normal; color: #b9c9e6; } body.uni:not(.noglass) #cbScreen .ul-w { min-width: 0; }
     body.uni:not(.noglass) #cbScreen .ul-chip { font: 800 13px/1 var(--gl-ff); padding: 4px 7px; border-radius: 6px; white-space: nowrap; } body.uni:not(.noglass) #cbScreen .ul-chip { text-shadow: none; } body.uni:not(.noglass) #cbScreen .ul-chip.dmg { background: #ffd84a; color: #1a1405; } body.uni:not(.noglass) #cbScreen .ul-chip.hurt { background: #ff5a48; color: #fff; } body.uni:not(.noglass) #cbScreen .ul-chip.miss { background: rgba(8, 14, 32, 0.55); color: #ffffff; font-size: 10px; letter-spacing: 0.08em; }
-    body.uni:not(.noglass) #cbScreen .ul-li { display: flex; align-items: center; gap: 7px; padding: 3px 0 0 32px; font: 600 11px/14px var(--gl-ff); color: #dfe7f5; } body.uni:not(.noglass) #cbScreen .ul-li svg { flex: none; width: 12px; height: 12px; } body.uni:not(.noglass) #cbScreen .ul-li span:first-of-type { min-width: 0; } body.uni:not(.noglass) #cbScreen .ul-li .ul-chip { margin-left: auto; font-size: 11px; padding: 3px 6px; }
+    body.uni:not(.noglass) #cbScreen .ul-li { display: flex; align-items: center; gap: 7px; padding: 3px 0 0 32px; font: 600 11px/14px var(--gl-ff); color: #dfe7f5; } body.uni:not(.noglass) #cbScreen .ul-li svg { flex: none; width: 15px; height: 15px; } body.uni:not(.noglass) #cbScreen .ul-dot { flex: none; width: 15px; height: 4px; } body.uni:not(.noglass) #cbScreen .ul-dot::before { content: ""; display: block; width: 4px; height: 4px; margin: 0 auto; border-radius: 2px; background: rgba(223, 231, 245, 0.6); } body.uni:not(.noglass) #cbScreen .ul-li.bad { color: #ffb3bd; } body.uni:not(.noglass) #cbScreen .ul-sy svg { display: inline-block; width: 14px; height: 14px; margin: -2px 3px -3px 1px; } body.uni:not(.noglass) #cbScreen .ul-li span:first-of-type { min-width: 0; } body.uni:not(.noglass) #cbScreen .ul-li .ul-chip { margin-left: auto; font-size: 11px; padding: 3px 6px; }
     body.uni:not(.noglass) #cbScreen .ul-li.res { color: #9fd0ff; } body.uni:not(.noglass) #cbScreen .ul-li.weak { color: #ffd84a; font-weight: 800; } body.uni:not(.noglass) #cbScreen .ul-li.down { color: #ff9c8f; font-weight: 800; }
     body.uni:not(.noglass) #cbScreen .un-popbtn { position: absolute; right: 0; bottom: 0; height: 24px; padding: 0 14px; margin: 0; border: 0; background: none; isolation: isolate; color: #fff; font: italic 800 10.5px/24px var(--gl-ff); letter-spacing: 0.12em; text-shadow: var(--gl-txt); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     body.uni:not(.noglass) #cbScreen .un-popbtn::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--gl-sk)); border-radius: 5px; background: rgba(255, 255, 255, 0.20); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.6); }
@@ -3165,13 +3201,17 @@
     body:not(.noglass) #cbScreen #cbFan .cf-fx.has { cursor: pointer; } body:not(.noglass) #cbScreen #cbFan .cf-fx.has::after { content: ""; position: absolute; inset: -3px -6px -9px -11px; }   /* (a finger's room round it) */
     #cbScreen #cbFan .cf-fx b { padding: 0 4px; border-radius: 7px; font: 800 10px/14px var(--gl-ff); color: #10203c; background: rgba(255, 255, 255, 0.92); text-shadow: none; }
     /* the marks tapped: where each comes from (js/effectmarks.js fxPopHTML) */
-    #cbScreen .fx-pop { position: absolute; z-index: 90; box-sizing: border-box; max-height: calc(100% - 20px); overflow: auto; padding: 13px 16px 14px; border-radius: 14px; pointer-events: auto; color: #eef4ff; font: 500 13px/1.34 var(--gl-ff); text-align: left; text-shadow: var(--gl-txt); background: linear-gradient(180deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.05) 26%, rgba(20,34,64,0.10) 100%), rgba(8, 15, 34, 0.62); box-shadow: var(--gl-lip), 0 0 0 2px rgba(127, 232, 255, 0.75), 0 12px 30px rgba(4, 10, 26, 0.5); animation: ciIn 0.16s ease-out; }
-    body:not(.noblur) #cbScreen .fx-pop { -webkit-backdrop-filter: blur(9px) saturate(1.8) brightness(0.85); backdrop-filter: blur(9px) saturate(1.8) brightness(0.85); } body.noblur #cbScreen .fx-pop { background: rgba(10, 18, 38, 0.92); }
-    #cbScreen .fx-pop h5 { display: flex; align-items: baseline; gap: 9px; margin: 0 0 3px; font: italic 800 17px/1.2 var(--gl-ff); letter-spacing: 0.03em; color: #fff; } #cbScreen .fx-pop h5 small { font: 700 10px/1 var(--gl-ff); letter-spacing: 0.14em; opacity: 0.75; }
-    #cbScreen .fx-r { display: flex; gap: 11px; padding: 9px 0 1px; } #cbScreen .fx-r + .fx-r { margin-top: 7px; border-top: 1px solid rgba(255, 255, 255, 0.2); } #cbScreen .fx-r > div { flex: 1; min-width: 0; }
-    #cbScreen .fx-r .fx-p { flex: none; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; } #cbScreen .fx-r .fx-p canvas { width: 40px; height: 40px; }
-    #cbScreen .fx-r b { color: #fff; font-weight: 800; } #cbScreen .fx-r > div > b { display: block; font-size: 13.5px; letter-spacing: 0.05em; } #cbScreen .fx-r > div > b small { font: 700 10px/1 var(--gl-ff); letter-spacing: 0.08em; opacity: 0.75; margin-left: 4px; }
-    #cbScreen .fx-r p { margin: 3px 0 0; } #cbScreen .fx-r .fx-ms { display: flex; flex-wrap: wrap; gap: 2px 10px; font: 700 12px/18px var(--gl-ff); letter-spacing: 0.02em; } #cbScreen .fx-r .fx-but { color: #ffb3bd; } #cbScreen .fx-r .fx-but u { text-decoration: none; font-weight: 800; }
+    /* a small sister of the player card: a leaning pane, a dark nameplate with its picture breaking out of the top, a fitted tile for each thing on it (js/effectmarks.js fxPopHTML) */
+    #cbScreen .fx-pop { position: absolute; z-index: 90; box-sizing: border-box; padding: 11px 13px 12px; isolation: isolate; pointer-events: auto; color: #fff; font: 600 12px/15.5px var(--gl-ff); text-align: left; text-shadow: var(--gl-txt); animation: ciIn 0.16s ease-out; }
+    #cbScreen .fx-pop::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--gl-sk)); border-radius: 10px; background: var(--gl-gloss), var(--gl-tint); box-shadow: var(--gl-lip), 0 12px 28px rgba(4, 10, 26, 0.45); }
+    body:not(.noblur) #cbScreen .fx-pop::before { -webkit-backdrop-filter: blur(11px) saturate(1.8) brightness(0.72); backdrop-filter: blur(11px) saturate(1.8) brightness(0.72); } body.noblur #cbScreen .fx-pop::before { background: var(--gl-gloss), rgba(14, 22, 44, 0.94); }
+    #cbScreen .fx-pop::after { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--gl-sk)); border-radius: 10px; padding: 2px; background: linear-gradient(155deg, #fff 0%, var(--el, #bfe6ff) 30%, var(--el, #5a7cff) 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+    #cbScreen .fx-pop .fx-in { display: flex; flex-direction: column; gap: 5px; transform: skewX(var(--gl-sk)); } #cbScreen .fx-pop .fx-in > * { transform: skewX(calc(-1 * var(--gl-sk))); }
+    #cbScreen .fx-pop h5 { position: relative; isolation: isolate; margin: 0 -7px 2px -9px; height: 40px; padding: 5px 74px 0 17px; box-sizing: border-box; font: italic 900 18px/18px var(--gl-ff); letter-spacing: 0.02em; white-space: nowrap; color: #fff; } #cbScreen .fx-pop h5::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--gl-sk)); border-radius: 5px; background: linear-gradient(90deg, var(--el, #5a7cff) 0 7px, #fff 7px 9px, transparent 9px), linear-gradient(108deg, rgba(8, 13, 30, 0.95) 0 66%, rgba(255, 255, 255, 0.9) 66% 67%, transparent 67% 68.6%, rgba(255, 255, 255, 0.45) 68.6% 69.4%, transparent 69.4%), linear-gradient(90deg, #0a1124, var(--el, #5a7cff) 78%); box-shadow: 0 3px 8px rgba(4, 8, 20, 0.5), inset 0 0 0 1.2px rgba(255, 255, 255, 0.4); }
+    #cbScreen .fx-pop h5 small { display: block; margin-top: 2px; font: 700 8.5px/10px var(--gl-ff); letter-spacing: 0.16em; color: #bcd0f2; } #cbScreen .fx-pop .fx-port { position: absolute; right: 2px; top: -20px; width: 66px; height: 66px; } #cbScreen .fx-pop .fx-port canvas { width: 66px; height: 66px; object-fit: contain; filter: drop-shadow(1.2px 0 0 #fff) drop-shadow(-1.2px 0 0 #fff) drop-shadow(0 1.2px 0 #fff) drop-shadow(0 -1.2px 0 #fff) drop-shadow(0 4px 5px rgba(4, 8, 20, 0.6)); }
+    #cbScreen .fx-r { position: relative; isolation: isolate; display: grid; grid-template-columns: 30px 1fr; column-gap: 8px; align-items: center; padding: 6px 11px 7px 12px; } #cbScreen .fx-r::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--gl-sk)); border-radius: 8px; background: rgba(8, 14, 32, 0.5); box-shadow: inset 4px 0 0 var(--c, #8fb4ff), inset 0 0 0 1.3px rgba(255, 255, 255, 0.4); }
+    #cbScreen .fx-r .fx-p { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; } #cbScreen .fx-r .fx-p canvas { width: 30px; height: 30px; } #cbScreen .fx-r .fx-w { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; } #cbScreen .fx-r .fx-w > b { font: italic 800 13px/16px var(--gl-ff); letter-spacing: 0.03em; color: #ffd97a; } #cbScreen .fx-r .fx-w > small { flex-basis: 100%; font: 700 8.5px/11px var(--gl-ff); letter-spacing: 0.1em; color: #bcd0f2; }
+    #cbScreen .fx-r .fx-js { display: none; } #cbScreen .fx-r .fx-ms { display: inline-flex; align-items: center; gap: 3px; } #cbScreen .fx-r .fx-ms i { display: block; line-height: 0; } #cbScreen .fx-r p { grid-column: 1 / 3; margin: 3px 0 0; } #cbScreen .fx-r p b { color: #ffd97a; font-weight: 800; } #cbScreen .fx-r .fx-but { color: #ffb3bd; }
     /* the log's lines as faces and symbols (js/effectmarks.js fxLogRow): who, the same symbol, what happened */
     #cbScreen .fxl { display: flex !important; box-sizing: border-box; padding-left: 2px; align-items: center; gap: 5px; min-height: 25px; font: 700 13px/19px var(--gl-ff); letter-spacing: 0.02em; color: #fff; }
     #cbScreen .fxl .fx-f { position: relative; flex: none; width: 26px; height: 22px; border-radius: 5px; overflow: hidden; background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.3), rgba(10, 20, 40, 0.6) 72%); box-shadow: 0 0 0 1.5px var(--k, #9fb4d8); } #cbScreen .fxl .fx-f.foe { border-radius: 11px; box-shadow: 0 0 0 1.5px #ff6b5a; } #cbScreen .fxl .fx-f canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -5388,7 +5428,7 @@ function _showError(msg) {
 // an old cached js/config.js ("Attempted to assign to readonly property").
 // Change this, the ?v= on every script tag and BUILD_VERSION in js/config.js
 // together (tests/boot.js checks they agree): `node tools/stamp.js <build>`.
-window.__PAGE_BUILD = "2026-11-17ws";
+window.__PAGE_BUILD = "2026-11-17wu";
 window.__bootFailed = [];
 window.addEventListener("error", function (e) {
     var t = e && e.target;
@@ -5424,132 +5464,132 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
 </script>
 
 <!-- Game scripts — load order matters (globals first, logic last) -->
-<script src="js/config.js?v=2026-11-17ws"></script>
-<script src="js/imgmap.js?v=2026-11-17ws"></script>
-<script src="js/icons.js?v=2026-11-17ws"></script>
-<script src="js/uikit.js?v=2026-11-17ws"></script>
-<script src="js/traits.js?v=2026-11-17ws"></script>
-<script src="js/elements.js?v=2026-11-17ws"></script>
-<script src="js/damage.js?v=2026-11-17ws"></script>
-<script src="js/combat.js?v=2026-11-17ws"></script>
-<script src="js/species.js?v=2026-11-17ws"></script>
-<script src="js/levels.js?v=2026-11-17ws"></script>
-<script src="js/status.js?v=2026-11-17ws"></script>
-<script src="js/helpers.js?v=2026-11-17ws"></script>
-<script src="js/abilities.js?v=2026-11-17ws"></script>
-<script src="js/commands.js?v=2026-11-17ws"></script>
-<script src="js/npc.js?v=2026-11-17ws"></script>
-<script src="js/formation.js?v=2026-11-17ws"></script>
-<script src="js/draw.js?v=2026-11-17ws"></script>
-<script src="js/settings.js?v=2026-11-17ws"></script>
-<script src="js/drops.js?v=2026-11-17ws"></script>
-<script src="js/recruit.js?v=2026-11-17ws"></script>
-<script src="js/bonds.js?v=2026-11-17ws"></script>
-<script src="js/evopack.js?v=2026-11-17ws"></script>
-<script src="js/evolution.js?v=2026-11-17ws"></script>
-<script src="js/cardicons.js?v=2026-11-17ws"></script>
-<script src="js/cardface.js?v=2026-11-17ws"></script>
-<script src="js/cardmakers.js?v=2026-11-17ws"></script>
-<script src="js/cards.js?v=2026-11-17ws"></script>
-<script src="js/energy.js?v=2026-11-17ws"></script>
-<script src="js/decks.js?v=2026-11-17ws"></script>
-<script src="js/cardmarket.js?v=2026-11-17ws"></script>
-<script src="js/golemstone.js?v=2026-11-17ws"></script>
-<script src="js/cardart.js?v=2026-11-17ws"></script>
-<script src="js/hdsprites.js?v=2026-11-17ws"></script>
-<script src="js/fx3d.js?v=2026-11-17ws"></script>
-<script src="js/firebombs.js?v=2026-11-17ws"></script>
-<script src="js/hazards.js?v=2026-11-17ws"></script>
-<script src="js/moves.js?v=2026-11-17ws"></script>
-<script src="js/hudgems.js?v=2026-11-17ws"></script>
-<script src="js/commandcenter.js?v=2026-11-17ws"></script>
-<script src="js/energygem.js?v=2026-11-17ws"></script>
-<script src="js/cardsui.js?v=2026-11-17ws"></script>
-<script src="js/dicecore.js?v=2026-11-17ws"></script>
-<script src="js/dicekits.js?v=2026-11-17ws"></script>
-<script src="js/diceroll.js?v=2026-11-17ws"></script>
-<script src="js/unitinfo.js?v=2026-11-17ws"></script>
-<script src="js/infodex.js?v=2026-11-17ws"></script>
-<script src="js/classes.js?v=2026-11-17ws"></script>
-<script src="js/playergear.js?v=2026-11-17ws"></script>
-<script src="js/inventory.js?v=2026-11-17ws"></script>
-<script src="js/weapons.js?v=2026-11-17ws"></script>
-<script src="js/redeem.js?v=2026-11-17ws"></script>
-<script src="js/serum.js?v=2026-11-17ws"></script>
-<script src="js/potion.js?v=2026-11-17ws"></script>
-<script src="js/playercombat.js?v=2026-11-17ws"></script>
-<script src="js/battleview.js?v=2026-11-17ws"></script>
-<script src="js/cardbattle.js?v=2026-11-17ws"></script>
-<script src="js/cardshapes.js?v=2026-11-17ws"></script>
-<script src="js/cardults.js?v=2026-11-17ws"></script>
-<script src="js/cardburn.js?v=2026-11-17ws"></script>
-<script src="js/techsecond.js?v=2026-11-17ws"></script>
-<script src="js/groundmoves.js?v=2026-11-17ws"></script>
-<script src="js/rockmoves.js?v=2026-11-17ws"></script>
-<script src="js/passives.js?v=2026-11-17ws"></script>
-<script src="js/battlestage.js?v=2026-11-17ws"></script>
-<script src="js/cubeoptions.js?v=2026-11-17ws"></script>
-<script src="js/battleformations.js?v=2026-11-17ws"></script>
-<script src="js/cardfan.js?v=2026-11-17ws"></script>
-<script src="js/battleui.js?v=2026-11-17ws"></script>
-<script src="js/cardinfo.js?v=2026-11-17ws"></script>
-<script src="js/effectmarks.js?v=2026-11-17ws"></script>
-<script src="js/coreframes.js?v=2026-11-17ws"></script>
-<script src="js/corehud.js?v=2026-11-17ws"></script>
-<script src="js/technomancer.js?v=2026-11-17ws"></script>
-<script src="js/playercards.js?v=2026-11-17ws"></script>
-<script src="js/stations.js?v=2026-11-17ws"></script>
-<script src="js/casino.js?v=2026-11-17ws"></script>
-<script src="js/holdem.js?v=2026-11-17ws"></script>
-<script src="js/facilityportals.js?v=2026-11-17ws"></script>
-<script src="js/tutorial.js?v=2026-11-17ws"></script>
-<script src="js/dialogue.js?v=2026-11-17ws"></script>
-<script src="js/questbox.js?v=2026-11-17ws"></script>
-<script src="js/sewerdungeonmap.js?v=2026-11-17ws"></script>
-<script src="js/hexfloormap.js?v=2026-11-17ws"></script>
-<script src="js/facilitymap.js?v=2026-11-17ws"></script>
-<script src="js/facilitygrow.js?v=2026-11-17ws"></script>
-<script src="js/facility.js?v=2026-11-17ws"></script>
-<script src="js/attract.js?v=2026-11-17ws"></script>
-<script src="js/facilitysave.js?v=2026-11-17ws"></script>
-<script src="js/facilityplay.js?v=2026-11-17ws"></script>
-<script src="js/facilitydecor.js?v=2026-11-17ws"></script>
-<script src="js/chests.js?v=2026-11-17ws"></script>
-<script src="js/circuit.js?v=2026-11-17ws"></script>
-<script src="js/circuitcards.js?v=2026-11-17ws"></script>
-<script src="js/circuittutorial.js?v=2026-11-17ws"></script>
-<script src="js/propatlas.js?v=2026-11-17ws"></script>
-<script src="js/propsprites.js?v=2026-11-17ws"></script>
-<script src="js/caveatlas.js?v=2026-11-17ws"></script>
-<script src="js/caverubble.js?v=2026-11-17ws"></script>
-<script src="js/cavewalls.js?v=2026-11-17ws"></script>
-<script src="js/facilitystyle.js?v=2026-11-17ws"></script>
-<script src="js/facilitystyleall.js?v=2026-11-17ws"></script>
-<script src="js/facilitysewers.js?v=2026-11-17ws"></script>
-<script src="js/facilitynet.js?v=2026-11-17ws"></script>
-<script src="js/crystalpower.js?v=2026-11-17ws"></script>
-<script src="js/breeding.js?v=2026-11-17ws"></script>
-<script src="js/party.js?v=2026-11-17ws"></script>
-<script src="js/squadfly.js?v=2026-11-17ws"></script>
-<script src="js/techabilities.js?v=2026-11-17ws"></script>
-<script src="js/fluxmove.js?v=2026-11-17ws"></script>
-<script src="js/fluxlab.js?v=2026-11-17ws"></script>
-<script src="js/testchamber.js?v=2026-11-17ws"></script>
-<script src="js/showcase.js?v=2026-11-17ws"></script>
-<script src="js/puzzles.js?v=2026-11-17ws"></script>
-<script src="js/quests.js?v=2026-11-17ws"></script>
-<script src="js/conversion.js?v=2026-11-17ws"></script>
-<script src="js/sidequest.js?v=2026-11-17ws"></script>
-<script src="js/facilitytutorial.js?v=2026-11-17ws"></script>
-<script src="js/gunfire.js?v=2026-11-17ws"></script>
-<script src="js/targeting.js?v=2026-11-17ws"></script>
-<script src="js/toolbox.js?v=2026-11-17ws"></script>
-<script src="js/mixtool.js?v=2026-11-17ws"></script>
-<script src="js/radialmenu.js?v=2026-11-17ws"></script>
-<script src="js/input.js?v=2026-11-17ws"></script>
-<script src="js/game.js?v=2026-11-17ws"></script>
-<script src="js/view3d.js?v=2026-11-17ws"></script>
-<script src="js/evolveroom.js?v=2026-11-17ws"></script>
+<script src="js/config.js?v=2026-11-17wu"></script>
+<script src="js/imgmap.js?v=2026-11-17wu"></script>
+<script src="js/icons.js?v=2026-11-17wu"></script>
+<script src="js/uikit.js?v=2026-11-17wu"></script>
+<script src="js/traits.js?v=2026-11-17wu"></script>
+<script src="js/elements.js?v=2026-11-17wu"></script>
+<script src="js/damage.js?v=2026-11-17wu"></script>
+<script src="js/combat.js?v=2026-11-17wu"></script>
+<script src="js/species.js?v=2026-11-17wu"></script>
+<script src="js/levels.js?v=2026-11-17wu"></script>
+<script src="js/status.js?v=2026-11-17wu"></script>
+<script src="js/helpers.js?v=2026-11-17wu"></script>
+<script src="js/abilities.js?v=2026-11-17wu"></script>
+<script src="js/commands.js?v=2026-11-17wu"></script>
+<script src="js/npc.js?v=2026-11-17wu"></script>
+<script src="js/formation.js?v=2026-11-17wu"></script>
+<script src="js/draw.js?v=2026-11-17wu"></script>
+<script src="js/settings.js?v=2026-11-17wu"></script>
+<script src="js/drops.js?v=2026-11-17wu"></script>
+<script src="js/recruit.js?v=2026-11-17wu"></script>
+<script src="js/bonds.js?v=2026-11-17wu"></script>
+<script src="js/evopack.js?v=2026-11-17wu"></script>
+<script src="js/evolution.js?v=2026-11-17wu"></script>
+<script src="js/cardicons.js?v=2026-11-17wu"></script>
+<script src="js/cardface.js?v=2026-11-17wu"></script>
+<script src="js/cardmakers.js?v=2026-11-17wu"></script>
+<script src="js/cards.js?v=2026-11-17wu"></script>
+<script src="js/energy.js?v=2026-11-17wu"></script>
+<script src="js/decks.js?v=2026-11-17wu"></script>
+<script src="js/cardmarket.js?v=2026-11-17wu"></script>
+<script src="js/golemstone.js?v=2026-11-17wu"></script>
+<script src="js/cardart.js?v=2026-11-17wu"></script>
+<script src="js/hdsprites.js?v=2026-11-17wu"></script>
+<script src="js/fx3d.js?v=2026-11-17wu"></script>
+<script src="js/firebombs.js?v=2026-11-17wu"></script>
+<script src="js/hazards.js?v=2026-11-17wu"></script>
+<script src="js/moves.js?v=2026-11-17wu"></script>
+<script src="js/hudgems.js?v=2026-11-17wu"></script>
+<script src="js/commandcenter.js?v=2026-11-17wu"></script>
+<script src="js/energygem.js?v=2026-11-17wu"></script>
+<script src="js/cardsui.js?v=2026-11-17wu"></script>
+<script src="js/dicecore.js?v=2026-11-17wu"></script>
+<script src="js/dicekits.js?v=2026-11-17wu"></script>
+<script src="js/diceroll.js?v=2026-11-17wu"></script>
+<script src="js/unitinfo.js?v=2026-11-17wu"></script>
+<script src="js/infodex.js?v=2026-11-17wu"></script>
+<script src="js/classes.js?v=2026-11-17wu"></script>
+<script src="js/playergear.js?v=2026-11-17wu"></script>
+<script src="js/inventory.js?v=2026-11-17wu"></script>
+<script src="js/weapons.js?v=2026-11-17wu"></script>
+<script src="js/redeem.js?v=2026-11-17wu"></script>
+<script src="js/serum.js?v=2026-11-17wu"></script>
+<script src="js/potion.js?v=2026-11-17wu"></script>
+<script src="js/playercombat.js?v=2026-11-17wu"></script>
+<script src="js/battleview.js?v=2026-11-17wu"></script>
+<script src="js/cardbattle.js?v=2026-11-17wu"></script>
+<script src="js/cardshapes.js?v=2026-11-17wu"></script>
+<script src="js/cardults.js?v=2026-11-17wu"></script>
+<script src="js/cardburn.js?v=2026-11-17wu"></script>
+<script src="js/techsecond.js?v=2026-11-17wu"></script>
+<script src="js/groundmoves.js?v=2026-11-17wu"></script>
+<script src="js/rockmoves.js?v=2026-11-17wu"></script>
+<script src="js/passives.js?v=2026-11-17wu"></script>
+<script src="js/battlestage.js?v=2026-11-17wu"></script>
+<script src="js/cubeoptions.js?v=2026-11-17wu"></script>
+<script src="js/battleformations.js?v=2026-11-17wu"></script>
+<script src="js/cardfan.js?v=2026-11-17wu"></script>
+<script src="js/battleui.js?v=2026-11-17wu"></script>
+<script src="js/cardinfo.js?v=2026-11-17wu"></script>
+<script src="js/effectmarks.js?v=2026-11-17wu"></script>
+<script src="js/coreframes.js?v=2026-11-17wu"></script>
+<script src="js/corehud.js?v=2026-11-17wu"></script>
+<script src="js/technomancer.js?v=2026-11-17wu"></script>
+<script src="js/playercards.js?v=2026-11-17wu"></script>
+<script src="js/stations.js?v=2026-11-17wu"></script>
+<script src="js/casino.js?v=2026-11-17wu"></script>
+<script src="js/holdem.js?v=2026-11-17wu"></script>
+<script src="js/facilityportals.js?v=2026-11-17wu"></script>
+<script src="js/tutorial.js?v=2026-11-17wu"></script>
+<script src="js/dialogue.js?v=2026-11-17wu"></script>
+<script src="js/questbox.js?v=2026-11-17wu"></script>
+<script src="js/sewerdungeonmap.js?v=2026-11-17wu"></script>
+<script src="js/hexfloormap.js?v=2026-11-17wu"></script>
+<script src="js/facilitymap.js?v=2026-11-17wu"></script>
+<script src="js/facilitygrow.js?v=2026-11-17wu"></script>
+<script src="js/facility.js?v=2026-11-17wu"></script>
+<script src="js/attract.js?v=2026-11-17wu"></script>
+<script src="js/facilitysave.js?v=2026-11-17wu"></script>
+<script src="js/facilityplay.js?v=2026-11-17wu"></script>
+<script src="js/facilitydecor.js?v=2026-11-17wu"></script>
+<script src="js/chests.js?v=2026-11-17wu"></script>
+<script src="js/circuit.js?v=2026-11-17wu"></script>
+<script src="js/circuitcards.js?v=2026-11-17wu"></script>
+<script src="js/circuittutorial.js?v=2026-11-17wu"></script>
+<script src="js/propatlas.js?v=2026-11-17wu"></script>
+<script src="js/propsprites.js?v=2026-11-17wu"></script>
+<script src="js/caveatlas.js?v=2026-11-17wu"></script>
+<script src="js/caverubble.js?v=2026-11-17wu"></script>
+<script src="js/cavewalls.js?v=2026-11-17wu"></script>
+<script src="js/facilitystyle.js?v=2026-11-17wu"></script>
+<script src="js/facilitystyleall.js?v=2026-11-17wu"></script>
+<script src="js/facilitysewers.js?v=2026-11-17wu"></script>
+<script src="js/facilitynet.js?v=2026-11-17wu"></script>
+<script src="js/crystalpower.js?v=2026-11-17wu"></script>
+<script src="js/breeding.js?v=2026-11-17wu"></script>
+<script src="js/party.js?v=2026-11-17wu"></script>
+<script src="js/squadfly.js?v=2026-11-17wu"></script>
+<script src="js/techabilities.js?v=2026-11-17wu"></script>
+<script src="js/fluxmove.js?v=2026-11-17wu"></script>
+<script src="js/fluxlab.js?v=2026-11-17wu"></script>
+<script src="js/testchamber.js?v=2026-11-17wu"></script>
+<script src="js/showcase.js?v=2026-11-17wu"></script>
+<script src="js/puzzles.js?v=2026-11-17wu"></script>
+<script src="js/quests.js?v=2026-11-17wu"></script>
+<script src="js/conversion.js?v=2026-11-17wu"></script>
+<script src="js/sidequest.js?v=2026-11-17wu"></script>
+<script src="js/facilitytutorial.js?v=2026-11-17wu"></script>
+<script src="js/gunfire.js?v=2026-11-17wu"></script>
+<script src="js/targeting.js?v=2026-11-17wu"></script>
+<script src="js/toolbox.js?v=2026-11-17wu"></script>
+<script src="js/mixtool.js?v=2026-11-17wu"></script>
+<script src="js/radialmenu.js?v=2026-11-17wu"></script>
+<script src="js/input.js?v=2026-11-17wu"></script>
+<script src="js/game.js?v=2026-11-17wu"></script>
+<script src="js/view3d.js?v=2026-11-17wu"></script>
+<script src="js/evolveroom.js?v=2026-11-17wu"></script>
 <script>
 // ── BOOT CHECK ────────────────────────────────────────────
 // Every file above must have arrived and run before init.js starts the game.
@@ -5604,7 +5644,7 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
     document.body.appendChild(d);
 })();
 </script>
-<script src="js/init.js?v=2026-11-17ws"></script>
+<script src="js/init.js?v=2026-11-17wu"></script>
 
 </body>
 </html>

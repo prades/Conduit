@@ -206,6 +206,7 @@ function cubeOptionPlay(id, target) {
         ring(a, 0.9); word(a, "SWITCH ARMED"); what = O.name + " · " + O.instinct + " INSTINCT PAID · THE ENEMY THAT KNOCKS " + _cubeNm(a) + " OUT FALLS TOO";
         if (typeof _cbLogAdd === "function") _cbLogAdd("YOU · " + what, "tactic", { fx: O.fx });
     } else return false;
+    if (typeof _cbUndoNote === "function") _cbUndoNote("final", { name: O.name });   // (UNDO, js/cardbattle.js: its work is done as it is played)
     Q.pick = null; Q.power -= O.cost; _cb.youActed = true; Q.open = false;   // (played: the hand comes back)
     _cb.say = { text: "YOU · " + what, until: _cbF() + 120 }; ring(player, 0.6); _cbRefresh(); return true;
 }

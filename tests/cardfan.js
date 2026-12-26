@@ -59,7 +59,7 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
     check('js/cardfan.js is loaded after the battle\'s code; cardBattleScreen hands it the column it made and whether it is away; a card of the fan is the one shown\'s when it is lifted', () => {
         const h = rd('game.html'), c = rd('js/cardbattle.js'), f = rd('js/cardfan.js');
         ok(h.indexOf('src="js/cardfan.js') > h.indexOf('src="js/cardbattle.js') && h.indexOf('src="js/cardfan.js') > h.indexOf('src="js/cardsui.js'), 'the load order');
-        ok(/if \(typeof cardFanSync === "function"\) cardFanSync\(E, cols\.length \? cols\[0\]\.html : "", !\(T0 && T0\.who === "you" && cur\)\);/.test(c), 'the fan made from the pop-up\'s column');
+        ok(/if \(typeof cardFanSync === "function"\) cardFanSync\(E, cols\.length \? cols\[0\]\.html : "", !\(T0 && T0\.who === "you" && \(cur \|\| held\)\)\);/.test(c), 'the fan made from the pop-up\'s column, up while END TURN is waited for');
         ok(/f = \(col && col\._f\) \|\| \(typeof cardFanUnit === "function" \? cardFanUnit\(card\) : null\)/.test(c), 'a card of the fan lifted as the pop-up\'s');
         ok(/function cardFanOn\(\) \{ return typeof cardBattleDeckOn === "function" && cardBattleDeckOn\(\) && !\(typeof location !== "undefined" && \/\[\?&\]fan=off/.test(f), 'on with the deck, ?fan=off off');
         ok(/if \(typeof cardAuraDraw === "function"\) cardAuraDraw\(V\);[^\n]*\n    if \(typeof cardUltDraw === "function"\) cardUltDraw\(V\);[^\n]*\n(    if \(typeof techSecondDraw[^\n]*\n)?    if \(typeof cardShapeDraw === "function"\) cardShapeDraw\(V\);/.test(c), 'the auras drawn first: under a field\'s squares and the dragged card\'s (js/cardbattle.js cardBattleFloorDraw, since 2026-12-19)');
