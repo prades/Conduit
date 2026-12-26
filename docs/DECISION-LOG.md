@@ -15,7 +15,7 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2026-12-26 — Effect marks: one symbol language for what dice and cards do, the enemy's too
 - **Context:** an interview on readability; the owner: the hardest to read is "The symbol language of the upgrades from dice and cards in player cards and battle log", because "I don't know the symbols".
 - **Decision (the owner's):** a symbol with short words; the simple effect on the follower's plate and the ability's own picture on a tap; not whether a die or a card did it; the log with the same symbols and the result; then, shown the draft of sixteen symbols, "Yes, build it, and show the enemy's marks too".
-- **Status:** Implemented in build `2026-11-17wb` (the owner: "Yes, put it live"). The words, each card's marks, COIL's by class and the camera at rest set under the robot's card are the agent's, provisional. The uniform battle screen (`?uniform`) keeps its own shorthand: open. Source: `EFFECT-MARKS.md`.
+- **Status:** Implemented in build `2026-11-17wb` (the owner: "Yes, put it live"). The words, each card's marks, COIL's by class and the camera at rest set under the robot's card are the agent's, provisional. The uniform battle screen (`?uniform`): the owner, the same day, "Use the 16 symbols on the new battle screen too"; its own shorthand is superseded, implemented in build `2026-11-17wc` (where they stand on its blocks, the agent's). Source: `EFFECT-MARKS.md`.
 
 ### 2026-12-26 — The ROCK line's second attacks, abilities and Ultimates
 - **Context:** the owner: "Now build their second attacks, abilities and Ultimates", after the interview of the same day; four shapes asked by question box.

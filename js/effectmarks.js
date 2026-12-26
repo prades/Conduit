@@ -149,7 +149,8 @@ function fxMarksOf(u) {   // (asked by the labels many times a frame: worked out
     let L = []; try { L = fxMerge(fxEntries(u), u); } catch (e) { L = []; } if (u) _fxKept.set(u, { at: f, r: _cb.round, L }); return L;
 }
 function fxSig(u) { try { return fxMerge(fxEntries(u), u).map(m => m.k + m.w + m.n).join(","); } catch (e) { return ""; } }   // (the fan is made anew when it changes: js/cardfan.js cardFanSync)
-function fxOn() { return typeof glassOn === "function" && glassOn() && !(typeof uniformOn === "function" && uniformOn()); }   // (THE UNIFORM BATTLE SCREEN, js/battleui.js, has its own blocks and its own log: nothing of this there)
+function fxMay() { return typeof glassOn === "function" && glassOn(); }   // (the marks at all: the glass look's)
+function fxOn() { return fxMay() && !(typeof uniformOn === "function" && uniformOn()); }   // (this file's own places for them, the plates' row, the labels' strip and the log's lines: THE UNIFORM BATTLE SCREEN, js/battleui.js, has its own blocks and its own log, and puts the same marks in them: fxUniDie, fxUniTab below)
 
 // ── ON A PLATE: a row at its foot, always there so the plate keeps its height; as many words as there is room for, the rest their symbols alone ──
 function _fxFit(L, room, gem, gap, char, count) {   // how many of L's words fit in `room` (all the gems first)
@@ -192,6 +193,14 @@ function _fxConds(u) {   // an enemy's conditions, as its label shows them: [[st
 }
 function fxTells(u) { return fxMarksOf(u).length > 0 || (!_fxMine(u) && _fxConds(u).length > 0); }
 
+// ── ON THE UNIFORM BATTLE SCREEN (js/battleui.js; the owner, 2026-12-26: "Use the 16 symbols on the new battle screen too"): in the places its own shorthand had. Each mark a gem, its words where there
+// is room; `room` in px, `gem` its size, `char` a letter's width, `count` a count's ──
+function _fxTok(m, u, words, gem) { return '<span class="un-tok' + (m.bad ? " bad" : "") + '" data-fx="' + m.k + '" title="' + _fxHtml(m.w).replace(/"/g, "&quot;") + '">' + fxGem(m.k, u, gem) + (words ? _fxHtml(m.w) : "") + (m.n > 1 ? "<b>" + m.n + "</b>" : "") + "</span>"; }
+function fxUniMarks(u, dice) { try { return fxMerge(fxEntries(u).filter(e => (e.src === "dice") === !!dice), u); } catch (e) { return []; } }   // (its die's, or what cards and the rest left on it)
+function fxUniHTML(L, u, room, gem, char) { const fit = _fxFit(L, room, gem, 5, char, 9); return L.map((m, i) => _fxTok(m, u, fit[i], gem)).join(""); }
+// the marks of a line of the log, for its entry there: [{ html, w }], w its words, "" when it is a symbol alone
+function fxUniLog(e) { return (e && e.fxl || []).filter(p => p.m || p.s).map(p => ({ w: String((p.m ? p.w : p.t) || ""), bad: !!p.bad, html: p.m ? fxGem(p.m, (e.fxl[0] || {}).u, 15) : symbolSVG(p.s[0], p.s[1], 15) })); }
+
 // ── THE POP-OUT: where each mark comes from ──
 const FX_POP = { w: 330, gap: 12, edge: 10 };
 let _fxPop = null;   // { u, el, sig, at }
@@ -208,12 +217,12 @@ function fxPopHTML(u) {
     return h;
 }
 function fxPopOpen(u, box) {   // box: () => [x0, y0, x1, y1] on the page, what it stands beside
-    if (_fxPop && _fxPop.u === u) { fxPopHide(); return false; } fxPopHide(); if (!fxOn() || !u || !fxTells(u) || typeof document === "undefined") return false; const host = typeof _cbEls !== "undefined" && _cbEls ? _cbEls.scr : null; if (!host) return false;
+    if (_fxPop && _fxPop.u === u) { fxPopHide(); return false; } fxPopHide(); if (!fxMay() || !u || !fxTells(u) || typeof document === "undefined") return false; const host = typeof _cbEls !== "undefined" && _cbEls ? _cbEls.scr : null; if (!host) return false;
     const el = document.createElement("div"); el.id = "cbFx"; el.className = "fx-pop"; el.setAttribute("role", "note"); el.style.width = FX_POP.w + "px"; el.addEventListener("click", fxPopHide); host.appendChild(el); _fxPop = { u, el, sig: null, box }; fxPopSync(); return true;
 }
 function _fxPopSig(u) { return fxEntries(u).map(e => e.src + e.id + e.name + e.on + e.t + e.marks.map(m => m.k + m.w).join()).join("|") + "/" + (_fxMine(u) ? "" : _fxConds(u).map(c => c[0]).join()); }
 function fxPopSync() {   // (each time the battle screen is brought up to date: its words kept true, its place kept; gone with what it told of)
-    const P = _fxPop; if (!P) return; if (!fxOn() || _cb.phase !== "on" || P.u.dead || !(P.u.health > 0) || !P.el.isConnected || !fxTells(P.u)) return fxPopHide(); const sig = _fxPopSig(P.u) + innerWidth + "x" + innerHeight; if (sig === P.sig) return; P.sig = sig;
+    const P = _fxPop; if (!P) return; if (!fxMay() || _cb.phase !== "on" || P.u.dead || !(P.u.health > 0) || !P.el.isConnected || !fxTells(P.u)) return fxPopHide(); const sig = _fxPopSig(P.u) + innerWidth + "x" + innerHeight; if (sig === P.sig) return; P.sig = sig;
     P.el.innerHTML = fxPopHTML(P.u); for (const p of P.el.querySelectorAll("[data-die]")) { const c = document.createElement("canvas"); c.width = c.height = 96; try { _diceIcon(c.getContext("2d"), P.u, p.getAttribute("data-die")); } catch (e) { /* its name alone */ } p.appendChild(c); }
     const b = P.box && P.box(); if (!b) return; const W = innerWidth, H = innerHeight, e = FX_POP.edge, h = P.el.offsetHeight || 0, right = b[2] + FX_POP.gap, x = right + FX_POP.w <= W - e ? right : Math.max(e, b[0] - FX_POP.gap - FX_POP.w);
     P.el.style.left = Math.round(x) + "px"; P.el.style.top = Math.round(Math.max(e, Math.min(H - e - h, (b[1] + b[3]) / 2 - h / 2))) + "px";
@@ -225,7 +234,7 @@ function fxPlateTap(t, ch, f) {
 // a tap on an enemy's label; and a press anywhere else puts the pop-out away (the press still does what it does there)
 if (typeof window !== "undefined" && window.addEventListener) {
     let T = null;
-    window.addEventListener("pointerdown", ev => { T = null; const t = ev.target; if (typeof _cb === "undefined" || _cb.phase !== "on" || !fxOn()) return;
+    window.addEventListener("pointerdown", ev => { T = null; const t = ev.target; if (typeof _cb === "undefined" || _cb.phase !== "on" || !fxMay()) return;
         const on = typeof _cbOnMap === "function" && _cbOnMap(ev) && typeof toCanvas === "function" && !_cb.sel, p = on ? toCanvas(ev.clientX, ev.clientY) : null, r = p && canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.width ? canvas.width / r.width : 1, a = p ? fxPinAt(p[0], p[1], 5 * k) : null;
         if (a) T = { a, id: ev.pointerId, x: ev.clientX, y: ev.clientY, at: Date.now() }; if (_fxPop && !(a && a === _fxPop.u) && !(t && t.closest && t.closest("#cbFx, .cf-fx"))) fxPopHide(); }, { capture: true, passive: true });
     window.addEventListener("pointerup", ev => { const q = T; T = null; if (!q || q.id !== ev.pointerId || Math.hypot(ev.clientX - q.x, ev.clientY - q.y) > 12 || Date.now() - q.at > 600) return; const s = _fxSeen.get(q.a); if (!s || !canvas.getBoundingClientRect) return;
@@ -245,7 +254,7 @@ function fxHitHow(s, t) {   // of a hit, as it lands: harder or softer by the di
 }
 function _fxMk(spec, u) { return fxSpec(spec).filter(m => !m.cond).concat(fxSpec(spec).filter(m => m.cond)).map(m => ({ m: m.k, w: fxWord(m, u), bad: m.bad })); }
 function fxLogNote(e) {   // read as it is added, while the ones it names stand: e.fxl, its pieces: { u } a face, { m, w } a mark, { to: 1 } the arrow, { n } damage, { t } words; e.fxs: where it came from
-    if (!fxOn() || !e || e.kind === "hit") return; try { e.fxl = _fxRead(e); } catch (x) { e.fxl = null; }
+    if (!fxMay() || !e || e.kind === "hit") return; try { e.fxl = _fxRead(e); } catch (x) { e.fxl = null; }
 }
 function _fxRead(e) {
     const P = String(e.text).split(" \u00b7 "), foe = e.kind === "foe" || e.kind === "stfoe", rest = P.slice(1), a = rest[0] || "";

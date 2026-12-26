@@ -108,8 +108,8 @@ function onePage(query, post) {
         run(`_face(_S[0], 'power')`); ok(run('fxHitHow(_S[0], _F[0]).by') > 1.01, 'POWER is not harder'); run(`_face(_S[0], 'fumble')`); ok(run('fxHitHow(_S[0], _F[0]).by') < 0.99, 'FUMBLE is not softer'); run(`_face(_S[0], null)`); same(run('fxHitHow(_S[0], _F[0]).by'), 1, 'a plain hit');
         run(`_cb.log = [{ text: 'RIFT MIMIC · DICE POWER', kind: 'you' }]; fxLogNote(_cb.log[0])`); same(run('cardBattleLog().join()'), 'RIFT MIMIC · DICE POWER', 'its words');
     });
-    check('nothing of it without the glass look, nor on the uniform battle screen (js/battleui.js has its own)', () => {
-        run('GLASS.on = false'); same(run('fxOn()'), false, '?glass=off'); run('GLASS.on = true; _uniOn = true'); same(run('fxOn()'), false, '?uniform'); run('_uniOn = null'); same(run('fxOn()'), true, 'the glass look'); run('GLASS.on = false');
+    check('nothing of it without the glass look; on the uniform battle screen the marks and their tap, in its own blocks and log (js/battleui.js), not on this file\'s plates', () => {
+        run('GLASS.on = false'); same(run('fxOn() || fxMay()'), false, '?glass=off'); run('GLASS.on = true; _uniOn = true'); same(run('fxOn()'), false, '?uniform'); same(run('fxMay()'), true, 'the marks there'); run('_uniOn = null'); same(run('fxOn()'), true, 'the glass look'); run('GLASS.on = false');
     });
 
     if (!findChromium()) { console.log('\nno Chromium on this machine: the page checks are skipped'); failLoudExit(failures ? 1 : 0); return; }

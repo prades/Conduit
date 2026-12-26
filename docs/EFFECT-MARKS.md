@@ -1,6 +1,6 @@
 # Effect marks: one symbol language for what dice and cards do
 
-**Status: Implemented** on the normal battle screen, build `2026-11-17wb` (branch `claude/friendly-thompson-w581x0`; the owner, 2026-12-26, shown the draft: "Yes, build it, and show the enemy's marks too"). The code is `js/effectmarks.js` (`FX_FACE`, `FX_CARD`: the table, and the authority), the symbols `js/cardicons.js` (`fx:`), checked by `tests/effectmarks.js`. **Not on the uniform battle screen** (`?uniform`), which has its own blocks, log and shorthand (§6). Pictures from the game: `../design/battle/effect-marks-1180.jpg` (the plates, a tap), `effect-marks-enemy-1024.jpg` (an enemy tapped, a small iPad), `effect-marks-log-1180.jpg` (the whole log); the drafts: `effect-marks-draft.jpg`, `effect-marks-draft-screen.jpg`.
+**Status: Implemented** on the normal battle screen, build `2026-11-17wb` (branch `claude/friendly-thompson-w581x0`; the owner, 2026-12-26, shown the draft: "Yes, build it, and show the enemy's marks too"). The code is `js/effectmarks.js` (`FX_FACE`, `FX_CARD`: the table, and the authority), the symbols `js/cardicons.js` (`fx:`), checked by `tests/effectmarks.js`. **On the uniform battle screen too** (`?uniform`) since build `2026-11-17wc`, in place of its own shorthand (§5b). Pictures from the game: `../design/battle/effect-marks-1180.jpg` (the plates, a tap), `effect-marks-enemy-1024.jpg` (an enemy tapped, a small iPad), `effect-marks-log-1180.jpg` (the whole log); the drafts: `effect-marks-draft.jpg`, `effect-marks-draft-screen.jpg`.
 
 ## 1. The ask and the answers (the owner, 2026-12-26)
 
@@ -67,10 +67,20 @@ HITS HARDER broadsword · HITS SOFTER shattered-sword · TAKES LESS shield · TA
 
 Every tactic card has its marks too (`FX_CARD`, 90 and more, from each card's own words: HEAVY BLOW is HITS HARDER + PUSHES, HOLD THE LINE is NEXT HIT DOES 0, OVERCHARGE is HITS HARDER + RESTS NEXT). A status put on keeps its own icon.
 
+## 5b. On the uniform battle screen
+
+**Implemented** in build `2026-11-17wc` (branch `claude/friendly-thompson-w581x0`), only with `?uniform` until that screen is everyone's. The owner, 2026-12-26, asked whether the new battle screen should use the sixteen symbols in place of its own: "Use the 16 symbols on the new battle screen too". The same table, the same words, the same tap; only the places are that screen's (`js/battleui.js`; `fxMay`, `fxUniMarks`, `fxUniHTML`, `fxUniLog` in `js/effectmarks.js`; checked by `tests/uniform.js`). Picture: `../design/battle/effect-marks-uniform-1180.jpg`.
+
+- **A block** (yours and an enemy's): the die's face keeps its name, its marks after it, with their words where there is room; what cards left on it is a tab of its own over its name, with the words. The old tab hung at the block's right, on the energy meter of the block above; the order's tab (1ST, 2ND) stays there. An enemy's card held face down is never told.
+- **A tap on the tab** opens the pop-out of §3, where each comes from. It neither picks the follower nor opens its card.
+- **The player card:** DIE has the die's marks with their words, a line each when two do not fit; the cards' marks are small symbols by its class and element, a tap the same pop-out.
+- **The log:** a mark beside the words that say the same thing ("With heavy blow", "+1 energy", "60% to hit"), else a line of its own ("Next hit does 0"); a plain note has a dot.
+
 ## 6. The agent's own choices, to confirm or change (provisional)
 
 1. The short words, and the marks given to each card.
 2. **COIL** by class: HITS HARDER for a Brawler; with +1 ENERGY for a Mage; 2ND READY for a Technician.
 3. The counts are on the plates only, not on the enemies' labels (no room).
 4. The passives (COLD SNAP, JELLY BODY) are told in the log, not on the plates: the ask was dice and cards.
-5. **The uniform battle screen's shorthand** (`js/battleui.js` `UNI_SYM`, "to go through with the owner") is a second set of small symbols for the same dice. Open: one language for both screens, these sixteen or those.
+5. ~~The uniform battle screen's shorthand, a second set of small symbols for the same dice~~: **answered 2026-12-26**, the sixteen there too (§5b). What went with it: the shorthand's numbers (blade +40%), which the player card's own words still say.
+6. On the uniform screen: the cards' marks over the name, not at the block's right; the symbols by the class on the player card.

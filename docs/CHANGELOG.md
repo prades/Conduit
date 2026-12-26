@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17wc` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17wb`) · THE EFFECT MARKS ON THE UNIFORM BATTLE SCREEN TOO
+- **The owner:** "Use the 16 symbols on the new battle screen too". Only with `?uniform`; a look only: no rule, number or save changed, and the normal screen is as in `wb`.
+- **On its blocks**, the die's face keeps its name and has the marks after it; what cards left on a follower or an enemy is a tab over its name with the short words, clear of the energy meter it used to cover. A tap says where each comes from. An enemy's card held face down is never told.
+- **On the player card**, DIE has the marks with their words (its text starts under them), and the cards' marks stand by the class. **In the log**, a mark beside what it says; the empty boxes that stood there are gone.
+- Its own shorthand of eleven symbols is retired. `js/battleui.js`, `js/effectmarks.js`; `tests/uniform.js`; `EFFECT-MARKS.md` §5b.
+
 ### Build `2026-11-17wb` · branch `claude/friendly-thompson-w581x0` merged with main's `2026-11-17vz` (`wa` is `claude/start-game-project-HSh7Z`'s) · THE EFFECT MARKS: ONE SYMBOL LANGUAGE FOR WHAT DICE AND CARDS DO
 - **The owner:** "The symbol language of the upgrades from dice and cards in player cards and battle log", "I don't know the symbols"; shown the draft: "Yes, build it, and show the enemy's marks too". A look and its words only: no rule, number or save changed.
 - **On each follower's battle plate**, a line under its energy: a symbol and short words for what each die face and card on it does (HITS HARDER, DODGES 1 HIT, NEXT HIT DOES 0), sixteen symbols from game-icons.net, a bad one broken and red. A tap says where each comes from. The die's name no longer covers the energy, nor the yellow tag the level; every plate is one height, marks or none.
