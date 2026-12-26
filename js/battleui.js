@@ -385,7 +385,7 @@ function _uniUnitFill(box, first, u, foe) {
         // WHAT IS ON IT, ONE TILE EACH, IN THE CARD (the owner, 2026-12-26, of the pane of effects that stood beside it, an arrow drawn from each of its tiles to this panel: "this little simplified effects
         // tabs to be inside of this new player or creature roster card"): js/effectmarks.js fxRows: its die's face first, then each card on it, then what has been done to an enemy; each with its picture, its
         // symbols and its words in full. The tiles share the panel and fill it, their words as large as fit (_uniPcFit); more than fit are drawn up with a finger, the card's size the same
-        const rows = typeof fxRows === "function" ? fxRows(u) : "";
+        const rows = typeof fxRows === "function" ? fxRows(u, true) : "";
         h += '<div class="pc-die pc-onit"><div class="pc-tiles">' + (rows || '<div class="fx-r" style="--c:#8fb4ff"><i class="fx-p" data-die="' + _cfEsc(typeof diceCoreOf === "function" ? diceCoreOf(u).fam.signature : "") + '"></i><div class="fx-w"><b>NO ROLL YET</b></div><p>Its die rolls with everyone\'s from\u00a0round\u00a03.</p></div>') + "</div></div>";
     } else {   // AN ATTACK'S TAB: how it works and what it does, in the game's own words (js/evolveroom.js _erAtks: its name, its kind of damage, whom it reaches with its shape's icon, what it does), over its picture where it has one
         const tI = t => t && typeof cardIconSvg === "function" ? cardIconSvg("type:" + t) : "", tN = t => typeof DMG_LABEL !== "undefined" && DMG_LABEL[t] ? DMG_LABEL[t] : String(t).toUpperCase(), tys = tab === "ult" ? (atk.ultTypes || []) : atk.type ? [atk.type] : [];
