@@ -117,6 +117,10 @@ const CARD_INFO_TACTIC = {
     intercept:     ["The ally does not have to stand beside it: 2 hexes is enough.", "A hurt ally stands behind it", "It is hurt too"],
     quake:         ["It counts from where the follower stands. Walk in one round, play it the next.", "Two or more enemies are close", "One enemy is near: a basic hit does more"],
     brace:         ["The only way to BLOCK two rounds in a row.", "It holds the front", "Enemies hit with Elemental attacks"],
+    // THE STARTER PACK (the owner, 2026-12-26: weak cards "that the tutorial can use to teach you everything"): the words the agent's, PROVISIONAL
+    jab:           ["It costs nothing and goes on any attack. Two on one attack add up.", "You have nothing better for this attack", "A stronger MODIFY card is in your hand"],
+    hunker:        ["It softens one hit, before the block takes its half of the physical part.", "One hard hit is coming", "Many small hits are coming: only the first is softened"],
+    steady:        ["It is its follower's whole turn: the sure attack comes next round.", "Its next attack is a big one", "It could attack now"],
     bastion:       ["SHREDDED attackers take +25% from your whole squad. Hit them next.", "Several enemies will attack it", "They hit with Elemental attacks"],
     open_stance:   ["The energy is its own element, so its Secondary and Ultimate hit harder.", "Many weak hits are coming", "One big hit is coming"],
     field_rig:     ["It helps the nearest ally beside it, and it can still take its own turn.", "That ally is 1 energy short", "Its own Secondary is next"],

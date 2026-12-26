@@ -2,7 +2,7 @@
 <!-- THE FRAMES (docs/CARD-MAKERS.md): each maker's card with nothing on it, 360 x 504 (the game's 225 x 315, times 1.6), baked by tools/goods.js at twice that into img/goods/frame-<maker>.webp.
      Everything slow to draw (masks, noise, blends) is here and never on a live card. The words, the gem, the type and the product are the game's own (js/cardmakers.js; game.html .mk). -->
 <style>
-@font-face{font-family:stencil;src:url(../src/fonts/stencil.woff2)}@font-face{font-family:bigst;src:url(../src/fonts/bigstencil.woff2);font-weight:900}@font-face{font-family:mono;src:url(../src/fonts/mono.woff2);font-weight:400 800}
+@font-face{font-family:stencil;src:url(../src/fonts/stencil.woff2)}@font-face{font-family:bigst;src:url(../src/fonts/bigstencil.woff2);font-weight:900}@font-face{font-family:mono;src:url(../src/fonts/mono.woff2);font-weight:400 800}@font-face{font-family:archivo;src:url(../src/fonts/archivo.woff2);font-weight:500 900}
 body{margin:0;background:transparent}*{box-sizing:border-box}
 .f{position:relative;width:360px;height:504px;overflow:hidden;margin:0 0 20px}.f *{position:absolute}.f .in *{position:absolute}
 .shine{inset:0;mix-blend-mode:screen;background:linear-gradient(115deg,transparent 34%,rgba(255,255,255,.05) 41%,rgba(255,255,255,.2) 46%,rgba(255,255,255,.03) 52%,transparent 60%)}
@@ -48,6 +48,14 @@ body{margin:0;background:transparent}*{box-sizing:border-box}
 .offbrand .kraft{inset:0;background:linear-gradient(165deg,#d9ae77,#b98a55 60%,#9c7043)}
 .offbrand .under{left:10px;right:10px;top:14px;height:246px;background:#ff4a12;clip-path:polygon(0 0,100% 2%,99% 98%,2% 100%);overflow:hidden}
 .offbrand .big{left:6px;top:78px;font:900 146px/.8 bigst;color:#17181c;opacity:.85}
+/* LUCKY 88: the bargain bin (the owner, 2026-12-26: "Loud bargain packaging": bright red and yellow, starburst badges, crowded and eager) */
+.lucky88 .b{inset:0;border-radius:22px;background:linear-gradient(170deg,#ff3a2a,#e3141c 45%,#b60c14);box-shadow:inset 0 0 0 5px #ffe11f,inset 0 0 0 8px #b60c14}
+.lucky88 .sun{left:-70px;top:-110px;width:500px;height:500px;background:repeating-conic-gradient(from 6deg at 50% 50%,#ff3d2e 0 10deg,#d3101a 10deg 20deg)}
+.lucky88 .top{left:8px;right:8px;top:8px;height:262px;overflow:hidden;border-radius:15px 15px 0 0;background:radial-gradient(90% 80% at 50% 45%,#ff5a3a,#d3101a 70%,#9c0a12)}
+.lucky88 .strip{left:-10px;right:-10px;top:258px;height:54px;background:#ffe11f;transform:skewY(-2deg);box-shadow:0 -3px 0 #14110b,0 3px 0 #14110b,0 8px 10px rgba(60,0,0,.45)}
+.lucky88 .tag{left:13px;right:13px;top:312px;bottom:13px;border-radius:4px 4px 12px 12px;background:linear-gradient(180deg,#fffdf4,#fff6d8);box-shadow:inset 0 0 0 2px #d3101a,0 2px 6px rgba(60,0,0,.5)}
+.lucky88 .tag i{inset:0;opacity:.06;font:900 30px/1.02 archivo;color:#d3101a;letter-spacing:.06em;overflow:hidden;word-break:break-all;font-style:italic}
+.lucky88 .stk{width:92px;height:92px}.lucky88 .rib{left:-22px;top:212px;width:150px;height:30px;background:#14110b;color:#ffe11f;font:900 italic 21px/30px archivo;text-align:center;transform:rotate(9deg);box-shadow:0 3px 6px rgba(0,0,0,.45);letter-spacing:.02em}
 .tape{background:linear-gradient(180deg,rgba(255,255,255,.35),transparent 18%,transparent 80%,rgba(0,0,0,.25)),repeating-linear-gradient(0deg,#b9bdc3 0 2px,#a9adb4 2px 3px,#c4c8ce 3px 5px);clip-path:polygon(0 0,2% 18%,0 36%,2.500% 55%,0 78%,1.500% 100%,98% 100%,100% 80%,98% 60%,100% 40%,98.500% 20%,100% 0)}
 </style><body></body><script>
 const range = n => Array.from({ length: n }, (_, i) => i);
@@ -65,6 +73,9 @@ const FRAMES = {
     offbrand: `<div class="b"><div class="kraft"></div><svg style="inset:0" width="360" height="504"><filter id="kr"><feTurbulence type="fractalNoise" baseFrequency=".012 .55" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .25  0 0 0 0 .14  0 0 0 0 .05  0 0 0 -3 1.700"/></filter><rect width="360" height="504" filter="url(#kr)" opacity=".34"/></svg>
         <div class="under"><div class="big">GRUDGE</div><svg style="inset:0" width="340" height="246" viewBox="0 0 340 246"><path d="M14 176L70 84L104 184L150 78L190 188L232 74L270 180L326 82" fill="none" stroke="#0c0a09" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" opacity=".92"/></svg><div style="inset:0;background:radial-gradient(80% 90% at 50% 50%,transparent 30%,rgba(20,8,2,.6))"></div></div>
         <div class="tape" style="left:-14px;top:238px;width:112px;height:28px;transform:rotate(-7deg)"></div><div class="tape" style="right:-20px;top:14px;width:104px;height:28px;transform:rotate(38deg)"></div></div>`,
+    lucky88: `<div class="b"><div class="top"><div class="sun"></div><svg style="left:0;top:0" width="344" height="262" viewBox="0 0 344 262"><path d="${range(36).map(i => { const t = i / 36 * 6.2832 + 0.05, q = i % 2 ? 92 : 118; return (i ? 'L' : 'M') + (172 + Math.cos(t) * q * 1.18).toFixed(1) + ' ' + (132 + Math.sin(t) * q * 0.92).toFixed(1); }).join('')}Z" fill="#ffe11f" stroke="#fff6a8" stroke-width="3"/></svg></div>
+        <svg class="stk" style="right:8px;top:8px" viewBox="0 0 92 92"><path d="${range(28).map(i => { const t = i / 28 * 6.2832 + 0.1, q = i % 2 ? 35 : 44; return (i ? 'L' : 'M') + (46 + Math.cos(t) * q).toFixed(1) + ' ' + (46 + Math.sin(t) * q).toFixed(1); }).join('')}Z" fill="#ffe11f" stroke="#fff" stroke-width="2.4"/><text x="46" y="45" text-anchor="middle" font-family="archivo" font-weight="900" font-style="italic" font-size="21" fill="#d3101a" transform="rotate(12 46 46)">NEW!</text><text x="46" y="62" text-anchor="middle" font-family="archivo" font-weight="900" font-size="10.5" fill="#14110b" transform="rotate(12 46 46)">TRY ME</text></svg>
+        <div class="rib">2-PACK!</div><div class="strip"></div><div class="tag"><i>${range(40).map(() => '88').join(' ')}</i></div><div class="shine"></div></div>`,
 };
 for (const k in FRAMES) { const d = document.createElement('div'); d.className = 'f ' + k; d.id = k; d.innerHTML = FRAMES[k]; document.body.appendChild(d); }
 </script>
