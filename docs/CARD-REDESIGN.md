@@ -57,6 +57,8 @@
 | JELLY | every Jelly in the battle heals a little whenever you RECYCLE |
 | DRONE | once a battle, instead of attacking, it REDRAWs a card you pick |
 
+**MOLLUSK, added the same day** (the owner): "I like the trait for mollusks to be that it blocks on an attack. Even for 1/2 of the effectiveness of the attack modifier." *The agent's reading, to confirm: when it attacks it also blocks that round, and the price is that a MODIFY card on its attack works at half strength (the other reading: the block is half as strong).* **Open:** whether this stands beside holding energy of any element, or replaces it. **To settle with the dice** (`DICE-SPECIES-KITS.md`): SPINE-LEG's CLAW AND CARAPACE already blocks after a basic attack, and the MOLLUSK's own SHUT LID pays for NOT attacking. Its limits as the rules stand: a block halves only what can be blocked, and no elemental attack can be.
+
 ## 2. The agent's draft: three jobs that do not overlap
 - **The element** says what happens to your cards (the strategy).
 - **The brand** (`CARD-MAKERS.md`) says how the card itself behaves: one short trait printed on every card of that maker.
