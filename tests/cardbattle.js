@@ -1762,17 +1762,17 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const r = J(`(function(){ const o = {};
             for (const st of ['aggressive', 'defensive', 'tank']) { const { f, a } = __rt(st); a.dead = true; f.health = f.maxHealth * 0.4; __pool(f, 5); __rtStep(f, 3); o[st] = !!(f._healSeek && f._healSeek.spot); }
             { const { f, a } = __rt('balanced'); a.dead = true; f.health = f.maxHealth * 0.6; __pool(f, 5); __rtStep(f, 3); o.above = !!f._healSeek; }
-            { const { f, a } = __rt('balanced'), hb = healBays; healBays = () => []; a.dead = true; f.health = f.maxHealth * 0.4; serumZones.length = 0; __rtStep(f, 3); o.none = followerSeekHeal(f, null); healBays = hb; }   /* (no spot: no healing bay either, the hexagon floor's, one room with it, 2026-12-12) */
+            { const { f, a } = __rt('balanced'); a.dead = true; f.health = f.maxHealth * 0.4; serumZones.length = 0; __rtStep(f, 3); o.none = followerSeekHeal(f, null); }
             serumZones.length = 0; return o; })()`);
         same(r.aggressive, false, 'RECKLESS went'); same(r.defensive, true, 'CAUTIOUS did not go'); same(r.tank, true, 'TANK did not go'); same(r.above, false, 'went above half'); same(r.none, false, 'held up with no spot');
     });
     check('a spot in another room is not "nearby"; a BLOOM follower is a spot (not for itself); in a card battle it is the cards\' to say', () => {
-        const r = J(`(function(){ const { f, a } = __rt('balanced'), hb = healBays; healBays = () => []; a.dead = true; f.health = f.maxHealth * 0.4; serumZones.length = 0;   /* (no healing bay: the hexagon floor's is in the room, 2026-12-12) */
+        const r = J(`(function(){ const { f, a } = __rt('balanced'); a.dead = true; f.health = f.maxHealth * 0.4; serumZones.length = 0;
             const other = _fp.F.openings.find(q => q.rooms.indexOf(facilityRoomIdAt(f.x, f.y)) >= 0); const oid = other.rooms.find(id => id !== facilityRoomIdAt(f.x, f.y)); const oc = partyRoomCells(oid).sort((p, q) => Math.hypot(p[0] - f.x, p[1] - f.y) - Math.hypot(q[0] - f.x, q[1] - f.y))[0];
             serumZones.push({ x: oc[0], y: oc[1], t0: frame, until: frame + 1e6, next: frame + 1e6 }); const near = Math.hypot(oc[0] - f.x, oc[1] - f.y); const o = { near: +near.toFixed(1), other: !!_healSpotFor(f) }; serumZones.length = 0;
             f.element = 'blossom'; o.self = !!_healSpotFor(f); spawnFollowerAtCrystal('fire'); const g = followers[followers.length - 1]; g.returningToCrystal = false; g.element = 'blossom'; const c = partyRoomCells(facilityRoomIdAt(f.x, f.y)).find(q => Math.hypot(q[0] - f.x, q[1] - f.y) > 2.5 && Math.hypot(q[0] - f.x, q[1] - f.y) < 4); g.x = c[0]; g.y = c[1]; f.element = 'fire';
             const s = _healSpotFor(f); o.mender = !!s && s.by === g; g.dead = true; followers.splice(followers.indexOf(g), 1); actors = actors.filter(x => x !== g);
-            CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const B = __one('brawler'); B.f.playStyle = 'balanced'; B.f.health = B.f.maxHealth * 0.4; __pool(B.f, 3); o.battle = followerSeekHeal(B.f, B.a); serumZones.length = 0; cardBattleReset(); healBays = hb; return o; })()`);
+            CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const B = __one('brawler'); B.f.playStyle = 'balanced'; B.f.health = B.f.maxHealth * 0.4; __pool(B.f, 3); o.battle = followerSeekHeal(B.f, B.a); serumZones.length = 0; cardBattleReset(); return o; })()`);
         same(r.other, false, 'a pool next door (' + r.near + ' tiles) taken for nearby'); same(r.self, false, 'a BLOOM follower went to itself'); same(r.mender, true, 'a BLOOM follower near is a spot'); same(r.battle, false, 'in a card battle');
     });
 

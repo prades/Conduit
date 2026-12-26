@@ -52,7 +52,6 @@ const HEX_FLOOR_MAP = {
         {"id":"chamber_2","room":"lab_hallway","shape":"poly","poly":[[-39.4,327.41],[-20.6,327.41],[-20.6,345.41],[-39.4,345.41]],"status":"placed","kind":"test_chamber"},
         {"id":"cabinet_1","room":"lab_hallway","shape":"poly","poly":[[-49.4,448.65],[-30.6,448.65],[-30.6,466.65],[-49.4,466.65]],"status":"placed","kind":"cabinet"},
         {"id":"mech_bay","room":"lab_hallway","shape":"poly","poly":[[10.6,448.65],[69.4,448.65],[69.4,483.97],[10.6,483.97]],"status":"placed","kind":"mech_bay"},
-        {"id":"heal_bay","room":"lab_hallway","shape":"poly","poly":[[-40,399.92],[-40,411.47],[-30,417.24],[-30,428.79],[-20,434.56],[-10,428.79],[0,434.56],[10,428.79],[10,417.24],[20,411.47],[20,399.92],[10,394.15],[10,382.6],[0,376.82],[-10,382.6],[-20,376.82],[-30,382.6],[-30,394.15]],"status":"placed","kind":"healbay"},
         {"id":"hx_generator_1","room":"lab_hallway","shape":"poly","poly":[[30,172.61],[38.14,167.91],[38.14,158.51],[30,153.81],[21.86,158.51],[21.86,167.91]],"status":"placed","kind":"generator","face":1.1071},
         {"id":"hx_hexrack_1","room":"lab_hallway","shape":"poly","poly":[[320,155.28],[328.14,150.58],[328.14,141.18],[320,136.48],[311.86,141.18],[311.86,150.58]],"status":"placed","kind":"hexrack"},
         {"id":"hx_hexrack_2","room":"lab_hallway","shape":"poly","poly":[[330,172.61],[338.14,167.91],[338.14,158.51],[330,153.81],[321.86,158.51],[321.86,167.91]],"status":"placed","kind":"hexrack"},

@@ -25,7 +25,7 @@ const ch = rooms[0]; ch.objects = [{ id: 'crystal', type: 'objective', at: [108,
 const openings = [], connections = [];
 // the stairs: down from the stairs hallway (8) to the Experiment Lab, a stairwell in each floor; up from the far end of the way to the Observation Deck (7) to the deck (provisional spots)
 const portals = [
-  // THE EXPERIMENT LAB is a bay of the floor now (rooms.py LAB): no stairs to it. Its stairwell down to the Cold Storage (portal_lab_cold, today's id) went 2026-12-12, the healing bay in its place
+  // THE EXPERIMENT LAB is a bay of the floor now (rooms.py LAB): no stairs to it. Its stairwell down to the Cold Storage (portal_lab_cold, today's id) went 2026-12-12, the healing bay in its place till 2026-12-26, open floor since
   // (the owner: "Move the healing pad to the experiment lab. Made room for it, remove stairs to cold storage"): the Cold Storage is reached by the arena's freezer door only, and its own end of
   // the stairs (portal_cold_lab) and their flight (cold_lab_stairs) are dropped below, so nothing there leads nowhere
   // (THE OBSERVATION DECK is today's room, joined to the floor by its own door and steps: the owner, 2026-11-29, "the old observation deck that looks out to the arena. I want that to connect")

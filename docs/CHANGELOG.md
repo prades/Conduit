@@ -4,14 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### After build `2026-11-17wn`, not stamped · branch `claude/friendly-thompson-w581x0` · ROTSHARD'S DIRT LIES FLAT
+### After build `2026-11-17wq`, not stamped · branch `claude/friendly-thompson-w581x0` · ROTSHARD'S DIRT LIES FLAT
 - **The owner:** "I really don't like how Rotshard looks like he's tilted. He's supposed to be tilted, but the little thing on the ground, which is like the dirt around him, should be flat."
 - **The dirt round his foot lies flat on the floor** and only his crystal leans; it hung on the crystal's own lean before. The crystal is set a little deeper (0.12 of a unit; the agent's), so its foot stays in the dirt however far it tips. His ROTTEN DECOY, the same model in black, has it too.
 - `design/evolutions/forms5.js` (No. 945's `flat`; the older numbers bake as they were); made again from it: `dist/view3d.js`, `img/evo/rotshard.png`, `js/evopack.js`, his catalog picture and his Ultimate's. Before and after: `design/evolutions/rotshard-flat-dirt.jpg`.
 - **A draft, waiting for the owner's yes:** his ROTTEN DECOY card's picture with the same correction (`ATTACK-CARD-ART.md` §4).
 - **Verified:** twelve poses rendered from the model, his body in the running game's 3D view from three sides; `evolution`, `images`, `perf`, `catalog`, `bundle`, `evolveroom` all passing. **Not verified:** the 3D view's own suites on this change; an iPad. The 2D fallback's black decoy (`img/fx/rotdecoy.png`) is as it was.
 
-### Build `2026-11-17wn` · branch `claude/friendly-thompson-w581x0` merged with main's `2026-11-17wk` (first stamped `wi` over `wh`, then `wl` over `wj`, never on main) · UNDO ON THE BATTLE SCREEN
+### Build `2026-11-17wq` · branch `claude/friendly-thompson-w581x0` merged with main's `2026-11-17wo` (first stamped `wi` over `wh`, `wl` over `wj` and `wn` over `wk`, none of them on main) · UNDO ON THE BATTLE SCREEN
 - **The owner:** "Whenever you want to undo an action, I don't see that option available. Undo the energy that went onto a follower, that type of thing."
 - **An UNDO button** beside FORFEIT and END TURN takes back the last thing you did, one press at a time, back to the start of your round: energy put on a follower (back to your hand, or to the bank if it came from there), an order with what paid for it, a tactic card waiting on a follower, energy stored in the bank or taken out, energy slid along its row, a card marked for the discard. A card that did its work the moment it was played (a TEAM card, one of the cube's options, PACE TRADE) stays: said once, and the next press goes on to what came before it.
 - **What hung on it comes back too** (the owner: "you undo the first ordered follower, it undoes all of them. That interacted with that follower or moved in their spot"): whoever moved into its spot, whoever moved into theirs, an order aimed at it, one paid with energy it lent. The rest of your plan stays.
@@ -21,6 +21,21 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **With `wk`'s Fire cards:** a card played CHEAP or OVERLOADED, or burned by FEED THE FIRE, comes back out of the burn pile when you UNDO; pressed while FEED THE FIRE or ASH LEDGER waits for a card to burn, UNDO puts it away (`tests/burn.js`).
 - Only the uniform battle screen (the players') has any of it; the screen before it plays as it did. No save changed.
 - `js/cardbattle.js`, `js/battleui.js`, `js/cardfan.js`, `js/cubeoptions.js`, `game.html`; `tests/cardbattle.js`, `tests/uniform.js`; `INSTINCT-BATTLES.md` §9.19b, `UI-STYLE.md`, `DECK-ECONOMY.md` §5b.
+
+### Build `2026-11-17wo` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17wl` (first stamped `wk` over main's `wj`, then `wn` over main's `wk`: not main's `wk`, the FIRE cards redone; on main, the owner, 2026-12-26: "Push") · THE TUTORIAL'S REDESIGN, BATTLE 2
+- **The owner** (of the draft of sixteen lessons): "Looks good"; "Lend a small teaching deck"; "Locked in battle 1, freer after".
+- **Built:** the Circuit's tutorial's second battle is dealt from the Crystal's lent deck (HEAVY BLOW, GUARD BREAK, PERFECT BLOCK, FOCUS and energy) and teaches by goals: two orders; a MODIFY card on an attack; a name over the hand tapped; an energy card stored in the bank; in round 3 the dice, with the Instinct line; then the finish. Each goal's line goes when it is met and the next comes at once; nothing is refused. `FACILITY-CIRCUIT.md` §0.T.
+- **The agent's, to approve:** how many of each lent card; the lesson's hand topped up so its card can be paid for; the finish at round 7 at the latest.
+- **Not built:** lesson 7, UNDO.
+- **Verified:** `circuittutorial` (46 checks, four runs); battle 2 played through in a real browser on the uniform screen, a real tap on a bracket and on a follower's tile, the dice roll's show closed: every lesson in order, the finish in round 4, no error (three plays). Merged with main's `2026-11-17wj`: 19 suites the two touch, all passing; the full run (commit `94911000`, 149 suites): 148 passing; `arenabots` failed its now-and-then check once ("QUAKE once at 3": two given; `OPEN-QUESTIONS.md`), then passed 8 of 8. After that run one more change, the sets' lesson drawing an energy card when your hand has none: `circuittutorial` three runs, `bundle`, passing. Then main's `2026-11-17wk` (the FIRE cards redone) merged in and the build stamped `wn` (21 suites, all passing; main moved before the push), then main's `wl` (the healing bay taken out) and the build stamped `wo`: the suites they touch run before the push (14 suites, all passing), and **the full run on `wo` after it (commit `51e829ac`, 149 suites, 12.3 min): all passing**. **Not verified:** on an iPad; by a person.
+
+### Build `2026-11-17wl` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17wk`; stamped `vw`, `vz` and `wk` on the branch first) · THE HEALING BAY TAKEN OUT
+- **The owner:** "Interview me about the healing bay", then in question boxes **"HEALING BAY: take it out"** and **"BAY'S SPOT: open floor"**. Every battle ends with a full heal (build `2026-11-17vb`), so the bay had nothing left to heal.
+- **Removed:** the Mend Halo in the Experiment Lab's bay, its heal, the hurt followers walking to it, and the robots' rule to keep off it (a robot asks for a battle there as anywhere now). Its seven hexes are open floor now; nothing else of the floor moved. The other places that heal (serum pools, SEEDFALL, REEF, a BLOOM follower) are as they were.
+- **Old saves** load as before: one saved standing on the bay starts there, on the floor.
+- **Code:** `js/npc.js`, `js/circuit.js`, `js/formation.js`, `js/facility.js` and `js/facilityplay.js` (a prop walked on: made only for the bay), `js/propsprites.js`, `design/maps/hex-ground-floor/furnishing.py`; its model and sheet deleted, its three drafts kept.
+- **HIT and STAND,** The Underground's two healers (designed, not built), are redesigned on paper: their door opens after your first loss down there, and they argue over how you win the rematch (`FACILITY-CIRCUIT.md` §0).
+- **Tests:** `tests/hexfloor.js` (the bay gone, its hexes floor with nothing on them, an old save on its spot); `tests/healbay.js` retired; `tests/cover.js`' count one fewer. Not seen on an iPad.
 
 ### Build `2026-11-17wk` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17wj`) · FIRE CARDS, REDONE: BURN, AND THREE WAYS TO PLAY ONE
 - **The owner:** "build Fire", of the agent's list (`CARD-REDESIGN.md` §6.1).
@@ -45,6 +60,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Not built:** lesson 7, UNDO (it waits on the undo button, another agent's); battle 2's lessons 9 to 16.
 - **To approve:** the Crystal's line after the energy card for a follower not evolved (its second attack is free, so the approved line about the 2ND mark would be untrue of it).
 - **Verified:** `circuittutorial` (44 checks, three runs), and the first battle opened on the uniform screen in a real browser: the strip, the pick, the lines in order, no error. **Not verified:** on an iPad; by a person.
+- **After the push** (commit `52a4516a`), the full run, 149 suites: 148 passing; `cardbattle` failed one check once (THE ROBOTS ROLL THEIR OWN INTELLIGENCE, "its prey walked out of its reach before its slot [...] its bite made from where it stands and missed"), then passed 8 of 8 runs on this build and 8 of 8 on main as it was before (`5e37e8a2`): a now-and-then failure in a check this change does not touch (noted in `OPEN-QUESTIONS.md`).
 
 ### Build `2026-11-17wg` · branch `claude/friendly-thompson-w581x0` merged with main's `2026-11-17wc` and `wf` (first stamped `we` over `wc`, never on main) · A CREATURE'S CARD STANDS IN ITS ROSTER'S PLACE, ON BOTH SIDES, WITH WHAT IS ON IT INSIDE
 - **The owner:** "What I would like is for it, this little simplified effects tabs to be inside of this new player or creature roster card, and then this roster card is a pop-out that covers up the roster or hides the roster while it's out, and it does the same for the enemy or the opposing creatures. When you click on the creature, it pulls out the info page and hides the other creatures." A look and its taps only: no rule, number or save changed.

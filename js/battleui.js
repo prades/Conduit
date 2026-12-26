@@ -322,7 +322,7 @@ function uniHandSort(el, who) {   // (js/cardfan.js _cfBuild, the fan made anew:
     if (_uniHandCat && !by.has(_uniHandCat)) _uniHandCat = null; if (keys.length < 2) _uniHandCat = null;   // (one set: nothing to open)
     for (const k of keys) for (const c of by.get(k)) { if (_uniHandCat && k !== _uniHandCat) c.remove(); else el.appendChild(c); }
 }
-function uniHandSet(key) { _uniHandCat = key && key !== _uniHandCat ? key : null; if (typeof _cf !== "undefined" && _cf) { _cf.key = ""; _cf.up = null; } if (typeof _cbRefresh === "function") _cbRefresh(); return _uniHandCat; }
+function uniHandSet(key) { _uniHandCat = key && key !== _uniHandCat ? key : null; if (_uniHandCat && typeof circuitTutorialLessonSet === "function") circuitTutorialLessonSet(_uniHandCat);   /* (THE CIRCUIT'S TUTORIAL: battle 2's lesson of the sets) */ if (typeof _cf !== "undefined" && _cf) { _cf.key = ""; _cf.up = null; } if (typeof _cbRefresh === "function") _cbRefresh(); return _uniHandCat; }
 function uniHandBrackets(el, cs, cw, top, x0, low) {   // (js/cardfan.js _cfLayout: the cards placed; a bracket over each run of a set, kept by its set's name, not made anew each time)
     const sets = el._unSets || [], have = new Map(); for (const b of el.querySelectorAll(".un-brk")) have.set(b.getAttribute("data-set"), b);
     const runs = []; for (const c of cs) { if (!c._unCat) continue; const r = runs[runs.length - 1]; if (r && r.key === c._unCat) r.cards.push(c); else runs.push({ key: c._unCat, cards: [c] }); }

@@ -42,7 +42,7 @@
 // What no test here can say: how it looks to the owner, or how fast it is on an iPad.
 // 2026-12-12, THE SWITCH TO THE HEXAGON FLOOR (docs/HEXAGON-SWITCH-PLAN.md §(e)): every address's floor is the hexagon floor now. These checks were written over the old ground floor's
 // rooms (the camera on its stairs and walls, every room built, the walls that sink in each, the bodies placed in its rooms), so the page runs with ?hexfloor=off, the way back. The view on the
-// hexagon floor is drawn in tests/healbay.js, tests/circuit.js and tests/circuittutorial.js (their real pages, ?engine=3d) and tests/hexfloor.js (its rooms read by view3d/gamemap.js).
+// hexagon floor is drawn in tests/circuit.js and tests/circuittutorial.js (their real pages, ?engine=3d) and tests/hexfloor.js (its rooms read by view3d/gamemap.js).
 // NOT YET MOVED (2026-12-12, the owner: "Now", of moving the suites set up on the old floor; docs/OPEN-QUESTIONS.md, "The capsule", item 3): tried on the hexagon floor it failed 48 of its
 // checks, nearly all because its fifteen pages are laid out round the old Crystal Chamber's spot (13, 19) and its rooms (an attack's path from there runs into the floor's furniture, the
 // Experiment Lab's and the stair rooms' floors are gone, the old Sewers' look is reached through them). Re-pointing every page to the floor's own spots is its own piece of work, still open.
