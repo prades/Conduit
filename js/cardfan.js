@@ -404,7 +404,9 @@ function _cfBuild(html) {
         _cfPlate(c, ch, f);
         const tn = +(ch.getAttribute("data-n") || 0);   // (one of its two tiles: RESET on the 2ND takes its second order back alone, and shows only once that order is given)
         if (f && !ch.hasAttribute("data-you") && _cfMayReset(f) && !(tn === 2 && typeof cardBattleTileN === "function" && cardBattleTileN(f) < 2) && !(tn === 1 && typeof cardBattleTileN === "function" && cardBattleTileN(f) < 1 && !(typeof cardBattleTcPlaced === "function" && cardBattleTcPlaced(f).length))) { const r = document.createElement("button"); r.type = "button"; r.className = "cf-reset"; r.setAttribute("data-i", ch.getAttribute("data-i")); if (tn) r.setAttribute("data-n", String(tn));   // RESET, a refresh icon at its plate's right side (js/cardbattle.js cardBattleResetUnit)
-            r.innerHTML = CF_RESET_ICON; r.setAttribute("aria-label", "Reset " + String(ch.textContent || "its").trim() + "'s orders"); r.title = "RESET"; c.appendChild(r); c.classList.add("cf-resettable"); }
+            const un = typeof uniformOn === "function" && uniformOn() && typeof uniUndoFace === "function";
+            if (un && (c.classList.contains("held") || c.classList.contains("done"))) { const s = document.createElement("span"); s.className = "un-slide"; s.innerHTML = uniSlideWords(); c.appendChild(s); c.classList.add("un-spent"); sq.appendChild(c); continue; }   // (ITS MOVE PICKED: its tile dull, SLIDE TO UNDO, js/battleui.js uniSlideTile)
+            if (un) r.className += " un-undo"; r.innerHTML = un ? uniUndoFace() : CF_RESET_ICON; r.setAttribute("aria-label", un ? "Undo all of " + _ulTitle(_cbLogName(f)) + "'s turn" : "Reset " + String(ch.textContent || "its").trim() + "'s orders"); r.title = un ? "UNDO" : "RESET"; c.appendChild(r); c.classList.add("cf-resettable"); }
         sq.appendChild(c);
     }
     el.appendChild(sq); if (rb) el.appendChild(rb);
@@ -529,6 +531,8 @@ function _cfDown(ev) {
     { const orb = ev.target && ev.target.closest ? ev.target.closest(".cf-orb") : null, oc = orb && orb.closest ? orb.closest(".cf-chip[data-i]") : null;   // (REARRANGING: an orb held and slid along its row)
       if (orb && oc && _cfOrbMay(_cfChipUnit(oc))) { _cfOrbHold(ev, orb, oc); return; } }
     { const ch = ev.target && ev.target.closest ? ev.target.closest(".cf-chip[data-i]") : null;   // (DRAG THE ROSTER PLATE TO MOVE, js/cardbattle.js cardBattleDragUnit: pressed and moved, it is lifted; a tap stays a tap, _cfClick)
+      if (_cf) _cf.dragged = false;
+      if (ch && _cf && ch.classList.contains("un-spent") && typeof uniSlideTile === "function") { if (!(ev.target.closest && ev.target.closest(".dice-chip"))) uniSlideTile(ev, _cfChipUnit(ch), ch, +(ch.getAttribute("data-n") || 0)); return; }   // (SLIDE TO UNDO)
       if (ch && _cf && typeof cardBattleDragUnit === "function") { const f = _cfChipUnit(ch), x = ev.clientX, y = ev.clientY, pid = ev.pointerId;
         const mv = e => { if (pid !== undefined && e.pointerId !== pid) return; if (Math.hypot(e.clientX - x, e.clientY - y) < CARD_FAN.tap) return; off(); if (cardBattleDragUnit(e, f, ch)) { _cf.dragged = true; } };
         const off = () => { window.removeEventListener("pointermove", mv, true); window.removeEventListener("pointerup", off, true); window.removeEventListener("pointercancel", off, true); };

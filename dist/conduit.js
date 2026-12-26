@@ -30717,7 +30717,7 @@ catch (err) { }
 const CARD_BATTLE = {
     on: typeof ENGINE_PLAN !== "undefined" && ENGINE_PLAN.cards === true,
     force3d: false,
-    store: "uniform",
+    endWaits: "uniform", store: "uniform",
     oneHand: true,
     supply: true,
     diceShow: true,
@@ -36257,6 +36257,8 @@ function _cbTurnTick() {
             _cbFoesTurn(false);
         return;
     }
+    if (T.who === "you" && planOn() && !_cb.playing && cardBattleEndWaits() && _cb.foes.some(_cbFoeOk) && !_cbCurrent() && (_cb.orders.length || cardBattleUndoLast()))
+        return;
     if (T.who === "you" && planOn() && !_cb.playing && _cb.orders.length && !_cbCurrent()) {
         cardBattleEndTurn();
         return;
@@ -37407,6 +37409,7 @@ function cardBattleTeam(id, on) {
         _cbTcSpend(id);
         _cbTeamPay(typeof tacticCost === "function" ? tacticCost(id) : C.cost || 0, null);
         (_cb.pace = _cb.pace || []).push([first, pick]);
+        _cbUndoNote("final", { name: C.name });
         const what = (typeof unitTypeLabel === "function" ? unitTypeLabel(first) : "ONE") + " AND " + (typeof unitTypeLabel === "function" ? unitTypeLabel(pick) : "THE OTHER") + " TRADE PLACES IN THE ORDER";
         for (const g of [first, pick]) {
             if (typeof elementEffects !== "undefined")
@@ -37424,6 +37427,7 @@ function cardBattleTeam(id, on) {
     const who = C.teamOne ? [one] : _cbTeamWho(C);
     _cbTcSpend(id);
     _cbTeamPay(typeof tacticCost === "function" ? tacticCost(id) : C.cost || 0, C.teamEl || null);
+    _cbUndoNote("final", { name: C.name });
     let what = "";
     if (C.teamShield) {
         for (const g of who)
@@ -37622,19 +37626,42 @@ function cardBattleUnorder(f) {
     if (i < 0)
         return false;
     const o = _cb.orders[i];
+    _cbBackToo = [];
+    _cbBackHung(f, o.at || 0, _cbSpotOf(o), false);
     _cbDropOrder(o);
     if (o.kind === "walk")
         _cbClashBack();
+    {
+        const too = _cbBackTooWords(f);
+        if (too)
+            _cb.say = { text: _cbLogName(f) + " \u00b7 UNDONE" + too, until: _cbF() + 150 };
+    }
     _cbRefresh();
     return true;
 }
+let _cbBackToo = [];
+function _cbHangs(f, at, spots, own) {
+    return _cb.orders.filter(w => (w.at || 0) > at && (w.f === f ? own : w.target === f || w.grab === f || (!!w.paid && !!w.paid.lent && w.paid.lent.some(L => L && L.g === f)) || (!!w.paid && w.paid.rigDisc && f._cbRigAlly === w.f)
+        || (w.kind !== "walk" && !!w.target && !!w.target.tile && spots.indexOf(cardHexKey(w.target.x, w.target.y)) >= 0)));
+}
+function _cbSpotOf(o) { return o.kind === "walk" && o.target ? [cardHexKey(o.target.x, o.target.y)] : []; }
+function _cbBackHung(f, at, spots, own) { for (let g = 32; g > 0; g--) {
+    const w = _cbHangs(f, at, spots, own).pop();
+    if (!w)
+        return;
+    _cbBackGive(w);
+} }
+function _cbBackGive(w) { _cbBackHung(w.f, w.at || 0, _cbSpotOf(w), w.kind === "walk"); if (_cb.orders.indexOf(w) < 0)
+    return; if (_cbBackToo.indexOf(w.f) < 0)
+    _cbBackToo.push(w.f); _cbDropOrder(w); }
+function _cbBackTooWords(f) { const L = _cbBackToo.filter(g => g !== f).map(_cbLogName); _cbBackToo = []; return !L.length ? "" : " \u00b7 " + (L.length > 1 ? L.length + " OTHERS" : L[0]) + " TOO"; }
 function _cbClashBack() {
     for (let again = true; again;) {
         again = false;
         for (const w of _cb.orders) {
             if (w.kind !== "walk" || !w.target || !_cbPlanClash(w))
                 continue;
-            _cbDropOrder(w);
+            _cbBackGive(w);
             again = true;
             _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(w.f) : "IT") + " \u00b7 ITS HEX IS TAKEN AGAIN \u00b7 ORDER TAKEN BACK", until: _cbF() + 120 };
             break;
@@ -37645,6 +37672,12 @@ function cardBattleResetUnit(f) {
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you" || !f || !cardBattleResetCan(f))
         return false;
     let walked = false, n = 0;
+    _cbBackToo = [];
+    {
+        const mine = _cb.orders.filter(o => o.f === f), at = mine.map(o => o.at || 0).concat(_cb.tcPlaced.filter(q => q.f === f && !q.used).map(q => q.at || 0));
+        if (at.length)
+            _cbBackHung(f, Math.min(...at), [].concat(...mine.map(_cbSpotOf)), false);
+    }
     for (let guard = 64; guard > 0; guard--) {
         const r = cardBattleTcPlaced(f).length ? _cb.tcPlaced.filter(q => q.f === f && !q.used).pop() : null, mine = _cb.orders.filter(o => o.f === f), o = mine.length ? mine[mine.length - 1] : null;
         if (r && (!o || r.ord === o || (r.at || 0) > (o.at || 0)) && cardBattleTcRefund(f, r.id)) {
@@ -37666,13 +37699,13 @@ function cardBattleResetUnit(f) {
     }
     if (walked)
         _cbClashBack();
-    const en = _cbEnNwBack(f);
+    const too = _cbBackTooWords(f), en = _cbEnNwBack(f);
     if (!n && !en)
         return false;
     _cb.popPick = f;
     if (typeof cubeOpenSet === "function")
         cubeOpenSet(false);
-    _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 RESET" + (en ? " \u00b7 " + en + " ENERGY TO YOUR " + _cbEnWhere() : "") + (n ? " \u00b7 ITS NEXT ORDER GOES LAST" : ""), until: _cbF() + 120 };
+    _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + (typeof uniformOn === "function" && uniformOn() ? " \u00b7 UNDONE" : " \u00b7 RESET") + (too ? too : "") + (en && !(too && typeof uniformOn === "function" && uniformOn()) ? " \u00b7 " + en + " ENERGY " + (!_cbEnNwBack.bank ? "TO YOUR " + _cbEnWhere() : _cbEnNwBack.bank === en ? "TO YOUR BANK" : "TO YOUR " + _cbEnWhere() + " AND BANK") : "") + (!too && n && !(en && typeof uniformOn === "function" && uniformOn()) ? " \u00b7 ITS NEXT ORDER GOES LAST" : ""), until: _cbF() + 120 };
     _cbRefresh();
     return true;
 }
@@ -37711,6 +37744,7 @@ function _cbPlanClash(w) {
     }
     return false;
 }
+function cardBattleEndWaits() { const v = CARD_BATTLE.endWaits; return v === true || (v === "uniform" && typeof uniformOn === "function" && uniformOn()); }
 function cardBattleEndTurn() {
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you" || (!_cb.orders.length && !_cb.guarded && !_cb.kindled && !_cbSquad().some(cardBattleBlockTired) && _cbSquad().some(f => cardBattleCards(f).some(c => c.ready && !c.hand))))
         return false;
@@ -38594,6 +38628,7 @@ function cardBattleStoreIn(el) {
     }
     E.hand.splice(i, 1);
     B.push(el);
+    _cbUndoNote("in", { el });
     _cb.say = { text: lab + " ENERGY STORED \u00b7 BANK " + B.length + "/" + cap, until: _cbF() + 120 };
     _cbLogAdd("YOU STORE " + lab + " ENERGY \u00b7 BANK " + B.length + "/" + cap, "you");
     _cbRefresh();
@@ -38611,6 +38646,7 @@ function cardBattleStoreOut(el) {
     }
     B.splice(i, 1);
     E.hand.push(el);
+    _cbUndoNote("out", { el });
     _cb.say = { text: lab + " ENERGY BACK IN YOUR HAND", until: _cbF() + 120 };
     _cbLogAdd("YOU TAKE " + lab + " ENERGY OUT OF YOUR BANK", "you");
     _cbRefresh();
@@ -38660,6 +38696,7 @@ function cardBattleAttach(el, f, from) {
     fr.push(true);
     _cbEnNwSet(f, fr);
     E.placed = true;
+    _cbUndoNote("en", { f, el, bank: src === SB });
     if (typeof diceKitEnergy === "function")
         diceKitEnergy(f, el);
     const kept = el === f.element, lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase();
@@ -39005,7 +39042,7 @@ function _cbEnRefund(f, paid, nwHand) {
     }
     const fr = _cbEnNwOf(f);
     F.map((el, j) => [at(paid.onAt, j), el, mine && !!(paid.onNew && paid.onNew[j])]).sort((p, q) => p[0] - q[0]).forEach(([i, el, nw]) => { if (nw && nwHand) {
-        E.hand.push(el);
+        _cbEnHome(el, _cbUndoTook(f, el));
         return;
     } const k = Math.min(i, a.length); a.splice(k, 0, el); fr.splice(k, 0, nw); });
     if (!mine)
@@ -39068,8 +39105,10 @@ function _cbEnNwBack(f) {
     E.nw.delete(f);
     if (!a.length)
         E.on.delete(f);
+    _cbEnNwBack.bank = 0;
     for (const el of back)
-        E.hand.push(el);
+        if (_cbEnHome(el, _cbUndoTook(f, el)))
+            _cbEnNwBack.bank++;
     if (typeof diceKitEnergy === "function")
         diceKitEnergy(f, a.length ? a[a.length - 1] : null);
     E.placed = Array.from(E.nw.keys()).some(g => !!_cbEnNw(g));
@@ -39089,6 +39128,7 @@ function cardBattleEnergyMove(f, from, to) {
     a.splice(to, 0, el);
     fr.splice(to, 0, nw);
     _cbEnNwSet(f, fr);
+    _cbUndoNote("mv", { f, el, from, to });
     _cbRefresh();
     return true;
 }
@@ -39264,6 +39304,7 @@ function cardBattleDull(kind, id) {
         return false;
     L.dull.push(L.hand.splice(i, 1)[0]);
     _cbShuffleCheck();
+    _cbUndoNote("dull", { kind, id });
     _cb.say = { text: "DISCARD \u00b7 " + _cbDullName(kind, id) + " \u00b7 REPLACED AT YOUR NEXT TURN", until: _cbF() + 120 };
     _cbRefresh();
     return true;
@@ -39276,6 +39317,7 @@ function cardBattleUndull(kind, id) {
         return false;
     L.hand.push(L.dull.splice(i, 1)[0]);
     _cbShuffleCheck();
+    _cbUndoNote("keep", { kind, id });
     _cb.say = { text: _cbDullName(kind, id) + " \u00b7 KEPT", until: _cbF() + 90 };
     _cbRefresh();
     return true;
@@ -39943,6 +39985,138 @@ function cardBattleTileWord(f, n) {
     const mine = _cb.orders.filter(o => o.f === f), o = mine[n - 1] || null, got = cardBattleTileN(f) >= n;
     return (n === 1 ? "1ST" : "2ND") + " \u00b7 " + (o ? _cbOrderWord(o) : got ? "ORDER GIVEN" : "WAITING");
 }
+_cb.undo = [];
+_cb.undoing = false;
+function _cbUndoNote(k, d) { const T = _cb.turn; if (_cb.undoing || !T || T.who !== "you" || _cb.playing)
+    return; (_cb.undo = _cb.undo || []).push(Object.assign({ k, at: ++_cbSeq }, d)); }
+function _cbUndoEnAt(f, el) { const r = _cb.en && f ? _cbEnNw(f) : null, a = r ? _cb.en.on.get(f) || [] : []; for (let i = a.length - 1; i >= 0; i--)
+    if (r.fr[i] && a[i] === el)
+        return i; return -1; }
+function _cbUndoLive(u) {
+    const E = _cb.en, L = u.kind === "energy" ? E : _cb.tc;
+    if (!E)
+        return false;
+    if (u.k === "en")
+        return _cbAlive(u.f) && _cbUndoEnAt(u.f, u.el) >= 0;
+    if (u.k === "in")
+        return _cbStoreOf(_cb).indexOf(u.el) >= 0;
+    if (u.k === "out")
+        return E.hand.indexOf(u.el) >= 0 && _cbStoreOf(_cb).length < _cbStoreCap(_cb);
+    if (u.k === "mv")
+        return _cbAlive(u.f) && (E.on.get(u.f) || [])[u.to] === u.el;
+    if (u.k === "dull")
+        return cardBattleDullOk() && !!L.dull && L.dull.indexOf(u.id) >= 0;
+    if (u.k === "keep")
+        return cardBattleDullOk() && L.hand.indexOf(u.id) >= 0;
+    return u.k === "final";
+}
+function cardBattleUndoLast() {
+    const T = _cb.turn;
+    if (!planOn() || _cb.phase !== "on" || _cb.playing || !T || T.who !== "you")
+        return null;
+    let b = null;
+    for (const o of _cb.orders)
+        if (o.f && _cbMine(o.f) && (!b || (o.at || 0) > b.at))
+            b = { k: "order", at: o.at || 0, f: o.f, o };
+    for (const r of _cb.tcPlaced)
+        if (!r.used && (!b || (r.at || 0) > b.at))
+            b = { k: "card", at: r.at || 0, f: r.f, r };
+    const U = _cb.undo || [];
+    let fin = null;
+    for (let i = U.length - 1; i >= 0 && (!b || U[i].at > b.at); i--) {
+        const u = U[i];
+        if (u.k === "final") {
+            fin = fin || u;
+            continue;
+        }
+        if (!_cbUndoLive(u)) {
+            U.splice(i, 1);
+            continue;
+        }
+        return fin || u;
+    }
+    return b ? fin || b : null;
+}
+function cardBattleUndoWords(u) {
+    if (!u)
+        return "";
+    const S = _cbUndoSaid(u, u.bank);
+    return u.k === "final" ? S[0] + ": " + S[1] : u.k === "en" ? _cbEnWord(u.el) + " OFF " + S[0] : u.k === "order" ? S[0] + ", " + _cbOrderWord(u.o) : u.k === "card" ? S[0] + ", " + u.r.C.name : S[0] + ", " + S[1];
+}
+function _cbEnWord(el) { return (typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY"; }
+function _cbUndoSaid(u, bank) {
+    const nm = u.f ? _cbLogName(u.f) : "";
+    return u.k === "order" ? [nm, _cbOrderWord(u.o) + " UNDONE"] : u.k === "card" ? [nm, u.r.C.name + " UNDONE"] : u.k === "en" ? [nm, _cbEnWord(u.el) + " TO " + (bank ? "BANK" : "HAND")]
+        : u.k === "in" ? [_cbEnWord(u.el), "BACK IN YOUR HAND"] : u.k === "out" ? [_cbEnWord(u.el), "BACK IN YOUR BANK"] : u.k === "mv" ? [nm, _cbEnWord(u.el) + " MOVED BACK"] : u.k === "dull" ? [_cbDullName(u.kind, u.id), "KEPT"] : u.k === "keep" ? [_cbDullName(u.kind, u.id), "TO DISCARD AGAIN"] : [u.name, "ALREADY PLAYED \u00b7 IT STAYS"];
+}
+function cardBattleUndo() {
+    const u = cardBattleUndoLast();
+    if (!u) {
+        if (planOn() && !_cb.playing && _cb.turn && _cb.turn.who === "you")
+            _cb.say = { text: "NOTHING TO UNDO", until: _cbF() + 90 };
+        return false;
+    }
+    const E = _cb.en;
+    let said = _cbUndoSaid(u, u.bank), ok = true, own = false;
+    _cbBackToo = [];
+    if (u.k !== "order" && u.k !== "card")
+        _cb.undo.splice(_cb.undo.indexOf(u), 1);
+    _cb.undoing = true;
+    try {
+        if (u.k === "order") {
+            _cbDropOrder(u.o);
+            if (u.o.kind === "walk")
+                _cbClashBack();
+        }
+        else if (u.k === "card") {
+            ok = cardBattleTcRefund(u.f, u.r.id);
+            own = !ok;
+        }
+        else if (u.k === "en") {
+            const i = _cbUndoEnAt(u.f, u.el), a = E.on.get(u.f), fr = _cbEnNwOf(u.f);
+            a.splice(i, 1);
+            fr.splice(i, 1);
+            if (!a.length)
+                E.on.delete(u.f);
+            _cbEnNwSet(u.f, fr);
+            said = _cbUndoSaid(u, _cbEnHome(u.el, u.bank));
+            if (typeof diceKitEnergy === "function")
+                diceKitEnergy(u.f, a.length ? a[a.length - 1] : null);
+            E.placed = Array.from(E.nw.keys()).some(g => !!_cbEnNw(g));
+        }
+        else if (u.k === "in")
+            ok = cardBattleStoreOut(u.el);
+        else if (u.k === "out")
+            ok = cardBattleStoreIn(u.el);
+        else if (u.k === "mv")
+            ok = cardBattleEnergyMove(u.f, u.to, u.from);
+        else if (u.k === "dull")
+            ok = cardBattleUndull(u.kind, u.id);
+        else if (u.k === "keep")
+            ok = cardBattleDull(u.kind, u.id);
+        else
+            ok = false;
+    }
+    finally {
+        _cb.undoing = false;
+    }
+    if (ok && (u.k === "order" || u.k === "card")) {
+        _cb.popPick = u.f;
+        if (typeof cubeOpenSet === "function")
+            cubeOpenSet(false);
+    }
+    if (!own && (ok || u.k === "final"))
+        _cb.say = { text: said[0] + " \u00b7 " + (_cbBackToo.some(g => g !== u.f) ? "UNDONE" + _cbBackTooWords(u.f) : said[1]), until: _cbF() + 120 };
+    _cbRefresh();
+    return ok;
+}
+function _cbEnHome(el, bank) { if (bank && cardBattleStoreOn() && _cbStoreOf(_cb).length < _cbStoreCap(_cb)) {
+    _cbStoreOf(_cb).push(el);
+    return true;
+} _cb.en.hand.push(el); return false; }
+function _cbUndoTook(f, el) { const U = _cb.undo || []; for (let i = U.length - 1; i >= 0; i--)
+    if (U[i].k === "en" && U[i].f === f && U[i].el === el)
+        return U.splice(i, 1)[0].bank; return false; }
 function cardBattleResetTile(f, n) {
     if (n !== 2 || cardBattleTiles(f) < 2)
         return cardBattleResetUnit(f);
@@ -39952,9 +40126,16 @@ function cardBattleResetTile(f, n) {
     if (mine.length < 2)
         return false;
     const o = mine[mine.length - 1];
+    _cbBackToo = [];
+    _cbBackHung(f, o.at || 0, _cbSpotOf(o), false);
     _cbDropOrder(o);
     if (o.kind === "walk")
         _cbClashBack();
+    {
+        const too = _cbBackTooWords(f);
+        if (too)
+            _cb.say = { text: _cbLogName(f) + " \u00b7 UNDONE" + too, until: _cbF() + 150 };
+    }
     _cb.popPick = f;
     _cbRefresh();
     return true;
@@ -40216,6 +40397,7 @@ function cardBattleAshPick(id, kind) {
     if (!_cbAlive(f) || _cb.tc.hand.indexOf("ash_ledger") < 0 || !id || id === "ash_ledger" || id === "shuffle" || (kind === "energy" ? _cb.en.hand : _cb.tc.hand).indexOf(id) < 0)
         return false;
     _cb.ashPick = null;
+    _cbUndoNote("final", { name: "ASH LEDGER" });
     _cbTcSpend("ash_ledger");
     const from = kind === "energy" ? _cb.en.hand : _cb.tc.hand;
     from.splice(from.indexOf(id), 1);
@@ -40548,6 +40730,8 @@ function _cbTcPlace(f, id, target, on) {
         keep.at = ++_cbSeq;
         _cb.tcPlaced.push(keep);
     }
+    else
+        _cbUndoNote("final", { name: C.name });
     if (typeof tacticType === "function" && tacticType(id) === "modify")
         cardBattleSpark(f);
     instinctAction(f, "chance", id);
@@ -40777,7 +40961,7 @@ function _cbTcSelf(f, C, live, mates, word) {
 const _CB_TC_MARKS = ["_cbSureNext", "_cbMods", "_cbMod", "_cbModHold", "_cbBlock", "_blockUntil", "_cbPerfect", "_cbCounter", "_cbBrand", "_cbFocus", "_cbCover", "_cbVirulent", "_cbIntercept", "_cbBraceUntil", "_cbBast", "_cbBastN", "_cbRoll", "_cbDms", "_cbOpenStance", "_cbCatchwire", "_cbHairR", "_cbLateR", "_cbSightR", "_cbRootedR", "_cbRigDebt"];
 _cb.tcPlaced = [];
 _cb.tcBase = new Map();
-function _cbTcPlacedClear() { _cb.tcPlaced = []; _cb.tcBase = new Map(); _cbEnNwClear(); }
+function _cbTcPlacedClear() { _cb.tcPlaced = []; _cb.tcBase = new Map(); _cb.undo = []; _cbEnNwClear(); }
 function _cbTcKeeps(C) { return !!C && (!!C.attack || (!!C.self && !C.rally && !C.wash && !C.refresh && !C.cloud && !C.now)); }
 function _cbTcMarksOf(f) { const o = {}; for (const k of _CB_TC_MARKS)
     o[k] = Array.isArray(f[k]) ? f[k].slice() : f[k]; return o; }
@@ -40870,6 +41054,11 @@ function cardBattleTcRefund(f, id) {
         return false;
     }
     if (C.fieldRig && f._cbRigAlly) {
+        const w = _cb.orders.find(x => x.f === f._cbRigAlly && x.paid && x.paid.rigDisc);
+        if (w)
+            _cbBackGive(w);
+    }
+    if (C.fieldRig && f._cbRigAlly) {
         if (f._cbRigAlly._cbRigDiscR === _cb.round)
             f._cbRigAlly._cbRigDiscR = 0;
         f._cbRigAlly = null;
@@ -40913,9 +41102,9 @@ function cardBattleTcRefund(f, id) {
                 _cbTcMarks(f, q.C, q.on);
     }
     _cb.guarded = _cbSquad().some(g => g && g._cbBlock);
-    const toH = r.paid ? (r.paid.hand ? r.paid.hand.length : 0) + (r.paid.onNew || []).filter(Boolean).length : 0;
+    const toH = r.paid ? (r.paid.hand ? r.paid.hand.length : 0) + (_cb.undoing ? 0 : (r.paid.onNew || []).filter(Boolean).length) : 0;
     if (_cb.en && r.paid)
-        _cbEnRefund(f, r.paid, true);
+        _cbEnRefund(f, r.paid, !_cb.undoing);
     if (r.inst > 0 && _cb.inst)
         _cb.inst.level = Math.min(INSTINCT.top, _cb.inst.level + r.inst);
     _cbTcBack(id);
@@ -41427,7 +41616,7 @@ function cardBattleScreen() {
     const E = _cbEls;
     if (!E || !E.scr)
         return;
-    const all = _cb.squad ? _cb.squad.slice() : _cbSquadNow(), cur = _cbCurrent(), T0 = _cb.turn, you = _cbYouIn() ? player : null;
+    const all = _cb.squad ? _cb.squad.slice() : _cbSquadNow(), cur = _cbCurrent(), T0 = _cb.turn, held = planOn() && !_cb.playing && cardBattleEndWaits(), you = _cbYouIn() ? player : null;
     if (you && (_cbConduitIds().length || cardBattleDeckOn()))
         all.unshift(you);
     else if (you)
@@ -41451,7 +41640,7 @@ function cardBattleScreen() {
         const T = _cb.turn, nm = a => a ? (a === player ? "YOU" : typeof unitTypeLabel === "function" && _cbMine(a) ? unitTypeLabel(a) : typeof targetName === "function" ? targetName(a) : "") : "";
         const mv = T && T.lost ? " · " + T.lostWord : T && T.walk ? " · MOVES " + T.walk.length + (T.walk.length === 1 ? " TILE" : " TILES") : "";
         const lesson = typeof circuitTutorialLessonHint === "function" ? circuitTutorialLessonHint() : "";
-        const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : lesson && !_cb.playing ? "\u25c6 " + lesson : planOn() && !_cb.playing && E.popF && E.popF !== you && !_cbSpent(E.popF) && cardBattleChargedLine(E.popF) ? (typeof unitTypeLabel === "function" ? unitTypeLabel(E.popF) + " \u00b7 " : "") + cardBattleChargedLine(E.popF) : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cbSpent(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.kind === "conduit" && CARD_CONDUIT[T.id] ? CARD_CONDUIT[T.id].name : (T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && _cbMv(T.id) ? _cbMv(T.id).name : "BASIC ATTACK") + (T.focused ? " \u00b7 FOCUSED \u00d7" + T.focused : ""))) : T.run ? "FORFEIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : _cbFoeSay(T, nm);
+        const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : lesson && !_cb.playing ? "\u25c6 " + lesson : planOn() && !_cb.playing && E.popF && E.popF !== you && !_cbSpent(E.popF) && cardBattleChargedLine(E.popF) ? (typeof unitTypeLabel === "function" ? unitTypeLabel(E.popF) + " \u00b7 " : "") + cardBattleChargedLine(E.popF) : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cbSpent(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : !n && cardBattleEndWaits() ? "PRESS END TURN" : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.kind === "conduit" && CARD_CONDUIT[T.id] ? CARD_CONDUIT[T.id].name : (T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && _cbMv(T.id) ? _cbMv(T.id).name : "BASIC ATTACK") + (T.focused ? " \u00b7 FOCUSED \u00d7" + T.focused : ""))) : T.run ? "FORFEIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : _cbFoeSay(T, nm);
         if (E.turn && E.turn._t !== txt) {
             E.turn._t = txt;
             _cbTurnSet(E.turn, txt, T);
@@ -41496,9 +41685,9 @@ function cardBattleScreen() {
     for (const c of cols)
         c.html = chips + c.html;
     if (typeof cardFanSync === "function")
-        cardFanSync(E, cols.length ? cols[0].html : "", !(T0 && T0.who === "you" && cur));
+        cardFanSync(E, cols.length ? cols[0].html : "", !(T0 && T0.who === "you" && (cur || held)));
     {
-        const away = !(T0 && T0.who === "you" && cur), key = shown ? (shown === you ? "you" : shown.uid || "") + "|" + (_cb.round || 0) + "|" + _cb.acted.size : "";
+        const away = !(T0 && T0.who === "you" && (cur || held)), key = shown ? (shown === you ? "you" : shown.uid || "") + "|" + (_cb.round || 0) + "|" + _cb.acted.size : "";
         if (E.band && E.band.classList) {
             E.band.classList.add("cb-pop");
             E.band.classList.toggle("away", away);
@@ -47082,6 +47271,8 @@ function cubeOptionPlay(id, target) {
     }
     else
         return false;
+    if (typeof _cbUndoNote === "function")
+        _cbUndoNote("final", { name: O.name });
     Q.pick = null;
     Q.power -= O.cost;
     _cb.youActed = true;
@@ -48328,9 +48519,21 @@ function _cfBuild(html) {
             r.setAttribute("data-i", ch.getAttribute("data-i"));
             if (tn)
                 r.setAttribute("data-n", String(tn));
-            r.innerHTML = CF_RESET_ICON;
-            r.setAttribute("aria-label", "Reset " + String(ch.textContent || "its").trim() + "'s orders");
-            r.title = "RESET";
+            const un = typeof uniformOn === "function" && uniformOn() && typeof uniUndoFace === "function";
+            if (un && (c.classList.contains("held") || c.classList.contains("done"))) {
+                const s = document.createElement("span");
+                s.className = "un-slide";
+                s.innerHTML = uniSlideWords();
+                c.appendChild(s);
+                c.classList.add("un-spent");
+                sq.appendChild(c);
+                continue;
+            }
+            if (un)
+                r.className += " un-undo";
+            r.innerHTML = un ? uniUndoFace() : CF_RESET_ICON;
+            r.setAttribute("aria-label", un ? "Undo all of " + _ulTitle(_cbLogName(f)) + "'s turn" : "Reset " + String(ch.textContent || "its").trim() + "'s orders");
+            r.title = un ? "UNDO" : "RESET";
             c.appendChild(r);
             c.classList.add("cf-resettable");
         }
@@ -48613,6 +48816,13 @@ function _cfDown(ev) {
     }
     {
         const ch = ev.target && ev.target.closest ? ev.target.closest(".cf-chip[data-i]") : null;
+        if (_cf)
+            _cf.dragged = false;
+        if (ch && _cf && ch.classList.contains("un-spent") && typeof uniSlideTile === "function") {
+            if (!(ev.target.closest && ev.target.closest(".dice-chip")))
+                uniSlideTile(ev, _cfChipUnit(ch), ch, +(ch.getAttribute("data-n") || 0));
+            return;
+        }
         if (ch && _cf && typeof cardBattleDragUnit === "function") {
             const f = _cfChipUnit(ch), x = ev.clientX, y = ev.clientY, pid = ev.pointerId;
             const mv = e => { if (pid !== undefined && e.pointerId !== pid)
@@ -49954,7 +50164,7 @@ function _uniUnitFill(box, first, u, foe) {
             own = [];
         }
     }
-    const key = [hp, mx, en.join(""), fresh.join(""), K.sec, K.ult, live ? live.face : "", typeof _fxPopSig === "function" ? _fxPopSig(u) : "", may ? 1 : 0, own.map(c => c.kind + (c.ready ? 1 : 0)).join(""), !foe && typeof _cfMayReset === "function" && _cfMayReset(u) ? 1 : 0, P && P.tab ? P.tab : ""].join("|"), blk = _uniUnitEl(u, foe);
+    const key = [hp, mx, en.join(""), fresh.join(""), K.sec, K.ult, live ? live.face : "", typeof _fxPopSig === "function" ? _fxPopSig(u) : "", may ? 1 : 0, own.map(c => c.kind + (c.ready ? 1 : 0)).join(""), !foe && typeof _cfMayReset === "function" && _cfMayReset(u) ? 1 : 0, !foe && uniSpent(u) ? 1 : 0, P && P.tab ? P.tab : ""].join("|"), blk = _uniUnitEl(u, foe);
     if (blk && blk.classList && !blk.classList.contains("un-sel"))
         blk.classList.add("un-sel");
     if (!first && P && P.key === key) {
@@ -49986,9 +50196,11 @@ function _uniUnitFill(box, first, u, foe) {
     const atk = AT ? (tab0 === "sec" ? AT.second : AT.ult) : null, tab = atk ? tab0 : "die";
     const nmLen = String(_cbLogName(u)).length;
     let h = (first ? '<i class="pc-sheen" aria-hidden="true"></i>' : "") + '<div class="pc-hero"><i class="pc-band" aria-hidden="true"></i><span class="pc-lv"><small>LV</small><b>' + (u.level || 1) + '</b></span><span class="pc-port"><b></b></span>';
-    h += '<span class="pc-emb">' + '<button type="button" class="un-pc-eb" data-un="info" aria-label="Its sheet">' + svg('<path d="M6 5.4V8.6M6 3.3V3.4"/><circle cx="6" cy="6" r="4.6"/>', 1.4) + '</button><button type="button" class="un-pc-eb" data-un="die" aria-label="Its die"></button>' + (!foe && typeof _cfMayReset === "function" && _cfMayReset(u) ? '<button type="button" class="un-pc-eb" data-un="reset" aria-label="Reset its orders">' + svg('<path d="M9.6 6a3.6 3.6 0 1 1-1.05-2.55M9.6 2.2V4.2H7.6"/>', 1.4) + "</button>" : "") + '<button type="button" class="un-pc-eb" data-un="roster" aria-label="' + (foe ? "Back to its creatures" : "Back to your roster") + '">' + svg('<path d="M2.5 3.2H9.5M2.5 6H9.5M2.5 8.8H9.5"/>', 1.5) + "</button></span>";
+    h += '<span class="pc-emb">' + '<button type="button" class="un-pc-eb" data-un="info" aria-label="Its sheet">' + svg('<path d="M6 5.4V8.6M6 3.3V3.4"/><circle cx="6" cy="6" r="4.6"/>', 1.4) + '</button><button type="button" class="un-pc-eb" data-un="die" aria-label="Its die"></button>' + '<button type="button" class="un-pc-eb" data-un="roster" aria-label="' + (foe ? "Back to its creatures" : "Back to your roster") + '">' + svg('<path d="M2.5 3.2H9.5M2.5 6H9.5M2.5 8.8H9.5"/>', 1.5) + "</button></span>";
     h += '</div><div class="pc-plate"><b class="pc-nm" style="font-size:' + (nmLen <= 11 ? 20 : nmLen <= 14 ? 17 : nmLen <= 18 ? 14.5 : 12.5) + 'px">' + _cfEsc(_cbLogName(u)) + '</b><span class="pc-chips">' + (role ? '<i class="pc-chip cls">' + gi(typeof CLASS_ICON !== "undefined" ? CLASS_ICON : null, role, "#ffffff", 11) + "<em>" + _cfEsc(typeof roleLabel === "function" ? roleLabel(role) : role) + "</em></i>" : "") + (elLab ? '<i class="pc-chip el">' + gi(typeof ELEMENT_ICON !== "undefined" ? ELEMENT_ICON : null, u.element, "#ffffff", 11) + "<em>" + _cfEsc(elLab) + "</em></i>" : "") + "</span></div>";
     h += '<div class="pc-stats"><span class="pc-st hp' + (foe ? " foe" : k > CF_PLATE.mid ? "" : k > CF_PLATE.low ? " mid" : " low") + '"><small><i class="pc-ic">' + svg(HEART) + '</i>HEALTH</small><b>' + hp + "</b><i>/" + mx + '</i><u class="pc-bar"><u style="width:' + Math.round(k * 100) + '%"></u></u></span><button type="button" class="pc-st pc-tab' + (tab === "die" ? " sel" : "") + '" data-tab="die" aria-label="Its die"><small>DIE</small><b class="pc-tdie"></b></button><button type="button" class="pc-st pc-tab' + (tab === "sec" ? " sel" : "") + (K.sec > 0 && en.length >= K.sec ? " on" : "") + '" data-tab="sec" aria-label="Its second attack"><small>2ND</small><b>' + (K.sec > 0 ? K.sec : "\u2013") + '</b></button><button type="button" class="pc-st pc-tab' + (tab === "ult" ? " sel" : "") + (K.ult > 0 && en.length >= K.ult ? " on" : "") + '" data-tab="ult" aria-label="Its Ultimate"><small>ULT</small><b>' + (K.ult > 0 ? K.ult : "\u2013") + "</b></button></div>";
+    if (!foe && typeof _cfMayReset === "function" && _cfMayReset(u) && !uniSpent(u))
+        h += '<button type="button" class="un-undo" aria-label="Undo all of ' + _cfEsc(_ulTitle(_cbLogName(u))) + '\'s turn">' + uniUndoFace() + "</button>";
     if (!atk) {
         const rows = typeof fxRows === "function" ? fxRows(u, true) : "";
         h += '<div class="pc-die pc-onit"><div class="pc-tiles">' + (rows || '<div class="fx-r" style="--c:#8fb4ff"><i class="fx-p" data-die="' + _cfEsc(typeof diceCoreOf === "function" ? diceCoreOf(u).fam.signature : "") + '"></i><div class="fx-w"><b>NO ROLL YET</b></div><p>Its die rolls with everyone\'s from\u00a0round\u00a03.</p></div>') + "</div></div>";
@@ -49999,8 +50211,15 @@ function _uniUnitFill(box, first, u, foe) {
         h += '<div class="pc-die pc-atkp">' + (pic ? '<i class="pc-apic" style="background-image:url(&quot;' + _cfEsc(pic) + '&quot;)"></i>' : "") + '<div class="pc-dw"><b class="pc-dn">' + _cfEsc(String(atk.name || "")) + '</b><span class="pc-toks">' + (tys.length ? tys.map(t => '<i class="un-tok">' + tI(t) + _cfEsc(tN(t)) + "</i>").join("") : tab === "ult" && atk.ultTypes ? '<i class="un-tok">NO DAMAGE</i>' : "") + "</span></div>"
             + pcText(String(atk.fx || ""), atk.target ? '<p class="pc-tg">' + (typeof _erShapeIcon === "function" ? _erShapeIcon(atk.shape) : "") + "<span>" + _cfEsc(typeof _erTargetSays === "function" ? _erTargetSays(atk.target) : atk.target) + "</span></p>" : "", atk.fx ? (typeof _erFx === "function" ? _erFx(atk.fx) : _cfEsc(atk.fx)) : "") + "</div>";
     }
+    const spent = !foe && uniSpent(u);
+    if (box.classList)
+        box.classList.toggle("un-spent", spent);
+    if (box.parentNode && box.parentNode.classList)
+        box.parentNode.classList.toggle("un-grey", spent);
     h += '<div class="pc-vit">';
-    {
+    if (spent)
+        h += '<div class="pc-slide" role="button" tabindex="0" aria-label="Slide to undo ' + _cfEsc(_ulTitle(_cbLogName(u))) + '\'s turn"><i class="un-fill"></i><span>' + uniSlideWords() + '</span><i class="un-knob"><svg class="un-emb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + UNI_EMB.cbUndo + "</svg></i></div>";
+    if (!spent) {
         const row = typeof dmgRow === "function" ? dmgRow(u) : null, EI = typeof ELEMENT_ICON !== "undefined" ? ELEMENT_ICON : {}, el = u.element && u.element !== "none" ? u.element : null, has = e => !!EI[e] && e !== "none";
         const wkE = el && typeof ELEMENT_BEATEN_BY !== "undefined" ? (ELEMENT_BEATEN_BY[el] || []).filter(has) : [], rsE = el && typeof ELEMENT_BEATS !== "undefined" ? (ELEMENT_BEATS[el] || []).filter(has) : [];
         const ty = L => (L || []).map(t => '<i class="pc-wi ty" data-w="' + t + '" title="' + _cfEsc(tyNm0(t)) + '">' + (typeof cardIconSvg === "function" ? cardIconSvg("type:" + t) : "") + "</i>").join(""), tyNm0 = t => typeof DMG_LABEL !== "undefined" && DMG_LABEL[t] ? DMG_LABEL[t] : String(t).toUpperCase();
@@ -50026,7 +50245,7 @@ function _uniUnitFill(box, first, u, foe) {
     for (let q = mx0.length - 1; q >= 0; q--) {
         mx0[q] = Math.min(mx0[q], (q === mx0.length - 1 ? TW : mx0[q + 1] - 2) - pw(costs[q]));
     }
-    h += '<div class="pc-en"><div class="pc-trk" style="--n:' + n + '"><span class="pc-marks">' + costs.map((c, q) => '<i class="pc-mk' + (en.length >= c[1] ? " on" : "") + (c[1] <= 0 ? " start" : "") + '" data-k="' + c[1] + '" data-t="' + (c[2] || "") + '" style="left:' + Math.round(mx0[q]) + "px;width:" + pw(c) + "px;--tx:" + Math.round(Math.max(1, Math.min(TW - 1, c[1] / n * TW)) - mx0[q]) + 'px" title="' + _cfEsc(c[0] + (c[2] ? ": " + tyNm(c[2]) : "")) + '"><u>' + tyIc(c[2]) + "</u><b>" + c[0] + "</b></i>").join("") + '</span><span class="un-gems' + (may ? " may" : "") + '">';
+    h += '<div class="pc-en"><div class="pc-trk" style="--n:' + n + '"><span class="pc-marks">' + (spent ? [] : costs).map((c, q) => '<i class="pc-mk' + (en.length >= c[1] ? " on" : "") + (c[1] <= 0 ? " start" : "") + '" data-k="' + c[1] + '" data-t="' + (c[2] || "") + '" style="left:' + Math.round(mx0[q]) + "px;width:" + pw(c) + "px;--tx:" + Math.round(Math.max(1, Math.min(TW - 1, c[1] / n * TW)) - mx0[q]) + 'px" title="' + _cfEsc(c[0] + (c[2] ? ": " + tyNm(c[2]) : "")) + '"><u>' + tyIc(c[2]) + "</u><b>" + c[0] + "</b></i>").join("") + '</span><span class="un-gems' + (may ? " may" : "") + '">';
     for (let k = 0; k < n; k++)
         h += k < en.length ? '<i class="un-gemw' + (fresh.indexOf(k) >= 0 ? " new" : "") + '" data-n="' + k + '" style="--e:' + _cfBankCol(en[k]) + '"><i class="un-gem">' + _cfBankIcon(en[k], 15) + "</i></i>" : '<i class="pc-cell"></i>';
     h += "</span></div></div></div>";
@@ -50082,11 +50301,6 @@ function _uniUnitFill(box, first, u, foe) {
                 unitInfoOpen(u);
             else if (w === "die" && typeof diceOpenPanel === "function")
                 diceOpenPanel(u);
-            else if (w === "reset" && typeof cardBattleResetUnit === "function") {
-                cardBattleResetUnit(u);
-                if (P)
-                    P.key = null;
-            }
             else if (w === "roster") {
                 if (foe) {
                     uniFoeClose();
@@ -50099,6 +50313,17 @@ function _uniUnitFill(box, first, u, foe) {
                     _cbRefresh();
             }
         });
+    {
+        const ub = box.querySelector(".un-undo");
+        if (ub)
+            ub.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); cardBattleResetUnit(u); if (P)
+                P.key = null; });
+    }
+    {
+        const sl = box.querySelector(".pc-slide");
+        if (sl)
+            _uniSlideCard(sl, u);
+    }
     if (may)
         for (const g of box.querySelectorAll(".un-gemw"))
             g.addEventListener("pointerdown", ev => _uniGemHold(ev, g, u));
@@ -50243,7 +50468,129 @@ function _uniGemHold(ev, g, f) {
     window.addEventListener("pointerup", up, true);
     window.addEventListener("pointercancel", up, true);
 }
-const UNI_EMB = { cbRun: '<path d="M6 21V4M6 5H18L15 9.5L18 14H6" fill="rgba(255,255,255,0.25)"/>', cbEnd: '<path d="M5 5L13 12L5 19Z" fill="rgba(255,255,255,0.25)"/><path d="M18 5V19"/>' };
+function uniSpent(f) { return !!f && typeof _cfMayReset === "function" && _cfMayReset(f) && typeof _cbSpent === "function" && _cbSpent(f); }
+const UNI_SLIDE = { go: 0.62, tile: 84, step: 55, burst: 260 };
+function uniSlideWords() { return '<i class="un-chv" aria-hidden="true"><b></b><b></b><b></b></i>SLIDE TO UNDO'; }
+function _uniSlideDrag(ev, move, done) {
+    const x0 = ev.clientX, pid = ev.pointerId;
+    let dx = 0;
+    const mine = e => pid === undefined || e.pointerId === pid;
+    const mv = e => { if (!mine(e))
+        return; dx = e.clientX - x0; if (e.preventDefault)
+        e.preventDefault(); move(dx, e.clientX); }, end = e => { if (!mine(e))
+        return; for (const [n, h] of [["pointermove", mv], ["pointerup", end], ["pointercancel", end]])
+        window.removeEventListener(n, h, true); done(e.type === "pointerup" ? dx : 0, e.clientX); };
+    for (const [n, h] of [["pointermove", mv], ["pointerup", end], ["pointercancel", end]])
+        window.addEventListener(n, h, true);
+}
+function _uniFlick(host, grey, col) {
+    const cv = document.createElement("canvas"), W = Math.max(1, host.offsetWidth), H = Math.max(1, host.offsetHeight), g = cv.getContext ? cv.getContext("2d") : null, still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    cv.width = W;
+    cv.height = H;
+    cv.className = "un-glitch";
+    cv.setAttribute("aria-hidden", "true");
+    host.appendChild(cv);
+    const C = [col || "#7ff0ff", "#7ff0ff", "#ff5ad0", "#ffffff"];
+    let a = 0, b = 0, k = 0, last = 0, id = 0;
+    const draw = () => {
+        if (!g)
+            return;
+        const lo = Math.min(a, b), hi = Math.max(a, b), R = Math.random;
+        g.clearRect(0, 0, W, H);
+        if (hi - lo < 1)
+            return;
+        g.globalAlpha = 0.3;
+        g.fillStyle = "#04101c";
+        for (let y = 0; y < H; y += 3)
+            g.fillRect(lo, y, hi - lo, 1);
+        if (!still)
+            for (let n = Math.round(H / 5) + 5; n > 0; n--) {
+                const near = R() < 0.6, w = 2 * Math.round(3 + R() * (near ? 13 : 22)), x = near ? b + (a < b ? -1 : 1) * R() * 46 - w / 2 : lo + R() * (hi - lo) - w / 2;
+                g.globalAlpha = 0.25 + R() * (near ? 0.65 : 0.35);
+                g.fillStyle = C[Math.floor(R() * C.length)];
+                g.fillRect(2 * Math.round(Math.max(lo - 8, Math.min(hi + 8 - w, x)) / 2), 2 * Math.floor(R() * H / 2), w, R() < 0.75 ? 2 : 4);
+            }
+        const j = still ? 0 : Math.round(R() * 3);
+        g.globalAlpha = 0.85;
+        g.fillStyle = "#ff5ad0";
+        g.fillRect(b - 3 - j, 0, 2, H);
+        g.fillStyle = "#7ff0ff";
+        g.fillRect(b + 2 + j, 0, 2, H);
+        g.globalAlpha = 1;
+        g.fillStyle = "#ffffff";
+        g.fillRect(b - 1, 0, 3, H);
+    };
+    const loop = t => { id = requestAnimationFrame(loop); if (t - last < UNI_SLIDE.step)
+        return; last = t; draw(); if (!still)
+        grey.classList.toggle("un-flick", Math.random() < k); };
+    if (typeof requestAnimationFrame === "function")
+        id = requestAnimationFrame(loop);
+    return { at(x0, x, p) { a = x0; b = Math.max(0, Math.min(W, x)); k = p >= 1 ? 1 : 0.12 + 0.6 * p; }, off() { if (id && typeof cancelAnimationFrame === "function")
+            cancelAnimationFrame(id); id = 0; cv.remove(); grey.classList.remove("un-flick"); } };
+}
+function _uniFlickBurst(r, col) {
+    const at = document.getElementById("cbScreen");
+    if (!at || !r || !(r.width > 0) || typeof setTimeout !== "function")
+        return;
+    const e = document.createElement("div"), o = at.getBoundingClientRect();
+    e.className = "un-burst";
+    e.style.cssText = "left:" + (r.left - o.left) + "px;top:" + (r.top - o.top) + "px;width:" + r.width + "px;height:" + r.height + "px";
+    at.appendChild(e);
+    const F = _uniFlick(e, e, col);
+    F.at(0, r.width, 1);
+    setTimeout(() => { F.off(); e.remove(); }, UNI_SLIDE.burst);
+}
+function _uniSlideCol(u) { return typeof energyColor === "function" && u && u.element && u.element !== "none" ? energyColor(u.element) : "#7ff0ff"; }
+function _uniSlideCard(sl, u) {
+    const kn = sl.querySelector(".un-knob"), pop = sl.closest(".un-pop"), grey = sl.closest(".un-popin"), go = () => { _uniFlickBurst(pop && pop.getBoundingClientRect(), _uniSlideCol(u)); cardBattleResetUnit(u); if (_uniPop)
+        _uniPop.key = null; if (typeof _cf !== "undefined" && _cf)
+        _cf.key = ""; };
+    sl.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        go();
+    } });
+    sl.addEventListener("pointerdown", ev => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const W = sl.clientWidth, far = Math.max(1, W - kn.offsetWidth - 6), at = dx => Math.max(0, Math.min(1, -dx / far));
+        sl.classList.add("held");
+        const F = _uniFlick(sl, grey, _uniSlideCol(u));
+        _uniSlideDrag(ev, dx => { const k = at(dx); kn.style.transform = "translateX(" + (-k * far).toFixed(1) + "px)"; sl.style.setProperty("--p", k.toFixed(3)); sl.classList.toggle("go", k >= UNI_SLIDE.go); F.at(W - 3, W - 3 - k * far, k); }, dx => { F.off(); sl.classList.remove("held", "go"); if (at(dx) >= UNI_SLIDE.go)
+            go();
+        else {
+            kn.style.transform = "";
+            sl.style.setProperty("--p", "0");
+        } });
+    });
+}
+function uniSlideTile(ev, f, ch, n) {
+    const r = ch.getBoundingClientRect(), x0 = ev.clientX - r.left;
+    let F = null;
+    _uniSlideDrag(ev, (dx, x) => { if (!F && Math.abs(dx) < CARD_FAN.tap)
+        return; if (!F) {
+        F = _uniFlick(ch, ch, _uniSlideCol(f));
+        if (_cf)
+            _cf.dragged = true;
+    } F.at(x0, x - r.left, Math.min(1, Math.abs(dx) / UNI_SLIDE.tile)); ch.classList.toggle("un-go", Math.abs(dx) >= UNI_SLIDE.tile); }, dx => {
+        if (!F)
+            return;
+        F.off();
+        ch.classList.remove("un-go");
+        setTimeout(() => { if (_cf)
+            _cf.dragged = false; }, 80);
+        if (Math.abs(dx) >= UNI_SLIDE.tile) {
+            _uniFlickBurst(r, _uniSlideCol(f));
+            if (n === 2)
+                cardBattleResetTile(f, 2);
+            else
+                cardBattleResetUnit(f);
+            if (_cf)
+                _cf.key = "";
+        }
+    });
+}
+function uniUndoFace() { return '<svg class="un-emb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + UNI_EMB.cbUndo + "</svg><b>UNDO</b>"; }
+const UNI_EMB = { cbRun: '<path d="M6 21V4M6 5H18L15 9.5L18 14H6" fill="rgba(255,255,255,0.25)"/>', cbEnd: '<path d="M5 5L13 12L5 19Z" fill="rgba(255,255,255,0.25)"/><path d="M18 5V19"/>', cbUndo: '<path d="M8.5 4.5L4 9L8.5 13.5"/><path d="M4.5 9H14a5.5 5.5 0 0 1 0 11H9"/>' };
 function uniMovesLeft() { return typeof _cbSquad === "function" && typeof _cbSpent === "function" ? _cbSquad().filter(f => f && !f.dead && f.health > 0 && !_cbSpent(f)) : []; }
 function _uniActsClick(ev) {
     if (!uniformOn())
@@ -50301,9 +50648,31 @@ function _uniActs() {
     if (!E.acts._uni && typeof E.acts.addEventListener === "function") {
         E.acts._uni = true;
         E.acts.addEventListener("click", _uniActsClick, true);
-        for (const b of [E.run, E.end])
+        if (typeof cardBattleUndo === "function" && typeof E.acts.insertBefore === "function" && typeof document.createElement === "function") {
+            const u = document.createElement("button");
+            u.type = "button";
+            u.id = "cbUndo";
+            u.textContent = "UNDO";
+            E.undo = u;
+            E.acts.insertBefore(u, E.acts.firstChild);
+            u.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (_uniPop && /^ask/.test(_uniPop.kind))
+                uniPopClose(); cardBattleUndo(); if (typeof _cf !== "undefined" && _cf)
+                _cf.key = ""; });
+        }
+        for (const b of [E.run, E.end, E.undo])
             if (b && UNI_EMB[b.id] && typeof b.insertAdjacentHTML === "function")
                 b.insertAdjacentHTML("afterbegin", '<svg class="un-emb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + UNI_EMB[b.id] + "</svg>");
+    }
+    if (E.undo) {
+        const on = !!(E.end && E.end._on), u = on ? cardBattleUndoLast() : null, say = u ? "Undo: " + _ulTitle(cardBattleUndoWords(u)) : "Nothing to undo";
+        if (E.undo._say !== say || E.undo._vis !== on) {
+            E.undo._say = say;
+            E.undo._vis = on;
+            E.undo.style.visibility = on ? "visible" : "hidden";
+            E.undo.classList.toggle("off", !u);
+            E.undo.setAttribute("aria-label", say);
+            E.undo.title = say;
+        }
     }
     if (E.end && E.end.classList) {
         const wide = !!E.end._on && !uniMovesLeft().length;

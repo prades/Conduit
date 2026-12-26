@@ -21,7 +21,7 @@
 const CARD_BATTLE = {
     on: typeof ENGINE_PLAN !== "undefined" && ENGINE_PLAN.cards === true,   // (js/config.js enginePlan: the players' game over the web; else ?cards or ?battles=cards with the 3D view)
     force3d: false,             // (the tests: as if the 3D view were drawing the room)
-    store: "uniform",           // THE ENERGY BANK AS STORAGE (the owner, 2026-12-26; cardBattleStoreOn): energy of the hand put by in a bank that holds your Instinct level, out of the hand's count. "uniform": only with the uniform battle screen (?uniform, js/battleui.js), which alone shows the bank, until that screen is the game's; true: everywhere; false: off
+    endWaits: "uniform", store: "uniform",           // THE ENERGY BANK AS STORAGE (the owner, 2026-12-26; cardBattleStoreOn): energy of the hand put by in a bank that holds your Instinct level, out of the hand's count. "uniform": only with the uniform battle screen (?uniform, js/battleui.js), which alone shows the bank, until that screen is the game's; true: everywhere; false: off
     oneHand: true,              // ONE HAND, A DISCARD PILE, NO SHUFFLE (the owner, 2026-12-25, docs/DECK-ECONOMY.md; cardBattleOneHand): energy and tactic cards drawn from one deck into one hand; false: the bank before it
     supply: true,               // ENERGY FROM THE DECK (the owner, 2026-12-25; _cbSupplySet): the deck's energy is the battle's, and spent it is gone; false: the followers' elements without end
     diceShow: true,             // THE DICE, THROWN (js/diceroll.js); false: only the words over the followers
@@ -2636,6 +2636,7 @@ function _cbTurnTick() {
         if (!T.heldAt) { T.heldAt = f0; _cb.say = { text: "THEY ARE HELD · YOUR SQUAD WAITS", until: f0 + C.heldWait }; _cbRefresh(); } else if (f0 - T.heldAt >= C.heldWait) _cbFoesTurn(false);
         return;
     }
+    if (T.who === "you" && planOn() && !_cb.playing && cardBattleEndWaits() && _cb.foes.some(_cbFoeOk) && !_cbCurrent() && (_cb.orders.length || cardBattleUndoLast())) return;   // (END TURN IS WAITED FOR, below)
     if (T.who === "you" && planOn() && !_cb.playing && _cb.orders.length && !_cbCurrent()) { cardBattleEndTurn(); return; }   // (every follower has its order: the turn plays out)
     if (T.who === "you" && !_cbCurrent() && _cb.foes.some(_cbFoeOk)) { _cbFoesTurn(false); return; }   // (none of yours left to play this round, all charging: the enemies' turn; it waited for ever, §2.55)
     if (T.who === "act" && T.kind === "shoot") { _cbShootTick(T, f0); return; }   // (the Gunslinger's burst, §2.66: the cube is on no walk and under no tether)
@@ -3390,7 +3391,7 @@ function cardBattleTeam(id, on) {   // the cube plays a TEAM card of the hand: t
         const first = _cb.pacePick && _cb.pacePick.round === _cb.round ? _cb.pacePick.f : null;
         if (!first || first === pick || !_cbAlive(first) || !_cb.orders.some(o => o.f === first && o.kind !== "block")) { _cb.pacePick = { f: pick, round: _cb.round }; say((typeof unitTypeLabel === "function" ? unitTypeLabel(pick) : "IT") + " FIRST \u00b7 LET IT GO ON THE OTHER"); return true; }   // (the first pick taken: true, though nothing is spent yet)
         _cb.pacePick = null; _cbTcSpend(id); _cbTeamPay(typeof tacticCost === "function" ? tacticCost(id) : C.cost || 0, null);
-        (_cb.pace = _cb.pace || []).push([first, pick]);
+        (_cb.pace = _cb.pace || []).push([first, pick]); _cbUndoNote("final", { name: C.name });
         const what = (typeof unitTypeLabel === "function" ? unitTypeLabel(first) : "ONE") + " AND " + (typeof unitTypeLabel === "function" ? unitTypeLabel(pick) : "THE OTHER") + " TRADE PLACES IN THE ORDER";
         for (const g of [first, pick]) { if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: g.x, y: g.y, radius: 0.8, color: CARD_BATTLE_TEAM.col, life: 30 });
             if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: g.x, y: g.y, text: "PACE TRADE", color: CARD_BATTLE_TEAM.col, size: 13, life: 50, vy: -0.04 }); }
@@ -3398,7 +3399,7 @@ function cardBattleTeam(id, on) {   // the cube plays a TEAM card of the hand: t
         if (typeof player !== "undefined" && player) cardBattleTacticPop(player, id);
         _cbRefresh(); return true;
     }
-    const who = C.teamOne ? [one] : _cbTeamWho(C); _cbTcSpend(id); _cbTeamPay(typeof tacticCost === "function" ? tacticCost(id) : C.cost || 0, C.teamEl || null); let what = "";
+    const who = C.teamOne ? [one] : _cbTeamWho(C); _cbTcSpend(id); _cbTeamPay(typeof tacticCost === "function" ? tacticCost(id) : C.cost || 0, C.teamEl || null); _cbUndoNote("final", { name: C.name }); let what = "";
     if (C.teamShield) { for (const g of who) g._cbTeamShield = C.teamAll ? "all" : true; what = who.length + (who.length === 1 ? " FOLLOWER" : " FOLLOWERS") + " SHIELDED"; }
     else if (C.teamEnergy) { let k = 0; for (const g of who) for (let i = 0; i < C.teamEnergy; i++) if (_cbEnMake(g, g.element)) k++; what = k + " ENERGY GAINED"; }
     else if (C.teamFast) { for (const g of who) g._cbOverUntil = _cb.round + (C.turns || 1) - 1; what = "EACH WALKS " + C.teamFast + " HEX FARTHER FOR " + (C.turns || 1) + " TURNS"; }   // (OVERCLOCK: this round and the next, _cbTiles)
@@ -3473,12 +3474,26 @@ function _cbAdvance(f) {
 }
 function cardBattleUnorder(f) {   // its order taken back (a tap on the held card)
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you") return false; const i = _cb.orders.findIndex(o => o.f === f); if (i < 0) return false;
-    const o = _cb.orders[i]; _cbDropOrder(o);
-    if (o.kind === "walk") _cbClashBack();
+    const o = _cb.orders[i]; _cbBackToo = []; _cbBackHung(f, o.at || 0, _cbSpotOf(o), false); _cbDropOrder(o);
+    if (o.kind === "walk") _cbClashBack(); { const too = _cbBackTooWords(f); if (too) _cb.say = { text: _cbLogName(f) + " \u00b7 UNDONE" + too, until: _cbF() + 150 }; }
     _cbRefresh(); return true;
 }
+// WHAT HUNG ON IT COMES BACK TOO (the owner, 2026-12-26: "if you do something in a certain order, and then you undo the first ordered follower, it undoes all of them. That interacted with that follower or
+// moved in their spot"): one of yours' orders taken back out of the middle of the plan (RESET, or an order's own TAKE BACK) takes with it every order given AFTER it, to another of yours, that depended on it:
+// one aimed at that follower, or at the hex it was to stand on; one paid with energy borrowed from it (GRID LINK), or with the discount its FIELD RIG gave; a MOVE onto, or through, a hex it now stays on
+// (_cbClashBack). And with each of those what hung on it in turn, its own later orders too when it was a MOVE (they were given from where it was to stand). What was given before it, or has nothing to do with
+// it, stays. THE AGENT'S, PROVISIONAL: this list. (UNDO takes the newest back, so nothing can hang on it.)
+let _cbBackToo = [];   // (whose orders came back with it, for the words)
+function _cbHangs(f, at, spots, own) {   // the orders given after `at` that depend on f, which was to stand on `spots`; own: its own later ones too
+    return _cb.orders.filter(w => (w.at || 0) > at && (w.f === f ? own : w.target === f || w.grab === f || (!!w.paid && !!w.paid.lent && w.paid.lent.some(L => L && L.g === f)) || (!!w.paid && w.paid.rigDisc && f._cbRigAlly === w.f)
+        || (w.kind !== "walk" && !!w.target && !!w.target.tile && spots.indexOf(cardHexKey(w.target.x, w.target.y)) >= 0)));
+}
+function _cbSpotOf(o) { return o.kind === "walk" && o.target ? [cardHexKey(o.target.x, o.target.y)] : []; }
+function _cbBackHung(f, at, spots, own) { for (let g = 32; g > 0; g--) { const w = _cbHangs(f, at, spots, own).pop(); if (!w) return; _cbBackGive(w); } }   // (the newest first)
+function _cbBackGive(w) { _cbBackHung(w.f, w.at || 0, _cbSpotOf(w), w.kind === "walk"); if (_cb.orders.indexOf(w) < 0) return; if (_cbBackToo.indexOf(w.f) < 0) _cbBackToo.push(w.f); _cbDropOrder(w); }
+function _cbBackTooWords(f) { const L = _cbBackToo.filter(g => g !== f).map(_cbLogName); _cbBackToo = []; return !L.length ? "" : " \u00b7 " + (L.length > 1 ? L.length + " OTHERS" : L[0]) + " TOO"; }   // (short, to stand whole in the banner: their blocks are lit again, and their arrows gone from the floor)
 function _cbClashBack() {   // a MOVE onto a hex someone now stays on (_cbPlanSq), after a MOVE was taken back: taken back too, and so on down the line
-    for (let again = true; again;) { again = false; for (const w of _cb.orders) { if (w.kind !== "walk" || !w.target || !_cbPlanClash(w)) continue; _cbDropOrder(w); again = true;
+    for (let again = true; again;) { again = false; for (const w of _cb.orders) { if (w.kind !== "walk" || !w.target || !_cbPlanClash(w)) continue; _cbBackGive(w); again = true;
         _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(w.f) : "IT") + " \u00b7 ITS HEX IS TAKEN AGAIN \u00b7 ORDER TAKEN BACK", until: _cbF() + 120 }; break; } }
 }
 // RESET (the owner, 2026-12-06: "there should also be a reset button above each follower's roster card, allowing you to redo what they do, and their move gets put last in the queue of all the
@@ -3489,7 +3504,8 @@ function _cbClashBack() {   // a MOVE onto a hex someone now stays on (_cbPlanSq
 // 2026-12-19 every energy attached stayed. Its button: js/cardfan.js, at its plate's right side, shown too when it has only this round's energy. True when something was taken back
 function cardBattleResetUnit(f) {
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you" || !f || !cardBattleResetCan(f)) return false;
-    let walked = false, n = 0;
+    let walked = false, n = 0; _cbBackToo = [];
+    { const mine = _cb.orders.filter(o => o.f === f), at = mine.map(o => o.at || 0).concat(_cb.tcPlaced.filter(q => q.f === f && !q.used).map(q => q.at || 0)); if (at.length) _cbBackHung(f, Math.min(...at), [].concat(...mine.map(_cbSpotOf)), false); }   // (WHAT HUNG ON IT COMES BACK TOO: before its own, so each finds things as they were)
     for (let guard = 64; guard > 0; guard--) {   // (each step the newest of its: _cbSeq stamps each order and each tactic card placed)
         const r = cardBattleTcPlaced(f).length ? _cb.tcPlaced.filter(q => q.f === f && !q.used).pop() : null, mine = _cb.orders.filter(o => o.f === f), o = mine.length ? mine[mine.length - 1] : null;
         if (r && (!o || r.ord === o || (r.at || 0) > (o.at || 0)) && cardBattleTcRefund(f, r.id)) { n++; continue; }   // (a tactic card, with the order it gave if it gave one: back to the hand)
@@ -3498,10 +3514,10 @@ function cardBattleResetUnit(f) {
         break;
     }
     if (walked) _cbClashBack();
-    const en = _cbEnNwBack(f);   // (THIS ROUND'S ENERGY: what was attached to it this round, back to the hand, once its orders and cards gave theirs back; what it held before stays)
+    const too = _cbBackTooWords(f), en = _cbEnNwBack(f);   // (THIS ROUND'S ENERGY: what was attached to it this round, back to the hand, once its orders and cards gave theirs back; what it held before stays)
     if (!n && !en) return false;
     _cb.popPick = f; if (typeof cubeOpenSet === "function") cubeOpenSet(false);
-    _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 RESET" + (en ? " \u00b7 " + en + " ENERGY TO YOUR " + _cbEnWhere() : "") + (n ? " \u00b7 ITS NEXT ORDER GOES LAST" : ""), until: _cbF() + 120 }; _cbRefresh(); return true;
+    _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + (typeof uniformOn === "function" && uniformOn() ? " \u00b7 UNDONE" : " \u00b7 RESET") + (too ? too : "") + (en && !(too && typeof uniformOn === "function" && uniformOn()) ? " \u00b7 " + en + " ENERGY " + (!_cbEnNwBack.bank ? "TO YOUR " + _cbEnWhere() : _cbEnNwBack.bank === en ? "TO YOUR BANK" : "TO YOUR " + _cbEnWhere() + " AND BANK") : "") + (!too && n && !(en && typeof uniformOn === "function" && uniformOn()) ? " \u00b7 ITS NEXT ORDER GOES LAST" : ""), until: _cbF() + 120 }; _cbRefresh(); return true;
 }
 function _cbDropOrder(o) {   // an order taken out of the plan: its energy and its card back, its action point its own again
     const i = _cb.orders.indexOf(o); if (i < 0) return; _cb.orders.splice(i, 1); const f = o.f; _cbEnRefund(f, o.paid);
@@ -3511,6 +3527,10 @@ function _cbDropOrder(o) {   // an order taken out of the plan: its energy and i
 // a MOVE ordered onto a hex someone stands on for the plan (another of yours, or one who was to leave it and now stays)
 function _cbPlanClash(w) { const k = cardHexKey(w.target.x, w.target.y), path = (w.walkPath || []).slice(0, -1).map(c => cardHexKey(c[0], c[1]));   // destination, or a hex its path threads (THE MOVE PREVIEW, 2026-12-23: a route through a hex someone was leaving goes back too when they stay)
     for (const [a] of _cb.slots) { if (!a || a === w.f || a.dead || _cb.out.has(a)) continue; const q = _cbSq(a), qk = cardHexKey(q[0], q[1]); if (qk === k || path.indexOf(qk) >= 0) return true; } return false; }
+// END TURN IS WAITED FOR (the owner, 2026-12-26, told that the last order started the play-out at once and so could never be undone, and asked: "Wait for END TURN"): with every follower's order given the
+// turn stays yours, END TURN the whole gold button (js/battleui.js), until it is pressed; UNDO takes anything back till then. A turn with nothing given and nothing any of yours can do still passes by
+// itself. On the uniform battle screen, the players' ("uniform"; true: everywhere); the screen before it plays out at once, as it did (docs/INSTINCT-BATTLES.md §9.2)
+function cardBattleEndWaits() { const v = CARD_BATTLE.endWaits; return v === true || (v === "uniform" && typeof uniformOn === "function" && uniformOn()); }
 function cardBattleEndTurn() {   // END TURN: the orders play out, in the order given
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you" || (!_cb.orders.length && !_cb.guarded && !_cb.kindled && !_cbSquad().some(cardBattleBlockTired) && _cbSquad().some(f => cardBattleCards(f).some(c => c.ready && !c.hand)))) return false;   /* (nothing left that any of yours could do, all held inside a FROST MAW, or one that cannot block again: the turn can end all the same, 2026-12-25) */   // (nothing ordered: nothing to play out; a turn is not skipped)
     if (_cbSpeedOn()) return _cbSpeedStart();   // (BOTH SIDES PLAN: cards first, then both sides by speed)
@@ -3925,12 +3945,12 @@ function _cbStoreMine() { return cardBattleStoreOn() && !!_cb.en && !!_cb.turn &
 function cardBattleStoreIn(el) {   // an energy card of your hand into the bank: false and a line when it cannot
     if (!_cbStoreMine()) return false; const E = _cb.en, B = _cbStoreOf(_cb), i = E.hand.indexOf(el), cap = _cbStoreCap(_cb), lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(); if (i < 0) return false;
     if (B.length >= cap) { _cb.say = { text: "THE BANK IS FULL \u00b7 IT HOLDS " + cap + " (YOUR INSTINCT LEVEL)", until: _cbF() + 150 }; return false; }
-    E.hand.splice(i, 1); B.push(el); _cb.say = { text: lab + " ENERGY STORED \u00b7 BANK " + B.length + "/" + cap, until: _cbF() + 120 }; _cbLogAdd("YOU STORE " + lab + " ENERGY \u00b7 BANK " + B.length + "/" + cap, "you"); _cbRefresh(); return true;
+    E.hand.splice(i, 1); B.push(el); _cbUndoNote("in", { el }); _cb.say = { text: lab + " ENERGY STORED \u00b7 BANK " + B.length + "/" + cap, until: _cbF() + 120 }; _cbLogAdd("YOU STORE " + lab + " ENERGY \u00b7 BANK " + B.length + "/" + cap, "you"); _cbRefresh(); return true;
 }
 function cardBattleStoreOut(el) {   // an energy of the bank back into your hand, when the hand has a free slot
     if (!_cbStoreMine()) return false; const E = _cb.en, B = _cbStoreOf(_cb), i = B.indexOf(el), lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(); if (i < 0) return false;
     if (_cbHandRoom(_cb) < 1) { _cb.say = { text: "YOUR HAND IS FULL \u00b7 NO ROOM TO TAKE IT BACK", until: _cbF() + 150 }; return false; }
-    B.splice(i, 1); E.hand.push(el); _cb.say = { text: lab + " ENERGY BACK IN YOUR HAND", until: _cbF() + 120 }; _cbLogAdd("YOU TAKE " + lab + " ENERGY OUT OF YOUR BANK", "you"); _cbRefresh(); return true;
+    B.splice(i, 1); E.hand.push(el); _cbUndoNote("out", { el }); _cb.say = { text: lab + " ENERGY BACK IN YOUR HAND", until: _cbF() + 120 }; _cbLogAdd("YOU TAKE " + lab + " ENERGY OUT OF YOUR BANK", "you"); _cbRefresh(); return true;
 }
 function _cbStoreMake(H, need) {   // A ROBOT'S, before its draw: energy of its hand into its bank until the hand has room for `need` cards, or the bank is full; how many it stored
     if (!cardBattleStoreOn() || !H || !H.en) return 0; const B = _cbStoreOf(H), cap = _cbStoreCap(H); let n = 0; while (_cbHandRoom(H) < need && H.en.hand.length && B.length < cap) { B.push(H.en.hand.pop()); n++; } return n;
@@ -3941,7 +3961,7 @@ function _cbStoreBack(H) {   // A ROBOT'S, after its draw: its bank's energy bac
 function cardBattleAttach(el, f, from) {   // an energy card of the hand (or, from === "bank", of THE ENERGY BANK) placed on one of yours: no action point
     if (!cardBattleEnergyOn() || !_cb.turn || _cb.turn.who !== "you" || _cb.playing || !f || !_cbConduitOk(f)) return false;
     const E = _cb.en, SB = cardBattleStoreOn() ? _cbStoreOf(_cb) : null; let src = E.hand, i = from === "bank" && SB ? -1 : E.hand.indexOf(el); if (i < 0 && SB) { src = SB; i = SB.indexOf(el); } if (i < 0) return false;   // (THE ENERGY BANK AS STORAGE: given from the hand or from the bank)
-    src.splice(i, 1); let a = E.on.get(f); if (!a) { a = []; E.on.set(f, a); } const fr = _cbEnNwOf(f); a.push(el); fr.push(true); _cbEnNwSet(f, fr); E.placed = true; if (typeof diceKitEnergy === "function") diceKitEnergy(f, el);   // (THIS ROUND'S ENERGY: RESET gives it back)
+    src.splice(i, 1); let a = E.on.get(f); if (!a) { a = []; E.on.set(f, a); } const fr = _cbEnNwOf(f); a.push(el); fr.push(true); _cbEnNwSet(f, fr); E.placed = true; _cbUndoNote("en", { f, el, bank: src === SB }); if (typeof diceKitEnergy === "function") diceKitEnergy(f, el);   // (THIS ROUND'S ENERGY: RESET gives it back, and UNDO)
     const kept = el === f.element, lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase();
     _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " · +" + lab + " ENERGY · " + (kept ? "KEPT" : "THIS ROUND ONLY"), until: _cbF() + 120 };
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: f.x, y: f.y, text: "+" + lab, color: typeof energyColor === "function" ? energyColor(el) : "#fff", size: 12, life: 50, vy: -0.03 });
@@ -4093,7 +4113,7 @@ function _cbEnRefund(f, paid, nwHand) { if (typeof diceKitRefund === "function")
     const at = (L, j) => L && L[j] !== undefined ? L[j] : 1e9;   // (HAND FIRST: each card back in its place, the hand's and the follower's, as it was when paid)
     if (mine) H.map((el, j) => [at(paid.handAt, j), el, !!(paid.handBank && paid.handBank[j])]).sort((p, q) => p[0] - q[0]).forEach(([i, el, bk]) => { if (bk && cardBattleStoreOn()) { _cbStoreOf(_cb).push(el); return; } E.hand.splice(Math.min(i, E.hand.length), 0, el); });   // (one the bank paid: back to the bank)
     let a = E.on.get(f); if (!a) { a = []; E.on.set(f, a); } const fr = _cbEnNwOf(f);
-    F.map((el, j) => [at(paid.onAt, j), el, mine && !!(paid.onNew && paid.onNew[j])]).sort((p, q) => p[0] - q[0]).forEach(([i, el, nw]) => { if (nw && nwHand) { E.hand.push(el); return; } const k = Math.min(i, a.length); a.splice(k, 0, el); fr.splice(k, 0, nw); });   // (nwHand: a tactic card taken back, its energy attached this round to the hand)
+    F.map((el, j) => [at(paid.onAt, j), el, mine && !!(paid.onNew && paid.onNew[j])]).sort((p, q) => p[0] - q[0]).forEach(([i, el, nw]) => { if (nw && nwHand) { _cbEnHome(el, _cbUndoTook(f, el)); return; } const k = Math.min(i, a.length); a.splice(k, 0, el); fr.splice(k, 0, nw); });   // (nwHand: a tactic card taken back, its energy attached this round to the hand)
     if (!mine) for (const el of H) { a.push(el); fr.push(false); }
     if (!a.length) E.on.delete(f); _cbEnNwSet(f, fr); if (paid.lent) _cbEnLendBack(f, paid.lent); }   // (GRID LINK: what it borrowed back to whose it was)
 // THIS ROUND'S ENERGY (the owner, 2026-12-19, §9.36: "Make sure you only return energy that was placed this turn with reset button"; the draft, design/battle/laying/4-reset.jpg, approved:
@@ -4112,7 +4132,7 @@ function cardBattleEnergyFresh(f) { const r = cardBattleEnergyOn() ? _cbEnNw(f) 
 function _cbEnNwBack(f) {   // RESET: the energy attached to f this round back to the hand; how many
     const r = _cbEnNw(f); if (!r) return 0; const E = _cb.en, a = E.on.get(f) || [], back = [];
     for (let i = a.length - 1; i >= 0; i--) if (r.fr[i]) { back.unshift(a[i]); a.splice(i, 1); }
-    E.nw.delete(f); if (!a.length) E.on.delete(f); for (const el of back) E.hand.push(el); if (typeof diceKitEnergy === "function") diceKitEnergy(f, a.length ? a[a.length - 1] : null);
+    E.nw.delete(f); if (!a.length) E.on.delete(f); _cbEnNwBack.bank = 0; for (const el of back) if (_cbEnHome(el, _cbUndoTook(f, el))) _cbEnNwBack.bank++; if (typeof diceKitEnergy === "function") diceKitEnergy(f, a.length ? a[a.length - 1] : null);
     E.placed = Array.from(E.nw.keys()).some(g => !!_cbEnNw(g)); return back.length;
 }
 // REARRANGING (the owner, 2026-12-19, §9.36: "you should be able to rearrange them"; the draft, 5-rearrange.jpg, approved): in your planning, one of a follower's energy cards held on its plate and
@@ -4120,7 +4140,7 @@ function _cbEnNwBack(f) {   // RESET: the energy attached to f this round back t
 function cardBattleEnergyMove(f, from, to) {
     if (!cardBattleEnergyOn() || !_cb.turn || _cb.turn.who !== "you" || _cb.playing || !f || !_cbAlive(f)) return false; const a = _cb.en.on.get(f); if (!a) return false;
     from = from | 0; to = Math.max(0, Math.min(a.length - 1, to | 0)); if (from < 0 || from >= a.length || from === to) return false;
-    const fr = _cbEnNwOf(f), el = a.splice(from, 1)[0], nw = fr.splice(from, 1)[0]; a.splice(to, 0, el); fr.splice(to, 0, nw); _cbEnNwSet(f, fr); _cbRefresh(); return true;
+    const fr = _cbEnNwOf(f), el = a.splice(from, 1)[0], nw = fr.splice(from, 1)[0]; a.splice(to, 0, el); fr.splice(to, 0, nw); _cbEnNwSet(f, fr); _cbUndoNote("mv", { f, el, from, to }); _cbRefresh(); return true;
 }
 function cardBattleEnergyBoost(f, hit) {   // js/damage.js: each matching energy left on it, +10% to its Secondary and, in its turn, its Ultimate (§2.11)
     if (!cardBattleEnergyOn() || !f || !hit) return 1;
@@ -4245,12 +4265,12 @@ function cardBattleDullOk() { return cardBattleDeckOn() && _cb.phase === "on" &&
 function cardBattleDull(kind, id) {
     if (_cb.ashPick && id && id !== "ash_ledger" && id !== "shuffle" && (kind !== "energy" || cardBattleOneHand())) return cardBattleAshPick(id, kind);   // (ASH LEDGER armed: this DISCARD tap burns the card instead)
     if (!cardBattleDullOk() || !id || id === "shuffle" || (kind === "energy" && !cardBattleOneHand())) return false; const L = kind === "energy" ? _cb.en : _cb.tc; if (!L.dull) L.dull = [];
-    const i = L.hand.indexOf(id); if (i < 0) return false; L.dull.push(L.hand.splice(i, 1)[0]); _cbShuffleCheck();
+    const i = L.hand.indexOf(id); if (i < 0) return false; L.dull.push(L.hand.splice(i, 1)[0]); _cbShuffleCheck(); _cbUndoNote("dull", { kind, id });
     _cb.say = { text: "DISCARD \u00b7 " + _cbDullName(kind, id) + " \u00b7 REPLACED AT YOUR NEXT TURN", until: _cbF() + 120 }; _cbRefresh(); return true;
 }
 function cardBattleUndull(kind, id) {
     if (!cardBattleDullOk() || (kind === "energy" && !cardBattleOneHand())) return false; const L = kind === "energy" ? _cb.en : _cb.tc, i = L.dull ? L.dull.indexOf(id) : -1; if (i < 0) return false;
-    L.hand.push(L.dull.splice(i, 1)[0]); _cbShuffleCheck(); _cb.say = { text: _cbDullName(kind, id) + " \u00b7 KEPT", until: _cbF() + 90 }; _cbRefresh(); return true;
+    L.hand.push(L.dull.splice(i, 1)[0]); _cbShuffleCheck(); _cbUndoNote("keep", { kind, id }); _cb.say = { text: _cbDullName(kind, id) + " \u00b7 KEPT", until: _cbF() + 90 }; _cbRefresh(); return true;
 }
 function _cbInstLevel() { const I = _cb.inst; return instinctOn() && I ? I.level : INSTINCT.start; }
 function cardBattleDulled() { return { energy: _cb.en && _cb.en.dull ? _cb.en.dull.slice() : [], tactic: _cb.tc && _cb.tc.dull ? _cb.tc.dull.slice() : [] }; }
@@ -4533,10 +4553,57 @@ function cardBattleTileWord(f, n) {   // what its nth tile says: "1ST \u00b7 BAS
     const mine = _cb.orders.filter(o => o.f === f), o = mine[n - 1] || null, got = cardBattleTileN(f) >= n;
     return (n === 1 ? "1ST" : "2ND") + " \u00b7 " + (o ? _cbOrderWord(o) : got ? "ORDER GIVEN" : "WAITING");
 }
+// UNDO (the owner, 2026-12-26: "Whenever you want to undo an action, I don't see that option available. Undo the energy that went onto a follower, that type of thing"): in your planning, the LAST thing you
+// did is taken back, one step a press, the newest first, whichever follower it was on: an order, a tactic card waiting on a follower (each by the way it was always taken back: _cbDropOrder,
+// cardBattleTcRefund), an energy card put on a follower (back to the hand, or to the bank if it came from there), one stored in the bank or taken out, one slid along its row, a card marked for the
+// DISCARD or kept. RESET (above) takes back all of one follower's at once, as before. The orders and the cards carry their number (_cbSeq); the rest are noted as they are done (_cb.undo, wiped as
+// THIS ROUND'S ENERGY is: END TURN, a new round). What does its work as it is played (a TEAM card, a RESONANCE, RALLY...) could never be taken back: UNDO says so once, then goes on to what came before
+// it. THE AGENT'S, PROVISIONAL: one step a press, what counts as a step, the words.
+_cb.undo = []; _cb.undoing = false;
+function _cbUndoNote(k, d) { const T = _cb.turn; if (_cb.undoing || !T || T.who !== "you" || _cb.playing) return; (_cb.undo = _cb.undo || []).push(Object.assign({ k, at: ++_cbSeq }, d)); }
+function _cbUndoEnAt(f, el) { const r = _cb.en && f ? _cbEnNw(f) : null, a = r ? _cb.en.on.get(f) || [] : []; for (let i = a.length - 1; i >= 0; i--) if (r.fr[i] && a[i] === el) return i; return -1; }   // (this round's of that element on it, the newest)
+function _cbUndoLive(u) {   // can this note still be taken back?
+    const E = _cb.en, L = u.kind === "energy" ? E : _cb.tc; if (!E) return false;
+    if (u.k === "en") return _cbAlive(u.f) && _cbUndoEnAt(u.f, u.el) >= 0; if (u.k === "in") return _cbStoreOf(_cb).indexOf(u.el) >= 0; if (u.k === "out") return E.hand.indexOf(u.el) >= 0 && _cbStoreOf(_cb).length < _cbStoreCap(_cb);
+    if (u.k === "mv") return _cbAlive(u.f) && (E.on.get(u.f) || [])[u.to] === u.el; if (u.k === "dull") return cardBattleDullOk() && !!L.dull && L.dull.indexOf(u.id) >= 0; if (u.k === "keep") return cardBattleDullOk() && L.hand.indexOf(u.id) >= 0; return u.k === "final";
+}
+function cardBattleUndoLast() {   // what UNDO would take back now ({ k, at, f, ... }), or null
+    const T = _cb.turn; if (!planOn() || _cb.phase !== "on" || _cb.playing || !T || T.who !== "you") return null; let b = null;
+    for (const o of _cb.orders) if (o.f && _cbMine(o.f) && (!b || (o.at || 0) > b.at)) b = { k: "order", at: o.at || 0, f: o.f, o };
+    for (const r of _cb.tcPlaced) if (!r.used && (!b || (r.at || 0) > b.at)) b = { k: "card", at: r.at || 0, f: r.f, r };
+    const U = _cb.undo || []; let fin = null;   // (only notes newer than the last order or card are looked at: what an older one gave may be paying for it)
+    for (let i = U.length - 1; i >= 0 && (!b || U[i].at > b.at); i--) { const u = U[i]; if (u.k === "final") { fin = fin || u; continue; } if (!_cbUndoLive(u)) { U.splice(i, 1); continue; } return fin || u; }
+    return b ? fin || b : null;   // (nothing but cards that stay: nothing to undo)
+}
+function cardBattleUndoWords(u) {   // what it would take back, for the button's label: "FIRE ENERGY OFF EMBER HOOD"
+    if (!u) return ""; const S = _cbUndoSaid(u, u.bank); return u.k === "final" ? S[0] + ": " + S[1] : u.k === "en" ? _cbEnWord(u.el) + " OFF " + S[0] : u.k === "order" ? S[0] + ", " + _cbOrderWord(u.o) : u.k === "card" ? S[0] + ", " + u.r.C.name : S[0] + ", " + S[1];
+}
+function _cbEnWord(el) { return (typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY"; }
+function _cbUndoSaid(u, bank) {   // the banner's two lines, short enough to stand whole in it: whose (or what), then what became of it
+    const nm = u.f ? _cbLogName(u.f) : ""; return u.k === "order" ? [nm, _cbOrderWord(u.o) + " UNDONE"] : u.k === "card" ? [nm, u.r.C.name + " UNDONE"] : u.k === "en" ? [nm, _cbEnWord(u.el) + " TO " + (bank ? "BANK" : "HAND")]
+        : u.k === "in" ? [_cbEnWord(u.el), "BACK IN YOUR HAND"] : u.k === "out" ? [_cbEnWord(u.el), "BACK IN YOUR BANK"] : u.k === "mv" ? [nm, _cbEnWord(u.el) + " MOVED BACK"] : u.k === "dull" ? [_cbDullName(u.kind, u.id), "KEPT"] : u.k === "keep" ? [_cbDullName(u.kind, u.id), "TO DISCARD AGAIN"] : [u.name, "ALREADY PLAYED \u00b7 IT STAYS"];
+}
+function cardBattleUndo() {   // the last thing taken back: true when something was
+    const u = cardBattleUndoLast(); if (!u) { if (planOn() && !_cb.playing && _cb.turn && _cb.turn.who === "you") _cb.say = { text: "NOTHING TO UNDO", until: _cbF() + 90 }; return false; }
+    const E = _cb.en; let said = _cbUndoSaid(u, u.bank), ok = true, own = false; _cbBackToo = [];
+    if (u.k !== "order" && u.k !== "card") _cb.undo.splice(_cb.undo.indexOf(u), 1); _cb.undoing = true;
+    try {
+        if (u.k === "order") { _cbDropOrder(u.o); if (u.o.kind === "walk") _cbClashBack(); }
+        else if (u.k === "card") { ok = cardBattleTcRefund(u.f, u.r.id); own = !ok; }   // (refused, with its reason: SHORT FUSE's)
+        else if (u.k === "en") { const i = _cbUndoEnAt(u.f, u.el), a = E.on.get(u.f), fr = _cbEnNwOf(u.f); a.splice(i, 1); fr.splice(i, 1); if (!a.length) E.on.delete(u.f); _cbEnNwSet(u.f, fr); said = _cbUndoSaid(u, _cbEnHome(u.el, u.bank));
+            if (typeof diceKitEnergy === "function") diceKitEnergy(u.f, a.length ? a[a.length - 1] : null); E.placed = Array.from(E.nw.keys()).some(g => !!_cbEnNw(g)); }
+        else if (u.k === "in") ok = cardBattleStoreOut(u.el); else if (u.k === "out") ok = cardBattleStoreIn(u.el); else if (u.k === "mv") ok = cardBattleEnergyMove(u.f, u.to, u.from);
+        else if (u.k === "dull") ok = cardBattleUndull(u.kind, u.id); else if (u.k === "keep") ok = cardBattleDull(u.kind, u.id); else ok = false;
+    } finally { _cb.undoing = false; }
+    if (ok && (u.k === "order" || u.k === "card")) { _cb.popPick = u.f; if (typeof cubeOpenSet === "function") cubeOpenSet(false); }   // (the one whose order or card it was is shown, to be ordered anew, as after RESET)
+    if (!own && (ok || u.k === "final")) _cb.say = { text: said[0] + " \u00b7 " + (_cbBackToo.some(g => g !== u.f) ? "UNDONE" + _cbBackTooWords(u.f) : said[1]), until: _cbF() + 120 }; _cbRefresh(); return ok;
+}
+function _cbEnHome(el, bank) { if (bank && cardBattleStoreOn() && _cbStoreOf(_cb).length < _cbStoreCap(_cb)) { _cbStoreOf(_cb).push(el); return true; } _cb.en.hand.push(el); return false; }   // energy off a follower goes where it came from: the bank (true), else the hand
+function _cbUndoTook(f, el) { const U = _cb.undo || []; for (let i = U.length - 1; i >= 0; i--) if (U[i].k === "en" && U[i].f === f && U[i].el === el) return U.splice(i, 1)[0].bank; return false; }   // (RESET took it back: its note is gone; did it come from the bank?)
 function cardBattleResetTile(f, n) {   // RESET on its 2ND tile: its second order alone taken back; on its 1ST, all of it (cardBattleResetUnit)
     if (n !== 2 || cardBattleTiles(f) < 2) return cardBattleResetUnit(f);
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you") return false; const mine = _cb.orders.filter(o => o.f === f); if (mine.length < 2) return false;
-    const o = mine[mine.length - 1]; _cbDropOrder(o); if (o.kind === "walk") _cbClashBack(); _cb.popPick = f; _cbRefresh(); return true;
+    const o = mine[mine.length - 1]; _cbBackToo = []; _cbBackHung(f, o.at || 0, _cbSpotOf(o), false); _cbDropOrder(o); if (o.kind === "walk") _cbClashBack(); { const too = _cbBackTooWords(f); if (too) _cb.say = { text: _cbLogName(f) + " \u00b7 UNDONE" + too, until: _cbF() + 150 }; } _cb.popPick = f; _cbRefresh(); return true;
 }
 // OVERCHARGE: no order next round (yours: its turn is lost as a stun's is, _cbHeldWord; a robot's form: _cbNextFoe)
 function _cbRestSet(f, C) { if (!f || !C || !(C.rest > 0)) return; f._cbRest = _cb.round + C.rest; if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: f.x, y: f.y, text: "OVERCHARGED \u00b7 RESTS NEXT ROUND", color: "#ffe733", size: 12, life: 60, vy: -0.04 }); }
@@ -4655,7 +4722,7 @@ function _cbOrderRecharge(f, kind, n) {   // the reverse, a discount card taken 
 function cardBattleAshPick(id, kind) {   // (kind "energy": an energy card of the ONE HAND burned)
     const P = _cb.ashPick; if (!P || P.round !== _cb.round || _cb.playing || !_cb.turn || _cb.turn.who !== "you") { _cb.ashPick = null; return false; }
     const f = P.f; if (!_cbAlive(f) || _cb.tc.hand.indexOf("ash_ledger") < 0 || !id || id === "ash_ledger" || id === "shuffle" || (kind === "energy" ? _cb.en.hand : _cb.tc.hand).indexOf(id) < 0) return false;
-    _cb.ashPick = null; _cbTcSpend("ash_ledger"); const from = kind === "energy" ? _cb.en.hand : _cb.tc.hand;   // (after the card is spent: that makes the hand's list anew)
+    _cb.ashPick = null; _cbUndoNote("final", { name: "ASH LEDGER" }); _cbTcSpend("ash_ledger"); const from = kind === "energy" ? _cb.en.hand : _cb.tc.hand;   // (after the card is spent: that makes the hand's list anew)
     from.splice(from.indexOf(id), 1); (_cb.tc.gone = _cb.tc.gone || []).push(id);
     const drew = cardBattleOneHand() ? _cbPileDraw(_cb, 2) : _cbTcDraw(2);   // (ONE HAND: the deck's top two, energy or not)
     if (_cb.acted.has(f)) _cbSecondUse(f); _cb.acted.add(f); f._cbActWord = "ASH LEDGER";
@@ -4770,7 +4837,7 @@ function _cbTcPlace(f, id, target, on) {   // a tactic card of the hand placed o
     }
     if (_cbActionCard(C) && !C.guard && !C.kindle) { if (_cb.acted.has(f)) _cbSecondUse(f); _cb.acted.add(f); }   // (CARD TYPES: an ACTION card is its turn)
     if (C.guard || C.kindle || _cbActionCard(C)) f._cbActWord = C.name;   // (its turn, by name: _cbTurnSay)
-    if (keep) { keep.at = ++_cbSeq; _cb.tcPlaced.push(keep); }   // (its place among the orders and cards given this round: RESET takes the newest back first)
+    if (keep) { keep.at = ++_cbSeq; _cb.tcPlaced.push(keep); } else _cbUndoNote("final", { name: C.name });   // (its place among the orders and cards given this round: RESET takes the newest back first)
     if (typeof tacticType === "function" && tacticType(id) === "modify") cardBattleSpark(f);   // (A MODIFY CARD'S SPARK on its follower's hex, as it lands: above)
     instinctAction(f, "chance", id);
     _cb.say = { text: lab + " \u00b7 " + what, until: _cbF() + 120 }; if (!C.attack) { _cbLogAdd(_cbLogName(f) + " \u00b7 " + what, "tactic", C.fx ? { fx: C.fx } : null); cardBattleTacticPop(f, id); } _cbRefresh(); return true;   // (an attack card: its line and its symbol as its hit plays out, cardBattlePlay)
@@ -4868,7 +4935,7 @@ function _cbTcSelf(f, C, live, mates, word) {
 // taken back, the basic order going with its attack card, the hand taking every energy card (a follower's own element's too), the words.
 const _CB_TC_MARKS = ["_cbSureNext", "_cbMods", "_cbMod", "_cbModHold", "_cbBlock", "_blockUntil", "_cbPerfect", "_cbCounter", "_cbBrand", "_cbFocus", "_cbCover", "_cbVirulent", "_cbIntercept", "_cbBraceUntil", "_cbBast", "_cbBastN", "_cbRoll", "_cbDms", "_cbOpenStance", "_cbCatchwire", "_cbHairR", "_cbLateR", "_cbSightR", "_cbRootedR", "_cbRigDebt"];   // (the pros/cons set, 2026-12-22: taken back, their markers go with them)
 _cb.tcPlaced = []; _cb.tcBase = new Map();
-function _cbTcPlacedClear() { _cb.tcPlaced = []; _cb.tcBase = new Map(); _cbEnNwClear(); }   // (and THIS ROUND'S ENERGY: no longer given back by RESET)
+function _cbTcPlacedClear() { _cb.tcPlaced = []; _cb.tcBase = new Map(); _cb.undo = []; _cbEnNwClear(); }   // (and THIS ROUND'S ENERGY: no longer given back by RESET)
 function _cbTcKeeps(C) { return !!C && (!!C.attack || (!!C.self && !C.rally && !C.wash && !C.refresh && !C.cloud && !C.now)); }   // (THE NEXT SET: `now`, a card that did its work as it was placed)   // (its effect waits on the follower)
 function _cbTcMarksOf(f) { const o = {}; for (const k of _CB_TC_MARKS) o[k] = Array.isArray(f[k]) ? f[k].slice() : f[k]; return o; }
 function _cbTcMarks(f, C, on) {   // a tactic card's marks on its follower (placed, or put back on as another is taken back)
@@ -4902,6 +4969,7 @@ function cardBattleTcRefund(f, id) {   // a tactic card placed on f taken back (
     if ((C.twice || C.ap) && !(f._cbExtra > 0)) { _cb.say = { text: lab + " \u00b7 TAKE BACK ITS SECOND ORDER FIRST", until: _cbF() + 120 }; _cbRefresh(); return false; }
     if (C.shortFuse && !_cbOrderRecharge(f, "move", 1)) { _cb.say = { text: lab + " \u00b7 ITS SECONDARY WAS PAID FOR WITH SHORT FUSE: NO ENERGY TO PAY IT BACK", until: _cbF() + 120 }; _cbRefresh(); return false; }
     if (C.earlyBloom && !_cbOrderRecharge(f, "ult", 2)) { _cb.say = { text: lab + " \u00b7 ITS ULTIMATE WAS PAID FOR WITH EARLY BLOOM: NO ENERGY TO PAY IT BACK", until: _cbF() + 120 }; _cbRefresh(); return false; }
+    if (C.fieldRig && f._cbRigAlly) { const w = _cb.orders.find(x => x.f === f._cbRigAlly && x.paid && x.paid.rigDisc); if (w) _cbBackGive(w); }   // (the ally's Secondary paid with its discount: back too)
     if (C.fieldRig && f._cbRigAlly) { if (f._cbRigAlly._cbRigDiscR === _cb.round) f._cbRigAlly._cbRigDiscR = 0; f._cbRigAlly = null; }
     L.splice(i, 1);
     if (r.ord) { const j = _cb.orders.indexOf(r.ord); if (j >= 0) { _cb.orders.splice(j, 1); _cbEnRefund(f, r.ord.paid); if (r.ord.tc) _cbTcBack(r.ord.tc); if (_cb.orders.some(x => x.f === f)) _cbSecondBack(f); else _cb.acted.delete(f); } }   // (its basic order, as cardBattleUnorder takes one back)
@@ -4912,7 +4980,7 @@ function cardBattleTcRefund(f, id) {   // a tactic card placed on f taken back (
     if (C.free2 && f._cbFree2 > 0) f._cbFree2--;
     const base = _cb.tcBase.get(f); if (base) { Object.assign(f, base); for (const q of L) if (q.f === f) _cbTcMarks(f, q.C, q.on); }   // (its marks: as before its first card, the cards still on it put back on)
     _cb.guarded = _cbSquad().some(g => g && g._cbBlock);
-    const toH = r.paid ? (r.paid.hand ? r.paid.hand.length : 0) + (r.paid.onNew || []).filter(Boolean).length : 0; if (_cb.en && r.paid) _cbEnRefund(f, r.paid, true);   // (the energy paid for it back: the hand's and what was attached this round to the hand, "the energy spent on it this turn will be returned to the hand" (the owner, 2026-12-05); what it held from earlier rounds onto it in its place, "only return energy that was placed this turn" (2026-12-19). Before 2026-12-19 all of it to the hand)
+    const toH = r.paid ? (r.paid.hand ? r.paid.hand.length : 0) + (_cb.undoing ? 0 : (r.paid.onNew || []).filter(Boolean).length) : 0; if (_cb.en && r.paid) _cbEnRefund(f, r.paid, !_cb.undoing);   /* (UNDO: a step at a time, so energy attached this round goes back onto it, where it was) */   // (the energy paid for it back: the hand's and what was attached this round to the hand, "the energy spent on it this turn will be returned to the hand" (the owner, 2026-12-05); what it held from earlier rounds onto it in its place, "only return energy that was placed this turn" (2026-12-19). Before 2026-12-19 all of it to the hand)
     if (r.inst > 0 && _cb.inst) _cb.inst.level = Math.min(INSTINCT.top, _cb.inst.level + r.inst);   // (DEAD MAN'S SWITCH: its Instinct back)
     _cbTcBack(id); instinctUnaction(f, "chance", id);
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: f.x, y: f.y, text: "REFUNDED", color: "#ffe733", size: 13, life: 50, vy: -0.04 });
@@ -5146,7 +5214,7 @@ function _cbCardHTML(c) {
 // fills the screen: the band's columns, rebuilt when what they show has changed (a signature), the portraits drawn once a column
 function cardBattleScreen() {
     const E = _cbEls; if (!E || !E.scr) return;
-    const all = _cb.squad ? _cb.squad.slice() : _cbSquadNow(), cur = _cbCurrent(), T0 = _cb.turn, you = _cbYouIn() ? player : null;
+    const all = _cb.squad ? _cb.squad.slice() : _cbSquadNow(), cur = _cbCurrent(), T0 = _cb.turn, held = planOn() && !_cb.playing && cardBattleEndWaits(), you = _cbYouIn() ? player : null;   // (held: every order given and END TURN waited for, the roster and your cards stay, or there would be no tile to slide)
     if (you && (_cbConduitIds().length || cardBattleDeckOn())) all.unshift(you); else if (you) all.push(you);   // (the Gunslinger has its turn after them, §2.66: its chip last, its cards in the pop-up at its turn; with the deck, YOU first: rule 13a)
     // (one at a time: the pop-up holds the follower whose turn it is; out of your turn it is away, still holding the last one, so it does not flicker)
     if (planOn() && !_cb.playing && _cb.popPick && all.indexOf(_cb.popPick) >= 0 && (_cb.popPick === you || _cbAlive(_cb.popPick))) E.popF = _cb.popPick; else if (cur) E.popF = cur;   // (THE PLANNED TURN: a tapped chip picks whose cards; else the next to order)
@@ -5161,7 +5229,7 @@ function cardBattleScreen() {
     { const T = _cb.turn, nm = a => a ? (a === player ? "YOU" : typeof unitTypeLabel === "function" && _cbMine(a) ? unitTypeLabel(a) : typeof targetName === "function" ? targetName(a) : "") : "";
       const mv = T && T.lost ? " · " + T.lostWord : T && T.walk ? " · MOVES " + T.walk.length + (T.walk.length === 1 ? " TILE" : " TILES") : "";   // (a walk instead of its card or its bite: §2.39; a turn lost to a status: §2.52)
       const lesson = typeof circuitTutorialLessonHint === "function" ? circuitTutorialLessonHint() : "";   // (THE CIRCUIT'S TUTORIAL: the lesson's hint, the card the Crystal names, in the banner in your round: js/circuittutorial.js)
-      const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : lesson && !_cb.playing ? "\u25c6 " + lesson : planOn() && !_cb.playing && E.popF && E.popF !== you && !_cbSpent(E.popF) && cardBattleChargedLine(E.popF) ? (typeof unitTypeLabel === "function" ? unitTypeLabel(E.popF) + " \u00b7 " : "") + cardBattleChargedLine(E.popF) : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cbSpent(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.kind === "conduit" && CARD_CONDUIT[T.id] ? CARD_CONDUIT[T.id].name : (T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && _cbMv(T.id) ? _cbMv(T.id).name : "BASIC ATTACK") + (T.focused ? " \u00b7 FOCUSED \u00d7" + T.focused : ""))) : T.run ? "FORFEIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : _cbFoeSay(T, nm);
+      const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : lesson && !_cb.playing ? "\u25c6 " + lesson : planOn() && !_cb.playing && E.popF && E.popF !== you && !_cbSpent(E.popF) && cardBattleChargedLine(E.popF) ? (typeof unitTypeLabel === "function" ? unitTypeLabel(E.popF) + " \u00b7 " : "") + cardBattleChargedLine(E.popF) : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cbSpent(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : !n && cardBattleEndWaits() ? "PRESS END TURN" : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.kind === "conduit" && CARD_CONDUIT[T.id] ? CARD_CONDUIT[T.id].name : (T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && _cbMv(T.id) ? _cbMv(T.id).name : "BASIC ATTACK") + (T.focused ? " \u00b7 FOCUSED \u00d7" + T.focused : ""))) : T.run ? "FORFEIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : _cbFoeSay(T, nm);
       if (E.turn && E.turn._t !== txt) { E.turn._t = txt; _cbTurnSet(E.turn, txt, T); if (E.turn.classList) E.turn.classList.toggle("yours", !!T && T.who === "you"); }
       _cbSweep(E, T);   // (THE GLASS LOOK: your turn's band)
       if (E.end) { const on = planOn() && !_cb.playing && !!T && T.who === "you"; if (E.end._on !== on) { E.end._on = on; E.end.style.visibility = on ? "visible" : "hidden"; } }   // (away, its place kept: RUN over it does not move, game.html .cb-acts)
@@ -5173,8 +5241,8 @@ function cardBattleScreen() {
       if (E.scr.classList) E.scr.classList.toggle("yours", !!T && T.who === "you");
       if (E.run) E.run.disabled = !!T && T.who !== "you"; }
     for (const c of cols) c.html = chips + c.html;
-    if (typeof cardFanSync === "function") cardFanSync(E, cols.length ? cols[0].html : "", !(T0 && T0.who === "you" && cur));   // (THE FAN, js/cardfan.js: the hand as giant cards, made from this column)
-    { const away = !(T0 && T0.who === "you" && cur), key = shown ? (shown === you ? "you" : shown.uid || "") + "|" + (_cb.round || 0) + "|" + _cb.acted.size : "";
+    if (typeof cardFanSync === "function") cardFanSync(E, cols.length ? cols[0].html : "", !(T0 && T0.who === "you" && (cur || held)));   // (THE FAN, js/cardfan.js: the hand as giant cards, made from this column)
+    { const away = !(T0 && T0.who === "you" && (cur || held)), key = shown ? (shown === you ? "you" : shown.uid || "") + "|" + (_cb.round || 0) + "|" + _cb.acted.size : "";
       if (E.band && E.band.classList) { E.band.classList.add("cb-pop"); E.band.classList.toggle("away", away);
         if (!away && E.popKey !== key) { E.popKey = key; E.band.classList.remove("swap"); E.band.classList.remove("deal"); void E.band.offsetWidth; E.band.classList.add("swap"); E.band.classList.add("deal");   /* (deal: its cards pop in one by one and settle: CARD_DEAL, below) */
           if (E.dealT) clearTimeout(E.dealT); E.dealT = setTimeout(() => { if (E.band && E.band.classList) E.band.classList.remove("deal"); }, CARD_DEAL.gap * 6 + CARD_DEAL.ms + 80); } } }   // (a new follower's turn: it switches in)
