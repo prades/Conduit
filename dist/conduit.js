@@ -33452,12 +33452,8 @@ function cardBattleReticles() {
             ctx.lineTo(x + sx * (R - k), y + sy * R);
             ctx.stroke();
         }
-        if (V) {
-            if (typeof uniformOn === "function" && uniformOn())
-                uniHeadBar(V, a);
-            else
-                _cbGroundBar(V, a);
-        }
+        if (V)
+            _cbGroundBar(V, a);
     }
     if (_cbPinQ.length) {
         const y = u => { const p = V.screenNow(u.x, u.y, cardBattleLift(u.x, u.y)); return p ? p[1] : 0; };
@@ -33589,6 +33585,10 @@ finally {
 function _cbAhead(V, x, y, ahead) { const F0 = _cbFloor(V, x, y); if (!F0)
     return null; const F = _cbFloor(V, x + F0.dn[0] * ahead, y + F0.dn[1] * ahead); return F; }
 function _cbFloorBar(V, a) {
+    if (typeof uniformOn === "function" && uniformOn()) {
+        uniHeadBar(V, a);
+        return;
+    }
     const F = _cbAhead(V, a.x, a.y, CARD_BATTLE.floorLook.ahead);
     if (!F || typeof battleFloorBar !== "function")
         return;

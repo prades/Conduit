@@ -1611,7 +1611,7 @@ function cardBattleReticles() {
         if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
         const R = r + pulse, k = Math.max(8, R * 0.35);
         for (const [sx, sy] of _CB_CORNERS) { ctx.beginPath(); ctx.moveTo(x + sx * R, y + sy * (R - k)); ctx.lineTo(x + sx * R, y + sy * R); ctx.lineTo(x + sx * (R - k), y + sy * R); ctx.stroke(); }
-        if (V) { if (typeof uniformOn === "function" && uniformOn()) uniHeadBar(V, a); else _cbGroundBar(V, a); }   // (THE UNIFORM BATTLE SCREEN: a small health bar only, js/battleui.js)
+        if (V) _cbGroundBar(V, a);
     }
     if (_cbPinQ.length) { const y = u => { const p = V.screenNow(u.x, u.y, cardBattleLift(u.x, u.y)); return p ? p[1] : 0; }; _cbPinQ.sort((p, q) => y(p) - y(q)); for (const u of _cbPinQ) _cbPinLabel(V, u); _cbPinQ.length = 0; }   // (THE PINS' LABELS, far to near: a nearer one over a farther one, §2.96)
     ctx.restore(); return true;
@@ -1678,6 +1678,7 @@ function _cbAhead(V, x, y, ahead) { const F0 = _cbFloor(V, x, y); if (!F0) retur
 // AN ENEMY'S HEALTH, ON THE FLOOR IN FRONT OF IT (the 2D battle's, js/battleview.js battleFloorBar): what its numbers have brought it to as they land (_cbShown), the piece just lost pale; a number
 // landing shakes it a little
 function _cbFloorBar(V, a) {
+    if (typeof uniformOn === "function" && uniformOn()) { uniHeadBar(V, a); return; }   // (THE UNIFORM BATTLE SCREEN: a small health bar over it only, js/battleui.js)
     const F = _cbAhead(V, a.x, a.y, CARD_BATTLE.floorLook.ahead); if (!F || typeof battleFloorBar !== "function") return;
     const mx = a.maxHealth || 1, sh = _cbShown(a), f = Math.max(0, Math.min(1, sh.v / mx)), chip = Math.max(f, Math.min(1, sh.chip / mx)), S = _cbHp.get(a), j = S && S.hitAt ? _cbF() - S.hitAt : 1e9, K = typeof BATTLE_VIEW !== "undefined" ? BATTLE_VIEW.num.shake : 6;
     const I = _cb.idle, fade = I && I.a > 0 ? 1 - I.a : 1; if (fade < 0.02) return;   // (THE IDLE CAMERA down near the ground: the floor's bars go while it is in, lying flat they would be long smears)
