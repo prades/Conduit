@@ -1,6 +1,9 @@
 // THE UNIFORM BATTLE SCREEN (docs/UI-STYLE.md "The uniform battle screen"; the owner, 2026-12-25: "I like to have all of these different elements of the display to be in fitted little blocks [...]
 // It needs to be the same size", then drafts A to C by interview and "Start building it"). Built in steps behind ?uniform until every step is approved; without it nothing here runs.
-// STEP 1 (this file's first): your tile and your followers' blocks, in the squad's shelf (js/cardfan.js _cfPlate hands each plate here).
+// STEP 1: your tile and your followers' blocks, in the squad's shelf (js/cardfan.js _cfPlate hands each plate here).
+// STEP 2 (the owner of step 1, 2026-12-26: "Step one looks so good dude"): THE ENEMY'S SIDE, top right, the same blocks ("Mirror my side"): the robot's tile (its energy along its top edge, its
+//   forms still standing as bars beside its name, HAND and DECK, its Instinct's meter) and a block for each of its creatures, in place of its one large card (js/cardfan.js _cfRobPlate); and
+//   OVER AN ENEMY IN THE FIGHT "A small health bar only" (uniHeadBar, in place of the pins and their labels, js/cardbattle.js).
 //   A FOLLOWER'S BLOCK, 44 px tall, every one the same: its picture in a soft hexagon breaking out of the top left corner; its name; its die's face by name with a shorthand of symbols;
 //   a health bar; AN ENERGY METER on the bottom edge (five bars from none to its Ultimate's price; LOW ENERGY under its second attack's price, MEDIUM from there, HIGH at its Ultimate's,
 //   written faintly in the bar, no number: the owner's); what waits on it as a tab on the top edge. Its energy's gems, its class and its level are the pop-out's (step 5).
@@ -24,11 +27,11 @@ const UNI_SYM = { atk: '<path d="M2 10L9 3M6.5 2.5H9.5V5.5M2.5 7.5L4.5 9.5"/>', 
 const UNI_SHORT = { double: [["atk", "\u00d72"]], power: [["atk", "+"]], fumble: [["atk", "\u00d7\u00be", 1], ["heal", "\u221210%", 1]], coil: [["star", "CLASS"]], loosebrick: [["atk", "+40%"], ["def", "\u221225%", 1]], halfburied: [["def", "+20%"], ["move", "0", 1]], groundswell: [["move", ""], ["push", "1"]], newcourse: [["def", "+15%\u219145"]], standing: [["free", "STOPPED"]], carvedin: [["card", "\u22121"]], bitestep: [["atk", ""], ["move", "+1"]], kickleg: [["def", "1ST 0"], ["heal", "\u22128%", 1]], threeleg: [["move", "+1"], ["free", "SLOW"]], spinecage: [["def", "+25%"], ["atk", "BACK"]], clawcarapace: [["atk", ""], ["def", "BLOCK"]], regrow: [["heal", "+10%"]], jumpsgap: [["atk", "+1 30%"]], thinsout: [["def", "1ST 0"], ["atk", "\u221225%", 1]], landsahead: [["move", "ANY"]], banksfire: [["en", "+1 +1"]], visitor: [["atk", ""], ["el", "LAST"]], calm: [["hold", ""], ["en", "ULT \u22122"]], shutson: [["hold", "CATCH"]], roomdeeper: [["def", "MAX \u2155"], ["atk", "\u00d7\u00bd", 1]], draghouse: [["move", "1"], ["def", "BLOCK"]], shutlid: [["def", "+40%"], ["free", "STATUS"]], roomfortwo: [["def", "ALLY +40%"]], closedearly: [["card", "BLOCK 0"]], dentback: [["atk", "+\u00bc TAKEN"]], dentslide: [["def", "+25%"], ["push", "1"]], pours: [["move", "THROUGH"]], ripples: [["def", "\u2153 ON"]], ondisplay: [["atk", ""], ["el", "BEST"]], passeson: [["card", "\u22121 +ALLY"]], onetrack: [["atk", "+30% SAME"]], altitude: [["def", "NEAR 0"]], docks: [["move", "ALLY 5"]], reroute: [["def", "+10% /"], ["en", ""]], seenbefore: [["def", "\u00d7\u00bd AGAIN"]], nothingwasted: [["en", "BACK"]] };
 function uniShort(id) { return (UNI_SHORT[id] || []).map(t => '<span class="un-tok' + (t[2] ? " bad" : "") + '"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + UNI_SYM[t[0]] + "</svg>" + _cfEsc(t[1]) + "</span>").join(""); }
 // A FOLLOWER'S ENERGY, as the meter reads it: { n (it holds), sec, ult (its prices, its equip cards' cuts counted: js/cardfan.js _cfCubs), bars (of five), lv (0 LOW, 1 MEDIUM, 2 HIGH) }
-function uniEnergy(f) {
-    const n = f && typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).length : 0, K = typeof _cfCubs === "function" ? _cfCubs(f, n) : { sec: 0, ult: 0 }, ult = Math.max(1, K.ult || 0);
+function uniEnergy(f, foe) {
+    const n = !f ? 0 : foe ? (typeof circuitEnergyOf === "function" ? circuitEnergyOf(f).length : 0) : typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).length : 0, K = typeof _cfCubs === "function" ? _cfCubs(f, n) : { sec: 0, ult: 0 }, ult = Math.max(1, K.ult || 0);
     return { n, sec: K.sec, ult: K.ult, bars: Math.max(0, Math.min(5, Math.round(5 * n / ult))), lv: K.ult >= 1 && n >= K.ult ? 2 : (K.sec >= 1 ? n >= K.sec : n >= 1) ? 1 : 0 };
 }
-function uniMeterHTML(f) { const E = uniEnergy(f); let h = '<i class="un-em" data-lv="' + E.lv + '" style="--m:' + UNIFORM.meter[E.lv] + '">'; for (let i = 0; i < 5; i++) h += i < E.bars ? '<b class="on"></b>' : "<b></b>"; return h + "<span>" + UNIFORM.words[E.lv] + " ENERGY</span></i>"; }
+function uniMeterHTML(f, foe) { const E = uniEnergy(f, foe); let h = '<i class="un-em" data-lv="' + E.lv + '" style="--m:' + UNIFORM.meter[E.lv] + '">'; for (let i = 0; i < 5; i++) h += i < E.bars ? '<b class="on"></b>' : "<b></b>"; return h + "<span>" + UNIFORM.words[E.lv] + " ENERGY</span></i>"; }
 // a unit's picture for its block: whole, in the middle and as large as the others (js/diceroll.js _drPicture), drawn once and moved into each new plate
 const _uniPics = new Map();
 function _uniPic(f, tile) { const key = (f.id || f.name || "") + "|" + (f.evolved || "") + "|" + (f.element || "") + "|" + (tile || 0); let cv = _uniPics.get(key); if (!cv) { cv = typeof _drPicture === "function" ? _drPicture(f) : document.createElement("canvas"); cv.className = ""; _uniPics.set(key, cv); if (_uniPics.size > 24) _uniPics.delete(_uniPics.keys().next().value); } return cv; }
@@ -43,13 +46,17 @@ function uniPlate(c, ch, f) {
         c.innerHTML = h; const pic = c.querySelector(".un-pic"); if (pic) pic.appendChild(_cfThumb(f || {}, true, col, 0)); c._unKey = ""; return;
     }
     if (!f) { c.innerHTML = h + '<b class="un-nm">' + _cfEsc(name) + "</b>"; return; }
-    const hp = typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.max(0, Math.round(f.health || 0)), mx = Math.max(1, Math.round(f.maxHealth || 1)), k = Math.max(0, Math.min(1, hp / mx)), tone = k > CF_PLATE.mid ? "" : k > CF_PLATE.low ? " mid" : " low";
-    h += '<i class="un-stripe"></i><i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm">' + _cfEsc(name) + '</b><span class="un-die"></span><i class="un-hp' + tone + '" title="' + hp + " / " + mx + '"><u style="width:' + Math.round(k * 100) + '%"></u></i>' + uniMeterHTML(f);
     let tags = typeof cardBattleCharged === "function" ? cardBattleCharged(f) : [];   // (WHAT WAITS ON IT, as js/cardfan.js _cfPlate: its tile's order first, then the first two)
     if (ch.hasAttribute("data-ord")) tags = [{ tag: ch.getAttribute("data-ord"), line: null, ord: true }].concat(tags);
-    if (tags.length) h += '<i class="un-tab' + (tags[0].line ? " charged" : "") + (tags[0].ord ? " ord" : "") + '">' + _cfEsc(tags.slice(0, tags[0].ord ? 1 : 2).map(t => t.tag).join(" \u00b7 ")) + "</i>";
+    uniBlock(c, f, name, false, tags, ch.getAttribute("data-n") === "2" ? 2 : 0);
+}
+// A BLOCK'S BODY, the same for one of yours and for an enemy creature: its glass, its stripe, its picture, its name, its die, its health, its energy's meter, what waits on it
+function uniBlock(c, f, name, foe, tags, tile) {
+    const hp = typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.max(0, Math.round(f.health || 0)), mx = Math.max(1, Math.round(f.maxHealth || 1)), k = Math.max(0, Math.min(1, hp / mx)), tone = foe ? " foe" : k > CF_PLATE.mid ? "" : k > CF_PLATE.low ? " mid" : " low";
+    let h = '<i class="un-g"></i><i class="un-stripe"></i><i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm">' + _cfEsc(name) + '</b><span class="un-die"></span><i class="un-hp' + tone + '" title="' + hp + " / " + mx + '"><u style="width:' + Math.round(k * 100) + '%"></u></i>' + uniMeterHTML(f, foe);
+    if (tags && tags.length) h += '<i class="un-tab' + (tags[0].line ? " charged" : "") + (tags[0].ord ? " ord" : "") + '">' + _cfEsc(tags.slice(0, tags[0].ord ? 1 : 2).map(t => t.tag).join(" \u00b7 ")) + "</i>";
     c.innerHTML = h;
-    const pic = c.querySelector(".un-pic"); if (pic) pic.appendChild(_uniPic(f, ch.getAttribute("data-n") === "2" ? 2 : 0));
+    const pic = c.querySelector(".un-pic"); if (pic) pic.appendChild(_uniPic(f, tile || 0));
     const d = c.querySelector(".un-die"); if (d) {   // its die: the button the plate had (a tap inspects it, js/dicecore.js), its live face by name, the shorthand
         const chip = typeof diceChipButton === "function" ? diceChipButton(f, "cf-dice") : null; if (chip) { chip.classList.add("un-dice"); d.appendChild(chip); }
         const live = typeof diceLiveFaces === "function" ? diceLiveFaces(f)[0] : null;
@@ -57,18 +64,55 @@ function uniPlate(c, ch, f) {
             d.insertAdjacentHTML("beforeend", '<span class="un-fn" style="--c:' + (typeof diceFaceColor === "function" ? diceFaceColor(live.face, fam) : "#ffd97a") + '">' + _cfEsc(lab) + '</span><span class="un-sh">' + uniShort(live.face) + "</span>"); }
     }
 }
+// INSTINCT'S METER, yours or the robot's: a cell a level (INSTINCT.top), the next part-filled by its ticks, each cell a hotter colour; the word spelled across it
+function uniInst(M, level, ticks, on) {
+    const top = INSTINCT.top, lv = on ? Math.max(1, Math.min(top, level)) : 0, part = on && lv < top ? Math.max(0, Math.min(1, Math.floor(ticks) / INSTINCT.perLevel)) : 0, hot = i => "linear-gradient(90deg," + UNIFORM.hot[Math.max(0, i - 1)] + "," + UNIFORM.hot[Math.min(UNIFORM.hot.length - 1, i)] + ")";
+    let h = ""; for (let i = 0; i < top; i++) h += "<b>" + (i < lv ? '<u style="right:0;background:' + hot(i) + '"></u>' : i === lv && part > 0 ? '<u class="part" style="width:' + Math.round(part * 100) + "%;background:" + hot(i) + '"></u>' : "") + "</b>";
+    M.innerHTML = h + "<span>INSTINCT</span>"; M.setAttribute("data-lv", String(lv)); M.title = on ? "Instinct " + lv + (lv < top ? ", " + Math.floor(ticks) + " of " + INSTINCT.perLevel + " to the next" : ", the top") : "";
+}
+// THE ENEMY'S SIDE (step 2): made again only when what it shows changes (the robot's counts, each creature's health, energy, die and what waits on it)
+let _uniFoes = null;   // { el, key }
+function _uniFoeList() { return typeof _cb !== "undefined" && _cb && _cb.foes && typeof _cbFoeOk === "function" ? _cb.foes.filter(a => _cbFoeOk(a) && !a.showcase && !a.showcaseDummy) : []; }
+function uniFoes() {
+    const I = typeof _cfRobInfo === "function" ? _cfRobInfo() : null, fan = _cf.el;
+    if (!I) { if (_uniFoes && _uniFoes.el && _uniFoes.el.isConnected) _uniFoes.el.remove(); _uniFoes = null; return; }
+    const L = _uniFoeList(), en = a => typeof circuitEnergyOf === "function" ? circuitEnergyOf(a) : [], live = a => { const f = typeof diceLiveFaces === "function" ? diceLiveFaces(a)[0] : null; return f ? f.face : ""; }, wait = a => { try { return typeof cardBattleCharged === "function" ? cardBattleCharged(a) : []; } catch (e) { return []; } };
+    const key = _cfRobKey() + "|" + _cb.rob.en.hand.join("") + "|" + L.map(a => [_cbLogName(a), Math.round(a.health || 0), Math.round(a.maxHealth || 0), en(a).length, live(a), wait(a).map(t => t.tag).join("+")].join(":")).join("|") + "|" + (typeof innerWidth === "number" ? innerWidth : 0);
+    if (_uniFoes && _uniFoes.el.isConnected && _uniFoes.key === key) return;
+    if (_uniFoes && _uniFoes.el && _uniFoes.el.isConnected) _uniFoes.el.remove();
+    const col = document.createElement("div"); col.className = "un-col"; _uniFoes = { el: col, key };
+    // the robot's tile: as yours
+    const r = document.createElement("div"); r.className = "un un-rob"; r.style.setProperty("--k", I.col); const total = Math.max(I.forms, (_cb.foes || []).filter(a => !a.showcaseDummy).length), cap = Math.min(5, Math.max(I.cap || 0, _cb.rob.en.hand.length));
+    let h = '<i class="un-g"></i><i class="un-rbank">'; for (let i = 0; i < cap; i++) { const e = _cb.rob.en.hand[i]; h += e ? '<i class="on" style="--e:' + _cfBankCol(e) + '">' + _cfBankIcon(e, 13) + "</i>" : "<i></i>"; }
+    h += '<b class="un-cap"><b>' + (I.left === null || I.left === undefined ? "\u221e" : I.left) + '</b><small>LEFT</small></b></i><i class="un-hex"><i></i><b class="un-pic"></b></i><b class="un-nm">' + _cfEsc(I.name) + '</b><i class="un-segs foe" title="' + I.forms + ' forms standing">';
+    for (let i = 0; i < total; i++) h += i < I.forms ? '<b class="on"></b>' : "<b></b>";
+    h += '</i><i class="un-chipx" data-u="hand"><span><small>HAND</small><b>' + I.hand + '</b></span></i><i class="un-chipx" data-u="deck"><span><small>DECK</small><b>' + I.deck + '</b></span></i><i class="un-inst"></i>' + (I.dull ? '<i class="un-tab">DISCARDS ' + _cfEsc(I.dull) + "</i>" : "");
+    r.innerHTML = h; uniInst(r.querySelector(".un-inst"), I.level, I.ticks, true);
+    { const src = typeof _dlgRobotPic === "function" ? _dlgRobotPic(I.col, I.id) : null, pic = r.querySelector(".un-pic"); if (src && pic) { if (src.getContext) { const cv = document.createElement("canvas"); cv.width = src.width; cv.height = src.height; try { cv.getContext("2d").drawImage(src, 0, 0); } catch (e) {} pic.appendChild(cv); } else { const im = document.createElement("img"); im.alt = ""; im.src = src.src || String(src); pic.appendChild(im); } } }
+    col.appendChild(r);
+    for (const a of L) { const b = document.createElement("div"); b.className = "un un-foe"; b.style.setProperty("--k", a.element && a.element !== "none" && typeof energyColor === "function" ? energyColor(a.element) : "#ff8d7f"); uniBlock(b, a, _cbLogName(a), true, wait(a), 0); col.appendChild(b); }
+    fan.appendChild(col);
+    const t = Math.tan(UNIFORM.lean * Math.PI / 180), H = col.offsetHeight || 0; for (const c of col.children) c.style.setProperty("--lean", (H ? (c.offsetTop + c.offsetHeight / 2 - H) * t : 0).toFixed(1) + "px");   // (each lower block a step to the right, the last flush with the column's right)
+}
+// OVER AN ENEMY IN THE FIGHT: a small health bar only (the owner), leaning as the blocks do; the piece just lost pale for a moment (js/cardbattle.js _cbShown, asked once a frame)
+function uniHeadBar(V, a) {
+    const top = typeof V.top === "function" ? V.top(a) : 22, q = V.screenNow(a.x, a.y, cardBattleLift(a.x, a.y) + top); if (!q || !Number.isFinite(q[0]) || !Number.isFinite(q[1])) return;
+    const k = typeof innerWidth === "number" && innerWidth ? canvas.width / innerWidth : 1, w = 46 * k, hh = 6 * k, s = hh * Math.tan(UNIFORM.lean * Math.PI / 180), x0 = q[0] - w / 2, y0 = q[1] - 14 * k, mx = a.maxHealth || 1, sh = typeof _cbShown === "function" ? _cbShown(a) : { v: a.health, chip: a.health }, f = Math.max(0, Math.min(1, sh.v / mx)), c = Math.max(f, Math.min(1, sh.chip / mx));
+    const bar = (x, ww) => { ctx.beginPath(); ctx.moveTo(x - s / 2, y0); ctx.lineTo(x + ww - s / 2, y0); ctx.lineTo(x + ww + s / 2, y0 + hh); ctx.lineTo(x + s / 2, y0 + hh); ctx.closePath(); };
+    ctx.save(); ctx.globalAlpha = 1; ctx.lineJoin = "round"; bar(x0, w); ctx.fillStyle = "rgba(4,9,22,0.72)"; ctx.fill(); if (c > f) { bar(x0, w * c); ctx.fillStyle = "#ffe6dc"; ctx.fill(); } if (f > 0) { bar(x0, w * f); ctx.fillStyle = "#ff5a48"; ctx.fill(); }
+    bar(x0, w); ctx.lineWidth = 1.5 * k; ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.stroke(); ctx.restore();
+}
 // each frame the fan is synced (js/cardfan.js cardFanSync): the page's class, the soft hexagons' outlines (once), and your tile's counts and Instinct's meter when they change
 function uniSync() {
     if (typeof document === "undefined" || !document.body || !document.body.classList) return; const B = document.body, on = uniformOn();
     if (B.classList.contains("uni") !== on) { B.classList.toggle("uni", on); if (on && B.style && typeof B.style.setProperty === "function") { B.style.setProperty("--un-hx", uniSoftHex(54, 50, 7)); B.style.setProperty("--un-hxi", uniSoftHex(50, 46, 6)); B.style.setProperty("--un-hxb", uniSoftHex(78, 70, 9)); B.style.setProperty("--un-hxbi", uniSoftHex(74, 66, 8)); B.style.setProperty("--un-cell", uniSoftHex(24, 22, 3)); } }
     if (!on || typeof _cf === "undefined" || !_cf || !_cf.el || typeof _cf.el.querySelector !== "function") return;
+    try { uniFoes(); } catch (e) { /* the enemy's side: never the battle's fall */ }
     const you = _cf.el.querySelector(".cf-chip.un-you"); if (!you) return;
     const D = typeof cardBattleDeckState === "function" ? cardBattleDeckState() : null, I = typeof _cb !== "undefined" && _cb.inst && typeof instinctOn === "function" && instinctOn() ? _cb.inst : null, S = typeof cardBattleBank === "function" ? cardBattleBank() : null;
     const key = (D ? D.handN + "/" + D.left : "") + "|" + (I ? I.level + ":" + Math.floor(I.ticks) : "") + "|" + (S ? S.left : ""); if (you._unKey === key) return; you._unKey = key;
     const set = (u, v) => { const e = you.querySelector('.un-chipx[data-u="' + u + '"] b'); if (e) e.textContent = v; }; set("hand", D ? D.handN : 0); set("deck", D ? D.left : 0);
-    const M = you.querySelector(".un-inst"); if (M) { const top = INSTINCT.top, lv = I ? Math.max(1, Math.min(top, I.level)) : 0, part = I && lv < top ? Math.max(0, Math.min(1, Math.floor(I.ticks) / INSTINCT.perLevel)) : 0, hot = i => "linear-gradient(90deg," + UNIFORM.hot[Math.max(0, i - 1)] + "," + UNIFORM.hot[Math.min(UNIFORM.hot.length - 1, i)] + ")";
-        let h = ""; for (let i = 0; i < top; i++) h += "<b>" + (i < lv ? '<u style="right:0;background:' + hot(i) + '"></u>' : i === lv && part > 0 ? '<u class="part" style="width:' + Math.round(part * 100) + "%;background:" + hot(i) + '"></u>' : "") + "</b>";
-        M.innerHTML = h + "<span>INSTINCT</span>"; M.setAttribute("data-lv", String(lv)); M.title = I ? "Instinct " + lv + (lv < top ? ", " + Math.floor(I.ticks) + " of " + INSTINCT.perLevel + " to the next" : ", the top") : ""; }
+    const M = you.querySelector(".un-inst"); if (M) uniInst(M, I ? I.level : 0, I ? I.ticks : 0, !!I);
     const bank = typeof cardFanBank === "function" ? cardFanBank() : null;   // the bank's end cap: what the deck still holds (the deck is named once, on your tile's chip: the owner, "deck's written twice")
     if (bank && typeof bank.querySelector === "function") { let cap = bank.querySelector(".cbk-cap"); if (!cap) { cap = document.createElement("b"); cap.className = "cbk-cap"; bank.appendChild(cap); } cap.innerHTML = "<b>" + (S && S.left !== null && S.left !== undefined ? S.left : "\u221e") + "</b><small>LEFT</small>"; }
 }

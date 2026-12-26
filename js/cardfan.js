@@ -329,6 +329,7 @@ function _cfRobInfo() {
 function _cfRobKey() { const I = _cfRobInfo(); return I ? [I.name, I.hand, I.deck, I.bank, I.left, I.on.join(""), I.forms, I.draw, I.level, I.ticks, I.cap, I.handMax, I.dull || "", typeof _dlgRobotPic === "function" && _dlgRobotPic(I.col, I.id) ? "pic" : ""].join(":") : ""; }   // (pic: made again once its picture has loaded)
 function cardFanRobot() { return _cfRobInfo(); }   // (the tests read it)
 function _cfRobPlate() {
+    if (typeof uniformOn === "function" && uniformOn()) return null;   // (THE UNIFORM BATTLE SCREEN: the enemy's side is js/battleui.js uniFoes, its tile and a block a creature)
     const I = _cfRobInfo(); if (!I) return null;
     const d = document.createElement("div"); d.className = "cf-rob"; d.style.setProperty("--k", I.col);
     const per = typeof INSTINCT !== "undefined" ? INSTINCT.perLevel : 3, top = typeof INSTINCT !== "undefined" ? INSTINCT.top : 6;

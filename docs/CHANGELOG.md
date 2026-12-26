@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17va` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17ux`) · THE UNIFORM BATTLE SCREEN, STEP 2 (behind `?uniform`)
+- **The owner of step 1:** "Step one looks so good dude".
+- **Built, behind `?uniform` only:** the enemy's side top right in the same blocks as yours (the robot's tile, a block a creature), and a small health bar over each enemy in the fight in place of the pins and their labels. `UI-STYLE.md`. The players' game is as it was.
+- **Not verified:** on an iPad. Steps 3 to 6 not built.
+
 ### Build `2026-11-17uy` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17ux`) · THE UNIFORM BATTLE SCREEN, STEP 1 (behind `?uniform`)
 - **The ask** (the owner, 2026-12-25): "I like to have all of these different elements of the display to be in fitted little blocks [...] It needs to be the same size"; drafts A to C by interview, the one tile picked of four ("C"), then "Start building it".
 - **Built, behind `?uniform` only** (`js/battleui.js`): your tile (the bank along its top edge, INSTINCT's meter along its bottom) and your followers' blocks, all one size, the lean the other way. `UI-STYLE.md` "The uniform battle screen: the build". The players' game is as it was.

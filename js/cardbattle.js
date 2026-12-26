@@ -1611,7 +1611,7 @@ function cardBattleReticles() {
         if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
         const R = r + pulse, k = Math.max(8, R * 0.35);
         for (const [sx, sy] of _CB_CORNERS) { ctx.beginPath(); ctx.moveTo(x + sx * R, y + sy * (R - k)); ctx.lineTo(x + sx * R, y + sy * R); ctx.lineTo(x + sx * (R - k), y + sy * R); ctx.stroke(); }
-        if (V) _cbGroundBar(V, a);
+        if (V) { if (typeof uniformOn === "function" && uniformOn()) uniHeadBar(V, a); else _cbGroundBar(V, a); }   // (THE UNIFORM BATTLE SCREEN: a small health bar only, js/battleui.js)
     }
     if (_cbPinQ.length) { const y = u => { const p = V.screenNow(u.x, u.y, cardBattleLift(u.x, u.y)); return p ? p[1] : 0; }; _cbPinQ.sort((p, q) => y(p) - y(q)); for (const u of _cbPinQ) _cbPinLabel(V, u); _cbPinQ.length = 0; }   // (THE PINS' LABELS, far to near: a nearer one over a farther one, §2.96)
     ctx.restore(); return true;
@@ -1786,7 +1786,7 @@ function _cbPinLayout(V) {
 // (_cbShown: asked here once a frame, it eases). Null while the look is another or no battle shows.
 function cardBattlePins() {
     const V = typeof VIEW3D !== "undefined" && VIEW3D.view && typeof VIEW3D.view.screenNow === "function" ? VIEW3D.view : null;
-    if (CARD_BATTLE.look !== "pin" || !V || !cardBattleAiming() || _cb.phase === "black") { if (_cbPin.size) _cbPin.clear(); return null; }
+    if (CARD_BATTLE.look !== "pin" || !V || !cardBattleAiming() || _cb.phase === "black" || (typeof uniformOn === "function" && uniformOn())) { if (_cbPin.size) _cbPin.clear(); return null; }   // (THE UNIFORM BATTLE SCREEN: no pins, its creatures are in their blocks)
     const C = CARD_BATTLE.pin, f0 = _cbF(), out = [];
     for (const a of _cb.foes) {
         if (!_cbFoeOk(a) || a.showcase || a.showcaseDummy || !Number.isFinite(a.x) || !Number.isFinite(a.y)) continue;   // (THE CATALOG'S STAGE: none on its two, js/showcase.js)
@@ -2711,7 +2711,8 @@ function _cbIdleOpen() {
     const sq = box("#cbFan .cf-squad"), top = box("#cbScreen .cb-inst") || box("#cbScreen .cb-turn");
     let foot = H * 0.66; const low = typeof cardFanLow === "function" && cardFanLow();
     if (!low && typeof document !== "undefined" && document.querySelectorAll) { let m = Infinity; for (const c of document.querySelectorAll("#cbFan .cf-card:not(.cf-up):not(.lifted)")) { const b = c.getBoundingClientRect(); if (b.height) m = Math.min(m, b.top); } if (m < Infinity) foot = (m - oy) * k; }
-    const L = sq ? (sq.right - ox) * k + 12 : W * 0.2, R = W - 12 * k, T = top ? (top.bottom - oy) * k + 10 : H * 0.1;
+    const fo = box("#cbFan .un-col");   // (THE UNIFORM BATTLE SCREEN: the enemy's column, top right; the fight between the two)
+    const L = sq ? (sq.right - ox) * k + 12 : W * 0.2, R = fo ? (fo.left - ox) * k - 12 : W - 12 * k, T = top ? (top.bottom - oy) * k + 10 : H * 0.1;
     const out = R - L > W * 0.25 && foot - T > H * 0.2 ? [L, T, R, foot] : [W * 0.2, H * 0.1, W * 0.8, H * 0.66];
     if (!low) _cb.openAt = { t: f0, r: out };
     return out;
