@@ -10,6 +10,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Players' game:** nothing of it can be had; ROCK is still only in the test chamber (`?testchamber`).
 - **Provisional, the agent's:** the names, the energy costs (2 and 5) and every number the owner did not give; the looks; the last AMBERLASH of a side in sight cannot hide.
 - **Gap:** a robot's AMBERLASH never pulls a friend of its own.
+- **The full run on the stamped `vq`** (147 suites, 13.7 min): all passing but `party`'s "a posted follower sent at a creature". Run twice each on this build and on `vl`: 2 of 2 and 1 of 2 failed, so it was there before; why it misses is not found.
 - **Verified:** the full run (147 suites, 13.9 min) before the stamp: five suites failing. Four (`view3d`, `balance`, `cardbattle`, `moves`) had lists of the forms and moves to bring up to date and one real miss (the INFO page did not give the new moves' WIND-UP; it does now), each rerun and passing since, the 3D view's ROCK section by itself; and `party`'s "a posted follower sent at a creature", the known random one (run twice more on the same code: once passed, once failed). Each move looked at in the real 3D test chamber in Chromium at 1180 x 820, and 24 whole rounds played by a script there with no error, no stuck round and no two on one hex. **Not played by a person; not seen on an iPad.**
 
 ### Build `2026-11-17vl` · branch `claude/element-chart` (over main's `2026-11-17vc`) · THE ROCK LINE AND EVERY CARD IN THE TEST CHAMBER
