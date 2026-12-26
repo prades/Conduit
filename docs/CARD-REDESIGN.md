@@ -122,8 +122,8 @@ METAL and LIGHT have no followers yet: left out.
 ## 4. The order
 The companies' effects and challenges (§5) first, the owner's pick; then the cards, one element at a time, each approved by the owner before it is built.
 
-## 5. The agent's DRAFT of both parts, for the owner to pick from (nothing decided)
-### 5.1 On the cards: several of one company's cards in the same battle
+## 5. The companies: effects on their cards, and challenges
+### 5.1 On the cards: several of one company's cards in the same battle (**decided** 2026-12-26 by question boxes; every number open)
 From the second on, each is a little stronger (10% to try first). The **2nd** also does an extra; the **4th** does the big one, once a battle.
 
 | Company | The 2nd card | The 4th card |
@@ -132,10 +132,13 @@ From the second on, each is a little stronger (10% to try first). The **2nd** al
 | MOTHERWALL | the guard covers one ally beside it too | you place a wall three hexes long; it stands 2 rounds |
 | MOREWATT! | the card works on a second follower too, free | everything costs 1 less next round |
 | KELVIN+CROSS | the attack cannot miss or be blocked | an enemy that hit leaves under a fifth of its health is knocked out |
-| HONEYBANE | a poison card heals your most hurt follower too; a heal poisons the nearest enemy too | all the poison left on every enemy lands at once, and your squad heals by as much |
-| ELSEWHERE | a copy of the follower is left where it stood; the first attack on it hits the copy | your whole squad moves to any free hexes, free |
+| HONEYBANE (OVERDOSE) | its poison or its healing lasts one round longer | the worst-poisoned enemy spreads its poison to every other enemy |
+| ELSEWHERE (VANISH) | the follower disappears and cannot be targeted for the rest of the round | one enemy is sent off the field for a round, then comes back |
+
+Passed over: HONEYBANE healing with its poison, and all poison landing at once; its IMMUNITY and WITHDRAWAL; ELSEWHERE's decoy and squad move; its SWITCHEROO and OPEN DOOR. *To settle when built: the last enemy standing sent off the field must not end the battle; what a vanished follower does to an area attack.*
 
 ### 5.2 Outside the cards: challenges, reputation, shards
+**Decided:** a higher reputation gives **lower prices** on that company's cards and packs, besides the challenges' shards; reputation is **never lost**, there are no rivals. (Passed over: cards only that company sells, its look on the cube, shards alone.) The challenges below are the agent's examples.
 A company posts small challenges about what it cares about; one done pays shards and raises your reputation with it. Examples, every number open:
 
 | Company | Cares about | For example |
@@ -148,7 +151,7 @@ A company posts small challenges about what it cares about; one done pays shards
 | ELSEWHERE | moving | push an enemy into another |
 
 **The sponsor's part, proposed:** a deck's sponsor is the company whose challenges it works on, with at least **8** of its cards in the deck (the starters hold 9 to 12 of one company already: SPARK of GRUDGE HEAVY, SHELL of MOTHERWALL, SHIFT of ELSEWHERE). The effects on the cards (§5.1) work for any company, sponsored or not.
-**Open:** what a higher reputation gives besides shards (a company's own cards for sale, a discount, its look on your cube); how many levels; whether a rival's reputation falls.
+**Open:** how many levels, how much cheaper, the challenges themselves.
 
 ### 5.3 The rest
 **OFFBRAND's four cards, proposed:** SURE THING to KELVIN+CROSS; ALL-NIGHTER and CASH OUT to MOREWATT!; HOUSE RULES to MOTHERWALL. They stay the casino's banned cards. Its five gear cards: to sort.
