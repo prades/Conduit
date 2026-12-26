@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17vm` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · AN ENERGY SET IN THE HAND (behind `?uniform`)
+- **The owner:** "Yes, add an energy bracket".
+- **Built, behind `?uniform` only:** a card in the hand for each energy in the bank, under an ENERGY bracket at the hand's end, dragged onto a follower as the bank's gems are; the bank stays. A look only: no rule changed. `UI-STYLE.md`. The players' game is as it was.
+- **Not verified:** on an iPad; a full bank (the hand then holds many cards).
+
 ### Build `2026-11-17vl` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE ROSTER AWAY FOR A FOLLOWER'S CARD; THE HAND IN SETS (behind `?uniform`)
 - **The owner:** "I wanted to hide the roster whenever you open up the card. So actually keep the HP there"; "you still need to have more fitted together elements within it"; "have your hand divvied up into sections like attacks, modify, energy, and whatever else [...] a little faint little bracket above the cards in your hand [...] whenever you click the bracket it expands to have just the cards within that set".
 - **Built, behind `?uniform` only:** a picked follower's card stands in the roster's place, your tile lifted over it, its pieces joined into strips and bars; the hand's cards together by kind under faint brackets, a bracket tapped showing only its set. `UI-STYLE.md`. The players' game is as it was.

@@ -393,9 +393,9 @@ function _cfBuild(html) {
     const its = who && !you && typeof _cbAlive === "function" && _cbAlive(who) ? who : null, mine = its && typeof cardBattleCards === "function" ? cardBattleCards(its) : null, live = its ? (_cb.foes || []).filter(_cbFoeOk) : null;   // (a follower's TACTIC CARDS: the hand's it can play now; never an energy card, the owner: "they don't have energy cards in their hand")
     let none = false;
     const doHand = () => { for (const s of C.querySelectorAll(".cb-enh .cb-card")) {
-        if (s.dataset.kind === "energy") continue;   // (ENERGY FROM INSTINCT, 2026-12-20: the energy is the bank's at the top left, _cfBank; no energy card in the hand)
+        const enr = s.dataset.kind === "energy"; if (enr && (!uniOn || s.hasAttribute("data-dull") || (its && typeof _cbConduitOk === "function" && !_cbConduitOk(its)))) continue;   // (ENERGY FROM INSTINCT, 2026-12-20: the energy is the bank's at the top left, _cfBank; no energy card in the hand. THE UNIFORM BATTLE SCREEN: the bank's energy stands in the hand too, its own set, js/battleui.js; the owner, 2026-12-26: "Yes, add an energy bracket")
         const dull = s.hasAttribute("data-dull");   // (THE DISCARD: a dulled card is shown in every column, to be undone)
-        if (its && !dull && !_cfMayPlay(its, s.dataset.kind, s.dataset.id || null, live, mine)) continue;
+        if (its && !dull && !enr && !_cfMayPlay(its, s.dataset.kind, s.dataset.id || null, live, mine)) continue;
         const o = _cfCardOf(s.dataset.kind, s.dataset.id), d = s.cloneNode(!o); d.classList.add("cf-card", "cf-hand"); d._cfKey = "h|" + s.dataset.kind + "|" + (s.dataset.id || "") + "|" + i++;
         if (o && typeof _cdCard === "function") d.appendChild(_cdCard(o, "")); else d.classList.add("cf-plain");
         const st = s.querySelector("small"); if (st && o && !/^(FREE|READY|\d+ ENERGY)$/.test(String(st.textContent).trim())) d.appendChild(_cfTab(st.textContent));   // (a long tab in a smaller face, so it is not cut)

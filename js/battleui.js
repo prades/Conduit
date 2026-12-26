@@ -268,15 +268,17 @@ function uniHandBounds() {
 // within that set."): the hand's cards stand together by kind, a faint bracket with the kind's name over each run of them, only for the kinds in the hand. A bracket tapped: the hand is only
 // that set's cards, with the room to stand apart; the other sets are small names over it, a tap on one opens it instead; the open bracket tapped again: the whole hand. The kinds are the game's
 // own: a follower's ATTACKS (its basic, second and Ultimate), its MOVE and BLOCK, the cube's CLASS cards, and a tactic card's type (MODIFY, ACTION, ACT TWICE, TEAM, RESONANCE: js/decks.js
-// tacticType). No energy set: the energy is the bank's, not the hand's (2026-12-20). The sets' order and the names MOVE · BLOCK and CLASS are the agent's, PROVISIONAL.
-const UNI_SETS = ["attack", "order", "option", "modify", "action", "twice", "team", "resonance", "other"];
+// tacticType). AND ENERGY (the owner, 2026-12-26, asked whether to show the bank's energy as cards in the hand again: "Yes, add an energy bracket"): a card for each energy in the bank, the
+// game's own energy cards (js/cardbattle.js, hidden from the fan since 2026-12-20), dragged onto a follower as the bank's are; the bank on your tile stays. The sets' order and the names
+// MOVE · BLOCK and CLASS are the agent's, PROVISIONAL.
+const UNI_SETS = ["attack", "order", "option", "modify", "action", "twice", "team", "resonance", "energy", "other"];
 let _uniHandCat = null, _uniHandWho = null;
 function uniHandCatOf(c) {
     const k = c.dataset ? c.dataset.kind || "" : ""; if (c.classList.contains("cf-own")) return k === "basic" || k === "move" || k === "ult" ? "attack" : k === "option" ? "option" : "order";
-    const t = k === "chance" && typeof tacticType === "function" ? tacticType(c.dataset.id) : k === "team" ? "team" : k === "block" ? "modify" : null; return t && UNI_SETS.indexOf(t) >= 0 ? t : "other";
+    if (k === "energy") return "energy"; const t = k === "chance" && typeof tacticType === "function" ? tacticType(c.dataset.id) : k === "team" ? "team" : k === "block" ? "modify" : null; return t && UNI_SETS.indexOf(t) >= 0 ? t : "other";
 }
 function _uniSetName(key, cards) {
-    if (key === "attack") return "ATTACKS"; if (key === "option") return "CLASS"; if (key === "other") return "OTHER";
+    if (key === "attack") return "ATTACKS"; if (key === "option") return "CLASS"; if (key === "other") return "OTHER"; if (key === "energy") return "ENERGY";
     if (key === "order") { const ks = cards.map(c => c.dataset.kind), mv = ks.indexOf("walk") >= 0, bl = ks.some(x => x !== "walk"); return mv && bl ? "MOVE \u00b7 BLOCK" : mv ? "MOVE" : "BLOCK"; }
     return typeof TACTIC_TYPE_WORDS !== "undefined" && TACTIC_TYPE_WORDS[key] ? TACTIC_TYPE_WORDS[key] : key.toUpperCase();
 }
