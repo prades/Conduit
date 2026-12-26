@@ -31599,7 +31599,7 @@ function _cbPeekDom(E, L, full) {
     const P = E.peek;
     if (!P)
         return;
-    const on = typeof glassOn === "function" && glassOn() && !full && (L.length > 0 || uni), last = on ? L.slice(-CB_LOG.peek) : [];
+    const on = typeof glassOn === "function" && glassOn() && (!full || uni) && (L.length > 0 || uni), last = on ? L.slice(-CB_LOG.peek) : [];
     const sig = on ? (uni ? "uni\n" : "") + last.map(e => e.kind + ":" + (e.bad ? 1 : 0) + ":" + e.text).join("\n") : "";
     if (E.peekSig === sig)
         return;
@@ -48357,11 +48357,21 @@ function _uniLogFill(box) {
     box.appendChild(b);
     W.scrollTop = 1e9;
 }
-function uniLogToggle(ev) { if (ev) {
-    ev.preventDefault();
-    ev.stopPropagation();
-} if (!uniformOn())
-    return; const E = typeof _cbEls !== "undefined" ? _cbEls : null; uniPop("log", E && E.peek, _uniLogFill); }
+function uniLogToggle(ev) {
+    if (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+    }
+    if (!uniformOn())
+        return;
+    const E = typeof _cbEls !== "undefined" ? _cbEls : null;
+    if (typeof cardBattleLogFull === "function" && cardBattleLogFull()) {
+        uniPopClose();
+        cardBattleLogShow("close");
+        return;
+    }
+    uniPop("log", E && E.peek, _uniLogFill);
+}
 function uniSync() {
     if (typeof document === "undefined" || !document.body || !document.body.classList)
         return;
@@ -48390,6 +48400,8 @@ function uniSync() {
             P.setAttribute("role", "button");
             P.setAttribute("aria-label", "Battle log");
         }
+        if (P && P.classList)
+            P.classList.toggle("open", (!!_uniPop && _uniPop.kind === "log") || (typeof cardBattleLogFull === "function" && cardBattleLogFull()));
         if (_uniPop && _uniPop.el.isConnected) {
             if (typeof cardBattleActive === "function" && !cardBattleActive())
                 uniPopClose();

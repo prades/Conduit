@@ -184,7 +184,14 @@ function _uniLogFill(box) {
     const b = document.createElement("button"); b.type = "button"; b.className = "un-popbtn"; b.textContent = "FULL LOG"; b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); uniPopClose(); if (typeof cardBattleLogShow === "function") cardBattleLogShow("full"); });
     box.appendChild(W); box.appendChild(b); W.scrollTop = 1e9;
 }
-function uniLogToggle(ev) { if (ev) { ev.preventDefault(); ev.stopPropagation(); } if (!uniformOn()) return; const E = typeof _cbEls !== "undefined" ? _cbEls : null; uniPop("log", E && E.peek, _uniLogFill); }
+// BATTLE LOG'S BLOCK IS THE HEADLINER OF ITS WINDOW (the owner, 2026-12-26, of the whole log as a panel of its own: "it kind of looks out of place with just different, like, layout. Make the
+// battle log like a headliner of that whole card window"): the block stays on top, and the log hangs from under it as one piece, its small window or the whole log; a tap on the block opens the
+// small one, FULL LOG lengthens it, and a tap on the block again closes whichever is open
+function uniLogToggle(ev) {
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); } if (!uniformOn()) return; const E = typeof _cbEls !== "undefined" ? _cbEls : null;
+    if (typeof cardBattleLogFull === "function" && cardBattleLogFull()) { uniPopClose(); cardBattleLogShow("close"); return; }
+    uniPop("log", E && E.peek, _uniLogFill);
+}
 // each frame the fan is synced (js/cardfan.js cardFanSync): the page's class, the soft hexagons' outlines (once), and your tile's counts and Instinct's meter when they change
 function uniSync() {
     if (typeof document === "undefined" || !document.body || !document.body.classList) return; const B = document.body, on = uniformOn();
@@ -192,6 +199,7 @@ function uniSync() {
     if (!on || typeof _cf === "undefined" || !_cf || !_cf.el || typeof _cf.el.querySelector !== "function") return;
     try { uniFoes(); } catch (e) { /* the enemy's side: never the battle's fall */ }
     { const E = typeof _cbEls !== "undefined" ? _cbEls : null, P = E && E.peek; if (P && !P._uni && typeof P.addEventListener === "function") { P._uni = true; P.addEventListener("click", uniLogToggle); P.setAttribute("role", "button"); P.setAttribute("aria-label", "Battle log"); }   // (BATTLE LOG's block takes a tap)
+      if (P && P.classList) P.classList.toggle("open", (!!_uniPop && _uniPop.kind === "log") || (typeof cardBattleLogFull === "function" && cardBattleLogFull()));   // (its arrow turns while its window is open)
       if (_uniPop && _uniPop.el.isConnected) { if (typeof cardBattleActive === "function" && !cardBattleActive()) uniPopClose(); else _uniPop.fill(_uniPop.el.querySelector(".un-popin"), false); } }
     const you = _cf.el.querySelector(".cf-chip.un-you"); if (!you) return;
     const D = typeof cardBattleDeckState === "function" ? cardBattleDeckState() : null, I = typeof _cb !== "undefined" && _cb.inst && typeof instinctOn === "function" && instinctOn() ? _cb.inst : null, S = typeof cardBattleBank === "function" ? cardBattleBank() : null;
