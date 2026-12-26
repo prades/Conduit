@@ -11,7 +11,7 @@
 // The companies' names, their lines and which company makes which card are the agent's, provisional (the owner approved the direction).
 const CARD_MAKERS = {   // name: as it signs its cards; does: what its cards do; say: its line (on a card with room for it); size and room: its name's biggest letters and the width they have (px, of 225); ls: their spacing (em); light: dark words on a light panel; k: its own colour for a key word; W: its letters' widths (thousandths of their size, in CARD_MAKER_CHARS' order)
     grudge: { name: "GRUDGE HEAVY", does: "HITS HARD", say: "Built angry.", size: 23, room: 197, ls: 0, k: "#ff9a5c", col: "#ff4a12",
-        deck: "breakthrough heavy_blow guard_break quick_step tag_team charge inferno_lash flashpoint raw_power on_a_roll adrenaline quake planted_feet hair_trigger for_the_fallen shoulder_to_shoulder backlash temper res_ember_forge",
+        deck: "breakthrough heavy_blow guard_break quick_step tag_team charge inferno_lash flashpoint feed_the_fire nothing_left_to_lose raw_power on_a_roll quake planted_feet hair_trigger for_the_fallen shoulder_to_shoulder backlash temper res_ember_forge",
         gear: "ember_plating furnace_heart cinderbrand impact_studs bedrock_matrix repulsor_pulse stinger_tendril seared_charge pressure_spur faultline_talon rupture_fang berserk shatter sapper glass_cannon",
         W: [260,363,300,540,379,660,402,614,610,654,628,662,576,676,662,687,670,568,680,616,576,660,716,330,425,683,541,885,716,698,645,698,674,612,581,690,663,996,678,633,618] },
     motherwall: { name: "motherwall", does: "GUARDS", say: "Stay behind us.", size: 16.5, room: 187, ls: -0.04, light: true, k: "#0a7f8a", col: "#12a5a8",

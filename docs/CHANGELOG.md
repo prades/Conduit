@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### Build `2026-11-17wm` · branch `claude/element-chart` (over main's `2026-11-17wj`) · GOO PROXY, THE LENS, AND A DRONE
+### Build `2026-11-17wm` · branch `claude/element-chart` (over main's `2026-11-17wk`) · GOO PROXY, THE LENS, AND A DRONE
 - **The ask** (the owner): "Take a stab at the Goo proxy."; "Check to see what types of species we need."; "I want to look like it's refracting a crystal that can't be seen. It's like another dimension."; "he needs to have a little bit more to him. To his character"; by question box "GOO PROXY: 1, the Lens" and "GOO PROXY: DRONE"; of four characters, "4": "That one looks super cool."
 - **Changed, its look** (`design/evolutions/forms48.js` No. 963, in place of the frog, No. 853; `GOO-PROXY-LENS.md`): a black ring that is a window on another place, its ball of goo and diamond eye inside a crystal never drawn, seen only by what it bends; three little windows float with it, the same eye in each. Its 2D sheet, its goo copy's sheet, its Bible, Ultimate and catalog pictures made again.
 - **Changed, its motions** (`view3d/attacks_flux.js`; the agent's, provisional): it tilts and spins, no longer squashes; PROXY SWARM's copies are its lens in violet goo without the little ones.
@@ -12,6 +12,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Tests changed:** `cards`, `dicecore` (the species' counts), `fx3d`, `damage` (words), `series2` (they used it as a jelly, or as the frog).
 - **Verified:** CHECKS
 - **Open:** its attack card picture still shows the frog; its speed on a real iPad (`OPEN-QUESTIONS.md`).
+
+### Build `2026-11-17wk` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17wj`) · FIRE CARDS, REDONE: BURN, AND THREE WAYS TO PLAY ONE
+- **The owner:** "build Fire", of the agent's list (`CARD-REDESIGN.md` §6.1).
+- **Three ways to play a Fire card**, picked on three buttons beside the card you tap: NORMAL (to the discard pile), CHEAP (1 energy less, burned), OVERLOADED (full price, stronger, burned). A burned card is gone until the next battle; the number of them stands on DISC, and a tap there lists them.
+- **FLASHPOINT** also burns a card off the top of the enemy's deck for each enemy on fire. **New:** FEED THE FIRE (burn a card of your hand for a harder hit) and NOTHING LEFT TO LOSE (harder for each card you have burned), both GRUDGE HEAVY's with pictures of their own, in the shop and the packs. **Out:** ADRENALINE, its copies paid back in shards.
+- **The robots** play by the same rules; the Fire Carrier has the new cards from its second stage.
+- **The agent's, PROVISIONAL:** how much stronger OVERLOADED is on each card, the buttons' look and words, which way a robot picks, the Fire Carrier's decks.
+- **Known:** nothing brings cards back from the discard pile yet, so burning costs little today.
+- **Verified:** the full run (150 suites, 18.6 min): 149 passing, one failing (`cardface`: FLASHPOINT's words a line too long for its face); the words shortened and the suites they touch run again, all passing. The buttons, FEED THE FIRE and the burned cards seen in Chromium at 1180 x 820 and 820 x 1180. **Not verified:** on an iPad; a whole battle played by a person.
 
 ### Build `2026-11-17wj` · branch `claude/element-chart` (over main's `2026-11-17wh`) · SUDS A SUBMARINE, DIVEPOD A TURTLE
 - **The ask** (the owner, 2026-12-26): "suds is the scariest thing I've ever seen in my life [...] he needs to look like something from Magic School Bus, like a cool submarine"; "fix Dive Pod. Dive Pod needs a new, cuter look".

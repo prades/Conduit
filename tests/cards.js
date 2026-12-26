@@ -250,7 +250,7 @@ function measure(w, h, query, seed) {
     await check('the counts (QUILLSTONE a GOLEM since 2026-12-25, the GOO PROXY a DRONE since 2026-12-26): spine-legged 5 (the Crustacean renamed, with the Electro Skink, the Blight Spider and BLOOM\'s coral crab), mollusk 5 (with BLOOM\'s SUNDEW, build 2026-11-08k, and the MANTA RAY, build 2026-11-17df), elemental 6 (with BLOOM\'s THORNWHIP, build 2026-11-08j), drone 5 (with the GOO PROXY and the Static Orb), jelly 3', () => {
         const n = {}; for (const v of Object.values(CHART)) n[v] = (n[v] || 0) + 1;
         const so = o => JSON.stringify(Object.keys(o).sort().reduce((m, k) => (m[k] = o[k], m), {}));   // (in a fixed order: the QUILLSTONE, first in the chart, is a GOLEM since 2026-12-25)
-        same(so(n), so({ spinelegged: 5, drone: 4, jelly: 4, elemental: 5, mollusk: 6, golem: 7 }), 'the chart\'s counts');   // (with the water line's: the Hydra Stone Elemental, the Tidestrider Spine-legged, the Divepod Drone; and the GROUND line's: DUSTJAW a Mollusk, ADOBE Elemental, DUST FEELER Spine-legged)
+        same(so(n), so({ spinelegged: 5, drone: 5, jelly: 3, elemental: 5, mollusk: 6, golem: 7 }), 'the chart\'s counts');   // (with the water line's: the Hydra Stone Elemental, the Tidestrider Spine-legged, the Divepod Drone; and the GROUND line's: DUSTJAW a Mollusk, ADOBE Elemental, DUST FEELER Spine-legged)
     });
     await check('an egg has no subclass until it evolves; a follower evolved into a retired form has none; a clone, and nobody, have none', () => {
         const r = J(`(function(){ __fresh(0); const egg = __mk('fire', 'brawler'), old = __mk('fire', 'brawler'); old.evolved = 'bloom'; const q = __form(__mk('fire', 'brawler'), 'quillstone');

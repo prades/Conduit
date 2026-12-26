@@ -52,7 +52,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const mismatch = J(`Object.entries(EQUIP_FORM_SUBCLASS).filter(([id, sub]) => DICE_FORM_FAMILY[id] !== (sub === 'spinelegged' ? 'spineleg' : sub)).map(([id]) => id)`);
         same(mismatch.join(), '', 'dice mapping follows real species table: ' + mismatch.join());
         const counts = J(`Object.values(EQUIP_FORM_SUBCLASS).reduce((n, s) => (n[s] = (n[s] || 0) + 1, n), {})`);
-        const so = o => JSON.stringify(Object.keys(o).sort().reduce((m, k) => (m[k] = o[k], m), {})); same(so(counts), so({ spinelegged: 5, drone: 4, jelly: 4, elemental: 5, mollusk: 6, golem: 7 }), 'species counts (Quillstone golem since 2026-12-25; Goo Proxy drone since 2026-12-26; GRINDSTONE, AMBERLASH and CAPSTONE, 2026-12-26)');
+        const so = o => JSON.stringify(Object.keys(o).sort().reduce((m, k) => (m[k] = o[k], m), {})); same(so(counts), so({ spinelegged: 5, drone: 5, jelly: 3, elemental: 5, mollusk: 6, golem: 7 }), 'species counts (Quillstone golem since 2026-12-25; Goo Proxy drone since 2026-12-26; GRINDSTONE, AMBERLASH and CAPSTONE, 2026-12-26)');
         for (const id of ['staticorb','rimestar','divepod','thermite']) {
             same(run(`equipSubclassOf({ evolved: '${id}' })`), 'drone', id + ' is drone');
             same(run(`diceCoreOf({ evolved: '${id}' }).family`), 'drone', id + ' drone d12'); }
