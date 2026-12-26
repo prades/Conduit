@@ -372,6 +372,34 @@ const SAMPLES = {
     tone: { sky: '#010a09', hz: ['rgba(4,38,31,0)', 'rgba(6,60,50,0.85)', '#04261f'], hot: '215,255,246', halo: 'rgba(0,8,6,1)', chip: ['#3a6a60', '#14302a', '#020a08', 'rgba(25,230,193,0.35)'], vig: 'rgba(1,10,9,0.65)', foot: ['rgba(1,10,9,0)', 'rgba(1,10,9,0.7)'], dim: 0.55, glow: 0.2, edge: [2, 1.0, '#e0fff8'] },   // (the reactor dimmed hard, a white edge: its see-through glass and jelly on the teal reactor)
     rough: { scuffs: 10, scrapes: 2, singles: 10, longs: 1, grain: 6, specks: 0.0015, edgeSpecks: 0.008, dust: 25, chips: 14 },
   },
+  // ---------- FOLLOWERS, ROUND 9: THE ROCK LINE (the owner, 2026-12-26: "Draw the attack cards for all three and show me first"), each in its role's approved style, drafts to approve ----------
+  // GRINDSTONE (No. 959) with BREATHE IN: the camera is what it is dragging in: its mouth gapes at the lens, the air, dust and stones streaming into it (P.breath), and the glass breaks at its teeth.
+  grindstone_breathein: {
+    style: 'brawler', form: 959, color: '#ffb74a', rim: '#ffc870', fx: '#ffb74a', world: 'rock', seed: 959,
+    pose: { t: 0.5, act: 1 }, yaw: 0, hit: [0.5, 0.41], glass: 'slabs', pieces: 'clear', powder: 0, clear: [[225, 245, 120]],
+    breath: { at: [0.5, 0.41], lines: 90, stones: 26 },
+    lights: { hemi: [0x8fa4bd, 0x0a0c10, 0.4], key: [0xdfe8ff, 0.7], rim: 0.9, back: 0.7, low: [0xff9a2a, 0.7, 0, 0.3, 1.6] },
+    cam: { pos: [0.1, 0.8, 5.5], look: [0.17, 0.24, 0.3], fov: 44, roll: -0.22 },
+    tone: { sky: '#0a0d12', hz: ['rgba(26,32,40,0)', 'rgba(44,42,40,0.85)', '#1a1f26'], hot: '255,220,160', halo: 'rgba(4,5,8,1)', chip: ['#9aa7b6', '#4a5562', '#161b22', 'rgba(20,26,34,0.45)'], vig: 'rgba(4,5,8,0.65)', foot: ['rgba(5,7,10,0)', 'rgba(5,7,10,0.7)'], glow: 0.3 },
+    rough: { scuffs: 10, scrapes: 2, singles: 10, longs: 1, grain: 6, specks: 0.0015, edgeSpecks: 0.008, dust: 25, chips: 14 },
+  },
+  // CAPSTONE (No. 960) with RING OF STONES: charged with amber, its crystal blazing, the stones turning round it, the nearest at the lens (P.stones: [angle, radius, height, size]).
+  capstone_stonering: {
+    style: 'rock', form: 960, color: '#ffb74a', rim: '#ffc870', fx: '#ffb74a', world: 'rock', seed: 960,
+    pose: { t: 0.5, act: 0.15 }, yaw: 0.2,
+    lights: { hemi: [0x8fa4bd, 0x0a0c10, 0.45], key: [0xdfe8ff, 0.7], rim: 1.3, back: 1.0, low: [0xff9a2a, 0.9, 0.3, 1.2, 2.6] },
+    cam: { pos: [1.3, 3.2, 9.6], look: [0.2, 0.36, 0], fov: 36, roll: -0.27 },
+    stones: { r: 1.95, y: 0.6, n: 17, size: 0.18, near: [[-0.86, -0.3, 3.0, 0.25], [0.88, 0.7, 3.6, 0.17]] },
+  },
+  // AMBERLASH (No. 961) with TONGUE GRAB: whole ring of crystals round it, "while they raise their claws or whatever they have": it has a tongue, raised high (P.lift: this render only).
+  amberlash_tonguegrab: {
+    style: 'tech', form: 961, color: '#ff9420', rim: '#ffc870', fx: '#ffb74a', world: 'rock', seed: 961, whole: true,
+    pose: { t: 0.5, act: 0.4 }, yaw: 0.35, lift: 1.15,
+    ring: { n: 12, r: 1.95, h: [0.3, 1.0], w: 0.13, dim: [0.45, 0.25] },
+    tone: { sky: '#0a0d12', hz: ['rgba(26,32,40,0)', 'rgba(44,42,40,0.85)', '#1a1f26'], halo: 'rgba(4,5,8,1)', white: '255,240,210', ringWhite: '#ffd890', star: '255,244,220', vig: 'rgba(4,5,8,0.6)', foot: ['rgba(5,7,10,0)', 'rgba(5,7,10,0.65)'], worldK: 0.8, ringGlow: [0.4, 0.15] },
+    lights: { hemi: [0x8fa4bd, 0x0a0c10, 0.4], key: [0xdfe8ff, 0.62], rim: 0.9, back: 0.7, low: [0xff9a2a, 0.9, 0.9, 0.9, 2.2] },
+    cam: { pos: [0.8, 2.2, 8.6], look: [0.13, 0.12, 0], fov: 38, roll: -0.18 },
+  },
   // ---------- FOLLOWERS, ROUND 6 (the owner, 2026-11-18: "We want spikes roll"; asked, of three choices, "Draw a new rolling picture": a new one for BLADE ROLL "showing him rolling with his
   // spikes out"; his approved ring picture, hammerslug_ring_r3, stays where it is, on SHELL GUARD) ----------
   // THE HAMMER SLUG (core Technician, No. 469) rolling with BLADE ROLL (docs/COMBAT.md: "it rolls up into a ball and rolls through them at a slow pace, slicing each as it reaches it"; while it
@@ -433,6 +461,7 @@ function BRAWLER(o) {
   for (let i = 0; i < 26; i++) { const a = R() * TAU, d = 20 + R() * 120; blob(g, HIT[0] + Math.cos(a) * d, HIT[1] + Math.sin(a) * d * 0.8, 18 + R() * 40, [[0, 'rgba(230,245,255,' + 0.16 * PW + ')'], [1, 'rgba(200,235,255,0)']]); }   // (the powder)
   g.restore();
   if (P.flame) FLAME_DASH({ g, W, H, R, cv, model, HIT, up, P, PI, TAU });
+  if (P.breath) BREATH_IN({ g, W, H, R, cv, model, HIT, up, P, PI, TAU });
   if (P.goo) GOO_SPLASH({ g, W, H, R, cv, model, HIT, up, P, PI, TAU });
   if (P.glitch) RIFT_GLITCH({ g, W, H, R, cv, model, HIT, up, P, PI, TAU, pr: o.pr });   // (followers round 3, RIFT IMPALE: it glitches back into being, a rift under it, the strike's flash)
   if (P.sting) STING_BURST({ g, W, H, R, cv, model, HIT, up, P, PI, TAU });   // (followers round 4, the Sundew: the flash, sparks, nectar and petals where its blade-leaf strikes)
@@ -1146,6 +1175,65 @@ function CORE_MAGE(o) {
   return { png: out.toDataURL('image/png'), info };
 }
 
+// ---------- A ROCK MAGE'S PICTURE (followers round 9, CAPSTONE; the Mage style as approved): the rock energy card's cavern behind, tilted; the follower CHARGED (an amber glow round it and inside it,
+// strongest at its crystal, thin sparks off its edges); its RING OF STONES turning round it, a streak of dust behind each; and at the very front the nearest stones, amber bolts leaping off the crystal to them.
+function ROCK_MAGE(o) {
+  const { W, H, R, cv, model, floorCv, stoneBack, stoneFront, stoneNear, pr, hzAt, slope, info, P, heart, gemAt } = o, PI = Math.PI, TAU = 2 * PI, Q = P.stones;
+  const out = cv(), g = out.getContext('2d'), C = a => 'rgba(255,160,50,' + a + ')', Cw = a => 'rgba(255,240,205,' + a + ')';
+  const rad = (G, x, y, r, st) => { const gr = G.createRadialGradient(x, y, 0, x, y, r); st.forEach(([q, c]) => gr.addColorStop(q, c)); return gr; };
+  const blob = (G, x, y, r, st) => { G.fillStyle = rad(G, x, y, r, st); G.beginPath(); G.arc(x, y, r, 0, TAU); G.fill(); };
+  const mask = (src, blur, col) => { const c = cv(), m = c.getContext('2d'); m.filter = 'blur(' + blur + 'px)'; m.drawImage(src, 0, 0); m.filter = 'none'; m.globalCompositeOperation = 'source-in'; m.fillStyle = col; m.fillRect(0, 0, W, H); return c; };
+  const stroke = (G, pts, w, col) => { G.strokeStyle = col; G.lineWidth = w; G.lineJoin = G.lineCap = 'round'; G.beginPath(); pts.forEach(([x, y], i) => i ? G.lineTo(x, y) : G.moveTo(x, y)); G.stroke(); };
+  const jag = (pts, amp, depth) => { let p = pts; for (let d = 0; d < depth; d++) { const q = [p[0]]; for (let i = 1; i < p.length; i++) { const [x0, y0] = p[i - 1], [x1, y1] = p[i], L = Math.hypot(x1 - x0, y1 - y0) || 1, k = (R() - 0.5) * amp * L / 60; q.push([(x0 + x1) / 2 - (y1 - y0) / L * k, (y0 + y1) / 2 + (x1 - x0) / L * k], [x1, y1]); } p = q; amp *= 0.62; } return p; };
+  const arc = (G, pts, w, a) => { G.save(); G.globalCompositeOperation = 'lighter'; G.filter = 'blur(' + (2 + w * 2) + 'px)'; stroke(G, pts, w * 4, C(0.3 * a)); G.filter = 'none'; stroke(G, pts, w * 1.6, C(0.85 * a)); stroke(G, pts, Math.max(0.5, w * 0.6), Cw(a)); G.restore(); };
+  // 1. far: the cavern, dimmed
+  const ws = cv(450, 630), wm = cv(450, 630); { let s = 7; for (const ch of 'world' + P.world) s = (s * 31 + ch.charCodeAt(0)) % 2147483647; const RW = () => (s = (s * 16807) % 2147483647) / 2147483647; _EW_PAINT[P.world](ws.getContext('2d'), wm.getContext('2d'), wm.getContext('2d'), 450, 630, RW); }
+  g.fillStyle = '#0a0d12'; g.fillRect(0, 0, W, H); const hz = hzAt(W / 2);
+  g.save(); g.translate(W / 2, hz); g.rotate(slope); g.filter = 'blur(2px)'; g.drawImage(ws, -382, -(hz + 80), 765, hz + 130); g.filter = 'none'; g.drawImage(wm, -382, -(hz + 80), 765, hz + 130);
+  let lg = g.createLinearGradient(0, -130, 0, 30); lg.addColorStop(0, 'rgba(26,32,40,0)'); lg.addColorStop(0.8, 'rgba(52,44,34,0.8)'); lg.addColorStop(1, '#1a1f26'); g.fillStyle = lg; g.fillRect(-W, -130, 2 * W, 160); g.restore();
+  g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(0, 0, W, H);
+  // 2. the floor, the light along the horizon, the glow round it
+  g.drawImage(floorCv, 0, 0);
+  g.save(); g.translate(W / 2, hz); g.rotate(slope); g.globalCompositeOperation = 'lighter'; for (const [h, a] of [[30, 0.12], [9, 0.25], [2, 0.6]]) { const lb = g.createLinearGradient(0, -h, 0, h); lb.addColorStop(0, C(0)); lb.addColorStop(0.5, h < 4 ? Cw(a) : C(a)); lb.addColorStop(1, C(0)); g.fillStyle = lb; g.fillRect(-W, -h, 2 * W, 2 * h); } g.restore();
+  g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = rad(g, heart[0], heart[1], 260, [[0, C(0.3)], [0.45, C(0.1)], [1, C(0)]]); g.fillRect(0, 0, W, H); g.restore();
+  // 3. the stones' way round it: bands of dust and amber light, the far half behind it, the near half over it
+  const cd = Math.atan2(P.cam.pos[0], P.cam.pos[2]), half = near => { const p = []; for (let i = 0; i <= 60; i++) { const a = cd + (near ? -PI / 2 : PI / 2) + i / 60 * PI; p.push(pr([Math.sin(a) * Q.r, Q.y, Math.cos(a) * Q.r])); } return p; };
+  const band = near => { const p = half(near); g.save(); g.globalCompositeOperation = 'lighter'; g.filter = 'blur(9px)'; stroke(g, p, near ? 30 : 18, C(near ? 0.2 : 0.16)); g.filter = 'blur(2px)'; stroke(g, p, near ? 5 : 3, C(0.5)); g.filter = 'none'; stroke(g, p, 1.2, Cw(0.65)); g.restore(); };
+  const stones = (src, gl) => { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = gl; g.drawImage(mask(src, 9, '#ff9a2a'), 0, 0); g.restore(); g.drawImage(src, 0, 0); };
+  band(false); stones(stoneBack, 0.5);
+  // 4. the follower, charged
+  const md = model.getContext('2d').getImageData(0, 0, W, H).data, A = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 0 : md[(Math.floor(y) * W + Math.floor(x)) * 4 + 3], edges = [], inside = [];
+  for (let y = 2; y < H - 2; y += 2) for (let x = 2; x < W - 2; x += 2) { if (A(x, y) > 120 && (A(x - 3, y) < 40 || A(x + 3, y) < 40 || A(x, y - 3) < 40 || A(x, y + 3) < 40)) edges.push([x, y]); if (A(x, y) > 200 && !(x % 4) && !(y % 4)) inside.push([x, y]); }
+  g.save(); g.globalAlpha = 0.85; g.drawImage(mask(model, 14, '#040508'), 0, 6); g.restore();
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.75; g.drawImage(mask(model, 22, '#ff8a1a'), 0, 0); g.globalAlpha = 0.6; g.drawImage(mask(model, 6, '#ffb74a'), 0, 0); g.globalAlpha = 0.8; g.drawImage(mask(model, 2, '#ffe0a0'), 0, 0); g.restore();
+  for (let i = 0; i < 16; i++) { const e = edges[Math.floor(R() * edges.length)], a = Math.atan2(e[1] - heart[1], e[0] - heart[0]) + (R() - 0.5) * 0.9, len = 14 + R() * 34; arc(g, jag([e, [e[0] + Math.cos(a) * len, e[1] + Math.sin(a) * len]], 30, 3), 0.8 + R() * 0.7, 0.85); }
+  g.drawImage(model, 0, 0);
+  { const ig = cv(), ic = ig.getContext('2d'); ic.fillStyle = rad(ic, gemAt[0], gemAt[1], 130, [[0, Cw(0.9)], [0.25, C(0.6)], [1, C(0.06)]]); ic.fillRect(0, 0, W, H); for (let i = 0; i < 3; i++) { const b = inside[Math.floor(R() * inside.length)]; arc(ic, jag([gemAt, b], 40, 4), 0.7 + R() * 0.6, 0.9); } ic.globalCompositeOperation = 'destination-in'; ic.drawImage(model, 0, 0); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.34; g.drawImage(ig, 0, 0); g.restore(); }
+  g.save(); g.globalCompositeOperation = 'lighter'; blob(g, gemAt[0], gemAt[1], 60, [[0, Cw(0.3)], [0.3, C(0.35)], [1, C(0)]]); g.restore();
+  // 5. the near half of the ring over it, and at the lens the focus: the nearest stones, lit from the crystal, with bolts leaping to them
+  band(true); stones(stoneFront, 0.55);
+  g.save(); g.filter = 'blur(1.6px)'; stones(stoneNear, 0.75); g.restore();
+  (Q.near || []).forEach(([nx, ny], i) => { const e = [(nx * 0.5 + 0.5) * W, (0.5 - ny * 0.5) * H], w = i ? 1.8 : 3.6; if (i < 2) { arc(g, jag([gemAt, e], 60, 5), w, 1); arc(g, jag([gemAt, e], 80, 5), w * 0.4, 0.7); } for (let k = 0; k < 7; k++) { const a = R() * TAU, L = 30 + R() * 60; arc(g, jag([e, [e[0] + Math.cos(a) * L, e[1] + Math.sin(a) * L]], 40, 4), 1 + R() * 1.2, 0.9); } g.save(); g.globalCompositeOperation = 'lighter'; blob(g, e[0], e[1], i ? 45 : 80, [[0, Cw(0.6)], [0.3, C(0.3)], [1, C(0)]]); g.restore(); });
+  // grit and sparks thrown along the ring
+  g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; const np = half(true); for (let i = 0; i < 80; i++) { const j = Math.floor(R() * 59), p = np[j], q = np[j + 1], a = Math.atan2(q[1] - p[1], q[0] - p[0]), L = 8 + R() * 26, x = p[0] + (R() - 0.5) * 40, y = p[1] + (R() - 0.5) * 60, sg = g.createLinearGradient(x, y, x - Math.cos(a) * L, y - Math.sin(a) * L); sg.addColorStop(0, Cw(1)); sg.addColorStop(0.3, C(0.85)); sg.addColorStop(1, C(0)); stroke(g, [[x, y], [x - Math.cos(a) * L, y - Math.sin(a) * L]], 0.8 + R() * 1.5, sg); } g.restore();
+  // 6. the grade
+  g.fillStyle = rad(g, W * 0.52, H * 0.4, H * 0.76, [[0.5, 'rgba(0,0,0,0)'], [1, 'rgba(4,5,8,0.62)']]); g.fillRect(0, 0, W, H);
+  lg = g.createLinearGradient(0, H * 0.68, 0, H); lg.addColorStop(0, 'rgba(5,7,10,0)'); lg.addColorStop(1, 'rgba(5,7,10,0.6)'); g.fillStyle = lg; g.fillRect(0, H * 0.68, W, H * 0.32);
+  return { png: out.toDataURL('image/png'), info };
+}
+
+// ---------- BREATHE IN on a Brawler card (followers round 9, GRINDSTONE): the air dragged into its mouth: streaks curling in from the card's edges, stones tumbling along them (big at the edge, small at
+// the teeth), an amber heat deep in its throat. Called by BRAWLER before the glass breaks.
+function BREATH_IN(o) {
+  const { g, W, H, R, cv, P, TAU, PI } = o, F = P.breath, M0 = [F.at[0] * W, F.at[1] * H];
+  g.save(); g.globalCompositeOperation = 'lighter'; const gl = g.createRadialGradient(M0[0], M0[1], 0, M0[0], M0[1], 80); gl.addColorStop(0, 'rgba(255,150,40,0.5)'); gl.addColorStop(0.5, 'rgba(255,120,20,0.18)'); gl.addColorStop(1, 'rgba(255,120,20,0)'); g.fillStyle = gl; g.fillRect(0, 0, W, H);
+  const at = (a, d) => { const t = a + 0.9 * (1 - d / 420); return [M0[0] + Math.cos(t) * d, M0[1] + Math.sin(t) * d * 0.95]; }; g.lineCap = 'round';
+  for (let i = 0; i < F.lines; i++) { const a = R() * TAU, d1 = 120 + R() * 280, d0 = d1 - 50 - R() * 90, warm = R() < 0.4, c = warm ? '255,190,90' : '200,214,230'; for (let k = 0; k < 8; k++) { const p = at(a, d1 + (d0 - d1) * k / 8), q = at(a, d1 + (d0 - d1) * (k + 1) / 8); g.strokeStyle = 'rgba(' + c + ',' + (0.05 + 0.45 * (k / 8)) + ')'; g.lineWidth = (0.6 + 2.4 * (d1 / 400)) * (1 - 0.6 * k / 8); g.beginPath(); g.moveTo(...p); g.lineTo(...q); g.stroke(); } }
+  g.restore();
+  for (let i = 0; i < F.stones; i++) { const a = R() * TAU, d = 95 + 260 * R(), p = at(a, d), r = 2.5 + 15 * Math.pow(d / 355, 2) * (0.6 + 0.7 * R()); if (p[1] > H * 0.74) continue; const n = 6, ph = R() * TAU, pts = []; for (let k = 0; k < n; k++) { const t = ph + k / n * TAU, q = r * (0.75 + 0.45 * R()); pts.push([p[0] + Math.cos(t) * q, p[1] + Math.sin(t) * q * 0.85]); }
+    g.save(); if (r > 11) g.filter = 'blur(1.4px)'; const poly = (ps, c) => { g.fillStyle = c; g.beginPath(); ps.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); }; poly(pts, '#5b6775'); const m = [p[0] - r * 0.15, p[1] - r * 0.15]; pts.forEach((q, k) => { const z = pts[(k + 1) % n], up = -((q[1] + z[1]) / 2 - p[1]) / r, in_ = (M0[0] - p[0]) * ((q[0] + z[0]) / 2 - p[0]) + (M0[1] - p[1]) * ((q[1] + z[1]) / 2 - p[1]) > 0; poly([m, q, z], in_ && up < 0.4 ? '#a8794a' : up > 0.35 ? '#a3b0bf' : up > -0.2 ? '#64707e' : '#2b333d'); }); g.strokeStyle = '#0b0e13'; g.lineWidth = Math.max(0.8, r * 0.09); g.beginPath(); pts.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.stroke(); g.restore(); }
+}
+
 // ---------- A BLOOM MAGE'S PICTURE (the Mage style, as approved on the Ember Hood, carried to the garden: followers round 4, 2026-11-17): the bloom energy card's world (the garden, its shafts of
 // light) behind, tilted with the horizon; the follower CHARGED with bloom (a pink glow round it, a pink light inside its outline, glowing pollen thrown off it); and in the very front of the card, the
 // focus, its BRIAR SWEEP (docs/COMBAT.md: it sweeps its whip in a circle, "a bunch of leaves pop off of them, and leaves and thorns shake off"; the game's "briarburst", js/elements.js: pink petals,
@@ -1463,6 +1551,8 @@ ${ZIG_DASH.toString()}
 ${RIFT_GLITCH.toString()}
 ${CORE_MAGE.toString()}
 ${BLOOM_MAGE.toString()}
+${ROCK_MAGE.toString()}
+${BREATH_IN.toString()}
 ${TOXIC_MAGE.toString()}
 ${STING_BURST.toString()}
 window.__card = async function (P, W, H, modelOnly) {
@@ -1483,8 +1573,8 @@ window.__card = async function (P, W, H, modelOnly) {
   const ICE = P.world === 'ice';   // (the ice world: cold light everywhere; the fire world's lava below is the Mage sample's)
   const CORE = P.world === 'core';   // (the core world: the reactor's teal light)
   const STORM = P.world === 'electric', GARDEN = P.world === 'blossom';   // (followers round 1: the storm's yellow light; the garden's pink)
-  const VOID = P.world === 'flux', SWAMP = P.world === 'toxic';   // (followers round 2: the void's violet; the swamp's green)
-  soft(14, 6, 0, -6, 3, SWAMP ? 0x1a5a10 : VOID ? 0x2a0a5a : STORM ? 0x4a4010 : GARDEN ? 0x5a1a3a : CORE ? 0x0a5a4a : ICE ? 0x1a4a70 : 0x8a2a08, 0, PI / 2);
+  const VOID = P.world === 'flux', SWAMP = P.world === 'toxic', SLATE = P.world === 'rock';   // (followers round 2: the void's violet; the swamp's green)
+  soft(14, 6, 0, -6, 3, SLATE ? 0x1c1a1c : SWAMP ? 0x1a5a10 : VOID ? 0x2a0a5a : STORM ? 0x4a4010 : GARDEN ? 0x5a1a3a : CORE ? 0x0a5a4a : ICE ? 0x1a4a70 : 0x8a2a08, 0, PI / 2);
   const env = new T.PMREMGenerator(renderer).fromScene(es, 0.03).texture;
   EL = { color: P.color }; setElementColour(P.color); M.crystal.color.multiplyScalar(0.5); M.crystal.emissive.multiplyScalar(0.8);   // (as the forms' baker sets a numbered form's crystal)
   const scene = new T.Scene(); scene.environment = env;
@@ -1496,6 +1586,7 @@ window.__card = async function (P, W, H, modelOnly) {
   const lava = new T.PointLight(Lt.low[0], Lt.low[1], 10, 2); lava.position.set(Lt.low[2], Lt.low[3], Lt.low[4]); scene.add(lava);   // the fire sample: the eruption in front of it, lighting it from below; the ice sample: the impact's cold flash in front of its mouth
   const B = FORMS2[P.form].build(); scene.add(B.g); B.g.rotation.y = P.yaw;
   // (its glow sprites are kept: the diamond's blaze is the model's own; the game's sheets leave them to the game, design/evolutions/bake.js)
+  if (P.lift) B.lift = P.lift;   // (AMBERLASH's tongue raised: design/evolutions/forms46.js, 0 everywhere else)
   B.update(P.pose.t, P.pose.act, P.pose.v);
   if (P.stoneDark) {   // ITS BASALT DARKENED AS THE FORMS' BAKER DARKENS IT (the Quillstone's round 2; design/evolutions/forms15.js _basaltGem: that baker's studio light is brighter than the game's 3D view, so
     // the stone is darkened there, x0.3, "Dark body"; this baker's light is the same studio's with the lava under it, and it does not set window.__bake, so its stone came out the colour of cork):
@@ -1686,6 +1777,11 @@ window.__card = async function (P, W, H, modelOnly) {
     fg.fillStyle = '#1a0812'; fg.fillRect(0, 0, 1024, 1024); fge.fillStyle = '#000'; fge.fillRect(0, 0, 1024, 1024);
     for (let k = 0; k < 420; k++) { const x = R() * 1024, y = R() * 1024, r = 10 + R() * 44; fg.fillStyle = 'rgba(' + (R() < 0.5 ? '62,22,44' : '10,3,8') + ',' + (0.25 + R() * 0.4) + ')'; fg.beginPath(); fg.arc(x, y, r, 0, 2 * PI); fg.fill(); }
     for (let k = 0; k < 160; k++) { const x = R() * 1024, y = R() * 1024, s2 = 4 + R() * 7, a = R() * 2 * PI; for (const [G2, c] of [[fg, 'rgba(255,150,200,0.5)'], [fge, 'rgba(255,122,184,' + (0.12 + R() * 0.25) + ')']]) { G2.save(); G2.translate(x, y); G2.rotate(a); G2.fillStyle = c; G2.beginPath(); G2.ellipse(0, 0, s2, s2 * 0.55, 0, 0, 2 * PI); G2.fill(); G2.restore(); } }
+  } else if (SLATE) {   // THE SLATE FLOOR (followers round 9): blue-grey slabs, dark seams, a few amber veins glowing in them (the rock energy card's cavern)
+    fg.fillStyle = '#1b2129'; fg.fillRect(0, 0, 1024, 1024); fge.fillStyle = '#000'; fge.fillRect(0, 0, 1024, 1024);
+    for (let k = 0; k < 420; k++) { const x = R() * 1024, y = R() * 1024, r = 10 + R() * 44; fg.fillStyle = 'rgba(' + (R() < 0.5 ? '66,78,92' : '10,13,18') + ',' + (0.2 + R() * 0.35) + ')'; fg.beginPath(); for (let j = 0; j < 6; j++) { const a = j / 6 * 2 * PI, q = r * (0.6 + 0.6 * R()); fg.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } fg.fill(); }
+    for (let k = 0; k < 30; k++) { let x = R() * 1024, y = R() * 1024, a = R() * 2 * PI; const pts = [[x, y]]; for (let j = 0; j < 7; j++) { a += (R() - 0.5) * 1.5; x += Math.cos(a) * 34; y += Math.sin(a) * 34; pts.push([x, y]); }
+      const w = 1 + R() * 2.5; crack(fg, pts, w + 3, '#07090d'); if (k % 3 === 0) { crack(fge, pts, w + 7, 'rgba(255,140,30,0.14)'); crack(fge, pts, w, 'rgba(255,183,74,0.6)'); } }
   } else if (ICE) {   // THE ICE FLOOR: packed snow and blue ice, frost cracks catching a faint cold light, far into the haze
     fg.fillStyle = '#121f33'; fg.fillRect(0, 0, 1024, 1024); fge.fillStyle = '#000'; fge.fillRect(0, 0, 1024, 1024);
     for (let k = 0; k < 500; k++) { const x = R() * 1024, y = R() * 1024, r = 8 + R() * 46; fg.fillStyle = 'rgba(' + (R() < 0.5 ? '70,100,140' : '14,30,52') + ',' + (0.25 + R() * 0.4) + ')'; fg.beginPath(); fg.arc(x, y, r, 0, 2 * PI); fg.fill(); }
@@ -1700,12 +1796,13 @@ window.__card = async function (P, W, H, modelOnly) {
   const tx = t => { const x = new T.CanvasTexture(t); x.encoding = T.sRGBEncoding; x.wrapS = x.wrapT = T.RepeatWrapping; x.repeat.set(6, 6); x.anisotropy = 8; return x; };
   const floor = new T.Mesh(new T.PlaneGeometry(60, 60), new T.MeshStandardMaterial({ map: tx(ft), emissiveMap: tx(fe), emissive: new T.Color(0xffffff), emissiveIntensity: 1.3, roughness: (ICE || STORM || VOID || SWAMP) ? 0.55 : 0.85, metalness: 0.1 }));
   floor.rotation.x = -PI / 2; scene.add(floor);
+  if (SLATE) { floor.scale.setScalar(4); [floor.material.map, floor.material.emissiveMap].forEach(t => t.repeat.set(24, 24)); }   // (the slate floor runs on to the horizon, no edge in the haze)
   const pool = cv(256, 256), pg = pool.getContext('2d'); const pgr = pg.createRadialGradient(128, 128, 0, 128, 128, 128); if (ICE) { pgr.addColorStop(0, 'rgba(150,220,255,0.5)'); pgr.addColorStop(0.4, 'rgba(90,170,255,0.2)'); pgr.addColorStop(1, 'rgba(60,140,255,0)'); } else { pgr.addColorStop(0, 'rgba(255,120,40,0.9)'); pgr.addColorStop(0.4, 'rgba(255,60,10,0.4)'); pgr.addColorStop(1, 'rgba(255,40,0,0)'); } pg.fillStyle = pgr; pg.fillRect(0, 0, 256, 256);
-  if (STORM || GARDEN || VOID || SWAMP) { pg.clearRect(0, 0, 256, 256); const g2 = pg.createRadialGradient(128, 128, 0, 128, 128, 128); const cc = STORM ? '255,230,80' : VOID ? '170,100,255' : SWAMP ? '102,255,102' : '255,122,184'; g2.addColorStop(0, 'rgba(' + cc + ',0.45)'); g2.addColorStop(0.5, 'rgba(' + cc + ',0.14)'); g2.addColorStop(1, 'rgba(' + cc + ',0)'); pg.fillStyle = g2; pg.fillRect(0, 0, 256, 256); }
+  if (STORM || GARDEN || VOID || SWAMP || SLATE) { pg.clearRect(0, 0, 256, 256); const g2 = pg.createRadialGradient(128, 128, 0, 128, 128, 128); const cc = SLATE ? '255,183,74' : STORM ? '255,230,80' : VOID ? '170,100,255' : SWAMP ? '102,255,102' : '255,122,184'; g2.addColorStop(0, 'rgba(' + cc + ',0.45)'); g2.addColorStop(0.5, 'rgba(' + cc + ',0.14)'); g2.addColorStop(1, 'rgba(' + cc + ',0)'); pg.fillStyle = g2; pg.fillRect(0, 0, 256, 256); }
   if (CORE) { pg.clearRect(0, 0, 256, 256); const g2 = pg.createRadialGradient(128, 128, 0, 128, 128, 128); g2.addColorStop(0, 'rgba(60,240,205,0.45)'); g2.addColorStop(0.5, 'rgba(25,200,170,0.15)'); g2.addColorStop(1, 'rgba(25,200,170,0)'); pg.fillStyle = g2; pg.fillRect(0, 0, 256, 256); }
   const glowUnder = new T.Mesh(new T.PlaneGeometry(4.2, 4.2), new T.MeshBasicMaterial({ map: new T.CanvasTexture(pool), transparent: true, blending: T.AdditiveBlending, depthWrite: false }));
   glowUnder.rotation.x = -PI / 2; glowUnder.position.y = 0.02; scene.add(glowUnder);
-  const HAZE = SWAMP ? '#0a2a0a' : VOID ? '#14062a' : STORM ? '#1a1630' : GARDEN ? '#3a0a26' : CORE ? '#04261f' : ICE ? '#0c2a4a' : '#3c0b05'; scene.fog = new T.Fog(new T.Color(HAZE), 5, 26);
+  const HAZE = SLATE ? '#1a1f26' : SWAMP ? '#0a2a0a' : VOID ? '#14062a' : STORM ? '#1a1630' : GARDEN ? '#3a0a26' : CORE ? '#04261f' : ICE ? '#0c2a4a' : '#3c0b05'; scene.fog = new T.Fog(new T.Color(HAZE), 5, 26);
   const cam = new T.PerspectiveCamera(P.cam.fov, W / H, 0.05, 80);
   cam.position.set(...P.cam.pos); cam.lookAt(new T.Vector3(...P.cam.look)); cam.rotateZ(P.cam.roll); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
   if (P.swirl) { const Q = P.swirl, COLS = [[0x3a1290, 0x14043a], [0x6a28d8, 0x22085a], [0x9a5cf0, 0x30106e]];   // (the game's three violets, deepened: under the scene's white key light the game's own whiten out)
@@ -1741,6 +1838,13 @@ window.__card = async function (P, W, H, modelOnly) {
       if (!near) iceAxes.push([pos.clone().addScaledVector(dir, ic.front), pos.clone().addScaledVector(dir, -ic.back), sc]); });
     place(iceG, Q.icicles, false); place(iceNearG, Q.near || [], true);
     iceG.visible = iceNearG.visible = false; scene.add(iceG); scene.add(iceNearG); }
+  // RING OF STONES (followers round 9, CAPSTONE): blue-grey stones turning round it at one height; then the few at the lens ([x, y on the picture from -1 to 1, how far, size])
+  const stoneG = new T.Group(), stoneNearG = new T.Group(), stoneAt = []; if (P.stones) { const Q = P.stones, mk = sz => { const geo = new T.IcosahedronGeometry(sz, 1).toNonIndexed(), q = geo.attributes.position, sd = R() * 50; const pl = []; for (let i = 0; i < 12; i++) pl.push([new T.Vector3(R() - 0.5, R() - 0.5, R() - 0.5).normalize(), sz * (0.7 + 0.22 * R())]);
+      const v = new T.Vector3(); for (let i = 0; i < q.count; i++) { v.fromBufferAttribute(q, i); for (const [n, h] of pl) { const d = v.dot(n) - h; if (d > 0) v.addScaledVector(n, -d); } q.setXYZ(i, v.x * 1.15, v.y * 0.95, v.z); } geo.computeVertexNormals();
+      const m = new T.Mesh(geo, new T.MeshStandardMaterial({ color: new T.Color([0x6d7a89, 0x566270, 0x8a96a4][Math.floor(R() * 3)]).convertSRGBToLinear(), roughness: 0.9, flatShading: true })); m.material.envMapIntensity = 0.5; m.rotation.set(R() * 6, R() * 6, R() * 6); return m; };
+    for (let i = 0; i < Q.n; i++) { const a = (i + 0.35 * R()) / Q.n * 2 * PI, m = mk(Q.size * (0.7 + 0.75 * R())), rr = Q.r * (0.95 + 0.1 * R()); m.position.set(Math.sin(a) * rr, Q.y + (R() - 0.5) * 0.28, Math.cos(a) * rr); stoneG.add(m); stoneAt.push([m.position.x, m.position.y, m.position.z, a]); }
+    (Q.near || []).forEach(([nx, ny, d, sz]) => { const m = mk(sz); m.position.copy(cam.position).addScaledVector(new T.Vector3(nx, ny, 0.5).unproject(cam).sub(cam.position).normalize(), d); stoneNearG.add(m); });
+    stoneG.visible = stoneNearG.visible = false; scene.add(stoneG); scene.add(stoneNearG); }
   const grab = () => { renderer.render(scene, cam); const c = cv(); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(renderer.domElement, 0, 0, W, H); return c; };
   B.g.visible = false; ringG.visible = false; blackG.visible = false; const floorCv = grab();
   B.g.visible = true; ringG.visible = true; glowUnder.visible = false;
@@ -1751,6 +1855,9 @@ window.__card = async function (P, W, H, modelOnly) {
   let swirlCv = null, nearCv = null; if (P.swirl) {   // (the swirl where it shows: the follower drawn depth-only, hiding what is behind it; then the nearest crystals alone)
     const cw = []; B.g.traverse(m => { if (m.material) [].concat(m.material).forEach(x => { cw.push([x, x.colorWrite]); x.colorWrite = false; }); });
     swirlG.visible = true; swirlCv = grab(); swirlG.visible = false; B.g.visible = false; nearG.visible = true; nearCv = grab(); nearG.visible = false; B.g.visible = true; cw.forEach(([x, v]) => { x.colorWrite = v; }); }
+  let stoneBack = null, stoneFront = null, stoneNear = null; if (P.stones) {   // (the stones behind it, those in front of it, those at the lens)
+    const cd = new T.Vector3(cam.position.x, 0, cam.position.z).normalize(), behind = m => m.position.x * cd.x + m.position.z * cd.z < 0; B.g.visible = false; stoneG.visible = true;
+    stoneG.children.forEach(m => { m.visible = behind(m); }); stoneBack = grab(); stoneG.children.forEach(m => { m.visible = !behind(m); }); stoneFront = grab(); stoneG.visible = false; stoneNearG.visible = true; stoneNear = grab(); stoneNearG.visible = false; B.g.visible = true; }
   let iceCv = null, iceNearCv = null; if (P.volley) { B.g.visible = false; iceG.visible = true; iceCv = grab(); iceG.visible = false; if ((P.volley.near || []).length) { iceNearG.visible = true; iceNearCv = grab(); iceNearG.visible = false; } B.g.visible = true; }   // (the icicles alone: they fly in front of it)
   let blackCv = null; if (P.decoy) {   // (the black pieces alone: the follower drawn depth-only, hiding what is behind it, the floor depth-only, hiding the decoy's sunk part; lit neutral at their edges)
     const cw = []; B.g.traverse(m => { if (m.material && !blackParts.some(sp => { let q = m; while (q) { if (q === sp) return true; q = q.parent; } return false; })) [].concat(m.material).forEach(x => { cw.push([x, x.colorWrite]); x.colorWrite = false; }); });
@@ -1799,6 +1906,7 @@ window.__card = async function (P, W, H, modelOnly) {
   if (P.style === 'core') return CORE_MAGE({ W, H, R, cv, model, floorCv, pr, hzAt, slope, up, info, P, B, heart, ahead: v => new T.Vector3(...v).project(cam).z < 1 });
   if (P.style === 'bloom') return BLOOM_MAGE({ W, H, R, cv, model, floorCv, pr, hzAt, slope, up, info, P, B, heart, ahead: v => new T.Vector3(...v).project(cam).z < 1 });
   if (P.style === 'toxic') return TOXIC_MAGE({ W, H, R, cv, model, glowCv, blackCv, floorCv, pr, hzAt, slope, up, info, P, B, heart });
+  if (P.style === 'rock') { B.g.updateMatrixWorld(true); const gp = B.gem.getWorldPosition(new T.Vector3()); return ROCK_MAGE({ W, H, R, cv, model, floorCv, stoneBack, stoneFront, stoneNear, pr, hzAt, slope, up, info, P, B, heart, gemAt: pr([gp.x, gp.y, gp.z]) }); }
   if (P.style === 'storm') return STORM_MAGE({ W, H, R, cv, model, floorCv, pr, hzAt, slope, up, info, P, B, heart });
   if (P.style === 'brawler') return BRAWLER({ W, H, R, cv, model, floorCv, pr, hzAt, slope, up, info, P, B, mouthAt: P.impact ? pr(P.impact) : heart });
 

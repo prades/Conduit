@@ -20108,12 +20108,19 @@ const ROCK_FORMS = (function () {
             if (S.ts !== undefined)
                 t = S.ts;
             const ac = act || 0, hide = S.hide || 0, ph = 1.6 * t, L = (0.78 + 0.5 * ac) * (1 - hide), on = L > 0.03, fl = Math.floor(ph * 2 + 0.001), jag = (i, k) => { const s = Math.sin((i * 12.99 + k * 78.2 + (fl % 13) * 37.7)) * 43758.5; return s - Math.floor(s) - 0.5; };
-            const mid = (u, out) => { const w = 0.1 * Math.sin(ph - 4 * u) * u, sw = ac * 0.95 * u * u; out.set(w + Math.sin(sw) * L * u * 0.9, HY + 0.17 * Math.sin(u * 2.3) + 0.03 * Math.sin(ph - 5 * u) * u, HZ - 0.06 + L * u * Math.cos(sw * 0.8)); return out; };
+            const mid = (u, out) => { const w = 0.1 * Math.sin(ph - 4 * u) * u, sw = ac * 0.95 * u * u; out.set(w + Math.sin(sw) * L * u * 0.9, HY + 0.17 * Math.sin(u * 2.3) + 0.03 * Math.sin(ph - 5 * u) * u, HZ - 0.06 + L * u * Math.cos(sw * 0.8)); if (S.lift) {
+                out.y += S.lift * L * Math.pow(u, 1.7) * 0.7;
+                out.z -= S.lift * L * u * u * 0.4;
+            } return out; };
             const e = V3(), d = V3(), sd = V3();
             mid(1, e);
             mid(0.86, d);
             d.subVectors(e, d).normalize();
             sd.set(d.z, 0, -d.x).normalize();
+            if (S.lift) {
+                d.set(0.2, 0.95, 0.1).normalize();
+                sd.set(1, -0.2, 0).normalize();
+            }
             PARTS.forEach((q, n) => {
                 for (let i = 0; i <= q.n; i++) {
                     const u = i / q.n, p = q.P[i];
