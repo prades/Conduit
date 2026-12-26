@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17wf` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17wc`) · THE TUTORIAL DOES NOT PICK YOUR FOLLOWER
+- **The owner:** "No, the tutorial should not take the follower for you. You get to pick it."
+- **Removed:** in the Circuit's tutorial's lessons the first of your followers was picked for you each round (`wc`, the agent's addition with the uniform screen). You pick it yourself.
+- **Open:** a lesson says "DRAG MOVE ONTO A LIT HEX" while the MOVE card shows only once you have picked your follower; no line was added to say so (`OPEN-QUESTIONS.md`).
+
 ### Build `2026-11-17wc` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17wb` (first stamped `wa` over main's `vy`, then `wb` over `vz`: not main's `wb`, THE EFFECT MARKS) · THE UNIFORM BATTLE SCREEN IS THE GAME'S BATTLE SCREEN
 - **The owner:** "Make the new battle screen the default for everyone".
 - **Changed for everyone playing over the web:** battles are on the uniform battle screen (`UI-STYLE.md`): your tile and your followers' blocks, the enemy's side, the BATTLE LOG, FORFEIT and END TURN as emblems, the hand in sets, a follower's player card. With it, the energy bank as storage: energy of your hand dragged onto the bank on your tile is put by, out of your hand's seven; the bank holds your Instinct level and pays for cards after your hand; the robots by the same rule (`DECK-ECONOMY.md` §5b).
