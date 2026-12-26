@@ -4,14 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### After build `2026-11-17wi`, not stamped · branch `claude/friendly-thompson-w581x0` · ROTSHARD'S DIRT LIES FLAT
+### After build `2026-11-17wl`, not stamped · branch `claude/friendly-thompson-w581x0` · ROTSHARD'S DIRT LIES FLAT
 - **The owner:** "I really don't like how Rotshard looks like he's tilted. He's supposed to be tilted, but the little thing on the ground, which is like the dirt around him, should be flat."
 - **The dirt round his foot lies flat on the floor** and only his crystal leans; it hung on the crystal's own lean before. The crystal is set a little deeper (0.12 of a unit; the agent's), so its foot stays in the dirt however far it tips. His ROTTEN DECOY, the same model in black, has it too.
 - `design/evolutions/forms5.js` (No. 945's `flat`; the older numbers bake as they were); made again from it: `dist/view3d.js`, `img/evo/rotshard.png`, `js/evopack.js`, his catalog picture and his Ultimate's. Before and after: `design/evolutions/rotshard-flat-dirt.jpg`.
 - **A draft, waiting for the owner's yes:** his ROTTEN DECOY card's picture with the same correction (`ATTACK-CARD-ART.md` §4).
 - **Verified:** twelve poses rendered from the model, his body in the running game's 3D view from three sides; `evolution`, `images`, `perf`, `catalog`, `bundle`, `evolveroom` all passing. **Not verified:** the 3D view's own suites on this change; an iPad. The 2D fallback's black decoy (`img/fx/rotdecoy.png`) is as it was.
 
-### Build `2026-11-17wi` · branch `claude/friendly-thompson-w581x0` merged with main's `2026-11-17wh` · UNDO ON THE BATTLE SCREEN
+### Build `2026-11-17wl` · branch `claude/friendly-thompson-w581x0` merged with main's `2026-11-17wj` (first stamped `wi` over `wh`, never on main) · UNDO ON THE BATTLE SCREEN
 - **The owner:** "Whenever you want to undo an action, I don't see that option available. Undo the energy that went onto a follower, that type of thing."
 - **An UNDO button** beside FORFEIT and END TURN takes back the last thing you did, one press at a time, back to the start of your round: energy put on a follower (back to your hand, or to the bank if it came from there), an order with what paid for it, a tactic card waiting on a follower, energy stored in the bank or taken out, energy slid along its row, a card marked for the discard. A card that did its work the moment it was played (a TEAM card, one of the cube's options, PACE TRADE) stays: said once, and the next press goes on to what came before it.
 - **What hung on it comes back too** (the owner: "you undo the first ordered follower, it undoes all of them. That interacted with that follower or moved in their spot"): whoever moved into its spot, whoever moved into theirs, an order aimed at it, one paid with energy it lent. The rest of your plan stays.
@@ -20,6 +20,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Fixed with it:** undoing or resetting a follower sends energy that came from the bank back to the bank (it went to the hand).
 - Only the uniform battle screen (the players') has any of it; the screen before it plays as it did. No save changed.
 - `js/cardbattle.js`, `js/battleui.js`, `js/cardfan.js`, `js/cubeoptions.js`, `game.html`; `tests/cardbattle.js`, `tests/uniform.js`; `INSTINCT-BATTLES.md` §9.19b, `UI-STYLE.md`, `DECK-ECONOMY.md` §5b.
+
+### Build `2026-11-17wj` · branch `claude/element-chart` (over main's `2026-11-17wh`) · SUDS A SUBMARINE, DIVEPOD A TURTLE
+- **The ask** (the owner, 2026-12-26): "suds is the scariest thing I've ever seen in my life [...] he needs to look like something from Magic School Bus, like a cool submarine"; "fix Dive Pod. Dive Pod needs a new, cuter look".
+- **SUDS** (of three drafts, "Like the first direction"): a yellow submarine with no face: a bubble windscreen with a cockpit behind it, headlamps, round windows, a periscope, a propeller, a grabber (`view3d/robot.js` `view3dSuds`); the same in the talking box and on the VS page (`img/hud/robot-suds.png`): `FACILITY-CIRCUIT.md` §2.14. **Fixed:** his words showed a dash as `\u2014`.
+- **DIVEPOD** (of ten drafts, "I like that turtle. Let's go with it"): a sleek turtle, black glass on an aluminium rim, four paddles, the blue crystal on its dome (`design/evolutions/forms47.js`); its map, Bible and Ultimate pictures retaken: `WATER-LINE.md` §2b.
+- **DIVEPOD's jets go forward** ("I think he should tilt his body and launch that attack forward"): it tips its shell at the enemy and fires from its crystal, straight at the enemy ("Needs to shoot more directly"), where it turned its back and the stream ran over its own body. Its words say so.
+- **Unchanged:** every rule and number.
+- **Checked:** a full run of all 149 suites passing (15 minutes); the turtle seen in Chromium in the 3D view, on the catalog's stage in WATER JET, MURK and BUBBLE FLOOD, SUDS on the map, in the talking box and on the VS page. PRESSURE JET, which MURK stands in for in card battles, was not looked at. Not seen on an iPad. On main on the owner's "Push it once the tests pass".
 
 ### Build `2026-11-17wh` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17wf`; on main, the owner, 2026-12-26: "Push it") · THE TUTORIAL'S REDESIGN, BATTLE 1
 - **The owner:** "we're gonna need to redesign the tutorial so and make sure it incorporates some new features that card battles have evolved into"; of the agent's draft of sixteen lessons: "Looks good"; the undo button: "Called undo".

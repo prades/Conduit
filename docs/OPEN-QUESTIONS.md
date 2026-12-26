@@ -164,7 +164,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 3. How often the shop's company packs rotate and how many stand at once; whether an energy card counts as its company's card.
 4. The Rotshard's ROTTEN DECOY card picture with its dirt flat (`ATTACK-CARD-ART.md` §4, 2026-12-26): a draft, waits for the owner's yes.
 
-## UNDO on the battle screen (2026-12-26, build `2026-11-17wi`; `INSTINCT-BATTLES.md` §9.19b)
+## UNDO on the battle screen (2026-12-26, build `2026-11-17wl`; `INSTINCT-BATTLES.md` §9.19b)
 1. A card that does its work the moment it is played (a TEAM card, PACE TRADE, ASH LEDGER, a cube option) stays when you UNDO: the agent's, provisional. Should any of them be undoable?
 2. What comes back with an undone order (one aimed at it or its hex, a MOVE onto or through a hex it stays on, energy it lent, its FIELD RIG's price): the agent's reading of "interacted with that follower or moved in their spot", provisional.
 3. The Circuit tutorial's lesson 7, UNDO (`FACILITY-CIRCUIT.md` §0.T), waited on this button, named UNDO as its approved lines say: it can be built now.
