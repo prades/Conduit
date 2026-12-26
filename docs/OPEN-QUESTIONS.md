@@ -158,6 +158,14 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+
+## GOO PROXY's new look and species (2026-12-26)
+
+The owner: "you did a pretty good job on redesigning the dive pod. Take a stab at the Goo proxy."; then "Check to see what types of species we need." **Proposed:** nine drafts (`../design/evolutions/gooproxy/gooproxy-drafts.png`; drawn by `goo-drafts.js`, `render.js` beside it), three a species. Nothing in the game has changed.
+
+1. **Which look?** DRONE: 1 THE LENS, 2 THE SPLIT, 3 THE JEWEL. ELEMENTAL: 4 THE WISP, 5 THE KNOT, 6 THE MASK. JELLY: 7 THE PEARL, 8 THE THREE, 9 THE SLEEK FROG.
+2. **Does its species change with it?** It is a JELLY; another species gives it another die and other faces (`DICE-SPECIES-KITS.md`), so it plays differently. The thirty forms that followers evolve into today (`EVOLUTIONS`, the Static Orb and the retired aside): GOLEM 7, MOLLUSK 6, SPINE-LEGGED 5, ELEMENTAL 5, JELLY 4, **DRONE 3**. By class, the gaps are: no DRONE Brawler, no JELLY Mage, **no ELEMENTAL Technician**. FLUX has two JELLIES (the Rift Mimic and the Goo Proxy).
+
 ## THE HEALING BAY, now that every battle ends with a full heal (2026-12-26, build `2026-11-17vb`; `COMBAT.md` §10b, `INSTINCT-BATTLES.md` rule 31)
 1. **What is the bay for?** Followers are whole after every battle, and in the players' game nothing found hurts one outside a battle (only a fight in real time, the fallback where the 3D view fails). Its rules are unchanged. Keep it as it is, give it another job, or take it out: the owner's.
 
