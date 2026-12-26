@@ -47589,8 +47589,11 @@ function _cfThumb(f, you, col, tile) {
                 if (!_cfYouModel(cv))
                     _cbYouThumb(cv, col);
             }
-            else if (typeof _ccThumb === "function")
+            else if (typeof _ccThumb === "function") {
                 _ccThumb(cv, f);
+                const w = f.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[f.evolved] : null;
+                cv._whole = !w || typeof _evoImg !== "function" || !!_evoImg(w);
+            }
         }
         catch (e) { } };
         draw();
@@ -51475,19 +51478,19 @@ function _fxFace(u) {
     c.width = 60;
     c.height = 52;
     i.appendChild(c);
-    const D = !you && u.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[u.evolved] : null, wait = () => D && typeof _evoImg === "function" && !_evoImg(D);
-    let n = 0;
+    let n = 0, whole = true;
     const put = () => { try {
-        const t = _cfThumb(you ? {} : u, you, col, 0), g = c.getContext("2d"), B = _fxCut(t, !you && !wait());
+        const t = _cfThumb(you ? {} : u, you, col, 0), g = c.getContext("2d"), B = _fxCut(t, !you && t._whole);
+        whole = you || !!t._whole;
         g.clearRect(0, 0, 60, 52);
         g.drawImage(t, B[0], B[1], B[2], B[2] * 52 / 60, 0, 0, 60, 52);
     }
     catch (e) { } };
     put();
-    const again = () => { if (!c.isConnected && n)
-        return; put(); if (wait() && ++n < 20)
+    const again = () => { if (!c.isConnected && n > 1)
+        return; put(); if (!whole && ++n < 30)
         setTimeout(again, 350); };
-    if (wait()) {
+    if (!whole) {
         n = 1;
         setTimeout(again, 350);
     }

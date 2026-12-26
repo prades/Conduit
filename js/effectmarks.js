@@ -282,8 +282,9 @@ function _fxCut(t, whole) {
 // a face: the follower's picture small, ringed in its element's colour (a copy: the picture is one canvas, js/cardfan.js _cfThumb)
 function _fxFace(u) {
     const i = document.createElement("i"), you = typeof player !== "undefined" && u === player, el = !you && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === u.element && !x.none) : null, col = you ? "#ffe45c" : el ? el.color : "#9fb4d8"; i.className = "fx-f" + (_fxMine(u) || you ? "" : " foe"); if (i.style && typeof i.style.setProperty === "function") i.style.setProperty("--k", col); i.title = _cbLogName(u);
-    const c = document.createElement("canvas"); c.width = 60; c.height = 52; i.appendChild(c); const D = !you && u.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[u.evolved] : null, wait = () => D && typeof _evoImg === "function" && !_evoImg(D); let n = 0; const put = () => { try { const t = _cfThumb(you ? {} : u, you, col, 0), g = c.getContext("2d"), B = _fxCut(t, !you && !wait()); g.clearRect(0, 0, 60, 52); g.drawImage(t, B[0], B[1], B[2], B[2] * 52 / 60, 0, 0, 60, 52); } catch (e) { /* its ring alone */ } };
-    put(); const again = () => { if (!c.isConnected && n) return; put(); if (wait() && ++n < 20) setTimeout(again, 350); }; if (wait()) { n = 1; setTimeout(again, 350); } return i;
+    const c = document.createElement("canvas"); c.width = 60; c.height = 52; i.appendChild(c); let n = 0, whole = true;
+    const put = () => { try { const t = _cfThumb(you ? {} : u, you, col, 0), g = c.getContext("2d"), B = _fxCut(t, !you && t._whole); whole = you || !!t._whole; g.clearRect(0, 0, 60, 52); g.drawImage(t, B[0], B[1], B[2], B[2] * 52 / 60, 0, 0, 60, 52); } catch (e) { /* its ring alone */ } };
+    put(); const again = () => { if (!c.isConnected && n > 1) return; put(); if (!whole && ++n < 30) setTimeout(again, 350); }; if (!whole) { n = 1; setTimeout(again, 350); } return i;
 }
 function fxLogRow(e, whole) {   // a line of the log as its pieces; null: its words, as ever
     if (!fxOn() || typeof document === "undefined") return null; const P = e.kind === "hit" ? (e.tgt ? _fxHitParts(e) : null) : e.fxl; if (!P || !P.length) return null;

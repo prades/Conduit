@@ -4,6 +4,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### After `2026-11-17vy`, not stamped · branch `claude/friendly-thompson-w581x0` (merged with main's `2026-11-17vy`) · THE EFFECT MARKS: ONE SYMBOL LANGUAGE FOR WHAT DICE AND CARDS DO
+- **The owner:** "The symbol language of the upgrades from dice and cards in player cards and battle log", "I don't know the symbols"; shown the draft: "Yes, build it, and show the enemy's marks too". A look and its words only: no rule, number or save changed.
+- **On each follower's battle plate**, a line under its energy: a symbol and short words for what each die face and card on it does (HITS HARDER, DODGES 1 HIT, NEXT HIT DOES 0), sixteen symbols from game-icons.net, a bad one broken and red. A tap says where each comes from. The die's name no longer covers the energy, nor the yellow tag the level; every plate is one height, marks or none.
+- **The enemies' labels** have the same line and the same tap, for what can be seen: never a card held face down.
+- **The battle log** reads as faces, the same symbols and the result; the whole log says which die face or card it was.
+- **The camera at rest** puts the fight under the robot's card, so the enemies' labels are not behind it.
+- Not on the uniform battle screen (`?uniform`), which has its own; `?glass=off` unchanged. `js/effectmarks.js`, `tests/effectmarks.js`; `EFFECT-MARKS.md`.
+- **Verified:** the suites it touches pass (`effectmarks`, `cardfan`, `cardbattle`, `dicecore`, `diceroll`, `index`, `glass`, `cardinfo`, `uniform`, `onehand`, `globals`, `bundle`); two real rounds against the Ice Carrier played in a browser and every log line read, which found COLD SNAP told as CAN'T MOVE (it is MOVES 1 LESS) and a face cropped before its picture had loaded, both fixed. The full run: in progress when this was written.
+
 ### Build `2026-11-17vy` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17vv` (first stamped `vx` over main's `vt`) · THE UNIFORM BATTLE SCREEN AND THE ENERGY BANK AS STORAGE, BEHIND `?uniform`; THE DICE'S PICTURES; THE CAMERA BY THE ARROW KEYS
 - **The owner:** "Push" (2026-12-26). This build brings the branch's work to main; each piece's own entry is below under "This branch's `2026-11-17v…`".
 - **For everyone:** the dice's pictures redrawn from their true shapes (`DICE-CORE.md`); on a computer the arrow keys turn and zoom the battle's camera, and its on-screen buttons are gone only on the new screen; a hit's weak or resisted part is kept in the battle log's entries.
