@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17vu` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17vc`) · THE DICE'S PICTURES REDRAWN FROM THEIR TRUE SHAPES
+- **The owner:** "that dice picture looks fucked up, and just redo the dice logos because they all look messed up. They need to represent the shape of dice that they come from."
+- **Built (everywhere a die's picture is drawn, not only behind `?uniform`):** each die's picture is its real solid, a cube, an octahedron, a ten-sided or a twelve-sided, turned to show a face with its mark cut in; no badge over it. Two pictures on the player card that were cut off are whole. `DICE-CORE.md`. A look only.
+- **Not verified:** on an iPad.
+
 ### Build `2026-11-17vt` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17vc`) · THE PLAYER CARD: DIE, 2ND AND ULT AS TABS; THE ENERGY BAR REWORKED (behind `?uniform`)
 - **The owner:** "Still needs a bit of work on the energy at the bottom"; "we don't need the energy part. Let's make it to where this is where the dice core part is and then [...] the second and the ultimate you can click over to that tab and it'll show like a little display of how that attack works and what it does."
 - **Built, behind `?uniform` only:** the strip is HEALTH and three tabs; the panel under it shows the die, or the second attack, or the Ultimate, in the game's own words over its picture; the energy bar full width with a marker pill at each attack's price. `UI-STYLE.md`. A look only.
