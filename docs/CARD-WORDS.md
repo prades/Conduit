@@ -128,7 +128,7 @@ First mock-ups: `../design/cards/wording/pop-attune.jpg`, `pop-mark.jpg`, `pairs
 | KINDLE | It gains 1 energy of its own element now. No attack this turn. | Gain 1 energy of its element. |
 | CONDUIT | Up to 2 of this follower's energy moves to the ally with the least. | Move up to 2 of its energy to the ally with the least. |
 | JOLT | Every enemy in 2 hexes is GLITCHED 1 turn. | Every enemy within 2 hexes is GLITCHED for 1 turn. |
-| CAPACITOR | Gain 2 energy in your bank now. Its next Secondary this battle costs 1 less. | Your bank gains 2 energy. Next Secondary this battle: costs 1 less. |
+| CAPACITOR | Gain 2 energy in your bank now. Its next Secondary this battle costs 1 less. | You gain 2 energy. Next Secondary this battle: costs 1 less. |
 | MARK | It is SHREDDED 2 turns: every hit on it does +25%. | The enemy is SHREDDED for 2 turns. |
 | STALK | It moves up to 2 hexes toward it. Its next basic hit on it by next round: +25%. | Move up to 2 hexes closer. By next round: its basic hit on that enemy does +25%. |
 | SWAP | It and its nearest ally in 3 hexes trade places. | Trade places with its nearest ally within 3 hexes. |
@@ -145,7 +145,7 @@ First mock-ups: `../design/cards/wording/pop-attune.jpg`, `pop-mark.jpg`, `pairs
 | STAND FIRM | Till its next turn, that ally cannot fall below 1 health. | Until its next turn: your most hurt follower cannot drop below 1 health. |
 | ON A ROLL | No attack this turn. Each knockout: its attacks +25%, all battle. | All battle: each knockout it makes gives its attacks +25% damage. |
 | REFRESH | Each ally beside it: its Secondary's cooldown ends. Ready now. | Every ally beside it can use its Secondary again now. |
-| REAP THE ROT | Cleanse one enemy. +1 bank energy of its element each, max 3. | The enemy loses every harmful status. Each gives your bank 1 energy, up to 3. |
+| REAP THE ROT | Cleanse one enemy. +1 bank energy of its element each, max 3. | The enemy loses every harmful status. Each gives you 1 energy, up to 3. |
 | ASH LEDGER | Discard a hand card, draw 2. Discarded card is gone this battle. | Discard a card from your hand, then draw 2. But: that card is gone this battle. |
 | SURE THING | It attacks this turn as usual. Its next attack after that does ×3 damage. | It can still attack this turn. The attack after that: triple damage. |
 
@@ -167,7 +167,7 @@ First mock-ups: `../design/cards/wording/pop-attune.jpg`, `pop-mark.jpg`, `pairs
 | OVERCLOCK | Each walks 1 hex farther, for 2 turns. | For 2 turns: every follower can walk 1 hex farther. |
 | BLAST SHIELD | This round, an enemy's spread hit does nothing to them. | This round: enemy spread attacks do no damage to your followers. |
 | FOR THE FALLEN | This round, their attacks +25% for each of yours that has fallen. | This round: your attacks do +25% for each follower you have lost. |
-| OVERDRAFT | Gain 2 bank energy now, even over cap. Next 2 bank gains: 1 less. | Your bank gains 2 energy, even over its cap. But: your next 2 gains are 1 less. |
+| OVERDRAFT | Gain 2 bank energy now, even over cap. Next 2 bank gains: 1 less. | Gain 2 energy, even with a full hand. But: your next 2 draws are 1 card less. |
 | PACE TRADE | Two of yours swap order places this round. Later one can still BLOCK. | This round: 2 followers swap places in the order. The later can still BLOCK. |
 | SHOULDER TO SHOULDER | This round: beside an ally +25% damage; spreads on yours +25%. | This round: yours beside an ally do +25%. But: spread hits on yours do +25%. |
 | HOUSE RULES | Every enemy hit on each does nothing. Till your next round. | Until your next round: enemy hits on your followers do no damage. |
@@ -184,9 +184,9 @@ First mock-ups: `../design/cards/wording/pop-attune.jpg`, `pop-mark.jpg`, `pairs
 | MIASMA | Toxic tactic cards cost 1 less. | Both sides: every toxic tactic card costs 1 less. |
 | GREENHOUSE | Every heal heals 35% more. | Both sides: every heal is 35% bigger. |
 | RIPTIDE CURRENT | Cards that PUSH or PULL cost 1 less. | Both sides: every card that can PUSH or PULL costs 1 less. |
-| CROSSCURRENT | Matching energy +20% (Secondary/Ultimate). Both bank caps −1, min 1. | Both sides: matching energy adds 20% damage. But: banks hold 1 less. |
+| CROSSCURRENT | Matching energy +20% (Secondary/Ultimate). Both bank caps −1, min 1. | Both sides: matching energy adds 20% damage. But: hands hold 1 card less. |
 | THIN AIR | Both sides: every attack +15% damage. Single-target ACCURACY −10. | Both sides: attacks do +15% damage. But: single-target ACCURACY −10. |
-| OPEN CIRCUIT | Both sides: bank cap +1, hand cap −1 (at least 1). | Both sides: banks hold 1 more energy. But: hands hold 1 card less. |
+| OPEN CIRCUIT | Both sides: bank cap +1, hand cap −1 (at least 1). | Both sides: draw 1 more card a turn. But: hands hold 1 card less. |
 
 #### EQUIP (92)
 

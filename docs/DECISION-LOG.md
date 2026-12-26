@@ -12,6 +12,20 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: followers are back at full health after every battle (2026-12-26, build `2026-11-17vb`, branch `claude/sharp-meitner-whvn59`)
+- **Context:** a follower knocked out came back at full health at the battle's end (2026-12-06), but one still standing kept its wounds, so surviving hurt was worse than falling.
+- **Decision (the owner):** "After each battle, the followers' health should uh, heal up completely."
+- **The agent's, provisional:** however the battle ends, a forfeit too (as the knocked-out rule); a burn or a poison still on a follower goes with the wounds; the followers of that battle only; the green +n over each.
+- **Leaves open:** what THE HEALING BAY is for now (`OPEN-QUESTIONS.md`).
+- **Canonical:** `INSTINCT-BATTLES.md` rule 31. **Code:** `js/cardbattle.js` `cardBattleMendSquad`. **Tests:** `tests/forgood.js` WHOLE AGAIN.
+
+## DECISION: one deck, one hand, a discard pile, no SHUFFLE (2026-12-25, build `2026-11-17vc`)
+- **Context:** the owner wants an economy of cards: what is used is gone to a pile, you are warned as you run low, and only cards and creatures that recycle bring anything back.
+- **Decision (the owner):** energy cards drawn into the hand with the tactic cards; five at first, then the Instinct level a turn; seven at most; an empty deck draws nothing; no SHUFFLE card; a glowing deck and one short line; what recycles returns by your pick, into the deck. Which creatures recycle: a later interview, "not just technicians".
+- **Supersedes** the energy bank fed by Instinct, the caps at the Instinct level, the bank's opening energy, the followers pulling energy in slot order, and SHUFFLE (`INSTINCT-BATTLES.md` §9.44, §9.46, §9.47).
+- **The agent's, provisional:** `DECK-ECONOMY.md` §3.
+- **Canonical:** `DECK-ECONOMY.md`. **Code:** `js/cardbattle.js` ONE HAND. **Tests:** `tests/onehand.js`.
+
 ## DECISION: no dice before round 3 (2026-12-25, build `2026-11-17ut`)
 - **Context:** the owner, playing: the enemy rolled first, and "the dice rolls have no effect if you're not near somebody". The robot's round 1 roll went off by itself; the player's waited for a tap on ROLL.
 - **Decision (the owner):** "no dice rolls until [...] the beginning of the third turn, I think". Both sides.

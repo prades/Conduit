@@ -46,20 +46,26 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Built:** on a computer the arrow keys turn (left, right) and zoom (up in, down out) the 3D view, at every address (`js/view3d.js`); under `?uniform` the battle screen has no camera button. The players' battle screen keeps its camera bar until the uniform screen goes out.
 - **Not verified:** on an iPad, where the camera is by swipe and pinch as before.
 
-### Build `2026-11-17vc` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE UNIFORM BATTLE SCREEN, STEP 3 (behind `?uniform`; called `vb` on the branch before main took the letter)
+### Build `2026-11-17vc` of this branch (not main's `vc`, ONE DECK) · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE UNIFORM BATTLE SCREEN, STEP 3 (behind `?uniform`; called `vb` on the branch before main took the letter)
 - **The owner:** "go on to step 3".
 - **Built, behind `?uniform` only:** BATTLE LOG as one block with a pop-out of its last six lines (FULL LOG at their foot), the camera's four buttons under it, the turn's bar, all of the same module. `UI-STYLE.md`. The players' game is as it was.
 - **Not verified:** on an iPad. Steps 4 to 6 not built.
 
-### Build `2026-11-17vc` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE UNIFORM BATTLE SCREEN, STEP 2 (behind `?uniform`; called `va` on the branch before main took the letter)
+### Build `2026-11-17vc` of this branch (not main's `vc`, ONE DECK) · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE UNIFORM BATTLE SCREEN, STEP 2 (behind `?uniform`; called `va` on the branch before main took the letter)
 - **The owner of step 1:** "Step one looks so good dude".
 - **Built, behind `?uniform` only:** the enemy's side top right in the same blocks as yours (the robot's tile, a block a creature), and a small health bar over each enemy in the fight in place of the pins and their labels. `UI-STYLE.md`. The players' game is as it was.
 - **Not verified:** on an iPad. Steps 3 to 6 not built.
 
-### Build `2026-11-17vc` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE UNIFORM BATTLE SCREEN, STEP 1 (behind `?uniform`; called `uy` on the branch before main took the letter)
+### Build `2026-11-17vc` of this branch (not main's `vc`, ONE DECK) · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE UNIFORM BATTLE SCREEN, STEP 1 (behind `?uniform`; called `uy` on the branch before main took the letter)
 - **The ask** (the owner, 2026-12-25): "I like to have all of these different elements of the display to be in fitted little blocks [...] It needs to be the same size"; drafts A to C by interview, the one tile picked of four ("C"), then "Start building it".
 - **Built, behind `?uniform` only** (`js/battleui.js`): your tile (the bank along its top edge, INSTINCT's meter along its bottom) and your followers' blocks, all one size, the lean the other way. `UI-STYLE.md` "The uniform battle screen: the build". The players' game is as it was.
 - **Not verified:** on an iPad. Steps 2 to 6 not built.
+
+### Build `2026-11-17vb` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17va`; stamped `uy` on the branch first) · FULL HEALTH AFTER EVERY BATTLE
+- **The ask** (the owner): "After each battle, the followers' health should uh, heal up completely."
+- **Changed:** when a card battle ends, however it ends, every follower that was in it is at full health, with the green +n over each. Before, only the knocked out came back whole; one still standing kept its wounds. A burn or a poison still on one is cleared with them (*the agent's: they would tick it down from full again*).
+- **Not changed:** the card market's rating of a win (it reads the squad's health before the heal); followers that were not in the battle; the robots (their forms are made new for each battle); the 2D game; the healing bay's rules, which have little left to do now (`OPEN-QUESTIONS.md`).
+- **Tests:** `forgood` (WHOLE AGAIN, 4 checks, new). **Verified:** `forgood`, `bible`; and a battle with TOASTY in the players' game in a real browser (Chromium, iPad size), forfeited: three followers at 5/26, 7/18 and 11/18, one burning, all full as it ended and still full 200 frames after, the surrender page showing them as they were. **The full run** on `uy`, before the merge with main (144 suites, 15.3 min): all passing but `party`'s "a posted follower sent at a creature", the check that misses at random on main too (build `2026-11-17uw`'s note). **The full run on the merged `vb`** (145 suites, 19.7 min): all passing. **Not verified:** an iPad.
 
 ### Build `2026-11-17va` · branch `claude/friendly-thompson-w581x0` (over its `2026-11-17uz`, main at `2026-11-17ux`) · THE MEMBER CARD'S PICTURE ON THE SLANT
 - **The ask** (the owner, 2026-12-26, a slanted shape drawn over the picture on two member cards, along the card's own edge): "These cards and make them look better". Read as: slant the picture boxes and make them look better.
@@ -83,6 +89,17 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Verified:** the touched suites (`view3dlost`, `oneeach`, `squadfly`, `equipnow`, `startup`, `glass`, `bundle`), all passing. **The full run** (145 suites, 15.5 min) then failed in four: `perf` and `evolveroom` by this build's change to `js/view3d.js`, put right in `2026-11-17va`; `cardbattle` and `party` on checks that fail now and then on main's `2026-11-17ux` too (`2026-11-17va`, Known). The library and the card looked at in Chromium at 1180 x 820, 1024 x 690 and 820 x 1180. **Not played by a person; not seen on an iPad.**
 
 ## 2026-12-25
+
+### Build `2026-11-17vc` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17vb`; first stamped `uy`, not on main) · ONE DECK, ONE HAND, A DISCARD PILE
+- **The ask** (the owner): "we should have energies in the deck, and have [...] a graveyard or a discard pile, and every single time energy card is used [...] or tactic card is used, it goes into the discard pile, and we have alerts [...] no shuffle cards"; "you draw five at first, and then you draw equal to your instinct level and also you have an energy max hand size is 7".
+- **Changed:** energy cards are shuffled in with your tactic cards and drawn into your hand. Five cards at first, then your Instinct level a turn, seven at most. END TURN no longer gives energy; the energy bank is gone. Everything used goes to your discard pile. An empty deck draws nothing. No SHUFFLE card. The robots play by the same rule.
+- **New on screen:** your deck and discard pile by Instinct's gauge, with counts; the deck glows amber when it cannot fill your next draw and red when empty, with one short line. Tap the discard pile to look through it. DISCARD works on energy cards. On an upright iPad a long hand stands in two rows.
+- **Card words:** the cards that spoke of the bank speak of your hand. OVERDRAFT, CROSSCURRENT and OPEN CIRCUIT were given a new meaning without a bank (the agent's, provisional).
+- **Measured:** a 25-card deck is empty as round 8 to 12 begins (12 battles, no person playing).
+- **Not built:** anything that brings cards back; its interview is owed.
+- **Known:** the Circuit tutorial's two battles, before you have a deck, still give energy as your turn ends.
+- **Verified:** the full run on the build merged with main's `vb` (commit `cc9346c9`), 146 suites: all but `party` passed; `party` failed once (a posted follower sent at a creature: "it did not go") and passed twice when run again. Main's own `vb`, without this build, failed the same check once in two runs: the known now-and-then failure (`va` below), not this build's.
+- **Not verified:** an iPad. `DECK-ECONOMY.md`; `tests/onehand.js`.
 
 ### Build `2026-11-17ux` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17uw`) · GOLEM'S OWN RULES: CRACKED BY FORCE, SETTLED WEIGHT
 - **The ask** (the owner, 2026-12-25): "interview me about the changes that need to be made regarding golems". Answered by question boxes (`DECISION-LOG.md`, `OPEN-QUESTIONS.md`).
