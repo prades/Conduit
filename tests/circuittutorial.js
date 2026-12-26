@@ -131,12 +131,12 @@ function toPick(G, rnd) {
         same(b1.on, true, 'the battle'); same(b1.foes.join(' / '), 'true,,8,fire,brawler,quillstone,carrier_fire', 'its egg'); same(JSON.stringify([b1.squad, b1.mine, b1.rob, b1.ev]), '[1,true,true,null]', 'your followers in it, yours among them, its cards, no egg to evolve');
     });
     const w1 = G.J(`(function(){ const r = circuitRobots().find(q => q.id === 'carrier_fire'), st = energyHeldElements().length; __win(r); const B = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:gift:carrier_fire');
-        return { beat: circuitTutorialBeat(), beaten: r.beaten, lines: dialogueLines().filter(l => l.who === 'robot').map(l => l.text), ch: B && B.choices.map(c => c.label + '|' + c.sub).join(), hold: B && B.hold, who: B && B.name, obj: [objectiveCurrent().key, objectiveCurrent().body, objectiveCurrent().hint].join(' / '), held: circuitTutorialHoldsRobot(r), save: circuitTutorialSave().beat, stored: JSON.parse(localStorage.getItem('${SAVE}')).ctut.beat }; })()`);
+        return { beat: circuitTutorialBeat(), beaten: r.beaten, lines: dialogueLines().filter(l => l.who === 'robot').map(l => l.text), crystal: dialogueLines().filter(l => l.who === 'crystal').map(l => l.text), ch: B && B.choices.map(c => c.label + '|' + c.sub).join(), hold: B && B.hold, who: B && B.name, obj: [objectiveCurrent().key, objectiveCurrent().body, objectiveCurrent().hint].join(' / '), held: circuitTutorialHoldsRobot(r), save: circuitTutorialSave().beat, stored: JSON.parse(localStorage.getItem('${SAVE}')).ctut.beat }; })()`);
     const storeEgg1 = { [SAVE]: G.store.getItem(SAVE) };
-    check('won: on to its egg; Toasty\'s line, then its box with BRAWLER, MAGE and TECHNICIAN, each a fire egg at level 8 (the owner: "Your choice"), waiting; it stays where it is; the quest box; saved at the beat', () => {
+    check('won: on to its egg; Toasty says nothing (the Carriers are quiet in the tutorial), the Crystal says the egg line (the owner, 2026-12-26: "The Crystal says it") over the box with BRAWLER, MAGE and TECHNICIAN, each a fire egg at level 8 (the owner: "Your choice"), waiting; it stays where it is; the quest box; saved at the beat', () => {
         same(JSON.stringify([w1.beat, w1.beaten, w1.save, w1.stored]), '["egg1",true,"egg1","egg1"]', 'the beat, beaten, the save, in storage');
-        ok(w1.lines.indexOf("A deal's a deal. One of my eggs is yours. Pick its class \u2014 Brawler, Mage, Technician. Quick, before I cool down!") > w1.lines.indexOf('...Okay. Okay! You hit harder than you look. Take the pack. You earned it.'), 'its lines: ' + JSON.stringify(w1.lines));
-        same(w1.ch, 'BRAWLER|◆ FIRE EGG · LV 8,MAGE|◆ FIRE EGG · LV 8,TECHNICIAN|◆ FIRE EGG · LV 8', 'the choices'); same(JSON.stringify([w1.hold, w1.who, w1.held]), '[true,"TOASTY",true]', 'it waits, its speaker, held where it is');
+        same(JSON.stringify(w1.lines), '[]', 'no line of Toasty\'s'); ok(w1.crystal.indexOf("A deal's a deal, and Toasty pays up! One of his eggs is yours. Pick its class: Brawler, Mage or Technician.") >= 0, 'the Crystal\'s egg line: ' + JSON.stringify(w1.crystal));
+        same(w1.ch, 'BRAWLER|◆ FIRE EGG · LV 8,MAGE|◆ FIRE EGG · LV 8,TECHNICIAN|◆ FIRE EGG · LV 8', 'the choices'); same(JSON.stringify([w1.hold, w1.who, w1.held]), '[true,"THE CRYSTAL",true]', 'it waits, its speaker (the Crystal), the Carrier held where it is');
         same(w1.obj, "ct:egg1 / CHOOSE YOUR FIRE EGG'S CLASS. / TAP BRAWLER, MAGE OR TECHNICIAN.", 'the quest box');
     });
     G.run(`globalThis.__gift = function () { const B = [_dlgCur].concat(_dlgQueue).find(l => l && /^ctut:gift/.test(l.key || '')); return B ? B.choices.map(c => c.label).join() : null; };
@@ -186,7 +186,7 @@ function toPick(G, rnd) {
     const w2 = G.J(`(function(){ const q = circuitRobots().find(r => r.id === 'carrier_ice'); __win(q); __at(_ctStand(q.x + 1.5, q.y)); __tick(3);   /* (THE BATTLE STAGE, 2026-12-12: after it you are back where you stood, in the lab's bay, not landed by the robot it led out: you walk up to it, as a player does) */ const B = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:gift:carrier_ice'); return { beat: circuitTutorialBeat(), ch: B && B.choices.map(c => c.label + '|' + c.sub).join(), who: B && B.name, obj: __ob(), save: JSON.parse(localStorage.getItem('${SAVE}')).ctut.beat }; })()`);
     const storeEgg2 = { [SAVE]: G.store.getItem(SAVE) };
     check('won: on to its egg; the Ice Carrier\'s box with the three classes, each an ice egg at level 8; saved at the beat', () => {
-        same(JSON.stringify([w2.beat, w2.save, w2.who]), '["egg2","egg2","ICE CARRIER"]', 'the beat, the save, its speaker');
+        same(JSON.stringify([w2.beat, w2.save, w2.who]), '["egg2","egg2","THE CRYSTAL"]', 'the beat, the save, its speaker (the Crystal)');
         same(w2.ch, 'BRAWLER|◆ ICE EGG · LV 8,MAGE|◆ ICE EGG · LV 8,TECHNICIAN|◆ ICE EGG · LV 8', 'the choices'); same(w2.obj, "ct:egg2 / CHOOSE YOUR ICE EGG'S CLASS. / TAP BRAWLER, MAGE OR TECHNICIAN.", 'the quest box');
     });
 
@@ -430,8 +430,8 @@ function toPick(G, rnd) {
     group('SAVED AND LOADED AT EACH BEAT');
     const T = { carrier: storeCarrier, egg1: storeEgg1, next: storeNext, egg2: storeEgg2, choose: storeChoose, done: storeDone }, LD = {};
     for (const k of Object.keys(T)) LD[k] = await boot('?hexfloor&engine=3d&battles=cards&instinct', T[k]);
-    const q = `({ beat: circuitTutorialBeat(), on: circuitTutorialOn(), n: followers.length, ev: followers.filter(f => f.evolved).length, lv: followers.map(f => f.level).join(), hint: circuitTutorialHint(), lines: __ctLines().filter(l => /^crystal:/.test(l)), cards: __runStart, dark: facilityBlackout() })`;
-    check('a game saved at each new beat comes back at it, its followers back, no line of the Crystal\'s said again, no cards screen, no blackout: carrier (1), egg1 (1), next (2), egg2 (2), choose (3), done (3, the first evolved)', () => {
+    const q = `({ beat: circuitTutorialBeat(), on: circuitTutorialOn(), n: followers.length, ev: followers.filter(f => f.evolved).length, lv: followers.map(f => f.level).join(), hint: circuitTutorialHint(), lines: __ctLines().filter(l => /^crystal:/.test(l) && !Object.values(CIRCUIT_TUTORIAL.lines.gift).some(g => l.indexOf(g) >= 0)), cards: __runStart, dark: facilityBlackout() })`;
+    check('a game saved at each new beat comes back at it, its followers back, no line of the Crystal\'s said again (but the egg box, which is the Crystal\'s now and must come back), no cards screen, no blackout: carrier (1), egg1 (1), next (2), egg2 (2), choose (3), done (3, the first evolved)', () => {
         const got = Object.keys(T).map(k => { const r = LD[k].J(q); return [k, r.beat, r.n, !!r.ev, r.lv, r.lines.length, r.cards, r.dark].join(); });
         same(got.join(' / '), ['carrier,carrier,1,false,8,0,0,false', 'egg1,egg1,1,false,8,0,0,false', 'next,next,2,false,8,8,0,0,false', 'egg2,egg2,2,false,8,8,0,0,false', 'choose,choose,3,false,8,8,8,0,0,false', 'done,done,3,true,8,8,8,0,0,false'].join(' / '), 'each beat');
     });

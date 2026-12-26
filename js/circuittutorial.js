@@ -56,8 +56,11 @@ const CIRCUIT_TUTORIAL = {
         evolving: "Watch that egg! One energy card, and it evolves. Your turn comes after this match.",
         back: "Three followers! Now come back to my hall. Your first one has waited long enough.",
         ready: "Two Carriers down. And nobody goes far in my Circuit in their first form.",
-        gift: { carrier_fire: "A deal's a deal. One of my eggs is yours. Pick its class \u2014 Brawler, Mage, Technician. Quick, before I cool down!",
-                carrier_ice: "You cracked my eggs. Fair is fair: choose one, any class." },
+        // THE CRYSTAL SAYS THE EGG LINES (the owner, 2026-12-26, asked what should happen with the Carriers' egg lines now that they are quiet: "The Crystal says it"; of the agent's two
+        // versions: "Version A"): the Carriers' own (approved 2026-12-12: "A deal's a deal. One of my eggs is yours. Pick its class \u2014 Brawler, Mage, Technician. Quick, before I cool down!"
+        // and "You cracked my eggs. Fair is fair: choose one, any class.") are SUPERSEDED: a Carrier says nothing at all in the tutorial
+        gift: { carrier_fire: "A deal's a deal, and Toasty pays up! One of his eggs is yours. Pick its class: Brawler, Mage or Technician.",
+                carrier_ice: "You cracked its eggs. Fair is fair: choose one, any class." },
         // APPROVED word for word (the owner, 2026-12-05: "Yes lines good"); their moment moved after battle 2 (the owner, 2026-12-06: "Move it after battle 2")
         feed: "Feed it this.",
         better: "Better. Now you look like a contestant.",
@@ -82,9 +85,11 @@ const CIRCUIT_TUTORIAL = {
             attack: "Closer! Drag {BASIC} onto the egg. One thing a turn for each follower: move, attack or play a card.",
             energy: "See the card under ENERGY in your hand? Drag it onto your follower and watch its bar.",
             energyThen: "The bar hit the 2ND mark! That attack is paid for. Drag {SECOND} onto the egg!",
-            // (NOT THE OWNER'S: the approved line above is true only of a follower whose second attack costs energy. The tutorial's first follower is not evolved: its second attack is free and
-            // its bar has no mark (found 2026-12-26). For it, this line, THE AGENT'S, PROVISIONAL, to approve)
-            energyThenFree: "That's energy, riding on your follower. Once it evolves, its strong attacks will cost it. For now they're free: drag {SECOND} onto the egg!",
+            // (the approved line above is true only of a follower whose second attack costs energy. The tutorial's first follower is not evolved: its second attack is free and its bar has no
+            // mark (found 2026-12-26). For it, the line below)
+            // (THE OWNER'S, 2026-12-26, asked what the Crystal should say for it: "It should be like why haven't you evolved this already? He says act like it's evolved."; of the agent's three
+            // wordings: "Version A". It SUPERSEDES the agent's "That's energy, riding on your follower. Once it evolves, its strong attacks will cost it. For now they're free: [...]")
+            energyThenFree: "Energy's on! ...Wait. Why haven't you evolved this already?! Never mind. Act like it's evolved: drag {SECOND} onto the egg!",
             // LESSON 7, UNDO (the owner's idea, 2026-12-26: "Maybe you can write a tutorial about how you fudged up and you need to undo a move"; the line approved with the draft, "Looks good";
             // the button "Called undo"; built once UNDO was on main, build 2026-11-17wu). The approved line is one line, said in its two halves: the first before your MOVE, the second once it is ordered
             undoMove: "Now MOVE it back a hex.",
@@ -399,7 +404,7 @@ function circuitTutorialDeckComing() { return circuitTutorialOn(); }   // (js/de
 // THE CARRIERS ARE QUIET IN THE TUTORIAL (the owner, 2026-12-26, asked whether Toasty and the ice Carrier should stay quiet now that robots talk first: "Keep the robots quiet in the tutorial";
 // 2026-12-05: "the robot speaks only in beeps and short readouts"): while the tutorial is on, its two Carriers say none of their own lines (walked up to, challenged, beaten, winning, the energy
 // card's). Walked up to, each still asks, with its readout (lessons.beeps.ask, THE AGENT'S, PROVISIONAL: the Crystal says Toasty is "flashing READY on his screen") over TAP TO FIGHT, so the
-// match can be begun. NOT silenced: the Carriers' egg lines (lines.gift, approved word for word 2026-12-12: they hold the choice of class).
+// match can be begun. Their egg lines are the Crystal's since 2026-12-26 (lines.gift, _ctGiftLine: "The Crystal says it"): a Carrier says nothing at all in the tutorial.
 // NO DICE IN THE TUTORIAL'S FIRST BATTLE (the owner, 2026-12-26, told that every die rolled in round 3 of battle 1, in the energy lesson's round, before the Crystal had spoken of the dice:
 // "Keep the dice out of tutorial battle 1"): no die rolls for either side in Toasty's lesson match (js/cardbattle.js _cbDiceRound; its opening roll was out already); the first roll you see is
 // battle 2's round 3, the Crystal's dice lesson
@@ -427,7 +432,7 @@ function circuitTutorialHoldsRobot(r) { const M = _ctEggMatch(_ct.beat); return 
 function _ctGiftLine() {
     const r = _ctGiver(); if (!r || typeof dialogueSay !== "function" || typeof circuitSpeaker !== "function") return;
     const el = r.def.style, lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(), lv = _ctLevel(), col = typeof circuitColour === "function" ? circuitColour(el) : CIRCUIT_TUTORIAL.col;
-    dialogueSay(circuitSpeaker(r), CIRCUIT_TUTORIAL.lines.gift[r.id] || "", { key: "ctut:gift:" + r.id, group: "ctut:gift", hold: true,
+    dialogueSay("crystal", CIRCUIT_TUTORIAL.lines.gift[r.id] || "", { key: "ctut:gift:" + r.id, group: "ctut:gift", hold: true,   // (the Crystal speaks, by the Carrier: the owner, 2026-12-26)
         choices: CIRCUIT_TUTORIAL.classes.map(role => ({ label: roleLabel(role), sub: "◆ " + lab + " EGG · LV " + lv, col, fn: () => circuitTutorialEgg(role) })) });
 }
 // THE EGG CHOSEN: a follower of the Carrier's element and your choice of class, made as any egg of an element is (js/helpers.js spawnFollowerAtCrystal: with EVOLVING BY SACRIFICE its element's
