@@ -697,12 +697,23 @@ function cardBattleLogShow(how) {   // "full" or "close"
     if (how === "full" || how === "close") _cbLogFull = how === "full";
     _cbRefresh(); return true;
 }
+// A HIT'S PART THAT MET A WEAKNESS OR A RESISTANCE (js/damage.js, where the word floats over the one hit; the owner, 2026-12-26: "Doesn't the Hydra stone resist [...] I don't see anything about
+// that"): kept on the hit's line of the log, e.el { name, m } for its elemental part and e.phys { name, m } for its physical part (m: x1.75 weak, x0.7 resisted, x0.5 the least). Whichever is told
+// first, the hit or its word, within a frame of each other
+let _cbLogMultWait = null;
+function _cbLogMultPut(e, m) { if (m.el && m.em !== 1) e.el = { name: m.el, m: m.em }; if (m.ptype && m.pm !== 1) e.phys = { name: m.ptype, m: m.pm }; }
+function cardBattleLogMult(target, m) {
+    if (!cardBattleActive() || !target || !m) return; const L = _cb.log || [], last = L[L.length - 1], f = _cbF();
+    if (last && last.kind === "hit" && last.tgt === target && Math.abs(f - last.at) <= 1) { _cbLogMultPut(last, m); _cbLogMultWait = null; return; }
+    _cbLogMultWait = { target, m, at: f };
+}
 function cardBattleLogHit(target, source, dmg) {   // (js/helpers.js applyDamage: every hit in a battle, on an enemy or on one of yours)
     if (!cardBattleActive() || !(dmg > 0) || !target || !source) return;
     const onFoe = _cb.foes.indexOf(target) >= 0; if (!onFoe && !_cbMine(target)) return;
     const src = hitSource(source), L = _cb.log || (_cb.log = []), last = L[L.length - 1];
     const e = last && last.kind === "hit" && last.src === src && last.tgt === target && _cbF() - last.at < CB_LOG.merge ? last : _cbLogAdd("", "hit", { src, tgt: target, dmg: 0, bad: !onFoe });
     e.dmg += dmg; e.at = _cbF(); e._readDirty = true; e.text = _cbLogName(src) + " → " + _cbLogName(target) + " −" + Math.max(1, Math.round(e.dmg)) + (target.health <= 0 ? " · DOWN" : ""); _cbRefresh();
+    if (_cbLogMultWait) { if (_cbLogMultWait.target === target && Math.abs(_cbF() - _cbLogMultWait.at) <= 1) _cbLogMultPut(e, _cbLogMultWait.m); _cbLogMultWait = null; }
 }
 // a flask's blast (js/hazards.js _hzBlast) hurts with no one behind it, so the hook above passes it by: each one in the battle it hurts gets a line, "BLAST → ANT −20"
 function cardBattleLogBlast(target, dmg) {
@@ -716,6 +727,7 @@ function _cbLogDom(E) {
     _cbPeekDom(E, L, full);
     const sig = L.length + "|" + (L.length ? L[L.length - 1].text : "") + "|" + full; if (E.logSig === sig) return; E.logSig = sig; if (!full) return;   // (filled only while it is open)
     const box = E.logScroll; box.textContent = "";
+    if (typeof uniformOn === "function" && uniformOn()) { uniLogRender(box, L); box.scrollTop = 1e9; return; }   // (THE UNIFORM BATTLE SCREEN: the log easier to read, js/battleui.js)
     for (const e of L) { const d = document.createElement("div"); d.className = "cb-ll " + (e.kind === "hit" ? (e.bad ? "bad" : "hit") : e.kind); d.textContent = e.text; if (e.fx) { const x = document.createElement("span"); x.className = "cb-lfx"; x.textContent = " \u2014 " + e.fx; d.appendChild(x); } box.appendChild(d); }
     if (!L.length) { const d = document.createElement("div"); d.className = "cb-ll none"; d.textContent = "NOTHING YET"; box.appendChild(d); }
     box.scrollTop = 1e9;
@@ -747,7 +759,7 @@ function _cbPeekDom(E, L, full) {
     const P = E.peek; if (!P) return; const on = typeof glassOn === "function" && glassOn() && !full && (L.length > 0 || uni), last = on ? L.slice(-CB_LOG.peek) : [];
     const sig = on ? (uni ? "uni\n" : "") + last.map(e => e.kind + ":" + (e.bad ? 1 : 0) + ":" + e.text).join("\n") : ""; if (E.peekSig === sig) return; E.peekSig = sig; P.textContent = ""; if (!on) return;
     const k = document.createElement("i"); k.className = "cb-peekh"; k.textContent = uni ? "BATTLE LOG" : "LOG"; P.appendChild(k);
-    for (const e of last) { const d = document.createElement("div"); d.className = "cb-ll " + (e.kind === "hit" ? (e.bad ? "bad" : "hit") : e.kind); d.textContent = e.text; P.appendChild(d); }
+    for (const e of last) { const d = document.createElement("div"); d.className = "cb-ll " + (e.kind === "hit" ? (e.bad ? "bad" : "hit") : e.kind); d.textContent = uni ? uniLogLine(e) : e.text; P.appendChild(d); }
 }
 
 // ── READABLE PLAY-OUT (owner, 2026-12-22: play-out "very fast and unreadable"; research

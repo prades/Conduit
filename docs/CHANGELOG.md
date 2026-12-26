@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17ve` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE BATTLE LOG, EASIER TO READ (behind `?uniform`)
+- **The ask** (the owner): "we need to really update the battle log though. I need to make that a lot easier to read"; of three drafts "C and a", of their two blends "1"; "Doesn't the Hydra stone resist [...] I don't see anything about that"; "build the log now".
+- **Built, behind `?uniform`:** the log told as entries in plain upper and lower case, a row a turn with its result at the right and a line a thing under it, in its pop-out and whole, the whole log opening on the left. **At every address:** a hit's line of the log now keeps whether its elemental or physical part was weak or resisted (two fields; nothing else of the log changes).
+- **Not verified:** on an iPad; in a long real battle (the checks use a written round and two real hits).
+
 ### Build `2026-11-17vd` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17va`) · THE CAMERA BY THE ARROW KEYS
 - **The ask** (the owner): "allow players who play on the PC, let them move the camera and zoom in and out with the arrow keys, and then get rid of that those arrows on the screen".
 - **Built:** on a computer the arrow keys turn (left, right) and zoom (up in, down out) the 3D view, at every address (`js/view3d.js`); under `?uniform` the battle screen has no camera button. The players' battle screen keeps its camera bar until the uniform screen goes out.

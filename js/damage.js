@@ -257,4 +257,5 @@ function _dmgWords(t, ptype, pm, el, em) {
     if (ptype && pm !== 1) put(DMG_LABEL[ptype] + (pm > 1 ? " WEAK!" : pm === 0 ? " IMMUNE" : " RESIST"), pm > 1);
     const elName = (typeof ELEMENTS !== "undefined" && el && (ELEMENTS.find(e => e.id === el) || {}).label) || el;   // (its element's name: BLOOM's id is "blossom", build 2026-11-08j)
     if (el && em !== 1) put(String(elName).toUpperCase() + (em > 1 ? " WEAK!" : em === 0 ? " IMMUNE" : " RESIST"), em > 1);
+    if ((pm !== 1 || (el && em !== 1)) && typeof cardBattleLogMult === "function") cardBattleLogMult(t, { ptype: ptype && pm !== 1 ? DMG_LABEL[ptype] : null, pm, el: el && em !== 1 ? String(elName).toUpperCase() : null, em });   // (THE BATTLE LOG says it too: the owner, 2026-12-26, "doesn't it resist it? And I don't see anything about that")
 }

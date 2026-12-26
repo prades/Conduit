@@ -106,6 +106,7 @@ function uniHeadBar(V, a) {
     ctx.save(); ctx.globalAlpha = 1; ctx.lineJoin = "round"; bar(x0, w); ctx.fillStyle = "rgba(4,9,22,0.72)"; ctx.fill(); if (c > f) { bar(x0, w * c); ctx.fillStyle = "#ffe6dc"; ctx.fill(); } if (f > 0) { bar(x0, w * f); ctx.fillStyle = "#ff5a48"; ctx.fill(); }
     bar(x0, w); ctx.lineWidth = 1.5 * k; ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.stroke(); ctx.restore();
 }
+const UNI_LOG = { pop: 4 };   // (the pop-out's entries: the agent's; about two turns show, the rest by a scroll)
 // A POP-OUT: one at a time. { kind, el, key, fill }
 let _uniPop = null;
 function uniPopOpen() { return _uniPop ? _uniPop.kind : ""; }   // (the tests read it)
@@ -116,14 +117,72 @@ function uniPop(kind, from, fill) {
     const el = document.createElement("div"); el.className = "un-pop un-pop-" + kind; el.innerHTML = '<i class="un-pin" aria-hidden="true"></i><div class="un-popin"></div>'; E.scr.appendChild(el);
     _uniPop = { kind, el, from, key: null, fill }; fill(el.querySelector(".un-popin"), true); document.addEventListener("pointerdown", _uniPopAway, true); return el;
 }
-// THE LOG'S POP-OUT: its last six lines, FULL LOG at their foot
+// THE LOG, EASIER TO READ (the owner, 2026-12-26: "we need to really update the battle log though. I need to make that a lot easier to read"; of three drafts "C and a", of their two blends
+// "1", ROW ON TOP; docs/UI-STYLE.md): what the log holds (js/cardbattle.js _cb.log, a line a thing in capitals) is told as ENTRIES in plain upper and lower case: a round a ruled heading; A ROW A
+// TURN (its unit's picture, its name in its side's colour, what it did and to whom, the result at the right: damage dealt gold, damage taken red, MISS and BLOCKED grey), and under it a line a
+// thing with a symbol: a part of the hit RESISTED or WEAK ("Doesn't the Hydra stone resist [...] I don't see anything about that"), its chance, a status put on, the card's words; the game's own
+// notes (the order by speed, the dice, a discard, Instinct) small and centred. The joining and the words are the agent's, PROVISIONAL. The log itself is not changed: only how it is shown.
+function _ulTitle(t) { return String(t).toLowerCase().replace(/(^|[\s\-(\u00b7+\u2192,])([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/\bLv\b/g, "LV"); }
+function _ulUnits() { const M = new Map(); if (typeof _cb === "undefined") return M; for (const u of (typeof _cbSquad === "function" ? _cbSquad() : [])) if (u) M.set(_cbLogName(u), { u, mine: true }); for (const u of _cb.foes || []) if (u && !M.has(_cbLogName(u))) M.set(_cbLogName(u), { u, mine: false }); if (typeof player !== "undefined") M.set("YOU", { u: player, mine: true }); return M; }
+function _ulText(t, M) { let s = String(t).toLowerCase(); s = s.charAt(0).toUpperCase() + s.slice(1); if (M) for (const n of M.keys()) { const low = n.toLowerCase(); if (low.length > 2 && s.toLowerCase().indexOf(low) >= 0) s = s.replace(new RegExp("\\b" + low.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "gi"), _ulTitle(n)); } return s; }   // (a sentence, its units' names kept as names)
+function uniLogLine(e) { return _ulTitle(e && e.text ? e.text : ""); }   // (the block's one line)
+function _ulMult(kind, o, many, who) { const n = _ulTitle(o.name) + (kind === "el" ? " part" : ""), to = many && who ? " (" + who + ")" : ""; return o.m > 1 ? ["weak", "WEAK! " + n + " \u00b7 \u00d7" + o.m + to] : o.m <= 0 ? ["res", n + ": no effect" + to] : ["res", n + " resisted \u00b7 \u00d7" + o.m + to]; }
+// the log's lines as entries: { t: "round", n } | { t: "sys", txt, sub } | { t: "dice", list: [[name, face, mine]] } | { t: "row", u, name, mine, act, hits: [{ name, dmg, bad, miss, blocked, pct, down, el, phys }], notes: [[kind, text]] }
+function uniLogItems(L) {
+    const M = _ulUnits(), out = []; let cur = null; const row = (who, act) => { const k = M.get(who) || null; cur = { t: "row", u: k ? k.u : null, name: _ulTitle(who), raw: who, mine: k ? k.mine : false, act: act || "", hits: [], notes: [] }; out.push(cur); return cur; };
+    for (const e of L || []) {
+        if (!e) continue; const text = String(e.text || "");
+        if (e.kind === "round") { const m = /^ROUND (\d+)$/.exec(text); if (m) { out.push({ t: "round", n: +m[1] }); cur = null; } else { const p = text.split(" \u00b7 "); out.push({ t: "sys", txt: _ulText(p[0]), sub: p.slice(1).map(x => _ulTitle(x)).join(" \u00b7 ") }); } continue; }
+        if (e.kind === "hit") { const sn = e.src ? _cbLogName(e.src) : "BLAST", tn = _cbLogName(e.tgt); if (!cur || cur.raw !== sn) { row(sn, e.src ? "Attack" : ""); if (!e.src) cur.name = "Blast"; }
+            cur.hits.push({ name: _ulTitle(tn), dmg: Math.max(1, Math.round(e.dmg || 0)), bad: !!e.bad, down: / \u00b7 DOWN$/.test(text), el: e.el || null, phys: e.phys || null }); continue; }
+        const p = text.split(" \u00b7 "), ar = p[0].split(" \u2192 ");
+        if (ar.length === 2) { const rest = p.slice(1), miss = rest.length && /^MISSES/.test(rest[0]), pm = /\((\d+%)\)/.exec(rest.join(" ")), ex = /\((IT [A-Z]+)/.exec(rest.join(" "));
+            if (!cur || cur.raw !== ar[0]) row(ar[0], miss ? "Attack" : _ulText(rest[0] ? rest[0].replace(/\s*\([^)]*\)/, "") : "", M));
+            cur.hits.push({ name: _ulTitle(ar[1]), miss: !!miss, pass: !miss, pct: pm ? pm[1] : "", why: ex ? _ulText(ex[1]) : "" }); for (const x of rest.slice(1)) cur.notes.push(["note", _ulText(x, M)]); continue; }
+        if (e.kind === "stfoe" || e.kind === "stmine") { const who = _ulTitle(p[0]), st = _ulTitle(p[1] || ""); if (cur && cur.hits.some(h => h.name === who)) cur.notes.push(["st", (cur.hits.length > 1 ? who + ": " : "") + st]); else out.push({ t: "sys", txt: who, sub: st.toLowerCase() }); continue; }
+        if (p[1] && /^DICE /.test(p[1])) { const last = out[out.length - 1], it = [_ulTitle(p[0]), _ulTitle(p[1].replace(/^DICE (BONUS )?/, "").replace(/\s*\(\+1 energy\)/i, "")), M.has(p[0]) ? M.get(p[0]).mine : false]; if (last && last.t === "dice") last.list.push(it); else out.push({ t: "dice", list: [it] }); continue; }
+        if (p[1] && /^BLOCKED BY /.test(p[1])) { row(p[0], "Attack blocked"); cur.hits.push({ name: _ulTitle(p[1].replace(/^BLOCKED BY /, "")), blocked: true }); for (const x of p.slice(2)) cur.notes.push(["note", _ulText(x, M)]); continue; }
+        if (M.has(p[0])) { row(p[0], _ulTitle(p[1] || "")); for (const x of p.slice(2)) cur.notes.push(["note", _ulText(x, M)]); if (e.fx) cur.notes.push(["card", String(e.fx)]); continue; }
+        out.push({ t: "sys", txt: _ulTitle(p[0]), sub: p.slice(1).map((x, i) => i ? _ulText(x, M).replace(/^./, c => c.toLowerCase()) : /^[+\u2212\d]/.test(x) ? _ulText(x, M).replace(/^./, c => c.toLowerCase()) : _ulTitle(x)).join(" \u00b7 ") });   // (what it did as a name, the rest as words)
+    }
+    return out;
+}
+// a unit's small picture for a row: whole and in the middle (js/diceroll.js _drFit), drawn once a unit and copied into each row
+const _ulPics = new Map();
+function _ulPic(u) {
+    const cv = document.createElement("canvas"); cv.width = cv.height = 48; cv.className = "ul-pic"; if (!u) return cv;
+    const you = typeof player !== "undefined" && u === player, key = you ? "you" : (u.id || u.name || "") + "|" + (u.evolved || "") + "|" + (u.element || ""), now = Date.now(); let S = _ulPics.get(key);
+    if (!S || (!S.ok && now - S.t > 400)) { const c = document.createElement("canvas"); c.width = c.height = 96; let ok = false;
+        try { if (you) { ok = !!(typeof _cfYouModel === "function" && _cfYouModel(c)); if (!ok && typeof _cbYouThumb === "function") { _cbYouThumb(c, "#8aa0c8"); ok = true; } }
+            else if (typeof _ccThumb === "function" && typeof _drFit === "function") { const src = document.createElement("canvas"); src.width = src.height = 288; src._ccWhole = true; _ccThumb(src, u); _drFit(src, c); const d = c.getContext("2d").getImageData(0, 0, 96, 96).data; for (let i = 3; i < d.length && !ok; i += 164) ok = d[i] > 40; } } catch (e) {}
+        S = { cv: c, ok, t: now }; _ulPics.set(key, S); if (_ulPics.size > 24) _ulPics.delete(_ulPics.keys().next().value); }
+    try { cv.getContext("2d").drawImage(S.cv, 0, 0, 48, 48); } catch (e) {} return cv;
+}
+const UL_SYM = { note: "card", card: "card", st: "heal", pct: "free", res: "def", weak: "atk", down: "push", hit: "atk" };
+function uniLogRender(box, L, last) {
+    let items = uniLogItems(L); if (last && items.length > last) items = items.slice(-last);
+    const el = (cls, html) => { const d = document.createElement("div"); d.className = cls; if (html !== undefined) d.innerHTML = html; return d; }, ic = k => '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + UNI_SYM[UL_SYM[k] || "card"] + "</svg>";
+    const chip = h => h.miss ? '<span class="ul-chip miss">MISS</span>' : h.blocked ? '<span class="ul-chip miss">BLOCKED</span>' : h.dmg ? '<span class="ul-chip ' + (h.bad ? "hurt" : "dmg") + '">\u2212' + h.dmg + "</span>" : "";
+    for (const it of items) {
+        if (it.t === "round") { box.appendChild(el("ul-rd", "ROUND " + it.n)); continue; }
+        if (it.t === "sys") { box.appendChild(el("ul-sy", "<b>" + _cfEsc(it.txt) + "</b>" + (it.sub ? " \u00b7 " + _cfEsc(it.sub) : ""))); continue; }
+        if (it.t === "dice") { box.appendChild(el("ul-sy ul-dice", "<b>Dice</b> \u00b7 " + it.list.map(d => '<span class="' + (d[2] ? "me" : "fo") + '">' + _cfEsc(d[0]) + "</span> " + _cfEsc(d[1])).join(" \u00b7 "))); continue; }
+        const r = el("ul-row " + (it.mine ? "me" : "fo")), one = it.hits.length === 1 ? it.hits[0] : null, top = el("ul-top"); top.appendChild(_ulPic(it.u));
+        top.appendChild(el("ul-w", '<div class="ul-nm">' + _cfEsc(it.name) + '</div><div class="ul-ac">' + _cfEsc(it.act) + (one ? (it.act ? " <i>on</i> " : "") + _cfEsc(one.name) : "") + "</div>")); if (one) top.insertAdjacentHTML("beforeend", chip(one)); r.appendChild(top);
+        const li = (k, t, extra) => r.appendChild(el("ul-li " + k, ic(k) + "<span>" + _cfEsc(t) + "</span>" + (extra || "")));
+        if (!one) for (const h of it.hits) li("hit", h.name, chip(h));
+        for (const h of it.hits) { if (h.el) { const m = _ulMult("el", h.el, !one, h.name); li(m[0], m[1]); } if (h.phys) { const m = _ulMult("phys", h.phys, !one, h.name); li(m[0], m[1]); } if (h.miss && (h.pct || h.why)) li("pct", (h.pct ? h.pct + " to hit" : h.why) + (!one ? " (" + h.name + ")" : "")); if (h.down) li("down", h.name + " is down"); }
+        for (const n of it.notes) li(n[0], n[1]);
+        box.appendChild(r);
+    }
+    if (!items.length) box.appendChild(el("ul-sy", "Nothing has happened yet."));
+}
+// THE LOG'S POP-OUT: its last entries in the same telling, scrolled to the latest; FULL LOG at their foot
 function _uniLogFill(box) {
-    const L = (typeof _cb !== "undefined" && _cb.log ? _cb.log : []).slice(-6), key = L.map(e => e.kind + ":" + (e.bad ? 1 : 0) + ":" + e.text).join("\n"); if (_uniPop && _uniPop.key === key) return; if (_uniPop) _uniPop.key = key;
-    box.textContent = ""; const W = document.createElement("div"); W.className = "un-poplines";
-    for (const e of L) { const d = document.createElement("div"); d.className = "cb-ll " + (e.kind === "hit" ? (e.bad ? "bad" : "hit") : e.kind); d.textContent = e.text; W.appendChild(d); }
-    if (!L.length) { const d = document.createElement("div"); d.className = "cb-ll none"; d.textContent = "Nothing has happened yet."; W.appendChild(d); }
+    const L = typeof _cb !== "undefined" && _cb.log ? _cb.log : [], lastE = L[L.length - 1], key = L.length + "|" + (lastE ? lastE.text + "|" + (lastE.el ? lastE.el.m : "") + (lastE.phys ? lastE.phys.m : "") : ""); if (_uniPop && _uniPop.key === key) return; if (_uniPop) _uniPop.key = key;
+    box.textContent = ""; const W = document.createElement("div"); W.className = "un-poplines"; uniLogRender(W, L.slice(-40), UNI_LOG.pop);
     const b = document.createElement("button"); b.type = "button"; b.className = "un-popbtn"; b.textContent = "FULL LOG"; b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); uniPopClose(); if (typeof cardBattleLogShow === "function") cardBattleLogShow("full"); });
-    box.appendChild(W); box.appendChild(b);
+    box.appendChild(W); box.appendChild(b); W.scrollTop = 1e9;
 }
 function uniLogToggle(ev) { if (ev) { ev.preventDefault(); ev.stopPropagation(); } if (!uniformOn()) return; const E = typeof _cbEls !== "undefined" ? _cbEls : null; uniPop("log", E && E.peek, _uniLogFill); }
 // each frame the fan is synced (js/cardfan.js cardFanSync): the page's class, the soft hexagons' outlines (once), and your tile's counts and Instinct's meter when they change
