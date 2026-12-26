@@ -4,10 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### Not stamped · branch `claude/element-chart` (after `2026-11-17vr`) · THE ROCK LINE'S ATTACK CARD PICTURES
+### Build `2026-11-17vt` · branch `claude/element-chart` (over main's `2026-11-17vr`) · THE ROCK LINE'S ATTACK CARD PICTURES
 - **The ask** (the owner): "Draw the attack cards for all three and show me first"; shown them, "All three cards are a yes".
 - **Added:** GRINDSTONE's BREATHE IN, CAPSTONE's RING OF STONES and AMBERLASH's TONGUE GRAB each have their own picture on their card in the card battles (`ATTACK-CARD-ART.md` §4). A look only.
 - **Players' game:** ROCK is still only in the test chamber (`?testchamber`), so the pictures are seen only there.
+- **Verified:** the full run before the stamp, all suites passing; each card looked at in the battle's cards in Chromium at 1180 x 820, not on an iPad.
+- **Known:** on the battle's card the damage type's badge covers one tip of AMBERLASH's tongue.
 
 ### Build `2026-11-17vr` · branch `claude/element-chart` (over main's `2026-11-17vq`) · FIX: QUILLSTONE DRAWN AS AMBERLASH
 - **The fault, in builds `2026-11-17vl` to `vq`, the players' game too:** the 3D view drew QUILLSTONE as AMBERLASH, a grey boulder with an amber tongue. The rock line's models were given the design numbers 956 to 958, already QUILLSTONE's (`forms15.js`), and the later file won. Its name, rules, attacks and 2D sheet were right. The agent's mistake; the full runs did not look for it.
