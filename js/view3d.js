@@ -192,7 +192,7 @@ function view3dPropState(id, state) { return !!VIEW3D.view && typeof VIEW3D.view
 // The frame's 3D picture, from the game as this step left it. tiles: the floor's tiles on the screen (js/game.js visibleTilesForDraw), whose marks go on the view's floor.
 function view3dDraw(tiles) {
     _v3bf = false;
-    if (!VIEW3D.showing || VIEW3D.state !== "ready") return;
+    if (!VIEW3D.showing || !VIEW3D.view) return;
     if (typeof evolveRoomShown === "function" && evolveRoomShown()) return;   // (THE EVOLVE ROOM over everything, js/evolveroom.js: the world under it is not drawn, its last picture kept)
     try { if (typeof VIEW3D.view.gfxLow === "function") VIEW3D.view.gfxLow(typeof gfxLow !== "undefined" && !!gfxLow);   // (GRAPHICS: LOW draws no shadows, switched the frame it is chosen: view3d/gameview.js; the owner, 2026-12-13: "Shadows off")
         if (typeof VIEW3D.view.edge === "function") VIEW3D.view.edge(typeof cardBattleEdgeGL === "function" ? cardBattleEdgeGL() : 0);   // (a card battle's edges on the graphics card, ?edge=gl: js/cardbattle.js)
