@@ -181,6 +181,7 @@ const CARD_ICON_BORROW = { current_rider: "quick_step", crashing_wave: "repulsor
     ash_ledger: "stacked_deck", field_rig: "field_multitool", sightline: "hunter_optics", catchwire: "flux_cell", late_bloom: "sap_vein", hair_trigger: "quick_step",
     // THE STARTER PACK (2026-12-26): borrowed as the others are; the agent's picks
     jab: "quick_step", hunker: "perfect_block", steady: "focus",
+    poke: "heavy_blow", shove: "swap", lucky_swing: "stacked_deck", bulk_buy: "double_cell", snack: "regrowth_sac", huddle: "cover", spare_change: "charged_wiring", rain_check: "stacked_deck",
     res_crosscurrent: "voltaic_sigil", res_thin_air: "warp_sigil", res_open_circuit: "keystone_sigil",
     res_ember_forge: "hearth_sigil", res_static_field: "voltaic_sigil", res_frosted_ground: "glacial_sigil", res_warp_field: "warp_sigil", res_miasma: "miasma_sigil", res_greenhouse: "petal_sigil", res_riptide_current: "keystone_sigil" };
 for (const id in CARD_ICON_BORROW) { const from = CARD_ICON_BORROW[id]; if (CARD_ICONS[from]) { CARD_ICONS[id] = CARD_ICONS[from]; CARD_ICON_SOURCE[id] = CARD_ICON_SOURCE[from]; } }

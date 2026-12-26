@@ -1241,7 +1241,7 @@ CARD_BATTLE.foeBlock = { on: true, chance: { tank: 0.35, striker: 0.15, scout: 0
 function _cbFoeBlockP(a) { const B = CARD_BATTLE.foeBlock; if (!B.on || !a) return 0; return (B.chance[a.className] !== undefined ? B.chance[a.className] : B.other) - (typeof cubeFoeRollCut === "function" ? cubeFoeRollCut(a) : 0); }   // (its odds now: HOUSE EDGE, the Gambler's option, cuts them this round, js/cubeoptions.js)
 function _cbFoeBlocks(a) { const p = _cbFoeBlockP(a); return p > 0 && _cbRnd() < p; }
 function _cbFoeBlockClear() { for (const a of _cb.foes || []) if (a) a._cbBlock = false; }
-function _cbBlockClear(round) { if (typeof followers === "undefined" || !followers) return; for (const f of followers) if (f) { const braced = !!round && f._cbBraceUntil > _cb.round; if (f._cbBlock && !braced) f._cbBlock = false; if (!braced) f._cbBraceUntil = 0; f._cbBast = false; f._cbBastN = 0; f._cbTeamShield = false; f._cbIntercept = 0; f._cbHalf = 0; f._cbSmoke = false; f._cbFirm = false; f._cbPerfect = false; f._cbSoften = 0; f._cbBrand = false; f._cbCounter = false; f._cbRide = 0; f._cbOpenStance = false; f._cbCatchwire = false; f._cbCover = false; f._cbExtra = 0; f._cbFree2 = 0; f._cbStunLost = false; if (!f._cbModHold) f._cbMod = null; } }   // (a tactic attack card placed and not yet struck with stays, step 5; a second action point and DOUBLE TIME's free second order end with the round)
+function _cbBlockClear(round) { if (typeof followers === "undefined" || !followers) return; for (const f of followers) if (f) { const braced = !!round && f._cbBraceUntil > _cb.round; if (f._cbBlock && !braced) f._cbBlock = false; if (!braced) f._cbBraceUntil = 0; f._cbBast = false; f._cbBastN = 0; f._cbTeamShield = false; f._cbTeamSoft = 0; f._cbIntercept = 0; f._cbHalf = 0; f._cbSmoke = false; f._cbFirm = false; f._cbPerfect = false; f._cbSoften = 0; f._cbBrand = false; f._cbCounter = false; f._cbRide = 0; f._cbOpenStance = false; f._cbCatchwire = false; f._cbCover = false; f._cbExtra = 0; f._cbFree2 = 0; f._cbStunLost = false; if (!f._cbModHold) f._cbMod = null; } }   // (a tactic attack card placed and not yet struck with stays, step 5; a second action point and DOUBLE TIME's free second order end with the round)
 // is `a` one of yours in the card battle that is on (the battle plays its turns: the real-time tactics, js/npc.js followerTactic, leave it alone)?
 function cardBattleSquadHeld(a) { return cardBattleActive() && _cbMine(a); }
 // DRAWN (§2.48: the owner kept SWEET SCENT's, SHELL GUARD's and ROTTEN DECOY's draws as their cards' own): a creature a card of yours drew (`_scentBy`, for the draw's time in turns, §2.52) goes
@@ -3141,6 +3141,16 @@ const CARD_CHANCE = {
     jab:           { name: "JAB", tc: 5, role: null, cost: 0, starter: true, self: true, ap: 1, half: 0.5, tgt: "Itself", shape: "self", face: "<<This round:>> {{2}} orders, not 1. Its attacks do {{half}} damage." },
     hunker:        { name: "HUNKER", tc: 5, role: null, cost: 0, starter: true, self: true, guard: true, soften: 0.75, tgt: "Its block", shape: "self", face: "<<This block:>> the first hit does {{25%}} less damage." },
     steady:        { name: "STEADY", tc: 5, role: null, cost: 0, starter: true, self: true, steady: true, tgt: "Itself", shape: "self", face: "<<Next attack:>> it {{cannot miss}}." },
+    // MORE BUDGET CARDS (DOUBLE EIGHT's; the owner, 2026-12-26: "Push, make more budget options", all eight of the agent's drafts; docs/CARD-MAKERS.md 2b; js/cardbudget.js): each free for any
+    // class, in DOUBLE EIGHT's cheap pack at the card shop (`budget`, js/cards.js) and nowhere else. Their names and numbers the agent's drafts, approved as offered
+    poke:          { name: "POKE", tc: 5, role: null, cost: 0, budget: true, attack: true, mult: 1.1, tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> {{+10%}} damage." },
+    shove:         { name: "SHOVE", tc: 5, role: null, cost: 0, budget: true, attack: true, mult: 0.75, push: 1, tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> [[PUSH]] each enemy hit {{1 hex}}. It does {{25%}} less damage." },
+    lucky_swing:   { name: "LUCKY SWING", tc: 5, role: null, cost: 0, budget: true, attack: true, luck: [1.3, 0.9], tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> a coin flip: {{+30%}} damage, or {{10%}} less." },
+    bulk_buy:      { name: "BULK BUY", tc: 5, role: null, cost: 0, budget: true, attack: true, bulk: 0.05, bulkMax: 0.25, tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> {{+5%}} damage per DOUBLE EIGHT card played this battle, up to {{+25%}}." },
+    snack:         { name: "SNACK", tc: 5, role: null, cost: 0, budget: true, self: true, now: true, snack: 0.1, tgt: "Itself", shape: "self", face: "It heals {{10%}} of its health." },
+    huddle:        { name: "HUDDLE", tc: 5, team: true, role: null, cost: 0, budget: true, teamSoft: 0.75, tgt: "Every follower", shape: "all", face: "<<Until your next round:>> the next hit on each follower does {{25%}} less damage." },
+    spare_change:  { name: "SPARE CHANGE", tc: 5, role: null, cost: 0, budget: true, self: true, now: true, spare: 1, tgt: "Itself", shape: "self", face: "Put {{1}} NEUTRAL energy on it." },
+    rain_check:    { name: "RAIN CHECK", tc: 5, role: null, cost: 0, budget: true, self: true, now: true, rain: 1, tgt: "Itself", shape: "self", face: "Draw {{1}} card." },
     bastion:       { name: "BASTION", tc: 5, el: "core", role: null, cost: 3, own: true, self: true, guard: true, bastion: 2, tgt: "Its block", shape: "self", face: "<<This block:>> the first {{2}} hits do {{no}} damage. Attackers: [[SHREDDED]] for {{1 turn}}." },
     mend:          { name: "MEND", tc: 5, el: "blossom", role: null, cost: 1, self: true, now: true, mend: 0.25, near: 3, tgt: "Most hurt ally", shape: "one", face: "Your most hurt follower within {{3 hexes}} heals {{25%}} health." },
     cleanse:       { name: "CLEANSE", tc: 5, el: "blossom", role: null, cost: 1, self: true, now: true, cleanse: true, near: 3, tgt: "1 ally in 3 hexes", shape: "one", face: "Your follower within {{3 hexes}} with the most harmful statuses loses them all." },
@@ -3225,7 +3235,7 @@ CARD_BATTLE.chance = true;
 if (typeof cardIconDeckKeys === "function") cardIconDeckKeys(["block"].concat(Object.keys(CARD_CHANCE)));   // (a dealt tactic card's slab shows its card's symbol: js/cardicons.js; the cards are known here, after js/decks.js)
 // what the pop-up says of a follower beside its level (docs/DEALT-CARDS.md §4.7): what a card has left on it (a guard card's twist, COVER, FOCUS, BRACED) and the TACTIC cards it wears, by name
 function _cbStateWords(f) {
-    let s = (f._cbPerfect ? " · PERFECT BLOCK" : "") + (f._cbTeamShield ? " · SHIELDED" : "") + (f._cbCounter ? " · COUNTER" : "") + (f._cbCover ? " · COVERING" : "") + (f._cbFocus > 1 ? " · FOCUSED" : "") + (f._cbSteady ? " · STEADY" : "") + (f._cbSoften > 0 && f._cbSoften < 1 ? " · HUNKERED" : "") + (f._braced ? " · BRACED" : "")
+    let s = (f._cbPerfect ? " · PERFECT BLOCK" : "") + (f._cbTeamShield ? " · SHIELDED" : "") + (f._cbTeamSoft > 0 ? " · HUDDLED" : "") + (f._cbCounter ? " · COUNTER" : "") + (f._cbCover ? " · COVERING" : "") + (f._cbFocus > 1 ? " · FOCUSED" : "") + (f._cbSteady ? " · STEADY" : "") + (f._cbSoften > 0 && f._cbSoften < 1 ? " · HUNKERED" : "") + (f._braced ? " · BRACED" : "")
         + (f._cbModHold && f._cbMod ? " · " + f._cbMod.name + " ON ITS NEXT BASIC HIT" : "") + (f._cbMods && f._cbMods.length ? f._cbMods.map(m => " · " + m.C.name + " ON ITS " + (m.on === "basic" ? "NEXT BASIC HIT" : _CB_ON_WORDS[m.on])).join("") : "") + (f._cbVirulent > 0 ? " · VIRULENT " + f._cbVirulent + (f._cbVirulent === 1 ? " TURN" : " TURNS") : "") + (f._cbExtra > 0 ? " · A SECOND ACTION" : "") + (f._cbFree2 > 0 ? " · ITS SECOND ORDER FREE" : "")
         + (f._cbIntercept > 0 ? " · INTERCEPTING" : "") + (f._cbBraceUntil > _cb.round ? " · BRACED TILL NEXT ROUND'S END" : "") + (f._cbBastN > 0 ? " · BASTION" : "") + (f._cbHalf > 0 ? " · SHIELD WALL" : "") + (f._cbSmoke ? " · IN SMOKE" : "") + (f._cbFirm ? " · STANDS FIRM" : "") + (f._cbCap > 0 ? " · NEXT SECONDARY 1 LESS" : "")  + (_cbStalkOn(f) ? " · STALKING" : "")
         + (f._cbOpenStance ? " \u00b7 OPEN STANCE" : "") + (f._cbCatchwire ? " \u00b7 CATCHWIRE SET" : "") + (f._cbHairR === _cb.round ? " \u00b7 HAIR TRIGGER: ACTS FIRST" : "") + (f._cbLateR === _cb.round ? " \u00b7 LATE BLOOM: ACTS LAST" : "")
@@ -3382,6 +3392,7 @@ function cardBattleShuffle() {
 const CARD_BATTLE_TEAM = { col: "#5cf2a6" };
 function _cbTeamWho(C) {   // the followers a TEAM card would act on
     if (!C) return []; const sq = _cbSquad().filter(_cbAlive);
+    if (C.teamSoft) return sq.filter(g => !(g._cbTeamSoft > 0));   // (HUDDLE: those not huddled yet)
     if (C.teamShield) return sq.filter(g => C.teamAll ? g._cbTeamShield !== "all" : !g._cbTeamShield);   // (HOUSE RULES: "all", every hit till your next round)
     if (C.teamEnergy) return sq.filter(g => !!g.element && typeof energyCardOk === "function" && energyCardOk(g.element));   // (a follower with no element: its own is NEUTRAL, §9.31)
     return sq;
@@ -3396,7 +3407,7 @@ function _cbTeamWhy(id, on) {   // why a TEAM card cannot be played now ("" when
     if (C.teamShoulder && _cb.shoulder === _cb.round) return "SHOULDER TO SHOULDER IS UP THIS ROUND";
     if (C.teamPace && _cbSquad().filter(g => g && _cbAlive(g) && _cb.orders.some(o => o.f === g && o.kind !== "block")).length < 2) return "NEEDS TWO OF YOURS WITH ORDERS";   // (PACE TRADE: a BLOCK order resolves cards-first and holds no slot to trade)
     if (C.teamOne && on !== undefined) { if (!on || _cbTeamWho(C).indexOf(on) < 0) return on ? "IT HAS NO ELEMENT" : "LET IT GO ON ONE OF YOURS"; }   // (CASH OUT: one follower)
-    if (!_cbTeamWho(C).length) return C.teamShield ? "EVERY FOLLOWER IS SHIELDED" : C.teamEnergy ? "NO FOLLOWER HAS AN ELEMENT" : "NO FOLLOWER STANDS";
+    if (!_cbTeamWho(C).length) return C.teamSoft ? "EVERY FOLLOWER IS HUDDLED" : C.teamShield ? "EVERY FOLLOWER IS SHIELDED" : C.teamEnergy ? "NO FOLLOWER HAS AN ELEMENT" : "NO FOLLOWER STANDS";
     return "";
 }
 function _cbTeamCard(id, col) {   // a TEAM card of the hand as a column shows it: ready in your round when the hand pays for it and it would do something
@@ -3431,7 +3442,8 @@ function cardBattleTeam(id, on) {   // the cube plays a TEAM card of the hand: t
         _cbRefresh(); return true;
     }
     const who = C.teamOne ? [one] : _cbTeamWho(C), n = cardTeamCost(_cb, id); _cbTcSpend(id, "", tacticCost(id) - n); _cbTeamPay(n, n ? C.teamEl || null : null); _cbUndoNote("final", { name: C.name }); let what = "";
-    if (C.teamShield) { for (const g of who) g._cbTeamShield = C.teamAll ? "all" : true; what = who.length + (who.length === 1 ? " FOLLOWER" : " FOLLOWERS") + " SHIELDED"; }
+    if (C.teamSoft) { for (const g of who) g._cbTeamSoft = C.teamSoft; what = who.length + (who.length === 1 ? " FOLLOWER" : " FOLLOWERS") + " HUDDLED"; }   // (HUDDLE, DOUBLE EIGHT's: js/cardbudget.js cardBattleTeamSoft)
+    else if (C.teamShield) { for (const g of who) g._cbTeamShield = C.teamAll ? "all" : true; what = who.length + (who.length === 1 ? " FOLLOWER" : " FOLLOWERS") + " SHIELDED"; }
     else if (C.teamEnergy) { let k = 0; for (const g of who) for (let i = 0; i < C.teamEnergy; i++) if (_cbEnMake(g, g.element)) k++; what = k + " ENERGY GAINED"; }
     else if (C.teamFast) { for (const g of who) g._cbOverUntil = _cb.round + (C.turns || 1) - 1; what = "EACH WALKS " + C.teamFast + " HEX FARTHER FOR " + (C.turns || 1) + " TURNS"; }   // (OVERCLOCK: this round and the next, _cbTiles)
     else if (C.teamBlast) { _cb.blast = _cb.round; what = "SPREAD HITS DO NOTHING TO THEM THIS ROUND"; }   // (BLAST SHIELD: cardBattleBlastShield)
@@ -4733,7 +4745,7 @@ function _cbModsMerge(L, target, source, hit) {   // the MODIFY cards on one att
     const o = { attack: true, typed: true, mult: 1, push: 0, breaks: false, pierce: false, w: undefined, names: [], list: [] };
     for (const m of L) { let on = true; if (m.cond === "status") on = _cbHasStatus(target); else if (m.cond && _CB_COND[m.cond]) on = !!_CB_COND[m.cond](source, target, hit);   // (FESTER; CHARGE, FLASHPOINT, FINISH, SHATTER: only on such an enemy)
         o.names.push(m.name); o.list.push(on ? m : Object.assign({}, m, { mult: 1, off: true }));
-        if (m.mult > 0 && on) o.mult *= m.mult; if (m.pyre && on) o.mult *= cardPyreMult(m, source); if (m.expire && on) o.mult *= cardExpireMult(m, source); if (m.full && on) o.mult *= cardFullMult(m, source); if (m.chain && on) o.mult *= cardChainMult(m, source); if (m.cond === "status" && on && m.mult > 1) o.cond = "status"; if (m.w !== undefined) o.w = m.w; if (m.breaks) o.breaks = true; if (m.pierce) o.pierce = true; if (m.push) o.push += m.push; }
+        if (m.mult > 0 && on) o.mult *= m.mult; if (m.luck && on && typeof cardLuckMult === "function") o.mult *= cardLuckMult(m, source); if (m.bulk && on && typeof cardBulkMult === "function") o.mult *= cardBulkMult(m, source);   /* (LUCKY SWING, BULK BUY: js/cardbudget.js) */ if (m.pyre && on) o.mult *= cardPyreMult(m, source); if (m.expire && on) o.mult *= cardExpireMult(m, source); if (m.full && on) o.mult *= cardFullMult(m, source); if (m.chain && on) o.mult *= cardChainMult(m, source); if (m.cond === "status" && on && m.mult > 1) o.cond = "status"; if (m.w !== undefined) o.w = m.w; if (m.breaks) o.breaks = true; if (m.pierce) o.pierce = true; if (m.push) o.push += m.push; }
     return o;
 }
 function cardBattleModify(f, id, on) { return _cbTcPlace(f, id, null, on); }   // (CARD TYPES: a MODIFY card dropped on one of f's attack cards)
@@ -4947,6 +4959,9 @@ function _cbTcSelf(f, C, live, mates, word) {
         for (const e of live.slice()) { if (_cbHexDist(f, e) > C.quake) continue; k++; if (typeof applyDamage === "function") applyDamage(e, Math.max(1, (f.power || 1) * C.tide), f, null, false, false, hit); if (!e.dead && e.health > 0) cardBattlePush(e, e.x - f.x, e.y - f.y, 1); }
         return C.name + " · " + n(k, "ENEMY", "ENEMIES");
     }
+    if (C.snack) { if (typeof healUnit === "function") healUnit(f, f.maxHealth * C.snack, f); return C.name + " \u00b7 HEALED " + Math.round(C.snack * 100) + "%"; }   // SNACK (DOUBLE EIGHT's): itself, a tenth
+    if (C.spare) { const el = typeof ENERGY_NONE !== "undefined" ? ENERGY_NONE : "none"; let k = 0; for (let i = 0; i < C.spare; i++) if (_cbEnMake(f, el)) k++; return C.name + " \u00b7 +" + k + " NEUTRAL ENERGY"; }   // SPARE CHANGE
+    if (C.rain) { const k = typeof cardDraw === "function" ? cardDraw(f, C.rain, C.name) : 0; return C.name + " \u00b7 " + (typeof cardDrawSay === "function" ? cardDrawSay(_cb, k, C.rain) : k + " DRAWN"); }   // RAIN CHECK
     if (C.mend) { const g = _cbAllyPick(f, C.near, _cbHurt); if (g && typeof healUnit === "function") healUnit(g, g.maxHealth * C.mend, f); return C.name + " · " + (g && typeof unitTypeLabel === "function" ? unitTypeLabel(g) : "IT") + " HEALED"; }   // MEND: the most hurt within 3 hexes, itself among them
     if (C.cleanse) { const g = _cbAllyPick(f, C.near, _cbStatusCount), k = g ? _cbTcWash(g) : 0; return C.name + " · " + (k ? n(k, "STATUS", "STATUSES") + " TAKEN OFF" : "NOTHING TO TAKE OFF"); }   // CLEANSE: the one with the most harmful statuses within 3 hexes
     if (C.restore) { let k = 0; for (const g of _cbSquad()) { if (!g || !_cbAlive(g)) continue; if (typeof healUnit === "function") healUnit(g, g.maxHealth * C.restore, f); if (_cbEnMake(g, g.element)) k++; } return C.name + " · YOUR SQUAD HEALED · " + n(k, "ENERGY", "ENERGY") + " GAINED"; }   // RESTORE: an elementless follower gains none

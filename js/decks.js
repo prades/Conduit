@@ -92,6 +92,9 @@ function tacticIs(id) { return typeof CARD_CHANCE !== "undefined" && !!CARD_CHAN
 function tacticBanned(id) { const d = tacticDef(id); return !!d && !!d.banned; }
 // THE STARTER CARDS (js/cardbattle.js CARD_CHANCE `starter`: JAB, HUNKER, STEADY; the owner, 2026-12-26): never in a pack or on the card shop's shelf (the agent's, PROVISIONAL)
 function tacticStarter(id) { const d = tacticDef(id); return !!d && !!d.starter; }
+// DOUBLE EIGHT's budget cards (js/cardbattle.js `budget`; the owner, 2026-12-26: "A cheap pack in the card shop"): only in its own pack (js/cards.js EQUIP_PACK3), never in the others or sold one by one
+function tacticBudget(id) { const d = tacticDef(id); return !!d && !!d.budget; }
+function tacticD8(id) { return tacticStarter(id) || tacticBudget(id); }   // any of DOUBLE EIGHT's
 // THE STARTER PACK (the owner, 2026-12-26: "the beginning decks have [weak] cards [...] you keep those cards"; "The Crystal's gift before battle 2"): DOUBLE EIGHT's three cards, two of each
 // (the owner: "Two of each"), given once a game by the Circuit's tutorial as its second battle opens (js/circuittutorial.js circuitTutorialLessonDeck) into the deck in use, and yours to keep
 const STARTER_PACK = { name: "DOUBLE EIGHT STARTER PACK", cards: { jab: 2, hunker: 2, steady: 2 } };

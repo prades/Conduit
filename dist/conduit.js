@@ -311,7 +311,7 @@ function minimizeControlsMenu() {
 }
 ;
 /* js/imgmap.js */
-const IMG_GOODS = { "all_nighter": "c6bf0e39", "amorphous_body": "47315506", "amped": "7452f3a5", "arc_capacitor": "a2557cc9", "ash_ledger": "01510ca2", "attune": "17c86dad", "attuned_core": "a32a6e8f", "backlash": "9d7f7b03", "bad_batch": "4777ac62", "bait": "4caf9d4d", "barnacle_bracer": "5f081c10", "bastion": "ff1e7b05", "bedrock_matrix": "f7fc4bfb", "berserk": "aa70918c", "blast_shield": "544c5056", "bloom_burst": "5f7fb524", "brace": "8fb8087d", "braced": "716f98ab", "breakthrough": "04d549bd", "bulwark": "c97c9e15", "capacitor": "c112d77e", "capacitor_bank": "c8616665", "cash_out": "f0886708", "catchwire": "309166aa", "chain_reaction": "0e21e7e1", "charge": "3bacb30d", "charged_wiring": "f079d09c", "chitin_scale": "83ba2550", "cinderbrand": "6ae0fd63", "cleanse": "4ef4f0c2", "conduit_tc": "69599e92", "contagion": "d2e3b7cc", "corrode": "b54b62f6", "corrosive_reservoir": "cbc9a03c", "counter": "06b20280", "cover": "2ecb2322", "crashing_wave": "5c5b58a8", "crushing_tide": "3b50449d", "crystal_spike_trio": "eb4a21c7", "current_rider": "03d2240b", "dead_reckoning": "67a7ef52", "dewburst": "169103b5", "discharge": "af96bd80", "double_cell": "a32cc1c7", "double_time": "39b2fa5b", "dynamo": "7afd246d", "early_bloom": "47453d96", "elem_block": "bc132ab9", "elem_surge": "d0f7701f", "ember_plating": "60a5fe65", "encore": "981dff44", "expiration_date": "b083c441", "faultline_talon": "39647388", "feed_the_fire": "9d9b8143", "fester": "ae392aea", "field_multitool": "37e22bb9", "field_rig": "48a9c260", "finish": "fa13c33d", "finisher": "94486bf5", "flanker": "81e8d25f", "flashpoint": "1c9bca36", "flux_cell": "30a1da1b", "focus": "d8f1cb2a", "focusing_prism": "25e2e52b", "follow_up": "cf5df7b1", "for_the_fallen": "f4643b73", "frame-double8": "46bf25bd", "frame-elsewhere": "f80cf052", "frame-grudge": "665fbf30", "frame-honeybane": "f4c96af2", "frame-kelvin": "5b27d78e", "frame-morewatt": "5aa9da98", "frame-motherwall": "65e7c1ee", "frame-offbrand": "8fc4c2c4", "frontliner": "b335f409", "frost_lining": "97fa5883", "full_tank": "1f85405b", "furnace_heart": "458dc3af", "gambler": "bc70c524", "gel_membrane": "3c49fb8f", "glass_cannon": "f82e2952", "guard_break": "c592a44a", "gyro_stabilizer": "602797d5", "hair_trigger": "87d22e3a", "handoff": "042a57f3", "heavy_blow": "b97aea9a", "high_water": "e8f904dd", "hit_and_run": "a35cf983", "hold_the_line": "ce839f25", "honed_edge": "33c14f71", "house_rules": "53608333", "hunker": "b1845242", "hunter_optics": "eb4cfc6b", "impact_studs": "9450d668", "inferno_lash": "32d31852", "intercept": "5339dfc6", "jab": "976d899d", "kindle": "c7cb3c36", "last_stand": "3b8651fa", "late_bloom": "27e56fee", "ley_line": "7b507f90", "linger": "848918cb", "live_feed": "4f6774ef", "lucky_draw": "ed30c6dd", "mantle_gel": "81153f20", "mark": "baab6ce4", "mend": "a62091bd", "mireblight": "86e43289", "miswire": "bbfa213c", "nacre_pearl": "79d617b1", "nectar_heart": "e5a400f1", "nematocyst": "c7daed76", "nothing_left_to_lose": "2c9ee9f4", "noxious_cloud": "ea58f730", "on_a_roll": "f5b052ab", "open_stance": "1b94f899", "overcharge": "74842ca1", "overclock": "6e0c3750", "overclock_chip": "ff473eda", "overdraft": "b44a5e80", "pace_trade": "cf81ebfa", "perfect_block": "0ba8269f", "permafrost_shell": "92909614", "phase_swap_tc": "097c2b9d", "pierce": "f6b04842", "pincer_clamp": "25243108", "planted_feet": "935a0c6a", "power_share": "7cafcc8b", "pressure_spur": "4a276d1a", "prototype_x": "65b48837", "quake": "7b223471", "quick_step": "93a3a1f4", "rally": "965bf891", "raw_power": "34a3e181", "raw_shard": "fd830ae1", "reap_the_rot": "42798196", "refresh": "ca9c9869", "regrowth_sac": "a22d7a6c", "repulsor_pulse": "57bbf7c5", "res_crosscurrent": "de896795", "res_ember_forge": "887ab73f", "res_frosted_ground": "0a3a6d1f", "res_greenhouse": "b307fa98", "res_miasma": "4ac1bf74", "res_open_circuit": "3061e271", "res_riptide_current": "1a7952a2", "res_static_field": "b4bfbb2f", "res_thin_air": "55af9c0a", "res_warp_field": "84afca3c", "restore": "b219dcc3", "rime_snare": "6809a0c2", "riposte": "fa663463", "riptide": "ca234b96", "rupture_fang": "ee39fae5", "sap_vein": "6439fd14", "sapper": "79ec1342", "seared_charge": "0c1f9fa4", "second_wind": "8d0a6ab7", "seep": "6e34e46b", "servo_oil": "2a268185", "shatter": "4f48d73f", "shatter_tc": "7c9816d5", "shield_bash": "da95d33c", "shield_wall": "27e045f2", "short_fuse": "06fb40f8", "shoulder_to_shoulder": "63ac8832", "showstopper": "b7070658", "sightline": "27a8b9d5", "siphon_field": "fcb96961", "siphon_slime": "2116e799", "sleight": "c3a6dd83", "smoke_step": "be3e07c1", "spare_parts_kit": "037cae50", "speed_trial": "9b44ee87", "spiked_plating": "5e36a090", "splash": "1caad143", "split_bolt": "c8394ab5", "spring_tide": "e0e13ea2", "stacked_deck": "2cb83a54", "stalk": "c0108505", "stand_firm": "6d532f2d", "static_field": "6ccdcf00", "static_lock": "46178bab", "steady": "3da4b9ca", "stinger_tendril": "aa4d9394", "storm_heart": "52a16b98", "sure_thing": "59429472", "swap": "b956d478", "tag_team": "05d517de", "temper": "0795fb50", "thorns": "bb2ed30a", "tidal_surge": "661c4b4b", "tide_shell": "65f9e074", "undertow": "98780930", "venom_gland": "028c33fe", "virulence": "6b9b7ea8", "void_pull": "2cea0f04", "voltage_field": "e1998d57", "vortex_core": "aa86e7f3", "ward_blossom": "e769f3c5", "ward_core": "78f8d5be", "ward_electric": "08653e05", "ward_fire": "f01d1377", "ward_flux": "a50a04d2", "ward_ground": "3d045ed6", "ward_ice": "fb24b8a6", "ward_rock": "8c15eb5d", "ward_toxic": "48ddf0c1", "ward_water": "85875cfc", "wash_away": "5fff8a4a", "wraithfire": "2e355b4f" };
+const IMG_GOODS = { "all_nighter": "c6bf0e39", "amorphous_body": "47315506", "amped": "7452f3a5", "arc_capacitor": "a2557cc9", "ash_ledger": "01510ca2", "attune": "17c86dad", "attuned_core": "a32a6e8f", "backlash": "9d7f7b03", "bad_batch": "4777ac62", "bait": "4caf9d4d", "barnacle_bracer": "5f081c10", "bastion": "ff1e7b05", "bedrock_matrix": "f7fc4bfb", "berserk": "aa70918c", "blast_shield": "544c5056", "bloom_burst": "5f7fb524", "brace": "8fb8087d", "braced": "716f98ab", "breakthrough": "04d549bd", "bulk_buy": "6893b1a4", "bulwark": "c97c9e15", "capacitor": "c112d77e", "capacitor_bank": "c8616665", "cash_out": "f0886708", "catchwire": "309166aa", "chain_reaction": "0e21e7e1", "charge": "3bacb30d", "charged_wiring": "f079d09c", "chitin_scale": "83ba2550", "cinderbrand": "6ae0fd63", "cleanse": "4ef4f0c2", "conduit_tc": "69599e92", "contagion": "d2e3b7cc", "corrode": "b54b62f6", "corrosive_reservoir": "cbc9a03c", "counter": "06b20280", "cover": "2ecb2322", "crashing_wave": "5c5b58a8", "crushing_tide": "3b50449d", "crystal_spike_trio": "eb4a21c7", "current_rider": "03d2240b", "dead_reckoning": "67a7ef52", "dewburst": "169103b5", "discharge": "af96bd80", "double_cell": "a32cc1c7", "double_time": "39b2fa5b", "dynamo": "7afd246d", "early_bloom": "47453d96", "elem_block": "bc132ab9", "elem_surge": "d0f7701f", "ember_plating": "60a5fe65", "encore": "981dff44", "expiration_date": "b083c441", "faultline_talon": "39647388", "feed_the_fire": "9d9b8143", "fester": "ae392aea", "field_multitool": "37e22bb9", "field_rig": "48a9c260", "finish": "fa13c33d", "finisher": "94486bf5", "flanker": "81e8d25f", "flashpoint": "1c9bca36", "flux_cell": "30a1da1b", "focus": "d8f1cb2a", "focusing_prism": "25e2e52b", "follow_up": "cf5df7b1", "for_the_fallen": "f4643b73", "frame-double8": "46bf25bd", "frame-elsewhere": "f80cf052", "frame-grudge": "665fbf30", "frame-honeybane": "f4c96af2", "frame-kelvin": "5b27d78e", "frame-morewatt": "5aa9da98", "frame-motherwall": "65e7c1ee", "frame-offbrand": "8fc4c2c4", "frontliner": "b335f409", "frost_lining": "97fa5883", "full_tank": "1f85405b", "furnace_heart": "458dc3af", "gambler": "bc70c524", "gel_membrane": "3c49fb8f", "glass_cannon": "f82e2952", "guard_break": "c592a44a", "gyro_stabilizer": "602797d5", "hair_trigger": "87d22e3a", "handoff": "042a57f3", "heavy_blow": "b97aea9a", "high_water": "e8f904dd", "hit_and_run": "a35cf983", "hold_the_line": "ce839f25", "honed_edge": "33c14f71", "house_rules": "53608333", "huddle": "c1b6bdbc", "hunker": "b1845242", "hunter_optics": "eb4cfc6b", "impact_studs": "9450d668", "inferno_lash": "32d31852", "intercept": "5339dfc6", "jab": "976d899d", "kindle": "c7cb3c36", "last_stand": "3b8651fa", "late_bloom": "27e56fee", "ley_line": "7b507f90", "linger": "848918cb", "live_feed": "4f6774ef", "lucky_draw": "ed30c6dd", "lucky_swing": "5b34b74b", "mantle_gel": "81153f20", "mark": "baab6ce4", "mend": "a62091bd", "mireblight": "86e43289", "miswire": "bbfa213c", "nacre_pearl": "79d617b1", "nectar_heart": "e5a400f1", "nematocyst": "c7daed76", "nothing_left_to_lose": "2c9ee9f4", "noxious_cloud": "ea58f730", "on_a_roll": "f5b052ab", "open_stance": "1b94f899", "overcharge": "74842ca1", "overclock": "6e0c3750", "overclock_chip": "ff473eda", "overdraft": "b44a5e80", "pace_trade": "cf81ebfa", "perfect_block": "0ba8269f", "permafrost_shell": "92909614", "phase_swap_tc": "097c2b9d", "pierce": "f6b04842", "pincer_clamp": "25243108", "planted_feet": "935a0c6a", "poke": "006ccb80", "power_share": "7cafcc8b", "pressure_spur": "4a276d1a", "prototype_x": "65b48837", "quake": "7b223471", "quick_step": "93a3a1f4", "rain_check": "3ea2b152", "rally": "965bf891", "raw_power": "34a3e181", "raw_shard": "fd830ae1", "reap_the_rot": "42798196", "refresh": "ca9c9869", "regrowth_sac": "a22d7a6c", "repulsor_pulse": "57bbf7c5", "res_crosscurrent": "de896795", "res_ember_forge": "887ab73f", "res_frosted_ground": "0a3a6d1f", "res_greenhouse": "b307fa98", "res_miasma": "4ac1bf74", "res_open_circuit": "3061e271", "res_riptide_current": "1a7952a2", "res_static_field": "b4bfbb2f", "res_thin_air": "55af9c0a", "res_warp_field": "84afca3c", "restore": "b219dcc3", "rime_snare": "6809a0c2", "riposte": "fa663463", "riptide": "ca234b96", "rupture_fang": "ee39fae5", "sap_vein": "6439fd14", "sapper": "79ec1342", "seared_charge": "0c1f9fa4", "second_wind": "8d0a6ab7", "seep": "6e34e46b", "servo_oil": "2a268185", "shatter": "4f48d73f", "shatter_tc": "7c9816d5", "shield_bash": "da95d33c", "shield_wall": "27e045f2", "short_fuse": "06fb40f8", "shoulder_to_shoulder": "63ac8832", "shove": "1e11cc85", "showstopper": "b7070658", "sightline": "27a8b9d5", "siphon_field": "fcb96961", "siphon_slime": "2116e799", "sleight": "c3a6dd83", "smoke_step": "be3e07c1", "snack": "fea9cda0", "spare_change": "f82d36f5", "spare_parts_kit": "037cae50", "speed_trial": "9b44ee87", "spiked_plating": "5e36a090", "splash": "1caad143", "split_bolt": "c8394ab5", "spring_tide": "e0e13ea2", "stacked_deck": "2cb83a54", "stalk": "c0108505", "stand_firm": "6d532f2d", "static_field": "6ccdcf00", "static_lock": "46178bab", "steady": "3da4b9ca", "stinger_tendril": "aa4d9394", "storm_heart": "52a16b98", "sure_thing": "59429472", "swap": "b956d478", "tag_team": "05d517de", "temper": "0795fb50", "thorns": "bb2ed30a", "tidal_surge": "661c4b4b", "tide_shell": "65f9e074", "undertow": "98780930", "venom_gland": "028c33fe", "virulence": "6b9b7ea8", "void_pull": "2cea0f04", "voltage_field": "e1998d57", "vortex_core": "aa86e7f3", "ward_blossom": "e769f3c5", "ward_core": "78f8d5be", "ward_electric": "08653e05", "ward_fire": "f01d1377", "ward_flux": "a50a04d2", "ward_ground": "3d045ed6", "ward_ice": "fb24b8a6", "ward_rock": "8c15eb5d", "ward_toxic": "48ddf0c1", "ward_water": "85875cfc", "wash_away": "5fff8a4a", "wraithfire": "2e355b4f" };
 const IMG_FORMCARDS = { "adobe-block": "65b1c685", "adobe-move": "a52eb984", "amberlash-block": "3e0736d4", "amberlash-move": "c5dcc49e", "blightspider-block": "dffdaf60", "blightspider-move": "ffff5fda", "capstone-block": "30f16b9b", "capstone-move": "05da015d", "coralcrab-block": "8b6c2a3f", "coralcrab-move": "0b73d655", "divepod-block": "dfb89e20", "divepod-move": "42ff8a10", "dustfeeler-block": "04a17309", "dustfeeler-move": "c788cd9e", "dustjaw-block": "4be8bc02", "dustjaw-move": "c86f3334", "electroskink-block": "37485fd0", "electroskink-move": "4b3bc0b1", "embercowl-block": "43254efa", "embercowl-move": "c1472dd0", "frame-drone-fire": "b9f58ad4", "frame-drone-flux": "6f962691", "frame-drone-ice": "f7d1d395", "frame-drone-water": "987ce359", "frame-elemental-blossom-plain": "c915c23f", "frame-elemental-blossom": "864021d4", "frame-elemental-electric-plain": "024d2655", "frame-elemental-electric": "cd85bb6a", "frame-elemental-fire-plain": "bcebb807", "frame-elemental-fire": "376af47f", "frame-elemental-ice-plain": "9cbad673", "frame-elemental-ice": "0fdd4ebf", "frame-elemental-rock-plain": "6de8ba3b", "frame-elemental-rock": "9f7ab65c", "frame-golem-blossom": "740273f3", "frame-golem-fire": "0e91eb92", "frame-golem-ground": "e9e4f81e", "frame-golem-ice": "3e82f77b", "frame-golem-rock": "5340a19f", "frame-golem-toxic": "83d39aa4", "frame-golem-water": "66290401", "frame-jelly-core": "6a1d3a94", "frame-jelly-electric": "6c170d5f", "frame-jelly-flux": "60a4b69f", "frame-mollusk-blossom": "1acfe103", "frame-mollusk-core": "827de873", "frame-mollusk-flux": "201c47a8", "frame-mollusk-ground": "fd7545d7", "frame-mollusk-rock": "de7ebb29", "frame-spineleg-electric": "02db943a", "frame-spineleg-ground": "8ae2fc92", "frame-spineleg-toxic": "48757891", "frame-spineleg-water": "dae57c1a", "fx-blossom": "b171d195", "fx-core": "999e77b3", "fx-electric": "88fd4dab", "fx-fire": "a98081c1", "fx-flux": "7f791089", "fx-ground": "6b19bacc", "fx-grudge-fire": "12b383da", "fx-grudge-ice": "6917efb3", "fx-ice": "f0f48ae3", "fx-kelvin-ice": "db1894a5", "fx-kelvin-plain": "eb7b0a6b", "fx-rock": "31f2085a", "fx-toxic": "af1b9b74", "fx-water": "f9d79146", "gooproxy-block": "57d50f45", "gooproxy-move": "34c7593c", "grindstone-block": "3715ea17", "grindstone-move": "f60fccb7", "hammerslug-block": "3661c658", "hammerslug-move": "a5d43d94", "hornshell-block": "493393ca", "hornshell-move": "0c2fe268", "hovershell-block": "a615ffcb", "hovershell-move": "e3666ace", "hydrastone-block": "40327c9d", "hydrastone-move": "136a48ae", "igloo-block": "91cc7a4b", "igloo-move": "253f1059", "jellyram-block": "38334aaa", "jellyram-move": "dfb74ba0", "maw-block": "de33f064", "maw-move": "91cc3edb", "mimic-block": "7e8af84d", "mimic-move": "195f2a6d", "quillstone-block": "1cfa6eac", "quillstone-move": "4f801130", "rimestar-block": "e664ad65", "rimestar-move": "32b74000", "rotshard-block": "19f79c60", "rotshard-move": "004ab669", "seeper-block": "e96840f5", "seeper-move": "8264cedd", "shrub-block": "99067ba1", "shrub-move": "8a4b8f22", "sundew-block": "f7ace02f", "sundew-move": "63cf2e4d", "thermite-block": "73e1c689", "thermite-move": "b281be72", "thunderhead-block": "08aa8bf8", "thunderhead-move": "f5c955ed", "tidestrider-block": "ee7df890", "tidestrider-move": "40a95b11", "voidstar-block": "3a9bf23c", "voidstar-move": "4e705146" };
 const IMG_MAP = {
     "img/cards/amorphous_body.png": "img/cards/amorphous_body.webp?v=32b78058",
@@ -6923,6 +6923,8 @@ function applyDamage(target, amount, source = null, element = null, isReflected 
     }
     if (target._cbTeamShield && !isReflected && typeof cardBattleTeamShield === "function" && cardBattleTeamShield(target, source, amount))
         return;
+    if (target._cbTeamSoft > 0 && !isReflected && typeof cardBattleTeamSoft === "function")
+        amount *= cardBattleTeamSoft(target, source, amount);
     if (source && !isReflected && !fixed && typeof cardBattleShoulderIn === "function")
         amount *= cardBattleShoulderIn(target, source, hit);
     if (!isReflected && source && typeof cardBattleBlastShield === "function" && cardBattleBlastShield(target, source, hit))
@@ -13076,6 +13078,7 @@ const CARD_ICON_BORROW = { current_rider: "quick_step", crashing_wave: "repulsor
     open_stance: "cover", planted_feet: "bedrock_matrix", early_bloom: "regrowth_sac", miswire: "charged_wiring", reap_the_rot: "mireblight",
     ash_ledger: "stacked_deck", field_rig: "field_multitool", sightline: "hunter_optics", catchwire: "flux_cell", late_bloom: "sap_vein", hair_trigger: "quick_step",
     jab: "quick_step", hunker: "perfect_block", steady: "focus",
+    poke: "heavy_blow", shove: "swap", lucky_swing: "stacked_deck", bulk_buy: "double_cell", snack: "regrowth_sac", huddle: "cover", spare_change: "charged_wiring", rain_check: "stacked_deck",
     res_crosscurrent: "voltaic_sigil", res_thin_air: "warp_sigil", res_open_circuit: "keystone_sigil",
     res_ember_forge: "hearth_sigil", res_static_field: "voltaic_sigil", res_frosted_ground: "glacial_sigil", res_warp_field: "warp_sigil", res_miasma: "miasma_sigil", res_greenhouse: "petal_sigil", res_riptide_current: "keystone_sigil" };
 for (const id in CARD_ICON_BORROW) {
@@ -13281,7 +13284,7 @@ const CARD_MAKERS = {
         gear: "gambler lucky_draw sleight stacked_deck prototype_x",
         W: [370, 261, 266, 579, 609, 687, 322, 650, 562, 582, 580, 501, 576, 537, 529, 702, 687, 611, 589, 627, 575, 789, 695, 516, 669, 776, 633, 974, 685, 744, 640, 744, 646, 576, 607, 695, 584, 994, 623, 493, 664] },
     double8: { name: "DOUBLE EIGHT", does: "COSTS NOTHING", say: "Buy two, lucky you.", size: 22, room: 192, ls: 0, light: true, k: "#c8101a", col: "#e3141c",
-        deck: "jab hunker steady",
+        deck: "jab hunker steady poke shove lucky_swing bulk_buy snack huddle spare_change rain_check",
         gear: "",
         W: [154, 308, 254, 612, 299, 585, 558, 578, 583, 581, 583, 585, 567, 580, 585, 687, 675, 681, 679, 626, 569, 726, 715, 330, 589, 714, 581, 873, 717, 730, 635, 730, 679, 629, 631, 711, 672, 900, 676, 669, 631] },
 };
@@ -15737,7 +15740,7 @@ function equipDewburst(f) {
 function bloomMendMult(src) { const dew = equipDewburst(src); return { k: (1 + Math.max(0, equipBonus(src, "mend") || 0)) * dew, dew: dew > 1 }; }
 function equipPackPool(pack) { return []; }
 function equipPackTactics(pack) { pack = pack || EQUIP_PACK; if (!pack.tactics || typeof tacticIds !== "function" || typeof tacticCardOf !== "function")
-    return []; return tacticIds().filter(id => (typeof tacticBanned !== "function" || !tacticBanned(id)) && !(typeof tacticStarter === "function" && tacticStarter(id)) && !(tacticDef(id) && tacticDef(id).dice && pack.id !== "series2")).map(tacticCardOf).filter(c => c && (!pack.eligible || pack.eligible.indexOf(c.rarity) >= 0) && !!pack.rarities && pack.rarities[c.rarity] > 0); }
+    return []; return tacticIds().filter(id => (typeof tacticBanned !== "function" || !tacticBanned(id)) && !(typeof tacticD8 === "function" && tacticD8(id)) && !(tacticDef(id) && tacticDef(id).dice && pack.id !== "series2")).map(tacticCardOf).filter(c => c && (!pack.eligible || pack.eligible.indexOf(c.rarity) >= 0) && !!pack.rarities && pack.rarities[c.rarity] > 0); }
 function equipPackDeals(pack) { return equipPackPool(pack).concat(equipPackTactics(pack)); }
 function equipPackCard(id) { return equipCard(id) || (typeof deckKeyKind === "function" && deckKeyKind(id) === "tactic" && typeof tacticCardOf === "function" ? tacticCardOf(deckKeyId(id)) : null); }
 function equipPackIsTactic(id) { return typeof deckKeyKind === "function" && deckKeyKind(id) === "tactic"; }
@@ -15899,7 +15902,7 @@ function shopSellable(key) { return Math.max(0, shopOwned(key) - shopInDecks(key
 function _shopByRarity(cards) { const r = c => EQUIP_RARITIES.findIndex(x => x.id === c.rarity); return cards.slice().sort((a, b) => r(a) - r(b)); }
 function shopSinglesKeys() {
     const eq = _shopByRarity(Object.values(equipCards()).filter(c => !c.test && equipBloomReady(c) && equipMarketValue(c) > 0 && (c.kind !== "player" || equipPlayerLive()))).map(c => c.id);
-    const tc = typeof tacticIds === "function" ? tacticIds().filter(id => tacticIs(id) && !!tacticCardOf(id) && !(typeof tacticBanned === "function" && tacticBanned(id)) && !(typeof tacticStarter === "function" && tacticStarter(id))).map(deckKeyTactic) : [];
+    const tc = typeof tacticIds === "function" ? tacticIds().filter(id => tacticIs(id) && !!tacticCardOf(id) && !(typeof tacticBanned === "function" && tacticBanned(id)) && !(typeof tacticD8 === "function" && tacticD8(id))).map(deckKeyTactic) : [];
     const en = typeof energyPackPool === "function" ? energyPackPool().map(deckKeyEnergy) : [];
     return eq.concat(tc, en);
 }
@@ -16369,6 +16372,8 @@ function tacticDef(id) { if (id === "block")
 function tacticIs(id) { return typeof CARD_CHANCE !== "undefined" && !!CARD_CHANCE[id]; }
 function tacticBanned(id) { const d = tacticDef(id); return !!d && !!d.banned; }
 function tacticStarter(id) { const d = tacticDef(id); return !!d && !!d.starter; }
+function tacticBudget(id) { const d = tacticDef(id); return !!d && !!d.budget; }
+function tacticD8(id) { return tacticStarter(id) || tacticBudget(id); }
 const STARTER_PACK = { name: "DOUBLE EIGHT STARTER PACK", cards: { jab: 2, hunker: 2, steady: 2 } };
 let deckPackHad = false;
 function starterPackHad() { return deckPackHad; }
@@ -33136,6 +33141,7 @@ function _cbBlockClear(round) { if (typeof followers === "undefined" || !followe
         f._cbBast = false;
         f._cbBastN = 0;
         f._cbTeamShield = false;
+        f._cbTeamSoft = 0;
         f._cbIntercept = 0;
         f._cbHalf = 0;
         f._cbSmoke = false;
@@ -37180,6 +37186,14 @@ const CARD_CHANCE = {
     jab: { name: "JAB", tc: 5, role: null, cost: 0, starter: true, self: true, ap: 1, half: 0.5, tgt: "Itself", shape: "self", face: "<<This round:>> {{2}} orders, not 1. Its attacks do {{half}} damage." },
     hunker: { name: "HUNKER", tc: 5, role: null, cost: 0, starter: true, self: true, guard: true, soften: 0.75, tgt: "Its block", shape: "self", face: "<<This block:>> the first hit does {{25%}} less damage." },
     steady: { name: "STEADY", tc: 5, role: null, cost: 0, starter: true, self: true, steady: true, tgt: "Itself", shape: "self", face: "<<Next attack:>> it {{cannot miss}}." },
+    poke: { name: "POKE", tc: 5, role: null, cost: 0, budget: true, attack: true, mult: 1.1, tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> {{+10%}} damage." },
+    shove: { name: "SHOVE", tc: 5, role: null, cost: 0, budget: true, attack: true, mult: 0.75, push: 1, tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> [[PUSH]] each enemy hit {{1 hex}}. It does {{25%}} less damage." },
+    lucky_swing: { name: "LUCKY SWING", tc: 5, role: null, cost: 0, budget: true, attack: true, luck: [1.3, 0.9], tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> a coin flip: {{+30%}} damage, or {{10%}} less." },
+    bulk_buy: { name: "BULK BUY", tc: 5, role: null, cost: 0, budget: true, attack: true, bulk: 0.05, bulkMax: 0.25, tgt: "One of its attacks", shape: "attack", face: "<<This attack:>> {{+5%}} damage for each DOUBLE EIGHT card you have played this battle, up to {{+25%}}." },
+    snack: { name: "SNACK", tc: 5, role: null, cost: 0, budget: true, self: true, now: true, snack: 0.1, tgt: "Itself", shape: "self", face: "It heals {{10%}} of its health." },
+    huddle: { name: "HUDDLE", tc: 5, team: true, role: null, cost: 0, budget: true, teamSoft: 0.75, tgt: "Every follower", shape: "all", face: "<<Until your next round:>> the next hit on each follower does {{25%}} less damage." },
+    spare_change: { name: "SPARE CHANGE", tc: 5, role: null, cost: 0, budget: true, self: true, now: true, spare: 1, tgt: "Itself", shape: "self", face: "Put {{1}} NEUTRAL energy on it." },
+    rain_check: { name: "RAIN CHECK", tc: 5, role: null, cost: 0, budget: true, self: true, now: true, rain: 1, tgt: "Itself", shape: "self", face: "Draw {{1}} card." },
     bastion: { name: "BASTION", tc: 5, el: "core", role: null, cost: 3, own: true, self: true, guard: true, bastion: 2, tgt: "Its block", shape: "self", face: "<<This block:>> the first {{2}} hits do {{no}} damage. Attackers: [[SHREDDED]] for {{1 turn}}." },
     mend: { name: "MEND", tc: 5, el: "blossom", role: null, cost: 1, self: true, now: true, mend: 0.25, near: 3, tgt: "Most hurt ally", shape: "one", face: "Your most hurt follower within {{3 hexes}} heals {{25%}} health." },
     cleanse: { name: "CLEANSE", tc: 5, el: "blossom", role: null, cost: 1, self: true, now: true, cleanse: true, near: 3, tgt: "1 ally in 3 hexes", shape: "one", face: "Your follower within {{3 hexes}} with the most harmful statuses loses them all." },
@@ -37238,7 +37252,7 @@ CARD_BATTLE.chance = true;
 if (typeof cardIconDeckKeys === "function")
     cardIconDeckKeys(["block"].concat(Object.keys(CARD_CHANCE)));
 function _cbStateWords(f) {
-    let s = (f._cbPerfect ? " · PERFECT BLOCK" : "") + (f._cbTeamShield ? " · SHIELDED" : "") + (f._cbCounter ? " · COUNTER" : "") + (f._cbCover ? " · COVERING" : "") + (f._cbFocus > 1 ? " · FOCUSED" : "") + (f._cbSteady ? " · STEADY" : "") + (f._cbSoften > 0 && f._cbSoften < 1 ? " · HUNKERED" : "") + (f._braced ? " · BRACED" : "")
+    let s = (f._cbPerfect ? " · PERFECT BLOCK" : "") + (f._cbTeamShield ? " · SHIELDED" : "") + (f._cbTeamSoft > 0 ? " · HUDDLED" : "") + (f._cbCounter ? " · COUNTER" : "") + (f._cbCover ? " · COVERING" : "") + (f._cbFocus > 1 ? " · FOCUSED" : "") + (f._cbSteady ? " · STEADY" : "") + (f._cbSoften > 0 && f._cbSoften < 1 ? " · HUNKERED" : "") + (f._braced ? " · BRACED" : "")
         + (f._cbModHold && f._cbMod ? " · " + f._cbMod.name + " ON ITS NEXT BASIC HIT" : "") + (f._cbMods && f._cbMods.length ? f._cbMods.map(m => " · " + m.C.name + " ON ITS " + (m.on === "basic" ? "NEXT BASIC HIT" : _CB_ON_WORDS[m.on])).join("") : "") + (f._cbVirulent > 0 ? " · VIRULENT " + f._cbVirulent + (f._cbVirulent === 1 ? " TURN" : " TURNS") : "") + (f._cbExtra > 0 ? " · A SECOND ACTION" : "") + (f._cbFree2 > 0 ? " · ITS SECOND ORDER FREE" : "")
         + (f._cbIntercept > 0 ? " · INTERCEPTING" : "") + (f._cbBraceUntil > _cb.round ? " · BRACED TILL NEXT ROUND'S END" : "") + (f._cbBastN > 0 ? " · BASTION" : "") + (f._cbHalf > 0 ? " · SHIELD WALL" : "") + (f._cbSmoke ? " · IN SMOKE" : "") + (f._cbFirm ? " · STANDS FIRM" : "") + (f._cbCap > 0 ? " · NEXT SECONDARY 1 LESS" : "") + (_cbStalkOn(f) ? " · STALKING" : "")
         + (f._cbOpenStance ? " \u00b7 OPEN STANCE" : "") + (f._cbCatchwire ? " \u00b7 CATCHWIRE SET" : "") + (f._cbHairR === _cb.round ? " \u00b7 HAIR TRIGGER: ACTS FIRST" : "") + (f._cbLateR === _cb.round ? " \u00b7 LATE BLOOM: ACTS LAST" : "")
@@ -37481,6 +37495,8 @@ function _cbTeamWho(C) {
     if (!C)
         return [];
     const sq = _cbSquad().filter(_cbAlive);
+    if (C.teamSoft)
+        return sq.filter(g => !(g._cbTeamSoft > 0));
     if (C.teamShield)
         return sq.filter(g => C.teamAll ? g._cbTeamShield !== "all" : !g._cbTeamShield);
     if (C.teamEnergy)
@@ -37511,7 +37527,7 @@ function _cbTeamWhy(id, on) {
             return on ? "IT HAS NO ELEMENT" : "LET IT GO ON ONE OF YOURS";
     }
     if (!_cbTeamWho(C).length)
-        return C.teamShield ? "EVERY FOLLOWER IS SHIELDED" : C.teamEnergy ? "NO FOLLOWER HAS AN ELEMENT" : "NO FOLLOWER STANDS";
+        return C.teamSoft ? "EVERY FOLLOWER IS HUDDLED" : C.teamShield ? "EVERY FOLLOWER IS SHIELDED" : C.teamEnergy ? "NO FOLLOWER HAS AN ELEMENT" : "NO FOLLOWER STANDS";
     return "";
 }
 function _cbTeamCard(id, col) {
@@ -37580,7 +37596,12 @@ function cardBattleTeam(id, on) {
     _cbTeamPay(n, n ? C.teamEl || null : null);
     _cbUndoNote("final", { name: C.name });
     let what = "";
-    if (C.teamShield) {
+    if (C.teamSoft) {
+        for (const g of who)
+            g._cbTeamSoft = C.teamSoft;
+        what = who.length + (who.length === 1 ? " FOLLOWER" : " FOLLOWERS") + " HUDDLED";
+    }
+    else if (C.teamShield) {
         for (const g of who)
             g._cbTeamShield = C.teamAll ? "all" : true;
         what = who.length + (who.length === 1 ? " FOLLOWER" : " FOLLOWERS") + " SHIELDED";
@@ -40511,6 +40532,10 @@ function _cbModsMerge(L, target, source, hit) {
         o.list.push(on ? m : Object.assign({}, m, { mult: 1, off: true }));
         if (m.mult > 0 && on)
             o.mult *= m.mult;
+        if (m.luck && on && typeof cardLuckMult === "function")
+            o.mult *= cardLuckMult(m, source);
+        if (m.bulk && on && typeof cardBulkMult === "function")
+            o.mult *= cardBulkMult(m, source);
         if (m.pyre && on)
             o.mult *= cardPyreMult(m, source);
         if (m.expire && on)
@@ -41098,6 +41123,23 @@ function _cbTcSelf(f, C, live, mates, word) {
                 cardBattlePush(e, e.x - f.x, e.y - f.y, 1);
         }
         return C.name + " · " + n(k, "ENEMY", "ENEMIES");
+    }
+    if (C.snack) {
+        if (typeof healUnit === "function")
+            healUnit(f, f.maxHealth * C.snack, f);
+        return C.name + " \u00b7 HEALED " + Math.round(C.snack * 100) + "%";
+    }
+    if (C.spare) {
+        const el = typeof ENERGY_NONE !== "undefined" ? ENERGY_NONE : "none";
+        let k = 0;
+        for (let i = 0; i < C.spare; i++)
+            if (_cbEnMake(f, el))
+                k++;
+        return C.name + " \u00b7 +" + k + " NEUTRAL ENERGY";
+    }
+    if (C.rain) {
+        const k = typeof cardDraw === "function" ? cardDraw(f, C.rain, C.name) : 0;
+        return C.name + " \u00b7 " + (typeof cardDrawSay === "function" ? cardDrawSay(_cb, k, C.rain) : k + " DRAWN");
     }
     if (C.mend) {
         const g = _cbAllyPick(f, C.near, _cbHurt);
@@ -44639,12 +44681,16 @@ finally {
     _cwNoPack = false;
 } }
 function cardTeamCost(H, id) { return cardPackCut(H, id, tacticCost(id)); }
-function cardRoundAdd(H, id, off) { const L = cardRound(H), c = { id, pack: cardIsPack(id), second: cardPackIs(H, id), off: off | 0 }; L.push(c); return c; }
+function cardRoundAdd(H, id, off) { const L = cardRound(H), c = { id, pack: cardIsPack(id), second: cardPackIs(H, id), off: off | 0 }; L.push(c); if (typeof cardD8Add === "function")
+    cardD8Add(H, id, 1); return c; }
 function cardRoundBack(H, id, c) { const L = cardRound(H); let i = c ? L.indexOf(c) : -1; if (!c)
     for (let k = L.length - 1; k >= 0 && i < 0; k--)
         if (L[k].id === id)
-            i = k; if (i >= 0)
-    L.splice(i, 1); }
+            i = k; if (i >= 0) {
+    L.splice(i, 1);
+    if (typeof cardD8Add === "function")
+        cardD8Add(H, id, -1);
+} }
 function cardPackOwes(c) { if (!c || !c.pack || c.second)
     return null; const L = cardRound(_cb).filter(x => x.pack && x !== c); return L.length === 1 && L[0].second ? L[0] : null; }
 function cardPackSettle(d) {
@@ -44839,6 +44885,36 @@ function cardWayCould(f, id, live) {
         else
             delete T.way[id];
     }
+}
+;
+/* js/cardbudget.js */
+function cardIsD8(id) { const d = typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[id] : null; return !!d && (!!d.budget || !!d.starter); }
+function cardD8Add(H, id, n) { if (H && H.tc && cardIsD8(id))
+    H.tc.d8 = Math.max(0, (H.tc.d8 | 0) + (n | 0)); }
+function cardD8N(H) { return H && H.tc ? H.tc.d8 | 0 : 0; }
+function cardBulkMult(m, source) { return 1 + Math.min(m.bulkMax, m.bulk * cardD8N(_cbHolderOf(_cbFrom(source)))); }
+function cardLuckMult(m, source) {
+    const T = _cb.turn;
+    if (!T || !source || (T.who === "you" && !_cb.playing))
+        return 1;
+    if (!source._cbLuck || source._cbLuck.T !== T) {
+        const win = _cbRnd() < 0.5, mine = _cbHolderOf(_cbFrom(source)) === _cb;
+        source._cbLuck = { T, k: win ? m.luck[0] : m.luck[1] };
+        if (typeof floatingTexts !== "undefined")
+            floatingTexts.push({ world: true, x: source.x, y: source.y, text: win ? "LUCKY!" : "UNLUCKY", color: win ? "#ffe11f" : "#b0b6c4", size: 14, life: 70, vy: -0.04 });
+        _cbLogAdd(_cbLogName(source) + " \u00b7 LUCKY SWING \u00b7 " + (win ? "LUCKY: +" + Math.round((m.luck[0] - 1) * 100) + "% DAMAGE" : "UNLUCKY: " + Math.round((1 - m.luck[1]) * 100) + "% LESS"), mine ? "you" : "foe");
+    }
+    return source._cbLuck.k;
+}
+function cardBattleTeamSoft(target, source, amount) {
+    if (!target || !(target._cbTeamSoft > 0) || !(amount > 0) || !source || source === target || (_cbMine(source) && !(_cb.rob && _cb.foes.indexOf(target) >= 0)))
+        return 1;
+    const k = target._cbTeamSoft;
+    target._cbTeamSoft = 0;
+    if (typeof floatingTexts !== "undefined")
+        floatingTexts.push({ world: true, x: target.x, y: target.y, text: "HUDDLE", color: CARD_BATTLE_TEAM.col, size: 13, life: 50, vy: -0.04 });
+    _cbRefresh();
+    return k;
 }
 ;
 /* js/techsecond.js */
@@ -51684,6 +51760,14 @@ const CARD_INFO_TACTIC = {
     jab: ["Two half hits add up to one whole hit: use the second order to move, or to hit someone else.", "It needs to move and attack in one round", "One big attack would do: its hits are halved all round"],
     hunker: ["It softens one hit, before the block takes its half of the physical part.", "One hard hit is coming", "Many small hits are coming: only the first is softened"],
     steady: ["It is its follower's whole turn: the sure attack comes next round.", "Its next attack is a big one", "It could attack now"],
+    poke: ["It costs nothing and goes on any attack. Two on one attack add up.", "You have nothing better for this attack", "A stronger MODIFY card is in your hand"],
+    shove: ["The push matters more than the damage: it moves an enemy off your follower or into a wall.", "An enemy stands where you do not want it", "You need the damage: it hits a quarter softer"],
+    lucky_swing: ["One flip for the whole attack, made as it lands. On average it adds 10%.", "A little more could finish an enemy", "You cannot afford the unlucky side"],
+    bulk_buy: ["It counts every DOUBLE EIGHT card you played this battle, itself too. Late in a battle it is +25%.", "You have played four or more of them", "It is the first one you play: only +5%"],
+    snack: ["It is its follower's whole turn, for a tenth of its health.", "It is safe this round and a little hurt", "It could attack or block"],
+    huddle: ["You play it yourself: no follower loses its turn. Each follower's next hit only.", "Hits are coming at several of yours", "One big hit is coming at one of yours: a block does more"],
+    spare_change: ["NEUTRAL energy pays any cost but an element's own. It is its follower's whole turn.", "It is one energy short for next round", "It could attack now"],
+    rain_check: ["It trades its follower's turn for one card. Nothing comes if the hand is full or the deck is empty.", "Your hand is thin", "Your hand is full"],
     bastion: ["SHREDDED attackers take +25% from your whole squad. Hit them next.", "Several enemies will attack it", "They hit with Elemental attacks"],
     open_stance: ["The energy is its own element, so its Secondary and Ultimate hit harder.", "Many weak hits are coming", "One big hit is coming"],
     field_rig: ["It helps the nearest ally beside it, and it can still take its own turn.", "That ally is 1 energy short", "Its own Secondary is next"],
@@ -52104,7 +52188,7 @@ const FX_CARD = {
     wash_away: "heal=CLEARS STATUSES", riptide: "push|st_soaked", elem_block: "less=NEXT HIT DOES 0|back", tidal_surge: "push|st_soaked", double_time: "again=2 ORDERS", charge: "hard?", breakthrough: "push|move",
     inferno_lash: "st_burning|el_fire", flashpoint: "st_shredded?|st_burning?", feed_the_fire: "hard", nothing_left_to_lose: "hard?", kindle: "energy=+1 ENERGY|again=DRAWS 1", conduit_tc: "energy=MOVES ENERGY", attune: "el_own|again=DRAWS 1", static_field: "st_glitched|push=BURNS CARDS", capacitor: "again=DRAWS 3|energy=COSTS LESS", live_feed: "again=DRAWS CARDS", chain_reaction: "hard?", discharge: "hard", mark: "st_shredded",
     backlash: "hard?", finish: "hard?", pierce: "sure=THROUGH A BLOCK|st_slowed", stalk: "move|hard?", shatter_tc: "hard?|st_shredded?", swap: "move=TRADES PLACES", smoke_step: "miss=HIDDEN|move", bait: "push=LURES IT", void_pull: "push=PULLS|st_blinded",
-    phase_swap_tc: "push=SWAPS TWO|st_shredded", shield_wall: "less", intercept: "less=GUARDS AN ALLY", quake: "multi|push", brace: "less", jab: "again=2 ORDERS, HALF", hunker: "less=NEXT HIT -25%", steady: "sure=CANNOT MISS", bastion: "less=2 HITS DO 0|st_shredded", mend: "heal", cleanse: "heal=CLEARS STATUSES", restore: "heal|energy=+1 ENERGY",
+    phase_swap_tc: "push=SWAPS TWO|st_shredded", shield_wall: "less", intercept: "less=GUARDS AN ALLY", quake: "multi|push", brace: "less", jab: "again=2 ORDERS, HALF", hunker: "less=NEXT HIT -25%", steady: "sure=CANNOT MISS", poke: "hard=+10%", shove: "push|soft", lucky_swing: "hard?=COIN FLIP", bulk_buy: "hard=MORE PER CARD", snack: "heal", huddle: "less=NEXT HIT -25%", spare_change: "energy=+1 ENERGY", rain_check: "again=DRAWS 1", bastion: "less=2 HITS DO 0|st_shredded", mend: "heal", cleanse: "heal=CLEARS STATUSES", restore: "heal|energy=+1 ENERGY",
     stand_firm: "firm=CAN'T FALL", bloom_burst: "heal", raw_power: "hard", temper: "hard=STRONGER DIE", honed_edge: "hard?", amped: "hard", handoff: "multi=ALLY HITS TOO", on_a_roll: "hard?", refresh: "again=2ND READY",
     hold_the_line: "less=NEXT HIT DOES 0", power_share: "energy=+1 ENERGY", overclock: "move=+1 HEX", blast_shield: "less=NO SPREAD HITS", for_the_fallen: "hard", overdraft: "energy=+2 ENERGY", pace_trade: "again=SWAPS THE ORDER", shoulder_to_shoulder: "hard?|more?",
     dead_reckoning: "sure=ONLY 85% AT MOST", short_fuse: "energy=COSTS LESS", open_stance: "energy=GAINS ENERGY", planted_feet: "sure=+1 REACH|stuck", early_bloom: "energy=COSTS LESS|soft", miswire: "el_own", reap_the_rot: "energy=GAINS ENERGY", ash_ledger: "again=DRAWS 2",
@@ -52268,6 +52352,8 @@ function fxEntries(u) {
     }
     if (u._cbTeamShield)
         card(u._cbTeamShield === "all" ? "house_rules" : "hold_the_line");
+    if (u._cbTeamSoft > 0)
+        card("huddle");
     if (u._cbBlock) {
         const L = mine ? [u._cbBastN > 0 && "bastion", u._cbPerfect && (u._cbBrand ? "elem_block" : "perfect_block"), u._cbCounter && "counter", u._cbOpenStance && "open_stance", u._cbCatchwire && "catchwire", u._cbBraceUntil > 0 && u._cbBraceUntil >= R && "brace", u._cbSoften > 0 && u._cbSoften < 1 && "hunker"].filter(Boolean) : [];
         if (!L.length || !(u._cbOpenStance || u._cbCatchwire))
