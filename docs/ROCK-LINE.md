@@ -1,6 +1,6 @@
 # Rock: the rock line of followers
 
-- **Status:** Designed in part, by interview (question boxes, 2026-12-26). The three looks **approved** as drafts (§6); **nothing in the game.** Every number is open.
+- **Status:** Designed in part, by interview (question boxes, 2026-12-26). The three looks **approved** as drafts (§6); **in the game since build `2026-11-17vz`** through GRAVEL, ROCK's robot (§9); until then in the test chamber only (§7, §8). Every number is provisional.
 - **The ask** (the owner, 2026-12-26, with three pencil sketches): "Guess what we have here"; asked whether it is the ROCK line: **"Yes it's the rock line, interview me"**.
 - **The pattern:** `GROUND-LINE.md` (the line before it), its build stages in `GROUND-LINE.md` §5. ROCK's place on the element chart (beats ICE, LIGHT, FIRE; weak to WATER, FLUX, BLOOM, METAL): `COMBAT.md` §11.
 
@@ -58,7 +58,7 @@
 - The looks: approved 2026-12-26 (§6).
 - Each creature's use on the map, AMBERLASH's above all (every Technician has one: `FOLLOWER-UTILITIES.md`).
 - The names of the second attacks and Ultimates; every reach, cost, damage and length in turns.
-- How ROCK is found: its robot in the Underground, its egg (its energy card and ward are made, in the test chamber only: §7).
+- How ROCK is found: **answered 2026-12-26**, its robot GRAVEL in the Underground gives its egg (§9).
 
 ## 6. The look drafts (design files; pictures only, nothing in the game)
 - **The ask** (the owner, 2026-12-26): "Draw all three now".
@@ -78,7 +78,7 @@
 
 ## 7. In the test chamber (2026-12-26, build `2026-11-17vl`; Implemented)
 - **The ask** (the owner, 2026-12-26): **"Yes, put all three in the test chamber"**, then **"Just put all the cards in there, and all the creatures thusly."** Read as: the three with their everyday attacks, ROCK's own cards with them, and the chamber handing out every card and every creature of the game.
-- **Players get nothing of it.** ROCK is on the element list `unfound` (`js/config.js`): no egg, no pack, no shop, no robot, and no place on the evolve room's wheel (`js/evolveroom.js` `_erElementShown`). Only `?testchamber` makes them.
+- **Players got nothing of it** *(superseded in build `2026-11-17vz`: GRAVEL finds ROCK for you, §9)*. ROCK was on the element list `unfound` (`js/config.js`): no egg, no pack, no shop, no robot, and no place on the evolve room's wheel (`js/evolveroom.js` `_erElementShown`). Only `?testchamber` makes them.
 - **The three:** Nos. 959 to 961 (956 to 958 until 2026-12-26: those were QUILLSTONE's, so the 3D view drew QUILLSTONE as AMBERLASH in builds `2026-11-17vl` to `vq`) (`design/evolutions/forms46.js`), the approved drafts, their resting motion moving in the 3D view: GRINDSTONE's teeth turn, CAPSTONE tilts and its pebbles float, AMBERLASH's tongue flickers. GRINDSTONE chews and AMBERLASH slithers as they walk.
 - **Their everyday attacks** (`js/elements.js` `ELEMENT_ATTACKS.rock`, `js/npc.js`, `view3d/attacks_rock.js`), no status on any ("ROCK does no status"):
 
@@ -90,9 +90,9 @@
 
 - **ROCK's cards:** its energy card (an amber crystal in slate) and its ward, **ROCKFALL NET** (30% less ROCK damage, as every ward), made by a card maker with a picture of its own (`CARD-MAKERS.md`).
 - **Every card in the chamber** (`js/testchamber.js` `testChamberCards`): three of every tactic card, the banned ones too, and every equip card to wear; nothing is saved (`TEST-CHAMBER.md` §4).
-- **The robots' side:** an enemy robot in the chamber can send the three out, and they fight by the same rules. No robot of the Circuit has ROCK.
+- **The robots' side:** an enemy robot in the chamber can send the three out, and they fight by the same rules. No robot of the Circuit had ROCK (GRAVEL has since build `2026-11-17vz`, §9).
 - **Provisional, the agent's, to approve or change:** the attacks' names and damage (the other Brawlers', Mages' and Technicians' numbers); ROCK's amber colour, emblem, card texture, icon and energy gem; the ward's name and picture; INTELLIGENCE "average" and ACCURACY "steady" for all three; how the attacks look and how fast the bodies move.
-- **Not built then:** the second attacks, abilities and Ultimates (**built since, §8**). Still not built: map uses; how ROCK is found, its egg and its robot. ATTUNED CORE does nothing for a ROCK follower, as ROCK has no status.
+- **Not built then:** the second attacks, abilities and Ultimates (**built since, §8**). Still not built: map uses. How ROCK is found, its egg and its robot: §9. ATTUNED CORE does nothing for a ROCK follower, as ROCK has no status.
 - **Tests:** `damage`, `followercombat`, `testchamber`, `view3d` (THE ROCK LINE), and the counts of the suites that list the forms and cards.
 
 ## 8. Second attacks, abilities and Ultimates (2026-12-26, build `2026-11-17vq`; Implemented, in the test chamber only)
@@ -112,6 +112,17 @@
   - JUST A ROCK: blocking does not bring it out. **The last of its side still in sight cannot hide**, else a fight could stand still for good.
   - A golem's SETTLED WEIGHT, a BLOCK and the like hold against these pulls and pushes as against any other.
 - **The looks, the agent's, for the owner to see** (`../design/evolutions/rock/rounds/moves-in-game.jpg`): grit and chips streaming into GRINDSTONE's mouth, its body chewing along its line; grey stones circling CAPSTONE, a band of amber light round it for each charge, the beam as wide as a hex; AMBERLASH's amber tongue shot out and wound round whom it holds, the tongue slipped in as it hides, one long tongue swept round.
-- **The robots' side:** the same rules; a robot's three plan and cast all six (`js/circuitcards.js`), and hide and charge as yours do. **Gap:** a robot's AMBERLASH grabs enemies only, never pulls a friend of its own. No Circuit robot has ROCK; the test chamber's plain enemies use their everyday attacks only.
-- **Not built:** attack card pictures for the three (they need the owner's approval first), map uses, how ROCK is found.
+- **The robots' side:** the same rules; a robot's three plan and cast all six (`js/circuitcards.js`), and hide and charge as yours do. **Gap:** a robot's AMBERLASH grabs enemies only, never pulls a friend of its own. GRAVEL, the Circuit's ROCK robot, plays by them (§9); the test chamber's plain enemies use their everyday attacks only.
+- **Not built:** attack card pictures for the three (they needed the owner's approval first: made in build `2026-11-17vt`), map uses. How ROCK is found: §9.
 - **Tests:** `tests/rockmoves.js` (each move and ability, and a robot planning and playing each); the forms' lists in `damage`, `moves`, `secondattacks`, `cardbattle`.
+
+## 9. GRAVEL, the ROCK robot (2026-12-26, build `2026-11-17vz`; Implemented)
+- **The ask** (the owner, 2026-12-26): "Create the rock type carrier in the underground he gives you rock and unlocks it for you make the other robots not directly challenge you but talk to you when you're near and ask [...]" (the second half: `FACILITY-CIRCUIT.md` §2.15).
+- **Decided, by question box:** his name **"Gravel"**; his first prize **"a ROCK egg"** (as Brak's: once a save, able to grow into GRINDSTONE, CAPSTONE or AMBERLASH, with a ROCK energy card, and ROCK's cards then in the shop and packs); how he fights **"charges and chews"**; his look **"a body of his own"**.
+- **Where:** the Underground's East Rubble (the agent's pick; `js/circuit.js`, id `gravel`). GRINDSTONE, CAPSTONE and AMBERLASH at level 7, as Brak and SUDS; four stages, as every robot.
+- **ROCK is found by him** (`js/config.js`, `hadFound`): before his first defeat no pack or shop has it and its ward ROCKFALL NET is not ready; after, all three, kept in the save. ROCK has its place on the evolve room's wheel for everyone, as GROUND and WATER, locked until you hold its card.
+- **His play, GRIND** (`js/circuitcards.js`): GRINDSTONE goes for the one of yours nearest it and the other two for the same one; GRINDSTONE never blocks, hurt or not; it casts BREATHE IN only when that one is out of its reach; spare ROCK energy gathers on it for FEEDING FRENZY. His decks and every number: the agent's, provisional.
+- **His body** (`view3d/robot.js` `view3dGravel`; approved "Gravel: B, the Rock Cage", "nothing, that's him"): a rusted iron cage packed with stone on two heavy legs, a dented plate on the chest with a slot of turning grinders, a claw holding a rock on each arm. No eyes. Two rounds before it were turned down: three cartoon machines with teeth ("too cartoony", "not rocky enough", "no eyes", "Think claptrap"), then three on one wheel ("I didn't want you to take the little bicycle a unicycle idea. I wanted you to take the industrial beaten look."). Drafts: `../design/robots/gravel-drafts*.png`, `render-gravel.js`. His picture in the talking box and on the VS page is taken from the body.
+- **His lines** are the agent's, provisional (`CIRCUIT.lines.gravel`).
+- **Gap:** his AMBERLASH never pulls a friend of its own (§8).
+- **Tests:** `circuit` (his place, prize, ROCK found, his body), `cardbattle` (GRIND), `wards`, `healbay`, `evolveroom`.

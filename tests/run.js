@@ -97,6 +97,7 @@ const SUITES = [
     ['dice core roster panel',   'dicecore.js'],
     ['the dice, thrown',         'diceroll.js'],
     ['the uniform battle screen', 'uniform.js'],
+    ['the effect marks (js/effectmarks.js, docs/EFFECT-MARKS.md): a symbol and short words for what each die face and card does, on the squad\'s plates, the enemies\' labels and the battle log', 'effectmarks.js'],
     ['INFO panel + ring',        'infodex.js'],
     ['game index + icons',       'index.js'],
     ['HUD layout',               'hud.js'],

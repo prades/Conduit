@@ -9,7 +9,7 @@
 //   TIDESTRIDER  BOLT BARRAGE (its three shots, kind 'barragebolt'): bigger bolts than its everyday one, a streak of light behind each. RAIN STORM ('rainstorm', the whole fight): a dark cloud over
 //                the fight, streaks of rain falling, splash rings on the floor, drips on each enemy; it rises and sways. RAIN DANCER ('raindance', on a soaked enemy it hits): a ring of
 //                blue drops spinning down round it and a flash
-//   DIVEPOD      PRESSURE JET ('pressurejet'): a thick jet from its bubble hole (its rear turned to the enemy, as its everyday jet), a white core, a big burst of spray on the enemy and a ripple.
+//   DIVEPOD      PRESSURE JET ('pressurejet'): a thick jet from its crystal (its shell tipped at the enemy, as its everyday jet), a white core, a big burst of spray on the enemy and a ripple.
 //                SONAR PING ('sonarping'): rings of light running out over the floor from it, a line to the enemy it marks and a ring round that one. BUBBLE FLOOD ('bubbleflood'): a pale flooded disc,
 //                its rim of foam, bubbles rising all over it; it bobs up in the middle
 // What each draws follows the game's own state and effects (their places and timing; js/elements.js ELEMENT_ATTACKS.water, js/npc.js the Mages' shot); nothing of the game's is written.
@@ -17,8 +17,8 @@
 //                crashes over it, its pale crest breaking into foam, drops thrown up and falling, a ripple running out on the floor
 //   TIDESTRIDER  WATER BOLT (its shot, kind 'waterbolt'): over the wind-up it dips on its legs, its light rising; as the bolt goes it pitches forward. The bolt: a wobbling ball of water with a pale
 //                highlight, drops trailing it; where it lands it bursts in a splash of drops and a ripple
-//   DIVEPOD      WATER JET (the game's 'waterjet' from it to the enemy, and the water 'impact'): it turns its rear to the enemy (the jet comes from its bubble hole, the owner's words) and squirts a
-//                stream of water, a little arched, from the hole to the enemy, drops along it, spray where it lands; then it turns back
+//   DIVEPOD      WATER JET (the game's 'waterjet' from it to the enemy, and the water 'impact'): it tips its shell at the enemy and fires a stream of water from its blue crystal,
+//                straight, drops along it, spray where it lands, the jet shoving it back; then it levels (the owner, 2026-12-26; from its bubble hole, its rear turned, before)
 // In scope (dist/view3d.js): T. Called once by view3dAttacks (view3d/attacks.js) with its kit K (after the other lines); returns the three forms' entries.
 function view3dWaterForms(K) {
   const { GM, TAU, clamp, ease, outC, lerp, H, low, floorY, put, PUFF, GLINT, FIRE, SMOKE, flat, RINGF, DISCF, GLOWF, curOf, bmReset, bmApply, BM, UPX } = K;
@@ -95,28 +95,31 @@ function view3dWaterForms(K) {
   };
 
   // ════════ THE DIVEPOD (id divepod) ════════
-  // the jet's way: from its bubble hole (at its rear, a little up) to the enemy, a little arched
-  const holeOf = (b, D, out) => { const h = b.holder, s = h.scale.x; out.x = h.position.x - D.dx * 0.78 * s; out.z = h.position.z - D.dz * 0.78 * s; out.y = h.position.y + 1.2 * s; return out; }, HO = { x: 0, y: 0, z: 0 };
+  // the jet's way: from the blue crystal on its shell, which it tips at the enemy (the owner, 2026-12-26, of the turtle: "I think he should tilt his body and launch that attack forward"; until then it
+  // turned its rear to the enemy and squirted from its bubble hole), straight at it (JET_ARC). The crystal's place is read off the body as it is tilted this frame.
+  const GEM = new T.Vector3(), HO = { x: 0, y: 0, z: 0 };
+  const gemOf = (b, out) => { const h = b.holder; h.updateMatrixWorld(); GEM.set(0, 1.42, 0.3); h.localToWorld(GEM); out.x = GEM.x; out.y = GEM.y; out.z = GEM.z; return out; };
+  const JET_ARC = 0.04;   // (nearly straight: the owner, 2026-12-26, with an arrow drawn on a picture of it: "Needs to shoot more directly"; it was 0.35, a hoop)
   const JA = { px: 0, py: 0, pz: 0, tx: 0, ty: 0, tz: 0 }, Q = { x: 0, y: 0, z: 0 };   // (the jet's ends this frame, and a point on it: made once)
-  function jetAt(k, o) { o.x = lerp(JA.px, JA.tx, k); o.z = lerp(JA.pz, JA.tz, k); o.y = lerp(JA.py, JA.ty, k) + Math.sin(PI * k) * 0.35; return o; }
-  const spinOf = a => a < 5 ? PI * ease(a / 5) : a < 20 ? PI : a < 28 ? PI * (1 - ease((a - 20) / 8)) : 0;   // (it turns its rear to the enemy, holds while it squirts, and turns back)
+  function jetAt(k, o) { o.x = lerp(JA.px, JA.tx, k); o.z = lerp(JA.pz, JA.tz, k); o.y = lerp(JA.py, JA.ty, k) + Math.sin(PI * k) * JET_ARC; return o; }
+  // ITS TILT as it fires, `a` frames in, `hold` the last frame of the jet, `kick` how hard it is shoved back: it leans back a little (3 frames), tips its shell at the enemy (by 6), holds, the jet pushing it back and shaking it, and settles level again
+  function tipOf(a, hold, kick) { const back = a < 3 ? Math.sin(a / 3 * PI) : 0, k = a < 2 ? 0 : a < 6 ? ease((a - 2) / 4) : a < hold ? 1 : 1 - ease(clamp((a - hold) / 9, 0, 1)), on = a >= 4 && a < hold ? 1 : 0;
+    BM.pitch = -0.16 * back + 0.85 * k + on * 0.02 * Math.sin(a * 2.3); BM.up = 0.3 * k; BM.push = -0.3 * k - kick * (a >= 4 ? Math.exp(-(a - 4) / 5) * k : 0); }
   const POD = {
     tilts: true,
-    // ITS BODY. WATER JET (the game's 'waterjet', 20 frames, as the hit lands): it turns its rear to the enemy (5 frames), holds, rocking forward a little with the squirt, and turns back.
-    body(f, b, f0) { const j = curOf(f, 'waterjet'); if (!j || j.now > 30) return; bmReset(); const a = j.now; BM.spin = spinOf(a);
-      if (a >= 4 && a < 18) { const k = Math.sin((a - 4) / 14 * PI); BM.pitch = 0.08 * k; BM.push = 0.05 * k; }
-      bmApply(b); },
+    // ITS BODY. WATER JET (the game's 'waterjet', 20 frames, as the hit lands): it tips its shell at the enemy and fires from the crystal (tipOf)
+    body(f, b, f0) { const j = curOf(f, 'waterjet'); if (!j || j.now > 30) return; bmReset(); tipOf(j.now, 18, 0.1); bmApply(b); },
     fx: {
-      // WATER JET: a stream of water from its bubble hole to the enemy, a little arched, drops along it, spray where it lands, a ripple; the stream breaks off from the hole as it ends
+      // WATER JET: a stream of water from its crystal straight at the enemy, drops along it, spray where it lands, a ripple; the stream breaks off from the crystal as it ends
       waterjet: { pre(e) { return e.type === 'waterjet'; }, claim(e, f) { return e.by === f; }, span: 30,
         begin(m) { if (m.data) return; const o = m.o, tx = o.tx === undefined ? o.x + 1 : o.tx, ty = o.ty === undefined ? o.y : o.ty, dx = tx - o.x, dz = ty - o.y, L = Math.hypot(dx, dz) || 1; m.data = { tx, tz: ty, dx: dx / L, dz: dz / L }; },
-        draw(m, age, f0, b) { const D = m.data, s = m.seed; if (!D || age < 4) return; const a = age - 4, P = holeOf(b, D, HO), TX = D.tx, TZ = D.tz, TY = floorY(TX, TZ) + 0.3;
+        draw(m, age, f0, b) { const D = m.data, s = m.seed; if (!D || age < 4) return; const a = age - 4, P = gemOf(b, HO), on = m.o.on && !m.o.on.dead ? m.o.on : null, TX = on ? on.x : D.tx, TZ = on ? on.y : D.tz, TY = floorY(TX, TZ) + 0.55;   // (at the enemy's body, where it is now)
           const reach = clamp(a / 4, 0, 1), tail = clamp((a - 10) / 8, 0, 1); if (tail >= 1 && a > 22) return;
           JA.px = P.x; JA.py = P.y; JA.pz = P.z; JA.tx = TX; JA.ty = TY; JA.tz = TZ; const at = jetAt;
           if (tail < 1) { BEAM.path(); for (let i = 0; i <= 12; i++) { at(tail + (reach - tail) * i / 12, Q); padd(Q.x, Q.y, Q.z); } stroke(0.07 * (1 - 0.6 * tail), 0.05, WATER, 0.85, 0.85);
             BEAM.path(); for (let i = 0; i <= 12; i++) { at(tail + (reach - tail) * i / 12, Q); padd(Q.x, Q.y + 0.015, Q.z); } stroke(0.025, 0.02, FOAM, 0.9, 0.8);
             for (let i = 0; i < (low() ? 4 : 8); i++) { const k = tail + (reach - tail) * ((i * 0.37 + a * 0.09) % 1); at(k, Q); drop(Q.x + (H(i, s, 1) - 0.5) * 0.08, Q.y + (H(i, s, 2) - 0.5) * 0.08, Q.z + (H(i, s, 3) - 0.5) * 0.08, 0.07, PALE, 0.85); }
-            if (a < 10) drop(P.x, P.y, P.z, 0.12, FOAM, 0.8 * (1 - a / 10)); }   // (the burst at the hole)
+            if (a < 10) drop(P.x, P.y, P.z, 0.12, FOAM, 0.8 * (1 - a / 10)); }   // (the burst at the crystal)
           if (reach >= 1) { const c = a - 4; splash(TX, TY, TZ, c, s, low() ? 6 : 12, Math.atan2(-D.dz, -D.dx), 2.4, 0.025, 0.9); ripple(TX, TZ, c, 0.55, 0.7); }
         } },
       impact: IMPACT,
@@ -195,15 +198,15 @@ function view3dWaterForms(K) {
       if (rs && !(f._shotWind > 0) && !(f._shotFiredAt !== undefined && f0 - f._shotFiredAt < 14)) { const a = rs.now, k = ease(clamp(a / 16, 0, 1)); bmReset(); BM.up = 0.14 * k; BM.roll = 0.05 * Math.sin(a * 0.1) * k; BM.pitch = -0.05 * k; bmApply(b); return; }
       body0(f, b, f0); }; }
 
-  // PRESSURE JET: a thick jet from its bubble hole, a big burst on the enemy
+  // PRESSURE JET: a thick jet from its crystal, a big burst on the enemy
   POD.fx.pressurejet = { pre(e) { return e.type === 'pressurejet'; }, claim(e, f) { return e.by === f; }, span: 36,
     begin(m) { if (m.data) return; const o = m.o, tx = o.tx === undefined ? o.x + 1 : o.tx, ty = o.ty === undefined ? o.y : o.ty, dx = tx - o.x, dz = ty - o.y, L = Math.hypot(dx, dz) || 1; m.data = { tx, tz: ty, dx: dx / L, dz: dz / L }; },
-    draw(m, age, f0, b) { const D = m.data, s = m.seed; if (!D || age < 4) return; const a = age - 4, P = holeOf(b, D, HO), on = m.o.on && !m.o.on.dead ? m.o.on : null, TX = on ? on.x : D.tx, TZ = on ? on.y : D.tz, TY = floorY(TX, TZ) + 0.4;
+    draw(m, age, f0, b) { const D = m.data, s = m.seed; if (!D || age < 4) return; const a = age - 4, P = gemOf(b, HO), on = m.o.on && !m.o.on.dead ? m.o.on : null, TX = on ? on.x : D.tx, TZ = on ? on.y : D.tz, TY = floorY(TX, TZ) + 0.55;
       const reach = clamp(a / 3, 0, 1), tail = clamp((a - 14) / 8, 0, 1); if (tail >= 1 && a > 30) return;
       JA.px = P.x; JA.py = P.y; JA.pz = P.z; JA.tx = TX; JA.ty = TY; JA.tz = TZ;
-      if (tail < 1) { BEAM.path(); for (let i = 0; i <= 12; i++) { jetAt(tail + (reach - tail) * i / 12, Q); padd(Q.x, Q.y - Math.sin(PI * (tail + (reach - tail) * i / 12)) * 0.25, Q.z); } stroke(0.2 * (1 - 0.6 * tail), 0.26, WATER, 0.9, 0.9);
-        BEAM.path(); for (let i = 0; i <= 12; i++) { jetAt(tail + (reach - tail) * i / 12, Q); padd(Q.x, Q.y - Math.sin(PI * (tail + (reach - tail) * i / 12)) * 0.25 + 0.02, Q.z); } stroke(0.07, 0.09, FOAM, 0.95, 0.9);
-        for (let i = 0; i < (low() ? 6 : 12); i++) { const kk = tail + (reach - tail) * ((i * 0.37 + a * 0.11) % 1); jetAt(kk, Q); drop(Q.x + (H(i, s, 1) - 0.5) * 0.2, Q.y - Math.sin(PI * kk) * 0.25 + (H(i, s, 2) - 0.5) * 0.2, Q.z + (H(i, s, 3) - 0.5) * 0.2, 0.1, PALE, 0.9); }
+      if (tail < 1) { BEAM.path(); for (let i = 0; i <= 12; i++) { jetAt(tail + (reach - tail) * i / 12, Q); padd(Q.x, Q.y, Q.z); } stroke(0.2 * (1 - 0.6 * tail), 0.26, WATER, 0.9, 0.9);
+        BEAM.path(); for (let i = 0; i <= 12; i++) { jetAt(tail + (reach - tail) * i / 12, Q); padd(Q.x, Q.y + 0.02, Q.z); } stroke(0.07, 0.09, FOAM, 0.95, 0.9);
+        for (let i = 0; i < (low() ? 6 : 12); i++) { const kk = tail + (reach - tail) * ((i * 0.37 + a * 0.11) % 1); jetAt(kk, Q); drop(Q.x + (H(i, s, 1) - 0.5) * 0.2, Q.y + (H(i, s, 2) - 0.5) * 0.2, Q.z + (H(i, s, 3) - 0.5) * 0.2, 0.1, PALE, 0.9); }
         if (a < 10) { drop(P.x, P.y, P.z, 0.22, FOAM, 0.85 * (1 - a / 10)); glow(P.x, P.y, P.z, 0.4, PALE, 0.5 * (1 - a / 10)); } }
       if (reach >= 1) { const c = a - 3; burst(TX, TY, TZ, c, s, low() ? 10 : 18, 0.04, 0.95, 0.14); ripple(TX, TZ, c, 1.0, 0.85); if (c < 8) glint(TX, TY + 0.1, TZ, 0.8, 1 - c / 8); if (c < 14) mist(TX, TY, TZ, 0.9, PALE, 0.3 * (1 - c / 14)); }
     } };
@@ -225,7 +228,7 @@ function view3dWaterForms(K) {
       const F = foesNear(X, Z, R, 6); for (let j = 0; j < F.length; j++) { const a = F[j], ay = floorY(a.x, a.y); for (let i = 0; i < 3; i++) { const u = ((age * 0.03 + i / 3 + j * 0.17) % 1), an = i * 2.1 + j; drop(a.x + Math.cos(an) * 0.3, ay + 0.2 + 0.9 * u, a.y + Math.sin(an) * 0.3, 0.13 + 0.08 * u, FOAM, 0.9 * k * (1 - u)); } }
     } };
   { const body0 = POD.body; POD.body = function (f, b, f0) { const pj = curOf(f, 'pressurejet'), bf = curOf(f, 'bubbleflood'), sp = curOf(f, 'sonarping');
-      if (pj && pj.now < 34) { bmReset(); const a = pj.now; BM.spin = a < 5 ? PI * ease(a / 5) : a < 24 ? PI : a < 32 ? PI * (1 - ease((a - 24) / 8)) : 0; if (a >= 4 && a < 22) { const k = Math.sin((a - 4) / 18 * PI); BM.pitch = 0.14 * k; BM.push = 0.1 * k; } bmApply(b); return; }
+      if (pj && pj.now < 34) { bmReset(); tipOf(pj.now, 22, 0.22); bmApply(b); return; }
       if (sp && sp.now < 14) { bmReset(); const k = Math.sin(sp.now / 14 * PI); BM.pitch = -0.1 * k; BM.sx = BM.sz = 1 + 0.06 * k; bmApply(b); return; }
       if (bf && !curOf(f, 'waterjet')) { bmReset(); const k = ease(clamp(bf.now / 16, 0, 1)); BM.up = 0.18 * k + 0.04 * Math.sin(bf.now * 0.08) * k; BM.roll = 0.04 * Math.sin(bf.now * 0.06) * k; bmApply(b); return; }
       body0(f, b, f0); }; }

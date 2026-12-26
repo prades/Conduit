@@ -12,6 +12,21 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-26 — SUDS a submarine, DIVEPOD a sleek turtle
+- **Context:** the owner: "suds is the scariest thing I've ever seen in my life"; "Dive Pod needs a new, cuter look. He looks kind of generic."
+- **Decision (the owner's):** SUDS the yellow submarine ("Like the first direction"); DIVEPOD "more sleek like an apple product", then the turtle, of ten ("Okay, I like that turtle. Let's go with it."); its water jet fired forward, its body tilted ("I think he should tilt his body and launch that attack forward"), and straight at the enemy ("Needs to shoot more directly"). *Supersedes* the white pod of 2026-11-29 and its jet from the bubble hole.
+- **Status:** Implemented in build `2026-11-17wj`; looks only. The jet leaving the crystal, the sizes and the timing are the agent's, provisional. Source: `FACILITY-CIRCUIT.md` §2.14, `WATER-LINE.md` §2b.
+
+## DECISION: what elements, brands and species do with the deck; sponsors (2026-12-26, designed, not built)
+- **Context:** the owner is redesigning the cards around the deck economy; an interview by question boxes, part by part.
+- **Decision (the owner):** each element, each brand and each species has one habit with the deck and the discard pile; REDRAW rare; BURN for the battle; DUMP on both decks; any element may rarely burn the opponent's deck; one sponsor a deck, with a minimum of its cards, effects on the cards for playing several of a company's in one battle, and, apart from them, challenges that raise your reputation with a company and pay shards; OFFBRAND dropped.
+- **Canonical:** `CARD-REDESIGN.md` §1b. The effects and the challenges themselves (§5) are the agent's draft.
+
+### 2026-12-26 — Effect marks: one symbol language for what dice and cards do, the enemy's too
+- **Context:** an interview on readability; the owner: the hardest to read is "The symbol language of the upgrades from dice and cards in player cards and battle log", because "I don't know the symbols".
+- **Decision (the owner's):** a symbol with short words; the simple effect on the follower's plate and the ability's own picture on a tap; not whether a die or a card did it; the log with the same symbols and the result; then, shown the draft of sixteen symbols, "Yes, build it, and show the enemy's marks too".
+- **Status:** Implemented in build `2026-11-17wb` (the owner: "Yes, put it live"). The words, each card's marks, COIL's by class and the camera at rest set under the robot's card are the agent's, provisional. The uniform battle screen (`?uniform`) keeps its own shorthand: open. Source: `EFFECT-MARKS.md`.
+
 ### 2026-12-26 — The ROCK line's second attacks, abilities and Ultimates
 - **Context:** the owner: "Now build their second attacks, abilities and Ultimates", after the interview of the same day; four shapes asked by question box.
 - **Decision (the owner's):** GRINDSTONE's frenzy a straight line; CAPSTONE stores up to 2 charges, +50% each; AMBERLASH hidden is still hurt by an area; AMBERLASH's sweep a half circle, 4 deep, pushing 2.
@@ -28,7 +43,7 @@ This is the index for significant approved design and technical decisions. Detai
 - **Their looks:** approved the same day as 3D drafts, in blue-grey slate (the interview's warm brown superseded).
 - **Status:** Designed in part; the three and their everyday attacks in the test chamber the same day (above). Source: `ROCK-LINE.md`.
 
-## DECISION: the healing bay removed; HIT and STAND give advice instead of healing (2026-12-26, build `2026-11-17vz`, branch `claude/sharp-meitner-whvn59`)
+## DECISION: the healing bay removed; HIT and STAND give advice instead of healing (2026-12-26, build `2026-11-17wk`, branch `claude/sharp-meitner-whvn59`)
 - **Context:** since every battle ends with a full heal, nothing was left for the Experiment Lab's healing bay to heal, nor for HIT and STAND, The Underground's healers (designed 2026-12-19, not built). The owner: "Interview me about the healing bay".
 - **Decision** (question boxes, two rounds): **"HEALING BAY: take it out"**, **"BAY'S SPOT: open floor"**. **"HIT AND STAND: after a loss"**, **"rival advice"**, **"you hear them"**, **"the rigged fight"**: their door opens after your first loss in The Underground (JACKPOT's rigged fight counts), you hear them shouting, HIT tells you how to hit harder against whoever beat you and STAND how to survive them.
 - **Alternatives passed over:** the bay a boost pad, a bonding spot or scenery, or run by a nurse robot or by HIT and STAND; HIT and STAND the only healers, fixers before a fight, or dropped; for the spot, the Cold Storage's stairs, a conversion machine, a breeding nest.
@@ -5402,3 +5417,4 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - **GRAFT's lab** (4 rounds): a greenhouse and the purification console rewired into a gene sequencer; GRAFT collects pieces as research now; the materials are the West Channel's bed crystals (his secret); a research meter of 5 marks, a Mutator card each; **the processor gene from GRAFT after you win the Crystal's Expert tournament** (and have beaten him), GRAFT watching it work through his sequencer; the clean cards are what win the Expert tournament; the High Rollers Club's key is the Expert win's. Refines the gene's source of 2026-12-18.
 - Affected: `FACILITY-CIRCUIT.md` §0, `UNDERGROUND-STORY.md` §6, `OPEN-QUESTIONS.md` §2-ugfill, §2-graftlab, §2-gene.
 - **2026-12-20, NO REFUNDS's look, the owner's own idea:** his character is all on the machine's LCD screen, the machine never moves; he is the man in its drink adverts, one human model in three pictures (CHEERS, DRINKING, THIRSTY) shown by the deal (a sale, a high price, a low price or walking away); advert slogans broken up by machine phrases; nothing else on the machine for now. Supersedes in part the cracked-glass look and the vending phrases only.
+- **2026-12-26, GRAVEL, the ROCK robot, and robots that ask first** (build `2026-11-17vz`): the owner: "Create the rock type carrier in the underground he gives you rock and unlocks it for you"; "Gravel"; "a ROCK egg"; "charges and chews"; "a body of his own", the third round's "B, the Rock Cage", "nothing, that's him". Every robot now talks to you when you are near and asks; a tap on its words or on it is the fight, walking away ends it. Supersedes the CHALLENGE and NOT NOW buttons of 2026-12-18 and the challenge by a tap alone. Affected: `ROCK-LINE.md` §9, `FACILITY-CIRCUIT.md` §2.15.

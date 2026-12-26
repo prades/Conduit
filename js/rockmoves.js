@@ -1,5 +1,5 @@
 // THE ROCK LINE'S SECOND ATTACKS, ABILITIES AND ULTIMATES (docs/ROCK-LINE.md §2 to §4 and §8; the owner, 2026-12-26: "Now build their second attacks, abilities and Ultimates"). Made for the card
-// battles, both sides (a robot's forms cast them through the same code: js/cardbattle.js _cbFoeCast, sideAct "red"). ROCK is `unfound`: only the test chamber makes these three.
+// battles, both sides (a robot's forms cast them through the same code: js/cardbattle.js _cbFoeCast, sideAct "red"). ROCK comes from GRAVEL, its robot (js/circuit.js).
 //   GRINDSTONE  BREATHE IN      its second attack. The owner: "breathes in", "pulled and hurt": everyone in front of it is dragged closer and hurt a little, more those who reach its teeth.
 //               CHEWS ITS ARMOR BACK  its ability. The owner: each time it chews an enemy it heals a little.
 //               FEEDING FRENZY  its Ultimate. The owner: "chews its way across the field, running over and grinding everyone in its path"; 2026-12-26: "GRINDSTONE: straight line".

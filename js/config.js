@@ -6,7 +6,7 @@
 
 // The build this file belongs to — the same as window.__PAGE_BUILD and the
 // ?v= on every script tag in game.html (the boot check compares them).
-const BUILD_VERSION = "2026-11-17vz";
+const BUILD_VERSION = "2026-11-17wk";
 // The address a picture is loaded from, by its .png path (build 2026-11-11c; tools/images.js): the one js/imgmap.js names (the picture's lossless WebP copy where that is smaller) with a
 // fingerprint of the picture, so a new build does not make a player download every picture again; a picture the map does not have yet: its path and the build.
 function imgSrc(p) { const m = typeof IMG_MAP !== "undefined" ? IMG_MAP[p] : undefined; return m || p + "?v=" + BUILD_VERSION; }
@@ -41,9 +41,10 @@ const ELEMENTS = [
     // (Brak's GROUND egg, js/circuit.js), its cards count as found in that save: packs and the card shop deal its energy card and its ward (elementCardsFound, below). Nothing else: no recruit or creature is GROUND.
     { id:"ground",   label:"GROUND",   color:"#b9925e", unfound: true, hadFound: true },
     // ROCK, the tenth (docs/ROCK-LINE.md §7; the owner, 2026-12-26: "Yes, put all three in the test chamber", "Just put all the cards in there, and all the creatures thusly"). On the element chart
-    // since build 2026-11-17jn (js/elements.js). `unfound`, as WATER and GROUND: no recruit, egg, robot or pack is ROCK; its three forms and its cards are in the test chamber only. How it is found is the
-    // owner's to decide (no `hadFound` until then). It puts no status on (the owner: "ROCK does no status"). Its colour, the line's amber, is the agent's, PROVISIONAL.
-    { id:"rock",     label:"ROCK",     color:"#e89a2c", unfound: true },
+    // since build 2026-11-17jn (js/elements.js). `unfound`, as WATER and GROUND: no recruit, egg, robot or pack is ROCK; its three forms and its cards are in the test chamber only until
+    // a save has beaten GRAVEL, the ROCK Carrier in The Underground (js/circuit.js; the owner, 2026-12-26: "Create the rock type carrier in the underground he gives you rock and unlocks it for you"; "a ROCK
+    // egg"): `hadFound`, exactly as GROUND's from Brak. It puts no status on (the owner: "ROCK does no status"). Its colour, the line's amber, is the agent's, PROVISIONAL.
+    { id:"rock",     label:"ROCK",     color:"#e89a2c", unfound: true, hadFound: true },
     // NO ELEMENT (docs/ENERGY-CARDS.md; build 2026-11-09s): an unevolved follower without an energy card in its slot (js/energy.js ENERGY_NONE). `none`: it is no element at all: never found, never dealt as a card,
     // never a creature's; its egg is the clear, unlit crystal (js/hdsprites.js); its hits are plain, ×1 against everything (js/damage.js); its name is its role alone (js/levels.js unitTypeLabel).
     // NEUTRAL since the owner's answers of 2026-12-07 (docs/INSTINCT-BATTLES.md §9.31: "Yes, and call them NEUTRAL"): its word is NEUTRAL, and it has an energy card of its own, NEUTRAL ENERGY
@@ -99,12 +100,16 @@ function enginePlan(protocol, search) {
     // "Switch now"): the players' 3D game, ?engine=2d, the plain address off the web and the website's background (?attract). ?hexfloor=off is the old ground floor: over the web since 2026-12-12
     // it is sent to THE CAPSULE (below); off the web it is still read here, for the tests that remain (the agent's, PROVISIONAL). js/facilitymap.js HEX_FLOOR_ON reads it from here. (?hexfloor, its builder's switch until then, still names it and changes nothing.)
     const hexfloor = !/[?&]hexfloor=off(?:&|$)/.test(s);
+    // THE UNIFORM BATTLE SCREEN (docs/UI-STYLE.md; js/battleui.js uniformOn reads it from here). Behind ?uniform from build 2026-11-17vc of its branch to main's vy. THE GAME'S BATTLE SCREEN since
+    // build 2026-11-17wc (the owner, 2026-12-26: "Make the new battle screen the default for everyone"): the plain address over the web has it, ?uniform names it anywhere
+    // (?engine=3d&battles=cards&instinct&uniform is the players' game off the web), and ?uniform=off is the battle screen as it was, the way back. With the 3D view only (its glass look).
+    const uniform = view3d && !/[?&]uniform=off(?:&|$)/.test(s) && (plain || /[?&]uniform(?:&|=|$)/.test(s));
     // THE CAPSULE (capsule/README.md; the owner, 2026-12-12: "Save the game as a capsule for now. We can't afford usage on its future development along side the circuit/underground story";
     // which: "Both", the 2D game and the old ground floor; how: "Separate copy"): OVER THE WEB, ?engine=2d and ?hexfloor=off are sent to the capsule, a frozen copy of build 2026-11-17ke
     // (capsule/play.html, the same words after it, so each means there what it meant). Off the web (the tests, a file on disk, a local server) and for the website's background (?attract)
     // they are read here as before: the 2D frame stays the 3D view's fallback and the tests' engine. (Which addresses go, and that ?attract stays, the agent's, PROVISIONAL.)
     const capsule = protocol === "https:" && !/[?&]attract\b/.test(s) && (eng === "2d" || !hexfloor);
-    return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam, instinct, hexfloor, capsule };
+    return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam, instinct, hexfloor, capsule, uniform };
 }
 const ENGINE_PLAN = enginePlan(typeof location !== "undefined" && location ? location.protocol : "", typeof location !== "undefined" && location ? location.search : "");
 // THE GLASS LOOK (docs/UI-STYLE.md "The glass look"; the owner, 2026-12-20: "Clear glossy glass", "clear glass with coloured edges", the slant kept; "Yes! Looks great"): the panels, the

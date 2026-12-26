@@ -324,8 +324,8 @@ const EVOLUTIONS = {
     // docs/STONEPETAL-TULIP.md): three thick dark stone petals, three thick blades of pink grass on top, patches of it round the base, white flowers; its hit a body slam. Rules unchanged.
     coralcrab: { id: "coralcrab", name: "STONEPETAL", element: "blossom", role: "camper", move: "STAKE RING", moves: ["stake_ring"], sheet: "img/evo/coralcrab.png",
               cell: 192, anchor: [96, 138.2], core: [96, 103], noGlow: true, color: "#ff7ab8" },   // (a 192 px cell: room for its stake legs)    // THE WATER LINE (docs/WATER-LINE.md; the owner, 2026-11-29: "Build it"; stage 2, no build yet). WATER is `unfound` (js/config.js): no follower is water in play yet, so no one evolves into these but
-    // the test chamber's (js/testchamber.js). Their models are the approved designs (design/evolutions/forms43.js, Nos. 949-951). Their everyday attacks: the Hydra Stone's WAVE SPLASH (Crushing) and the
-    // Divepod's WATER JET from its bubble hole (Crushing), both js/elements.js ELEMENT_ATTACKS.water; the Tidestrider's WATER BOLT (Projectile), the Mages' shot. Each soaks a quarter of the time
+    // the test chamber's (js/testchamber.js). Their models are the approved designs (design/evolutions/forms43.js, Nos. 949 and 950, and since 2026-12-26 the DIVEPOD's No. 962, forms47.js). Their everyday attacks: the Hydra Stone's WAVE SPLASH (Crushing) and the
+    // Divepod's WATER JET from its crystal (Crushing), both js/elements.js ELEMENT_ATTACKS.water; the Tidestrider's WATER BOLT (Projectile), the Mages' shot. Each soaks a quarter of the time
     // (js/combat.js PRIMARY_STATUS). Since stage 3 (the owner, 2026-11-30: "Next") their second attacks WHIRLPOOL, BOLT BARRAGE and PRESSURE JET and their abilities SOAKS ATTACKERS, RAIN DANCER
     // and SONAR PING (below: "THE WATER LINE'S SECOND ATTACKS AND ABILITIES"), and their Ultimates TIDAL WAVE, RAIN STORM and BUBBLE FLOOD (js/elements.js FORM_ULTIMATES). The Divepod's utility,
     // DIVE THROUGH, waits for places on the map (docs/WATER-LINE.md §13.4).
@@ -335,7 +335,7 @@ const EVOLUTIONS = {
     // TIDESTRIDER, the water MAGE ("sniper" in the code; No. 950: the Rimestar's fins as six long blade legs splayed far out, the body low, ripples at the tips). It glows, so the sheet carries its own light.
     tidestrider: { id: "tidestrider", name: "TIDESTRIDER", element: "water", role: "sniper", shot: "WATER BOLT", move: "BOLT BARRAGE", moves: ["bolt_barrage"], sheet: "img/evo/tidestrider.png",
               cell: 192, anchor: [96, 138.2], core: [96, 123.3], noGlow: true, color: "#2f8cff" },   // (a 192 px cell: room for its legs)
-    // DIVEPOD, the water TECHNICIAN ("camper" in the code; No. 951: a little white submarine drone with an inlaid blue crystal, four portholes, a bubble hole at its rear, three short legs; it floats).
+    // DIVEPOD, the water TECHNICIAN ("camper" in the code; No. 962 since 2026-12-26: a sleek turtle, a black glass dome on an aluminium rim, four slim paddles, the blue crystal on its dome, a bubble slot at its rear; it floats; No. 951, a white pod, before).
     divepod: { id: "divepod", name: "DIVEPOD", element: "water", role: "camper", hit: "WATER JET", move: "PRESSURE JET", moves: ["pressure_jet"], sheet: "img/evo/divepod.png",
               cell: 192, anchor: [96, 138.2], core: [96, 123.5], noGlow: true, color: "#2f8cff" },   // (a 192 px cell: room for its rising bubbles)
     // THE GROUND LINE (docs/GROUND-LINE.md §5.2; the owner, 2026-12-11: "Start building"; stage 2). GROUND is `unfound` (js/config.js): no follower is ground in play, so no one evolves into
@@ -354,7 +354,7 @@ const EVOLUTIONS = {
     // DUST FEELER, the ground TECHNICIAN ("camper" in the code; No. 954: two black feelers angled forward out of mounds of dry dirt; the insect is never seen).
     dustfeeler: { id: "dustfeeler", name: "DUST FEELER", element: "ground", role: "camper", hit: "RUBBLE BLAST", move: "TUNNEL", moves: ["tunnel"], sheet: "img/evo/dustfeeler.png",
               cell: 192, anchor: [96, 138.2], core: [96, 129], noGlow: true, color: "#b9925e" },   // (a 192 px cell: room for its mounds)
-    // THE ROCK LINE (docs/ROCK-LINE.md §7; the owner, 2026-12-26). ROCK is `unfound` (js/config.js): only the test chamber makes these. Their models are the approved looks (design/evolutions/
+    // THE ROCK LINE (docs/ROCK-LINE.md §7, §9; the owner, 2026-12-26). ROCK is `unfound` till GRAVEL, its robot, is beaten (js/config.js): his egg evolves into these. Their models are the approved looks (design/evolutions/
     // forms46.js, Nos. 959-961). Their everyday attacks, the owner's words: GRINDSTONE's "grinding chew" (Crushing), CAPSTONE's "crystal beam" (Elemental, the Mages' shot: js/npc.js, its kind
     // `amberbeam`), AMBERLASH's "tongue whip" (Slashing); no status. THE ATTACKS' NAMES ARE PLACE-HOLDERS from those words. Second attacks, abilities and Ultimates:
     // js/rockmoves.js (docs/ROCK-LINE.md §8).
@@ -1562,7 +1562,7 @@ function staticVortexTick(e) {
 //     bitten every WHIRL.tick frames for WHIRL.mult x its attack, SLASHING (the churning water). It is STATIC VORTEX's pull and bite on itself instead of on the enemy.
 //   BOLT BARRAGE (TIDESTRIDER, Mage): "three water bolts in a quick burst at one enemy". BARRAGE.count bolts, BARRAGE.gap frames apart, at the nearest enemy it can see within BARRAGE.range; each is its
 //     shot (SP.ATK x the Mages' share, ICICLE VOLLEY's three), ELEMENTAL. A bolt whose enemy is down goes at the nearest one left.
-//   PRESSURE JET (DIVEPOD, Technician): "a strong jet that pushes one enemy back". From its bubble hole at the nearest enemy it can see within PJET.range: PJET.mult x its attack, PIERCING, the
+//   PRESSURE JET (DIVEPOD, Technician): "a strong jet that pushes one enemy back". From its crystal at the nearest enemy it can see within PJET.range: PJET.mult x its attack, PIERCING, the
 //     enemy pushed PJET.push tiles (BASH's push, doubled: "strong"; js/combat.js applyKnockback, so a card battle moves it on its squares, §2.63).
 //   SOAKS ATTACKERS (HYDRA STONE): "enemies that hit it get SOAKED": every enemy whose hit on it lands, melee or a shot, is SOAKED (js/combat.js applySoak, SOAKED.frames). js/helpers.js applyDamage asks.
 //   RAIN DANCER (TIDESTRIDER): "stronger against enemies that are already soaked": its hits on a soaked enemy do x RAIN_DANCER.mult (js/helpers.js applyDamage asks).
