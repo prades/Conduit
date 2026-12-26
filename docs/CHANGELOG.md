@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17wk` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17wj`; not on main) · THE TUTORIAL'S REDESIGN, BATTLE 2
+- **The owner** (of the draft of sixteen lessons): "Looks good"; "Lend a small teaching deck"; "Locked in battle 1, freer after".
+- **Built:** the Circuit's tutorial's second battle is dealt from the Crystal's lent deck (HEAVY BLOW, GUARD BREAK, PERFECT BLOCK, FOCUS and energy) and teaches by goals: two orders; a MODIFY card on an attack; a name over the hand tapped; an energy card stored in the bank; in round 3 the dice, with the Instinct line; then the finish. Each goal's line goes when it is met and the next comes at once; nothing is refused. `FACILITY-CIRCUIT.md` §0.T.
+- **The agent's, to approve:** how many of each lent card; the lesson's hand topped up so its card can be paid for; the finish at round 7 at the latest.
+- **Not built:** lesson 7, UNDO.
+- **Verified:** `circuittutorial` (46 checks, four runs); battle 2 played through in a real browser on the uniform screen, a real tap on a bracket and on a follower's tile, the dice roll's show closed: every lesson in order, the finish in round 4, no error. **Not verified:** on an iPad; by a person.
+
 ### Build `2026-11-17wh` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17wf`; on main, the owner, 2026-12-26: "Push it") · THE TUTORIAL'S REDESIGN, BATTLE 1
 - **The owner:** "we're gonna need to redesign the tutorial so and make sure it incorporates some new features that card battles have evolved into"; of the agent's draft of sixteen lessons: "Looks good"; the undo button: "Called undo".
 - **Built:** in the Circuit's tutorial's first battle the Crystal first asks you to tap your follower, speaks of its card, then MOVE, {its basic attack}, the energy card, its second attack, and lets you finish; the line that said energy goes on by itself is gone. `FACILITY-CIRCUIT.md` §0.T.
