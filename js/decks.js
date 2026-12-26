@@ -90,6 +90,18 @@ function tacticIs(id) { return typeof CARD_CHANCE !== "undefined" && !!CARD_CHAN
 // THE CASINO'S BANNED CARDS (the owner, 2026-12-19, docs/FACILITY-CIRCUIT.md §0; js/cardbattle.js CARD_CHANCE `banned`): bought at JACKPOT's counter (js/casino.js), never in a pack or the card
 // shop, and "Deck refused" upstairs: a deck holding one is played only in The Underground (js/circuit.js circuitChallenge). The card market's own bans (docs/CARD-MARKET.md §2b) are not built: none yet
 function tacticBanned(id) { const d = tacticDef(id); return !!d && !!d.banned; }
+// THE STARTER CARDS (js/cardbattle.js CARD_CHANCE `starter`: JAB, HUNKER, STEADY; the owner, 2026-12-26): never in a pack or on the card shop's shelf (the agent's, PROVISIONAL)
+function tacticStarter(id) { const d = tacticDef(id); return !!d && !!d.starter; }
+// THE STARTER PACK (the owner, 2026-12-26: "the beginning decks have [weak] cards [...] you keep those cards"; "The Crystal's gift before battle 2"): LUCKY 88's three cards, two of each
+// (the owner: "Two of each"), given once a game by the Circuit's tutorial as its second battle opens (js/circuittutorial.js circuitTutorialLessonDeck) into the deck in use, and yours to keep
+const STARTER_PACK = { name: "LUCKY 88 STARTER PACK", cards: { jab: 2, hunker: 2, steady: 2 } };
+let deckPackHad = false;   // the run's: the starter pack given
+function starterPackHad() { return deckPackHad; }
+function starterPackGive() {
+    if (deckPackHad) return false; deckEnsure(); deckPackHad = true; const i = deckInUseIndex();
+    for (const id in STARTER_PACK.cards) { const n = STARTER_PACK.cards[id]; if (!tacticAdd(id, n)) continue; for (let k = 0; k < n; k++) deckAdd(i, deckKeyTactic(id)); }
+    return true;
+}
 function deckBanned(d) { if (!d || !d.cards) return []; const out = []; for (const key in d.cards) if ((d.cards[key] | 0) > 0 && deckKeyKind(key) === "tactic" && tacticBanned(key.slice(7))) out.push(key.slice(7)); return out; }
 function tacticOwned(id) { return tacticIs(id) ? Math.max(0, tacticStock[id] | 0) : 0; }
 function tacticAdd(id, n) { if (!tacticIs(id)) return false; tacticStock[id] = Math.max(0, tacticOwned(id) + (n | 0)); return true; }
@@ -236,15 +248,16 @@ function deckBattleCards(d) {
 }
 function deckSig() { return decks.map((d, i) => (i === deckInUseIndex() ? "*" : "") + d.name + ":" + Object.keys(d.cards).map(k => k + "=" + d.cards[k]).join(",")).join("|") + "|" + tacticIds().map(id => tacticOwned(id)).join() + "|" + deckStarter + ":" + deckStartersHad.join(); }   // (what the screen must redraw for)
 // NEW GAME (js/cards.js equipReset): the starting tactic cards, no deck yet (the first is built at the first need)
-function deckReset(boot) { tacticStock = {}; deckStarter = null; deckStartersHad = []; deckCutOwed = null; decks = []; deckInUse = 0; if (!boot && typeof cubeLoadoutReset === "function") cubeLoadoutReset(); if (!boot && typeof formationReset === "function") formationReset(); }   // (and the cube's four options chosen, js/cubeoptions.js: the run's too)
+function deckReset(boot) { tacticStock = {}; deckStarter = null; deckStartersHad = []; deckPackHad = false; deckCutOwed = null; decks = []; deckInUse = 0; if (!boot && typeof cubeLoadoutReset === "function") cubeLoadoutReset(); if (!boot && typeof formationReset === "function") formationReset(); }   // (and the cube's four options chosen, js/cubeoptions.js: the run's too)
 deckReset(true);   // (at load: js/cubeoptions.js is not there yet, and its table starts empty)
-function deckSaveCollect() { return { v: 1, tactics: Object.assign({}, tacticStock), decks: decks.map(d => ({ name: String(d.name || ""), cards: Object.assign({}, d.cards) })), use: deckInUseIndex(), starter: deckStarter, starters: deckStartersHad.slice(), options: typeof cubeLoadoutSave === "function" ? cubeLoadoutSave() : undefined, formations: typeof formationSave === "function" ? formationSave() : undefined }; }   // (options: the cube's four chosen for each class, js/cubeoptions.js; a record without them: the four of the lowest levels)
+function deckSaveCollect() { return { v: 1, tactics: Object.assign({}, tacticStock), decks: decks.map(d => ({ name: String(d.name || ""), cards: Object.assign({}, d.cards) })), use: deckInUseIndex(), starter: deckStarter, starters: deckStartersHad.slice(), pack: deckPackHad || undefined, options: typeof cubeLoadoutSave === "function" ? cubeLoadoutSave() : undefined, formations: typeof formationSave === "function" ? formationSave() : undefined }; }   // (options: the cube's four chosen for each class, js/cubeoptions.js; a record without them: the four of the lowest levels)
 function deckSaveApply(o) {   // a run saved before the decks (the owner, §6.4.49): the starting tactic cards, and a first deck made at the first need; anything odd in a record is read past
     deckReset(); if (!o || typeof o !== "object" || o.v !== 1) { tacticStock = Object.assign({}, TACTIC_START); deckStarter = "old"; return; }   // (a game saved before the decks: the old starter's twelve, as it always got)
     deckStarter = o.starter === null && o.starters !== undefined ? null : starterDef(starterId(o.starter)) ? starterId(o.starter) : "old";   // (RUSH, GUARD, CONTROL: SPARK, SHELL, SHIFT since 2026-12-20)   // (a record with no starter named: a game that has the old starter, "Nothing changes for them"; null, written by this build: its pick still owed)
     if (deckStarter === "old") tacticStock = Object.assign({}, TACTIC_START);   // (the old starter's twelve under what the record names: a card that joined it after the game was saved is given, as it always was)
     if (Array.isArray(o.starters)) for (const id0 of o.starters) { const id = starterId(id0); if (starterDef(id) && deckStartersHad.indexOf(id) < 0) deckStartersHad.push(id); }
     if (starterDef(deckStarter) && deckStartersHad.indexOf(deckStarter) < 0) deckStartersHad.push(deckStarter);
+    deckPackHad = o.pack === true || !!(o.tactics && typeof o.tactics === "object" && Object.keys(STARTER_PACK.cards).some(id => o.tactics[id] > 0));   // (THE STARTER PACK given: by its mark, or by its cards held)
     if (o.tactics && typeof o.tactics === "object") for (const id in o.tactics) { const n = o.tactics[id]; if (!Number.isFinite(n)) continue;
         if (tacticIs(id)) tacticStock[id] = Math.min(999, Math.max(0, Math.floor(n)));
         else if (Object.prototype.hasOwnProperty.call(TACTIC_CUT, id) && n >= 1) { if (!deckCutOwed) deckCutOwed = {}; deckCutOwed[id] = Math.min(999, Math.floor(n)); } }   // (A CUT CARD owned: paid back by deckCutRefund; its places in a deck are read past below, as any card no longer in the game: they were these same copies)
