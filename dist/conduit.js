@@ -314,6 +314,7 @@ const IMG_GOODS = { "adrenaline": "f23825cd", "affinity": "d797ebde", "all_night
 const IMG_MAP = {
     "img/cards/amorphous_body.png": "img/cards/amorphous_body.webp?v=32b78058",
     "img/cards/arc_capacitor.png": "img/cards/arc_capacitor.webp?v=e03a6d7e",
+    "img/cards/attack/amberlash_tongue_grab.png": "img/cards/attack/amberlash_tongue_grab.webp?v=87dd93be",
     "img/cards/attack/basic_crushing_core.png": "img/cards/attack/basic_crushing_core.webp?v=d4af8dcf",
     "img/cards/attack/basic_crushing_glow.png": "img/cards/attack/basic_crushing_glow.webp?v=04cbe251",
     "img/cards/attack/basic_elemental_core.png": "img/cards/attack/basic_elemental_core.webp?v=d3ab6d15",
@@ -325,10 +326,12 @@ const IMG_MAP = {
     "img/cards/attack/basic_slashing_core.png": "img/cards/attack/basic_slashing_core.webp?v=42856b3e",
     "img/cards/attack/basic_slashing_glow.png": "img/cards/attack/basic_slashing_glow.webp?v=9a4e1611",
     "img/cards/attack/blightspider_venom_bite.png": "img/cards/attack/blightspider_venom_bite.webp?v=b1b80e41",
+    "img/cards/attack/capstone_stone_ring.png": "img/cards/attack/capstone_stone_ring.webp?v=69affec1",
     "img/cards/attack/coralcrab_stake_ring.png": "img/cards/attack/coralcrab_stake_ring.webp?v=12c88293",
     "img/cards/attack/electroskink_zigzag_dash.png": "img/cards/attack/electroskink_zigzag_dash.webp?v=f384dbc6",
     "img/cards/attack/embercowl_hexfire.png": "img/cards/attack/embercowl_hexfire.webp?v=31526b0a",
     "img/cards/attack/gooproxy_phase_swap.png": "img/cards/attack/gooproxy_phase_swap.webp?v=09350174",
+    "img/cards/attack/grindstone_breathe_in.png": "img/cards/attack/grindstone_breathe_in.webp?v=49daf6b2",
     "img/cards/attack/hammerslug_blade_roll.png": "img/cards/attack/hammerslug_blade_roll.webp?v=684cbfcf",
     "img/cards/attack/hammerslug_shell_guard.png": "img/cards/attack/hammerslug_shell_guard.webp?v=a8f0a62e",
     "img/cards/attack/hornshell_echo_pulse.png": "img/cards/attack/hornshell_echo_pulse.webp?v=39b50867",
@@ -36667,7 +36670,8 @@ catch (e) {
 const CARD_BATTLE_ART = {};
 for (const k of ["embercowl:hexfire", "maw:chomp", "hammerslug:shell_guard", "thunderhead:static_vortex", "quillstone:ember_slash", "hammerslug:blade_roll", "coralcrab:stake_ring", "voidstar:maelstrom", "seeper:toxic_stomp",
     "igloo:skate_charge", "rimestar:icicle_volley", "electroskink:zigzag_dash", "thermite:magma_vent", "mimic:rift_impale", "hornshell:echo_pulse", "staticorb:static_rush", "gooproxy:phase_swap",
-    "shrub:briar_sweep", "sundew:sweet_scent", "rotshard:rotten_decoy", "jellyram:wobble_slam", "blightspider:venom_bite", "hovershell:shock_zap"])
+    "shrub:briar_sweep", "sundew:sweet_scent", "rotshard:rotten_decoy", "jellyram:wobble_slam", "blightspider:venom_bite", "hovershell:shock_zap",
+    "grindstone:breathe_in", "capstone:stone_ring", "amberlash:tongue_grab"])
     CARD_BATTLE_ART[k] = "img/cards/attack/" + k.replace(":", "_") + ".png";
 function _cbArt(f, id) { const p = f && id ? CARD_BATTLE_ART[f.evolved + ":" + id] || (typeof techSecondOld === "function" && techSecondOld(id) ? CARD_BATTLE_ART[f.evolved + ":" + techSecondOld(id)] : null) : null; return p ? (typeof imgSrc === "function" ? imgSrc(p) : p) : null; }
 const CARD_BATTLE_BASIC = { types: ["slashing", "piercing", "crushing", "projectile", "elemental"], w: 450, h: 630, tilt: -0.19, dim: 0.35, motes: 0.7, made: {}, wait: {} };
