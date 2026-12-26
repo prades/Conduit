@@ -6,7 +6,7 @@
 
 // The build this file belongs to — the same as window.__PAGE_BUILD and the
 // ?v= on every script tag in game.html (the boot check compares them).
-const BUILD_VERSION = "2026-11-17wb";
+const BUILD_VERSION = "2026-11-17wc";
 // The address a picture is loaded from, by its .png path (build 2026-11-11c; tools/images.js): the one js/imgmap.js names (the picture's lossless WebP copy where that is smaller) with a
 // fingerprint of the picture, so a new build does not make a player download every picture again; a picture the map does not have yet: its path and the build.
 function imgSrc(p) { const m = typeof IMG_MAP !== "undefined" ? IMG_MAP[p] : undefined; return m || p + "?v=" + BUILD_VERSION; }
@@ -101,7 +101,7 @@ function enginePlan(protocol, search) {
     // it is sent to THE CAPSULE (below); off the web it is still read here, for the tests that remain (the agent's, PROVISIONAL). js/facilitymap.js HEX_FLOOR_ON reads it from here. (?hexfloor, its builder's switch until then, still names it and changes nothing.)
     const hexfloor = !/[?&]hexfloor=off(?:&|$)/.test(s);
     // THE UNIFORM BATTLE SCREEN (docs/UI-STYLE.md; js/battleui.js uniformOn reads it from here). Behind ?uniform from build 2026-11-17vc of its branch to main's vy. THE GAME'S BATTLE SCREEN since
-    // build 2026-11-17wb (the owner, 2026-12-26: "Make the new battle screen the default for everyone"): the plain address over the web has it, ?uniform names it anywhere
+    // build 2026-11-17wc (the owner, 2026-12-26: "Make the new battle screen the default for everyone"): the plain address over the web has it, ?uniform names it anywhere
     // (?engine=3d&battles=cards&instinct&uniform is the players' game off the web), and ?uniform=off is the battle screen as it was, the way back. With the 3D view only (its glass look).
     const uniform = view3d && !/[?&]uniform=off(?:&|$)/.test(s) && (plain || /[?&]uniform(?:&|=|$)/.test(s));
     // THE CAPSULE (capsule/README.md; the owner, 2026-12-12: "Save the game as a capsule for now. We can't afford usage on its future development along side the circuit/underground story";
