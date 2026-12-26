@@ -50,9 +50,9 @@ const realPage = (post, size) => { const r = onePage(post, size); return r && r.
     ok(had >= 3, 'followers');
 
     group('THE THREE WAYS');
-    check('every Fire card has them (no CHEAP on FLASHPOINT and FEED THE FIRE), no other card does; a card is NORMAL until a way is picked, one way at a time', () => {
-        const fire = J(`Object.keys(CARD_CHANCE).filter(k => CARD_CHANCE[k].el === 'fire').sort()`); same(J(`Object.keys(CARD_WAYS).filter(k => CARD_WAYS[k].over).sort()`).join(), fire.join(), 'the cards'); same(fire.length, 9, 'nine');
-        same(J(`Object.keys(CARD_WAYS).filter(k => CARD_WAYS[k].over && !CARD_WAYS[k].cheap).sort()`).join(), 'feed_the_fire,flashpoint', 'no CHEAP');
+    check('every Fire card has them (no CHEAP on FLASHPOINT and FEED THE FIRE), no other card does but BACKLASH, ICE\'s, OVERLOADED only ("build Ice"); a card is NORMAL until a way is picked, one way at a time', () => {
+        const fire = J(`Object.keys(CARD_CHANCE).filter(k => CARD_CHANCE[k].el === 'fire').sort()`); same(J(`Object.keys(CARD_WAYS).filter(k => CARD_WAYS[k].over && k !== 'backlash').sort()`).join(), fire.join(), 'the cards'); same(fire.length, 9, 'nine');
+        same(J(`Object.keys(CARD_WAYS).filter(k => CARD_WAYS[k].over && !CARD_WAYS[k].cheap).sort()`).join(), 'backlash,feed_the_fire,flashpoint', 'no CHEAP');
         const r = J(`(function(){ __one(['charge', 'flashpoint', 'heavy_blow'], ['fire']); return [cardWay('charge'), cardWaySet('charge', 'cheap'), cardWay('charge'), cardWaySet('charge', 'over'), cardWay('charge'), cardWaySet('charge', ''), cardWay('charge'), cardWaySet('flashpoint', 'cheap'), cardWaySet('heavy_blow', 'over'), cardWaySet('on_a_roll', 'over')].map(String); })()`);
         same(r.join(), ',true,cheap,true,over,true,,false,false,false', 'picked');
     });

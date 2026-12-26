@@ -170,6 +170,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 1. Every robot, or the arena's four only? (The agent's reading: every robot.) "Beat all of the followers in the arena, three times": the arena's four robots, three times each? (The agent's reading.)
 2. Weaker enough? Built with only 4 energy in the deck, so second attacks are rare and Ultimates rarer: about a fifth less damage over all nine (measured). Brak, the Ice and Toxic Carriers, SUDS and GRAVEL hardly change, since plain hits do most of their damage: should those come at a lower level until the tournament too?
 3. For the owner on the iPad: the deck's counts and when a robot plays each card (the agent's).
+4. DOUBLE EIGHT's eight budget cards (POKE, SHOVE, LUCKY SWING, BULK BUY, SNACK, HUDDLE, SPARE CHANGE, RAIN CHECK; branch `claude/start-game-project-HSh7Z`, not on main): should the robots play those too once they are in the game? They would make 13 cards of eleven kinds, not of three.
 
 ## What you drag in a battle (build `2026-11-17xn`; `UI-STYLE.md`, What you drag in a battle)
 For the owner on the iPad: does the tile that lights now feel right; is the creature high enough over the finger to be seen; after it is let go, should it glide home and leave its glass copy on the hex chosen (built so, the agent's), or stay standing where it was put until the round plays?
@@ -202,10 +203,11 @@ The look and the species are **answered** and built. **Open:**
 3. **Beside WIRETAP,** who sells the true odds and tips on the holders: what do HIT and STAND never tell you, so his booth is still worth the shards?
 4. **Their lines** (the argument you walk in on, HIT's and STAND's ways of talking) wait for a character interview.
 
-## ICE's cards, ON ICE and REFUND (2026-12-26, a draft; `CARD-REDESIGN.md` §6.5)
-1. **The list** (COLD CASE and DEEP FREEZE new; MARK, FINISH and BACKLASH changed; nothing cut): build it, or change what?
-2. **A card that comes back from the ice costs 1 less, once** (the agent's addition): right?
-3. **REFUND** on KELVIN+CROSS cards now, once an attack: right?
+## ICE's cards, ON ICE and REFUND (2026-12-26, build `2026-11-17xq`; `CARD-REDESIGN.md` §6.5)
+~~The list; a card back from the ice 1 less, once; REFUND now, once an attack.~~ **Answered 2026-12-26: "build Ice", approved as listed.** To see in play:
+1. **Waiting:** is 1 less enough to hold a card back for a round or two?
+2. **DEEP FREEZE** needs three rounds for its +75%: too slow for most fights?
+3. **REFUND** happens on its own and shows as REFUND +1 over the attacker: is it noticed?
 
 ## ELECTRIC's cards, DRAW and MULTIPACK (2026-12-26, build `2026-11-17xp`; `CARD-REDESIGN.md` §6.4)
 ~~The list; MULTIPACK on Electric cards now.~~ **Answered 2026-12-26: "build Electric".** To see in play:

@@ -1,6 +1,6 @@
 # The card redesign: brands, elements and species around the deck and the discard pile
 
-**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`) and ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`); nothing else. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
+**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`), ELECTRIC with MULTIPACK (§6.4, `2026-11-17xp`) and ICE with REFUND (§6.5, `2026-11-17xq`); nothing else. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
 
 ## 1. The ask (the owner, 2026-12-26)
 "we're going to redo the cards, but at first I want to iron down some of the new types of mechanics [...] So one, there's the new brand feature. 2, there is the idea of redrawing cards, and from your graveyard, and also the fact that there's a limited amount of energy in your deck. So I want to explore some new features like recycling your cards, whether it be energy or tactic or otherwise cards, and also explore the brands a little bit further, and I want to redesign the cards around this concept. And do this under the framework of, or the understanding that each of these elements has and all these species have influence and work with the deck system and the discard."
@@ -304,13 +304,13 @@ The owner, asked which element next: "Any element next just get the word". *The 
 - **Measured** (8 scripted battles each of 10 rounds against the Electric Carrier's first stage, a 29-card deck, everyone too hardy to fall; a small sample). MULTIPACK saved 0.5 to 0.9 energy a round, about 4 a battle, and never let the hand run away: about 2 tactic cards played a round with it or without it. **The deck:** as rounds 1, 4, 6 and 8 began, 24, 10, 2, 0 cards, against 24, 18, 11, 2 for a deck as big with no drawing cards: dry about two rounds sooner. CHAIN REACTION landed with 2 other cards (+40%) on average.
 - **Not part of this build:** the other six elements, the other companies' traits still to come, 2nd and 4th cards, the species' habits; JOLT is still in no robot's deck (a GLITCH takes on none of your followers, so it would only burn).
 
-### 6.5 ICE: the agent's draft, for the owner's approval (the owner, 2026-12-26: "Start on the Ice cards"; nothing built)
+### 6.5 ICE: approved as listed and built (the owner, 2026-12-26: "Start on the Ice cards", then "build Ice"; build `2026-11-17xq`, `js/cardburn.js`, `tests/ice.js`)
 **The habit, decided** (§1b): it sets one card aside, frozen, outside the hand's seven, to take back on a later turn. *The word, the agent's:* **ON ICE** (FROZEN is already what happens to a creature).
 - **One card at a time**, energy or tactic. It is out of the hand, so it frees a place to draw into.
 - **It comes back by a tap**, free, from the next round on, when the hand has room.
-- **Proposed, to give waiting a point:** a tactic card that comes back costs 1 less, once.
+- **To give waiting a point** (the agent's addition, approved with the list): a tactic card that comes back costs 1 less, once.
 
-**REFUND** (KELVIN+CROSS's decided trait: if the attack lands, 1 energy spent goes back into the deck). KELVIN+CROSS makes every ICE card but BACKLASH and FROSTED GROUND, so the trait meets the element here, as MULTIPACK met ELECTRIC. *The agent's limit, to test first:* once an attack, however many of its cards are on it; nothing on a miss, a full block or a card that was free. It works on its own, no button.
+**REFUND** (KELVIN+CROSS's decided trait: if the attack lands, 1 energy spent goes back into the deck). KELVIN+CROSS makes every ICE card but BACKLASH and FROSTED GROUND, so the trait meets the element here, as MULTIPACK met ELECTRIC. *The limit, the agent's, approved with the list:* once an attack, however many of its cards are on it; nothing on a miss, a full block or a card that was free. It works on its own, no button.
 
 | Card | Cost | Proposed | What it does |
 |---|---|---|---|
@@ -330,4 +330,18 @@ The owner, asked which element next: "Any element next just get the word". *The 
 - **Taking back:** a card put ON ICE while you plan can be undone until the round plays out.
 - **On screen:** one frosted place beside your hand, showing the card and how many rounds it has waited. The enemy's shows only that there is one.
 - **The robots** by the same rules: the Ice Carrier now throws away cards it cannot use yet; it would put SHATTER or FINISH ON ICE until one of yours is slowed or weak.
-- **To watch:** energy that comes back is the strongest thing in these rules (§3): REFUND may return up to 3 a round, and how much longer the deck lasts is to be measured when built, a limit of 1 a round ready if it is too much. The MOLLUSK's PEARL and the energy bank also store energy: an energy card ON ICE may prove pointless beside them.
+- **To watch:** energy that comes back is the strongest thing in these rules (§3): REFUND may return up to 3 a round (measured below). The MOLLUSK's PEARL and the energy bank also store energy: an energy card ON ICE may prove pointless beside them.
+
+**As built (2026-12-26), what the list left open, THE AGENT'S, PROVISIONAL:**
+- **Picking the card:** COLD CASE or MARK is played first; every card of your hand then wears an ICE chip and the strip over your tile says PUT A CARD ON ICE. A tap on a chip puts that card there; a tap on the strip means none. With a card on ice already COLD CASE is refused before anything is spent, and MARK is a plain MARK; COLD CASE is refused too with no other card in the hand.
+- **The strip** sits over your energy bank, the bank's size: the card's name, the rounds it has waited, and TAP TO TAKE IT BACK once it may come. A card back from the ice wears ICE −1 and its lower price. The enemy's HAND count wears a small ice mark while it has a card there.
+- **The 1 less** is spent as the card is played, comes home if you take the card back, and is gone if you discard the card. It adds to MULTIPACK's; a card never costs under 0.
+- **UNDO** takes back the pick, and the taking back. COLD CASE taken back brings its card home with it. MARK acts at once and stays played, as before.
+- **DEEP FREEZE** reads the ice as the attack lands; it is refused with nothing on ice, or with a card that went there this round.
+- **REFUND:** the first energy paid that lies in your discard pile goes back, into the deck at random; energy a die or a card made is no card of the deck and does not. A card with REFUND says so in its pop-out.
+- **FINISH's** three burned cards come with any knockout by that attack, the double damage or not, once for each enemy.
+- **BACKLASH** has two ways, NORMAL and OVERLOADED (2.5 times, then BURNED).
+- **KELVIN+CROSS** makes the two new cards, each with a 3D picture: an evidence case with a card frozen in its window, a cryogenic flask with its gauge at the lowest.
+- **The Ice Carrier:** COLD CASE and DEEP FREEZE from its first stage, one each, each stage as many cards as before (a FINISH and ELEMENTAL SURGE the fewer). It freezes SHATTER while none of yours is SLOWED or FINISH while none is under a third, the dearer first, else the dearest card it cannot pay for; it takes it back once its time has come (or it can pay), or after three rounds. Every robot has the REFUND.
+- **Measured** (6 scripted battles each of 9 rounds against the Ice Carrier's first stage, a 28-card deck, everyone too hardy to fall; a small sample): REFUND gave back about 4 energy a battle to you and 1 to the robot; as rounds 4, 6 and 8 began your deck held 17, 11 and 5 cards, against 15, 8 and 2 without it: about a round longer. The limit of 1 a round was not needed.
+- **Not part of this build:** the other five elements, the other companies' traits still to come, 2nd and 4th cards, the species' habits.
