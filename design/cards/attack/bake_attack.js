@@ -293,6 +293,17 @@ const SAMPLES = {
     lights: { hemi: [0x9a88c0, 0x0a0418, 0.5], key: [0xf4ecff, 1.0], rim: 2.6, back: 1.4, low: [0xb070ff, 1.2, 0, 0.6, 2.0] },
     cam: { pos: [1.0, 1.75, 5.3], look: [0, 0.05, 0], fov: 38, roll: -0.18 },   // (above the ring, rolled about 10 degrees, as the Hammer Slug's, the whole ring in the card)
   },
+  // ROUND 2 (the owner, 2026-12-26: GOO PROXY is the lens, design No. 963, docs/GOO-PROXY-LENS.md; "Draw his new attack card and show me first"): the same style, ring and void, its new body. It has no
+  // claws: what it raises is its three little ones, risen in an arc over it (P.kin: [x, y, z, size, turn] each, in the model's own units; this render only), all looking out at you.
+  gooproxy_phaseswap_r2: {
+    style: 'tech', form: 963, color: '#9933ff', rim: '#b366ff', fx: '#9933ff', world: 'flux', seed: 853, whole: true,
+    pose: { t: 0.0, act: 0 }, yaw: 0.0, rear: -0.1, lift: -0.36,
+    kin: [[-0.38, 0.33, 0.06, 0.38, 0.1], [0.0, 0.52, -0.02, 0.33, 0], [0.38, 0.36, 0.06, 0.36, -0.15]],
+    ring: { n: 12, r: 1.75, h: [0.35, 1.05], w: 0.14, dim: [0.4, 0.2] },
+    tone: { sky: '#06030e', hz: ['rgba(40,12,80,0)', 'rgba(46,14,90,0.8)', '#14062a'], halo: 'rgba(4,1,10,1)', white: '235,220,255', ringWhite: '#ecdcff', star: '241,227,255', vig: 'rgba(6,2,14,0.6)', foot: ['rgba(6,2,14,0)', 'rgba(6,2,14,0.65)'], worldK: 0.6, edge: [3, 0.9, '#c79aff'], ringGlow: [0.5, 0.25] },
+    lights: { hemi: [0x9a88c0, 0x0a0418, 0.5], key: [0xf4ecff, 1.0], rim: 2.6, back: 1.4, low: [0xb070ff, 1.2, 0, 0.6, 2.4] },
+    cam: { pos: [1.0, 1.9, 7.6], look: [-0.12, 0.42, 0], fov: 38, roll: -0.18 },
+  },
   // THE THORNWHIP (bloom Mage, evolved form 'shrub', design No. 921: design/evolutions/bake.js JOBS, forms39.js _bloomShrub) with BRIAR SWEEP (docs/COMBAT.md: it sweeps its whip in a circle, every enemy
   // within 2 tiles, leaves, petals and thorns shaken off), in the Mage style as the Ember Hood's: BRIAR SWEEP over SEEDFALL, as SEEDFALL is a heal (it hurts no enemy) while the sweep throws its
   // petals, leaves and thorns out at the lens. Its pose: its action with its vines whipped out along the floor (pr 0.56, just after the crack); charged with bloom (BLOOM_MAGE, below). The bloom
@@ -1719,6 +1730,7 @@ window.__card = async function (P, W, H, modelOnly) {
     if (Q.at) B.g.position.set(Q.at[0], 0, Q.at[1]);   // (where he is on the floor, inside the ring)
     roll = { wheel, hubY: Q.cy * bb.scale.y };
   }
+  if (P.kin && B.kin) B.kin.forEach((k, i) => { const q = P.kin[i]; if (!q) return; k.position.set(q[0], 0.48 + q[1], q[2]); k.scale.setScalar(q[3]); k.rotation.set(0, q[4], 0); });   // (the GOO PROXY's little ones raised: this render only)
   if (P.rear) { B.g.rotation.order = 'YXZ'; B.g.rotation.x = -P.rear; B.g.position.y = P.lift || 0; }   // (a Technician rearing its front up: the whole model tipped back about its middle, its tail sunk into the floor)
   // ROTTEN DECOY'S BLACK PIECES (followers round 5, the Rotshard): the decoy, the game's own black Rotshard (design/effects/bake_fx.js rotdecoy, approved in the game 2026-11-09: "Approve the black decoy"):
   // the Rotshard's own model (No. 101) all in its old shell's glassy black, its pool tar-black, its glows, washes and light off, only its shell shard's hairline green crack kept; rising out of the floor
