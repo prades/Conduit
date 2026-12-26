@@ -4,11 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### After build `2026-11-17xd`, not stamped · branch `claude/friendly-thompson-w581x0` · NO MORE LINKS BETWEEN CREATURES
+### Build `2026-11-17xe` · branch `claude/friendly-thompson-w581x0`, over main's `2026-11-17xd` · NO MORE LINKS BETWEEN CREATURES
 - **The owner:** "I don't like linking. Whenever you play similar cards on your team, then your creatures become linked. I don't understand that. I want to get rid of it, preferably, unless you can explain it and convince me to have it."
 - **What it was:** not the cards but the dice. Two or more of one side whose dice rolled the same colour shared their faces until the next roll (THE COLOUR LINK, 2026-12-25).
 - **Removed, for you and the robots alike:** what a die shows is its own creature's alone. Gone with it: the dashed line between them, LINK on the die's chip and the dice cards, "THEY SHARE THEIR ABILITIES THIS ROUND" in the log, and its words in the die's panel. COVER's line and a robot's setup line are other things and stay.
 - `js/dicecore.js`, `js/dicekits.js`, `js/diceroll.js`, `js/effectmarks.js`, `js/cardbattle.js`, `game.html`, `bible.html`; `tests/dicecore.js` (NO LINKS), `tests/cardbattle.js`, `tests/effectmarks.js`; `DICE-CORE.md`. Nothing saved changes.
+- **Verified:** the full run on this build, 150 suites, 18.0 min, all passing. Not tried on a real iPad.
 
 ### Build `2026-11-17xd` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17xc` (first stamped `wz` over main's `wx`; on main, the owner, 2026-12-26: "Push") · NO DICE IN THE TUTORIAL'S FIRST BATTLE
 - **The owner:** "Keep the dice out of tutorial battle 1".
