@@ -8,6 +8,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The owner:** "No, the tutorial should not take the follower for you. You get to pick it."
 - **Removed:** in the Circuit's tutorial's lessons the first of your followers was picked for you each round (`wc`, the agent's addition with the uniform screen). You pick it yourself.
 - **Open:** a lesson says "DRAG MOVE ONTO A LIT HEX" while the MOVE card shows only once you have picked your follower; no line was added to say so (`OPEN-QUESTIONS.md`).
+- **Verified:** before the push `bundle`, `globals`, `uniform`, `foundation`, `circuittutorial`, `effectmarks`, `engineplan`, `cardfan`, `glass`, all passing, and the tutorial's first battle opened on the screen in a real browser with nothing picked; after it the full run (commit `0d48c57e`, 149 suites): 148 passing; `healbay` failed one check once ("a follower at 30% beside you: it walks to its hex, stands there till whole, then comes back to you": it stayed on the bay), then failed 1 of 12 more runs on this build and 0 of 12 on main as it was before (`d3f75af3`): a now-and-then failure in a suite this change does not touch (a 2D real-time check; noted in `OPEN-QUESTIONS.md`).
 
 ### Build `2026-11-17wc` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17wb` (first stamped `wa` over main's `vy`, then `wb` over `vz`: not main's `wb`, THE EFFECT MARKS) · THE UNIFORM BATTLE SCREEN IS THE GAME'S BATTLE SCREEN
 - **The owner:** "Make the new battle screen the default for everyone".
