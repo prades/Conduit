@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-26 — The colour links between creatures removed
+- **Decision** (the owner): "I don't like linking [...] I don't understand that. I want to get rid of it, preferably, unless you can explain it and convince me to have it." The agent could not make the case: it was luck the player did not steer, it moved an average hit by under 1%, and it read as something the cards had done.
+- **Supersedes:** THE COLOUR LINK (2026-12-25, "color links are cool"). A roll is its own creature's alone, both sides.
+- **Canonical:** `DICE-CORE.md` (Links, builds, the first roll and dice energy); `CHANGELOG.md`.
+
 ### 2026-12-26 — After a round nothing opens by itself: the recap is BATTLE LOG's
 - **Decision** (the owner, of the ROUND RECAP panel: it "blocks a whole bunch of the UI"): "RECAP: into BATTLE LOG". Passed over: a short recap on the left; one line that fades.
 - **Supersedes**, on the uniform battle screen, the end-of-round recap of 2026-12-22 (`CARD-BATTLES.md` §2.100). **Where:** `UI-STYLE.md`; `CHANGELOG.md`.
