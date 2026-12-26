@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17wx` · branch `claude/element-chart` (over main's `2026-11-17ww`) · PHASE FIELD'S OWN CARD PICTURE
+- **The ask** (the owner): "Draw the PHASE FIELD card and show me first"; shown it by itself and in the frame: "Push it good".
+- **Changed:** GOO PROXY's PHASE FIELD card has its own picture (`img/cards/attack/gooproxy_phase_field.png`, `js/cardbattle.js` `CARD_BATTLE_ART`; `ATTACK-CARD-ART.md`): the seven hexes of its field lit on the floor in the ring of crystals, two of its little ones pouring light on them. It borrowed PHASE SWAP's, which keeps its own. A look only.
+- **Tests changed:** `cardbattle` (the pictures' count, and which card shows which).
+- **Verified:** seen on the battle's small card and in the big frame; the suites it touches: images, bundle, catalog, balance, bible, cardbattle, cardart, techsecond, uniform, engineplan, startup: passing, but for `uniform`'s check of UNDO on a creature given only energy ("energy alone: the button"), which fails now and then: 1 of 4 runs here, 1 of 3 on main's `wu` without this change; the full run after the push (the owner's quick pushes, 2026-11-29).
+
 ### Build `2026-11-17ww` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17wu`; on main, the owner, 2026-12-26: "Yes push") · THE TUTORIAL'S LESSON 7: UNDO
 - **The owner** (2026-12-26): "Maybe you can write a tutorial about how you fudged up and you need to undo a move"; the lines approved with the draft ("Looks good"); the button "Called undo".
 - **Built:** in round 4 of the tutorial's first battle the Crystal asks for a MOVE back, changes its mind once it is ordered and asks for UNDO (END TURN and any order refused till it is taken back), then for a hit; the finish comes in round 5 with "and a clean save". On the uniform screen. `FACILITY-CIRCUIT.md` §0.T.
@@ -25,7 +31,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 ### Build `2026-11-17wt` · branch `claude/element-chart` (over main's `2026-11-17ws`) · GOO PROXY'S CARD, THE LENS
 - **The ask** (the owner): "Draw his new attack card and show me first"; shown it by itself and in the frame: "Yes, push the new PHASE SWAP card".
 - **Changed:** the picture on GOO PROXY's PHASE SWAP card, and on PHASE FIELD's, which borrows it (`img/cards/attack/gooproxy_phase_swap.png`; `ATTACK-CARD-ART.md`): the lens in its whole ring of crystals, its three little ones raised over it. A look only.
-- **Verified:** seen on the battle's small card and in the big frame; the suites it touches (images, bundle, catalog, balance, bible, cardbattle, engineplan, cardart, techsecond, uniform, startup): all passing; the full run after the push (the owner's quick pushes, 2026-11-29).
+- **Verified:** seen on the battle's small card and in the big frame; the suites it touches (images, bundle, catalog, balance, bible, cardbattle, engineplan, cardart, techsecond, uniform, startup): all passing; the full run after the push (the owner's quick pushes, 2026-11-29): 149 suites, all passing.
 
 ### Build `2026-11-17ws` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17wp` (first stamped `wr` over main's `wo`; on main, the owner, 2026-12-26: "Push") · THE CARRIERS ARE QUIET IN THE TUTORIAL
 - **The owner:** "Keep the robots quiet in the tutorial".
