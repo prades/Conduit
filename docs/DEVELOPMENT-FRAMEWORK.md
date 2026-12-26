@@ -224,7 +224,7 @@ Use existing documents first; add new ones only with a clear owner.
 | Class card families and Player cards | `UNIVERSAL-AND-PLAYER-CARDS.md` |
 | **Removed 2026-12-11** (the owner: "Remove all of these"; kept as history): Specimens (the Ice Mage preserved the fallen; only the clone's body was ever preserved, and the clone was removed the same day) | `SPECIMENS.md` |
 | Startup/loading | `STARTUP.md` |
-| UI presentation (and the uniform battle screen: the owner, 2026-12-25, every block of a kind one size; its drafts, interview and build in steps behind `?uniform`, all six steps, the log easier to read and a follower's portfolio card, the hand in sets and the energy bank as storage by `2026-11-17vu`) | `UI-STYLE.md` |
+| UI presentation (and the uniform battle screen: the owner, 2026-12-25, every block of a kind one size; its drafts, interview and build in steps behind `?uniform`, all six steps, the log easier to read and a follower's portfolio card, the hand in sets and the energy bank as storage by `2026-11-17vv`) | `UI-STYLE.md` |
 | The website (the Dragonlord home page over the live game: its intent, research, problems and the owner's decisions; its agent is `../.claude/agents/web-designer.md`) | `WEBSITE.md` |
 | Attack card art (the owner's brief for the attack cards' pictures, 2026-11-17: Mages charged with their element under a tilted camera, sparks or fire in front; Brawlers an impact with shattered glass, roughed up; its agent is `../.claude/agents/card-artist.md`; the three styles and a card picture for all 22 forms approved, 2026-11-17; each form's picture on its attack's card in the card battles since `2026-11-17aq`; the basic attack cards designed in part) | `ATTACK-CARD-ART.md` |
 | Art process | `ART-PROCESS.md` |

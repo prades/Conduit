@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17vv` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17vc`) · THE PLAYER CARD'S WORDS FILL THEIR BOX (behind `?uniform`)
+- **The owner:** "The way this text fills this box is wrong awkward mostly".
+- **Built, behind `?uniform` only:** the words under a panel's heading follow the box's leaning edges line by line, are sized to fit and centred in their room. `UI-STYLE.md`. A look only.
+- **Not verified:** on an iPad (the wedges use CSS shapes; Safari has had them since 10.1).
+
 ### Build `2026-11-17vu` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17vc`) · THE DICE'S PICTURES REDRAWN FROM THEIR TRUE SHAPES
 - **The owner:** "that dice picture looks fucked up, and just redo the dice logos because they all look messed up. They need to represent the shape of dice that they come from."
 - **Built (everywhere a die's picture is drawn, not only behind `?uniform`):** each die's picture is its real solid, a cube, an octahedron, a ten-sided or a twelve-sided, turned to show a face with its mark cut in; no badge over it. Two pictures on the player card that were cut off are whole. `DICE-CORE.md`. A look only.
