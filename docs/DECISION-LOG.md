@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-26 — SUDS a submarine, DIVEPOD a sleek turtle
+- **Context:** the owner: "suds is the scariest thing I've ever seen in my life"; "Dive Pod needs a new, cuter look. He looks kind of generic."
+- **Decision (the owner's):** SUDS the yellow submarine ("Like the first direction"); DIVEPOD "more sleek like an apple product", then the turtle, of ten ("Okay, I like that turtle. Let's go with it."); its water jet fired forward, its body tilted ("I think he should tilt his body and launch that attack forward"). *Supersedes* the white pod of 2026-11-29 and its jet from the bubble hole.
+- **Status:** Implemented in build `2026-11-17wj`; looks only. The jet leaving the crystal, the sizes and the timing are the agent's, provisional. Source: `FACILITY-CIRCUIT.md` §2.14, `WATER-LINE.md` §2b.
+
 ### 2026-12-26 — The ROCK line's second attacks, abilities and Ultimates
 - **Context:** the owner: "Now build their second attacks, abilities and Ultimates", after the interview of the same day; four shapes asked by question box.
 - **Decision (the owner's):** GRINDSTONE's frenzy a straight line; CAPSTONE stores up to 2 charges, +50% each; AMBERLASH hidden is still hurt by an area; AMBERLASH's sweep a half circle, 4 deep, pushing 2.

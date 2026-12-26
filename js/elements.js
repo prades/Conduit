@@ -359,8 +359,8 @@ const ELEMENT_ATTACKS = {
     },
 
     // ── WATER (docs/WATER-LINE.md, stage 2; the owner, 2026-11-29) ─────
-    // The evolved Brawler's and Technician's everyday hit: the HYDRA STONE's WAVE SPLASH (`splash` x its attack on the one it hits, Crushing) and the DIVEPOD's WATER JET, squirted from its bubble
-    // hole (`jet` x its attack, Crushing: js/damage.js DMG_FORM). One enemy each; each SOAKS a quarter of the time (js/combat.js PRIMARY_STATUS). Their looks: a "wavesplash" and a "waterjet" effect
+    // The evolved Brawler's and Technician's everyday hit: the HYDRA STONE's WAVE SPLASH (`splash` x its attack on the one it hits, Crushing) and the DIVEPOD's WATER JET, fired from its crystal
+    // (from its bubble hole till 2026-12-26) (`jet` x its attack, Crushing: js/damage.js DMG_FORM). One enemy each; each SOAKS a quarter of the time (js/combat.js PRIMARY_STATUS). Their looks: a "wavesplash" and a "waterjet" effect
     // (drawn below in 2D, view3d/attacks_water.js in 3D), and an "impact" of water where it lands. THE NUMBERS ARE THE AGENT'S, PROVISIONAL: the splash the ice Brawler's frost lance (0.55), the jet the
     // Stonepetal's head (0.45).
     water: {
@@ -1535,7 +1535,7 @@ function drawElementEffects() {
                 ctx.restore(); break;
             }
             // THE WATER LINE's everyday hits (ELEMENT_ATTACKS.water; the looks the agent's, provisional, for the owner to see). WAVE SPLASH (the Hydra Stone's): a curl of water thrown over the enemy
-            // from its side, its pale crest breaking on it, drops flung up and falling, a ripple on the floor. WATER JET (the Divepod's): a stream of water from its bubble hole to the enemy, a little
+            // from its side, its pale crest breaking on it, drops flung up and falling, a ripple on the floor. WATER JET (the Divepod's): a stream of water from its crystal to the enemy, a little
             // arched, thinning as it ends, drops along it and a burst of spray where it lands. Flat shapes only (the effects plan, docs/EFFECTS.md).
             case "wavesplash": {
                 const ep = Math.min(1, 1 - e.life / (e.maxLife || 24)), cy = py + TILE_H * 0.6, dxw = isoDX((e.x - (e.fx === undefined ? e.x - 1 : e.fx)), (e.y - (e.fy === undefined ? e.y : e.fy))), dyw = isoDY((e.x - (e.fx === undefined ? e.x - 1 : e.fx)), (e.y - (e.fy === undefined ? e.y : e.fy))), L = Math.hypot(dxw, dyw) || 1, ux = dxw / L, uy = dyw / L;

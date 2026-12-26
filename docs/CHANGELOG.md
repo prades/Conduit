@@ -4,10 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### Not stamped · branch `claude/element-chart` · SUDS a submarine (docs/FACILITY-CIRCUIT.md §2.14)
-- **The ask** (the owner, 2026-12-26): "suds is the scariest thing I've ever seen in my life [...] he needs to look like something from Magic School Bus, like a cool submarine"; of three drafts, "Like the first direction".
-- **What it does:** SUDS is a yellow submarine with no face: a bubble windscreen with a cockpit behind it, headlamps, round windows, a periscope, a propeller, a grabber (`view3d/robot.js` `view3dSuds`); the same in the talking box and on the VS page (`img/hud/robot-suds.png`). **Fixed:** his words showed a dash as `\\u2014`.
-- **Drafts only:** DIVEPOD's new look, round 1 (cartoony, turned down: "it just needs to look more sleek like an apple product"), round 2 and round 3, ten looks (`design/robots/pod-drafts2.js`, `pod-drafts3.js`).
+### Build `2026-11-17wj` · branch `claude/element-chart` (over main's `2026-11-17wh`) · SUDS A SUBMARINE, DIVEPOD A TURTLE
+- **The ask** (the owner, 2026-12-26): "suds is the scariest thing I've ever seen in my life [...] he needs to look like something from Magic School Bus, like a cool submarine"; "fix Dive Pod. Dive Pod needs a new, cuter look".
+- **SUDS** (of three drafts, "Like the first direction"): a yellow submarine with no face: a bubble windscreen with a cockpit behind it, headlamps, round windows, a periscope, a propeller, a grabber (`view3d/robot.js` `view3dSuds`); the same in the talking box and on the VS page (`img/hud/robot-suds.png`): `FACILITY-CIRCUIT.md` §2.14. **Fixed:** his words showed a dash as `\u2014`.
+- **DIVEPOD** (of ten drafts, "I like that turtle. Let's go with it"): a sleek turtle, black glass on an aluminium rim, four paddles, the blue crystal on its dome (`design/evolutions/forms47.js`); its map, Bible and Ultimate pictures retaken: `WATER-LINE.md` §2b.
+- **DIVEPOD's jets go forward** ("I think he should tilt his body and launch that attack forward"): it tips its shell at the enemy and fires from its crystal, where it turned its back and the stream ran over its own body. Its words say so.
+- **Unchanged:** every rule and number.
+- **Checked:** CHECKED_HERE
 
 ### Build `2026-11-17vz` · branch `claude/element-chart` (over main's `2026-11-17vy`) · GRAVEL, THE ROCK ROBOT; THE ROBOTS TALK FIRST
 - **The ask** (the owner): "Create the rock type carrier in the underground he gives you rock and unlocks it for you make the other robots not directly challenge you but talk to you when you're near and ask [...]".
