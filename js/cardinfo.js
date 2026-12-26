@@ -69,7 +69,7 @@ const CARD_INFO_TACTIC = {
     crushing_tide: ["It reaches every enemy at any distance. SOAK them first, with SPLASH or a Water follower: each soaked one costs them a deck card for good.", "Two or more enemies are SOAKED", "One enemy is left: a basic hit does more"],
     splash:        ["The enemy you hit is not SOAKED, only those beside it. Electric, ice and toxic hits then do +25% to them.", "An electric, ice or toxic ally attacks next", "The enemy stands alone"],
     undertow:      ["It works before anyone attacks, so an enemy out of reach is in reach this round.", "Your Brawlers cannot reach it", "It would land beside a hurt follower"],
-    wash_away:     ["It works before the enemies act: a SHREDDED ally washed now is not hit for +25%. You get one use a battle.", "Two of yours carry a status, beside each other", "Your discard pile is still empty"],
+    wash_away:     ["It works before the enemies act: a SHREDDED ally washed now is not hit for +25%. Each copy works once a battle.", "Two of yours carry a status, beside each other", "Your discard pile is still empty"],
     spring_tide:   () => [_ciTide() + "Energy and tactic cards both come back. A smaller discard pile also makes an enemy's EXPIRATION DATE weaker.", "Your deck is running low", "You can finish an enemy this round"],
     high_water:    () => [_ciHigh() + "Your deck is fullest in the first rounds. SPRING TIDE fills it again.", "Early, on your hardest hitter", "Your deck is nearly empty"],
     riptide:       ["SOAKED makes electric, ice and toxic hits on it do +25%. So push first, then strike.", "An electric, ice or toxic ally attacks next", "The PUSH takes it out of their reach"],
