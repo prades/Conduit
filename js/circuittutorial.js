@@ -56,8 +56,11 @@ const CIRCUIT_TUTORIAL = {
         evolving: "Watch that egg! One energy card, and it evolves. Your turn comes after this match.",
         back: "Three followers! Now come back to my hall. Your first one has waited long enough.",
         ready: "Two Carriers down. And nobody goes far in my Circuit in their first form.",
-        gift: { carrier_fire: "A deal's a deal. One of my eggs is yours. Pick its class \u2014 Brawler, Mage, Technician. Quick, before I cool down!",
-                carrier_ice: "You cracked my eggs. Fair is fair: choose one, any class." },
+        // THE CRYSTAL SAYS THE EGG LINES (the owner, 2026-12-26, asked what should happen with the Carriers' egg lines now that they are quiet: "The Crystal says it"; of the agent's two
+        // versions: "Version A"): the Carriers' own (approved 2026-12-12: "A deal's a deal. One of my eggs is yours. Pick its class \u2014 Brawler, Mage, Technician. Quick, before I cool down!"
+        // and "You cracked my eggs. Fair is fair: choose one, any class.") are SUPERSEDED: a Carrier says nothing at all in the tutorial
+        gift: { carrier_fire: "A deal's a deal, and Toasty pays up! One of his eggs is yours. Pick its class: Brawler, Mage or Technician.",
+                carrier_ice: "You cracked its eggs. Fair is fair: choose one, any class." },
         // APPROVED word for word (the owner, 2026-12-05: "Yes lines good"); their moment moved after battle 2 (the owner, 2026-12-06: "Move it after battle 2")
         feed: "Feed it this.",
         better: "Better. Now you look like a contestant.",
@@ -82,9 +85,11 @@ const CIRCUIT_TUTORIAL = {
             attack: "Closer! Drag {BASIC} onto the egg. One thing a turn for each follower: move, attack or play a card.",
             energy: "See the card under ENERGY in your hand? Drag it onto your follower and watch its bar.",
             energyThen: "The bar hit the 2ND mark! That attack is paid for. Drag {SECOND} onto the egg!",
-            // (NOT THE OWNER'S: the approved line above is true only of a follower whose second attack costs energy. The tutorial's first follower is not evolved: its second attack is free and
-            // its bar has no mark (found 2026-12-26). For it, this line, THE AGENT'S, PROVISIONAL, to approve)
-            energyThenFree: "That's energy, riding on your follower. Once it evolves, its strong attacks will cost it. For now they're free: drag {SECOND} onto the egg!",
+            // (the approved line above is true only of a follower whose second attack costs energy. The tutorial's first follower is not evolved: its second attack is free and its bar has no
+            // mark (found 2026-12-26). For it, the line below)
+            // (THE OWNER'S, 2026-12-26, asked what the Crystal should say for it: "It should be like why haven't you evolved this already? He says act like it's evolved."; of the agent's three
+            // wordings: "Version A". It SUPERSEDES the agent's "That's energy, riding on your follower. Once it evolves, its strong attacks will cost it. For now they're free: [...]")
+            energyThenFree: "Energy's on! ...Wait. Why haven't you evolved this already?! Never mind. Act like it's evolved: drag {SECOND} onto the egg!",
             // LESSON 7, UNDO (the owner's idea, 2026-12-26: "Maybe you can write a tutorial about how you fudged up and you need to undo a move"; the line approved with the draft, "Looks good";
             // the button "Called undo"; built once UNDO was on main, build 2026-11-17wu). The approved line is one line, said in its two halves: the first before your MOVE, the second once it is ordered
             undoMove: "Now MOVE it back a hex.",
@@ -94,7 +99,9 @@ const CIRCUIT_TUTORIAL = {
             freeNoUndo: "Move, attack, energy. That's a match! Finish it!",   // (where lesson 7 is not taught, off the uniform screen or with no hex to move to: no "clean save" to speak of; the agent's cut of the approved line)
             // THE REDESIGN, BATTLE 2 (the owner, 2026-12-26: "Looks good"; FACILITY-CIRCUIT.md 0.T, lessons 9 to 16): a goal each time, nothing refused
             plan: "Two followers, two orders. Pick one, give it a card; pick the other, give it a card. Then END TURN and watch them go.",
-            lent: "A gift for the show: a few cards from my own sleeve. See MODIFY in your hand? Drop one on an attack and it hits like it means it.",
+            // (lesson 10's line till JAB changed, approved 2026-12-26: "A gift for the show: a few cards from my own sleeve. See MODIFY in your hand? Drop one on an attack and it hits like it
+            // means it." SUPERSEDED: JAB is an ACT TWICE card now, the owner's the same day, and "three cards is enough": the lesson shows JAB. The line below THE AGENT'S, PROVISIONAL, to approve)
+            lent: "A gift for the show: a few cards from my own sleeve, yours to keep! See JAB in your hand? Drop it on a follower: two orders this round, each attack at half power.",
             sets: "Crowded hand? Tap a name above your cards, ATTACKS, MODIFY, ENERGY, and it shows only those. Tap again for all of them.",
             bank: "Full hand, nowhere to draw? Drag an energy card onto the bank on your tile. It waits there, it still pays, and your hand has room again.",
             dice: "Round three! Every creature rolls its die. Open your follower's card and tap DIE: that's what the roll gives it, until the next one.",
@@ -103,7 +110,7 @@ const CIRCUIT_TUTORIAL = {
         },
         hints: { pick: "TAP YOUR FOLLOWER", move: "DRAG MOVE ONTO A LIT HEX · END TURN", attack: "DRAG {BASIC} ONTO THE EGG", undoMove: "DRAG MOVE ONTO A LIT HEX", undo: "TAKE IT BACK: TAP UNDO", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "NOW DRAG {SECOND} ONTO THE EGG",
             plan: "AN ORDER FOR EACH FOLLOWER · END TURN", wait: "PLAN YOUR TURN · AN ORDER FOR EACH",
-            lent: "DROP A MODIFY CARD ON AN ATTACK", sets: "TAP A NAME ABOVE YOUR HAND", bank: "DRAG ENERGY ONTO YOUR BANK", dice: "OPEN ITS CARD · TAP DIE",
+            lent: "DROP JAB ON A FOLLOWER", sets: "TAP A NAME ABOVE YOUR HAND", bank: "DRAG ENERGY ONTO YOUR BANK", dice: "OPEN ITS CARD · TAP DIE",
             finish: "KNOCK OUT THE EGGS" },   // (finish: it said TOASTY'S EGGS in the ice Carrier's match too)
         beeps: { ask: "READY", start: "READY · CHALLENGER DETECTED", evolve: "◆ ENERGY · EVOLVE", lost: "0:00 · I'M DONE" },   // (WHIRR · FULL POWER, BEEP? and ...BEEP? went with the freeze and the coaching, 2026-12-12)
         refuse: "\u25c6 FIRST: ",   // (an order the lesson does not want this turn: the banner says so, with the step's hint)
@@ -111,9 +118,10 @@ const CIRCUIT_TUTORIAL = {
         // BATTLE 2'S GOALS, in order (lessons 10, 11, 12 and 14): each is the lesson of a round of yours till it is met, then the next comes at once; one not met in its round is passed, and one
         // that cannot be met now (no MODIFY card for an attack in the hand, no set to tap, no bank) is passed over. THE DICE's is round 3's, when every die rolls (the agent's, PROVISIONAL)
         goals: ["lent", "sets", "bank", "dice"],
-        // THE LENT TEACHING DECK (the owner, 2026-12-26: "Lend a small teaching deck"; the four cards approved with the draft): battle 2 alone is dealt from it, by the game's own rule (the opening
-        // five, then your Instinct level a turn); none of it is yours, so nothing is given back. How many of each, and of energy: THE AGENT'S, PROVISIONAL
-        lend: { name: "THE CRYSTAL'S", tactics: { heavy_blow: 2, guard_break: 2, perfect_block: 2, focus: 2 }, energy: 10 },
+        // THE LENT TEACHING DECK (the owner, 2026-12-26: "Lend a small teaching deck": HEAVY BLOW, GUARD BREAK, PERFECT BLOCK and FOCUS, lent for battle 2) is SUPERSEDED the same day by THE STARTER
+        // PACK (the owner: "the beginning decks have [weak] cards that the tutorial can use to teach you everything and you keep those cards"; "The Crystal's gift before battle 2"): as battle 2
+        // opens the Crystal gives you DOUBLE EIGHT's JAB, HUNKER and STEADY, two of each (js/decks.js starterPackGive), into your deck, and battle 2 is dealt from that deck of yours by the game's own
+        // rule (the opening five, then your Instinct level a turn). They cost nothing, so no lesson's card is ever out of reach.
     },
     hints: { walk: "TAP THE FLOOR TO WALK", carrier: "CHALLENGE TOASTY IN THE SERVER ROOM", next: "CHALLENGE THE ICE CARRIER IN THE EXPERIMENT LAB", back: "GO BACK TO THE CRYSTAL" },
     types: ["brawler", "sniper", "camper"],   // the three: one of each class, in a random order
@@ -399,7 +407,7 @@ function circuitTutorialDeckComing() { return circuitTutorialOn(); }   // (js/de
 // THE CARRIERS ARE QUIET IN THE TUTORIAL (the owner, 2026-12-26, asked whether Toasty and the ice Carrier should stay quiet now that robots talk first: "Keep the robots quiet in the tutorial";
 // 2026-12-05: "the robot speaks only in beeps and short readouts"): while the tutorial is on, its two Carriers say none of their own lines (walked up to, challenged, beaten, winning, the energy
 // card's). Walked up to, each still asks, with its readout (lessons.beeps.ask, THE AGENT'S, PROVISIONAL: the Crystal says Toasty is "flashing READY on his screen") over TAP TO FIGHT, so the
-// match can be begun. NOT silenced: the Carriers' egg lines (lines.gift, approved word for word 2026-12-12: they hold the choice of class).
+// match can be begun. Their egg lines are the Crystal's since 2026-12-26 (lines.gift, _ctGiftLine: "The Crystal says it"): a Carrier says nothing at all in the tutorial.
 // NO DICE IN THE TUTORIAL'S FIRST BATTLE (the owner, 2026-12-26, told that every die rolled in round 3 of battle 1, in the energy lesson's round, before the Crystal had spoken of the dice:
 // "Keep the dice out of tutorial battle 1"): no die rolls for either side in Toasty's lesson match (js/cardbattle.js _cbDiceRound; its opening roll was out already); the first roll you see is
 // battle 2's round 3, the Crystal's dice lesson
@@ -427,7 +435,7 @@ function circuitTutorialHoldsRobot(r) { const M = _ctEggMatch(_ct.beat); return 
 function _ctGiftLine() {
     const r = _ctGiver(); if (!r || typeof dialogueSay !== "function" || typeof circuitSpeaker !== "function") return;
     const el = r.def.style, lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(), lv = _ctLevel(), col = typeof circuitColour === "function" ? circuitColour(el) : CIRCUIT_TUTORIAL.col;
-    dialogueSay(circuitSpeaker(r), CIRCUIT_TUTORIAL.lines.gift[r.id] || "", { key: "ctut:gift:" + r.id, group: "ctut:gift", hold: true,
+    dialogueSay("crystal", CIRCUIT_TUTORIAL.lines.gift[r.id] || "", { key: "ctut:gift:" + r.id, group: "ctut:gift", hold: true,   // (the Crystal speaks, by the Carrier: the owner, 2026-12-26)
         choices: CIRCUIT_TUTORIAL.classes.map(role => ({ label: roleLabel(role), sub: "◆ " + lab + " EGG · LV " + lv, col, fn: () => circuitTutorialEgg(role) })) });
 }
 // THE EGG CHOSEN: a follower of the Carrier's element and your choice of class, made as any egg of an element is (js/helpers.js spawnFollowerAtCrystal: with EVOLVING BY SACRIFICE its element's
@@ -656,7 +664,7 @@ function _ctLNext(L) {
 // BATTLE 2'S GOALS (the redesign): the one to teach now, the ones that cannot be met now passed over; whether one is still to come (THE DICE's, before its round)
 function _ctLGoalCan(k) {
     try {
-        if (k === "lent") return typeof cardBattleCards === "function" && _ctLSquad().some(f => cardBattleCards(f).some(c => c.kind === "chance" && c.ready && typeof tacticDef === "function" && (tacticDef(c.id) || {}).attack));
+        if (k === "lent") return typeof cardBattleCards === "function" && _ctLSquad().some(f => cardBattleCards(f).some(c => c.kind === "chance" && c.ready && _ctLJab(c.id)));   // (JAB in your hand, and a follower it can be played on)
         if (k === "sets") return typeof uniformOn === "function" && uniformOn() && typeof _cb !== "undefined" && !!_cb.tc && !!_cb.en && (function () { const S = {}; for (const id of _cb.tc.hand) if (id !== "shuffle") S[typeof tacticType === "function" ? tacticType(id) : "other"] = 1; if (_cb.en.hand.length || _ctLEnergyCan()) S.energy = 1; return Object.keys(S).length > 1; })();   /* (the uniform screen, and two sets in the hand at least, one alone having no name over it: its energy counted when the deck can give one, _ctLGoalSet) */
         if (k === "bank") { const S = typeof cardBattleStore === "function" ? cardBattleStore() : null; return !!S && S.on && S.room > 0 && (cardBattleEnergyHand().length > 0 || _ctLEnergyCan()); }   /* (the bank with room, and an energy card in the hand or one the deck can give: _ctLGoalSet) */
         if (k === "dice") return typeof CARD_BATTLE !== "undefined" && CARD_BATTLE.dice !== false && typeof DICE_BATTLE !== "undefined" && typeof _cb !== "undefined" && _cb.round === DICE_BATTLE.firstRollRound && typeof diceStateOf === "function" && _ctLSquad().some(f => { const D = diceStateOf(f); return !!D && D.faces && D.faces.length > 0; });
@@ -680,19 +688,18 @@ function _ctLGoalDone(k) {
     const L = _ct.lesson; if (!L || L.match !== "next" || L.cur !== k || L.released) return false;
     _ctLDone(k); L.cur = null; const g = _ctLGoal(L); if (g) { if (typeof dialogueDismiss === "function") dialogueDismiss("ctut:lesson");   /* (the line of the goal met goes: the next one's comes) */ _ctLGoalSet(L, g, true); } else _ctLHint(""); return true;
 }
-function circuitTutorialLessonTactic(id, f) { if (typeof tacticType === "function" && tacticType(id) === "modify") _ctLGoalDone("lent"); }   // a tactic card placed (js/cardbattle.js _cbTcPlace): lesson 10
+function _ctLJab(id) { return typeof tacticDef === "function" && (tacticDef(id) || {}).half > 0; }   // (the starter pack's JAB: lesson 10's card)
+function circuitTutorialLessonTactic(id, f) { if (_ctLJab(id)) _ctLGoalDone("lent"); }   // a tactic card placed (js/cardbattle.js _cbTcPlace): lesson 10
 function circuitTutorialLessonSet(key) { if (key) _ctLGoalDone("sets"); }   // a set of the hand opened (js/battleui.js uniHandSet): lesson 11
 function circuitTutorialLessonStored(el) { _ctLGoalDone("bank"); }   // an energy card stored (js/cardbattle.js cardBattleStoreIn): lesson 12
 function circuitTutorialLessonDie() { _ctLGoalDone("dice"); }   // its card opened anew, or DIE tapped on it: lesson 14
 if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("pointerup", ev => { try { if (_ct.lesson && _ct.lesson.cur === "dice" && ev.target && ev.target.closest && ev.target.closest('.pc-tab[data-tab="die"]')) circuitTutorialLessonDie(); } catch (e) {} }, true);
-// THE LENT TEACHING DECK (js/circuitcards.js circuitCardsBegin, as battle 2's lesson begins): { energy, tactics, deck } as js/decks.js deckBattleCards gives a deck, or null. Its energy: the
-// elements the deck you have would give (before the starter's pick: NEUTRAL), so many
+// THE STARTER PACK, GIVEN (js/circuitcards.js circuitCardsBegin, as battle 2's lesson begins): the Crystal's gift, once a game, into the deck in use (js/decks.js starterPackGive); then that deck
+// as js/decks.js deckBattleCards gives it, { energy, tactics, deck }, to be dealt from; or null
 function circuitTutorialLessonDeck() {
-    const L = _ct.lesson; if (!L || L.match !== "next") return null;
-    const D = _ctLX().lend, tactics = [], energy = []; for (const id in D.tactics) if (typeof tacticDef !== "function" || tacticDef(id)) for (let i = 0; i < D.tactics[id]; i++) tactics.push(id);
-    const own = typeof deckBattleCards === "function" ? deckBattleCards().energy : [], els = []; for (const el of own) if (els.indexOf(el) < 0) els.push(el); if (!els.length) els.push("neutral");
-    for (let i = 0; i < D.energy; i++) energy.push(els[i % els.length]);
-    return { energy, tactics, deck: D.name };
+    const L = _ct.lesson; if (!L || L.match !== "next" || typeof deckBattleCards !== "function") return null;
+    if (typeof starterPackGive === "function" && starterPackGive()) L.pack = true;
+    return deckBattleCards();
 }
 function _ctLDone(k) { const L = _ct.lesson; if (L && L.done.indexOf(k) < 0) L.done.push(k); }
 // the Carrier's egg evolved (circuitTutorialRobotEvolved): battle 2's finish comes the round after
@@ -713,7 +720,8 @@ function circuitTutorialLessonRound() {
         else { if (L.saidAt !== step) { L.saidAt = step; _ctLSay(step); } _ctLHint(step); L.want = step === "move" ? "walk" : step === "attack" ? "basic" : "attach";
             if (!_ctLCan(L.want)) { _ctLDone(step); L.want = null; _ctLHint(""); } }   // (its card cannot be played now: the step is passed)
     } else {
-        if (step === "plan") { _ctLSay("plan"); _ctLHint("plan"); _ctLDone("plan"); _ctLLentSure(); }
+        if (step === "plan") { _ctLSay("plan"); _ctLHint("plan"); _ctLDone("plan"); _ctLLentSure();
+            if (L.pack && !L.packSaid) { L.packSaid = true; try { const P = typeof STARTER_PACK !== "undefined" ? STARTER_PACK : null, n = P ? Object.keys(P.cards).map(id => (tacticDef(id) || { name: id }).name + " \u00d7" + P.cards[id]).join(" \u00b7 ") : ""; if (P && typeof _cbLogAdd === "function") _cbLogAdd("THE CRYSTAL \u00b7 " + P.name + " \u00b7 " + n + " \u00b7 YOURS TO KEEP", "you"); } catch (e) {} } }   // (THE STARTER PACK given: a line in the battle log; the words the agent's, PROVISIONAL)
         else if (step === "wait") { L.cur = null; _ctLHint("wait"); }
         else if (step === "finish") { L.cur = null; if (!L.released) _ctLFinish(L); else _ctLHint("finish"); }
         else if (step === was && L.cur === step) _ctLHint(step);   // (a goal that came at once in the last round: this round is its own, nothing said twice)
@@ -730,14 +738,11 @@ function circuitTutorialLessonPicked(f) {   // one of yours picked (js/battleui.
     if (!_ctLCan("walk")) { _ctLDone("move"); L.want = null; _ctLHint(""); }
 }
 function _ctLFinish(L) { L.released = true; _ctLSay("finish"); _ctLHint("finish"); }
-// lesson 10 needs one of them to be paid for: if no attack's MODIFY card of your hand can be played as its round begins (a Mage's basic hit took the energy, say), the deck's next energy
-// cards are drawn till one can, three at most, within the hand (the agent's, PROVISIONAL: a lesson's hand holds what the lesson names, as battle 1's does)
-function _ctLLentPay() {
-    try { _ctLLentSure(); for (let n = 0; n < 3 && !_ctLGoalCan("lent") && _cb.en.pool.length && _cbHandRoom(_cb) > 0; n++) _cbPileDraw(_cb, 1, "energy", true); if (typeof _cbRefresh === "function") _cbRefresh(); } catch (e) {}
-}
+// lesson 10 needs a MODIFY card for an attack in your hand as its round begins (the starter cards cost nothing: nothing to pay)
+function _ctLLentPay() { _ctLLentSure(); }
 // lesson 10 needs a MODIFY card for an attack in your opening hand: if the deal brought none, one of the deck's is changed for another card of the hand (the agent's, PROVISIONAL)
 function _ctLLentSure() {
-    try { const T = _cb.tc, atk = id => typeof tacticDef === "function" && !!(tacticDef(id) || {}).attack; if (!T || !T.hand || T.hand.some(atk)) return;
+    try { const T = _cb.tc, atk = id => _ctLJab(id); if (!T || !T.hand || T.hand.some(atk)) return;
         const j = T.pool.findIndex(atk), i = T.hand.findIndex(id => id !== "shuffle" && !atk(id)); if (j < 0 || i < 0) return; const a = T.hand[i]; T.hand[i] = T.pool[j]; T.pool[j] = a; if (typeof _cbRefresh === "function") _cbRefresh(); } catch (e) {}
 }
 function _ctLCan(want) {   // can the step's card be played by one of yours now?
