@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17xl` · branch `claude/element-chart` (over main's `2026-11-17xh`; on main, the owner's pick, 2026-12-26, "IGLOO SKATER: B, tall wall") · GLACIER WALL'S CARD DRAWN AGAIN
+- **The owner:** "Redraw the Glacier Wall card and show me first"; of two drafts beside the card of that day, B.
+- IGLOO SKATER's GLACIER WALL card: the wall is deep blue, tall and in one face, the ice ring behind it small and dark; before, the wall was hard to tell from the ring. Only the picture (`img/cards/attack/igloo_glacier_wall.png`; `ATTACK-CARD-ART.md` §4).
+- **Verified:** the suites it touches (`cardbattle`, `cardface`, `images`, `bundle`, `bible`, `catalog`, `balance`, `uniform`), all passing, and the card looked at on the battle's small card. **Not verified:** on a real iPad.
+
 ### Build `2026-11-17xh` · branch `claude/element-chart` (over main's `2026-11-17xg`; on main, the owner, 2026-12-26: "Push it once the tests pass") · NEVER TWO ON ONE HEX, AMBERLASH SLITHERS, SEVEN NEW ATTACK CARD PICTURES
 - **The owner:** "you need to fix the thing where they land on the same hex rarely."
 - **What it was:** a robot's form that may pass over the others (POURS THROUGH, HOVER) had its walk cut short, at BULWARK's line (the CORE Carrier's forms keep within a hex of where they began) or before a boulder's shadow. Cut there, it could stop on a hex it was only passing over, where another already stood.
