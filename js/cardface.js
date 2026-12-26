@@ -8,7 +8,7 @@
 // The model: { type, typeNote, cost (a number, 0 or "FREE", null for none), own (an element: one of the cost must be it), kind, el (its colour's element), col (a colour, over el), gem (the gem's colour),
 //   rarity (1 to 6), rarityName (its tier's name, read out with it: "PRECISION"), name, who, role ("brawler" | "sniper" | "camper": the dot before WHO), target, shape (CARD_FACE_SHAPES), fx (the effect, markup below), footL, footR (may hold <b>), sym (a symbol id,
 //   js/cardicons.js), card (its id, for its maker: js/cardmakers.js, docs/CARD-MAKERS.md), elsym (an element's icon, js/icons.js), pic (the art's address), typ (a damage type's badge: "slashing", "projectile"...) }.
-// The effect's markup (CARD-READABILITY.md §4.3): [[WORD]] a keyword (a status in its own colour, an element in its colour, PUSH, PULL, BLOCK white), {{n}} a number, <<lead:>> when it happens.
+// The effect's markup (CARD-READABILITY.md §4.3): [[WORD]] a keyword (a status in its own colour, an element in its colour, PUSH, PULL, BLOCK, DUMP white), {{n}} a number, <<lead:>> when it happens.
 // Colours are worked out here, not with CSS color-mix, which old iPads' Safari lacks. The look is the mock's (design/cards/readability/mock.html), made the game's: its CSS is game.html's ".fc-".
 const CARD_FACE = { w: 225, h: 315, longName: 14 };
 const CARD_FACE_TYPES = {   // the band's word, its glyph and its class (game.html .fc-band.<cls>)
