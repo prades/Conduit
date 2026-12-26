@@ -322,7 +322,7 @@ function _ciAskTick() {
     let r = null, d = CIRCUIT.ask.near; for (const q of _ci.robots) { if (q.hush || q.lead || _ciHeld(q)) continue; const e = away(q); if (e <= d) { d = e; r = q; } }
     if (!r) return;
     if (!r.greeted) { r.greeted = true; if (r.id === "suds" && circuitSudsTalk(r)) return; }
-    const L = CIRCUIT.lines[r.id], t = L && (((r.wins || 0) + (r.losses || 0) > 0 || r.beaten) && L.helloAgain || L.hello); if (!t) return;
+    const L = CIRCUIT.lines[r.id], quiet = typeof circuitTutorialQuiet === "function" && circuitTutorialQuiet(r), t = quiet ? circuitTutorialQuietAsk(r) : L && (((r.wins || 0) + (r.losses || 0) > 0 || r.beaten) && L.helloAgain || L.hello); if (!t) return;   // (THE CIRCUIT'S TUTORIAL: its Carrier asks with a readout, not its words)
     _ci.ask = r; dialogueSay(circuitSpeaker(r), t, { key: _CI_ASK + ":" + r.id, group: _CI_ASK, hold: true, now: true, foot: CIRCUIT.ask.foot, onTap: () => { if (_ci.ask === r) circuitChallenge(r.id); } });
 }
 
@@ -355,6 +355,7 @@ function circuitChallenge(id, led) {
 // THE ROBOT TALKS (js/dialogue.js): its line for a moment (challenge, lose, win), once a moment until something else happens (its hello is its question: _ciAskTick, above); its picture and its style's colour in the box
 function circuitSpeaker(r) { return { isRobot: true, name: r.def.name, col: r.col, style: r.def.style, id: r.id }; }
 function _ciTalk(r, moment) { const L = CIRCUIT.lines && CIRCUIT.lines[r.id]; if (!L || typeof dialogueSay !== "function") return false;
+    if (typeof circuitTutorialQuiet === "function" && circuitTutorialQuiet(r)) return false;   // (THE CIRCUIT'S TUTORIAL: its Carriers say nothing, js/circuittutorial.js; the owner, 2026-12-26)
     // a rematch line where a robot has one (SUDS): challenge once you have fought it, lose once you have beaten it before, win once it has beaten you before
     const again = moment === "challenge" ? (r.wins || 0) + (r.losses || 0) > 0 : moment === "lose" ? (r.wins || 0) > 1 : moment === "win" ? (r.losses || 0) > 1 : false;
     const t = (again && L[moment + "Again"]) || L[moment]; if (!t) return false;
@@ -613,7 +614,7 @@ function circuitWon(r, U) {
     if (typeof energyAdd === "function" && energyAdd(el, CIRCUIT.energy.n)) {   // (an element whose cards are not found in the save yet gives none: GROUND before Brak's egg)
         out.energy = el; _ciNotice("+" + CIRCUIT.energy.n + " " + (typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY CARD", r.col, 68);
         const L = CIRCUIT.lines[r.id], t = L && (r._waterJustUnlocked && L.unlock ? L.unlock : L.energy); r._waterJustUnlocked = false;
-        if (t && typeof dialogueSay === "function") dialogueSay(circuitSpeaker(r), t, { key: "circuit:" + r.id + ":energy:" + (r.wins || 0), group: "circuit:energy:" + r.id });   // (after its line for losing, not in its place; SUDS's first win says the shop and packs have water energy now)
+        if (t && typeof dialogueSay === "function" && !(typeof circuitTutorialQuiet === "function" && circuitTutorialQuiet(r))) dialogueSay(circuitSpeaker(r), t, { key: "circuit:" + r.id + ":energy:" + (r.wins || 0), group: "circuit:energy:" + r.id });   // (after its line for losing, not in its place; SUDS's first win says the shop and packs have water energy now)
     }
     const id = S >= 3 && CIRCUIT.prizes[r.id] ? CIRCUIT.prizes[r.id][S] : null, k = r.id + ":" + S;
     if (id && !_ci.rec.prize[k] && typeof tacticAdd === "function" && tacticAdd(id, 1)) { _ci.rec.prize[k] = 1; out.card = id; const C = typeof tacticDef === "function" ? tacticDef(id) : null; _ciNotice("A CARD FOR STAGE " + S + " \u00b7 " + (C ? C.name : String(id).toUpperCase()), "#d9b8ff", 102); }

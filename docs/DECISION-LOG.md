@@ -35,7 +35,7 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2026-12-26 — UNDO on the battle screen, and END TURN waited for
 - **Context:** a step in planning could be taken back only by RESET, a tiny mark on a follower's card; the last order given played the round out at once.
 - **Decision (the owner's):** an undo for every step ("Undo the energy that went onto a follower, that type of thing"); the round waits for END TURN ("Wait for END TURN", picked by question box); undoing a follower takes back whoever "interacted with that follower or moved in their spot"; a finished creature's tile and card greyed, each with a slide to undo; the tile stays still under the finger with "a digital flicker effect".
-- **Status:** Implemented in build `2026-11-17wq`, on the uniform battle screen. Supersedes "END TURN comes on its own" there. What hangs on what, one press a step, the distances and the flicker's look are the agent's, provisional. Source: `INSTINCT-BATTLES.md` §9.19b, `UI-STYLE.md` (the uniform battle screen).
+- **Status:** Implemented in build `2026-11-17wu`, on the uniform battle screen. Supersedes "END TURN comes on its own" there. What hangs on what, one press a step, the distances and the flicker's look are the agent's, provisional. Source: `INSTINCT-BATTLES.md` §9.19b, `UI-STYLE.md` (the uniform battle screen).
 
 ### 2026-12-26 — A creature's card stands in its roster's place, on both sides, with what is on it inside
 - **Context:** the uniform battle screen's pane of effects stood beside the roster, and an enemy's card on a pin beside its column.

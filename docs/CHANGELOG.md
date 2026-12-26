@@ -4,14 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### After build `2026-11-17wq`, not stamped · branch `claude/friendly-thompson-w581x0` · ROTSHARD'S DIRT LIES FLAT
+### After build `2026-11-17wu`, not stamped · branch `claude/friendly-thompson-w581x0` · ROTSHARD'S DIRT LIES FLAT
 - **The owner:** "I really don't like how Rotshard looks like he's tilted. He's supposed to be tilted, but the little thing on the ground, which is like the dirt around him, should be flat."
 - **The dirt round his foot lies flat on the floor** and only his crystal leans; it hung on the crystal's own lean before. The crystal is set a little deeper (0.12 of a unit; the agent's), so its foot stays in the dirt however far it tips. His ROTTEN DECOY, the same model in black, has it too.
 - `design/evolutions/forms5.js` (No. 945's `flat`; the older numbers bake as they were); made again from it: `dist/view3d.js`, `img/evo/rotshard.png`, `js/evopack.js`, his catalog picture and his Ultimate's. Before and after: `design/evolutions/rotshard-flat-dirt.jpg`.
 - **A draft, waiting for the owner's yes:** his ROTTEN DECOY card's picture with the same correction (`ATTACK-CARD-ART.md` §4).
 - **Verified:** twelve poses rendered from the model, his body in the running game's 3D view from three sides; `evolution`, `images`, `perf`, `catalog`, `bundle`, `evolveroom` all passing. **Not verified:** the 3D view's own suites on this change; an iPad. The 2D fallback's black decoy (`img/fx/rotdecoy.png`) is as it was.
 
-### Build `2026-11-17wq` · branch `claude/friendly-thompson-w581x0` merged with `2026-11-17wp` and main's `2026-11-17wo` (first stamped `wi` over `wh`, `wl` over `wj` and `wn` over `wk`, none of them on main) · UNDO ON THE BATTLE SCREEN
+### Build `2026-11-17wu` · branch `claude/friendly-thompson-w581x0` merged with main's `2026-11-17wt` (first stamped `wi` over `wh`, `wl` over `wj`, `wn` over `wk` and `wq` over `wp`, none of them on main) · UNDO ON THE BATTLE SCREEN
 - **The owner:** "Whenever you want to undo an action, I don't see that option available. Undo the energy that went onto a follower, that type of thing."
 - **An UNDO button** beside FORFEIT and END TURN takes back the last thing you did, one press at a time, back to the start of your round: energy put on a follower (back to your hand, or to the bank if it came from there), an order with what paid for it, a tactic card waiting on a follower, energy stored in the bank or taken out, energy slid along its row, a card marked for the discard. A card that did its work the moment it was played (a TEAM card, one of the cube's options, PACE TRADE) stays: said once, and the next press goes on to what came before it.
 - **What hung on it comes back too** (the owner: "you undo the first ordered follower, it undoes all of them. That interacted with that follower or moved in their spot"): whoever moved into its spot, whoever moved into theirs, an order aimed at it, one paid with energy it lent. The rest of your plan stays.
@@ -21,6 +21,18 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **With `wk`'s Fire cards:** a card played CHEAP or OVERLOADED, or burned by FEED THE FIRE, comes back out of the burn pile when you UNDO; pressed while FEED THE FIRE or ASH LEDGER waits for a card to burn, UNDO puts it away (`tests/burn.js`).
 - Only the uniform battle screen (the players') has any of it; the screen before it plays as it did. No save changed.
 - `js/cardbattle.js`, `js/battleui.js`, `js/cardfan.js`, `js/cubeoptions.js`, `game.html`; `tests/cardbattle.js`, `tests/uniform.js`; `INSTINCT-BATTLES.md` §9.19b, `UI-STYLE.md`, `DECK-ECONOMY.md` §5b.
+- **Verified:** on main, the owner: "Yes, put it live" (once the full run passes). The full run over main's `wk` (150 suites, 19.4 min) and again over `wp` (149 suites, 19.2 min), all passing; then merged with main's `ws` and `wt` (the Carriers quiet in the tutorial, a card picture) and the 17 suites the merge touches, all passing; the full run on `wu` itself after the push (recorded below when done). **Not verified:** on a real iPad; by a person playing a whole battle with it.
+
+### Build `2026-11-17wt` · branch `claude/element-chart` (over main's `2026-11-17ws`) · GOO PROXY'S CARD, THE LENS
+- **The ask** (the owner): "Draw his new attack card and show me first"; shown it by itself and in the frame: "Yes, push the new PHASE SWAP card".
+- **Changed:** the picture on GOO PROXY's PHASE SWAP card, and on PHASE FIELD's, which borrows it (`img/cards/attack/gooproxy_phase_swap.png`; `ATTACK-CARD-ART.md`): the lens in its whole ring of crystals, its three little ones raised over it. A look only.
+- **Verified:** seen on the battle's small card and in the big frame; the suites it touches (images, bundle, catalog, balance, bible, cardbattle, engineplan, cardart, techsecond, uniform, startup): all passing; the full run after the push (the owner's quick pushes, 2026-11-29).
+
+### Build `2026-11-17ws` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17wp` (first stamped `wr` over main's `wo`; on main, the owner, 2026-12-26: "Push") · THE CARRIERS ARE QUIET IN THE TUTORIAL
+- **The owner:** "Keep the robots quiet in the tutorial".
+- **Built:** while the Circuit's tutorial is on, Toasty and the ice Carrier say none of their own lines; walked up to, each shows the readout READY over TAP TO FIGHT · OR WALK AWAY, so its match can still be begun. After the tutorial they talk as any robot. `FACILITY-CIRCUIT.md` §0.T.
+- **Not changed, the owner's to say:** the Carriers' lines as they give their eggs (approved word for word 2026-12-12; the choice of class is in their box).
+- **Verified:** `circuittutorial` (47 checks), `circuit`, `arenabots`, passing; in a real browser, walked up to in the tutorial, Toasty's box says READY. Merged with main's `2026-11-17wp` and stamped `ws`: the suites the two touch run before the push, the full run on `ws` after it (recorded below when done). **Not verified:** on an iPad; by a person.
 
 ### Build `2026-11-17wp` · branch `claude/element-chart` (over main's `2026-11-17wo`; stamped `wm` on the branch first) · GOO PROXY, THE LENS, AND A DRONE
 - **The ask** (the owner): "Take a stab at the Goo proxy."; "Check to see what types of species we need."; "I want to look like it's refracting a crystal that can't be seen. It's like another dimension."; "he needs to have a little bit more to him. To his character"; by question box "GOO PROXY: 1, the Lens" and "GOO PROXY: DRONE"; of four characters, "4": "That one looks super cool."
@@ -28,8 +40,8 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Changed, its motions** (`view3d/attacks_flux.js`; the agent's, provisional): it tilts and spins, no longer squashes; PROXY SWARM's copies are its lens in violet goo without the little ones.
 - **Changed, its species** (`js/cards.js`, `js/dicecore.js`): a DRONE, not a JELLY: the twelve-sided die; weak to Crushing and Elemental (not Slashing and Elemental), resisting Piercing and Projectile (not Crushing and Projectile); no Instinct tick for being pushed; DRONE's species cards, not JELLY's. The robots' GOO PROXIES too.
 - **Tests changed:** `cards`, `dicecore` (the species' counts), `fx3d`, `damage` (words), `series2` (they used it as a jelly, or as the frog).
-- **Verified:** seen in the game's 3D view on the catalog's stage: standing, its hit, PHASE FIELD, PROXY SWARM (PHASE SWAP not looked at); the full run on `wm` with main's `wk`: 150 suites, all passing (the first run found two species counts in the tests, now right); the full run again on this build before it went to main.
-- **Open:** its attack card picture still shows the frog; its speed on a real iPad (`OPEN-QUESTIONS.md`).
+- **Verified:** seen in the game's 3D view on the catalog's stage: standing, its hit, PHASE FIELD, PROXY SWARM (PHASE SWAP not looked at); the full run on `wm` with main's `wk`: 150 suites, all passing (the first run found two species counts in the tests, now right); the full run again on this build: 149 suites, all passing. On main, the owner, 2026-12-26: "Push".
+- **Open:** its attack card picture still shows the frog (new since `2026-11-17wt`); its speed on a real iPad (`OPEN-QUESTIONS.md`).
 
 ### Build `2026-11-17wo` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17wl` (first stamped `wk` over main's `wj`, then `wn` over main's `wk`: not main's `wk`, the FIRE cards redone; on main, the owner, 2026-12-26: "Push") · THE TUTORIAL'S REDESIGN, BATTLE 2
 - **The owner** (of the draft of sixteen lessons): "Looks good"; "Lend a small teaching deck"; "Locked in battle 1, freer after".

@@ -103,7 +103,7 @@ const CIRCUIT_TUTORIAL = {
             plan: "AN ORDER FOR EACH FOLLOWER · END TURN", wait: "PLAN YOUR TURN · AN ORDER FOR EACH",
             lent: "DROP A MODIFY CARD ON AN ATTACK", sets: "TAP A NAME ABOVE YOUR HAND", bank: "DRAG ENERGY ONTO YOUR BANK", dice: "OPEN ITS CARD · TAP DIE",
             finish: "KNOCK OUT THE EGGS" },   // (finish: it said TOASTY'S EGGS in the ice Carrier's match too)
-        beeps: { start: "READY · CHALLENGER DETECTED", evolve: "◆ ENERGY · EVOLVE", lost: "0:00 · I'M DONE" },   // (WHIRR · FULL POWER, BEEP? and ...BEEP? went with the freeze and the coaching, 2026-12-12)
+        beeps: { ask: "READY", start: "READY · CHALLENGER DETECTED", evolve: "◆ ENERGY · EVOLVE", lost: "0:00 · I'M DONE" },   // (WHIRR · FULL POWER, BEEP? and ...BEEP? went with the freeze and the coaching, 2026-12-12)
         refuse: "\u25c6 FIRST: ",   // (an order the lesson does not want this turn: the banner says so, with the step's hint)
         finishBy: 7,                    // battle 2: the round the finish comes at the latest, whatever is still untaught (the agent's, PROVISIONAL; 4 till the redesign: its goals each get a round)
         // BATTLE 2'S GOALS, in order (lessons 10, 11, 12 and 14): each is the lesson of a round of yours till it is met, then the next comes at once; one not met in its round is passed, and one
@@ -394,6 +394,12 @@ function _ctPickSync() {
 }
 function circuitTutorialDeckComing() { return circuitTutorialOn(); }   // (js/decks.js: the pick is still to come, so no starter is given by default)
 // THE CARRIERS: the match a beat is fought in, the match whose egg a beat gives, the robot
+// THE CARRIERS ARE QUIET IN THE TUTORIAL (the owner, 2026-12-26, asked whether Toasty and the ice Carrier should stay quiet now that robots talk first: "Keep the robots quiet in the tutorial";
+// 2026-12-05: "the robot speaks only in beeps and short readouts"): while the tutorial is on, its two Carriers say none of their own lines (walked up to, challenged, beaten, winning, the energy
+// card's). Walked up to, each still asks, with its readout (lessons.beeps.ask, THE AGENT'S, PROVISIONAL: the Crystal says Toasty is "flashing READY on his screen") over TAP TO FIGHT, so the
+// match can be begun. NOT silenced: the Carriers' egg lines (lines.gift, approved word for word 2026-12-12: they hold the choice of class).
+function circuitTutorialQuiet(r) { if (!r || !circuitTutorialOn()) return false; const M = CIRCUIT_TUTORIAL.matches; return r.id === M.carrier.robot || r.id === M.next.robot; }
+function circuitTutorialQuietAsk(r) { return _ctLX().beeps.ask || ""; }
 function _ctMatch(beat) { const M = CIRCUIT_TUTORIAL.matches; return beat === "carrier" ? M.carrier : beat === "next" ? M.next : null; }
 function _ctEggMatch(beat) { const M = CIRCUIT_TUTORIAL.matches; return beat === "egg1" ? M.carrier : beat === "egg2" ? M.next : null; }
 function _ctRobot(id) { return typeof circuitRobots === "function" ? circuitRobots().find(q => q.id === id) || null : null; }
