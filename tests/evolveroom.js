@@ -133,7 +133,7 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
     check('the empty place first, then each element with a form for the class in the drafts\' order (FIRE, ELECTRIC, ICE, FLUX, CORE, TOXIC, BLOOM, WATER, GROUND; not ROCK, which no player can get yet: docs/ROCK-LINE.md §7); lit where it can be taken, else the reason', () => {
         const r = J(`(function(){ __clear(); energyAdd('ice', 1); const f = __mk('brawler'); const P = evolveRoomPlaces(f, 'brawler'), M = evolveRoomPlaces(f, 'sniper');
             return { els: P.map(p => p.el || 'start').join(), lit: P.filter(p => p.lit).map(p => p.el || 'start').join(), why: (P.find(p => p.el === 'fire') || {}).why, ids: P.map(p => p.id || '').join(), mage: M.map(p => p.id || '').join(), mageLit: M.filter(p => p.lit).map(p => p.el || 'start').join() }; })()`);
-        same(r.els, 'start,fire,electric,ice,flux,core,toxic,blossom,water,ground', 'its places'); same(r.lit, 'start,ice', 'lit: the empty place and ICE (its one card)'); same(r.why, 'NO FIRE ENERGY CARD', 'a locked one says why');
+        same(r.els, 'start,fire,electric,ice,flux,core,toxic,blossom,water,ground,rock', 'its places'); same(r.lit, 'start,ice', 'lit: the empty place and ICE (its one card)'); same(r.why, 'NO FIRE ENERGY CARD', 'a locked one says why');
         ok(r.ids.indexOf(',maw,') > 0 && r.mage.indexOf(',rimestar,') > 0 && r.ids !== r.mage, 'each class its own forms: ' + r.ids + ' / ' + r.mage); same(r.mageLit, 'start,ice', 'the same cards light the same elements as a Mage');
     });
     check('no level asked (AT ANY LEVEL, the owner, 2026-12-20): at level 5 the form of the element it holds a chip of is lit, the others locked by their chip; the Circuit\'s tutorial gift lights each element the Crystal gives, as any class', () => {
@@ -224,7 +224,7 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
         check('MAGE: the wheel holds the Mage forms, ICE kept under the pointer (the RIMESTAR), its bodies made one a frame; ACCEPT says it becomes a Mage; BRAWLER again shows its forms at once (kept)', () => {
             same(P.s3.role, 'sniper', 'the class'); same(P.s3.tabs.join(), 'BRAWLERNOW,MAGE*,TECHNICIAN', 'the tabs'); same(P.s3.shown, 'rimestar', 'ICE kept'); ok(P.s3.room.waiting > 0, 'its bodies waiting at first: ' + P.s3.room.waiting);
             same(P.s3b.room.waiting, 0, 'then made'); same(P.s3b.room.failed.length, 0, 'none failed'); same(P.s3b.acc, "ACCEPT · EVOLVEBECOMES A MAGE · GIVES UP 1 ICE ENERGY CARD · CAN'T BE UNDONE", 'ACCEPT');
-            same(P.backQuick, 0, 'BRAWLER\'s forms the next frame, all at once'); same(P.s4.shown, 'maw', 'the FROST MAW again'); same(P.s4.room.kept, 36, 'every body kept (9 on the wheel and 9 for the pedestal, each class)');
+            same(P.backQuick, 0, 'BRAWLER\'s forms the next frame, all at once'); same(P.s4.shown, 'maw', 'the FROST MAW again'); same(P.s4.room.kept, 40, 'every body kept (10 on the wheel and 10 for the pedestal, each class)');
         });
         check('the arrow keys turn it a place; a swipe to the left turns it on (a place each 150 px) and it settles on a place', () => {
             same(P.keyRight, 1, '→'); ok(P.dragAt > 0.9 && P.dragAt < 1.1, 'a 150 px swipe: ' + P.dragAt); ok(P.dragAim >= 1, 'settled on: ' + P.dragAim);
