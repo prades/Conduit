@@ -22,8 +22,20 @@
 - **Name: GRINDSTONE** (also offered: CAVEMAW, the agent's pick; GULLET ROCK; QUARRYJAW).
 - **Open:** its species, its map utility, every number.
 
-## 3. The pyramid, the ROCK Mage
+## 3. CAPSTONE, the ROCK Mage (the pyramid)
 - **The sketch:** `../design/evolutions/rock/owner-sketch-2026-12-26-a-pyramid.jpg`: an upside-down pyramid, its flat top up and its point down, a spiral on the top, a cut crystal in one face, two curved legs, thick at the body and narrow at the foot.
+- **Its legs:** the owner: **"I like the trunk legs. It has 3 one is just in the back."** So three soft, fleshy, trunk-like legs coming out of the stone, the third at the back, hidden in the sketch. (Offered: stone tusks; jointed rock legs; arms, the pyramid floating.)
+- **The spiral on its top: "Runic etchings"** (typed). (Offered: a carved spiral that lights as it casts; a swirling pool; an eye; a fossil.)
+- **The crystal: "its power source"**: it glows and brightens as it casts, its attacks come from it. (Passed over: its eye; crystals on every side; only a gem.)
+- **Its colours: "brown, amber gem"**: the same warm brown stone as GRINDSTONE, a glowing amber crystal.
+- **How it moves: "slow and heavy"**: big calm steps like an elephant, the stone swaying a little on top.
+- **At rest: "pebbles float"**: small stones hover and turn slowly above its flat top.
+- **Everyday attack: "crystal beam"**: a short beam of light from the crystal; **Elemental**. (Passed over: a thrown rock; crystal shards; a rune under the enemy.)
+- **Second attack: "ring of stones"**, **"around itself"**: rocks rise and circle it and hit enemies that come next to it, for a few turns. Turns, cost and name open. (Passed over: a rune trap; a rockslide; a splitting beam; the ring round a friend or an enemy.)
+- **Ability: "crystal charges"**: a turn without attacking stores power and its next beam hits harder. How much, and how much it can store: open.
+- **Ultimate: "great beam"**: one huge beam from the crystal straight across the whole field. Width, cost and name open. (Passed over: flips over; a meteor; standing stones.)
+- **Name: CAPSTONE** (also offered: RUNESTONE, the agent's pick; KEYSTONE; MONOLITH).
+- **Open:** its species, its map utility, every number.
 
 ## 4. The lightning tongue, the ROCK Technician
 - **The sketch:** `../design/evolutions/rock/owner-sketch-2026-12-26-b-lightning-tongue.jpg`: a cracked, faceted boulder, a long tongue out from under its front, forked at the end; the owner's words on it: "SNAKE TOUNGE", "LIGHTNI[NG]", "ELECTRIC / ROCK".
