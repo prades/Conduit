@@ -113,9 +113,9 @@ This is the index for significant approved design and technical decisions. Detai
 - **The agent's, provisional:** the one held longest goes; the words NO USE FOR IT.
 - **Canonical:** `TACTIC-VETTING.md` (The robots' discard). **Code:** `js/circuitcards.js` `_ccDull`, `_ccStuck`. **Test:** `tests/cardbattle.js` A STUCK HAND.
 
-## DECISION: the Ultimates' and the dice colours' icons redone from game-icons.net (2026-12-26, branch `claude/friendly-thompson-w581x0`, not stamped)
+## DECISION: the Ultimates' and the dice colours' icons redone from game-icons.net (2026-12-26, branch `claude/friendly-thompson-w581x0`, build `2026-11-17vv`)
 - **Intent** (the owner, marking up a sheet of every icon): "I don't like the dice colors section. I don't like any of those"; "I don't like the ultimates. We need to redo the ultimates icons to the new look"; "The old icons for the card sets"; "It doesn't necessarily get those old icons from the cards, but it uses the same sort of free library that those were from". WHO A CARD HITS: "That one's fine", unchanged.
-- **Decided:** new symbols for both, from the cards' free library, not the cards' own. **The agent's, provisional:** each pick, the glass finish, and showing an Ultimate's on the INFO page and in the evolve room.
+- **Decided:** new symbols for both, from the cards' free library, not the cards' own. The dice's five are animals, over a set of gear ("Yes, push it with the animal dice icons"). **The agent's, provisional:** each Ultimate's symbol, the glass finish, and showing an Ultimate's on the INFO page and in the evolve room.
 - **Canonical:** `UI-STYLE.md` "The glass gems". **Code:** `js/cardicons.js`, `js/party.js`, `js/dicecore.js`, `js/unitinfo.js`, `js/evolveroom.js`. **Test:** `tests/index.js`.
 
 ## DECISION: the week's screens in one glass, with the glass gems (2026-12-25, branch `claude/friendly-thompson-w581x0`, build `2026-11-17ty`)
