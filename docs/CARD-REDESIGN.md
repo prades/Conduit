@@ -303,3 +303,31 @@ The owner, asked which element next: "Any element next just get the word". *The 
 - **The robots, the agent's, PROVISIONAL:** the Electric Carrier has CAPACITOR and CHAIN REACTION from its first stage, KINDLE from its third, LIVE FEED at its fourth, each stage as many cards as before (AMPED, ELEMENTAL SURGE, OVERCHARGE and HEAVY BLOW the fewer). While it saves, a creature that would only hold or walk plays CAPACITOR or KINDLE instead. CHAIN REACTION goes on last, never as its only card; LIVE FEED only on an attack that takes in two of yours.
 - **Measured** (8 scripted battles each of 10 rounds against the Electric Carrier's first stage, a 29-card deck, everyone too hardy to fall; a small sample). MULTIPACK saved 0.5 to 0.9 energy a round, about 4 a battle, and never let the hand run away: about 2 tactic cards played a round with it or without it. **The deck:** as rounds 1, 4, 6 and 8 began, 24, 10, 2, 0 cards, against 24, 18, 11, 2 for a deck as big with no drawing cards: dry about two rounds sooner. CHAIN REACTION landed with 2 other cards (+40%) on average.
 - **Not part of this build:** the other six elements, the other companies' traits still to come, 2nd and 4th cards, the species' habits; JOLT is still in no robot's deck (a GLITCH takes on none of your followers, so it would only burn).
+
+### 6.5 ICE: the agent's draft, for the owner's approval (the owner, 2026-12-26: "Start on the Ice cards"; nothing built)
+**The habit, decided** (§1b): it sets one card aside, frozen, outside the hand's seven, to take back on a later turn. *The word, the agent's:* **ON ICE** (FROZEN is already what happens to a creature).
+- **One card at a time**, energy or tactic. It is out of the hand, so it frees a place to draw into.
+- **It comes back by a tap**, free, from the next round on, when the hand has room.
+- **Proposed, to give waiting a point:** a tactic card that comes back costs 1 less, once.
+
+**REFUND** (KELVIN+CROSS's decided trait: if the attack lands, 1 energy spent goes back into the deck). KELVIN+CROSS makes every ICE card but BACKLASH and FROSTED GROUND, so the trait meets the element here, as MULTIPACK met ELECTRIC. *The agent's limit, to test first:* once an attack, however many of its cards are on it; nothing on a miss, a full block or a card that was free. It works on its own, no button.
+
+| Card | Cost | Proposed | What it does |
+|---|---|---|---|
+| COLD CASE | 0 | new | this attack: put a card of your hand ON ICE |
+| DEEP FREEZE | 2 | new | this attack does +25% for each round your card has been ON ICE, +75% at most; the card stays there |
+| MARK | 1 | change | its turn: the enemy is SHREDDED for 2 turns, **and put a card of your hand ON ICE** |
+| FINISH | 2 | change | double damage to an enemy under a third of its health; **if it falls, BURN the top 3 cards of their deck** |
+| BACKLASH | 1 | change | double damage if an enemy hit it this round or last (GRUDGE HEAVY's: **may be played OVERLOADED**, 2.5 times, then BURNED) |
+| PIERCE | 1 | keep, with REFUND | full damage through a BLOCK; each enemy hit is SLOWED for 1 turn |
+| SHATTER | 3 | keep, with REFUND | double damage to a SLOWED enemy, SHREDDED for 2 turns; the slow ends |
+| STALK | 1 | keep | its turn: up to 2 hexes closer; its next basic hit on that enemy +25% (no attack, so no REFUND) |
+| FROSTED GROUND | 2 | keep | RESONANCE: PERFECT BLOCK, COUNTER and ELEMENTAL BLOCK cost 1 less, both sides |
+
+- **How they play together:** MARK or COLD CASE puts SHATTER or FINISH away; the squad slows and wears the enemy down; the card comes back 1 cheaper for the kill, and an energy goes back into the deck. Or leave it there and let DEEP FREEZE grow.
+- **FINISH** is ICE's card that burns the opponent's deck (§1b), as JOLT is ELECTRIC's: it pays only on a knockout.
+- **REFUND on KELVIN+CROSS's other cards** (FOCUS, HONED EDGE, DEAD RECKONING...) comes with it, as MULTIPACK did for MOREWATT!'s.
+- **Taking back:** a card put ON ICE while you plan can be undone until the round plays out.
+- **On screen:** one frosted place beside your hand, showing the card and how many rounds it has waited. The enemy's shows only that there is one.
+- **The robots** by the same rules: the Ice Carrier now throws away cards it cannot use yet; it would put SHATTER or FINISH ON ICE until one of yours is slowed or weak.
+- **To watch:** energy that comes back is the strongest thing in these rules (§3): REFUND may return up to 3 a round, and how much longer the deck lasts is to be measured when built, a limit of 1 a round ready if it is too much. The MOLLUSK's PEARL and the energy bank also store energy: an energy card ON ICE may prove pointless beside them.
