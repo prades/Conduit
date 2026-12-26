@@ -20,11 +20,11 @@ const JOBS = [
   // model's own, up and back (pulse): the worm straightens, stretches forward and opens its mouth; ADOBE's brick slides out and its light swells; the feelers dip forward and the mounds heave.
   // None is tinted by its element (its materials are its own); ADOBE's light is painted with ordinary blending on the sheet (glowNormal). A 192 px cell:
   //   node design/evolutions/bake.js <three> img/evo dustjaw,adobe,dustfeeler 192 2.2667, then node design/evolutions/crop_sheets.js
-  // Nos. 956-958 (forms46.js): THE ROCK LINE (docs/ROCK-LINE.md §7), its three approved models. None is tinted by its element. A 192 px cell:
+  // Nos. 959-961 (forms46.js; not 956-958, which are QUILLSTONE's, forms15.js): THE ROCK LINE (docs/ROCK-LINE.md §7), its three approved models. None is tinted by its element. A 192 px cell:
   //   node design/evolutions/bake.js <three> img/evo grindstone,capstone,amberlash 192 2.2667, then node design/evolutions/crop_sheets.js
-  { id: 'grindstone', form: 956, color: '#e89a2c', idleAct: 0, action: [0, 1.0], pulse: true, brightCrystal: true },
-  { id: 'capstone', form: 957, color: '#e89a2c', idleAct: 0, action: [0, 1.0], pulse: true, brightCrystal: true, glowNormal: true },
-  { id: 'amberlash', form: 958, color: '#e89a2c', idleAct: 0, action: [0, 1.0], pulse: true, brightCrystal: true, glowNormal: true },
+  { id: 'grindstone', form: 959, color: '#e89a2c', idleAct: 0, action: [0, 1.0], pulse: true, brightCrystal: true },
+  { id: 'capstone', form: 960, color: '#e89a2c', idleAct: 0, action: [0, 1.0], pulse: true, brightCrystal: true, glowNormal: true },
+  { id: 'amberlash', form: 961, color: '#e89a2c', idleAct: 0, action: [0, 1.0], pulse: true, brightCrystal: true, glowNormal: true },
   { id: 'dustjaw', form: 952, color: '#b9925e', idleAct: 0, action: [0, 1.0], pulse: true, brightCrystal: true },
   { id: 'adobe', form: 953, color: '#b9925e', idleAct: 0, action: [0, 1.0], pulse: true, brightCrystal: true, glowNormal: true },
   { id: 'dustfeeler', form: 954, color: '#b9925e', idleAct: 0, action: [0, 1.0], pulse: true, brightCrystal: true },

@@ -79,7 +79,7 @@
 ## 7. In the test chamber (2026-12-26, build `2026-11-17vl`; Implemented)
 - **The ask** (the owner, 2026-12-26): **"Yes, put all three in the test chamber"**, then **"Just put all the cards in there, and all the creatures thusly."** Read as: the three with their everyday attacks, ROCK's own cards with them, and the chamber handing out every card and every creature of the game.
 - **Players get nothing of it.** ROCK is on the element list `unfound` (`js/config.js`): no egg, no pack, no shop, no robot, and no place on the evolve room's wheel (`js/evolveroom.js` `_erElementShown`). Only `?testchamber` makes them.
-- **The three:** Nos. 956 to 958 (`design/evolutions/forms46.js`), the approved drafts, their resting motion moving in the 3D view: GRINDSTONE's teeth turn, CAPSTONE tilts and its pebbles float, AMBERLASH's tongue flickers. GRINDSTONE chews and AMBERLASH slithers as they walk.
+- **The three:** Nos. 959 to 961 (956 to 958 until 2026-12-26: those were QUILLSTONE's, so the 3D view drew QUILLSTONE as AMBERLASH in builds `2026-11-17vl` to `vq`) (`design/evolutions/forms46.js`), the approved drafts, their resting motion moving in the 3D view: GRINDSTONE's teeth turn, CAPSTONE tilts and its pebbles float, AMBERLASH's tongue flickers. GRINDSTONE chews and AMBERLASH slithers as they walk.
 - **Their everyday attacks** (`js/elements.js` `ELEMENT_ATTACKS.rock`, `js/npc.js`, `view3d/attacks_rock.js`), no status on any ("ROCK does no status"):
 
 | Creature | Attack | Type | Damage |

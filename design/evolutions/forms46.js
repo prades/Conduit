@@ -1,10 +1,10 @@
-// ── THE ROCK LINE · Nos. 956-958 (the owner, 2026-12-26: "Yes, put all three in the test chamber"; docs/ROCK-LINE.md §7) ─────────────────────────────────────────────────────────────────
+// ── THE ROCK LINE · Nos. 959-961 (the owner, 2026-12-26: "Yes, put all three in the test chamber"; docs/ROCK-LINE.md §7) ─────────────────────────────────────────────────────────────────
 // The three ROCK forms' approved models, moved into the game's forms from their design file (design/evolutions/rock/rock-drafts.js, where the drafts, their rounds and the pictures' tool stay as
 // history), each the shape the owner approved, in blue-grey slate:
-//   956  GRINDSTONE, the ROCK BRAWLER (round 4: "GRINDSTONE: that's him"): a cave opening full of turning teeth, set a little into broken ground, one chiselled boulder for a back. Its action: it gapes.
-//   957  CAPSTONE, the ROCK MAGE (round 3: "CAPSTONE: legs A"): an upside-down pyramid on three trunk legs, runes on its top, an amber crystal in its face; at rest it "tilts side to side". Its
+//   959  GRINDSTONE, the ROCK BRAWLER (round 4: "GRINDSTONE: that's him"): a cave opening full of turning teeth, set a little into broken ground, one chiselled boulder for a back. Its action: it gapes.
+//   960  CAPSTONE, the ROCK MAGE (round 3: "CAPSTONE: legs A"): an upside-down pyramid on three trunk legs, runes on its top, an amber crystal in its face; at rest it "tilts side to side". Its
 //        action: it leans back and its crystal flares (its beam is the view's: view3d/attacks_rock.js; `gem` is where it leaves from).
-//   958  AMBERLASH, the ROCK TECHNICIAN (round 2: "AMBERLASH: shape is right"): a cracked boulder, a forked tongue of solid amber lightning, "always out". Its action: the tongue whips. (`hide`, 0 to 1:
+//   961  AMBERLASH, the ROCK TECHNICIAN (round 2: "AMBERLASH: shape is right"): a cracked boulder, a forked tongue of solid amber lightning, "always out". Its action: the tongue whips. (`hide`, 0 to 1:
 //        the tongue slipped in, "just a rock": for its ability, not built yet.)
 // FOR THE GAME (not in the drafts): what moves is fused, a mesh for each kind (GRINDSTONE's thirty teeth one draw, not thirty; the tongue's three strands one a layer), and the resting motion runs on the
 // view's clock, `ts` in seconds, as the GROUND line's does (forms44.js, THE CLOCKS); without it (the baked 2D sheets) it is the one loop, closed. A model's front is +z. Sizes, shades and timing are the
@@ -182,6 +182,6 @@ const ROCK_FORMS = (function () {
     const S = { g, core: 0.4 * (o.S || 1), hide: 0, ts: undefined, lt: 0, la: 0, update }; update(0.5, 0); return S; }
   return { grindstone, capstone, amberlash };
 })();
-fx(956, 'GRINDSTONE, the ROCK Brawler (approved 2026-12-26, round 4: "that\'s him"): a cave opening full of turning teeth, set into broken ground.', () => ROCK_FORMS.grindstone({ S: 2.0 }));
-fx(957, 'CAPSTONE, the ROCK Mage (approved 2026-12-26, round 3: "legs A"): an upside-down pyramid on three trunk legs, an amber crystal in its face.', () => ROCK_FORMS.capstone({ S: 1.95 }));
-fx(958, 'AMBERLASH, the ROCK Technician (approved 2026-12-26, round 2: "shape is right"): a cracked boulder with a forked tongue of solid amber lightning.', () => ROCK_FORMS.amberlash({ S: 1.75 }));
+fx(959, 'GRINDSTONE, the ROCK Brawler (approved 2026-12-26, round 4: "that\'s him"): a cave opening full of turning teeth, set into broken ground.', () => ROCK_FORMS.grindstone({ S: 2.0 }));
+fx(960, 'CAPSTONE, the ROCK Mage (approved 2026-12-26, round 3: "legs A"): an upside-down pyramid on three trunk legs, an amber crystal in its face.', () => ROCK_FORMS.capstone({ S: 1.95 }));
+fx(961, 'AMBERLASH, the ROCK Technician (approved 2026-12-26, round 2: "shape is right"): a cracked boulder with a forked tongue of solid amber lightning.', () => ROCK_FORMS.amberlash({ S: 1.75 }));
