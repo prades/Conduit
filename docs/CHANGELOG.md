@@ -8,7 +8,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The ask** (the owner): "After each battle, the followers' health should uh, heal up completely."
 - **Changed:** when a card battle ends, however it ends, every follower that was in it is at full health, with the green +n over each. Before, only the knocked out came back whole; one still standing kept its wounds. A burn or a poison still on one is cleared with them (*the agent's: they would tick it down from full again*).
 - **Not changed:** the card market's rating of a win (it reads the squad's health before the heal); followers that were not in the battle; the robots (their forms are made new for each battle); the 2D game; the healing bay's rules, which have little left to do now (`OPEN-QUESTIONS.md`).
-- **Tests:** `forgood` (WHOLE AGAIN, 4 checks, new). **Verified:** `forgood`, `bible`; and a battle with TOASTY in the players' game in a real browser (Chromium, iPad size), forfeited: three followers at 5/26, 7/18 and 11/18, one burning, all full as it ended and still full 200 frames after, the surrender page showing them as they were. The full run: under way at this commit. **Not verified:** an iPad.
+- **Tests:** `forgood` (WHOLE AGAIN, 4 checks, new). **Verified:** `forgood`, `bible`; and a battle with TOASTY in the players' game in a real browser (Chromium, iPad size), forfeited: three followers at 5/26, 7/18 and 11/18, one burning, all full as it ended and still full 200 frames after, the surrender page showing them as they were. **The full run** (144 suites, 15.3 min): all passing but `party`'s "a posted follower sent at a creature", the check that misses at random on main too (build `2026-11-17uw`'s note). **Not verified:** an iPad.
 
 ## 2026-12-25
 
