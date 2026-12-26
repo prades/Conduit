@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### Build `2026-11-17wy` · branch `claude/zen-cerf-3m8mq5` (merged with main's `2026-11-17wx`; first stamped `wu` and `wv`, neither on main as this) · TOXIC CARDS REDONE: DUMP AND REFILL
+### Build `2026-11-17xa` · branch `claude/zen-cerf-3m8mq5` (merged with main's `2026-11-17wx`; first stamped `wu`, `wv` and `wy`, none of them on main as this; on main, the owner, 2026-12-26: "Push it once the tests pass") · TOXIC CARDS REDONE: DUMP AND REFILL
 - **The owner:** "build Toxic", of the agent's draft (`CARD-REDESIGN.md` §6.2).
 - **DUMP:** the top card of the enemy's deck goes to their discard pile, named in the log. An empty deck loses nobody the battle.
 - **REFILL:** a Toxic card costs 1 energy more and is shuffled back into your deck. Tap the card to choose NORMAL or REFILL. Not on REAP THE ROT, BAD BATCH or MIASMA.
