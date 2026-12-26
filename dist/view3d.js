@@ -13094,107 +13094,115 @@ function _player(opts) {
 f2(811, "THE PLAYER · the runner: the black cube in chamfered armour with lit seams, a green visor with two eye slits, a vent and an antenna, walking on two piston legs.", () => _player({ kind: 'runner' }));
 f2(812, "THE PLAYER · the hover cube: the same armoured cube floating on a thruster disc with a glowing ring, side fins with jets, a halo on the floor.", () => _player({ kind: 'hover' }));
 f2(813, "THE PLAYER · the mech: the cube as a torso on two legs, with stub arms swinging as it walks.", () => _player({ kind: 'mech' }));
+const _PL = (() => { const W = 1.5, H = 1.9, D = 1.24, y0 = 1.3, mh = H * 2 / 3 - 0.06, my = y0 + H - 0.09 - mh / 2; return { W, H, D, y0, TOP: y0 + H, cy: y0 + H / 2, mh, my, F: D / 2 }; })();
+const _plMat = (c, r, m) => { const q = new T.MeshStandardMaterial({ color: new T.Color(c).convertSRGBToLinear(), roughness: r, metalness: m }); q.envMapIntensity = 0.5; return q; };
+const _plBody = _plMat('#23262d', 0.5, 0.35), _plFrame = _plMat('#3b404b', 0.42, 0.45), _plDark = _plMat('#15171c', 0.6, 0.3), _plLine = _plMat('#0a0b0e', 0.8, 0), _plWire = _plMat('#101217', 0.6, 0.2), _plGlass = _plMat('#07130d', 0.16, 0.5);
+function _plBox(w, h, d, r, e, m) {
+    const x = w / 2 - e, y = h / 2 - e, q = Math.max(0.002, r - e), P = [];
+    for (const [cx, cz, a0] of [[x - q, -y + q, -0.5], [x - q, y - q, 0], [-x + q, y - q, 0.5], [-x + q, -y + q, 1]])
+        for (let k = 0; k <= 6; k++) {
+            const a = (a0 + k / 12) * PI;
+            P.push(new T.Vector2(cx + Math.cos(a) * q, cz + Math.sin(a) * q));
+        }
+    const geo = new T.ExtrudeGeometry(new T.Shape(P), { depth: d - 2 * e, bevelEnabled: true, bevelThickness: e, bevelSize: e, bevelSegments: 4, curveSegments: 6 });
+    geo.translate(0, 0, -(d / 2 - e));
+    return new T.Mesh(geo, m);
+}
+const _PL_WIRES = [
+    { x: -0.42, z: 0.26, v: 0.3, seq: [[0.15, 1], [0.1, -1], [0.24, 1], [0.3, 0], [0.11, -1], [0.17, 1], [0.13, -1], [0.22, 0]] },
+    { x: 0.42, z: 0.26, v: 0.47, seq: [[0.26, -1], [0.22, 1], [0.12, -1], [0.38, 0], [0.12, 1], [0.12, -1], [0.3, 1], [0.16, 0]] },
+    { x: 0.03, z: -0.32, v: 0.21, seq: [[0.1, 1], [0.1, -1], [0.1, 1], [0.2, 0], [0.2, -1], [0.28, 1], [0.26, 0]] }
+];
+for (const w of _PL_WIRES) {
+    let s = 0;
+    w.at = w.seq.map(q => (s += q[0]) - q[0]);
+    w.len = s;
+}
+function _plSignal(w, u) { u = ((u % w.len) + w.len) % w.len; let i = w.at.length - 1; while (u < w.at[i])
+    i--; const a = w.seq[i][1], b = w.seq[(i + w.seq.length - 1) % w.seq.length][1], k = Math.min(1, (u - w.at[i]) / 0.02); return b + (a - b) * k; }
 function _playerHD(angry, opts) {
     opts = opts || {};
+    const { W, H, D, F, mh } = _PL, y0 = opts.y0 === undefined ? _PL.y0 : opts.y0, dy = y0 - _PL.y0, cy = _PL.cy + dy, my = _PL.my + dy, HANG = opts.hang || 0.8, CK = opts.wireScale || 1;
     const g = G(), b = G();
     g.add(b);
-    const W = 1.5, H = 1.22, D = 1.3, cy = 1.75, HANG = opts.hang || 0.5, CK = opts.cableScale || 1;
-    const eyeMat = new T.MeshBasicMaterial({ color: angry ? 0xff2222 : 0x00ff88, toneMapped: false });
-    const body = cbox(W, H, D, 0.09, _pBlack);
-    body.position.y = cy;
-    b.add(body);
-    const top = cbox(W * 0.94, 0.04, D * 0.92, 0.015, _pPanel);
-    top.position.y = cy + H / 2 + 0.005;
-    b.add(top);
-    for (const x of [-1, 1]) {
-        const rib = cbox(0.05, 0.035, D * 0.7, 0.01, _pBlack);
-        rib.position.set(x * W * 0.22, cy + H / 2 + 0.03, -0.02);
-        b.add(rib);
+    const add = (m, x, y, z) => { m.position.set(x, y, z); b.add(m); return m; };
+    add(_plBox(W, H, D, 0.17, 0.09, _plBody), 0, cy, 0);
+    const mw = W * 0.88, gw = mw - 0.24, gh = mh - 0.24, eye = new T.MeshBasicMaterial({ color: angry ? 0xff2222 : 0x00ff88, toneMapped: false });
+    add(_plBox(mw, mh, 0.12, 0.1, 0.035, _plFrame), 0, my, F + 0.03);
+    add(_plBox(gw + 0.07, gh + 0.07, 0.05, 0.08, 0.015, _plLine), 0, my, F + 0.076);
+    add(_plBox(gw, gh, 0.07, 0.07, 0.03, _plGlass), 0, my, F + 0.085);
+    for (const s of [-1, 1])
+        add(_plBox(gw * 0.27, 0.095, 0.04, 0.045, 0.018, eye), s * gw * 0.23, my + 0.02, F + 0.125).rotation.z = angry ? s * 0.35 : 0;
+    const sy = my - mh / 2 - 0.135, sx = mw / 2 - 0.25;
+    add(_plBox(0.5, 0.13, 0.06, 0.035, 0.018, _plFrame), sx, sy, F + 0.012);
+    add(_plBox(0.37, 0.03, 0.03, 0.012, 0.005, _plLine), sx, sy, F + 0.035);
+    const vy = my - 0.02;
+    add(_plBox(0.07, 0.62, 0.52, 0.03, 0.014, _plDark), W / 2 + 0.02, vy, 0.04);
+    for (let i = 0; i < 4; i++)
+        add(_plBox(0.03, 0.04, 0.4, 0.012, 0.006, M.glow), W / 2 + 0.062, vy - 0.2 + i * 0.12, 0.04);
+    add(cyl(0.06, 0.08, 0.1, _plLine, 12), W / 2 + 0.08, vy + 0.235, 0.04).rotation.z = PI / 2;
+    const N = 48, K = 7, wires = opts.wires === false ? [] : _PL_WIRES;
+    let wire = null, walk = false, ph = 0, own = false;
+    for (const w of wires)
+        add(cyl(0.11 * CK, 0.12 * CK, 0.07, _plDark, 16), w.x, y0 - 0.015, w.z);
+    if (wires.length) {
+        const n = wires.length * (N + 1) * K, I = [], geo = new T.BufferGeometry();
+        for (const a of ['position', 'normal'])
+            geo.setAttribute(a, new T.BufferAttribute(new Float32Array(n * 3), 3));
+        for (let c = 0; c < wires.length; c++)
+            for (let i = 0; i < N; i++)
+                for (let j = 0; j < K; j++) {
+                    const o = (c * (N + 1) + i) * K, j2 = (j + 1) % K;
+                    I.push(o + j, o + j2, o + K + j, o + j2, o + K + j2, o + K + j);
+                }
+        geo.setIndex(I);
+        wire = new T.Mesh(geo, _plWire);
+        wire.frustumCulled = false;
+        b.add(wire);
     }
-    const bez = cbox(W * 0.9, H * 0.82, 0.07, 0.025, _pPanel);
-    bez.position.set(0, cy - 0.01, D / 2 + 0.02);
-    b.add(bez);
-    const scr = cbox(W * 0.78, H * 0.68, 0.05, 0.02, new T.MeshStandardMaterial({ color: 0x010501, metalness: 0.85, roughness: 0.12 }));
-    scr.position.set(0, cy - 0.01, D / 2 + 0.07);
-    b.add(scr);
-    for (const s of [-1, 1]) {
-        const e = cbox(W * 0.2, 0.1, 0.04, 0.045, eyeMat);
-        e.position.set(s * W * 0.19 + (s > 0 ? 0.04 : -0.04), cy - 0.02 + (angry && s < 0 ? 0.05 : 0) - (angry && s > 0 ? 0.0 : 0), D / 2 + 0.11);
-        e.rotation.z = angry ? s * -0.35 : 0;
-        b.add(e);
+    const X = new Float32Array(N + 1), COS = [], SIN = [];
+    for (let j = 0; j < K; j++) {
+        COS.push(Math.cos(j / K * 2 * PI));
+        SIN.push(Math.sin(j / K * 2 * PI));
     }
-    for (const sx of [-1, 1])
-        for (const sy of [-1, 1]) {
-            const bo = cyl(0.03, 0.03, 0.04, _pPeg, 8);
-            bo.rotation.x = PI / 2;
-            bo.position.set(sx * W * 0.42, cy + sy * H * 0.37, D / 2 + 0.07);
-            b.add(bo);
-        }
-    for (const s of [-1, 1]) {
-        const fl = cbox(0.04, H * 0.72, D * 0.74, 0.012, _pPanel);
-        fl.position.set(s * (W / 2 + 0.005), cy, -0.04);
-        b.add(fl);
-        for (const z of [-0.18, 0.2]) {
-            const ln = cbox(0.012, H * 0.6, 0.02, 0.004, _pBlack);
-            ln.position.set(s * (W / 2 + 0.03), cy, z);
-            b.add(ln);
-        }
-    }
-    const back = cbox(W * 0.8, H * 0.7, 0.05, 0.015, _pPanel);
-    back.position.set(0, cy, -D / 2 - 0.005);
-    b.add(back);
-    const seam = cbox(W * 0.96, 0.02, 0.02, 0.006, M.glow);
-    seam.position.set(0, cy - H / 2 + 0.05, D / 2 + 0.03);
-    b.add(seam);
-    const vent = cbox(0.08, H * 0.34, D * 0.4, 0.02, _pPanel);
-    vent.position.set(W / 2 + 0.05, cy - 0.04, D * 0.12);
-    b.add(vent);
-    for (let i = 0; i < 4; i++) {
-        const sl = cbox(0.03, 0.025, D * 0.32, 0.006, M.glow);
-        sl.position.set(W / 2 + 0.1, cy - 0.17 + i * 0.1, D * 0.12);
-        b.add(sl);
-    }
-    const noz = cyl(0.06, 0.08, 0.1, _pPeg, 8);
-    noz.rotation.z = PI / 2;
-    noz.position.set(W / 2 + 0.12, cy + 0.2, D * 0.12);
-    b.add(noz);
-    const cables = [];
-    for (let t = 0; t < 4; t++) {
-        const x = (t % 2 ? 1 : -1) * W * 0.22, z = (t < 2 ? -1 : 1) * D * 0.2, ring = cyl(0.075, 0.075, 0.05, _pPanel, 8);
-        ring.position.set(x, cy - H / 2 - 0.01, z);
-        b.add(ring);
-        if ((opts.skipCables || []).includes(t))
-            continue;
-        const segs = [];
-        for (let i = 0; i < 4; i++) {
-            const s = _limb(b, (0.055 - i * 0.004) * CK, _pPeg, 6);
-            segs.push(s);
-        }
-        cables.push({ x, z, segs, t });
-    }
-    const sway = (t, walk, ph) => {
-        for (const c of cables) {
-            let p = V(c.x, cy - H / 2, c.z);
-            const n = c.segs.length, step = HANG / n;
-            for (let i = 0; i < n; i++) {
-                const k = (i + 1) / n, a = Math.sin(t * 1.6 + c.t * 1.3 + i * 0.7) * 0.09 * k + (walk ? Math.sin(ph + c.t + i * 0.5) * 0.05 * k : 0), q = V(c.x + a, p.y - step * (walk ? 0.93 : 1), c.z + (walk ? -0.16 * k + Math.sin(ph + c.t) * 0.04 * k : 0));
-                c.segs[i].set(p, q);
-                p = q;
+    const lay = t => {
+        if (!wire)
+            return;
+        const A = wire.geometry.attributes, P = A.position.array, Q = A.normal.array, step = HANG / N;
+        let n = 0;
+        wires.forEach((w, c) => {
+            for (let i = 0; i <= N; i++) {
+                const d = i * step;
+                X[i] = w.x + 0.1 * CK * Math.min(1, d / 0.12) * _plSignal(w, t * w.v - d + c * 0.37) + Math.sin(t * (0.9 + c * 0.23) + c * 1.3 + i / N * 2) * 0.04 * i / N;
             }
-        }
+            for (let i = 0; i <= N; i++) {
+                const k = i / N, tx = X[Math.min(N, i + 1)] - X[Math.max(0, i - 1)], L = Math.hypot(tx, 2 * step), nx = 2 * step / L, ny = tx / L, R = (0.052 - 0.012 * k) * CK * (i === N ? 0.3 : 1), z = w.z - (walk ? 0.24 * k * k + Math.sin(ph + c) * 0.03 * k : 0);
+                for (let j = 0; j < K; j++, n += 3) {
+                    Q[n] = nx * COS[j];
+                    Q[n + 1] = ny * COS[j];
+                    Q[n + 2] = SIN[j];
+                    P[n] = X[i] + Q[n] * R;
+                    P[n + 1] = y0 - k * HANG + Q[n + 1] * R;
+                    P[n + 2] = z + SIN[j] * R;
+                }
+            }
+        });
+        A.position.needsUpdate = A.normal.needsUpdate = true;
     };
-    sway(0, false, 0);
-    return { g, b, core: cy, update(t, act) {
-            const walk = _isWalk(act), ph = _walkPh(act);
+    lay(0);
+    return { g, b, core: cy, tick(t) { own = true; lay(t); }, update(t, act) {
+            walk = _isWalk(act);
+            ph = _walkPh(act);
             b.position.y = bob(t, 0, 0.07) + (walk ? Math.sin(ph) * 0.015 : 0);
             const lean = walk ? 0.11 : 0.0;
             b.rotation.x = lean;
             b.position.z = -Math.sin(lean) * cy;
-            sway(t, walk, ph);
+            if (!own)
+                lay(t);
         } };
 }
-f2(814, "THE PLAYER · high definition: the same black cube with its raked screen and green dash eyes, modelled: chamfered armour, bezel, bolts, a grille on the vent, four cables swaying to the floor.", () => _playerHD(false));
-f2(815, "THE PLAYER · high definition, angry: the same, with red eyes.", () => _playerHD(true));
+f2(814, "THE PLAYER · a tall upright dark grey body in one piece, its framed monitor with two green dash eyes on the top two thirds, a disk slot under it, a vent on its right flank, floating on three wires with a square wave of its own running down each.", () => _playerHD(false));
+f2(815, "THE PLAYER · angry: the same, with red eyes.", () => _playerHD(true));
 const _pGlass2 = new T.MeshStandardMaterial({ color: 0xb4d8ff, transparent: true, opacity: 0.4, metalness: 0, roughness: 0.02, depthWrite: false });
 _pGlass2.envMapIntensity = 1.8;
 const _pGlassF = new T.MeshStandardMaterial({ color: 0xb4d8ff, transparent: true, opacity: 0.42, metalness: 0, roughness: 0.04, depthWrite: false, flatShading: true });
@@ -13671,7 +13679,7 @@ function _laserRifle() {
     return { g, flash };
 }
 function _gunslinger(aim, kind) {
-    const p = _playerHD(false, { skipCables: [0, 2] }), g = p.g, b = p.b, cy = 1.75, H = 1.22;
+    const p = _playerHD(false), g = p.g, b = p.b, { cy, H } = _PL;
     const laser = kind === 'laser', gun = laser ? _laserRifle() : _machineGun();
     b.add(gun.g);
     const tR = _tentacle(b, 6, 0.12, 0.07), tF = _tentacle(b, 6, 0.12, 0.065);
@@ -13785,9 +13793,9 @@ function _shirtBand(parent, o) {
         } };
 }
 function _gambler() {
-    const p = _playerHD(false), g = p.g, b = p.b, cy = 1.75, W = 1.5, H = 1.22, D = 1.3, a = W / 2 + 0.05, bb = D / 2 + 0.05;
-    const shirt = _shirtBand(b, { phi0: 0.62, phi1: 2 * PI - 0.62, top: cy + H / 2 - 0.04, hem: cy - H / 2 - 0.16, flare: 0.07, a, b: bb, mat: _hwShirt, ru: 3, rv: 0.6 });
-    const ez = D / 2 + 0.16, ey = cy - 0.02;
+    const p = _playerHD(false), g = p.g, b = p.b, { cy, W, H, D, my, TOP, y0 } = _PL, a = W / 2 + 0.05, bb = D / 2 + 0.05;
+    const shirt = _shirtBand(b, { phi0: 0.62, phi1: 2 * PI - 0.62, top: TOP - 0.04, hem: y0 - 0.12, flare: 0.07, a, b: bb, mat: _hwShirt, ru: 3, rv: 0.9 });
+    const ez = D / 2 + 0.19, ey = my + 0.02;
     for (const s of [-1, 1]) {
         const lens = plate([[-0.3, 0.14], [0.3, 0.14], [0.27, -0.1], [0.12, -0.2], [-0.22, -0.18], [-0.31, -0.04]], 0.04, 0.012, _hwLens);
         lens.position.set(s * 0.33, ey, ez);
@@ -13815,7 +13823,7 @@ function _gambler() {
     glint.rotation.z = -0.6;
     b.add(glint);
     const cig = G();
-    cig.position.set(0.28, cy - 0.33, D / 2 + 0.12);
+    cig.position.set(0.28, my - 0.36, D / 2 + 0.12);
     cig.rotation.set(0.18, 0.45, 0);
     b.add(cig);
     const body = cyl(0.055, 0.06, 0.6, _hwCigar, 12);
@@ -13840,7 +13848,7 @@ function _gambler() {
         cig.add(q);
         puffs.push(q);
     }
-    return { g, core: cy, update(t, act) {
+    return { g, core: cy, tick: p.tick, update(t, act) {
             p.update(t, act);
             const walk = _isWalk(act), ph = _walkPh(act);
             shirt.update(t, walk, ph);
@@ -13848,12 +13856,12 @@ function _gambler() {
             puffs.forEach((q, i) => { const k = ((t * 0.35 + i / puffs.length) % 1); q.position.set(Math.sin(t + i) * 0.06 * k, 0.05 + k * 0.7, 0.68 - k * 0.1); q.scale.setScalar(0.7 + k * 1.2); });
         } };
 }
-f2(840, "THE GAMBLER · the cube still floats on its four cables, in a teal Hawaiian shirt, gold aviator sunglasses and a lit cigar. Was THE GUNSLINGER with its machine gun (until 2026-12-06).", () => _gambler());
+f2(840, "THE GAMBLER · the player's body, floating on its three wires, in a teal Hawaiian shirt, gold aviator sunglasses and a lit cigar. Was THE GUNSLINGER with its machine gun (until 2026-12-06).", () => _gambler());
 f2(844, "THE GAMBLER · as No. 840 (was THE GUNSLINGER's laser rifle, carried).", () => _gambler());
 f2(845, "THE GAMBLER · as No. 840 (was THE GUNSLINGER's laser rifle, aiming).", () => _gambler());
 f2(841, "THE GAMBLER · as No. 840 (was THE GUNSLINGER's machine gun, aiming).", () => _gambler());
 function _mech() {
-    const p = _playerHD(false, { skipCables: [0, 1, 2, 3] }), g = p.g, b = p.b, cy = 1.75;
+    const p = _playerHD(false, { wires: false, y0: 1.14 }), g = p.g, b = p.b, cy = 1.14 + _PL.H / 2;
     const add = (m, x, y, z) => { m.position.set(x, y, z); g.add(m); return m; };
     const hull = G();
     g.add(hull);
@@ -13938,18 +13946,18 @@ function _coatBand(parent, o) {
         } };
 }
 function _mutator() {
-    const p = _playerHD(false, { hang: 1.1, cableScale: 1.6 }), g = p.g, b = p.b, cy = 1.75, W = 1.5, H = 1.22, D = 1.3;
+    const p = _playerHD(false, { hang: 1.05, wireScale: 1.35 }), g = p.g, b = p.b, { cy, W, H, D, TOP, y0 } = _PL, SK = TOP - 0.46, HEM = y0 - 0.2;
     const a = W / 2 + 0.1, bb = D / 2 + 0.1;
-    const skirt = _coatBand(b, { phi0: 0.78, phi1: 2 * PI - 0.78, top: cy + 0.2, hem: 0.92, flare: 0.18, folds: 11, ripple: 0.05, a, b: bb });
-    const collar = _coatBand(b, { phi0: 1.35, phi1: 2 * PI - 1.35, top: cy + H / 2 + 0.1, hem: cy + 0.05, flare: 0.05, folds: 5, ripple: 0.02, a: a - 0.0, b: bb - 0.02, mat: _gClothDk });
+    const skirt = _coatBand(b, { phi0: 0.78, phi1: 2 * PI - 0.78, top: SK, hem: HEM, flare: 0.18, folds: 11, ripple: 0.05, a, b: bb });
+    const collar = _coatBand(b, { phi0: 1.35, phi1: 2 * PI - 1.35, top: TOP + 0.1, hem: SK - 0.15, flare: 0.05, folds: 5, ripple: 0.02, a: a - 0.0, b: bb - 0.02, mat: _gClothDk });
     for (const s of [-1, 1]) {
         const lap = plate([[0, 0], [0.34, 0.1], [0.3, -0.62], [0.06, -0.78], [0, -0.5]], 0.025, 0.004, _gCloth);
-        lap.position.set(s * (W / 2 + 0.04), cy + 0.14, D / 2 - 0.02);
+        lap.position.set(s * (W / 2 + 0.04), SK - 0.06, D / 2 - 0.02);
         lap.rotation.y = s * 0.7 + (s < 0 ? PI : 0);
         lap.scale.x = 1;
         b.add(lap);
     }
-    const at = (phi, v, off) => { const r = (skirt.radius(phi, a, bb) * (1 + 0.18 * Math.pow(v, 1.4)) + (off || 0)), y = cy + 0.2 - (cy + 0.2 - 0.92) * v; return V(r * Math.sin(phi), y, r * Math.cos(phi)); };
+    const at = (phi, v, off) => { const r = (skirt.radius(phi, a, bb) * (1 + 0.18 * Math.pow(v, 1.4)) + (off || 0)), y = SK - (SK - HEM) * v; return V(r * Math.sin(phi), y, r * Math.cos(phi)); };
     for (const [phi, v] of [[0.95, 0.5], [-0.95 + 2 * PI, 0.5]]) {
         const pk = cbox(0.28, 0.2, 0.03, 0.01, _gClothDk);
         const q = at(phi, v, 0.02);
@@ -13994,9 +14002,9 @@ function _mutator() {
         gl.position.y = 0.07;
         lens.add(gl);
     }
-    return { g, core: cy, update(t, act) { p.update(t, act); const walk = _isWalk(act), ph = _walkPh(act); skirt.update(t, walk, ph); collar.update(t, walk, ph); } };
+    return { g, core: cy, tick: p.tick, update(t, act) { p.update(t, act); const walk = _isWalk(act), ph = _walkPh(act); skirt.update(t, walk, ph); collar.update(t, walk, ph); } };
 }
-f2(843, "THE MUTATOR · a draped white lab coat (open at the front, the four tentacles hanging out under its hem, flared hem, collar, lapels, pockets, stains, a vial of mutagen) and safety goggles pushed up on the cube's brow.", () => _mutator());
+f2(843, "THE MUTATOR · a draped white lab coat (open at the front, the three wires hanging out under its hem, flared hem, collar, lapels, pockets, stains, a vial of mutagen) and safety goggles pushed up on the cube's brow.", () => _mutator());
 ;
 /* design/evolutions/forms31.js */
 const _lin31 = hex => new T.Color(hex).convertSRGBToLinear();

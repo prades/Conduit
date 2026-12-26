@@ -107,7 +107,7 @@ function _laserRifle() {
 // ── 840 / 841: THE GUNSLINGER ──
 // The gun hangs off the cube's left flank (the vent is on the right). Two of the four cables (the left pair) are its tentacles: they reach out and up round the pistol grip and the fore-grip.
 function _gunslinger(aim, kind) {
-  const p = _playerHD(false, { skipCables: [0, 2] }), g = p.g, b = p.b, cy = 1.75, H = 1.22;
+  const p = _playerHD(false), g = p.g, b = p.b, { cy, H } = _PL;   // (not in the game since the Gambler, 2026-12-06)
   const laser = kind === 'laser', gun = laser ? _laserRifle() : _machineGun(); b.add(gun.g);
   const tR = _tentacle(b, 6, 0.12, 0.07), tF = _tentacle(b, 6, 0.12, 0.065);
   const rootR = V(-0.33, cy - H / 2 - 0.02, -0.26), rootF = V(-0.33, cy - H / 2 - 0.02, 0.26);
@@ -166,9 +166,9 @@ function _shirtBand(parent, o) {
 // a teal Hawaiian shirt round its flanks and back (open down the front, the screen showing), gold aviator sunglasses with mirrored lenses over the eyes, and a lit cigar with a gold band, smoke rising.
 // No gun in any frame: the class's gear and its shots are as before (js/weapons.js); Nos. 840, 841, 844 and 845 are all this body (the aiming ones' action frames its walk, as No. 840's).
 function _gambler() {
-  const p = _playerHD(false), g = p.g, b = p.b, cy = 1.75, W = 1.5, H = 1.22, D = 1.3, a = W / 2 + 0.05, bb = D / 2 + 0.05;
-  const shirt = _shirtBand(b, { phi0: 0.62, phi1: 2 * PI - 0.62, top: cy + H / 2 - 0.04, hem: cy - H / 2 - 0.16, flare: 0.07, a, b: bb, mat: _hwShirt, ru: 3, rv: 0.6 });
-  const ez = D / 2 + 0.16, ey = cy - 0.02;
+  const p = _playerHD(false), g = p.g, b = p.b, { cy, W, H, D, my, TOP, y0 } = _PL, a = W / 2 + 0.05, bb = D / 2 + 0.05;
+  const shirt = _shirtBand(b, { phi0: 0.62, phi1: 2 * PI - 0.62, top: TOP - 0.04, hem: y0 - 0.12, flare: 0.07, a, b: bb, mat: _hwShirt, ru: 3, rv: 0.9 });
+  const ez = D / 2 + 0.19, ey = my + 0.02;
   for (const s of [-1, 1]) {
     const lens = plate([[-0.3, 0.14], [0.3, 0.14], [0.27, -0.1], [0.12, -0.2], [-0.22, -0.18], [-0.31, -0.04]], 0.04, 0.012, _hwLens); lens.position.set(s * 0.33, ey, ez); if (s < 0) lens.scale.x = -1; b.add(lens);
     const fr = plate([[-0.33, 0.17], [0.33, 0.17], [0.3, -0.13], [0.13, -0.24], [-0.25, -0.22], [-0.35, -0.05]], 0.03, 0.01, _hwFrame); fr.position.set(s * 0.33, ey, ez - 0.012); if (s < 0) fr.scale.x = -1; b.add(fr);
@@ -178,24 +178,24 @@ function _gambler() {
   }
   _put(b, cbox(0.14, 0.07, 0.05, 0.01, _hwFrame), V(0, ey + 0.1, ez + 0.02));
   const glint = new T.Mesh(new T.PlaneGeometry(0.06, 0.16), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, toneMapped: false })); glint.position.set(-0.43, ey + 0.02, ez + 0.03); glint.rotation.z = -0.6; b.add(glint);
-  const cig = G(); cig.position.set(0.28, cy - 0.33, D / 2 + 0.12); cig.rotation.set(0.18, 0.45, 0); b.add(cig);
+  const cig = G(); cig.position.set(0.28, my - 0.36, D / 2 + 0.12); cig.rotation.set(0.18, 0.45, 0); b.add(cig);
   const body = cyl(0.055, 0.06, 0.6, _hwCigar, 12); body.rotation.x = PI / 2; body.position.z = 0.3; cig.add(body);
   const band = cyl(0.064, 0.064, 0.07, _hwBand, 12); band.rotation.x = PI / 2; band.position.z = 0.12; cig.add(band);
   const ash = cyl(0.056, 0.056, 0.06, _hwAsh, 12); ash.rotation.x = PI / 2; ash.position.z = 0.62; cig.add(ash);
   const ember = cyl(0.05, 0.056, 0.02, _hwEmber, 12); ember.rotation.x = PI / 2; ember.position.z = 0.66; cig.add(ember);
   const puffs = []; for (let i = 0; i < 4; i++) { const q = new T.Mesh(new T.SphereGeometry(0.07 + i * 0.03, 10, 8), _hwSmoke); cig.add(q); puffs.push(q); }
-  return { g, core: cy, update(t, act) { p.update(t, act); const walk = _isWalk(act), ph = _walkPh(act); shirt.update(t, walk, ph);
+  return { g, core: cy, tick: p.tick, update(t, act) { p.update(t, act); const walk = _isWalk(act), ph = _walkPh(act); shirt.update(t, walk, ph);
     _hwEmber.color.setHSL(0.04, 1, 0.5 + Math.sin(t * 3) * 0.08);
     puffs.forEach((q, i) => { const k = ((t * 0.35 + i / puffs.length) % 1); q.position.set(Math.sin(t + i) * 0.06 * k, 0.05 + k * 0.7, 0.68 - k * 0.1); q.scale.setScalar(0.7 + k * 1.2); }); } };
 }
-f2(840, "THE GAMBLER · the cube still floats on its four cables, in a teal Hawaiian shirt, gold aviator sunglasses and a lit cigar. Was THE GUNSLINGER with its machine gun (until 2026-12-06).", () => _gambler());
+f2(840, "THE GAMBLER · the player's body, floating on its three wires, in a teal Hawaiian shirt, gold aviator sunglasses and a lit cigar. Was THE GUNSLINGER with its machine gun (until 2026-12-06).", () => _gambler());
 f2(844, "THE GAMBLER · as No. 840 (was THE GUNSLINGER's laser rifle, carried).", () => _gambler());
 f2(845, "THE GAMBLER · as No. 840 (was THE GUNSLINGER's laser rifle, aiming).", () => _gambler());
 f2(841, "THE GAMBLER · as No. 840 (was THE GUNSLINGER's machine gun, aiming).", () => _gambler());
 
 // ── 842: THE SPIDER MECH ──
 function _mech() {
-  const p = _playerHD(false, { skipCables: [0, 1, 2, 3] }), g = p.g, b = p.b, cy = 1.75;
+  const p = _playerHD(false, { wires: false, y0: 1.14 }), g = p.g, b = p.b, cy = 1.14 + _PL.H / 2;   // (seated: lower than it floats)
   const add = (m, x, y, z) => { m.position.set(x, y, z); g.add(m); return m; };
   const hull = G(); g.add(hull);
   const hadd = (m, x, y, z) => { m.position.set(x, y, z); hull.add(m); return m; };
@@ -248,14 +248,14 @@ function _coatBand(parent, o) {
     geo.attributes.position.needsUpdate = true; geo.computeVertexNormals(); } };
 }
 function _mutator() {
-  const p = _playerHD(false, { hang: 1.1, cableScale: 1.6 }), g = p.g, b = p.b, cy = 1.75, W = 1.5, H = 1.22, D = 1.3;
+  const p = _playerHD(false, { hang: 1.05, wireScale: 1.35 }), g = p.g, b = p.b, { cy, W, H, D, TOP, y0 } = _PL, SK = TOP - 0.46, HEM = y0 - 0.2;   // (SK, HEM: the skirt's top and hem)
   const a = W / 2 + 0.1, bb = D / 2 + 0.1;
-  const skirt = _coatBand(b, { phi0: 0.78, phi1: 2 * PI - 0.78, top: cy + 0.2, hem: 0.92, flare: 0.18, folds: 11, ripple: 0.05, a, b: bb });
-  const collar = _coatBand(b, { phi0: 1.35, phi1: 2 * PI - 1.35, top: cy + H / 2 + 0.1, hem: cy + 0.05, flare: 0.05, folds: 5, ripple: 0.02, a: a - 0.0, b: bb - 0.02, mat: _gClothDk });
+  const skirt = _coatBand(b, { phi0: 0.78, phi1: 2 * PI - 0.78, top: SK, hem: HEM, flare: 0.18, folds: 11, ripple: 0.05, a, b: bb });
+  const collar = _coatBand(b, { phi0: 1.35, phi1: 2 * PI - 1.35, top: TOP + 0.1, hem: SK - 0.15, flare: 0.05, folds: 5, ripple: 0.02, a: a - 0.0, b: bb - 0.02, mat: _gClothDk });
   // the front edges of the coat: a lapel on each side, turned back from the cube's front corners
-  for (const s of [-1, 1]) { const lap = plate([[0, 0], [0.34, 0.1], [0.3, -0.62], [0.06, -0.78], [0, -0.5]], 0.025, 0.004, _gCloth); lap.position.set(s * (W / 2 + 0.04), cy + 0.14, D / 2 - 0.02); lap.rotation.y = s * 0.7 + (s < 0 ? PI : 0); lap.scale.x = 1; b.add(lap); }
+  for (const s of [-1, 1]) { const lap = plate([[0, 0], [0.34, 0.1], [0.3, -0.62], [0.06, -0.78], [0, -0.5]], 0.025, 0.004, _gCloth); lap.position.set(s * (W / 2 + 0.04), SK - 0.06, D / 2 - 0.02); lap.rotation.y = s * 0.7 + (s < 0 ? PI : 0); lap.scale.x = 1; b.add(lap); }
   // pockets, stains and the vial of mutagen
-  const at = (phi, v, off) => { const r = (skirt.radius(phi, a, bb) * (1 + 0.18 * Math.pow(v, 1.4)) + (off || 0)), y = cy + 0.2 - (cy + 0.2 - 0.92) * v; return V(r * Math.sin(phi), y, r * Math.cos(phi)); };
+  const at = (phi, v, off) => { const r = (skirt.radius(phi, a, bb) * (1 + 0.18 * Math.pow(v, 1.4)) + (off || 0)), y = SK - (SK - HEM) * v; return V(r * Math.sin(phi), y, r * Math.cos(phi)); };
   for (const [phi, v] of [[0.95, 0.5], [-0.95 + 2 * PI, 0.5]]) { const pk = cbox(0.28, 0.2, 0.03, 0.01, _gClothDk); const q = at(phi, v, 0.02); pk.position.copy(q); pk.rotation.y = phi; b.add(pk); }
   { const q = at(2 * PI - 0.95, 0.4, 0.05); const vial = cyl(0.04, 0.04, 0.26, _gVial, 8); vial.position.set(q.x, q.y + 0.17, q.z); vial.rotation.y = 0; b.add(vial); const gl = cyl(0.05, 0.05, 0.28, _pGlass, 8); gl.position.copy(vial.position); b.add(gl); }
   for (const [phi, v, r] of [[0.98, 0.78, 0.09], [2 * PI - 1.2, 0.62, 0.07], [PI + 0.5, 0.7, 0.1]]) { const st = new T.Mesh(new T.CircleGeometry(r, 9), _gStain), q = at(phi, v, 0.02); st.position.copy(q); st.rotation.y = phi; b.add(st); }
@@ -270,6 +270,6 @@ function _mutator() {
     const fr = cyl(0.19, 0.2, 0.13, _gGunDk, 14); lens.add(fr); const rim = torus(0.17, 0.02, _gBrass, 14); rim.rotation.x = PI / 2; rim.position.y = 0.07; lens.add(rim);
     const gl = cyl(0.15, 0.15, 0.02, _gLens, 14); gl.position.y = 0.07; lens.add(gl);
   }
-  return { g, core: cy, update(t, act) { p.update(t, act); const walk = _isWalk(act), ph = _walkPh(act); skirt.update(t, walk, ph); collar.update(t, walk, ph); } };
+  return { g, core: cy, tick: p.tick, update(t, act) { p.update(t, act); const walk = _isWalk(act), ph = _walkPh(act); skirt.update(t, walk, ph); collar.update(t, walk, ph); } };
 }
-f2(843, "THE MUTATOR · a draped white lab coat (open at the front, the four tentacles hanging out under its hem, flared hem, collar, lapels, pockets, stains, a vial of mutagen) and safety goggles pushed up on the cube's brow.", () => _mutator());
+f2(843, "THE MUTATOR · a draped white lab coat (open at the front, the three wires hanging out under its hem, flared hem, collar, lapels, pockets, stains, a vial of mutagen) and safety goggles pushed up on the cube's brow.", () => _mutator());
