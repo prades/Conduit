@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17wz` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17wx`; not on main) · NO DICE IN THE TUTORIAL'S FIRST BATTLE
+- **The owner:** "Keep the dice out of tutorial battle 1".
+- **Built:** no die rolls, for you or for Toasty's egg, in the Circuit's tutorial's first battle (rounds 3 and 5 rolled as in any battle, the roll's show coming up in the energy lesson before the Crystal had spoken of the dice). The first roll is battle 2's round 3, with the Crystal's dice lesson. `FACILITY-CIRCUIT.md` §0.T.
+- **Verified:** `circuittutorial` (49 checks); in a real browser, battle 1 played to round 5: no roll's show, no face on either creature, no error. **Not verified:** on an iPad; by a person.
+
 ### Build `2026-11-17wx` · branch `claude/element-chart` (over main's `2026-11-17ww`) · PHASE FIELD'S OWN CARD PICTURE
 - **The ask** (the owner): "Draw the PHASE FIELD card and show me first"; shown it by itself and in the frame: "Push it good".
 - **Changed:** GOO PROXY's PHASE FIELD card has its own picture (`img/cards/attack/gooproxy_phase_field.png`, `js/cardbattle.js` `CARD_BATTLE_ART`; `ATTACK-CARD-ART.md`): the seven hexes of its field lit on the floor in the ring of crystals, two of its little ones pouring light on them. It borrowed PHASE SWAP's, which keeps its own. A look only.

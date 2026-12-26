@@ -400,6 +400,10 @@ function circuitTutorialDeckComing() { return circuitTutorialOn(); }   // (js/de
 // 2026-12-05: "the robot speaks only in beeps and short readouts"): while the tutorial is on, its two Carriers say none of their own lines (walked up to, challenged, beaten, winning, the energy
 // card's). Walked up to, each still asks, with its readout (lessons.beeps.ask, THE AGENT'S, PROVISIONAL: the Crystal says Toasty is "flashing READY on his screen") over TAP TO FIGHT, so the
 // match can be begun. NOT silenced: the Carriers' egg lines (lines.gift, approved word for word 2026-12-12: they hold the choice of class).
+// NO DICE IN THE TUTORIAL'S FIRST BATTLE (the owner, 2026-12-26, told that every die rolled in round 3 of battle 1, in the energy lesson's round, before the Crystal had spoken of the dice:
+// "Keep the dice out of tutorial battle 1"): no die rolls for either side in Toasty's lesson match (js/cardbattle.js _cbDiceRound; its opening roll was out already); the first roll you see is
+// battle 2's round 3, the Crystal's dice lesson
+function circuitTutorialNoDice() { const L = _ct.lesson; return !!L && L.match === "carrier"; }
 function circuitTutorialQuiet(r) { if (!r || !circuitTutorialOn()) return false; const M = CIRCUIT_TUTORIAL.matches; return r.id === M.carrier.robot || r.id === M.next.robot; }
 function circuitTutorialQuietAsk(r) { return _ctLX().beeps.ask || ""; }
 function _ctMatch(beat) { const M = CIRCUIT_TUTORIAL.matches; return beat === "carrier" ? M.carrier : beat === "next" ? M.next : null; }

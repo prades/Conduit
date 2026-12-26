@@ -222,6 +222,7 @@ function _cbDiceRound() {
     diceBattleRound(_cb.round); if (_cb.round === 1) { _cb.diceOpen = null; const yours = _cbSquad(), near = a => Math.min(...yours.map(f => Math.hypot(f.x - a.x, f.y - a.y))), foes = (_cb.foes || []).filter(a => _cbFoeOk(a) && !a.showcaseDummy);
         if (_cbDiceOpenOk() && foes.length && yours.length) { const a = foes.slice().sort((p, q) => near(p) - near(q))[0], face = diceRoll(a, false); if (face && typeof diceRollShow === "function") diceRollShow([[a, face]]); } }
     if (!diceScheduledRound(_cb.round)) return;
+    if (typeof circuitTutorialNoDice === "function" && circuitTutorialNoDice()) return;   // (THE CIRCUIT'S TUTORIAL: no die rolls in its first battle, js/circuittutorial.js; the owner, 2026-12-26)
     const up = L => L.filter(u => u && !u.dead && u.health > 0), mine = up(_cbSquad()), theirs = up(_cb.foes || []);
     const rolled = diceRollAll(mine.concat(theirs));   // public, both sides
     diceLinkAll(mine); diceLinkAll(theirs);   // (THE COLOUR LINK: each side's own)
