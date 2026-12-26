@@ -184,9 +184,11 @@ The look and the species are **answered** and built. **Open:**
 3. **Beside WIRETAP,** who sells the true odds and tips on the holders: what do HIT and STAND never tell you, so his booth is still worth the shards?
 4. **Their lines** (the argument you walk in on, HIT's and STAND's ways of talking) wait for a character interview.
 
-## ELECTRIC's cards, DRAW and MULTIPACK (2026-12-26, a draft; `CARD-REDESIGN.md` §6.4)
-1. **The list** (LIVE FEED and CHAIN REACTION new; KINDLE, CAPACITOR, ATTUNE and JOLT changed; AFFINITY cut): build it, or change what?
-2. **MULTIPACK** on Electric cards now, the second in a round 1 less: right?
+## ELECTRIC's cards, DRAW and MULTIPACK (2026-12-26, build `2026-11-17xk`; `CARD-REDESIGN.md` §6.4)
+~~The list; MULTIPACK on Electric cards now.~~ **Answered 2026-12-26: "build Electric".** To see in play:
+1. **The deck runs dry** about two rounds sooner (around round 6 or 7): the right price for drawing, or too soon?
+2. **CHAIN REACTION** at +20% a card lands at about +40%: worth its 2 energy?
+3. **JOLT** at 3 energy: still worth a turn against one or two enemies?
 
 ## WATER's cards and RECYCLE (2026-12-26, build `2026-11-17xf`; `CARD-REDESIGN.md` §6.3)
 ~~The list; WASH AWAY once a battle.~~ **Answered 2026-12-26: "Build water."** To see in play:

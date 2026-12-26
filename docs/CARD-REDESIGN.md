@@ -1,6 +1,6 @@
 # The card redesign: brands, elements and species around the deck and the discard pile
 
-**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`) and WATER (§6.3, `2026-11-17xf`); nothing else. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
+**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`), WATER (§6.3, `2026-11-17xf`) and ELECTRIC with MULTIPACK (§6.4, `2026-11-17xk`); nothing else. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
 
 ## 1. The ask (the owner, 2026-12-26)
 "we're going to redo the cards, but at first I want to iron down some of the new types of mechanics [...] So one, there's the new brand feature. 2, there is the idea of redrawing cards, and from your graveyard, and also the fact that there's a limited amount of energy in your deck. So I want to explore some new features like recycling your cards, whether it be energy or tactic or otherwise cards, and also explore the brands a little bit further, and I want to redesign the cards around this concept. And do this under the framework of, or the understanding that each of these elements has and all these species have influence and work with the deck system and the discard."
@@ -261,7 +261,7 @@ The owner, asked which element next: "Any element next just get the word". *The 
 - **Measured** (5 battles each of 12 scripted rounds against SUDS's first stage, a 26-card deck, everyone too hardy to fall; a small sample). Your deck as rounds 1, 5, 8, 10 and 12 began: about 21, 12, 5, 2, 0 cards with no recycling; 21, 13, 10, 7, 5 with two SPRING TIDE and a WASH AWAY. HIGH WATER, the same rounds: +60, +37, +16, +5, +0% against +60, +40, +30, +22, +14%. So in a fight of six or seven rounds RECYCLE changes little; it tells from round 8. SUDS's own 20-card deck is out by round 6 or 7; he played SPRING TIDE in 8 battles of 10, in round 5 or 6.
 - **Not part of this build:** the other seven elements, ELSEWHERE's trait, 2nd and 4th cards, the species' habits; TIDAL SURGE is not in SUDS's deck (a robot cannot play it, as before).
 
-### 6.4 ELECTRIC: the agent's draft, for the owner's approval (the owner, 2026-12-26: "Start on the Electric cards"; nothing built)
+### 6.4 ELECTRIC (the owner, 2026-12-26: "Start on the Electric cards", then "build Electric", of the agent's draft below, the cut of AFFINITY included; **Implemented**, build `2026-11-17xk`)
 **The habit, decided** (§1b): it draws extra cards; its deck runs out sooner. **DRAW** takes the top card of your deck, energy or tactic, into your hand; what does not fit in the hand's seven stays on the deck.
 **MULTIPACK** (MOREWATT!'s decided trait: the second of its cards in a round costs 1 less). MOREWATT! makes every Electric card but SIGHTLINE, so the trait meets the element here, as OVERLOAD met FIRE and REFILL met TOXIC. It works on its own, no button: more cards drawn, more played, the second one cheaper.
 
@@ -290,4 +290,16 @@ The owner, asked which element next: "Any element next just get the word". *The 
 - **CHAIN REACTION** counts the whole round's cards as the round plays out, before or after it in your plan.
 - **JOLT** is ELECTRIC's card that burns the opponent's deck (§1b), as FLASHPOINT and CRUSHING TIDE are FIRE's and WATER's, at their price.
 - **The robots** by the same rules: the Electric Carrier saves for two rounds and surges on the third, many cards at once, which suits MULTIPACK and CHAIN REACTION.
-- **To watch:** MULTIPACK makes a second 1-energy card free every round; a full hand (seven) wastes no card but stops the drawing; how much sooner the deck runs dry is to be measured when built.
+- **To watch:** MULTIPACK makes a second 1-energy card free every round; a full hand (seven) wastes no card but stops the drawing.
+
+**As built** (`js/cardburn.js` DRAW, MULTIPACK; `js/cardbattle.js`, `js/circuitcards.js`; `tests/draw.js`). *The agent's, where the list did not say:*
+- **MULTIPACK** counts every MOREWATT! card, a TEAM card too (POWER SHARE, OVERCLOCK, OVERDRAFT), whichever follower plays it. The second only, not the third; a FREE card counts as a card played, and a free second one uses it up. While it is on, the cards in your hand show the lower price and MULTIPACK −1; it is the first of the companies' traits to change a rule.
+- **The first one taken back:** the other is no longer the second, so the 1 energy it was spared is paid then, and the game says so; with nothing to pay it, the first stays and says why.
+- **DRAW:** the log names your cards; for a robot it says only how many, as its hand is hidden.
+- **CHAIN REACTION** counts TEAM cards too; its pop-out says what it is worth now. **ATTUNE** draws once an attack, however many it hits; **LIVE FEED** once for each enemy, not for each blow.
+- **JOLT** at 3 energy asks 1 ELECTRIC among them and is a PRECISION card, as every card of 3; CAPACITOR at 1 is UNREFINED (rarity goes by cost).
+- **AFFINITY** is out: a save's copies are paid back in shards, as ADRENALINE's were.
+- **MOREWATT!** makes the two new cards, each with a 3D picture: a television dealing cards from its slot, batteries falling like dominoes.
+- **The robots, the agent's, PROVISIONAL:** the Electric Carrier has CAPACITOR and CHAIN REACTION from its first stage, KINDLE from its third, LIVE FEED at its fourth, each stage as many cards as before (AMPED, ELEMENTAL SURGE, OVERCHARGE and HEAVY BLOW the fewer). While it saves, a creature that would only hold or walk plays CAPACITOR or KINDLE instead. CHAIN REACTION goes on last, never as its only card; LIVE FEED only on an attack that takes in two of yours.
+- **Measured** (8 scripted battles each of 10 rounds against the Electric Carrier's first stage, a 29-card deck, everyone too hardy to fall; a small sample). MULTIPACK saved 0.5 to 0.9 energy a round, about 4 a battle, and never let the hand run away: about 2 tactic cards played a round with it or without it. **The deck:** as rounds 1, 4, 6 and 8 began, 24, 10, 2, 0 cards, against 24, 18, 11, 2 for a deck as big with no drawing cards: dry about two rounds sooner. CHAIN REACTION landed with 2 other cards (+40%) on average.
+- **Not part of this build:** the other six elements, the other companies' traits still to come, 2nd and 4th cards, the species' habits; JOLT is still in no robot's deck (a GLITCH takes on none of your followers, so it would only burn).

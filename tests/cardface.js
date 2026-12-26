@@ -107,14 +107,14 @@ const SAMPLES = {
         same(run(`cardShapeSays({ evolved: 'quillstone', role: 'sniper', element: 'fire' }, 'move', 'ember_slash')`), 'Each enemy hit: 60% of its basic hit. PUSH 1 hex aside. It ends past them.', 'past the pop-up card\'s 82 letters, its effect alone');
     });
     check('every tactic card a run can own (67: 68 with BLOCK till it was no card, 2026-12-11; the seven RESONANCE cards and the two TEAM cards, 2026-12-07; BACKLASH, 2026-12-11) has its face: a type, the words in the face\'s markup, a target and a shape the face draws; WHO said once; its symbol', () => {
-        const ids = Object.keys(REAL); same(ids.length, 106, 'how many (SPRING TIDE and HIGH WATER in, 2026-12-26; EXPIRATION DATE and BAD BATCH in, 2026-12-26; FEED THE FIRE and NOTHING LEFT TO LOSE in, ADRENALINE out, 2026-12-26; TEMPER the dice card, 2026-12-24; the pros/cons set\'s 19, 2026-12-22; DEAD MAN\'S SWITCH a trick card, 2026-12-20; REFRESH, 2026-12-13; the Dec 9-10 set\'s ten more, 2026-12-11; the casino\'s four banned cards, 2026-12-19)');
+        const ids = Object.keys(REAL); same(ids.length, 107, 'how many (LIVE FEED and CHAIN REACTION in, AFFINITY out, 2026-12-26; SPRING TIDE and HIGH WATER in, 2026-12-26; EXPIRATION DATE and BAD BATCH in, 2026-12-26; FEED THE FIRE and NOTHING LEFT TO LOSE in, ADRENALINE out, 2026-12-26; TEMPER the dice card, 2026-12-24; the pros/cons set\'s 19, 2026-12-22; DEAD MAN\'S SWITCH a trick card, 2026-12-20; REFRESH, 2026-12-13; the Dec 9-10 set\'s ten more, 2026-12-11; the casino\'s four banned cards, 2026-12-19)');
         const shapes = J('Object.keys(CARD_FACE_SHAPES)'), bad = [];
         for (const k of ids) { const m = REAL[k]; if (!m.type || !m.fx || !m.target || shapes.indexOf(m.shape) < 0 || !m.who || !m.sym || !(m.rarity >= 1)) bad.push(k); }
         same(bad.join(), '', 'cards missing a part of the face');
         same(J(`tacticIds().filter(id => !run_has(id))`.replace('run_has(id)', 'cardIconHas(id)')).join(), '', 'each has its symbol');
     });
-    check('the words: every [[KEYWORD]] one the face colours (a status, an element, PUSH, PULL, BLOCK, DUMP, RECYCLE, BURN), the markup closed; a MODIFY card leads with the attack it is on (or the enemy it pays off on), a block card with the block (2026-12-11); the plain words (`fx`) the same without the markup (and a foot of its own after them)', () => {
-        const known = J('Object.keys(CARD_FACE_STATUS)').concat(['PUSH', 'PULL', 'BLOCK', 'DUMP', 'RECYCLE', 'BURN', 'BURNED']).concat(J('ELEMENTS.map(e => e.id.toUpperCase())')), bad = [];
+    check('the words: every [[KEYWORD]] one the face colours (a status, an element, PUSH, PULL, BLOCK, DUMP, RECYCLE, DRAW, BURN), the markup closed; a MODIFY card leads with the attack it is on (or the enemy it pays off on), a block card with the block (2026-12-11); the plain words (`fx`) the same without the markup (and a foot of its own after them)', () => {
+        const known = J('Object.keys(CARD_FACE_STATUS)').concat(['PUSH', 'PULL', 'BLOCK', 'DUMP', 'RECYCLE', 'DRAW', 'BURN', 'BURNED']).concat(J('ELEMENTS.map(e => e.id.toUpperCase())')), bad = [];
         for (const k in REAL) { const t = REAL[k].fx; for (const w of (t.match(/\[\[([^\]]+)\]\]/g) || [])) if (known.indexOf(w.slice(2, -2)) < 0) bad.push(k + ' ' + w);
             const left = t.replace(/\[\[[^\]]+\]\]/g, '').replace(/\{\{[^}]+\}\}/g, '').replace(/<<.+?>>/g, ''); if (/[\[\]{}<>]/.test(left)) bad.push(k + ' unclosed'); }
         same(bad.join(' / '), '', 'words the face would not colour, or markup left open');

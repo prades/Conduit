@@ -4,6 +4,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17xk` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17xh`; not on main) · ELECTRIC CARDS REDONE: DRAW AND MULTIPACK
+- **The owner:** "build Electric", of the agent's draft (`CARD-REDESIGN.md` §6.4).
+- **DRAW:** the top card of your deck, energy or tactic, into your hand; what the hand has no room for stays in the deck. KINDLE draws 1, CAPACITOR 3 (1 energy, was 3; it gave 2 energy); both at once, so not taken back. ATTUNE draws 1 when it hits; LIVE FEED (new) 1 for each enemy hit, 3 at most.
+- **MULTIPACK:** the second MOREWATT! card you play in a round costs 1 less, on its own; the cards in your hand say so while it is on.
+- **JOLT** costs 3 (was 2) and burns the top card of the enemy's deck for each enemy it catches. **CHAIN REACTION** (new, 2 energy): +20% for each other tactic card you play that round, +80% at most. **AFFINITY** is out; copies you own are paid back in shards.
+- **The Electric Carrier** plays by the same rules, with the new cards in its decks.
+- `js/cardburn.js`, `js/cardbattle.js`, `js/circuitcards.js`, `js/cardfan.js`, `js/cardinfo.js`, `js/decks.js`, `js/cardmakers.js`, `js/effectmarks.js`, `js/cardicons.js`, two pictures in `img/goods/`; `tests/draw.js` (new).
+- **Verified:** `tests/draw.js` and the suites it touches; the hand and the pop-outs looked at in a browser at 1180×820 and 820×1180; the measurements in §6.4. FULLRUN **Not verified:** on a real iPad.
+
 ### Build `2026-11-17xg` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17xf`; on main, the owner, 2026-12-26: "Push it once the tests pass") · NO HIDDEN DODGE, AND THE ENEMY'S DISCARD PILE COUNTED
 - **The owner:** "Yeah, I shouldn't have a secret dodge. Yeah, take it out. Yeah, you could show how many are in the enemy discard pile."
 - **The dodge:** for 45 frames after its own basic attack, a Toxic Brawler or Technician (SEEPER, BLIGHT SPIDER), on either side, made 75% of the hits on it miss, and nothing said so. Gone, in every kind of fight; it still turns see-through for a moment, a look only. So both are easier to hurt than they were.
