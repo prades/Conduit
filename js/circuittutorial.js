@@ -99,7 +99,9 @@ const CIRCUIT_TUTORIAL = {
             freeNoUndo: "Move, attack, energy. That's a match! Finish it!",   // (where lesson 7 is not taught, off the uniform screen or with no hex to move to: no "clean save" to speak of; the agent's cut of the approved line)
             // THE REDESIGN, BATTLE 2 (the owner, 2026-12-26: "Looks good"; FACILITY-CIRCUIT.md 0.T, lessons 9 to 16): a goal each time, nothing refused
             plan: "Two followers, two orders. Pick one, give it a card; pick the other, give it a card. Then END TURN and watch them go.",
-            lent: "A gift for the show: a few cards from my own sleeve. See MODIFY in your hand? Drop one on an attack and it hits like it means it.",
+            // (lesson 10's line till JAB changed, approved 2026-12-26: "A gift for the show: a few cards from my own sleeve. See MODIFY in your hand? Drop one on an attack and it hits like it
+            // means it." SUPERSEDED: JAB is an ACT TWICE card now, the owner's the same day, and "three cards is enough": the lesson shows JAB. The line below THE AGENT'S, PROVISIONAL, to approve)
+            lent: "A gift for the show: a few cards from my own sleeve, yours to keep! See JAB in your hand? Drop it on a follower: two orders this round, each attack at half power.",
             sets: "Crowded hand? Tap a name above your cards, ATTACKS, MODIFY, ENERGY, and it shows only those. Tap again for all of them.",
             bank: "Full hand, nowhere to draw? Drag an energy card onto the bank on your tile. It waits there, it still pays, and your hand has room again.",
             dice: "Round three! Every creature rolls its die. Open your follower's card and tap DIE: that's what the roll gives it, until the next one.",
@@ -108,7 +110,7 @@ const CIRCUIT_TUTORIAL = {
         },
         hints: { pick: "TAP YOUR FOLLOWER", move: "DRAG MOVE ONTO A LIT HEX · END TURN", attack: "DRAG {BASIC} ONTO THE EGG", undoMove: "DRAG MOVE ONTO A LIT HEX", undo: "TAKE IT BACK: TAP UNDO", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "NOW DRAG {SECOND} ONTO THE EGG",
             plan: "AN ORDER FOR EACH FOLLOWER · END TURN", wait: "PLAN YOUR TURN · AN ORDER FOR EACH",
-            lent: "DROP A MODIFY CARD ON AN ATTACK", sets: "TAP A NAME ABOVE YOUR HAND", bank: "DRAG ENERGY ONTO YOUR BANK", dice: "OPEN ITS CARD · TAP DIE",
+            lent: "DROP JAB ON A FOLLOWER", sets: "TAP A NAME ABOVE YOUR HAND", bank: "DRAG ENERGY ONTO YOUR BANK", dice: "OPEN ITS CARD · TAP DIE",
             finish: "KNOCK OUT THE EGGS" },   // (finish: it said TOASTY'S EGGS in the ice Carrier's match too)
         beeps: { ask: "READY", start: "READY · CHALLENGER DETECTED", evolve: "◆ ENERGY · EVOLVE", lost: "0:00 · I'M DONE" },   // (WHIRR · FULL POWER, BEEP? and ...BEEP? went with the freeze and the coaching, 2026-12-12)
         refuse: "\u25c6 FIRST: ",   // (an order the lesson does not want this turn: the banner says so, with the step's hint)
@@ -662,7 +664,7 @@ function _ctLNext(L) {
 // BATTLE 2'S GOALS (the redesign): the one to teach now, the ones that cannot be met now passed over; whether one is still to come (THE DICE's, before its round)
 function _ctLGoalCan(k) {
     try {
-        if (k === "lent") return typeof cardBattleCards === "function" && _ctLSquad().some(f => cardBattleCards(f).some(c => c.kind === "chance" && c.ready && typeof tacticDef === "function" && (tacticDef(c.id) || {}).attack));
+        if (k === "lent") return typeof cardBattleCards === "function" && _ctLSquad().some(f => cardBattleCards(f).some(c => c.kind === "chance" && c.ready && _ctLJab(c.id)));   // (JAB in your hand, and a follower it can be played on)
         if (k === "sets") return typeof uniformOn === "function" && uniformOn() && typeof _cb !== "undefined" && !!_cb.tc && !!_cb.en && (function () { const S = {}; for (const id of _cb.tc.hand) if (id !== "shuffle") S[typeof tacticType === "function" ? tacticType(id) : "other"] = 1; if (_cb.en.hand.length || _ctLEnergyCan()) S.energy = 1; return Object.keys(S).length > 1; })();   /* (the uniform screen, and two sets in the hand at least, one alone having no name over it: its energy counted when the deck can give one, _ctLGoalSet) */
         if (k === "bank") { const S = typeof cardBattleStore === "function" ? cardBattleStore() : null; return !!S && S.on && S.room > 0 && (cardBattleEnergyHand().length > 0 || _ctLEnergyCan()); }   /* (the bank with room, and an energy card in the hand or one the deck can give: _ctLGoalSet) */
         if (k === "dice") return typeof CARD_BATTLE !== "undefined" && CARD_BATTLE.dice !== false && typeof DICE_BATTLE !== "undefined" && typeof _cb !== "undefined" && _cb.round === DICE_BATTLE.firstRollRound && typeof diceStateOf === "function" && _ctLSquad().some(f => { const D = diceStateOf(f); return !!D && D.faces && D.faces.length > 0; });
@@ -686,7 +688,8 @@ function _ctLGoalDone(k) {
     const L = _ct.lesson; if (!L || L.match !== "next" || L.cur !== k || L.released) return false;
     _ctLDone(k); L.cur = null; const g = _ctLGoal(L); if (g) { if (typeof dialogueDismiss === "function") dialogueDismiss("ctut:lesson");   /* (the line of the goal met goes: the next one's comes) */ _ctLGoalSet(L, g, true); } else _ctLHint(""); return true;
 }
-function circuitTutorialLessonTactic(id, f) { if (typeof tacticType === "function" && tacticType(id) === "modify") _ctLGoalDone("lent"); }   // a tactic card placed (js/cardbattle.js _cbTcPlace): lesson 10
+function _ctLJab(id) { return typeof tacticDef === "function" && (tacticDef(id) || {}).half > 0; }   // (the starter pack's JAB: lesson 10's card)
+function circuitTutorialLessonTactic(id, f) { if (_ctLJab(id)) _ctLGoalDone("lent"); }   // a tactic card placed (js/cardbattle.js _cbTcPlace): lesson 10
 function circuitTutorialLessonSet(key) { if (key) _ctLGoalDone("sets"); }   // a set of the hand opened (js/battleui.js uniHandSet): lesson 11
 function circuitTutorialLessonStored(el) { _ctLGoalDone("bank"); }   // an energy card stored (js/cardbattle.js cardBattleStoreIn): lesson 12
 function circuitTutorialLessonDie() { _ctLGoalDone("dice"); }   // its card opened anew, or DIE tapped on it: lesson 14
@@ -739,7 +742,7 @@ function _ctLFinish(L) { L.released = true; _ctLSay("finish"); _ctLHint("finish"
 function _ctLLentPay() { _ctLLentSure(); }
 // lesson 10 needs a MODIFY card for an attack in your opening hand: if the deal brought none, one of the deck's is changed for another card of the hand (the agent's, PROVISIONAL)
 function _ctLLentSure() {
-    try { const T = _cb.tc, atk = id => typeof tacticDef === "function" && !!(tacticDef(id) || {}).attack; if (!T || !T.hand || T.hand.some(atk)) return;
+    try { const T = _cb.tc, atk = id => _ctLJab(id); if (!T || !T.hand || T.hand.some(atk)) return;
         const j = T.pool.findIndex(atk), i = T.hand.findIndex(id => id !== "shuffle" && !atk(id)); if (j < 0 || i < 0) return; const a = T.hand[i]; T.hand[i] = T.pool[j]; T.pool[j] = a; if (typeof _cbRefresh === "function") _cbRefresh(); } catch (e) {}
 }
 function _ctLCan(want) {   // can the step's card be played by one of yours now?

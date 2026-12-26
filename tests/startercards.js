@@ -1,6 +1,7 @@
 // THE STARTER CARDS AND THE STARTER PACK (the owner, 2026-12-26: "the beginning decks have [weak] cards that the tutorial can use to teach you everything and you keep those cards you have to upgrade
 // to upgrade your decks"; "Three plain cards"; "Cheap brand, newer Chinese": DOUBLE EIGHT; docs/FACILITY-CIRCUIT.md 0.T; js/cardbattle.js CARD_CHANCE jab, hunker, steady; js/decks.js starterPackGive).
-// Checked: the three cards as cards (their type, free for every class, never in a pack or the shop), what each does in a battle (JAB +10%, HUNKER the first hit 25% less, STEADY the next attack
+// Checked: the three cards as cards (their type, free for every class, never in a pack or the shop), what each does in a battle (JAB two orders that round and its attacks at half, the owner's
+// rework the same day: "a double action that allows you to attack twice at 50% power", "Two orders this round"; HUNKER the first hit 25% less, STEADY the next attack
 // cannot miss), each taken back by UNDO, and the pack: two of each into the deck in use, once, kept in the save.
 const fs = require('fs'), vm = require('vm'), path = require('path'), os = require('os');
 const { execFileSync } = require('child_process');
@@ -43,19 +44,21 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         o.face = ids.map(id => cardFacePlain(tacticDef(id).face));
         o.pack = equipPackTactics().filter(c => c && ids.indexOf(String(c.id || '').replace(/^tactic:/, '')) >= 0).length; o.packAll = equipPackTactics().length > 10;
         o.is = ids.map(id => tacticIs(id) && tacticStarter(id)).join(); o.other = tacticStarter('heavy_blow'); o.maker = ids.map(id => typeof cardMakerOf === 'function' ? cardMakerOf(id) : null).join(); return o; })()`);
-    check('JAB and HUNKER are MODIFY cards and STEADY an ACTION card; each costs nothing for any class, asks no element of its own, is of the lowest rarity and is a starter card; none is in a pack', () => {
-        same(C.defs.join(' / '), 'JAB|modify|true|0|000||unrefined|false / HUNKER|modify|true|0|000||unrefined|false / STEADY|action|true|0|000||unrefined|false', 'the three'); same(C.is, 'true,true,true', 'cards a game can own, starters'); same(C.other, false, 'HEAVY BLOW is not one');
-        same(JSON.stringify(C.face), JSON.stringify(['This attack: +10% damage.', 'This block: the first hit does 25% less damage.', 'Next attack: it cannot miss.']), 'their words'); same(JSON.stringify([C.pack, C.packAll]), '[0,true]', 'none in a pack, which holds the others');
+    check('JAB is an ACT TWICE card, HUNKER a MODIFY card and STEADY an ACTION card; each costs nothing for any class, asks no element of its own, is of the lowest rarity and is a starter card; none is in a pack', () => {
+        same(C.defs.join(' / '), 'JAB|twice|true|0|000||unrefined|false / HUNKER|modify|true|0|000||unrefined|false / STEADY|action|true|0|000||unrefined|false', 'the three'); same(C.is, 'true,true,true', 'cards a game can own, starters'); same(C.other, false, 'HEAVY BLOW is not one');
+        same(JSON.stringify(C.face), JSON.stringify(['This round: 2 orders, not 1. Its attacks do half damage.', 'This block: the first hit does 25% less damage.', 'Next attack: it cannot miss.']), 'their words'); same(JSON.stringify([C.pack, C.packAll]), '[0,true]', 'none in a pack, which holds the others');
     });
     const B = J(`(function(){ const o = {}; const { f, a } = __one(['jab', 'hunker', 'steady', 'jab'], []); const m = () => [f._cbBlock === true, f._cbSoften, f._cbSteady === true, (f._cbMods || []).map(x => x.C.name + ':' + x.on).join()];
-        o.jab = cardBattlePlay(f, 'chance', 'jab', a); o.afterJab = m(); o.orders = _cb.orders.map(q => q.kind).join(); f._cbModsOn = [CARD_CHANCE.jab]; o.mult = cardBattleMod(f, a).mult; f._cbModsOn = [CARD_CHANCE.jab, CARD_CHANCE.jab]; o.mult2 = Math.round(cardBattleMod(f, a).mult * 1000) / 1000; f._cbModsOn = null;
-        o.undo = cardBattleUndo(); o.undo2 = cardBattleUndo(); o.afterUndo = m(); o.hand = _cb.tc.hand.slice().sort().join();
+        const hit = () => { a.health = a.maxHealth = 100000; const h0 = a.health; applyDamage(a, 200, f); return h0 - a.health; };
+        const whole = hit(); o.jab = cardBattlePlay(f, 'chance', 'jab', true); o.afterJab = [cardBattleTiles(f), f._cbJabR === _cb.round, cardBattleJab(f, a), cardBattleJab(_cbSquad().find(u => u !== f && u.isFollower), a)]; const half = hit(); o.ratio = Math.round(half / whole * 100) / 100;
+        o.two = [_cbOrder(f, 'basic', null, a), _cbOrder(f, 'basic', null, a), _cb.orders.filter(q => q.f === f).length]; cardBattleUndo(); cardBattleUndo();
+        o.undo = cardBattleUndo(); o.afterUndo = [cardBattleTiles(f), f._cbJabR || 0, cardBattleJab(f, a)]; o.hand = _cb.tc.hand.slice().sort().join();
         const g = _cbSquad().find(u => u !== f && u.isFollower); o.hunker = cardBattlePlay(g, 'chance', 'hunker', true); o.blk = [g._cbBlock === true, g._cbSoften]; o.g1 = cardBattleGuard(g, a, 100); o.g2 = cardBattleGuard(g, a, 100); o.soft = g._cbSoften;
         const h = _cbSquad().find(u => u !== f && u !== g && u.isFollower); o.steady = cardBattlePlay(h, 'chance', 'steady', true); o.st = h._cbSteady === true; o.rolls = _cbRolls(h, a, true, true, false, 'basic'); h._cbSteady = false; const hadAcc = h.accuracy; o.spentIs = _cbSpent(h); h._cbSteady = true;
         o.undoS = cardBattleUndo(); o.stBack = h._cbSteady === true; return o; })()`);
-    check('JAB on an attack: the attack ordered with it, +10% damage (two of them, +21%); UNDO takes the order and the card back', () => {
-        same(B.jab, true, 'placed'); ok(/JAB:basic/.test(B.afterJab[3]) && /basic/.test(B.orders), 'on its basic attack, ordered: ' + JSON.stringify(B.afterJab) + ' ' + B.orders); same(JSON.stringify([B.mult, B.mult2]), '[1.1,1.21]', 'its bonus');
-        ok(B.undo, 'undone'); same(JSON.stringify([B.afterUndo[3], B.hand]), JSON.stringify(['', 'hunker,jab,jab,steady']), 'the card back in the hand');
+    check('JAB on a follower: two orders that round (two attacks ordered), and each attack it makes that round does half its damage (no other follower\'s does); UNDO takes the card back: one order, whole damage', () => {
+        same(B.jab, true, 'played'); same(JSON.stringify(B.afterJab), '[2,true,0.5,1]', 'two orders, this round, half, another follower whole'); same(B.ratio, 0.5, 'a blow of its own: half'); same(JSON.stringify(B.two), '[true,true,2]', 'two attacks ordered');
+        ok(B.undo, 'undone'); same(JSON.stringify([B.afterUndo, B.hand]), JSON.stringify([[1, 0, 1], 'hunker,jab,jab,steady']), 'one order again, whole damage, the card back in the hand');
     });
     check('HUNKER on a block: it blocks, the first hit on it does 25% less (100 is 75), the next the whole (the block\'s own half comes after, as ever)', () => { same(B.hunker, true, 'placed'); same(JSON.stringify(B.blk), '[true,0.75]', 'blocking, softened'); same(JSON.stringify([B.g1, B.g2, B.soft]), '[75,100,0]', 'the first hit, the second, spent'); });
     check('STEADY: its next attack cannot miss (nothing rolled); the card is its turn; UNDO takes it back', () => { same(B.steady, true, 'played'); same(B.st, true, 'steady'); same(B.rolls, null, 'no roll: it cannot miss'); same(B.spentIs, true, 'its turn'); ok(B.undoS, 'undone'); same(B.stBack, false, 'no longer steady'); });

@@ -38,7 +38,7 @@ const FX_CARD = {
     wash_away: "heal=CLEARS STATUSES", riptide: "push|st_soaked", elem_block: "less=NEXT HIT DOES 0|back", tidal_surge: "push|st_soaked", double_time: "again=2 ORDERS", charge: "hard?", breakthrough: "push|move",
     inferno_lash: "st_burning|el_fire", flashpoint: "st_shredded?|st_burning?", feed_the_fire: "hard", nothing_left_to_lose: "hard?", kindle: "energy=+1 ENERGY", conduit_tc: "energy=MOVES ENERGY", attune: "el_own", static_field: "st_glitched", capacitor: "energy=+2 ENERGY", discharge: "hard", mark: "st_shredded",
     backlash: "hard?", finish: "hard?", pierce: "sure=THROUGH A BLOCK|st_slowed", stalk: "move|hard?", shatter_tc: "hard?|st_shredded?", swap: "move=TRADES PLACES", smoke_step: "miss=HIDDEN|move", bait: "push=LURES IT", void_pull: "push=PULLS|st_blinded",
-    phase_swap_tc: "push=SWAPS TWO|st_shredded", shield_wall: "less", intercept: "less=GUARDS AN ALLY", quake: "multi|push", brace: "less", jab: "hard=+10%", hunker: "less=NEXT HIT -25%", steady: "sure=CANNOT MISS", bastion: "less=2 HITS DO 0|st_shredded", mend: "heal", cleanse: "heal=CLEARS STATUSES", restore: "heal|energy=+1 ENERGY",
+    phase_swap_tc: "push=SWAPS TWO|st_shredded", shield_wall: "less", intercept: "less=GUARDS AN ALLY", quake: "multi|push", brace: "less", jab: "again=2 ORDERS, HALF", hunker: "less=NEXT HIT -25%", steady: "sure=CANNOT MISS", bastion: "less=2 HITS DO 0|st_shredded", mend: "heal", cleanse: "heal=CLEARS STATUSES", restore: "heal|energy=+1 ENERGY",
     stand_firm: "firm=CAN'T FALL", bloom_burst: "heal", raw_power: "hard", temper: "hard=STRONGER DIE", honed_edge: "hard?", affinity: "hard", amped: "hard", handoff: "multi=ALLY HITS TOO", on_a_roll: "hard?", refresh: "again=2ND READY",
     hold_the_line: "less=NEXT HIT DOES 0", power_share: "energy=+1 ENERGY", overclock: "move=+1 HEX", blast_shield: "less=NO SPREAD HITS", for_the_fallen: "hard", overdraft: "energy=+2 ENERGY", pace_trade: "again=SWAPS THE ORDER", shoulder_to_shoulder: "hard?|more?",
     dead_reckoning: "sure=ONLY 85% AT MOST", short_fuse: "energy=COSTS LESS", open_stance: "energy=GAINS ENERGY", planted_feet: "sure=+1 REACH|stuck", early_bloom: "energy=COSTS LESS|soft", miswire: "el_own", reap_the_rot: "energy=GAINS ENERGY", ash_ledger: "again=DRAWS 2",
@@ -123,7 +123,8 @@ function fxEntries(u) {
     if (!mine) return out;
     // what else a card of yours left on it (js/cardbattle.js cardBattleCharged and _cbStateWords)
     if (u._cbFocus > 1) card(u._cbFocus >= 3 ? "sure_thing" : "focus", null, "Its next attack does \u00d7" + u._cbFocus + ", and it cannot miss."); if (u._cbSureNext) card("sure_thing");
-    if (u._cbSteady) card("steady", null, "Its next attack cannot miss.");   // (STEADY, the starter pack's)
+    if (u._cbSteady) card("steady", null, "Its next attack cannot miss.");
+    if (u._cbJabR > 0 && u._cbJabR === R) card("jab", null, "Two orders this round; its attacks do half damage.");   // (JAB, the starter pack's)   // (STEADY, the starter pack's)
     if (typeof _cbStalkOn === "function" && _cbStalkOn(u)) card("stalk", "hard", "Its next basic hit on the one it stalks does +" + Math.round((u._cbStalk.bonus - 1) * 100) + "%.");
     if (u._cbAmp > 0) card("amped", "hard", "Its next " + (u._cbAmp === 1 ? "basic hit does" : u._cbAmp + " basic hits do") + " +25%.");
     if (u._cbCap > 0) card("capacitor", "energy=COSTS LESS", "Its next Secondary costs 1 energy less.");

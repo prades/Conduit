@@ -600,10 +600,10 @@
       <p>The cards you build a deck from. The code has <span class="n" data-k="Object.keys(CARD_CHANCE).length">109</span>. <b>Implemented</b>, each checked by <code>tests/cardbattle.js</code>;
         the costs and most numbers are the agent's, provisional.</p>
       <ul>
-        <li><b>MODIFY</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;modify&quot;; }).length">49</span>): it goes on one attack of a follower,
+        <li><b>MODIFY</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;modify&quot;; }).length">48</span>): it goes on one attack of a follower,
           you pick which, or on its block. It is not the follower's turn. MODIFY cards stack. A card not struck with is gone with the round.</li>
         <li><b>ACTION</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;action&quot;; }).length">37</span>): it is the follower's one thing that round.</li>
-        <li><b>ACT TWICE</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;twice&quot;; }).length">3</span>): the follower gets a second turn that round. The rare ones.
+        <li><b>ACT TWICE</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;twice&quot;; }).length">4</span>): the follower gets a second turn that round. The rare ones.
           <b>It shows as two roster tiles</b>, 1ST and 2ND, an order on each (the owner, 2026-12-19: “a second roster tile for that follower”); RESET on the 2ND takes back the second order alone.</li>
         <li><b>TEAM</b> (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;team&quot;; }).length">10</span>) and <b>RESONANCE</b>
           (<span class="n" data-k="Object.keys(CARD_CHANCE).filter(function (k) { return tacticType(k) === &quot;resonance&quot;; }).length">10</span>): below.</li>
@@ -1353,7 +1353,7 @@
 
     <section class="part" id="tech" style="--c:var(--teal)">
       <h2>How it's built <small>11</small></h2>
-      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17xi</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
+      <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17xj</span></code>. Plain JavaScript, no engine, no bundler framework; three.js r128 for the 3D view.</p>
 
       <h3 id="tech-files">Pages and tools</h3>
       <div class="tw"><table>
@@ -1476,7 +1476,7 @@
   </main>
 </div>
 
-<footer>Conduit · the game bible · written against build 2026-11-17xi (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
+<footer>Conduit · the game bible · written against build 2026-11-17xj (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
 
 <script>
 // each number read from the code says where it comes from; the contents light the part in view; on a narrow screen the contents start folded
