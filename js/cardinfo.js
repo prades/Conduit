@@ -64,11 +64,12 @@ const CARD_INFO_TACTIC = {
     riptide:       ["SOAKED makes electric, ice and toxic hits on it do +25%. So push first, then strike.", "An electric, ice or toxic ally attacks next", "The PUSH takes it out of their reach"],
     tidal_surge:   ["It works before anyone attacks, so the +25% for electric, ice and toxic hits counts this round.", "Enemies stand in a line", "It pushes them out of your reach"],
     // fire
-    adrenaline:    ["Two attacks of the same element in one round are also +1 Instinct.", "Its Secondary and basic can both hit", "It has energy for only one attack"],
     charge:        ["Walking last round counts too, so walk in now and charge next round.", "It has just walked", "It stood still: no bonus"],
     breakthrough:  ["It follows the enemy, so it ends one hex deeper and still beside it.", "You want its next hit in reach too", "It is hurt: it ends among enemies"],
     inferno_lash:  () => ["All fire means no BLOCK can stop any of it. BURNING enemies also take +25% from physical hits.", "Against " + _ciList(_ciStrong("fire")), "Against " + _ciList(_ciWeak("fire"))],
-    flashpoint:    () => ["It needs a fire already lit: INFERNO LASH, or a fire follower's hit (" + _ciOdds() + ").", "It is BURNING with enemies beside it", "It is not BURNING: nothing happens"],
+    flashpoint:    () => ["It needs a fire already lit: INFERNO LASH, or a fire follower's hit (" + _ciOdds() + "). The cards burned are gone for the battle.", "It is BURNING with enemies beside it", "It is not BURNING: nothing happens"],
+    feed_the_fire: ["Drop it on an attack, then tap BURN on another card. That card is gone for this battle.", "You hold a Fire card you cannot use", "Every card in your hand is good"],
+    nothing_left_to_lose: ["CHEAP, OVERLOADED, FEED THE FIRE and ASH LEDGER all burn your cards. This one counts itself if it burns.", "You have burned 3 cards or more", "You have burned nothing"],
     on_a_roll:     ["It lasts all battle and it stacks: two knockouts are +50%.", "Early, on the one who finishes enemies", "One enemy is left"],
     hair_trigger:  ["Every follower and enemy waits for it, even a SLOW one gets to hit first.", "It can finish an enemy before it acts", "It is the fastest already"],
     // electric
@@ -340,9 +341,9 @@ function cardInfoSync() {   // (called when the fan is laid out: a card risen, l
     const up = typeof _cf !== "undefined" && _cf && _cf.up && _cf.el && !_cf.lifting && !(typeof cardFanLow === "function" && cardFanLow()) ? [..._cf.el.children].find(c => c._cfKey === _cf.up) : null;
     const c = up ? _ciCardOf(up) : null, I = c ? cardInfo(c) : null; if (!I) return cardInfoHide();
     const host = _cf.el.parentNode; if (!host) return cardInfoHide();
-    const pairs = _ciPairs(c), key = _cf.up + "|" + pairs + "|" + (c.f ? c.f.evolved || "egg" : "") + "|" + innerWidth + "x" + innerHeight;
+    const pairs = _ciPairs(c), ways = c.k === "tactic" && typeof cardWaysHTML === "function" ? cardWaysHTML(c.id, c.f) : "", key = _cf.up + "|" + ways + "|" + pairs + "|" + (c.f ? c.f.evolved || "egg" : "") + "|" + innerWidth + "x" + innerHeight;
     if (_cinfo && _cinfo.key === key && _cinfo.el.isConnected) return; const fresh = !_cinfo || _cinfo.up !== _cf.up; cardInfoHide();
-    const el = document.createElement("div"); el.id = "cbInfo"; el.className = "ci-pane" + (fresh ? " ci-new" : ""); el.setAttribute("role", "note"); el.style.width = CARD_INFO.w + "px"; el.innerHTML = cardInfoHTML(I, pairs); host.appendChild(el); _cinfo = { el, key, up: _cf.up };
+    const el = document.createElement("div"); el.id = "cbInfo"; el.className = "ci-pane" + (fresh ? " ci-new" : ""); el.setAttribute("role", "note"); el.style.width = CARD_INFO.w + "px"; el.innerHTML = ways + cardInfoHTML(I, pairs); if (ways) { el.classList.add("ways"); cardWaysWire(el, c.id); } host.appendChild(el); _cinfo = { el, key, up: _cf.up };
     _ciPlace(up, el);
 }
 function _ciPlace(up, el) {   // beside the risen card, on the side with more room, its foot at the card's; read from the card's own transform (it is still moving there)
