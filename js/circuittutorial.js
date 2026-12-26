@@ -639,12 +639,13 @@ function _ctLNext(L) {
 function _ctLGoalCan(k) {
     try {
         if (k === "lent") return typeof cardBattleCards === "function" && _ctLSquad().some(f => cardBattleCards(f).some(c => c.kind === "chance" && c.ready && typeof tacticDef === "function" && (tacticDef(c.id) || {}).attack));
-        if (k === "sets") return typeof uniformOn === "function" && uniformOn() && typeof _cb !== "undefined" && !!_cb.tc && !!_cb.en && (function () { const S = {}; for (const id of _cb.tc.hand) if (id !== "shuffle") S[typeof tacticType === "function" ? tacticType(id) : "other"] = 1; if (_cb.en.hand.length) S.energy = 1; return Object.keys(S).length > 1; })();   /* (the uniform screen, and two sets in the hand at least: one alone has no name over it) */
-        if (k === "bank") { const S = typeof cardBattleStore === "function" ? cardBattleStore() : null; return !!S && S.on && S.room > 0 && (cardBattleEnergyHand().length > 0 || (typeof _cbPileLeft === "function" && typeof _cbHandRoom === "function" && _cbHandRoom(_cb) > 0 && _cb.en.pool.length > 0)); }   /* (the bank with room, and an energy card in the hand or one the deck can give: _ctLGoalSet) */
+        if (k === "sets") return typeof uniformOn === "function" && uniformOn() && typeof _cb !== "undefined" && !!_cb.tc && !!_cb.en && (function () { const S = {}; for (const id of _cb.tc.hand) if (id !== "shuffle") S[typeof tacticType === "function" ? tacticType(id) : "other"] = 1; if (_cb.en.hand.length || _ctLEnergyCan()) S.energy = 1; return Object.keys(S).length > 1; })();   /* (the uniform screen, and two sets in the hand at least, one alone having no name over it: its energy counted when the deck can give one, _ctLGoalSet) */
+        if (k === "bank") { const S = typeof cardBattleStore === "function" ? cardBattleStore() : null; return !!S && S.on && S.room > 0 && (cardBattleEnergyHand().length > 0 || _ctLEnergyCan()); }   /* (the bank with room, and an energy card in the hand or one the deck can give: _ctLGoalSet) */
         if (k === "dice") return typeof CARD_BATTLE !== "undefined" && CARD_BATTLE.dice !== false && typeof DICE_BATTLE !== "undefined" && typeof _cb !== "undefined" && _cb.round === DICE_BATTLE.firstRollRound && typeof diceStateOf === "function" && _ctLSquad().some(f => { const D = diceStateOf(f); return !!D && D.faces && D.faces.length > 0; });
     } catch (e) {}
     return false;
 }
+function _ctLEnergyCan() { try { return typeof _cbPileDraw === "function" && typeof _cbHandRoom === "function" && _cbHandRoom(_cb) > 0 && _cb.en.pool.length > 0; } catch (e) { return false; } }   // (the deck can give your hand an energy card now)
 function _ctLGoalOpen(L, k) { return L.done.indexOf(k) < 0 && L.passed.indexOf(k) < 0; }
 function _ctLDiceAhead() { return typeof CARD_BATTLE !== "undefined" && CARD_BATTLE.dice !== false && typeof DICE_BATTLE !== "undefined" && typeof _cb !== "undefined" && _cb.round < DICE_BATTLE.firstRollRound; }
 function _ctLGoalComing(L) { return _ctLGoalOpen(L, "dice") && _ctLDiceAhead(); }
@@ -654,7 +655,7 @@ function _ctLGoal(L) {
     return null;
 }
 function _ctLGoalSet(L, k, chained) { L.step = k; L.cur = k; L.curAt = L.round; L.chained = !!chained; _ctLSay(k, null, !!chained); _ctLHint(k);   /* (one that comes as the last is met is said at once; a round's first waits its turn in the box) */
-    if (k === "bank") try { if (!cardBattleEnergyHand().length && typeof _cbPileDraw === "function") { _cbPileDraw(_cb, 1, "energy", true); if (typeof _cbRefresh === "function") _cbRefresh(); } } catch (e) {}   // (THE BANK's lesson with no energy card left in your hand: the deck's next one is drawn for it; the agent's, PROVISIONAL)
+    if (k === "bank" || k === "sets") try { if (!cardBattleEnergyHand().length && _ctLEnergyCan()) { _cbPileDraw(_cb, 1, "energy", true); if (typeof _cbRefresh === "function") _cbRefresh(); } } catch (e) {}   // (THE SETS' and THE BANK's lessons with no energy card left in your hand: the deck's next one is drawn, a second set to name and a card to store; the agent's, PROVISIONAL)
 }
 // A GOAL MET (the hooks below): done, and the next one that can be met now comes at once
 function _ctLGoalDone(k) {

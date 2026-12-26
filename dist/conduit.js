@@ -68733,11 +68733,11 @@ function _ctLGoalCan(k) {
         if (k === "sets")
             return typeof uniformOn === "function" && uniformOn() && typeof _cb !== "undefined" && !!_cb.tc && !!_cb.en && (function () { const S = {}; for (const id of _cb.tc.hand)
                 if (id !== "shuffle")
-                    S[typeof tacticType === "function" ? tacticType(id) : "other"] = 1; if (_cb.en.hand.length)
+                    S[typeof tacticType === "function" ? tacticType(id) : "other"] = 1; if (_cb.en.hand.length || _ctLEnergyCan())
                 S.energy = 1; return Object.keys(S).length > 1; })();
         if (k === "bank") {
             const S = typeof cardBattleStore === "function" ? cardBattleStore() : null;
-            return !!S && S.on && S.room > 0 && (cardBattleEnergyHand().length > 0 || (typeof _cbPileLeft === "function" && typeof _cbHandRoom === "function" && _cbHandRoom(_cb) > 0 && _cb.en.pool.length > 0));
+            return !!S && S.on && S.room > 0 && (cardBattleEnergyHand().length > 0 || _ctLEnergyCan());
         }
         if (k === "dice")
             return typeof CARD_BATTLE !== "undefined" && CARD_BATTLE.dice !== false && typeof DICE_BATTLE !== "undefined" && typeof _cb !== "undefined" && _cb.round === DICE_BATTLE.firstRollRound && typeof diceStateOf === "function" && _ctLSquad().some(f => { const D = diceStateOf(f); return !!D && D.faces && D.faces.length > 0; });
@@ -68745,6 +68745,12 @@ function _ctLGoalCan(k) {
     catch (e) { }
     return false;
 }
+function _ctLEnergyCan() { try {
+    return typeof _cbPileDraw === "function" && typeof _cbHandRoom === "function" && _cbHandRoom(_cb) > 0 && _cb.en.pool.length > 0;
+}
+catch (e) {
+    return false;
+} }
 function _ctLGoalOpen(L, k) { return L.done.indexOf(k) < 0 && L.passed.indexOf(k) < 0; }
 function _ctLDiceAhead() { return typeof CARD_BATTLE !== "undefined" && CARD_BATTLE.dice !== false && typeof DICE_BATTLE !== "undefined" && typeof _cb !== "undefined" && _cb.round < DICE_BATTLE.firstRollRound; }
 function _ctLGoalComing(L) { return _ctLGoalOpen(L, "dice") && _ctLDiceAhead(); }
@@ -68773,9 +68779,9 @@ function _ctLGoalSet(L, k, chained) {
     L.chained = !!chained;
     _ctLSay(k, null, !!chained);
     _ctLHint(k);
-    if (k === "bank")
+    if (k === "bank" || k === "sets")
         try {
-            if (!cardBattleEnergyHand().length && typeof _cbPileDraw === "function") {
+            if (!cardBattleEnergyHand().length && _ctLEnergyCan()) {
                 _cbPileDraw(_cb, 1, "energy", true);
                 if (typeof _cbRefresh === "function")
                     _cbRefresh();
