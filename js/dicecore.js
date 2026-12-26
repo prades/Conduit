@@ -218,8 +218,9 @@ function diceIconInto(btn, a) {
     try { _diceIcon(c.getContext("2d"), a, DICE_FAMILIES[diceCoreOf(a).family].signature); } catch (e) { return; }
     btn.textContent = String(btn.textContent).replace(/^\u25c6\s*/, ""); btn.insertBefore(c, btn.firstChild);
 }
-const DICE_CAT_GEM = { aggression: ["swords", "#ff5a4e"], escape: ["wing", "#37d5e8"], movement: ["end", "#62e884"], brace: ["shield", "#ffb84d"], core: ["core", "#ffd97a"] };
-function _diceGem(g, px) { return g && typeof glassOn === "function" && glassOn() && typeof iconSVG === "function" ? iconSVG(g[0], g[1], px) : ""; }
+// (the five kinds of face: animals from the cards' library since 2026-12-26, js/cardicons.js DICE_ICON_SOURCE; the owner, of the swords, wing, arrows, shield and hexagon before them: "I don't like any of those")
+const DICE_CAT_GEM = { aggression: ["dice:aggression", "#ff5a4e"], escape: ["dice:escape", "#37d5e8"], movement: ["dice:movement", "#62e884"], brace: ["dice:brace", "#ffb84d"], core: ["dice:core", "#ffd97a"] };
+function _diceGem(g, px) { return g && typeof glassOn === "function" && glassOn() && typeof iconSVG === "function" ? iconSVG(g[0], g[1], px) || symbolSVG(g[0], g[1], px) : ""; }
 // the trait badge: glyph (+ word unless glyphOnly) in strong glass. Creature card (word, under the name), battle
 // mini-roster (glyph bottom-left; the die stays bottom-right), inspect header. Enemy trait is public (pin, js/cardbattle.js).
 function diceTraitBadge(a, cls, glyphOnly) {
@@ -647,7 +648,7 @@ function diceCorePanel(a, onBack) {
         const row = _dcEl("div", "dc-face cat-" + cat);
         row.style.setProperty("--cat", C.color);
         const catBox = _dcEl("div", "dc-cat");
-        catBox.innerHTML = _diceGem(DICE_CAT_GEM[cat], 26) || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + C.svg + "</svg>";
+        catBox.innerHTML = _diceGem(DICE_CAT_GEM[cat], 30) || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + C.svg + "</svg>";
         catBox.appendChild(_dcEl("b", null, C.label));
         row.appendChild(catBox);
         const ic = _dcEl("canvas", "dc-ic"); ic.width = 56; ic.height = 56;

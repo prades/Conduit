@@ -4,6 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Not stamped · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17vt`) · NEW ICONS FOR THE ULTIMATES AND THE DICE'S FIVE KINDS OF FACE
+- **The ask** (the owner, of a numbered sheet of all 411 icons in the game): "I don't like the dice colors section. I don't like any of those [...] We need to redo the ultimates icons to the new look"; "it uses the same sort of free library that those were from" (the cards' symbols).
+- **Changed:** all 31 Ultimates and the dice's AGGRESSION, ESCAPE, MOVEMENT, BRACE and CORE have a symbol each from game-icons.net (CC BY 3.0), used by nothing else, drawn as glass gems; an Ultimate's is in its element's colour (`UI-STYLE.md` "The glass gems").
+- **Where an Ultimate's now shows:** the INFO page's ULTIMATE heading (it was the same gold star for all) and the evolve room's Ultimate box. No screen of the card game showed one before. The dice's are where they were, on the DICE CORE panel, a little larger.
+- **Fixed:** in the evolve room a form with no picture of its Ultimate, turned past quickly, could hide the picture of the next.
+- **Provisional, the agent's:** which symbol each has, and the two places. A look only: no rule, number or save changed.
+- **Verified:** `tests/index.js` (new check: a symbol for every form, none shared, the right colour); all 31 names measured in the evolve room; the three screens looked at in Chromium at 1180 x 820 and 1024 x 690, not on an iPad. The full run: under way at this commit.
+
 ### Build `2026-11-17vt` · branch `claude/element-chart` (over main's `2026-11-17vr`) · THE ROCK LINE'S ATTACK CARD PICTURES
 - **The ask** (the owner): "Draw the attack cards for all three and show me first"; shown them, "All three cards are a yes".
 - **Added:** GRINDSTONE's BREATHE IN, CAPSTONE's RING OF STONES and AMBERLASH's TONGUE GRAB each have their own picture on their card in the card battles (`ATTACK-CARD-ART.md` §4). A look only.

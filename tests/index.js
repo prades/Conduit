@@ -55,6 +55,17 @@ const menu = HTML.slice(HTML.indexOf('<div id="controlsMenu">'), HTML.indexOf('<
             ok(opens === closes, id + ': ' + opens + ' open tags, ' + closes + ' closed');
         }
     });
+    await check('THE ULTIMATES AND THE DICE\'S FIVE KINDS OF FACE (the owner, 2026-12-26: "We need to redo the ultimates icons to the new look [...] the same sort of free library"): every Ultimate has a symbol of its own from game-icons.net, used by no card and no other, credited; in the glass look a gem in its element\'s colour, without it the old line drawing', () => {
+        const r = run(`(function(){ const on = GLASS.on, o = {}, U = Object.keys(FORM_ULTIMATES), K = ['aggression', 'escape', 'movement', 'brace', 'core']; const ids = U.map(k => 'ult:' + k).concat(K.map(k => 'dice:' + k)), src = ids.map(i => CARD_ICON_SOURCE[i]);
+            o.n = U.length; o.none = ids.filter(i => !cardIconHas(i) || !CARD_ICON_SOURCE[i]).join(); o.twice = src.filter((s, i) => src.indexOf(s) !== i).join(); const other = Object.keys(CARD_ICON_SOURCE).filter(i => ids.indexOf(i) < 0).map(i => CARD_ICON_SOURCE[i]); o.shared = src.filter(s => other.indexOf(s) >= 0).join();
+            o.odd = ids.filter(i => !/^(<path [^<>]*\\/>|<g>|<\\/g>)+$/.test(CARD_ICONS[i])).join(); o.cats = Object.keys(DICE_CAT_GEM).map(k => DICE_CAT_GEM[k][0]).join();
+            GLASS.on = true; o.on = glassOn(); o.noGem = U.filter(k => ultGem(k, 50).indexOf('data-c="' + ELEMENTS.find(e => e.id === EVOLUTIONS[k].element).color + '"') < 0).join(); o.ink = ultIconSvg('maw').indexOf(CARD_ICONS['ult:maw']) > 0; o.dice = K.filter(k => _diceGem(DICE_CAT_GEM[k], 30).indexOf(CARD_ICONS['dice:' + k]) < 0).join(); o.nobody = ultGem(null, 50) + ultGem('no_form', 50);
+            GLASS.on = false; o.off = [ultGem('maw', 50), ultIconSvg('maw').indexOf(ULT_ICONS.maw) > 0].join(); GLASS.on = on; return JSON.stringify(o); })()`), o = JSON.parse(r);
+        ok(o.n >= 31, 'the forms: ' + o.n); ok(o.none === '', 'no symbol for ' + o.none); ok(o.twice === '', 'one symbol for two: ' + o.twice); ok(o.shared === '', 'a symbol a card has too: ' + o.shared); ok(o.odd === '', 'not plain shapes: ' + o.odd);
+        ok(o.cats === 'dice:aggression,dice:escape,dice:movement,dice:brace,dice:core', 'the dice\'s five: ' + o.cats); ok(o.on === true && o.noGem === '', 'no gem in its element\'s colour: ' + o.noGem); ok(o.ink, 'the tab\'s symbol in ink'); ok(o.dice === '', 'the dice\'s gems: ' + o.dice); ok(o.nobody === '', 'a gem for no form');
+        ok(o.off === ',true', 'without the glass look: ' + o.off);
+        ok(/ultGem\(unit\.evolved, 34\)/.test(rd('js/unitinfo.js')) && /_uiRenderSections\(body, pages\[cur\], info\.color, info\.unit\)/.test(rd('js/unitinfo.js')), 'the INFO page\'s ULTIMATE heading has its own symbol'); ok(/ultGem\(form, 50\)/.test(rd('js/evolveroom.js')) && /img\.isConnected/.test(rd('js/evolveroom.js')), 'the evolve room\'s Ultimate box has it, and a passed form\'s missing picture hides no other\'s');
+    });
     await check('on the canvas an icon is rasterised once and stamped; until then the caller keeps its fallback', () => {
         // No Image in the test page: iconCanvas answers null and drawIcon false,
         // so every caller keeps its fallback.

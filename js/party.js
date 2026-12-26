@@ -390,7 +390,14 @@ const ULT_ICONS = {
     capstone:     '<path d="M4 5h10l-5 9z" fill="currentColor"/><path d="M9 8l13 9M9 11l11 10"/><path d="M5 20l3-6M12 20l-2-6"/>',   // GREAT BEAM: the pyramid on its point, a beam from it
     amberlash:    '<path d="M3 20a9 9 0 0 1 18 0"/><path d="M12 20C12 12 17 9 19 5"/><path d="M19 5l-1-3M19 5l3-1"/><circle cx="12" cy="20" r="2.5" fill="currentColor"/>'   // GIANT SWEEP: a forked tongue across a half circle
 };
-function ultIconSvg(formId) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ULT_ICONS[formId] || ULT_ICON_ANY) + '</svg>'; }
+// In the glass look each Ultimate has a symbol from the cards' library instead (js/cardicons.js ULT_ICON_SOURCE; the owner, 2026-12-26): in ink on the tab, and as a glass gem in its element's colour where the
+// Ultimate is named: the INFO page (js/unitinfo.js) and the evolve room (js/evolveroom.js). The line drawings above stay for ?glass=off.
+function ultGem(formId, px) {
+    if (!formId || typeof glassOn !== "function" || !glassOn() || typeof symbolSVG !== "function") return "";
+    const d = typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[formId] : null, e = d && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === d.element) : null;
+    return symbolSVG("ult:" + formId, e && e.color || "#ffd84a", px);
+}
+function ultIconSvg(formId) { return (typeof glassOn === "function" && glassOn() && typeof cardIconSvg === "function" && cardIconSvg("ult:" + formId)) || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ULT_ICONS[formId] || ULT_ICON_ANY) + '</svg>'; }
 function _partyUltBall(el, f) {
     const ball = el._sbBall || (el._sbBall = el.querySelector(".sb-ultball")); if (!ball) return;
     const u = f && typeof followerUltimate === "function" ? followerUltimate(f) : null, up = !!(u && f.ultimateCharge >= 100 && partyUltShown());
