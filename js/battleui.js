@@ -295,7 +295,7 @@ function uniHandSet(key) { _uniHandCat = key && key !== _uniHandCat ? key : null
 function uniHandBrackets(el, cs, cw, top, x0, low) {   // (js/cardfan.js _cfLayout: the cards placed; a bracket over each run of a set, kept by its set's name, not made anew each time)
     const sets = el._unSets || [], have = new Map(); for (const b of el.querySelectorAll(".un-brk")) have.set(b.getAttribute("data-set"), b);
     const runs = []; for (const c of cs) { if (!c._unCat) continue; const r = runs[runs.length - 1]; if (r && r.key === c._unCat) r.cards.push(c); else runs.push({ key: c._unCat, cards: [c] }); }
-    const show = !low && sets.length >= 2, used = new Set(), y = Math.round(top - cw * 0.34 - 16);   // (over the cards' DISCARD chips and tabs)
+    const show = !low && sets.length >= 2, used = new Set(), y = Math.round(top - 52);   // (over the cards' DISCARD emblems and tabs, game.html)
     const mk = key => { let b = have.get(key); if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "un-brk"; b.setAttribute("data-set", key); b.innerHTML = "<b></b><i></i>";
             b.addEventListener("pointerdown", ev => ev.stopPropagation()); b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); uniHandSet(key); }); el.appendChild(b); have.set(key, b); } used.add(key); return b; };
     if (show) { runs.forEach((r, i) => { const S = sets.find(s => s.key === r.key); if (!S) return; const b = mk(r.key), nx = runs[i + 1], l = r.cards[0]._unMx - cw / 2 + 4, rt = nx ? nx.cards[0]._unMx - cw / 2 - 5 : r.cards[r.cards.length - 1]._unMx + cw / 2 - 4;

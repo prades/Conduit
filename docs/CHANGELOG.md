@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17vq` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17vc`) · THE HAND'S CHIPS IN THE SCREEN'S LOOK (behind `?uniform`)
+- **The owner:** "Go back to the screen's look".
+- **Built, behind `?uniform` only** (the agent's picks, to approve): DISCARD a small cross emblem on each card's corner, spelled out on the risen card; a card's cost tab a dark glass tab, hidden in a pressed hand unless the card is risen or ordered; long names on a follower's portfolio card on two lines. `UI-STYLE.md`. A look only.
+- **Not verified:** on an iPad (the emblem is 32 by 24 points before the card's scale: a small target for a finger).
+
 ### Build `2026-11-17vp` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17vc`) · THE ROBOTS PAY FROM THEIR BANK TOO (only with `?uniform`)
 - **The owner:** "Close the robot gap next".
 - **Built, only with the uniform battle screen:** a robot's attacks, tactic cards and TEAM cards are paid from its hand's energy, then its bank's, then the form's own, as yours; what it saves for and what it puts on a form count its bank. The gap written for `vo` is closed. `DECK-ECONOMY.md` §5b, `FACILITY-CIRCUIT.md`.
