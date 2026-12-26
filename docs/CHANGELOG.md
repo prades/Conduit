@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### After build `2026-11-17wi`, not stamped · branch `claude/friendly-thompson-w581x0` · ROTSHARD'S DIRT LIES FLAT
+- **The owner:** "I really don't like how Rotshard looks like he's tilted. He's supposed to be tilted, but the little thing on the ground, which is like the dirt around him, should be flat."
+- **The dirt round his foot lies flat on the floor** and only his crystal leans; it hung on the crystal's own lean before. The crystal is set a little deeper (0.12 of a unit; the agent's), so its foot stays in the dirt however far it tips. His ROTTEN DECOY, the same model in black, has it too.
+- `design/evolutions/forms5.js` (No. 945's `flat`; the older numbers bake as they were); made again from it: `dist/view3d.js`, `img/evo/rotshard.png`, `js/evopack.js`, his catalog picture and his Ultimate's. Before and after: `design/evolutions/rotshard-flat-dirt.jpg`.
+- **A draft, waiting for the owner's yes:** his ROTTEN DECOY card's picture with the same correction (`ATTACK-CARD-ART.md` §4).
+- **Verified:** twelve poses rendered from the model, his body in the running game's 3D view from three sides; `evolution`, `images`, `perf`, `catalog`, `bundle`, `evolveroom` all passing. **Not verified:** the 3D view's own suites on this change; an iPad. The 2D fallback's black decoy (`img/fx/rotdecoy.png`) is as it was.
+
 ### Build `2026-11-17wi` · branch `claude/friendly-thompson-w581x0` merged with main's `2026-11-17wh` · UNDO ON THE BATTLE SCREEN
 - **The owner:** "Whenever you want to undo an action, I don't see that option available. Undo the energy that went onto a follower, that type of thing."
 - **An UNDO button** beside FORFEIT and END TURN takes back the last thing you did, one press at a time, back to the start of your round: energy put on a follower (back to your hand, or to the bank if it came from there), an order with what paid for it, a tactic card waiting on a follower, energy stored in the bank or taken out, energy slid along its row, a card marked for the discard. A card that did its work the moment it was played (a TEAM card, one of the cube's options, PACE TRADE) stays: said once, and the next press goes on to what came before it.

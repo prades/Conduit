@@ -4763,7 +4763,7 @@ function _eatenDesign(opts) {
     const R = opts.R || 1.0, pool = slurryPool(R, opts.seed, 1);
     b.add(pool);
     const piv = G();
-    piv.position.set(0, 0.08, 0);
+    piv.position.set(0, opts.flat ? -0.04 : 0.08, 0);
     piv.rotation.set(opts.tx, 0, opts.tz);
     b.add(piv);
     const cr = eatenCrystal(0.34, opts.h, 0.55, opts.reach);
@@ -4778,7 +4778,7 @@ function _eatenDesign(opts) {
     piv.add(sh);
     const mound = slurryMound(0.55, 0.32, opts.seed * 10);
     mound.position.y = 0.0;
-    piv.add(mound);
+    (opts.flat ? b : piv).add(mound);
     const bits = [];
     for (let i = 0; i < (opts.bits || 0); i++) {
         const c = eatenCrystal(0.07 + 0.02 * i, 0.18, 0.1, 0.6);
@@ -4855,7 +4855,7 @@ function _eatenDesign(opts) {
 }
 fx(101, "Eaten crystal, leaning.", () => _eatenDesign({ seed: 2.0, h: 1.5, up: 0.25, reach: 0.5, tx: -0.12, tz: -0.35, R: 0.8 }));
 fx(944, "The ROTSHARD's split: No. 101 with a second black crystal growing out of the pool and breaking free (its ROTTEN DECOY; the sheet's extra block).", () => _eatenDesign({ seed: 2.0, h: 1.5, up: 0.25, reach: 0.5, tx: -0.12, tz: -0.35, R: 0.8, split: true }));
-fx(945, "The ROTSHARD's soul blob: No. 944 with its crystal tipping towards the enemy and a flat blob of the crystal's own green gathering at its tip with sparks (its CORRODE SHOT; the sheet's third block).", () => _eatenDesign({ seed: 2.0, h: 1.5, up: 0.25, reach: 0.5, tx: -0.12, tz: -0.35, R: 0.8, split: true, spit: true }));
+fx(945, "The ROTSHARD's soul blob: No. 944 with its crystal tipping towards the enemy and a flat blob of the crystal's own green gathering at its tip with sparks (its CORRODE SHOT; the sheet's third block).", () => _eatenDesign({ seed: 2.0, h: 1.5, up: 0.25, reach: 0.5, tx: -0.12, tz: -0.35, R: 0.8, split: true, spit: true, flat: true }));
 fx(102, "Eaten crystal, toppling.", () => _eatenDesign({ seed: 1.1, h: 1.6, up: 0.1, reach: 0.9, tx: -0.25, tz: -0.65 }));
 fx(103, "Eaten crystal, shedding bits.", () => _eatenDesign({ seed: 3.3, h: 1.4, up: 0.2, reach: 0.7, tx: 0.1, tz: -0.25, bits: 3, R: 0.8 }));
 ;

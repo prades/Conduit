@@ -332,6 +332,19 @@ const SAMPLES = {
       lensDrops: [[0.13, 0.09, 30, -2.2], [0.93, 0.33, 22, -0.5], [0.64, 0.04, 16, -1.3], [0.03, 0.6, 20, 2.6]], lensBubbles: [[0.8, 0.12, 24], [0.32, 0.03, 14]], lensBlur: 3.5,
       lens: [{ w: 4.5, pts: [[470, 160], [410, 110], [380, 40], [330, -10]], forks: 3 }, { w: 3.5, pts: [[-20, 140], [25, 80], [15, 20], [60, -10]], forks: 2 }] },
   },
+  // ROUND 2 (2026-12-26): the same picture with the dirt lying flat (the owner, of the Rotshard: "He's supposed to be tilted, but the little thing on the ground, which is like the dirt around him, should be flat."): No. 945 as it is now, the decoy the same model
+  rotshard_rottendecoy_r2: {
+    style: 'toxic', form: 945, color: '#14c040', rim: '#7dff6a', fx: '#66ff66', world: 'toxic', seed: 945,
+    pose: { t: 0.55, act: 0, v: { split: 1, go: 0.45 } }, yaw: 0.6,
+    decoy: { form: 945, at: [2.66, 0.37], sink: 0.1, yaw: 0.4, split: true, lightK: 0.32 },
+    lights: { hemi: [0x90c090, 0x041a06, 0.5], key: [0xf0fff0, 1.0], rim: 2.6, back: 1.4, low: [0x66ff66, 1.5, 0, 1.6, 2.6] },
+    cam: { pos: [-0.2, 1.5, 7.6], look: [0.8, 0.4, 0], fov: 40, roll: -0.27 },
+    toxic: { dim: 0.4, floorDim: 0.5, glow: 0.5, inner: 0.3, edge: [3, 0.6, '#b8ff9a'], blackEdge: [2, 0.55, '#c8d4cc'], bodyArcs: 4, edgeArcs: 12, bubbles: 16,
+      burst: { from: [0.47, 0.57], dir: -1.95, spread: 2.8, reach: 330, n: 45, flash: 80 }, maxY: 0.6,   // (the poison thrown up out of its pool where the crystal tears free)
+      mid: [[0.5, 0.22, 11, -1.2], [0.6, 0.36, 8, -0.6], [0.42, 0.12, 9, -1.8], [0.68, 0.17, 7, -0.9]],   // (nearer drops, in focus, flying at the lens in the gap between it and the decoy)
+      lensDrops: [[0.13, 0.09, 30, -2.2], [0.93, 0.33, 22, -0.5], [0.64, 0.04, 16, -1.3], [0.03, 0.6, 20, 2.6]], lensBubbles: [[0.8, 0.12, 24], [0.32, 0.03, 14]], lensBlur: 3.5,
+      lens: [{ w: 4.5, pts: [[470, 160], [410, 110], [380, 40], [330, -10]], forks: 3 }, { w: 3.5, pts: [[-20, 140], [25, 80], [15, 20], [60, -10]], forks: 2 }] },
+  },
   blightspider_venombite: {
     style: 'tech', form: 873, color: '#33dd55', rim: '#7dff6a', fx: '#66ff66', world: 'toxic', seed: 873,
     pose: { t: 0.4, act: 1 }, yaw: 0.35, legs: { k: [2, 5], thigh: [0.5, 0.85, 0.35], shin: [0.25, -0.8, 0.55] },
