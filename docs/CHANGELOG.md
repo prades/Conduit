@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### Build `2026-11-17xq` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17xp`; not on main yet) · ICE CARDS REDONE: ON ICE AND REFUND
+### Build `2026-11-17xq` · branch `claude/zen-cerf-3m8mq5` (over main's `2026-11-17xp`; on main, the owner, 2026-12-26: "Merge") · ICE CARDS REDONE: ON ICE AND REFUND
 - **The owner:** "build Ice", of the agent's draft as listed (`CARD-REDESIGN.md` §6.5).
 - **ON ICE:** one card of your hand, energy or tactic, set aside out of the hand. **COLD CASE** (new, free) does it, and **MARK** may: once either is played every card in your hand shows an ICE chip; a tap picks one. From the next round on a tap on the frosted strip over your tile takes it back, and a tactic card then costs 1 less, once. Both can be undone.
 - **DEEP FREEZE** (new, 2 energy): +25% for each round your card has been ON ICE, +75% at most.
