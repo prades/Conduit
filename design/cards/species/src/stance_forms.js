@@ -17,8 +17,11 @@ fx(9913, 'the same, sharper and more broken, longer splinters', () => _rotB({ ja
 
 // THE OTHER FOUR SPECIES' BLOCK (2026-12-26, draft 6): the creature itself braced, nothing drawn in front of it, as the owner asked of the SPINE-LEGS
 const _posed = (B, p, ex) => { const g = G(), k = G(); g.add(k); k.add(B.g); k.scale.set(p.w || 1, p.h || 1, p.w || 1); k.rotation.order = 'YXZ'; k.rotation.set(p.rx || 0, p.ry || 0, p.rz || 0); k.position.set(0, p.y || 0, p.z || 0); const u = B.update; return Object.assign({}, B, { g, update: () => u(p.t || 0, 0, ex) }); };
-fx(9921, 'jelly ram squashed low and wide', () => _posed(_jellyGlass(_jg0), { w: 1.3, h: 0.66, y: -0.05, rx: 0.12, t: 0.2 }));
 fx(9922, 'rimestar, its own six blades spread to the blow', () => _posed(_rimestar(Object.assign({}, _rs0, { flare: true, fan: true })), { w: 1.22, h: 1.22, y: -0.2, ry: 0.42, rx: 0.02 }, { fan: 1, cry: 0, rot: 0.26, blur: 0 }));
 fx(9923, 'ember hood down low, its stone back to the blow, its fire behind it', () => _posed(_hoodPyramid(Object.assign({}, _c380, _b383, { triGems: 'up', yaw: 0, S: 1.45 })), { w: 1.12, h: 0.92, y: -0.24, ry: 2.35, rx: -0.12 }, { sw: 0.12, ball: 0, heat: 0.18 }));
-fx(9924, 'voidstar closed up round its orb', () => _posed(_starfish(Object.assign({}, _sfo, { hover: 0.42, carry: { arms: [0, 1, 2, 3, 4], rise: 0.5, inward: 0.22 }, orb: _vo({ r: 0.34, dia: 0.15, bubbles: 7, cradle: null }).orb })), { w: 1.15, h: 1.0 }));
-fx(9925, 'voidstar flat and wide, its orb pulled down into it', () => _posed(_starfish(Object.assign({}, _sfo, { hover: 0.34, orb: _vo({ r: 0.34, dia: 0.15, bubbles: 7, cradle: { n: 6, len: 0.4, r: 0.055, curl: 1.5 } }).orb })), { w: 1.15, h: 0.95 }));
+// (the owner, 2026-12-26: "The Jelly Ram looks smashed, and so does the Void Star": both at their own proportions again, nothing scaled)
+fx(9921, 'jelly ram, its glass head lowered to the blow', () => _posed(_jellyGlass(_jg0), { y: -0.06, z: -0.1, rx: 0.42, t: 0.2 }));
+fx(9926, 'jelly ram, three tentacles up in front of its head', () => _posed(_jellyGlass(_jgL), { y: 0, rx: 0.08, t: 0.2 }, { lash: 0.72 }));
+const _vsB = (c, h) => _starfish(Object.assign({}, _sfo, { hover: h || 0.78, wiggle: 0.05, carry: c, orb: _vo({ r: 0.34, dia: 0.15, bubbles: 7, cradle: { n: 4, len: 0.34, r: 0.055, curl: 1.1 } }).orb }));
+fx(9924, 'voidstar, its arms up in a cage round its orb', () => _posed(_vsB({ arms: [0, 1, 2, 3, 4], rise: 0.95, inward: 0.42 }), {}));
+fx(9925, 'voidstar, two arms up between its orb and the blow, three planted', () => _posed(_vsB({ arms: [0, 1], rise: 1.0, inward: 0.4 }), {}));
