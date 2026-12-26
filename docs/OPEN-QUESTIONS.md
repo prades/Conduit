@@ -184,9 +184,11 @@ The look and the species are **answered** and built. **Open:**
 3. **Beside WIRETAP,** who sells the true odds and tips on the holders: what do HIT and STAND never tell you, so his booth is still worth the shards?
 4. **Their lines** (the argument you walk in on, HIT's and STAND's ways of talking) wait for a character interview.
 
-## WATER's cards and RECYCLE (2026-12-26, a draft; `CARD-REDESIGN.md` §6.3)
-1. **The list** (SPRING TIDE and HIGH WATER new, WASH AWAY and CRUSHING TIDE changed): build it, or change what?
-2. **WASH AWAY once a battle** (it recycles, so it is BURNED): right, or should it only clean, as now, and stay reusable?
+## WATER's cards and RECYCLE (2026-12-26, build `2026-11-17xf`; `CARD-REDESIGN.md` §6.3)
+~~The list; WASH AWAY once a battle.~~ **Answered 2026-12-26: "Build water."** To see in play:
+1. **SPRING TIDE** tells from about round 8; most fights end sooner. Enough of a card, or should it do something right away too (a card drawn)?
+2. **HIGH WATER** gives +60% in round 1, before anything has been earned: too strong early, or its charm?
+3. **WASH AWAY** once a battle: does it sting?
 
 ## TOXIC's cards, DUMP and REFILL (2026-12-26, build `2026-11-17xa`; `CARD-REDESIGN.md` §6.2)
 ~~The list and REFILL; no BURN card for TOXIC.~~ **Answered 2026-12-26: "build Toxic".** To see in play:

@@ -33,7 +33,7 @@ const FX_ONCE = { kickleg: 1, thinsout: 1, shutson: 1 };   // (spent by the firs
 const FX_CARD = {
     block: "less",
     heavy_blow: "hard|push", guard_break: "sure=BREAKS A BLOCK", elem_surge: "sure=STATUS LANDS", perfect_block: "less=NEXT HIT DOES 0", counter: "less|back", quick_step: "again=2 ORDERS", focus: "hard|sure", rally: "heal",
-    tag_team: "hard=TAGS ITS TARGET", overcharge: "hard|stuck=RESTS NEXT", cover: "less=GUARDS AN ALLY", crushing_tide: "multi|push?",
+    tag_team: "hard=TAGS ITS TARGET", overcharge: "hard|stuck=RESTS NEXT", cover: "less=GUARDS AN ALLY", crushing_tide: "multi|push?", spring_tide: "push=RECYCLES CARDS", high_water: "hard?",
     seep: "st_poisoned|push=DUMPS 1 CARD", fester: "hard?", linger: "st_poisoned=LASTS LONGER|push=DUMPS CARDS", expiration_date: "hard?", bad_batch: "push=DUMPS 3 CARDS", contagion: "st_poisoned", corrode: "st_shredded", virulence: "st_poisoned", noxious_cloud: "st_poisoned", splash: "st_soaked", undertow: "push=PULLS",
     wash_away: "heal=CLEARS STATUSES", riptide: "push|st_soaked", elem_block: "less=NEXT HIT DOES 0|back", tidal_surge: "push|st_soaked", double_time: "again=2 ORDERS", charge: "hard?", breakthrough: "push|move",
     inferno_lash: "st_burning|el_fire", flashpoint: "st_shredded?|st_burning?", feed_the_fire: "hard", nothing_left_to_lose: "hard?", kindle: "energy=+1 ENERGY", conduit_tc: "energy=MOVES ENERGY", attune: "el_own", static_field: "st_glitched", capacitor: "energy=+2 ENERGY", discharge: "hard", mark: "st_shredded",

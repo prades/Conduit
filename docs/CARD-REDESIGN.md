@@ -1,6 +1,6 @@
 # The card redesign: brands, elements and species around the deck and the discard pile
 
-**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`) and TOXIC (§6.2, `2026-11-17xa`); nothing else. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
+**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`), TOXIC (§6.2, `2026-11-17xa`) and WATER (§6.3, `2026-11-17xf`); nothing else. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
 
 ## 1. The ask (the owner, 2026-12-26)
 "we're going to redo the cards, but at first I want to iron down some of the new types of mechanics [...] So one, there's the new brand feature. 2, there is the idea of redrawing cards, and from your graveyard, and also the fact that there's a limited amount of energy in your deck. So I want to explore some new features like recycling your cards, whether it be energy or tactic or otherwise cards, and also explore the brands a little bit further, and I want to redesign the cards around this concept. And do this under the framework of, or the understanding that each of these elements has and all these species have influence and work with the deck system and the discard."
@@ -226,8 +226,8 @@ The owner was shown the list below and asked to say "build Toxic" if it looked r
 - **Known:** a robot's discard pile fills fast because it spends or loses most of its energy each round.
 - **Not part of this build:** the other eight elements, REFILL on HONEYBANE's cards that are not Toxic, 2nd and 4th cards, challenges, reputation, sponsors, the species' habits.
 
-### 6.3 WATER: the agent's DRAFT, waiting for the owner (2026-12-26; nothing built)
-The owner, asked which element next: "Any element next just get the word". *The agent's pick, WATER:* it is the first to RECYCLE, and until something brings cards back a burned or a dumped card costs its owner little (§6.1, Known).
+### 6.3 WATER: approved and implemented (the owner, 2026-12-26: "Build water."; build `2026-11-17xf`)
+The owner, asked which element next: "Any element next just get the word". *The agent's pick, WATER:* it is the first to RECYCLE, and until something brought cards back a burned or a dumped card cost its owner little (§6.1, Known). Shown the list below, the owner: "Build water." Every number stays provisional.
 **The habit, decided** (§1b): it recycles many, at random. **RECYCLE** puts cards from your discard pile, energy and tactic, back into your deck, shuffled. **Decided too:** a card that recycles is BURNED once used (no loops).
 
 | Card | Cost | Proposed | What it does |
@@ -250,3 +250,13 @@ The owner, asked which element next: "Any element next just get the word". *The 
 - **The robots** by the same rules: SUDS, WATER's robot, gets both new cards.
 - **Rough numbers from TOXIC's measuring** (a 26-card deck, §6.2; not WATER's own): the deck holds 21 cards in round 1, 15 in round 5, 10 in round 8, so HIGH WATER would do +60%, about +45%, +30%. A deck loses 1 to 2 cards a round, so SPRING TIDE is worth about 3 to 4 more rounds of cards.
 - **To watch:** a fight that ends in six or seven rounds never empties a deck, so there SPRING TIDE feeds HIGH WATER more than it saves you; WASH AWAY being once a battle may sting.
+
+**As built** (`js/cardburn.js` RECYCLE, `js/cardbattle.js`, `js/circuitcards.js`; `tests/recycle.js`). *The agent's, where the list did not say:*
+- **Not picked by RECYCLE:** what you played or paid this round and could still take back (UNDO, RESET); taken back after, it would have been in your hand and in your deck. The recycling card's own price can come back.
+- **SPRING TIDE and WASH AWAY work at once** and are not taken back. SPRING TIDE with nothing to bring back is refused and says why. The battle log names every card that came back; the card's foot says BURNED once used.
+- **HIGH WATER** counts your deck as the hit lands; its pop-out says what it is worth now, and SPRING TIDE's how many cards can come back.
+- **CRUSHING TIDE** burns for each enemy that was SOAKED when it hit. Its words on the card are shorter to fit ("half a basic hit"); its damage is still Crushing. At 3 energy it is a PRECISION card (rarity goes by cost).
+- **ELSEWHERE** makes the two new cards, each with a 3D picture: the sea bringing its parcels back under a moon, a tank full to its line.
+- **The robots, the agent's, PROVISIONAL:** SUDS has HIGH WATER and SPRING TIDE from his first stage, WASH AWAY from his second and CRUSHING TIDE from his third, each stage as many cards as before (SPLASH, UNDERTOW, RIPTIDE and ELEMENTAL SURGE the fewer). SPRING TIDE: six cards to bring back and 10 or fewer in his deck (4 or fewer for a creature that could strike instead); he keeps it while he cannot pay for it, if his hand has room. HIGH WATER at +20% or better. WASH AWAY for two statuses or more. CRUSHING TIDE with two of yours standing and one SOAKED (two, for a creature that could strike).
+- **Measured** (5 battles each of 12 scripted rounds against SUDS's first stage, a 26-card deck, everyone too hardy to fall; a small sample). Your deck as rounds 1, 5, 8, 10 and 12 began: about 21, 12, 5, 2, 0 cards with no recycling; 21, 13, 10, 7, 5 with two SPRING TIDE and a WASH AWAY. HIGH WATER, the same rounds: +60, +37, +16, +5, +0% against +60, +40, +30, +22, +14%. So in a fight of six or seven rounds RECYCLE changes little; it tells from round 8. SUDS's own 20-card deck is out by round 6 or 7; he played SPRING TIDE in 8 battles of 10, in round 5 or 6.
+- **Not part of this build:** the other seven elements, ELSEWHERE's trait, 2nd and 4th cards, the species' habits; TIDAL SURGE is not in SUDS's deck (a robot cannot play it, as before).

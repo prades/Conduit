@@ -49,13 +49,14 @@ const CIRCUIT_DECKS = {
         { energy: { ground: 11 }, tactics: { pierce: 3, heavy_blow: 2, guard_break: 1, backlash: 2, finish: 2, elem_surge: 1, hold_the_line: 1 } },
         { energy: { ground: 12 }, tactics: { pierce: 3, heavy_blow: 2, guard_break: 2, backlash: 2, finish: 2, elem_surge: 1, hold_the_line: 1 } } ] },
     // SUDS (TIDE; HYDRA STONE a Brawler, TIDESTRIDER a Mage, DIVEPOD a Technician; the owner, 2026-12-23): SPLASH to soak the ones beside his target, UNDERTOW to pull one of
-    // yours into the current, RIPTIDE on his Brawler to push and soak, ELEMENTAL SURGE free on his Mage so its soak lands for sure, HOLD THE LINE late. Only cards his planner
-    // and slot actually resolve (below); WASH AWAY, CRUSHING TIDE and TIDAL SURGE are left out until a robot can play them. The agent's deck, PROVISIONAL.
+    // yours into the current, RIPTIDE on his Brawler to push and soak, ELEMENTAL SURGE free on his Mage so its soak lands for sure, HOLD THE LINE late. Since 2026-12-26 ("Build water.",
+    // docs/CARD-REDESIGN.md §6.3) WATER's deck cards: HIGH WATER while his deck is full, SPRING TIDE as it runs low, WASH AWAY off his own, CRUSHING TIDE over your SOAKED ones in his last two stages; two
+    // SPLASH and one ELEMENTAL SURGE or more the fewer, so each stage's deck is the size it was. TIDAL SURGE is left out until a robot can play it. The agent's deck, PROVISIONAL.
     suds: { stages: [
-        { energy: { water: 8, none: 2 }, tactics: { splash: 3, undertow: 2, riptide: 2, elem_surge: 3 } },
-        { energy: { water: 8, none: 2 }, tactics: { splash: 3, undertow: 3, riptide: 2, elem_surge: 3 } },
-        { energy: { water: 8, none: 3 }, tactics: { splash: 3, undertow: 3, riptide: 3, elem_surge: 3 } },
-        { energy: { water: 9, none: 3 }, tactics: { splash: 3, undertow: 3, riptide: 3, elem_surge: 3, hold_the_line: 1 } } ] },
+        { energy: { water: 8, none: 2 }, tactics: { splash: 2, undertow: 2, riptide: 2, elem_surge: 2, high_water: 1, spring_tide: 1 } },
+        { energy: { water: 8, none: 2 }, tactics: { splash: 2, undertow: 2, riptide: 2, elem_surge: 2, high_water: 1, spring_tide: 1, wash_away: 1 } },
+        { energy: { water: 8, none: 3 }, tactics: { splash: 2, undertow: 2, riptide: 2, elem_surge: 2, high_water: 1, spring_tide: 1, wash_away: 1, crushing_tide: 1 } },
+        { energy: { water: 9, none: 3 }, tactics: { splash: 2, undertow: 2, riptide: 2, elem_surge: 1, high_water: 2, spring_tide: 1, wash_away: 1, crushing_tide: 1, hold_the_line: 1 } } ] },
     // GRAVEL (GRIND; GRINDSTONE a Brawler, CAPSTONE a Mage, AMBERLASH a Technician; the owner, 2026-12-26: "charges and chews"): CHARGE after its walk in, HEAVY BLOW and FINISH on the one they are
     // all on, GUARD BREAK through a block, HOLD THE LINE its TEAM card; its spare ROCK energy gathered on GRINDSTONE for FEEDING FRENZY, so no NEUTRAL card. No ELEMENTAL SURGE: ROCK has no status of
     // its own. No ROCK tactic card exists yet. The agent's deck, PROVISIONAL.
@@ -340,6 +341,7 @@ function _ccStray(a, yours) {   // TRICKSTER: the one farthest from its nearest 
     return L.slice().sort((p, q) => (_ccGap(q, yours) - _ccGap(p, yours)) || (p.health - q.health))[0] || null;
 }
 function _ccWithin(a, n) { return _ccYours().filter(t => typeof _cbHexDist === "function" && _cbHexDist(a, t) <= n); }
+function _ccWashOn(a) { return _ccForms().filter(b => b === a || _cbHexDist(a, b) <= 1); }   // (WASH AWAY's: it and its own side's beside it)
 function _ccChewer(a) { return !!a && a.evolved === "grindstone"; }   // (GRIND's: the one that charges in and chews, GRAVEL's GRINDSTONE)
 function _ccSinker(a) { return !!a && typeof GROUND_MOVES !== "undefined" && GROUND_MOVES.ult[a.evolved] === "sinkhole" && typeof groundFoeSinkhole === "function"; }   // (a form whose Ultimate is SINKHOLE: DUSTJAW)
 function _ccUltCost(a) { const n = typeof ENERGY_COSTS !== "undefined" && ENERGY_COSTS[a.evolved] ? ENERGY_COSTS[a.evolved][1] : Infinity; return typeof diceKitCost === "function" ? diceKitCost(a, "ult", null, n) : n; }
@@ -355,8 +357,8 @@ function _ccFeedPick(R, id, n, keep, forms) {   // the card FEED THE FIRE burns:
     if (f) return { kind: "chance", id: f, fire: true }; if (R.en.hand.filter(el => el === "fire").length >= n + keep + 1) return { kind: "energy", id: "fire", fire: true };
     return dead.length ? { kind: "chance", id: dead[0], fire: false } : null;
 }
-function _ccMult(R, C) { return C.feed ? 1 + C.feed[0] : C.pyre ? 1 + Math.min(C.pyreMax, C.pyre * cardBurned(R)) : C.expire ? 1 + Math.min(C.expireMax, C.expire * cardDiscardN(_cb)) : C.mult || 1; }   // (what a MODIFY card's hit is worth, to put the best first)
-function _ccUse(id, way) { const R = _ccRob(), i = R.tc.hand.indexOf(id); if (i < 0) return false; R.tc.hand.splice(i, 1); if (cardWayBurns(way)) cardBurnAdd(R, id); else if (way === "refill") cardRefillIn(R, id); else R.tc.used.push(id); if (typeof _cbMarketUse === "function" && typeof marketTacticKey === "function") { try { _cbMarketUse(marketTacticKey(id), 1); } catch (e) {} } return true; }
+function _ccMult(R, C) { return C.feed ? 1 + C.feed[0] : C.pyre ? 1 + Math.min(C.pyreMax, C.pyre * cardBurned(R)) : C.expire ? 1 + Math.min(C.expireMax, C.expire * cardDiscardN(_cb)) : C.full ? 1 + Math.min(C.fullMax, C.full * cardFullN(R)) : C.mult || 1; }   // (what a MODIFY card's hit is worth, to put the best first)
+function _ccUse(id, way) { const R = _ccRob(), i = R.tc.hand.indexOf(id); if (i < 0) return false; R.tc.hand.splice(i, 1); if (cardPlayBurns(id, way)) cardBurnAdd(R, id); else if (way === "refill") cardRefillIn(R, id); else R.tc.used.push(id); if (typeof _cbMarketUse === "function" && typeof marketTacticKey === "function") { try { _cbMarketUse(marketTacticKey(id), 1); } catch (e) {} } return true; }
 function _ccTell(a, id, what) { const R = _ccRob(), C = CARD_CHANCE[id]; R.played.push({ round: _cb.round, id, form: a ? _cbLogName(a) : null }); _cbLogAdd(R.name + " · " + C.name + (a ? " · " + _cbLogName(a) : "") + (what ? " · " + what : ""), "foe"); if (typeof cardBattleTacticPop === "function" && a) cardBattleTacticPop(a, id, true); }
 function circuitCardsPlan() { _ccPlan(); _ccDull(); }
 // Committed cards for the face-down reveal (owner, 2026-12-22, js/cardbattle.js CB_READ): planned
@@ -381,7 +383,8 @@ function _ccDull() {   // its plan made: at most one tactic card dulled to go at
     const R = _ccRob(); if (!R || !circuitCardsOn()) return 0;
     { const S = typeof circuitTutorialRobotScript === "function" ? circuitTutorialRobotScript(R) : null; if (S && S.calm) return 0; }   // (battle 1's Carrier, calm while the Crystal teaches: it touches no card)
     const forms = _ccForms(); if (!forms.length) return 0; let pick = null, best = -1;
-    for (const id of R.tc.hand) if (!_ccPayable(id, forms)) { const n = _ccPrice(id, forms); if (n > best) { best = n; pick = id; } }
+    const room = (cardBattleOneHand() ? _cbPileHandN(R) : R.tc.hand.length) < _cbHandMax(R), waits = id => room && CARD_CHANCE[id].recycle > 0 && !!CARD_CHANCE[id].now;   // (SPRING TIDE waits for its energy and its time, while the hand has room for the next draw)
+    for (const id of R.tc.hand) if (!waits(id) && !_ccPayable(id, forms)) { const n = _ccPrice(id, forms); if (n > best) { best = n; pick = id; } }
     const stuck = pick === null; if (stuck) pick = _ccStuck(R); if (pick === null) return 0;
     /* (THE DECK HELPER's REFRESH HAND, its, when two or more cards were too dear, REMOVED 2026-12-20 with yours: the one too-dear card dulled, as before it) */
     R.tc.hand.splice(R.tc.hand.indexOf(pick), 1); R.tc.dull.push(pick);
@@ -411,7 +414,7 @@ function _ccStuck(R) {
 //   ITS BLOCKS  by its plan, never by the dice (it was a roll by class): a form under CIRCUIT_PLAN.hurt of its health that one of yours can come at this round and that cannot strike its prey
 //               blocks (HURT · BLOCKS); VANGUARD never; BULWARK's most hurt form, below; the TRICKSTER slips away instead
 // NOT WEIGHED: your COVER (it is placed after the robot plans: weighing it would be reading your plan). EVERY RULE AND NUMBER HERE THE AGENT'S, PROVISIONAL.
-const CIRCUIT_PLAN = { modP: 0.6, hurt: 0.5, saveMax: 3, refillAt: 10 };   // (refillAt: a robot plays a Toxic card as REFILL with this many cards or fewer left in its deck)
+const CIRCUIT_PLAN = { modP: 0.6, hurt: 0.5, saveMax: 3, refillAt: 10, tideAt: 4 };   // (refillAt: a robot plays a Toxic card as REFILL with this many cards or fewer left in its deck, and SPRING TIDE; tideAt: SPRING TIDE by a form that could strike)
 function _ccSlow(t) { return !!t && t.slowed > 0 && !(t.slowFactor >= 1); }
 function _ccHeld(t) { return _ccSlow(t) || !!t._tsRoot || t.stunned > 0 || !!t.frozen || t.asleep > 0; }
 function _ccMoves(t, forms) { return !_ccHeld(t) && !forms.some(b => _cbCanHit(t, b, "basic")); }   // (one of yours likely to move this round)
@@ -547,6 +550,9 @@ function _ccPlan() {
             for (const id of R.tc.hand.slice()) { const C = CARD_CHANCE[id]; if (!C || C.attack || C.team || (C.elOnly && C.elOnly !== a.element) || afford(id) < 0) continue; let tgt = null;
                 if (R.P.area && C.contagion) { tgt = yours.find(t => _ccPoisoned(t) && yours.some(u => u !== t && !_ccPoisoned(u) && _cbHexDist(u, t) <= 1)) || null; if (!tgt) continue; }
                 else if (R.P.area && C.dump && C.self) { if (reach || _cbPileLeft(_cb) < C.dump) continue; }   // (BAD BATCH: by a form that could only walk this round, while your deck has that many cards)
+                else if (R.P.tidePull && C.recycle && C.now) { if (cardRecyclable(R).length < C.recycle || _cbPileLeft(R) > (reach ? CIRCUIT_PLAN.tideAt : CIRCUIT_PLAN.refillAt)) continue; }   // (SPRING TIDE: six cards to bring back and its deck low; by a form that could strike only when it is nearly out)
+                else if (R.P.tidePull && C.wash) { if (_ccWashOn(a).reduce((n, u) => n + _cbHarmN(u), 0) < 2) continue; }   // (WASH AWAY: two harmful statuses or more to wash off)
+                else if (R.P.tidePull && C.soakBurn) { if (yours.length < 2 || yours.filter(t => t.soaked > 0).length < (reach ? 2 : 1)) continue; }   // (CRUSHING TIDE: two of yours standing, one SOAKED; two SOAKED for a form that could strike)
                 else if (R.P.area && (C.cloud || C.field)) { const L = _ccWithin(a, C.cloud || C.field), st = C.status || "poison"; if (L.length < Math.min(2, yours.length) || !L.some(t => !_ccHas(t, st))) continue; }
                 else if (R.P.pull && C.pull && C.target) { if (N.setter !== a || !N.pulled) continue; tgt = N.pulled; }
                 else if (R.P.tidePull && C.pull && C.target) {   // TIDE's UNDERTOW: on one of yours it cannot strike, within range, not already soaked first; pulling it toward this form
@@ -577,6 +583,7 @@ function _ccMods(R, N, a, mt, play, afford, forms) {
         if (N.freeOnly.has(a) && _ccCost(a, id) > 0) return false;   // (QUAKE: DUSTJAW saving for SINKHOLE: only free cards)
         if (_ccCost(a, id) >= 2 && hp < CIRCUIT_PLAN.modP) return false;   // (a dear card on a likely miss)
         if (C.expire && _ccMult(R, C) < 1.2) return false;   // (EXPIRATION DATE: with little in your discard pile it is not worth its energy)
+        if (C.full && _ccMult(R, C) < 1.2) return false;   // (HIGH WATER: with little left in its deck it is not worth its energy)
         if (C.pyre && C.pyre * (cardBurned(R) + 1) < 0.2) return false;   // (NOTHING LEFT TO LOSE: with little burned it is not worth its energy)
         return true; })
         .sort((p, q) => ((q === first) - (p === first)) || (lacks(CARD_CHANCE[q]) - lacks(CARD_CHANCE[p])) || _ccMult(R, CARD_CHANCE[q]) - _ccMult(R, CARD_CHANCE[p]));
@@ -633,6 +640,10 @@ function circuitCardsSlot(a, prey, glitch) {
         if (id === "mark" && prey && _cbCanHit(a, prey, "basic")) { _cbTcStatus(prey, C.status, C.turns, a); what = _cbLogName(prey) + " SHREDDED"; }
         else if (C.contagion) { const t = play.tgt; let n = 0; if (t && !t.dead && t.health > 0) for (const u of _ccYours()) if (u !== t && _cbHexDist(u, t) <= 1) { _cbTcStatus(u, "poison", C.turns, a); n++; } what = n + " OF YOURS POISONED"; }
         else if (C.dump && C.self) { const n = cardDump(a, C.dump, C.name); what = n + (n === 1 ? " CARD" : " CARDS") + " OF YOUR DECK DUMPED"; }   // (BAD BATCH)
+        else if (C.recycle && C.now) { const n = cardRecycle(a, C.recycle, C.name); what = n + (n === 1 ? " CARD" : " CARDS") + " BACK INTO ITS DECK"; }   // (SPRING TIDE)
+        else if (C.wash) { const n = _ccWashOn(a).reduce((k, u) => k + _cbTcWash(u), 0), k = n ? cardRecycle(a, Math.min(C.recycle, n), C.name) : 0; what = n + (n === 1 ? " STATUS" : " STATUSES") + " WASHED OFF" + (k ? " · " + k + " RECYCLED" : ""); }
+        else if (C.soakBurn) { let n = 0, wet = 0; for (const u of _ccYours()) { n++; if (u.soaked > 0) wet++; applyDamage(u, Math.max(1, (a.power || 1) * C.tide), a, null, false, false, typeof DMG_HIT_SMASH !== "undefined" ? DMG_HIT_SMASH : null); if (!u.dead && u.health > 0 && _cbRnd() < C.knock) cardBattlePush(u, u.x - a.x, u.y - a.y, 1); }
+            const k = cardFoeBurn(a, C.soakBurn * wet, C.name); what = n + " OF YOURS HIT" + (k ? " · " + k + (k === 1 ? " CARD" : " CARDS") + " OF YOUR DECK BURNED" : ""); }   // (CRUSHING TIDE, as yours)
         else if (C.cloud || C.field) { const st = C.status || "poison"; let n = 0; for (const u of _ccWithin(a, C.cloud || C.field)) { _cbTcStatus(u, st, C.turns, a); n++; } what = n + " OF YOURS " + (st === "glitch" ? "GLITCHED" : "POISONED"); }
         else if (C.pull && C.target) { const t = play.tgt; if (t && !t.dead && t.health > 0 && _cbHexDist(a, t) <= C.range) { if (C.status) _cbTcStatus(t, C.status, C.turns, a); const q = _cbSq(a); cardBattlePull(t, q[0], q[1], C.pull); what = _cbLogName(t) + " PULLED " + C.pull + " HEXES"; } }
         else if (C.roll) { a._cbRoll = Math.max(a._cbRoll || 0, C.roll); a._cbRollN = a._cbRollN || 0; what = "EACH KNOCKOUT: ITS ATTACKS +" + Math.round(C.roll * 100) + "%"; }
