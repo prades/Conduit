@@ -160,7 +160,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 ## Energy cards by company, and each follower's own cards by species and element (2026-12-26; `CARD-MAKERS.md` §4b, §4c; nothing built)
 1. The end of the owner's sentence, cut off: "So you can have energies in your deck of all different types, and you can't".
-2. The look of the followers' own cards (`../design/cards/species/`): the MOLLUSK's dark border, A, B or C (draft 2, 2026-12-26); the SPINE-LEGS' BLOCK in a defensive stance (draft 3; ROTSHARD's own BLOCK is picked: his jagged crystals, 2 of draft 4); whether every species' BLOCK should be the creature braced instead of behind a guard; the other four species' borders (draft 1) wait for the owner's yes; whether the basic attack and the Ultimate wear it; what an unevolved follower's cards wear.
+2. The look of the followers' own cards (`../design/cards/species/`): (the MOLLUSK's border is picked: A, dead volcanic rock) the SPINE-LEGS' BLOCK in a defensive stance (draft 3; ROTSHARD's own BLOCK is picked: his jagged crystals, 2 of draft 4); whether every species' BLOCK should be the creature braced instead of behind a guard; the other five species' borders (draft 1; all six together in `5-six-species.jpg`) wait for the owner's yes; whether the basic attack and the Ultimate wear it; what an unevolved follower's cards wear.
 3. How often the shop's company packs rotate and how many stand at once; whether an energy card counts as its company's card.
 4. The Rotshard's ROTTEN DECOY card picture with its dirt flat (`ATTACK-CARD-ART.md` §4, 2026-12-26): a draft, waits for the owner's yes.
 
