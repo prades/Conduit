@@ -11,12 +11,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **DISCARD is part of the card you tapped,** its foot; no row of crosses over the hand. KEEP, BURN and PUT AWAY are on the card itself too.
 - **SELECT ANOTHER** in the corner left of a creature's card: one tap puts the card, its attacks and its cards away and brings your roster and whole hand back; VIEW ANOTHER on an enemy's. The small list emblem that did it is gone.
 - Only the uniform battle screen (the players'). `js/battleui.js` (`uniCardPrice`, `uniBack`), `js/cardfan.js`, `game.html`; `tests/uniform.js`, `tests/burn.js`; `UI-STYLE.md`. The look, both wordings and VIEW ANOTHER are the agent's, PROVISIONAL.
+- **Verified:** on main, the owner: "Yes, put it live after Rotshard". The 20 suites the merge touches on this build (uniform, dump, burn, cardbattle, cardfan, circuittutorial and others), all passing; both ways out tapped at 1180×820 and 1024×768 in a browser; the full run on this build after the push (recorded below when done). **Not verified:** on a real iPad.
 
 ### Build `2026-11-17xb` · branch `claude/friendly-thompson-w581x0`, over main's `2026-11-17xa` · ROTSHARD'S DIRT LIES FLAT
 - **The owner:** "I really don't like how Rotshard looks like he's tilted. He's supposed to be tilted, but the little thing on the ground, which is like the dirt around him, should be flat."
 - **The dirt round his foot lies flat on the floor** and only his crystal leans; it hung on the crystal's own lean before. The crystal is set a little deeper (0.12 of a unit; the agent's), so its foot stays in the dirt however far it tips. His ROTTEN DECOY, the same model in black, has it too.
 - `design/evolutions/forms5.js` (No. 945's `flat`; the older numbers bake as they were); made again from it: `dist/view3d.js`, `img/evo/rotshard.png`, `js/evopack.js`, his catalog picture and his Ultimate's. Before and after: `design/evolutions/rotshard-flat-dirt.jpg`.
 - **His ROTTEN DECOY card's picture has the same correction**, approved by the owner (2026-12-26, by question box: "ROTSHARD: yes, body and card"; `ATTACK-CARD-ART.md` §4). A look only: no rule changed.
+- **Verified:** on main, the owner's pick above. The full run with it alone over main's `wx` (149 suites, 22.3 min), all passing; then the 20 suites the merge touches on this build (uniform, dump, burn, cardbattle, cardfan, circuittutorial and others), all passing. **Not verified:** on a real iPad.
 
 ### Build `2026-11-17xa` · branch `claude/zen-cerf-3m8mq5` (merged with main's `2026-11-17wx`; first stamped `wu`, `wv` and `wy`, none of them on main as this; on main, the owner, 2026-12-26: "Push it once the tests pass") · TOXIC CARDS REDONE: DUMP AND REFILL
 - **The owner:** "build Toxic", of the agent's draft (`CARD-REDESIGN.md` §6.2).
