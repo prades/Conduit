@@ -13,5 +13,6 @@ html,body{margin:0;height:auto!important;overflow:visible!important;background:#
 .c .fx{position:absolute;left:44px;right:40px;top:367px;font:600 20.5px/1.22 "MK Archivo",system-ui,sans-serif;color:#f1f1f6}
 .c .mk2{position:absolute;left:46px;bottom:33px;font:italic 900 14px/1 var(--neo-font);letter-spacing:.05em;color:#fff}.c .mk2 s{text-decoration:none;color:var(--lt);margin-left:6px}
 .sp-mollusk .mk2{left:62px;bottom:32px}.sp-jelly .mk2{bottom:44px}.sp-jelly .fx{font-size:19px;line-height:1.18}.sp-jelly .nm{top:292px}.sp-jelly .ln{top:332px}.sp-jelly .fx{top:357px}
-
 .art{position:absolute;inset:0;overflow:hidden}.art .w{position:absolute;left:-60px;top:-110px;width:480px;height:480px;object-fit:cover;transform:rotate(-7deg)}.art .m{position:absolute;background-repeat:no-repeat}.art svg{position:absolute;left:0;top:0;overflow:visible}
+.sp-mollA .mk2,.sp-mollB .mk2,.sp-mollC .mk2{left:62px;bottom:32px}
+.sp-spineleg .nm,.sp-golem .nm,.sp-drone .nm{right:52px}.sp-spineleg .ln{font-size:14px;letter-spacing:.02em}
