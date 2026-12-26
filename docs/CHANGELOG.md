@@ -41,7 +41,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Measured:** a 25-card deck is empty as round 8 to 12 begins (12 battles, no person playing).
 - **Not built:** anything that brings cards back; its interview is owed.
 - **Known:** the Circuit tutorial's two battles, before you have a deck, still give energy as your turn ends.
-- **Verified:** the full run on the build merged with main's `va` (commit `d3648158`), 146 suites, all passing.
+- **Verified:** the full run on the build merged with main's `vb` (commit `cc9346c9`), 146 suites: all but `party` passed; `party` failed once (a posted follower sent at a creature: "it did not go") and passed twice when run again. Main's own `vb`, without this build, failed the same check once in two runs: the known now-and-then failure (`va` below), not this build's.
 - **Not verified:** an iPad. `DECK-ECONOMY.md`; `tests/onehand.js`.
 
 ### Build `2026-11-17ux` · branch `claude/sharp-meitner-whvn59` (over main's `2026-11-17uw`) · GOLEM'S OWN RULES: CRACKED BY FORCE, SETTLED WEIGHT
