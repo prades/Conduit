@@ -7,7 +7,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 ### Build `2026-11-17wt` · branch `claude/element-chart` (over main's `2026-11-17ws`) · GOO PROXY'S CARD, THE LENS
 - **The ask** (the owner): "Draw his new attack card and show me first"; shown it by itself and in the frame: "Yes, push the new PHASE SWAP card".
 - **Changed:** the picture on GOO PROXY's PHASE SWAP card, and on PHASE FIELD's, which borrows it (`img/cards/attack/gooproxy_phase_swap.png`; `ATTACK-CARD-ART.md`): the lens in its whole ring of crystals, its three little ones raised over it. A look only.
-- **Verified:** seen on the battle's small card and in the big frame; the suites it touches (images, bundle, catalog, balance, bible, cardbattle, engineplan, cardart, techsecond, uniform, startup): all passing; the full run after the push (the owner's quick pushes, 2026-11-29).
+- **Verified:** seen on the battle's small card and in the big frame; the suites it touches (images, bundle, catalog, balance, bible, cardbattle, engineplan, cardart, techsecond, uniform, startup): all passing; the full run after the push (the owner's quick pushes, 2026-11-29): 149 suites, all passing.
 
 ### Build `2026-11-17ws` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17wp` (first stamped `wr` over main's `wo`; on main, the owner, 2026-12-26: "Push") · THE CARRIERS ARE QUIET IN THE TUTORIAL
 - **The owner:** "Keep the robots quiet in the tutorial".
