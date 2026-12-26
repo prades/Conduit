@@ -1,4 +1,4 @@
-// THE WAYS TO PLAY A CARD, AND WHAT THEY DO TO A DECK: FIRE's BURN, TOXIC's DUMP and REFILL (its part below, "DUMP AND REFILL"), WATER's RECYCLE ("RECYCLE").
+// THE WAYS TO PLAY A CARD, AND WHAT THEY DO TO A DECK: FIRE's BURN, TOXIC's DUMP and REFILL (its part below, "DUMP AND REFILL"), WATER's RECYCLE ("RECYCLE"), ELECTRIC's DRAW and MOREWATT!'s MULTIPACK ("DRAW, MULTIPACK").
 // BURN, AND THE THREE WAYS TO PLAY A FIRE CARD (the owner, 2026-12-26: "Another way to make [a fire] card would be like pay less energy to use it, and then it's gone forever"; "build Fire", of the
 // agent's list, docs/CARD-REDESIGN.md §6.1). A card BURNED is gone for the rest of the battle: never in the discard pile, nothing brings it back; the next battle's deck has it again.
 //   NORMAL      its full price; it goes to the discard pile
@@ -124,6 +124,45 @@ function cardRecycleWhy(f) { return cardRecyclable(_cbHolderOf(f)).length ? "" :
 function cardFullN(H) { return H ? _cbPileLeft(H) + ((H.tc && H.tc.back) || []).length : 0; }
 function cardFullMult(C, source) { return C.full > 0 ? 1 + Math.min(C.fullMax, C.full * cardFullN(_cbHolderOf(_cbFrom(source)))) : 1; }
 
+// ── DRAW, MULTIPACK AND THE ROUND'S CARDS (ELECTRIC; the owner, 2026-12-26: "build Electric", of the agent's draft, docs/CARD-REDESIGN.md §6.4) ──
+//   DRAW n     the top n cards of its own side's deck, energy or tactic, into its hand; what does not fit in the hand stays on the deck. KINDLE and CAPACITOR draw as they are played (never taken
+//              back: the cards are seen), ATTUNE and LIVE FEED as the attack lands, for the next round (a miss draws nothing). Yours are named in the log; a robot's are only counted
+//   MULTIPACK  MOREWATT!'s (js/cardmakers.js): the SECOND of its cards a side plays in a round costs 1 less (never under 0), a TEAM card too. On its own, no button. A card that is free is a card
+//              played all the same. The first taken back, the second is no longer the second: its 1 energy is paid then, or, with none to pay, the first stays
+//   THE ROUND'S CARDS  `tc.rnd`: every tactic card a side has played this round, in order ({ id, pack, second, off }); CHAIN REACTION counts them as its attack lands, so those played after it too
+function _cwRoundKey() { return (_cb.fights || 0) * 1e4 + (_cb.round | 0); }
+function cardRound(H) { const T = H && H.tc; if (!T) return []; if (!T.rnd || T.rnd.r !== _cwRoundKey()) T.rnd = { r: _cwRoundKey(), L: [] }; return T.rnd.L; }
+function cardIsPack(id) { return typeof cardMakerOf === "function" && cardMakerOf(id) === "morewatt"; }
+function cardPackIs(H, id) { if (!cardWaysOn() || !cardIsPack(id)) return false; const L = cardRound(H).filter(c => c.pack); return L.length > 0 && !L.some(c => c.second); }   // (this card, played now, is the second)
+let _cwNoPack = false;
+function cardPackCut(H, id, n) { return n > 0 && !_cwNoPack && cardPackIs(H, id) ? n - 1 : n; }
+function cardPackOff(f, id) { const n = cardBattleCost(f, "chance", id); _cwNoPack = true; try { return cardBattleCost(f, "chance", id) - n; } finally { _cwNoPack = false; } }   // (what MULTIPACK takes off it on this follower)
+function cardTeamCost(H, id) { return cardPackCut(H, id, tacticCost(id)); }   // (a TEAM card's cost, yours or a robot's)
+function cardRoundAdd(H, id, off) { const L = cardRound(H), c = { id, pack: cardIsPack(id), second: cardPackIs(H, id), off: off | 0 }; L.push(c); return c; }
+function cardRoundBack(H, id, c) { const L = cardRound(H); let i = c ? L.indexOf(c) : -1; if (!c) for (let k = L.length - 1; k >= 0 && i < 0; k--) if (L[k].id === id) i = k; if (i >= 0) L.splice(i, 1); }
+function cardPackOwes(c) { if (!c || !c.pack || c.second) return null; const L = cardRound(_cb).filter(x => x.pack && x !== c); return L.length === 1 && L[0].second ? L[0] : null; }   // (the card that would no longer be the second, this one taken back)
+function cardPackSettle(d) {   // it is no longer the second: its 1 energy paid now, given back with it if it is taken back too; what to say
+    if (!d) return ""; const off = d.off; d.second = false; d.off = 0; if (!off) return ""; const got = _cbTeamPay(1, null), q = (_cb.tcPlaced || []).find(r => r.rnd === d); if (!got.length) return "";
+    if (q) { const P = q.paid || (q.paid = []); P.hand = P.hand || []; P.splice(P.hand.length, 0, got[0]); P.hand.push(got[0]); }
+    return " \u00b7 " + CARD_CHANCE[d.id].name + " NOW COSTS ITS FULL PRICE: 1 ENERGY PAID";
+}
+function cardDraw(source, n, name) {   // one of a side's draws for its side: said in the log, and over it; how many came
+    const H = _cbHolderOf(_cbFrom(source)), mine = H === _cb, L = []; if (!(n > 0) || !cardBattleDeckOn() || !H.en || !H.tc || H.en.gives) return 0;
+    for (let i = 0; i < n; i++) { const t = _cbPileTop(H); if (!t || !_cbPileDraw(H, 1)) break; L.push(_cbDullName(t.kind, t.id)); } if (!L.length) return 0; const w = L.length + (L.length === 1 ? " CARD" : " CARDS");
+    _cbLogAdd(name + " \u00b7 " + (mine ? w + " DRAWN \u00b7 " + L.join(", ") : H.name + " DRAWS " + w), mine ? "you" : "foe");
+    if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: source.x, y: source.y, text: "+" + w, color: "#ffe733", size: 14, life: 70, vy: -0.04 });
+    return L.length;
+}
+function cardDrawSay(H, k, n) { return k < n ? k + " DRAWN: " + (_cbPileLeft(H) ? "THE HAND IS FULL" : "THE DECK IS EMPTY") : k + (k === 1 ? " CARD" : " CARDS") + " DRAWN"; }
+// the MODIFY cards that draw, as a blow of the attack lands on `target` (js/cardbattle.js _cbModHit; L: every card on the attack): ATTUNE once an attack, LIVE FEED once for each enemy, 3 at most
+function cardDrawHit(source, L, target) {
+    const S = L.filter(C => C && !C.off && (C.hitDraw > 0 || C.feedDraw > 0)), T = _cb.turn; if (!S.length || !source || !target) return 0;
+    let D = _cb.drawAt; if (!D || D.T !== T || D.u !== source) D = _cb.drawAt = { T, u: source, hit: new Set() }; if (D.hit.has(target)) return 0; D.hit.add(target); const k = D.hit.size; let n = 0;
+    for (const C of S) n += cardDraw(source, (C.hitDraw > 0 && k === 1 ? C.hitDraw : 0) + (C.feedDraw > 0 && k <= C.feedDraw ? 1 : 0), C.name); return n;
+}
+// CHAIN REACTION: what its hit is multiplied by, for the other tactic cards its side played this round (js/cardbattle.js _cbModsMerge)
+function cardChainMult(C, source) { return C.chain > 0 ? 1 + Math.min(C.chainMax, C.chain * Math.max(0, cardRound(_cbHolderOf(_cbFrom(source))).length - 1)) : 1; }
+
 // ── FEED THE FIRE: the card to burn, picked ── (as ASH LEDGER's: let go on one of its follower's attacks it waits, every other card of the hand shows BURN; a tap on one burns it and the card is played.
 // Its own chip, or letting it go there again, puts it away; so does END TURN)
 function cardFeedArm(f, id, foe, on, say) {   // (js/cardbattle.js _cbTcPlace, once everything else about the card is in order)
@@ -160,6 +199,12 @@ function cardWayFace(d, id) {   // a card of the hand drawn as it will be played
     const g = d.querySelector(".fc-cost b"); if (g && w !== "over") { const n = cardWayCost(w, tacticCost(id)); g.textContent = n ? String(n) : "FREE"; if (g.parentNode.classList) g.parentNode.classList.toggle("free", !n); }
     const x = d.querySelector(".fc-fx"), fc = CARD_WAYS[id].face; if (x && w === "over") x.innerHTML = typeof _cfFaceWords === "function" ? _cfFaceWords(id, fc) : cardFaceFx(fc);
     const t = document.createElement("i"); t.className = "cf-way"; t.textContent = CARD_WAY_WORD[w]; d.appendChild(t);
+}
+function cardPackFace(d, id, f) {   // the card of the hand that MULTIPACK makes cheaper now: its price, and the mark that says why (f: the follower whose cards are shown, or none)
+    if (!d.querySelector || !cardPackIs(_cb, id)) return; const C = CARD_CHANCE[id], n = f && !C.team ? cardBattleCost(f, "chance", id) : cardPackCut(_cb, id, tacticClassCard(id) ? 0 : tacticCost(id)); if (f && !C.team ? !cardPackOff(f, id) : tacticClassCard(id) || !tacticCost(id)) return;
+    d.classList.add("cf-way-pack"); const g = d.querySelector(".fc-cost b"); if (g) { g.textContent = n ? String(n) : "FREE"; if (g.parentNode.classList) g.parentNode.classList.toggle("free", !n); }
+    for (const x of d.querySelectorAll(".fc-foot span")) if (/^1 of the \d must be/.test(x.textContent)) x.innerHTML = x.innerHTML.replace(/^1 of the \d/, "1 of the " + n);   // (JOLT, DOUBLE TIME: the lower price in its foot too)
+    const t = document.createElement("i"); t.className = "cf-way"; t.textContent = "MULTIPACK \u22121"; d.appendChild(t);
 }
 function cardWayCould(f, id, live) {   // a card its follower could play CHEAP though not at its full price: shown among its cards, so CHEAP can be picked
     const W = cardWays(id), T = _cb.tc; if (!W || !W.cheap || cardWay(id) === "cheap" || !f) return false; if (!T.way) T.way = {}; const was = T.way[id]; T.way[id] = "cheap"; try { return _cfMayPlay(f, "chance", id, live, null); } finally { if (was) T.way[id] = was; else delete T.way[id]; }
