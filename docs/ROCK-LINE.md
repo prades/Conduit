@@ -1,6 +1,6 @@
 # Rock: the rock line of followers
 
-- **Status:** Designed in part, by interview (question boxes, 2026-12-26). First look drafts drawn (§6), **not approved; nothing in the game.** Every number is open.
+- **Status:** Designed in part, by interview (question boxes, 2026-12-26). The three looks **approved** as drafts (§6); **nothing in the game.** Every number is open.
 - **The ask** (the owner, 2026-12-26, with three pencil sketches): "Guess what we have here"; asked whether it is the ROCK line: **"Yes it's the rock line, interview me"**.
 - **The pattern:** `GROUND-LINE.md` (the line before it), its build stages in `GROUND-LINE.md` §5. ROCK's place on the element chart (beats ICE, LIGHT, FIRE; weak to WATER, FLUX, BLOOM, METAL): `COMBAT.md` §11.
 
@@ -12,7 +12,7 @@
 - **The sketch:** `../design/evolutions/rock/owner-sketch-2026-12-26-c-mouth.jpg`: a craggy rock edge round a wide mouth, angular teeth in it, a second ring with teeth inside, a dark hole at the middle.
 - **Its body: "a cave opening"**: a low mound of rock like the entrance to a small cave, the dark inside its throat. (Passed over: a boulder with a maw; a ring flat on the floor.)
 - **The inner mouth: "rows of teeth"**: one deep throat, ring after ring of teeth going back into the dark. (Passed over: an inner jaw that shoots out; a creature inside.)
-- **Its colour: "warm brown stone"**: sandstone colours, pale teeth, a dark red inside. (Passed over: dark grey with a dark throat; grey with a glowing throat; crystal teeth.)
+- **Its colour: blue-grey slate, its throat dark stone, no red** (§6, rounds 2 and 3). **Superseded:** the interview's "warm brown stone", a dark red inside. (Passed over: dark grey with a dark throat; grey with a glowing throat; crystal teeth.)
 - **How it moves: "chews its way along"**: its teeth grip the floor and pull it forward. (Passed over: drags itself; hops and thuds; rolls.)
 - **At rest: "teeth keep turning"**: the rows grind slowly round, bits of gravel falling out.
 - **Everyday attack: "grinding chew"**: it clamps on and its rows of teeth grind like a rock crusher; **Crushing**.
@@ -28,7 +28,7 @@
 - **Its legs:** the owner: **"I like the trunk legs. It has 3 one is just in the back."** So three soft, fleshy, trunk-like legs coming out of the stone, the third at the back, hidden in the sketch. (Offered: stone tusks; jointed rock legs; arms, the pyramid floating.)
 - **The spiral on its top: "Runic etchings"** (typed). (Offered: a carved spiral that lights as it casts; a swirling pool; an eye; a fossil.)
 - **The crystal: "its power source"**: it glows and brightens as it casts, its attacks come from it. (Passed over: its eye; crystals on every side; only a gem.)
-- **Its colours: "brown, amber gem"**: the same warm brown stone as GRINDSTONE, a glowing amber crystal.
+- **Its colours: blue-grey slate** as GRINDSTONE (§6), a glowing amber crystal. **Superseded:** the interview's "brown".
 - **How it moves: "slow and heavy"**: big calm steps like an elephant, the stone swaying a little on top.
 - **At rest: it tilts side to side** (the owner, 2026-12-26, after the interview: "I think a better idea for the at rest would be he tilts side to side"). **Superseded:** "pebbles float", small stones hovering above its flat top, its first answer.
 - **Everyday attack: "crystal beam"**: a short beam of light from the crystal; **Elemental**. (Passed over: a thrown rock; crystal shards; a rune under the enemy.)
@@ -55,7 +55,7 @@
 - **Open:** its map utility, every number.
 
 ## 5. Open (the owner's)
-- **The looks:** round 1 drawn (§6), waiting for the owner; each is approved from pictures before anything is built.
+- The looks: approved 2026-12-26 (§6).
 - Each creature's use on the map, AMBERLASH's above all (every Technician has one: `FOLLOWER-UTILITIES.md`).
 - The names of the second attacks and Ultimates; every reach, cost, damage and length in turns.
 - How ROCK is found: its robot in the Underground, its egg, its energy card and ward.
@@ -74,3 +74,4 @@
 - **Round 3** (`rounds/round3-grindstone.jpg`, `rounds/round3-capstone-legs.jpg`), all in slate. **GRINDSTONE, draft 3:** round 1's full shape and pointed teeth again, no red in its throat (dark stone), standing a little way down in the floor with the broken floor pushed up round it. **CAPSTONE's legs, three kinds:** A tapered, as the sketch draws them (round 1's were about twice as thick); B an elephant's trunks with deep folds; C short and stout. Waiting for the owner.
   - **The owner's answers of round 3** (2026-12-26): **CAPSTONE: "legs A"** (tapered, as the sketch draws them; its look is settled in slate with these). **GRINDSTONE:** "The back of him but not like completely, but it looks like it's I don't like the shape of his back".
 - **Round 4** (`rounds/round4-grindstone.jpg`, `rounds/round4-together.jpg`): **GRINDSTONE's back** rebuilt; his front as it was. The crags had run straight back in long folds; now the brow stops short and behind it is one big chiselled boulder sloping down into the floor, smaller ones sunk round its foot. The three together in slate. Waiting for the owner.
+  - **The owner's answer of round 4** (2026-12-26): **"GRINDSTONE: that's him"**. **All three looks are approved, in blue-grey slate:** GRINDSTONE as drawn in round 4, CAPSTONE on legs A, AMBERLASH as drawn in round 1.

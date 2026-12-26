@@ -15,7 +15,8 @@ This is the index for significant approved design and technical decisions. Detai
 ### 2026-12-26 — The ROCK line's three creatures, by interview
 - **Ask:** the owner's three pencil sketches; "Yes it's the rock line, interview me".
 - **Decision:** GRINDSTONE the Brawler (Elemental), CAPSTONE the Mage (Golem), AMBERLASH the Technician (Mollusk): their looks, attacks, abilities and Ultimates in words; ROCK's everyday hits put on no status; AMBERLASH plain ROCK, its lightning tongue only its look.
-- **Status:** Designed in part; nothing drawn or built, every number open. Source: `ROCK-LINE.md`.
+- **Their looks:** approved the same day as 3D drafts, in blue-grey slate (the interview's warm brown superseded).
+- **Status:** Designed in part; nothing in the game, every number open. Source: `ROCK-LINE.md`.
 
 ## DECISION: followers are back at full health after every battle (2026-12-26, build `2026-11-17vb`, branch `claude/sharp-meitner-whvn59`)
 - **Context:** a follower knocked out came back at full health at the battle's end (2026-12-06), but one still standing kept its wounds, so surviving hurt was worse than falling.
