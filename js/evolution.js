@@ -234,11 +234,10 @@ const EVOLUTIONS = {
     hammerslug:{ id: "hammerslug", name: "HAMMER SLUG", element: "core", role: "camper", move: "SHELL GUARD", moves: ["shell_guard", "blade_roll"], sheet: "img/evo/hammerslug.png",
               cell: 144, anchor: [72, 114.2], core: [72, 99.5], noGlow: true, color: "#33e6c4" },
     // THE TECHNICIANS' FORMS ("camper" in the code), from the user's sheets. No signature move: the technician's job is the user's exploration tools, to come.
-    // The FLUX TECHNICIAN, design No. 853 (the "GOO PROXY" sheet, then the user's review: "a frog face with diamond eye iris and one is way bigger than the other and
-    // smaller ring", "thinner diamonds"): a head of violet goo in a small black spiked ring, two bulging eyes on top, one far bigger than the other, a thin diamond for
-    // each iris with a slit of a pupil, a wide smile. It breathes and looks about, so the sheet carries its own light.
+    // The FLUX TECHNICIAN, design No. 963 since 2026-12-26 (docs/GOO-PROXY-LENS.md; the frog, No. 853, before): THE LENS, the owner's pick: a black ring standing in the air, a window on another place, its ball
+    // of goo with a thin diamond eye inside a crystal that is never drawn, only what it bends; three small windows float with it, the same eye in each. The sheet carries its own light.
     gooproxy:{ id: "gooproxy", name: "GOO PROXY", element: "flux", role: "camper", move: "PHASE SWAP", moves: ["phase_swap"], sheet: "img/evo/gooproxy.png",
-              cell: 144, anchor: [72, 114.2], core: [72, 85.1], noGlow: true, color: "#bb66ff" },
+              cell: 144, anchor: [72, 114.2], core: [72, 68.4], noGlow: true, color: "#bb66ff" },
     // The FIRE TECHNICIAN, design No. 855 (the "THERMITE BU…" sheet, its name cut off on it, then the user's review: "a black body with red glowing accents",
     // "thick armored arms", "more like a bear/zoids style tank animal ... same silhouette", "no ears or any face"): a hunched black armoured digger with seams of
     // red light and a cone drill for a nose glowing red in its groove, on a bear's thick armoured legs with clawed paws. The drill turns, so the sheet carries its own light.

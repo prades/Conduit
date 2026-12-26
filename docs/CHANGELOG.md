@@ -4,14 +4,34 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### Build `2026-11-17wLETTER` · branch `claude/zen-cerf-3m8mq5` (merged with main's `2026-11-17wt`) · TOXIC CARDS REDONE: DUMP AND REFILL
+### Build `2026-11-17wu` · branch `claude/zen-cerf-3m8mq5` (merged with main's `2026-11-17wt`) · TOXIC CARDS REDONE: DUMP AND REFILL
 - **The owner:** "build Toxic", of the agent's draft (`CARD-REDESIGN.md` §6.2).
 - **DUMP:** the top card of the enemy's deck goes to their discard pile, named in the log. An empty deck loses nobody the battle.
 - **REFILL:** a Toxic card costs 1 energy more and is shuffled back into your deck. Tap the card to choose NORMAL or REFILL. Not on REAP THE ROT, BAD BATCH or MIASMA.
 - **SEEP** also dumps 1; **LINGER** also dumps 1 for each status, 3 at most. **New:** EXPIRATION DATE (2 energy; +5% damage for each card in the enemy's discard pile, +60% at most) and BAD BATCH (3 energy; DUMP 3), each with a 3D picture. The other seven Toxic cards do what they did.
 - **The robots** by the same rules; the Toxic Carrier holds both new cards.
 - **The agent's, to approve:** REFILL going in as the round plays out, BAD BATCH its follower's whole turn, when a robot refills or dumps, every number.
-- **Tests:** `tests/dump.js` new. VERIFIED
+- **Tests:** `tests/dump.js` new; the buttons, the cards and a dump seen in a real browser at 1180 × 820 and 820 × 1180. **Not verified:** on an iPad; by a person.
+
+### Build `2026-11-17wt` · branch `claude/element-chart` (over main's `2026-11-17ws`) · GOO PROXY'S CARD, THE LENS
+- **The ask** (the owner): "Draw his new attack card and show me first"; shown it by itself and in the frame: "Yes, push the new PHASE SWAP card".
+- **Changed:** the picture on GOO PROXY's PHASE SWAP card, and on PHASE FIELD's, which borrows it (`img/cards/attack/gooproxy_phase_swap.png`; `ATTACK-CARD-ART.md`): the lens in its whole ring of crystals, its three little ones raised over it. A look only.
+- **Verified:** seen on the battle's small card and in the big frame; the suites it touches (images, bundle, catalog, balance, bible, cardbattle, engineplan, cardart, techsecond, uniform, startup): all passing; the full run after the push (the owner's quick pushes, 2026-11-29).
+
+### Build `2026-11-17ws` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17wp` (first stamped `wr` over main's `wo`; on main, the owner, 2026-12-26: "Push") · THE CARRIERS ARE QUIET IN THE TUTORIAL
+- **The owner:** "Keep the robots quiet in the tutorial".
+- **Built:** while the Circuit's tutorial is on, Toasty and the ice Carrier say none of their own lines; walked up to, each shows the readout READY over TAP TO FIGHT · OR WALK AWAY, so its match can still be begun. After the tutorial they talk as any robot. `FACILITY-CIRCUIT.md` §0.T.
+- **Not changed, the owner's to say:** the Carriers' lines as they give their eggs (approved word for word 2026-12-12; the choice of class is in their box).
+- **Verified:** `circuittutorial` (47 checks), `circuit`, `arenabots`, passing; in a real browser, walked up to in the tutorial, Toasty's box says READY. Merged with main's `2026-11-17wp` and stamped `ws`: the suites the two touch run before the push, the full run on `ws` after it (recorded below when done). **Not verified:** on an iPad; by a person.
+
+### Build `2026-11-17wp` · branch `claude/element-chart` (over main's `2026-11-17wo`; stamped `wm` on the branch first) · GOO PROXY, THE LENS, AND A DRONE
+- **The ask** (the owner): "Take a stab at the Goo proxy."; "Check to see what types of species we need."; "I want to look like it's refracting a crystal that can't be seen. It's like another dimension."; "he needs to have a little bit more to him. To his character"; by question box "GOO PROXY: 1, the Lens" and "GOO PROXY: DRONE"; of four characters, "4": "That one looks super cool."
+- **Changed, its look** (`design/evolutions/forms48.js` No. 963, in place of the frog, No. 853; `GOO-PROXY-LENS.md`): a black ring that is a window on another place, its ball of goo and diamond eye inside a crystal never drawn, seen only by what it bends; three little windows float with it, the same eye in each. Its 2D sheet, its goo copy's sheet, its Bible, Ultimate and catalog pictures made again.
+- **Changed, its motions** (`view3d/attacks_flux.js`; the agent's, provisional): it tilts and spins, no longer squashes; PROXY SWARM's copies are its lens in violet goo without the little ones.
+- **Changed, its species** (`js/cards.js`, `js/dicecore.js`): a DRONE, not a JELLY: the twelve-sided die; weak to Crushing and Elemental (not Slashing and Elemental), resisting Piercing and Projectile (not Crushing and Projectile); no Instinct tick for being pushed; DRONE's species cards, not JELLY's. The robots' GOO PROXIES too.
+- **Tests changed:** `cards`, `dicecore` (the species' counts), `fx3d`, `damage` (words), `series2` (they used it as a jelly, or as the frog).
+- **Verified:** seen in the game's 3D view on the catalog's stage: standing, its hit, PHASE FIELD, PROXY SWARM (PHASE SWAP not looked at); the full run on `wm` with main's `wk`: 150 suites, all passing (the first run found two species counts in the tests, now right); the full run again on this build: 149 suites, all passing. On main, the owner, 2026-12-26: "Push".
+- **Open:** its attack card picture still shows the frog (new since `2026-11-17wt`); its speed on a real iPad (`OPEN-QUESTIONS.md`).
 
 ### Build `2026-11-17wo` · branch `claude/start-game-project-HSh7Z` merged with main's `2026-11-17wl` (first stamped `wk` over main's `wj`, then `wn` over main's `wk`: not main's `wk`, the FIRE cards redone; on main, the owner, 2026-12-26: "Push") · THE TUTORIAL'S REDESIGN, BATTLE 2
 - **The owner** (of the draft of sixteen lessons): "Looks good"; "Lend a small teaching deck"; "Locked in battle 1, freer after".

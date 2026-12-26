@@ -1,6 +1,6 @@
 # The card redesign: brands, elements and species around the deck and the discard pile
 
-**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Nothing is built; every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
+**Status: Designed in part.** An interview with the owner, begun 2026-12-26: §1b is decided; the rest of the page is the agent's draft it was asked over. Built: FIRE (§6.1, `2026-11-17wk`) and TOXIC (§6.2, `2026-11-17wu`); nothing else. Every number is open. The base it stands on is built: `DECK-ECONOMY.md` (one deck, a hand of seven, limited energy, a discard pile, no SHUFFLE).
 
 ## 1. The ask (the owner, 2026-12-26)
 "we're going to redo the cards, but at first I want to iron down some of the new types of mechanics [...] So one, there's the new brand feature. 2, there is the idea of redrawing cards, and from your graveyard, and also the fact that there's a limited amount of energy in your deck. So I want to explore some new features like recycling your cards, whether it be energy or tactic or otherwise cards, and also explore the brands a little bit further, and I want to redesign the cards around this concept. And do this under the framework of, or the understanding that each of these elements has and all these species have influence and work with the deck system and the discard."
@@ -188,7 +188,7 @@ Most fire cards are GRUDGE HEAVY's, so FIRE's habit (1 less, BURNED) and OVERLOA
 - **Known, to weigh with the owner:** (at build `wk`; TOXIC's REFILL, §6.2, was the first card to come back) no card brings anything back from the discard pile yet, and few fights empty a deck, so today a burned card costs little and OVERLOADED is nearly always the better choice at the same price. The choice gets its weight with the cards that recycle.
 - **Not part of this build:** the other nine elements, the brands' traits and 2nd and 4th cards (GRUDGE HEAVY's OVERLOAD on cards that are not Fire's among them), challenges, reputation, sponsors, the species' habits.
 
-### 6.2 TOXIC: approved and implemented (the owner, 2026-12-26: "build Toxic"; build `2026-11-17wLETTER`)
+### 6.2 TOXIC: approved and implemented (the owner, 2026-12-26: "build Toxic"; build `2026-11-17wu`)
 The owner was shown the list below and asked to say "build Toxic" if it looked right. Every number stays provisional.
 **The habit** (§1b): it DUMPS the enemy's top cards, and its attacks grow with the enemy's discard pile.
 
