@@ -62,7 +62,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const pl = J(`EQUIP_PLAYER_CARDS.slice(0, 1).map(r => cardFaceHTML(_cdFaceModel(equipCard(r[0]), '')))`)[0]; ok(!/fc-card mk/.test(pl), 'a Player card has a maker');
     });
     check('nothing outside the drawing reads a maker but MULTIPACK, MOREWATT!\'s trait (js/cardburn.js; the owner, 2026-12-26: a company\'s cards do something together, docs/CARD-REDESIGN.md §4; a look only till then): no price, pack or robot\'s pick', () => {
-        const use = scriptOrder().filter(f => fs.existsSync(path.join(ROOT, f)) && /cardMaker|CARD_MAKER|IMG_GOODS/.test(rd(f))).sort(); same(use.join(), 'js/cardburn.js,js/cardface.js,js/cardfan.js,js/cardmakers.js,js/cardsui.js,js/imgmap.js', 'who reads it');
+        const use = scriptOrder().filter(f => fs.existsSync(path.join(ROOT, f)) && /cardMaker|CARD_MAKER|IMG_GOODS/.test(rd(f))).sort(); same(use.join(), 'js/cardburn.js,js/cardface.js,js/cardfan.js,js/cardmakers.js,js/cardorb.js,js/cardsui.js,js/formcards.js,js/imgmap.js', 'who reads it');
     });
     check('no name runs out of its line: every card\'s name at its maker\'s size fits the room by its letters\' own widths, and is never under 11 px', () => {
         const bad = []; for (const id of alive) { const n = run(`(typeof tacticDef === 'function' && tacticDef(${JSON.stringify(id)}) || equipCard(${JSON.stringify(id)})).name`), s = run(`cardMakerNameSize(${JSON.stringify(made[id][0])}, ${JSON.stringify(n)})`); if (!(s >= 11)) bad.push(id + ' ' + s); } same(bad.join(), '', 'small names');

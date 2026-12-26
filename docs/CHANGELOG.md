@@ -4,14 +4,23 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
-### Build `2026-11-17xm` · branch `claude/zen-cerf-3m8mq5` (stamped `xk` first, over main's `2026-11-17xh`, then over `xl`; on main, the owner, 2026-12-26: "Push it once the tests pass", "Push it") · ELECTRIC CARDS REDONE: DRAW AND MULTIPACK
+### Build `2026-11-17xo` · branch `claude/zen-cerf-3m8mq5` (stamped `xk`, then `xm` on the branch only; over main's `2026-11-17xn`; on main, the owner, 2026-12-26: "Push it once the tests pass", "Push it") · ELECTRIC CARDS REDONE: DRAW AND MULTIPACK
 - **The owner:** "build Electric", of the agent's draft (`CARD-REDESIGN.md` §6.4).
 - **DRAW:** the top card of your deck, energy or tactic, into your hand; what the hand has no room for stays in the deck. KINDLE draws 1, CAPACITOR 3 (1 energy, was 3; it gave 2 energy); both at once, so not taken back. ATTUNE draws 1 when it hits; LIVE FEED (new) 1 for each enemy hit, 3 at most.
 - **MULTIPACK:** the second MOREWATT! card you play in a round costs 1 less, on its own; the cards in your hand say so while it is on.
 - **JOLT** costs 3 (was 2) and burns the top card of the enemy's deck for each enemy it catches. **CHAIN REACTION** (new, 2 energy): +20% for each other tactic card you play that round, +80% at most. **AFFINITY** is out; copies you own are paid back in shards.
 - **The Electric Carrier** plays by the same rules, with the new cards in its decks.
 - `js/cardburn.js`, `js/cardbattle.js`, `js/circuitcards.js`, `js/cardfan.js`, `js/cardinfo.js`, `js/decks.js`, `js/cardmakers.js`, `js/effectmarks.js`, `js/cardicons.js`, two pictures in `img/goods/`; `tests/draw.js` (new).
-- **Verified:** `tests/draw.js` and the suites it touches; the hand and the pop-outs looked at in a browser at 1180×820 and 820×1180; the measurements in §6.4. The full run is under way. **Not verified:** on a real iPad.
+- **Verified:** `tests/draw.js` and the suites it touches; the hand and the pop-outs looked at in a browser at 1180×820 and 820×1180; the measurements in §6.4. The full run on `xk` (152 suites): one check failing, `tests/uniform.js`, now and then: one of yours SOAKED had lost its next turn, as the rule says it may, and the test had not allowed for it; put right in the test, twelve runs of it passing. The full run after the merge is under way. **Not verified:** on a real iPad.
+
+### Build `2026-11-17xn` · branch `claude/friendly-thompson-w581x0` (over main's `2026-11-17xl`; on main, the owner, 2026-12-26: "Push it") · THE FOLLOWERS' OWN CARDS, THE SPARK BALL, PICK THE CREATURE UP TO MOVE IT, THE RIGHT TILE LIT
+- **The followers' own cards** (the owner: "Base the follower cards on their element and species", "Build them into the game once water and ground are done"): the thirty evolved forms' attack, Ultimate, MOVE and BLOCK cards are on their species' border in their element, MOVE and BLOCK with the creature's own picture; an attack the game types Elemental wears its element's effect; a card with a condition (FLASHPOINT, FINISH and the like) lights while its condition is met. `CARD-MAKERS.md` §4c.
+- **Five attack pictures** for the water and ground followers that had none: WHIRLPOOL, BOLT BARRAGE, FROM UNDER, BOULDER, TUNNEL (MURK's is main's, approved).
+- **A dragged card is a spark ball** (the owner: "a kind of translucent digital ball", "I like D here though wrapped around style"), its name wrapped round its side. `UI-STYLE.md`, What you drag in a battle.
+- **A MOVE picks the creature up** (the owner: "you actually pick up the character model either from your hand cards or the movement card, or by picking up the creature and dragging him"): its own 3D body follows the finger.
+- **The lit tile is the one under the finger** (the owner: "the tiles have been feeling off"): one touch in eight lit the next hex, and a MOVE near an enemy jumped onto the enemy's; the hand no longer comes back up in the middle of a drag. All three were in the game before this build.
+- `js/formcards.js`, `js/cardorb.js` (new), `js/cardface.js`, `js/cardfan.js`, `js/cardbattle.js`, `js/cardshapes.js`, `view3d/gameview.js`, `view3d/gamemap.js`, `game.html`, `tools/images.js`; `tests/formcards.js` (new), `tests/cardmakers.js`. No rule, price or save changed.
+- **Verified:** the full run on this work before main's `2026-11-17xl` was merged in (stamped `xj` on the branch only): 152 suites, 17.6 min, one failing, `tests/cardbattle.js`, on three checks that held the old code's own lines and the old count of pictures; the three brought up to date, and that suite passing. After the merge, 21 suites the change touches, all passing. The new tests fail on the old picking of hexes. Looked at in a browser at 1180×820 and 1080×810. **Not verified:** on a real iPad.
 
 ### Build `2026-11-17xl` · branch `claude/element-chart` (over main's `2026-11-17xh`; on main, the owner's pick, 2026-12-26, "IGLOO SKATER: B, tall wall") · GLACIER WALL'S CARD DRAWN AGAIN
 - **The owner:** "Redraw the Glacier Wall card and show me first"; of two drafts beside the card of that day, B.

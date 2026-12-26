@@ -169,7 +169,7 @@ function _cfOwnModel(s, f) {
     const cost = s.dataset.cost !== undefined && s.dataset.cost !== "" ? +s.dataset.cost : kind === "basic" ? 0 : null, mods = q(".cb-mods");
     const F = /^(basic|move|ult)$/.test(kind) && typeof cardShapeFace === "function" ? cardShapeFace(f, kind, id || null) : null;   // (step 5: its target, shape and words in the face's markup, js/cardshapes.js)
     const B = kind === "block" && typeof TACTIC_BLOCK !== "undefined" ? TACTIC_BLOCK : null;   // (ITS OWN BLOCK, every follower's like its basic attack since 2026-12-11, docs/INSTINCT-BATTLES.md §9.33: BLOCK's own words)
-    return { type: tt || "action", cost, target: F ? F.target : B ? B.tgt : "", shape: F ? F.shape : B ? B.shape : null, kind: CF_KIND[kind] ? CF_KIND[kind] + (lab ? " \u00b7 " + lab : "") : q(".cb-tag"), col: (s.style && s.style.getPropertyValue("--k")) || null,
+    return { form: typeof formCardOf === "function" ? formCardOf(f, kind, q(".cb-tag")) : null,   /* (AN EVOLVED FOLLOWER'S OWN CARD, on the uniform screen: its species' border, js/formcards.js) */ type: tt || "action", cost, target: F ? F.target : B ? B.tgt : "", shape: F ? F.shape : B ? B.shape : null, kind: CF_KIND[kind] ? CF_KIND[kind] + (lab ? " \u00b7 " + lab : "") : q(".cb-tag"), col: (s.style && s.style.getPropertyValue("--k")) || null,
         name: q(".cb-nm"), who: kind === "option" ? "The cube's option" : you ? "Yours" : "Its own", fx: F ? F.fx || (kind === "basic" ? "Its everyday hit." : "") : B ? B.face : q(".cb-fx"), pic, typ: pic ? typ : null, sym: pic ? null : ico && has && cardIconHas(ico) ? ico : typ && has && cardIconHas("type:" + typ) ? "type:" + typ : null,
         footL: q(".cb-rc").toLowerCase().replace(/^./, c => c.toUpperCase()).replace(/(\d+)/g, "<b>$1</b>"), footR: mods ? mods.replace(/^\+\s*/, "+ ") : "" };
 }
@@ -207,7 +207,7 @@ function cardFanSync(E, html, away) {
     if (!E || !E.scr || typeof document === "undefined" || !document.createElement) return;
     const on = cardFanOn(); if (E.scr.classList) E.scr.classList.toggle("cf-on", on);
     if (!on) { if (typeof cardInfoHide === "function") cardInfoHide(); if (_cf && _cf.el && _cf.el.remove) _cf.el.remove(); if (_cf && _cf.bank && _cf.bank.remove) _cf.bank.remove(); _cfPileClose(); _cf = null; return; }
-    if (!_cf) { _cf = { el: null, key: "", up: null, html: "", view: "hand", who: undefined, popAt: -1e9 }; if (typeof cardMakersWarm === "function") cardMakersWarm(_cfDeckIds()); }   // (the deck's products fetched as the battle begins)
+    if (!_cf) { _cf = { el: null, key: "", up: null, html: "", view: "hand", who: undefined, popAt: -1e9 }; if (typeof cardMakersWarm === "function") cardMakersWarm(_cfDeckIds()); if (typeof formCardsWarm === "function") formCardsWarm(typeof _cb !== "undefined" ? _cb.squad : [], _cfDeckIds()); }   // (the deck's products fetched as the battle begins)
     if (!_cf.el || !_cf.el.isConnected) { const el = document.createElement("div"); el.id = "cbFan"; el.addEventListener("pointerdown", _cfDown); el.addEventListener("click", _cfClick); E.scr.appendChild(el); _cf.el = el; _cf.key = ""; }
     if (_cf.el.classList) _cf.el.classList.toggle("away", !!away); if (_cf.bank && _cf.bank.classList && typeof uniformOn === "function" && uniformOn()) _cf.bank.classList.toggle("away", !!away);   /* (THE UNIFORM BATTLE SCREEN: the bank is on your tile, and goes with it) */ if (away && _cf.up && typeof cardInfoHide === "function") { _cf.up = null; cardInfoHide(); _cf.key = ""; }   // (the orders play out: the card read is let down, its pop-out gone)
     _cfBank(E);   // (THE ENERGY BANK at the top left, and the link that feeds it: below)
@@ -215,8 +215,8 @@ function cardFanSync(E, html, away) {
     const sq = (typeof _cb !== "undefined" && _cb.squad) || [], live = sq.map(f => f ? (typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.round(f.health || 0)) + ":" + (typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).join("") : "") + "/" + (typeof cardBattleEnergyFresh === "function" ? cardBattleEnergyFresh(f).join("") : "") + ":" + (typeof cardBattleCharged === "function" ? cardBattleCharged(f).map(t => t.tag).join("+") : "") : "").join(",");
     const key = html + "|" + live + "|" + sq.map(f => f && _cfMayReset(f) ? 1 : 0).join("") + "|" + _cf.view + "|" + (typeof innerWidth === "number" ? innerWidth + "x" + innerHeight : "") + "|" + (typeof cubeIsOpen === "function" && cubeIsOpen() ? "open" : "") + (typeof cubePower === "function" ? cubePower() : "") + "|" + _cfRobKey() + "|" + (typeof cardBurnPicking === "function" ? cardBurnPicking() + JSON.stringify(_cb.tc && _cb.tc.way || 0) : "");   // (a Fire card's way, and FEED THE FIRE waiting: js/cardburn.js)
     if (typeof uniSync === "function") uniSync();   // (THE UNIFORM BATTLE SCREEN, js/battleui.js: the page's class before the shelf is made and measured)
-    if (_cf.key !== key && !(typeof uniSlideHeld === "function" && uniSlideHeld())) { _cf.key = key; _cf.html = html; _cfBuild(html); _cf.costK = null; _cfSquadLean(); _cfBankDock(); }   // (THE ENERGY CONDUIT over the shelf made anew)
-    _cfCostLight();
+    if (_cf.key !== key && !(typeof uniSlideHeld === "function" && uniSlideHeld())) { _cf.key = key; _cf.html = html; _cfBuild(html); _cfHeldAgain(); _cf.costK = null; _cfSquadLean(); _cfBankDock(); if (typeof cardCondSync === "function") cardCondSync(true); }   // (THE ENERGY CONDUIT over the shelf made anew)
+    _cfCostLight(); if (typeof cardCondSync === "function") cardCondSync();   // (a card with a condition lit while it is met: js/formcards.js)
     if (typeof uniSync === "function") uniSync();
 }
 // THE DECK HELPER (the drone by the hand, DECK n · USED n, SEARCH ENERGY, REFRESH HAND; 2026-12-20) REMOVED the same day (the owner: "I'm sorry I had you make this whole little deck bot thing,
@@ -463,6 +463,14 @@ function _cfBuild(html) {
 // (js/cardbattle.js _cbDrag) the hand slides down out of the fight, its tops in sight; it comes back when the card is let go. cardFanLow: that drag, or null. _cfKeep: a card that stays up, an
 // attack card (or a follower's BLOCK) a MODIFY card is dragged to (js/cardbattle.js _cbModAt). cardFanDragged: called as the drag starts and ends. cardFanHolds: a point over what stays the
 // hand's place while the cards are down (their tops, the squad's plates, a card kept up): let go there as over the hand (js/cardbattle.js _cbOverBand)
+// THE HAND MADE ANEW UNDER A DRAG (2026-12-26): the card or plate in hand was the old hand's, so the hand forgot it was held: it came back up over the fight with that card raised, and where a card may be let go
+// went back to the whole hand's. The drag is given the new hand's own of it, and stays down
+function _cfHeldAgain() {
+    const D = typeof _cbDrag !== "undefined" ? _cbDrag : null, c = D && D.card; if (!c || !_cf || !_cf.el || c.isConnected !== false || !c.classList) return;
+    const bare = k => String(k || "").replace(/\|\d+$/, ""), all = [..._cf.el.querySelectorAll(c.classList.contains("cf-chip") ? ".cf-chip[data-i]" : ".cf-card")];   // (a card's key ends in its place in the hand, which a card gone before it changes)
+    const n = c.classList.contains("cf-chip") ? all.find(x => x.dataset.i === c.dataset.i) : c._cfKey ? all.find(x => x._cfKey === c._cfKey) || all.find(x => bare(x._cfKey) === bare(c._cfKey)) : null; if (!n) return;
+    D.card = n; n.classList.add("lifted"); cardFanDragged();
+}
 function cardFanLow() { const D = typeof _cbDrag !== "undefined" ? _cbDrag : null; return D && D.card && D.card.closest && D.card.closest("#cbFan") ? D : null; }
 function _cfKeep(c, D) {
     if (!D || D.kind !== "chance" || !c || !c.dataset || typeof CARD_CHANCE === "undefined") return false; const C = CARD_CHANCE[D.id], k = c.dataset.kind; if (!C) return false;

@@ -528,12 +528,23 @@ function _csGrid(V, quad) {
 }
 // a hex's floor height, for where the 3D view draws it (js/cardbattle.js cardBattleLift: the view's screenOf and screenNow take a height from the lab's ground floor)
 function _csLift(x, y) { return typeof cardBattleLift === "function" ? cardBattleLift(x, y) : 0; }
-// the floor square of the battle's room under a point of the canvas (the 3D view's drawing), or null: each square where its own floor is drawn
+// the floor square of the battle's room under a point of the canvas (the 3D view's drawing), or null: each square where its own floor is drawn.
+// THE HEX UNDER THE FINGER (the owner, 2026-12-26: "the tiles have been feeling off whenever I'm putting or selecting a follower"): it was the hex whose middle is nearest on the screen, but the
+// camera looks across the floor, so a hex is drawn wide and low and near its edge the nearest middle is the next hex's: one touch in eight lit the wrong one. Of the nearest and the six round it, the
+// one the point is in is taken; past the field's edge, the nearest as before.
+function _csHolds(c, px, py, V) {   // (is the point in the hex c, as drawn: the screen's point brought back to the floor by c's own middle and a step each way at its height)
+    try { const w = _csFloorAt(c, px, py, (x, y, L) => V.screenOf(x, y, L)); return !!w && cardHexKey(w[0], w[1]) === cardHexKey(c[0], c[1]); } catch (e) { return false; }
+}
+function _csFloorAt(c, px, py, S) {   // (the point of the floor, at c's height, under a point of the canvas; S(x, y, lift): where the view draws one; null when it cannot say)
+    const L = _csLift(c[0], c[1]), o = S(c[0], c[1], L), a = S(c[0] + 1, c[1], L), b = S(c[0], c[1] + 1, L), ax = a[0] - o[0], ay = a[1] - o[1], bx = b[0] - o[0], by = b[1] - o[1], d = ax * by - ay * bx;
+    if (!Number.isFinite(d) || Math.abs(d) < 1e-6) return null; const u = px - o[0], v = py - o[1]; return [c[0] + (u * by - v * bx) / d, c[1] + (ax * v - ay * u) / d];
+}
 function cardShapeTileAt(px, py, V) {
     const R = _csRoom(); if (!R || !R.cells.length || !V || typeof V.screenOf !== "function") return null;
     let best = null, bd = Infinity;
     for (const c of R.cells) { let s; try { s = V.screenOf(c[0], c[1], _csLift(c[0], c[1])); } catch (e) { continue; } const d = Math.hypot(s[0] - px, s[1] - py); if (d < bd) { bd = d; best = c; } }
     if (!best) return null;
+    if (!_csHolds(best, px, py, V)) { const nb = cardHexNb(best[0], best[1]).map(q => cardHexKey(q[0], q[1])), h = R.cells.find(c => nb.indexOf(cardHexKey(c[0], c[1])) >= 0 && _csHolds(c, px, py, V)); if (h) return { x: h[0], y: h[1], tile: true }; }
     let w = 40; try { const L = _csLift(best[0], best[1]), a = V.screenOf(best[0], best[1], L), b = V.screenOf(best[0] + 1, best[1], L); w = Math.max(8, Math.hypot(b[0] - a[0], b[1] - a[1])); } catch (e) {}
     return bd <= w * 0.75 ? { x: best[0], y: best[1], tile: true } : null;
 }
