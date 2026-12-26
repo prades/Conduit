@@ -432,12 +432,10 @@ function _uniUnitFill(box, first, u, foe) {
 }
 // THE FOLLOWER PICKED HAS ITS PORTFOLIO OPEN (each frame, uniSync): picked by its tile or in the fight (js/cardbattle.js: the one whose cards are shown, _cbEls.popF), its card opens; another
 // picked, it changes; none, or the cube, it is put away. Its tile tapped while it is picked and its card away (put away by hand): the card again (uniPortfolioTap)
-let _uniPicked = null, _uniTutRound = -1;
+let _uniPicked = null;
 function _uniPortfolio() {
-    // THE CIRCUIT'S TUTORIAL: its lessons name a follower's cards ("DRAG MOVE ONTO A LIT HEX"), which this screen shows once that follower is picked; so in a lesson's round, with your own
-    // tile shown and nothing picked yet this round, the first of yours with a move to make is picked for you, once a round (the agent's, PROVISIONAL)
-    try { if (typeof circuitTutorialLesson === "function" && circuitTutorialLesson() && typeof _cb !== "undefined" && _cb.turn && _cb.turn.who === "you" && !_cb.playing && _uniTutRound !== _cb.round && typeof _cbEls !== "undefined" && _cbEls && _cbEls.end && _cbEls.end._on && (!_cbEls.popF || _cbEls.popF === player)) {
-        const g = _cbSquad().find(x => x && x !== player && _cbAlive(x) && !(typeof _cbSpent === "function" && _cbSpent(x))); _uniTutRound = _cb.round; if (g) { _cb.popPick = g; if (typeof _cbRefresh === "function") _cbRefresh(); } } } catch (e) {}
+    // (THE CIRCUIT'S TUTORIAL picks no follower for you: from build 2026-11-17wc to wf its lessons' rounds picked the first of yours, so the cards a lesson names were in sight; the owner,
+    // 2026-12-26: "No, the tutorial should not take the follower for you. You get to pick it." **Removed**)
     const E = typeof _cbEls !== "undefined" ? _cbEls : null, you = typeof player !== "undefined" ? player : null, pf = E && E.popF && E.popF !== you && typeof _cbSquad === "function" && _cbSquad().indexOf(E.popF) >= 0 && E.end && E.end._on ? E.popF : null;
     if (pf === _uniPicked) return; _uniPicked = pf;
     if (!pf) { if (_uniPop && /^unit:m/.test(_uniPop.kind)) uniPopClose(); return; }
