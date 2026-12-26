@@ -22,6 +22,8 @@
 
 **A guard against endless loops:** a card that recycles or redraws is burned once used.
 
+**A second way to BURN, the owner's idea** (2026-12-26, said "Maybe", so not decided): "Another way to make buyer card would be like pay less energy to use it, and then it's gone forever." *(Read as "burn a card"; dictated, so to confirm.)* The agent's thoughts: it is the mirror of HONEYBANE's REFILL (pay 1 more, it comes back); it could be FIRE's own habit, with GRUDGE HEAVY's OVERLOAD the other way to burn (same price, stronger). To watch: in a short fight the deck never empties, so losing the card costs nothing and the discount is free; 1 less at most, and a card that costs nothing gains nothing. **Open:** gone for the battle, or out of the collection for good.
+
 ### 2.2 Elements
 | Element (archetype) | Habit | With your cards |
 |---|---|---|
