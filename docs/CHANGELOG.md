@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17vr` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17vc`) · THE PORTFOLIO CARD: ONE ENERGY BAR WITH MARKS; WEAK AND RESISTS (behind `?uniform`)
+- **The owner:** "we don't need information about the whole bottom bar [...] It should have one bar that has marks at what point it gets [...] to use the move, and [...] for how much energy they have"; "should have [...] on this window about its weaknesses and resistances, and the certain marks on the energy level bar should show what type of attack it is".
+- **Built, behind `?uniform` only:** the three attack boxes removed; one energy bar of cells with a mark at each attack's price, each mark its attack's type as an icon; a WEAK and RESISTS row of icons. `UI-STYLE.md`. A look only.
+- **Not verified:** on an iPad.
+
 ### Build `2026-11-17vq` · branch `claude/start-game-project-HSh7Z` (over main's `2026-11-17vc`) · THE HAND'S CHIPS IN THE SCREEN'S LOOK (behind `?uniform`)
 - **The owner:** "Go back to the screen's look".
 - **Built, behind `?uniform` only** (the agent's picks, to approve): DISCARD a small cross emblem on each card's corner, spelled out on the risen card; a card's cost tab a dark glass tab, hidden in a pressed hand unless the card is risen or ordered; long names on a follower's portfolio card on two lines. `UI-STYLE.md`. A look only.
