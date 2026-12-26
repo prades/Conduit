@@ -12,6 +12,12 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+### 2026-12-26 — The robots play the knock-off brand 88 until the tournament
+- **Context** (the owner): "Robots are too good. Make them use weaker cards."
+- **Decision** (the owner): "the brand is like a cheap knockoff brand. It's called 88. And all the cards in it are like kind of mid. So I want the robots to use them.", then "have the robots use these cards until you get to the tournament arc, and you beat all of the followers in the arena, three times."
+- **The agent's reading, to confirm:** every robot, the Circuit's and the arena's, plays 88 until the arena's four robots have each been beaten three times, which is as the arena reaches its stage 4; then the decks they have now.
+- **Status:** Designed, not built: the cards are being made in another session (the Main Game's). **Canonical:** `FACILITY-CIRCUIT.md` §2.13, The robots play 88.
+
 ### 2026-12-26 — A dragged card is a spark ball, and a MOVE picks up the creature itself
 - **Decision** (the owner): a dragged card "should not be a card because it ends up being two big and covers up a lot [...] a kind of translucent digital ball"; of four drafts of its words, D, wrapped round its side. Passed over: curved over the top, a ring round the middle, a tag beside it.
 - **Decision** (the owner): "for the movement, you actually pick up the character model either from your hand cards or the movement card, or by picking up the creature and dragging him."
