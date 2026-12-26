@@ -123,9 +123,9 @@ const CIRCUIT = {
                         energy: "Here \u2014 a water energy card, freshly filtered. Try my element sometime. It soaks everything it touches.",
                         unlock: "Here \u2014 a water energy card, freshly filtered. And that's the seal broken: water energy is in the card shop and in card packs now." },
         // GRAVEL's (2026-12-26), rough and one-minded (he rolls forward and chews): the agent's words, PROVISIONAL, for the owner to vet
-        gravel:       { hello: "Name's Gravel. I roll forward, and I chew whatever's in the way. You in my way?",
+        gravel:       { hello: "Name's Gravel. I walk forward, and I chew whatever's in the way. You in my way?",
                         helloAgain: "Still in one piece, huh? Want to get ground down again?",
-                        challenge: "No brakes. No steering. Here we come!",
+                        challenge: "No stopping. No turning. Here we come!",
                         lose: "...Huh. You didn't crack. Take the egg. It's ROCK, like me. Go on, it's yours.",
                         loseAgain: "...Huh. You didn't crack this time either. Fair is fair.",
                         win: "Ground to dust. Sweep up your squad and come back.",

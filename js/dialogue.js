@@ -236,10 +236,17 @@ function _dlgSudsPic() {
     return (_dlgSuds = cv);
 }
 // A CIRCUIT ROBOT's picture: the Carrier (img/hud/robot-carrier.png, from the robots' review sheet, design/robots/robots-draft1.png), its accents (robot-carrier-accent.png) washed in its style's colour; made once a colour
+// GRAVEL's picture (img/hud/robot-gravel.png, taken from his 3D body, view3d/robot.js view3dGravel: node design/robots/render-gravel.js img/hud 4 portrait)
+let _dlgGravel = null;
+function _dlgGravelPic() {
+    if (_dlgGravel) return _dlgGravel; if (typeof document === "undefined" || !document.createElement) return null; const im = _dlgImg("img/hud/robot-gravel.png"); if (!im) return null;
+    const cv = document.createElement("canvas"); cv.width = cv.height = 320; const g = cv.getContext && cv.getContext("2d"); if (!g) return null; g.drawImage(im, 0, 0, 320, 320); _dlgSoft(cv); return (_dlgGravel = cv);
+}
 const _dlgRobots = {};
 function _dlgRobotPic(col, id) {
     if (id === "carrier_fire") return _dlgToastyPic();   // TOASTY (2026-12-23): his own picture, drawn below; the other robots keep the Carrier's
     if (id === "suds") return _dlgSudsPic();   // SUDS (2026-12-23): his own picture, drawn above
+    if (id === "gravel") return _dlgGravelPic();   // GRAVEL (2026-12-26): his own, taken from his 3D body
     if (_dlgRobots[col]) return _dlgRobots[col]; if (typeof document === "undefined" || !document.createElement) return null;
     const im = _dlgImg("img/hud/robot-carrier.png"), ac = _dlgImg("img/hud/robot-carrier-accent.png"); if (!im || !ac) return null;
     const cv = document.createElement("canvas"), t = document.createElement("canvas"); cv.width = cv.height = t.width = t.height = 160; const g = cv.getContext("2d"), h = t.getContext("2d"); if (!g || !h) return null;

@@ -1,11 +1,14 @@
 // GRAVEL'S THREE DRAFTS (design/robots/gravel-drafts.js; docs/ROCK-LINE.md §9), a review sheet: front and back of each, one hex tile under it. Made from design/robots/render.js.
-//   node design/robots/render-gravel.js <out-dir> [K]
+//   node design/robots/render-gravel.js <out-dir> [K] [round: 1, 2, 3]
+//   node design/robots/render-gravel.js img/hud 4 portrait   (his picture in the talking box and on the VS page, img/hud/robot-gravel.png, from the game's own body, view3d/robot.js view3dGravel)
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/node22/lib/node_modules/playwright'); } })();
 const fs = require('fs'), path = require('path');
-const [OUTDIR, KARG] = process.argv.slice(2), K = +KARG || 4, REPO = path.join(__dirname, '..', '..');
+const [OUTDIR, KARG, ROUND] = process.argv.slice(2), K = +KARG || 4, REPO = path.join(__dirname, '..', '..');
 const rd = f => fs.readFileSync(path.join(REPO, f), 'utf8');
 const PX = 60 / Math.sin(Math.PI / 4), UH = PX * Math.cos(Math.asin(0.5));
-const SHEETS = [{ file: 'gravel-drafts.png', title: 'GRAVEL, the ROCK robot: three bodies to pick from', shots: [['crusher', '#e89a2c', 'A \u00b7 THE CRUSHER'], ['roller', '#e89a2c', 'B \u00b7 THE ROLLER'], ['tumbler', '#e89a2c', 'C \u00b7 THE TUMBLER']] }];
+const ROUNDS = { 1: [{ file: 'gravel-drafts.png', title: 'GRAVEL, the ROCK robot: three bodies to pick from', shots: [['crusher', '#e89a2c', 'A \u00b7 THE CRUSHER'], ['roller', '#e89a2c', 'B \u00b7 THE ROLLER'], ['tumbler', '#e89a2c', 'C \u00b7 THE TUMBLER']] }],
+  2: [{ file: 'gravel-drafts2.png', title: 'GRAVEL, the ROCK robot, round 2: one wheel, real stone, no eyes', shots: [['block', '#e89a2c', 'A \u00b7 THE BLOCK'], ['boulder', '#e89a2c', 'B \u00b7 THE BOULDER'], ['stack', '#e89a2c', 'C \u00b7 THE STACK']] }],
+  3: [{ file: 'gravel-drafts3.png', title: 'GRAVEL, the ROCK robot, round 3: old, industrial, beaten up', shots: [['loader', '#e89a2c', 'A \u00b7 THE OLD LOADER'], ['cage', '#e89a2c', 'B \u00b7 THE ROCK CAGE'], ['wreck', '#e89a2c', 'C \u00b7 THE OLD CRUSHER']] }] }, SHEETS = ROUND === 'portrait' ? 'portrait' : ROUNDS[ROUND || 3];
 const page = `<!doctype html><html><body style="margin:0;background:#10151d"><script src="three.min.js"></script><script>
 window.__render = async function (SHEETS, PX0, UH0, K) {
   const PX = PX0, UH = UH0;
@@ -16,6 +19,9 @@ window.__render = async function (SHEETS, PX0, UH0, K) {
   const PROPS = {};
   ${rd('design/props/models/_style.js')}
   ${rd('design/robots/gravel-drafts.js')}
+  ${rd('design/robots/gravel-drafts2.js')}
+  ${rd('design/robots/gravel-drafts3.js')}
+  ${rd('view3d/robot.js')}
   const elev = Math.asin(0.5), D = 40, CW = 150 * K, CH = 150 * K, S = PX * K;
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, premultipliedAlpha: false });
   renderer.setPixelRatio(1); renderer.setSize(CW, CH, false); renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95; renderer.setClearColor(0x000000, 0);
@@ -45,12 +51,15 @@ window.__render = async function (SHEETS, PX0, UH0, K) {
     const key = new T.DirectionalLight(0xfff1e2, 2.4); key.position.set(3, 6, 4); scene.add(key);
     const rim = new T.DirectionalLight(0x6c8cff, 1.3); rim.position.set(-5, 1.2, 1.5); scene.add(rim);
     const back = new T.DirectionalLight(0x6c8cff, 0.6); back.position.set(2, 1, -5); scene.add(back);
-    const W0 = new T.Group(), B0 = GRAVEL_DRAFTS[type](T, acc), R = B0.holder; B0.setFull(3); B0.tick(118); R.rotation.y = turn; W0.add(R); W0.add(floor(1)); scene.add(W0);
+    const W0 = new T.Group(), B0 = ({ ...GRAVEL_DRAFTS, ...GRAVEL_DRAFTS2, ...GRAVEL_DRAFTS3 })[type](T, acc), R = B0.holder; B0.setFull(3); B0.tick(118); R.rotation.y = turn; W0.add(R); W0.add(floor(1)); scene.add(W0);
     const k = 1.12, cam = new T.OrthographicCamera(-CW / 2 / S / k, CW / 2 / S / k, CH / 2 / S / k, -CH / 2 / S / k, 0.1, 200);
     cam.position.set(D * Math.cos(elev) * Math.SQRT1_2, D * Math.sin(elev) + 0.5, D * Math.cos(elev) * Math.SQRT1_2); cam.lookAt(0, 0.5, 0); cam.updateProjectionMatrix();
     renderer.render(scene, cam); const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; cv.getContext('2d').drawImage(renderer.domElement, 0, 0); return cv;
   }
   const out = {};
+  if (SHEETS === 'portrait') { const N = 320, B0 = view3dGravel(T, '#e89a2c'), scene = new T.Scene(), R = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, premultipliedAlpha: false }); R.setSize(N * 2, N * 2, false); R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 0.62; R.setClearColor(0, 0);
+    scene.environment = new T.PMREMGenerator(R).fromScene(es, 0.03).texture; scene.add(new T.HemisphereLight(0x8f9eb3, 0x101010, 0.6)); const key = new T.DirectionalLight(0xfff1e2, 2.4); key.position.set(2, 5, 6); scene.add(key); const rim = new T.DirectionalLight(0x6c8cff, 1.2); rim.position.set(-5, 1.5, 1); scene.add(rim);
+    B0.setFull(3); B0.tick(118); B0.holder.rotation.y = 0.32; scene.add(B0.holder); const h = 0.66, cam = new T.OrthographicCamera(-h, h, h, -h, 0.1, 50); cam.position.set(0, 3.6, 9); cam.lookAt(0, 0.51, 0); R.render(scene, cam); const cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(R.domElement, 0, 0, N, N); return { 'robot-gravel.png': cv.toDataURL('image/png') }; }
   for (const sh of SHEETS) {
     const cols = sh.shots.length, rows = 2, PAD = 24, TOP = 70, LAB = 34, W = PAD + cols * (CW + PAD), H = TOP + rows * (CH + LAB + PAD), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
     g.fillStyle = '#10151d'; g.fillRect(0, 0, W, H); g.fillStyle = '#ffffff'; g.font = 'bold 30px DejaVu Sans, sans-serif'; g.fillText(sh.title, PAD, 46);
