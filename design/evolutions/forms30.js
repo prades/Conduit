@@ -166,19 +166,19 @@ function _shirtBand(parent, o) {
 // a teal Hawaiian shirt round its flanks and back (open down the front, the screen showing), gold aviator sunglasses with mirrored lenses over the eyes, and a lit cigar with a gold band, smoke rising.
 // No gun in any frame: the class's gear and its shots are as before (js/weapons.js); Nos. 840, 841, 844 and 845 are all this body (the aiming ones' action frames its walk, as No. 840's).
 function _gambler() {
-  const p = _playerHD(false), g = p.g, b = p.b, { cy, W, H, D, my, TOP, y0 } = _PL, a = W / 2 + 0.05, bb = D / 2 + 0.05;
+  const p = _playerHD(false, { faces: false }), g = p.g, b = p.b, { cy, W, H, D, my, TOP, y0 } = _PL, a = W / 2 + 0.05, bb = D / 2 + 0.05;
   const shirt = _shirtBand(b, { phi0: 0.62, phi1: 2 * PI - 0.62, top: TOP - 0.04, hem: y0 - 0.12, flare: 0.07, a, b: bb, mat: _hwShirt, ru: 3, rv: 0.9 });
-  const ez = D / 2 + 0.19, ey = my + 0.02;
+  const ez = D / 2 + 0.35, ey = my + 0.02;
   for (const s of [-1, 1]) {
     const lens = plate([[-0.3, 0.14], [0.3, 0.14], [0.27, -0.1], [0.12, -0.2], [-0.22, -0.18], [-0.31, -0.04]], 0.04, 0.012, _hwLens); lens.position.set(s * 0.33, ey, ez); if (s < 0) lens.scale.x = -1; b.add(lens);
     const fr = plate([[-0.33, 0.17], [0.33, 0.17], [0.3, -0.13], [0.13, -0.24], [-0.25, -0.22], [-0.35, -0.05]], 0.03, 0.01, _hwFrame); fr.position.set(s * 0.33, ey, ez - 0.012); if (s < 0) fr.scale.x = -1; b.add(fr);
     const rim = plate([[-0.33, 0.2], [0.33, 0.2], [0.33, 0.1], [-0.33, 0.1]], 0.06, 0.01, _hwFrame); rim.position.set(s * 0.33, ey, ez + 0.005); b.add(rim);
-    const arm = cbox(0.03, 0.04, D * 0.55, 0.01, _hwFrame); arm.position.set(s * (W / 2 + 0.02), ey + 0.1, D / 2 - 0.2); b.add(arm);
-    const tie = cbox(0.14, 0.04, 0.04, 0.01, _hwFrame); tie.position.set(s * (W / 2 - 0.04), ey + 0.1, ez - 0.02); b.add(tie);
+    const arm = cbox(0.03, 0.04, D * 0.55 + 0.16, 0.01, _hwFrame); arm.position.set(s * (W / 2 + 0.02), ey + 0.1, D / 2 - 0.08); b.add(arm);
+    const tie = cbox(0.14, 0.04, 0.04, 0.01, _hwFrame); tie.position.set(s * (W / 2 - 0.04), ey + 0.1, ez - 0.1); b.add(tie);
   }
   _put(b, cbox(0.14, 0.07, 0.05, 0.01, _hwFrame), V(0, ey + 0.1, ez + 0.02));
   const glint = new T.Mesh(new T.PlaneGeometry(0.06, 0.16), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, toneMapped: false })); glint.position.set(-0.43, ey + 0.02, ez + 0.03); glint.rotation.z = -0.6; b.add(glint);
-  const cig = G(); cig.position.set(0.28, my - 0.36, D / 2 + 0.12); cig.rotation.set(0.18, 0.45, 0); b.add(cig);
+  const cig = G(); cig.position.set(0.28, my - 0.36, D / 2 + 0.22); cig.rotation.set(0.18, 0.45, 0); b.add(cig);
   const body = cyl(0.055, 0.06, 0.6, _hwCigar, 12); body.rotation.x = PI / 2; body.position.z = 0.3; cig.add(body);
   const band = cyl(0.064, 0.064, 0.07, _hwBand, 12); band.rotation.x = PI / 2; band.position.z = 0.12; cig.add(band);
   const ash = cyl(0.056, 0.056, 0.06, _hwAsh, 12); ash.rotation.x = PI / 2; ash.position.z = 0.62; cig.add(ash);
@@ -217,7 +217,7 @@ function _mech() {
     g.add(kn); g.add(ring); g.add(ft); g.add(fr); g.add(hp);
     legs.push({ fx, fz, th, sn, kn, ring, ft, fr, hp });
   }
-  return { g, core: cy + 0.2, update(t, act) {
+  return { g, core: cy + 0.2, tick: p.tick, update(t, act) {
     p.update(t, act);   // (the cube sits in the cockpit: the hull is lowered under it, b.position.y below)
     const walk = _isWalk(act), ph = _walkPh(act), sink = walk ? Math.abs(Math.sin(ph)) * 0.03 : Math.sin(t * 1.6) * 0.012;
     hull.position.y = -sink - 0.22; b.position.y -= sink + 0.07;

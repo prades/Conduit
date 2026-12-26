@@ -125,15 +125,36 @@ const _PL_WIRES = [
 for (const w of _PL_WIRES) { let s = 0; w.at = w.seq.map(q => (s += q[0]) - q[0]); w.len = s; }
 // where the signal stands u along it: -1 to 1, its edges a little sloped (0.02)
 function _plSignal(w, u) { u = ((u % w.len) + w.len) % w.len; let i = w.at.length - 1; while (u < w.at[i]) i--; const a = w.seq[i][1], b = w.seq[(i + w.seq.length - 1) % w.seq.length][1], k = Math.min(1, (u - w.at[i]) / 0.02); return b + (a - b) * k; }
-// opts.wires false: none (the spider mech); opts.hang: how far they hang (0.5; first 0.8, the owner: "three wire and shorter"); opts.wireScale: their thickness (1); opts.y0: the body's underside (1.3: it floats)
+// HIS SCREEN (the owner: "Make the screen bulge out like an old CRT monitor and give him like a command [cursor] at the top left of his screen like he's waiting for a prompt naturally, but give him some cool
+// and cute faces that are super Dos"): a picture of 64 by 64 fat dots with scanlines, on glass that swells out. Top left C:\> and a blinking block; under it his two dashes, which blink, and now and then
+// a face in DOS letters for a moment. Which faces, and how often, are the agent's, provisional. Drawn again only when what it shows changes.
+const _PL_FONT = { C: '0e11101010110e', ':': '00040400040400', '\\': '00100804020100', '>': '08040201020408' };   // (5 by 7, a row a byte)
+const _PL_GLYPH = {   // (8 by 8, a row a byte; drawn at double size)
+  dash: '000000ffffff0000', shut: '000000000000ff00', up: '00183c66c3810000', o: '003c66c3c3663c00', x_l: 'c06030180c3060c0', x_r: '03060c1830180c06', cool: '00ffffffff7e3c00', heart: '0066ffffff7e3c18', slant_l: 'c0f07c1f07010000', slant_r: '030f3ef8e0800000', big: '3c7effe7e7ff7e3c', mouth: '000000000000ffff', smile: '00000081c37e3c00', small: '0000003c3c000000' };
+const _PL_FACES = [['up', 'mouth', 'up'], ['o', 'small', 'o'], ['cool', 'mouth', 'cool'], ['up', 'smile', 'up'], ['x_l', 'mouth', 'x_r'], ['heart', 'smile', 'heart'], ['big', 'smile', 'shut'], ['shut', 'small', 'shut']];
+function _plScreen(angry) {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), tex = new T.CanvasTexture(c); tex.encoding = T.sRGBEncoding; tex.anisotropy = 4;
+  const ink = angry ? '#ff3a3a' : '#19ff9a', dots = (hex, w, px, py, k) => { x.fillStyle = ink; for (let j = 0; j < hex.length / 2; j++) { const row = parseInt(hex.substr(j * 2, 2), 16); for (let i = 0; i < w; i++) if (row >> (w - 1 - i) & 1) x.fillRect((px + i * k) * 2, (py + j * k) * 2, k * 2, k * 2); } };
+  let was = ''; return { tex, draw(face, cur) { const key = face.join() + cur; if (key === was) return; was = key;
+    const g = x.createRadialGradient(64, 60, 8, 64, 64, 88); g.addColorStop(0, angry ? '#3a1010' : '#14472f'); g.addColorStop(0.65, angry ? '#160606' : '#061a11'); g.addColorStop(1, '#010503'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+    'C:\\>'.split('').forEach((q, i) => dots(_PL_FONT[q], 5, 6 + i * 6, 7, 1)); if (cur) { x.fillStyle = ink; x.fillRect(62, 14, 10, 14); }
+    dots(_PL_GLYPH[face[0]], 8, 7, 27, 2); if (face[1]) dots(_PL_GLYPH[face[1]], 8, 24, 36, 2); dots(_PL_GLYPH[face[2]], 8, 41, 27, 2);
+    x.fillStyle = 'rgba(0,8,4,0.3)'; x.strokeStyle = x.fillStyle; x.lineWidth = 1.4; for (let y = -6; y < 136; y += 4) { x.beginPath(); x.moveTo(-4, y); x.quadraticCurveTo(64, y + (y - 64) * 0.32, 132, y); x.stroke(); }   // (the scanlines, bowed as the glass is)
+    x.strokeStyle = 'rgba(214,255,236,0.32)'; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.arc(64, 74, 66, -1.05, -0.5); x.stroke(); tex.needsUpdate = true; } };   // (a window's light on the glass, curved as it is)
+}
+// what it shows at t seconds: the block blinks twice in 2 seconds; he blinks; every 5 seconds or so, a face for 1.7
+function _plShow(S, t, plain, rest) { const n = Math.floor(t / 5), u = t - n * 5, f = _PL_FACES[(n * 5 + 3) % _PL_FACES.length]; S.draw(rest !== 'angry' && !plain && u > 2.6 && u < 4.3 ? f : rest === 'angry' ? ['slant_l', '', 'slant_r'] : u > 1.5 && u < 1.62 ? ['shut', '', 'shut'] : ['dash', '', 'dash'], t % 1 < 0.55); }
+// the glass: a sheet w by h whose middle swells out by z, its corners drawn in
+function _plCrt(w, h, z, m) { const g = new T.PlaneGeometry(w, h, 18, 16), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const u = a.getX(i) / w * 2, v = a.getY(i) / h * 2, c = 1 - 0.07 * Math.pow(u * v, 4); a.setXYZ(i, a.getX(i) * c * (1 - 0.025 * v * v), a.getY(i) * c * (1 - 0.025 * u * u), z * (1 - Math.pow(Math.abs(u), 2.4)) * (1 - Math.pow(Math.abs(v), 2.4))); } g.computeVertexNormals(); return new T.Mesh(g, m); }
+// opts.faces false: his dashes and the prompt only (the Gambler, whose sunglasses and cigar are over it). opts.wires false: none (the spider mech); opts.hang: how far they hang (0.5; first 0.8, the owner: "three wire and shorter"); opts.wireScale: their thickness (1); opts.y0: the body's underside (1.3: it floats)
 function _playerHD(angry, opts) {
   opts = opts || {}; const { W, H, D, F, mh } = _PL, y0 = opts.y0 === undefined ? _PL.y0 : opts.y0, dy = y0 - _PL.y0, cy = _PL.cy + dy, my = _PL.my + dy, HANG = opts.hang || 0.5, CK = opts.wireScale || 1;
   const g = G(), b = G(); g.add(b); const add = (m, x, y, z) => { m.position.set(x, y, z); b.add(m); return m; };
   add(_plBox(W, H, D, 0.17, 0.09, _plBody), 0, cy, 0);
-  // the monitor: a frame proud of the body, the glass set in it, two dash eyes
-  const mw = W * 0.88, gw = mw - 0.24, gh = mh - 0.24, eye = new T.MeshBasicMaterial({ color: angry ? 0xff2222 : 0x00ff88, toneMapped: false });
+  // the monitor: a frame proud of the body, the glass set in it
+  const mw = W * 0.88, gw = mw - 0.24, gh = mh - 0.24, S = _plScreen(angry), rest = angry ? 'angry' : '';
   add(_plBox(mw, mh, 0.12, 0.1, 0.035, _plFrame), 0, my, F + 0.03); add(_plBox(gw + 0.07, gh + 0.07, 0.05, 0.08, 0.015, _plLine), 0, my, F + 0.076); add(_plBox(gw, gh, 0.07, 0.07, 0.03, _plGlass), 0, my, F + 0.085);
-  for (const s of [-1, 1]) add(_plBox(gw * 0.27, 0.095, 0.04, 0.045, 0.018, eye), s * gw * 0.23, my + 0.02, F + 0.125).rotation.z = angry ? s * 0.35 : 0;
+  const crt = add(_plCrt(gw, gh, 0.2, new T.MeshBasicMaterial({ map: S.tex, toneMapped: false })), 0, my, F + 0.122); crt.userData.dynamic = true; _plShow(S, 0, true, rest);   // (dynamic: a picture of its own, never merged)
   // the disk slot, right under the monitor, its right edge the frame's; the rest of the base is plain
   const sy = my - mh / 2 - 0.135, sx = mw / 2 - 0.25; add(_plBox(0.5, 0.13, 0.06, 0.035, 0.018, _plFrame), sx, sy, F + 0.012); add(_plBox(0.37, 0.03, 0.03, 0.012, 0.005, _plLine), sx, sy, F + 0.035);
   // the vent on its right flank: a plate, four lit slots, the nozzle its smoke comes out of
@@ -148,13 +169,13 @@ function _playerHD(angry, opts) {
   const X = new Float32Array(N + 1), COS = [], SIN = []; for (let j = 0; j < K; j++) { COS.push(Math.cos(j / K * 2 * PI)); SIN.push(Math.sin(j / K * 2 * PI)); }
   const lay = t => { if (!wire) return; const A = wire.geometry.attributes, P = A.position.array, Q = A.normal.array, step = HANG / N; let n = 0;
     wires.forEach((w, c) => {
-      for (let i = 0; i <= N; i++) { const d = i * step; X[i] = w.x + 0.1 * CK * Math.min(1, d / 0.12) * _plSignal(w, t * w.v - d + c * 0.37) + Math.sin(t * (0.9 + c * 0.23) + c * 1.3 + i / N * 2) * 0.04 * i / N; }
+      for (let i = 0; i <= N; i++) { const d = i * step; X[i] = w.x + 0.06 * CK * Math.min(1, d / 0.12) * _plSignal(w, t * w.v - d + c * 0.37) + Math.sin(t * (0.9 + c * 0.23) + c * 1.3 + i / N * 2) * 0.04 * i / N; }
       for (let i = 0; i <= N; i++) { const k = i / N, tx = X[Math.min(N, i + 1)] - X[Math.max(0, i - 1)], L = Math.hypot(tx, 2 * step), nx = 2 * step / L, ny = tx / L, R = (0.052 - 0.012 * k) * CK * (i === N ? 0.3 : 1), z = w.z - (walk ? 0.24 * k * k + Math.sin(ph + c) * 0.03 * k : 0);
         for (let j = 0; j < K; j++, n += 3) { Q[n] = nx * COS[j]; Q[n + 1] = ny * COS[j]; Q[n + 2] = SIN[j]; P[n] = X[i] + Q[n] * R; P[n + 1] = y0 - k * HANG + Q[n + 1] * R; P[n + 2] = z + SIN[j] * R; } } });
     A.position.needsUpdate = A.normal.needsUpdate = true; };
   lay(0);
   // tick: the game's own clock (seconds), so the signals run on without a jump; until it is first given (a sheet, a picture) they run on the pose's time
-  return { g, b, core: cy, tick(t) { own = true; lay(t); }, update(t, act) { walk = _isWalk(act); ph = _walkPh(act);
+  return { g, b, core: cy, tick(t) { own = true; lay(t); _plShow(S, t, opts.faces === false || walk, rest); }, update(t, act) { walk = _isWalk(act); ph = _walkPh(act);
     // a hover, not a step: it rises and sinks slowly and LEANS into the move
     b.position.y = bob(t, 0, 0.07) + (walk ? Math.sin(ph) * 0.015 : 0);
     const lean = walk ? 0.11 : 0.0; b.rotation.x = lean; b.position.z = -Math.sin(lean) * cy;
