@@ -11,7 +11,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The robots** play by the same rules; the Fire Carrier has the new cards from its second stage.
 - **The agent's, PROVISIONAL:** how much stronger OVERLOADED is on each card, the buttons' look and words, which way a robot picks, the Fire Carrier's decks.
 - **Known:** nothing brings cards back from the discard pile yet, so burning costs little today.
-- **Verified:** VERIFX **Not verified:** on an iPad; a whole battle played by a person.
+- **Verified:** the full run (150 suites, 18.6 min): 149 passing, one failing (`cardface`: FLASHPOINT's words a line too long for its face); the words shortened and the suites they touch run again, all passing. The buttons, FEED THE FIRE and the burned cards seen in Chromium at 1180 x 820 and 820 x 1180. **Not verified:** on an iPad; a whole battle played by a person.
 
 ### Build `2026-11-17wj` · branch `claude/element-chart` (over main's `2026-11-17wh`) · SUDS A SUBMARINE, DIVEPOD A TURTLE
 - **The ask** (the owner, 2026-12-26): "suds is the scariest thing I've ever seen in my life [...] he needs to look like something from Magic School Bus, like a cool submarine"; "fix Dive Pod. Dive Pod needs a new, cuter look".

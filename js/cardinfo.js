@@ -67,7 +67,7 @@ const CARD_INFO_TACTIC = {
     charge:        ["Walking last round counts too, so walk in now and charge next round.", "It has just walked", "It stood still: no bonus"],
     breakthrough:  ["It follows the enemy, so it ends one hex deeper and still beside it.", "You want its next hit in reach too", "It is hurt: it ends among enemies"],
     inferno_lash:  () => ["All fire means no BLOCK can stop any of it. BURNING enemies also take +25% from physical hits.", "Against " + _ciList(_ciStrong("fire")), "Against " + _ciList(_ciWeak("fire"))],
-    flashpoint:    () => ["It needs a fire already lit: INFERNO LASH, or a fire follower's hit (" + _ciOdds() + "). The cards burned are gone for the battle.", "It is BURNING with enemies beside it", "It is not BURNING: nothing happens"],
+    flashpoint:    () => ["It needs a fire already lit: INFERNO LASH, or a fire follower's hit (" + _ciOdds() + "). Then each enemy on fire burns the top card of their deck.", "It is BURNING with enemies beside it", "It is not BURNING: nothing happens"],
     feed_the_fire: ["Drop it on an attack, then tap BURN on another card. That card is gone for this battle.", "You hold a Fire card you cannot use", "Every card in your hand is good"],
     nothing_left_to_lose: ["CHEAP, OVERLOADED, FEED THE FIRE and ASH LEDGER all burn your cards. This one counts itself if it burns.", "You have burned 3 cards or more", "You have burned nothing"],
     on_a_roll:     ["It lasts all battle and it stacks: two knockouts are +50%.", "Early, on the one who finishes enemies", "One enemy is left"],

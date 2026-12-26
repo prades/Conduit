@@ -17,7 +17,7 @@ const CARD_WAYS = {
     breakthrough: { cheap: true, over: { push: 2 }, say: "pushes 2 hexes", face: "<<This attack:>> [[PUSH]] the enemy {{2 hexes}}. It steps into the hex they left." },
     inferno_lash: { cheap: true, over: { turns: 3 }, say: "BURNING for 3 turns", face: "<<This attack:>> all fire damage. Each enemy hit is [[BURNING]] for {{3 turns}}." },
     res_ember_forge: { cheap: true, over: { resHit: 1.5, line: "EVERY FIRE CREATURE'S ATTACKS +50% (NOT A BRAWLER'S)" }, say: "+50% damage", face: "<<Both sides:>> fire followers' attacks do {{+50%}} damage, except Brawlers'." },
-    flashpoint: { cheap: false, over: { turns: 3 }, say: "both statuses for 3 turns", face: "<<On a [[BURNING]] enemy:>> [[SHREDDED]] {{3 turns}}, fire spreads. Burn {{1}} card of their deck per enemy on fire." },
+    flashpoint: { cheap: false, over: { turns: 3 }, say: "both statuses for 3 turns", face: "<<On a [[BURNING]] enemy:>> [[SHREDDED]] {{3 turns}}, fire spreads. Each burns {{1}} deck card." },
     feed_the_fire: { cheap: false, over: { feed: [0.9, 1.3] }, say: "+90%, or +130%", face: "<<This attack:>> burn a card in your hand for {{+90%}} damage, {{+130%}} if it was a FIRE card." },
     nothing_left_to_lose: { cheap: true, over: { pyre: 0.15, pyreMax: 0.9 }, say: "+15% each, up to +90%", face: "<<This attack:>> {{+15%}} damage for each card you have burned this battle, up to {{+90%}}." },
 };
