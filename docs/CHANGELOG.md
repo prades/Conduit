@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-26
 
+### Build `2026-11-17wy` · branch `claude/friendly-thompson-w581x0` over main's `2026-11-17wx` · ROTSHARD'S DIRT LIES FLAT
+- **The owner:** "I really don't like how Rotshard looks like he's tilted. He's supposed to be tilted, but the little thing on the ground, which is like the dirt around him, should be flat."
+- **The dirt round his foot lies flat on the floor** and only his crystal leans; it hung on the crystal's own lean before. The crystal is set a little deeper (0.12 of a unit; the agent's), so its foot stays in the dirt however far it tips. His ROTTEN DECOY, the same model in black, has it too.
+- `design/evolutions/forms5.js` (No. 945's `flat`; the older numbers bake as they were); made again from it: `dist/view3d.js`, `img/evo/rotshard.png`, `js/evopack.js`, his catalog picture and his Ultimate's. Before and after: `design/evolutions/rotshard-flat-dirt.jpg`.
+- **His ROTTEN DECOY card's picture has the same correction**, approved by the owner (2026-12-26, by question box: "ROTSHARD: yes, body and card"; `ATTACK-CARD-ART.md` §4). A look only: no rule changed.
+
 ### Build `2026-11-17wx` · branch `claude/element-chart` (over main's `2026-11-17ww`) · PHASE FIELD'S OWN CARD PICTURE
 - **The ask** (the owner): "Draw the PHASE FIELD card and show me first"; shown it by itself and in the frame: "Push it good".
 - **Changed:** GOO PROXY's PHASE FIELD card has its own picture (`img/cards/attack/gooproxy_phase_field.png`, `js/cardbattle.js` `CARD_BATTLE_ART`; `ATTACK-CARD-ART.md`): the seven hexes of its field lit on the floor in the ring of crystals, two of its little ones pouring light on them. It borrowed PHASE SWAP's, which keeps its own. A look only.
